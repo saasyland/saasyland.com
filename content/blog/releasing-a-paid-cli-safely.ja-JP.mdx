@@ -6,7 +6,7 @@ metaDescription: "有料 CLI を npm で安全にリリースする方法：2FA 
 excerpt: "npm に載ったバージョンは消せず、有料 CLI はさらに、生成に使うものをダウンロードし、ライセンスサーバーと通信します。このガイドでは、AI エージェントがレジストリの手前まですべてを行い、取り消せない唯一のステップだけを人が承認するリリースパイプラインを、その形を決めたインシデントとともに紹介します。"
 author: piotr-borowiecki
 date: 2026-11-25
-updated: 2026-12-10
+updated: 2026-12-12
 image: /images/blog/releasing-a-paid-cli-safely.webp
 imageAlt: "3 列の正方形がシアンの線を越えてグレーから白に変わり、各列の最後の正方形はシアンの枠で囲まれています。"
 tags:
@@ -111,7 +111,7 @@ AI エージェントによって、リスクのある場所が変わります�
 
 > **破壊的変更：** Lemon Squeezy がサービスを終了するため、`--billing lemonsqueezy` を削除しました。Lemon Squeezy は 2026年11月16日から新規登録を受け付けておらず、2027年3月31日に終了します。`--billing polar` と `--billing stripe` は `--billing` が認識する値として残りますが、生成されるプロジェクトにはまだ課金がないため、`init` は引き続きどちらもコード <RepositoryFact name="cliExitNotAvailable" /> で拒否します。`init --billing lemonsqueezy` は、`--billing` にないほかの値と同じく、コード <RepositoryFact name="cliExitUsage" /> で終了するようになりました。
 
-_2026年12月5日の更新：このノートは 0.1.0-beta.5 時点のものです。12月1日に公開された 0.1.0-beta.6 以降、`init --billing polar` と `init --billing stripe` は課金を生成し、<RepositoryFact name="cliPackageSpec" /> で最新のプレビューがインストールされます。_
+_2026年12月5日の更新：このノートは 0.1.0-beta.5 時点のものです。12月1日に公開された 0.1.0-beta.6 以降、`init --billing polar` と `init --billing stripe` は課金を生成します。12月2日には 0.1.0-beta.7 が続き、<RepositoryFact name="cliPackageSpec" /> では[リリースノート](/docs/cli/releases)に載っている最新のプレビューがインストールされます。_
 
 ルールの書き方が、エージェントの出力を決めます。「changeset を追加して」とだけ言われたエージェントは、「フラグのパーサーをリファクタリング」と書きがちです。changeset は顧客が変更履歴で読むものだと伝えられていれば、上のようなノートを書きます。リファクタリングや新しいテストのように顧客が気づけない変更には、空の changeset を付けます。この逃げ道が、この記事の 2 つ目のインシデントの原因です。
 

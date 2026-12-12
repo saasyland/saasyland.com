@@ -6,7 +6,7 @@ metaDescription: "Release a paid CLI on npm safely: staged publishing with 2FA a
 excerpt: "A version on npm is permanent, and a paid CLI also downloads what it generates and talks to a licence server. This guide covers the release pipeline that lets AI agents do everything up to the registry while a person approves the one step that cannot be undone, with the incidents that shaped it."
 author: piotr-borowiecki
 date: 2026-11-25
-updated: 2026-12-10
+updated: 2026-12-12
 image: /images/blog/releasing-a-paid-cli-safely.webp
 imageAlt: "Three rows of squares cross a cyan line from grey to white, and the last square of every row is framed in cyan."
 tags:
@@ -137,7 +137,7 @@ Every pull request that changes a published package adds a changeset, and CI ref
 
 > **Breaking:** `--billing lemonsqueezy` is gone, because Lemon Squeezy is closing: it has taken no new sign-ups since 16 November 2026 and shuts down on 31 March 2027. `--billing polar` and `--billing stripe` remain values that `--billing` knows, and `init` still refuses both with code <RepositoryFact name="cliExitNotAvailable" />, because generated projects have no billing yet. `init --billing lemonsqueezy` now exits with code <RepositoryFact name="cliExitUsage" />, like any other value `--billing` does not have.
 
-_Update, 5 December 2026: that note describes 0.1.0-beta.5. Since 0.1.0-beta.6, published on 1 December, `init --billing polar` and `init --billing stripe` generate billing, and <RepositoryFact name="cliPackageSpec" /> installs the newest preview._
+_Update, 5 December 2026: that note describes 0.1.0-beta.5. Since 0.1.0-beta.6, published on 1 December, `init --billing polar` and `init --billing stripe` generate billing. 0.1.0-beta.7 followed on 2 December, and <RepositoryFact name="cliPackageSpec" /> installs the newest preview, which the [release notes](/docs/cli/releases) name._
 
 The way the rule is written decides what the agents produce. Told only to "add a changeset", an agent tends to write "Refactor the flag parser". Told that the changeset is what a customer reads in the changelog, it writes the note above. A change that customers cannot notice, such as a refactor or a new test, takes an empty changeset. That escape hatch is the source of the second incident in this post.
 

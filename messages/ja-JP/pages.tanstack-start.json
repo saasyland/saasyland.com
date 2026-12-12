@@ -120,7 +120,7 @@
         "label": "課金",
         "saasyland": "PolarまたはStripe",
         "supastarter": "Stripe、Lemon Squeezy、Polar、Creem、Dodo Payments",
-        "makerkit": "StripeまたはPolar、Supabase利用時はStripeまたはLemon Squeezy",
+        "makerkit": "StripeまたはPolar、Supabase利用時はStripe",
         "tanstarter": "Stripe、Creem、Waffo"
       },
       "teams": {

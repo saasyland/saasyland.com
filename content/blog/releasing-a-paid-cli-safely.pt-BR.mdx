@@ -6,7 +6,7 @@ metaDescription: "Como lançar uma CLI paga no npm com segurança: staged publis
 excerpt: "Uma versão no npm é permanente, e uma CLI paga também baixa o que gera e conversa com um servidor de licenças. Este guia mostra o pipeline de release que deixa os agentes de IA fazerem tudo até o registro do npm, enquanto uma pessoa aprova o único passo que não pode ser desfeito, com os incidentes que o moldaram."
 author: piotr-borowiecki
 date: 2026-11-25
-updated: 2026-12-10
+updated: 2026-12-12
 image: /images/blog/releasing-a-paid-cli-safely.webp
 imageAlt: "Três fileiras de quadrados cruzam uma linha ciano e passam de cinza a branco, e o último quadrado de cada fileira tem uma moldura ciano."
 tags:
@@ -142,7 +142,7 @@ Todo pull request que altera um pacote publicado adiciona um changeset, e a CI r
 
 > **Mudança incompatível:** `--billing lemonsqueezy` foi removido, porque a Lemon Squeezy está encerrando as atividades: ele não aceita novos cadastros desde 16 de novembro de 2026 e será desativado em 31 de março de 2027. `--billing polar` e `--billing stripe` continuam sendo valores que `--billing` conhece, e o `init` ainda recusa os dois com o código <RepositoryFact name="cliExitNotAvailable" />, porque os projetos gerados ainda não têm cobrança. `init --billing lemonsqueezy` agora encerra com o código <RepositoryFact name="cliExitUsage" />, como qualquer outro valor que `--billing` não tem.
 
-_Atualização de 5 de dezembro de 2026: essa nota descreve a 0.1.0-beta.5. Desde a 0.1.0-beta.6, publicada em 1º de dezembro, `init --billing polar` e `init --billing stripe` geram a cobrança, e <RepositoryFact name="cliPackageSpec" /> instala a prévia mais recente._
+_Atualização de 5 de dezembro de 2026: essa nota descreve a 0.1.0-beta.5. Desde a 0.1.0-beta.6, publicada em 1º de dezembro, `init --billing polar` e `init --billing stripe` geram a cobrança. A 0.1.0-beta.7 veio em 2 de dezembro, e <RepositoryFact name="cliPackageSpec" /> instala a prévia mais recente, que as [notas de versão](/docs/cli/releases) indicam._
 
 O jeito como a regra está escrita decide o que os agentes produzem. Quando a instrução diz só “adicione um changeset”, um agente tende a escrever “Refatora o parser de flags”. Quando ela diz que o changeset é o que um cliente lê no changelog, ele escreve a nota acima. Uma mudança que os clientes não conseguem perceber, como uma refatoração ou um teste novo, leva um changeset vazio. Essa válvula de escape é a origem do segundo incidente deste post.
 

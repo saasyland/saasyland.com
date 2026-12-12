@@ -6,7 +6,7 @@ metaDescription: "MakerKit, supastarter, TanStarter, Cove Stack, Open SaaS et Sa
 excerpt: "Cherchez un boilerplate TanStack Start en 2026 et vous trouverez des kits payants, des modèles gratuits, un kit populaire qui n’est pas du tout construit sur TanStack Start, et un nom qui désigne désormais deux produits différents. Voici les faits qui permettent de les départager, chacun vérifié sur les propres pages du projet, y compris là où SaaSy Land n’est pas le bon choix."
 author: piotr-borowiecki
 date: 2026-11-17
-updated: 2026-12-09
+updated: 2026-12-12
 image: /images/blog/best-tanstack-start-saas-starter-kits.webp
 imageAlt: "Six colonnes de carrés remplies à des hauteurs différentes et comparées côte à côte ; la dernière, un peu à l’écart, est blanche avec un carré cyan."
 tags:
@@ -200,7 +200,7 @@ TanStarter et SaaSy Land sont conçus pour Cloudflare Workers dès le départ, a
 
 **Authentification.** MakerKit et supastarter vont le plus loin : mot de passe, lien magique, passkeys, OAuth et authentification à deux facteurs, avec organisations, invitations, rôles, super admin et emprunt d’identité. TanStarter fournit l’e-mail et le mot de passe avec la connexion Google, ainsi que les rôles admin et utilisateur. Cove Stack propose l’e-mail et le mot de passe, avec GitHub et Google en option. Open SaaS utilise l’authentification propre à Wasp, avec la connexion par e-mail activée et Google, GitHub et Discord prêts à être activés. Le site de SaaSy Land utilise Better Auth avec la vérification de l’e-mail, la réinitialisation du mot de passe, le changement d’e-mail, la connexion GitHub et Google, les rôles et l’authentification à deux facteurs avec codes de secours. Il n’a pas encore d’organisations ; le multi-locataire est à venir.
 
-**Facturation.** supastarter prend en charge le plus de fournisseurs, dont les Merchants of Record Creem et Dodo Payments. Le kit TanStack Start de MakerKit prend en charge Stripe ou Polar sur ses variantes Drizzle et Prisma et Stripe sur Supabase, avec des formules par siège et à l’usage. TanStarter prend en charge Stripe, Creem et Waffo Pancake, et Open SaaS prend en charge Stripe, Lemon Squeezy, Polar et Paddle. Avec Cove Stack, la facturation est à votre charge. Le site de SaaSy Land encaisse lui-même ses paiements via Polar, page de paiement et webhooks compris, et ce code est public. Un projet généré utilise Polar, par défaut, ou Stripe : page de paiement, portail client, page de facturation avec la facture de chaque commande, et webhooks qui conservent une copie de chaque commande et de chaque abonnement.
+**Facturation.** supastarter prend en charge le plus de fournisseurs, dont les Merchants of Record Creem et Dodo Payments. Le kit TanStack Start de MakerKit prend en charge Stripe ou Polar sur ses variantes Drizzle et Prisma et Stripe sur Supabase, avec des formules par siège et à l’usage. Sa page produit cite aussi Lemon Squeezy pour Supabase, mais la documentation de cette variante, vérifiée de nouveau le 12 décembre 2026, ne prévoit que Stripe. TanStarter prend en charge Stripe, Creem et Waffo Pancake, et Open SaaS prend en charge Stripe, Lemon Squeezy, Polar et Paddle. Avec Cove Stack, la facturation est à votre charge. Le site de SaaSy Land encaisse lui-même ses paiements via Polar, page de paiement et webhooks compris, et ce code est public. Un projet généré utilise Polar, par défaut, ou Stripe : page de paiement, portail client, page de facturation avec la facture de chaque commande, et webhooks qui conservent une copie de chaque commande et de chaque abonnement.
 
 **Langues.** TanStarter fournit l’anglais et le chinois avec Paraglide JS, supastarter inclut des traductions et un sélecteur de langue, et le kit TanStack Start de MakerKit utilise use-intl avec l’anglais activé par défaut. SaaSy Land fonctionne en <RepositoryFact name="languages" /> langues avec use-intl, sa documentation est rédigée dans chacune d’elles, et une vérification fait échouer la CI quand une clé manque ou qu’une traduction est cassée. Cove Stack et Open SaaS ne fournissent aucune traduction.
 
@@ -244,11 +244,11 @@ Quel que soit le kit vers lequel vous penchez, passez-le au crible de [notre lis
 
 <Cards>
 
-<Card title="L’alternative à MakerKit pour les ingénieurs" href="/blog/makerkit-alternative-for-engineers">
+<Card title="Les alternatives à MakerKit, comparées" href="/blog/makerkit-alternative-for-engineers">
   Là où MakerKit l’emporte, là où SaaSy Land diffère, et ce que vous pouvez lire avant d’acheter.
 </Card>
 
-<Card title="Supastarter vs SaaSy Land" href="/blog/supastarter-alternative">
+<Card title="Les alternatives à Supastarter, comparées" href="/blog/supastarter-alternative">
   Le concurrent payant le plus proche, comparé sur la seule décision qui se prend avant de taper une commande.
 </Card>
 

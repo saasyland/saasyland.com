@@ -6,7 +6,7 @@ metaDescription: "Rilasciare in sicurezza una CLI a pagamento su npm: staged pub
 excerpt: "Una versione su npm è permanente, e una CLI a pagamento scarica anche ciò che genera e parla con un server delle licenze. Questa guida tratta la pipeline di rilascio che lascia fare agli agenti AI tutto fino al registry, mentre una persona approva l’unico passo che non si può annullare, con gli incidenti che le hanno dato forma."
 author: piotr-borowiecki
 date: 2026-11-25
-updated: 2026-12-10
+updated: 2026-12-12
 image: /images/blog/releasing-a-paid-cli-safely.webp
 imageAlt: "Tre file di quadrati attraversano una linea ciano passando dal grigio al bianco, e l’ultimo quadrato di ogni fila è incorniciato in ciano."
 tags:
@@ -141,7 +141,7 @@ Ogni pull request che modifica un pacchetto pubblicato aggiunge un changeset, e 
 
 > **Modifica incompatibile:** `--billing lemonsqueezy` è stato rimosso, perché Lemon Squeezy sta chiudendo: non accetta nuove iscrizioni dal 16 novembre 2026 e chiude il 31 marzo 2027. `--billing polar` e `--billing stripe` restano valori che `--billing` conosce, e `init` li rifiuta ancora entrambi con il codice <RepositoryFact name="cliExitNotAvailable" />, perché i progetti generati non hanno ancora la fatturazione. Ora `init --billing lemonsqueezy` esce con il codice <RepositoryFact name="cliExitUsage" />, come qualsiasi altro valore che `--billing` non prevede.
 
-_Aggiornamento del 5 dicembre 2026: quella nota descrive la 0.1.0-beta.5. Dalla 0.1.0-beta.6, pubblicata il 1° dicembre, `init --billing polar` e `init --billing stripe` generano la fatturazione, e <RepositoryFact name="cliPackageSpec" /> installa l’anteprima più recente._
+_Aggiornamento del 5 dicembre 2026: quella nota descrive la 0.1.0-beta.5. Dalla 0.1.0-beta.6, pubblicata il 1° dicembre, `init --billing polar` e `init --billing stripe` generano la fatturazione. La 0.1.0-beta.7 è seguita il 2 dicembre, e <RepositoryFact name="cliPackageSpec" /> installa l’anteprima più recente, indicata nelle [note di rilascio](/docs/cli/releases)._
 
 Il modo in cui è scritta la regola decide cosa producono gli agenti. Se gli si dice solo di «aggiungere un changeset», un agente tende a scrivere «Refactoring del parser dei flag». Se gli si dice che il changeset è ciò che un cliente legge nel changelog, scrive la nota qui sopra. Una modifica che i clienti non possono notare, come un refactoring o un nuovo test, riceve un changeset vuoto. Quella scappatoia è l’origine del secondo incidente di questo articolo.
 

@@ -6,7 +6,7 @@ metaDescription: "Como rodar um SaaS no Cloudflare Workers com D1, KV e R2: que 
 excerpt: "O Workers, o D1, o KV e o R2 conseguem rodar um SaaS de verdade, se você construir respeitando o formato deles: um banco de dados SQLite que responde a uma consulta por vez, um cache com consistência eventual, buckets sem taxas de saída de dados e um script que precisa ser carregado antes de cada requisição em cold start. Este guia transforma esse formato em regras que você pode aplicar e confere cada uma delas no código de produção do saasyland.com, com os incidentes, as medições e os custos dele aos preços de hoje."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-09
+updated: 2026-12-12
 image: /images/blog/saas-on-cloudflare-workers-d1-kv-r2.webp
 imageAlt: "Um quadrado ciano se ramifica em três fileiras de quadrados, cada uma preenchida até um comprimento diferente."
 tags:
@@ -232,7 +232,7 @@ Com `html_handling` definido como `none`, o armazenamento de arquivos estáticos
 6. O handler de documentos da funcionalidade de autenticação, `markSession`, marca a página com `data-session` quando a requisição traz o cookie de sessão, para que o cabeçalho mostre o link da conta desde a primeira renderização.
 7. Uma última etapa de documento conta a visualização de página no Analytics Engine por meio de `waitUntil`, para que a resposta não precise esperar por ela.
 
-As etapas 4 a 7 são o motivo: uma página estática não consegue levar um nonce novo, nem saber os preços de hoje ou o país do visitante, nem se ele fez login, nem contar uma visita sem um script no navegador. [Content Security Policy com nonces no Cloudflare Workers](/blog/content-security-policy-nonces-cloudflare-workers) explica em detalhe a parte do nonce. Os arquivos que não passam pelo Worker recebem os mesmos cabeçalhos de segurança de `public/_headers`, e `src/__test__/server.test.ts` falha quando esse arquivo e as constantes do código divergem. O preço é uma requisição cobrada a cada visualização de página e a cada imagem, que a seção de custos traduz em números.
+As etapas 4 a 7 são o motivo: uma página estática não consegue levar um nonce novo, nem saber os preços de hoje ou o país do visitante, nem se ele fez login, nem contar uma visita sem um script no navegador. [Content Security Policy com nonces no Cloudflare Workers](/blog/content-security-policy-nonces-cloudflare-workers) explica em detalhe a parte do nonce. Os arquivos que não passam pelo Worker recebem os mesmos cabeçalhos de segurança de `public/_headers`, e `src/__test__/server.test.ts` falha quando esse arquivo e as constantes do código divergem. O preço é uma requisição cobrada a cada visualização de página e a cada arquivo que o próprio Worker serve, como um vídeo, um download ou a capa de um curso, o que a seção de custos traduz em números.
 
 ## Mantenha curto o caminho do cold start
 
@@ -680,7 +680,7 @@ Os preços da Cloudflare em 20 de novembro de 2026:
 
 O D1 não cobra saída de dados nem processamento próprios.
 
-Não publicamos o tráfego do saasyland.com, então, em vez da nossa fatura, aqui está a conta para um mês com um milhão de requisições ao Worker. Em um site construído como este, isso corresponde a menos de um milhão de visualizações de página, porque todas as páginas e imagens executam o Worker, enquanto os scripts, os estilos e as fontes não:
+Não publicamos o tráfego do saasyland.com, então, em vez da nossa fatura, aqui está a conta para um mês com um milhão de requisições ao Worker. Em um site construído como este, isso corresponde a menos de um milhão de visualizações de página, porque toda página executa o Worker, assim como cada vídeo, download ou capa de curso que ele serve, enquanto os arquivos estáticos, imagens incluídas, não:
 
 - **Workers:** um milhão de requisições é um décimo da franquia, e os 30 milhões de milissegundos de CPU cobrem uma média de 30 ms por requisição.
 - **D1:** mesmo com 1.000 linhas lidas e dez linhas gravadas por requisição, isso dá um bilhão de linhas lidas, 4% da franquia, e dez milhões gravadas, um quinto dela.

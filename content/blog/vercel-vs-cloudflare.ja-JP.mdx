@@ -6,7 +6,7 @@ metaDescription: "Vercel と Cloudflare Workers をフルスタックアプリ�
 excerpt: "どちらのプラットフォームも、今ではコードが待っている時間ではなく使った CPU に課金し、どちらも上限で支出を止められ、どちらもフルスタックアプリをうまく動かせます。それでも両者を分けているのは、何を計量するか、コードがユーザーとデータからどれだけ離れた場所で動くか、プラットフォームのどれだけをノートパソコンで動かせるか、そしてそれぞれが成長にどう対応するかです。それぞれの違いを、各社自身のページで確認し、2026年9月に Vercel から Cloudflare へ移行したサイトで計測して紹介します。"
 author: piotr-borowiecki
 date: 2026-11-21
-updated: 2026-12-09
+updated: 2026-12-12
 image: /images/blog/vercel-vs-cloudflare.webp
 imageAlt: "2 つの積み重ねが並んでいます。グレーの正方形を高く積んだものと、シアンと白の正方形を 1 つずつ置き、つながった正方形の小さな鎖を添えた低いものです。"
 tags:
@@ -677,7 +677,7 @@ D1 は Workers Paid で、データベースを 10 GB、クエリを 30 秒と�
 
 どれも saasyland.com の時間を奪ったもので、入門ガイドには 1 つも載っていません。
 
-- **モジュールスコープの状態はリクエストに属します。** このサイトはかつて、Polar の地域割引をモジュールレベルの Promise としてキャッシュしていました。Workers では、その Promise はそれを作成したリクエストに属します。そのリクエストがキャンセルされると Promise は決して解決されず、そのアイソレートで後から始まった決済はすべて、アイソレートが作り直されるまでそれを待ち続けました。[#103](https://github.com/saasyland/saasyland.com/pull/103) の修正では、キャッシュを取得時刻付きで KV に移し、リクエストをまたいで Worker のメモリに何も残さないようにしました。[#267](https://github.com/saasyland/saasyland.com/pull/267) 以降、サイトは地域価格を自分で計算するため、この取得自体が不要になっています。
+- **モジュールスコープの状態はリクエストに属します。** このサイトはかつて、Polar の地域割引をモジュールレベルの Promise としてキャッシュしていました。Workers では、その Promise はそれを作成したリクエストに属します。そのリクエストがキャンセルされると Promise は決して解決されず、そのアイソレートで後から始まった決済はすべて、アイソレートが作り直されるまでそれを待ち続けました。[#103](https://github.com/saasyland/saasyland.com/pull/103) の修正では、キャッシュを取得時刻付きで KV に移し、リクエストをまたいで Worker のメモリに何も残さないようにしました。現在、各ページに表示する地域割引は、Polar の Webhook が更新する KV 内の Polar の価格スナップショットから読み込み（[#514](https://github.com/saasyland/saasyland.com/pull/514)）、コード内の表から計算するのは決済時の請求額だけです（[#267](https://github.com/saasyland/saasyland.com/pull/267)）。
 - **Early Hints はデプロイ後も残ります。** Cloudflare はページの最後の `Link` ヘッダーをデプロイ後も `103 Early Hints` として再送するので、ヒントに含まれる、内容から名前を付けたスタイルシートが、削除済みのファイルを指していました。現在、Worker がヒントを出すのは、名前が決して変わらないフォントだけです（[#214](https://github.com/saasyland/saasyland.com/pull/214)）。
 - **Speed Brain は Worker のページを拒否します。** このゾーン設定は Chromium にリンクのプリフェッチを求めますが、Cloudflare は Worker を実行する URL のプリフェッチを拒否して `503` で応答するので、無効にしています。それで何も失わない理由は [Cloudflare Workers のページ](/docs/integrations/cloudflare-workers)で説明しています。
 - **自分のボット対策が自分の CI をブロックします。** Cloudflare の Bot Fight Mode は CI ランナーからのリクエストに `403` で応答し、Free プランではホスト名やパスごとに除外できません。そのため、プレビューサイトでライセンスを購入するテストをブロックし、自分の CI からライセンスを確認する顧客もブロックするところでした。saasyland.com ではオフにしています。

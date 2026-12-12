@@ -6,7 +6,7 @@ metaDescription: "Bezpieczne wydanie płatnego CLI: publikacja etapowa z 2FA, za
 excerpt: "Wersja w npm zostaje na zawsze, a płatne CLI dodatkowo pobiera to, z czego generuje projekty, i rozmawia z serwerem licencji. Ten przewodnik opisuje proces wydawania, w którym agenci AI robią wszystko aż do rejestru, a człowiek zatwierdza jedyny krok, którego nie da się cofnąć, razem z incydentami, które ten proces ukształtowały."
 author: piotr-borowiecki
 date: 2026-11-25
-updated: 2026-12-10
+updated: 2026-12-12
 image: /images/blog/releasing-a-paid-cli-safely.webp
 imageAlt: "Trzy rzędy kwadratów przekraczają turkusową linię i z szarych stają się białe, a ostatni kwadrat każdego rzędu ma turkusową ramkę."
 tags:
@@ -143,7 +143,7 @@ Każdy pull request, który zmienia publikowany pakiet, dodaje changeset, a CI o
 
 > **Zmiana łamiąca zgodność:** opcja `--billing lemonsqueezy` została usunięta, ponieważ Lemon Squeezy kończy działalność: od 16 listopada 2026 nie przyjmuje nowych rejestracji, a 31 marca 2027 zostanie zamknięte. `--billing polar` i `--billing stripe` pozostają wartościami, które `--billing` zna, ale `init` nadal odrzuca obie z kodem <RepositoryFact name="cliExitNotAvailable" />, bo wygenerowane projekty nie mają jeszcze płatności. `init --billing lemonsqueezy` kończy teraz działanie z kodem <RepositoryFact name="cliExitUsage" />, jak każda inna wartość, której `--billing` nie zna.
 
-_Aktualizacja z 5 grudnia 2026: ta notatka opisuje wersję 0.1.0-beta.5. Od wersji 0.1.0-beta.6, wydanej 1 grudnia, `init --billing polar` i `init --billing stripe` generują płatności, a <RepositoryFact name="cliPackageSpec" /> instaluje najnowszą wersję przedpremierową._
+_Aktualizacja z 5 grudnia 2026: ta notatka opisuje wersję 0.1.0-beta.5. Od wersji 0.1.0-beta.6, wydanej 1 grudnia, `init --billing polar` i `init --billing stripe` generują płatności. 2 grudnia ukazała się wersja 0.1.0-beta.7, a <RepositoryFact name="cliPackageSpec" /> instaluje najnowszą wersję przedpremierową, którą podaje [lista zmian w wydaniach](/docs/cli/releases)._
 
 To, jak zapiszesz regułę, decyduje o tym, co produkują agenci. Agent, któremu każe się tylko „dodać changeset”, zwykle pisze „Refaktoryzacja parsera flag”. Agent, który wie, że changeset to tekst, który klient przeczyta na liście zmian, pisze notatkę taką jak powyżej. Zmiana, której klienci nie mogą zauważyć, na przykład refaktoryzacja albo nowy test, dostaje pusty changeset. Ta furtka jest źródłem drugiego incydentu w tym wpisie.
 

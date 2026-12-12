@@ -5,7 +5,7 @@ import { TEST_ACCOUNTS } from "../data/accounts"
 import { TEST_COURSE, TEST_LESSONS } from "../data/courses"
 import { COLOR_SCHEMES, accessibilityViolations } from "../fixtures/accessibility"
 import { expect, test } from "../fixtures/auth"
-import { expectVerificationEmail, latestEmail } from "../fixtures/emails"
+import { expectVerificationEmail, getSentEmails, latestEmail } from "../fixtures/emails"
 import { buyLicense } from "../fixtures/license"
 import { builtServerFunction } from "../fixtures/server-functions"
 import { expectPurchaseConfirmation, expectWithdrawalAcknowledgement, expectWithdrawalNotification } from "../fixtures/license-emails"
@@ -123,7 +123,7 @@ const openWithdrawalPage = async (appPage: BasePage, page: Page, url: string): P
 }
 
 test.describe("withdrawal function", () => {
-  test("a signed-out buyer withdraws through the link in the purchase confirmation and gets the acknowledgement by email", async ({
+  test("a signed-out buyer withdraws through the link in the purchase confirmation and gets the acknowledgement by email, and replies reach the right person", async ({
     appPage,
     authPage,
     context,
@@ -159,6 +159,12 @@ test.describe("withdrawal function", () => {
     expect(notification).toContain("Active Core licence")
     expect(notification).toContain("The order number and email address, without signing in")
     expect(notification).toContain(`${ROUTES.ADMIN.USERS.INDEX}/${userId}`)
+
+    expect(new Set((await getSentEmails(request, email)).flatMap(({ replyTo }) => replyTo))).toStrictEqual(new Set([CONTACT_EMAIL]))
+    const notificationReplies = (await getSentEmails(request, CONTACT_EMAIL))
+      .filter(({ html, idempotencyKey }) => idempotencyKey.startsWith(`${WITHDRAWAL_EMAIL_PURPOSE.WITHDRAWAL_NOTIFICATION}/`) && html.includes(reference))
+      .map(({ replyTo }) => replyTo)
+    expect(notificationReplies).toStrictEqual([[email]])
   })
 
   test("a signed-in buyer withdraws from the licence page with the account's details filled in, and the admin sees the statement", async ({

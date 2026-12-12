@@ -6,7 +6,11 @@ import type { JSX } from "react"
 
 import { resendClient } from "~/src/integrations/resend/resend.config"
 
+import { getSupportEmail } from "~/src/modules/business-profile/use-cases/get-support-email"
+
 import { sha256Hex } from "~/src/lib/hex"
+
+import { CONTACT_EMAIL } from "~/src/presentation/branding"
 
 interface EmailIdempotency {
   readonly purpose: string
@@ -17,8 +21,17 @@ interface SendEmailOptions {
   readonly from?: string
   readonly idempotency: EmailIdempotency
   readonly react: JSX.Element
+  readonly replyTo?: string
   readonly subject: string
   readonly to: string
+}
+
+const SUPPORT_ADDRESSES: readonly (() => Promise<string>)[] = [getSupportEmail]
+
+const supportAddress = async (): Promise<string> => {
+  const [address = CONTACT_EMAIL] = await Promise.all(SUPPORT_ADDRESSES.map((read) => read()))
+
+  return address
 }
 
 const idempotencyKey = async ({ purpose, token }: EmailIdempotency): Promise<string> => `${purpose}/${await sha256Hex(token)}`
@@ -36,9 +49,16 @@ interface SendBatchEmailsOptions {
   readonly idempotency: EmailIdempotency
 }
 
-export const sendEmail = async ({ from = env.RESEND_EMAIL_FROM, idempotency, react, subject, to }: SendEmailOptions): Promise<string> => {
+export const sendEmail = async ({
+  from = env.RESEND_EMAIL_FROM,
+  idempotency,
+  react,
+  replyTo,
+  subject,
+  to,
+}: SendEmailOptions): Promise<string> => {
   const { data, error } = await resendClient().emails.send(
-    { from, react, subject, to },
+    { from, react, replyTo: replyTo ?? (await supportAddress()), subject, to },
     { idempotencyKey: await idempotencyKey(idempotency) },
   )
 
@@ -50,8 +70,9 @@ export const sendEmail = async ({ from = env.RESEND_EMAIL_FROM, idempotency, rea
 }
 
 export const sendBatchEmails = async ({ emails, from = env.RESEND_EMAIL_FROM, idempotency }: SendBatchEmailsOptions): Promise<string[]> => {
+  const replyTo = await supportAddress()
   const { data, error } = await resendClient().batch.send(
-    emails.map(({ headers, react, subject, to }) => ({ from, headers: { ...headers }, react, subject, to })),
+    emails.map(({ headers, react, subject, to }) => ({ from, headers: { ...headers }, react, replyTo, subject, to })),
     { batchValidation: "permissive", idempotencyKey: await idempotencyKey(idempotency) },
   )
 

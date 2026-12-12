@@ -48,6 +48,7 @@ export const sendUnmatchedOrderAlert = async ({ order, tier }: UnmatchedOrderAle
       polarUrl: polarOrderUrl(order.id),
       tierName,
     }),
+    ...(order.customer.email !== null && { replyTo: order.customer.email }),
     subject: createTranslator({ locale, messages })("subject", { tier: tierName }),
     to: CONTACT_EMAIL,
   })

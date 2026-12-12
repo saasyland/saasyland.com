@@ -7,7 +7,12 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { getSentEmails } from "~/src/platform/testing/mocks/resend"
 
+import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { sendBatchEmails, sendEmail } from "~/src/integrations/resend/resend.utils"
+
+import { businessProfile } from "~/src/modules/business-profile/business-profile.schema"
+
+import { CONTACT_EMAIL } from "~/src/presentation/branding"
 
 const PURPOSE = "sample-email"
 const RECIPIENT = "ada@example.test"
@@ -46,6 +51,27 @@ describe("sendEmail", () => {
     expect(getSentEmails(RECIPIENT).map(({ from }) => from)).toStrictEqual([env.RESEND_EMAIL_FROM, "owner@example.test"])
   })
 
+  it("sends replies to the business profile's support address unless another reply-to address is given", async () => {
+    await sendEmail({ ...message, idempotency: { purpose: "default-reply-to", token: "token-5" } })
+    await db.update(businessProfile).set({ supportEmail: "support@example.test" })
+    await sendEmail({ ...message, idempotency: { purpose: "profile-reply-to", token: "token-6" } })
+    await sendEmail({ ...message, idempotency: { purpose: "custom-reply-to", token: "token-7" }, replyTo: "buyer@example.test" })
+
+    expect(getSentEmails(RECIPIENT).map(({ replyTo }) => replyTo)).toStrictEqual([
+      [CONTACT_EMAIL],
+      ["support@example.test"],
+      ["buyer@example.test"],
+    ])
+  })
+
+  it("sends replies to the site's contact address when no business profile is stored", async () => {
+    await db.delete(businessProfile)
+
+    await sendEmail({ ...message, idempotency: { purpose: "no-profile-reply-to", token: "token-8" } })
+
+    expect(getSentEmails(RECIPIENT).map(({ replyTo }) => replyTo)).toStrictEqual([[CONTACT_EMAIL]])
+  })
+
   it("throws with the subject, recipient and Resend's reason when Resend rejects the email", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
       Response.json({ message: "The domain is not verified.", name: "validation_error", statusCode: 403 }, { status: 403 }),
@@ -74,9 +100,10 @@ describe("sendBatchEmails", () => {
         headers: { "X-Entity-Ref-ID": "first" },
         id: ids[0],
         idempotencyKey: `${PURPOSE}/${sha256("batch-1")}`,
+        replyTo: [CONTACT_EMAIL],
         to: ["one@example.test"],
       }),
-      expect.objectContaining({ headers: {}, id: ids[1], subject: "Two", to: ["two@example.test"] }),
+      expect.objectContaining({ headers: {}, id: ids[1], replyTo: [CONTACT_EMAIL], subject: "Two", to: ["two@example.test"] }),
     ])
   })
 

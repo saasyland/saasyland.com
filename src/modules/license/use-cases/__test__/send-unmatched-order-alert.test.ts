@@ -47,7 +47,7 @@ afterEach(() => {
 })
 
 describe("the unmatched order alert", () => {
-  it("tells the site's contact address in the default language what was paid, by whom, and links the order in Polar, once per order", async () => {
+  it("tells the site's contact address in the default language what was paid, by whom, and links the order in Polar, once per order, and a reply reaches the buyer", async () => {
     await sendUnmatchedOrderAlert({ order: order(), tier: LICENSE_TIER.AGENCY })
     await sendUnmatchedOrderAlert({ order: order(), tier: LICENSE_TIER.AGENCY })
 
@@ -55,6 +55,7 @@ describe("the unmatched order alert", () => {
     expect(alert).toMatchObject({
       from: NOTIFICATIONS_EMAIL,
       idempotencyKey: `${LICENSE_EMAIL_PURPOSE.UNMATCHED_ORDER_ALERT}/${createHash("sha256").update(ORDER_ID).digest("hex")}`,
+      replyTo: [GUEST.email],
       subject: "Paid Agency order without a licence",
       to: [CONTACT_EMAIL],
     })
@@ -70,11 +71,12 @@ describe("the unmatched order alert", () => {
     expect(alert.text).toContain("redeliver the order’s order.paid and benefit_grant.created webhook events in Polar")
   })
 
-  it("says so when the order carries no customer email or name", async () => {
+  it("says so when the order carries no customer email or name, and a reply goes to the support address", async () => {
     await sendUnmatchedOrderAlert({ order: order({ email: JSON_NULL, name: JSON_NULL }), tier: LICENSE_TIER.CORE })
 
-    const { text } = onlyAlert()
+    const { replyTo, text } = onlyAlert()
     expect(text.split(messages.notGiven)).toHaveLength(3)
+    expect(replyTo).toStrictEqual([CONTACT_EMAIL])
   })
 
   it("throws when Resend refuses the alert, so the webhook fails and Polar delivers the order again", async () => {

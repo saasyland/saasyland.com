@@ -7,7 +7,9 @@ import { flushWaitUntil } from "~/src/platform/testing/mocks/cloudflare"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
-import { STAR_COUNT_REFRESH_AFTER_MS, getStarCount, starCountQuery, starCountStaleTime } from "~/src/lib/github"
+import { STAR_COUNT_REFRESH_AFTER_MS } from "~/src/data/repository-stars"
+
+import { getStarCount, starCountQuery, starCountStaleTime } from "~/src/lib/github"
 
 const CACHE_KEY = "github:saasyland/saasyland.com:stars"
 

@@ -21,7 +21,7 @@ Each environment lists its secrets in `secrets.required`: the Better Auth, OAuth
 
 `AFFONSO_PROGRAM_ID`, the public Affonso program ID that affiliate referral tracking needs, is a Worker variable under `vars`, not a secret, so it is not in `.env.example` or `secrets.required`. Set it only for the environment that takes real payments; `production` sets SaaSy Land's programme ID and `test` a dummy ID for the browser tests. Tracking runs only when the Worker has the ID and the programme is open: `AFFILIATE_PROGRAM` is <RepositoryFact name="affiliateProgram" /> today ([Opening the programme](/docs/features/affiliates#opening-the-programme)).
 
-Server code reads secrets with `import { env } from "cloudflare:workers"`. Nothing uses a `VITE_` variable, and none may hold a secret, because Vite exposes those to the browser. `scripts/verify-build.ts` fails the build when a client asset imports `cloudflare:workers`. The canonical domain comes from `APP_DOMAIN` in `src/presentation/branding/index.ts`, not from an environment variable.
+Server code reads secrets with `import { env } from "cloudflare:workers"`. Only the `test` build reads a `VITE_` variable, `VITE_GITHUB_TEST_STAR_COUNT`, and none may hold a secret, because Vite exposes those to the browser. `scripts/verify-build.ts` fails the build when a client asset imports `cloudflare:workers`. The canonical domain comes from `APP_DOMAIN` in `src/presentation/branding/index.ts`, not from an environment variable.
 
 ## Bindings
 

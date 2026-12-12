@@ -165,6 +165,7 @@ import {
 } from "~/src/data/navigation.constants"
 import { NEWSLETTER_SENDING } from "~/src/data/newsletter"
 import { REFUND_TERMS } from "~/src/data/refunds"
+import { STAR_COUNT_FETCH_TIMEOUT_MS, STAR_COUNT_REFRESH_AFTER_MS } from "~/src/data/repository-stars"
 import { SECURITY_RESPONSE_WORKING_DAYS, SECURITY_TXT_LANGUAGES } from "~/src/data/security"
 import { SKILL_SOURCES } from "~/src/data/skills"
 import { MISSING_FILE_RECOVERY_RETRIES, MISSING_FILE_RECOVERY_RETRY_DELAY_MS } from "~/src/data/static-files"
@@ -177,7 +178,6 @@ import { SECRET_PLACEHOLDER_BRACKETS, SECRET_PLACEHOLDER_WORDS } from "~/src/lib
 import { LIVE_SITE_CHECKS, LIVE_SITE_CHECK_RETRY_DELAYS_MS, LIVE_SITE_CHECK_RETRY_DELAY_MS } from "~/src/lib/deployment"
 import { MILLISECONDS_PER_HOUR, MILLISECONDS_PER_MINUTE, MILLISECONDS_PER_SECOND, SECONDS_PER_HOUR } from "~/src/lib/duration"
 import { FORMS_OF_ADDRESS } from "~/src/lib/forms-of-address"
-import { STAR_COUNT_FETCH_TIMEOUT_MS, STAR_COUNT_REFRESH_AFTER_MS } from "~/src/lib/github"
 import {
   CONTROL_ELEMENTS,
   HEADING_ELEMENTS,

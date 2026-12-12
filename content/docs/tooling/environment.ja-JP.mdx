@@ -21,7 +21,7 @@ metaDescription: "Wrangler の各環境のバインディング、必要なシ�
 
 アフィリエイトの紹介トラッキングに必要な公開の Affonso プログラム ID である `AFFONSO_PROGRAM_ID` は、シークレットではなく `vars` の下の Worker 変数です。そのため、`.env.example` にも `secrets.required` にも含まれていません。実際の支払いを受け付ける環境にのみ設定してください。`production` は SaaSy Land のプログラム ID を、`test` はブラウザーテスト用のダミー ID を設定しています。トラッキングが動作するのは、Worker にこの ID があり、かつプログラムが開始している場合だけです。現在の `AFFILIATE_PROGRAM` は <RepositoryFact name="affiliateProgram" /> です（[プログラムの開始](/docs/features/affiliates#opening-the-programme)）。
 
-サーバーのコードは `import { env } from "cloudflare:workers"` でシークレットを読み込みます。Vite は `VITE_` 変数をブラウザーに公開するため、`VITE_` 変数はどこでも使っておらず、シークレットを入れることも禁止です。クライアントのアセットが `cloudflare:workers` をインポートしている場合、`scripts/verify-build.ts` がビルドを失敗させます。正規のドメインは環境変数ではなく、`src/presentation/branding/index.ts` の `APP_DOMAIN` から取得します。
+サーバーのコードは `import { env } from "cloudflare:workers"` でシークレットを読み込みます。Vite は `VITE_` 変数をブラウザーに公開するため、`VITE_` 変数を読むのは `test` ビルドの `VITE_GITHUB_TEST_STAR_COUNT` だけで、シークレットを入れることは禁止です。クライアントのアセットが `cloudflare:workers` をインポートしている場合、`scripts/verify-build.ts` がビルドを失敗させます。正規のドメインは環境変数ではなく、`src/presentation/branding/index.ts` の `APP_DOMAIN` から取得します。
 
 ## バインディング
 

@@ -1,11 +1,13 @@
 import type { JSX, ReactNode } from "react"
 
-import { useQuery } from "@tanstack/react-query"
 import { Star } from "lucide-react"
 import { useFormatter, useTranslations } from "use-intl/react"
 
+import { useStarCount } from "~/src/hooks/use-star-count"
+
+import { STAR_COUNT_SLOT } from "~/src/data/repository-stars"
+
 import { cn } from "~/src/lib/cn"
-import { starCountQuery } from "~/src/lib/github"
 
 import { AnchorButton, type ButtonVariantProps, LinkButton } from "~/src/presentation/components/shadcn/button"
 import { ButtonGroup, ButtonGroupSeparator } from "~/src/presentation/components/shadcn/button-group"
@@ -25,30 +27,38 @@ interface RepositoryButtonGroupProps {
   readonly variant: NonNullable<ButtonVariantProps["variant"]>
 }
 
+export const StarCount = (): JSX.Element => {
+  const format = useFormatter()
+  const stars = useStarCount()
+
+  return (
+    <span
+      {...{ [STAR_COUNT_SLOT]: "" }}
+      className="empty:inline-block empty:h-[1em] empty:w-[3ch] empty:animate-pulse empty:rounded-sm empty:bg-muted"
+    >
+      {stars === undefined ? "" : format.number(stars)}
+    </span>
+  )
+}
+
 export const RepositoryButtonGroup = ({ children, className, size, starsClassName, variant }: RepositoryButtonGroupProps): JSX.Element => {
   const t = useTranslations("components.custom.repository-stars")
-  const format = useFormatter()
-
-  const { data: stars } = useQuery(starCountQuery)
 
   return (
     <ButtonGroup className={cn(className)}>
       {children}
-      {stars !== undefined && variant === "default" && <ButtonGroupSeparator className="bg-primary-foreground/20" />}
-      {stars !== undefined && (
-        <AnchorButton
-          className={cn("tabular-nums", starsClassName)}
-          href={APP_GITHUB_STARGAZERS_URL}
-          rel="noopener noreferrer"
-          size={size}
-          target="_blank"
-          variant={variant}
-        >
-          <Star aria-hidden className="size-3.5 shrink-0" strokeWidth={2} />
-          <span aria-hidden>{format.number(stars)}</span>
-          <span className="sr-only">{t("stars", { count: stars })}</span>
-        </AnchorButton>
-      )}
+      {variant === "default" && <ButtonGroupSeparator className="bg-primary-foreground/20" />}
+      <AnchorButton
+        className={cn("tabular-nums", starsClassName)}
+        href={APP_GITHUB_STARGAZERS_URL}
+        rel="noopener noreferrer"
+        size={size}
+        target="_blank"
+        variant={variant}
+      >
+        <Star aria-hidden className="size-3.5 shrink-0" strokeWidth={2} />
+        <span className="sr-only">{t("starsLabel")}</span> <StarCount />
+      </AnchorButton>
     </ButtonGroup>
   )
 }

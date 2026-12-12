@@ -55,18 +55,11 @@ describe("product page loaders", () => {
     expect(match?.meta).toContainEqual({ title: buildTitle({ locale, title: messages.metadata.title }) })
   })
 
-  it("loads the star count with the open-source page, so the first HTML shows it", async () => {
+  it("loads the open-source page without asking GitHub, because the edge writes the star count into its HTML", async () => {
     const router = await load(ROUTES.OPEN_SOURCE)
 
-    expect(router.options.context.queryClient.getQueryData(starCountQuery.queryKey)).toBe(STAR_COUNT)
-  })
-
-  it("keeps the open-source page available when GitHub returns no star count", async () => {
-    fetchStarsMock.mockRejectedValue(new Error("GitHub unavailable"))
-
-    const router = await load(ROUTES.OPEN_SOURCE)
-
-    expect(fetchStarsMock).toHaveBeenCalledOnce()
     expect(router.state.matches.at(-1)?.status).toBe("success")
+    expect(router.options.context.queryClient.getQueryData(starCountQuery.queryKey)).toBeUndefined()
+    expect(fetchStarsMock).not.toHaveBeenCalled()
   })
 })

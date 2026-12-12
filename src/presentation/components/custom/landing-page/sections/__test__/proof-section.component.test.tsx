@@ -98,8 +98,9 @@ describe("landing page proof statistics", () => {
 
     renderProof(locale)
 
-    expect(await screen.findByText(formatted, { selector: "dd" })).toBeVisible()
-    expect(shownValue(label)).toBe(formatted)
+    await waitFor(() => {
+      expect(shownValue(label)).toBe(formatted)
+    })
   })
 
   it("shows a genuine zero-star count", async () => {
@@ -107,7 +108,9 @@ describe("landing page proof statistics", () => {
 
     renderProof()
 
-    expect(await screen.findByText("0", { selector: "dd" })).toBeVisible()
+    await waitFor(() => {
+      expect(shownValue(english.facts.stars.label)).toBe("0")
+    })
     expect(screen.queryByText("—", { selector: "dd" })).not.toBeInTheDocument()
   })
 
@@ -116,7 +119,7 @@ describe("landing page proof statistics", () => {
 
     renderProof()
 
-    expect(screen.getByText("54,321", { selector: "dd" })).toBeVisible()
+    expect(shownValue(english.facts.stars.label)).toBe("54,321")
     expect(fetchStarsMock).not.toHaveBeenCalled()
   })
 
@@ -130,8 +133,7 @@ describe("landing page proof statistics", () => {
     await expect(redirectIfSignedIn({ context: { queryClient }, search: {} })).rejects.toHaveProperty("options.to", ROUTES.APP.INDEX)
     renderProof()
 
-    expect(screen.getByText("54,321", { selector: "dd" })).toBeVisible()
-    expect(document.querySelector('[data-slot="skeleton"]')).not.toBeInTheDocument()
+    expect(shownValue(english.facts.stars.label)).toBe("54,321")
     expect(fetchStarsMock).toHaveBeenCalledOnce()
   })
 
@@ -147,7 +149,9 @@ describe("landing page proof statistics", () => {
       response.resolve(54_321)
       await response.promise
     })
-    expect(await screen.findByText("54,321", { selector: "dd" })).toBeVisible()
+    await waitFor(() => {
+      expect(shownValue(english.facts.stars.label)).toBe("54,321")
+    })
   })
 
   it("keeps the last verified count visible when refreshing the server-function request fails", async () => {
@@ -161,7 +165,6 @@ describe("landing page proof statistics", () => {
     })
     expect(screen.getByText("GitHub stars", { selector: "dt" })).toBeVisible()
     expect(screen.getByText("100%", { selector: "dd" })).toBeVisible()
-    expect(screen.getByText("54,321", { selector: "dd" })).toBeVisible()
     expect(screen.queryByText("—", { selector: "dd" })).not.toBeInTheDocument()
     expect(shownValue(english.facts.stars.label)).toBe("54,321")
   })

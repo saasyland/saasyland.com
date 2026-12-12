@@ -69,7 +69,7 @@ Un estado, un nivel de acceso o el tipo de un curso es el `Badge` de shadcn con 
 
 ## Todos los componentes caben en un móvil de 360 px [#every-component-fits-a-360-px-phone]
 
-Todos los componentes caben en una ventana de 360 píxeles CSS de ancho en los nueve idiomas y nunca hacen que la página se desplace en horizontal. El alemán, el polaco y el ucraniano son los más largos, así que un diseño que cabe en inglés no demuestra nada.
+Todos los componentes caben en una ventana de 360 píxeles CSS de ancho en los <RepositoryFact name="languages" /> idiomas y nunca hacen que la página se desplace en horizontal. El alemán, el polaco y el ucraniano son los más largos, así que un diseño que cabe en inglés no demuestra nada.
 
 A 360 px, las tarjetas de las demás opciones de la sección de precios eran más anchas que su columna en seis idiomas, desde 5 px en alemán hasta 37 px en ucraniano, y la página de inicio en ucraniano se desplazaba 2 px en horizontal. El grupo de botones de la opción gratuita necesitaba de 256 a 288 px donde su tarjeta dejaba 251 px, y ninguno de sus dos enlaces podía pasar a una segunda línea; en ucraniano, el botón de la tarjeta de consultoría, de 264 px de ancho, ensanchaba la columna que comparten ambas tarjetas. La comprobación de `locales.spec.ts` se ejecuta a 390 px, donde el desbordamiento quedaba dentro del relleno de la página, así que nunca falló.
 

@@ -189,7 +189,7 @@ import {
 import { IDLE_FALLBACK_DELAY_MS, PRELOAD_INTERACTION_EVENTS } from "~/src/lib/interaction-preload"
 import { NO_BREAK_SPACES, type NoBreakSpaceMarks } from "~/src/lib/no-break-spaces"
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
-import { SEARCH_SNIPPET_COLUMNS, SOCIAL_IMAGE } from "~/src/lib/seo"
+import { SEARCH_SNIPPET_COLUMNS, SITE_ICONS, SOCIAL_IMAGE } from "~/src/lib/seo"
 import { TIER_FEATURE_VALUES, tierFeaturesWith } from "~/src/lib/tier-features"
 
 import { ACTIVATION_POLL_MS, ACTIVATION_TIMEOUT_MS } from "~/src/presentation/components/custom/app/checkout-activation"
@@ -260,6 +260,7 @@ const FACTS = {
   analyticsTextMaxLength: ANALYTICS_TEXT_MAX_LENGTH,
   analyticsTopRows: ANALYTICS_TOP_ROWS,
   angularprojectsAccess: ANGULARPROJECTS_ACCESS,
+  appleTouchIconSize: SITE_ICONS.APPLE_TOUCH.SIZE,
   attachmentFileTypes: LESSON_ATTACHMENT_EXTENSIONS,
   attachmentMaxMegabytes: LESSON_ATTACHMENT_MAX_MEGABYTES,
   attachmentUploadsPerMinute: LESSON_ATTACHMENT_UPLOADS_PER_MINUTE,
@@ -325,6 +326,7 @@ const FACTS = {
   courseShowcaseLessons: COURSE_SHOWCASE.LESSONS,
   courseStaleMinutes: COURSE_STALE_MS / MILLISECONDS_PER_MINUTE,
   coverageExclude: coverageScope.exclude,
+  coverageExclusions: coverageScope.exclude.length,
   coverageInclude: coverageScope.include,
   dashboardRanges: TIME_RANGES,
   dataGridActionsSize: DATA_GRID_ACTIONS_SIZE,
@@ -346,6 +348,7 @@ const FACTS = {
   editorStatements: Object.keys(ROLES[ROLE_CODES.EDITOR].statements),
   emailLinkHours: EMAIL_LINK_LIFETIME_HOURS,
   emailMaxLength: EMAIL_MAX_LENGTH,
+  faviconSizes: SITE_ICONS.FAVICON.SIZES.map(String),
   googleCallbackUrl: `https://<host>${oauthCallbackPath(AUTH_PROVIDER.GOOGLE)}`,
   headStartClaimMaxHours: HEAD_START_CLAIM_MAX_HOURS,
   headingElements: HEADING_ELEMENTS,
@@ -375,6 +378,7 @@ const FACTS = {
   localizedListItemMaxLength: LOCALIZED_LIST_ITEM_MAX_LENGTH,
   localizedListMaxItems: LOCALIZED_LIST_MAX_ITEMS,
   localizedTextMaxLength: LOCALIZED_TEXT_MAX_LENGTH,
+  manifestIconSizes: SITE_ICONS.MANIFEST.map(({ SIZE }) => String(SIZE)),
   missingFileRecoveryRetries: MISSING_FILE_RECOVERY_RETRIES,
   missingFileRecoverySeconds: MISSING_FILE_RECOVERY_RETRY_DELAY_MS / MILLISECONDS_PER_SECOND,
   modules: moduleTables.modules.map(([module]) => module),

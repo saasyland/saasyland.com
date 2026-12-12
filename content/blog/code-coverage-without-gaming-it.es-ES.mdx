@@ -6,7 +6,7 @@ metaDescription: "Mantén la cobertura de código al máximo sin hacer trampas: 
 excerpt: "Un control de cobertura que no admite ninguna línea sin probar es fácil de cumplir y fácil de falsear, y los agentes de IA encuentran todos los caminos para rodearlo. Esta guía muestra cómo convertir cada línea sin probar en una decisión: eliminar la rama que no puede ejecutarse, probar la que sí puede, cerrar las vías de escape y verificar que las pruebas comprueban algo, con los rechazos, los incidentes y un sondeo de mutaciones de saasyland.com."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-12
 image: /images/blog/code-coverage-without-gaming-it.webp
 imageAlt: "Filas de cuadrados grises cruzan una línea cian y salen de ella en blanco; en una fila, un cuadrado tachado se detiene antes de la línea, y esa fila continúa con un cuadrado menos, sin ningún hueco."
 tags:
@@ -136,12 +136,12 @@ Un porcentaje de cobertura es una fracción, y los equipos discuten sobre el num
 
 El umbral de la configuración de saasyland.com ha estado en el máximo en las cuatro métricas desde el primer commit que fijó uno, el 6 de julio de 2026. Lo que medía no ha sido siempre lo mismo:
 
-| Configuración                           | Exclusiones | Archivos de código fuente medidos       | Lo que quedaba fuera                                                                                                |
-| --------------------------------------- | ----------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| 6 de julio de 2026, el primer umbral    | 16          | 62 de 307                               | `src/app/**`, toda la aplicación de Next.js, entre otros                                                            |
-| 6 de septiembre de 2026, TanStack Start | 21          | 177 de 532                              | `src/routes/**` y cinco carpetas de componentes: administración, aplicación, autenticación, blog y página de inicio |
-| 12 de septiembre de 2026                | 7           | 468 de 538                              | Los archivos generados, las primitivas de shadcn y los helpers de pruebas                                           |
-| Hoy                                     | 7           | <RepositoryFact name="coverageFiles" /> | Los mismos siete patrones                                                                                           |
+| Configuración                           | Exclusiones                                  | Archivos de código fuente medidos       | Lo que quedaba fuera                                                                                                |
+| --------------------------------------- | -------------------------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| 6 de julio de 2026, el primer umbral    | 16                                           | 62 de 307                               | `src/app/**`, toda la aplicación de Next.js, entre otros                                                            |
+| 6 de septiembre de 2026, TanStack Start | 21                                           | 177 de 532                              | `src/routes/**` y cinco carpetas de componentes: administración, aplicación, autenticación, blog y página de inicio |
+| 12 de septiembre de 2026                | 7                                            | 468 de 538                              | Los archivos generados, las primitivas de shadcn y los helpers de pruebas                                           |
+| Hoy                                     | <RepositoryFact name="coverageExclusions" /> | <RepositoryFact name="coverageFiles" /> | Los que se enumeran abajo                                                                                           |
 
 En julio, el control pasaba en el máximo mientras medía uno de cada cinco archivos de código fuente. Tras el paso a TanStack Start medía uno de cada tres, porque los nuevos archivos de rutas y cinco carpetas de componentes de interfaz se excluyeron en lugar de probarse. El 12 de septiembre, un solo commit eliminó catorce exclusiones y añadió 32 archivos de prueba. En ninguno de esos meses cambió nada en el umbral. La cifra del informe era cierta cada día, y significaba tres cosas distintas.
 
@@ -287,7 +287,7 @@ Cada patrón de esta lista hace que el código sea más fácil de cubrir porque 
 
 - **Parsea en la frontera.** Los datos de una petición, del almacenamiento o de un proveedor se parsean una vez con un esquema a un tipo que no puede estar mal. Nada de lo que viene después de la frontera tiene valores de reserva, y cada rechazo es una entrada real y probada.
 - **Haz que los estados imposibles no se puedan representar.** Una guarda de tipo como `canUpgrade`, una unión discriminada, una lista no vacía: la función que recibe el valor no tiene ninguna rama para el caso que no puede ocurrir.
-- **Mantén puras las decisiones y finos los efectos secundarios.** Nuestras reglas de reembolso son una sola función, `refundEligibility`, que recibe fechas y devuelve uno de cuatro resultados. Su archivo de prueba tiene 52 pruebas y se ejecuta en menos de un segundo, y a los efectos secundarios que la rodean, leer la licencia y renderizar la página, casi no les queda nada que decidir.
+- **Mantén puras las decisiones y finos los efectos secundarios.** Nuestras reglas de reembolso son una sola función, `refundEligibility`, que recibe fechas y devuelve uno de cuatro resultados. Su archivo de prueba se ejecuta en menos de un segundo, y a los efectos secundarios que la rodean, leer la licencia y renderizar la página, casi no les queda nada que decidir.
 - **Mantén el trabajo abierto desde la prueba, no con temporizadores.** Un estado pendiente se prueba manteniendo abierta la petición con `Promise.withResolvers()`, comprobando la interfaz pendiente, resolviendo dentro del `act` de React y comprobando la interfaz en reposo. Un debounce se prueba avanzando un reloj falso según la propia constante del componente, no esperando tiempo real.
 - **Deja que la biblioteca haga aquello para lo que está configurada.** Cada rama que reimplementa el comportamiento de una biblioteca es una rama que cubrir y una ocasión de discrepar con ella.
 

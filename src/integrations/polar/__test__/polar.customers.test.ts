@@ -1,0 +1,29 @@
+import { describe, expect, it, vi } from "vite-plus/test"
+
+import { polarCustomer } from "~/src/platform/testing/lib/polar"
+
+import { polar } from "~/src/integrations/polar/polar.config"
+import { POLAR_REQUEST_TIMEOUT_SECONDS } from "~/src/integrations/polar/polar.constants"
+import { updatePolarCustomerEmail } from "~/src/integrations/polar/polar.customers"
+
+const ACCOUNT = { email: "moved@example.test", id: "01900000-0000-7000-8000-0000000000c1" }
+
+describe("updatePolarCustomerEmail", () => {
+  it("logs and swallows a failure to reach Polar", async () => {
+    const outage = new TypeError("fetch failed")
+    vi.spyOn(polar.customers, "updateExternal").mockRejectedValue(outage)
+    const failure = vi.spyOn(console, "error").mockReturnValue()
+
+    await expect(updatePolarCustomerEmail(ACCOUNT)).resolves.toBeUndefined()
+
+    expect(failure).toHaveBeenCalledWith(`[polar] the customer record of account ${ACCOUNT.id} keeps its old email`, outage)
+  })
+
+  it("sends the address to the customer whose external ID is the account", async () => {
+    const update = vi.spyOn(polar.customers, "updateExternal").mockResolvedValue(polarCustomer("organization-sample", ACCOUNT.id))
+
+    await updatePolarCustomerEmail(ACCOUNT)
+
+    expect(update).toHaveBeenCalledWith(ACCOUNT.id, { email: ACCOUNT.email }, { timeout: POLAR_REQUEST_TIMEOUT_SECONDS })
+  })
+})

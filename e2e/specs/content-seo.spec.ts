@@ -6,7 +6,8 @@ import { frontmatter } from "fumadocs-core/content/md/frontmatter"
 import * as zod from "zod"
 
 import { BLOG_ARCHIVE, BLOG_TAG } from "../../src/data/blog"
-import { I18N } from "../../src/integrations/use-intl/i18n.config"
+import { DOCS_CONTENT_ID } from "../../src/data/navigation.constants"
+import { I18N, type SupportedLocale } from "../../src/integrations/use-intl/i18n.config"
 import { deLocalizePathname, localizePathname } from "../../src/integrations/use-intl/i18n.paths"
 import { HTTP_STATUS } from "../../src/modules/_core/constants/api"
 import { BLOG_FEED_TYPE, blogFeedPath } from "../../src/lib/feed"
@@ -30,6 +31,10 @@ const BLOG_POST_SLUG = basename(globSync("content/blog/*.en-US.mdx").toSorted()[
 const BLOG_POST = `${ROUTES.BLOG.INDEX}/${BLOG_POST_SLUG}`
 const STRUCTURED_DATA_TYPE = /"@type":"(?<type>[^"]+)"/gu
 const DOCS_PAGE = `${ROUTES.DOCS.INDEX}/conventions/files-and-naming`
+const DOCS_SOURCE = "content/docs"
+const DOCS_INDEX_ENDING = /\/index$/u
+const DOCS_ARTICLE = new RegExp(String.raw`<article[^>]* id="${DOCS_CONTENT_ID}"[\s\S]*?</article>`, "u")
+const LINK_TARGET = /href="(?<href>[^"]+)"/gu
 
 const postFileSchema = zod.object({ locale: zod.enum(I18N.SUPPORTED_LOCALES), slug: zod.string() })
 const postDatesSchema = zod.object({ date: zod.string(), published: zod.boolean().default(true), updated: zod.string().optional() })
@@ -217,6 +222,45 @@ test("every docs page gives search engines its metaDescription, or its descripti
 
     return unescapeHtml(content) === metaDescription ? [] : [file]
   })
+
+  expect(problems).toStrictEqual([])
+})
+
+const docsPathnames = ({ locale, pattern }: { readonly locale: SupportedLocale; readonly pattern: string }): string[] =>
+  globSync(`${pattern}.${locale}.mdx`, { cwd: DOCS_SOURCE }).map((file) =>
+    `${ROUTES.DOCS.INDEX}/${file.slice(0, -`.${locale}.mdx`.length)}`.replace(DOCS_INDEX_ENDING, ""),
+  )
+
+const articleLinks = ({ locale, pathname }: { readonly locale: SupportedLocale; readonly pathname: string }): Set<string | undefined> =>
+  new Set(
+    Array.from(
+      (DOCS_ARTICLE.exec(prerendered(localizePathname({ locale, pathname })))?.[0] ?? "").matchAll(LINK_TARGET),
+      (match) => match.groups?.["href"],
+    ),
+  )
+
+const unlinkedDocs = ({ locale, pages, pathname }: { readonly locale: SupportedLocale; readonly pages: readonly string[]; readonly pathname: string }) => {
+  const links = articleLinks({ locale, pathname })
+
+  return pages
+    .filter((page) => page !== pathname && !links.has(localizePathname({ locale, pathname: page })))
+    .map((page) => `${localizePathname({ locale, pathname })} does not link ${page}`)
+}
+
+test("the docs home links every docs page of its locale", () => {
+  const problems = I18N.SUPPORTED_LOCALES.flatMap((locale) =>
+    unlinkedDocs({ locale, pages: docsPathnames({ locale, pattern: "**/*" }), pathname: ROUTES.DOCS.INDEX }),
+  )
+
+  expect(problems).toStrictEqual([])
+})
+
+test("the index of every docs section links every page of its section", () => {
+  const problems = I18N.SUPPORTED_LOCALES.flatMap((locale) =>
+    docsPathnames({ locale, pattern: "*/index" }).flatMap((section) =>
+      unlinkedDocs({ locale, pages: docsPathnames({ locale, pattern: `${section.slice(`${ROUTES.DOCS.INDEX}/`.length)}/*` }), pathname: section }),
+    ),
+  )
 
   expect(problems).toStrictEqual([])
 })

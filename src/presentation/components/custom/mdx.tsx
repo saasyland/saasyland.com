@@ -37,6 +37,7 @@ import {
   CliRoadmapToday,
   CliRoadmapWorkingOn,
 } from "~/src/presentation/components/custom/cli-roadmap"
+import { DocsMap, SectionPages } from "~/src/presentation/components/custom/docs-map"
 import { InlineCode } from "~/src/presentation/components/custom/inline-code"
 import { LegalNotice } from "~/src/presentation/components/custom/legal-notice"
 import { MDX_HEADINGS } from "~/src/presentation/components/custom/mdx-heading"
@@ -109,12 +110,14 @@ export const mdxComponents = {
   CliRoadmapNotes,
   CliRoadmapToday,
   CliRoadmapWorkingOn,
+  DocsMap,
   HeadStartTable,
   LegalNotice,
   PostFaq,
   RepositoryFact,
   RepositoryTable,
   ScaffoldCommand,
+  SectionPages,
   Separator,
   ShadcnCard,
   Step,

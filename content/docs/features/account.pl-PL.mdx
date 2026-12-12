@@ -17,7 +17,7 @@ metaTitle: "Moduł konta i samoobsługowe akcje użytkownika"
 | `changeEmail`                      | zalogowany, z limitem | `ChangeEmailForm`                                                             |
 | `listAccounts`                     | zalogowany            | `PasswordCard`, `TwoFactorCard`, `ConnectedAccountsCard`, `DeleteAccountCard` |
 | `unlinkAccount`                    | zalogowany, z limitem | `ConnectedAccountsCard`                                                       |
-| `updateUser`                       | zalogowany            | żaden ekran                                                                   |
+| `updateUser`                       | zalogowany            | karta **Imię i nazwisko** w ustawieniach                                      |
 | `sendChangeEmailConfirmationEmail` | hook Better Auth      | `user.changeEmail` w `auth.server.ts`                                         |
 
 `sendChangeEmailConfirmationEmail` wysyła `ChangeEmailConfirmationEmail` na obecny adres z linkiem potwierdzającym od Better Auth. `changePassword` zawsze unieważnia pozostałe sesje. `setPassword` dodaje hasło do konta, które loguje się tylko przez GitHuba albo Google, za pomocą `setPassword` z Better Auth, dostępnego tylko na serwerze, unieważnia pozostałe sesje i wysyła `PasswordChangedEmail`. `listAccounts` zwraca ID wiersza, dostawcę i datę utworzenia każdego sposobu logowania, bez tokenów, a `unlinkAccount` przekazuje ID wiersza do `unlinkAccount` z Better Auth, który odmawia odłączenia ostatniego.

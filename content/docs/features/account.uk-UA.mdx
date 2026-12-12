@@ -17,7 +17,7 @@ metaTitle: "Модуль облікового запису й самообслу
 | `changeEmail`                      | потрібен вхід, з обмеженням частоти | `ChangeEmailForm`                                                             |
 | `listAccounts`                     | потрібен вхід                       | `PasswordCard`, `TwoFactorCard`, `ConnectedAccountsCard`, `DeleteAccountCard` |
 | `unlinkAccount`                    | потрібен вхід, з обмеженням частоти | `ConnectedAccountsCard`                                                       |
-| `updateUser`                       | потрібен вхід                       | не використовується на жодному екрані                                         |
+| `updateUser`                       | потрібен вхід                       | картка **Ім’я** у налаштуваннях                                               |
 | `sendChangeEmailConfirmationEmail` | хук Better Auth                     | `user.changeEmail` в `auth.server.ts`                                         |
 
 `sendChangeEmailConfirmationEmail` надсилає `ChangeEmailConfirmationEmail` на поточну адресу з посиланням для підтвердження від Better Auth. `changePassword` завжди завершує інші сесії. `setPassword` додає пароль обліковому запису, що входить лише через GitHub або Google, за допомогою серверного `setPassword` з Better Auth, завершує інші сесії й надсилає `PasswordChangedEmail`. `listAccounts` повертає для кожного способу входу ID рядка, провайдера й дату створення, без токенів, а `unlinkAccount` передає ID рядка в `unlinkAccount` з Better Auth, який відмовляється від’єднати останній.

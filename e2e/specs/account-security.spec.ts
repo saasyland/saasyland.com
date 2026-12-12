@@ -165,6 +165,23 @@ test.describe("account security settings", () => {
     await iphone.context.close()
   })
 
+  test("changes the account's name, which the sidebar shows at once and keeps after a reload", async ({ authPage, page, request }) => {
+    await createAccount({ authPage, page, request }, "rename")
+    const newName = `Renamed ${crypto.randomUUID().slice(0, 8)}`
+
+    await openSettings(page, authPage, "general")
+    const name = card(page, "Name")
+    await name.getByRole("textbox", { name: "Your name" }).fill(newName)
+    await name.getByRole("button", { name: "Save" }).click()
+    await expect(page.getByText("Name saved.")).toBeVisible()
+    const account = page.getByRole("region", { name: "Your account" })
+    await expect(account.getByText(newName, { exact: true })).toBeVisible()
+
+    await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await authPage.waitForAppReady()
+    await expect(card(page, "Name").getByRole("textbox", { name: "Your name" })).toHaveValue(newName)
+  })
+
   test("changes the email: the old address confirms the change and the new address verifies it", async ({ authPage, page, request }) => {
     const email = await createAccount({ authPage, page, request }, "old-address")
     const newEmail = uniqueEmail("new-address")

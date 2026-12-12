@@ -23,6 +23,7 @@ import { DEFAULT_ROLE_CODE, ROLE_CODES } from "~/src/integrations/better-auth/au
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import * as schema from "~/src/integrations/drizzle-orm/drizzle.schemas"
 import { polarCore } from "~/src/integrations/polar/polar.config"
+import { updatePolarCustomerEmail } from "~/src/integrations/polar/polar.customers"
 import { handlePolarEvent } from "~/src/integrations/polar/polar.webhooks"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
@@ -59,6 +60,8 @@ const NEW_PASSWORD_PATHS = [
 ]
 
 const signUpCallbackSchema = zod.object({ callbackURL: zod.string() })
+
+const emailChanges = new WeakSet<object>()
 
 const requestCountry = (headers: Headers | undefined): string | undefined => {
   const code = headers?.get(COUNTRY_HEADER)?.toUpperCase()
@@ -162,6 +165,30 @@ export const auth = betterAuth({
     {
       id: "license-retention",
       init: () => ({ options: { databaseHooks: { user: { delete: { before: ({ id }) => revokeAccountLicense(id) } } } } }),
+    },
+    {
+      id: "polar-customer-email",
+      init: () => ({
+        options: {
+          databaseHooks: {
+            user: {
+              update: {
+                after: async (updated, context) => {
+                  if (context && emailChanges.delete(context)) {
+                    await context.context.runInBackgroundOrAwait(updatePolarCustomerEmail(updated))
+                  }
+                },
+                before: (data, context) => {
+                  if (context && typeof data.email === "string") {
+                    emailChanges.add(context)
+                  }
+                  return Promise.resolve()
+                },
+              },
+            },
+          },
+        },
+      }),
     },
     polar({
       client: polarCore,

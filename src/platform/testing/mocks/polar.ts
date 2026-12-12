@@ -75,6 +75,7 @@ const CUSTOMER_SESSION_LIFETIME_MS = 3_600_000
 export const POLAR_API = {
   CHECKOUTS: "/v1/checkouts/",
   CUSTOMER_SESSIONS: "/v1/customer-sessions/",
+  EXTERNAL_CUSTOMER: "/v1/customers/external/:id",
   ...POLAR_DISCOUNTS_API,
   ...POLAR_DISPUTES_API,
   LICENSE_KEY: "/v1/license-keys/:id",
@@ -142,9 +143,13 @@ const saveCustomer = (customer: models.CustomerIndividual): models.CustomerIndiv
   return customer
 }
 
+export const polarCustomerOf = (externalId: string): models.CustomerIndividual | undefined =>
+  [...customers.values()].find(({ external_id: id }) => id === externalId)
+
 const customerFor = (externalId: string): models.CustomerIndividual =>
-  [...customers.values()].find(({ external_id: id }) => id === externalId) ??
-  saveCustomer(polarCustomer(env.POLAR_ORGANIZATION_ID, externalId))
+  polarCustomerOf(externalId) ?? saveCustomer(polarCustomer(env.POLAR_ORGANIZATION_ID, externalId))
+
+export const seedPolarCustomer = (externalId: string): models.CustomerIndividual => customerFor(externalId)
 
 const customerOf = (order: models.Order): models.CustomerIndividual =>
   found(customers.get(order.customer_id), "customer of order", order.id)
@@ -386,6 +391,10 @@ const licenseKeyUpdateSchema = zod.strictObject({
   status: zod.enum(POLAR_LICENSE_KEY_STATUS).optional(),
 } satisfies RequestSchema<models.LicenseKeyUpdate>)
 
+const customerUpdateSchema = zod.strictObject({
+  email: zod.email().optional(),
+} satisfies RequestSchema<models.CustomerUpdateExternalID>)
+
 const refundCreateSchema = zod.strictObject({
   amount: zod.int().positive(),
   comment: zod.string().nullable().optional(),
@@ -577,6 +586,18 @@ const updateLicenseKey = async (request: Request, match: URLPatternResult) => {
   return respond(HTTP_STATUS.OK, read satisfies models.LicenseKeyRead)
 }
 
+const updateExternalCustomer = async (request: Request, match: URLPatternResult) => {
+  const body = customerUpdateSchema.safeParse(await request.json())
+  if (!body.success) {
+    return invalid("body", zod.prettifyError(body.error))
+  }
+  const customer = polarCustomerOf(resourceId(match))
+  if (customer === undefined) {
+    return notFound()
+  }
+  return respond(HTTP_STATUS.OK, saveCustomer({ ...customer, ...(body.data.email === undefined ? {} : { email: body.data.email }) }))
+}
+
 const createRefund = async (request: Request) => {
   const body = refundCreateSchema.safeParse(await request.json())
   if (!body.success) {
@@ -628,6 +649,12 @@ const ENDPOINTS: readonly Endpoint[] = [
     pattern: new URLPattern({ pathname: POLAR_API.CUSTOMER_SESSIONS }),
     respond: createCustomerSession,
     scope: POLAR_SCOPE.CUSTOMER_SESSIONS,
+  },
+  {
+    method: "PATCH",
+    pattern: new URLPattern({ pathname: POLAR_API.EXTERNAL_CUSTOMER }),
+    respond: updateExternalCustomer,
+    scope: POLAR_SCOPE.CUSTOMERS_WRITE,
   },
   {
     method: "POST",

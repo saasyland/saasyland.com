@@ -110,6 +110,7 @@ describe("Cloudflare auth configuration", () => {
       "have-i-been-pwned",
       "password-change-notice",
       "license-retention",
+      "polar-customer-email",
       "polar",
       "polar-verified-customer",
       "tanstack-start-cookies",

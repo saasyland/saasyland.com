@@ -152,6 +152,19 @@ const WITHDRAWAL_LINKS = {
 
 export const LICENSE_FLOWS = [
   {
+    feature: FLOW_FEATURE.AFTER_SALE,
+    id: "change-email-polar-customer",
+    outcome:
+      "A buyer who changes their email address has the new address on their customer record in Polar once they verify it, so Polar's receipts and later emails reach it",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "license.spec.ts",
+        title: "a buyer's new email reaches their customer record in Polar once the new address is verified",
+      },
+    ],
+  },
+  {
     feature: FLOW_FEATURE.PURCHASE,
     id: "tanstack-start-page",
     outcome:

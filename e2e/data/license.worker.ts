@@ -19,6 +19,8 @@ const disputeSchema = orderSchema.extend({ status: zod.enum(POLAR_DISPUTE_STATUS
 
 const keySchema = zod.object({ key: zod.string().min(1) })
 
+const customerSchema = zod.object({ customer: zod.string().min(1) })
+
 const invalid = (error: string): Response => Response.json({ error }, { status: HTTP_STATUS.BAD_REQUEST })
 
 const paidOrderWebhooks = async (order: models.Order, secret: string) => {
@@ -216,6 +218,22 @@ export const LICENSE_TEST_WORKER = [
       const { cutOffPolarLicenseKey } = await import("../../src/platform/testing/mocks/polar")
       cutOffPolarLicenseKey(cutOff.data.key)
       return new Response(undefined, { status: HTTP_STATUS.NO_CONTENT })
+    },
+  },
+  {
+    kind: TEST_WORKER_KIND.ENDPOINT,
+    path: "/__test/polar/customer",
+    respond: async (url) => {
+      const query = customerSchema.safeParse(Object.fromEntries(url.searchParams))
+      if (!query.success) {
+        return invalid("A customer external ID is required")
+      }
+      const { polarCustomerOf } = await import("../../src/platform/testing/mocks/polar")
+      const customer = polarCustomerOf(query.data.customer)
+      if (customer === undefined) {
+        return Response.json({ error: "No Polar customer has that external ID" }, { status: HTTP_STATUS.NOT_FOUND })
+      }
+      return Response.json({ email: customer.email })
     },
   },
 ] as const satisfies readonly TestWorkerEntry[]

@@ -1,0 +1,1 @@
+- Corretto: due test nel browser della landing page non falliscono più di tanto in tanto in WebKit. Il test dei badge dei corsi li misura quando il loro blocco ha finito di salire al suo posto, perché WebKit rilegge un’animazione in corso a ogni misura, e il test del pulsante «Torna su» lascia che la pagina veda lo scorrimento verso il basso prima di risalire.

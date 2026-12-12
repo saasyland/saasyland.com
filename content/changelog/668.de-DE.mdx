@@ -1,0 +1,1 @@
+- Behoben: Zwei Browsertests der Landingpage schlagen in WebKit nicht mehr gelegentlich fehl. Der Test der Kurs-Badges misst sie erst, wenn ihr Block fertig an seinen Platz aufgestiegen ist, weil WebKit eine laufende Animation bei jeder Messung neu liest, und der Test des Buttons „Zurück nach oben“ lässt die Seite das Scrollen nach unten sehen, bevor er wieder nach oben scrollt.

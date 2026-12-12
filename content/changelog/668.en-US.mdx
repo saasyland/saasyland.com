@@ -1,0 +1,1 @@
+- Fixed: two browser tests of the landing page no longer fail now and then in WebKit. The test of the course badges measures them once their block has finished rising into place, because WebKit reads a running animation anew at each measurement, and the test of the back to top button lets the page see the visitor scroll down before scrolling back up.

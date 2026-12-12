@@ -11,7 +11,8 @@
     "refunded": "{amount} refunded",
     "invoice": "Invoice",
     "invoiceFor": "Invoice {reference}",
-    "invoiceNotIssued": "Polar has not issued an invoice for this order yet. You can request one under Manage billing.",
+    "invoiceGenerating": "Polar is still preparing this invoice. Press Invoice again in a minute.",
+    "invoiceNeedsDetails": "Polar needs your billing name and address before it issues an invoice. Add them under Manage billing, then press Invoice again.",
     "status": {
       "draft": "Draft",
       "pending": "Pending",

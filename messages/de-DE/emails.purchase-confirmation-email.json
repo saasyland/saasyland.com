@@ -2,7 +2,7 @@
   "subject": "Deine Lizenz für SaaSy Land {tier}",
   "heading": "Danke für deinen Kauf von {tier}",
   "intro": "Diese E-Mail bestätigt deinen Kauf bei SaaSy Land, betrieben von Piotr Borowiecki. Bewahre sie für deine Unterlagen auf.",
-  "details": "Bestellung {reference} · {date} · Lizenz für SaaSy Land {tier} · {amount} bezahlt. Polar, unser Merchant of Record, schickt dir Quittung und Rechnung separat.",
+  "details": "Bestellung {reference} · {date} · Lizenz für SaaSy Land {tier} · {amount} bezahlt. Polar, unser Merchant of Record, schickt dir die Quittung separat, und die Rechnung findest du unter „Abrechnung“ in deinem Konto.",
   "getStarted": {
     "title": "Erste Schritte",
     "key": "Dein Lizenzschlüssel liegt in deinem Konto bereit und lässt sich dort kopieren.",

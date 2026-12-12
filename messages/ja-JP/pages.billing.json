@@ -11,7 +11,8 @@
     "refunded": "{amount}を返金済み",
     "invoice": "請求書",
     "invoiceFor": "請求書 {reference}",
-    "invoiceNotIssued": "この注文の請求書はPolarでまだ発行されていません。「お支払いの管理」から発行を依頼できます。",
+    "invoiceGenerating": "Polar がこの請求書を作成中です。1 分ほどしてから、もう一度「請求書」を押してください。",
+    "invoiceNeedsDetails": "Polar が請求書を発行するには、請求先の氏名と住所が必要です。「お支払いの管理」で入力してから、もう一度「請求書」を押してください。",
     "status": {
       "draft": "下書き",
       "pending": "保留中",

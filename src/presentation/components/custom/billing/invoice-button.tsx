@@ -1,51 +1,89 @@
-import type { JSX } from "react"
+import { type JSX, useState } from "react"
 
-import { useQuery } from "@tanstack/react-query"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
-import { ORDER_INVOICE_STATUS } from "~/src/modules/order/order.constants"
+import { ORDER_INVOICE_POLL_ATTEMPTS, ORDER_INVOICE_POLL_MS, ORDER_INVOICE_STATUS } from "~/src/modules/order/order.constants"
 import type { Order } from "~/src/modules/order/order.types"
-import { currentOrderInvoiceQuery } from "~/src/modules/order/use-cases/get-current-order-invoice"
+import { currentOrderInvoiceQuery, type getCurrentOrderInvoice } from "~/src/modules/order/use-cases/get-current-order-invoice"
+import { requestCurrentOrderInvoiceMutation } from "~/src/modules/order/use-cases/request-current-order-invoice"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Spinner } from "~/src/presentation/components/shadcn/spinner"
 
-export const InvoiceButton = ({ order }: { readonly order: Pick<Order["currentOrder"], "id" | "invoiceNumber"> }): JSX.Element => {
+type InvoiceOrder = Pick<Order["currentOrder"], "id" | "invoiceNumber">
+
+type CurrentInvoice = Awaited<ReturnType<typeof getCurrentOrderInvoice>>
+
+const pause = (milliseconds: number): Promise<void> =>
+  new Promise((resolve) => {
+    globalThis.setTimeout(resolve, milliseconds)
+  })
+
+export const InvoiceButton = ({ order }: { readonly order: InvoiceOrder }): JSX.Element => {
   const t = useTranslations("pages.billing.orders")
   const errorMessage = useErrorMessage()
+  const queryClient = useQueryClient()
 
-  const { isFetching, refetch } = useQuery({ ...currentOrderInvoiceQuery({ orderId: order.id }), enabled: false })
+  const [isWaiting, setIsWaiting] = useState(false)
+
+  const { isPending, mutateAsync } = useMutation(requestCurrentOrderInvoiceMutation)
+
+  const readUntilIssued = async (attemptsLeft: number): Promise<CurrentInvoice> => {
+    await pause(ORDER_INVOICE_POLL_MS)
+    const invoice = await queryClient.query(currentOrderInvoiceQuery({ orderId: order.id }))
+
+    return invoice.status === ORDER_INVOICE_STATUS.ISSUED || attemptsLeft === 1 ? invoice : readUntilIssued(attemptsLeft - 1)
+  }
+
+  const waitForInvoice = async (): Promise<void> => {
+    setIsWaiting(true)
+    const invoice = await readUntilIssued(ORDER_INVOICE_POLL_ATTEMPTS).finally(() => {
+      setIsWaiting(false)
+    })
+
+    if (invoice.status !== ORDER_INVOICE_STATUS.ISSUED) {
+      toast.info(t("invoiceGenerating"))
+      return
+    }
+
+    globalThis.location.href = invoice.url
+  }
 
   const open = async (): Promise<void> => {
-    const { data, error } = await refetch()
+    const invoice = await mutateAsync({ orderId: order.id })
 
-    if (error !== null) {
-      toast.error(errorMessage(error))
+    if (invoice.status === ORDER_INVOICE_STATUS.MISSING_DETAILS) {
+      toast.info(t("invoiceNeedsDetails"))
       return
     }
 
-    if (data?.status !== ORDER_INVOICE_STATUS.ISSUED) {
-      toast.info(t("invoiceNotIssued"))
+    if (invoice.status === ORDER_INVOICE_STATUS.GENERATING) {
+      await waitForInvoice()
       return
     }
 
-    globalThis.location.href = data.url
+    globalThis.location.href = invoice.url
   }
+
+  const isBusy = isPending || isWaiting
 
   return (
     <Button
       aria-label={t("invoiceFor", { reference: order.invoiceNumber ?? order.id })}
-      isDisabled={isFetching}
+      isDisabled={isBusy}
       onPress={() => {
-        void open()
+        open().catch((error: unknown) => {
+          toast.error(errorMessage(error))
+        })
       }}
       size="sm"
       variant="outline"
     >
-      {isFetching && <Spinner />}
+      {isBusy && <Spinner />}
       {t("invoice")}
     </Button>
   )

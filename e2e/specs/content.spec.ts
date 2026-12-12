@@ -170,6 +170,21 @@ test("a heading's copy link copies the heading's address once the page has hydra
   await expect(page).toHaveURL(new RegExp(`${INSTALLATION_PATH}$`, "u"))
 })
 
+test("a blog post's FAQ opens an answer with JavaScript turned off, one answer at a time, with no height animation", async ({
+  pageWithoutJavaScript,
+}) => {
+  await pageWithoutJavaScript.goto(`${ROUTES.BLOG.INDEX}/agents-md-for-a-real-saas`)
+  const answers = pageWithoutJavaScript.locator("details[data-accordion-value]")
+
+  await answers.nth(0).locator(":scope > summary").click()
+  await expect(answers.nth(0)).toHaveAttribute("open", "")
+  await expect(answers.nth(0).locator(":scope > div")).toBeVisible()
+  await answers.nth(1).locator(":scope > summary").click()
+  await expect(answers.nth(1)).toHaveAttribute("open", "")
+  await expect(answers.nth(0)).not.toHaveAttribute("open")
+  await expect(answers.nth(1).locator(":scope > div")).not.toHaveCSS("transition-property", /height/u)
+})
+
 test.describe("the table of contents at the top of a docs page on a phone", () => {
   test("opens with JavaScript turned off, and its links lead to their headings", async ({ pageWithoutJavaScript }) => {
     await pageWithoutJavaScript.setViewportSize(PHONE_VIEWPORT)

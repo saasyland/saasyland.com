@@ -179,7 +179,7 @@ Die Konfigurationsdatei eines Workers ist die Landkarte deines ganzen Systems, u
 
 **Mach das:**
 
-- **Gib jeder Deployment-Stufe eigene Ressourcen.** Produktion sollte nie eine Datenbank, einen Namespace oder einen Bucket mit Preview teilen. Ein Preview-Deploy, der eine Migration ausführt oder Testdaten löscht, darf Kunden nicht berühren können.
+- **Gib jeder Deployment-Umgebung eigene Ressourcen.** Produktion sollte nie eine Datenbank, einen Namespace oder einen Bucket mit Preview teilen. Ein Preview-Deploy, der eine Migration ausführt oder Testdaten löscht, darf Kunden nicht berühren können.
 - **Halte eine Umgebung bereit, die vollständig auf lokalen Ressourcen läuft.** Browsertests brauchen eine Datenbank, einen Cache und Buckets, die sie in Sekunden zurücksetzen können, ohne Netzwerkzugriff und ohne Zugangsdaten.
 - **Deklariere die Secrets, die jede Umgebung braucht**, und verweigere das Deployment, solange eines fehlt, leer ist oder ein Platzhalter wie `[UPDATE]` ist.
 - **Prüfe die Konfiguration vor dem Build.** Ein fehlendes Binding oder eine Platzhalter-ID ist vor einem zehnminütigen Build billiger zu finden als nach einem gescheiterten Deploy.
@@ -694,7 +694,7 @@ Die Rechnung für diesen Monat beträgt also 5 $, plus R2-Speicher über die kos
 
 **Konfiguration und Umgebungen**
 
-- Jede Deployment-Stufe hat ihre eigene D1-Datenbank, ihren eigenen KV-Namespace und ihre eigenen Buckets; Produktion teilt nichts mit Preview.
+- Jede Deployment-Umgebung hat ihre eigene D1-Datenbank, ihren eigenen KV-Namespace und ihre eigenen Buckets; Produktion teilt nichts mit Preview.
 - Eine Umgebung läuft nur auf lokalen Ressourcen, für Tests.
 - Jede Umgebung deklariert ihre erforderlichen Secrets, und der Deploy lehnt leere Werte und Platzhalter ab.
 - Schlüssel für verschiedene Zwecke werden getrennt aus einem Secret abgeleitet.

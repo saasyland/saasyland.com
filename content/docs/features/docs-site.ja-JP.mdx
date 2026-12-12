@@ -25,6 +25,10 @@ metaDescription: "Fumadocs で content/docs の MDX ページから /docs サイ
 
 MDX ページでは `src/presentation/components/custom/mdx.tsx` の `mdxComponents` を使えます。Fumadocs の既定コンポーネント、Fumadocs の `Accordions`・`Steps`・`Tabs`、shadcn の `Alert`・`Badge`・`Button`・カードの各パーツ・`Separator`・テーブルの各パーツ、そして値を手入力する代わりにコードと Polar から表示する `RepositoryFact`・`RepositoryTable`・`TierPrice`・`TierPriceInHours`・`ActivationLimit`（[翻訳とコンテンツ](/docs/conventions/translations)）が含まれます。リンクは自動的にローカライズされます。`localizeHref` は内部リンクのパスにページのロケールを付け、クエリとフラグメントはそのまま残します。そのため、ポーランド語のページでは `/#pricing` が `/pl-PL#pricing` を開きます。
 
+## ページ一覧 [#page-lists]
+
+`/docs` は **すべてのページ** の下に、そのロケールのドキュメントの全ページをサイドバーと同じ順序でセクションごとに並べます。各セクションのインデックスページは、そのセクションのページを説明付きで並べます。どちらの一覧も、ドキュメントのレイアウトがサイドバーのためにすでに読み込んでいるページツリーから作られるので、専用のデータは要らず、`meta.<locale>.json` に追加したページはほかの編集なしで一覧に現れます。`<DocsMap />`（`custom/docs-map.tsx`）は `useTreeContext` から全体の一覧を描画し、`<SectionPages />` は自身を含むインデックスページのセクションを `useTreePath` で見つけて、そのページを描画します。どちらも一覧側で一度だけスタイルを指定したただのリンクなので、ページのハイドレーション前から動作します。「はじめに」と「ガイド」のインデックスページは、独自の順序付きの一覧をそのまま使います。`e2e/specs/content-seo.spec.ts` はプリレンダリングされたページを読み、どのロケールでも、`/docs` の記事にそのロケールのドキュメントページが一つでも欠けているか、セクションのインデックスページの記事にそのセクションのページが欠けていると失敗します。
+
 ## 検索 [#search]
 
 検索ボタンと <kbd>Ctrl</kbd> または <kbd>⌘</kbd> + <kbd>K</kbd> で `DocsSearchDialog`（`custom/docs-search-dialog.tsx`）が開きます。ドキュメントのレイアウトはこれを Fumadocs の `RootProvider` に渡し、`lazy` で読み込みます。検索は Fumadocs の `useSearch` と Orama の静的クライアント（`fumadocs-core/search/client/orama-static` の `staticClient`）を使ってブラウザーで行います。訪問中の最初のクエリでページの言語の検索インデックス `/_build/search-index-<locale>-<hash>.json` をダウンロードし、それ以降の結果はすべてメモリから返します。このインデックスは、ビルドのたびに、その言語の各ドキュメントページの見出しと本文から書き出されます。ファイル名はコンテンツに応じて変わるため、ブラウザーはインデックスを変更されないアセットとして <RepositoryFact name="assetCacheDays" unit="day" /> 保持します（`public/_headers`）。検索用のエンドポイントはありません。[Fumadocs](/docs/integrations/fumadocs#content-indexes) を参照してください。

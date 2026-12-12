@@ -30,7 +30,7 @@ const BLOG_POST_SLUG = basename(globSync("content/blog/*.en-US.mdx").toSorted()[
 const BLOG_POST = `${ROUTES.BLOG.INDEX}/${BLOG_POST_SLUG}`
 const STRUCTURED_DATA_TYPE = /"@type":"(?<type>[^"]+)"/gu
 const DOCS_PAGE = `${ROUTES.DOCS.INDEX}/conventions/files-and-naming`
-const DOCS_PAGE_DATE = /<time[^>]* datetime="(?<date>[^"]+)"/u
+const DOCS_PAGE_DATE = /<time[^>]* datetime="(?<date>[^"]+)"/iu
 
 const postFileSchema = zod.object({ locale: zod.enum(I18N.SUPPORTED_LOCALES), slug: zod.string() })
 const postDatesSchema = zod.object({ date: zod.string(), published: zod.boolean().default(true), updated: zod.string().optional() })

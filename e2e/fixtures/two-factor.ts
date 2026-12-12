@@ -19,7 +19,7 @@ export const turnOnTestTwoFactor = async (request: APIRequestContext, email: str
 export const completeTwoFactorThroughTheApi = async (request: APIRequestContext, origin: string): Promise<void> => {
   const verified = await request.post(`${ROUTES.API.AUTH.BASE}${TWO_FACTOR_VERIFY_TOTP}`, {
     data: { code: totpCode(TEST_TWO_FACTOR_SECRET) },
-    headers: { Origin: origin },
+    headers: { "CF-Connecting-IP": `2001:db8:${crypto.randomUUID().slice(0, 4)}::`, Origin: origin },
   })
   expect(verified.ok()).toBe(true)
 }

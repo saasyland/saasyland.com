@@ -31,6 +31,7 @@ const SELECTORS = {
   SECTION: "[data-section=included]",
   SETUP_STEP: ".size-6.rounded-full",
   STATUS_BADGE: "[data-slot=card-action]",
+  SUPPORT_PERK: "[data-slot=card-content] > .items-start",
   TIER_COLUMN: "[class~='@container'] > .overflow-hidden > div",
   UPGRADE: "[class*='lg:grid-cols-[1fr_18rem]']",
 } as const
@@ -136,6 +137,19 @@ describe("license skeletons", () => {
     cleanup()
     const refunded = renderAt(<AppOverviewPending />, "/app", { owned: licenseRow({ status: LICENSE_STATUS.REFUNDED }) })
     expect(refunded.querySelectorAll(SELECTORS.SETUP_STEP)).toHaveLength(0)
+  })
+
+  it.each([
+    [LICENSE_TIER.CORE, 0],
+    [LICENSE_TIER.COMPLETE, 1],
+    [LICENSE_TIER.AGENCY, 2],
+  ])("mirrors one support perk row per perk of an active %s license on the overview", (tier, rows) => {
+    const container = renderAt(<AppOverviewPending />, "/app", { owned: licenseRow({ tier }) })
+
+    expect(container.querySelectorAll(SELECTORS.SUPPORT_PERK)).toHaveLength(rows)
+    cleanup()
+    const refunded = renderAt(<AppOverviewPending />, "/app", { owned: licenseRow({ status: LICENSE_STATUS.REFUNDED, tier }) })
+    expect(refunded.querySelectorAll(SELECTORS.SUPPORT_PERK)).toHaveLength(0)
   })
 
   it.each([

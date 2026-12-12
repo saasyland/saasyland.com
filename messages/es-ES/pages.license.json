@@ -130,5 +130,21 @@
   "keyDelayed": {
     "body": "Tu clave está tardando más de lo normal. Vuelve a comprobarlo dentro de un minuto y, si sigue sin llegar, escribe a <mail>{email}</mail> y la emitiremos a mano.",
     "retry": "Comprobar de nuevo"
+  },
+  "supportPerks": {
+    "title": "Tu soporte",
+    "description": "Lo que incluye tu licencia {tier} además de la CLI.",
+    "priority": {
+      "title": "Soporte prioritario",
+      "body": "Tu licencia incluye soporte prioritario: escribe a <mail>{email}</mail> desde la dirección con la que inicias sesión y te respondemos en {days, plural, =1 {un día hábil} other {# días hábiles}}.",
+      "action": "Escribir al soporte prioritario",
+      "subject": "Soporte prioritario, licencia {tier}"
+    },
+    "call": {
+      "title": "Llamada de arquitectura",
+      "body": "Tu licencia incluye una llamada de arquitectura de {minutes, number} minutos: para reservarla, escribe a <mail>{email}</mail> con el asunto «{subject}» y dos o tres horarios que te vengan bien, y te respondemos con una invitación.",
+      "action": "Reservar la llamada",
+      "subject": "Llamada de arquitectura, licencia {tier}"
+    }
   }
 }

@@ -57,19 +57,20 @@ Der Header zeigt Name und E-Mail-Adresse des Benutzers und dasselbe Aktionsmenü
 
 `UserActions` (`row-actions.tsx`) ist das Menü eines Benutzers, in der letzten Spalte der Tabelle (`UserRowActions`) und im Profil:
 
-| Eintrag                   | Öffnet                          | Serverfunktion                                  |
-| ------------------------- | ------------------------------- | ----------------------------------------------- |
-| **Benutzer bearbeiten**   | `EditUserDialog`                | `updateUser` (`user: ["update"]`), nur der Name |
-| **Rolle ändern**          | Ein Untermenü mit den Rollen    | `setUserRole` (`user: ["set-role"]`)            |
-| **Passwort zurücksetzen** | `ResetPasswordDialog`           | `setUserPassword` (`user: ["set-password"]`)    |
-| **Als Benutzer anmelden** | Nichts, meldet direkt an        | `impersonateUser` (`user: ["impersonate"]`)     |
-| **Benutzer sperren**      | `BanUserDialog` zur Bestätigung | `banUser` (`user: ["ban"]`)                     |
-| **Sperre aufheben**       | Nichts                          | `unbanUser` (`user: ["ban"]`)                   |
-| **Benutzer löschen**      | `DeleteUserDialog`              | `deleteUser` (`user: ["delete"]`)               |
+| Eintrag                   | Öffnet                          | Serverfunktion                                                        |
+| ------------------------- | ------------------------------- | --------------------------------------------------------------------- |
+| **Benutzer bearbeiten**   | `EditUserDialog`                | `updateUser` (`user: ["update"]`), nur der Name                       |
+| **Rolle ändern**          | Ein Untermenü mit den Rollen    | `setUserRole` (`user: ["set-role"]`)                                  |
+| **Passwort zurücksetzen** | `ResetPasswordDialog`           | `setUserPassword` (`user: ["set-password"]`, `RATE_LIMITS.SENSITIVE`) |
+| **Als Benutzer anmelden** | Nichts, meldet direkt an        | `impersonateUser` (`user: ["impersonate"]`)                           |
+| **Benutzer sperren**      | `BanUserDialog` zur Bestätigung | `banUser` (`user: ["ban"]`)                                           |
+| **Sperre aufheben**       | Nichts                          | `unbanUser` (`user: ["ban"]`)                                         |
+| **Benutzer löschen**      | `DeleteUserDialog`              | `deleteUser` (`user: ["delete"]`)                                     |
 
 - Die eigene Zeile des angemeldeten Admins hat weder **Rolle ändern** noch **Benutzer sperren** oder **Benutzer löschen**, damit sich ein Admin nicht selbst aussperren kann; Better Auth lehnt es ohnehin ab, den Aufrufer zu sperren oder zu löschen.
 - **Als Benutzer anmelden** erscheint nur bei einem Benutzer, der weder Admin noch gesperrt ist: Better Auth lehnt den Identitätswechsel zu einem Admin ohne die Berechtigung `user: ["impersonate-admins"]` ab, die keine Rolle besitzt, und verweigert einem gesperrten Benutzer eine Sitzung. Siehe [Identitätswechsel](/docs/features/impersonation).
 - Wer den Benutzer löscht, dessen Profil gerade geöffnet ist, kehrt zu `/admin/users/all` zurück.
+- **Passwort zurücksetzen** meldet den Benutzer auf allen Geräten ab und schickt ihm `PasswordChangedEmail` in der Standardsprache, weil ein Konto keine eigene Sprache speichert: `endSessionsAfterAdminPasswordReset` im Plugin `password-change-notice` läuft nach `/admin/set-user-password` von Better Auth (`ROUTES.API.AUTH.ADMIN_SET_USER_PASSWORD`), gleich wie es aufgerufen wird. Ein fehlgeschlagener Versand wird protokolliert, und die Sitzungen enden trotzdem.
 - Jeder Erfolg invalidiert `USER_QUERY_KEYS.ALL` bzw. bei Sitzungen `SESSION_QUERY_KEYS.USER` und zeigt einen Toast; Fehler, darunter eine fehlende Berechtigung, laufen über `useErrorMessage`. Eine Sperre invalidiert zusätzlich `SESSION_QUERY_KEYS.USER`, weil sie die Sitzungen des Nutzers beendet. Die Menüschaltfläche zeigt an, dass sie beschäftigt ist, und reagiert nicht auf Klicks, solange eine ihrer Aktionen läuft.
 
 Jede Serverfunktion prüft ihre eigene Berechtigung mit `authorized(...)` aus `auth.middleware.ts`. Die Statements `user` und `session` sind die `defaultStatements` von Better Auth, und die Rolle `admin` erhält `adminAc` von Better Auth, deshalb ergänzt `APP_STATEMENTS` in `src/integrations/better-auth/auth.access.ts` für die Konsole selbst `admin` und `settings` und für das [Audit-Log](#audit-log) `auditLog`; seine übrigen Statements, `blog`, `category`, `course`, `newsletter`, `order`, `page`, `product` und `video`, schützen die anderen Ansichten. Der Guard von `/admin` lässt nur Rollen zu, die `admin: ["access"]` besitzen, und das `beforeLoad` jeder Seite verlangt ihr eigenes Statement: Die Benutzerseiten brauchen `user: ["list"]`, sodass ein Redakteur sie nie erreicht ([Rollen und Berechtigungen](/docs/guides/roles-and-permissions#pages-and-menus)).

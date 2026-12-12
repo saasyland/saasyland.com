@@ -37,6 +37,11 @@ export const seedPolarDiscount = (discount: models.Discount): void => {
   discounts.set(discount.id, discount)
 }
 
+export const polarDiscountOf = (id: string): models.Discount | undefined => discounts.get(id)
+
+export const polarDiscountByCode = (code: string): models.Discount | undefined =>
+  [...discounts.values()].find((discount) => discount.code?.toLowerCase() === code.toLowerCase())
+
 export const resetPolarDiscounts = (): void => {
   discounts.clear()
 }

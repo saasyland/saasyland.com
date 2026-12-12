@@ -28,6 +28,7 @@ interface GuestPurchase {
 
 const checkoutsSchema = zod.array(
   zod.object({
+    allow_discount_codes: zod.boolean(),
     custom_field_data: zod.record(zod.string(), zod.unknown()),
     customer_email: zod.string(),
     discount_id: zod.string().nullable(),

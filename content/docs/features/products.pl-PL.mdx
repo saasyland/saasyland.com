@@ -66,7 +66,7 @@ Ceny cykliczne, inne waluty, świadczenia takie jak klucze licencyjne oraz zdję
 - `createPolarDiscount` (`product: ["create"]`) pod przyciskiem **Nowy kod rabatowy** tworzy kod z nazwą, samym kodem, procentem w liczbie całkowitej albo stałą kwotą w `DEFAULT_CURRENCY_CODE`, płatnościami, które obejmuje, oraz opcjonalnie limitem użyć i ostatnim dniem, który kończy się o północy w strefie czasowej administratora. `polarDiscountZodSchemas.createDiscount` sprawdza kod według zasad Polara, od `POLAR_DISCOUNT_CODE_MIN_LENGTH` do `POLAR_DISCOUNT_CODE_MAX_LENGTH` liter i cyfr, a formularz odrzuca kod, którego używa już inny rabat.
 - `deletePolarDiscount` (`product: ["delete"]`) pod pozycją **Usuń** w menu każdego wiersza usuwa kod po potwierdzeniu; zamówienia, w których go użyto, zachowują rabat.
 
-Kod obejmuje każdy produkt, którego strona płatności przyjmuje kody. `createCheckout` pozwala kupującemu wpisać kod, chyba że wywołujący wyłączy kody, a płatność licencji to robi, bo cena pakietu może już być ceną regionalną albo ceną przejścia na wyższy pakiet ([Licencje](/docs/features/licences#checkout)). Produkty, do których kod jest ograniczony, i datę początku ustawia się w panelu Polara.
+Kod obejmuje każdy produkt, którego strona płatności przyjmuje kody. `createCheckout` pozwala kupującemu wpisać kod, chyba że wywołujący wyłączy kody. Płatność licencji przyjmuje kody tylko przy pełnej cenie pakietu i wyłącza je przy cenie regionalnej albo cenie przejścia na wyższy pakiet, bo ta już obniża kwotę ([Licencje](/docs/features/licences#checkout)). Produkty, do których kod jest ograniczony, i datę początku ustawia się w panelu Polara.
 
 ## Tabela produktów w D1
 

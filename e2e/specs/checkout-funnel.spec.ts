@@ -13,8 +13,10 @@ import { expectVerificationEmail } from "../fixtures/emails"
 import { expectPurchaseConfirmation } from "../fixtures/license-emails"
 import { buyLicense, deliverPaidOrder, orderLicense, payCheckout, startedCheckouts } from "../fixtures/license"
 import {
+  POLAR_CHECKOUT_DOUBLE,
   POLAR_CUSTOMER_SESSION_TOKEN,
   checkoutOverlay,
+  checkoutOverlayFrame,
   closeCheckoutOverlay,
   isPolarCheckoutPage,
   payInCheckoutOverlay,
@@ -22,7 +24,7 @@ import {
   refusePolarCheckoutEmbedding,
 } from "../fixtures/polar-checkout"
 import type { AuthPage } from "../pages"
-import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
+import { APP_NAVIGATION_WAIT_UNTIL, type BasePage } from "../pages/base-page"
 
 import { POLAR_CUSTOMER_SESSION_TOKEN_PARAM, POLAR_CHECKOUT_DEFAULT_LANGUAGE } from "../../src/integrations/polar/polar.constants"
 import { COUNTRY_HEADER, HTTP_STATUS, IP_ADDRESS_HEADER } from "../../src/modules/_core/constants/api"
@@ -37,6 +39,7 @@ import { CHECKOUT_OVERLAY_GRACE_MS } from "../../src/lib/checkout-overlay"
 import { CONTACT_EMAIL } from "../../src/presentation/branding"
 import { ROUTES } from "../../src/routes"
 import { TEST_PRODUCT_IDS } from "../data/polar-settings"
+import discountsMessages from "../../messages/en-US/pages.admin.discounts.json" with { type: "json" }
 import pricingMessages from "../../messages/en-US/components.custom.pricing.json" with { type: "json" }
 import purchaseEmailMessages from "../../messages/en-US/emails.purchase-confirmation-email.json" with { type: "json" }
 import polishPurchaseEmailMessages from "../../messages/pl-PL/emails.purchase-confirmation-email.json" with { type: "json" }
@@ -95,6 +98,36 @@ const signUp = async ({ authPage, page }: { authPage: AuthPage; page: Page }) =>
 
   const session = sessionSchema.parse(await (await page.request.get("/api/auth/get-session")).json())
   return { email, userId: session.user.id }
+}
+
+const DISCOUNT_PERCENT = 20
+const PERCENT = 100
+const [admin] = TEST_ACCOUNTS
+
+const createDiscountCode = async ({ appPage, authPage, page }: { appPage: BasePage; authPage: AuthPage; page: Page }): Promise<string> => {
+  const code = `E2E${crypto.randomUUID().replaceAll("-", "").slice(0, 8).toUpperCase()}`
+  await authPage.signIn(admin.email)
+  await expect(page).toHaveURL(/\/admin\/?$/u)
+  await page.goto(ROUTES.ADMIN.DISCOUNTS, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  await appPage.waitForAppReady()
+
+  await page.getByRole("button", { exact: true, name: discountsMessages.actions.new }).click()
+  const creator = page.getByRole("dialog", { name: discountsMessages.form.title })
+  await creator.getByLabel(discountsMessages.form.name).fill("Launch week")
+  await creator.getByLabel(discountsMessages.form.code).fill(code)
+  await creator.getByLabel(discountsMessages.form.amounts.percentage).fill(String(DISCOUNT_PERCENT))
+  await creator.getByRole("button", { exact: true, name: discountsMessages.form.create }).click()
+  await expect(creator).toBeHidden()
+  await page.context().clearCookies()
+
+  return code
+}
+
+const discountField = (page: Page) => checkoutOverlayFrame(page).getByLabel(POLAR_CHECKOUT_DOUBLE.DISCOUNT_CODE)
+
+const expectNoDiscountField = async (page: Page): Promise<void> => {
+  await expect(checkoutOverlayFrame(page).getByRole("button", { name: "Pay" })).toBeVisible()
+  await expect(discountField(page)).toHaveCount(0)
 }
 
 const signUpAndVerify = async ({ authPage, page, request }: { authPage: AuthPage; page: Page; request: APIRequestContext }) => {
@@ -577,7 +610,8 @@ test.describe("checkout funnel", () => {
     await expect(checkoutOverlay(page)).toBeFocused()
     const [upgrade] = await startedCheckouts(request, userId)
     assert(upgrade !== undefined)
-    expect(upgrade).toMatchObject({ total_amount: toMinorUnits(difference, DEFAULT_CURRENCY_CODE) })
+    expect(upgrade).toMatchObject({ allow_discount_codes: false, total_amount: toMinorUnits(difference, DEFAULT_CURRENCY_CODE) })
+    await expectNoDiscountField(page)
     const sawCoreThanks = await appPage.watchForText("Thank you for buying Core.")
     await payInCheckoutOverlay(page)
     await expect(page).toHaveURL(`/app?checkoutId=${upgrade.id}&tier=${LICENSE_TIER.COMPLETE}`)
@@ -739,7 +773,8 @@ test.describe("checkout funnel", () => {
 
     await expect(checkoutOverlay(page)).toBeFocused()
     const [checkout] = await startedCheckouts(request, userId)
-    expect(checkout).toMatchObject({ total_amount: toMinorUnits(price, DEFAULT_CURRENCY_CODE) })
+    expect(checkout).toMatchObject({ allow_discount_codes: false, total_amount: toMinorUnits(price, DEFAULT_CURRENCY_CODE) })
+    await expectNoDiscountField(page)
 
     await page.goto(ROUTES.APP.LICENSE, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await appPage.waitForAppReady()
@@ -750,6 +785,46 @@ test.describe("checkout funnel", () => {
 
     await expect(checkoutOverlay(page)).toBeFocused()
     const [, declined] = await startedCheckouts(request, userId)
-    expect(declined).toMatchObject({ total_amount: toMinorUnits(LICENSE_TEST_PRICES[LICENSE_TIER.CORE], DEFAULT_CURRENCY_CODE) })
+    expect(declined).toMatchObject({
+      allow_discount_codes: true,
+      total_amount: toMinorUnits(LICENSE_TEST_PRICES[LICENSE_TIER.CORE], DEFAULT_CURRENCY_CODE),
+    })
+    await expect(discountField(page)).toBeVisible()
+  })
+
+  test("a buyer at the full price enters a discount code created in the admin on Polar's checkout and pays the discounted price", async ({
+    appPage,
+    authPage,
+    page,
+    request,
+  }) => {
+    const code = await createDiscountCode({ appPage, authPage, page })
+    await authPage.gotoSignUp()
+    const { email, userId } = await signUpAndVerify({ authPage, page, request })
+    await page.goto(ROUTES.APP.LICENSE, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await appPage.waitForAppReady()
+    const fullPrice = toMinorUnits(LICENSE_TEST_PRICES[LICENSE_TIER.CORE], DEFAULT_CURRENCY_CODE)
+    const discounted = fullPrice - (fullPrice * DISCOUNT_PERCENT) / PERCENT
+    const money = new Intl.NumberFormat("en-US", { currency: DEFAULT_CURRENCY_CODE, style: "currency" })
+
+    await page.getByRole("button", { name: "Get Core", exact: true }).click()
+    await expect(checkoutOverlay(page)).toBeFocused()
+    const frame = checkoutOverlayFrame(page)
+    await frame.getByLabel(POLAR_CHECKOUT_DOUBLE.DISCOUNT_CODE).fill("NOSUCHCODE")
+    await frame.getByRole("button", { name: POLAR_CHECKOUT_DOUBLE.APPLY }).click()
+    await expect(frame.getByRole("alert")).toHaveText(POLAR_CHECKOUT_DOUBLE.REFUSED)
+    await frame.getByLabel(POLAR_CHECKOUT_DOUBLE.DISCOUNT_CODE).fill(code.toLowerCase())
+    await frame.getByRole("button", { name: POLAR_CHECKOUT_DOUBLE.APPLY }).click()
+    await expect(frame.getByText(`${POLAR_CHECKOUT_DOUBLE.TOTAL} ${money.format(discounted / PERCENT)}`)).toBeVisible()
+
+    const [checkout] = await startedCheckouts(request, userId)
+    assert(checkout !== undefined)
+    expect(checkout).toMatchObject({ allow_discount_codes: true, total_amount: discounted })
+    await payInCheckoutOverlay(page)
+    await expect(page.getByRole("heading", { name: "Payment received" })).toBeVisible()
+    await payCheckout(request, checkout.id)
+
+    await expect(page.getByText("Thank you for buying Core.", { exact: false })).toBeVisible()
+    expect(await expectPurchaseConfirmation(request, email)).toContain(money.format(discounted / PERCENT))
   })
 })

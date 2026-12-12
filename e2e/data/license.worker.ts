@@ -19,6 +19,8 @@ const disputeSchema = orderSchema.extend({ status: zod.enum(POLAR_DISPUTE_STATUS
 
 const keySchema = zod.object({ key: zod.string().min(1) })
 
+const checkoutDiscountSchema = zod.object({ code: zod.string().min(1), secret: zod.string().min(1) })
+
 const invalid = (error: string): Response => Response.json({ error }, { status: HTTP_STATUS.BAD_REQUEST })
 
 const paidOrderWebhooks = async (order: models.Order, secret: string) => {
@@ -82,6 +84,22 @@ export const LICENSE_TEST_WORKER = [
         return Response.json({ error: "No checkout has that client secret" }, { status: HTTP_STATUS.NOT_FOUND })
       }
       return Response.json(checkout)
+    },
+  },
+  {
+    kind: TEST_WORKER_KIND.ENDPOINT,
+    path: "/__test/polar/checkout-discount",
+    respond: async (url) => {
+      const discount = checkoutDiscountSchema.safeParse(Object.fromEntries(url.searchParams))
+      if (!discount.success) {
+        return invalid("A checkout client secret and a discount code are required")
+      }
+      const { applyPolarCheckoutDiscount } = await import("../../src/platform/testing/mocks/polar")
+      try {
+        return Response.json(applyPolarCheckoutDiscount(discount.data.secret, discount.data.code))
+      } catch (error) {
+        return Response.json({ error: String(error) }, { status: HTTP_STATUS.UNPROCESSABLE_CONTENT })
+      }
     },
   },
   {

@@ -66,3 +66,40 @@
   border-inline-width: 0 1px;
   inset-inline: 0 auto;
 }
+
+[data-heading-link] {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: var(--radius-md);
+  color: var(--muted-foreground);
+  opacity: 0;
+  transition-property: opacity, background-color, color;
+  transition-duration: 150ms;
+
+  & svg {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+
+  &:hover {
+    background-color: var(--muted);
+    color: var(--foreground);
+  }
+
+  .dark &:hover {
+    background-color: color-mix(in oklab, var(--muted) 50%, transparent);
+  }
+
+  :is(h1, h2, h3, h4, h5, h6):hover > &,
+  &:focus-visible {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}

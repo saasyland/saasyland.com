@@ -461,6 +461,14 @@ Outras três formas de deixar a landing page mais leve foram medidas e descartad
 - **Um sprite SVG.** Os 122 ícones embutidos no HTML ocupam 52 KB dele, mas só 1,8 KB com Brotli, porque se repetem. Um sprite economizaria no máximo isso e acrescentaria uma requisição.
 - **Menos mensagens no HTML.** O TanStack Start entrega o cache de queries ao navegador em um script de 94 KB, 14,3 KB com Brotli. Ele traz só o idioma da página: os namespaces que a rota raiz e a landing page carregam, de que a hidratação precisa, e o número de estrelas no GitHub. A landing page não renderiza todo namespace raiz, mas cada componente lê o próprio namespace em qualquer página (veja [Traduções e conteúdo](/docs/conventions/translations)), então carregar menos mudaria essa convenção.
 
+Dentro da documentação, as tabelas dos glossários alemão e polonês e o inventário de fluxos de usuário ainda vinham com os componentes MDX que cada página da documentação e o pré-carregamento ocioso do cabeçalho baixam, embora só os dois guias de estilo, a página de cobertura de testes e o roadmap os mostrem. Agora eles são `virtual:repository-tables/glossary` e `virtual:repository-tables/flows`, que `repository-fact.tsx` carrega com `import()` quando uma página cita uma de suas tabelas e lê com `use()`: a renderização no servidor espera por eles, e a hidratação mantém o HTML do servidor até eles chegarem. `scripts/verify-build.ts` faz o build falhar quando um asset do cliente importa qualquer um deles de forma estática. Em builds `bun run build:test`:
+
+| Script, comprimido com Brotli                                          | Antes    | Depois   |
+| ---------------------------------------------------------------------- | -------- | -------- |
+| Os componentes MDX da documentação                                     | 70,1 KiB | 42,1 KiB |
+| As tabelas dos glossários, só nos guias de estilo                      |  —       | 5,6 KiB  |
+| Os fluxos de usuário, só na página de cobertura de testes e no roadmap |  —       | 22,5 KiB |
+
 ## Páginas carregam CSS e fontes primeiro [#pages-load-css-and-fonts-first]
 
 Nenhuma página precisa de JavaScript para a primeira pintura: as páginas públicas são pré-renderizadas, e o Worker faz streaming do HTML das páginas que renderiza a cada requisição. O TanStack Start emite um hint `modulepreload` para cada chunk de que uma página pode precisar, mais de cem na landing page e 200 em `/courses`, e, em uma rede móvel simulada, eles competem com a folha de estilo e as fontes. A rota raiz renderiza o seu head com `DocumentHead` (`src/presentation/components/custom/document-head.tsx`) em vez do `HeadContent` do TanStack Router: o componente lê as mesmas tags com `useTags` e as passa por `stripDependencyPreloads`, que remove todos os hints, menos o do script de entrada da própria página, o script de módulo que o manifesto do TanStack Start aponta, e dá a esse `fetchpriority="low"`:

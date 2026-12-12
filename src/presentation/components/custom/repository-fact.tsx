@@ -1,4 +1,4 @@
-import type { JSX } from "react"
+import { type JSX, use } from "react"
 
 import defaultMdxComponents from "@fumadocs/base-ui/mdx"
 import { CI_PROVIDER, CI_PROVIDERS, CI_REPOSITORY_VARIABLE, PLATFORM } from "@saasyland/stack/api"
@@ -6,17 +6,9 @@ import { CLI_VARIABLE, CREDENTIALS_STORE, EXIT_CODE, TESTED_STACKS } from "@saas
 import { adminAc } from "better-auth/plugins/admin/access"
 import type { TranslationValues } from "use-intl"
 import { useFormatter, useTranslations } from "use-intl/react"
-import {
-  cliApiTables,
-  commitEmojis,
-  coverageScope,
-  flowTables,
-  glossaryTables,
-  moduleTables,
-  polishContextTerms,
-  seededAccounts,
-  testViewports,
-} from "virtual:repository-tables"
+import { cliApiTables, commitEmojis, coverageScope, moduleTables, seededAccounts, testViewports } from "virtual:repository-tables"
+import type { FlowTables } from "virtual:repository-tables/flows"
+import type { GlossaryTables } from "virtual:repository-tables/glossary"
 
 import { AFFONSO } from "~/src/integrations/affonso/affonso.constants"
 import { APP_STATEMENTS, ROLES } from "~/src/integrations/better-auth/auth.access"
@@ -399,7 +391,6 @@ const FACTS = {
   passwordMaxLength: PASSWORD_MAX_LENGTH,
   passwordMinLength: PASSWORD_MIN_LENGTH,
   plainUseCases: moduleTables.plainUseCases,
-  polishContextTerms,
   posterSmallWidth: POSTER_SMALL_WIDTH,
   posterWidth: POSTER_WIDTH,
   preloadInteractionEvents: PRELOAD_INTERACTION_EVENTS,
@@ -468,7 +459,6 @@ const FACTS = {
 } satisfies Record<string, Value>
 
 const TABLES = {
-  ...glossaryTables,
   adminStatements: Object.entries(adminAc.statements),
   appStatements: Object.entries(APP_STATEMENTS),
   cliApiEndpoints: cliApiTables.endpoints,
@@ -481,24 +471,11 @@ const TABLES = {
   ],
   cliRunners: PACKAGE_MANAGERS.map(({ exec, id }) => [id, `${exec} ${CLI_PACKAGE_SPEC} ${CLI_COMMAND.ACTIVATE}`] as const),
   commitTypes: Object.entries(commitEmojis),
-  coveredFlowTable: flowTables.covered.map(
-    ([id, feature, outcome, tests]) => [flowFeature(feature), id, { text: outcome }, { text: tests.join(LINE_SEPARATOR) }] as const,
-  ),
-  flowFeatureTable: flowTables.features.map(
-    ([feature, flows, covered, missing, toBuild]) => [flowFeature(feature), flows, covered, missing, toBuild] as const,
-  ),
   formsOfAddress: I18N.SUPPORTED_LOCALES.filter((locale) => locale !== I18N.DEFAULT_LOCALE).map((locale) => {
     const { clauseOpeners, form, never, neverEndingSentence, neverInsideSentence, neverStartingClause } = FORMS_OF_ADDRESS[locale]
 
     return [locale, form, never, neverInsideSentence, neverEndingSentence, neverStartingClause, clauseOpeners] as const
   }),
-  missingFlowGaps: flowTables.missing.map(
-    ([, feature, outcome, reason]) => [flowFeature(feature), { text: outcome }, { text: reason }] as const,
-  ),
-  missingFlowTable: flowTables.missing.map(
-    ([id, feature, outcome, reason, tests]) =>
-      [flowFeature(feature), id, { text: outcome }, { text: reason }, { text: tests.join(LINE_SEPARATOR) }] as const,
-  ),
   moduleUseCases: moduleTables.modules,
   movedPages: MOVED_PAGES.map(({ from, hash, to }) => [from, hash === undefined ? to : `${to}#${hash}`] as const),
   noBreakSpaces: I18N.SUPPORTED_LOCALES.map((locale) => {
@@ -519,13 +496,94 @@ const TABLES = {
   ),
   skillSources: Object.entries(SKILL_SOURCES).map(([source, { group, packages }]) => [source, group, packages] as const),
   tierFeatures: LICENSE_TIERS.flatMap((tier) => tierFeatureRows(tier)),
-  toBuildFlowGaps: flowTables.toBuild.map(
-    ([, feature, outcome, reason]) => [flowFeature(feature), { text: outcome }, { text: reason }] as const,
-  ),
-  toBuildFlowTable: flowTables.toBuild.map(
-    ([id, feature, outcome, reason]) => [flowFeature(feature), id, { text: outcome }, { text: reason }] as const,
-  ),
 } satisfies Record<string, readonly Row[]>
+
+const flowRows =
+  <TRow extends Row>(rows: (tables: FlowTables) => readonly TRow[]) =>
+  async (): Promise<readonly TRow[]> => {
+    const { flowTables } = await import("virtual:repository-tables/flows")
+
+    return rows(flowTables)
+  }
+
+const glossaryRows = (table: keyof GlossaryTables) => async (): Promise<readonly Row[]> => {
+  const { glossaryTables } = await import("virtual:repository-tables/glossary")
+
+  return glossaryTables[table]
+}
+
+const LAZY_TABLES = {
+  coveredFlowTable: flowRows(({ covered }) =>
+    covered.map(
+      ([id, feature, outcome, tests]) => [flowFeature(feature), id, { text: outcome }, { text: tests.join(LINE_SEPARATOR) }] as const,
+    ),
+  ),
+  flowFeatureTable: flowRows(({ features }) =>
+    features.map(([feature, flows, covered, missing, toBuild]) => [flowFeature(feature), flows, covered, missing, toBuild] as const),
+  ),
+  germanNames: glossaryRows("germanNames"),
+  germanPhrases: glossaryRows("germanPhrases"),
+  germanTerms: glossaryRows("germanTerms"),
+  missingFlowGaps: flowRows(({ missing }) =>
+    missing.map(([, feature, outcome, reason]) => [flowFeature(feature), { text: outcome }, { text: reason }] as const),
+  ),
+  missingFlowTable: flowRows(({ missing }) =>
+    missing.map(
+      ([id, feature, outcome, reason, tests]) =>
+        [flowFeature(feature), id, { text: outcome }, { text: reason }, { text: tests.join(LINE_SEPARATOR) }] as const,
+    ),
+  ),
+  polishNames: glossaryRows("polishNames"),
+  polishPhrases: glossaryRows("polishPhrases"),
+  polishTerms: glossaryRows("polishTerms"),
+  toBuildFlowGaps: flowRows(({ toBuild }) =>
+    toBuild.map(([, feature, outcome, reason]) => [flowFeature(feature), { text: outcome }, { text: reason }] as const),
+  ),
+  toBuildFlowTable: flowRows(({ toBuild }) =>
+    toBuild.map(([id, feature, outcome, reason]) => [flowFeature(feature), id, { text: outcome }, { text: reason }] as const),
+  ),
+} satisfies Record<string, () => Promise<readonly Row[]>>
+
+const LAZY_FACTS = {
+  polishContextTerms: async (): Promise<Value> => {
+    const { polishContextTerms } = await import("virtual:repository-tables/glossary")
+
+    return polishContextTerms
+  },
+} satisfies Record<string, () => Promise<Value>>
+
+type TableName = keyof typeof TABLES | keyof typeof LAZY_TABLES
+
+type FactName = keyof typeof FACTS | keyof typeof LAZY_FACTS
+
+const loadedFacts = new Map<string, Promise<Value>>()
+
+const loadedTables = new Map<string, Promise<readonly Row[]>>()
+
+const loadOnce = <TValue,>({
+  cache,
+  load,
+  name,
+}: {
+  cache: Map<string, Promise<TValue>>
+  load: () => Promise<TValue>
+  name: string
+}): Promise<TValue> => {
+  const pending = cache.get(name) ?? load()
+  cache.set(name, pending)
+
+  return pending
+}
+
+const isLazyFact = (name: FactName): name is keyof typeof LAZY_FACTS => Object.hasOwn(LAZY_FACTS, name)
+
+const isLazyTable = (name: TableName): name is keyof typeof LAZY_TABLES => Object.hasOwn(LAZY_TABLES, name)
+
+const useFact = (name: FactName): Value =>
+  isLazyFact(name) ? use(loadOnce({ cache: loadedFacts, load: LAZY_FACTS[name], name })) : FACTS[name]
+
+const useTableRows = (name: TableName): readonly Row[] =>
+  isLazyTable(name) ? use(loadOnce({ cache: loadedTables, load: LAZY_TABLES[name], name })) : TABLES[name]
 
 const UNIT_FORMATS = {
   currency: CURRENCY_FORMAT,
@@ -627,13 +685,9 @@ const TableBody = ({
   </tbody>
 )
 
-export const RepositoryFact = ({
-  name,
-  unit,
-}: {
-  readonly name: keyof typeof FACTS
-  readonly unit?: keyof typeof UNIT_FORMATS
-}): JSX.Element => <FactValue unit={unit} value={FACTS[name]} />
+export const RepositoryFact = ({ name, unit }: { readonly name: FactName; readonly unit?: keyof typeof UNIT_FORMATS }): JSX.Element => (
+  <FactValue unit={unit} value={useFact(name)} />
+)
 
 export const RepositoryTable = ({
   columns,
@@ -642,18 +696,20 @@ export const RepositoryTable = ({
 }: {
   readonly columns: readonly string[]
   readonly grouped?: boolean
-  readonly name: keyof typeof TABLES
+  readonly name: TableName
 }): JSX.Element => {
+  const rows = useTableRows(name)
+
   if (grouped) {
     return (
       <>
-        {groupRows(TABLES[name]).map(({ heading, rows }) => (
+        {groupRows(rows).map(({ heading, rows: groupedRows }) => (
           <defaultMdxComponents.table key={JSON.stringify(heading)}>
             <caption className="caption-top pb-2 text-left font-medium text-fd-foreground">
               <CellValue value={heading} />
             </caption>
             <TableHead columns={columns} />
-            <TableBody columns={columns} rows={rows} />
+            <TableBody columns={columns} rows={groupedRows} />
           </defaultMdxComponents.table>
         ))}
       </>
@@ -663,7 +719,7 @@ export const RepositoryTable = ({
   return (
     <defaultMdxComponents.table>
       <TableHead columns={columns} />
-      <TableBody columns={columns} rows={TABLES[name]} />
+      <TableBody columns={columns} rows={rows} />
     </defaultMdxComponents.table>
   )
 }

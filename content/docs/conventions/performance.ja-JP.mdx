@@ -461,6 +461,14 @@ const { MESSAGE_LOADERS } = await import("~/src/integrations/use-intl/i18n.loade
 - **SVG スプライト。** HTML に埋め込まれた 122 個のアイコンは 52 KB を占めますが、繰り返しが多いため Brotli では 1.8 KB にすぎません。スプライトにしても節約できるのは最大でその分で、リクエストが 1 つ増えます。
 - **HTML 内のメッセージを減らす。** TanStack Start はクエリキャッシュを 94 KB（Brotli で 14.3 KB）のスクリプトでブラウザーに渡します。中身はページのロケールだけで、ハイドレーションに必要な、ルートルートとランディングページが読み込む名前空間と、GitHub のスター数です。ランディングページはルートの名前空間をすべて描画するわけではありませんが、どのコンポーネントもどのページでも自分の名前空間を読むため（[翻訳とコンテンツ](/docs/conventions/translations)を参照）、読み込みを減らすとこの規約が変わります。
 
+ドキュメントの中では、ドイツ語とポーランド語の用語集の表とユーザーフローの一覧が、2 つのスタイルガイド、テストカバレッジのページ、ロードマップでしか表示されないのに、ドキュメントの全ページとヘッダーのアイドル時のプリロードがダウンロードする MDX コンポーネントと一緒に届いていました。今は `virtual:repository-tables/glossary` と `virtual:repository-tables/flows` になり、`repository-fact.tsx` はページがその表を指定したときに `import()` で読み込み、`use()` で読み取ります。サーバーレンダリングはそれを待ち、ハイドレーションは届くまでサーバーの HTML を保ちます。クライアントのアセットがどちらかを静的にインポートすると、`scripts/verify-build.ts` がビルドを失敗させます。`bun run build:test` のビルドでの結果：
+
+| スクリプト（Brotli 圧縮後）                                  | 変更前   | 変更後   |
+| ------------------------------------------------------------ | -------- | -------- |
+| ドキュメントの MDX コンポーネント                            | 70.1 KiB | 42.1 KiB |
+| 用語集の表（スタイルガイドだけ）                             |  —       | 5.6 KiB  |
+| ユーザーフロー（テストカバレッジのページとロードマップだけ） |  —       | 22.5 KiB |
+
 ## ページは CSS とフォントを先に読み込む [#pages-load-css-and-fonts-first]
 
 最初の描画に JavaScript を必要とするページはありません。公開ページはプリレンダリングされ、リクエストごとにレンダリングするページの HTML は Worker がストリーミングします。TanStack Start は、ページが必要としうるすべてのチャンクに対して `modulepreload` ヒントを出力し、その数はランディングページで 100 を超え、`/courses` では 200 個になります。シミュレートされたモバイルネットワークでは、これらがスタイルシートやフォントと帯域を奪い合います。root ルートは TanStack Router の `HeadContent` の代わりに `DocumentHead`（`src/presentation/components/custom/document-head.tsx`）で head をレンダリングします。このコンポーネントは同じタグを `useTags` で読み、`stripDependencyPreloads` に通します。`stripDependencyPreloads` は、TanStack Start のマニフェストが示すモジュールスクリプト、つまりページ自身のエントリースクリプトのヒントだけを残して `fetchpriority="low"` を付け、それ以外のヒントをすべて取り除きます。

@@ -41,6 +41,10 @@ const ENTRY_HINT_PRIORITY = new RegExp(`\\bfetchpriority="${ENTRY_PRELOAD_PRIORI
 const PAGE_MESSAGES_LOADER = /messages\/[^/"`]+\/pages\.[^/"`]+\.json/u
 const CHECKOUT_EMBED = /polar-loader-spinner/u
 const REPOSITORY_TABLES = /\bbundleBuckets\b/u
+const LAZY_REPOSITORY_TABLES = [
+  { marker: /\\?"germanTerms\\?":\[/u, module: "virtual:repository-tables/glossary" },
+  { marker: /\\?"toBuild\\?":\[/u, module: "virtual:repository-tables/flows" },
+] as const
 const POST_EDITOR = /mdxeditor-root-contenteditable/u
 
 const LOCALIZED_PAGES = [
@@ -256,6 +260,23 @@ if (eagerTables.length > 0) {
   throw new Error(
     `Every page loads the repository tables in ${eagerTables.join(", ")}; import virtual:repository-tables only where a table is printed`,
   )
+}
+
+for (const { marker, module } of LAZY_REPOSITORY_TABLES) {
+  const holders = clientAssets.filter((file) => marker.test(readFileSync(file, "utf8")))
+  const shared = holders.filter(
+    (file) => repositoryTables.includes(file) || clientAssets.some((asset) => staticImportsOf(asset).includes(file)),
+  )
+
+  if (holders.length === 0) {
+    throw new Error(`No client asset holds the tables of ${module}`)
+  }
+
+  if (shared.length > 0) {
+    throw new Error(
+      `Every docs page loads the tables of ${module} in ${shared.map((file) => relative(process.cwd(), file)).join(", ")}; import() them where a table prints them`,
+    )
+  }
 }
 
 const eagerPostEditors = staticClosureOf(resolve(CLIENT_DIR, clientEntry))

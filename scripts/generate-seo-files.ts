@@ -8,6 +8,7 @@ import { deLocalizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
+import { writeDocsMarkdown } from "~/src/lib/docs-markdown"
 import { MILLISECONDS_PER_SECOND } from "~/src/lib/duration"
 import { buildBlogFeeds } from "~/src/lib/feed"
 import { datePages } from "~/src/lib/page-dates"
@@ -84,6 +85,8 @@ const securityTxt = join(CLIENT_DIR, ROUTES.WELL_KNOWN.SECURITY_TXT)
 
 await mkdir(dirname(securityTxt), { recursive: true })
 await writeFile(securityTxt, SECURITY_TXT_CONTENT)
+
+await writeDocsMarkdown({ directory: CLIENT_DIR, origin: APP_URL, pages: listed })
 
 const imagePath = (url: string): string => {
   const image = new URL(url)

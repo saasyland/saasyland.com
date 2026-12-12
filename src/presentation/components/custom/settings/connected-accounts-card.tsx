@@ -21,6 +21,16 @@ import { useErrorMessage } from "~/src/hooks/use-error-message"
 import { OAUTH_PROVIDERS, SETTINGS_TAB } from "~/src/data/auth"
 
 import { Alert, AlertDescription } from "~/src/presentation/components/shadcn/alert"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "~/src/presentation/components/shadcn/alert-dialog"
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 
@@ -119,25 +129,43 @@ export const ConnectedAccountsCard = (): JSX.Element => {
                   </Button>
                 )}
                 {account !== undefined && !isLastMethod && (
-                  <Button
-                    aria-label={t("auth.security.accounts.disconnectLabel", { provider: name })}
-                    className="shrink-0"
-                    isPending={disconnect.isPending && disconnect.variables.accountId === account.id}
-                    onPress={() => {
-                      disconnect.mutate(
-                        { accountId: account.id },
-                        {
-                          onSuccess: () => {
-                            toast.success(t("auth.security.accounts.disconnected", { provider: name }))
-                          },
-                        },
-                      )
-                    }}
-                    size="sm"
-                    variant="outline"
-                  >
-                    {t("auth.security.accounts.disconnect")}
-                  </Button>
+                  <AlertDialogTrigger>
+                    <Button
+                      aria-label={t("auth.security.accounts.disconnectLabel", { provider: name })}
+                      className="shrink-0"
+                      isPending={disconnect.isPending && disconnect.variables.accountId === account.id}
+                      size="sm"
+                      variant="outline"
+                    >
+                      {t("auth.security.accounts.disconnect")}
+                    </Button>
+                    <AlertDialog>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>{t("auth.security.accounts.disconnectDialog.title", { provider: name })}</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          {t("auth.security.accounts.disconnectDialog.description", { provider: name })}
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>{t("auth.security.accounts.disconnectDialog.cancel")}</AlertDialogCancel>
+                        <AlertDialogAction
+                          onPress={() => {
+                            disconnect.mutate(
+                              { accountId: account.id },
+                              {
+                                onSuccess: () => {
+                                  toast.success(t("auth.security.accounts.disconnected", { provider: name }))
+                                },
+                              },
+                            )
+                          }}
+                          variant="destructive"
+                        >
+                          {t("auth.security.accounts.disconnectDialog.confirm")}
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialog>
+                  </AlertDialogTrigger>
                 )}
               </li>
             )

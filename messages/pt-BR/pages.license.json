@@ -105,6 +105,13 @@
     "unavailable": {
       "title": "Não foi possível acessar a Polar",
       "description": "Não foi possível ler agora na Polar as máquinas que usam sua chave. Sua chave e o limite de {limit, plural, one {# máquina} other {# máquinas}} continuam iguais; recarregue a página para tentar de novo."
+    },
+    "deactivateLabel": "Liberar a ativação de {machine}",
+    "confirm": {
+      "title": "Liberar esta ativação?",
+      "description": "A chave deixa de funcionar em {machine} até você ativá-la lá de novo.",
+      "cancel": "Manter",
+      "action": "Liberar ativação"
     }
   },
   "back": "Voltar à visão geral",
@@ -119,5 +126,9 @@
     "pending": "Chave sendo emitida"
   },
   "keyAwaitsConfirmation": "Sua chave aparece aqui assim que você confirmar seu e-mail. Abra o link que enviamos para <address>{email}</address>.",
-  "deletion": "<strong>Sua licença {tier} termina junto com a conta.</strong> A chave deixa de funcionar na CLI, e as aulas pagas ficam bloqueadas. A exclusão não gera reembolso: para desistir da compra, use antes a <withdrawal>função de desistência</withdrawal>."
+  "deletion": "<strong>Sua licença {tier} termina junto com a conta.</strong> A chave deixa de funcionar na CLI, e as aulas pagas ficam bloqueadas. A exclusão não gera reembolso: para desistir da compra, use antes a <withdrawal>função de desistência</withdrawal>.",
+  "keyDelayed": {
+    "body": "Sua chave está demorando mais que o normal. Verifique de novo em um minuto e, se ela ainda não tiver chegado, escreva para <mail>{email}</mail> que nós a emitiremos manualmente.",
+    "retry": "Verificar de novo"
+  }
 }

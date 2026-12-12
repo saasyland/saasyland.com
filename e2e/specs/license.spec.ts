@@ -312,7 +312,8 @@ test.describe("a licence holder", () => {
 
     const machine = page.getByRole("listitem").filter({ has: page.getByText(FREED_MACHINE, { exact: true }) })
     await appPage.waitForHydration(machine)
-    await machine.getByRole("button", { name: "Free this slot" }).click()
+    await machine.getByRole("button", { name: `Free the slot of ${FREED_MACHINE}` }).click()
+    await page.getByRole("alertdialog").getByRole("button", { name: "Free the slot" }).click()
 
     await expect(page.getByText("Slot freed.")).toBeVisible()
     await expect(page.getByText(`1 of ${String(limit)} in use`)).toBeVisible()

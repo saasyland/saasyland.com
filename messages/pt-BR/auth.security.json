@@ -78,7 +78,13 @@
     "disconnect": "Desconectar",
     "disconnectLabel": "Desconectar {provider}",
     "lastMethod": "Esta é a única forma de você entrar. Defina uma senha ou conecte outra conta antes de desconectá-la.",
-    "disconnected": "A conta {provider} foi desconectada."
+    "disconnected": "A conta {provider} foi desconectada.",
+    "disconnectDialog": {
+      "title": "Desconectar {provider}?",
+      "description": "Você não poderá entrar com {provider} até conectá-lo de novo.",
+      "cancel": "Cancelar",
+      "confirm": "Desconectar"
+    }
   },
   "sessions": {
     "title": "Sessões",
@@ -96,7 +102,19 @@
     "revoked": "A sessão nesse dispositivo foi encerrada.",
     "othersRevoked": "A sessão foi encerrada em todos os outros dispositivos.",
     "noOthers": "Nenhum outro dispositivo está conectado.",
-    "separator": " · "
+    "separator": " · ",
+    "revokeOthersDialog": {
+      "title": "Encerrar as sessões nos outros dispositivos?",
+      "description": "Os outros dispositivos precisarão entrar de novo para usar sua conta. Este dispositivo continua conectado.",
+      "cancel": "Cancelar",
+      "confirm": "Encerrar as outras sessões"
+    },
+    "revokeDialog": {
+      "title": "Encerrar a sessão em {device}?",
+      "description": "Esse dispositivo precisará entrar de novo para usar sua conta.",
+      "cancel": "Cancelar",
+      "confirm": "Encerrar sessão"
+    }
   },
   "delete": {
     "title": "Excluir conta",

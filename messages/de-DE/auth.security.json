@@ -78,7 +78,13 @@
     "disconnect": "Trennen",
     "disconnectLabel": "{provider} trennen",
     "lastMethod": "Das ist deine einzige Anmeldemethode. Lege ein Passwort fest oder verknüpfe ein anderes Konto, bevor du sie trennst.",
-    "disconnected": "{provider} ist getrennt."
+    "disconnected": "{provider} ist getrennt.",
+    "disconnectDialog": {
+      "title": "{provider} trennen?",
+      "description": "Du kannst dich erst wieder mit {provider} anmelden, wenn du es erneut verbindest.",
+      "cancel": "Abbrechen",
+      "confirm": "Trennen"
+    }
   },
   "sessions": {
     "title": "Sitzungen",
@@ -96,7 +102,19 @@
     "revoked": "Das Gerät ist abgemeldet.",
     "othersRevoked": "Alle anderen Geräte sind abgemeldet.",
     "noOthers": "Kein anderes Gerät ist angemeldet.",
-    "separator": " · "
+    "separator": " · ",
+    "revokeOthersDialog": {
+      "title": "Andere Geräte abmelden?",
+      "description": "Alle anderen Geräte müssen sich erneut anmelden, um dein Konto zu nutzen. Dieses Gerät bleibt angemeldet.",
+      "cancel": "Abbrechen",
+      "confirm": "Andere Geräte abmelden"
+    },
+    "revokeDialog": {
+      "title": "{device} abmelden?",
+      "description": "Das Gerät muss sich erneut anmelden, um dein Konto zu nutzen.",
+      "cancel": "Abbrechen",
+      "confirm": "Abmelden"
+    }
   },
   "delete": {
     "title": "Konto löschen",

@@ -98,7 +98,13 @@
     "remove": "Rimuovi copertina",
     "uploaded": "Copertina salvata",
     "removed": "Copertina rimossa",
-    "unreadable": "Impossibile leggere questa immagine. Prova con un file JPEG o PNG."
+    "unreadable": "Impossibile leggere questa immagine. Prova con un file JPEG o PNG.",
+    "removeDialog": {
+      "title": "Rimuovere la copertina?",
+      "description": "La scheda del corso, la sua pagina e il suo riquadro sulla landing page tornano a mostrare la sua icona su un bagliore verde acqua.",
+      "cancel": "Annulla",
+      "confirm": "Rimuovi copertina"
+    }
   },
   "editor": {
     "description": "Modifica i dettagli, poi costruisci il programma con capitoli e lezioni.",

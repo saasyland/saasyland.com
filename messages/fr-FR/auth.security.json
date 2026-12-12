@@ -78,7 +78,13 @@
     "disconnect": "Dissocier",
     "disconnectLabel": "Dissocier {provider}",
     "lastMethod": "C’est votre seul moyen de connexion. Définissez un mot de passe ou associez un autre compte avant de le dissocier.",
-    "disconnected": "{provider} est dissocié."
+    "disconnected": "{provider} est dissocié.",
+    "disconnectDialog": {
+      "title": "Dissocier {provider} ?",
+      "description": "Vous ne pourrez plus vous connecter avec {provider} tant que vous ne l’aurez pas associé de nouveau.",
+      "cancel": "Annuler",
+      "confirm": "Dissocier"
+    }
   },
   "sessions": {
     "title": "Sessions",
@@ -96,7 +102,19 @@
     "revoked": "Cet appareil est déconnecté.",
     "othersRevoked": "Tous les autres appareils sont déconnectés.",
     "noOthers": "Aucun autre appareil n’est connecté.",
-    "separator": " · "
+    "separator": " · ",
+    "revokeOthersDialog": {
+      "title": "Déconnecter les autres appareils ?",
+      "description": "Les autres appareils devront se reconnecter pour utiliser votre compte. Cet appareil reste connecté.",
+      "cancel": "Annuler",
+      "confirm": "Déconnecter les autres appareils"
+    },
+    "revokeDialog": {
+      "title": "Déconnecter {device} ?",
+      "description": "Cet appareil devra se reconnecter pour utiliser votre compte.",
+      "cancel": "Annuler",
+      "confirm": "Déconnecter"
+    }
   },
   "delete": {
     "title": "Supprimer le compte",

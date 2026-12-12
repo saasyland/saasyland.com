@@ -98,7 +98,13 @@
     "remove": "Remove cover",
     "uploaded": "Cover saved",
     "removed": "Cover removed",
-    "unreadable": "This image could not be read. Try a JPEG or PNG file."
+    "unreadable": "This image could not be read. Try a JPEG or PNG file.",
+    "removeDialog": {
+      "title": "Remove the cover?",
+      "description": "The course's card, page and landing page tile show its icon on a teal glow again.",
+      "cancel": "Cancel",
+      "confirm": "Remove cover"
+    }
   },
   "editor": {
     "description": "Edit the details, then build the curriculum from chapters and lessons.",

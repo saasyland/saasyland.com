@@ -84,6 +84,8 @@ export const LICENSE_POLL_MS = {
   SETUP: 5000,
 } as const
 
+export const LICENSE_KEY_WAIT_MS = 60_000
+
 export const BUNDLE_BINDING = "BUNDLES"
 
 export const BUNDLE_PATH_PREFIX = "/bundles"

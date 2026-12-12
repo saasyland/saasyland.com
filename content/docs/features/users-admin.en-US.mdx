@@ -116,6 +116,8 @@ Every ban, unban, role change, start and end of an impersonation and account del
 
 An endpoint that refuses the request records nothing, and so does `/delete-user` when it only emails the confirmation link. A row holds the action (`AUDIT_LOG_ACTION` in `audit-log.constants.ts`), the IDs of the account that acted and of the account it concerned, the reason and the end of a ban, the new role, the time and the request's country from `cf-ipcountry`. It keeps IDs rather than names or email addresses, and no IP address or browser, so an entry outlives the accounts it names without holding more about them; `recordAuditEvent` (`use-cases/record-audit-event.ts`) writes it. A ban that expires lifts itself at the next sign-in and records no unban, and an impersonation session that expires or is revoked records no end.
 
+Two actions outside Better Auth are recorded by the server functions that run them, through `recordRequestAuditEvent`: `refundOrder` records **Order refunded** with the order's ID once Polar accepts the refund, and `createNewsletterIssue` records **Newsletter sent** with the issue's ID when the admin confirms the send, once per issue however often the form retries. Their **Target** column shows **Order** or **Newsletter issue** and the ID instead of an account.
+
 The **Audit log** tab lists the entries newest first with `getAuditLog` (`auditLog: ["read"]`) in the `DataGrid` with `useAuditLogColumns` (`audit-log-columns.tsx`), which searches the accounts' names, email addresses and IDs and the ban reason, and filters by time, action, actor and account on the server. An account that still exists links to its profile; a deleted one shows **Deleted account** and its ID. The country column is hidden until the admin shows it.
 
 ## Related guides

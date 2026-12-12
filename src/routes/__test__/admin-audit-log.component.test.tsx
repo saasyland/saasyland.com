@@ -127,6 +127,25 @@ describe("audit log page", () => {
     expect(within(ban ?? document.body).getByRole("link", { name: GRACE.name })).toHaveAttribute("href", "/admin/users/grace")
   })
 
+  it("names the order a refund and the newsletter issue a send apply to by their IDs", () => {
+    renderAuditLog([
+      { ...entry({ action: AUDIT_LOG_ACTION.REFUND, id: "refund", targetId: "order-1" }), target: undefined },
+      { ...entry({ action: AUDIT_LOG_ACTION.SEND_NEWSLETTER, id: "newsletter", targetId: "issue-1" }), target: undefined },
+    ])
+
+    const [, refund, newsletter] = screen.getAllByRole("row")
+    expect(cellsOf(refund ?? document.body).slice(2, 5)).toStrictEqual([
+      actions.refund,
+      `${GRACE.name}${GRACE.email}`,
+      `${table.targets.order}order-1`,
+    ])
+    expect(cellsOf(newsletter ?? document.body).slice(2, 5)).toStrictEqual([
+      actions["send-newsletter"],
+      `${GRACE.name}${GRACE.email}`,
+      `${table.targets["newsletter-issue"]}issue-1`,
+    ])
+  })
+
   it("shows the request's country when the admin turns the column on", async () => {
     const user = userEvent.setup()
     renderAuditLog(ENTRIES.slice(0, 2))
@@ -160,6 +179,8 @@ describe("audit log page", () => {
       actions.impersonate,
       actions["stop-impersonating"],
       actions.delete,
+      actions.refund,
+      actions["send-newsletter"],
     ])
   })
 
@@ -186,7 +207,7 @@ describe("audit log page", () => {
       expect(download.downloadFile).toHaveBeenCalledOnce()
     })
     expect(vi.mocked(download.downloadFile).mock.calls[0]?.[0].content.split("\r\n")).toStrictEqual([
-      "﻿Time,Action,By,Account,Details,Country",
+      "﻿Time,Action,By,Target,Details,Country",
       `${FIXTURE_MOMENT},Banned,Grace Hopper <grace@example.com>,Ada Lovelace <ada@example.com>,"Card testing · Until Jan 1, 2025",DE`,
       `${FIXTURE_MOMENT},Impersonation started,gone,gone,,`,
       "",

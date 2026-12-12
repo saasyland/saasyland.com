@@ -1,21 +1,25 @@
 {
   "title": "Registro de auditoría",
-  "description": "Quién bloqueó, desbloqueó, suplantó o eliminó una cuenta, o cambió su rol, y cuándo. Una cuenta eliminada aparece con su ID.",
+  "description": "Quién bloqueó, desbloqueó, suplantó o eliminó una cuenta, cambió su rol, reembolsó un pedido o envió un número del boletín, y cuándo. Una cuenta eliminada aparece con su ID.",
   "empty": "Aún no hay nada registrado",
-  "emptyDescription": "Los bloqueos, cambios de rol, suplantaciones y eliminaciones de cuentas aparecen aquí en cuanto ocurren.",
+  "emptyDescription": "Los bloqueos, cambios de rol, suplantaciones, eliminaciones de cuentas, reembolsos y envíos del boletín aparecen aquí en cuanto ocurren.",
   "search": "Buscar por cuenta, ID o motivo del bloqueo",
   "table": {
     "headers": {
       "createdAt": "Fecha",
       "action": "Acción",
       "actor": "Por",
-      "target": "Cuenta",
+      "target": "Objeto",
       "details": "Detalles",
       "country": "País"
     },
     "deletedAccount": "Cuenta eliminada",
     "noCountry": "Desconocido",
-    "none": "Ninguno"
+    "none": "Ninguno",
+    "targets": {
+      "order": "Pedido",
+      "newsletter-issue": "Número del boletín"
+    }
   },
   "actions": {
     "ban": "Bloqueada",
@@ -23,7 +27,9 @@
     "set-role": "Rol cambiado",
     "impersonate": "Suplantación iniciada",
     "stop-impersonating": "Suplantación terminada",
-    "delete": "Cuenta eliminada"
+    "delete": "Cuenta eliminada",
+    "refund": "Pedido reembolsado",
+    "send-newsletter": "Boletín enviado"
   },
   "details": {
     "noReason": "Sin motivo",

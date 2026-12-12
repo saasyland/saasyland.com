@@ -104,7 +104,7 @@ export const NEWSLETTER_FLOWS = [
     feature: FLOW_FEATURE.NEWSLETTER,
     id: "admin-newsletter-send",
     outcome:
-      "The admin writes an issue in two languages with a preview, confirms, and each confirmed subscriber gets it once in their language while a pending address gets nothing",
+      "The admin writes an issue in two languages with a preview, confirms, each confirmed subscriber gets it once in their language while a pending address gets nothing, and the audit log records the send",
     status: FLOW_STATUS.COVERED,
     tests: [ADMIN_SEND],
   },

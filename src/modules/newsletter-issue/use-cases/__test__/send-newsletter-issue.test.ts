@@ -15,6 +15,8 @@ import { EMAIL_HEADER, ONE_CLICK_UNSUBSCRIBE } from "~/src/integrations/resend/r
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { AUDIT_LOG_ACTION } from "~/src/modules/audit-log/audit-log.constants"
+import { auditLog } from "~/src/modules/audit-log/audit-log.schema"
 import {
   NEWSLETTER_ISSUE_EMAIL_PURPOSE,
   NEWSLETTER_ISSUE_LEASE_SECONDS,
@@ -48,6 +50,7 @@ vi.mock("~/src/modules/newsletter-issue/newsletter-issue.constants", async (impo
 const POLISH = "pl-PL"
 const GERMAN = "de-DE"
 const ISSUE_ID = "019ab7c0-0000-7000-8000-000000000001"
+const ADMIN_ID = "01900000-0000-7000-8000-000000000091"
 const CONFIRMED_AT = new Date("2026-11-20T10:00:00.000Z")
 
 const TEXTS = {
@@ -96,11 +99,23 @@ beforeEach(async () => {
   await db.delete(newsletterIssue)
   await db.delete(newsletterSubscriber)
   await db.delete(rateLimit)
-  vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN }))
+  await db.delete(auditLog)
+  vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN, userId: ADMIN_ID }))
 })
 
 afterEach(() => {
   vi.restoreAllMocks()
+})
+
+describe("the audit log", () => {
+  it("records in the audit log once which admin sent the issue, however often the form retries", async () => {
+    await createIssue()
+    await createIssue()
+
+    expect(
+      await db.select({ action: auditLog.action, actorId: auditLog.actorId, targetId: auditLog.targetId }).from(auditLog),
+    ).toStrictEqual([{ action: AUDIT_LOG_ACTION.SEND_NEWSLETTER, actorId: ADMIN_ID, targetId: ISSUE_ID }])
+  })
 })
 
 describe("send-newsletter-issue", () => {

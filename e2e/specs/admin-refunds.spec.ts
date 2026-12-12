@@ -6,11 +6,12 @@ import { signInAsAdmin } from "../fixtures/course-admin"
 import { buyLicense, deliverOrderRefunded } from "../fixtures/license"
 import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
 import ordersMessages from "../../messages/en-US/pages.admin.orders.json" with { type: "json" }
+import auditLogMessages from "../../messages/en-US/pages.admin.users.audit-log.json" with { type: "json" }
 import licenseMessages from "../../messages/en-US/pages.admin.users.license.json" with { type: "json" }
 
 const { refund: copy } = ordersMessages.detail
 
-test("the admin refunds an order from its page in Polar, and once Polar reports the refund the buyer's licence is marked refunded", async ({
+test("the admin refunds an order from its page in Polar, the audit log names the admin and the order, and once Polar reports the full refund the buyer's licence is marked refunded", async ({
   appPage,
   authPage,
   baseURL,
@@ -31,6 +32,13 @@ test("the admin refunds an order from its page in Polar, and once Polar reports 
   await dialog.getByRole("button", { exact: true, name: copy.confirm }).click()
   await expect(dialog).toBeHidden()
   await expect(page.getByRole("button", { exact: true, name: copy.open })).toHaveCount(0)
+
+  await page.goto(ROUTES.ADMIN.USERS.AUDIT_LOG, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  await appPage.waitForAppReady()
+  await page.getByRole("searchbox", { name: auditLogMessages.search }).fill(orderId)
+  const refunded = page.getByRole("row").filter({ hasText: orderId })
+  await expect(refunded).toContainText(auditLogMessages.actions.refund)
+  await expect(refunded).toContainText(`${auditLogMessages.table.targets.order}${orderId}`)
 
   await deliverOrderRefunded(request, orderId)
 

@@ -159,13 +159,13 @@ export const PAYMENTS_FLOWS = [
     feature: FLOW_FEATURE.ADMIN_PAYMENTS,
     id: "admin-refund-order",
     outcome:
-      "The admin refunds all or part of an order in Polar from its page in /admin/orders with a reason and a note, and once Polar reports the full refund the buyer's licence is marked refunded",
+      "The admin refunds all or part of an order in Polar from its page in /admin/orders with a reason and a note, the audit log records which admin refunded which order, and once Polar reports the full refund the buyer's licence is marked refunded",
     status: FLOW_STATUS.COVERED,
     tests: [
       {
         spec: "admin-refunds.spec.ts",
         title:
-          "the admin refunds an order from its page in Polar, and once Polar reports the refund the buyer's licence is marked refunded",
+          "the admin refunds an order from its page in Polar, the audit log names the admin and the order, and once Polar reports the full refund the buyer's licence is marked refunded",
       },
     ],
   },

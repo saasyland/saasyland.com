@@ -143,7 +143,7 @@
     "@tanstack/router-core": "1.172.0",
     "@videojs/react": "^10.9.0",
     "@wrksz/themes": "^2.1.2",
-    "better-auth": "1.7.27",
+    "better-auth": "1.7.30",
     "canvas-confetti": "^1.9.4",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
@@ -223,7 +223,7 @@
     "sharp"
   ],
   "patchedDependencies": {
-    "better-auth@1.7.27": "patches/better-auth@1.7.27.patch",
+    "better-auth@1.7.30": "patches/better-auth@1.7.30.patch",
     "react-dom@19.3.1": "patches/react-dom@19.3.1.patch",
     "sonner@2.0.8": "patches/sonner@2.0.8.patch",
     "zbsearch@4.0.4": "patches/zbsearch@4.0.4.patch",

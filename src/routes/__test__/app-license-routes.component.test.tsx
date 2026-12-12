@@ -26,6 +26,7 @@ import { catalogueQuery, type getCatalogue } from "~/src/modules/course/use-case
 import { licenseRow } from "~/src/modules/license/__test__/fixtures/license-row"
 import {
   LICENSE_ACTIVATION_LIMITS,
+  LICENSE_KEY_WAIT_MS,
   LICENSE_MUTATION_KEYS,
   LICENSE_POLL_MS,
   LICENSE_QUERY_KEYS,
@@ -737,6 +738,25 @@ describe("license cards", () => {
     )
 
     expect(container).toBeEmptyDOMElement()
+  })
+
+  it("tells a buyer whose key has not arrived after the wait to check again or email support", async () => {
+    licenseKeyMock.mockResolvedValue({ key: JSON_NULL })
+    currentLicenseMock.mockResolvedValue({ license: { ...ownedLicense, key: JSON_NULL, polarLicenseKeyId: JSON_NULL } })
+    controlTimers()
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    queryClient.setQueryData(currentLicenseQuery.queryKey, { license: { ...ownedLicense, polarLicenseKeyId: JSON_NULL } })
+    queryClient.setQueryData(LICENSE_QUERY_KEYS.KEY, { key: JSON_NULL })
+    renderWithRouter(
+      <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
+        <LicenseCard />
+      </IntlProvider>,
+      { queryClient },
+    )
+
+    expect(await screen.findByText(pagesLicenseMessages.pending)).toBeVisible()
+    await passTime(LICENSE_KEY_WAIT_MS)
+    expect(await screen.findByRole("button", { name: pagesLicenseMessages.keyDelayed.retry })).toBeVisible()
   })
 })
 

@@ -6,7 +6,7 @@ metaDescription: "Vercel vs Cloudflare Workers for a full-stack app: worked bill
 excerpt: "Both platforms now bill the CPU your code uses rather than the time it waits, both can stop your spending at a limit, and both run a full-stack app well. What still separates them is what they meter, how far your code runs from your users and your data, how much of the platform you can run on your laptop, and how each one grows. Here is each difference, checked on the vendors’ own pages and measured on a site that moved from Vercel to Cloudflare in September 2026."
 author: piotr-borowiecki
 date: 2026-11-21
-updated: 2026-12-09
+updated: 2026-12-12
 image: /images/blog/vercel-vs-cloudflare.webp
 imageAlt: "Two stacks side by side: a tall stack of grey squares, and a short one with a cyan and a white square and a small chain of linked squares."
 tags:
@@ -424,12 +424,13 @@ Performance on both platforms is mostly geography and warmth: how far a request 
 
 **Cloudflare** starts isolates quickly and often. An isolate "can start around a hundred times faster than a Node process", and Cloudflare reported in September 2025 that, after it changed how requests are routed to warm isolates, "for enterprise traffic, our warm request rate increased from 99.9% to 99.99%". A new isolate still has to load your whole Worker within the one-second startup limit, and "larger bundles and expensive initialization code in global scope increase startup time". On a site with modest traffic, many requests meet a new isolate.
 
-On either platform, a cold start costs what your code costs to load. saasyland.com learned how much that matters twice:
+On either platform, a cold start costs what your code costs to load. saasyland.com measured three changes to what its Worker loads:
 
 - **One static import** of a header name from a module that also imported the Polar client pulled about 1.4 MB of SDK into every cold start, and the landing page’s first byte took up to 1.4 seconds. The build now follows the Worker entry’s static imports and fails when they reach the Polar SDK, Drizzle or Resend, as the [performance convention](/docs/conventions/performance) records.
 - **Content in the Worker.** Before [#239](https://github.com/saasyland/saasyland.com/pull/239), the Worker bundled the compiled docs and blog. Moving them into static files took the upload from 30,115 KiB to 13,465 KiB, the median wait before the handler ran on a new isolate from 934 ms to 561 ms, and the median time to first byte from 1,145 ms to 676 ms, on the preview deployment.
+- **A third less code.** [#600](https://github.com/saasyland/saasyland.com/pull/600) took the prerendered changelog pages out of the deployed Worker, from 35.3 MB to 24.0 MB of JavaScript. Responses that met a new isolate stayed as frequent and as slow, at 0.9 to 1.8 seconds: at that size, the time a new isolate took did not follow the size of the Worker. The build now fails above <RepositoryFact name="workerMaxMebibytes" /> MiB of code to protect each isolate's memory, not its start.
 
-The lesson applies to both platforms: the size of what loads on a cold start is latency, and it is worth a check in CI. Our [guide to a SaaS on Workers](/blog/saas-on-cloudflare-workers-d1-kv-r2) covers the method.
+The lesson applies to both platforms: the code your entry evaluates on a cold start is latency and worth a check in CI, while a smaller bundle is faster only once a measurement on a real deployment shows it. Our [guide to a SaaS on Workers](/blog/saas-on-cloudflare-workers-d1-kv-r2) covers the method.
 
 ### Time to first byte: edge isolates against regional functions
 
@@ -496,7 +497,7 @@ These are the numbers the repository documents, each measured on Cloudflare and 
 
 The docs click got faster because the header now preloads its pages once the page on screen is idle, so a new isolate starts before the click rather than after it. Lighthouse on the landing page, on a local production build behind an HTTP/2 proxy, gives a median Largest Contentful Paint of 1,538 ms on the mobile profile and 728 ms on desktop over 13 runs; those numbers describe the page, not the platform, because they come from a local server.
 
-None of these compares the same code on both platforms. The site changed framework when it changed host, so its Vercel-era numbers would say nothing about Vercel. What they do show is that on Workers, the size of the code that loads on a cold start decided our first-byte times more than anything else we changed.
+None of these compares the same code on both platforms. The site changed framework when it changed host, so its Vercel-era numbers would say nothing about Vercel. What they do show is that on Workers, cold starts are worth measuring after every change to what the Worker holds: taking the content out in #239 came with faster first bytes, while taking out another third of the code in #600 left them unchanged.
 
 ## Scaling: what happens as traffic and data grow
 
@@ -705,7 +706,7 @@ D1 limits a database to 10 GB on Workers Paid, a query to 30 seconds and 100 bou
 
 ### 128 MB, and a bundle that loads on every cold start
 
-An isolate has 128 MB of memory, and the Worker must start within one second. Since 4 September 2026 a Worker can be 64 MiB uncompressed on every plan, up from 3 MB compressed on Free and 10 MB on Paid, but "larger bundles and expensive initialization code in global scope increase startup time", so the limit you meet in practice is latency, long before the size limit.
+An isolate has 128 MB of memory, and the Worker must start within one second. Since 4 September 2026 a Worker can be 64 MiB uncompressed on every plan, up from 3 MB compressed on Free and 10 MB on Paid, but "larger bundles and expensive initialization code in global scope increase startup time". On saasyland.com the limit that mattered in practice was memory, not start time: a new isolate loads the source of every module into its 128 MB, so the build fails above <RepositoryFact name="workerMaxMebibytes" /> MiB of code, long before the size limit, while a third less code left cold starts unchanged.
 
 ### Debugging production
 

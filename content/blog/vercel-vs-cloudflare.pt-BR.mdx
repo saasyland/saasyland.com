@@ -6,7 +6,7 @@ metaDescription: "Vercel vs. Cloudflare Workers para um app full-stack: exemplos
 excerpt: "As duas plataformas agora cobram a CPU que o seu código usa, e não o tempo em que ele espera, as duas conseguem barrar os seus gastos ao atingir um limite, e as duas rodam bem um app full-stack. O que ainda as separa é o que elas medem, a distância entre o seu código e os seus usuários e dados, quanto da plataforma você consegue rodar no seu laptop e como cada uma cresce. Aqui está cada diferença, conferida nas próprias páginas dos fornecedores e medida em um site que migrou da Vercel para a Cloudflare em setembro de 2026."
 author: piotr-borowiecki
 date: 2026-11-21
-updated: 2026-12-09
+updated: 2026-12-12
 image: /images/blog/vercel-vs-cloudflare.webp
 imageAlt: "Duas pilhas lado a lado: uma alta, de quadrados cinza, e uma baixa, com um quadrado ciano, um branco e uma pequena cadeia de quadrados ligados."
 tags:
@@ -431,12 +431,13 @@ A **Vercel** tornou os cold starts mais raros. O [guia de cold starts](https://v
 
 A **Cloudflare** inicia isolates rápido e com frequência. Um isolate “consegue iniciar cerca de cem vezes mais rápido do que um processo Node”, e a Cloudflare relatou em setembro de 2025 que, depois de mudar a forma como as requisições são encaminhadas para isolates aquecidos, “para o tráfego enterprise, a nossa taxa de requisições aquecidas subiu de 99,9% para 99,99%”. Um isolate novo ainda precisa carregar o seu Worker inteiro dentro do limite de inicialização de um segundo, e “bundles maiores e código de inicialização caro no escopo global aumentam o tempo de inicialização”. Em um site com tráfego modesto, muitas requisições encontram um isolate novo.
 
-Em qualquer uma das plataformas, um cold start custa o que o seu código custa para carregar. O saasyland.com aprendeu duas vezes o quanto isso importa:
+Em qualquer uma das plataformas, um cold start custa o que o seu código custa para carregar. O saasyland.com mediu três mudanças no que o Worker dele carrega:
 
 - **Um único import estático** do nome de um cabeçalho, vindo de um módulo que também importava o cliente da Polar, colocou cerca de 1,4 MB de SDK em todo cold start, e o primeiro byte da landing page chegou a levar 1,4 segundo. O build agora segue os imports estáticos da entrada do Worker e falha quando eles chegam ao SDK da Polar, ao Drizzle ou ao Resend, como registra a [convenção de desempenho](/docs/conventions/performance).
 - **Conteúdo no Worker.** Antes do [#239](https://github.com/saasyland/saasyland.com/pull/239), o Worker incluía no bundle a documentação e o blog compilados. Movê-los para arquivos estáticos levou o upload de 30.115 KiB para 13.465 KiB, a espera mediana antes de o handler rodar em um isolate novo, de 934 ms para 561 ms, e o time to first byte mediano, de 1.145 ms para 676 ms, no deploy de preview.
+- **Um terço a menos de código.** O [#600](https://github.com/saasyland/saasyland.com/pull/600) tirou do Worker implantado as páginas pré-renderizadas do changelog, de 35,3 MB para 24,0 MB de JavaScript. As respostas que encontraram um isolate novo continuaram igualmente frequentes e igualmente lentas, de 0,9 a 1,8 segundo: nesse tamanho, o tempo de um isolate novo não acompanhava o tamanho do Worker. O build agora falha acima de <RepositoryFact name="workerMaxMebibytes" /> MiB de código para proteger a memória de cada isolate, não a inicialização dele.
 
-A lição vale para as duas plataformas: o tamanho do que é carregado em um cold start é latência, e merece uma verificação no CI. O nosso [guia para rodar um SaaS no Workers](/blog/saas-on-cloudflare-workers-d1-kv-r2) explica o método.
+A lição vale para as duas plataformas: o código que a sua entrada avalia em um cold start é latência e merece uma verificação no CI, enquanto um bundle menor só é mais rápido quando uma medição em um deploy real mostra isso. O nosso [guia para rodar um SaaS no Workers](/blog/saas-on-cloudflare-workers-d1-kv-r2) explica o método.
 
 ### Time to first byte: isolates na borda contra funções regionais
 
@@ -503,7 +504,7 @@ Estes são os números que o repositório documenta, cada um medido na Cloudflar
 
 O clique na documentação ficou mais rápido porque o cabeçalho agora pré-carrega as páginas dela assim que a página na tela fica ociosa, então um isolate novo inicia antes do clique, e não depois dele. O Lighthouse na landing page, em um build de produção local por trás de um proxy HTTP/2, dá uma mediana de Largest Contentful Paint de 1.538 ms no perfil mobile e de 728 ms no desktop, em 13 execuções; esses números descrevem a página, e não a plataforma, porque vêm de um servidor local.
 
-Nenhuma dessas medições compara o mesmo código nas duas plataformas. O site mudou de framework quando mudou de host, então os números da época da Vercel não diriam nada sobre a Vercel. O que elas mostram é que, no Workers, o tamanho do código carregado em um cold start determinou os nossos tempos até o primeiro byte mais do que qualquer outra coisa que mudamos.
+Nenhuma dessas medições compara o mesmo código nas duas plataformas. O site mudou de framework quando mudou de host, então os números da época da Vercel não diriam nada sobre a Vercel. O que elas mostram é que, no Workers, vale medir os cold starts depois de cada mudança no que o Worker contém: tirar o conteúdo no #239 veio acompanhado de primeiros bytes mais rápidos, enquanto tirar mais um terço do código no #600 não os mudou.
 
 ## Escalabilidade: o que acontece quando o tráfego e os dados crescem
 
@@ -712,7 +713,7 @@ O D1 limita um banco de dados a 10 GB no Workers Paid, uma consulta a 30 segundo
 
 ### 128 MB, e um bundle que é carregado em todo cold start
 
-Um isolate tem 128 MB de memória, e o Worker precisa iniciar em um segundo. Desde 4 de setembro de 2026, um Worker pode ter 64 MiB sem compressão em todos os planos (antes eram 3 MB comprimidos no Free e 10 MB no Paid), mas “bundles maiores e código de inicialização caro no escopo global aumentam o tempo de inicialização”, então o limite que você encontra na prática é a latência, muito antes do limite de tamanho.
+Um isolate tem 128 MB de memória, e o Worker precisa iniciar em um segundo. Desde 4 de setembro de 2026, um Worker pode ter 64 MiB sem compressão em todos os planos (antes eram 3 MB comprimidos no Free e 10 MB no Paid), mas “bundles maiores e código de inicialização caro no escopo global aumentam o tempo de inicialização”. No saasyland.com, o limite que pesou na prática foi a memória, não o tempo de inicialização: um isolate novo carrega o código-fonte de todos os módulos nos seus 128 MB, então o build falha acima de <RepositoryFact name="workerMaxMebibytes" /> MiB de código, muito antes do limite de tamanho, enquanto um terço a menos de código não mudou os cold starts.
 
 ### Depuração em produção
 

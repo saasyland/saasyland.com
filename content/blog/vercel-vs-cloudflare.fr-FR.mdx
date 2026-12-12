@@ -6,7 +6,7 @@ metaDescription: "Vercel vs Cloudflare Workers pour une app full-stack : coûts
 excerpt: "Les deux plateformes facturent désormais le CPU que votre code utilise plutôt que le temps qu’il passe à attendre, toutes deux peuvent plafonner vos dépenses, et toutes deux font bien tourner une application full-stack. Ce qui les distingue encore, c’est ce qu’elles facturent, la distance qui sépare votre code de vos utilisateurs et de vos données, la part de la plateforme que vous pouvez faire tourner sur votre ordinateur, et la façon dont chacune monte en charge. Voici chaque différence, vérifiée sur les pages des fournisseurs eux-mêmes et mesurée sur un site passé de Vercel à Cloudflare en septembre 2026."
 author: piotr-borowiecki
 date: 2026-11-21
-updated: 2026-12-09
+updated: 2026-12-12
 image: /images/blog/vercel-vs-cloudflare.webp
 imageAlt: "Deux piles côte à côte : une haute pile de carrés gris, et une pile courte avec un carré cyan, un carré blanc et une petite chaîne de carrés reliés."
 tags:
@@ -430,12 +430,13 @@ Sur les deux plateformes, les performances tiennent surtout à la distance et à
 
 **Cloudflare** démarre ses isolats vite et souvent. Un isolat « peut démarrer environ cent fois plus vite qu’un processus Node », et Cloudflare a indiqué en septembre 2025 qu’après avoir modifié la façon dont les requêtes sont acheminées vers les isolats déjà chauds, « pour le trafic entreprise, notre taux de requêtes à chaud est passé de 99,9 % à 99,99 % ». Un nouvel isolat doit tout de même charger l’intégralité de votre Worker dans la limite de démarrage d’une seconde, et « des bundles plus volumineux et un code d’initialisation coûteux dans la portée globale augmentent le temps de démarrage ». Sur un site au trafic modeste, de nombreuses requêtes tombent sur un nouvel isolat.
 
-Sur l’une comme sur l’autre plateforme, un démarrage à froid coûte ce que coûte le chargement de votre code. saasyland.com a appris à deux reprises à quel point cela compte :
+Sur l’une comme sur l’autre plateforme, un démarrage à froid coûte ce que coûte le chargement de votre code. saasyland.com a mesuré trois changements de ce que charge son Worker :
 
 - **Un seul import statique** d’un nom d’en-tête depuis un module qui importait aussi le client Polar ajoutait environ 1,4 Mo de SDK à chaque démarrage à froid, et le premier octet de la page d’accueil mettait jusqu’à 1,4 seconde à arriver. Le build suit désormais les imports statiques du point d’entrée du Worker et échoue lorsqu’ils atteignent le SDK de Polar, Drizzle ou Resend, comme le consigne la [convention sur les performances](/docs/conventions/performance).
 - **Du contenu dans le Worker.** Avant [#239](https://github.com/saasyland/saasyland.com/pull/239), le Worker embarquait la documentation et le blog compilés. Les déplacer dans des fichiers statiques a fait passer la taille de l’envoi de 30 115 Kio à 13 465 Kio, l’attente médiane avant l’exécution du handler sur un nouvel isolat de 934 ms à 561 ms, et le temps médian jusqu’au premier octet de 1 145 ms à 676 ms, sur le déploiement de préversion.
+- **Un tiers de code en moins.** [#600](https://github.com/saasyland/saasyland.com/pull/600) a sorti du Worker déployé les pages prérendues du changelog, de 35,3 Mo à 24,0 Mo de JavaScript. Les réponses tombées sur un nouvel isolat sont restées aussi fréquentes et aussi lentes, de 0,9 à 1,8 seconde : à cette taille, le temps que prenait un nouvel isolat ne suivait pas la taille du Worker. Le build échoue désormais au-delà de <RepositoryFact name="workerMaxMebibytes" /> Mio de code, pour protéger la mémoire de chaque isolat, pas son démarrage.
 
-La leçon vaut pour les deux plateformes : la taille de ce qui se charge lors d’un démarrage à froid, c’est de la latence, et elle mérite une vérification dans la CI. Notre [guide pour faire tourner un SaaS sur Workers](/blog/saas-on-cloudflare-workers-d1-kv-r2) détaille la méthode.
+La leçon vaut pour les deux plateformes : le code que votre point d’entrée évalue lors d’un démarrage à froid, c’est de la latence, et il mérite une vérification dans la CI ; un bundle plus petit n’est plus rapide que lorsqu’une mesure sur un vrai déploiement le montre. Notre [guide pour faire tourner un SaaS sur Workers](/blog/saas-on-cloudflare-workers-d1-kv-r2) détaille la méthode.
 
 ### Temps jusqu’au premier octet : isolats en périphérie contre fonctions régionales
 
@@ -502,7 +503,7 @@ Voici les chiffres que documente le dépôt, chacun mesuré sur Cloudflare et li
 
 Le clic sur la documentation est devenu plus rapide parce que l’en-tête précharge désormais ses pages dès que la page affichée est inactive : un nouvel isolat démarre donc avant le clic plutôt qu’après. Lighthouse sur la page d’accueil, avec un build de production local derrière un proxy HTTP/2, donne un Largest Contentful Paint médian de 1 538 ms avec le profil mobile et de 728 ms sur ordinateur, sur 13 exécutions ; ces chiffres décrivent la page, pas la plateforme, car ils proviennent d’un serveur local.
 
-Aucune de ces mesures ne compare le même code sur les deux plateformes. Le site a changé de framework en changeant d’hébergeur : ses chiffres de l’époque Vercel ne diraient donc rien de Vercel. Ce qu’elles montrent, c’est que sur Workers, la taille du code chargé lors d’un démarrage à froid a pesé sur nos temps jusqu’au premier octet plus que tout autre changement que nous avons fait.
+Aucune de ces mesures ne compare le même code sur les deux plateformes. Le site a changé de framework en changeant d’hébergeur : ses chiffres de l’époque Vercel ne diraient donc rien de Vercel. Ce qu’elles montrent, c’est que sur Workers, les démarrages à froid méritent une mesure après chaque changement de ce que contient le Worker : sortir le contenu avec #239 s’est accompagné de premiers octets plus rapides, alors que retirer un autre tiers du code avec #600 ne les a pas changés.
 
 ## Montée en charge : ce qui se passe quand le trafic et les données augmentent
 
@@ -711,7 +712,7 @@ D1 limite une base de données à 10 Go sur Workers Paid, une requête à 30 sec
 
 ### 128 Mo, et un bundle chargé à chaque démarrage à froid
 
-Un isolat dispose de 128 Mo de mémoire, et le Worker doit démarrer en une seconde. Depuis le 4 septembre 2026, un Worker peut faire 64 Mio non compressés sur toutes les formules, contre 3 Mo compressés sur Free et 10 Mo sur Paid auparavant, mais « des bundles plus volumineux et un code d’initialisation coûteux dans la portée globale augmentent le temps de démarrage » : la limite que vous rencontrez en pratique est donc la latence, bien avant la limite de taille.
+Un isolat dispose de 128 Mo de mémoire, et le Worker doit démarrer en une seconde. Depuis le 4 septembre 2026, un Worker peut faire 64 Mio non compressés sur toutes les formules, contre 3 Mo compressés sur Free et 10 Mo sur Paid auparavant, mais « des bundles plus volumineux et un code d’initialisation coûteux dans la portée globale augmentent le temps de démarrage ». Sur saasyland.com, la limite qui a compté en pratique a été la mémoire, pas le temps de démarrage : un nouvel isolat charge le source de chaque module dans ses 128 Mo, si bien que le build échoue au-delà de <RepositoryFact name="workerMaxMebibytes" /> Mio de code, bien avant la limite de taille, alors qu’un tiers de code en moins n’a pas changé les démarrages à froid.
 
 ### Déboguer la production
 

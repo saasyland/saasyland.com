@@ -6,7 +6,7 @@ metaDescription: "Jak prowadzić SaaS-a na Cloudflare Workers z D1, KV i R2: jak
 excerpt: "Workers, D1, KV i R2 udźwigną prawdziwego SaaS-a, jeśli budujesz pod ich kształt: baza danych SQLite, która odpowiada na jedno zapytanie naraz, cache, który jest ostatecznie spójny, buckety bez opłat za transfer wychodzący i skrypt, który musi się załadować przed każdym zimnym żądaniem. Ten przewodnik zamienia ten kształt w zasady, które możesz zastosować, i sprawdza każdą z nich na kodzie, który obsługuje saasyland.com na produkcji, razem z incydentami, pomiarami i kosztami według dzisiejszych cen."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-09
+updated: 2026-12-12
 image: /images/blog/saas-on-cloudflare-workers-d1-kv-r2.webp
 imageAlt: "Z turkusowego kwadratu rozgałęziają się trzy rzędy kwadratów, każdy wypełniony do innej długości."
 tags:
@@ -81,9 +81,11 @@ faq:
     answer: >-
       Od 4 września 2026 limit wynosi 64 MiB bez kompresji w każdym planie i nie ma limitu po
       kompresji; wcześniej było to 3 MB po kompresji w planie Free i 10 MB w planie Paid. Zakres
-      globalny musi się wykonać w ciągu 1 sekundy. Rozmiar wciąż kosztuje czas: nowy izolat musi
-      załadować cały skrypt przed pierwszym żądaniem, więc saasyland.com wyniósł treść dokumentacji
-      i bloga poza Workera i ponad dwukrotnie zmniejszył przesyłany pakiet.
+      globalny musi się wykonać w ciągu 1 sekundy. Nowy izolat wczytuje cały skrypt do swoich 128 MB
+      pamięci, więc saasyland.com trzyma prerenderowaną treść dokumentacji, listy zmian i bloga poza
+      Workerem, a jego build zostaje przerwany, gdy Worker przekroczy limit liczby plików lub
+      rozmiaru. Czy mniejszy skrypt startuje szybciej, pokaże tylko pomiar: usunięcie jednej trzeciej
+      kodu Workera w grudniu 2026 nie zmieniło jego zimnych startów.
   - question: Czy SaaSy Land generuje projekty dla Cloudflare Workers?
     answer: >-
       {generation, select, available {Tak. {initCommand} generuje projekt TanStack Start dla
@@ -116,7 +118,7 @@ Cloudflare Workers z D1, KV i R2 udźwigną SaaS-a działającego na produkcji: 
 - **D1 to SQLite, a każda baza danych odpowiada na jedno zapytanie naraz.** Baza danych mieści do 10 GB w Workers Paid i nie ma transakcji, którą można trzymać otwartą, gdy Twój kod podejmuje decyzję. Każdy krok odczyt-decyzja-zapis wyrażaj jako jedną instrukcję albo jeden `batch()`.
 - **KV to cache, a nie baza danych.** Jest ostatecznie spójny, więc sesje, liczniki i uprawnienia należą do D1 albo do Durable Objects.
 - **R2 nie pobiera opłat za transfer wychodzący**, co czyni go dobrym miejscem na wideo i pliki do pobrania, o ile to, kto może czytać każdy plik, rozstrzyga coś, co kontrolujesz.
-- **Rozmiar Workera to opóźnienie.** Nowy izolat ładuje cały skrypt, zanim odpowie, więc to, co umieszczasz w bundlu, widać w pierwszym bajcie zimnego żądania.
+- **To, co Worker wykonuje przy starcie, to opóźnienie.** Nowy izolat, zanim odpowie, wykonuje Twój punkt wejścia i wszystko, co ten importuje statycznie, więc ten kod widać w pierwszym bajcie zimnego żądania; reszta skryptu kosztuje pamięć w każdym izolacie.
 - **Migracje uruchamiają się przed kodem, który ich potrzebuje.** Każda zmiana schematu musi działać z wydaniem, które wciąż jest na produkcji.
 
 Reszta tego przewodnika zamienia te pięć zdań w zasady i pokazuje każdą z nich na produkcji.
@@ -232,7 +234,7 @@ Powodem są kroki od 4 do 7: statyczna strona nie może nieść świeżego nonce
 
 ## Skróć ścieżkę zimnego startu
 
-Worker działa w izolacie, który według Cloudflare „can start around a hundred times faster than a Node process on a container or virtual machine”. To prawda o samym izolacie. Nowy izolat i tak musi załadować cały Twój skrypt, zanim obsłuży pierwsze żądanie, a strona z limitami mówi to wprost: „larger bundles and expensive initialization code in global scope increase startup time”. Od 4 września 2026 limit rozmiaru wynosi 64 MiB bez kompresji w każdym planie, więc duży Worker da się wdrożyć; po prostu wolniej startuje. Do tego izolaty są usuwane: Cloudflare podaje, że dwa żądania nie muszą trafić do tego samego, więc witryna ze skromnym ruchem widzi zimne starty przez cały dzień.
+Worker działa w izolacie, który według Cloudflare „can start around a hundred times faster than a Node process on a container or virtual machine”. To prawda o samym izolacie. Nowy izolat i tak musi załadować cały Twój skrypt, zanim obsłuży pierwsze żądanie, a strona z limitami mówi to wprost: „larger bundles and expensive initialization code in global scope increase startup time”. Od 4 września 2026 limit rozmiaru wynosi 64 MiB bez kompresji w każdym planie, więc duży Worker da się wdrożyć. Czy przy tym wolniej startuje, musi pokazać pomiar: w saasyland.com kod, który punkt wejścia importował statycznie, było widać w każdym zimnym starcie, a o jedną trzecią mniej kodu, z którego nic nie wykonywało się przy starcie, nie przyspieszyło nowych izolatów (oba pomiary są niżej). Do tego izolaty są usuwane: Cloudflare podaje, że dwa żądania nie muszą trafić do tego samego, więc witryna ze skromnym ruchem widzi zimne starty przez cały dzień.
 
 Zasady, które z tego wynikają:
 
@@ -317,13 +319,15 @@ const BOOT_CLOSURE_FORBIDDEN_MODULE = /^\/\/ node_modules\/(?<name>@polar-sh\/[^
 
 Ta kontrola istnieje z powodu błędu. Jeden statyczny import nazwy nagłówka z modułu, który importował też klienta Polara, wciągał kiedyś około 1,4 MB SDK do każdego zimnego startu, a pierwszy bajt strony głównej przychodził nawet po 1,4 sekundy, co od [#122](https://github.com/saasyland/saasyland.com/pull/122), scalonego 13 listopada 2026, odnotowuje [konwencja wydajności](/docs/conventions/performance). Nazwy nagłówków są teraz w pliku, który nie importuje niczego ciężkiego.
 
+Od [#600](https://github.com/saasyland/saasyland.com/pull/600), scalonego 10 grudnia 2026, `scripts/verify-build.ts` przerywa build także wtedy, gdy wdrażany Worker ma więcej niż <RepositoryFact name="workerMaxFiles" /> plików lub więcej niż <RepositoryFact name="workerMaxMebibytes" /> MiB kodu. Ten limit chroni pamięć, a nie czas startu: nowy izolat wczytuje kod źródłowy każdego modułu Workera, niezależnie od tego, czy go uruchamia.
+
 ### Przykład z praktyki: dwa pull requesty, które o połowę skróciły zimny start
 
 **Drzewo tras przestało importować treść.** TanStack Start ładuje drzewo tras, zanim obsłuży jakiekolwiek żądanie, łącznie z wywołaniem funkcji serwerowej. Przed [#236](https://github.com/saasyland/saasyland.com/pull/236), scalonym 17 listopada 2026, drzewo tras importowało wyszukiwarkę dokumentacji, która importowała skompilowany MDX każdej strony dokumentacji i każdego wpisu na blogu we wszystkich językach. Ładowanie MDX każdej strony dopiero wtedy, gdy potrzebowało go żądanie, a kodu wyszukiwania dopiero wtedy, gdy ktoś szukał, zmniejszyło drzewo tras z 1635 modułów i 21,7 MiB do 296 modułów i 4,9 MiB, a mediana czasu pierwszej funkcji serwerowej na nowym izolacie spadła we wdrożeniu preview z 481 ms do 341 ms.
 
 **Worker w ogóle przestał zawierać treść.** [#239](https://github.com/saasyland/saasyland.com/pull/239), scalony 20 listopada 2026, zamienia dokumentację, blog i indeks wyszukiwania w pliki, które build zapisuje pod `/_build/`. Każda strona dokumentacji i każdy wpis na blogu są prerenderowane, nawigacje po stronie klienta czytają te indeksy w przeglądarce, wdrażany Worker rozwiązuje każdy import skompilowanej strony do modułu, który rzuca wyjątek, a build kończy się błędem, jeśli treść jakiejkolwiek strony do niego trafi. Przesyłany pakiet zmalał z 30 115 KiB do 13 465 KiB, a na nowych izolatach wdrożenia preview mediana oczekiwania na uruchomienie handlera spadła z 934 ms do 561 ms, a czas do pierwszego bajtu z 1145 ms do 676 ms. Nawigacja w dokumentacji nie wysyła teraz do Workera żadnego żądania, a wyszukiwarka dokumentacji, której pierwsze zapytanie trwało od 7 do 16 sekund, bo każdy izolat budował indeks, odpowiada teraz w mniej niż dwie sekundy.
 
-Czego nauczyły nas pomiary: zmieniła się nie ilość kodu, który wykonuje żądanie, bo ta pozostała mniej więcej taka sama, lecz wielkość skryptu, który Cloudflare musiał załadować do nowego izolatu. Wrangler podawał czas startu Workera 2 ms, bo przy starcie wykonuje się tylko mały punkt wejścia; oczekiwanie brało się z ładowania skryptu do nowego izolatu. Każdą próbkę zimnego startu dopasowaliśmy do `wrangler tail` po jej nagłówku `cf-ray`, żeby mieć pewność, który build i który izolat odpowiedział.
+Czego nauczyły nas pomiary: Wrangler podawał czas startu Workera 2 ms, bo przy starcie wykonuje się tylko mały punkt wejścia. W #239 ilość kodu, który wykonuje żądanie, pozostała mniej więcej taka sama, a skrypt, który Cloudflare ładuje do nowego izolatu, zmalał o ponad połowę, więc przypisaliśmy poprawę rozmiarowi skryptu. Każdą próbkę zimnego startu dopasowaliśmy do `wrangler tail` po jej nagłówku `cf-ray`, żeby mieć pewność, który build i który izolat odpowiedział. Późniejszy pomiar tego nie potwierdza: [#600](https://github.com/saasyland/saasyland.com/pull/600) usunął z wdrażanego Workera prerenderowane strony listy zmian, z 35,3 MB do 24,0 MB JavaScriptu, a odpowiedzi, które trafiły na nowy izolat, były równie częste i równie wolne, od 0,9 do 1,8 sekundy. Przy tym rozmiarze czas nowego izolatu nie zależy od rozmiaru Workera; cięcie zwróciło pamięć w każdym izolacie. Utrzymuj mały kod, który punkt wejścia importuje statycznie, a każdą inną zmianę zmierz na prawdziwym wdrożeniu, zanim zaczniesz na nią liczyć.
 
 ## D1: projektuj pod SQLite na brzegu sieci
 
@@ -616,7 +620,7 @@ Odmowa przy awarii to właściwe ustawienie domyślne dla logowania, resetu has�
 Wdrożenie w Workers trwa kilka sekund, co kusi, żeby pominąć kroki wokół niego. Każdy z poniższych kroków jest częścią wdrożenia saasyland.com.
 
 1. **Sprawdź konfigurację i sekrety** przed buildem: bindingi są na miejscu, nie ma zastępczych identyfikatorów, produkcja nie dzieli zasobów ze środowiskiem podglądowym, każdy wymagany sekret jest ustawiony.
-2. **Zbuduj i sprawdź build:** budżet ścieżki zimnego startu, to, czy każda strona, która powinna być prerenderowana, rzeczywiście jest, i to, czy żaden kod tylko serwerowy nie trafił do przeglądarki.
+2. **Zbuduj i sprawdź build:** budżet ścieżki zimnego startu, limity liczby plików i rozmiaru Workera, to, czy każda strona, która powinna być prerenderowana, rzeczywiście jest, i to, czy żaden kod tylko serwerowy nie trafił do przeglądarki.
 3. **Zmigruj docelową bazę danych.**
 4. **Wdróż.**
 5. **Sprawdź działającą witrynę** prawdziwymi żądaniami: strony odpowiadają, logowanie przekierowuje do właściwych klientów OAuth, a nagłówki są takie, jakich oczekujesz.

@@ -35,7 +35,7 @@ O Vite+ (`vite-plus`, comando `vp`) reúne Vite, Vitest, oxlint e oxfmt em uma �
 - `tanstackStart`: roteamento, code splitting e pré-renderização das páginas públicas, filtrada por `shouldPrerender` (`src/lib/prerender.ts`).
 - `@vitejs/plugin-react`.
 - `saasyland:zod-config-chunk` (`src/integrations/zod/zod.vite.ts`): no build do cliente, coloca `src/integrations/zod/zod.config.ts` no chunk próprio do zod, para que o zod rode em modo `jitless` antes que qualquer chunk construa um schema e nunca verifique se `eval` está disponível sob a Content Security Policy; veja [Segurança e hardening](/docs/features/security).
-- `deployedWorker` (`scripts/deployed-worker.ts`): depois da pré-renderização, recompila o Worker sem as páginas compiladas da documentação e do blog e sem as traduções da landing e das páginas legais; veja [Cloudflare Workers](/docs/integrations/cloudflare-workers).
+- `deployedWorker` (`scripts/deployed-worker.ts`): depois da pré-renderização, recompila o Worker sem as páginas compiladas da documentação, do changelog e do blog e sem as traduções da landing e das páginas legais; veja [Cloudflare Workers](/docs/integrations/cloudflare-workers).
 - `saasyland:polar-sdk-optional-peers`: marca como externas as dependências peer opcionais de `@polar-sh/sdk` que não estão instaladas (`build.rolldownOptions.external`); veja [Dependências](/docs/conventions/dependencies).
 
 O servidor de desenvolvimento escuta em <RepositoryFact name="devServerHost" /> e falha se a porta estiver ocupada. `resolve.tsconfigPaths` fornece o alias de import `~/`. O mesmo arquivo contém as seções `fmt`, `lint`, `staged` e `test`; veja [Lint e formatação](/docs/tooling/lint-format) e [Testes](/docs/tooling/testing).

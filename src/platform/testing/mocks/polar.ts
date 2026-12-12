@@ -18,7 +18,6 @@ import {
 import {
   POLAR_DISCOUNTS_API,
   POLAR_DISCOUNT_ENDPOINTS,
-  polarDiscountAmount,
   polarDiscountByCode,
   polarDiscountOf,
   resetPolarDiscounts,
@@ -60,6 +59,7 @@ import {
   POLAR_CUSTOMER_SESSION_TOKEN_PARAM,
   POLAR_LICENSE_KEY_STATUS,
   POLAR_ORDER_STATUS,
+  POLAR_PRICE_CURRENCY,
   POLAR_REFUND_REASON,
   POLAR_SCOPE,
   type PolarScope,
@@ -211,6 +211,15 @@ export const setPolarCustomerExternalId = (customerId: string, externalId: strin
     throw new Error(`Another customer already has the external ID ${externalId}`)
   }
   saveCustomer({ ...customer, external_id: externalId })
+}
+
+const BASIS_POINTS_PER_WHOLE = 10_000
+
+const polarDiscountAmount = (discount: models.Discount, amount: number): number => {
+  if ("basis_points" in discount) {
+    return Math.floor((amount * discount.basis_points) / BASIS_POINTS_PER_WHOLE)
+  }
+  return Math.min(amount, discount.amounts[POLAR_PRICE_CURRENCY] ?? 0)
 }
 
 export const applyPolarCheckoutDiscount = (clientSecret: string, code: string): models.Checkout => {

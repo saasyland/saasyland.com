@@ -31,8 +31,6 @@ export const POLAR_DISCOUNTS_API = {
   DISCOUNTS: "/v1/discounts/",
 } as const
 
-const BASIS_POINTS_PER_WHOLE = 10_000
-
 const discounts = new Map<string, models.Discount>()
 
 export const seedPolarDiscount = (discount: models.Discount): void => {
@@ -43,13 +41,6 @@ export const polarDiscountOf = (id: string): models.Discount | undefined => disc
 
 export const polarDiscountByCode = (code: string): models.Discount | undefined =>
   [...discounts.values()].find((discount) => discount.code?.toLowerCase() === code.toLowerCase())
-
-export const polarDiscountAmount = (discount: models.Discount, amount: number): number => {
-  if ("basis_points" in discount) {
-    return Math.floor((amount * discount.basis_points) / BASIS_POINTS_PER_WHOLE)
-  }
-  return Math.min(amount, discount.amounts[POLAR_PRICE_CURRENCY] ?? 0)
-}
 
 export const resetPolarDiscounts = (): void => {
   discounts.clear()

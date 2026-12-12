@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 
-import type { APIRequestContext, Browser, Page } from "@playwright/test"
+import type { APIRequestContext, Page } from "@playwright/test"
 import { STACK_DEFAULTS } from "@saasyland/stack"
 import { ACTIVATION_KIND, API_ENDPOINT, PLATFORM, apiRequest, deriveMachineId, readApiResponse } from "@saasyland/stack/api"
 import * as zod from "zod"
@@ -23,8 +23,8 @@ import {
   payOnPolarCheckoutPage,
   refusePolarCheckoutEmbedding,
 } from "../fixtures/polar-checkout"
-import { AuthPage } from "../pages"
-import { APP_NAVIGATION_WAIT_UNTIL, BasePage } from "../pages/base-page"
+import type { AuthPage } from "../pages"
+import { APP_NAVIGATION_WAIT_UNTIL, type BasePage } from "../pages/base-page"
 
 import { POLAR_CUSTOMER_SESSION_TOKEN_PARAM, POLAR_CHECKOUT_DEFAULT_LANGUAGE } from "../../src/integrations/polar/polar.constants"
 import { COUNTRY_HEADER, HTTP_STATUS, IP_ADDRESS_HEADER } from "../../src/modules/_core/constants/api"
@@ -104,23 +104,21 @@ const DISCOUNT_PERCENT = 20
 const PERCENT = 100
 const [admin] = TEST_ACCOUNTS
 
-const createDiscountCode = async (browser: Browser, baseURL: string | undefined): Promise<string> => {
+const createDiscountCode = async ({ appPage, authPage, page }: { appPage: BasePage; authPage: AuthPage; page: Page }): Promise<string> => {
   const code = `E2E${crypto.randomUUID().replaceAll("-", "").slice(0, 8).toUpperCase()}`
-  const context = await browser.newContext(baseURL === undefined ? {} : { baseURL })
-  const adminPage = await context.newPage()
-  await new AuthPage(adminPage).signIn(admin.email)
-  await expect(adminPage).toHaveURL(/\/admin\/?$/u)
-  await adminPage.goto(ROUTES.ADMIN.DISCOUNTS, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await new BasePage(adminPage).waitForAppReady()
+  await authPage.signIn(admin.email)
+  await expect(page).toHaveURL(/\/admin\/?$/u)
+  await page.goto(ROUTES.ADMIN.DISCOUNTS, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  await appPage.waitForAppReady()
 
-  await adminPage.getByRole("button", { exact: true, name: discountsMessages.actions.new }).click()
-  const creator = adminPage.getByRole("dialog", { name: discountsMessages.form.title })
+  await page.getByRole("button", { exact: true, name: discountsMessages.actions.new }).click()
+  const creator = page.getByRole("dialog", { name: discountsMessages.form.title })
   await creator.getByLabel(discountsMessages.form.name).fill("Launch week")
   await creator.getByLabel(discountsMessages.form.code).fill(code)
   await creator.getByLabel(discountsMessages.form.amounts.percentage).fill(String(DISCOUNT_PERCENT))
   await creator.getByRole("button", { exact: true, name: discountsMessages.form.create }).click()
   await expect(creator).toBeHidden()
-  await context.close()
+  await page.context().clearCookies()
 
   return code
 }
@@ -797,12 +795,10 @@ test.describe("checkout funnel", () => {
   test("a buyer at the full price enters a discount code created in the admin on Polar's checkout and pays the discounted price", async ({
     appPage,
     authPage,
-    baseURL,
-    browser,
     page,
     request,
   }) => {
-    const code = await createDiscountCode(browser, baseURL)
+    const code = await createDiscountCode({ appPage, authPage, page })
     await authPage.gotoSignUp()
     const { email, userId } = await signUpAndVerify({ authPage, page, request })
     await page.goto(ROUTES.APP.LICENSE, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })

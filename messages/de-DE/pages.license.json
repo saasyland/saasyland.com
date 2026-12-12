@@ -100,7 +100,14 @@
     "activated": "Aktiviert am {date}",
     "deactivate": "Aktivierungsplatz freigeben",
     "deactivating": "Wird freigegeben…",
-    "success": "Aktivierungsplatz freigegeben."
+    "success": "Aktivierungsplatz freigegeben.",
+    "deactivateLabel": "Aktivierungsplatz von {machine} freigeben",
+    "confirm": {
+      "title": "Aktivierungsplatz freigeben?",
+      "description": "{machine} kann den Schlüssel erst wieder nutzen, wenn du ihn dort erneut aktivierst.",
+      "cancel": "Platz behalten",
+      "action": "Platz freigeben"
+    }
   },
   "back": "Zurück zur Übersicht",
   "agreement": "Die <licence>kommerzielle Lizenz</licence> regelt die CLI und deine Rechte an generierten Anwendungen.",
@@ -114,5 +121,9 @@
     "pending": "Schlüssel wird ausgestellt"
   },
   "keyAwaitsConfirmation": "Dein Schlüssel erscheint hier, sobald du deine E-Mail-Adresse bestätigt hast. Öffne den Link, den wir an <address>{email}</address> geschickt haben.",
-  "deletion": "<strong>Deine {tier}-Lizenz endet mit dem Konto.</strong> Der Schlüssel funktioniert dann nicht mehr in der CLI, und die kostenpflichtigen Lektionen sind nicht mehr zugänglich. Das Löschen erstattet nichts: Wenn du den Kauf widerrufen möchtest, nutze vorher die <withdrawal>Widerrufsfunktion</withdrawal>."
+  "deletion": "<strong>Deine {tier}-Lizenz endet mit dem Konto.</strong> Der Schlüssel funktioniert dann nicht mehr in der CLI, und die kostenpflichtigen Lektionen sind nicht mehr zugänglich. Das Löschen erstattet nichts: Wenn du den Kauf widerrufen möchtest, nutze vorher die <withdrawal>Widerrufsfunktion</withdrawal>.",
+  "keyDelayed": {
+    "body": "Dein Schlüssel braucht länger als üblich. Prüfe es in einer Minute noch einmal. Fehlt er dann immer noch, schreib an <mail>{email}</mail>, und wir stellen ihn von Hand aus.",
+    "retry": "Erneut prüfen"
+  }
 }

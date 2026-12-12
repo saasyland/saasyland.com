@@ -100,7 +100,14 @@
     "activated": "Activado el {date}",
     "deactivate": "Liberar esta activación",
     "deactivating": "Liberando…",
-    "success": "Activación liberada."
+    "success": "Activación liberada.",
+    "deactivateLabel": "Liberar la activación de {machine}",
+    "confirm": {
+      "title": "¿Liberar esta activación?",
+      "description": "{machine} no podrá usar la clave hasta que vuelvas a activarla allí.",
+      "cancel": "Mantenerla",
+      "action": "Liberar activación"
+    }
   },
   "back": "Volver al resumen",
   "agreement": "La <licence>Licencia Comercial</licence> regula la CLI y tus derechos sobre las aplicaciones generadas.",
@@ -114,5 +121,9 @@
     "pending": "Emitiendo la clave"
   },
   "keyAwaitsConfirmation": "Tu clave aparecerá aquí en cuanto confirmes tu correo electrónico. Abre el enlace que enviamos a <address>{email}</address>.",
-  "deletion": "<strong>Tu licencia {tier} termina con la cuenta.</strong> Su clave deja de funcionar en la CLI y las lecciones de pago se cierran. Eliminar la cuenta no reembolsa nada: para desistir de la compra, usa antes la <withdrawal>función de desistimiento</withdrawal>."
+  "deletion": "<strong>Tu licencia {tier} termina con la cuenta.</strong> Su clave deja de funcionar en la CLI y las lecciones de pago se cierran. Eliminar la cuenta no reembolsa nada: para desistir de la compra, usa antes la <withdrawal>función de desistimiento</withdrawal>.",
+  "keyDelayed": {
+    "body": "Tu clave está tardando más de lo normal. Vuelve a comprobarlo dentro de un minuto y, si sigue sin llegar, escribe a <mail>{email}</mail> y la emitiremos a mano.",
+    "retry": "Comprobar de nuevo"
+  }
 }

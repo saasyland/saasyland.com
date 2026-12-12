@@ -18,6 +18,7 @@ import { AnchorButton } from "~/src/presentation/components/shadcn/button"
 
 import { AppOverviewPending } from "~/src/presentation/components/custom/app/auth-pending"
 import { LicenseOverview, loadLicenseOverview } from "~/src/presentation/components/custom/app/license-overview"
+import { SupportAddress } from "~/src/presentation/components/custom/support-address"
 
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
@@ -50,6 +51,7 @@ const OverviewPage = (): JSX.Element => {
           <AnchorButton href={`mailto:${CONTACT_EMAIL}`} size="sm" variant="outline">
             {t("overview.support.action")}
           </AnchorButton>
+          <SupportAddress />
         </section>
       </div>
     </div>

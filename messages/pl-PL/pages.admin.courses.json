@@ -98,7 +98,13 @@
     "remove": "Usuń okładkę",
     "uploaded": "Zapisano okładkę",
     "removed": "Usunięto okładkę",
-    "unreadable": "Nie udało się odczytać tego obrazu. Użyj pliku JPEG lub PNG."
+    "unreadable": "Nie udało się odczytać tego obrazu. Użyj pliku JPEG lub PNG.",
+    "removeDialog": {
+      "title": "Usunąć okładkę?",
+      "description": "Karta, strona i kafelek kursu na stronie głównej znów pokażą jego ikonę na turkusowej poświacie.",
+      "cancel": "Anuluj",
+      "confirm": "Usuń okładkę"
+    }
   },
   "editor": {
     "description": "Edytuj szczegóły, a potem zbuduj program z rozdziałów i lekcji.",

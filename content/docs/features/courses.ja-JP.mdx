@@ -171,7 +171,7 @@ metaDescription: "無料、アカウント必須、ライセンス必須のレ�
 
 ### カバー [#cover]
 
-コースフォームの下にある **カバー** カード（`course-cover-card.tsx`）は、コースのカバー画像、またはティールの光の上のアイコンを表示します。**画像を選択** は、最大 <RepositoryFact name="courseCoverMaxMegabytes" /> MB の <RepositoryFact name="courseCoverSourceTypes" /> ファイルを受け付けます。**カバーをアップロード**（カバーがある場合は **カバーを置き換え**）は、ブラウザーで画像を中央から 16:9 に切り抜き、`encodeImages`（`src/lib/image-encoding.ts`）で各幅の WebP に、WebP をエンコードできないブラウザーでは JPEG にエンコードして、すべてのサイズを 1 回のリクエストで送信します。**カバーを削除** するとアイコンに戻ります。カバー画像はコースが存在してから付けるため、このカードは作成フォームではなくコースエディターにあります。
+コースフォームの下にある **カバー** カード（`course-cover-card.tsx`）は、コースのカバー画像、またはティールの光の上のアイコンを表示します。**画像を選択** は、最大 <RepositoryFact name="courseCoverMaxMegabytes" /> MB の <RepositoryFact name="courseCoverSourceTypes" /> ファイルを受け付けます。**カバーをアップロード**（カバーがある場合は **カバーを置き換え**）は、ブラウザーで画像を中央から 16:9 に切り抜き、`encodeImages`（`src/lib/image-encoding.ts`）で各幅の WebP に、WebP をエンコードできないブラウザーでは JPEG にエンコードして、すべてのサイズを 1 回のリクエストで送信します。**カバーを削除** するとアイコンに戻ります。カバー画像はコースが存在してから付けるため、このカードは作成フォームではなくコースエディターにあります。**カバーを削除** は、先に確認を求めます。
 
 ### カリキュラム
 

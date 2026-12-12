@@ -27,6 +27,12 @@
     "remove": "ロゴを削除",
     "uploaded": "ロゴを保存しました",
     "removed": "ロゴを削除しました",
-    "unreadable": "この画像を読み込めませんでした。PNGまたはJPEGファイルをお試しください。"
+    "unreadable": "この画像を読み込めませんでした。PNGまたはJPEGファイルをお試しください。",
+    "removeDialog": {
+      "title": "ロゴを削除しますか？",
+      "description": "ロゴは削除されます。新しいロゴはいつでもアップロードできます。",
+      "cancel": "キャンセル",
+      "confirm": "ロゴを削除"
+    }
   }
 }

@@ -78,7 +78,13 @@
     "disconnect": "Odłącz",
     "disconnectLabel": "Odłącz konto {provider}",
     "lastMethod": "To Twój jedyny sposób logowania. Zanim go odłączysz, ustaw hasło lub połącz inne konto.",
-    "disconnected": "Odłączono konto {provider}."
+    "disconnected": "Odłączono konto {provider}.",
+    "disconnectDialog": {
+      "title": "Odłączyć konto {provider}?",
+      "description": "Nie zalogujesz się przez {provider}, dopóki nie podłączysz go ponownie.",
+      "cancel": "Anuluj",
+      "confirm": "Odłącz"
+    }
   },
   "sessions": {
     "title": "Sesje",
@@ -96,7 +102,19 @@
     "revoked": "Wylogowano urządzenie.",
     "othersRevoked": "Wylogowano wszystkie pozostałe urządzenia.",
     "noOthers": "Żadne inne urządzenie nie jest zalogowane.",
-    "separator": " · "
+    "separator": " · ",
+    "revokeOthersDialog": {
+      "title": "Wylogować pozostałe urządzenia?",
+      "description": "Pozostałe urządzenia będą musiały zalogować się ponownie, żeby korzystać z Twojego konta. To urządzenie pozostanie zalogowane.",
+      "cancel": "Anuluj",
+      "confirm": "Wyloguj pozostałe urządzenia"
+    },
+    "revokeDialog": {
+      "title": "Wylogować urządzenie {device}?",
+      "description": "Urządzenie będzie musiało zalogować się ponownie, żeby korzystać z Twojego konta.",
+      "cancel": "Anuluj",
+      "confirm": "Wyloguj"
+    }
   },
   "delete": {
     "title": "Usuń konto",

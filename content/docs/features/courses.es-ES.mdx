@@ -171,7 +171,7 @@ El formulario del curso (`course-form.tsx`) tiene estos campos:
 
 ### Portada [#cover]
 
-La tarjeta **Portada**, bajo el formulario del curso (`course-cover-card.tsx`), muestra la portada del curso o su icono sobre un resplandor verde azulado. **Elegir una imagen** acepta un archivo <RepositoryFact name="courseCoverSourceTypes" /> de <RepositoryFact name="courseCoverMaxMegabytes" /> MB como máximo. **Subir portada**, o **Sustituir portada** cuando ya hay una, la recorta a 16:9 desde el centro en el navegador y la codifica en cada ancho con `encodeImages` (`src/lib/image-encoding.ts`), en WebP, o en JPEG en un navegador que no puede codificar WebP, y envía los tamaños en una sola petición. **Quitar portada** devuelve el icono. Un curso recibe una portada cuando ya existe, por eso la tarjeta está en el editor del curso y no en el formulario de creación.
+La tarjeta **Portada**, bajo el formulario del curso (`course-cover-card.tsx`), muestra la portada del curso o su icono sobre un resplandor verde azulado. **Elegir una imagen** acepta un archivo <RepositoryFact name="courseCoverSourceTypes" /> de <RepositoryFact name="courseCoverMaxMegabytes" /> MB como máximo. **Subir portada**, o **Sustituir portada** cuando ya hay una, la recorta a 16:9 desde el centro en el navegador y la codifica en cada ancho con `encodeImages` (`src/lib/image-encoding.ts`), en WebP, o en JPEG en un navegador que no puede codificar WebP, y envía los tamaños en una sola petición. **Quitar portada** devuelve el icono. Un curso recibe una portada cuando ya existe, por eso la tarjeta está en el editor del curso y no en el formulario de creación. **Quitar portada** pide antes una confirmación.
 
 ### Temario
 

@@ -7,9 +7,9 @@ import { useTranslations } from "use-intl/react"
 
 import { LICENSE_STATUS } from "~/src/modules/license/license.constants"
 import { licenseSetupQuery } from "~/src/modules/license/use-cases/get-current-license"
-import { licenseKeySetupQuery } from "~/src/modules/license/use-cases/get-current-license-key"
 
 import { useEmailVerification } from "~/src/hooks/use-email-verification"
+import { useLicenseKey } from "~/src/hooks/use-license-key"
 
 import { CLI_COMMAND, CLI_SETUP_LINES } from "~/src/data/cli"
 import { REFUND_TERMS } from "~/src/data/refunds"
@@ -21,6 +21,7 @@ import { Spinner } from "~/src/presentation/components/shadcn/spinner"
 
 import { ADDRESS_TAGS } from "~/src/presentation/components/custom/address-tags"
 import { CommandLine } from "~/src/presentation/components/custom/app/command-line"
+import { LicenseKeyDelayed } from "~/src/presentation/components/custom/app/license-key-delayed"
 
 import { ROUTES } from "~/src/routes"
 
@@ -78,7 +79,7 @@ const Step = ({ children, done, number, title }: StepProps): JSX.Element => {
 const KeyToCopy = ({ onCopy }: Readonly<{ onCopy: () => void }>): JSX.Element => {
   const t = useTranslations()
 
-  const { key } = useSuspenseQuery(licenseKeySetupQuery).data
+  const { isDelayed, isRefetching, key, retry } = useLicenseKey()
   const { unconfirmedEmail } = useEmailVerification()
 
   if (unconfirmedEmail !== undefined) {
@@ -87,6 +88,10 @@ const KeyToCopy = ({ onCopy }: Readonly<{ onCopy: () => void }>): JSX.Element =>
         {t.rich("pages.license.keyAwaitsConfirmation", { ...ADDRESS_TAGS, email: unconfirmedEmail })}
       </p>
     )
+  }
+
+  if (isDelayed) {
+    return <LicenseKeyDelayed isRefetching={isRefetching} onRetry={retry} />
   }
 
   if (typeof key !== "string") {

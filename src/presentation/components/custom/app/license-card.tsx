@@ -9,9 +9,9 @@ import { LICENSE_STATUS, type LicenseTier } from "~/src/modules/license/license.
 import type { License } from "~/src/modules/license/license.types"
 import { higherTiers } from "~/src/modules/license/license.upgrades"
 import { licenseSetupQuery } from "~/src/modules/license/use-cases/get-current-license"
-import { licenseKeySetupQuery } from "~/src/modules/license/use-cases/get-current-license-key"
 
 import { useEmailVerification } from "~/src/hooks/use-email-verification"
+import { useLicenseKey } from "~/src/hooks/use-license-key"
 
 import { CLI_KEY_LINES, SCAFFOLD_DIR } from "~/src/data/cli"
 import { LICENSE_OFFER_ID } from "~/src/data/license"
@@ -23,6 +23,8 @@ import { Spinner } from "~/src/presentation/components/shadcn/spinner"
 
 import { ADDRESS_TAGS } from "~/src/presentation/components/custom/address-tags"
 import { CommandLine } from "~/src/presentation/components/custom/app/command-line"
+import { LicenseKeyDelayed } from "~/src/presentation/components/custom/app/license-key-delayed"
+import { SupportAddress } from "~/src/presentation/components/custom/support-address"
 
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
@@ -76,6 +78,7 @@ const InactiveLicense = ({
         <AnchorButton href={`mailto:${CONTACT_EMAIL}`} size="sm" variant="outline">
           {t("inactive.support")}
         </AnchorButton>
+        <SupportAddress />
       </div>
     </div>
   )
@@ -84,7 +87,7 @@ const InactiveLicense = ({
 const LicenseKey = (): JSX.Element => {
   const t = useTranslations()
 
-  const { key } = useSuspenseQuery(licenseKeySetupQuery).data
+  const { isDelayed, isRefetching, key, retry } = useLicenseKey()
   const { unconfirmedEmail } = useEmailVerification()
 
   return (
@@ -95,7 +98,8 @@ const LicenseKey = (): JSX.Element => {
           {t.rich("pages.license.keyAwaitsConfirmation", { ...ADDRESS_TAGS, email: unconfirmedEmail })}
         </p>
       )}
-      {unconfirmedEmail === undefined && typeof key !== "string" && (
+      {unconfirmedEmail === undefined && isDelayed && <LicenseKeyDelayed isRefetching={isRefetching} onRetry={retry} />}
+      {unconfirmedEmail === undefined && !isDelayed && typeof key !== "string" && (
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
           <Spinner />
           {t("pages.license.pending")}

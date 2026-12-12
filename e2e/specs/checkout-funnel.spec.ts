@@ -29,7 +29,7 @@ import { COUNTRY_HEADER, HTTP_STATUS, IP_ADDRESS_HEADER } from "../../src/module
 import { toMinorUnits } from "../../src/modules/_core/constants/currency"
 import { DEFAULT_CURRENCY_CODE } from "../../src/modules/_core/constants/pricing"
 import { LICENSE_TEST_PRICES, testRegionalPrice } from "../../src/modules/license/__test__/fixtures/polar-product"
-import { LICENSE_ACTIVATION_LIMITS, LICENSE_TIER, LICENSE_TIERS } from "../../src/modules/license/license.constants"
+import { LICENSE_ACTIVATION_LIMITS, LICENSE_KEY_WAIT_MS, LICENSE_TIER, LICENSE_TIERS } from "../../src/modules/license/license.constants"
 import { ORDER_CHECKOUT_METADATA } from "../../src/modules/order/order.constants"
 import { CLI_INIT_COMMAND, CLI_KEY_LINES, CLI_SETUP_LINES } from "../../src/data/cli"
 import { TEST_COURSE, TEST_LESSONS } from "../data/courses"
@@ -645,6 +645,33 @@ test.describe("checkout funnel", () => {
     await expect(page.getByText(`0 of ${String(LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE])} in use`)).toBeVisible()
     expect(await sawNoLimit()).toBe(false)
     expect(await isSamePage(page)).toBe(true)
+  })
+
+  test("a key that does not arrive ends the wait with the support address, and checking again shows it once it is issued", async ({
+    appPage,
+    authPage,
+    page,
+    request,
+  }) => {
+    await page.clock.install()
+    await authPage.gotoSignUp()
+    const { userId } = await signUpAndVerify({ authPage, page, request })
+    const { issueKey } = await orderLicense(request, { tier: LICENSE_TIER.CORE, userId })
+    await page.goto(ROUTES.APP.LICENSE, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await appPage.waitForAppReady()
+    const pending = page.getByText("Your key is being issued. It appears here by itself in a few seconds.", { exact: true })
+    await expect(pending).toBeVisible()
+    await appPage.waitForHydration(pending)
+
+    await page.clock.fastForward(LICENSE_KEY_WAIT_MS)
+    const retry = page.getByRole("button", { name: "Check again" }).first()
+    await expect(retry).toBeVisible()
+    await expect(pending).toHaveCount(0)
+    await expect(page.getByRole("link", { name: CONTACT_EMAIL }).first()).toHaveAttribute("href", `mailto:${CONTACT_EMAIL}`)
+
+    await issueKey()
+    await retry.click()
+    await expect(page.getByRole("button", { name: "Copy licence key" }).first()).toBeVisible()
   })
 
   for (const tier of LICENSE_TIERS) {

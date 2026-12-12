@@ -78,7 +78,13 @@
     "disconnect": "連携を解除",
     "disconnectLabel": "{provider}の連携を解除",
     "lastMethod": "これが唯一のログイン方法です。連携を解除する前に、パスワードを設定するか、別のアカウントを連携してください。",
-    "disconnected": "{provider}の連携を解除しました。"
+    "disconnected": "{provider}の連携を解除しました。",
+    "disconnectDialog": {
+      "title": "{provider}の連携を解除しますか？",
+      "description": "もう一度連携するまで、{provider}でログインできなくなります。",
+      "cancel": "キャンセル",
+      "confirm": "連携を解除"
+    }
   },
   "sessions": {
     "title": "セッション",
@@ -96,7 +102,19 @@
     "revoked": "そのデバイスをログアウトしました。",
     "othersRevoked": "ほかのすべてのデバイスをログアウトしました。",
     "noOthers": "ほかにログインしているデバイスはありません。",
-    "separator": " · "
+    "separator": " · ",
+    "revokeOthersDialog": {
+      "title": "ほかのデバイスをログアウトしますか？",
+      "description": "ほかのデバイスでアカウントを使うには、もう一度ログインが必要になります。このデバイスはログインしたままです。",
+      "cancel": "キャンセル",
+      "confirm": "ほかのデバイスをログアウト"
+    },
+    "revokeDialog": {
+      "title": "{device}をログアウトしますか？",
+      "description": "そのデバイスでアカウントを使うには、もう一度ログインが必要になります。",
+      "cancel": "キャンセル",
+      "confirm": "ログアウト"
+    }
   },
   "delete": {
     "title": "アカウントを削除",

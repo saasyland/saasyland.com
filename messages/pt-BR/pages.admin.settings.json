@@ -27,6 +27,12 @@
     "remove": "Remover logo",
     "uploaded": "Logo salvo",
     "removed": "Logo removido",
-    "unreadable": "Não foi possível ler esta imagem. Tente um arquivo PNG ou JPEG."
+    "unreadable": "Não foi possível ler esta imagem. Tente um arquivo PNG ou JPEG.",
+    "removeDialog": {
+      "title": "Remover o logo?",
+      "description": "O logo é excluído. Você pode enviar outro quando quiser.",
+      "cancel": "Cancelar",
+      "confirm": "Remover logo"
+    }
   }
 }

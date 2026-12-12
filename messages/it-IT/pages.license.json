@@ -100,7 +100,14 @@
     "activated": "Attivato il {date}",
     "deactivate": "Libera questa attivazione",
     "deactivating": "Disattivazione in corso…",
-    "success": "Attivazione liberata."
+    "success": "Attivazione liberata.",
+    "deactivateLabel": "Libera l’attivazione di {machine}",
+    "confirm": {
+      "title": "Liberare questa attivazione?",
+      "description": "{machine} non potrà più usare la chiave finché non la attivi di nuovo lì.",
+      "cancel": "Mantienila",
+      "action": "Libera attivazione"
+    }
   },
   "back": "Torna alla panoramica",
   "agreement": "La <licence>Licenza commerciale</licence> disciplina la CLI e i tuoi diritti sulle applicazioni generate.",
@@ -114,5 +121,9 @@
     "pending": "Chiave in fase di emissione"
   },
   "keyAwaitsConfirmation": "La tua chiave comparirà qui appena confermi il tuo indirizzo email. Apri il link che abbiamo inviato a <address>{email}</address>.",
-  "deletion": "<strong>La tua licenza {tier} termina insieme all’account.</strong> La chiave smette di funzionare nella CLI e le lezioni a pagamento non sono più accessibili. Eliminare l’account non comporta alcun rimborso: per recedere dall’acquisto, usa prima la <withdrawal>funzione di recesso</withdrawal>."
+  "deletion": "<strong>La tua licenza {tier} termina insieme all’account.</strong> La chiave smette di funzionare nella CLI e le lezioni a pagamento non sono più accessibili. Eliminare l’account non comporta alcun rimborso: per recedere dall’acquisto, usa prima la <withdrawal>funzione di recesso</withdrawal>.",
+  "keyDelayed": {
+    "body": "La tua chiave sta impiegando più del solito. Ricontrolla tra un minuto e, se non è ancora arrivata, scrivi a <mail>{email}</mail>: la emetteremo a mano.",
+    "retry": "Controlla di nuovo"
+  }
 }

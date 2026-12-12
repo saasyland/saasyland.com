@@ -78,7 +78,13 @@
     "disconnect": "Disconnect",
     "disconnectLabel": "Disconnect {provider}",
     "lastMethod": "This is the only way you sign in. Set a password or connect another account before you disconnect it.",
-    "disconnected": "{provider} is disconnected."
+    "disconnected": "{provider} is disconnected.",
+    "disconnectDialog": {
+      "title": "Disconnect {provider}?",
+      "description": "You can no longer sign in with {provider} until you connect it again.",
+      "cancel": "Cancel",
+      "confirm": "Disconnect"
+    }
   },
   "sessions": {
     "title": "Sessions",
@@ -96,7 +102,19 @@
     "revoked": "That device is signed out.",
     "othersRevoked": "Every other device is signed out.",
     "noOthers": "No other device is signed in.",
-    "separator": " · "
+    "separator": " · ",
+    "revokeOthersDialog": {
+      "title": "Sign out other devices?",
+      "description": "Every other device must sign in again to use your account. This device stays signed in.",
+      "cancel": "Cancel",
+      "confirm": "Sign out other devices"
+    },
+    "revokeDialog": {
+      "title": "Sign out {device}?",
+      "description": "That device must sign in again to use your account.",
+      "cancel": "Cancel",
+      "confirm": "Sign out"
+    }
   },
   "delete": {
     "title": "Delete account",

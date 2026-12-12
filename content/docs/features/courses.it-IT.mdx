@@ -171,7 +171,7 @@ Il modulo del corso (`course-form.tsx`) ha questi campi:
 
 ### Copertina [#cover]
 
-La card **Copertina**, sotto il modulo del corso (`course-cover-card.tsx`), mostra la copertina del corso o la sua icona su un bagliore verde acqua. **Scegli un’immagine** accetta un file <RepositoryFact name="courseCoverSourceTypes" /> di al massimo <RepositoryFact name="courseCoverMaxMegabytes" /> MB. **Carica copertina**, o **Sostituisci copertina** quando ce n’è una, la ritaglia in 16:9 dal centro nel browser e la codifica a ogni larghezza con `encodeImages` (`src/lib/image-encoding.ts`), in WebP, o in JPEG in un browser che non sa codificare il WebP, poi invia le dimensioni in un’unica richiesta. **Rimuovi copertina** riporta l’icona. Si può aggiungere una copertina solo a un corso già creato, quindi la card è nell’editor del corso e non nel modulo di creazione.
+La card **Copertina**, sotto il modulo del corso (`course-cover-card.tsx`), mostra la copertina del corso o la sua icona su un bagliore verde acqua. **Scegli un’immagine** accetta un file <RepositoryFact name="courseCoverSourceTypes" /> di al massimo <RepositoryFact name="courseCoverMaxMegabytes" /> MB. **Carica copertina**, o **Sostituisci copertina** quando ce n’è una, la ritaglia in 16:9 dal centro nel browser e la codifica a ogni larghezza con `encodeImages` (`src/lib/image-encoding.ts`), in WebP, o in JPEG in un browser che non sa codificare il WebP, poi invia le dimensioni in un’unica richiesta. **Rimuovi copertina** riporta l’icona. Si può aggiungere una copertina solo a un corso già creato, quindi la card è nell’editor del corso e non nel modulo di creazione. **Rimuovi copertina** chiede prima una conferma.
 
 ### Programma
 

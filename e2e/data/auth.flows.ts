@@ -433,7 +433,7 @@ export const AUTH_FLOWS = [
     feature: FLOW_FEATURE.ACCOUNT,
     id: "own-sessions",
     outcome:
-      "Settings lists the account's devices by browser, system and country with this one first, signs out one other device, then every other device, and keeps this one signed in",
+      "Settings lists the account's devices by browser, system and country with this one first, signs out one other device, then every other device, each after a confirmation, and keeps this one signed in",
     status: FLOW_STATUS.COVERED,
     tests: [
       {
@@ -459,7 +459,7 @@ export const AUTH_FLOWS = [
     feature: FLOW_FEATURE.ACCOUNT,
     id: "connected-accounts",
     outcome:
-      "A user connects GitHub from Settings and disconnects it, an account that signs in only with GitHub cannot disconnect it and is told to set a password, and once it sets one it can disconnect GitHub and sign in with the password",
+      "A user connects GitHub from Settings and disconnects it after a confirmation, an account that signs in only with GitHub cannot disconnect it and is told to set a password, and once it sets one it can disconnect GitHub and sign in with the password",
     status: FLOW_STATUS.COVERED,
     tests: [
       {
@@ -813,7 +813,7 @@ export const AUTH_FLOWS = [
     feature: FLOW_FEATURE.ADMIN_SETTINGS,
     id: "admin-business-profile",
     outcome:
-      "The admin saves the business name, support email and postal address, finds them after a reload, and uploads, replaces and removes the business logo, which the site serves from its own path",
+      "The admin saves the business name, support email and postal address, finds them after a reload, and uploads, replaces and, after a confirmation, removes the business logo, which the site serves from its own path",
     status: FLOW_STATUS.COVERED,
     tests: [{ spec: "admin-settings.spec.ts", title: "admin general settings › the admin saves the business profile, and uploads, replaces and removes its logo" }],
   },

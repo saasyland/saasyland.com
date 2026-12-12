@@ -100,7 +100,14 @@
     "activated": "有効化日：{date}",
     "deactivate": "この有効化枠を解放",
     "deactivating": "解放しています…",
-    "success": "有効化枠を解放しました。"
+    "success": "有効化枠を解放しました。",
+    "deactivateLabel": "{machine}の有効化枠を解放",
+    "confirm": {
+      "title": "この有効化枠を解放しますか？",
+      "description": "{machine}では、もう一度有効化するまでキーを使えなくなります。",
+      "cancel": "解放しない",
+      "action": "枠を解放"
+    }
   },
   "back": "概要に戻る",
   "agreement": "<licence>商用ライセンス</licence>では、CLIの利用条件と生成したアプリケーションに関する権利を定めています。",
@@ -114,5 +121,9 @@
     "pending": "キーを発行中"
   },
   "keyAwaitsConfirmation": "メールアドレスを確認すると、ここにキーが表示されます。<address>{email}</address>に送信したリンクを開いてください。",
-  "deletion": "<strong>{tier}のライセンスはアカウントの削除とともに終了します。</strong>キーはCLIで使用できなくなり、有料レッスンも開けなくなります。削除しても返金はされません。購入を撤回する場合は、先に<withdrawal>撤回機能</withdrawal>を使ってください。"
+  "deletion": "<strong>{tier}のライセンスはアカウントの削除とともに終了します。</strong>キーはCLIで使用できなくなり、有料レッスンも開けなくなります。削除しても返金はされません。購入を撤回する場合は、先に<withdrawal>撤回機能</withdrawal>を使ってください。",
+  "keyDelayed": {
+    "body": "キーの発行にいつもより時間がかかっています。1分ほどしてからもう一度確認してください。それでも届かない場合は<mail>{email}</mail>までご連絡ください。手動で発行します。",
+    "retry": "もう一度確認"
+  }
 }

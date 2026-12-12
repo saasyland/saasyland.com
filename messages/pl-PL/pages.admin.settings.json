@@ -27,6 +27,12 @@
     "remove": "Usuń logo",
     "uploaded": "Zapisano logo",
     "removed": "Usunięto logo",
-    "unreadable": "Nie udało się odczytać tego obrazu. Użyj pliku PNG lub JPEG."
+    "unreadable": "Nie udało się odczytać tego obrazu. Użyj pliku PNG lub JPEG.",
+    "removeDialog": {
+      "title": "Usunąć logo?",
+      "description": "Logo zostanie usunięte. Nowe możesz przesłać w każdej chwili.",
+      "cancel": "Anuluj",
+      "confirm": "Usuń logo"
+    }
   }
 }

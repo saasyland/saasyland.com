@@ -171,7 +171,7 @@ Formularz kursu (`course-form.tsx`) ma następujące pola:
 
 ### Okładka [#cover]
 
-Karta **Okładka** pod formularzem kursu (`course-cover-card.tsx`) pokazuje okładkę kursu albo jego ikonę na turkusowej poświacie. **Wybierz obraz** przyjmuje plik <RepositoryFact name="courseCoverSourceTypes" /> do <RepositoryFact name="courseCoverMaxMegabytes" /> MB. **Prześlij okładkę**, a gdy okładka już jest, **Zastąp okładkę**, przycina obraz w przeglądarce do 16:9 od środka i koduje go w każdej szerokości funkcją `encodeImages` (`src/lib/image-encoding.ts`) jako WebP, a w przeglądarce, która nie potrafi kodować WebP, jako JPEG, po czym wysyła wszystkie rozmiary w jednym żądaniu. **Usuń okładkę** przywraca ikonę. Okładkę można dodać dopiero istniejącemu kursowi, dlatego karta jest w edytorze kursu, a nie w formularzu tworzenia.
+Karta **Okładka** pod formularzem kursu (`course-cover-card.tsx`) pokazuje okładkę kursu albo jego ikonę na turkusowej poświacie. **Wybierz obraz** przyjmuje plik <RepositoryFact name="courseCoverSourceTypes" /> do <RepositoryFact name="courseCoverMaxMegabytes" /> MB. **Prześlij okładkę**, a gdy okładka już jest, **Zastąp okładkę**, przycina obraz w przeglądarce do 16:9 od środka i koduje go w każdej szerokości funkcją `encodeImages` (`src/lib/image-encoding.ts`) jako WebP, a w przeglądarce, która nie potrafi kodować WebP, jako JPEG, po czym wysyła wszystkie rozmiary w jednym żądaniu. **Usuń okładkę** przywraca ikonę. Okładkę można dodać dopiero istniejącemu kursowi, dlatego karta jest w edytorze kursu, a nie w formularzu tworzenia. **Usuń okładkę** najpierw prosi o potwierdzenie.
 
 ### Program
 

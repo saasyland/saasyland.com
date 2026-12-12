@@ -98,7 +98,13 @@
     "remove": "Remover capa",
     "uploaded": "Capa salva",
     "removed": "Capa removida",
-    "unreadable": "Não foi possível ler esta imagem. Tente um arquivo JPEG ou PNG."
+    "unreadable": "Não foi possível ler esta imagem. Tente um arquivo JPEG ou PNG.",
+    "removeDialog": {
+      "title": "Remover a capa?",
+      "description": "O card, a página e o bloco do curso na página inicial voltam a mostrar seu ícone sobre um brilho verde-azulado.",
+      "cancel": "Cancelar",
+      "confirm": "Remover capa"
+    }
   },
   "editor": {
     "description": "Edite os detalhes e depois monte o conteúdo programático com capítulos e aulas.",

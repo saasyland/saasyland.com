@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react"
+import { act, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
 import { IntlProvider } from "use-intl/react"
@@ -16,6 +16,7 @@ import type { getCurrentLicenseActivations } from "~/src/modules/license/use-cas
 
 import { LicenseActivations } from "~/src/presentation/components/custom/app/license-activations"
 
+import errorsMessages from "~/messages/en-US/errors.json"
 import pagesLicenseMessages from "~/messages/en-US/pages.license.json"
 
 const activationsMock = vi.hoisted(() => vi.fn<() => ReturnType<typeof getCurrentLicenseActivations>>())
@@ -59,8 +60,10 @@ const freeSlotOf = (label: string): HTMLElement => {
   if (row === undefined) {
     throw new Error(`No machine row shows ${label}`)
   }
-  return within(row).getByRole("button", { name: copy.deactivate })
+  return within(row).getByRole("button", { name: copy.deactivateLabel.replace("{machine}", label) })
 }
+
+const confirmIn = (action: string): HTMLElement => within(screen.getByRole("alertdialog")).getByRole("button", { name: action })
 
 beforeEach(() => {
   activationsMock
@@ -80,6 +83,8 @@ describe("freeing a machine's slot", () => {
 
     expect(await screen.findByText(`2 of ${String(LIMIT)} in use`)).toBeVisible()
     await user.click(freeSlotOf(LAPTOP))
+    expect(screen.getByRole("alertdialog")).toHaveTextContent(copy.confirm.description.replace("{machine}", LAPTOP))
+    await user.click(confirmIn(copy.confirm.action))
 
     await waitFor(() => {
       expect(screen.queryByText(LAPTOP)).toBeNull()
@@ -96,10 +101,12 @@ describe("freeing a machine's slot", () => {
 
     expect(await screen.findByText(LAPTOP)).toBeVisible()
     await user.click(freeSlotOf(LAPTOP))
+    await user.click(confirmIn(copy.confirm.action))
     await waitFor(() => {
       expect(screen.queryByText(LAPTOP)).toBeNull()
     })
     await user.click(freeSlotOf(WORKSTATION))
+    await user.click(confirmIn(copy.confirm.action))
 
     await waitFor(() => {
       expect(screen.queryByText(WORKSTATION)).toBeNull()
@@ -108,5 +115,43 @@ describe("freeing a machine's slot", () => {
     expect(screen.getByText(copy.none)).toBeVisible()
     expect(screen.queryByText(LAPTOP)).toBeNull()
     expect(activationsMock).toHaveBeenCalledOnce()
+  })
+
+  it("keeps the machine when the question is cancelled", async () => {
+    const { user } = renderActivations()
+
+    expect(await screen.findByText(LAPTOP)).toBeVisible()
+    await user.click(freeSlotOf(LAPTOP))
+    await user.click(confirmIn(copy.confirm.cancel))
+
+    await waitFor(() => {
+      expect(screen.queryByRole("alertdialog")).toBeNull()
+    })
+    expect(screen.getByText(LAPTOP)).toBeVisible()
+    expect(deactivateMock).not.toHaveBeenCalled()
+  })
+
+  it("supports unlimited activations, marks the slot as being freed and keeps the machine when deactivation fails", async () => {
+    const request = Promise.withResolvers<{ deactivated: true }>()
+    deactivateMock.mockReturnValueOnce(request.promise)
+    vi.spyOn(toast, "error").mockReturnValue(0)
+    activationsMock.mockResolvedValue({ activations: [machine("activation-2", WORKSTATION)], limitActivations: JSON_NULL })
+    const { user } = renderActivations()
+
+    expect(await screen.findByText("1 in use")).toBeVisible()
+    await user.click(freeSlotOf(WORKSTATION))
+    await user.click(confirmIn(copy.confirm.action))
+    expect(freeSlotOf(WORKSTATION)).toHaveTextContent(copy.deactivating)
+    expect(freeSlotOf(WORKSTATION)).toBeDisabled()
+    await act(async () => {
+      request.reject(new Error("Deactivation unavailable"))
+      await request.promise.catch(() => {})
+    })
+
+    await waitFor(() => {
+      expect(toast.error).toHaveBeenCalledWith(errorsMessages.codes.INTERNAL_ERROR)
+    })
+    expect(screen.getByText(WORKSTATION)).toBeVisible()
+    expect(freeSlotOf(WORKSTATION)).toBeEnabled()
   })
 })

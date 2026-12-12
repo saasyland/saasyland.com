@@ -98,7 +98,13 @@
     "remove": "Retirer la couverture",
     "uploaded": "Couverture enregistrée",
     "removed": "Couverture retirée",
-    "unreadable": "Impossible de lire cette image. Essayez un fichier JPEG ou PNG."
+    "unreadable": "Impossible de lire cette image. Essayez un fichier JPEG ou PNG.",
+    "removeDialog": {
+      "title": "Retirer la couverture ?",
+      "description": "La carte, la page et la tuile du cours sur la page d’accueil affichent de nouveau son icône sur un halo turquoise.",
+      "cancel": "Annuler",
+      "confirm": "Retirer la couverture"
+    }
   },
   "editor": {
     "description": "Modifiez les détails, puis construisez le programme avec des chapitres et des leçons.",

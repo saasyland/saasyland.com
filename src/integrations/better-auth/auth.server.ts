@@ -18,7 +18,13 @@ import { ROLES, ac } from "~/src/integrations/better-auth/auth.access"
 import { pageCallbackURL } from "~/src/integrations/better-auth/auth.callbacks"
 import { AUTH_PROVIDER, EMAIL_LINK_LIFETIME_SECONDS, LAST_LOGIN_METHOD_COOKIE } from "~/src/integrations/better-auth/auth.constants"
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "~/src/integrations/better-auth/auth.constraints"
-import { enforceInputPolicy, notifyPasswordChange, requireVerifiedEmail, signInNewAccount } from "~/src/integrations/better-auth/auth.hooks"
+import {
+  endSessionsAfterAdminPasswordReset,
+  enforceInputPolicy,
+  notifyPasswordChange,
+  requireVerifiedEmail,
+  signInNewAccount,
+} from "~/src/integrations/better-auth/auth.hooks"
 import { DEFAULT_ROLE_CODE, ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import * as schema from "~/src/integrations/drizzle-orm/drizzle.schemas"
@@ -156,7 +162,12 @@ export const auth = betterAuth({
     auditLogPlugin(),
     haveIBeenPwned({ paths: NEW_PASSWORD_PATHS }),
     {
-      hooks: { after: [{ handler: notifyPasswordChange, matcher: ({ path }) => path === ROUTES.API.AUTH.CHANGE_PASSWORD }] },
+      hooks: {
+        after: [
+          { handler: notifyPasswordChange, matcher: ({ path }) => path === ROUTES.API.AUTH.CHANGE_PASSWORD },
+          { handler: endSessionsAfterAdminPasswordReset, matcher: ({ path }) => path === ROUTES.API.AUTH.ADMIN_SET_USER_PASSWORD },
+        ],
+      },
       id: "password-change-notice",
     },
     {

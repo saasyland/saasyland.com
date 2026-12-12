@@ -7,23 +7,23 @@ description: "Szablony React Email w src/presentation/emails, które przypadki u
 
 Szablony leżą w `src/presentation/emails`. Każdy plik zawiera wyłącznie znaczniki i eksportuje stałą ze swoją przestrzenią nazw:
 
-| Szablon                          | Przestrzeń nazw                           | Wysyła go                                                                                                  |
-| -------------------------------- | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `VerifyEmail`                    | `emails.verify-email`                     | `sendVerifyEmail` (hook Better Auth)                                                                       |
-| `ResetPasswordEmail`             | `emails.reset-password-email`             | `sendResetPasswordEmail` (hook Better Auth)                                                                |
-| `ChangeEmailConfirmationEmail`   | `emails.change-email-confirmation-email`  | `sendChangeEmailConfirmationEmail` (hook Better Auth)                                                      |
-| `ExistingAccountEmail`           | `emails.existing-account-email`           | `sendExistingAccountEmail` (`onExistingUserSignUp` z Better Auth)                                          |
-| `PasswordChangedEmail`           | `emails.password-changed-email`           | `sendPasswordChangedEmail` (`onPasswordReset` z Better Auth, hook `password-change-notice`, `setPassword`) |
-| `DeleteAccountEmail`             | `emails.delete-account-email`             | `sendDeleteAccountEmail` (`sendDeleteAccountVerification` z Better Auth)                                   |
-| `InvitationEmail`                | `emails.invitation-email`                 | `sendInvitationEmail` (`createInvitation`, `resendInvitation`)                                             |
-| `NewsletterConfirmationEmail`    | `emails.newsletter-confirmation-email`    | `subscribeToNewsletter`                                                                                    |
-| `NewsletterNotificationEmail`    | `emails.newsletter-notification-email`    | `confirmNewsletterSubscription`, na `CONTACT_EMAIL`                                                        |
-| `NewsletterIssueEmail`           | `emails.newsletter-issue-email`           | `sendNewsletterIssue`, przez `sendBatchEmails`, do potwierdzonych subskrybentów                            |
-| `PurchaseConfirmationEmail`      | `emails.purchase-confirmation-email`      | `sendPurchaseConfirmationEmail` (`order.paid` z Polara)                                                    |
-| `LicenseRevocationEmail`         | `emails.license-revocation-email`         | `sendLicenseRevocationEmail` (`order.refunded` i `benefit_grant.revoked` z Polara)                         |
-| `UnmatchedOrderAlertEmail`       | `emails.unmatched-order-alert-email`      | `sendUnmatchedOrderAlert` (`order.paid` z Polara), na `CONTACT_EMAIL`                                      |
-| `WithdrawalAcknowledgementEmail` | `emails.withdrawal-acknowledgement-email` | `sendWithdrawalAcknowledgement` (`submitWithdrawal`)                                                       |
-| `WithdrawalNotificationEmail`    | `emails.withdrawal-notification-email`    | `sendWithdrawalNotification` (`submitWithdrawal`), na `CONTACT_EMAIL`                                      |
+| Szablon                          | Przestrzeń nazw                           | Wysyła go                                                                                                                                                          |
+| -------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `VerifyEmail`                    | `emails.verify-email`                     | `sendVerifyEmail` (hook Better Auth)                                                                                                                               |
+| `ResetPasswordEmail`             | `emails.reset-password-email`             | `sendResetPasswordEmail` (hook Better Auth)                                                                                                                        |
+| `ChangeEmailConfirmationEmail`   | `emails.change-email-confirmation-email`  | `sendChangeEmailConfirmationEmail` (hook Better Auth)                                                                                                              |
+| `ExistingAccountEmail`           | `emails.existing-account-email`           | `sendExistingAccountEmail` (`onExistingUserSignUp` z Better Auth)                                                                                                  |
+| `PasswordChangedEmail`           | `emails.password-changed-email`           | `sendPasswordChangedEmail` (`onPasswordReset` z Better Auth, hooki `password-change-notice` po zmianie i po resecie wykonanym przez administratora, `setPassword`) |
+| `DeleteAccountEmail`             | `emails.delete-account-email`             | `sendDeleteAccountEmail` (`sendDeleteAccountVerification` z Better Auth)                                                                                           |
+| `InvitationEmail`                | `emails.invitation-email`                 | `sendInvitationEmail` (`createInvitation`, `resendInvitation`)                                                                                                     |
+| `NewsletterConfirmationEmail`    | `emails.newsletter-confirmation-email`    | `subscribeToNewsletter`                                                                                                                                            |
+| `NewsletterNotificationEmail`    | `emails.newsletter-notification-email`    | `confirmNewsletterSubscription`, na `CONTACT_EMAIL`                                                                                                                |
+| `NewsletterIssueEmail`           | `emails.newsletter-issue-email`           | `sendNewsletterIssue`, przez `sendBatchEmails`, do potwierdzonych subskrybentów                                                                                    |
+| `PurchaseConfirmationEmail`      | `emails.purchase-confirmation-email`      | `sendPurchaseConfirmationEmail` (`order.paid` z Polara)                                                                                                            |
+| `LicenseRevocationEmail`         | `emails.license-revocation-email`         | `sendLicenseRevocationEmail` (`order.refunded` i `benefit_grant.revoked` z Polara)                                                                                 |
+| `UnmatchedOrderAlertEmail`       | `emails.unmatched-order-alert-email`      | `sendUnmatchedOrderAlert` (`order.paid` z Polara), na `CONTACT_EMAIL`                                                                                              |
+| `WithdrawalAcknowledgementEmail` | `emails.withdrawal-acknowledgement-email` | `sendWithdrawalAcknowledgement` (`submitWithdrawal`)                                                                                                               |
+| `WithdrawalNotificationEmail`    | `emails.withdrawal-notification-email`    | `sendWithdrawalNotification` (`submitWithdrawal`), na `CONTACT_EMAIL`                                                                                              |
 
 Szablon dostaje `locale` i `messages`, a tłumaczy funkcją `createTranslator` z use-intl:
 

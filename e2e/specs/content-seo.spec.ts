@@ -1,4 +1,4 @@
-import { globSync, readFileSync } from "node:fs"
+import { existsSync, globSync, readFileSync } from "node:fs"
 import { basename, join } from "node:path"
 
 import type { Page } from "@playwright/test"
@@ -6,9 +6,10 @@ import { frontmatter } from "fumadocs-core/content/md/frontmatter"
 import * as zod from "zod"
 
 import { BLOG_ARCHIVE, BLOG_TAG } from "../../src/data/blog"
-import { I18N } from "../../src/integrations/use-intl/i18n.config"
+import { I18N, type SupportedLocale } from "../../src/integrations/use-intl/i18n.config"
 import { deLocalizePathname, localizePathname } from "../../src/integrations/use-intl/i18n.paths"
 import { HTTP_STATUS } from "../../src/modules/_core/constants/api"
+import { docsMarkdownPath } from "../../src/lib/docs-markdown-path"
 import { BLOG_FEED_TYPE, blogFeedPath } from "../../src/lib/feed"
 import { readPageHead } from "../../src/lib/page-head"
 import { APP_NAME, APP_URL } from "../../src/presentation/branding"
@@ -30,6 +31,13 @@ const BLOG_POST_SLUG = basename(globSync("content/blog/*.en-US.mdx").toSorted()[
 const BLOG_POST = `${ROUTES.BLOG.INDEX}/${BLOG_POST_SLUG}`
 const STRUCTURED_DATA_TYPE = /"@type":"(?<type>[^"]+)"/gu
 const DOCS_PAGE = `${ROUTES.DOCS.INDEX}/conventions/files-and-naming`
+const MARKDOWN_TYPE = /^text\/markdown;\s*charset=utf-8$/iu
+const PLAIN_TEXT_TYPE = /^text\/plain;\s*charset=utf-8$/iu
+const NOINDEX = "noindex"
+const MARKDOWN_ALTERNATE = /<link[^>]*rel="alternate"[^>]*type="text\/markdown"[^>]*href="(?<href>[^"]+)"|<link[^>]*href="(?<reversed>[^"]+)"[^>]*rel="alternate"[^>]*type="text\/markdown"/u
+const DOCS_SOURCE = "content/docs"
+const DOCS_INDEX_ENDING = /\/index$/u
+const COMPONENT_TAG = /<(?:RepositoryFact|RepositoryTable|TierPrice|TierPriceInHours|ActivationLimit|SectionPages|DocsMap)\b/u
 
 const postFileSchema = zod.object({ locale: zod.enum(I18N.SUPPORTED_LOCALES), slug: zod.string() })
 const postDatesSchema = zod.object({ date: zod.string(), published: zod.boolean().default(true), updated: zod.string().optional() })
@@ -219,6 +227,45 @@ test("every docs page gives search engines its metaDescription, or its descripti
   })
 
   expect(problems).toStrictEqual([])
+})
+
+const docsPathnames = ({ locale, pattern }: { readonly locale: SupportedLocale; readonly pattern: string }): string[] =>
+  globSync(`${pattern}.${locale}.mdx`, { cwd: DOCS_SOURCE }).map((file) =>
+    `${ROUTES.DOCS.INDEX}/${file.slice(0, -`.${locale}.mdx`.length)}`.replace(DOCS_INDEX_ENDING, ""),
+  )
+
+test("serves a docs page as Markdown for agents, kept out of search results, and points its HTML at it", async ({ request }) => {
+  for (const locale of [I18N.DEFAULT_LOCALE, "uk-UA"] as const) {
+    const path = docsMarkdownPath({ locale, pathname: DOCS_PAGE })
+    const response = await request.get(path)
+    const markdown = await response.text()
+    const html = prerendered(localizePathname({ locale, pathname: DOCS_PAGE }))
+    const alternate = MARKDOWN_ALTERNATE.exec(html)?.groups
+
+    expect(response.status()).toBe(HTTP_STATUS.OK)
+    expect(response.headers()["content-type"]).toMatch(MARKDOWN_TYPE)
+    expect(response.headers()["x-robots-tag"]).toBe(NOINDEX)
+    expect(markdown).toMatch(/^# \S/u)
+    expect(markdown).not.toMatch(COMPONENT_TAG)
+    expect(alternate?.["href"] ?? alternate?.["reversed"]).toBe(`${APP_URL}${path}`)
+  }
+})
+
+test("writes every docs page of every locale as Markdown, and lists the English ones in llms.txt and llms-full.txt", async ({ request }) => {
+  const missing = I18N.SUPPORTED_LOCALES.flatMap((locale) =>
+    docsPathnames({ locale, pattern: "**/*" })
+      .map((pathname) => docsMarkdownPath({ locale, pathname }))
+      .filter((path) => !existsSync(join(CLIENT_DIR, path))),
+  )
+  const [llms, full] = await Promise.all([request.get("/llms.txt"), request.get("/llms-full.txt")])
+  const fullText = await full.text()
+
+  expect(missing).toStrictEqual([])
+  expect(await llms.text()).toContain(`(${APP_URL}${docsMarkdownPath({ locale: I18N.DEFAULT_LOCALE, pathname: DOCS_PAGE })})`)
+  expect(full.headers()["content-type"]).toMatch(PLAIN_TEXT_TYPE)
+  expect(full.headers()["x-robots-tag"]).toBe(NOINDEX)
+  expect(fullText).toContain(`(${APP_URL}${DOCS_PAGE})`)
+  expect(fullText).not.toMatch(COMPONENT_TAG)
 })
 
 test("the landing page links every comparison post of its locale", () => {

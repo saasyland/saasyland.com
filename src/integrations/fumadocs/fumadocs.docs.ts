@@ -2,7 +2,7 @@ import { isNotFound, notFound } from "@tanstack/react-router"
 import { loadDocsIndex } from "virtual:content-indexes"
 
 import type { DocsPage } from "~/src/integrations/fumadocs/fumadocs.indexes"
-import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { loadPageMetadata } from "~/src/integrations/use-intl/i18n.messages"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
@@ -18,6 +18,7 @@ import {
   changelogPagePath,
   startsChangelogMonth,
 } from "~/src/lib/changelog-page"
+import { docsMarkdownPath } from "~/src/lib/docs-markdown-path"
 import { notFoundHead } from "~/src/lib/not-found"
 import {
   HOME_BREADCRUMB,
@@ -53,6 +54,7 @@ export const loadDocsPage = async (splat = ""): Promise<DocsPage> => {
 export const CHANGELOG_SPLAT = ROUTES.DOCS.PROJECT.CHANGELOG.INDEX.slice(`${ROUTES.DOCS.INDEX}/`.length)
 
 const CHANGELOG_NAMESPACE = "pages.changelog"
+const DOCS_MARKDOWN_TYPE = "text/markdown"
 const PAGE_NUMBER = /^[1-9]\d*$/u
 const CHANGELOG_TOC_DEPTH = { DAY: 3, MONTH: 2 } as const
 
@@ -144,14 +146,21 @@ export const docsHead = ({ loaderData, match }: { loaderData?: DocsPage | undefi
     return notFoundHead(getCurrentLocale())
   }
 
-  return buildPageHead({
+  const locale = loaderData?.locale ?? I18N.DEFAULT_LOCALE
+  const pathname = loaderData?.pathname ?? ROUTES.DOCS.INDEX
+  const head = buildPageHead({
     description: loaderData?.metaDescription ?? loaderData?.description,
-    locale: loaderData?.locale,
-    pathname: loaderData?.pathname ?? ROUTES.DOCS.INDEX,
+    locale,
+    pathname,
     section: loaderData?.section,
     title: loaderData?.metaTitle ?? loaderData?.title,
     type: "article",
   })
+
+  return {
+    ...head,
+    links: [...head.links, { href: `${APP_URL}${docsMarkdownPath({ locale, pathname })}`, rel: "alternate", type: DOCS_MARKDOWN_TYPE }],
+  }
 }
 
 export const docsStructuredDataHtml = ({

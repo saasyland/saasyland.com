@@ -110,3 +110,18 @@ describe("freeing a machine's slot", () => {
     expect(activationsMock).toHaveBeenCalledOnce()
   })
 })
+
+describe("when Polar does not answer", () => {
+  it("says the machines could not be read and keeps the tier's machine limit, with nothing to free", async () => {
+    activationsMock.mockReset().mockResolvedValue({ activations: [], limitActivations: LIMIT, unavailable: true })
+    renderActivations()
+
+    const status = await screen.findByRole("status")
+    expect(status).toHaveTextContent(copy.unavailable.title)
+    expect(status).toHaveTextContent(
+      `The machines that use your key could not be read from Polar just now. Your key and its limit of ${String(LIMIT)} machines are unchanged`,
+    )
+    expect(screen.queryByText(copy.none)).toBeNull()
+    expect(screen.queryByRole("button", { name: copy.deactivate })).toBeNull()
+  })
+})

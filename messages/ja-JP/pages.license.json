@@ -50,7 +50,8 @@
     "breakdown": "{tier}の価格{price}から、ライセンスに支払い済みの{credit}を差し引いた金額です。",
     "key": "キーはそのままで、有効化できる端末が{from}台から{to, plural, other {#台}}に増えます。",
     "cta": "{tier}にアップグレード",
-    "link": "{tier}にアップグレード"
+    "link": "{tier}にアップグレード",
+    "unavailable": "このアップグレードの価格を計算できませんでした。ライセンスは変わりません。ページを再読み込みして、もう一度お試しください。"
   },
   "activation": {
     "activating": {
@@ -100,7 +101,11 @@
     "activated": "有効化日：{date}",
     "deactivate": "この有効化枠を解放",
     "deactivating": "解放しています…",
-    "success": "有効化枠を解放しました。"
+    "success": "有効化枠を解放しました。",
+    "unavailable": {
+      "title": "Polarに接続できませんでした",
+      "description": "キーを使用している端末をPolarから読み込めませんでした。キーと上限の{limit, plural, other {#台}}は変わりません。ページを再読み込みして、もう一度お試しください。"
+    }
   },
   "back": "概要に戻る",
   "agreement": "<licence>商用ライセンス</licence>では、CLIの利用条件と生成したアプリケーションに関する権利を定めています。",

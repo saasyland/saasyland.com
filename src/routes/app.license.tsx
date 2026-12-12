@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { useSuspenseQuery } from "@tanstack/react-query"
+import { noop, useSuspenseQuery } from "@tanstack/react-query"
 import { Link, createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
@@ -79,9 +79,9 @@ export const Route = createFileRoute("/app/license")({
     const [metadata] = await Promise.all([
       loadPageMetadata({ locale, namespace: NAMESPACE }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-      context.queryClient.query({ ...currentLicenseQuery, staleTime: "static" }).then(async ({ license }) => {
+      context.queryClient.query({ ...currentLicenseQuery, staleTime: "static" }).then(({ license }) => {
         if (hasIssuedKey(license)) {
-          await context.queryClient.query({ ...licenseActivationsQuery(license), staleTime: "static" })
+          void context.queryClient.query({ ...licenseActivationsQuery(license), staleTime: "static" }).catch(noop)
         }
       }),
       context.queryClient.query({ ...currentLicenseQuery, staleTime: "static" }).then(async ({ license }) => {

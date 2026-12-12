@@ -58,6 +58,25 @@ it("fetches the activations and limit of the owned Polar license key", async () 
     limitActivations: LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE],
   })
 })
+it("keeps the tier's machine limit and marks the machines unavailable when Polar does not answer for the key", async () => {
+  vi.spyOn(auth.api, "getSession").mockResolvedValue(session)
+  vi.spyOn(licenses, "getLicense").mockResolvedValue({
+    ...ownedLicense,
+    polarLicenseKeyId: "unknown-to-polar",
+    tier: LICENSE_TIER.COMPLETE,
+  })
+  const consoleError = vi.spyOn(console, "error").mockReturnValue()
+
+  expect(await executeQuery(licenseActivationsQuery(issuedKey))).toEqual({
+    activations: [],
+    limitActivations: LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.COMPLETE],
+    unavailable: true,
+  })
+  expect(consoleError).toHaveBeenCalledWith(
+    "[license] Polar did not return the machines of licence key unknown-to-polar",
+    expect.any(Error),
+  )
+})
 it("keys the activations by the licence key and its tier, so a key that arrives or an upgrade reads them afresh", () => {
   const keys = [issuedKey, { ...issuedKey, polarLicenseKeyId: "polar-license-2" }, { ...issuedKey, tier: LICENSE_TIER.COMPLETE }].map(
     (issued) => licenseActivationsQuery(issued).queryKey,

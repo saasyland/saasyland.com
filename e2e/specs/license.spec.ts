@@ -18,7 +18,7 @@ import { COLOR_SCHEMES, accessibilityViolations } from "../fixtures/accessibilit
 import { expect, test } from "../fixtures/auth"
 import { signUpVerifiedBuyer } from "../fixtures/buyer"
 import { CLI_ACTIVATION, machineConnection, sendToApi } from "../fixtures/cli-api"
-import { buyLicense } from "../fixtures/license"
+import { buyLicense, cutOffPolar } from "../fixtures/license"
 import { type AuthPage, BasePage } from "../pages"
 import { APP_NAVIGATION_WAIT_UNTIL, openInNewTab } from "../pages/base-page"
 import { ROUTES } from "../../src/routes"
@@ -325,6 +325,25 @@ test.describe("a licence holder", () => {
       success: true,
     })
   })
+})
+
+test("a licence holder keeps the licence page, with the tier, the key and the machine limit, when Polar does not answer for the key", async ({
+  appPage,
+  baseURL,
+  page,
+  request,
+}) => {
+  const { userId } = await signUpVerifiedBuyer(page, request, baseURL)
+  const { key } = await buyLicense(request, { tier: LICENSE_TIER.CORE, userId })
+  await cutOffPolar(request, key)
+  await page.goto(ROUTES.APP.LICENSE, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  await appPage.waitForAppReady()
+
+  await expect(page.getByRole("heading", { name: "Core", exact: true })).toBeVisible()
+  await expect(page.getByText(key, { exact: true })).toBeVisible()
+  const machines = page.getByRole("status").filter({ hasText: "Polar could not be reached" })
+  await expect(machines).toContainText(`limit of ${String(LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE])}`)
+  await expect(page.getByText("No machines have used this key yet.")).toHaveCount(0)
 })
 
 test.describe("the licence offer", () => {

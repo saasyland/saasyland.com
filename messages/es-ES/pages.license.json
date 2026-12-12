@@ -50,7 +50,8 @@
     "breakdown": "{tier} te cuesta {price}, menos los {credit} que has pagado por tu licencia.",
     "key": "Tu clave sigue siendo la misma y después activa hasta {to, plural, one {# dispositivo} other {# dispositivos}} en lugar de {from}.",
     "cta": "Mejorar a {tier}",
-    "link": "Mejorar a {tier}"
+    "link": "Mejorar a {tier}",
+    "unavailable": "Ahora mismo no se ha podido calcular el precio de esta mejora. Tu licencia no cambia; recarga la página para volver a intentarlo."
   },
   "activation": {
     "activating": {
@@ -100,7 +101,11 @@
     "activated": "Activado el {date}",
     "deactivate": "Liberar esta activación",
     "deactivating": "Liberando…",
-    "success": "Activación liberada."
+    "success": "Activación liberada.",
+    "unavailable": {
+      "title": "No se ha podido contactar con Polar",
+      "description": "Ahora mismo no se han podido leer en Polar los dispositivos que usan tu clave. Tu clave y su límite de {limit, plural, one {# dispositivo} other {# dispositivos}} no cambian; recarga la página para volver a intentarlo."
+    }
   },
   "back": "Volver al resumen",
   "agreement": "La <licence>Licencia Comercial</licence> regula la CLI y tus derechos sobre las aplicaciones generadas.",

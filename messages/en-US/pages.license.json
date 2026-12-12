@@ -50,7 +50,8 @@
     "breakdown": "{tier} costs you {price}, less the {credit} you have paid for your licence.",
     "key": "Your key stays the same and then activates up to {to, plural, one {# machine} other {# machines}} instead of {from}.",
     "cta": "Upgrade to {tier}",
-    "link": "Upgrade to {tier}"
+    "link": "Upgrade to {tier}",
+    "unavailable": "The price of this upgrade could not be worked out just now. Your licence is unchanged; reload the page to try again."
   },
   "activation": {
     "activating": {
@@ -100,7 +101,11 @@
     "activated": "Activated {date}",
     "deactivate": "Free this slot",
     "deactivating": "Freeing...",
-    "success": "Slot freed."
+    "success": "Slot freed.",
+    "unavailable": {
+      "title": "Polar could not be reached",
+      "description": "The machines that use your key could not be read from Polar just now. Your key and its limit of {limit, plural, one {# machine} other {# machines}} are unchanged; reload the page to try again."
+    }
   },
   "back": "Back to overview",
   "agreement": "The <licence>Commercial Licence</licence> covers the CLI and your rights to generated applications.",

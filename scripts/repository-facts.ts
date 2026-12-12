@@ -21,6 +21,7 @@ import { TIMEZONES } from "../src/modules/_core/constants/timezone.ts"
 import { BUNDLE_BINDING, LICENSE_API_ENDPOINTS } from "../src/modules/license/license.constants.ts"
 import { AGENTS_FILE_MAX_WORDS } from "./check-agent-files.ts"
 import { type BrowserTest, FLOWS, TITLE_SEPARATOR, parseBrowserTests, readBrowserTestList, testLabel } from "./check-flows.ts"
+import { SKILL_DESCRIPTION_BUDGET } from "./check-skills.ts"
 import { LINK_COMMENT_WORDS } from "./code-style-lint-plugin.ts"
 import { COMMIT_EMOJIS } from "./commit-msg.ts"
 import { LOCAL_ADMIN } from "./local-admin.ts"
@@ -395,6 +396,7 @@ export const collectRepositoryFacts = (config: unknown) => {
     radiusMdPixels: radius.md,
     radiusSmPixels: radius.sm,
     reactMajor: majorVersionOf("react"),
+    skillDescriptionBudget: SKILL_DESCRIPTION_BUDGET,
     tabWidth: fmt.tabWidth,
     tanstackTableMajor: majorVersionOf("@tanstack/react-table"),
     testFiles: countFiles("src/**/*.{test,spec}.{ts,tsx}"),

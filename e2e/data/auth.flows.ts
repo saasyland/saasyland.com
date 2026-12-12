@@ -651,6 +651,14 @@ export const AUTH_FLOWS = [
   },
   {
     feature: FLOW_FEATURE.ADMIN_USERS,
+    id: "admin-dashboard-source-unavailable",
+    outcome: "A dashboard statistic or panel whose source fails, such as Polar for the products count, shows that it is unavailable while the rest of the dashboard renders",
+    reason:
+      "The browser suite's Polar double answers every products list and has no switch that makes one dashboard source fail, so admin-dashboard.component.test.tsx covers a failing statistic and panel.",
+    status: FLOW_STATUS.MISSING,
+  },
+  {
+    feature: FLOW_FEATURE.ADMIN_USERS,
     id: "admin-dashboard-users",
     outcome: "The dashboard counts the users and lists the newest accounts, each linked to its profile",
     status: FLOW_STATUS.COVERED,

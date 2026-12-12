@@ -36,5 +36,9 @@
       "30d": "30 días",
       "12m": "12 meses"
     }
+  },
+  "unavailable": {
+    "stat": "No disponible",
+    "panel": "Este panel no se ha podido cargar. Recarga la página para volver a intentarlo."
   }
 }

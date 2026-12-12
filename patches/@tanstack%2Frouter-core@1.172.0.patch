@@ -1,5 +1,5 @@
 diff --git a/dist/esm/load-client.js b/dist/esm/load-client.js
-index ba5ba0ddea627cdb937fa704ef742e984b667b34..678952cb36d485846144d61e413bcc31993b07c5 100644
+index a75bcfb05e9ac09442b17dfc0f15eb71f5892817..b03df0a30770a59dbb6dede3a862f043d3effa90 100644
 --- a/dist/esm/load-client.js
 +++ b/dist/esm/load-client.js
 @@ -1120,6 +1120,7 @@ async function hydrate(router) {
@@ -11,7 +11,7 @@ index ba5ba0ddea627cdb937fa704ef742e984b667b34..678952cb36d485846144d61e413bcc31
  	const dehydratedMatches = dehydratedRouter.matches;
  	const controller = new AbortController();
 diff --git a/dist/esm/load-server.js b/dist/esm/load-server.js
-index c447cb77ba22c8cda68a8491051f702d28195149..e7ab808f7f613ecd25c12bc5843188aff2c25c7d 100644
+index bd8274d013573b63c25267c20d0c267e5cbb0b5f..6cb7200216d3661380eba4d746f436799145bc00 100644
 --- a/dist/esm/load-server.js
 +++ b/dist/esm/load-server.js
 @@ -549,6 +549,7 @@ async function loadServerRoute(router, opts) {
@@ -23,7 +23,7 @@ index c447cb77ba22c8cda68a8491051f702d28195149..e7ab808f7f613ecd25c12bc5843188af
  		});
  		if (next.publicHref !== canonical.publicHref) {
 diff --git a/dist/esm/ssr/transformStreamWithRouter.js b/dist/esm/ssr/transformStreamWithRouter.js
-index 32ebc2a06f53bc72d18584e4f4462b26d0d9ee02..ba6e7176dc1e128ab8b898914f58c4acb45577df 100644
+index b53aad1f5a63fcbba7abd339017b441febfb9c17..1bd784ce20bb5a00af4512b694da3bc916789b33 100644
 --- a/dist/esm/ssr/transformStreamWithRouter.js
 +++ b/dist/esm/ssr/transformStreamWithRouter.js
 @@ -520,7 +520,7 @@ function makeMergeStream(serverSsr, reader, hydrationOutput, opts) {
@@ -36,13 +36,14 @@ index 32ebc2a06f53bc72d18584e4f4462b26d0d9ee02..ba6e7176dc1e128ab8b898914f58c4ac
  		if (hydrationOutput.state === HydrationScriptOutputState.Failed) {
  			terminate("failure", hydrationOutput.error);
 diff --git a/dist/esm/ssr/tsrScript.js b/dist/esm/ssr/tsrScript.js
-index 2390c4609fc5c05f8e224947d47702ebe7bd879f..910de3860d5c5173ad11087c75b023ce5164b43e 100644
+index fba30b31811a997600c99d2732d54d1f79637c64..bf2cc9393b11996a863f9e42a001d5362cbd6460 100644
 --- a/dist/esm/ssr/tsrScript.js
 +++ b/dist/esm/ssr/tsrScript.js
 @@ -1,5 +1,5 @@
- //#region src/ssr/tsrScript.ts?script-string
+ // src/ssr/tsrScript.ts?script-string
 -var tsrScript_default = "self.$_TSR={h(){this.hydrated=!0,this.c()},e(){this.streamEnded=!0,this.c()},c(){this.hydrated&&this.streamEnded&&(delete self.$_TSR,delete self.$R.tsr)},p(e){this.initialized?e():this.buffer.push(e)},buffer:[]}";
 +var tsrScript_default = "self.$_TSR={h(){this.hydrated=!0,this.c()},e(){this.streamEnded=!0,this.c()},c(){this.hydrated&&this.streamEnded&&self.$_TSR===this&&(delete self.$_TSR,delete self.$R.tsr)},p(e){this.initialized?e():this.buffer.push(e)},buffer:[]}";
- //#endregion
  export { tsrScript_default as default };
  
+ //# sourceMappingURL=tsrScript.js.map
+\ No newline at end of file

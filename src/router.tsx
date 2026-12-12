@@ -61,7 +61,6 @@ export const getRouter = () => {
     defaultPendingMs: NAVIGATION_PENDING_MS,
     defaultPreload: "intent",
     defaultPreloadDelay: NAVIGATION_PRELOAD_DELAY_MS,
-    defaultPreloadIntentProximity: 0,
     defaultPreloadStaleTime: ROUTER_PRELOAD_STALE_TIME_MS,
     defaultStructuralSharing: true,
     rewrite: LOCALE_REWRITE,

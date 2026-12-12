@@ -41,7 +41,7 @@ import type { RouterContext } from "~/src/router"
 import { ROUTES } from "~/src/routes"
 
 const LAYOUT_DATA: typeof DocsRoute.types.loaderData = {
-  tree: { $fumadocs_loader: "page-tree", data: { children: [], name: "Documentation" } },
+  tree: { $fumadocs_loader: "page-tree", data: JSON.stringify({ children: [], name: "Documentation" }) },
 }
 
 vi.mock("~/src/integrations/fumadocs/fumadocs.docs", async (original) => ({

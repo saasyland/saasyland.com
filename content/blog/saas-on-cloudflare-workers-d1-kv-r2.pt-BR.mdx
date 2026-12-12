@@ -85,9 +85,11 @@ faq:
     answer: >-
       Desde 4 de setembro de 2026, 64 MiB sem compressão em todos os planos, sem limite para o
       tamanho comprimido; antes disso, 3 MB comprimidos no Free e 10 MB no Paid. O escopo global
-      precisa rodar em até 1 segundo. O tamanho ainda custa tempo: um isolate novo precisa carregar o
-      script inteiro antes da primeira requisição, então o saasyland.com tirou do Worker o conteúdo
-      da documentação e do blog e reduziu o upload a menos da metade.
+      precisa rodar em até 1 segundo. Um isolate novo carrega o script inteiro nos seus 128 MB de
+      memória, então o saasyland.com mantém fora do Worker o conteúdo pré-renderizado da
+      documentação, do changelog e do blog, e o build dele falha quando o Worker passa de um limite
+      de arquivos ou de tamanho. Só uma medição diz se um script menor inicia mais rápido: cortar um
+      terço do código do Worker em dezembro de 2026 não mudou os cold starts dele.
   - question: O SaaSy Land gera projetos para o Cloudflare Workers?
     answer: >-
       {generation, select, available {Sim. {initCommand} escreve um projeto TanStack Start para o
@@ -120,7 +122,7 @@ O Cloudflare Workers com D1, KV e R2 consegue sustentar um SaaS em produção: o
 - **O D1 é SQLite, e cada banco de dados responde a uma consulta por vez.** Um banco de dados guarda até 10 GB no Workers Paid, e não existe transação que você possa manter aberta enquanto o seu código decide. Escreva cada etapa de leitura, decisão e escrita como uma única instrução ou um único `batch()`.
 - **O KV é um cache, não um banco de dados.** Ele tem consistência eventual, então sessões, contadores e permissões ficam no D1 ou nos Durable Objects.
 - **O R2 não cobra taxas de saída de dados**, o que faz dele um bom lugar para vídeos e downloads, desde que algo que você controla decida quem pode ler cada arquivo.
-- **O tamanho do Worker é latência.** Um isolate novo carrega o script inteiro antes de responder, então o que você coloca no bundle aparece no primeiro byte de uma requisição em cold start.
+- **O que o Worker executa na inicialização é latência.** Um isolate novo avalia a sua entrada e tudo o que ela importa estaticamente antes de responder, então esse código aparece no primeiro byte de uma requisição em cold start; o resto do script custa memória em cada isolate.
 - **As migrações rodam antes do código que precisa delas.** Toda mudança de schema precisa funcionar com a versão que ainda está no ar.
 
 O restante deste guia transforma essas cinco frases em regras e mostra cada uma delas em produção.
@@ -236,7 +238,7 @@ As etapas 4 a 7 são o motivo: uma página estática não consegue levar um nonc
 
 ## Mantenha curto o caminho do cold start
 
-Um Worker roda em um isolate, que, segundo a Cloudflare, “consegue iniciar cerca de cem vezes mais rápido do que um processo Node em um contêiner ou em uma máquina virtual”. Isso vale para o isolate. Um isolate novo ainda precisa carregar o seu script inteiro antes de tratar a primeira requisição, e a página de limites diz isso com todas as letras: “bundles maiores e código de inicialização caro no escopo global aumentam o tempo de inicialização”. Desde 4 de setembro de 2026, o limite de tamanho é de 64 MiB sem compressão em todos os planos, então o deploy de um Worker grande funciona; ele só demora mais para iniciar. E os isolates são descartados: a Cloudflare diz que não há garantia de que duas requisições cheguem ao mesmo isolate, então um site com tráfego modesto tem cold starts o dia inteiro.
+Um Worker roda em um isolate, que, segundo a Cloudflare, “consegue iniciar cerca de cem vezes mais rápido do que um processo Node em um contêiner ou em uma máquina virtual”. Isso vale para o isolate. Um isolate novo ainda precisa carregar o seu script inteiro antes de tratar a primeira requisição, e a página de limites diz isso com todas as letras: “bundles maiores e código de inicialização caro no escopo global aumentam o tempo de inicialização”. Desde 4 de setembro de 2026, o limite de tamanho é de 64 MiB sem compressão em todos os planos, então o deploy de um Worker grande funciona. Se ele também demora mais para iniciar, só uma medição diz: no saasyland.com, o código que a entrada importava estaticamente aparecia em todo cold start, enquanto um terço a menos de código, do qual nada rodava na inicialização, não deixou os isolates novos mais rápidos (as duas coisas estão medidas mais abaixo). E os isolates são descartados: a Cloudflare diz que não há garantia de que duas requisições cheguem ao mesmo isolate, então um site com tráfego modesto tem cold starts o dia inteiro.
 
 As regras que decorrem disso:
 
@@ -321,13 +323,15 @@ const BOOT_CLOSURE_FORBIDDEN_MODULE = /^\/\/ node_modules\/(?<name>@polar-sh\/[^
 
 A verificação existe por causa de um erro. Um único import estático do nome de um cabeçalho, vindo de um módulo que também importava o cliente da Polar, já colocou cerca de 1,4 MB de SDK em todo cold start, e o primeiro byte da landing page chegou a levar 1,4 segundo, como registra a [convenção de desempenho](/docs/conventions/performance) desde o [#122](https://github.com/saasyland/saasyland.com/pull/122), integrado em 13 de novembro de 2026. Os nomes dos cabeçalhos agora ficam em um arquivo que não importa nada pesado.
 
+Desde o [#600](https://github.com/saasyland/saasyland.com/pull/600), integrado em 10 de dezembro de 2026, o `scripts/verify-build.ts` também faz o build falhar quando o Worker implantado tem mais de <RepositoryFact name="workerMaxFiles" /> arquivos ou mais de <RepositoryFact name="workerMaxMebibytes" /> MiB de código. Esse limite protege a memória, não o tempo de inicialização: um isolate novo carrega o código-fonte de todos os módulos do Worker, execute-os ou não.
+
 ### Exemplo prático: dois pull requests que reduziram à metade o caminho do cold start
 
 **A árvore de rotas parou de importar conteúdo.** O TanStack Start carrega a sua árvore de rotas antes de tratar qualquer requisição, inclusive uma chamada de função de servidor. Antes do [#236](https://github.com/saasyland/saasyland.com/pull/236), integrado em 17 de novembro de 2026, a árvore de rotas importava a busca da documentação, que importava o MDX compilado de todas as páginas da documentação e de todos os posts do blog em todos os idiomas. Carregar o MDX de cada página só quando uma requisição precisava dele, e o código da busca só quando alguém fazia uma busca, levou a árvore de rotas de 1.635 módulos e 21,7 MiB para 296 módulos e 4,9 MiB, e a primeira função de servidor em um isolate novo passou de uma mediana de 481 ms para 341 ms no deploy de preview.
 
 **O Worker deixou de guardar qualquer conteúdo.** O [#239](https://github.com/saasyland/saasyland.com/pull/239), integrado em 20 de novembro de 2026, transforma a documentação, o blog e o índice de busca em arquivos que o build grava em `/_build/`. Todas as páginas da documentação e todos os posts do blog são pré-renderizados, as navegações no cliente leem esses índices no navegador, o Worker que vai para o deploy resolve todo import de uma página compilada para um módulo que lança um erro, e o build falha se o conteúdo de qualquer página chegar a ele. O upload passou de 30.115 KiB para 13.465 KiB e, nos isolates novos do deploy de preview, a espera antes de o handler começar caiu de uma mediana de 934 ms para 561 ms, e o time to first byte, de 1.145 ms para 676 ms. Uma navegação pela documentação agora não faz nenhuma requisição ao Worker, e a busca da documentação, que levava de 7 a 16 segundos na primeira consulta enquanto cada isolate montava um índice, agora responde em menos de dois.
 
-O que aprendemos medindo: o número que mudou não foi o do código que uma requisição avalia, que ficou mais ou menos igual, mas o tamanho do script que a Cloudflare precisava carregar em um isolate novo. O Wrangler informou um tempo de inicialização do Worker de 2 ms, porque só a pequena entrada roda na inicialização; a espera vinha do carregamento do script no isolate novo. Associamos cada amostra de cold start ao `wrangler tail` pelo cabeçalho `cf-ray` dela, para ter certeza de qual build e qual isolate tinham respondido.
+O que aprendemos medindo: o Wrangler informou um tempo de inicialização do Worker de 2 ms, porque só a pequena entrada roda na inicialização. No #239, o código que uma requisição avalia ficou mais ou menos igual enquanto o script que a Cloudflare carrega em um isolate novo caiu a menos da metade, então atribuímos o ganho ao tamanho do script. Associamos cada amostra de cold start ao `wrangler tail` pelo cabeçalho `cf-ray` dela, para ter certeza de qual build e qual isolate tinham respondido. Uma medição posterior não confirma isso: o [#600](https://github.com/saasyland/saasyland.com/pull/600) tirou do Worker implantado as páginas pré-renderizadas do changelog, de 35,3 MB para 24,0 MB de JavaScript, e as respostas que encontraram um isolate novo continuaram igualmente frequentes e igualmente lentas, de 0,9 a 1,8 segundo. Nesse tamanho, o tempo de um isolate novo não acompanha o tamanho do Worker; o que o corte devolveu foi memória em cada isolate. Mantenha pequeno o que a entrada importa estaticamente e meça qualquer outra mudança em um deploy real antes de contar com ela.
 
 ## D1: projete pensando em SQLite na borda
 
@@ -620,7 +624,7 @@ Falhar fechado é o padrão certo para login, redefinição de senha e ativaçã
 Um deploy no Workers leva segundos, o que dá vontade de pular as etapas em volta dele. Cada etapa abaixo roda no próprio deploy do saasyland.com.
 
 1. **Verifique a configuração e os secrets** antes do build: bindings presentes, nenhum ID de placeholder, a produção sem compartilhar recursos com o preview, todos os secrets obrigatórios definidos.
-2. **Faça o build e verifique-o:** o orçamento do caminho do cold start, se toda página que deveria ser pré-renderizada foi pré-renderizada e se nenhum código exclusivo do servidor chegou ao navegador.
+2. **Faça o build e verifique-o:** o orçamento do caminho do cold start, os limites de arquivos e de tamanho do Worker, se toda página que deveria ser pré-renderizada foi pré-renderizada e se nenhum código exclusivo do servidor chegou ao navegador.
 3. **Migre o banco de dados de destino.**
 4. **Faça o deploy.**
 5. **Verifique o site no ar** com requisições reais: as páginas respondem, o login redireciona para os clientes OAuth certos e os cabeçalhos são os esperados.

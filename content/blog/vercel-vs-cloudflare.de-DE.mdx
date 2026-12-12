@@ -433,12 +433,13 @@ Performance ist auf beiden Plattformen vor allem eine Frage von Geografie und W�
 
 **Cloudflare** startet Isolates schnell und oft. Ein Isolate kann etwa hundertmal schneller starten als ein Node-Prozess („can start around a hundred times faster than a Node process“), und Cloudflare berichtete im September 2025, dass nach einer Änderung daran, wie Requests an warme Isolates geleitet werden, die Rate warmer Requests für Enterprise-Traffic von 99,9 % auf 99,99 % gestiegen sei („for enterprise traffic, our warm request rate increased from 99.9% to 99.99%“). Ein neues Isolate muss trotzdem deinen ganzen Worker innerhalb des Startlimits von einer Sekunde laden, und größere Bundles und teurer Initialisierungscode im globalen Scope verlängern die Startzeit („larger bundles and expensive initialization code in global scope increase startup time“). Auf einer Website mit moderatem Traffic treffen viele Requests auf ein neues Isolate.
 
-Auf beiden Plattformen kostet ein Kaltstart so viel, wie das Laden deines Codes kostet. saasyland.com hat zweimal gelernt, wie sehr das zählt:
+Auf beiden Plattformen kostet ein Kaltstart so viel, wie das Laden deines Codes kostet. saasyland.com hat drei Änderungen daran gemessen, was sein Worker lädt:
 
 - **Ein einziger statischer Import** eines Header-Namens aus einem Modul, das auch den Polar-Client importierte, zog etwa 1,4 MB SDK in jeden Kaltstart, und das erste Byte der Landingpage brauchte bis zu 1,4 Sekunden. Der Build verfolgt jetzt die statischen Importe des Worker-Einstiegspunkts und schlägt fehl, wenn sie das Polar-SDK, Drizzle oder Resend erreichen, wie die [Performance-Konvention](/docs/conventions/performance) festhält.
 - **Inhalte im Worker.** Vor [#239](https://github.com/saasyland/saasyland.com/pull/239) bündelte der Worker die kompilierte Dokumentation und den Blog. Sie in statische Dateien zu verlagern, brachte im Preview-Deployment den Upload von 30.115 KiB auf 13.465 KiB, die mediane Wartezeit, bevor der Handler auf einem neuen Isolate lief, von 934 ms auf 561 ms und die mediane Time to First Byte von 1.145 ms auf 676 ms.
+- **Ein Drittel weniger Code.** [#600](https://github.com/saasyland/saasyland.com/pull/600) nahm die vorgerenderten Seiten des Changelogs aus dem deployten Worker, von 35,3 MB auf 24,0 MB JavaScript. Antworten, die auf ein neues Isolate trafen, blieben genauso häufig und genauso langsam, bei 0,9 bis 1,8 Sekunden: Bei dieser Größe folgte die Zeit, die ein neues Isolate brauchte, nicht der Größe des Workers. Der Build scheitert jetzt über <RepositoryFact name="workerMaxMebibytes" /> MiB Code, um den Speicher jedes Isolates zu schützen, nicht seinen Start.
 
-Die Lehre gilt für beide Plattformen: Die Größe dessen, was bei einem Kaltstart geladen wird, ist Latenz, und sie ist einen Check in der CI wert. Unser [Leitfaden für ein SaaS auf Workers](/blog/saas-on-cloudflare-workers-d1-kv-r2) beschreibt die Methode.
+Die Lehre gilt für beide Plattformen: Der Code, den dein Einstiegspunkt bei einem Kaltstart auswertet, ist Latenz und einen Check in der CI wert, während ein kleineres Bundle erst dann schneller ist, wenn eine Messung auf einem echten Deployment das zeigt. Unser [Leitfaden für ein SaaS auf Workers](/blog/saas-on-cloudflare-workers-d1-kv-r2) beschreibt die Methode.
 
 ### Time to First Byte: Isolates am Edge gegen regionale Functions
 
@@ -505,7 +506,7 @@ Das sind die Zahlen, die das Repository dokumentiert, jede auf Cloudflare gemess
 
 Der Klick auf die Dokumentation wurde schneller, weil der Header ihre Seiten jetzt vorab lädt, sobald die angezeigte Seite im Leerlauf ist, sodass ein neues Isolate vor dem Klick startet statt danach. Lighthouse auf der Landingpage, mit einem lokalen Produktions-Build hinter einem HTTP/2-Proxy, ergibt über 13 Läufe einen medianen Largest Contentful Paint von 1.538 ms im mobilen Profil und 728 ms auf dem Desktop; diese Zahlen beschreiben die Seite, nicht die Plattform, weil sie von einem lokalen Server stammen.
 
-Keine dieser Zahlen vergleicht denselben Code auf beiden Plattformen. Die Website hat mit dem Host auch das Framework gewechselt, also würden ihre Zahlen aus der Vercel-Zeit nichts über Vercel aussagen. Was sie zeigen: Auf Workers hat die Größe des Codes, der bei einem Kaltstart geladen wird, unsere Zeiten bis zum ersten Byte stärker bestimmt als alles andere, was wir geändert haben.
+Keine dieser Zahlen vergleicht denselben Code auf beiden Plattformen. Die Website hat mit dem Host auch das Framework gewechselt, also würden ihre Zahlen aus der Vercel-Zeit nichts über Vercel aussagen. Was sie zeigen: Auf Workers lohnt es sich, Kaltstarts nach jeder Änderung daran zu messen, was der Worker enthält: Die Inhalte in #239 herauszunehmen, ging mit schnelleren ersten Bytes einher, während ein weiteres Drittel des Codes in #600 sie nicht veränderte.
 
 ## Skalierung: was passiert, wenn Traffic und Daten wachsen
 
@@ -714,7 +715,7 @@ D1 begrenzt bei Workers Paid eine Datenbank auf 10 GB, eine Abfrage auf 30 Sekun
 
 ### 128 MB und ein Bundle, das bei jedem Kaltstart geladen wird
 
-Ein Isolate hat 128 MB Arbeitsspeicher, und der Worker muss innerhalb einer Sekunde starten. Seit dem 4. September 2026 darf ein Worker in jedem Tarif 64 MiB unkomprimiert groß sein, statt bisher 3 MB komprimiert bei Free und 10 MB bei Paid, aber größere Bundles und teurer Initialisierungscode im globalen Scope verlängern die Startzeit („larger bundles and expensive initialization code in global scope increase startup time“), also ist das Limit, an das du in der Praxis stößt, die Latenz, lange vor dem Größenlimit.
+Ein Isolate hat 128 MB Arbeitsspeicher, und der Worker muss innerhalb einer Sekunde starten. Seit dem 4. September 2026 darf ein Worker in jedem Tarif 64 MiB unkomprimiert groß sein, statt bisher 3 MB komprimiert bei Free und 10 MB bei Paid, aber größere Bundles und teurer Initialisierungscode im globalen Scope verlängern die Startzeit („larger bundles and expensive initialization code in global scope increase startup time“). Auf saasyland.com war das Limit, auf das es in der Praxis ankam, der Speicher, nicht die Startzeit: Ein neues Isolate lädt den Quelltext jedes Moduls in seine 128 MB, deshalb scheitert der Build über <RepositoryFact name="workerMaxMebibytes" /> MiB Code, lange vor dem Größenlimit, während ein Drittel weniger Code die Kaltstarts nicht veränderte.
 
 ### Debugging in Produktion
 

@@ -77,9 +77,11 @@ faq:
   - question: How large can a Cloudflare Worker be?
     answer: >-
       Since 4 September 2026, 64 MiB uncompressed on every plan, with no compressed limit; before
-      that, 3 MB compressed on Free and 10 MB on Paid. The global scope must run within 1 second.
-      Size still costs time: a new isolate has to load the whole script before the first request, so
-      saasyland.com moved its docs and blog content out of the Worker and more than halved its upload.
+      that, 3 MB compressed on Free and 10 MB on Paid. The global scope must run within 1 second. A
+      new isolate loads the whole script into its 128 MB of memory, so saasyland.com keeps its
+      prerendered docs, changelog and blog content out of the Worker, and its build fails when the
+      Worker passes a file or size limit. Only a measurement tells whether a smaller script starts
+      faster: cutting a third of the Worker's code in December 2026 left its cold starts unchanged.
   - question: Does SaaSy Land generate projects for Cloudflare Workers?
     answer: >-
       {generation, select, available {Yes. {initCommand} writes a TanStack Start project for
@@ -112,7 +114,7 @@ Cloudflare Workers with D1, KV and R2 can carry a production SaaS: saasyland.com
 - **D1 is SQLite, and each database answers one query at a time.** A database holds up to 10 GB on Workers Paid, and there is no transaction you can keep open while your code decides. Write every read-decide-write step as one statement or one `batch()`.
 - **KV is a cache, not a database.** It is eventually consistent, so sessions, counters and permissions belong in D1 or Durable Objects.
 - **R2 has no egress fees**, which makes it a good home for video and downloads, as long as something you control decides who may read each file.
-- **The size of the Worker is latency.** A new isolate loads the whole script before it answers, so what you bundle shows up in the first byte of a cold request.
+- **What the Worker runs at startup is latency.** A new isolate evaluates your entry and everything it imports statically before it answers, so that code shows up in the first byte of a cold request; the rest of the script costs memory in every isolate.
 - **Migrations run before the code that needs them.** Every schema change has to work with the release that is still live.
 
 The rest of this guide turns those five sentences into rules, and shows each one in production.
@@ -228,7 +230,7 @@ Steps 4 to 7 are the reason: a static page cannot carry a fresh nonce, know toda
 
 ## Keep the cold path short
 
-A Worker runs in an isolate, which Cloudflare says "can start around a hundred times faster than a Node process on a container or virtual machine". That is true of the isolate. A new isolate still has to load your whole script before it handles its first request, and the limits page puts it plainly: "larger bundles and expensive initialization code in global scope increase startup time". Since 4 September 2026 the size limit is 64 MiB uncompressed on every plan, so a large Worker deploys; it is simply slower to start. And isolates are evicted: Cloudflare says two requests are not guaranteed to reach the same one, so a site with modest traffic sees cold starts all day.
+A Worker runs in an isolate, which Cloudflare says "can start around a hundred times faster than a Node process on a container or virtual machine". That is true of the isolate. A new isolate still has to load your whole script before it handles its first request, and the limits page puts it plainly: "larger bundles and expensive initialization code in global scope increase startup time". Since 4 September 2026 the size limit is 64 MiB uncompressed on every plan, so a large Worker deploys. Whether it also starts slower is for a measurement to tell: on saasyland.com, code that the entry imported statically showed in every cold start, while a third less code, none of it run at startup, left new isolates as slow as before (both are measured below). And isolates are evicted: Cloudflare says two requests are not guaranteed to reach the same one, so a site with modest traffic sees cold starts all day.
 
 The rules that follow from it:
 
@@ -313,13 +315,15 @@ const BOOT_CLOSURE_FORBIDDEN_MODULE = /^\/\/ node_modules\/(?<name>@polar-sh\/[^
 
 The check exists because of a mistake. One static import of a header name from a module that also imported the Polar client once pulled about 1.4 MB of SDK into every cold start, and the first byte of the landing page took up to 1.4 seconds, as the [performance convention](/docs/conventions/performance) has recorded since [#122](https://github.com/saasyland/saasyland.com/pull/122), merged on 13 November 2026. The header names now live in a file that imports nothing heavy.
 
+Since [#600](https://github.com/saasyland/saasyland.com/pull/600), merged on 10 December 2026, `scripts/verify-build.ts` also fails when the deployed Worker has more than <RepositoryFact name="workerMaxFiles" /> files or more than <RepositoryFact name="workerMaxMebibytes" /> MiB of code. That limit protects memory rather than start time: a new isolate loads the source of every module of the Worker, whether it runs it or not.
+
 ### Worked example: two pull requests that halved the cold path
 
 **The route tree stopped importing content.** TanStack Start loads its route tree before it handles any request, a server function call included. Before [#236](https://github.com/saasyland/saasyland.com/pull/236), merged on 17 November 2026, the route tree imported the docs search, which imported the compiled MDX of every docs page and blog post in every language. Loading each page’s MDX only when a request needed it, and the search code only when someone searched, took the route tree from 1,635 modules and 21.7 MiB to 296 modules and 4.9 MiB, and the first server function on a new isolate went from a median of 481 ms to 341 ms on the preview deployment.
 
 **The Worker stopped holding content at all.** [#239](https://github.com/saasyland/saasyland.com/pull/239), merged on 20 November 2026, turns the docs, the blog and the search index into files that the build writes under `/_build/`. Every docs page and blog post is prerendered, client navigations read those indexes in the browser, the Worker that is deployed resolves every import of a compiled page to a module that throws, and the build fails if any page’s content reaches it. The upload went from 30,115 KiB to 13,465 KiB, and on new isolates of the preview deployment the wait before the handler started fell from a median of 934 ms to 561 ms, and the time to first byte from 1,145 ms to 676 ms. A docs navigation now makes no Worker request at all, and the docs search, which had taken between 7 and 16 seconds on its first query while each isolate built an index, now answers in under two.
 
-What measuring taught us: the number that moved was not the code a request evaluates, which stayed about the same, but the size of the script Cloudflare had to load into a new isolate. Wrangler reported a Worker startup time of 2 ms, because only the small entry runs at startup; the wait came from loading the script into the new isolate. We matched each cold sample to `wrangler tail` by its `cf-ray` header to be sure which build and which isolate answered.
+What measuring taught us: Wrangler reported a Worker startup time of 2 ms, because only the small entry runs at startup. In #239 the code a request evaluates stayed about the same while the script Cloudflare loads into a new isolate shrank by more than half, so we put the gain down to the size of the script. We matched each cold sample to `wrangler tail` by its `cf-ray` header to be sure which build and which isolate answered. A later measurement did not bear that out: [#600](https://github.com/saasyland/saasyland.com/pull/600) took the prerendered changelog pages out of the deployed Worker, from 35.3 MB to 24.0 MB of JavaScript, and responses that met a new isolate stayed as frequent and as slow, at 0.9 to 1.8 seconds. At this size, the time a new isolate takes does not follow the size of the Worker; what the cut gave back was memory in every isolate. Keep what the entry imports statically small, and measure any other change on a real deployment before you count on it.
 
 ## D1: design for SQLite at the edge
 
@@ -612,7 +616,7 @@ Failing closed is the right default for sign-in, password resets and licence act
 A deploy on Workers takes seconds, which makes it tempting to skip the steps around it. Each step below runs in saasyland.com’s own deploy.
 
 1. **Check configuration and secrets** before building: bindings present, no placeholder IDs, production not sharing resources with preview, every required secret set.
-2. **Build, and check the build:** the cold-path budget, that every page that should be prerendered was, and that no server-only code reached the browser.
+2. **Build, and check the build:** the cold-path budget, the Worker's file and size limits, that every page that should be prerendered was, and that no server-only code reached the browser.
 3. **Migrate the target database.**
 4. **Deploy.**
 5. **Check the live site** with real requests: the pages answer, sign-in redirects to the right OAuth clients, and the headers are what you expect.

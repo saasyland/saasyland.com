@@ -431,12 +431,13 @@ Su entrambe le piattaforme le prestazioni sono per lo più una questione di dist
 
 **Cloudflare** avvia gli isolate velocemente e spesso. Un isolate «può avviarsi circa cento volte più velocemente di un processo Node», e a settembre 2025 Cloudflare ha riferito che, dopo aver cambiato il modo in cui le richieste vengono instradate verso isolate già caldi, «per il traffico enterprise, il nostro tasso di richieste a caldo è salito dal 99,9% al 99,99%». Un nuovo isolate deve comunque caricare l’intero Worker entro il limite di avvio di un secondo, e «bundle più grandi e codice di inizializzazione costoso nello scope globale aumentano il tempo di avvio». Su un sito con un traffico modesto, molte richieste finiscono su un isolate appena avviato.
 
-Su entrambe le piattaforme, un avvio a freddo costa quanto costa caricare il tuo codice. saasyland.com ha imparato due volte quanto conti:
+Su entrambe le piattaforme, un avvio a freddo costa quanto costa caricare il tuo codice. saasyland.com ha misurato tre modifiche a ciò che carica il suo Worker:
 
 - **Un solo import statico** del nome di un header da un modulo che importava anche il client di Polar ha trascinato circa 1,4 MB di SDK in ogni avvio a freddo, e il primo byte della landing page arrivava fino a 1,4 secondi dopo. Ora la build segue gli import statici dell’entry point del Worker e fallisce quando raggiungono l’SDK di Polar, Drizzle o Resend, come riporta la [convenzione sulle prestazioni](/docs/conventions/performance).
 - **I contenuti nel Worker.** Prima della [#239](https://github.com/saasyland/saasyland.com/pull/239), il Worker includeva nel bundle la documentazione e il blog compilati. Spostarli in file statici ha portato, sul deploy di preview, l’upload da 30.115 KiB a 13.465 KiB, l’attesa mediana prima che l’handler partisse su un nuovo isolate da 934 ms a 561 ms, e il time to first byte mediano da 1.145 ms a 676 ms.
+- **Un terzo di codice in meno.** La [#600](https://github.com/saasyland/saasyland.com/pull/600) ha tolto dal Worker deployato le pagine prerenderizzate del changelog, da 35,3 MB a 24,0 MB di JavaScript. Le risposte che incontravano un nuovo isolate sono rimaste altrettanto frequenti e altrettanto lente, da 0,9 a 1,8 secondi: a quella dimensione, il tempo di un nuovo isolate non seguiva la dimensione del Worker. Ora la build fallisce oltre <RepositoryFact name="workerMaxMebibytes" /> MiB di codice per proteggere la memoria di ogni isolate, non il suo avvio.
 
-La lezione vale per entrambe le piattaforme: la dimensione di ciò che viene caricato in un avvio a freddo è latenza, e merita un controllo nella CI. La nostra [guida a un SaaS su Workers](/blog/saas-on-cloudflare-workers-d1-kv-r2) spiega il metodo.
+La lezione vale per entrambe le piattaforme: il codice che il tuo entry point valuta in un avvio a freddo è latenza e merita un controllo nella CI, mentre un bundle più piccolo è più veloce solo quando una misura su un deploy reale lo dimostra. La nostra [guida a un SaaS su Workers](/blog/saas-on-cloudflare-workers-d1-kv-r2) spiega il metodo.
 
 ### Time to first byte: isolate all’edge contro funzioni regionali
 
@@ -503,7 +504,7 @@ Questi sono i numeri che il repository documenta, ciascuno misurato su Cloudflar
 
 Il clic sulla documentazione è diventato più veloce perché ora l’header precarica le sue pagine appena la pagina sullo schermo è inattiva, quindi un nuovo isolate parte prima del clic anziché dopo. Lighthouse sulla landing page, su una build di produzione locale dietro un proxy HTTP/2, dà un Largest Contentful Paint mediano di 1.538 ms con il profilo mobile e di 728 ms su desktop, su 13 esecuzioni; questi numeri descrivono la pagina, non la piattaforma, perché vengono da un server locale.
 
-Nessuno di questi numeri confronta lo stesso codice su entrambe le piattaforme. Il sito ha cambiato framework quando ha cambiato host, quindi i suoi numeri dell’epoca Vercel non direbbero nulla su Vercel. Ciò che mostrano è che su Workers la dimensione del codice caricato in un avvio a freddo ha deciso i nostri tempi al primo byte più di qualsiasi altra cosa abbiamo cambiato.
+Nessuno di questi numeri confronta lo stesso codice su entrambe le piattaforme. Il sito ha cambiato framework quando ha cambiato host, quindi i suoi numeri dell’epoca Vercel non direbbero nulla su Vercel. Ciò che mostrano è che su Workers conviene misurare gli avvii a freddo dopo ogni modifica a ciò che il Worker contiene: togliere i contenuti con la #239 è coinciso con primi byte più rapidi, mentre togliere un altro terzo del codice con la #600 non li ha cambiati.
 
 ## Scalabilità: cosa succede quando crescono traffico e dati
 
@@ -712,7 +713,7 @@ D1 limita un database a 10 GB su Workers Paid, una query a 30 secondi e 100 para
 
 ### 128 MB, e un bundle che si carica a ogni avvio a freddo
 
-Un isolate ha 128 MB di memoria, e il Worker deve avviarsi entro un secondo. Dal 4 settembre 2026 un Worker può arrivare a 64 MiB non compressi su ogni piano, contro i precedenti 3 MB compressi su Free e 10 MB su Paid, ma «bundle più grandi e codice di inizializzazione costoso nello scope globale aumentano il tempo di avvio», quindi il limite che incontri in pratica è la latenza, molto prima del limite di dimensione.
+Un isolate ha 128 MB di memoria, e il Worker deve avviarsi entro un secondo. Dal 4 settembre 2026 un Worker può arrivare a 64 MiB non compressi su ogni piano, contro i precedenti 3 MB compressi su Free e 10 MB su Paid, ma «bundle più grandi e codice di inizializzazione costoso nello scope globale aumentano il tempo di avvio». Su saasyland.com il limite che contava in pratica era la memoria, non il tempo di avvio: un nuovo isolate carica il sorgente di ogni modulo nei suoi 128 MB, quindi la build fallisce oltre <RepositoryFact name="workerMaxMebibytes" /> MiB di codice, molto prima del limite di dimensione, mentre un terzo di codice in meno non ha cambiato gli avvii a freddo.
 
 ### Il debugging in produzione
 

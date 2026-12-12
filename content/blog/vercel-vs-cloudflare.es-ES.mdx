@@ -433,12 +433,13 @@ El rendimiento en las dos plataformas depende sobre todo de la geografía y de q
 
 **Cloudflare** arranca isolates rápido y a menudo. Un isolate «puede arrancar unas cien veces más rápido que un proceso de Node», y Cloudflare informó en septiembre de 2025 de que, después de cambiar cómo se enrutan las peticiones hacia los isolates calientes, «en el tráfico de empresa, nuestra tasa de peticiones en caliente subió del 99,9 % al 99,99 %». Un isolate nuevo aún tiene que cargar todo tu Worker dentro del límite de arranque de un segundo, y «los bundles más grandes y el código de inicialización costoso en el ámbito global aumentan el tiempo de arranque». En un sitio con un tráfico modesto, muchas peticiones se encuentran con un isolate nuevo.
 
-En cualquiera de las dos plataformas, un arranque en frío cuesta lo que cuesta cargar tu código. saasyland.com ha comprobado dos veces hasta qué punto importa:
+En cualquiera de las dos plataformas, un arranque en frío cuesta lo que cuesta cargar tu código. saasyland.com ha medido tres cambios en lo que carga su Worker:
 
 - **Una sola importación estática** del nombre de una cabecera desde un módulo que también importaba el cliente de Polar metía unos 1,4 MB del SDK en cada arranque en frío, y el primer byte de la página de inicio tardaba hasta 1,4 segundos. El build sigue ahora las importaciones estáticas de la entrada del Worker y falla cuando llegan al SDK de Polar, a Drizzle o a Resend, como recoge la [convención de rendimiento](/docs/conventions/performance).
 - **El contenido dentro del Worker.** Antes de [#239](https://github.com/saasyland/saasyland.com/pull/239), el Worker empaquetaba la documentación y el blog compilados. Pasarlos a archivos estáticos llevó la subida de 30.115 KiB a 13.465 KiB, la mediana de la espera antes de que arrancara el handler en un isolate nuevo, de 934 ms a 561 ms, y la mediana del tiempo hasta el primer byte, de 1.145 ms a 676 ms, en el despliegue de preview.
+- **Un tercio menos de código.** [#600](https://github.com/saasyland/saasyland.com/pull/600) sacó del Worker desplegado las páginas prerenderizadas del changelog, de 35,3 MB a 24,0 MB de JavaScript. Las respuestas que encontraban un isolate nuevo siguieron siendo igual de frecuentes e igual de lentas, de 0,9 a 1,8 segundos: a ese tamaño, el tiempo que tardaba un isolate nuevo no seguía el tamaño del Worker. El build falla ahora por encima de <RepositoryFact name="workerMaxMebibytes" /> MiB de código para proteger la memoria de cada isolate, no su arranque.
 
-La lección vale para las dos plataformas: el tamaño de lo que se carga en un arranque en frío es latencia, y merece una comprobación en la CI. Nuestra [guía de un SaaS en Workers](/blog/saas-on-cloudflare-workers-d1-kv-r2) explica el método.
+La lección vale para las dos plataformas: el código que tu entrada evalúa en un arranque en frío es latencia y merece una comprobación en la CI, mientras que un bundle más pequeño solo es más rápido cuando una medición en un despliegue real lo demuestra. Nuestra [guía de un SaaS en Workers](/blog/saas-on-cloudflare-workers-d1-kv-r2) explica el método.
 
 ### Tiempo hasta el primer byte: isolates en el edge frente a funciones regionales
 
@@ -505,7 +506,7 @@ Estas son las cifras que documenta el repositorio, cada una medida en Cloudflare
 
 El clic en Documentación se aceleró porque la cabecera precarga ahora sus páginas en cuanto la página en pantalla queda inactiva, así que un isolate nuevo arranca antes del clic y no después. Lighthouse en la página de inicio, sobre un build de producción local detrás de un proxy HTTP/2, da una mediana de Largest Contentful Paint de 1.538 ms con el perfil móvil y de 728 ms en escritorio en 13 ejecuciones; esas cifras describen la página, no la plataforma, porque salen de un servidor local.
 
-Ninguna de ellas compara el mismo código en las dos plataformas. El sitio cambió de framework al cambiar de host, así que sus cifras de la época de Vercel no dirían nada de Vercel. Lo que sí muestran es que, en Workers, el tamaño del código que se carga en un arranque en frío determinó nuestros tiempos hasta el primer byte más que ninguna otra cosa que cambiamos.
+Ninguna de ellas compara el mismo código en las dos plataformas. El sitio cambió de framework al cambiar de host, así que sus cifras de la época de Vercel no dirían nada de Vercel. Lo que sí muestran es que, en Workers, merece la pena medir los arranques en frío después de cada cambio en lo que contiene el Worker: sacar el contenido en #239 vino con primeros bytes más rápidos, mientras que sacar otro tercio del código en #600 no los cambió.
 
 ## Escalado: qué pasa cuando crecen el tráfico y los datos
 
@@ -714,7 +715,7 @@ D1 limita una base de datos a 10 GB en Workers Paid, una consulta a 30 segundos 
 
 ### 128 MB, y un bundle que se carga en cada arranque en frío
 
-Un isolate tiene 128 MB de memoria, y el Worker tiene que arrancar en un segundo. Desde el 4 de septiembre de 2026, un Worker puede ocupar 64 MiB sin comprimir en todos los planes, frente a los 3 MB comprimidos de antes en Free y los 10 MB en Paid, pero «los bundles más grandes y el código de inicialización costoso en el ámbito global aumentan el tiempo de arranque», así que el límite con el que te encuentras en la práctica es la latencia, mucho antes que el límite de tamaño.
+Un isolate tiene 128 MB de memoria, y el Worker tiene que arrancar en un segundo. Desde el 4 de septiembre de 2026, un Worker puede ocupar 64 MiB sin comprimir en todos los planes, frente a los 3 MB comprimidos de antes en Free y los 10 MB en Paid, pero «los bundles más grandes y el código de inicialización costoso en el ámbito global aumentan el tiempo de arranque». En saasyland.com, el límite que importó en la práctica fue la memoria, no el tiempo de arranque: un isolate nuevo carga en sus 128 MB el código fuente de todos los módulos, así que el build falla por encima de <RepositoryFact name="workerMaxMebibytes" /> MiB de código, mucho antes que el límite de tamaño, mientras que un tercio menos de código no cambió los arranques en frío.
 
 ### Depurar en producción
 

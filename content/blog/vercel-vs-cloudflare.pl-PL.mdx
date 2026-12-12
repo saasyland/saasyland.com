@@ -429,12 +429,13 @@ Wydajność na obu platformach to głównie geografia i rozgrzanie: jak daleko �
 
 **Cloudflare** uruchamia izolaty szybko i często. Izolat „can start around a hundred times faster than a Node process”, a Cloudflare podał we wrześniu 2025, że po zmianie sposobu kierowania żądań do rozgrzanych izolatów „for enterprise traffic, our warm request rate increased from 99.9% to 99.99%”. Nowy izolat i tak musi załadować całego Twojego Workera w ramach jednosekundowego limitu startu, a „larger bundles and expensive initialization code in global scope increase startup time”. W serwisie z umiarkowanym ruchem wiele żądań trafia na nowy izolat.
 
-Na każdej z platform zimny start kosztuje tyle, ile kosztuje załadowanie Twojego kodu. saasyland.com dwa razy przekonał się, jak bardzo to ma znaczenie:
+Na każdej z platform zimny start kosztuje tyle, ile kosztuje załadowanie Twojego kodu. saasyland.com zmierzył trzy zmiany tego, co ładuje jego Worker:
 
 - **Jeden statyczny import** nazwy nagłówka z modułu, który importował też klienta Polara, wciągał około 1,4 MB SDK do każdego zimnego startu, a pierwszy bajt strony głównej przychodził nawet po 1,4 sekundy. Build śledzi teraz statyczne importy punktu wejścia Workera i kończy się błędem, gdy docierają one do SDK Polara, Drizzle albo Resend, co odnotowuje [konwencja wydajności](/docs/conventions/performance).
 - **Treść w Workerze.** Przed [#239](https://github.com/saasyland/saasyland.com/pull/239) Worker zawierał w bundlu skompilowaną dokumentację i blog. Przeniesienie ich do plików statycznych zmniejszyło we wdrożeniu podglądowym przesyłany pakiet z 30 115 KiB do 13 465 KiB, medianę oczekiwania na uruchomienie handlera na nowym izolacie z 934 ms do 561 ms, a medianę czasu do pierwszego bajtu z 1145 ms do 676 ms.
+- **O jedną trzecią mniej kodu.** [#600](https://github.com/saasyland/saasyland.com/pull/600) usunął z wdrażanego Workera prerenderowane strony listy zmian, z 35,3 MB do 24,0 MB JavaScriptu. Odpowiedzi, które trafiły na nowy izolat, były równie częste i równie wolne, od 0,9 do 1,8 sekundy: przy tym rozmiarze czas nowego izolatu nie zależał od rozmiaru Workera. Build jest teraz przerywany powyżej <RepositoryFact name="workerMaxMebibytes" /> MiB kodu, żeby chronić pamięć każdego izolatu, a nie jego start.
 
-Ta lekcja dotyczy obu platform: rozmiar tego, co ładuje się przy zimnym starcie, to opóźnienie i warto to sprawdzać w CI. Nasz [przewodnik po SaaS-ie na Workers](/blog/saas-on-cloudflare-workers-d1-kv-r2) opisuje metodę.
+Ta lekcja dotyczy obu platform: kod, który Twój punkt wejścia wykonuje przy zimnym starcie, to opóźnienie i warto go sprawdzać w CI, a mniejszy bundle jest szybszy dopiero wtedy, gdy pokaże to pomiar na prawdziwym wdrożeniu. Nasz [przewodnik po SaaS-ie na Workers](/blog/saas-on-cloudflare-workers-d1-kv-r2) opisuje metodę.
 
 ### Czas do pierwszego bajtu: izolaty na brzegu sieci kontra funkcje regionalne
 
@@ -501,7 +502,7 @@ Oto liczby, które dokumentuje repozytorium, każda zmierzona na Cloudflare i po
 
 Kliknięcie w dokumentację przyspieszyło, bo nagłówek wstępnie ładuje teraz jej strony, gdy strona na ekranie jest bezczynna, więc nowy izolat startuje przed kliknięciem, a nie po nim. Lighthouse na stronie głównej, na lokalnym buildzie produkcyjnym za proxy HTTP/2, daje z 13 przebiegów medianę Largest Contentful Paint 1538 ms w profilu mobilnym i 728 ms na desktopie; te liczby opisują stronę, a nie platformę, bo pochodzą z lokalnego serwera.
 
-Żadna z nich nie porównuje tego samego kodu na obu platformach. Serwis zmienił framework razem z hostingiem, więc jego liczby z czasów Vercela nic by nie mówiły o samym Vercelu. Pokazują natomiast, że w Workers o naszych czasach do pierwszego bajtu bardziej niż cokolwiek innego, co zmienialiśmy, decydował rozmiar kodu ładowanego przy zimnym starcie.
+Żadna z nich nie porównuje tego samego kodu na obu platformach. Serwis zmienił framework razem z hostingiem, więc jego liczby z czasów Vercela nic by nie mówiły o samym Vercelu. Pokazują natomiast, że w Workers zimne starty warto mierzyć po każdej zmianie tego, co zawiera Worker: usunięciu treści w #239 towarzyszyły szybsze pierwsze bajty, a usunięcie kolejnej jednej trzeciej kodu w #600 ich nie zmieniło.
 
 ## Skalowanie: co się dzieje, gdy rosną ruch i dane
 
@@ -710,7 +711,7 @@ D1 ogranicza bazę danych do 10 GB w Workers Paid, zapytanie do 30 sekund i 100 
 
 ### 128 MB i bundle, który ładuje się przy każdym zimnym starcie
 
-Izolat ma 128 MB pamięci, a Worker musi wystartować w ciągu jednej sekundy. Od 4 września 2026 Worker może mieć 64 MiB bez kompresji w każdym planie, wobec wcześniejszych 3 MB po kompresji we Free i 10 MB w Paid, ale „larger bundles and expensive initialization code in global scope increase startup time”, więc limitem, na który w praktyce trafiasz, jest opóźnienie, na długo przed limitem rozmiaru.
+Izolat ma 128 MB pamięci, a Worker musi wystartować w ciągu jednej sekundy. Od 4 września 2026 Worker może mieć 64 MiB bez kompresji w każdym planie, wobec wcześniejszych 3 MB po kompresji we Free i 10 MB w Paid, ale „larger bundles and expensive initialization code in global scope increase startup time”. W saasyland.com w praktyce liczył się limit pamięci, a nie czas startu: nowy izolat wczytuje kod źródłowy każdego modułu do swoich 128 MB, więc build jest przerywany powyżej <RepositoryFact name="workerMaxMebibytes" /> MiB kodu, na długo przed limitem rozmiaru, a o jedną trzecią mniej kodu nie zmieniło zimnych startów.
 
 ### Debugowanie produkcji
 

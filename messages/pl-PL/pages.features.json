@@ -23,7 +23,7 @@
     "dashboard": "Przychód w każdej walucie po zwrotach i nowe rejestracje w wybranym okresie, obok liczników prowadzących do ich list. Ta strona pokazuje też licencje według pakietu i postępy w kursach.",
     "users": "Wyszukuj, twórz, edytuj, blokuj i usuwaj użytkowników, resetuj hasła i wylogowuj ich sesje.",
     "impersonation": "Otwórz aplikację jako użytkownik, aby zobaczyć to, co on widzi; baner pozostaje, dopóki nie zakończysz.",
-    "dataGrid": "Każda tabela w panelu administracyjnym to ten sam komponent, z wyszukiwaniem, sortowaniem, zaznaczaniem i menu akcji w każdym wierszu.",
+    "dataGrid": "Każda tabela w panelu administracyjnym to ten sam komponent, z wyszukiwaniem i sortowaniem, a tam, gdzie tabela tego potrzebuje, także z zaznaczaniem i akcjami w wierszach.",
     "orders": "Przeszukuj, filtruj i eksportuj zamówienia, otwieraj każde z nich i sprawdzaj, co kupił każdy klient.",
     "commandPalette": "⌘K lub Ctrl+K przeszukuje naraz strony panelu administracyjnego, użytkowników i zamówienia, z szybkimi akcjami i ostatnio otwartymi pozycjami.",
     "products": "Twórz, edytuj, archiwizuj i przywracaj produkty w Polarze z panelu administracyjnego.",

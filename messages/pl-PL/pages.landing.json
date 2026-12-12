@@ -116,7 +116,7 @@
     "items": {
       "reactprojects": {
         "kind": "Platforma kursowa",
-        "body": "Platforma kursowa z {reactprojectsBuilds, number} projektami w Reakcie gotowymi do wdrożenia, każdy z pełnym kodem źródłowym i nagraniem każdego etapu, działająca na tym samym stacku co SaaSy Land. Lista oczekujących dostanie dostęp w dniu premiery.",
+        "body": "Platforma kursowa z {reactprojectsBuilds, number} projektami w Reakcie gotowymi do wdrożenia, każdy z pełnym kodem źródłowym i nagraniem każdego etapu, działająca na tym samym stacku co SaaSy Land.",
         "modules": "logowanie · płatności · treści · panel · e-mail"
       },
       "angularprojects": {

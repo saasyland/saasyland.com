@@ -885,7 +885,7 @@ export const LICENSE_FLOWS = [
     id: "cli-init-project",
     outcome: "The published CLI's init, with an activated licence, downloads the bundle for the chosen answers and writes the project",
     reason:
-      "The published CLI asks for the bundle of its own release, downloads it from the https address the API contract requires and accepts it only when its digest matches the one the release pinned, while the browser suite's Worker serves plain http and holds only a fixture bundle; the journey stops at the licence commands.",
+      "The published CLI asks for the bundle of its own release, downloads it from the https address the API contract requires and accepts it only when its digest matches the one the release pinned, while the browser suite's Worker serves plain http and holds only a fixture bundle; the journey stops at the licence commands. After each production deploy, scripts/verify-cli-journey.ts runs the published CLI's init --dry-run with a test licence against saasyland.com, which downloads and checks that bundle and plans the project without writing it.",
     status: FLOW_STATUS.MISSING,
   },
 ] as const satisfies readonly Flow[]

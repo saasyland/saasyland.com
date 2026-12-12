@@ -18,7 +18,7 @@ metaTitle: "Słowniczek pojęć używanych w dokumentacji"
 - **Trasa strony:** trasa, która renderuje stronę i deklaruje jedną stałą `NAMESPACE`.
 - **Prerendering:** renderowanie stron publicznych do HTML w czasie builda, dzięki czemu Worker może serwować je jako zasoby statyczne.
 - **Opcje zapytania:** obiekt `queryOptions` eksportowany obok funkcji serwerowej, która odczytuje dane. Współdzielą go loadery i komponenty.
-- **Główne przestrzenie nazw:** `common`, `components.*` i `errors*`, wstępnie ładowane dla każdej strony.
+- **Główne przestrzenie nazw:** `common`, `components.*`, `errors*` oraz etykiety funkcji `navigation.*` i `dashboard.*`, wstępnie ładowane dla każdej strony.
 - **Funkcja serwerowa:** operacja RPC z typami, utworzona przez `createServerFn`, która zawsze działa na serwerze.
 - **Przypadek użycia:** jedna operacja na tabeli modułu, zapisana w `use-cases/<verb>-<noun>.ts`.
 - **Środowisko Wranglera:** jedno ze środowisk `development`, `preview`, `production` lub `test` w `wrangler.jsonc`, każde z własnymi bindingami i sekretami.

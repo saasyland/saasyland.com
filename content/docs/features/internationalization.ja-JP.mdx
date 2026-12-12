@@ -22,7 +22,7 @@ metaTitle: "国際化とロケール：URL とメッセージ"
 
 メッセージは `messages/<locale>/<namespace>.json` で、ファイル名が名前空間です。例: `pages.admin.users`、`components.custom.footer`、`emails.verify-email`、`auth.validations`、`common`。ページの名前空間にはすべて `metadata.title` と `metadata.description` があります。
 
-- ルート名前空間（`common`、`components.*`、`errors*`）はルートの `beforeLoad` でプリロードされます。
+- ルート名前空間（`common`、`components.*`、`errors*`、および機能の `navigation.*` と `dashboard.*` のラベル）はルートの `beforeLoad` でプリロードされます。
 - レイアウトは `NAMESPACES` を、ページは `NAMESPACE` を宣言します。どちらも `staticData.namespaces` に入り、ローダーがプリロードします。
 
 ```ts

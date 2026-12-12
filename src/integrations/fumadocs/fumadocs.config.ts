@@ -1,11 +1,22 @@
-import { defineCollections, defineConfig, defineDocs } from "fumadocs-mdx/config"
+import { remarkSteps } from "fumadocs-core/mdx-plugins/remark-steps"
+import { applyMdxPreset, defineCollections, defineConfig, defineDocs } from "fumadocs-mdx/config"
 
 import { changelogEntries } from "./fumadocs.changelog"
 import { blogSchema, docsSchema } from "./fumadocs.schema"
 
+const MDX_OPTIONS = {
+  rehypeCodeOptions: {
+    colorReplacements: {
+      "github-dark": { "#6a737d": "#78828c" },
+      "github-light": { "#e36209": "#c55300" },
+    },
+    themes: { dark: "github-dark", light: "github-light" },
+  },
+}
+
 export const docs = defineDocs({
   dir: "./content/docs",
-  docs: { async: true, schema: docsSchema },
+  docs: { async: true, mdxOptions: applyMdxPreset({ ...MDX_OPTIONS, remarkPlugins: [remarkSteps] }), schema: docsSchema },
 })
 
 export const blog = defineCollections({
@@ -16,14 +27,6 @@ export const blog = defineCollections({
 })
 
 export default defineConfig({
-  mdxOptions: {
-    rehypeCodeOptions: {
-      colorReplacements: {
-        "github-dark": { "#6a737d": "#78828c" },
-        "github-light": { "#e36209": "#c55300" },
-      },
-      themes: { dark: "github-dark", light: "github-light" },
-    },
-  },
+  mdxOptions: MDX_OPTIONS,
   plugins: [changelogEntries],
 })

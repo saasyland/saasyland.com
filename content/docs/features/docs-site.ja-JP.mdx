@@ -11,6 +11,7 @@ metaDescription: "Fumadocs で content/docs の MDX ページから /docs サイ
 - 各フォルダーの `meta.<locale>.json` がセクションのタイトル、アイコン、ページの順序を決めます。アイコンは `fumadocs.icons.ts` の `DOCS_ICONS` のいずれかです。
 - `src/integrations/fumadocs/fumadocs.i18n.ts` は `dot` パーサー、既定言語かつフォールバックとしての `en-US`、`hideLocale: "always"` を使います。言語プレフィックスはアプリ自身が処理するためです。
 - `bun run content` は `fumadocs.config.ts` から `.source` を生成します。
+- `## 1. Clone the repository` のように番号の付いたドキュメントの見出しはステップになります。`fumadocs.config.ts` はドキュメントのコレクションに Fumadocs の `remarkSteps` を渡し、番号付きの見出しと次の見出しまでの内容を `fd-steps` リストの中の `fd-step` にまとめ、レール上の CSS カウンターでステップに番号を振り、見出しのテキストと id から番号を取り除きます。目次にはステップのタイトルが表示され、前にステップを追加してもアンカーは変わりません。検索インデックス（`fumadocs.indexes.ts`）も同じプラグインを使うので、検索結果はステップの id にリンクします。ブログ記事の番号付き見出しは書かれたとおりのままです。
 
 ## ルート
 

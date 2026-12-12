@@ -1,3 +1,6 @@
+import { rehypeCode } from "fumadocs-core/mdx-plugins/rehype-code"
+import { remarkHeading } from "fumadocs-core/mdx-plugins/remark-heading"
+import { remarkSteps } from "fumadocs-core/mdx-plugins/remark-steps"
 import { describe, expect, it } from "vite-plus/test"
 
 import { changelogEntries } from "~/src/integrations/fumadocs/fumadocs.changelog"
@@ -33,6 +36,20 @@ describe("MDX options", () => {
         themes: { dark: "github-dark", light: "github-light" },
       },
     })
+  })
+})
+
+describe("docs MDX options", () => {
+  it("turns the numbered headings of a docs page into steps and highlights its code like a blog post", async () => {
+    const { mdxOptions } = docs.docs
+    if (typeof mdxOptions !== "function") {
+      throw new TypeError("Missing docs MDX options")
+    }
+    const { rehypePlugins, remarkPlugins } = await mdxOptions("bundler")
+    const plugins = (remarkPlugins ?? []).map((plugin) => (Array.isArray(plugin) ? plugin[0] : plugin))
+
+    expect(plugins.indexOf(remarkSteps)).toBeGreaterThan(plugins.indexOf(remarkHeading))
+    expect(rehypePlugins).toContainEqual([rehypeCode, expect.objectContaining({ themes: { dark: "github-dark", light: "github-light" } })])
   })
 })
 

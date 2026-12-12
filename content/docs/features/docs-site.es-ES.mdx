@@ -11,6 +11,7 @@ metaTitle: "Sitio de documentación con Fumadocs y MDX"
 - `meta.<locale>.json` en cada carpeta define el título de la sección, su icono y el orden de las páginas. El icono es uno de los de `DOCS_ICONS` en `fumadocs.icons.ts`.
 - `src/integrations/fumadocs/fumadocs.i18n.ts` usa el analizador `dot`, `en-US` como idioma predeterminado y de reserva, y `hideLocale: "always"`, porque la aplicación gestiona el prefijo de idioma por su cuenta.
 - `bun run content` genera `.source` a partir de `fumadocs.config.ts`.
+- Un encabezado de la documentación numerado como `## 1. Clone the repository` es un paso: `fumadocs.config.ts` da a la colección de la documentación el `remarkSteps` de Fumadocs, que envuelve cada encabezado numerado y el contenido hasta el siguiente en un `fd-step` dentro de una lista `fd-steps`, numera los pasos con un contador CSS sobre un riel y quita el número del texto y del id del encabezado. La tabla de contenidos muestra el título del paso, y su ancla no cambia cuando se añade un paso antes. El índice de búsqueda (`fumadocs.indexes.ts`) usa el mismo plugin, así que un resultado enlaza con el id del paso. Las entradas del blog conservan sus encabezados numerados tal como están escritos.
 
 ## Rutas
 

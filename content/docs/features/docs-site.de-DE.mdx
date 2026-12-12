@@ -11,6 +11,7 @@ metaTitle: "Dokumentationsseite mit Fumadocs und MDX"
 - `meta.<locale>.json` legt in jedem Ordner den Abschnittstitel, das Icon und die Seitenreihenfolge fest. Das Icon ist eines der `DOCS_ICONS` in `fumadocs.icons.ts`.
 - `src/integrations/fumadocs/fumadocs.i18n.ts` verwendet den Parser `dot`, `en-US` als Standard und Fallback sowie `hideLocale: "always"`, weil die App das Locale-Präfix selbst verwaltet.
 - `bun run content` erzeugt `.source` aus `fumadocs.config.ts`.
+- Eine nummerierte Docs-Überschrift wie `## 1. Clone the repository` ist ein Schritt: `fumadocs.config.ts` gibt der Docs-Sammlung das `remarkSteps` von Fumadocs. Es fasst jede nummerierte Überschrift mit dem Inhalt bis zur nächsten in einem `fd-step` innerhalb einer `fd-steps`-Liste zusammen, nummeriert die Schritte mit einem CSS-Zähler an einer Leiste und nimmt die Nummer aus Text und ID der Überschrift. Das Inhaltsverzeichnis zeigt den Titel des Schritts, und sein Anker bleibt gleich, wenn davor ein Schritt hinzukommt. Der Suchindex (`fumadocs.indexes.ts`) nutzt dasselbe Plugin, sodass ein Treffer auf die ID des Schritts verlinkt. Blogbeiträge behalten ihre nummerierten Überschriften, wie sie geschrieben sind.
 
 ## Routen
 

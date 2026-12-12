@@ -1,6 +1,7 @@
 import { getBreadcrumbItems } from "fumadocs-core/breadcrumb"
 import { frontmatter } from "fumadocs-core/content/md/frontmatter"
 import { getTableOfContents } from "fumadocs-core/content/toc"
+import { remarkSteps } from "fumadocs-core/mdx-plugins/remark-steps"
 import { structure } from "fumadocs-core/mdx-plugins/remark-structure"
 import type { Folder, Root } from "fumadocs-core/page-tree"
 import { createSearchAPI } from "fumadocs-core/search/server"
@@ -34,6 +35,7 @@ const SLUG_SEPARATOR = "/"
 const WORDS_PER_MINUTE = 220
 const PARENT_BREADCRUMB_INDEX = -1
 const MDX_PLUGINS = [remarkMdx]
+const DOCS_MDX_PLUGINS = [remarkMdx, remarkSteps]
 
 const sectionSchema = zod.string().optional()
 const breadcrumbsSchema = zod.array(zod.object({ name: zod.string(), url: zod.string() }))
@@ -235,7 +237,7 @@ const buildSearchIndex = async ({ locale, root, source }: { locale: SupportedLoc
       breadcrumbs: [...(breadcrumbs.get(page.url) ?? [])],
       description: page.data.description ?? "",
       id: page.url,
-      structuredData: structure(await listChangelogEntries({ cwd: root, path: page.path, source: page.data.content }), MDX_PLUGINS),
+      structuredData: structure(await listChangelogEntries({ cwd: root, path: page.path, source: page.data.content }), DOCS_MDX_PLUGINS),
       title: page.data.title,
       url: page.url,
     })),

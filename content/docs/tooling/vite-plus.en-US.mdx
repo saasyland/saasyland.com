@@ -35,7 +35,7 @@ Vite+ (`vite-plus`, command `vp`) bundles Vite, Vitest, oxlint and oxfmt behind 
 - `tanstackStart`: routing, code splitting and prerendering of public pages, filtered by `shouldPrerender` (`src/lib/prerender.ts`).
 - `@vitejs/plugin-react`.
 - `saasyland:zod-config-chunk` (`src/integrations/zod/zod.vite.ts`): in the client build, puts `src/integrations/zod/zod.config.ts` into zod's own chunk, so zod runs `jitless` before any chunk builds a schema and never probes for `eval` under the content security policy; see [Security and hardening](/docs/features/security).
-- `deployedWorker` (`scripts/deployed-worker.ts`): rebuilds the Worker after prerendering without the compiled docs and blog pages and without the landing and legal page translations; see [Cloudflare Workers](/docs/integrations/cloudflare-workers).
+- `deployedWorker` (`scripts/deployed-worker.ts`): rebuilds the Worker after prerendering without the compiled docs pages, changelog pages and blog posts and without the landing and legal page translations; see [Cloudflare Workers](/docs/integrations/cloudflare-workers).
 - `saasyland:polar-sdk-optional-peers`: marks the optional peer dependencies of `@polar-sh/sdk` that are not installed as external (`build.rolldownOptions.external`); see [Dependencies](/docs/conventions/dependencies).
 
 The dev server listens on <RepositoryFact name="devServerHost" /> and fails if the port is taken. `resolve.tsconfigPaths` provides the `~/` import alias. The same file holds the `fmt`, `lint`, `staged` and `test` sections; see [Lint and format](/docs/tooling/lint-format) and [Testing](/docs/tooling/testing).

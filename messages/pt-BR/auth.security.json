@@ -109,5 +109,12 @@
     "cancel": "Cancelar",
     "send": "Enviar o link por e-mail",
     "sent": "Enviamos um link de confirmação para {email}. Ele vale por {hours, plural, one {# hora} other {# horas}}."
+  },
+  "name": {
+    "title": "Nome",
+    "description": "O nome da sua conta, como o site o mostra e preenche no formulário de desistência.",
+    "label": "Seu nome",
+    "save": "Salvar",
+    "saved": "Nome salvo."
   }
 }

@@ -9,6 +9,7 @@ import { PreferencesCardPending } from "~/src/presentation/components/custom/pre
 import {
   DeleteAccountCardPending,
   EmailCardPending,
+  NameCardPending,
   SettingsTabsPending,
 } from "~/src/presentation/components/custom/settings/settings-pending"
 
@@ -53,6 +54,7 @@ export const AppSettingsPending = (): JSX.Element => (
       <SettingsTabsPending />
       <PreferencesCardPending />
       <NewsletterCardPending />
+      <NameCardPending />
       <EmailCardPending />
       <DeleteAccountCardPending />
     </div>

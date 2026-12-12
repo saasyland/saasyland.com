@@ -109,5 +109,12 @@
     "cancel": "Annuler",
     "send": "M’envoyer le lien par e-mail",
     "sent": "Nous avons envoyé un lien de confirmation à {email}. Il est valable {hours, plural, one {# heure} other {# heures}}."
+  },
+  "name": {
+    "title": "Nom",
+    "description": "Le nom de votre compte, tel que le site l’affiche et le reporte dans le formulaire de rétractation.",
+    "label": "Votre nom",
+    "save": "Enregistrer",
+    "saved": "Nom enregistré."
   }
 }

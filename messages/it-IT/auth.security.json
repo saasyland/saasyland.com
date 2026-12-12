@@ -109,5 +109,12 @@
     "cancel": "Annulla",
     "send": "Inviami il link via email",
     "sent": "Abbiamo inviato un link di conferma a {email}. È valido per {hours, plural, one {# ora} other {# ore}}."
+  },
+  "name": {
+    "title": "Nome",
+    "description": "Il nome del tuo account, come lo mostra il sito e lo inserisce nel modulo di recesso.",
+    "label": "Il tuo nome",
+    "save": "Salva",
+    "saved": "Nome salvato."
   }
 }

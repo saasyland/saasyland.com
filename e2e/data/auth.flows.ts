@@ -470,6 +470,18 @@ export const AUTH_FLOWS = [
   },
   {
     feature: FLOW_FEATURE.ACCOUNT,
+    id: "change-name",
+    outcome: "A user changes their name in Settings, and the sidebar shows the new name at once and after a reload",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "account-security.spec.ts",
+        title: "account security settings › changes the account's name, which the sidebar shows at once and keeps after a reload",
+      },
+    ],
+  },
+  {
+    feature: FLOW_FEATURE.ACCOUNT,
     id: "change-email",
     outcome: "A user changes their email address, confirms the change from the old address and verifies the new one",
     status: FLOW_STATUS.COVERED,

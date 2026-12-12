@@ -123,6 +123,10 @@ export const consumeRateLimit = async (input: RateLimitInput): Promise<RateLimit
   }
 }
 
+export const releaseRateLimit = async (key: string): Promise<void> => {
+  await db.delete(rateLimit).where(eq(rateLimit.key, key))
+}
+
 export const withinRateLimit = async (input: RateLimitInput): Promise<boolean> => {
   const { allowed } = await consumeRateLimit(input)
   return allowed

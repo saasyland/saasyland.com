@@ -169,4 +169,17 @@ export const PAYMENTS_FLOWS = [
       },
     ],
   },
+  {
+    feature: FLOW_FEATURE.ADMIN_PAYMENTS,
+    id: "admin-refund-once",
+    outcome:
+      "When the answer to a refund is lost on the way back, pressing Refund again in the same dialog sends the same request key, so Polar refunds the order once and the dialog closes",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "admin-refunds.spec.ts",
+        title: "a refund whose answer is lost on the way back is not made twice when the admin presses Refund again",
+      },
+    ],
+  },
 ] as const satisfies readonly Flow[]

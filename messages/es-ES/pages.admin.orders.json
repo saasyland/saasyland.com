@@ -121,7 +121,9 @@
       "validations": {
         "amountRange": "Introduce un importe mayor que cero y de hasta {max}.",
         "commentTooLong": "La nota no puede superar los {max, number} caracteres."
-      }
+      },
+      "inProgress": "Ya hay otro reembolso de este pedido en curso. Recarga el pedido para ver lo que Polar ha reembolsado.",
+      "refused": "Polar ha rechazado este reembolso. Recarga el pedido para ver lo que queda por reembolsar."
     },
     "disputes": {
       "title": "Disputas de pago",

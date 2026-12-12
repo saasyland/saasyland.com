@@ -12,6 +12,7 @@ import { POLAR_REFUND_REASON, POLAR_REFUND_REASONS } from "~/src/integrations/po
 import { fieldErrorMessage, isFieldInvalid, validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 
+import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { ORDER_QUERY_KEYS, ORDER_REFUND_COMMENT_MAX_LENGTH, ORDER_REFUND_VALIDATION } from "~/src/modules/order/order.constants"
 import type { Order } from "~/src/modules/order/order.types"
 import { orderZodSchemas } from "~/src/modules/order/order.zod"
@@ -54,15 +55,26 @@ const newRefund = (refundable: Order["money"]): RefundForm => ({
   reason: POLAR_REFUND_REASON.CUSTOMER_REQUEST,
 })
 
-const refundTerms = ({ amount, comment, reason }: RefundForm, orderId: string): Order["refundOrder"] => ({
+interface RefundRequest {
+  readonly idempotencyKey: string
+  readonly orderId: string
+}
+
+const refundTerms = ({ amount, comment, reason }: RefundForm, { idempotencyKey, orderId }: RefundRequest): Order["refundOrder"] => ({
   amount,
   ...(comment.trim() !== "" && { comment }),
+  idempotencyKey,
   orderId,
   reason,
 })
 
-const refundErrors = (value: RefundForm, { orderId, refundable }: RefundTarget): Record<string, string> => {
-  const issues = orderZodSchemas.refundOrder.safeParse(refundTerms(value, orderId)).error?.issues ?? []
+const REFUND_ERROR_MESSAGES: Readonly<Record<string, "inProgress" | "refused">> = {
+  [ERROR_CODES.CONFLICT]: "inProgress",
+  [ERROR_CODES.VALIDATION]: "refused",
+}
+
+const refundErrors = (value: RefundForm, { orderId, refundable }: RefundTarget, idempotencyKey: string): Record<string, string> => {
+  const issues = orderZodSchemas.refundOrder.safeParse(refundTerms(value, { idempotencyKey, orderId })).error?.issues ?? []
   const errors = Object.fromEntries(issues.map(({ message, path: [field] }) => [String(field), message]))
 
   if (errors["amount"] === undefined && value.amount > refundable.amount) {
@@ -183,11 +195,13 @@ const RefundOrderForm = ({ onRefunded, orderId, refundable }: RefundTarget & { r
   const id = useId()
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
+  const [idempotencyKey] = useState(() => crypto.randomUUID())
 
   const refund = useMutation({
     ...refundOrderMutation,
     onError: (error) => {
-      toast.error(errorMessage(error))
+      const refusal = REFUND_ERROR_MESSAGES[error.message]
+      toast.error(refusal === undefined ? errorMessage(error) : t(refusal))
     },
     onSuccess: async ({ amount }) => {
       await Promise.all([
@@ -203,9 +217,9 @@ const RefundOrderForm = ({ onRefunded, orderId, refundable }: RefundTarget & { r
     defaultValues: newRefund(refundable),
     listeners: { onBlur: validateOnBlur },
     onSubmit: ({ value }) => {
-      refund.mutate(refundTerms(value, orderId))
+      refund.mutate(refundTerms(value, { idempotencyKey, orderId }))
     },
-    validators: { onChange: ({ value }) => ({ fields: refundErrors(value, { orderId, refundable }) }) },
+    validators: { onChange: ({ value }) => ({ fields: refundErrors(value, { orderId, refundable }, idempotencyKey) }) },
   })
 
   return (

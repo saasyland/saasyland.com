@@ -121,7 +121,9 @@
       "validations": {
         "amountRange": "Inserisci un importo maggiore di zero e fino a {max}.",
         "commentTooLong": "La nota non può superare {max, number} caratteri."
-      }
+      },
+      "inProgress": "È già in corso un altro rimborso di questo ordine. Ricarica l’ordine per vedere cosa ha rimborsato Polar.",
+      "refused": "Polar ha rifiutato questo rimborso. Ricarica l’ordine per vedere quanto resta da rimborsare."
     },
     "disputes": {
       "title": "Contestazioni di pagamento",

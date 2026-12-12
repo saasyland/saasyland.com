@@ -922,4 +922,18 @@ export const LICENSE_FLOWS = [
       "The published CLI asks for the bundle of its own release, downloads it from the https address the API contract requires and accepts it only when its digest matches the one the release pinned, while the browser suite's Worker serves plain http and holds only a fixture bundle; the journey stops at the licence commands. After each production deploy, scripts/verify-cli-journey.ts runs the published CLI's init --dry-run with a test licence against saasyland.com, which downloads and checks that bundle and plans the project without writing it.",
     status: FLOW_STATUS.MISSING,
   },
+  {
+    feature: FLOW_FEATURE.AFTER_SALE,
+    id: "support-perks",
+    outcome:
+      "A Complete or Agency holder sees on /app and in the purchase confirmation how to claim priority support, and an Agency holder how to book the architecture call, by email to the support address with the subject the copy names",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "license.spec.ts",
+        title:
+          "a licence holder › an Agency holder finds how to claim priority support and book the architecture call on the overview and in the purchase email",
+      },
+    ],
+  },
 ] as const satisfies readonly Flow[]

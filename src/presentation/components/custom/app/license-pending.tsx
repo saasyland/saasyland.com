@@ -9,7 +9,7 @@ import { licenseSearchSchema } from "~/src/modules/license/license.zod"
 import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
 
 import { CLI_KEY_LINES, CLI_SETUP_LINES } from "~/src/data/cli"
-import { FEATURED_TIER, PRICING_TRUST_ITEMS } from "~/src/data/license"
+import { FEATURED_TIER, PRICING_TRUST_ITEMS, TIER_SUPPORT_PERKS } from "~/src/data/license"
 import { FEATURE_STATUS } from "~/src/data/navigation.constants"
 
 import { cn } from "~/src/lib/cn"
@@ -40,6 +40,7 @@ const usePendingLicenseView = () => {
     showsChosenTier: isBuying && search.tier !== undefined,
     showsLicense,
     showsUpgrade: search.checkoutId === undefined && hasActiveLicense && search.tier !== undefined,
+    supportPerks: search.checkoutId === undefined && hasActiveLicense ? TIER_SUPPORT_PERKS[license.tier] : [],
   }
 }
 
@@ -305,6 +306,24 @@ export const WithdrawalCardPending = (): JSX.Element => (
   </Card>
 )
 
+const SupportPerksPending = ({ perks }: Readonly<{ perks: readonly string[] }>): JSX.Element => (
+  <Card>
+    <CardHeader>
+      <Skeleton className="h-lh w-28 scale-y-70 text-base leading-snug" />
+      <Skeleton className="h-lh w-72 max-w-full scale-y-70 text-sm" />
+    </CardHeader>
+    <CardContent className="flex flex-col divide-y divide-border">
+      {perks.map((perk) => (
+        <div className="flex flex-col items-start gap-3 py-4 first:pt-0 last:pb-0" key={perk}>
+          <Skeleton className="h-lh w-36 scale-y-70 text-sm" />
+          <TextLines className="text-sm" />
+          <Skeleton className="h-7 w-40 rounded-md" />
+        </div>
+      ))}
+    </CardContent>
+  </Card>
+)
+
 export const LicenseOverviewPending = (): JSX.Element => {
   const view = usePendingLicenseView()
 
@@ -316,6 +335,7 @@ export const LicenseOverviewPending = (): JSX.Element => {
       {view.showsUpgrade && <UpgradeOfferPending />}
       {view.showsLicense && <LicenseStatusCardPending />}
       {view.hasActiveLicense && !view.isAwaitingPayment && <GetStartedPending />}
+      {view.supportPerks.length > 0 && <SupportPerksPending perks={view.supportPerks} />}
       {view.isBuying && <LicenseOfferPending hasChosenTier={view.showsChosenTier} />}
     </>
   )

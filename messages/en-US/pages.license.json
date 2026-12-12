@@ -130,5 +130,21 @@
   "keyDelayed": {
     "body": "Your key is taking longer than usual. Check again in a minute, and if it still has not arrived, email <mail>{email}</mail> and we will issue it by hand.",
     "retry": "Check again"
+  },
+  "supportPerks": {
+    "title": "Your support",
+    "description": "What your {tier} licence includes besides the CLI.",
+    "priority": {
+      "title": "Priority support",
+      "body": "Your licence includes priority support: write to <mail>{email}</mail> from the address you sign in with, and we answer within {days, plural, =1 {one business day} other {# business days}}.",
+      "action": "Email priority support",
+      "subject": "Priority support, {tier} licence"
+    },
+    "call": {
+      "title": "Architecture call",
+      "body": "Your licence includes one architecture call of {minutes, number} minutes: to book it, write to <mail>{email}</mail> with the subject “{subject}” and two or three times that suit you, and we reply with an invitation.",
+      "action": "Book the call",
+      "subject": "Architecture call, {tier} licence"
+    }
   }
 }

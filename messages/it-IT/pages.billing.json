@@ -44,21 +44,5 @@
       "paused": "In pausa",
       "trial_ended": "Prova terminata"
     }
-  },
-  "confirmation": {
-    "confirming": {
-      "title": "Pagamento ricevuto",
-      "body": "Polar sta confermando il tuo ordine. Ci vogliono pochi secondi e la pagina si aggiorna da sola."
-    },
-    "confirmed": {
-      "title": "Grazie per il tuo ordine",
-      "body": "Polar ha confermato il pagamento. Trovi l’ordine nell’elenco qui sotto."
-    },
-    "delayed": {
-      "title": "La conferma sta richiedendo più del solito",
-      "body": "Polar non ci ha ancora confermato il pagamento. Di solito bastano pochi secondi, quindi ricontrolla tra un minuto. Se l’ordine non è ancora comparso, scrivi a <mail>{email}</mail> indicando il riferimento del pagamento qui sotto.",
-      "reference": "Riferimento del pagamento:",
-      "retry": "Controlla di nuovo"
-    }
   }
 }

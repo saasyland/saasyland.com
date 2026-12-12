@@ -13,7 +13,6 @@ const PRODUCTS = Object.values(TEST_BILLING_PRODUCTS)
 const RECURRING_PRODUCTS = [TEST_BILLING_PRODUCTS.PLAN]
 
 const purchaseSchema = zod.object({
-  checkout: zod.uuid().optional(),
   customer: zod.string().min(1),
   product: zod.enum(PRODUCTS.map(({ id }) => id)),
 })
@@ -46,12 +45,12 @@ export const BILLING_TEST_WORKER = [
       if (!purchase.success) {
         return Response.json({ error: "A customer external ID and a billing test product are required" }, { status: HTTP_STATUS.BAD_REQUEST })
       }
-      const { checkout = null, customer, product: productId } = purchase.data
+      const { customer, product: productId } = purchase.data
       const { createPolarOrder } = await import("../../src/platform/testing/mocks/polar")
       const { polarCustomer, polarSubscription, signedPolarWebhook } = await import("../../src/platform/testing/lib/polar")
       const placed = createPolarOrder(
         { externalCustomerId: customer, productId },
-        { checkout_id: checkout, invoice_number: `TEST-${crypto.randomUUID().slice(0, 8).toUpperCase()}`, is_invoice_generated: true },
+        { invoice_number: `TEST-${crypto.randomUUID().slice(0, 8).toUpperCase()}`, is_invoice_generated: true },
       )
       const secret = env.POLAR_WEBHOOK_SECRET
       const subscriptions = RECURRING_PRODUCTS.filter(({ id }) => id === productId).map((product) =>

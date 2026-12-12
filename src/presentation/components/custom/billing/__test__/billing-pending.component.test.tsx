@@ -20,11 +20,8 @@ import { AppBillingPending } from "~/src/presentation/components/custom/billing/
 
 import { routeTree } from "~/src/routeTree.gen"
 
-const CHECKOUT_ID = "4b1f1a63-6d4e-4c3f-9d8e-2f6a0b7c9d10"
-
 const SELECTORS = {
   CARD: "[data-slot=card]",
-  CONFIRMATION: ".size-11.rounded-full",
   INVOICE: String.raw`.h-7.w-20`,
   MANAGE: String.raw`.h-7.w-32`,
   ROW: String.raw`.divide-y > div`,
@@ -85,7 +82,6 @@ describe("billing skeleton", () => {
     expect(container.querySelectorAll(SELECTORS.CARD)).toHaveLength(1)
     expect(container.querySelectorAll(SELECTORS.ROW)).toHaveLength(0)
     expect(container.querySelector(SELECTORS.MANAGE)).toBeNull()
-    expect(container.querySelector(SELECTORS.CONFIRMATION)).toBeNull()
   })
 
   it("mirrors the orders and subscriptions already loaded, with the portal button and an invoice button per order", () => {
@@ -95,11 +91,5 @@ describe("billing skeleton", () => {
     expect(container.querySelectorAll(SELECTORS.ROW)).toHaveLength(3)
     expect(container.querySelectorAll(SELECTORS.INVOICE)).toHaveLength(2)
     expect(container.querySelector(SELECTORS.MANAGE)).not.toBeNull()
-  })
-
-  it("adds the confirmation panel on the way back from a checkout", () => {
-    const container = renderAt(<AppBillingPending />, `/app/billing?checkoutId=${CHECKOUT_ID}`, { orders: ["a"], subscriptions: [] })
-
-    expect(container.querySelector(SELECTORS.CONFIRMATION)).not.toBeNull()
   })
 })

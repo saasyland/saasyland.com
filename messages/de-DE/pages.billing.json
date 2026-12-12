@@ -44,21 +44,5 @@
       "paused": "Pausiert",
       "trial_ended": "Testphase beendet"
     }
-  },
-  "confirmation": {
-    "confirming": {
-      "title": "Zahlung eingegangen",
-      "body": "Polar bestätigt deine Bestellung. Das dauert ein paar Sekunden, die Seite aktualisiert sich von selbst."
-    },
-    "confirmed": {
-      "title": "Danke für deine Bestellung",
-      "body": "Polar hat deine Zahlung bestätigt. Deine Bestellung steht in der Liste unten."
-    },
-    "delayed": {
-      "title": "Die Bestätigung dauert länger als üblich",
-      "body": "Polar hat uns deine Zahlung noch nicht bestätigt. Das dauert normalerweise nur Sekunden, prüfe es also in einer Minute noch einmal. Fehlt deine Bestellung dann immer noch, schreib an <mail>{email}</mail> und nenne die Checkout-Referenz unten.",
-      "reference": "Checkout-Referenz:",
-      "retry": "Erneut prüfen"
-    }
   }
 }

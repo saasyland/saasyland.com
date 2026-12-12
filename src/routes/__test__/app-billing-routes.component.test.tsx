@@ -35,8 +35,7 @@ import plPagesBillingMessages from "~/messages/pl-PL/pages.billing.json"
 import type { RouterContext } from "~/src/router"
 import { ROUTES } from "~/src/routes"
 
-const { confirmation, orders: ordersCopy, subscriptions: subscriptionsCopy } = pagesBillingMessages
-const CHECKOUT_ID = "4b1f1a63-6d4e-4c3f-9d8e-2f6a0b7c9d10"
+const { orders: ordersCopy, subscriptions: subscriptionsCopy } = pagesBillingMessages
 const INVOICE_URL = "#invoice"
 const PORTAL_URL = "#polar-portal"
 
@@ -379,36 +378,5 @@ describe("managing billing in Polar's customer portal", () => {
     expect(await screen.findByRole("heading", { level: 2, name: ordersCopy.title })).toBeVisible()
     expect(screen.queryByRole("button", { name: pagesBillingMessages.manage })).toBeNull()
     expect(screen.getByRole("button", { name: "Invoice SAASY-0001" })).toBeEnabled()
-  })
-})
-
-describe("coming back from a checkout", () => {
-  it("thanks the buyer once the copies hold the paid order of the checkout", async () => {
-    ordersMock.mockResolvedValue({ orders: [orderOf({ checkoutId: CHECKOUT_ID })] })
-    await renderBilling(`${ROUTES.APP.BILLING}?checkoutId=${CHECKOUT_ID}`)
-
-    expect(await screen.findByRole("heading", { name: confirmation.confirmed.title })).toBeVisible()
-    expect(screen.getByRole("status")).toHaveTextContent(confirmation.confirmed.body)
-  })
-
-  it("says Polar is confirming while the checkout's order is missing or unpaid", async () => {
-    ordersMock.mockResolvedValue({ orders: [orderOf({ checkoutId: CHECKOUT_ID, status: POLAR_ORDER_STATUS.PENDING }), STARTER] })
-    await renderBilling(`${ROUTES.APP.BILLING}?checkoutId=${CHECKOUT_ID}`)
-
-    expect(await screen.findByRole("heading", { name: confirmation.confirming.title })).toBeVisible()
-    expect(screen.queryByRole("heading", { name: confirmation.confirmed.title })).toBeNull()
-  })
-
-  it("keeps only the checkout ID of the address Polar sends the buyer back to", async () => {
-    const { router } = await renderBilling(`${ROUTES.APP.BILLING}?checkoutId=${CHECKOUT_ID}&customer_session_token=secret`)
-
-    expect(router.state.location.search).toEqual({ checkoutId: CHECKOUT_ID })
-  })
-
-  it("ignores a checkout ID that is not one", async () => {
-    await renderBilling(`${ROUTES.APP.BILLING}?checkoutId=not-a-checkout`)
-
-    expect(await screen.findByRole("heading", { level: 1, name: pagesBillingMessages.metadata.title })).toBeVisible()
-    expect(screen.queryByRole("status")).toBeNull()
   })
 })

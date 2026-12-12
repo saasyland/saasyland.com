@@ -40,6 +40,7 @@ const fetchHandler = vi.hoisted(() => vi.fn<(request: Request, options: { contex
 
 const rewriteHandlers = vi.hoisted(() => vi.fn<(selector: string, handlers: HTMLRewriterElementContentHandlers) => void>())
 const transformPage = vi.hoisted(() => vi.fn<(page: Response) => Response>())
+const starCountRewrite = vi.hoisted(() => vi.fn((page: Response, _context: { locale: string }) => page))
 
 class TestHTMLRewriter {
   on(selector: string, handlers: HTMLRewriterElementContentHandlers): this {
@@ -53,6 +54,8 @@ class TestHTMLRewriter {
 }
 
 vi.mock("@tanstack/react-start/server-entry", () => ({ default: { fetch: fetchHandler } }))
+
+vi.mock(import("~/src/lib/github.rewrite"), () => ({ rewriteStarCount: starCountRewrite }))
 
 beforeEach(() => {
   vi.stubEnv("DEV", false)
@@ -551,6 +554,15 @@ it.each([
   expect(setAttribute.mock.calls.map(([name]) => name)).toStrictEqual([TIER_PRICE_SLOT.STAMP, PPP_ATTRIBUTE])
   expect(setInnerContent.mock.calls.map(([text]) => text.replaceAll(/\s/gu, " "))).toStrictEqual([price])
   expect(headersNamed(response, Object.keys(OTHER_SECURITY_HEADERS))).toStrictEqual(OTHER_SECURITY_HEADERS)
+})
+
+it("writes the star count into every document in the locale of the page", async () => {
+  vi.spyOn(env.ASSETS, "fetch").mockResolvedValueOnce(new Response("<html>Page</html>", { headers: { "Content-Type": "text/html" } }))
+  transformPage.mockImplementation((page) => page)
+
+  await worker.fetch(new Request("http://localhost/pl-PL/docs"), env)
+
+  expect(starCountRewrite.mock.calls.map(([, context]) => context.locale)).toStrictEqual(["pl-PL"])
 })
 
 it.each(["prerendered", "rendered"])(

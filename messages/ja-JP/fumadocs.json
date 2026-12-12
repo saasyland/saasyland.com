@@ -5,6 +5,10 @@
     "link": "リンクをコピー",
     "linkCopied": "リンクをコピーしました"
   },
+  "page": {
+    "edit": "GitHub でこのページを編集",
+    "updated": "更新日：<time>{date}</time>"
+  },
   "pagination": {
     "next": "次のページ",
     "previous": "前のページ"

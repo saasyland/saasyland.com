@@ -81,6 +81,11 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: bun run "db:migrate:$DEPLOY_TARGET"
 
+      - name: Record the live sitemap
+        if: inputs.target == 'production' && !inputs.upload
+        continue-on-error: true
+        run: bun scripts/indexnow.ts record "$RUNNER_TEMP/sitemap-before.json"
+
       - name: Deploy Worker
         if: ${{ !inputs.upload }}
         env:
@@ -91,6 +96,11 @@ jobs:
       - name: Check the live site
         if: ${{ !inputs.upload }}
         run: bun scripts/verify-deployment.ts "$DEPLOY_TARGET"
+
+      - name: Submit the changed pages to IndexNow
+        if: inputs.target == 'production' && !inputs.upload
+        continue-on-error: true
+        run: bun scripts/indexnow.ts submit "$RUNNER_TEMP/sitemap-before.json"
 
       - name: Upload Worker version
         if: inputs.upload

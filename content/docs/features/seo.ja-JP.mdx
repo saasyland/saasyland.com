@@ -136,6 +136,8 @@ Takumi とこのスクリプトはビルド時にしか実行されず、`sitema
 
 `public/` にある、サイトの IndexNow キーを名前に持つテキストファイルには、[IndexNow](https://www.indexnow.org/documentation) が求めるとおり、そのキーが入っています。これにより、デプロイの URL を Bing、Yandex など IndexNow を読む検索エンジンへまとめて送信できます。キーは公開を前提としたもので、送信がドメインの所有者からであることを示すだけです。
 
+本番へのデプロイのたびに、そのデプロイで追加、変更、削除されたページを送信します。`wrangler deploy` の前に `deploy-reusable.yml` が `bun scripts/indexnow.ts record` で稼働中のサイトのサイトマップを記録し、稼働中のサイトの確認の後に `bun scripts/indexnow.ts submit` が新しいサイトマップを読み、各ページとその `<lastmod>` を記録と比べ、サイトがキーを返すことを確かめてから、差分を IndexNow に送ります（`src/lib/indexnow.ts`）。記録がなければ、すべてのページを送ります。どちらのステップも失敗してよく、その時点で成功しているデプロイを失敗にはしません。失敗は実行の中で失敗したステップとして表示されます。
+
 ## クローラーが読み込むもの
 
 Googlebot はクロールしたページをレンダリングし、ページが読み込むスクリプトの一つひとつがクロールリクエストになります。2026 年 11 月末の Search Console のクロールの統計情報では、saasyland.com への Googlebot のリクエストの 92% が JavaScript ファイルでした。ヘッダーが自分のページをプリロードするのは操作の後だけで、クローラーは操作しないので、ページをレンダリングするクローラーはそのページ自身のスクリプトだけを取得し、サーバー関数も呼びません。それで各ページのスクリプトがいくつ減るかは[パフォーマンス](/docs/conventions/performance#the-headers-pages-load-before-a-click)で数えています。

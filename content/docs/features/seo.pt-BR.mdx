@@ -136,6 +136,8 @@ Um sitemap sem data, como o sitemap dos cursos enquanto nenhum curso está publi
 
 Um arquivo de texto em `public/`, com o nome da chave IndexNow do site, contém essa chave, como o [IndexNow](https://www.indexnow.org/documentation) exige. Assim, as URLs de um deploy podem ser enviadas de uma vez ao Bing, ao Yandex e aos outros buscadores que leem o IndexNow. A chave é pública por design: ela só prova que um envio vem do dono do domínio.
 
+Cada deploy em produção envia as páginas que adicionou, alterou ou removeu. Antes de `wrangler deploy`, `deploy-reusable.yml` registra o sitemap do site no ar com `bun scripts/indexnow.ts record`; depois da verificação do site no ar, `bun scripts/indexnow.ts submit` lê o sitemap novo, compara cada página e seu `<lastmod>` com o registro e envia a diferença ao IndexNow (`src/lib/indexnow.ts`), depois de verificar que o site serve a chave. Sem registro, envia todas as páginas. As duas etapas podem falhar sem fazer o deploy falhar, que a essa altura já deu certo; uma falha aparece como etapa com falha na execução.
+
 ## O que um rastreador carrega
 
 O Googlebot renderiza as páginas que rastreia, e cada script que uma página carrega é mais uma requisição de rastreamento: nas estatísticas de rastreamento do Search Console no fim de novembro de 2026, 92% das requisições do Googlebot ao saasyland.com eram arquivos JavaScript. O cabeçalho pré-carrega suas páginas só depois de uma interação, que um rastreador nunca faz, então um rastreador que renderiza uma página baixa só os scripts dessa página e não chama nenhuma função de servidor. [Desempenho](/docs/conventions/performance#the-headers-pages-load-before-a-click) conta os scripts que isso economiza em cada página.

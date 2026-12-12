@@ -1,0 +1,1 @@
+- Neu: Jedes Deployment in Produktion führt `init` der veröffentlichten CLI als Probelauf mit einer Testlizenz gegen saasyland.com aus, sodass ein Release mit kaputtem lizenziertem Download den Deployment-Lauf scheitern lässt statt das `init` jedes Kunden. Die Prüfung startet, sobald das Secret `CLI_TEST_LICENSE_KEY` in der GitHub-Umgebung `Production` gesetzt ist.

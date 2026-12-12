@@ -6,7 +6,7 @@ metaDescription: "Il 73% degli intervistati da Stack Overflow nel 2026 usa ogni 
 excerpt: Ogni studio degli ultimi due anni indica la stessa cosa, e non è il modello. Ecco le prove, una metrica che prevede la qualità del lavoro di un agente e una scheda di valutazione in 20 punti per la tua base di codice.
 author: piotr-borowiecki
 date: 2026-08-15
-updated: 2026-12-09
+updated: 2026-12-12
 image: /images/blog/ai-coding-agents-repository-readiness.webp
 imageAlt: "Una lunga fila di blocchi grigi attraversa una linea ciano e diventa bianca, mentre i blocchi che non ci stanno cadono di sotto."
 tags:
@@ -18,7 +18,7 @@ faq:
   - question: Qual è il miglior agente di programmazione AI nel 2026?
     answer: "Non esiste un unico agente migliore, e la domanda conta meno di quanto sembri. Nei sondaggi di JetBrains, GitHub Copilot guidava l’adozione in ambito lavorativo con il 29% a gennaio 2026, e tra maggio e luglio Claude Code era in testa con circa il 39%, con Copilot al 21% e Cursor al 12%. Scegli in base all’harness: nativo del terminale per il lavoro su più file, nativo dell’IDE per il lavoro incrementale, delegato solo se il tuo repository ottiene 17 o più nell’Agent-Ready Repository Scorecard."
   - question: Gli agenti di programmazione AI rendono davvero più veloci gli sviluppatori?
-    answer: Non in modo affidabile, e non nelle condizioni in cui lavora la maggior parte dei team. Lo studio controllato randomizzato di METR ha rilevato che 16 sviluppatori esperti erano più lenti del 19% su attività reali nei loro repository maturi, pur credendo di essere più veloci del 20%. Un aggiornamento di febbraio 2026 ha stimato un rallentamento minore, del 4% tra sviluppatori reclutati di recente, con un intervallo che include un’accelerazione. La velocità arriva quando il repository può rifiutare automaticamente le modifiche sbagliate. Senza questo, aumenta la quantità di codice prodotto, ma non il throughput.
+    answer: Non in modo affidabile, e la misurazione più nota è superata. A luglio 2025 lo studio controllato randomizzato di METR ha rilevato che 16 sviluppatori esperti erano più lenti del 19% con gli strumenti di AI di inizio 2025 su attività reali nei loro repository maturi, pur credendo di essere più veloci del 20%. METR oggi segna quel risultato come superato, e il suo aggiornamento di febbraio 2026 ha detto che i dati più recenti davano un segnale poco affidabile dell’effetto attuale. La velocità arriva quando il repository può rifiutare automaticamente le modifiche sbagliate. Senza questo, come dice il rapporto DORA 2025 di Google, un aumento del volume di modifiche porta instabilità.
   - question: Perché il mio agente di programmazione AI continua a produrre codice quasi giusto?
     answer: Perché nulla nel tuo repository lo contraddice. Un agente ottimizza in base a ciò che può osservare, e se l’unico segnale disponibile è che il codice somiglia a quello circostante, produrrà codice che somiglia a quello circostante e fa la cosa sbagliata. È stata la frustrazione principale nel sondaggio Stack Overflow 2025, indicata dal 66% degli sviluppatori. Riduci il tuo Time to No e questa categoria si restringe.
   - question: Che cos’è AGENTS.md e mi serve?
@@ -26,7 +26,7 @@ faq:
   - question: Dovrei avere sia un AGENTS.md sia un CLAUDE.md?
     answer: Mantieni un solo file di riferimento e fai in modo che gli altri rimandino a esso. I file di istruzioni duplicati divergono nel giro di un mese, e un agente che segue un file obsoleto lo segue con sicurezza. Metti tutto in AGENTS.md e usa file specifici per uno strumento solo per comportamenti davvero specifici di quello strumento.
   - question: La copertura del codice al {coverageThreshold, number}% conta per lo sviluppo assistito dall’AI?
-    answer: "Conta più di quanto contasse prima degli agenti, per un motivo che non ha nulla a che vedere con il solito dibattito. Una soglia di copertura che fa fallire la build è una regola che un agente non può aggirare: non può aggiungere comportamento senza aggiungere un test. La copertura come badge non serve a nulla. La copertura come soglia bloccante trasforma un onere di revisione in una build fallita che non costa tempo a nessuno."
+    answer: "Conta più di quanto contasse prima degli agenti, per un motivo che non ha nulla a che vedere con il solito dibattito. Una soglia di copertura che fa fallire la build significa che un agente non può aggiungere codice che nessun test esegue. Non dimostra che i test controllino qualcosa, perché anche un test senza un’asserzione sensata copre righe; questo lo misura il mutation testing, che Thoughtworks ha messo in Adopt nel suo Technology Radar di novembre 2026. La copertura come badge non serve a nulla. La copertura come soglia bloccante trasforma una domanda di revisione in una build fallita che non costa tempo a nessuno."
   - question: Un agente AI può semplicemente costruire il mio boilerplate SaaS al posto mio?
     answer: Lo farà, e il risultato sembrerà giusto. Quello che non ti dirà è quali casi limite dell’autenticazione ha saltato, quale webhook non è idempotente, o che il controllo di parità i18n che non ha mai scritto avrebbe individuato le traduzioni mancanti. Il lavoro di un agente è affidabile solo quanto i controlli che l’hanno verificato, e in un repository vuoto non ce n’è nessuno.
   - question: Quale agente gestisce meglio le basi di codice di grandi dimensioni?
@@ -61,7 +61,7 @@ Questo è l’intero meccanismo dietro il fallimento che tutti descrivono.
 
 </Callout>
 
-_Ultimo aggiornamento: 25 novembre 2026. Scritto mentre costruivamo e rilasciavamo la base di codice venduta da questo sito, facendoci girare sopra degli agenti ogni giorno._
+_Ultimo aggiornamento: 12 dicembre 2026. Scritto mentre costruivamo e rilasciavamo la base di codice venduta da questo sito, facendoci girare sopra degli agenti ogni giorno._
 
 ## Che cos’è un agente di programmazione AI?
 
@@ -73,18 +73,18 @@ Quest’ultima frase è l’intero argomento di questo articolo. Il limite massi
 
 Quattro studi indipendenti, condotti da organizzazioni diverse con metodi diversi, convergono sulla stessa conclusione. Il codice prodotto con l’aiuto degli agenti è più veloce da scrivere e più costoso da mantenere.
 
-| Studio                                                                                                                           | Metodo                                                                                                       | Risultato                                                                                                                                                                                                                                                                                     |
-| -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Stack Overflow Developer Survey 2025](https://survey.stackoverflow.co/2025/ai)                                                  | Indagine annuale su decine di migliaia di sviluppatori                                                       | L'84% usa o intende usare strumenti di AI. Il 46% diffida dell’accuratezza dei risultati, contro il 33% che se ne fida. La **frustrazione principale, citata dal 66%**, sono le «soluzioni AI quasi giuste, ma non del tutto».                                                                |
-| [Studio controllato randomizzato di METR](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/), luglio 2025 | 16 sviluppatori open source esperti, 246 attività reali, nei loro repository maturi (22k+ stelle, 1M+ righe) | Con gli strumenti di AI gli sviluppatori erano **più lenti del 19%**. Credevano di essere stati più veloci del 20%.                                                                                                                                                                           |
-| [GitClear Maintainability Gap](https://www.gitclear.com/the_ai_code_quality_maintainability_gap), 2026                           | Analisi di centinaia di milioni di righe modificate                                                          | La duplicazione di blocchi è passata da 40,3 a **73,0 per milione di righe modificate**, il valore più alto mai registrato. Il codice copiato e incollato è passato dal 9,4% del nuovo codice nel 2022 al 15,7% all’inizio del 2026, mentre il codice rifattorizzato è sceso dal 21% al 3,8%. |
-| [Rapporto DORA di Google](https://dora.dev/), 2024                                                                               | Ricerca DevOps a livello di settore                                                                          | Un aumento del 25% nell’adozione dell’AI è correlato a una **diminuzione del 7,2% della stabilità delle consegne**.                                                                                                                                                                           |
+| Studio                                                                                                                                | Metodo                                                                                                       | Risultato                                                                                                                                                                                                                                                                                     |
+| ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Stack Overflow Developer Survey 2025](https://survey.stackoverflow.co/2025/ai)                                                       | Indagine annuale su decine di migliaia di sviluppatori                                                       | L'84% usa o intende usare strumenti di AI. Il 46% diffida dell’accuratezza dei risultati, contro il 33% che se ne fida. La **frustrazione principale, citata dal 66%**, sono le «soluzioni AI quasi giuste, ma non del tutto».                                                                |
+| [Studio controllato randomizzato di METR](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/), luglio 2025      | 16 sviluppatori open source esperti, 246 attività reali, nei loro repository maturi (22k+ stelle, 1M+ righe) | Con gli strumenti di inizio 2025 gli sviluppatori erano **più lenti del 19%**, e credevano di essere stati più veloci del 20%. METR oggi segna il risultato come superato.                                                                                                                    |
+| [GitClear Maintainability Gap](https://www.gitclear.com/the_ai_code_quality_maintainability_gap), 2026                                | Analisi di centinaia di milioni di righe modificate                                                          | La duplicazione di blocchi è passata da 40,3 a **73,0 per milione di righe modificate**, il valore più alto mai registrato. Il codice copiato e incollato è passato dal 9,4% del nuovo codice nel 2022 al 15,7% all’inizio del 2026, mentre il codice rifattorizzato è sceso dal 21% al 3,8%. |
+| [Rapporto DORA di Google](https://cloud.google.com/blog/products/ai-machine-learning/announcing-the-2025-dora-report), settembre 2025 | Sondaggio su quasi 5.000 professionisti della tecnologia                                                     | L’adozione dell’AI ora aumenta il throughput delle consegne, ma continua a **ridurne la stabilità**. L’AI amplifica i punti di forza e le debolezze che un team ha già.                                                                                                                       |
 
 Rileggi quelle quattro righe come una sequenza invece che come quattro lamentele separate, perché descrivono un’unica catena causale.
 
-Il risultato di METR è quello a cui si fa più fatica a credere, ed è il più istruttivo. Non erano sviluppatori junior alle prese con codice sconosciuto. Avevano in media cinque anni di esperienza sugli specifici repository coinvolti. Sono stati comunque più lenti, e non se ne sono accorti. Un divario di 39 punti tra produttività percepita e produttività reale non è un problema di competenze. È un **problema di feedback**. Qualcosa nel ciclo diceva loro che le cose andavano bene quando non era così.
+Il risultato di METR del 2025 è quello a cui si è fatta più fatica a credere, ed è ancora il più istruttivo. Non erano sviluppatori junior alle prese con codice sconosciuto. Avevano in media cinque anni di esperienza sugli specifici repository coinvolti. Con gli strumenti di inizio 2025 sono stati comunque più lenti, e non se ne sono accorti. Un divario di 39 punti tra produttività percepita e produttività reale non è un problema di competenze. È un **problema di feedback**. Qualcosa nel ciclo diceva loro che le cose andavano bene quando non era così.
 
-L'[aggiornamento di febbraio 2026](https://metr.org/blog/2026-02-24-uplift-update/) di METR ha stimato un effetto minore: un rallentamento del 4% tra sviluppatori reclutati di recente, con un intervallo di confidenza che va dal 15% più lenti al 9% più veloci. METR ha definito i nuovi dati un segnale poco affidabile e si aspetta che all’inizio del 2026 l’AI acceleri gli sviluppatori più che all’inizio del 2025. Il divario originale tra quanto il lavoro sembrava veloce e quanto lo era davvero è il risultato su cui si basa questo articolo.
+L'[aggiornamento di febbraio 2026](https://metr.org/blog/2026-02-24-uplift-update/) di METR, con strumenti di fine 2025, ha stimato invece una piccola accelerazione: gli sviluppatori reclutati di recente impiegavano il 4% di tempo in meno con l’AI, con un intervallo di confidenza che va dal 15% in meno al 9% in più. METR ha definito i nuovi dati un segnale poco affidabile, perché sempre più sviluppatori non volevano lavorare senza AI e sono rimasti fuori dallo studio, e si aspetta che all’inizio del 2026 l’AI acceleri gli sviluppatori più che all’inizio del 2025. Oggi segna i risultati del 2025 come superati. Ciò che ripete è che le stime che gli sviluppatori fanno della propria accelerazione «possono essere piuttosto inaffidabili», e quel divario tra quanto il lavoro sembrava veloce e quanto lo era davvero è il risultato su cui si basa questo articolo.
 
 ### Le tre modalità di fallimento
 
@@ -94,7 +94,7 @@ Ogni studio misura un sintomo diverso dello stesso segnale mancante. Dare loro u
 
 **Duplicazione silenziosa.** L’agente ha bisogno di un helper, non trova quello che hai già e ne scrive un secondo. Moltiplica per ogni funzionalità e ottieni l’aumento dell'81% dei blocchi duplicati rispetto al 2023 rilevato da GitClear. I blocchi duplicati non sono una questione di stile: il rapporto di GitClear rimanda a ricerche che collegano il codice duplicato ai difetti. L’agente non ha scelto di duplicare. Non poteva osservare che l’originale esistesse.
 
-**Regressione sicura di sé.** Una modifica supera i controlli esistenti, viene unita e rompe qualcosa che nessun controllo copriva. È il calo di stabilità del 7,2% misurato da DORA, espresso come un singolo incidente. La quantità di codice prodotto è aumentata, i controlli sono rimasti gli stessi, quindi più modifiche non testate sono arrivate in produzione per unità di tempo.
+**Regressione sicura di sé.** Una modifica supera i controlli esistenti, viene unita e rompe qualcosa che nessun controllo copriva. È la minore stabilità delle consegne che DORA ha misurato nel 2024 e di nuovo nel 2025, espressa come un singolo incidente. La quantità di codice prodotto è aumentata, i controlli sono rimasti gli stessi, quindi più modifiche non testate sono arrivate in produzione per unità di tempo.
 
 Tutte e tre hanno la stessa radice. Non è stato possibile dire «no» all’agente abbastanza in fretta, o non è stato possibile affatto.
 
@@ -208,7 +208,7 @@ Gli agenti lavorano imitando l’esempio più vicino. Copiano la cosa più simil
 
 - **0**: Nessuna misurazione della copertura.
 - **1**: La copertura viene misurata e mostrata su un badge per cui nessuno blocca mai un merge.
-- **2**: Una soglia che fa fallire la build. Un nuovo comportamento senza test non può essere unito, il che significa che l’agente non può aggiungere comportamento non testato nemmeno se volesse.
+- **2**: Una soglia che fa fallire la build. Il codice che nessun test esegue non può essere unito, anche se l’agente lo vorrebbe. Se quei test controllano la cosa giusta è un’altra questione, e la misura il mutation testing.
 
 **6. I percorsi critici vengono eseguiti in un browser reale.**
 
@@ -221,6 +221,8 @@ Gli agenti lavorano imitando l’esempio più vicino. Copiano la cosa più simil
 - **0**: Gli errori di tipo sono un normale rumore di fondo.
 - **1**: Gli errori vengono tracciati in un backlog.
 - **2**: Un solo errore produce un codice di uscita diverso da zero e blocca il merge. Gli agenti rispondono a segnali binari; un conteggio che «è salito un po'» non è un segnale.
+
+Valuta questo controllo per ciò che protegge, non per il successo dell’agente. In uno [studio di novembre 2026](https://evilmartians.com/chronicles/type-errors-cost-our-coding-agents-under-one-percent-of-their-time), Evil Martians ha rilevato che i linguaggi tipizzati e quelli dinamici risolvevano allo stesso modo circa il 65% delle attività dei benchmark, e che TypeScript non faceva meglio di JavaScript una volta classificata ogni attività in base ai file che la sua correzione modifica. Gli agenti hanno eseguito `tsc` solo in 19 esecuzioni TypeScript su 195; quando `AGENTS.md` nominava il type checker, tutte le 68 prove in Ruby tipizzato si sono chiuse con un controllo pulito, e la quota di attività risolte non si è mossa. Un controllo dei tipi a tolleranza zero tiene le forme sbagliate fuori dal codice che legge un revisore, quindi nominalo nel file di istruzioni, ma non aspettarti che renda l’agente migliore.
 
 ### Confini: l’agente riesce a rimanerci dentro?
 
@@ -256,7 +258,7 @@ Gli agenti lavorano imitando l’esempio più vicino. Copiano la cosa più simil
     prodotto, il che annulla la maggior parte del guadagno.
   </Card>
   <Card title={"Da 0 a 10 — Ostile agli agenti"}>
-    L’agente sembrerà veloce e sbaglierà, e lo scoprirai tardi. È qui che si colloca il risultato di METR.
+    L’agente sembrerà veloce e sbaglierà, e lo scoprirai tardi. È qui che si colloca il risultato di METR del 2025.
   </Card>
 </Cards>
 
@@ -413,7 +415,7 @@ Circa quaranta righe. Ogni affermazione al suo interno è imposta da un comando 
 
 <Step>
 
-**Fallo verificare, non dichiarare.** «Fatto» è il codice di uscita 0 del tuo comando di verifica, eseguito dall’agente, con l’output visibile a te. Non accettare mai un riepilogo come prova. Il risultato di METR è esattamente ciò che si prova quando si accettano riepiloghi sicuri di sé: tutto sembra progresso.
+**Fallo verificare, non dichiarare.** «Fatto» è il codice di uscita 0 del tuo comando di verifica, eseguito dall’agente, con l’output visibile a te. Non accettare mai un riepilogo come prova. Il divario misurato da METR nel 2025 è esattamente ciò che si prova quando si accettano riepiloghi sicuri di sé: tutto sembra progresso.
 
 </Step>
 
@@ -433,7 +435,7 @@ Prendi un team modesto che rilascia dieci modifiche assistite da agenti a settim
 
 Sono circa 1,7 difetti a settimana che arrivano alla revisione umana o in produzione. Con una tariffa oraria di $80, un difetto intercettato in revisione costa forse un’ora tra revisore e autore. Un difetto che arriva in produzione costa una sessione di debug, una correzione, un deploy e l’interruzione di qualsiasi altra cosa fosse in corso, il che raramente richiede meno di quattro ore.
 
-Con una media ponderata di tre ore spendi circa **$400 a settimana, ovvero $20.000 all’anno**, per difetti che una soglia di copertura e un controllo rigoroso dei tipi avrebbero rifiutato in novanta secondi, gratis, prima che un essere umano li vedesse.
+Con una media ponderata di tre ore spendi circa **$400 a settimana, ovvero $20.000 all’anno**, per difetti che test che verificano il comportamento giusto, eseguiti dall’agente nel proprio ciclo, avrebbero potuto rifiutare in novanta secondi, gratis, prima che un essere umano li vedesse. Un controllo rigoroso dei tipi ne avrebbe fermati pochi: nelle esecuzioni degli agenti che Evil Martians ha letto passo per passo per lo studio citato sopra, ogni fallimento dipendeva dal comportamento, come un requisito mancante o una regola di autorizzazione, e nessuno da un errore di tipo.
 
 Il punto non è la precisione di quel numero. Sostituisci la tua tariffa e il tuo tasso di difetti; la forma non cambia. Il costo di un Time to No alto è continuo, cresce con il codice prodotto dagli agenti invece di diminuire, ed è invisibile in ogni dashboard che guardi oggi, perché si presenta come normale lavoro di ingegneria.
 
@@ -481,7 +483,9 @@ Leggi prima [la documentazione](/docs) e la sua [sezione sull’architettura](/d
 - [METR, «Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity» (luglio 2025)](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/)
 - [METR, «We are Changing our Developer Productivity Experiment Design» (febbraio 2026)](https://metr.org/blog/2026-02-24-uplift-update/)
 - [GitClear, «The Maintainability Gap: 2026 AI Code Quality Research»](https://www.gitclear.com/the_ai_code_quality_maintainability_gap)
-- [Google DORA, ricerca State of DevOps](https://dora.dev/)
+- [Google Cloud, «Announcing the 2025 DORA Report: State of AI-Assisted Software Development» (settembre 2025)](https://cloud.google.com/blog/products/ai-machine-learning/announcing-the-2025-dora-report)
+- [Evil Martians, «Type errors cost our coding agents under 1% of their time» (novembre 2026)](https://evilmartians.com/chronicles/type-errors-cost-our-coding-agents-under-one-percent-of-their-time)
+- [Thoughtworks Technology Radar, «Mutation testing» (novembre 2026)](https://www.thoughtworks.com/en-us/radar/techniques/mutation-testing)
 - [JetBrains Research, «Which AI coding tools do developers actually use at work?» (aprile 2026)](https://blog.jetbrains.com/research/2026/04/which-ai-coding-tools-do-developers-actually-use-at-work/)
 - [JetBrains Research, l’adozione degli agenti di programmazione AI nel 2026 (agosto 2026)](https://blog.jetbrains.com/research/2026/08/ai-coding-agent-adoption-2026/)
 - [Specifica aperta AGENTS.md](https://agents.md/)

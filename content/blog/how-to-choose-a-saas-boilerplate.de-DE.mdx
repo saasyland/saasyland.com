@@ -6,7 +6,7 @@ metaDescription: "Vierzehn Prüfungen vor dem Kauf einer SaaS-Boilerplate: Stack
 excerpt: "Eine SaaS-Boilerplate ist eine Entscheidung, mit der du jahrelang lebst, und die meisten Vergleiche hören bei der Funktionsliste auf. Diese Checkliste zeigt, was du vor dem Bezahlen selbst prüfen solltest: ob du den Code lesen kannst, ob er zu deinem Stack passt, was heute enthalten ist, ob seine Tests laufen, wie er mit der Anmeldung und mit Zahlungs-Webhooks umgeht, wie Updates zu dir kommen, was die Lizenz zählt und was ein Ausstieg kosten würde, mit einer Bewertungstabelle zum Übernehmen."
 author: piotr-borowiecki
 date: 2026-12-04
-updated: 2026-12-09
+updated: 2026-12-12
 image: /images/blog/how-to-choose-a-saas-boilerplate.webp
 imageAlt: "Sechs Reihen, jede ein Kasten mit einer Linie grauer Quadrate dahinter; vier Kästen sind weiß, der letzte ist cyanfarben und gerahmt, und eine Reihe besteht aus einem Kasten und einer Linie durchgestrichener Umrisse."
 tags:
@@ -57,7 +57,7 @@ faq:
   - question: Funktionieren SaaS-Boilerplates gut mit KI-Coding-Agenten?
     answer: >-
       Manche deutlich besser als andere. Achte auf eine AGENTS.md oder eine ähnliche
-      Anweisungsdatei, einheitliche Konventionen, strikte Typen und Tests, die scheitern, wenn eine
+      Anweisungsdatei, einheitliche Konventionen und Tests, die scheitern, wenn eine
       Änderung etwas kaputtmacht, denn ein Agent prüft seine Arbeit mit denselben Befehlen wie du. Ein
       Kit ohne Tests gibt einem Agenten nichts, woran er seine Arbeit messen kann.
   - question: Was sind Warnsignale bei einer SaaS-Boilerplate?
@@ -224,7 +224,7 @@ Zwei Kits zum selben Preis können sehr unterschiedlich viel kosten, weil Lizenz
 
 ## 11. Agenten und Neue können darin arbeiten
 
-Im Jahr 2026 ist die nächste Person, die deine Codebasis ändert, wahrscheinlich ein Coding-Agent, und was einem Agenten hilft, hilft auch einem neuen Entwickler: aufgeschriebene Konventionen, ein einziger Weg für jede Aufgabe, strikte Typen und Befehle, die dir sagen, ob eine Änderung stimmt. Ein Kit mit drei Mustern für dieselbe Aufgabe bekommt vom Agenten ein viertes.
+Im Jahr 2026 ist die nächste Person, die deine Codebasis ändert, wahrscheinlich ein Coding-Agent, und was einem Agenten hilft, hilft auch einem neuen Entwickler: aufgeschriebene Konventionen, ein einziger Weg für jede Aufgabe und Befehle, die dir sagen, ob eine Änderung stimmt. Strikte Typen helfen dem Entwickler weiterhin, den Code zu lesen, aber eine [Studie vom November 2026](https://evilmartians.com/chronicles/type-errors-cost-our-coding-agents-under-one-percent-of-their-time) fand, dass sie einen Agenten nicht mehr Aufgaben lösen lassen. Ein Kit mit drei Mustern für dieselbe Aufgabe bekommt vom Agenten ein viertes.
 
 **So prüfst du es.** Such nach einer `AGENTS.md` oder einer ähnlichen Anweisungsdatei, einer Seite mit Konventionen und nach Einheitlichkeit zwischen zwei Funktionen derselben Art: Liegen sie in der gleichen Art von Ordner, sind sie auf dieselbe Weise gebaut? Lass einen Agenten in deinem Testklon eine kleine Funktion ergänzen und sieh nach, ob die Prüfungen seine Fehler finden.
 
@@ -333,6 +333,7 @@ Lies den Quellcode der Referenz-App und wähle dann deine Optionen im [Konfigura
 
 - Stripe: [Stripe-Ereignisse an deinem Webhook-Endpunkt empfangen](https://docs.stripe.com/webhooks), samt doppelter Ereignisse, Reihenfolge der Ereignisse und automatischer Wiederholungen, gelesen am 4. Dezember 2026
 - Das Format agents.md: [agents.md](https://agents.md)
+- Typen und Coding-Agenten: Evil Martians, [Type errors cost our coding agents under 1% of their time](https://evilmartians.com/chronicles/type-errors-cost-our-coding-agents-under-one-percent-of-their-time), 24. November 2026, gelesen am 12. Dezember 2026
 - Preise, Lizenzen und Update-Modelle anderer Kits: unser [Vergleich der Starterkits für TanStack Start](/blog/best-tanstack-start-saas-starter-kits), geprüft am 17. November 2026, und unsere Vergleiche mit [ShipFast](/blog/shipfast-alternative-for-engineers), [MakerKit](/blog/makerkit-alternative-for-engineers), [supastarter](/blog/supastarter-alternative) und [Open SaaS](/blog/saasy-land-vs-open-saas), jeder mit eigenen Quellen und eigenem Datum
 - SaaSy Land: die Seiten [CLI-Dokumentation](/docs/cli), [Release-Notes](/docs/cli/releases), [Lizenz](/licence), [Rückerstattungsbedingungen](/refunds), [Zahlungen](/docs/features/payments) und [Organisationen](/docs/features/organizations), die [Roadmap](/docs/project/roadmap) sowie `src/modules/order/use-cases/record-order.ts` im [öffentlichen Repository](https://github.com/saasyland/saasyland.com)
 

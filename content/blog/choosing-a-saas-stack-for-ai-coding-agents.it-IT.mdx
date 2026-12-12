@@ -6,7 +6,7 @@ metaDescription: "Popolare non significa più adatto agli agenti. Un test di qua
 excerpt: Il consiglio standard è scegliere gli strumenti popolari perché gli agenti ne hanno visti di più. Nel 2026 quel consiglio si è in parte ribaltato, e c’è un artefatto fornito dallo stesso Next.js che lo dimostra.
 author: piotr-borowiecki
 date: 2026-08-15
-updated: 2026-11-22
+updated: 2026-12-12
 image: /images/blog/choosing-a-saas-stack-for-ai-coding-agents.webp
 imageAlt: "Barre orizzontali di lunghezze diverse misurate con un righello, con la più lunga evidenziata in ciano."
 tags:
@@ -16,11 +16,11 @@ tags:
   - stack
 faq:
   - question: Qual è il miglior stack tecnologico per gli agenti di programmazione AI nel 2026?
-    answer: TypeScript end-to-end, con un livello di database tipizzato, validazione tramite schema a ogni confine esterno, un’autenticazione che sta nel tuo repository e un unico comando che controlla i tipi, esegue il linter e lancia i test. Le librerie specifiche contano molto meno del fatto che usarle in modo scorretto impedisca la compilazione. Valuta ogni candidato su vincolo, convergenza, verificabilità e attualità prima di adottarlo.
+    answer: TypeScript end-to-end, con un livello di database tipizzato, validazione tramite schema a ogni confine esterno, un’autenticazione che sta nel tuo repository e un unico comando che controlla i tipi, esegue il linter e lancia i test. Le librerie specifiche contano molto meno del fatto che usarle in modo scorretto faccia fallire un controllo che l’agente esegue. Non aspettarti che i tipi da soli alzino il tasso di successo di un agente, perché in uno studio di novembre 2026 i linguaggi tipizzati e quelli dinamici hanno risolto più o meno la stessa quota di attività degli agenti. Valuta ogni candidato su vincolo, convergenza, verificabilità e attualità prima di adottarlo.
   - question: Scegliere un framework popolare aiuta gli agenti di programmazione AI?
     answer: Meno di un tempo, e a volte per niente. La popolarità dà a un modello più dati di addestramento, ma solo sulla versione su cui è stato addestrato. Un framework che introduce breaking change più in fretta di quanto i modelli vengano riaddestrati produce codice sicuro di sé, fluido e sbagliato. Quando una libreria evolve rapidamente, la stabilità conta più del volume.
   - question: Perché il mio agente scrive codice usando API che non esistono più?
-    answer: Perché ricorda la versione su cui è stato addestrato. Uno studio su sette modelli e otto librerie Python molto diffuse ha misurato tassi di utilizzo di API deprecate dal 25% al 38%, ricondotti agli utilizzi deprecati presenti nei dati di addestramento e all’assenza, durante la generazione, di qualsiasi informazione sul fatto che quelle API fossero deprecate. Il type checker è la correzione più economica, ed è per questo che il problema sopravvive proprio dove i confini non sono tipizzati.
+    answer: Perché ricorda la versione su cui è stato addestrato. Uno studio su sette modelli e otto librerie Python molto diffuse ha misurato tassi di utilizzo di API deprecate dal 25% al 38%, ricondotti agli utilizzi deprecati presenti nei dati di addestramento e all’assenza, durante la generazione, di qualsiasi informazione sul fatto che quelle API fossero deprecate. Il type checker intercetta a basso costo un’API rimossa se viene eseguito, quindi nominalo in AGENTS.md, perché in uno studio di novembre 2026 gli agenti lasciati a sé stessi hanno eseguito tsc solo in 19 esecuzioni TypeScript su 195. I confini non tipizzati sono il punto in cui il problema sopravvive.
   - question: Dovrei lasciare che un agente AI scelga le mie dipendenze?
     answer: Non senza verificare che ogni pacchetto esista. Cinque modelli di frontiera del 2026 hanno allucinato dal 3,6% al 5,0% dei nomi di pacchetti che menzionavano, e ora gli aggressori registrano quei nomi inventati nei registri pubblici, un attacco chiamato slopsquatting. Tratta ogni nuova dipendenza aggiunta da un agente come una pull request non revisionata di uno sconosciuto.
   - question: Un monorepo è meglio per gli agenti di programmazione AI?
@@ -63,7 +63,7 @@ Questo articolo parla di quel problema e di cosa farne. Non è una lista della s
 
 </Callout>
 
-_Ultimo aggiornamento: 22 novembre 2026. Questo articolo accompagna [perché è il tuo repository a decidere la qualità dell’output dell’agente](/blog/ai-coding-agents-repository-readiness), che vale la pena leggere prima, se non l’hai ancora fatto._
+_Ultimo aggiornamento: 12 dicembre 2026. Questo articolo accompagna [perché è il tuo repository a decidere la qualità dell’output dell’agente](/blog/ai-coding-agents-repository-readiness), che vale la pena leggere prima, se non l’hai ancora fatto._
 
 ## Cosa fa davvero uno stack per un agente di programmazione AI?
 
@@ -149,9 +149,11 @@ Quello che segue è lo stack su cui gira questo sito, valutato onestamente, anch
 
 **Punteggio: 8/8.** È la scelta da cui dipende tutto il resto della lista.
 
-La modalità strict è il minimo, non l’obiettivo. Le proprietà che contano per gli agenti sono quelle che di solito si disattivano: niente `any` implicito, niente accessi non controllati agli indici, niente asserzioni non-null. Ognuna di queste opzioni trasforma un’intera classe di output dell’agente sicuro di sé ma sbagliato da sorpresa a runtime in una sottolineatura rossa che l’agente vede prima di finire il proprio turno.
+La modalità strict è il minimo, non l’obiettivo. Le proprietà che contano per gli agenti sono quelle che di solito si disattivano: niente `any` implicito, niente accessi non controllati agli indici, niente asserzioni non-null. Ognuna di queste opzioni trasforma un’intera classe di output dell’agente sicuro di sé ma sbagliato da sorpresa a runtime in un errore di tipo, che l’agente vede solo se il controllo gira nel suo ciclo.
 
 La versione conta meno delle impostazioni. Un TypeScript recente configurato in modo permissivo è peggiore per il lavoro di un agente di uno più vecchio configurato in modo rigoroso.
+
+Non leggerlo come una promessa che i tipi facciano riuscire un agente più spesso. In uno [studio di novembre 2026](https://evilmartians.com/chronicles/type-errors-cost-our-coding-agents-under-one-percent-of-their-time), Evil Martians ha rilevato che i linguaggi tipizzati e quelli dinamici risolvevano allo stesso modo circa il 65% delle attività dei benchmark, che TypeScript non faceva meglio di JavaScript una volta classificata ogni attività in base ai file che la sua correzione modifica, e che gli agenti eseguivano `tsc` solo in 19 esecuzioni TypeScript su 195. Ciò che le impostazioni rigorose danno è un confine più stretto e un codice di cui un revisore può fidarsi a colpo d’occhio. Nomina il controllo dei tipi in `AGENTS.md` e nell’unico comando di verifica, altrimenti l’agente potrebbe non vederlo mai.
 
 ### Runtime e framework: Cloudflare Workers, TanStack Start, React
 
@@ -274,7 +276,7 @@ Ogni affermazione qui sotto corrisponde a un comando nel repository pubblico del
 | i18n        | use-intl, parità verificata        |     7     | `bun run check:i18n`                                                                                                                                          |
 | Test        | Vitest, Playwright                 |     8     | <RepositoryFact name="testFiles" /> file di test, <RepositoryFact name="e2eSpecs" /> suite Playwright, soglia al <RepositoryFact name="coverageThreshold" />% |
 
-La soglia di copertura al <RepositoryFact name="coverageThreshold" />% è ciò che rende sicuro far lavorare un agente sul resto. Può scrivere alla velocità che vuole; nulla di ciò che rompe arriva su main, e lo scopri alla pull request invece che da un cliente.
+La soglia di copertura al <RepositoryFact name="coverageThreshold" />% è ciò che rende più sicuro far lavorare un agente sul resto. Può scrivere alla velocità che vuole: il codice che nessun test esegue non arriva su main, e un errore che un test verifica emerge nella pull request invece che davanti a un cliente. La copertura non può dirti se i test verificano le cose giuste; per questo servono la revisione e il mutation testing.
 
 **Per chi non è.** Se vuoi qualcosa di gratuito su cui imparare, clona un template e divertiti. Se preferisci che un fornitore in hosting gestisca la tua autenticazione e ti addebiti un costo per utente attivo mensile, compra quello. SaaSy Land è per chi a cinquantamila utenti vuole essere ancora padrone dei propri margini.
 
@@ -295,6 +297,7 @@ La [documentazione](/docs) è pubblica e il report di copertura è generato dal 
 - [Quando gli LLM incontrano l’evoluzione delle librerie: valutare l’uso di API deprecate nel completamento del codice basato su LLM](https://arxiv.org/abs/2406.09834)
 - [L’intervallo si restringe, la minaccia resta: rivalutare le allucinazioni di pacchetti degli LLM sulla generazione 2026 di modelli di frontiera](https://arxiv.org/abs/2605.17062)
 - [L’attacco dei pacchetti allucinati: lo slopsquatting spiegato](https://www.mend.io/blog/the-hallucinated-package-attack-slopsquatting/)
+- [Type errors cost our coding agents under 1% of their time](https://evilmartians.com/chronicles/type-errors-cost-our-coding-agents-under-one-percent-of-their-time)
 - [Specifica aperta di AGENTS.md](https://agents.md/)
 
 _Scritto da Piotr J. Borowiecki, che sviluppa SaaSy Land. L’avviso di Next.js citato all’inizio illustra il rischio di conoscenze obsolete su un framework. Questo repository ora usa TanStack Start e Cloudflare Workers; le sue istruzioni alla radice e le skill fissate descrivono quello stack._

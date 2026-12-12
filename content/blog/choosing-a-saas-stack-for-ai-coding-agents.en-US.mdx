@@ -6,7 +6,7 @@ metaDescription: "Popular no longer means agent-friendly. A four-question test f
 excerpt: "The standard advice is to pick popular tools because agents have seen more of them. In 2026 that advice has partly inverted, and there is an artifact Next.js itself ships that proves it."
 author: piotr-borowiecki
 date: 2026-08-15
-updated: 2026-11-22
+updated: 2026-12-12
 image: /images/blog/choosing-a-saas-stack-for-ai-coding-agents.webp
 imageAlt: "Horizontal bars of different lengths measured against a ruler, with the longest one highlighted in cyan."
 tags:
@@ -19,8 +19,9 @@ faq:
     answer: >-
       End-to-end TypeScript, with a typed database layer, schema validation at every external
       boundary, auth that lives in your repository, and one command that type-checks, lints and
-      tests. The specific libraries matter far less than whether misusing them fails to compile.
-      Score any candidate on constraint, convergence, verifiability and currency before adopting it.
+      tests. The specific libraries matter far less than whether misusing them fails a check the
+      agent runs. Do not expect types alone to raise an agent's success rate: in a November 2026
+      study, typed and dynamic languages solved about the same share of agent tasks. Score any candidate on constraint, convergence, verifiability and currency before adopting it.
   - question: Does picking a popular framework help AI coding agents?
     answer: >-
       Less than it used to, and sometimes not at all. Popularity gives a model more training data,
@@ -31,8 +32,9 @@ faq:
     answer: >-
       Because it is recalling the version it was trained on. A study of seven models on eight popular
       Python libraries measured deprecated API usage rates of 25% to 38%, traced to deprecated usages
-      in the training data and no knowledge, while generating, that those APIs were deprecated. Your type checker is the cheapest
-      correction for this, which is why untyped boundaries are where the problem survives.
+      in the training data and no knowledge, while generating, that those APIs were deprecated. Your type checker catches a
+      removed API cheaply if it runs, so name it in AGENTS.md: in a November 2026 study, agents left
+      alone ran tsc in only 19 of 195 TypeScript runs. Untyped boundaries are where the problem survives.
   - question: Should I let an AI agent choose my dependencies?
     answer: >-
       Not without checking that each package exists. Five 2026 frontier models hallucinated 3.6% to
@@ -103,7 +105,7 @@ This article is about that problem and what to do with it. It is not a shopping 
 
 </Callout>
 
-_Last updated 22 November 2026. This is a companion to [why your repository decides agent output quality](/blog/ai-coding-agents-repository-readiness), which is worth reading first if you have not._
+_Last updated 12 December 2026. This is a companion to [why your repository decides agent output quality](/blog/ai-coding-agents-repository-readiness), which is worth reading first if you have not._
 
 ## What does a stack actually do for an AI coding agent?
 
@@ -189,9 +191,11 @@ What follows is the stack this site runs on, scored honestly, including where it
 
 **Score: 8/8.** This is the choice everything else on the list depends on.
 
-Strict mode is the floor, not the goal. The properties that matter for agents are the ones people usually turn off: no implicit `any`, no unchecked index access, no non-null assertions. Each of those flags converts a class of confident-but-wrong agent output from a runtime surprise into a red squiggle the agent sees before it finishes its turn.
+Strict mode is the floor, not the goal. The properties that matter for agents are the ones people usually turn off: no implicit `any`, no unchecked index access, no non-null assertions. Each of those flags converts a class of confident-but-wrong agent output from a runtime surprise into a type error, which the agent sees only if the check runs in its loop.
 
 The version matters less than the settings. A loosely configured recent TypeScript is worse for agent work than a strictly configured older one.
+
+Do not read this as a promise that types make an agent succeed more often. In a [November 2026 study](https://evilmartians.com/chronicles/type-errors-cost-our-coding-agents-under-one-percent-of-their-time), Evil Martians found typed and dynamic languages solving about 65% of benchmark tasks alike, TypeScript no better than JavaScript once each task was labelled by the files its fix edits, and agents running `tsc` in only 19 of 195 TypeScript runs. What strict settings buy is a narrower boundary and code a reviewer can trust at a glance. Name the type check in `AGENTS.md` and in the one verify command, or the agent may never see it.
 
 ### Runtime and framework: Cloudflare Workers, TanStack Start, React
 
@@ -314,7 +318,7 @@ Every claim below maps to a command in the public website repository, rather tha
 | i18n       | use-intl, parity gated          |   7   | `bun run check:i18n`                                                                                                                                    |
 | Tests      | Vitest, Playwright              |   8   | <RepositoryFact name="testFiles" /> test files, <RepositoryFact name="e2eSpecs" /> Playwright suites, <RepositoryFact name="coverageThreshold" />% gate |
 
-The <RepositoryFact name="coverageThreshold" />% coverage gate is the part that makes the rest safe to run an agent against. It can write as fast as it likes; nothing it breaks reaches main, and you find out at the pull request rather than from a customer.
+The <RepositoryFact name="coverageThreshold" />% coverage gate is the part that makes the rest safer to run an agent against. It can write as fast as it likes: code that no test runs cannot reach main, and a break that a test asserts shows up at the pull request rather than at a customer. Coverage cannot tell you whether the tests assert the right things; that is what review and mutation testing are for.
 
 **Who this is not for.** If you want something free to learn on, clone a template and enjoy it. If you would rather a hosted vendor run your auth and bill you per monthly active user, buy that instead. This is for people who intend to still own their margins at fifty thousand users.
 
@@ -335,6 +339,7 @@ The [documentation](/docs) is public and the coverage report is generated by the
 - [LLMs Meet Library Evolution: Evaluating Deprecated API Usage in LLM-based Code Completion](https://arxiv.org/abs/2406.09834)
 - [The Range Shrinks, the Threat Remains: Re-evaluating LLM Package Hallucinations on the 2026 Frontier-Model Cohort](https://arxiv.org/abs/2605.17062)
 - [The Hallucinated Package Attack: Slopsquatting Explained](https://www.mend.io/blog/the-hallucinated-package-attack-slopsquatting/)
+- [Type errors cost our coding agents under 1% of their time](https://evilmartians.com/chronicles/type-errors-cost-our-coding-agents-under-one-percent-of-their-time)
 - [AGENTS.md open specification](https://agents.md/)
 
 _Written by Piotr J. Borowiecki, who builds SaaSy Land. The Next.js warning quoted at the top illustrates the risk of stale framework knowledge. This repository now uses TanStack Start and Cloudflare Workers; its root instructions and pinned skills describe that stack._

@@ -6,7 +6,7 @@ metaDescription: "ShipFast の代替を価格、スタック、テスト、チ�
 excerpt: ShipFast は、何を節約できるかについて正直です。ホームページには 22 時間分の内訳が並んでいます。誰も公開しない数字は、ローンチから 2 番目の有料顧客コホートまでに費やす時間であり、ボイラープレートが本当に評価されるのはそこです。
 author: piotr-borowiecki
 date: 2026-08-15
-updated: 2026-12-09
+updated: 2026-12-12
 image: /images/blog/shipfast-alternative-for-engineers.webp
 imageAlt: "目盛りの付いた長いトラックの始点にある短い白い棒。ボイラープレートが節約する時間と、その後に続く 1 年との対比です。"
 tags:
@@ -131,7 +131,7 @@ Postgres では、これらの矢印は制約です。データベースは、�
 
 ドキュメントストアでは、これらの矢印の一つひとつがアプリケーションコードになります。結合は 2 回目のラウンドトリップです。整合性の保証は規約にすぎません。ドキュメントが 4 つでユーザーが 1 人しかいない 22 時間目には、どれも問題になりません。これは <RepositoryFact name="headStartHours" /> 時間目に静かにやってくる種類の問題です。解約した組織にまだ課金されているというサポートチケットが届き、原因を突き止めるのに 2 日かかる、といった形です。
 
-この 10 年に特有の事情もあります。コーディングエージェントは、ドキュメントストア向けのコードよりもリレーショナルなコードをはるかに上手に書きます。スキーマが型になるからです。宣言された Postgres スキーマの上に型付きのクエリビルダーがあれば、間違ったカラムはコンパイルエラーになります。この仕組みについては [AI コーディングエージェントのための SaaS スタックの選び方](/blog/choosing-a-saas-stack-for-ai-coding-agents) で書きましたが、ここでもそれが強く当てはまります。ドキュメントストアでは、間違った形のデータでもコンパイルが通り、デプロイでき、デモも正しく動いてしまいます。
+この 10 年に特有の事情もあります。リレーショナルなコードでは、スキーマが型になります。宣言された Postgres スキーマの上に型付きのクエリビルダーがあれば、誰が書いたものでも、間違ったカラムはコンパイルエラーになります。それでコーディングエージェントが解けるタスクが増えるわけではなく、型付き言語と動的言語を比べた [2026 年 11 月の研究](https://evilmartians.com/chronicles/type-errors-cost-our-coding-agents-under-one-percent-of-their-time) もそうした効果を見つけていません。それでも、エージェントの誤りの一部を、顧客の画面ではなく型チェックの段階に移せます。この仕組みについては [AI コーディングエージェントのための SaaS スタックの選び方](/blog/choosing-a-saas-stack-for-ai-coding-agents) で書きましたが、ここでもそれが強く当てはまります。ドキュメントストアでは、間違った形のデータでもコンパイルが通り、デプロイでき、デモも正しく動いてしまいます。
 
 ### 2. NextAuth と、3 人目のシートで起きること
 
@@ -285,7 +285,7 @@ SaaSy Land は <TierPrice tier="core" /> の買い切りです。コアの無期
 </Card>
 
 <Card title="AI コーディングエージェントのための SaaS スタックの選び方" href="/blog/choosing-a-saas-stack-for-ai-coding-agents">
-  型付きのリレーショナル層が、ドキュメントストアよりも優れたエージェントの出力を生む理由。
+  どの依存関係にも使える 4 つの質問を、このスタックのレイヤーごとに当てはめます。
 </Card>
 
 <Card title="AI コーディングエージェントに向けたリポジトリの準備" href="/blog/ai-coding-agents-repository-readiness">
@@ -305,5 +305,6 @@ SaaSy Land は <TierPrice tier="core" /> の買い切りです。コアの無期
 - [Supastarter の料金](https://supastarter.dev/pricing)、[MakerKit の料金](https://makerkit.dev/pricing)、[TurboStarter の料金](https://www.turbostarter.dev/pricing)、[Open SaaS](https://opensaas.sh/)、[Better-T-Stack](https://github.com/AmanVarshney01/create-better-t-stack)、[Stacknaut の料金](https://stacknaut.com/pricing)：代替製品の価格、ライセンス、スタック
 - [SaaSy Land のドキュメント](/docs)：設定、モジュール一覧、テストゲート
 - このリポジトリの `tsconfig.json` と `vite.config.ts`：上で引用したコンパイラーフラグとリントルール
+- [Evil Martians「Type errors cost our coding agents under 1% of their time」](https://evilmartians.com/chronicles/type-errors-cost-our-coding-agents-under-one-percent-of-their-time)（2026 年 11 月 24 日）：エージェントのベンチマークにおける型付き言語と動的言語
 
 _執筆：Piotr J. Borowiecki（SaaSy Land の開発者）。ShipFast と代替製品に関する数字は 2026年12月4日に公開ページから読み取ったもので、その後変更されている可能性があります。上のリンクはスクリーンショットではなく、出典そのものにつながっています。_

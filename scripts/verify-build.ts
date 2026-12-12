@@ -16,6 +16,7 @@ import { BUILD_FILES_DIRECTORY } from "~/src/data/static-files"
 
 import { ENTRY_PRELOAD_PRIORITY, MODULE_PRELOAD } from "~/src/lib/module-preloads"
 
+import { BYTES_PER_KILOBYTE, PAGE_HTML_MAX_KILOBYTES } from "./page-limits.ts"
 import { CLIENT_DIR, listPrerenderedPages } from "./prerendered-pages.ts"
 import { scriptArguments } from "./run-command.ts"
 import { BYTES_PER_MEBIBYTE, WORKER_MAX_FILES, WORKER_MAX_MEBIBYTES } from "./worker-limits.ts"
@@ -148,6 +149,19 @@ for (const route of REQUEST_RENDERED_ROUTES) {
     throw new Error(`Unexpected prerendered page under ${route}, which the Worker renders on each request: ${prerendered.join(", ")}`)
   }
 }
+
+const pageSizes = listPrerenderedPages()
+  .map((page) => ({ bytes: statSync(join(CLIENT_DIR, page)).size, page }))
+  .toSorted((first, second) => second.bytes - first.bytes)
+const heavyPages = pageSizes.filter(({ bytes }) => bytes > PAGE_HTML_MAX_KILOBYTES * BYTES_PER_KILOBYTE)
+
+if (heavyPages.length > 0) {
+  throw new Error(
+    `Prerendered pages with more HTML than PAGE_HTML_MAX_KILOBYTES: ${heavyPages.map(({ bytes, page }) => `${page} (${String(bytes)} bytes)`).join(", ")}; style a repeated element from its container or paginate the list that grows`,
+  )
+}
+
+const [heaviestPage] = pageSizes
 
 const pagesWithDependencyHints = listPrerenderedPages().filter((page) => {
   const html = readFileSync(join(CLIENT_DIR, page), "utf8")
@@ -354,5 +368,5 @@ if (serverChunks.length > WORKER_MAX_FILES || serverBytes > WORKER_MAX_MEBIBYTES
 const routeTreeBytes = bytesOf(staticClosureOf(chunkOf(ROUTE_TREE_MODULE)))
 
 process.stdout.write(
-  `Verified the ${environment} Worker deployment config, prerendered locales and content pages, one entry script hint per prerendered page, fonts, client assets, an entry script without the page messages or the repository tables, Polar's checkout embed loaded only when a checkout starts, the ${String(bootBytes)} bytes the Worker loads on a cold start, the ${String(routeTreeBytes)} bytes of the route tree, a Worker of ${String(serverChunks.length)} files and ${String(serverBytes)} bytes without any docs or blog content, and one docs search index per locale with every docs page of that locale.\n`,
+  `Verified the ${environment} Worker deployment config, prerendered locales and content pages, one entry script hint per prerendered page, fonts, client assets, an entry script without the page messages or the repository tables, Polar's checkout embed loaded only when a checkout starts, the ${String(bootBytes)} bytes the Worker loads on a cold start, the ${String(routeTreeBytes)} bytes of the route tree, a heaviest prerendered page of ${String(heaviestPage?.bytes)} bytes in ${String(heaviestPage?.page)}, a Worker of ${String(serverChunks.length)} files and ${String(serverBytes)} bytes without any docs or blog content, and one docs search index per locale with every docs page of that locale.\n`,
 )

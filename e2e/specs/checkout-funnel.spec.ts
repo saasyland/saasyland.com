@@ -164,7 +164,7 @@ test.describe("checkout funnel", () => {
     await expect(checkoutOverlay(page)).toBeFocused()
     await expect(checkoutOverlay(page)).toHaveAttribute("title", OVERLAY_TITLE)
     await expect(page).toHaveURL(`/app?tier=${LICENSE_TIER.COMPLETE}`)
-    await expect(page.getByRole("dialog")).toHaveCount(0)
+    await expect(page.locator("dialog, [role=dialog]").filter({ visible: true })).toHaveCount(0)
     const [checkout] = await startedCheckouts(request, userId)
     expect(checkout).toMatchObject({
       custom_field_data: {},

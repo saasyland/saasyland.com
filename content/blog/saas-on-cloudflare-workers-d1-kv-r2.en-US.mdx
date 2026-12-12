@@ -153,14 +153,14 @@ The rules behind it: whatever decides access is stored somewhere consistent; wha
 
 saasyland.com follows the table with these bindings, declared in `wrangler.jsonc`:
 
-| Binding     | Product                  | What it holds                                                                                                                          | Where in the code                                                                 |
-| ----------- | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `ASSETS`    | Workers static assets    | Prerendered pages, scripts, styles, fonts and images from the build                                                                    | `src/server.ts`                                                                   |
-| `DB`        | D1                       | Users, sessions, licences, copies of Polar’s orders, courses, videos and rate-limit counters                                           | `src/integrations/drizzle-orm/` and `src/modules/`                                |
-| `CACHE`     | KV                       | Three entries it can fetch again: Polar’s prices and regional discounts, the GitHub App’s installation token and the GitHub star count | `src/lib/polar-prices.ts`, `src/integrations/github-app/` and `src/lib/github.ts` |
-| `MEDIA`     | R2                       | Course videos, course covers and lesson materials                                                                                      | `src/modules/video/`, `src/modules/course/`, `src/modules/lesson-attachment/`     |
-| `BUNDLES`   | R2                       | The template bundle of each CLI release                                                                                                | `src/modules/license/`                                                            |
-| `ANALYTICS` | Workers Analytics Engine | Page views and started checkouts, counted without cookies                                                                              | `src/lib/page-view-counter.ts` and `src/lib/checkout-counter.ts`                  |
+| Binding     | Product                  | What it holds                                                                                                                          | Where in the code                                                                       |
+| ----------- | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `ASSETS`    | Workers static assets    | Prerendered pages, scripts, styles, fonts and images from the build                                                                    | `src/server.ts`                                                                         |
+| `DB`        | D1                       | Users, sessions, licences, copies of Polar’s orders, courses, videos and rate-limit counters                                           | `src/integrations/drizzle-orm/` and `src/modules/`                                      |
+| `CACHE`     | KV                       | Three entries it can fetch again: Polar’s prices and regional discounts, the GitHub App’s installation token and the GitHub star count | `src/lib/polar-prices.ts`, `src/integrations/github-app/` and `src/lib/github-stars.ts` |
+| `MEDIA`     | R2                       | Course videos, course covers and lesson materials                                                                                      | `src/modules/video/`, `src/modules/course/`, `src/modules/lesson-attachment/`           |
+| `BUNDLES`   | R2                       | The template bundle of each CLI release                                                                                                | `src/modules/license/`                                                                  |
+| `ANALYTICS` | Workers Analytics Engine | Page views and started checkouts, counted without cookies                                                                              | `src/lib/page-view-counter.ts` and `src/lib/checkout-counter.ts`                        |
 
 There is no Durable Object yet: the rate-limit counters live in D1, as the rate-limit section shows, and page views go to Analytics Engine.
 
@@ -495,8 +495,8 @@ saasyland.com’s `CACHE` namespace holds three entries, and each can be thrown 
 
 The entry stores its value with the time it was fetched, the reader validates it with Zod, and a missing or malformed entry is fetched again. An outdated star count is served as it is and refreshed in the background:
 
-```ts title="src/lib/github.ts"
-export const getStarCount = createServerFn({ method: "GET" }).handler(async () => {
+```ts title="src/lib/github-stars.ts"
+export const readStarCount = async (): Promise<number> => {
   const cached = cachedStarCountSchema.safeParse(await env.CACHE.get(CACHE_KEY, "json")).data
 
   if (cached === undefined) {
@@ -508,7 +508,7 @@ export const getStarCount = createServerFn({ method: "GET" }).handler(async () =
   }
 
   return cached.count
-})
+}
 ```
 
 Sessions, rate limits, licences and everything else that decides access live in D1.

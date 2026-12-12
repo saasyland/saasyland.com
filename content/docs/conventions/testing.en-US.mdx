@@ -162,7 +162,7 @@ Playwright runs the built test Worker: `bun run build:test` compiles it with loc
 
 The README's tour and pictures are recorded from the test build with `bun run readme:media`, and the test build answers GitHub, Polar and the other providers with test doubles. A value that a double makes up never reaches a published picture: a picture shows the real value or does not show it.
 
-- The landing page is prerendered when `build:test` runs, so the star count is in its HTML from then on. The test build's GitHub double reports `VITE_GITHUB_TEST_STAR_COUNT` when the build sets it, and a fixed count, which the test suites read, when it does not. Build with it set to the repository's count on GitHub before you record: `readme:media` reads the count from GitHub's API and refuses to record when the landing page shows another.
+- The Worker writes the star count into the landing page's HTML on every request (`rewriteStarCount`), from KV or, the first time, from the GitHub test double. The test build's GitHub double reports `VITE_GITHUB_TEST_STAR_COUNT` when the build sets it, and a fixed count, which the test suites read, when it does not. Build with it set to the repository's count on GitHub before you record: `readme:media` reads the count from GitHub's API and refuses to record when the landing page shows another.
 - Any other value from a double that a picture would show gets the same treatment: the build takes the real value from a variable, and the script that records checks it against its source first.
 - The visual tests do the opposite, because they compare layouts and publish nothing: they keep the doubles' fixed values, and `fixCounts` replaces the counted facts with `0000` before the screenshots, so no baseline depends on a count.
 

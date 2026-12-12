@@ -13,7 +13,6 @@ import { CTA_CLASSES } from "~/src/data/cta"
 import { ADMIN_NAVIGATION } from "~/src/data/navigation"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
-import { starCountQuery } from "~/src/lib/github"
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 import { ORGANIZATION_ID, buildWebPageStructuredDataHtml, pageHead } from "~/src/lib/seo"
 
@@ -159,7 +158,6 @@ export const Route = createFileRoute("/_site/_marketing/open-source")({
     const [metadata] = await Promise.all([
       loadPageMetadata({ locale, namespace: NAMESPACE, values: METADATA_VALUES }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-      context.queryClient.query(starCountQuery).catch(() => {}),
     ])
     return { locale, metadata }
   },

@@ -1,4 +1,4 @@
 {
   "openSource": "Le code de ce site est gratuit",
-  "stars": "{count, plural, one {# étoile sur GitHub} other {# étoiles sur GitHub}}"
+  "starsLabel": "Étoiles sur GitHub :"
 }

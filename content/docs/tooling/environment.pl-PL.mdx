@@ -21,7 +21,7 @@ Każde środowisko wymienia swoje sekrety w `secrets.required`: klucze Better Au
 
 `AFFONSO_PROGRAM_ID`, publiczny identyfikator programu Affonso, którego potrzebuje śledzenie poleceń w programie partnerskim, jest zmienną Workera w `vars`, a nie sekretem, więc nie ma jej w `.env.example` ani w `secrets.required`. Ustaw ją tylko w środowisku, które przyjmuje prawdziwe płatności; `production` ustawia identyfikator programu SaaSy Land, a `test` fikcyjny identyfikator dla testów w przeglądarce. Śledzenie działa tylko wtedy, gdy Worker zna ten identyfikator, a program jest otwarty: dziś `AFFILIATE_PROGRAM` ma wartość <RepositoryFact name="affiliateProgram" /> ([Otwarcie programu](/docs/features/affiliates#opening-the-programme)).
 
-Kod serwerowy odczytuje sekrety przez `import { env } from "cloudflare:workers"`. Kod nie używa żadnych zmiennych `VITE_` i żadna z nich nie może przechowywać sekretu, ponieważ Vite udostępnia je przeglądarce. `scripts/verify-build.ts` przerywa build, gdy plik wysyłany do przeglądarki importuje `cloudflare:workers`. Domena kanoniczna pochodzi z `APP_DOMAIN` w `src/presentation/branding/index.ts`, a nie ze zmiennej środowiskowej.
+Kod serwerowy odczytuje sekrety przez `import { env } from "cloudflare:workers"`. Zmienną `VITE_` czyta tylko build `test`, `VITE_GITHUB_TEST_STAR_COUNT`, i żadna taka zmienna nie może przechowywać sekretu, ponieważ Vite udostępnia je przeglądarce. `scripts/verify-build.ts` przerywa build, gdy plik wysyłany do przeglądarki importuje `cloudflare:workers`. Domena kanoniczna pochodzi z `APP_DOMAIN` w `src/presentation/branding/index.ts`, a nie ze zmiennej środowiskowej.
 
 ## Bindingi
 

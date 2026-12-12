@@ -158,14 +158,14 @@ Les règles qui le sous-tendent : ce qui décide de l’accès est stocké dans
 
 saasyland.com suit ce tableau avec les bindings suivants, déclarés dans `wrangler.jsonc` :
 
-| Binding     | Produit                         | Ce qu’il contient                                                                                                                                                  | Où dans le code                                                                  |
-| ----------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
-| `ASSETS`    | Ressources statiques de Workers | Les pages prérendues, les scripts, les styles, les polices et les images issus du build                                                                            | `src/server.ts`                                                                  |
-| `DB`        | D1                              | Les utilisateurs, les sessions, les licences, les copies des commandes de Polar, les cours, les vidéos et les compteurs de limite de débit                         | `src/integrations/drizzle-orm/` et `src/modules/`                                |
-| `CACHE`     | KV                              | Trois entrées qu’il peut récupérer à nouveau : les prix et les remises régionales de Polar, le jeton d’installation de la GitHub App et le nombre d’étoiles GitHub | `src/lib/polar-prices.ts`, `src/integrations/github-app/` et `src/lib/github.ts` |
-| `MEDIA`     | R2                              | Les vidéos et les couvertures des cours et les ressources des leçons                                                                                               | `src/modules/video/`, `src/modules/course/`, `src/modules/lesson-attachment/`    |
-| `BUNDLES`   | R2                              | Le bundle de modèles de chaque version de la CLI                                                                                                                   | `src/modules/license/`                                                           |
-| `ANALYTICS` | Workers Analytics Engine        | Les pages vues et les checkouts lancés, comptés sans cookies                                                                                                       | `src/lib/page-view-counter.ts` et `src/lib/checkout-counter.ts`                  |
+| Binding     | Produit                         | Ce qu’il contient                                                                                                                                                  | Où dans le code                                                                        |
+| ----------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| `ASSETS`    | Ressources statiques de Workers | Les pages prérendues, les scripts, les styles, les polices et les images issus du build                                                                            | `src/server.ts`                                                                        |
+| `DB`        | D1                              | Les utilisateurs, les sessions, les licences, les copies des commandes de Polar, les cours, les vidéos et les compteurs de limite de débit                         | `src/integrations/drizzle-orm/` et `src/modules/`                                      |
+| `CACHE`     | KV                              | Trois entrées qu’il peut récupérer à nouveau : les prix et les remises régionales de Polar, le jeton d’installation de la GitHub App et le nombre d’étoiles GitHub | `src/lib/polar-prices.ts`, `src/integrations/github-app/` et `src/lib/github-stars.ts` |
+| `MEDIA`     | R2                              | Les vidéos et les couvertures des cours et les ressources des leçons                                                                                               | `src/modules/video/`, `src/modules/course/`, `src/modules/lesson-attachment/`          |
+| `BUNDLES`   | R2                              | Le bundle de modèles de chaque version de la CLI                                                                                                                   | `src/modules/license/`                                                                 |
+| `ANALYTICS` | Workers Analytics Engine        | Les pages vues et les checkouts lancés, comptés sans cookies                                                                                                       | `src/lib/page-view-counter.ts` et `src/lib/checkout-counter.ts`                        |
 
 Il n’y a pas encore de Durable Object : les compteurs de limite de débit résident dans D1, comme le montre la section sur les limites de débit, et les pages vues vont dans Analytics Engine.
 
@@ -500,8 +500,8 @@ L’espace de noms `CACHE` de saasyland.com contient trois entrées, et chacune 
 
 L’entrée stocke sa valeur avec l’heure à laquelle elle a été récupérée, le lecteur la valide avec Zod, et une entrée absente ou mal formée est récupérée à nouveau. Un nombre d’étoiles périmé est servi tel quel et actualisé en arrière-plan :
 
-```ts title="src/lib/github.ts"
-export const getStarCount = createServerFn({ method: "GET" }).handler(async () => {
+```ts title="src/lib/github-stars.ts"
+export const readStarCount = async (): Promise<number> => {
   const cached = cachedStarCountSchema.safeParse(await env.CACHE.get(CACHE_KEY, "json")).data
 
   if (cached === undefined) {
@@ -513,7 +513,7 @@ export const getStarCount = createServerFn({ method: "GET" }).handler(async () =
   }
 
   return cached.count
-})
+}
 ```
 
 Les sessions, les limites de débit, les licences et tout ce qui décide de l’accès résident dans D1.

@@ -9,12 +9,12 @@ metaDescription: "すべての環境が CACHE としてバインドする KV 名
 
 ## GitHub のスター数
 
-サイトに表示する GitHub のスター数で、`src/lib/github.ts` に実装されています。
+サイトに表示する GitHub のスター数で、`src/lib/github-stars.ts` に実装されています。
 
-- `getStarCount` は `github:<owner>/<repo>:stars` エントリーを読み取ります。
+- `readStarCount` は `github:<owner>/<repo>:stars` エントリーを読み取ります。サーバー関数 `getStarCount` とドキュメントの書き換え `rewriteStarCount`（`src/lib/github.rewrite.ts`）の両方がこれを呼びます。
 - エントリーがない場合は、<RepositoryFact name="starCountFetchTimeoutSeconds" unit="second" />のタイムアウトで GitHub API からリポジトリを取得してスター数を返し、`waitUntil` で `count` と `fetchedAt` を KV に書き込みます。
 - エントリーが <RepositoryFact name="starCountRefreshHours" unit="hour" />（`STAR_COUNT_REFRESH_AFTER_MS`）より古い場合は、キャッシュされたスター数を返し、バックグラウンドで更新します。
-- `starCountQuery` も同じ時間だけ結果をクエリキャッシュに保持します。`STAR_COUNT_REFRESH_AFTER_MS` はその `gcTime` でもあり、テストビルド以外ではその `staleTime` でもあります。テスト用 Worker は GitHub API に固定のスター数で応答するため、テストビルドでは `starCountStaleTime` がスター数を古くならないようにし、`build:test` がプリレンダリングしたページは、ビルドからどれだけ時間が経ってもスター数を取得し直しません。
+- `starCountQuery` も同じ時間だけ結果をクエリキャッシュに保持します。`STAR_COUNT_REFRESH_AFTER_MS` はその `gcTime` でもあり、テストビルド以外ではその `staleTime` でもあります。テスト用 Worker は GitHub API に固定のスター数で応答するため、テストビルドでは `starCountStaleTime` がスター数を古くならないようにし、ページがスター数を取得するのは、HTML が数を含まずに届いたときだけです（[ランディングページ](/docs/features/landing-page)）。
 
 エントリーには KV の有効期限を設定しておらず、更新のタイミングは `fetchedAt` で判断します。GitHub へのリクエストは、GitHub OAuth アプリの認証情報 `AUTH_GITHUB_CLIENT_ID` と `AUTH_GITHUB_CLIENT_SECRET` で認証されます。
 

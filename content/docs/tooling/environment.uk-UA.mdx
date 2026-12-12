@@ -21,7 +21,7 @@ metaDescription: "Середовища Wrangler, прив’язки кожно�
 
 `AFFONSO_PROGRAM_ID`, публічний ID програми Affonso, потрібний для відстеження партнерських рекомендацій, — це змінна Worker у `vars`, а не секрет, тому її немає ні в `.env.example`, ні в `secrets.required`. Задавайте її лише для середовища, яке приймає справжні платежі; `production` задає ID програми SaaSy Land, а `test` — фіктивний ID для браузерних тестів. Відстеження працює лише тоді, коли Worker має цей ID і програма відкрита: сьогодні `AFFILIATE_PROGRAM` дорівнює <RepositoryFact name="affiliateProgram" /> ([Відкриття програми](/docs/features/affiliates#opening-the-programme)).
 
-Серверний код зчитує секрети через `import { env } from "cloudflare:workers"`. Жоден код не використовує змінних `VITE_`, і жодна з них не може містити секрет, бо Vite відкриває їх браузеру. `scripts/verify-build.ts` зупиняє збірку, коли клієнтський ресурс імпортує `cloudflare:workers`. Канонічний домен береться з `APP_DOMAIN` у `src/presentation/branding/index.ts`, а не зі змінної середовища.
+Серверний код зчитує секрети через `import { env } from "cloudflare:workers"`. Змінну `VITE_` читає лише збірка `test`, `VITE_GITHUB_TEST_STAR_COUNT`, і жодна така змінна не може містити секрет, бо Vite відкриває їх браузеру. `scripts/verify-build.ts` зупиняє збірку, коли клієнтський ресурс імпортує `cloudflare:workers`. Канонічний домен береться з `APP_DOMAIN` у `src/presentation/branding/index.ts`, а не зі змінної середовища.
 
 ## Прив'язки
 

@@ -85,7 +85,7 @@ const GITHUB_REPOSITORY_API = `https://api.github.com/repos/${APP_GITHUB_OWNER}/
 
 const STAR_COUNT_VARIABLE = "VITE_GITHUB_TEST_STAR_COUNT"
 
-const SHOWN_STAR_COUNT = `a[href="${APP_GITHUB_STARGAZERS_URL}"] span[aria-hidden]`
+const SHOWN_STAR_COUNT = `a[href="${APP_GITHUB_STARGAZERS_URL}"]`
 
 const repositorySchema = zod.object({ stargazers_count: zod.int().nonnegative() })
 

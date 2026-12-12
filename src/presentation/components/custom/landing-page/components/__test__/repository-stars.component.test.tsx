@@ -1,7 +1,7 @@
 import type { ReactElement } from "react"
 
 import { QueryClient } from "@tanstack/react-query"
-import { cleanup, getDefaultNormalizer, screen } from "@testing-library/react"
+import { cleanup, screen } from "@testing-library/react"
 import { IntlProvider } from "use-intl"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
@@ -9,7 +9,7 @@ import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
-import { starCountQuery } from "~/src/lib/github"
+import { STAR_COUNT_SLOT, STAR_COUNT_STAMP } from "~/src/data/repository-stars"
 
 import { OpenSourceLink, RepositoryButtonGroup } from "~/src/presentation/components/custom/landing-page/components/repository-stars"
 
@@ -30,10 +30,6 @@ const MESSAGES = { "de-DE": german, "en-US": english, "pl-PL": polish } as const
 
 const STARS = 54_321
 
-const NO_BREAK_SPACE = "\u00A0"
-
-const EXACT = getDefaultNormalizer({ collapseWhitespace: false })
-
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 
 const renderStars = (ui: ReactElement, locale: keyof typeof MESSAGES = "en-US") =>
@@ -44,41 +40,70 @@ const renderStars = (ui: ReactElement, locale: keyof typeof MESSAGES = "en-US") 
     { queryClient },
   )
 
+const slotOf = (container: HTMLElement): Element | null => container.querySelector(`[${STAR_COUNT_SLOT}]`)
+
 afterEach(() => {
   cleanup()
   queryClient.clear()
   fetchStarsMock.mockReset()
+  document.body.removeAttribute(STAR_COUNT_STAMP)
 })
 
 describe("repository stars", () => {
-  it.each([
-    { locale: "en-US", noun: "stars on GitHub" },
-    { locale: "de-DE", noun: "Sterne auf GitHub" },
-    { locale: "pl-PL", noun: "gwiazdek na GitHubie" },
-  ] as const)(
-    "links the count the page was rendered with, formatted for $locale, to the stargazers and names it for screen readers",
-    ({ locale, noun }) => {
+  it.each(["en-US", "de-DE", "pl-PL"] as const)(
+    "shows the count the edge stamped on the page, formatted for %s, links it to the stargazers and names it for screen readers, without asking the server",
+    async (locale) => {
       const shown = new Intl.NumberFormat(locale).format(STARS)
-      queryClient.setQueryData(starCountQuery.queryKey, STARS)
+      document.body.setAttribute(STAR_COUNT_STAMP, String(STARS))
 
-      renderStars(<OpenSourceLink />, locale)
+      const { container } = renderStars(<OpenSourceLink />, locale)
 
-      expect(screen.getByText(shown, { normalizer: EXACT })).toHaveAttribute("aria-hidden")
-      expect(screen.getByRole("link", { name: `${shown}${NO_BREAK_SPACE}${noun}` })).toHaveAttribute("href", APP_GITHUB_STARGAZERS_URL)
+      expect(slotOf(container)?.textContent).toBe(shown)
+      expect(screen.getByRole("link", { name: `${MESSAGES[locale].starsLabel} ${shown}` })).toHaveAttribute(
+        "href",
+        APP_GITHUB_STARGAZERS_URL,
+      )
+      await Promise.resolve()
       expect(fetchStarsMock).not.toHaveBeenCalled()
     },
   )
 
-  it("leaves the star count's button out while no count has been fetched", () => {
+  it("keeps the star count's button, with an empty slot for its placeholder, until a page without a stamp has fetched the count", async () => {
+    fetchStarsMock.mockResolvedValue(STARS)
+
+    const { container } = renderStars(<OpenSourceLink />)
+
+    expect(screen.getAllByRole("link")).toHaveLength(2)
+    expect(slotOf(container)).toBeEmptyDOMElement()
+    await vi.waitFor(() => {
+      expect(slotOf(container)).toHaveTextContent("54,321")
+    })
+  })
+
+  it("keeps the slot empty when neither the page nor the server knows the count", async () => {
     fetchStarsMock.mockRejectedValue(new Error("GitHub unavailable"))
 
-    renderStars(<OpenSourceLink />)
+    const { container } = renderStars(<OpenSourceLink />)
 
-    expect(screen.getAllByRole("link")).toHaveLength(1)
+    await vi.waitFor(() => {
+      expect(fetchStarsMock).toHaveBeenCalledTimes(1)
+    })
+    expect(slotOf(container)).toBeEmptyDOMElement()
+  })
+
+  it("ignores a stamp that is not a count", async () => {
+    document.body.setAttribute(STAR_COUNT_STAMP, "many")
+    fetchStarsMock.mockResolvedValue(7)
+
+    const { container } = renderStars(<OpenSourceLink />)
+
+    await vi.waitFor(() => {
+      expect(slotOf(container)).toHaveTextContent("7")
+    })
   })
 
   it("links the hero's open-source note to the open-source page, beside the star count", () => {
-    queryClient.setQueryData(starCountQuery.queryKey, 442)
+    document.body.setAttribute(STAR_COUNT_STAMP, "442")
 
     const { container } = renderStars(<OpenSourceLink />)
 
@@ -87,16 +112,8 @@ describe("repository stars", () => {
     expect(container.querySelector("[data-slot=button-group-separator]")).toBeNull()
   })
 
-  it("names a single star in the singular", () => {
-    queryClient.setQueryData(starCountQuery.queryKey, 1)
-
-    renderStars(<OpenSourceLink />)
-
-    expect(screen.getByRole("link", { name: `1${NO_BREAK_SPACE}star on GitHub` })).toBeVisible()
-  })
-
   it("divides a filled group's star count from its first button with a separator", () => {
-    queryClient.setQueryData(starCountQuery.queryKey, 7)
+    document.body.setAttribute(STAR_COUNT_STAMP, "7")
 
     const { container } = renderStars(
       <RepositoryButtonGroup variant="default">

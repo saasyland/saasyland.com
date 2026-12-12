@@ -161,14 +161,14 @@ As regras por trás dela: o que decide o acesso fica guardado em algum lugar con
 
 O saasyland.com segue a tabela com estes bindings, declarados em `wrangler.jsonc`:
 
-| Binding     | Produto                       | O que guarda                                                                                                                                                | Onde fica no código                                                             |
-| ----------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `ASSETS`    | Arquivos estáticos do Workers | Páginas pré-renderizadas, scripts, estilos, fontes e imagens do build                                                                                       | `src/server.ts`                                                                 |
-| `DB`        | D1                            | Usuários, sessões, licenças, cópias dos pedidos da Polar, cursos, vídeos e contadores de rate limit                                                         | `src/integrations/drizzle-orm/` e `src/modules/`                                |
-| `CACHE`     | KV                            | Três entradas que ele pode buscar de novo: os preços e descontos regionais da Polar, o token de instalação do GitHub App e a contagem de estrelas do GitHub | `src/lib/polar-prices.ts`, `src/integrations/github-app/` e `src/lib/github.ts` |
-| `MEDIA`     | R2                            | Vídeos e capas dos cursos e materiais das aulas                                                                                                             | `src/modules/video/`, `src/modules/course/`, `src/modules/lesson-attachment/`   |
-| `BUNDLES`   | R2                            | O pacote de templates de cada versão da CLI                                                                                                                 | `src/modules/license/`                                                          |
-| `ANALYTICS` | Workers Analytics Engine      | Visualizações de página e pagamentos iniciados, contados sem cookies                                                                                        | `src/lib/page-view-counter.ts` e `src/lib/checkout-counter.ts`                  |
+| Binding     | Produto                       | O que guarda                                                                                                                                                | Onde fica no código                                                                   |
+| ----------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `ASSETS`    | Arquivos estáticos do Workers | Páginas pré-renderizadas, scripts, estilos, fontes e imagens do build                                                                                       | `src/server.ts`                                                                       |
+| `DB`        | D1                            | Usuários, sessões, licenças, cópias dos pedidos da Polar, cursos, vídeos e contadores de rate limit                                                         | `src/integrations/drizzle-orm/` e `src/modules/`                                      |
+| `CACHE`     | KV                            | Três entradas que ele pode buscar de novo: os preços e descontos regionais da Polar, o token de instalação do GitHub App e a contagem de estrelas do GitHub | `src/lib/polar-prices.ts`, `src/integrations/github-app/` e `src/lib/github-stars.ts` |
+| `MEDIA`     | R2                            | Vídeos e capas dos cursos e materiais das aulas                                                                                                             | `src/modules/video/`, `src/modules/course/`, `src/modules/lesson-attachment/`         |
+| `BUNDLES`   | R2                            | O pacote de templates de cada versão da CLI                                                                                                                 | `src/modules/license/`                                                                |
+| `ANALYTICS` | Workers Analytics Engine      | Visualizações de página e pagamentos iniciados, contados sem cookies                                                                                        | `src/lib/page-view-counter.ts` e `src/lib/checkout-counter.ts`                        |
 
 Ainda não há nenhum Durable Object: os contadores de rate limit ficam no D1, como mostra a seção sobre rate limits, e as visualizações de página vão para o Analytics Engine.
 
@@ -503,8 +503,8 @@ O namespace `CACHE` do saasyland.com guarda três entradas, e cada uma pode ser 
 
 A entrada guarda o valor junto com o horário em que ele foi buscado, o código que a lê a valida com Zod, e uma entrada ausente ou malformada é buscada de novo. Uma contagem de estrelas desatualizada é servida como está e atualizada em segundo plano:
 
-```ts title="src/lib/github.ts"
-export const getStarCount = createServerFn({ method: "GET" }).handler(async () => {
+```ts title="src/lib/github-stars.ts"
+export const readStarCount = async (): Promise<number> => {
   const cached = cachedStarCountSchema.safeParse(await env.CACHE.get(CACHE_KEY, "json")).data
 
   if (cached === undefined) {
@@ -516,7 +516,7 @@ export const getStarCount = createServerFn({ method: "GET" }).handler(async () =
   }
 
   return cached.count
-})
+}
 ```
 
 Sessões, rate limits, licenças e tudo o mais que decide o acesso ficam no D1.

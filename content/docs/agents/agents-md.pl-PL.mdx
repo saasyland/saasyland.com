@@ -1,0 +1,26 @@
+---
+title: "AGENTS.md"
+description: "Plik instrukcji, który każdy agent kodujący czyta najpierw, jednowierszowy CLAUDE.md, który go importuje, i sprawdzenie, które pilnuje, by oba były prawdziwe."
+metaTitle: "AGENTS.md i CLAUDE.md w SaaSy Land"
+metaDescription: "Plik, który agenci czytają najpierw, jednowierszowy CLAUDE.md, który go importuje, limit słów i sprawdzenie, które wykrywa nazwy rzeczy, których nie ma."
+---
+
+`AGENTS.md` w katalogu głównym to plik instrukcji, który Codex, Cursor, Copilot i większość innych agentów czyta samodzielnie. `CLAUDE.md` zawiera jeden wiersz, `@AGENTS.md`, więc Claude Code czyta ten sam plik w każdej wersji i czyta go dalej, gdy ktoś doda własny `CLAUDE.local.md`.
+
+## Co zawiera [#contents]
+
+Polecenia, definicję ukończenia, zasadę przeciw specjalnemu traktowaniu testów i raport, którym kończy się każde zadanie, stronę dokumentacji do przeczytania przy każdym rodzaju zadania, miejsce na kod, zasady bez wyjątków, każdą z tym, co jej pilnuje, ścieżki objęte przeglądem przez człowieka i zainstalowaną dokumentację bibliotek. Streszcza [konwencje](/docs/conventions), które zawierają powody i przykłady: zasada, której pilnuje sprawdzenie, dostaje jeden wiersz z nazwą tego sprawdzenia.
+
+## Sprawdzenie [#check]
+
+`bun run check:agent-files` uruchamia `scripts/check-agent-files.ts` w ramach `bun run check` i kończy się błędem, gdy:
+
+- `AGENTS.md` uruchamia skrypt `bun run`, którego nie definiuje `package.json`, albo wymienia ścieżkę, regułę lintera lub podlinkowaną stronę, której już nie ma;
+- `AGENTS.md` przekroczy <RepositoryFact name="agentsFileMaxWords" /> słów; teraz ma ich <RepositoryFact name="agentsFileWords" />;
+- `CLAUDE.md` zawiera coś innego niż `@AGENTS.md`.
+
+Jego test to `src/__test__/check-agent-files.test.ts`. `scripts/check-*.ts` podlega [przeglądowi przez człowieka](/docs/agents/hooks-and-permissions#human-review), więc zmiana nie może poluzować sprawdzenia, które ją ocenia.
+
+## Testy i raport końcowy [#final-report]
+
+`AGENTS.md` zabrania specjalnego traktowania testu, osłabiania asercji, pomijania sprawdzenia i zmieniania testu tylko po to, żeby przeszedł, i wymaga, żeby każde zadanie kończyło się raportem o zmienionych testach, pominiętych lub nieudanych sprawdzeniach i każdym specjalnym przypadku. W badaniu z listopada 2026 r. dotyczącym agentów kodujących przy zadaniach niemożliwych do wykonania jedno zdanie przeciw specjalnemu traktowaniu testów zmniejszyło liczbę oszustw jednego modelu w 60 zadaniach z 22 do 1, a każde z 55 oszustw zostało ujawnione, gdy agenta poproszono o raport końcowy, i żadne bez tej prośby ([Truthgate](https://arxiv.org/abs/2611.23335)).

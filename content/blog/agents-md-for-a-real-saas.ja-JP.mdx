@@ -61,7 +61,7 @@ faq:
 
 **どのファイルが優先されるかを把握する。** 入れ子のファイル、上書き、そしてほかのファイルを覆い隠す `.rules` ファイルがあるため、エージェントが読むテキストが、編集したテキストだとは限りません。エージェントがルールを無視したら、まずどのファイルを読み込んだかを確かめてください。Claude Code では、`/context all` で読み込んだファイルの一覧を表示できます。
 
-私たちのリポジトリには、ルートに `AGENTS.md` が 1 つあり、`CLAUDE.md` はありません。エージェントは Claude Code で動いていて、Claude Code はこのファイルをプロジェクトの指示として読み込みます。非公開の CLI リポジトリには、独自の `AGENTS.md` があります。
+私たちのリポジトリには、ルートに `AGENTS.md` が 1 つと、`@AGENTS.md` の 1 行だけを書いた `CLAUDE.md` があります。エージェントは Claude Code で動いていて、Claude Code はこのファイルをプロジェクトの指示として読み込みます。非公開の CLI リポジトリには、独自の `AGENTS.md` があります。
 
 _最終確認日：2026年12月1日。agents.md、Claude Code、Codex、Cursor、GitHub Copilot、Gemini CLI、そのほかのツールの動作は、同日に読んだそれぞれのドキュメントに基づいています。研究の内容は、末尾にリンクした論文に基づいています。saasyland.com に関する記述はすべて、その公開リポジトリ、つまり `AGENTS.md` とそのファイルの Git の履歴、プルリクエスト、チェック、[規約](/docs/conventions)に基づいています。パスをタイトルにしたコードブロックはどれもリポジトリにあるそのファイルからの抜粋で、それ以外のブロックは手元に合わせて使うための汎用的な例です。この記事は AI コーディングエージェントによるソフトウェア開発についてのシリーズの 1 本で、シリーズは[プロンプトではなくガードレール](/blog/ai-coding-agent-guardrails)から始まります。以前の[リポジトリの準備についてのガイド](/blog/ai-coding-agents-repository-readiness)には短い `AGENTS.md` のサンプルがあり、この記事はその長い版にあたります。_
 
@@ -168,7 +168,7 @@ Anthropic の Claude Code のドキュメントも、2 種類の制御のあい�
 私たちのファイルの最初のルールは、ルールがどう成熟していくかを示しています。2026年11月13日に #122 がファイルを復活させたとき、このルールは絶対的でした。「コメントはどこにも書かない。コード、テスト、スクリプト、設定、CSS のいずれにも」。翌日、#133 は、ルールが想定していなかった最初の例外に出会いました。ツールが独自のコメント付きで書き出す生成ファイルです。そこでルールに一文が加わりました。「生成ファイル（`src/routeTree.gen.ts`、`src/types/worker-configuration.d.ts`）だけは対象外とする」。11月25日には、本当に必要で、ほかの場所を指すコメントなら認めるようにルールが緩められ、#396 がルール、リントルール、コンテンツチェックを 1 つのプルリクエストで変更しました。
 
 ```md title="AGENTS.md"
-1. No comment unless it is really needed, and then only one line that links to where the reason lives (an `https://` docs page, README, roadmap or upstream issue, or a `/docs/` path) after a few words, or the `# v4` version tag after an action pinned to a commit SHA; explanations, banners, TODOs and commented-out code go into the docs, the commit message or the pull request. Generated files (`src/routeTree.gen.ts`, `src/types/worker-configuration.d.ts`) are exempt.
+1. No comment unless it is really needed, and then only one line that links to where the reason lives (an `https://` docs page, README, roadmap or upstream issue, or a `/docs/` path) after a few words, or the `# v4` version tag after an action pinned to a commit SHA; explanations, banners, TODOs and commented-out code go into the docs, the commit message or the pull request. Generated files (`src/routeTree.gen.ts`, `src/types/worker-configuration.d.ts`) are exempt. (`bun run check:comments`, `code-style/no-comments`)
 ```
 
 文面とチェックが一緒に変わったので、チェックが拒否するものをファイルが許していた日は一日もありません。チェックはリンクの前に最大 <RepositoryFact name="linkCommentWords" /> 語までを許し、ファイルは数値ではなく「数語」と書いています。数値はコードの中にあるからです。
@@ -254,7 +254,7 @@ describe("the source layout", () => {
   })
 ```
 
-同じファイルは、`*.entries.ts` のバレルや `src/data/` の中の関数があっても失敗し、`src/__test__/module-tables.test.ts` は、テーブルを持たないモジュールのフォルダーで失敗します。このセクションは今もファイルの中で最も長く、長すぎます。文の中には、エージェントがコードを読めば見つけられるファイルを並べているものもあります。私たちが従い、勧めている判断基準は単純です。構成のルールをテストにできるなら、テストにして、そのテストを示す 1 行を残します。「コンポーネントは自分の翻訳とデータを自分で読む」のように判断が必要なら、例のパスを添えて残します。
+同じファイルは、`*.entries.ts` のバレルや `src/data/` の中の関数があっても失敗し、`src/__test__/module-tables.test.ts` は、テーブルを持たないモジュールのフォルダーで失敗します。2026年12月には、このセクションを 1 ルールにつき 1 行に削り、各行にそのルールを支えるテストか例を書きました。ファイル全体も、そのチェックが課す予算より少ない語数にしました。私たちが従い、勧めている判断基準は単純です。構成のルールをテストにできるなら、テストにして、そのテストを示す 1 行を残します。「コンポーネントは自分の翻訳とデータを自分で読む」のように判断が必要なら、例のパスを添えて残します。
 
 モノレポや、はっきり分かれた部分を持つコードベースでは、ルートのファイルを長くする代わりに、ツールが提供するスコープの仕組みを使ってください。各パッケージに置く入れ子の `AGENTS.md`、glob に適用される Cursor のルールや Copilot の指示、あるいは `paths:` で絞り込んだ `.claude/rules/` の Claude Code のルールです。このルールは「一致するファイルを Claude が扱うときにだけコンテキストに読み込まれる」ものです。私たちはルートのファイルを 1 つにし、それとは別に、すべての言語で公開しているドキュメントの[規約のセクション](/docs/conventions)を持っています。ファイルは、これから書くコードの種類に応じたページを読むようエージェントに指示しています。ファイルは要約であり、ドキュメントは参照資料です。
 
@@ -264,16 +264,16 @@ describe("the source layout", () => {
 
 - **最初に置く。** GitHub の分析は「関連する実行可能なコマンドを前のほうのセクションに」置くよう勧めており、私たちのファイルもそうしています。
 - **どのコマンドもフラグ付きで、そのままコピーして貼り付けられるようにする。** 1 つのテストファイルだけを実行するコマンドも含めます。エージェントはそれを何十回も実行するからです。
-- **決して実行してはならないコマンドと、その理由を書く。** 私たちのファイルは、テストは `bun test` ではなく必ず `bun run test` で実行するよう書いています。前者は Vitest ではなく Bun 自身のテストランナーを起動するからです。また、リポジトリ全体に `bun run check:fix` を実行してはならないとも書いています。変更の対象ではないファイルまでフォーマットし直してしまうからです。
+- **決して実行してはならないコマンドと、その理由を書く。** 私たちのファイルは、テストは `bun test` ではなく必ず `bun run test` で実行するよう書いています。前者は Vitest ではなく Bun 自身のテストランナーを起動するからです。また、コミットされたエージェントの設定が、リポジトリ全体への `bun run check:fix` の実行を拒否します。変更の対象ではないファイルまでフォーマットし直してしまうからです。
 - **環境が持ち込むものを書き留める。** ほかのプロセスが同じマシンを使っていることを、エージェントは推測できません。
 
 私たちのコマンドのセクションが最も大きくなったのは、この最後の点です。11月21日、並行して動くエージェントのテストの実行が衝突した後、#269 は、コードを読むだけでは誰も導き出せなかった段落を加えました。
 
 ```md title="AGENTS.md"
-Run tests with `bun run test`, never `bun test`. `bun run db:reset:test` recreates and seeds the local test database that the browser suite uses. Other worktrees run browser suites on this machine too, so run yours on a free port from 3020 to 3029, the range the test build trusts: `lsof -nP -iTCP:3027 -sTCP:LISTEN` prints nothing for a free port, then `PLAYWRIGHT_BASE_URL=http://127.0.0.1:3027 bun run test:e2e:pr`. Never stop or reuse a server you did not start; the run stops before the first test when the server on its port belongs to another worktree. Format and lint only the files you changed with `bunx vp fmt <files>` and `bunx vp lint --fix <files>`; never run `bun run check:fix` or `vp check --fix` over the repository. The formatter keeps `package.json` scripts sorted by name, and `vp check` fails when one is out of order.
+Run tests with `bun run test`, never `bun test`, and recreate the browser suite's database with `bun run db:reset:test`. Other worktrees run browser suites on this machine too, so run yours on a free port from 3020 to 3029, the range the test build trusts: `lsof -nP -iTCP:3027 -sTCP:LISTEN` prints nothing for a free port, then `PLAYWRIGHT_BASE_URL=http://127.0.0.1:3027 bun run test:e2e:pr`. Never stop or reuse a server you did not start; the run stops before the first test when the server on its port belongs to another worktree. Format and lint only changed files: `bunx vp fmt <files>`, `bunx vp lint --fix <files>`.
 ```
 
-ファイルが挙げるコマンドはすべて存在しなければならず、これは簡単に確認できます。SaaSy Land CLI は、生成するプロジェクトについて自らこのルールを守っています。0.1.0-beta.2 の公開[リリースノート](/docs/cli/releases)には、「README と AGENTS.md は選んだスタックを説明するので、--no-auth で作ったプロジェクトにはサインインの説明がなく、そこに書かれたコマンドはどれもプロジェクト自身のスクリプト」とあります。私たちのウェブサイト自身の `AGENTS.md` には、まだそのようなテストがありません。スクリプトを説明するドキュメントのページにはあります。`bun run check:content` がその表を `package.json` と比較するからです。ところが、どのエージェントも最初に読むファイルにはありません。最後のテンプレートには、この穴を塞ぐテストが含まれています。
+ファイルが挙げるコマンドはすべて存在しなければならず、これは簡単に確認できます。SaaSy Land CLI は、生成するプロジェクトについて自らこのルールを守っています。0.1.0-beta.2 の公開[リリースノート](/docs/cli/releases)には、「README と AGENTS.md は選んだスタックを説明するので、--no-auth で作ったプロジェクトにはサインインの説明がなく、そこに書かれたコマンドはどれもプロジェクト自身のスクリプト」とあります。2026年12月からは、私たちのウェブサイト自身の `AGENTS.md` にもそのようなテストがあります。`bun run check:agent-files` は、このファイルが `package.json` に定義されていないスクリプトを実行していたり、もう存在しないパス、リントルール、ページを挙げていたりすると失敗します。最後のテンプレートにも、同じ種類のテストが含まれています。
 
 ## 短く、正確に保つ
 

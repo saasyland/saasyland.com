@@ -8,6 +8,7 @@ import { lacksStaffTwoFactor } from "~/src/integrations/better-auth/auth.access"
 import { pageCallbackURL } from "~/src/integrations/better-auth/auth.callbacks"
 import { emailSchema, imageUrlSchema, nameSchema, strictPasswordSchema } from "~/src/integrations/better-auth/auth.zod"
 
+import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { sendPasswordChangedEmail } from "~/src/modules/account/use-cases/send-password-changed-email"
 
 import { ROUTES } from "~/src/routes"
@@ -73,7 +74,7 @@ export const requireStaffTwoFactor = createAuthMiddleware(async (ctx) => {
 
   if (session.success && lacksStaffTwoFactor(session.data.user)) {
     throw APIError.from("FORBIDDEN", {
-      code: "TWO_FACTOR_REQUIRED",
+      code: ERROR_CODES.TWO_FACTOR_REQUIRED,
       message: "Turn on two-factor authentication before you use the admin console",
     })
   }

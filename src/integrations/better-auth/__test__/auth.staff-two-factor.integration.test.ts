@@ -7,6 +7,7 @@ import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { user } from "~/src/modules/user/user.schema"
 
 const setCookies = (headers: Headers): string =>
@@ -27,7 +28,7 @@ describe("two-factor authentication for Better Auth's admin endpoints", () => {
     const target = await signUpAndVerify()
 
     await expect(auth.api.banUser({ body: { userId: target.userId }, headers: admin.headers })).rejects.toMatchObject({
-      body: { code: "TWO_FACTOR_REQUIRED" },
+      body: { code: ERROR_CODES.TWO_FACTOR_REQUIRED },
     })
     await expect(findUser(target.account.email)).resolves.toMatchObject({ banned: false })
   })

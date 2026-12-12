@@ -7,13 +7,17 @@ metaTitle: "Banco de dados Cloudflare D1 com Drizzle ORM"
 
 O Cloudflare D1 (SQLite) é o banco de dados da aplicação, vinculado como `DB`. `src/integrations/drizzle-orm/` o conecta ao Drizzle:
 
-| Arquivo               | Finalidade                                                                                                                       |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `drizzle.database.ts` | `db` exclusivo do servidor, criado com `drizzle(env.DB, { schema })`                                                             |
-| `drizzle.schemas.ts`  | Reexporta o schema de cada tabela e suas relações                                                                                |
-| `drizzle.config.ts`   | drizzle-kit: dialeto SQLite, driver `d1-http`, migrações com prefixo de timestamp em `migrations/`                               |
-| `drizzle.errors.ts`   | `rethrowAsConflict`, que transforma um erro de restrição única em `AppError(ERROR_CODES.CONFLICT)` e relança qualquer outro erro |
-| `drizzle.columns.ts`  | `timestamps()`, as colunas `createdAt` e `updatedAt` que toda tabela com timestamps inclui no seu esquema                        |
+| Arquivo                   | Finalidade                                                                                                                       |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `drizzle.database.ts`     | `db` exclusivo do servidor, criado com `drizzle(env.DB, { schema })`                                                             |
+| `drizzle.schemas.ts`      | Reexporta o schema de cada tabela e suas relações                                                                                |
+| `drizzle.config.ts`       | drizzle-kit: dialeto SQLite, driver `d1-http`, migrações com prefixo de timestamp em `migrations/`                               |
+| `drizzle.errors.ts`       | `rethrowAsConflict`, que transforma um erro de restrição única em `AppError(ERROR_CODES.CONFLICT)` e relança qualquer outro erro |
+| `drizzle.columns.ts`      | `timestamps()`, as colunas `createdAt` e `updatedAt` que toda tabela com timestamps inclui no seu esquema                        |
+| `drizzle.local.config.ts` | drizzle-kit apontado para o arquivo local do D1, para `bun run db:studio:local`                                                  |
+| `drizzle.time-series.ts`  | `bucketOf`, que agrupa uma coluna de timestamp por dia ou por mês para uma série temporal                                        |
+| `drizzle.search.ts`       | As condições de busca e de filtro das tabelas administrativas, como `anyContains`, `oneOf` e `withinDates`                       |
+| `drizzle.aggregates.ts`   | `countWhere`, que conta as linhas que atendem a uma condição                                                                     |
 
 ## Tabelas
 
@@ -21,7 +25,7 @@ Cada tabela pertence a um módulo em `src/modules/<table>/` com `<table>.schema.
 
 Os schemas seguem as mesmas convenções:
 
-- IDs são strings UUID v7, exceto em `order` e `subscription`, que copiam os registros da Polar sob os IDs da Polar (veja [Módulos](/docs/conventions/modules#tables-that-mirror-a-provider)).
+- IDs gerados são strings UUID v7. `order` e `subscription` copiam os registros da Polar sob os IDs da Polar (veja [Módulos](/docs/conventions/modules#tables-that-mirror-a-provider)), a chave de `revoked_license_order` é o ID do pedido na Polar, `business_profile` guarda a sua única linha sob `BUSINESS_PROFILE_ID`, a chave de `rate_limit` é a `key` do seu contador e a de `lesson_progress`, o usuário e a aula juntos.
 - Datas são colunas `integer` no modo `timestamp_ms`, com padrão `unixepoch() * 1000`. `...timestamps()` adiciona `createdAt` e `updatedAt` dessa forma, e `updatedAt` é renovado a cada atualização.
 - Booleanos são colunas `integer` no modo `boolean`.
 - Relações, índices, restrições de unicidade e chaves estrangeiras são declarados no schema.

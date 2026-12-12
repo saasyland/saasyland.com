@@ -31,7 +31,8 @@ metaTitle: "Шар представлення: компоненти, листи,
 
 ```tsx
 export const SignOutButton = (): JSX.Element => {
-  const t = useTranslations("common")
+  const t = useTranslations("auth.session")
+
   const { isPending, mutate } = useSignOut()
 
   return (

@@ -31,7 +31,8 @@ metaTitle: "Presentation layer: components, emails, styles"
 
 ```tsx
 export const SignOutButton = (): JSX.Element => {
-  const t = useTranslations("common")
+  const t = useTranslations("auth.session")
+
   const { isPending, mutate } = useSignOut()
 
   return (

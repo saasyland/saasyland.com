@@ -80,7 +80,7 @@
   "today": {
     "title": "CLIが現在生成できるもの。",
     "lead": "TanStack Startは、CLIが最初に書き出すフレームワークですが、対応を想定している唯一のフレームワークではありません。現在生成できるのは次の回答で、それ以外の回答はライセンスを確認する前に拒否します。",
-    "roadmap": "残りの対応順は<roadmap>ロードマップ</roadmap>に記載しています。"
+    "roadmap": "次に対応するものとその順番、さらにその後に続くものは<roadmap>ロードマップ</roadmap>に記載しています。"
   },
   "compare": {
     "title": "TanStack Start版のSaaSy Land、supastarter、MakerKit、TanStarterを比較。",

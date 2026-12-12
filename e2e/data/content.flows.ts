@@ -27,6 +27,15 @@ export const CONTENT_FLOWS = [
   },
   {
     feature: FLOW_FEATURE.CONTENT,
+    id: "blog-faq",
+    outcome: "The FAQ at the end of a blog post opens an answer with JavaScript turned off, one answer at a time, with no height animation",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      { spec: "content.spec.ts", title: "a blog post's FAQ opens an answer with JavaScript turned off, one answer at a time, with no height animation" },
+    ],
+  },
+  {
+    feature: FLOW_FEATURE.CONTENT,
     id: "docs-search",
     outcome: "The docs search downloads the static index of the page's language and finds pages in it",
     status: FLOW_STATUS.COVERED,

@@ -45,7 +45,7 @@ describe("PostFaq", () => {
 
       const questions = ["What does Core cost?", `Is coverage held at ${number.format(REPOSITORY_FACTS.coverageThreshold)}%?`]
       for (const [index, question] of questions.entries()) {
-        await user.click(screen.getByRole("button", { name: question }))
+        await user.click(screen.getByText(question))
         const answer = answers[index]?.replaceAll(/\s/gu, " ")
         expect(
           screen.getByText((_, element) => element?.tagName === "P" && element.textContent.replaceAll(/\s/gu, " ") === answer),
@@ -54,9 +54,27 @@ describe("PostFaq", () => {
     },
   )
 
-  it("renders no question for a post without a FAQ", () => {
-    renderFaq(undefined)
+  it("renders each question as a native disclosure of one group, its answer in the HTML while closed, so it opens before hydration and one at a time", () => {
+    stampTierPrices()
+    const { container } = renderFaq(ENTRIES)
+    const disclosures = [...container.querySelectorAll("details")]
+    const [name] = disclosures.map((disclosure) => disclosure.getAttribute("name"))
 
+    expect(disclosures.map((disclosure) => disclosure.querySelector("summary")?.textContent)).toStrictEqual([
+      "What does Core cost?",
+      `Is coverage held at ${String(REPOSITORY_FACTS.coverageThreshold)}%?`,
+    ])
+    expect(disclosures.every((disclosure) => !disclosure.open && disclosure.getAttribute("name") === name)).toBe(true)
+    expect(name).toMatch(/\S/u)
+    expect(disclosures[1]).toHaveTextContent(
+      `The site has ${new Intl.NumberFormat("en-US").format(REPOSITORY_FACTS.testFiles)} test files.`,
+    )
     expect(screen.queryByRole("button")).not.toBeInTheDocument()
+  })
+
+  it("renders no question for a post without a FAQ", () => {
+    const { container } = renderFaq(undefined)
+
+    expect(container.querySelector("details")).not.toBeInTheDocument()
   })
 })

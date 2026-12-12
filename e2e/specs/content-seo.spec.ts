@@ -38,9 +38,9 @@ const postFaqSchema = zod.object({ faq: zod.array(zod.object({ answer: zod.strin
 const faqEntries = async (page: Page, html: string): Promise<string[][]> =>
   page.evaluate((source) => {
     const parsed = new DOMParser().parseFromString(source, "text/html")
-    return Array.from(parsed.querySelectorAll("[data-accordion-value]"), (header) => [
-      header.textContent,
-      header.nextElementSibling?.textContent ?? "",
+    return Array.from(parsed.querySelectorAll("details[data-accordion-value]"), (item) => [
+      item.querySelector(":scope > summary")?.textContent ?? "",
+      item.querySelector(":scope > div")?.textContent ?? "",
     ])
   }, html)
 

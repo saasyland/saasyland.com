@@ -47,7 +47,7 @@ const { loadDocsIndex, preload } = vi.hoisted(() => {
             title: "Changelog",
           },
         },
-        tree: { $fumadocs_loader: "page-tree", data: { children: [], name: "Docs" } },
+        tree: { $fumadocs_loader: "page-tree", data: JSON.stringify({ children: [], name: "Docs" }) },
       }),
     ),
     preload: vi.fn<(path: string) => Promise<void>>(() => Promise.resolve()),
@@ -190,7 +190,10 @@ describe("changelog page loader", () => {
   })
 
   it("returns not found while the docs have no changelog", async () => {
-    loadDocsIndex.mockResolvedValueOnce({ pages: {}, tree: { $fumadocs_loader: "page-tree", data: { children: [], name: "Docs" } } })
+    loadDocsIndex.mockResolvedValueOnce({
+      pages: {},
+      tree: { $fumadocs_loader: "page-tree", data: JSON.stringify({ children: [], name: "Docs" }) },
+    })
 
     await expect(loadChangelogPage(String(SECOND_PAGE))).rejects.toMatchObject({ isNotFound: true })
   })

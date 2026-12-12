@@ -496,7 +496,7 @@ saasyland.com’s `CACHE` namespace holds three entries, and each can be thrown 
 The entry stores its value with the time it was fetched, the reader validates it with Zod, and a missing or malformed entry is fetched again. An outdated star count is served as it is and refreshed in the background:
 
 ```ts title="src/lib/github.ts"
-export const getStarCount = createServerFn({ method: "GET" }).handler(async () => {
+export const readStarCount = async (): Promise<number> => {
   const cached = cachedStarCountSchema.safeParse(await env.CACHE.get(CACHE_KEY, "json")).data
 
   if (cached === undefined) {
@@ -508,7 +508,7 @@ export const getStarCount = createServerFn({ method: "GET" }).handler(async () =
   }
 
   return cached.count
-})
+}
 ```
 
 Sessions, rate limits, licences and everything else that decides access live in D1.

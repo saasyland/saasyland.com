@@ -44,7 +44,7 @@ const fetchStarCount = async (): Promise<number> => {
   return count
 }
 
-export const getStarCount = createServerFn({ method: "GET" }).handler(async () => {
+export const readStarCount = async (): Promise<number> => {
   const cached = cachedStarCountSchema.safeParse(await env.CACHE.get(CACHE_KEY, "json")).data
 
   if (cached === undefined) {
@@ -56,7 +56,9 @@ export const getStarCount = createServerFn({ method: "GET" }).handler(async () =
   }
 
   return cached.count
-})
+}
+
+export const getStarCount = createServerFn({ method: "GET" }).handler(readStarCount)
 
 export const starCountStaleTime = (mode: string): number => (mode === ENVIRONMENT.TEST ? Infinity : STAR_COUNT_REFRESH_AFTER_MS)
 

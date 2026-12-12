@@ -455,7 +455,7 @@ saasyland.com の `CACHE` 名前空間が保持するエントリーは 3 つで
 このエントリーは値を取得時刻とともに保存し、読み取る側はそれを Zod で検証し、存在しないエントリーや不正なエントリーは取得し直します。古くなったスター数はそのまま返して、バックグラウンドで更新します。
 
 ```ts title="src/lib/github.ts"
-export const getStarCount = createServerFn({ method: "GET" }).handler(async () => {
+export const readStarCount = async (): Promise<number> => {
   const cached = cachedStarCountSchema.safeParse(await env.CACHE.get(CACHE_KEY, "json")).data
 
   if (cached === undefined) {
@@ -467,7 +467,7 @@ export const getStarCount = createServerFn({ method: "GET" }).handler(async () =
   }
 
   return cached.count
-})
+}
 ```
 
 セッション、レート制限、ライセンス、そのほかアクセスを決めるものはすべて D1 にあります。

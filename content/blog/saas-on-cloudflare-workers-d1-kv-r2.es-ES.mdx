@@ -504,7 +504,7 @@ El espacio de nombres `CACHE` de saasyland.com contiene tres entradas, y cada un
 La entrada guarda su valor junto con el momento en que se obtuvo, quien la lee la valida con Zod, y una entrada que falta o está mal formada se vuelve a obtener. Un recuento de estrellas desactualizado se sirve tal cual y se actualiza en segundo plano:
 
 ```ts title="src/lib/github.ts"
-export const getStarCount = createServerFn({ method: "GET" }).handler(async () => {
+export const readStarCount = async (): Promise<number> => {
   const cached = cachedStarCountSchema.safeParse(await env.CACHE.get(CACHE_KEY, "json")).data
 
   if (cached === undefined) {
@@ -516,7 +516,7 @@ export const getStarCount = createServerFn({ method: "GET" }).handler(async () =
   }
 
   return cached.count
-})
+}
 ```
 
 Las sesiones, los límites de frecuencia, las licencias y todo lo demás que decide el acceso están en D1.

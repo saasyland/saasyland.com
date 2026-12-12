@@ -10,6 +10,7 @@ import * as zod from "zod"
 import { SETTINGS_TAB } from "~/src/data/auth"
 import { LOCAL_SERVER_ORIGIN } from "~/src/data/local-server"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+import { STAR_COUNT_SLOT } from "~/src/data/repository-stars"
 
 import { FAILURE_EXIT_CODE, runCommand, scriptArguments } from "./run-command.ts"
 import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
@@ -85,7 +86,7 @@ const GITHUB_REPOSITORY_API = `https://api.github.com/repos/${APP_GITHUB_OWNER}/
 
 const STAR_COUNT_VARIABLE = "VITE_GITHUB_TEST_STAR_COUNT"
 
-const SHOWN_STAR_COUNT = `a[href="${APP_GITHUB_STARGAZERS_URL}"] span[aria-hidden]`
+const SHOWN_STAR_COUNT = `a[href="${APP_GITHUB_STARGAZERS_URL}"] [${STAR_COUNT_SLOT}]`
 
 const repositorySchema = zod.object({ stargazers_count: zod.int().nonnegative() })
 

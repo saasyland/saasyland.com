@@ -504,7 +504,7 @@ O namespace `CACHE` do saasyland.com guarda três entradas, e cada uma pode ser 
 A entrada guarda o valor junto com o horário em que ele foi buscado, o código que a lê a valida com Zod, e uma entrada ausente ou malformada é buscada de novo. Uma contagem de estrelas desatualizada é servida como está e atualizada em segundo plano:
 
 ```ts title="src/lib/github.ts"
-export const getStarCount = createServerFn({ method: "GET" }).handler(async () => {
+export const readStarCount = async (): Promise<number> => {
   const cached = cachedStarCountSchema.safeParse(await env.CACHE.get(CACHE_KEY, "json")).data
 
   if (cached === undefined) {
@@ -516,7 +516,7 @@ export const getStarCount = createServerFn({ method: "GET" }).handler(async () =
   }
 
   return cached.count
-})
+}
 ```
 
 Sessões, rate limits, licenças e tudo o mais que decide o acesso ficam no D1.

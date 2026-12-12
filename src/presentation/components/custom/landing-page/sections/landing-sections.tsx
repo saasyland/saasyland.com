@@ -7,8 +7,6 @@ import { preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 
 import { LANDING_NAMESPACES } from "~/src/data/landing"
 
-import { starCountQuery } from "~/src/lib/github"
-
 import { ComparedPosts, comparedPostsQuery } from "~/src/presentation/components/custom/blog/compared-posts"
 import { ComparisonsFaqItem } from "~/src/presentation/components/custom/blog/comparisons-faq-item"
 import { CasesSection } from "~/src/presentation/components/custom/landing-page/sections/cases-section"
@@ -76,7 +74,6 @@ export const preloadLandingSections = async ({
     queryClient.query(landingNotesQuery(locale)),
     queryClient.query(comparedPostsQuery(locale)),
     preloadNamespaces({ locale, namespaces: LANDING_NAMESPACES, queryClient }),
-    queryClient.query(starCountQuery).catch(() => {}),
   ])
 }
 

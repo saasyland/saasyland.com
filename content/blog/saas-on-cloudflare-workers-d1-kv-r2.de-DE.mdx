@@ -505,7 +505,7 @@ Der Namespace `CACHE` von saasyland.com enthält drei Einträge, und jeder davon
 Der Eintrag speichert seinen Wert mit dem Zeitpunkt des Abrufs, der Leser validiert ihn mit Zod, und ein fehlender oder fehlerhafter Eintrag wird erneut abgerufen. Eine veraltete Anzahl der Sterne wird unverändert ausgeliefert und im Hintergrund aktualisiert:
 
 ```ts title="src/lib/github.ts"
-export const getStarCount = createServerFn({ method: "GET" }).handler(async () => {
+export const readStarCount = async (): Promise<number> => {
   const cached = cachedStarCountSchema.safeParse(await env.CACHE.get(CACHE_KEY, "json")).data
 
   if (cached === undefined) {
@@ -517,7 +517,7 @@ export const getStarCount = createServerFn({ method: "GET" }).handler(async () =
   }
 
   return cached.count
-})
+}
 ```
 
 Sitzungen, Rate-Limits, Lizenzen und alles andere, was über den Zugriff entscheidet, liegen in D1.

@@ -7,6 +7,8 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
+import { STAR_COUNT_SLOT } from "~/src/data/repository-stars"
+
 import { starCountQuery } from "~/src/lib/github"
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 
@@ -42,21 +44,11 @@ afterEach(() => {
 })
 
 describe("landing page star count during server rendering", () => {
-  it("waits for the repository count alongside translations and includes it in the initial HTML", async () => {
-    const response = Promise.withResolvers<number>()
-    fetchStarsMock.mockReturnValue(response.promise)
+  it("renders an empty star slot for the edge to fill and asks GitHub nothing while the page renders", async () => {
     const router = createLandingRouter()
     const { queryClient } = router.options.context
-    const loaded = vi.fn()
 
-    const loading = router.load().then(loaded)
-
-    await vi.waitFor(() => {
-      expect(fetchStarsMock).toHaveBeenCalledOnce()
-    })
-    expect(loaded).not.toHaveBeenCalled()
-    response.resolve(54_321)
-    await loading
+    await router.load()
 
     const html = renderToString(
       <QueryClientProvider client={queryClient}>
@@ -70,20 +62,18 @@ describe("landing page star count during server rendering", () => {
       </QueryClientProvider>,
     )
 
-    expect(queryClient.getQueryData(starCountQuery.queryKey)).toBe(54_321)
-    expect(html).toContain("54,321")
-    expect(html).not.toContain('data-slot="skeleton"')
-    expect(fetchStarsMock).toHaveBeenCalledOnce()
+    expect(html).toContain(`${STAR_COUNT_SLOT}=""`)
+    expect(html).not.toMatch(new RegExp(`${STAR_COUNT_SLOT}=""[^>]*>[^<]`, "u"))
+    expect(fetchStarsMock).not.toHaveBeenCalled()
   })
 
-  it("keeps the landing route available if no verified count can be retrieved", async () => {
-    fetchStarsMock.mockRejectedValue(new Error("GitHub unavailable"))
+  it("loads the landing route without the star count", async () => {
     const router = createLandingRouter()
     const { queryClient } = router.options.context
 
     await router.load()
 
-    expect(fetchStarsMock).toHaveBeenCalledOnce()
+    expect(fetchStarsMock).not.toHaveBeenCalled()
     expect(router.state.matches.at(-1)?.status).toBe("success")
     expect(router.state.matches.at(-1)?.loaderData).toEqual({
       locale: "en-US",

@@ -111,6 +111,11 @@ const DOCUMENT_REWRITES: readonly DocumentRewrite[] = [
 
     return rewriteTierPrices(document, context)
   },
+  async (document, context) => {
+    const { rewriteStarCount } = await import("~/src/lib/github.rewrite")
+
+    return rewriteStarCount(document, context)
+  },
   markSession,
   (document, context) => {
     waitUntil(

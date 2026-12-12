@@ -90,7 +90,7 @@ Una lettura `"static"` ignora anche l’invalidazione: restituisce i dati in cac
 context.queryClient.query(courseQuery({ locale, slug: params.course })).catch(rethrowAsNotFound)
 ```
 
-- Usa `useSuspenseQuery` per i dati che il loader ha precaricato, e `useQuery` solo per i dati che possono arrivare più tardi senza bloccare la pagina, come il numero di stelle in `proof-section.tsx`. Una query che il loader invia in streaming si legge sempre con `useSuspenseQuery` dentro un boundary `Suspense`; letta con `useQuery`, verrebbe renderizzata senza i suoi dati sul server e con i dati nel browser.
+- Usa `useSuspenseQuery` per i dati che il loader ha precaricato, e `useQuery` solo per i dati che possono arrivare più tardi senza bloccare la pagina, come il numero di stelle in `useStarCount`, che lo chiede solo quando l’HTML della pagina è arrivato senza. Una query che il loader invia in streaming si legge sempre con `useSuspenseQuery` dentro un boundary `Suspense`; letta con `useQuery`, verrebbe renderizzata senza i suoi dati sul server e con i dati nel browser.
 - Non recuperare dati in `useEffect` e non passare i risultati delle query come props: ogni componente chiama le opzioni di cui ha bisogno.
 - Un `DataGrid` riceve una funzione che dalla sua richiesta ricava le opzioni, `query={(request) => getOrdersPageQuery(orderZodSchemas.getOrders.parse(request))}`, ed esegue la query da sé.
 

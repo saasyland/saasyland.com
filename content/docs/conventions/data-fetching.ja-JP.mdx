@@ -90,7 +90,7 @@ const { license } = useSuspenseQuery(currentLicenseQuery).data
 context.queryClient.query(courseQuery({ locale, slug: params.course })).catch(rethrowAsNotFound)
 ```
 
-- ローダーがプリフェッチしたデータには `useSuspenseQuery` を使い、`useQuery` は `proof-section.tsx` のスター数のように、ページをブロックせずに後から届いてもよいデータにだけ使います。ローダーがストリーミングするクエリは、必ず `Suspense` 境界の中で `useSuspenseQuery` を使って読み取ります。`useQuery` で読み取ると、サーバーではデータなしで、ブラウザーではデータ付きでレンダリングされてしまいます。
+- ローダーがプリフェッチしたデータには `useSuspenseQuery` を使い、`useQuery` は HTML が数を含まずに届いたときだけ取得する `useStarCount` のスター数のように、ページをブロックせずに後から届いてもよいデータにだけ使います。ローダーがストリーミングするクエリは、必ず `Suspense` 境界の中で `useSuspenseQuery` を使って読み取ります。`useQuery` で読み取ると、サーバーではデータなしで、ブラウザーではデータ付きでレンダリングされてしまいます。
 - `useEffect` の中でデータを取得したり、クエリの結果を props で下に渡したりしないでください。各コンポーネントが必要なオプションを自分で呼び出します。
 - `DataGrid` は、自分のリクエストからオプションを作る関数を `query={(request) => getOrdersPageQuery(orderZodSchemas.getOrders.parse(request))}` の形で受け取り、クエリを自分で実行します。
 

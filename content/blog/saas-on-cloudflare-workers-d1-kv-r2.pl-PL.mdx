@@ -500,7 +500,7 @@ Przestrzeń nazw `CACHE` w saasyland.com przechowuje trzy wpisy i każdy z nich 
 Wpis przechowuje swoją wartość razem z czasem pobrania, kod, który go czyta, waliduje ją przez Zod, a brakujący lub uszkodzony wpis jest pobierany ponownie. Nieaktualna liczba gwiazdek jest serwowana bez zmian i odświeżana w tle:
 
 ```ts title="src/lib/github.ts"
-export const getStarCount = createServerFn({ method: "GET" }).handler(async () => {
+export const readStarCount = async (): Promise<number> => {
   const cached = cachedStarCountSchema.safeParse(await env.CACHE.get(CACHE_KEY, "json")).data
 
   if (cached === undefined) {
@@ -512,7 +512,7 @@ export const getStarCount = createServerFn({ method: "GET" }).handler(async () =
   }
 
   return cached.count
-})
+}
 ```
 
 Sesje, limity żądań, licencje i wszystko inne, co decyduje o dostępie, jest w D1.

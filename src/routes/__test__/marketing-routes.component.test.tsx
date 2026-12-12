@@ -28,6 +28,7 @@ import { Route as TermsRoute } from "~/src/routes/_site._marketing.terms"
 import { AFFILIATE_PORTAL_URL, AFFILIATE_PROGRAM, AFFILIATE_TERMS } from "~/src/data/affiliates"
 import { CLI_GENERATION_VALUES } from "~/src/data/cli"
 import { REFUND_TERMS } from "~/src/data/refunds"
+import { STAR_COUNT_SLOT } from "~/src/data/repository-stars"
 import { SIDEBAR_COOKIE } from "~/src/data/sidebar"
 
 import { starCountQuery } from "~/src/lib/github"
@@ -262,7 +263,7 @@ describe("public route content", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
       createTranslator({ locale: "en-US", messages: pagesLandingMessages.hero }).markup("title", { accent: (chunks: string) => chunks }),
     )
-    expect(screen.getByText(new Intl.NumberFormat("en-US").format(STAR_COUNT), { selector: "dd" })).toBeVisible()
+    expect(screen.getAllByText(new Intl.NumberFormat("en-US").format(STAR_COUNT), { selector: `[${STAR_COUNT_SLOT}]` }).at(0)).toBeVisible()
     expect(screen.getAllByRole("radio", { name: "bun" })).toHaveLength(2)
     expect(screen.getByRole("contentinfo")).toBeVisible()
     expect(screen.getByRole("navigation", { name: componentsNavigationMessages.ariaLabel })).toBeVisible()

@@ -90,7 +90,7 @@ A `"static"` read also ignores invalidation: it returns cached data even after a
 context.queryClient.query(courseQuery({ locale, slug: params.course })).catch(rethrowAsNotFound)
 ```
 
-- Use `useSuspenseQuery` for data the loader prefetched, and `useQuery` only for data that may arrive later without blocking the page, such as the star count in `proof-section.tsx`. A query the loader streams is always read with `useSuspenseQuery` inside a `Suspense` boundary; read with `useQuery`, it would render without its data on the server and with it in the browser.
+- Use `useSuspenseQuery` for data the loader prefetched, and `useQuery` only for data that may arrive later without blocking the page, such as the star count in `useStarCount`, which asks for it only when the page's HTML arrived without one. A query the loader streams is always read with `useSuspenseQuery` inside a `Suspense` boundary; read with `useQuery`, it would render without its data on the server and with it in the browser.
 - Do not fetch in `useEffect`, and do not pass query results down as props: each component calls the options it needs.
 - A `DataGrid` receives a function from its request to options, `query={(request) => getOrdersPageQuery(orderZodSchemas.getOrders.parse(request))}`, and runs the query itself.
 

@@ -11,10 +11,10 @@ Jede Umgebung bindet einen KV-Namespace als `CACHE`. Er enthält drei Einträge,
 
 Die auf der Website angezeigte Anzahl der GitHub-Sterne, implementiert in `src/lib/github.ts`:
 
-- `getStarCount` liest den Eintrag `github:<owner>/<repo>:stars`.
+- `readStarCount` liest den Eintrag `github:<owner>/<repo>:stars`; die Serverfunktion `getStarCount` und die Umschreibung des Dokuments `rewriteStarCount` (`src/lib/github.rewrite.ts`) rufen sie beide auf.
 - Ohne Eintrag ruft die Funktion das Repository mit einem Timeout von <RepositoryFact name="starCountFetchTimeoutSeconds" unit="second" /> über die GitHub-API ab, gibt die Anzahl zurück und schreibt `count` und `fetchedAt` mit `waitUntil` in KV.
 - Ist der Eintrag älter als <RepositoryFact name="starCountRefreshHours" unit="hour" /> (`STAR_COUNT_REFRESH_AFTER_MS`), gibt sie die zwischengespeicherte Anzahl zurück und aktualisiert sie im Hintergrund.
-- `starCountQuery` hält das Ergebnis ebenso lange im Query-Cache: `STAR_COUNT_REFRESH_AFTER_MS` ist auch seine `gcTime` und, in jedem Build außer dem Test-Build, seine `staleTime`. Der Test-Worker beantwortet die GitHub-API mit einer festen Anzahl, deshalb lässt `starCountStaleTime` sie dort nie veralten, und eine Seite, die `build:test` vorgerendert hat, fragt keine Sterne ab, ganz gleich, wie lange der Build zurückliegt.
+- `starCountQuery` hält das Ergebnis ebenso lange im Query-Cache: `STAR_COUNT_REFRESH_AFTER_MS` ist auch seine `gcTime` und, in jedem Build außer dem Test-Build, seine `staleTime`. Der Test-Worker beantwortet die GitHub-API mit einer festen Anzahl, deshalb lässt `starCountStaleTime` sie dort nie veralten. Eine Seite fragt die Anzahl nur ab, wenn ihr HTML ohne sie ankam ([Landingpage](/docs/features/landing-page)).
 
 Einträge haben kein KV-Ablaufdatum; `fetchedAt` entscheidet, wann aktualisiert wird. Die GitHub-Anfrage authentifiziert sich mit den Zugangsdaten der GitHub-OAuth-App, `AUTH_GITHUB_CLIENT_ID` und `AUTH_GITHUB_CLIENT_SECRET`.
 

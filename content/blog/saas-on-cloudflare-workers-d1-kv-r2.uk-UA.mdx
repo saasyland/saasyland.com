@@ -498,7 +498,7 @@ KV швидко читається всюди й повільно доходит
 Запис зберігає своє значення разом із часом отримання, код, що його читає, валідує його через Zod, а відсутній або пошкоджений запис отримується знову. Застаріла кількість зірок віддається як є й оновлюється у фоні:
 
 ```ts title="src/lib/github.ts"
-export const getStarCount = createServerFn({ method: "GET" }).handler(async () => {
+export const readStarCount = async (): Promise<number> => {
   const cached = cachedStarCountSchema.safeParse(await env.CACHE.get(CACHE_KEY, "json")).data
 
   if (cached === undefined) {
@@ -510,7 +510,7 @@ export const getStarCount = createServerFn({ method: "GET" }).handler(async () =
   }
 
   return cached.count
-})
+}
 ```
 
 Сесії, ліміти частоти запитів, ліцензії й усе інше, що вирішує доступ, зберігаються в D1.

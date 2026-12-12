@@ -503,7 +503,7 @@ Il namespace `CACHE` di saasyland.com contiene tre voci, e ognuna si può scarta
 La voce memorizza il proprio valore insieme all’istante in cui è stato recuperato, chi la legge la valida con Zod, e una voce mancante o malformata viene recuperata di nuovo. Un conteggio delle stelle non più aggiornato viene servito così com’è e aggiornato in background:
 
 ```ts title="src/lib/github.ts"
-export const getStarCount = createServerFn({ method: "GET" }).handler(async () => {
+export const readStarCount = async (): Promise<number> => {
   const cached = cachedStarCountSchema.safeParse(await env.CACHE.get(CACHE_KEY, "json")).data
 
   if (cached === undefined) {
@@ -515,7 +515,7 @@ export const getStarCount = createServerFn({ method: "GET" }).handler(async () =
   }
 
   return cached.count
-})
+}
 ```
 
 Sessioni, limiti di richieste, licenze e tutto ciò che decide l’accesso stanno in D1.

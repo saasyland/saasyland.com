@@ -813,7 +813,7 @@ HTTP/2 と Brotli のプロキシの背後に置いた `bun run build:test` の�
 
 ページは英語だけでなく、文章が最も長いウクライナ語でも、圧縮せずに `curl -s -H "Accept-Encoding: identity" -o /dev/null -w "%{size_download}" <url>` で計測します。すべてのページにマークアップを加えるプルリクエストは、スマートフォン用メニューのプルリクエストが 10.3 KB と記載したように、増える量を書きます。
 
-`scripts/verify-build.ts` は、プリレンダーしたページの HTML が <RepositoryFact name="pageHtmlMaxKilobytes" /> KB を超えるとビルドを失敗させ（`scripts/page-limits.ts` の `PAGE_HTML_MAX_KILOBYTES`）、該当するページをそれぞれのサイズとともに挙げます。ビルドが通ると、最も重いページとそのサイズを出力します。この予算は最も重いページにおよそ 5 分の 1 の余裕を残し、Bing の上限を大きく下回ります。予算に達したページは、予算を引き上げるのではなく、次の 2 つのセクションにあるように、繰り返す要素をコンテナからスタイル指定するか、増え続けるリストを複数のページに分けます。Worker がリクエストごとに描画するページ、たとえばコースのページやサインインはビルドの出力に含まれないため、上のコマンドで計測します。
+`scripts/verify-build.ts` は、プリレンダーしたページの HTML が <RepositoryFact name="pageHtmlMaxKilobytes" /> KB を超えるとビルドを失敗させ（`scripts/page-limits.ts` の `PAGE_HTML_MAX_KILOBYTES`）、該当するページをそれぞれのサイズとともに挙げます。ビルドが通ると、最も重いページとそのサイズを出力します。この予算は最も重いページにおよそ 5 分の 1 の余裕を残し、Bing の上限を大きく下回ります。予算に達したページは、予算を引き上げるのではなく、「[長いリストは項目のスタイルをコンテナから指定する](#a-long-list-styles-its-items-from-the-container)」と「[増え続けるリストはページに分ける](#a-list-that-keeps-growing-is-paginated)」にあるように、繰り返す要素をコンテナからスタイル指定するか、増え続けるリストを複数のページに分けます。Worker がリクエストごとに描画するページ、たとえばコースのページやサインインはビルドの出力に含まれないため、上のコマンドで計測します。
 
 ## 増え続けるリストはページに分ける [#a-list-that-keeps-growing-is-paginated]
 

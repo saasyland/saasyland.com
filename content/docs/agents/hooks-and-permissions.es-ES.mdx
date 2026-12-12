@@ -27,6 +27,8 @@ Las reglas `Read` mantienen a los agentes fuera de todos los archivos `.env*`, s
 
 `AGENTS.md` enumera las mismas rutas en «Human review required», y `.claude/settings.json` convierte cada una en una regla `ask`, así que Claude Code pregunta antes de editar una. `src/__test__/agent-settings.test.ts` falla cuando las tres no coinciden o cuando una ruta ya no existe. La lista incluye los archivos que definen los checks, para que un cambio no pueda debilitar los checks que tiene que pasar, y el propio archivo de configuración, porque los gusanos de la cadena de suministro se instalan en la configuración de los agentes.
 
+El check `Human review label` de `.github/workflows/human-review.yml` hace fallar un pull request que cambia una de estas rutas hasta que una persona lee el cambio y añade la etiqueta <RepositoryFact name="humanReviewLabel" />; añadir o quitar una etiqueta vuelve a ejecutar el check. `scripts/check-human-review.ts` enumera las rutas que encontró, y un archivo renombrado aparece con sus dos nombres. Claude Code rechaza un comando `gh` o `curl` que nombre la etiqueta, así que un agente no puede aprobar su propio cambio. Los grupos de la merge queue se saltan el check, porque la ejecución del propio pull request ya comprobó la etiqueta.
+
 ## Hooks [#hooks]
 
 <RepositoryTable name="agentHooks" columns={["Evento", "Comando"]} />

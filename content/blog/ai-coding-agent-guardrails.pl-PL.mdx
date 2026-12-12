@@ -354,7 +354,7 @@ Opisane wyżej incydenty z drugiej ręki mają wspólny kształt: zgoda istniał
 
 GitHub potrafi egzekwować drugi klucz: plik `CODEOWNERS` przypisuje ścieżki ludziom, a reguła gałęzi może „require reviews from code owners”. Jest jednak haczyk, który ma znaczenie dla każdego programisty pracującego w pojedynkę z agentami. Dokumentacja GitHuba mówi to jednoznacznie: „Pull request authors cannot approve their own pull requests.” Jeśli Twoi agenci otwierają pull requesty z Twoimi danymi uwierzytelniającymi, każde zabezpieczenie po stronie serwera widzi Ciebie, a wymaganej recenzji od Ciebie nie da się udzielić.
 
-Tak wygląda dziś nasza sytuacja. Agenci pracują na koncie opiekuna projektu, więc nasza reguła gałęzi wymaga kontroli CI i kolejki scalania, a nie zatwierdzającej recenzji, a zmiana wymagająca przeglądu przez człowieka czeka na wyraźną zgodę opiekuna projektu, czego pilnuje warstwa uprawnień agentów. To działało, jak pokazują incydenty, i jest to najsłabsza część naszego układu. Silniejsze rozwiązanie łatwo opisać: daj agentom własną tożsamość, na przykład konto bota albo GitHub App z prawem zapisu, ale bez uprawnień administratora, umieść ścieżki wymagające przeglądu przez człowieka w `CODEOWNERS` i wymagaj recenzji właściciela kodu na `main`. Wtedy drugi klucz to kliknięcie człowieka i żadne zdanie nie może go zastąpić.
+Tak wygląda dziś nasza sytuacja. Agenci pracują na koncie opiekuna projektu, więc nasza reguła gałęzi wymaga kontroli CI i kolejki scalania, a nie zatwierdzającej recenzji, a zmiana wymagająca przeglądu przez człowieka czeka na wyraźną zgodę opiekuna projektu, czego pilnują warstwa uprawnień agentów i kontrola CI, która nie przechodzi, dopóki człowiek nie doda etykiety `human-review-approved`. To działało, jak pokazują incydenty, i jest to najsłabsza część naszego układu. Silniejsze rozwiązanie łatwo opisać: daj agentom własną tożsamość, na przykład konto bota albo GitHub App z prawem zapisu, ale bez uprawnień administratora, umieść ścieżki wymagające przeglądu przez człowieka w `CODEOWNERS` i wymagaj recenzji właściciela kodu na `main`. Wtedy drugi klucz to kliknięcie człowieka i żadne zdanie nie może go zastąpić.
 
 ## Zdefiniuj ukończenie jako kody wyjścia
 
@@ -740,7 +740,7 @@ Pisanie tego artykułu było audytem, a audyt znalazł luki. W duchu całej resz
 Trzy z nich są już zamknięte: komentarze, furtki oraz wielowierszowe operatory trójargumentowe razem z `?? undefined` sprawiają teraz, że `bun run check` kończy się błędem (#274). Pozostają te:
 
 - **Zestaw testów przeglądarkowych** leży poza linterem: `bun run check:comments` czyta `e2e/`, ale żadna inna reguła lintera tego nie robi.
-- **Ścieżek wymagających przeglądu przez człowieka** pilnują instrukcja i warstwa uprawnień agentów, a nie GitHub, bo agenci pracują pod tożsamością opiekuna projektu.
+- **Ścieżki wymagające przeglądu przez człowieka** nie przechodzą kontroli CI, dopóki człowiek nie doda etykiety `human-review-approved`, ale agenci pracują pod tożsamością opiekuna projektu, więc tylko ich reguły deny powstrzymują agenta przed samodzielnym dodaniem tej etykiety.
 - **Opisy pull requestów** nie są porównywane z diffem.
 - **Opublikowane CLI** nie jest jeszcze uruchamiane na działającym API przed każdym wydaniem.
 - **Testy mutacyjne**, które mierzyłyby, ile testy sprawdzają, a nie ile uruchamiają, nie są skonfigurowane.

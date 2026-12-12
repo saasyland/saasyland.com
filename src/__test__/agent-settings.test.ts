@@ -3,7 +3,7 @@ import { basename } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
-import { HUMAN_REVIEW_PATHS } from "~/src/data/human-review"
+import { HUMAN_REVIEW_LABEL, HUMAN_REVIEW_PATHS } from "~/src/data/human-review"
 
 const DIRECTORY_SUFFIX = "/"
 const HOOK_COMMAND = /^bun "\$CLAUDE_PROJECT_DIR\/(?<script>scripts\/[\w-]+\.ts)"$/u
@@ -48,6 +48,7 @@ describe(".claude/settings.json", () => {
         "Bash(git * --no-verify *)",
         "Bash(git -c core.hooksPath*)",
         "Bash(gh pr merge*)",
+        `Bash(gh * ${HUMAN_REVIEW_LABEL}*)`,
         "Bash(* wrangler deploy *)",
         "Bash(* wrangler secret *)",
         "Bash(* --remote *)",
@@ -85,6 +86,10 @@ describe(".claude/settings.json", () => {
 describe("HUMAN_REVIEW_PATHS", () => {
   it("is the list AGENTS.md gives under Human review required", () => {
     expect(agentsFilePaths().toSorted()).toStrictEqual([...HUMAN_REVIEW_PATHS].toSorted())
+  })
+
+  it("tells agents in AGENTS.md that only a person adds the human-review label", () => {
+    expect(readFileSync("AGENTS.md", "utf8")).toContain(`\`${HUMAN_REVIEW_LABEL}\` label; never add it yourself`)
   })
 
   it("names only paths the repository holds", () => {

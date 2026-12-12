@@ -40,7 +40,7 @@ interface LicenseRevocation {
 const absoluteUrl = (locale: SupportedLocale, pathname: string): string =>
   new URL(localizePathname({ locale, pathname }), getRequest().url).toString()
 
-const revocationLinks = (locale: SupportedLocale): LicenseRevocationLinks => ({
+export const revocationLinks = (locale: SupportedLocale): LicenseRevocationLinks => ({
   account: absoluteUrl(locale, ROUTES.APP.LICENSE),
   licence: absoluteUrl(locale, ROUTES.LICENCE),
   refunds: absoluteUrl(locale, ROUTES.REFUNDS),

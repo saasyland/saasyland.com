@@ -21,23 +21,23 @@ await sendEmail({
 })
 ```
 
-| Szablon                                | Przestrzeń nazw                           | Wysyłany przez                                                               |
-| -------------------------------------- | ----------------------------------------- | ---------------------------------------------------------------------------- |
-| `verify-email.tsx`                     | `emails.verify-email`                     | `modules/verification/use-cases/send-verify-email.ts`                        |
-| `reset-password-email.tsx`             | `emails.reset-password-email`             | `modules/verification/use-cases/send-reset-password-email.ts`                |
-| `change-email-confirmation-email.tsx`  | `emails.change-email-confirmation-email`  | `modules/account/use-cases/send-change-email-confirmation-email.ts`          |
-| `existing-account-email.tsx`           | `emails.existing-account-email`           | `modules/account/use-cases/send-existing-account-email.ts`                   |
-| `password-changed-email.tsx`           | `emails.password-changed-email`           | `modules/account/use-cases/send-password-changed-email.ts`                   |
-| `delete-account-email.tsx`             | `emails.delete-account-email`             | `modules/user/use-cases/send-delete-account-email.ts`                        |
-| `invitation-email.tsx`                 | `emails.invitation-email`                 | `modules/invitation/use-cases/send-invitation-email.ts`                      |
-| `newsletter-confirmation-email.tsx`    | `emails.newsletter-confirmation-email`    | `modules/newsletter-subscriber/use-cases/subscribe-to-newsletter.ts`         |
-| `newsletter-notification-email.tsx`    | `emails.newsletter-notification-email`    | `modules/newsletter-subscriber/use-cases/confirm-newsletter-subscription.ts` |
-| `newsletter-issue-email.tsx`           | `emails.newsletter-issue-email`           | `modules/newsletter-issue/use-cases/send-newsletter-issue.ts`                |
-| `purchase-confirmation-email.tsx`      | `emails.purchase-confirmation-email`      | `modules/license/use-cases/send-purchase-confirmation-email.ts`              |
-| `license-revocation-email.tsx`         | `emails.license-revocation-email`         | `modules/license/use-cases/send-license-revocation-email.ts`                 |
-| `unmatched-order-alert-email.tsx`      | `emails.unmatched-order-alert-email`      | `modules/license/use-cases/send-unmatched-order-alert.ts`                    |
-| `withdrawal-acknowledgement-email.tsx` | `emails.withdrawal-acknowledgement-email` | `modules/withdrawal/use-cases/send-withdrawal-acknowledgement.ts`            |
-| `withdrawal-notification-email.tsx`    | `emails.withdrawal-notification-email`    | `modules/withdrawal/use-cases/send-withdrawal-notification.ts`               |
+| Szablon                                | Przestrzeń nazw                           | Wysyłany przez                                                                               |
+| -------------------------------------- | ----------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `verify-email.tsx`                     | `emails.verify-email`                     | `modules/verification/use-cases/send-verify-email.ts`                                        |
+| `reset-password-email.tsx`             | `emails.reset-password-email`             | `modules/verification/use-cases/send-reset-password-email.ts`                                |
+| `change-email-confirmation-email.tsx`  | `emails.change-email-confirmation-email`  | `modules/account/use-cases/send-change-email-confirmation-email.ts`                          |
+| `existing-account-email.tsx`           | `emails.existing-account-email`           | `modules/account/use-cases/send-existing-account-email.ts`                                   |
+| `password-changed-email.tsx`           | `emails.password-changed-email`           | `modules/account/use-cases/send-password-changed-email.ts`                                   |
+| `delete-account-email.tsx`             | `emails.delete-account-email`             | `modules/user/use-cases/send-delete-account-email.ts`                                        |
+| `invitation-email.tsx`                 | `emails.invitation-email`                 | `modules/invitation/use-cases/send-invitation-email.ts`                                      |
+| `newsletter-confirmation-email.tsx`    | `emails.newsletter-confirmation-email`    | `modules/newsletter-subscriber/use-cases/subscribe-to-newsletter.ts`                         |
+| `newsletter-notification-email.tsx`    | `emails.newsletter-notification-email`    | `modules/newsletter-subscriber/use-cases/confirm-newsletter-subscription.ts`                 |
+| `newsletter-issue-email.tsx`           | `emails.newsletter-issue-email`           | `modules/newsletter-issue/use-cases/send-newsletter-issue.ts`                                |
+| `purchase-confirmation-email.tsx`      | `emails.purchase-confirmation-email`      | `modules/license/use-cases/send-purchase-confirmation-email.ts`                              |
+| `license-revocation-email.tsx`         | `emails.license-revocation-email`         | `modules/license/use-cases/send-license-revocation-email.ts`, `send-upgrade-refund-email.ts` |
+| `unmatched-order-alert-email.tsx`      | `emails.unmatched-order-alert-email`      | `modules/license/use-cases/send-unmatched-order-alert.ts`                                    |
+| `withdrawal-acknowledgement-email.tsx` | `emails.withdrawal-acknowledgement-email` | `modules/withdrawal/use-cases/send-withdrawal-acknowledgement.ts`                            |
+| `withdrawal-notification-email.tsx`    | `emails.withdrawal-notification-email`    | `modules/withdrawal/use-cases/send-withdrawal-notification.ts`                               |
 
 Pierwsze sześć przypadków użycia Better Auth wywołuje bezpośrednio ze swoich hooków w `auth.server.ts`. Każdy numer newslettera trafia do subskrybenta w języku, w którym się zapisał, a jeśli numer nie ma wersji w tym języku, po angielsku ([Newsletter](/docs/features/newsletter)). Po potwierdzeniu subskrypcji newslettera właściciel serwisu dostaje powiadomienie po angielsku. Handler `order.paid` funkcji licencji wysyła potwierdzenie zakupu w języku zapisanym w zamówieniu, a gdy klient zamówienia licencji nie pasuje do żadnego konta – alert o niedopasowanym zamówieniu do właściciela serwisu, po angielsku. Handlery `order.refunded` i `benefit_grant.revoked` tej funkcji informują kupującego, w języku zapisanym w zamówieniu, o zwrocie pieniędzy za licencję albo o jej cofnięciu. Na oświadczenie o odstąpieniu od umowy serwis odpowiada potwierdzeniem otrzymania w języku strony, z której je wysłano, a właściciel serwisu dostaje powiadomienie po angielsku. Linki w e-mailach są budowane za pomocą `localizePathname`, więc otwierają się w języku e-maila. `createInvitation` i `resendInvitation` wysyłają zaproszenie w języku, który wybrał dla niego administrator.
 

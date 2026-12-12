@@ -7,23 +7,23 @@ description: "Шаблони React Email у src/presentation/emails, які на
 
 Шаблони розташовані в `src/presentation/emails`. Кожен файл містить лише розмітку та експортує константу свого простору імен:
 
-| Шаблон                           | Простір імен                              | Надсилає                                                                                                  |
-| -------------------------------- | ----------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `VerifyEmail`                    | `emails.verify-email`                     | `sendVerifyEmail` (хук Better Auth)                                                                       |
-| `ResetPasswordEmail`             | `emails.reset-password-email`             | `sendResetPasswordEmail` (хук Better Auth)                                                                |
-| `ChangeEmailConfirmationEmail`   | `emails.change-email-confirmation-email`  | `sendChangeEmailConfirmationEmail` (хук Better Auth)                                                      |
-| `ExistingAccountEmail`           | `emails.existing-account-email`           | `sendExistingAccountEmail` (`onExistingUserSignUp` з Better Auth)                                         |
-| `PasswordChangedEmail`           | `emails.password-changed-email`           | `sendPasswordChangedEmail` (`onPasswordReset` з Better Auth, хук `password-change-notice`, `setPassword`) |
-| `DeleteAccountEmail`             | `emails.delete-account-email`             | `sendDeleteAccountEmail` (`sendDeleteAccountVerification` з Better Auth)                                  |
-| `InvitationEmail`                | `emails.invitation-email`                 | `sendInvitationEmail` (`createInvitation`, `resendInvitation`)                                            |
-| `NewsletterConfirmationEmail`    | `emails.newsletter-confirmation-email`    | `subscribeToNewsletter`                                                                                   |
-| `NewsletterNotificationEmail`    | `emails.newsletter-notification-email`    | `confirmNewsletterSubscription`, на `CONTACT_EMAIL`                                                       |
-| `NewsletterIssueEmail`           | `emails.newsletter-issue-email`           | `sendNewsletterIssue`, через `sendBatchEmails`, підтвердженим підписникам                                 |
-| `PurchaseConfirmationEmail`      | `emails.purchase-confirmation-email`      | `sendPurchaseConfirmationEmail` (`order.paid` від Polar)                                                  |
-| `LicenseRevocationEmail`         | `emails.license-revocation-email`         | `sendLicenseRevocationEmail` (`order.refunded` і `benefit_grant.revoked` від Polar)                       |
-| `UnmatchedOrderAlertEmail`       | `emails.unmatched-order-alert-email`      | `sendUnmatchedOrderAlert` (`order.paid` від Polar), на `CONTACT_EMAIL`                                    |
-| `WithdrawalAcknowledgementEmail` | `emails.withdrawal-acknowledgement-email` | `sendWithdrawalAcknowledgement` (`submitWithdrawal`)                                                      |
-| `WithdrawalNotificationEmail`    | `emails.withdrawal-notification-email`    | `sendWithdrawalNotification` (`submitWithdrawal`), на `CONTACT_EMAIL`                                     |
+| Шаблон                           | Простір імен                              | Надсилає                                                                                                                                                 |
+| -------------------------------- | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `VerifyEmail`                    | `emails.verify-email`                     | `sendVerifyEmail` (хук Better Auth)                                                                                                                      |
+| `ResetPasswordEmail`             | `emails.reset-password-email`             | `sendResetPasswordEmail` (хук Better Auth)                                                                                                               |
+| `ChangeEmailConfirmationEmail`   | `emails.change-email-confirmation-email`  | `sendChangeEmailConfirmationEmail` (хук Better Auth)                                                                                                     |
+| `ExistingAccountEmail`           | `emails.existing-account-email`           | `sendExistingAccountEmail` (`onExistingUserSignUp` з Better Auth)                                                                                        |
+| `PasswordChangedEmail`           | `emails.password-changed-email`           | `sendPasswordChangedEmail` (`onPasswordReset` з Better Auth, хук `password-change-notice`, `setPassword`)                                                |
+| `DeleteAccountEmail`             | `emails.delete-account-email`             | `sendDeleteAccountEmail` (`sendDeleteAccountVerification` з Better Auth)                                                                                 |
+| `InvitationEmail`                | `emails.invitation-email`                 | `sendInvitationEmail` (`createInvitation`, `resendInvitation`)                                                                                           |
+| `NewsletterConfirmationEmail`    | `emails.newsletter-confirmation-email`    | `subscribeToNewsletter`                                                                                                                                  |
+| `NewsletterNotificationEmail`    | `emails.newsletter-notification-email`    | `confirmNewsletterSubscription`, на `CONTACT_EMAIL`                                                                                                      |
+| `NewsletterIssueEmail`           | `emails.newsletter-issue-email`           | `sendNewsletterIssue`, через `sendBatchEmails`, підтвердженим підписникам                                                                                |
+| `PurchaseConfirmationEmail`      | `emails.purchase-confirmation-email`      | `sendPurchaseConfirmationEmail` (`order.paid` від Polar)                                                                                                 |
+| `LicenseRevocationEmail`         | `emails.license-revocation-email`         | `sendLicenseRevocationEmail` (`order.refunded` і `benefit_grant.revoked` від Polar), `sendUpgradeRefundEmail` (`order.refunded` переходу на вищий пакет) |
+| `UnmatchedOrderAlertEmail`       | `emails.unmatched-order-alert-email`      | `sendUnmatchedOrderAlert` (`order.paid` від Polar), на `CONTACT_EMAIL`                                                                                   |
+| `WithdrawalAcknowledgementEmail` | `emails.withdrawal-acknowledgement-email` | `sendWithdrawalAcknowledgement` (`submitWithdrawal`)                                                                                                     |
+| `WithdrawalNotificationEmail`    | `emails.withdrawal-notification-email`    | `sendWithdrawalNotification` (`submitWithdrawal`), на `CONTACT_EMAIL`                                                                                    |
 
 Шаблон отримує `locale` і `messages` та перекладає через `createTranslator` з use-intl:
 

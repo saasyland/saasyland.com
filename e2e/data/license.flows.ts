@@ -771,9 +771,14 @@ export const LICENSE_FLOWS = [
   {
     feature: FLOW_FEATURE.LICENCE,
     id: "upgrade-refunded",
-    outcome: "A full refund of an upgrade order puts the licence back on its earlier tier and machine limit",
+    outcome:
+      "A full refund of an upgrade order puts the licence back on its earlier tier and machine limit, and emails the buyer that the upgrade was refunded and the licence is back on that tier",
     status: FLOW_STATUS.COVERED,
-    tests: [webhookTest("a full refund of an upgrade puts the licence back on Core and its machine limit, and the key still works")],
+    tests: [
+      webhookTest(
+        "a full refund of an upgrade puts the licence back on Core and its machine limit, the key still works, and the buyer is told",
+      ),
+    ],
   },
   {
     feature: FLOW_FEATURE.CLI_API,

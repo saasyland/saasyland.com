@@ -88,7 +88,7 @@ Polar の決済画面は、成功 URL に `customer_session_token`（`POLAR_CUST
 
 - `onOrderPaid` → `grantLicense`: 購入した製品のプランと、即時提供への購入者の同意（[記録と返金](#records-and-refunds)を参照）で、ユーザーの唯一のライセンスを作成または更新します。新しい購入が古い購入を置き換えます。メタデータに `upgrade_from_order` がある注文は代わりに `upgradeLicense` に渡り、アップグレード元のライセンスがもう有効でない場合にだけ付与されます（[アップグレード](#upgrades)）。続いて `sendPurchaseConfirmationEmail` が購入を確認します（[購入確認](#purchase-confirmation)を参照）。送信に失敗するとハンドラーも失敗するため、Polar がイベントを再送します。サイトはほかの Polar 製品も販売するため（[決済](/docs/features/payments#checkout)）、ほかの製品の注文はログに記録せずに無視します。顧客がどのアカウントにも対応しないライセンスの注文は、ログに記録したうえで通知します（[アカウントに対応しない注文](#orders-that-match-no-account)を参照）。
 - `onBenefitGrantCreated` → `attachLicenseKey`: Polar のライセンスキーをライセンスに保存します。ライセンスが元のキーを保ったアップグレードの注文では、代わりに注文自体のキーを Polar で無効にします（`POLAR_LICENSE_KEY_STATUS.DISABLED`）。支払い済みの注文がまだ記録されていない間は失敗させ、Polar に再送させます。返金済みの注文やライセンスではない製品のキーは受領します。
-- `onOrderRefunded` → ステータス `refunded` で `revokeLicense`。注文が全額返金された場合のみで、一部返金ではライセンスを維持します。アップグレードの注文では、まず `revertLicenseUpgrade` が以前のプランと有効化数の上限に戻します。その後、`sendLicenseRevocationEmail` が購入者に知らせます（[返金と取り消しの通知](#refund-and-revocation-notices)を参照）。
+- `onOrderRefunded` → ステータス `refunded` で `revokeLicense`。注文が全額返金された場合のみで、一部返金ではライセンスを維持します。アップグレードの注文では、まず `revertLicenseUpgrade` が以前のプランと有効化数の上限に戻します。続いて `sendUpgradeRefundEmail` が、ライセンスがそのプランに戻ったことを購入者に知らせます。その後、`sendLicenseRevocationEmail` が購入者に知らせます（[返金と取り消しの通知](#refund-and-revocation-notices)を参照）。
 - `onBenefitGrantRevoked` → まず注文の支払いの異議申し立てを読み取ります。販売者が勝訴した異議申し立ての後なら `restoreLicense`、それ以外はステータス `revoked` で `revokeLicense`、その後 `sendLicenseRevocationEmail`（[支払いの異議申し立て](#payment-disputes)を参照）。
 - `onDisputeCreated` と `onDisputeUpdated` → `won` で終了した異議申し立てなら `restoreLicense`、`lost` で終了したならステータス `revoked` で `revokeLicense`、その後 `sendLicenseRevocationEmail`。それ以外のステータスでは何も変更しません（[支払いの異議申し立て](#payment-disputes)を参照）。
 
@@ -145,6 +145,8 @@ Polar の決済画面は、成功 URL に `customer_session_token`（`POLAR_CUST
 - **言語とリンク**: 購入確認メールと同じく注文の `metadata.locale` を使い、ない場合は英語です。ライセンスページへのボタンと、その下の `EmailFallbackLink`、連絡先アドレスを含みます。
 
 冪等性キーは `LICENSE_EMAIL_PURPOSE.REFUND_NOTICE` または `LICENSE_EMAIL_PURPOSE.REVOCATION_NOTICE`（`license.constants.ts`）と Polar の注文 ID の組み合わせなので、Polar がイベントを何度配信しても、Resend が送る通知は注文ごとに種類別に 1 通です。メールの送信に失敗するとハンドラーも失敗し、Polar がイベントを再配信します。2 回目の `revokeLicense` は何も変更しません。
+
+全額返金されたアップグレードの注文には、専用の通知があります。`revertLicenseUpgrade` の後、`onOrderRefunded` は `sendUpgradeRefundEmail`（`src/modules/license/use-cases/send-upgrade-refund-email.ts`）を呼び出します。これは、アカウントのライセンスが有効で、アップグレード元の注文で購入されたままで、以前のプランに戻っている場合に限り、同じ `LicenseRevocationEmail` を `upgradeRefunded` のメッセージでアップグレードのチェックアウトの言語でレンダリングします。アップグレードの注文とその返金額を示し、ライセンスが以前のプランとその内容に戻ったこと、キーはそのプランの `LICENSE_ACTIVATION_LIMITS` の上限まで引き続き使えることを伝えます。冪等性キーは `LICENSE_EMAIL_PURPOSE.UPGRADE_REFUND_NOTICE` とアップグレードの Polar 注文 ID です。その間に再びアップグレード、返金、置き換えされたライセンスには、この通知は送られません。
 
 ## 支払いの異議申し立て [#payment-disputes]
 

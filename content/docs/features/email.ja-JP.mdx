@@ -7,23 +7,23 @@ description: "src/presentation/emails の React Email テンプレート。ユ�
 
 テンプレートは `src/presentation/emails` にあります。各ファイルはマークアップだけを含み、名前空間の定数をエクスポートします。
 
-| テンプレート                     | 名前空間                                  | 送信する処理                                                                                                   |
-| -------------------------------- | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `VerifyEmail`                    | `emails.verify-email`                     | `sendVerifyEmail`（Better Auth のフック）                                                                      |
-| `ResetPasswordEmail`             | `emails.reset-password-email`             | `sendResetPasswordEmail`（Better Auth のフック）                                                               |
-| `ChangeEmailConfirmationEmail`   | `emails.change-email-confirmation-email`  | `sendChangeEmailConfirmationEmail`（Better Auth のフック）                                                     |
-| `ExistingAccountEmail`           | `emails.existing-account-email`           | `sendExistingAccountEmail`（Better Auth の `onExistingUserSignUp`）                                            |
-| `PasswordChangedEmail`           | `emails.password-changed-email`           | `sendPasswordChangedEmail`（Better Auth の `onPasswordReset`、`password-change-notice` フック、`setPassword`） |
-| `DeleteAccountEmail`             | `emails.delete-account-email`             | `sendDeleteAccountEmail`（Better Auth の `sendDeleteAccountVerification`）                                     |
-| `InvitationEmail`                | `emails.invitation-email`                 | `sendInvitationEmail`（`createInvitation`、`resendInvitation`）                                                |
-| `NewsletterConfirmationEmail`    | `emails.newsletter-confirmation-email`    | `subscribeToNewsletter`                                                                                        |
-| `NewsletterNotificationEmail`    | `emails.newsletter-notification-email`    | `confirmNewsletterSubscription`、宛先は `CONTACT_EMAIL`                                                        |
-| `NewsletterIssueEmail`           | `emails.newsletter-issue-email`           | `sendNewsletterIssue`、`sendBatchEmails` 経由で確認済みの購読者へ                                              |
-| `PurchaseConfirmationEmail`      | `emails.purchase-confirmation-email`      | `sendPurchaseConfirmationEmail`（Polar の `order.paid`）                                                       |
-| `LicenseRevocationEmail`         | `emails.license-revocation-email`         | `sendLicenseRevocationEmail`（Polar の `order.refunded`、`benefit_grant.revoked`）                             |
-| `UnmatchedOrderAlertEmail`       | `emails.unmatched-order-alert-email`      | `sendUnmatchedOrderAlert`（Polar の `order.paid`）、宛先は `CONTACT_EMAIL`                                     |
-| `WithdrawalAcknowledgementEmail` | `emails.withdrawal-acknowledgement-email` | `sendWithdrawalAcknowledgement`（`submitWithdrawal`）                                                          |
-| `WithdrawalNotificationEmail`    | `emails.withdrawal-notification-email`    | `sendWithdrawalNotification`（`submitWithdrawal`）、宛先は `CONTACT_EMAIL`                                     |
+| テンプレート                     | 名前空間                                  | 送信する処理                                                                                                                                      |
+| -------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `VerifyEmail`                    | `emails.verify-email`                     | `sendVerifyEmail`（Better Auth のフック）                                                                                                         |
+| `ResetPasswordEmail`             | `emails.reset-password-email`             | `sendResetPasswordEmail`（Better Auth のフック）                                                                                                  |
+| `ChangeEmailConfirmationEmail`   | `emails.change-email-confirmation-email`  | `sendChangeEmailConfirmationEmail`（Better Auth のフック）                                                                                        |
+| `ExistingAccountEmail`           | `emails.existing-account-email`           | `sendExistingAccountEmail`（Better Auth の `onExistingUserSignUp`）                                                                               |
+| `PasswordChangedEmail`           | `emails.password-changed-email`           | `sendPasswordChangedEmail`（Better Auth の `onPasswordReset`、`password-change-notice` フック、`setPassword`）                                    |
+| `DeleteAccountEmail`             | `emails.delete-account-email`             | `sendDeleteAccountEmail`（Better Auth の `sendDeleteAccountVerification`）                                                                        |
+| `InvitationEmail`                | `emails.invitation-email`                 | `sendInvitationEmail`（`createInvitation`、`resendInvitation`）                                                                                   |
+| `NewsletterConfirmationEmail`    | `emails.newsletter-confirmation-email`    | `subscribeToNewsletter`                                                                                                                           |
+| `NewsletterNotificationEmail`    | `emails.newsletter-notification-email`    | `confirmNewsletterSubscription`、宛先は `CONTACT_EMAIL`                                                                                           |
+| `NewsletterIssueEmail`           | `emails.newsletter-issue-email`           | `sendNewsletterIssue`、`sendBatchEmails` 経由で確認済みの購読者へ                                                                                 |
+| `PurchaseConfirmationEmail`      | `emails.purchase-confirmation-email`      | `sendPurchaseConfirmationEmail`（Polar の `order.paid`）                                                                                          |
+| `LicenseRevocationEmail`         | `emails.license-revocation-email`         | `sendLicenseRevocationEmail`（Polar の `order.refunded`、`benefit_grant.revoked`）、`sendUpgradeRefundEmail`（アップグレードの `order.refunded`） |
+| `UnmatchedOrderAlertEmail`       | `emails.unmatched-order-alert-email`      | `sendUnmatchedOrderAlert`（Polar の `order.paid`）、宛先は `CONTACT_EMAIL`                                                                        |
+| `WithdrawalAcknowledgementEmail` | `emails.withdrawal-acknowledgement-email` | `sendWithdrawalAcknowledgement`（`submitWithdrawal`）                                                                                             |
+| `WithdrawalNotificationEmail`    | `emails.withdrawal-notification-email`    | `sendWithdrawalNotification`（`submitWithdrawal`）、宛先は `CONTACT_EMAIL`                                                                        |
 
 テンプレートは `locale` と `messages` を受け取り、use-intl の `createTranslator` で翻訳します。
 

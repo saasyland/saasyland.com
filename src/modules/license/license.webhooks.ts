@@ -19,6 +19,7 @@ import { revokeLicense } from "~/src/modules/license/use-cases/revoke-license"
 import { sendLicenseRevocationEmail } from "~/src/modules/license/use-cases/send-license-revocation-email"
 import { sendPurchaseConfirmationEmail } from "~/src/modules/license/use-cases/send-purchase-confirmation-email"
 import { sendUnmatchedOrderAlert } from "~/src/modules/license/use-cases/send-unmatched-order-alert"
+import { sendUpgradeRefundEmail } from "~/src/modules/license/use-cases/send-upgrade-refund-email"
 import { upgradeLicense } from "~/src/modules/license/use-cases/upgrade-license"
 import { lacksDisputesScope, orderDisputes } from "~/src/modules/order/order.disputes"
 import { user } from "~/src/modules/user/user.schema"
@@ -229,6 +230,7 @@ export const licenseWebhookHandlers = {
 
     if (origin !== undefined) {
       await revertLicenseUpgrade({ origin, tier, userId: account.id })
+      await sendUpgradeRefundEmail({ origin, polarOrderId: data.id, recipient: account, tier })
     }
 
     await revokeLicense({ polarOrderId: data.id, status: LICENSE_STATUS.REFUNDED, userId: account.id })

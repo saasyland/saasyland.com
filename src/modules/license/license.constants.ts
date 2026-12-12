@@ -124,6 +124,7 @@ export const LICENSE_ACTIVATIONS_STALE_MS = 60_000
 
 export const LICENSE_MUTATION_KEYS = {
   DEACTIVATE: ["license", "deactivateLicense"],
+  REPLACE_KEY: ["license", "replaceLicenseKey"],
   START_CHECKOUT: ["license", "startCheckout"],
 } as const
 
@@ -134,3 +135,5 @@ export const LICENSE_EMAIL_PURPOSE = {
   UNMATCHED_ORDER_ALERT: "unmatched-order-alert",
   UPGRADE_REFUND_NOTICE: "upgrade-refund-notice",
 } as const
+
+export const LICENSE_KEY_REPLACEMENT_RATE_LIMIT_KIND = "replace-licence-key"

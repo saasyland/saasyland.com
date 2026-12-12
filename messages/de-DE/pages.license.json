@@ -146,5 +146,13 @@
       "action": "Gespräch buchen",
       "subject": "Architekturgespräch, Lizenz {tier}"
     }
+  },
+  "replaceKey": {
+    "button": "Schlüssel ersetzen",
+    "title": "Lizenzschlüssel ersetzen?",
+    "description": "Tu das, wenn der Schlüssel öffentlich geworden ist, etwa in einem CI-Log. Der aktuelle Schlüssel funktioniert sofort auf keinem Gerät und in keiner CI mehr. Deine Geräte behalten ihre Plätze: Führe auf jedem activate mit dem neuen Schlüssel aus und ersetze das Secret in der CI.",
+    "cancel": "Schlüssel behalten",
+    "confirm": "Schlüssel ersetzen",
+    "success": "Dein Lizenzschlüssel wurde ersetzt. Aktiviere den neuen Schlüssel auf deinen Geräten und in der CI."
   }
 }

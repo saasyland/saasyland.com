@@ -146,5 +146,13 @@
       "action": "Agendar a chamada",
       "subject": "Chamada de arquitetura, licença {tier}"
     }
+  },
+  "replaceKey": {
+    "button": "Substituir chave",
+    "title": "Substituir sua chave de licença?",
+    "description": "Faça isso quando a chave tiver vazado, por exemplo em um log de CI. A chave atual para de funcionar na hora em todas as máquinas e no CI. Suas máquinas mantêm as vagas: execute activate com a nova chave em cada uma e atualize o secret no CI.",
+    "cancel": "Manter esta chave",
+    "confirm": "Substituir chave",
+    "success": "Sua chave de licença foi substituída. Ative a nova chave nas suas máquinas e no CI."
   }
 }

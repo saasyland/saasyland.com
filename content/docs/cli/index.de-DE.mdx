@@ -32,6 +32,8 @@ Ohne das Tag führt dein Paketmanager das npm-Tag `latest` aus. Dort liegt noch 
 
 `--label` benennt das Gerät auf deiner Lizenzseite; standardmäßig ist der Name der Hostname. Wird ein Gerät erneut aktiviert, behält es seinen Aktivierungsplatz.
 
+Wird dein Schlüssel öffentlich, etwa in einem CI-Log, drücke **Schlüssel ersetzen** auf [deiner Lizenzseite](/app/license). Der alte Schlüssel funktioniert sofort nicht mehr; jedes Gerät behält seinen Platz, wenn du darauf den neuen Schlüssel aktivierst, und die CI braucht den neuen Schlüssel in ihrem Secret.
+
 ## Ein Projekt erstellen [#create-a-project]
 
 Führe <RepositoryFact name="cliInitCommand" /> mit den Flags aus, die der [Konfigurator](/#cli) aus deinen Antworten baut, oder mit `--yes` für die Standardwerte unten.

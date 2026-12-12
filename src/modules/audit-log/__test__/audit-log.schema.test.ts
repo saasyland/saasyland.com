@@ -17,6 +17,7 @@ describe("audit log schema", () => {
       DELETE: "delete",
       IMPERSONATE: "impersonate",
       REFUND: "refund",
+      REPLACE_LICENSE_KEY: "replace-licence-key",
       SEND_NEWSLETTER: "send-newsletter",
       SET_ROLE: "set-role",
       STOP_IMPERSONATING: "stop-impersonating",

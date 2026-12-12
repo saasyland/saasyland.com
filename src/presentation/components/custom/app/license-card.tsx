@@ -24,6 +24,7 @@ import { Spinner } from "~/src/presentation/components/shadcn/spinner"
 import { ADDRESS_TAGS } from "~/src/presentation/components/custom/address-tags"
 import { CommandLine } from "~/src/presentation/components/custom/app/command-line"
 import { LicenseKeyDelayed } from "~/src/presentation/components/custom/app/license-key-delayed"
+import { ReplaceLicenseKeyButton } from "~/src/presentation/components/custom/app/replace-license-key-button"
 import { SupportAddress } from "~/src/presentation/components/custom/support-address"
 
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
@@ -108,6 +109,7 @@ const LicenseKey = (): JSX.Element => {
       {unconfirmedEmail === undefined && typeof key === "string" && (
         <CommandLine copyLabel={t("pages.license.copy.key")} isCommand={false} value={key} />
       )}
+      {unconfirmedEmail === undefined && typeof key === "string" && <ReplaceLicenseKeyButton />}
     </div>
   )
 }

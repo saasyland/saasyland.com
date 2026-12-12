@@ -1,0 +1,32 @@
+import { existsSync, readFileSync, writeFileSync } from "node:fs"
+import process from "node:process"
+
+import { DEPLOYED_HOSTS, ENVIRONMENT } from "~/src/modules/_core/constants/api"
+
+import { changedPages, readSitemapPages, sitemapPagesSchema, submitToIndexNow } from "~/src/lib/indexnow"
+
+import { scriptArguments } from "./run-command.ts"
+
+const COMMAND = { RECORD: "record", SUBMIT: "submit" } as const
+
+const USAGE = `Usage: bun scripts/indexnow.ts ${COMMAND.RECORD}|${COMMAND.SUBMIT} <file of the sitemap before the deploy>`
+
+const [command, file] = scriptArguments()
+const host = DEPLOYED_HOSTS[ENVIRONMENT.PRODUCTION]
+const origin = `https://${host}`
+
+if (file === undefined) {
+  throw new Error(USAGE)
+}
+
+if (command === COMMAND.RECORD) {
+  const pages = await readSitemapPages(origin)
+  writeFileSync(file, JSON.stringify(pages))
+  process.stdout.write(`Recorded ${String(Object.keys(pages).length)} pages of ${origin}'s sitemap in ${file}.\n`)
+} else if (command === COMMAND.SUBMIT) {
+  const before = existsSync(file) ? sitemapPagesSchema.parse(JSON.parse(readFileSync(file, "utf8"))) : {}
+  const urls = changedPages(before, await readSitemapPages(origin))
+  process.stdout.write(`${urls.length > 0 ? await submitToIndexNow({ host, urls }) : `No page of ${origin} changed.`}\n`)
+} else {
+  throw new Error(USAGE)
+}

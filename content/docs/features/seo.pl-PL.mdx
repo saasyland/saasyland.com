@@ -136,6 +136,8 @@ Mapa witryny bez daty, na przykład mapa witryny kursów, dopóki żaden kurs ni
 
 Plik tekstowy w `public/`, nazwany kluczem IndexNow witryny, zawiera ten klucz, tak jak wymaga tego [IndexNow](https://www.indexnow.org/documentation). Dzięki temu adresy URL z wdrożenia można zgłosić naraz do Binga, Yandeksu i innych wyszukiwarek obsługujących IndexNow. Klucz jest z założenia publiczny: potwierdza tylko, że zgłoszenie pochodzi od właściciela domeny.
 
+Każde wdrożenie produkcyjne zgłasza strony, które dodało, zmieniło lub usunęło. Przed `wrangler deploy` plik `deploy-reusable.yml` zapisuje mapę witryny działającej strony poleceniem `bun scripts/indexnow.ts record`, a po sprawdzeniu działającej strony `bun scripts/indexnow.ts submit` czyta nową mapę witryny, porównuje każdą stronę i jej `<lastmod>` z zapisem i wysyła różnicę do IndexNow (`src/lib/indexnow.ts`), gdy sprawdzi, że strona udostępnia klucz. Bez zapisu zgłasza wszystkie strony. Oba kroki mogą się nie udać bez przerywania wdrożenia, które wtedy już się powiodło; błąd widać jako nieudany krok w przebiegu.
+
 ## Co ładuje robot wyszukiwarki
 
 Googlebot renderuje indeksowane strony, a każdy skrypt, który strona ładuje, to kolejne żądanie indeksowania: według statystyk indeksowania w Search Console pod koniec listopada 2026 roku 92% żądań Googlebota do saasyland.com dotyczyło plików JavaScript. Nagłówek ładuje wstępnie swoje strony dopiero po interakcji, a robot wyszukiwarki nigdy nie wchodzi w interakcję, więc robot, który renderuje stronę, pobiera tylko jej własne skrypty i nie wywołuje żadnej funkcji serwerowej. [Wydajność](/docs/conventions/performance#the-headers-pages-load-before-a-click) podaje, ile skryptów oszczędza to na każdej stronie.

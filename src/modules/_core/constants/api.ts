@@ -3,6 +3,7 @@ import { LOCAL_HOSTS, TEST_HOSTS } from "~/src/data/local-server"
 import { APP_DOMAIN, APP_PREVIEW_DOMAIN } from "~/src/presentation/branding"
 
 export const HTTP_STATUS = {
+  ACCEPTED: 202,
   BAD_REQUEST: 400,
   CONFLICT: 409,
   CREATED: 201,

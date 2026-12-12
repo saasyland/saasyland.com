@@ -1,10 +1,12 @@
-import type { JSX, ReactNode } from "react"
+import { type JSX, type ReactNode, use } from "react"
 
 import { InlineTOC } from "@fumadocs/base-ui/components/inline-toc"
 import { DocsBody, DocsDescription, DocsPage, DocsTitle } from "@fumadocs/base-ui/layouts/docs/page"
 import { TOCPopover, TOCProvider } from "@fumadocs/base-ui/layouts/docs/page/slots/toc"
-import browserCollections from "collections/browser"
 import type { TOCItemType } from "fumadocs-core/toc"
+
+import { docsPages } from "~/src/integrations/fumadocs/fumadocs.collections"
+import type { DocsPage as DocsIndexPage } from "~/src/integrations/fumadocs/fumadocs.indexes"
 
 import { DocsToc } from "~/src/presentation/components/custom/docs-toc"
 import { mdxComponents } from "~/src/presentation/components/custom/mdx"
@@ -44,11 +46,38 @@ export const DocsArticle = ({ children, description, title, toc, tocTitle }: Doc
   </>
 )
 
-export const docsContent = browserCollections.docs.createClientLoader<DocsArticleToc | undefined>({
-  component: ({ default: Mdx, frontmatter, toc }, props) => (
-    <DocsArticle description={frontmatter.description} title={frontmatter.title} toc={props?.toc ?? toc} tocTitle={props?.tocTitle}>
+const docsPageAt = (path: string) => {
+  const page = docsPages.getPage(path)
+  if (page === undefined) {
+    throw new Error(`No compiled docs page at ${path}`)
+  }
+
+  return page
+}
+
+type DocsContentPage = Pick<DocsIndexPage, "description" | "path" | "title">
+
+type CompiledDocsPage = Awaited<ReturnType<ReturnType<typeof docsPageAt>["load"]>>
+
+const loadedPages = new Map<string, CompiledDocsPage>()
+
+interface DocsContentProps extends Partial<DocsArticleToc> {
+  readonly page: DocsContentPage
+}
+
+const DocsContent = ({ page, toc, tocTitle }: DocsContentProps): JSX.Element => {
+  const { body: Mdx, toc: pageToc } = loadedPages.get(page.path) ?? use(docsPageAt(page.path).load())
+
+  return (
+    <DocsArticle description={page.description} title={page.title} toc={toc ?? pageToc} tocTitle={tocTitle}>
       <Mdx components={mdxComponents} />
     </DocsArticle>
-  ),
-  id: "docs",
-})
+  )
+}
+
+export const docsContent = {
+  preload: async (path: string): Promise<void> => {
+    loadedPages.set(path, await docsPageAt(path).load())
+  },
+  useContent: (page: DocsContentPage, article?: DocsArticleToc): JSX.Element => <DocsContent page={page} {...article} />,
+}

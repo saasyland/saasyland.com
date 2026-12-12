@@ -1,8 +1,25 @@
-import browserCollections from "collections/browser"
+import type { JSX } from "react"
+
+import { blogPosts } from "~/src/integrations/fumadocs/fumadocs.collections"
 
 import { mdxComponents } from "~/src/presentation/components/custom/mdx"
 
-export const blogContent = browserCollections.blog.createClientLoader({
-  component: ({ default: Mdx }) => <Mdx components={mdxComponents} />,
-  id: "blog",
-})
+const blogPostAt = (path: string) => {
+  const post = blogPosts.get(path)
+  if (post === undefined) {
+    throw new Error(`No compiled blog post at ${path}`)
+  }
+
+  return post
+}
+
+const BlogContent = ({ path }: { readonly path: string }): JSX.Element => {
+  const { body: Mdx } = blogPostAt(path)
+
+  return <Mdx components={mdxComponents} />
+}
+
+export const blogContent = {
+  preload: (path: string): Promise<void> => blogPostAt(path).preload(),
+  useContent: (path: string): JSX.Element => <BlogContent path={path} />,
+}

@@ -186,7 +186,7 @@ it.each([
   expect(screen.getByRole("link", { name: navigationMessages.skipToContent })).toHaveAttribute("href", `#${DOCS_CONTENT_ID}`)
   expect(screen.getByTestId("sidebar-collapsible")).toHaveTextContent("false")
   expect(screen.getByRole("contentinfo")).toBeInTheDocument()
-  expect(docsContent.useContent).toHaveBeenCalledWith(path)
+  expect(docsContent.useContent).toHaveBeenCalledWith(expect.objectContaining({ path, title }))
   if (slug === undefined) {
     expect(loadDocsPage).toHaveBeenCalledWith()
   } else {
@@ -301,7 +301,7 @@ it("shows the first page of the changelog with the list of every day beside it",
   expect(screen.getByText("Documentation content")).toBeVisible()
   expect(loadChangelog).toHaveBeenCalledOnce()
   expect(loadDocsPage).not.toHaveBeenCalled()
-  expect(docsContent.useContent).toHaveBeenCalledWith("project/changelog.en-US.mdx", {
+  expect(docsContent.useContent).toHaveBeenCalledWith(expect.objectContaining({ path: "project/changelog.en-US.mdx" }), {
     toc: [{ depth: 3, title: "Monday, November 30", url: "#2026-11-30" }],
     tocTitle: changelogPageMessages.allDays,
   })

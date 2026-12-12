@@ -1,4 +1,3 @@
-import type { Plugin } from "fumadocs-mdx"
 import process from "node:process"
 import * as zod from "zod"
 
@@ -26,13 +25,6 @@ import { RELEASE_TAG } from "../../lib/release"
 export interface ChangelogPages {
   readonly days: readonly string[]
   readonly pages: ReadonlyMap<number, string>
-}
-
-interface CompiledDocument {
-  readonly cwd: string
-  readonly path: string
-  readonly toString: () => string
-  value: string | Uint8Array
 }
 
 const ENTRIES_ELEMENT = /^<ChangelogEntries unreleased="(?<unreleased>[^"]+)" \/>$/mu
@@ -152,12 +144,3 @@ export const listChangelogPages = async ({ cwd, locale }: { cwd: string; locale:
     pages: new Map(pages.map((page) => [page, `${pageContent({ days, locale, page, unreleased: [] })}\n`])),
   }
 }
-
-export const addChangelogEntries = async (file: CompiledDocument): Promise<void> => {
-  file.value = await listChangelogEntries({ cwd: file.cwd, path: file.path, source: file.toString() })
-}
-
-export const changelogEntries = {
-  doc: { vfile: addChangelogEntries },
-  name: "saasyland:changelog-entries",
-} satisfies Plugin

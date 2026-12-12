@@ -9,7 +9,7 @@ import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { CTA_CLASSES } from "~/src/data/cta"
-import { FEATURE_CATALOGUE } from "~/src/data/feature-catalogue"
+import { FEATURE_CATALOGUE, FEATURE_GROUP_ANCHOR_PREFIX } from "~/src/data/feature-catalogue"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
@@ -44,10 +44,14 @@ const FeaturesPage = (): JSX.Element => {
 
         <div className="mt-16 flex flex-col gap-16 md:mt-20 md:gap-20">
           {FEATURE_CATALOGUE.map((group) => (
-            <section aria-labelledby={`features-${group.id}`} className="grid gap-x-16 gap-y-8 lg:grid-cols-[16rem_1fr]" key={group.id}>
+            <section
+              aria-labelledby={`${FEATURE_GROUP_ANCHOR_PREFIX}${group.id}`}
+              className="grid gap-x-16 gap-y-8 lg:grid-cols-[16rem_1fr]"
+              key={group.id}
+            >
               <h2
                 className="text-headline-support text-balance text-foreground lg:sticky lg:top-24 lg:self-start"
-                id={`features-${group.id}`}
+                id={`${FEATURE_GROUP_ANCHOR_PREFIX}${group.id}`}
               >
                 {catalogue(`${group.id}.title`)}
               </h2>

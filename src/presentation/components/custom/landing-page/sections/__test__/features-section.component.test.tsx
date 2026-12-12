@@ -9,7 +9,13 @@ import { MotionProvider } from "~/src/providers/motion-provider"
 import { getTestMessages, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { FEATURE_CATALOGUE, FEATURE_SOURCE, FEATURE_SOURCES, type FeatureSource } from "~/src/data/feature-catalogue"
+import {
+  FEATURE_CATALOGUE,
+  FEATURE_GROUP_ANCHOR_PREFIX,
+  FEATURE_SOURCE,
+  FEATURE_SOURCES,
+  type FeatureSource,
+} from "~/src/data/feature-catalogue"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
@@ -73,5 +79,20 @@ describe("the landing page's features section", () => {
     }
 
     expect(screen.getByRole("link", { name: section.all })).toHaveAttribute("href", ROUTES.FEATURES)
+  })
+
+  it("links each group's card to that group's section of the features page", () => {
+    renderWithRouter(
+      <IntlProvider locale={I18N.DEFAULT_LOCALE} messages={getTestMessages(I18N.DEFAULT_LOCALE)} timeZone="UTC">
+        <MotionProvider>
+          <FeaturesSection />
+        </MotionProvider>
+      </IntlProvider>,
+    )
+
+    for (const { id } of FEATURE_CATALOGUE) {
+      const title = t(`feature-catalogue.groups.${id}.title`)
+      expect(screen.getByRole("link", { name: title })).toHaveAttribute("href", `${ROUTES.FEATURES}#${FEATURE_GROUP_ANCHOR_PREFIX}${id}`)
+    }
   })
 })

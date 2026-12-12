@@ -9,6 +9,8 @@ export type FeatureSource = (typeof FEATURE_SOURCE)[keyof typeof FEATURE_SOURCE]
 
 export const FEATURE_SOURCES: readonly FeatureSource[] = [FEATURE_SOURCE.CLI, FEATURE_SOURCE.SITE]
 
+export const FEATURE_GROUP_ANCHOR_PREFIX = "features-"
+
 export const FEATURE_GROUP = {
   ACCOUNTS: "accounts",
   ADMIN: "admin",

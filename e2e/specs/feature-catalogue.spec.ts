@@ -3,7 +3,7 @@ import catalogueNavigation from "../../messages/en-US/navigation.catalogue.json"
 import contentNavigation from "../../messages/en-US/navigation.content.json" with { type: "json" }
 import features from "../../messages/en-US/pages.features.json" with { type: "json" }
 import section from "../../messages/en-US/pages.landing.features.json" with { type: "json" }
-import { FEATURE_CATALOGUE } from "../../src/data/feature-catalogue"
+import { FEATURE_CATALOGUE, FEATURE_GROUP, FEATURE_GROUP_ANCHOR_PREFIX } from "../../src/data/feature-catalogue"
 import { MARKETING_SECTION_IDS } from "../../src/data/navigation.constants"
 import { ROUTES } from "../../src/routes"
 import { expect, test } from "../fixtures/test"
@@ -39,6 +39,19 @@ test("the header's Features link opens What's in the box, whose link lists every
 
   await expect(page).toHaveURL(firstFeature?.docs ?? ROUTES.DOCS.INDEX)
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
+})
+
+const CARD_GROUP = FEATURE_GROUP.ADMIN
+
+test("a card in What's in the box opens its group's section of the features page", async ({ appPage, page }) => {
+  await page.goto(`${ROUTES.HOME}#${MARKETING_SECTION_IDS.FEATURES}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  await appPage.waitForAppReady()
+
+  const title = catalogue.groups[CARD_GROUP].title
+  await page.locator(`#${MARKETING_SECTION_IDS.FEATURES}`).getByRole("link", { exact: true, name: title }).click()
+
+  await expect(page).toHaveURL(`${ROUTES.FEATURES}#${FEATURE_GROUP_ANCHOR_PREFIX}${CARD_GROUP}`)
+  await expect(page.getByRole("heading", { exact: true, level: 2, name: title })).toBeInViewport()
 })
 
 test("the footer links the features page and the About page", async ({ appPage, page }) => {

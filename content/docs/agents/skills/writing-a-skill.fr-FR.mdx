@@ -1,0 +1,16 @@
+---
+title: "Écrire une skill"
+description: "La skill qui écrit ou modifie l’une des skills d’agent propres au dépôt selon le format des skills, avec sa page dans chaque langue."
+metaTitle: "Skill d’agent : écrire une skill"
+metaDescription: "La skill writing-a-skill écrit ou modifie l’une des skills propres au dépôt selon le format des skills, avec sa page dans chaque langue et ses checks."
+---
+
+Les agents chargent cette skill seulement quand une personne la lance, car elle définit `disable-model-invocation: true`. Elle écrit ou modifie l’une des skills propres au dépôt selon le [format des skills](/docs/agents/skills#format), avec son lien pour Claude Code, sa page dans chaque langue, les liens retour depuis les pages qu’elle lit d’abord et sa ligne dans `AGENTS.md`, et elle demande un essai sur des tâches passées avec et sans la skill.
+
+## Ce qui la fait respecter [#checks]
+
+<SkillChecks name="writing-a-skill" />
+
+## La skill [#skill]
+
+<SkillFile name="writing-a-skill" />

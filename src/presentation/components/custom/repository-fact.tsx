@@ -14,6 +14,7 @@ import {
   flowTables,
   glossaryTables,
   moduleTables,
+  ownSkills,
   polishContextTerms,
   seededAccounts,
   testViewports,
@@ -512,6 +513,7 @@ const TABLES = {
 
     return [locale, before, after] as const
   }),
+  ownSkills: ownSkills.map(({ description, name }) => [name, { text: description }] as const),
   permissionChecks: moduleTables.permissions,
   seededAccounts,
   sentenceEndings: [...new Set(Object.values(SENTENCE_ENDINGS))].map(

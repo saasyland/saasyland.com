@@ -5,6 +5,7 @@ declare module "virtual:repository-facts" {
 
 declare module "virtual:repository-tables" {
   export const agentSettings: import("~/scripts/repository-facts").AgentSettings
+  export const ownSkills: import("~/scripts/repository-facts").OwnSkills
   export const commitEmojis: Readonly<Record<string, string>>
   export const cliApiTables: import("~/scripts/repository-facts").CliApiTables
   export const seededAccounts: import("~/scripts/repository-facts").SeededAccounts

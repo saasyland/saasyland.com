@@ -1,17 +1,27 @@
-import { existsSync, mkdirSync, readFileSync, readdirSync, readlinkSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, readFileSync, readdirSync, readlinkSync, symlinkSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it, vi } from "vite-plus/test"
 
 import { createSkillsRepository } from "~/src/platform/testing/lib/skills-repository"
 
 import { type LockedSkill, SKILL_PACKAGES } from "~/scripts/skills-lock"
-import { AGENTS_SKILLS, CLAUDE_SKILLS, SKILLS_INSTALL, SKILLS_UPDATE, arrangeSkills, syncSkills } from "~/scripts/sync-skills"
+import {
+  AGENTS_SKILLS,
+  CLAUDE_SKILLS,
+  IGNORE_FILE,
+  SKILLS_INSTALL,
+  SKILLS_UPDATE,
+  arrangeSkills,
+  syncSkills,
+  vendorIgnore,
+} from "~/scripts/sync-skills"
 
 const RESEND_SOURCE = "resend/resend-skills"
 const ROUTER_SOURCE = "TanStack/router"
 const RESEND = "resend"
 const START = "react-start"
 const MISSING = "missing"
+const OWN = "finishing-a-change"
 const SKILL_FILE = "SKILL.md"
 const FAILED = 1
 const PASSED = 0
@@ -42,7 +52,22 @@ describe("arrangeSkills", () => {
     })
     expect(existsSync(join(root, AGENTS_SKILLS, START, SKILL_FILE))).toBe(true)
     expect(readlinkSync(join(root, CLAUDE_SKILLS, START))).toBe(`../../${AGENTS_SKILLS}/${START}`)
-    expect(readdirSync(join(root, CLAUDE_SKILLS)).toSorted()).toStrictEqual([START, RESEND])
+    expect(readdirSync(join(root, CLAUDE_SKILLS)).toSorted()).toStrictEqual([IGNORE_FILE, START, RESEND])
+    expect(readFileSync(join(root, AGENTS_SKILLS, IGNORE_FILE), "utf8")).toBe(`/${START}\n/${RESEND}\n`)
+    expect(readFileSync(join(root, CLAUDE_SKILLS, IGNORE_FILE), "utf8")).toBe(vendorIgnore(SKILLS))
+  })
+
+  it("keeps the repository's own skills and their links while it relinks the vendor skills", () => {
+    const root = createSkillsRepository({})
+    restore(root, [RESEND, OWN])
+    mkdirSync(join(root, CLAUDE_SKILLS), { recursive: true })
+    symlinkSync(`../../${AGENTS_SKILLS}/${OWN}`, join(root, CLAUDE_SKILLS, OWN))
+    symlinkSync("../elsewhere", join(root, CLAUDE_SKILLS, "stale"))
+
+    arrangeSkills(root, { [RESEND]: SKILLS[RESEND] }, [OWN])
+
+    expect(readdirSync(join(root, CLAUDE_SKILLS)).toSorted()).toStrictEqual([IGNORE_FILE, OWN, RESEND])
+    expect(readlinkSync(join(root, CLAUDE_SKILLS, OWN))).toBe(`../../${AGENTS_SKILLS}/${OWN}`)
   })
 
   it("warns about a skill the CLI did not restore and links only the ones it did", () => {
@@ -54,7 +79,7 @@ describe("arrangeSkills", () => {
       summary: `Restored 1 skills to ${AGENTS_SKILLS}/<name> and linked each into ${CLAUDE_SKILLS}/<name>.`,
       warnings: [`${MISSING} was not restored by the skills CLI; run bunx skills add for it.`],
     })
-    expect(readdirSync(join(root, CLAUDE_SKILLS))).toStrictEqual([RESEND])
+    expect(readdirSync(join(root, CLAUDE_SKILLS)).toSorted()).toStrictEqual([IGNORE_FILE, RESEND])
   })
 })
 
@@ -75,9 +100,12 @@ describe("syncSkills", () => {
       return PASSED
     })
 
-    expect(syncSkills({ root, run, update: false }).failures).toStrictEqual([])
+    restore(root, [OWN])
+
+    expect(syncSkills({ own: [OWN], root, run, update: false }).failures).toStrictEqual([])
     expect(run.mock.calls).toStrictEqual([[SKILLS_INSTALL]])
     expect(existsSync(join(root, AGENTS_SKILLS, "stale"))).toBe(false)
+    expect(existsSync(join(root, AGENTS_SKILLS, OWN, SKILL_FILE))).toBe(true)
     expect(existsSync(join(root, "agent"))).toBe(false)
     expect(existsSync(join(root, SKILL_PACKAGES))).toBe(false)
   })

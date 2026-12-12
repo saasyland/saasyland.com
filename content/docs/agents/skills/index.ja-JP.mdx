@@ -1,0 +1,32 @@
+---
+title: "スキル"
+description: "SaaSy Land 独自のエージェントスキル。エージェントが間違えやすいタスクのための短いチェックリストで、それぞれ手順を飛ばすと失敗するチェックを挙げています。"
+metaTitle: "SaaSy Land のエージェントスキル: 形式とチェック"
+metaDescription: "SaaSy Land でエージェントが間違えやすいタスクの短いチェックリスト。どれも手順を飛ばすと失敗するチェックで終わり、bun run check が正しさを保ちます。"
+---
+
+スキルは、タスクがスキルの説明に合うときにエージェントが読み込む短い手順です。エージェントはセッションごとにすべてのスキルの名前と説明を一覧にし、残りはそのスキルを使うときにだけ読みます。SaaSy Land 独自のスキルは `.agents/skills/<name>/SKILL.md` にあり、Codex、Cursor、Copilot、Gemini CLI がそこから読みます。Claude Code 向けには `.claude/skills/<name>` がそれぞれにリンクしています。[エージェントスキル](/docs/tooling/agent-skills)のベンダー製スキルはその隣にあり、Git には入りません。
+
+<RepositoryTable name="ownSkills" columns={["スキル", "説明"]} />
+
+## 形式 [#format]
+
+各スキルには、フォルダー名と同じ `name` と、何をするかといつ使うかを三人称で述べる <RepositoryFact name="skillDescriptionMaxLength" /> 文字以内の `description` があります。ファイルは <RepositoryFact name="skillMaxLines" /> 行以内で、<RepositoryFact name="skillSections" /> のセクションをこの順に持ちます。
+
+- **Read first:** 頼りにする規約やガイドのページ（パスで示します）と、コピーするファイル。
+- **Steps:** エージェントが返答にコピーするチェックリスト。
+- **Done when:** 終了コード 0 で終わるコマンドと、誰でも確かめられる状態。
+- **Gotchas:** このコードベースで実際に起きたミスと、それぞれを直したプルリクエスト。
+- **Enforced by:** 手順を飛ばすと失敗する各スクリプト、パス、lint ルール。
+- **Not covered by checks:** レビュアーにしか見つけられないこと。
+- **Docs:** この章にあるスキルのページ。
+
+スキルの冒頭には、タスクの明示的な指示がスキルより優先されることを述べる 1 行があります。スキルはチェックリストであり、台本ではありません。人だけが開始すべきスキルは `disable-model-invocation: true` を設定し、その説明がどのセッションにも入らないようにします。
+
+## チェック [#check]
+
+`bun run check:agent-files` は、スキルの名前がフォルダーと違う、説明がないか上限を超えている、行数の上限を超えている、セクションが欠けているか順序が違う、Read first、Done when、Enforced by に、なくなったスクリプト、パス、lint ルール、またはそのどれでもないものを挙げている、`.claude/skills/<name>` のリンクがない、`<SkillFile>` を表示するページがこの章にすべてのロケール分そろっていない、最初に読むドキュメントのページからリンクで戻れない、ベンダー製スキルと名前が重なっている、`AGENTS.md` のタスク一覧にない、のいずれかで失敗します。対応するスキルのないページがこの章にある場合も失敗します。`bun run check:skills` は、インストール済みのすべてのスキルの説明を合計 <RepositoryFact name="skillDescriptionBudget" /> 文字以内に保ちます。
+
+## スキルを書く [#writing]
+
+[writing-a-skill](/docs/agents/skills/writing-a-skill) スキルに従ってください。

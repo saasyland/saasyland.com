@@ -40,7 +40,7 @@ TanStack Start、Router、Table は npm パッケージの中にもスキルを�
 
 ハッシュは skills CLI が書き込むものと同じです。すべてのファイルのパスと内容をパス順に並べた SHA-256 で、`metadata.json` と `.git` を除き、Windows の改行を正規化し、リンクはスキルの内側にあるものだけをたどります。
 
-同期は両方のディレクトリを置き換えるため、独自のスキルは別の場所に置いてください。`bun run clean:hardcore` は `skills-lock.json` を削除します。
+同期はベンダーのスキルとそのリンクを置き換えますが、リポジトリ独自の[スキル](/docs/agents/skills)は残し、ベンダーのスキルを Git から外す `.gitignore` を各ディレクトリに書き込みます。`bun run clean:hardcore` は `skills-lock.json` を削除します。
 
 ## ルール
 

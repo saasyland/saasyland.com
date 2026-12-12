@@ -8,8 +8,14 @@ const agentFiles = (agents: string, overrides: Partial<AgentFiles> = {}): AgentF
   agents,
   claude: CLAUDE_FILE_SOURCE,
   exists: (path) => EXISTING.has(path) || path === "src/integrations/*/",
+  linkOf: () => "",
   lintConfig: '"code-style/no-comments": "error", "no-magic-numbers": "error"',
+  locales: [],
+  locked: new Set(),
+  pages: [],
+  read: () => "",
   scripts: new Set(["check", "check:flows"]),
+  skills: [],
   ...overrides,
 })
 

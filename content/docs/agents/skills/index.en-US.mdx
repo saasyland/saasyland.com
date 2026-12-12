@@ -1,0 +1,32 @@
+---
+title: "Skills"
+description: "SaaSy Land's own agent skills: short checklists for the tasks agents get wrong, each naming the checks that fail when a step is skipped."
+metaTitle: "Agent skills in SaaSy Land: format and checks"
+metaDescription: "Short checklists for tasks coding agents get wrong in SaaSy Land, each ending on the checks that fail when a step is skipped, kept true by bun run check."
+---
+
+A skill is a short procedure that an agent loads when its task matches the skill's description: agents list every skill's name and description in each session and read the rest only when they use it. SaaSy Land's own skills live in `.agents/skills/<name>/SKILL.md`, where Codex, Cursor, Copilot and Gemini CLI read them, and `.claude/skills/<name>` links to each one for Claude Code. The vendor skills of [Agent skills](/docs/tooling/agent-skills) sit beside them and stay out of Git.
+
+<RepositoryTable name="ownSkills" columns={["Skill", "Description"]} />
+
+## Format [#format]
+
+Each skill has a `name` equal to its folder and a `description` of at most <RepositoryFact name="skillDescriptionMaxLength" /> characters that says, in the third person, what it does and when to use it. Its file has at most <RepositoryFact name="skillMaxLines" /> lines and these sections, in this order: <RepositoryFact name="skillSections" />.
+
+- **Read first:** the conventions or guides pages it relies on, by path, and the file to copy.
+- **Steps:** a checklist the agent copies into its reply.
+- **Done when:** commands that exit 0 and states anyone can observe.
+- **Gotchas:** mistakes this codebase has made, each with the pull request that fixed it.
+- **Enforced by:** each script, path or lint rule that fails when a step is skipped.
+- **Not covered by checks:** what only a reviewer catches.
+- **Docs:** the skill's page here.
+
+A skill opens with one line saying that the task's explicit instructions take precedence: it is a checklist, not a script. A skill that only a person should start sets `disable-model-invocation: true`, which keeps its description out of every session.
+
+## The check [#check]
+
+`bun run check:agent-files` fails when a skill is named differently from its folder, has no description or one past the limit, passes the line limit, lacks a section or orders them differently, names under Read first, Done when or Enforced by a script, path or lint rule that is gone, or anything that is none of these, has no `.claude/skills/<name>` link, has no page here in every locale that renders `<SkillFile>`, is not linked back from the docs pages it reads first, shares its name with a vendor skill, or is missing from the task list in `AGENTS.md`. A page here without a skill fails too. `bun run check:skills` holds the descriptions of all installed skills within <RepositoryFact name="skillDescriptionBudget" /> characters.
+
+## Writing one [#writing]
+
+Follow the [writing-a-skill](/docs/agents/skills/writing-a-skill) skill.

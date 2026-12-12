@@ -41,7 +41,7 @@ TanStack Start, Router und Table liefern außerdem Skills in ihren npm-Paketen m
 
 Der Hash ist derselbe, den die skills-CLI schreibt: SHA-256 über Pfad und Inhalt jeder Datei, nach Pfad sortiert, ohne `metadata.json` und `.git`, mit normalisierten Windows-Zeilenenden und mit Links, denen nur innerhalb des Skills gefolgt wird.
 
-Die Synchronisierung ersetzt beide Verzeichnisse; bewahre eigene Skills daher an anderer Stelle auf. `bun run clean:hardcore` löscht `skills-lock.json`.
+Die Synchronisierung ersetzt die Vendor-Skills und ihre Links, behält die eigenen [Skills](/docs/agents/skills) des Repositorys und schreibt in beide Verzeichnisse die `.gitignore`, die die Vendor-Skills aus Git heraushält. `bun run clean:hardcore` löscht `skills-lock.json`.
 
 ## Regel
 

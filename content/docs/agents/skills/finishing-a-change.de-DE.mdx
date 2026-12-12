@@ -1,0 +1,16 @@
+---
+title: "Eine Änderung abschließen"
+description: "Der Skill, der die Definition of Done der Reihe nach abarbeitet, von den Checks bis zu einem Pull-Request in der Merge-Queue mit seinem Changelog-Eintrag."
+metaTitle: "Agent-Skill: eine Änderung abschließen"
+metaDescription: "Der Skill finishing-a-change arbeitet die Definition of Done ab, von bun run check bis zum Pull-Request in der Merge-Queue mit Changelog-Eintrag je Locale."
+---
+
+Agenten laden diesen Skill, bevor sie sagen, dass eine Änderung fertig ist, und bevor sie pushen oder einen Pull-Request öffnen oder aktualisieren. Er führt die Checks der Reihe nach aus, dann auf einem freien Port die Browser-Specs, die die Änderung berührt, dann den Changelog-Eintrag, ein Review und die Merge-Queue, und er endet mit einem Bericht über die geänderten Tests, die übersprungenen oder fehlgeschlagenen Checks und alle Sonderfälle.
+
+## Was ihn durchsetzt [#checks]
+
+<SkillChecks name="finishing-a-change" />
+
+## Der Skill [#skill]
+
+<SkillFile name="finishing-a-change" />

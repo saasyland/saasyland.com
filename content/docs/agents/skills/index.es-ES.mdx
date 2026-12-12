@@ -1,0 +1,32 @@
+---
+title: "Skills"
+description: "Las skills para agentes propias de SaaSy Land: listas breves de pasos para las tareas que los agentes hacen mal, cada una con los checks que fallan cuando se salta un paso."
+metaTitle: "Skills para agentes en SaaSy Land: formato y checks"
+metaDescription: "Listas breves para tareas que los agentes de IA hacen mal en SaaSy Land, cada una con los checks que fallan si se salta un paso; bun run check las vigila."
+---
+
+Una skill es un procedimiento breve que un agente carga cuando su tarea coincide con la descripción de la skill: los agentes listan el nombre y la descripción de cada skill en cada sesión y solo leen el resto cuando la usan. Las skills propias de SaaSy Land están en `.agents/skills/<name>/SKILL.md`, donde las leen Codex, Cursor, Copilot y Gemini CLI, y `.claude/skills/<name>` enlaza a cada una para Claude Code. Las skills de proveedores de [Skills para agentes](/docs/tooling/agent-skills) están a su lado y quedan fuera de Git.
+
+<RepositoryTable name="ownSkills" columns={["Skill", "Descripción"]} />
+
+## Formato [#format]
+
+Cada skill tiene un `name` igual a su carpeta y una `description` de como máximo <RepositoryFact name="skillDescriptionMaxLength" /> caracteres que dice, en tercera persona, qué hace y cuándo usarla. Su archivo tiene como máximo <RepositoryFact name="skillMaxLines" /> líneas y estas secciones, en este orden: <RepositoryFact name="skillSections" />.
+
+- **Read first:** las páginas de convenciones o guías en las que se apoya, por su ruta, y el archivo que hay que copiar.
+- **Steps:** una lista de pasos que el agente copia en su respuesta.
+- **Done when:** comandos que terminan con código 0 y estados que cualquiera puede observar.
+- **Gotchas:** errores que ya se cometieron en esta base de código, cada uno con la pull request que lo corrigió.
+- **Enforced by:** cada script, ruta o regla de lint que falla cuando se salta un paso.
+- **Not covered by checks:** lo que solo detecta quien revisa.
+- **Docs:** la página de la skill en esta sección.
+
+Una skill empieza con una línea que dice que las instrucciones explícitas de la tarea tienen prioridad: es una lista de pasos, no un guion. Una skill que solo debe iniciar una persona define `disable-model-invocation: true`, lo que deja su descripción fuera de todas las sesiones.
+
+## El check [#check]
+
+`bun run check:agent-files` falla cuando una skill tiene un nombre distinto del de su carpeta, no tiene descripción o la tiene por encima del límite, supera el límite de líneas, le falta una sección o las ordena de otra forma, nombra en Read first, Done when o Enforced by un script, una ruta o una regla de lint que ya no existe, o algo que no es nada de eso, no tiene el enlace `.claude/skills/<name>`, no tiene en esta sección una página en cada idioma que renderice `<SkillFile>`, no recibe un enlace de vuelta desde las páginas de la documentación que lee primero, comparte nombre con una skill de proveedor o falta en la lista de tareas de `AGENTS.md`. Una página de esta sección sin skill también falla. `bun run check:skills` mantiene las descripciones de todas las skills instaladas dentro de los <RepositoryFact name="skillDescriptionBudget" /> caracteres.
+
+## Escribir una skill [#writing]
+
+Sigue la skill [writing-a-skill](/docs/agents/skills/writing-a-skill).

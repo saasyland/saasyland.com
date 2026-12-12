@@ -1,0 +1,16 @@
+---
+title: "Finishing a change"
+description: "The skill that runs the definition of done in order, from the checks to a queued pull request with its changelog entry."
+metaTitle: "Agent skill: finishing a change"
+metaDescription: "The finishing-a-change skill runs the definition of done in order, from bun run check to a queued pull request with its changelog entry in every locale."
+---
+
+Agents load this skill before they say a change is done, and before they push, open or update a pull request. It runs the checks in order, then the browser specs the change touches on a free port, then the changelog entry, a review and the merge queue, and it ends with a report of the tests that changed, the checks that were skipped or failed and anything special-cased.
+
+## What enforces it [#checks]
+
+<SkillChecks name="finishing-a-change" />
+
+## The skill [#skill]
+
+<SkillFile name="finishing-a-change" />

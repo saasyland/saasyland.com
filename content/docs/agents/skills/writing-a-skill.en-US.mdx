@@ -1,0 +1,16 @@
+---
+title: "Writing a skill"
+description: "The skill that writes or changes one of the repository's own agent skills to the skill format, with its page in every locale."
+metaTitle: "Agent skill: writing a skill"
+metaDescription: "The writing-a-skill skill writes or changes one of the repository's own skills to the skill format, with its docs page in every locale and its checks."
+---
+
+Agents load this skill only when a person starts it, because it sets `disable-model-invocation: true`. It writes or changes one of the repository's own skills to the [skill format](/docs/agents/skills#format), with its link for Claude Code, its page in every locale, the links back from the pages it reads first and its line in `AGENTS.md`, and it asks for a run on past tasks with and without the skill.
+
+## What enforces it [#checks]
+
+<SkillChecks name="writing-a-skill" />
+
+## The skill [#skill]
+
+<SkillFile name="writing-a-skill" />

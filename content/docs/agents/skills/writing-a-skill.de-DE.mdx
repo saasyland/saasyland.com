@@ -1,0 +1,16 @@
+---
+title: "Einen Skill schreiben"
+description: "Der Skill, der einen der eigenen Agent-Skills des Repositorys nach dem Skill-Format schreibt oder ändert, mit seiner Seite in jeder Locale."
+metaTitle: "Agent-Skill: einen Skill schreiben"
+metaDescription: "Der Skill writing-a-skill schreibt oder ändert einen eigenen Skill des Repositorys im Skill-Format, mit Doku-Seite in jeder Locale und seinen Checks."
+---
+
+Agenten laden diesen Skill nur, wenn eine Person ihn startet, denn er setzt `disable-model-invocation: true`. Er schreibt oder ändert einen der eigenen Skills des Repositorys nach dem [Skill-Format](/docs/agents/skills#format), mit seinem Link für Claude Code, seiner Seite in jeder Locale, den Rücklinks von den Seiten, die er zuerst liest, und seiner Zeile in `AGENTS.md`, und er verlangt einen Testlauf an früheren Aufgaben mit und ohne den Skill.
+
+## Was ihn durchsetzt [#checks]
+
+<SkillChecks name="writing-a-skill" />
+
+## Der Skill [#skill]
+
+<SkillFile name="writing-a-skill" />

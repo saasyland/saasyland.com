@@ -8,6 +8,7 @@ import type { TOCItemType } from "fumadocs-core/toc"
 import { docsPages } from "~/src/integrations/fumadocs/fumadocs.collections"
 import type { DocsPage as DocsIndexPage } from "~/src/integrations/fumadocs/fumadocs.indexes"
 
+import { DocsPageSource } from "~/src/presentation/components/custom/docs-page-source"
 import { DocsToc } from "~/src/presentation/components/custom/docs-toc"
 import { mdxComponents } from "~/src/presentation/components/custom/mdx"
 
@@ -22,10 +23,11 @@ export interface DocsArticleToc {
 interface DocsArticleProps extends Pick<DocsArticleToc, "toc">, Partial<Pick<DocsArticleToc, "tocTitle">> {
   readonly children: ReactNode
   readonly description: ReactNode
+  readonly footer?: ReactNode
   readonly title: ReactNode
 }
 
-export const DocsArticle = ({ children, description, title, toc, tocTitle }: DocsArticleProps): JSX.Element => (
+export const DocsArticle = ({ children, description, footer, title, toc, tocTitle }: DocsArticleProps): JSX.Element => (
   <>
     <div className="hidden" id="nd-toc-column" />
     <DocsPage
@@ -42,6 +44,7 @@ export const DocsArticle = ({ children, description, title, toc, tocTitle }: Doc
         </InlineTOC>
       )}
       <DocsBody>{children}</DocsBody>
+      {footer}
     </DocsPage>
   </>
 )
@@ -55,7 +58,7 @@ const docsPageAt = (path: string) => {
   return page
 }
 
-type DocsContentPage = Pick<DocsIndexPage, "description" | "path" | "title">
+type DocsContentPage = Pick<DocsIndexPage, "description" | "modified" | "path" | "title">
 
 type CompiledDocsPage = Awaited<ReturnType<ReturnType<typeof docsPageAt>["load"]>>
 
@@ -69,7 +72,13 @@ const DocsContent = ({ page, toc, tocTitle }: DocsContentProps): JSX.Element => 
   const { body: Mdx, toc: pageToc } = loadedPages.get(page.path) ?? use(docsPageAt(page.path).load())
 
   return (
-    <DocsArticle description={page.description} title={page.title} toc={toc ?? pageToc} tocTitle={tocTitle}>
+    <DocsArticle
+      description={page.description}
+      footer={<DocsPageSource modified={page.modified} path={page.path} />}
+      title={page.title}
+      toc={toc ?? pageToc}
+      tocTitle={tocTitle}
+    >
       <Mdx components={mdxComponents} />
     </DocsArticle>
   )

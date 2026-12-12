@@ -12,7 +12,7 @@ import { deLocalizePathname, localizePathname } from "../../src/integrations/use
 import { HTTP_STATUS } from "../../src/modules/_core/constants/api"
 import { BLOG_FEED_TYPE, blogFeedPath } from "../../src/lib/feed"
 import { readPageHead } from "../../src/lib/page-head"
-import { APP_NAME, APP_URL } from "../../src/presentation/branding"
+import { APP_GITHUB_URL, APP_NAME, APP_URL } from "../../src/presentation/branding"
 import { ROUTES } from "../../src/routes"
 import { collapse, readerText } from "../fixtures/reader-text"
 import { breadcrumbTrails, nodesOf, structuredDataNodes } from "../fixtures/structured-data"
@@ -35,6 +35,7 @@ const DOCS_SOURCE = "content/docs"
 const DOCS_INDEX_ENDING = /\/index$/u
 const DOCS_ARTICLE = new RegExp(String.raw`<article[^>]* id="${DOCS_CONTENT_ID}"[\s\S]*?</article>`, "u")
 const LINK_TARGET = /href="(?<href>[^"]+)"/gu
+const DOCS_PAGE_DATE = /<time[^>]* datetime="(?<date>[^"]+)"/u
 
 const postFileSchema = zod.object({ locale: zod.enum(I18N.SUPPORTED_LOCALES), slug: zod.string() })
 const postDatesSchema = zod.object({ date: zod.string(), published: zod.boolean().default(true), updated: zod.string().optional() })
@@ -263,6 +264,20 @@ test("the index of every docs section links every page of its section", () => {
   )
 
   expect(problems).toStrictEqual([])
+})
+
+test("a docs page shows the day it last changed, the date its structured data gives, and links its file on GitHub, in every locale", () => {
+  const pages = I18N.SUPPORTED_LOCALES.map((locale) => {
+    const html = prerendered(localizePathname({ locale, pathname: DOCS_PAGE }))
+
+    return {
+      edits: html.includes(`href="${APP_GITHUB_URL}/edit/main/content${DOCS_PAGE}.${locale}.mdx"`),
+      shown: DOCS_PAGE_DATE.exec(html)?.groups?.["date"],
+      structured: nodesOf(structuredDataNodes(html), techArticleSchema).at(0)?.dateModified,
+    }
+  })
+
+  expect(pages.filter(({ edits, shown, structured }) => !edits || shown === undefined || shown !== structured)).toStrictEqual([])
 })
 
 test("the landing page links every comparison post of its locale", () => {

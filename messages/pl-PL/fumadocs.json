@@ -5,6 +5,10 @@
     "link": "Skopiuj link",
     "linkCopied": "Skopiowano link"
   },
+  "page": {
+    "edit": "Edytuj tę stronę na GitHubie",
+    "updated": "Zaktualizowano <time>{date}</time>"
+  },
   "pagination": {
     "next": "Następna strona",
     "previous": "Poprzednia strona"

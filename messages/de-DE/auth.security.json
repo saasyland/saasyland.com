@@ -28,6 +28,7 @@
     "on": "An",
     "off": "Aus",
     "needsPassword": "Lege zuerst ein Passwort fest: Die Zwei-Faktor-Authentifizierung schützt die Anmeldung mit E-Mail-Adresse und Passwort.",
+    "staffRequired": "Mit deiner Rolle arbeitest du im Adminbereich, und der öffnet sich erst, wenn die Zwei-Faktor-Authentifizierung eingeschaltet ist.",
     "enable": "Einschalten",
     "disable": "Ausschalten",
     "regenerate": "Neue Backup-Codes",

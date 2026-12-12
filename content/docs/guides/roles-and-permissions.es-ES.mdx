@@ -50,14 +50,14 @@ export const ROLES = {
 
 ## Dónde se comprueban los permisos
 
-| Capa                    | Comprobación                                                                                                                 |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Guard de ruta           | `requireAdmin` exige `admin: ["access"]` para toda el área `/admin`                                                          |
-| Guard de página         | `requirePermission(PERMISSION)` en el `beforeLoad` de una página de administración exige la declaración propia de esa página |
-| Función de servidor     | `authorized({ product: ["update"] })` en cada operación protegida                                                            |
-| Solo con sesión         | `authorized()` para operaciones sobre los datos del propio usuario                                                           |
-| Menús                   | `useCanOpen` y `usePermits` (`src/hooks/use-permissions.ts`) ocultan lo que el rol no puede abrir ni leer                    |
-| En cualquier otro sitio | `hasPermission({ permission, role })` devuelve un booleano                                                                   |
+| Capa                    | Comprobación                                                                                                                                                                                |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Guard de ruta           | `requireAdmin` exige `admin: ["access"]` para toda el área `/admin`, y la autenticación de dos factores para el personal ([Autenticación de dos factores](/docs/features/two-factor#staff)) |
+| Guard de página         | `requirePermission(PERMISSION)` en el `beforeLoad` de una página de administración exige la declaración propia de esa página                                                                |
+| Función de servidor     | `authorized({ product: ["update"] })` en cada operación protegida                                                                                                                           |
+| Solo con sesión         | `authorized()` para operaciones sobre los datos del propio usuario                                                                                                                          |
+| Menús                   | `useCanOpen` y `usePermits` (`src/hooks/use-permissions.ts`) ocultan lo que el rol no puede abrir ni leer                                                                                   |
+| En cualquier otro sitio | `hasPermission({ permission, role })` devuelve un booleano                                                                                                                                  |
 
 Los guards de ruta y de página solo deciden qué páginas se renderizan. Las funciones de servidor se pueden llamar directamente por RPC, así que cada una debe comprobar su propio permiso. Ocultar un botón es presentación, no autorización.
 

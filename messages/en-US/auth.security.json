@@ -28,6 +28,7 @@
     "on": "On",
     "off": "Off",
     "needsPassword": "Set a password first: two-factor authentication protects signing in with your email address and password.",
+    "staffRequired": "With your role you work in the admin console, which opens only once two-factor authentication is on.",
     "enable": "Turn on",
     "disable": "Turn off",
     "regenerate": "New backup codes",

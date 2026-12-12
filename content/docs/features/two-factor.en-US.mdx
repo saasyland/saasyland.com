@@ -28,3 +28,13 @@ With 2FA on, **New backup codes** asks for the password, calls `generateBackupCo
 For an account with 2FA, Better Auth answers the sign-in with `twoFactorRedirect`, and `SignInForm` opens `/auth/two-factor`, keeping `redirect`. `TwoFactorForm` accepts a <RepositoryFact name="twoFactorCodeLength" />-digit code (`InputOTP`) or, after switching, a backup code, and sends `trustDevice: true`. On success `finishSignIn` from `useAuthRedirect` continues to `/auth/callback`. Each backup code signs in once.
 
 Code lengths are in `auth.constraints.ts`: `TWO_FACTOR_CODE_LENGTH` is <RepositoryFact name="twoFactorCodeLength" />, backup codes are <RepositoryFact name="backupCodeMinLength" /> to <RepositoryFact name="backupCodeMaxLength" /> characters.
+
+## Required for staff [#staff]
+
+Staff, the roles that hold `admin: ["access"]` (`STAFF_PERMISSION` in `auth.access.ts`, today admin and editor), use the console only with 2FA on. `lacksStaffTwoFactor` decides it from the session's role and `twoFactorEnabled`, and three places check it:
+
+- `requireAdmin` sends staff without 2FA from every `/admin` page to the **Security** tab of `/app/settings`, where `TwoFactorCard` says why. Turning 2FA off later sends them there again.
+- `authorized(...)` refuses every server function that names a permission with `TWO_FACTOR_REQUIRED`, while the ones without a permission, the account's own settings among them, keep working.
+- The `staff-two-factor` plugin refuses Better Auth's own `/admin/*` endpoints with `TWO_FACTOR_REQUIRED`, except `/admin/stop-impersonating`, so an admin can always end an impersonation.
+
+A member of staff who signs in only with GitHub or Google sets a password first, as above.

@@ -48,14 +48,14 @@ export const ROLES = {
 
 ## Where permissions are checked
 
-| Layer           | Check                                                                                                 |
-| --------------- | ----------------------------------------------------------------------------------------------------- |
-| Route guard     | `requireAdmin` requires `admin: ["access"]` for the whole `/admin` area                               |
-| Page guard      | `requirePermission(PERMISSION)` in an admin page's `beforeLoad` requires that page's own statement    |
-| Server function | `authorized({ product: ["update"] })` on every protected operation                                    |
-| Signed-in only  | `authorized()` for operations on the caller's own data                                                |
-| Menus           | `useCanOpen` and `usePermits` (`src/hooks/use-permissions.ts`) hide what the role cannot open or read |
-| Anywhere else   | `hasPermission({ permission, role })` returns a boolean                                               |
+| Layer           | Check                                                                                                                                                                           |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Route guard     | `requireAdmin` requires `admin: ["access"]` for the whole `/admin` area, and two-factor authentication for staff ([Two-factor authentication](/docs/features/two-factor#staff)) |
+| Page guard      | `requirePermission(PERMISSION)` in an admin page's `beforeLoad` requires that page's own statement                                                                              |
+| Server function | `authorized({ product: ["update"] })` on every protected operation                                                                                                              |
+| Signed-in only  | `authorized()` for operations on the caller's own data                                                                                                                          |
+| Menus           | `useCanOpen` and `usePermits` (`src/hooks/use-permissions.ts`) hide what the role cannot open or read                                                                           |
+| Anywhere else   | `hasPermission({ permission, role })` returns a boolean                                                                                                                         |
 
 The route and page guards only decide which pages render. Server functions are callable directly over RPC, so each one must check its own permission. Hiding a button is presentation, not authorization.
 

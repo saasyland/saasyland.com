@@ -23,7 +23,11 @@ import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { ACCOUNT_MUTATION_KEYS } from "~/src/modules/account/account.constants"
 import { SESSION_QUERY_KEYS, SESSION_STALE_TIME_MS } from "~/src/modules/session/session.constants"
 
+import { SETTINGS_TAB } from "~/src/data/auth"
+
 import { starCountQuery } from "~/src/lib/github"
+
+import { ROUTES } from "~/src/routes"
 
 const getSession = vi.hoisted(() => vi.fn<typeof getCurrentSession>())
 vi.mock(import("~/src/integrations/better-auth/auth.session"), async (importOriginal) => {
@@ -85,6 +89,16 @@ describe("route authorization and locale handling", () => {
     session(ROLE_CODES.CUSTOMER)
     await expect(requireAdmin(protectedPageContext())).rejects.toHaveProperty("options.to", "/app")
   })
+  it.each([ROLE_CODES.ADMIN, ROLE_CODES.EDITOR])(
+    "sends a %s without two-factor authentication to turn it on in the workspace settings",
+    async (role) => {
+      getSession.mockResolvedValue(createAuthSessionFixture({ role, twoFactorEnabled: false }))
+      await expect(requireAdmin(protectedPageContext())).rejects.toHaveProperty(
+        "options",
+        expect.objectContaining({ replace: true, search: { tab: SETTINGS_TAB.SECURITY }, to: ROUTES.APP.SETTINGS.INDEX }),
+      )
+    },
+  )
   it("allows admins and supplies the route session", async () => {
     session(ROLE_CODES.ADMIN)
     await expect(requireAdmin(protectedPageContext())).resolves.toHaveProperty("session.user.role", "admin")

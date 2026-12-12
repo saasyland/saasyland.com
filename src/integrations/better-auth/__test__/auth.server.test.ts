@@ -105,6 +105,7 @@ describe("Cloudflare auth configuration", () => {
       "admin",
       "two-factor",
       "last-login-method",
+      "staff-two-factor",
       "invitation",
       "audit-log",
       "have-i-been-pwned",

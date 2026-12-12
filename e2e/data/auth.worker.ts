@@ -13,6 +13,7 @@ import {
   googleTestIdentity,
 } from "./google"
 import { ROUTES } from "../../src/routes"
+import { TEST_TWO_FACTOR_SECRET, TWO_FACTOR_TEST_EMAILS } from "./accounts"
 import { TEST_WORKER_KIND, type TestWorkerEntry } from "./worker"
 
 export const GITHUB_AUTHORIZE_TEST_PATH = "/__test/github/authorize"
@@ -34,9 +35,50 @@ const isAppCallback = (url: URL, redirectUri: ReturnType<typeof URL.parse>, path
 
 const testEmail = (url: URL): string | undefined => testEmailSchema.safeParse(url.searchParams.get("email")).data
 
+const IMPORTED_TOTP_SECRET_PREFIX = "base32:"
+
+const turnOnTwoFactor = async (db: D1Database, email: string): Promise<number> => {
+  const { auth } = await import("../../src/integrations/better-auth/auth.server")
+  const { symmetricEncrypt } = await import("better-auth/crypto")
+  const { secretConfig } = await auth.$context
+  const [secret, backupCodes] = await Promise.all([
+    symmetricEncrypt({ data: `${IMPORTED_TOTP_SECRET_PREFIX}${TEST_TWO_FACTOR_SECRET}`, key: secretConfig }),
+    symmetricEncrypt({ data: JSON.stringify([]), key: secretConfig }),
+  ])
+  const [, enabled] = await db.batch([
+    db
+      .prepare(
+        'INSERT INTO two_factor (id, secret, backup_codes, user_id, verified) SELECT ?, ?, ?, id, 1 FROM "user" WHERE email = ? ON CONFLICT(user_id) DO UPDATE SET secret = excluded.secret, backup_codes = excluded.backup_codes, verified = 1, failed_verification_count = 0, locked_until = NULL',
+      )
+      .bind(crypto.randomUUID(), secret, backupCodes, email),
+    db.prepare('UPDATE "user" SET two_factor_enabled = 1 WHERE email = ?').bind(email),
+  ])
+  return enabled?.meta.changes ?? 0
+}
+
 const requireTestEmail = (): Response => Response.json({ error: "A test email address is required" }, { status: HTTP_STATUS.BAD_REQUEST })
 
 export const AUTH_TEST_WORKER = [
+  {
+    kind: TEST_WORKER_KIND.SETUP,
+    setup: async () => {
+      const { env } = await import("cloudflare:workers")
+      for (const email of TWO_FACTOR_TEST_EMAILS) {
+        await turnOnTwoFactor(env.DB, email)
+      }
+    },
+  },
+  {
+    kind: TEST_WORKER_KIND.ENDPOINT,
+    path: "/__test/two-factor/turn-on",
+    respond: async (url, env) => {
+      const email = testEmail(url)
+      if (email === undefined) {
+        return requireTestEmail()
+      }
+      return Response.json({ enabled: await turnOnTwoFactor(env.DB, email) })
+    },
+  },
   {
     kind: TEST_WORKER_KIND.ENDPOINT,
     path: GITHUB_AUTHORIZE_TEST_PATH,

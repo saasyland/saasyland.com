@@ -1,6 +1,7 @@
-import type { Locator } from "@playwright/test"
+import { type Locator, expect } from "@playwright/test"
 
-import { TEST_PASSWORD } from "../data/accounts"
+import { TEST_PASSWORD, TEST_TWO_FACTOR_SECRET, TWO_FACTOR_TEST_EMAILS } from "../data/accounts"
+import { totpCode } from "../fixtures/totp"
 import { BasePage } from "./base-page"
 
 export class AuthPage extends BasePage {
@@ -10,6 +11,16 @@ export class AuthPage extends BasePage {
     await this.emailField().fill(email)
     await this.passwordField().fill(TEST_PASSWORD)
     await this.signInSubmitButton().click()
+    if (TWO_FACTOR_TEST_EMAILS.includes(email)) {
+      await this.completeTwoFactor()
+    }
+  }
+
+  async completeTwoFactor(): Promise<void> {
+    await expect(this.page).toHaveURL(/\/auth\/two-factor/u)
+    await this.waitForAppReady()
+    await this.page.getByRole("textbox", { name: /code/iu }).first().fill(totpCode(TEST_TWO_FACTOR_SECRET))
+    await this.twoFactorSubmitButton().click()
   }
 
   async signUp(email: string, password: string, path = "/auth/sign-up"): Promise<void> {

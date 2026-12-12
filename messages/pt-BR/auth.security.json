@@ -28,6 +28,7 @@
     "on": "Ativada",
     "off": "Desativada",
     "needsPassword": "Defina uma senha primeiro: a autenticação de dois fatores protege o login com seu endereço de e-mail e sua senha.",
+    "staffRequired": "Com a sua função, você trabalha no painel administrativo, que só abre depois que a autenticação de dois fatores estiver ativada.",
     "enable": "Ativar",
     "disable": "Desativar",
     "regenerate": "Novos códigos de backup",

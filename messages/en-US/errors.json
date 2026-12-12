@@ -6,6 +6,7 @@
     "INTERNAL_ERROR": "Something went wrong. Please try again.",
     "NOT_FOUND": "Not found.",
     "TOO_MANY_REQUESTS": "Too many attempts. Please try again shortly.",
+    "TWO_FACTOR_REQUIRED": "Turn on two-factor authentication before you use the admin console.",
     "UNAUTHORIZED": "You must be signed in to continue.",
     "VALIDATION": "Please check the form and try again."
   }

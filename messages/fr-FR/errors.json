@@ -6,6 +6,7 @@
     "INTERNAL_ERROR": "Une erreur est survenue. Réessayez.",
     "NOT_FOUND": "Introuvable.",
     "TOO_MANY_REQUESTS": "Trop de tentatives. Réessayez dans quelques instants.",
+    "TWO_FACTOR_REQUIRED": "Activez l’authentification à deux facteurs avant d’utiliser la console d’administration.",
     "UNAUTHORIZED": "Vous devez être connecté pour continuer.",
     "VALIDATION": "Vérifiez le formulaire et réessayez."
   }

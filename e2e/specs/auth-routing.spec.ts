@@ -3,7 +3,8 @@ import { SESSION_EXPIRED_CODE } from "../../src/integrations/better-auth/auth.er
 import { ROLE_CODES } from "../../src/integrations/better-auth/auth.roles"
 import { SESSION_STALE_TIME_MS } from "../../src/modules/session/session.constants"
 import { ROUTES } from "../../src/routes"
-import { TEST_ACCOUNTS, TEST_PASSWORD } from "../data/accounts"
+import { TEST_ACCOUNTS, TEST_PASSWORD, TWO_FACTOR_TEST_EMAILS } from "../data/accounts"
+import { completeTwoFactorThroughTheApi } from "../fixtures/two-factor"
 import { expect, test } from "../fixtures/auth"
 import { BasePage } from "../pages"
 import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
@@ -54,6 +55,9 @@ for (const account of TEST_ACCOUNTS) {
       headers: { "CF-Connecting-IP": `2001:db8:${crypto.randomUUID().slice(0, 4)}::`, Origin: baseURL ?? LOCAL_SERVER_ORIGIN },
     })
     expect(signedIn.ok()).toBe(true)
+    if (TWO_FACTOR_TEST_EMAILS.includes(account.email)) {
+      await completeTwoFactorThroughTheApi(context.request, baseURL ?? LOCAL_SERVER_ORIGIN)
+    }
     const workspace = account.role === ROLE_CODES.ADMIN ? "/admin" : "/app"
     for (const prefix of ["", "/pl-PL"]) {
       for (const route of ["/auth/sign-in", "/auth/sign-up"]) {

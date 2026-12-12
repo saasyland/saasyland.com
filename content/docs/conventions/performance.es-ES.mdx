@@ -788,6 +788,21 @@ En una pantalla ancha, el cambio solo deja la primera medición de la barra late
 
 `e2e/specs/content-chrome.spec.ts` comprueba en un móvil que el menú de la documentación solo existe cuando su botón lo abre y que desaparece cuando se ha cerrado, y `docs-toolbar.component.test.tsx`, que un móvil construye el menú solo al abrirlo y que la barra lateral de la documentación solo se mide cuando el navegador informa de su tamaño.
 
+## Los enlaces de los encabezados funcionan antes de la hidratación [#heading-links-work-before-the-page-hydrates]
+
+Cada encabezado con un id en una página de la documentación o en una entrada del blog tiene junto a sus palabras un enlace que copia su dirección. Era un `Button` de React Aria, con las clases del botón de shadcn, los atributos de React Aria y un id propio en cada encabezado, unos 1,6 KB de HTML cada uno, y pulsarlo no hacía nada hasta que React lo hidrataba. Ahora es un `<a href="#id" data-heading-link>` simple alrededor de su icono, nombrado con los mismos mensajes `copy.link` y `copy.linkCopied`, y `docs.css` da estilo una sola vez a cada enlace así por su atributo, de modo que el encabezado no lleva clases para él ([Una lista larga da estilo a sus elementos desde el contenedor](#a-long-list-styles-its-items-from-the-container)). Antes de que la página se hidrate lleva al encabezado, como el enlace del propio encabezado; después, un clic copia la dirección y se queda en la página.
+
+En builds de `bun run build:test`, el HTML que envía el Worker:
+
+| Página                                | HTML, bytes       | Con Brotli, bytes |
+| ------------------------------------- | ----------------- | ----------------- |
+| `/docs/conventions/performance`       | 509.574 → 463.830 | 71.742 → 71.301   |
+| `/uk-UA/docs/conventions/performance` | 626.847 → 581.400 | 84.107 → 83.646   |
+| `/docs/getting-started/installation`  | 263.423 → 254.333 | 37.243 → 37.050   |
+| `/blog/agents-md-for-a-real-saas`     | 373.360 → 345.281 | 50.644 → 50.427   |
+
+`e2e/specs/content.spec.ts` sigue el enlace de un encabezado hasta él con JavaScript desactivado y comprueba que copia su dirección una vez hidratada la página.
+
 ## El HTML lleva solo las clases que pueden aplicarse [#the-html-carries-only-the-classes-that-can-apply]
 
 Cada clase de un elemento renderizado es texto que el navegador descarga, analiza y compara con la hoja de estilos, en cada página que renderiza el elemento. El `ToggleGroupItem` de shadcn daba a cada elemento las clases que unen los elementos de un grupo sin espaciado, junto con la variante `data-[state=on]` de Radix, que React Aria nunca pone: 883 bytes por elemento que solo un `ToggleGroup` con `spacing={0}` puede aplicar. El configurador de la CLI renderiza 59 elementos en grupos con espaciado, así que la página de inicio llevaba 52 KB de clases que nunca se aplicaban. `ToggleGroupItem` añade ahora las clases de grupo unido solo cuando el `spacing` de su grupo es 0, `toggle.tsx` ya no lleva la variante de Radix y `toggle-group.component.test.tsx` comprueba un grupo de cada tipo. Da a un componente compartido las clases de una de sus variantes solo donde se usa esa variante.

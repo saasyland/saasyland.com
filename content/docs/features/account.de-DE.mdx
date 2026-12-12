@@ -17,7 +17,7 @@ metaTitle: "Account-Modul und Kontoverwaltung durch Nutzer"
 | `changeEmail`                      | angemeldet, Rate-Limit | `ChangeEmailForm`                                                             |
 | `listAccounts`                     | angemeldet             | `PasswordCard`, `TwoFactorCard`, `ConnectedAccountsCard`, `DeleteAccountCard` |
 | `unlinkAccount`                    | angemeldet, Rate-Limit | `ConnectedAccountsCard`                                                       |
-| `updateUser`                       | angemeldet             | von keiner Ansicht verwendet                                                  |
+| `updateUser`                       | angemeldet             | Karte **Name** in den Einstellungen                                           |
 | `sendChangeEmailConfirmationEmail` | Better-Auth-Hook       | `user.changeEmail` in `auth.server.ts`                                        |
 
 `sendChangeEmailConfirmationEmail` sendet `ChangeEmailConfirmationEmail` mit dem Bestätigungslink von Better Auth an die aktuelle Adresse. `changePassword` widerruft immer die anderen Sitzungen. `setPassword` fügt einem Konto, das sich nur mit GitHub oder Google anmeldet, über das nur serverseitig verfügbare `setPassword` von Better Auth ein Passwort hinzu, widerruft die anderen Sitzungen und sendet `PasswordChangedEmail`. `listAccounts` liefert für jede Anmeldemethode die Zeilen-ID, den Anbieter und das Erstellungsdatum, ohne Tokens, und `unlinkAccount` übergibt eine Zeilen-ID an `unlinkAccount` von Better Auth, das die letzte verweigert.

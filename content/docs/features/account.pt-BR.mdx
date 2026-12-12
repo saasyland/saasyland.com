@@ -17,7 +17,7 @@ metaTitle: "Módulo de conta e ações de autoatendimento"
 | `changeEmail`                      | com sessão, com limite de requisições | `ChangeEmailForm`                                                             |
 | `listAccounts`                     | com sessão                            | `PasswordCard`, `TwoFactorCard`, `ConnectedAccountsCard`, `DeleteAccountCard` |
 | `unlinkAccount`                    | com sessão, com limite de requisições | `ConnectedAccountsCard`                                                       |
-| `updateUser`                       | com sessão                            | nenhuma tela                                                                  |
+| `updateUser`                       | com sessão                            | card **Nome** das configurações                                               |
 | `sendChangeEmailConfirmationEmail` | hook do Better Auth                   | `user.changeEmail` em `auth.server.ts`                                        |
 
 `sendChangeEmailConfirmationEmail` envia `ChangeEmailConfirmationEmail` para o endereço atual com o link de confirmação fornecido pelo Better Auth. `changePassword` sempre revoga as outras sessões. `setPassword` adiciona uma senha a uma conta que entra apenas com GitHub ou Google, por meio do `setPassword` do Better Auth, exclusivo do servidor; depois revoga as outras sessões e envia `PasswordChangedEmail`. `listAccounts` retorna o ID da linha, o provedor e a data de criação de cada método de login, sem tokens, e `unlinkAccount` passa um ID de linha para o `unlinkAccount` do Better Auth, que se recusa a desvincular o último.

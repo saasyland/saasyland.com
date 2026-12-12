@@ -17,7 +17,7 @@ metaTitle: "アカウントモジュールとセルフサービスの操作"
 | `changeEmail`                      | ログイン必須、レート制限 | `ChangeEmailForm`                                                             |
 | `listAccounts`                     | ログイン必須             | `PasswordCard`、`TwoFactorCard`、`ConnectedAccountsCard`、`DeleteAccountCard` |
 | `unlinkAccount`                    | ログイン必須、レート制限 | `ConnectedAccountsCard`                                                       |
-| `updateUser`                       | ログイン必須             | 画面からは未使用                                                              |
+| `updateUser`                       | ログイン必須             | 設定の **名前** カード                                                        |
 | `sendChangeEmailConfirmationEmail` | Better Auth のフック     | `auth.server.ts` の `user.changeEmail`                                        |
 
 `sendChangeEmailConfirmationEmail` は、Better Auth が発行した確認リンクを含む `ChangeEmailConfirmationEmail` を現在のアドレスへ送信します。`changePassword` は、ほかのセッションを必ず失効させます。`setPassword` は、GitHub または Google だけでログインするアカウントに、Better Auth のサーバー専用の `setPassword` を通じてパスワードを追加し、ほかのセッションを失効させて `PasswordChangedEmail` を送信します。`listAccounts` は各ログイン方法の行 ID、プロバイダー、作成日をトークンなしで返し、`unlinkAccount` は行 ID を Better Auth の `unlinkAccount` に渡します。Better Auth は最後の 1 つの連携解除を拒否します。

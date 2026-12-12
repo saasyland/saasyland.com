@@ -23,6 +23,7 @@ import { NewsletterCard } from "~/src/presentation/components/custom/newsletter-
 import { PreferencesCard } from "~/src/presentation/components/custom/preferences-card"
 import { ACCOUNT_DELETION_NOTICES, DeleteAccountCard } from "~/src/presentation/components/custom/settings/delete-account-card"
 import { EmailCard } from "~/src/presentation/components/custom/settings/email-card"
+import { NameCard } from "~/src/presentation/components/custom/settings/name-card"
 import { SecurityCards, SettingsTabs } from "~/src/presentation/components/custom/settings/settings-tabs"
 
 import { ROUTES } from "~/src/routes"
@@ -45,6 +46,7 @@ const SettingsPage = (): JSX.Element => {
         <TabsContent className="flex flex-col gap-6 outline-none" id={SETTINGS_TAB.GENERAL}>
           <PreferencesCard />
           <NewsletterCard />
+          <NameCard />
           <EmailCard />
           <DeleteAccountCard />
         </TabsContent>

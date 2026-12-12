@@ -23,6 +23,19 @@ export const SettingsTabsPending = (): JSX.Element => (
   </div>
 )
 
+export const NameCardPending = (): JSX.Element => (
+  <Card>
+    <CardHeaderPending />
+    <CardContent className="flex flex-col gap-3 pb-(--card-spacing)">
+      <Skeleton className="h-lh w-16 scale-y-70 text-sm" />
+      <Skeleton className="h-9 w-full rounded-md" />
+    </CardContent>
+    <CardFooter className="justify-end">
+      <Skeleton className="h-7 w-16 rounded-md" />
+    </CardFooter>
+  </Card>
+)
+
 export const EmailCardPending = (): JSX.Element => (
   <Card>
     <CardHeaderPending hasAction />

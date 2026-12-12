@@ -29,7 +29,7 @@ export const GERMAN_TERMS = [
   ["machine (licence activation)", ["Gerät", "Aktivierungsplatz"], ["Maschinenaktivierung|", "Aktivierungsslot|"]],
   ["magic link", ["Anmeldelink", "Magic Link"], ["magisch|er Link|"]],
   ["merge queue", ["Merge-Queue"], ["Merge Queue|"]],
-  ["multi-tenancy, tenant", ["Mandantenfähigkeit", "Mandant", "Multi-Tenant"], ["Tenant|", "Multi-Tenancy"]],
+  ["multi-tenancy, tenant", ["Mandantenfähigkeit", "Mandant", "Multi-Tenant", "Single-Tenant"], ["Tenant|", "Multi-Tenancy"]],
   ["page object (tests)", ["Page-Object", "Page-Objects"], ["Page Object|"]],
   ["passkey", ["Passkey", "Passkeys"], ["Hauptschlüssel|", "Zugangsschlüssel|"]],
   ["provision of digital content (consumer law)", ["Bereitstellung"], NOTHING],

@@ -78,6 +78,7 @@ describe("glossaryMatches", () => {
     "Lokalny serwer, repozytorium i stosowanie zasad.",
     "Płatność w Polarze, w Reakcie i na GitHubie.",
     "Tag i\nRelease opisują pakiet.",
+    "Pakiet better-auth i flaga --no-auth wyłączają logowanie.",
     "Plan Starter jest darmowy, a poziom kursu i karta w przeglądarce zostają.",
     "Jest jednak haczyk: gniazdo TCP to nie WebSocket, a bank to nie blokada konta w Prismie.",
   ])("leaves “%s” alone", (text) => {
@@ -103,6 +104,7 @@ describe("glossaryMatches in German", () => {
     { text: "Die Ratenbegrenzung des CLI.", words: ["Ratenbegrenzung", "des CLI"] },
     { text: "Das macht Sinn.", words: ["macht Sinn"] },
     { text: "Ein SaaS-Starter-Kit und zwei Starter-Kits.", words: ["SaaS-Starter-Kit", "Starter-Kits"] },
+    { text: "Ein React-Starter-Kit für zehn Entwickler-Seats.", words: ["Starter-Kit", "Seats"] },
   ])("finds $words in “$text”", ({ text, words }) => {
     expect(foundInGerman(text)).toEqual(words)
   })
@@ -112,6 +114,7 @@ describe("glossaryMatches in German", () => {
     "Ein Bun-Workspace mit zwei Workspaces und Graustufen.",
     "Die CLI aus dem Paket Complete ergibt Sinn.",
     "Ein SaaS-Starterkit und zwei Starterkits.",
+    "Ein Bun-Workspace für ein Single-Tenant- oder ein Multi-Tenant-Projekt.",
   ])("leaves “%s” alone", (text) => {
     expect(foundInGerman(text)).toEqual([])
   })

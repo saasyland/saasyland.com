@@ -1,5 +1,5 @@
 {
   "title": "Agents IA",
-  "pages": ["hooks-and-permissions"],
+  "pages": ["agents-md", "hooks-and-permissions"],
   "icon": "Bot"
 }

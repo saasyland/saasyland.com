@@ -674,7 +674,7 @@ src/
   platform/testing/              Test Worker, mocks, RPC helpers, and render helpers
 ```
 
-Application documentation lives in [`content/docs/`](content/docs), including the [architecture guides](content/docs/architecture) and the [conventions](content/docs/conventions/index.en-US.mdx), the coding standard every change follows. Coding agents start from [`AGENTS.md`](AGENTS.md); Claude Code also reads the committed [`.claude/settings.json`](.claude/settings.json), which refuses force pushes, skipped hooks, deploys and reads of real env files, asks a person before an edit to a human-review path and formats each edited file ([hooks and permissions](content/docs/agents/hooks-and-permissions.en-US.mdx)).
+Application documentation lives in [`content/docs/`](content/docs), including the [architecture guides](content/docs/architecture) and the [conventions](content/docs/conventions/index.en-US.mdx), the coding standard every change follows. Coding agents start from [`AGENTS.md`](AGENTS.md), which [`CLAUDE.md`](CLAUDE.md) imports for Claude Code and `bun run check:agent-files` holds to the code; Claude Code also reads the committed [`.claude/settings.json`](.claude/settings.json), which refuses force pushes, skipped hooks, deploys and reads of real env files, asks a person before an edit to a human-review path and formats each edited file ([hooks and permissions](content/docs/agents/hooks-and-permissions.en-US.mdx)).
 
 </details>
 
@@ -750,14 +750,14 @@ Run the commands from the root [package scripts](package.json); the Remotion com
 | Command                 | Purpose                                                                                                                                                                                                                             |
 | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `bun run dev`           | Generate content/class-name tables, apply pending local migrations, and start development with local bindings.                                                                                                                      |
-| `bun run check`         | Generate class-name tables; check for comments, localization, docs and blog content, German and Polish glossary terms, the flow inventory, the agent skills, formatting, lint, and types.                                           |
+| `bun run check`         | Generate class-name tables; check for comments, localization, docs and blog content, German and Polish glossary terms, the flow inventory, the agent skills, `AGENTS.md` and `CLAUDE.md`, formatting, lint, and types.              |
 | `bun run test`          | Run node, integration, and component test projects.                                                                                                                                                                                 |
 | `bun run test:coverage` | Run tests with the configured coverage gate and reports.                                                                                                                                                                            |
 | `bun run test:e2e:pr`   | Run the browser suite in Chromium, as the Chromium check of pull request CI does.                                                                                                                                                   |
 | `bun run build:test`    | Build the isolated test application; `bun run start:test` serves it.                                                                                                                                                                |
 | `bun run deps:update`   | Update every dependency with a range to its latest release, Vite+ through `vp migrate`, the agent skills, and each GitHub Action to the commit of its latest release, together; name the pinned packages that have a newer release. |
 
-`bun run check` runs `generate:cn`, `check:comments`, `check:i18n`, `check:content`, `check:glossary`, `check:flows`, `check:skills`, `vp check` and `check:types`, in that order.
+`bun run check` runs `generate:cn`, `check:comments`, `check:i18n`, `check:content`, `check:glossary`, `check:flows`, `check:skills`, `check:agent-files`, `vp check` and `check:types`, in that order.
 
 <details>
 <summary>Details</summary>

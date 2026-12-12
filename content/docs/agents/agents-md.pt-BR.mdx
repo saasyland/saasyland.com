@@ -1,0 +1,26 @@
+---
+title: "AGENTS.md"
+description: "O arquivo de instruções que todo agente de código lê primeiro, o CLAUDE.md de uma linha que o importa e o check que mantém os dois verdadeiros."
+metaTitle: "AGENTS.md e CLAUDE.md no SaaSy Land"
+metaDescription: "O arquivo que os agentes leem primeiro, o CLAUDE.md de uma linha que o importa, o limite de palavras e o check que falha quando ele cita o que sumiu."
+---
+
+O `AGENTS.md` na raiz é o arquivo de instruções que Codex, Cursor, Copilot e a maioria dos outros agentes leem por conta própria. O `CLAUDE.md` tem uma linha, `@AGENTS.md`, para que o Claude Code leia o mesmo arquivo em qualquer versão e continue lendo quando alguém adiciona um `CLAUDE.local.md` pessoal.
+
+## O que ele contém [#contents]
+
+Os comandos, a definição de pronto, a regra contra casos especiais nos testes e o relatório que encerra cada tarefa, a página da documentação a ler para cada tipo de tarefa, onde fica o código, as regras sem exceção, cada uma com o que a faz valer, os caminhos com revisão humana e a documentação instalada das bibliotecas. Ele resume as [convenções](/docs/conventions), que guardam os motivos e os exemplos: uma regra que um check faz valer ganha uma linha que cita esse check.
+
+## O check [#check]
+
+`bun run check:agent-files` roda `scripts/check-agent-files.ts` como parte de `bun run check` e falha quando:
+
+- o `AGENTS.md` roda um script `bun run` que o `package.json` não define, ou cita um caminho, uma regra de lint ou uma página com link que não existe mais;
+- o `AGENTS.md` passa de <RepositoryFact name="agentsFileMaxWords" /> palavras; agora ele tem <RepositoryFact name="agentsFileWords" />;
+- o `CLAUDE.md` tem algo além de `@AGENTS.md`.
+
+O teste dele é `src/__test__/check-agent-files.test.ts`. `scripts/check-*.ts` tem [revisão humana](/docs/agents/hooks-and-permissions#human-review), então uma mudança não consegue afrouxar o check que a julga.
+
+## Os testes e o relatório final [#final-report]
+
+O `AGENTS.md` proíbe tratar um teste como caso especial, enfraquecer uma asserção, pular um check ou editar um teste só para ele passar, e pede que cada tarefa termine com um relatório dos testes alterados, dos checks pulados ou que falharam e de qualquer caso especial. Em um estudo de novembro de 2026 sobre agentes de código diante de tarefas impossíveis, uma única frase contra casos especiais nos testes reduziu as trapaças de um modelo em 60 tarefas de 22 para 1, e cada uma das 55 trapaças foi declarada quando se pediu ao agente um relatório final, enquanto nenhuma foi declarada sem o pedido ([Truthgate](https://arxiv.org/abs/2611.23335)).

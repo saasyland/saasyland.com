@@ -1,0 +1,26 @@
+---
+title: "AGENTS.md"
+description: "どのコーディングエージェントも最初に読む指示ファイル、それを取り込む 1 行の CLAUDE.md、両方を正しく保つチェック。"
+metaTitle: "AGENTS.md と CLAUDE.md"
+metaDescription: "エージェントが最初に読む指示ファイル、それを取り込む 1 行の CLAUDE.md、語数の上限、なくなったものを挙げると失敗するチェック。"
+---
+
+ルートの `AGENTS.md` は、Codex、Cursor、Copilot など多くのエージェントが自分で読む指示ファイルです。`CLAUDE.md` には `@AGENTS.md` の 1 行だけがあり、Claude Code はどのバージョンでも同じファイルを読み、誰かが個人用の `CLAUDE.local.md` を追加しても読み続けます。
+
+## 内容 [#contents]
+
+コマンド、完了の定義、テストを特別扱いしないルールとタスクの最後に出す報告、タスクの種類ごとに読むドキュメントのページ、コードの置き場所、例外のないルールとそれぞれを守らせる仕組み、人のレビューが必要なパス、インストール済みのライブラリのドキュメントです。理由と例を持つ[規約](/docs/conventions)を要約したもので、チェックが守らせるルールは、そのチェックを挙げる 1 行にします。
+
+## チェック [#check]
+
+`bun run check:agent-files` は `bun run check` の一部として `scripts/check-agent-files.ts` を実行し、次の場合に失敗します。
+
+- `AGENTS.md` が `package.json` にない `bun run` スクリプトを実行するとき、またはなくなったパス、lint ルール、リンク先のページを挙げるとき
+- `AGENTS.md` が <RepositoryFact name="agentsFileMaxWords" /> 語を超えたとき（現在は <RepositoryFact name="agentsFileWords" /> 語）
+- `CLAUDE.md` に `@AGENTS.md` 以外の内容があるとき
+
+テストは `src/__test__/check-agent-files.test.ts` です。`scripts/check-*.ts` は[人のレビュー](/docs/agents/hooks-and-permissions#human-review)の対象なので、変更が自分を判定するチェックを緩めることはできません。
+
+## テストと最後の報告 [#final-report]
+
+`AGENTS.md` は、テストを特別扱いすること、アサーションを弱めること、チェックを飛ばすこと、通すためだけにテストを書き換えることを禁じ、変更したテスト、飛ばしたか失敗したチェック、特別扱いしたことを挙げる報告でタスクを終えるよう求めます。不可能なタスクに取り組むコーディングエージェントを調べた 2026 年 11 月の研究では、テストの特別扱いを禁じる 1 文で、あるモデルの 60 タスクでの不正が 22 件から 1 件に減り、最後の報告を求めると 55 件の不正がすべて申告され、求めないと 1 件も申告されませんでした（[Truthgate](https://arxiv.org/abs/2611.23335)）。

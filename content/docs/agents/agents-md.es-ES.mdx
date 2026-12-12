@@ -1,0 +1,26 @@
+---
+title: "AGENTS.md"
+description: "El archivo de instrucciones que todo agente de programación lee primero, el CLAUDE.md de una línea que lo importa y el check que mantiene ambos al día."
+metaTitle: "AGENTS.md y CLAUDE.md en SaaSy Land"
+metaDescription: "El archivo que los agentes leen primero, el CLAUDE.md de una línea que lo importa, su límite de palabras y el check que falla si nombra algo que no existe."
+---
+
+`AGENTS.md`, en la raíz, es el archivo de instrucciones que Codex, Cursor, Copilot y la mayoría de los demás agentes leen por su cuenta. `CLAUDE.md` contiene una línea, `@AGENTS.md`, para que Claude Code lea el mismo archivo en cualquier versión y lo siga leyendo cuando alguien añade un `CLAUDE.local.md` personal.
+
+## Qué contiene [#contents]
+
+Los comandos, la definición de terminado, la regla contra los casos especiales en los tests y el informe con el que termina cada tarea, la página de la documentación que hay que leer para cada tipo de tarea, dónde va el código, las reglas sin excepciones, cada una con lo que la hace cumplir, las rutas con revisión humana y la documentación instalada de las librerías. Resume las [convenciones](/docs/conventions), que guardan los motivos y los ejemplos: una regla que hace cumplir un check ocupa una línea que nombra ese check.
+
+## El check [#check]
+
+`bun run check:agent-files` ejecuta `scripts/check-agent-files.ts` dentro de `bun run check` y falla cuando:
+
+- `AGENTS.md` ejecuta un script `bun run` que `package.json` no define, o nombra una ruta, una regla de lint o una página enlazada que ya no existe;
+- `AGENTS.md` pasa de <RepositoryFact name="agentsFileMaxWords" /> palabras; ahora tiene <RepositoryFact name="agentsFileWords" />;
+- `CLAUDE.md` contiene algo distinto de `@AGENTS.md`.
+
+Su test es `src/__test__/check-agent-files.test.ts`. `scripts/check-*.ts` está bajo [revisión humana](/docs/agents/hooks-and-permissions#human-review), así que un cambio no puede relajar el check que lo juzga.
+
+## Los tests y el informe final [#final-report]
+
+`AGENTS.md` prohíbe tratar un test como caso especial, debilitar una aserción, saltarse un check o editar un test solo para que pase, y pide que cada tarea termine con un informe de los tests que cambió, los checks que se saltó o vio fallar y cualquier caso especial. En un estudio de noviembre de 2026 sobre agentes de programación ante tareas imposibles, una sola frase contra los casos especiales en los tests redujo las trampas de un modelo en 60 tareas de 22 a 1, y las 55 trampas se nombraron cuando se pidió al agente un informe final, mientras que sin pedirlo no se nombró ninguna ([Truthgate](https://arxiv.org/abs/2611.23335)).

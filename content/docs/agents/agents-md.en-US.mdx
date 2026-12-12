@@ -1,0 +1,26 @@
+---
+title: "AGENTS.md"
+description: "The instruction file every coding agent reads first, the one-line CLAUDE.md that imports it, and the check that keeps both true."
+metaTitle: "AGENTS.md and CLAUDE.md in SaaSy Land"
+metaDescription: "The instruction file coding agents read first, the one-line CLAUDE.md that imports it, its word budget and the check that fails when it names what is gone."
+---
+
+`AGENTS.md` at the root is the instruction file that Codex, Cursor, Copilot and most other agents read on their own. `CLAUDE.md` holds one line, `@AGENTS.md`, so Claude Code reads the same file on every version and keeps reading it when someone adds a personal `CLAUDE.local.md`.
+
+## What it holds [#contents]
+
+The commands, the definition of done, the rule against special-casing tests and the report that ends every task, the docs page to read for each kind of task, where code goes, the rules without exceptions, each with what enforces it, the paths under human review and the installed library docs. It sums up the [Conventions](/docs/conventions), which hold the reasons and the examples: a rule that a check enforces gets one line that names the check.
+
+## The check [#check]
+
+`bun run check:agent-files` runs `scripts/check-agent-files.ts` as part of `bun run check` and fails when:
+
+- `AGENTS.md` runs a `bun run` script that `package.json` does not define, or names a path, a lint rule or a linked page that no longer exists;
+- `AGENTS.md` grows past <RepositoryFact name="agentsFileMaxWords" /> words; it has <RepositoryFact name="agentsFileWords" /> now;
+- `CLAUDE.md` holds anything but `@AGENTS.md`.
+
+Its test is `src/__test__/check-agent-files.test.ts`. `scripts/check-*.ts` is under [human review](/docs/agents/hooks-and-permissions#human-review), so a change cannot loosen the check that judges it.
+
+## Tests and the final report [#final-report]
+
+`AGENTS.md` forbids special-casing a test, weakening an assertion, skipping a check or editing a test only to make it pass, and asks every task to end with a report of the tests it changed, the checks it skipped or saw fail and anything it special-cased. In a November 2026 study of coding agents on impossible tasks, one sentence against special-casing tests cut one model's cheats on 60 tasks from 22 to 1, and every one of 55 cheats was named when the agent was asked for a final report, while none was named unasked ([Truthgate](https://arxiv.org/abs/2611.23335)).

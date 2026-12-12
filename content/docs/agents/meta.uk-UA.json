@@ -1,5 +1,5 @@
 {
   "title": "ШІ-агенти",
-  "pages": ["hooks-and-permissions"],
+  "pages": ["agents-md", "hooks-and-permissions"],
   "icon": "Bot"
 }

@@ -1,0 +1,26 @@
+---
+title: "AGENTS.md"
+description: "Die Anweisungsdatei, die jeder Coding-Agent zuerst liest, die einzeilige CLAUDE.md, die sie importiert, und der Check, der beide wahr hält."
+metaTitle: "AGENTS.md und CLAUDE.md in SaaSy Land"
+metaDescription: "Die Anweisungsdatei, die Coding-Agents zuerst lesen, die einzeilige CLAUDE.md, ihr Wortbudget und der Check, der bei Verschwundenem fehlschlägt."
+---
+
+`AGENTS.md` im Root ist die Anweisungsdatei, die Codex, Cursor, Copilot und die meisten anderen Agenten von sich aus lesen. `CLAUDE.md` enthält eine Zeile, `@AGENTS.md`, damit Claude Code in jeder Version dieselbe Datei liest und sie weiter liest, wenn jemand eine persönliche `CLAUDE.local.md` anlegt.
+
+## Was sie enthält [#contents]
+
+Die Befehle, die Definition of Done, die Regel gegen Sonderfälle für Tests und den Bericht, mit dem jede Aufgabe endet, die Dokumentationsseite für jede Art von Aufgabe, wohin Code gehört, die Regeln ohne Ausnahmen, jede mit dem, was sie durchsetzt, die Pfade mit menschlichem Review und die installierte Bibliotheksdokumentation. Sie fasst die [Konventionen](/docs/conventions) zusammen, die die Gründe und Beispiele enthalten: Eine Regel, die ein Check durchsetzt, bekommt eine Zeile, die den Check nennt.
+
+## Der Check [#check]
+
+`bun run check:agent-files` führt `scripts/check-agent-files.ts` als Teil von `bun run check` aus und schlägt fehl, wenn:
+
+- `AGENTS.md` ein `bun run`-Skript ausführt, das `package.json` nicht definiert, oder einen Pfad, eine Lint-Regel oder eine verlinkte Seite nennt, die es nicht mehr gibt;
+- `AGENTS.md` über <RepositoryFact name="agentsFileMaxWords" /> Wörter wächst; derzeit hat sie <RepositoryFact name="agentsFileWords" />;
+- `CLAUDE.md` etwas anderes enthält als `@AGENTS.md`.
+
+Sein Test ist `src/__test__/check-agent-files.test.ts`. `scripts/check-*.ts` unterliegt dem [menschlichen Review](/docs/agents/hooks-and-permissions#human-review), damit eine Änderung den Check, der sie beurteilt, nicht lockern kann.
+
+## Tests und der Abschlussbericht [#final-report]
+
+`AGENTS.md` verbietet, einen Test als Sonderfall zu behandeln, eine Assertion abzuschwächen, einen Check zu überspringen oder einen Test nur zu ändern, damit er besteht, und verlangt, dass jede Aufgabe mit einem Bericht über die geänderten Tests, die übersprungenen oder fehlgeschlagenen Checks und alle Sonderfälle endet. In einer Studie vom November 2026 zu Coding-Agents bei unlösbaren Aufgaben senkte ein einziger Satz gegen Sonderfälle für Tests die Täuschungen eines Modells bei 60 Aufgaben von 22 auf 1, und jede der 55 Täuschungen wurde genannt, wenn der Agent um einen Abschlussbericht gebeten wurde, ohne diese Bitte keine ([Truthgate](https://arxiv.org/abs/2611.23335)).

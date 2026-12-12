@@ -1,0 +1,26 @@
+---
+title: "AGENTS.md"
+description: "Il file di istruzioni che ogni agente di programmazione legge per primo, il CLAUDE.md di una riga che lo importa e il check che li mantiene veri."
+metaTitle: "AGENTS.md e CLAUDE.md in SaaSy Land"
+metaDescription: "Il file che gli agenti leggono per primo, il CLAUDE.md di una riga che lo importa, il budget di parole e il check che fallisce se nomina ciò che manca."
+---
+
+`AGENTS.md`, nella radice, è il file di istruzioni che Codex, Cursor, Copilot e quasi tutti gli altri agenti leggono da soli. `CLAUDE.md` contiene una riga, `@AGENTS.md`, così Claude Code legge lo stesso file in ogni versione e continua a leggerlo quando qualcuno aggiunge un `CLAUDE.local.md` personale.
+
+## Che cosa contiene [#contents]
+
+I comandi, la definizione di completato, la regola contro i casi speciali nei test e il resoconto con cui finisce ogni attività, la pagina della documentazione da leggere per ogni tipo di attività, dove va il codice, le regole senza eccezioni, ognuna con ciò che la fa rispettare, i percorsi con revisione umana e la documentazione installata delle librerie. Riassume le [convenzioni](/docs/conventions), che contengono i motivi e gli esempi: una regola che un check fa rispettare occupa una riga che nomina il check.
+
+## Il check [#check]
+
+`bun run check:agent-files` esegue `scripts/check-agent-files.ts` dentro `bun run check` e fallisce quando:
+
+- `AGENTS.md` esegue uno script `bun run` che `package.json` non definisce, o nomina un percorso, una regola di lint o una pagina collegata che non esiste più;
+- `AGENTS.md` supera le <RepositoryFact name="agentsFileMaxWords" /> parole; ora ne ha <RepositoryFact name="agentsFileWords" />;
+- `CLAUDE.md` contiene altro oltre a `@AGENTS.md`.
+
+Il suo test è `src/__test__/check-agent-files.test.ts`. `scripts/check-*.ts` è sotto [revisione umana](/docs/agents/hooks-and-permissions#human-review), quindi una modifica non può allentare il check che la giudica.
+
+## I test e il resoconto finale [#final-report]
+
+`AGENTS.md` vieta di trattare un test come caso speciale, indebolire un’asserzione, saltare un check o modificare un test solo per farlo passare, e chiede che ogni attività finisca con un resoconto dei test modificati, dei check saltati o falliti e di ogni caso speciale. In uno studio del novembre 2026 sugli agenti di programmazione alle prese con compiti impossibili, una sola frase contro i casi speciali nei test ha ridotto gli imbrogli di un modello su 60 compiti da 22 a 1, e ognuno dei 55 imbrogli è stato dichiarato quando all’agente si chiedeva un resoconto finale, nessuno senza la richiesta ([Truthgate](https://arxiv.org/abs/2611.23335)).

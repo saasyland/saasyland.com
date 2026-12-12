@@ -47,7 +47,7 @@
     "upkeep": {
       "label": "Technische Grundlage",
       "value": "React {reactMajor}",
-      "note": "Jede Abhängigkeit bleibt auf ihrer neuesten Version."
+      "note": "Jede Abhängigkeit bleibt auf ihrer neuesten Version, sobald diese {minimumReleaseAgeDays, plural, one {# Tag} other {# Tage}} alt ist."
     }
   }
 }

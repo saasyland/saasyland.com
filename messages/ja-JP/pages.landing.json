@@ -5,6 +5,7 @@
   },
   "hero": {
     "title": "AIエージェントが<accent>壊せない</accent>SaaSスターターキット。",
+    "checks": "すべてのプルリクエストは、厳格な型チェック、リント、カバレッジ{coverageThreshold, number}%のテスト、ユーザーと管理者のフローを通すブラウザーテストに合格する必要があります。",
     "description": "{generation, select, available {CLIは、{billing, select, available {認証、課金、メール、管理画面} other {認証、メール、管理画面}}を備え、{languages, number}言語に対応した<strong>TanStack StartのフルスタックSaaS</strong>を生成します。自分のリポジトリに置かれるテスト済みの素のコードなので、あなたもエージェントも自由に変更できます。} other {CLIは、認証、メール、管理画面を備え、{languages, number}言語に対応した<strong>TanStack StartのフルスタックSaaS</strong>を、自分のリポジトリに置かれるテスト済みの素のコードとして生成するようになります。プロジェクト生成は今後のリリースで提供予定です。}}",
     "ctaPrimary": "開発を始める",
     "ctaSecondary": "内容を見る",

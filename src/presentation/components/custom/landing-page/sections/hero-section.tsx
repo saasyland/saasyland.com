@@ -70,7 +70,11 @@ export const HeroSection = (): JSX.Element => {
           {t.rich("title", { ...HERO_TAGS, ...REPOSITORY_FACTS })}
         </h1>
 
-        <p className="mt-6 max-w-2xl text-lead text-pretty text-muted-foreground sm:[--rise-delay:100ms] sm:motion-safe:animate-rise">
+        <p className="mt-6 max-w-2xl text-body-sm font-medium text-pretty text-foreground sm:[--rise-delay:50ms] sm:motion-safe:animate-rise">
+          {t("checks", REPOSITORY_FACTS)}
+        </p>
+
+        <p className="mt-4 max-w-2xl text-lead text-pretty text-muted-foreground sm:[--rise-delay:100ms] sm:motion-safe:animate-rise">
           {t.rich("description", { ...HERO_TAGS, ...REPOSITORY_FACTS, ...CLI_GENERATION_VALUES })}
         </p>
 

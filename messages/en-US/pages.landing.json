@@ -5,6 +5,7 @@
   },
   "hero": {
     "title": "The SaaS starter kit <accent>your AI agent can’t break</accent>.",
+    "checks": "Every pull request must pass strict type checks, lint, tests at {coverageThreshold, number}% coverage and browser tests of the user and admin flows.",
     "description": "{generation, select, available {The CLI writes a <strong>full-stack TanStack Start SaaS</strong> with {billing, select, available {auth, billing, email and an admin} other {auth, email and an admin}}, in {languages, number} languages. It’s plain, tested code in your own repository, so you and your agent can change anything.} other {The CLI will write a <strong>full-stack TanStack Start SaaS</strong> with auth, email and an admin, in {languages, number} languages, as plain, tested code in your own repository. Project generation arrives in a later release.}}",
     "ctaPrimary": "Start building",
     "ctaSecondary": "See what ships",

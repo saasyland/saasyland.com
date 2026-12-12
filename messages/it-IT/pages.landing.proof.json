@@ -47,7 +47,7 @@
     "upkeep": {
       "label": "Stack di base",
       "value": "React {reactMajor}",
-      "note": "Ogni dipendenza è sempre all’ultima versione."
+      "note": "Ogni dipendenza è sempre all’ultima versione, appena quella versione ha {minimumReleaseAgeDays, plural, one {# giorno} other {# giorni}}."
     }
   }
 }

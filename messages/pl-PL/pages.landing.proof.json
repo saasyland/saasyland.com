@@ -47,7 +47,7 @@
     "upkeep": {
       "label": "Rdzeń stacku",
       "value": "React {reactMajor}",
-      "note": "Każda zależność jest aktualizowana do najnowszego wydania."
+      "note": "Każda zależność jest aktualizowana do najnowszego wydania, gdy to wydanie ma {minimumReleaseAgeDays, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}}."
     }
   }
 }

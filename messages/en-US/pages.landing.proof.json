@@ -47,7 +47,7 @@
     "upkeep": {
       "label": "Core stack",
       "value": "React {reactMajor}",
-      "note": "Every dependency is kept on its latest release."
+      "note": "Every dependency is kept on its latest release once that release is {minimumReleaseAgeDays, plural, one {# day} other {# days}} old."
     }
   }
 }

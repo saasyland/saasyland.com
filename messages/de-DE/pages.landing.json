@@ -5,6 +5,7 @@
   },
   "hero": {
     "title": "Das SaaS-Starterkit, das dein <accent>KI-⁠Agent nicht kaputtmacht</accent>.",
+    "checks": "Jeder Pull-Request muss strikte Typprüfungen, Lint, Tests mit {coverageThreshold, number} % Coverage und Browser-Tests der Abläufe von Nutzern und Admins bestehen.",
     "description": "{generation, select, available {Die CLI schreibt ein <strong>Full-Stack-SaaS auf TanStack Start</strong> mit {billing, select, available {Authentifizierung, Abrechnung, E-Mail und Adminbereich} other {Authentifizierung, E-Mail und Adminbereich}} in {languages, number} Sprachen. Es ist reiner, getesteter Code in deinem eigenen Repository, den du und dein Agent nach Belieben ändern könnt.} other {Die CLI wird ein <strong>Full-Stack-SaaS auf TanStack Start</strong> mit Authentifizierung, E-Mail und Adminbereich in {languages, number} Sprachen schreiben, als reinen, getesteten Code in deinem eigenen Repository. Die Projektgenerierung kommt mit einer späteren Version.}}",
     "ctaPrimary": "Jetzt loslegen",
     "ctaSecondary": "Den Umfang ansehen",

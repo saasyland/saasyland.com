@@ -5,6 +5,7 @@
   },
   "hero": {
     "title": "Le kit de démarrage SaaS que votre <accent>agent IA ne peut pas casser</accent>.",
+    "checks": "Chaque pull request doit passer la vérification stricte des types, le lint, les tests à {coverageThreshold, number} % de couverture et les tests navigateur des parcours utilisateur et administrateur.",
     "description": "{generation, select, available {La CLI écrit un <strong>SaaS full-stack sur TanStack Start</strong> avec {billing, select, available {authentification, facturation, e-mail et administration} other {authentification, e-mail et administration}} en {languages, number} langues. C’est du code standard et testé dans votre propre dépôt, que vous et votre agent pouvez modifier à volonté.} other {La CLI écrira un <strong>SaaS full-stack sur TanStack Start</strong> avec authentification, e-mail et administration en {languages, number} langues, en code standard et testé dans votre propre dépôt. La génération de projets arrive dans une version ultérieure.}}",
     "ctaPrimary": "Commencer à créer",
     "ctaSecondary": "Découvrir le contenu",

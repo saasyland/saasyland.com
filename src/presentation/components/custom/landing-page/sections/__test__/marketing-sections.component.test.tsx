@@ -437,6 +437,7 @@ describe("marketing content and purchase links", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
       createTranslator({ locale: I18N.DEFAULT_LOCALE, messages: english.hero }).markup("title", { accent: (chunks: string) => chunks }),
     )
+    expect(screen.getByText(`tests at ${String(REPOSITORY_FACTS.coverageThreshold)}% coverage`, { exact: false })).toBeVisible()
     expect(screen.getByRole("link", { name: english.hero.ctaPrimary })).toHaveAttribute("href", "#pricing")
     expect(screen.getByRole("link", { name: english.hero.ctaSecondary })).toHaveAttribute("href", "#foundation")
     for (const [runner, command] of [

@@ -47,7 +47,7 @@
     "upkeep": {
       "label": "Socle technique",
       "value": "React {reactMajor}",
-      "note": "Chaque dépendance reste à sa dernière version."
+      "note": "Chaque dépendance reste à sa dernière version dès que celle-ci a {minimumReleaseAgeDays, plural, one {# jour} other {# jours}}."
     }
   }
 }

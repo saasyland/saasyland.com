@@ -47,7 +47,7 @@
     "upkeep": {
       "label": "Tecnologías principales",
       "value": "React {reactMajor}",
-      "note": "Cada dependencia se mantiene en su última versión."
+      "note": "Cada dependencia se mantiene en su última versión en cuanto esa versión cumple {minimumReleaseAgeDays, plural, one {# día} other {# días}}."
     }
   }
 }

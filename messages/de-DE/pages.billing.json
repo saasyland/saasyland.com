@@ -11,7 +11,8 @@
     "refunded": "{amount} erstattet",
     "invoice": "Rechnung",
     "invoiceFor": "Rechnung {reference}",
-    "invoiceNotIssued": "Polar hat für diese Bestellung noch keine Rechnung ausgestellt. Du kannst sie unter „Abrechnung verwalten“ anfordern.",
+    "invoiceGenerating": "Polar erstellt diese Rechnung noch. Drück in einer Minute noch einmal auf „Rechnung“.",
+    "invoiceNeedsDetails": "Polar braucht deinen Rechnungsnamen und deine Rechnungsadresse, bevor es eine Rechnung ausstellt. Trag sie unter „Abrechnung verwalten“ ein und drück dann noch einmal auf „Rechnung“.",
     "status": {
       "draft": "Entwurf",
       "pending": "Ausstehend",

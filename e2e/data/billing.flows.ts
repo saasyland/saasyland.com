@@ -43,6 +43,20 @@ export const BILLING_FLOWS = [
   },
   {
     feature: FLOW_FEATURE.AFTER_SALE,
+    id: "invoice-on-request",
+    outcome:
+      "A customer presses Invoice on an order Polar has not generated an invoice for: the site asks Polar to generate it and opens it once it is ready, or says where to add the billing name and address Polar needs first",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "billing.spec.ts",
+        title:
+          "billing › a customer asks for an invoice Polar has not generated yet and opens it once Polar has, or learns where to add the billing details Polar needs",
+      },
+    ],
+  },
+  {
+    feature: FLOW_FEATURE.AFTER_SALE,
     id: "customer-portal",
     outcome:
       "A customer with a confirmed address presses Manage billing and lands in Polar's customer portal with a customer session; an unconfirmed one gets no button and the portal refuses them",

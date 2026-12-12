@@ -11,7 +11,8 @@
     "refunded": "{amount} reembolsados",
     "invoice": "Factura",
     "invoiceFor": "Factura {reference}",
-    "invoiceNotIssued": "Polar aún no ha emitido la factura de este pedido. Puedes solicitarla en «Gestionar la facturación».",
+    "invoiceGenerating": "Polar todavía está preparando esta factura. Vuelve a pulsar «Factura» dentro de un minuto.",
+    "invoiceNeedsDetails": "Polar necesita tu nombre y tu dirección de facturación antes de emitir una factura. Añádelos en «Gestionar la facturación» y vuelve a pulsar «Factura».",
     "status": {
       "draft": "Borrador",
       "pending": "Pendiente",

@@ -14,9 +14,19 @@ export const ORDER_STATUSES = [
 export type OrderStatus = (typeof ORDER_STATUSES)[number]
 
 export const ORDER_INVOICE_STATUS = {
+  GENERATING: "generating",
   ISSUED: "issued",
+  MISSING_DETAILS: "missingDetails",
   PENDING: "pending",
 } as const
+
+export const ORDER_INVOICE_POLL_MS = 2000
+
+export const ORDER_INVOICE_POLL_ATTEMPTS = 10
+
+export const INVOICE_RATE_LIMIT_KIND = "order-invoice"
+
+export const INVOICE_RATE_LIMIT = { max: 10, window: SECONDS_PER_MINUTE } as const
 
 export const REVENUE_ORDER_STATUSES = [
   POLAR_ORDER_STATUS.PAID,
@@ -74,6 +84,7 @@ export const ORDER_QUERY_KEYS = {
 
 export const ORDER_MUTATION_KEYS = {
   REFUND: ["order", "refundOrder"],
+  REQUEST_INVOICE: ["order", "requestCurrentOrderInvoice"],
   START_CHECKOUT: ["order", "startCheckout"],
 } as const
 

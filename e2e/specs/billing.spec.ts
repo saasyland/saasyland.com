@@ -6,12 +6,13 @@ import { HTTP_STATUS } from "../../src/modules/_core/constants/api"
 import { POLAR_CUSTOMER_PORTAL_PATH } from "../../src/platform/testing/lib/polar"
 import { ROUTES } from "../../src/routes"
 import { TEST_PASSWORD } from "../data/accounts"
-import { TEST_BILLING_PRODUCTS, TEST_BILLING_SHOWN } from "../data/billing"
+import { TEST_BILLING_PRODUCTS, TEST_BILLING_SHOWN, TEST_INVOICE, type TEST_INVOICES } from "../data/billing"
 import { COLOR_SCHEMES, accessibilityViolations } from "../fixtures/accessibility"
 import { expect, test } from "../fixtures/auth"
 import { expectVerificationEmail } from "../fixtures/emails"
 import type { AuthPage } from "../pages"
 import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
+import billingMessages from "../../messages/en-US/pages.billing.json" with { type: "json" }
 
 const POLAR_HOSTS: ReadonlySet<string> = new Set(Object.values(POLAR_DASHBOARD_HOSTS))
 
@@ -38,6 +39,7 @@ type SignedWebhook = zod.infer<typeof signedWebhookSchema>
 
 interface Purchase {
   readonly checkout?: string
+  readonly invoice?: (typeof TEST_INVOICES)[number]
   readonly customer: string
   readonly product: string
 }
@@ -47,9 +49,9 @@ const deliver = async (request: APIRequestContext, { body, headers }: SignedWebh
   expect(response.ok()).toBe(true)
 }
 
-const placeOrder = async (request: APIRequestContext, { checkout, customer, product }: Purchase) => {
+const placeOrder = async (request: APIRequestContext, { checkout, customer, invoice = TEST_INVOICE.ISSUED, product }: Purchase) => {
   const response = await request.get("/__test/polar/billing-purchase", {
-    params: { customer, product, ...(checkout === undefined ? {} : { checkout }) },
+    params: { customer, invoice, product, ...(checkout === undefined ? {} : { checkout }) },
   })
   expect(response.ok()).toBe(true)
   return purchaseSchema.parse(await response.json())
@@ -143,6 +145,27 @@ test.describe("billing", () => {
     expect(new URL(page.url()).searchParams.get(POLAR_CUSTOMER_SESSION_TOKEN_PARAM)).toMatch(/^polar_cst_/u)
     await expect(page.getByRole("heading", { name: PORTAL_HEADING })).toBeVisible()
     expect(errors).toEqual([])
+  })
+
+  test("a customer asks for an invoice Polar has not generated yet and opens it once Polar has, or learns where to add the billing details Polar needs", async ({
+    authPage,
+    context,
+    page,
+    request,
+  }) => {
+    await servePolarPages(context)
+    const customer = await signUp({ authPage, page, request }, { confirms: true })
+    const kit = await buy(request, { customer, invoice: TEST_INVOICE.ON_REQUEST, product: TEST_BILLING_PRODUCTS.KIT.id })
+    const plan = await buy(request, { customer, invoice: TEST_INVOICE.NO_BILLING_DETAILS, product: TEST_BILLING_PRODUCTS.PLAN.id })
+    await openBilling(page, authPage)
+
+    await page.getByRole("button", { name: `Invoice ${plan.invoiceNumber}`, exact: true }).click()
+    await expect(page.getByText(billingMessages.orders.invoiceNeedsDetails, { exact: true })).toBeVisible()
+    await expect(page).toHaveURL(/\/app\/billing$/u)
+
+    await page.getByRole("button", { name: `Invoice ${kit.invoiceNumber}`, exact: true }).click()
+    await expect(page).toHaveURL((url) => isPolarPage(url, invoicePath(kit.orderId)))
+    await expect(page.getByRole("heading", { name: INVOICE_HEADING })).toBeVisible()
   })
 
   test("a buyer back from Polar's checkout sees the payment received until Polar's order arrives, then a thank-you with the order listed", async ({

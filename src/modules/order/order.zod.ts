@@ -93,6 +93,7 @@ export const orderZodSchemas = {
   getSalesFunnel,
   getUserOrders,
   refundOrder,
+  requestCurrentOrderInvoice: getCurrentOrderInvoice,
   searchOrders,
   startCheckout,
 }

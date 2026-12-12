@@ -44,17 +44,22 @@ const watchForRefusal = (frame: HTMLIFrameElement, onRefused: () => void): Abort
 }
 
 const isolate = (frame: HTMLIFrameElement): (() => void) => {
-  const background = [...document.body.children].filter(
-    (element): element is HTMLElement => element instanceof HTMLElement && element !== frame && !element.inert,
-  )
-
-  for (const element of background) {
-    element.inert = true
+  const background = [...document.body.children].filter((element) => element !== frame && !element.hasAttribute("aria-hidden"))
+  const keepFocus = ({ target }: FocusEvent): void => {
+    if (target !== frame) {
+      frame.focus()
+    }
   }
 
+  for (const element of background) {
+    element.setAttribute("aria-hidden", "true")
+  }
+  document.addEventListener("focusin", keepFocus)
+
   return () => {
+    document.removeEventListener("focusin", keepFocus)
     for (const element of background) {
-      element.inert = false
+      element.removeAttribute("aria-hidden")
     }
   }
 }

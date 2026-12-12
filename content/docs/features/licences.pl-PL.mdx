@@ -36,7 +36,7 @@ Ani licencja zwrócona (`refunded`), ani cofnięta (`revoked`) nie blokuje noweg
 
 `openCheckoutOverlay` (`src/lib/checkout-overlay.ts`) pokazuje płatność Polara w nakładce na stronie, na której jest kupujący. Importuje `PolarEmbedCheckout` z `@polar-sh/checkout/embed` dopiero wtedy, gdy zaczyna się płatność, więc żadna strona nie ładuje skryptu Polara, zanim kupujący naciśnie przycisk, a `scripts/verify-build.ts` przerywa build, gdy strona ładuje go jako skrypt wejściowy albo przez statyczny import. `PolarEmbedCheckout.create` dodaje do strony ramkę Polara w motywie ustalonym przez serwis, a gdy Polar zgłosi, że płatność się załadowała, nakładka:
 
-- nadaje ramce nazwę z `overlay` w `components.custom.checkout-button`, przenosi do niej fokus i ustawia resztę strony jako `inert`, aby klawiatura i czytniki ekranu pozostawały w płatności;
+- nadaje ramce nazwę z `overlay` w `components.custom.checkout-button`, przenosi do niej fokus, ustawia `aria-hidden` na reszcie strony i oddaje fokus ramce za każdym razem, gdy trafi on na stronę pod spodem, aby klawiatura i czytniki ekranu pozostawały w płatności, tak jak przy menu na telefonie; nic nie staje się `inert`, bo to przeliczyłoby style każdego elementu strony (zobacz [Wydajność](/docs/conventions/performance#controls-work-before-the-page-hydrates));
 - przy `close` przed zapłatą zamyka płatność i oddaje stronę, zostawiając kupującego tam, gdzie był, z przyciskiem znów gotowym i z fokusem;
 - przy `success` albo przy `close` po `confirmed` od Polara zamyka płatność, zamiast pozwolić skryptowi Polara na przekierowanie, a `CheckoutButton` przechodzi bez przeładowania strony na `/app?checkoutId=<id>&tier=<tier>`, czyli adres sukcesu, na który wraca strona płatności Polara ([Po płatności](#after-payment)).
 

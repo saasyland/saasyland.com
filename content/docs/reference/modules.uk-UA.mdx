@@ -52,6 +52,7 @@ metaDescription: "Усі модулі в src/modules: таблиці бази д
 - `license/license.upgrades.ts`: рівні, вищі за рівень ліцензії, і метадані checkout-а оновлення (`higherTiers`, `upgradeMetadata`)
 - `order/order.checkout.ts`: `createCheckout`, що створює кожен сеанс оплати Polar, який запускає сайт, і `hasOwnCheckout`, що визначає, чи продає якась можливість продукт через власну оплату
 - `order/order.disputes.ts`: `orderDisputes`, платіжні спори, які Polar записує щодо замовлення, від найновішого, і `lacksDisputesScope`, що відрізняє відмову через брак дозволу `disputes:read` від інших помилок
+- `order/order.invoice.ts`: `ownedOrderInvoice`, яка для замовлення, що не належить обліковому запису, відповідає `NOT_FOUND`, а інакше читає в Polar, чи виставлено рахунок замовлення, і, якщо так, його адресу
 - `order/order.polar.ts`: `polarOrderTerms`, знижка й країна оплати замовлення Polar, і `polarOrderAmounts`, його проміжна сума, сума нетто та повернений податок
 - `newsletter-issue/newsletter-issue.audience.ts`: `issueAudience` і `afterRecipient`, підтверджені підписники, яким іде випуск, і ті, що після останнього, до кого він дійшов
 - `session/session.rewrite.ts`: `markSession`, перезапис документа, який встановлює `data-session` (`SESSION_ATTRIBUTE`) на `<html>` для запиту з cookie сесії, `carriesSessionCookie`, яка шукає cookie, не читаючи бази даних, і назви cookie в тому вигляді, у якому їх задає Better Auth (`SESSION_COOKIE_NAMES`)

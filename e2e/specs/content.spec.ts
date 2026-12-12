@@ -4,6 +4,7 @@ import englishChangelogLinks from "../../messages/en-US/components.custom.change
 import englishChangelogPage from "../../messages/en-US/components.custom.changelog-page.json" with { type: "json" }
 import englishChangelogPager from "../../messages/en-US/components.custom.changelog-pager.json" with { type: "json" }
 import englishFumadocs from "../../messages/en-US/fumadocs.json" with { type: "json" }
+import ukrainianFumadocs from "../../messages/uk-UA/fumadocs.json" with { type: "json" }
 import englishChangelogPages from "../../messages/en-US/pages.changelog.json" with { type: "json" }
 import polishFumadocs from "../../messages/pl-PL/fumadocs.json" with { type: "json" }
 import { CHANGELOG_DAYS_PER_PAGE, CHANGELOG_FIRST_PAGE } from "../../src/data/changelog"
@@ -22,6 +23,7 @@ import {
 } from "../../src/lib/changelog-page"
 import { APP_GITHUB_URL } from "../../src/presentation/branding"
 import { ROUTES } from "../../src/routes"
+import { SMALL_PHONE_VIEWPORT } from "../data/viewports"
 import { expect, test } from "../fixtures/test"
 import { APP_NAVIGATION_WAIT_UNTIL, turnOnDataSaver } from "../pages/base-page"
 
@@ -121,6 +123,21 @@ test("the docs' steps follow each other without a gap, also a step whose source 
     items.slice(1).map((step, index) => Math.round(step.getBoundingClientRect().top - (items[index]?.getBoundingClientRect().bottom ?? 0))),
   )
   expect(gaps).toStrictEqual(gaps.map(() => 0))
+})
+
+test("a docs page links its Markdown file and opens it in ChatGPT or Claude with JavaScript turned off, in links that fit a small phone", async ({
+  pageWithoutJavaScript,
+}) => {
+  const path = `/uk-UA${INSTALLATION_PATH}`
+  await pageWithoutJavaScript.setViewportSize(SMALL_PHONE_VIEWPORT)
+  await pageWithoutJavaScript.goto(path)
+  const markdown = pageWithoutJavaScript.getByRole("link", { name: ukrainianFumadocs.page.viewAsMarkdown })
+  const claude = new URL((await pageWithoutJavaScript.getByRole("link", { name: ukrainianFumadocs.page.openInClaude }).getAttribute("href")) ?? "")
+
+  await expect(markdown).toHaveAttribute("href", `${path}.md`)
+  expect(claude.searchParams.get("q")).toContain(`${path}.md`)
+  await expect(pageWithoutJavaScript.getByRole("link", { name: ukrainianFumadocs.page.openInChatGpt })).toHaveAttribute("target", "_blank")
+  expect(await pageWithoutJavaScript.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
 })
 
 test.describe("the table of contents at the top of a docs page on a phone", () => {

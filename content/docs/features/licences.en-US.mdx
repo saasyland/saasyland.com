@@ -36,7 +36,7 @@ A refunded (`refunded`) or revoked (`revoked`) licence does not block a new purc
 
 `openCheckoutOverlay` (`src/lib/checkout-overlay.ts`) shows Polar's checkout in an overlay on the page the buyer is on. It imports `PolarEmbedCheckout` from `@polar-sh/checkout/embed` only when a checkout starts, so no page loads Polar's script before a buyer presses a button, and `scripts/verify-build.ts` fails the build when a page loads it as its entry script or through a static import. `PolarEmbedCheckout.create` adds Polar's frame to the page in the site's resolved theme, and once Polar says the checkout has loaded, the overlay:
 
-- names the frame with `overlay` from `components.custom.checkout-button`, moves the focus into it and makes the rest of the page `inert`, so the keyboard and screen readers stay in the checkout;
+- names the frame with `overlay` from `components.custom.checkout-button`, moves the focus into it, sets `aria-hidden` on the rest of the page and returns the focus to the frame whenever it lands on the page behind, so the keyboard and screen readers stay in the checkout, as the phone menu does; nothing becomes `inert`, which would restyle every element of the page (see [Performance](/docs/conventions/performance#controls-work-before-the-page-hydrates));
 - on `close` before the payment, closes the checkout and gives the page back, leaving the buyer where they were, with the button ready and focused again;
 - on `success`, or on a `close` after Polar's `confirmed`, closes the checkout instead of letting Polar's script redirect, and `CheckoutButton` navigates in place to `/app?checkoutId=<id>&tier=<tier>`, the success URL Polar's checkout page returns to, without reloading the page ([After payment](#after-payment)).
 

@@ -24,7 +24,7 @@ import {
   refusePolarCheckoutEmbedding,
 } from "../fixtures/polar-checkout"
 import type { AuthPage } from "../pages"
-import { APP_NAVIGATION_WAIT_UNTIL, type BasePage } from "../pages/base-page"
+import { APP_NAVIGATION_WAIT_UNTIL, type BasePage, tabToLinksKey } from "../pages/base-page"
 
 import { POLAR_CUSTOMER_SESSION_TOKEN_PARAM, POLAR_CHECKOUT_DEFAULT_LANGUAGE } from "../../src/integrations/polar/polar.constants"
 import { COUNTRY_HEADER, HTTP_STATUS, IP_ADDRESS_HEADER } from "../../src/modules/_core/constants/api"
@@ -51,6 +51,8 @@ const SIGN_UP_PASSWORD = "StrongPassword123!"
 const BROWSER_CLOCK_BEHIND_MS = 300_000
 const PAGE_MARKER = "__pageBeforeCheckout"
 const OVERLAY_TITLE = "Polar checkout"
+const FOCUSABLE = "a[href], button, input, select, textarea"
+const TAB_STEPS_PAST_THE_FRAME = 2
 
 const sessionSchema = zod.object({ user: zod.object({ id: zod.string() }) })
 
@@ -69,6 +71,19 @@ const markPage = async (page: Page): Promise<void> => {
 }
 
 const isSamePage = async (page: Page): Promise<unknown> => page.evaluate((marker) => Reflect.get(globalThis, marker), PAGE_MARKER)
+
+const isPageInert = async (page: Page): Promise<boolean> =>
+  page.evaluate(
+    () =>
+      [...document.body.children].some((element) => element instanceof HTMLElement && element.inert) ||
+      (document.querySelector("main")?.closest("[inert]") ?? null) !== null,
+  )
+
+const pageRootHidden = async (page: Page): Promise<string | null> =>
+  page.evaluate(() => document.querySelector("main")?.closest("body > *")?.getAttribute("aria-hidden") ?? null)
+
+const isFocusOffThePage = async (page: Page): Promise<boolean> =>
+  checkoutOverlay(page).evaluate((frame) => document.activeElement === frame || document.activeElement === document.body)
 
 const fromOwnAddress = (request: Request): Request => {
   request.headers.set(IP_ADDRESS_HEADER, `2001:db8:${crypto.randomUUID().slice(0, 4)}::`)
@@ -186,7 +201,7 @@ test.describe("checkout funnel", () => {
     await expect(checkoutOverlay(page)).toBeFocused()
     await expect(checkoutOverlay(page)).toHaveAttribute("title", OVERLAY_TITLE)
     await expect(page).toHaveURL(`/app?tier=${LICENSE_TIER.COMPLETE}`)
-    await expect(page.getByRole("dialog")).toHaveCount(0)
+    await expect(page.locator("dialog, [role=dialog]").filter({ visible: true })).toHaveCount(0)
     const [checkout] = await startedCheckouts(request, userId)
     expect(checkout).toMatchObject({
       custom_field_data: {},
@@ -307,6 +322,33 @@ test.describe("checkout funnel", () => {
     expect(checkouts.at(-1)).toMatchObject({ locale: POLAR_CHECKOUT_DEFAULT_LANGUAGE })
   })
 
+  test("while Polar's checkout is open, the page behind it is hidden from screen readers without being inert, and Tab never leaves the focus on it", async ({
+    appPage,
+    authPage,
+    browserName,
+    page,
+  }) => {
+    await authPage.signIn(customer.email)
+    await expect(page).toHaveURL(ROUTES.APP.INDEX)
+    await page.goto(ROUTES.APP.LICENSE, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await appPage.waitForAppReady()
+
+    await page.getByRole("button", { name: "Get Core", exact: true }).click()
+
+    await expect(checkoutOverlay(page)).toBeFocused()
+    expect(await pageRootHidden(page)).toBe("true")
+    expect(await isPageInert(page)).toBe(false)
+    const key = tabToLinksKey(browserName)
+    const steps = (await checkoutOverlayFrame(page).locator(FOCUSABLE).count()) + TAB_STEPS_PAST_THE_FRAME
+    for (const press of [...Array.from({ length: steps }, () => key), ...Array.from({ length: steps }, () => `Shift+${key}`)]) {
+      await page.keyboard.press(press)
+      await expect.poll(async () => isFocusOffThePage(page), press).toBe(true)
+    }
+    await closeCheckoutOverlay(page)
+    await expect(checkoutOverlay(page)).toHaveCount(0)
+    expect(await pageRootHidden(page)).toBeNull()
+  })
+
   test("closing Polar's checkout without paying leaves the buyer where they were, with the button ready and focused", async ({
     appPage,
     authPage,
@@ -317,7 +359,7 @@ test.describe("checkout funnel", () => {
     await page.goto(ROUTES.APP.LICENSE, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await appPage.waitForAppReady()
     await markPage(page)
-    const button = page.getByRole("button", { name: "Get Core", exact: true })
+    const button = page.getByRole("button", { exact: true, includeHidden: true, name: "Get Core" })
 
     await button.click()
 

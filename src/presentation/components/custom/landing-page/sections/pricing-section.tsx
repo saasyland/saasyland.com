@@ -34,7 +34,7 @@ const CONSULTING_HREF = `mailto:${CONTACT_EMAIL}?subject=Architecture%20call`
 const FREE_PRICE = 0
 
 const SECONDARY_ACTION_CLASSES =
-  "inline-flex h-10 items-center justify-center rounded-md border border-border px-4 text-body-sm font-semibold whitespace-nowrap text-foreground transition-[background-color,border-color,transform] duration-200 ease-exp hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ring active:translate-y-px"
+  "inline-flex h-10 items-center justify-center rounded-md border border-border px-4 text-body-sm font-semibold whitespace-nowrap text-foreground transition-[background-color,border-color,translate] duration-200 ease-exp hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ring active:translate-y-px"
 
 const TierSignUpLink: TierAction = ({ featured, tier }) => {
   const t = useTranslations("components.custom.pricing")
@@ -45,7 +45,7 @@ const TierSignUpLink: TierAction = ({ featured, tier }) => {
   return (
     <Link
       className={cn(
-        "inline-flex h-11 w-full items-center justify-center rounded-md px-5 text-body-sm font-semibold transition-[background-color,border-color,transform] duration-200 ease-exp focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ring active:translate-y-px",
+        "inline-flex h-11 w-full items-center justify-center rounded-md px-5 text-body-sm font-semibold transition-[background-color,border-color,translate] duration-200 ease-exp focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ring active:translate-y-px",
         {
           "bg-primary text-primary-foreground hover:bg-primary/88": featured,
           "border border-border text-foreground hover:bg-muted": !featured,

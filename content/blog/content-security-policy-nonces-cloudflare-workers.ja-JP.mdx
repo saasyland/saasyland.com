@@ -6,7 +6,7 @@ metaDescription: "Cloudflare Workers で nonce を使う厳格な Content Securi
 excerpt: "Content Security Policy が挿入されたスクリプトを止められるのは、自分のスクリプトが正当なものだと証明できる場合だけで、ウェブ上のポリシーのほとんどはそれができません。このガイドでは、nonce を使った厳格なポリシーの仕組み、nonce とハッシュの選び方、フレームワーク、静的なページ、サードパーティのスクリプトへの nonce の受け渡し、導入とテストの方法、そしてポリシーを知らないうちに無効にしてしまうミスを、Cloudflare Workers 上の saasyland.com のポリシーを支えるコード、インシデント、テストとともに説明します。"
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-04
+updated: 2026-12-12
 image: /images/blog/content-security-policy-nonces-cloudflare-workers.webp
 imageAlt: "グレーの正方形が 2 列に並び、それぞれが列の先頭にある白い正方形と同じシアンの印を持っています。印のない正方形が 1 つだけ、×印で消されています。"
 tags:
@@ -267,7 +267,7 @@ export const withNonce = (page: Response, nonce: string): Response => {
 
 このリライターは、実行可能なすべてのスクリプトとエントリーのモジュールプリロードに nonce を付け、プリレンダリングによって要素に残った nonce を上書きし、その値をルーターの `csp-nonce` タグに書き込むので、ルーターのブラウザー側もヘッダーと一致します。JSON-LD のブロックはコードではなくデータで、ブラウザーが実行することはないので、マークアップはそのままです。Cloudflare は `HTMLRewriter` を「ゼロコピーのストリーミング解析」と説明しているので、ページは先にバッファーされるのではなく、ストリーミングされながら書き換えられます。[#210](https://github.com/saasyland/saasyland.com/pull/210) でこの設計と後述のハッシュの設計を Lighthouse で比較したところ、Time to First Byte、First Contentful Paint、Largest Contentful Paint の中央値の変化はどちらの方向にも約 10 ミリ秒以下で、実行ごとのばらつきの範囲内でした。
 
-これが機能するには、Worker がアセットストアの前で実行される必要があるので、`wrangler.jsonc` はハッシュ付きのアセット、フォント、`robots.txt`、`llms.txt` を除くすべてのパスをまず Worker に送ります。そのコストについては [Cloudflare Workers で動く SaaS](/blog/saas-on-cloudflare-workers-d1-kv-r2) で説明しています。
+これが機能するには、すべてのページがアセットストアではなく Worker に届く必要があるので、`wrangler.jsonc` はすべてのページで Worker を実行し（`html_handling: "none"` と `run_worker_first: ["/*.html"]`）、それ以外のファイルはアセットストアが持っているものをそのまま返します。そのコストについては [Cloudflare Workers で動く SaaS](/blog/saas-on-cloudflare-workers-d1-kv-r2) で説明しています。
 
 ## スクリプトを追加する CDN とエッジの機能
 

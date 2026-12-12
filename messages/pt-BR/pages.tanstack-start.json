@@ -120,7 +120,7 @@
         "label": "Cobrança",
         "saasyland": "Polar ou Stripe",
         "supastarter": "Stripe, Lemon Squeezy, Polar, Creem ou Dodo Payments",
-        "makerkit": "Stripe ou Polar; Stripe ou Lemon Squeezy com Supabase",
+        "makerkit": "Stripe ou Polar; Stripe com Supabase",
         "tanstarter": "Stripe, Creem ou Waffo"
       },
       "teams": {

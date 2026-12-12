@@ -6,7 +6,7 @@ metaDescription: "MakerKit、supastarter、TanStarter、Cove Stack、SaaSy Land 
 excerpt: "MakerKit は 2022年からフルタイムでメンテナンスされ、チームとシート単位の課金を現在搭載しており、今では TanStack Start のキットもあります。まず TanStack Start で使える代替を 1 つの表で比べます。そのうえで役に立つ問いは、どちらのキットの機能一覧が長いかではありません。決める前に何を読み、動かし、ライセンスできるのか、そして今後 2 年間、誰のコードとマージを続けることになるのか、という問いです。"
 author: piotr-borowiecki
 date: 2026-11-17
-updated: 2026-12-05
+updated: 2026-12-12
 image: /images/blog/makerkit-alternative-for-engineers.webp
 imageAlt: "枠で囲まれた 9 つの正方形のグリッドと、2 項目にシアンのチェックが入ったチェックリストが並んでいます。"
 tags:
@@ -46,7 +46,7 @@ faq:
 | キット      | 価格（一回払い）                                                                                           | ライセンス                                                                                 | 実行環境                                                                                                                   |
 | ----------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
 | MakerKit    | Pro $349、Teams $649、データレイヤーごと。2026年11月17日には $226.85 と $421.85 で表示                     | Pro：開発者 1 人、クライアント案件不可。Teams：最大 5 人。各クライアントにライセンスが必要 | Node ホスト（Railway と Docker のガイドあり）。2026年11月24日から、Hyperdrive 経由で Postgres を使う別の Cloudflare キット |
-| supastarter | Solo $349、Startup $799、Agency $1,499、フレームワークごと                                                 | 開発者 1、5、10 シート。クライアント案件は Agency                                          | Node ホスト：Vercel、Netlify、Railway、Render、Fly.io、Docker、Coolify のガイド                                            |
+| supastarter | Solo $349、Startup $799、Agency $1,499、フレームワークごと                                                 | 開発者 1、5、10 シート。クライアント案件はどのプランでも可、無制限は Agency                | Node ホスト：Vercel、Netlify、Railway、Render、Fly.io、Docker、Coolify のガイド                                            |
 | TanStarter  | $199、2026年11月17日には $139 で表示                                                                       | プロジェクト数無制限。シートやクライアントに関する条件は公開なし                           | Cloudflare Workers                                                                                                         |
 | Cove Stack  | 無料                                                                                                       | The Unlicense：パブリックドメイン                                                          | Netlify、Vercel、Node などの Nitro プリセット                                                                              |
 | SaaSy Land  | Core <TierPrice tier="core" />、Complete <TierPrice tier="complete" />、Agency <TierPrice tier="agency" /> | シートではなく端末数で数える商用 CLI ライセンス。Agency ではクライアント案件が加わる       | Cloudflare Workers、または Docker による自前のサーバー。Vercel は提供予定                                                  |
@@ -74,7 +74,7 @@ MakerKit を候補に挙げているなら、このカテゴリで最も本格�
 
 **何年も前からリリースを続けています。** Giancarlo Buomprisco は 2022年から MakerKit をフルタイムでメンテナンスしており、ホームページによれば 2024年5月以降の変更履歴のリリースは 66 回です。TanStack Start キットは 2026年7月9日に Drizzle 版、Prisma 版、Supabase 版で登場し、どれも今すぐクローンできます。
 
-**最初のリリースからチームとシート単位の課金。** 個人アカウントとチームアカウント、招待、ロールベースのアクセス制御がデータベースでモデル化されています。課金は定額、シート単位、従量制のプランに対応し、Drizzle 版と Prisma 版では Stripe または Polar、Supabase 版では Stripe を使います。スーパー管理者はユーザー、組織、サブスクリプションを確認でき、ユーザーとして代理ログインしたり、アカウントを停止したりできます。最初の顧客が 10 シートの企業であっても、そのすべてがすでに書かれています。
+**最初のリリースからチームとシート単位の課金。** 個人アカウントとチームアカウント、招待、ロールベースのアクセス制御がデータベースでモデル化されています。課金は定額、シート単位、従量制のプランに対応し、Drizzle 版と Prisma 版では Stripe または Polar、Supabase 版では Stripe を使います。MakerKit の製品ページには Supabase 版で Lemon Squeezy も挙げられていますが、2026年12月12日に改めて確認したところ、その版のドキュメントが用意しているのは Stripe だけです。スーパー管理者はユーザー、組織、サブスクリプションを確認でき、ユーザーとして代理ログインしたり、アカウントを停止したりできます。最初の顧客が 10 シートの企業であっても、そのすべてがすでに書かれています。
 
 **1 つのライセンスで選べる。** ライセンスは Supabase、Drizzle、Prisma 7 というデータレイヤーごとに販売され、そのキットの Next.js 版と TanStack Start 版の両方が含まれます。Supabase のライセンスには React Router 版も加わります。Supabase 版は Postgres の行レベルセキュリティでテナントの分離を強制し、それを pgTAP でテストしています。
 
@@ -184,11 +184,11 @@ SaaSy Land の CLI は、別の方式のために `update` コマンドを用意
   MakerKit、supastarter、TanStarter、Cove Stack、Open SaaS、SaaSy Land を、選び分ける決め手となるすべての観点で比較します。
 </Card>
 
-<Card title="Supastarter と SaaSy Land の比較" href="/blog/supastarter-alternative">
+<Card title="Supastarter の代替を比較" href="/blog/supastarter-alternative">
   もう 1 つの成熟した有料の競合を、コマンドを入力する前に下す 1 つの判断に注目して比較します。
 </Card>
 
-<Card title="ShipFast の代替" href="/blog/shipfast-alternative-for-engineers">
+<Card title="ShipFast のおすすめ代替" href="/blog/shipfast-alternative-for-engineers">
   市場のもう一方の端。素早いスタートで何を節約でき、ローンチ後に何がかかるのか。
 </Card>
 

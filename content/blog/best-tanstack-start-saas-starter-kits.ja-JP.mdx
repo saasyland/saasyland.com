@@ -6,7 +6,7 @@ metaDescription: "MakerKit、supastarter、TanStarter、Cove Stack、Open SaaS�
 excerpt: "2026年に TanStack Start のボイラープレートを探すと、有料のキット、無料のテンプレート、TanStack Start ではまったく作られていない人気のキット、そして今では 2 つの別々の製品を指すようになった名前が 1 つ見つかります。ここでは、それらを選び分ける決め手となる事実を、SaaSy Land が適さないケースも含めて、それぞれのプロジェクト自身のページで 1 つずつ確認しました。"
 author: piotr-borowiecki
 date: 2026-11-17
-updated: 2026-12-09
+updated: 2026-12-12
 image: /images/blog/best-tanstack-start-saas-starter-kits.webp
 imageAlt: "高さの異なる正方形の列が 6 本並び、横並びで比較されています。少し離れた最後の列は白で、シアンの正方形が 1 つあります。"
 tags:
@@ -127,7 +127,7 @@ TanStarter と SaaSy Land は最初から Cloudflare Workers 向けに作られ�
 
 **認証。** 最も充実しているのは MakerKit と supastarter で、パスワード、マジックリンク、パスキー、OAuth、二段階認証に加え、組織、招待、ロール、スーパー管理者、代理ログインを備えています。TanStarter はメールとパスワード、Google でのログイン、管理者とユーザーのロールを搭載しています。Cove Stack はメールとパスワードで、GitHub と Google をオプションで使えます。Open SaaS は Wasp 独自の認証を使い、メールでのログインが有効で、Google、GitHub、Discord はすぐに有効化できる状態です。SaaSy Land のサイトは Better Auth を使い、メールアドレスの確認、パスワードのリセット、メールアドレスの変更、GitHub と Google でのログイン、ロール、バックアップコード付きの二段階認証を備えています。組織はまだなく、マルチテナンシーは提供予定です。
 
-**課金。** 最も多くのプロバイダーに対応しているのは supastarter で、マーチャント・オブ・レコードの Creem と Dodo Payments も含まれます。MakerKit の TanStack Start キットは、Drizzle 版と Prisma 版で Stripe または Polar、Supabase 版で Stripe に対応し、シート単位の課金と従量課金のプランを扱えます。TanStarter は Stripe、Creem、Waffo Pancake に、Open SaaS は Stripe、Lemon Squeezy、Polar、Paddle に対応しています。Cove Stack は課金を利用者に任せています。SaaSy Land 自身のサイトは、決済画面と Webhook を含めて Polar で決済を受け付けており、そのコードは公開されています。生成されるプロジェクトは、デフォルトの Polar か Stripe を使います。決済画面、カスタマーポータル、注文ごとの請求書を表示する課金ページ、すべての注文とサブスクリプションのコピーを保存する Webhook です。
+**課金。** 最も多くのプロバイダーに対応しているのは supastarter で、マーチャント・オブ・レコードの Creem と Dodo Payments も含まれます。MakerKit の TanStack Start キットは、Drizzle 版と Prisma 版で Stripe または Polar、Supabase 版で Stripe に対応し、シート単位の課金と従量課金のプランを扱えます。製品ページには Supabase 版で Lemon Squeezy も挙げられていますが、2026年12月12日に改めて確認したところ、その版のドキュメントが用意しているのは Stripe だけです。TanStarter は Stripe、Creem、Waffo Pancake に、Open SaaS は Stripe、Lemon Squeezy、Polar、Paddle に対応しています。Cove Stack は課金を利用者に任せています。SaaSy Land 自身のサイトは、決済画面と Webhook を含めて Polar で決済を受け付けており、そのコードは公開されています。生成されるプロジェクトは、デフォルトの Polar か Stripe を使います。決済画面、カスタマーポータル、注文ごとの請求書を表示する課金ページ、すべての注文とサブスクリプションのコピーを保存する Webhook です。
 
 **対応言語。** TanStarter は Paraglide JS で英語と中国語を搭載し、supastarter は翻訳と言語スイッチャーを含み、MakerKit の TanStack Start キットは use-intl を使い、デフォルトで英語が有効になっています。SaaSy Land は use-intl で <RepositoryFact name="languages" /> 言語に対応し、ドキュメントもそのすべての言語で書かれており、キーが欠けていたり翻訳が壊れていたりすると、チェックが CI を失敗させます。Cove Stack と Open SaaS には翻訳がありません。
 
@@ -171,11 +171,11 @@ TanStarter と SaaSy Land は最初から Cloudflare Workers 向けに作られ�
 
 <Cards>
 
-<Card title="エンジニアのための MakerKit の代替" href="/blog/makerkit-alternative-for-engineers">
+<Card title="MakerKit の代替を比較" href="/blog/makerkit-alternative-for-engineers">
   MakerKit が勝る点、SaaSy Land との違い、そして購入前に読めるもの。
 </Card>
 
-<Card title="Supastarter と SaaSy Land の比較" href="/blog/supastarter-alternative">
+<Card title="Supastarter の代替を比較" href="/blog/supastarter-alternative">
   最も近い有料の競合を、コマンドを入力する前に下す 1 つの判断に注目して比較します。
 </Card>
 

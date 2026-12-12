@@ -3,10 +3,10 @@ title: "i18n w TanStack Start: trasy językowe, use-intl i SEO"
 description: "Jak umiędzynarodowić aplikację na TanStack Start: języki w adresach URL przez rewrite routera, komunikaty dla tras, strefy czasowe, hreflang i kontrole w CI."
 metaTitle: "i18n w TanStack Start: trasy, use-intl i SEO"
 metaDescription: "Umiędzynarodowienie aplikacji na TanStack Start: języki w adresach URL przez rewrite routera, komunikaty use-intl dla tras, strefy czasowe, hreflang i CI."
-excerpt: "TanStack Start nie ma warstwy i18n, więc każda aplikacja składa ją sama z elementów routera i biblioteki komunikatów. Ten przewodnik pokazuje konfigurację działającą na produkcji w dziewięciu językach: schemat adresów URL i powód, dla którego język domyślny nie ma prefiksu, rewrite routera zamiast parametru języka w każdej trasie, komunikaty ładowane dla każdej trasy i wysyłane razem z HTML-em, daty i strefy czasowe bez niezgodności hydratacji, hreflang i mapę witryny oraz kontrole CI, które kończą się błędem, gdy brakuje tłumaczenia."
+excerpt: "TanStack Start nie ma warstwy i18n, więc każda aplikacja składa ją sama z elementów routera i biblioteki komunikatów. Ten przewodnik pokazuje wielojęzyczną konfigurację działającą na produkcji: schemat adresów URL i powód, dla którego język domyślny nie ma prefiksu, rewrite routera zamiast parametru języka w każdej trasie, komunikaty ładowane dla każdej trasy i wysyłane razem z HTML-em, daty i strefy czasowe bez niezgodności hydratacji, hreflang i mapę witryny oraz kontrole CI, które kończą się błędem, gdy brakuje tłumaczenia."
 author: piotr-borowiecki
 date: 2026-12-04
-updated: 2026-12-07
+updated: 2026-12-12
 image: /images/blog/tanstack-start-i18n.webp
 imageAlt: "Jeden turkusowy kwadrat po lewej łączą trzy linie z blokiem dziewięciu białych kwadratów po prawej, ułożonych w trzy rzędy po trzy."
 tags:
@@ -374,7 +374,7 @@ W zamian produkt, który brzmi naturalnie w języku klientów, lepiej konwertuje
 
 </Cards>
 
-<Callout title="Zacznij z dziewięcioma gotowymi językami">
+<Callout title="Zacznij z gotową obsługą wielu języków">
 
 Konfiguracja z tego przewodnika jest publiczna w [kodzie źródłowym saasyland.com na licencji MIT](/open-source). CLI SaaSy Land, nasz [zestaw startowy SaaS na TanStack Start](/tanstack-start), tworzy z nią nowy projekt TanStack Start, na Cloudflare Workers albo na Twoim własnym serwerze: routing języków, komunikaty use-intl dla każdej trasy, interfejs i dokumentację przetłumaczone na <RepositoryFact name="languages" /> języków, hreflang i mapę witryny oraz kontrole, które przerywają CI, gdy brakuje tłumaczenia, jako zwykły kod w Twoim repozytorium, bez żadnego naszego frameworka pod spodem. Wybierz opcje w [konfiguratorze](/#cli), a potem [sprawdź ceny pakietów](/#pricing): jednorazowa płatność od <TierPrice tier="core" />, a każda karta pokazuje, co jest dostępne teraz, a czego jeszcze nie ma.
 

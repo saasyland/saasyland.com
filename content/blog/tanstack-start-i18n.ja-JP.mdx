@@ -3,10 +3,10 @@ title: "TanStack Startのi18n：ロケールルート、use-intl、SEO"
 description: "TanStack Start アプリを国際化する方法：ルーターの rewrite によるロケール付き URL、ルートごとのメッセージ、タイムゾーン、hreflang、翻訳の CI チェック。"
 metaTitle: "TanStack Startのi18n：ルート、use-intl、SEO"
 metaDescription: "TanStack Start アプリの国際化：ルーターの rewrite によるロケール付き URL、ルートごとの use-intl メッセージ、タイムゾーン、hreflang、翻訳の CI チェック。"
-excerpt: "TanStack Start には i18n のレイヤーがないため、どのアプリもルーターのプリミティブとメッセージライブラリを組み合わせて自分で作ることになります。このガイドでは、9 つの言語を配信している本番環境の構成を紹介します。URL の設計とデフォルトロケールにプレフィックスを付けない理由、すべてのルートにロケールのパラメーターを持たせる代わりに使うルーターの rewrite、ルートごとに読み込んで HTML と一緒に送るメッセージ、ハイドレーションの不一致を起こさない日付とタイムゾーン、hreflang とサイトマップ、そして翻訳が欠けると失敗する CI チェックです。"
+excerpt: "TanStack Start には i18n のレイヤーがないため、どのアプリもルーターのプリミティブとメッセージライブラリを組み合わせて自分で作ることになります。このガイドでは、多言語で配信している本番環境の構成を紹介します。URL の設計とデフォルトロケールにプレフィックスを付けない理由、すべてのルートにロケールのパラメーターを持たせる代わりに使うルーターの rewrite、ルートごとに読み込んで HTML と一緒に送るメッセージ、ハイドレーションの不一致を起こさない日付とタイムゾーン、hreflang とサイトマップ、そして翻訳が欠けると失敗する CI チェックです。"
 author: piotr-borowiecki
 date: 2026-12-04
-updated: 2026-12-07
+updated: 2026-12-12
 image: /images/blog/tanstack-start-i18n.webp
 imageAlt: "左にある 1 つのシアンの正方形が、3 本の線で右の 9 つの白い正方形のブロックにつながっています。白い正方形は 3 つずつ 3 列に並んでいます。"
 tags:
@@ -345,7 +345,7 @@ export const localeLinks = ({ origin, pathname }: { origin: string; pathname: st
 
 </Cards>
 
-<Callout title="9 つの言語が組み込まれた状態から始める">
+<Callout title="多言語対応が組み込まれた状態から始める">
 
 このガイドの構成は、[saasyland.com のソースとして MIT ライセンスで公開](/open-source)されています。SaaSy Land の CLI（[TanStack Start の SaaS スターターキット](/tanstack-start)）は、それを備えた新しい TanStack Start プロジェクトを、Cloudflare Workers 向けか自分のサーバー向けに、私たちのフレームワークを下に一切挟まないプレーンなコードとしてリポジトリに書き出します。ロケールのルーティング、ルートごとの use-intl のメッセージ、<RepositoryFact name="languages" /> 言語に翻訳されたインターフェースとドキュメント、hreflang とサイトマップ、そして翻訳が欠けると CI を失敗させるチェックです。[コンフィギュレーター](/#cli)でオプションを選び、[各プランの料金を確認してください](/#pricing)。<TierPrice tier="core" /> からの一回払いで、各カードに今すぐ使えるものとまだ使えないものが示されています。
 

@@ -6,7 +6,7 @@ metaDescription: "Jak prowadzić SaaS-a na Cloudflare Workers z D1, KV i R2: jak
 excerpt: "Workers, D1, KV i R2 udźwigną prawdziwego SaaS-a, jeśli budujesz pod ich kształt: baza danych SQLite, która odpowiada na jedno zapytanie naraz, cache, który jest ostatecznie spójny, buckety bez opłat za transfer wychodzący i skrypt, który musi się załadować przed każdym zimnym żądaniem. Ten przewodnik zamienia ten kształt w zasady, które możesz zastosować, i sprawdza każdą z nich na kodzie, który obsługuje saasyland.com na produkcji, razem z incydentami, pomiarami i kosztami według dzisiejszych cen."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-09
+updated: 2026-12-12
 image: /images/blog/saas-on-cloudflare-workers-d1-kv-r2.webp
 imageAlt: "Z turkusowego kwadratu rozgałęziają się trzy rzędy kwadratów, każdy wypełniony do innej długości."
 tags:
@@ -228,7 +228,7 @@ Następnie `src/server.ts` obsługuje żądanie w tej kolejności:
 6. Handler dokumentów funkcji uwierzytelniania, `markSession`, oznacza stronę atrybutem `data-session`, gdy żądanie niesie plik cookie sesji, więc nagłówek od pierwszego renderowania pokazuje link do konta.
 7. Ostatni krok dla dokumentów liczy odsłonę w Analytics Engine przez `waitUntil`, więc odpowiedź na to nie czeka.
 
-Powodem są kroki od 4 do 7: statyczna strona nie może nieść świeżego nonce, znać dzisiejszych cen ani kraju odwiedzającego, wiedzieć, czy jest on zalogowany, ani policzyć wizyty bez skryptu w przeglądarce. Część dotyczącą nonce szczegółowo wyjaśnia wpis [Content Security Policy z nonce na Cloudflare Workers](/blog/content-security-policy-nonces-cloudflare-workers). Pliki, które omijają Workera, dostają te same nagłówki bezpieczeństwa z `public/_headers`, a `src/__test__/server.test.ts` kończy się błędem, gdy ten plik i stałe w kodzie się różnią. Ceną jest płatne żądanie przy każdym wyświetleniu strony i każdym obrazie, co sekcja o kosztach przelicza na liczby.
+Powodem są kroki od 4 do 7: statyczna strona nie może nieść świeżego nonce, znać dzisiejszych cen ani kraju odwiedzającego, wiedzieć, czy jest on zalogowany, ani policzyć wizyty bez skryptu w przeglądarce. Część dotyczącą nonce szczegółowo wyjaśnia wpis [Content Security Policy z nonce na Cloudflare Workers](/blog/content-security-policy-nonces-cloudflare-workers). Pliki, które omijają Workera, dostają te same nagłówki bezpieczeństwa z `public/_headers`, a `src/__test__/server.test.ts` kończy się błędem, gdy ten plik i stałe w kodzie się różnią. Ceną jest płatne żądanie przy każdym wyświetleniu strony i każdym pliku, który Worker wysyła sam, takim jak wideo, plik do pobrania czy okładka kursu, co sekcja o kosztach przelicza na liczby.
 
 ## Skróć ścieżkę zimnego startu
 
@@ -676,7 +676,7 @@ Ceny Cloudflare z 20 listopada 2026:
 
 D1 nie pobiera osobnych opłat za transfer wychodzący ani za moc obliczeniową.
 
-Nie publikujemy ruchu saasyland.com, więc zamiast naszej faktury pokazujemy rachunek dla miesiąca z milionem żądań do Workera. W serwisie zbudowanym tak jak ten to mniej niż milion wyświetleń stron, bo każda strona i każdy obraz uruchamiają Workera, a skrypty, style i czcionki nie:
+Nie publikujemy ruchu saasyland.com, więc zamiast naszej faktury pokazujemy rachunek dla miesiąca z milionem żądań do Workera. W serwisie zbudowanym tak jak ten to mniej niż milion wyświetleń stron, bo Workera uruchamia każda strona, a także każde wideo, plik do pobrania i okładka kursu, które sam wysyła, a pliki statyczne, w tym obrazy, nie:
 
 - **Workers:** milion żądań to jedna dziesiąta puli w cenie, a 30 milionów milisekund CPU pokrywa średnio 30 ms na żądanie.
 - **D1:** nawet przy 1000 odczytanych i dziesięciu zapisanych wierszach na żądanie daje to miliard odczytanych wierszy, czyli 4% puli, i dziesięć milionów zapisanych, czyli jedną piątą.

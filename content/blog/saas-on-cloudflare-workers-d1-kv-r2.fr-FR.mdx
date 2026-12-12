@@ -6,7 +6,7 @@ metaDescription: "Un SaaS sur Cloudflare Workers avec D1, KV et R2 : quelles do
 excerpt: "Workers, D1, KV et R2 peuvent faire tourner un vrai SaaS, à condition de construire en fonction de leurs contraintes : une base de données SQLite qui répond à une requête à la fois, un cache à cohérence à terme, des buckets sans frais de sortie et un script qui doit être chargé avant chaque requête à froid. Ce guide traduit ces contraintes en règles applicables, et confronte chacune d’elles au code de production de saasyland.com, avec ses incidents, ses mesures et ses coûts aux prix actuels."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-09
+updated: 2026-12-12
 image: /images/blog/saas-on-cloudflare-workers-d1-kv-r2.webp
 imageAlt: "Un carré cyan se ramifie en trois rangées de carrés, chacune remplie sur une longueur différente."
 tags:
@@ -229,7 +229,7 @@ Avec `html_handling` réglé sur `none`, le stockage des ressources statiques ne
 6. Le handler de documents de la fonctionnalité d’authentification, `markSession`, pose `data-session` sur la page lorsque la requête porte le cookie de session, pour que l’en-tête affiche le lien vers le compte dès le premier affichage.
 7. Une dernière étape sur le document compte la page vue dans Analytics Engine via `waitUntil`, pour que la réponse ne l’attende pas.
 
-Les étapes 4 à 7 en sont la raison : une page statique ne peut pas porter un nonce neuf, ni connaître les prix du jour ou le pays du visiteur, ni savoir s’il est connecté, ni compter une visite sans script dans le navigateur. [Content Security Policy avec des nonces sur Cloudflare Workers](/blog/content-security-policy-nonces-cloudflare-workers) explique en détail la partie consacrée au nonce. Les fichiers qui contournent le Worker reçoivent les mêmes en-têtes de sécurité depuis `public/_headers`, et `src/__test__/server.test.ts` échoue lorsque ce fichier et les constantes du code diffèrent. Le prix à payer est une requête facturée pour chaque page vue et chaque image, que la section sur les coûts chiffre.
+Les étapes 4 à 7 en sont la raison : une page statique ne peut pas porter un nonce neuf, ni connaître les prix du jour ou le pays du visiteur, ni savoir s’il est connecté, ni compter une visite sans script dans le navigateur. [Content Security Policy avec des nonces sur Cloudflare Workers](/blog/content-security-policy-nonces-cloudflare-workers) explique en détail la partie consacrée au nonce. Les fichiers qui contournent le Worker reçoivent les mêmes en-têtes de sécurité depuis `public/_headers`, et `src/__test__/server.test.ts` échoue lorsque ce fichier et les constantes du code diffèrent. Le prix à payer est une requête facturée pour chaque page vue et pour chaque fichier que le Worker sert lui-même, comme une vidéo, un téléchargement ou la couverture d’un cours, ce que la section sur les coûts chiffre.
 
 ## Allégez le démarrage à froid
 
@@ -677,7 +677,7 @@ Les prix de Cloudflare au 20 novembre 2026 :
 
 D1 ne facture ni sortie de données ni calcul qui lui soit propre.
 
-Nous ne publions pas le trafic de saasyland.com : au lieu de notre facture, voici donc le calcul pour un mois d’un million de requêtes au Worker. Sur un site construit comme celui-ci, cela représente moins d’un million de pages vues, car chaque page et chaque image exécutent le Worker, contrairement aux scripts, aux styles et aux polices :
+Nous ne publions pas le trafic de saasyland.com : au lieu de notre facture, voici donc le calcul pour un mois d’un million de requêtes au Worker. Sur un site construit comme celui-ci, cela représente moins d’un million de pages vues, car chaque page exécute le Worker, tout comme chaque vidéo, téléchargement ou couverture de cours qu’il sert, contrairement aux fichiers statiques, images comprises :
 
 - **Workers :** un million de requêtes, c’est un dixième de l’allocation, et les 30 millions de millisecondes de CPU couvrent une moyenne de 30 ms par requête.
 - **D1 :** même à 1 000 lignes lues et dix lignes écrites par requête, cela fait un milliard de lignes lues, 4 % de l’allocation, et dix millions de lignes écrites, un cinquième de celle-ci.

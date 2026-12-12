@@ -6,7 +6,7 @@ metaDescription: "A strict, nonce-based Content Security Policy on Cloudflare Wo
 excerpt: "A Content Security Policy only stops injected scripts if your own scripts can prove they belong, and most policies on the web cannot. This guide explains how a strict, nonce-based policy works, how to choose between nonces and hashes, how to get the nonce into your framework, static pages and third-party scripts, how to roll it out and test it, and the mistakes that quietly turn it off, with the code, the incident and the tests behind saasyland.com’s policy on Cloudflare Workers."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-04
+updated: 2026-12-12
 image: /images/blog/content-security-policy-nonces-cloudflare-workers.webp
 imageAlt: "Two rows of grey squares that each carry the cyan mark of the white square starting their row; the one square without the mark is crossed out."
 tags:
@@ -311,7 +311,7 @@ export const withNonce = (page: Response, nonce: string): Response => {
 
 It sets the nonce on every executable script and on the entry’s module preload, overwrites any nonce that prerendering left on an element, and writes the value into the router’s `csp-nonce` tag, so the browser side of the router agrees with the header. JSON-LD blocks are data, not code, and the browser never runs them, so they keep their markup. Cloudflare describes `HTMLRewriter` as "zero-copy streaming parsing", so the page is rewritten as it streams rather than buffered first. When we compared this design with the hash design below in Lighthouse in [#210](https://github.com/saasyland/saasyland.com/pull/210), the median time to first byte, first contentful paint and largest contentful paint moved by about ten milliseconds or less either way, inside the spread between runs.
 
-For this to work, the Worker has to run in front of the asset store, so `wrangler.jsonc` sends every path except hashed assets, fonts, `robots.txt` and `llms.txt` to the Worker first; [A SaaS on Cloudflare Workers](/blog/saas-on-cloudflare-workers-d1-kv-r2) covers what that costs.
+For this to work, every page has to reach the Worker rather than the asset store, so `wrangler.jsonc` runs the Worker for every page (`html_handling: "none"` with `run_worker_first: ["/*.html"]`) and lets the asset store answer every other file it has; [A SaaS on Cloudflare Workers](/blog/saas-on-cloudflare-workers-d1-kv-r2) covers what that costs.
 
 ## CDNs and edge features that add scripts
 

@@ -6,7 +6,7 @@ metaDescription: "Ścisła Content Security Policy z nonce na Cloudflare Workers
 excerpt: "Content Security Policy zatrzymuje wstrzyknięte skrypty tylko wtedy, gdy Twoje własne skrypty potrafią udowodnić, że należą do strony, a większość polityk w sieci tego nie potrafi. Ten przewodnik wyjaśnia, jak działa ścisła polityka oparta na nonce, jak wybrać między nonce a skrótami (hashami), jak dostarczyć nonce do frameworka, stron statycznych i skryptów zewnętrznych, jak wprowadzić politykę i ją przetestować oraz jakie błędy po cichu ją wyłączają. Wszystko na podstawie kodu, incydentu i testów, które stoją za polityką saasyland.com na Cloudflare Workers."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-04
+updated: 2026-12-12
 image: /images/blog/content-security-policy-nonces-cloudflare-workers.webp
 imageAlt: "Dwa rzędy szarych kwadratów, z których każdy nosi turkusowy znak białego kwadratu rozpoczynającego jego rząd; jedyny kwadrat bez znaku jest przekreślony."
 tags:
@@ -314,7 +314,7 @@ export const withNonce = (page: Response, nonce: string): Response => {
 
 Rewriter ustawia nonce na każdym wykonywalnym skrypcie i na preloadzie modułu punktu wejścia, nadpisuje każdy nonce, który prerendering zostawił na jakimś elemencie, i zapisuje wartość w znaczniku `csp-nonce` routera, więc część routera działająca w przeglądarce zgadza się z nagłówkiem. Bloki JSON-LD to dane, a nie kod, i przeglądarka nigdy ich nie uruchamia, więc zachowują swoje znaczniki bez zmian. Cloudflare opisuje `HTMLRewriter` jako „zero-copy streaming parsing”, więc strona jest przepisywana w trakcie strumieniowania, a nie najpierw buforowana. Gdy w [#210](https://github.com/saasyland/saasyland.com/pull/210) porównaliśmy w Lighthouse ten projekt z opisanym niżej projektem opartym na skrótach, mediany Time to First Byte, First Contentful Paint i Largest Contentful Paint przesunęły się o około dziesięć milisekund lub mniej w jedną albo drugą stronę, w granicach rozrzutu między przebiegami.
 
-Żeby to działało, Worker musi działać przed magazynem zasobów, więc `wrangler.jsonc` kieruje najpierw do Workera każdą ścieżkę z wyjątkiem zasobów z hashem w nazwie, czcionek, `robots.txt` i `llms.txt`; ile to kosztuje, opisuje wpis [SaaS na Cloudflare Workers](/blog/saas-on-cloudflare-workers-d1-kv-r2).
+Żeby to działało, każda strona musi trafić do Workera, a nie do magazynu zasobów, więc `wrangler.jsonc` uruchamia Workera dla każdej strony (`html_handling: "none"` z `run_worker_first: ["/*.html"]`), a każdy inny plik, który jest w magazynie, magazyn wysyła sam; ile to kosztuje, opisuje wpis [SaaS na Cloudflare Workers](/blog/saas-on-cloudflare-workers-d1-kv-r2).
 
 ## CDN-y i funkcje brzegowe, które dodają skrypty
 

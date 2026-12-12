@@ -3,10 +3,10 @@ title: "i18n en TanStack Start: rutas por idioma, use-intl y SEO"
 description: "Cómo internacionalizar TanStack Start: URL por idioma con rewrites del router, mensajes por ruta, zonas horarias, hreflang y traducciones comprobadas en CI."
 metaTitle: "i18n en TanStack Start: rutas, use-intl y SEO"
 metaDescription: "Internacionaliza TanStack Start: URL por idioma con rewrites, mensajes de use-intl por ruta, zonas horarias, hreflang y traducciones comprobadas en CI."
-excerpt: "TanStack Start no incluye ninguna capa de i18n, así que cada aplicación monta la suya con las primitivas del router y una biblioteca de mensajes. Esta guía muestra una configuración de producción que sirve nueve idiomas: el esquema de URL y por qué el locale por defecto no lleva prefijo, rewrites del router en lugar de un parámetro de locale en cada ruta, mensajes cargados por ruta y enviados con el HTML, fechas y zonas horarias sin discrepancias de hidratación, hreflang y el sitemap, y las comprobaciones de CI que fallan cuando falta una traducción."
+excerpt: "TanStack Start no incluye ninguna capa de i18n, así que cada aplicación monta la suya con las primitivas del router y una biblioteca de mensajes. Esta guía muestra una configuración multilingüe en producción: el esquema de URL y por qué el locale por defecto no lleva prefijo, rewrites del router en lugar de un parámetro de locale en cada ruta, mensajes cargados por ruta y enviados con el HTML, fechas y zonas horarias sin discrepancias de hidratación, hreflang y el sitemap, y las comprobaciones de CI que fallan cuando falta una traducción."
 author: piotr-borowiecki
 date: 2026-12-04
-updated: 2026-12-07
+updated: 2026-12-12
 image: /images/blog/tanstack-start-i18n.webp
 imageAlt: "Un cuadrado cian a la izquierda se une con tres líneas a un bloque de nueve cuadrados blancos, en tres filas de tres, a la derecha."
 tags:
@@ -373,7 +373,7 @@ A cambio, un producto que se lee con naturalidad en el idioma de sus clientes co
 
 </Cards>
 
-<Callout title="Empieza con nueve idiomas ya configurados">
+<Callout title="Empieza con la i18n ya configurada">
 
 La configuración de esta guía es pública en [el código fuente de saasyland.com bajo la licencia MIT](/open-source). La CLI de SaaSy Land, nuestro [kit de inicio SaaS para TanStack Start](/tanstack-start), escribe con ella un proyecto nuevo de TanStack Start, en Cloudflare Workers o en tu propio servidor: enrutamiento por locale, mensajes de use-intl por ruta, la interfaz y la documentación traducidas a <RepositoryFact name="languages" /> idiomas, hreflang y el sitemap, y las comprobaciones que hacen fallar la CI cuando falta una traducción, como código estándar en tu repositorio y sin ningún framework nuestro por debajo. Elige tus opciones en el [configurador](/#cli) y después [mira lo que cuesta cada paquete](/#pricing): un único pago desde <TierPrice tier="core" />, y cada tarjeta indica qué está disponible ya y qué todavía no.
 

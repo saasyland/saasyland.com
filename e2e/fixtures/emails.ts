@@ -17,6 +17,7 @@ const sentEmailsSchema = zod.array(
     html: zod.string(),
     id: zod.string(),
     idempotencyKey: zod.string(),
+    replyTo: zod.array(zod.string()),
     subject: zod.string(),
     to: zod.array(zod.string()),
   }),

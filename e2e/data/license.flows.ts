@@ -136,7 +136,7 @@ const REFUNDED_LICENCE = {
 const WITHDRAWAL_SIGNED_OUT = {
   spec: "withdrawal.spec.ts",
   title:
-    "withdrawal function › a signed-out buyer withdraws through the link in the purchase confirmation and gets the acknowledgement by email",
+    "withdrawal function › a signed-out buyer withdraws through the link in the purchase confirmation and gets the acknowledgement by email, and replies reach the right person",
 } as const
 
 const WITHDRAWAL_SIGNED_IN = {
@@ -488,7 +488,7 @@ export const LICENSE_FLOWS = [
     feature: FLOW_FEATURE.AFTER_SALE,
     id: "withdrawal-signed-out",
     outcome:
-      "A signed-out buyer follows Withdraw from contract here from the purchase confirmation, gives a name, the email address for the acknowledgement and the order number, presses Confirm withdrawal, sees the receipt with the time it arrived, and receives the acknowledgement with the statement and its time by email, while the site's contact address is told which licence it concerns",
+      "A signed-out buyer follows Withdraw from contract here from the purchase confirmation, gives a name, the email address for the acknowledgement and the order number, presses Confirm withdrawal, sees the receipt with the time it arrived, and receives the acknowledgement with the statement and its time by email, while the site's contact address is told which licence it concerns; a reply to the purchase confirmation or the acknowledgement goes to the support address, and a reply to the notification goes to the buyer",
     status: FLOW_STATUS.COVERED,
     tests: [WITHDRAWAL_SIGNED_OUT],
   },

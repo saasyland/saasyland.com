@@ -1,3 +1,4 @@
+import { PolarClientError } from "@polar-sh/sdk"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import type { PolarProduct } from "~/src/platform/testing/lib/polar"
@@ -8,13 +9,22 @@ import { takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { auth } from "~/src/integrations/better-auth/auth.server"
+import { polar } from "~/src/integrations/polar/polar.config"
 import { POLAR_ORDER_STATUS, POLAR_REFUND_REASON, POLAR_REFUND_STATUS, POLAR_SCOPE } from "~/src/integrations/polar/polar.constants"
 
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { ORDER_REFUND_COMMENT_MAX_LENGTH, ORDER_REFUND_VALIDATION } from "~/src/modules/order/order.constants"
+import {
+  ORDER_REFUND_COMMENT_MAX_LENGTH,
+  ORDER_REFUND_LOCK,
+  ORDER_REFUND_METADATA,
+  ORDER_REFUND_VALIDATION,
+} from "~/src/modules/order/order.constants"
 import type { Order } from "~/src/modules/order/order.types"
 import { orderZodSchemas } from "~/src/modules/order/order.zod"
 import { refundOrderMutation } from "~/src/modules/order/use-cases/refund-order"
+
+import { withinRateLimit } from "~/src/lib/rate-limit"
 
 const ADMIN_ID = "01900000-0000-7000-8000-000000000081"
 const BUYER_ID = "01900000-0000-7000-8000-000000000082"
@@ -30,7 +40,18 @@ const KIT: PolarProduct = {
 const placedOrder = (): string => createPolarOrder({ externalCustomerId: BUYER_ID, productId: KIT.id }).id
 
 const refund = (orderId: string, overrides: Partial<Order["refundOrder"]> = {}) =>
-  executeMutation(refundOrderMutation, { amount: 49, orderId, reason: POLAR_REFUND_REASON.CUSTOMER_REQUEST, ...overrides })
+  executeMutation(refundOrderMutation, {
+    amount: 49,
+    idempotencyKey: crypto.randomUUID(),
+    orderId,
+    reason: POLAR_REFUND_REASON.CUSTOMER_REQUEST,
+    ...overrides,
+  })
+
+const refundsOf = async (orderId: string) => {
+  const { items } = await polar.refunds.list({ order_id: orderId })
+  return items
+}
 
 beforeEach(() => {
   seedPolarCatalogue({ licenseKeyBenefits: [], products: [KIT] })
@@ -82,12 +103,66 @@ describe("refund-order", () => {
     },
   ])("refuses a refund whose $field is wrong", async ({ field, input, message }) => {
     const orderId = placedOrder()
-    const terms = { amount: 10, orderId, reason: POLAR_REFUND_REASON.OTHER, ...input }
+    const terms = { amount: 10, idempotencyKey: crypto.randomUUID(), orderId, reason: POLAR_REFUND_REASON.OTHER, ...input }
 
     expect(orderZodSchemas.refundOrder.safeParse(terms).error?.issues.map(({ message: text, path }) => [path, text])).toStrictEqual([
       [[field], message],
     ])
     await expect(executeMutation(refundOrderMutation, terms)).rejects.toThrow(ERROR_CODES.VALIDATION)
+  })
+
+  it("refunds once when the same request comes again, as a retry after a lost answer does, and returns the first refund", async () => {
+    const orderId = placedOrder()
+    const idempotencyKey = crypto.randomUUID()
+
+    const first = await refund(orderId, { amount: 20, idempotencyKey })
+    const retried = await refund(orderId, { amount: 20, idempotencyKey })
+
+    expect(retried).toStrictEqual(first)
+    expect(polarOrderOf(orderId).refunded_amount).toBe(2000)
+    const refunds = await refundsOf(orderId)
+    expect(refunds.map(({ metadata }) => metadata)).toStrictEqual([{ [ORDER_REFUND_METADATA.IDEMPOTENCY_KEY]: idempotencyKey }])
+  })
+
+  it("refuses a refund while another refund of the same order is in progress, and frees the order once it ends", async () => {
+    const orderId = placedOrder()
+    await withinRateLimit({ key: `${ORDER_REFUND_LOCK.KIND}:${orderId}`, limit: 1, windowSeconds: ORDER_REFUND_LOCK.SECONDS })
+
+    await expect(refund(orderId, { amount: 20 })).rejects.toThrow(ERROR_CODES.CONFLICT)
+    expect(polarOrderOf(orderId).refunded_amount).toBe(0)
+
+    await refund(placedOrder(), { amount: 20 })
+    const other = placedOrder()
+    await refund(other, { amount: 10 })
+    await refund(other, { amount: 10 })
+    expect(polarOrderOf(other).refunded_amount).toBe(2000)
+  })
+
+  it("frees the order when the refund fails, so the next attempt is not refused as in progress", async () => {
+    await expect(refund(MISSING_ORDER_ID)).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    await expect(refund(MISSING_ORDER_ID)).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+  })
+
+  it("says Polar refused the refund when Polar answers that it cannot be made", async () => {
+    const orderId = placedOrder()
+    const consoleError = vi.spyOn(console, "error").mockReturnValue()
+    vi.spyOn(polar.refunds, "create").mockRejectedValue(
+      new PolarClientError(HTTP_STATUS.UNPROCESSABLE_CONTENT, { detail: "Refund amount exceeds" }),
+    )
+
+    await expect(refund(orderId, { amount: 20 })).rejects.toThrow(ERROR_CODES.VALIDATION)
+    expect(consoleError).toHaveBeenCalledWith("[order] Polar refused a refund", expect.any(PolarClientError))
+  })
+
+  it.each([
+    { error: new PolarClientError(HTTP_STATUS.FORBIDDEN, { detail: "Forbidden" }), when: "Polar forbids the request" },
+    { error: new TypeError("fetch failed"), when: "Polar cannot be reached" },
+  ])("passes on any other failure to create the refund when $when", async ({ error }) => {
+    const orderId = placedOrder()
+    vi.spyOn(console, "error").mockReturnValue()
+    vi.spyOn(polar.refunds, "create").mockRejectedValue(error)
+
+    await expect(refund(orderId, { amount: 20 })).rejects.toThrow(ERROR_CODES.INTERNAL_ERROR)
   })
 
   it("says an order Polar does not have is not found", async () => {

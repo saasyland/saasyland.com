@@ -121,7 +121,9 @@
       "validations": {
         "amountRange": "0より大きく{max}以下の金額を入力してください。",
         "commentTooLong": "メモは{max, number}文字以内で入力してください。"
-      }
+      },
+      "inProgress": "この注文の別の返金が処理中です。注文を再読み込みして、Polar が返金した内容を確認してください。",
+      "refused": "Polar がこの返金を拒否しました。注文を再読み込みして、返金できる残額を確認してください。"
     },
     "disputes": {
       "title": "支払いの異議申し立て",

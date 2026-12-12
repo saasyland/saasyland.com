@@ -32,6 +32,7 @@ import ordersMessages from "~/messages/en-US/pages.admin.orders.json"
 import type { RouterContext } from "~/src/router"
 import { ROUTES } from "~/src/routes"
 
+const UUID = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/u
 const refundMock = vi.hoisted(() => vi.fn<NonNullable<typeof refundOrderMutation.mutationFn>>())
 
 vi.mock(import("~/src/modules/order/use-cases/refund-order"), () => ({
@@ -108,9 +109,15 @@ describe("refunding an order", () => {
       expect(toast.success).toHaveBeenCalledExactlyOnceWith(formattedText(copy.success, { amount: "$189.00" }))
     })
     expect(refundMock).toHaveBeenCalledExactlyOnceWith(
-      { amount: 189, comment: "Asked by email", orderId: ORDER.id, reason: POLAR_REFUND_REASON.SATISFACTION_GUARANTEE },
+      expect.objectContaining({
+        amount: 189,
+        comment: "Asked by email",
+        orderId: ORDER.id,
+        reason: POLAR_REFUND_REASON.SATISFACTION_GUARANTEE,
+      }),
       expect.anything(),
     )
+    expect(refundMock.mock.lastCall?.[0].idempotencyKey).toMatch(UUID)
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ORDER_QUERY_KEYS.DETAIL })
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ORDER_QUERY_KEYS.LIST })
     await waitFor(() => {
@@ -128,7 +135,7 @@ describe("refunding an order", () => {
 
     await waitFor(() => {
       expect(refundMock).toHaveBeenCalledExactlyOnceWith(
-        { amount: 20.5, orderId: ORDER.id, reason: POLAR_REFUND_REASON.CUSTOMER_REQUEST },
+        expect.objectContaining({ amount: 20.5, orderId: ORDER.id, reason: POLAR_REFUND_REASON.CUSTOMER_REQUEST }),
         expect.anything(),
       )
     })
@@ -153,17 +160,26 @@ describe("refunding an order", () => {
     expect(refundMock).not.toHaveBeenCalled()
   })
 
-  it("says why Polar refused the refund and keeps the form open", async () => {
-    refundMock.mockRejectedValueOnce(new AppError(ERROR_CODES.VALIDATION))
+  it.each([
+    { code: ERROR_CODES.VALIDATION, message: copy.refused },
+    { code: ERROR_CODES.CONFLICT, message: copy.inProgress },
+    { code: ERROR_CODES.INTERNAL_ERROR, message: errorsMessages.codes.INTERNAL_ERROR },
+  ])("says why the refund failed with $code, keeps the form open and sends the same request key again", async ({ code, message }) => {
+    refundMock.mockRejectedValueOnce(new AppError(code))
     const { user } = await renderOrder(adminPolarOrder())
 
     const dialog = await openRefund(user)
     await user.click(within(dialog).getByRole("button", { name: copy.confirm }))
 
     await waitFor(() => {
-      expect(toast.error).toHaveBeenCalledExactlyOnceWith(errorsMessages.codes.VALIDATION)
+      expect(toast.error).toHaveBeenCalledExactlyOnceWith(message)
     })
     expect(screen.getByRole("dialog", { name: copy.title })).toBeVisible()
+    await user.click(within(dialog).getByRole("button", { name: copy.confirm }))
+    await waitFor(() => {
+      expect(refundMock).toHaveBeenCalledTimes(2)
+    })
+    expect(new Set(refundMock.mock.calls.map(([variables]) => variables.idempotencyKey)).size).toBe(1)
   })
 
   it.each([

@@ -94,6 +94,7 @@ const licenseKeys = new Map<string, models.LicenseKeyWithActivations>()
 const activationConditions = new Map<string, models.LicenseKeyActivate["conditions"]>()
 const customers = new Map<string, models.CustomerIndividual>()
 const licenseKeyGrants = new Map<string, models.BenefitGrantLicenseKeysWebhook>()
+const refunds = new Map<string, models.Refund>()
 const unreachableLicenseKeys = new Set<string>()
 const grantedScopes = new Set<PolarScope>()
 
@@ -118,6 +119,7 @@ const resetPolar = (): void => {
   activationConditions.clear()
   customers.clear()
   licenseKeyGrants.clear()
+  refunds.clear()
   resetPolarDisputes()
   unreachableLicenseKeys.clear()
   for (const scope of Object.values(POLAR_SCOPE)) {
@@ -386,9 +388,12 @@ const licenseKeyUpdateSchema = zod.strictObject({
   status: zod.enum(POLAR_LICENSE_KEY_STATUS).optional(),
 } satisfies RequestSchema<models.LicenseKeyUpdate>)
 
+const MAX_REFUNDS_PAGE_SIZE = 100
+
 const refundCreateSchema = zod.strictObject({
   amount: zod.int().positive(),
   comment: zod.string().nullable().optional(),
+  metadata: zod.record(zod.string(), zod.string()).optional(),
   order_id: zod.string().min(1),
   reason: zod.enum(POLAR_REFUND_REASON),
 } satisfies RequestSchema<models.RefundCreate>)
@@ -582,7 +587,7 @@ const createRefund = async (request: Request) => {
   if (!body.success) {
     return invalid("body", zod.prettifyError(body.error))
   }
-  const { amount, order_id: orderId, reason } = body.data
+  const { amount, metadata = {}, order_id: orderId, reason } = body.data
   const order = orders.get(orderId)
   if (order === undefined) {
     return notFound()
@@ -590,8 +595,29 @@ const createRefund = async (request: Request) => {
   if (amount > order.refundable_amount) {
     return invalid("body", `the order ${orderId} has ${String(order.refundable_amount)} left to refund`)
   }
-  const refunded = refundPolarOrder(orderId, amount)
-  return respond(HTTP_STATUS.CREATED, polarRefund(refunded, { amount, reason }))
+  const refund = { ...polarRefund(refundPolarOrder(orderId, amount), { amount, reason }), metadata }
+  refunds.set(refund.id, refund)
+  return respond(HTTP_STATUS.CREATED, refund)
+}
+
+const refundsQuerySchema = zod.strictObject({
+  limit: zod.coerce.number().int().min(1).max(MAX_REFUNDS_PAGE_SIZE),
+  order_id: zod.string().min(1),
+  page: zod.coerce.number().int().min(1),
+  sorting: zod.string().optional(),
+})
+
+const listRefunds = (request: Request) => {
+  const query = refundsQuerySchema.safeParse(Object.fromEntries(new URL(request.url).searchParams))
+  if (!query.success) {
+    return invalid("query", zod.prettifyError(query.error))
+  }
+  const { limit, order_id: orderId, page } = query.data
+  const items = [...refunds.values()].filter((refund) => refund.order_id === orderId)
+  return respond(HTTP_STATUS.OK, {
+    items: items.slice((page - 1) * limit, page * limit),
+    pagination: { max_page: Math.max(1, Math.ceil(items.length / limit)), total_count: items.length },
+  } satisfies models.ListResourceRefund)
 }
 
 export const polarInvoiceUrl = (orderId: string): string => `${polarCheckoutOrigin(env.POLAR_SERVER)}/invoices/${orderId}.pdf`
@@ -651,6 +677,7 @@ const ENDPOINTS: readonly Endpoint[] = [
   { method: "GET", pattern: new URLPattern({ pathname: POLAR_API.ORDER }), respond: readOrder, scope: POLAR_SCOPE.ORDERS },
   { method: "GET", pattern: new URLPattern({ pathname: POLAR_API.ORDER_INVOICE }), respond: readInvoice, scope: POLAR_SCOPE.ORDERS },
   { method: "POST", pattern: new URLPattern({ pathname: POLAR_API.REFUNDS }), respond: createRefund, scope: POLAR_SCOPE.REFUNDS_WRITE },
+  { method: "GET", pattern: new URLPattern({ pathname: POLAR_API.REFUNDS }), respond: listRefunds, scope: POLAR_SCOPE.REFUNDS_WRITE },
   ...POLAR_PRODUCT_ENDPOINTS,
   ...POLAR_DISCOUNT_ENDPOINTS,
   ...POLAR_DISPUTE_ENDPOINTS,

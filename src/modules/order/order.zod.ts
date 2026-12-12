@@ -72,6 +72,7 @@ const searchOrders = searchSchema
 const refundOrder = zod.object({
   amount: zod.number({ error: ORDER_REFUND_VALIDATION.AMOUNT_RANGE }).positive(ORDER_REFUND_VALIDATION.AMOUNT_RANGE),
   comment: zod.string().trim().max(ORDER_REFUND_COMMENT_MAX_LENGTH, ORDER_REFUND_VALIDATION.COMMENT_TOO_LONG).optional(),
+  idempotencyKey: zod.uuid(),
   orderId: idField,
   reason: zod.enum(POLAR_REFUND_REASON),
 })

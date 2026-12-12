@@ -51,6 +51,8 @@ const SIGN_UP_PASSWORD = "StrongPassword123!"
 const BROWSER_CLOCK_BEHIND_MS = 300_000
 const PAGE_MARKER = "__pageBeforeCheckout"
 const OVERLAY_TITLE = "Polar checkout"
+const FOCUSABLE = "a[href], button, input, select, textarea"
+const TAB_STEPS_PAST_THE_FRAME = 2
 
 const sessionSchema = zod.object({ user: zod.object({ id: zod.string() }) })
 
@@ -337,7 +339,8 @@ test.describe("checkout funnel", () => {
     expect(await pageRootHidden(page)).toBe("true")
     expect(await isPageInert(page)).toBe(false)
     const key = tabToLinksKey(browserName)
-    for (const press of [key, key, key, key, `Shift+${key}`, `Shift+${key}`, `Shift+${key}`]) {
+    const steps = (await checkoutOverlayFrame(page).locator(FOCUSABLE).count()) + TAB_STEPS_PAST_THE_FRAME
+    for (const press of [...Array.from({ length: steps }, () => key), ...Array.from({ length: steps }, () => `Shift+${key}`)]) {
       await page.keyboard.press(press)
       await expect.poll(async () => isFocusOffThePage(page), press).toBe(true)
     }

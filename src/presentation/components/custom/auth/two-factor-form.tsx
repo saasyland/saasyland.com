@@ -25,7 +25,7 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from "~/src/presentation/compon
 
 import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
 
-const SUBMIT_CLASS = "h-11 w-full gap-2 px-5 text-body-sm font-semibold transition-[background-color,color,transform]"
+const SUBMIT_CLASS = "h-11 w-full gap-2 px-5 text-body-sm font-semibold transition-[background-color,color,translate]"
 
 const totpSchema = twoFactorZodSchemas.verifyTotp.required({ trustDevice: true })
 const backupCodeSchema = twoFactorZodSchemas.verifyBackupCode.required({ trustDevice: true })
@@ -202,7 +202,7 @@ export const TwoFactorForm = (): JSX.Element => {
       {usesBackupCode && <BackupCodeForm />}
       {!usesBackupCode && <TotpForm />}
       <Button
-        className="h-11 w-full gap-2 bg-transparent text-body-sm text-foreground transition-[background-color,border-color,color,transform] dark:border-border dark:bg-transparent dark:hover:bg-muted"
+        className="h-11 w-full gap-2 bg-transparent text-body-sm text-foreground transition-[background-color,border-color,color,translate] dark:border-border dark:bg-transparent dark:hover:bg-muted"
         onPress={() => {
           setUsesBackupCode(!usesBackupCode)
         }}

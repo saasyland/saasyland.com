@@ -238,6 +238,8 @@ Sobald die Seite hydriert ist, ergänzt React nur, was ein Skript braucht, etwa 
 
 Das Öffnen macht die Seite nie `inert`. `inert` auf der Seite zu setzen, stylt jedes ihrer Elemente neu: Auf `/` dauerte das Setzen bei 4-fach verlangsamter CPU 73 ms und das Aufheben 58 ms. Um assistive Technologien in einem Overlay zu halten, setze `aria-hidden` auf alles außerhalb davon, was 3 bis 5 ms dauerte; allein wegen `aria-modal="true"` nimmt Chromium den Rest der Seite nicht aus seinem Barrierefreiheitsbaum ([Barrierefreiheit](/docs/conventions/accessibility)).
 
+`performance/no-inert` in `scripts/performance-lint-plugin.ts` lässt `bun run check` an einem `inert`-Attribut in JSX, einer Zuweisung an `inert` und an `setAttribute` oder `toggleAttribute` mit `inert` scheitern, überall in `src` außer im Overlay des Checkouts. `src/lib/checkout-overlay.ts` macht die Seite hinter dem Checkout von Polar `inert`, solange er offen ist, weil der Checkout ein Frame von einem anderen Origin ist, in dem Tastatur und Screenreader heute nur so bleiben; die Neuberechnung der Styles fällt einmal an, wenn sich der Checkout öffnet, nicht während eine Seite lädt oder sich ein Menü öffnet ([Lizenzen](/docs/features/licences)).
+
 Eine Spec beweist mit der Fixture `pageWithoutJavaScript` aus `e2e/fixtures/test.ts`, dass ein Bedienelement vor der Hydration funktioniert: `navigation.spec.ts` öffnet das Menü für Smartphones bei abgeschaltetem JavaScript, `content.spec.ts` das Inhaltsverzeichnis oben auf einer Docs-Seite, und `blog-index.spec.ts` folgt den Seiten des Blog-Archivs. Ein neues Bedienelement dieser Art bekommt einen Test derselben Art.
 
 ## Das Menü für Smartphones öffnet sich ohne Skript [#the-phone-menu-opens-without-a-script]
@@ -737,6 +739,8 @@ Eine Transition oder Animation ändert nur `opacity` und die Stelle oder Größe
 - **Bei reduzierter Bewegung bewegt sich nichts.** Jede Transition trägt `motion-reduce:transition-none`, und die Komponenten von Motion folgen `MotionConfig reducedMotion="user"` ([Barrierefreiheit](/docs/conventions/accessibility)).
 
 `navigation.spec.ts` öffnet das Menü für Smartphones und liest die Transitionen, die das gestartet hat, aus `getAnimations()`: nur `opacity` und `translate`, und bei reduzierter Bewegung keine. Eine Animation, die läuft, während eine Seite lädt oder sich öffnet, bekommt dieselbe Prüfung.
+
+`performance/transition-names-property` und `performance/starting-end-value` in `scripts/performance-lint-plugin.ts` lassen `bun run check` scheitern, wenn eine Klassenliste in `src` in `transition-[…]` `transform` nennt, ohne dass eine `transform-[…]`-Utility es setzt, und wenn ein `starting:`-Wert für translate, scale oder rotate keinen Wert hat, auf dem er endet. Die erste Regel fand neunzehn Klassenlisten: Die Rückmeldung beim Drücken des shadcn-Buttons, der Calls to Action und der Links im Preisabschnitt, `active:translate-y-px`, stand hinter Transitionen, die `transform` nannten, also verschob ein Druck den Button in einem einzigen Frame um einen Pixel, statt ihn weich zu bewegen, und die Pluszeichen der FAQ und des Kurslehrplans klappten mit `scale-y-0` hinter `transition-[opacity,transform]` zusammen. Sie nennen jetzt `translate` und `scale`.
 
 ## Später geladene Inhalte behalten ihre Größe
 

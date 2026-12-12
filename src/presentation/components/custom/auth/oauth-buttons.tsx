@@ -82,7 +82,7 @@ export const OAuthButtons = ({ redirect }: { readonly redirect?: string }): JSX.
 
         return (
           <Button
-            className="h-11 w-full justify-start gap-2 bg-transparent px-4 text-body-sm text-foreground transition-[background-color,border-color,color,transform] dark:border-border dark:bg-transparent dark:hover:bg-muted"
+            className="h-11 w-full justify-start gap-2 bg-transparent px-4 text-body-sm text-foreground transition-[background-color,border-color,color,translate] dark:border-border dark:bg-transparent dark:hover:bg-muted"
             isPending={isPending}
             key={id}
             onPress={() => {

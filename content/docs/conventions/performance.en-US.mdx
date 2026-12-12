@@ -238,6 +238,8 @@ Once the page has hydrated, React adds only what needs a script, such as keeping
 
 Opening it never makes the page `inert`. Setting `inert` on the page restyles every element of it: on `/` at 4 times CPU slowdown, setting it took 73 ms and lifting it 58 ms. To keep assistive technology inside an overlay, set `aria-hidden` on everything outside it, which took 3 to 5 ms; Chromium does not take the rest of the page out of its accessibility tree for `aria-modal="true"` alone ([Accessibility](/docs/conventions/accessibility)).
 
+`performance/no-inert` in `scripts/performance-lint-plugin.ts` fails `bun run check` on an `inert` attribute in JSX, an assignment to `inert`, and `setAttribute` or `toggleAttribute` with `inert`, anywhere in `src` but the checkout overlay. `src/lib/checkout-overlay.ts` makes the page behind Polar's checkout `inert` while it is open, because the checkout is a frame from another origin that keeps the keyboard and screen readers inside it only that way today; its restyle comes once, when the checkout opens, not while a page loads or a menu opens ([Licences](/docs/features/licences)).
+
 A spec proves that a control works before hydration with the `pageWithoutJavaScript` fixture of `e2e/fixtures/test.ts`: `navigation.spec.ts` opens the phone menu with JavaScript turned off, `content.spec.ts` the table of contents at the top of a docs page, and `blog-index.spec.ts` follows the pages of the blog's archive. A new control of this kind gets the same kind of test.
 
 ## The phone menu opens without a script
@@ -737,6 +739,8 @@ A transition or an animation changes only `opacity` and where or how large an el
 - **Nothing moves for reduced motion.** Every transition carries `motion-reduce:transition-none`, and the components of Motion follow `MotionConfig reducedMotion="user"` ([Accessibility](/docs/conventions/accessibility)).
 
 `navigation.spec.ts` opens the phone menu and reads the transitions it started from `getAnimations()`: `opacity` and `translate` alone, and none for reduced motion. An animation that runs while a page loads or opens gets the same check.
+
+`performance/transition-names-property` and `performance/starting-end-value` in `scripts/performance-lint-plugin.ts` fail `bun run check` on a class list in `src` whose `transition-[…]` names `transform` without a `transform-[…]` utility that sets it, and on a `starting:` translate, scale or rotate value without the value it ends on. The first rule found nineteen class lists: the press feedback of the shadcn button, of the calls to action and of the pricing section's links, `active:translate-y-px`, sat behind transitions that named `transform`, so a press moved the button by a pixel in one frame instead of easing it, and the plus signs of the FAQ and of the course curriculum folded with `scale-y-0` behind `transition-[opacity,transform]`. They name `translate` and `scale` now.
 
 ## Content that arrives later keeps its size
 

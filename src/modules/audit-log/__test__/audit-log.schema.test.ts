@@ -13,10 +13,13 @@ describe("audit log schema", () => {
 
   it("names the actions with these values", () => {
     expect(AUDIT_LOG_ACTION).toStrictEqual({
+      ASSIGN_LICENSE: "assign-licence",
       BAN: "ban",
       DELETE: "delete",
       IMPERSONATE: "impersonate",
       REFUND: "refund",
+      RESEND_PURCHASE_CONFIRMATION: "resend-purchase-confirmation",
+      REVOKE_LICENSE: "revoke-licence",
       SEND_NEWSLETTER: "send-newsletter",
       SET_ROLE: "set-role",
       STOP_IMPERSONATING: "stop-impersonating",

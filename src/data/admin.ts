@@ -12,10 +12,13 @@ export const USER_STATUS_BADGES: Record<UserStatus, BadgeVariant> = {
 }
 
 export const AUDIT_LOG_ACTION_BADGES: Record<AuditLogAction, BadgeVariant> = {
+  [AUDIT_LOG_ACTION.ASSIGN_LICENSE]: "accent",
   [AUDIT_LOG_ACTION.BAN]: "destructive",
   [AUDIT_LOG_ACTION.DELETE]: "destructive",
   [AUDIT_LOG_ACTION.IMPERSONATE]: "warning",
   [AUDIT_LOG_ACTION.REFUND]: "warning",
+  [AUDIT_LOG_ACTION.RESEND_PURCHASE_CONFIRMATION]: "neutral",
+  [AUDIT_LOG_ACTION.REVOKE_LICENSE]: "destructive",
   [AUDIT_LOG_ACTION.SEND_NEWSLETTER]: "neutral",
   [AUDIT_LOG_ACTION.SET_ROLE]: "neutral",
   [AUDIT_LOG_ACTION.STOP_IMPERSONATING]: "neutral",

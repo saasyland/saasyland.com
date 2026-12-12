@@ -9,6 +9,7 @@ export const APP_STATEMENTS = {
   blog: ["read"],
   category: ["create", "read", "update", "delete"],
   course: ["create", "read", "update", "delete"],
+  license: ["assign", "resend", "revoke"],
   newsletter: ["read", "create", "send"],
   order: ["read", "update", "refund"],
   page: ["update"],

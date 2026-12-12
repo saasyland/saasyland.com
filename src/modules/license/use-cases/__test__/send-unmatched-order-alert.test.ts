@@ -67,7 +67,9 @@ describe("the unmatched order alert", () => {
     expect(alert.html).toContain(
       `href="https://${POLAR_DASHBOARD_HOSTS[env.POLAR_SERVER]}/dashboard/${POLAR_ORGANIZATION_SLUG}/sales/${ORDER_ID}"`,
     )
-    expect(alert.text).toContain("redeliver the order’s order.paid and benefit_grant.created webhook events in Polar")
+    expect(alert.text).toContain(
+      "open the order’s menu under Paid orders without a licence on the admin dashboard and choose Assign to account",
+    )
   })
 
   it("says so when the order carries no customer email or name", async () => {

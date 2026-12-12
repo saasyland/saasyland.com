@@ -32,6 +32,7 @@ Most modules contain only `<table>.schema.ts`, `.zod.ts`, `.constants.ts`, `.typ
 - `license/license.pricing.ts`: the price slots and the stamp the Worker writes into a page (`TIER_PRICE_SLOT`, `parseTierPrices`), their number formats, the opt-out cookie, and the regional bands the licence checkout charges (`PPP_TIERS`)
 - `license/license.rewrite.ts`: `rewriteTierPrices`, the document rewrite that writes the tier prices into every HTML page
 - `license/license.upgrade-price.ts`: `upgradePrice`, the higher tier's price less what the customer has paid for licences
+- `license/license.search.ts`: `holdsLicenseKey`, the condition that finds the account holding a whole licence key, which the admin's users search adds to `SEARCH_MATCHES` in `get-users.ts`
 - `license/license.refunds.ts`: `refundEligibility`, whether a purchase can be refunded now, from its consent and its first use: the first template download or the first paid lesson
 - `withdrawal/withdrawal.contracts.ts`: `matchContract` and `accountContract`, the active licence a withdrawal statement names and its refund terms at that moment
 - `video/video.files.ts`: the R2 object keys and the files that may be stored and served, with their media types

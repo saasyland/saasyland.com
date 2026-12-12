@@ -1,6 +1,6 @@
 ---
 title: "Licences"
-description: "Paiement Polar par-dessus le site pour les forfaits de licence avec consentement à la fourniture immédiate et prix régionaux en dollars entiers, mises à niveau vers un forfait supérieur moyennant la différence, webhooks qui accordent, mettent à niveau et révoquent les licences, e-mail de confirmation d’achat, alerte et liste d’administration pour une commande payée qui ne correspond à aucun compte, et écrans de licence du client."
+description: "Paiement Polar par-dessus le site pour les forfaits de licence avec consentement à la fourniture immédiate et prix régionaux en dollars entiers, mises à niveau vers un forfait supérieur moyennant la différence, webhooks qui accordent, mettent à niveau et révoquent les licences, e-mail de confirmation d’achat, alerte, liste d’administration et attribution d’une commande payée qui ne correspond à aucun compte, outils de licence de l’administration, et écrans de licence du client."
 metaTitle: "Licences : forfaits, paiement, mises à niveau"
 metaDescription: "Paiement Polar des forfaits avec prix régionaux et mises à niveau, webhooks qui accordent et révoquent les licences, et écrans de licence du client."
 ---
@@ -178,15 +178,39 @@ La fonctionnalité `license` ajoute `UnlicensedOrders` (`src/presentation/compon
 - ne sont le `polar_order_id` d’aucune licence ;
 - ne figurent pas dans `revoked_license_order`.
 
-Le panneau est un `DataGrid` (`useUnlicensedOrderColumns` dans `unlicensed-order-columns.tsx`) : chaque ligne affiche l’identifiant de la commande, qui ouvre la commande dans Polar dans un nouvel onglet, la date, l’identifiant du client Polar et le montant, converti depuis la plus petite unité de la devise, et la grille filtre par commande, jour, client et montant ; ses cases à cocher sélectionnent des commandes à exporter en CSV. Sans aucune commande de ce type, la grille indique à la place que chaque commande de licence payée a sa licence. La liste contient aussi une commande dont la livraison de `order.paid` n’a pas encore réussi, ainsi que la commande d’un compte supprimé, dont la licence a été supprimée avec lui.
+Le panneau est un `DataGrid` (`useUnlicensedOrderColumns` dans `unlicensed-order-columns.tsx`) : chaque ligne affiche l’identifiant de la commande, qui ouvre la commande dans Polar dans un nouvel onglet, la date, l’identifiant du client Polar et le montant, converti depuis la plus petite unité de la devise, et la grille filtre par commande, jour, client et montant ; ses cases à cocher sélectionnent des commandes à exporter en CSV. Sans aucune commande de ce type, la grille indique à la place que chaque commande de licence payée a sa licence. La liste contient aussi une commande dont la livraison de `order.paid` n’a pas encore réussi, ainsi que la commande d’un compte supprimé, dont la licence a été supprimée avec lui. Pour un rôle autorisé à attribuer des licences, chaque ligne se termine par un menu ⋯ qui attribue la commande à un compte ([Récupérer une commande](#recovering-an-order)).
 
 ### Récupérer une commande [#recovering-an-order]
 
-1. Trouvez le compte de l’acheteur dans la gestion des utilisateurs de l’administration, ou créez-le avec **Ajouter un utilisateur** et l’e-mail indiqué dans l’alerte (voir [Utilisateurs (admin)](/docs/features/users-admin)). L’identifiant du compte est la dernière partie de l’adresse de son profil, `/admin/users/<ID>`.
-2. Ouvrez la commande dans Polar depuis l’alerte ou la liste d’administration, puis son client, choisissez **Edit Customer** dans le menu du client, renseignez l’identifiant du compte dans **External ID** et choisissez **Save Customer**. Avec l’API, envoyez `external_id` dans `PATCH /v1/customers/{id}` avec un jeton qui dispose de `customers:write`. Polar conserve un identifiant externe une fois qu’il est défini et exige qu’il soit unique au sein de l’organisation : cela ne fonctionne donc que pour un client qui n’en a pas encore et dont le compte n’a aucun autre client Polar ; sinon, remboursez la commande depuis sa page dans l’administration ou dans Polar et demandez à l’acheteur d’acheter de nouveau en étant connecté.
-3. Dans les paramètres de webhooks de Polar, ouvrez les livraisons du point de terminaison, trouvez l’événement `order.paid` de la commande et choisissez **Redeliver**, puis faites de même pour son événement `benefit_grant.created`. `onOrderPaid` accorde la licence et envoie la confirmation d’achat à l’adresse du compte, et `onBenefitGrantCreated` enregistre la clé de licence ; un `benefit_grant.created` qui arrive en premier échoue tant que la licence n’existe pas, et Polar le renvoie. La commande quitte alors la liste d’administration.
+1. Trouvez le compte de l’acheteur dans la gestion des utilisateurs de l’administration, ou créez-le avec **Ajouter un utilisateur** et l’e-mail de l’alerte (voir [Utilisateurs (admin)](/docs/features/users-admin)).
+2. Dans le tableau de bord d’administration, ouvrez le menu ⋯ de la commande dans **Commandes payées sans licence**, choisissez **Attribuer à un compte**, trouvez le compte par nom ou e-mail et choisissez **Attribuer la licence**.
 
-Polar ne livre de nouveau un événement que tant qu’il en conserve le contenu, que le serveur de Polar archive au bout de 90 jours.
+Le menu est `UnlicensedOrderActions` (`custom/admin/license/assign-order-dialog.tsx`), affiché pour un rôle qui détient `license: ["assign"]` et `user: ["list"]` ; son champ de compte cherche avec `searchUsersQuery`. Il appelle `assignUnlicensedOrder` (`src/modules/license/use-cases/assign-unlicensed-order.ts`, `license: ["assign"]`, `withRateLimit` avec `RATE_LIMITS.SENSITIVE`), qui :
+
+1. lit la commande avec `polar.orders.get` et répond `NOT_FOUND` pour une commande inconnue ou d’un autre produit, et `CONFLICT` pour une commande qui n’est plus `paid` ;
+2. refuse avec `accountLicensed` (`LICENSE_ASSIGNMENT_REFUSAL`) quand le compte détient une licence active d’une autre commande, ou une licence d’une commande plus récente ;
+3. met l’ID du compte dans l’`external_id` du client Polar avec `polar.customers.update`, sauf s’il nomme déjà le compte. Polar garde un ID externe une fois défini et le veut unique dans l’organisation : pour un client lié à un autre compte, ou un compte qui a déjà un autre client Polar, il refuse, et l’action répond `customerLinked` : remboursez la commande et demandez à l’acheteur d’acheter à nouveau en étant connecté ;
+4. accorde la licence avec `grantLicense`, avec le consentement à la fourniture immédiate de la commande ; une commande dans `revoked_license_order` répond `CONFLICT` ;
+5. lit la clé que Polar a émise pour la commande parmi les attributions d’avantages du client avec `polar.benefitGrants.list` et l’enregistre avec `attachLicenseKey`, car Polar a accusé réception du `benefit_grant.created` de la commande sans compte et ne le renvoie pas. Une clé que Polar n’a pas encore émise arrive avec son `benefit_grant.created`, qui correspond maintenant au compte ;
+6. envoie la confirmation d’achat avec `sendPurchaseConfirmationEmail` ;
+7. enregistre **Licence attribuée** avec l’ID de la commande dans le [journal d’audit](/docs/features/users-admin#audit-log).
+
+La commande quitte ensuite la liste. Relancer l’action après un échec la termine, et la clé d’idempotence de la confirmation n’envoie qu’un seul e-mail. Le jeton a besoin de `customers:write` et de `benefits:read` ([Configurer Polar](/docs/getting-started/polar-setup)).
+
+## Outils de licence dans l’administration [#licence-tools-in-the-admin]
+
+Le support trouve et corrige une licence dans l’administration, sans le tableau de bord Polar ni l’emprunt d’identité :
+
+- **Par e-mail ou nom** : la recherche d’utilisateurs sur `/admin/users/all` et l’onglet des clients.
+- **Par commande** : la liste des commandes et la page de la commande, qui renvoient au compte ([Commandes et clients](/docs/features/orders)).
+- **Par clé** : la recherche d’utilisateurs trouve aussi une clé de licence entière avec `holdsLicenseKey` (`src/modules/license/license.search.ts`), l’élément de la licence dans `SEARCH_MATCHES` de `get-users.ts`. Une partie de clé ne trouve rien.
+
+Sous une licence active, `UserLicenseActions` (`custom/admin/users/user-license-actions.tsx`) ajoute deux boutons à la carte de licence du profil, pour un rôle qui détient `license: ["resend", "revoke"]` :
+
+- **Renvoyer la confirmation** appelle `resendPurchaseConfirmation` (`license: ["resend"]`), qui renvoie au compte la confirmation d’achat de la commande de la licence. Resend n’envoie qu’un e-mail par clé d’idempotence en 24 heures, il passe donc à `sendPurchaseConfirmationEmail` un nouveau jeton dans `delivery` au lieu de l’ID de la commande.
+- **Révoquer la licence** demande une confirmation dans un `AlertDialog` et appelle `revokeUserLicense` (`license: ["revoke"]`), qui révoque la clé avec `polar.licenseKeys.update` quand Polar l’a émise, marque la licence comme révoquée avec `revokeLicense` et envoie l’[avis de révocation](#refund-and-revocation-notices) avec `sendLicenseRevocationEmail`. L’[API de licence de la CLI](/docs/features/cli-licence-api) répond ensuite `licenseRevoked`. Rien n’est remboursé ; pour rembourser, remboursez la commande ([Commandes et clients](/docs/features/orders#refunds)).
+
+Les deux répondent `NOT_FOUND` sans licence active, passent par `withRateLimit` avec `RATE_LIMITS.SENSITIVE` et enregistrent **Confirmation renvoyée** ou **Licence révoquée** avec l’ID du compte dans le [journal d’audit](/docs/features/users-admin#audit-log). Seul `admin` détient la permission `license` ([Rôles et permissions](/docs/guides/roles-and-permissions)).
 
 ## Fonction de rétractation [#withdrawal-function]
 

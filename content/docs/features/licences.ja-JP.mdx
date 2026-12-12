@@ -1,6 +1,6 @@
 ---
 title: "ライセンスの販売"
-description: "ライセンスのプランを販売する、サイトに重ねて開く Polar の決済画面と即時提供への同意、ドル未満を切り捨てた地域価格、差額の支払いによる上位プランへのアップグレード、ライセンスを付与・アップグレード・取り消す Webhook、購入確認メール、どのアカウントにも対応しない支払い済み注文のアラートと管理画面の一覧、顧客のライセンス画面について説明します。"
+description: "ライセンスのプランを販売する、サイトに重ねて開く Polar の決済画面と即時提供への同意、ドル未満を切り捨てた地域価格、差額の支払いによる上位プランへのアップグレード、ライセンスを付与・アップグレード・取り消す Webhook、購入確認メール、どのアカウントにも対応しない支払い済み注文のアラート、管理画面の一覧とアカウントへの割り当て、管理画面のライセンスツール、顧客のライセンス画面について説明します。"
 metaTitle: "ライセンス：プラン、購入、アップグレード"
 metaDescription: "ライセンスのプランを販売する Polar の決済画面と地域価格、上位プランへのアップグレード、ライセンスの付与と取り消しを行う Webhook、顧客のライセンス画面。"
 ---
@@ -181,15 +181,39 @@ Polar は、単発購入の注文に対する支払いの異議申し立てが�
 - どのライセンスの `polar_order_id` でもないこと
 - `revoked_license_order` に含まれないこと
 
-パネルは `DataGrid`（`unlicensed-order-columns.tsx` の `useUnlicensedOrderColumns`）です。各行には、Polar の注文を新しいタブで開く注文 ID、日時、Polar の顧客 ID、補助単位から変換した金額が表示され、グリッドは注文、日付、顧客、金額で絞り込めます。チェックボックスで注文を選択して CSV にエクスポートできます。該当する注文がない場合、グリッドには、支払い済みのライセンス注文にはすべてライセンスがあることが表示されます。一覧には、`order.paid` の配信がまだ成功していない注文や、削除されたアカウントの注文（ライセンスもアカウントとともに削除されたもの）も含まれます。
+パネルは `DataGrid`（`unlicensed-order-columns.tsx` の `useUnlicensedOrderColumns`）です。各行には、Polar の注文を新しいタブで開く注文 ID、日時、Polar の顧客 ID、補助単位から変換した金額が表示され、グリッドは注文、日付、顧客、金額で絞り込めます。チェックボックスで注文を選択して CSV にエクスポートできます。該当する注文がない場合、グリッドには、支払い済みのライセンス注文にはすべてライセンスがあることが表示されます。一覧には、`order.paid` の配信がまだ成功していない注文や、削除されたアカウントの注文（ライセンスもアカウントとともに削除されたもの）も含まれます。 ライセンスを割り当てられるロールには、各行の末尾に注文をアカウントに割り当てる ⋯ メニューが表示されます（[注文の復旧](#recovering-an-order)）。
 
 ### 注文の復旧 [#recovering-an-order]
 
-1. 管理画面のユーザー管理で購入者のアカウントを探すか、**ユーザーを追加** で、アラートに記載されたメールアドレスのアカウントを作成します（[ユーザー（管理）](/docs/features/users-admin)を参照）。アカウントの ID は、プロフィールのアドレス `/admin/users/<ID>` の最後の部分です。
-2. アラートまたは管理画面の一覧から Polar で注文を開き、続いてその顧客を開きます。顧客のメニューで **Edit Customer** を選び、**External ID** にアカウントの ID を設定して **Save Customer** を選びます。API を使う場合は、`customers:write` を持つトークンで `PATCH /v1/customers/{id}` に `external_id` を送ります。Polar は外部 ID を一度設定すると保持し続け、組織内で一意であることを求めます。そのため、この方法が使えるのは、顧客に外部 ID がまだなく、アカウントに別の Polar の顧客がない場合だけです。それ以外の場合は、Polar で注文を返金し、ログインした状態でもう一度購入するよう購入者に依頼します。
-3. Polar の Webhook の設定でエンドポイントの配信履歴を開き、その注文の `order.paid` イベントを見つけて **Redeliver** を選びます。続いて、`benefit_grant.created` イベントでも同じ操作をします。`onOrderPaid` がライセンスを付与してアカウントのアドレスに購入確認メールを送り、`onBenefitGrantCreated` がライセンスキーを保存します。`benefit_grant.created` が先に届いた場合は、ライセンスができるまで失敗し、Polar が再試行します。その後、注文は管理画面の一覧から消えます。
+1. 管理画面のユーザー管理で購入者のアカウントを探すか、**ユーザーを追加** で、アラートに記載されたメールアドレスのアカウントを作成します（[ユーザー（管理）](/docs/features/users-admin)を参照）。
+2. 管理画面のダッシュボードの **ライセンスのない支払い済み注文** で注文の ⋯ メニューを開き、**アカウントに割り当てる** を選び、名前かメールアドレスでアカウントを探して **ライセンスを割り当てる** を選びます。
 
-Polar がイベントを再配信できるのは、そのイベントのペイロードを保持している間だけです。Polar のサーバーはペイロードを 90 日後にアーカイブします。
+このメニューは `UnlicensedOrderActions`（`custom/admin/license/assign-order-dialog.tsx`）で、`license: ["assign"]` と `user: ["list"]` を持つロールに表示されます。アカウントの欄は `searchUsersQuery` で検索します。メニューは `assignUnlicensedOrder`（`src/modules/license/use-cases/assign-unlicensed-order.ts`、`license: ["assign"]`、`withRateLimit` と `RATE_LIMITS.SENSITIVE`）を呼び出し、次の処理を行います。
+
+1. `polar.orders.get` で注文を読み、不明な注文や別の製品の注文には `NOT_FOUND`、`paid` ではなくなった注文には `CONFLICT` を返します。
+2. アカウントが別の注文の有効なライセンス、またはより新しい注文のライセンスを持っている場合は、`accountLicensed`（`LICENSE_ASSIGNMENT_REFUSAL`）で拒否します。
+3. Polar の顧客の `external_id` がまだそのアカウントを指していなければ、`polar.customers.update` でアカウントの ID に設定します。Polar は一度設定した外部 ID を変更せず、組織内で一意に保つため、別のアカウントに紐付いた顧客や、別の Polar 顧客を持つアカウントでは拒否し、このアクションは `customerLinked` を返します。その場合は注文を返金し、ログインした状態で購入し直すよう購入者に依頼します。
+4. 注文の即時提供への同意を付けて、`grantLicense` でライセンスを付与します。`revoked_license_order` にある注文には `CONFLICT` を返します。
+5. Polar がその注文に発行したキーを `polar.benefitGrants.list` で顧客の特典付与から読み取り、`attachLicenseKey` で保存します。Polar はアカウントのないまま注文の `benefit_grant.created` を受信済みとして扱い、再送しないためです。Polar がまだ発行していないキーは、今はアカウントに一致する `benefit_grant.created` で届きます。
+6. `sendPurchaseConfirmationEmail` で購入確認メールを送信します。
+7. 注文の ID とともに **ライセンスを割り当て** を[監査ログ](/docs/features/users-admin#audit-log)に記録します。
+
+成功すると注文は一覧から消えます。失敗後にもう一度実行すると割り当てが完了し、購入確認メールは冪等性キーにより 1 通だけ送信されます。トークンには `customers:write` と `benefits:read` が必要です（[Polar の設定](/docs/getting-started/polar-setup)）。
+
+## 管理画面のライセンスツール [#licence-tools-in-the-admin]
+
+サポートは、Polar のダッシュボードや代理ログインを使わずに、管理画面でライセンスを見つけて修正できます。
+
+- **メールアドレスまたは名前から**：`/admin/users/all` のユーザー検索と顧客タブ。
+- **注文から**：アカウントにリンクする注文一覧と注文ページ（[注文と顧客](/docs/features/orders)）。
+- **キーから**：ユーザー検索は、`get-users.ts` の `SEARCH_MATCHES` にあるライセンスの要素 `holdsLicenseKey`（`src/modules/license/license.search.ts`）で、ライセンスキー全体にも一致します。キーの一部では何も見つかりません。
+
+有効なライセンスでは、`UserLicenseActions`（`custom/admin/users/user-license-actions.tsx`）が、`license: ["resend", "revoke"]` を持つロールに向けてプロフィールのライセンスカードに 2 つのボタンを追加します。
+
+- **確認メールを再送** は `resendPurchaseConfirmation`（`license: ["resend"]`）を呼び出し、ライセンスの注文の購入確認メールをアカウントにもう一度送信します。Resend は冪等性キーごとに 24 時間以内は 1 通しか送らないため、注文の ID の代わりに新しいトークンを `delivery` として `sendPurchaseConfirmationEmail` に渡します。
+- **ライセンスを取り消す** は `AlertDialog` で確認してから `revokeUserLicense`（`license: ["revoke"]`）を呼び出します。Polar がキーを発行していれば `polar.licenseKeys.update` で取り消し、`revokeLicense` でライセンスを取り消し済みにし、`sendLicenseRevocationEmail` で[取り消しの通知](#refund-and-revocation-notices)を送信します。その後、[CLI ライセンス API](/docs/features/cli-licence-api) は `licenseRevoked` を返します。返金は行われません。返金するには注文を返金します（[注文と顧客](/docs/features/orders#refunds)）。
+
+どちらも有効なライセンスがなければ `NOT_FOUND` を返し、`withRateLimit` と `RATE_LIMITS.SENSITIVE` の下で動き、アカウントの ID とともに **確認メールを再送** または **ライセンスを取り消し** を[監査ログ](/docs/features/users-admin#audit-log)に記録します。`license` の権限を持つのは `admin` だけです（[ロールと権限](/docs/guides/roles-and-permissions)）。
 
 ## 撤回機能 [#withdrawal-function]
 

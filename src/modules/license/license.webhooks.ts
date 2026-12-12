@@ -8,9 +8,9 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { polar } from "~/src/integrations/polar/polar.config"
 import { POLAR_DISPUTE_STATUS, POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
 
-import { LICENSE_CHECKOUT_FIELD, LICENSE_STATUS, type LICENSE_WEBHOOK_EVENTS } from "~/src/modules/license/license.constants"
+import { LICENSE_STATUS, type LICENSE_WEBHOOK_EVENTS } from "~/src/modules/license/license.constants"
 import { upgradeOrigin } from "~/src/modules/license/license.upgrades"
-import { licenseTierForProduct } from "~/src/modules/license/license.utils"
+import { grantedLicenseKeyId, licenseTierForProduct, withdrawalConsentAt } from "~/src/modules/license/license.utils"
 import { attachLicenseKey } from "~/src/modules/license/use-cases/attach-license-key"
 import { grantLicense } from "~/src/modules/license/use-cases/grant-license"
 import { restoreLicense } from "~/src/modules/license/use-cases/restore-license"
@@ -58,15 +58,6 @@ interface BenefitGrantEvent {
 
 const externalIdSchema = zod.string().min(1)
 
-const withdrawalConsentSchema = zod
-  .object({
-    created_at: zod.string(),
-    custom_field_data: zod.object({ [LICENSE_CHECKOUT_FIELD.WITHDRAWAL_CONSENT]: zod.literal(true) }),
-  })
-  .transform(({ created_at: createdAt }) => new Date(createdAt))
-
-const licenseKeyGrantSchema = zod.object({ license_key_id: zod.string() })
-
 interface Account {
   readonly email: string
   readonly id: string
@@ -92,11 +83,6 @@ const findOrderAccount = async (customer: PolarCustomer, orderId: string): Promi
 
   return findAccount(current.customer)
 }
-
-const withdrawalConsentAt = (order: OrderEvent["data"]): Date | undefined => withdrawalConsentSchema.safeParse(order).data
-
-const grantedLicenseKeyId = ({ properties }: BenefitGrantEvent["data"]): string | undefined =>
-  licenseKeyGrantSchema.safeParse(properties).data?.license_key_id
 
 const listedDisputes = async (orderId: string): Promise<readonly models.Dispute[]> => {
   try {

@@ -131,7 +131,7 @@ export const ForgotPasswordForm = (): JSX.Element => {
 
       <Button
         aria-label={t("form.submit")}
-        className="h-11 w-full gap-2 px-5 text-body-sm font-semibold transition-[background-color,color,transform]"
+        className="h-11 w-full gap-2 px-5 text-body-sm font-semibold transition-[background-color,color,translate]"
         data-testid="forgot-password-form-submit-button"
         isPending={resetLink.isPending}
         type="submit"

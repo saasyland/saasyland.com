@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { CHECKOUT_OVERLAY_GRACE_MS, openCheckoutOverlay } from "~/src/lib/checkout-overlay"
 
@@ -102,20 +102,61 @@ describe("opening Polar's checkout over the page", () => {
     expect(overlayFrame()).toHaveAttribute("title", TITLE)
   })
 
-  it("makes the page behind the overlay inert while it is open and gives back only what it took", async () => {
+  it("hides the page behind the overlay from screen readers while it is open, without making it inert, and gives back only what it hid", async () => {
     const main = page()
-    const alreadyInert = Object.assign(document.createElement("aside"), { inert: true })
+    const alreadyHidden = document.createElement("aside")
+    alreadyHidden.setAttribute("aria-hidden", "false")
     const drawing = document.createElementNS("http://www.w3.org/2000/svg", "svg")
-    document.body.replaceChildren(...document.body.children, alreadyInert, drawing)
+    document.body.replaceChildren(...document.body.children, alreadyHidden, drawing)
 
     const { checkout } = await openOverlay()
 
-    expect(main.inert).toBe(true)
-    expect(overlayFrame()?.inert).toBeFalsy()
-    expect(drawing).not.toHaveProperty("inert")
+    expect(main).toHaveAttribute("aria-hidden", "true")
+    expect(drawing).toHaveAttribute("aria-hidden", "true")
+    expect(alreadyHidden).toHaveAttribute("aria-hidden", "false")
+    expect(overlayFrame()).not.toHaveAttribute("aria-hidden")
+    expect(document.querySelectorAll("[inert]")).toHaveLength(0)
     checkout.emit("close")
-    expect(main.inert).toBe(false)
-    expect(alreadyInert.inert).toBe(true)
+    expect(main).not.toHaveAttribute("aria-hidden")
+    expect(drawing).not.toHaveAttribute("aria-hidden")
+    expect(alreadyHidden).toHaveAttribute("aria-hidden", "false")
+  })
+
+  it("returns the focus to the frame when it moves to the page behind, until the checkout closes", async () => {
+    const main = page()
+    const button = main.querySelector("button")
+    const { checkout } = await openOverlay()
+
+    button?.focus()
+    expect(document.activeElement).toBe(overlayFrame())
+
+    checkout.emit("close")
+    button?.focus()
+    expect(document.activeElement).toBe(button)
+  })
+
+  it("leaves the focus alone when it moves into the frame", async () => {
+    await openOverlay()
+    const frame = overlayFrame()
+    assert(frame !== null)
+    const focus = vi.spyOn(frame, "focus")
+
+    frame.dispatchEvent(new FocusEvent("focusin", { bubbles: true }))
+
+    expect(focus).not.toHaveBeenCalled()
+  })
+
+  it("lifts the hiding and the focus guard when Polar reports the payment", async () => {
+    const main = page()
+    const button = main.querySelector("button")
+    const { checkout } = await openOverlay()
+
+    checkout.emit("confirmed")
+    checkout.emit("success")
+    button?.focus()
+
+    expect(main).not.toHaveAttribute("aria-hidden")
+    expect(document.activeElement).toBe(button)
   })
 })
 

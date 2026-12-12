@@ -161,7 +161,7 @@ export const AcceptInvitationForm = ({ email, token }: AcceptInvitationFormProps
       </form.Subscribe>
 
       <Button
-        className="h-11 w-full gap-2 px-5 text-body-sm font-semibold transition-[background-color,color,transform]"
+        className="h-11 w-full gap-2 px-5 text-body-sm font-semibold transition-[background-color,color,translate]"
         isPending={accept.isPending}
         type="submit"
       >

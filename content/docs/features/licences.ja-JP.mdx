@@ -36,7 +36,7 @@ metaDescription: "ライセンスのプランを販売する Polar の決済画�
 
 `openCheckoutOverlay`（`src/lib/checkout-overlay.ts`）は、購入者がいるページに、オーバーレイとして Polar の決済画面を表示します。`@polar-sh/checkout/embed` の `PolarEmbedCheckout` は決済が始まったときに初めてインポートするため、購入者がボタンを押す前に Polar のスクリプトを読み込むページはありません。ページがそれをエントリースクリプトとして、または静的インポートで読み込むと、`scripts/verify-build.ts` がビルドを失敗させます。`PolarEmbedCheckout.create` はサイトで解決済みのテーマで Polar のフレームをページに追加し、決済画面を読み込んだと Polar が伝えると、オーバーレイは次のように動作します。
 
-- `components.custom.checkout-button` の `overlay` でフレームに名前を付け、フォーカスをフレームの中に移して、ページのほかの部分を `inert` にします。これにより、キーボードとスクリーンリーダーは決済画面の中にとどまります。
+- `components.custom.checkout-button` の `overlay` でフレームに名前を付け、フォーカスをフレームの中に移し、ページのほかの部分に `aria-hidden` を設定して、フォーカスが背後のページに移るたびにフレームへ戻します。これにより、スマートフォン用メニューと同じく、キーボードとスクリーンリーダーは決済画面の中にとどまります。ページのすべての要素のスタイルを再計算させる `inert` は使いません（[パフォーマンス](/docs/conventions/performance#controls-work-before-the-page-hydrates)を参照）。
 - 支払い前の `close` では、決済画面を閉じてページを元に戻します。購入者は元の場所にとどまり、ボタンは再び押せる状態でフォーカスを受け取ります。
 - `success`、または Polar の `confirmed` の後の `close` では、Polar のスクリプトにリダイレクトさせずに決済画面を閉じ、`CheckoutButton` がページを再読み込みせずにその場で `/app?checkoutId=<id>&tier=<tier>` に移動します。これは、Polar の決済ページが戻る先と同じ成功 URL です（[支払い後](#after-payment)）。
 

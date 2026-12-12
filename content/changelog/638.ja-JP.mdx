@@ -1,0 +1,1 @@
+- 変更: Worker は 2026 年 12 月 1 日の互換性日付で動きます。この日付からは Node.js 互換性がデフォルトで有効なため `wrangler.jsonc` はフラグを設定しなくなり、受け取ったリクエストの `request.signal` は訪問者の接続が切れると中断されるため、TanStack Start と React は誰も受け取らないページのレンダリングをやめます。[Cloudflare Workers](/docs/integrations/cloudflare-workers)を参照してください。

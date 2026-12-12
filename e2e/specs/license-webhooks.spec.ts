@@ -101,7 +101,7 @@ test.describe("licence webhooks", () => {
   test("an order.paid whose customer has no account grants nothing and emails the owner the order and its tier", async ({ request }) => {
     const email = `guest.${crypto.randomUUID()}@example.test`
 
-    const orderId = await deliverGuestOrder(request, { email, name: "Guest Buyer", tier: LICENSE_TIER.AGENCY })
+    const { orderId } = await deliverGuestOrder(request, { email, name: "Guest Buyer", tier: LICENSE_TIER.AGENCY })
 
     const isAlert = ({ html, idempotencyKey }: { html: string; idempotencyKey: string }): boolean =>
       idempotencyKey.startsWith(`${LICENSE_EMAIL_PURPOSE.UNMATCHED_ORDER_ALERT}/`) && html.includes(orderId)

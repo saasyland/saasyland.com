@@ -79,5 +79,17 @@
       "sent": "Emailed {date}",
       "notSent": "Not sent"
     }
+  },
+  "actions": {
+    "resend": "Resend confirmation",
+    "resent": "The purchase confirmation went to {email} again.",
+    "revoke": "Revoke licence",
+    "revoked": "The licence was revoked, and an email told {email}.",
+    "revokeDialog": {
+      "title": "Revoke this licence?",
+      "description": "The {tier} licence ends now: its key stops working in the CLI on every machine, the paid lessons close, and the buyer gets an email saying the licence is no longer active. Nothing is refunded; to refund the buyer, refund the order instead.",
+      "cancel": "Keep licence",
+      "confirm": "Revoke licence"
+    }
   }
 }

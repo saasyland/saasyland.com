@@ -1,7 +1,7 @@
 {
   "unlicensedOrders": {
     "title": "Ordini pagati senza licenza",
-    "description": "Ordini di licenze che Polar segnala come pagati e che qui non hanno una licenza, di solito perché il cliente non corrisponde a nessun account. La pagina «Licenze» della documentazione spiega come recuperarne uno.",
+    "description": "Ordini di licenze che Polar segnala come pagati e che qui non hanno una licenza, di solito perché il cliente non corrisponde a nessun account. Assegna un ordine all’account che l’ha pagato dal menu dell’ordine.",
     "empty": "Ogni ordine di licenza pagato ha la sua licenza",
     "openInPolar": "Apri l’ordine {order} su Polar",
     "columns": {
@@ -9,6 +9,26 @@
       "date": "Data",
       "customer": "Cliente Polar",
       "amount": "Importo"
+    },
+    "assign": {
+      "menu": "Azioni per l’ordine {order}",
+      "open": "Assegna a un account",
+      "title": "Assegna l’ordine a un account",
+      "description": "Scegli l’account che ha pagato l’ordine {order}. Polar collega il suo cliente all’account, l’account riceve la licenza con la chiave emessa da Polar e la conferma d’acquisto va all’indirizzo dell’account.",
+      "account": "Account",
+      "placeholder": "Cerca per nome o email",
+      "hint": "Se l’acquirente non ha ancora un account, crealo prima con «Aggiungi utente» nella gestione degli utenti.",
+      "empty": "Nessun account corrisponde",
+      "cancel": "Annulla",
+      "confirm": "Assegna licenza",
+      "success": "{name} ora ha la licenza di questo ordine. La conferma d’acquisto è stata inviata a {email}.",
+      "refused": {
+        "accountLicensed": "Questo account ha già una licenza attiva, o una di un ordine più recente. Rimborsa invece uno degli ordini.",
+        "customerLinked": "Polar mantiene il cliente di questo ordine collegato a un altro account, o questo account collegato a un altro cliente Polar. Rimborsa l’ordine e chiedi all’acquirente di acquistare di nuovo dopo aver effettuato l’accesso."
+      },
+      "validations": {
+        "accountRequired": "Scegli l’account che ha pagato l’ordine."
+      }
     }
   },
   "licenses": {

@@ -132,14 +132,10 @@ export const LICENSE_TEST_WORKER = [
         return invalid("An email address, a name and a licence tier are required")
       }
       const { createGuestPolarOrder } = await import("../../src/platform/testing/mocks/polar")
-      const { signedPolarWebhook } = await import("../../src/platform/testing/lib/polar")
       const { POLAR_PRODUCT_IDS } = await import("../../src/modules/license/license.utils")
       const { email, name, tier } = purchase.data
       const order = createGuestPolarOrder({ email, name, productId: POLAR_PRODUCT_IDS[tier] })
-      return Response.json({
-        orderId: order.id,
-        orderPaid: signedPolarWebhook({ data: order, secret: env.POLAR_WEBHOOK_SECRET, type: LICENSE_WEBHOOK_EVENTS.onOrderPaid }),
-      })
+      return Response.json(await paidOrderWebhooks(order, env.POLAR_WEBHOOK_SECRET))
     },
   },
   {

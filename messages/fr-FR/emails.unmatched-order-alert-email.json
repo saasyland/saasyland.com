@@ -13,5 +13,5 @@
   },
   "notGiven": "Non renseigné",
   "open": "Ouvrir la commande dans Polar",
-  "recovery": "Pour accorder la licence, trouvez ou créez le compte de l’acheteur, donnez l’ID de ce compte comme ID externe du client Polar, puis renvoyez depuis Polar les événements de webhook order.paid et benefit_grant.created de la commande. Le tableau de bord d’administration affiche la commande tant qu’elle n’a pas de licence."
+  "recovery": "Pour accorder la licence, trouvez ou créez le compte de l’acheteur, puis, dans le tableau de bord d’administration, ouvrez le menu de la commande sous « Commandes payées sans licence » et choisissez « Attribuer à un compte ». Le tableau de bord affiche la commande tant qu’elle n’a pas de licence."
 }

@@ -13,5 +13,5 @@
   },
   "notGiven": "Nie podano",
   "open": "Otwórz zamówienie w Polarze",
-  "recovery": "Aby przyznać licencję, znajdź lub utwórz konto kupującego, ustaw ID tego konta jako zewnętrzne ID klienta w Polarze, a potem wyślij ponownie z Polara zdarzenia webhooka order.paid i benefit_grant.created tego zamówienia. Panel administracyjny pokazuje zamówienie, dopóki nie ma ono licencji."
+  "recovery": "Aby przyznać licencję, znajdź lub utwórz konto kupującego, a potem na pulpicie panelu administracyjnego otwórz menu zamówienia w sekcji „Opłacone zamówienia bez licencji” i wybierz „Przypisz do konta”. Pulpit pokazuje zamówienie, dopóki nie ma ono licencji."
 }

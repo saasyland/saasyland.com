@@ -32,6 +32,7 @@ metaDescription: "src/modules のすべてのモジュール。所有するデ�
 - `license/license.pricing.ts`：Worker がページに書き込む価格のスロットとスタンプ（`TIER_PRICE_SLOT`、`parseTierPrices`）、その数値の書式、適用を外すクッキー、ライセンスのチェックアウトが請求に使う地域の区分（`PPP_TIERS`）
 - `license/license.rewrite.ts`：すべての HTML ページにプランの価格を書き込むドキュメントの書き換え `rewriteTierPrices`
 - `license/license.upgrade-price.ts`：上位プランの価格から、顧客がライセンスに支払った額を差し引く `upgradePrice`
+- `license/license.search.ts`: `holdsLicenseKey`。ライセンスキー全体を持つアカウントを見つける条件で、管理画面のユーザー検索が `get-users.ts` の `SEARCH_MATCHES` に加えます
 - `license/license.refunds.ts`：同意と最初の使用（最初のテンプレートのダウンロードまたは最初の有料レッスン）から、購入を現時点で返金できるかどうかを求める `refundEligibility`
 - `withdrawal/withdrawal.contracts.ts`：撤回の意思表示が指定する有効なライセンスと、その時点での返金条件を求める `matchContract` と `accountContract`
 - `video/video.files.ts`：R2 のオブジェクトキーと、保存・配信できるファイルとそのメディアタイプ

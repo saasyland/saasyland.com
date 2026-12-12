@@ -16,6 +16,7 @@ export const APP_STATEMENTS = {
   blog: ["read"],
   category: ["create", "read", "update", "delete"],
   course: ["create", "read", "update", "delete"],
+  license: ["assign", "resend", "revoke"],
   newsletter: ["read", "create", "send"],
   order: ["read", "update", "refund"],
   page: ["update"],
@@ -41,7 +42,7 @@ export const ROLES = {
 }
 ```
 
-- `APP_STATEMENTS` enumera una declaración por recurso, por orden de recurso: `admin` y `settings` para la consola de administración y sus ajustes, `auditLog` para su [registro de auditoría](/docs/features/users-admin#audit-log), `blog` para la lista de entradas del blog, `newsletter` para los suscriptores y los números, `page` para la vista previa de la página de inicio que incrustará el diseñador de páginas cuando esté disponible, `product` para la página de productos, que lista el catálogo de Polar, y para el módulo de productos, `category` para los casos de uso del módulo de categorías, que ninguna pantalla usa, `course` y `video` para los cursos, y `order` para los pedidos.
+- `APP_STATEMENTS` enumera una declaración por recurso, por orden de recurso: `admin` y `settings` para la consola de administración y sus ajustes, `auditLog` para su [registro de auditoría](/docs/features/users-admin#audit-log), `blog` para la lista de entradas del blog, `newsletter` para los suscriptores y los números, `page` para la vista previa de la página de inicio que incrustará el diseñador de páginas cuando esté disponible, `product` para la página de productos, que lista el catálogo de Polar, y para el módulo de productos, `category` para los casos de uso del módulo de categorías, que ninguna pantalla usa, `course` y `video` para los cursos, y `order` para los pedidos. `license` cubre las [herramientas de licencias](/docs/features/licences#licence-tools-in-the-admin) de la consola de administración: asignar un pedido a una cuenta, reenviar una confirmación de compra y revocar una licencia.
 - `defaultStatements` de Better Auth añade los recursos `user` y `session` (como `user: ["list", "set-role", "ban", "impersonate", "delete"]` y `session: ["list", "revoke"]`).
 - A `admin` se le conceden todas las declaraciones y las declaraciones de administración de Better Auth. A `editor` se le conceden `admin`, `blog`, `category`, `course`, `newsletter`, `page` y `video`: un editor trabaja en el blog, los cursos y el boletín desde la consola de administración, abre la vista previa de la página de inicio y nunca llega a los usuarios, los pedidos, los productos ni el perfil de la empresa. A `customer`, el rol por defecto de los usuarios nuevos, no se le concede ninguna.
 - Una funcionalidad que un proyecto omite se lleva sus declaraciones: `scripts/features.ts` las nombra, como `APP_STATEMENTS.course`, y la regla de poda las borra del objeto ([Pruebas](/docs/conventions/testing#tests-follow-the-features)).

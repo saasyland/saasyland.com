@@ -119,8 +119,26 @@ export const LICENSE_MACHINES = {
 export const LICENSE_ACTIVATIONS_STALE_MS = 60_000
 
 export const LICENSE_MUTATION_KEYS = {
+  ASSIGN_ORDER: ["license", "assignUnlicensedOrder"],
   DEACTIVATE: ["license", "deactivateLicense"],
+  RESEND_CONFIRMATION: ["license", "resendPurchaseConfirmation"],
+  REVOKE: ["license", "revokeUserLicense"],
   START_CHECKOUT: ["license", "startCheckout"],
+} as const
+
+export const LICENSE_STAFF_RATE_LIMIT_KIND = {
+  ASSIGN_ORDER: "assign-unlicensed-order",
+  RESEND_CONFIRMATION: "resend-purchase-confirmation",
+  REVOKE: "revoke-user-license",
+} as const
+
+export const LICENSE_ASSIGNMENT_VALIDATION = {
+  ACCOUNT_REQUIRED: "accountRequired",
+} as const
+
+export const LICENSE_ASSIGNMENT_REFUSAL = {
+  ACCOUNT_LICENSED: "accountLicensed",
+  CUSTOMER_LINKED: "customerLinked",
 } as const
 
 export const LICENSE_EMAIL_PURPOSE = {

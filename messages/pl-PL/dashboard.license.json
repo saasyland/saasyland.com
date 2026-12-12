@@ -1,7 +1,7 @@
 {
   "unlicensedOrders": {
     "title": "Opłacone zamówienia bez licencji",
-    "description": "Zamówienia licencji, które Polar oznaczył jako opłacone, a które nie mają tu licencji – zwykle dlatego, że klient nie pasuje do żadnego konta. Strona „Licencje” w dokumentacji opisuje, jak odzyskać licencję.",
+    "description": "Zamówienia licencji, które Polar oznaczył jako opłacone, a które nie mają tu licencji – zwykle dlatego, że klient nie pasuje do żadnego konta. Przypisz zamówienie do konta, które za nie zapłaciło, z menu zamówienia.",
     "empty": "Każde opłacone zamówienie licencji ma swoją licencję",
     "openInPolar": "Otwórz zamówienie {order} w Polarze",
     "columns": {
@@ -9,6 +9,26 @@
       "date": "Data",
       "customer": "Klient w Polarze",
       "amount": "Kwota"
+    },
+    "assign": {
+      "menu": "Działania dla zamówienia {order}",
+      "open": "Przypisz do konta",
+      "title": "Przypisz zamówienie do konta",
+      "description": "Wybierz konto, które zapłaciło za zamówienie {order}. Polar powiąże swojego klienta z tym kontem, konto otrzyma licencję z kluczem licencyjnym wydanym przez Polar, a potwierdzenie zakupu trafi na adres e-mail konta.",
+      "account": "Konto",
+      "placeholder": "Szukaj po nazwie lub adresie e-mail",
+      "hint": "Jeśli kupujący nie ma jeszcze konta, najpierw utwórz je przyciskiem „Dodaj użytkownika” w sekcji Użytkownicy.",
+      "empty": "Żadne konto nie pasuje",
+      "cancel": "Anuluj",
+      "confirm": "Przypisz licencję",
+      "success": "{name} ma teraz licencję z tego zamówienia. Potwierdzenie zakupu wysłano na adres {email}.",
+      "refused": {
+        "accountLicensed": "To konto ma już aktywną licencję albo licencję z nowszego zamówienia. Zamiast tego zwróć pieniądze za jedno z zamówień.",
+        "customerLinked": "W Polarze klient z tego zamówienia pozostaje powiązany z innym kontem albo to konto z innym klientem. Zwróć pieniądze za zamówienie i poproś kupującego o ponowny zakup po zalogowaniu."
+      },
+      "validations": {
+        "accountRequired": "Wybierz konto, które zapłaciło za zamówienie."
+      }
     }
   },
   "licenses": {

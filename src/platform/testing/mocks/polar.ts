@@ -29,6 +29,7 @@ import {
 } from "~/src/platform/testing/mocks/polar-disputes"
 import {
   type Endpoint,
+  MAX_PAGE_SIZE,
   type RequestSchema,
   found,
   invalid,
@@ -73,7 +74,9 @@ const CHECKOUT_LIFETIME_MS = 3_600_000
 const CUSTOMER_SESSION_LIFETIME_MS = 3_600_000
 
 export const POLAR_API = {
+  BENEFIT_GRANTS: "/v1/benefit-grants/",
   CHECKOUTS: "/v1/checkouts/",
+  CUSTOMER: "/v1/customers/:id",
   CUSTOMER_SESSIONS: "/v1/customer-sessions/",
   ...POLAR_DISCOUNTS_API,
   ...POLAR_DISPUTES_API,
@@ -398,6 +401,16 @@ const customerSessionCreateSchema = zod.strictObject({
   return_url: zod.url().nullable().optional(),
 } satisfies RequestSchema<models.CustomerSessionCustomerExternalIDCreate>)
 
+const customerUpdateSchema = zod.strictObject({ external_id: zod.string().min(1) } satisfies RequestSchema<models.CustomerUpdate>)
+
+const benefitGrantsQuerySchema = zod.strictObject({
+  customer_id: zod.string().min(1),
+  is_granted: zod.literal("true"),
+  limit: zod.coerce.number().int().min(1).max(MAX_PAGE_SIZE),
+  page: zod.coerce.number().int().min(1),
+  sorting: zod.literal("-created_at"),
+})
+
 const licenseKeyDeactivateSchema = zod.strictObject({
   activation_id: zod.uuid(),
   key: zod.string().min(1),
@@ -596,6 +609,40 @@ const createRefund = async (request: Request) => {
 
 export const polarInvoiceUrl = (orderId: string): string => `${polarCheckoutOrigin(env.POLAR_SERVER)}/invoices/${orderId}.pdf`
 
+const updateCustomer = async (request: Request, match: URLPatternResult) => {
+  const body = customerUpdateSchema.safeParse(await request.json())
+  if (!body.success) {
+    return invalid("body", zod.prettifyError(body.error))
+  }
+  const customer = customers.get(resourceId(match))
+  if (customer === undefined) {
+    return notFound()
+  }
+  const { external_id: externalId } = body.data
+  if (typeof customer.external_id === "string" && customer.external_id !== externalId) {
+    return invalid("body.external_id", "Customer external ID cannot be updated.")
+  }
+  if ([...customers.values()].some(({ external_id: taken, id }) => taken === externalId && id !== customer.id)) {
+    return invalid("body.external_id", "A customer with this external ID already exists.")
+  }
+  return respond(HTTP_STATUS.OK, saveCustomer({ ...customer, external_id: externalId }))
+}
+
+const listBenefitGrants = (request: Request) => {
+  const query = benefitGrantsQuerySchema.safeParse(Object.fromEntries(new URL(request.url).searchParams))
+  if (!query.success) {
+    return invalid("query", zod.prettifyError(query.error))
+  }
+  const { customer_id: customerId, limit, page } = query.data
+  const items = [...licenseKeyGrants.values()]
+    .filter((grant) => grant.customer_id === customerId && grant.is_granted)
+    .toSorted((first, second) => second.created_at.localeCompare(first.created_at))
+  return respond(HTTP_STATUS.OK, {
+    items: items.slice((page - 1) * limit, page * limit),
+    pagination: { max_page: Math.max(1, Math.ceil(items.length / limit)), total_count: items.length },
+  })
+}
+
 const readInvoice = (_request: Request, match: URLPatternResult): Response => {
   const orderId = resourceId(match)
   const order = orders.get(orderId)
@@ -622,6 +669,18 @@ const readOrder = (_request: Request, match: URLPatternResult): Response => {
 }
 
 const ENDPOINTS: readonly Endpoint[] = [
+  {
+    method: "GET",
+    pattern: new URLPattern({ pathname: POLAR_API.BENEFIT_GRANTS }),
+    respond: listBenefitGrants,
+    scope: POLAR_SCOPE.BENEFITS,
+  },
+  {
+    method: "PATCH",
+    pattern: new URLPattern({ pathname: POLAR_API.CUSTOMER }),
+    respond: updateCustomer,
+    scope: POLAR_SCOPE.CUSTOMERS_WRITE,
+  },
   { method: "POST", pattern: new URLPattern({ pathname: POLAR_API.CHECKOUTS }), respond: createCheckout, scope: POLAR_SCOPE.CHECKOUTS },
   {
     method: "POST",

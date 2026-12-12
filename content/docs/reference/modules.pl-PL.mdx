@@ -32,6 +32,7 @@ Większość modułów zawiera tylko `<table>.schema.ts`, `.zod.ts`, `.constants
 - `license/license.pricing.ts`: miejsca na ceny i znacznik z cenami, które Worker wpisuje w stronę (`TIER_PRICE_SLOT`, `parseTierPrices`), ich formaty liczb, cookie rezygnacji oraz przedziały regionalne, według których nalicza cenę płatność za licencję (`PPP_TIERS`)
 - `license/license.rewrite.ts`: `rewriteTierPrices`, przekształcenie dokumentu, które wpisuje ceny pakietów w każdą stronę HTML
 - `license/license.upgrade-price.ts`: `upgradePrice`, cena wyższego pakietu pomniejszona o to, co klient zapłacił za licencje
+- `license/license.search.ts`: `holdsLicenseKey`, warunek, który znajduje konto z całym kluczem licencyjnym i który wyszukiwanie użytkowników w panelu administracyjnym dodaje do `SEARCH_MATCHES` w `get-users.ts`
 - `license/license.refunds.ts`: `refundEligibility`, czy zakup można teraz zwrócić, na podstawie zgody i pierwszego użycia: pierwszego pobrania szablonów lub pierwszej płatnej lekcji
 - `withdrawal/withdrawal.contracts.ts`: `matchContract` i `accountContract`, aktywna licencja wskazana w oświadczeniu o odstąpieniu od umowy i jej warunki zwrotu w danej chwili
 - `video/video.files.ts`: klucze obiektów R2 oraz pliki, które wolno przechowywać i serwować, wraz z ich typami MIME

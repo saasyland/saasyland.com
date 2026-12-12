@@ -1,8 +1,8 @@
 {
   "title": "Registro di controllo",
-  "description": "Chi ha bloccato, sbloccato o eliminato un account, ne ha cambiato il ruolo o vi ha effettuato l’accesso come utente, chi ha rimborsato un ordine o inviato un numero della newsletter, e quando. Un account eliminato compare con il suo ID.",
+  "description": "Chi ha bloccato, sbloccato o eliminato un account, ne ha cambiato il ruolo o vi ha effettuato l’accesso come utente, chi ha rimborsato un ordine, inviato un numero della newsletter, assegnato o revocato una licenza o inviato di nuovo la sua conferma, e quando. Un account eliminato compare con il suo ID.",
   "empty": "Ancora nessuna registrazione",
-  "emptyDescription": "Blocchi, cambi di ruolo, accessi come utente, eliminazioni di account, rimborsi e invii della newsletter compaiono qui non appena avvengono.",
+  "emptyDescription": "Blocchi, cambi di ruolo, accessi come utente, eliminazioni di account, rimborsi, invii della newsletter e modifiche alle licenze compaiono qui non appena avvengono.",
   "search": "Cerca per account, ID o motivo del blocco",
   "table": {
     "headers": {
@@ -29,7 +29,10 @@
     "stop-impersonating": "Accesso come utente terminato",
     "delete": "Account eliminato",
     "refund": "Ordine rimborsato",
-    "send-newsletter": "Newsletter inviata"
+    "send-newsletter": "Newsletter inviata",
+    "assign-licence": "Licenza assegnata",
+    "resend-purchase-confirmation": "Conferma inviata di nuovo",
+    "revoke-licence": "Licenza revocata"
   },
   "details": {
     "noReason": "Nessun motivo indicato",

@@ -1,6 +1,6 @@
 ---
 title: "Licences"
-description: "Polar's checkout over the site for the licence tiers with consent to immediate supply and whole-dollar regional prices, upgrades to a higher tier for the difference, the webhooks that grant, upgrade and revoke licences, the purchase confirmation email, the alert and admin list for a paid order that matches no account, and the customer's licence screens."
+description: "Polar's checkout over the site for the licence tiers with consent to immediate supply and whole-dollar regional prices, upgrades to a higher tier for the difference, the webhooks that grant, upgrade and revoke licences, the purchase confirmation email, the alert, admin list and assignment of a paid order that matches no account, the admin's licence tools, and the customer's licence screens."
 metaTitle: "Licences: tiers, checkout, upgrades, webhooks"
 metaDescription: "Polar checkout for the licence tiers with regional prices and upgrades, the webhooks that grant and revoke licences, and the customer's licence screens."
 ---
@@ -178,15 +178,39 @@ The `license` feature adds `UnlicensedOrders` (`src/presentation/components/cust
 - are the `polar_order_id` of no licence;
 - are not in `revoked_license_order`.
 
-The panel is a `DataGrid` (`useUnlicensedOrderColumns` in `unlicensed-order-columns.tsx`): each row shows the order ID, which opens the order in Polar in a new tab, the date, the Polar customer ID and the amount, converted from minor units, and the grid filters by order, day, customer and amount; its checkboxes select orders to export as CSV. Without such an order its empty state says that every paid licence order has its licence. The list also holds an order whose `order.paid` delivery has not succeeded yet, and the order of an account that was deleted, whose licence was deleted with it.
+The panel is a `DataGrid` (`useUnlicensedOrderColumns` in `unlicensed-order-columns.tsx`): each row shows the order ID, which opens the order in Polar in a new tab, the date, the Polar customer ID and the amount, converted from minor units, and the grid filters by order, day, customer and amount; its checkboxes select orders to export as CSV. Without such an order its empty state says that every paid licence order has its licence. The list also holds an order whose `order.paid` delivery has not succeeded yet, and the order of an account that was deleted, whose licence was deleted with it. For a role that may assign licences, each row ends with a ⋯ menu that assigns the order to an account ([Recovering an order](#recovering-an-order)).
 
 ### Recovering an order
 
-1. Find the buyer's account in the admin's user management, or create it with **Add user** and the email from the alert (see [Users (admin)](/docs/features/users-admin)). The account's ID is the last part of its profile's address, `/admin/users/<ID>`.
-2. Open the order in Polar from the alert or the admin list, then its customer, choose **Edit Customer** in the customer's menu, set **External ID** to the account's ID and choose **Save Customer**. With the API, send `external_id` in `PATCH /v1/customers/{id}` with a token that has `customers:write`. Polar keeps an external ID once it is set and requires it to be unique within the organisation, so this works only for a customer without one whose account has no other Polar customer; otherwise refund the order in Polar and ask the buyer to buy again while signed in.
-3. In Polar's webhook settings, open the endpoint's deliveries, find the order's `order.paid` event and choose **Redeliver**, then do the same for its `benefit_grant.created` event. `onOrderPaid` grants the licence and sends the purchase confirmation to the account's address, and `onBenefitGrantCreated` stores the licence key; a `benefit_grant.created` that arrives first fails until the licence exists, and Polar retries it. The order then leaves the admin list.
+1. Find the buyer's account in the admin's user management, or create it with **Add user** and the email from the alert (see [Users (admin)](/docs/features/users-admin)).
+2. On the admin dashboard, open the order's ⋯ menu in **Paid orders without a licence**, choose **Assign to account**, find the account by name or email and choose **Assign licence**.
 
-Polar redelivers an event only while it keeps the event's payload, which Polar's server archives after 90 days.
+The menu is `UnlicensedOrderActions` (`custom/admin/license/assign-order-dialog.tsx`), shown to a role that holds `license: ["assign"]` and `user: ["list"]`; its account field searches with `searchUsersQuery`. It calls `assignUnlicensedOrder` (`src/modules/license/use-cases/assign-unlicensed-order.ts`, `license: ["assign"]`, `withRateLimit` with `RATE_LIMITS.SENSITIVE`), which:
+
+1. reads the order with `polar.orders.get`, and answers `NOT_FOUND` for an unknown order or one for another product and `CONFLICT` for an order that is no longer `paid`;
+2. refuses with `accountLicensed` (`LICENSE_ASSIGNMENT_REFUSAL`) when the account holds an active licence from another order, or one from a newer order;
+3. sets the Polar customer's `external_id` to the account's ID with `polar.customers.update`, unless it already names the account. Polar keeps an external ID once it is set and keeps it unique within the organisation, so for a customer linked to another account, or an account that has another Polar customer, it refuses and the action answers `customerLinked`: refund the order and ask the buyer to buy again while signed in;
+4. grants the licence with `grantLicense`, with the consent to immediate delivery from the order; an order in `revoked_license_order` answers `CONFLICT`;
+5. reads the key Polar issued for the order from the customer's benefit grants with `polar.benefitGrants.list` and stores it with `attachLicenseKey`, because Polar acknowledged the order's `benefit_grant.created` without an account and does not send it again. A key Polar has not issued yet arrives with its `benefit_grant.created`, which now matches the account;
+6. sends the purchase confirmation with `sendPurchaseConfirmationEmail`;
+7. records **Licence assigned** with the order's ID in the [audit log](/docs/features/users-admin#audit-log).
+
+On success the order leaves the list. Running the action again after a failure finishes it, and the confirmation's idempotency key sends one email. The token needs `customers:write` and `benefits:read` ([Polar setup](/docs/getting-started/polar-setup)).
+
+## Licence tools in the admin
+
+Support finds and fixes a licence in the admin console, without the Polar dashboard or impersonation:
+
+- **By email or name**: the users search on `/admin/users/all` and the customers tab.
+- **By order**: the orders list and the order page, which link the account ([Orders and customers](/docs/features/orders)).
+- **By key**: the users search also matches a whole licence key with `holdsLicenseKey` (`src/modules/license/license.search.ts`), the licence's element of `SEARCH_MATCHES` in `get-users.ts`. Part of a key matches nothing.
+
+Under an active licence, `UserLicenseActions` (`custom/admin/users/user-license-actions.tsx`) adds two buttons to the licence card of the profile, for a role that holds `license: ["resend", "revoke"]`:
+
+- **Resend confirmation** calls `resendPurchaseConfirmation` (`license: ["resend"]`), which sends the purchase confirmation of the licence's order to the account again. Resend sends one email per idempotency key within 24 hours, so it passes `sendPurchaseConfirmationEmail` a new `delivery` token instead of the order ID.
+- **Revoke licence** asks for confirmation in an `AlertDialog` and calls `revokeUserLicense` (`license: ["revoke"]`), which revokes the key with `polar.licenseKeys.update` when Polar has issued one, marks the licence revoked with `revokeLicense` and sends the [revocation notice](#refund-and-revocation-notices) with `sendLicenseRevocationEmail`. The [CLI licence API](/docs/features/cli-licence-api) then answers `licenseRevoked`. Nothing is refunded; to refund, refund the order ([Orders and customers](/docs/features/orders#refunds)).
+
+Both answer `NOT_FOUND` without an active licence, run under `withRateLimit` with `RATE_LIMITS.SENSITIVE` and record **Confirmation resent** or **Licence revoked** with the account's ID in the [audit log](/docs/features/users-admin#audit-log). Only `admin` holds the `license` statement ([Roles and permissions](/docs/guides/roles-and-permissions)).
 
 ## Withdrawal function
 

@@ -13,5 +13,5 @@
   },
   "notGiven": "Non indicato",
   "open": "Apri l’ordine in Polar",
-  "recovery": "Per assegnare la licenza, trova o crea l’account dell’acquirente, imposta l’ID di quell’account come ID esterno del cliente Polar, poi invia di nuovo da Polar gli eventi webhook order.paid e benefit_grant.created dell’ordine. La dashboard della console di amministrazione elenca l’ordine finché non ha una licenza."
+  "recovery": "Per assegnare la licenza, trova o crea l’account dell’acquirente, poi nella dashboard della console di amministrazione apri il menu dell’ordine in «Ordini pagati senza licenza» e scegli «Assegna a un account». La dashboard elenca l’ordine finché non ha una licenza."
 }

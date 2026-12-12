@@ -15,6 +15,7 @@ export const APP_STATEMENTS = {
   blog: ["read"],
   category: ["create", "read", "update", "delete"],
   course: ["create", "read", "update", "delete"],
+  license: ["assign", "resend", "revoke"],
   newsletter: ["read", "create", "send"],
   order: ["read", "update", "refund"],
   page: ["update"],
@@ -40,7 +41,7 @@ export const ROLES = {
 }
 ```
 
-- `APP_STATEMENTS` liste une déclaration par ressource, triées par ressource : `admin` et `settings` pour la console d’administration et ses paramètres, `auditLog` pour son [journal d’audit](/docs/features/users-admin#audit-log), `blog` pour la liste des articles du blog, `newsletter` pour les abonnés et les numéros, `page` pour l’aperçu de la page d’accueil qu’intégrera le concepteur de pages une fois livré, `product` pour la page des produits, qui liste le catalogue Polar, et pour le module des produits, `category` pour les cas d’usage du module des catégories, qu’aucun écran n’utilise, `course` et `video` pour les cours, et `order` pour les commandes.
+- `APP_STATEMENTS` liste une déclaration par ressource, triées par ressource : `admin` et `settings` pour la console d’administration et ses paramètres, `auditLog` pour son [journal d’audit](/docs/features/users-admin#audit-log), `blog` pour la liste des articles du blog, `newsletter` pour les abonnés et les numéros, `page` pour l’aperçu de la page d’accueil qu’intégrera le concepteur de pages une fois livré, `product` pour la page des produits, qui liste le catalogue Polar, et pour le module des produits, `category` pour les cas d’usage du module des catégories, qu’aucun écran n’utilise, `course` et `video` pour les cours, et `order` pour les commandes. `license` couvre les [outils de licence](/docs/features/licences#licence-tools-in-the-admin) de l’administration : attribuer une commande à un compte, renvoyer une confirmation d’achat et révoquer une licence.
 - Les `defaultStatements` de Better Auth ajoutent les ressources `user` et `session` (par exemple `user: ["list", "set-role", "ban", "impersonate", "delete"]` et `session: ["list", "revoke"]`).
 - `admin` reçoit toutes les déclarations ainsi que les déclarations d’administration de Better Auth. `editor` reçoit `admin`, `blog`, `category`, `course`, `newsletter`, `page` et `video` : un éditeur travaille sur le blog, les cours et la newsletter dans la console d’administration, ouvre l’aperçu de la page d’accueil et n’accède jamais aux utilisateurs, aux commandes, aux produits ni au profil de l’entreprise. `customer`, le rôle par défaut des nouveaux utilisateurs, n’en reçoit aucune.
 - Une fonctionnalité qu’un projet omet emporte ses déclarations avec elle : `scripts/features.ts` les nomme, comme `APP_STATEMENTS.course`, et la règle d’élagage les supprime de l’objet ([Tests](/docs/conventions/testing#tests-follow-the-features)).

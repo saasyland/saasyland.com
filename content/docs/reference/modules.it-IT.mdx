@@ -32,6 +32,7 @@ La maggior parte dei moduli contiene solo `<table>.schema.ts`, `.zod.ts`, `.cons
 - `license/license.pricing.ts`: gli slot dei prezzi e il timbro che il Worker scrive in una pagina (`TIER_PRICE_SLOT`, `parseTierPrices`), i loro formati numerici, il cookie di rinuncia e le fasce regionali che addebita il checkout delle licenze (`PPP_TIERS`)
 - `license/license.rewrite.ts`: `rewriteTierPrices`, la riscrittura dei documenti che scrive i prezzi dei piani in ogni pagina HTML
 - `license/license.upgrade-price.ts`: `upgradePrice`, il prezzo del piano superiore meno quanto il cliente ha pagato per le licenze
+- `license/license.search.ts`: `holdsLicenseKey`, la condizione che trova l’account con una chiave di licenza intera, che la ricerca degli utenti della console di amministrazione aggiunge a `SEARCH_MATCHES` in `get-users.ts`
 - `license/license.refunds.ts`: `refundEligibility`, se un acquisto può essere rimborsato ora, in base al consenso e al primo utilizzo: il primo download dei template o la prima lezione a pagamento
 - `withdrawal/withdrawal.contracts.ts`: `matchContract` e `accountContract`, la licenza attiva indicata da una dichiarazione di recesso e le sue condizioni di rimborso in quel momento
 - `video/video.files.ts`: le chiavi degli oggetti R2 e i file che possono essere memorizzati e serviti, con i relativi media type

@@ -5,7 +5,7 @@ import { deLocalizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
 import { DEFAULT_PAGE_SIZE } from "~/src/modules/_core/utils/pagination"
 import { MIN_FIELD_LENGTH, idField, localeField } from "~/src/modules/_core/utils/zod-fields"
-import { LICENSE_TIER, LICENSE_TIERS } from "~/src/modules/license/license.constants"
+import { LICENSE_ASSIGNMENT_VALIDATION, LICENSE_TIER, LICENSE_TIERS } from "~/src/modules/license/license.constants"
 
 import { searchParam } from "~/src/lib/search-params"
 
@@ -27,6 +27,15 @@ const getUserLicense = zod.object({
   userId: idField,
 })
 
+const assignUnlicensedOrder = zod.object({
+  orderId: idField,
+  userId: zod.string().min(MIN_FIELD_LENGTH, { message: LICENSE_ASSIGNMENT_VALIDATION.ACCOUNT_REQUIRED }),
+})
+
+const resendPurchaseConfirmation = getUserLicense
+
+const revokeUserLicense = getUserLicense
+
 const getUserActivations = zod.object({
   userIds: zod.array(idField).min(MIN_FIELD_LENGTH).max(DEFAULT_PAGE_SIZE),
 })
@@ -36,10 +45,13 @@ const getUpgradePrice = zod.object({
 })
 
 export const licenseZodSchemas = {
+  assignUnlicensedOrder,
   deactivateLicense,
   getUpgradePrice,
   getUserActivations,
   getUserLicense,
+  resendPurchaseConfirmation,
+  revokeUserLicense,
   startCheckout,
 }
 

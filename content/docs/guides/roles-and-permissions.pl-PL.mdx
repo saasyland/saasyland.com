@@ -14,6 +14,7 @@ export const APP_STATEMENTS = {
   blog: ["read"],
   category: ["create", "read", "update", "delete"],
   course: ["create", "read", "update", "delete"],
+  license: ["assign", "resend", "revoke"],
   newsletter: ["read", "create", "send"],
   order: ["read", "update", "refund"],
   page: ["update"],
@@ -39,7 +40,7 @@ export const ROLES = {
 }
 ```
 
-- `APP_STATEMENTS` zawiera po jednej deklaracji na zasób, posortowane według zasobu: `admin` i `settings` dla panelu administracyjnego i jego ustawień, `auditLog` dla jego [dziennika audytu](/docs/features/users-admin#audit-log), `blog` dla listy wpisów na blogu, `newsletter` dla subskrybentów i numerów, `page` dla podglądu strony głównej, który osadzi kreator stron, gdy będzie gotowy, `product` dla strony produktów, która wyświetla katalog Polar, i dla modułu produktów, `category` dla przypadków użycia modułu kategorii, z których nie korzysta żaden ekran, `course` i `video` dla kursów oraz `order` dla zamówień.
+- `APP_STATEMENTS` zawiera po jednej deklaracji na zasób, posortowane według zasobu: `admin` i `settings` dla panelu administracyjnego i jego ustawień, `auditLog` dla jego [dziennika audytu](/docs/features/users-admin#audit-log), `blog` dla listy wpisów na blogu, `newsletter` dla subskrybentów i numerów, `page` dla podglądu strony głównej, który osadzi kreator stron, gdy będzie gotowy, `product` dla strony produktów, która wyświetla katalog Polar, i dla modułu produktów, `category` dla przypadków użycia modułu kategorii, z których nie korzysta żaden ekran, `course` i `video` dla kursów oraz `order` dla zamówień. `license` obejmuje [narzędzia licencji](/docs/features/licences#licence-tools-in-the-admin) w panelu administracyjnym: przypisanie zamówienia do konta, ponowne wysłanie potwierdzenia zakupu i unieważnienie licencji.
 - `defaultStatements` z Better Auth dodają zasoby `user` i `session` (np. `user: ["list", "set-role", "ban", "impersonate", "delete"]` oraz `session: ["list", "revoke"]`).
 - Rola `admin` otrzymuje każdą deklarację oraz administracyjne uprawnienia Better Auth. Rola `editor` otrzymuje `admin`, `blog`, `category`, `course`, `newsletter`, `page` i `video`: redaktor zajmuje się w panelu administracyjnym blogiem, kursami i newsletterem, otwiera podgląd strony głównej, ale nigdy nie trafia do użytkowników, zamówień, produktów ani profilu firmy. `customer`, domyślna rola nowych użytkowników, nie otrzymuje żadnego.
 - Funkcja aplikacji, którą projekt pomija, zabiera ze sobą swoje uprawnienia: wskazuje je `scripts/features.ts`, na przykład `APP_STATEMENTS.course`, a reguła czyszczenia usuwa je z obiektu ([Testy](/docs/conventions/testing#tests-follow-the-features)).

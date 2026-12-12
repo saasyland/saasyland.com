@@ -600,6 +600,59 @@ export const LICENSE_FLOWS = [
     tests: [{ spec: "license.spec.ts", title: "admin finds a paid licence order without a licence on the dashboard, linked to the order in Polar" }],
   },
   {
+    feature: FLOW_FEATURE.ADMIN_PAYMENTS,
+    id: "admin-assign-unlicensed-order",
+    outcome:
+      "The admin assigns a paid licence order that matches no account to an existing account from the dashboard: Polar's customer is linked to the account, the account holds the licence with the key Polar issued, the buyer gets the purchase confirmation, the order leaves the list and the audit log names the admin and the order",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "admin-licence-tools.spec.ts",
+        title:
+          "the admin assigns a paid order that matches no account to the buyer's account: the key Polar issued works in the CLI, the buyer gets the purchase confirmation and the audit log names the admin and the order",
+      },
+    ],
+  },
+  {
+    feature: FLOW_FEATURE.ADMIN_USERS,
+    id: "admin-find-licence-key",
+    outcome: "The admin pastes a whole licence key into the users search and finds the one account that holds it",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "admin-licence-tools.spec.ts",
+        title: "the admin finds the account that holds a licence key by pasting the whole key into the users search",
+      },
+    ],
+  },
+  {
+    feature: FLOW_FEATURE.ADMIN_USERS,
+    id: "admin-resend-purchase-confirmation",
+    outcome:
+      "The admin sends the purchase confirmation of an active licence again from the buyer's profile, within a day of the first, and the audit log names the admin",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "admin-licence-tools.spec.ts",
+        title: "the admin sends the purchase confirmation again from the buyer's profile, and the audit log names the admin",
+      },
+    ],
+  },
+  {
+    feature: FLOW_FEATURE.ADMIN_USERS,
+    id: "admin-revoke-licence",
+    outcome:
+      "The admin revokes an active licence from the buyer's profile after confirming: Polar revokes the key, the card says revoked, the CLI licence API refuses the key with licenseRevoked, the buyer gets the revocation notice and the audit log names the admin",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "admin-licence-tools.spec.ts",
+        title:
+          "the admin revokes a licence from the buyer's profile: the card says it is revoked, the CLI refuses the key with licenseRevoked, the buyer is told by email and the audit log names the admin",
+      },
+    ],
+  },
+  {
     feature: FLOW_FEATURE.ADMIN_USERS,
     id: "admin-licence-machines",
     outcome:

@@ -33,6 +33,7 @@ const COURSES_STEP_NAMESPACE = "purchase-email.courses"
 type PaidOrder = Pick<models.Order, "created_at" | "currency" | "id" | "invoice_number" | "metadata" | "total_amount">
 
 interface PurchaseConfirmation {
+  readonly delivery?: string
   readonly order: PaidOrder
   readonly recipient: Readonly<{ email: string; id: string }>
   readonly tier: LicenseTier
@@ -63,6 +64,7 @@ const nextSteps = async (locale: SupportedLocale, userId: string): Promise<Purch
 }
 
 export const sendPurchaseConfirmationEmail = async ({
+  delivery,
   order,
   recipient,
   tier,
@@ -78,7 +80,7 @@ export const sendPurchaseConfirmationEmail = async ({
   ])
 
   await sendEmail({
-    idempotency: { purpose: LICENSE_EMAIL_PURPOSE.PURCHASE_CONFIRMATION, token: order.id },
+    idempotency: { purpose: LICENSE_EMAIL_PURPOSE.PURCHASE_CONFIRMATION, token: delivery ?? order.id },
     react: createElement(PurchaseConfirmationEmail, {
       amount: fromMinorUnits(order.total_amount, currency),
       currency,

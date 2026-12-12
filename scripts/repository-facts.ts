@@ -51,6 +51,7 @@ const JOURNEY_SPEC = "journey.spec.ts"
 const GLOBAL_STYLESHEET = "src/presentation/styles/globals.css"
 const STATIC_HEADERS = "public/_headers"
 const AGENTS_FILE = "AGENTS.md"
+const AGENT_SETTINGS = ".claude/settings.json"
 const PIXELS_PER_REM = 16
 const PERCENT = 100
 const VISUAL_SCREENSHOTS = "e2e/specs/__screenshots__/**/*.png"
@@ -71,6 +72,13 @@ const QUOTED_ACTION = /"(?<action>[\w-]+)"/gu
 const SMALL_TEXT = /--text-(?<token>body-sm|spec|label):\s*(?<rem>[\d.]+)rem;/gu
 
 const packageSchema = zod.object({ version: zod.string() })
+const agentHookCommandSchema = zod.object({ command: zod.string() })
+const agentHookSchema = zod.object({ hooks: zod.array(agentHookCommandSchema) })
+const agentPermissionsSchema = zod.object({ deny: zod.array(zod.string()) })
+const agentSettingsSchema = zod.object({
+  hooks: zod.record(zod.string(), zod.array(agentHookSchema)),
+  permissions: agentPermissionsSchema,
+})
 const enginesSchema = zod.object({ engines: zod.object({ node: zod.string() }) })
 const rootPackageSchema = zod.object({ packageManager: zod.string() })
 const versionMatchSchema = zod.object({ version: zod.string() })
@@ -150,6 +158,17 @@ const readShards = (path: string): number => {
 
   return shardsMatchSchema.parse(SHARD_MATRIX.exec(workflow)?.groups).shards.split(",").length
 }
+
+const hookCommands = (event: string, groups: readonly zod.infer<typeof agentHookSchema>[]) =>
+  groups.flatMap(({ hooks }) => hooks.map(({ command }) => [event, command] as const))
+
+export const collectAgentSettings = () => {
+  const { hooks, permissions } = agentSettingsSchema.parse(JSON.parse(readFileSync(AGENT_SETTINGS, "utf8")))
+
+  return { deny: permissions.deny, hooks: Object.entries(hooks).flatMap(([event, groups]) => hookCommands(event, groups)) }
+}
+
+export type AgentSettings = ReturnType<typeof collectAgentSettings>
 
 const readAgentsFile = () => {
   const source = readFileSync(AGENTS_FILE, "utf8")
@@ -448,6 +467,7 @@ export const repositoryFacts = (): Plugin => {
         const factsOf = collectRepositoryFacts(config)
         const facts = readBrowserTestList().then((list) => `export default ${JSON.stringify(factsOf(parseBrowserTests(list)))}`)
         const tables = [
+          `export const agentSettings = ${JSON.stringify(collectAgentSettings())}`,
           `export const commitEmojis = ${JSON.stringify(COMMIT_EMOJIS)}`,
           `export const cliApiTables = ${JSON.stringify(await collectCliApiTables())}`,
           `export const seededAccounts = ${JSON.stringify(collectSeededAccounts())}`,

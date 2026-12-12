@@ -145,7 +145,7 @@ Today the gate measures <RepositoryFact name="coverageFiles" /> source files and
 
 - **Set an explicit include pattern.** Vitest’s guide says that "By default Vitest will show only files that were imported during test run", and that to see the others "you'll need to configure" `coverage.include` "with a pattern that will pick your source files". Without it, a file that no test imports does not count against you at all, and the easiest way to keep a new file out of the report is to never test it.
 - **Exclude categories, never difficulty.** Generated code, vendored code, declaration files and test helpers are fair. A folder of routes, a component library or an integration because "it is hard to test" is the code that most needs tests.
-- **Review exclusions like thresholds.** A pull request that adds an exclusion lowers the bar as surely as one that changes `100` to `95`. Our own review list in AGENTS.md does not name `vite.config.ts` yet; [the first post](/blog/ai-coding-agent-guardrails) admitted that, and it is still true.
+- **Review exclusions like thresholds.** A pull request that adds an exclusion lowers the bar as surely as one that changes `100` to `95`. Our own review list in AGENTS.md has named `vite.config.ts` since December 2026, as [the first post](/blog/ai-coding-agent-guardrails) said it should.
 - **Print the denominator next to the number.** A badge that shows full coverage should link to a page that says of what.
 
 ### Ignore comments: the exclusion nobody reviews
@@ -362,7 +362,6 @@ In the spirit of the rest of the series, here is where our own practice is weak.
 - **No dead-export check.** Coverage counts a test as a caller, so code that only its own test uses stays green until someone notices it.
 - **No browser coverage.** The browser suite runs the built Worker, and no coverage is collected there, so we cannot see which code no browser test reaches.
 - **Features left out are type-checked, not covered.** `bun run check:features` deletes each optional feature and type-checks what is left; it does not run the coverage gate on it, so a core line that only a removed feature exercised, the #155 kind, would not fail CI.
-- **The configuration is not on the review list.** `vite.config.ts`, where the threshold and the exclusions live, needs no person’s go-ahead to change.
 - **Agents still review agents.** The test diff of most pull requests is read by a lead agent first, and a person reads the ones on the human-review list.
 
 ## A coverage kit you can copy

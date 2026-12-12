@@ -1,0 +1,20 @@
+---
+title: "Agentes de IA"
+description: "Cómo el repositorio mantiene a los agentes de programación dentro de sus reglas: deciden los checks, y la configuración de agentes versionada frena los errores pronto."
+metaTitle: "Agentes de IA: checks, permisos y hooks"
+metaDescription: "Cómo SaaSy Land mantiene a los agentes de IA en sus reglas: deciden la CI y la merge queue, y los permisos y hooks versionados frenan errores pronto."
+---
+
+Una regla que un programa puede decidir vive en un check, un hook o una regla de permisos, no en prosa. De la capa más fuerte a la más débil:
+
+1. **La CI y la merge queue.** Cada pull request ejecuta `bun run check`, los tests con el umbral de cobertura del <RepositoryFact name="coverageThreshold" unit="percent" />, el build y la suite de navegador, y solo llega a `main` a través de la merge queue ([CI/CD](/docs/tooling/ci-cd)). Todo agente pasa por ellos, sea cual sea la herramienta que lo ejecute.
+2. **Los hooks de Git.** Los hooks de `.vite-hooks/` ejecutan los checks rápidos antes de un commit y rechazan un mensaje que no sea convencional ([Conventional commits](/docs/tooling/conventional-commits)).
+3. **Permisos y hooks de agentes.** `.claude/settings.json` rechaza los comandos que nunca deben ejecutarse, pregunta a una persona antes de editar una ruta con revisión humana y formatea cada archivo editado ([Hooks y permisos](/docs/agents/hooks-and-permissions)).
+4. **`AGENTS.md`.** Los comandos, la definición de terminado, las reglas y la lista de revisión humana, que los agentes leen primero.
+5. **La documentación.** Las [convenciones](/docs/conventions) son el estándar de código que resume `AGENTS.md`.
+
+Las capas de abajo orientan y las de arriba deciden. Una regla de permisos coincide con el comando que un agente suele escribir, no con todas las formas de ejecutar un programa, así que la CI sigue siendo la línea que ningún agente puede saltarse.
+
+## En este capítulo
+
+- [Hooks y permisos](/docs/agents/hooks-and-permissions): la configuración de agentes versionada, cada regla y su motivo

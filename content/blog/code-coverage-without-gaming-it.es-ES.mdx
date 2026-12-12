@@ -151,7 +151,7 @@ Hoy el control mide <RepositoryFact name="coverageFiles" /> archivos de código 
 
 - **Define un patrón de inclusión explícito.** La guía de Vitest dice que «Por defecto, Vitest solo mostrará los archivos que se importaron durante la ejecución de las pruebas», y que para ver los demás «tendrás que configurar» `coverage.include` «con un patrón que seleccione tus archivos de código fuente». Sin él, un archivo que ninguna prueba importa no cuenta en tu contra en absoluto, y la forma más fácil de mantener un archivo nuevo fuera del informe es no probarlo nunca.
 - **Excluye categorías, nunca dificultad.** El código generado, el código de terceros copiado en el repositorio, los archivos de declaración y los helpers de pruebas son exclusiones legítimas. Una carpeta de rutas, una biblioteca de componentes o una integración porque «es difícil de probar» es justo el código que más necesita pruebas.
-- **Revisa las exclusiones como los umbrales.** Una pull request que añade una exclusión baja el listón con la misma seguridad que una que cambia `100` por `95`. Nuestra propia lista de revisión en AGENTS.md todavía no nombra `vite.config.ts`; [el primer artículo](/blog/ai-coding-agent-guardrails) lo admitía, y sigue siendo cierto.
+- **Revisa las exclusiones como los umbrales.** Una pull request que añade una exclusión baja el listón con la misma seguridad que una que cambia `100` por `95`. Nuestra propia lista de revisión en AGENTS.md nombra `vite.config.ts` desde diciembre de 2026, como [el primer artículo](/blog/ai-coding-agent-guardrails) decía que debía hacer.
 - **Imprime el denominador junto a la cifra.** Una insignia que muestra una cobertura completa debería enlazar a una página que diga de qué.
 
 ### Comentarios para ignorar código: la exclusión que nadie revisa
@@ -368,7 +368,6 @@ Fieles al espíritu del resto de la serie, estos son los puntos débiles de nues
 - **Sin comprobación de exportaciones muertas.** La cobertura cuenta una prueba como llamador, así que el código que solo usa su propia prueba sigue en verde hasta que alguien se da cuenta.
 - **Sin cobertura en el navegador.** La suite del navegador ejecuta el Worker compilado, y allí no se recoge cobertura, así que no podemos ver qué código no alcanza ninguna prueba en el navegador.
 - **De las funcionalidades que se dejan fuera se comprueban los tipos, no la cobertura.** `bun run check:features` elimina cada funcionalidad opcional y comprueba los tipos de lo que queda; no ejecuta sobre ello el control de cobertura, así que una línea del núcleo que solo ejercitaba una funcionalidad eliminada, el caso de la #155, no haría fallar la CI.
-- **La configuración no está en la lista de revisión.** `vite.config.ts`, donde viven el umbral y las exclusiones, se puede cambiar sin el visto bueno de ninguna persona.
 - **Los agentes siguen revisando a los agentes.** El diff de las pruebas de la mayoría de las pull requests lo lee primero un agente principal, y una persona lee los que están en la lista de revisión humana.
 
 ## Un kit de cobertura que puedes copiar

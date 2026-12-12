@@ -1,0 +1,41 @@
+---
+title: "フックと権限"
+description: "コミット済みのエージェント設定。どのエージェントも実行できないコマンド、人が承認するパス、読めない env ファイル、二つの小さなフック。"
+metaTitle: "エージェントのフックと権限"
+metaDescription: "コミット済みの .claude/settings.json。拒否するコマンド、人が承認する編集、読めない env ファイル、編集を整形するフック。"
+---
+
+`.claude/settings.json` はコミットされているため、リポジトリ内のすべての Claude Code セッションが、コントリビューターのものでもクラウドのエージェントのものでも、同じルールで始まります。`.gitignore` は `.claude/` の残りを無視します。そこには `skills:sync` がベンダーのスキルをリンクし、各自が自分の `settings.local.json` を置きます。
+
+## 拒否するコマンド [#deny]
+
+Claude Code は次のコマンドを拒否します。
+
+<RepositoryTable name="agentDenyRules" columns={["ルール"]} />
+
+対象は、force push（[Git ワークフロー](/docs/conventions/git-workflow)が求める `--force-with-lease` は許可のまま）、Git フックの省略、マージキューを通さない手動マージ、デプロイ、リモートのマイグレーション、シークレット、リポジトリ全体への `bun run check:fix`、Vitest の設定を通らない `bun test` です。ルールが一致するのはエージェントが書くコマンドの文字列で、同じプログラムを `sh -c` やフルパスなど別の形で起動すると一致しません。つまりこれらのルールはミスを止めるもので、それ以外は CI と人の手順が止めます。
+
+## env ファイル [#env-files]
+
+`Read` ルールは、エージェントがすべての `.env*` ファイルを読めないようにします。例外は、本物のシークレットを含まないコミット済みの `.env.example` と `.env.test` です。`.dev.vars*` と、`scripts/prepare-deploy-secrets.ts` が `.wrangler/` に書くデプロイ用シークレットも読めません。読み取りルールは、そのファイルの編集と作成も止めます。本物の値は Wrangler のシークレットストアと、どのエージェントにも案内しないファイルにあります（[シークレットとバインディング](/docs/tooling/environment)）。
+
+## 人のレビュー [#human-review]
+
+`src/data/human-review.ts` の `HUMAN_REVIEW_PATHS` は、変更の前に人が承認するパスの唯一の一覧です。
+
+<RepositoryTable name="humanReviewPaths" columns={["パス"]} />
+
+`AGENTS.md` は同じパスを「Human review required」に挙げ、`.claude/settings.json` はそれぞれを `ask` ルールにするので、Claude Code はそれらを編集する前に確認します。三つが食い違うか、パスがなくなると `src/__test__/agent-settings.test.ts` が失敗します。一覧にはチェックを定義するファイルが含まれるため、変更が自分の通るべきチェックを弱めることはできません。設定ファイル自体も含まれます。サプライチェーンのワームがエージェントの設定に居座るためです。
+
+## フック [#hooks]
+
+<RepositoryTable name="agentHooks" columns={["イベント", "コマンド"]} />
+
+- 編集のたびに、`scripts/agent-format.ts` はそのファイルを含むリポジトリのルートから、編集したファイルに `vp fmt` を、スクリプトならさらに `vp lint --fix` を実行し、自動修正で直らなかった lint エラーをエージェントに見せます。Git が無視するファイルと、Vite+ プロジェクトの外のファイルには触れません。
+- セッションの開始時に、`scripts/agent-session.ts` はブランチ名と、ワークツリーのブラウザテスト用に <RepositoryFact name="testServerFirstPort" /> から <RepositoryFact name="testServerLastPort" /> のうちサーバーが待ち受けていない最初のポートを示します。
+
+Claude Code はフォルダーが信頼されるとプロジェクトのフックを実行し、`claude -p` と SDK のセッションでは確認なしに実行します。そのため、二つのフックは整形と読み取りしかしません。テストは `src/__test__/agent-format.test.ts` と `src/__test__/agent-session.test.ts` です。
+
+## ほかのエージェント [#other-agents]
+
+Codex、Cursor、Copilot、Gemini CLI は `.claude/settings.json` を読みません。それらにも同じ CI のチェック、マージキュー、Git フックが適用され、これがどのツールも従うルールです。

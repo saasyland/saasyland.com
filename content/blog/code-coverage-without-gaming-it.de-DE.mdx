@@ -154,7 +154,7 @@ Heute misst das Gate <RepositoryFact name="coverageFiles" /> Quelldateien und l�
 
 - **Setze ein explizites Include-Muster.** Der Leitfaden von Vitest sagt, dass Vitest standardmäßig nur Dateien anzeigt, die während des Testlaufs importiert wurden („By default Vitest will show only files that were imported during test run“), und dass du für die übrigen `coverage.include` mit einem Muster konfigurieren musst, das deine Quelldateien erfasst („you'll need to configure“, „with a pattern that will pick your source files“). Ohne dieses Muster zählt eine Datei, die kein Test importiert, überhaupt nicht gegen dich, und der einfachste Weg, eine neue Datei aus dem Bericht herauszuhalten, ist, sie nie zu testen.
 - **Schließe Kategorien aus, nie Schwierigkeit.** Generierter Code, kopierter Fremdcode, Deklarationsdateien und Test-Helper sind in Ordnung. Ein Ordner mit Routen, eine Komponentenbibliothek oder eine Integration, die man ausschließt, weil sie „schwer zu testen“ ist, ist genau der Code, der Tests am dringendsten braucht.
-- **Behandle Ausschlüsse im Review wie Schwellen.** Ein Pull-Request, der einen Ausschluss hinzufügt, senkt die Latte genauso sicher wie einer, der `100` in `95` ändert. Unsere eigene Review-Liste in AGENTS.md nennt `vite.config.ts` noch nicht; [der erste Beitrag](/blog/ai-coding-agent-guardrails) hat das eingeräumt, und es gilt noch immer.
+- **Behandle Ausschlüsse im Review wie Schwellen.** Ein Pull-Request, der einen Ausschluss hinzufügt, senkt die Latte genauso sicher wie einer, der `100` in `95` ändert. Unsere eigene Review-Liste in AGENTS.md nennt `vite.config.ts` seit Dezember 2026, wie es [der erste Beitrag](/blog/ai-coding-agent-guardrails) gefordert hat.
 - **Gib den Nenner neben der Zahl aus.** Ein Badge, das volle Coverage zeigt, sollte auf eine Seite verlinken, die sagt, wovon.
 
 ### Ignore-Kommentare: der Ausschluss, den niemand prüft
@@ -371,7 +371,6 @@ Im Geist des Rests der Serie: Hier ist unsere eigene Praxis schwach.
 - **Keine Prüfung auf tote Exporte.** Coverage zählt einen Test als Aufrufer, also bleibt Code, den nur sein eigener Test verwendet, grün, bis es jemand bemerkt.
 - **Keine Browser-Coverage.** Die Browser-Suite führt den gebauten Worker aus, und dort wird keine Coverage erfasst, also sehen wir nicht, welchen Code kein Browsertest erreicht.
 - **Weggelassene Features werden typgeprüft, nicht abgedeckt.** `bun run check:features` löscht jedes optionale Feature und prüft die Typen dessen, was übrig bleibt; das Coverage-Gate lässt es darauf nicht laufen, also würde eine Kernzeile, die nur ein entferntes Feature ausgeführt hat, wie bei #155, die CI nicht scheitern lassen.
-- **Die Konfiguration steht nicht auf der Review-Liste.** `vite.config.ts`, wo die Schwelle und die Ausschlüsse liegen, lässt sich ohne das Ja einer Person ändern.
 - **Agenten reviewen noch immer Agenten.** Den Test-Diff der meisten Pull-Requests liest zuerst ein leitender Agent, und eine Person liest die, die auf der Liste für menschliches Review stehen.
 
 ## Ein Coverage-Kit zum Übernehmen

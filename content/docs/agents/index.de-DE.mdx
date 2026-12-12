@@ -1,0 +1,20 @@
+---
+title: "KI-Agenten"
+description: "Wie das Repository Coding-Agents an seine Regeln bindet: Checks entscheiden, und die committeten Agent-Einstellungen stoppen Fehler früh."
+metaTitle: "KI-Coding-Agents: Checks, Berechtigungen, Hooks"
+metaDescription: "Wie SaaSy Land KI-Coding-Agents an seine Regeln bindet: CI und die Merge-Queue entscheiden, committete Berechtigungen und Hooks stoppen Fehler früh."
+---
+
+Eine Regel, die ein Programm entscheiden kann, steht in einem Check, einem Hook oder einer Berechtigungsregel und nicht im Fließtext. Von der stärksten Ebene zur schwächsten:
+
+1. **CI und die Merge-Queue.** Jeder Pull-Request führt `bun run check`, die Tests mit der Coverage-Schwelle von <RepositoryFact name="coverageThreshold" unit="percent" />, den Build und die Browser-Suite aus und erreicht `main` nur über die Merge-Queue ([CI/CD](/docs/tooling/ci-cd)). Jeder Agent durchläuft sie, egal mit welchem Werkzeug er läuft.
+2. **Git-Hooks.** Die Hooks in `.vite-hooks/` führen vor einem Commit die schnellen Checks aus und lehnen eine Nachricht ab, die nicht konventionell ist ([Conventional Commits](/docs/tooling/conventional-commits)).
+3. **Berechtigungen und Hooks für Agenten.** `.claude/settings.json` verweigert Befehle, die nie laufen dürfen, fragt eine Person vor einer Änderung an einem Pfad mit menschlichem Review und formatiert jede bearbeitete Datei ([Hooks und Berechtigungen](/docs/agents/hooks-and-permissions)).
+4. **`AGENTS.md`.** Die Befehle, die Definition of Done, die Regeln und die Liste der Pfade mit menschlichem Review, die Agenten zuerst lesen.
+5. **Die Dokumentation.** Die [Konventionen](/docs/conventions) sind der Coding-Standard, den `AGENTS.md` zusammenfasst.
+
+Die unteren Ebenen leiten an, die oberen entscheiden. Eine Berechtigungsregel trifft den Befehl, den ein Agent üblicherweise schreibt, nicht jeden Weg, ein Programm zu starten; deshalb bleibt CI die Grenze, die kein Agent überspringen kann.
+
+## In diesem Kapitel
+
+- [Hooks und Berechtigungen](/docs/agents/hooks-and-permissions): die committeten Agent-Einstellungen, jede Regel und ihr Grund

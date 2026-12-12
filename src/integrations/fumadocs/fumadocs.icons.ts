@@ -1,9 +1,24 @@
 import { type ReactNode, createElement } from "react"
 
-import { BookOpen, Info, Library, type LucideIcon, Network, Palette, Plug, Rocket, Ruler, Sparkles, Terminal, Wrench } from "lucide-react"
+import {
+  BookOpen,
+  Bot,
+  Info,
+  Library,
+  type LucideIcon,
+  Network,
+  Palette,
+  Plug,
+  Rocket,
+  Ruler,
+  Sparkles,
+  Terminal,
+  Wrench,
+} from "lucide-react"
 
 export const DOCS_ICONS: Readonly<Record<string, LucideIcon>> = {
   BookOpen,
+  Bot,
   Info,
   Library,
   Network,

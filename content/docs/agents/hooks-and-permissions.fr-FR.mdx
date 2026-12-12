@@ -1,0 +1,41 @@
+---
+title: "Hooks et permissions"
+description: "Les réglages d’agent versionnés : les commandes qu’aucun agent ne peut lancer, les chemins qu’une personne approuve, les fichiers env bloqués et deux petits hooks."
+metaTitle: "Hooks et permissions des agents"
+metaDescription: "Le .claude/settings.json versionné : commandes interdites, modifications approuvées par une personne, fichiers env bloqués et hooks qui formatent."
+---
+
+`.claude/settings.json` est versionné : chaque session Claude Code dans le dépôt, celle d’une personne qui contribue comme celle d’un agent dans le cloud, démarre donc avec les mêmes règles. `.gitignore` ignore le reste de `.claude/`, où `skills:sync` relie les skills des fournisseurs et où chaque personne garde son propre `settings.local.json`.
+
+## Commandes interdites [#deny]
+
+Claude Code refuse ces commandes :
+
+<RepositoryTable name="agentDenyRules" columns={["Règle"]} />
+
+Elles couvrent les force push (`--force-with-lease` reste autorisé, comme l’exige le [workflow Git](/docs/conventions/git-workflow)), les hooks Git sautés, le merge à la main au lieu de la merge queue, les déploiements, les migrations distantes, les secrets, `bun run check:fix` sur tout le dépôt et `bun test`, qui contourne la configuration de Vitest. Une règle correspond au texte de la commande qu’écrit un agent ; le même programme lancé autrement, par `sh -c` ou par son chemin complet, n’y correspond pas : ces règles arrêtent donc les erreurs, et la CI et les étapes humaines arrêtent le reste.
+
+## Fichiers env [#env-files]
+
+Les règles `Read` tiennent les agents à l’écart de tout fichier `.env*`, sauf les fichiers versionnés `.env.example` et `.env.test`, qui ne contiennent aucun vrai secret, ainsi que de `.dev.vars*` et des secrets de déploiement que `scripts/prepare-deploy-secrets.ts` écrit dans `.wrangler/`. Une règle de lecture empêche aussi un agent de modifier ou de créer le fichier. Les vraies valeurs vivent dans le magasin de secrets de Wrangler et dans des fichiers vers lesquels aucun agent n’est orienté ([Secrets et bindings](/docs/tooling/environment)).
+
+## Revue humaine [#human-review]
+
+`HUMAN_REVIEW_PATHS` dans `src/data/human-review.ts` est la liste unique des chemins dont une personne approuve les changements :
+
+<RepositoryTable name="humanReviewPaths" columns={["Chemin"]} />
+
+`AGENTS.md` liste les mêmes chemins sous « Human review required », et `.claude/settings.json` fait de chacun une règle `ask`, si bien que Claude Code demande avant d’en modifier un. `src/__test__/agent-settings.test.ts` échoue quand les trois divergent ou quand un chemin n’existe plus. La liste contient les fichiers qui définissent les checks, pour qu’un changement ne puisse pas affaiblir les checks qu’il doit passer, et le fichier de réglages lui-même, parce que des vers de la chaîne d’approvisionnement s’installent dans les réglages d’agent.
+
+## Hooks [#hooks]
+
+<RepositoryTable name="agentHooks" columns={["Événement", "Commande"]} />
+
+- Après chaque modification, `scripts/agent-format.ts` lance `vp fmt` sur le fichier modifié et, pour un script, `vp lint --fix`, depuis la racine du dépôt qui contient le fichier, et montre à l’agent toute erreur de lint que le correcteur laisse. Il ne touche pas aux fichiers que Git ignore ni aux fichiers hors d’un projet Vite+.
+- Au début d’une session, `scripts/agent-session.ts` indique la branche et le premier port de <RepositoryFact name="testServerFirstPort" /> à <RepositoryFact name="testServerLastPort" /> sur lequel aucun serveur n’écoute, pour les specs navigateur du worktree.
+
+Claude Code exécute les hooks d’un projet dès que le dossier est approuvé, et sans demander dans les sessions `claude -p` et SDK : les deux hooks ne font donc que formater et lire. Leurs tests sont `src/__test__/agent-format.test.ts` et `src/__test__/agent-session.test.ts`.
+
+## Autres agents [#other-agents]
+
+Codex, Cursor, Copilot et Gemini CLI ne lisent pas `.claude/settings.json`. Ils passent par les mêmes checks de CI, la même merge queue et les mêmes hooks Git, les règles que tout outil respecte.

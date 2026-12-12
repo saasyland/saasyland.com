@@ -70,6 +70,8 @@ Do not change these without a person's explicit go-ahead in the task:
 - `src/modules/lesson/lesson.access.ts`: who may open paid lessons.
 - `src/modules/license/license.api.ts` and `src/routes/api/cli.v1.*`: the CLI licence API, which activates, checks and releases licence keys.
 - `wrangler.jsonc`, `.env*`, `.github/workflows/` and anything that reads a secret.
+- `vite.config.ts`, `playwright.config.ts`, `scripts/check-*.ts`, `scripts/*-lint-plugin.ts` and `.vite-hooks/`: the lint rules, coverage thresholds, checks and git hooks that decide whether a change is done, so a change cannot weaken its own checks.
+- `.claude/settings.json` and `src/data/human-review.ts`: the committed agent permissions and hooks, and this list, which the settings and their test read; supply-chain worms persist through agent settings, so every change to them shows in review.
 
 Never deploy, apply remote migrations or change secrets (`wrangler deploy`, `--remote`, `wrangler secret`); those are human steps.
 

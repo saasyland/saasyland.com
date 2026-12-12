@@ -674,7 +674,7 @@ src/
   platform/testing/              Test Worker, mocks, RPC helpers, and render helpers
 ```
 
-Application documentation lives in [`content/docs/`](content/docs), including the [architecture guides](content/docs/architecture) and the [conventions](content/docs/conventions/index.en-US.mdx), the coding standard every change follows. Coding agents start from [`AGENTS.md`](AGENTS.md).
+Application documentation lives in [`content/docs/`](content/docs), including the [architecture guides](content/docs/architecture) and the [conventions](content/docs/conventions/index.en-US.mdx), the coding standard every change follows. Coding agents start from [`AGENTS.md`](AGENTS.md); Claude Code also reads the committed [`.claude/settings.json`](.claude/settings.json), which refuses force pushes, skipped hooks, deploys and reads of real env files, asks a person before an edit to a human-review path and formats each edited file ([hooks and permissions](content/docs/agents/hooks-and-permissions.en-US.mdx)).
 
 </details>
 

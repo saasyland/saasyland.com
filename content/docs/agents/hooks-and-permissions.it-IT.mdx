@@ -1,0 +1,41 @@
+---
+title: "Hook e permessi"
+description: "Le impostazioni degli agenti versionate: i comandi che nessun agente può eseguire, i percorsi che approva una persona, i file env bloccati e due piccoli hook."
+metaTitle: "Hook e permessi degli agenti in SaaSy Land"
+metaDescription: "Il .claude/settings.json versionato: comandi vietati, modifiche approvate da una persona, file env bloccati e hook che formattano ogni modifica."
+---
+
+`.claude/settings.json` è versionato, quindi ogni sessione di Claude Code nel repository, di chi contribuisce o di un agente nel cloud, parte con le stesse regole. `.gitignore` ignora il resto di `.claude/`, dove `skills:sync` collega le skill dei fornitori e dove ogni persona tiene il proprio `settings.local.json`.
+
+## Comandi vietati [#deny]
+
+Claude Code rifiuta questi comandi:
+
+<RepositoryTable name="agentDenyRules" columns={["Regola"]} />
+
+Coprono i force push (`--force-with-lease` resta consentito, come richiede il [workflow Git](/docs/conventions/git-workflow)), gli hook di Git saltati, il merge a mano invece della merge queue, i deploy, le migrazioni remote, i secret, `bun run check:fix` su tutto il repository e `bun test`, che salta la configurazione di Vitest. Una regola corrisponde al testo del comando che scrive un agente; lo stesso programma avviato in un altro modo, con `sh -c` o dal suo percorso completo, non corrisponde, quindi queste regole fermano gli errori e la CI e i passaggi umani fermano il resto.
+
+## File env [#env-files]
+
+Le regole `Read` tengono gli agenti lontani da ogni file `.env*`, tranne i versionati `.env.example` e `.env.test`, che non contengono alcun secret reale, e anche da `.dev.vars*` e dai secret di deploy che `scripts/prepare-deploy-secrets.ts` scrive in `.wrangler/`. Una regola di lettura impedisce anche a un agente di modificare o creare il file. I valori reali stanno nell’archivio dei secret di Wrangler e in file verso cui nessun agente viene indirizzato ([Secret e binding](/docs/tooling/environment)).
+
+## Revisione umana [#human-review]
+
+`HUMAN_REVIEW_PATHS` in `src/data/human-review.ts` è l’unico elenco dei percorsi le cui modifiche approva una persona:
+
+<RepositoryTable name="humanReviewPaths" columns={["Percorso"]} />
+
+`AGENTS.md` elenca gli stessi percorsi sotto “Human review required”, e `.claude/settings.json` trasforma ognuno in una regola `ask`, così Claude Code chiede prima di modificarne uno. `src/__test__/agent-settings.test.ts` fallisce quando i tre non coincidono o quando un percorso non esiste più. L’elenco contiene i file che definiscono i check, perché una modifica non possa indebolire i check che deve superare, e il file delle impostazioni stesso, perché i worm della catena di fornitura si insediano nelle impostazioni degli agenti.
+
+## Hook [#hooks]
+
+<RepositoryTable name="agentHooks" columns={["Evento", "Comando"]} />
+
+- Dopo ogni modifica, `scripts/agent-format.ts` esegue `vp fmt` sul file modificato e, per uno script, `vp lint --fix`, dalla radice del repository che contiene il file, e mostra all’agente ogni errore di lint che il correttore lascia. Non tocca i file che Git ignora né i file fuori da un progetto Vite+.
+- All’avvio di una sessione, `scripts/agent-session.ts` indica il branch e la prima porta tra <RepositoryFact name="testServerFirstPort" /> e <RepositoryFact name="testServerLastPort" /> su cui non ascolta alcun server, per gli spec del browser del worktree.
+
+Claude Code esegue gli hook di un progetto appena la cartella è considerata attendibile, e senza chiedere nelle sessioni `claude -p` e SDK, quindi i due hook si limitano a formattare e leggere. I loro test sono `src/__test__/agent-format.test.ts` e `src/__test__/agent-session.test.ts`.
+
+## Altri agenti [#other-agents]
+
+Codex, Cursor, Copilot e Gemini CLI non leggono `.claude/settings.json`. Passano per gli stessi check di CI, la stessa merge queue e gli stessi hook di Git, le regole che ogni strumento rispetta.

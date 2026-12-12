@@ -1,0 +1,20 @@
+---
+title: "AI agents"
+description: "How the repository holds coding agents to its rules: checks decide, and committed agent settings stop mistakes early."
+metaTitle: "AI coding agents: checks, permissions, hooks"
+metaDescription: "How SaaSy Land holds AI coding agents to its rules: CI and the merge queue decide, and committed agent permissions and hooks stop mistakes early."
+---
+
+A rule that a program can decide lives in a check, a hook or a permission rule rather than in prose. From the strongest layer to the weakest:
+
+1. **CI and the merge queue.** Every pull request runs `bun run check`, the tests with the <RepositoryFact name="coverageThreshold" unit="percent" /> coverage gate, the build and the browser suite, and reaches `main` only through the merge queue ([CI/CD](/docs/tooling/ci-cd)). Every agent meets them, whatever tool runs it.
+2. **Git hooks.** The hooks in `.vite-hooks/` run the fast checks before a commit and refuse a message that is not conventional ([Conventional commits](/docs/tooling/conventional-commits)).
+3. **Agent permissions and hooks.** `.claude/settings.json` refuses commands that must never run, asks a person before an edit to a human-review path and formats each edited file ([Hooks and permissions](/docs/agents/hooks-and-permissions)).
+4. **`AGENTS.md`.** The commands, the definition of done, the rules and the human-review list, which agents read first.
+5. **The docs.** The [Conventions](/docs/conventions) are the coding standard that `AGENTS.md` sums up.
+
+The lower layers guide and the upper layers decide. A permission rule matches the command an agent usually writes, not every way to run a program, so CI stays the line that no agent can skip.
+
+## In this chapter
+
+- [Hooks and permissions](/docs/agents/hooks-and-permissions): the committed agent settings, each rule and why

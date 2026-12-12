@@ -1,0 +1,20 @@
+---
+title: "Agenti AI"
+description: "Come il repository tiene gli agenti di programmazione alle sue regole: decidono i check, e le impostazioni degli agenti versionate fermano presto gli errori."
+metaTitle: "Agenti AI: check, permessi e hook"
+metaDescription: "Come SaaSy Land tiene gli agenti AI alle sue regole: decidono la CI e la merge queue, e permessi e hook versionati fermano presto gli errori."
+---
+
+Una regola che un programma può decidere vive in un check, in un hook o in una regola di permesso, non nella prosa. Dal livello più forte al più debole:
+
+1. **La CI e la merge queue.** Ogni pull request esegue `bun run check`, i test con la soglia di copertura del <RepositoryFact name="coverageThreshold" unit="percent" />, la build e la suite del browser, e arriva su `main` solo attraverso la merge queue ([CI/CD](/docs/tooling/ci-cd)). Ogni agente ci passa, qualunque strumento lo esegua.
+2. **Gli hook di Git.** Gli hook in `.vite-hooks/` eseguono i check veloci prima di un commit e rifiutano un messaggio non convenzionale ([Conventional commits](/docs/tooling/conventional-commits)).
+3. **Permessi e hook per gli agenti.** `.claude/settings.json` rifiuta i comandi che non devono mai girare, chiede a una persona prima di modificare un percorso con revisione umana e formatta ogni file modificato ([Hook e permessi](/docs/agents/hooks-and-permissions)).
+4. **`AGENTS.md`.** I comandi, la definizione di completato, le regole e l’elenco della revisione umana, che gli agenti leggono per primi.
+5. **La documentazione.** Le [convenzioni](/docs/conventions) sono lo standard di codice che `AGENTS.md` riassume.
+
+I livelli in basso guidano, quelli in alto decidono. Una regola di permesso corrisponde al comando che un agente scrive di solito, non a ogni modo di avviare un programma, quindi la CI resta la linea che nessun agente può saltare.
+
+## In questo capitolo
+
+- [Hook e permessi](/docs/agents/hooks-and-permissions): le impostazioni degli agenti versionate, ogni regola e il suo motivo

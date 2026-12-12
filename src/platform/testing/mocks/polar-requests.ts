@@ -65,6 +65,7 @@ export const licenseKeyUpdateSchema = zod.strictObject({
 export const refundCreateSchema = zod.strictObject({
   amount: zod.int().positive(),
   comment: zod.string().nullable().optional(),
+  metadata: zod.record(zod.string(), zod.string()).optional(),
   order_id: zod.string().min(1),
   reason: zod.enum(POLAR_REFUND_REASON),
 } satisfies RequestSchema<models.RefundCreate>)

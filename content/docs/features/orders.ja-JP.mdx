@@ -34,6 +34,8 @@ Polar が応答しない場合、`polar` は `{ read: "unavailable" }`（`POLAR_
 
 Polar に注文があり、返金できる残額があるとき、ヘッダーに **返金** が表示されます。`RefundOrderButton` (`custom/admin/payments/refund-order-dialog.tsx`) は、金額（Polar の `refundable_amount` で示される残額が初期値で、税抜き。対応する税額は Polar が加算します）、理由（`src/integrations/polar/polar.constants.ts` の `POLAR_REFUND_REASONS` から選びます）、任意のメモ（`ORDER_REFUND_COMMENT_MAX_LENGTH` 文字以内）を入力させます。`refundOrder`（`use-cases/refund-order.ts`、`order: ["refund"]`）は Polar から注文を読み直し、残額を超える金額は Polar に問い合わせる前に `VALIDATION` で拒否し、`polar.refunds.create` で返金を作成します。これには `refunds:write` スコープが必要です（[Polar の設定](/docs/getting-started/polar-setup)）。そのあとページは注文を読み込み直します。返金が完了すると Polar は `order.refunded` を送ります。コピーには新しい金額が反映され、全額返金されたライセンスの注文ではライセンスが返金済みになります（[ライセンス](/docs/features/licences#webhooks-and-licences)）。
 
+ダイアログを開くたびに、リクエストにランダムな `idempotencyKey` を付けて送り、`refundOrder` はそれを返金のメタデータ（`ORDER_REFUND_METADATA`）に保存します。そのため、応答が失われた後に **返金** をもう一度押すなど、同じキーで再び届いたリクエストは、2 回目の返金ではなく Polar がすでに行った返金を受け取ります。注文の返金の処理中は、別の返金が `CONFLICT` で拒否されます。`refundOrder` は注文を `rate_limit` のカウンター（`ORDER_REFUND_LOCK`）で保持し、返金が終わったとき、または Worker が止まった場合は `ORDER_REFUND_LOCK.SECONDS` が過ぎたときに解放します。Polar が拒否した返金は `VALIDATION` として返り、ダイアログはどちらの場合もその旨を伝えて開いたままになります。
+
 ## 顧客 [#customers]
 
 `payments` 機能は、ユーザー管理に顧客タブ（`USER_TABS` の項目、`/admin/users/customers`）を、アカウントのプロフィールにその注文（`USER_PROFILE_SECTIONS` の項目）を追加します。

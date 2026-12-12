@@ -121,7 +121,9 @@
       "validations": {
         "amountRange": "Gib einen Betrag über null und bis {max} ein.",
         "commentTooLong": "Die Notiz darf höchstens {max, number} Zeichen lang sein."
-      }
+      },
+      "inProgress": "Für diese Bestellung läuft bereits eine andere Erstattung. Lade die Bestellung neu, um zu sehen, was Polar erstattet hat.",
+      "refused": "Polar hat diese Erstattung abgelehnt. Lade die Bestellung neu, um zu sehen, was noch erstattet werden kann."
     },
     "disputes": {
       "title": "Zahlungsstreitigkeiten",

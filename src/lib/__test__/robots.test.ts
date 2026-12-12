@@ -105,6 +105,15 @@ describe("public/robots.txt", () => {
   })
 })
 
+const CLOUDFLARE_MANAGED_GROUP = "User-agent: *\nContent-Signal: search=yes,ai-train=no,use=reference\nAllow: /\n\n"
+
 it.each(["/", "/docs", "/de-DE/blog/rss.xml"])("keeps crawlers off %s on a preview or test deployment", (pathname) => {
   expect(isAllowedByRobots(parseRobotsRules(NON_PRODUCTION_ROBOTS_TXT), pathname)).toBe(false)
 })
+
+it.each(["/", "/docs", "/de-DE/blog/rss.xml"])(
+  "keeps crawlers off %s when Cloudflare's managed block allows every path in front of it",
+  (pathname) => {
+    expect(isAllowedByRobots(parseRobotsRules(`${CLOUDFLARE_MANAGED_GROUP}${NON_PRODUCTION_ROBOTS_TXT}`), pathname)).toBe(false)
+  },
+)

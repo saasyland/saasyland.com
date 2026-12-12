@@ -1,0 +1,1 @@
+- Behoben: Die robots.txt des Preview-Deployments hält Crawler wieder von jedem Pfad fern. Die verwaltete robots.txt von Cloudflare setzt ein `Allow: /` für jeden Crawler davor, das Vorrang vor dem `Disallow: /` des Previews hatte; das Preview sperrt jetzt `/*`, eine längere Regel, die gewinnt. Siehe [SEO](/docs/features/seo#sitemap-and-robotstxt).

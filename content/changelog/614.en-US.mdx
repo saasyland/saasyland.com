@@ -1,0 +1,1 @@
+- Fixed: the robots.txt of the preview deployment keeps crawlers off every path again. Cloudflare's managed robots.txt puts an `Allow: /` for every crawler in front of it, which outranked the preview's `Disallow: /`; the preview now disallows `/*`, a longer rule that wins. See [SEO](/docs/features/seo#sitemap-and-robotstxt).

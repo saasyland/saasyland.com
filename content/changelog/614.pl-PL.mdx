@@ -1,0 +1,1 @@
+- Naprawiono: plik robots.txt wdrożenia podglądowego znów blokuje robotom wyszukiwarek każdą ścieżkę. Zarządzany plik robots.txt od Cloudflare dodaje przed nim `Allow: /` dla każdego robota, które miało pierwszeństwo przed `Disallow: /` podglądu; podgląd blokuje teraz `/*`, dłuższą regułę, która wygrywa. Zobacz [SEO](/docs/features/seo#sitemap-and-robotstxt).

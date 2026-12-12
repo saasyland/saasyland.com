@@ -1,0 +1,1 @@
+- Corretto: il robots.txt del deploy di preview tiene di nuovo i crawler lontani da ogni percorso. Il robots.txt gestito di Cloudflare gli antepone un `Allow: /` per ogni crawler, che prevaleva sul `Disallow: /` del preview; ora il preview vieta `/*`, una regola più lunga che vince. Vedi [SEO](/docs/features/seo#sitemap-and-robotstxt).

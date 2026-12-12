@@ -45,6 +45,19 @@ export const TIER_SUPPORT = {
   RESPONSE_BUSINESS_DAYS: 1,
 } as const
 
+export const SUPPORT_PERK = {
+  CALL: "call",
+  PRIORITY: "priority",
+} as const
+
+export type SupportPerk = (typeof SUPPORT_PERK)[keyof typeof SUPPORT_PERK]
+
+export const TIER_SUPPORT_PERKS = {
+  [LICENSE_TIER.AGENCY]: [SUPPORT_PERK.PRIORITY, SUPPORT_PERK.CALL],
+  [LICENSE_TIER.COMPLETE]: [SUPPORT_PERK.PRIORITY],
+  [LICENSE_TIER.CORE]: [],
+} as const satisfies Record<LicenseTier, readonly SupportPerk[]>
+
 export const TIER_SUPPORT_VALUES = {
   callMinutes: TIER_SUPPORT.CALL_MINUTES,
   supportResponseDays: TIER_SUPPORT.RESPONSE_BUSINESS_DAYS,

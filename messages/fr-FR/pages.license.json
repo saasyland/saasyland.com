@@ -114,5 +114,21 @@
     "pending": "Clé en cours d’émission"
   },
   "keyAwaitsConfirmation": "Votre clé apparaîtra ici dès que vous aurez confirmé votre adresse e-mail. Ouvrez le lien envoyé à <address>{email}</address>.",
-  "deletion": "<strong>Votre licence {tier} prend fin avec le compte.</strong> Sa clé cesse de fonctionner dans la CLI et les leçons payantes ne sont plus accessibles. La suppression ne rembourse rien : pour vous rétracter de l’achat, utilisez d’abord la <withdrawal>fonction de rétractation</withdrawal>."
+  "deletion": "<strong>Votre licence {tier} prend fin avec le compte.</strong> Sa clé cesse de fonctionner dans la CLI et les leçons payantes ne sont plus accessibles. La suppression ne rembourse rien : pour vous rétracter de l’achat, utilisez d’abord la <withdrawal>fonction de rétractation</withdrawal>.",
+  "supportPerks": {
+    "title": "Votre support",
+    "description": "Ce que votre licence {tier} inclut en plus de la CLI.",
+    "priority": {
+      "title": "Support prioritaire",
+      "body": "Votre licence inclut le support prioritaire : écrivez à <mail>{email}</mail> depuis l’adresse avec laquelle vous vous connectez, et nous répondons sous {days, plural, =1 {un jour ouvré} other {# jours ouvrés}}.",
+      "action": "Écrire au support prioritaire",
+      "subject": "Support prioritaire, licence {tier}"
+    },
+    "call": {
+      "title": "Appel d’architecture",
+      "body": "Votre licence inclut un appel d’architecture de {minutes, number} minutes : pour le réserver, écrivez à <mail>{email}</mail> avec l’objet « {subject} » et deux ou trois créneaux qui vous conviennent, et nous répondons avec une invitation.",
+      "action": "Réserver l’appel",
+      "subject": "Appel d’architecture, licence {tier}"
+    }
+  }
 }

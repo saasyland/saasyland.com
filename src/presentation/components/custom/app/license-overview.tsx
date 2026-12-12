@@ -15,6 +15,7 @@ import { ChosenTier } from "~/src/presentation/components/custom/app/chosen-tier
 import { GetStarted } from "~/src/presentation/components/custom/app/get-started"
 import { LicenseOffer } from "~/src/presentation/components/custom/app/license-offer"
 import { LicenseStatusCard } from "~/src/presentation/components/custom/app/license-status-card"
+import { SupportPerks } from "~/src/presentation/components/custom/app/support-perks"
 import { UpgradeOffer } from "~/src/presentation/components/custom/app/upgrade-offer"
 
 const route = getRouteApi("/app/")
@@ -49,6 +50,7 @@ export const LicenseOverview = (): JSX.Element => {
       {isUpgrading && <UpgradeOffer tier={tier} />}
       {showsLicense && <LicenseStatusCard />}
       {showsLicense && checkoutId === undefined && <GetStarted />}
+      {checkoutId === undefined && <SupportPerks />}
       {isBuying && <LicenseOffer />}
     </>
   )

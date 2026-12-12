@@ -114,5 +114,21 @@
     "pending": "Schlüssel wird ausgestellt"
   },
   "keyAwaitsConfirmation": "Dein Schlüssel erscheint hier, sobald du deine E-Mail-Adresse bestätigt hast. Öffne den Link, den wir an <address>{email}</address> geschickt haben.",
-  "deletion": "<strong>Deine {tier}-Lizenz endet mit dem Konto.</strong> Der Schlüssel funktioniert dann nicht mehr in der CLI, und die kostenpflichtigen Lektionen sind nicht mehr zugänglich. Das Löschen erstattet nichts: Wenn du den Kauf widerrufen möchtest, nutze vorher die <withdrawal>Widerrufsfunktion</withdrawal>."
+  "deletion": "<strong>Deine {tier}-Lizenz endet mit dem Konto.</strong> Der Schlüssel funktioniert dann nicht mehr in der CLI, und die kostenpflichtigen Lektionen sind nicht mehr zugänglich. Das Löschen erstattet nichts: Wenn du den Kauf widerrufen möchtest, nutze vorher die <withdrawal>Widerrufsfunktion</withdrawal>.",
+  "supportPerks": {
+    "title": "Dein Support",
+    "description": "Was deine {tier}-Lizenz neben der CLI enthält.",
+    "priority": {
+      "title": "Prioritätssupport",
+      "body": "Deine Lizenz enthält Prioritätssupport: Schreib an <mail>{email}</mail> von der Adresse, mit der du dich anmeldest, und wir antworten innerhalb {days, plural, =1 {eines Werktages} other {von # Werktagen}}.",
+      "action": "Prioritätssupport anschreiben",
+      "subject": "Prioritätssupport, Lizenz {tier}"
+    },
+    "call": {
+      "title": "Architekturgespräch",
+      "body": "Deine Lizenz enthält ein Architekturgespräch von {minutes, number} Minuten: Schreib zum Buchen an <mail>{email}</mail> mit dem Betreff „{subject}“ und zwei oder drei Terminen, die dir passen, und wir antworten mit einer Einladung.",
+      "action": "Gespräch buchen",
+      "subject": "Architekturgespräch, Lizenz {tier}"
+    }
+  }
 }

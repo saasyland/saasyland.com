@@ -114,5 +114,21 @@
     "pending": "Chave sendo emitida"
   },
   "keyAwaitsConfirmation": "Sua chave aparece aqui assim que você confirmar seu e-mail. Abra o link que enviamos para <address>{email}</address>.",
-  "deletion": "<strong>Sua licença {tier} termina junto com a conta.</strong> A chave deixa de funcionar na CLI, e as aulas pagas ficam bloqueadas. A exclusão não gera reembolso: para desistir da compra, use antes a <withdrawal>função de desistência</withdrawal>."
+  "deletion": "<strong>Sua licença {tier} termina junto com a conta.</strong> A chave deixa de funcionar na CLI, e as aulas pagas ficam bloqueadas. A exclusão não gera reembolso: para desistir da compra, use antes a <withdrawal>função de desistência</withdrawal>.",
+  "supportPerks": {
+    "title": "Seu suporte",
+    "description": "O que sua licença {tier} inclui além da CLI.",
+    "priority": {
+      "title": "Suporte prioritário",
+      "body": "Sua licença inclui suporte prioritário: escreva para <mail>{email}</mail> a partir do endereço com que você entra e respondemos em até {days, plural, =1 {um dia útil} other {# dias úteis}}.",
+      "action": "Escrever ao suporte prioritário",
+      "subject": "Suporte prioritário, licença {tier}"
+    },
+    "call": {
+      "title": "Chamada de arquitetura",
+      "body": "Sua licença inclui uma chamada de arquitetura de {minutes, number} minutos: para agendá-la, escreva para <mail>{email}</mail> com o assunto “{subject}” e dois ou três horários que funcionem para você, e respondemos com um convite.",
+      "action": "Agendar a chamada",
+      "subject": "Chamada de arquitetura, licença {tier}"
+    }
+  }
 }

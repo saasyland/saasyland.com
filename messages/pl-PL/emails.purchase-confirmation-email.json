@@ -2,7 +2,7 @@
   "subject": "Twoja licencja SaaSy Land na pakiet {tier}",
   "heading": "Dziękujemy za zakup pakietu {tier}",
   "intro": "Ten e-mail potwierdza Twój zakup w SaaSy Land, prowadzonym przez Piotra Borowieckiego. Zachowaj go na przyszłość.",
-  "details": "Zamówienie {reference} · {date} · licencja SaaSy Land na pakiet {tier} · zapłacono {amount}. Polar, nasz formalny sprzedawca (Merchant of Record), wysyła osobno potwierdzenie płatności i fakturę.",
+  "details": "Zamówienie {reference} · {date} · licencja SaaSy Land na pakiet {tier} · zapłacono {amount}. Polar, nasz formalny sprzedawca (Merchant of Record), wysyła osobno potwierdzenie płatności, a fakturę znajdziesz na swoim koncie w sekcji „Płatności”.",
   "getStarted": {
     "title": "Pierwsze kroki",
     "key": "Klucz licencyjny czeka na Twoim koncie, gotowy do skopiowania.",

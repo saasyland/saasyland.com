@@ -2,7 +2,7 @@
   "subject": "Ваша ліцензія SaaSy Land {tier}",
   "heading": "Дякуємо за придбання пакета {tier}",
   "intro": "Цей лист підтверджує вашу покупку в SaaSy Land, яким керує Piotr Borowiecki. Збережіть його на майбутнє.",
-  "details": "Замовлення {reference} · {date} · ліцензія SaaSy Land {tier} · сплачено {amount}. Polar, наш Merchant of Record, окремо надішле вам квитанцію та рахунок-фактуру.",
+  "details": "Замовлення {reference} · {date} · ліцензія SaaSy Land {tier} · сплачено {amount}. Polar, наш Merchant of Record, окремо надішле вам квитанцію, а рахунок-фактура є в розділі «Платежі» вашого облікового запису.",
   "getStarted": {
     "title": "Перші кроки",
     "key": "Ліцензійний ключ уже чекає у вашому обліковому записі: його можна одразу скопіювати.",

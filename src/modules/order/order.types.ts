@@ -47,5 +47,6 @@ export interface Order {
   getSalesFunnel: zod.input<typeof orderZodSchemas.getSalesFunnel>
   getUserOrders: zod.input<typeof orderZodSchemas.getUserOrders>
   refundOrder: zod.input<typeof orderZodSchemas.refundOrder>
+  requestCurrentOrderInvoice: zod.input<typeof orderZodSchemas.requestCurrentOrderInvoice>
   searchOrders: zod.input<typeof orderZodSchemas.searchOrders>
 }

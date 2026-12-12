@@ -29,21 +29,10 @@ import {
   resetPolarDisputes,
   seedPolarDispute,
 } from "~/src/platform/testing/mocks/polar-disputes"
-import {
-  type Endpoint,
-  type RequestSchema,
-  found,
-  invalid,
-  notFound,
-  notPermitted,
-  refuse,
-  resourceId,
-  respond,
-} from "~/src/platform/testing/mocks/polar-http"
+import { type Endpoint, found, invalid, notFound, notPermitted, refuse, resourceId, respond } from "~/src/platform/testing/mocks/polar-http"
 import {
   POLAR_PRODUCTS_API,
   POLAR_PRODUCT_ENDPOINTS,
-  adHocPriceSchema,
   findPolarProduct,
   polarLicenseKeyBenefitOf,
   polarProductOf,
@@ -51,6 +40,14 @@ import {
   seedPolarLicenseKeyBenefit,
   seedPolarProduct,
 } from "~/src/platform/testing/mocks/polar-products"
+import {
+  checkoutCreateSchema,
+  customerSessionCreateSchema,
+  licenseKeyActivateSchema,
+  licenseKeyDeactivateSchema,
+  licenseKeyUpdateSchema,
+  refundCreateSchema,
+} from "~/src/platform/testing/mocks/polar-requests"
 import type { ProviderDouble } from "~/src/platform/testing/mocks/providers"
 
 import { polarCore } from "~/src/integrations/polar/polar.config"
@@ -60,7 +57,6 @@ import {
   POLAR_LICENSE_KEY_STATUS,
   POLAR_ORDER_STATUS,
   POLAR_PRICE_CURRENCY,
-  POLAR_REFUND_REASON,
   POLAR_SCOPE,
   type PolarScope,
   polarCheckoutOrigin,
@@ -69,9 +65,6 @@ import {
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { LICENSE_POLAR_CATALOGUE } from "~/src/modules/license/__test__/fixtures/license.polar-catalogue"
 
-const METADATA_MAX_KEYS = 50
-const METADATA_KEY_MAX_LENGTH = 40
-const METADATA_VALUE_MAX_LENGTH = 500
 const CHECKOUT_LIFETIME_MS = 3_600_000
 const CUSTOMER_SESSION_LIFETIME_MS = 3_600_000
 
@@ -386,74 +379,6 @@ export const activatePolarLicenseKey = (
   meta: models.LicenseKeyActivationBase["meta"] = {},
 ): models.LicenseKeyActivationBase => addActivation(polarLicenseKeyOf(grant), { label, meta })
 
-const metadataSchema = zod
-  .record(zod.string().max(METADATA_KEY_MAX_LENGTH), zod.union([zod.string().max(METADATA_VALUE_MAX_LENGTH), zod.number(), zod.boolean()]))
-  .refine((metadata) => Object.keys(metadata).length <= METADATA_MAX_KEYS, `metadata holds at most ${String(METADATA_MAX_KEYS)} keys`)
-
-const customFieldDataSchema = zod.record(zod.string(), zod.union([zod.string(), zod.number(), zod.boolean(), zod.null()]))
-
-const checkoutCreateSchema = zod
-  .strictObject({
-    allow_discount_codes: zod.boolean(),
-    custom_field_data: customFieldDataSchema.optional(),
-    customer_email: zod.email(),
-    customer_ip_address: zod.union([zod.ipv4(), zod.ipv6()]).nullable(),
-    customer_name: zod.string(),
-    embed_origin: zod
-      .url()
-      .refine((origin) => new URL(origin).origin === origin, "an origin, without a path")
-      .optional(),
-    external_customer_id: zod.string().min(1),
-    locale: zod.string().min(1).optional(),
-    metadata: metadataSchema,
-    prices: zod.record(zod.string(), zod.tuple([adHocPriceSchema])).optional(),
-    products: zod.tuple([zod.string()]),
-    return_url: zod.url().optional(),
-    success_url: zod.url(),
-  } satisfies RequestSchema<models.CheckoutCreate>)
-  .refine(({ prices = {}, products: [productId] }) => Object.keys(prices).every((pricedProductId) => pricedProductId === productId), {
-    error: "Product is not set on that checkout.",
-    path: ["prices"],
-  })
-
-const activationDataSchema = zod
-  .record(
-    zod.string().min(1).max(METADATA_KEY_MAX_LENGTH),
-    zod.union([zod.string().min(1).max(METADATA_VALUE_MAX_LENGTH), zod.number(), zod.boolean()]),
-  )
-  .refine((data) => Object.keys(data).length <= METADATA_MAX_KEYS, `it holds at most ${String(METADATA_MAX_KEYS)} keys`)
-
-const licenseKeyActivateSchema = zod.strictObject({
-  conditions: activationDataSchema.optional(),
-  key: zod.string().min(1),
-  label: zod.string(),
-  meta: activationDataSchema.optional(),
-  organization_id: zod.literal(env.POLAR_ORGANIZATION_ID),
-} satisfies RequestSchema<models.LicenseKeyActivate>)
-
-const licenseKeyUpdateSchema = zod.strictObject({
-  limit_activations: zod.int().positive().optional(),
-  status: zod.enum(POLAR_LICENSE_KEY_STATUS).optional(),
-} satisfies RequestSchema<models.LicenseKeyUpdate>)
-
-const refundCreateSchema = zod.strictObject({
-  amount: zod.int().positive(),
-  comment: zod.string().nullable().optional(),
-  order_id: zod.string().min(1),
-  reason: zod.enum(POLAR_REFUND_REASON),
-} satisfies RequestSchema<models.RefundCreate>)
-
-const customerSessionCreateSchema = zod.strictObject({
-  external_customer_id: zod.string().min(1),
-  return_url: zod.url().nullable().optional(),
-} satisfies RequestSchema<models.CustomerSessionCustomerExternalIDCreate>)
-
-const licenseKeyDeactivateSchema = zod.strictObject({
-  activation_id: zod.uuid(),
-  key: zod.string().min(1),
-  organization_id: zod.literal(env.POLAR_ORGANIZATION_ID),
-} satisfies RequestSchema<models.LicenseKeyDeactivate>)
-
 const createCheckout = async (request: Request) => {
   const body = checkoutCreateSchema.safeParse(await request.json())
   if (!body.success) {
@@ -655,6 +580,42 @@ const readInvoice = (_request: Request, match: URLPatternResult): Response => {
   return respond(HTTP_STATUS.OK, { url: polarInvoiceUrl(orderId) } satisfies models.OrderInvoice)
 }
 
+const INVOICE_STATUSES: ReadonlySet<models.OrderStatus> = new Set([
+  POLAR_ORDER_STATUS.PAID,
+  POLAR_ORDER_STATUS.PARTIALLY_REFUNDED,
+  POLAR_ORDER_STATUS.REFUNDED,
+])
+
+const generateInvoice = (_request: Request, match: URLPatternResult) => {
+  const orderId = resourceId(match)
+  const order = orders.get(orderId)
+  if (order === undefined) {
+    return notFound()
+  }
+  if (!INVOICE_STATUSES.has(order.status)) {
+    return refuse(
+      HTTP_STATUS.CONFLICT,
+      {
+        detail: "Order is not eligible for invoice generation.",
+        error: "OrderNotEligibleForInvoice",
+      } satisfies models.OrderNotEligibleForInvoice,
+      `order ${orderId} is ${order.status}`,
+    )
+  }
+  if (order.billing_name === null || order.billing_address === null) {
+    return refuse(
+      HTTP_STATUS.UNPROCESSABLE_CONTENT,
+      {
+        detail: "Order is missing billing name or address.",
+        error: "MissingInvoiceBillingDetails",
+      } satisfies models.MissingInvoiceBillingDetails,
+      `order ${orderId} has no billing name or address`,
+    )
+  }
+  saveOrder({ ...order, is_invoice_generated: true })
+  return respond(HTTP_STATUS.ACCEPTED, {})
+}
+
 const readLicenseKey = (_request: Request, match: URLPatternResult): Response => {
   const licenseKey = licenseKeys.get(resourceId(match))
   if (licenseKey === undefined) {
@@ -700,6 +661,7 @@ const ENDPOINTS: readonly Endpoint[] = [
   },
   { method: "GET", pattern: new URLPattern({ pathname: POLAR_API.ORDER }), respond: readOrder, scope: POLAR_SCOPE.ORDERS },
   { method: "GET", pattern: new URLPattern({ pathname: POLAR_API.ORDER_INVOICE }), respond: readInvoice, scope: POLAR_SCOPE.ORDERS },
+  { method: "POST", pattern: new URLPattern({ pathname: POLAR_API.ORDER_INVOICE }), respond: generateInvoice, scope: POLAR_SCOPE.ORDERS },
   { method: "POST", pattern: new URLPattern({ pathname: POLAR_API.REFUNDS }), respond: createRefund, scope: POLAR_SCOPE.REFUNDS_WRITE },
   ...POLAR_PRODUCT_ENDPOINTS,
   ...POLAR_DISCOUNT_ENDPOINTS,

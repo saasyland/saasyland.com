@@ -11,7 +11,8 @@
     "refunded": "Zwrócono {amount}",
     "invoice": "Faktura",
     "invoiceFor": "Faktura {reference}",
-    "invoiceNotIssued": "Polar nie wystawił jeszcze faktury za to zamówienie. Możesz o nią poprosić po kliknięciu „Zarządzaj płatnościami”.",
+    "invoiceGenerating": "Polar wciąż przygotowuje tę fakturę. Za minutę kliknij „Faktura” jeszcze raz.",
+    "invoiceNeedsDetails": "Polar potrzebuje Twojego imienia i nazwiska oraz adresu do faktury, zanim ją wystawi. Dodaj je po kliknięciu „Zarządzaj płatnościami”, a potem kliknij „Faktura” jeszcze raz.",
     "status": {
       "draft": "Szkic",
       "pending": "Oczekujące",

@@ -52,6 +52,7 @@ metaDescription: "src/modules のすべてのモジュール。所有するデ�
 - `license/license.upgrades.ts`: ライセンスの階層より上の階層と、アップグレードのチェックアウトのメタデータ（`higherTiers`、`upgradeMetadata`）
 - `order/order.checkout.ts`: サイトが開始するすべての Polar チェックアウトを作成する `createCheckout` と、機能が独自のチェックアウトで商品を販売するかどうかを返す `hasOwnCheckout`
 - `order/order.disputes.ts`: 注文に対して Polar が記録した支払いの異議申し立てを新しい順に返す `orderDisputes` と、`disputes:read` スコープがないための拒否をほかの失敗と区別する `lacksDisputesScope`
+- `order/order.invoice.ts`: アカウントの注文でなければ `NOT_FOUND` を返し、そうでなければ注文の請求書が発行済みかどうかを Polar から読み取り、発行済みならそのアドレスも返す `ownedOrderInvoice`
 - `order/order.polar.ts`: Polar の注文の割引と請求先の国を返す `polarOrderTerms` と、その小計、純額、返金された税を返す `polarOrderAmounts`
 - `newsletter-issue/newsletter-issue.audience.ts`: `issueAudience` と `afterRecipient`。号の送信先となる確認済みの購読者と、最後に届いた購読者より後の購読者
 - `session/session.rewrite.ts`: セッションクッキーを持つリクエストに対して `<html>` に `data-session`（`SESSION_ATTRIBUTE`）を設定するドキュメントの書き換え `markSession`、データベースを読まずにクッキーの有無を調べる `carriesSessionCookie`、Better Auth が設定するとおりのクッキー名（`SESSION_COOKIE_NAMES`）

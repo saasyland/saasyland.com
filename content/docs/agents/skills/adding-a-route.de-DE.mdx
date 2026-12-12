@@ -1,0 +1,16 @@
+---
+title: "Eine Route hinzufügen"
+description: "Der Skill, der eine Seiten- oder Layout-Route mit Pfad, Namespace, Loader, gestreamten Abschnitten, Skeleton, Head und Menüeintrag hinzufügt oder ändert."
+metaTitle: "Agent-Skill: eine Route hinzufügen"
+metaDescription: "Der Skill adding-a-route legt eine Seiten- oder Layout-Route an, mit Pfad, Namespace, einem Promise.all-Loader, gestreamten Abschnitten und Skeleton."
+---
+
+Agenten laden diesen Skill, wenn sie eine Datei im Routenordner hinzufügen oder ändern. Er schreibt den Pfad einmal, lässt den Loader nur auf das warten, was die erste Antwort braucht, und den Rest in Skeletons streamen, hält Formulare aus den Skeletons heraus, die jede Seite lädt, und trägt die Seite in die Menüs und in die Listen ein, die die Browser-Tests lesen.
+
+## Was ihn durchsetzt [#checks]
+
+<SkillChecks name="adding-a-route" />
+
+## Der Skill [#skill]
+
+<SkillFile name="adding-a-route" />

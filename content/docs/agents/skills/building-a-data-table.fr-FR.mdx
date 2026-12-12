@@ -1,0 +1,16 @@
+---
+title: "Construire un tableau de données"
+description: "La skill qui construit ou modifie un tableau de l’administration ou de l’espace client sous la forme de l’unique grille de données, avec un hook de colonnes, un squelette assorti et des libellés traduits."
+metaTitle: "Skill d’agent : construire un tableau de données"
+metaDescription: "La skill building-a-data-table construit les tableaux de l’administration et de l’espace client avec l’unique grille de données et son squelette."
+---
+
+Les agents chargent cette skill quand ils ajoutent ou modifient une liste avec des colonnes. Elle affiche l’unique grille de données avec un hook de colonnes au lieu d’un tableau à part, envoie la recherche, les filtres et le tri au serveur pour les lignes qui vivent dans la base, attend la première page dans le loader, et ajoute la grille au test navigateur qui vérifie chaque en-tête sur un téléphone dans chaque langue.
+
+## Ce qui la fait respecter [#checks]
+
+<SkillChecks name="building-a-data-table" />
+
+## La skill [#skill]
+
+<SkillFile name="building-a-data-table" />

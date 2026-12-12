@@ -1,0 +1,16 @@
+---
+title: "Adding a route"
+description: "The skill that adds or changes a page or layout route with its path, namespace, loader, streamed sections, skeleton, head and menu entry."
+metaTitle: "Agent skill: adding a route"
+metaDescription: "The adding-a-route skill adds a page or layout route with its path, namespace, one Promise.all loader, streamed sections, skeleton and menu entry."
+---
+
+Agents load this skill when they add or change a file in the routes folder. It writes the path once, has the loader await only what the first response needs and stream the rest into skeletons, keeps forms out of the skeletons that every page loads, and adds the page to the menus and to the lists that the browser tests read.
+
+## What enforces it [#checks]
+
+<SkillChecks name="adding-a-route" />
+
+## The skill [#skill]
+
+<SkillFile name="adding-a-route" />

@@ -1,0 +1,16 @@
+---
+title: "Ajouter un module de table"
+description: "La skill qui ajoute une table de base de données sous forme de dossier de module, avec son schéma, ses constantes, ses schémas Zod, son interface de types, ses cas d’usage et ses tests."
+metaTitle: "Skill d’agent : ajouter un module de table"
+metaDescription: "La skill adding-a-table-module ajoute une table D1 comme module, avec schéma Drizzle, constantes, schémas Zod, types, cas d’usage et tests."
+---
+
+Les agents chargent cette skill quand un changement demande une nouvelle table de base de données. Elle vérifie que les données ont besoin d’une table à elles, copie le plus petit module, enregistre la table, confie la migration et les cas d’usage aux skills de ces étapes, et prépare la déclaration de permissions et la migration pour qu’une personne les approuve, car ces deux chemins sont soumis à une revue humaine.
+
+## Ce qui la fait respecter [#checks]
+
+<SkillChecks name="adding-a-table-module" />
+
+## La skill [#skill]
+
+<SkillFile name="adding-a-table-module" />

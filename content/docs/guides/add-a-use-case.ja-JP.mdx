@@ -105,3 +105,7 @@ const deleteUser = useMutation({
 ## テストする
 
 `use-cases/__test__/<operation>.test.ts` を追加するか、モジュールにユースケースをまとめたテストがあればそこにケースを加えます（[ファイルと命名](/docs/conventions/files-and-naming)）。`~/src/platform/testing/lib/query` の `executeMutation` と `executeQuery` は、実際の `QueryClient` を通してオプションを実行し、テストのセットアップはサーバー関数を実際のミドルウェアとバリデーターを経由して呼び出します。成功、スローされるすべてのコード、権限チェックをカバーします。[テストを書く](/docs/guides/writing-tests) を参照してください。
+
+## 関連ページ
+
+- [`writing-a-server-function`](/docs/agents/skills/writing-a-server-function)

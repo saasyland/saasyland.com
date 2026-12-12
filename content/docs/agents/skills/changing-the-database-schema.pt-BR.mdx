@@ -1,0 +1,16 @@
+---
+title: "Mudar o schema do banco de dados"
+description: "A skill que muda uma tabela do Drizzle e prepara a migração D1 gerada para que uma pessoa a aprove, aplicada só aos bancos de dados locais."
+metaTitle: "Skill para agentes: mudar o schema do banco de dados"
+metaDescription: "A skill changing-the-database-schema muda uma tabela do Drizzle e prepara a migração D1 para revisão humana, aplicada só aos bancos locais."
+---
+
+Os agentes carregam esta skill antes de editar um arquivo de schema ou qualquer coisa na pasta de migrações. As migrações chegam aos bancos de dados de produção e não podem ser desfeitas, então a skill primeiro confere se uma pessoa deu o sinal verde, mantém válidas as linhas que já existem, aplica a migração só aos bancos locais de desenvolvimento e de teste e deixa os bancos remotos para o deploy.
+
+## O que a faz valer [#checks]
+
+<SkillChecks name="changing-the-database-schema" />
+
+## A skill [#skill]
+
+<SkillFile name="changing-the-database-schema" />

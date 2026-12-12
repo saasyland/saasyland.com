@@ -1,0 +1,16 @@
+---
+title: "Zmiana schematu bazy danych"
+description: "Umiejętność, która zmienia tabelę Drizzle i przygotowuje wygenerowaną migrację D1 do zatwierdzenia przez człowieka, stosowaną tylko w lokalnych bazach danych."
+metaTitle: "Umiejętność agenta: zmiana schematu bazy danych"
+metaDescription: "Umiejętność changing-the-database-schema zmienia tabelę Drizzle i przygotowuje migrację D1 do przeglądu przez człowieka, stosowaną tylko lokalnie."
+---
+
+Agenci wczytują tę umiejętność, zanim zmienią plik schematu albo cokolwiek w folderze migracji. Migracje trafiają do baz danych na produkcji i nie da się ich cofnąć, więc umiejętność najpierw sprawdza, czy człowiek wyraził zgodę, dba o to, żeby istniejące wiersze pozostały poprawne, stosuje migrację tylko w lokalnych bazach do pracy i do testów, a zdalne bazy zostawia wdrożeniu.
+
+## Co jej pilnuje [#checks]
+
+<SkillChecks name="changing-the-database-schema" />
+
+## Umiejętność [#skill]
+
+<SkillFile name="changing-the-database-schema" />

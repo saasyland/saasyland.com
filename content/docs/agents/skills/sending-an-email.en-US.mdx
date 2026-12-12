@@ -1,0 +1,16 @@
+---
+title: "Sending an email"
+description: "The skill that sends a transactional email with a React Email template, its messages in every locale, a purpose, a rate limit and its tests."
+metaTitle: "Agent skill: sending an email"
+metaDescription: "The sending-an-email skill sends a transactional email with a React Email template, messages in every locale, an idempotency key and a rate limit."
+---
+
+Agents load this skill when a use case sends an email. It adds the template and its messages in every locale, names the email's purpose in its module, sends through Resend with an idempotency key so that a retry never sends twice, limits how often a visitor can trigger the email, and tests it against the Resend double.
+
+## What enforces it [#checks]
+
+<SkillChecks name="sending-an-email" />
+
+## The skill [#skill]
+
+<SkillFile name="sending-an-email" />

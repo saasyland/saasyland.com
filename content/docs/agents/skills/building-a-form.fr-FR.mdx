@@ -1,0 +1,16 @@
+---
+title: "Construire un formulaire"
+description: "La skill qui construit ou modifie un formulaire selon le modèle TanStack Form de shadcn, avec le schéma Zod du module et des erreurs affichées une fois le champ quitté."
+metaTitle: "Skill d’agent : construire un formulaire"
+metaDescription: "La skill building-a-form construit des formulaires selon le modèle TanStack Form de shadcn, avec le schéma Zod du module et un bouton d’envoi actif."
+---
+
+Les agents chargent cette skill quand ils ajoutent ou modifient un formulaire ou une boîte de dialogue avec des champs. Elle valide avec le même schéma que la fonction serveur, n’affiche l’erreur d’un champ qu’une fois que le visiteur l’a quitté, laisse le bouton d’envoi actif pour qu’un clic explique ce qui manque, et met chaque libellé et chaque message dans les neuf langues.
+
+## Ce qui la fait respecter [#checks]
+
+<SkillChecks name="building-a-form" />
+
+## La skill [#skill]
+
+<SkillFile name="building-a-form" />

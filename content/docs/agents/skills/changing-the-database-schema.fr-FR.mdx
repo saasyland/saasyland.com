@@ -1,0 +1,16 @@
+---
+title: "Modifier le schéma de la base de données"
+description: "La skill qui modifie une table Drizzle et prépare sa migration D1 générée pour qu’une personne l’approuve, appliquée seulement aux bases de données locales."
+metaTitle: "Skill d’agent : modifier le schéma de la base de données"
+metaDescription: "La skill changing-the-database-schema modifie une table Drizzle et prépare sa migration D1 pour une revue humaine, appliquée seulement en local."
+---
+
+Les agents chargent cette skill avant de modifier un fichier de schéma ou quoi que ce soit dans le dossier des migrations. Les migrations atteignent les bases de production et ne peuvent pas être annulées, donc la skill vérifie d’abord qu’une personne a donné son accord, garde valides les lignes existantes, n’applique la migration qu’aux bases locales de développement et de test, et laisse les bases distantes au déploiement.
+
+## Ce qui la fait respecter [#checks]
+
+<SkillChecks name="changing-the-database-schema" />
+
+## La skill [#skill]
+
+<SkillFile name="changing-the-database-schema" />

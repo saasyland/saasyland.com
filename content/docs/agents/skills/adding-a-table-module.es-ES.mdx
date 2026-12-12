@@ -1,0 +1,16 @@
+---
+title: "Añadir un módulo de tabla"
+description: "La skill que añade una tabla de base de datos como carpeta de módulo con su esquema, constantes, esquemas Zod, interfaz de tipos, casos de uso y tests."
+metaTitle: "Skill para agentes: añadir un módulo de tabla"
+metaDescription: "La skill adding-a-table-module añade una tabla D1 como módulo con su esquema Drizzle, constantes, esquemas Zod, tipos, casos de uso y tests."
+---
+
+Los agentes cargan esta skill cuando un cambio necesita una tabla nueva en la base de datos. Comprueba que los datos necesitan una tabla propia, copia el módulo más pequeño, registra la tabla, deja la migración y los casos de uso a las skills de esos pasos y prepara la declaración de permisos y la migración para que una persona las apruebe, porque ambas rutas están bajo revisión humana.
+
+## Qué la hace cumplir [#checks]
+
+<SkillChecks name="adding-a-table-module" />
+
+## La skill [#skill]
+
+<SkillFile name="adding-a-table-module" />

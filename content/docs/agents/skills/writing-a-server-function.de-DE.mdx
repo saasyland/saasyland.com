@@ -1,0 +1,16 @@
+---
+title: "Eine Serverfunktion schreiben"
+description: "Der Skill, der einen Use-Case schreibt: eine Serverfunktion, über das Modul-Interface validiert und von ihrer Middleware autorisiert, mit ihren Query- oder Mutation-Optionen."
+metaTitle: "Agent-Skill: eine Serverfunktion schreiben"
+metaDescription: "Der Skill writing-a-server-function schreibt einen Use-Case mit Zod-Validierung, passender Middleware, Query- oder Mutation-Optionen und Tests."
+---
+
+Agenten laden diesen Skill, wenn sie einen Use-Case, eine Serverfunktion oder eine API-Route hinzufügen oder ändern. Eine Serverfunktion ist ein Endpunkt im öffentlichen Internet, daher lässt der Skill sie ihre Eingabe mit dem Schema des Moduls validieren und sich mit der passenden Middleware selbst autorisieren, statt sich auf einen Route-Guard zu verlassen, hält jeden Drizzle-Aufruf im Handler und endet mit Tests für den Erfolg, jeden Fehler und einen abgewiesenen Aufrufer.
+
+## Was ihn durchsetzt [#checks]
+
+<SkillChecks name="writing-a-server-function" />
+
+## Der Skill [#skill]
+
+<SkillFile name="writing-a-server-function" />

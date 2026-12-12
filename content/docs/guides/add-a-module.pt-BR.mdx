@@ -92,7 +92,7 @@ import { CATEGORY_KINDS, CATEGORY_NAME_MAX_LENGTH } from "~/src/modules/category
 
 const createCategory = zod.object({
   kind: zod.enum(CATEGORY_KINDS),
-  name: zod.string().min(MIN_FIELD_LENGTH, { message: "nameRequired" }).max(CATEGORY_NAME_MAX_LENGTH, { message: "nameMaxLength" }),
+  name: zod.string().min(MIN_FIELD_LENGTH, { error: "nameRequired" }).max(CATEGORY_NAME_MAX_LENGTH, { error: "nameMaxLength" }),
 })
 
 const deleteCategory = zod.object({ categoryId: idField })

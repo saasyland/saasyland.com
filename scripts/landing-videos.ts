@@ -77,7 +77,7 @@ interface RenderFiles {
 
 const isComposition = (id: string): id is LandingVideoId => id in RENDERS
 
-const compositionSchema = zod.string().refine(isComposition, { message: `Expected one of ${Object.keys(RENDERS).join(", ")}` })
+const compositionSchema = zod.string().refine(isComposition, { error: `Expected one of ${Object.keys(RENDERS).join(", ")}` })
 
 const run = (command: string, args: readonly string[], cwd = process.cwd()): void => {
   if (runCommand(command, args, { cwd }).status !== 0) {

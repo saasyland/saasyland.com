@@ -21,11 +21,11 @@ const TEST_EMAIL = "ada@example.com"
 const FIELD_NAMES = ["name", "email"] as const
 
 const schema = zod.object({
-  email: zod.email({ message: EMAIL_INVALID }),
-  name: zod.string().min(1, { message: NAME_REQUIRED }),
+  email: zod.email({ error: EMAIL_INVALID }),
+  name: zod.string().min(1, { error: NAME_REQUIRED }),
 })
 
-const closedAccountSchema = schema.refine(() => false, { message: UNRENDERED_FIELD_ERROR, path: ["account"] })
+const closedAccountSchema = schema.refine(() => false, { error: UNRENDERED_FIELD_ERROR, path: ["account"] })
 
 const TestForm = ({ onValid, schema: formSchema }: { readonly onValid: () => void; readonly schema: typeof schema }): JSX.Element => {
   const form = useForm({

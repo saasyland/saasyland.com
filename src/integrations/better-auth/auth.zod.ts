@@ -29,21 +29,21 @@ export const settingsSearchSchema = zod.object({
   tab: searchChoice(SETTINGS_TABS, SETTINGS_TAB.GENERAL),
 })
 
-export const emailSchema = zod.email({ message: "emailInvalid" }).max(EMAIL_MAX_LENGTH, {
-  message: "emailMaxLength",
+export const emailSchema = zod.email({ error: "emailInvalid" }).max(EMAIL_MAX_LENGTH, {
+  error: "emailMaxLength",
 })
 
 export const imageUrlSchema = zod.string().max(IMAGE_URL_MAX_LENGTH)
 
-export const nameSchema = zod.string().min(MIN_FIELD_LENGTH, { message: "nameRequired" }).max(NAME_MAX_LENGTH, { message: "nameMaxLength" })
+export const nameSchema = zod.string().min(MIN_FIELD_LENGTH, { error: "nameRequired" }).max(NAME_MAX_LENGTH, { error: "nameMaxLength" })
 
-export const signInPasswordSchema = zod.string().min(MIN_FIELD_LENGTH, { message: "passwordRequired" })
+export const signInPasswordSchema = zod.string().min(MIN_FIELD_LENGTH, { error: "passwordRequired" })
 
 export const strictPasswordSchema = zod
   .string()
-  .min(MIN_FIELD_LENGTH, { message: "passwordRequired" })
-  .min(PASSWORD_MIN_LENGTH, { message: "passwordMinLength" })
-  .max(PASSWORD_MAX_LENGTH, { message: "passwordMaxLength" })
+  .min(MIN_FIELD_LENGTH, { error: "passwordRequired" })
+  .min(PASSWORD_MIN_LENGTH, { error: "passwordMinLength" })
+  .max(PASSWORD_MAX_LENGTH, { error: "passwordMaxLength" })
 
 const emailFormSchema = zod.object({
   email: emailSchema,

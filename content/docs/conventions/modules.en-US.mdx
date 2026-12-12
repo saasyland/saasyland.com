@@ -152,7 +152,7 @@ export const chapterZodSchemas = {
 - No Zod schema is derived from the table: nothing validates a whole row at runtime, and the row types in the module interface come from `$inferSelect` and `$inferInsert`.
 - Fields come from `src/modules/_core/utils/zod-fields.ts` (`idField`, `localeField`, `slugField`) and from shared fragments in the same file, never re-declared per schema.
 - Paginated lists reuse `paginationSchema`; single-record operations take an object such as `{ courseId }`, never a bare string.
-- Error messages are translation keys (`{ message: "slugInvalid" }`), rendered from the module's `<table>.validations` namespace. See [Forms and tables](/docs/conventions/forms-and-tables).
+- Error messages are translation keys (`{ error: "slugInvalid" }`), rendered from the module's `<table>.validations` namespace. See [Forms and tables](/docs/conventions/forms-and-tables).
 
 ## The module interface
 

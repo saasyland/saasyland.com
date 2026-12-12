@@ -22,8 +22,8 @@ export const SLUG_MAX_LENGTH = 96
 
 export const slugField = zod
   .string()
-  .max(SLUG_MAX_LENGTH, { message: "slugTooLong" })
-  .regex(/^[\da-z]+(?:-[\da-z]+)*$/u, { message: "slugInvalid" })
+  .max(SLUG_MAX_LENGTH, { error: "slugTooLong" })
+  .regex(/^[\da-z]+(?:-[\da-z]+)*$/u, { error: "slugInvalid" })
 
 export const numberRangeField = zod.object({ max: zod.number().optional(), min: zod.number().optional() })
 

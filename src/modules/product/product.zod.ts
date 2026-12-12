@@ -23,8 +23,8 @@ const createProduct = zod.object({
   billingCycle: zod.string().max(BILLING_CYCLE_MAX_LENGTH).optional(),
   currency: currencySchema.optional(),
   description: zod.string().optional(),
-  name: zod.string().min(MIN_FIELD_LENGTH, { message: "nameRequired" }).max(PRODUCT_NAME_MAX_LENGTH, { message: "nameMaxLength" }),
-  priceCents: zod.number().int().min(0, { message: "priceCentsMin" }),
+  name: zod.string().min(MIN_FIELD_LENGTH, { error: "nameRequired" }).max(PRODUCT_NAME_MAX_LENGTH, { error: "nameMaxLength" }),
+  priceCents: zod.number().int().min(0, { error: "priceCentsMin" }),
   status: productStatusSchema.optional(),
   type: productTypeSchema,
 })
@@ -57,7 +57,7 @@ const updateProduct = createProduct
     productId: idField,
   })
   .refine(({ productId: _productId, ...fields }) => Object.values(fields).some((value) => value !== undefined), {
-    message: "atLeastOneFieldRequired",
+    error: "atLeastOneFieldRequired",
   })
 
 export const productZodSchemas = {

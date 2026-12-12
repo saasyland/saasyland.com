@@ -84,8 +84,8 @@ const lessonSlugs = (course: zod.output<typeof documentCourse>, courseIndex: num
 const courseDocument = zod
   .strictObject({
     courses: zod.array(documentCourse),
-    format: zod.literal(COURSE_DOCUMENT.FORMAT, { message: "documentFormat" }),
-    version: zod.literal(COURSE_DOCUMENT.VERSION, { message: "documentVersion" }),
+    format: zod.literal(COURSE_DOCUMENT.FORMAT, { error: "documentFormat" }),
+    version: zod.literal(COURSE_DOCUMENT.VERSION, { error: "documentVersion" }),
   })
   .superRefine(({ courses }, context) => {
     const repeated = [
@@ -99,12 +99,12 @@ const courseDocument = zod
   })
 
 const coverImage = zod
-  .file({ message: "fileRequired" })
-  .min(MIN_FIELD_LENGTH, { message: "fileRequired" })
-  .max(COURSE_COVER_MAX_BYTES, { message: "coverTooLarge" })
+  .file({ error: "fileRequired" })
+  .min(MIN_FIELD_LENGTH, { error: "fileRequired" })
+  .max(COURSE_COVER_MAX_BYTES, { error: "coverTooLarge" })
 
 const courseCoverSource = zod.object({
-  file: coverImage.mime(Object.values(COURSE_COVER_SOURCE_TYPES), { message: "coverTypeUnsupported" }),
+  file: coverImage.mime(Object.values(COURSE_COVER_SOURCE_TYPES), { error: "coverTypeUnsupported" }),
 })
 
 const coverVariants = zod
@@ -139,8 +139,8 @@ const exportCourses = zod.object({
 const importCourses = zod.object({
   document: zod
     .string()
-    .min(MIN_FIELD_LENGTH, { message: "documentRequired" })
-    .max(COURSE_DOCUMENT_MAX_LENGTH, { message: "documentTooLarge" }),
+    .min(MIN_FIELD_LENGTH, { error: "documentRequired" })
+    .max(COURSE_DOCUMENT_MAX_LENGTH, { error: "documentTooLarge" }),
   dryRun: zod.boolean(),
   removeMissing: zod.boolean(),
 })

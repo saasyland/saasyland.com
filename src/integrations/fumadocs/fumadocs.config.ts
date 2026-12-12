@@ -1,3 +1,4 @@
+import type { HeadingHook } from "fumadocs-core/mdx-plugins/remark-heading"
 import { remarkSteps } from "fumadocs-core/mdx-plugins/remark-steps"
 import { defineConfig } from "fumadocs-mdx/config"
 import type { Nodes, Root } from "mdast"
@@ -5,9 +6,8 @@ import { type Plugin, unified } from "unified"
 
 const DOCS_PAGES = "/content/docs/"
 
-const stepsProcessor = unified()
-const groupSteps = remarkSteps.call(stepsProcessor)
-const stepHooks = stepsProcessor.data("headingHooks") ?? []
+const stepHooks: HeadingHook<Nodes>[] = []
+const groupSteps = remarkSteps.call(unified().data("headingHooks", stepHooks))
 const docsHeadings = new WeakSet<Nodes>()
 
 const collectHeadings = (node: Nodes): void => {

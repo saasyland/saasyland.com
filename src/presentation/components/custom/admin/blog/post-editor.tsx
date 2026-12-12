@@ -68,20 +68,20 @@ const frontmatterSchema = zod.object({
   title: zod.string().optional(),
 })
 
-const localizedField = zod.partialRecord(localeField, zod.string().max(LOCALIZED_TEXT_MAX_LENGTH, { message: "tooLong" }))
+const localizedField = zod.partialRecord(localeField, zod.string().max(LOCALIZED_TEXT_MAX_LENGTH, { error: "tooLong" }))
 
 const postFormSchema = zod.object({
   body: zod.partialRecord(localeField, zod.string()),
-  date: zod.iso.date({ message: "dateInvalid" }),
+  date: zod.iso.date({ error: "dateInvalid" }),
   description: localizedField,
   excerpt: localizedField,
-  image: zod.union([zod.literal(""), zod.string().regex(/^\/\S+$/u)], { message: "imageInvalid" }),
+  image: zod.union([zod.literal(""), zod.string().regex(/^\/\S+$/u)], { error: "imageInvalid" }),
   imageAlt: localizedField,
   metaDescription: localizedField,
   metaTitle: localizedField,
   revision: zod.boolean(),
   tags: zod.array(zod.enum(BLOG_TAGS)),
-  title: localizedField.refine((title) => isFilled(title, I18N.DEFAULT_LOCALE), { message: "titleRequired", path: [I18N.DEFAULT_LOCALE] }),
+  title: localizedField.refine((title) => isFilled(title, I18N.DEFAULT_LOCALE), { error: "titleRequired", path: [I18N.DEFAULT_LOCALE] }),
 })
 
 type PostValues = zod.input<typeof postFormSchema>

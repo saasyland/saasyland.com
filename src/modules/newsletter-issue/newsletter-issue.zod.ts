@@ -15,7 +15,7 @@ import {
 import { isFilled } from "~/src/lib/localized-form"
 
 const issueText = (maxLength: number, tooLong: string) =>
-  zod.partialRecord(localeField, zod.string().trim().max(maxLength, { message: tooLong }))
+  zod.partialRecord(localeField, zod.string().trim().max(maxLength, { error: tooLong }))
 
 const issueTexts = zod
   .object({

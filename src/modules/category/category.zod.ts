@@ -22,7 +22,7 @@ const createCategory = zod.object({
   description: zod.string().optional(),
   icon: categoryIconSchema.optional(),
   kind: categoryKindSchema,
-  name: zod.string().min(MIN_FIELD_LENGTH, { message: "nameRequired" }).max(CATEGORY_NAME_MAX_LENGTH, { message: "nameMaxLength" }),
+  name: zod.string().min(MIN_FIELD_LENGTH, { error: "nameRequired" }).max(CATEGORY_NAME_MAX_LENGTH, { error: "nameMaxLength" }),
   visibility: categoryVisibilitySchema.optional(),
 })
 
@@ -50,7 +50,7 @@ const updateCategory = createCategory
     categoryId: idField,
   })
   .refine(({ categoryId: _categoryId, ...fields }) => Object.values(fields).some((value) => value !== undefined), {
-    message: "atLeastOneFieldRequired",
+    error: "atLeastOneFieldRequired",
   })
 
 export const categoryZodSchemas = {

@@ -153,7 +153,7 @@ export const chapterZodSchemas = {
 - Ningún esquema Zod se deriva de la tabla: nada valida una fila completa en tiempo de ejecución, y los tipos de fila de la interfaz del módulo vienen de `$inferSelect` y `$inferInsert`.
 - Los campos vienen de `src/modules/_core/utils/zod-fields.ts` (`idField`, `localeField`, `slugField`) y de fragmentos compartidos del mismo archivo, y nunca se vuelven a declarar en cada esquema.
 - Las listas paginadas reutilizan `paginationSchema`; las operaciones sobre un solo registro reciben un objeto como `{ courseId }`, nunca una cadena suelta.
-- Los mensajes de error son claves de traducción (`{ message: "slugInvalid" }`) que se renderizan desde el espacio de nombres `<table>.validations` del módulo. Consulta [Formularios y tablas](/docs/conventions/forms-and-tables).
+- Los mensajes de error son claves de traducción (`{ error: "slugInvalid" }`) que se renderizan desde el espacio de nombres `<table>.validations` del módulo. Consulta [Formularios y tablas](/docs/conventions/forms-and-tables).
 
 ## La interfaz del módulo
 

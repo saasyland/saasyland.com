@@ -5,7 +5,7 @@ metaTitle: "Dipendenze: ultime versioni e patch di Bun"
 metaDescription: "Restare sulle ultime versioni, gestire i bug upstream con patch di Bun, risolvere gli avvisi dal pacchetto padre e verificare ogni aggiornamento."
 ---
 
-Il repository usa l’ultima release di ogni dipendenza. Un aggiornamento che rompe qualcosa si risolve andando avanti, nel codice o upstream, mai tornando indietro.
+Il repository usa l’ultima release di ogni dipendenza pubblicata da almeno <RepositoryFact name="minimumReleaseAgeDays" unit="day" /> ([età minima](#release-age)). Un aggiornamento che rompe qualcosa si risolve andando avanti, nel codice o upstream, mai tornando indietro.
 
 ## Versioni della toolchain [#upgrading]
 
@@ -17,8 +17,8 @@ bun run deps:update
 
 `scripts/update-dependencies.ts` esegue, in quest’ordine:
 
-1. `vp migrate` dell’ultima release di Vite+ quando è più recente del `vite-plus` in `package.json`, che aggiorna insieme `vite-plus`, l’alias `vite` e `vitest`;
-2. `bun update --latest` per ogni dipendenza dichiarata con un intervallo `^` o `~`, che la porta all’ultima release, anche a una nuova major, e mantiene l’intervallo;
+1. `vp migrate` dell’ultima release di Vite+ abbastanza vecchia quando è più recente del `vite-plus` in `package.json`, che aggiorna insieme `vite-plus`, l’alias `vite` e `vitest`;
+2. `bun update --latest` per ogni dipendenza dichiarata con un intervallo `^` o `~`, che la porta all’ultima release abbastanza vecchia, anche a una nuova major, e mantiene l’intervallo;
 3. `bun run skills:update`, che porta le [skill per agenti](/docs/tooling/agent-skills) agli ultimi commit delle loro sorgenti e registra le versioni dei pacchetti che documentano;
 4. `scripts/github-actions.ts`, che legge con `git ls-remote` i tag di release del repository di ogni action in `.github/workflows/` e `.github/actions/`, prende l’ultima release stabile, segue un tag annotato fino al suo commit e riscrive ogni `uses:` con quel commit e quel tag ([CI/CD](/docs/tooling/ci-cd)).
 
@@ -29,6 +29,14 @@ Poi, per ogni pacchetto aggiornato:
 - Bun è il gestore di pacchetti e l’esecutore degli script. `packageManager` in `package.json` (Bun <RepositoryFact name="bunVersion" />) è l’unico punto in cui è impostata la sua versione; la CI la legge da lì. `bun.lock` è versionato.
 - La versione di Node viene da `.nvmrc` (<RepositoryFact name="nodeVersion" />), e `engines.node` richiede almeno quella versione.
 - `remotion/` è l’unica eccezione, con una propria toolchain npm, installata solo quando si modificano i video della landing page. Il suo `typescript` è la release più recente che `typescript-eslint`, che esegue le regole di lint di Remotion, accetta come dipendenza peer, perché TypeScript 7 non include l’API del compilatore che `typescript-eslint` legge. I pacchetti che condivide con il sito, `@saasyland/stack`, `lucide-react`, `react`, `react-dom` e `use-intl`, sono fissati alla versione più bassa che il `package.json` del sito accetta, perché i video renderizzano file del sito che li importano, e `src/data/__test__/cli.test.ts` fallisce quando le due versioni differiscono.
+
+## Età minima delle release [#release-age]
+
+`bunfig.toml` imposta `minimumReleaseAge` sotto `[install]`, quindi Bun non risolve nessuna versione pubblicata da meno di <RepositoryFact name="minimumReleaseAgeDays" unit="day" />: `bun install`, `bun add`, `bun update --latest` e `bun outdated` prendono l’ultima release abbastanza vecchia, per le dipendenze dirette come per quelle transitive ([Bun](https://bun.com/docs/pm/cli/install)). Una release malevola di solito viene scoperta e ritirata in poche ore. L’11 maggio 2026 sono state pubblicate con malware 84 versioni di 42 pacchetti `@tanstack/*` tra le 19:20 e le 19:26 UTC, rimaste disponibili per circa tre ore ([Snyk](https://snyk.io/blog/tanstack-npm-packages-compromised), CVE-2026-45321); il periodo di attesa tiene una release del genere fuori da `bun.lock` finché il registro non l’ha rimossa.
+
+`scripts/dependencies.ts` legge la stessa impostazione, quindi `bun run deps:update` avvia `vp migrate` dall’ultima release di Vite+ abbastanza vecchia e segnala un pacchetto fissato solo quando una release del genere esiste, e la issue settimanale degli aggiornamenti elenca le stesse versioni. Le versioni già presenti in `bun.lock` restano invariate, quindi `bun install --frozen-lockfile` in CI non cambia. Le GitHub Actions e le skill per agenti sono fissate a commit e si spostano solo nella pull request preparata da `deps:update` o `skills:update`.
+
+Il periodo di attesa ritarda un aggiornamento e non riporta nulla a una versione precedente. Quando una correzione di sicurezza è più recente del periodo di attesa, chiedi la sua versione esatta con `bun add <package>@<version>`, che Bun installa senza controllare l’età, e spiega il motivo nella pull request.
 
 ## Aggiornare
 

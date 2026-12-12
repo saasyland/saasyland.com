@@ -5,7 +5,7 @@ metaTitle: "Zależności: najnowsze wersje i łatki Bun"
 metaDescription: "Trzymaj się najnowszych wersji, błędy pakietów naprawiaj łatkami Bun, podatności usuwaj przez pakiet nadrzędny, a każdą aktualizację sprawdzaj buildem."
 ---
 
-Repozytorium działa na najnowszym wydaniu każdej zależności. Aktualizację, która coś psuje, naprawia się w nowej wersji, w kodzie lub w projekcie źródłowym, nigdy przez powrót do starszej.
+Repozytorium działa na najnowszym wydaniu każdej zależności, które ma co najmniej <RepositoryFact name="minimumReleaseAgeDays" unit="day" /> ([minimalny wiek wydania](#release-age)). Aktualizację, która coś psuje, naprawia się w nowej wersji, w kodzie lub w projekcie źródłowym, nigdy przez powrót do starszej.
 
 ## Wersje narzędzi [#upgrading]
 
@@ -17,8 +17,8 @@ bun run deps:update
 
 `scripts/update-dependencies.ts` uruchamia w tej kolejności:
 
-1. `vp migrate` z najnowszego wydania Vite+, gdy jest nowsze niż `vite-plus` w `package.json`, co podnosi razem wersje `vite-plus`, aliasu `vite` i `vitest`;
-2. `bun update --latest` dla każdej zależności zadeklarowanej z zakresem `^` lub `~`, co przenosi ją na najnowsze wydanie, także nową wersję główną, i zachowuje zakres;
+1. `vp migrate` z najnowszego wystarczająco starego wydania Vite+, gdy jest nowsze niż `vite-plus` w `package.json`, co podnosi razem wersje `vite-plus`, aliasu `vite` i `vitest`;
+2. `bun update --latest` dla każdej zależności zadeklarowanej z zakresem `^` lub `~`, co przenosi ją na najnowsze wystarczająco stare wydanie, także nową wersję główną, i zachowuje zakres;
 3. `bun run skills:update`, które przenosi [umiejętności agentów](/docs/tooling/agent-skills) na najnowsze commity ich źródeł i zapisuje wersje pakietów, które opisują;
 4. `scripts/github-actions.ts`, który przez `git ls-remote` czyta tagi wydań repozytorium każdej akcji z `.github/workflows/` i `.github/actions/`, wybiera najnowsze stabilne wydanie, przy tagu z adnotacją sięga do jego commita i przepisuje każde `uses:` na ten commit i tag ([CI/CD](/docs/tooling/ci-cd)).
 
@@ -29,6 +29,14 @@ Następnie dla każdego pakietu, który zmienił wersję:
 - Bun jest menedżerem pakietów i narzędziem do uruchamiania skryptów. `packageManager` w `package.json` (Bun <RepositoryFact name="bunVersion" />) to jedyne miejsce, w którym ustawia się jego wersję; CI odczytuje ją stamtąd. `bun.lock` jest zapisany w repozytorium.
 - Node pochodzi z `.nvmrc` (<RepositoryFact name="nodeVersion" />), a `engines.node` wymaga co najmniej tej wersji.
 - Jedynym wyjątkiem jest `remotion/`, z własnym zestawem narzędzi npm, instalowanym tylko przy edycji filmów strony głównej. Jego `typescript` to najnowsze wydanie, które `typescript-eslint`, uruchamiający reguły lintera Remotion, akceptuje jako zależność peer, bo TypeScript 7 nie zawiera API kompilatora, z którego korzysta `typescript-eslint`. Pakiety, które współdzieli ze stroną, `@saasyland/stack`, `lucide-react`, `react`, `react-dom` i `use-intl`, są przypięte do najniższej wersji, jaką akceptuje `package.json` strony, bo filmy renderują pliki strony, które je importują, a `src/data/__test__/cli.test.ts` zgłasza błąd, gdy te wersje się różnią.
+
+## Minimalny wiek wydania [#release-age]
+
+`bunfig.toml` ustawia `minimumReleaseAge` w sekcji `[install]`, więc Bun nie wybiera żadnej wersji opublikowanej mniej niż <RepositoryFact name="minimumReleaseAgeDays" unit="day" /> temu: `bun install`, `bun add`, `bun update --latest` i `bun outdated` biorą najnowsze wydanie, które jest wystarczająco stare, zarówno dla zależności bezpośrednich, jak i przechodnich ([Bun](https://bun.com/docs/pm/cli/install)). Złośliwe wydanie zwykle zostaje wykryte i wycofane w ciągu kilku godzin. 11 maja 2026 r. między 19:20 a 19:26 UTC opublikowano ze złośliwym kodem 84 wersje 42 pakietów `@tanstack/*`, które były dostępne przez około trzy godziny ([Snyk](https://snyk.io/blog/tanstack-npm-packages-compromised), CVE-2026-45321); okres karencji nie wpuszcza takiego wydania do `bun.lock`, dopóki rejestr go nie usunie.
+
+`scripts/dependencies.ts` czyta to samo ustawienie, więc `bun run deps:update` uruchamia `vp migrate` z najnowszego wystarczająco starego wydania Vite+ i wymienia przypięty pakiet tylko wtedy, gdy takie wydanie istnieje, a cotygodniowe zgłoszenie z aktualizacjami podaje te same wersje. Wersje, które już są w `bun.lock`, się nie zmieniają, więc okres karencji nie wpływa na `bun install --frozen-lockfile` w CI. GitHub Actions i umiejętności agentów są przypięte do commitów i zmieniają się tylko w pull requeście, który przygotowuje `deps:update` lub `skills:update`.
+
+Okres karencji opóźnia aktualizację i niczego nie cofa do starszej wersji. Gdy poprawka bezpieczeństwa jest młodsza niż okres karencji, poproś o jej dokładną wersję przez `bun add <package>@<version>`, którą Bun instaluje bez sprawdzania wieku, i podaj powód w pull requeście.
 
 ## Aktualizacja
 

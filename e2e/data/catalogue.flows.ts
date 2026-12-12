@@ -15,4 +15,11 @@ export const CATALOGUE_FLOWS = [
       },
     ],
   },
+  {
+    feature: FLOW_FEATURE.CONTENT,
+    id: "feature-group-card",
+    outcome: "A visitor opens a group's card in What's in the box and lands on that group's section of /features",
+    status: FLOW_STATUS.COVERED,
+    tests: [{ spec: "feature-catalogue.spec.ts", title: "a card in What's in the box opens its group's section of the features page" }],
+  },
 ] as const satisfies readonly Flow[]

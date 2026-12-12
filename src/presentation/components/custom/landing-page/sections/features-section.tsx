@@ -20,7 +20,7 @@ import {
 import { Link } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
-import { FEATURE_CATALOGUE, FEATURE_GROUP, type FeatureGroup } from "~/src/data/feature-catalogue"
+import { FEATURE_CATALOGUE, FEATURE_GROUP, FEATURE_GROUP_ANCHOR_PREFIX, type FeatureGroup } from "~/src/data/feature-catalogue"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
 import { cn } from "~/src/lib/cn"
@@ -93,7 +93,14 @@ export const FeaturesSection = (): JSX.Element => {
                     >
                       <Icon className="size-4" strokeWidth={2} />
                     </span>
-                    <h3 className="text-title text-balance text-foreground">{catalogue(`${group.id}.title`)}</h3>
+                    <h3 className="text-title text-balance text-foreground">
+                      <Link
+                        className="rounded-sm outline-none after:absolute after:inset-0 data-focus-visible:outline-2 data-focus-visible:outline-offset-4 data-focus-visible:outline-ring data-focus-visible:outline-solid"
+                        href={`${ROUTES.FEATURES}#${FEATURE_GROUP_ANCHOR_PREFIX}${group.id}`}
+                      >
+                        {catalogue(`${group.id}.title`)}
+                      </Link>
+                    </h3>
                   </div>
                   <ul className={cn("mt-5 grid gap-3", { "sm:grid-cols-2 sm:gap-x-8": isWide })}>
                     {highlights.map((feature) => (

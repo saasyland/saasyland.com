@@ -5,6 +5,12 @@
     "link": "Skopiuj link",
     "linkCopied": "Skopiowano link"
   },
+  "page": {
+    "openInChatGpt": "Otwórz w ChatGPT",
+    "openInClaude": "Otwórz w Claude",
+    "prompt": "Przeczytaj {url} i odpowiedz na moje pytania na jej temat.",
+    "viewAsMarkdown": "Pokaż jako Markdown"
+  },
   "pagination": {
     "next": "Następna strona",
     "previous": "Poprzednia strona"

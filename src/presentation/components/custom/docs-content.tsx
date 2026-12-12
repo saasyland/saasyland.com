@@ -6,6 +6,7 @@ import { TOCPopover, TOCProvider } from "@fumadocs/base-ui/layouts/docs/page/slo
 import browserCollections from "collections/browser"
 import type { TOCItemType } from "fumadocs-core/toc"
 
+import { DocsPageActions } from "~/src/presentation/components/custom/docs-page-actions"
 import { DocsToc } from "~/src/presentation/components/custom/docs-toc"
 import { mdxComponents } from "~/src/presentation/components/custom/mdx"
 
@@ -34,6 +35,7 @@ export const DocsArticle = ({ children, description, title, toc, tocTitle }: Doc
     >
       <DocsTitle>{title}</DocsTitle>
       <DocsDescription>{description}</DocsDescription>
+      <DocsPageActions />
       {toc.length > 0 && (
         <InlineTOC className="xl:hidden" items={toc}>
           {tocTitle}

@@ -5,6 +5,12 @@
     "link": "リンクをコピー",
     "linkCopied": "リンクをコピーしました"
   },
+  "page": {
+    "openInChatGpt": "ChatGPT で開く",
+    "openInClaude": "Claude で開く",
+    "prompt": "{url} を読んで、その内容についての質問に答えてください。",
+    "viewAsMarkdown": "Markdown で表示"
+  },
   "pagination": {
     "next": "次のページ",
     "previous": "前のページ"

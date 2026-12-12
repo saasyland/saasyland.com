@@ -1,8 +1,8 @@
 {
   "title": "Registro de auditoría",
-  "description": "Quién bloqueó, desbloqueó, suplantó o eliminó una cuenta, cambió su rol, reembolsó un pedido o envió un número del boletín, y cuándo. Una cuenta eliminada aparece con su ID.",
+  "description": "Quién bloqueó, desbloqueó, suplantó o eliminó una cuenta, cambió su rol, reembolsó un pedido, envió un número del boletín o sustituyó una clave de licencia, y cuándo. Una cuenta eliminada aparece con su ID.",
   "empty": "Aún no hay nada registrado",
-  "emptyDescription": "Los bloqueos, cambios de rol, suplantaciones, eliminaciones de cuentas, reembolsos y envíos del boletín aparecen aquí en cuanto ocurren.",
+  "emptyDescription": "Los bloqueos, cambios de rol, suplantaciones, eliminaciones de cuentas, reembolsos, envíos del boletín y sustituciones de claves de licencia aparecen aquí en cuanto ocurren.",
   "search": "Buscar por cuenta, ID o motivo del bloqueo",
   "table": {
     "headers": {
@@ -29,7 +29,8 @@
     "stop-impersonating": "Suplantación terminada",
     "delete": "Cuenta eliminada",
     "refund": "Pedido reembolsado",
-    "send-newsletter": "Boletín enviado"
+    "send-newsletter": "Boletín enviado",
+    "replace-licence-key": "Clave de licencia sustituida"
   },
   "details": {
     "noReason": "Sin motivo",

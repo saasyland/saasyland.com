@@ -146,5 +146,13 @@
       "action": "Reservar la llamada",
       "subject": "Llamada de arquitectura, licencia {tier}"
     }
+  },
+  "replaceKey": {
+    "button": "Sustituir clave",
+    "title": "¿Sustituir tu clave de licencia?",
+    "description": "Hazlo cuando la clave se haya filtrado, por ejemplo en un log de CI. La clave actual deja de funcionar al momento en todos los dispositivos y en CI. Tus dispositivos conservan sus plazas: ejecuta activate con la clave nueva en cada uno y actualiza el secreto en CI.",
+    "cancel": "Conservar esta clave",
+    "confirm": "Sustituir clave",
+    "success": "Hemos sustituido tu clave de licencia. Activa la clave nueva en tus dispositivos y en CI."
   }
 }

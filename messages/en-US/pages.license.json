@@ -146,5 +146,13 @@
       "action": "Book the call",
       "subject": "Architecture call, {tier} licence"
     }
+  },
+  "replaceKey": {
+    "button": "Replace key",
+    "title": "Replace your licence key?",
+    "description": "Do this when the key has leaked, for example in a CI log. The current key stops working at once on every machine and in CI. Your machines keep their slots: run activate with the new key on each of them, and update the secret in CI.",
+    "cancel": "Keep this key",
+    "confirm": "Replace key",
+    "success": "Your licence key was replaced. Activate the new key on your machines and in CI."
   }
 }

@@ -374,6 +374,40 @@ test("a licence holder keeps the licence page, with the tier, the key and the ma
   await expect(page.getByText("No machines have used this key yet.")).toHaveCount(0)
 })
 
+test("a licence holder replaces a leaked key on the licence page: the old key is refused, and the new one keeps the machine's slot", async ({
+  appPage,
+  baseURL,
+  page,
+  request,
+}) => {
+  const { userId } = await signUpVerifiedBuyer(page, request, baseURL)
+  const { key } = await buyLicense(request, { tier: LICENSE_TIER.CORE, userId })
+  const machine = await machineConnection(key, baseURL)
+  const activated = await sendToApi(API_ENDPOINT.ACTIVATE, CLI_ACTIVATION, machine)
+  assert(activated.success)
+  await page.goto(ROUTES.APP.LICENSE, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  await appPage.waitForAppReady()
+
+  const replace = page.getByRole("button", { exact: true, name: licenseMessages.replaceKey.button })
+  await appPage.waitForHydration(replace)
+  await replace.click()
+  await page.getByRole("alertdialog", { name: licenseMessages.replaceKey.title }).getByRole("button", { exact: true, name: licenseMessages.replaceKey.confirm }).click()
+  await expect(page.getByText(licenseMessages.replaceKey.success)).toBeVisible()
+  await expect(page.getByText(key, { exact: true })).toHaveCount(0)
+  const newKey = await page
+    .locator("code")
+    .filter({ hasText: new RegExp(`^${key.slice(0, key.indexOf("-") + 1)}`, "u") })
+    .textContent()
+  assert(newKey !== null && newKey !== key)
+
+  expect(await sendToApi(API_ENDPOINT.VALIDATE, { params: { activationId: activated.data.activationId } }, machine)).toStrictEqual({
+    failure: { code: API_ERROR.INVALID_LICENSE_KEY },
+    success: false,
+  })
+  const renewed = { ...machine, credentials: { ...machine.credentials, key: newKey } }
+  expect(await sendToApi(API_ENDPOINT.ACTIVATE, CLI_ACTIVATION, renewed)).toMatchObject({ data: { license: { machinesUsed: 1 } }, success: true })
+})
+
 test.describe("the licence offer", () => {
   const offer = (page: Page) => page.getByRole("region", { name: "Get your licence" })
 

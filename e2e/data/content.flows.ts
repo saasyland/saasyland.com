@@ -27,6 +27,15 @@ export const CONTENT_FLOWS = [
   },
   {
     feature: FLOW_FEATURE.CONTENT,
+    id: "docs-page-source",
+    outcome: "Every docs page shows the day it last changed, the date its structured data gives, and links its file in GitHub's editor",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      { spec: "content-seo.spec.ts", title: "a docs page shows the day it last changed, the date its structured data gives, and links its file on GitHub, in every locale" },
+    ],
+  },
+  {
+    feature: FLOW_FEATURE.CONTENT,
     id: "docs-search",
     outcome: "The docs search downloads the static index of the page's language and finds pages in it",
     status: FLOW_STATUS.COVERED,

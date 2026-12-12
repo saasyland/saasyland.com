@@ -9,12 +9,14 @@ import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test"
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { DOCS_CONTENT_ID } from "~/src/data/navigation.constants"
 
 import { type DocsArticleToc, docsContent } from "~/src/presentation/components/custom/docs-content"
 
 import fumadocsMessages from "~/messages/en-US/fumadocs.json"
+import { APP_GITHUB_URL } from "~/src/presentation/branding"
 
 vi.mock("collections/browser", async () => {
   const { createClientLoader } = await import("fumadocs-mdx/runtime/browser")
@@ -66,12 +68,15 @@ afterEach(() => {
   Reflect.deleteProperty(Element.prototype, "getAnimations")
 })
 
-const DocsContent = ({ path, toc }: Readonly<{ path: string; toc: DocsArticleToc | undefined }>) => docsContent.useContent(path, toc)
+const MODIFIED = "2026-12-09T10:00:00.000Z"
+
+const DocsContent = ({ path, toc }: Readonly<{ path: string; toc: DocsArticleToc | undefined }>) =>
+  docsContent.useContent(path, { modified: MODIFIED, path, ...toc })
 
 const renderContent = async (path: string, toc?: DocsArticleToc) => {
   await docsContent.preload(path)
   renderWithRouter(
-    <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
+    <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
       <RootProvider theme={{ enabled: false }}>
         <DocsLayout tree={{ children: [], name: "Docs" }}>
           <Suspense>
@@ -154,4 +159,13 @@ it("lists the table of contents a page passes in place of its own headings, unde
 
   expect(contents).not.toHaveAttribute("open")
   expect(contents?.querySelector('a[href="/docs/project/changelog/page/2#2026-11-30"]')).toBeInTheDocument()
+})
+
+it("ends the article with the date its page last changed and a link that edits its file on GitHub, ahead of the links to the next page", async () => {
+  await renderContent("guide.mdx")
+  const article = await screen.findByRole("article")
+  const edit = within(article).getByRole("link", { name: fumadocsMessages.page.edit })
+
+  expect(edit).toHaveAttribute("href", `${APP_GITHUB_URL}/edit/main/content/docs/guide.mdx`)
+  expect(article.querySelector(`time[datetime="${MODIFIED}"]`)).toHaveTextContent("December 9, 2026")
 })

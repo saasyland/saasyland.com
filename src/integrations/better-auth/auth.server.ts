@@ -33,7 +33,7 @@ import { polarCore } from "~/src/integrations/polar/polar.config"
 import { handlePolarEvent } from "~/src/integrations/polar/polar.webhooks"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { COUNTRY_HEADER, IP_ADDRESS_HEADER, appHostsForMode, isLocalMode } from "~/src/modules/_core/constants/api"
+import { COUNTRY_HEADER, IP_ADDRESS_HEADER, isLocalMode, requestHostsForMode } from "~/src/modules/_core/constants/api"
 import { COUNTRIES } from "~/src/modules/_core/constants/country"
 import { sendChangeEmailConfirmationEmail } from "~/src/modules/account/use-cases/send-change-email-confirmation-email"
 import { sendExistingAccountEmail } from "~/src/modules/account/use-cases/send-existing-account-email"
@@ -113,7 +113,7 @@ export const auth = betterAuth({
   },
   appName: APP_NAME,
   basePath: ROUTES.API.AUTH.BASE,
-  baseURL: { allowedHosts: appHostsForMode(import.meta.env.MODE) },
+  baseURL: { allowedHosts: requestHostsForMode(import.meta.env.MODE) },
   database: drizzleAdapter(db, { provider: "sqlite", schema }),
   databaseHooks: {
     session: {

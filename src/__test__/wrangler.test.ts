@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
-import { DEPLOYED_HOSTS, ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { DEPLOYED_HOSTS, ENVIRONMENT, PREVIEW_WORKER } from "~/src/modules/_core/constants/api"
 
 import { DOCUMENT_FILE_NAME, IMMUTABLE_FILE_PATH_PREFIXES } from "~/src/data/static-files"
 
@@ -122,6 +122,11 @@ describe("wrangler.jsonc", () => {
       expect(bindingNames(environment)).toStrictEqual(bindingNames(ENVIRONMENT.DEVELOPMENT))
     },
   )
+
+  it("names the preview Worker as the preview build expects, so its pull request aliases are trusted there, with version URLs on", () => {
+    expect(getNodeValue(nodeAt(["env", ENVIRONMENT.PREVIEW, "name"]))).toBe(PREVIEW_WORKER)
+    expect(getNodeValue(nodeAt(["env", ENVIRONMENT.PREVIEW, "preview_urls"]))).toBe(true)
+  })
 
   it("runs bun run dev on a local D1 database, KV namespace and R2 buckets, never a remote one", () => {
     expect(resourcesOf(ENVIRONMENT.DEVELOPMENT).remote.every((remote) => !remote)).toBe(true)

@@ -1,6 +1,6 @@
 import { LOCAL_HOSTS, TEST_HOSTS } from "~/src/data/local-server"
 
-import { APP_DOMAIN, APP_PREVIEW_DOMAIN } from "~/src/presentation/branding"
+import { APP_DOMAIN, APP_PREVIEW_DOMAIN, APP_SLUG, APP_WORKERS_DEV_DOMAIN } from "~/src/presentation/branding"
 
 export const HTTP_STATUS = {
   ACCEPTED: 202,
@@ -82,3 +82,22 @@ const HOSTS_BY_MODE: Readonly<Record<string, readonly string[]>> = {
 export const isLocalMode = (mode: string): boolean => LOCAL_MODES.has(mode)
 
 export const appHostsForMode = (mode: string): string[] => [...(HOSTS_BY_MODE[mode] ?? LOCAL_HOSTS)]
+
+export const PREVIEW_WORKER = `${APP_SLUG}-preview`
+
+export const PREVIEW_ALIAS_HOST_PATTERN = `pr-*-${PREVIEW_WORKER}.${APP_WORKERS_DEV_DOMAIN}`
+
+const HOST_WILDCARD = "*"
+const HOST_LABEL_CHARACTERS = "[a-z0-9-]+"
+
+const ALIAS_HOSTS_BY_MODE: Readonly<Record<string, readonly string[]>> = {
+  [ENVIRONMENT.PREVIEW]: [PREVIEW_ALIAS_HOST_PATTERN],
+}
+
+export const requestHostsForMode = (mode: string): string[] => [...appHostsForMode(mode), ...(ALIAS_HOSTS_BY_MODE[mode] ?? [])]
+
+const hostPattern = (pattern: string): RegExp =>
+  new RegExp(`^${pattern.replaceAll(".", String.raw`\.`).replaceAll(HOST_WILDCARD, HOST_LABEL_CHARACTERS)}$`, "u")
+
+export const isRequestHost = (mode: string, host: string): boolean =>
+  requestHostsForMode(mode).some((pattern) => hostPattern(pattern).test(host.toLowerCase()))

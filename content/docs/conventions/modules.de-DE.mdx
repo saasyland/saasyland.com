@@ -153,7 +153,7 @@ export const chapterZodSchemas = {
 - Kein Zod-Schema wird aus der Tabelle abgeleitet: Zur Laufzeit validiert nichts eine ganze Zeile, und die Zeilentypen im Modul-Interface stammen aus `$inferSelect` und `$inferInsert`.
 - Felder stammen aus `src/modules/_core/utils/zod-fields.ts` (`idField`, `localeField`, `slugField`) und aus gemeinsamen Fragmenten in derselben Datei und werden nie pro Schema neu deklariert.
 - Paginierte Listen verwenden `paginationSchema` wieder; Operationen auf einem einzelnen Datensatz erhalten ein Objekt wie `{ courseId }`, niemals einen bloßen String.
-- Fehlermeldungen sind Übersetzungsschlüssel (`{ message: "slugInvalid" }`), die aus dem Namespace `<table>.validations` des Moduls gerendert werden. Siehe [Formulare und Tabellen](/docs/conventions/forms-and-tables).
+- Fehlermeldungen sind Übersetzungsschlüssel (`{ error: "slugInvalid" }`), die aus dem Namespace `<table>.validations` des Moduls gerendert werden. Siehe [Formulare und Tabellen](/docs/conventions/forms-and-tables).
 
 ## Das Modul-Interface
 

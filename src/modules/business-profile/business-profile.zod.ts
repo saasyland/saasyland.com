@@ -12,18 +12,18 @@ import {
 } from "~/src/modules/business-profile/business-profile.logo"
 
 const updateBusinessProfile = zod.object({
-  address: zod.string().trim().max(BUSINESS_ADDRESS_MAX_LENGTH, { message: "addressMaxLength" }),
-  name: zod.string().trim().min(MIN_FIELD_LENGTH, { message: "nameRequired" }).max(BUSINESS_NAME_MAX_LENGTH, { message: "nameMaxLength" }),
+  address: zod.string().trim().max(BUSINESS_ADDRESS_MAX_LENGTH, { error: "addressMaxLength" }),
+  name: zod.string().trim().min(MIN_FIELD_LENGTH, { error: "nameRequired" }).max(BUSINESS_NAME_MAX_LENGTH, { error: "nameMaxLength" }),
   supportEmail: zod.string().trim().pipe(emailSchema),
 })
 
 const logoImage = zod
-  .file({ message: "fileRequired" })
-  .min(MIN_FIELD_LENGTH, { message: "fileRequired" })
-  .max(BUSINESS_LOGO_MAX_BYTES, { message: "logoTooLarge" })
+  .file({ error: "fileRequired" })
+  .min(MIN_FIELD_LENGTH, { error: "fileRequired" })
+  .max(BUSINESS_LOGO_MAX_BYTES, { error: "logoTooLarge" })
 
 const businessLogoSource = zod.object({
-  file: logoImage.mime(Object.values(BUSINESS_LOGO_SOURCE_TYPES), { message: "logoTypeUnsupported" }),
+  file: logoImage.mime(Object.values(BUSINESS_LOGO_SOURCE_TYPES), { error: "logoTypeUnsupported" }),
 })
 
 const uploadBusinessLogo = zod

@@ -39,10 +39,10 @@ const lessonFields = zod.object({
 })
 
 const lessonContent = zod.object({
-  description: zod.partialRecord(localeField, zod.string().trim().max(LESSON_DESCRIPTION_MAX_LENGTH, { message: "descriptionTooLong" })),
+  description: zod.partialRecord(localeField, zod.string().trim().max(LESSON_DESCRIPTION_MAX_LENGTH, { error: "descriptionTooLong" })),
   keyMoments: zod
     .array(keyMoment)
-    .max(LESSON_KEY_MOMENTS_MAX_ITEMS, { message: "tooManyKeyMoments" })
+    .max(LESSON_KEY_MOMENTS_MAX_ITEMS, { error: "tooManyKeyMoments" })
     .transform((moments) => moments.toSorted((first, second) => first.seconds - second.seconds)),
 })
 

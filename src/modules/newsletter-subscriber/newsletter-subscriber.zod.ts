@@ -12,7 +12,7 @@ import {
   NEWSLETTER_TOKEN_LENGTH,
 } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 
-const tokenField = zod.string().length(NEWSLETTER_TOKEN_LENGTH, { message: "tokenInvalid" })
+const tokenField = zod.string().length(NEWSLETTER_TOKEN_LENGTH, { error: "tokenInvalid" })
 
 const subscribeToNewsletter = zod.object({
   email: emailSchema,

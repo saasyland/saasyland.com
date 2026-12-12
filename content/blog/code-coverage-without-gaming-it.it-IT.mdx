@@ -149,7 +149,7 @@ Oggi la soglia misura <RepositoryFact name="coverageFiles" /> file sorgente e la
 
 - **Imposta un pattern di inclusione esplicito.** La guida di Vitest dice che «Per impostazione predefinita Vitest mostra solo i file che sono stati importati durante l’esecuzione dei test», e che per vedere gli altri «dovrai configurare» `coverage.include` «con un pattern che selezioni i tuoi file sorgente». Senza, un file che nessun test importa non conta affatto contro di te, e il modo più facile per tenere un file nuovo fuori dal report è non testarlo mai.
 - **Escludi categorie, mai la difficoltà.** Codice generato, codice di terze parti copiato nel repository, file di dichiarazione e helper dei test sono esclusioni legittime. Una cartella di route, una libreria di componenti o un’integrazione esclusa perché «è difficile da testare» è proprio il codice che ha più bisogno di test.
-- **Revisiona le esclusioni come le soglie.** Una pull request che aggiunge un’esclusione abbassa l’asticella tanto quanto una che cambia `100` in `95`. Il nostro elenco della revisione in AGENTS.md non nomina ancora `vite.config.ts`; [il primo articolo](/blog/ai-coding-agent-guardrails) lo ha ammesso, ed è ancora così.
+- **Revisiona le esclusioni come le soglie.** Una pull request che aggiunge un’esclusione abbassa l’asticella tanto quanto una che cambia `100` in `95`. Il nostro elenco della revisione in AGENTS.md nomina `vite.config.ts` da dicembre 2026, come chiedeva [il primo articolo](/blog/ai-coding-agent-guardrails).
 - **Stampa il denominatore accanto al numero.** Un badge che mostra la copertura completa dovrebbe portare a una pagina che dice di che cosa.
 
 ### Commenti ignore: l’esclusione che nessuno revisiona
@@ -366,7 +366,6 @@ Nello spirito del resto della serie, ecco dove la nostra pratica è debole.
 - **Nessun controllo degli export morti.** La copertura conta un test come un chiamante, quindi il codice che usa solo il suo test resta verde finché qualcuno non se ne accorge.
 - **Nessuna copertura nel browser.** La suite nel browser esegue il Worker compilato, e lì non viene raccolta alcuna copertura, quindi non possiamo vedere quale codice nessun test nel browser raggiunge.
 - **Le funzionalità tolte passano il controllo dei tipi, non la copertura.** `bun run check:features` elimina ogni funzionalità opzionale e controlla i tipi di ciò che resta; non vi esegue la soglia di copertura, quindi una riga di base che solo una funzionalità rimossa esercitava, il caso della #155, non farebbe fallire la CI.
-- **La configurazione non è nell’elenco della revisione.** `vite.config.ts`, dove vivono la soglia e le esclusioni, si può modificare senza il via libera di una persona.
 - **Gli agenti revisionano ancora gli agenti.** Il diff dei test della maggior parte delle pull request lo legge per primo un agente principale, e una persona legge quelli nell’elenco della revisione umana.
 
 ## Un kit per la copertura da copiare

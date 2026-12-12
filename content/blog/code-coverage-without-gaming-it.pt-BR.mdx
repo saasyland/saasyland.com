@@ -150,7 +150,7 @@ Hoje o gate mede <RepositoryFact name="coverageFiles" /> arquivos-fonte e deixa 
 
 - **Defina um padrão de include explícito.** O guia do Vitest diz que “Por padrão, o Vitest mostra só os arquivos que foram importados durante a execução dos testes” e que, para ver os outros, “você vai precisar configurar” `coverage.include` “com um padrão que selecione os seus arquivos-fonte”. Sem ele, um arquivo que nenhum teste importa não conta contra você de jeito nenhum, e o jeito mais fácil de manter um arquivo novo fora do relatório é nunca testá-lo.
 - **Exclua categorias, nunca dificuldade.** Código gerado, código de terceiros copiado para o repositório, arquivos de declaração e helpers de teste são exclusões justas. Uma pasta de rotas, uma biblioteca de componentes ou uma integração excluída porque “é difícil de testar” é justamente o código que mais precisa de testes.
-- **Revise as exclusões como os limites.** Um pull request que adiciona uma exclusão baixa a régua tão certamente quanto um que troca `100` por `95`. A nossa própria lista de revisão no AGENTS.md ainda não cita `vite.config.ts`; [o primeiro post](/blog/ai-coding-agent-guardrails) admitiu isso, e continua sendo verdade.
+- **Revise as exclusões como os limites.** Um pull request que adiciona uma exclusão baixa a régua tão certamente quanto um que troca `100` por `95`. A nossa própria lista de revisão no AGENTS.md cita `vite.config.ts` desde dezembro de 2026, como [o primeiro post](/blog/ai-coding-agent-guardrails) disse que deveria.
 - **Mostre o denominador ao lado do número.** Um selo que mostra cobertura total deve levar a uma página que diga do quê.
 
 ### Comentários de ignore: a exclusão que ninguém revisa
@@ -367,7 +367,6 @@ No espírito do restante da série, aqui está onde a nossa própria prática é
 - **Nenhuma verificação de exports mortos.** A cobertura conta um teste como chamador, então o código que só o próprio teste usa continua verde até alguém perceber.
 - **Nenhuma cobertura no navegador.** A suíte de navegador roda o Worker gerado pelo build, e nenhuma cobertura é coletada ali, então não conseguimos ver qual código nenhum teste de navegador alcança.
 - **As funcionalidades retiradas têm os tipos checados, mas não são cobertas.** `bun run check:features` apaga cada funcionalidade opcional e checa os tipos do que sobra; ele não roda o gate de cobertura sobre isso, então uma linha do núcleo que só uma funcionalidade removida exercitava, o caso do #155, não faria a CI falhar.
-- **A configuração não está na lista de revisão.** `vite.config.ts`, onde ficam o limite e as exclusões, pode ser alterado sem o sinal verde de ninguém.
 - **Agentes ainda revisam agentes.** O diff dos testes da maioria dos pull requests é lido primeiro por um agente líder, e uma pessoa lê os que estão na lista de revisão humana.
 
 ## Um kit de cobertura que você pode copiar

@@ -152,7 +152,7 @@ Aujourd’hui, le contrôle mesure <RepositoryFact name="coverageFiles" /> fichi
 
 - **Définissez un motif d’inclusion explicite.** Le guide de Vitest indique que « par défaut, Vitest n’affiche que les fichiers qui ont été importés pendant l’exécution des tests », et que pour voir les autres « vous devrez configurer » `coverage.include` « avec un motif qui sélectionnera vos fichiers source ». Sans lui, un fichier qu’aucun test n’importe ne compte pas du tout contre vous, et le moyen le plus simple de garder un nouveau fichier hors du rapport est de ne jamais le tester.
 - **Excluez des catégories, jamais la difficulté.** Le code généré, le code tiers copié dans le dépôt, les fichiers de déclaration et les helpers de test sont des exclusions légitimes. Un dossier de routes, une bibliothèque de composants ou une intégration exclus parce qu’« ils sont difficiles à tester » sont justement le code qui a le plus besoin de tests.
-- **Relisez les exclusions comme des seuils.** Une pull request qui ajoute une exclusion abaisse la barre aussi sûrement qu’une pull request qui remplace `100` par `95`. Notre propre liste de revue dans AGENTS.md ne nomme pas encore `vite.config.ts` ; [le premier article](/blog/ai-coding-agent-guardrails) l’a reconnu, et c’est toujours vrai.
+- **Relisez les exclusions comme des seuils.** Une pull request qui ajoute une exclusion abaisse la barre aussi sûrement qu’une pull request qui remplace `100` par `95`. Notre propre liste de revue dans AGENTS.md nomme `vite.config.ts` depuis décembre 2026, comme le demandait [le premier article](/blog/ai-coding-agent-guardrails).
 - **Affichez le dénominateur à côté du chiffre.** Un badge qui affiche une couverture complète devrait renvoyer à une page qui dit de quoi.
 
 ### Les commentaires d’exclusion : l’exclusion que personne ne relit
@@ -369,7 +369,6 @@ Dans l’esprit du reste de la série, voici les points faibles de notre propre 
 - **Pas de vérification des exports morts.** La couverture compte un test comme un appelant : le code que seul son propre test utilise reste donc au vert jusqu’à ce que quelqu’un le remarque.
 - **Pas de couverture dans le navigateur.** La suite de tests du navigateur exécute le Worker construit, et aucune couverture n’y est collectée : nous ne pouvons donc pas voir quel code aucun test dans le navigateur n’atteint.
 - **Les fonctionnalités retirées sont vérifiées par les types, pas couvertes.** `bun run check:features` supprime chaque fonctionnalité optionnelle et vérifie les types de ce qui reste ; il n’y exécute pas le contrôle de couverture : une ligne du cœur que seule une fonctionnalité retirée exerçait, le cas de #155, ne ferait donc pas échouer la CI.
-- **La configuration ne figure pas sur la liste de revue.** `vite.config.ts`, où se trouvent le seuil et les exclusions, peut être modifié sans le feu vert d’une personne.
 - **Des agents relisent encore des agents.** Le diff des tests de la plupart des pull requests est d’abord lu par un agent principal, et une personne lit ceux qui figurent sur la liste de revue humaine.
 
 ## Un kit de couverture à copier

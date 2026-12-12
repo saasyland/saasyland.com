@@ -150,7 +150,7 @@ Dziś próg mierzy pokrycie w <RepositoryFact name="coverageFiles" /> plikach ź
 
 - **Ustaw jawny wzorzec plików objętych pomiarem.** Przewodnik Vitest mówi, że „domyślnie Vitest pokazuje tylko pliki, które zostały zaimportowane podczas uruchomienia testów”, a żeby zobaczyć pozostałe, „trzeba skonfigurować” `coverage.include` „ze wzorcem, który wybierze Twoje pliki źródłowe”. Bez niego plik, którego nie importuje żaden test, w ogóle nie obniża wyniku, a najłatwiejszy sposób, żeby nowy plik nie trafił do raportu, to nigdy go nie testować.
 - **Wykluczaj kategorie, nigdy trudność.** Kod generowany, kod skopiowany z zewnętrznych bibliotek, pliki deklaracji i funkcje pomocnicze testów to uczciwe wykluczenia. Folder tras, biblioteka komponentów albo integracja wykluczona dlatego, że „trudno ją przetestować”, to kod, który najbardziej potrzebuje testów.
-- **Przeglądaj wykluczenia jak progi.** Pull request, który dodaje wykluczenie, obniża poprzeczkę równie skutecznie jak taki, który zmienia `100` na `95`. Nasza własna lista przeglądu w AGENTS.md jeszcze nie wymienia `vite.config.ts`; [pierwszy wpis](/blog/ai-coding-agent-guardrails) to przyznał i wciąż jest to prawdą.
+- **Przeglądaj wykluczenia jak progi.** Pull request, który dodaje wykluczenie, obniża poprzeczkę równie skutecznie jak taki, który zmienia `100` na `95`. Nasza własna lista przeglądu w AGENTS.md wymienia `vite.config.ts` od grudnia 2026, zgodnie z postulatem [pierwszego wpisu](/blog/ai-coding-agent-guardrails).
 - **Pokazuj mianownik obok liczby.** Plakietka, która pokazuje pełne pokrycie, powinna prowadzić do strony, która mówi, czego to pokrycie dotyczy.
 
 ### Komentarze wyłączające z pokrycia: wykluczenie, którego nikt nie przegląda
@@ -367,7 +367,6 @@ W duchu całej serii: oto miejsca, w których nasza własna praktyka jest słaba
 - **Brak kontroli martwych eksportów.** Pokrycie traktuje test jak kod wywołujący, więc kod, którego używa tylko jego własny test, pozostaje zielony, dopóki ktoś tego nie zauważy.
 - **Brak pokrycia w przeglądarce.** Zestaw testów przeglądarkowych uruchamia zbudowanego Workera i nie zbiera tam pokrycia, więc nie widzimy, do którego kodu nie dociera żaden test przeglądarkowy.
 - **Pominięte funkcje są sprawdzane typami, a nie pokryciem.** `bun run check:features` usuwa każdą opcjonalną funkcję i sprawdza typy tego, co zostaje; nie uruchamia na tym progu pokrycia, więc linia rdzenia, którą uruchamiała tylko usunięta funkcja, czyli przypadek w rodzaju #155, nie zatrzymałaby CI.
-- **Konfiguracji nie ma na liście przeglądu.** `vite.config.ts`, w którym są próg i wykluczenia, można zmienić bez zgody człowieka.
 - **Agenci wciąż przeglądają agentów.** Diff testów w większości pull requestów najpierw czyta agent prowadzący, a człowiek czyta te z listy wymagającej przeglądu przez człowieka.
 
 ## Zestaw do pokrycia, gotowy do skopiowania

@@ -36,6 +36,8 @@ const SEARCH_OPEN_TIMEOUT_MS = 2000
 const STATIC_FILE = new RegExp(`^(?:${BUILD_FILES_PATH_PREFIX}|/fonts/|/images/)`, "u")
 const GETTING_STARTED_PATH = `${ROUTES.DOCS.INDEX}/getting-started`
 const INSTALLATION_PATH = `${GETTING_STARTED_PATH}/installation`
+const GUIDE_PATH = `${ROUTES.DOCS.INDEX}/guides/add-a-feature`
+const GUIDE_STEPS = /^## \d+\. /gmu
 const INSTALLATION_CHUNK = "/installation.en-US-"
 const PAGER = `#${DOCS_CONTENT_ID} > :last-child a`
 const PHONE_CONTENTS = `#${DOCS_CONTENT_ID} details`
@@ -121,6 +123,22 @@ test("the docs' steps follow each other without a gap, also a step whose source 
     items.slice(1).map((step, index) => Math.round(step.getBoundingClientRect().top - (items[index]?.getBoundingClientRect().bottom ?? 0))),
   )
   expect(gaps).toStrictEqual(gaps.map(() => 0))
+})
+
+test("a guide's numbered headings are its steps, in order, each one an anchor that its table of contents links", async ({ pageWithoutJavaScript }) => {
+  await pageWithoutJavaScript.goto(GUIDE_PATH)
+  const headings = pageWithoutJavaScript.locator(`#${DOCS_CONTENT_ID} .fd-steps > .fd-step > h2:first-child`)
+  const numbered = readFileSync("content/docs/guides/add-a-feature.en-US.mdx", "utf8").match(GUIDE_STEPS) ?? []
+
+  await expect(headings).toHaveCount(numbered.length)
+  const ids = await headings.evaluateAll((elements) => elements.map((element) => `#${element.id}`))
+  const links = await pageWithoutJavaScript
+    .locator(TABLE_OF_CONTENTS_LINKS)
+    .evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute("href") ?? ""))
+  expect(links).toStrictEqual(expect.arrayContaining(ids))
+  expect(await headings.evaluateAll((elements) => elements.map((element) => element.dataset["fdStep"]))).toStrictEqual(
+    numbered.map((_, index) => String(index + 1)),
+  )
 })
 
 test.describe("the table of contents at the top of a docs page on a phone", () => {

@@ -1,4 +1,46 @@
+import { remarkSteps } from "fumadocs-core/mdx-plugins/remark-steps"
 import { defineConfig } from "fumadocs-mdx/config"
+import type { Nodes, Root } from "mdast"
+import { type Plugin, unified } from "unified"
+
+const DOCS_PAGES = "/content/docs/"
+
+const stepsProcessor = unified()
+const groupSteps = remarkSteps.call(stepsProcessor)
+const stepHooks = stepsProcessor.data("headingHooks") ?? []
+const docsHeadings = new WeakSet<Nodes>()
+
+const collectHeadings = (node: Nodes): void => {
+  if (node.type === "heading") {
+    docsHeadings.add(node)
+    return
+  }
+  if ("children" in node) {
+    for (const child of node.children) {
+      collectHeadings(child)
+    }
+  }
+}
+
+const remarkDocsHeadings: Plugin<[], Root> = function remarkDocsHeadings() {
+  this.data("headingHooks", [
+    ...(this.data("headingHooks") ?? []),
+    (heading, ctx) => {
+      if (docsHeadings.has(heading)) {
+        for (const hook of stepHooks) {
+          hook(heading, ctx)
+        }
+      }
+    },
+  ])
+  return (tree, file) => {
+    if (file.path.includes(DOCS_PAGES)) {
+      collectHeadings(tree)
+    }
+  }
+}
+
+const remarkDocsSteps: Plugin<[], Root> = () => groupSteps
 
 export default defineConfig({
   mdxOptions: {
@@ -9,5 +51,6 @@ export default defineConfig({
       },
       themes: { dark: "github-dark", light: "github-light" },
     },
+    remarkPlugins: (plugins) => [remarkDocsHeadings, ...plugins, remarkDocsSteps],
   },
 })

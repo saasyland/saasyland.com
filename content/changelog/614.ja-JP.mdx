@@ -1,0 +1,1 @@
+- 修正：プレビューのデプロイの robots.txt が、再びすべてのパスでクローラーを締め出すようになりました。Cloudflare のマネージド robots.txt がその先頭にすべてのクローラー向けの `Allow: /` を追加し、プレビューの `Disallow: /` より優先されていました。プレビューは、より長く優先されるルールである `/*` を禁止するようになりました。[SEO](/docs/features/seo#sitemap-and-robotstxt) を参照してください。

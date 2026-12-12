@@ -1,0 +1,1 @@
+- Corregido: el robots.txt del despliegue de preview vuelve a mantener a los rastreadores fuera de todas las rutas. El robots.txt gestionado de Cloudflare pone delante un `Allow: /` para todos los rastreadores, que prevalecía sobre el `Disallow: /` del preview; ahora el preview bloquea `/*`, una regla más larga que gana. Consulta [SEO](/docs/features/seo#sitemap-and-robotstxt).

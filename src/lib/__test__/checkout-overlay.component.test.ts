@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { CHECKOUT_OVERLAY_GRACE_MS, openCheckoutOverlay } from "~/src/lib/checkout-overlay"
 
@@ -133,6 +133,17 @@ describe("opening Polar's checkout over the page", () => {
     checkout.emit("close")
     button?.focus()
     expect(document.activeElement).toBe(button)
+  })
+
+  it("leaves the focus alone when it moves into the frame", async () => {
+    await openOverlay()
+    const frame = overlayFrame()
+    assert(frame !== null)
+    const focus = vi.spyOn(frame, "focus")
+
+    frame.dispatchEvent(new FocusEvent("focusin", { bubbles: true }))
+
+    expect(focus).not.toHaveBeenCalled()
   })
 
   it("lifts the hiding and the focus guard when Polar reports the payment", async () => {

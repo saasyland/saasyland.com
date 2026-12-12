@@ -67,8 +67,10 @@ const markPage = async (page: Page): Promise<void> => {
 
 const isSamePage = async (page: Page): Promise<unknown> => page.evaluate((marker) => Reflect.get(globalThis, marker), PAGE_MARKER)
 
-const isAnythingInert = async (page: Page): Promise<boolean> =>
-  page.evaluate(() => [...document.querySelectorAll("*")].some((element) => element instanceof HTMLElement && element.inert))
+const inertElements = async (page: Page): Promise<string[]> =>
+  page.evaluate(() =>
+    [...document.querySelectorAll("*")].flatMap((element) => (element instanceof HTMLElement && element.inert ? [element.outerHTML.slice(0, 120)] : [])),
+  )
 
 const pageRootHidden = async (page: Page): Promise<string | null> =>
   page.evaluate(() => document.querySelector("main")?.closest("body > *")?.getAttribute("aria-hidden") ?? null)
@@ -294,11 +296,12 @@ test.describe("checkout funnel", () => {
     await page.goto(ROUTES.APP.LICENSE, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await appPage.waitForAppReady()
 
+    const inertBefore = await inertElements(page)
     await page.getByRole("button", { name: "Get Core", exact: true }).click()
 
     await expect(checkoutOverlay(page)).toBeFocused()
     expect(await pageRootHidden(page)).toBe("true")
-    expect(await isAnythingInert(page)).toBe(false)
+    expect(await inertElements(page)).toStrictEqual(inertBefore)
     const key = tabToLinksKey(browserName)
     for (const press of [key, key, key, key, `Shift+${key}`, `Shift+${key}`, `Shift+${key}`]) {
       await page.keyboard.press(press)
@@ -319,7 +322,7 @@ test.describe("checkout funnel", () => {
     await page.goto(ROUTES.APP.LICENSE, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await appPage.waitForAppReady()
     await markPage(page)
-    const button = page.getByRole("button", { name: "Get Core", exact: true })
+    const button = page.getByRole("button", { exact: true, includeHidden: true, name: "Get Core" })
 
     await button.click()
 

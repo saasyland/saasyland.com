@@ -10,7 +10,7 @@ import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test_
 import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
 import { getTestMessages, nameMatching } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
-import { LICENSE_POLL_MS, LICENSE_STATUS, LICENSE_TIER } from "~/src/modules/license/license.constants"
+import { LICENSE_KEY_WAIT_MS, LICENSE_POLL_MS, LICENSE_STATUS, LICENSE_TIER } from "~/src/modules/license/license.constants"
 import type { License } from "~/src/modules/license/license.types"
 import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
 import { currentLicenseKeyQuery } from "~/src/modules/license/use-cases/get-current-license-key"
@@ -178,6 +178,18 @@ describe("the steps from a licence to a first project", () => {
 
     expect(screen.getByText(LICENSE_KEY)).toBeVisible()
     expect(screen.getByRole("button", { name: copy.key })).toBeEnabled()
+  })
+
+  it("stops waiting for a key that does not arrive and offers to check again", async () => {
+    const pending = license({ key: JSON_NULL, polarLicenseKeyId: JSON_NULL })
+    currentLicenseMock.mockResolvedValue({ license: pending })
+    licenseKeyMock.mockResolvedValue({ key: JSON_NULL })
+    renderChecklist(pending)
+
+    await advance(LICENSE_KEY_WAIT_MS)
+
+    expect(within(checklist()).getByRole("button", { name: pagesLicenseMessages.keyDelayed.retry })).toBeVisible()
+    expect(within(checklist()).queryByText(setup.steps.key.pending)).toBeNull()
   })
 
   it("asks for the confirmed email in the key's step, without the key, while the commands stay listed", () => {

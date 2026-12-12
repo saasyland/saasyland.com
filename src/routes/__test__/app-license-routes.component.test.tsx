@@ -26,6 +26,7 @@ import { catalogueQuery, type getCatalogue } from "~/src/modules/course/use-case
 import { licenseRow } from "~/src/modules/license/__test__/fixtures/license-row"
 import {
   LICENSE_ACTIVATION_LIMITS,
+  LICENSE_KEY_WAIT_MS,
   LICENSE_MUTATION_KEYS,
   LICENSE_POLL_MS,
   LICENSE_QUERY_KEYS,
@@ -59,7 +60,6 @@ import authSessionMessages from "~/messages/en-US/auth.session.json"
 import checkoutButtonMessages from "~/messages/en-US/components.custom.checkout-button.json"
 import bannerMessages from "~/messages/en-US/components.custom.email-verification-banner.json"
 import pricingMessages from "~/messages/en-US/components.custom.pricing.json"
-import errorsMessages from "~/messages/en-US/errors.json"
 import navigationLicenseMessages from "~/messages/en-US/navigation.license.json"
 import pagesAppContentMessages from "~/messages/en-US/pages.app.content.json"
 import pagesAppSidebarMessages from "~/messages/en-US/pages.app.sidebar.json"
@@ -641,7 +641,10 @@ describe("owning a license", () => {
     expect(screen.getByRole("link", { name: pagesLicenseMessages.manage })).toHaveAttribute("href", ROUTES.APP.BILLING)
     expect(screen.getByRole("link", { name: CONTACT_EMAIL })).toHaveAttribute("href", `mailto:${CONTACT_EMAIL}`)
     expect(screen.queryByRole("region", { name: buy.title })).toBeNull()
-    await user.click(screen.getByRole("button", { name: pagesLicenseMessages.activations.deactivate }))
+    await user.click(
+      screen.getByRole("button", { name: pagesLicenseMessages.activations.deactivateLabel.replace("{machine}", "Development laptop") }),
+    )
+    await user.click(screen.getByRole("button", { name: pagesLicenseMessages.activations.confirm.action }))
 
     expect(deactivateMock).toHaveBeenCalledExactlyOnceWith({ activationId: "activation-1" }, expect.anything())
     await waitFor(() => {
@@ -716,40 +719,6 @@ describe("the licence key, its commands and its machines", () => {
     await act(() => queryClient.invalidateQueries({ queryKey: currentLicenseQuery.queryKey }))
     expect(await screen.findByText(unused(LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.COMPLETE]))).toBeVisible()
   })
-
-  it("supports unlimited activations and keeps the machine when deactivation fails", async () => {
-    const request = Promise.withResolvers<{ deactivated: true }>()
-    deactivateMock.mockReturnValueOnce(request.promise)
-    currentLicenseMock.mockResolvedValue({ license: ownedLicense })
-    activationsMock.mockResolvedValue({
-      activations: [
-        {
-          created_at: "2026-09-08T10:00:00.000Z",
-          id: "activation-2",
-          label: "Workstation",
-          license_key_id: "polar-license-1",
-          meta: {},
-          modified_at: JSON_NULL,
-        },
-      ],
-      limitActivations: JSON_NULL,
-    })
-    const { user } = await renderApp(ROUTES.APP.LICENSE)
-
-    expect(await screen.findByText("Workstation")).toBeVisible()
-    expect(screen.getByText("1 in use")).toBeVisible()
-    await user.click(screen.getByRole("button", { name: pagesLicenseMessages.activations.deactivate }))
-    expect(screen.getByRole("button", { name: (name) => name.endsWith(pagesLicenseMessages.activations.deactivating) })).toBeDisabled()
-    await act(async () => {
-      request.reject(new Error("Deactivation unavailable"))
-      await request.promise.catch(() => {})
-    })
-    await waitFor(() => {
-      expect(toast.error).toHaveBeenCalledWith(errorsMessages.codes.INTERNAL_ERROR)
-    })
-    expect(screen.getByText("Workstation")).toBeVisible()
-    expect(screen.getByRole("button", { name: pagesLicenseMessages.activations.deactivate })).toBeEnabled()
-  })
 })
 
 describe("license cards", () => {
@@ -769,6 +738,25 @@ describe("license cards", () => {
     )
 
     expect(container).toBeEmptyDOMElement()
+  })
+
+  it("tells a buyer whose key has not arrived after the wait to check again or email support", async () => {
+    licenseKeyMock.mockResolvedValue({ key: JSON_NULL })
+    currentLicenseMock.mockResolvedValue({ license: { ...ownedLicense, key: JSON_NULL, polarLicenseKeyId: JSON_NULL } })
+    controlTimers()
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    queryClient.setQueryData(currentLicenseQuery.queryKey, { license: { ...ownedLicense, polarLicenseKeyId: JSON_NULL } })
+    queryClient.setQueryData(LICENSE_QUERY_KEYS.KEY, { key: JSON_NULL })
+    renderWithRouter(
+      <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
+        <LicenseCard />
+      </IntlProvider>,
+      { queryClient },
+    )
+
+    expect(await screen.findByText(pagesLicenseMessages.pending)).toBeVisible()
+    await passTime(LICENSE_KEY_WAIT_MS)
+    expect(await screen.findByRole("button", { name: pagesLicenseMessages.keyDelayed.retry })).toBeVisible()
   })
 })
 

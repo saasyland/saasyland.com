@@ -105,6 +105,13 @@
     "unavailable": {
       "title": "No se ha podido contactar con Polar",
       "description": "Ahora mismo no se han podido leer en Polar los dispositivos que usan tu clave. Tu clave y su límite de {limit, plural, one {# dispositivo} other {# dispositivos}} no cambian; recarga la página para volver a intentarlo."
+    },
+    "deactivateLabel": "Liberar la activación de {machine}",
+    "confirm": {
+      "title": "¿Liberar esta activación?",
+      "description": "{machine} no podrá usar la clave hasta que vuelvas a activarla allí.",
+      "cancel": "Mantenerla",
+      "action": "Liberar activación"
     }
   },
   "back": "Volver al resumen",
@@ -119,5 +126,9 @@
     "pending": "Emitiendo la clave"
   },
   "keyAwaitsConfirmation": "Tu clave aparecerá aquí en cuanto confirmes tu correo electrónico. Abre el enlace que enviamos a <address>{email}</address>.",
-  "deletion": "<strong>Tu licencia {tier} termina con la cuenta.</strong> Su clave deja de funcionar en la CLI y las lecciones de pago se cierran. Eliminar la cuenta no reembolsa nada: para desistir de la compra, usa antes la <withdrawal>función de desistimiento</withdrawal>."
+  "deletion": "<strong>Tu licencia {tier} termina con la cuenta.</strong> Su clave deja de funcionar en la CLI y las lecciones de pago se cierran. Eliminar la cuenta no reembolsa nada: para desistir de la compra, usa antes la <withdrawal>función de desistimiento</withdrawal>.",
+  "keyDelayed": {
+    "body": "Tu clave está tardando más de lo normal. Vuelve a comprobarlo dentro de un minuto y, si sigue sin llegar, escribe a <mail>{email}</mail> y la emitiremos a mano.",
+    "retry": "Comprobar de nuevo"
+  }
 }

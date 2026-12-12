@@ -28,6 +28,12 @@ const CHECKOUT_HOSTED_PAID = {
     "checkout funnel › a buyer who pays on Polar's own checkout page comes back without Polar's customer session token in any address, signed in or not",
 } as const
 
+const KEY_DELAYED = {
+  spec: "checkout-funnel.spec.ts",
+  title:
+    "checkout funnel › a key that does not arrive ends the wait with the support address, and checking again shows it once it is issued",
+} as const
+
 const KEY_ARRIVES_IN_PLACE = {
   spec: "checkout-funnel.spec.ts",
   title: "checkout funnel › a key that arrives while the licence page is open shows its machine limit at once, without a reload",
@@ -372,6 +378,14 @@ export const LICENSE_FLOWS = [
     outcome: "A key that arrives while /app/license is open appears there with its machine limit, without a reload and without a limit of zero",
     status: FLOW_STATUS.COVERED,
     tests: [KEY_ARRIVES_IN_PLACE],
+  },
+  {
+    feature: FLOW_FEATURE.PURCHASE,
+    id: "key-delayed",
+    outcome:
+      "A key that has not arrived a minute after /app/license opened stops the wait and says to check again or email support, and Check again shows it once it is issued",
+    status: FLOW_STATUS.COVERED,
+    tests: [KEY_DELAYED],
   },
   {
     feature: FLOW_FEATURE.PURCHASE,
@@ -728,7 +742,8 @@ export const LICENSE_FLOWS = [
   {
     feature: FLOW_FEATURE.LICENCE,
     id: "free-slot",
-    outcome: "Freeing a machine's slot on /app/license lowers the count, and that machine is then refused with activationNotFound",
+    outcome:
+      "Freeing a machine's slot on /app/license, from a button named after the machine and after a confirmation, lowers the count, and that machine is then refused with activationNotFound",
     status: FLOW_STATUS.COVERED,
     tests: [
       {

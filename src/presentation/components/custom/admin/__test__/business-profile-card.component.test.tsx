@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react"
+import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
@@ -237,6 +237,8 @@ describe("business logo card", () => {
     expect(screen.getByRole("button", { name: logoMessages.replace })).toBeVisible()
 
     await user.click(screen.getByRole("button", { name: logoMessages.remove }))
+    expect(screen.getByRole("alertdialog")).toHaveTextContent(logoMessages.removeDialog.description)
+    await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: logoMessages.removeDialog.confirm }))
 
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith(logoMessages.removed)
@@ -250,6 +252,10 @@ describe("business logo card", () => {
     const { user } = renderCard("logo", adminBusinessProfile({ logo: LOGO }))
 
     await user.click(screen.getByRole("button", { name: logoMessages.remove }))
+    await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: logoMessages.removeDialog.cancel }))
+    expect(mocks.remove).not.toHaveBeenCalled()
+    await user.click(screen.getByRole("button", { name: logoMessages.remove }))
+    await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: logoMessages.removeDialog.confirm }))
 
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(errors.codes.NOT_FOUND)

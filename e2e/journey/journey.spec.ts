@@ -330,8 +330,9 @@ for (const tier of LICENSE_TIERS) {
       await page
         .getByRole("listitem")
         .filter({ has: page.getByText(`CI ${ciRepository(tier, limit)}`, { exact: true }) })
-        .getByRole("button", { name: "Free this slot" })
+        .getByRole("button", { name: `Free the slot of CI ${ciRepository(tier, limit)}` })
         .click()
+      await page.getByRole("alertdialog").getByRole("button", { name: "Free the slot" }).click()
       await expect(page.getByText("Slot freed.")).toBeVisible()
       await expect(page.getByText(usage(limit - 1, tier))).toBeVisible()
 

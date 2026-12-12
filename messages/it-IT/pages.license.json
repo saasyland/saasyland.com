@@ -105,6 +105,13 @@
     "unavailable": {
       "title": "Non è stato possibile contattare Polar",
       "description": "Al momento non è stato possibile leggere da Polar i dispositivi che usano la tua chiave. La chiave e il suo limite di {limit, plural, one {# dispositivo} other {# dispositivi}} restano invariati; ricarica la pagina per riprovare."
+    },
+    "deactivateLabel": "Libera l’attivazione di {machine}",
+    "confirm": {
+      "title": "Liberare questa attivazione?",
+      "description": "{machine} non potrà più usare la chiave finché non la attivi di nuovo lì.",
+      "cancel": "Mantienila",
+      "action": "Libera attivazione"
     }
   },
   "back": "Torna alla panoramica",
@@ -119,5 +126,9 @@
     "pending": "Chiave in fase di emissione"
   },
   "keyAwaitsConfirmation": "La tua chiave comparirà qui appena confermi il tuo indirizzo email. Apri il link che abbiamo inviato a <address>{email}</address>.",
-  "deletion": "<strong>La tua licenza {tier} termina insieme all’account.</strong> La chiave smette di funzionare nella CLI e le lezioni a pagamento non sono più accessibili. Eliminare l’account non comporta alcun rimborso: per recedere dall’acquisto, usa prima la <withdrawal>funzione di recesso</withdrawal>."
+  "deletion": "<strong>La tua licenza {tier} termina insieme all’account.</strong> La chiave smette di funzionare nella CLI e le lezioni a pagamento non sono più accessibili. Eliminare l’account non comporta alcun rimborso: per recedere dall’acquisto, usa prima la <withdrawal>funzione di recesso</withdrawal>.",
+  "keyDelayed": {
+    "body": "La tua chiave sta impiegando più del solito. Ricontrolla tra un minuto e, se non è ancora arrivata, scrivi a <mail>{email}</mail>: la emetteremo a mano.",
+    "retry": "Controlla di nuovo"
+  }
 }

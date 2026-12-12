@@ -105,6 +105,13 @@
     "unavailable": {
       "title": "Polar could not be reached",
       "description": "The machines that use your key could not be read from Polar just now. Your key and its limit of {limit, plural, one {# machine} other {# machines}} are unchanged; reload the page to try again."
+    },
+    "deactivateLabel": "Free the slot of {machine}",
+    "confirm": {
+      "title": "Free this slot?",
+      "description": "{machine} can no longer use the key until you activate it there again.",
+      "cancel": "Keep the slot",
+      "action": "Free the slot"
     }
   },
   "back": "Back to overview",
@@ -119,5 +126,9 @@
     "pending": "Key being issued"
   },
   "keyAwaitsConfirmation": "Your key appears here once you confirm your email address. Open the link we sent to <address>{email}</address>.",
-  "deletion": "<strong>Your {tier} licence ends with the account.</strong> Its key stops working in the CLI and the paid lessons close. Deleting refunds nothing: to withdraw from the purchase, use the <withdrawal>withdrawal function</withdrawal> first."
+  "deletion": "<strong>Your {tier} licence ends with the account.</strong> Its key stops working in the CLI and the paid lessons close. Deleting refunds nothing: to withdraw from the purchase, use the <withdrawal>withdrawal function</withdrawal> first.",
+  "keyDelayed": {
+    "body": "Your key is taking longer than usual. Check again in a minute, and if it still has not arrived, email <mail>{email}</mail> and we will issue it by hand.",
+    "retry": "Check again"
+  }
 }

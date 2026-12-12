@@ -27,6 +27,12 @@
     "remove": "Quitar logotipo",
     "uploaded": "Logotipo guardado",
     "removed": "Logotipo quitado",
-    "unreadable": "No se ha podido leer esta imagen. Prueba con un archivo PNG o JPEG."
+    "unreadable": "No se ha podido leer esta imagen. Prueba con un archivo PNG o JPEG.",
+    "removeDialog": {
+      "title": "¿Quitar el logotipo?",
+      "description": "El logotipo se elimina. Puedes subir otro cuando quieras.",
+      "cancel": "Cancelar",
+      "confirm": "Quitar logotipo"
+    }
   }
 }

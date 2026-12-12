@@ -37,7 +37,7 @@ metaDescription: "Better Auth の Polar プラグイン。決済、お支払い�
 
 `src/modules/order/order.checkout.ts` の `createCheckout` は、サイトが開始するすべての決済セッションを `polar.checkouts.create` で作成します。サーバー関数のコンテキストからログイン中のアカウントを、引数から `{ locale, productId, returnPath, successPath }` を受け取り、次の処理を行います。
 
-1. リクエストのオリジンを `trustedRequestOrigin`（`src/lib/request-origin.ts`）で読み取ります。この関数は、ビルドモードについて `appHostsForMode` が挙げていないホストや、開発とテスト以外での平文の HTTP を `FORBIDDEN` で拒否します。読み取ったオリジンは、決済画面をフレームに表示してそのメッセージを受け取れる唯一のページとして `embed_origin` に指定します。これにより、`openCheckoutOverlay`（`src/lib/checkout-overlay.ts`）が決済画面をページに重ねて表示できます（[ページに重ねて開く決済画面](/docs/features/licences#the-checkout-over-the-page)）。
+1. リクエストのオリジンを `trustedRequestOrigin`（`src/lib/request-origin.ts`）で読み取ります。この関数は、ビルドモードについて `requestHostsForMode` が挙げていないホストや、開発とテスト以外での平文の HTTP を `FORBIDDEN` で拒否します。読み取ったオリジンは、決済画面をフレームに表示してそのメッセージを受け取れる唯一のページとして `embed_origin` に指定します。これにより、`openCheckoutOverlay`（`src/lib/checkout-overlay.ts`）が決済画面をページに重ねて表示できます（[ページに重ねて開く決済画面](/docs/features/licences#the-checkout-over-the-page)）。
 2. 決済セッションをアカウントに紐付け（`external_customer_id`）、そのメールアドレスと名前（`customer_email`、`customer_name`）を指定するため、決済画面のフォームはそれらが入力された状態で開きます。`cf-connecting-ip` から得た購入者の IP アドレス（`customer_ip_address`。Better Auth の `getIP` で読み取り）も渡します。
 3. `polarCheckoutLanguage` が `locale` に対して返す言語で Polar のページを開き、`locale` そのものは `metadata` の `ORDER_CHECKOUT_METADATA.LOCALE`（`order.constants.ts`）に書き込みます。訪問者がアフィリエイトリンクから来た場合は、アフィリエイトの紹介情報もその隣に入ります（[アフィリエイトプログラム](/docs/features/affiliates)）。Polar はメタデータを注文にコピーします。
 4. `returnPath` を `return_url` として渡し、Polar がそのページへの戻るボタンを表示するようにします。また、購入者の言語にした（`localizePathname`）`successPath` を成功 URL として渡し、パス自身の検索パラメーターの前に `checkoutId={CHECKOUT_ID}` を付けます。Polar は `{CHECKOUT_ID}`（`POLAR_CHECKOUT_ID_PLACEHOLDER`）を決済セッションの ID に置き換えます。

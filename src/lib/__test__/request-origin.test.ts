@@ -5,7 +5,9 @@ import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 
 import { trustedRequestOrigin } from "~/src/lib/request-origin"
 
-import { APP_DOMAIN, APP_PREVIEW_DOMAIN, APP_SLUG, APP_URL } from "~/src/presentation/branding"
+import { APP_DOMAIN, APP_PREVIEW_DOMAIN, APP_SLUG, APP_URL, APP_WORKERS_DEV_DOMAIN } from "~/src/presentation/branding"
+
+const PULL_REQUEST_PREVIEW = `https://pr-577-${APP_SLUG}-preview.${APP_WORKERS_DEV_DOMAIN}`
 
 vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
 
@@ -17,6 +19,7 @@ describe("trusted request origin", () => {
   it.each([
     { mode: ENVIRONMENT.PRODUCTION, origin: APP_URL },
     { mode: ENVIRONMENT.PREVIEW, origin: `https://${APP_PREVIEW_DOMAIN}` },
+    { mode: ENVIRONMENT.PREVIEW, origin: PULL_REQUEST_PREVIEW },
     { mode: ENVIRONMENT.DEVELOPMENT, origin: "http://localhost:3000" },
     { mode: ENVIRONMENT.DEVELOPMENT, origin: "http://127.0.0.1:3000" },
     { mode: ENVIRONMENT.TEST, origin: "http://127.0.0.1:3020" },
@@ -33,6 +36,8 @@ describe("trusted request origin", () => {
     { mode: ENVIRONMENT.PRODUCTION, origin: "http://localhost:3000" },
     { mode: ENVIRONMENT.PRODUCTION, origin: `${APP_URL}.example.test` },
     { mode: ENVIRONMENT.PREVIEW, origin: `https://${APP_SLUG}-preview.account.workers.dev` },
+    { mode: ENVIRONMENT.PREVIEW, origin: `https://${APP_SLUG}-preview.${APP_WORKERS_DEV_DOMAIN}` },
+    { mode: ENVIRONMENT.PRODUCTION, origin: PULL_REQUEST_PREVIEW },
     { mode: ENVIRONMENT.DEVELOPMENT, origin: "http://127.0.0.1:3020" },
     { mode: ENVIRONMENT.DEVELOPMENT, origin: "https://example.test" },
     { mode: ENVIRONMENT.TEST, origin: "ftp://localhost:3000" },

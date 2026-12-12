@@ -1,6 +1,6 @@
 import "@tanstack/react-start/server-only"
 
-import { appHostsForMode, isLocalMode } from "~/src/modules/_core/constants/api"
+import { isLocalMode, isRequestHost } from "~/src/modules/_core/constants/api"
 import { AppError, ERROR_CODES } from "~/src/modules/_core/constants/errors"
 
 export const trustedRequestOrigin = (request: Request): string => {
@@ -8,7 +8,7 @@ export const trustedRequestOrigin = (request: Request): string => {
   const mode = import.meta.env.MODE
   const isTrustedProtocol = url.protocol === "https:" || (isLocalMode(mode) && url.protocol === "http:")
 
-  if (!isTrustedProtocol || !appHostsForMode(mode).includes(url.host)) {
+  if (!isTrustedProtocol || !isRequestHost(mode, url.host)) {
     throw new AppError(ERROR_CODES.FORBIDDEN)
   }
 

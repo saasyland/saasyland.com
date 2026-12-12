@@ -1,8 +1,17 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { ENVIRONMENT, appHostsForMode, isLocalMode } from "~/src/modules/_core/constants/api"
+import {
+  ENVIRONMENT,
+  PREVIEW_ALIAS_HOST_PATTERN,
+  appHostsForMode,
+  isLocalMode,
+  isRequestHost,
+  requestHostsForMode,
+} from "~/src/modules/_core/constants/api"
 
-import { APP_DOMAIN, APP_PREVIEW_DOMAIN } from "~/src/presentation/branding"
+import { APP_DOMAIN, APP_PREVIEW_DOMAIN, APP_SLUG, APP_WORKERS_DEV_DOMAIN } from "~/src/presentation/branding"
+
+const PULL_REQUEST_PREVIEW = `pr-577-${APP_SLUG}-preview.${APP_WORKERS_DEV_DOMAIN}`
 
 describe("deployment hosts by build mode", () => {
   it("trusts only the production domain of the branding in production", () => {
@@ -32,6 +41,38 @@ describe("deployment hosts by build mode", () => {
 
   it("returns a fresh list each time so callers can extend it", () => {
     expect(appHostsForMode(ENVIRONMENT.TEST)).not.toBe(appHostsForMode(ENVIRONMENT.TEST))
+  })
+})
+
+describe("request hosts by build mode", () => {
+  it("adds the preview Worker's pull request aliases to the preview build's hosts, and nothing to any other build", () => {
+    expect(requestHostsForMode(ENVIRONMENT.PREVIEW)).toEqual([APP_PREVIEW_DOMAIN, PREVIEW_ALIAS_HOST_PATTERN])
+    for (const mode of [ENVIRONMENT.PRODUCTION, ENVIRONMENT.TEST, ENVIRONMENT.DEVELOPMENT]) {
+      expect(requestHostsForMode(mode)).toEqual(appHostsForMode(mode))
+    }
+  })
+
+  it.each([PULL_REQUEST_PREVIEW, PULL_REQUEST_PREVIEW.toUpperCase(), APP_PREVIEW_DOMAIN])("accepts %s in the preview build", (host) => {
+    expect(isRequestHost(ENVIRONMENT.PREVIEW, host)).toBe(true)
+  })
+
+  it.each([
+    `${APP_SLUG}-preview.${APP_WORKERS_DEV_DOMAIN}`,
+    `pr-577.evil-${APP_SLUG}-preview.${APP_WORKERS_DEV_DOMAIN}`,
+    `pr-577-${APP_SLUG}-preview.another.workers.dev`,
+    `${PULL_REQUEST_PREVIEW}.example.test`,
+    `pr--${APP_SLUG}-preview.${APP_WORKERS_DEV_DOMAIN}`,
+  ])("refuses %s in the preview build", (host) => {
+    expect(isRequestHost(ENVIRONMENT.PREVIEW, host)).toBe(false)
+  })
+
+  it.each([ENVIRONMENT.PRODUCTION, ENVIRONMENT.TEST])("refuses a pull request preview in the %s build", (mode) => {
+    expect(isRequestHost(mode, PULL_REQUEST_PREVIEW)).toBe(false)
+  })
+
+  it("accepts the production domain only in production", () => {
+    expect(isRequestHost(ENVIRONMENT.PRODUCTION, APP_DOMAIN)).toBe(true)
+    expect(isRequestHost(ENVIRONMENT.PREVIEW, APP_DOMAIN)).toBe(false)
   })
 })
 

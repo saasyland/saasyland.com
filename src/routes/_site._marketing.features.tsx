@@ -16,7 +16,7 @@ import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 import { buildWebPageStructuredDataHtml, pageHead } from "~/src/lib/seo"
 
 import { ContentPage } from "~/src/presentation/components/custom/content-page"
-import { FeatureCheck, FeatureLegend } from "~/src/presentation/components/custom/feature-check"
+import { FeatureCheck, FeatureLegend, FeatureNotOpen } from "~/src/presentation/components/custom/feature-check"
 import { FeaturesPending } from "~/src/presentation/components/custom/features-pending"
 
 import { ROUTES } from "~/src/routes"
@@ -66,6 +66,7 @@ const FeaturesPage = (): JSX.Element => {
                           strokeWidth={2}
                         />
                       </AriaLink>
+                      <FeatureNotOpen status={feature.status} />
                     </h3>
                     <p className="mt-1.5 text-body-sm text-pretty text-muted-foreground">{t(`features.${feature.id}`, values)}</p>
                   </FeatureCheck>

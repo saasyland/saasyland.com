@@ -26,7 +26,7 @@ import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 import { cn } from "~/src/lib/cn"
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 
-import { FeatureCheck, FeatureLegend } from "~/src/presentation/components/custom/feature-check"
+import { FeatureCheck, FeatureLegend, FeatureNotOpen } from "~/src/presentation/components/custom/feature-check"
 import { HighlightGroup, HighlightItem } from "~/src/presentation/components/custom/highlight"
 import { Reveal } from "~/src/presentation/components/custom/landing-page/components/reveal"
 
@@ -99,6 +99,7 @@ export const FeaturesSection = (): JSX.Element => {
                     {highlights.map((feature) => (
                       <FeatureCheck className="text-body-sm text-pretty text-muted-foreground" key={feature.id} sources={feature.sources}>
                         {catalogue(`${group.id}.features.${feature.id}`, REPOSITORY_FACTS)}
+                        <FeatureNotOpen status={feature.status} />
                       </FeatureCheck>
                     ))}
                   </ul>

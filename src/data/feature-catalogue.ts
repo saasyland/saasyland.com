@@ -1,3 +1,6 @@
+import { AFFILIATE_PROGRAM } from "~/src/data/affiliates"
+import type { FeatureStatus } from "~/src/data/navigation.constants"
+
 import { ROUTES } from "~/src/routes"
 
 export const FEATURE_SOURCE = {
@@ -32,6 +35,7 @@ export interface CatalogueFeature {
   readonly highlight?: true
   readonly id: string
   readonly sources: readonly FeatureSource[]
+  readonly status?: FeatureStatus
 }
 
 export interface CatalogueGroup {
@@ -122,7 +126,7 @@ export const FEATURE_CATALOGUE: readonly CatalogueGroup[] = [
       { docs: `${FEATURES_DOCS}/analytics`, highlight: true, id: "pageViews", sources: SITE_ONLY },
       { docs: `${FEATURES_DOCS}/analytics`, highlight: true, id: "funnel", sources: SITE_ONLY },
       { docs: `${FEATURES_DOCS}/analytics`, highlight: true, id: "retention", sources: SITE_ONLY },
-      { docs: `${FEATURES_DOCS}/affiliates`, highlight: true, id: "affiliates", sources: SITE_ONLY },
+      { docs: `${FEATURES_DOCS}/affiliates`, highlight: true, id: "affiliates", sources: SITE_ONLY, status: AFFILIATE_PROGRAM },
     ],
     id: FEATURE_GROUP.GROWTH,
   },

@@ -4,8 +4,11 @@ import { Check, CodeXml, type LucideIcon } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
 import { FEATURE_SOURCE, FEATURE_SOURCES, type FeatureSource } from "~/src/data/feature-catalogue"
+import { FEATURE_STATUS, type FeatureStatus } from "~/src/data/navigation.constants"
 
 import { cn } from "~/src/lib/cn"
+
+import { Badge } from "~/src/presentation/components/shadcn/badge"
 
 import { IconSymbol, IconUse } from "~/src/presentation/components/custom/icon-symbol"
 
@@ -48,6 +51,18 @@ export const FeatureCheck = ({ children, className, sources }: FeatureCheckProps
         <span className="sr-only">{t(source)}</span>
       </div>
     </li>
+  )
+}
+
+export const FeatureNotOpen = ({ status }: { readonly status: FeatureStatus | undefined }): JSX.Element | false => {
+  const t = useTranslations("feature-catalogue.status")
+
+  return (
+    status === FEATURE_STATUS.ARRIVING && (
+      <Badge className="ms-2 align-middle" variant="neutral">
+        {t("arriving")}
+      </Badge>
+    )
   )
 }
 

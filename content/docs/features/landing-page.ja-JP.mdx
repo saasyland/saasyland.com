@@ -95,6 +95,8 @@ Agency のカードは、`tiers.agency.whoFor` で誰のためのプランかを
 - ランディングページの Features セクション（`FeaturesSection`、アンカー `features`）は Line の次にあります。各グループを 6 列のグリッドにカードとして並べ、`highlight` を付けた機能とそれぞれのラベルを表示します。8 つの機能をハイライトするグループは 4 列分の幅を取ってそれらを 2 列に並べ、ほかのグループは 2 列分の幅で 4 つの機能を並べます。`FEATURE_CATALOGUE` の順序によって、どの行にも空きは出ません。グリッドの上の凡例が 2 種類のラベルの意味を示し、最後に `/features` へのリンクを置きます。ヘッダーの **機能** の項目がこのセクションを開きます。
 - `/features`（`_site._marketing.features.tsx`）は、すべての機能をグループごとに、`pages.features` の 1 行の説明、ラベル、ドキュメントのページへのリンクとともに並べ、最後に料金とロードマップへのリンクを置きます。このページはすべてのロケールでプリレンダリングされ、サイトマップに載り、フッターからリンクされます。
 
+コードは `main` にあるものの、サイトでまだ公開していない機能には `status` が付きます。たとえばアフィリエイトプログラムの `AFFILIATE_PROGRAM`（`src/data/affiliates.ts`）です。`FEATURE_STATUS.ARRIVING` の間は、両方のページがその機能に **未公開** の印を付け（`feature-check.tsx` の `FeatureNotOpen`）、公開済みの状態になると印は消えます。
+
 ラベルとグループおよび機能のタイトルは、両方のページが読み込む `feature-catalogue` にあります。カバレッジゲートや言語数など、その中の数値は `REPOSITORY_FACTS` から取得します。`feature-catalogue.test.ts` は、タイトルや説明のない機能があるとき、ハイライトする機能が 4 つでも 8 つでもないグループがあるとき、どのページも指していないドキュメントへのリンクがあるときに失敗します。
 
 Hero の下の Stack の帯には、2 行目の `CliStack`（`landing-page/components/cli-stack.tsx`）があります。`@saasyland/stack` の `TEMPLATE_SUPPORT` から `cliGeneratedAnswers` を通して CLI が現在生成するものを表示し、最後にこれから加わるものを載せた[ロードマップ](/docs/project/roadmap)へのリンクを置きます。回答は、テンプレートが生成できるようになった時点でこの行に加わります。カタログ、そのページ、そのセクション、この行は `scripts/features.ts` の 1 つのオプション機能で、このウェブサイトだけが持つものです。

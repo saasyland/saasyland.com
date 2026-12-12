@@ -107,7 +107,7 @@
   },
   "cases": {
     "title": "Prawdziwe produkty, nie zmyślone opinie.",
-    "description": "Na tej stronie nie ma cytatów klientów, bo cytat niczego nie dowodzi. To prawdziwe produkty zbudowane na kodzie SaaSy Land, zanim CLI zaczęło generować projekty, z modułami, których używają, i – gdy już działają – z linkiem, pod którym można je zobaczyć.",
+    "description": "Na tej stronie nie ma cytatów klientów, bo cytat niczego nie dowodzi. To prawdziwe produkty zbudowane na kodzie SaaSy Land, zanim CLI zaczęło generować projekty, każdy z modułami, których używa: dwie platformy kursowe, na których listę oczekujących możesz zapisać się już dziś, i sklep, który pojawi się później.",
     "status": {
       "waitlist": "Zapisy otwarte",
       "later": "Później"
@@ -116,7 +116,7 @@
     "items": {
       "reactprojects": {
         "kind": "Platforma kursowa",
-        "body": "Platforma kursowa z {reactprojectsBuilds, number} projektami w Reakcie gotowymi do wdrożenia, każdy z pełnym kodem źródłowym i nagraniem każdego etapu, działająca na tym samym stacku co SaaSy Land. Lista oczekujących dostanie dostęp w dniu premiery.",
+        "body": "Platforma kursowa z {reactprojectsBuilds, number} projektami w Reakcie gotowymi do wdrożenia, każdy z pełnym kodem źródłowym i nagraniem każdego etapu, działająca na tym samym stacku co SaaSy Land.",
         "modules": "logowanie · płatności · treści · panel · e-mail"
       },
       "angularprojects": {

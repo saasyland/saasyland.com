@@ -5,7 +5,7 @@
     "description": "Wszystkie funkcje SaaSy Land, od logowania, płatności przez Polar i panelu administracyjnego po dokumentację, testy i {languages, number} języków, oraz to, co generuje CLI."
   },
   "title": "Wszystkie funkcje i to, gdzie je znajdziesz.",
-  "lead": "SaaSy Land to dwie rzeczy: CLI, które generuje projekt SaaS w wybranym przez Ciebie stacku, oraz ta strona, której kod jest bezpłatny na licencji MIT. Każda funkcja poniżej działa już dziś.",
+  "lead": "SaaSy Land to dwie rzeczy: CLI, które generuje projekt SaaS w wybranym przez Ciebie stacku, oraz ta strona, której kod jest bezpłatny na licencji MIT. Każda funkcja poniżej działa już dziś, poza oznaczonymi jako „Jeszcze niedostępne”.",
   "features": {
     "password": "Po rejestracji użytkownik jest od razu zalogowany, a link wysłany e-mailem potwierdza adres.",
     "oauth": "Zaloguj się przez jednego z dostawców, a potem połącz go z kontem lub odłącz w ustawieniach konta.",
@@ -55,7 +55,7 @@
     "styleGuides": "Niemieckie i polskie teksty trzymają się przewodnika stylu, a automatyczna kontrola pilnuje ich glosariuszy.",
     "searchSnippets": "Każda strona ma w każdym języku tytuł do wyszukiwarki, opis i podgląd do mediów społecznościowych, a build sprawdza ich długość.",
     "sitemap": "Mapa witryny, która datuje każdą stronę ostatnim commitem, który ją zmienił, i łączy wersje językowe każdej strony.",
-    "indexNow": "Zgłoś wszystkie strony naraz do Binga i innych wyszukiwarek obsługujących IndexNow.",
+    "indexNow": "Każde wdrożenie produkcyjne zgłasza Bingowi i innym wyszukiwarkom obsługującym IndexNow strony, które dodało, zmieniło lub usunęło.",
     "noTrackers": "Bez trackerów reklamowych, zewnętrznej analityki i plików cookie służących do śledzenia lub reklam; czcionki, obrazy i wideo pochodzą z własnej domeny strony.",
     "securityHeaders": "Content Security Policy oparta na nonce, HSTS i zakaz osadzania w ramkach.",
     "accessibility": "axe sprawdza każdą stronę publiczną pod kątem WCAG 2.2 AA, w jasnym i ciemnym motywie, przy każdym pull requeście.",

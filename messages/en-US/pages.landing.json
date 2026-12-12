@@ -107,7 +107,7 @@
   },
   "cases": {
     "title": "Real products, not made-up testimonials.",
-    "description": "There are no customer quotes on this page, because a quote proves nothing you can check. These are real products built on the SaaSy Land codebase before the CLI generated projects, with the modules they use and, once they are live, a link to go and look.",
+    "description": "There are no customer quotes on this page, because a quote proves nothing you can check. These are real products built on the SaaSy Land codebase before the CLI generated projects, each with the modules it uses: two course platforms whose waitlists you can join today, and a shop that comes later.",
     "status": {
       "waitlist": "Waitlist open",
       "later": "Later"
@@ -116,7 +116,7 @@
     "items": {
       "reactprojects": {
         "kind": "Course platform",
-        "body": "A course platform for {reactprojectsBuilds, number} production React builds, each with its complete source and a video for every stage, running on the same stack as SaaSy Land. It opens to its waitlist at launch.",
+        "body": "A course platform for {reactprojectsBuilds, number} production React builds, each with its complete source and a video for every stage, running on the same stack as SaaSy Land.",
         "modules": "auth · billing · content · admin · email"
       },
       "angularprojects": {

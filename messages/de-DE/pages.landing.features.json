@@ -1,6 +1,6 @@
 {
   "title": "Was alles drinsteckt.",
-  "lead": "Alles unten funktioniert schon heute: in dem Projekt, das die CLI für dich schreibt, oder auf dieser Website, deren Code kostenlos unter der MIT-Lizenz steht.",
+  "lead": "Alles unten funktioniert schon heute: in dem Projekt, das die CLI für dich schreibt, oder auf dieser Website, deren Code kostenlos unter der MIT-Lizenz steht. Ausgenommen ist, was mit „Noch nicht geöffnet“ markiert ist.",
   "all": "Alle Funktionen ansehen",
   "stack": {
     "cli": "Von der CLI unterstützt",

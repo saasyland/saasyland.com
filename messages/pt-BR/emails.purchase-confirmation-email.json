@@ -2,7 +2,7 @@
   "subject": "Sua licença {tier} do SaaSy Land",
   "heading": "Obrigado por comprar o {tier}",
   "intro": "Este e-mail confirma sua compra no SaaSy Land, operado por Piotr Borowiecki. Guarde-o como comprovante.",
-  "details": "Pedido {reference} · {date} · Licença {tier} do SaaSy Land · {amount} pagos. A Polar, nosso Merchant of Record, envia o recibo e a fatura separadamente.",
+  "details": "Pedido {reference} · {date} · Licença {tier} do SaaSy Land · {amount} pagos. A Polar, nosso Merchant of Record, envia o recibo separadamente, e a fatura fica em “Cobrança” na sua conta.",
   "getStarted": {
     "title": "Primeiros passos",
     "key": "Sua chave de licença já está na sua conta, pronta para ser copiada.",

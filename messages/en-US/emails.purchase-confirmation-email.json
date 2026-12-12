@@ -2,7 +2,7 @@
   "subject": "Your SaaSy Land {tier} licence",
   "heading": "Thank you for buying {tier}",
   "intro": "This email confirms your purchase from SaaSy Land, operated by Piotr Borowiecki. Keep it for your records.",
-  "details": "Order {reference} · {date} · SaaSy Land {tier} licence · {amount} paid. Polar, our merchant of record, sends your receipt and invoice separately.",
+  "details": "Order {reference} · {date} · SaaSy Land {tier} licence · {amount} paid. Polar, our merchant of record, sends your receipt separately, and the invoice is under Billing in your account.",
   "getStarted": {
     "title": "Get started",
     "key": "Your licence key is waiting in your account, ready to copy.",

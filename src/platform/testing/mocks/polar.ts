@@ -605,6 +605,42 @@ const readInvoice = (_request: Request, match: URLPatternResult): Response => {
   return respond(HTTP_STATUS.OK, { url: polarInvoiceUrl(orderId) } satisfies models.OrderInvoice)
 }
 
+const INVOICE_STATUSES: ReadonlySet<models.OrderStatus> = new Set([
+  POLAR_ORDER_STATUS.PAID,
+  POLAR_ORDER_STATUS.PARTIALLY_REFUNDED,
+  POLAR_ORDER_STATUS.REFUNDED,
+])
+
+const generateInvoice = (_request: Request, match: URLPatternResult) => {
+  const orderId = resourceId(match)
+  const order = orders.get(orderId)
+  if (order === undefined) {
+    return notFound()
+  }
+  if (!INVOICE_STATUSES.has(order.status)) {
+    return refuse(
+      HTTP_STATUS.CONFLICT,
+      {
+        detail: "Order is not eligible for invoice generation.",
+        error: "OrderNotEligibleForInvoice",
+      } satisfies models.OrderNotEligibleForInvoice,
+      `order ${orderId} is ${order.status}`,
+    )
+  }
+  if (order.billing_name === null || order.billing_address === null) {
+    return refuse(
+      HTTP_STATUS.UNPROCESSABLE_CONTENT,
+      {
+        detail: "Order is missing billing name or address.",
+        error: "MissingInvoiceBillingDetails",
+      } satisfies models.MissingInvoiceBillingDetails,
+      `order ${orderId} has no billing name or address`,
+    )
+  }
+  saveOrder({ ...order, is_invoice_generated: true })
+  return respond(HTTP_STATUS.ACCEPTED, {})
+}
+
 const readLicenseKey = (_request: Request, match: URLPatternResult): Response => {
   const licenseKey = licenseKeys.get(resourceId(match))
   if (licenseKey === undefined) {
@@ -650,6 +686,7 @@ const ENDPOINTS: readonly Endpoint[] = [
   },
   { method: "GET", pattern: new URLPattern({ pathname: POLAR_API.ORDER }), respond: readOrder, scope: POLAR_SCOPE.ORDERS },
   { method: "GET", pattern: new URLPattern({ pathname: POLAR_API.ORDER_INVOICE }), respond: readInvoice, scope: POLAR_SCOPE.ORDERS },
+  { method: "POST", pattern: new URLPattern({ pathname: POLAR_API.ORDER_INVOICE }), respond: generateInvoice, scope: POLAR_SCOPE.ORDERS },
   { method: "POST", pattern: new URLPattern({ pathname: POLAR_API.REFUNDS }), respond: createRefund, scope: POLAR_SCOPE.REFUNDS_WRITE },
   ...POLAR_PRODUCT_ENDPOINTS,
   ...POLAR_DISCOUNT_ENDPOINTS,

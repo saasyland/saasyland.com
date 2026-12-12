@@ -22,6 +22,7 @@ import { ORDER_INVOICE_STATUS } from "~/src/modules/order/order.constants"
 import type { Order } from "~/src/modules/order/order.types"
 import type { getCurrentOrderInvoice } from "~/src/modules/order/use-cases/get-current-order-invoice"
 import type { getCurrentOrders } from "~/src/modules/order/use-cases/get-current-orders"
+import type { requestCurrentOrderInvoice } from "~/src/modules/order/use-cases/request-current-order-invoice"
 import type { Subscription } from "~/src/modules/subscription/subscription.types"
 import type { getCurrentSubscriptions } from "~/src/modules/subscription/use-cases/get-current-subscriptions"
 
@@ -44,6 +45,7 @@ const sessionRequest = vi.hoisted(() => vi.fn())
 const ordersMock = vi.hoisted(() => vi.fn<() => ReturnType<typeof getCurrentOrders>>())
 const subscriptionsMock = vi.hoisted(() => vi.fn<() => ReturnType<typeof getCurrentSubscriptions>>())
 const invoiceMock = vi.hoisted(() => vi.fn<() => ReturnType<typeof getCurrentOrderInvoice>>())
+const requestMock = vi.hoisted(() => vi.fn<() => ReturnType<typeof requestCurrentOrderInvoice>>())
 const network = vi.hoisted(() => {
   const answer = vi.fn<typeof fetch>()
   vi.stubGlobal("fetch", answer)
@@ -65,6 +67,10 @@ vi.mock(import("~/src/modules/subscription/use-cases/get-current-subscriptions")
 vi.mock(import("~/src/modules/order/use-cases/get-current-order-invoice"), async (importOriginal) => {
   const actual = await importOriginal()
   return { ...actual, currentOrderInvoiceQuery: (input) => ({ ...actual.currentOrderInvoiceQuery(input), queryFn: invoiceMock }) }
+})
+vi.mock(import("~/src/modules/order/use-cases/request-current-order-invoice"), async (importOriginal) => {
+  const actual = await importOriginal()
+  return { ...actual, requestCurrentOrderInvoiceMutation: { ...actual.requestCurrentOrderInvoiceMutation, mutationFn: requestMock } }
 })
 
 const orderOf = (overrides: Partial<Order["currentOrder"]> = {}): Order["currentOrder"] => ({
@@ -159,6 +165,7 @@ beforeEach(() => {
   ordersMock.mockReset().mockResolvedValue({ orders: [STARTER, REFUNDED, PENDING] })
   subscriptionsMock.mockReset().mockResolvedValue({ subscriptions: [subscriptionOf()] })
   invoiceMock.mockReset().mockResolvedValue({ status: ORDER_INVOICE_STATUS.ISSUED, url: INVOICE_URL })
+  requestMock.mockReset().mockResolvedValue({ status: ORDER_INVOICE_STATUS.ISSUED, url: INVOICE_URL })
   network.mockReset()
   vi.spyOn(toast, "error").mockReturnValue(0)
   vi.spyOn(toast, "info").mockReturnValue(0)
@@ -228,40 +235,12 @@ describe("the billing page", () => {
     await waitFor(() => {
       expect(globalThis.location.hash).toBe(INVOICE_URL)
     })
-    expect(invoiceMock).toHaveBeenCalledOnce()
+    expect(requestMock).toHaveBeenCalledOnce()
+    expect(invoiceMock).not.toHaveBeenCalled()
   })
 
-  it("keeps the invoice button busy while it asks for the invoice", async () => {
-    const asked = Promise.withResolvers<Awaited<ReturnType<typeof getCurrentOrderInvoice>>>()
-    invoiceMock.mockReturnValue(asked.promise)
-    const { user } = await renderBilling()
-
-    await user.click(await screen.findByRole("button", { name: "Invoice SAASY-0001" }))
-
-    expect(screen.getByRole("button", { name: "Invoice SAASY-0001" })).toBeDisabled()
-    await act(async () => {
-      asked.resolve({ status: ORDER_INVOICE_STATUS.PENDING })
-      await asked.promise
-    })
-    await waitFor(() => {
-      expect(screen.getByRole("button", { name: "Invoice SAASY-0001" })).toBeEnabled()
-    })
-  })
-
-  it("says where to request an invoice Polar has not issued yet", async () => {
-    invoiceMock.mockResolvedValue({ status: ORDER_INVOICE_STATUS.PENDING })
-    const { user } = await renderBilling()
-
-    await user.click(await screen.findByRole("button", { name: "Invoice SAASY-0001" }))
-
-    await waitFor(() => {
-      expect(toast.info).toHaveBeenCalledWith(ordersCopy.invoiceNotIssued)
-    })
-    expect(globalThis.location.hash).toBe("")
-  })
-
-  it("says so when the invoice cannot be read", async () => {
-    invoiceMock.mockRejectedValue(new Error("Polar unavailable"))
+  it("says so when the invoice cannot be requested", async () => {
+    requestMock.mockRejectedValue(new Error("Polar unavailable"))
     const { user } = await renderBilling()
 
     await user.click(await screen.findByRole("button", { name: "Invoice SAASY-0001" }))

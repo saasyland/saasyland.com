@@ -1,4 +1,9 @@
+import { applyMdxPreset } from "fumadocs-mdx/config"
 import { readFileSync } from "node:fs"
+import { join } from "node:path"
+import remarkMdx from "remark-mdx"
+import remarkParse from "remark-parse"
+import { unified } from "unified"
 import { describe, expect, it } from "vite-plus/test"
 
 import config from "~/src/integrations/fumadocs/fumadocs.config"
@@ -8,6 +13,27 @@ import { blogSchema } from "~/src/integrations/fumadocs/fumadocs.schema"
 import { BLOG_AUTHOR } from "~/src/data/blog"
 
 const COLLECTIONS = readFileSync("src/integrations/fumadocs/fumadocs.collections.ts", "utf8")
+
+const GUIDE = "## 1. Clone the repository\n\nClone the starter.\n\n## 2. Install\n\nInstall the packages.\n"
+
+const compile = async (directory: string) => {
+  const { mdxOptions } = config
+  const { remarkPlugins } = await applyMdxPreset(typeof mdxOptions === "function" ? await mdxOptions() : mdxOptions)()
+  const processor = unified()
+    .use(remarkParse)
+    .use(remarkMdx)
+    .use(remarkPlugins ?? [])
+
+  return processor.run(processor.parse(GUIDE), { path: join(process.cwd(), directory, "guide.en-US.mdx"), value: GUIDE })
+}
+
+const step = (title: string, id: string, number: number) => ({
+  attributes: [{ name: "className", value: "fd-step" }],
+  children: [
+    { children: [{ value: title }], data: { hProperties: { "data-fd-step": number, id } }, type: "heading" },
+    { type: "paragraph" },
+  ],
+})
 
 describe("content schema", () => {
   it("compiles the documentation and blog from the directories the content indexes read", () => {
@@ -28,11 +54,34 @@ describe("content schema", () => {
 
 describe("MDX options", () => {
   it("highlights code with the GitHub themes and adds no rehype plugin", () => {
-    expect(config.mdxOptions).toStrictEqual({
-      rehypeCodeOptions: {
-        colorReplacements: { "github-dark": { "#6a737d": "#78828c" }, "github-light": { "#e36209": "#c55300" } },
-        themes: { dark: "github-dark", light: "github-light" },
-      },
+    expect(config.mdxOptions).toHaveProperty("rehypeCodeOptions", {
+      colorReplacements: { "github-dark": { "#6a737d": "#78828c" }, "github-light": { "#e36209": "#c55300" } },
+      themes: { dark: "github-dark", light: "github-light" },
+    })
+    expect(config.mdxOptions).not.toHaveProperty("rehypePlugins")
+  })
+
+  it("turns the numbered headings of a docs page into steps, whose ids leave the number out", async () => {
+    expect(await compile(`${DOCS_DIRECTORY}/guides`)).toMatchObject({
+      children: [
+        { type: "mdxjsEsm" },
+        {
+          attributes: [{ name: "className", value: "fd-steps" }],
+          children: [step("Clone the repository", "clone-the-repository", 1), step("Install", "install", 2)],
+        },
+      ],
+    })
+  })
+
+  it("keeps the numbered headings of a blog post and their ids as written", async () => {
+    expect(await compile(BLOG_DIRECTORY)).toMatchObject({
+      children: [
+        { type: "mdxjsEsm" },
+        { children: [{ value: "1. Clone the repository" }], data: { hProperties: { id: "1-clone-the-repository" } }, type: "heading" },
+        { type: "paragraph" },
+        { children: [{ value: "2. Install" }], data: { hProperties: { id: "2-install" } }, type: "heading" },
+        { type: "paragraph" },
+      ],
     })
   })
 })

@@ -24,7 +24,6 @@ Une fois les paquets en place, le script de cycle de vie `prepare` :
 1. Exécute `vp config --no-agent`, qui installe le répartiteur de hooks Git pour `.vite-hooks/` (les vérifications de pre-commit, le hook du message de commit et le hook `post-checkout`, qui installe le répartiteur dans les nouveaux worktrees).
 2. Exécute `scripts/verify-git-hooks.ts`, qui fait échouer l’installation quand Git n’exécuterait pas ce répartiteur et affiche la commande qui le répare.
 3. Exécute `bun run generate:cn`, qui construit les tables de fusion des classes dans `.source/cn-tables.ts`.
-4. Exécute `bun run content`, qui génère les collections Fumadocs dans `.source/`.
 
 Chaque worktree Git est une copie de travail à part, avec son propre `node_modules` et son propre répartiteur : lancez donc aussi l’installation dans chaque nouveau worktree ; [Git et pull requests](/docs/conventions/git-workflow#hooks-in-every-worktree) explique pourquoi.
 
@@ -39,7 +38,7 @@ La première commande affiche `.vite-hooks/_`. La seconde indique que le répart
 
 ## Sans scripts de cycle de vie
 
-Si vous installez avec `--ignore-scripts`, comme le fait la CI, exécutez ensuite `bun run typegen`. Cette commande lance `cf-typegen`, qui régénère `src/types/worker-configuration.d.ts` à partir de `wrangler.jsonc`, puis `generate:cn` et `content`. Elle n’installe pas les hooks Git : sur votre propre machine, gardez donc l’installation normale, car sans le répartiteur, Git committe sans lancer les contrôles du hook `pre-commit`.
+Si vous installez avec `--ignore-scripts`, comme le fait la CI, exécutez ensuite `bun run typegen`. Cette commande lance `cf-typegen`, qui régénère `src/types/worker-configuration.d.ts` à partir de `wrangler.jsonc`, puis `generate:cn`. Elle n’installe pas les hooks Git : sur votre propre machine, gardez donc l’installation normale, car sans le répartiteur, Git committe sans lancer les contrôles du hook `pre-commit`.
 
 ## Compléments facultatifs
 
@@ -68,7 +67,7 @@ Ne faites jamais pointer `core.hooksPath` ailleurs et ne passez jamais `-c core.
 
 **Bun signale des scripts postinstall bloqués.** Bun n’exécute les scripts d’installation d’une dépendance que si `trustedDependencies` dans `package.json` la liste, et `bun pm untrusted` nomme les autres. L’application n’en a besoin d’aucun : la CI installe avec `--ignore-scripts` et construit quand même. Rien à faire.
 
-**`.source/cn-tables.ts` ou les collections de la documentation manquent.** L’installation s’est faite sans ses scripts, ou `bun run clean` a supprimé `.source`. Lancez `bun run typegen`.
+**`.source/cn-tables.ts` manque.** L’installation s’est faite sans ses scripts, ou `bun run clean` a supprimé `.source`. Lancez `bun run typegen`.
 
 **`bunx vp hooks status` ne trouve pas de répartiteur dans un worktree.** Lancez `bun install --frozen-lockfile` dans ce worktree. D’ici là, Git n’y exécute aucun hook.
 

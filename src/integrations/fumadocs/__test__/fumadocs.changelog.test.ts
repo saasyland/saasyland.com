@@ -1,14 +1,8 @@
-import { VFile } from "vfile"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { type GitRepository, createGitRepository } from "~/src/platform/testing/lib/git-repository"
 
-import {
-  addChangelogEntries,
-  changelogEntries,
-  listChangelogEntries,
-  listChangelogPages,
-} from "~/src/integrations/fumadocs/fumadocs.changelog"
+import { listChangelogEntries, listChangelogPages } from "~/src/integrations/fumadocs/fumadocs.changelog"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { CHANGELOG_DAYS_PER_PAGE } from "~/src/data/changelog"
@@ -191,16 +185,6 @@ describe("changelog entries", () => {
 
   it("leaves every other page as it is", async () => {
     await expect(listIn(repositoryWithEntries(), INTRODUCTION)).resolves.toBe(INTRODUCTION)
-  })
-
-  it("rewrites the document Fumadocs compiles", async () => {
-    const repository = repositoryWithEntries()
-    const file = new VFile({ cwd: repository.path, path: `${repository.path}/${PAGE}`, value: CHANGELOG_PAGE })
-
-    await addChangelogEntries(file)
-
-    expect(file.toString()).toBe(await listIn(repository, CHANGELOG_PAGE))
-    expect(changelogEntries.doc.vfile).toBe(addChangelogEntries)
   })
 })
 

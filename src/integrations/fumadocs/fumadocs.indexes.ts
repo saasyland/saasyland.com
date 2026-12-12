@@ -13,7 +13,6 @@ import remarkMdx from "remark-mdx"
 import * as zod from "zod"
 
 import { listChangelogEntries } from "~/src/integrations/fumadocs/fumadocs.changelog"
-import { blog, docs } from "~/src/integrations/fumadocs/fumadocs.config"
 import { i18n } from "~/src/integrations/fumadocs/fumadocs.i18n"
 import { docsIcon } from "~/src/integrations/fumadocs/fumadocs.icons"
 import { blogSchema, docsSchema } from "~/src/integrations/fumadocs/fumadocs.schema"
@@ -24,8 +23,8 @@ import { type PageLocation, pageDates } from "~/src/lib/page-dates"
 
 import { ROUTES } from "~/src/routes"
 
-export const DOCS_DIRECTORY = docs.docs.dir
-export const BLOG_DIRECTORY = blog.dir
+export const DOCS_DIRECTORY = "content/docs"
+export const BLOG_DIRECTORY = "content/blog"
 
 const DOCS_FILES = "**/*.{json,mdx}"
 const BLOG_FILES = "*.mdx"

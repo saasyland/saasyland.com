@@ -1033,7 +1033,7 @@ The supported locales are `en-US`, `de-DE`, `es-ES`, `fr-FR`, `it-IT`, `ja-JP`, 
 
 English uses unprefixed paths. Other languages use the full locale, such as `/de-DE/docs` or `/pl-PL/blog`; short aliases redirect to canonical paths. Switching language opens the current path in the chosen language; the query string and fragment are not carried over. A visitor whose browser prefers another of the site's languages is offered the same page in it, in a bar above the header that is in place from the first paint; the site never redirects. The locale always comes from the URL path, so server functions that need it receive it as input, because their `/_serverFn` URLs carry no locale prefix.
 
-Fumadocs generates `.source/`; edit the source MDX and catalogues instead of generated output. The public legal routes are `/privacy`, `/terms`, `/refunds`, `/withdrawal`, `/licence`, and `/affiliates`. Review their content when adapting the application to a different business.
+Edit the source MDX and catalogues; the Fumadocs Vite plugin compiles them when the site runs or builds. The public legal routes are `/privacy`, `/terms`, `/refunds`, `/withdrawal`, `/licence`, and `/affiliates`. Review their content when adapting the application to a different business.
 
 - **Messages.** Store UI messages in `messages/{locale}/`, using the same keys, ICU arguments, rich-text tags, file paths, and commands across locales and each language's plural categories.
 - **Content.** Store documentation and blog content as `slug.{locale}.mdx` under `content/docs` and `content/blog`, and each pull request's changelog entry as `{number}.{locale}.mdx` under `content/changelog`; localized navigation uses `meta.{locale}.json`.

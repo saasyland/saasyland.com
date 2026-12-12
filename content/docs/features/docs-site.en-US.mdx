@@ -10,7 +10,7 @@ metaTitle: "Docs site built with Fumadocs and MDX"
 - Pages are `content/docs/<section>/<page>.<locale>.mdx` for every locale.
 - `meta.<locale>.json` in each folder sets the section title, icon and page order. The icon is one of `DOCS_ICONS` in `fumadocs.icons.ts`.
 - `src/integrations/fumadocs/fumadocs.i18n.ts` uses the `dot` parser, `en-US` as default and fallback, and `hideLocale: "always"`, because the app handles the locale prefix itself.
-- `bun run content` generates `.source` from `fumadocs.config.ts`.
+- The Fumadocs Vite plugin compiles every page with the options of `fumadocs.config.ts`, and `fumadocs.collections.ts` declares the collections that the browser loads a page's compiled MDX from.
 
 ## Routes
 
@@ -38,7 +38,7 @@ Docs pages meet WCAG 2.2 AA in both themes. Code blocks use Shiki's GitHub Light
 1. Write `<page>.en-US.mdx` with a `title` and `description`, and a shorter `metaDescription` when search results would cut the description off (see [Search and social previews](/docs/features/seo#search-titles-and-descriptions)).
 2. Add the slug to `meta.en-US.json` and to every other `meta.<locale>.json` in the same order.
 3. Add the translation for every other locale, with byte-identical code blocks.
-4. Run `bun run check:content` (also part of `bun run check`) and `bun run content`.
+4. Run `bun run check:content` (also part of `bun run check`).
 
 `bun run build` prerenders every docs page in every locale.
 

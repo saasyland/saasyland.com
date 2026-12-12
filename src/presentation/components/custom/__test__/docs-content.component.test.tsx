@@ -2,7 +2,7 @@ import { Suspense } from "react"
 
 import { DocsLayout } from "@fumadocs/base-ui/layouts/docs"
 import { RootProvider } from "@fumadocs/base-ui/provider/tanstack"
-import { screen, within } from "@testing-library/react"
+import { act, screen, within } from "@testing-library/react"
 import { IntlProvider } from "use-intl"
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test"
 
@@ -15,29 +15,6 @@ import { DOCS_CONTENT_ID } from "~/src/data/navigation.constants"
 import { type DocsArticleToc, docsContent } from "~/src/presentation/components/custom/docs-content"
 
 import fumadocsMessages from "~/messages/en-US/fumadocs.json"
-
-vi.mock("collections/browser", async () => {
-  const { createClientLoader } = await import("fumadocs-mdx/runtime/browser")
-  const { createElement } = await import("react")
-  const page = (toc: { depth: number; title: string; url: string }[]) => ({
-    default: () => createElement("p", null, "Compiled MDX body"),
-    frontmatter: { description: "Start your project", title: "Getting started" },
-    structuredData: { contents: [], headings: [] },
-    toc,
-  })
-  const entries = {
-    "getting-started.mdx": () => Promise.resolve(page([])),
-    "guide.mdx": () => Promise.resolve(page([{ depth: 2, title: "Install", url: "#install" }])),
-  }
-  return {
-    default: {
-      docs: {
-        createClientLoader: (options: Parameters<typeof createClientLoader<ReturnType<typeof page>>>[1]) =>
-          createClientLoader(entries, options),
-      },
-    },
-  }
-})
 
 class Observer {
   observe = vi.fn()
@@ -66,10 +43,10 @@ afterEach(() => {
   Reflect.deleteProperty(Element.prototype, "getAnimations")
 })
 
-const DocsContent = ({ path, toc }: Readonly<{ path: string; toc: DocsArticleToc | undefined }>) => docsContent.useContent(path, toc)
+const DocsContent = ({ path, toc }: Readonly<{ path: string; toc: DocsArticleToc | undefined }>) =>
+  docsContent.useContent({ description: "Start your project", path, title: "Getting started" }, toc)
 
-const renderContent = async (path: string, toc?: DocsArticleToc) => {
-  await docsContent.preload(path)
+const renderPage = (path: string, toc?: DocsArticleToc) =>
   renderWithRouter(
     <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
       <RootProvider theme={{ enabled: false }}>
@@ -81,6 +58,10 @@ const renderContent = async (path: string, toc?: DocsArticleToc) => {
       </RootProvider>
     </IntlProvider>,
   )
+
+const renderContent = async (path: string, toc?: DocsArticleToc) => {
+  await docsContent.preload(path)
+  renderPage(path, toc)
 }
 
 it("renders a documentation page with its title, description and MDX body", async () => {
@@ -154,4 +135,14 @@ it("lists the table of contents a page passes in place of its own headings, unde
 
   expect(contents).not.toHaveAttribute("open")
   expect(contents?.querySelector('a[href="/docs/project/changelog/page/2#2026-11-30"]')).toBeInTheDocument()
+})
+
+it("loads a page that its route did not preload while its section waits", async () => {
+  await act(() => renderPage("reference.mdx"))
+
+  expect(screen.getByText("Compiled MDX body")).toBeInTheDocument()
+})
+
+it("refuses a page that no compiled docs file has", async () => {
+  await expect(docsContent.preload("missing.mdx")).rejects.toThrow("No compiled docs page at missing.mdx")
 })

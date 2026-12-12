@@ -31,7 +31,7 @@ metaDescription: "データベース、開発サーバー、翻訳、ドキュ�
 
 ## ドキュメント
 
-**ドキュメントページが 404 を返す。** ファイル名を `<page>.<locale>.mdx` にし、フォルダーの `meta.<locale>.json` の `pages` に列挙する必要があります。`bun run content` を実行して `.source` を再生成してください。
+**ドキュメントページが 404 を返す。** ファイル名を `<page>.<locale>.mdx` にし、フォルダーの `meta.<locale>.json` の `pages` に列挙する必要があります。
 
 **`check-content.ts` が失敗する。** このスクリプトは、すべてのロケールを en-US と比較します。`Changed code examples` は、コードブロックが英語版と異なることを意味します。コードブロックは同一でなければなりません。`Untranslated English paragraph` は、段落が翻訳されずにコピーされたことを意味します。`Missing <file>` は、ロケールのファイルが存在しないことを意味します。`leaves out … from the English page` と `adds …, which the English page does not have` は、翻訳がインラインコード、コンポーネントやその props、ほかのページへのリンクを落としたり加えたりしたことを意味します。英語のページのとおりに写してください。`has … table rows where the English page has …` は、表の行が減ったか増えたことを意味します。`links to … instead of …` は、サイトがリダイレクトする内部リンク、またはロケールを含む内部リンクがあることを意味します。メッセージが示すパスに書き換えてください。
 

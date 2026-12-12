@@ -28,7 +28,7 @@ const WORKER_CONFIG_PATH = "dist/server/wrangler.json"
 const SERVER_DIR = "dist/server"
 const WORKER_ENTRY_MODULE = "// src/server.ts"
 const ROUTE_TREE_MODULE = "// src/routeTree.gen.ts"
-const CONTENT_MODULE = /^\/\/ (?:content\/.+\?collection=[\w-]+|\\0virtual:changelog-pages\/.+\.mdx$)/mu
+const CONTENT_MODULE = /^\/\/ (?:content\/(?:blog|docs)\/.+\.mdx|\\0virtual:changelog-pages\/.+\.mdx)$/mu
 const SEARCH_INDEX = /^search-index-(?<locale>[a-zA-Z-]+)-[\da-f]+\.json$/u
 const BOOT_CLOSURE_MAX_BYTES = 51_200
 const BOOT_CLOSURE_FORBIDDEN_MODULE = /^\/\/ node_modules\/(?<name>@polar-sh\/[^/\n]+|drizzle-orm|resend)\//gmu

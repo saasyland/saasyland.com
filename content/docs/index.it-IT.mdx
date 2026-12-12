@@ -68,6 +68,6 @@ Il blog mette a confronto SaaSy Land con gli altri starter kit SaaS e valuta ogn
 
 ## Modificare la documentazione
 
-Le pagine si trovano in `content/docs` come `<slug>.<locale>.mdx`, un file per ciascun locale, e ogni cartella elenca le proprie pagine in `meta.<locale>.json`. Tutti i locale elencano gli stessi slug e mantengono i blocchi di codice identici byte per byte; `bun run check:content` lo verifica tramite `scripts/check-content.ts`. `bun run content` rigenera `.source/`; ogni script di build lo esegue al posto tuo, e `bun run dev` scrive `.source/` tramite il plugin Vite di Fumadocs.
+Le pagine si trovano in `content/docs` come `<slug>.<locale>.mdx`, un file per ciascun locale, e ogni cartella elenca le proprie pagine in `meta.<locale>.json`. Tutti i locale elencano gli stessi slug e mantengono i blocchi di codice identici byte per byte; `bun run check:content` lo verifica tramite `scripts/check-content.ts`. Il plugin Vite di Fumadocs le compila quando il server di sviluppo o una build chiede una pagina, quindi non viene generato nulla in anticipo.
 
 Le pagine MDX possono usare i componenti di Fumadocs (`<Cards>`, `<Callout>`, `<Steps>`, `<Tabs>`, `<Accordions>`) e alcune primitive shadcn (`<Button>`, `<Badge>`, `<Alert>`, `<Table>`). I link interni come `/docs/tooling/testing` ricevono automaticamente il prefisso del locale del lettore.

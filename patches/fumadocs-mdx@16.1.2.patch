@@ -1,0 +1,12 @@
+diff --git a/dist/env-Lc_XhZ0V.js b/dist/env-Lc_XhZ0V.js
+index e9572fc00852de960fde4c536227302dbf13b285..7cde6b008441a3d47d959b55a59cf2f136fe3968 100644
+--- a/dist/env-Lc_XhZ0V.js
++++ b/dist/env-Lc_XhZ0V.js
+@@ -39,6 +39,7 @@ var Dependencies = class {
+ 	}
+ };
+ function mtime(file) {
++	if (file.includes("\0")) return -1;
+ 	return statSync(file, { throwIfNoEntry: false })?.mtimeMs ?? -1;
+ }
+ /**

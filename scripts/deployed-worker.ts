@@ -9,7 +9,7 @@ const DEPLOYED_WORKER_BUILD = "DEPLOYED_WORKER_BUILD"
 
 const PRERENDERED_ONLY_MESSAGES = ["pages.landing", "pages.legal.*"].map((namespace) => `**/messages/*/${namespace}.json`)
 
-const COMPILED_PAGE = /\.mdx\?collection=[\w-]+$/u
+const COMPILED_PAGE = /\/content\/(?:blog|docs)\/.+\.mdx$/u
 
 const PRERENDERED_PAGE = "\0saasyland:prerendered-page"
 

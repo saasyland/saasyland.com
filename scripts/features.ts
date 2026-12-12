@@ -21,7 +21,6 @@ export const FEATURE = {
 export type Feature = (typeof FEATURE)[keyof typeof FEATURE]
 
 export interface FeatureFootprint {
-  readonly derive?: readonly string[]
   readonly files: readonly string[]
   readonly names?: Readonly<Record<string, readonly string[]>>
   readonly requires: readonly Feature[]
@@ -167,7 +166,6 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
     requires: [FEATURE.CONTENT, FEATURE.LICENSE, FEATURE.REPOSITORY_FACTS],
   },
   [FEATURE.CONTENT]: {
-    derive: ["content"],
     files: [
       "e2e/data/content.{flows,pages}.ts",
       "messages/*/{navigation.content,pages.landing.notes}.json",
@@ -189,7 +187,7 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
       "src/hooks/use-{blog-view,fumadocs-i18n}.ts",
       "src/hooks/__test__/use-fumadocs-i18n.component.test.tsx",
       "src/lib/{blog-archive,blog-seo,changelog,changelog-page,feed,post-text}.ts",
-      "src/platform/testing/mocks/changelog-pages.ts",
+      "src/platform/testing/mocks/{changelog-pages,fumadocs-collections}.ts",
       "src/lib/__test__/{blog-archive,blog-seo,changelog,changelog-page,feed}.test.ts",
       "src/types/content-indexes.d.ts",
       "src/__test__/llms-txt.test.ts",

@@ -80,7 +80,7 @@
   "today": {
     "title": "Co CLI generuje dziś.",
     "lead": "TanStack Start to pierwszy framework, dla którego CLI generuje kod, ale nie jedyny, z myślą o którym powstało. Dziś CLI generuje te odpowiedzi, a każdą inną odrzuca, zanim sprawdzi licencję:",
-    "roadmap": "<roadmap>Plan rozwoju</roadmap> pokazuje, w jakiej kolejności pojawi się reszta."
+    "roadmap": "<roadmap>Plan rozwoju</roadmap> pokazuje, co pojawi się najpierw i w jakiej kolejności, a co później."
   },
   "compare": {
     "title": "SaaSy Land, supastarter, MakerKit i TanStarter na TanStack Start.",

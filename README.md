@@ -663,7 +663,7 @@ src/
     assets/motion/               Published landing-page videos and posters, one folder per locale
     branding/                    Application identity and canonical URL
     components/shadcn/           UI primitives (React Aria; Base UI for the drawer)
-    components/custom/           Shared components, and a folder for each part of the site: admin/{page}/, app/, auth/, billing/, blog/, courses/, landing-page/, settings/
+    components/custom/           Shared components, and a folder for each part of the site: admin/{page}/, app/, auth/, billing/, blog/, courses/, landing-page/, product-pages/, settings/
     emails/                      Email templates (markup and message namespace only)
     social-card.tsx              Social cards rendered at build time with Takumi
     styles/                      Theme, typography, and local font declarations

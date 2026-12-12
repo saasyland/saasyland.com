@@ -7,13 +7,17 @@ metaDescription: "Cloudflare D1, SQLite-база даних застосунку
 
 Cloudflare D1 (SQLite) — це база даних застосунку, прив'язана як `DB`. `src/integrations/drizzle-orm/` підключає її до Drizzle:
 
-| Файл                  | Призначення                                                                                                                                   |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `drizzle.database.ts` | Серверний `db`, створений через `drizzle(env.DB, { schema })`                                                                                 |
-| `drizzle.schemas.ts`  | Повторно експортує схему кожної таблиці та її зв'язки                                                                                         |
-| `drizzle.config.ts`   | drizzle-kit: діалект SQLite, драйвер `d1-http`, міграції з префіксом-міткою часу в `migrations/`                                              |
-| `drizzle.errors.ts`   | `rethrowAsConflict`, яка перетворює помилку обмеження унікальності на `AppError(ERROR_CODES.CONFLICT)` і повторно кидає будь-яку іншу помилку |
-| `drizzle.columns.ts`  | `timestamps()` — колонки `createdAt` і `updatedAt`, які кожна таблиця з мітками часу додає до своєї схеми                                     |
+| Файл                      | Призначення                                                                                                                                   |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `drizzle.database.ts`     | Серверний `db`, створений через `drizzle(env.DB, { schema })`                                                                                 |
+| `drizzle.schemas.ts`      | Повторно експортує схему кожної таблиці та її зв'язки                                                                                         |
+| `drizzle.config.ts`       | drizzle-kit: діалект SQLite, драйвер `d1-http`, міграції з префіксом-міткою часу в `migrations/`                                              |
+| `drizzle.errors.ts`       | `rethrowAsConflict`, яка перетворює помилку обмеження унікальності на `AppError(ERROR_CODES.CONFLICT)` і повторно кидає будь-яку іншу помилку |
+| `drizzle.columns.ts`      | `timestamps()` — колонки `createdAt` і `updatedAt`, які кожна таблиця з мітками часу додає до своєї схеми                                     |
+| `drizzle.local.config.ts` | drizzle-kit, спрямований на локальний файл D1, для `bun run db:studio:local`                                                                  |
+| `drizzle.time-series.ts`  | `bucketOf`, який групує колонку з мітками часу за днями або місяцями для часового ряду                                                        |
+| `drizzle.search.ts`       | Умови пошуку й фільтрації таблиць адмін-панелі, як-от `anyContains`, `oneOf` і `withinDates`                                                  |
+| `drizzle.aggregates.ts`   | `countWhere`, який рахує рядки, що відповідають умові                                                                                         |
 
 ## Таблиці
 
@@ -21,7 +25,7 @@ Cloudflare D1 (SQLite) — це база даних застосунку, пр�
 
 Схеми дотримуються однакових конвенцій:
 
-- Ідентифікатори — це рядки UUID v7, крім `order` і `subscription`, які копіюють записи Polar під ідентифікаторами Polar (див. [Модулі](/docs/conventions/modules#tables-that-mirror-a-provider)).
+- Згенеровані ідентифікатори — це рядки UUID v7. `order` і `subscription` копіюють записи Polar під ідентифікаторами Polar (див. [Модулі](/docs/conventions/modules#tables-that-mirror-a-provider)), ключ `revoked_license_order` — ідентифікатор замовлення в Polar, `business_profile` зберігає свій єдиний рядок під `BUSINESS_PROFILE_ID`, ключ `rate_limit` — `key` його лічильника, а ключ `lesson_progress` — користувач і урок разом.
 - Дати — це стовпці `integer` у режимі `timestamp_ms` з типовим значенням `unixepoch() * 1000`. `...timestamps()` додає так `createdAt` і `updatedAt`, а `updatedAt` оновлюється під час кожного оновлення.
 - Булеві значення — це стовпці `integer` у режимі `boolean`.
 - Зв'язки, індекси, обмеження унікальності та зовнішні ключі оголошуються в схемі.

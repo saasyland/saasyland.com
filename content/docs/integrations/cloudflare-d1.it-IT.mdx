@@ -7,13 +7,17 @@ metaDescription: "Cloudflare D1, il database SQLite dell’app, collegato a Driz
 
 Cloudflare D1 (SQLite) è il database dell’applicazione, collegato come `DB`. `src/integrations/drizzle-orm/` lo collega a Drizzle:
 
-| File                  | Scopo                                                                                                                                    |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `drizzle.database.ts` | `db` solo lato server, creato con `drizzle(env.DB, { schema })`                                                                          |
-| `drizzle.schemas.ts`  | Riesporta lo schema di ogni tabella e le sue relazioni                                                                                   |
-| `drizzle.config.ts`   | drizzle-kit: dialetto SQLite, driver `d1-http`, migrazioni con prefisso di timestamp in `migrations/`                                    |
-| `drizzle.errors.ts`   | `rethrowAsConflict`, che trasforma un errore di vincolo di unicità in `AppError(ERROR_CODES.CONFLICT)` e rilancia qualsiasi altro errore |
-| `drizzle.columns.ts`  | `timestamps()`, le colonne `createdAt` e `updatedAt` che ogni tabella con timestamp inserisce nel proprio schema                         |
+| File                      | Scopo                                                                                                                                    |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `drizzle.database.ts`     | `db` solo lato server, creato con `drizzle(env.DB, { schema })`                                                                          |
+| `drizzle.schemas.ts`      | Riesporta lo schema di ogni tabella e le sue relazioni                                                                                   |
+| `drizzle.config.ts`       | drizzle-kit: dialetto SQLite, driver `d1-http`, migrazioni con prefisso di timestamp in `migrations/`                                    |
+| `drizzle.errors.ts`       | `rethrowAsConflict`, che trasforma un errore di vincolo di unicità in `AppError(ERROR_CODES.CONFLICT)` e rilancia qualsiasi altro errore |
+| `drizzle.columns.ts`      | `timestamps()`, le colonne `createdAt` e `updatedAt` che ogni tabella con timestamp inserisce nel proprio schema                         |
+| `drizzle.local.config.ts` | drizzle-kit puntato sul file D1 locale, per `bun run db:studio:local`                                                                    |
+| `drizzle.time-series.ts`  | `bucketOf`, che raggruppa una colonna di timestamp per giorno o per mese per una serie temporale                                         |
+| `drizzle.search.ts`       | Le condizioni di ricerca e di filtro delle tabelle di amministrazione, come `anyContains`, `oneOf` e `withinDates`                       |
+| `drizzle.aggregates.ts`   | `countWhere`, che conta le righe che soddisfano una condizione                                                                           |
 
 ## Tabelle
 
@@ -21,7 +25,7 @@ Ogni tabella appartiene a un modulo in `src/modules/<table>/` con `<table>.schem
 
 Gli schemi seguono le stesse convenzioni:
 
-- Gli ID sono stringhe UUID v7, tranne in `order` e `subscription`, che copiano i record di Polar con gli ID di Polar (vedi [Moduli](/docs/conventions/modules#tables-that-mirror-a-provider)).
+- Gli ID generati sono stringhe UUID v7. `order` e `subscription` copiano i record di Polar con gli ID di Polar (vedi [Moduli](/docs/conventions/modules#tables-that-mirror-a-provider)), la chiave di `revoked_license_order` è l’ID dell’ordine Polar, `business_profile` tiene la sua unica riga sotto `BUSINESS_PROFILE_ID`, la chiave di `rate_limit` è la `key` del suo contatore e quella di `lesson_progress` sono l’utente e la lezione insieme.
 - Le date sono colonne `integer` in modalità `timestamp_ms`, con valore predefinito `unixepoch() * 1000`. `...timestamps()` aggiunge così `createdAt` e `updatedAt`, e `updatedAt` viene aggiornato a ogni update.
 - I booleani sono colonne `integer` in modalità `boolean`.
 - Relazioni, indici, vincoli di unicità e chiavi esterne vengono dichiarati nello schema.

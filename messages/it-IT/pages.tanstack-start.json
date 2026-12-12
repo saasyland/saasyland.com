@@ -80,7 +80,7 @@
   "today": {
     "title": "Cosa genera oggi la CLI.",
     "lead": "TanStack Start è il primo framework che la CLI scrive, non l’unico per cui è pensata. Oggi genera queste risposte e rifiuta tutte le altre prima di verificare la tua licenza:",
-    "roadmap": "La <roadmap>roadmap</roadmap> indica l’ordine in cui arriva il resto."
+    "roadmap": "La <roadmap>roadmap</roadmap> indica cosa arriva dopo e in quale ordine, e cosa seguirà più avanti."
   },
   "compare": {
     "title": "SaaSy Land, supastarter, MakerKit e TanStarter su TanStack Start.",

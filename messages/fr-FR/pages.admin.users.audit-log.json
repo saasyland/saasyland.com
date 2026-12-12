@@ -1,8 +1,8 @@
 {
   "title": "Journal d’audit",
-  "description": "Qui a bloqué, débloqué ou supprimé un compte, changé son rôle ou emprunté son identité, remboursé une commande ou envoyé un numéro de la newsletter, et quand. Un compte supprimé apparaît sous son identifiant.",
+  "description": "Qui a bloqué, débloqué ou supprimé un compte, changé son rôle ou emprunté son identité, remboursé une commande, envoyé un numéro de la newsletter ou remplacé une clé de licence, et quand. Un compte supprimé apparaît sous son identifiant.",
   "empty": "Rien n’a encore été enregistré",
-  "emptyDescription": "Les blocages, changements de rôle, emprunts d’identité, suppressions de compte, remboursements et envois de la newsletter apparaissent ici dès qu’ils ont lieu.",
+  "emptyDescription": "Les blocages, changements de rôle, emprunts d’identité, suppressions de compte, remboursements, envois de la newsletter et remplacements de clés de licence apparaissent ici dès qu’ils ont lieu.",
   "search": "Rechercher par compte, ID ou motif",
   "table": {
     "headers": {
@@ -29,7 +29,8 @@
     "stop-impersonating": "Emprunt d’identité terminé",
     "delete": "Compte supprimé",
     "refund": "Commande remboursée",
-    "send-newsletter": "Newsletter envoyée"
+    "send-newsletter": "Newsletter envoyée",
+    "replace-licence-key": "Clé de licence remplacée"
   },
   "details": {
     "noReason": "Aucun motif indiqué",

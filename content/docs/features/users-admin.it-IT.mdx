@@ -118,6 +118,8 @@ Un endpoint che rifiuta la richiesta non registra nulla, e lo stesso vale per `/
 
 Due azioni al di fuori di Better Auth vengono registrate dalle funzioni server che le eseguono, con `recordRequestAuditEvent`: `refundOrder` registra **Ordine rimborsato** con l’ID dell’ordine non appena Polar accetta il rimborso, e `createNewsletterIssue` registra **Newsletter inviata** con l’ID del numero quando l’amministratore conferma l’invio, una sola volta per numero anche se il modulo riprova. La loro colonna **Riguarda** mostra **Ordine** o **Numero della newsletter** e l’ID al posto di un account.
 
+Un’azione del titolare della licenza viene registrata allo stesso modo: `replaceLicenseKey` registra **Chiave di licenza sostituita** con l’account sia come autore sia come destinatario ([Licenze](/docs/features/licences#customer-screens)).
+
 La scheda **Registro di controllo** elenca le voci dalla più recente con `getAuditLog` (`auditLog: ["read"]`) nel `DataGrid` con `useAuditLogColumns` (`audit-log-columns.tsx`), che cerca nei nomi, negli indirizzi email e negli ID degli account e nel motivo del blocco, e filtra sul server per data, azione, autore e account. Un account che esiste ancora rimanda al suo profilo; uno eliminato mostra **Account eliminato** e il suo ID. La colonna del paese resta nascosta finché l’amministratore non la mostra.
 
 ## Guide correlate

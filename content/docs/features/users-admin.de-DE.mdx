@@ -118,6 +118,8 @@ Ein Endpunkt, der die Anfrage ablehnt, zeichnet nichts auf, ebenso wenig `/delet
 
 Zwei Aktionen außerhalb von Better Auth zeichnen die Serverfunktionen auf, die sie ausführen, über `recordRequestAuditEvent`: `refundOrder` zeichnet **Bestellung erstattet** mit der ID der Bestellung auf, sobald Polar die Erstattung annimmt, und `createNewsletterIssue` zeichnet **Newsletter versendet** mit der ID der Ausgabe auf, wenn der Admin den Versand bestätigt, einmal pro Ausgabe, wie oft das Formular es auch erneut versucht. Ihre Spalte **Betrifft** zeigt **Bestellung** oder **Newsletter-Ausgabe** und die ID statt eines Kontos.
 
+Eine Aktion des Lizenzinhabers selbst wird ebenso aufgezeichnet: `replaceLicenseKey` verzeichnet **Lizenzschlüssel ersetzt** mit dem Konto als Akteur und Ziel ([Lizenzen](/docs/features/licences#customer-screens)).
+
 Der Tab **Audit-Log** listet die Einträge mit `getAuditLog` (`auditLog: ["read"]`) im `DataGrid` mit `useAuditLogColumns` (`audit-log-columns.tsx`) auf, die neuesten zuerst. Die Suche findet Namen, E-Mail-Adressen und IDs der Konten sowie den Sperrgrund, und gefiltert wird auf dem Server nach Zeitpunkt, Aktion, Urheber und Konto. Ein Konto, das noch existiert, verlinkt auf sein Profil; ein gelöschtes zeigt **Gelöschtes Konto** und seine ID. Die Spalte Land bleibt ausgeblendet, bis der Admin sie einblendet.
 
 ## Verwandte Anleitungen

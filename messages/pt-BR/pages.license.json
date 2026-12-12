@@ -114,5 +114,13 @@
     "pending": "Chave sendo emitida"
   },
   "keyAwaitsConfirmation": "Sua chave aparece aqui assim que você confirmar seu e-mail. Abra o link que enviamos para <address>{email}</address>.",
-  "deletion": "<strong>Sua licença {tier} termina junto com a conta.</strong> A chave deixa de funcionar na CLI, e as aulas pagas ficam bloqueadas. A exclusão não gera reembolso: para desistir da compra, use antes a <withdrawal>função de desistência</withdrawal>."
+  "deletion": "<strong>Sua licença {tier} termina junto com a conta.</strong> A chave deixa de funcionar na CLI, e as aulas pagas ficam bloqueadas. A exclusão não gera reembolso: para desistir da compra, use antes a <withdrawal>função de desistência</withdrawal>.",
+  "replaceKey": {
+    "button": "Substituir chave",
+    "title": "Substituir sua chave de licença?",
+    "description": "Faça isso quando a chave tiver vazado, por exemplo em um log de CI. A chave atual para de funcionar na hora em todas as máquinas e no CI. Suas máquinas mantêm as vagas: execute activate com a nova chave em cada uma e atualize o secret no CI.",
+    "cancel": "Manter esta chave",
+    "confirm": "Substituir chave",
+    "success": "Sua chave de licença foi substituída. Ative a nova chave nas suas máquinas e no CI."
+  }
 }

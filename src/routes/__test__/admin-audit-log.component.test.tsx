@@ -181,6 +181,7 @@ describe("audit log page", () => {
       actions.delete,
       actions.refund,
       actions["send-newsletter"],
+      actions["replace-licence-key"],
     ])
   })
 

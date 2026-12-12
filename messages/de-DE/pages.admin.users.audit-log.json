@@ -1,8 +1,8 @@
 {
   "title": "Audit-Log",
-  "description": "Wer ein Konto gesperrt, freigeschaltet oder gelöscht, seine Rolle geändert oder sich als dieser Benutzer angemeldet hat, wer eine Bestellung erstattet oder eine Newsletter-Ausgabe versendet hat, und wann. Ein gelöschtes Konto erscheint mit seiner ID.",
+  "description": "Wer ein Konto gesperrt, freigeschaltet oder gelöscht, seine Rolle geändert oder sich als dieser Benutzer angemeldet hat, wer eine Bestellung erstattet, eine Newsletter-Ausgabe versendet oder einen Lizenzschlüssel ersetzt hat, und wann. Ein gelöschtes Konto erscheint mit seiner ID.",
   "empty": "Noch nichts aufgezeichnet",
-  "emptyDescription": "Sperren, Rollenänderungen, Identitätswechsel, Kontolöschungen, Erstattungen und Newsletter-Versände erscheinen hier, sobald sie passieren.",
+  "emptyDescription": "Sperren, Rollenänderungen, Identitätswechsel, Kontolöschungen, Erstattungen, Newsletter-Versände und ersetzte Lizenzschlüssel erscheinen hier, sobald sie passieren.",
   "search": "Konto, ID oder Sperrgrund suchen",
   "table": {
     "headers": {
@@ -29,7 +29,8 @@
     "stop-impersonating": "Identitätswechsel beendet",
     "delete": "Konto gelöscht",
     "refund": "Bestellung erstattet",
-    "send-newsletter": "Newsletter versendet"
+    "send-newsletter": "Newsletter versendet",
+    "replace-licence-key": "Lizenzschlüssel ersetzt"
   },
   "details": {
     "noReason": "Kein Grund angegeben",

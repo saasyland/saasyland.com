@@ -114,5 +114,13 @@
     "pending": "Chiave in fase di emissione"
   },
   "keyAwaitsConfirmation": "La tua chiave comparirà qui appena confermi il tuo indirizzo email. Apri il link che abbiamo inviato a <address>{email}</address>.",
-  "deletion": "<strong>La tua licenza {tier} termina insieme all’account.</strong> La chiave smette di funzionare nella CLI e le lezioni a pagamento non sono più accessibili. Eliminare l’account non comporta alcun rimborso: per recedere dall’acquisto, usa prima la <withdrawal>funzione di recesso</withdrawal>."
+  "deletion": "<strong>La tua licenza {tier} termina insieme all’account.</strong> La chiave smette di funzionare nella CLI e le lezioni a pagamento non sono più accessibili. Eliminare l’account non comporta alcun rimborso: per recedere dall’acquisto, usa prima la <withdrawal>funzione di recesso</withdrawal>.",
+  "replaceKey": {
+    "button": "Sostituisci chiave",
+    "title": "Sostituire la chiave di licenza?",
+    "description": "Fallo quando la chiave è trapelata, per esempio in un log della CI. La chiave attuale smette subito di funzionare su ogni dispositivo e nella CI. I tuoi dispositivi mantengono i loro posti: esegui activate con la nuova chiave su ciascuno e aggiorna il secret nella CI.",
+    "cancel": "Tieni questa chiave",
+    "confirm": "Sostituisci chiave",
+    "success": "Abbiamo sostituito la tua chiave di licenza. Attiva la nuova chiave sui tuoi dispositivi e nella CI."
+  }
 }

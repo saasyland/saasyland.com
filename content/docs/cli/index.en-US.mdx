@@ -32,6 +32,8 @@ Without the tag, your package manager runs npm's `latest` tag, which still holds
 
 `--label` names the machine on your licence page; by default the name is the host name. Activating a machine again keeps the slot it already has.
 
+If your key leaks, for example in a CI log, press **Replace key** on [your licence page](/app/license). The old key stops working at once; each machine keeps its slot when you activate the new key on it, and CI needs the new key in its secret.
+
 ## Create a project
 
 Run <RepositoryFact name="cliInitCommand" /> with the flags the [configurator](/#cli) builds from your answers, or with `--yes` for the defaults below.

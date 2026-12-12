@@ -114,5 +114,13 @@
     "pending": "Emitiendo la clave"
   },
   "keyAwaitsConfirmation": "Tu clave aparecerá aquí en cuanto confirmes tu correo electrónico. Abre el enlace que enviamos a <address>{email}</address>.",
-  "deletion": "<strong>Tu licencia {tier} termina con la cuenta.</strong> Su clave deja de funcionar en la CLI y las lecciones de pago se cierran. Eliminar la cuenta no reembolsa nada: para desistir de la compra, usa antes la <withdrawal>función de desistimiento</withdrawal>."
+  "deletion": "<strong>Tu licencia {tier} termina con la cuenta.</strong> Su clave deja de funcionar en la CLI y las lecciones de pago se cierran. Eliminar la cuenta no reembolsa nada: para desistir de la compra, usa antes la <withdrawal>función de desistimiento</withdrawal>.",
+  "replaceKey": {
+    "button": "Sustituir clave",
+    "title": "¿Sustituir tu clave de licencia?",
+    "description": "Hazlo cuando la clave se haya filtrado, por ejemplo en un log de CI. La clave actual deja de funcionar al momento en todos los dispositivos y en CI. Tus dispositivos conservan sus plazas: ejecuta activate con la clave nueva en cada uno y actualiza el secreto en CI.",
+    "cancel": "Conservar esta clave",
+    "confirm": "Sustituir clave",
+    "success": "Hemos sustituido tu clave de licencia. Activa la clave nueva en tus dispositivos y en CI."
+  }
 }

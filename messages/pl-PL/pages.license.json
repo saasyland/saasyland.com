@@ -114,5 +114,13 @@
     "pending": "Trwa wydawanie klucza"
   },
   "keyAwaitsConfirmation": "Klucz pojawi się tutaj, gdy potwierdzisz adres e-mail. Otwórz link, który wysłaliśmy na adres <address>{email}</address>.",
-  "deletion": "<strong>Licencja na pakiet {tier} wygaśnie razem z kontem.</strong> Jej klucz przestanie działać w CLI, a płatne lekcje zostaną zablokowane. Usunięcie konta nie oznacza zwrotu pieniędzy: aby odstąpić od umowy, najpierw skorzystaj z <withdrawal>funkcji odstąpienia od umowy</withdrawal>."
+  "deletion": "<strong>Licencja na pakiet {tier} wygaśnie razem z kontem.</strong> Jej klucz przestanie działać w CLI, a płatne lekcje zostaną zablokowane. Usunięcie konta nie oznacza zwrotu pieniędzy: aby odstąpić od umowy, najpierw skorzystaj z <withdrawal>funkcji odstąpienia od umowy</withdrawal>.",
+  "replaceKey": {
+    "button": "Zastąp klucz",
+    "title": "Zastąpić klucz licencyjny?",
+    "description": "Zrób to, gdy klucz wyciekł, na przykład w logu CI. Obecny klucz od razu przestaje działać na wszystkich urządzeniach i w CI. Twoje urządzenia zachowują swoje miejsca: uruchom na każdym activate z nowym kluczem i podmień sekret w CI.",
+    "cancel": "Zachowaj ten klucz",
+    "confirm": "Zastąp klucz",
+    "success": "Klucz licencyjny został zastąpiony. Aktywuj nowy klucz na swoich urządzeniach i w CI."
+  }
 }

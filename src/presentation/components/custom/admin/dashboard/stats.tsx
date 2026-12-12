@@ -1,7 +1,7 @@
 import { type JSX, Suspense } from "react"
 
 import { type QueryClient, useSuspenseQuery } from "@tanstack/react-query"
-import { Link } from "@tanstack/react-router"
+import { CatchBoundary, Link } from "@tanstack/react-router"
 import { ArrowUpRight, Clapperboard, GraduationCap, type LucideIcon, Mail, MailQuestion, Package, UsersRound } from "lucide-react"
 import { useFormatter, useTranslations } from "use-intl/react"
 
@@ -117,6 +117,27 @@ const StatTile = ({ stat }: { readonly stat: DashboardStat }): JSX.Element => {
   )
 }
 
+const StatUnavailable = ({ stat }: { readonly stat: DashboardStat }): JSX.Element => {
+  const t = useTranslations()
+
+  return (
+    <div className="relative flex flex-col justify-between gap-4 bg-card p-4 sm:p-5" role="status">
+      <dt className="flex items-start justify-between gap-3 text-body-sm text-muted-foreground">
+        <StatLabel label={t(stat.label)} to={stat.to} />
+        <span
+          aria-hidden
+          className="flex size-8 shrink-0 items-center justify-center rounded-md border border-border bg-background text-muted-foreground"
+        >
+          <stat.icon className="size-4" strokeWidth={1.75} />
+        </span>
+      </dt>
+      <dd className="text-body-sm text-muted-foreground">{t("pages.admin.dashboard.unavailable.stat")}</dd>
+    </div>
+  )
+}
+
+const GUARDED_STATS = DASHBOARD_STATS.map((stat) => ({ Unavailable: () => <StatUnavailable stat={stat} />, stat }))
+
 export const DashboardStatPending = (): JSX.Element => (
   <div className="flex flex-col justify-between gap-4 bg-card p-4 sm:p-5">
     <div className="flex items-start justify-between gap-3">
@@ -132,10 +153,12 @@ export const DashboardStats = (): JSX.Element => {
 
   return (
     <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg bg-border ring-1 ring-foreground/10 lg:grid-cols-3">
-      {DASHBOARD_STATS.filter((stat) => permits(stat.permission)).map((stat) => (
-        <Suspense fallback={<DashboardStatPending />} key={stat.label}>
-          <StatTile stat={stat} />
-        </Suspense>
+      {GUARDED_STATS.filter(({ stat }) => permits(stat.permission)).map(({ stat, Unavailable }) => (
+        <CatchBoundary errorComponent={Unavailable} getResetKey={() => stat.label} key={stat.label}>
+          <Suspense fallback={<DashboardStatPending />}>
+            <StatTile stat={stat} />
+          </Suspense>
+        </CatchBoundary>
       ))}
     </dl>
   )

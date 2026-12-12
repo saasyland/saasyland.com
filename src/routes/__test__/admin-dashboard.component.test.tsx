@@ -16,6 +16,7 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { MAX_PAGE_SIZE } from "~/src/modules/_core/utils/pagination"
 import { courseProgressQuery } from "~/src/modules/lesson-progress/use-cases/get-course-progress"
+import { licenseCountsQuery } from "~/src/modules/license/use-cases/get-license-counts"
 import { newsletterSubscribersQuery } from "~/src/modules/newsletter-subscriber/use-cases/get-newsletter-subscribers"
 import { POLAR_READ } from "~/src/modules/order/order.constants"
 import { getUsersPageQuery, getUsersQuery } from "~/src/modules/user/use-cases/get-users"
@@ -199,6 +200,35 @@ describe("admin dashboard", () => {
     })
     expect(await screen.findByText("Ada Lovelace")).toBeVisible()
     expect(container.querySelectorAll('[aria-busy="true"]')).toHaveLength(0)
+  })
+})
+
+describe("a dashboard source that fails", () => {
+  it("shows a statistic or a panel that cannot load as unavailable and renders the rest of the dashboard", () => {
+    const queryClient = adminQueryClient()
+    queryClient.setDefaultOptions({ queries: { ...queryClient.getDefaultOptions().queries, retryOnMount: false } })
+    seedUsers(queryClient, { pendingVerification: 3, rows: [adminUser()], total: 12 })
+    for (const queryKey of [polarProductsQuery.queryKey, licenseCountsQuery.queryKey]) {
+      queryClient.removeQueries({ queryKey })
+      queryClient
+        .getQueryCache()
+        .build(queryClient, { queryKey })
+        .setState({ error: new Error("Polar unavailable"), fetchStatus: "idle", status: "error" })
+    }
+    vi.spyOn(console, "error").mockImplementation(() => {})
+    renderAdminPage(DashboardRoute.options.component, { queryClient })
+
+    const stats = [...document.querySelectorAll("dl:first-of-type > div")].map((stat) => stat.textContent)
+    expect(stats.slice(0, 3)).toStrictEqual([
+      `${authDashboardMessages.registeredUsers}12`,
+      `${productsDashboardMessages.totalProducts}${pagesAdminDashboardMessages.unavailable.stat}`,
+      `${authDashboardMessages.pendingVerification}3`,
+    ])
+    expect(screen.getByRole("link", { name: productsDashboardMessages.totalProducts })).toHaveAttribute("href", "/admin/products")
+    expect(screen.getByText(pagesAdminDashboardMessages.unavailable.panel)).toBeVisible()
+    expect(screen.queryByRole("heading", { level: 2, name: licenseDashboardMessages.licenses.title })).toBeNull()
+    expect(screen.getByRole("heading", { level: 2, name: paymentsDashboardMessages.revenue.title })).toBeVisible()
+    expect(screen.getByRole("heading", { level: 2, name: pagesAdminDashboardMessages.users.title })).toBeVisible()
   })
 })
 

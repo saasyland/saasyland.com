@@ -36,5 +36,9 @@
       "30d": "30 giorni",
       "12m": "12 mesi"
     }
+  },
+  "unavailable": {
+    "stat": "Non disponibile",
+    "panel": "Questo pannello non si è caricato. Ricarica la pagina per riprovare."
   }
 }

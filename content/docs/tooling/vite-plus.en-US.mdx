@@ -24,7 +24,7 @@ Vite+ (`vite-plus`, command `vp`) bundles Vite, Vitest, oxlint and oxfmt behind 
 `vite.config.ts` lists its plugins in `VITE_PLUGINS` and loads them lazily, each entry importing its package inside `load`; a vendor's plugins come from `src/integrations/<vendor>/<vendor>.vite.ts` (see [What the Worker and the build run](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)). Under Vitest only the entries marked `vitest` load, which are `contentIndexes()`, `repositoryFacts()` and `@vitejs/plugin-react`; otherwise the stack is:
 
 - `@cloudflare/vite-plugin`: runs the Worker in the SSR environment and persists local state (in `.wrangler/test` for the `test` mode, `.wrangler/state` otherwise), with `remoteBindings: false`, so no environment's dev server or build connects to a remote binding.
-- `fumadocs-mdx`: compiles the docs and blog collections.
+- `fumadocs-mdx`: compiles the MDX of the docs, the blog and the older changelog pages.
 - `saasyland:fumadocs-bundled`: keeps `fumadocs-core` and `@fumadocs/base-ui` in the server bundle (`resolve.noExternal`). It and `fumadocs-mdx` come from `fumadocsVitePlugins` (`src/integrations/fumadocs/fumadocs.vite.ts`).
 - `contentIndexes` (`scripts/content-indexes.ts`): serves `virtual:content-indexes` and `virtual:docs-search`, the docs, blog and search indexes that `fumadocs.indexes.ts` builds from `content/docs` and `content/blog`; see [Fumadocs](/docs/integrations/fumadocs#content-indexes).
 - `changelogPages` (`scripts/changelog-pages.ts`): serves `virtual:changelog-pages` and one module per changelog page, the entries of `content/changelog` grouped by the day their pull request reached `main`, which it reads from the Git history; see [Changelog](/docs/project/changelog).

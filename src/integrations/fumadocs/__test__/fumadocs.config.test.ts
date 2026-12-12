@@ -1,26 +1,27 @@
+import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 
-import { changelogEntries } from "~/src/integrations/fumadocs/fumadocs.changelog"
-import config, { blog, docs } from "~/src/integrations/fumadocs/fumadocs.config"
+import config from "~/src/integrations/fumadocs/fumadocs.config"
+import { BLOG_DIRECTORY, DOCS_DIRECTORY } from "~/src/integrations/fumadocs/fumadocs.indexes"
+import { blogSchema } from "~/src/integrations/fumadocs/fumadocs.schema"
 
 import { BLOG_AUTHOR } from "~/src/data/blog"
 
+const COLLECTIONS = readFileSync("src/integrations/fumadocs/fumadocs.collections.ts", "utf8")
+
 describe("content schema", () => {
-  it("loads the documentation and blog from their content directories", () => {
-    expect(docs.docs.dir).toBe("./content/docs")
-    expect(blog.dir).toBe("./content/blog")
+  it("compiles the documentation and blog from the directories the content indexes read", () => {
+    expect(COLLECTIONS).toContain(`base: "../../../${DOCS_DIRECTORY}"`)
+    expect(COLLECTIONS).toContain(`base: "../../../${BLOG_DIRECTORY}"`)
   })
 
   it("accepts dates, defaults published posts and rejects incomplete FAQs", () => {
-    const { schema } = blog
-    if (!schema || typeof schema === "function" || !("safeParse" in schema)) {
-      throw new Error("Missing blog schema")
-    }
-    expect(schema.parse({ author: BLOG_AUTHOR.PIOTR_BOROWIECKI, date: new Date("2026-09-01"), title: "Release" })).toMatchObject({
+    expect(blogSchema.parse({ author: BLOG_AUTHOR.PIOTR_BOROWIECKI, date: new Date("2026-09-01"), title: "Release" })).toMatchObject({
       published: true,
     })
     expect(
-      schema.safeParse({ author: BLOG_AUTHOR.PIOTR_BOROWIECKI, date: "2026-09-01", faq: [{ question: "Why?" }], title: "Release" }).success,
+      blogSchema.safeParse({ author: BLOG_AUTHOR.PIOTR_BOROWIECKI, date: "2026-09-01", faq: [{ question: "Why?" }], title: "Release" })
+        .success,
     ).toBe(false)
   })
 })
@@ -33,11 +34,5 @@ describe("MDX options", () => {
         themes: { dark: "github-dark", light: "github-light" },
       },
     })
-  })
-})
-
-describe("plugins", () => {
-  it("puts the changelog entries on the page that asks for them", () => {
-    expect(config.plugins).toStrictEqual([changelogEntries])
   })
 })

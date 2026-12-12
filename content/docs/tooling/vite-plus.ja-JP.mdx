@@ -24,7 +24,7 @@ Vite+（`vite-plus`、コマンドは `vp`）は、Vite、Vitest、oxlint、oxfm
 `vite.config.ts` はプラグインを `VITE_PLUGINS` に並べて遅延読み込みし、各エントリーはそのパッケージを `load` の中でインポートします。ベンダーのプラグインは `src/integrations/<vendor>/<vendor>.vite.ts` から読み込みます（[Worker とビルドが実行するもの](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)を参照）。Vitest の実行中は `vitest` が指定されたエントリー、つまり `contentIndexes()`、`repositoryFacts()`、`@vitejs/plugin-react` だけが読み込まれ、それ以外のときは次の構成になります。
 
 - `@cloudflare/vite-plugin`: SSR 環境で Worker を実行し、ローカルの状態を永続化します（`test` モードでは `.wrangler/test` 内、それ以外では `.wrangler/state` 内）。`remoteBindings: false` で動作するため、どの環境の開発サーバーやビルドもリモートのバインディングに接続しません。
-- `fumadocs-mdx`: ドキュメントとブログのコレクションをコンパイルします。
+- `fumadocs-mdx`: ドキュメント、ブログ、変更履歴の古いページの MDX をコンパイルします。
 - `saasyland:fumadocs-bundled`: `fumadocs-core` と `@fumadocs/base-ui` をサーバーバンドルに含めます（`resolve.noExternal`）。このプラグインと `fumadocs-mdx` は `fumadocsVitePlugins`（`src/integrations/fumadocs/fumadocs.vite.ts`）が返します。
 - `contentIndexes`（`scripts/content-indexes.ts`）: `fumadocs.indexes.ts` が `content/docs` と `content/blog` から作るドキュメント、ブログ、検索のインデックスを、`virtual:content-indexes` と `virtual:docs-search` として提供します。[Fumadocs](/docs/integrations/fumadocs#content-indexes) を参照してください。
 - `changelogPages`（`scripts/changelog-pages.ts`）: `content/changelog` のエントリーを、プルリクエストが `main` に入った日ごとにまとめ、`virtual:changelog-pages` と変更履歴のページごとのモジュールとして提供します。日付は Git の履歴から読みます。[変更履歴](/docs/project/changelog) を参照してください。

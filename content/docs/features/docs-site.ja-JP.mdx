@@ -10,7 +10,7 @@ metaDescription: "Fumadocs で content/docs の MDX ページから /docs サイ
 - ページは、すべての言語について `content/docs/<section>/<page>.<locale>.mdx` として置きます。
 - 各フォルダーの `meta.<locale>.json` がセクションのタイトル、アイコン、ページの順序を決めます。アイコンは `fumadocs.icons.ts` の `DOCS_ICONS` のいずれかです。
 - `src/integrations/fumadocs/fumadocs.i18n.ts` は `dot` パーサー、既定言語かつフォールバックとしての `en-US`、`hideLocale: "always"` を使います。言語プレフィックスはアプリ自身が処理するためです。
-- `bun run content` は `fumadocs.config.ts` から `.source` を生成します。
+- Fumadocs の Vite プラグインが `fumadocs.config.ts` のオプションですべてのページをコンパイルし、`fumadocs.collections.ts` が、ブラウザーがページのコンパイル済み MDX を読み込むコレクションを宣言します。
 
 ## ルート
 
@@ -38,7 +38,7 @@ MDX ページでは `src/presentation/components/custom/mdx.tsx` の `mdxCompone
 1. `title` と `description` を付けて `<page>.en-US.mdx` を書きます。説明が検索結果で途中から切られる場合は、短い `metaDescription` も付けます（[検索エンジンとソーシャルプレビュー](/docs/features/seo#search-titles-and-descriptions)を参照してください）。
 2. スラッグを `meta.en-US.json` と、ほかのすべての `meta.<locale>.json` に同じ順序で追加します。
 3. コードブロックをバイト単位で同一に保ったまま、ほかのすべての言語の翻訳を追加します。
-4. `bun run check:content`（`bun run check` にも含まれます）と `bun run content` を実行します。
+4. `bun run check:content`（`bun run check` にも含まれます）を実行します。
 
 `bun run build` はすべてのドキュメントページを全言語でプリレンダリングします。
 

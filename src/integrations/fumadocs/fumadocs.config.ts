@@ -1,19 +1,4 @@
-import { defineCollections, defineConfig, defineDocs } from "fumadocs-mdx/config"
-
-import { changelogEntries } from "./fumadocs.changelog"
-import { blogSchema, docsSchema } from "./fumadocs.schema"
-
-export const docs = defineDocs({
-  dir: "./content/docs",
-  docs: { async: true, schema: docsSchema },
-})
-
-export const blog = defineCollections({
-  async: true,
-  dir: "./content/blog",
-  schema: blogSchema,
-  type: "doc",
-})
+import { defineConfig } from "fumadocs-mdx/config"
 
 export default defineConfig({
   mdxOptions: {
@@ -25,5 +10,4 @@ export default defineConfig({
       themes: { dark: "github-dark", light: "github-light" },
     },
   },
-  plugins: [changelogEntries],
 })

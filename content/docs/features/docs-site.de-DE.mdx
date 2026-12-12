@@ -10,7 +10,7 @@ metaTitle: "Dokumentationsseite mit Fumadocs und MDX"
 - Seiten liegen unter `content/docs/<section>/<page>.<locale>.mdx`, für jede Locale.
 - `meta.<locale>.json` legt in jedem Ordner den Abschnittstitel, das Icon und die Seitenreihenfolge fest. Das Icon ist eines der `DOCS_ICONS` in `fumadocs.icons.ts`.
 - `src/integrations/fumadocs/fumadocs.i18n.ts` verwendet den Parser `dot`, `en-US` als Standard und Fallback sowie `hideLocale: "always"`, weil die App das Locale-Präfix selbst verwaltet.
-- `bun run content` erzeugt `.source` aus `fumadocs.config.ts`.
+- Das Vite-Plugin von Fumadocs kompiliert jede Seite mit den Optionen aus `fumadocs.config.ts`, und `fumadocs.collections.ts` deklariert die Collections, aus denen der Browser das kompilierte MDX einer Seite lädt.
 
 ## Routen
 
@@ -38,7 +38,7 @@ Seiten der Dokumentation erfüllen WCAG 2.2 AA in beiden Themes. Codeblöcke ver
 1. Schreibe `<page>.en-US.mdx` mit `title` und `description` und einer kürzeren `metaDescription`, wenn Suchergebnisse die Beschreibung abschneiden würden (siehe [Suche und Social-Media-Vorschauen](/docs/features/seo#search-titles-and-descriptions)).
 2. Füge den Slug in `meta.en-US.json` und in jeder anderen `meta.<locale>.json` in derselben Reihenfolge hinzu.
 3. Füge die Übersetzung für jede andere Locale mit byte-identischen Codeblöcken hinzu.
-4. Führe `bun run check:content` (auch Teil von `bun run check`) und `bun run content` aus.
+4. Führe `bun run check:content` aus (auch Teil von `bun run check`).
 
 `bun run build` rendert jede Dokumentationsseite in jeder Locale vorab.
 

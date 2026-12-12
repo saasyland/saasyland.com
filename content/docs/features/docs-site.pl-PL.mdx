@@ -10,7 +10,7 @@ metaTitle: "Serwis dokumentacji na Fumadocs i MDX"
 - Strony to pliki `content/docs/<section>/<page>.<locale>.mdx` w każdym języku.
 - `meta.<locale>.json` w każdym folderze określa tytuł sekcji, ikonę i kolejność stron. Ikona to jedna z ikon `DOCS_ICONS` w `fumadocs.icons.ts`.
 - `src/integrations/fumadocs/fumadocs.i18n.ts` używa parsera `dot`, `en-US` jako języka domyślnego i zapasowego oraz `hideLocale: "always"`, ponieważ prefiksem języka zajmuje się sama aplikacja.
-- `bun run content` generuje `.source` na podstawie `fumadocs.config.ts`.
+- Wtyczka Vite od Fumadocs kompiluje każdą stronę z opcjami z `fumadocs.config.ts`, a `fumadocs.collections.ts` deklaruje kolekcje, z których przeglądarka wczytuje skompilowany MDX strony.
 
 ## Trasy
 
@@ -38,7 +38,7 @@ Strony dokumentacji spełniają WCAG 2.2 AA w obu motywach. Bloki kodu używają
 1. Napisz `<page>.en-US.mdx` z polami `title` i `description` oraz krótszym `metaDescription`, gdy wyniki wyszukiwania ucięłyby opis (zobacz [SEO i podglądy w mediach społecznościowych](/docs/features/seo#search-titles-and-descriptions)).
 2. Dodaj slug do `meta.en-US.json` i do każdego pozostałego `meta.<locale>.json` w tej samej kolejności.
 3. Dodaj tłumaczenie dla każdego pozostałego języka, z blokami kodu identycznymi co do bajtu.
-4. Uruchom `bun run check:content` (część `bun run check`) oraz `bun run content`.
+4. Uruchom `bun run check:content` (część `bun run check`).
 
 `bun run build` prerenderuje każdą stronę dokumentacji we wszystkich językach.
 

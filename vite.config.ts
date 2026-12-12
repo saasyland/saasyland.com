@@ -384,6 +384,10 @@ export default defineConfig(({ mode }) => ({
       { find: "cloudflare:workers", replacement: resolve(projectRoot, "src/platform/testing/mocks/cloudflare.ts") },
       { find: "virtual:changelog-pages", replacement: resolve(projectRoot, "src/platform/testing/mocks/changelog-pages.ts") },
       {
+        find: /^~\/src\/integrations\/fumadocs\/fumadocs\.collections$/u,
+        replacement: resolve(projectRoot, "src/platform/testing/mocks/fumadocs-collections.ts"),
+      },
+      {
         find: /^@wrksz\/themes(?:\/client(?:\/extended-provider)?)?$/u,
         replacement: resolve(projectRoot, "src/platform/testing/mocks/wrksz-themes.ts"),
       },
@@ -395,6 +399,7 @@ export default defineConfig(({ mode }) => ({
         "**/__test__/**",
         "**/*.d.ts",
         "src/routeTree.gen.ts",
+        "src/integrations/fumadocs/fumadocs.collections.ts",
         "src/presentation/components/shadcn/**",
         "src/integrations/use-intl/*.d.json.ts",
         "src/platform/testing/**",

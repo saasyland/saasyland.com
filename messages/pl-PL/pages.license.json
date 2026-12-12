@@ -50,7 +50,8 @@
     "breakdown": "Pakiet {tier} kosztuje {price} minus {credit}, które zapłacono już za Twoją licencję.",
     "key": "Klucz pozostaje ten sam, a po zmianie aktywuje się na maksymalnie {to, plural, one {# urządzeniu} few {# urządzeniach} many {# urządzeniach} other {# urządzenia}} zamiast {from}.",
     "cta": "Przejdź na pakiet {tier}",
-    "link": "Przejdź na pakiet {tier}"
+    "link": "Przejdź na pakiet {tier}",
+    "unavailable": "Nie udało się teraz obliczyć ceny przejścia na wyższy pakiet. Licencja pozostaje bez zmian; odśwież stronę, aby spróbować ponownie."
   },
   "activation": {
     "activating": {
@@ -100,7 +101,11 @@
     "activated": "Aktywowano {date}",
     "deactivate": "Zwolnij miejsce",
     "deactivating": "Zwalnianie…",
-    "success": "Miejsce aktywacji zwolnione."
+    "success": "Miejsce aktywacji zwolnione.",
+    "unavailable": {
+      "title": "Nie udało się połączyć z Polarem",
+      "description": "Nie udało się teraz odczytać z Polara urządzeń, które używają Twojego klucza. Klucz i jego limit {limit, plural, one {# urządzenia} few {# urządzeń} many {# urządzeń} other {# urządzenia}} pozostają bez zmian; odśwież stronę, aby spróbować ponownie."
+    }
   },
   "back": "Wróć do przeglądu",
   "agreement": "<licence>Licencja komercyjna</licence> określa zasady korzystania z CLI i prawa do wygenerowanych aplikacji.",

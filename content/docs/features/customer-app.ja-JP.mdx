@@ -40,7 +40,7 @@ export const Route = createFileRoute("/app")({
 | `tier`       | `LICENSE_TIER` の値 | 有効なライセンスがなければ、購入案内の上に `ChosenTier` を表示します。プラン、その価格、**決済に進む** ボタンが含まれます。より下位のプランの有効なライセンスがあれば、`UpgradeOffer` で[アップグレード](/docs/features/licences#upgrades)の価格を表示します。                                  |
 | `checkoutId` | Polar の UUID       | ライセンスが有効になるまで購入案内の代わりに `CheckoutActivation` を表示し、有効になるとお礼を表示します。`tier`（その決済で購入したプラン）があるときはライセンスがそのプランになるまで待ち、ページは `UpgradeOffer` を表示しません。[ライセンス](/docs/features/licences)を参照してください。 |
 
-概要ページのローダーは各セクションの読み込みを実行するので、ライセンス機能がそこで `currentLicenseQuery` とコースのカタログをプリロードします。`/app/license` はその両方に加えて、ライセンスにキーがあればそのキーとプランの `licenseActivationsQuery` もプリロードします。そのため、ポーリングで届いたキーやアップグレードでは、端末数の上限をあらためて読み込みます。`/app/settings` はセッション一覧、ログイン方法、アカウント削除の案内をプリロードし、レイアウトの `NAMESPACES` には、設定のカードのための `auth.security`、セッションの国のための `countries`、タイムゾーン名のための `timezones` が含まれます。`/app/settings/delete-account` は、メールで届いたリンクからアカウントの削除を確定します（[設定](/docs/features/settings#delete-account)）。決済、Webhook、ライセンスの状態は[ライセンス](/docs/features/licences)で説明しています。
+概要ページのローダーは各セクションの読み込みを実行するので、ライセンス機能がそこで `currentLicenseQuery` とコースのカタログをプリロードします。`/app/license` はその両方に加えて、ライセンスにキーがあればそのキーとプランの `licenseActivationsQuery` もプリロードします。このクエリはページが待たずに開始するので、端末のカードはスケルトンの後ろでストリーミング表示され、Polar がキーについて応答しなくても、ページの他の部分は変わりません。そのため、ポーリングで届いたキーやアップグレードでは、端末数の上限をあらためて読み込みます。`/app/settings` はセッション一覧、ログイン方法、アカウント削除の案内をプリロードし、レイアウトの `NAMESPACES` には、設定のカードのための `auth.security`、セッションの国のための `countries`、タイムゾーン名のための `timezones` が含まれます。`/app/settings/delete-account` は、メールで届いたリンクからアカウントの削除を確定します（[設定](/docs/features/settings#delete-account)）。決済、Webhook、ライセンスの状態は[ライセンス](/docs/features/licences)で説明しています。
 
 ## CLI の手順 [#cli-instructions]
 

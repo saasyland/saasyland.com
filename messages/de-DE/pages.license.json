@@ -50,7 +50,8 @@
     "breakdown": "{tier} kostet dich {price}, abzüglich der {credit}, die du für deine Lizenz bezahlt hast.",
     "key": "Dein Schlüssel bleibt derselbe und aktiviert danach bis zu {to, plural, one {# Gerät} other {# Geräte}} statt {from}.",
     "cta": "Upgrade auf {tier}",
-    "link": "Upgrade auf {tier}"
+    "link": "Upgrade auf {tier}",
+    "unavailable": "Der Preis dieses Upgrades ließ sich gerade nicht berechnen. Deine Lizenz bleibt unverändert; lade die Seite neu, um es noch einmal zu versuchen."
   },
   "activation": {
     "activating": {
@@ -100,7 +101,11 @@
     "activated": "Aktiviert am {date}",
     "deactivate": "Aktivierungsplatz freigeben",
     "deactivating": "Wird freigegeben…",
-    "success": "Aktivierungsplatz freigegeben."
+    "success": "Aktivierungsplatz freigegeben.",
+    "unavailable": {
+      "title": "Polar war nicht erreichbar",
+      "description": "Die Geräte, die deinen Schlüssel verwenden, konnten gerade nicht von Polar gelesen werden. Dein Schlüssel und sein Limit von {limit, plural, one {# Gerät} other {# Geräten}} bleiben unverändert; lade die Seite neu, um es noch einmal zu versuchen."
+    }
   },
   "back": "Zurück zur Übersicht",
   "agreement": "Die <licence>kommerzielle Lizenz</licence> regelt die CLI und deine Rechte an generierten Anwendungen.",

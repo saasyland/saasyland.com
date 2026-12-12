@@ -1,0 +1,38 @@
+import { screen, within } from "@testing-library/react"
+import { IntlProvider } from "use-intl/react"
+import { expect, it, vi } from "vite-plus/test"
+
+import { renderWithRouter } from "~/src/platform/testing/lib/render"
+
+import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
+
+import { LICENSE_TIER } from "~/src/modules/license/license.constants"
+import type { getUpgradePrice } from "~/src/modules/license/use-cases/get-upgrade-price"
+
+import { UpgradeOffer } from "~/src/presentation/components/custom/app/upgrade-offer"
+
+import pricingMessages from "~/messages/en-US/components.custom.pricing.json"
+import pagesLicenseMessages from "~/messages/en-US/pages.license.json"
+
+const upgradePriceMock = vi.hoisted(() => vi.fn<() => ReturnType<typeof getUpgradePrice>>())
+
+vi.mock(import("~/src/modules/license/use-cases/get-upgrade-price"), async (importOriginal) => {
+  const actual = await importOriginal()
+  return { ...actual, upgradePriceQuery: (input) => ({ ...actual.upgradePriceQuery(input), queryFn: upgradePriceMock }) }
+})
+
+const { upgrade: copy } = pagesLicenseMessages
+
+it("says the upgrade price could not be worked out, without a checkout, when its price cannot be read", async () => {
+  upgradePriceMock.mockResolvedValue({ unavailable: true, upgrade: undefined })
+  renderWithRouter(
+    <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")} timeZone={I18N.DEFAULT_TIMEZONE}>
+      <UpgradeOffer tier={LICENSE_TIER.COMPLETE} />
+    </IntlProvider>,
+  )
+
+  const card = await screen.findByRole("region", { name: copy.title.replace("{tier}", pricingMessages.tiers.complete.name) })
+  expect(within(card).getByRole("status")).toHaveTextContent(copy.unavailable)
+  expect(within(card).queryByRole("button")).toBeNull()
+})

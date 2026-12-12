@@ -659,7 +659,7 @@ D1 は Workers Paid で、データベースを 10 GB、クエリを 30 秒と�
 バンドルされたコードのスタックトレースはソースマップなしでは読みにくく、ソースマップはアップロードを大きくします。saasyland.com は、Cloudflare の Vite プラグインがデフォルトでソースマップをアップロードするようになった後、これを無効にしました。[コミット 704bbef](https://github.com/saasyland/saasyland.com/commit/704bbef94) に記録されているとおり、約 3,300 のモジュールがあるため、ソースマップでアップロードが 2 倍になり、Cloudflare の API がそれを「multipart: message too large」として拒否したからです。この設定は今も無効のままです。
 
 ```jsonc title="wrangler.jsonc"
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_date": "2026-12-01",
   "keep_vars": true,
   "upload_source_maps": false,
   "observability": {

@@ -718,7 +718,7 @@ Un isolat dispose de 128 Mo de mémoire, et le Worker doit démarrer en une seco
 Les traces d’appels d’un code bundlé sont difficiles à lire sans source maps, et les source maps alourdissent l’envoi. saasyland.com les a désactivées après que le plugin Vite de Cloudflare a commencé à les envoyer par défaut : avec environ 3 300 modules, les maps doublaient l’envoi, et l’API de Cloudflare le rejetait avec « multipart: message too large », comme le consigne le [commit 704bbef](https://github.com/saasyland/saasyland.com/commit/704bbef94). Le réglage est toujours désactivé :
 
 ```jsonc title="wrangler.jsonc"
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_date": "2026-12-01",
   "keep_vars": true,
   "upload_source_maps": false,
   "observability": {

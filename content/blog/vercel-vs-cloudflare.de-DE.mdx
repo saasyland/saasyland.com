@@ -721,7 +721,7 @@ Ein Isolate hat 128 MB Arbeitsspeicher, und der Worker muss innerhalb einer Seku
 Stacktraces aus gebündeltem Code sind ohne Source-Maps schwer zu lesen, und Source-Maps machen den Upload größer. saasyland.com hat sie abgeschaltet, nachdem das Vite-Plugin von Cloudflare begonnen hatte, sie standardmäßig hochzuladen: Bei etwa 3.300 Modulen verdoppelten die Maps den Upload, und die API von Cloudflare lehnte ihn mit „multipart: message too large“ ab, wie [Commit 704bbef](https://github.com/saasyland/saasyland.com/commit/704bbef94) festhält. Die Einstellung ist noch immer aus:
 
 ```jsonc title="wrangler.jsonc"
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_date": "2026-12-01",
   "keep_vars": true,
   "upload_source_maps": false,
   "observability": {

@@ -717,7 +717,7 @@ Izolat ma 128 MB pamięci, a Worker musi wystartować w ciągu jednej sekundy. O
 Stack trace z kodu w bundlu trudno czytać bez map źródeł, a mapy źródeł powiększają przesyłany pakiet. saasyland.com je wyłączył, gdy wtyczka Vite od Cloudflare zaczęła domyślnie je przesyłać: przy około 3300 modułach mapy podwoiły przesyłany pakiet, a API Cloudflare odrzuciło go z komunikatem „multipart: message too large”, co odnotowuje [commit 704bbef](https://github.com/saasyland/saasyland.com/commit/704bbef94). To ustawienie nadal jest wyłączone:
 
 ```jsonc title="wrangler.jsonc"
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_date": "2026-12-01",
   "keep_vars": true,
   "upload_source_maps": false,
   "observability": {

@@ -715,7 +715,7 @@ D1 обмежує базу даних 10 ГБ на Workers Paid, запит —
 Стеки викликів зібраного коду важко читати без карт коду, а карти коду збільшують вивантаження. saasyland.com вимкнув їх після того, як Vite-плагін Cloudflare почав вивантажувати їх за замовчуванням: за приблизно 3300 модулів карти подвоїли вивантаження, і API Cloudflare відхилив його з помилкою «multipart: message too large», як фіксує [коміт 704bbef](https://github.com/saasyland/saasyland.com/commit/704bbef94). Це налаштування досі вимкнене:
 
 ```jsonc title="wrangler.jsonc"
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_date": "2026-12-01",
   "keep_vars": true,
   "upload_source_maps": false,
   "observability": {

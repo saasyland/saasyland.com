@@ -20,7 +20,7 @@ import {
   readSkillsLock,
   skillPackageVersions,
 } from "./skills-lock.ts"
-import { AGENTS_SKILLS, CLAUDE_SKILLS, linkTarget } from "./sync-skills.ts"
+import { AGENTS_SKILLS, CLAUDE_SKILLS, IGNORE_FILE, linkTarget, trackedSkills, vendorIgnore } from "./sync-skills.ts"
 
 const SKILL_FILE = "SKILL.md"
 const FRONTMATTER = /^---\r?\n(?<yaml>[\s\S]*?)\r?\n---/u
@@ -166,7 +166,9 @@ const unexpectedEntry = (directory: string, name: string): string => {
 const isSkillLink = (directory: string, name: string): boolean =>
   lstatSync(join(directory, name)).isSymbolicLink() && readlinkSync(join(directory, name)) === linkTarget(name)
 
-const linkProblems = (root: string, names: readonly string[]): string[] => {
+const isVendorEntry = (name: string, own: readonly string[]): boolean => name !== IGNORE_FILE && !own.includes(name)
+
+const linkProblems = (root: string, names: readonly string[], own: readonly string[]): string[] => {
   const directory = join(root, CLAUDE_SKILLS)
 
   if (!existsSync(directory)) {
@@ -180,7 +182,7 @@ const linkProblems = (root: string, names: readonly string[]): string[] => {
       .filter((name) => !present.includes(name) || !isSkillLink(directory, name))
       .map((name) => `${CLAUDE_SKILLS}/${name} does not link to ${AGENTS_SKILLS}/${name}: run ${SKILLS_SYNC_COMMAND}`),
     ...present
-      .filter((name) => !names.includes(name))
+      .filter((name) => !names.includes(name) && isVendorEntry(name, own))
       .map((name) => `${CLAUDE_SKILLS}/${name} is not a locked skill: run ${SKILLS_SYNC_COMMAND}`),
   ]
 }
@@ -219,22 +221,30 @@ export const descriptionProblems = (directory: string, names: readonly string[])
   ]
 }
 
-export const installProblems = (root: string, skills: SkillsLock): string[] => {
-  const directory = join(root, AGENTS_SKILLS)
+export const ignoreFileProblems = (root: string, skills: SkillsLock): string[] =>
+  [AGENTS_SKILLS, CLAUDE_SKILLS]
+    .filter(
+      (directory) =>
+        !existsSync(join(root, directory, IGNORE_FILE)) ||
+        readFileSync(join(root, directory, IGNORE_FILE), "utf8") !== vendorIgnore(skills),
+    )
+    .map((directory) => `${directory}/${IGNORE_FILE} must ignore exactly the skills in ${SKILLS_LOCK}: run ${SKILLS_SYNC_COMMAND}`)
 
-  if (!existsSync(directory)) {
+export const installProblems = (root: string, skills: SkillsLock, own: readonly string[] = []): string[] => {
+  const directory = join(root, AGENTS_SKILLS)
+  const names = Object.keys(skills).toSorted((left, right) => left.localeCompare(right))
+
+  if (!names.some((name) => existsSync(join(directory, name)))) {
     return []
   }
-
-  const names = Object.keys(skills).toSorted((left, right) => left.localeCompare(right))
 
   return [
     ...names.flatMap((name) => installedSkillProblem(directory, name, skills[name]?.computedHash ?? "")),
     ...readdirSync(directory)
-      .filter((name) => !names.includes(name))
+      .filter((name) => !names.includes(name) && isVendorEntry(name, own))
       .map((name) => unexpectedEntry(directory, name)),
-    ...linkProblems(root, names),
-    ...descriptionProblems(directory, names),
+    ...linkProblems(root, names, own),
+    ...descriptionProblems(directory, [...names, ...own]),
   ]
 }
 
@@ -244,7 +254,8 @@ export const skillProblems = (root: string): string[] => {
   return [
     ...sourceProblems(skills),
     ...packageProblems(readDependencies(root), readRecordedVersions(root)),
-    ...installProblems(root, skills),
+    ...ignoreFileProblems(root, skills),
+    ...installProblems(root, skills, trackedSkills(root)),
   ]
 }
 

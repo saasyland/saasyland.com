@@ -1,0 +1,16 @@
+---
+title: "Terminar un cambio"
+description: "La skill que recorre en orden la definición de terminado, desde los checks hasta una pull request en la merge queue con su entrada del registro de cambios."
+metaTitle: "Skill para agentes: terminar un cambio"
+metaDescription: "La skill finishing-a-change sigue la definición de terminado: de bun run check a la pull request en la merge queue con su entrada del registro de cambios."
+---
+
+Los agentes cargan esta skill antes de decir que un cambio está terminado y antes de hacer push, abrir o actualizar una pull request. Ejecuta los checks en orden, luego las specs del navegador que toca el cambio en un puerto libre, luego la entrada del registro de cambios, una revisión y la merge queue, y termina con un informe de los tests que cambiaron, los checks que se saltaron o fallaron y cualquier caso especial.
+
+## Qué la hace cumplir [#checks]
+
+<SkillChecks name="finishing-a-change" />
+
+## La skill [#skill]
+
+<SkillFile name="finishing-a-change" />

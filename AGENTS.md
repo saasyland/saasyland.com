@@ -1,6 +1,6 @@
 # AGENTS.md
 
-SaaSy Land is the saasyland.com website, workspace and admin console: one TanStack Start app on a Cloudflare Worker with D1 (Drizzle), Better Auth, Polar, Resend, use-intl and Fumadocs, run by Bun and Vite+ (`vp`). The coding standard is the [Conventions](content/docs/conventions/index.en-US.mdx): read the page for the code you are about to write. The task's explicit instructions take precedence over this file.
+SaaSy Land is the saasyland.com website, workspace and admin console: one TanStack Start app on a Cloudflare Worker with D1 (Drizzle), Better Auth, Polar and Resend, run by Bun and Vite+ (`vp`). The coding standard is the [Conventions](content/docs/conventions/index.en-US.mdx): read the page for the code you are about to write. The task's explicit instructions take precedence over this file.
 
 ## Commands
 
@@ -37,7 +37,8 @@ Never special-case a test, weaken an assertion, skip a check or edit a test only
 - Optional feature: [add a feature](content/docs/guides/add-a-feature.en-US.mdx).
 - Dependencies: [dependencies](content/docs/conventions/dependencies.en-US.mdx).
 - Bug: [local debugging](content/docs/guides/local-debugging.en-US.mdx).
-- Agent settings: [hooks and permissions](content/docs/agents/hooks-and-permissions.en-US.mdx).
+- Finishing and queueing: `finishing-a-change`.
+- Skills: `writing-a-skill`, [skills](content/docs/agents/skills/index.en-US.mdx).
 
 ## Where code goes
 
@@ -82,4 +83,4 @@ Never deploy, apply remote migrations or change secrets (`wrangler deploy`, `--r
 
 ## Current library documentation
 
-These versions are newer than most training data; read the installed docs before using an API: `node_modules/vite-plus/docs`, `node_modules/@tanstack/react-start/skills`, `node_modules/@tanstack/react-router/skills`, `node_modules/@tanstack/react-table/skills`. `bun run skills:sync` installs the vendor skills pinned in `skills-lock.json`.
+These versions are newer than most training data; read the installed docs before using an API: `node_modules/vite-plus/docs`, `node_modules/@tanstack/react-start/skills`, `node_modules/@tanstack/react-router/skills`, `node_modules/@tanstack/react-table/skills`. `bun run skills:sync` installs the vendor skills.

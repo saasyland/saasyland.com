@@ -1,0 +1,32 @@
+---
+title: "Skills"
+description: "Die eigenen Agent-Skills von SaaSy Land: kurze Checklisten für die Aufgaben, bei denen Agenten Fehler machen, jede mit den Checks, die bei einem fehlenden Schritt fehlschlagen."
+metaTitle: "Agent-Skills in SaaSy Land: Format und Checks"
+metaDescription: "Kurze Checklisten für Aufgaben, die Coding-Agents in SaaSy Land falsch machen, jede mit den Checks für ausgelassene Schritte; bun run check hält sie wahr."
+---
+
+Ein Skill ist eine kurze Anleitung, die ein Agent lädt, wenn seine Aufgabe zur Beschreibung des Skills passt: Agenten listen in jeder Sitzung Namen und Beschreibung jedes Skills auf und lesen den Rest erst, wenn sie ihn verwenden. Die eigenen Skills von SaaSy Land liegen in `.agents/skills/<name>/SKILL.md`, wo Codex, Cursor, Copilot und Gemini CLI sie lesen, und `.claude/skills/<name>` verlinkt jeden einzelnen für Claude Code. Die Anbieter-Skills aus [Agent-Skills](/docs/tooling/agent-skills) liegen daneben und bleiben außerhalb von Git.
+
+<RepositoryTable name="ownSkills" columns={["Skill", "Beschreibung"]} />
+
+## Format [#format]
+
+Jeder Skill hat einen `name`, der seinem Ordner entspricht, und eine `description` von höchstens <RepositoryFact name="skillDescriptionMaxLength" /> Zeichen, die in der dritten Person sagt, was er tut und wann man ihn verwendet. Seine Datei hat höchstens <RepositoryFact name="skillMaxLines" /> Zeilen und diese Abschnitte in dieser Reihenfolge: <RepositoryFact name="skillSections" />.
+
+- **Read first:** die Seiten aus Konventionen oder Anleitungen, auf die er sich stützt, mit ihrem Pfad, und die Datei, die kopiert wird.
+- **Steps:** eine Checkliste, die der Agent in seine Antwort kopiert.
+- **Done when:** Befehle, die mit 0 enden, und Zustände, die jeder beobachten kann.
+- **Gotchas:** Fehler, die in dieser Codebasis passiert sind, jeder mit dem Pull-Request, der ihn behoben hat.
+- **Enforced by:** jedes Skript, jeder Pfad und jede Lint-Regel, die fehlschlagen, wenn ein Schritt übersprungen wird.
+- **Not covered by checks:** was nur ein Reviewer bemerkt.
+- **Docs:** die Seite des Skills hier.
+
+Ein Skill beginnt mit einer Zeile, die sagt, dass die ausdrücklichen Anweisungen der Aufgabe Vorrang haben: Er ist eine Checkliste, kein Skript. Ein Skill, den nur eine Person starten soll, setzt `disable-model-invocation: true`, was seine Beschreibung aus jeder Sitzung heraushält.
+
+## Der Check [#check]
+
+`bun run check:agent-files` schlägt fehl, wenn ein Skill anders heißt als sein Ordner, keine Beschreibung hat oder eine über dem Limit, das Zeilenlimit überschreitet, einen Abschnitt auslässt oder die Abschnitte anders ordnet, unter Read first, Done when oder Enforced by ein Skript, einen Pfad oder eine Lint-Regel nennt, die es nicht mehr gibt, oder etwas, das nichts davon ist, keinen Link `.claude/skills/<name>` hat, nicht in jeder Locale eine Seite hier hat, die `<SkillFile>` rendert, von den Dokumentationsseiten, die er zuerst liest, nicht zurückverlinkt wird, seinen Namen mit einem Anbieter-Skill teilt oder in der Aufgabenliste in `AGENTS.md` fehlt. Eine Seite hier ohne Skill schlägt ebenfalls fehl. `bun run check:skills` hält die Beschreibungen aller installierten Skills innerhalb von <RepositoryFact name="skillDescriptionBudget" /> Zeichen.
+
+## Einen Skill schreiben [#writing]
+
+Folge dem Skill [writing-a-skill](/docs/agents/skills/writing-a-skill).

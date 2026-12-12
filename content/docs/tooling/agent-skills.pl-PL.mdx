@@ -41,7 +41,7 @@ TanStack Start, Router i Table dostarczają też umiejętności w swoich pakieta
 
 Hash jest liczony tak samo jak w CLI skills: SHA-256 ze ścieżki i zawartości każdego pliku, posortowanych według ścieżki, bez `metadata.json` i `.git`, ze znormalizowanymi końcami wierszy z Windowsa i z dowiązaniami śledzonymi tylko wewnątrz umiejętności.
 
-Synchronizacja zastępuje oba katalogi, więc własne umiejętności przechowuj gdzie indziej. `bun run clean:hardcore` usuwa `skills-lock.json`.
+Synchronizacja zastępuje umiejętności dostawców i ich linki, zachowuje własne [umiejętności](/docs/agents/skills) repozytorium i zapisuje w każdym katalogu plik `.gitignore`, który trzyma umiejętności dostawców poza Gitem. `bun run clean:hardcore` usuwa `skills-lock.json`.
 
 ## Zasada
 

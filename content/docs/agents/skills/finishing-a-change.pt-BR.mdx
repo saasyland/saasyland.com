@@ -1,0 +1,16 @@
+---
+title: "Concluir uma mudança"
+description: "A skill que percorre a definição de pronto em ordem, dos checks até um pull request na merge queue com a entrada do changelog."
+metaTitle: "Skill para agentes: concluir uma mudança"
+metaDescription: "A skill finishing-a-change percorre a definição de pronto, do bun run check até um pull request na merge queue com a entrada do changelog em cada locale."
+---
+
+Os agentes carregam esta skill antes de dizer que uma mudança está pronta, e antes de fazer push, abrir ou atualizar um pull request. Ela roda os checks em ordem, depois, em uma porta livre, as specs de navegador que a mudança afeta, depois a entrada do changelog, uma revisão e a merge queue, e termina com um relatório dos testes alterados, dos checks pulados ou que falharam e de qualquer caso especial.
+
+## O que a faz valer [#checks]
+
+<SkillChecks name="finishing-a-change" />
+
+## A skill [#skill]
+
+<SkillFile name="finishing-a-change" />

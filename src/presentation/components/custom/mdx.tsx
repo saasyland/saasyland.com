@@ -42,6 +42,7 @@ import { LegalNotice } from "~/src/presentation/components/custom/legal-notice"
 import { MDX_HEADINGS } from "~/src/presentation/components/custom/mdx-heading"
 import { RepositoryFact, RepositoryTable } from "~/src/presentation/components/custom/repository-fact"
 import { ScaffoldCommand } from "~/src/presentation/components/custom/scaffold-command"
+import { SkillChecks, SkillFile } from "~/src/presentation/components/custom/skill-file"
 import { TierPrice, TierPriceInHours } from "~/src/presentation/components/custom/tier-price"
 
 const INTERNAL_PREFIX = "/"
@@ -117,6 +118,8 @@ export const mdxComponents = {
   ScaffoldCommand,
   Separator,
   ShadcnCard,
+  SkillChecks,
+  SkillFile,
   Step,
   Steps,
   Tab,

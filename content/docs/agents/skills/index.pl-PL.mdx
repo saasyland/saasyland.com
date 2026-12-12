@@ -1,0 +1,32 @@
+---
+title: "Umiejętności"
+description: "Własne umiejętności agentów w SaaSy Land: krótkie listy kontrolne do zadań, w których agenci popełniają błędy, każda z listą sprawdzeń, które kończą się błędem, gdy krok zostanie pominięty."
+metaTitle: "Umiejętności agentów w SaaSy Land: format i sprawdzenia"
+metaDescription: "Krótkie listy kontrolne do zadań, w których agenci mylą się w SaaSy Land, każda ze sprawdzeniami wykrywającymi pominięty krok; pilnuje ich bun run check."
+---
+
+Umiejętność to krótka procedura, którą agent wczytuje, gdy jego zadanie pasuje do opisu umiejętności: agenci w każdej sesji wypisują nazwę i opis każdej umiejętności, a resztę czytają dopiero wtedy, gdy z niej korzystają. Własne umiejętności SaaSy Land leżą w `.agents/skills/<name>/SKILL.md`, gdzie czytają je Codex, Cursor, Copilot i Gemini CLI, a dowiązanie `.claude/skills/<name>` prowadzi do każdej z nich dla Claude Code. Umiejętności dostawców opisane na stronie [Umiejętności agentów](/docs/tooling/agent-skills) leżą obok nich i nie trafiają do Gita.
+
+<RepositoryTable name="ownSkills" columns={["Umiejętność", "Opis"]} />
+
+## Format [#format]
+
+Każda umiejętność ma pole `name` równe nazwie jej katalogu i opis `description` o długości najwyżej <RepositoryFact name="skillDescriptionMaxLength" /> znaków, który w trzeciej osobie mówi, co umiejętność robi i kiedy jej używać. Jej plik ma najwyżej <RepositoryFact name="skillMaxLines" /> wierszy i te sekcje, w tej kolejności: <RepositoryFact name="skillSections" />.
+
+- **Read first:** strony z konwencji lub poradników, na których się opiera, podane ścieżką, i plik do skopiowania.
+- **Steps:** lista kontrolna, którą agent kopiuje do swojej odpowiedzi.
+- **Done when:** polecenia, które kończą się kodem 0, i stany, które każdy może zaobserwować.
+- **Gotchas:** błędy, które zdarzyły się już w tym kodzie, każdy z pull requestem, który go naprawił.
+- **Enforced by:** każdy skrypt, ścieżka lub reguła lintera, które kończą się błędem, gdy krok zostanie pominięty.
+- **Not covered by checks:** to, co wychwyci tylko recenzent.
+- **Docs:** strona umiejętności w tym rozdziale.
+
+Umiejętność zaczyna się wierszem, który mówi, że wyraźne instrukcje zadania mają pierwszeństwo: to lista kontrolna, a nie scenariusz. Umiejętność, którą powinien uruchamiać tylko człowiek, ustawia `disable-model-invocation: true`, dzięki czemu jej opis nie trafia do żadnej sesji.
+
+## Sprawdzenie [#check]
+
+`bun run check:agent-files` kończy się błędem, gdy umiejętność ma inną nazwę niż jej katalog, nie ma opisu albo ma opis dłuższy niż limit, przekracza limit wierszy, nie ma którejś sekcji albo ma je w innej kolejności, wymienia w Read first, Done when lub Enforced by skrypt, ścieżkę albo regułę lintera, których już nie ma, albo coś, co nie jest żadną z tych rzeczy, nie ma dowiązania `.claude/skills/<name>`, nie ma w tym rozdziale strony w każdym języku, która renderuje `<SkillFile>`, nie dostaje linku zwrotnego ze stron dokumentacji, które czyta najpierw, ma taką samą nazwę jak umiejętność dostawcy albo nie ma jej na liście zadań w `AGENTS.md`. Strona w tym rozdziale bez umiejętności też kończy się błędem. `bun run check:skills` pilnuje, żeby opisy wszystkich zainstalowanych umiejętności zmieściły się łącznie w <RepositoryFact name="skillDescriptionBudget" /> znakach.
+
+## Pisanie umiejętności [#writing]
+
+Postępuj zgodnie z umiejętnością [writing-a-skill](/docs/agents/skills/writing-a-skill).

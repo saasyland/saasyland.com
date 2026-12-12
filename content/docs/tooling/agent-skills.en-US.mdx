@@ -40,7 +40,7 @@ TanStack Start, Router and Table also ship skills inside their npm packages, in 
 
 The hash is the one the skills CLI writes: SHA-256 over the path and contents of every file, sorted by path, without `metadata.json` and `.git`, with Windows line endings normalised and links followed only inside the skill.
 
-The sync replaces both directories, so keep custom skills elsewhere. `bun run clean:hardcore` deletes `skills-lock.json`.
+The sync replaces the vendor skills and their links, keeps the repository's own [skills](/docs/agents/skills) and writes the `.gitignore` in each directory that keeps the vendor skills out of Git. `bun run clean:hardcore` deletes `skills-lock.json`.
 
 ## Rule
 

@@ -1,0 +1,16 @@
+---
+title: "Completare una modifica"
+description: "La skill che esegue in ordine la definizione di completato, dai check fino a una pull request in merge queue con la sua voce del changelog."
+metaTitle: "Skill per agenti: completare una modifica"
+metaDescription: "La skill finishing-a-change segue la definizione di completato, da bun run check alla pull request in merge queue con la voce del changelog in ogni locale."
+---
+
+Gli agenti caricano questa skill prima di dire che una modifica è completata, e prima di fare push, aprire o aggiornare una pull request. Esegue i check in ordine, poi le spec del browser toccate dalla modifica su una porta libera, poi la voce del changelog, una revisione e la merge queue, e termina con un resoconto dei test modificati, dei check saltati o falliti e di ogni caso speciale.
+
+## Che cosa la fa rispettare [#checks]
+
+<SkillChecks name="finishing-a-change" />
+
+## La skill [#skill]
+
+<SkillFile name="finishing-a-change" />

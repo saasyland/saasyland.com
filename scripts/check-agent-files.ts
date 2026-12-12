@@ -4,7 +4,9 @@ import { basename, join, matchesGlob } from "node:path"
 import process from "node:process"
 import * as zod from "zod"
 
+import { type OwnSkill, docsLocales, linkReader, ownSkillProblems, readOwnSkills, skillPages } from "./check-own-skills.ts"
 import { FAILURE_EXIT_CODE } from "./run-command.ts"
+import { readSkillsLock } from "./skills-lock.ts"
 
 export const AGENTS_FILE = "AGENTS.md"
 export const CLAUDE_FILE = "CLAUDE.md"
@@ -30,8 +32,14 @@ export interface AgentFiles {
   readonly agents: string
   readonly claude: string
   readonly exists: (path: string) => boolean
+  readonly linkOf: (name: string) => string
   readonly lintConfig: string
+  readonly locales: readonly string[]
+  readonly locked: ReadonlySet<string>
+  readonly pages: readonly string[]
+  readonly read: (path: string) => string
   readonly scripts: ReadonlySet<string>
+  readonly skills: readonly OwnSkill[]
 }
 
 const codeOf = (source: string): string[] =>
@@ -45,7 +53,17 @@ const linksOf = (source: string): string[] =>
 const isPath = (code: string): boolean =>
   !code.includes(" ") && !code.includes("=") && !EXTERNAL.test(code) && (code.includes("/") || FILE_NAME.test(code))
 
-const codeProblems = (code: string, { exists, lintConfig, scripts }: AgentFiles): string[] => {
+const isKnownKind = (code: string): boolean => RUN_SCRIPT.test(code) || LINT_RULE.test(code) || SCRIPT_FILE.test(code) || isPath(code)
+
+const strictCodeProblems = (code: string, label: string, files: AgentFiles): string[] => {
+  if (!isKnownKind(code)) {
+    return [`${label} names ${code}, which is no script, path or lint rule`]
+  }
+
+  return codeProblems(code, files).map((problem) => problem.replace(AGENTS_FILE, label))
+}
+
+const codeProblems = (code: string, { exists, lintConfig, scripts }: Pick<AgentFiles, "exists" | "lintConfig" | "scripts">): string[] => {
   const script = RUN_SCRIPT.exec(code)?.groups?.["script"]
   const file = SCRIPT_FILE.exec(code)?.groups?.["path"] ?? code.replaceAll(PLACEHOLDER, "*")
 
@@ -91,6 +109,7 @@ export const agentFileProblems = (files: AgentFiles): string[] => {
     ...wordProblems(files),
     ...[...codes].flatMap((code) => codeProblems(code, files)),
     ...[...links].filter((target) => !files.exists(target)).map((target) => `${AGENTS_FILE} links to ${target}, which does not exist`),
+    ...ownSkillProblems(files.skills, { ...files, codeProblems: (code, label) => strictCodeProblems(code, label, files) }),
   ]
 }
 
@@ -114,8 +133,14 @@ export const readAgentFiles = (root: string): AgentFiles => {
     agents: read(AGENTS_FILE),
     claude: read(CLAUDE_FILE),
     exists: (path) => globSync(path, { cwd: root }).length > 0 || (!path.includes("/") && isTrackedName(names, path)),
+    linkOf: linkReader(root),
     lintConfig: read(VITE_CONFIG),
+    locales: docsLocales(root),
+    locked: new Set(Object.keys(readSkillsLock(root))),
+    pages: skillPages(root),
+    read,
     scripts: new Set(scripts),
+    skills: readOwnSkills(root),
   }
 }
 
@@ -130,7 +155,7 @@ if (import.meta.main) {
     process.exitCode = FAILURE_EXIT_CODE
   } else {
     console.log(
-      `✅ ${AGENTS_FILE} names only scripts, paths, lint rules and pages that exist, stays within ${String(AGENTS_FILE_MAX_WORDS)} words, and ${CLAUDE_FILE} imports it.`,
+      `✅ ${AGENTS_FILE} names only scripts, paths, lint rules and pages that exist, stays within ${String(AGENTS_FILE_MAX_WORDS)} words, and ${CLAUDE_FILE} imports it; every own skill keeps its format, its checks, its link and its docs page in every locale.`,
     )
   }
 }

@@ -21,6 +21,7 @@ import { TIMEZONES } from "../src/modules/_core/constants/timezone.ts"
 import { BUNDLE_BINDING, LICENSE_API_ENDPOINTS } from "../src/modules/license/license.constants.ts"
 import { AGENTS_FILE_MAX_WORDS } from "./check-agent-files.ts"
 import { type BrowserTest, FLOWS, TITLE_SEPARATOR, parseBrowserTests, readBrowserTestList, testLabel } from "./check-flows.ts"
+import { SKILL_DESCRIPTION_MAX_LENGTH, SKILL_MAX_LINES, SKILL_SECTIONS, listedCode, readOwnSkills, sectionOf } from "./check-own-skills.ts"
 import { SKILL_DESCRIPTION_BUDGET } from "./check-skills.ts"
 import { LINK_COMMENT_WORDS } from "./code-style-lint-plugin.ts"
 import { COMMIT_EMOJIS } from "./commit-msg.ts"
@@ -171,6 +172,16 @@ export const collectAgentSettings = () => {
 }
 
 export type AgentSettings = ReturnType<typeof collectAgentSettings>
+
+export const collectOwnSkills = () =>
+  readOwnSkills(".").map((skill) => ({
+    description: skill.description,
+    enforcedBy: listedCode(sectionOf(skill, "Enforced by")),
+    name: skill.folder,
+    source: skill.source,
+  }))
+
+export type OwnSkills = ReturnType<typeof collectOwnSkills>
 
 const readAgentsFile = () => {
   const source = readFileSync(AGENTS_FILE, "utf8")
@@ -397,6 +408,9 @@ export const collectRepositoryFacts = (config: unknown) => {
     radiusSmPixels: radius.sm,
     reactMajor: majorVersionOf("react"),
     skillDescriptionBudget: SKILL_DESCRIPTION_BUDGET,
+    skillDescriptionMaxLength: SKILL_DESCRIPTION_MAX_LENGTH,
+    skillMaxLines: SKILL_MAX_LINES,
+    skillSections: [...SKILL_SECTIONS],
     tabWidth: fmt.tabWidth,
     tanstackTableMajor: majorVersionOf("@tanstack/react-table"),
     testFiles: countFiles("src/**/*.{test,spec}.{ts,tsx}"),
@@ -472,6 +486,7 @@ export const repositoryFacts = (): Plugin => {
         const facts = readBrowserTestList().then((list) => `export default ${JSON.stringify(factsOf(parseBrowserTests(list)))}`)
         const tables = [
           `export const agentSettings = ${JSON.stringify(collectAgentSettings())}`,
+          `export const ownSkills = ${JSON.stringify(collectOwnSkills())}`,
           `export const commitEmojis = ${JSON.stringify(COMMIT_EMOJIS)}`,
           `export const cliApiTables = ${JSON.stringify(await collectCliApiTables())}`,
           `export const seededAccounts = ${JSON.stringify(collectSeededAccounts())}`,

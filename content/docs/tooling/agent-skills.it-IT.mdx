@@ -41,7 +41,7 @@ TanStack Start, Router e Table distribuiscono anche skill dentro i loro pacchett
 
 L’hash è quello che scrive la CLI skills: SHA-256 su percorso e contenuto di ogni file, ordinati per percorso, senza `metadata.json` e `.git`, con i fine riga di Windows normalizzati e i collegamenti seguiti solo all’interno della skill.
 
-La sincronizzazione sostituisce entrambe le directory, quindi conserva altrove le skill personalizzate. `bun run clean:hardcore` elimina `skills-lock.json`.
+La sincronizzazione sostituisce le skill dei fornitori e i loro link, mantiene le [skill](/docs/agents/skills) proprie del repository e scrive in ogni directory il `.gitignore` che tiene fuori da Git le skill dei fornitori. `bun run clean:hardcore` elimina `skills-lock.json`.
 
 ## Regola
 

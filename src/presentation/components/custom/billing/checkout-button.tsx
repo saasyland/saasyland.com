@@ -1,15 +1,14 @@
 import { type JSX, type ReactNode, useRef } from "react"
 
 import { type MutationKey, type UseMutationOptions, useIsMutating, useMutation } from "@tanstack/react-query"
-import { useNavigate, useRouterState } from "@tanstack/react-router"
+import { useRouterState } from "@tanstack/react-router"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
+import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
-import type { Order } from "~/src/modules/order/order.types"
 import { startedCheckoutSchema } from "~/src/modules/order/order.zod"
-import { startCheckoutMutation } from "~/src/modules/order/use-cases/start-checkout"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
@@ -18,9 +17,10 @@ import { openCheckoutOverlay } from "~/src/lib/checkout-overlay"
 import { Button, type ButtonVariantProps } from "~/src/presentation/components/shadcn/button"
 import { Spinner } from "~/src/presentation/components/shadcn/spinner"
 
-import { ROUTES } from "~/src/routes"
-
-type CheckoutPlace = Pick<Order["startCheckout"], "locale" | "returnPath">
+interface CheckoutPlace {
+  readonly locale: SupportedLocale
+  readonly returnPath: string
+}
 
 type CheckoutMutation<Answer, Variables> = Pick<UseMutationOptions<Answer, Error, Variables>, "mutationFn" | "onError" | "onSuccess"> & {
   readonly mutationKey: MutationKey
@@ -88,26 +88,5 @@ export const PolarCheckoutButton = <Answer, Variables>({
       {isPending && <Spinner />}
       {isPending ? t("pending") : children}
     </Button>
-  )
-}
-
-interface CheckoutButtonProps {
-  readonly children: ReactNode
-  readonly productId: string
-}
-
-export const CheckoutButton = ({ children, productId }: CheckoutButtonProps): JSX.Element => {
-  const navigate = useNavigate()
-
-  return (
-    <PolarCheckoutButton
-      checkout={startCheckoutMutation}
-      onPaid={(checkoutId) => {
-        void navigate({ search: { checkoutId }, to: ROUTES.APP.BILLING })
-      }}
-      variables={(place) => ({ ...place, productId, successPath: ROUTES.APP.BILLING })}
-    >
-      {children}
-    </PolarCheckoutButton>
   )
 }

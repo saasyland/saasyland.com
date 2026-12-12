@@ -1,9 +1,7 @@
 import type { JSX } from "react"
 
 import { useQueryClient } from "@tanstack/react-query"
-import { useRouterState } from "@tanstack/react-router"
 
-import { checkoutSearchSchema } from "~/src/modules/order/order.zod"
 import { currentOrdersQuery } from "~/src/modules/order/use-cases/get-current-orders"
 import { currentSubscriptionsQuery } from "~/src/modules/subscription/use-cases/get-current-subscriptions"
 
@@ -14,28 +12,16 @@ import { PageHeaderPending } from "~/src/presentation/components/custom/app/pend
 
 const usePendingBilling = () => {
   const queryClient = useQueryClient()
-  const { checkoutId } = useRouterState({ select: ({ location }) => checkoutSearchSchema.parse(location.search) })
 
   const orders = queryClient.getQueryData(currentOrdersQuery.queryKey)?.orders ?? []
   const subscriptions = queryClient.getQueryData(currentSubscriptionsQuery.queryKey)?.subscriptions ?? []
 
   return {
     hasHistory: orders.length + subscriptions.length > 0,
-    isConfirming: checkoutId !== undefined,
     orders: orders.map(({ id }) => id),
     subscriptions: subscriptions.map(({ id }) => id),
   }
 }
-
-export const ConfirmationPending = (): JSX.Element => (
-  <div className="flex items-start gap-5 rounded-lg border border-border bg-card p-6 md:p-8">
-    <Skeleton className="size-11 shrink-0 rounded-full" />
-    <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
-      <Skeleton className="h-lh w-56 max-w-full scale-y-70 text-title" />
-      <Skeleton className="h-lh w-full max-w-[60ch] scale-y-70 text-body-sm" />
-    </div>
-  </div>
-)
 
 const RowPending = ({ hasAction }: Readonly<{ hasAction: boolean }>): JSX.Element => (
   <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-3 first:pt-0 last:pb-0">
@@ -90,7 +76,6 @@ export const AppBillingPending = (): JSX.Element => {
         <PageHeaderPending />
         {view.hasHistory && <Skeleton className="h-7 w-32 rounded-md" />}
       </div>
-      {view.isConfirming && <ConfirmationPending />}
       <BillingHistoryPending />
     </div>
   )

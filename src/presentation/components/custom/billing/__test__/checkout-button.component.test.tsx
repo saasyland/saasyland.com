@@ -9,39 +9,56 @@ import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/r
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { ORDER_MUTATION_KEYS } from "~/src/modules/order/order.constants"
-import type { startCheckoutMutation } from "~/src/modules/order/use-cases/start-checkout"
-
 import type { openCheckoutOverlay } from "~/src/lib/checkout-overlay"
 
-import { CheckoutButton } from "~/src/presentation/components/custom/billing/checkout-button"
+import { PolarCheckoutButton } from "~/src/presentation/components/custom/billing/checkout-button"
 
 import checkoutButtonMessages from "~/messages/en-US/components.custom.checkout-button.json"
 import errorsMessages from "~/messages/en-US/errors.json"
 import { ROUTES } from "~/src/routes"
 
+interface StartedCheckout {
+  readonly checkoutId: string
+  readonly url: string
+}
+
+interface OfferInput {
+  readonly locale: string
+  readonly offer: string
+  readonly returnPath: string
+}
+
 const CHECKOUT_ID = "4b1f1a63-6d4e-4c3f-9d8e-2f6a0b7c9d10"
 const CHECKOUT_URL = "#polar-checkout"
-const STARTER_KIT = "00000000-0000-4000-8000-0000000000a1"
-const TEAM_PLAN = "00000000-0000-4000-8000-0000000000a2"
+const STARTER = "starter"
+const TEAM = "team"
 const BUY_STARTER = "Buy the starter kit"
 const BUY_TEAM = "Subscribe to the team plan"
 const OFFER_PATH = `${ROUTES.APP.INDEX}?plan=team`
+const CHECKOUT_KEY = ["test", "startCheckout"]
 
-const checkoutMock = vi.hoisted(() => vi.fn<NonNullable<typeof startCheckoutMutation.mutationFn>>())
+const checkoutMock = vi.hoisted(() => vi.fn<(input: OfferInput) => Promise<StartedCheckout>>())
+const paidMock = vi.hoisted(() => vi.fn<(checkoutId: string) => void>())
 const overlayMock = vi.hoisted(() => vi.fn<typeof openCheckoutOverlay>())
 
-vi.mock(import("~/src/modules/order/use-cases/start-checkout"), () => ({
-  startCheckoutMutation: { mutationFn: checkoutMock, mutationKey: ORDER_MUTATION_KEYS.START_CHECKOUT },
-}))
 vi.mock(import("~/src/lib/checkout-overlay"), () => ({ openCheckoutOverlay: overlayMock }))
+
+const OfferButton = ({ children, offer }: Readonly<{ children: string; offer: string }>) => (
+  <PolarCheckoutButton
+    checkout={{ mutationFn: checkoutMock, mutationKey: CHECKOUT_KEY }}
+    onPaid={paidMock}
+    variables={(place) => ({ ...place, offer })}
+  >
+    {children}
+  </PolarCheckoutButton>
+)
 
 const renderOffer = async () => {
   const router = createTestRouter(OFFER_PATH)
   renderWithRouter(
     <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")} timeZone={I18N.DEFAULT_TIMEZONE}>
-      <CheckoutButton productId={STARTER_KIT}>{BUY_STARTER}</CheckoutButton>
-      <CheckoutButton productId={TEAM_PLAN}>{BUY_TEAM}</CheckoutButton>
+      <OfferButton offer={STARTER}>{BUY_STARTER}</OfferButton>
+      <OfferButton offer={TEAM}>{BUY_TEAM}</OfferButton>
     </IntlProvider>,
     { router },
   )
@@ -57,6 +74,7 @@ const pressBuy = async () => {
 
 beforeEach(() => {
   checkoutMock.mockReset().mockResolvedValue({ checkoutId: CHECKOUT_ID, url: CHECKOUT_URL })
+  paidMock.mockReset()
   overlayMock.mockReset().mockResolvedValue(undefined)
   vi.spyOn(toast, "error").mockReturnValue(0)
 })
@@ -66,14 +84,11 @@ afterEach(() => {
   globalThis.history.replaceState({}, "", "/")
 })
 
-describe("buying a Polar product", () => {
-  it("starts the checkout of its product in the page's language, back to the offer and on to the billing page", async () => {
+describe("starting a feature's Polar checkout", () => {
+  it("adds the page's language and address to the feature's input and opens Polar's checkout over the page", async () => {
     await pressBuy()
 
-    expect(checkoutMock).toHaveBeenCalledExactlyOnceWith(
-      { locale: "en-US", productId: STARTER_KIT, returnPath: OFFER_PATH, successPath: ROUTES.APP.BILLING },
-      expect.anything(),
-    )
+    expect(checkoutMock).toHaveBeenCalledExactlyOnceWith({ locale: "en-US", offer: STARTER, returnPath: OFFER_PATH }, expect.anything())
     await waitFor(() => {
       expect(overlayMock).toHaveBeenCalledExactlyOnceWith(
         expect.objectContaining({ title: checkoutButtonMessages.overlay, url: CHECKOUT_URL }),
@@ -130,20 +145,20 @@ describe("leaving Polar's checkout", () => {
       expect(screen.getByRole("button", { name: BUY_STARTER })).toHaveFocus()
     })
     expect(router.state.location.href).toBe(OFFER_PATH)
+    expect(paidMock).not.toHaveBeenCalled()
   })
 
-  it("shows the payment on the billing page once the buyer has paid", async () => {
+  it("hands the paid checkout to the feature", async () => {
     overlayMock.mockImplementation(({ onPaid }) => {
       onPaid()
       return Promise.resolve()
     })
 
-    const { router } = await pressBuy()
+    await pressBuy()
 
     await waitFor(() => {
-      expect(router.state.location.pathname).toBe(ROUTES.APP.BILLING)
+      expect(paidMock).toHaveBeenCalledExactlyOnceWith(CHECKOUT_ID)
     })
-    expect(router.state.location.search).toEqual({ checkoutId: CHECKOUT_ID })
   })
 
   it("goes to Polar's checkout page when the checkout cannot open over the page", async () => {

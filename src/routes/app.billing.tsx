@@ -7,25 +7,20 @@ import { useTranslations } from "use-intl/react"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
-import { checkoutSearchSchema } from "~/src/modules/order/order.zod"
 import { currentOrdersQuery } from "~/src/modules/order/use-cases/get-current-orders"
 import { currentSubscriptionsQuery } from "~/src/modules/subscription/use-cases/get-current-subscriptions"
 
-import { onlyDeclaredSearch } from "~/src/lib/search-params"
 import { pageHead } from "~/src/lib/seo"
 
 import { BillingOrders } from "~/src/presentation/components/custom/billing/billing-orders"
-import { AppBillingPending, BillingHistoryPending, ConfirmationPending } from "~/src/presentation/components/custom/billing/billing-pending"
+import { AppBillingPending, BillingHistoryPending } from "~/src/presentation/components/custom/billing/billing-pending"
 import { BillingSubscriptions } from "~/src/presentation/components/custom/billing/billing-subscriptions"
-import { CheckoutConfirmation } from "~/src/presentation/components/custom/billing/checkout-confirmation"
 import { ManageBillingButton } from "~/src/presentation/components/custom/billing/manage-billing-button"
 
 import { ROUTES } from "~/src/routes"
 
 const BillingPage = (): JSX.Element => {
   const t = useTranslations("pages.billing")
-
-  const { checkoutId } = Route.useSearch()
 
   return (
     <div className="flex w-full flex-col gap-8 pb-8">
@@ -38,11 +33,6 @@ const BillingPage = (): JSX.Element => {
           <ManageBillingButton />
         </Suspense>
       </header>
-      {checkoutId !== undefined && (
-        <Suspense fallback={<ConfirmationPending />}>
-          <CheckoutConfirmation checkoutId={checkoutId} />
-        </Suspense>
-      )}
       <Suspense fallback={<BillingHistoryPending />}>
         <BillingSubscriptions />
         <BillingOrders />
@@ -54,7 +44,6 @@ const BillingPage = (): JSX.Element => {
 const NAMESPACE = "pages.billing"
 
 export const Route = createFileRoute("/app/billing")({
-  validateSearch: checkoutSearchSchema,
   component: BillingPage,
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
@@ -68,6 +57,5 @@ export const Route = createFileRoute("/app/billing")({
   },
   head: pageHead(ROUTES.APP.BILLING),
   pendingComponent: AppBillingPending,
-  search: { middlewares: [onlyDeclaredSearch(checkoutSearchSchema)] },
   staticData: { namespaces: [NAMESPACE] },
 })

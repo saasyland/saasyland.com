@@ -44,21 +44,5 @@
       "paused": "Pausada",
       "trial_ended": "Período de teste encerrado"
     }
-  },
-  "confirmation": {
-    "confirming": {
-      "title": "Pagamento recebido",
-      "body": "A Polar está confirmando seu pedido. Leva alguns segundos, e a página se atualiza sozinha."
-    },
-    "confirmed": {
-      "title": "Obrigado pelo seu pedido",
-      "body": "A Polar confirmou seu pagamento. Seu pedido está na lista abaixo."
-    },
-    "delayed": {
-      "title": "A confirmação está demorando mais que o normal",
-      "body": "A Polar ainda não nos confirmou o seu pagamento. Normalmente leva segundos, então verifique de novo em um minuto. Se o pedido ainda não tiver aparecido, escreva para <mail>{email}</mail> com a referência do pagamento abaixo.",
-      "reference": "Referência do pagamento:",
-      "retry": "Verificar de novo"
-    }
   }
 }

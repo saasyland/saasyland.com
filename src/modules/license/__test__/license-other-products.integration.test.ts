@@ -5,9 +5,10 @@ import { eq } from "drizzle-orm"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { type PolarCatalogue, type PolarProduct, signedPolarWebhook } from "~/src/platform/testing/lib/polar"
-import { executeMutation, executeQuery } from "~/src/platform/testing/lib/query"
+import { executeQuery } from "~/src/platform/testing/lib/query"
 import { TEST_APP_URL } from "~/src/platform/testing/lib/test-request"
 import {
+  createPolarOrder,
   grantPolarLicenseKey,
   payPolarCheckout,
   polarLicenseKeyOf,
@@ -24,13 +25,12 @@ import { POLAR_ORDER_STATUS, POLAR_WEBHOOK_EVENT } from "~/src/integrations/pola
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
-import { type Buyer, RETURN_PATH, actAs, startCheckout } from "~/src/modules/license/__test__/fixtures/checkout"
+import { type Buyer, actAs, startCheckout } from "~/src/modules/license/__test__/fixtures/checkout"
 import { LICENSE_TEST_PRICES } from "~/src/modules/license/__test__/fixtures/polar-product"
 import { LICENSE_CHECKOUT_FIELD, LICENSE_TIER, LICENSE_WEBHOOK_EVENTS } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
 import { upgradePriceQuery } from "~/src/modules/license/use-cases/get-upgrade-price"
 import { currentOrdersQuery } from "~/src/modules/order/use-cases/get-current-orders"
-import { startCheckoutMutation } from "~/src/modules/order/use-cases/start-checkout"
 
 import { ROUTES } from "~/src/routes"
 
@@ -67,16 +67,7 @@ const buyLicense = async () => {
   return { buyer, grant }
 }
 
-const buyStarterKit = async (buyer: Buyer): Promise<models.Order> => {
-  actAs(buyer)
-  const { checkoutId } = await executeMutation(startCheckoutMutation, {
-    locale: "en-US",
-    productId: STARTER_KIT.id,
-    returnPath: RETURN_PATH,
-    successPath: ROUTES.APP.BILLING,
-  })
-  return payPolarCheckout(checkoutId)
-}
+const buyStarterKit = (buyer: Buyer): models.Order => createPolarOrder({ externalCustomerId: buyer.userId, productId: STARTER_KIT.id })
 
 const deliverEveryEventOf = async (paid: models.Order): Promise<number[]> => {
   const grant = grantPolarLicenseKey(paid)
@@ -113,7 +104,7 @@ describe("orders for other Polar products", () => {
     const emails = getSentEmails()
     const consoleError = vi.spyOn(console, "error")
 
-    const paid = await buyStarterKit(buyer)
+    const paid = buyStarterKit(buyer)
 
     expect(await deliverEveryEventOf(paid)).toStrictEqual(EVERY_EVENT_ACKNOWLEDGED)
     expect(await licencesOf(buyer)).toStrictEqual(licences)
@@ -132,7 +123,7 @@ describe("orders for other Polar products", () => {
     const emails = getSentEmails()
     const consoleError = vi.spyOn(console, "error")
 
-    const paid = await buyStarterKit(buyer)
+    const paid = buyStarterKit(buyer)
 
     expect(await deliverEveryEventOf(paid)).toStrictEqual(EVERY_EVENT_ACKNOWLEDGED)
     expect(await licencesOf(buyer)).toStrictEqual([])

@@ -13,13 +13,20 @@ import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
 import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.utils"
 import { ORDER_CHECKOUT_METADATA } from "~/src/modules/order/order.constants"
-import type { Order } from "~/src/modules/order/order.types"
 import type { User } from "~/src/modules/user/user.types"
 
 import { countCheckoutStart } from "~/src/lib/checkout-counter"
 import { trustedRequestOrigin } from "~/src/lib/request-origin"
 
-export type CheckoutTerms = Pick<models.CheckoutCreate, "allow_discount_codes" | "metadata" | "prices">
+export type CheckoutTerms = Required<Pick<models.CheckoutCreate, "allow_discount_codes" | "metadata">> &
+  Pick<models.CheckoutCreate, "prices">
+
+export interface CheckoutRequest {
+  readonly locale: SupportedLocale
+  readonly productId: string
+  readonly returnPath: string
+  readonly successPath: string
+}
 
 interface CheckoutContext {
   readonly auth: { readonly user: Pick<User["select"], "email" | "id" | "name"> }
@@ -48,13 +55,12 @@ const successUrl = (origin: string, locale: SupportedLocale, successPath: string
 
 export const createCheckout = async (
   { auth: { user }, requestHeaders }: CheckoutContext,
-  { locale, productId, returnPath, successPath }: Order["startCheckout"],
-  terms: CheckoutTerms = {},
+  { locale, productId, returnPath, successPath }: CheckoutRequest,
+  terms: CheckoutTerms,
 ): Promise<StartedCheckout> => {
   const request = getRequest()
   const origin = trustedRequestOrigin(request)
   const { id, url } = await polar.checkouts.create({
-    allow_discount_codes: true,
     customer_email: user.email,
     customer_ip_address: getIP(requestHeaders, auth.options),
     customer_name: user.name,

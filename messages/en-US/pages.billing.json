@@ -44,21 +44,5 @@
       "paused": "Paused",
       "trial_ended": "Trial ended"
     }
-  },
-  "confirmation": {
-    "confirming": {
-      "title": "Payment received",
-      "body": "Polar is confirming your order. This takes a few seconds, and the page updates by itself."
-    },
-    "confirmed": {
-      "title": "Thank you for your order",
-      "body": "Polar has confirmed your payment. Your order is in the list below."
-    },
-    "delayed": {
-      "title": "Confirmation is taking longer than usual",
-      "body": "Polar has not confirmed your payment to us yet. That normally takes seconds, so check again in a minute. If your order still has not appeared, email <mail>{email}</mail> with the checkout reference below.",
-      "reference": "Checkout reference:",
-      "retry": "Check again"
-    }
   }
 }

@@ -1,6 +1,5 @@
 import * as zod from "zod"
 
-import { callbackPathSchema } from "~/src/integrations/better-auth/auth.zod"
 import { POLAR_REFUND_REASON } from "~/src/integrations/polar/polar.constants"
 
 import { COUNTRY_CODES } from "~/src/modules/_core/constants/country"
@@ -14,7 +13,7 @@ import {
 } from "~/src/modules/_core/utils/pagination"
 import { searchSchema } from "~/src/modules/_core/utils/search"
 import { timeRangeSchema } from "~/src/modules/_core/utils/time-series"
-import { countryCodeField, dateRangeField, idField, localeField, numberRangeField } from "~/src/modules/_core/utils/zod-fields"
+import { countryCodeField, dateRangeField, idField, numberRangeField } from "~/src/modules/_core/utils/zod-fields"
 import {
   CUSTOMER_SORT_COLUMNS,
   ORDER_REFUND_COMMENT_MAX_LENGTH,
@@ -22,8 +21,6 @@ import {
   ORDER_SORT_COLUMNS,
   ORDER_STATUSES,
 } from "~/src/modules/order/order.constants"
-
-import { searchParam } from "~/src/lib/search-params"
 
 const orderFilters = zod.object({
   country: zod.array(countryCodeField).max(COUNTRY_CODES.length).optional(),
@@ -76,13 +73,6 @@ const refundOrder = zod.object({
   reason: zod.enum(POLAR_REFUND_REASON),
 })
 
-const startCheckout = zod.object({
-  locale: localeField,
-  productId: zod.uuid(),
-  returnPath: callbackPathSchema,
-  successPath: callbackPathSchema,
-})
-
 export const orderZodSchemas = {
   getChurn,
   getCurrentOrderInvoice,
@@ -94,11 +84,6 @@ export const orderZodSchemas = {
   getUserOrders,
   refundOrder,
   searchOrders,
-  startCheckout,
 }
 
 export const startedCheckoutSchema = zod.object({ checkoutId: zod.string(), url: zod.string() })
-
-export const checkoutSearchSchema = zod.object({
-  checkoutId: searchParam(zod.uuid()),
-})

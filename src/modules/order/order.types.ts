@@ -48,5 +48,4 @@ export interface Order {
   getUserOrders: zod.input<typeof orderZodSchemas.getUserOrders>
   refundOrder: zod.input<typeof orderZodSchemas.refundOrder>
   searchOrders: zod.input<typeof orderZodSchemas.searchOrders>
-  startCheckout: zod.input<typeof orderZodSchemas.startCheckout>
 }

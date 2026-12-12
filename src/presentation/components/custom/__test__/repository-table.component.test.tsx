@@ -1,6 +1,6 @@
-import type { ReactNode } from "react"
+import { type ReactNode, Suspense } from "react"
 
-import { cleanup, render, screen, within } from "@testing-library/react"
+import { act, cleanup, render, screen, within } from "@testing-library/react"
 import { type Messages, createTranslator } from "use-intl"
 import { IntlProvider } from "use-intl/react"
 import { describe, expect, it } from "vite-plus/test"
@@ -21,12 +21,18 @@ import { RepositoryTable } from "~/src/presentation/components/custom/repository
 import { FLOW_FEATURE, FLOW_STATUS } from "~/e2e/data/flows"
 import { FLOWS } from "~/scripts/check-flows"
 
-const renderTranslated = (locale: SupportedLocale, children: ReactNode) =>
-  render(
-    <IntlProvider locale={locale} messages={getTestMessages(locale)} timeZone="UTC">
-      {children}
-    </IntlProvider>,
-  )
+const LAZY_TABLE_MODULES = Promise.all([import("virtual:repository-tables/flows"), import("virtual:repository-tables/glossary")])
+
+const renderTranslated = async (locale: SupportedLocale, children: ReactNode) => {
+  await act(async () => {
+    render(
+      <IntlProvider locale={locale} messages={getTestMessages(locale)} timeZone="UTC">
+        <Suspense>{children}</Suspense>
+      </IntlProvider>,
+    )
+    await LAZY_TABLE_MODULES
+  })
+}
 
 const translator = (locale: SupportedLocale) => createTranslator<Messages>({ locale, messages: getTestMessages(locale) })
 
@@ -51,9 +57,9 @@ const captionOf = (flowId: string): string | null | undefined =>
     ?.querySelector("caption")?.textContent
 
 describe("the flow inventory", () => {
-  it("counts every feature's flows by status, formatted for the page locale", () => {
+  it("counts every feature's flows by status, formatted for the page locale", async () => {
     const t = translator("pl-PL")
-    renderTranslated(
+    await renderTranslated(
       "pl-PL",
       <RepositoryTable columns={["Obszar", "Przepływy", "Pokryte", "Brakujące", "Do zbudowania"]} name="flowFeatureTable" />,
     )
@@ -74,8 +80,8 @@ describe("the flow inventory", () => {
     )
   })
 
-  it("lists each covered flow under its feature with the spec and title of every test that proves it, one test a line", () => {
-    renderTranslated("en-US", <RepositoryTable columns={["Flow", "Outcome", "Tests"]} grouped name="coveredFlowTable" />)
+  it("lists each covered flow under its feature with the spec and title of every test that proves it, one test a line", async () => {
+    await renderTranslated("en-US", <RepositoryTable columns={["Flow", "Outcome", "Tests"]} grouped name="coveredFlowTable" />)
 
     const rows = groupedRows()
     expect(rows).toHaveLength(FLOWS.filter(({ status }) => status === FLOW_STATUS.COVERED).length)
@@ -91,8 +97,8 @@ describe("the flow inventory", () => {
     expect(captionOf("admin-impersonate")).toBe(translator("en-US")(`flow-features.${FLOW_FEATURE.ADMIN_USERS}`))
   })
 
-  it("lists each missing flow under its feature with what is missing and the tests or journey step that do part of it", () => {
-    renderTranslated(
+  it("lists each missing flow under its feature with what is missing and the tests or journey step that do part of it", async () => {
+    await renderTranslated(
       "en-US",
       <RepositoryTable columns={["Flow", "Outcome", "Missing", "Partly done by"]} grouped name="missingFlowTable" />,
     )
@@ -109,16 +115,16 @@ describe("the flow inventory", () => {
     expect(captionOf("cli-init-project")).toBe(translator("en-US")(`flow-features.${FLOW_FEATURE.CLI_API}`))
   })
 
-  it("lists each flow still to build under its feature with the reason it cannot be tested yet", () => {
-    renderTranslated("en-US", <RepositoryTable columns={["Flow", "Outcome", "Why"]} grouped name="toBuildFlowTable" />)
+  it("lists each flow still to build under its feature with the reason it cannot be tested yet", async () => {
+    await renderTranslated("en-US", <RepositoryTable columns={["Flow", "Outcome", "Why"]} grouped name="toBuildFlowTable" />)
 
     const rows = groupedRows()
     expect(rows).toHaveLength(FLOWS.filter(({ status }) => status === FLOW_STATUS.TO_BUILD).length)
     expect(rows.map((row) => statusOf(row))).toEqual(rows.map(() => FLOW_STATUS.TO_BUILD))
   })
 
-  it("sets an identifier in code that never wraps, a value of several words in code that wraps between them, and prose and tests as plain text", () => {
-    renderTranslated("en-US", <RepositoryTable columns={["Flow", "Outcome", "Tests"]} grouped name="coveredFlowTable" />)
+  it("sets an identifier in code that never wraps, a value of several words in code that wraps between them, and prose and tests as plain text", async () => {
+    await renderTranslated("en-US", <RepositoryTable columns={["Flow", "Outcome", "Tests"]} grouped name="coveredFlowTable" />)
 
     const [id, outcome, tests] = within(screen.getByRole("row", { name: /^admin-impersonate /u })).getAllByRole("cell")
     expect(id?.querySelector("code")).toHaveClass("whitespace-nowrap")
@@ -126,7 +132,7 @@ describe("the flow inventory", () => {
     expect(tests?.querySelector("code")).toBeNull()
     cleanup()
 
-    renderTranslated("en-US", <RepositoryTable columns={["English", "Polish", "Never"]} name="polishTerms" />)
+    await renderTranslated("en-US", <RepositoryTable columns={["English", "Polish", "Never"]} name="polishTerms" />)
     expect(screen.getByText("admin console")).not.toHaveClass("whitespace-nowrap")
   })
 
@@ -135,9 +141,9 @@ describe("the flow inventory", () => {
     { columns: ["Przepływ", "Dlaczego"], name: "toBuildFlowGaps", status: FLOW_STATUS.TO_BUILD },
   ] as const)(
     "groups the $name of the roadmap by feature, one captioned table per feature with each flow's outcome and reason",
-    ({ columns, name, status }) => {
+    async ({ columns, name, status }) => {
       const t = translator("pl-PL")
-      renderTranslated("pl-PL", <RepositoryTable columns={columns} grouped name={name} />)
+      await renderTranslated("pl-PL", <RepositoryTable columns={columns} grouped name={name} />)
 
       const flows = FLOWS.filter((flow) => flow.status === status)
       const features = Object.values(FLOW_FEATURE).filter((feature) => flows.some((flow) => flow.feature === feature))
@@ -165,9 +171,9 @@ describe("the flow inventory", () => {
 describe("the roadmap tables", () => {
   it.each(["en-US", "pl-PL"] as const)(
     "lists every tier's features in %s, available first and then arriving, as its pricing card does",
-    (locale) => {
+    async (locale) => {
       const t = translator(locale)
-      renderTranslated(locale, <RepositoryTable columns={["Tier", "Feature", "Status"]} name="tierFeatures" />)
+      await renderTranslated(locale, <RepositoryTable columns={["Tier", "Feature", "Status"]} name="tierFeatures" />)
 
       const rows = tableRows().slice(1)
       expect(rows).toHaveLength(Object.values(TIER_FEATURES).flat().length)

@@ -30,8 +30,10 @@ import { readBucketNames } from "./wrangler-config.ts"
 
 const FACTS_MODULE_ID = "virtual:repository-facts"
 const TABLES_MODULE_ID = "virtual:repository-tables"
+const GLOSSARY_TABLES_MODULE_ID = "virtual:repository-tables/glossary"
+const FLOW_TABLES_MODULE_ID = "virtual:repository-tables/flows"
 const RESOLVED = "\0"
-const VIRTUAL_MODULES = [FACTS_MODULE_ID, TABLES_MODULE_ID]
+const VIRTUAL_MODULES = [FACTS_MODULE_ID, TABLES_MODULE_ID, GLOSSARY_TABLES_MODULE_ID, FLOW_TABLES_MODULE_ID]
 const MODULE_IDS = VIRTUAL_MODULES.map((id) => exactRegex(id))
 const RESOLVED_MODULE_IDS = VIRTUAL_MODULES.map((id) => exactRegex(`${RESOLVED}${id}`))
 const E2E_FULL_WORKFLOW = ".github/workflows/e2e-full.yml"
@@ -439,6 +441,15 @@ export const collectGlossaryTables = async () => {
 
 export type GlossaryTables = Awaited<ReturnType<typeof collectGlossaryTables>>["glossaryTables"]
 
+const glossaryTablesModule = async (): Promise<string> => {
+  const { glossaryTables, polishContextTerms } = await collectGlossaryTables()
+
+  return [
+    `export const glossaryTables = ${JSON.stringify(glossaryTables)}`,
+    `export const polishContextTerms = ${JSON.stringify(polishContextTerms)}`,
+  ].join("\n")
+}
+
 export const repositoryFacts = (): Plugin => {
   const sources = new Map<string, () => Promise<string>>()
 
@@ -451,22 +462,16 @@ export const repositoryFacts = (): Plugin => {
           `export const commitEmojis = ${JSON.stringify(COMMIT_EMOJIS)}`,
           `export const cliApiTables = ${JSON.stringify(await collectCliApiTables())}`,
           `export const seededAccounts = ${JSON.stringify(collectSeededAccounts())}`,
-          `export const flowTables = ${JSON.stringify(collectFlowTables())}`,
           `export const coverageScope = ${JSON.stringify(collectCoverageScope(config))}`,
           `export const moduleTables = ${JSON.stringify(collectModuleTables())}`,
           `export const testViewports = ${JSON.stringify(collectTestViewports())}`,
-        ]
-        const loadTables = async () => {
-          const { glossaryTables, polishContextTerms } = await collectGlossaryTables()
-
-          return [
-            ...tables,
-            `export const glossaryTables = ${JSON.stringify(glossaryTables)}`,
-            `export const polishContextTerms = ${JSON.stringify(polishContextTerms)}`,
-          ].join("\n")
-        }
+        ].join("\n")
         sources.set(`${RESOLVED}${FACTS_MODULE_ID}`, () => facts)
-        sources.set(`${RESOLVED}${TABLES_MODULE_ID}`, loadTables)
+        sources.set(`${RESOLVED}${TABLES_MODULE_ID}`, () => Promise.resolve(tables))
+        sources.set(`${RESOLVED}${GLOSSARY_TABLES_MODULE_ID}`, glossaryTablesModule)
+        sources.set(`${RESOLVED}${FLOW_TABLES_MODULE_ID}`, () =>
+          Promise.resolve(`export const flowTables = ${JSON.stringify(collectFlowTables())}`),
+        )
       },
       order: "pre",
     },

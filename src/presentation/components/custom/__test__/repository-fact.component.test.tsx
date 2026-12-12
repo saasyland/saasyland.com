@@ -1,7 +1,7 @@
-import type { ReactNode } from "react"
+import { type ReactNode, Suspense } from "react"
 
 import { API_BASE_PATH, API_ENDPOINT, API_ERROR_STATUS, API_LIMIT, RATE_LIMIT } from "@saasyland/stack/api"
-import { render, screen } from "@testing-library/react"
+import { act, render, screen } from "@testing-library/react"
 import { adminAc } from "better-auth/plugins/admin/access"
 import { IntlProvider } from "use-intl/react"
 import { describe, expect, it } from "vite-plus/test"
@@ -40,6 +40,7 @@ import { LIVE_SITE_CHECKS, LIVE_SITE_CHECK_RETRY_DELAYS_MS, LIVE_SITE_CHECK_RETR
 import { MILLISECONDS_PER_HOUR, MILLISECONDS_PER_MINUTE, MILLISECONDS_PER_SECOND, SECONDS_PER_HOUR } from "~/src/lib/duration"
 import { FORMS_OF_ADDRESS } from "~/src/lib/forms-of-address"
 import { STAR_COUNT_FETCH_TIMEOUT_MS, STAR_COUNT_REFRESH_AFTER_MS } from "~/src/lib/github"
+import { POLISH_GLOSSARY } from "~/src/lib/glossary-terms"
 import { IDLE_FALLBACK_DELAY_MS, PRELOAD_INTERACTION_EVENTS } from "~/src/lib/interaction-preload"
 import { MISSING_FILE_RECOVERY } from "~/src/lib/missing-file-recovery"
 import { NO_BREAK_SPACES } from "~/src/lib/no-break-spaces"
@@ -66,6 +67,22 @@ const inUnit = (unit: string, value: number): string =>
 const englishList = (words: readonly string[]): string => new Intl.ListFormat("en-US").format(words)
 
 const listItems = (): (string | null)[] => screen.getAllByRole("listitem").map((item) => item.textContent)
+
+describe("RepositoryFact of a table loaded on demand", () => {
+  it("prints a list fact that lives in a table loaded on demand, the Polish words checked only in context, once its table has loaded", async () => {
+    await act(async () => {
+      renderInLocale(
+        "en-US",
+        <Suspense>
+          <RepositoryFact name="polishContextTerms" />
+        </Suspense>,
+      )
+      await import("virtual:repository-tables/glossary")
+    })
+
+    expect(screen.getByTestId("fact")).toHaveTextContent(englishList(POLISH_GLOSSARY.contextTerms))
+  })
+})
 
 describe("RepositoryFact", () => {
   it.each(["en-US", "de-DE"] as const)("prints a measured repository count formatted for %s", (locale) => {

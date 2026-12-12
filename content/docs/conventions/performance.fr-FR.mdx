@@ -283,7 +283,7 @@ Une frontière `Suspense` autour du contenu du menu, pour que React l’hydrate 
 
 Sous `xl`, une page de la documentation liste ses titres en haut de l’article dans l’`InlineTOC` de Fumadocs, et sous `lg` un article du blog fait de même. `InlineTOC` était un `Collapsible` de Base UI : React attachait le clic de son `<button>` pendant l’hydratation de la page, et son panneau ne rendait les liens que tant qu’il était ouvert. L’ouverture animait sa `height`, que le navigateur remet en page sur le thread principal à chaque image.
 
-`patches/@fumadocs%2Fbase-ui@16.20.1.patch` rend `InlineTOC` comme un `<details>` avec un `<summary>`, avec les classes qu’il avait ([Dépendances](/docs/conventions/dependencies)) :
+`patches/@fumadocs%2Fbase-ui@16.20.4.patch` rend `InlineTOC` comme un `<details>` avec un `<summary>`, avec les classes qu’il avait ([Dépendances](/docs/conventions/dependencies)) :
 
 - Le navigateur l’ouvre et le ferme dans la tâche de l’appui lui-même, avant qu’un script ait tourné et sans React. React l’hydrate sans posséder son état `open`, si bien qu’une liste ouverte avant l’hydratation reste ouverte.
 - Ses liens sont dans le HTML et mènent donc à leurs titres sans JavaScript.
@@ -561,7 +561,7 @@ Le navigateur évalue le script d’entrée et chaque module qu’il importe en 
 
 - `src/lib/seo.ts` construisait l’`Intl.Segmenter` avec lequel `snippetColumns` compte les caractères d’un titre. `snippetColumns` le crée maintenant à chaque appel, ce qui coûte environ 5 µs.
 - `src/integrations/use-intl/i18n.paths.ts` listait la langue de chaque locale avec `Intl.Locale` pour `canonicalizePathname`, que seul le Worker appelle. `canonicalizePathname` lit maintenant la langue d’une locale pendant qu’il cherche la locale.
-- `useDefaultLocale` de React Aria lisait la locale du navigateur pendant le chargement de son module. `patches/react-aria@3.53.1.patch` la lit la première fois qu’un composant la demande ([Dépendances](/docs/conventions/dependencies#when-the-bug-is-upstream)).
+- `useDefaultLocale` de React Aria lisait la locale du navigateur pendant le chargement de son module. `patches/react-aria@3.54.0.patch` la lit la première fois qu’un composant la demande ([Dépendances](/docs/conventions/dependencies#when-the-bug-is-upstream)).
 - `react-aria` et `react-stately` dépendent de `@internationalized/number` `^3.6.9`, et le lockfile installait encore une copie de la 3.6.9 pour chacun, dont le `NumberFormatter` testait `Intl.NumberFormat` en allemand au chargement. La version 3.6.10, dont le site dépend déjà, ne le teste plus, et le lockfile n’installe plus qu’elle.
 
 Le premier objet `Intl` est maintenant créé plus tard, par le head de la page ou pendant l’hydratation par React, dans des tâches qui étaient courtes. `src/lib/__test__/module-scope-intl.test.ts` charge `seo.ts`, `i18n.paths.ts` et `react-aria-components` et échoue dès que l’un d’eux touche `Intl` pendant son chargement.
@@ -763,7 +763,7 @@ Elles venaient de la navigation de la documentation, qu'un téléphone n'affiche
 - Un téléphone hydratait la barre latérale des grands écrans que le CSS y masque. La barre latérale faisait défiler son lien courant jusqu'à le rendre visible, et sa zone de défilement Base UI se mesurait dans une microtâche à son montage, si bien que le navigateur calculait la mise en page dans les tâches qui l'hydrataient.
 - Dès que la requête correspondait, Fumadocs construisait le menu fermé avec tous les liens de l'arbre des pages, invisible mais mis en page, et jouait son animation de fermeture, si bien que le navigateur recalculait la mise en page à chaque image pendant 250 ms.
 
-`patches/@fumadocs%2Fbase-ui@16.20.1.patch` ne construit le menu que tant qu'il est ouvert ou en train de se fermer et ne fait défiler une barre latérale jusqu'à son lien courant que si la requête l'affiche, et `patches/@base-ui%2Freact@1.9.0.patch` laisse la première mesure d'une zone de défilement à son `ResizeObserver`, qui signale une taille après la mise en page du navigateur et seulement une fois que la zone en a une ([Dépendances](/docs/conventions/dependencies)). Sur un téléphone, plus rien n'oblige le navigateur à calculer la mise en page d'une page de la documentation pendant son hydratation ; sur un grand écran, la barre latérale défile jusqu'à son lien courant comme avant.
+`patches/@fumadocs%2Fbase-ui@16.20.4.patch` ne construit le menu que tant qu'il est ouvert ou en train de se fermer et ne fait défiler une barre latérale jusqu'à son lien courant que si la requête l'affiche, et `patches/@base-ui%2Freact@1.9.0.patch` laisse la première mesure d'une zone de défilement à son `ResizeObserver`, qui signale une taille après la mise en page du navigateur et seulement une fois que la zone en a une ([Dépendances](/docs/conventions/dependencies)). Sur un téléphone, plus rien n'oblige le navigateur à calculer la mise en page d'une page de la documentation pendant son hydratation ; sur un grand écran, la barre latérale défile jusqu'à son lien courant comme avant.
 
 Lighthouse 13 avec le préréglage mobile sur des builds `bun run build:test` derrière un proxy HTTP/2 avec Brotli, cinq exécutions alternées par page et par build, médianes. La colonne de la mise en page est la moyenne pondérée décrite plus haut, calculée à partir du Speed Index de chaque rapport et du Speed Index de ses images enregistrées :
 

@@ -46,7 +46,7 @@ O `saasyland.json` do projeto registra a versão, as suas respostas e o SHA-256 
 
 O README do projeto guia você pela primeira instalação: `bun install` escreve o lockfile, e os scripts que ele indica geram, antes do seu primeiro commit, os arquivos que entram no commit junto com o código, como a árvore de rotas e as migrações do banco de dados. O site de documentação do projeto, em `/docs`, vai dessa instalação até o primeiro deploy.
 
-O projeto leva os patches de dependências de que o stack dele precisa, como este site, por exemplo os do TanStack Router e o de `framer-motion`, cada um em `patches/` e `patchedDependencies` com o pacote fixado na versão do patch, e o `bun install` os aplica. [Dependências](/docs/conventions/dependencies#when-the-bug-is-upstream) diz o que cada um corrige, em que difere do deste site e quando será removido.
+O projeto leva os patches de dependências de que o stack dele precisa, por exemplo os do TanStack Router, que este site também leva, cada um em `patches/` e `patchedDependencies` com o pacote fixado na versão do patch, e o `bun install` os aplica. [Dependências](/docs/conventions/dependencies#when-the-bug-is-upstream) diz o que cada um corrige, em que difere do deste site e quando será removido.
 
 ## Máquinas
 

@@ -8,7 +8,7 @@ import { getRouter } from "~/src/router"
 
 const loadDocsIndex = vi.hoisted(() =>
   vi.fn((locale: string) =>
-    Promise.resolve({ pages: {}, tree: { $fumadocs_loader: "page-tree", data: { children: [], name: `Docs ${locale}` } } }),
+    Promise.resolve({ pages: {}, tree: { $fumadocs_loader: "page-tree", data: JSON.stringify({ children: [], name: `Docs ${locale}` }) } }),
   ),
 )
 
@@ -29,6 +29,6 @@ it.each([
   const router = await loadDocs(path)
   expect(loadDocsIndex).toHaveBeenCalledWith(locale)
   expect(router.state.matches.find((match) => match.routeId === DocsRoute.id)?.loaderData).toStrictEqual({
-    tree: { $fumadocs_loader: "page-tree", data: { children: [], name: `Docs ${locale}` } },
+    tree: { $fumadocs_loader: "page-tree", data: JSON.stringify({ children: [], name: `Docs ${locale}` }) },
   })
 })

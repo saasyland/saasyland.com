@@ -283,7 +283,7 @@ Eine `Suspense`-Grenze um den Inhalt des Menüs, damit React ihn für sich hydri
 
 Unterhalb von `xl` listet eine Docs-Seite ihre Überschriften oben im Artikel im `InlineTOC` von Fumadocs auf, und unterhalb von `lg` tut ein Blogbeitrag dasselbe. `InlineTOC` war ein `Collapsible` von Base UI: React hängte den Klick seines `<button>` erst während der Hydration der Seite an, und sein Panel renderte die Links nur, solange es offen war. Das Öffnen animierte seine `height`, die der Browser in jedem Frame auf dem Main Thread neu layoutet.
 
-`patches/@fumadocs%2Fbase-ui@16.20.1.patch` rendert `InlineTOC` als `<details>` mit einem `<summary>`, mit den Klassen, die es hatte ([Abhängigkeiten](/docs/conventions/dependencies)):
+`patches/@fumadocs%2Fbase-ui@16.20.4.patch` rendert `InlineTOC` als `<details>` mit einem `<summary>`, mit den Klassen, die es hatte ([Abhängigkeiten](/docs/conventions/dependencies)):
 
 - Der Browser öffnet und schließt es in der Aufgabe des Drucks selbst, bevor ein Skript gelaufen ist, und ohne React. React hydriert es, ohne seinen Zustand `open` zu besitzen, deshalb bleibt eine Liste offen, die vor der Hydration geöffnet wurde.
 - Seine Links stehen im HTML und führen daher auch ohne JavaScript zu ihren Überschriften.
@@ -561,7 +561,7 @@ Der Browser wertet das Einstiegsskript und jedes Modul, das es importiert, in ei
 
 - `src/lib/seo.ts` baute den `Intl.Segmenter`, mit dem `snippetColumns` die Zeichen eines Titels zählt. `snippetColumns` erzeugt ihn jetzt beim Aufruf, was etwa 5 µs kostet.
 - `src/integrations/use-intl/i18n.paths.ts` listete die Sprache jedes Locales mit `Intl.Locale` für `canonicalizePathname` auf, das nur der Worker aufruft. `canonicalizePathname` liest die Sprache eines Locales jetzt, während es das Locale sucht.
-- `useDefaultLocale` aus React Aria las das Locale des Browsers, während sein Modul lud. `patches/react-aria@3.53.1.patch` liest es, wenn eine Komponente zum ersten Mal danach fragt ([Abhängigkeiten](/docs/conventions/dependencies#when-the-bug-is-upstream)).
+- `useDefaultLocale` aus React Aria las das Locale des Browsers, während sein Modul lud. `patches/react-aria@3.54.0.patch` liest es, wenn eine Komponente zum ersten Mal danach fragt ([Abhängigkeiten](/docs/conventions/dependencies#when-the-bug-is-upstream)).
 - `react-aria` und `react-stately` hängen von `@internationalized/number` `^3.6.9` ab, und die Lockfile installierte für beide noch eine Kopie von 3.6.9, deren `NumberFormatter` beim Laden `Intl.NumberFormat` auf Deutsch prüfte. Version 3.6.10, von der die Website schon abhängt, prüft das nicht mehr, und die Lockfile installiert jetzt nur noch sie.
 
 Das erste `Intl`-Objekt entsteht jetzt später, im Head der Seite oder während React hydriert, in Tasks, die kurz waren. `src/lib/__test__/module-scope-intl.test.ts` lädt `seo.ts`, `i18n.paths.ts` und `react-aria-components` und schlägt fehl, wenn eines davon beim Laden `Intl` berührt.
@@ -763,7 +763,7 @@ Sie kamen von der Docs-Navigation, die ein Smartphone erst zeigt, wenn jemand si
 - Ein Smartphone hydrierte die Seitenleiste für breite Bildschirme, die CSS dort ausblendet. Die Seitenleiste scrollte ihren aktuellen Link ins Bild, und ihr Scrollbereich aus Base UI maß sich beim Einhängen in einem Microtask, sodass der Browser das Layout der Seite in den Tasks berechnete, die sie hydrierten.
 - Sobald die Abfrage zutraf, baute Fumadocs das geschlossene Menü mit jedem Link des Seitenbaums, unsichtbar, aber im Layout, und spielte seine Schließanimation ab, sodass der Browser das Layout der Seite 250 ms lang in jedem Frame neu berechnete.
 
-`patches/@fumadocs%2Fbase-ui@16.20.1.patch` baut das Menü nur, solange es offen ist oder sich schließt, und lässt eine Seitenleiste nur dann zu ihrem aktuellen Link scrollen, wenn die Abfrage sie zeigt, und `patches/@base-ui%2Freact@1.9.0.patch` überlässt die erste Messung eines Scrollbereichs seinem `ResizeObserver`, der eine Größe nach dem Layout des Browsers meldet und erst, wenn der Scrollbereich eine hat ([Abhängigkeiten](/docs/conventions/dependencies)). Auf einem Smartphone lässt nichts mehr den Browser das Layout einer Docs-Seite berechnen, während sie hydriert; auf einem breiten Bildschirm scrollt die Seitenleiste wie bisher zu ihrem aktuellen Link.
+`patches/@fumadocs%2Fbase-ui@16.20.4.patch` baut das Menü nur, solange es offen ist oder sich schließt, und lässt eine Seitenleiste nur dann zu ihrem aktuellen Link scrollen, wenn die Abfrage sie zeigt, und `patches/@base-ui%2Freact@1.9.0.patch` überlässt die erste Messung eines Scrollbereichs seinem `ResizeObserver`, der eine Größe nach dem Layout des Browsers meldet und erst, wenn der Scrollbereich eine hat ([Abhängigkeiten](/docs/conventions/dependencies)). Auf einem Smartphone lässt nichts mehr den Browser das Layout einer Docs-Seite berechnen, während sie hydriert; auf einem breiten Bildschirm scrollt die Seitenleiste wie bisher zu ihrem aktuellen Link.
 
 Lighthouse 13 in der mobilen Voreinstellung auf Builds aus `bun run build:test` hinter einem HTTP/2-Proxy mit Brotli, fünf abwechselnde Läufe pro Seite und Build, Mediane. Die Spalte zum Layout ist das oben beschriebene gewichtete Mittel, berechnet aus dem Speed Index jedes Berichts und dem Speed Index seiner aufgezeichneten Bilder:
 

@@ -1,5 +1,5 @@
 diff --git a/dist/esm/hydrateStart.js b/dist/esm/hydrateStart.js
-index a313a5217c2691e1811139fc55b263384672ecef..67a2657a520707f95d04c31ff71c2bcc05ebaec0 100644
+index 5eb5f72c565d9943dd8df8053852913306ee1b66..5f2e6cd034a84f48d5f5581d3ac0ae5ce233b1d1 100644
 --- a/dist/esm/hydrateStart.js
 +++ b/dist/esm/hydrateStart.js
 @@ -4,7 +4,8 @@ import { hydrateStart } from "@tanstack/start-client-core/client";
@@ -10,5 +10,5 @@ index a313a5217c2691e1811139fc55b263384672ecef..67a2657a520707f95d04c31ff71c2bcc
 +	const tsr = window.$_TSR;
 +	return hydrateStart().finally(() => tsr?.h());
  }
- //#endregion
  export { hydrateStart$1 as hydrateStart };
+ 

@@ -283,7 +283,7 @@ Granica `Suspense` wokół zawartości menu, żeby React hydratował ją osobno,
 
 Poniżej `xl` strona dokumentacji wypisuje swoje nagłówki na górze artykułu w `InlineTOC` z Fumadocs, a poniżej `lg` tak samo robi wpis na blogu. `InlineTOC` był komponentem `Collapsible` z Base UI: React podpinał kliknięcie jego `<button>` dopiero podczas hydratacji strony, a jego panel renderował linki tylko wtedy, gdy był otwarty. Otwarcie animowało jego `height`, przez co przeglądarka w każdej klatce przeliczała układ strony w głównym wątku.
 
-`patches/@fumadocs%2Fbase-ui@16.20.1.patch` renderuje `InlineTOC` jako `<details>` z `<summary>`, z klasami, które miał ([Zależności](/docs/conventions/dependencies)):
+`patches/@fumadocs%2Fbase-ui@16.20.4.patch` renderuje `InlineTOC` jako `<details>` z `<summary>`, z klasami, które miał ([Zależności](/docs/conventions/dependencies)):
 
 - Przeglądarka otwiera go i zamyka w zadaniu samego naciśnięcia, zanim wykona się jakikolwiek skrypt, i bez Reacta. React hydratuje go, nie przejmując jego stanu `open`, więc lista otwarta przed hydratacją pozostaje otwarta.
 - Jego linki są w HTML, więc prowadzą do swoich nagłówków bez JavaScriptu.
@@ -561,7 +561,7 @@ Przeglądarka wykonuje skrypt wejściowy i każdy importowany przez niego moduł
 
 - `src/lib/seo.ts` budował `Intl.Segmenter`, którym `snippetColumns` liczy znaki tytułu. `snippetColumns` tworzy go teraz przy każdym wywołaniu, co kosztuje około 5 µs.
 - `src/integrations/use-intl/i18n.paths.ts` zestawiał język każdego locale przez `Intl.Locale` na potrzeby `canonicalizePathname`, które wywołuje tylko Worker. `canonicalizePathname` odczytuje teraz język locale w trakcie jego wyszukiwania.
-- `useDefaultLocale` z React Aria odczytywał locale przeglądarki podczas wczytywania swojego modułu. `patches/react-aria@3.53.1.patch` odczytuje je wtedy, gdy komponent pierwszy raz o nie zapyta ([Zależności](/docs/conventions/dependencies#when-the-bug-is-upstream)).
+- `useDefaultLocale` z React Aria odczytywał locale przeglądarki podczas wczytywania swojego modułu. `patches/react-aria@3.54.0.patch` odczytuje je wtedy, gdy komponent pierwszy raz o nie zapyta ([Zależności](/docs/conventions/dependencies#when-the-bug-is-upstream)).
 - `react-aria` i `react-stately` zależą od `@internationalized/number` `^3.6.9`, a plik blokady instalował jeszcze dla każdego z nich kopię wersji 3.6.9, której `NumberFormatter` sprawdzał przy wczytywaniu `Intl.NumberFormat` dla języka niemieckiego. Wersja 3.6.10, od której strona już zależy, tego nie sprawdza, a plik blokady instaluje teraz tylko ją.
 
 Pierwszy obiekt `Intl` powstaje teraz później, w nagłówku strony albo podczas hydratacji przez Reacta, w zadaniach, które były krótkie. `src/lib/__test__/module-scope-intl.test.ts` wczytuje `seo.ts`, `i18n.paths.ts` i `react-aria-components` i kończy się błędem, gdy któryś z nich sięga po `Intl` podczas wczytywania.
@@ -763,7 +763,7 @@ Pochodziły z nawigacji dokumentacji, której telefon nie pokazuje, dopóki kto�
 - Telefon hydratował panel boczny dla szerokich ekranów, który CSS tam ukrywa. Panel przewijał się do bieżącego linku, a jego obszar przewijania z Base UI mierzył się w mikrozadaniu przy montowaniu, więc przeglądarka obliczała układ strony w zadaniach, które go hydratowały.
 - Gdy zapytanie zaczynało pasować, Fumadocs budował zamknięte menu ze wszystkimi linkami drzewa stron, niewidoczne, ale obecne w układzie, i odtwarzał jego animację zamykania, więc przeglądarka przez 250 ms w każdej klatce na nowo obliczała układ strony.
 
-`patches/@fumadocs%2Fbase-ui@16.20.1.patch` buduje menu tylko wtedy, gdy jest otwarte albo się zamyka, i przewija panel boczny do bieżącego linku tylko wtedy, gdy zapytanie go pokazuje, a `patches/@base-ui%2Freact@1.9.0.patch` zostawia pierwszy pomiar obszaru przewijania jego `ResizeObserver`, który zgłasza rozmiar po obliczeniu układu przez przeglądarkę i dopiero wtedy, gdy obszar ma rozmiar ([Zależności](/docs/conventions/dependencies)). Na telefonie nic już nie zmusza przeglądarki do obliczania układu strony dokumentacji podczas jej hydratacji; na szerokim ekranie panel boczny przewija się do bieżącego linku tak jak wcześniej.
+`patches/@fumadocs%2Fbase-ui@16.20.4.patch` buduje menu tylko wtedy, gdy jest otwarte albo się zamyka, i przewija panel boczny do bieżącego linku tylko wtedy, gdy zapytanie go pokazuje, a `patches/@base-ui%2Freact@1.9.0.patch` zostawia pierwszy pomiar obszaru przewijania jego `ResizeObserver`, który zgłasza rozmiar po obliczeniu układu przez przeglądarkę i dopiero wtedy, gdy obszar ma rozmiar ([Zależności](/docs/conventions/dependencies)). Na telefonie nic już nie zmusza przeglądarki do obliczania układu strony dokumentacji podczas jej hydratacji; na szerokim ekranie panel boczny przewija się do bieżącego linku tak jak wcześniej.
 
 Lighthouse 13 w ustawieniu mobilnym na buildach z `bun run build:test` za proxy HTTP/2 z Brotli, pięć przeplatanych przebiegów na stronę i build, mediany. Kolumna układu to opisana wyżej średnia ważona, wyliczona ze Speed Index każdego raportu i ze Speed Index jego nagranych klatek:
 

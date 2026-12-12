@@ -283,7 +283,7 @@ Un confine `Suspense` attorno al contenuto del menu, perché React lo idratasse 
 
 Sotto `xl` una pagina della documentazione elenca i suoi titoli in cima all’articolo nell’`InlineTOC` di Fumadocs, e sotto `lg` un articolo del blog fa lo stesso. `InlineTOC` era un `Collapsible` di Base UI: React collegava il clic del suo `<button>` durante l’idratazione della pagina, e il suo pannello renderizzava i link solo finché era aperto. L’apertura animava la sua `height`, che il browser rifà il layout sul main thread a ogni frame.
 
-`patches/@fumadocs%2Fbase-ui@16.20.1.patch` rende `InlineTOC` come un `<details>` con un `<summary>`, con le classi che aveva ([Dipendenze](/docs/conventions/dependencies)):
+`patches/@fumadocs%2Fbase-ui@16.20.4.patch` rende `InlineTOC` come un `<details>` con un `<summary>`, con le classi che aveva ([Dipendenze](/docs/conventions/dependencies)):
 
 - Il browser lo apre e lo chiude nel task della pressione stessa, prima che giri alcuno script e senza React. React lo idrata senza possedere il suo stato `open`, quindi una lista aperta prima dell’idratazione resta aperta.
 - I suoi link sono nell’HTML, quindi portano ai loro titoli senza JavaScript.
@@ -561,7 +561,7 @@ Il browser valuta lo script di ingresso e ogni modulo che importa in un unico ta
 
 - `src/lib/seo.ts` costruiva l’`Intl.Segmenter` con cui `snippetColumns` conta i caratteri di un titolo. `snippetColumns` ora lo crea quando viene eseguito, al costo di circa 5 µs.
 - `src/integrations/use-intl/i18n.paths.ts` elencava la lingua di ogni locale con `Intl.Locale` per `canonicalizePathname`, che chiama solo il Worker. `canonicalizePathname` ora legge la lingua di un locale mentre cerca il locale.
-- `useDefaultLocale` di React Aria leggeva il locale del browser mentre il suo modulo si caricava. `patches/react-aria@3.53.1.patch` lo legge la prima volta che un componente lo chiede ([Dipendenze](/docs/conventions/dependencies#when-the-bug-is-upstream)).
+- `useDefaultLocale` di React Aria leggeva il locale del browser mentre il suo modulo si caricava. `patches/react-aria@3.54.0.patch` lo legge la prima volta che un componente lo chiede ([Dipendenze](/docs/conventions/dependencies#when-the-bug-is-upstream)).
 - `react-aria` e `react-stately` dipendono da `@internationalized/number` `^3.6.9`, e il lockfile installava ancora una copia della 3.6.9 per ciascuno, il cui `NumberFormatter` provava `Intl.NumberFormat` in tedesco al caricamento. La versione 3.6.10, da cui il sito dipende già, non lo prova più, e il lockfile ora installa solo quella.
 
 Il primo oggetto `Intl` ora nasce più tardi, nell’head della pagina o mentre React idrata, in task che erano brevi. `src/lib/__test__/module-scope-intl.test.ts` carica `seo.ts`, `i18n.paths.ts` e `react-aria-components` e fallisce se uno di loro tocca `Intl` mentre si carica.
@@ -763,7 +763,7 @@ Venivano dalla navigazione della documentazione, che un telefono non mostra finc
 - Un telefono idratava la barra laterale per schermi larghi che il CSS lì nasconde. La barra laterale scorreva fino a mostrare il suo link corrente, e la sua area di scorrimento di Base UI si misurava in un microtask al montaggio, quindi il browser calcolava il layout della pagina dentro i task che la idratavano.
 - Appena la query corrispondeva, Fumadocs costruiva il menu chiuso con tutti i link dell'albero delle pagine, invisibile ma nel layout, e ne riproduceva l'animazione di chiusura, quindi il browser ricalcolava il layout della pagina a ogni frame per 250 ms.
 
-`patches/@fumadocs%2Fbase-ui@16.20.1.patch` costruisce il menu solo mentre è aperto o si sta chiudendo e fa scorrere una barra laterale fino al suo link corrente solo quando la query la mostra, e `patches/@base-ui%2Freact@1.9.0.patch` lascia la prima misurazione di un'area di scorrimento al suo `ResizeObserver`, che segnala una dimensione dopo il layout del browser e solo quando l'area di scorrimento ne ha una ([Dipendenze](/docs/conventions/dependencies)). Su un telefono, ormai nulla costringe il browser a calcolare il layout di una pagina della documentazione mentre si idrata; su uno schermo largo, la barra laterale scorre fino al suo link corrente come prima.
+`patches/@fumadocs%2Fbase-ui@16.20.4.patch` costruisce il menu solo mentre è aperto o si sta chiudendo e fa scorrere una barra laterale fino al suo link corrente solo quando la query la mostra, e `patches/@base-ui%2Freact@1.9.0.patch` lascia la prima misurazione di un'area di scorrimento al suo `ResizeObserver`, che segnala una dimensione dopo il layout del browser e solo quando l'area di scorrimento ne ha una ([Dipendenze](/docs/conventions/dependencies)). Su un telefono, ormai nulla costringe il browser a calcolare il layout di una pagina della documentazione mentre si idrata; su uno schermo largo, la barra laterale scorre fino al suo link corrente come prima.
 
 Lighthouse 13 con il preset mobile su build di `bun run build:test` dietro un proxy HTTP/2 con Brotli, cinque esecuzioni alternate per pagina e build, mediane. La colonna del layout è la media pesata descritta sopra, ricavata dallo Speed Index di ogni report e dallo Speed Index dei suoi frame registrati:
 

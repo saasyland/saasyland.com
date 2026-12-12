@@ -8,6 +8,8 @@ interface ElementSize {
 type ResizeReport = (entries: readonly { readonly contentRect: ElementSize }[]) => void
 
 export const reportElementSize = (contentRect: ElementSize): void => {
+  vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(contentRect.width)
+  vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(contentRect.height)
   vi.stubGlobal(
     "ResizeObserver",
     vi.fn(function resizeObserver(this: Pick<ResizeObserver, "disconnect" | "observe">, report: ResizeReport) {

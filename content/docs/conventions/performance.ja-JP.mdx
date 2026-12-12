@@ -283,7 +283,7 @@ React がメニューの中身を単独でハイドレートするよう `Suspen
 
 `xl` 未満では、ドキュメントページは記事の上部で Fumadocs の `InlineTOC` に見出しを並べ、`lg` 未満ではブログ記事も同じようにします。`InlineTOC` は Base UI の `Collapsible` でした。React はページのハイドレート中に `<button>` のクリックを結び付け、パネルは開いている間だけリンクを描画していました。開くときには `height` をアニメーションさせていたため、ブラウザーはフレームごとにメインスレッドでレイアウトをやり直していました。
 
-`patches/@fumadocs%2Fbase-ui@16.20.1.patch` は、`InlineTOC` を元のクラスのまま `<details>` と `<summary>` として描画します（[依存関係](/docs/conventions/dependencies)）。
+`patches/@fumadocs%2Fbase-ui@16.20.4.patch` は、`InlineTOC` を元のクラスのまま `<details>` と `<summary>` として描画します（[依存関係](/docs/conventions/dependencies)）。
 
 - ブラウザーは、スクリプトが動く前でも React なしで、押した操作のタスクの中でそれを開閉します。React は `open` の状態を持たずにハイドレートするため、ハイドレート前に開いた一覧は開いたままです。
 - リンクは HTML に含まれるため、JavaScript がなくても見出しへ移動できます。
@@ -561,7 +561,7 @@ Lighthouse 13.7 で、`bun run build:test` のビルドを圧縮付きの HTTP/2
 
 - `src/lib/seo.ts` は、`snippetColumns` がタイトルの文字数を数えるための `Intl.Segmenter` を作っていました。いまは `snippetColumns` が呼ばれたときに作り、そのコストは約 5 µs です。
 - `src/integrations/use-intl/i18n.paths.ts` は、Worker だけが呼ぶ `canonicalizePathname` のために、すべてのロケールの言語を `Intl.Locale` で並べていました。いまは `canonicalizePathname` がロケールを探しながらその言語を読みます。
-- React Aria の `useDefaultLocale` は、モジュールの読み込み中にブラウザーのロケールを読んでいました。`patches/react-aria@3.53.1.patch` は、コンポーネントが初めて求めたときにそれを読みます（[依存関係](/docs/conventions/dependencies#when-the-bug-is-upstream)）。
+- React Aria の `useDefaultLocale` は、モジュールの読み込み中にブラウザーのロケールを読んでいました。`patches/react-aria@3.54.0.patch` は、コンポーネントが初めて求めたときにそれを読みます（[依存関係](/docs/conventions/dependencies#when-the-bug-is-upstream)）。
 - `react-aria` と `react-stately` は `@internationalized/number` `^3.6.9` に依存し、lockfile はそれぞれに 3.6.9 のコピーをまだインストールしていました。その `NumberFormatter` は読み込み時にドイツ語の `Intl.NumberFormat` を試していました。サイトがすでに依存している 3.6.10 はもう試さず、lockfile はいまそれだけをインストールします。
 
 最初の `Intl` オブジェクトはいま、ページの head か React のハイドレーション中という、もともと短かったタスクで、あとから作られます。`src/lib/__test__/module-scope-intl.test.ts` は `seo.ts`、`i18n.paths.ts`、`react-aria-components` を読み込み、どれかが読み込み中に `Intl` に触れると失敗します。
@@ -763,7 +763,7 @@ Tailwind を実行するのは `src/presentation/styles/globals.css` だけで�
 - スマートフォンは、CSS が隠している幅広い画面用のサイドバーをハイドレートしていました。サイドバーは現在のリンクを表示位置までスクロールし、Base UI のスクロール領域はマウント時にマイクロタスクで自分を計測していたため、ブラウザはハイドレーションのタスクの中でページのレイアウトを計算していました。
 - クエリが一致すると、Fumadocs は閉じたメニューをページツリーのすべてのリンクとともに構築し、見えないままレイアウトに載せて、閉じるアニメーションを再生していました。そのためブラウザは 250 ms の間、フレームごとにページのレイアウトをやり直していました。
 
-`patches/@fumadocs%2Fbase-ui@16.20.1.patch` は、メニューを開いている間か閉じている途中にだけ構築し、サイドバーはクエリがそれを表示するときにだけ現在のリンクまでスクロールさせます。`patches/@base-ui%2Freact@1.9.0.patch` は、スクロール領域の最初の計測をその `ResizeObserver` に任せます。Observer はブラウザ自身のレイアウトの後に、しかもスクロール領域にサイズがあるときにだけ、そのサイズを通知します（[依存関係](/docs/conventions/dependencies)）。スマートフォンでは、ドキュメントページのハイドレーション中にブラウザがレイアウトを計算させられることはもうありません。幅広い画面では、サイドバーはこれまでどおり現在のリンクまでスクロールします。
+`patches/@fumadocs%2Fbase-ui@16.20.4.patch` は、メニューを開いている間か閉じている途中にだけ構築し、サイドバーはクエリがそれを表示するときにだけ現在のリンクまでスクロールさせます。`patches/@base-ui%2Freact@1.9.0.patch` は、スクロール領域の最初の計測をその `ResizeObserver` に任せます。Observer はブラウザ自身のレイアウトの後に、しかもスクロール領域にサイズがあるときにだけ、そのサイズを通知します（[依存関係](/docs/conventions/dependencies)）。スマートフォンでは、ドキュメントページのハイドレーション中にブラウザがレイアウトを計算させられることはもうありません。幅広い画面では、サイドバーはこれまでどおり現在のリンクまでスクロールします。
 
 HTTP/2 と Brotli のプロキシの背後に置いた `bun run build:test` のビルドで Lighthouse 13 をモバイルのプリセットで実行し、ページとビルドごとに交互に 5 回ずつ計測した中央値です。レイアウトの列は上で説明した加重平均で、各レポートの Speed Index と、記録したフレームの Speed Index から求めています。
 

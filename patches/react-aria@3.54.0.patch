@@ -77,7 +77,7 @@ index 3d6f6b98eef0f8a967413bfbedcbccae3ad2ae7a..4c1a07e3102c4e3f195d85bb3be069f5
          if ($520a025cdb0d710d$var$listeners.size === 0) window.addEventListener('languagechange', $520a025cdb0d710d$var$updateLocale);
          $520a025cdb0d710d$var$listeners.add(setDefaultLocale);
 diff --git a/dist/private/utils/keyboard.cjs b/dist/private/utils/keyboard.cjs
-index 7de219feb1986265af36215f0da7ba1fd3c3bea8..6da455e8a1f86a047608d1e76b8bb1882c5c0967 100644
+index 49ea098a5b010c656516d719a9cefd91ed6a15de..5ae60befa51cdd9f30b3372508ae44e6b6b48d7b 100644
 --- a/dist/private/utils/keyboard.cjs
 +++ b/dist/private/utils/keyboard.cjs
 @@ -183,7 +183,6 @@ function $d74c59468d7890a7$var$onFocus(e) {
@@ -107,7 +107,7 @@ index 7de219feb1986265af36215f0da7ba1fd3c3bea8..6da455e8a1f86a047608d1e76b8bb188
  if (typeof document !== 'undefined') {
      if (document.readyState !== 'loading') $d74c59468d7890a7$var$setupGlobalEvents();
 diff --git a/dist/private/utils/keyboard.js b/dist/private/utils/keyboard.js
-index 010aa0cfd22ebbe1a356967bea4542cb5eb06f75..ebcb38f37e6dfbae28e62f4f792faa05c9a63f55 100644
+index 5abd30e225827069a112f4b852981cc078bca0cd..feb4ec6f5f6398b790c9a5e5fe655a1eadcd3057 100644
 --- a/dist/private/utils/keyboard.js
 +++ b/dist/private/utils/keyboard.js
 @@ -182,7 +182,6 @@ function $2224c9ee07fd529d$var$onFocus(e) {
@@ -137,7 +137,7 @@ index 010aa0cfd22ebbe1a356967bea4542cb5eb06f75..ebcb38f37e6dfbae28e62f4f792faa05
  if (typeof document !== 'undefined') {
      if (document.readyState !== 'loading') $2224c9ee07fd529d$var$setupGlobalEvents();
 diff --git a/dist/private/utils/keyboard.mjs b/dist/private/utils/keyboard.mjs
-index 994530794c2596febc9407d608a5baa4d21782ce..d2e6d8facf1cec893bf924a51ca0ed117aa21f00 100644
+index 4cc3441d6fa1dd6ec19125c2670eabf14cf895ae..2351a7a89ecc4a39ef23285ebd5e7a1cadced4d0 100644
 --- a/dist/private/utils/keyboard.mjs
 +++ b/dist/private/utils/keyboard.mjs
 @@ -174,7 +174,6 @@ function $bb39c0fc1c19b34c$var$onFocus(e) {

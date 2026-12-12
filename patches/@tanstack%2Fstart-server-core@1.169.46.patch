@@ -1,5 +1,5 @@
 diff --git a/dist/esm/createStartHandler.js b/dist/esm/createStartHandler.js
-index 1e254286899cce0d9a33145e57a5dc14705b5615..a91b6e1ebd7b8f41262bd504fb84b685d89fa7e6 100644
+index 58053b7e966e7889cac9d03ece2a704e71e694d0..40bd8ba196443ead29de262affcb1ca55e97360e 100644
 --- a/dist/esm/createStartHandler.js
 +++ b/dist/esm/createStartHandler.js
 @@ -36,11 +36,8 @@ async function loadEntries() {
@@ -17,12 +17,12 @@ index 1e254286899cce0d9a33145e57a5dc14705b5615..a91b6e1ebd7b8f41262bd504fb84b685
  function hasCsrfMiddleware(middlewares) {
  	return middlewares.some((middleware) => csrfSymbol in middleware);
 diff --git a/dist/esm/finalManifest.js b/dist/esm/finalManifest.js
-index bedac8952e6260561e7e05ee8ead0b786059084c..29881d878a3988ea438608c9e176f75721f77590 100644
+index d9bcfbbc8f84f95aa4da1ec53e635c19097d0018..72adc71d981cc1e2e3cdfd63c09b331b8f90a9b4 100644
 --- a/dist/esm/finalManifest.js
 +++ b/dist/esm/finalManifest.js
 @@ -2,22 +2,21 @@ import { buildManifest, resolveTransformAssetsConfig, transformManifestAssets }
  import { getStaticInlineCss, resolveInlineCssForRequest } from "./inlineCss.js";
- //#region src/finalManifest.ts
+ // src/finalManifest.ts
  function createCachedBaseManifestLoader(loadBaseManifest) {
 -	let baseManifestPromise;
 +	let baseManifest;
@@ -104,4 +104,4 @@ index bedac8952e6260561e7e05ee8ead0b786059084c..29881d878a3988ea438608c9e176f757
 +	}
  	return warmupPromise;
  }
- //#endregion
+ export { createCachedBaseManifestLoader, createFinalManifestResolver };

@@ -46,7 +46,7 @@ Chaque exécution vérifie votre licence en ligne et télécharge depuis saasyla
 
 Le README du projet vous guide pendant la première installation : `bun install` écrit le lockfile, et les scripts qu’il indique génèrent les fichiers versionnés avec le code, comme l’arbre des routes et les migrations de la base de données, avant votre premier commit. Son site de documentation, à `/docs` dans le projet, va de cette installation au premier déploiement.
 
-Le projet embarque les patchs de dépendances dont sa stack a besoin, comme ce site, par exemple ceux de TanStack Router et celui de `framer-motion`, chacun dans `patches/` et `patchedDependencies` avec le paquet épinglé à la version patchée, et `bun install` les applique. [Dépendances](/docs/conventions/dependencies#when-the-bug-is-upstream) dit ce que corrige chacun, en quoi il diffère de celui de ce site et quand il disparaît.
+Le projet embarque les patchs de dépendances dont sa stack a besoin, par exemple ceux de TanStack Router, que ce site embarque aussi, chacun dans `patches/` et `patchedDependencies` avec le paquet épinglé à la version patchée, et `bun install` les applique. [Dépendances](/docs/conventions/dependencies#when-the-bug-is-upstream) dit ce que corrige chacun, en quoi il diffère de celui de ce site et quand il disparaît.
 
 ## Machines
 

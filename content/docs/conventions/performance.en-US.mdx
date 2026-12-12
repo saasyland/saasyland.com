@@ -283,7 +283,7 @@ A `Suspense` boundary around the menu's content, so that React hydrates it on it
 
 Below `xl` a docs page lists its headings at the top of the article in Fumadocs' `InlineTOC`, and below `lg` a blog post does the same. `InlineTOC` was a Base UI `Collapsible`: React attached the click of its `<button>` while the page hydrated, and its panel rendered the links only while it was open. Opening it animated its `height`, which the browser lays out again on the main thread in every frame.
 
-`patches/@fumadocs%2Fbase-ui@16.20.1.patch` renders `InlineTOC` as a `<details>` with a `<summary>`, with the classes it had ([Dependencies](/docs/conventions/dependencies)):
+`patches/@fumadocs%2Fbase-ui@16.20.4.patch` renders `InlineTOC` as a `<details>` with a `<summary>`, with the classes it had ([Dependencies](/docs/conventions/dependencies)):
 
 - The browser opens and closes it in the task of the tap, before any script has run and without React. React hydrates it without owning its `open` state, so a list opened before hydration stays open.
 - Its links are in the HTML, so they lead to their headings without JavaScript.
@@ -561,7 +561,7 @@ The browser evaluates the entry script and every module it imports in one task, 
 
 - `src/lib/seo.ts` built the `Intl.Segmenter` with which `snippetColumns` counts a title's characters. `snippetColumns` now creates it when it runs, which costs about 5 µs.
 - `src/integrations/use-intl/i18n.paths.ts` listed the language of every locale with `Intl.Locale` for `canonicalizePathname`, which only the Worker calls. `canonicalizePathname` now reads a locale's language while it looks for the locale.
-- React Aria's `useDefaultLocale` read the browser's locale while its module loaded. `patches/react-aria@3.53.1.patch` reads it the first time a component asks for it ([Dependencies](/docs/conventions/dependencies#when-the-bug-is-upstream)).
+- React Aria's `useDefaultLocale` read the browser's locale while its module loaded. `patches/react-aria@3.54.0.patch` reads it the first time a component asks for it ([Dependencies](/docs/conventions/dependencies#when-the-bug-is-upstream)).
 - `react-aria` and `react-stately` depend on `@internationalized/number` `^3.6.9`, and the lockfile still installed a copy of 3.6.9 for each, whose `NumberFormatter` tested `Intl.NumberFormat` in German while it loaded. Version 3.6.10, which the site already depends on, no longer tests it, and the lockfile now installs only that one.
 
 The first `Intl` object is now created later, by the page's head or by React while it hydrates, in tasks that were short. `src/lib/__test__/module-scope-intl.test.ts` loads `seo.ts`, `i18n.paths.ts` and `react-aria-components` and fails when any of them touches `Intl` while it loads.
@@ -763,7 +763,7 @@ They came from the docs navigation, which a phone does not show until someone op
 - A phone hydrated the wide-screen sidebar that CSS hides there. The sidebar scrolled its current link into view, and its Base UI scroll area measured itself in a microtask as it mounted, so the browser laid out the page inside the tasks that hydrated it.
 - Once the query matched, Fumadocs built the closed menu with every link of the page tree, invisible but laid out, and played its closing animation, so the browser laid out the page again in every frame for 250 ms.
 
-`patches/@fumadocs%2Fbase-ui@16.20.1.patch` builds the menu only while it is open or sliding shut and scrolls a sidebar to its current link only when the query shows it, and `patches/@base-ui%2Freact@1.9.0.patch` leaves a scroll area's first measurement to its `ResizeObserver`, which reports a size after the browser's own layout and only once the scroll area has one ([Dependencies](/docs/conventions/dependencies)). On a phone, nothing makes the browser lay out a docs page while it hydrates any more; on a wide screen, the sidebar scrolls to its current link as before.
+`patches/@fumadocs%2Fbase-ui@16.20.4.patch` builds the menu only while it is open or sliding shut and scrolls a sidebar to its current link only when the query shows it, and `patches/@base-ui%2Freact@1.9.0.patch` leaves a scroll area's first measurement to its `ResizeObserver`, which reports a size after the browser's own layout and only once the scroll area has one ([Dependencies](/docs/conventions/dependencies)). On a phone, nothing makes the browser lay out a docs page while it hydrates any more; on a wide screen, the sidebar scrolls to its current link as before.
 
 Lighthouse 13 with the mobile preset on `bun run build:test` builds behind an HTTP/2 proxy with Brotli, five interleaved runs per page and build, medians. The layout column is the weighted average described above, worked out from each report's Speed Index and the Speed Index of its recorded frames:
 

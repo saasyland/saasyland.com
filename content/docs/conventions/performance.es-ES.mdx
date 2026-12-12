@@ -283,7 +283,7 @@ Un límite de `Suspense` alrededor del contenido del menú, para que React lo hi
 
 Por debajo de `xl`, una página de la documentación lista sus encabezados al principio del artículo en el `InlineTOC` de Fumadocs, y por debajo de `lg` una entrada del blog hace lo mismo. `InlineTOC` era un `Collapsible` de Base UI: React enlazaba el clic de su `<button>` mientras la página se hidrataba, y su panel solo renderizaba los enlaces mientras estaba abierto. Al abrirse animaba su `height`, que el navegador vuelve a maquetar en el hilo principal en cada fotograma.
 
-`patches/@fumadocs%2Fbase-ui@16.20.1.patch` renderiza `InlineTOC` como un `<details>` con un `<summary>`, con las clases que tenía ([Dependencias](/docs/conventions/dependencies)):
+`patches/@fumadocs%2Fbase-ui@16.20.4.patch` renderiza `InlineTOC` como un `<details>` con un `<summary>`, con las clases que tenía ([Dependencias](/docs/conventions/dependencies)):
 
 - El navegador lo abre y lo cierra en la tarea de la propia pulsación, antes de que se haya ejecutado ningún script y sin React. React lo hidrata sin ser dueño de su estado `open`, así que una lista abierta antes de la hidratación sigue abierta.
 - Sus enlaces están en el HTML, así que llevan a sus encabezados sin JavaScript.
@@ -561,7 +561,7 @@ El navegador evalúa el script de entrada y cada módulo que importa en una sola
 
 - `src/lib/seo.ts` construía el `Intl.Segmenter` con el que `snippetColumns` cuenta los caracteres de un título. `snippetColumns` lo crea ahora al ejecutarse, lo que cuesta unos 5 µs.
 - `src/integrations/use-intl/i18n.paths.ts` listaba el idioma de cada locale con `Intl.Locale` para `canonicalizePathname`, que solo llama el Worker. `canonicalizePathname` lee ahora el idioma de un locale mientras busca el locale.
-- `useDefaultLocale` de React Aria leía el locale del navegador mientras cargaba su módulo. `patches/react-aria@3.53.1.patch` lo lee la primera vez que un componente lo pide ([Dependencias](/docs/conventions/dependencies#when-the-bug-is-upstream)).
+- `useDefaultLocale` de React Aria leía el locale del navegador mientras cargaba su módulo. `patches/react-aria@3.54.0.patch` lo lee la primera vez que un componente lo pide ([Dependencias](/docs/conventions/dependencies#when-the-bug-is-upstream)).
 - `react-aria` y `react-stately` dependen de `@internationalized/number` `^3.6.9`, y el lockfile aún instalaba una copia de la 3.6.9 para cada uno, cuyo `NumberFormatter` probaba `Intl.NumberFormat` en alemán al cargar. La versión 3.6.10, de la que el sitio ya depende, ya no lo prueba, y el lockfile instala ahora solo esa.
 
 El primer objeto `Intl` se crea ahora más tarde, en el head de la página o mientras React hidrata, en tareas que eran cortas. `src/lib/__test__/module-scope-intl.test.ts` carga `seo.ts`, `i18n.paths.ts` y `react-aria-components` y falla si alguno toca `Intl` mientras carga.
@@ -763,7 +763,7 @@ Venían de la navegación de la documentación, que un móvil no muestra hasta q
 - Un móvil hidrataba la barra lateral de pantallas anchas que el CSS oculta allí. La barra lateral desplazaba su enlace actual hasta dejarlo a la vista, y su área de desplazamiento de Base UI se medía en una microtarea al montarse, así que el navegador calculaba el diseño de la página dentro de las tareas que la hidrataban.
 - En cuanto la consulta coincidía, Fumadocs construía el menú cerrado con todos los enlaces del árbol de páginas, invisible pero dentro del diseño, y reproducía su animación de cierre, así que el navegador volvía a calcular el diseño de la página en cada fotograma durante 250 ms.
 
-`patches/@fumadocs%2Fbase-ui@16.20.1.patch` construye el menú solo mientras está abierto o se está cerrando y desplaza una barra lateral hasta su enlace actual solo cuando la consulta la muestra, y `patches/@base-ui%2Freact@1.9.0.patch` deja la primera medición de un área de desplazamiento a su `ResizeObserver`, que informa de un tamaño después del cálculo de diseño del propio navegador y solo cuando el área de desplazamiento lo tiene ([Dependencias](/docs/conventions/dependencies)). En un móvil, ya nada obliga al navegador a calcular el diseño de una página de la documentación mientras se hidrata; en una pantalla ancha, la barra lateral se desplaza hasta su enlace actual como antes.
+`patches/@fumadocs%2Fbase-ui@16.20.4.patch` construye el menú solo mientras está abierto o se está cerrando y desplaza una barra lateral hasta su enlace actual solo cuando la consulta la muestra, y `patches/@base-ui%2Freact@1.9.0.patch` deja la primera medición de un área de desplazamiento a su `ResizeObserver`, que informa de un tamaño después del cálculo de diseño del propio navegador y solo cuando el área de desplazamiento lo tiene ([Dependencias](/docs/conventions/dependencies)). En un móvil, ya nada obliga al navegador a calcular el diseño de una página de la documentación mientras se hidrata; en una pantalla ancha, la barra lateral se desplaza hasta su enlace actual como antes.
 
 Lighthouse 13 con el preajuste móvil sobre builds de `bun run build:test` detrás de un proxy HTTP/2 con Brotli, cinco ejecuciones intercaladas por página y build, medianas. La columna del diseño es la media ponderada descrita arriba, calculada a partir del Speed Index de cada informe y del Speed Index de sus fotogramas grabados:
 

@@ -1,5 +1,5 @@
 diff --git a/dist/esm/Transitioner.js b/dist/esm/Transitioner.js
-index 51d7e69e3b1ad5a656d4c4e6f3ef690520effbf5..5d2d4a9d4e6a22bb70830a85b3992bd7f71fda24 100644
+index 7923639a34e9b1132a6b6c75bcc6bb8633401324..c1fe94d6af7b94723522d56feb7cb671e893f351 100644
 --- a/dist/esm/Transitioner.js
 +++ b/dist/esm/Transitioner.js
 @@ -31,6 +31,7 @@ function Transitioner({ t }) {
@@ -11,13 +11,13 @@ index 51d7e69e3b1ad5a656d4c4e6f3ef690520effbf5..5d2d4a9d4e6a22bb70830a85b3992bd7
  		});
  		if (trimPathRight(location.publicHref) !== trimPathRight(nextLocation.publicHref)) {
 diff --git a/dist/esm/lazyRouteComponent.js b/dist/esm/lazyRouteComponent.js
-index 7788648a35e73af6625769575ec15596b4abe2ee..2b28490027bb1759608c06b0d3c08e785a2fc543 100644
+index 072f54acdca387e869051e860b7c5fb18d667615..5bad8fdf9a5b73da76062bb599542276fd862127 100644
 --- a/dist/esm/lazyRouteComponent.js
 +++ b/dist/esm/lazyRouteComponent.js
 @@ -3,6 +3,43 @@ import { isModuleNotFoundError } from "@tanstack/router-core";
  import * as React$1 from "react";
  import { isServer } from "@tanstack/router-core/isServer";
- //#region src/lazyRouteComponent.tsx
+ // src/lazyRouteComponent.tsx
 +const stayEvents = [
 +	"pageshow",
 +	"pointerdown",

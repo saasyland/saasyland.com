@@ -19,6 +19,8 @@ afterEach(() => vi.restoreAllMocks())
 describe("time series chart", () => {
   it("shows the hovered day's value with the panel's own formatter", async () => {
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(DOMRect.fromRect(CHART))
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(CHART.width)
+    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(CHART.height)
     const points = pointsOf(SERIES, new Map(SERIES.starts.map((start, index) => [bucketKey(start, SERIES.bucket), index + 1])))
     const { container } = render(
       <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={{}} timeZone={I18N.DEFAULT_TIMEZONE}>

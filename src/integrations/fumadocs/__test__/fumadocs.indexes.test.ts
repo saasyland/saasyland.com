@@ -91,8 +91,9 @@ describe("docs index", () => {
     const english = await indexes.docs("en-US")
     const polish = await indexes.docs("pl-PL")
 
-    expect(english.tree).toMatchObject({ $fumadocs_loader: "page-tree", data: { name: "Documentation" } })
-    expect(polish.tree).toMatchObject({ data: { name: "Dokumentacja" } })
+    expect(english.tree.$fumadocs_loader).toBe("page-tree")
+    expect(JSON.parse(english.tree.data)).toMatchObject({ name: "Documentation" })
+    expect(JSON.parse(polish.tree.data)).toMatchObject({ name: "Dokumentacja" })
     expect(JSON.stringify(english.tree)).toContain("<svg")
     expect(english.pages).toStrictEqual({
       "": {

@@ -41,6 +41,7 @@ const GUIDE_STEPS = /^## \d+\. /gmu
 const INSTALLATION_CHUNK = "/installation.en-US-"
 const PAGER = `#${DOCS_CONTENT_ID} > :last-child a`
 const PHONE_CONTENTS = `#${DOCS_CONTENT_ID} details`
+const HEADING_COPY_LINKS = `#${DOCS_CONTENT_ID} h2 > [data-heading-link]`
 const PHONE_VIEWPORT = { height: 844, width: 390 }
 const CLIENT_SCRIPT = new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}[\w.-]+\.js$`, "u")
 const CHANGELOG_PATH = ROUTES.DOCS.PROJECT.CHANGELOG.INDEX
@@ -139,6 +140,34 @@ test("a guide's numbered headings are its steps, in order, each one an anchor th
   expect(await headings.evaluateAll((elements) => elements.map((element) => element.dataset["fdStep"]))).toStrictEqual(
     numbered.map((_, index) => String(index + 1)),
   )
+})
+
+test("a heading's copy link leads to its heading with JavaScript turned off", async ({ pageWithoutJavaScript }) => {
+  await pageWithoutJavaScript.goto(INSTALLATION_PATH)
+  const link = pageWithoutJavaScript.locator(HEADING_COPY_LINKS).last()
+  const anchor = (await link.getAttribute("href")) ?? ""
+
+  await link.click()
+  await expect(pageWithoutJavaScript).toHaveURL(`${INSTALLATION_PATH}${anchor}`)
+  await expect(pageWithoutJavaScript.locator(`[id="${anchor.slice(1)}"]`)).toBeInViewport()
+})
+
+test("a heading's copy link copies the heading's address once the page has hydrated, and stays on the page", async ({
+  appPage,
+  baseURL,
+  page,
+  readClipboard,
+}) => {
+  await page.goto(INSTALLATION_PATH, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  await appPage.waitForAppReady()
+  const link = page.locator(HEADING_COPY_LINKS).first()
+  await appPage.waitForHydration(link)
+  const anchor = (await link.getAttribute("href")) ?? ""
+
+  await link.click()
+  await expect(link).toHaveAccessibleName(englishFumadocs.copy.linkCopied)
+  expect(await readClipboard()).toBe(`${baseURL ?? ""}${INSTALLATION_PATH}${anchor}`)
+  await expect(page).toHaveURL(new RegExp(`${INSTALLATION_PATH}$`, "u"))
 })
 
 test.describe("the table of contents at the top of a docs page on a phone", () => {

@@ -5,8 +5,6 @@ import { useTranslations } from "use-intl/react"
 
 import { cn } from "~/src/lib/cn"
 
-import { Button } from "~/src/presentation/components/shadcn/button"
-
 const CONFIRMATION_MS = 1500
 const TITLE_ID_SUFFIX = "-title"
 
@@ -29,22 +27,22 @@ const HeadingLink = ({ id }: { readonly id: string }): JSX.Element => {
   }, [hasCopied])
 
   return (
-    <Button
+    <a
       aria-label={t(hasCopied ? "copy.linkCopied" : "copy.link")}
-      className="not-prose shrink-0 text-fd-muted-foreground opacity-0 transition-opacity group-hover/heading:opacity-100 data-focus-visible:opacity-100"
-      onPress={() => {
+      data-heading-link=""
+      href={`#${id}`}
+      onClick={(event) => {
+        event.preventDefault()
         const url = new URL(globalThis.location.href)
         url.hash = id
         void navigator.clipboard.writeText(url.href).then(() => {
           setHasCopied(true)
         })
       }}
-      size="icon-xs"
-      variant="ghost"
     >
       {hasCopied && <CopyCheck aria-hidden />}
       {!hasCopied && <Link aria-hidden />}
-    </Button>
+    </a>
   )
 }
 
@@ -60,12 +58,7 @@ const MdxHeading = ({ as: Level, children, className, id, ...props }: ComponentP
   const titleId = `${id}${TITLE_ID_SUFFIX}`
 
   return (
-    <Level
-      {...props}
-      aria-labelledby={titleId}
-      className={cn("group/heading flex scroll-m-28 flex-row items-center gap-1", className)}
-      id={id}
-    >
+    <Level {...props} aria-labelledby={titleId} className={cn("flex scroll-m-28 flex-row items-center gap-1", className)} id={id}>
       <a data-card="" href={`#${id}`} id={titleId}>
         {children}
       </a>

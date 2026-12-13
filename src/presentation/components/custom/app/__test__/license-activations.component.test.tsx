@@ -149,7 +149,6 @@ describe("freeing a machine's slot", () => {
     expect(await screen.findByText("1 in use")).toBeVisible()
     await user.click(freeSlotOf(WORKSTATION))
     await user.click(confirmIn(copy.confirm.action))
-    expect(freeSlotOf(WORKSTATION)).toHaveTextContent(copy.deactivating)
     expect(freeSlotOf(WORKSTATION)).toBeDisabled()
     await act(async () => {
       request.reject(new Error("Deactivation unavailable"))

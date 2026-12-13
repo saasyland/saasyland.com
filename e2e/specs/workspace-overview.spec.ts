@@ -43,7 +43,7 @@ test.describe("workspace overview", () => {
     await appPage.waitForAppReady()
 
     await expect(page.getByRole("heading", { exact: true, level: 2, name: licenseMessages.summary.none.title })).toBeVisible()
-    await expect(page.getByRole("link", { exact: true, name: licenseMessages.summary.none.action })).toHaveAttribute(
+    await expect(card(page, licenseMessages.summary.none.title).getByRole("link", { exact: true, name: licenseMessages.summary.none.action })).toHaveAttribute(
       "href",
       `${ROUTES.HOME}#${MARKETING_SECTION_IDS.PRICING}`,
     )
@@ -67,7 +67,7 @@ test.describe("workspace overview", () => {
     const complete = page.getByRole("button", { exact: true, name: coursesMessages.lesson.markComplete })
     await appPage.waitForHydration(complete)
     await complete.click()
-    await expect(page.getByText(coursesMessages.lesson.completed, { exact: true })).toBeVisible()
+    await expect(page.getByRole("paragraph").filter({ hasText: new RegExp(`^${coursesMessages.lesson.completed}$`, "u") })).toBeVisible()
 
     await page.goto(ROUTES.APP.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await appPage.waitForAppReady()

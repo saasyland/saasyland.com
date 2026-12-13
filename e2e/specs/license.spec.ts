@@ -246,7 +246,7 @@ test.describe("display preferences", () => {
     await settings.close()
 
     const { tab: license } = await openInNewTab(context, "/app/license")
-    await expect(activation(license)).toContainText("Activated Jan 1, 2025, 7:00 AM EST")
+    await expect(activation(license)).toContainText("Jan 1, 2025, 7:00 AM EST")
     await license.close()
 
     const { tab: settingsAgain } = await openInNewTab(context, "/app/settings")
@@ -264,7 +264,7 @@ test.describe("display preferences", () => {
       .getByRole("link", { name: "Licence", exact: true })
       .click()
     await expect(settingsAgain).toHaveURL("/app/license")
-    await expect(activation(settingsAgain)).toContainText("Activated Jan 1, 2025, 9:00 PM GMT+9")
+    await expect(activation(settingsAgain)).toContainText("Jan 1, 2025, 9:00 PM GMT+9")
     expect(errors).toEqual([])
   })
 
@@ -284,7 +284,7 @@ test.describe("display preferences", () => {
       const texts = await activation(tab)
         .locator("span")
         .evaluateAll((spans) => spans.filter((span) => span.childElementCount === 0).map((span) => span.textContent ?? ""))
-      expect(texts).toHaveLength(2)
+      expect(texts).toHaveLength(3)
       for (const text of texts) expect(html.includes(text), `${locale}: the server printed "${text}"`).toBe(true)
       await tab.close()
     }

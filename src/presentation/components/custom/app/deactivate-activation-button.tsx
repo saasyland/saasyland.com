@@ -1,6 +1,7 @@
 import type { JSX } from "react"
 
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query"
+import { Unplug } from "lucide-react"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
@@ -22,6 +23,7 @@ import {
 } from "~/src/presentation/components/shadcn/alert-dialog"
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Spinner } from "~/src/presentation/components/shadcn/spinner"
+import { Tooltip, TooltipTrigger } from "~/src/presentation/components/shadcn/tooltip"
 
 interface DeactivateActivationButtonProps {
   readonly activationId: string
@@ -51,10 +53,19 @@ export const DeactivateActivationButton = ({ activationId, machine, ...issued }:
 
   return (
     <AlertDialogTrigger>
-      <Button aria-label={t("deactivateLabel", { machine })} isDisabled={isPending} size="sm" variant="outline">
-        {isPending && <Spinner />}
-        {isPending ? t("deactivating") : t("deactivate")}
-      </Button>
+      <TooltipTrigger>
+        <Button
+          aria-label={t("deactivateLabel", { machine })}
+          className="size-8 text-muted-foreground"
+          isDisabled={isPending}
+          size="icon"
+          variant="ghost"
+        >
+          {isPending && <Spinner />}
+          {!isPending && <Unplug aria-hidden className="size-4" />}
+        </Button>
+        <Tooltip>{isPending ? t("deactivating") : t("deactivate")}</Tooltip>
+      </TooltipTrigger>
       <AlertDialog>
         <AlertDialogHeader>
           <AlertDialogTitle>{t("confirm.title")}</AlertDialogTitle>

@@ -64,6 +64,9 @@ const IMMEDIATE_SUPPLY = /^You asked for immediate supply at checkout, so the ri
 
 const checklist = (page: Page) => page.getByRole("region", { name: "Get started" })
 
+const licenceSummary = (page: Page) =>
+  page.locator("[data-slot=card]").filter({ has: page.getByRole("heading", { exact: true, level: 2, name: "Licence" }) })
+
 const stepDone = (page: Page, title: string) => checklist(page).getByRole("listitem").filter({ hasText: title }).getByText("Done")
 
 const markPage = async (page: Page): Promise<void> => {
@@ -549,14 +552,15 @@ test.describe("checkout funnel", () => {
     await authPage.gotoSignUp()
     const { userId } = await signUpAndVerify({ authPage, page, request })
     await buyLicense(request, { tier: LICENSE_TIER.CORE, userId })
-    await page.goto(ROUTES.APP.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await page.goto(ROUTES.APP.LICENSE, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await appPage.waitForAppReady()
     await appPage.waitForHydration(checklist(page))
-    await expect(checklist(page).getByRole("progressbar", { name: "1 of 4 done" })).toBeVisible()
-    const key = await checklist(page).getByRole("listitem").filter({ hasText: "Copy your licence key" }).locator("code").innerText()
+    await expect(checklist(page).getByRole("progressbar", { name: "1 of 3 done" })).toBeVisible()
+    await showLicenseKey(page)
+    const copyKey = page.getByRole("button", { name: "Copy licence key" })
+    const key = await copyKey.locator("xpath=..").locator("code").innerText()
 
-    await page.getByRole("button", { name: "Copy licence key" }).click()
-    await expect(stepDone(page, "Copy your licence key")).toBeAttached()
+    await copyKey.click()
     expect(await readClipboard()).toBe(key)
     for (const { command } of CLI_SETUP_LINES) {
       await page.getByRole("button", { name: `Copy ${command}` }).click()
@@ -575,7 +579,7 @@ test.describe("checkout funnel", () => {
       throw new Error("The purchased key did not activate")
     }
     await expect(stepDone(page, "Activate the key on your machine")).toBeAttached()
-    await expect(checklist(page).getByRole("progressbar", { name: "3 of 4 done" })).toBeVisible()
+    await expect(checklist(page).getByRole("progressbar", { name: "2 of 3 done" })).toBeVisible()
 
     const bundleRequest = apiRequest(
       API_ENDPOINT.BUNDLE,
@@ -585,7 +589,7 @@ test.describe("checkout funnel", () => {
     const bundle = await readApiResponse(API_ENDPOINT.BUNDLE, await fetch(fromOwnAddress(bundleRequest)))
     expect(bundle.success).toBe(true)
     await expect(stepDone(page, "Generate your first project")).toBeAttached()
-    await expect(checklist(page).getByRole("progressbar", { name: "4 of 4 done" })).toBeVisible()
+    await expect(checklist(page).getByRole("progressbar", { name: "3 of 3 done" })).toBeVisible()
     for (const colorScheme of COLOR_SCHEMES) {
       await page.emulateMedia({ colorScheme })
       expect(await accessibilityViolations(page)).toEqual([])
@@ -620,7 +624,7 @@ test.describe("checkout funnel", () => {
     await page.goto(ROUTES.APP.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await appPage.waitForAppReady()
     await expect(checklist(page)).toHaveCount(0)
-    await expect(page.getByText("Refunded", { exact: true })).toBeVisible()
+    await expect(licenceSummary(page).getByText("Refunded", { exact: true })).toBeVisible()
     await expect(page.getByRole("heading", { exact: true, level: 2, name: "Quick start" })).toHaveCount(0)
   })
 
@@ -635,6 +639,7 @@ test.describe("checkout funnel", () => {
     await buyLicense(request, { tier: LICENSE_TIER.CORE, userId })
     await page.goto(ROUTES.APP.LICENSE, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await appPage.waitForAppReady()
+    await showLicenseKey(page)
     const key = await page.getByRole("button", { name: "Copy licence key" }).locator("xpath=..").locator("code").innerText()
 
     await page.getByRole("link", { name: "Upgrade to Complete" }).click()

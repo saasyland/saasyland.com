@@ -803,7 +803,7 @@ export const LICENSE_FLOWS = [
     feature: FLOW_FEATURE.LICENCE,
     id: "first-steps",
     outcome:
-      "After a purchase, the overview lists the steps to a first project with a button to copy each command, and the steps tick off as the key is copied, activated and used to generate a project",
+      "After a purchase, the licence page lists the steps to a first project with a button to copy the key and each command, and the steps tick off as the key is activated and used to generate a project",
     status: FLOW_STATUS.COVERED,
     tests: [
       {

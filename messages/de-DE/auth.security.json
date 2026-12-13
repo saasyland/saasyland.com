@@ -37,7 +37,7 @@
     "qrCode": "QR-Code für deine Authenticator-App",
     "manualKey": "Scannen klappt nicht? Gib stattdessen diesen Einrichtungsschlüssel ein",
     "copyKey": "Einrichtungsschlüssel kopieren",
-    "code": "Gib die {length, plural, one {# Ziffer} other {# Ziffern}} aus der App ein",
+    "code": "Gib den Code aus der App ein ({length, plural, one {# Ziffer} other {# Ziffern}})",
     "verify": "Bestätigen und einschalten",
     "setupError": "Wir konnten die Einrichtung nicht starten. Bitte versuche es erneut.",
     "enabled": "Die Zwei-Faktor-Authentifizierung ist eingeschaltet.",
@@ -52,8 +52,8 @@
     "backupCodesFile": "Backup-Codes von {appName} für {email}",
     "saved": "Ich habe sie gespeichert",
     "titles": {
-      "enable": "Zwei-Faktor-Authentifizierung einschalten",
-      "disable": "Zwei-Faktor-Authentifizierung ausschalten",
+      "enable": "Zweiten Faktor einrichten",
+      "disable": "Zweiten Faktor entfernen",
       "regenerate": "Neue Backup-Codes erstellen"
     },
     "descriptions": {

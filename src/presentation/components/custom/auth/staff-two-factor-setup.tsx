@@ -18,7 +18,7 @@ import { TwoFactorDialog } from "~/src/presentation/components/custom/settings/t
 
 import { ROUTES } from "~/src/routes"
 
-const ACTION_CLASS = "h-11 w-full gap-2 px-5 text-body-sm font-semibold"
+const ACTION_CLASS = "h-auto min-h-11 w-full gap-2 px-5 py-2 text-body-sm font-semibold whitespace-normal text-balance"
 
 export const StaffTwoFactorSetup = (): JSX.Element => {
   const t = useTranslations("pages.auth.two-factor-setup")

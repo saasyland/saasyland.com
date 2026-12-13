@@ -46,7 +46,7 @@ const ForgotPasswordLink = ({ email, isEmphasized }: { readonly email: string; r
   return (
     <Link
       className={cn(
-        "inline-flex min-h-6 items-center rounded-sm text-body-sm transition-colors duration-200 ease-exp hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+        "inline-flex min-h-11 items-center rounded-sm text-body-sm transition-colors duration-200 ease-exp hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         { "font-medium text-foreground underline underline-offset-4": isEmphasized, "text-muted-foreground": !isEmphasized },
       )}
       search={{ email: forgotPasswordEmail.parse(email), redirect }}

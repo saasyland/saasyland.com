@@ -223,7 +223,7 @@ test.describe("account security settings", () => {
     await dialog.getByLabel("Current password").fill(TEST_PASSWORD)
     await dialog.getByRole("button", { name: "Continue" }).click()
     await expect(dialog.getByRole("img", { name: "QR code for your authenticator app" })).toBeVisible()
-    const setupKey = (await dialog.locator("code").innerText()).trim()
+    const setupKey = (await dialog.locator("code").innerText()).replaceAll(/\s/gu, "")
     await page.emulateMedia({ colorScheme: "dark" })
     await dialog.screenshot({ path: testInfo.outputPath("two-factor-setup-dark.png") })
     await fillCode(page, totpCode(setupKey))

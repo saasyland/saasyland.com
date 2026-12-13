@@ -37,7 +37,7 @@
     "qrCode": "QR code for your authenticator app",
     "manualKey": "Can't scan it? Enter this setup key instead",
     "copyKey": "Copy setup key",
-    "code": "Enter the {length, plural, one {# digit} other {# digits}} the app shows",
+    "code": "Enter the code the app shows ({length, plural, one {# digit} other {# digits}})",
     "verify": "Verify and turn on",
     "setupError": "We couldn't start the setup. Please try again.",
     "enabled": "Two-factor authentication is on.",

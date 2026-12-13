@@ -12,6 +12,7 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 import { user } from "~/src/modules/user/user.schema"
 
+import { APP_SLUG } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
 export const AUTH_TEST_PASSWORD = "SecretPass1!"
@@ -52,6 +53,43 @@ export const sessionCookie = (response: Headers): string =>
     .getSetCookie()
     .map((cookie) => cookie.split(";", 1).join(""))
     .join("; ")
+
+const EXPIRED_COOKIE = /;\s*max-age=0(?:;|$)/iu
+
+export const followCookies = (browser: Headers, response: Headers): Headers => {
+  const cookies = new Map(
+    (browser.get("cookie") ?? "")
+      .split("; ")
+      .filter(Boolean)
+      .map((cookie) => [cookie.slice(0, cookie.indexOf("=")), cookie] as const),
+  )
+  for (const cookie of response.getSetCookie()) {
+    const [pair = ""] = cookie.split(";", 1)
+    const name = pair.slice(0, pair.indexOf("="))
+    if (EXPIRED_COOKIE.test(cookie)) {
+      cookies.delete(name)
+    } else {
+      cookies.set(name, pair)
+    }
+  }
+  const next = new Headers(browser)
+  next.set("cookie", [...cookies.values()].join("; "))
+  return next
+}
+
+const COOKIE_CACHE = `${APP_SLUG}.session_data`
+
+export const withoutCookieCache = (browser: Headers): Headers => {
+  const next = new Headers(browser)
+  next.set(
+    "cookie",
+    (browser.get("cookie") ?? "")
+      .split("; ")
+      .filter((cookie) => !cookie.startsWith(`${COOKIE_CACHE}=`))
+      .join("; "),
+  )
+  return next
+}
 
 export const browserRequest = (pathname: string, init: RequestInit = {}): Request =>
   new Request(new URL(pathname, TEST_APP_URL), { headers: browserHeaders(), ...init })

@@ -74,7 +74,7 @@ export const signInNewAccount = createAuthMiddleware(async (ctx) => {
 })
 
 export const requireStaffTwoFactor = createAuthMiddleware(async (ctx) => {
-  const session = staffSessionSchema.safeParse(await getSessionFromCtx(ctx))
+  const session = staffSessionSchema.safeParse(await getSessionFromCtx(ctx, { disableCookieCache: true }))
 
   if (session.success && lacksStaffTwoFactor(session.data.user)) {
     throw APIError.from("FORBIDDEN", {

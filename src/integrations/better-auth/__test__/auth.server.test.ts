@@ -3,7 +3,12 @@ import { waitUntil } from "cloudflare:workers"
 import { eq } from "drizzle-orm"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { AUTH_PROVIDER, EMAIL_LINK_LIFETIME_HOURS, EMAIL_LINK_LIFETIME_SECONDS } from "~/src/integrations/better-auth/auth.constants"
+import {
+  AUTH_PROVIDER,
+  EMAIL_LINK_LIFETIME_HOURS,
+  EMAIL_LINK_LIFETIME_SECONDS,
+  SESSION_COOKIE_CACHE_SECONDS,
+} from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
@@ -23,10 +28,13 @@ afterEach(() => {
 })
 
 describe("Cloudflare auth configuration", () => {
-  it("reads every session from D1 with Better Auth's default lifetimes", async () => {
+  it("keeps sessions in D1 with Better Auth's default lifetimes and serves them from a signed cookie for SESSION_COOKIE_CACHE_SECONDS", async () => {
     const { sessionConfig } = await auth.$context
 
-    expect(auth.options.session).toStrictEqual({ additionalFields: { country: { input: false, required: false, type: "string" } } })
+    expect(auth.options.session).toStrictEqual({
+      additionalFields: { country: { input: false, required: false, type: "string" } },
+      cookieCache: { enabled: true, maxAge: SESSION_COOKIE_CACHE_SECONDS },
+    })
     expect(sessionConfig).toMatchObject({ expiresIn: 604_800, freshAge: 86_400, updateAge: 86_400 })
   })
   it("leaves the country of a session created outside a request empty", async () => {

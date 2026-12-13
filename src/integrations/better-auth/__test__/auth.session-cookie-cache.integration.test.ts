@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { browserRequest, signUpSignedIn } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
+import { browserRequest, signUpSignedIn, withoutCookieCache } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { SESSION_COOKIE_CACHE_SECONDS } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { getRequestSession } from "~/src/integrations/better-auth/auth.session"
@@ -27,6 +27,15 @@ describe("session cookie cache", () => {
 
     await expect(getRequestSession(requestWith(headers))).resolves.toMatchObject({ user: { id: userId } })
     expect(findSession).not.toHaveBeenCalled()
+  })
+
+  it("keeps reading a revoked session from its cookie while the cookie is younger than the cache's lifetime", async () => {
+    const { headers, userId } = await signUpSignedIn()
+    await db.delete(session)
+
+    await expect(getRequestSession(requestWith(headers))).resolves.toMatchObject({ user: { id: userId } })
+    const expired = requestWith(withoutCookieCache(headers))
+    await expect(getRequestSession(expired)).resolves.toBeNull()
   })
 
   it(`reads session storage again once the cookie is ${String(SESSION_COOKIE_CACHE_SECONDS)} seconds old, so a revoked session ends then`, async () => {

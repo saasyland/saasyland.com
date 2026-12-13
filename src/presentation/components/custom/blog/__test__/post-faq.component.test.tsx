@@ -54,13 +54,13 @@ describe("PostFaq", () => {
     },
   )
 
-  it("renders each question as a native disclosure of one group, its answer in the HTML while closed, so it opens before hydration and one at a time", () => {
+  it("renders each question as a level-three heading in the summary of a native disclosure of one group, its answer in the HTML while closed, so it opens before hydration and one at a time", () => {
     stampTierPrices()
     const { container } = renderFaq(ENTRIES)
     const disclosures = [...container.querySelectorAll("details")]
     const [name] = disclosures.map((disclosure) => disclosure.getAttribute("name"))
 
-    expect(disclosures.map((disclosure) => disclosure.querySelector("summary")?.textContent)).toStrictEqual([
+    expect(disclosures.map((disclosure) => disclosure.querySelector(":scope > summary > h3")?.textContent)).toStrictEqual([
       "What does Core cost?",
       `Is coverage held at ${String(REPOSITORY_FACTS.coverageThreshold)}%?`,
     ])

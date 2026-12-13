@@ -284,8 +284,12 @@ describe("buying a license", () => {
   it("leaves the tiers off the overview and points an account without a licence to the pricing", async () => {
     await renderApp(ROUTES.APP.INDEX)
 
-    expect(await screen.findByRole("heading", { level: 2, name: summary.none.title })).toBeVisible()
-    expect(screen.getByRole("link", { name: summary.none.action })).toHaveAttribute("href", `${ROUTES.HOME}#pricing`)
+    const heading = await screen.findByRole("heading", { level: 2, name: summary.none.title })
+    const banner = heading.closest<HTMLElement>("[data-slot=card]")
+    expect(within(banner ?? document.body).getByRole("link", { name: summary.none.action })).toHaveAttribute(
+      "href",
+      `${ROUTES.HOME}#pricing`,
+    )
     expect(screen.queryByRole("region", { name: buy.title })).toBeNull()
     expect(catalogueMock).not.toHaveBeenCalled()
   })
@@ -507,7 +511,7 @@ describe("upgrading a license", () => {
     currentLicenseMock.mockResolvedValue({ license: ownedLicense })
     await renderApp(`${ROUTES.APP.LICENSE}?tier=${LICENSE_TIER.COMPLETE}`)
 
-    expect(await screen.findByRole("heading", { name: pricingMessages.tiers.agency.name })).toBeVisible()
+    expect(await screen.findByText(pricingMessages.tiers.agency.name, { selector: "dd" })).toBeVisible()
     await waitFor(() => {
       expect(upgradePriceMock).toHaveBeenCalledOnce()
     })
@@ -530,7 +534,7 @@ describe("upgrading a license", () => {
     currentLicenseMock.mockResolvedValue({ license: ownedLicense })
     await renderApp(ROUTES.APP.LICENSE)
 
-    expect(await screen.findByRole("heading", { name: pricingMessages.tiers.agency.name })).toBeVisible()
+    expect(await screen.findByText(pricingMessages.tiers.agency.name, { selector: "dd" })).toBeVisible()
     expect(screen.queryByRole("link", { name: /^Upgrade to /u })).toBeNull()
   })
 })
@@ -552,7 +556,7 @@ describe("returning from checkout", () => {
     expect(await screen.findByRole("heading", { name: activation.active.title })).toBeVisible()
     expect(screen.getByText(activation.active.body.replace("{tier}", pricingMessages.tiers.agency.name))).toBeVisible()
     expect(screen.getByRole("region", { name: pagesLicenseMessages.setup.title })).toBeVisible()
-    expect(screen.getByRole("heading", { name: pricingMessages.tiers.agency.name })).toBeVisible()
+    expect(screen.getByText(pricingMessages.tiers.agency.name, { selector: "dd" })).toBeVisible()
     expect(screen.getByText(pagesLicenseMessages.pending)).toBeVisible()
   })
 
@@ -683,12 +687,15 @@ describe("the licence key, its commands and its machines", () => {
       expect(within(setup).getByRole("button", { name: copy.command.replace("{command}", command) })).toBeEnabled()
     }
     const references = CLI_KEY_LINES.filter(({ id }) => !CLI_SETUP_LINES.some((line) => line.id === id))
-    const terms = screen.getAllByRole("term")
+    const commands = within(
+      screen.getByRole("heading", { name: pagesLicenseMessages.commandsTitle }).closest<HTMLElement>("[data-slot=card]") ?? document.body,
+    )
+    const terms = commands.getAllByRole("term")
     expect(terms).toHaveLength(references.length)
     for (const [index, { command }] of references.entries()) {
       expect(within(terms[index] ?? document.body).getByText(command)).toBeVisible()
     }
-    expect(screen.getAllByRole("definition").map((definition) => definition.textContent)).toStrictEqual([
+    expect(commands.getAllByRole("definition").map((definition) => definition.textContent)).toStrictEqual([
       pagesLicenseMessages.commands.whoami,
       pagesLicenseMessages.commands.deactivate,
     ])
@@ -721,7 +728,7 @@ describe("the licence key, its commands and its machines", () => {
     licenseKeyMock.mockResolvedValue({ key: JSON_NULL })
     activationsMock.mockResolvedValue({ activations: [], limitActivations: LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE] })
     controlTimers()
-    const { queryClient } = await renderApp(ROUTES.APP.LICENSE)
+    const { queryClient, user } = await renderApp(ROUTES.APP.LICENSE)
 
     expect(await screen.findByText(pagesLicenseMessages.pending)).toBeVisible()
     expect(screen.queryByRole("heading", { name: pagesLicenseMessages.activations.title })).toBeNull()
@@ -730,7 +737,8 @@ describe("the licence key, its commands and its machines", () => {
     currentLicenseMock.mockResolvedValue({ license: core })
     licenseKeyMock.mockResolvedValue({ key: LICENSE_KEY })
     await passTime(LICENSE_POLL_MS.KEY)
-    expect(await screen.findByText(LICENSE_KEY)).toBeVisible()
+    await user.click(await screen.findByRole("button", { name: pagesLicenseMessages.reveal }))
+    expect(screen.getByText(LICENSE_KEY)).toBeVisible()
     expect(await screen.findByText(unused(LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE]))).toBeVisible()
 
     currentLicenseMock.mockResolvedValue({ license: { ...core, tier: LICENSE_TIER.COMPLETE } })

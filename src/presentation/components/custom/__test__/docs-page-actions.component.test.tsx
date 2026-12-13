@@ -7,7 +7,7 @@ import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/r
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
-import { DocsPageActions } from "~/src/presentation/components/custom/docs-page-actions"
+import { DOCS_PAGE_ASSISTANTS_ID, DocsPageActions } from "~/src/presentation/components/custom/docs-page-actions"
 
 import germanMessages from "~/messages/de-DE/fumadocs.json"
 import { APP_URL } from "~/src/presentation/branding"
@@ -38,11 +38,24 @@ it.each([
   { name: germanMessages.page.openInClaude, url: "https://claude.ai/new" },
 ])("opens $url in a new tab with a prompt in the reader's language that names the Markdown file", async ({ name, url }) => {
   await renderActions()
-  const link = screen.getByRole("link", { name })
+  const link = screen.getByRole("link", { hidden: true, name })
   const target = new URL(link.getAttribute("href") ?? "")
 
   expect(`${target.origin}${target.pathname}`).toBe(url)
   expect(target.searchParams.get("q")).toBe(germanMessages.page.prompt.replace("{url}", `${APP_URL}${MARKDOWN}`))
   expect(link).toHaveAttribute("target", "_blank")
   expect(link).toHaveAttribute("rel", "noopener nofollow")
+})
+
+it("lists the assistants in a closed native popover that its Open button toggles, so the menu opens before hydration", async () => {
+  await renderActions()
+  const open = screen.getByRole("button", { name: germanMessages.page.open })
+  const menu = document.querySelector(`#${DOCS_PAGE_ASSISTANTS_ID}`)
+
+  expect(open).toHaveAttribute("popovertarget", DOCS_PAGE_ASSISTANTS_ID)
+  expect(menu).toHaveAttribute("popover", "auto")
+  expect(menu).toContainElement(screen.getByRole("link", { hidden: true, name: germanMessages.page.openInChatGpt }))
+  expect(menu).toContainElement(screen.getByRole("link", { hidden: true, name: germanMessages.page.openInClaude }))
+  expect(menu).not.toContainElement(screen.getByRole("link", { name: germanMessages.page.viewAsMarkdown }))
+  expect(screen.queryByRole("link", { name: germanMessages.page.openInClaude })).not.toBeInTheDocument()
 })

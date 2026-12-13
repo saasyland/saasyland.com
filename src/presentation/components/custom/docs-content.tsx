@@ -38,7 +38,7 @@ export const DocsArticle = ({ children, description, footer, title, toc, tocTitl
       toc={toc}
     >
       <DocsTitle>{title}</DocsTitle>
-      <DocsDescription>{description}</DocsDescription>
+      <DocsDescription className="mb-0">{description}</DocsDescription>
       <DocsPageActions />
       {toc.length > 0 && (
         <InlineTOC className="xl:hidden" items={toc}>

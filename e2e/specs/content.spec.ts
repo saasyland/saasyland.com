@@ -187,17 +187,20 @@ test("a blog post's FAQ opens an answer with JavaScript turned off, one answer a
   await expect(answers.nth(1).locator(":scope > div")).not.toHaveCSS("transition-property", /height/u)
 })
 
-test("a docs page links its Markdown file and opens it in ChatGPT or Claude with JavaScript turned off, in links that fit a small phone", async ({
+test("a docs page links its Markdown file and its Open menu opens ChatGPT or Claude with JavaScript turned off, in controls that fit a small phone", async ({
   pageWithoutJavaScript,
 }) => {
   const path = `/uk-UA${INSTALLATION_PATH}`
   await pageWithoutJavaScript.setViewportSize(SMALL_PHONE_VIEWPORT)
   await pageWithoutJavaScript.goto(path)
   const markdown = pageWithoutJavaScript.getByRole("link", { name: ukrainianFumadocs.page.viewAsMarkdown })
-  const claude = new URL((await pageWithoutJavaScript.getByRole("link", { name: ukrainianFumadocs.page.openInClaude }).getAttribute("href")) ?? "")
+  const claude = pageWithoutJavaScript.getByRole("link", { name: ukrainianFumadocs.page.openInClaude })
 
   await expect(markdown).toHaveAttribute("href", `${path}.md`)
-  expect(claude.searchParams.get("q")).toContain(`${path}.md`)
+  await expect(claude).toBeHidden()
+  await pageWithoutJavaScript.getByRole("button", { exact: true, name: ukrainianFumadocs.page.open }).click()
+  await expect(claude).toBeInViewport({ ratio: 1 })
+  expect(new URL((await claude.getAttribute("href")) ?? "").searchParams.get("q")).toContain(`${path}.md`)
   await expect(pageWithoutJavaScript.getByRole("link", { name: ukrainianFumadocs.page.openInChatGpt })).toHaveAttribute("target", "_blank")
   expect(await pageWithoutJavaScript.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
 })

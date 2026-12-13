@@ -7,6 +7,7 @@
   },
   "page": {
     "edit": "Editar esta página en GitHub",
+    "open": "Abrir",
     "openInChatGpt": "Abrir en ChatGPT",
     "openInClaude": "Abrir en Claude",
     "prompt": "Lee {url} y responde a mis preguntas sobre ella.",

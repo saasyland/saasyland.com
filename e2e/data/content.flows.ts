@@ -48,10 +48,10 @@ export const CONTENT_FLOWS = [
   {
     feature: FLOW_FEATURE.CONTENT,
     id: "docs-page-actions",
-    outcome: "A docs page links its Markdown file and opens it in ChatGPT or Claude with a prompt in its language, with JavaScript turned off and on a small phone",
+    outcome: "A docs page links its Markdown file, and its Open menu opens it in ChatGPT or Claude with a prompt in its language, with JavaScript turned off and on a small phone",
     status: FLOW_STATUS.COVERED,
     tests: [
-      { spec: "content.spec.ts", title: "a docs page links its Markdown file and opens it in ChatGPT or Claude with JavaScript turned off, in links that fit a small phone" },
+      { spec: "content.spec.ts", title: "a docs page links its Markdown file and its Open menu opens ChatGPT or Claude with JavaScript turned off, in controls that fit a small phone" },
     ],
   },
   {

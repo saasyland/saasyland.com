@@ -7,6 +7,7 @@
   },
   "page": {
     "edit": "GitHub でこのページを編集",
+    "open": "開く",
     "openInChatGpt": "ChatGPT で開く",
     "openInClaude": "Claude で開く",
     "prompt": "{url} を読んで、その内容についての質問に答えてください。",

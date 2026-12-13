@@ -75,12 +75,25 @@ const trackRequests = (page: Page): (() => boolean) => {
   return () => pending.size === 0 && Date.now() - lastActivity > QUIET_MS
 }
 
+const POINTER_STOPS = [
+  { x: 1, y: 1 },
+  { x: 2, y: 2 },
+] as const
+
+const PRELOAD_START_POLL_MS = 2000
+
 const preloadConsole = async (page: Page): Promise<void> => {
   const isQuiet = trackRequests(page)
-  await page.waitForLoadState("load")
-  const ordersChunk = page.waitForRequest((request) => request.url().includes(ORDERS_CHUNK))
-  await page.mouse.move(1, 1)
-  await ordersChunk
+  let preloading = false
+  page.on("request", (request) => {
+    if (request.url().includes(ORDERS_CHUNK)) preloading = true
+  })
+  await expect(async () => {
+    for (const { x, y } of POINTER_STOPS) {
+      await page.mouse.move(x, y)
+    }
+    await expect.poll(() => preloading, { timeout: PRELOAD_START_POLL_MS }).toBe(true)
+  }).toPass()
   await expect.poll(isQuiet).toBe(true)
 }
 

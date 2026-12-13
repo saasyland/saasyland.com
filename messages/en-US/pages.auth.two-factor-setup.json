@@ -1,9 +1,9 @@
 {
   "metadata": {
-    "title": "Turn on two-factor authentication",
+    "title": "Secure your admin access",
     "description": "The admin console of {appName} opens once two-factor authentication is on."
   },
-  "title": "Turn on two-factor authentication",
+  "title": "Secure your admin access",
   "description": "With your role you can change the site and see customer data, so the admin console opens only for accounts that confirm signing in with a second step: a code from an authenticator app. Setting it up takes about a minute, and the console opens straight after.",
   "needs": {
     "title": "You need",

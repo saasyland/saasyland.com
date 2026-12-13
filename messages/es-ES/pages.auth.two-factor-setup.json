@@ -1,9 +1,9 @@
 {
   "metadata": {
-    "title": "Activa la autenticación de dos factores",
+    "title": "Protege tu acceso a la consola de administración",
     "description": "La consola de administración de {appName} se abre cuando la autenticación de dos factores está activada."
   },
-  "title": "Activa la autenticación de dos factores",
+  "title": "Protege tu acceso a la consola de administración",
   "description": "Con tu rol puedes cambiar el sitio y ver datos de clientes, así que la consola de administración solo se abre para cuentas que confirman el inicio de sesión con un segundo paso: un código de una aplicación de autenticación. Configurarla lleva un minuto y la consola se abre justo después.",
   "needs": {
     "title": "Necesitas",

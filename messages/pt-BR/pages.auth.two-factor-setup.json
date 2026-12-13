@@ -1,9 +1,9 @@
 {
   "metadata": {
-    "title": "Ative a autenticação de dois fatores",
+    "title": "Proteja seu acesso ao painel administrativo",
     "description": "O painel administrativo do {appName} abre depois que a autenticação de dois fatores estiver ativada."
   },
-  "title": "Ative a autenticação de dois fatores",
+  "title": "Proteja seu acesso ao painel administrativo",
   "description": "Com a sua função, você pode alterar o site e ver dados de clientes, por isso o painel administrativo só abre para contas que confirmam o login com uma segunda etapa: um código de um aplicativo autenticador. A configuração leva cerca de um minuto, e o painel abre logo em seguida.",
   "needs": {
     "title": "Você precisa de",

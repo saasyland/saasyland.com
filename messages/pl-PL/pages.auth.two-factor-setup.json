@@ -1,9 +1,9 @@
 {
   "metadata": {
-    "title": "Włącz uwierzytelnianie dwuskładnikowe",
+    "title": "Zabezpiecz dostęp do panelu administracyjnego",
     "description": "Panel administracyjny {appName} otwiera się po włączeniu uwierzytelniania dwuskładnikowego."
   },
-  "title": "Włącz uwierzytelnianie dwuskładnikowe",
+  "title": "Zabezpiecz dostęp do panelu administracyjnego",
   "description": "W tej roli możesz zmieniać stronę i widzisz dane klientów, dlatego panel administracyjny otwiera się tylko kontom, które potwierdzają logowanie drugim krokiem: kodem z aplikacji uwierzytelniającej. Konfiguracja zajmuje około minuty, a zaraz potem panel się otworzy.",
   "needs": {
     "title": "Potrzebujesz",

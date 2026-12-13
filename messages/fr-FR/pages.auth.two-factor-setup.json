@@ -1,9 +1,9 @@
 {
   "metadata": {
-    "title": "Activez l’authentification à deux facteurs",
+    "title": "Sécurisez votre accès à la console d’administration",
     "description": "La console d’administration de {appName} s’ouvre une fois l’authentification à deux facteurs activée."
   },
-  "title": "Activez l’authentification à deux facteurs",
+  "title": "Sécurisez votre accès à la console d’administration",
   "description": "Avec votre rôle, vous pouvez modifier le site et voir des données de clients : la console d’administration ne s’ouvre donc qu’aux comptes qui confirment la connexion par une seconde étape, un code d’une application d’authentification. La configuration prend environ une minute, et la console s’ouvre juste après.",
   "needs": {
     "title": "Il vous faut",

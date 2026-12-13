@@ -1,9 +1,9 @@
 {
   "metadata": {
-    "title": "Attiva l’autenticazione a due fattori",
+    "title": "Proteggi il tuo accesso alla console di amministrazione",
     "description": "La console di amministrazione di {appName} si apre quando l’autenticazione a due fattori è attiva."
   },
-  "title": "Attiva l’autenticazione a due fattori",
+  "title": "Proteggi il tuo accesso alla console di amministrazione",
   "description": "Con il tuo ruolo puoi modificare il sito e vedere i dati dei clienti, quindi la console di amministrazione si apre solo per gli account che confermano l’accesso con un secondo passaggio: un codice da un’app di autenticazione. La configurazione richiede circa un minuto, e subito dopo la console si apre.",
   "needs": {
     "title": "Ti servono",

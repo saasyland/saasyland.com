@@ -1,9 +1,9 @@
 {
   "metadata": {
-    "title": "Zwei-Faktor-Authentifizierung einschalten",
+    "title": "Sichere deinen Zugang zum Adminbereich",
     "description": "Der Adminbereich von {appName} öffnet sich, sobald die Zwei-Faktor-Authentifizierung eingeschaltet ist."
   },
-  "title": "Schalte die Zwei-Faktor-Authentifizierung ein",
+  "title": "Sichere deinen Zugang zum Adminbereich",
   "description": "Mit deiner Rolle kannst du die Website ändern und Kundendaten sehen. Deshalb öffnet sich der Adminbereich nur für Konten, die die Anmeldung mit einem zweiten Schritt bestätigen: einem Code aus einer Authenticator-App. Die Einrichtung dauert etwa eine Minute, danach öffnet sich der Adminbereich sofort.",
   "needs": {
     "title": "Das brauchst du",

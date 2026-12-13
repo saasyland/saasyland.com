@@ -39,7 +39,7 @@ vi.mock(import("~/src/modules/account/use-cases/change-email"), () => ({
 const messages = getTestMessages("en-US")
 const NEW_EMAIL = "new@example.com"
 const CHANGED: Changed = { status: true }
-const SETTINGS_PAGE = `${ROUTES.APP.SETTINGS.INDEX}?tab=${SETTINGS_TAB.GENERAL}`
+const SETTINGS_PAGE = `${ROUTES.APP.SETTINGS.INDEX}?tab=${SETTINGS_TAB.PROFILE}`
 
 const sessionWith = ({ email = createAuthSessionFixture().user.email, emailVerified = true } = {}): Session => {
   const session = createAuthSessionFixture()

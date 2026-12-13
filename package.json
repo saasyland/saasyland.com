@@ -136,7 +136,6 @@
     "@tanstack/react-router": "1.171.0",
     "@tanstack/react-router-ssr-query": "^1.167.3",
     "@tanstack/react-start": "1.170.1",
-    "@tanstack/react-store": "^0.11.4",
     "@tanstack/react-table": "^9.3.1",
     "@tanstack/router-core": "1.172.0",
     "@videojs/react": "^10.9.0",
@@ -173,8 +172,8 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "@cloudflare/build-output-utils": "^1.0.1",
-    "@cloudflare/vite-plugin": "^2.0.2",
+    "@cloudflare/build-output-utils": "^1.0.2",
+    "@cloudflare/vite-plugin": "2.0.3",
     "@fontsource-variable/noto-sans-jp": "^5.3.2",
     "@formatjs/icu-messageformat-parser": "3.5.23",
     "@libsql/client": "^0.18.0",
@@ -195,7 +194,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "@vitest/coverage-v8": "5.1.2",
-    "cf": "^1.0.0",
+    "cf": "^1.1.0",
     "drizzle-kit": "0.31.11",
     "jsdom": "^31.2.0",
     "jsonc-parser": "^3.3.1",
@@ -237,7 +236,8 @@
     "react-aria@3.54.0": "patches/react-aria@3.54.0.patch",
     "@fumadocs/base-ui@16.20.4": "patches/@fumadocs%2Fbase-ui@16.20.4.patch",
     "fumadocs-mdx@16.1.2": "patches/fumadocs-mdx@16.1.2.patch",
-    "drizzle-kit@0.31.11": "patches/drizzle-kit@0.31.11.patch"
+    "drizzle-kit@0.31.11": "patches/drizzle-kit@0.31.11.patch",
+    "@cloudflare/vite-plugin@2.0.3": "patches/@cloudflare%2Fvite-plugin@2.0.3.patch"
   },
   "trustedDependencies": [
     "sharp"

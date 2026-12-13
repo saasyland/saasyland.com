@@ -7,16 +7,12 @@ import { DEPLOYED_HOSTS, ENVIRONMENT, PREVIEW_WORKER } from "~/src/modules/_core
 
 import { DOCUMENT_FILE_NAME, IMMUTABLE_FILE_PATH_PREFIXES } from "~/src/data/static-files"
 
-import { MODE } from "~/cloudflare.config"
 import { BINDING_TYPE, readWorker, resourceIds, secretNames, textValues } from "~/scripts/cloudflare-config"
-import { APP_SLUG } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
 const VARIABLE_NAME = /^[A-Z][A-Z0-9_]*(?==)/gmu
 const AFFONSO_PROGRAM_ID = "AFFONSO_PROGRAM_ID"
 const UNKNOWN_MODE = "staging"
-const CONFIG_PACKAGE = "cf/config"
-const IMPORT_SOURCE = /^import .* from "(?<source>[^"]+)"$/gmu
 const DEPLOYED_MODES = [ENVIRONMENT.PREVIEW, ENVIRONMENT.PRODUCTION] as const
 const LOCAL_MODES = [ENVIRONMENT.DEVELOPMENT, ENVIRONMENT.TEST] as const
 const RESOURCE_TYPES = new Set<string>([BINDING_TYPE.D1, BINDING_TYPE.KV, BINDING_TYPE.R2])
@@ -47,7 +43,7 @@ const readsOf = (files: readonly string[], pattern: RegExp): string[] =>
 const DECLARED_BINDINGS = sorted([...new Set(Object.values(ENVIRONMENT).flatMap((mode) => Object.keys(readWorker(mode).env)))])
 const WORKER_TEXT = WORKER_SOURCES.map((file) => readFileSync(file, "utf8")).join("\n")
 const DECLARED_BUILD_VARIABLES = sorted(
-  [...readFileSync("vite-env.d.ts", "utf8").matchAll(BUILD_VARIABLE_DECLARATION)].map(({ groups }) => groups?.["name"] ?? ""),
+  [...readFileSync("src/types/vite-env.d.ts", "utf8").matchAll(BUILD_VARIABLE_DECLARATION)].map(({ groups }) => groups?.["name"] ?? ""),
 )
 
 const isReadByWorker = (name: string): boolean => new RegExp(`\\b${name}\\b`, "u").test(WORKER_TEXT)
@@ -117,26 +113,6 @@ describe("cloudflare.config.ts", () => {
     expect(resourceBindings(mode)).toStrictEqual(resourceBindings(ENVIRONMENT.DEVELOPMENT))
   })
 
-  it("imports nothing but cf/config, because the Vite plugin refuses to serve the files cloudflare.config.ts imports", () => {
-    expect([...readFileSync("cloudflare.config.ts", "utf8").matchAll(IMPORT_SOURCE)].map(({ groups }) => groups?.["source"])).toStrictEqual(
-      [CONFIG_PACKAGE],
-    )
-  })
-
-  it("names its modes as ENVIRONMENT does", () => {
-    expect(MODE).toStrictEqual(ENVIRONMENT)
-  })
-
-  it.each(LOCAL_MODES)("names the %s Worker after APP_SLUG and the mode", (mode) => {
-    expect(readWorker(mode).name).toBe(`${APP_SLUG}-${mode}`)
-  })
-
-  it("names the production Worker APP_SLUG", () => {
-    expect(readWorker(ENVIRONMENT.PRODUCTION).name).toBe(APP_SLUG)
-  })
-})
-
-describe("the Workers of cloudflare.config.ts", () => {
   it("gives every mode a Worker of its own", () => {
     const names = Object.values(ENVIRONMENT).map((mode) => readWorker(mode).name)
 
@@ -218,7 +194,7 @@ describe("the Workers of cloudflare.config.ts", () => {
   )
 })
 
-describe("vite-env.d.ts", () => {
+describe("src/types/vite-env.d.ts", () => {
   it("declares every import.meta.env.VITE_ value the build reads, and reads every one it declares", () => {
     expect(readsOf(BUILD_SOURCES, BUILD_VARIABLE_READ)).toStrictEqual(DECLARED_BUILD_VARIABLES)
   })

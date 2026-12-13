@@ -39,7 +39,7 @@ description: "cloudflare.config.ts の development、test、preview、production
 | `FFMPEG`、`FFPROBE`                                 | `scripts/publish-video.ts` で使う FFmpeg と ffprobe のバイナリ（任意）。デフォルトは `ffmpeg` と `ffprobe`                                                                                                     |
 | `VITE_GITHUB_TEST_STAR_COUNT`                       | `test` Worker の GitHub のテストダブルが固定のスター数の代わりに返すスター数（任意）。`build:test` のビルド時に読み取ります。README のメディアを録画する前に、GitHub 上のリポジトリのスター数を設定します      |
 
-`VITE_` 変数は `VITE_GITHUB_TEST_STAR_COUNT` だけで、リポジトリのルートにある `vite-env.d.ts` で宣言しています。公開 URL とドメインは `src/presentation/branding` の定数です。
+`VITE_` 変数は `VITE_GITHUB_TEST_STAR_COUNT` だけで、リポジトリのルートにある `src/types/vite-env.d.ts` で宣言しています。公開 URL とドメインは `src/presentation/branding` の定数です。
 
 ## バインディング
 

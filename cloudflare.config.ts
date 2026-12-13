@@ -1,23 +1,12 @@
 import { type WorkerConfig, bindings, defineConfig, defineWorker } from "cf/config"
 
-export const MODE = {
-  DEVELOPMENT: "development",
-  PREVIEW: "preview",
-  PRODUCTION: "production",
-  TEST: "test",
-} as const
-
-const APP_SLUG = "saasyland"
-const PREVIEW_WORKER = `${APP_SLUG}-${MODE.PREVIEW}`
-const DEPLOYED_HOSTS = {
-  [MODE.PREVIEW]: `preview.${APP_SLUG}.com`,
-  [MODE.PRODUCTION]: `${APP_SLUG}.com`,
-} as const
+import { ANALYTICS_DATASET } from "./src/integrations/cloudflare/analytics-engine.constants.ts"
+import { DEPLOYED_HOSTS, ENVIRONMENT, PREVIEW_WORKER } from "./src/modules/_core/constants/api.ts"
+import { APP_SLUG } from "./src/presentation/branding/index.ts"
 
 const COMPATIBILITY_DATE = "2026-12-01"
 const SERVER_ENTRYPOINT = "./src/server.ts"
 const TEST_ENTRYPOINT = "./src/platform/testing/worker.ts"
-const PAGE_VIEWS_DATASET = "saasyland_page_views"
 
 const settings = () =>
   ({
@@ -45,7 +34,7 @@ const applicationSecrets = () => ({
 })
 
 const unknownMode = (mode: string): Error =>
-  new Error(`cloudflare.config.ts has no Worker for the ${mode} mode; pass --mode ${Object.values(MODE).join(", --mode ")}.`)
+  new Error(`cloudflare.config.ts has no Worker for the ${mode} mode; pass --mode ${Object.values(ENVIRONMENT).join(", --mode ")}.`)
 
 export const worker = defineWorker(({ mode }) => {
   if (mode === undefined) {
@@ -53,30 +42,30 @@ export const worker = defineWorker(({ mode }) => {
   }
 
   switch (mode) {
-    case MODE.DEVELOPMENT: {
+    case ENVIRONMENT.DEVELOPMENT: {
       return {
         ...settings(),
         entrypoint: SERVER_ENTRYPOINT,
         env: {
           ...applicationSecrets(),
-          ANALYTICS: bindings.analyticsEngineDataset({ name: PAGE_VIEWS_DATASET }),
+          ANALYTICS: bindings.analyticsEngineDataset({ name: ANALYTICS_DATASET }),
           ASSETS: bindings.assets(),
           BUNDLES: bindings.r2({ name: `${APP_SLUG}-bundles-local` }),
           CACHE: bindings.kv({ id: "c33cb78457df461da5a1694d0a2bbefb" }),
           DB: bindings.d1({ id: "8440eb0a-4d68-4ec3-9774-94abae3fa4a5", name: `${APP_SLUG}_local` }),
           MEDIA: bindings.r2({ name: `${APP_SLUG}-local` }),
         },
-        name: `${APP_SLUG}-${MODE.DEVELOPMENT}`,
+        name: `${APP_SLUG}-${ENVIRONMENT.DEVELOPMENT}`,
       }
     }
-    case MODE.TEST: {
+    case ENVIRONMENT.TEST: {
       return {
         ...settings(),
         entrypoint: TEST_ENTRYPOINT,
         env: {
           ...applicationSecrets(),
           AFFONSO_PROGRAM_ID: bindings.text<string>("e2e-affonso-program"),
-          ANALYTICS: bindings.analyticsEngineDataset({ name: PAGE_VIEWS_DATASET }),
+          ANALYTICS: bindings.analyticsEngineDataset({ name: ANALYTICS_DATASET }),
           ASSETS: bindings.assets(),
           BUNDLES: bindings.r2({ name: `${APP_SLUG}-bundles-test` }),
           CACHE: bindings.kv({ id: "613f7066cba24ef7b8edcdf33514a054" }),
@@ -87,17 +76,17 @@ export const worker = defineWorker(({ mode }) => {
           GITHUB_APP_PRIVATE_KEY: bindings.secret(),
           MEDIA: bindings.r2({ name: `${APP_SLUG}-test` }),
         },
-        name: `${APP_SLUG}-${MODE.TEST}`,
+        name: `${APP_SLUG}-${ENVIRONMENT.TEST}`,
       }
     }
-    case MODE.PREVIEW: {
+    case ENVIRONMENT.PREVIEW: {
       return {
         ...settings(),
-        domains: [DEPLOYED_HOSTS[MODE.PREVIEW]],
+        domains: [DEPLOYED_HOSTS[ENVIRONMENT.PREVIEW]],
         entrypoint: SERVER_ENTRYPOINT,
         env: {
           ...applicationSecrets(),
-          ANALYTICS: bindings.analyticsEngineDataset({ name: PAGE_VIEWS_DATASET }),
+          ANALYTICS: bindings.analyticsEngineDataset({ name: ANALYTICS_DATASET }),
           ASSETS: bindings.assets(),
           BUNDLES: bindings.r2({ name: `${APP_SLUG}-bundles-preview` }),
           CACHE: bindings.kv({ id: "7c72cac1ea774231bb6d945d32fbd00f" }),
@@ -108,15 +97,15 @@ export const worker = defineWorker(({ mode }) => {
         previewUrls: true,
       }
     }
-    case MODE.PRODUCTION: {
+    case ENVIRONMENT.PRODUCTION: {
       return {
         ...settings(),
-        domains: [DEPLOYED_HOSTS[MODE.PRODUCTION]],
+        domains: [DEPLOYED_HOSTS[ENVIRONMENT.PRODUCTION]],
         entrypoint: SERVER_ENTRYPOINT,
         env: {
           ...applicationSecrets(),
           AFFONSO_PROGRAM_ID: bindings.text<string>("cmwjkg1uy001r4nu3mhn05m85"),
-          ANALYTICS: bindings.analyticsEngineDataset({ name: PAGE_VIEWS_DATASET }),
+          ANALYTICS: bindings.analyticsEngineDataset({ name: ANALYTICS_DATASET }),
           ASSETS: bindings.assets(),
           BUNDLES: bindings.r2({ name: `${APP_SLUG}-bundles` }),
           CACHE: bindings.kv({ id: "f4722faebd594c06864cb1421b627431" }),

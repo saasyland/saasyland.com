@@ -39,7 +39,7 @@ Outras variáveis são lidas fora do Worker:
 | `FFMPEG`, `FFPROBE`                                 | Binários opcionais do FFmpeg e do ffprobe para `scripts/publish-video.ts`; por padrão, `ffmpeg` e `ffprobe`                                                                                                                                |
 | `VITE_GITHUB_TEST_STAR_COUNT`                       | Número de estrelas opcional que o dublê do GitHub do Worker `test` devolve no lugar do seu número fixo, lido quando o `build:test` compila; defina-o com o número de estrelas do repositório no GitHub antes de gravar as mídias do README |
 
-`VITE_GITHUB_TEST_STAR_COUNT` é a única variável `VITE_`, declarada em `vite-env.d.ts` na raiz do repositório; a URL pública e o domínio são constantes em `src/presentation/branding`.
+`VITE_GITHUB_TEST_STAR_COUNT` é a única variável `VITE_`, declarada em `src/types/vite-env.d.ts` na raiz do repositório; a URL pública e o domínio são constantes em `src/presentation/branding`.
 
 ## Bindings
 

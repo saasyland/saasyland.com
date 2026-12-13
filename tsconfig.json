@@ -34,7 +34,6 @@
   "include": [
     ".cloudflare/types",
     "cloudflare.config.ts",
-    "vite-env.d.ts",
     "src/**/*.ts",
     "src/**/*.tsx",
     "src/**/*.d.ts",

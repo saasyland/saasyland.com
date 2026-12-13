@@ -365,8 +365,9 @@ describe("workflow concurrency", () => {
   it.each([
     { path: MAIN_WORKFLOW, workflow: MAIN },
     { path: E2E_FULL_WORKFLOW, workflow: E2E_FULL },
-  ])("queues every run of $path on main instead of cancelling one", ({ workflow }) => {
-    expect(concurrencyOf(workflow)).toEqual(expect.arrayContaining(QUEUED))
+  ])("runs one push of $path on main at a time, finishes a started run and lets a newer push replace one still waiting", ({ workflow }) => {
+    expect(concurrencyOf(workflow)).toContain("cancel-in-progress: false")
+    expect(concurrencyOf(workflow)).not.toContain("queue: max")
   })
 
   it(`never cancels a run of ${PREVIEW_WORKFLOW}`, () => {

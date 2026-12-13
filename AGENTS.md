@@ -1,6 +1,6 @@
 # AGENTS.md
 
-SaaSy Land is the source of the saasyland.com website, customer workspace and admin console: one TanStack Start (React 19) application running as a Cloudflare Worker with D1 through Drizzle, KV and R2, Better Auth, Polar, Resend, use-intl and Fumadocs. Bun is the package manager and script runner; Vite+ (`vp`) runs the dev server, builds, Vitest, oxlint and oxfmt from `vite.config.ts`.
+SaaSy Land is the source of the saasyland.com website, customer workspace and admin console: one TanStack Start (React 19) application running as a Cloudflare Worker with D1 through Drizzle, KV and R2, Better Auth, Polar, Resend, use-intl and Fumadocs. Bun is the package manager and script runner; Vite+ (`vp`) runs the dev server, builds, Vitest, oxlint and oxfmt from `vite.config.ts`, and Cloudflare's `cf` CLI, which runs on Node through `vp exec cf`, deploys, uploads versions and manages D1, KV and R2 from `cloudflare.config.ts`, whose bindings also type `env`.
 
 The coding standard is the Conventions section of the docs, [`content/docs/conventions/`](content/docs/conventions/index.en-US.mdx), published at <https://saasyland.com/docs/conventions>. Read the page for the kind of code you are about to write before you write it. This file is the summary.
 
@@ -34,7 +34,7 @@ Run tests with `bun run test`, never `bun test`. `bun run db:reset:test` recreat
 
 ## Rules without exceptions
 
-1. No comment unless it is really needed, and then only one line that links to where the reason lives (an `https://` docs page, README, roadmap or upstream issue, or a `/docs/` path) after a few words, or the `# v4` version tag after an action pinned to a commit SHA; explanations, banners, TODOs and commented-out code go into the docs, the commit message or the pull request. Generated files (`src/routeTree.gen.ts`, `src/types/worker-configuration.d.ts`) are exempt.
+1. No comment unless it is really needed, and then only one line that links to where the reason lives (an `https://` docs page, README, roadmap or upstream issue, or a `/docs/` path) after a few words, or the `# v4` version tag after an action pinned to a commit SHA; explanations, banners, TODOs and commented-out code go into the docs, the commit message or the pull request. The generated `src/routeTree.gen.ts` is exempt.
 2. No `oxlint-disable`, `eslint-disable`, `@ts-expect-error`, `@ts-ignore`, `@ts-nocheck`, `as` casts or `any` to get past a rule. Fix the cause.
 3. No multi-line ternaries; conditional classes use `cn("base", { "classes": condition })` from `~/src/lib/cn`.
 4. No `?? undefined`; validate with Zod instead. Outside tests and `src/platform/testing`, `null` is written only where an API defines it: in a comparison with a value that can be `null`, and in a React DOM ref (`useRef<HTMLElement>(null)`).
@@ -70,9 +70,9 @@ Do not change these without a person's explicit go-ahead in the task:
 - `src/integrations/better-auth/`: sessions, tokens, permissions (`auth.access.ts`) and plugins (`auth.server.ts`).
 - `src/modules/lesson/lesson.access.ts`: who may open paid lessons.
 - `src/modules/license/license.api.ts` and `src/routes/api/cli.v1.*`: the CLI licence API, which activates, checks and releases licence keys.
-- `wrangler.jsonc`, `.env*`, `.github/workflows/` and anything that reads a secret.
+- `cloudflare.config.ts`, `.env*`, `.github/workflows/` and anything that reads a secret.
 
-Never deploy, apply remote migrations or change secrets (`wrangler deploy`, `--remote`, `wrangler secret`); those are human steps.
+Never deploy, upload a version, apply remote migrations or change secrets (`cf deploy`, `cf workers versions create`, `cf d1 migrations apply` without `--local`, `cf workers secrets`, `--secrets-file`); those are human steps.
 
 ## Current library documentation
 

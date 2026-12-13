@@ -6,7 +6,7 @@ metaDescription: "Como evitar documentação desatualizada com agentes de IA: me
 excerpt: "Um número digitado em uma página é uma cópia de algo que o código sabe, e toda cópia se desatualiza. Com agentes escrevendo documentação, posts e traduções, ela se desatualiza em todos os idiomas ao mesmo tempo. Este guia classifica cada tipo de afirmação de um site pelo lugar onde a verdade dela vive e mostra a etapa de build, os componentes, as verificações e os status que impedem o saasyland.com de afirmar qualquer coisa que o código não faça."
 author: piotr-borowiecki
 date: 2026-11-22
-updated: 2026-12-05
+updated: 2026-12-13
 image: /images/blog/documentation-drift-numbers-from-code.webp
 imageAlt: "Um quadrado ciano alimenta cinco fileiras de quadrados brancos por linhas que se ramificam: cada número do site tirado de uma única fonte."
 tags:
@@ -233,7 +233,7 @@ const quotedSourceProblems = ({ label, target }: Translation): string[] =>
 
 Todo bloco de código com título neste artigo é verificado assim, nos <RepositoryFact name="languages" /> idiomas, em cada pull request. Se alguém mudar um dos arquivos citados acima, `bun run check` aponta este post e falha até o trecho ser atualizado.
 
-**Gere as tabelas de referência, ou compare-as.** Uma referência de rotas, uma página de scripts e uma tabela de variáveis de ambiente são listas que o código já tem. A nossa verificação de conteúdo falha quando a página de rotas dá o caminho errado para uma constante de rota, quando a página de scripts deixa de fora um script do `package.json` ou lista um que não existe e quando as tabelas de ambiente deixam de fora um secret declarado em `wrangler.jsonc`. Ela também falha quando uma página da documentação cita um host local ou um subdomínio que nenhum modo de build permite.
+**Gere as tabelas de referência, ou compare-as.** Uma referência de rotas, uma página de scripts e uma tabela de variáveis de ambiente são listas que o código já tem. A nossa verificação de conteúdo falha quando a página de rotas dá o caminho errado para uma constante de rota e quando a página de scripts deixa de fora um script do `package.json` ou lista um que não existe, e as tabelas de ambiente ninguém escreve: a documentação imprime com `<RepositoryTable>` cada secret, variável e binding que o `cloudflare.config.ts` declara. Ela também falha quando uma página da documentação cita um host local ou um subdomínio que nenhum modo de build permite.
 
 **Exija das traduções a mesma estrutura da página em inglês.** Uma tradução precisa ter os mesmos trechos de código inline, os mesmos componentes com as mesmas props, os mesmos links e o mesmo número de linhas de tabela que a página em inglês. Foi essa verificação que acabou de vez com os comandos e os caminhos traduzidos: um tradutor, humano ou agente, pode reformular cada frase, mas não consegue mudar um único caractere dentro das crases.
 

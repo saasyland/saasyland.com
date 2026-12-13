@@ -4,7 +4,7 @@ description: "Pruebas en el navegador contra el Worker de pruebas aislado, y la 
 metaTitle: "Pruebas en el navegador con Playwright"
 ---
 
-Playwright prueba la aplicación compilada en navegadores reales. La suite se ejecuta contra el entorno de Wrangler `test`: D1, KV y R2 locales en `.wrangler/test`, credenciales ficticias de `.env.test` y el punto de entrada de pruebas `src/platform/testing/worker.ts`, que intercepta las solicitudes a Resend y a Polar.
+Playwright prueba la aplicación compilada en navegadores reales. La suite se ejecuta contra el modo `test` de `cloudflare.config.ts`: D1, KV y R2 locales en `.cloudflare/test-state`, credenciales ficticias de `.env.test` y el punto de entrada de pruebas `src/platform/testing/worker.ts`, que intercepta las solicitudes a Resend y a Polar.
 
 ```sh
 bun run test:e2e:install

@@ -6,7 +6,7 @@ metaDescription: "Które pliki czytają Claude Code, Codex, Copilot i Cursor, co
 excerpt: "Plik instrukcji to jedyny tekst, który czyta każda sesja agenta. Ten przewodnik zaczyna od tego, który plik czyta każdy agent AI do programowania, a potem pokazuje, co w nim umieścić, a co przenieść do kontroli, jak pisać reguły, których agent przestrzega, jak zdefiniować ukończenie, które ścieżki wymagają człowieka i jak utrzymać plik krótki i zgodny z prawdą. Wszystko na przykładzie historii naszego AGENTS.md, z szablonem do skopiowania."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-10
+updated: 2026-12-13
 image: /images/blog/agents-md-for-a-real-saas.webp
 imageAlt: "Pięć rzędów szarych kwadratów różnej długości, jak wiersze krótkiego pliku, przechodzi przez turkusową linię, za którą z każdego rzędu zostają dwa białe kwadraty; jeden rząd jest przekreślony przed linią, a ostatni biały kwadrat ma turkusową ramkę."
 tags:
@@ -198,10 +198,10 @@ Regułę z pliku instrukcji agent czyta w środku zadania, obok kodu, komunikatu
 
 ### Przykład z praktyki: jedna reguła, trzy wersje
 
-Pierwsza reguła naszego pliku pokazuje, jak reguła dojrzewa. Gdy #122 przywrócił plik 13 listopada 2026, reguła była bezwzględna: „Żadnych komentarzy nigdzie: w kodzie, testach, skryptach, konfiguracji, CSS”. Następnego dnia #133 natrafił na pierwszy wyjątek, którego reguła nie przewidziała, czyli pliki generowane, które narzędzie zapisuje z własnymi komentarzami, i reguła zyskała jedno zdanie: „Wyjątkiem są tylko pliki generowane (`src/routeTree.gen.ts`, `src/types/worker-configuration.d.ts`)”. 25 listopada regułę złagodzono tak, by dopuszczała komentarz, który jest naprawdę potrzebny i odsyła w inne miejsce, a #396 zmienił regułę w pliku, regułę lintera i kontrolę treści w jednym pull requeście:
+Pierwsza reguła naszego pliku pokazuje, jak reguła dojrzewa. Gdy #122 przywrócił plik 13 listopada 2026, reguła była bezwzględna: „Żadnych komentarzy nigdzie: w kodzie, testach, skryptach, konfiguracji, CSS”. Następnego dnia #133 natrafił na pierwszy wyjątek, którego reguła nie przewidziała, czyli pliki generowane, które narzędzie zapisuje z własnymi komentarzami, i reguła zyskała jedno zdanie: „Wyjątkiem są tylko pliki generowane (`src/routeTree.gen.ts`, `src/types/worker-configuration.d.ts`)”. 25 listopada regułę złagodzono tak, by dopuszczała komentarz, który jest naprawdę potrzebny i odsyła w inne miejsce, a #396 zmienił regułę w pliku, regułę lintera i kontrolę treści w jednym pull requeście. Od tamtej pory wyjątek obejmuje już tylko drzewo tras, bo typy Workera powstają teraz w katalogu `.cloudflare/types/`, ignorowanym przez Git:
 
 ```md title="AGENTS.md"
-1. No comment unless it is really needed, and then only one line that links to where the reason lives (an `https://` docs page, README, roadmap or upstream issue, or a `/docs/` path) after a few words, or the `# v4` version tag after an action pinned to a commit SHA; explanations, banners, TODOs and commented-out code go into the docs, the commit message or the pull request. Generated files (`src/routeTree.gen.ts`, `src/types/worker-configuration.d.ts`) are exempt.
+1. No comment unless it is really needed, and then only one line that links to where the reason lives (an `https://` docs page, README, roadmap or upstream issue, or a `/docs/` path) after a few words, or the `# v4` version tag after an action pinned to a commit SHA; explanations, banners, TODOs and commented-out code go into the docs, the commit message or the pull request. The generated `src/routeTree.gen.ts` is exempt.
 ```
 
 Tekst i kontrola zmieniły się razem, więc nie było dnia, w którym plik pozwalałby na coś, co kontrola odrzuca. Kontrola dopuszcza przed linkiem do <RepositoryFact name="linkCommentWords" /> słów, a plik mówi o „kilku słowach” zamiast podawać liczbę, bo liczba jest zapisana w kodzie.
@@ -240,7 +240,7 @@ Niektóre zmiany są błędne w sposób, który przechodzi wszystkie testy: migr
 Analiza GitHuba zaleca trzy rodzaje granic: „Zawsze”, „Najpierw zapytaj” i „Nigdy”, a prawdziwy plik potrzebuje wszystkich trzech. W naszym pliku pierwszy rodzaj to reguły bez wyjątków, drugi to lista przeglądu przez człowieka, a trzeci to jedno zdanie po tej liście:
 
 ```md title="AGENTS.md"
-Never deploy, apply remote migrations or change secrets (`wrangler deploy`, `--remote`, `wrangler secret`); those are human steps.
+Never deploy, upload a version, apply remote migrations or change secrets (`cf deploy`, `cf workers versions create`, `cf d1 migrations apply` without `--local`, `cf workers secrets`, `--secrets-file`); those are human steps.
 ```
 
 Dobra lista wymaga czterech praktyk.

@@ -19,7 +19,7 @@ Cada regla de esta página salió de una medición, y varias sustituyeron una so
 
 ## Mantén pequeño el grafo de arranque del Worker
 
-`src/server.ts` se ejecuta en cada petición HTML (`html_handling` es `none` en `wrangler.jsonc`, así que Cloudflare no sirve ninguna página sin él), y todo lo que importa de forma estática se evalúa en cada arranque en frío. Tanto él como los handlers del Worker que aportan las funcionalidades solo importan constantes y helpers puros, y cargan el resto cuando una petición lo necesita:
+`src/server.ts` se ejecuta en cada petición HTML (`htmlHandling` es `none` en `cloudflare.config.ts`, así que Cloudflare no sirve ninguna página sin él), y todo lo que importa de forma estática se evalúa en cada arranque en frío. Tanto él como los handlers del Worker que aportan las funcionalidades solo importan constantes y helpers puros, y cargan el resto cuando una petición lo necesita:
 
 ```ts
 const { default: handler } = await import("@tanstack/react-start/server-entry")
@@ -29,7 +29,7 @@ const { default: handler } = await import("@tanstack/react-start/server-entry")
 const { serveMedia } = await import("~/src/modules/video/video.delivery")
 ```
 
-Una vez, una sola importación estática del nombre de una cabecera desde un módulo que también importaba el cliente de Polar metió unos 1,4 MB del SDK en cada arranque en frío, y el primer byte de la página de inicio llegó a tardar hasta 1,4 segundos. Por eso `COUNTRY_HEADER` e `IP_ADDRESS_HEADER` viven en `src/modules/_core/constants/api.ts`, que no importa nada pesado. Antes de añadir una importación estática a `server.ts` o a un módulo que este importa, sigue su cadena de importaciones: cualquier cosa que llegue a `polar`, `drizzle-orm` o `resend` es una regresión. `scripts/verify-build.ts` lo comprueba en cada build: sigue las importaciones estáticas de la entrada del Worker desplegado, `dist/server/index.js`, y falla cuando llegan a código empaquetado desde `@polar-sh`, `drizzle-orm` o `resend`, o cuando suman más de `BOOT_CLOSURE_MAX_BYTES`. Las rutas forman parte de esas importaciones estáticas, así que `src/routes.ts` las declara y no importa nada.
+Una vez, una sola importación estática del nombre de una cabecera desde un módulo que también importaba el cliente de Polar metió unos 1,4 MB del SDK en cada arranque en frío, y el primer byte de la página de inicio llegó a tardar hasta 1,4 segundos. Por eso `COUNTRY_HEADER` e `IP_ADDRESS_HEADER` viven en `src/modules/_core/constants/api.ts`, que no importa nada pesado. Antes de añadir una importación estática a `server.ts` o a un módulo que este importa, sigue su cadena de importaciones: cualquier cosa que llegue a `polar`, `drizzle-orm` o `resend` es una regresión. `scripts/verify-build.ts` lo comprueba en cada build: sigue las importaciones estáticas del chunk del bundle del Worker que contiene `src/server.ts` y falla cuando llegan a código empaquetado desde `@polar-sh`, `drizzle-orm` o `resend`, o cuando suman más de `BOOT_CLOSURE_MAX_BYTES`. Las rutas forman parte de esas importaciones estáticas, así que `src/routes.ts` las declara y no importa nada.
 
 ## Mantén ligero el árbol de rutas [#keep-the-route-tree-light]
 
@@ -45,7 +45,7 @@ Los tamaños son lo que cada parte importa de forma estática en el Worker de `b
 | --------------------------------------------------------------------------------------- | ----------------------- | ----------------------- |
 | Árbol de rutas, que carga cada petición al servidor                                     | 1635 módulos, 21,7 MiB  | 296 módulos, 4,9 MiB    |
 | El árbol de páginas de la documentación y `getDocsPage`, cada uno con sus importaciones | 1402 módulos, 16,9 MiB  | 41 módulos, 1,3 MiB     |
-| JavaScript en `dist/server`                                                             | 4275 archivos, 28,0 MiB | 2953 archivos, 26,8 MiB |
+| JavaScript en el bundle del Worker                                                      | 4275 archivos, 28,0 MiB | 2953 archivos, 26,8 MiB |
 | Evaluar el árbol de rutas en Node                                                       | 554 ms                  | 162 ms                  |
 | Evaluar la fuente de Fumadocs en Node                                                   | 375 ms                  | 24 ms                   |
 | Primera navegación de `/` al encabezado de `/docs` en un Worker nuevo de `vp preview`   | 260 ms                  | 198 ms                  |
@@ -70,8 +70,8 @@ Los tamaños salen del Worker de `bun run build:test`, y los tiempos, del despli
 
 | Medida                                                                                                          | Antes                         | Después                       |
 | --------------------------------------------------------------------------------------------------------------- | ----------------------------- | ----------------------------- |
-| Subida del Worker, `wrangler deploy --dry-run`                                                                  | 30.115 KiB, 7201 KiB con gzip | 13.465 KiB, 3148 KiB con gzip |
-| Archivos en `dist/server`                                                                                       | 3021                          | 1590                          |
+| Subida del Worker, despliegue en simulación                                                                     | 30.115 KiB, 7201 KiB con gzip | 13.465 KiB, 3148 KiB con gzip |
+| Archivos en el bundle del Worker                                                                                | 3021                          | 1590                          |
 | Páginas compiladas de la documentación y del blog en el Worker desplegado                                       | 1341                          | ninguna                       |
 | Espera antes de que se ejecute el handler del Worker, primera petición HTML en un isolate nuevo (mediana)       | 934 ms                        | 561 ms                        |
 | Peticiones al Worker de una navegación en el cliente de `/` a `/docs` y de ahí a una página de la documentación | 2 (0,9–2,6 s)                 | ninguna                       |

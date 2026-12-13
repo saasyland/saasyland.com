@@ -48,16 +48,16 @@ URL は、コントラクトが求めるとおり HTTPS で、リクエストに
 
 ## バンドルの公開 [#publishing-bundles]
 
-サイトが <RepositoryFact name="cliBundleBinding" /> バケットに書き込むことはありません。CLI のリポジトリのリリースワークフローが、各リリースのアーカイブを変更せずに、`wrangler.jsonc` がバインドする次のバケットにアップロードします。
+サイトが <RepositoryFact name="cliBundleBinding" /> バケットに書き込むことはありません。CLI のリポジトリのリリースワークフローが、各リリースのアーカイブを変更せずに、`cloudflare.config.ts` がバインドする次のバケットにアップロードします。
 
-<RepositoryTable columns={["環境", "バケット"]} name="cliBundleBuckets" />
+<RepositoryTable columns={["モード", "バケット"]} name="cliBundleBuckets" />
 
-- すべてのリリースは、デプロイされた両方のバケットにアップロードされます。プレビューのバケットはプレビューのデプロイ上のジャーニースイートに、本番のバケットは顧客に配信します。`development` と `test` のバケットはローカルで、`bun run db:seed:local` と `bun run db:reset:test` が Wrangler の `getPlatformProxy` で `e2e/fixtures/bundle` のアーカイブとそのダイジェストを投入します。
+- すべてのリリースは、デプロイされた両方のバケットにアップロードされます。プレビューのバケットはプレビューのデプロイ上のジャーニースイートに、本番のバケットは顧客に配信します。`development` と `test` のバケットはローカルで、`bun run db:seed:local` と `bun run db:reset:test` が `scripts/local-platform.ts` が起動する Miniflare を通じて `e2e/fixtures/bundle` のアーカイブとそのダイジェストを投入します。
 - オブジェクトのキーは <RepositoryFact name="cliBundleKey" /> で、バージョンは CLI が `version` で送るとおりのものです。
 - コンテンツタイプは <RepositoryFact name="cliBundleContentType" /> で、コンテンツエンコーディングは指定しません。アーカイブそのものがオブジェクトであり、`Content-Encoding` があると、CLI が確認する前に HTTP クライアントがアーカイブを展開してしまうためです。
 - オブジェクトは `serializeBundle` が書き出したアーカイブです。その内容の SHA-256 はリリースが固定するダイジェストなので、その固定値を持つ CLI はほかのバイト列を拒否し、公開したアーカイブが変わることはありません。
 - オブジェクトは、その SHA-256 を小文字の 16 進数でカスタムメタデータ <RepositoryFact name="cliBundleDigestMetadata" /> として持ちます。Workers API では `customMetadata`、R2 の S3 API では `x-amz-meta-<name>` ヘッダーです。Worker はこの値をそのまま返し、計算のためにアーカイブを読むことはないため、この値がないオブジェクトは配信されません。
-- CLI リポジトリの `bun run bundle:upload <version>` が、両方のバケットへの書き込みを許可された API トークンで、R2 の S3 API を通じてアーカイブ、コンテンツタイプ、ダイジェストを書き込み、読み戻して確認します。`wrangler r2 object put` はカスタムメタデータを設定しないため、バンドルの公開には使えません。
+- CLI リポジトリの `bun run bundle:upload <version>` が、両方のバケットへの書き込みを許可された API トークンで、R2 の S3 API を通じてアーカイブ、コンテンツタイプ、ダイジェストを書き込み、読み戻して確認します。`cf r2 objects put` はカスタムメタデータを設定しないため、バンドルの公開には使えません。
 
 ## エラー
 

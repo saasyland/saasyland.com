@@ -20,7 +20,7 @@ metaTitle: "Cookie なしのアナリティクス：ファネルとチャーン"
 
 ブラウザーには何も保存せず、ページにスクリプトも追加しません。Cloudflare Workers Analytics Engine の `saasyland_page_views` データセットに届くイベントは 2 種類です。
 
-- **Worker から読み込まれたページ。** `wrangler.jsonc` の `run_worker_first` により、プリレンダリング済みのページを含むすべての HTML リクエストが Worker に届きます。`src/server.ts` の `DOCUMENT_REWRITES` のエントリーがページの送信後に `waitUntil` で読み込む `src/lib/page-view-counter.ts` の `countPageView` は、ブラウザーのナビゲーションに対して Worker が返す HTML ページを数えます。対象は、`Sec-Fetch-Mode: navigate` と `Sec-Fetch-Dest: document` が付き、プリフェッチのヘッダーがない `GET` で、ユーザーエージェントがクローラーや Lighthouse を名乗らないブラウザーからのものです。他のサイトから開かれたページや直接読み込まれたページ、つまり訪問の最初のページ、再読み込み、新しいタブで開いたページがこれに当たります。サイト内のリンクは次のページを Worker に要求せずにブラウザーで描画するため、そうして開かれたページは数えず、ブラウザーもそのページについて何も送信しません。管理画面と顧客アプリは数えません。
+- **Worker から読み込まれたページ。** `cloudflare.config.ts` の `runWorkerFirst` により、プリレンダリング済みのページを含むすべての HTML リクエストが Worker に届きます。`src/server.ts` の `DOCUMENT_REWRITES` のエントリーがページの送信後に `waitUntil` で読み込む `src/lib/page-view-counter.ts` の `countPageView` は、ブラウザーのナビゲーションに対して Worker が返す HTML ページを数えます。対象は、`Sec-Fetch-Mode: navigate` と `Sec-Fetch-Dest: document` が付き、プリフェッチのヘッダーがない `GET` で、ユーザーエージェントがクローラーや Lighthouse を名乗らないブラウザーからのものです。他のサイトから開かれたページや直接読み込まれたページ、つまり訪問の最初のページ、再読み込み、新しいタブで開いたページがこれに当たります。サイト内のリンクは次のページを Worker に要求せずにブラウザーで描画するため、そうして開かれたページは数えず、ブラウザーもそのページについて何も送信しません。管理画面と顧客アプリは数えません。
 - **開始された決済。** `src/modules/order/order.checkout.ts` の `createCheckout` は、Polar で開始するすべての決済を、商品のプランとともに数えます。
 
 各イベントが記録するのは次のフィールドだけです。
@@ -63,13 +63,13 @@ IP アドレス、ユーザーエージェント、Cookie、識別子はいず�
 
 ## 設定 [#setting-it-up]
 
-1. `wrangler.jsonc` は、すべての環境でデータセットを `ANALYTICS` としてバインドします。Analytics Engine は最初の書き込みで `saasyland_page_views` を作成するため、事前に用意するものはありません。`development` と `test` ではバインディングがローカルになり、Wrangler が書き込みを破棄します。
+1. `cloudflare.config.ts` は、すべてのモードでデータセットを `ANALYTICS` としてバインドします。Analytics Engine は最初の書き込みで `saasyland_page_views` を作成するため、事前に用意するものはありません。`development` と `test` ではバインディングがローカルになり、ローカルのランタイムが書き込みを破棄します。
 2. Cloudflare ダッシュボードで、そのアカウントに対する **Account Analytics Read** 権限を持つ API トークンを作成します。
-3. そのトークンを `CLOUDFLARE_ANALYTICS_TOKEN` として Worker に追加します。たとえば `wrangler secret put CLOUDFLARE_ANALYTICS_TOKEN --env production` を実行します。デプロイは自分がアップロードしないシークレットを残すため、トークンはデプロイ後も保持されます。SQL API には、Drizzle Kit がすでに使っているシークレットの `CLOUDFLARE_ACCOUNT_ID` も必要です。
+3. そのトークンを `CLOUDFLARE_ANALYTICS_TOKEN` として Worker に追加します。たとえば、`cloudflare.config.ts` にある本番 Worker の `name` を指定して `vp exec cf workers secrets update CLOUDFLARE_ANALYTICS_TOKEN --worker <name>` を実行します。デプロイは自分がアップロードしないシークレットを残すため、トークンはデプロイ後も保持されます。SQL API には、Drizzle Kit がすでに使っているシークレットの `CLOUDFLARE_ACCOUNT_ID` も必要です。
 
-トークンが設定されるまでは、トラフィックの各セクションがその旨を表示してこのページにリンクし、ファネルは数えられないステップに印を付けます。リテンションとチャーンはその間も表示されます。`test` 環境では両方のシークレットが必須で、`.env.test` にはダミーの値が入っています。その値は `src/platform/testing/mocks/analytics-engine.ts` にあるプロバイダーのテストダブルが確認するため、Cloudflare に届くテストはありません。
+トークンが設定されるまでは、トラフィックの各セクションがその旨を表示してこのページにリンクし、ファネルは数えられないステップに印を付けます。リテンションとチャーンはその間も表示されます。`test` モードは両方のシークレットを宣言しており、`.env.test` にはダミーの値が入っています。その値は `src/platform/testing/mocks/analytics-engine.ts` にあるプロバイダーのテストダブルが確認するため、Cloudflare に届くテストはありません。
 
-`wrangler.jsonc` では Workers の `observability` も有効になっているため、失敗したサーバー関数や失敗した Analytics Engine のクエリの `console.error` 出力を含む Worker のログを Cloudflare ダッシュボードで確認できます。
+`cloudflare.config.ts` では Workers の `observability` も有効になっているため、失敗したサーバー関数や失敗した Analytics Engine のクエリの `console.error` 出力を含む Worker のログを Cloudflare ダッシュボードで確認できます。
 
 ## 関連ページ
 

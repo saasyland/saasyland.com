@@ -151,7 +151,7 @@ Ogni pagina in `content/docs`, ogni articolo in `content/blog` e ogni voce del c
 - una pagina della documentazione nomina un host locale o un sottodominio di `APP_DOMAIN` che `appHostsForMode` non consente in nessuna modalità di build;
 - una voce del changelog non porta né il numero di una pull request né l’hash completo di un commit, oppure l’esecuzione della CI di una pull request non trova `content/changelog/<number>.en-US.mdx` con il suo numero;
 - una pagina della documentazione, un articolo del blog o una voce del changelog scrive una versione esatta x.y.z in un punto diverso da subito dopo il suo pacchetto come codice inline (vedi [Nomi dei pacchetti e versioni](#package-names-and-versions));
-- il riferimento delle route, la pagina degli script o una tabella delle variabili d’ambiente omette una costante di `ROUTES`, uno script di `package.json` o un segreto di `wrangler.jsonc`, oppure gli assegna il valore sbagliato;
+- il riferimento delle route o la pagina degli script omette una costante di `ROUTES` o uno script di `package.json`, oppure gli assegna il valore sbagliato;
 - un link interno termina con una barra, `/index` o `.html`, oppure inizia con un locale o un alias di lingua come `/pl/`: il sito reindirizza un percorso del genere, e `localizeHref` aggiunge il locale della pagina a ogni link interno;
 - una traduzione omette o aggiunge codice inline, un componente, una prop di un componente diversa da `title`, `description`, `excerpt` e `unreleased`, o un link a un’altra pagina, oppure ha un numero di righe di tabella diverso dalla pagina inglese.
 

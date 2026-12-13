@@ -5,7 +5,7 @@ metaDescription: "A toolchain e as verificações de qualidade: Vite+, lint e fo
 metaTitle: "Ferramentas: toolchain, qualidade e CI"
 ---
 
-O repositório usa o Bun como gerenciador de pacotes e executor de scripts e o Vite+ (`vp`) para o servidor de desenvolvimento, builds, testes, lint e formatação. O Wrangler gerencia os ambientes e as migrações da Cloudflare, e o Playwright executa os testes no navegador.
+O repositório usa o Bun como gerenciador de pacotes e executor de scripts e o Vite+ (`vp`) para o servidor de desenvolvimento, builds, testes, lint e formatação. A CLI `cf` da Cloudflare, que roda no Node via `vp exec cf`, faz o deploy do Worker que `cloudflare.config.ts` declara para cada modo e aplica as migrações do D1, e o Playwright executa os testes no navegador.
 
 ## Neste capítulo
 

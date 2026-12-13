@@ -6,10 +6,10 @@ metaTitle: "Débogage local : erreurs, données et tests"
 
 ## Choisir un environnement
 
-| Environnement | Commandes                                   | Données                                                                         | Fournisseurs                      |
-| ------------- | ------------------------------------------- | ------------------------------------------------------------------------------- | --------------------------------- |
-| Aperçu isolé  | `db:reset:test`, `build:test`, `start:test` | D1, KV et R2 locaux dans `.wrangler/test`, comptes initialisés                  | Interceptés ; aucun compte requis |
-| Développement | `db:seed:local`, `dev`                      | D1, KV et R2 locaux dans `.wrangler/state`, administrateur et cours initialisés | Réels, depuis `.env.development`  |
+| Environnement | Commandes                                   | Données                                                                           | Fournisseurs                      |
+| ------------- | ------------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------- |
+| Aperçu isolé  | `db:reset:test`, `build:test`, `start:test` | D1, KV et R2 locaux dans `.cloudflare/test-state`, comptes initialisés            | Interceptés ; aucun compte requis |
+| Développement | `db:seed:local`, `dev`                      | D1, KV et R2 locaux dans `.cloudflare/state`, administrateur et cours initialisés | Réels, depuis `.env.development`  |
 
 ```sh
 bun run db:reset:test
@@ -37,13 +37,14 @@ bun run dev
 ## Inspecter les données
 
 - Drizzle Studio : `bun run db:studio:local` pour la base locale ; `:preview` et `:production` exigent les variables `CLOUDFLARE_*` dans le fichier d’environnement correspondant.
-- Base de test locale : `bunx wrangler d1 execute DB --env test --local --persist-to .wrangler/test --command "SELECT email, role FROM user"`.
+- Local Explorer : tant que `bun run dev` tourne, `/cdn-cgi/local/explorer` sur <RepositoryFact name="devServerOrigin" /> affiche les tables D1, les clés KV et les objets R2 du serveur de développement.
+- Base de test locale : `vp exec cf d1 raw <database ID> --local --persist-to .cloudflare/test-state --sql "SELECT email, role FROM user"`, avec l’identifiant `test` de `DB` indiqué dans [Fichiers et variables d’environnement](/docs/reference/environment).
 
 ## Réparer les fichiers générés
 
 - Types des bindings du Worker, tables de noms de classes ou contenu de la documentation obsolètes : `bun run typegen`.
 - Les traductions ne se résolvent pas : `bun run check:i18n` liste les clés manquantes par langue et les clés qui ne se résolvent pas dans leur portée `useTranslations`.
-- `bun run clean` supprime la sortie de build, les caches et `.wrangler`, y compris la base de test locale ; exécutez ensuite `db:reset:test`.
+- `bun run clean` supprime la sortie de build, les caches et `.cloudflare`, y compris les bases de données locales et les types générés du Worker ; exécutez ensuite `db:reset:test`.
 
 ## Déboguer les tests
 

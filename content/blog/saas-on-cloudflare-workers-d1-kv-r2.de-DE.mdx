@@ -6,7 +6,7 @@ metaDescription: "Ein SaaS auf Cloudflare Workers mit D1, KV und R2: welche Date
 excerpt: "Workers, D1, KV und R2 können ein echtes SaaS tragen, wenn du nach ihrer Form baust: eine SQLite-Datenbank, die eine Abfrage nach der anderen beantwortet, ein Cache, der nur letztendlich konsistent ist, Buckets ohne Egress-Gebühren und ein Skript, das vor jedem kalten Request geladen werden muss. Dieser Leitfaden macht aus dieser Form Regeln, die du anwenden kannst, und prüft jede davon am Produktionscode von saasyland.com, mit seinen Vorfällen, Messungen und Kosten zu heutigen Preisen."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-12
+updated: 2026-12-13
 image: /images/blog/saas-on-cloudflare-workers-d1-kv-r2.webp
 imageAlt: "Ein cyanfarbenes Quadrat verzweigt sich in drei Reihen von Quadraten, jede unterschiedlich weit gefüllt."
 tags:
@@ -71,10 +71,9 @@ faq:
   - question: Wie werden D1-Migrationen beim Deploy angewendet?
     answer: >-
       Bevor der neue Code live geht. Der Deploy wendet die SQL-Dateien, die drizzle-kit erzeugt hat,
-      mit wrangler d1 migrations apply an, das jede angewendete Migration in einer Tabelle
-      d1_migrations festhält, und deployt erst danach den Worker. Für kurze Zeit läuft der vorherige
-      Worker gegen das neue Schema, also muss jede Migration mit dem Code funktionieren, der vor ihr
-      deployt wurde.
+      mit cf d1 migrations apply an, das jede angewendete Migration in einer Tabelle d1_migrations
+      festhält, und deployt erst danach den Worker. Für kurze Zeit läuft der vorherige Worker gegen
+      das neue Schema, also muss jede Migration mit dem Code funktionieren, der vor ihr deployt wurde.
   - question: Kann eine D1-Migration eine Tabelle mit Fremdschlüsseln neu aufbauen?
     answer: >-
       Ja, aber nicht, indem du Fremdschlüssel abschaltest. D1 erzwingt Fremdschlüssel in jeder Abfrage
@@ -162,7 +161,7 @@ Die Regeln dahinter: Was über den Zugriff entscheidet, liegt an einem konsisten
 
 ### Praxisbeispiel: die Bindings von saasyland.com
 
-saasyland.com folgt der Tabelle mit diesen Bindings, deklariert in `wrangler.jsonc`:
+saasyland.com folgt der Tabelle mit diesen Bindings, deklariert in `cloudflare.config.ts`:
 
 | Binding     | Produkt                      | Was es enthält                                                                                                                                                             | Wo im Code                                                                              |
 | ----------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
@@ -192,9 +191,9 @@ Die Konfigurationsdatei eines Workers ist die Landkarte deines ganzen Systems, u
 - **Signiere nicht verschiedene Dinge mit einem Schlüssel.** Leite aus einem Secret einen Schlüssel pro Zweck ab, wie der Abschnitt zu R2 zeigt, damit sich eine Signatur für eine Art von Datei nie für eine andere wiederverwenden lässt.
 - **Verlass dich nicht darauf, dass von Hand getippte IDs stimmen.** Vergleiche sie mit dem, was der Deploy sieht.
 
-### Praxisbeispiel: vier Umgebungen und zwei Deploy-Checks
+### Praxisbeispiel: vier Modi und zwei Checks
 
-`wrangler.jsonc` definiert seine Umgebungen mit denselben Bindings: `production`, `preview`, `development`, das für `bun run dev` eine eigene lokale D1-Datenbank, einen eigenen KV-Namespace und eigene Buckets bindet, und `test`, das für die Browser-Suite eine lokale D1-Datenbank, einen KV-Namespace und Buckets unter `.wrangler/test` hält. Jede Umgebung führt die Secrets auf, die sie braucht. Vor jedem Deploy schlägt `scripts/verify-bindings.ts` fehl, wenn einer Umgebung ein Binding fehlt, sie noch eine Platzhalter-ID für D1 oder KV hat oder Produktion ihre Datenbank, ihren Namespace oder ihren Bucket mit Preview teilt, und `scripts/prepare-deploy-secrets.ts` schlägt fehl, wenn ein erforderliches Secret fehlt, leer oder ein Platzhalter ist, und nennt dabei den Schlüssel, ohne seinen Wert auszugeben.
+`cloudflare.config.ts` liefert für jeden Build-Modus einen eigenen Worker mit denselben Bindings: `production`, `preview`, `development`, das für `bun run dev` eine eigene lokale D1-Datenbank, einen eigenen KV-Namespace und eigene Buckets bindet, und `test`, das für die Browser-Suite eine lokale D1-Datenbank, einen KV-Namespace und Buckets unter `.cloudflare/test-state` hält. Jeder Modus deklariert die Secrets, die er braucht, mit `bindings.secret()`. Bei jedem Testlauf schlägt `src/__test__/cloudflare-config.test.ts` fehl, wenn einem Modus ein Binding fehlt, wenn Preview oder Produktion eine Ressource nicht benennt oder wenn Produktion ihre Datenbank, ihren Namespace oder ihren Bucket mit Preview teilt, und vor einem Deploy schlägt `scripts/prepare-deploy-secrets.ts` fehl, wenn ein deklariertes Secret fehlt, leer oder ein Platzhalter ist, und nennt dabei den Schlüssel, ohne seinen Wert auszugeben.
 
 Der zweite Check geht auf einen echten Fehler zurück, festgehalten in [#223](https://github.com/saasyland/saasyland.com/pull/223). Die Datei mit den Produktions-Secrets enthielt als Client-ID für Google OAuth noch `[UPDATE]`, der Deploy lud sie hoch, weil der Check damals nur leere Werte ablehnte, und die Anmeldung mit Google scheiterte mit `invalid_client`. Die Korrektur kam in zwei Schichten: ein Live-Check nach jedem lokalen Deploy, der mit jedem Anbieter eine Anmeldung startet und die URL prüft, an die sie weiterleitet, und eine Ablehnung von Platzhalterwerten, noch bevor der Build beginnt. Jede Schicht hätte den Fehler allein gefunden; zusammen finden sie ihn doppelt.
 
@@ -214,16 +213,11 @@ Lass den Asset-Speicher direkt antworten, wenn die Antwort für alle gleich ist:
 
 saasyland.com lässt den Asset-Speicher für jede Datei antworten, die er hat, und führt für alles andere seinen Worker aus, also auch für jede Seite:
 
-```jsonc title="wrangler.jsonc"
-  "assets": {
-    "directory": "./public",
-    "binding": "ASSETS",
-    "html_handling": "none",
-    "run_worker_first": ["/*.html"],
-  },
+```ts title="cloudflare.config.ts"
+    assets: { htmlHandling: "none", runWorkerFirst: ["/*.html"] },
 ```
 
-Steht `html_handling` auf `none`, liefert der Asset-Speicher eine Datei nur unter ihrem eigenen Namen aus. Eine vorgerenderte Seite ist als `<path>/index.html` gespeichert, also passt die Adresse einer Seite zu keiner Datei und erreicht den Worker, ebenso wie ein Request nach einer Datei, die fehlt. Schließ keinen Pfad mit einer negativen Regel wie `!/assets/*` aus, wenn seine Dateien lange gecacht werden: Cloudflare beantwortet einen Request unter einer negativen Regel selbst, auch wenn die Datei fehlt, mit den Headern, die `_headers` dem Pfad gibt, und ein Browser, der nach einem neuen Skript fragt, solange sich ein Deployment noch verteilt, behält die `404`-Antwort so lange, wie er das Skript behalten würde.
+Steht `htmlHandling` auf `none`, liefert der Asset-Speicher eine Datei nur unter ihrem eigenen Namen aus. Eine vorgerenderte Seite ist als `<path>/index.html` gespeichert, also passt die Adresse einer Seite zu keiner Datei und erreicht den Worker, ebenso wie ein Request nach einer Datei, die fehlt. Schließ keinen Pfad mit einer negativen Regel wie `!/assets/*` aus, wenn seine Dateien lange gecacht werden: Cloudflare beantwortet einen Request unter einer negativen Regel selbst, auch wenn die Datei fehlt, mit den Headern, die `_headers` dem Pfad gibt, und ein Browser, der nach einem neuen Skript fragt, solange sich ein Deployment noch verteilt, behält die `404`-Antwort so lange, wie er das Skript behalten würde.
 
 `src/server.ts` verarbeitet einen Request dann in dieser Reihenfolge:
 
@@ -461,7 +455,7 @@ Auf Workers ist ein Deploy für den Code atomar, für die Daten aber nicht: Der 
 - **Erzeuge Migrationen aus dem Schema, prüfe das SQL und committe beides zusammen.** Eine Migration ist Code, der einmal gegen Produktion läuft; lies sie wie Code.
 - **Wende Migrationen an, bevor du den Code deployst, der sie nutzt**, in derselben Pipeline, damit ein Release nie gegen ein Schema läuft, das älter ist als es selbst.
 - **Erst erweitern, dann zurückbauen.** Füge in einem Release eine Spalte, die NULL zulässt, eine Tabelle oder einen Index hinzu; liefere den Code aus, der sie schreibt und liest; entferne die alte Form in einem späteren Release. Eine Umbenennung besteht, über mehrere Releases verteilt, aus Hinzufügen, Backfill, Umschalten und Löschen.
-- **Bearbeite nie eine Migration, die schon gelaufen ist.** Wrangler hält angewendete Dateien fest und führt eine geänderte Datei nicht erneut aus; schreib stattdessen eine neue Migration.
+- **Bearbeite nie eine Migration, die schon gelaufen ist.** `cf d1 migrations apply` hält, wie zuvor schon Wrangler, angewendete Dateien unter ihrem Namen fest und führt eine geänderte Datei nicht erneut aus; schreib stattdessen eine neue Migration.
 - **Mach Backfills in Teilstücken.** Das Limit von 30 Sekunden pro Abfrage und der einzelne Thread sprechen beide für viele kleine Updates statt eines großen.
 - **Achte auf Fremdschlüssel, wenn eine Tabelle neu aufgebaut wird.** SQLite ändert manche Spaltendefinitionen, indem es eine neue Tabelle anlegt, die Zeilen kopiert und die Tabellen austauscht. Laut seiner Dokumentation erzwingt D1 standardmäßig, dass Fremdschlüssel-Constraints in allen Abfragen und Migrationen gültig sind („by default, D1 enforces that foreign key constraints are valid within all queries and migrations“), und da jede Abfrage in einer impliziten Transaktion läuft, hilft es nicht, Fremdschlüssel abzuschalten. Die Dokumentation verweist auf `PRAGMA defer_foreign_keys = on`, das die Constraints erst am Ende der Transaktion prüft, und auf `PRAGMA foreign_key_check`, um Verstöße vorher zu finden. Lies jede erzeugte Migration, die eine Tabelle neu aufbaut, mit diesem Wissen.
 - **Teste jede Migration in der CI ab einer leeren Datenbank**, damit eine Migration, die nur auf deinem Rechner funktioniert, scheitert, bevor sie Produktion erreicht.
@@ -469,13 +463,23 @@ Auf Workers ist ein Deploy für den Code atomar, für die Daten aber nicht: Der 
 
 ### Praxisbeispiel: die Pipeline und eine additive Änderung
 
-Bei saasyland.com liegen die Schemas in den Tabellenmodulen. `bun run db:generate` macht aus einer Schemaänderung eine SQL-Datei mit Zeitstempel-Präfix in `src/integrations/drizzle-orm/migrations/`, die zusammen mit der Änderung committet wird, und Vitest wendet jede Migration auf eine In-Memory-SQLite-Datenbank an, bevor die Integrationstests laufen. Wrangler wendet sie auf D1 an und hält jede angewendete Datei in der Tabelle `d1_migrations` fest, sodass ein Deploy nur die neuen ausführt:
+Bei saasyland.com liegen die Schemas in den Tabellenmodulen. `bun run db:generate` macht aus einer Schemaänderung eine SQL-Datei mit Zeitstempel-Präfix in `src/integrations/drizzle-orm/migrations/`, die zusammen mit der Änderung committet wird, und Vitest wendet jede Migration auf eine In-Memory-SQLite-Datenbank an, bevor die Integrationstests laufen. `cf d1 migrations apply` wendet sie auf D1 an und hält jede angewendete Datei in der Tabelle `d1_migrations` fest, sodass ein Deploy nur die neuen ausführt. `bun run db:migrate:production` startet `scripts/d1-migrations.ts`, das dem Befehl die Datenbank-ID übergibt, die `cloudflare.config.ts` für den Modus festlegt:
 
-```json title="package.json"
-    "db:migrate:production": "vp exec wrangler d1 migrations apply DB --env production --remote",
+```ts title="scripts/d1-migrations.ts"
+export const migrationsArguments = (command: string, mode: string): string[] => [
+  "exec",
+  "cf",
+  "d1",
+  "migrations",
+  command,
+  databaseId(mode),
+  "--dir",
+  DRIZZLE_PROJECT.out,
+  ...localStateArguments(mode),
+]
 ```
 
-Ein Pull-Request lädt eine neue Version des Preview-Workers hoch, ohne sie zu deployen, und Cloudflare prüft sie wie ein Deployment; ein Merge nach `main` deployt die gemeinsame Preview und danach die Produktion. Beide Deployments durchlaufen dieselben Schritte: die Bindings prüfen, bauen, die Migrationen der Umgebung anwenden, dann `wrangler deploy`. Die Datenbank ändert sich zuerst, also läuft der Worker, der noch live ist, für kurze Zeit gegen das neue Schema. Die Migration, die Zustellungsdaten für Lizenzen hinzugefügt hat, zeigt die Art von Änderung, die das übersteht: drei Spalten, die NULL zulassen und die das vorherige Release einfach ignoriert hat. Sie beginnt so:
+Ein Pull-Request lädt eine neue Version des Preview-Workers hoch, ohne sie zu deployen, und Cloudflare prüft sie wie ein Deployment; ein Merge nach `main` deployt die gemeinsame Preview und danach die Produktion. Beide Deployments durchlaufen, sobald die Tests bestanden sind, dieselben Schritte: bauen, die Migrationen des Modus anwenden, dann `cf deploy --prebuilt`. Die Datenbank ändert sich zuerst, also läuft der Worker, der noch live ist, für kurze Zeit gegen das neue Schema. Die Migration, die Zustellungsdaten für Lizenzen hinzugefügt hat, zeigt die Art von Änderung, die das übersteht: drei Spalten, die NULL zulassen und die das vorherige Release einfach ignoriert hat. Sie beginnt so:
 
 ```sql title="src/integrations/drizzle-orm/migrations/20261116195637_great_blazing_skull.sql"
 ALTER TABLE `license` ADD `activated_at` integer;--> statement-breakpoint
@@ -560,7 +564,7 @@ Egal, wofür du dich entscheidest, beide Arten von URL sind Bearer-Tokens. Die D
 
 ### Praxisbeispiel: Kursvideos und CLI-Bundles
 
-saasyland.com hält Kursvideos, Titelbilder der Kurse und Lektionsmaterialien in `MEDIA` und die Vorlagen-Bundles der CLI in `BUNDLES`, beide privat. Ein Admin zieht die Aufnahme einer Lektion in den Lektionseditor, und der Browser schickt sie über den Worker in einen Multipart-Upload nach R2, in Teilen von <RepositoryFact name="videoUploadPartMegabytes" /> MB, die jeweils gegen die Session geprüft werden. Nach dem Upload kodiert ein Rechner mit FFmpeg sie in adaptives HLS, mit Renditions bis <RepositoryFact name="videoTopRendition" />, Segmenten von <RepositoryFact name="videoSegmentSeconds" unit="second" />, einem Poster, einem Storyboard für Vorschaubilder beim Spulen und Untertiteln pro Sprache, und lädt die Streams mit Wrangler hoch. Eine Lektion in D1 verweist auf eine Zeile der Tabelle `video`, und eine Lektion, deren Video als Platzhalter markiert ist, wird als „Wird aufgezeichnet“ geführt, statt abgespielt zu werden.
+saasyland.com hält Kursvideos, Titelbilder der Kurse und Lektionsmaterialien in `MEDIA` und die Vorlagen-Bundles der CLI in `BUNDLES`, beide privat. Ein Admin zieht die Aufnahme einer Lektion in den Lektionseditor, und der Browser schickt sie über den Worker in einen Multipart-Upload nach R2, in Teilen von <RepositoryFact name="videoUploadPartMegabytes" /> MB, die jeweils gegen die Session geprüft werden. Nach dem Upload kodiert ein Rechner mit FFmpeg sie in adaptives HLS, mit Renditions bis <RepositoryFact name="videoTopRendition" />, Segmenten von <RepositoryFact name="videoSegmentSeconds" unit="second" />, einem Poster, einem Storyboard für Vorschaubilder beim Spulen und Untertiteln pro Sprache, und lädt die Streams mit der `cf`-CLI von Cloudflare hoch. Eine Lektion in D1 verweist auf eine Zeile der Tabelle `video`, und eine Lektion, deren Video als Platzhalter markiert ist, wird als „Wird aufgezeichnet“ geführt, statt abgespielt zu werden.
 
 Wenn ein Besucher eine Lektion öffnet, lädt `getLessonPlayback` sie aus D1, prüft mit `hasLessonAccess`, ob dieser Betrachter sie ansehen darf, und signiert erst dann die Pfade:
 
@@ -622,9 +626,9 @@ Bei einem Ausfall zu sperren ist der richtige Standard für Anmeldung, Passwort-
 
 ## Deployen, prüfen, beobachten
 
-Ein Deploy auf Workers dauert Sekunden, und das verleitet dazu, die Schritte drumherum auszulassen. Jeder der folgenden Schritte läuft im eigenen Deploy von saasyland.com.
+Ein Deploy auf Workers dauert Sekunden, und das verleitet dazu, die Schritte drumherum auszulassen. Jeder der folgenden Schritte sichert die eigenen Deployments von saasyland.com ab.
 
-1. **Prüfe Konfiguration und Secrets** vor dem Build: Bindings vorhanden, keine Platzhalter-IDs, Produktion teilt keine Ressourcen mit Preview, jedes erforderliche Secret gesetzt.
+1. **Prüfe Konfiguration und Secrets** vor dem Build: Bindings vorhanden, jede deployte Ressource benannt, Produktion teilt keine Ressourcen mit Preview, jedes erforderliche Secret gesetzt.
 2. **Baue und prüfe den Build:** das Budget für den kalten Pfad, die Datei- und Größenlimits des Workers, dass jede Seite, die vorgerendert werden sollte, auch vorgerendert wurde, und dass kein reiner Servercode den Browser erreicht hat.
 3. **Migriere die Zieldatenbank.**
 4. **Deploye.**
@@ -639,10 +643,10 @@ Führe Previews durch dieselbe Pipeline, mit ihren eigenen Ressourcen. Und kenne
 Der lokale Produktions-Deploy verkettet die ganze Pipeline in einem Skript und hält beim ersten Schritt an, der fehlschlägt:
 
 ```json title="package.json"
-    "deploy:production": "bun scripts/verify-bindings.ts production && bun scripts/prepare-deploy-secrets.ts production && bun scripts/run-deploy-checks.ts production && bun run build:production && bun run db:migrate:production && env -u CLOUDFLARE_ENV vp exec wrangler deploy --config dist/server/wrangler.json --secrets-file .wrangler/secrets.production.json && bun scripts/verify-deployment.ts production",
+    "deploy:production": "bun scripts/prepare-deploy-secrets.ts production && bun scripts/run-deploy-checks.ts production && bun run build:production && bun run db:migrate:production && vp exec cf deploy --prebuilt --no-provision --secrets-file .cloudflare/secrets.production.json && bun scripts/verify-deployment.ts production",
 ```
 
-Eine Abwägung ist bewusst: `wrangler.jsonc` setzt `upload_source_maps` auf `false`, weil der Worker und seine Source-Maps zusammen einmal mehr waren, als Cloudflare in einem Upload annahm. Stacktraces in Produktion zeigen in gebündelten Code, und wir haben die Source-Maps nicht wieder eingeschaltet, seit der Worker geschrumpft ist.
+Eine Abwägung ist bewusst: `vite.config.ts` baut den Worker ohne Source-Maps (`environments.ssr.build.sourcemap: false`), weil der Worker und seine Source-Maps zusammen einmal mehr waren, als Cloudflare in einem Upload annahm. Stacktraces in Produktion zeigen in gebündelten Code, und wir haben die Source-Maps nicht wieder eingeschaltet, seit der Worker geschrumpft ist.
 
 ## Die Limits, die zählen
 

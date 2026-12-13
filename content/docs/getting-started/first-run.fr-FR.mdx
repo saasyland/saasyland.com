@@ -7,7 +7,7 @@ metaDescription: "Premier lancement de l’application : la préversion de test
 
 ## Préversion de test isolée
 
-La préversion de test construit l’application pour l’environnement `test` : D1, KV et R2 locaux dans `.wrangler/test`, identifiants factices issus de `.env.test`, comptes créés par le seed et requêtes vers Resend et Polar interceptées. Elle ne nécessite aucun compte.
+La préversion de test construit l’application pour l’environnement `test` : D1, KV et R2 locaux dans `.cloudflare/test-state`, identifiants factices issus de `.env.test`, comptes créés par le seed et requêtes vers Resend et Polar interceptées. Elle ne nécessite aucun compte.
 
 ```sh
 bun run db:reset:test
@@ -23,7 +23,7 @@ La préversion sert un build : reconstruisez-la pour voir les modifications du 
 
 ## Développement avec Cloudflare
 
-`bun run dev` applique d’abord les migrations en attente à la base de données locale, puis démarre le serveur de développement avec rechargement à chaud sur <RepositoryFact name="devServerOrigin" />. Ses bindings `DB`, `CACHE`, `MEDIA` et `BUNDLES` sont locaux, dans `.wrangler/state`, et son binding `ANALYTICS` ignore les pages vues qu’on lui envoie : le développement ne lit ni n’écrit donc jamais les données de préversion ou de production, et il ne demande aucune connexion à Cloudflare.
+`bun run dev` applique d’abord les migrations en attente à la base de données locale, puis démarre le serveur de développement avec rechargement à chaud sur <RepositoryFact name="devServerOrigin" />. Ses bindings `DB`, `CACHE`, `MEDIA` et `BUNDLES` sont locaux, dans `.cloudflare/state`, et son binding `ANALYTICS` ignore les pages vues qu’on lui envoie : le développement ne lit ni n’écrit donc jamais les données de préversion ou de production, et il ne demande aucune connexion à Cloudflare.
 
 ```sh
 cp .env.example .env.development

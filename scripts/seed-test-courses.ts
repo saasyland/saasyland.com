@@ -1,15 +1,12 @@
 import { plugin } from "bun"
-import { join } from "node:path"
 import process from "node:process"
-import { getPlatformProxy } from "wrangler"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
+import { localPlatform } from "./local-platform.ts"
 import { seedLocalCovers, seedLocalCurriculum } from "./seed-local-courses.ts"
 
-const TEST_STATE = join(".wrangler/test", "v3")
-
-const platform = await getPlatformProxy<Cloudflare.Env>({ environment: ENVIRONMENT.TEST, persist: { path: TEST_STATE } })
+const platform = await localPlatform(ENVIRONMENT.TEST)
 
 plugin({
   name: "cloudflare-workers",

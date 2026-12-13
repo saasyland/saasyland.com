@@ -35,7 +35,7 @@ TanStack Start, Router et Table livrent aussi des skills dans leurs paquets npm,
 
 - une source de `skills-lock.json` manque dans `SKILL_SOURCES`, ou une source de `SKILL_SOURCES` n’a aucune skill verrouillée ;
 - un paquet de `SKILL_SOURCES` ne correspond à aucune dépendance de `package.json` ;
-- `bun.lock` résout un paquet documenté vers une autre version que celle de `skills-packages.json`, si bien qu’une modification qui déplace `resend`, `better-auth` ou `wrangler` sans `bun run skills:update` échoue, en CI comme en local ;
+- `bun.lock` résout un paquet documenté vers une autre version que celle de `skills-packages.json`, si bien qu’une modification qui déplace `resend`, `better-auth` ou `cf` sans `bun run skills:update` échoue, en CI comme en local ;
 - `.agents/skills` existe et une skill verrouillée manque, ses fichiers ne correspondent plus à son `computedHash`, il contient un fichier ou un répertoire absent du lock, ou un lien de groupe de `.claude/skills` manque ou pointe ailleurs. Une modification locale ou une synchronisation interrompue échoue ainsi, et `bun run skills:sync` la répare. Sans `.agents/skills`, comme en CI, il n’y a rien d’installé à comparer.
 
 Le hash est celui qu’écrit la CLI skills : SHA-256 sur le chemin et le contenu de chaque fichier, triés par chemin, sans `metadata.json` ni `.git`, avec les fins de ligne Windows normalisées et les liens suivis seulement à l’intérieur de la skill.

@@ -5,7 +5,7 @@ metaTitle: "Cloudflare R2: Buckets für Medien und Vorlagen"
 metaDescription: "Die Buckets MEDIA und BUNDLES: privater Speicher für Videos, Lektionsmaterialien und Kursbilder und die Vorlagen-Bundles der CLI, ausgeliefert vom Worker."
 ---
 
-Jede Umgebung bindet in `wrangler.jsonc` einen R2-Bucket als `MEDIA`: `saasyland` in Produktion, `saasyland-preview` für Preview, einen lokalen Bucket `saasyland-local` für `bun run dev` und einen lokalen Bucket `saasyland-test` für den Test-Build. Die Buckets sind privat: Öffentlicher Zugriff und die `r2.dev`-URL bleiben deaktiviert, und jeder Lesezugriff läuft über den Worker. Das Lizenz-Feature bindet einen zweiten Bucket, `BUNDLES`, für die Vorlagen-Bundles der CLI (siehe [Vorlagen-Bundles](#template-bundles)).
+Jeder Modus bindet in `cloudflare.config.ts` einen R2-Bucket als `MEDIA`: `saasyland` in Produktion, `saasyland-preview` für Preview, einen lokalen Bucket `saasyland-local` für `bun run dev` und einen lokalen Bucket `saasyland-test` für den Test-Build. Die Buckets sind privat: Öffentlicher Zugriff und die `r2.dev`-URL bleiben deaktiviert, und jeder Lesezugriff läuft über den Worker. Das Lizenz-Feature bindet einen zweiten Bucket, `BUNDLES`, für die Vorlagen-Bundles der CLI (siehe [Vorlagen-Bundles](#template-bundles)).
 
 ## Objektstruktur
 
@@ -44,7 +44,7 @@ Auch das Logo des Unternehmens ist öffentlich und unsigniert, unter `/media/log
 
 ## Uploads
 
-Der Worker nimmt keine Video-Uploads an. `scripts/publish-video.ts` schreibt mit `wrangler r2 bulk put --remote` und deiner Anmeldung per `bunx wrangler login` in den Bucket; siehe [Videos](/docs/features/videos). Wird ein Video im Adminbereich gelöscht, wird das Präfix aufgelistet und die Objekte werden seitenweise über das Binding gelöscht.
+Der Worker nimmt keine Video-Uploads an. `scripts/publish-video.ts` schreibt jede Datei mit `cf r2 objects put` und deiner Anmeldung per `vp exec cf auth login` in den Bucket; siehe [Videos](/docs/features/videos). Wird ein Video im Adminbereich gelöscht, wird das Präfix aufgelistet und die Objekte werden seitenweise über das Binding gelöscht.
 
 Lektionsmaterialien und die Titelbilder der Kurse sind die beiden Uploads, die der Worker annimmt. `uploadLessonAttachment` nimmt von einem Admin eine Datei mit bis zu <RepositoryFact name="attachmentMaxMegabytes" /> MB entgegen und schreibt sie über das Binding. Das Löschen eines Materials oder der Lektion, des Kapitels oder des Kurses, zu dem es gehört, löscht sein Objekt; siehe [Kurse](/docs/features/courses#materials). `uploadCourseCover` nimmt von einem Admin die Größen eines Titelbilds entgegen, jede mit bis zu <RepositoryFact name="courseCoverMaxMegabytes" /> MB, und das Ersetzen oder Entfernen des Titelbilds oder das Löschen des Kurses löscht seine Dateien.
 
@@ -58,7 +58,7 @@ Er enthält ein Objekt pro Release der CLI, das Vorlagen-Bundle des Releases unt
 
 ## Tests
 
-In Vitest wird `cloudflare:workers` zu `src/platform/testing/mocks/cloudflare.ts` aufgelöst, das für jedes R2-Binding der Umgebung `test`, `MEDIA` und `BUNDLES`, einen Bucket im Arbeitsspeicher mit `get` (einschließlich Byte-Bereichen), `head`, `put` von Text, Bytes oder einer Datei mit benutzerdefinierten Metadaten, `delete` und seitenweisem `list` bereitstellt. `src/platform/testing/mocks/cache.ts` ersetzt den Workers-Cache durch einen Stub. Der Test-Build verwendet die lokalen Buckets `saasyland-test` und `saasyland-bundles-test` unter `.wrangler/test`.
+In Vitest wird `cloudflare:workers` zu `src/platform/testing/mocks/cloudflare.ts` aufgelöst, das für jedes R2-Binding der Umgebung `test`, `MEDIA` und `BUNDLES`, einen Bucket im Arbeitsspeicher mit `get` (einschließlich Byte-Bereichen), `head`, `put` von Text, Bytes oder einer Datei mit benutzerdefinierten Metadaten, `delete` und seitenweisem `list` bereitstellt. `src/platform/testing/mocks/cache.ts` ersetzt den Workers-Cache durch einen Stub. Der Test-Build verwendet die lokalen Buckets `saasyland-test` und `saasyland-bundles-test` unter `.cloudflare/test-state`.
 
 ## Verwandte Seiten
 

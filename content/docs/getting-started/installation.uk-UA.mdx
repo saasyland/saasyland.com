@@ -38,7 +38,7 @@ bunx vp hooks status
 
 ## Без скриптів життєвого циклу
 
-Якщо ви встановлюєте з `--ignore-scripts`, як це робить CI, після цього запустіть `bun run typegen`. Він запускає `cf-typegen`, що перегенеровує `src/types/worker-configuration.d.ts` з `wrangler.jsonc`, а потім `generate:cn`. Git-хуків він не встановлює, тож на власному комп'ютері користуйтеся звичайним встановленням: без диспетчера Git робить коміти, не запускаючи перевірок хука `pre-commit`.
+Якщо ви встановлюєте з `--ignore-scripts`, як це робить CI, після цього запустіть `bun run typegen`. Він запускає `cf workers types --mode development`, що генерує типи Worker у `.cloudflare/types/index.d.ts` з `cloudflare.config.ts`, а потім `generate:cn`. Git-хуків він не встановлює, тож на власному комп'ютері користуйтеся звичайним встановленням: без диспетчера Git робить коміти, не запускаючи перевірок хука `pre-commit`.
 
 ## Додатково
 

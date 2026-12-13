@@ -53,7 +53,7 @@ Das Rate-Limiting in `src/lib/rate-limit.ts` liest die Zähler, die einen Reques
 
 ## Migrationen
 
-Migrationen sind SQL-Dateien in `src/integrations/drizzle-orm/migrations/`, die mit `bun run db:generate` erzeugt und mit Wrangler angewendet werden. Vitest führt sie gegen eine In-Memory-SQLite-Datenbank aus. Die Befehle findest du unter [Datenbank](/docs/tooling/database).
+Migrationen sind SQL-Dateien in `src/integrations/drizzle-orm/migrations/`, die mit `bun run db:generate` erzeugt und mit `cf d1 migrations apply` angewendet werden. Vitest führt sie gegen eine In-Memory-SQLite-Datenbank aus. Die Befehle findest du unter [Datenbank](/docs/tooling/database).
 
 ## Verwandte Anleitungen
 

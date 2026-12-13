@@ -2,6 +2,8 @@ import { execFileSync } from "node:child_process"
 import process from "node:process"
 import * as zod from "zod"
 
+import { PREVIEW_ALIAS_HOST_PATTERN } from "~/src/modules/_core/constants/api"
+
 import { scriptArguments } from "./run-command.ts"
 
 export const PREVIEW_LINK_START = "<!-- saasyland:preview -->"
@@ -9,13 +11,15 @@ export const PREVIEW_LINK_END = "<!-- /saasyland:preview -->"
 
 const PREVIEW_LINK = new RegExp(`${PREVIEW_LINK_START}[\\s\\S]*?${PREVIEW_LINK_END}`, "u")
 
-const MISSING_PREVIEW_URL = "Wrangler returned no preview alias URL: turn preview_urls on for the Worker, then deploy it, and upload again."
+const HOST_WILDCARD = "*"
 
-const argumentsSchema = zod.tuple([zod.string().regex(/^[1-9]\d*$/u), zod.url({ error: MISSING_PREVIEW_URL, protocol: /^https$/u })])
+const argumentsSchema = zod.tuple([zod.string().regex(/^[1-9]\d*$/u)])
 const environmentSchema = zod.object({ GITHUB_REPOSITORY: zod.string().min(1) })
 const pullRequestSchema = zod.object({ body: zod.string() })
 
 const gh = (args: readonly string[], input = ""): string => execFileSync("gh", args, { encoding: "utf8", input }).trim()
+
+export const previewAliasUrl = (pullRequest: string): string => `https://${PREVIEW_ALIAS_HOST_PATTERN.replace(HOST_WILDCARD, pullRequest)}`
 
 export const previewLink = (url: string): string => [PREVIEW_LINK_START, `**Preview:** ${url}`, PREVIEW_LINK_END].join("\n")
 
@@ -30,7 +34,8 @@ export const withPreviewLink = (body: string, url: string): string => {
 }
 
 if (import.meta.main) {
-  const [pullRequest, url] = argumentsSchema.parse(scriptArguments())
+  const [pullRequest] = argumentsSchema.parse(scriptArguments())
+  const url = previewAliasUrl(pullRequest)
   const { GITHUB_REPOSITORY } = environmentSchema.parse(process.env)
   const { body } = pullRequestSchema.parse(JSON.parse(gh(["pr", "view", pullRequest, "--repo", GITHUB_REPOSITORY, "--json", "body"])))
   const linked = withPreviewLink(body, url)

@@ -35,7 +35,7 @@ O [GitHub App](/docs/integrations/github-app) do editor do blog guarda o seu tok
 
 O KV tem consistência eventual. Sessões, rate limits e tudo o que é usado para autorização ficam no D1.
 
-No Vitest, `cloudflare:workers` é resolvido para `src/platform/testing/mocks/cloudflare.ts`, que fornece um `CACHE` em memória. O ambiente `test` do Wrangler usa um namespace local em `.wrangler/test`.
+No Vitest, `cloudflare:workers` é resolvido para `src/platform/testing/mocks/cloudflare.ts`, que fornece um `CACHE` em memória. O modo `test` usa um namespace local em `.cloudflare/test-state`.
 
 ## Guias relacionados
 

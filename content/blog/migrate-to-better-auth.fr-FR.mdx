@@ -6,7 +6,7 @@ metaDescription: "Quitter Clerk ou Auth.js pour Better Auth : export des utilis
 excerpt: "Passer à Better Auth, c’est surtout une migration de données avec une échéance : les utilisateurs, les empreintes des mots de passe, les comptes sociaux et les seconds facteurs doivent arriver intacts, et tout le monde se reconnecte une fois. Ce guide couvre les deux points de départ, Clerk et Auth.js, avec la correspondance des champs, le détail bcrypt qui décide si les mots de passe survivent, les organisations, le plan de bascule et une liste de contrôle pour vérifier le résultat."
 author: piotr-borowiecki
 date: 2026-12-04
-updated: 2026-12-09
+updated: 2026-12-13
 image: /images/blog/migrate-to-better-auth.webp
 imageAlt: "Un bloc de carrés gris à gauche est relié par une ligne cyan à un bloc de carrés blancs à droite ; chaque rangée passe de l’autre côté, sauf une rangée de carrés en contour, barrés, qui reste en arrière."
 tags:
@@ -396,7 +396,7 @@ saasyland.com fait tourner Better Auth sur un Cloudflare Worker avec D1 ; voici
   database: drizzleAdapter(db, { provider: "sqlite", schema }),
 ```
 
-- **L’import s’exécute hors du Worker.** Un script de migration qui parcourt des dizaines de milliers d’utilisateurs a sa place dans un script exécuté sur la base de données, pas dans une requête. Pour D1, exécutez-le en local sur une copie exportée, puis appliquez le résultat avec Wrangler, ou écrivez l’import sous forme de lots SQL.
+- **L’import s’exécute hors du Worker.** Un script de migration qui parcourt des dizaines de milliers d’utilisateurs a sa place dans un script exécuté sur la base de données, pas dans une requête. Pour D1, exécutez-le en local sur une copie exportée, puis appliquez le résultat avec la CLI `cf` de Cloudflare, dont la commande `cf d1 query` exécute un lot d’instructions, ou écrivez l’import sous forme de lots SQL.
 - **Le temps CPU.** Le hachage est la partie coûteuse de l’authentification sur Workers. Les remarques sur bcrypt ci-dessus s’appliquent, tout comme pour l’algorithme par défaut de Better Auth : mesurez une connexion sur votre formule avant la bascule, pas après.
 - **Les limites de débit.** Le limiteur de débit de Better Auth a besoin d’un stockage. Le guide Cloudflare de Better Auth déconseille Workers KV comme `secondaryStorage`, car KV « ne peut pas respecter le contrat `secondaryStorage` » ; saasyland.com garde ses compteurs dans D1. Attendez-vous à ce que la première heure après la bascule ressemble à un déferlement de connexions de tous les utilisateurs à la fois, et assurez-vous que vos limites le permettent.
 

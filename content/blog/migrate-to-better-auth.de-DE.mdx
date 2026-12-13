@@ -6,7 +6,7 @@ metaDescription: "Von Clerk oder Auth.js zu Better Auth: Nutzer exportieren, Pas
 excerpt: "Der Wechsel zu Better Auth ist vor allem eine Datenmigration mit Stichtag: Nutzer, Passwort-Hashes, Social-Konten und zweite Faktoren müssen unversehrt ankommen, und alle melden sich noch einmal an. Dieser Leitfaden behandelt beide Ausgangspunkte, Clerk und Auth.js, mit den Feldzuordnungen, dem bcrypt-Detail, an dem hängt, ob die Passwörter den Umzug überstehen, den Organisationen, dem Plan für die Umstellung und einer Checkliste, mit der du das Ergebnis prüfst."
 author: piotr-borowiecki
 date: 2026-12-04
-updated: 2026-12-09
+updated: 2026-12-13
 image: /images/blog/migrate-to-better-auth.webp
 imageAlt: "Ein Block grauer Quadrate links ist durch eine cyanfarbene Linie mit einem Block weißer Quadrate rechts verbunden; jede Reihe kommt hinüber, bis auf eine Reihe umrandeter, durchgestrichener Quadrate, die zurückbleibt."
 tags:
@@ -394,7 +394,7 @@ saasyland.com betreibt Better Auth auf einem Cloudflare Worker mit D1, daher hie
   database: drizzleAdapter(db, { provider: "sqlite", schema }),
 ```
 
-- **Der Import läuft außerhalb des Workers.** Ein Migrationsskript, das über Zehntausende Nutzer iteriert, gehört in ein Skript, das gegen die Datenbank läuft, nicht in einen Request. Bei D1 führst du es lokal gegen eine exportierte Kopie aus und spielst das Ergebnis dann mit Wrangler ein, oder du schreibst den Import als SQL-Batches.
+- **Der Import läuft außerhalb des Workers.** Ein Migrationsskript, das über Zehntausende Nutzer iteriert, gehört in ein Skript, das gegen die Datenbank läuft, nicht in einen Request. Bei D1 führst du es lokal gegen eine exportierte Kopie aus und spielst das Ergebnis dann mit der `cf`-CLI von Cloudflare ein, deren `cf d1 query` einen Batch von Anweisungen ausführt, oder du schreibst den Import als SQL-Batches.
 - **CPU-Zeit.** Hashing ist der teure Teil der Authentifizierung auf Workers. Die Hinweise zu bcrypt oben gelten, und für das Standardverfahren von Better Auth gilt dasselbe: Miss eine Anmeldung in deinem Tarif vor der Umstellung, nicht danach.
 - **Rate-Limits.** Der Rate-Limiter von Better Auth braucht einen Speicher. Der Cloudflare-Leitfaden von Better Auth rät davon ab, Workers KV als `secondaryStorage` zu nutzen, weil KV dessen Vertrag nicht erfüllen kann („cannot meet the `secondaryStorage` contract“); saasyland.com hält seine Zähler in D1. Rechne damit, dass die erste Stunde nach der Umstellung wie eine Flut von Anmeldungen aller Nutzer auf einmal aussieht, und sorg dafür, dass deine Limits das zulassen.
 

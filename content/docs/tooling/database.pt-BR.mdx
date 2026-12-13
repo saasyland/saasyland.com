@@ -8,16 +8,16 @@ Os schemas ficam nos módulos das tabelas e são reunidos por `src/integrations/
 
 ## Três bancos de dados [#three-databases]
 
-Cada ambiente do Wrangler tem o próprio banco de dados D1, e nenhum script ou servidor alcança os dados de outro ambiente:
+Cada modo tem o próprio banco de dados D1, e nenhum script ou servidor alcança os dados de outro ambiente:
 
-| Ambiente      | Banco de dados                               | Usado por                                       | Os dados dele                           |
-| ------------- | -------------------------------------------- | ----------------------------------------------- | --------------------------------------- |
-| `development` | `saasyland_local` local em `.wrangler/state` | `bun run dev` e os scripts `:local`             | Seus; `db:seed:local` o preenche        |
-| `preview`     | `saasyland_com_preview` remoto               | `preview.saasyland.com` e os scripts `:preview` | Compras de teste com o sandbox da Polar |
-| `production`  | `saasyland_com_production` remoto            | `saasyland.com` e os scripts `:production`      | Clientes                                |
-| `test`        | `saasyland_test` local em `.wrangler/test`   | Playwright, o preview isolado e `db:reset:test` | `db:seed:test` o preenche               |
+| Modo          | Banco de dados                                     | Usado por                                       | Os dados dele                           |
+| ------------- | -------------------------------------------------- | ----------------------------------------------- | --------------------------------------- |
+| `development` | `saasyland_local` local em `.cloudflare/state`     | `bun run dev` e os scripts `:local`             | Seus; `db:seed:local` o preenche        |
+| `preview`     | `saasyland_com_preview` remoto                     | `preview.saasyland.com` e os scripts `:preview` | Compras de teste com o sandbox da Polar |
+| `production`  | `saasyland_com_production` remoto                  | `saasyland.com` e os scripts `:production`      | Clientes                                |
+| `test`        | `saasyland_test` local em `.cloudflare/test-state` | Playwright, o preview isolado e `db:reset:test` | `db:seed:test` o preenche               |
 
-`bun run dev` nunca lê nem grava em um banco de dados remoto. Todo binding do ambiente `development` em `wrangler.jsonc` tem `remote: false`, o plugin Vite da Cloudflare roda com `remoteBindings: false` (`vite.config.ts`), e `src/__test__/wrangler.test.ts` falha quando um binding de desenvolvimento passa a ser remoto ou compartilha um banco de dados, um namespace ou um bucket com `preview` ou `production`. Os outros bindings são locais pelo mesmo motivo:
+`bun run dev` nunca lê nem grava em um banco de dados remoto. Nenhum binding do modo `development` em `cloudflare.config.ts` tem uma opção `dev`, pela qual poderia alcançar um recurso remoto, o plugin Vite da Cloudflare roda com `remoteBindings: false` (`vite.config.ts`), e `src/__test__/cloudflare-config.test.ts` falha quando um binding de `development` ou de `test` ganha uma ou compartilha um banco de dados, um namespace ou um bucket com `preview` ou `production`. Os outros bindings são locais pelo mesmo motivo:
 
 - `CACHE` (KV) guarda apenas entradas que o Worker grava de novo a partir da origem: a contagem de estrelas do GitHub, o token do GitHub App e o snapshot de preços da Polar, que ele lê do sandbox da Polar quando o namespace local não tem nenhum. Um namespace local começa vazio e funciona de imediato.
 - `MEDIA` e `BUNDLES` (R2) são os buckets locais `saasyland-local` e `saasyland-bundles-local`. As linhas que apontam para os arquivos deles, vídeos, materiais das aulas e pacotes de templates, ficam no D1, então um banco de dados local com buckets remotos mostraria os arquivos do preview para linhas que não existem e deixaria arquivos órfãos nos buckets do preview.
@@ -42,32 +42,32 @@ O SQLite não impõe o tamanho de um tipo de coluna como `text(<length>)`, e o d
 
 ## Comandos
 
-| Comando                                                             | Banco de dados                   | Faz                                                                                                                                                  |
-| ------------------------------------------------------------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `bun run db:generate`                                               | nenhum                           | Uma nova migração a partir da diferença do schema (drizzle-kit)                                                                                      |
-| `bun run db:migrate:local`                                          | `development` local              | Aplica as migrações pendentes sem pedir confirmação; `dev` e `db:seed:local` o executam primeiro                                                     |
-| `bun run db:migrations:local`                                       | `development` local              | Lista as migrações ainda não aplicadas; não altera nada                                                                                              |
-| `bun run db:reset:local`                                            | `development` local              | Apaga `.wrangler/state/v3/d1` e depois aplica todas as migrações: um banco de dados vazio                                                            |
-| `bun run db:seed:local`                                             | `development` local              | Executa `db:migrate:local` e depois grava o administrador local, o conteúdo programático, licenças e um pedido; veja [O seed local](#the-local-seed) |
-| `bun run db:studio:local`                                           | `development` local              | Drizzle Studio no arquivo SQLite local                                                                                                               |
-| `bun run admin:grant:local`                                         | `development` local              | Dá a uma conta verificada o papel de administrador; veja [O primeiro administrador](#the-first-admin)                                                |
-| `bun run db:migrate:test`                                           | `test` local em `.wrangler/test` | Aplica as migrações                                                                                                                                  |
-| `bun run db:seed:test`                                              | `test` local                     | Contas de teste, licenças, pedidos, inscritos na newsletter, um vídeo, um curso com seus capítulos e aulas e um pacote de templates da CLI           |
-| `bun run db:reset:test`                                             | `test` local                     | Apaga `.wrangler/test` e depois executa `db:migrate:test` e `db:seed:test`                                                                           |
-| `bun run db:migrate:preview`, `bun run db:migrate:production`       | Remoto                           | Aplica as migrações                                                                                                                                  |
-| `bun run db:migrations:preview`, `bun run db:migrations:production` | Remoto                           | Lista as migrações ainda não aplicadas; não altera nada                                                                                              |
-| `bun run db:studio:preview`, `bun run db:studio:production`         | Remoto                           | Drizzle Studio pela API HTTP do D1                                                                                                                   |
-| `bun run db:introspect:preview`, `bun run db:introspect:production` | Remoto                           | Introspecção do drizzle-kit pela API HTTP do D1                                                                                                      |
-| `bun run admin:grant:preview`, `bun run admin:grant:production`     | Remoto                           | Dá a uma conta verificada o papel de administrador; veja [O primeiro administrador](#the-first-admin)                                                |
-| `bun run courses:sync:preview`                                      | Remoto `preview`                 | Copia os cursos publicados da produção; veja [Copiar os cursos para o preview](#copying-the-courses-to-preview)                                      |
+| Comando                                                             | Banco de dados                           | Faz                                                                                                                                                  |
+| ------------------------------------------------------------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bun run db:generate`                                               | nenhum                                   | Uma nova migração a partir da diferença do schema (drizzle-kit)                                                                                      |
+| `bun run db:migrate:local`                                          | `development` local                      | Aplica as migrações pendentes sem pedir confirmação; `dev` e `db:seed:local` o executam primeiro                                                     |
+| `bun run db:migrations:local`                                       | `development` local                      | Lista as migrações ainda não aplicadas; não altera nada                                                                                              |
+| `bun run db:reset:local`                                            | `development` local                      | Apaga `.cloudflare/state/v3/d1` e depois aplica todas as migrações: um banco de dados vazio                                                          |
+| `bun run db:seed:local`                                             | `development` local                      | Executa `db:migrate:local` e depois grava o administrador local, o conteúdo programático, licenças e um pedido; veja [O seed local](#the-local-seed) |
+| `bun run db:studio:local`                                           | `development` local                      | Drizzle Studio no arquivo SQLite local                                                                                                               |
+| `bun run admin:grant:local`                                         | `development` local                      | Dá a uma conta verificada o papel de administrador; veja [O primeiro administrador](#the-first-admin)                                                |
+| `bun run db:migrate:test`                                           | `test` local em `.cloudflare/test-state` | Aplica as migrações                                                                                                                                  |
+| `bun run db:seed:test`                                              | `test` local                             | Contas de teste, licenças, pedidos, inscritos na newsletter, um vídeo, um curso com seus capítulos e aulas e um pacote de templates da CLI           |
+| `bun run db:reset:test`                                             | `test` local                             | Apaga `.cloudflare/test-state` e depois executa `db:migrate:test` e `db:seed:test`                                                                   |
+| `bun run db:migrate:preview`, `bun run db:migrate:production`       | Remoto                                   | Aplica as migrações                                                                                                                                  |
+| `bun run db:migrations:preview`, `bun run db:migrations:production` | Remoto                                   | Lista as migrações ainda não aplicadas; não altera nada                                                                                              |
+| `bun run db:studio:preview`, `bun run db:studio:production`         | Remoto                                   | Drizzle Studio pela API HTTP do D1                                                                                                                   |
+| `bun run db:introspect:preview`, `bun run db:introspect:production` | Remoto                                   | Introspecção do drizzle-kit pela API HTTP do D1                                                                                                      |
+| `bun run admin:grant:preview`, `bun run admin:grant:production`     | Remoto                                   | Dá a uma conta verificada o papel de administrador; veja [O primeiro administrador](#the-first-admin)                                                |
+| `bun run courses:sync:preview`                                      | Remoto `preview`                         | Copia os cursos publicados da produção; veja [Copiar os cursos para o preview](#copying-the-courses-to-preview)                                      |
 
-`deploy:preview`, `deploy:production` e o deploy na CI executam `db:migrate:preview` ou `db:migrate:production` antes de `wrangler deploy`. Nenhum deploy preenche um banco de dados remoto com seed.
+`deploy:preview`, `deploy:production` e o deploy na CI executam `db:migrate:preview` ou `db:migrate:production` antes de `cf deploy`. Nenhum deploy preenche um banco de dados remoto com seed.
 
 ## Drizzle Studio
 
-`bun run db:studio:local` executa `scripts/studio-local.ts`. O Miniflare guarda o banco de dados local como um único arquivo SQLite em `.wrangler/state/v3/d1/miniflare-D1DatabaseObject/`, com um nome derivado de um hash do ID do banco de dados em `wrangler.jsonc`; o script calcula esse nome do mesmo jeito que o Miniflare, falha com uma dica quando o arquivo ainda não existe e abre o Drizzle Studio nele com `src/integrations/drizzle-orm/drizzle.local.config.ts`, que lê o arquivo por meio de `@libsql/client`. O Studio e o servidor de desenvolvimento podem rodar ao mesmo tempo.
+`bun run db:studio:local` executa `scripts/studio-local.ts`. O Miniflare guarda o banco de dados local como um único arquivo SQLite em `.cloudflare/state/v3/d1/miniflare-D1DatabaseObject/`, com um nome derivado de um hash do ID do banco de dados em `cloudflare.config.ts`; o script calcula esse nome do mesmo jeito que o Miniflare, falha com uma dica quando o arquivo ainda não existe e abre o Drizzle Studio nele com `src/integrations/drizzle-orm/drizzle.local.config.ts`, que lê o arquivo por meio de `@libsql/client`. O Studio e o servidor de desenvolvimento podem rodar ao mesmo tempo. Enquanto `bun run dev` roda, o Local Explorer em `/cdn-cgi/local/explorer` de <RepositoryFact name="devServerOrigin" /> também mostra as tabelas do D1, as entradas do KV e os objetos do R2 locais.
 
-`bun run db:studio:preview` e `bun run db:studio:production` usam a API HTTP do D1 com `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_DATABASE_ID` e `CLOUDFLARE_ACCESS_TOKEN` de `.env.preview` ou `.env.production`, por meio de `src/integrations/drizzle-orm/drizzle.config.ts`. Toda edição feita ali é uma edição nos dados reais desse ambiente.
+`bun run db:studio:preview` e `bun run db:studio:production` usam a API HTTP do D1 com `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_DATABASE_ID` e `CLOUDFLARE_ACCESS_TOKEN` de `.env.preview` ou `.env.production`, por meio de `D1_HTTP_VARIABLES` em `src/integrations/drizzle-orm/drizzle.config.ts`; das três, o Worker lê apenas `CLOUDFLARE_ACCOUNT_ID`. Toda edição feita ali é uma edição nos dados reais desse ambiente.
 
 ## O seed local [#the-local-seed]
 
@@ -76,7 +76,7 @@ bun run db:seed:local
 bun run dev
 ```
 
-Os dois comandos aplicam antes as migrações pendentes ao banco de dados local. Para um banco de dados vazio, execute `bun run db:reset:local` antes do seed; pare o servidor de desenvolvimento antes de `db:reset:local`. `db:seed:local` (`scripts/seed-local.ts`) inicia os bindings locais do ambiente `development` com o `getPlatformProxy` do Wrangler, grava o que vem a seguir e pode ser executado de novo a qualquer momento; ele altera apenas o que for diferente:
+Os dois comandos aplicam antes as migrações pendentes ao banco de dados local. Para um banco de dados vazio, execute `bun run db:reset:local` antes do seed; pare o servidor de desenvolvimento antes de `db:reset:local`. `db:seed:local` (`scripts/seed-local.ts`) inicia os bindings do D1, do KV e do R2 do modo `development` com `scripts/local-platform.ts`, que os executa no Miniflare a partir de `cloudflare.config.ts` sobre o estado local do servidor de desenvolvimento, grava o que vem a seguir e pode ser executado de novo a qualquer momento; ele altera apenas o que for diferente:
 
 - Um administrador, <RepositoryFact name="localAdminEmail" />, com o endereço de e-mail verificado. A senha dele é `LOCAL_ADMIN_PASSWORD` de `.env.development`, ou <RepositoryFact name="localAdminPassword" /> quando ela não está definida, e precisa seguir as regras do cadastro. Cada execução define a senha de novo. Use uma senha que só exista na sua máquina, nunca uma de produção: o seed grava apenas o banco de dados local.
 - O conteúdo programático de `content/courses/saasy-land-courses.json`, importado com `planCourseImport` e `applyCourseImport` de `src/modules/course/course.transfer.ts`, o mesmo código de **Importar** na administração. As aulas dele ainda não têm vídeo, então aparecem como [em gravação](/docs/features/courses#being-recorded).
@@ -96,11 +96,11 @@ Faça login em `/auth/sign-in` em <RepositoryFact name="devServerOrigin" /> com 
 ### Copiar os cursos para o preview [#copying-the-courses-to-preview]
 
 ```sh
-bunx wrangler login
+vp exec cf auth login
 bun run courses:sync:preview
 ```
 
-`scripts/sync-courses.ts` acessa o D1 como `admin:grant:*`, por `wrangler d1 execute --remote` e pelo módulo compartilhado `scripts/d1-execute.ts`. Para a produção ele envia só instruções `SELECT`, e grava no preview em uma única execução com `--file`. Ele copia, linha por linha, com os ids e os timestamps:
+`scripts/sync-courses.ts` acessa o D1 como `admin:grant:*`, por `cf d1 raw` e pelo módulo compartilhado `scripts/d1-execute.ts`, que passa ao `cf` o ID do banco de dados do modo e as instruções com `--batch`, em lotes que não passam de `BATCH_MAX_BYTES`. Para a produção ele envia só instruções `SELECT`, e grava no preview com o mesmo `cf d1 raw --batch`. Ele copia, linha por linha, com os ids e os timestamps:
 
 - cada curso publicado, com seus capítulos, suas aulas e os anexos de link delas; uma linha que o preview já tem é atualizada pelo id, então uma segunda execução não muda nada que não tenha mudado na produção.
 
@@ -117,43 +117,43 @@ Ele para antes de gravar quando um curso do preview tem o slug de um curso da pr
 A migração `20261122143452_familiar_tusk.sql` adicionou o desconto e o país de cobrança à cópia `order` ([Pagamentos](/docs/features/payments#orders-and-subscriptions-in-d1)). Os novos webhooks os preenchem, e um pedido copiado antes da migração tem `discount_amount` vazio até a Polar enviá-lo de novo. Para preencher todos esses pedidos de uma vez:
 
 ```sh
-bunx wrangler login
+vp exec cf auth login
 bun run orders:backfill:preview
 bun run orders:backfill:production
 ```
 
-`scripts/backfill-order-terms.ts` lê `POLAR_ACCESS_TOKEN` e `POLAR_SERVER` de `.env.<environment>`, lista com `wrangler d1 execute` os pedidos cujo `discount_amount` está vazio (remoto para preview e produção, local para `orders:backfill:local`) e lê cada um da Polar com `polar.orders.get`, um de cada vez, esperando o tempo que a Polar pedir quando ela responde 429. Ele grava todos os pedidos em uma única execução com `--file`, cada `UPDATE` limitado ao seu ID e a um `discount_amount` vazio, então nunca sobrescreve uma cópia que um webhook preencheu nesse meio-tempo e uma segunda execução não muda nada. Ele mostra quantos pedidos copiou e termina com erro enquanto restar algum, como um pedido que a Polar não retorna mais. Aplique a migração primeiro.
+`scripts/backfill-order-terms.ts` lê `POLAR_ACCESS_TOKEN` e `POLAR_SERVER` de `.env.<environment>`, lista com `cf d1 raw` os pedidos cujo `discount_amount` está vazio (remoto para preview e produção, com `--local` para `orders:backfill:local`) e lê cada um da Polar com `polar.orders.get`, um de cada vez, esperando o tempo que a Polar pedir quando ela responde 429. Ele grava todos os pedidos com `cf d1 raw --batch`, cada `UPDATE` limitado ao seu ID e a um `discount_amount` vazio, então nunca sobrescreve uma cópia que um webhook preencheu nesse meio-tempo e uma segunda execução não muda nada. Ele mostra quantos pedidos copiou e termina com erro enquanto restar algum, como um pedido que a Polar não retorna mais. Aplique a migração primeiro.
 
 ## Valores de pedidos antigos [#amounts-of-older-orders]
 
 A migração `20261126155255_lively_black_tarantula.sql` adicionou `subtotal_amount`, `net_amount` e `refunded_tax_amount` à cópia `order`, que o [preço do upgrade](/docs/features/licences#upgrades) soma em vez de consultar a Polar. Os novos webhooks os preenchem, e um pedido copiado antes da migração os tem vazios até a Polar enviá-lo de novo; até lá, o preço do upgrade lê esse pedido da Polar. Preencha-os como uma etapa do deploy, depois que `bun run deploy:preview` ou `bun run deploy:production` tiver aplicado a migração e feito o deploy do Worker que preenche as novas cópias:
 
 ```sh
-bunx wrangler login
+vp exec cf auth login
 bun run orders:backfill-amounts:production
 bun run orders:backfill-amounts:production --apply
 ```
 
-No preview, são os mesmos dois comandos com `preview`. `scripts/backfill-order-amounts.ts` lê `POLAR_ACCESS_TOKEN` e `POLAR_SERVER` de `.env.<environment>`, lista com `wrangler d1 execute` os pedidos aos quais falta algum dos três valores (remoto para preview e produção, local para `orders:backfill-amounts:local`) e lê cada um da Polar com `polar.orders.get`, um de cada vez, esperando o tempo que a Polar pedir quando ela responde 429. Sem `--apply` ele não grava nada: mostra os valores de cada pedido e quantos deles a Polar retornou, e termina com erro quando a Polar retornou menos do que ele listou. Com `--apply` ele grava todos os pedidos em uma única execução com `--file`, cada `UPDATE` limitado ao seu ID e a uma cópia à qual ainda falta um valor, então nunca sobrescreve uma cópia que um webhook preencheu nesse meio-tempo e uma segunda execução não muda nada. Depois ele mostra quantos pedidos copiou e termina com erro enquanto restar algum, como um pedido que a Polar não retorna mais.
+No preview, são os mesmos dois comandos com `preview`. `scripts/backfill-order-amounts.ts` lê `POLAR_ACCESS_TOKEN` e `POLAR_SERVER` de `.env.<environment>`, lista com `cf d1 raw` os pedidos aos quais falta algum dos três valores (remoto para preview e produção, com `--local` para `orders:backfill-amounts:local`) e lê cada um da Polar com `polar.orders.get`, um de cada vez, esperando o tempo que a Polar pedir quando ela responde 429. Sem `--apply` ele não grava nada: mostra os valores de cada pedido e quantos deles a Polar retornou, e termina com erro quando a Polar retornou menos do que ele listou. Com `--apply` ele grava todos os pedidos com `cf d1 raw --batch`, cada `UPDATE` limitado ao seu ID e a uma cópia à qual ainda falta um valor, então nunca sobrescreve uma cópia que um webhook preencheu nesse meio-tempo e uma segunda execução não muda nada. Depois ele mostra quantos pedidos copiou e termina com erro enquanto restar algum, como um pedido que a Polar não retorna mais.
 
 ## O primeiro administrador [#the-first-admin]
 
 Nenhum endpoint, variável ou seed que rode no preview ou na produção concede o papel `admin`. No preview e na produção, o primeiro administrador é criado com um script, e essa é a única forma:
 
 ```sh
-bunx wrangler login
+vp exec cf auth login
 bun run admin:grant:production you@example.com
 ```
 
 1. Cadastre-se no site com o endereço e abra o link do e-mail de verificação.
-2. Faça login no Wrangler com uma conta da Cloudflare que possa gravar no banco de dados D1 do ambiente.
+2. Faça login com `vp exec cf auth login` em uma conta da Cloudflare que possa gravar no banco de dados D1 do ambiente.
 3. Execute `bun run admin:grant:preview <email>` ou `bun run admin:grant:production <email>`.
 
-`scripts/grant-admin.ts` lê a conta com `wrangler d1 execute --remote`, a exibe e recusa um endereço sem conta, uma conta cujo e-mail não foi verificado e uma conta bloqueada. Em seguida, define `role` como `admin` nessa única linha, lê a conta de novo e a exibe. Uma conta que já é administradora fica como está.
+`scripts/grant-admin.ts` lê a conta com `cf d1 raw`, a exibe e recusa um endereço sem conta, uma conta cujo e-mail não foi verificado e uma conta bloqueada. Em seguida, define `role` como `admin` nessa única linha, lê a conta de novo e a exibe. Uma conta que já é administradora fica como está.
 
 Isso é seguro por três motivos:
 
-- Só quem pode gravar no banco de dados D1 dessa conta da Cloudflare consegue executá-lo, com o próprio `wrangler login`. Essa pessoa já poderia alterar qualquer linha no painel da Cloudflare; o script não abre nenhum acesso novo.
+- Só quem pode gravar no banco de dados D1 dessa conta da Cloudflare consegue executá-lo, com o próprio `cf auth login`. Essa pessoa já poderia alterar qualquer linha no painel da Cloudflare; o script não abre nenhum acesso novo.
 - Ele altera uma coluna de uma conta que provou ser dona do próprio endereço de e-mail.
 - A aplicação aplica os papéis no servidor: `requireAdmin` protege `/admin`, e toda função de servidor da administração verifica a sua permissão com `authorized(...)` em `auth.middleware.ts`. Veja [Papéis e permissões](/docs/guides/roles-and-permissions).
 

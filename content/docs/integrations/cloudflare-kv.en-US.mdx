@@ -35,7 +35,7 @@ The blog editor's [GitHub App](/docs/integrations/github-app) keeps its installa
 
 KV is eventually consistent. Sessions, rate limits and everything used for authorization live in D1.
 
-In Vitest, `cloudflare:workers` resolves to `src/platform/testing/mocks/cloudflare.ts`, which provides an in-memory `CACHE`. The `test` Wrangler environment uses a local namespace under `.wrangler/test`.
+In Vitest, `cloudflare:workers` resolves to `src/platform/testing/mocks/cloudflare.ts`, which provides an in-memory `CACHE`. The `test` mode uses a local namespace under `.cloudflare/test-state`.
 
 ## Related guides
 

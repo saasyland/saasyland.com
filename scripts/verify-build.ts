@@ -1,3 +1,4 @@
+import { readBuildOutput } from "@cloudflare/build-output-utils"
 import { Transpiler, YAML } from "bun"
 import { staticClient } from "fumadocs-core/search/client/orama-static"
 import { accessSync, existsSync, globSync, readFileSync, readdirSync, statSync } from "node:fs"
@@ -16,17 +17,15 @@ import { BUILD_FILES_DIRECTORY } from "~/src/data/static-files"
 
 import { ENTRY_PRELOAD_PRIORITY, MODULE_PRELOAD } from "~/src/lib/module-preloads"
 
+import { CLIENT_DIR, SERVER_DIR } from "./build-output.ts"
+import { readWorker } from "./cloudflare-config.ts"
 import { BYTES_PER_KILOBYTE, PAGE_HTML_MAX_KILOBYTES } from "./page-limits.ts"
-import { CLIENT_DIR, listPrerenderedPages } from "./prerendered-pages.ts"
+import { listPrerenderedPages } from "./prerendered-pages.ts"
 import { scriptArguments } from "./run-command.ts"
 import { BYTES_PER_MEBIBYTE, WORKER_MAX_FILES, WORKER_MAX_MEBIBYTES } from "./worker-limits.ts"
-import { readWranglerEnvironment } from "./wrangler-config.ts"
 import { REQUEST_RENDERED_ROUTES, ROUTES } from "~/src/routes"
 
 const ASSETS_DIR = join(CLIENT_DIR, BUILD_FILES_DIRECTORY)
-const DEPLOY_CONFIG_PATH = ".wrangler/deploy/config.json"
-const WORKER_CONFIG_PATH = "dist/server/wrangler.json"
-const SERVER_DIR = "dist/server"
 const WORKER_ENTRY_MODULE = "// src/server.ts"
 const ROUTE_TREE_MODULE = "// src/routeTree.gen.ts"
 const CONTENT_MODULE = /^\/\/ (?:content\/(?:blog|docs)\/.+\.mdx|\\0virtual:changelog-pages\/.+\.mdx)$/mu
@@ -78,8 +77,6 @@ const CONTENT_PAGE = /^(?<slug>.*?)(?:(?:^|\/)index)?\.(?<locale>[a-zA-Z-]+)\.md
 const FRONTMATTER = /^---\r?\n(?<yaml>[\s\S]*?)\r?\n---/u
 
 const environmentSchema = zod.enum([ENVIRONMENT.PREVIEW, ENVIRONMENT.PRODUCTION, ENVIRONMENT.TEST])
-const deploymentSchema = zod.object({ configPath: zod.string() })
-const workerConfigSchema = zod.object({ name: zod.string() })
 const contentPageSchema = zod.object({ locale: zod.enum(I18N.SUPPORTED_LOCALES), slug: zod.string() })
 const frontmatterSchema = zod.object({ yaml: zod.string() })
 const searchIndexSchema = zod.object({ locale: zod.enum(I18N.SUPPORTED_LOCALES) })
@@ -98,17 +95,14 @@ const isPublished = (file: string): boolean => publicationSchema.parse(frontmatt
 
 const [environmentArgument] = scriptArguments()
 const environment = environmentSchema.parse(environmentArgument)
-const deployment = deploymentSchema.parse(JSON.parse(readFileSync(DEPLOY_CONFIG_PATH, "utf8")))
+const { rootConfig, workers } = await readBuildOutput(process.cwd())
 
-if (resolve(dirname(DEPLOY_CONFIG_PATH), deployment.configPath) !== resolve(WORKER_CONFIG_PATH)) {
-  throw new Error(`The Worker deployment config does not point to ${WORKER_CONFIG_PATH}`)
+if (rootConfig.buildContext.mode !== environment) {
+  throw new Error(`The Build Output records the ${String(rootConfig.buildContext.mode)} mode, not ${environment}`)
 }
 
-const worker = workerConfigSchema.parse(JSON.parse(readFileSync(WORKER_CONFIG_PATH, "utf8")))
-const target = await readWranglerEnvironment(environment)
-
-if (worker.name !== target.name) {
-  throw new Error(`The Worker build is ${worker.name}, not the ${environment} Worker`)
+if (workers.default.config.name !== readWorker(environment).name) {
+  throw new Error(`The Worker build is ${workers.default.config.name}, not the ${environment} Worker`)
 }
 
 accessSync(join(CLIENT_DIR, "index.html"))

@@ -53,7 +53,7 @@ Mechanizm limitów żądań w `src/lib/rate-limit.ts` odczytuje liczniki, które
 
 ## Migracje
 
-Migracje to pliki SQL w `src/integrations/drizzle-orm/migrations/`, generowane poleceniem `bun run db:generate` i stosowane przez Wranglera. Vitest uruchamia je na bazie SQLite w pamięci. Polecenia opisuje strona [Baza danych](/docs/tooling/database).
+Migracje to pliki SQL w `src/integrations/drizzle-orm/migrations/`, generowane poleceniem `bun run db:generate` i stosowane poleceniem `cf d1 migrations apply`. Vitest uruchamia je na bazie SQLite w pamięci. Polecenia opisuje strona [Baza danych](/docs/tooling/database).
 
 ## Powiązane przewodniki
 

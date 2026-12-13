@@ -1,8 +1,10 @@
-import { parse } from "jsonc-parser"
 import { readFileSync, readdirSync } from "node:fs"
 import { resolve } from "node:path"
 import { DatabaseSync, type SQLInputValue } from "node:sqlite"
-import * as zod from "zod"
+
+import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+
+import { BINDING_TYPE, readWorker } from "~/scripts/cloudflare-config"
 
 const database = new DatabaseSync(":memory:")
 const migrations = resolve("src/integrations/drizzle-orm/migrations")
@@ -62,13 +64,11 @@ interface ObjectRange {
 
 const BUCKET_LIST_LIMIT = 1000
 
-const bucketListSchema = zod.array(zod.object({ binding: zod.string() })).default([])
-const testBucketsSchema = zod.object({ env: zod.object({ test: zod.object({ r2_buckets: bucketListSchema }) }) })
+const testBuckets = Object.entries(readWorker(ENVIRONMENT.TEST).env).flatMap(([binding, { type }]) =>
+  type === BINDING_TYPE.R2 ? [binding] : [],
+)
 
-const wranglerConfig: unknown = parse(readFileSync(resolve("wrangler.jsonc"), "utf8"))
-const testBuckets = testBucketsSchema.parse(wranglerConfig).env.test.r2_buckets
-
-const buckets = new Map(testBuckets.map(({ binding }) => [binding, new Map<string, StoredObject>()]))
+const buckets = new Map(testBuckets.map((binding) => [binding, new Map<string, StoredObject>()]))
 const multipartUploads = new Map<string, PendingUpload>()
 
 const bodyBytes = async (value: Blob | string | Uint8Array<ArrayBuffer>): Promise<Uint8Array<ArrayBuffer>> => {

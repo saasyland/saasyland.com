@@ -19,7 +19,7 @@ Jak otworzyć program:
 2. Ustaw `AFFILIATE_PROGRAM` na `FEATURE_STATUS.AVAILABLE` i wdróż zmianę. Strona znów prowadzi do portalu, a wizyty z parametrem polecenia ładują skrypt.
 3. Sprawdź działanie według kroku 4 konfiguracji niżej.
 
-Żaden sekret nie jest potrzebny. Jedyna wartość Affonso, którą czyta Worker, to `AFFONSO_PROGRAM_ID`, publiczne ID programu w `vars`, które jest ustawione także przed startem programu; nic w `.env.example` ani w `secrets.required` nie dotyczy Affonso, a zamówienia i zwroty wysyła do Affonso sam Polar, więc strona nigdy nie wywołuje API Affonso.
+Żaden sekret nie jest potrzebny. Jedyna wartość Affonso, którą czyta Worker, to `AFFONSO_PROGRAM_ID`, publiczne ID programu zadeklarowane przez `bindings.text`, które jest ustawione także przed startem programu; nic w `.env.example` ani wśród sekretów zadeklarowanych przez `bindings.secret()` nie dotyczy Affonso, a zamówienia i zwroty wysyła do Affonso sam Polar, więc strona nigdy nie wywołuje API Affonso.
 
 ## Droga polecenia
 
@@ -33,17 +33,13 @@ Ceny regionalne obowiązują także kupujących z polecenia: polecenie trafia do
 
 ## Konfiguracja
 
-Dopóki Worker nie ma `AFFONSO_PROGRAM_ID`, śledzenie jest wyłączone, nawet przy otwartym programie. Ta wartość jest publiczna (widać ją w tagu skryptu), więc jest zwykłą zmienną, a nie sekretem. Ustaw ją tylko w środowisku, które przyjmuje prawdziwe płatności:
+Dopóki Worker nie ma `AFFONSO_PROGRAM_ID`, śledzenie jest wyłączone, nawet przy otwartym programie. Ta wartość jest publiczna (widać ją w tagu skryptu), więc jest zwykłą zmienną, a nie sekretem. Ustaw ją tylko w trybie, który przyjmuje prawdziwe płatności, w jego `env` w `cloudflare.config.ts`:
 
-```jsonc
-"production": {
-  "vars": {
-    "AFFONSO_PROGRAM_ID": "<program ID from Affonso>",
-  },
-}
+```ts
+AFFONSO_PROGRAM_ID: bindings.text("<program ID from Affonso>"),
 ```
 
-Produkcyjny Worker samego SaaSy Land ustawia ją w `wrangler.jsonc`, więc działająca strona zacznie śledzić polecenia, gdy tylko program wystartuje. Workery środowisk development i preview jej nie ustawiają, a `test` ustawia fikcyjne ID na potrzeby testów w przeglądarce.
+Produkcyjny Worker samego SaaSy Land ustawia ją w `cloudflare.config.ts`, więc działająca strona zacznie śledzić polecenia, gdy tylko program wystartuje. Workery środowisk development i preview jej nie ustawiają, a `test` ustawia fikcyjne ID na potrzeby testów w przeglądarce.
 
 Następnie, jednorazowo:
 
@@ -70,6 +66,6 @@ Następnie, jednorazowo:
 - `legal-routes.component.test.tsx`: strona warunków renderuje się w całości w każdym języku; w każdym prowadzi do portalu partnerskiego, gdy program jest otwarty, a przed startem pokazuje wszystkie warunki, ale zamiast portalu prosi partnerów o wiadomość.
 - `cli-generation.test.ts`: tekst „Jak dołączyć” sprzed startu programu renderuje się w obu wariantach generowania w każdym języku.
 - `affiliates.test.ts`: okres wstrzymania jest dłuższy niż okres zwrotu.
-- `wrangler.test.ts`: produkcja ma własne ID programu, a development i preview nie mają żadnego.
-- `e2e/specs/affiliates.spec.ts`: oczekiwania zależą od `AFFILIATE_PROGRAM`. Zwykła wizyta nie ładuje żadnego skryptu. Gdy program jest otwarty, wizyta z `?via=` ładuje skrypt z ID programu, które `wrangler.jsonc` nadaje środowisku `test`, i zachowuje plik cookie polecenia (skrypt jest podstawiany przez `page.route`); przed startem programu ta sama wizyta nie wysyła żadnego żądania do Affonso i nie zapisuje pliku cookie. Strona warunków pokazuje prowizję i minimalną wypłatę z `AFFILIATE_TERMS` oraz tekst „Jak dołączyć” właściwy dla statusu, a do portalu partnerskiego prowadzi tylko przy otwartym programie.
+- `cloudflare-config.test.ts`: produkcja ma własne ID programu, a development i preview nie mają żadnego.
+- `e2e/specs/affiliates.spec.ts`: oczekiwania zależą od `AFFILIATE_PROGRAM`. Zwykła wizyta nie ładuje żadnego skryptu. Gdy program jest otwarty, wizyta z `?via=` ładuje skrypt z ID programu, które `cloudflare.config.ts` nadaje środowisku `test`, i zachowuje plik cookie polecenia (skrypt jest podstawiany przez `page.route`); przed startem programu ta sama wizyta nie wysyła żadnego żądania do Affonso i nie zapisuje pliku cookie. Strona warunków pokazuje prowizję i minimalną wypłatę z `AFFILIATE_TERMS` oraz tekst „Jak dołączyć” właściwy dla statusu, a do portalu partnerskiego prowadzi tylko przy otwartym programie.
 - `e2e/specs/accessibility.spec.ts`: axe skanuje `/affiliates` w trybie jasnym i ciemnym.

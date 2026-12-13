@@ -6,7 +6,7 @@ metaDescription: "Guardrails for AI coding agents: which rules belong in CI and 
 excerpt: "A rule an agent cannot break beats a rule it is told. This guide shows which rules belong in checks and which in instructions, how to turn a style rule into a check, which paths need a person’s second key, how to define done as exit codes, what it costs and what it still misses, with the checks, incidents and CI numbers behind saasyland.com."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-10
+updated: 2026-12-13
 image: /images/blog/ai-coding-agent-guardrails.webp
 imageAlt: "Grey squares pass a cyan gate between two rails and come out white, while one crossed-out square is stopped before the gate."
 tags:
@@ -327,7 +327,7 @@ Some changes are wrong in ways that pass every test, because the failure only ex
 | Money                            | A wrong webhook handler is right until the retry, the refund or the chargeback arrives  | `src/modules/license/license.webhooks.ts`, `src/modules/license/use-cases/`, `src/integrations/polar/`, `src/integrations/affonso/` |
 | Identity and permissions         | A working sign-in proves nothing about expiry, revocation or roles                      | `src/integrations/better-auth/`, with its permissions in `auth.access.ts`, and `src/modules/lesson/lesson.access.ts`                |
 | Contracts others depend on       | Software you do not deploy breaks when they change                                      | `src/modules/license/license.api.ts` and `src/routes/api/cli.v1.*`, the CLI licence API                                             |
-| Secrets and deploy configuration | Logging or shipping a secret works perfectly                                            | `wrangler.jsonc`, `.env*` and anything that reads a secret                                                                          |
+| Secrets and deploy configuration | Logging or shipping a secret works perfectly                                            | `cloudflare.config.ts`, `.env*` and anything that reads a secret                                                                    |
 | The guardrails themselves        | An agent that can edit the check can pass it                                            | `.github/workflows/`                                                                                                                |
 
 Our `AGENTS.md` states the list and gives each entry its reason, which helps the agent and the next reader:

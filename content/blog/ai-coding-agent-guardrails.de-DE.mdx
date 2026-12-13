@@ -6,7 +6,7 @@ metaDescription: "Leitplanken für KI-Agenten: welche Regeln in die CI und welch
 excerpt: "Eine Regel, die ein Agent nicht brechen kann, schlägt eine Regel, die man ihm sagt. Dieser Leitfaden zeigt, welche Regeln in Prüfungen gehören und welche in Anweisungen, wie aus einer Stilregel eine Prüfung wird, welche Pfade den zweiten Schlüssel einer Person brauchen, wie du „fertig“ als Exit-Codes definierst, was das kostet und was es weiterhin übersieht, mit den Prüfungen, Vorfällen und CI-Zahlen hinter saasyland.com."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-10
+updated: 2026-12-13
 image: /images/blog/ai-coding-agent-guardrails.webp
 imageAlt: "Graue Quadrate passieren zwischen zwei Schienen eine cyanfarbene Schranke und kommen weiß heraus; ein durchgestrichenes Quadrat bleibt vor der Schranke stehen."
 tags:
@@ -338,7 +338,7 @@ Manche Änderungen sind auf eine Weise falsch, die jeden Test besteht, weil der 
 | Geld                                | Ein falscher Webhook-Handler ist richtig, bis der Retry, die Erstattung oder die Rückbuchung kommt                      | `src/modules/license/license.webhooks.ts`, `src/modules/license/use-cases/`, `src/integrations/polar/`, `src/integrations/affonso/` |
 | Identität und Berechtigungen        | Eine funktionierende Anmeldung beweist nichts über Ablauf, Widerruf oder Rollen                                         | `src/integrations/better-auth/` mit den Berechtigungen in `auth.access.ts`, und `src/modules/lesson/lesson.access.ts`               |
 | Verträge, von denen andere abhängen | Software, die du nicht selbst deployst, bricht, wenn sich der Vertrag ändert                                            | `src/modules/license/license.api.ts` und `src/routes/api/cli.v1.*`, die Lizenz-API der CLI                                          |
-| Secrets und Deploy-Konfiguration    | Ein Secret zu loggen oder mit auszuliefern funktioniert tadellos                                                        | `wrangler.jsonc`, `.env*` und alles, was ein Secret liest                                                                           |
+| Secrets und Deploy-Konfiguration    | Ein Secret zu loggen oder mit auszuliefern funktioniert tadellos                                                        | `cloudflare.config.ts`, `.env*` und alles, was ein Secret liest                                                                     |
 | Die Leitplanken selbst              | Ein Agent, der die Prüfung bearbeiten kann, kann sie bestehen                                                           | `.github/workflows/`                                                                                                                |
 
 Unsere `AGENTS.md` nennt die Liste und gibt jedem Eintrag seinen Grund, was dem Agenten und dem nächsten Leser hilft:

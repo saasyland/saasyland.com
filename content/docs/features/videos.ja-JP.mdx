@@ -51,7 +51,7 @@ metaDescription: "各レッスンの録画を自分の R2 バケットに分割�
 Worker は FFmpeg を実行できないため、エンコードは FFmpeg を実行できるマシンで行います。
 
 1. `ffprobe` を含む FFmpeg をインストールします。macOS では `brew install ffmpeg` です。別のバイナリを使う場合は `FFMPEG` と `FFPROBE` を設定します。
-2. `bunx wrangler login` で Cloudflare にログインします。スクリプトは `db:migrate:*` スクリプトと同じように、このログインで Wrangler を実行し、`.env` ファイルは読み込みません。
+2. `vp exec cf auth login` で Cloudflare にログインします。スクリプトは `db:migrate:*` スクリプトと同じように、このログインで `cf` を実行し、`.env` ファイルは読み込みません。
 3. アップロードがある環境に対応するエンコーダーを実行します。
 
 ```bash
@@ -60,7 +60,7 @@ bun run video:encode:production
 
 `video:encode:preview`、`video:encode:development`、`video:encode:test` は、プレビューのデータベースとバケット、およびローカルの開発とテストの状態に対して同じことを行います。レッスンエディターは、それが動いている環境のコマンドを表示します。
 
-`scripts/encode-videos.ts` は `queued` のアップロードを一覧にし、それぞれについて `encoding` とマークし、`wrangler r2 object get` でソースをダウンロードし、`video:publish` と同じようにエンコードして、ストリームを `videos/<uploadId>/` 以下にアップロードします。続いて 1 つのステートメントのリストで、動画を登録し、レッスンに設定し、アップロードの行を削除してから（`src/modules/video-upload/video-upload.encoder.ts` の `finishEncodingQueries`）、ソースを削除します。動画の名前はファイル名から付けられます。FFmpeg が読み込めないファイルは `unreadable` で、その他のエラーは `encoding` で `failed` とマークされます。エンコード中にキャンセルされたり置き換えられたりしたアップロードはそのままにされ、エンコーダーがそのためにアップロードしたストリームは削除されます。
+`scripts/encode-videos.ts` は `queued` のアップロードを一覧にし、それぞれについて `encoding` とマークし、`cf r2 objects get` でソースをダウンロードし、`video:publish` と同じようにエンコードして、ストリームを `videos/<uploadId>/` 以下にアップロードします。続いて 1 つのステートメントのリストで、動画を登録し、レッスンに設定し、アップロードの行を削除してから（`src/modules/video-upload/video-upload.encoder.ts` の `finishEncodingQueries`）、ソースを削除します。動画の名前はファイル名から付けられます。FFmpeg が読み込めないファイルは `unreadable` で、その他のエラーは `encoding` で `failed` とマークされます。エンコード中にキャンセルされたり置き換えられたりしたアップロードはそのままにされ、エンコーダーがそのためにアップロードしたストリームは削除されます。
 
 ブラウザーのテストスイートには FFmpeg がありません。そのテスト用 Worker は `/__test/videos/encode` に対して、キューにある各アップロードにシード済みのテスト動画のストリームをコピーし、同じ `finishEncodingQueries` で完了させることで応答します。
 
@@ -99,7 +99,7 @@ bun run video:publish:production lesson-01.mp4 --title "Lesson 01" --poster cove
 
 `--poster` と `--captions` は省略できます。プレビュー環境には `video:publish:preview` を使います。その後、レッスンの **既存の動画を使う** でその動画を選びます。
 
-`scripts/publish-video.ts` は、`wrangler.jsonc` にある環境の `MEDIA` バインディングからバケット名を読み取り、一時ディレクトリにエンコードし、`wrangler r2 bulk put --remote` でファイルをコンテンツタイプごとにまとめてアップロードしてから、`wrangler d1 execute DB --env <environment> --remote` で `video` の行を挿入します。これに失敗した場合は、アップロードしたオブジェクトを `wrangler r2 object delete` で削除します。`publish-video.ts` と `encode-videos.ts` は `scripts/video-pipeline.ts` のエンコード手順を共有します。エンコードの計画（レンディション、FFmpeg の引数、ストーリーボード、ファイル名）は `src/modules/video/video.encoding.ts` と `video.files.ts` にあり、Worker もこれらを使います。
+`scripts/publish-video.ts` は、`cloudflare.config.ts` にある環境の `MEDIA` バインディングからバケット名を読み取り、一時ディレクトリにエンコードし、`cf r2 objects put` でファイルを一つずつコンテンツタイプを付けてアップロードしてから、`cf d1 raw` で `video` の行を挿入します。これに失敗した場合は、アップロードしたオブジェクトを `cf r2 objects delete` で削除します。`publish-video.ts` と `encode-videos.ts` は `scripts/video-pipeline.ts` のエンコード手順を共有します。エンコードの計画（レンディション、FFmpeg の引数、ストーリーボード、ファイル名）は `src/modules/video/video.encoding.ts` と `video.files.ts` にあり、Worker もこれらを使います。
 
 ## 費用
 

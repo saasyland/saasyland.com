@@ -16,10 +16,10 @@ import { videoZodSchemas } from "~/src/modules/video/video.zod"
 import { MILLISECONDS_PER_MINUTE } from "~/src/lib/duration"
 import { BYTES_PER_MEGABYTE } from "~/src/lib/file-size"
 
+import { bucketName } from "./cloudflare-config.ts"
 import { executeD1, inline, sqlBuilder } from "./d1-execute.ts"
 import { scriptArguments } from "./run-command.ts"
 import { encodeRecording, removeVideoFiles, uploadVideoFiles } from "./video-pipeline.ts"
-import { readBucketName } from "./wrangler-config.ts"
 
 const LOCALE_SEPARATOR = "="
 const SEPARATOR_LENGTH = LOCALE_SEPARATOR.length
@@ -55,13 +55,13 @@ if (input === undefined || values.title === undefined) {
 }
 
 const captions = zod.array(captionSchema).parse(values.captions ?? [])
-const bucket = await readBucketName({ binding: MEDIA_BINDING, environment })
+const bucket = bucketName(environment, MEDIA_BINDING)
 const videoId = v7()
 const output = await mkdtemp(join(tmpdir(), "saasyland-video-"))
 
 try {
   const { files, media, sizeBytes, source } = await encodeRecording({ captions, input, output, poster: values.poster })
-  await uploadVideoFiles({ bucket, environment, files, lists: output, media, videoId })
+  await uploadVideoFiles({ bucket, environment, files, media, videoId })
 
   const row = videoZodSchemas.registerVideo.parse({
     captionLocales: captions.map(({ locale }) => locale),
@@ -74,7 +74,7 @@ try {
   })
 
   try {
-    await executeD1({ environment, input: ["--command", inline(sqlBuilder.insert(video).values(row).toSQL())] })
+    await executeD1({ environment, statements: [inline(sqlBuilder.insert(video).values(row).toSQL())] })
   } catch (error) {
     await removeVideoFiles({ bucket, environment, files, videoId })
     throw error

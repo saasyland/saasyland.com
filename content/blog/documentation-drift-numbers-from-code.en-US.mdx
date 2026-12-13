@@ -6,7 +6,7 @@ metaDescription: "How to stop documentation drift when AI agents write your docs
 excerpt: "A number typed into a page is a copy of something the code knows, and every copy drifts. With agents writing docs, posts and translations, it drifts in every language at once. This guide sorts every kind of statement on a site by where its truth lives, and shows the build step, components, checks and statuses that keep saasyland.com from claiming anything the code does not."
 author: piotr-borowiecki
 date: 2026-11-22
-updated: 2026-12-05
+updated: 2026-12-13
 image: /images/blog/documentation-drift-numbers-from-code.webp
 imageAlt: "One cyan square feeds five rows of white squares through branching lines: every number on the site drawn from a single source."
 tags:
@@ -232,7 +232,7 @@ const quotedSourceProblems = ({ label, target }: Translation): string[] =>
 
 Every titled code block in this article is checked that way, in all <RepositoryFact name="languages" /> languages, on every pull request. If anyone changes one of the files quoted above, `bun run check` names this post and fails until the excerpt is updated.
 
-**Generate reference tables, or compare them.** A routes reference, a scripts page and an environment variables table are lists the code already holds. Our content check fails when the routes page gives a route constant the wrong path, when the scripts page leaves out a `package.json` script or lists one that does not exist, and when the environment tables leave out a secret declared in `wrangler.jsonc`. It also fails when a docs page names a local host or subdomain that no build mode allows.
+**Generate reference tables, or compare them.** A routes reference, a scripts page and an environment variables table are lists the code already holds. Our content check fails when the routes page gives a route constant the wrong path and when the scripts page leaves out a `package.json` script or lists one that does not exist, and nobody writes the environment tables at all: the docs print every secret, variable and binding that `cloudflare.config.ts` declares with `<RepositoryTable>`. It also fails when a docs page names a local host or subdomain that no build mode allows.
 
 **Hold translations to the English page’s structure.** A translation must have the same inline code spans, the same components with the same props, the same links and the same number of table rows as the English page. This is the check that ended translated commands and paths for good: a translator, human or agent, can rephrase every sentence, but cannot change a single character inside backticks.
 

@@ -151,7 +151,7 @@ Toda página em `content/docs`, todo post em `content/blog` e toda entrada do ch
 - uma página da documentação cita um host local ou um subdomínio de `APP_DOMAIN` que `appHostsForMode` não permite em nenhum modo de build;
 - uma entrada do changelog não leva o número de um pull request nem o hash completo de um commit, ou a execução de CI de um pull request não encontra `content/changelog/<number>.en-US.mdx` com o número dele;
 - uma página da documentação, um post do blog ou uma entrada do changelog escreve uma versão exata x.y.z em outro lugar que não logo depois do seu pacote como código inline (veja [Nomes de pacotes e versões](#package-names-and-versions));
-- a referência de rotas, a página de scripts ou uma tabela de variáveis de ambiente deixa de fora uma constante de `ROUTES`, um script do `package.json` ou um secret do `wrangler.jsonc`, ou dá a um deles o valor errado;
+- a referência de rotas ou a página de scripts deixa de fora uma constante de `ROUTES` ou um script do `package.json`, ou dá a um deles o valor errado;
 - um link interno termina em barra, `/index` ou `.html`, ou começa com um locale ou um alias de idioma como `/pl/`: o site redireciona esse caminho, e `localizeHref` adiciona o locale da página a todo link interno;
 - uma tradução omite ou acrescenta código inline, um componente, uma prop de componente diferente de `title`, `description`, `excerpt` e `unreleased` ou um link para outra página, ou tem um número de linhas de tabela diferente do da página em inglês.
 

@@ -6,10 +6,10 @@ metaTitle: "Local debugging: errors, data and tests"
 
 ## Pick an environment
 
-| Environment      | Commands                                    | Data                                                               | Providers                       |
-| ---------------- | ------------------------------------------- | ------------------------------------------------------------------ | ------------------------------- |
-| Isolated preview | `db:reset:test`, `build:test`, `start:test` | Local D1, KV and R2 in `.wrangler/test`, seeded accounts           | Intercepted; no accounts needed |
-| Development      | `db:seed:local`, `dev`                      | Local D1, KV and R2 in `.wrangler/state`, seeded admin and courses | Real, from `.env.development`   |
+| Environment      | Commands                                    | Data                                                                 | Providers                       |
+| ---------------- | ------------------------------------------- | -------------------------------------------------------------------- | ------------------------------- |
+| Isolated preview | `db:reset:test`, `build:test`, `start:test` | Local D1, KV and R2 in `.cloudflare/test-state`, seeded accounts     | Intercepted; no accounts needed |
+| Development      | `db:seed:local`, `dev`                      | Local D1, KV and R2 in `.cloudflare/state`, seeded admin and courses | Real, from `.env.development`   |
 
 ```sh
 bun run db:reset:test
@@ -37,13 +37,14 @@ bun run dev
 ## Inspect data
 
 - Drizzle Studio: `bun run db:studio:local` for the local database; `:preview` and `:production` need the `CLOUDFLARE_*` variables in the matching environment file.
-- Local test database: `bunx wrangler d1 execute DB --env test --local --persist-to .wrangler/test --command "SELECT email, role FROM user"`.
+- Local Explorer: while `bun run dev` runs, `/cdn-cgi/local/explorer` on <RepositoryFact name="devServerOrigin" /> shows the D1 tables, KV keys and R2 objects of the development server.
+- Local test database: `vp exec cf d1 raw <database ID> --local --persist-to .cloudflare/test-state --sql "SELECT email, role FROM user"`, with the `test` ID of `DB` from [Environment files and variables](/docs/reference/environment).
 
 ## Fix generated files
 
 - Types for Worker bindings, class-name tables or docs content are stale: `bun run typegen`.
 - Translations do not resolve: `bun run check:i18n` lists missing keys per locale and keys that do not resolve in their `useTranslations` scope.
-- `bun run clean` removes build output, caches and `.wrangler`, including the local test database; run `db:reset:test` afterwards.
+- `bun run clean` removes build output, caches and `.cloudflare`, including the local databases and the generated Worker types; run `db:reset:test` afterwards.
 
 ## Debug tests
 

@@ -6,7 +6,7 @@ metaDescription: "Cómo frenar la deriva de la documentación con agentes de IA:
 excerpt: "Una cifra escrita a mano en una página es una copia de algo que sabe el código, y toda copia acaba desviándose. Con agentes que escriben la documentación, los artículos y las traducciones, se desvía en todos los idiomas a la vez. Esta guía clasifica cada tipo de afirmación de un sitio según dónde vive su verdad, y muestra el paso del build, los componentes, las comprobaciones y los estados que impiden que saasyland.com afirme nada que el código no haga."
 author: piotr-borowiecki
 date: 2026-11-22
-updated: 2026-12-05
+updated: 2026-12-13
 image: /images/blog/documentation-drift-numbers-from-code.webp
 imageAlt: "Un cuadrado cian alimenta cinco filas de cuadrados blancos mediante líneas que se ramifican: cada cifra del sitio sale de una única fuente."
 tags:
@@ -234,7 +234,7 @@ const quotedSourceProblems = ({ label, target }: Translation): string[] =>
 
 Cada bloque de código con título de este artículo se comprueba así, en los <RepositoryFact name="languages" /> idiomas, en cada pull request. Si alguien cambia uno de los archivos citados arriba, `bun run check` nombra este artículo y falla hasta que se actualiza el extracto.
 
-**Genera las tablas de referencia, o compáralas.** Una referencia de rutas, una página de scripts y una tabla de variables de entorno son listas que el código ya tiene. Nuestra comprobación de contenido falla cuando la página de rutas le da a una constante de ruta la ruta equivocada, cuando la página de scripts omite un script de `package.json` o enumera uno que no existe, y cuando las tablas de entorno omiten un secreto declarado en `wrangler.jsonc`. También falla cuando una página de la documentación nombra un host local o un subdominio que ningún modo de build permite.
+**Genera las tablas de referencia, o compáralas.** Una referencia de rutas, una página de scripts y una tabla de variables de entorno son listas que el código ya tiene. Nuestra comprobación de contenido falla cuando la página de rutas le da a una constante de ruta la ruta equivocada y cuando la página de scripts omite un script de `package.json` o enumera uno que no existe, y las tablas de entorno no las escribe nadie: la documentación imprime con `<RepositoryTable>` cada secreto, variable y binding que declara `cloudflare.config.ts`. También falla cuando una página de la documentación nombra un host local o un subdominio que ningún modo de build permite.
 
 **Haz que las traducciones respeten la estructura de la página en inglés.** Una traducción tiene que tener los mismos fragmentos de código en línea, los mismos componentes con las mismas props, los mismos enlaces y el mismo número de filas de tabla que la página en inglés. Esta es la comprobación que acabó para siempre con los comandos y las rutas traducidos: un traductor, humano o agente, puede reformular cada frase, pero no puede cambiar ni un carácter dentro de las comillas invertidas.
 

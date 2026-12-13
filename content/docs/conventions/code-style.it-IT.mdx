@@ -77,7 +77,7 @@ Due controlli impongono la regola, ed entrambi indicano il file, la riga e la co
 - `code-style/no-comments`, una regola del plugin oxlint del repository in `scripts/code-style-lint-plugin.ts`, segnala ogni commento che non sia un commento con un link nei file che il linter legge, nell’editor e in `vp check`.
 - `bun run check:comments` esegue `scripts/check-comments.ts` prima del linter, in `bun run check` e nell’hook di pre-commit. Esegue il parsing di ogni file TypeScript, JavaScript, CSS e YAML che Git traccia o aggiungerebbe, con oxc per il codice, PostCSS per gli stili e il pacchetto `yaml` per lo YAML, quindi un `//` in un URL o in un’espressione regolare, un `/*` in un glob CSS e un `#` in una stringa YAML non sono commenti. Legge ciò che il linter non può leggere: `e2e`, `remotion`, i file di dichiarazione, i fogli di stile, i workflow e un commento `/* oxlint-disable */`, a cui il linter obbedisce prima che una qualsiasi regola lo veda.
 
-Le esenzioni sono i file che `.gitattributes` contrassegna come `linguist-generated`, di cui `src/routeTree.gen.ts` e `src/types/worker-configuration.d.ts` sono codice, e la riga `#!` di uno script, che la grammatica di JavaScript non considera un commento. Un tipo di cui il compilatore ha bisogno ovunque va in `types` in `tsconfig.json`, come i globali di Vitest, mai in un commento `/// <reference>`.
+Le esenzioni sono i file che `.gitattributes` contrassegna come `linguist-generated`, di cui `src/routeTree.gen.ts` è codice, e la riga `#!` di uno script, che la grammatica di JavaScript non considera un commento. Un tipo di cui il compilatore ha bisogno ovunque va in `types` in `tsconfig.json`, come i globali di Vitest, mai in un commento `/// <reference>`.
 
 ## Niente scappatoie [#no-escape-hatches]
 

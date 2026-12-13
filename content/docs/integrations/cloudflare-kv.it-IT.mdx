@@ -35,7 +35,7 @@ La [GitHub App](/docs/integrations/github-app) dell’editor del blog conserva i
 
 KV è eventualmente consistente. Le sessioni, i rate limit e tutto ciò che serve per l’autorizzazione si trovano in D1.
 
-In Vitest, `cloudflare:workers` si risolve in `src/platform/testing/mocks/cloudflare.ts`, che fornisce una `CACHE` in memoria. L’ambiente Wrangler `test` usa un namespace locale in `.wrangler/test`.
+In Vitest, `cloudflare:workers` si risolve in `src/platform/testing/mocks/cloudflare.ts`, che fornisce una `CACHE` in memoria. La modalità `test` usa un namespace locale in `.cloudflare/test-state`.
 
 ## Guide correlate
 

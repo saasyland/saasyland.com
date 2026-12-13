@@ -6,7 +6,7 @@ metaDescription: "Popularny nie znaczy już przyjazny agentom. Test z czterech p
 excerpt: "Standardowa rada brzmi: wybieraj popularne narzędzia, bo agenci widzieli ich więcej. W 2026 roku ta rada częściowo się odwróciła, a dowód dostarcza sam Next.js."
 author: piotr-borowiecki
 date: 2026-08-15
-updated: 2026-12-12
+updated: 2026-12-13
 image: /images/blog/choosing-a-saas-stack-for-ai-coding-agents.webp
 imageAlt: "Poziome paski różnej długości odmierzone przy linijce; najdłuższy jest wyróżniony na turkusowo."
 tags:
@@ -236,7 +236,7 @@ Poza typami liczą się jeszcze dwie cechy. Zapytania Drizzle przypominają SQL,
 
 Typy opisują to, w co wierzysz. Schematy to sprawdzają. Każde miejsce, w którym dane wchodzą do procesu (treść żądań HTTP, zmienne środowiskowe, treść webhooków, odpowiedzi zewnętrznych usług, kolumny JSON w bazie danych), to miejsce, w którym system typów wierzy w obietnicę, której nikt nie sprawdził.
 
-W tej aplikacji Zod parsuje dane wejściowe funkcji serwerowych, parametry adresu URL tras i wartości formularzy, a SDK Polara weryfikuje i parsuje treść webhooków. Bindingi środowiska typuje Wrangler, ale ich nie parsuje, więc to właśnie im wciąż ufamy na słowo.
+W tej aplikacji Zod parsuje dane wejściowe funkcji serwerowych, parametry adresu URL tras i wartości formularzy, a SDK Polara weryfikuje i parsuje treść webhooków. Typy bindingów środowiska powstają z `cloudflare.config.ts`, ale same bindingi nie są parsowane, więc to właśnie im wciąż ufamy na słowo.
 
 W pracy z agentami ma to większe znaczenie niż w pracy człowieka. Człowiek piszący integrację zwykle podchodzi do danych z rezerwą, bo już się sparzył. Agent z pełnym przekonaniem pisze ścieżkę optymistyczną, bo to ją najczęściej widział w danych treningowych. Schemat na granicy zamienia ten optymizm w przechwycony błąd z komunikatem, który wskazuje konkretne pole.
 

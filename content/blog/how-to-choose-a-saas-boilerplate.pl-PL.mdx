@@ -6,7 +6,7 @@ metaDescription: "Czternaście kontroli przed zakupem szablonu SaaS: stack, co d
 excerpt: "Szablon SaaS to decyzja, z którą żyjesz latami, a większość porównań kończy się na liście funkcji. Ta lista kontrolna mówi, co sprawdzić samodzielnie, zanim zapłacisz: czy możesz przeczytać kod, czy pasuje do Twojego stacku, co działa już dziś, czy jego testy przechodzą, jak obsługuje logowanie i webhooki płatności, jak docierają do Ciebie aktualizacje, co liczy licencja i ile kosztowałoby odejście. Na końcu jest karta oceny do skopiowania."
 author: piotr-borowiecki
 date: 2026-12-04
-updated: 2026-12-12
+updated: 2026-12-13
 image: /images/blog/how-to-choose-a-saas-boilerplate.webp
 imageAlt: "Sześć rzędów, w każdym pole, a za nim linia szarych kwadratów; cztery pola są białe, ostatnie jest turkusowe i obramowane, a jeden rząd to pole i linia przekreślonych konturów."
 tags:
@@ -140,7 +140,7 @@ Sprawdź cztery warstwy, a nie jedną: framework (Next.js, TanStack Start, React
 
 Jest jeszcze jedna warstwa, której trzeba szukać: **to, co leży pod Twoim kodem**. Niektóre zestawy startowe to zwykły kod w popularnym frameworku. Inne działają na własnym frameworku albo środowisku uruchomieniowym dostawcy, co może być świetne, ale wtedy od dostawcy zależy każda aktualizacja. Żadna z tych opcji nie jest zła; po prostu wiedz, którą kupujesz.
 
-**Jak sprawdzić.** Przeczytaj `package.json` i konfigurację wdrożenia. Każda zależność, której nie rozpoznajesz, to coś, co będziesz utrzymywać. Poszukaj pliku konfiguracyjnego platformy (`wrangler.jsonc`, `vercel.json`, `Dockerfile`), żeby zobaczyć, gdzie zestaw naprawdę spodziewa się działać.
+**Jak sprawdzić.** Przeczytaj `package.json` i konfigurację wdrożenia. Każda zależność, której nie rozpoznajesz, to coś, co będziesz utrzymywać. Poszukaj pliku konfiguracyjnego platformy (`cloudflare.config.ts` lub `wrangler.jsonc`, `vercel.json`, `Dockerfile`), żeby zobaczyć, gdzie zestaw naprawdę spodziewa się działać.
 
 **Co robimy my.** CLI SaaSy Land pisze zwykły kod w wybranym przez Ciebie stacku, bez żadnego naszego frameworka pod spodem. Dziś oznacza to TanStack Start na Reakcie, na Cloudflare Workers z D1 albo na Twoim własnym serwerze jako obraz Dockera z SQLite za serwerem Caddy; Drizzle albo Prismę, przy czym Prisma nie działa jeszcze na własnym serwerze; jedną aplikację albo projekt podzielony na aplikację i osobne API na Hono; Better Auth albo brak logowania; Polar, Stripe albo brak płatności; Resend albo Plunk do e-maili; oraz dodatek do komunikacji w czasie rzeczywistym. Inne frameworki, Vercel i Postgres są w [planie rozwoju](/docs/project/roadmap), a [konfigurator](/#cli) pozwala wybrać tylko to, co generuje się już dziś. Jeśli Twój stack to Next.js na Vercelu, nie jesteśmy jeszcze Twoim zestawem, a strona, która udawałaby, że jest inaczej, nie przeszłaby punktu 3. Nasze [porównanie zestawów startowych na TanStack Start](/blog/best-tanstack-start-saas-starter-kits) wymienia alternatywy w tym frameworku, a nasze [porównanie czternastu szablonów SaaS dla różnych stacków](/blog/best-saas-boilerplates-and-starter-kits) obejmuje Next.js, SvelteKit, Laravel, Django i Rails.
 

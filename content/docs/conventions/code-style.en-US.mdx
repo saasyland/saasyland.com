@@ -77,7 +77,7 @@ Two checks enforce the rule, and both name the file, the line and the fix:
 - `code-style/no-comments`, a rule of the repository's oxlint plugin in `scripts/code-style-lint-plugin.ts`, reports every comment but a link comment in the files the linter reads, in the editor and in `vp check`.
 - `bun run check:comments` runs `scripts/check-comments.ts` before the linter, in `bun run check` and in the pre-commit hook. It parses every TypeScript, JavaScript, CSS and YAML file that Git tracks or would add, with oxc for code, PostCSS for styles and the `yaml` package for YAML, so a `//` in a URL or a regular expression, a `/*` in a CSS glob and a `#` in a YAML string are not comments. It reads what the linter cannot: `e2e`, `remotion`, declaration files, the stylesheets, the workflows, and a `/* oxlint-disable */` comment, which the linter obeys before any rule sees it.
 
-The exemptions are the files that `.gitattributes` marks `linguist-generated`, of which `src/routeTree.gen.ts` and `src/types/worker-configuration.d.ts` are code, and the `#!` line of a script, which JavaScript's grammar does not count as a comment. A type the compiler needs everywhere goes into `types` in `tsconfig.json`, as the Vitest globals do, never into a `/// <reference>` comment.
+The exemptions are the files that `.gitattributes` marks `linguist-generated`, of which `src/routeTree.gen.ts` is code, and the `#!` line of a script, which JavaScript's grammar does not count as a comment. A type the compiler needs everywhere goes into `types` in `tsconfig.json`, as the Vitest globals do, never into a `/// <reference>` comment.
 
 ## No escape hatches
 

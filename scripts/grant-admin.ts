@@ -32,7 +32,7 @@ if (!environment.success || !email.success) {
 }
 
 const execute = async (statement: string): Promise<unknown[]> => {
-  const results = await executeD1({ environment: environment.data, input: ["--command", statement] })
+  const results = await executeD1({ environment: environment.data, statements: [statement] })
   return results.flat()
 }
 

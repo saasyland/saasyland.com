@@ -6,7 +6,7 @@ metaDescription: "Which files Claude Code, Codex, Copilot and Cursor read, what 
 excerpt: "An instruction file is the one text every agent session reads. This guide starts with which file each coding agent reads, then covers what to put in it and what to move into checks, how to write rules an agent follows, the definition of done, the paths that need a person and how to keep the file short and true, with the history of our own AGENTS.md and a template to copy."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-10
+updated: 2026-12-13
 image: /images/blog/agents-md-for-a-real-saas.webp
 imageAlt: "Five rows of grey squares of different lengths, like the lines of a short file, cross a cyan line into two white squares each; one row is crossed out before the line, and the last white square is framed in cyan."
 tags:
@@ -192,10 +192,10 @@ A rule in an instruction file is read in the middle of a task, next to the code,
 
 ### Worked example: one rule, three versions
 
-The first rule of our file shows how a rule matures. When #122 restored the file on 13 November 2026, the rule was absolute: "No comments anywhere: code, tests, scripts, configuration, CSS." The next day, #133 met the first exception the rule had not foreseen, generated files that a tool writes with its own comments, and the rule gained one sentence: "Only generated files (`src/routeTree.gen.ts`, `src/types/worker-configuration.d.ts`) are exempt." On 25 November the rule was relaxed to allow a comment that is really needed and points somewhere else, and #396 changed the rule, the lint rule and the content check in one pull request:
+The first rule of our file shows how a rule matures. When #122 restored the file on 13 November 2026, the rule was absolute: "No comments anywhere: code, tests, scripts, configuration, CSS." The next day, #133 met the first exception the rule had not foreseen, generated files that a tool writes with its own comments, and the rule gained one sentence: "Only generated files (`src/routeTree.gen.ts`, `src/types/worker-configuration.d.ts`) are exempt." On 25 November the rule was relaxed to allow a comment that is really needed and points somewhere else, and #396 changed the rule, the lint rule and the content check in one pull request. The exemption has since shrunk to the route tree, because the Worker’s types are now generated into `.cloudflare/types/`, which Git ignores:
 
 ```md title="AGENTS.md"
-1. No comment unless it is really needed, and then only one line that links to where the reason lives (an `https://` docs page, README, roadmap or upstream issue, or a `/docs/` path) after a few words, or the `# v4` version tag after an action pinned to a commit SHA; explanations, banners, TODOs and commented-out code go into the docs, the commit message or the pull request. Generated files (`src/routeTree.gen.ts`, `src/types/worker-configuration.d.ts`) are exempt.
+1. No comment unless it is really needed, and then only one line that links to where the reason lives (an `https://` docs page, README, roadmap or upstream issue, or a `/docs/` path) after a few words, or the `# v4` version tag after an action pinned to a commit SHA; explanations, banners, TODOs and commented-out code go into the docs, the commit message or the pull request. The generated `src/routeTree.gen.ts` is exempt.
 ```
 
 The text and the check changed together, so there was never a day when the file allowed what the check refused. The check allows at most <RepositoryFact name="linkCommentWords" /> words before the link, and the file says "a few words" rather than the number, because the number lives in the code.
@@ -234,7 +234,7 @@ Some changes are wrong in ways that pass every test: a migration that loses data
 GitHub’s analysis recommends three tiers of boundary, "Always", "Ask first" and "Never", and a real file needs all three. In ours, the rules without exceptions are the first tier, the human-review list is the second, and one sentence after the list is the third:
 
 ```md title="AGENTS.md"
-Never deploy, apply remote migrations or change secrets (`wrangler deploy`, `--remote`, `wrangler secret`); those are human steps.
+Never deploy, upload a version, apply remote migrations or change secrets (`cf deploy`, `cf workers versions create`, `cf d1 migrations apply` without `--local`, `cf workers secrets`, `--secrets-file`); those are human steps.
 ```
 
 Writing the list well takes four practices.

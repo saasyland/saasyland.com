@@ -6,7 +6,7 @@ metaDescription: "Barreras para agentes de IA: qué reglas van en la CI y cuále
 excerpt: "Una regla que un agente no puede incumplir vale más que una que solo se le pide. Esta guía muestra qué reglas van en comprobaciones y cuáles en instrucciones, cómo convertir una regla de estilo en una comprobación, qué rutas necesitan la segunda llave de una persona, cómo definir terminado como códigos de salida, lo que cuesta y lo que todavía se le escapa, con las comprobaciones, los incidentes y las cifras de CI que hay detrás de saasyland.com."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-10
+updated: 2026-12-13
 image: /images/blog/ai-coding-agent-guardrails.webp
 imageAlt: "Cuadrados grises atraviesan una barrera cian entre dos raíles y salen blancos, mientras un cuadrado tachado se queda detenido antes de la barrera."
 tags:
@@ -336,7 +336,7 @@ Algunos cambios son erróneos de formas que pasan todas las pruebas, porque el f
 | Dinero                                  | Un handler de webhooks erróneo es correcto hasta que llega el reintento, el reembolso o el contracargo       | `src/modules/license/license.webhooks.ts`, `src/modules/license/use-cases/`, `src/integrations/polar/`, `src/integrations/affonso/` |
 | Identidad y permisos                    | Un inicio de sesión que funciona no demuestra nada sobre la caducidad, la revocación o los roles             | `src/integrations/better-auth/`, con sus permisos en `auth.access.ts`, y `src/modules/lesson/lesson.access.ts`                      |
 | Contratos de los que dependen otros     | El software que tú no despliegas se rompe cuando cambian                                                     | `src/modules/license/license.api.ts` y `src/routes/api/cli.v1.*`, la API de licencias de la CLI                                     |
-| Secretos y configuración del despliegue | Registrar o publicar un secreto funciona perfectamente                                                       | `wrangler.jsonc`, `.env*` y todo lo que lee un secreto                                                                              |
+| Secretos y configuración del despliegue | Registrar o publicar un secreto funciona perfectamente                                                       | `cloudflare.config.ts`, `.env*` y todo lo que lee un secreto                                                                        |
 | Las propias barreras de protección      | Un agente que puede editar la comprobación puede pasarla                                                     | `.github/workflows/`                                                                                                                |
 
 Nuestro `AGENTS.md` enuncia la lista y da a cada entrada su motivo, lo que ayuda al agente y al siguiente lector:

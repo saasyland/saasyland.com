@@ -3,6 +3,8 @@ import { basename, join } from "node:path"
 
 import * as zod from "zod"
 
+import { CLIENT_DIR } from "../../scripts/build-output"
+
 import pagesBlog from "../../messages/en-US/pages.blog.json" with { type: "json" }
 import plPagesBlog from "../../messages/pl-PL/pages.blog.json" with { type: "json" }
 import { BLOG_AUTHOR, BLOG_AUTHORS } from "../../src/data/blog"
@@ -14,7 +16,6 @@ import { APP_URL } from "../../src/presentation/branding"
 import { ROUTES } from "../../src/routes"
 import { expect, test } from "../fixtures/test"
 
-const CLIENT_DIR = "dist/client"
 const AUTHOR = BLOG_AUTHOR.PIOTR_BOROWIECKI
 const { name, profiles } = BLOG_AUTHORS[AUTHOR]
 const AUTHOR_PAGE = blogAuthorPath(AUTHOR)

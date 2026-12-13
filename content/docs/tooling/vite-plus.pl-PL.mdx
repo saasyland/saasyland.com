@@ -7,23 +7,26 @@ metaDescription: "Vite+ łączy Vite, Vitest, oxlint i oxfmt w jednym poleceniu 
 
 Vite+ (`vite-plus`, polecenie `vp`) łączy Vite, Vitest, oxlint i oxfmt w jednym CLI, a `vite.config.ts` konfiguruje je wszystkie. `package.json` nadpisuje `vite` pakietem `@voidzero-dev/vite-plus-core` i przypina `vitest` do dokładnej wersji. `vite-plus` również jest przypięty do dokładnej wersji; aktualizuj wszystkie trzy naraz przez `vp migrate`, a nie `bun update`. Skrypty pakietu wywołują `vp`; poza nimi używaj globalnego CLI Vite+ lub `bunx vp`.
 
-| Polecenie         | Używane przez                                     |
-| ----------------- | ------------------------------------------------- |
-| `vp dev`          | `dev`                                             |
-| `vp build --mode` | `build:preview`, `build:production`, `build:test` |
-| `vp preview`      | `start`, `start:test`                             |
-| `vp test`         | `test` i skrypty Vitest `test:*`                  |
-| `vp lint`         | `lint`                                            |
-| `vp fmt`          | `format`, `format:check`                          |
-| `vp check`        | `check`, `check:fix`                              |
-| `vp staged`       | `check:pre-commit`                                |
-| `vp config`       | `prepare`, który instaluje hooki Gita             |
+| Polecenie         | Używane przez                                                                                        |
+| ----------------- | ---------------------------------------------------------------------------------------------------- |
+| `vp dev`          | `dev`                                                                                                |
+| `vp build --mode` | `build:preview`, `build:production`, `build:test`                                                    |
+| `vp preview`      | `start`, `start:test`                                                                                |
+| `vp test`         | `test` i skrypty Vitest `test:*`                                                                     |
+| `vp lint`         | `lint`                                                                                               |
+| `vp fmt`          | `format`, `format:check`                                                                             |
+| `vp check`        | `check`, `check:fix`                                                                                 |
+| `vp staged`       | `check:pre-commit`                                                                                   |
+| `vp config`       | `prepare`, który instaluje hooki Gita                                                                |
+| `vp exec`         | `typegen`, `db:generate`, `deploy:preview`, `deploy:production` i każdy skrypt, który uruchamia `cf` |
+
+Vite+ uruchamia serwer deweloperski i buduje stronę, a CLI `cf` od Cloudflare ją wdraża; taki podział pracy Cloudflare opisuje dla Vite+ na Cloudflare Workers: `vite.config.ts` bierze `defineConfig` z `vite-plus`, skrypty pakietu nadal uruchamiają TanStack Start przez `vp dev` i `vp build`, `vp build` zapisuje Build Output w `.cloudflare/output/v1/`, a `cf deploy --prebuilt` przesyła ten wynik bez ponownego budowania. `cf` działa na Node, który wskazuje shebang jego pliku wykonywalnego, więc skrypty wywołują go jako `vp exec cf`, w wersji zablokowanej w `bun.lock`.
 
 ## Konfiguracja
 
 `vite.config.ts` wymienia swoje wtyczki w `VITE_PLUGINS` i ładuje je leniwie, a każdy wpis importuje swój pakiet dopiero wewnątrz `load`; wtyczki dostawcy pochodzą z `src/integrations/<vendor>/<vendor>.vite.ts` (zobacz [Co uruchamiają Worker i build](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)). W Vitest ładują się tylko wpisy oznaczone `vitest`, czyli `contentIndexes()`, `repositoryFacts()` i `@vitejs/plugin-react`; poza testami zestaw wtyczek wygląda tak:
 
-- `@cloudflare/vite-plugin`: uruchamia Workera w środowisku SSR i utrwala stan lokalny (w `.wrangler/test` dla trybu `test`, w pozostałych przypadkach w `.wrangler/state`) z `remoteBindings: false`, więc ani serwer deweloperski, ani build żadnego środowiska nie łączy się ze zdalnym bindingiem.
+- `@cloudflare/vite-plugin`: uruchamia w środowisku SSR Workera, którego `cloudflare.config.ts` deklaruje dla danego trybu, generuje z tego pliku `.cloudflare/types/index.d.ts`, zapisuje build jako Build Output w `.cloudflare/output/v1/` i utrwala stan lokalny (w `.cloudflare/test-state` dla trybu `test`, w pozostałych przypadkach w `.cloudflare/state`) z `remoteBindings: false`, więc ani serwer deweloperski, ani build żadnego trybu nie łączy się ze zdalnym bindingiem.
 - `fumadocs-mdx`: kompiluje MDX dokumentacji, bloga i starszych stron listy zmian.
 - `saasyland:fumadocs-bundled`: zostawia `fumadocs-core` i `@fumadocs/base-ui` w bundlu serwera (`resolve.noExternal`). Ta wtyczka i `fumadocs-mdx` pochodzą z `fumadocsVitePlugins` (`src/integrations/fumadocs/fumadocs.vite.ts`).
 - `contentIndexes` (`scripts/content-indexes.ts`): udostępnia `virtual:content-indexes` i `virtual:docs-search`, czyli indeksy dokumentacji, bloga i wyszukiwania, które `fumadocs.indexes.ts` buduje z `content/docs` i `content/blog`; zobacz [Fumadocs](/docs/integrations/fumadocs#content-indexes).

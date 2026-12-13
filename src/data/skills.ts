@@ -11,7 +11,7 @@ export const SKILL_SOURCES = {
   "TanStack/table": { group: "tanstack/table", packages: ["@tanstack/react-table"] },
   "anthropics/skills": { group: "anthropic", packages: [] },
   "better-auth/skills": { group: "better-auth", packages: ["better-auth"] },
-  "cloudflare/skills": { group: "cloudflare", packages: ["@cloudflare/vite-plugin", "wrangler"] },
+  "cloudflare/skills": { group: "cloudflare", packages: ["@cloudflare/vite-plugin", "cf"] },
   "coreyhaines31/marketingskills": { group: "coreyhaines31", packages: [] },
   "mattpocock/skills": { group: "matt-pocock", packages: [] },
   "pbakaus/impeccable": { group: "impeccable", packages: [] },

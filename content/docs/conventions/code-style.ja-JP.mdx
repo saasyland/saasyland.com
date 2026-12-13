@@ -77,7 +77,7 @@ const UNINSTALLED_POLAR_SDK_OPTIONAL_PEERS = [/^@opentelemetry\//u, "ioredis"]
 - `code-style/no-comments` は、`scripts/code-style-lint-plugin.ts` にあるリポジトリの oxlint プラグインのルールで、リンターが読むファイルにあるリンクのコメント以外のすべてのコメントを、エディターと `vp check` で報告します。
 - `bun run check:comments` は、`bun run check` と pre-commit フックの中で、リンターより前に `scripts/check-comments.ts` を実行します。Git が追跡している、または追加しようとしているすべての TypeScript、JavaScript、CSS、YAML ファイルを、コードは oxc で、スタイルは PostCSS で、YAML は `yaml` パッケージでパースするので、URL や正規表現の中の `//`、CSS の glob の中の `/*`、YAML の文字列の中の `#` はコメントとみなされません。リンターが読めないものも読みます。`e2e`、`remotion`、宣言ファイル、スタイルシート、ワークフロー、そして `/* oxlint-disable */` コメントです。このコメントには、どのルールが見るよりも先にリンターが従ってしまいます。
 
-対象外となるのは、`.gitattributes` が `linguist-generated` と指定しているファイル（そのうちコードは `src/routeTree.gen.ts` と `src/types/worker-configuration.d.ts`）と、JavaScript の文法がコメントとして数えないスクリプトの `#!` 行です。コンパイラーがどこでも必要とする型は、Vitest のグローバルと同じように `tsconfig.json` の `types` に入れ、`/// <reference>` コメントには決して書きません。
+対象外となるのは、`.gitattributes` が `linguist-generated` と指定しているファイル（そのうちコードは `src/routeTree.gen.ts`）と、JavaScript の文法がコメントとして数えないスクリプトの `#!` 行です。コンパイラーがどこでも必要とする型は、Vitest のグローバルと同じように `tsconfig.json` の `types` に入れ、`/// <reference>` コメントには決して書きません。
 
 ## 抜け道を使わない [#no-escape-hatches]
 

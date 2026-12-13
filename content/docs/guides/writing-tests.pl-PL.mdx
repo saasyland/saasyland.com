@@ -103,7 +103,7 @@ Testy komponentów renderują z prawdziwymi komunikatami z `messages/en-US`, moc
 
 ## Testy w przeglądarce
 
-Pliki testów Playwrighta leżą w `e2e/specs`, obiekty stron w `e2e/pages`, a fixtures w `e2e/fixtures`. Testy działają na zbudowanej aplikacji testowej z lokalnymi D1, KV i R2 w `.wrangler/test` oraz z kontami z `e2e/data/accounts.ts`. Lokalnie Playwright sam wykonuje migracje, wypełnia bazę danymi początkowymi, buduje i uruchamia tę aplikację.
+Pliki testów Playwrighta leżą w `e2e/specs`, obiekty stron w `e2e/pages`, a fixtures w `e2e/fixtures`. Testy działają na zbudowanej aplikacji testowej z lokalnymi D1, KV i R2 w `.cloudflare/test-state` oraz z kontami z `e2e/data/accounts.ts`. Lokalnie Playwright sam wykonuje migracje, wypełnia bazę danymi początkowymi, buduje i uruchamia tę aplikację.
 
 ```sh
 bun run test:e2e:install

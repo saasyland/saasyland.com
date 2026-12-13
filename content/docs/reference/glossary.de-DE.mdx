@@ -12,6 +12,7 @@ metaTitle: "Glossar der Begriffe in der Dokumentation"
 - **Layout-Route:** eine Route, die ein `Outlet` für ihre Kindrouten rendert und gemeinsame `NAMESPACES` deklariert, zum Beispiel `admin.tsx`.
 - **Locale-Präfix:** das Pfadsegment `/<locale>` für jede Locale außer en-US, zum Beispiel `/pl-PL`.
 - **Middleware:** eine Funktion, die vor dem Handler einer Serverfunktion läuft: `withRequest`, `authorized` oder `withRateLimit`.
+- **Modus:** einer der Modi `development`, `test`, `preview` oder `production`, den Vite mit `--mode` erhält; `cloudflare.config.ts` gibt für jeden einen Worker mit eigenen Bindings und Secrets zurück.
 - **Modul:** ein Ordner in `src/modules`, der genau eine Datenbanktabelle und ihre Use-Cases besitzt.
 - **Mutation-Optionen:** das `mutationOptions`-Objekt, das neben einer Serverfunktion exportiert wird, die Daten ändert.
 - **Namespace:** eine Übersetzungsdatei, deren Dateiname zugleich ihr Name ist, zum Beispiel `pages.admin.users`.
@@ -21,7 +22,6 @@ metaTitle: "Glossar der Begriffe in der Dokumentation"
 - **Seitenroute:** eine Route, die eine Seite rendert und genau einen `NAMESPACE` deklariert.
 - **Serverfunktion:** eine typisierte RPC-Operation, die mit `createServerFn` erstellt wird und immer auf dem Server läuft.
 - **Use-Case:** eine Operation auf der Tabelle eines Moduls, abgelegt in `use-cases/<verb>-<noun>.ts`.
-- **Wrangler-Umgebung:** eine der Umgebungen `development`, `preview`, `production` oder `test` in `wrangler.jsonc`, jede mit eigenen Bindings und Secrets.
 
 ## Verwandte Seiten
 

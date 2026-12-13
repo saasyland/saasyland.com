@@ -6,7 +6,7 @@ metaDescription: "Como rodar vários agentes de IA em paralelo no mesmo reposit�
 excerpt: "Cinco agentes em um repositório não são cinco vezes um agente. São uma equipe sem conversa de corredor, que divide uma máquina, uma branch principal e um host de preview. Este guia transforma 145 pull requests mesclados, e os incidentes entre eles, em regras que qualquer equipe pode aplicar já na segunda-feira."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-10
+updated: 2026-12-13
 image: /images/blog/running-ai-coding-agents-in-parallel.webp
 imageAlt: "Quatro fileiras de quadrados cinza convergem, por um único quadrado ciano, em uma só fileira de quadrados brancos, e um quadrado riscado fica para trás."
 tags:
@@ -179,7 +179,7 @@ As portas tinham uma segunda restrição, que as transformou em uma fila. O buil
 
 A lição geral: **o seu isolamento é limitado pelo recurso compartilhado mais escasso**, e muitas vezes ele é uma constante em um arquivo de configuração que você escreveu para um único desenvolvedor. Procure listas de origens permitidas, URLs de callback fixas, URIs de redirecionamento do OAuth, portas fixas em scripts e contêineres únicos com nome fixo. Ou torne-os por worktree, ou trate-os como um pool com lock.
 
-Os bancos de dados são a parte fácil, se você colocar o estado local dentro da worktree. O nosso banco D1 local de testes fica em `.wrangler/test` dentro de cada worktree, e `bun run db:reset:test` o recria e o popula com o seed ali mesmo, então cada worktree tem o seu próprio banco de dados de graça. O modo de falha a evitar é um banco de dados em um local compartilhado, como um único contêiner Docker ou um único arquivo no seu diretório home, que cada branch migra e popula, uma depois da outra. Se o seu stack precisa de um servidor de banco de dados, dê a cada worktree o seu próprio nome de banco, derivado da branch, e apague-o quando a worktree for removida.
+Os bancos de dados são a parte fácil, se você colocar o estado local dentro da worktree. O nosso banco D1 local de testes fica em `.cloudflare/test-state` dentro de cada worktree, e `bun run db:reset:test` o recria e o popula com o seed ali mesmo, então cada worktree tem o seu próprio banco de dados de graça. O modo de falha a evitar é um banco de dados em um local compartilhado, como um único contêiner Docker ou um único arquivo no seu diretório home, que cada branch migra e popula, uma depois da outra. Se o seu stack precisa de um servidor de banco de dados, dê a cada worktree o seu próprio nome de banco, derivado da branch, e apague-o quando a worktree for removida.
 
 ### Processos: pare só o que você iniciou
 
@@ -327,13 +327,13 @@ Pense nas permissões em quatro camadas, da mais fraca para a mais forte. Cada u
 
 Para os nossos agentes, o resultado é este:
 
-| Os agentes podem                                                 | Os agentes não podem                                                           | Só com a aprovação explícita de um mantenedor                             |
-| ---------------------------------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
-| Criar worktrees e branches a partir de `origin/main`             | Fazer push para `main` ou dar force-push em qualquer branch que não seja deles | Alterar migrações, que são aplicadas em produção e irreversíveis          |
-| Fazer commit, enviar a sua branch e abrir pull requests          | Usar `--no-verify` ou desativar uma regra de lint para passar nela             | Alterar pagamentos, licenças, autenticação ou declarações de permissão    |
-| Dar force-push com lease na branch do seu próprio pull request   | Matar um processo que não iniciaram                                            | Alterar workflows, a configuração do Wrangler, arquivos `.env` ou secrets |
-| Rodar todas as verificações locais, builds e suítes de navegador | Apagar qualquer coisa fora da sua worktree e da sua pasta temporária           | Fazer deploy, aplicar migrações remotas ou publicar um pacote             |
-| Colocar um pull request verde na fila de merge                   | Fazer merge de um pull request à mão, por fora da fila de merge                | Reescrever o histórico de uma branch com releases publicadas              |
+| Os agentes podem                                                 | Os agentes não podem                                                           | Só com a aprovação explícita de um mantenedor                           |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| Criar worktrees e branches a partir de `origin/main`             | Fazer push para `main` ou dar force-push em qualquer branch que não seja deles | Alterar migrações, que são aplicadas em produção e irreversíveis        |
+| Fazer commit, enviar a sua branch e abrir pull requests          | Usar `--no-verify` ou desativar uma regra de lint para passar nela             | Alterar pagamentos, licenças, autenticação ou declarações de permissão  |
+| Dar force-push com lease na branch do seu próprio pull request   | Matar um processo que não iniciaram                                            | Alterar workflows, o `cloudflare.config.ts`, arquivos `.env` ou secrets |
+| Rodar todas as verificações locais, builds e suítes de navegador | Apagar qualquer coisa fora da sua worktree e da sua pasta temporária           | Fazer deploy, aplicar migrações remotas ou publicar um pacote           |
+| Colocar um pull request verde na fila de merge                   | Fazer merge de um pull request à mão, por fora da fila de merge                | Reescrever o histórico de uma branch com releases publicadas            |
 
 Duas dessas linhas vieram de incidentes que nunca chegaram ao GitHub, e vale a pena contá-los.
 
@@ -485,7 +485,7 @@ Na execução do #273, o job de build fez o checkout do repositório às 16:40 U
 O #277 substituiu o script e a verificação do preview compartilhado de uma vez.
 
 - **A fila de merge.** Os pull requests agora chegam à `main` só pela fila de merge do GitHub, configurada para fazer squash, exigir que toda entrada passe, fazer o build de até cinco entradas ao mesmo tempo, fazer o merge de uma a cinco juntas e esperar no máximo cinco minutos para formar um grupo. Para cada entrada, o GitHub grava o seu commit squash em uma branch sobre a `main` e sobre as entradas à frente dela, roda ali as verificações obrigatórias e move a `main` para o commit que testou. Um pull request que falha sai da fila, e os que estão atrás dele são testados de novo sem ele. Essa é a verificação de que o #220 e o #221 precisavam: nada chega à `main` sem passar sobre tudo o que está à frente.
-- **Um upload do Worker em vez de um deploy.** Uma verificação obrigatória, `Worker upload / Upload preview`, faz o build do Worker de preview como um deploy faz e roda `wrangler versions upload --preview-alias pr-<number>`. A Cloudflare verifica o tamanho, o tempo de inicialização, os bindings e os secrets obrigatórios como faz em um deploy, mas a versão não é implantada: `preview.saasyland.com` continua com o que estava servindo, nenhuma migração roda, e os uploads de pull requests diferentes rodam lado a lado. Os pull requests prontos não compartilham mais nada.
+- **Um upload do Worker em vez de um deploy.** Uma verificação obrigatória, `Worker upload / Upload preview`, faz o build do Worker de preview como um deploy faz e o envia como uma nova versão com o alias de preview `pr-<number>`. A Cloudflare verifica o tamanho, o tempo de inicialização, os bindings e os secrets obrigatórios como faz em um deploy, mas a versão não é implantada: `preview.saasyland.com` continua com o que estava servindo, nenhuma migração roda, e os uploads de pull requests diferentes rodam lado a lado. Os pull requests prontos não compartilham mais nada.
 - **Um deploy que confia na fila.** Em um push para a `main`, um primeiro job lê as verificações que a `main` exige e procura uma execução bem-sucedida de cada uma no commit enviado. Um commit que a fila testou vai direto para o preview compartilhado, que agora roda a `main`, e depois para a produção; um commit que pulou a fila roda antes todas as verificações.
 - **Um comando para o merge.** `bun scripts/enqueue-pr.ts <number>` verifica o título, dá a ele o emoji que o commit squash mantém e ativa o auto-merge, que coloca o pull request na fila assim que as verificações dele passam.
 - **Uma definição de pronto local mais curta.** A CI agora roda a suíte de navegador inteira duas vezes para cada pull request, no pull request e na fila, em runners que mais ninguém usa. Por isso os agentes rodam `check`, `test:coverage`, `build:test` e as specs que a mudança deles toca, na sua própria porta, em vez da suíte inteira em um laptop que dividem com outros agentes.

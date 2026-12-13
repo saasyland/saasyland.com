@@ -6,7 +6,7 @@ metaDescription: "Cloudflare Workers と D1、KV、R2 で SaaS を動かす方�
 excerpt: "Workers、D1、KV、R2 は、その形に合わせて作れば本物の SaaS を動かせます。一度に 1 つのクエリにしか応答しない SQLite データベース、結果整合性のキャッシュ、エグレス料金のないバケット、そしてコールドリクエストのたびに読み込まれなければならないスクリプトです。このガイドでは、その形を実際に適用できるルールに落とし込み、一つひとつを saasyland.com の本番コードと照らし合わせます。実際に起きたインシデント、計測値、現在の価格でのコストも示します。"
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-12
+updated: 2026-12-13
 image: /images/blog/saas-on-cloudflare-workers-d1-kv-r2.webp
 imageAlt: "1 つのシアンの正方形から、長さの異なる 3 列の正方形が枝分かれしています。"
 tags:
@@ -37,7 +37,7 @@ faq:
       Worker を通すか署名付き URL を使い、公開バケットからは決して配信しません。saasyland.com は、視聴者がそのレッスンを視聴できることを確認してから、有効期限と HMAC でパスに署名します。Worker はその署名を検証し、Range リクエストに応答し、ファイル全体を各データセンターの Workers のキャッシュに保持します。Worker を経由しない代わりの方法が R2 の署名付き URL で、有効期間は最大 7 日、使えるのは S3 API のドメインだけです。
   - question: デプロイ時に D1 のマイグレーションはどのように適用されますか？
     answer: >-
-      新しいコードが公開される前に適用されます。デプロイは、drizzle-kit が生成した SQL ファイルを wrangler d1 migrations apply で適用し、このコマンドは適用した各マイグレーションを d1_migrations テーブルに記録します。Worker をデプロイするのはその後です。短い間、以前の Worker が新しいスキーマに対して動くため、どのマイグレーションも、その前にデプロイされたコードで動作する必要があります。
+      新しいコードが公開される前に適用されます。デプロイは、drizzle-kit が生成した SQL ファイルを cf d1 migrations apply で適用し、このコマンドは適用した各マイグレーションを d1_migrations テーブルに記録します。Worker をデプロイするのはその後です。短い間、以前の Worker が新しいスキーマに対して動くため、どのマイグレーションも、その前にデプロイされたコードで動作する必要があります。
   - question: D1 のマイグレーションで、外部キーを持つテーブルを作り直せますか？
     answer: >-
       できますが、外部キーを無効にする方法ではできません。D1 はすべてのクエリとマイグレーションで外部キーを強制し、各クエリは暗黙のトランザクションの中で実行されるため、よく使われる PRAGMA foreign_keys による切り替えは役に立ちません。D1 のドキュメントは、トランザクションの終了時に制約を確認する PRAGMA defer_foreign_keys と、事前に違反を見つける PRAGMA foreign_key_check を案内しています。
@@ -110,7 +110,7 @@ saasyland.com は最初の種類のプロダクトです。ほどほどのリレ
 
 ### 実例：saasyland.com のバインディング
 
-saasyland.com は、`wrangler.jsonc` で宣言した次のバインディングでこの表に従っています。
+saasyland.com は、`cloudflare.config.ts` で宣言した次のバインディングでこの表に従っています。
 
 | バインディング | プロダクト               | 保持するもの                                                                                                    | コード内の場所                                                                       |
 | -------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
@@ -140,9 +140,9 @@ Worker の設定ファイルはシステム全体の地図であり、コード�
 - **異なるものを 1 つの鍵で署名しない。** R2 のセクションで示すように、1 つのシークレットから用途ごとに鍵を導出すれば、ある種類のファイルの署名を別の種類に流用されることはありません。
 - **手で入力した ID が正しいことを当てにしない。** デプロイが見ている値と比較してください。
 
-### 実例：4 つの環境と 2 つのデプロイ前チェック
+### 実例：4 つのモードと 2 つのチェック
 
-`wrangler.jsonc` は、同じバインディングを持つ環境を定義しています。`production`、`preview`、`bun run dev` のために専用のローカルの D1 データベース、KV 名前空間、バケットをバインドする `development`、そしてブラウザーテストのスイートのために `.wrangler/test` 配下にローカルの D1 データベース、KV 名前空間、バケットを置く `test` です。各環境は必要なシークレットを列挙しています。どのデプロイの前にも、`scripts/verify-bindings.ts` は、環境にバインディングが欠けている場合、D1 や KV の ID がプレースホルダーのままの場合、本番環境がデータベース、名前空間、バケットをプレビューと共有している場合に失敗し、`scripts/prepare-deploy-secrets.ts` は、必要なシークレットが欠けている、空である、またはプレースホルダーである場合に、値を表示せずにキーの名前を挙げて失敗します。
+`cloudflare.config.ts` は、ビルドモードごとに、同じバインディングを持つ Worker を 1 つずつ返します。`production`、`preview`、`bun run dev` のために専用のローカルの D1 データベース、KV 名前空間、バケットをバインドする `development`、そしてブラウザーテストのスイートのために `.cloudflare/test-state` 配下にローカルの D1 データベース、KV 名前空間、バケットを置く `test` です。各モードは必要なシークレットを `bindings.secret()` で宣言しています。テストを実行するたびに、`src/__test__/cloudflare-config.test.ts` は、モードにバインディングが欠けている場合、プレビューや本番環境がリソースに名前を付けていない場合、本番環境がデータベース、名前空間、バケットをプレビューと共有している場合に失敗します。デプロイの前には、`scripts/prepare-deploy-secrets.ts` が、宣言されたシークレットが欠けている、空である、またはプレースホルダーである場合に、値を表示せずにキーの名前を挙げて失敗します。
 
 2 つ目のチェックは、[#223](https://github.com/saasyland/saasyland.com/pull/223) に記録した実際のミスから生まれました。本番のシークレットファイルに Google OAuth のクライアント ID として `[UPDATE]` が残ったままで、当時のチェックは空の値しか拒否しなかったためデプロイがそれをアップロードし、Google ログインが `invalid_client` で失敗しました。修正は 2 層で行いました。ローカルからのデプロイのたびに各プロバイダーでログインを開始し、送られる先の URL を検証する稼働中のサイトのチェックと、ビルドが始まる前のプレースホルダーの値の拒否です。どちらの層も単独でこのミスを見つけられたはずで、2 つ合わせれば二重に見つけられます。
 
@@ -162,16 +162,11 @@ Workers では、静的アセットへのリクエストは無料で無制限で
 
 saasyland.com では、アセットストアにあるファイルにはすべてアセットストアが応答し、すべてのページを含むそれ以外のすべてで Worker を実行しています。
 
-```jsonc title="wrangler.jsonc"
-  "assets": {
-    "directory": "./public",
-    "binding": "ASSETS",
-    "html_handling": "none",
-    "run_worker_first": ["/*.html"],
-  },
+```ts title="cloudflare.config.ts"
+    assets: { htmlHandling: "none", runWorkerFirst: ["/*.html"] },
 ```
 
-`html_handling` を `none` にすると、アセットストアはファイルをそのファイル自身の名前でしか配信しません。プリレンダリング済みのページは `<path>/index.html` として保存されるため、ページのアドレスはどのファイルにも一致せず、Worker に届きます。存在しないファイルへのリクエストも同様です。ファイルが長期間キャッシュされるパスを、`!/assets/*` のような否定ルールで除外しないでください。否定ルールの対象となるリクエストには、ファイルが存在しない場合も含めて Cloudflare 自身が、`_headers` がそのパスに付けるヘッダーとともに応答します。そして、デプロイがまだ行き渡っていない間に新しいスクリプトを要求したブラウザーは、その `404` を、スクリプトを保持するはずだった期間と同じだけ保持します。
+`htmlHandling` を `none` にすると、アセットストアはファイルをそのファイル自身の名前でしか配信しません。プリレンダリング済みのページは `<path>/index.html` として保存されるため、ページのアドレスはどのファイルにも一致せず、Worker に届きます。存在しないファイルへのリクエストも同様です。ファイルが長期間キャッシュされるパスを、`!/assets/*` のような否定ルールで除外しないでください。否定ルールの対象となるリクエストには、ファイルが存在しない場合も含めて Cloudflare 自身が、`_headers` がそのパスに付けるヘッダーとともに応答します。そして、デプロイがまだ行き渡っていない間に新しいスクリプトを要求したブラウザーは、その `404` を、スクリプトを保持するはずだった期間と同じだけ保持します。
 
 そのうえで、`src/server.ts` はリクエストを次の順に処理します。
 
@@ -409,7 +404,7 @@ Workers では、デプロイはコードについてはアトミックですが
 - **マイグレーションはスキーマから生成し、SQL をレビューし、両方を一緒にコミットする。** マイグレーションは本番環境に対して一度だけ実行されるコードです。コードと同じように読んでください。
 - **マイグレーションは、それを使うコードをデプロイする前に**、同じパイプラインの中で適用します。そうすれば、リリースが自分より古いスキーマに対して動くことはありません。
 - **拡張してから縮小する。** あるリリースで NULL を許容するカラム、テーブル、インデックスを追加し、それを読み書きするコードをリリースし、古い形は後のリリースで削除します。名前の変更は、複数のリリースにわたる追加、バックフィル、切り替え、削除です。
-- **実行済みのマイグレーションは決して編集しない。** Wrangler は適用したファイルを記録しており、変更したファイルを再び実行することはありません。代わりに新しいマイグレーションを書いてください。
+- **実行済みのマイグレーションは決して編集しない。** `cf d1 migrations apply` は、以前の Wrangler と同じく、適用したファイルを名前で記録しており、変更したファイルを再び実行することはありません。代わりに新しいマイグレーションを書いてください。
 - **バックフィルは小分けにする。** 30 秒というクエリの上限と単一のスレッドのどちらを考えても、1 回の大きな更新より多数の小さな更新のほうが適しています。
 - **テーブルを作り直すときは外部キーに注意する。** SQLite は、カラムの定義の一部を、新しいテーブルを作成して行をコピーし、入れ替えることで変更します。D1 によれば、「D1 はデフォルトで、すべてのクエリとマイグレーションにおいて外部キー制約が有効であることを強制する」うえ、各クエリは暗黙のトランザクションの中で実行されるため、外部キーを無効にしても役に立ちません。D1 のドキュメントは、トランザクションの終了時に制約を確認する `PRAGMA defer_foreign_keys = on` と、事前に違反を見つける `PRAGMA foreign_key_check` を案内しています。テーブルを作り直すマイグレーションが生成されたら、この点を念頭に置いて読んでください。
 - **CI ですべてのマイグレーションを空のデータベースからテストする。** そうすれば、自分のマシンでしか動かないマイグレーションは、本番環境に届く前に失敗します。
@@ -417,13 +412,23 @@ Workers では、デプロイはコードについてはアトミックですが
 
 ### 実例：パイプラインと追加のみの変更
 
-saasyland.com では、スキーマはテーブルのモジュールにあります。`bun run db:generate` はスキーマの変更を `src/integrations/drizzle-orm/migrations/` 内のタイムスタンプで始まる SQL ファイルに変換し、このファイルは変更と一緒にコミットされます。Vitest は、統合テストを実行する前に、すべてのマイグレーションをインメモリの SQLite データベースに適用します。Wrangler はそれらを D1 に適用し、適用した各ファイルを `d1_migrations` テーブルに記録するので、デプロイは新しいものだけを実行します。
+saasyland.com では、スキーマはテーブルのモジュールにあります。`bun run db:generate` はスキーマの変更を `src/integrations/drizzle-orm/migrations/` 内のタイムスタンプで始まる SQL ファイルに変換し、このファイルは変更と一緒にコミットされます。Vitest は、統合テストを実行する前に、すべてのマイグレーションをインメモリの SQLite データベースに適用します。`cf d1 migrations apply` はそれらを D1 に適用し、適用した各ファイルを `d1_migrations` テーブルに記録するので、デプロイは新しいものだけを実行します。`bun run db:migrate:production` は `scripts/d1-migrations.ts` を実行し、このスクリプトが、`cloudflare.config.ts` がそのモードに割り当てたデータベース ID をコマンドに渡します。
 
-```json title="package.json"
-    "db:migrate:production": "vp exec wrangler d1 migrations apply DB --env production --remote",
+```ts title="scripts/d1-migrations.ts"
+export const migrationsArguments = (command: string, mode: string): string[] => [
+  "exec",
+  "cf",
+  "d1",
+  "migrations",
+  command,
+  databaseId(mode),
+  "--dir",
+  DRIZZLE_PROJECT.out,
+  ...localStateArguments(mode),
+]
 ```
 
-プルリクエストはプレビューの Worker の新しいバージョンをデプロイせずにアップロードし、Cloudflare はそれをデプロイと同じように検査します。`main` へのマージは共有のプレビューを、続いて本番環境をデプロイします。どちらのデプロイも同じ手順を実行します。バインディングを確認し、ビルドし、その環境のマイグレーションを適用してから、`wrangler deploy` を実行します。データベースが先に変わるので、短い間、まだ稼働している Worker が新しいスキーマに対して動きます。ライセンスの配信記録を追加したマイグレーションは、これに耐えられる種類の変更を示しています。以前のリリースが単に無視する、NULL を許容する 3 つのカラムです。冒頭は次のとおりです。
+プルリクエストはプレビューの Worker の新しいバージョンをデプロイせずにアップロードし、Cloudflare はそれをデプロイと同じように検査します。`main` へのマージは共有のプレビューを、続いて本番環境をデプロイします。どちらのデプロイも、テストに通った後は同じ手順を実行します。ビルドし、そのモードのマイグレーションを適用してから、`cf deploy --prebuilt` を実行します。データベースが先に変わるので、短い間、まだ稼働している Worker が新しいスキーマに対して動きます。ライセンスの配信記録を追加したマイグレーションは、これに耐えられる種類の変更を示しています。以前のリリースが単に無視する、NULL を許容する 3 つのカラムです。冒頭は次のとおりです。
 
 ```sql title="src/integrations/drizzle-orm/migrations/20261116195637_great_blazing_skull.sql"
 ALTER TABLE `license` ADD `activated_at` integer;--> statement-breakpoint
@@ -508,7 +513,7 @@ R2 は大きなオブジェクトをエグレス料金なしで保存するの�
 
 ### 実例：コースの動画と CLI のバンドル
 
-saasyland.com は、コースの動画とカバー画像、レッスンの資料を `MEDIA` に、CLI のテンプレートバンドルを `BUNDLES` に置いており、どちらも非公開です。管理者がレッスンの録画をレッスンエディターにドロップすると、ブラウザーはそれを Worker 経由で R2 のマルチパートアップロードに <RepositoryFact name="videoUploadPartMegabytes" /> MB ずつのパートとして送り、各パートはセッションに照らして確認されます。アップロードの後、FFmpeg を備えたマシンがそれをアダプティブ HLS にエンコードします。最大 <RepositoryFact name="videoTopRendition" /> のレンディション、<RepositoryFact name="videoSegmentSeconds" unit="second" />のセグメント、ポスター、シークプレビュー用のストーリーボード、言語ごとの字幕を作り、ストリームを Wrangler でアップロードします。D1 のレッスンは `video` テーブルの行を指し、動画がプレースホルダーとしてマークされたレッスンは、再生される代わりに収録中として表示されます。
+saasyland.com は、コースの動画とカバー画像、レッスンの資料を `MEDIA` に、CLI のテンプレートバンドルを `BUNDLES` に置いており、どちらも非公開です。管理者がレッスンの録画をレッスンエディターにドロップすると、ブラウザーはそれを Worker 経由で R2 のマルチパートアップロードに <RepositoryFact name="videoUploadPartMegabytes" /> MB ずつのパートとして送り、各パートはセッションに照らして確認されます。アップロードの後、FFmpeg を備えたマシンがそれをアダプティブ HLS にエンコードします。最大 <RepositoryFact name="videoTopRendition" /> のレンディション、<RepositoryFact name="videoSegmentSeconds" unit="second" />のセグメント、ポスター、シークプレビュー用のストーリーボード、言語ごとの字幕を作り、ストリームを Cloudflare の `cf` CLI でアップロードします。D1 のレッスンは `video` テーブルの行を指し、動画がプレースホルダーとしてマークされたレッスンは、再生される代わりに収録中として表示されます。
 
 訪問者がレッスンを開くと、`getLessonPlayback` が D1 からレッスンを読み込み、`hasLessonAccess` でこの視聴者がそれを視聴できることを確認し、そのうえで初めてパスに署名します。
 
@@ -570,9 +575,9 @@ export const consumeRateLimit = async (input: RateLimitInput): Promise<RateLimit
 
 ## デプロイ、検証、監視
 
-Workers でのデプロイは数秒で終わるので、その前後の手順を省きたくなります。以下の各手順は、saasyland.com 自身のデプロイで実行されています。
+Workers でのデプロイは数秒で終わるので、その前後の手順を省きたくなります。以下の各手順は、saasyland.com 自身のデプロイを守っています。
 
-1. ビルドの前に**設定とシークレットを確認する**：バインディングがそろっていること、プレースホルダーの ID がないこと、本番環境がプレビューとリソースを共有していないこと、必要なシークレットがすべて設定されていること。
+1. ビルドの前に**設定とシークレットを確認する**：バインディングがそろっていること、デプロイするすべてのリソースに名前が付いていること、本番環境がプレビューとリソースを共有していないこと、必要なシークレットがすべて設定されていること。
 2. **ビルドし、ビルドを確認する：** コールドパスの予算、Worker のファイル数とサイズの上限、プリレンダリングすべきページがすべてプリレンダリングされていること、サーバー専用のコードがブラウザーに届いていないこと。
 3. **対象のデータベースをマイグレーションする。**
 4. **デプロイする。**
@@ -587,10 +592,10 @@ Workers でのデプロイは数秒で終わるので、その前後の手順を
 ローカルからの本番デプロイは、パイプライン全体を 1 つのスクリプトにつなげ、最初に失敗した手順で止まります。
 
 ```json title="package.json"
-    "deploy:production": "bun scripts/verify-bindings.ts production && bun scripts/prepare-deploy-secrets.ts production && bun scripts/run-deploy-checks.ts production && bun run build:production && bun run db:migrate:production && env -u CLOUDFLARE_ENV vp exec wrangler deploy --config dist/server/wrangler.json --secrets-file .wrangler/secrets.production.json && bun scripts/verify-deployment.ts production",
+    "deploy:production": "bun scripts/prepare-deploy-secrets.ts production && bun scripts/run-deploy-checks.ts production && bun run build:production && bun run db:migrate:production && vp exec cf deploy --prebuilt --no-provision --secrets-file .cloudflare/secrets.production.json && bun scripts/verify-deployment.ts production",
 ```
 
-1 つのトレードオフは意図的なものです。`wrangler.jsonc` は `upload_source_maps` を `false` にしています。かつて Worker とソースマップを合わせると、Cloudflare が 1 回のアップロードで受け付けるサイズを超えたからです。本番環境のスタックトレースはバンドルされたコードを指しており、Worker が小さくなった後も、ソースマップはまだ有効に戻していません。
+1 つのトレードオフは意図的なものです。`vite.config.ts` は Worker をソースマップなしでビルドします（`environments.ssr.build.sourcemap: false`）。かつて Worker とソースマップを合わせると、Cloudflare が 1 回のアップロードで受け付けるサイズを超えたからです。本番環境のスタックトレースはバンドルされたコードを指しており、Worker が小さくなった後も、ソースマップはまだ有効に戻していません。
 
 ## 重要な上限
 

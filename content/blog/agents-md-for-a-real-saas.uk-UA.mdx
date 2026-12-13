@@ -6,7 +6,7 @@ metaDescription: "Які файли читають Claude Code, Codex, Copilot �
 excerpt: "Файл інструкцій — єдиний текст, який читає кожна сесія агента. Цей посібник починає з того, який файл читає кожен агент для програмування, а далі пояснює, що класти в нього, а що переносити в перевірки, як писати правила, яких агент дотримується, як визначити готовність, яким шляхам потрібна людина і як тримати файл коротким і правдивим, з історією нашого власного AGENTS.md і шаблоном, який можна скопіювати."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-10
+updated: 2026-12-13
 image: /images/blog/agents-md-for-a-real-saas.webp
 imageAlt: "П’ять рядів сірих квадратів різної довжини, наче рядки короткого файлу, перетинають бірюзову лінію й перетворюються кожен на два білі квадрати; один ряд перекреслено перед лінією, а останній білий квадрат обрамлено бірюзовим."
 tags:
@@ -198,10 +198,10 @@ _Остання перевірка: 1 грудня 2026 року. Те, що р�
 
 ### Приклад: одне правило, три версії
 
-Перше правило нашого файлу показує, як дозрівають правила. Коли #122 відновив файл 13 листопада 2026 року, правило було абсолютним: «Жодних коментарів ніде: ні в коді, ні в тестах, ні в скриптах, ні в конфігурації, ні в CSS». Наступного дня #133 натрапив на перший виняток, якого правило не передбачило: згенеровані файли, які інструмент пише з власними коментарями. Правило отримало одне речення: «Виняток становлять лише згенеровані файли (`src/routeTree.gen.ts`, `src/types/worker-configuration.d.ts`)». 25 листопада правило пом’якшили: коментар став прийнятним, коли він справді потрібен і вказує на інше місце, і #396 змінив правило, правило лінтера й перевірку контенту в одному pull request:
+Перше правило нашого файлу показує, як дозрівають правила. Коли #122 відновив файл 13 листопада 2026 року, правило було абсолютним: «Жодних коментарів ніде: ні в коді, ні в тестах, ні в скриптах, ні в конфігурації, ні в CSS». Наступного дня #133 натрапив на перший виняток, якого правило не передбачило: згенеровані файли, які інструмент пише з власними коментарями. Правило отримало одне речення: «Виняток становлять лише згенеровані файли (`src/routeTree.gen.ts`, `src/types/worker-configuration.d.ts`)». 25 листопада правило пом’якшили: коментар став прийнятним, коли він справді потрібен і вказує на інше місце, і #396 змінив правило, правило лінтера й перевірку контенту в одному pull request. Відтоді виняток звузився до дерева маршрутів, бо типи Worker тепер генеруються в каталозі `.cloudflare/types/`, який Git ігнорує:
 
 ```md title="AGENTS.md"
-1. No comment unless it is really needed, and then only one line that links to where the reason lives (an `https://` docs page, README, roadmap or upstream issue, or a `/docs/` path) after a few words, or the `# v4` version tag after an action pinned to a commit SHA; explanations, banners, TODOs and commented-out code go into the docs, the commit message or the pull request. Generated files (`src/routeTree.gen.ts`, `src/types/worker-configuration.d.ts`) are exempt.
+1. No comment unless it is really needed, and then only one line that links to where the reason lives (an `https://` docs page, README, roadmap or upstream issue, or a `/docs/` path) after a few words, or the `# v4` version tag after an action pinned to a commit SHA; explanations, banners, TODOs and commented-out code go into the docs, the commit message or the pull request. The generated `src/routeTree.gen.ts` is exempt.
 ```
 
 Текст і перевірка змінилися разом, тож не було жодного дня, коли файл дозволяв би те, що відхиляла перевірка. Перевірка обмежує кількість слів перед посиланням: їх може бути щонайбільше <RepositoryFact name="linkCommentWords" />. Файл же каже «кілька слів», а не називає число, бо число живе в коді.
@@ -240,7 +240,7 @@ _Остання перевірка: 1 грудня 2026 року. Те, що р�
 Аналіз GitHub радить три рівні меж, «Завжди», «Спершу запитати» і «Ніколи», і справжньому файлу потрібні всі три. У нашому файлі перший рівень — це правила без винятків, другий — список рев’ю людиною, а третій — одне речення після цього списку:
 
 ```md title="AGENTS.md"
-Never deploy, apply remote migrations or change secrets (`wrangler deploy`, `--remote`, `wrangler secret`); those are human steps.
+Never deploy, upload a version, apply remote migrations or change secrets (`cf deploy`, `cf workers versions create`, `cf d1 migrations apply` without `--local`, `cf workers secrets`, `--secrets-file`); those are human steps.
 ```
 
 Щоб написати цей список добре, потрібні чотири практики.

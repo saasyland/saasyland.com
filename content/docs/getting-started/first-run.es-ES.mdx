@@ -7,7 +7,7 @@ metaTitle: "Primer arranque: preview de pruebas o servidor"
 
 ## Preview de pruebas aislada
 
-La preview de pruebas compila la aplicación para el entorno `test`: D1, KV y R2 locales en `.wrangler/test`, credenciales ficticias de `.env.test` y cuentas precargadas, y las solicitudes a Resend y a Polar se interceptan. No necesita cuentas.
+La preview de pruebas compila la aplicación para el entorno `test`: D1, KV y R2 locales en `.cloudflare/test-state`, credenciales ficticias de `.env.test` y cuentas precargadas, y las solicitudes a Resend y a Polar se interceptan. No necesita cuentas.
 
 ```sh
 bun run db:reset:test
@@ -23,7 +23,7 @@ La preview sirve una compilación, así que vuelve a compilarla para ver los cam
 
 ## Desarrollo con Cloudflare
 
-`bun run dev` aplica primero las migraciones pendientes a la base de datos local y después inicia el servidor de desarrollo con recarga en caliente en <RepositoryFact name="devServerOrigin" />. Sus bindings `DB`, `CACHE`, `MEDIA` y `BUNDLES` son locales, en `.wrangler/state`, y su binding `ANALYTICS` descarta las páginas vistas que recibe, así que el desarrollo nunca lee ni escribe los datos de preview o de producción y no necesita iniciar sesión en Cloudflare.
+`bun run dev` aplica primero las migraciones pendientes a la base de datos local y después inicia el servidor de desarrollo con recarga en caliente en <RepositoryFact name="devServerOrigin" />. Sus bindings `DB`, `CACHE`, `MEDIA` y `BUNDLES` son locales, en `.cloudflare/state`, y su binding `ANALYTICS` descarta las páginas vistas que recibe, así que el desarrollo nunca lee ni escribe los datos de preview o de producción y no necesita iniciar sesión en Cloudflare.
 
 ```sh
 cp .env.example .env.development

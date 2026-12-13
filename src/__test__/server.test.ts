@@ -1,6 +1,5 @@
 import { env } from "cloudflare:workers"
 
-import { parse } from "jsonc-parser"
 import { readFileSync } from "node:fs"
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test"
 
@@ -13,6 +12,7 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import {
   CONTENT_SECURITY_POLICY,
   COUNTRY_HEADER,
+  ENVIRONMENT,
   HTTPS_SECURITY_HEADERS,
   HTTP_STATUS,
   SECURITY_HEADERS,
@@ -33,6 +33,7 @@ import { FETCH_METADATA, FETCH_SITE } from "~/src/lib/page-view-counter"
 import { SITE_ICONS, WEB_MANIFEST } from "~/src/lib/seo"
 import { SITEMAP_CONTENT_TYPE } from "~/src/lib/sitemap"
 
+import { readWorker } from "~/scripts/cloudflare-config"
 import { ROUTES } from "~/src/routes"
 import worker from "~/src/server"
 
@@ -714,7 +715,6 @@ it.each(["prerendered", "rendered"])(
   },
 )
 
-it("delegates request observability to Cloudflare", () => {
-  const config: unknown = parse(readFileSync("wrangler.jsonc", "utf8"))
-  expect(config).toHaveProperty("observability.enabled", true)
+it.each(Object.values(ENVIRONMENT))("delegates request observability to Cloudflare in %s", (mode) => {
+  expect(readWorker(mode).observability).toStrictEqual({ enabled: true })
 })

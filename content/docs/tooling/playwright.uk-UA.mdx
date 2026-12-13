@@ -4,7 +4,7 @@ description: "Браузерні тести на ізольованому тес
 metaTitle: "Playwright: браузерні тести й шляхи клієнта"
 ---
 
-Playwright тестує зібраний застосунок у справжніх браузерах. Набір тестів працює із середовищем Wrangler `test`: локальні D1, KV і R2 у `.wrangler/test`, фіктивні облікові дані з `.env.test` і тестова точка входу `src/platform/testing/worker.ts`, яка перехоплює запити до Resend і Polar.
+Playwright тестує зібраний застосунок у справжніх браузерах. Набір тестів працює в режимі `test` з `cloudflare.config.ts`: локальні D1, KV і R2 у `.cloudflare/test-state`, фіктивні облікові дані з `.env.test` і тестова точка входу `src/platform/testing/worker.ts`, яка перехоплює запити до Resend і Polar.
 
 ```sh
 bun run test:e2e:install

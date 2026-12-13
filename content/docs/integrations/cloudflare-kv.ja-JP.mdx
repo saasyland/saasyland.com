@@ -35,7 +35,7 @@ metaDescription: "すべての環境が CACHE としてバインドする KV 名
 
 KV は結果整合性のストアです。セッション、レート制限、認可に使うものはすべて D1 に保存されます。
 
-Vitest では、`cloudflare:workers` が `src/platform/testing/mocks/cloudflare.ts` に解決され、インメモリの `CACHE` が提供されます。Wrangler の `test` 環境は `.wrangler/test` 配下のローカル名前空間を使います。
+Vitest では、`cloudflare:workers` が `src/platform/testing/mocks/cloudflare.ts` に解決され、インメモリの `CACHE` が提供されます。`test` モードは `.cloudflare/test-state` 配下のローカル名前空間を使います。
 
 ## 関連ガイド
 

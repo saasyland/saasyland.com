@@ -6,7 +6,7 @@ metaDescription: "Les fichiers que lisent Claude Code, Codex, Copilot et Cursor,
 excerpt: "Un fichier d’instructions est le seul texte que lit chaque session d’agent, sans exception. Ce guide commence par le fichier que lit chaque agent de codage, puis montre ce qu’il faut y mettre et ce qu’il faut confier à des vérifications, comment écrire des règles qu’un agent suit, la définition de « terminé », les chemins qui exigent une personne et comment garder le fichier court et exact, avec l’histoire de notre propre AGENTS.md et un modèle à copier."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-10
+updated: 2026-12-13
 image: /images/blog/agents-md-for-a-real-saas.webp
 imageAlt: "Cinq rangées de carrés gris de longueurs inégales, comme les lignes d’un fichier court, franchissent une ligne cyan et deviennent chacune deux carrés blancs ; une rangée est barrée avant la ligne, et le dernier carré blanc est encadré de cyan."
 tags:
@@ -203,10 +203,10 @@ Une règle d’un fichier d’instructions est lue au milieu d’une tâche, à 
 
 ### Exemple concret : une règle, trois versions
 
-La première règle de notre fichier montre comment une règle mûrit. Quand #122 a rétabli le fichier le 13 novembre 2026, la règle était absolue : « Aucun commentaire nulle part : code, tests, scripts, configuration, CSS. » Le lendemain, #133 s’est heurtée à la première exception que la règle n’avait pas prévue, les fichiers générés qu’un outil écrit avec ses propres commentaires, et la règle a gagné une phrase : « Seuls les fichiers générés (`src/routeTree.gen.ts`, `src/types/worker-configuration.d.ts`) en sont exemptés. » Le 25 novembre, la règle a été assouplie pour admettre un commentaire vraiment nécessaire qui renvoie ailleurs, et #396 a modifié la règle, la règle de lint et la vérification du contenu dans une seule pull request :
+La première règle de notre fichier montre comment une règle mûrit. Quand #122 a rétabli le fichier le 13 novembre 2026, la règle était absolue : « Aucun commentaire nulle part : code, tests, scripts, configuration, CSS. » Le lendemain, #133 s’est heurtée à la première exception que la règle n’avait pas prévue, les fichiers générés qu’un outil écrit avec ses propres commentaires, et la règle a gagné une phrase : « Seuls les fichiers générés (`src/routeTree.gen.ts`, `src/types/worker-configuration.d.ts`) en sont exemptés. » Le 25 novembre, la règle a été assouplie pour admettre un commentaire vraiment nécessaire qui renvoie ailleurs, et #396 a modifié la règle, la règle de lint et la vérification du contenu dans une seule pull request. L’exemption s’est depuis réduite à l’arbre des routes, car les types du Worker sont désormais générés dans `.cloudflare/types/`, que Git ignore :
 
 ```md title="AGENTS.md"
-1. No comment unless it is really needed, and then only one line that links to where the reason lives (an `https://` docs page, README, roadmap or upstream issue, or a `/docs/` path) after a few words, or the `# v4` version tag after an action pinned to a commit SHA; explanations, banners, TODOs and commented-out code go into the docs, the commit message or the pull request. Generated files (`src/routeTree.gen.ts`, `src/types/worker-configuration.d.ts`) are exempt.
+1. No comment unless it is really needed, and then only one line that links to where the reason lives (an `https://` docs page, README, roadmap or upstream issue, or a `/docs/` path) after a few words, or the `# v4` version tag after an action pinned to a commit SHA; explanations, banners, TODOs and commented-out code go into the docs, the commit message or the pull request. The generated `src/routeTree.gen.ts` is exempt.
 ```
 
 Le texte et la vérification ont changé ensemble : il n’y a donc jamais eu de jour où le fichier autorisait ce que la vérification refusait. La vérification autorise au plus <RepositoryFact name="linkCommentWords" /> mots avant le lien, et le fichier dit « quelques mots » plutôt que de donner le nombre, car le nombre vit dans le code.
@@ -245,7 +245,7 @@ Certaines modifications sont fausses d’une manière qui passe tous les tests 
 L’analyse de GitHub recommande trois niveaux de limites, « Toujours » (Always), « Demander d’abord » (Ask first) et « Jamais » (Never), et un vrai fichier a besoin des trois. Dans le nôtre, les règles sans exception forment le premier niveau, la liste de revue humaine le deuxième, et une phrase placée après la liste le troisième :
 
 ```md title="AGENTS.md"
-Never deploy, apply remote migrations or change secrets (`wrangler deploy`, `--remote`, `wrangler secret`); those are human steps.
+Never deploy, upload a version, apply remote migrations or change secrets (`cf deploy`, `cf workers versions create`, `cf d1 migrations apply` without `--local`, `cf workers secrets`, `--secrets-file`); those are human steps.
 ```
 
 Bien écrire la liste demande quatre pratiques.

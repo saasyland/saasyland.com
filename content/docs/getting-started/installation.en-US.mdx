@@ -38,7 +38,7 @@ The first command prints `.vite-hooks/_`. The second reports the dispatcher as i
 
 ## Without lifecycle scripts
 
-If you install with `--ignore-scripts`, as CI does, run `bun run typegen` afterwards. It runs `cf-typegen`, which regenerates `src/types/worker-configuration.d.ts` from `wrangler.jsonc`, then `generate:cn`. It does not install the Git hooks, so on your own machine keep the plain install: without the dispatcher, Git commits without running the checks of the `pre-commit` hook.
+If you install with `--ignore-scripts`, as CI does, run `bun run typegen` afterwards. It runs `cf workers types --mode development`, which generates the Worker types in `.cloudflare/types/index.d.ts` from `cloudflare.config.ts`, then `generate:cn`. It does not install the Git hooks, so on your own machine keep the plain install: without the dispatcher, Git commits without running the checks of the `pre-commit` hook.
 
 ## Optional extras
 

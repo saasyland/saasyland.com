@@ -9,11 +9,11 @@ Lo que necesitas depende de hasta dónde lleves la configuración. La preview de
 
 ## Herramientas
 
-| Herramienta | Versión                                           | Para qué                                                                                                                                                                               |
-| ----------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Bun         | <RepositoryFact name="bunVersion" />              | Instala las dependencias desde `bun.lock` y ejecuta cada script del paquete. `packageManager` en `package.json` fija la versión, y la CI instala esa misma                             |
-| Node.js     | <RepositoryFact name="nodeVersion" /> o posterior | Ejecuta las herramientas de línea de comandos que llaman los scripts, como `vp`, `wrangler` y `playwright`, y la D1 en memoria de Vitest usa `node:sqlite`. `.nvmrc` guarda la versión |
-| Git         | Cualquier versión reciente                        | `bun install` configura los hooks de Git y se detiene si Git no los fuera a ejecutar                                                                                                   |
+| Herramienta | Versión                                           | Para qué                                                                                                                                                                         |
+| ----------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Bun         | <RepositoryFact name="bunVersion" />              | Instala las dependencias desde `bun.lock` y ejecuta cada script del paquete. `packageManager` en `package.json` fija la versión, y la CI instala esa misma                       |
+| Node.js     | <RepositoryFact name="nodeVersion" /> o posterior | Ejecuta las herramientas de línea de comandos que llaman los scripts, como `vp`, `cf` y `playwright`, y la D1 en memoria de Vitest usa `node:sqlite`. `.nvmrc` guarda la versión |
+| Git         | Cualquier versión reciente                        | `bun install` configura los hooks de Git y se detiene si Git no los fuera a ejecutar                                                                                             |
 
 Comprueba lo que tienes:
 
@@ -25,7 +25,7 @@ git --version
 
 Bun debería mostrar <RepositoryFact name="bunVersion" />, y Node.js <RepositoryFact name="nodeVersion" /> o una versión posterior. Con nvm, `nvm install` y `nvm use` en la raíz del repositorio toman la versión de `.nvmrc`, como hace la CI. [La guía de instalación de Bun](https://bun.com/docs/installation#installing-older-versions) explica cómo instalar una versión concreta de Bun.
 
-Wrangler, drizzle-kit, Playwright y la CLI de Vite+ son dependencias de desarrollo que `bun install` coloca en `node_modules`. Ejecútalos mediante los scripts del paquete o con `bunx`, para que mantengan las versiones de `bun.lock`.
+La CLI `cf`, drizzle-kit, Playwright y la CLI de Vite+ son dependencias de desarrollo que `bun install` coloca en `node_modules`. Ejecútalas mediante los scripts del paquete, `vp exec` o `bunx`, para que mantengan las versiones de `bun.lock`.
 
 ## Herramientas opcionales
 

@@ -4,7 +4,7 @@ on:
   workflow_call:
     inputs:
       target:
-        description: Wrangler environment to deploy (preview or production).
+        description: Mode to deploy (preview or production).
         required: true
         type: string
       upload:
@@ -59,9 +59,6 @@ jobs:
       - name: Setup toolchain
         uses: ./.github/actions/setup
 
-      - name: Verify Cloudflare bindings
-        run: bun scripts/verify-bindings.ts "$DEPLOY_TARGET"
-
       - name: Choose the release tag
         id: release-tag
         if: inputs.target == 'production'
@@ -70,9 +67,7 @@ jobs:
       - name: Build Worker and verify artifacts
         env:
           RELEASE_TAG: ${{ steps.release-tag.outputs.tag }}
-        run: |
-          bun --env-file=.env.test run "build:$DEPLOY_TARGET"
-          rm -f dist/server/.dev.vars
+        run: bun --env-file=.env.test run "build:$DEPLOY_TARGET"
 
       - name: Apply D1 migrations
         if: ${{ !inputs.upload }}
@@ -91,7 +86,13 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: vp exec wrangler deploy --config dist/server/wrangler.json
+          RELEASE_TAG: ${{ steps.release-tag.outputs.tag }}
+        run: |
+          tag_arguments=()
+          if [[ -n "$RELEASE_TAG" ]]; then
+            tag_arguments=(--tag "$RELEASE_TAG")
+          fi
+          vp exec cf deploy --prebuilt --no-provision --message "$GITHUB_EVENT_NAME $GITHUB_SHA" "${tag_arguments[@]}"
 
       - name: Check the live site
         if: ${{ !inputs.upload }}
@@ -119,19 +120,16 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           PREVIEW_ALIAS: ${{ github.event.pull_request.number && format('pr-{0}', github.event.pull_request.number) || '' }}
-          WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/wrangler-output.json
         run: |
           alias_arguments=()
           if [[ -n "$PREVIEW_ALIAS" ]]; then
             alias_arguments=(--preview-alias "$PREVIEW_ALIAS")
           fi
-          vp exec wrangler versions upload --config dist/server/wrangler.json --message "$GITHUB_EVENT_NAME $GITHUB_SHA" "${alias_arguments[@]}"
-          jq --raw-output 'select(.type == "version-upload") | "Uploaded version \(.version_id), \(.bundle_size.gzip_bytes // "an unknown number of") bytes gzipped. \(.preview_alias_url // .preview_url // "Version URLs are off for this Worker.")"' "$WRANGLER_OUTPUT_FILE_PATH" >> "$GITHUB_STEP_SUMMARY"
+          vp exec cf workers versions create --prebuilt --message "$GITHUB_EVENT_NAME $GITHUB_SHA" "${alias_arguments[@]}"
 
       - name: Link the preview in the pull request description
         if: inputs.upload && github.event.pull_request.number
         env:
           GH_TOKEN: ${{ github.token }}
           PULL_REQUEST: ${{ github.event.pull_request.number }}
-          WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/wrangler-output.json
-        run: bun scripts/pr-preview-link.ts "$PULL_REQUEST" "$(jq --raw-output 'select(.type == "version-upload") | .preview_alias_url // empty' "$WRANGLER_OUTPUT_FILE_PATH")"
+        run: bun scripts/pr-preview-link.ts "$PULL_REQUEST" >> "$GITHUB_STEP_SUMMARY"

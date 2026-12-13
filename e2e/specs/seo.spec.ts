@@ -5,6 +5,8 @@ import { basename, join } from "node:path"
 import { createTranslator } from "use-intl"
 import * as zod from "zod"
 
+import { CLIENT_DIR } from "../../scripts/build-output"
+
 import { I18N, type SupportedLocale } from "../../src/integrations/use-intl/i18n.config"
 import { X_DEFAULT_HREFLANG, localizePathname } from "../../src/integrations/use-intl/i18n.paths"
 import { COUNTRY_HEADER, HTTP_STATUS } from "../../src/modules/_core/constants/api"
@@ -40,7 +42,6 @@ import { ROUTES } from "../../src/routes"
 import { collapse, readerText } from "../fixtures/reader-text"
 import { expect, test } from "../fixtures/test"
 
-const CLIENT_DIR = "dist/client"
 const LOCATION = /<loc>(?<url>[^<]+)<\/loc>/gu
 const PNG_WIDTH_OFFSET = 16
 const PNG_HEIGHT_OFFSET = 20

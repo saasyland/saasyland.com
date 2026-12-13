@@ -1,13 +1,14 @@
 import { resolve } from "node:path"
 import { type PluginOption, type UserConfig, defineConfig, lazyPlugins, loadEnv } from "vite-plus"
 
-import { LOCAL_SERVER } from "./src/data/local-server.ts"
+import { LOCAL_SERVER, LOCAL_STATE } from "./src/data/local-server.ts"
 import { BUILD_FILES_DIRECTORY } from "./src/data/static-files.ts"
 import { fumadocsVitePlugins } from "./src/integrations/fumadocs/fumadocs.vite.ts"
 import { polarVitePlugins } from "./src/integrations/polar/polar.vite.ts"
 import { zodVitePlugins } from "./src/integrations/zod/zod.vite.ts"
 import { shouldPrerender } from "./src/lib/prerender.ts"
 import { isWorkspaceRoute } from "./src/lib/workspace-routes.ts"
+import { ENVIRONMENT } from "./src/modules/_core/constants/api.ts"
 
 const projectRoot = import.meta.dirname
 
@@ -26,9 +27,8 @@ export const VITE_PLUGINS: readonly VitePlugins[] = [
       return [
         cloudflare({
           inspectorPort: false,
-          persistState: mode === "test" ? { path: ".wrangler/test" } : true,
+          persistState: mode === ENVIRONMENT.TEST ? { path: LOCAL_STATE.TEST } : true,
           remoteBindings: false,
-          viteEnvironment: { name: "ssr" },
         }),
       ]
     },
@@ -133,13 +133,12 @@ const ignorePatterns = [
   ".agents",
   "remotion",
   ".claude",
+  ".cloudflare",
   ".source",
   ".tanstack",
   ".vscode",
-  ".wrangler",
   "blob-report",
   "coverage",
-  "dist",
   "e2e",
   "node_modules",
   "playwright-report",
@@ -147,7 +146,6 @@ const ignorePatterns = [
   "src/integrations/**/*.d.json.ts",
   "src/integrations/**/migrations/**",
   "src/routeTree.gen.ts",
-  "src/types/worker-configuration.d.ts",
   "test-results",
 ]
 
@@ -393,6 +391,7 @@ const tooling = {
 export default defineConfig(({ mode }) => ({
   ...tooling,
   build: { assetsDir: BUILD_FILES_DIRECTORY, modulePreload: false },
+  environments: { ssr: { build: { sourcemap: false } } },
   plugins: lazyPlugins(() => vitePlugins({ mode, vitest: process.env["VITEST"] === "true" })),
   preview: { host: LOCAL_SERVER.HOST, port: LOCAL_SERVER.PORT },
   resolve: { tsconfigPaths: true },
@@ -439,7 +438,7 @@ export default defineConfig(({ mode }) => ({
     },
     env: loadEnv("test", projectRoot, ""),
     environment: "node",
-    exclude: ["node_modules/**", "dist/**", "build/**", "e2e/**", "src/integrations/drizzle-orm/migrations/**"],
+    exclude: ["node_modules/**", "build/**", "e2e/**", "src/integrations/drizzle-orm/migrations/**"],
     globals: true,
     isolate: true,
     passWithNoTests: false,

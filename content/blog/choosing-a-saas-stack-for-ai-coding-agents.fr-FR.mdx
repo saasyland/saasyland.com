@@ -6,7 +6,7 @@ metaDescription: "Populaire ne signifie plus adapté aux agents. Un test en quat
 excerpt: Le conseil standard est de choisir des outils populaires parce que les agents en ont vu plus. En 2026, ce conseil a été partiellement inversé, et un artefact livré par Next.js lui-même le prouve.
 author: piotr-borowiecki
 date: 2026-08-15
-updated: 2026-12-12
+updated: 2026-12-13
 image: /images/blog/choosing-a-saas-stack-for-ai-coding-agents.webp
 imageAlt: "Des barres horizontales de longueurs différentes mesurées sur une règle, la plus longue mise en évidence en cyan."
 tags:
@@ -189,7 +189,7 @@ Deux propriétés comptent au-delà du typage. Les requêtes Drizzle ressemblent
 
 Les types décrivent ce que vous croyez. Les schémas le vérifient. Chaque point d’entrée des données dans le processus (corps HTTP, variables d’environnement, payloads de webhooks, réponses de tiers, colonnes JSON de la base de données) est un endroit où le système de types fait confiance à une promesse que personne n’a vérifiée.
 
-Dans cette application, Zod parse les entrées des fonctions serveur, les paramètres de recherche des routes et les valeurs des formulaires, et le SDK Polar vérifie et parse les payloads des webhooks. Les bindings d’environnement sont typés par Wrangler plutôt que parsés, si bien qu’ils restent la frontière que l’on croit encore sur parole.
+Dans cette application, Zod parse les entrées des fonctions serveur, les paramètres de recherche des routes et les valeurs des formulaires, et le SDK Polar vérifie et parse les payloads des webhooks. Les bindings d’environnement sont typés à partir de `cloudflare.config.ts` plutôt que parsés, si bien qu’ils restent la frontière que l’on croit encore sur parole.
 
 Pour le travail d’un agent, cela compte davantage que pour celui d’un humain. Un humain qui écrit une intégration a tendance à se méfier du payload parce qu’il s’est déjà brûlé les doigts. Un agent écrit le cas nominal avec une confiance totale, parce que c’est surtout le cas nominal que contiennent ses données d’entraînement. Un schéma à l’entrée transforme cet optimisme en erreur interceptée, avec un message qui nomme le champ.
 

@@ -6,7 +6,7 @@ metaDescription: "Cómo ejecutar varios agentes de IA a la vez en un repositorio
 excerpt: "Cinco agentes en un repositorio no equivalen a un agente multiplicado por cinco. Son un equipo que nunca coincide en el pasillo y que comparte una máquina, una rama principal y un host de preview. Esta guía convierte 145 pull requests fusionadas, y los incidentes que hubo entre ellas, en reglas que cualquier equipo puede aplicar el lunes mismo."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-10
+updated: 2026-12-13
 image: /images/blog/running-ai-coding-agents-in-parallel.webp
 imageAlt: "Cuatro filas de cuadrados grises confluyen a través de un único cuadrado cian en una sola fila de cuadrados blancos, y un cuadrado tachado se queda atrás."
 tags:
@@ -180,7 +180,7 @@ Los puertos tenían una segunda restricción que los convertía en una cola. El 
 
 La lección general: **tu aislamiento lo limita el recurso compartido más escaso**, y a menudo es una constante en un archivo de configuración que escribiste para un solo desarrollador. Busca listas de orígenes permitidos, URL de callback fijas, URI de redirección de OAuth, puertos fijos en scripts y contenedores únicos con un nombre fijo. O haz que sean por worktree, o trátalos como un pool con un bloqueo.
 
-Las bases de datos son la parte fácil si guardas el estado local dentro del worktree. Nuestra base de datos D1 local para pruebas vive en `.wrangler/test` dentro de cada worktree, y `bun run db:reset:test` la vuelve a crear y la precarga ahí, así que cada worktree tiene su propia base de datos sin coste alguno. El modo de fallo que hay que evitar es una base de datos en una ubicación compartida, como un único contenedor de Docker o un único archivo en tu directorio personal, que cada rama migra y precarga por turnos. Si tu stack necesita un servidor de base de datos, da a cada worktree su propio nombre de base de datos, derivado de la rama, y elimínala cuando desaparezca el worktree.
+Las bases de datos son la parte fácil si guardas el estado local dentro del worktree. Nuestra base de datos D1 local para pruebas vive en `.cloudflare/test-state` dentro de cada worktree, y `bun run db:reset:test` la vuelve a crear y la precarga ahí, así que cada worktree tiene su propia base de datos sin coste alguno. El modo de fallo que hay que evitar es una base de datos en una ubicación compartida, como un único contenedor de Docker o un único archivo en tu directorio personal, que cada rama migra y precarga por turnos. Si tu stack necesita un servidor de base de datos, da a cada worktree su propio nombre de base de datos, derivado de la rama, y elimínala cuando desaparezca el worktree.
 
 ### Procesos: detén solo lo que iniciaste
 
@@ -328,13 +328,13 @@ Piensa en los permisos como cuatro capas, de la más débil a la más fuerte. Ca
 
 Así queda para nuestros agentes:
 
-| Los agentes pueden                                                             | Los agentes no pueden                                              | Solo con el visto bueno explícito de un mantenedor                                              |
-| ------------------------------------------------------------------------------ | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
-| Crear worktrees y ramas a partir de `origin/main`                              | Hacer push a `main`, ni force-push a ninguna rama que no sea suya  | Cambiar las migraciones, que se aplican a producción y son irreversibles                        |
-| Hacer commit, subir su rama y abrir pull requests                              | Usar `--no-verify`, ni desactivar una regla de lint para superarla | Cambiar los pagos, las licencias, la autenticación o las declaraciones de permisos              |
-| Hacer force-push con lease a la rama de su propia pull request                 | Matar un proceso que no hayan iniciado                             | Cambiar los flujos de trabajo, la configuración de Wrangler, los archivos `.env` o los secretos |
-| Ejecutar todas las comprobaciones locales, los builds y la suite del navegador | Borrar nada fuera de su worktree y de su carpeta temporal          | Desplegar, aplicar migraciones remotas o publicar un paquete                                    |
-| Poner en la merge queue una pull request en verde                              | Fusionar una pull request a mano, saltándose la merge queue        | Reescribir el historial de una rama ya publicada                                                |
+| Los agentes pueden                                                             | Los agentes no pueden                                              | Solo con el visto bueno explícito de un mantenedor                                        |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| Crear worktrees y ramas a partir de `origin/main`                              | Hacer push a `main`, ni force-push a ninguna rama que no sea suya  | Cambiar las migraciones, que se aplican a producción y son irreversibles                  |
+| Hacer commit, subir su rama y abrir pull requests                              | Usar `--no-verify`, ni desactivar una regla de lint para superarla | Cambiar los pagos, las licencias, la autenticación o las declaraciones de permisos        |
+| Hacer force-push con lease a la rama de su propia pull request                 | Matar un proceso que no hayan iniciado                             | Cambiar los flujos de trabajo, `cloudflare.config.ts`, los archivos `.env` o los secretos |
+| Ejecutar todas las comprobaciones locales, los builds y la suite del navegador | Borrar nada fuera de su worktree y de su carpeta temporal          | Desplegar, aplicar migraciones remotas o publicar un paquete                              |
+| Poner en la merge queue una pull request en verde                              | Fusionar una pull request a mano, saltándose la merge queue        | Reescribir el historial de una rama ya publicada                                          |
 
 Dos de esas líneas vienen de incidentes que nunca llegaron a GitHub, y merece la pena contarlos.
 
@@ -486,7 +486,7 @@ En la ejecución de #273, el job de build hizo checkout del repositorio a las 16
 #277 sustituyó a la vez el script y la comprobación de la preview compartida.
 
 - **La merge queue.** Las pull requests llegan ahora a `main` solo a través de la merge queue de GitHub, configurada para hacer squash, exigir que pase cada entrada, compilar hasta cinco entradas a la vez, fusionar de una a cinco juntas y esperar como mucho cinco minutos a que se llene un grupo. Para cada entrada, GitHub escribe su commit squash en una rama encima de `main` y de las entradas que van por delante, ejecuta ahí las comprobaciones obligatorias y mueve `main` al commit que probó. Una pull request que falla sale de la cola, y las que van detrás se vuelven a probar sin ella. Esa es la comprobación que necesitaban #220 y #221: nada llega a `main` sin pasar encima de todo lo que va por delante.
-- **Una subida del Worker en lugar de un despliegue.** Una comprobación obligatoria, `Worker upload / Upload preview`, compila el Worker de preview igual que un despliegue y ejecuta `wrangler versions upload --preview-alias pr-<number>`. Cloudflare comprueba el tamaño, el tiempo de arranque, los bindings y los secretos obligatorios igual que en un despliegue, pero la versión no se despliega: `preview.saasyland.com` sigue sirviendo lo que servía, no se ejecuta ninguna migración, y las subidas de distintas pull requests se ejecutan a la vez. Las pull requests listas ya no comparten nada.
+- **Una subida del Worker en lugar de un despliegue.** Una comprobación obligatoria, `Worker upload / Upload preview`, compila el Worker de preview igual que un despliegue y lo sube como una versión nueva con el alias de preview `pr-<number>`. Cloudflare comprueba el tamaño, el tiempo de arranque, los bindings y los secretos obligatorios igual que en un despliegue, pero la versión no se despliega: `preview.saasyland.com` sigue sirviendo lo que servía, no se ejecuta ninguna migración, y las subidas de distintas pull requests se ejecutan a la vez. Las pull requests listas ya no comparten nada.
 - **Un despliegue que confía en la cola.** En un push a `main`, un primer job lee las comprobaciones que exige `main` y busca una ejecución correcta de cada una sobre el commit subido. Un commit que probó la cola va directamente a la preview compartida, que ahora ejecuta `main`, y después a producción; un commit que se saltó la cola ejecuta antes todas las comprobaciones.
 - **Un solo comando para fusionar.** `bun scripts/enqueue-pr.ts <number>` comprueba el título, le añade el emoji que conserva el commit squash y activa el auto-merge, que pone la pull request en la cola en cuanto pasan sus comprobaciones.
 - **Una definición de terminado local más corta.** La CI ejecuta ahora toda la suite del navegador dos veces para cada pull request, en la pull request y en la cola, en runners que no usa nadie más. Así que los agentes ejecutan `check`, `test:coverage`, `build:test` y las specs que toca su cambio, en su propio puerto, en lugar de toda la suite en un portátil que comparten con otros agentes.

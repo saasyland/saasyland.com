@@ -35,7 +35,7 @@ La [GitHub App](/docs/integrations/github-app) de l’éditeur du blog conserve 
 
 KV offre une cohérence à terme. Les sessions, les limites de débit et tout ce qui sert à l’autorisation résident dans D1.
 
-Dans Vitest, `cloudflare:workers` est résolu vers `src/platform/testing/mocks/cloudflare.ts`, qui fournit un `CACHE` en mémoire. L’environnement Wrangler `test` utilise un espace de noms local sous `.wrangler/test`.
+Dans Vitest, `cloudflare:workers` est résolu vers `src/platform/testing/mocks/cloudflare.ts`, qui fournit un `CACHE` en mémoire. Le mode `test` utilise un espace de noms local sous `.cloudflare/test-state`.
 
 ## Guides associés
 

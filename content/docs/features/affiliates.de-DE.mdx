@@ -19,7 +19,7 @@ So öffnest du das Programm:
 2. Setze `AFFILIATE_PROGRAM` auf `FEATURE_STATUS.AVAILABLE` und veröffentliche die Änderung. Die Seite verlinkt das Portal wieder, und Besuche mit Empfehlungsparameter laden das Skript.
 3. Teste es mit Schritt 4 der Konfiguration unten.
 
-Es ist kein Secret im Spiel. Der einzige Affonso-Wert, den der Worker liest, ist `AFFONSO_PROGRAM_ID`, die öffentliche Programm-ID unter `vars`, die gesetzt bleibt, solange das Programm noch kommt; nichts in `.env.example` oder `secrets.required` gehört zu Affonso, und Polar sendet Bestellungen und Erstattungen selbst an Affonso, sodass die Website die API von Affonso nie aufruft.
+Es ist kein Secret im Spiel. Der einzige Affonso-Wert, den der Worker liest, ist `AFFONSO_PROGRAM_ID`, die öffentliche Programm-ID, die mit `bindings.text` deklariert ist, die gesetzt bleibt, solange das Programm noch kommt; nichts in `.env.example` und keines der mit `bindings.secret()` deklarierten Secrets gehört zu Affonso, und Polar sendet Bestellungen und Erstattungen selbst an Affonso, sodass die Website die API von Affonso nie aufruft.
 
 ## Der Weg einer Empfehlung
 
@@ -33,17 +33,13 @@ Regionale Preise gelten auch für empfohlene Käufer: Die Empfehlung reist in de
 
 ## Konfiguration
 
-Das Tracking bleibt auch bei offenem Programm aus, bis der Worker `AFFONSO_PROGRAM_ID` hat. Der Wert ist öffentlich (er steht im Script-Tag), deshalb ist er eine einfache Variable und kein Secret. Setze ihn nur für die Umgebung, die echte Zahlungen annimmt:
+Das Tracking bleibt auch bei offenem Programm aus, bis der Worker `AFFONSO_PROGRAM_ID` hat. Der Wert ist öffentlich (er steht im Script-Tag), deshalb ist er eine einfache Variable und kein Secret. Setze ihn nur für den Modus, der echte Zahlungen annimmt, in dessen `env` in `cloudflare.config.ts`:
 
-```jsonc
-"production": {
-  "vars": {
-    "AFFONSO_PROGRAM_ID": "<program ID from Affonso>",
-  },
-}
+```ts
+AFFONSO_PROGRAM_ID: bindings.text("<program ID from Affonso>"),
 ```
 
-Der Production-Worker von SaaSy Land setzt ihn selbst in `wrangler.jsonc`, sodass die Live-Website Empfehlungen erfasst, sobald das Programm startet. Die Worker für Development und Preview setzen keinen, und `test` setzt eine Dummy-ID für die Browsertests.
+Der Production-Worker von SaaSy Land setzt ihn selbst in `cloudflare.config.ts`, sodass die Live-Website Empfehlungen erfasst, sobald das Programm startet. Die Worker für Development und Preview setzen keinen, und `test` setzt eine Dummy-ID für die Browsertests.
 
 Danach einmalig:
 
@@ -70,6 +66,6 @@ Danach einmalig:
 - `legal-routes.component.test.tsx`: Die Bedingungsseite wird in jeder Locale vollständig gerendert; in jeder verlinkt sie das Partnerportal, solange das Programm offen ist, und behält alle Bedingungen, bittet aber ohne Portal um eine Nachricht, solange es noch kommt.
 - `cli-generation.test.ts`: Der Text „So nimmst du teil“ für das kommende Programm wird in jeder Locale in beiden Varianten der Generierung gerendert.
 - `affiliates.test.ts`: Die Wartezeit ist länger als die Erstattungsfrist.
-- `wrangler.test.ts`: Production hat eine eigene Programm-ID, Development und Preview haben keine.
-- `e2e/specs/affiliates.spec.ts`: Die Erwartungen folgen `AFFILIATE_PROGRAM`. Ein normaler Besuch lädt kein Skript. Solange das Programm offen ist, lädt ein Besuch mit `?via=` es mit der Programm-ID, die `wrangler.jsonc` für `test` setzt, und behält das Empfehlungs-Cookie (das Skript wird mit `page.route` ersetzt); solange es noch kommt, sendet derselbe Besuch keine Anfrage an Affonso und setzt kein Cookie. Die Bedingungsseite zeigt die Provision und die Mindestauszahlung aus `AFFILIATE_TERMS` sowie den Teilnahmetext für den Status und verlinkt das Partnerportal nur, solange das Programm offen ist.
+- `cloudflare-config.test.ts`: Production hat eine eigene Programm-ID, Development und Preview haben keine.
+- `e2e/specs/affiliates.spec.ts`: Die Erwartungen folgen `AFFILIATE_PROGRAM`. Ein normaler Besuch lädt kein Skript. Solange das Programm offen ist, lädt ein Besuch mit `?via=` es mit der Programm-ID, die `cloudflare.config.ts` für `test` setzt, und behält das Empfehlungs-Cookie (das Skript wird mit `page.route` ersetzt); solange es noch kommt, sendet derselbe Besuch keine Anfrage an Affonso und setzt kein Cookie. Die Bedingungsseite zeigt die Provision und die Mindestauszahlung aus `AFFILIATE_TERMS` sowie den Teilnahmetext für den Status und verlinkt das Partnerportal nur, solange das Programm offen ist.
 - `e2e/specs/accessibility.spec.ts`: `/affiliates` wird im hellen und im dunklen Modus von axe geprüft.

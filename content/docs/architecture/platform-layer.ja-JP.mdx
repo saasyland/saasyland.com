@@ -1,11 +1,11 @@
 ---
 title: "プラットフォームとテスト"
-description: "Cloudflare のランタイム：Worker のエントリー、バインディング、環境、生成される型、テストランタイムの配線。"
+description: "Cloudflare のランタイム：Worker のエントリー、バインディング、モード、生成される型、テストランタイムの配線。"
 ---
 
 ## Worker とバインディング
 
-`wrangler.jsonc` は、`src/server.ts` を Worker のエントリーとして設定します。Worker は次のバインディングを受け取ります。
+`cloudflare.config.ts` は、`src/server.ts` を Worker のエントリーとして設定します。Worker は次のバインディングを受け取ります。
 
 | バインディング | 種類             | 用途                                                                                                                                                                              |
 | -------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -36,7 +36,7 @@ Vite プラグインのエントリーには、プラグインのパッケージ
 
 `src/routes/__root.tsx` はアウトレットの隣に `AffiliateReferral` を描画します。これは、アフィリエイトプログラムが開いていて、訪問に紹介パラメーターが付いているときだけ Affonso のスクリプトを読み込みます（[アフィリエイトプログラム](/docs/features/affiliates)）。`TranslationsProvider` は、`TIME_ZONE_HOOKS` の最初のフックである `useSessionTimeZone`（`src/hooks/use-session-time-zone.ts`）のタイムゾーンで日付をフォーマットします。このフックは、ルートガードが読み込んだセッションからサインイン中のユーザーのタイムゾーンを返し、セッションがなければ `UTC` を返します。サインインのないプロジェクトにはフックがなく、その場合もプロバイダーは `UTC` を使います。`useSiteNavigation` は、ヘッダーとフッター用の訪問者のワークスペースを、`WORKSPACE_HOOKS` にある唯一のフック `useVisitorWorkspace` から受け取ります。`getRouter` は失敗したクエリとミューテーションをすべて `QUERY_ERROR_HANDLERS` の各ハンドラー、つまり認証機能の `recheckRefusedSession` に渡します。`useErrorMessage` は、エラーのメッセージを翻訳する名前空間を `ERROR_NAMESPACES` で引きます。この Map は、認証機能の `AUTH_ERRORS` をコアの `ERROR_CODES` と並べて展開したものです。サインインがなければ、メニューは並べたとおりのままで、失敗したリクエストは何も確認し直さず、メッセージは `ERROR_CODES` だけから引かれます。フッターの著作権表示は `APP_FOUNDED_YEAR` から `REPOSITORY_FACTS.buildYear` までで、同じ年は一度だけ表示するため、`REPOSITORY_FACTS` のないプロジェクトは創業年だけを表示します。いずれも、機能自身のファイルを名指しする 1 つの要素または 1 つの JSX 要素なので、その機能を外すとファイルと一緒に消えます。
 
-デプロイ前チェックは `<name>:verify:<environment>` という名前のパッケージスクリプトで、機能が自身のスクリプトの 1 つとして `package.json` に追加します。`bun scripts/run-deploy-checks.ts preview` は、名前が `:verify:preview` で終わるスクリプトをすべて実行します。現在は認証機能の `auth:verify:preview` と Polar の機能の `polar:verify:preview` です。そのため、これらの機能のいずれかがないプロジェクトには、その機能のスクリプトもチェックもありません。空のシークレットやプレースホルダーのシークレットに対するチェックは、どの機能も宣言しません。デプロイ前チェックの前に `scripts/prepare-deploy-secrets.ts` が実行され、`wrangler.jsonc` が宣言するすべてのシークレットの中からそうした値を拒否するからです。
+デプロイ前チェックは `<name>:verify:<environment>` という名前のパッケージスクリプトで、機能が自身のスクリプトの 1 つとして `package.json` に追加します。`bun scripts/run-deploy-checks.ts preview` は、名前が `:verify:preview` で終わるスクリプトをすべて実行します。現在は認証機能の `auth:verify:preview` と Polar の機能の `polar:verify:preview` です。そのため、これらの機能のいずれかがないプロジェクトには、その機能のスクリプトもチェックもありません。空のシークレットやプレースホルダーのシークレットに対するチェックは、どの機能も宣言しません。デプロイ前チェックの前に `scripts/prepare-deploy-secrets.ts` が実行され、`cloudflare.config.ts` が宣言するすべてのシークレットの中からそうした値を拒否するからです。
 
 公開サイトのチェックは、デプロイ後にリクエストするパスと、そのパスが返すべきコンテンツタイプを指定します。ステータスは、別の値を指定しない限り `200` です。チェックは `src/lib/deployment.ts` の `LIVE_SITE_CHECKS` に並び、デプロイ後に `scripts/verify-deployment.ts` がリクエストします。対象は <RepositoryFact name="liveSiteCheckPaths" /> で、その中にはセッションのエンドポイント、各プロバイダーでのサインイン、リクエストごとに D1 から描画される `/courses` とコースのサイトマップがあります。イミュータブルなプレフィックスごとに 1 つのチェックが、どのビルドも書き出さないファイル <RepositoryFact name="liveSiteMissingFilePaths" /> をリクエストし、`404` が返ることを確かめます（[package.json のスクリプト](/docs/tooling/scripts)）。`post` を持つチェックは、代わりにサイト自身のオリジンから JSON の本文を送り、JSON の応答を `findProblems` に渡します。`src/lib/auth.ts` の `signInPost` はこの方法で `OAUTH_PROVIDERS` の各プロバイダーのサインインを開始し、認可 URL がプロバイダーのホスト上にない場合、`client_id` が別の形式の場合、`redirect_uri` がデプロイ先のドメインに戻らない場合に拒否します（[OAuth プロバイダー](/docs/features/oauth)）。チェックは自分の機能のパスまたはヘルパーを名指しするため、その機能がないプロジェクトにはそのチェックもありません。
 
@@ -46,25 +46,25 @@ Vite プラグインのエントリーには、プラグインのパッケージ
 
 メールを送る各モジュールは、`VERIFICATION_EMAIL_PURPOSE` のように、メールの目的の名前を自分の `<module>.constants.ts` に定義します（[Resend](/docs/integrations/resend)）。
 
-## 環境
+## モード
 
-`wrangler.jsonc` は 4 つの環境を定義します。`vp dev` と `vp build` で使う環境は `CLOUDFLARE_ENV` で選択します。
+`cloudflare.config.ts` は `defineWorker(({ mode }) => …)` を 1 つだけエクスポートします。これは Vite の 4 つのモードそれぞれについて、`cf/config` のビルダーで書いた完全な Worker 設定を返し、それ以外のモードは拒否します。`vp dev` と `vp build` で使うモードは `--mode` で選びます（`vp dev --mode development`、`vp build --mode preview`）。Build Output にはそのモードが記録され、`cf deploy --prebuilt` はそのモード用にビルドされた Worker をデプロイします。
 
-| 環境          | バインディング                            | 使用箇所                                        |
-| ------------- | ----------------------------------------- | ----------------------------------------------- |
-| `development` | `.wrangler/state` 内のローカル D1、KV、R2 | `bun run dev`                                   |
-| `preview`     | プレビュー用 D1、KV、R2                   | `bun run build:preview`、`deploy:preview`       |
-| `production`  | 本番用 D1、KV、R2                         | `bun run build:production`、`deploy:production` |
-| `test`        | `.wrangler/test` 内のローカル D1、KV、R2  | `bun run build:test`、Playwright                |
+| モード        | バインディング                                     | 使用箇所                                        |
+| ------------- | -------------------------------------------------- | ----------------------------------------------- |
+| `development` | `.cloudflare/state` 内のローカルの D1、KV、R2      | `bun run dev`                                   |
+| `preview`     | プレビューの D1、KV、R2                            | `bun run build:preview`、`deploy:preview`       |
+| `production`  | 本番の D1、KV、R2                                  | `bun run build:production`、`deploy:production` |
+| `test`        | `.cloudflare/test-state` 内のローカルの D1、KV、R2 | `bun run build:test`、Playwright                |
 
-各環境は、必要なシークレットを `secrets.required` に列挙します。値は対応する `.env.<environment>` ファイルから取得され、デプロイスクリプトは空の値やプレースホルダーの値を拒否したうえで、宣言されたキーを `.wrangler/secrets.<environment>.json` に書き出し、そのファイルを `--secrets-file` で Wrangler に渡します。`test` 環境は、エントリーとして `src/platform/testing/worker.ts` を使い、`.env.test` にコミットされたダミー値を使います。`AFFONSO_PROGRAM_ID` は公開情報なので、シークレットではなく `vars` の下の通常の Worker 変数です。`production` は SaaSy Land のプログラム ID を、`test` はダミー ID を設定しています。1 つのモジュールのシークレットはまとめて、`.env.example`（`test` では `.env.test`）と同じ順序で並びます。そのため、機能はシークレットを 1 つのまとまりとして追加できます。`src/__test__/wrangler.test.ts` は名前を順序どおりに比較し、異なると失敗します。まとまりの間の空行は読みやすさのためだけのもので、フォーマッターが削除することもあるため、テストは空行を比較しません。
+各モードは自身の `env` でシークレットを宣言し、名前ごとに `bindings.secret()` を 1 つ置きます。値は対応する `.env.<mode>` ファイルから読み込まれます。デプロイスクリプトは空の値やプレースホルダーを拒否し、宣言された名前を `.cloudflare/secrets.<mode>.json` に書き出して、そのファイルを `--secrets-file` で `cf deploy` に渡します。`test` モードは `src/platform/testing/worker.ts` をエントリーとして使い、コミット済みの `.env.test` のダミー値を使います。`AFFONSO_PROGRAM_ID` は公開情報なので、シークレットではなく通常の変数 `bindings.text(…)` です。`production` は SaaSy Land 自身のプログラム ID を、`test` はダミーの ID を設定します。`src/__test__/cloudflare-config.test.ts` は名前を比較します。`development`、`preview`、`production` それぞれのシークレットに、Drizzle Kit の D1 HTTP ドライバーだけが読む `D1_HTTP_VARIABLES` の名前を加えたものが `.env.example` の名前と完全に一致し、`test` のシークレットが `.env.test` の名前と完全に一致しなければなりません。
 
-機能のバインディングも独立したブロックになります。R2 バケットは機能のもので、`MEDIA` はコースの、`BUNDLES` はライセンス販売の機能のものです。そのため、各環境で `r2_buckets` は最後に置かれて機能ごとに 1 つのエントリーを持ち、ある機能のないプロジェクトではそのエントリーがありません。`wrangler.test.ts` は、`development` と異なる D1 データベース、KV 名前空間、R2 バケットをバインドする環境があるとき、`development` のバインディングがリモートのとき、`development` が `preview` または `production` とリソースを共有するときにも失敗し、`scripts/verify-bindings.ts` はどのバインディングも名指しせずに、対象環境が宣言するすべてのバインディングをチェックします。
+機能のバインディングも独立したエントリーです。R2 バケットは機能のもので、`MEDIA` はコースの、`BUNDLES` はライセンス販売の機能のものです。そのため各モードの `env` には機能ごとに `bindings.r2(…)` のエントリーが 1 つあり、ある機能のないプロジェクトではそのエントリーがありません。同じテストは、`development` と異なる D1 データベース、KV 名前空間、R2 バケットをバインドするモードがあるとき、`development` または `test` のバインディングがローカルでないとき、`development` または `test` が `preview` や `production` とリソースを共有するとき、`preview` と `production` がリソースを共有するとき、そして `preview` または `production` に名前のないリソースがあるときにも失敗します。`cf deploy --no-provision` はリソースを作成しないからです。さらに、プレビュー Worker が `previewUrls` を有効にした `PREVIEW_WORKER` でないとき、`preview` と `production` のドメインが `DEPLOYED_HOSTS` と異なるとき、ファイルが宣言していないバインディングを Worker が読むか、宣言したバインディングを一度も読まないとき、`vite-env.d.ts` がビルドの読む `VITE_` の値を過不足なく宣言していないときにも失敗します。
 
 ## 型
 
-- `src/types/worker-configuration.d.ts` は `bun run cf-typegen` が `wrangler.jsonc` の `development` 環境から生成し、`DB`、`CACHE`、`MEDIA`、`BUNDLES` のバインディングと `secrets.required` のすべてのシークレットを含む `Cloudflare.Env` を宣言します。`src/types/bindings.d.ts` は、Wrangler が出力しない `ASSETS` を追加します。
-- 機能が `src/types/<feature>.d.ts` で宣言するのは、Wrangler が導き出せないものだけです。`affiliates.d.ts` は `production` と `test` だけが設定する省略可能な `AFFONSO_PROGRAM_ID` 変数、`polar.d.ts` は `POLAR_SERVER` の 2 つの値、`repository-facts.d.ts` は `virtual:repository-facts` と `virtual:repository-tables` のモジュール、`content-indexes.d.ts` は `virtual:content-indexes` モジュールを宣言します。`use-intl.d.ts` は use-intl のメッセージとフォーマットの型を登録します。
+- Git が無視する `.cloudflare/types/index.d.ts` は、`bun run typegen`（`vp exec cf workers types --mode development`）と、すべての `vp dev` と `vp build` が生成します。このファイルは `cloudflare.config.ts` から `Cloudflare.Env` を推論します。`ASSETS` を含むすべてのバインディング、すべてのシークレットと変数が含まれ、`AFFONSO_PROGRAM_ID` のように一部のモードだけが宣言するバインディングは省略可能になります。
+- 機能が `src/types/<feature>.d.ts` で宣言するのは、`cloudflare.config.ts` で表現できないものだけです。`polar.d.ts` は `POLAR_SERVER` の 2 つの値、`repository-facts.d.ts` は `virtual:repository-facts` と `virtual:repository-tables` のモジュール、`content-indexes.d.ts` は `virtual:content-indexes` モジュールを宣言します。`use-intl.d.ts` は use-intl のメッセージとフォーマットの型を登録し、リポジトリのルートにある `vite-env.d.ts` はビルドが読む `import.meta.env` の値 `VITE_GITHUB_TEST_STAR_COUNT` を宣言します。
 - `src/types/router.d.ts` は、ルーターの型と `staticData.namespaces` ルートオプションを登録します。
 
 ## テストランタイムの配線
@@ -72,7 +72,7 @@ Vite プラグインのエントリーには、プラグインのパッケージ
 `src/platform/testing` には、特定の機能に属させることができないものだけを置きます。
 
 - `setup.ts`：jest-dom のマッチャー、各テスト前のバインディングのリセット、サーバー関数をプロセス内で実行するための `createServerFn` の置き換え
-- `mocks/cloudflare.ts`：チェックイン済みのマイグレーションを実行するインメモリ SQLite の D1、インメモリの KV、`wrangler.jsonc` の `test` 環境にある R2 バインディングごとのインメモリのバケット、テストからフラッシュできる `waitUntil`
+- `mocks/cloudflare.ts`：チェックイン済みのマイグレーションを実行するインメモリ SQLite の D1、インメモリの KV、`cloudflare.config.ts` の `test` モードにある R2 バインディングごとのインメモリのバケット、テストからフラッシュできる `waitUntil`
 - `mocks/cache.ts`：`createEdgeCache`。メディア配信のテストで使う Workers のキャッシュのスタブ
 - `mocks/resend.ts`、`mocks/polar.ts`、`mocks/auth.providers.ts`: Resend と Polar の API、Have I Been Pwned の範囲 API の厳密なテストダブル。それぞれプロバイダーのダブルのリスト（`RESEND_PROVIDER_DOUBLES`、`POLAR_PROVIDER_DOUBLES`、`AUTH_PROVIDER_DOUBLES`）に入っています。`mocks/providers.ts` の `DOUBLES` が各リストをインポートし、すべてのテストとブラウザーテスト用の Worker で `fetch` をそれらに振り向け、リセットします
 - `mocks/github.ts`：ブログエディターが呼び出す GitHub REST API の厳密なダブルで、`GITHUB_PROVIDER_DOUBLES` に含まれます。テスト用の鍵で署名された JWT に対してだけインストールトークンを発行し、ブランチ、コミット、プルリクエスト、チェックの実行をメモリに保持します。`lib/github-app.ts` はその鍵を生成し、必要なテストでアプリのシークレットを設定します。インストールトークンを持たないリクエストは `mocks/auth.providers.ts` の `githubApi` に渡り、スター数と GitHub でのサインインに応答します。

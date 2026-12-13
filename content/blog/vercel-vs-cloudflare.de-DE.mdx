@@ -6,7 +6,7 @@ metaDescription: "Vercel vs. Cloudflare Workers für Full-Stack-Apps: Beispielre
 excerpt: "Beide Plattformen rechnen inzwischen die CPU ab, die dein Code nutzt, statt der Zeit, in der er wartet, beide können deine Ausgaben an einem Limit stoppen, und beide betreiben eine Full-Stack-App gut. Was sie noch trennt, ist, was sie messen, wie weit dein Code von deinen Nutzern und deinen Daten entfernt läuft, wie viel der Plattform du auf deinem Laptop ausführen kannst und wie jede mitwächst. Hier ist jeder Unterschied, geprüft auf den eigenen Seiten der Anbieter und gemessen auf einer Website, die im September 2026 von Vercel zu Cloudflare umgezogen ist."
 author: piotr-borowiecki
 date: 2026-11-21
-updated: 2026-12-12
+updated: 2026-12-13
 image: /images/blog/vercel-vs-cloudflare.webp
 imageAlt: "Zwei Stapel nebeneinander: ein hoher Stapel grauer Quadrate und ein niedriger mit einem cyanfarbenen und einem weißen Quadrat und einer kleinen Kette verbundener Quadrate."
 tags:
@@ -574,14 +574,14 @@ Eine Konfigurationsdatei ist nicht nötig; `vercel.json` kommt hinzu, wenn du He
 
 ### Von null zu einer deployten App auf Cloudflare
 
-1. **Lege das Projektgerüst an** mit `npm create cloudflare@latest`, das eine `wrangler.jsonc` neben den Code schreibt, oder füge das Vite-Plugin von Cloudflare zu einer bestehenden Vite-App hinzu.
-2. **Lege die Ressourcen** für jede Umgebung an: `wrangler d1 create`, `wrangler kv namespace create` und `wrangler r2 bucket create`.
-3. **Deklariere sie als Bindings** pro Umgebung in `wrangler.jsonc`, mit dem Migrationsverzeichnis von D1.
-4. **Setze die Secrets** mit `wrangler secret put` und führe die, die jede Umgebung braucht, unter `secrets.required` auf, damit ein Deploy fehlschlägt, wenn eines fehlt.
-5. **Wende die Migrationen an und deploye** mit `wrangler deploy`, oder verbinde das Repository mit Workers Builds.
+1. **Lege das Projektgerüst an** mit `cf init` aus der aktuellen CLI von Cloudflare, das eine `cloudflare.config.ts` neben den Code schreibt, oder führe es in einem bestehenden Projekt aus: Dann bietet es an, eine Wrangler-Konfiguration zu migrieren, und richtet das Projekt für Cloudflare ein.
+2. **Lege die Ressourcen** für jede Umgebung an: `cf d1 create`, `cf kv namespaces create` und `cf r2 buckets create`.
+3. **Deklariere sie als Bindings** in `cloudflare.config.ts`, die für jede Umgebung eine Worker-Konfiguration zurückgibt.
+4. **Deklariere die Secrets**, die jede Umgebung braucht, mit `bindings.secret()` und lade ihre Werte mit `cf deploy --secrets-file` oder `cf workers secrets update` hoch.
+5. **Wende die Migrationen an und deploye** mit `cf d1 migrations apply` und `cf deploy`, oder verbinde das Repository mit Workers Builds.
 6. **Hänge eine eigene Domain an.** Die Domain braucht eine aktive Cloudflare-Zone („an active Cloudflare zone“), und Cloudflare legt die DNS-Einträge an und stellt die nötigen Zertifikate für dich aus („will create DNS records and issue necessary certificates on your behalf“).
 
-Es sind mehr Schritte, und jeder ist eine Entscheidung, die du einmal triffst: welche Ressourcen es gibt, welche Umgebung welche nutzt und welche Secrets jede braucht. Der Migrationsabschnitt weiter unten zeigt die Befehle mit den echten Namen von saasyland.com.
+Es sind mehr Schritte, und jeder ist eine Entscheidung, die du einmal triffst: welche Ressourcen es gibt, welche Umgebung welche nutzt und welche Secrets jede braucht. Mit Wrangler, der älteren CLI von Cloudflare, sind es dieselben Schritte mit einer `wrangler.jsonc`. Der Migrationsabschnitt weiter unten zeigt die Befehle mit den echten Namen von saasyland.com.
 
 ### Betrieb ab Tag zwei
 
@@ -635,7 +635,7 @@ Wrangler führt deinen Worker lokal in einem `workerd`-Prozess aus, und alle Res
 
 Das [Vite-Plugin](https://developers.cloudflare.com/workers/vite-plugin/) von Cloudflare macht dasselbe innerhalb des Vite-Dev-Servers: Der Worker läuft in einem lokalen workerd-Prozess („runs inside a local workerd process“), der den Runtime-APIs und dem Verhalten deployter Workers sehr nahekommt („closely matches the runtime APIs and behavior of deployed Workers“), und das Plugin unterstützt offiziell TanStack Start und React Router. Genau das nutzt saasyland.com in der Entwicklung.
 
-saasyland.com hängt davon ab und hat herausgefunden, was ohne das passiert. Bis [#258](https://github.com/saasyland/saasyland.com/pull/258) band seine Umgebung `development` die Preview-D1-Datenbank entfernt, also schrieb die lokale Entwicklung in Preview-Daten, und seine Datenbankskripte für die Entwicklung erreichten alle die Preview-Datenbank. Jetzt binden `development` und `test` lokale D1-, KV- und R2-Ressourcen unter `.wrangler/`, `bun run dev` braucht kein Cloudflare-Login, und ein Test schlägt fehl, wenn ein Binding der Entwicklung auf eine entfernte Ressource zeigt oder eine Ressource mit Preview oder Produktion teilt. Produktion, Preview, Entwicklung und Test haben jeweils eine eigene Datenbank; der [Datenbank-Leitfaden](/docs/tooling/database) führt sie auf.
+saasyland.com hängt davon ab und hat herausgefunden, was ohne das passiert. Bis [#258](https://github.com/saasyland/saasyland.com/pull/258) band seine Umgebung `development` die Preview-D1-Datenbank entfernt, also schrieb die lokale Entwicklung in Preview-Daten, und seine Datenbankskripte für die Entwicklung erreichten alle die Preview-Datenbank. Jetzt binden `development` und `test` lokale D1-, KV- und R2-Ressourcen unter `.cloudflare/`, `bun run dev` braucht kein Cloudflare-Login, und ein Test schlägt fehl, wenn ein Binding der Entwicklung auf eine entfernte Ressource zeigt oder eine Ressource mit Preview oder Produktion teilt. Produktion, Preview, Entwicklung und Test haben jeweils eine eigene Datenbank; der [Datenbank-Leitfaden](/docs/tooling/database) führt sie auf.
 
 Bei Vercel führt die lokale Entwicklung den Dev-Server deines Frameworks in Node.js aus, was der Produktion sehr nahekommt, und `vercel env pull` holt die Variablen der Umgebung. Die eigene CLI-Dokumentation von Vercel rät von `vercel dev` ab, wenn der Entwicklungsbefehl deines Frameworks bereits alle Funktionen bietet, die du brauchst („already provides all the features you need“), wie es `next dev` tut. Deine Datenbank kommt von deinem Anbieter, also braucht die lokale Entwicklung eine eigene Entwicklungsdatenbank oder ein lokales Postgres.
 
@@ -659,7 +659,7 @@ Auf Cloudflare läuft Next.js über einen Adapter. Cloudflare empfiehlt vinext a
 
 ### Deploy-Geschwindigkeit
 
-Der Schritt, der allein der Plattform gehört, ist bei Cloudflare kurz. Bei den drei Produktions-Deploys von saasyland.com am 21. November 2026 ([1](https://github.com/saasyland/saasyland.com/actions/runs/44914664854), [2](https://github.com/saasyland/saasyland.com/actions/runs/44912243597), [3](https://github.com/saasyland/saasyland.com/actions/runs/44901514997)) dauerte `wrangler deploy` 29, 33 und 31 Sekunden, das Anwenden der D1-Migrationen ein bis zwei Sekunden und der Build des Workers in GitHub Actions zwischen zwei und dreieinhalb Minuten.
+Der Schritt, der allein der Plattform gehört, ist bei Cloudflare kurz. Bei den drei Produktions-Deploys von saasyland.com am 21. November 2026 ([1](https://github.com/saasyland/saasyland.com/actions/runs/44914664854), [2](https://github.com/saasyland/saasyland.com/actions/runs/44912243597), [3](https://github.com/saasyland/saasyland.com/actions/runs/44901514997)) dauerte das Deployment des Workers 29, 33 und 31 Sekunden, das Anwenden der D1-Migrationen ein bis zwei Sekunden und der Build des Workers in GitHub Actions zwischen zwei und dreieinhalb Minuten.
 
 Vercel baut auf eigenen Maschinen, bei neuen Pro-Teams standardmäßig auf Elastic-Build-Maschinen mit bis zu 30 vCPUs, innerhalb eines Limits von 45 Minuten pro Deployment, in kostenpflichtigen Tarifen abgerechnet ab 0,0035 $ pro CPU-Minute, mit bis zu 6.000 Deployments am Tag bei Pro. Das Promoten eines vorbereiteten Builds oder ein Rollback weist deine Domains neu zu, ohne neu zu bauen. Wir haben dieselbe App nicht auf Vercel gemessen, also behaupten wir nichts darüber, welche Plattform vom Push bis in Produktion schneller ist.
 
@@ -667,7 +667,7 @@ Vercel baut auf eigenen Maschinen, bei neuen Pro-Teams standardmäßig auf Elast
 
 **Bei Vercel** ist deine Datenbank ein Connection-String in einer Umgebungsvariable, die die Marketplace-Integration hinzufügt. Jede Variable ist entweder Config, für dein Team lesbar, oder Secret, nach dem Speichern nur noch beschreibbar; alle zusammen dürfen 64 KB pro Deployment umfassen; Preview-Variablen können sich pro Git-Branch unterscheiden; und eine Änderung gilt nur für neue Deployments, braucht also einen erneuten Deploy.
 
-**Bei Cloudflare** sind Ressourcen Bindings, die in `wrangler.jsonc` deklariert und in deinem Code typisiert sind, und Secrets werden getrennt davon gehalten: Secret-Werte sind in Wrangler und im Cloudflare-Dashboard nicht mehr sichtbar, nachdem du sie festgelegt hast („secret values are not visible within Wrangler or Cloudflare dashboard after you define them“), und `wrangler secret put` erstellt eine neue Version des Workers und deployt sie sofort („creates a new version of the Worker and deploys it immediately“). Lokal kommen Secrets aus `.dev.vars` oder `.env`, und `secrets.required` lässt einen Deploy fehlschlagen, wenn eines fehlt. saasyland.com ergänzt eine eigene Regel: Ein Deploy lehnt ein leeres Secret oder einen Platzhalter wie `[UPDATE]` ab, seit ein solcher Platzhalter in Produktion gelandet ist und die Anmeldung mit Google lahmgelegt hat ([#223](https://github.com/saasyland/saasyland.com/pull/223)).
+**Bei Cloudflare** sind Ressourcen Bindings, die in der Konfiguration des Workers deklariert und in deinem Code typisiert sind, und Secrets werden getrennt davon gehalten: Secret-Werte sind in Wrangler und im Cloudflare-Dashboard nicht mehr sichtbar, nachdem du sie festgelegt hast („secret values are not visible within Wrangler or Cloudflare dashboard after you define them“), und `wrangler secret put` erstellt eine neue Version des Workers und deployt sie sofort („creates a new version of the Worker and deploys it immediately“). Mit Wrangler kommen Secrets lokal aus `.dev.vars` oder `.env`, und `secrets.required` lässt einen Deploy fehlschlagen, wenn eines fehlt. Mit der `cf`-CLI deklariert `cloudflare.config.ts` jedes Secret mit `bindings.secret()`, und das Vite-Plugin liest seinen lokalen Wert aus den `.env`-Dateien des Build-Modus, so wie bei saasyland.com. saasyland.com ergänzt eine eigene Regel: Ein Deploy lehnt ein leeres Secret oder einen Platzhalter wie `[UPDATE]` ab, seit ein solcher Platzhalter in Produktion gelandet ist und die Anmeldung mit Google lahmgelegt hat ([#223](https://github.com/saasyland/saasyland.com/pull/223)).
 
 ### Logs, Tracing und Observability
 
@@ -681,7 +681,7 @@ Bei Vercel debuggst du Node.js mit den Werkzeugen, die du schon nutzt, und der P
 
 ### CLIs und CI
 
-Beide CLIs decken die ganze Plattform ab. `vercel` deployt, holt Umgebungsvariablen, verwaltet Budgets und Rolling Releases und durchsucht die Dokumentation; `wrangler` führt die lokale Runtime aus, deployt, lädt Versionen hoch, verwaltet D1, KV, R2 und Secrets, verfolgt Logs live und rollt zurück. Für die CI deployt die Git-Integration von Vercel jeden Push ohne Pipeline, und `vercel build` baut in deiner eigenen CI, wenn du das brauchst. Cloudflare bietet Workers Builds, mit 6.000 Build-Minuten im Monat in kostenpflichtigen Tarifen, danach 0,005 $ pro Minute und einem Timeout von 20 Minuten, oder `wrangler deploy` aus jeder CI mit einem API-Token, und das macht saasyland.com aus GitHub Actions, sobald seine Checks und Browsertests bestanden sind.
+Die CLIs beider Plattformen decken jeweils die ganze Plattform ab. `vercel` deployt, holt Umgebungsvariablen, verwaltet Budgets und Rolling Releases und durchsucht die Dokumentation; `cf`, die aktuelle CLI von Cloudflare, startet den Dev-Server, deployt, lädt Versionen hoch, verwaltet D1, KV, R2 und Secrets und verfolgt Logs live, was auch `wrangler`, die ältere CLI, kann. Für die CI deployt die Git-Integration von Vercel jeden Push ohne Pipeline, und `vercel build` baut in deiner eigenen CI, wenn du das brauchst. Cloudflare bietet Workers Builds, mit 6.000 Build-Minuten im Monat in kostenpflichtigen Tarifen, danach 0,005 $ pro Minute und einem Timeout von 20 Minuten, oder `cf deploy` aus jeder CI mit einem API-Token, und das macht saasyland.com aus GitHub Actions, sobald seine Checks und Browsertests bestanden sind.
 
 ### Dokumentation, Ökosystem und Lock-in
 
@@ -719,15 +719,10 @@ Ein Isolate hat 128 MB Arbeitsspeicher, und der Worker muss innerhalb einer Seku
 
 ### Debugging in Produktion
 
-Stacktraces aus gebündeltem Code sind ohne Source-Maps schwer zu lesen, und Source-Maps machen den Upload größer. saasyland.com hat sie abgeschaltet, nachdem das Vite-Plugin von Cloudflare begonnen hatte, sie standardmäßig hochzuladen: Bei etwa 3.300 Modulen verdoppelten die Maps den Upload, und die API von Cloudflare lehnte ihn mit „multipart: message too large“ ab, wie [Commit 704bbef](https://github.com/saasyland/saasyland.com/commit/704bbef94) festhält. Die Einstellung ist noch immer aus:
+Stacktraces aus gebündeltem Code sind ohne Source-Maps schwer zu lesen, und Source-Maps machen den Upload größer. saasyland.com hat sie abgeschaltet, nachdem das Vite-Plugin von Cloudflare begonnen hatte, sie standardmäßig hochzuladen: Bei etwa 3.300 Modulen verdoppelten die Maps den Upload, und die API von Cloudflare lehnte ihn mit „multipart: message too large“ ab, wie [Commit 704bbef](https://github.com/saasyland/saasyland.com/commit/704bbef94) festhält. Der Build erzeugt für den Worker keine Source-Maps:
 
-```jsonc title="wrangler.jsonc"
-  "compatibility_date": "2026-12-01",
-  "keep_vars": true,
-  "upload_source_maps": false,
-  "observability": {
-    "enabled": true,
-  },
+```ts title="vite.config.ts"
+  environments: { ssr: { build: { sourcemap: false } } },
 ```
 
 Logs bleiben bei Paid 7 Tage erhalten, Version URLs lassen sich nicht per Tail verfolgen, und ein lokaler Lauf in `workerd` bildet nicht nach, wie Isolates am Edge erstellt, geteilt und verworfen werden.
@@ -793,7 +788,7 @@ Jede Zeile wägt die drei für eine Art von Projekt gemeinsam ab. Lies den Leitf
 
 Bis September 2026 war saasyland.com eine Next.js-16-App auf Vercel, mit Postgres auf Neon und Redis auf Upstash, deployt mit `vercel deploy`. Am 6. September 2026 ist es zu TanStack Start auf Cloudflare Workers mit D1, KV und R2 [umgezogen](https://github.com/saasyland/saasyland.com/commit/0b9a1b986). Wir haben uns aus fünf Gründen für Cloudflare entschieden, und jeder davon ist heute im Repository sichtbar:
 
-1. **Eine Plattform statt drei.** Der Servercode, die Datenbank, der Cache, der private Dateispeicher und die statischen Dateien der Website sind Bindings in einer einzigen `wrangler.jsonc`, mit einem Konto, einer Rechnung und einem Satz Zugangsdaten für Deploys. Vor dem Umzug brauchte dieselbe Website Konten bei Vercel, Neon und Upstash, jedes mit eigenen Zugangsdaten in jeder Umgebung.
+1. **Eine Plattform statt drei.** Der Servercode, die Datenbank, der Cache, der private Dateispeicher und die statischen Dateien der Website sind Bindings in einer einzigen `cloudflare.config.ts`, mit einem Konto, einer Rechnung und einem Satz Zugangsdaten für Deploys. Vor dem Umzug brauchte dieselbe Website Konten bei Vercel, Neon und Upstash, jedes mit eigenen Zugangsdaten in jeder Umgebung.
 2. **Das Kostenmodell passt zu einem Produkt, das an ein kleines Publikum weltweit verkauft.** Die Website liefert Marketingseiten, Dokumentation und einen Blog in <RepositoryFact name="languages" /> Sprachen aus, dazu einen Kundenbereich, einen Adminbereich, eine Lizenz-API und Zahlungs-Webhooks. Ihre statischen Dateien kosten in der Auslieferung nichts, ihre Requests sind kurz, und niemand, der sie deployt, kostet einen Nutzerplatz.
 3. **Bindings.** Nutzer, Sitzungen, Lizenzen und Kurse sind Zeilen in D1, eine gecachte Antwort liegt in KV, und Kursvideos und CLI-Bundles sind Objekte in R2, alle über `env` erreichbar, ohne Connection-Strings, Pools oder Treiber, und alle für Entwicklung und Tests lokal simuliert.
 4. **Keine Egress-Gebühren.** Kursvideos und die Vorlagen-Bundles der CLI werden aus R2 über den Worker ausgeliefert, sodass die Rechnung nicht mit dem wächst, was Kunden ansehen oder herunterladen.
@@ -818,15 +813,15 @@ Der Umzug hatte Kosten, und auch die hält das Repository fest: ein kalter Pfad,
 Ob du migrierst oder neu anfängst, eine Full-Stack-App auf Workers braucht dieselben wenigen Schritte, und der Leitfaden [Eine Preview deployen](/docs/getting-started/deploy-preview) von saasyland.com führt sie mit echten Namen aus:
 
 1. **Lege die Ressourcen** für jede Umgebung an: eine D1-Datenbank, einen KV-Namespace und die R2-Buckets, die du brauchst.
-2. **Deklariere sie als Bindings** in `wrangler.jsonc`, pro Umgebung, mit dem Migrationsverzeichnis der Datenbank.
-3. **Wende die Migrationen** mit `wrangler d1 migrations apply` auf die Zieldatenbank an, bevor der Code live geht, der sie braucht.
-4. **Deploye** mit `wrangler deploy`, aus deiner eigenen CI oder mit Workers Builds.
+2. **Deklariere sie als Bindings** in `cloudflare.config.ts`, pro Umgebung.
+3. **Wende die Migrationen** mit `cf d1 migrations apply` auf die Zieldatenbank an, bevor der Code live geht, der sie braucht.
+4. **Deploye** mit `cf deploy`, aus deiner eigenen CI oder mit Workers Builds.
 
 ```sh
-bunx wrangler login
-bunx wrangler d1 create saasyland_com_preview
-bunx wrangler kv namespace create CACHE --env preview
-bunx wrangler r2 bucket create saasyland-preview
+vp exec cf auth login
+vp exec cf d1 create --name saasyland_com_preview
+vp exec cf kv namespaces create --title saasyland-preview-cache
+vp exec cf r2 buckets create --name saasyland-preview
 ```
 
 Unser [Leitfaden für ein SaaS auf Workers](/blog/saas-on-cloudflare-workers-d1-kv-r2) behandelt, was danach kommt: welche Daten wohin gehören, Migrationen ohne Ausfallzeit und die Checks, die vor und nach jedem Deploy laufen sollten.

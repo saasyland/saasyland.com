@@ -41,12 +41,12 @@ openssl pkcs8 -topk8 -nocrypt -in editor.private-key.pem -out editor.pkcs8.pem
 Власник задає секрети застосунку у Worker кожного середовища, яке має редагувати публікації, тут у продакшні:
 
 ```sh
-bunx wrangler secret put GITHUB_APP_ID --env production
-bunx wrangler secret put GITHUB_APP_INSTALLATION_ID --env production
-bunx wrangler secret put GITHUB_APP_PRIVATE_KEY --env production < editor.pkcs8.pem
+vp exec cf workers secrets update GITHUB_APP_ID --worker saasyland --type secret_text --text "<app ID>"
+vp exec cf workers secrets update GITHUB_APP_INSTALLATION_ID --worker saasyland --type secret_text --text "<installation ID>"
+vp exec cf workers secrets update GITHUB_APP_PRIVATE_KEY --worker saasyland --type secret_text --text "$(cat editor.pkcs8.pem)"
 ```
 
-Після цього видаліть обидва файли з ключем. Розгорнуті середовища не перелічують ці назви в `secrets.required` у `wrangler.jsonc`, тож розгортання ніколи від них не залежить: поки якогось бракує або він некоректний, `/admin/blog/<slug>` повідомляє, що GitHub App не налаштовано, і дає посилання на цю сторінку, а решта сайту працює як раніше. Тестове середовище їх перелічує, з фіктивними значеннями в `.env.test`, щоб браузерні тести діставалися до дубля GitHub у `src/platform/testing/mocks/github.ts`, який приймає лише JWT, підписаний тестовим ключем.
+Після цього видаліть обидва файли з ключем. Ці назви оголошує лише режим `test` у `cloudflare.config.ts`, тож розгортання ніколи від них не залежить, а наступні розгортання зберігають їх, щойно їх задано: поки якогось бракує або він некоректний, `/admin/blog/<slug>` повідомляє, що GitHub App не налаштовано, і дає посилання на цю сторінку, а решта сайту працює як раніше. У `test` вони мають фіктивні значення в `.env.test`, щоб браузерні тести діставалися до дубля GitHub у `src/platform/testing/mocks/github.ts`, який приймає лише JWT, підписаний тестовим ключем.
 
 ## Що з ним робить редактор [#what-the-editor-does-with-it]
 

@@ -2,8 +2,7 @@ import { PolarRateLimitError } from "@polar-sh/sdk"
 import { createPolarCore, type models } from "@polar-sh/sdk/2026-10"
 import { createOrdersService } from "@polar-sh/sdk/2026-10/services/orders"
 import { and, asc, eq, isNull } from "drizzle-orm"
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises"
-import { join } from "node:path"
+import { readFile } from "node:fs/promises"
 import process from "node:process"
 import { setTimeout as sleep } from "node:timers/promises"
 import { parseEnv } from "node:util"
@@ -20,7 +19,6 @@ import { D1_ENVIRONMENTS, executeD1, inline, sqlBuilder } from "./d1-execute.ts"
 import { scriptArguments } from "./run-command.ts"
 
 const DEFAULT_RETRY_AFTER_SECONDS = 60
-const STATEMENTS_DIRECTORY = ".wrangler/tmp"
 const USAGE = "Usage: bun run orders:backfill:<local|preview|production>"
 
 const environmentSchema = zod.enum(D1_ENVIRONMENTS)
@@ -37,14 +35,14 @@ const file = `.env.${environment.data}`
 const settings = settingsSchema.parse(parseEnv(await readFile(file, "utf8")))
 const orders = createOrdersService(createPolarCore({ accessToken: settings.POLAR_ACCESS_TOKEN, environment: settings.POLAR_SERVER }))
 
-const execute = async (input: readonly ["--command" | "--file", string]): Promise<unknown[]> => {
-  const results = await executeD1({ environment: environment.data, input })
+const execute = async (statements: readonly string[]): Promise<unknown[]> => {
+  const results = await executeD1({ environment: environment.data, statements })
   return results.flat()
 }
 
 const pendingOrders = async (): Promise<string[]> => {
   const query = sqlBuilder.select({ id: order.id }).from(order).where(isNull(order.discountAmount)).orderBy(asc(order.placedAt)).toSQL()
-  const rows = await execute(["--command", inline(query)])
+  const rows = await execute([inline(query)])
 
   return rows.map((row) => pendingSchema.parse(row).id)
 }
@@ -80,11 +78,7 @@ const termsStatements = async (orderId: string): Promise<string[]> => {
 }
 
 const applyStatements = async (statements: readonly string[]): Promise<void> => {
-  const path = join(STATEMENTS_DIRECTORY, `backfill-order-terms.${environment.data}.sql`)
-  await mkdir(STATEMENTS_DIRECTORY, { recursive: true })
-  await writeFile(path, statements.join("\n"))
-  await execute(["--file", path])
-  await rm(path)
+  await execute(statements)
 }
 
 const backfill = async (): Promise<void> => {

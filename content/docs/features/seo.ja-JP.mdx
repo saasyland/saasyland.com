@@ -3,7 +3,7 @@ title: "検索エンジンとソーシャルプレビュー"
 description: "ページのメタデータ、構造化データ、robots.txt、サイトマップ、そしてビルドがプリレンダリングされたすべてのページ用に描画するソーシャルカード。"
 ---
 
-各ページは、ルートの `head` を通じて検索エンジンとリンクプレビューに自身の情報を伝えます。ビルドはその情報から、プリレンダリングされたページのサイトマップと、それぞれのページのソーシャルカードを生成します。どちらも `dist/client` に置かれる静的ファイルなので、これらに関して Worker で実行されるものはありません。コースのページはリクエストごとに D1 から読み込まれるため、Worker が専用のサイトマップにそれらを載せ、両方のサイトマップを指定して日付を付けるサイトマップインデックスも書き出します（[コースのサイトマップ](#course-sitemap)と[サイトマップインデックス](#sitemap-index)を参照）。
+各ページは、ルートの `head` を通じて検索エンジンとリンクプレビューに自身の情報を伝えます。ビルドはその情報から、プリレンダリングされたページのサイトマップと、それぞれのページのソーシャルカードを生成します。どちらも `.cloudflare/output/v1/workers/default/assets` に置かれる静的ファイルなので、これらに関して Worker で実行されるものはありません。コースのページはリクエストごとに D1 から読み込まれるため、Worker が専用のサイトマップにそれらを載せ、両方のサイトマップを指定して日付を付けるサイトマップインデックスも書き出します（[コースのサイトマップ](#course-sitemap)と[サイトマップインデックス](#sitemap-index)を参照）。
 
 ## ページのメタデータ
 
@@ -83,24 +83,24 @@ Worker がリクエストごとに描画するページ、つまり <RepositoryF
 - フォントはサイトが配信しているファイルそのものです。`takumi.fonts.ts` は、`url()` をソースに持つすべての `@font-face` ルールを、Unicode の範囲付きの Geist と Geist Mono のサブセットを宣言する `fonts.css` と、`@fontsource-variable/noto-sans-jp` から読み込みます。後者を使うのは、サイトでは日本語をシステムフォントに任せているためです。Takumi は、カードのテキストが使うサブセットだけを読み込みます。各フォントフェイスは `APP_NAME` にファミリー名を続けた名前で登録します。Takumi はラテン文字だけの独自の Geist を同梱しており、そうしないとサイトのキリル文字とラテン拡張のサブセットではなく、そちらが選ばれてしまうためです。
 - ロゴは `src/presentation/branding` の `APP_LOGO_PATH` で、`Wordmark` が描画するのと同じパスです。
 
-デザインを変更するには、`social-card.tsx` を編集して `bun run build:test` を実行し、`dist/client/images/og` のカードを開いて確認します。
+デザインを変更するには、`social-card.tsx` を編集して `bun run build:test` を実行し、`.cloudflare/output/v1/workers/default/assets/images/og` のカードを開いて確認します。
 
 ## サイトマップと robots.txt [#sitemap-and-robotstxt]
 
-`public/robots.txt` は、パスなしレイアウトのルート ID（`/_site` と、以前のレイアウトのルート ID である `/_landing`）を除くすべてのパスを許可し、`https://saasyland.com/sitemap.xml` を指定しています。この行が `APP_URL` と `ROUTES.SITEMAPS.INDEX` に一致しないと、`robots.test.ts` が失敗します。これは `production` ビルドが配信するファイルです。それ以外のモードのビルド（`preview.saasyland.com` のプレビューデプロイを含む）は、`dist/client` にあるこのファイルを、すべてのパスを禁止する `src/lib/robots.ts` の `NON_PRODUCTION_ROBOTS_TXT` で上書きします。そのため、ページにすでに `noindex, nofollow` が付いているデプロイに、クローラーがリクエストを費やすことはなくなります。各ビルドスクリプトは自分のモードを `scripts/generate-seo-files.ts` に渡し、このスクリプトがファイルを書き出します。Cloudflare のマネージド robots.txt がゾーンで有効になっている場合は、どちらのファイルにも、その先頭に Cloudflare 独自のコンテンツシグナルのブロックが追加されます。このブロックは `Allow: /` ですべてのエージェントにすべてのパスを許可します。クローラーは同じエージェントのグループを統合し、一致するルールのうち最も長いものに従い、長さが同じなら Allow を優先します（RFC 9309）。そのため `NON_PRODUCTION_ROBOTS_TXT` は、`Allow: /` より長いルールである `/*` を禁止します。`Disallow: /` では長さが同じになり、Allow が優先されてしまいます。`robots.test.ts` は、このブロックを先頭に付けたファイルを検証します。`public/_headers` は `robots.txt`、`llms.txt`、`/.well-known/security.txt` を `text/plain; charset=utf-8` として配信します。そのため、読み取る側は `llms.txt` のタイポグラフィ用の引用符やダッシュといった ASCII 以外の文字を UTF-8 としてデコードでき、`security.txt` は RFC 9116 が求めるパラメーターを備えます。`sitemap.xml` はサイトマップインデックスで、プリレンダリングされたページのサイトマップである `sitemap-pages.xml` と、機能が自前で配信するすべてのサイトマップ（現在は `/sitemap-courses.xml`）を指定します。そのため検索エンジンは、`robots.txt` が示す 1 つのアドレスからそのすべてを見つけられます（[サイトマップインデックス](#sitemap-index)を参照）。
+`public/robots.txt` は、パスなしレイアウトのルート ID（`/_site` と、以前のレイアウトのルート ID である `/_landing`）を除くすべてのパスを許可し、`https://saasyland.com/sitemap.xml` を指定しています。この行が `APP_URL` と `ROUTES.SITEMAPS.INDEX` に一致しないと、`robots.test.ts` が失敗します。これは `production` ビルドが配信するファイルです。それ以外のモードのビルド（`preview.saasyland.com` のプレビューデプロイを含む）は、`.cloudflare/output/v1/workers/default/assets` にあるこのファイルを、すべてのパスを禁止する `src/lib/robots.ts` の `NON_PRODUCTION_ROBOTS_TXT` で上書きします。そのため、ページにすでに `noindex, nofollow` が付いているデプロイに、クローラーがリクエストを費やすことはなくなります。各ビルドスクリプトは自分のモードを `scripts/generate-seo-files.ts` に渡し、このスクリプトがファイルを書き出します。Cloudflare のマネージド robots.txt がゾーンで有効になっている場合は、どちらのファイルにも、その先頭に Cloudflare 独自のコンテンツシグナルのブロックが追加されます。このブロックは `Allow: /` ですべてのエージェントにすべてのパスを許可します。クローラーは同じエージェントのグループを統合し、一致するルールのうち最も長いものに従い、長さが同じなら Allow を優先します（RFC 9309）。そのため `NON_PRODUCTION_ROBOTS_TXT` は、`Allow: /` より長いルールである `/*` を禁止します。`Disallow: /` では長さが同じになり、Allow が優先されてしまいます。`robots.test.ts` は、このブロックを先頭に付けたファイルを検証します。`public/_headers` は `robots.txt`、`llms.txt`、`/.well-known/security.txt` を `text/plain; charset=utf-8` として配信します。そのため、読み取る側は `llms.txt` のタイポグラフィ用の引用符やダッシュといった ASCII 以外の文字を UTF-8 としてデコードでき、`security.txt` は RFC 9116 が求めるパラメーターを備えます。`sitemap.xml` はサイトマップインデックスで、プリレンダリングされたページのサイトマップである `sitemap-pages.xml` と、機能が自前で配信するすべてのサイトマップ（現在は `/sitemap-courses.xml`）を指定します。そのため検索エンジンは、`robots.txt` が示す 1 つのアドレスからそのすべてを見つけられます（[サイトマップインデックス](#sitemap-index)を参照）。
 
 `public/llms.txt` は、SaaSy Land が何か、CLI が現在何を生成するか、ドキュメントの各セクションがどこから始まるか、どの記事がほかのキットと比較しているかを AI アシスタントに伝えます。手書きのファイルで、ドキュメントのセクション、公開済みの比較記事、または課金を含む CLI が生成するオプションのいずれかが抜けているか、サイトが配信しないページにリンクしていると、`src/__test__/llms-txt.test.ts` が失敗します。
 
 すべてのロケールのドキュメントの各ページは、コーディングエージェントや AI アシスタント向けの Markdown ファイルとしても、`/docs/getting-started/installation.md` や `/pl-PL/docs/getting-started/installation.md` のように、そのアドレスに `.md` を付けた場所にあります。ページは `<link rel="alternate" type="text/markdown">`（`fumadocs.docs.ts` の `docsHead`）でそのファイルを示します。`scripts/generate-seo-files.ts` は `writeDocsMarkdown`（`src/lib/docs-markdown.ts`）でファイルを書き出します。これはプリレンダリングされた各記事を Markdown に変換するので、ファイルはページと同じ値を表示します。Worker が HTML に書き込む価格は、そこでは `TIER_PRICES` のプランの価格になります。また、英語のドキュメントの各ページを説明付きで `llms.txt` の手書き部分の下に追加し、全ページを `/llms-full.txt` に、各セクションのページを `/docs/<section>/llms-full.txt` に書き出します。変更履歴の古いページは含めません。`public/_headers` は Markdown ファイルを `text/markdown; charset=utf-8` として、`llms-full.txt` ファイルをプレーンテキストとして、すべて `X-Robots-Tag: noindex` 付きで配信するので、検索結果には引き続き HTML のページが表示されます。これらは静的ファイルなので、Cloudflare は Worker を実行せずに配信します。`e2e/specs/content-seo.spec.ts` は、すべてのロケールのドキュメントの各ページにファイルがあり、どのファイルにも MDX コンポーネントが残っていないことを確認します。
 
-`scripts/generate-seo-files.ts` は、すべてのビルドスクリプトの最後、`verify-build.ts` の後に実行されます。`src/lib/page-head.ts` の `readPageHead` で `dist/client` にあるプリレンダリングされたすべてのページの head を読み取り、次の処理を行います。
+`scripts/generate-seo-files.ts` は、すべてのビルドスクリプトの最後、`verify-build.ts` の後に実行されます。`src/lib/page-head.ts` の `readPageHead` で `.cloudflare/output/v1/workers/default/assets` にあるプリレンダリングされたすべてのページの head を読み取り、次の処理を行います。
 
-1. `robots` ディレクティブがインデックスを許可し、かつ本番用の `robots.txt` がそのパスを禁止していないすべてのページを載せた `dist/client/sitemap-pages.xml`（`ROUTES.SITEMAPS.PAGES`）を書き出します（`src/lib/sitemap.ts` の `listedPages` と `buildSitemap`。照合には `src/lib/robots.ts` の RFC 9309 に沿ったマッチングを使います）。各 `<url>` には、そのページ自身の `alternate` リンクを `x-default` も含めて `xhtml:link` エントリーとして列挙します。同じ URL が 2 回現れる場合や、言語グループの内容が矛盾している場合、ビルドは失敗します。矛盾とは、代替ページの中に自身または `x-default` を指定していないページ、サイトマップに載っていない代替ページ、同じグループなのに異なる代替ページを指定している 2 つのページ、末尾がスラッシュのアドレスのいずれかです。`ROBOTS.NOINDEX_NOFOLLOW` はページ自身のディレクティブとは見なされないため、どのビルドモードでも同じサイトマップが書き出されます。`production` ビルドでこれを持つ唯一のページであるランディングページのプレビューは、プリレンダリングされません。
+1. `robots` ディレクティブがインデックスを許可し、かつ本番用の `robots.txt` がそのパスを禁止していないすべてのページを載せた `sitemap-pages.xml`（`ROUTES.SITEMAPS.PAGES`）を書き出します（`src/lib/sitemap.ts` の `listedPages` と `buildSitemap`。照合には `src/lib/robots.ts` の RFC 9309 に沿ったマッチングを使います）。各 `<url>` には、そのページ自身の `alternate` リンクを `x-default` も含めて `xhtml:link` エントリーとして列挙します。同じ URL が 2 回現れる場合や、言語グループの内容が矛盾している場合、ビルドは失敗します。矛盾とは、代替ページの中に自身または `x-default` を指定していないページ、サイトマップに載っていない代替ページ、同じグループなのに異なる代替ページを指定している 2 つのページ、末尾がスラッシュのアドレスのいずれかです。`ROBOTS.NOINDEX_NOFOLLOW` はページ自身のディレクティブとは見なされないため、どのビルドモードでも同じサイトマップが書き出されます。`production` ビルドでこれを持つ唯一のページであるランディングページのプレビューは、プリレンダリングされません。
 2. サイトマップに載っているブログの一覧と記事の head から、すべての言語のブログの RSS フィードを書き出します（`src/lib/feed.ts` の `buildBlogFeeds`）。[ブログ](/docs/features/blog#feed)を参照してください。
 3. [アイコンと Web アプリマニフェスト](#icons-and-the-web-app-manifest)のアイコンを描画し、マニフェストを書き出します。マークの各サイズから背景が透明な RGBA の PNG として作る `favicon.ico`（PNG を 1 つのファイルにまとめる `src/lib/site-icons.ts` の `icoFile`）、`icon.svg`（`SVG_ICON`）、`apple-touch-icon.png`、マニフェストのアイコン、`manifest.webmanifest`（`WEB_MANIFEST_CONTENT`）です。
-4. サイトカードとすべてのページのカードを `dist/client/images/og` に描画します。2 つのページが同じ画像を指定している場合は失敗します。
-5. `src/lib/security-txt.ts` の `SECURITY_TXT_CONTENT` から `dist/client/.well-known/security.txt` を書き出します（[セキュリティポリシー](/docs/project/security-policy#report)を参照）。
-6. `production` 以外のすべてのビルドモードで、サイトマップが本番用のルールを読み取った後に、`dist/client/robots.txt` を `NON_PRODUCTION_ROBOTS_TXT` で置き換えます。
+4. サイトカードとすべてのページのカードを `images/og` に描画します。2 つのページが同じ画像を指定している場合は失敗します。
+5. `src/lib/security-txt.ts` の `SECURITY_TXT_CONTENT` から `.well-known/security.txt` を書き出します（[セキュリティポリシー](/docs/project/security-policy#report)を参照）。
+6. `production` 以外のすべてのビルドモードで、サイトマップが本番用のルールを読み取った後に、`robots.txt` を `NON_PRODUCTION_ROBOTS_TXT` で置き換えます。
 
 スクリプトはページのサイトマップとフィードを 1 つの XML ファイルのリストとして書き出すため、ブログを含む `content` 機能を外してビルドしたサイトではサイトマップだけを書き出します。そして、書き出したファイル、サイトマップに載せたページ数、書き出したカードの数、かかった時間を出力します。すべての `<url>` には、その内容が最後に変わった日付を示す `<lastmod>` が付きます。[最終更新日](#last-modification-dates)を参照してください。
 
@@ -138,7 +138,7 @@ Takumi とこのスクリプトはビルド時にしか実行されず、`sitema
 
 `public/` にある、サイトの IndexNow キーを名前に持つテキストファイルには、[IndexNow](https://www.indexnow.org/documentation) が求めるとおり、そのキーが入っています。これにより、デプロイの URL を Bing、Yandex など IndexNow を読む検索エンジンへまとめて送信できます。キーは公開を前提としたもので、送信がドメインの所有者からであることを示すだけです。
 
-CI が本番へデプロイするたびに、そのデプロイで追加、変更、削除されたページを送信します。`bun run deploy:production` による手動のデプロイでは何も送信しません。`wrangler deploy` の前に `deploy-reusable.yml` が `bun scripts/indexnow.ts record` で稼働中のサイトのサイトマップを記録し、稼働中のサイトの確認の後に `bun scripts/indexnow.ts submit` が新しいサイトマップを読み、各ページとその `<lastmod>` を記録と比べ、サイトがキーを返すことを確かめてから、差分を IndexNow に送ります（`src/lib/indexnow.ts`）。記録がなければ、すべてのページを送ります。どちらのステップも失敗してよく、その時点で成功しているデプロイを失敗にはしません。失敗は実行の中で失敗したステップとして表示されます。
+CI が本番へデプロイするたびに、そのデプロイで追加、変更、削除されたページを送信します。`bun run deploy:production` による手動のデプロイでは何も送信しません。`cf deploy` の前に `deploy-reusable.yml` が `bun scripts/indexnow.ts record` で稼働中のサイトのサイトマップを記録し、稼働中のサイトの確認の後に `bun scripts/indexnow.ts submit` が新しいサイトマップを読み、各ページとその `<lastmod>` を記録と比べ、サイトがキーを返すことを確かめてから、差分を IndexNow に送ります（`src/lib/indexnow.ts`）。記録がなければ、すべてのページを送ります。どちらのステップも失敗してよく、その時点で成功しているデプロイを失敗にはしません。失敗は実行の中で失敗したステップとして表示されます。
 
 ## クローラーが読み込むもの
 

@@ -4,7 +4,7 @@ description: "The MEDIA and BUNDLES buckets: private storage for videos, lesson 
 metaTitle: "Cloudflare R2: media and template buckets"
 ---
 
-Every environment binds an R2 bucket as `MEDIA` in `wrangler.jsonc`: `saasyland` in production, `saasyland-preview` for preview, a local `saasyland-local` bucket for `bun run dev` and a local `saasyland-test` bucket for the test build. The buckets are private: public access and the `r2.dev` URL stay off, and every read goes through the Worker. The licence feature binds a second bucket, `BUNDLES`, for the CLI's template bundles (see [Template bundles](#template-bundles)).
+Every mode binds an R2 bucket as `MEDIA` in `cloudflare.config.ts`: `saasyland` in production, `saasyland-preview` for preview, a local `saasyland-local` bucket for `bun run dev` and a local `saasyland-test` bucket for the test build. The buckets are private: public access and the `r2.dev` URL stay off, and every read goes through the Worker. The licence feature binds a second bucket, `BUNDLES`, for the CLI's template bundles (see [Template bundles](#template-bundles)).
 
 ## Object layout
 
@@ -43,7 +43,7 @@ The business logo is public and unsigned too, under `/media/logos/<file>`: the R
 
 ## Uploads
 
-The Worker does not accept video uploads. `scripts/publish-video.ts` writes to the bucket with `wrangler r2 bulk put --remote`, using your `bunx wrangler login`; see [Videos](/docs/features/videos). Deleting a video from the admin lists the prefix and deletes the objects page by page through the binding.
+The Worker does not accept video uploads. `scripts/publish-video.ts` writes each file to the bucket with `cf r2 objects put`, using your `vp exec cf auth login`; see [Videos](/docs/features/videos). Deleting a video from the admin lists the prefix and deletes the objects page by page through the binding.
 
 Lesson materials and course covers are the two uploads the Worker accepts. `uploadLessonAttachment` takes a file of up to <RepositoryFact name="attachmentMaxMegabytes" /> MB from an admin and writes it through the binding. Deleting a material, or the lesson, chapter or course it belongs to, deletes its object; see [Courses](/docs/features/courses#materials). `uploadCourseCover` takes the sizes of a cover from an admin, each of up to <RepositoryFact name="courseCoverMaxMegabytes" /> MB, and replacing or removing the cover, or deleting the course, deletes its files.
 
@@ -57,7 +57,7 @@ It holds one object per release of the CLI, the release's template bundle under 
 
 ## Tests
 
-In Vitest, `cloudflare:workers` resolves to `src/platform/testing/mocks/cloudflare.ts`, which provides an in-memory bucket for each R2 binding of the `test` environment, `MEDIA` and `BUNDLES`, with `get` (including ranges), `head`, `put` of text, bytes or a file with custom metadata, `delete` and paged `list`. `src/platform/testing/mocks/cache.ts` stubs the Workers cache. The test build uses the local `saasyland-test` and `saasyland-bundles-test` buckets under `.wrangler/test`.
+In Vitest, `cloudflare:workers` resolves to `src/platform/testing/mocks/cloudflare.ts`, which provides an in-memory bucket for each R2 binding of the `test` environment, `MEDIA` and `BUNDLES`, with `get` (including ranges), `head`, `put` of text, bytes or a file with custom metadata, `delete` and paged `list`. `src/platform/testing/mocks/cache.ts` stubs the Workers cache. The test build uses the local `saasyland-test` and `saasyland-bundles-test` buckets under `.cloudflare/test-state`.
 
 ## Related pages
 

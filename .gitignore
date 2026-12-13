@@ -4,8 +4,7 @@
 .bun-cache
 /.source/
 /.tanstack/
-/.wrangler/
-/dist/
+/.cloudflare/
 /build/
 /coverage/
 /sbom.cdx.json

@@ -30,6 +30,17 @@
     "target": "ES2024",
     "types": ["node", "vite/client", "vite-plus/test/globals"]
   },
-  "exclude": ["node_modules", "dist", ".tanstack", ".wrangler", "remotion"],
-  "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.d.ts", "vite.config.ts", "playwright.config.ts", "e2e/**/*.ts", "scripts/**/*.ts"]
+  "exclude": ["node_modules", ".tanstack", "remotion"],
+  "include": [
+    ".cloudflare/types",
+    "cloudflare.config.ts",
+    "vite-env.d.ts",
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "src/**/*.d.ts",
+    "vite.config.ts",
+    "playwright.config.ts",
+    "e2e/**/*.ts",
+    "scripts/**/*.ts"
+  ]
 }

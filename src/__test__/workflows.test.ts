@@ -263,7 +263,7 @@ describe(E2E_WORKFLOW, () => {
     expect(build).toContain("run: bun run db:reset:test")
     expect(build).toContain("run: bun run build:test")
     expect(build).toContain("git tag --list | LC_ALL=C sort > test-worker.tags")
-    expect(build).toContain(`tar --zstd --create --file ${TEST_WORKER_ARCHIVE} dist .wrangler/deploy .wrangler/test test-worker.tags`)
+    expect(build).toContain(`tar --zstd --create --file ${TEST_WORKER_ARCHIVE} .cloudflare/output .cloudflare/test-state test-worker.tags`)
     expect(build).toContain(TEST_WORKER_ARTIFACT)
     expect(shard).toContain(DOWNLOAD_BUILD)
     expect(shard).not.toContain("build:test")
@@ -455,7 +455,12 @@ describe(DEPLOY_WORKFLOW, () => {
     expect(DEPLOY).toContain(DEPLOYMENT_UNLESS_UPLOAD)
     expect(DEPLOY.split(UNLESS_UPLOAD)).toHaveLength(UPLOAD_SKIPPED_STEPS + 1)
     expect(DEPLOY).toContain("if: inputs.upload")
-    expect(DEPLOY).toContain("vp exec wrangler versions upload --config dist/server/wrangler.json")
+    expect(DEPLOY).toContain('vp exec cf workers versions create --prebuilt --message "$GITHUB_EVENT_NAME $GITHUB_SHA"')
+  })
+
+  it("deploys the Build Output it checked, never creates a resource and never writes a secret", () => {
+    expect(DEPLOY).toContain('vp exec cf deploy --prebuilt --no-provision --message "$GITHUB_EVENT_NAME $GITHUB_SHA"')
+    expect(DEPLOY).not.toContain("--secrets-file")
   })
 
   it("runs the uploads of different runs side by side and queues the deploys of one target", () => {

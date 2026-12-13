@@ -6,7 +6,7 @@ metaDescription: "Popular ya no significa apto para agentes. Un test de cuatro p
 excerpt: El consejo habitual es elegir herramientas populares porque los agentes las han visto más. En 2026 ese consejo se ha invertido en parte, y lo demuestra un artefacto que incluye el propio Next.js.
 author: piotr-borowiecki
 date: 2026-08-15
-updated: 2026-12-12
+updated: 2026-12-13
 image: /images/blog/choosing-a-saas-stack-for-ai-coding-agents.webp
 imageAlt: "Barras horizontales de distintas longitudes medidas con una regla, con la más larga resaltada en cian."
 tags:
@@ -189,7 +189,7 @@ Dos propiedades importan más allá del tipado. Las consultas de Drizzle se pare
 
 Los tipos describen lo que crees. Los esquemas lo comprueban. Cada punto por el que entran datos en el proceso (cuerpos HTTP, variables de entorno, payloads de webhooks, respuestas de terceros, columnas JSON de la base de datos) es un punto en el que el sistema de tipos confía en una promesa que nadie ha verificado.
 
-En esta aplicación, Zod parsea las entradas de las funciones de servidor, los parámetros de búsqueda de las rutas y los valores de los formularios, y el SDK de Polar verifica y parsea los payloads de los webhooks. Los bindings de entorno los tipa Wrangler en lugar de parsearlos, así que son la frontera en la que todavía se confía sin verificar.
+En esta aplicación, Zod parsea las entradas de las funciones de servidor, los parámetros de búsqueda de las rutas y los valores de los formularios, y el SDK de Polar verifica y parsea los payloads de los webhooks. Los bindings de entorno se tipan a partir de `cloudflare.config.ts` en lugar de parsearse, así que son la frontera en la que todavía se confía sin verificar.
 
 En el trabajo con agentes esto importa más que en el trabajo humano. Una persona que escribe una integración tiende a desconfiar del payload porque ya se ha quemado antes. Un agente escribe el camino feliz con total seguridad, porque el camino feliz es lo que contienen sobre todo sus datos de entrenamiento. Un esquema en la frontera convierte ese optimismo en un error capturado con un mensaje que nombra el campo.
 

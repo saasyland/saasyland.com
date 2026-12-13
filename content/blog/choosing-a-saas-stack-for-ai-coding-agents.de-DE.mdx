@@ -6,7 +6,7 @@ metaDescription: "Beliebt heißt nicht mehr agentenfreundlich. Ein Vier-Fragen-T
 excerpt: Der übliche Rat lautet, beliebte Tools zu wählen, weil Agenten mehr davon gesehen haben. 2026 hat sich dieser Rat teilweise ins Gegenteil verkehrt, und Next.js selbst liefert eine Datei mit, die das beweist.
 author: piotr-borowiecki
 date: 2026-08-15
-updated: 2026-12-12
+updated: 2026-12-13
 image: /images/blog/choosing-a-saas-stack-for-ai-coding-agents.webp
 imageAlt: "Waagerechte Balken unterschiedlicher Länge, an einem Lineal gemessen; der längste ist cyanfarben hervorgehoben."
 tags:
@@ -189,7 +189,7 @@ Das Schema ist TypeScript, also gleichzeitig Quelle der Migrationen und Quelle d
 
 Typen beschreiben, was du glaubst. Schemas prüfen es. Jede Stelle, an der Daten in den Prozess gelangen (HTTP-Bodies, Umgebungsvariablen, Webhook-Payloads, Antworten von Drittanbietern, JSON-Spalten in der Datenbank), ist eine Stelle, an der das Typsystem einem Versprechen vertraut, das niemand geprüft hat.
 
-In dieser Anwendung parst Zod die Eingaben von Serverfunktionen, die Suchparameter von Routen und Formularwerte, und das Polar-SDK verifiziert und parst Webhook-Payloads. Die Umgebungs-Bindings werden von Wrangler typisiert statt geparst; sie sind damit die Grenze, der weiterhin ungeprüft vertraut wird.
+In dieser Anwendung parst Zod die Eingaben von Serverfunktionen, die Suchparameter von Routen und Formularwerte, und das Polar-SDK verifiziert und parst Webhook-Payloads. Die Umgebungs-Bindings werden aus `cloudflare.config.ts` typisiert statt geparst; sie sind damit die Grenze, der weiterhin ungeprüft vertraut wird.
 
 Bei der Arbeit mit Agenten zählt das mehr als bei menschlicher Arbeit. Ein Mensch, der eine Integration schreibt, misstraut der Payload meist, weil er sich schon die Finger verbrannt hat. Ein Agent schreibt den Happy Path mit voller Zuversicht, weil seine Trainingsdaten überwiegend den Happy Path enthalten. Ein Schema an der Grenze verwandelt diesen Optimismus in einen abgefangenen Fehler mit einer Meldung, die das Feld benennt.
 

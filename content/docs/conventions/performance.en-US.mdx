@@ -19,7 +19,7 @@ Each rule on this page came from a measurement, and several replaced an intuitiv
 
 ## Keep the Worker's boot graph small
 
-`src/server.ts` runs for every HTML request (`html_handling` is `none` in `wrangler.jsonc`, so Cloudflare serves no page without it), and everything it imports statically is evaluated on every cold start. It and the Worker handlers that the features add import only constants and pure helpers, and load the rest when a request needs it:
+`src/server.ts` runs for every HTML request (`htmlHandling` is `none` in `cloudflare.config.ts`, so Cloudflare serves no page without it), and everything it imports statically is evaluated on every cold start. It and the Worker handlers that the features add import only constants and pure helpers, and load the rest when a request needs it:
 
 ```ts
 const { default: handler } = await import("@tanstack/react-start/server-entry")
@@ -29,7 +29,7 @@ const { default: handler } = await import("@tanstack/react-start/server-entry")
 const { serveMedia } = await import("~/src/modules/video/video.delivery")
 ```
 
-One static import of a header name from a module that also imported the Polar client once pulled about 1.4 MB of SDK into every cold start, and the first byte of the landing page took up to 1.4 seconds. That is why `COUNTRY_HEADER` and `IP_ADDRESS_HEADER` live in `src/modules/_core/constants/api.ts`, which imports nothing heavy. Before adding a static import to `server.ts` or to a module it imports, follow its import chain: anything that reaches `polar`, `drizzle-orm` or `resend` is a regression. `scripts/verify-build.ts` checks it on every build: it follows the static imports of the deployed Worker's entry, `dist/server/index.js`, and fails when they reach code bundled from `@polar-sh`, `drizzle-orm` or `resend`, or add up to more than `BOOT_CLOSURE_MAX_BYTES`. The paths are part of that closure, so `src/routes.ts` declares them and imports nothing.
+One static import of a header name from a module that also imported the Polar client once pulled about 1.4 MB of SDK into every cold start, and the first byte of the landing page took up to 1.4 seconds. That is why `COUNTRY_HEADER` and `IP_ADDRESS_HEADER` live in `src/modules/_core/constants/api.ts`, which imports nothing heavy. Before adding a static import to `server.ts` or to a module it imports, follow its import chain: anything that reaches `polar`, `drizzle-orm` or `resend` is a regression. `scripts/verify-build.ts` checks it on every build: it follows the static imports of the chunk of the Worker bundle that holds `src/server.ts`, and fails when they reach code bundled from `@polar-sh`, `drizzle-orm` or `resend`, or add up to more than `BOOT_CLOSURE_MAX_BYTES`. The paths are part of that closure, so `src/routes.ts` declares them and imports nothing.
 
 ## Keep the route tree light
 
@@ -45,7 +45,7 @@ The sizes are what each part imports statically in the `bun run build:test` Work
 | ----------------------------------------------------------------------------- | ----------------------- | --------------------- |
 | Route tree, which every server request loads                                  | 1,635 modules, 21.7 MiB | 296 modules, 4.9 MiB  |
 | The docs page tree and `getDocsPage`, each with its imports                   | 1,402 modules, 16.9 MiB | 41 modules, 1.3 MiB   |
-| JavaScript in `dist/server`                                                   | 4,275 files, 28.0 MiB   | 2,953 files, 26.8 MiB |
+| JavaScript in the Worker bundle                                               | 4,275 files, 28.0 MiB   | 2,953 files, 26.8 MiB |
 | Evaluating the route tree in Node                                             | 554 ms                  | 162 ms                |
 | Evaluating the Fumadocs source in Node                                        | 375 ms                  | 24 ms                 |
 | First navigation from `/` to the `/docs` heading on a new `vp preview` Worker | 260 ms                  | 198 ms                |
@@ -70,8 +70,8 @@ The sizes come from the `bun run build:test` Worker, and the timings from the pr
 
 | Measure                                                                             | Before                        | After                         |
 | ----------------------------------------------------------------------------------- | ----------------------------- | ----------------------------- |
-| Worker upload, `wrangler deploy --dry-run`                                          | 30,115 KiB, 7,201 KiB gzipped | 13,465 KiB, 3,148 KiB gzipped |
-| Files in `dist/server`                                                              | 3,021                         | 1,590                         |
+| Worker upload, dry-run deploy                                                       | 30,115 KiB, 7,201 KiB gzipped | 13,465 KiB, 3,148 KiB gzipped |
+| Files in the Worker bundle                                                          | 3,021                         | 1,590                         |
 | Compiled docs and blog pages in the deployed Worker                                 | 1,341                         | none                          |
 | Wait before the Worker's handler runs, first HTML request on a new isolate (median) | 934 ms                        | 561 ms                        |
 | Worker requests of a client navigation from `/` to `/docs` and on to a docs page    | 2 (0.9–2.6 s)                 | none                          |

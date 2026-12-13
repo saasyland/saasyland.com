@@ -9,8 +9,8 @@ Te strony prowadzą repozytorium SaaSy Land, czyli kod źródłowy saasyland.com
 
 ## Dwa sposoby uruchomienia lokalnego
 
-- **Izolowany podgląd testowy** buduje aplikację dla środowiska `test` i nie wymaga żadnych kont. Jego dane leżą w `.wrangler/test`, `.env.test` zawiera fikcyjne dane uwierzytelniające, dane początkowe tworzą konta testowe, a żądania do Resend i Polara nie opuszczają Twojego komputera. Serwuje gotowy build, więc żeby zobaczyć zmianę, trzeba go zbudować ponownie.
-- **Serwer deweloperski** przeładowuje się przy każdej zmianie i łączy się z prawdziwymi dostawcami: Resend wysyła e-maile, GitHub i Google obsługują logowanie, a sandbox Polara przyjmuje płatności. Jego D1, KV i R2 nadal leżą w `.wrangler/state` na Twoim komputerze, więc nie potrzebuje konta Cloudflare.
+- **Izolowany podgląd testowy** buduje aplikację dla środowiska `test` i nie wymaga żadnych kont. Jego dane leżą w `.cloudflare/test-state`, `.env.test` zawiera fikcyjne dane uwierzytelniające, dane początkowe tworzą konta testowe, a żądania do Resend i Polara nie opuszczają Twojego komputera. Serwuje gotowy build, więc żeby zobaczyć zmianę, trzeba go zbudować ponownie.
+- **Serwer deweloperski** przeładowuje się przy każdej zmianie i łączy się z prawdziwymi dostawcami: Resend wysyła e-maile, GitHub i Google obsługują logowanie, a sandbox Polara przyjmuje płatności. Jego D1, KV i R2 nadal leżą w `.cloudflare/state` na Twoim komputerze, więc nie potrzebuje konta Cloudflare.
 
 Zacznij od podglądu testowego, żeby rozejrzeć się po aplikacji albo uruchomić testy, i przejdź na serwer deweloperski, gdy pracujesz nad wysyłką e-maili, logowaniem albo płatnościami. [Debugowanie lokalne](/docs/guides/local-debugging) zestawia oba tryby obok siebie.
 

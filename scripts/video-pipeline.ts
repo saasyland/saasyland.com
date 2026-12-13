@@ -1,4 +1,4 @@
-import { spawn } from "bun"
+import { file as bunFile, spawn } from "bun"
 import { copyFile, mkdir, readFile, readdir, stat, writeFile } from "node:fs/promises"
 import { basename, extname, join, relative } from "node:path"
 import process from "node:process"
@@ -22,7 +22,8 @@ import {
 } from "~/src/modules/video/video.encoding"
 import { mediaContentType, videoObjectKey } from "~/src/modules/video/video.files"
 
-import { type D1Environment, storageLocation } from "./d1-execute.ts"
+import { localStateArguments } from "./cloudflare-config.ts"
+import type { D1Environment } from "./d1-execute.ts"
 
 const WEBVTT_SIGNATURE = "WEBVTT"
 const WEBP_EFFORT = 6
@@ -57,7 +58,37 @@ export const run = async ([program = "", ...args]: readonly string[]): Promise<v
   }
 }
 
-export const wrangler = (args: readonly string[]): Promise<void> => run(["vp", "exec", "wrangler", ...args])
+interface StoredObject {
+  readonly bucket: string
+  readonly environment: D1Environment
+  readonly key: string
+}
+
+const r2Objects = (command: string, { bucket, environment, key }: StoredObject, args: readonly string[] = []): string[] => [
+  "vp",
+  "exec",
+  "cf",
+  "r2",
+  "objects",
+  command,
+  key,
+  "--bucket-name",
+  bucket,
+  ...args,
+  ...localStateArguments(environment),
+]
+
+export const downloadObject = async ({ file, ...object }: StoredObject & { readonly file: string }): Promise<void> => {
+  const child = spawn(r2Objects("get", object), { stderr: "inherit", stdout: bunFile(file) })
+  if ((await child.exited) !== 0) {
+    throw new Error(`cf r2 objects get failed: ${object.bucket}/${object.key}`)
+  }
+}
+
+export const uploadObject = ({ file, type, ...object }: StoredObject & { readonly file: string; readonly type: string }): Promise<void> =>
+  run(r2Objects("put", object, ["--file", file, "--content-type", type]))
+
+export const deleteObject = (object: StoredObject): Promise<void> => run(r2Objects("delete", object, ["--force"]))
 
 const probe = async (videoPath: string): Promise<SourceVideo> => {
   const child = spawn([tools.FFPROBE, ...probeArguments(videoPath)], { stderr: "inherit", stdout: "pipe" })
@@ -144,27 +175,17 @@ interface VideoFiles {
   readonly videoId: string
 }
 
-export const uploadVideoFiles = async ({ lists, media, ...target }: VideoFiles & { readonly lists: string; readonly media: string }) => {
-  const uploads = [...Map.groupBy(target.files, contentTypeOf)].map(([type, group], index) => ({
-    entries: group.map((file) => ({ file: join(media, file), key: videoObjectKey({ file, videoId: target.videoId }) })),
-    list: join(lists, `upload-${String(index)}.json`),
-    type,
-  }))
-  await Promise.all(uploads.map(({ entries, list }) => writeFile(list, JSON.stringify(entries))))
-  await uploads.reduce(
-    (previous, { list, type }) =>
-      previous.then(() =>
-        wrangler(["r2", "bulk", "put", target.bucket, ...storageLocation(target.environment), "--content-type", type, "--filename", list]),
-      ),
-    Promise.resolve(),
-  )
-}
-
-export const removeVideoFiles = ({ bucket, environment, files, videoId }: VideoFiles): Promise<void> =>
+export const uploadVideoFiles = ({ bucket, environment, files, media, videoId }: VideoFiles & { readonly media: string }): Promise<void> =>
   files.reduce(
     (previous, file) =>
       previous.then(() =>
-        wrangler(["r2", "object", "delete", `${bucket}/${videoObjectKey({ file, videoId })}`, ...storageLocation(environment)]),
+        uploadObject({ bucket, environment, file: join(media, file), key: videoObjectKey({ file, videoId }), type: contentTypeOf(file) }),
       ),
+    Promise.resolve(),
+  )
+
+export const removeVideoFiles = ({ bucket, environment, files, videoId }: VideoFiles): Promise<void> =>
+  files.reduce(
+    (previous, file) => previous.then(() => deleteObject({ bucket, environment, key: videoObjectKey({ file, videoId }) })),
     Promise.resolve(),
   )

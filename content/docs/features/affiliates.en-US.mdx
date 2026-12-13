@@ -19,7 +19,7 @@ To open the programme:
 2. Set `AFFILIATE_PROGRAM` to `FEATURE_STATUS.AVAILABLE` and release the change. The page links the portal again, and visits with a referral parameter load the script.
 3. Test it with step 4 of the configuration below.
 
-No secret is involved. The only Affonso value the Worker reads is `AFFONSO_PROGRAM_ID`, the public program ID under `vars`, which stays set while the programme is arriving; nothing in `.env.example` or `secrets.required` belongs to Affonso, and Polar sends orders and refunds to Affonso itself, so the site never calls Affonso's API.
+No secret is involved. The only Affonso value the Worker reads is `AFFONSO_PROGRAM_ID`, the public program ID declared with `bindings.text`, which stays set while the programme is arriving; nothing in `.env.example` or among the secrets declared with `bindings.secret()` belongs to Affonso, and Polar sends orders and refunds to Affonso itself, so the site never calls Affonso's API.
 
 ## How a referral travels
 
@@ -33,17 +33,13 @@ Regional pricing still applies to referred buyers: the referral travels in metad
 
 ## Configuration
 
-Tracking stays off, even while the programme is open, until the Worker has `AFFONSO_PROGRAM_ID`. It is public (it appears in the script tag), so it is a plain variable rather than a secret. Set it only for the environment that takes real payments:
+Tracking stays off, even while the programme is open, until the Worker has `AFFONSO_PROGRAM_ID`. It is public (it appears in the script tag), so it is a plain variable rather than a secret. Set it only for the mode that takes real payments, in that mode's `env` in `cloudflare.config.ts`:
 
-```jsonc
-"production": {
-  "vars": {
-    "AFFONSO_PROGRAM_ID": "<program ID from Affonso>",
-  },
-}
+```ts
+AFFONSO_PROGRAM_ID: bindings.text("<program ID from Affonso>"),
 ```
 
-SaaSy Land's own production Worker sets it in `wrangler.jsonc`, so the live site tracks referrals once the programme opens. The development and preview Workers set none, and `test` sets a dummy ID for the browser tests.
+SaaSy Land's own production Worker sets it in `cloudflare.config.ts`, so the live site tracks referrals once the programme opens. The development and preview Workers set none, and `test` sets a dummy ID for the browser tests.
 
 Then, once:
 
@@ -70,6 +66,6 @@ Then, once:
 - `legal-routes.component.test.tsx`: the terms page renders completely in every locale; in each, it links the partner portal while the programme is open, and keeps every term but asks partners to write in, without the portal, while it is arriving.
 - `cli-generation.test.ts`: the arriving "How to join" text renders in both generation variants in every locale.
 - `affiliates.test.ts`: the hold is longer than the refund period.
-- `wrangler.test.ts`: production has a programme ID of its own, and development and preview have none.
-- `e2e/specs/affiliates.spec.ts`: expectations follow `AFFILIATE_PROGRAM`. A normal visit loads no script. While the programme is open, a visit with `?via=` loads it with the program ID that `wrangler.jsonc` gives `test` and keeps the referral cookie (the script is stubbed with `page.route`); while it is arriving, the same visit sends Affonso no request and sets no cookie. The terms page prints the commission and minimum payout from `AFFILIATE_TERMS` and the "How to join" text for the status, and links the partner portal only while the programme is open.
+- `cloudflare-config.test.ts`: production has a programme ID of its own, and development and preview have none.
+- `e2e/specs/affiliates.spec.ts`: expectations follow `AFFILIATE_PROGRAM`. A normal visit loads no script. While the programme is open, a visit with `?via=` loads it with the program ID that `cloudflare.config.ts` gives `test` and keeps the referral cookie (the script is stubbed with `page.route`); while it is arriving, the same visit sends Affonso no request and sets no cookie. The terms page prints the commission and minimum payout from `AFFILIATE_TERMS` and the "How to join" text for the status, and links the partner portal only while the programme is open.
 - `e2e/specs/accessibility.spec.ts`: `/affiliates` is scanned by axe in light and dark mode.

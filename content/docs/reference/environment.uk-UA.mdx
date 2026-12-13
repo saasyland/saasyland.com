@@ -1,62 +1,53 @@
 ---
 title: "Файли та змінні середовища"
-description: "Файли середовища, секрети й прив'язки Cloudflare для кожного середовища Wrangler."
+description: "Файли середовища, секрети й прив'язки Cloudflare для кожного режиму з cloudflare.config.ts."
 ---
 
 ## Файли середовища
 
 | Файл               | У репозиторії | Хто використовує                                                                                                                                 |
 | ------------------ | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `.env.example`     | Так           | Перелічує всі секрети, яких вимагають розгорнуті середовища, з порожніми значеннями                                                              |
+| `.env.example`     | Так           | Перелічує з порожніми значеннями всі секрети, які оголошують `development`, `preview` і `production`, а також значення D1 HTTP для Drizzle Kit   |
 | `.env.development` | Ні            | `bun run dev`, `polar:verify:development`, `db:seed:local` (`LOCAL_ADMIN_PASSWORD`)                                                              |
 | `.env.preview`     | Ні            | `deploy:preview` (оголошені секрети), `auth:verify:preview`, `polar:verify:preview`, `db:studio:preview`, `db:introspect:preview`                |
 | `.env.production`  | Ні            | `deploy:production` (оголошені секрети), `auth:verify:production`, `polar:verify:production`, `db:studio:production`, `db:introspect:production` |
-| `.env.test`        | Так           | Vitest і середовище Wrangler `test`; лише фіктивні значення                                                                                      |
+| `.env.test`        | Так           | Vitest і режим `test`; лише фіктивні значення                                                                                                    |
+
+Dev-сервер і `start:test` читають секрети, які оголошує їхній режим, з `.env`, `.env.local`, `.env.<mode>` і `.env.<mode>.local`. Скрипти розгортання читають лише `.env.preview` або `.env.production`.
 
 ## Змінні
 
-| Змінна                        | Хто використовує                                                                                                                                                                                                       |
-| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `AUTH_SECRET`                 | Підписування, шифрування й токени підтвердження електронної пошти в Better Auth                                                                                                                                        |
-| `AUTH_GITHUB_CLIENT_ID`       | GitHub OAuth; також автентифікує запит кількості зірок на GitHub                                                                                                                                                       |
-| `AUTH_GITHUB_CLIENT_SECRET`   | GitHub OAuth; також автентифікує запит кількості зірок на GitHub                                                                                                                                                       |
-| `AUTH_GOOGLE_CLIENT_ID`       | Google OAuth                                                                                                                                                                                                           |
-| `AUTH_GOOGLE_CLIENT_SECRET`   | Google OAuth                                                                                                                                                                                                           |
-| `RESEND_API_KEY`              | Клієнт Resend                                                                                                                                                                                                          |
-| `RESEND_EMAIL_FROM`           | Типовий відправник для `sendEmail`                                                                                                                                                                                     |
-| `POLAR_ACCESS_TOKEN`          | Клієнт Polar SDK                                                                                                                                                                                                       |
-| `POLAR_SERVER`                | `sandbox` для розробки та preview, `production` для продакшну                                                                                                                                                          |
-| `POLAR_WEBHOOK_SECRET`        | Перевірка підписів вебхуків Polar                                                                                                                                                                                      |
-| `POLAR_ORGANIZATION_ID`       | Обмежує організацією виклики Polar: активацію й деактивацію ліцензійних ключів (API ліцензій для CLI і `/app/license`), отримання списку замовлень для ціни підвищення плану і списки `polar:verify`                   |
-| `POLAR_PRODUCT_ID_CORE`       | Продукт для оформлення покупки тарифу Core                                                                                                                                                                             |
-| `POLAR_PRODUCT_ID_COMPLETE`   | Продукт для оформлення покупки тарифу Complete                                                                                                                                                                         |
-| `POLAR_PRODUCT_ID_AGENCY`     | Продукт для оформлення покупки тарифу Agency                                                                                                                                                                           |
-| `CLOUDFLARE_ACCOUNT_ID`       | HTTP-драйвер D1 для Drizzle Kit, а також обліковий запис, до Analytics Engine якого звертається екран аналітики в адмінпанелі                                                                                          |
-| `CLOUDFLARE_DATABASE_ID`      | HTTP-драйвер D1 для Drizzle Kit                                                                                                                                                                                        |
-| `CLOUDFLARE_ACCESS_TOKEN`     | HTTP-драйвер D1 для Drizzle Kit                                                                                                                                                                                        |
-| `CLOUDFLARE_ANALYTICS_TOKEN`  | Необов'язковий API-токен із дозволом Account Analytics Read, яким екран аналітики звертається до Analytics Engine ([Аналітика](/docs/features/analytics#setting-it-up))                                                |
-| `GITHUB_APP_ID`               | Необов’язковий ID GitHub App для редактора блогу; Worker `test` його вимагає                                                                                                                                           |
-| `GITHUB_APP_INSTALLATION_ID`  | Необов’язковий ID встановлення GitHub App у репозиторії; Worker `test` його вимагає                                                                                                                                    |
-| `GITHUB_APP_PRIVATE_KEY`      | Необов’язковий приватний ключ PKCS #8 GitHub App, з обгорткою PEM або без неї; Worker `test` його вимагає                                                                                                              |
-| `AFFONSO_PROGRAM_ID`          | Необов'язковий публічний ID програми Affonso, потрібний для відстеження партнерських рекомендацій, поки програма відкрита                                                                                              |
-| `LOCAL_ADMIN_PASSWORD`        | Необов'язковий пароль локального адміністратора, якого створює `bun run db:seed:local`; ніколи не є секретом Worker                                                                                                    |
-| `FFMPEG`, `FFPROBE`           | Необов'язкові виконувані файли FFmpeg і ffprobe для `scripts/publish-video.ts`; типово `ffmpeg` і `ffprobe`                                                                                                            |
-| `VITE_GITHUB_TEST_STAR_COUNT` | Необов’язкова кількість зірок, яку дублер GitHub у Worker `test` повертає замість своєї фіксованої, читається під час `build:test`; перед записом медіа для README задайте в ній кількість зірок репозиторію на GitHub |
+`cloudflare.config.ts` оголошує секрети Worker через `bindings.secret()`, а його звичайні змінні через `bindings.text()`, у кожному режимі, який їх має:
 
-Кожне середовище в `wrangler.jsonc` перелічує потрібні йому секрети в `secrets.required`; середовище `test` не містить `CLOUDFLARE_DATABASE_ID` і `CLOUDFLARE_ACCESS_TOKEN`, зате вимагає `CLOUDFLARE_ANALYTICS_TOKEN`, а фіктивні значення лежать у `.env.test`. `development`, `preview` і `production` не вимагають `CLOUDFLARE_ANALYTICS_TOKEN`, тож розгортання ніколи на нього не чекає; токен додають через `wrangler secret put`. `AFFONSO_PROGRAM_ID` не є секретом: він з'являється в тегу script сторінки, тому це змінна Worker у `vars`, яку задають лише для середовища, що приймає справжні платежі. `production` задає ID програми SaaSy Land, а `test` — фіктивний ID для браузерних тестів. Відстеження працює лише тоді, коли Worker має цей ID і програма відкрита: сьогодні `AFFILIATE_PROGRAM` дорівнює <RepositoryFact name="affiliateProgram" /> ([Відкриття програми](/docs/features/affiliates#opening-the-programme)). `FFMPEG` і `FFPROBE` — необов'язкові змінні оболонки для `scripts/publish-video.ts`, а не секрети Worker. Код Worker читає їх з `env` у `cloudflare:workers`, а типи для них задають `src/types/worker-configuration.d.ts`, який генерує `bun run cf-typegen` із `wrangler.jsonc`, і файли можливостей у `src/types`. Єдина змінна `VITE_` — необов’язкова `VITE_GITHUB_TEST_STAR_COUNT` збірки `test` (вище); публічна URL-адреса та домен — це константи в `src/presentation/branding`.
+<RepositoryTable columns={["Змінна", "Тип", "Режими"]} name="workerVariables" />
+
+- `AUTH_SECRET` потрібен Better Auth для підписування, шифрування й токенів підтвердження email. Пари `AUTH_GITHUB_` і `AUTH_GOOGLE_` — це OAuth GitHub і Google, а пара GitHub ще й автентифікує запит кількості зірок на GitHub.
+- `RESEND_API_KEY` — ключ клієнта Resend, а `RESEND_EMAIL_FROM` — типовий відправник для `sendEmail`.
+- `POLAR_ACCESS_TOKEN` — ключ клієнта Polar SDK, `POLAR_SERVER` має значення `sandbox` для розробки й preview та `production` для production, а `POLAR_WEBHOOK_SECRET` перевіряє підписи вебхуків Polar. `POLAR_ORGANIZATION_ID` обмежує виклики Polar організацією: активацію й деактивацію ліцензійних ключів (API ліцензій CLI і `/app/license`), список замовлень для ціни переходу на вищий тариф і списки `polar:verify`. Три значення `POLAR_PRODUCT_ID_` — це продукти оформлення замовлення для тарифів Core, Complete і Agency.
+- `CLOUDFLARE_ACCOUNT_ID` — обліковий запис, Analytics Engine якого екран аналітики в адмін-панелі опитує за допомогою `CLOUDFLARE_ANALYTICS_TOKEN`, API-токена з дозволом Account Analytics Read ([Аналітика](/docs/features/analytics#setting-it-up)).
+- Три ключі `GITHUB_APP_` — це ID GitHub App для редактора блогу, ID її встановлення в репозиторії та її приватний ключ PKCS #8, з обгорткою PEM або без неї.
+- `AFFONSO_PROGRAM_ID` — публічний ID програми Affonso, потрібний для відстеження партнерських рекомендацій, поки програма відкрита.
+
+`development`, `preview` і `production` оголошують однакові секрети. Лише `test` додатково оголошує `CLOUDFLARE_ANALYTICS_TOKEN` і ключі `GITHUB_APP_`, з фіктивними значеннями в `.env.test`, тож розгортання ніколи на них не чекає; розгорнутий Worker отримує їх через `vp exec cf workers secrets update`, і наступні розгортання їх зберігають. `AFFONSO_PROGRAM_ID` не є секретом: він з'являється в тегу script сторінки, тому це звичайна змінна, яку задають лише в режимі, що приймає справжні платежі. `production` задає ID програми SaaSy Land, а `test` — фіктивний ID для браузерних тестів. Відстеження працює лише тоді, коли Worker має цей ID і програма відкрита: сьогодні `AFFILIATE_PROGRAM` дорівнює <RepositoryFact name="affiliateProgram" /> ([Відкриття програми](/docs/features/affiliates#opening-the-programme)). Код Worker читає їх з `env` у `cloudflare:workers`. Його тип `Env` виводять із `cloudflare.config.ts` у `.cloudflare/types/index.d.ts` `bun run typegen` і кожен `vp dev` та `vp build`, а значення, яке оголошують лише деякі режими, у ньому необов'язкове.
+
+Інші змінні читаються поза Worker:
+
+| Змінна                                              | Хто використовує                                                                                                                                                                                                       |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CLOUDFLARE_DATABASE_ID`, `CLOUDFLARE_ACCESS_TOKEN` | Драйвер D1 HTTP у Drizzle Kit, разом із `CLOUDFLARE_ACCOUNT_ID`, з `.env.preview` або `.env.production` для `db:studio:*` і `db:introspect:*`; ніколи не є секретами Worker                                            |
+| `LOCAL_ADMIN_PASSWORD`                              | Необов'язковий пароль локального адміністратора, якого створює `bun run db:seed:local`; ніколи не є секретом Worker                                                                                                    |
+| `FFMPEG`, `FFPROBE`                                 | Необов'язкові виконувані файли FFmpeg і ffprobe для `scripts/publish-video.ts`; типово `ffmpeg` і `ffprobe`                                                                                                            |
+| `VITE_GITHUB_TEST_STAR_COUNT`                       | Необов’язкова кількість зірок, яку дублер GitHub у Worker `test` повертає замість своєї фіксованої, читається під час `build:test`; перед записом медіа для README задайте в ній кількість зірок репозиторію на GitHub |
+
+`VITE_GITHUB_TEST_STAR_COUNT` — єдина змінна `VITE_`, оголошена у `vite-env.d.ts` у корені репозиторію; публічна URL-адреса та домен — це константи в `src/presentation/branding`.
 
 ## Прив'язки
 
-| Прив'язка   | Тип              | `development`                       | `preview`              | `production`           | `test`                             |
-| ----------- | ---------------- | ----------------------------------- | ---------------------- | ---------------------- | ---------------------------------- |
-| `DB`        | D1               | Локальна `saasyland_local`          | Preview                | Production             | Локальна `saasyland_test`          |
-| `CACHE`     | KV               | Локальний                           | Preview                | Production             | Локальний                          |
-| `MEDIA`     | R2               | Локальний `saasyland-local`         | Preview                | Production             | Локальний `saasyland-test`         |
-| `BUNDLES`   | R2               | Локальний `saasyland-bundles-local` | Preview                | Production             | Локальний `saasyland-bundles-test` |
-| `ASSETS`    | Статичні ресурси | Так                                 | Так                    | Так                    | Так                                |
-| `ANALYTICS` | Analytics Engine | Локальний, записи відкидаються      | `saasyland_page_views` | `saasyland_page_views` | Локальний, записи відкидаються     |
+Кожен режим прив'язує D1 як `DB`, KV як `CACHE`, а R2 як `MEDIA` і `BUNDLES`, до цих ідентифікаторів баз даних, ідентифікаторів просторів імен і назв бакетів:
 
-Скрипти розгортання preview і production спершу запускають `scripts/verify-bindings.ts`, який завершується помилкою, доки середовищу бракує прив'язки або воно ще має заглушкові ідентифікатори D1 чи KV, а також коли production використовує спільний ресурс із preview. Бакети R2 прив'язуються за назвою, тобто `bucket_name` кожного запису в `r2_buckets` середовища у `wrangler.jsonc`, і мають існувати до розгортання; бакети `development` і `test` локальні й налаштування не потребують.
+<RepositoryTable columns={["Прив'язка", "development", "test", "preview", "production"]} name="workerBindings" />
+
+Кожен режим також прив'язує `ASSETS` до статичних файлів збірки, а `ANALYTICS` — до набору даних Analytics Engine, який у `development` і `test` відкидає записи. `src/__test__/cloudflare-config.test.ts`, частина кожного запуску тестів, завершується помилкою, коли режим прив'язує інші назви D1, KV чи R2, ніж `development`, коли `preview` або `production` залишає ресурс без ідентифікатора чи назви, щоб `cf deploy --no-provision` ніколи його не створював, коли ці два режими мають спільний ресурс між собою або з `development` і `test`, і коли `development` або `test` звертається до віддаленого ресурсу. Бакети R2 прив'язуються за назвою і мають існувати до розгортання; бакети `development` і `test` локальні й налаштування не потребують.
 
 ## Пов'язані сторінки
 

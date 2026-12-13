@@ -41,12 +41,12 @@ openssl pkcs8 -topk8 -nocrypt -in editor.private-key.pem -out editor.pkcs8.pem
 Le propriétaire définit les secrets de l’app sur le Worker de chaque environnement qui doit modifier des articles, ici la production :
 
 ```sh
-bunx wrangler secret put GITHUB_APP_ID --env production
-bunx wrangler secret put GITHUB_APP_INSTALLATION_ID --env production
-bunx wrangler secret put GITHUB_APP_PRIVATE_KEY --env production < editor.pkcs8.pem
+vp exec cf workers secrets update GITHUB_APP_ID --worker saasyland --type secret_text --text "<app ID>"
+vp exec cf workers secrets update GITHUB_APP_INSTALLATION_ID --worker saasyland --type secret_text --text "<installation ID>"
+vp exec cf workers secrets update GITHUB_APP_PRIVATE_KEY --worker saasyland --type secret_text --text "$(cat editor.pkcs8.pem)"
 ```
 
-Supprimez ensuite les deux fichiers de clé. Les environnements déployés ne listent pas ces noms dans `secrets.required` de `wrangler.jsonc`, si bien qu’un déploiement n’en dépend jamais : tant que l’un manque ou n’est pas valide, `/admin/blog/<slug>` indique que la GitHub App n’est pas configurée et renvoie à cette page, et le reste du site fonctionne comme avant. L’environnement de test les liste, avec des valeurs factices dans `.env.test`, afin que les tests de navigateur atteignent le double de GitHub dans `src/platform/testing/mocks/github.ts`, qui n’accepte qu’un JWT signé avec la clé de test.
+Supprimez ensuite les deux fichiers de clé. Seul le mode `test` de `cloudflare.config.ts` déclare ces noms, si bien qu’un déploiement n’en dépend jamais, et les déploiements suivants les conservent une fois définis : tant que l’un manque ou n’est pas valide, `/admin/blog/<slug>` indique que la GitHub App n’est pas configurée et renvoie à cette page, et le reste du site fonctionne comme avant. En `test`, ils ont des valeurs factices dans `.env.test`, afin que les tests de navigateur atteignent le double de GitHub dans `src/platform/testing/mocks/github.ts`, qui n’accepte qu’un JWT signé avec la clé de test.
 
 ## Ce que l’éditeur en fait [#what-the-editor-does-with-it]
 

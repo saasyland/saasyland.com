@@ -6,7 +6,7 @@ metaDescription: "Popular no longer means agent-friendly. A four-question test f
 excerpt: "The standard advice is to pick popular tools because agents have seen more of them. In 2026 that advice has partly inverted, and there is an artifact Next.js itself ships that proves it."
 author: piotr-borowiecki
 date: 2026-08-15
-updated: 2026-12-12
+updated: 2026-12-13
 image: /images/blog/choosing-a-saas-stack-for-ai-coding-agents.webp
 imageAlt: "Horizontal bars of different lengths measured against a ruler, with the longest one highlighted in cyan."
 tags:
@@ -231,7 +231,7 @@ Two properties matter beyond typing. Drizzle queries resemble SQL, so existing S
 
 Types describe what you believe. Schemas check it. Every place data enters the process (HTTP bodies, environment variables, webhook payloads, third-party responses, database JSON columns) is a place where the type system is trusting a promise nobody verified.
 
-In this application Zod parses server-function inputs, route search parameters and form values, and the Polar SDK verifies and parses webhook payloads. Environment bindings are typed by Wrangler rather than parsed, so they are the boundary still taken on trust.
+In this application Zod parses server-function inputs, route search parameters and form values, and the Polar SDK verifies and parses webhook payloads. Environment bindings are typed from `cloudflare.config.ts` rather than parsed, so they are the boundary still taken on trust.
 
 For agent work this matters more than it does for human work. A human writing an integration tends to be suspicious of the payload because they have been burned. An agent writes the happy path with total confidence, because the happy path is what its training data mostly contains. A schema at the edge turns that optimism into a caught error with a message naming the field.
 

@@ -9,11 +9,11 @@ metaDescription: "SaaSy Land に必要な Bun、Node.js、Git のバージョン
 
 ## ツール
 
-| ツール  | バージョン                                 | 用途                                                                                                                                                                            |
-| ------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Bun     | <RepositoryFact name="bunVersion" />       | `bun.lock` から依存関係をインストールし、すべてのパッケージスクリプトを実行します。`package.json` の `packageManager` がバージョンを固定し、CI もそのバージョンを使います       |
-| Node.js | <RepositoryFact name="nodeVersion" /> 以降 | `vp`、`wrangler`、`playwright` など、スクリプトが呼び出すコマンドラインツールを実行します。Vitest のインメモリ D1 は `node:sqlite` を使います。バージョンは `.nvmrc` にあります |
-| Git     | 最近のバージョンであれば可                 | `bun install` が Git フックを設定し、Git がフックを実行しない状態なら停止します                                                                                                 |
+| ツール  | バージョン                                 | 用途                                                                                                                                                                      |
+| ------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Bun     | <RepositoryFact name="bunVersion" />       | `bun.lock` から依存関係をインストールし、すべてのパッケージスクリプトを実行します。`package.json` の `packageManager` がバージョンを固定し、CI もそのバージョンを使います |
+| Node.js | <RepositoryFact name="nodeVersion" /> 以降 | `vp`、`cf`、`playwright` など、スクリプトが呼び出すコマンドラインツールを実行します。Vitest のインメモリ D1 は `node:sqlite` を使います。バージョンは `.nvmrc` にあります |
+| Git     | 最近のバージョンであれば可                 | `bun install` が Git フックを設定し、Git がフックを実行しない状態なら停止します                                                                                           |
 
 手元の環境を確認します。
 
@@ -25,7 +25,7 @@ git --version
 
 Bun は <RepositoryFact name="bunVersion" /> を、Node.js は <RepositoryFact name="nodeVersion" /> 以降のバージョンを表示するはずです。nvm を使う場合、リポジトリのルートで `nvm install` と `nvm use` を実行すると、CI と同じく `.nvmrc` のバージョンが使われます。特定のバージョンの Bun をインストールする方法は [Bun のインストールガイド](https://bun.com/docs/installation#installing-older-versions)にあります。
 
-Wrangler、drizzle-kit、Playwright、Vite+ CLI は、`bun install` が `node_modules` に入れる開発依存関係です。`bun.lock` のバージョンのまま使えるよう、パッケージのスクリプトか `bunx` から実行してください。
+`cf` CLI、drizzle-kit、Playwright、Vite+ CLI は、`bun install` が `node_modules` に入れる開発依存関係です。`bun.lock` のバージョンのまま使えるよう、パッケージのスクリプト、`vp exec`、`bunx` のいずれかから実行してください。
 
 ## 任意のツール
 

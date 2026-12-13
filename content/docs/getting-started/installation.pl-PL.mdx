@@ -38,7 +38,7 @@ Pierwsze polecenie wypisuje `.vite-hooks/_`. Drugie zgłasza zainstalowany dyspo
 
 ## Bez skryptów cyklu życia
 
-Jeśli instalujesz z `--ignore-scripts`, tak jak CI, uruchom potem `bun run typegen`. Uruchamia ono `cf-typegen`, które generuje ponownie `src/types/worker-configuration.d.ts` na podstawie `wrangler.jsonc`, a potem `generate:cn`. Nie instaluje hooków Git, więc na własnym komputerze zostań przy zwykłej instalacji: bez dyspozytora Git tworzy commity bez kontroli hooka `pre-commit`.
+Jeśli instalujesz z `--ignore-scripts`, tak jak CI, uruchom potem `bun run typegen`. Uruchamia ono `cf workers types --mode development`, które generuje typy Workera w `.cloudflare/types/index.d.ts` na podstawie `cloudflare.config.ts`, a potem `generate:cn`. Nie instaluje hooków Git, więc na własnym komputerze zostań przy zwykłej instalacji: bez dyspozytora Git tworzy commity bez kontroli hooka `pre-commit`.
 
 ## Opcjonalne dodatki
 

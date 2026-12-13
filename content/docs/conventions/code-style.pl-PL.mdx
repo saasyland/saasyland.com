@@ -77,7 +77,7 @@ Tej reguły pilnują dwie kontrole, a obie podają plik, wiersz i sposób popraw
 - `code-style/no-comments`, reguła wtyczki oxlint z repozytorium (`scripts/code-style-lint-plugin.ts`), zgłasza każdy komentarz poza komentarzem z linkiem w plikach, które czyta linter, w edytorze i w `vp check`.
 - `bun run check:comments` uruchamia `scripts/check-comments.ts` przed linterem, w `bun run check` i w hooku pre-commit. Parsuje każdy plik TypeScript, JavaScript, CSS i YAML, który Git śledzi lub by dodał, za pomocą oxc dla kodu, PostCSS dla stylów i pakietu `yaml` dla YAML, więc `//` w adresie URL lub wyrażeniu regularnym, `/*` w globie CSS i `#` w ciągu znaków YAML nie są komentarzami. Sprawdza to, czego linter nie czyta: `e2e`, `remotion`, pliki deklaracji, arkusze stylów, workflowy oraz komentarz `/* oxlint-disable */`, który linter wykonuje, zanim zadziała jakakolwiek reguła.
 
-Zwolnione są pliki, które `.gitattributes` oznacza jako `linguist-generated`, spośród których kodem są `src/routeTree.gen.ts` i `src/types/worker-configuration.d.ts`, oraz wiersz `#!` skryptu, którego gramatyka JavaScriptu nie uznaje za komentarz. Typ, którego kompilator potrzebuje wszędzie, trafia do `types` w `tsconfig.json`, tak jak typy globalne Vitest, a nigdy do komentarza `/// <reference>`.
+Zwolnione są pliki, które `.gitattributes` oznacza jako `linguist-generated`, spośród których kodem jest `src/routeTree.gen.ts`, oraz wiersz `#!` skryptu, którego gramatyka JavaScriptu nie uznaje za komentarz. Typ, którego kompilator potrzebuje wszędzie, trafia do `types` w `tsconfig.json`, tak jak typy globalne Vitest, a nigdy do komentarza `/// <reference>`.
 
 ## Bez furtek [#no-escape-hatches]
 

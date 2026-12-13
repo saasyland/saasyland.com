@@ -16,11 +16,13 @@ import { POLISH_NAMES, POLISH_PHRASES, POLISH_TERMS } from "../src/data/polish-g
 import { BUILD_FILES_PATH_PREFIX } from "../src/data/static-files.ts"
 import { MILLISECONDS_PER_SECOND, SECONDS_PER_DAY } from "../src/lib/duration.ts"
 import { toScriptJson } from "../src/lib/script-json.ts"
+import { ENVIRONMENT } from "../src/modules/_core/constants/api.ts"
 import { COUNTRIES } from "../src/modules/_core/constants/country.ts"
 import { CURRENCY_CODES } from "../src/modules/_core/constants/currency.ts"
 import { TIMEZONES } from "../src/modules/_core/constants/timezone.ts"
 import { BUNDLE_BINDING, LICENSE_API_ENDPOINTS } from "../src/modules/license/license.constants.ts"
 import { type BrowserTest, FLOWS, TITLE_SEPARATOR, parseBrowserTests, readBrowserTestList, testLabel } from "./check-flows.ts"
+import { BINDING_TYPE, bucketNames, readWorker, resourceIds } from "./cloudflare-config.ts"
 import { LINK_COMMENT_WORDS } from "./code-style-lint-plugin.ts"
 import { COMMIT_EMOJIS } from "./commit-msg.ts"
 import { readMinimumReleaseAge } from "./dependencies.ts"
@@ -29,7 +31,6 @@ import { PAGE_HTML_MAX_KILOBYTES } from "./page-limits.ts"
 import { PLAYWRIGHT_DISTRIBUTION, playwrightImage } from "./playwright-image.ts"
 import { ISSUE_TITLE } from "./report-updates.ts"
 import { WORKER_MAX_FILES, WORKER_MAX_MEBIBYTES } from "./worker-limits.ts"
-import { readBucketNames } from "./wrangler-config.ts"
 
 const FACTS_MODULE_ID = "virtual:repository-facts"
 const TABLES_MODULE_ID = "virtual:repository-tables"
@@ -192,15 +193,50 @@ const findTimedProject = (projects: readonly unknown[]) =>
 
 const SERVED_API_ENDPOINTS = LICENSE_API_ENDPOINTS.map((name) => API_ENDPOINT[name])
 
-export const collectCliApiTables = async () => ({
-  bundleBuckets: await readBucketNames(BUNDLE_BINDING),
+export const collectCliApiTables = () => ({
+  bundleBuckets: bucketNames(BUNDLE_BINDING),
   endpoints: SERVED_API_ENDPOINTS.map(
     ({ errors, method, route, statuses }) => [`${method} ${API_BASE_PATH}${route}`, statuses.map(String), [...errors]] as const,
   ),
   errors: [...new Set(SERVED_API_ENDPOINTS.flatMap(({ errors }) => errors))].map((code) => [code, API_ERROR_STATUS[code]] as const),
 })
 
-export type CliApiTables = Awaited<ReturnType<typeof collectCliApiTables>>
+export type CliApiTables = ReturnType<typeof collectCliApiTables>
+
+const WORKER_VARIABLE_TYPES = new Set<string>([BINDING_TYPE.SECRET, BINDING_TYPE.TEXT])
+const WORKER_MODES = Object.values(ENVIRONMENT)
+
+const resourcesIn = (mode: string): Map<string, string> =>
+  new Map(resourceIds(mode).map(({ binding, resource }) => [binding, resource ?? ""]))
+
+export const collectWorkerTables = () => {
+  const declarations = WORKER_MODES.flatMap((mode) =>
+    Object.entries(readWorker(mode).env).map(([name, { type }]) => ({ mode, name, type })),
+  )
+  const variables = [
+    ...Map.groupBy(
+      declarations.filter(({ type }) => WORKER_VARIABLE_TYPES.has(type)),
+      ({ name }) => name,
+    ),
+  ]
+  const development = resourcesIn(ENVIRONMENT.DEVELOPMENT)
+  const test = resourcesIn(ENVIRONMENT.TEST)
+  const preview = resourcesIn(ENVIRONMENT.PREVIEW)
+  const production = resourcesIn(ENVIRONMENT.PRODUCTION)
+
+  return {
+    bindings: [...development.keys()]
+      .toSorted((left, right) => left.localeCompare(right))
+      .map(
+        (name) => [name, development.get(name) ?? "", test.get(name) ?? "", preview.get(name) ?? "", production.get(name) ?? ""] as const,
+      ),
+    variables: variables
+      .toSorted(([left], [right]) => left.localeCompare(right))
+      .map(([name, entries]) => [name, entries[0]?.type ?? "", entries.map(({ mode }) => mode)] as const),
+  }
+}
+
+export type WorkerTables = ReturnType<typeof collectWorkerTables>
 
 export const collectSeededAccounts = () => [
   ...TEST_ACCOUNTS.map(({ email, role }) => [email, role, []] as const),
@@ -460,12 +496,13 @@ export const repositoryFacts = (): Plugin => {
 
   return {
     config: {
-      handler: async (config) => {
+      handler: (config) => {
         const factsOf = collectRepositoryFacts(config)
         const facts = readBrowserTestList().then((list) => `export default ${JSON.stringify(factsOf(parseBrowserTests(list)))}`)
         const tables = [
           `export const commitEmojis = ${JSON.stringify(COMMIT_EMOJIS)}`,
-          `export const cliApiTables = ${JSON.stringify(await collectCliApiTables())}`,
+          `export const cliApiTables = ${JSON.stringify(collectCliApiTables())}`,
+          `export const workerTables = ${JSON.stringify(collectWorkerTables())}`,
           `export const seededAccounts = ${JSON.stringify(collectSeededAccounts())}`,
           `export const coverageScope = ${JSON.stringify(collectCoverageScope(config))}`,
           `export const moduleTables = ${JSON.stringify(collectModuleTables())}`,

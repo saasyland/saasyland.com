@@ -38,7 +38,7 @@ bunx vp hooks status
 
 ## ライフサイクルスクリプトなしの場合
 
-CI と同じように `--ignore-scripts` を付けてインストールした場合は、その後に `bun run typegen` を実行します。このコマンドは `cf-typegen` で `wrangler.jsonc` から `src/types/worker-configuration.d.ts` を再生成し、続いて `generate:cn` を実行します。Git フックはインストールしないので、自分のマシンでは通常のインストールを使ってください。ディスパッチャーがないと、Git は `pre-commit` フックのチェックを実行せずにコミットします。
+CI と同じように `--ignore-scripts` を付けてインストールした場合は、その後に `bun run typegen` を実行します。このコマンドは `cf workers types --mode development` で `cloudflare.config.ts` から Worker の型を `.cloudflare/types/index.d.ts` に生成し、続いて `generate:cn` を実行します。Git フックはインストールしないので、自分のマシンでは通常のインストールを使ってください。ディスパッチャーがないと、Git は `pre-commit` フックのチェックを実行せずにコミットします。
 
 ## 任意の追加手順
 

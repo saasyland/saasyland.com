@@ -6,10 +6,10 @@ metaTitle: "ローカルでのデバッグ：エラー、データ、テスト"
 
 ## 環境を選ぶ
 
-| 環境           | コマンド                                    | データ                                                                    | プロバイダー                                  |
-| -------------- | ------------------------------------------- | ------------------------------------------------------------------------- | --------------------------------------------- |
-| 分離プレビュー | `db:reset:test`、`build:test`、`start:test` | `.wrangler/test` にあるローカルの D1、KV、R2、シード済みのアカウント      | インターセプトされるため、アカウントは不要    |
-| 開発           | `db:seed:local`、`dev`                      | `.wrangler/state` にあるローカルの D1、KV、R2、シード済みの管理者とコース | 実際のプロバイダー（`.env.development` から） |
+| 環境           | コマンド                                    | データ                                                                       | プロバイダー                                  |
+| -------------- | ------------------------------------------- | ---------------------------------------------------------------------------- | --------------------------------------------- |
+| 分離プレビュー | `db:reset:test`、`build:test`、`start:test` | `.cloudflare/test-state` にあるローカルの D1、KV、R2、シード済みのアカウント | インターセプトされるため、アカウントは不要    |
+| 開発           | `db:seed:local`、`dev`                      | `.cloudflare/state` にあるローカルの D1、KV、R2、シード済みの管理者とコース  | 実際のプロバイダー（`.env.development` から） |
 
 ```sh
 bun run db:reset:test
@@ -37,13 +37,14 @@ bun run dev
 ## データを確認する
 
 - Drizzle Studio：ローカルのデータベースには `bun run db:studio:local`。`:preview` と `:production` には、対応する環境ファイルに `CLOUDFLARE_*` 変数が必要です。
-- ローカルのテスト用データベース：`bunx wrangler d1 execute DB --env test --local --persist-to .wrangler/test --command "SELECT email, role FROM user"`。
+- Local Explorer：`bun run dev` の実行中は、<RepositoryFact name="devServerOrigin" /> の `/cdn-cgi/local/explorer` で開発サーバーの D1 のテーブル、KV のキー、R2 のオブジェクトを確認できます。
+- ローカルのテスト用データベース：`vp exec cf d1 raw <database ID> --local --persist-to .cloudflare/test-state --sql "SELECT email, role FROM user"`。`DB` の `test` の ID は [環境ファイルと環境変数](/docs/reference/environment)にあります。
 
 ## 生成されたファイルを修正する
 
 - Worker のバインディング、クラス名のテーブル、ドキュメントコンテンツの型が古くなっている場合：`bun run typegen`。
 - 翻訳が解決されない場合：`bun run check:i18n` が、ロケールごとの不足しているキーと、`useTranslations` のスコープで解決されないキーを一覧表示します。
-- `bun run clean` は、ローカルのテスト用データベースを含め、ビルド出力、キャッシュ、`.wrangler` を削除します。その後、`db:reset:test` を実行してください。
+- `bun run clean` は、ローカルのデータベースと生成された Worker の型を含め、ビルド出力、キャッシュ、`.cloudflare` を削除します。その後、`db:reset:test` を実行してください。
 
 ## テストをデバッグする
 

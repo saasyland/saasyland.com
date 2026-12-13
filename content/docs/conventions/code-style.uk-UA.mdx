@@ -77,7 +77,7 @@ const UNINSTALLED_POLAR_SDK_OPTIONAL_PEERS = [/^@opentelemetry\//u, "ioredis"]
 - `code-style/no-comments`, правило власного oxlint-плагіна репозиторію в `scripts/code-style-lint-plugin.ts`, повідомляє про кожен коментар, крім коментаря-посилання, у файлах, які читає лінтер, у редакторі та у `vp check`.
 - `bun run check:comments` запускає `scripts/check-comments.ts` перед лінтером, у `bun run check` і в pre-commit-хуку. Він розбирає кожен файл TypeScript, JavaScript, CSS і YAML, який Git відстежує або додав би, через oxc для коду, PostCSS для стилів і пакет `yaml` для YAML, тож `//` в URL чи регулярному виразі, `/*` у CSS-glob і `#` у рядку YAML не є коментарями. Він читає те, чого не може лінтер: `e2e`, `remotion`, файли оголошень, таблиці стилів, workflow і коментар `/* oxlint-disable */`, якому лінтер підкоряється раніше, ніж його побачить будь-яке правило.
 
-Винятками є файли, які `.gitattributes` позначає як `linguist-generated`, з яких кодом є `src/routeTree.gen.ts` і `src/types/worker-configuration.d.ts`, а також рядок `#!` скрипта, який граматика JavaScript не вважає коментарем. Тип, потрібний компілятору всюди, додають у `types` у `tsconfig.json`, як глобальні змінні Vitest, і ніколи не в коментар `/// <reference>`.
+Винятками є файли, які `.gitattributes` позначає як `linguist-generated`, з яких кодом є `src/routeTree.gen.ts`, а також рядок `#!` скрипта, який граматика JavaScript не вважає коментарем. Тип, потрібний компілятору всюди, додають у `types` у `tsconfig.json`, як глобальні змінні Vitest, і ніколи не в коментар `/// <reference>`.
 
 ## Жодних обхідних шляхів [#no-escape-hatches]
 

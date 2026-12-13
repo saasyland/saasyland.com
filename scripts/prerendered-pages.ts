@@ -1,6 +1,6 @@
 import { Glob } from "bun"
 
-export const CLIENT_DIR = "dist/client"
+import { CLIENT_DIR } from "./build-output.ts"
 
 export const listPrerenderedPages = (): string[] => {
   const pages = [...new Glob("**/index.html").scanSync(CLIENT_DIR)].toSorted()

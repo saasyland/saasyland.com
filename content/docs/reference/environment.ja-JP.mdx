@@ -1,62 +1,53 @@
 ---
 title: "環境ファイルと環境変数"
-description: "development、test、preview、production の各 Wrangler 環境が使う環境ファイル、シークレットと変数、D1、KV、R2 などの Cloudflare バインディングの一覧です。"
+description: "cloudflare.config.ts の development、test、preview、production の各モードが使う環境ファイル、シークレットと変数、Cloudflare バインディングの一覧です。"
 ---
 
 ## 環境ファイル
 
 | ファイル           | コミット対象 | 使用箇所                                                                                                                                               |
 | ------------------ | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `.env.example`     | はい         | デプロイする環境が必須とするすべてのシークレットを空の値で列挙                                                                                         |
+| `.env.example`     | はい         | `development`、`preview`、`production` が宣言するすべてのシークレットと、Drizzle Kit の D1 HTTP 用の値を空の値で列挙                                   |
 | `.env.development` | いいえ       | `bun run dev`、`polar:verify:development`、`db:seed:local`（`LOCAL_ADMIN_PASSWORD`）                                                                   |
 | `.env.preview`     | いいえ       | `deploy:preview`（宣言されたシークレット）、`auth:verify:preview`、`polar:verify:preview`、`db:studio:preview`、`db:introspect:preview`                |
 | `.env.production`  | いいえ       | `deploy:production`（宣言されたシークレット）、`auth:verify:production`、`polar:verify:production`、`db:studio:production`、`db:introspect:production` |
-| `.env.test`        | はい         | Vitest と `test` Wrangler 環境。ダミー値のみ                                                                                                           |
+| `.env.test`        | はい         | Vitest と `test` モード。ダミー値のみ                                                                                                                  |
+
+開発サーバーと `start:test` は、自分のモードが宣言するシークレットを `.env`、`.env.local`、`.env.<mode>`、`.env.<mode>.local` から読み取ります。デプロイスクリプトが読むのは `.env.preview` か `.env.production` だけです。
 
 ## 変数
 
-| 変数                          | 使用箇所                                                                                                                                                                                                  |
-| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `AUTH_SECRET`                 | Better Auth の署名、暗号化、メール認証トークン                                                                                                                                                            |
-| `AUTH_GITHUB_CLIENT_ID`       | GitHub OAuth。GitHub スター数のリクエストの認証にも使用                                                                                                                                                   |
-| `AUTH_GITHUB_CLIENT_SECRET`   | GitHub OAuth。GitHub スター数のリクエストの認証にも使用                                                                                                                                                   |
-| `AUTH_GOOGLE_CLIENT_ID`       | Google OAuth                                                                                                                                                                                              |
-| `AUTH_GOOGLE_CLIENT_SECRET`   | Google OAuth                                                                                                                                                                                              |
-| `RESEND_API_KEY`              | Resend クライアント                                                                                                                                                                                       |
-| `RESEND_EMAIL_FROM`           | `sendEmail` のデフォルトの送信元                                                                                                                                                                          |
-| `POLAR_ACCESS_TOKEN`          | Polar SDK クライアント                                                                                                                                                                                    |
-| `POLAR_SERVER`                | 開発とプレビューでは `sandbox`、本番では `production`                                                                                                                                                     |
-| `POLAR_WEBHOOK_SECRET`        | Polar の Webhook 署名の検証                                                                                                                                                                               |
-| `POLAR_ORGANIZATION_ID`       | Polar への呼び出しを組織に限定します。ライセンスキーの有効化と無効化（CLI ライセンス API と `/app/license`）、アップグレードの価格のための注文の一覧取得、`polar:verify` の一覧取得                       |
-| `POLAR_PRODUCT_ID_CORE`       | Core プランのチェックアウト用商品                                                                                                                                                                         |
-| `POLAR_PRODUCT_ID_COMPLETE`   | Complete プランのチェックアウト用商品                                                                                                                                                                     |
-| `POLAR_PRODUCT_ID_AGENCY`     | Agency プランのチェックアウト用商品                                                                                                                                                                       |
-| `CLOUDFLARE_ACCOUNT_ID`       | Drizzle Kit の D1 HTTP ドライバー。管理画面のアナリティクスが Analytics Engine をクエリするアカウントでもあります                                                                                         |
-| `CLOUDFLARE_DATABASE_ID`      | Drizzle Kit の D1 HTTP ドライバー                                                                                                                                                                         |
-| `CLOUDFLARE_ACCESS_TOKEN`     | Drizzle Kit の D1 HTTP ドライバー                                                                                                                                                                         |
-| `CLOUDFLARE_ANALYTICS_TOKEN`  | 管理画面のアナリティクスが Analytics Engine をクエリするための、Account Analytics Read 権限を持つ任意の API トークン（[アナリティクス](/docs/features/analytics#setting-it-up)）                          |
-| `GITHUB_APP_ID`               | ブログエディター用の GitHub App の ID（任意）。`test` の Worker では必須                                                                                                                                  |
-| `GITHUB_APP_INSTALLATION_ID`  | リポジトリへの GitHub App のインストール ID（任意）。`test` の Worker では必須                                                                                                                            |
-| `GITHUB_APP_PRIVATE_KEY`      | GitHub App の PKCS #8 秘密鍵（任意、PEM の囲みは有無を問わない）。`test` の Worker では必須                                                                                                               |
-| `AFFONSO_PROGRAM_ID`          | プログラムの開始後にアフィリエイトの紹介トラッキングが使う、公開の Affonso プログラム ID（任意）                                                                                                          |
-| `LOCAL_ADMIN_PASSWORD`        | `bun run db:seed:local` が作成するローカルの管理者のパスワード（任意）。Worker のシークレットにはなりません                                                                                               |
-| `FFMPEG`、`FFPROBE`           | `scripts/publish-video.ts` で使う FFmpeg と ffprobe のバイナリ（任意）。デフォルトは `ffmpeg` と `ffprobe`                                                                                                |
-| `VITE_GITHUB_TEST_STAR_COUNT` | `test` Worker の GitHub のテストダブルが固定のスター数の代わりに返すスター数（任意）。`build:test` のビルド時に読み取ります。README のメディアを録画する前に、GitHub 上のリポジトリのスター数を設定します |
+`cloudflare.config.ts` は、Worker のシークレットを `bindings.secret()` で、プレーンな変数を `bindings.text()` で、それぞれを持つモードごとに宣言します。
 
-`wrangler.jsonc` の各環境は、必要なシークレットを `secrets.required` に列挙します。ただし `test` 環境では `CLOUDFLARE_DATABASE_ID` と `CLOUDFLARE_ACCESS_TOKEN` を省略し、`CLOUDFLARE_ANALYTICS_TOKEN` を必須にしています。その値はダミーで、`.env.test` に置いています。`development`、`preview`、`production` では `CLOUDFLARE_ANALYTICS_TOKEN` は必須ではないため、デプロイがこのトークンを待つことはありません。トークンは `wrangler secret put` で追加します。`AFFONSO_PROGRAM_ID` はシークレットではありません。ページの script タグに含まれるため、`vars` の下の Worker 変数として、実際の支払いを受け付ける環境にのみ設定します。`production` は SaaSy Land のプログラム ID を、`test` はブラウザーテスト用のダミー ID を設定しています。トラッキングが動作するのは、Worker にこの ID があり、かつプログラムが開始している場合だけです。現在の `AFFILIATE_PROGRAM` は <RepositoryFact name="affiliateProgram" /> です（[プログラムの開始](/docs/features/affiliates#opening-the-programme)）。`FFMPEG` と `FFPROBE` は `scripts/publish-video.ts` 用の任意のシェル変数で、Worker のシークレットではありません。Worker のコードはこれらの変数を `cloudflare:workers` の `env` から読み取り、その型は `bun run cf-typegen` が `wrangler.jsonc` から生成する `src/types/worker-configuration.d.ts` と、`src/types` にある各機能のファイルで定義されています。`VITE_` 変数は `test` ビルドの任意の `VITE_GITHUB_TEST_STAR_COUNT`（上記）だけです。公開 URL とドメインは `src/presentation/branding` の定数です。
+<RepositoryTable columns={["変数", "種類", "モード"]} name="workerVariables" />
+
+- `AUTH_SECRET` は Better Auth の署名、暗号化、メール確認トークンに使います。`AUTH_GITHUB_` と `AUTH_GOOGLE_` の組は GitHub と Google の OAuth で、GitHub の組は GitHub のスター数を取得するリクエストの認証にも使います。
+- `RESEND_API_KEY` は Resend クライアントのキー、`RESEND_EMAIL_FROM` は `sendEmail` のデフォルトの送信元です。
+- `POLAR_ACCESS_TOKEN` は Polar SDK クライアントのキー、`POLAR_SERVER` は開発とプレビューでは `sandbox`、本番では `production` で、`POLAR_WEBHOOK_SECRET` は Polar の Webhook の署名を検証します。`POLAR_ORGANIZATION_ID` は Polar の呼び出しを組織に限定します。対象はライセンスキーの有効化と無効化（CLI ライセンス API と `/app/license`）、アップグレード価格のための注文一覧、`polar:verify` の一覧です。3 つの `POLAR_PRODUCT_ID_` の値は、Core、Complete、Agency の各プランのチェックアウト商品です。
+- `CLOUDFLARE_ACCOUNT_ID` は、管理画面のアナリティクス画面が `CLOUDFLARE_ANALYTICS_TOKEN`（Account Analytics Read 権限を持つ API トークン）で Analytics Engine を照会するアカウントです（[アナリティクス](/docs/features/analytics#setting-it-up)）。
+- 3 つの `GITHUB_APP_` キーは、ブログエディター用の GitHub App の ID、リポジトリへのインストール ID、PKCS #8 の秘密鍵（PEM の囲みは任意）です。
+- `AFFONSO_PROGRAM_ID` は、プログラムが開いている間にアフィリエイト紹介のトラッキングが必要とする Affonso の公開プログラム ID です。
+
+`development`、`preview`、`production` は同じシークレットを宣言します。`test` だけが `CLOUDFLARE_ANALYTICS_TOKEN` と `GITHUB_APP_` キーも宣言し、その値はダミーで `.env.test` に置いています。そのため、デプロイがこれらを待つことはありません。デプロイ済みの Worker には `vp exec cf workers secrets update` で追加し、以降のデプロイでもそのまま残ります。`AFFONSO_PROGRAM_ID` はシークレットではありません。ページの script タグに含まれるため、プレーンな変数として、実際の支払いを受け付けるモードにのみ設定します。`production` は SaaSy Land のプログラム ID を、`test` はブラウザーテスト用のダミー ID を設定しています。トラッキングが動作するのは、Worker にこの ID があり、かつプログラムが開始している場合だけです。現在の `AFFILIATE_PROGRAM` は <RepositoryFact name="affiliateProgram" /> です（[プログラムの開始](/docs/features/affiliates#opening-the-programme)）。Worker のコードはこれらを `cloudflare:workers` の `env` から読み取ります。その型 `Env` は、`bun run typegen` と、`vp dev` や `vp build` の実行のたびに `cloudflare.config.ts` から推論されて `.cloudflare/types/index.d.ts` に出力され、一部のモードだけが宣言する値はその型では省略可能になります。
+
+ほかの変数は Worker の外で読み取られます。
+
+| 変数                                                | 使用箇所                                                                                                                                                                                                       |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CLOUDFLARE_DATABASE_ID`、`CLOUDFLARE_ACCESS_TOKEN` | Drizzle Kit の D1 HTTP ドライバーが、`CLOUDFLARE_ACCOUNT_ID` とともに `.env.preview` または `.env.production` から読み取り、`db:studio:*` と `db:introspect:*` に使います。Worker のシークレットにはなりません |
+| `LOCAL_ADMIN_PASSWORD`                              | `bun run db:seed:local` が作成するローカルの管理者のパスワード（任意）。Worker のシークレットにはなりません                                                                                                    |
+| `FFMPEG`、`FFPROBE`                                 | `scripts/publish-video.ts` で使う FFmpeg と ffprobe のバイナリ（任意）。デフォルトは `ffmpeg` と `ffprobe`                                                                                                     |
+| `VITE_GITHUB_TEST_STAR_COUNT`                       | `test` Worker の GitHub のテストダブルが固定のスター数の代わりに返すスター数（任意）。`build:test` のビルド時に読み取ります。README のメディアを録画する前に、GitHub 上のリポジトリのスター数を設定します      |
+
+`VITE_` 変数は `VITE_GITHUB_TEST_STAR_COUNT` だけで、リポジトリのルートにある `vite-env.d.ts` で宣言しています。公開 URL とドメインは `src/presentation/branding` の定数です。
 
 ## バインディング
 
-| バインディング | 種類             | `development`                        | `preview`              | `production`           | `test`                              |
-| -------------- | ---------------- | ------------------------------------ | ---------------------- | ---------------------- | ----------------------------------- |
-| `DB`           | D1               | ローカルの `saasyland_local`         | プレビュー用           | 本番用                 | ローカルの `saasyland_test`         |
-| `CACHE`        | KV               | ローカル                             | プレビュー用           | 本番用                 | ローカル                            |
-| `MEDIA`        | R2               | ローカルの `saasyland-local`         | プレビュー用           | 本番用                 | ローカルの `saasyland-test`         |
-| `BUNDLES`      | R2               | ローカルの `saasyland-bundles-local` | プレビュー用           | 本番用                 | ローカルの `saasyland-bundles-test` |
-| `ASSETS`       | 静的アセット     | あり                                 | あり                   | あり                   | あり                                |
-| `ANALYTICS`    | Analytics Engine | ローカル（書き込みは破棄）           | `saasyland_page_views` | `saasyland_page_views` | ローカル（書き込みは破棄）          |
+どのモードも D1 を `DB`、KV を `CACHE`、R2 を `MEDIA` と `BUNDLES` としてバインドし、次のデータベース ID、名前空間 ID、バケット名に結び付けます。
 
-プレビューと本番のデプロイスクリプトは、最初に `scripts/verify-bindings.ts` を実行します。このスクリプトは、環境にバインディングが欠けているか D1 や KV のプレースホルダー ID が残っている場合、また本番がプレビューとリソースを共有している場合に失敗します。R2 バケットは名前（`wrangler.jsonc` の各環境の `r2_buckets` にある各エントリーの `bucket_name`）でバインドされ、デプロイの前に存在している必要があります。`development` と `test` のバケットはローカルにあり、準備は必要ありません。
+<RepositoryTable columns={["バインディング", "development", "test", "preview", "production"]} name="workerBindings" />
+
+どのモードも、さらに `ASSETS` をビルドの静的ファイルに、`ANALYTICS` を Analytics Engine のデータセットにバインドします。このデータセットは `development` と `test` では書き込みを破棄します。すべてのテスト実行に含まれる `src/__test__/cloudflare-config.test.ts` は、あるモードが `development` と異なる D1、KV、R2 の名前をバインドしている場合、`cf deploy --no-provision` が決してリソースを作成しないよう `preview` か `production` が ID や名前のないリソースを残している場合、この 2 つが互いに、または `development` や `test` とリソースを共有している場合、そして `development` か `test` がリモートのリソースに接続する場合に失敗します。R2 バケットは名前でバインドされ、デプロイの前に存在している必要があります。`development` と `test` のバケットはローカルにあり、準備は必要ありません。
 
 ## 関連ページ
 

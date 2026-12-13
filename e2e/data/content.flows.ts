@@ -27,6 +27,16 @@ export const CONTENT_FLOWS = [
   },
   {
     feature: FLOW_FEATURE.CONTENT,
+    id: "docs-markdown",
+    outcome: "An agent reads any docs page of any language as Markdown at its address with .md added, kept out of search results, and finds every English page in llms.txt and llms-full.txt",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      { spec: "content-seo.spec.ts", title: "serves a docs page as Markdown for agents, kept out of search results, and points its HTML at it" },
+      { spec: "content-seo.spec.ts", title: "writes every docs page of every locale as Markdown, and lists the English ones in llms.txt and llms-full.txt" },
+    ],
+  },
+  {
+    feature: FLOW_FEATURE.CONTENT,
     id: "docs-page-lists",
     outcome: "The docs home links every docs page of its language, and the index of every section links every page of that section",
     status: FLOW_STATUS.COVERED,

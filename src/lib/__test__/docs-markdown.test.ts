@@ -1,0 +1,210 @@
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
+import { tmpdir } from "node:os"
+import { dirname, join } from "node:path"
+import { afterEach, describe, expect, it } from "vite-plus/test"
+
+import { LICENSE_TIER } from "~/src/modules/license/license.constants"
+import { TIER_PRICE_SLOT, priceInHours } from "~/src/modules/license/license.pricing"
+
+import { TIER_PRICES } from "~/src/data/license"
+
+import { docsMarkdown, llmsFullText, llmsText, writeDocsMarkdown } from "~/src/lib/docs-markdown"
+import { docsMarkdownPath } from "~/src/lib/docs-markdown-path"
+
+const ORIGIN = "https://saasyland.com"
+const PATHNAME = "/docs/guides/add-a-feature"
+
+const page = (body: string, title = "<h1>Add a feature</h1><p>Build one end to end.</p>") =>
+  `<!doctype html><html><body><nav>Site</nav><article data-layout-content="" id="nd-page"><div><a href="/docs/guides">Guides</a></div>${title}<details><summary>On this page</summary><a href="#model">Model</a></details><div class="prose flex-1">${body}</div><div class="@container"><a href="/docs/guides/next">Next</a></div></article></body></html>`
+
+const docsPage = (title: string, description: string) => page(`<p>${title} body.</p>`, `<h1>${title}</h1><p>${description}</p>`)
+
+const markdownOf = (body: string, locale: "en-US" | "pl-PL" = "en-US") =>
+  docsMarkdown({ html: page(body), locale, origin: ORIGIN, pathname: PATHNAME }).markdown
+
+describe("docsMarkdown", () => {
+  it("writes the title and description, then the body, and leaves out the breadcrumb, the table of contents and the pager", () => {
+    const result = docsMarkdown({ html: page("<p>Start here.</p>"), locale: "en-US", origin: ORIGIN, pathname: PATHNAME })
+
+    expect(result).toStrictEqual({
+      description: "Build one end to end.",
+      markdown: "# Add a feature\n\nBuild one end to end.\n\nStart here.\n",
+      title: "Add a feature",
+      url: `${ORIGIN}${PATHNAME}`,
+    })
+  })
+
+  it("addresses a page of another locale at its localized URL", () => {
+    const result = docsMarkdown({ html: page("<p>Tekst.</p>"), locale: "pl-PL", origin: ORIGIN, pathname: PATHNAME })
+
+    expect(result.url).toBe(`${ORIGIN}/pl-PL${PATHNAME}`)
+  })
+
+  it("writes headings without their own anchor links and copy links, keeping their code", () => {
+    expect(
+      markdownOf(
+        '<h2 id="model"><a href="#model">Model the <code>table</code></a><a data-heading-link="" href="#model"><svg></svg></a><button>Copy</button></h2><h3>Plain</h3>',
+      ),
+    ).toContain("## Model the `table`\n\n### Plain")
+  })
+
+  it("makes every link absolute, against the page for an anchor and against the site for a path", () => {
+    expect(
+      markdownOf('<p><a href="#model">Model</a>, <a href="/docs/cli">CLI</a>, <a href="https://bun.sh/">Bun</a> and <a href="/x"></a></p>'),
+    ).toContain(`[Model](${ORIGIN}${PATHNAME}#model), [CLI](${ORIGIN}/docs/cli), [Bun](https://bun.sh/) and`)
+  })
+
+  it("keeps emphasis, line breaks, images, task list boxes and code with backticks", () => {
+    expect(
+      markdownOf(
+        '<p><strong>Bold</strong> <b>also</b> <em>slanted</em> <i>too</i><br>next <img alt="Logo" src="/icon.svg"><img src="/blank.svg"><img alt="No source"> <code>a `b` c</code> <code>plain<!-- note --></code></p><ul><li><input type="checkbox" checked>Done</li><li><input type="checkbox">Open</li></ul>',
+      ),
+    ).toContain(
+      `**Bold** **also** *slanted* *too*\nnext ![Logo](${ORIGIN}/icon.svg)![](${ORIGIN}/blank.svg) \`\` a \`b\` c \`\` \`plain\`\n\n- [x] Done\n- [ ] Open`,
+    )
+  })
+
+  it("writes nested and numbered lists with their paragraphs indented under the item", () => {
+    expect(markdownOf("<ol><li><p>One</p><ul><li>Nested</li></ul></li><li>Two</li></ol>")).toContain("1. One\n  - Nested\n2. Two")
+  })
+
+  it("fences a highlighted code block line by line and a plain one as written, longer than any backticks inside", () => {
+    expect(
+      markdownOf(
+        '<figure class="shiki"><button>Copy code</button><div><pre><code><span class="line"><span>bun</span><span> install</span></span><span class="line"><span>echo ```</span></span></code></pre></div></figure><pre>plain\n</pre>',
+      ),
+    ).toContain("````\nbun install\necho ```\n````\n\n```\nplain\n```")
+  })
+
+  it("writes a table with its caption, its header row and every cell, escaping pipes", () => {
+    expect(
+      markdownOf(
+        "<table><caption>Admin</caption><thead><tr><th>Path</th><th>Guard</th></tr></thead><tbody><tr><td><code>/admin</code></td><td><p>a | b</p></td></tr></tbody></table>",
+      ),
+    ).toContain("**Admin**\n\n| Path | Guard |\n| --- | --- |\n| `/admin` | a \\| b |")
+  })
+
+  it("quotes a blockquote, rules a line and titles a disclosure by its summary", () => {
+    expect(
+      markdownOf("<blockquote><p>Note</p><p>More</p></blockquote><hr><details><summary>Why</summary><p>Because.</p></details>"),
+    ).toContain("> Note\n>\n> More\n\n---\n\n**Why**\n\nBecause.")
+  })
+
+  it("leaves out what is hidden from readers and controls, and writes each card as a link of its own with its blocks flattened into it", () => {
+    expect(
+      markdownOf(
+        '<p>Kept<span aria-hidden="true">hidden</span><script>x()</script><style>p{}</style></p><div><a href="/docs/cli"><div><svg></svg><p>CLI</p></div><p>Run it</p></a><a href="/docs/guides"><p>Guides</p></a></div>',
+      ),
+    ).toContain(`Kept\n\n[CLI Run it](${ORIGIN}/docs/cli)\n\n[Guides](${ORIGIN}/docs/guides)`)
+  })
+
+  it("writes a tier's price and hours from the declared prices into their slots, in the page's language", () => {
+    const body = `<p>Core costs <span ${TIER_PRICE_SLOT.PRICE}="${LICENSE_TIER.CORE}"></span>, about <span ${TIER_PRICE_SLOT.HOURS}="${LICENSE_TIER.CORE}"></span> of work.</p>`
+
+    expect(markdownOf(body)).toContain(
+      `Core costs ${new Intl.NumberFormat("en-US", { currency: "USD", style: "currency", trailingZeroDisplay: "stripIfInteger" }).format(TIER_PRICES[LICENSE_TIER.CORE])}, about ${new Intl.NumberFormat("en-US", { style: "unit", unit: "hour", unitDisplay: "long" }).format(priceInHours(TIER_PRICES[LICENSE_TIER.CORE]))} of work.`,
+    )
+    expect(markdownOf(`<p><span ${TIER_PRICE_SLOT.PRICE}="unknown">text</span></p>`, "pl-PL")).toContain("text")
+  })
+
+  it("runs a step's text and blocks together, as they read", () => {
+    expect(
+      markdownOf(
+        '<div class="fd-steps"><div class="fd-step"><a href="/docs/a">A</a>: first.</div><div class="fd-step"><h2>B</h2><p>Second.</p></div></div>',
+      ),
+    ).toContain(`[A](${ORIGIN}/docs/a): first.\n\n## B\n\nSecond.`)
+  })
+
+  it("fails on a page without a docs article", () => {
+    expect(() => docsMarkdown({ html: "<p>Not a docs page</p>", locale: "en-US", origin: ORIGIN, pathname: PATHNAME })).toThrow(
+      `${ORIGIN}${PATHNAME} has no docs article with a title, a description and a body`,
+    )
+    expect(() =>
+      docsMarkdown({
+        html: page("<p>x</p>", "<h1>Title</h1><div>No description</div>"),
+        locale: "en-US",
+        origin: ORIGIN,
+        pathname: PATHNAME,
+      }),
+    ).toThrow("has no docs article")
+  })
+})
+
+describe("llms files", () => {
+  const pages = [
+    { description: "First page.", markdown: "# One\n\nFirst page.\n", title: "One", url: `${ORIGIN}/docs/one` },
+    { description: "Second page.", markdown: "# Two\n\nSecond page.\n", title: "Two", url: `${ORIGIN}/docs/two` },
+  ]
+
+  it("joins every page into one file, each titled with its URL", () => {
+    expect(llmsFullText(pages)).toBe(`# One (${ORIGIN}/docs/one)\n\nFirst page.\n\n# Two (${ORIGIN}/docs/two)\n\nSecond page.\n`)
+  })
+
+  it("adds every page's Markdown file under the curated llms.txt", () => {
+    expect(llmsText({ curated: "# SaaSy Land\n\n> Summary\n\n", pages })).toBe(
+      `# SaaSy Land\n\n> Summary\n\n## Docs as Markdown\n\nEvery docs page below is a Markdown file, and llms-full.txt holds them all in one.\n\n- [One](${ORIGIN}/docs/one.md): First page.\n- [Two](${ORIGIN}/docs/two.md): Second page.\n`,
+    )
+  })
+})
+
+describe("docsMarkdownPath", () => {
+  it("names the Markdown file of a docs page after its localized path", () => {
+    expect(docsMarkdownPath({ locale: "en-US", pathname: PATHNAME })).toBe(`${PATHNAME}.md`)
+    expect(docsMarkdownPath({ locale: "uk-UA", pathname: "/docs" })).toBe("/uk-UA/docs.md")
+  })
+})
+
+describe("writeDocsMarkdown", () => {
+  const directories: string[] = []
+
+  afterEach(async () => {
+    await Promise.all(directories.splice(0).map((directory) => rm(directory, { force: true, recursive: true })))
+  })
+
+  const built = async (files: Record<string, string>): Promise<string> => {
+    const directory = await mkdtemp(join(tmpdir(), "docs-markdown-"))
+    directories.push(directory)
+    await Promise.all(
+      Object.entries(files).map(async ([path, text]) => {
+        await mkdir(dirname(join(directory, path)), { recursive: true })
+        await writeFile(join(directory, path), text)
+      }),
+    )
+
+    return directory
+  }
+
+  it("writes every listed docs page as Markdown beside its page, and the English pages into llms.txt and the llms-full.txt files", async () => {
+    const directory = await built({
+      "docs/guides/add-a-feature/index.html": docsPage("Add a feature", "Build one."),
+      "docs/index.html": docsPage("Documentation", "Everything."),
+      "docs/project/changelog/page/2/index.html": docsPage("Changelog, page 2", "Older changes."),
+      "llms.txt": "# SaaSy Land\n",
+      "pl-PL/docs/guides/add-a-feature/index.html": docsPage("Dodawanie funkcji", "Zbuduj ją."),
+    })
+    const listed = ["/docs/guides/add-a-feature", "/docs", "/docs/project/changelog/page/2", "/blog"].map((pathname) => ({
+      canonical: `${ORIGIN}${pathname}`,
+      lang: "en-US" as const,
+    }))
+
+    await writeDocsMarkdown({
+      directory,
+      origin: ORIGIN,
+      pages: [...listed, { canonical: `${ORIGIN}/pl-PL/docs/guides/add-a-feature`, lang: "pl-PL" }],
+    })
+    const read = (path: string) => readFile(join(directory, path), "utf8")
+
+    expect(await read("docs.md")).toBe("# Documentation\n\nEverything.\n\nDocumentation body.\n")
+    expect(await read("pl-PL/docs/guides/add-a-feature.md")).toBe("# Dodawanie funkcji\n\nZbuduj ją.\n\nDodawanie funkcji body.\n")
+    expect(await read("docs/project/changelog/page/2.md")).toContain("# Changelog, page 2")
+    expect(await read("llms.txt")).toBe(
+      `# SaaSy Land\n\n## Docs as Markdown\n\nEvery docs page below is a Markdown file, and llms-full.txt holds them all in one.\n\n- [Documentation](${ORIGIN}/docs.md): Everything.\n- [Add a feature](${ORIGIN}/docs/guides/add-a-feature.md): Build one.\n`,
+    )
+    expect(await read("llms-full.txt")).toBe(
+      `# Documentation (${ORIGIN}/docs)\n\nEverything.\n\nDocumentation body.\n\n# Add a feature (${ORIGIN}/docs/guides/add-a-feature)\n\nBuild one.\n\nAdd a feature body.\n`,
+    )
+    expect(await read("docs/guides/llms-full.txt")).toBe(
+      `# Add a feature (${ORIGIN}/docs/guides/add-a-feature)\n\nBuild one.\n\nAdd a feature body.\n`,
+    )
+  })
+})

@@ -2,15 +2,15 @@ import type { Locator, Page } from "@playwright/test"
 import { CHOICE, DEPLOYMENT, ORM, STACK_CHOICES, STACK_EXTRAS, stackArguments, stackZodSchemas } from "@saasyland/stack"
 import { createTranslator } from "use-intl"
 
-import { CLI_EXEC } from "../../src/data/cli"
-import { MARKETING_SECTION_IDS } from "../../src/data/navigation.constants"
-import { I18N } from "../../src/integrations/use-intl/i18n.config"
+import { CLI_EXEC } from "~/src/data/cli"
+import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import landing from "../../messages/en-US/pages.landing.json" with { type: "json" }
-import choices from "../../messages/en-US/stack.json" with { type: "json" }
-import { COLOR_SCHEMES, accessibilityViolations } from "../fixtures/accessibility"
-import { expect, test } from "../fixtures/test"
-import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
+import landing from "~/messages/en-US/pages.landing.json" with { type: "json" }
+import choices from "~/messages/en-US/stack.json" with { type: "json" }
+import { COLOR_SCHEMES, accessibilityViolations } from "~/e2e/fixtures/accessibility"
+import { expect, test } from "~/e2e/fixtures/test"
+import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
 const { coming } = landing.cli
 

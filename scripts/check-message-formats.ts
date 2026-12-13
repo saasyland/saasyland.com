@@ -20,7 +20,7 @@ import { literalTextOf } from "~/src/lib/glossary-copy"
 import { noBreakSpaceProblems, numberSpaceProblems, percentSpaceProblems, productNameSpaceProblems } from "~/src/lib/no-break-spaces"
 import { numberHyphenProblems } from "~/src/lib/number-hyphens"
 
-import { FAILURE_EXIT_CODE } from "./run-command.ts"
+import { FAILURE_EXIT_CODE } from "~/scripts/run-command"
 
 const MIN_UNTRANSLATED_WORDS = 5
 const NUMBER_PROBE = "0"

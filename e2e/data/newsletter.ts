@@ -1,5 +1,5 @@
-import { I18N } from "../../src/integrations/use-intl/i18n.config"
-import { NEWSLETTER_SOURCE, NEWSLETTER_STATUS, NEWSLETTER_TOKEN_LENGTH } from "../../src/modules/newsletter-subscriber/newsletter-subscriber.constants"
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { NEWSLETTER_SOURCE, NEWSLETTER_STATUS, NEWSLETTER_TOKEN_LENGTH } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 
 export const TEST_NEWSLETTER_READERS = [
   {

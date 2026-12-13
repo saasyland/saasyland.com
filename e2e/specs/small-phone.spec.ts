@@ -1,12 +1,12 @@
-import { I18N } from "../../src/integrations/use-intl/i18n.config"
-import { localizePathname } from "../../src/integrations/use-intl/i18n.paths"
-import { LICENSE_TIER } from "../../src/modules/license/license.constants"
-import { ROUTES } from "../../src/routes"
-import { TEST_COURSE, TEST_LESSONS } from "../data/courses"
-import { SMALL_PHONE_VIEWPORT } from "../data/viewports"
-import { sidewaysOverflow } from "../fixtures/sideways-overflow"
-import { expect, test } from "../fixtures/test"
-import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
+import { LICENSE_TIER } from "~/src/modules/license/license.constants"
+import { ROUTES } from "~/src/routes"
+import { TEST_COURSE, TEST_LESSONS } from "~/e2e/data/courses"
+import { SMALL_PHONE_VIEWPORT } from "~/e2e/data/viewports"
+import { sidewaysOverflow } from "~/e2e/fixtures/sideways-overflow"
+import { expect, test } from "~/e2e/fixtures/test"
+import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
 const [freeLesson, , paidLesson] = TEST_LESSONS
 

@@ -1,8 +1,8 @@
 import type { Locator, Page } from "@playwright/test"
 
-import { ROUTES } from "../../src/routes"
-import { expect, test } from "../fixtures/test"
-import { APP_NAVIGATION_WAIT_UNTIL, BasePage } from "../pages/base-page"
+import { ROUTES } from "~/src/routes"
+import { expect, test } from "~/e2e/fixtures/test"
+import { APP_NAVIGATION_WAIT_UNTIL, BasePage } from "~/e2e/pages/base-page"
 
 const VIEWPORT = { height: 900, width: 1440 }
 const PIXEL_TOLERANCE = 1

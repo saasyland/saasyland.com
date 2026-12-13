@@ -1,13 +1,13 @@
 import sharp from "sharp"
 
-import repositoryStars from "../../messages/en-US/components.custom.repository-stars.json" with { type: "json" }
-import pricingFacts from "../../messages/en-US/pages.landing.pricing.repository-facts.json" with { type: "json" }
-import { STAR_COUNT_SLOT } from "../../src/data/repository-stars"
-import { MARKETING_SECTION_IDS } from "../../src/data/navigation.constants"
-import { APP_GITHUB_STARGAZERS_URL, APP_GITHUB_URL } from "../../src/presentation/branding"
-import { ROUTES } from "../../src/routes"
-import { expect, test } from "../fixtures/test"
-import { BasePage } from "../pages"
+import repositoryStars from "~/messages/en-US/components.custom.repository-stars.json" with { type: "json" }
+import pricingFacts from "~/messages/en-US/pages.landing.pricing.repository-facts.json" with { type: "json" }
+import { STAR_COUNT_SLOT } from "~/src/data/repository-stars"
+import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+import { APP_GITHUB_STARGAZERS_URL, APP_GITHUB_URL } from "~/src/presentation/branding"
+import { ROUTES } from "~/src/routes"
+import { expect, test } from "~/e2e/fixtures/test"
+import { BasePage } from "~/e2e/pages"
 
 const SLOTS_WITH_STARS = 3
 

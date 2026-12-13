@@ -11,10 +11,10 @@ import {
   outdatedDependencies,
   readDependencies,
   readMinimumReleaseAge,
-} from "./dependencies.ts"
-import { type ActionChange, type LatestRelease, latestRelease, updateActions } from "./github-actions.ts"
-import { runCommand } from "./run-command.ts"
-import { SKILLS_UPDATE_SCRIPT } from "./sync-skills.ts"
+} from "~/scripts/dependencies"
+import { type ActionChange, type LatestRelease, latestRelease, updateActions } from "~/scripts/github-actions"
+import { runCommand } from "~/scripts/run-command"
+import { SKILLS_UPDATE_SCRIPT } from "~/scripts/sync-skills"
 
 const SUCCESS_EXIT_CODE = 0
 

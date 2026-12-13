@@ -10,9 +10,9 @@ import type { AbstractIntlMessages } from "use-intl"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { loadLocaleMessages } from "./i18n-messages"
-import { type RenderedKey, headingPunctuationProblems, renderedKeys } from "./rendered-headings.ts"
-import { FAILURE_EXIT_CODE } from "./run-command.ts"
+import { loadLocaleMessages } from "~/scripts/i18n-messages"
+import { type RenderedKey, headingPunctuationProblems, renderedKeys } from "~/scripts/rendered-headings"
+import { FAILURE_EXIT_CODE } from "~/scripts/run-command"
 import {
   KEY_SEPARATOR,
   type KeyRead,
@@ -20,7 +20,7 @@ import {
   type TranslationUsage,
   WHOLE_KEY,
   analyzeTranslations,
-} from "./translation-usage.ts"
+} from "~/scripts/translation-usage"
 
 const SOURCE_LOCALE = I18N.DEFAULT_LOCALE
 const ROOT = join(import.meta.dirname, "..")

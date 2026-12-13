@@ -7,8 +7,8 @@ import { emailSchema } from "~/src/integrations/better-auth/auth.zod"
 
 import { user } from "~/src/modules/user/user.schema"
 
-import { D1_ENVIRONMENTS, executeD1, inline, sqlBuilder } from "./d1-execute.ts"
-import { scriptArguments } from "./run-command.ts"
+import { D1_ENVIRONMENTS, executeD1, inline, sqlBuilder } from "~/scripts/d1-execute"
+import { scriptArguments } from "~/scripts/run-command"
 
 const SQLITE_TRUE = 1
 const USAGE = "Usage: bun run admin:grant:<local|preview|production> <email>"

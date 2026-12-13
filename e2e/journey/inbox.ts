@@ -3,8 +3,8 @@ import { setTimeout as delay } from "node:timers/promises"
 import { type ErrorResponse, Resend } from "resend"
 import * as zod from "zod"
 
-import { expect } from "../fixtures/test"
-import { JOURNEY_SETTINGS } from "./settings"
+import { expect } from "~/e2e/fixtures/test"
+import { JOURNEY_SETTINGS } from "~/e2e/journey/settings"
 
 const VERIFICATION_SUBJECT = "Verify your email address"
 const RECENT_EMAILS = 100

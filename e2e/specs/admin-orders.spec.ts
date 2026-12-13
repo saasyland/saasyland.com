@@ -2,9 +2,9 @@ import { readFile } from "node:fs/promises"
 
 import type { Locator, Page } from "@playwright/test"
 
-import { POLAR_ORDER_STATUS } from "../../src/integrations/polar/polar.constants"
-import { ROUTES } from "../../src/routes"
-import { TEST_ACCOUNTS } from "../data/accounts"
+import { POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
+import { ROUTES } from "~/src/routes"
+import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
 import {
   TEST_BUYER_ORDERS,
   TEST_BUYER_SHOWN,
@@ -14,15 +14,15 @@ import {
   TEST_ORDER_OTHER_COUNTRY,
   TEST_ORDER_PRODUCTS,
   TEST_REVENUE_ORDERS,
-} from "../data/payments"
-import { expect, test } from "../fixtures/auth"
-import type { AuthPage } from "../pages"
-import type { BasePage } from "../pages/base-page"
-import navigationMessages from "../../messages/en-US/navigation.payments.json" with { type: "json" }
-import customersMessages from "../../messages/en-US/pages.admin.customers.json" with { type: "json" }
-import gridMessages from "../../messages/en-US/components.custom.data-grid.json" with { type: "json" }
-import ordersMessages from "../../messages/en-US/pages.admin.orders.json" with { type: "json" }
-import licenseMessages from "../../messages/en-US/pages.admin.users.license.json" with { type: "json" }
+} from "~/e2e/data/payments"
+import { expect, test } from "~/e2e/fixtures/auth"
+import type { AuthPage } from "~/e2e/pages"
+import type { BasePage } from "~/e2e/pages/base-page"
+import navigationMessages from "~/messages/en-US/navigation.payments.json" with { type: "json" }
+import customersMessages from "~/messages/en-US/pages.admin.customers.json" with { type: "json" }
+import gridMessages from "~/messages/en-US/components.custom.data-grid.json" with { type: "json" }
+import ordersMessages from "~/messages/en-US/pages.admin.orders.json" with { type: "json" }
+import licenseMessages from "~/messages/en-US/pages.admin.users.license.json" with { type: "json" }
 
 const [admin] = TEST_ACCOUNTS
 const [paidOrder, refundedOrder, otherCountryOrder] = TEST_BUYER_ORDERS

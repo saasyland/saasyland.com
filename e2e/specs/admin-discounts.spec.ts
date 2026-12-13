@@ -1,12 +1,12 @@
 import type { Page } from "@playwright/test"
 
-import { ROUTES } from "../../src/routes"
-import { TEST_ACCOUNTS } from "../data/accounts"
-import { expect, test } from "../fixtures/auth"
-import { chooseRowAction, gridOf } from "../fixtures/data-grid"
-import type { AuthPage } from "../pages"
-import { APP_NAVIGATION_WAIT_UNTIL, type BasePage } from "../pages/base-page"
-import discountsMessages from "../../messages/en-US/pages.admin.discounts.json" with { type: "json" }
+import { ROUTES } from "~/src/routes"
+import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
+import { expect, test } from "~/e2e/fixtures/auth"
+import { chooseRowAction, gridOf } from "~/e2e/fixtures/data-grid"
+import type { AuthPage } from "~/e2e/pages"
+import { APP_NAVIGATION_WAIT_UNTIL, type BasePage } from "~/e2e/pages/base-page"
+import discountsMessages from "~/messages/en-US/pages.admin.discounts.json" with { type: "json" }
 
 const [admin] = TEST_ACCOUNTS
 const { actions, delete: removal, form, table } = discountsMessages

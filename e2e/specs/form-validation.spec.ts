@@ -1,11 +1,11 @@
 import type { Locator, Page } from "@playwright/test"
 
-import { PASSWORD_MIN_LENGTH } from "../../src/integrations/better-auth/auth.constraints"
-import { ROUTES } from "../../src/routes"
-import { BREACHED_PASSWORD } from "../data/accounts"
-import { expect, test } from "../fixtures/auth"
+import { PASSWORD_MIN_LENGTH } from "~/src/integrations/better-auth/auth.constraints"
+import { ROUTES } from "~/src/routes"
+import { BREACHED_PASSWORD } from "~/e2e/data/accounts"
+import { expect, test } from "~/e2e/fixtures/auth"
 
-import validations from "../../messages/en-US/auth.validations.json" with { type: "json" }
+import validations from "~/messages/en-US/auth.validations.json" with { type: "json" }
 
 const VALID_PASSWORD = "correct horse battery staple"
 const PASSWORD_TOO_SHORT = validations.passwordMinLength.replace("{min, number}", String(PASSWORD_MIN_LENGTH))

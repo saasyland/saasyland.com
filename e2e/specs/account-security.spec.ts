@@ -1,19 +1,19 @@
 import type { APIRequestContext, Browser, BrowserContext, Locator, Page } from "@playwright/test"
 
-import authErrors from "../../messages/en-US/auth.errors.json" with { type: "json" }
-import { TEST_PASSWORD } from "../data/accounts"
-import { COLOR_SCHEMES, accessibilityViolations } from "../fixtures/accessibility"
-import { expect, expireCookieCache, test } from "../fixtures/auth"
+import authErrors from "~/messages/en-US/auth.errors.json" with { type: "json" }
+import { TEST_PASSWORD } from "~/e2e/data/accounts"
+import { COLOR_SCHEMES, accessibilityViolations } from "~/e2e/fixtures/accessibility"
+import { expect, expireCookieCache, test } from "~/e2e/fixtures/auth"
 import {
   expectChangeEmailConfirmation,
   expectDeleteAccountEmail,
   expectPasswordChangedEmail,
   expectVerificationEmail,
-} from "../fixtures/emails"
-import { approveGitHub } from "../fixtures/github"
-import { totpCode } from "../fixtures/totp"
-import { AuthPage } from "../pages"
-import { APP_NAVIGATION_WAIT_UNTIL, RENDERED_LOCATION_KEY, recordRenderedLocations } from "../pages/base-page"
+} from "~/e2e/fixtures/emails"
+import { approveGitHub } from "~/e2e/fixtures/github"
+import { totpCode } from "~/e2e/fixtures/totp"
+import { AuthPage } from "~/e2e/pages"
+import { APP_NAVIGATION_WAIT_UNTIL, RENDERED_LOCATION_KEY, recordRenderedLocations } from "~/e2e/pages/base-page"
 
 const DISCONNECT_SETTLE_MS = 3000
 const NEW_PASSWORD = "SecuritySettings456!"

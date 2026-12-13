@@ -11,11 +11,11 @@ import { SETTINGS_TAB } from "~/src/data/auth"
 import { LOCAL_SERVER_ORIGIN } from "~/src/data/local-server"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
-import { FAILURE_EXIT_CODE, runCommand, scriptArguments } from "./run-command.ts"
 import { TEST_ACCOUNTS, TEST_PASSWORD, TEST_TWO_FACTOR_SECRET } from "~/e2e/data/accounts"
 import { TEST_COURSE_LEARNER } from "~/e2e/data/licenses"
 import { TEST_BUYER_ORDERS } from "~/e2e/data/payments"
 import { totpCode } from "~/e2e/fixtures/totp"
+import { FAILURE_EXIT_CODE, runCommand, scriptArguments } from "~/scripts/run-command"
 import { APP_GITHUB_OWNER, APP_GITHUB_REPO, APP_GITHUB_STARGAZERS_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 

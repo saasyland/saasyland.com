@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test"
 
-import { DEPLOYED_HOSTS, ENVIRONMENT } from "../../src/modules/_core/constants/api"
-import type { AppOptions } from "../fixtures/test"
+import { DEPLOYED_HOSTS, ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import type { AppOptions } from "~/e2e/fixtures/test"
 
 const isCI = Boolean(process.env["CI"])
 

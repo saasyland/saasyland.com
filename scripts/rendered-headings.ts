@@ -19,7 +19,7 @@ import {
   type RenderChain,
   type RenderedElement,
   type TranslationUsage,
-} from "./translation-usage.ts"
+} from "~/scripts/translation-usage"
 
 export const RENDER_ROLE = { HEADING: "heading", LABEL: "label", TEXT: "text" } as const
 

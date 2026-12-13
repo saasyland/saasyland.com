@@ -1,15 +1,15 @@
 import * as zod from "zod"
 
-import { I18N } from "../../src/integrations/use-intl/i18n.config"
-import { localizePathname } from "../../src/integrations/use-intl/i18n.paths"
-import { HTTP_STATUS } from "../../src/modules/_core/constants/api"
-import { ROBOTS, localizedUrl } from "../../src/lib/seo"
-import { APP_NAME, APP_URL } from "../../src/presentation/branding"
-import { ROUTES } from "../../src/routes"
-import polishCourseMessages from "../../messages/pl-PL/pages.courses.json" with { type: "json" }
-import { TEST_COURSE, TEST_LESSONS } from "../data/courses"
-import { breadcrumbTrails, nodesOf, structuredDataNodes } from "../fixtures/structured-data"
-import { expect, test } from "../fixtures/test"
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { ROBOTS, localizedUrl } from "~/src/lib/seo"
+import { APP_NAME, APP_URL } from "~/src/presentation/branding"
+import { ROUTES } from "~/src/routes"
+import polishCourseMessages from "~/messages/pl-PL/pages.courses.json" with { type: "json" }
+import { TEST_COURSE, TEST_LESSONS } from "~/e2e/data/courses"
+import { breadcrumbTrails, nodesOf, structuredDataNodes } from "~/e2e/fixtures/structured-data"
+import { expect, test } from "~/e2e/fixtures/test"
 
 const URL_ENTRY = /<url>\s*<loc>(?<url>[^<]+)<\/loc>\s*<lastmod>(?<lastmod>\d{4}-\d{2}-\d{2})<\/lastmod>/gu
 const XML_CONTENT_TYPE = /^application\/xml/u

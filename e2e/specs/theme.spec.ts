@@ -1,6 +1,6 @@
-import { LOCAL_SERVER_ORIGIN } from "../../src/data/local-server"
-import { THEME } from "../../src/presentation/theme"
-import { expect, test } from "../fixtures/test"
+import { LOCAL_SERVER_ORIGIN } from "~/src/data/local-server"
+import { THEME } from "~/src/presentation/theme"
+import { expect, test } from "~/e2e/fixtures/test"
 
 test("documentation theme selector changes and persists the selected theme", async ({ appPage, baseURL, page }) => {
   await page.context().addCookies([{ name: THEME.COOKIE_NAME, url: baseURL ?? LOCAL_SERVER_ORIGIN, value: "dark" }])

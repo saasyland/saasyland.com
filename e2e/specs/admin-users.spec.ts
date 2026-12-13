@@ -5,29 +5,29 @@ import { STACK_DEFAULTS } from "@saasyland/stack"
 import { API_ENDPOINT } from "@saasyland/stack/api"
 import * as zod from "zod"
 
-import { LOCAL_SERVER_ORIGIN } from "../../src/data/local-server"
-import { ROLE_CODES } from "../../src/integrations/better-auth/auth.roles"
-import { HTTP_STATUS } from "../../src/modules/_core/constants/api"
-import { ERROR_CODES } from "../../src/modules/_core/constants/errors"
+import { LOCAL_SERVER_ORIGIN } from "~/src/data/local-server"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 
-import { I18N } from "../../src/integrations/use-intl/i18n.config"
-import { DEFAULT_PAGE_SIZE } from "../../src/modules/_core/utils/pagination"
-import { LICENSE_TIER } from "../../src/modules/license/license.constants"
-import { ROBOTS, buildTitle } from "../../src/lib/seo"
-import { ROUTES } from "../../src/routes"
-import { TEST_ACCOUNTS, TEST_PASSWORD } from "../data/accounts"
-import { TEST_BUNDLE } from "../data/licenses"
-import { COLOR_SCHEMES, accessibilityViolations } from "../fixtures/accessibility"
-import { expect, expireCookieCache, test } from "../fixtures/auth"
-import { expectPasswordChangedEmail, expectVerificationEmail } from "../fixtures/emails"
-import { CLI_ACTIVATION, machineConnection, sendToApi } from "../fixtures/cli-api"
-import { buyLicense, deliverPaidOrder } from "../fixtures/license"
-import { AuthPage } from "../pages"
-import { APP_NAVIGATION_WAIT_UNTIL, BasePage, RENDERED_LOCATION_KEY, recordRenderedLocations } from "../pages/base-page"
-import authErrors from "../../messages/en-US/auth.errors.json" with { type: "json" }
-import gridMessages from "../../messages/en-US/components.custom.data-grid.json" with { type: "json" }
-import notFoundMessages from "../../messages/en-US/errors.not-found.json" with { type: "json" }
-import usersMessages from "../../messages/en-US/pages.admin.users.json" with { type: "json" }
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { DEFAULT_PAGE_SIZE } from "~/src/modules/_core/utils/pagination"
+import { LICENSE_TIER } from "~/src/modules/license/license.constants"
+import { ROBOTS, buildTitle } from "~/src/lib/seo"
+import { ROUTES } from "~/src/routes"
+import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
+import { TEST_BUNDLE } from "~/e2e/data/licenses"
+import { COLOR_SCHEMES, accessibilityViolations } from "~/e2e/fixtures/accessibility"
+import { expect, expireCookieCache, test } from "~/e2e/fixtures/auth"
+import { expectPasswordChangedEmail, expectVerificationEmail } from "~/e2e/fixtures/emails"
+import { CLI_ACTIVATION, machineConnection, sendToApi } from "~/e2e/fixtures/cli-api"
+import { buyLicense, deliverPaidOrder } from "~/e2e/fixtures/license"
+import { AuthPage } from "~/e2e/pages"
+import { APP_NAVIGATION_WAIT_UNTIL, BasePage, RENDERED_LOCATION_KEY, recordRenderedLocations } from "~/e2e/pages/base-page"
+import authErrors from "~/messages/en-US/auth.errors.json" with { type: "json" }
+import gridMessages from "~/messages/en-US/components.custom.data-grid.json" with { type: "json" }
+import notFoundMessages from "~/messages/en-US/errors.not-found.json" with { type: "json" }
+import usersMessages from "~/messages/en-US/pages.admin.users.json" with { type: "json" }
 
 const [admin, customer] = TEST_ACCOUNTS
 const { headers } = usersMessages.table

@@ -22,8 +22,8 @@ import {
 } from "~/src/modules/video/video.encoding"
 import { mediaContentType, videoObjectKey } from "~/src/modules/video/video.files"
 
-import { localStateArguments } from "./cloudflare-config.ts"
-import type { D1Environment } from "./d1-execute.ts"
+import { localStateArguments } from "~/scripts/cloudflare-config"
+import type { D1Environment } from "~/scripts/d1-execute"
 
 const WEBVTT_SIGNATURE = "WEBVTT"
 const WEBP_EFFORT = 6

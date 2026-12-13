@@ -2,15 +2,15 @@ import { readFile } from "node:fs/promises"
 import { join } from "node:path"
 import { gunzipSync } from "node:zlib"
 
-import { LICENSE_TEST_PRICES } from "../../src/modules/license/__test__/fixtures/polar-product"
-import { POLAR_ORDER_STATUS } from "../../src/integrations/polar/polar.constants"
-import { sha256Hex } from "../../src/lib/hex"
-import { toMinorUnits } from "../../src/modules/_core/constants/currency"
-import { DEFAULT_CURRENCY_CODE } from "../../src/modules/_core/constants/pricing"
-import { bundleObjectKey } from "../../src/modules/license/license.bundles"
-import { BUNDLE_BINDING, BUNDLE_CONTENT_TYPE, BUNDLE_METADATA } from "../../src/modules/license/license.constants"
-import { accountStatements, userStatement } from "./auth.seed"
-import { TEST_LESSONS } from "./courses"
+import { LICENSE_TEST_PRICES } from "~/src/modules/license/__test__/fixtures/polar-product"
+import { POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
+import { sha256Hex } from "~/src/lib/hex"
+import { toMinorUnits } from "~/src/modules/_core/constants/currency"
+import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
+import { bundleObjectKey } from "~/src/modules/license/license.bundles"
+import { BUNDLE_BINDING, BUNDLE_CONTENT_TYPE, BUNDLE_METADATA } from "~/src/modules/license/license.constants"
+import { accountStatements, userStatement } from "~/e2e/data/auth.seed"
+import { TEST_LESSONS } from "~/e2e/data/courses"
 import {
   TEST_BUNDLE,
   TEST_CLI_LICENSES,
@@ -20,9 +20,9 @@ import {
   TEST_MACHINES_LICENSE,
   TEST_TIER_LICENSES,
   TEST_UNLICENSED_ORDER,
-} from "./licenses"
-import { TEST_PRODUCT_IDS } from "./polar-settings"
-import { type TestSeed, literal } from "./seed"
+} from "~/e2e/data/licenses"
+import { TEST_PRODUCT_IDS } from "~/e2e/data/polar-settings"
+import { type TestSeed, literal } from "~/e2e/data/seed"
 
 const [, , paidLesson] = TEST_LESSONS
 

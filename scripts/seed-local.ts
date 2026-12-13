@@ -4,11 +4,11 @@ import process from "node:process"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
-import { localPlatform } from "./local-platform.ts"
-import { seedLocalAdmin } from "./seed-local-admin.ts"
-import { seedLocalCovers, seedLocalCurriculum } from "./seed-local-courses.ts"
 import { licenseSeed } from "~/e2e/data/license.seed"
 import type { TestSeed } from "~/e2e/data/seed"
+import { localPlatform } from "~/scripts/local-platform"
+import { seedLocalAdmin } from "~/scripts/seed-local-admin"
+import { seedLocalCovers, seedLocalCurriculum } from "~/scripts/seed-local-courses"
 
 type LocalSeed = (env: Cloudflare.Env) => Promise<string>
 

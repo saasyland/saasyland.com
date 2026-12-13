@@ -1,8 +1,8 @@
-import { ROUTES } from "../../src/routes"
-import { TEST_ACCOUNTS } from "../data/accounts"
-import { APP_MATRIX, visualName } from "../data/visual"
-import { expect, test } from "../fixtures/auth"
-import { expectScreen, openForScreenshots } from "../fixtures/visual"
+import { ROUTES } from "~/src/routes"
+import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
+import { APP_MATRIX, visualName } from "~/e2e/data/visual"
+import { expect, test } from "~/e2e/fixtures/auth"
+import { expectScreen, openForScreenshots } from "~/e2e/fixtures/visual"
 
 const [, customer] = TEST_ACCOUNTS
 

@@ -7,8 +7,8 @@ import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
 import { readDeploySecrets } from "~/src/lib/deploy-secrets"
 
-import { secretNames } from "./cloudflare-config.ts"
-import { scriptArguments } from "./run-command.ts"
+import { secretNames } from "~/scripts/cloudflare-config"
+import { scriptArguments } from "~/scripts/run-command"
 
 const OWNER_ONLY = 0o600
 

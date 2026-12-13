@@ -1,13 +1,13 @@
 import type { Page } from "@playwright/test"
 import * as zod from "zod"
 
-import { HTTP_STATUS } from "../../src/modules/_core/constants/api"
-import { LESSON_ATTACHMENT_FILE_TYPES, LESSON_ATTACHMENT_PATH_PREFIX } from "../../src/modules/lesson-attachment/lesson-attachment.constants"
-import { TEST_ACCOUNTS } from "../data/accounts"
-import { TEST_COURSE, TEST_LESSONS, TEST_MATERIALS } from "../data/courses"
-import { TEST_COURSE_LEARNER } from "../data/licenses"
-import { expect, test } from "../fixtures/auth"
-import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { LESSON_ATTACHMENT_FILE_TYPES, LESSON_ATTACHMENT_PATH_PREFIX } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
+import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
+import { TEST_COURSE, TEST_LESSONS, TEST_MATERIALS } from "~/e2e/data/courses"
+import { TEST_COURSE_LEARNER } from "~/e2e/data/licenses"
+import { expect, test } from "~/e2e/fixtures/auth"
+import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
 const [, customer] = TEST_ACCOUNTS
 const [preview, , paid, recording] = TEST_LESSONS

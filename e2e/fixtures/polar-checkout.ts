@@ -1,9 +1,9 @@
 import type { BrowserContext, FrameLocator, Locator, Page, Route } from "@playwright/test"
 import * as zod from "zod"
 
-import { POLAR_CUSTOMER_SESSION_TOKEN_PARAM, polarCheckoutOrigin } from "../../src/integrations/polar/polar.constants"
-import { HTTP_STATUS } from "../../src/modules/_core/constants/api"
-import { TEST_POLAR } from "../data/polar-settings"
+import { POLAR_CUSTOMER_SESSION_TOKEN_PARAM, polarCheckoutOrigin } from "~/src/integrations/polar/polar.constants"
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { TEST_POLAR } from "~/e2e/data/polar-settings"
 
 const CHECKOUT_PATH = /^\/checkout\/(?<secret>[^/]+)$/u
 const CHECKOUT_ORIGIN = polarCheckoutOrigin(TEST_POLAR.POLAR_SERVER)

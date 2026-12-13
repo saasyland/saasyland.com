@@ -1,6 +1,6 @@
-import { ROLE_CODES } from "../../src/integrations/better-auth/auth.roles"
-import { ROUTES } from "../../src/routes"
-import type { PageEntry } from "./pages"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { ROUTES } from "~/src/routes"
+import type { PageEntry } from "~/e2e/data/pages"
 
 export const NEWSLETTER_PAGES = [
   { path: ROUTES.ADMIN.NEWSLETTER.INDEX, role: ROLE_CODES.ADMIN },

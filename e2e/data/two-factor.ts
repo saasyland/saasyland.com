@@ -1,6 +1,6 @@
 import { type SymmetricEncryptOptions, symmetricEncrypt } from "better-auth/crypto"
 
-import { TEST_TWO_FACTOR_SECRET } from "./accounts"
+import { TEST_TWO_FACTOR_SECRET } from "~/e2e/data/accounts"
 
 const IMPORTED_TOTP_SECRET_PREFIX = "base32:"
 

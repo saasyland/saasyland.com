@@ -1,11 +1,11 @@
 import { type APIRequestContext, type Page, request as requests } from "@playwright/test"
 import * as zod from "zod"
 
-import { IP_ADDRESS_HEADER } from "../../src/modules/_core/constants/api"
-import { ROUTES } from "../../src/routes"
-import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
-import { expectVerificationEmail } from "./emails"
-import { expect } from "./test"
+import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
+import { ROUTES } from "~/src/routes"
+import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
+import { expectVerificationEmail } from "~/e2e/fixtures/emails"
+import { expect } from "~/e2e/fixtures/test"
 
 export const BUYER_NAME = "Test Buyer"
 export const BUYER_PASSWORD = "StrongPassword123!"

@@ -4,7 +4,7 @@ import * as zod from "zod"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
-import { databaseId, localStateArguments } from "./cloudflare-config.ts"
+import { databaseId, localStateArguments } from "~/scripts/cloudflare-config"
 
 export const D1_ENVIRONMENTS = [ENVIRONMENT.DEVELOPMENT, ENVIRONMENT.TEST, ENVIRONMENT.PREVIEW, ENVIRONMENT.PRODUCTION] as const
 

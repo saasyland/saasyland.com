@@ -9,11 +9,11 @@ import {
   childNodes,
   nameOf,
   resolveSourceFile,
-} from "./module-bindings.ts"
-import { LINE_BREAK, applyEdits, editsOf, isRemoved } from "./prune-edits.ts"
-import { PACKAGE_FILE, pruneScripts } from "./prune-scripts.ts"
-import { FUNCTIONS, ancestorsOf, callUnit, emptiedUnit, isRemovableDeclarator, unitOf } from "./prune-units.ts"
-import { type ModuleMock, TEST_KIND, type TestCall, isTestFile, moduleMocksOf, testCallsOf } from "./test-cases.ts"
+} from "~/scripts/module-bindings"
+import { LINE_BREAK, applyEdits, editsOf, isRemoved } from "~/scripts/prune-edits"
+import { PACKAGE_FILE, pruneScripts } from "~/scripts/prune-scripts"
+import { FUNCTIONS, ancestorsOf, callUnit, emptiedUnit, isRemovableDeclarator, unitOf } from "~/scripts/prune-units"
+import { type ModuleMock, TEST_KIND, type TestCall, isTestFile, moduleMocksOf, testCallsOf } from "~/scripts/test-cases"
 
 const CODE_FILE = /\.[cm]?[jt]sx?$/u
 const DECLARATION_FILE = ".d.ts"

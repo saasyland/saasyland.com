@@ -5,7 +5,7 @@ import { DEPLOYED_HOSTS, ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
 import { changedPages, readSitemapPages, sitemapPagesSchema, submitToIndexNow } from "~/src/lib/indexnow"
 
-import { scriptArguments } from "./run-command.ts"
+import { scriptArguments } from "~/scripts/run-command"
 
 const COMMAND = { RECORD: "record", SUBMIT: "submit" } as const
 

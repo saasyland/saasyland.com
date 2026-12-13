@@ -17,12 +17,12 @@ import { BUILD_FILES_DIRECTORY } from "~/src/data/static-files"
 
 import { ENTRY_PRELOAD_PRIORITY, MODULE_PRELOAD } from "~/src/lib/module-preloads"
 
-import { CLIENT_DIR, SERVER_DIR } from "./build-output.ts"
-import { readWorker } from "./cloudflare-config.ts"
-import { BYTES_PER_KILOBYTE, PAGE_HTML_MAX_KILOBYTES } from "./page-limits.ts"
-import { listPrerenderedPages } from "./prerendered-pages.ts"
-import { scriptArguments } from "./run-command.ts"
-import { BYTES_PER_MEBIBYTE, WORKER_MAX_FILES, WORKER_MAX_MEBIBYTES } from "./worker-limits.ts"
+import { CLIENT_DIR, SERVER_DIR } from "~/scripts/build-output"
+import { readWorker } from "~/scripts/cloudflare-config"
+import { BYTES_PER_KILOBYTE, PAGE_HTML_MAX_KILOBYTES } from "~/scripts/page-limits"
+import { listPrerenderedPages } from "~/scripts/prerendered-pages"
+import { scriptArguments } from "~/scripts/run-command"
+import { BYTES_PER_MEBIBYTE, WORKER_MAX_FILES, WORKER_MAX_MEBIBYTES } from "~/scripts/worker-limits"
 import { REQUEST_RENDERED_ROUTES, ROUTES } from "~/src/routes"
 
 const ASSETS_DIR = join(CLIENT_DIR, BUILD_FILES_DIRECTORY)

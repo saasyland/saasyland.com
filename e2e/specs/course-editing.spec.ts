@@ -2,26 +2,26 @@ import { readFile, writeFile } from "node:fs/promises"
 
 import type { Browser, Locator, Page, Request } from "@playwright/test"
 
-import validations from "../../messages/en-US/course.validations.json" with { type: "json" }
-import errors from "../../messages/en-US/errors.json" with { type: "json" }
-import { HTTP_STATUS } from "../../src/modules/_core/constants/api"
-import { courseZodSchemas } from "../../src/modules/course/course.zod"
+import validations from "~/messages/en-US/course.validations.json" with { type: "json" }
+import errors from "~/messages/en-US/errors.json" with { type: "json" }
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { courseZodSchemas } from "~/src/modules/course/course.zod"
 import {
   LESSON_ATTACHMENT_EXTENSIONS,
   LESSON_ATTACHMENT_MAX_BYTES,
   LESSON_ATTACHMENT_MAX_MEGABYTES,
   LESSON_ATTACHMENT_UPLOADS_PER_MINUTE,
-} from "../../src/modules/lesson-attachment/lesson-attachment.constants"
-import { ROUTES } from "../../src/routes"
-import { TEST_ACCOUNTS, TEST_PASSWORD } from "../data/accounts"
-import { TEST_COURSE, TEST_MATERIALS } from "../data/courses"
-import { TEST_VIDEO } from "../data/videos"
-import { expect, test } from "../fixtures/auth"
-import { addChapter, addLesson, choose, createCourse, deleteCourse, newSlug, signInAsAdmin } from "../fixtures/course-admin"
-import { chooseRowAction } from "../fixtures/data-grid"
-import type { BasePage } from "../pages"
-import { ownAddress } from "../fixtures/address"
-import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
+} from "~/src/modules/lesson-attachment/lesson-attachment.constants"
+import { ROUTES } from "~/src/routes"
+import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
+import { TEST_COURSE, TEST_MATERIALS } from "~/e2e/data/courses"
+import { TEST_VIDEO } from "~/e2e/data/videos"
+import { expect, test } from "~/e2e/fixtures/auth"
+import { addChapter, addLesson, choose, createCourse, deleteCourse, newSlug, signInAsAdmin } from "~/e2e/fixtures/course-admin"
+import { chooseRowAction } from "~/e2e/fixtures/data-grid"
+import type { BasePage } from "~/e2e/pages"
+import { ownAddress } from "~/e2e/fixtures/address"
+import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
 const [, customer] = TEST_ACCOUNTS
 const [workbook] = TEST_MATERIALS

@@ -18,7 +18,7 @@ import { packageVersionProblems } from "~/src/lib/package-versions"
 import { ROUTE_PATHS } from "~/src/lib/route-paths"
 import { buildTitle, sharedSnippetProblems, snippetLengthProblems, untranslatedSnippetProblems } from "~/src/lib/seo"
 
-import { FAILURE_EXIT_CODE } from "./run-command.ts"
+import { FAILURE_EXIT_CODE } from "~/scripts/run-command"
 import { APP_DOMAIN } from "~/src/presentation/branding"
 
 const MIN_ENGLISH_PROSE_WORDS = 7

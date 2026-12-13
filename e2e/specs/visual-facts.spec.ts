@@ -1,8 +1,8 @@
-import { ROUTES } from "../../src/routes"
-import { COPY_MATRIX, visualName } from "../data/visual"
-import { test } from "../fixtures/test"
-import { expectRegion, fixCounts, openForScreenshots } from "../fixtures/visual"
-import { countedFacts, factsGrid } from "../fixtures/visual-facts"
+import { ROUTES } from "~/src/routes"
+import { COPY_MATRIX, visualName } from "~/e2e/data/visual"
+import { test } from "~/e2e/fixtures/test"
+import { expectRegion, fixCounts, openForScreenshots } from "~/e2e/fixtures/visual"
+import { countedFacts, factsGrid } from "~/e2e/fixtures/visual-facts"
 
 for (const target of COPY_MATRIX) {
   const { locale, viewport } = target

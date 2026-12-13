@@ -1,13 +1,13 @@
-import germanLanding from "../../messages/de-DE/pages.landing.json" with { type: "json" }
-import englishLanding from "../../messages/en-US/pages.landing.json" with { type: "json" }
-import polishLanding from "../../messages/pl-PL/pages.landing.json" with { type: "json" }
-import { MARKETING_SECTION_IDS } from "../../src/data/navigation.constants"
-import { APP_NAME } from "../../src/presentation/branding"
-import { ROUTES } from "../../src/routes"
-import { COPY_MATRIX, type VisualLocale, visualName } from "../data/visual"
-import { test } from "../fixtures/test"
-import { expectRegion, fixCounts, openForScreenshots, sectionWith } from "../fixtures/visual"
-import { countedFacts } from "../fixtures/visual-facts"
+import germanLanding from "~/messages/de-DE/pages.landing.json" with { type: "json" }
+import englishLanding from "~/messages/en-US/pages.landing.json" with { type: "json" }
+import polishLanding from "~/messages/pl-PL/pages.landing.json" with { type: "json" }
+import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+import { APP_NAME } from "~/src/presentation/branding"
+import { ROUTES } from "~/src/routes"
+import { COPY_MATRIX, type VisualLocale, visualName } from "~/e2e/data/visual"
+import { test } from "~/e2e/fixtures/test"
+import { expectRegion, fixCounts, openForScreenshots, sectionWith } from "~/e2e/fixtures/visual"
+import { countedFacts } from "~/e2e/fixtures/visual-facts"
 
 const LANDING = { "de-DE": germanLanding, "en-US": englishLanding, "pl-PL": polishLanding } as const satisfies Record<
   VisualLocale,

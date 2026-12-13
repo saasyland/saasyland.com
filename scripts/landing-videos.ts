@@ -25,11 +25,11 @@ import {
 } from "~/src/data/landing-videos"
 import { AUTH_COST_PER_USER } from "~/src/data/marketing"
 
-import viteConfig from "../vite.config.ts"
-import { listBrowserTests } from "./check-flows.ts"
-import { loadLocaleMessages } from "./i18n-messages.ts"
-import { collectRepositoryFacts } from "./repository-facts.ts"
-import { FAILURE_EXIT_CODE, runCommand, scriptArguments } from "./run-command.ts"
+import { listBrowserTests } from "~/scripts/check-flows"
+import { loadLocaleMessages } from "~/scripts/i18n-messages"
+import { collectRepositoryFacts } from "~/scripts/repository-facts"
+import { FAILURE_EXIT_CODE, runCommand, scriptArguments } from "~/scripts/run-command"
+import viteConfig from "~/vite.config"
 
 const REMOTION = "remotion"
 const BUNDLE_DIRECTORY = "bundle"

@@ -4,15 +4,15 @@ import { basename } from "node:path"
 import { frontmatter } from "fumadocs-core/content/md/frontmatter"
 import * as zod from "zod"
 
-import { FEATURED_BLOG_POSTS } from "../../src/data/blog"
-import { I18N } from "../../src/integrations/use-intl/i18n.config"
-import { ROUTES } from "../../src/routes"
-import { TEST_ACCOUNTS } from "../data/accounts"
-import { expect, test } from "../fixtures/auth"
-import { gridOf, showLargestPage } from "../fixtures/data-grid"
-import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
-import locales from "../../messages/en-US/locales.json" with { type: "json" }
-import blogMessages from "../../messages/en-US/pages.admin.blog.json" with { type: "json" }
+import { FEATURED_BLOG_POSTS } from "~/src/data/blog"
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { ROUTES } from "~/src/routes"
+import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
+import { expect, test } from "~/e2e/fixtures/auth"
+import { gridOf, showLargestPage } from "~/e2e/fixtures/data-grid"
+import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
+import locales from "~/messages/en-US/locales.json" with { type: "json" }
+import blogMessages from "~/messages/en-US/pages.admin.blog.json" with { type: "json" }
 
 const [admin] = TEST_ACCOUNTS
 const [LEAD = ""] = FEATURED_BLOG_POSTS

@@ -8,7 +8,7 @@ import { promisify } from "node:util"
 
 import * as zod from "zod"
 
-import { HTTP_STATUS } from "../../src/modules/_core/constants/api"
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
 const run = promisify(execFile)
 

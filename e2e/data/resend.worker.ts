@@ -1,5 +1,5 @@
-import { HTTP_STATUS } from "../../src/modules/_core/constants/api"
-import { TEST_WORKER_KIND, type TestWorkerEntry } from "./worker"
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { TEST_WORKER_KIND, type TestWorkerEntry } from "~/e2e/data/worker"
 
 export const RESEND_TEST_WORKER = [
   {
@@ -10,7 +10,7 @@ export const RESEND_TEST_WORKER = [
       if (recipient === null || recipient.length === 0) {
         return Response.json({ error: "An email recipient is required" }, { status: HTTP_STATUS.BAD_REQUEST })
       }
-      const { getSentEmails } = await import("../../src/platform/testing/mocks/resend")
+      const { getSentEmails } = await import("~/src/platform/testing/mocks/resend")
       return Response.json(getSentEmails(recipient))
     },
   },

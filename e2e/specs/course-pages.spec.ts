@@ -1,13 +1,13 @@
 import type { Locator, Page } from "@playwright/test"
 
-import { HTTP_STATUS } from "../../src/modules/_core/constants/api"
-import { TEST_ACCOUNTS } from "../data/accounts"
-import { TEST_COURSE, TEST_LESSONS } from "../data/courses"
-import { TEST_COURSE_LEARNER } from "../data/licenses"
-import { expect, test } from "../fixtures/auth"
-import { BADGE_INK_TOLERANCE_PX, META_ROW_TOLERANCE_PX, TITLE_GAP_TOLERANCE_PX, badgeLayout } from "../fixtures/badge-layout"
-import type { AuthPage } from "../pages"
-import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
+import { TEST_COURSE, TEST_LESSONS } from "~/e2e/data/courses"
+import { TEST_COURSE_LEARNER } from "~/e2e/data/licenses"
+import { expect, test } from "~/e2e/fixtures/auth"
+import { BADGE_INK_TOLERANCE_PX, META_ROW_TOLERANCE_PX, TITLE_GAP_TOLERANCE_PX, badgeLayout } from "~/e2e/fixtures/badge-layout"
+import type { AuthPage } from "~/e2e/pages"
+import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
 const [, customer] = TEST_ACCOUNTS
 const [preview, account, paid, recording] = TEST_LESSONS

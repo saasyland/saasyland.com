@@ -1,10 +1,10 @@
 import * as zod from "zod"
 
-import { CURRENCY_FORMAT } from "../../src/modules/_core/constants/pricing"
-import { LICENSE_TEST_PRICES } from "../../src/modules/license/__test__/fixtures/polar-product"
-import { LICENSE_TIERS } from "../../src/modules/license/license.constants"
-import { ROUTES } from "../../src/routes"
-import { expect, test } from "../fixtures/test"
+import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
+import { LICENSE_TEST_PRICES } from "~/src/modules/license/__test__/fixtures/polar-product"
+import { LICENSE_TIERS } from "~/src/modules/license/license.constants"
+import { ROUTES } from "~/src/routes"
+import { expect, test } from "~/e2e/fixtures/test"
 
 const STRUCTURED_DATA = /<script type="application\/ld\+json"[^>]*>(?<json>[^<]+)<\/script>/gu
 

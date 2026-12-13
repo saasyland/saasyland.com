@@ -1,10 +1,10 @@
-import germanBlog from "../../messages/de-DE/pages.blog.json" with { type: "json" }
-import englishBlog from "../../messages/en-US/pages.blog.json" with { type: "json" }
-import polishBlog from "../../messages/pl-PL/pages.blog.json" with { type: "json" }
-import { ROUTES } from "../../src/routes"
-import { APP_MATRIX, BLOG_CARD_MATRIX, type VisualLocale, visualName } from "../data/visual"
-import { test } from "../fixtures/test"
-import { expectRegion, expectScreen, openForScreenshots } from "../fixtures/visual"
+import germanBlog from "~/messages/de-DE/pages.blog.json" with { type: "json" }
+import englishBlog from "~/messages/en-US/pages.blog.json" with { type: "json" }
+import polishBlog from "~/messages/pl-PL/pages.blog.json" with { type: "json" }
+import { ROUTES } from "~/src/routes"
+import { APP_MATRIX, BLOG_CARD_MATRIX, type VisualLocale, visualName } from "~/e2e/data/visual"
+import { test } from "~/e2e/fixtures/test"
+import { expectRegion, expectScreen, openForScreenshots } from "~/e2e/fixtures/visual"
 
 const BLOG = { "de-DE": germanBlog, "en-US": englishBlog, "pl-PL": polishBlog } as const satisfies Record<VisualLocale, typeof englishBlog>
 

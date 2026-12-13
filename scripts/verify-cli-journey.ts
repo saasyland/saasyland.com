@@ -11,7 +11,7 @@ import { PACKAGE_MANAGER } from "~/src/data/cli"
 
 import { CLI_TEST_LICENSE_KEY_SECRET, verifyCliJourney } from "~/src/lib/cli-journey"
 
-import { FAILURE_EXIT_CODE, scriptArguments } from "./run-command.ts"
+import { FAILURE_EXIT_CODE, scriptArguments } from "~/scripts/run-command"
 
 const [environment] = scriptArguments()
 

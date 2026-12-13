@@ -3,8 +3,8 @@ import process from "node:process"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
-import { localPlatform } from "./local-platform.ts"
-import { seedLocalCovers, seedLocalCurriculum } from "./seed-local-courses.ts"
+import { localPlatform } from "~/scripts/local-platform"
+import { seedLocalCovers, seedLocalCurriculum } from "~/scripts/seed-local-courses"
 
 const platform = await localPlatform(ENVIRONMENT.TEST)
 

@@ -7,7 +7,7 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { readChangelog, releaseNotes } from "~/src/lib/changelog"
 import { RELEASE_TAG } from "~/src/lib/release"
 
-import { scriptArguments } from "./run-command.ts"
+import { scriptArguments } from "~/scripts/run-command"
 
 const RELEASE_NOTES: readonly ((tag: string) => Promise<string>)[] = [
   async (tag) => releaseNotes(await readChangelog({ cwd: process.cwd(), locale: I18N.DEFAULT_LOCALE, upcomingRelease: tag }), tag),

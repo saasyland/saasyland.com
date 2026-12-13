@@ -6,7 +6,7 @@ import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
 import { LOCAL_STATE, LOCAL_STATE_VERSION } from "~/src/data/local-server"
 
-import { databaseId } from "./cloudflare-config.ts"
+import { databaseId } from "~/scripts/cloudflare-config"
 
 const D1_OBJECT_CLASS = "miniflare-D1DatabaseObject"
 const LOCAL_D1_DIRECTORY = join(LOCAL_STATE.DEVELOPMENT, LOCAL_STATE_VERSION, "d1", D1_OBJECT_CLASS)

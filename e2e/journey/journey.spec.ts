@@ -5,15 +5,15 @@ import type { models } from "@polar-sh/sdk/2026-10"
 import { CLI_VARIABLE, CREDENTIALS_STORE, EXIT_CODE } from "@saasyland/stack/cli"
 import * as zod from "zod"
 
-import { expect, test as base } from "../fixtures/auth"
-import type { AuthPage, BasePage } from "../pages"
-import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
+import { expect, test as base } from "~/e2e/fixtures/auth"
+import type { AuthPage, BasePage } from "~/e2e/pages"
+import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
-import { POLAR_LICENSE_KEY_STATUS, POLAR_ORDER_STATUS } from "../../src/integrations/polar/polar.constants"
-import { I18N } from "../../src/integrations/use-intl/i18n.config"
-import { toMinorUnits } from "../../src/modules/_core/constants/currency"
-import { CURRENCY_FORMAT, DEFAULT_CURRENCY_CODE } from "../../src/modules/_core/constants/pricing"
-import { pppMultiplierKey, regionalPrice as roundedRegionalPrice } from "../../src/modules/license/license.pricing"
+import { POLAR_LICENSE_KEY_STATUS, POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { toMinorUnits } from "~/src/modules/_core/constants/currency"
+import { CURRENCY_FORMAT, DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
+import { pppMultiplierKey, regionalPrice as roundedRegionalPrice } from "~/src/modules/license/license.pricing"
 import {
   LICENSE_ACTIVATION_LIMITS,
   LICENSE_CHECKOUT_FIELD,
@@ -21,19 +21,19 @@ import {
   LICENSE_TIER,
   LICENSE_TIERS,
   type LicenseTier,
-} from "../../src/modules/license/license.constants"
-import { ORDER_CHECKOUT_METADATA } from "../../src/modules/order/order.constants"
+} from "~/src/modules/license/license.constants"
+import { ORDER_CHECKOUT_METADATA } from "~/src/modules/order/order.constants"
 
-import { CLI_COMMAND, CLI_KEY_LINES } from "../../src/data/cli"
-import { TIER_PRICES } from "../../src/data/license"
+import { CLI_COMMAND, CLI_KEY_LINES } from "~/src/data/cli"
+import { TIER_PRICES } from "~/src/data/license"
 
-import { checkoutOverlay } from "../fixtures/polar-checkout"
-import purchaseEmailMessages from "../../messages/en-US/emails.purchase-confirmation-email.json" with { type: "json" }
-import { CLI_ERROR, CLI_RESULT, type Machine, createMachine, runCli, storedCredentials } from "./cli"
-import { deliveredEmailHtml, inboxAddress, verificationLink } from "./inbox"
-import { POLAR_SANDBOX_CHECKOUT, PolarCheckoutPage } from "./polar-checkout-page"
-import { accountOrders, orderLicenseKey, refundOrder, refundPaidOrders } from "./sandbox"
-import { PRODUCT_IDS } from "./settings"
+import { checkoutOverlay } from "~/e2e/fixtures/polar-checkout"
+import purchaseEmailMessages from "~/messages/en-US/emails.purchase-confirmation-email.json" with { type: "json" }
+import { CLI_ERROR, CLI_RESULT, type Machine, createMachine, runCli, storedCredentials } from "~/e2e/journey/cli"
+import { deliveredEmailHtml, inboxAddress, verificationLink } from "~/e2e/journey/inbox"
+import { POLAR_SANDBOX_CHECKOUT, PolarCheckoutPage } from "~/e2e/journey/polar-checkout-page"
+import { accountOrders, orderLicenseKey, refundOrder, refundPaidOrders } from "~/e2e/journey/sandbox"
+import { PRODUCT_IDS } from "~/e2e/journey/settings"
 
 interface Buyer {
   readonly email: string

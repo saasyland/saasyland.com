@@ -3,7 +3,7 @@ import process from "node:process"
 
 import { LOCAL_DATABASE_FILE_VARIABLE } from "~/src/integrations/drizzle-orm/drizzle.config"
 
-import { localDatabaseFile } from "./local-database.ts"
+import { localDatabaseFile } from "~/scripts/local-database"
 
 const LOCAL_CONFIG = "src/integrations/drizzle-orm/drizzle.local.config.ts"
 

@@ -1,12 +1,12 @@
 import type { Locator, Page } from "@playwright/test"
 
-import { TEST_ACCOUNTS, TEST_PASSWORD } from "../data/accounts"
-import { expect, test } from "../fixtures/auth"
-import { findCourse } from "../fixtures/course-admin"
-import { chooseRowAction } from "../fixtures/data-grid"
-import { dragOnto } from "../fixtures/drag"
-import type { AuthPage } from "../pages"
-import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
+import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
+import { expect, test } from "~/e2e/fixtures/auth"
+import { findCourse } from "~/e2e/fixtures/course-admin"
+import { chooseRowAction } from "~/e2e/fixtures/data-grid"
+import { dragOnto } from "~/e2e/fixtures/drag"
+import type { AuthPage } from "~/e2e/pages"
+import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
 const [admin] = TEST_ACCOUNTS
 

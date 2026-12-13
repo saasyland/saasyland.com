@@ -1,11 +1,11 @@
-import { TIME_RANGE } from "../../src/modules/_core/utils/time-series"
-import { ROUTES } from "../../src/routes"
-import { TEST_ACCOUNTS } from "../data/accounts"
-import { TEST_TRAFFIC } from "../data/analytics"
-import { expect, test } from "../fixtures/auth"
-import { gridOf } from "../fixtures/data-grid"
-import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
-import labels from "../../messages/en-US/pages.admin.analytics.json" with { type: "json" }
+import { TIME_RANGE } from "~/src/modules/_core/utils/time-series"
+import { ROUTES } from "~/src/routes"
+import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
+import { TEST_TRAFFIC } from "~/e2e/data/analytics"
+import { expect, test } from "~/e2e/fixtures/auth"
+import { gridOf } from "~/e2e/fixtures/data-grid"
+import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
+import labels from "~/messages/en-US/pages.admin.analytics.json" with { type: "json" }
 
 const [admin] = TEST_ACCOUNTS
 

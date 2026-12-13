@@ -1,18 +1,18 @@
 import { createFormatter, createTranslator } from "use-intl"
 import * as zod from "zod"
 
-import { AFFONSO } from "../../src/integrations/affonso/affonso.constants"
-import { I18N } from "../../src/integrations/use-intl/i18n.config"
-import { ENVIRONMENT } from "../../src/modules/_core/constants/api"
-import { AFFILIATE_PORTAL_URL, AFFILIATE_PROGRAM, AFFILIATE_TERMS } from "../../src/data/affiliates"
-import { CLI_GENERATION_VALUES } from "../../src/data/cli"
-import { FEATURE_STATUS } from "../../src/data/navigation.constants"
-import { CONTACT_EMAIL } from "../../src/presentation/branding"
-import { ROUTES } from "../../src/routes"
-import affiliates from "../../messages/en-US/pages.legal.affiliates.json" with { type: "json" }
-import navigation from "../../messages/en-US/navigation.affiliates.json" with { type: "json" }
-import { textValues } from "../../scripts/cloudflare-config"
-import { expect, test } from "../fixtures/test"
+import { AFFONSO } from "~/src/integrations/affonso/affonso.constants"
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { AFFILIATE_PORTAL_URL, AFFILIATE_PROGRAM, AFFILIATE_TERMS } from "~/src/data/affiliates"
+import { CLI_GENERATION_VALUES } from "~/src/data/cli"
+import { FEATURE_STATUS } from "~/src/data/navigation.constants"
+import { CONTACT_EMAIL } from "~/src/presentation/branding"
+import { ROUTES } from "~/src/routes"
+import affiliates from "~/messages/en-US/pages.legal.affiliates.json" with { type: "json" }
+import navigation from "~/messages/en-US/navigation.affiliates.json" with { type: "json" }
+import { textValues } from "~/scripts/cloudflare-config"
+import { expect, test } from "~/e2e/fixtures/test"
 
 const REFERRAL_ID = "e2e-referral"
 const AFFONSO_HOST = new URL(AFFONSO.PIXEL_URL).hostname

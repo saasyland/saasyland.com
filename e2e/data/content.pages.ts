@@ -1,4 +1,4 @@
-import type { PageEntry } from "./pages"
+import type { PageEntry } from "~/e2e/data/pages"
 
 export const CONTENT_PAGES = [
   { path: "/docs" },

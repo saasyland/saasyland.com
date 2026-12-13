@@ -1,14 +1,14 @@
-import { LICENSE_TIER } from "../../src/modules/license/license.constants"
-import { ROUTES } from "../../src/routes"
-import { expect, test } from "../fixtures/auth"
-import { signUpBuyer } from "../fixtures/buyer"
-import { signInAsAdmin } from "../fixtures/course-admin"
-import { buyLicense, deliverOrderRefunded } from "../fixtures/license"
-import { SERVER_FUNCTION_PATH, builtServerFunction } from "../fixtures/server-functions"
-import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
-import ordersMessages from "../../messages/en-US/pages.admin.orders.json" with { type: "json" }
-import auditLogMessages from "../../messages/en-US/pages.admin.users.audit-log.json" with { type: "json" }
-import licenseMessages from "../../messages/en-US/pages.admin.users.license.json" with { type: "json" }
+import { LICENSE_TIER } from "~/src/modules/license/license.constants"
+import { ROUTES } from "~/src/routes"
+import { expect, test } from "~/e2e/fixtures/auth"
+import { signUpBuyer } from "~/e2e/fixtures/buyer"
+import { signInAsAdmin } from "~/e2e/fixtures/course-admin"
+import { buyLicense, deliverOrderRefunded } from "~/e2e/fixtures/license"
+import { SERVER_FUNCTION_PATH, builtServerFunction } from "~/e2e/fixtures/server-functions"
+import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
+import ordersMessages from "~/messages/en-US/pages.admin.orders.json" with { type: "json" }
+import auditLogMessages from "~/messages/en-US/pages.admin.users.audit-log.json" with { type: "json" }
+import licenseMessages from "~/messages/en-US/pages.admin.users.license.json" with { type: "json" }
 
 const { refund: copy } = ordersMessages.detail
 

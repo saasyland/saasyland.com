@@ -1,9 +1,9 @@
 import type { Locator, Page } from "@playwright/test"
 
-import { CLI_PACKAGE_SPEC, PACKAGE_MANAGER } from "../../src/data/cli"
-import { MARKETING_SECTION_IDS } from "../../src/data/navigation.constants"
+import { CLI_PACKAGE_SPEC, PACKAGE_MANAGER } from "~/src/data/cli"
+import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
-import { expect, test } from "../fixtures/test"
+import { expect, test } from "~/e2e/fixtures/test"
 
 const scrollY = async (page: Page): Promise<number> => page.evaluate(() => window.scrollY)
 

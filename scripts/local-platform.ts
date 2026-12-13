@@ -5,7 +5,7 @@ import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
 import { LOCAL_STATE, LOCAL_STATE_VERSION } from "~/src/data/local-server"
 
-import { BINDING_TYPE, readWorker } from "./cloudflare-config.ts"
+import { BINDING_TYPE, readWorker } from "~/scripts/cloudflare-config"
 
 const EMPTY_MODULE = "index.js"
 const EMPTY_WORKER = "export default {}"

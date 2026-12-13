@@ -3,22 +3,22 @@ import { readFile } from "node:fs/promises"
 import type { APIRequestContext, Page } from "@playwright/test"
 import * as zod from "zod"
 
-import { EMAIL_HEADER, ONE_CLICK_UNSUBSCRIBE } from "../../src/integrations/resend/resend.constants"
-import { NEWSLETTER_STATUS, NEWSLETTER_STATUSES } from "../../src/modules/newsletter-subscriber/newsletter-subscriber.constants"
-import { ROUTES } from "../../src/routes"
-import { TEST_ACCOUNTS } from "../data/accounts"
-import { TEST_NEWSLETTER_READERS } from "../data/newsletter"
-import { expect, test } from "../fixtures/auth"
-import { chooseRowAction } from "../fixtures/data-grid"
-import { SERVER_FUNCTION_PATH, builtServerFunction } from "../fixtures/server-functions"
-import type { AuthPage } from "../pages"
-import { APP_NAVIGATION_WAIT_UNTIL, type BasePage } from "../pages/base-page"
-import gridMessages from "../../messages/en-US/components.custom.data-grid.json" with { type: "json" }
-import adminMessages from "../../messages/en-US/pages.admin.json" with { type: "json" }
-import composeMessages from "../../messages/en-US/pages.admin.newsletter.compose.json" with { type: "json" }
-import navigationMessages from "../../messages/en-US/navigation.newsletter.json" with { type: "json" }
-import newsletterMessages from "../../messages/en-US/pages.admin.newsletter.json" with { type: "json" }
-import auditLogMessages from "../../messages/en-US/pages.admin.users.audit-log.json" with { type: "json" }
+import { EMAIL_HEADER, ONE_CLICK_UNSUBSCRIBE } from "~/src/integrations/resend/resend.constants"
+import { NEWSLETTER_STATUS, NEWSLETTER_STATUSES } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
+import { ROUTES } from "~/src/routes"
+import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
+import { TEST_NEWSLETTER_READERS } from "~/e2e/data/newsletter"
+import { expect, test } from "~/e2e/fixtures/auth"
+import { chooseRowAction } from "~/e2e/fixtures/data-grid"
+import { SERVER_FUNCTION_PATH, builtServerFunction } from "~/e2e/fixtures/server-functions"
+import type { AuthPage } from "~/e2e/pages"
+import { APP_NAVIGATION_WAIT_UNTIL, type BasePage } from "~/e2e/pages/base-page"
+import gridMessages from "~/messages/en-US/components.custom.data-grid.json" with { type: "json" }
+import adminMessages from "~/messages/en-US/pages.admin.json" with { type: "json" }
+import composeMessages from "~/messages/en-US/pages.admin.newsletter.compose.json" with { type: "json" }
+import navigationMessages from "~/messages/en-US/navigation.newsletter.json" with { type: "json" }
+import newsletterMessages from "~/messages/en-US/pages.admin.newsletter.json" with { type: "json" }
+import auditLogMessages from "~/messages/en-US/pages.admin.users.audit-log.json" with { type: "json" }
 
 const [admin] = TEST_ACCOUNTS
 const [reader, formulaReader] = TEST_NEWSLETTER_READERS

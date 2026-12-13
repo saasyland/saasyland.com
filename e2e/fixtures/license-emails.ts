@@ -1,9 +1,9 @@
 import type { APIRequestContext } from "@playwright/test"
 
-import { LICENSE_EMAIL_PURPOSE } from "../../src/modules/license/license.constants"
-import { WITHDRAWAL_EMAIL_PURPOSE } from "../../src/modules/withdrawal/withdrawal.constants"
-import { getSentEmails, latestEmail } from "./emails"
-import { expect } from "./test"
+import { LICENSE_EMAIL_PURPOSE } from "~/src/modules/license/license.constants"
+import { WITHDRAWAL_EMAIL_PURPOSE } from "~/src/modules/withdrawal/withdrawal.constants"
+import { getSentEmails, latestEmail } from "~/e2e/fixtures/emails"
+import { expect } from "~/e2e/fixtures/test"
 
 export const expectPurchaseConfirmation = async (request: APIRequestContext, recipient: string): Promise<string> => {
   const isConfirmation = ({ idempotencyKey }: { idempotencyKey: string }): boolean =>

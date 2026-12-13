@@ -1,10 +1,10 @@
 import type { APIRequestContext } from "@playwright/test"
 import * as zod from "zod"
 
-import { ROUTES } from "../../src/routes"
-import { TEST_TWO_FACTOR_SECRET } from "../data/accounts"
-import { expect } from "./test"
-import { totpCode } from "./totp"
+import { ROUTES } from "~/src/routes"
+import { TEST_TWO_FACTOR_SECRET } from "~/e2e/data/accounts"
+import { expect } from "~/e2e/fixtures/test"
+import { totpCode } from "~/e2e/fixtures/totp"
 
 const TWO_FACTOR_VERIFY_TOTP = "/two-factor/verify-totp"
 

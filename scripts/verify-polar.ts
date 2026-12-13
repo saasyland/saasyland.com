@@ -6,7 +6,7 @@ import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
 import { verifyPolar } from "~/src/lib/polar"
 
-import { scriptArguments } from "./run-command.ts"
+import { scriptArguments } from "~/scripts/run-command"
 
 const [environment] = scriptArguments()
 

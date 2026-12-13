@@ -1,5 +1,5 @@
-import { MILLISECONDS_PER_DAY } from "../../src/lib/duration"
-import { userStatement } from "./auth.seed"
+import { MILLISECONDS_PER_DAY } from "~/src/lib/duration"
+import { userStatement } from "~/e2e/data/auth.seed"
 import {
   TEST_BUYER_ORDERS,
   TEST_ORDER_DISCOUNT,
@@ -9,8 +9,8 @@ import {
   TEST_REVENUE_ORDERS,
   TEST_REVENUE_PRODUCT_ID,
   TEST_REVENUE_PRODUCT_NAME,
-} from "./payments"
-import { type TestSeed, literal } from "./seed"
+} from "~/e2e/data/payments"
+import { type TestSeed, literal } from "~/e2e/data/seed"
 
 interface SeededTerms {
   readonly country: string

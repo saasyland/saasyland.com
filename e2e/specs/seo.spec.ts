@@ -5,25 +5,25 @@ import { basename, join } from "node:path"
 import { createTranslator } from "use-intl"
 import * as zod from "zod"
 
-import { CLIENT_DIR } from "../../scripts/build-output"
+import { CLIENT_DIR } from "~/scripts/build-output"
 
-import { I18N, type SupportedLocale } from "../../src/integrations/use-intl/i18n.config"
-import { X_DEFAULT_HREFLANG, localizePathname } from "../../src/integrations/use-intl/i18n.paths"
-import { COUNTRY_HEADER, HTTP_STATUS } from "../../src/modules/_core/constants/api"
-import { CURRENCY_FORMAT } from "../../src/modules/_core/constants/pricing"
+import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { X_DEFAULT_HREFLANG, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
+import { COUNTRY_HEADER, HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
 import {
   LICENSE_TEST_PRICES,
   LICENSE_TEST_REGIONAL_BANDS,
   TEST_REGIONAL_COUNTRY,
   testRegionalPrice,
-} from "../../src/modules/license/__test__/fixtures/polar-product"
-import { LICENSE_TIERS } from "../../src/modules/license/license.constants"
-import { CONSULTING_HOURLY_RATE } from "../../src/data/marketing"
-import { MOVED_PAGES } from "../../src/data/moved-pages"
-import { MARKETING_SECTION_IDS } from "../../src/data/navigation.constants"
-import { readPageHead } from "../../src/lib/page-head"
-import { NON_PRODUCTION_ROBOTS_TXT } from "../../src/lib/robots"
-import { SECURITY_TXT_CONTENT } from "../../src/lib/security-txt"
+} from "~/src/modules/license/__test__/fixtures/polar-product"
+import { LICENSE_TIERS } from "~/src/modules/license/license.constants"
+import { CONSULTING_HOURLY_RATE } from "~/src/data/marketing"
+import { MOVED_PAGES } from "~/src/data/moved-pages"
+import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+import { readPageHead } from "~/src/lib/page-head"
+import { NON_PRODUCTION_ROBOTS_TXT } from "~/src/lib/robots"
+import { SECURITY_TXT_CONTENT } from "~/src/lib/security-txt"
 import {
   NOFOLLOW,
   ORGANIZATION_LOGO,
@@ -34,13 +34,13 @@ import {
   iconSizes,
   isNoindexRoute,
   toOpenGraphLocale,
-} from "../../src/lib/seo"
-import { MILLISECONDS_PER_SECOND } from "../../src/lib/duration"
-import { SITEMAP_CONTENT_TYPE, isIndexable, listedPages } from "../../src/lib/sitemap"
-import { APP_URL } from "../../src/presentation/branding"
-import { ROUTES } from "../../src/routes"
-import { collapse, readerText } from "../fixtures/reader-text"
-import { expect, test } from "../fixtures/test"
+} from "~/src/lib/seo"
+import { MILLISECONDS_PER_SECOND } from "~/src/lib/duration"
+import { SITEMAP_CONTENT_TYPE, isIndexable, listedPages } from "~/src/lib/sitemap"
+import { APP_URL } from "~/src/presentation/branding"
+import { ROUTES } from "~/src/routes"
+import { collapse, readerText } from "~/e2e/fixtures/reader-text"
+import { expect, test } from "~/e2e/fixtures/test"
 
 const LOCATION = /<loc>(?<url>[^<]+)<\/loc>/gu
 const PNG_WIDTH_OFFSET = 16

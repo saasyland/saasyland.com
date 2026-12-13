@@ -3,12 +3,12 @@ import assert from "node:assert/strict"
 import type { APIRequestContext, Page } from "@playwright/test"
 import * as zod from "zod"
 
-import errors from "../../messages/en-US/errors.json" with { type: "json" }
-import formMessages from "../../messages/en-US/components.custom.newsletter-form.json" with { type: "json" }
-import confirmMessages from "../../messages/en-US/pages.newsletter.confirm.json" with { type: "json" }
-import unsubscribeMessages from "../../messages/en-US/pages.newsletter.unsubscribe.json" with { type: "json" }
-import cardMessages from "../../messages/de-DE/components.custom.newsletter-card.json" with { type: "json" }
-import { I18N, type SupportedLocale } from "../../src/integrations/use-intl/i18n.config"
+import errors from "~/messages/en-US/errors.json" with { type: "json" }
+import formMessages from "~/messages/en-US/components.custom.newsletter-form.json" with { type: "json" }
+import confirmMessages from "~/messages/en-US/pages.newsletter.confirm.json" with { type: "json" }
+import unsubscribeMessages from "~/messages/en-US/pages.newsletter.unsubscribe.json" with { type: "json" }
+import cardMessages from "~/messages/de-DE/components.custom.newsletter-card.json" with { type: "json" }
+import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import {
   CONFIRMATION_STATUS,
   NEWSLETTER_EMAIL_PURPOSE,
@@ -17,15 +17,15 @@ import {
   NEWSLETTER_STATUS,
   NEWSLETTER_STATUSES,
   UNSUBSCRIBE_STATUS,
-} from "../../src/modules/newsletter-subscriber/newsletter-subscriber.constants"
-import { CONTACT_EMAIL } from "../../src/presentation/branding"
-import { ROUTES } from "../../src/routes"
-import { ownAddress } from "../fixtures/address"
-import { expect, test } from "../fixtures/auth"
-import { expectVerificationEmail, getSentEmails } from "../fixtures/emails"
-import { SIGN_UP_PASSWORD } from "../fixtures/sign-up"
-import type { BasePage } from "../pages"
-import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
+} from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
+import { CONTACT_EMAIL } from "~/src/presentation/branding"
+import { ROUTES } from "~/src/routes"
+import { ownAddress } from "~/e2e/fixtures/address"
+import { expect, test } from "~/e2e/fixtures/auth"
+import { expectVerificationEmail, getSentEmails } from "~/e2e/fixtures/emails"
+import { SIGN_UP_PASSWORD } from "~/e2e/fixtures/sign-up"
+import type { BasePage } from "~/e2e/pages"
+import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
 const SIGN_UP_ANSWER = {
   ACCEPTED: "accepted",

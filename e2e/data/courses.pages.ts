@@ -1,6 +1,6 @@
-import { ROLE_CODES } from "../../src/integrations/better-auth/auth.roles"
-import { TEST_COURSE, TEST_LESSONS } from "./courses"
-import type { PageEntry } from "./pages"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { TEST_COURSE, TEST_LESSONS } from "~/e2e/data/courses"
+import type { PageEntry } from "~/e2e/data/pages"
 
 const [freeLesson, , paidLesson, recordingLesson] = TEST_LESSONS
 

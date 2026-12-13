@@ -1,6 +1,6 @@
-import { MILLISECONDS_PER_DAY } from "../../src/lib/duration"
-import { TEST_CATALOGUE_CUSTOMER_ID, TEST_CATALOGUE_ORDERS, TEST_CATALOGUE_ORDERS_DAYS_AGO } from "./products"
-import { type TestSeed, literal } from "./seed"
+import { MILLISECONDS_PER_DAY } from "~/src/lib/duration"
+import { TEST_CATALOGUE_CUSTOMER_ID, TEST_CATALOGUE_ORDERS, TEST_CATALOGUE_ORDERS_DAYS_AGO } from "~/e2e/data/products"
+import { type TestSeed, literal } from "~/e2e/data/seed"
 
 export const productsSeed = (): Promise<TestSeed> => {
   const placed = String(Date.now() - TEST_CATALOGUE_ORDERS_DAYS_AGO * MILLISECONDS_PER_DAY)

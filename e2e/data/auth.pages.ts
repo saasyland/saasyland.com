@@ -1,6 +1,6 @@
-import { ROLE_CODES } from "../../src/integrations/better-auth/auth.roles"
-import { TEST_ACCOUNTS } from "./accounts"
-import type { PageEntry } from "./pages"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
+import type { PageEntry } from "~/e2e/data/pages"
 
 export const AUTH_PAGES = [
   { path: "/auth/sign-in" },

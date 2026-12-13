@@ -12,7 +12,7 @@ import {
 } from "~/src/lib/glossary-copy"
 import { GLOSSARIES, type Glossary } from "~/src/lib/glossary-terms"
 
-import { FAILURE_EXIT_CODE } from "./run-command.ts"
+import { FAILURE_EXIT_CODE } from "~/scripts/run-command"
 
 const REPOSITORY_DIR = join(import.meta.dirname, "..")
 const CONTENT_DIR = "content"

@@ -4,7 +4,7 @@ import * as zod from "zod"
 
 import { MAIN_BRANCH } from "~/src/lib/release"
 
-import { scriptArguments } from "./run-command.ts"
+import { scriptArguments } from "~/scripts/run-command"
 
 export const RULE_TYPE = { REQUIRED_STATUS_CHECKS: "required_status_checks" } as const
 

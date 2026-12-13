@@ -3,7 +3,7 @@ import { readdirSync, statSync } from "node:fs"
 import { join } from "node:path"
 import process from "node:process"
 
-import { FAILURE_EXIT_CODE } from "./run-command.ts"
+import { FAILURE_EXIT_CODE } from "~/scripts/run-command"
 
 export const HOOKS_DIRECTORY = ".vite-hooks"
 export const DISPATCHER_DIRECTORY = `${HOOKS_DIRECTORY}/_`

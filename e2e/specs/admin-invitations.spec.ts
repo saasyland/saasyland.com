@@ -1,16 +1,16 @@
 import type { Browser, Page } from "@playwright/test"
 
-import { TEST_ACCOUNTS, TEST_PASSWORD } from "../data/accounts"
-import { COLOR_SCHEMES, accessibilityViolations } from "../fixtures/accessibility"
-import { expect, test } from "../fixtures/auth"
-import { filterByOption, gridMessages, gridOf, hideColumn, removeFilter, resetLayout } from "../fixtures/data-grid"
-import { expectInvitationEmail } from "../fixtures/invitation-emails"
-import { approveGitHub } from "../fixtures/github"
-import type { AuthPage } from "../pages"
-import { APP_NAVIGATION_WAIT_UNTIL, BasePage, RENDERED_LOCATION_KEY, recordRenderedLocations } from "../pages/base-page"
-import invitationsMessages from "../../messages/en-US/pages.admin.users.invitations.json" with { type: "json" }
-import usersMessages from "../../messages/en-US/pages.admin.users.json" with { type: "json" }
-import authSecurityMessages from "../../messages/en-US/auth.security.json" with { type: "json" }
+import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
+import { COLOR_SCHEMES, accessibilityViolations } from "~/e2e/fixtures/accessibility"
+import { expect, test } from "~/e2e/fixtures/auth"
+import { filterByOption, gridMessages, gridOf, hideColumn, removeFilter, resetLayout } from "~/e2e/fixtures/data-grid"
+import { expectInvitationEmail } from "~/e2e/fixtures/invitation-emails"
+import { approveGitHub } from "~/e2e/fixtures/github"
+import type { AuthPage } from "~/e2e/pages"
+import { APP_NAVIGATION_WAIT_UNTIL, BasePage, RENDERED_LOCATION_KEY, recordRenderedLocations } from "~/e2e/pages/base-page"
+import invitationsMessages from "~/messages/en-US/pages.admin.users.invitations.json" with { type: "json" }
+import usersMessages from "~/messages/en-US/pages.admin.users.json" with { type: "json" }
+import authSecurityMessages from "~/messages/en-US/auth.security.json" with { type: "json" }
 
 const [admin] = TEST_ACCOUNTS
 

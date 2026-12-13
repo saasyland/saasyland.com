@@ -4,7 +4,7 @@ import * as zod from "zod"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
-import { runCommand, scriptArguments } from "./run-command.ts"
+import { runCommand, scriptArguments } from "~/scripts/run-command"
 
 const VERIFY_SCRIPT_INFIX = ":verify:"
 

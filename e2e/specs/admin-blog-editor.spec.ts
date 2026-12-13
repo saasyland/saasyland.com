@@ -1,12 +1,12 @@
 import * as zod from "zod"
 
-import { I18N } from "../../src/integrations/use-intl/i18n.config"
-import { ROUTES } from "../../src/routes"
-import { TEST_ACCOUNTS } from "../data/accounts"
-import { expect, test } from "../fixtures/auth"
-import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
-import adminMessages from "../../messages/en-US/pages.admin.json" with { type: "json" }
-import blogMessages from "../../messages/en-US/pages.admin.blog.json" with { type: "json" }
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { ROUTES } from "~/src/routes"
+import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
+import { expect, test } from "~/e2e/fixtures/auth"
+import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
+import adminMessages from "~/messages/en-US/pages.admin.json" with { type: "json" }
+import blogMessages from "~/messages/en-US/pages.admin.blog.json" with { type: "json" }
 
 const [admin] = TEST_ACCOUNTS
 const { editor, newPost } = blogMessages

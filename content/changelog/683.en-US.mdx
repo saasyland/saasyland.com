@@ -1,0 +1,1 @@
+- Changed: every file imports from `~/`, except `vite.config.ts`, `cloudflare.config.ts`, the lint plugins, `scripts/generate-routes.ts` and the modules they load, whose loaders cannot resolve the alias; `src/__test__/import-paths.test.ts` fails on any other relative import. See [Code style](/docs/conventions/code-style).

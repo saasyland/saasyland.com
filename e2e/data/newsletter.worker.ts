@@ -1,5 +1,5 @@
-import { HTTP_STATUS } from "../../src/modules/_core/constants/api"
-import { TEST_WORKER_KIND, type TestWorkerEntry } from "./worker"
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { TEST_WORKER_KIND, type TestWorkerEntry } from "~/e2e/data/worker"
 
 export const NEWSLETTER_TEST_WORKER = [
   {

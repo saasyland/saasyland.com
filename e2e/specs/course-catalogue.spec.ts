@@ -1,14 +1,14 @@
 import type { Locator, Page } from "@playwright/test"
 import { join } from "node:path"
 
-import coursesMessages from "../../messages/en-US/pages.admin.courses.json" with { type: "json" }
-import { HTTP_STATUS } from "../../src/modules/_core/constants/api"
-import { COURSE_SHOWCASE } from "../../src/modules/course/course.constants"
-import { COURSE_COVER_PATH_PREFIX, COURSE_COVER_STORED_TYPES } from "../../src/modules/course/course.cover"
-import { VIDEO_FILES } from "../../src/modules/video/video.constants"
-import { ROUTES } from "../../src/routes"
-import { TEST_VIDEO } from "../data/videos"
-import { expect, test } from "../fixtures/auth"
+import coursesMessages from "~/messages/en-US/pages.admin.courses.json" with { type: "json" }
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { COURSE_SHOWCASE } from "~/src/modules/course/course.constants"
+import { COURSE_COVER_PATH_PREFIX, COURSE_COVER_STORED_TYPES } from "~/src/modules/course/course.cover"
+import { VIDEO_FILES } from "~/src/modules/video/video.constants"
+import { ROUTES } from "~/src/routes"
+import { TEST_VIDEO } from "~/e2e/data/videos"
+import { expect, test } from "~/e2e/fixtures/auth"
 import {
   addChapter,
   addLesson,
@@ -19,9 +19,9 @@ import {
   openCatalogueOrder,
   saveCourseMove,
   signInAsAdmin,
-} from "../fixtures/course-admin"
-import { gridMessages, gridOf } from "../fixtures/data-grid"
-import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
+} from "~/e2e/fixtures/course-admin"
+import { gridMessages, gridOf } from "~/e2e/fixtures/data-grid"
+import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
 test.describe.configure({ mode: "default" })
 

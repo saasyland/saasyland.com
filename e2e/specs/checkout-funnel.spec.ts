@@ -5,13 +5,13 @@ import { STACK_DEFAULTS } from "@saasyland/stack"
 import { ACTIVATION_KIND, API_ENDPOINT, PLATFORM, apiRequest, deriveMachineId, readApiResponse } from "@saasyland/stack/api"
 import * as zod from "zod"
 
-import { TEST_ACCOUNTS, TEST_PASSWORD } from "../data/accounts"
-import { TEST_BUNDLE, TEST_CHECKOUT_ID } from "../data/licenses"
-import { COLOR_SCHEMES, accessibilityViolations } from "../fixtures/accessibility"
-import { expect, test } from "../fixtures/auth"
-import { expectVerificationEmail } from "../fixtures/emails"
-import { expectPurchaseConfirmation } from "../fixtures/license-emails"
-import { buyLicense, deliverPaidOrder, orderLicense, payCheckout, startedCheckouts } from "../fixtures/license"
+import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
+import { TEST_BUNDLE, TEST_CHECKOUT_ID } from "~/e2e/data/licenses"
+import { COLOR_SCHEMES, accessibilityViolations } from "~/e2e/fixtures/accessibility"
+import { expect, test } from "~/e2e/fixtures/auth"
+import { expectVerificationEmail } from "~/e2e/fixtures/emails"
+import { expectPurchaseConfirmation } from "~/e2e/fixtures/license-emails"
+import { buyLicense, deliverPaidOrder, orderLicense, payCheckout, startedCheckouts } from "~/e2e/fixtures/license"
 import {
   POLAR_CHECKOUT_DOUBLE,
   POLAR_CUSTOMER_SESSION_TOKEN,
@@ -22,28 +22,28 @@ import {
   payInCheckoutOverlay,
   payOnPolarCheckoutPage,
   refusePolarCheckoutEmbedding,
-} from "../fixtures/polar-checkout"
-import type { AuthPage } from "../pages"
-import { APP_NAVIGATION_WAIT_UNTIL, type BasePage, tabToLinksKey } from "../pages/base-page"
+} from "~/e2e/fixtures/polar-checkout"
+import type { AuthPage } from "~/e2e/pages"
+import { APP_NAVIGATION_WAIT_UNTIL, type BasePage, tabToLinksKey } from "~/e2e/pages/base-page"
 
-import { POLAR_CUSTOMER_SESSION_TOKEN_PARAM, POLAR_CHECKOUT_DEFAULT_LANGUAGE } from "../../src/integrations/polar/polar.constants"
-import { COUNTRY_HEADER, HTTP_STATUS, IP_ADDRESS_HEADER } from "../../src/modules/_core/constants/api"
-import { toMinorUnits } from "../../src/modules/_core/constants/currency"
-import { DEFAULT_CURRENCY_CODE } from "../../src/modules/_core/constants/pricing"
-import { LICENSE_TEST_PRICES, testRegionalPrice } from "../../src/modules/license/__test__/fixtures/polar-product"
-import { LICENSE_ACTIVATION_LIMITS, LICENSE_KEY_WAIT_MS, LICENSE_TIER, LICENSE_TIERS } from "../../src/modules/license/license.constants"
-import { ORDER_CHECKOUT_METADATA } from "../../src/modules/order/order.constants"
-import { CLI_INIT_COMMAND, CLI_KEY_LINES, CLI_SETUP_LINES } from "../../src/data/cli"
-import { TEST_COURSE, TEST_LESSONS } from "../data/courses"
-import { CHECKOUT_OVERLAY_GRACE_MS } from "../../src/lib/checkout-overlay"
-import { CONTACT_EMAIL } from "../../src/presentation/branding"
-import { ROUTES } from "../../src/routes"
-import { TEST_PRODUCT_IDS } from "../data/polar-settings"
-import discountsMessages from "../../messages/en-US/pages.admin.discounts.json" with { type: "json" }
-import pricingMessages from "../../messages/en-US/components.custom.pricing.json" with { type: "json" }
-import purchaseEmailMessages from "../../messages/en-US/emails.purchase-confirmation-email.json" with { type: "json" }
-import polishPurchaseEmailMessages from "../../messages/pl-PL/emails.purchase-confirmation-email.json" with { type: "json" }
-import polishPricingMessages from "../../messages/pl-PL/components.custom.pricing.json" with { type: "json" }
+import { POLAR_CUSTOMER_SESSION_TOKEN_PARAM, POLAR_CHECKOUT_DEFAULT_LANGUAGE } from "~/src/integrations/polar/polar.constants"
+import { COUNTRY_HEADER, HTTP_STATUS, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
+import { toMinorUnits } from "~/src/modules/_core/constants/currency"
+import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
+import { LICENSE_TEST_PRICES, testRegionalPrice } from "~/src/modules/license/__test__/fixtures/polar-product"
+import { LICENSE_ACTIVATION_LIMITS, LICENSE_KEY_WAIT_MS, LICENSE_TIER, LICENSE_TIERS } from "~/src/modules/license/license.constants"
+import { ORDER_CHECKOUT_METADATA } from "~/src/modules/order/order.constants"
+import { CLI_INIT_COMMAND, CLI_KEY_LINES, CLI_SETUP_LINES } from "~/src/data/cli"
+import { TEST_COURSE, TEST_LESSONS } from "~/e2e/data/courses"
+import { CHECKOUT_OVERLAY_GRACE_MS } from "~/src/lib/checkout-overlay"
+import { CONTACT_EMAIL } from "~/src/presentation/branding"
+import { ROUTES } from "~/src/routes"
+import { TEST_PRODUCT_IDS } from "~/e2e/data/polar-settings"
+import discountsMessages from "~/messages/en-US/pages.admin.discounts.json" with { type: "json" }
+import pricingMessages from "~/messages/en-US/components.custom.pricing.json" with { type: "json" }
+import purchaseEmailMessages from "~/messages/en-US/emails.purchase-confirmation-email.json" with { type: "json" }
+import polishPurchaseEmailMessages from "~/messages/pl-PL/emails.purchase-confirmation-email.json" with { type: "json" }
+import polishPricingMessages from "~/messages/pl-PL/components.custom.pricing.json" with { type: "json" }
 
 const [, customer] = TEST_ACCOUNTS
 const [, , paid] = TEST_LESSONS

@@ -10,7 +10,7 @@ import {
   isIntrinsicElement,
   nameOf,
   resolveSourceFile,
-} from "./module-bindings.ts"
+} from "~/scripts/module-bindings"
 
 export const KEY_SEPARATOR = "."
 

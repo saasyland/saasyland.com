@@ -1,8 +1,8 @@
 import * as zod from "zod"
 
-import { AUTH_PROVIDER } from "../../src/integrations/better-auth/auth.constants"
-import { HTTP_STATUS } from "../../src/modules/_core/constants/api"
-import { githubTestIdentity } from "./github"
+import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { githubTestIdentity } from "~/e2e/data/github"
 import {
   GOOGLE_AUTHORIZE_TEST_PATH,
   GOOGLE_CALLBACK_PATH,
@@ -11,10 +11,10 @@ import {
   GOOGLE_SCOPES,
   googleTestCode,
   googleTestIdentity,
-} from "./google"
-import { ROUTES } from "../../src/routes"
-import { encryptedTestTwoFactor } from "./two-factor"
-import { TEST_WORKER_KIND, type TestWorkerEntry } from "./worker"
+} from "~/e2e/data/google"
+import { ROUTES } from "~/src/routes"
+import { encryptedTestTwoFactor } from "~/e2e/data/two-factor"
+import { TEST_WORKER_KIND, type TestWorkerEntry } from "~/e2e/data/worker"
 
 export const GITHUB_AUTHORIZE_TEST_PATH = "/__test/github/authorize"
 

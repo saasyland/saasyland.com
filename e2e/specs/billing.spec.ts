@@ -1,18 +1,18 @@
 import type { APIRequestContext, BrowserContext, Page } from "@playwright/test"
 import * as zod from "zod"
 
-import { POLAR_CUSTOMER_SESSION_TOKEN_PARAM, POLAR_DASHBOARD_HOSTS } from "../../src/integrations/polar/polar.constants"
-import { HTTP_STATUS } from "../../src/modules/_core/constants/api"
-import { POLAR_CUSTOMER_PORTAL_PATH } from "../../src/platform/testing/lib/polar"
-import { ROUTES } from "../../src/routes"
-import { TEST_PASSWORD } from "../data/accounts"
-import { TEST_BILLING_PRODUCTS, TEST_BILLING_SHOWN, TEST_INVOICE, type TEST_INVOICES } from "../data/billing"
-import { COLOR_SCHEMES, accessibilityViolations } from "../fixtures/accessibility"
-import { expect, test } from "../fixtures/auth"
-import { expectVerificationEmail } from "../fixtures/emails"
-import type { AuthPage } from "../pages"
-import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
-import billingMessages from "../../messages/en-US/pages.billing.json" with { type: "json" }
+import { POLAR_CUSTOMER_SESSION_TOKEN_PARAM, POLAR_DASHBOARD_HOSTS } from "~/src/integrations/polar/polar.constants"
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { POLAR_CUSTOMER_PORTAL_PATH } from "~/src/platform/testing/lib/polar"
+import { ROUTES } from "~/src/routes"
+import { TEST_PASSWORD } from "~/e2e/data/accounts"
+import { TEST_BILLING_PRODUCTS, TEST_BILLING_SHOWN, TEST_INVOICE, type TEST_INVOICES } from "~/e2e/data/billing"
+import { COLOR_SCHEMES, accessibilityViolations } from "~/e2e/fixtures/accessibility"
+import { expect, test } from "~/e2e/fixtures/auth"
+import { expectVerificationEmail } from "~/e2e/fixtures/emails"
+import type { AuthPage } from "~/e2e/pages"
+import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
+import billingMessages from "~/messages/en-US/pages.billing.json" with { type: "json" }
 
 const POLAR_HOSTS: ReadonlySet<string> = new Set(Object.values(POLAR_DASHBOARD_HOSTS))
 

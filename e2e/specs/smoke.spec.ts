@@ -1,5 +1,5 @@
-import { expect, test } from "../fixtures/test"
-import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
+import { expect, test } from "~/e2e/fixtures/test"
+import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
 test.describe("smoke", () => {
   test("home renders on default locale without prefix", async ({ appPage, page }) => {

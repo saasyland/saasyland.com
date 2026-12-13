@@ -20,6 +20,10 @@ const REGULAR_EXPRESSION_CHARACTER = /[-/\\^$*+?.()|[\]{}]/gu
 
 const sorted = (names: readonly string[]): string[] => names.toSorted((left, right) => left.localeCompare(right))
 
+const CONFIG_IMPORT = /^import [^"]*from "(?<specifier>[^"]+)"/gmu
+const CONFIG_PACKAGE = "cf/config"
+const MODULE_SUFFIX = /(?:\/index)?\.ts$/u
+
 const WORKER_SOURCES = globSync(["src/**/*.{ts,tsx}", "e2e/data/**/*.ts"]).filter(
   (file) => !file.endsWith(".d.ts") && !/(?:^|\/)__test__\/|\.test\.|^src\/platform\/testing\/mocks\//u.test(file),
 )
@@ -96,6 +100,16 @@ describe("the bindings cloudflare.config.ts declares", () => {
 })
 
 describe("cloudflare.config.ts", () => {
+  it("imports only cf/config and modules the Worker imports, so no module exists that only the config uses", () => {
+    const specifiers = [...readFileSync("cloudflare.config.ts", "utf8").matchAll(CONFIG_IMPORT)].map(
+      ({ groups }) => groups?.["specifier"] ?? "",
+    )
+    const modules = specifiers.filter((specifier) => specifier !== CONFIG_PACKAGE)
+
+    expect(modules.filter((specifier) => !specifier.startsWith("./src/"))).toStrictEqual([])
+    expect(modules.filter((specifier) => !WORKER_TEXT.includes(`"~/${specifier.slice(2).replace(MODULE_SUFFIX, "")}"`))).toStrictEqual([])
+  })
+
   it.each([ENVIRONMENT.DEVELOPMENT, ...DEPLOYED_MODES])(
     "declares in %s the secrets of .env.example that Drizzle Kit's D1 HTTP driver alone does not read",
     (mode) => {

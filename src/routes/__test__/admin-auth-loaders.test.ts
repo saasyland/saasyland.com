@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
-import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { auditLog } from "~/src/modules/audit-log/audit-log.schema"
@@ -51,7 +50,6 @@ describe("admin user route loaders", () => {
   it("titles a user's profile after them and loads their account and sessions", async () => {
     await db.delete(user)
     await db.insert(user).values({ email: "grace@example.test", id: "grace", name: "Grace Hopper", role: ROLE_CODES.CUSTOMER })
-    vi.spyOn(auth.api, "listUserSessions").mockResolvedValue({ sessions: [] })
 
     const router = await loadAsAdmin("/admin/users/grace")
 
@@ -69,7 +67,6 @@ describe("admin user route loaders", () => {
 
   it("answers a profile of a user who does not exist with not found", async () => {
     await db.delete(user)
-    vi.spyOn(auth.api, "listUserSessions").mockResolvedValue({ sessions: [] })
 
     const router = await loadAsAdmin("/admin/users/missing")
 

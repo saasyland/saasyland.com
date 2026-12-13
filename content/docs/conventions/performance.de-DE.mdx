@@ -325,6 +325,35 @@ Lighthouse 13 in der mobilen Voreinstellung auf denselben Builds hinter dem HTTP
 
 Jede Seite würde etwa 115 KiB mehr laden, um bei den Klicks, die das Vorabladen verpasst, einen Roundtrip zu sparen, und die Seiten des Headers werden bereits vorab geladen, deshalb bleiben die Loader ausgelagert.
 
+Die Routen unter `/admin` und `/app` behalten ihren Loader stattdessen im Chunk ihrer Komponente, damit das Vorabladen des Codes einer Seite des Adminbereichs auch ihren Loader lädt ([Seiten des Admin- und Kundenbereichs laden in einem Durchgang](#workspace-pages-load-in-one-round)).
+
+## Seiten des Admin- und Kundenbereichs laden in einem Durchgang [#workspace-pages-load-in-one-round]
+
+`build.modulePreload` ist abgeschaltet ([Seiten laden zuerst CSS und Schriften](#pages-load-css-and-fonts-first)), also findet der Browser die Importe eines nachgeladenen Chunks erst, wenn er ihn parst. Eine Seite des Adminbereichs, die noch nichts geladen hatte, holte ihren Routen-Chunk und danach bis zu vier weitere Ebenen von Importen, bevor ihr Loader starten konnte, und dann noch den eigenen Chunk des Loaders, den `vite.config.ts` von der Komponente getrennt hielt. Auf einem Build von `bun run build:test` mit 40 ms Latenz pro Anfrage verbrachte ein Klick auf **Dashboard** 340 ms mit Skripten vor seiner ersten Serverfunktion, und die Seiten zeigten ihre Skeletons länger als nötig.
+
+- `useWorkspacePreload` (`src/hooks/use-workspace-preload.ts`), das das Layout des Adminbereichs mit `/admin` aufruft, lädt den Code der Root-Route und jeder Seite des Adminbereichs ohne Pfadparameter mit `router.loadRouteChunk` und ihre Texte mit `preloadNamespaces`, sobald der Besucher mit der Seite interagiert hat und der Browser untätig ist (`preloadAfterInteraction`, wie es [der Header](#the-headers-pages-load-before-a-click) tut). Es lädt keine Daten, also laufen weder Guard noch Loader noch Serverfunktion. Eine Seite mit Pfadparameter, etwa eine Bestellung, ein Benutzer oder ein Kurs, lädt weiterhin, wenn der Zeiger auf ihrem Link ruht.
+- `vite.config.ts` behält den Loader jeder Route unter `/admin` und `/app` im Chunk ihrer Komponente (`isWorkspaceRoute` in `src/lib/workspace-routes.ts`, über `splitBehavior`), sodass das Vorabladen des Codes einer Seite auch ihren Loader lädt und ein Klick seine Serverfunktionen sofort startet. Jede andere Route behält ihren Loader in einem eigenen Chunk.
+- Das Einstiegsskript ändert sich nicht. Die Seiten des Adminbereichs ohne Pfadparameter bringen etwa 330 KiB JavaScript mit gzip mit, die der Browser eines Admins einmal nach der ersten Bewegung des Zeigers lädt und bis zum nächsten Deploy behält.
+- `modulePreload` nur für die Routen des Admin- und Kundenbereichs wieder einzuschalten, mit einem `resolveDependencies`, das nur ihre Chunks nennt, wurde gemessen und verworfen: Vite schreibt die Abhängigkeitsliste jedes nachgeladenen Imports in das Einstiegsskript, das auf jeder Seite, auch den öffentlichen, um 27 KB wuchs, 8,2 KB mit gzip.
+
+`listUserSessions` las die Session nach `authorized` noch zweimal: Der Endpunkt `listUserSessions` von Better Auth liest sie erneut, und seit #639 liest der Hook für die Zwei-Faktor-Pflicht des Teams auf `/api/auth/admin` sie noch einmal, also wartete die Sitzungskarte im Profil eines Benutzers auf vier D1-Abfragen nacheinander. Jetzt liest es die Tabelle `session` nach `authorized`, das `session: ["list"]` und die Zwei-Faktor-Pflicht des Teams selbst prüft: zwei Abfragen ([Sitzungen](/docs/features/sessions)).
+
+Gemessen auf Builds von `bun run build:test` von vor und nach der Änderung, ausgeliefert von `bun run start:test`, in Chromium mit 1440 mal 900 Pixeln und 40 ms Latenz pro Anfrage; jede D1-Abfrage wurde 25 ms und jeder Aufruf von Polar 300 ms zurückgehalten, stellvertretend für die Produktion, wo ein D1-Roundtrip vom Edge in Warschau am 13. Dezember 2026 etwa 47 ms dauerte. Jeder Klick folgt auf das vollständige Laden einer benachbarten Seite des Adminbereichs, eine Bewegung des Zeigers und einen untätigen Browser, und der Zeiger ruht nicht auf dem Link. Jede Zelle ist der Median aus 3 verschränkten Runden, vom Drücken bis zum Frame, in dem der Router die Seite gerendert hat; `/admin/analytics` und `/admin/products` rendern sofort und streamen ihre Zahlen aus Polar, und die Seite einer Bestellung wartet weiterhin auf Polar:
+
+| Klick                     | Vorher | Nachher |
+| ------------------------- | ------ | ------- |
+| `/admin`                  | 608 ms | 310 ms  |
+| `/admin/analytics`        | 230 ms | 31 ms   |
+| `/admin/products`         | 222 ms | 31 ms   |
+| `/admin/orders`           | 236 ms | 110 ms  |
+| `/admin/orders/<orderId>` | 476 ms | 409 ms  |
+| `/admin/courses`          | 248 ms | 118 ms  |
+| `/admin/users/all`        | 249 ms | 120 ms  |
+| `/admin/users/<userId>`   | 319 ms | 207 ms  |
+| `/admin/settings`         | 373 ms | 168 ms  |
+
+`e2e/specs/admin-navigation.spec.ts` bewegt den Zeiger im Adminbereich, wartet, bis der Browser untätig ist, und prüft, dass ein Klick auf **Bestellungen** kein Skript lädt. `use-workspace-preload.component.test.tsx` prüft, was der Hook lädt und dass er vor einer Interaktion oder nach dem Verlassen des Adminbereichs nichts lädt, und `list-user-sessions.test.ts`, dass die Sitzungen ohne ihre Tokens aus der Tabelle kommen.
+
 ## Guards verwenden die zwischengespeicherte Session [#guards-reuse-the-cached-session]
 
 TanStack Router führt das `beforeLoad` eines Layouts bei jeder Navigation darunter aus und startet die Loader erst, wenn es fertig ist. `requireSignedIn` und `requireAdmin` lasen `getCurrentSessionQuery` bisher mit `staleTime: 0`, also wartete jeder Klick in `/app` und `/admin`, auch zurück auf eine schon geöffnete Seite, auf eine Session-Anfrage, bevor die eigenen Anfragen der Seite beginnen konnten. Auf saasyland.com dauerte diese Anfrage 60 bis 70 ms von jedem 190 bis 300 ms langen Klick in der Admin-Seitenleiste.

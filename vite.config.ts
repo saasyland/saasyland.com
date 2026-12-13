@@ -7,6 +7,7 @@ import { fumadocsVitePlugins } from "./src/integrations/fumadocs/fumadocs.vite.t
 import { polarVitePlugins } from "./src/integrations/polar/polar.vite.ts"
 import { zodVitePlugins } from "./src/integrations/zod/zod.vite.ts"
 import { shouldPrerender } from "./src/lib/prerender.ts"
+import { isWorkspaceRoute } from "./src/lib/workspace-routes.ts"
 
 const projectRoot = import.meta.dirname
 
@@ -85,7 +86,14 @@ export const VITE_PLUGINS: readonly VitePlugins[] = [
           importProtection: { client: { specifiers: SERVER_ONLY_PACKAGES } },
           prerender: { autoStaticPathsDiscovery: true, crawlLinks: true, enabled: true, filter: shouldPrerender },
           router: {
-            codeSplittingOptions: { defaultBehavior: [["component"], ["loader"], ["errorComponent"], ["notFoundComponent"]] },
+            codeSplittingOptions: {
+              splitBehavior: ({ routeId }) => {
+                if (isWorkspaceRoute(routeId)) {
+                  return [["loader", "component"], ["errorComponent"], ["notFoundComponent"]]
+                }
+                return [["component"], ["loader"], ["errorComponent"], ["notFoundComponent"]]
+              },
+            },
             routeFileIgnorePattern: "__test__",
           },
         }),

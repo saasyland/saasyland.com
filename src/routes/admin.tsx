@@ -6,6 +6,8 @@ import { requireAdmin } from "~/src/integrations/better-auth/auth.routes"
 import { preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
+import { useWorkspacePreload } from "~/src/hooks/use-workspace-preload"
+
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "~/src/presentation/components/shadcn/sidebar"
 
 import { AdminBreadcrumbs } from "~/src/presentation/components/custom/admin/admin-breadcrumbs"
@@ -15,32 +17,38 @@ import { AdminSidebar } from "~/src/presentation/components/custom/admin/admin-s
 import { Background } from "~/src/presentation/components/custom/background"
 import { WithdrawalLink } from "~/src/presentation/components/custom/withdrawal-link"
 
-const AdminLayout = (): JSX.Element => (
-  <SidebarProvider className="h-svh overflow-hidden">
-    <AdminSidebar />
+import { ROUTES } from "~/src/routes"
 
-    <SidebarInset className="relative min-h-0 overflow-hidden">
-      <Background className="z-[-1]" glow={false} />
-      <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-background/80 px-3 backdrop-blur-xl md:px-5">
-        <div className="flex min-w-0 items-center gap-2">
-          <SidebarTrigger className="-ml-1 text-muted-foreground" />
-          <span aria-hidden className="hidden h-4 w-px bg-border sm:block" />
-          <AdminBreadcrumbs />
+const AdminLayout = (): JSX.Element => {
+  useWorkspacePreload(ROUTES.ADMIN.INDEX)
+
+  return (
+    <SidebarProvider className="h-svh overflow-hidden">
+      <AdminSidebar />
+
+      <SidebarInset className="relative min-h-0 overflow-hidden">
+        <Background className="z-[-1]" glow={false} />
+        <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-background/80 px-3 backdrop-blur-xl md:px-5">
+          <div className="flex min-w-0 items-center gap-2">
+            <SidebarTrigger className="-ml-1 text-muted-foreground" />
+            <span aria-hidden className="hidden h-4 w-px bg-border sm:block" />
+            <AdminBreadcrumbs />
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <AdminCommandPalette />
+          </div>
+        </header>
+        <div
+          className="custom-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pt-5 pb-6 md:px-6 md:pt-7 md:pb-8"
+          data-page-scroller
+        >
+          <Outlet />
+          <WithdrawalLink className="mt-auto pt-10" />
         </div>
-        <div className="flex shrink-0 items-center gap-2">
-          <AdminCommandPalette />
-        </div>
-      </header>
-      <div
-        className="custom-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pt-5 pb-6 md:px-6 md:pt-7 md:pb-8"
-        data-page-scroller
-      >
-        <Outlet />
-        <WithdrawalLink className="mt-auto pt-10" />
-      </div>
-    </SidebarInset>
-  </SidebarProvider>
-)
+      </SidebarInset>
+    </SidebarProvider>
+  )
+}
 
 const NAMESPACES = [
   "auth.dates",

@@ -19,7 +19,7 @@ Jede Sitzung speichert außerdem `country`, ein zusätzliches Feld von Better Au
 | `listUserSessions`                        | `session: ["list"]`              | `UserSessions` |
 | `revokeUserSession`, `revokeUserSessions` | `session: ["revoke"]`            | `UserSessions` |
 
-`getActiveSessions` liefert die nicht abgelaufenen Sitzungen des aktuellen Benutzers, die neuesten zuerst, und lässt die Sitzungen von Identitätswechseln weg. `listUserSessions` liefert die nicht abgelaufenen Sitzungen eines anderen Benutzers aus `listUserSessions` von Better Auth, die neuesten zuerst und ohne ihre Tokens, die Sitzungen von Identitätswechseln eingeschlossen. `revokeUserSession` nimmt eine Sitzungs-ID entgegen und sucht ihr Token auf dem Server heraus, sodass kein Token den Browser erreicht.
+`getActiveSessions` liefert die nicht abgelaufenen Sitzungen des aktuellen Benutzers, die neuesten zuerst, und lässt die Sitzungen von Identitätswechseln weg. `listUserSessions` liest die nicht abgelaufenen Sitzungen eines anderen Benutzers aus der Tabelle `session`, die neuesten zuerst und ohne ihre Tokens, die Sitzungen von Identitätswechseln eingeschlossen; es ruft `listUserSessions` von Better Auth nicht mehr auf, das die Sitzung des Aufrufers nach `authorized` noch zweimal las ([Performance](/docs/conventions/performance#workspace-pages-load-in-one-round)). `revokeUserSession` nimmt eine Sitzungs-ID entgegen und sucht ihr Token auf dem Server heraus, sodass kein Token den Browser erreicht.
 
 ## Benutzeroberfläche
 

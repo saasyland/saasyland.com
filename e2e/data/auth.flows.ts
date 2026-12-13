@@ -697,11 +697,15 @@ export const AUTH_FLOWS = [
     feature: FLOW_FEATURE.ADMIN_USERS,
     id: "admin-instant-navigation",
     outcome:
-      "An admin opens a console page they hovered, or one they opened before, without waiting for the server: while the cached session is fresh the click needs no session check and no server function",
+      "An admin opens a console page they hovered, or one they opened before, without waiting for the server: while the cached session is fresh the click needs no session check and no server function, and once the console is idle after the first movement of the pointer a click on any console page loads no script",
     status: FLOW_STATUS.COVERED,
     tests: [
       { spec: "admin-navigation.spec.ts", title: "an admin opens every console page again without a request, so returning to a page waits for nothing" },
       { spec: "admin-navigation.spec.ts", title: "hovering a console entry loads its page, so the click opens it while every server function is held" },
+      {
+        spec: "admin-navigation.spec.ts",
+        title: "a pointer that moves on the console loads the code and messages of its pages once it is idle, so a click on one loads no script",
+      },
     ],
   },
   {

@@ -1,10 +1,12 @@
 import type { PluginOption } from "vite-plus"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import * as zod from "zod"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
 import { shouldPrerender } from "~/src/lib/prerender"
 
+import { ROUTES } from "~/src/routes"
 import viteConfig, { VITE_PLUGINS } from "~/vite.config"
 
 const cloudflare = vi.hoisted(() => vi.fn(() => [{ name: "cloudflare" }]))
@@ -15,6 +17,12 @@ vi.mock(import("@tanstack/react-start/plugin/vite"), () => ({ tanstackStart }))
 vi.mock("@tailwindcss/vite", () => ({ default: () => [{ name: "tailwindcss" }] }))
 vi.mock("@vitejs/plugin-react", () => ({ default: () => [{ name: "react" }] }))
 vi.mock(import("fumadocs-mdx/vite"), () => ({ fumadocsMdx: () => [{ name: "fumadocs-mdx" }] }))
+
+const splitBehaviorSchema = zod.custom<(params: { readonly routeId: string }) => unknown>((value) => typeof value === "function")
+
+const codeSplittingSchema = zod.object({ codeSplittingOptions: zod.object({ splitBehavior: splitBehaviorSchema }) })
+
+const splitOptionsSchema = zod.tuple([zod.object({ router: codeSplittingSchema })])
 
 const namesOf = async (option: PluginOption): Promise<string[]> => {
   const plugin = await option
@@ -96,13 +104,29 @@ describe("the Vite plugins", () => {
 
     await loadedPlugins(ENVIRONMENT.PRODUCTION)
 
+    const anyFunction: unknown = expect.any(Function)
+
     expect(tanstackStart).toHaveBeenLastCalledWith({
       importProtection: { client: { specifiers: [/^drizzle-orm(?:\/|$)/u] } },
       prerender: { autoStaticPathsDiscovery: true, crawlLinks: true, enabled: true, filter: shouldPrerender },
       router: {
-        codeSplittingOptions: { defaultBehavior: [["component"], ["loader"], ["errorComponent"], ["notFoundComponent"]] },
+        codeSplittingOptions: { splitBehavior: anyFunction },
         routeFileIgnorePattern: "__test__",
       },
     })
+  })
+
+  it.each([
+    { groupings: [["loader", "component"], ["errorComponent"], ["notFoundComponent"]], routeId: `${ROUTES.ADMIN.ORDERS}/` },
+    { groupings: [["loader", "component"], ["errorComponent"], ["notFoundComponent"]], routeId: ROUTES.APP.BILLING },
+    { groupings: [["component"], ["loader"], ["errorComponent"], ["notFoundComponent"]], routeId: "/_site/_marketing/courses/" },
+  ])("keeps the loader of $routeId with its component only inside the workspaces", async ({ groupings, routeId }) => {
+    vi.stubEnv("VITEST", "false")
+
+    await loadedPlugins(ENVIRONMENT.PRODUCTION)
+
+    const [options] = splitOptionsSchema.parse(tanstackStart.mock.lastCall)
+    const { splitBehavior } = options.router.codeSplittingOptions
+    expect(splitBehavior({ routeId })).toStrictEqual(groupings)
   })
 })

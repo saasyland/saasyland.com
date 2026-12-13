@@ -1,9 +1,12 @@
-import type { Locator, Page } from "@playwright/test"
+import type { Locator, Page, Request } from "@playwright/test"
 
 import coursesNavigation from "../../messages/en-US/navigation.courses.json" with { type: "json" }
+import paymentsNavigation from "../../messages/en-US/navigation.payments.json" with { type: "json" }
 import adminCourses from "../../messages/en-US/pages.admin.courses.json" with { type: "json" }
+import adminOrders from "../../messages/en-US/pages.admin.orders.json" with { type: "json" }
 import adminSidebar from "../../messages/en-US/pages.admin.sidebar.json" with { type: "json" }
 import { LOCAL_SERVER_ORIGIN } from "../../src/data/local-server"
+import { BUILD_FILES_PATH_PREFIX } from "../../src/data/static-files"
 import { SESSION_EXPIRED_CODE } from "../../src/integrations/better-auth/auth.errors"
 import { ROUTES } from "../../src/routes"
 import { TEST_ACCOUNTS, TEST_PASSWORD } from "../data/accounts"
@@ -43,6 +46,55 @@ const serverFunctionRequests = (page: Page): string[] => {
     if (request.url().includes("/_serverFn/")) requests.push(request.url())
   })
   return requests
+}
+
+const scriptRequests = (page: Page): string[] => {
+  const requests: string[] = []
+  page.on("request", (request) => {
+    if (request.resourceType() === "script") requests.push(request.url())
+  })
+  return requests
+}
+
+const ORDERS_CHUNK = `${BUILD_FILES_PATH_PREFIX}admin.orders.index-`
+const QUIET_MS = 500
+
+const trackRequests = (page: Page): (() => boolean) => {
+  const pending = new Set<Request>()
+  let lastActivity = Date.now()
+  page.on("request", (request) => {
+    pending.add(request)
+    lastActivity = Date.now()
+  })
+  const settle = (request: Request): void => {
+    pending.delete(request)
+    lastActivity = Date.now()
+  }
+  page.on("requestfinished", settle)
+  page.on("requestfailed", settle)
+  return () => pending.size === 0 && Date.now() - lastActivity > QUIET_MS
+}
+
+const POINTER_STOPS = [
+  { x: 1, y: 1 },
+  { x: 2, y: 2 },
+] as const
+
+const PRELOAD_START_POLL_MS = 2000
+
+const preloadConsole = async (page: Page): Promise<void> => {
+  const isQuiet = trackRequests(page)
+  let preloading = false
+  page.on("request", (request) => {
+    if (request.url().includes(ORDERS_CHUNK)) preloading = true
+  })
+  await expect(async () => {
+    for (const { x, y } of POINTER_STOPS) {
+      await page.mouse.move(x, y)
+    }
+    await expect.poll(() => preloading, { timeout: PRELOAD_START_POLL_MS }).toBe(true)
+  }).toPass()
+  await expect.poll(isQuiet).toBe(true)
 }
 
 const holdServerFunctions = async (page: Page): Promise<() => void> => {
@@ -99,6 +151,21 @@ test("hovering a console entry loads its page, so the click opens it while every
 
   await expect(page.getByRole("heading", { level: 1, name: adminCourses.title })).toBeVisible()
   release()
+})
+
+test("a pointer that moves on the console loads the code and messages of its pages once it is idle, so a click on one loads no script", async ({
+  appPage,
+  baseURL,
+  page,
+}) => {
+  const sidebar = await openConsole(page, appPage, baseURL)
+  await preloadConsole(page)
+  const scripts = scriptRequests(page)
+
+  await sidebar.getByRole("link", { exact: true, name: paymentsNavigation.admin.orders }).click()
+
+  await expect(page.getByRole("heading", { level: 1, name: adminOrders.title })).toBeVisible()
+  expect(scripts).toEqual([])
 })
 
 test("an admin whose session ended elsewhere is sent to sign-in by the first server function that refuses it", async ({ appPage, baseURL, page }) => {

@@ -19,7 +19,7 @@ Each session also stores `country`, a Better Auth additional field that the `ses
 | `listUserSessions`                        | `session: ["list"]`          | `UserSessions` |
 | `revokeUserSession`, `revokeUserSessions` | `session: ["revoke"]`        | `UserSessions` |
 
-`getActiveSessions` returns the current user's unexpired sessions, newest first, and leaves out impersonation sessions. `listUserSessions` returns another user's unexpired sessions from Better Auth's `listUserSessions`, newest first and without their tokens, impersonation sessions included. `revokeUserSession` takes a session ID and looks its token up on the server, so no token reaches the browser.
+`getActiveSessions` returns the current user's unexpired sessions, newest first, and leaves out impersonation sessions. `listUserSessions` reads another user's unexpired sessions from the `session` table, newest first and without their tokens, impersonation sessions included; it no longer calls Better Auth's `listUserSessions`, which read the caller's session twice more after `authorized` had read it ([Performance](/docs/conventions/performance#workspace-pages-load-in-one-round)). `revokeUserSession` takes a session ID and looks its token up on the server, so no token reaches the browser.
 
 ## UI
 

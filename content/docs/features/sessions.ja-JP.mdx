@@ -19,7 +19,7 @@ metaDescription: "ログインした国を記録する D1 上の Better Auth の
 | `listUserSessions`                        | `session: ["list"]`                | `UserSessions` |
 | `revokeUserSession`、`revokeUserSessions` | `session: ["revoke"]`              | `UserSessions` |
 
-`getActiveSessions` は現在のユーザーの有効期限内のセッションを新しい順に返し、代理ログインのセッションは除外します。`listUserSessions` は Better Auth の `listUserSessions` を使って、別のユーザーの有効期限内のセッションを新しい順に、トークンを除いて返します。代理ログインのセッションも含まれます。`revokeUserSession` はセッション ID を受け取り、サーバー側でそのトークンを調べるため、トークンがブラウザーに届くことはありません。
+`getActiveSessions` は現在のユーザーの有効期限内のセッションを新しい順に返し、代理ログインのセッションは除外します。`listUserSessions` は `session` テーブルから別のユーザーの有効期限内のセッションを新しい順に、トークンを除いて読み取ります。代理ログインのセッションも含まれます。`authorized` が読んだ呼び出し元のセッションをさらに 2 回読んでいた Better Auth の `listUserSessions` は、もう呼び出しません（[パフォーマンス](/docs/conventions/performance#workspace-pages-load-in-one-round)）。`revokeUserSession` はセッション ID を受け取り、サーバー側でそのトークンを調べるため、トークンがブラウザーに届くことはありません。
 
 ## UI
 

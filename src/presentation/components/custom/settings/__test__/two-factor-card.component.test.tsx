@@ -55,7 +55,7 @@ vi.mock(import("~/src/modules/two-factor/use-cases/verify-totp"), () => ({
 }))
 
 const labels = authSecurityMessages.twoFactor
-const CODE_LABEL = `Enter the code the app shows (${String(TWO_FACTOR_CODE_LENGTH)}\u00A0digits)`
+const CODE_LABEL = `Enter the code the app shows (${String(TWO_FACTOR_CODE_LENGTH)} digits)`
 const PASSWORD = "SecretPass1!"
 const CODE = "123456"
 const SETUP_KEY = "TESTSECRET"

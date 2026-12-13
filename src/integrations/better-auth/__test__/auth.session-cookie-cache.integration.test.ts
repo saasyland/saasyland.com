@@ -1,0 +1,39 @@
+import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+
+import { browserRequest, signUpSignedIn } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
+import { SESSION_COOKIE_CACHE_SECONDS } from "~/src/integrations/better-auth/auth.constants"
+import { auth } from "~/src/integrations/better-auth/auth.server"
+import { getRequestSession } from "~/src/integrations/better-auth/auth.session"
+import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
+
+import { session } from "~/src/modules/session/session.schema"
+
+import { MILLISECONDS_PER_SECOND } from "~/src/lib/duration"
+
+import { ROUTES } from "~/src/routes"
+
+const requestWith = (headers: Headers): Request => browserRequest(ROUTES.APP.INDEX, { headers })
+
+afterEach(() => {
+  vi.useRealTimers()
+  vi.restoreAllMocks()
+})
+
+describe("session cookie cache", () => {
+  it("reads a signed-in request's session from its signed cookie, without session storage", async () => {
+    const { headers, userId } = await signUpSignedIn()
+    const context = await auth.$context
+    const findSession = vi.spyOn(context.internalAdapter, "findSession")
+
+    await expect(getRequestSession(requestWith(headers))).resolves.toMatchObject({ user: { id: userId } })
+    expect(findSession).not.toHaveBeenCalled()
+  })
+
+  it(`reads session storage again once the cookie is ${String(SESSION_COOKIE_CACHE_SECONDS)} seconds old, so a revoked session ends then`, async () => {
+    const { headers } = await signUpSignedIn()
+    await db.delete(session)
+    vi.useFakeTimers({ now: Date.now() + (SESSION_COOKIE_CACHE_SECONDS + 1) * MILLISECONDS_PER_SECOND, toFake: ["Date"] })
+
+    await expect(getRequestSession(requestWith(headers))).resolves.toBeNull()
+  })
+})

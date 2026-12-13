@@ -39,7 +39,7 @@ describe("current session query", () => {
     const { token: _token, ...clientSession } = session.session
 
     await expect(executeQuery(getCurrentSessionQuery)).resolves.toStrictEqual({ session: clientSession, user: session.user })
-    expect(getSession).toHaveBeenCalledExactlyOnceWith({ headers: request.headers, query: { disableCookieCache: true } })
+    expect(getSession).toHaveBeenCalledExactlyOnceWith({ headers: request.headers })
   })
 
   it("returns null for a signed-out visitor", async () => {
@@ -72,7 +72,7 @@ describe("request session lookup", () => {
     pending.resolve(session)
     await expect(first).resolves.toEqual(session)
     await expect(getRequestSession(request)).resolves.toEqual(session)
-    expect(getSession).toHaveBeenCalledExactlyOnceWith({ headers: request.headers, query: { disableCookieCache: true } })
+    expect(getSession).toHaveBeenCalledExactlyOnceWith({ headers: request.headers })
   })
 
   it("also reuses a signed-out result within the request", async () => {

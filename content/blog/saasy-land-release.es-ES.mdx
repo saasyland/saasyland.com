@@ -6,7 +6,7 @@ metaDescription: "SaaSy Land: kit SaaS cuya CLI escribe código estándar en tu 
 excerpt: "Las piezas que todo SaaS vuelve a construir, de la autenticación al sitio de marketing, con una batería de pruebas y un umbral de cobertura que ya las vigilan. Esto es lo que funciona hoy, lo que está en camino y cómo comprobar cada cifra antes de pagar."
 author: piotr-borowiecki
 date: 2026-08-15
-updated: 2026-12-09
+updated: 2026-12-12
 image: /images/blog/saasy-land-release.webp
 imageAlt: "Cuadrados grises y blancos alineados sobre una línea base cian en una cuadrícula fina."
 tags:
@@ -141,7 +141,7 @@ Muchos kits de inicio incluyen autenticación y facturación. Estas son las part
 
 Cuando salió la versión en TanStack Start, la cifra de cobertura era un argumento de calidad. Desde entonces se ha convertido en un argumento de productividad, porque una gran parte del código que se añade a las bases de código SaaS ya la escribe un agente.
 
-En la [encuesta para desarrolladores de Stack Overflow de 2025](https://survey.stackoverflow.co/2025/ai), el 84 % de los desarrolladores dijo usar o tener previsto usar herramientas de IA, mientras que la frustración más citada, mencionada por el 66 %, eran los resultados de IA «casi correctos, pero no del todo». En la [encuesta de 2026](https://survey.stackoverflow.co/2026/ai), el 48 % dijo confiar en la IA cuando puede validar fácilmente sus respuestas. Un umbral que bloquea la integración es la respuesta más barata que existe a ambas cosas: un agente no puede añadir comportamiento sin añadir una prueba, y cualquier cosa que rompa aparece en la pull request y no ante un cliente.
+En la [encuesta para desarrolladores de Stack Overflow de 2025](https://survey.stackoverflow.co/2025/ai), el 84 % de los desarrolladores dijo usar o tener previsto usar herramientas de IA, mientras que la frustración más citada, mencionada por el 66 %, eran los resultados de IA «casi correctos, pero no del todo». En la [encuesta de 2026](https://survey.stackoverflow.co/2026/ai), el 48 % dijo confiar en la IA cuando puede validar fácilmente sus respuestas. Un umbral que bloquea la integración es la respuesta más barata que existe a ambas cosas: un agente no puede añadir código que ninguna prueba ejecute, y un fallo que una prueba comprueba aparece en la pull request y no ante un cliente.
 
 Lo explicamos con detalle en [por qué tu repositorio decide la calidad del trabajo de un agente](/blog/ai-coding-agents-repository-readiness) y en [cómo elegir un stack para agentes de programación con IA](/blog/choosing-a-saas-stack-for-ai-coding-agents). En resumen: este repositorio entra en la franja «Preparado para agentes» de nuestra propia tabla de puntuación, por construcción y no a base de esfuerzo.
 
@@ -163,7 +163,7 @@ Todo esto, salvo el diseñador de páginas, está hoy en el repositorio de este 
 
 No compras código: recuperas tu tiempo.
 
-A <RepositoryFact name="illustrativeHourlyRate" unit="currency" /> la hora, <TierPrice tier="core" /> son menos de <TierPriceInHours tier="core" /> de tu tiempo. El trabajo que sustituye no son <TierPriceInHours tier="core" />. Es autenticación con dos factores y OAuth, una capa de datos tipada, correo transaccional, una consola de administración, un catálogo en <RepositoryFact name="languages" /> idiomas, un sitio de marketing y una batería de pruebas que demuestra que todo sigue funcionando tras el siguiente cambio.
+A <RepositoryFact name="illustrativeHourlyRate" unit="currency" /> la hora, <TierPrice tier="core" /> son menos de <TierPriceInHours tier="core" /> de tu tiempo. El trabajo que sustituye no son <TierPriceInHours tier="core" />. Es autenticación con dos factores y OAuth, una capa de datos tipada, correo transaccional, una consola de administración, un catálogo en <RepositoryFact name="languages" /> idiomas, un sitio de marketing y una batería de pruebas que vuelve a comprobarlo todo tras el siguiente cambio.
 
 | Paquete      | Precio                                    | Para                                                          | Incluye                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | ------------ | ----------------------------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

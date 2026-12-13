@@ -6,7 +6,7 @@ metaDescription: "14 vérifications avant d’acheter un boilerplate SaaS : sta
 excerpt: "Un boilerplate SaaS est une décision avec laquelle vous vivez pendant des années, et la plupart des comparatifs s’arrêtent à la liste des fonctionnalités. Cette liste de contrôle couvre ce qu’il faut vérifier vous-même avant de payer : si vous pouvez lire le code, s’il correspond à votre stack, ce qui est livré aujourd’hui, si ses tests passent, comment il gère la connexion et les webhooks de paiement, comment les mises à jour vous parviennent, ce que compte la licence et ce que coûterait un départ, avec une grille d’évaluation à copier."
 author: piotr-borowiecki
 date: 2026-12-04
-updated: 2026-12-09
+updated: 2026-12-12
 image: /images/blog/how-to-choose-a-saas-boilerplate.webp
 imageAlt: "Six rangées, chacune faite d’une case suivie d’une ligne de carrés gris ; quatre cases sont blanches, la dernière est cyan et encadrée, et une rangée se compose d’une case et d’une ligne de contours barrés."
 tags:
@@ -60,7 +60,7 @@ faq:
   - question: Les boilerplates SaaS fonctionnent-ils bien avec les agents de codage IA ?
     answer: >-
       Certains bien mieux que d’autres. Cherchez un AGENTS.md ou un fichier d’instructions
-      équivalent, des conventions cohérentes, des types stricts et des tests qui échouent quand une
+      équivalent, des conventions cohérentes et des tests qui échouent quand une
       modification casse quelque chose, car un agent vérifie son travail avec les mêmes commandes que
       vous. Un kit sans tests ne donne à un agent rien sur quoi se vérifier.
   - question: Quels sont les signaux d’alerte d’un boilerplate SaaS ?
@@ -227,7 +227,7 @@ Deux kits au même prix peuvent coûter des sommes très différentes, car les l
 
 ## 11. Les agents et les nouveaux venus peuvent y travailler
 
-En 2026, la prochaine personne à modifier votre base de code sera probablement un agent de codage, et ce qui aide un agent aide un nouveau développeur : des conventions écrites, une seule façon de faire chaque chose, des types stricts et des commandes qui vous disent si une modification est correcte. Un kit qui a trois patterns pour la même tâche en recevra un quatrième de l’agent.
+En 2026, la prochaine personne à modifier votre base de code sera probablement un agent de codage, et ce qui aide un agent aide un nouveau développeur : des conventions écrites, une seule façon de faire chaque chose et des commandes qui vous disent si une modification est correcte. Les types stricts aident toujours le développeur à lire le code, mais une [étude de novembre 2026](https://evilmartians.com/chronicles/type-errors-cost-our-coding-agents-under-one-percent-of-their-time) a constaté qu’ils ne font pas résoudre plus de tâches à un agent. Un kit qui a trois patterns pour la même tâche en recevra un quatrième de l’agent.
 
 **Comment vérifier.** Cherchez un `AGENTS.md` ou un fichier d’instructions équivalent, une page de conventions, et une cohérence entre deux fonctionnalités de même nature : sont-elles dans le même type de dossier, construites de la même façon ? Demandez à un agent d’ajouter une petite fonctionnalité dans votre clone d’essai et voyez si les vérifications attrapent ses erreurs.
 
@@ -336,6 +336,7 @@ Lisez le code source de l’application de référence, puis choisissez vos opti
 
 - Stripe : [Recevoir les événements Stripe dans votre point de terminaison de webhook](https://docs.stripe.com/webhooks), y compris les événements en double, l’ordre des événements et les renvois automatiques, lu le 4 décembre 2026
 - Le format agents.md : [agents.md](https://agents.md)
+- Les types et les agents de codage : Evil Martians, [Type errors cost our coding agents under 1% of their time](https://evilmartians.com/chronicles/type-errors-cost-our-coding-agents-under-one-percent-of-their-time), 24 novembre 2026, lu le 12 décembre 2026
 - Les prix, les licences et les modèles de mise à jour des autres kits : notre [comparatif des kits de démarrage TanStack Start](/blog/best-tanstack-start-saas-starter-kits), vérifié le 17 novembre 2026, et nos comparatifs de [ShipFast](/blog/shipfast-alternative-for-engineers), [MakerKit](/blog/makerkit-alternative-for-engineers), [supastarter](/blog/supastarter-alternative) et [Open SaaS](/blog/saasy-land-vs-open-saas), chacun avec ses propres sources et sa date
 - SaaSy Land : les pages [Documentation de la CLI](/docs/cli), [Notes de version](/docs/cli/releases), [Licence](/licence), [Conditions de remboursement](/refunds), [Paiements](/docs/features/payments) et [Organisations](/docs/features/organizations), la [feuille de route](/docs/project/roadmap), et `src/modules/order/use-cases/record-order.ts` dans [le dépôt public](https://github.com/saasyland/saasyland.com)
 

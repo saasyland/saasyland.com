@@ -6,7 +6,7 @@ metaDescription: "Popularny nie znaczy już przyjazny agentom. Test z czterech p
 excerpt: "Standardowa rada brzmi: wybieraj popularne narzędzia, bo agenci widzieli ich więcej. W 2026 roku ta rada częściowo się odwróciła, a dowód dostarcza sam Next.js."
 author: piotr-borowiecki
 date: 2026-08-15
-updated: 2026-11-22
+updated: 2026-12-12
 image: /images/blog/choosing-a-saas-stack-for-ai-coding-agents.webp
 imageAlt: "Poziome paski różnej długości odmierzone przy linijce; najdłuższy jest wyróżniony na turkusowo."
 tags:
@@ -20,7 +20,9 @@ faq:
       TypeScript w całej aplikacji, z typowaną warstwą bazy danych, walidacją schematem na każdej
       zewnętrznej granicy, uwierzytelnianiem w Twoim repozytorium i jednym poleceniem, które sprawdza
       typy, uruchamia linter i testy. Konkretne biblioteki znaczą dużo mniej niż to, czy ich błędne
-      użycie kończy się błędem kompilacji. Zanim przyjmiesz kandydata, oceń go pod kątem ograniczeń,
+      użycie nie przejdzie kontroli, którą uruchamia agent. Nie oczekuj, że same typy podniosą odsetek
+      sukcesów agenta: w badaniu z listopada 2026 roku języki typowane i dynamiczne rozwiązały mniej
+      więcej tyle samo zadań agentów. Zanim przyjmiesz kandydata, oceń go pod kątem ograniczeń,
       jednoznaczności, weryfikowalności i aktualności.
   - question: Czy popularny framework pomaga agentom AI?
     answer: >-
@@ -33,8 +35,10 @@ faq:
       Bo odtwarza z pamięci wersję, na której go wytrenowano. Badanie siedmiu modeli i ośmiu
       popularnych bibliotek Pythona zmierzyło odsetek użycia przestarzałych API na poziomie od 25% do
       38% i powiązało go z przestarzałymi wywołaniami w danych treningowych oraz z tym, że podczas
-      generowania model nie wie, że te API są przestarzałe. Najtańszą korektą jest tu sprawdzanie
-      typów i dlatego problem przetrwa właśnie na granicach bez typów.
+      generowania model nie wie, że te API są przestarzałe. Sprawdzanie typów tanio wyłapie usunięte
+      API, jeśli się uruchomi, więc wskaż je w AGENTS.md: w badaniu z listopada 2026 roku agenci
+      pozostawieni sami sobie uruchomili tsc tylko w 19 ze 195 przebiegów w TypeScripcie. Problem
+      przetrwa właśnie na granicach bez typów.
   - question: Czy pozwolić agentowi AI wybierać zależności?
     answer: >-
       Nie bez sprawdzenia, czy każdy pakiet istnieje. Pięć czołowych modeli z 2026 roku zmyśliło od
@@ -106,7 +110,7 @@ Ten artykuł jest o tym problemie i o tym, co z nim zrobić. To nie lista zakup�
 
 </Callout>
 
-_Ostatnia aktualizacja: 22 listopada 2026 r. Ten tekst uzupełnia artykuł o tym, [dlaczego o jakości pracy agenta decyduje Twoje repozytorium](/blog/ai-coding-agents-repository-readiness); jeśli go jeszcze nie znasz, warto zacząć od niego._
+_Ostatnia aktualizacja: 12 grudnia 2026 r. Ten tekst uzupełnia artykuł o tym, [dlaczego o jakości pracy agenta decyduje Twoje repozytorium](/blog/ai-coding-agents-repository-readiness); jeśli go jeszcze nie znasz, warto zacząć od niego._
 
 ## Co stack naprawdę robi dla agenta AI?
 
@@ -192,9 +196,11 @@ Poniżej stack, na którym działa ta strona, oceniony uczciwie, także tam, gdz
 
 **Wynik: 8/8.** Od tego wyboru zależy cała reszta listy.
 
-Tryb ścisły to minimum, a nie cel. Dla agentów liczą się ustawienia, które zwykle się wyłącza: zakaz niejawnego `any`, sprawdzanie dostępu po indeksie, zakaz asercji non-null. Każda z tych flag zamienia całą klasę pewnych siebie, ale błędnych wyników agenta z niespodzianki w trakcie działania w czerwone podkreślenie, które agent widzi, zanim skończy swoją turę.
+Tryb ścisły to minimum, a nie cel. Dla agentów liczą się ustawienia, które zwykle się wyłącza: zakaz niejawnego `any`, sprawdzanie dostępu po indeksie, zakaz asercji non-null. Każda z tych flag zamienia całą klasę pewnych siebie, ale błędnych wyników agenta z niespodzianki w trakcie działania w błąd typów, który agent zobaczy tylko wtedy, gdy kontrola uruchamia się w jego pętli.
 
 Wersja znaczy mniej niż ustawienia. Świeży TypeScript skonfigurowany luźno jest gorszy do pracy z agentami niż starszy skonfigurowany ściśle.
+
+Nie czytaj tego jako obietnicy, że dzięki typom agent częściej odniesie sukces. W [badaniu z listopada 2026 roku](https://evilmartians.com/chronicles/type-errors-cost-our-coding-agents-under-one-percent-of-their-time) Evil Martians ustaliło, że języki typowane i dynamiczne rozwiązywały tak samo około 65% zadań z benchmarków, że TypeScript nie wypadał lepiej od JavaScriptu, gdy każde zadanie przypisano według plików, które zmienia jego poprawka, i że agenci uruchomili `tsc` tylko w 19 ze 195 przebiegów w TypeScripcie. Ścisłe ustawienia dają węższą granicę i kod, któremu recenzent może zaufać na pierwszy rzut oka. Wskaż sprawdzanie typów w `AGENTS.md` i w jednym poleceniu weryfikującym, bo inaczej agent może go nigdy nie zobaczyć.
 
 ### Środowisko uruchomieniowe i framework: Cloudflare Workers, TanStack Start, React
 
@@ -317,7 +323,7 @@ Każde twierdzenie poniżej odpowiada poleceniu w publicznym repozytorium strony
 | i18n                      | use-intl, kontrola kompletności tłumaczeń blokuje scalenie |   7   | `bun run check:i18n`                                                                                                                                                   |
 | Testy                     | Vitest, Playwright                                         |   8   | Pliki testów: <RepositoryFact name="testFiles" />, zestawy Playwright: <RepositoryFact name="e2eSpecs" />, próg pokrycia: <RepositoryFact name="coverageThreshold" />% |
 
-Próg pokrycia <RepositoryFact name="coverageThreshold" />%, który blokuje scalenie, sprawia, że resztę można bezpiecznie powierzyć agentowi. Agent może pisać tak szybko, jak chce; nic, co zepsuje, nie trafi do gałęzi main, a o problemie dowiesz się przy pull requeście, a nie od klienta.
+Próg pokrycia <RepositoryFact name="coverageThreshold" />%, który blokuje scalenie, sprawia, że resztę można bezpieczniej powierzyć agentowi. Agent może pisać tak szybko, jak chce: kod, którego nie uruchamia żaden test, nie trafi do gałęzi main, a błąd, który sprawdza test, wyjdzie na jaw przy pull requeście, a nie u klienta. Pokrycie nie powie Ci, czy testy sprawdzają właściwe rzeczy; od tego są przegląd kodu i testy mutacyjne.
 
 **Dla kogo to nie jest.** Jeśli chcesz czegoś darmowego do nauki, sklonuj szablon i baw się dobrze. Jeśli wolisz, żeby uwierzytelnianie prowadził hostowany dostawca, który rozlicza Cię za każdego aktywnego użytkownika w miesiącu, kup jego usługę. To oferta dla tych, którzy przy pięćdziesięciu tysiącach użytkowników chcą wciąż zachować swoje marże.
 
@@ -338,6 +344,7 @@ Próg pokrycia <RepositoryFact name="coverageThreshold" />%, który blokuje scal
 - [LLMs Meet Library Evolution: Evaluating Deprecated API Usage in LLM-based Code Completion](https://arxiv.org/abs/2406.09834)
 - [The Range Shrinks, the Threat Remains: Re-evaluating LLM Package Hallucinations on the 2026 Frontier-Model Cohort](https://arxiv.org/abs/2605.17062)
 - [The Hallucinated Package Attack: Slopsquatting Explained](https://www.mend.io/blog/the-hallucinated-package-attack-slopsquatting/)
+- [Type errors cost our coding agents under 1% of their time](https://evilmartians.com/chronicles/type-errors-cost-our-coding-agents-under-one-percent-of-their-time)
 - [Otwarta specyfikacja AGENTS.md](https://agents.md/)
 
 _Autor: Piotr J. Borowiecki, twórca SaaSy Land. Zacytowane na początku ostrzeżenie Next.js pokazuje, czym grozi nieaktualna wiedza o frameworku. To repozytorium używa dziś TanStack Start i Cloudflare Workers; ten stack opisują jego instrukcje w katalogu głównym i przypięte umiejętności._

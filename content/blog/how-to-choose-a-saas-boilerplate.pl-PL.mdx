@@ -6,7 +6,7 @@ metaDescription: "Czternaście kontroli przed zakupem szablonu SaaS: stack, co d
 excerpt: "Szablon SaaS to decyzja, z którą żyjesz latami, a większość porównań kończy się na liście funkcji. Ta lista kontrolna mówi, co sprawdzić samodzielnie, zanim zapłacisz: czy możesz przeczytać kod, czy pasuje do Twojego stacku, co działa już dziś, czy jego testy przechodzą, jak obsługuje logowanie i webhooki płatności, jak docierają do Ciebie aktualizacje, co liczy licencja i ile kosztowałoby odejście. Na końcu jest karta oceny do skopiowania."
 author: piotr-borowiecki
 date: 2026-12-04
-updated: 2026-12-09
+updated: 2026-12-12
 image: /images/blog/how-to-choose-a-saas-boilerplate.webp
 imageAlt: "Sześć rzędów, w każdym pole, a za nim linia szarych kwadratów; cztery pola są białe, ostatnie jest turkusowe i obramowane, a jeden rząd to pole i linia przekreślonych konturów."
 tags:
@@ -57,7 +57,7 @@ faq:
   - question: Czy szablony SaaS dobrze współpracują z agentami AI?
     answer: >-
       Niektóre dużo lepiej niż inne. Szukaj pliku AGENTS.md albo podobnego pliku z instrukcjami,
-      spójnych konwencji, ścisłych typów i testów, które kończą się błędem, gdy zmiana coś psuje, bo
+      spójnych konwencji i testów, które kończą się błędem, gdy zmiana coś psuje, bo
       agent sprawdza swoją pracę tymi samymi poleceniami co Ty. Zestaw bez testów nie daje agentowi
       niczego, względem czego mógłby się sprawdzić.
   - question: Jakie sygnały ostrzegawcze widać w szablonie SaaS?
@@ -224,7 +224,7 @@ Dwa zestawy w tej samej cenie mogą kosztować zupełnie różne kwoty, bo licen
 
 ## 11. Agenci AI i nowe osoby potrafią w nim pracować
 
-W 2026 roku kolejną osobą, która zmieni Twoją bazę kodu, będzie najpewniej agent AI do programowania, a to, co pomaga agentowi, pomaga też nowemu programiście: spisane konwencje, jeden sposób na każdą rzecz, ścisłe typy i polecenia, które mówią, czy zmiana jest poprawna. Zestaw z trzema wzorcami na to samo zadanie dostanie od agenta czwarty.
+W 2026 roku kolejną osobą, która zmieni Twoją bazę kodu, będzie najpewniej agent AI do programowania, a to, co pomaga agentowi, pomaga też nowemu programiście: spisane konwencje, jeden sposób na każdą rzecz i polecenia, które mówią, czy zmiana jest poprawna. Ścisłe typy nadal pomagają programiście czytać kod, ale [badanie z listopada 2026 roku](https://evilmartians.com/chronicles/type-errors-cost-our-coding-agents-under-one-percent-of-their-time) wykazało, że nie sprawiają, by agent rozwiązywał więcej zadań. Zestaw z trzema wzorcami na to samo zadanie dostanie od agenta czwarty.
 
 **Jak sprawdzić.** Poszukaj pliku `AGENTS.md` albo podobnego pliku z instrukcjami, strony z konwencjami i spójności między dwiema funkcjami tego samego rodzaju: czy są w takich samych folderach i zbudowane w ten sam sposób? Poproś agenta o dodanie małej funkcji w próbnym klonie i zobacz, czy kontrole wyłapią jego błędy.
 
@@ -333,6 +333,7 @@ Przeczytaj kod źródłowy aplikacji wzorcowej, a potem wybierz opcje w [konfigu
 
 - Stripe: [Receive Stripe events in your webhook endpoint](https://docs.stripe.com/webhooks), łącznie ze zduplikowanymi zdarzeniami, kolejnością zdarzeń i automatycznymi ponowieniami, stan na 4 grudnia 2026 roku
 - Format agents.md: [agents.md](https://agents.md)
+- Typy a agenci AI: Evil Martians, [Type errors cost our coding agents under 1% of their time](https://evilmartians.com/chronicles/type-errors-cost-our-coding-agents-under-one-percent-of-their-time), 24 listopada 2026, przeczytane 12 grudnia 2026
 - Ceny, licencje i modele aktualizacji innych zestawów: nasze [porównanie zestawów startowych na TanStack Start](/blog/best-tanstack-start-saas-starter-kits), sprawdzone 17 listopada 2026 roku, oraz nasze porównania z [ShipFast](/blog/shipfast-alternative-for-engineers), [MakerKit](/blog/makerkit-alternative-for-engineers), [supastarterem](/blog/supastarter-alternative) i [Open SaaS](/blog/saasy-land-vs-open-saas), każde z własnymi źródłami i datą
 - SaaSy Land: strony [dokumentacja CLI](/docs/cli), [informacje o wydaniach](/docs/cli/releases), [licencja](/licence), [zasady zwrotów](/refunds), [płatności](/docs/features/payments) i [organizacje](/docs/features/organizations), [plan rozwoju](/docs/project/roadmap) oraz plik `src/modules/order/use-cases/record-order.ts` w [publicznym repozytorium](https://github.com/saasyland/saasyland.com)
 

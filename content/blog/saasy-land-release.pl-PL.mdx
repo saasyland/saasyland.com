@@ -6,7 +6,7 @@ metaDescription: "SaaSy Land: zestaw startowy SaaS, którego CLI pisze zwykły k
 excerpt: "To, co każdy SaaS buduje od nowa, od uwierzytelniania po stronę marketingową, a do tego zestaw testów i próg pokrycia, które już tego pilnują. Oto, co działa dziś, co jest w przygotowaniu i jak sprawdzić każdą liczbę, zanim zapłacisz."
 author: piotr-borowiecki
 date: 2026-08-15
-updated: 2026-12-09
+updated: 2026-12-12
 image: /images/blog/saasy-land-release.webp
 imageAlt: "Szare i białe kwadraty ustawione wzdłuż turkusowej linii bazowej na drobnej siatce."
 tags:
@@ -140,7 +140,7 @@ Wiele zestawów startowych ma uwierzytelnianie i płatności. To są elementy, k
 
 Gdy ukazała się wersja na TanStack Start, wynik pokrycia był argumentem za jakością. Od tego czasu stał się argumentem za przepustowością, bo dużą część kodu, który trafia dziś do baz kodu aplikacji SaaS, pisze agent.
 
-W [ankiecie Stack Overflow Developer Survey 2025](https://survey.stackoverflow.co/2025/ai) 84% programistów zadeklarowało, że używa narzędzi AI albo planuje ich używać, a najczęściej wskazywaną frustracją, wymienioną przez 66%, były wyniki AI, które są „prawie dobre, ale nie do końca”. W [ankiecie z 2026 roku](https://survey.stackoverflow.co/2026/ai) 48% stwierdziło, że ufa AI, gdy może łatwo zweryfikować jej odpowiedzi. Próg, który blokuje scalenie, to najtańsza dostępna odpowiedź na oba problemy: agent nie doda zachowania bez dodania testu, a wszystko, co zepsuje, wychodzi na jaw w pull requeście, a nie u klienta.
+W [ankiecie Stack Overflow Developer Survey 2025](https://survey.stackoverflow.co/2025/ai) 84% programistów zadeklarowało, że używa narzędzi AI albo planuje ich używać, a najczęściej wskazywaną frustracją, wymienioną przez 66%, były wyniki AI, które są „prawie dobre, ale nie do końca”. W [ankiecie z 2026 roku](https://survey.stackoverflow.co/2026/ai) 48% stwierdziło, że ufa AI, gdy może łatwo zweryfikować jej odpowiedzi. Próg, który blokuje scalenie, to najtańsza dostępna odpowiedź na oba problemy: agent nie doda kodu, którego nie uruchamia żaden test, a błąd, który sprawdza test, wychodzi na jaw w pull requeście, a nie u klienta.
 
 Szerzej pisaliśmy o tym w tekstach o tym, [dlaczego o jakości pracy agenta decyduje Twoje repozytorium](/blog/ai-coding-agents-repository-readiness) i [jak wybrać stack dla agentów AI](/blog/choosing-a-saas-stack-for-ai-coding-agents). W skrócie: to repozytorium mieści się w przedziale „gotowe na agentów” naszej własnej karty oceny gotowości, z założenia, a nie dzięki wysiłkowi.
 
@@ -162,7 +162,7 @@ Wszystko to, poza kreatorem stron, jest już dziś w repozytorium tej strony. Do
 
 Nie kupujesz kodu. Kupujesz czas.
 
-Przy stawce <RepositoryFact name="illustrativeHourlyRate" unit="currency" /> za godzinę <TierPrice tier="core" /> to mniej niż <TierPriceInHours tier="core" /> Twojej pracy. Praca, którą to zastępuje, to nie <TierPriceInHours tier="core" />. To logowanie z uwierzytelnianiem dwuskładnikowym i OAuth, typowana warstwa danych, e-maile transakcyjne, panel administracyjny, katalog komunikatów w <RepositoryFact name="languages" /> językach, strona marketingowa i zestaw testów, który dowodzi, że to wszystko nadal działa po kolejnej zmianie.
+Przy stawce <RepositoryFact name="illustrativeHourlyRate" unit="currency" /> za godzinę <TierPrice tier="core" /> to mniej niż <TierPriceInHours tier="core" /> Twojej pracy. Praca, którą to zastępuje, to nie <TierPriceInHours tier="core" />. To logowanie z uwierzytelnianiem dwuskładnikowym i OAuth, typowana warstwa danych, e-maile transakcyjne, panel administracyjny, katalog komunikatów w <RepositoryFact name="languages" /> językach, strona marketingowa i zestaw testów, który po kolejnej zmianie sprawdza to wszystko od nowa.
 
 | Pakiet       | Cena                                      | Dla kogo                                                           | Co zawiera                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | ------------ | ----------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

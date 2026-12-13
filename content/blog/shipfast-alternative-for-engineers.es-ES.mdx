@@ -6,7 +6,7 @@ metaDescription: "Alternativas a ShipFast comparadas por precio, stack, pruebas 
 excerpt: ShipFast es honesto sobre lo que te ahorra. Veintidós horas, desglosadas en su página de inicio. La cifra que nadie publica es lo que gastas entre el lanzamiento y la segunda cohorte de clientes de pago, y ahí es donde de verdad se juzga un boilerplate.
 author: piotr-borowiecki
 date: 2026-08-15
-updated: 2026-12-09
+updated: 2026-12-12
 image: /images/blog/shipfast-alternative-for-engineers.webp
 imageAlt: "Una barra blanca corta al principio de una pista larga y graduada: el tiempo que ahorra un boilerplate frente al año que viene después."
 tags:
@@ -131,7 +131,7 @@ En Postgres esas flechas son restricciones. La base de datos se niega a dejar hu
 
 En un almacén de documentos, cada una de esas flechas se convierte en código de aplicación. El join es un segundo viaje de ida y vuelta. La garantía de integridad es una convención. Nada de esto es un problema en la hora 22, cuando tienes cuatro documentos y un usuario. Es el tipo de problema que llega sin hacer ruido en la hora <RepositoryFact name="headStartHours" />, cuando una incidencia de soporte dice que a una organización cancelada se le sigue cobrando y tardas dos días en averiguar por qué.
 
-Hay un matiz más, propio de esta década. Los agentes de programación escriben código relacional mucho mejor que código para documentos, porque el esquema es el tipo: un constructor de consultas tipado sobre un esquema de Postgres declarado convierte una columna incorrecta en un error de compilación. Explicamos el mecanismo en [cómo elegir un stack SaaS para agentes de programación con IA](/blog/choosing-a-saas-stack-for-ai-coding-agents), y aquí se aplica con toda su fuerza. La forma incorrecta en un almacén de documentos compila, se despliega y funciona bien en la demo.
+Hay un matiz más, propio de esta década. En el código relacional, el esquema es el tipo: un constructor de consultas tipado sobre un esquema de Postgres declarado convierte una columna incorrecta en un error de compilación, la escriba quien la escriba. Eso no hace que un agente de programación resuelva más tareas, y un [estudio de noviembre de 2026](https://evilmartians.com/chronicles/type-errors-cost-our-coding-agents-under-one-percent-of-their-time) sobre lenguajes tipados y dinámicos no encontró ese efecto, pero sí lleva una clase de errores del agente de la pantalla de un cliente a la comprobación de tipos. Explicamos el mecanismo en [cómo elegir un stack SaaS para agentes de programación con IA](/blog/choosing-a-saas-stack-for-ai-coding-agents), y aquí se aplica con toda su fuerza. La forma incorrecta en un almacén de documentos compila, se despliega y funciona bien en la demo.
 
 ### 2. NextAuth, y lo que pasa con el tercer puesto
 
@@ -285,7 +285,7 @@ La [documentación](/docs) es pública, y cada cifra sobre esta base de código 
 </Card>
 
 <Card title="Cómo elegir un stack SaaS para agentes de programación de IA" href="/blog/choosing-a-saas-stack-for-ai-coding-agents">
-  Por qué con una capa relacional tipada los agentes dan mejores resultados que con un almacén de documentos.
+  Un test de cuatro preguntas para cualquier dependencia, aplicado capa por capa a este stack.
 </Card>
 
 <Card title="Repositorios preparados para agentes de programación con IA" href="/blog/ai-coding-agents-repository-readiness">
@@ -306,5 +306,6 @@ La [documentación](/docs) es pública, y cada cifra sobre esta base de código 
 - [Precios de Supastarter](https://supastarter.dev/pricing), [precios de MakerKit](https://makerkit.dev/pricing), [precios de TurboStarter](https://www.turbostarter.dev/pricing), [Open SaaS](https://opensaas.sh/), [Better-T-Stack](https://github.com/AmanVarshney01/create-better-t-stack) y [precios de Stacknaut](https://stacknaut.com/pricing), para los precios, las licencias y los stacks de las alternativas
 - [Documentación de SaaSy Land](/docs), para la configuración, la lista de módulos y el umbral de pruebas
 - Los archivos `tsconfig.json` y `vite.config.ts` de este repositorio, para los flags del compilador y las reglas de lint citados más arriba
+- [Evil Martians, «Type errors cost our coding agents under 1% of their time»](https://evilmartians.com/chronicles/type-errors-cost-our-coding-agents-under-one-percent-of-their-time), 24 de noviembre de 2026, sobre los lenguajes tipados y dinámicos en benchmarks de agentes
 
 _Escrito por Piotr J. Borowiecki, que desarrolla SaaSy Land. Las cifras de ShipFast y de las alternativas se tomaron de sus páginas públicas el 4 de diciembre de 2026 y pueden haber cambiado desde entonces; los enlaces anteriores llevan a la fuente y no a una captura de pantalla._

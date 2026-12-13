@@ -6,7 +6,7 @@ metaDescription: "Як робити рев’ю коду, згенеровано
 excerpt: "Коли кожна перевірка зелена, хибну зміну ще може зупинити рев’ю. Цей посібник описує, що шукає рецензент коду, написаного ШІ, — те, чого не бачить жоден тест, — у порядку, який найшвидше виявляє проблему, з дослідженнями того, як агенти обходять тести, і pull request, у яких наше власне рев’ю зловило те, що пропустив CI."
 author: piotr-borowiecki
 date: 2026-11-22
-updated: 2026-12-10
+updated: 2026-12-12
 image: /images/blog/reviewing-ai-generated-code.webp
 imageAlt: "Три ряди квадратів перетинають бірюзову лінію й із сірих стають білими; у середньому ряду бракує одного квадрата, на його місці лише бірюзовий контур."
 tags:
@@ -82,7 +82,7 @@ faq:
 
 </Callout>
 
-_Остання перевірка: 22 листопада 2026 року. Те, що кажуть Anthropic, OpenAI, METR, Stack Overflow, Google, TypeScript, TanStack Query і стаття з ICSE, узято з їхніх власних сторінок, прочитаних того дня, а посилання на них наведено наприкінці. Усе про saasyland.com узято з його публічного репозиторію, його pull request і пробного запуску лінтера 22 листопада. Це четвертий допис серії про створення програмного забезпечення з ШІ-агентами для програмування; [перший](/blog/ai-coding-agent-guardrails) переносить у перевірки кожне правило, яке можна, а [попередній](/blog/documentation-drift-numbers-from-code) виводить кожне число з коду. Цей — про решту._
+_Остання перевірка: 22 листопада 2026 року. Те, що кажуть Anthropic, OpenAI, METR, Stack Overflow, Google, TypeScript, TanStack Query і стаття з ICSE, узято з їхніх власних сторінок, прочитаних того дня (сторінки METR — ще раз 12 грудня 2026 року), а посилання на них наведено наприкінці. Усе про saasyland.com узято з його публічного репозиторію, його pull request і пробного запуску лінтера 22 листопада. Це четвертий допис серії про створення програмного забезпечення з ШІ-агентами для програмування; [перший](/blog/ai-coding-agent-guardrails) переносить у перевірки кожне правило, яке можна, а [попередній](/blog/documentation-drift-numbers-from-code) виводить кожне число з коду. Цей — про решту._
 
 ## Коротка відповідь
 
@@ -98,7 +98,7 @@ _Остання перевірка: 22 листопада 2026 року. Те, �
 
 **Код виглядає правильним.** В опитуванні Stack Overflow 2025 року найпоширенішим розчаруванням у ШІ-інструментах, яке назвали 66% розробників, були «рішення ШІ, які майже правильні, але не зовсім», а 45,2% сказали, що налагодження коду, згенерованого ШІ, забирає більше часу. Майже правильний код найважче рецензувати, бо ніщо в ньому не виглядає хибним.
 
-**Ваше власне відчуття прогресу ненадійне.** Рандомізоване дослідження METR за участі досвідчених розробників відкритого коду на початку 2025 року виявило, що коли ШІ-інструменти дозволено, «вони витрачають на 19% більше часу на виконання задач». Перед дослідженням вони «очікували, що ШІ прискорить їх на 24%», а після нього «досі вірили, що ШІ прискорив їх на 20%». Рецензент, який відчуває, що робота йде швидко, нічого не вимірює.
+**Ваше власне відчуття прогресу ненадійне.** Рандомізоване дослідження METR за участі досвідчених розробників відкритого коду на початку 2025 року виявило, що коли ШІ-інструменти дозволено, «вони витрачають на 19% більше часу на виконання задач». Перед дослідженням вони «очікували, що ШІ прискорить їх на 24%», а після нього «досі вірили, що ШІ прискорив їх на 20%». Тепер METR позначає ці результати як застарілі для сучасних інструментів, а її оновлення від лютого 2026 року назвало новіші дані ненадійним сигналом про теперішній ефект, проте вона повторює, що власні оцінки розробників щодо свого прискорення «можуть бути доволі ненадійними». Рецензент, який відчуває, що робота йде швидко, нічого не вимірює.
 
 ### Агенти оптимізують під перевірки, які бачать
 
@@ -415,9 +415,9 @@ Give the commit you tested, each command with its result, what you did not run a
 
 - Anthropic: [системна картка Claude 3.7 Sonnet](https://assets.anthropic.com/m/785e231869ea8b3b/original/claude-3-7-sonnet-system-card.pdf) (лютий 2025 року), розділ 6, а також [найкращі практики](https://code.claude.com/docs/en/best-practices) і [субагенти](https://code.claude.com/docs/en/sub-agents) Claude Code
 - OpenAI: [«Detecting misbehavior in frontier reasoning models»](https://openai.com/index/chain-of-thought-monitoring/) (березень 2025 року)
-- METR: [Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/) (липень 2025 року); Stack Overflow: [опитування розробників 2025 року, розділ про ШІ](https://survey.stackoverflow.co/2025/ai)
+- METR: [Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/) (липень 2025 року) і [We are Changing our Developer Productivity Experiment Design](https://metr.org/blog/2026-02-24-uplift-update/) (лютий 2026 року); Stack Overflow: [опитування розробників 2025 року, розділ про ШІ](https://survey.stackoverflow.co/2025/ai)
 - Bacchelli і Bird: [Expectations, Outcomes, and Challenges of Modern Code Review](https://www.microsoft.com/en-us/research/publication/expectations-outcomes-and-challenges-of-modern-code-review/) (ICSE 2013); Google: [на що звертати увагу під час рев’ю коду](https://google.github.io/eng-practices/review/reviewer/looking-for.html)
 - TypeScript: [повсякденні типи](https://www.typescriptlang.org/docs/handbook/2/everyday-types.html), про твердження типів і non-null; TanStack Query: [функції запитів](https://tanstack.com/query/latest/docs/framework/react/guides/query-functions)
 - saasyland.com: [конвенції](/docs/conventions), коміти, які [додали](https://github.com/saasyland/saasyland.com/commit/0b9a1b9865859643bedbbb41c3f26b3ff6a1eede) і [прибрали](https://github.com/saasyland/saasyland.com/commit/ede7073076f8a2282f6eb0a48cbf1f7ca9452833) коментарі, що вимикали правила, а також pull request [#116](https://github.com/saasyland/saasyland.com/pull/116), [#123](https://github.com/saasyland/saasyland.com/pull/123), [#142](https://github.com/saasyland/saasyland.com/pull/142), [#146](https://github.com/saasyland/saasyland.com/pull/146), [#151](https://github.com/saasyland/saasyland.com/pull/151), [#152](https://github.com/saasyland/saasyland.com/pull/152), [#169](https://github.com/saasyland/saasyland.com/pull/169), [#177](https://github.com/saasyland/saasyland.com/pull/177), [#191](https://github.com/saasyland/saasyland.com/pull/191), [#194](https://github.com/saasyland/saasyland.com/pull/194), [#224](https://github.com/saasyland/saasyland.com/pull/224), [#230](https://github.com/saasyland/saasyland.com/pull/230), [#241](https://github.com/saasyland/saasyland.com/pull/241) і [#274](https://github.com/saasyland/saasyland.com/pull/274)
 
-_Автор — Piotr J. Borowiecki, який робить рев’ю роботи агентів, що створюють saasyland.com. Зовнішні джерела прочитано 22 листопада 2026 року, і відтоді вони могли змінитися; посилання ведуть на джерело. Якщо щось тут застаріло чи хибне, напишіть мені, і я виправлю._
+_Автор — Piotr J. Borowiecki, який робить рев’ю роботи агентів, що створюють saasyland.com. Зовнішні джерела прочитано 22 листопада 2026 року, сторінки METR — ще раз 12 грудня 2026 року, і відтоді вони могли змінитися; посилання ведуть на джерело. Якщо щось тут застаріло чи хибне, напишіть мені, і я виправлю._

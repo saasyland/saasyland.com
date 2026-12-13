@@ -6,7 +6,7 @@ metaDescription: "ShipFast alternatives compared on price, stack, tests and team
 excerpt: "ShipFast is honest about what it saves you. Twenty-two hours, itemised on the homepage. The number nobody publishes is what you spend between launch and the second paying cohort, and that is where a boilerplate is actually judged."
 author: piotr-borowiecki
 date: 2026-08-15
-updated: 2026-12-09
+updated: 2026-12-12
 image: /images/blog/shipfast-alternative-for-engineers.webp
 imageAlt: "A short white bar at the start of a long, marked-off track: the time a boilerplate saves against the year that follows."
 tags:
@@ -186,7 +186,7 @@ In Postgres those arrows are constraints. The database refuses to orphan an invo
 
 In a document store, every one of those arrows becomes application code. The join is a second round trip. The integrity guarantee is a convention. None of this is a problem at hour 22, when you have four documents and one user. It is the kind of problem that arrives quietly at hour <RepositoryFact name="headStartHours" />, when a support ticket says a cancelled organization is still being billed and it takes two days to find out why.
 
-There is a further wrinkle specific to this decade. Coding agents write far better relational code than document code, because the schema is the type: a typed query builder over a declared Postgres schema makes an incorrect column a compile error. We wrote about the mechanism in [choosing a SaaS stack for AI coding agents](/blog/choosing-a-saas-stack-for-ai-coding-agents), and it applies with force here. The wrong shape in a document store compiles, deploys and demos correctly.
+There is a further wrinkle specific to this decade. In relational code the schema is the type: a typed query builder over a declared Postgres schema makes an incorrect column a compile error, whoever wrote it. That does not make a coding agent solve more tasks, and a [November 2026 study](https://evilmartians.com/chronicles/type-errors-cost-our-coding-agents-under-one-percent-of-their-time) of typed and dynamic languages found no such effect, but it moves one class of agent mistake from a customer's screen to the type check. We wrote about the mechanism in [choosing a SaaS stack for AI coding agents](/blog/choosing-a-saas-stack-for-ai-coding-agents), and it applies with force here. The wrong shape in a document store compiles, deploys and demos correctly.
 
 ### 2. NextAuth, and what happens at seat three
 
@@ -340,7 +340,7 @@ The [documentation](/docs) is public, and every count about this codebase is mea
 </Card>
 
 <Card title="Choosing a SaaS stack for AI coding agents" href="/blog/choosing-a-saas-stack-for-ai-coding-agents">
-  Why a typed relational layer produces better agent output than a document store.
+  A four-question test for any dependency, applied layer by layer to this stack.
 </Card>
 
 <Card title="Repository readiness for AI coding agents" href="/blog/ai-coding-agents-repository-readiness">
@@ -360,5 +360,6 @@ The [documentation](/docs) is public, and every count about this codebase is mea
 - [Supastarter pricing](https://supastarter.dev/pricing), [MakerKit pricing](https://makerkit.dev/pricing), [TurboStarter pricing](https://www.turbostarter.dev/pricing), [Open SaaS](https://opensaas.sh/), [Better-T-Stack](https://github.com/AmanVarshney01/create-better-t-stack) and [Stacknaut pricing](https://stacknaut.com/pricing), for the alternatives’ prices, licences and stacks
 - [SaaSy Land documentation](/docs), for the configuration, the module list and the test gate
 - This repository's `tsconfig.json` and `vite.config.ts`, for the compiler flags and lint rules quoted above
+- [Evil Martians, "Type errors cost our coding agents under 1% of their time"](https://evilmartians.com/chronicles/type-errors-cost-our-coding-agents-under-one-percent-of-their-time), 24 November 2026, for typed and dynamic languages in agent benchmarks
 
 _Written by Piotr J. Borowiecki, who builds SaaSy Land. Figures for ShipFast and the alternatives were read from their public pages on 4 December 2026 and may have changed since; the links above go to the source rather than to a screenshot._

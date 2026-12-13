@@ -6,7 +6,7 @@ metaDescription: "Alternatywy dla ShipFast: Supastarter, MakerKit, Open SaaS, Be
 excerpt: "ShipFast uczciwie mówi, ile czasu oszczędza. Dwadzieścia dwie godziny, rozpisane na stronie głównej. Nikt natomiast nie publikuje liczby godzin między premierą a drugą grupą płacących klientów, a właśnie tam naprawdę ocenia się szablon."
 author: piotr-borowiecki
 date: 2026-08-15
-updated: 2026-12-09
+updated: 2026-12-12
 image: /images/blog/shipfast-alternative-for-engineers.webp
 imageAlt: "Krótki biały pasek na początku długiej ścieżki z podziałką: czas, który oszczędza szablon, wobec roku, który przychodzi potem."
 tags:
@@ -190,7 +190,7 @@ W Postgresie te strzałki są ograniczeniami. Baza nie pozwoli osierocić faktur
 
 W bazie dokumentowej każda z tych strzałek staje się kodem aplikacji. Złączenie to druga podróż do bazy. Gwarancja integralności to konwencja. W godzinie 22, przy czterech dokumentach i jednym użytkowniku, nic z tego nie jest problemem. To problem, który przychodzi po cichu w godzinie <RepositoryFact name="headStartHours" />, gdy zgłoszenie do obsługi klienta mówi, że anulowana organizacja wciąż jest obciążana, a znalezienie przyczyny zajmuje dwa dni.
 
-Jest jeszcze jeden szczegół typowy dla obecnej dekady. Agenci AI piszą znacznie lepszy kod relacyjny niż dokumentowy, bo schemat jest typem: konstruktor zapytań z typami nad zadeklarowanym schematem Postgresa zamienia błędną kolumnę w błąd kompilacji. Opisaliśmy ten mechanizm we wpisie o [wyborze stacku SaaS dla agentów AI](/blog/choosing-a-saas-stack-for-ai-coding-agents), a tutaj sprawdza się on w całej rozciągłości. Zły kształt danych w bazie dokumentowej kompiluje się, wdraża i dobrze wypada na pokazie.
+Jest jeszcze jeden szczegół typowy dla obecnej dekady. W kodzie relacyjnym schemat jest typem: konstruktor zapytań z typami nad zadeklarowanym schematem Postgresa zamienia błędną kolumnę w błąd kompilacji, niezależnie od tego, kto ją napisał. Agent AI nie rozwiąże dzięki temu więcej zadań, a [badanie z listopada 2026 roku](https://evilmartians.com/chronicles/type-errors-cost-our-coding-agents-under-one-percent-of-their-time) porównujące języki typowane i dynamiczne nie znalazło takiego efektu, ale jedna klasa błędów agenta przenosi się z ekranu klienta do sprawdzania typów. Opisaliśmy ten mechanizm we wpisie o [wyborze stacku SaaS dla agentów AI](/blog/choosing-a-saas-stack-for-ai-coding-agents), a tutaj sprawdza się on w całej rozciągłości. Zły kształt danych w bazie dokumentowej kompiluje się, wdraża i dobrze wypada na pokazie.
 
 ### 2. NextAuth i to, co się dzieje przy trzecim stanowisku
 
@@ -344,7 +344,7 @@ Te ceny są na tyle blisko siebie, że nie one powinny decydować. Decydować po
 </Card>
 
 <Card title="Jak wybrać stack SaaS dla agentów AI" href="/blog/choosing-a-saas-stack-for-ai-coding-agents">
-  Dlaczego warstwa relacyjna z typami daje lepszy kod od agentów niż baza dokumentowa.
+  Test z czterech pytań dla każdej zależności, zastosowany warstwa po warstwie do tego stacku.
 </Card>
 
 <Card title="Repozytorium gotowe na agentów AI" href="/blog/ai-coding-agents-repository-readiness">
@@ -364,5 +364,6 @@ Te ceny są na tyle blisko siebie, że nie one powinny decydować. Decydować po
 - [Cennik Supastartera](https://supastarter.dev/pricing), [cennik MakerKit](https://makerkit.dev/pricing), [cennik TurboStartera](https://www.turbostarter.dev/pricing), [Open SaaS](https://opensaas.sh/), [Better-T-Stack](https://github.com/AmanVarshney01/create-better-t-stack) i [cennik Stacknauta](https://stacknaut.com/pricing) – ceny, licencje i stacki alternatyw
 - [Dokumentacja SaaSy Land](/docs) – konfiguracja, lista modułów i próg pokrycia
 - Pliki `tsconfig.json` i `vite.config.ts` w tym repozytorium – cytowane wyżej flagi kompilatora i reguły lintera
+- [Evil Martians, „Type errors cost our coding agents under 1% of their time”](https://evilmartians.com/chronicles/type-errors-cost-our-coding-agents-under-one-percent-of-their-time), 24 listopada 2026 – języki typowane i dynamiczne w benchmarkach agentów
 
 _Autor: Piotr J. Borowiecki, twórca SaaSy Land. Dane o ShipFast i alternatywach sprawdzono na ich publicznych stronach 4 grudnia 2026 roku i mogły się od tego czasu zmienić; linki powyżej prowadzą do źródła, a nie do zrzutu ekranu._

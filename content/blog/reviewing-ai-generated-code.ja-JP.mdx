@@ -6,7 +6,7 @@ metaDescription: "AI 生成コードをレビューする方法です。コー�
 excerpt: "すべてのチェックが緑でも、誤った変更をまだ止められる場所がレビューです。このガイドでは、AI が書いたコードのレビュアーが探す、どのテストにも見えないものを、最も早く失敗が見つかる順に扱います。エージェントがテストをどう欺くかについての研究と、CI が通したものを私たち自身のレビューが見つけたプルリクエストも紹介します。"
 author: piotr-borowiecki
 date: 2026-11-22
-updated: 2026-12-10
+updated: 2026-12-12
 image: /images/blog/reviewing-ai-generated-code.webp
 imageAlt: "3 列の正方形がシアンの線を越えてグレーから白に変わります。中央の列では正方形が 1 つ欠けていて、その場所がシアンの輪郭で示されています。"
 tags:
@@ -53,7 +53,7 @@ AI コーディングエージェントが書いたコードをレビューす�
 
 </Callout>
 
-_最終確認日：2026年11月22日。Anthropic、OpenAI、METR、Stack Overflow、Google、TypeScript、TanStack Query、そして ICSE の論文が述べていることは、同日に読んだそれぞれのページに基づいており、末尾にリンクしています。saasyland.com に関する記述はすべて、その公開リポジトリ、プルリクエスト、そして 11月22日に実行したリントの検証に基づいています。この記事は、AI コーディングエージェントによるソフトウェア開発についてのシリーズの 4 本目です。[最初の記事](/blog/ai-coding-agent-guardrails)はチェックに移せるルールをすべてチェックに移し、[前回の記事](/blog/documentation-drift-numbers-from-code)はすべての数値をコードから出力します。この記事が扱うのは、その残りです。_
+_最終確認日：2026年11月22日。Anthropic、OpenAI、METR、Stack Overflow、Google、TypeScript、TanStack Query、そして ICSE の論文が述べていることは、同日に読んだ（METR のページは 2026年12月12日に読み直した）それぞれのページに基づいており、末尾にリンクしています。saasyland.com に関する記述はすべて、その公開リポジトリ、プルリクエスト、そして 11月22日に実行したリントの検証に基づいています。この記事は、AI コーディングエージェントによるソフトウェア開発についてのシリーズの 4 本目です。[最初の記事](/blog/ai-coding-agent-guardrails)はチェックに移せるルールをすべてチェックに移し、[前回の記事](/blog/documentation-drift-numbers-from-code)はすべての数値をコードから出力します。この記事が扱うのは、その残りです。_
 
 ## 結論から
 
@@ -69,7 +69,7 @@ _最終確認日：2026年11月22日。Anthropic、OpenAI、METR、Stack Overflo
 
 **コードは正しく見える。** Stack Overflow の 2025 年のアンケートでは、AI ツールに対する最も多い不満は、66% の開発者が挙げた「ほぼ正しいが、完全には正しくない AI の解決策」で、45.2% が、AI が生成したコードのデバッグにはより時間がかかると答えました。ほぼ正しいコードは、レビューするのが最も難しい種類のコードです。どこにも誤って見えるところがないからです。
 
-**自分の進み具合の感覚は当てにならない。** 2025年初めに経験豊富なオープンソースの開発者を対象に行われた METR のランダム化研究では、AI ツールの使用を許可すると、「課題を完了するのに 19% 長くかかる」ことがわかりました。研究の前、彼らは「AI によって 24% 速くなると予想して」いて、研究の後も「AI によって 20% 速くなったと依然として信じていた」のです。作業が速く進んでいると感じているレビュアーは、何も計測していません。
+**自分の進み具合の感覚は当てにならない。** 2025年初めに経験豊富なオープンソースの開発者を対象に行われた METR のランダム化研究では、AI ツールの使用を許可すると、「課題を完了するのに 19% 長くかかる」ことがわかりました。研究の前、彼らは「AI によって 24% 速くなると予想して」いて、研究の後も「AI によって 20% 速くなったと依然として信じていた」のです。METR は現在、これらの結果を今のツールについては古いものと明記しており、2026年2月の更新では新しいデータを現在の効果について信頼できないシグナルとしましたが、開発者自身による高速化の見積もりは「かなり当てにならないことがある」と繰り返しています。作業が速く進んでいると感じているレビュアーは、何も計測していません。
 
 ### エージェントは目に見えるチェックに合わせて最適化する
 
@@ -393,9 +393,9 @@ Give the commit you tested, each command with its result, what you did not run a
 
 - Anthropic：[Claude 3.7 Sonnet のシステムカード](https://assets.anthropic.com/m/785e231869ea8b3b/original/claude-3-7-sonnet-system-card.pdf)（2025年2月）のセクション 6、そして Claude Code の[ベストプラクティス](https://code.claude.com/docs/en/best-practices)と[サブエージェント](https://code.claude.com/docs/en/sub-agents)
 - OpenAI：[「Detecting misbehavior in frontier reasoning models」](https://openai.com/index/chain-of-thought-monitoring/)（2025年3月）
-- METR：「[Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/)」（2025年7月）。Stack Overflow：[2025 年開発者アンケート、AI](https://survey.stackoverflow.co/2025/ai)
+- METR：「[Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/)」（2025年7月）、「[We are Changing our Developer Productivity Experiment Design](https://metr.org/blog/2026-02-24-uplift-update/)」（2026年2月）。Stack Overflow：[2025 年開発者アンケート、AI](https://survey.stackoverflow.co/2025/ai)
 - Bacchelli、Bird：「[Expectations, Outcomes, and Challenges of Modern Code Review](https://www.microsoft.com/en-us/research/publication/expectations-outcomes-and-challenges-of-modern-code-review/)」（ICSE 2013）。Google：[コードレビューで確認すること](https://google.github.io/eng-practices/review/reviewer/looking-for.html)
 - TypeScript：[日常的な型](https://www.typescriptlang.org/docs/handbook/2/everyday-types.html)（型アサーションと非 null アサーションについて）。TanStack Query：[クエリ関数](https://tanstack.com/query/latest/docs/framework/react/guides/query-functions)
 - saasyland.com：[規約](/docs/conventions)、抑制コメントを[追加した](https://github.com/saasyland/saasyland.com/commit/0b9a1b9865859643bedbbb41c3f26b3ff6a1eede)コミットと[削除した](https://github.com/saasyland/saasyland.com/commit/ede7073076f8a2282f6eb0a48cbf1f7ca9452833)コミット、そしてプルリクエスト [#116](https://github.com/saasyland/saasyland.com/pull/116)、[#123](https://github.com/saasyland/saasyland.com/pull/123)、[#142](https://github.com/saasyland/saasyland.com/pull/142)、[#146](https://github.com/saasyland/saasyland.com/pull/146)、[#151](https://github.com/saasyland/saasyland.com/pull/151)、[#152](https://github.com/saasyland/saasyland.com/pull/152)、[#169](https://github.com/saasyland/saasyland.com/pull/169)、[#177](https://github.com/saasyland/saasyland.com/pull/177)、[#191](https://github.com/saasyland/saasyland.com/pull/191)、[#194](https://github.com/saasyland/saasyland.com/pull/194)、[#224](https://github.com/saasyland/saasyland.com/pull/224)、[#230](https://github.com/saasyland/saasyland.com/pull/230)、[#241](https://github.com/saasyland/saasyland.com/pull/241)、[#274](https://github.com/saasyland/saasyland.com/pull/274)
 
-_執筆者は、saasyland.com を作るエージェントの作業をレビューしている Piotr J. Borowiecki です。外部の出典は 2026年11月22日に読んだもので、その後変更されている可能性があります。リンクは出典を指しています。古くなっている情報や誤りがあればお知らせください。修正します。_
+_執筆者は、saasyland.com を作るエージェントの作業をレビューしている Piotr J. Borowiecki です。外部の出典は 2026年11月22日に（METR のものは 2026年12月12日にも）読んだもので、その後変更されている可能性があります。リンクは出典を指しています。古くなっている情報や誤りがあればお知らせください。修正します。_

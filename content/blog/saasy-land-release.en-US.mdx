@@ -6,7 +6,7 @@ metaDescription: "SaaSy Land: a SaaS starter whose CLI writes plain code in the 
 excerpt: "The parts every SaaS rebuilds, from authentication to the marketing site, with a test suite and a coverage gate already enforcing them. Here is what works today, what is arriving, and how to check every number before you pay."
 author: piotr-borowiecki
 date: 2026-08-15
-updated: 2026-12-09
+updated: 2026-12-12
 image: /images/blog/saasy-land-release.webp
 imageAlt: "Grey and white squares lined up along a cyan baseline on a fine grid."
 tags:
@@ -190,7 +190,7 @@ Plenty of starters ship auth and billing. These are the parts that are hard to c
 
 When the TanStack Start version shipped, the coverage number was a quality argument. It has since become a throughput argument, because a large share of the code being added to SaaS codebases is now written by an agent.
 
-In the [2025 Stack Overflow Developer Survey](https://survey.stackoverflow.co/2025/ai), 84% of developers reported using or planning to use AI tools, while the most-cited frustration, named by 66%, was AI output that is "almost right, but not quite." In the [2026 survey](https://survey.stackoverflow.co/2026/ai), 48% said they trust AI when they can easily validate its answers. A threshold that blocks the merge is the cheapest available answer to both: an agent cannot add behaviour without adding a test, and anything it breaks surfaces at the pull request rather than at a customer.
+In the [2025 Stack Overflow Developer Survey](https://survey.stackoverflow.co/2025/ai), 84% of developers reported using or planning to use AI tools, while the most-cited frustration, named by 66%, was AI output that is "almost right, but not quite." In the [2026 survey](https://survey.stackoverflow.co/2026/ai), 48% said they trust AI when they can easily validate its answers. A threshold that blocks the merge is the cheapest available answer to both: an agent cannot add code that no test runs, and a break that a test asserts surfaces at the pull request rather than at a customer.
 
 We wrote this up at length in [why your repository decides agent output quality](/blog/ai-coding-agents-repository-readiness) and in [how to choose a stack for AI coding agents](/blog/choosing-a-saas-stack-for-ai-coding-agents). The short version is that this repository lands in the agent-ready band of our own readiness scorecard, by construction rather than by effort.
 
@@ -212,7 +212,7 @@ All of it except the page designer is in this site's repository today. Lifetime 
 
 You are not buying code. You are buying back the calendar.
 
-At <RepositoryFact name="illustrativeHourlyRate" unit="currency" /> an hour, <TierPrice tier="core" /> is less than <TierPriceInHours tier="core" /> of your time. The work it replaces is not <TierPriceInHours tier="core" />. It is authentication with two-factor and OAuth, a typed data layer, transactional email, an admin console, a catalog in <RepositoryFact name="languages" /> locales, a marketing site, and a test suite that proves all of it still works after the next change.
+At <RepositoryFact name="illustrativeHourlyRate" unit="currency" /> an hour, <TierPrice tier="core" /> is less than <TierPriceInHours tier="core" /> of your time. The work it replaces is not <TierPriceInHours tier="core" />. It is authentication with two-factor and OAuth, a typed data layer, transactional email, an admin console, a catalog in <RepositoryFact name="languages" /> locales, a marketing site, and a test suite that checks all of it again after the next change.
 
 | Tier         | Price                                  | For                                                       | Includes                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | ------------ | -------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

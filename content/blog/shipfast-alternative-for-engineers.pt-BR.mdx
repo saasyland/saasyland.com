@@ -6,7 +6,7 @@ metaDescription: "Alternativas ao ShipFast comparadas em preço, stack, testes e
 excerpt: O ShipFast é honesto sobre o que economiza para você. Vinte e duas horas, detalhadas na página inicial. O número que ninguém publica é o que você gasta entre o lançamento e a segunda leva de clientes pagantes, e é aí que um boilerplate é realmente julgado.
 author: piotr-borowiecki
 date: 2026-08-15
-updated: 2026-12-09
+updated: 2026-12-12
 image: /images/blog/shipfast-alternative-for-engineers.webp
 imageAlt: "Uma barra branca curta no início de uma pista longa e graduada: o tempo que um boilerplate economiza diante do ano que vem depois."
 tags:
@@ -131,7 +131,7 @@ No Postgres, essas setas são restrições. O banco de dados se recusa a deixar 
 
 Em um banco de documentos, cada uma dessas setas vira código da aplicação. O join é uma segunda ida ao banco. A garantia de integridade é uma convenção. Nada disso é problema na hora 22, quando você tem quatro documentos e um usuário. É o tipo de problema que chega em silêncio na hora <RepositoryFact name="headStartHours" />, quando um chamado de suporte diz que uma organização cancelada continua sendo cobrada e você leva dois dias para descobrir por quê.
 
-Há ainda uma complicação específica desta década. Agentes de programação escrevem código relacional muito melhor do que código para bancos de documentos, porque o schema é o tipo: um query builder tipado sobre um schema Postgres declarado transforma uma coluna incorreta em erro de compilação. Escrevemos sobre o mecanismo em [como escolher um stack SaaS para agentes de programação com IA](/blog/choosing-a-saas-stack-for-ai-coding-agents), e ele vale em cheio aqui. O formato errado em um banco de documentos compila, vai para produção e se sai bem na demonstração.
+Há ainda uma complicação específica desta década. No código relacional, o schema é o tipo: um query builder tipado sobre um schema Postgres declarado transforma uma coluna incorreta em erro de compilação, seja quem for que a escreveu. Isso não faz um agente de programação resolver mais tarefas, e um [estudo de novembro de 2026](https://evilmartians.com/chronicles/type-errors-cost-our-coding-agents-under-one-percent-of-their-time) sobre linguagens tipadas e dinâmicas não encontrou esse efeito, mas leva uma classe de erros do agente da tela de um cliente para a verificação de tipos. Escrevemos sobre o mecanismo em [como escolher um stack SaaS para agentes de programação com IA](/blog/choosing-a-saas-stack-for-ai-coding-agents), e ele vale em cheio aqui. O formato errado em um banco de documentos compila, vai para produção e se sai bem na demonstração.
 
 ### 2. NextAuth, e o que acontece no terceiro assento
 
@@ -285,7 +285,7 @@ A [documentação](/docs) é pública, e todos os números sobre esta base de c�
 </Card>
 
 <Card title={"Como escolher um stack SaaS para agentes de programação com IA"} href="/blog/choosing-a-saas-stack-for-ai-coding-agents">
-  Por que uma camada relacional tipada faz os agentes produzirem resultados melhores do que um banco de documentos.
+  Um teste de quatro perguntas para qualquer dependência, aplicado camada por camada a este stack.
 </Card>
 
 <Card title={"Prontidão do repositório para agentes de programação com IA"} href="/blog/ai-coding-agents-repository-readiness">
@@ -305,5 +305,6 @@ A [documentação](/docs) é pública, e todos os números sobre esta base de c�
 - [Preços do Supastarter](https://supastarter.dev/pricing), [preços do MakerKit](https://makerkit.dev/pricing), [preços do TurboStarter](https://www.turbostarter.dev/pricing), [Open SaaS](https://opensaas.sh/), [Better-T-Stack](https://github.com/AmanVarshney01/create-better-t-stack) e [preços do Stacknaut](https://stacknaut.com/pricing), para os preços, as licenças e os stacks das alternativas
 - [Documentação do SaaSy Land](/docs), para a configuração, a lista de módulos e o gate de testes
 - Os arquivos `tsconfig.json` e `vite.config.ts` deste repositório, para as flags do compilador e as regras de lint citadas acima
+- [Evil Martians, “Type errors cost our coding agents under 1% of their time”](https://evilmartians.com/chronicles/type-errors-cost-our-coding-agents-under-one-percent-of-their-time), 24 de novembro de 2026, sobre linguagens tipadas e dinâmicas em benchmarks de agentes
 
 _Escrito por Piotr J. Borowiecki, que constrói o SaaSy Land. Os números do ShipFast e das alternativas foram lidos das páginas públicas em 4 de dezembro de 2026 e podem ter mudado desde então; os links acima levam à fonte, e não a uma captura de tela._

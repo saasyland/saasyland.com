@@ -1,0 +1,18 @@
+{
+  "metadata": {
+    "title": "Turn on two-factor authentication",
+    "description": "The admin console of {appName} opens once two-factor authentication is on."
+  },
+  "title": "Turn on two-factor authentication",
+  "description": "With your role you can change the site and see customer data, so the admin console opens only for accounts that confirm signing in with a second step: a code from an authenticator app. Setting it up takes about a minute, and the console opens straight after.",
+  "needs": {
+    "title": "You need",
+    "app": "An authenticator app, on your phone or in your password manager",
+    "password": "The password you sign in with",
+    "codes": "A safe place for your backup codes"
+  },
+  "needsPassword": "Your account signs in with GitHub or Google and has no password yet. Two-factor authentication protects signing in with a password, so set one in your security settings first, then come back here.",
+  "start": "Set up two-factor authentication",
+  "setPassword": "Set a password",
+  "workspace": "Go to your customer workspace"
+}

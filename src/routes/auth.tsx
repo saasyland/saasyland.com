@@ -83,7 +83,7 @@ const AuthLayout = (): JSX.Element => {
   )
 }
 
-const NAMESPACES = ["auth.errors", "auth.form", "auth.gate", "auth.layout", "auth.oauth", "auth.validations"] as const
+const NAMESPACES = ["auth.errors", "auth.form", "auth.gate", "auth.layout", "auth.oauth", "auth.security", "auth.validations"] as const
 
 export const Route = createFileRoute("/auth")({
   component: AuthLayout,

@@ -1,0 +1,69 @@
+import { act, screen } from "@testing-library/react"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
+
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+
+import { SETTINGS_TAB, TWO_FACTOR_INTENT } from "~/src/data/auth"
+
+import { STAFF_TWO_FACTOR_NEEDS } from "~/src/presentation/components/custom/auth/auth-pending"
+import { StaffTwoFactorSetup } from "~/src/presentation/components/custom/auth/staff-two-factor-setup"
+import { GITHUB_ACCOUNT, renderSettings, settingsSession } from "~/src/presentation/components/custom/settings/__test__/fixtures"
+import type { TwoFactorDialog } from "~/src/presentation/components/custom/settings/two-factor-dialog"
+
+import messages from "~/messages/en-US/pages.auth.two-factor-setup.json"
+import { ROUTES } from "~/src/routes"
+
+const dialog = vi.hoisted(() => vi.fn<typeof TwoFactorDialog>())
+
+vi.mock(import("~/src/presentation/components/custom/settings/two-factor-dialog"), () => ({ TwoFactorDialog: dialog }))
+
+const lastDialog = () => {
+  const props = dialog.mock.lastCall?.[0]
+  if (props === undefined) {
+    throw new Error("The two-factor dialog was not rendered")
+  }
+  return props
+}
+
+beforeEach(() => {
+  dialog.mockReset().mockReturnValue(<div />)
+})
+
+describe("the staff two-factor step", () => {
+  it("lists what setup needs and opens the two-factor dialog from its button", async () => {
+    const { user } = renderSettings(<StaffTwoFactorSetup />, { session: settingsSession({ role: ROLE_CODES.EDITOR }) })
+
+    expect(screen.getByRole("heading", { level: 2, name: messages.needs.title })).toBeVisible()
+    expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual(
+      STAFF_TWO_FACTOR_NEEDS.map((need) => messages.needs[need]),
+    )
+    expect(screen.getByRole("link", { name: messages.workspace })).toHaveAttribute("href", ROUTES.APP.INDEX)
+    expect(lastDialog().intent).toBeUndefined()
+
+    await user.click(screen.getByRole("button", { name: messages.start }))
+
+    expect(lastDialog().intent).toBe(TWO_FACTOR_INTENT.ENABLE)
+  })
+
+  it("closes the two-factor dialog when it asks to", async () => {
+    const { user } = renderSettings(<StaffTwoFactorSetup />, { session: settingsSession({ role: ROLE_CODES.ADMIN }) })
+    await user.click(screen.getByRole("button", { name: messages.start }))
+
+    act(() => {
+      lastDialog().onClose()
+    })
+
+    expect(lastDialog().intent).toBeUndefined()
+  })
+
+  it("asks an account without a password to set one in its security settings first", () => {
+    renderSettings(<StaffTwoFactorSetup />, { accounts: [GITHUB_ACCOUNT], session: settingsSession({ role: ROLE_CODES.EDITOR }) })
+
+    expect(screen.getByRole("status")).toHaveTextContent(messages.needsPassword)
+    expect(screen.queryByRole("button", { name: messages.start })).not.toBeInTheDocument()
+    expect(screen.getByRole("link", { name: messages.setPassword })).toHaveAttribute(
+      "href",
+      `${ROUTES.APP.SETTINGS.INDEX}?tab=${SETTINGS_TAB.SECURITY}`,
+    )
+  })
+})

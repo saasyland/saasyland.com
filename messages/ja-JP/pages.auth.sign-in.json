@@ -12,8 +12,7 @@
     "submitting": "ログイン中…",
     "success": "ログインしました。",
     "noAccount": "アカウントをお持ちでないですか？ <signup>新規登録</signup>",
-    "forgotPassword": "パスワードをお忘れですか？",
-    "resetPassword": "パスワードを再設定"
+    "forgotPassword": "パスワードをお忘れですか？"
   },
   "sessionEnded": "セッションが終了しました。続けるにはログインしてください。",
   "sessionEndedTo": "セッションが終了しました。「{page}」に戻るにはログインしてください。"

@@ -11,6 +11,7 @@ import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 import { AriaProvider } from "~/src/providers/aria-provider"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
@@ -208,6 +209,21 @@ describe("customer workspace routes", () => {
     expect(within(nav).getByRole("link", { name: navigationAuthMessages.app.settings })).toHaveAttribute("aria-current", "page")
     expect(within(nav).getByRole("link", { name: navigationAuthMessages.app.overview })).not.toHaveAttribute("aria-current")
     expect(within(screen.getByRole("banner")).getByText(navigationAuthMessages.app.overview)).toBeVisible()
+  })
+
+  it.each([ROLE_CODES.ADMIN, ROLE_CODES.EDITOR])("shows a %s the admin console in the sidebar", async (role) => {
+    sessionRequest.mockResolvedValue(createAuthSessionFixture({ role }))
+    await renderApp(ROUTES.APP.INDEX)
+
+    const nav = await screen.findByRole("navigation", { name: navigation.label })
+    expect(within(nav).getByRole("link", { name: navigationAuthMessages.app.adminConsole })).toHaveAttribute("href", ROUTES.ADMIN.INDEX)
+  })
+
+  it("leaves the admin console out of a customer's sidebar", async () => {
+    await renderApp(ROUTES.APP.INDEX)
+
+    const nav = await screen.findByRole("navigation", { name: navigation.label })
+    expect(within(nav).queryByRole("link", { name: navigationAuthMessages.app.adminConsole })).not.toBeInTheDocument()
   })
 
   it("uses the email as the account name when the profile has no name", async () => {

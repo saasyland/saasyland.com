@@ -12,8 +12,7 @@
     "submitting": "Anmelden...",
     "success": "Anmeldung erfolgreich!",
     "noAccount": "Kein Konto? <signup>Anmelden</signup>",
-    "forgotPassword": "Passwort vergessen?",
-    "resetPassword": "Passwort zurücksetzen"
+    "forgotPassword": "Passwort vergessen?"
   },
   "sessionEnded": "Deine Sitzung ist abgelaufen. Melde dich an, um weiterzumachen.",
   "sessionEndedTo": "Deine Sitzung ist abgelaufen. Melde dich an, um zu „{page}“ zurückzukehren."

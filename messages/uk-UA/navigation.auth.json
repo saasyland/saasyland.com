@@ -6,7 +6,8 @@
   },
   "app": {
     "overview": "Огляд",
-    "settings": "Налаштування"
+    "settings": "Налаштування",
+    "adminConsole": "Адмінпанель"
   },
   "footer": {
     "signIn": "Увійти",

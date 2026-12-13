@@ -9,7 +9,8 @@
       "home": "ホーム"
     },
     "userWidget": {
-      "settings": "設定"
+      "settings": "設定",
+      "workspace": "顧客ワークスペース"
     },
     "formLanguages": {
       "label": "言語",

@@ -3,7 +3,7 @@ import { type ReactNode } from "react"
 import { BetterFetchError, type ErrorContext, type SuccessContext } from "@better-fetch/fetch"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { RouterProvider, createMemoryHistory, createRootRouteWithContext, createRouter } from "@tanstack/react-router"
-import { act, render as renderView, screen, waitFor } from "@testing-library/react"
+import { act, render as renderView, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import type * as Sonner from "sonner"
 import type { ExternalToast } from "sonner"
@@ -257,35 +257,31 @@ describe("sign in form", () => {
     expect(toastErrorMock).not.toHaveBeenCalled()
   })
 
-  it("keeps a wrong password on the page with a way to reset it or use GitHub or Google instead", async () => {
+  it("keeps a wrong password on the page as one short message and points to the password reset beside the field", async () => {
     setupSignInFormMocks()
     signInEmailMock.mockResolvedValueOnce({
       data: null,
       error: { code: "INVALID_EMAIL_OR_PASSWORD", message: "Sign in rejected", status: 401, statusText: "Unauthorized" },
     })
-    setupOAuthButtonsMocks()
     const user = userEvent.setup({ delay: null })
     renderWithAuthMessages(<SignInForm />)
+    const forgotPassword = screen.getByRole("link", { name: pagesAuthSignInMessages.form.forgotPassword })
+    expect(forgotPassword).not.toHaveClass("text-foreground")
 
     await submitSignIn(user)
 
     const alert = await screen.findByRole("alert")
     expect(alert).toHaveTextContent(authErrorsMessages[AUTH_ERRORS.INVALID_EMAIL_OR_PASSWORD])
-    expect(screen.getByRole("link", { name: pagesAuthSignInMessages.form.resetPassword })).toHaveAttribute(
-      "href",
-      `${ROUTES.AUTH.FORGOT_PASSWORD}?email=${encodeURIComponent(TEST_EMAIL)}`,
-    )
+    expect(within(alert).queryByRole("link")).not.toBeInTheDocument()
+    expect(within(alert).queryByRole("button")).not.toBeInTheDocument()
+    expect(forgotPassword).toHaveClass("text-foreground")
+    expect(forgotPassword).toHaveAttribute("href", `${ROUTES.AUTH.FORGOT_PASSWORD}?email=${encodeURIComponent(TEST_EMAIL)}`)
     expect(alert.compareDocumentPosition(screen.getByTestId("sign-in-form-submit-button"))).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
     expect(toastErrorMock).not.toHaveBeenCalled()
     expect(pushMock).not.toHaveBeenCalled()
-
-    await user.click(screen.getByRole("button", { name: continueWith(githubProvider.name) }))
-    await waitFor(() => {
-      expect(signInSocialMock).toHaveBeenCalledWith(expect.objectContaining({ provider: AUTH_PROVIDER.GITHUB }))
-    })
   })
 
-  it("names other refusals without offering a password reset, and clears the message on the next attempt", async () => {
+  it("names other refusals without pointing to the password reset, and clears the message on the next attempt", async () => {
     setupSignInFormMocks()
     signInEmailMock.mockResolvedValueOnce({
       data: null,
@@ -297,7 +293,7 @@ describe("sign in form", () => {
     await submitSignIn(user)
 
     expect(await screen.findByRole("alert")).toHaveTextContent(authErrorsMessages[AUTH_ERRORS.TOO_MANY_REQUESTS])
-    expect(screen.queryByRole("link", { name: pagesAuthSignInMessages.form.resetPassword })).not.toBeInTheDocument()
+    expect(screen.getByRole("link", { name: pagesAuthSignInMessages.form.forgotPassword })).not.toHaveClass("text-foreground")
     await user.click(screen.getByTestId("sign-in-form-submit-button"))
     await waitFor(() => {
       expect(screen.queryByRole("alert")).not.toBeInTheDocument()
@@ -429,9 +425,8 @@ describe("sign up form", () => {
     await fill(user, screen.getByLabelText(/email/iu), TEST_EMAIL)
     await fill(user, getPasswordInput("sign-up-password"), TEST_PASSWORD)
     await user.click(screen.getByRole("button", { name: "Continue" }))
-    await waitFor(() => {
-      expect(toastErrorMock).toHaveBeenCalledWith(errorsMessages.codes.INTERNAL_ERROR)
-    })
+    expect(await screen.findByRole("alert")).toHaveTextContent(errorsMessages.codes.INTERNAL_ERROR)
+    expect(toastErrorMock).not.toHaveBeenCalled()
     expect(pushMock).not.toHaveBeenCalled()
   })
 
@@ -585,9 +580,8 @@ describe("reset password form", () => {
     const { navigate } = await renderResetPasswordPage()
     await fill(user, getPasswordInput("reset-password-password"), TEST_PASSWORD)
     await user.click(screen.getByTestId("reset-password-form-submit-button"))
-    await waitFor(() => {
-      expect(toastErrorMock).toHaveBeenCalledWith(errorsMessages.codes.INTERNAL_ERROR)
-    })
+    expect(await screen.findByRole("alert")).toHaveTextContent(errorsMessages.codes.INTERNAL_ERROR)
+    expect(toastErrorMock).not.toHaveBeenCalled()
     expect(screen.getByTestId("reset-password-form-submit-button")).not.toHaveAttribute("aria-disabled")
     expect(navigate).not.toHaveBeenCalled()
   })

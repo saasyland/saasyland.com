@@ -1,0 +1,18 @@
+{
+  "metadata": {
+    "title": "Activa la autenticación de dos factores",
+    "description": "La consola de administración de {appName} se abre cuando la autenticación de dos factores está activada."
+  },
+  "title": "Activa la autenticación de dos factores",
+  "description": "Con tu rol puedes cambiar el sitio y ver datos de clientes, así que la consola de administración solo se abre para cuentas que confirman el inicio de sesión con un segundo paso: un código de una aplicación de autenticación. Configurarla lleva un minuto y la consola se abre justo después.",
+  "needs": {
+    "title": "Necesitas",
+    "app": "Una aplicación de autenticación, en tu móvil o en tu gestor de contraseñas",
+    "password": "La contraseña con la que inicias sesión",
+    "codes": "Un lugar seguro para tus códigos de respaldo"
+  },
+  "needsPassword": "Tu cuenta inicia sesión con GitHub o Google y todavía no tiene contraseña. La autenticación de dos factores protege el inicio de sesión con contraseña, así que primero establece una en tu configuración de seguridad y después vuelve aquí.",
+  "start": "Configurar la autenticación de dos factores",
+  "setPassword": "Establecer una contraseña",
+  "workspace": "Ir a tu área de clientes"
+}

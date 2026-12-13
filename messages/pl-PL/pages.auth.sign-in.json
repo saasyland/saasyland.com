@@ -12,8 +12,7 @@
     "submitting": "Logowanie...",
     "success": "Zalogowano.",
     "noAccount": "Nie masz konta? <signup>Załóż konto</signup>",
-    "forgotPassword": "Nie pamiętasz hasła?",
-    "resetPassword": "Zresetuj hasło"
+    "forgotPassword": "Nie pamiętasz hasła?"
   },
   "sessionEnded": "Sesja wygasła. Zaloguj się, aby kontynuować.",
   "sessionEndedTo": "Sesja wygasła. Zaloguj się, aby wrócić do strony „{page}”."

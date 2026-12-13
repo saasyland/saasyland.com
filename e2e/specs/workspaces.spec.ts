@@ -80,8 +80,20 @@ for (const account of TEST_ACCOUNTS) {
     await expect(page.getByRole("heading").first()).toBeVisible()
     await expect(authPage.signInSubmitButton()).toHaveCount(0)
 
+    if (account.role === ROLE_CODES.ADMIN) {
+      await appPage.waitForHydration(page.getByRole("main"))
+      await page.getByRole("button", { name: new RegExp(account.email, "u") }).click()
+      await page.getByRole("menuitem", { name: "Customer workspace", exact: true }).click()
+      await expect(page).toHaveURL(/\/app\/?$/u)
+      await appPage.waitForAppReady()
+      const appNavigation = page.getByRole("navigation", { name: "App navigation", exact: true })
+      await appNavigation.getByRole("link", { name: "Admin console", exact: true }).click()
+      await expect(page).toHaveURL(/\/admin\/?$/u)
+    }
+
     if (account.role === ROLE_CODES.CUSTOMER) {
       await expect(page.getByRole("heading", { name: "Overview", exact: true })).toBeVisible()
+      await expect(page.getByRole("link", { name: "Admin console", exact: true })).toHaveCount(0)
       const navigation = page.getByRole("navigation", { name: "App navigation", exact: true })
       await expect(navigation.getByRole("link", { name: "Overview", exact: true })).toHaveAttribute("aria-current", "page")
       await expect(page.getByRole("region", { name: "Your account", exact: true })).toContainText(account.email)

@@ -20,7 +20,7 @@ import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 import { TranslationsProvider } from "~/src/providers/translations-provider"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { EMAIL_LINK_LIFETIME_HOURS } from "~/src/integrations/better-auth/auth.constants"
+import { AUTH_PROVIDER, EMAIL_LINK_LIFETIME_HOURS } from "~/src/integrations/better-auth/auth.constants"
 import { SESSION_EXPIRED_CODE } from "~/src/integrations/better-auth/auth.errors"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
@@ -38,6 +38,7 @@ import { Route as ResetPasswordRoute } from "~/src/routes/auth.reset-password"
 import { Route as SignInRoute } from "~/src/routes/auth.sign-in"
 import { Route as SignUpRoute } from "~/src/routes/auth.sign-up"
 import { Route as TwoFactorRoute } from "~/src/routes/auth.two-factor"
+import { Route as TwoFactorSetupRoute } from "~/src/routes/auth.two-factor-setup"
 import { Route as VerifyEmailRoute } from "~/src/routes/auth.verify-email"
 
 import { MISSING_FILE_RECOVERY } from "~/src/lib/missing-file-recovery"
@@ -49,12 +50,14 @@ import pagesAuthForgotPasswordMessages from "~/messages/en-US/pages.auth.forgot-
 import pagesAuthResetPasswordMessages from "~/messages/en-US/pages.auth.reset-password.json"
 import pagesAuthSignInMessages from "~/messages/en-US/pages.auth.sign-in.json"
 import pagesAuthSignUpMessages from "~/messages/en-US/pages.auth.sign-up.json"
+import pagesAuthTwoFactorSetupMessages from "~/messages/en-US/pages.auth.two-factor-setup.json"
 import pagesAuthTwoFactorMessages from "~/messages/en-US/pages.auth.two-factor.json"
 import pagesAuthVerifyEmailMessages from "~/messages/en-US/pages.auth.verify-email.json"
 import { APP_NAME, APP_SLUG } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
 const sessionRequest = vi.hoisted(() => vi.fn())
+const accountsRequest = vi.hoisted(() => vi.fn())
 const sendVerificationEmail = vi.hoisted(() =>
   vi.fn<NonNullable<typeof SendVerificationEmailUseCase.sendVerificationEmailMutation.mutationFn>>(),
 )
@@ -62,6 +65,11 @@ const sendVerificationEmail = vi.hoisted(() =>
 vi.mock(import("~/src/modules/verification/use-cases/send-verification-email"), () => ({
   sendVerificationEmailMutation: { mutationFn: sendVerificationEmail, mutationKey: VERIFICATION_MUTATION_KEYS.SEND_EMAIL },
 }))
+
+vi.mock(import("~/src/modules/account/use-cases/list-accounts"), async (importOriginal) => {
+  const actual = await importOriginal()
+  return { ...actual, listAccountsQuery: { ...actual.listAccountsQuery, queryFn: accountsRequest } }
+})
 
 vi.mock(import("~/src/integrations/better-auth/auth.session"), async (importOriginal) => {
   const actual = await importOriginal()
@@ -82,6 +90,7 @@ const createAuthRouter = (path: string) => {
     ["sign-in", SignInRoute],
     ["sign-up", SignUpRoute],
     ["two-factor", TwoFactorRoute],
+    ["two-factor-setup", TwoFactorSetupRoute],
     ["verify-email", VerifyEmailRoute],
   ] as const
   for (const [routePath, route] of children) {
@@ -116,6 +125,7 @@ const renderAuth = async (path: string) => {
 
 beforeEach(() => {
   sessionRequest.mockReset().mockResolvedValue(JSON_NULL)
+  accountsRequest.mockReset().mockResolvedValue([{ createdAt: new Date(), id: "credential-account", providerId: AUTH_PROVIDER.CREDENTIAL }])
   sendVerificationEmail.mockReset().mockResolvedValue({ sent: true })
   vi.spyOn(globalThis, "scrollTo").mockImplementation(() => {})
   vi.stubGlobal(
@@ -267,6 +277,29 @@ describe("authentication routes", () => {
     expect(router.state.location.pathname).toBe(ROUTES.AUTH.SIGN_IN)
     expect(router.options.context.queryClient.getQueryData(getCurrentSessionQuery.queryKey)).toBeNull()
     expect(screen.queryByText(pagesAuthSignInMessages.sessionEnded)).not.toBeInTheDocument()
+  })
+})
+
+describe("the staff two-factor step", () => {
+  it("explains to staff without two-factor authentication why the console needs it and loads its page data", async () => {
+    sessionRequest.mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.EDITOR, twoFactorEnabled: false }))
+    const { queryClient, router } = await renderAuth(`${ROUTES.AUTH.TWO_FACTOR_SETUP}?redirect=${encodeURIComponent(ROUTES.ADMIN.INDEX)}`)
+
+    expect(await screen.findByRole("heading", { level: 1, name: pagesAuthTwoFactorSetupMessages.title })).toBeVisible()
+    expect(screen.getByText(pagesAuthTwoFactorSetupMessages.description)).toBeVisible()
+    expect(screen.getByRole("button", { name: pagesAuthTwoFactorSetupMessages.start })).toBeVisible()
+    expect(accountsRequest).toHaveBeenCalledOnce()
+    expect(
+      queryClient.getQueryData(messagesQueryOptions({ locale: "en-US", namespace: "pages.auth.two-factor-setup" }).queryKey),
+    ).toBeDefined()
+    expect(router.state.matches.at(-1)?.meta).toEqual(expect.arrayContaining([expect.objectContaining({ name: "description" })]))
+  })
+
+  it("sends a customer from the step to their workspace", async () => {
+    sessionRequest.mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER }))
+    await renderAuth(ROUTES.AUTH.TWO_FACTOR_SETUP)
+
+    expect(await screen.findByRole("heading", { name: "Customer workspace" })).toBeVisible()
   })
 })
 

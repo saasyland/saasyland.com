@@ -9,7 +9,8 @@
       "home": "Início"
     },
     "userWidget": {
-      "settings": "Configurações"
+      "settings": "Configurações",
+      "workspace": "Área do cliente"
     },
     "formLanguages": {
       "label": "Idioma",

@@ -4,7 +4,7 @@ import { useForm } from "@tanstack/react-form"
 import { useMutation } from "@tanstack/react-query"
 import { Link, useRouter } from "@tanstack/react-router"
 import { createClientOnlyFn } from "@tanstack/react-start"
-import { CircleAlert, Loader2 } from "lucide-react"
+import { Loader2 } from "lucide-react"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
@@ -20,38 +20,35 @@ import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
 import { useLastLoginMethod } from "~/src/hooks/use-last-login-method"
 import { usePrefilledEmail } from "~/src/hooks/use-prefilled-email"
 
+import { cn } from "~/src/lib/cn"
 import { searchText } from "~/src/lib/search-params"
 
-import { Alert, AlertDescription, AlertTitle } from "~/src/presentation/components/shadcn/alert"
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldGroup, FieldLabel } from "~/src/presentation/components/shadcn/field"
 import { Input } from "~/src/presentation/components/shadcn/input"
 
-import { LastUsedBadge, OAuthLinks } from "~/src/presentation/components/custom/auth/oauth-buttons"
+import { AuthError } from "~/src/presentation/components/custom/auth/auth-error"
+import { LastUsedBadge } from "~/src/presentation/components/custom/auth/oauth-buttons"
 import { PasswordInput } from "~/src/presentation/components/custom/auth/password-input"
 import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
 
 import { ROUTES } from "~/src/routes"
 
-const RECOVERY_LINK_CLASS = "inline-flex min-h-10 items-center font-medium text-foreground underline underline-offset-4"
-
 const signInEmail = createClientOnlyFn((data: Parameters<typeof signIn.email>[0]) => signIn.email(data))
-
-interface SignInFailureProps {
-  readonly email: string
-  readonly reason: AuthErrorMessageKey
-}
 
 const forgotPasswordEmail = searchText()
 
-const ForgotPasswordLink = ({ email }: { readonly email: string }): JSX.Element => {
+const ForgotPasswordLink = ({ email, isEmphasized }: { readonly email: string; readonly isEmphasized: boolean }): JSX.Element => {
   const t = useTranslations("pages.auth.sign-in.form")
 
   const { redirect } = useAuthRedirect()
 
   return (
     <Link
-      className="-mt-4 -mb-2 inline-flex h-11 items-center pt-2 text-body-sm text-muted-foreground transition-colors duration-200 ease-exp hover:text-foreground"
+      className={cn(
+        "inline-flex min-h-6 items-center rounded-sm text-body-sm transition-colors duration-200 ease-exp hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+        { "font-medium text-foreground underline underline-offset-4": isEmphasized, "text-muted-foreground": !isEmphasized },
+      )}
       search={{ email: forgotPasswordEmail.parse(email), redirect }}
       to={ROUTES.AUTH.FORGOT_PASSWORD}
     >
@@ -60,48 +57,19 @@ const ForgotPasswordLink = ({ email }: { readonly email: string }): JSX.Element 
   )
 }
 
-const SignInFailure = ({ email, reason }: SignInFailureProps): JSX.Element => {
-  const t = useTranslations()
-
-  const { redirect } = useAuthRedirect()
-
-  return (
-    <Alert className="gap-1 px-4 py-3" variant="destructive">
-      <CircleAlert aria-hidden />
-      <AlertTitle className="text-body-sm">{t(`auth.errors.${reason}`)}</AlertTitle>
-      {reason === AUTH_ERRORS.INVALID_EMAIL_OR_PASSWORD && (
-        <AlertDescription>
-          <ul className="mt-1 flex flex-col items-start text-body-sm">
-            <li>
-              <Link
-                className={RECOVERY_LINK_CLASS}
-                search={{ email: forgotPasswordEmail.parse(email), redirect }}
-                to={ROUTES.AUTH.FORGOT_PASSWORD}
-              >
-                {t("pages.auth.sign-in.form.resetPassword")}
-              </Link>
-            </li>
-            <OAuthLinks />
-          </ul>
-        </AlertDescription>
-      )}
-    </Alert>
-  )
-}
-
 export const SignInForm = (): JSX.Element => {
   const t = useTranslations()
   const router = useRouter()
   const { isLastUsed } = useLastLoginMethod()
   const prefilledEmail = usePrefilledEmail()
-  const [failure, setFailure] = useState<SignInFailureProps>()
+  const [failure, setFailure] = useState<AuthErrorMessageKey>()
 
   const { finishSignIn, redirect } = useAuthRedirect()
 
   const signInRequest = useMutation({
     mutationFn: signInEmail,
-    onError: (_, { email }) => {
-      setFailure({ email, reason: AUTH_ERRORS.UNKNOWN_ERROR })
+    onError: () => {
+      setFailure(AUTH_ERRORS.UNKNOWN_ERROR)
     },
     onMutate: () => {
       setFailure(undefined)
@@ -113,7 +81,7 @@ export const SignInForm = (): JSX.Element => {
           await router.navigate({ search: { email, redirect, unverified: true }, to: ROUTES.AUTH.VERIFY_EMAIL })
           return
         }
-        setFailure({ email, reason })
+        setFailure(reason)
         return
       }
       if ("twoFactorRedirect" in data && data.twoFactorRedirect === true) {
@@ -194,7 +162,7 @@ export const SignInForm = (): JSX.Element => {
                     {t("pages.auth.sign-in.form.password")}
                   </FieldLabel>
                   <form.Subscribe selector={(state) => state.values.email}>
-                    {(email) => <ForgotPasswordLink email={email} />}
+                    {(email) => <ForgotPasswordLink email={email} isEmphasized={failure === AUTH_ERRORS.INVALID_EMAIL_OR_PASSWORD} />}
                   </form.Subscribe>
                 </div>
                 <PasswordInput
@@ -223,7 +191,7 @@ export const SignInForm = (): JSX.Element => {
         </form.Field>
       </FieldGroup>
 
-      {failure !== undefined && <SignInFailure email={failure.email} reason={failure.reason} />}
+      {failure !== undefined && <AuthError message={t(`auth.errors.${failure}`)} />}
 
       <Button
         aria-label={t("pages.auth.sign-in.form.submit")}

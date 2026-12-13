@@ -1,0 +1,18 @@
+{
+  "metadata": {
+    "title": "Włącz uwierzytelnianie dwuskładnikowe",
+    "description": "Panel administracyjny {appName} otwiera się po włączeniu uwierzytelniania dwuskładnikowego."
+  },
+  "title": "Włącz uwierzytelnianie dwuskładnikowe",
+  "description": "W tej roli możesz zmieniać stronę i widzisz dane klientów, dlatego panel administracyjny otwiera się tylko kontom, które potwierdzają logowanie drugim krokiem: kodem z aplikacji uwierzytelniającej. Konfiguracja zajmuje około minuty, a zaraz potem panel się otworzy.",
+  "needs": {
+    "title": "Potrzebujesz",
+    "app": "Aplikacji uwierzytelniającej w telefonie albo w menedżerze haseł",
+    "password": "Hasła, którym się logujesz",
+    "codes": "Bezpiecznego miejsca na kody zapasowe"
+  },
+  "needsPassword": "Twoje konto loguje się przez GitHub lub Google i nie ma jeszcze hasła. Uwierzytelnianie dwuskładnikowe chroni logowanie hasłem, więc najpierw ustaw hasło w ustawieniach bezpieczeństwa, a potem wróć tutaj.",
+  "start": "Skonfiguruj uwierzytelnianie dwuskładnikowe",
+  "setPassword": "Ustaw hasło",
+  "workspace": "Przejdź do panelu klienta"
+}

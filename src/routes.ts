@@ -83,6 +83,7 @@ export const ROUTES = {
     SIGN_IN: "/auth/sign-in",
     SIGN_UP: "/auth/sign-up",
     TWO_FACTOR: "/auth/two-factor",
+    TWO_FACTOR_SETUP: "/auth/two-factor-setup",
     VERIFY_EMAIL: "/auth/verify-email",
   },
   AUTHORS: "/authors",

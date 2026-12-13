@@ -132,7 +132,7 @@ test.describe("the verify page", () => {
 })
 
 test.describe("signing in again", () => {
-  test("keeps a wrong password on the page, and a reset keeps the address and the return path all the way back", async ({
+  test("keeps a wrong password on the page as one short message, and the reset beside the password keeps the address and the return path all the way back", async ({
     authPage,
     context,
     page,
@@ -149,13 +149,15 @@ test.describe("signing in again", () => {
     await authPage.passwordField().fill("WrongPassword123!")
     await authPage.signInSubmitButton().click()
     const alert = page.getByRole("alert")
-    await expect(alert).toContainText("Incorrect email or password.")
+    await expect(alert).toHaveText("Incorrect email or password. Please try again.")
     await page.clock.fastForward("00:10")
     await expect(alert).toBeVisible()
-    await expect(alert.getByRole("button", { name: "Continue with GitHub" })).toBeVisible()
-    await expect(alert.getByRole("button", { name: "Continue with Google" })).toBeVisible()
+    await expect(alert.getByRole("link")).toHaveCount(0)
+    await expect(alert.getByRole("button")).toHaveCount(0)
+    await expect(page.getByRole("button", { name: "Continue with GitHub" })).toHaveCount(1)
+    await expect(page.getByRole("button", { name: "Continue with Google" })).toHaveCount(1)
 
-    await alert.getByRole("link", { name: "Reset your password" }).click()
+    await page.getByRole("link", { name: "Forgot password?" }).click()
     await expect(page).toHaveURL(
       `${ROUTES.AUTH.FORGOT_PASSWORD}?email=${encodeURIComponent(email)}&redirect=${encodeURIComponent(ROUTES.APP.SETTINGS.INDEX)}`,
     )

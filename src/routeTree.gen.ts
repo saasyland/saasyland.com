@@ -33,6 +33,7 @@ import { Route as AuthResetPasswordRouteImport } from './routes/auth.reset-passw
 import { Route as AuthSignInRouteImport } from './routes/auth.sign-in'
 import { Route as AuthSignUpRouteImport } from './routes/auth.sign-up'
 import { Route as AuthTwoFactorRouteImport } from './routes/auth.two-factor'
+import { Route as AuthTwoFactorSetupRouteImport } from './routes/auth.two-factor-setup'
 import { Route as AuthVerifyEmailRouteImport } from './routes/auth.verify-email'
 import { Route as SiteMarketingIndexRouteImport } from './routes/_site._marketing.index'
 import { Route as SiteMarketingSplatRouteImport } from './routes/_site._marketing.$'
@@ -204,6 +205,11 @@ const AuthSignUpRoute = AuthSignUpRouteImport.update({
 const AuthTwoFactorRoute = AuthTwoFactorRouteImport.update({
   id: '/two-factor',
   path: '/two-factor',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthTwoFactorSetupRoute = AuthTwoFactorSetupRouteImport.update({
+  id: '/two-factor-setup',
+  path: '/two-factor-setup',
   getParentRoute: () => AuthRoute,
 } as any)
 const AuthVerifyEmailRoute = AuthVerifyEmailRouteImport.update({
@@ -514,6 +520,7 @@ export interface FileRoutesByFullPath {
   '/auth/sign-in': typeof AuthSignInRoute
   '/auth/sign-up': typeof AuthSignUpRoute
   '/auth/two-factor': typeof AuthTwoFactorRoute
+  '/auth/two-factor-setup': typeof AuthTwoFactorSetupRoute
   '/auth/verify-email': typeof AuthVerifyEmailRoute
   '/admin/': typeof AdminIndexRoute
   '/api/': typeof ApiIndexRoute
@@ -586,6 +593,7 @@ export interface FileRoutesByTo {
   '/auth/sign-in': typeof AuthSignInRoute
   '/auth/sign-up': typeof AuthSignUpRoute
   '/auth/two-factor': typeof AuthTwoFactorRoute
+  '/auth/two-factor-setup': typeof AuthTwoFactorSetupRoute
   '/auth/verify-email': typeof AuthVerifyEmailRoute
   '/admin': typeof AdminIndexRoute
   '/api': typeof ApiIndexRoute
@@ -664,6 +672,7 @@ export interface FileRoutesById {
   '/auth/sign-in': typeof AuthSignInRoute
   '/auth/sign-up': typeof AuthSignUpRoute
   '/auth/two-factor': typeof AuthTwoFactorRoute
+  '/auth/two-factor-setup': typeof AuthTwoFactorSetupRoute
   '/auth/verify-email': typeof AuthVerifyEmailRoute
   '/admin/': typeof AdminIndexRoute
   '/api/': typeof ApiIndexRoute
@@ -745,6 +754,7 @@ export interface FileRouteTypes {
     | '/auth/sign-in'
     | '/auth/sign-up'
     | '/auth/two-factor'
+    | '/auth/two-factor-setup'
     | '/auth/verify-email'
     | '/admin/'
     | '/api/'
@@ -817,6 +827,7 @@ export interface FileRouteTypes {
     | '/auth/sign-in'
     | '/auth/sign-up'
     | '/auth/two-factor'
+    | '/auth/two-factor-setup'
     | '/auth/verify-email'
     | '/admin'
     | '/api'
@@ -894,6 +905,7 @@ export interface FileRouteTypes {
     | '/auth/sign-in'
     | '/auth/sign-up'
     | '/auth/two-factor'
+    | '/auth/two-factor-setup'
     | '/auth/verify-email'
     | '/admin/'
     | '/api/'
@@ -1132,6 +1144,13 @@ declare module '@tanstack/react-router' {
       path: '/two-factor'
       fullPath: '/auth/two-factor'
       preLoaderRoute: typeof AuthTwoFactorRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/auth/two-factor-setup': {
+      id: '/auth/two-factor-setup'
+      path: '/two-factor-setup'
+      fullPath: '/auth/two-factor-setup'
+      preLoaderRoute: typeof AuthTwoFactorSetupRouteImport
       parentRoute: typeof AuthRoute
     }
     '/auth/verify-email': {
@@ -1737,6 +1756,7 @@ interface AuthRouteChildren {
   AuthSignInRoute: typeof AuthSignInRoute
   AuthSignUpRoute: typeof AuthSignUpRoute
   AuthTwoFactorRoute: typeof AuthTwoFactorRoute
+  AuthTwoFactorSetupRoute: typeof AuthTwoFactorSetupRoute
   AuthVerifyEmailRoute: typeof AuthVerifyEmailRoute
 }
 
@@ -1748,6 +1768,7 @@ const AuthRouteChildren: AuthRouteChildren = {
   AuthSignInRoute: AuthSignInRoute,
   AuthSignUpRoute: AuthSignUpRoute,
   AuthTwoFactorRoute: AuthTwoFactorRoute,
+  AuthTwoFactorSetupRoute: AuthTwoFactorSetupRoute,
   AuthVerifyEmailRoute: AuthVerifyEmailRoute,
 }
 

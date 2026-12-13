@@ -100,27 +100,3 @@ export const OAuthButtons = ({ redirect }: { readonly redirect?: string }): JSX.
     </div>
   )
 }
-
-export const OAuthLinks = (): JSX.Element => {
-  const t = useTranslations("auth")
-  const signInWithProvider = useSocialSignIn()
-
-  return (
-    <>
-      {OAUTH_PROVIDERS.map(({ id, name }) => (
-        <li key={id}>
-          <Button
-            className="h-auto min-h-10 border-0 px-0 text-body-sm font-medium text-foreground underline underline-offset-4"
-            isPending={signInWithProvider.isPending && signInWithProvider.variables === id}
-            onPress={() => {
-              signInWithProvider.mutate(id)
-            }}
-            variant="link"
-          >
-            {t("oauth.continueWith", { provider: name })}
-          </Button>
-        </li>
-      ))}
-    </>
-  )
-}

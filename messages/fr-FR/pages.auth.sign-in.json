@@ -12,8 +12,7 @@
     "submitting": "Connexion…",
     "success": "Connexion réussie !",
     "noAccount": "Pas encore de compte ? <signup>Inscrivez-vous</signup>",
-    "forgotPassword": "Mot de passe oublié ?",
-    "resetPassword": "Réinitialiser votre mot de passe"
+    "forgotPassword": "Mot de passe oublié ?"
   },
   "sessionEnded": "Votre session a pris fin. Connectez-vous pour continuer.",
   "sessionEndedTo": "Votre session a pris fin. Connectez-vous pour revenir à {page}."

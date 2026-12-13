@@ -12,8 +12,7 @@
     "submitting": "Signing in...",
     "success": "Signed in successfully!",
     "noAccount": "Don't have an account? <signup>Sign up</signup>",
-    "forgotPassword": "Forgot password?",
-    "resetPassword": "Reset your password"
+    "forgotPassword": "Forgot password?"
   },
   "sessionEnded": "Your session ended. Sign in to continue.",
   "sessionEndedTo": "Your session ended. Sign in to continue to {page}."

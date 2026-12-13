@@ -1,4 +1,4 @@
-import type { JSX } from "react"
+import { type JSX, useState } from "react"
 
 import { useForm } from "@tanstack/react-form"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
@@ -23,6 +23,7 @@ import { Button } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldGroup, FieldLabel } from "~/src/presentation/components/shadcn/field"
 import { Input } from "~/src/presentation/components/shadcn/input"
 
+import { AuthError } from "~/src/presentation/components/custom/auth/auth-error"
 import { EmailSuggestion } from "~/src/presentation/components/custom/auth/email-suggestion"
 import { PasswordInput } from "~/src/presentation/components/custom/auth/password-input"
 import { PasswordRequirements } from "~/src/presentation/components/custom/auth/password-requirements"
@@ -63,6 +64,7 @@ export const SignUpForm = (): JSX.Element => {
   const t = useTranslations()
   const errorMessage = useErrorMessage()
   const signUp = useSignUp()
+  const [failure, setFailure] = useState<string>()
 
   const { hrefWithRedirect } = useAuthRedirect()
 
@@ -70,6 +72,7 @@ export const SignUpForm = (): JSX.Element => {
     defaultValues: { email: "", name: "", password: "" },
     listeners: { onBlur: validateOnBlur },
     onSubmit: ({ formApi, value }) => {
+      setFailure(undefined)
       signUp.mutate(
         { ...value, callbackURL: hrefWithRedirect(ROUTES.AUTH.CALLBACK) },
         {
@@ -78,7 +81,7 @@ export const SignUpForm = (): JSX.Element => {
               showFieldError(formApi, { controlId: "sign-up-password", field: "password", message: error.message })
               return
             }
-            toast.error(errorMessage(error))
+            setFailure(errorMessage(error))
           },
         },
       )
@@ -182,6 +185,8 @@ export const SignUpForm = (): JSX.Element => {
       <form.Subscribe selector={(state) => state.values.password}>
         {(password) => <PasswordRequirements id="sign-up-password-requirements" password={password} />}
       </form.Subscribe>
+
+      {failure !== undefined && <AuthError message={failure} />}
 
       <Button
         aria-label={t("pages.auth.sign-up.form.submit")}

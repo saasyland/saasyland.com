@@ -1,22 +1,22 @@
 import type { Browser, Page } from "@playwright/test"
 
 import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
-import { COLOR_SCHEMES, accessibilityViolations } from "~/e2e/fixtures/accessibility"
+import { accessibilityViolations, COLOR_SCHEMES } from "~/e2e/fixtures/accessibility"
 import { expect, test } from "~/e2e/fixtures/auth"
 import { filterByOption, gridMessages, gridOf, hideColumn, removeFilter, resetLayout } from "~/e2e/fixtures/data-grid"
 import { expectInvitationEmail } from "~/e2e/fixtures/invitation-emails"
 import { approveGitHub } from "~/e2e/fixtures/github"
 import type { AuthPage } from "~/e2e/pages"
-import { APP_NAVIGATION_WAIT_UNTIL, BasePage, RENDERED_LOCATION_KEY, recordRenderedLocations } from "~/e2e/pages/base-page"
+import { APP_NAVIGATION_WAIT_UNTIL, BasePage, recordRenderedLocations, RENDERED_LOCATION_KEY } from "~/e2e/pages/base-page"
 import invitationsMessages from "~/messages/en-US/pages.admin.users.invitations.json" with { type: "json" }
 import usersMessages from "~/messages/en-US/pages.admin.users.json" with { type: "json" }
-import authSecurityMessages from "~/messages/en-US/auth.security.json" with { type: "json" }
+import twoFactorSetupMessages from "~/messages/en-US/pages.auth.two-factor-setup.json" with { type: "json" }
 
 const [admin] = TEST_ACCOUNTS
 
 const INVITATIONS_PAGE = "/admin/users/invitations"
 
-const TWO_FACTOR_SETUP = /\/app\/settings\?tab=security$/u
+const TWO_FACTOR_SETUP = /\/auth\/two-factor-setup(?:\?.*)?$/u
 const INVITEE_NAME = "Invited Admin"
 const GITHUB_ID_RANGE = 1e9
 const GITHUB_RETURN = "/auth/callback?redirect="
@@ -96,7 +96,7 @@ test("an admin invites a person as an admin, who chooses a name and password and
   await invitee.locator("#invite-password").fill(TEST_PASSWORD)
   await invitee.getByRole("button", { exact: true, name: "Create account" }).click()
   await expect(invitee).toHaveURL(TWO_FACTOR_SETUP)
-  await expect(invitee.getByRole("alert")).toHaveText(authSecurityMessages.twoFactor.staffRequired)
+  await expect(invitee.getByRole("heading", { level: 1, name: twoFactorSetupMessages.title })).toBeVisible()
 
   await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await appPage.waitForAppReady()
@@ -197,6 +197,7 @@ test("an invitee who continues with GitHub under the invited address comes back 
   await expect(invitee.getByText(`You're signed in as ${email}.`, { exact: false })).toBeVisible()
   await invitee.getByRole("button", { exact: true, name: "Accept invitation" }).click()
   await expect(invitee).toHaveURL(TWO_FACTOR_SETUP)
+  await expect(invitee.getByRole("status")).toHaveText(twoFactorSetupMessages.needsPassword)
 
   await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await appPage.waitForAppReady()

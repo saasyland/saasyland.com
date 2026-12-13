@@ -1,6 +1,7 @@
 import type { JSX } from "react"
 
 import { createFileRoute } from "@tanstack/react-router"
+import { Info } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
 import { AUTH_ERRORS, authErrorKeyFromSearch } from "~/src/integrations/better-auth/auth.errors"
@@ -15,6 +16,9 @@ import { ADMIN_NAVIGATION, APP_NAVIGATION } from "~/src/data/navigation"
 import { searchText } from "~/src/lib/search-params"
 import { pageHead } from "~/src/lib/seo"
 
+import { Alert, AlertTitle } from "~/src/presentation/components/shadcn/alert"
+
+import { AuthError } from "~/src/presentation/components/custom/auth/auth-error"
 import { AUTH_LINK_TAGS } from "~/src/presentation/components/custom/auth/auth-link-tags"
 import { SignInPending } from "~/src/presentation/components/custom/auth/auth-pending"
 import { OAuthButtons, OAuthDivider } from "~/src/presentation/components/custom/auth/oauth-buttons"
@@ -33,9 +37,12 @@ const SessionEnded = ({ redirect }: { readonly redirect: string | undefined }): 
   const page = SIGNED_IN_PAGES.find(({ to }) => to === pathname)
 
   return (
-    <p className="rounded-lg border border-border bg-card px-4 py-3 text-body-sm text-pretty text-foreground" role="status">
-      {page === undefined ? t("pages.auth.sign-in.sessionEnded") : t("pages.auth.sign-in.sessionEndedTo", { page: t(page.label) })}
-    </p>
+    <Alert role="status">
+      <Info aria-hidden />
+      <AlertTitle className="text-body-sm font-normal">
+        {page === undefined ? t("pages.auth.sign-in.sessionEnded") : t("pages.auth.sign-in.sessionEndedTo", { page: t(page.label) })}
+      </AlertTitle>
+    </Alert>
   )
 }
 
@@ -51,11 +58,7 @@ const SignInPage = (): JSX.Element => {
 
       <div className="mt-10 flex flex-col gap-6">
         {errorKey === AUTH_ERRORS.SESSION_EXPIRED && <SessionEnded redirect={redirect} />}
-        {errorKey !== undefined && errorKey !== AUTH_ERRORS.SESSION_EXPIRED && (
-          <p className="text-body text-pretty text-destructive" role="alert">
-            {t(`auth.errors.${errorKey}`)}
-          </p>
-        )}
+        {errorKey !== undefined && errorKey !== AUTH_ERRORS.SESSION_EXPIRED && <AuthError message={t(`auth.errors.${errorKey}`)} />}
         <OAuthButtons />
         <OAuthDivider />
         <SignInForm />

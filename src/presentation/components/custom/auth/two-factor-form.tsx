@@ -23,6 +23,7 @@ import { Field, FieldLabel } from "~/src/presentation/components/shadcn/field"
 import { Input } from "~/src/presentation/components/shadcn/input"
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "~/src/presentation/components/shadcn/input-otp"
 
+import { AuthError } from "~/src/presentation/components/custom/auth/auth-error"
 import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
 
 const SUBMIT_CLASS = "h-11 w-full gap-2 px-5 text-body-sm font-semibold transition-[background-color,color,translate]"
@@ -36,10 +37,15 @@ const TotpForm = (): JSX.Element => {
 
   const { finishSignIn } = useAuthRedirect()
 
+  const [failure, setFailure] = useState<string>()
+
   const verifyTotp = useMutation({
     ...verifyTotpMutation,
     onError: (error) => {
-      toast.error(errorMessage(error))
+      setFailure(errorMessage(error))
+    },
+    onMutate: () => {
+      setFailure(undefined)
     },
     onSuccess: async () => {
       toast.success(t("success"))
@@ -107,6 +113,8 @@ const TotpForm = (): JSX.Element => {
         }}
       </form.Field>
 
+      {failure !== undefined && <AuthError message={failure} />}
+
       <Button className={SUBMIT_CLASS} data-testid="two-factor-form-submit-button" isPending={verifyTotp.isPending} type="submit">
         {verifyTotp.isPending && <Loader2 aria-hidden className="size-4 animate-spin" strokeWidth={1.5} />}
         {t(verifyTotp.isPending ? "submitting" : "submit")}
@@ -121,10 +129,15 @@ const BackupCodeForm = (): JSX.Element => {
 
   const { finishSignIn } = useAuthRedirect()
 
+  const [failure, setFailure] = useState<string>()
+
   const verifyBackupCode = useMutation({
     ...verifyBackupCodeMutation,
     onError: (error) => {
-      toast.error(errorMessage(error))
+      setFailure(errorMessage(error))
+    },
+    onMutate: () => {
+      setFailure(undefined)
     },
     onSuccess: async () => {
       toast.success(t("success"))
@@ -184,6 +197,8 @@ const BackupCodeForm = (): JSX.Element => {
           )
         }}
       </form.Field>
+
+      {failure !== undefined && <AuthError message={failure} />}
 
       <Button className={SUBMIT_CLASS} data-testid="two-factor-backup-submit-button" isPending={verifyBackupCode.isPending} type="submit">
         {verifyBackupCode.isPending && <Loader2 aria-hidden className="size-4 animate-spin" strokeWidth={1.5} />}

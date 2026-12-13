@@ -9,7 +9,8 @@
       "home": "Startseite"
     },
     "userWidget": {
-      "settings": "Einstellungen"
+      "settings": "Einstellungen",
+      "workspace": "Kundenbereich"
     },
     "formLanguages": {
       "label": "Sprache",

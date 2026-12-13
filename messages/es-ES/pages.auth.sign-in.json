@@ -12,8 +12,7 @@
     "submitting": "Iniciando sesión...",
     "success": "Has iniciado sesión.",
     "noAccount": "¿No tienes una cuenta? <signup>Regístrate</signup>",
-    "forgotPassword": "¿Has olvidado tu contraseña?",
-    "resetPassword": "Restablecer la contraseña"
+    "forgotPassword": "¿Has olvidado tu contraseña?"
   },
   "sessionEnded": "Tu sesión ha terminado. Inicia sesión para continuar.",
   "sessionEndedTo": "Tu sesión ha terminado. Inicia sesión para volver a {page}."

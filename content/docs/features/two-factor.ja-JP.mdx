@@ -19,8 +19,8 @@ Better Auth の `twoFactor` プラグインは `APP_NAME` を発行者として�
 `/app/settings` と `/admin/settings` の **セキュリティ** タブは `TwoFactorCard` を表示し、このカードが `src/data/auth.ts` の `TWO_FACTOR_INTENT` のいずれかの値を指定して `TwoFactorDialog`（`src/presentation/components/custom/settings`）を開きます。
 
 1. パスワードの手順で `enableTwoFactor` を呼び出し、TOTP URI とバックアップコードを受け取ります。
-2. 確認の手順では、URI を QR コードとして描画し（`TwoFactorQrCode`。`uqr` で URI をエンコードし、モジュールを 1 つの SVG パスとして、どちらのテーマでも白地に黒で描画します）、手入力用に URI 内のセットアップキー（`extractTotpSecret`）をコピーボタン付きで表示して、<RepositoryFact name="twoFactorCodeLength" /> 桁のコードを `verifyTotp` で確認します。Better Auth が 2FA を有効にするのは、このコードを確認した後だけです。
-3. `BackupCodes` はコードを一度だけ表示し、**コードをコピー** と **ダウンロード** を備えます。ダウンロードされるのは、`APP_SLUG` から名前を付け、先頭にアプリケーション名とアカウントのアドレスを記したテキストファイルです。**保存しました** を押すまで、ダイアログは外側のクリックでは閉じません。
+2. 確認の手順は、番号付きの 2 つのステップに分かれます。1 つ目では URI を QR コードとして描画し（`TwoFactorQrCode`。`uqr` で URI をエンコードし、モジュールを 1 つの SVG パスとして、どちらのテーマでも白地に黒で描画します）、URI 内のセットアップキー（`extractTotpSecret`）を 4 文字ずつ区切って表示します。コピーボタンはスペースを除いたキーをコピーし、コピーしたことを知らせます。2 つ目では <RepositoryFact name="twoFactorCodeLength" /> 桁のコードを入力させます。このステップは開いたときにフォーカスを受け取るので、ユーザーが触れていないコントロールにフォーカスリングが表示されることはありません。コードは `verifyTotp` で確認し、コードの入力欄とボタンは同じ幅です。Better Auth が 2FA を有効にするのはこのコードを確認した後だけで、拒否されたコードのエラーはボタンの上のアラートに表示されたままになります。
+3. `BackupCodes` はコードを一度だけ表示し、**コードをコピー** と **ダウンロード** を備えます。ダウンロードされるのは、`APP_SLUG` から名前を付け、先頭にアプリケーション名とアカウントのアドレスを記したテキストファイルです。**保存しました** を押すまで、ダイアログは外側のクリックでは閉じません。その後、顧客はページにとどまり、2FA が有効になったことをトーストで知らされます。スタッフは後述のとおり管理画面へ進みます。
 
 2FA が有効な場合、**新しいバックアップコード** はパスワードを求めて `generateBackupCodes` を呼び出し、すべてのコードを置き換えて、新しいコードを同じ方法で表示します。**無効にする** はパスワードを求めて `disableTwoFactor` を呼び出します。カードは現在のセッションの `twoFactorEnabled` を読み取り、二段階認証のリクエストの実行中はボタンを無効にします。リクエストの完了前に閉じた手順は、完了しても何も表示しません。Better Auth はこれらの呼び出しにパスワードを必須とするため、GitHub または Google だけでログインするアカウントには、先にパスワードを設定するよう案内します。
 
@@ -34,8 +34,8 @@ Better Auth の `twoFactor` プラグインは `APP_NAME` を発行者として�
 
 スタッフ、つまり `admin: ["access"]` を持つロール（`auth.access.ts` の `STAFF_PERMISSION`。現在は管理者と編集者）は、2FA を有効にしているときだけ管理画面を使えます。`lacksStaffTwoFactor` がセッションのロールと `twoFactorEnabled` から判定し、次の 3 か所で確認します。
 
-- `requireAdmin` は、2FA のないスタッフをすべての `/admin` ページから `/app/settings` の **セキュリティ** タブに送り、`TwoFactorCard` がその理由を示します。あとで 2FA を無効にすると、再びそこに送られます。
+- `requireAdmin` は、2FA のないスタッフをすべての `/admin` ページから `/auth/two-factor-setup` に送り、元のページを `redirect` に保持します。この手順では管理画面に 2FA が必要な理由を説明し、設定に必要なものを挙げて `TwoFactorDialog` を開きます。`requireStaffTwoFactorSetup` は、ほかのユーザーをこの手順に入れません。バックアップコードを保存すると、`finishSignIn` がセッションを読み直し、再読み込みせずに `redirect` または `/admin` へ進んで、管理画面が開いたことをトーストで知らせます。あとで 2FA を無効にすると、再びこの手順に送られます。
 - `authorized(...)` は、権限を指定するすべてのサーバー関数を `TWO_FACTOR_REQUIRED` で拒否します。権限を指定しない関数は、アカウント自身の設定も含めて引き続き使えます。
 - `staff-two-factor` プラグインは、Better Auth 自身の `/admin/*` エンドポイントを `TWO_FACTOR_REQUIRED` で拒否します。ただし `/admin/stop-impersonating` は除くので、管理者はいつでも代理ログインを終了できます。
 
-GitHub または Google だけでログインするスタッフは、上記のとおり先にパスワードを設定します。
+GitHub または Google だけでログインするスタッフには、この手順で先にパスワードを設定するよう案内し、`/app/settings` の **セキュリティ** タブへのリンクを示します。顧客ワークスペースでは、スタッフのサイドバーに **管理画面** が表示され、管理画面のユーザーメニューから **顧客ワークスペース** に戻れます。

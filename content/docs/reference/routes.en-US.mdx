@@ -71,16 +71,17 @@ The `/courses` layout (`_site._marketing.courses.tsx`) sits in the `_site` and `
 
 The `/auth` layout (`auth.tsx`) has no guard; individual pages do.
 
-| Path                    | Constant               | Route file                 | Guard                                                      |
-| ----------------------- | ---------------------- | -------------------------- | ---------------------------------------------------------- |
-| `/auth/sign-in`         | `AUTH.SIGN_IN`         | `auth.sign-in.tsx`         | `redirectIfSignedIn`                                       |
-| `/auth/sign-up`         | `AUTH.SIGN_UP`         | `auth.sign-up.tsx`         | `redirectIfSignedIn`                                       |
-| `/auth/forgot-password` | `AUTH.FORGOT_PASSWORD` | `auth.forgot-password.tsx` | none                                                       |
-| `/auth/reset-password`  | `AUTH.RESET_PASSWORD`  | `auth.reset-password.tsx`  | none                                                       |
-| `/auth/two-factor`      | `AUTH.TWO_FACTOR`      | `auth.two-factor.tsx`      | none                                                       |
-| `/auth/verify-email`    | `AUTH.VERIFY_EMAIL`    | `auth.verify-email.tsx`    | Redirects a `token` to Better Auth's verification endpoint |
-| `/auth/invite`          | `AUTH.INVITE`          | `auth.invite.tsx`          | none                                                       |
-| `/auth/callback`        | `AUTH.CALLBACK`        | `auth.callback.tsx`        | `redirectAfterAuth`                                        |
+| Path                     | Constant                | Route file                  | Guard                                                      |
+| ------------------------ | ----------------------- | --------------------------- | ---------------------------------------------------------- |
+| `/auth/sign-in`          | `AUTH.SIGN_IN`          | `auth.sign-in.tsx`          | `redirectIfSignedIn`                                       |
+| `/auth/sign-up`          | `AUTH.SIGN_UP`          | `auth.sign-up.tsx`          | `redirectIfSignedIn`                                       |
+| `/auth/forgot-password`  | `AUTH.FORGOT_PASSWORD`  | `auth.forgot-password.tsx`  | none                                                       |
+| `/auth/reset-password`   | `AUTH.RESET_PASSWORD`   | `auth.reset-password.tsx`   | none                                                       |
+| `/auth/two-factor`       | `AUTH.TWO_FACTOR`       | `auth.two-factor.tsx`       | none                                                       |
+| `/auth/two-factor-setup` | `AUTH.TWO_FACTOR_SETUP` | `auth.two-factor-setup.tsx` | `requireStaffTwoFactorSetup`                               |
+| `/auth/verify-email`     | `AUTH.VERIFY_EMAIL`     | `auth.verify-email.tsx`     | Redirects a `token` to Better Auth's verification endpoint |
+| `/auth/invite`           | `AUTH.INVITE`           | `auth.invite.tsx`           | none                                                       |
+| `/auth/callback`         | `AUTH.CALLBACK`         | `auth.callback.tsx`         | `redirectAfterAuth`                                        |
 
 ## Customer app
 

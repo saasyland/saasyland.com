@@ -12,9 +12,10 @@ import { LOCAL_SERVER_ORIGIN } from "~/src/data/local-server"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
 import { FAILURE_EXIT_CODE, runCommand, scriptArguments } from "./run-command.ts"
-import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
+import { TEST_ACCOUNTS, TEST_PASSWORD, TEST_TWO_FACTOR_SECRET } from "~/e2e/data/accounts"
 import { TEST_COURSE_LEARNER } from "~/e2e/data/licenses"
 import { TEST_BUYER_ORDERS } from "~/e2e/data/payments"
+import { totpCode } from "~/e2e/fixtures/totp"
 import { APP_GITHUB_OWNER, APP_GITHUB_REPO, APP_GITHUB_STARGAZERS_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
@@ -31,6 +32,7 @@ const HALF = 0.5
 const PAGE_SCROLLER = "[data-page-scroller]"
 const SIDEBAR_LINK = '[data-sidebar="menu-button"]'
 const SIGN_IN_FORM = { EMAIL: "#sign-in-email", PASSWORD: "#sign-in-password", SUBMIT: "sign-in-form-submit-button" } as const
+const TWO_FACTOR_FORM = { CODE: "#two-factor-code", SUBMIT: "two-factor-form-submit-button" } as const
 
 const TOUR = {
   FILE: "landing-page-tour.webp",
@@ -126,10 +128,16 @@ interface WorkspaceStop {
   readonly views: readonly View[]
 }
 
+interface SecondStep {
+  readonly at: string
+  readonly code: () => string
+}
+
 interface SignIn {
   readonly email: string
   readonly from: string
   readonly password: string
+  readonly secondStep?: SecondStep
   readonly to: string
 }
 
@@ -207,7 +215,13 @@ const WORKSPACE_TOURS: readonly WorkspaceTour[] = [
   },
   {
     file: "admin-console-tour.webp",
-    signIn: { email: admin.email, from: ROUTES.AUTH.SIGN_IN, password: TEST_PASSWORD, to: ROUTES.ADMIN.INDEX },
+    signIn: {
+      email: admin.email,
+      from: ROUTES.AUTH.SIGN_IN,
+      password: TEST_PASSWORD,
+      secondStep: { at: ROUTES.AUTH.TWO_FACTOR, code: () => totpCode(TEST_TWO_FACTOR_SECRET) },
+      to: ROUTES.ADMIN.INDEX,
+    },
     stops: [
       {
         views: [
@@ -480,11 +494,16 @@ const visit = async (camera: Camera, reel: Reel, { open, views }: WorkspaceStop)
   return fold(views, arrived, (current, view) => look(camera, current, view))
 }
 
-const signInAs = async (page: Page, baseUrl: string, { email, from, password, to }: SignIn): Promise<void> => {
+const signInAs = async (page: Page, baseUrl: string, { email, from, password, secondStep, to }: SignIn): Promise<void> => {
   await page.goto(new URL(from, baseUrl).href, { waitUntil: "networkidle" })
   await page.locator(SIGN_IN_FORM.EMAIL).fill(email)
   await page.locator(SIGN_IN_FORM.PASSWORD).fill(password)
   await page.getByTestId(SIGN_IN_FORM.SUBMIT).click()
+  if (secondStep !== undefined) {
+    await page.waitForURL((url) => url.pathname === secondStep.at)
+    await page.locator(TWO_FACTOR_FORM.CODE).fill(secondStep.code())
+    await page.getByTestId(TWO_FACTOR_FORM.SUBMIT).click()
+  }
   await page.waitForURL((url) => url.pathname === to)
   await page.reload()
 }

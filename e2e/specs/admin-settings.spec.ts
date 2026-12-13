@@ -14,6 +14,7 @@ import { turnOnTestTwoFactor } from "~/e2e/fixtures/two-factor"
 import { AuthPage } from "~/e2e/pages"
 import { APP_NAVIGATION_WAIT_UNTIL, recordRenderedLocations, RENDERED_LOCATION_KEY } from "~/e2e/pages/base-page"
 import twoFactorSetupMessages from "~/messages/en-US/pages.auth.two-factor-setup.json" with { type: "json" }
+import { SETTINGS_TAB, type SettingsTab } from "~/src/data/auth"
 
 const [admin] = TEST_ACCOUNTS
 const { business, logo } = settingsMessages
@@ -50,7 +51,7 @@ interface Device {
 
 const clientHeaders = (): Record<string, string> => ({ "CF-Connecting-IP": `2001:db8:${crypto.randomUUID().slice(0, 4)}::` })
 
-const card = (page: Page, title: string): Locator =>
+const section = (page: Page, title: string): Locator =>
   page.locator("[data-slot=card]").filter({ has: page.getByRole("heading", { exact: true, level: 2, name: title }) })
 
 const twoFactorEmails = new Set<string>(TWO_FACTOR_TEST_EMAILS)
@@ -118,8 +119,8 @@ const signInAsNewAdminWithTwoFactor = async (
   return email
 }
 
-const openSecuritySettings = async (page: Page, authPage: AuthPage): Promise<void> => {
-  await page.goto(`${ROUTES.ADMIN.SETTINGS}?tab=security`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+const openSettings = async (page: Page, authPage: AuthPage, tab: SettingsTab): Promise<void> => {
+  await page.goto(`${ROUTES.ADMIN.SETTINGS}?tab=${tab}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await authPage.waitForAppReady()
   await authPage.waitForHydration(page.getByRole("tabpanel"))
 }
@@ -143,9 +144,9 @@ test.describe("admin security settings", () => {
     request,
   }) => {
     const email = await signInAsNewAdminWithTwoFactor({ authPage, baseURL, browser, page, request })
-    await openSecuritySettings(page, authPage)
+    await openSettings(page, authPage, SETTINGS_TAB.SECURITY)
 
-    const password = card(page, "Password")
+    const password = section(page, "Security")
     await password.getByLabel("Current password").fill(TEST_PASSWORD)
     await password.getByLabel("New password").fill(NEW_PASSWORD)
     await password.getByRole("button", { name: "Change password" }).click()
@@ -204,8 +205,8 @@ test.describe("admin security settings", () => {
     await expect(withCode.page).toHaveURL(ADMIN_HOME)
     await withCode.context.close()
 
-    await openSecuritySettings(page, authPage)
-    const consoleTwoFactor = card(page, "Two-factor authentication")
+    await openSettings(page, authPage, SETTINGS_TAB.SECURITY)
+    const consoleTwoFactor = section(page, "Security")
     await consoleTwoFactor.getByRole("button", { name: "Turn off" }).click()
     const disable = page.getByRole("dialog", { name: "Turn off two-factor authentication" })
     await disable.getByLabel("Current password").fill(TEST_PASSWORD)
@@ -232,8 +233,8 @@ test.describe("admin security settings", () => {
     await expect(firefox.page).toHaveURL(ADMIN_HOME)
     await expect(iphone.page).toHaveURL(ADMIN_HOME)
 
-    await openSecuritySettings(page, authPage)
-    const sessions = card(page, "Sessions")
+    await openSettings(page, authPage, SETTINGS_TAB.SESSIONS)
+    const sessions = section(page, "Sessions")
     await expect(sessions.getByRole("listitem")).toHaveCount(3)
     await sessions.getByRole("button", { name: "Sign out Firefox on Windows" }).click()
     await page.getByRole("alertdialog").getByRole("button", { name: "Sign out", exact: true }).click()
@@ -255,7 +256,7 @@ test.describe("admin security settings", () => {
   })
 })
 
-test.describe("admin general settings", () => {
+test.describe("admin business settings", () => {
   test("the admin saves the business profile, and uploads, replaces and removes its logo", async ({ appPage, authPage, page }) => {
     const suffix = crypto.randomUUID().slice(0, 8)
     const profile = {
@@ -265,7 +266,7 @@ test.describe("admin general settings", () => {
     }
     await authPage.signIn(admin.email)
     await expect(page).toHaveURL(ADMIN_HOME)
-    await page.goto(ROUTES.ADMIN.SETTINGS, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await page.goto(`${ROUTES.ADMIN.SETTINGS}?tab=${SETTINGS_TAB.BUSINESS}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await appPage.waitForAppReady()
 
     await page.getByRole("textbox", { name: business.name }).fill(profile.name)

@@ -9,6 +9,7 @@ import confirmMessages from "~/messages/en-US/pages.newsletter.confirm.json" wit
 import unsubscribeMessages from "~/messages/en-US/pages.newsletter.unsubscribe.json" with { type: "json" }
 import cardMessages from "~/messages/de-DE/components.custom.newsletter-card.json" with { type: "json" }
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { SETTINGS_TAB } from "~/src/data/auth"
 import {
   CONFIRMATION_STATUS,
   NEWSLETTER_EMAIL_PURPOSE,
@@ -96,7 +97,7 @@ const pressOnPage = async (appPage: BasePage, page: Page, url: URL, action: stri
 }
 
 const openSettings = async (appPage: BasePage, page: Page) => {
-  await page.goto(`/${SETTINGS_LOCALE}${ROUTES.APP.SETTINGS.INDEX}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  await page.goto(`/${SETTINGS_LOCALE}${ROUTES.APP.SETTINGS.INDEX}?tab=${SETTINGS_TAB.PREFERENCES}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await appPage.waitForAppReady()
   const buildLog = page.getByRole("switch", { exact: true, name: cardMessages.label })
   const label = page.locator("label").filter({ has: buildLog })
@@ -262,7 +263,7 @@ test("a signed-in customer turns the build log on and off from the settings in t
   await authPage.signUp(email, SIGN_UP_PASSWORD)
   await expect(page).not.toHaveURL(/\/auth\//u)
   const unconfirmed = await openSettings(appPage, page)
-  await expect(page.getByRole("heading", { exact: true, level: 2, name: cardMessages.title })).toBeVisible()
+  await expect(page.getByRole("heading", { exact: true, level: 3, name: cardMessages.title })).toBeVisible()
   await expect(unconfirmed.buildLog).toBeDisabled()
   await expect(unconfirmed.buildLog).toHaveAccessibleDescription(cardMessages.unconfirmed)
   await page.goto((await expectVerificationEmail(request, email)).toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })

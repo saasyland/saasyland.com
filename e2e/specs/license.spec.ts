@@ -26,6 +26,7 @@ import { APP_NAVIGATION_WAIT_UNTIL, openInNewTab } from "~/e2e/pages/base-page"
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 import licenseMessages from "~/messages/en-US/pages.license.json" with { type: "json" }
+import { SETTINGS_TAB } from "~/src/data/auth"
 
 const [admin, customer] = TEST_ACCOUNTS
 const BROWSER_TIMEZONE = "Asia/Tokyo"
@@ -139,10 +140,10 @@ test("a buyer's new email reaches their customer record in Polar once the new ad
   await buyLicense(request, { tier: LICENSE_TIER.CORE, userId })
   const newEmail = `buyer-moved.${crypto.randomUUID()}@example.test`
 
-  await page.goto(`${ROUTES.APP.SETTINGS.INDEX}?tab=general`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  await page.goto(ROUTES.APP.SETTINGS.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await authPage.waitForAppReady()
   await authPage.waitForHydration(page.getByRole("tabpanel"))
-  const address = page.locator("[data-slot=card]").filter({ has: page.getByRole("heading", { exact: true, level: 2, name: "Email address" }) })
+  const address = page.locator("[data-slot=card]").filter({ has: page.getByRole("heading", { exact: true, level: 2, name: "Profile" }) })
   await address.getByRole("button", { name: "Change email" }).click()
   await address.getByRole("textbox", { name: "New email address" }).fill(newEmail)
   await address.getByRole("button", { name: "Send the link there" }).click()
@@ -238,7 +239,7 @@ test.describe("display preferences", () => {
     await authPage.signInSubmitButton().click()
     await expect(page).toHaveURL("/app")
 
-    const { tab: settings } = await openInNewTab(context, "/app/settings")
+    const { tab: settings } = await openInNewTab(context, `${ROUTES.APP.SETTINGS.INDEX}?tab=${SETTINGS_TAB.PREFERENCES}`)
     await timeZoneField(settings).fill("New York")
     await settings.getByRole("option", { name: "New York (Eastern Time)", exact: true }).click()
     await expect(timeZoneField(settings)).toHaveValue("New York (Eastern Time)")
@@ -249,7 +250,7 @@ test.describe("display preferences", () => {
     await expect(activation(license)).toContainText("Jan 1, 2025, 7:00 AM EST")
     await license.close()
 
-    const { tab: settingsAgain } = await openInNewTab(context, "/app/settings")
+    const { tab: settingsAgain } = await openInNewTab(context, `${ROUTES.APP.SETTINGS.INDEX}?tab=${SETTINGS_TAB.PREFERENCES}`)
     await expect(timeZoneField(settingsAgain)).toHaveValue("New York (Eastern Time)")
     await settingsAgain.getByRole("button", { name: "Detect from this browser", exact: true }).click()
     await expect(timeZoneField(settingsAgain)).toHaveValue("Tokyo (Japan Standard Time)")

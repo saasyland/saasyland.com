@@ -874,7 +874,7 @@ export const AUTH_FLOWS = [
     outcome:
       "The admin saves the business name, support email and postal address, finds them after a reload, and uploads, replaces and, after a confirmation, removes the business logo, which the site serves from its own path",
     status: FLOW_STATUS.COVERED,
-    tests: [{ spec: "admin-settings.spec.ts", title: "admin general settings › the admin saves the business profile, and uploads, replaces and removes its logo" }],
+    tests: [{ spec: "admin-settings.spec.ts", title: "admin business settings › the admin saves the business profile, and uploads, replaces and removes its logo" }],
   },
   {
     feature: FLOW_FEATURE.SECURITY,
@@ -1018,5 +1018,73 @@ export const AUTH_FLOWS = [
     outcome: "The overview and the licence page of a licence holder fit a 360 px window in every locale without scrolling sideways",
     status: FLOW_STATUS.COVERED,
     tests: [{ spec: "workspace-overview.spec.ts", title: "workspace overview › the overview and the licence page fit a small phone in en-US" }],
+  },
+  {
+    feature: FLOW_FEATURE.ACCOUNT,
+    id: "settings-sections-order",
+    outcome:
+      "/app/settings lists Profile, Preferences, Security, Sessions, Connected accounts and Account, and /admin/settings adds Business before Account for a role that manages the settings",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "settings-sections.spec.ts",
+        title: "settings sections › the workspace lists Profile, Preferences, Security, Sessions, Connected accounts and Account",
+      },
+      { spec: "settings-sections.spec.ts", title: "settings sections › the console lists Business before Account for an admin" },
+    ],
+  },
+  {
+    feature: FLOW_FEATURE.ACCOUNT,
+    id: "settings-section-addresses",
+    outcome:
+      "Each settings section opens at its own ?tab= address, Profile at the page's own address, and Back and Forward move between the sections a visitor opened",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "settings-sections.spec.ts",
+        title: "settings sections › each section opens at its own address, and Back and Forward move between them",
+      },
+    ],
+  },
+  {
+    feature: FLOW_FEATURE.ACCOUNT,
+    id: "account-summary-customer",
+    outcome:
+      "A customer's Account section names their address, their role and its code, says the role opens no console permissions, lists their sign-in methods, leads to Connected accounts and ends with the account's deletion",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "settings-sections.spec.ts",
+        title: "settings sections › a customer's Account section says the role opens no console permissions and leads to Connected accounts",
+      },
+    ],
+  },
+  {
+    feature: FLOW_FEATURE.ADMIN_SETTINGS,
+    id: "account-summary-admin",
+    outcome:
+      "An admin's Account section in /admin/settings lists every resource the admin role grants with its actions, read from the role itself, and offers no deletion",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "settings-sections.spec.ts",
+        title: "settings sections › an admin's Account section lists every resource the admin role grants, and offers no deletion",
+      },
+    ],
+  },
+  {
+    feature: FLOW_FEATURE.I18N,
+    id: "settings-small-phone",
+    outcome:
+      "Every section of /app/settings and /admin/settings fits a 360 px window in English, German and Polish without scrolling sideways, its card inside its column",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      { spec: "settings-sections.spec.ts", title: "settings sections › every settings section at /app/settings fits a 360 px phone in en-US" },
+      { spec: "settings-sections.spec.ts", title: "settings sections › every settings section at /app/settings fits a 360 px phone in de-DE" },
+      { spec: "settings-sections.spec.ts", title: "settings sections › every settings section at /app/settings fits a 360 px phone in pl-PL" },
+      { spec: "settings-sections.spec.ts", title: "settings sections › every settings section at /admin/settings fits a 360 px phone in en-US" },
+      { spec: "settings-sections.spec.ts", title: "settings sections › every settings section at /admin/settings fits a 360 px phone in de-DE" },
+      { spec: "settings-sections.spec.ts", title: "settings sections › every settings section at /admin/settings fits a 360 px phone in pl-PL" },
+    ],
   },
 ] as const satisfies readonly Flow[]

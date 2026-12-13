@@ -372,7 +372,7 @@ TanStack Router は、レイアウトの `beforeLoad` をその配下へのナ�
 | クリックごとのセッションリクエスト | 1、**ユーザー管理** は 2 | セッションが新しい間はなし |
 | 再訪が待つサーバー関数のリクエスト | 1–2                      | 0                          |
 
-サーバー関数も <RepositoryFact name="sessionCookieCacheSeconds" unit="second" /> の間は Better Auth の署名付きクッキーキャッシュからセッションを読むので（[セキュリティモデル](/docs/architecture/security-model)）、ほとんどのクリックでサーバー関数ごとに D1 への往復が 1 回減ります。[ワークスペースのページは 1 往復で読み込む](#workspace-pages-load-in-one-round)と同じ計測環境で、両方の変更の前と後のビルドを交互に 3 ラウンド計測した中央値です。
+読み取るサーバー関数も最大 <RepositoryFact name="sessionCookieCacheSeconds" unit="second" /> 前の Better Auth の署名付きクッキーキャッシュからセッションを受け入れ、書き込むサーバー関数は引き続き D1 を確認するので（[セキュリティモデル](/docs/architecture/security-model)）、ほとんどのクリックでサーバー関数ごとに D1 への往復が 1 回減ります。[ワークスペースのページは 1 往復で読み込む](#workspace-pages-load-in-one-round)と同じ計測環境で、両方の変更の前と後のビルドを交互に 3 ラウンド計測した中央値です。
 
 | 指標                                                           | 変更前   | 変更後   |
 | -------------------------------------------------------------- | -------- | -------- |

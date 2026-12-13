@@ -52,7 +52,7 @@ export const deleteCategory = createServerFn({ method: "POST" })
 .middleware([withRateLimit("enable-two-factor", RATE_LIMITS.SENSITIVE), authorized()])
 ```
 
-`authorized` lee la sesión con `getRequestSession`, que reutiliza una sola consulta por petición y lee la caché de cookies firmada de Better Auth durante hasta <RepositoryFact name="sessionCookieCacheSeconds" unit="second" /> antes de leer D1, así que una sesión revocada, un bloqueo o un cambio de rol llegan a las funciones de servidor dentro de ese tiempo ([Modelo de seguridad](/docs/architecture/security-model)).
+`authorized` lee la sesión con `getRequestSession`, que reutiliza una sola consulta por petición. Una función de servidor que escribe es un `POST`, y su sesión se comprueba contra D1 en cada llamada; solo una lectura `GET` acepta la caché de cookies firmada de Better Auth, con <RepositoryFact name="sessionCookieCacheSeconds" unit="second" /> de antigüedad como máximo. Por eso, una sesión revocada, un bloqueo o un cambio de rol detienen las escrituras al instante y llegan a las lecturas dentro de ese tiempo ([Modelo de seguridad](/docs/architecture/security-model)).
 
 ## Código solo de servidor
 

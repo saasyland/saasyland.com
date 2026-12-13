@@ -372,7 +372,7 @@ Zmierzone na buildzie `bun run build:test` serwowanym przez `bun run start:test`
 | Żądania sesji na kliknięcie                        | 1, 2 dla **Użytkownicy** | żadnych, dopóki sesja jest świeża |
 | Żądania funkcji serwerowych, na które czeka powrót | 1–2                      | 0                                 |
 
-Ponieważ także funkcja serwerowa czyta sesję z podpisanego cookie cache Better Auth przez <RepositoryFact name="sessionCookieCacheSeconds" unit="second" /> ([Model bezpieczeństwa](/docs/architecture/security-model)), większość kliknięć potrzebuje o jedną wymianę z D1 mniej na funkcję serwerową. Ten sam zestaw co w [Strony panelu administracyjnego i panelu klienta ładują się za jednym razem](#workspace-pages-load-in-one-round), na buildach sprzed obu zmian i po nich, 3 przeplatane rundy, mediany:
+Ponieważ także funkcja serwerowa, która tylko czyta, przyjmuje sesję z podpisanego cookie cache Better Auth nie starszego niż <RepositoryFact name="sessionCookieCacheSeconds" unit="second" />, a funkcja, która zapisuje, nadal sprawdza D1 ([Model bezpieczeństwa](/docs/architecture/security-model)), większość kliknięć potrzebuje o jedną wymianę z D1 mniej na funkcję serwerową. Ten sam zestaw co w [Strony panelu administracyjnego i panelu klienta ładują się za jednym razem](#workspace-pages-load-in-one-round), na buildach sprzed obu zmian i po nich, 3 przeplatane rundy, mediany:
 
 | Pomiar                                                                    | Przed    | Po       |
 | ------------------------------------------------------------------------- | -------- | -------- |

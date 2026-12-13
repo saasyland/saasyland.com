@@ -372,7 +372,7 @@ Medido en una build de `bun run build:test` servida por `bun run start:test`, en
 | Peticiones de sesión por clic                                      | 1, 2 para **Gestión de usuarios** | ninguna mientras la sesión está fresca |
 | Peticiones a funciones de servidor que espera una visita de vuelta | 1–2                               | 0                                      |
 
-Como una función de servidor también lee la sesión de la caché de cookies firmada de Better Auth durante <RepositoryFact name="sessionCookieCacheSeconds" unit="second" /> ([Modelo de seguridad](/docs/architecture/security-model)), la mayoría de los clics necesitan una ida y vuelta a D1 menos por función de servidor. El mismo montaje que en [Las páginas del espacio de trabajo cargan en una sola ronda](#workspace-pages-load-in-one-round), en builds de antes y después de ambos cambios, 3 rondas intercaladas, medianas:
+Como una función de servidor que lee también acepta la sesión de la caché de cookies firmada de Better Auth, con <RepositoryFact name="sessionCookieCacheSeconds" unit="second" /> de antigüedad como máximo, mientras que una que escribe sigue comprobando D1 ([Modelo de seguridad](/docs/architecture/security-model)), la mayoría de los clics necesitan una ida y vuelta a D1 menos por función de servidor. El mismo montaje que en [Las páginas del espacio de trabajo cargan en una sola ronda](#workspace-pages-load-in-one-round), en builds de antes y después de ambos cambios, 3 rondas intercaladas, medianas:
 
 | Medida                                                                        | Antes    | Después  |
 | ----------------------------------------------------------------------------- | -------- | -------- |

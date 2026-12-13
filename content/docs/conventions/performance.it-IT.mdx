@@ -372,7 +372,7 @@ Misurato su una build di `bun run build:test` servita da `bun run start:test`, i
 | Richieste della sessione per clic                           | 1, 2 per **Gestione degli utenti** | nessuna finché la sessione è fresca |
 | Richieste a funzioni server attese da una visita di ritorno | 1–2                                | 0                                   |
 
-Poiché anche una server function legge la sessione dalla cache dei cookie firmata di Better Auth per <RepositoryFact name="sessionCookieCacheSeconds" unit="second" /> ([Modello di sicurezza](/docs/architecture/security-model)), la maggior parte dei clic richiede un’andata e ritorno verso D1 in meno per server function. Lo stesso banco di prova di [Le pagine dell’area di lavoro si caricano in un solo giro](#workspace-pages-load-in-one-round), su build di prima e dopo entrambe le modifiche, 3 giri alternati, mediane:
+Poiché anche una server function che legge accetta la sessione dalla cache dei cookie firmata di Better Auth, vecchia al massimo <RepositoryFact name="sessionCookieCacheSeconds" unit="second" />, mentre una che scrive controlla sempre D1 ([Modello di sicurezza](/docs/architecture/security-model)), la maggior parte dei clic richiede un’andata e ritorno verso D1 in meno per server function. Lo stesso banco di prova di [Le pagine dell’area di lavoro si caricano in un solo giro](#workspace-pages-load-in-one-round), su build di prima e dopo entrambe le modifiche, 3 giri alternati, mediane:
 
 | Misura                                                                              | Prima    | Dopo     |
 | ----------------------------------------------------------------------------------- | -------- | -------- |

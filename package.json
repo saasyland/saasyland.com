@@ -174,7 +174,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "@cloudflare/vite-plugin": "^1.72.2",
+    "@cloudflare/vite-plugin": "^2.0.1",
     "@fontsource-variable/noto-sans-jp": "^5.3.2",
     "@formatjs/icu-messageformat-parser": "3.5.23",
     "@libsql/client": "^0.18.0",
@@ -195,6 +195,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "@vitest/coverage-v8": "5.1.2",
+    "cf": "^1.0.0",
     "drizzle-kit": "0.31.11",
     "jsdom": "^31.2.0",
     "jsonc-parser": "^3.3.1",

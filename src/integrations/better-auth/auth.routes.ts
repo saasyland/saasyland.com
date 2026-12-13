@@ -1,4 +1,4 @@
-import type { QueryClient } from "@tanstack/react-query"
+import { type QueryClient, noop } from "@tanstack/react-query"
 import { type AnyRouteMatch, type ParsedLocation, redirect } from "@tanstack/react-router"
 import * as zod from "zod"
 
@@ -56,8 +56,20 @@ export const recordUserDataOwner = (queryClient: QueryClient): void => {
   }
 }
 
+const readRouteSession = (queryClient: QueryClient, { fresh }: { fresh: boolean }): Promise<RouteSession> => {
+  if (fresh) {
+    return queryClient.query({ ...getCurrentSessionQuery, staleTime: 0 })
+  }
+  if (queryClient.getQueryState(getCurrentSessionQuery.queryKey)?.isInvalidated === true) {
+    return queryClient.query(getCurrentSessionQuery)
+  }
+  const cached = queryClient.query({ ...getCurrentSessionQuery, staleTime: "static" })
+  void queryClient.query(getCurrentSessionQuery).catch(noop)
+  return cached
+}
+
 const loadRouteSession = async ({ context: { queryClient } }: AuthRouteContext, { fresh }: { fresh: boolean }): Promise<RouteSession> => {
-  const session = await queryClient.query(fresh ? { ...getCurrentSessionQuery, staleTime: 0 } : getCurrentSessionQuery)
+  const session = await readRouteSession(queryClient, { fresh })
   const owner = ownerOf(session)
   if (userDataOwners.get(queryClient) !== owner) {
     removeUserData(queryClient)

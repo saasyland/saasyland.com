@@ -122,14 +122,17 @@ describe("route authorization and locale handling", () => {
     await requireAdmin(context)
     expect(getSession).toHaveBeenCalledOnce()
   })
-  it("rechecks a cached admin session once it is stale and rejects it after revocation", async () => {
+  it("admits a navigation on a stale cached session while it rechecks it, and rejects the next one after revocation", async () => {
     const context = protectedPageContext()
     session(ROLE_CODES.ADMIN)
     await requireAdmin(context)
     signedOut()
     outliveTheCachedSession()
+    await expect(requireAdmin(context)).resolves.toHaveProperty("session.user.role", ROLE_CODES.ADMIN)
+    await vi.waitFor(() => {
+      expect(context.context.queryClient.getQueryData(getCurrentSessionQuery.queryKey)).toBeNull()
+    })
     await expect(requireAdmin(context)).rejects.toHaveProperty("options.to", "/auth/sign-in")
-    expect(context.context.queryClient.getQueryData(getCurrentSessionQuery.queryKey)).toBeNull()
     expect(getSession).toHaveBeenCalledTimes(2)
   })
   it("tells a visitor moving within the workspace that the session ended after another check already emptied the cached session", async () => {
@@ -141,12 +144,16 @@ describe("route authorization and locale handling", () => {
     )
     expect(getSession).not.toHaveBeenCalled()
   })
-  it("rechecks a stale admin role instead of trusting it", async () => {
+  it("rechecks a stale admin role in the background and sends the next navigation of a former admin to the workspace", async () => {
     const context = protectedPageContext()
     session(ROLE_CODES.ADMIN)
     await requireAdmin(context)
     session(ROLE_CODES.CUSTOMER)
     outliveTheCachedSession()
+    await requireAdmin(context)
+    await vi.waitFor(() => {
+      expect(context.context.queryClient.getQueryData(getCurrentSessionQuery.queryKey)).toHaveProperty("user.role", ROLE_CODES.CUSTOMER)
+    })
     await expect(requireAdmin(context)).rejects.toHaveProperty("options.to", "/app")
   })
   it("shares an in-flight session check and caches it for page consumers", async () => {
@@ -255,9 +262,12 @@ describe("cached data when the visitor changes", () => {
     await fillCache(context.context.queryClient)
     signedOut()
     outliveTheCachedSession()
+    await requireSignedIn(context)
+    await vi.waitFor(() => {
+      expect(context.context.queryClient.getQueryData(getCurrentSessionQuery.queryKey)).toBeNull()
+    })
     await expect(requireSignedIn(context)).rejects.toHaveProperty("options.to", "/auth/sign-in")
     expectOnlyPublicData(context.context.queryClient)
-    expect(context.context.queryClient.getQueryData(getCurrentSessionQuery.queryKey)).toBeNull()
   })
   it("removes the previous account's data and keeps public data when another account signs in", async () => {
     const context = protectedPageContext()
@@ -267,9 +277,12 @@ describe("cached data when the visitor changes", () => {
     const nextSession = anotherAccount()
     getSession.mockResolvedValue(nextSession)
     outliveTheCachedSession()
+    await requireSignedIn(context)
+    await vi.waitFor(() => {
+      expect(context.context.queryClient.getQueryData(getCurrentSessionQuery.queryKey)).toEqual(nextSession)
+    })
     await expect(requireSignedIn(context)).resolves.toEqual({ session: nextSession })
     expectOnlyPublicData(context.context.queryClient)
-    expect(context.context.queryClient.getQueryData(getCurrentSessionQuery.queryKey)).toEqual(nextSession)
   })
   it("removes the previous account's data at the next check when a component fetched the session again and found another account", async () => {
     const context = protectedPageContext()

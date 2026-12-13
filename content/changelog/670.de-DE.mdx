@@ -1,0 +1,1 @@
+- Behoben: `bun run db:studio:preview` und `bun run db:studio:production` öffnen wieder jede Tabelle. Drizzle Studio las die reservierte Tabelle `_cf_KV` von D1, die D1 mit `7500: not authorized: SQLITE_AUTH` ablehnt, und ein Patch für `drizzle-kit` lässt die `_cf_`-Tabellen jetzt weg. Siehe [Abhängigkeiten](/docs/conventions/dependencies#when-the-bug-is-upstream).

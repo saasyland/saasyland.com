@@ -1,0 +1,1 @@
+- 修正: `bun run db:studio:preview` と `bun run db:studio:production` が再びすべてのテーブルを開けるようになりました。Drizzle Studio は D1 の予約テーブル `_cf_KV` を読み込んでいましたが、D1 はこれを `7500: not authorized: SQLITE_AUTH` で拒否します。`drizzle-kit` へのパッチで `_cf_` テーブルを除くようにしました。[依存関係](/docs/conventions/dependencies#when-the-bug-is-upstream)

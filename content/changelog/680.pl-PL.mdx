@@ -1,1 +1,2 @@
 - Naprawiono: `cloudflare.config.ts` czyta nazwy Workerów, domeny niestandardowe i zbiór danych Analytics Engine ze stałych aplikacji zamiast trzymać własne kopie, a `bun run dev` dalej serwuje te moduły, bo łatka do `@cloudflare/vite-plugin` odcina od serwera deweloperskiego tylko sam plik konfiguracji. `vite-env.d.ts` leży teraz w `src/types/`. Zobacz [Zależności](/docs/conventions/dependencies#when-the-bug-is-upstream).
+- Zmieniono: witryna korzysta teraz z `@cloudflare/vite-plugin` 2.0.3 i `cf` 1.1.0, które dzielą jedną kopię `@cloudflare/runtime-types`.

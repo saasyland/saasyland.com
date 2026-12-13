@@ -1,1 +1,2 @@
 - 修正: `cloudflare.config.ts` は Worker 名、カスタムドメイン、Analytics Engine のデータセットを独自のコピーではなくアプリの定数から読むようになりました。`@cloudflare/vite-plugin` へのパッチで開発サーバーから外すのは設定ファイル自体だけにしたため、`bun run dev` は引き続きそれらのモジュールを配信します。`vite-env.d.ts` は `src/types/` に移りました。[依存関係](/docs/conventions/dependencies#when-the-bug-is-upstream)
+- 変更: サイトは `@cloudflare/vite-plugin` 2.0.3 と `cf` 1.1.0 を使うようになりました。両者は `@cloudflare/runtime-types` を 1 つ共有します。

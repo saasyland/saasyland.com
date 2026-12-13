@@ -1,5 +1,5 @@
 diff --git a/dist/index.mjs b/dist/index.mjs
-index dba22e38325aae9cc59b05d6597fe237a7f2e286..9342e23ad3aba38979d6b0448d872c30816295ff 100644
+index a8d739fb9f1cabb80423d96f8256da55053203ca..7f247e419143a2a4e9cb847fad0f730a69085cf5 100644
 --- a/dist/index.mjs
 +++ b/dist/index.mjs
 @@ -755,6 +755,7 @@ async function resolvePluginConfig(pluginConfig, userConfig, viteEnv) {

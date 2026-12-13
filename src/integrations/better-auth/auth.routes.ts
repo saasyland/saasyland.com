@@ -16,8 +16,6 @@ import type { AuthSearch } from "~/src/integrations/better-auth/auth.zod"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { SESSION_STALE_TIME_MS } from "~/src/modules/session/session.constants"
 
-import { SETTINGS_TAB } from "~/src/data/auth"
-
 import type { RouterContext } from "~/src/router"
 import { ROUTES } from "~/src/routes"
 
@@ -43,6 +41,10 @@ interface AuthPageContext extends AuthRouteContext {
 interface GuardRouter {
   readonly invalidate: () => Promise<void>
   readonly isServer: boolean
+}
+
+interface StaffSetupContext extends ProtectedRouteContext {
+  search: AuthSearch
 }
 
 interface RefusalRecheck {
@@ -176,7 +178,15 @@ export const requireAdmin = async (context: ProtectedRouteContext) => {
     throw redirect({ replace: true, to: ROUTES.APP.INDEX })
   }
   if (lacksStaffTwoFactor(result.session.user)) {
-    throw redirect({ replace: true, search: { tab: SETTINGS_TAB.SECURITY }, to: ROUTES.APP.SETTINGS.INDEX })
+    throw redirect({ replace: true, search: { redirect: context.location.publicHref }, to: ROUTES.AUTH.TWO_FACTOR_SETUP })
+  }
+  return result
+}
+
+export const requireStaffTwoFactorSetup = async (context: StaffSetupContext) => {
+  const result = await requireSignedIn(context)
+  if (!lacksStaffTwoFactor(result.session.user)) {
+    goToRedirectOrWorkspace(context.search, result.session.user.role)
   }
   return result
 }

@@ -117,7 +117,7 @@ describe("analyzeModule: references", () => {
       'export * as Item from "./other"',
       'import json from "./data.json" with { Item: "json" }',
       "const meta = import.meta.url",
-      'type Imported = import("~/src/__test__/other").Item',
+      'type Imported = import("./other").Item',
     ].join("\n")
 
     expect(countOf(source, "Item")).toBe(0)
@@ -179,7 +179,7 @@ describe("analyzeModule: references", () => {
 describe("analyzeModule: arrays, dynamic imports and ambient modules", () => {
   it("lists every array literal, every block and every import whose module is a string", () => {
     const source =
-      'const list = [[1], 2]\nconst lazy = () => import("~/src/__test__/lazy")\nconst dynamic = import("~/src/__test__" + name)\ntype Module = typeof import("~/src/__test__/types")\nfunction run() {\n  if (list) {}\n}\n'
+      'const list = [[1], 2]\nconst lazy = () => import("./lazy")\nconst dynamic = import("./" + name)\ntype Module = typeof import("./types")\nfunction run() {\n  if (list) {}\n}\n'
     const { arrays, blocks, imports } = analyzeModule(FILE, source)
 
     expect(arrays.map((array) => textOf(source, array))).toStrictEqual(["[[1], 2]", "[1]"])

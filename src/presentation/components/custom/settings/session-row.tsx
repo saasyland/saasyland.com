@@ -14,6 +14,8 @@ import { revokeSessionMutation } from "~/src/modules/session/use-cases/revoke-se
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
+import { SETTINGS_ACTIONS_CLASS, SETTINGS_ROW_CLASS } from "~/src/data/auth"
+
 import {
   AlertDialog,
   AlertDialogAction,
@@ -26,6 +28,7 @@ import {
 } from "~/src/presentation/components/shadcn/alert-dialog"
 import { Badge } from "~/src/presentation/components/shadcn/badge"
 import { Button } from "~/src/presentation/components/shadcn/button"
+import { Field, FieldContent, FieldDescription, FieldTitle } from "~/src/presentation/components/shadcn/field"
 
 export const useSessionDeviceName = (): ((session: { readonly userAgent?: string | null | undefined }) => string) => {
   const t = useTranslations("auth.security.sessions")
@@ -73,51 +76,54 @@ export const SessionRow = ({ isCurrent, session }: SessionRowProps): JSX.Element
   const details = [location, session.ipAddress, activity].filter((detail) => detail !== null && detail !== "")
 
   return (
-    <li className="flex items-center justify-between gap-4 px-(--card-spacing) py-3">
-      <div className="flex min-w-0 items-center gap-3">
-        <div className="flex size-9 shrink-0 items-center justify-center rounded-md border border-border bg-secondary text-muted-foreground">
-          {isMobile && <Smartphone aria-hidden className="size-4" />}
-          {!isMobile && <Laptop aria-hidden className="size-4" />}
-        </div>
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <p className="text-sm font-medium text-foreground">{device}</p>
-            {isCurrent && <Badge variant="accent">{t("auth.security.sessions.thisDevice")}</Badge>}
+    <li>
+      <Field className={SETTINGS_ROW_CLASS} orientation="responsive">
+        <div className="flex min-w-0 flex-1 items-start gap-3">
+          <div className="flex size-9 shrink-0 items-center justify-center rounded-md border border-border bg-secondary text-muted-foreground">
+            {isMobile && <Smartphone aria-hidden className="size-4" />}
+            {!isMobile && <Laptop aria-hidden className="size-4" />}
           </div>
-          <p className="text-spec text-pretty text-muted-foreground">{details.join(t("auth.security.sessions.separator"))}</p>
-          <p className="text-spec text-muted-foreground">{t("auth.security.sessions.signedIn", { date: session.createdAt })}</p>
+          <FieldContent className="min-w-0">
+            <FieldTitle className="flex-wrap">
+              <span>{device}</span>
+              {isCurrent && <Badge variant="accent">{t("auth.security.sessions.thisDevice")}</Badge>}
+            </FieldTitle>
+            <FieldDescription className="text-spec text-pretty">{details.join(t("auth.security.sessions.separator"))}</FieldDescription>
+            <FieldDescription className="text-spec">{t("auth.security.sessions.signedIn", { date: session.createdAt })}</FieldDescription>
+          </FieldContent>
         </div>
-      </div>
-      {!isCurrent && (
-        <AlertDialogTrigger>
-          <Button
-            aria-label={t("auth.security.sessions.revokeLabel", { device })}
-            className="shrink-0"
-            isPending={revokeSession.isPending}
-            size="sm"
-            variant="outline"
-          >
-            {t("auth.security.sessions.revoke")}
-          </Button>
-          <AlertDialog>
-            <AlertDialogHeader>
-              <AlertDialogTitle>{t("auth.security.sessions.revokeDialog.title", { device })}</AlertDialogTitle>
-              <AlertDialogDescription>{t("auth.security.sessions.revokeDialog.description", { device })}</AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>{t("auth.security.sessions.revokeDialog.cancel")}</AlertDialogCancel>
-              <AlertDialogAction
-                onPress={() => {
-                  revokeSession.mutate({ sessionId: session.id })
-                }}
-                variant="destructive"
+        {!isCurrent && (
+          <div className={SETTINGS_ACTIONS_CLASS}>
+            <AlertDialogTrigger>
+              <Button
+                aria-label={t("auth.security.sessions.revokeLabel", { device })}
+                isPending={revokeSession.isPending}
+                size="sm"
+                variant="outline"
               >
-                {t("auth.security.sessions.revokeDialog.confirm")}
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialog>
-        </AlertDialogTrigger>
-      )}
+                {t("auth.security.sessions.revoke")}
+              </Button>
+              <AlertDialog>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>{t("auth.security.sessions.revokeDialog.title", { device })}</AlertDialogTitle>
+                  <AlertDialogDescription>{t("auth.security.sessions.revokeDialog.description", { device })}</AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>{t("auth.security.sessions.revokeDialog.cancel")}</AlertDialogCancel>
+                  <AlertDialogAction
+                    onPress={() => {
+                      revokeSession.mutate({ sessionId: session.id })
+                    }}
+                    variant="destructive"
+                  >
+                    {t("auth.security.sessions.revokeDialog.confirm")}
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialog>
+            </AlertDialogTrigger>
+          </div>
+        )}
+      </Field>
     </li>
   )
 }

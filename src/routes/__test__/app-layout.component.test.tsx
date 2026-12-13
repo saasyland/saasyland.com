@@ -30,11 +30,16 @@ import { Route as OverviewRoute } from "~/src/routes/app.index"
 import { Route as SettingsRoute } from "~/src/routes/app.settings"
 import { Route as DeleteAccountRoute } from "~/src/routes/app.settings_.delete-account"
 
+import { SETTINGS_TAB } from "~/src/data/auth"
+
 import { ACCOUNT_DELETION_NOTICES } from "~/src/presentation/components/custom/settings/delete-account-card"
 
 import authLayoutMessages from "~/messages/en-US/auth.layout.json"
+import authSecurityMessages from "~/messages/en-US/auth.security.json"
 import authSessionMessages from "~/messages/en-US/auth.session.json"
+import newsletterCardMessages from "~/messages/en-US/components.custom.newsletter-card.json"
 import preferencesCardMessages from "~/messages/en-US/components.custom.preferences-card.json"
+import settingsMessages from "~/messages/en-US/components.custom.settings.json"
 import navigationAuthMessages from "~/messages/en-US/navigation.auth.json"
 import navigationContentMessages from "~/messages/en-US/navigation.content.json"
 import navigationCoursesMessages from "~/messages/en-US/navigation.courses.json"
@@ -210,13 +215,14 @@ describe("customer workspace routes", () => {
   })
 
   it("loads the settings page with its navigation, metadata and the saved time zone, without the overview's data", async () => {
-    const { queryClient, router } = await renderApp(ROUTES.APP.SETTINGS.INDEX)
+    const { queryClient, router } = await renderApp(`${ROUTES.APP.SETTINGS.INDEX}?tab=${SETTINGS_TAB.PREFERENCES}`)
 
     expect(await screen.findByRole("heading", { level: 1, name: pagesAppSettingsMessages.metadata.title })).toBeVisible()
     const nav = screen.getByRole("navigation", { name: navigation.label })
     expect(within(nav).getByRole("link", { name: navigationAuthMessages.app.settings })).toHaveAttribute("aria-current", "page")
-    expect(screen.getByRole("heading", { level: 2, name: preferencesCardMessages.title })).toBeVisible()
+    expect(screen.getByRole("heading", { level: 2, name: settingsMessages.sections.preferences.title })).toBeVisible()
     expect(screen.getByRole("combobox", { name: preferencesCardMessages.timezone.label })).toHaveValue(timezonesMessages["Europe/Warsaw"])
+    expect(screen.getByRole("switch", { name: newsletterCardMessages.label })).toBeInTheDocument()
     expect(queryClient.getQueryData(messagesQueryOptions({ locale: "en-US", namespace: "timezones" }).queryKey)).toBeDefined()
     for (const { load } of ACCOUNT_DELETION_NOTICES) {
       expect(load).toHaveBeenCalledOnce()
@@ -225,6 +231,19 @@ describe("customer workspace routes", () => {
     expect(router.state.matches.at(-1)?.meta).toEqual(
       expect.arrayContaining([expect.objectContaining({ content: pagesAppSettingsMessages.metadata.description, name: "description" })]),
     )
+  })
+
+  it("opens Profile at /app/settings, lists no Business section, and ends the Account section with the account's deletion", async () => {
+    const { router, user } = await renderApp(ROUTES.APP.SETTINGS.INDEX)
+
+    expect(await screen.findByRole("heading", { level: 2, name: settingsMessages.sections.profile.title })).toBeVisible()
+    expect(screen.queryByRole("tab", { name: settingsMessages.sections.business.title })).toBeNull()
+    await user.click(screen.getByRole("tab", { name: settingsMessages.sections.account.title }))
+
+    expect(await screen.findByRole("heading", { level: 2, name: settingsMessages.sections.account.title })).toBeVisible()
+    expect(router.state.location.href).toBe(`${ROUTES.APP.SETTINGS.INDEX}?tab=${SETTINGS_TAB.ACCOUNT}`)
+    expect(screen.getByRole("heading", { level: 3, name: settingsMessages.account.permissions.title })).toBeVisible()
+    expect(screen.getByRole("button", { name: authSecurityMessages.delete.start })).toBeVisible()
   })
 
   it("keeps the settings navigation active for nested pages and falls back to the overview header", async () => {

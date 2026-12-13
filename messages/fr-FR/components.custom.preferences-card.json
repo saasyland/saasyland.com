@@ -1,6 +1,4 @@
 {
-  "title": "Préférences",
-  "description": "Choisissez comment les dates et les heures s’affichent dans votre compte.",
   "timezone": {
     "label": "Fuseau horaire",
     "placeholder": "Rechercher une ville",

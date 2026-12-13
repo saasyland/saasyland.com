@@ -1,8 +1,4 @@
 {
-  "tabs": {
-    "general": "Generale",
-    "security": "Sicurezza"
-  },
   "email": {
     "title": "Indirizzo email",
     "description": "Dove inviamo i link di accesso, le ricevute e gli avvisi di sicurezza.",
@@ -71,8 +67,6 @@
     "copyFailed": "Non siamo riusciti a copiare i codici. Selezionali e copiali manualmente."
   },
   "accounts": {
-    "title": "Account collegati",
-    "description": "Accedi con questi account oltre che con il tuo indirizzo email.",
     "connected": "Collegato il {date, date, date}",
     "notConnected": "Non collegato",
     "connect": "Collega",
@@ -89,8 +83,6 @@
     }
   },
   "sessions": {
-    "title": "Sessioni",
-    "description": "I browser e i dispositivi connessi al tuo account.",
     "device": "{browser} su {os}",
     "unknownDevice": "Dispositivo sconosciuto",
     "thisDevice": "Questo dispositivo",

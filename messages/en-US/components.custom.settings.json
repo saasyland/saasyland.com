@@ -1,0 +1,63 @@
+{
+  "sections": {
+    "profile": {
+      "title": "Profile",
+      "description": "Your name and the email address of your account."
+    },
+    "preferences": {
+      "title": "Preferences",
+      "description": "Choices that apply only to your account."
+    },
+    "security": {
+      "title": "Security",
+      "description": "Your password and two-factor authentication."
+    },
+    "sessions": {
+      "title": "Sessions",
+      "description": "The browsers and devices that are signed in to your account."
+    },
+    "connected-accounts": {
+      "title": "Connected accounts",
+      "description": "Sign in with these accounts as well as with your email address."
+    },
+    "business": {
+      "title": "Business",
+      "description": "The name, contact details and logo of the business that runs this site."
+    },
+    "account": {
+      "title": "Account",
+      "description": "A summary of your account and of what its role allows."
+    }
+  },
+  "account": {
+    "holder": {
+      "title": "Name and email",
+      "description": "How the site names you and where it writes to you.",
+      "edit": "Edit profile"
+    },
+    "role": {
+      "title": "Role",
+      "description": "An admin assigns it in the admin console."
+    },
+    "roles": {
+      "admin": "Admin",
+      "editor": "Editor",
+      "customer": "Customer"
+    },
+    "permissions": {
+      "title": "Permissions",
+      "description": "What your role lets you do in the admin console.",
+      "none": "Your role opens no permissions in the admin console."
+    },
+    "methods": {
+      "title": "Sign-in methods",
+      "description": "The ways you can sign in to this account.",
+      "credential": "Email and password",
+      "manage": "Manage connected accounts"
+    },
+    "created": {
+      "title": "Account created",
+      "description": "When this account was created."
+    }
+  }
+}

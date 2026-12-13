@@ -1,7 +1,7 @@
 import type * as RouterModule from "@tanstack/react-router"
 import { screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
 
@@ -24,6 +24,7 @@ import { UserWidget } from "~/src/presentation/components/custom/admin/user-widg
 
 import authSecurityMessages from "~/messages/en-US/auth.security.json"
 import preferencesCardMessages from "~/messages/en-US/components.custom.preferences-card.json"
+import settingsMessages from "~/messages/en-US/components.custom.settings.json"
 import navigationAuthMessages from "~/messages/en-US/navigation.auth.json"
 import navigationCoursesMessages from "~/messages/en-US/navigation.courses.json"
 import pagesAdminMessages from "~/messages/en-US/pages.admin.json"
@@ -35,7 +36,10 @@ import { ROUTES } from "~/src/routes"
 vi.mock(import("~/src/hooks/use-mobile"), () => ({ useIsMobile: () => false }))
 vi.mock("@tanstack/react-router", async (importOriginal) => ({ ...(await importOriginal<typeof RouterModule>()), Outlet: () => null }))
 
-afterEach(() => vi.restoreAllMocks())
+afterEach(() => {
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+})
 
 describe("admin navigation", () => {
   it.each(["/admin", "/admin/unknown"])("renders breadcrumbs and navigation for %s", (path) => {
@@ -108,14 +112,24 @@ describe("admin navigation", () => {
   })
 })
 
-describe("general workspace settings", () => {
-  it("renders the general settings safely when the current session is unavailable", () => {
-    vi.spyOn(SettingsRoute, "useSearch").mockReturnValue({ tab: SETTINGS_TAB.GENERAL })
+describe("console settings", () => {
+  beforeEach(() => {
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn((media: string) => ({ addEventListener: vi.fn(), matches: false, media, removeEventListener: vi.fn() })),
+    )
+  })
+
+  it("renders the preferences safely when the current session is unavailable", () => {
+    vi.spyOn(SettingsRoute, "useSearch").mockReturnValue({ tab: SETTINGS_TAB.PREFERENCES })
     const queryClient = adminQueryClient()
     queryClient.setQueryData(getCurrentSessionQuery.queryKey, null)
     renderAdminPage(SettingsRoute.options.component, { queryClient })
     expect(screen.getByRole("combobox", { name: preferencesCardMessages.timezone.label })).toHaveValue(timezonesMessages.UTC)
-    expect(screen.getByRole("tab", { name: authSecurityMessages.tabs.security })).toHaveAttribute("href", "/admin/settings?tab=security")
+    expect(screen.getByRole("tab", { name: settingsMessages.sections.security.title })).toHaveAttribute(
+      "href",
+      "/admin/settings?tab=security",
+    )
   })
 
   it("renders security controls safely when the current session is unavailable", async () => {
@@ -123,21 +137,33 @@ describe("general workspace settings", () => {
     const queryClient = adminQueryClient()
     queryClient.setQueryData(getCurrentSessionQuery.queryKey, null)
     renderAdminPage(SettingsRoute.options.component, { queryClient })
-    expect(await screen.findByRole("tab", { name: authSecurityMessages.tabs.security })).toHaveAttribute("aria-selected", "true")
+    expect(await screen.findByRole("tab", { name: settingsMessages.sections.security.title })).toHaveAttribute("aria-selected", "true")
     expect(screen.getByRole("button", { name: authSecurityMessages.twoFactor.enable })).toBeVisible()
-    expect(screen.getByRole("heading", { name: authSecurityMessages.sessions.title })).toBeVisible()
     expect(screen.getByLabelText(authSecurityMessages.password.current)).toHaveValue("")
   })
 
-  it("shows the business profile, its logo and the admin's own saved time zone, and nothing that saves nothing", () => {
-    vi.spyOn(SettingsRoute, "useSearch").mockReturnValue({ tab: SETTINGS_TAB.GENERAL })
+  it("lists the business section for an admin, with its logo and its profile, and nothing that deletes the account", () => {
+    vi.spyOn(SettingsRoute, "useSearch").mockReturnValue({ tab: SETTINGS_TAB.BUSINESS })
     renderAdminPage(SettingsRoute.options.component)
-    expect(screen.getByRole("heading", { level: 2, name: pagesAdminSettingsMessages.business.title })).toBeVisible()
+    expect(screen.getByRole("heading", { level: 1, name: pagesAdminSettingsMessages.title })).toBeVisible()
+    expect(screen.getByRole("heading", { level: 2, name: settingsMessages.sections.business.title })).toBeVisible()
     expect(screen.getByRole("textbox", { name: pagesAdminSettingsMessages.business.name })).toHaveValue(adminBusinessProfile().name)
-    expect(screen.getByRole("heading", { level: 2, name: pagesAdminSettingsMessages.logo.title })).toBeVisible()
+    expect(screen.getByRole("heading", { level: 3, name: pagesAdminSettingsMessages.logo.title })).toBeVisible()
     expect(screen.queryByRole("button", { name: /delete/iu })).toBeNull()
-    expect(screen.getByRole("heading", { name: preferencesCardMessages.title })).toBeVisible()
+  })
+
+  it("shows the admin's own saved time zone and no newsletter switch", () => {
+    vi.spyOn(SettingsRoute, "useSearch").mockReturnValue({ tab: SETTINGS_TAB.PREFERENCES })
+    renderAdminPage(SettingsRoute.options.component)
     expect(screen.getByRole("combobox", { name: preferencesCardMessages.timezone.label })).toHaveValue(timezonesMessages["Europe/Warsaw"])
     expect(screen.queryByRole("switch")).toBeNull()
+  })
+
+  it("sums up the admin's account without a way to delete it", () => {
+    vi.spyOn(SettingsRoute, "useSearch").mockReturnValue({ tab: SETTINGS_TAB.ACCOUNT })
+    renderAdminPage(SettingsRoute.options.component)
+    expect(screen.getByRole("heading", { level: 3, name: settingsMessages.account.permissions.title })).toBeVisible()
+    expect(screen.getByText(settingsMessages.account.roles.admin)).toBeVisible()
+    expect(screen.queryByRole("button", { name: authSecurityMessages.delete.start })).toBeNull()
   })
 })

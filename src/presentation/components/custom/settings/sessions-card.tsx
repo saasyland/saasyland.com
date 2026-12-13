@@ -23,7 +23,6 @@ import {
   AlertDialogTrigger,
 } from "~/src/presentation/components/shadcn/alert-dialog"
 import { Button } from "~/src/presentation/components/shadcn/button"
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 
 import { SessionRow } from "~/src/presentation/components/custom/settings/session-row"
 
@@ -51,23 +50,15 @@ export const SessionsCard = (): JSX.Element => {
   const others = sessions.filter(({ id }) => id !== currentSessionId)
 
   return (
-    <Card>
-      <CardHeader className="border-b">
-        <CardTitle>
-          <h2>{t("title")}</h2>
-        </CardTitle>
-        <CardDescription>{t("description")}</CardDescription>
-      </CardHeader>
-      <CardContent className="px-0">
-        <ul className="divide-y divide-border">
-          {[...current, ...others].map((session) => (
-            <SessionRow isCurrent={session.id === currentSessionId} key={session.id} session={session} />
-          ))}
-        </ul>
-        {others.length === 0 && <p className="px-(--card-spacing) pt-3 text-sm text-muted-foreground">{t("noOthers")}</p>}
-      </CardContent>
+    <>
+      <ul className="divide-y divide-border">
+        {[...current, ...others].map((session) => (
+          <SessionRow isCurrent={session.id === currentSessionId} key={session.id} session={session} />
+        ))}
+      </ul>
+      {others.length === 0 && <p className="px-(--card-spacing) py-4 text-sm text-muted-foreground">{t("noOthers")}</p>}
       {others.length > 0 && (
-        <CardFooter className="justify-end">
+        <div className="flex justify-end px-(--card-spacing) py-4">
           <AlertDialogTrigger>
             <Button isPending={revokeOtherSessions.isPending} size="sm" variant="outline">
               {t("revokeOthers")}
@@ -90,8 +81,8 @@ export const SessionsCard = (): JSX.Element => {
               </AlertDialogFooter>
             </AlertDialog>
           </AlertDialogTrigger>
-        </CardFooter>
+        </div>
       )}
-    </Card>
+    </>
   )
 }

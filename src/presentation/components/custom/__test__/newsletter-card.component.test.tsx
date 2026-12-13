@@ -66,7 +66,8 @@ describe("newsletter card", () => {
   it("turns the build log on for a confirmed account in the page's language and reads the subscription again", async () => {
     setSubscription.mockResolvedValue({ isSubscribed: true })
     const { subscriptionRequest, user } = renderCard()
-    expect(screen.getByRole("heading", { level: 2, name: labels.title })).toBeVisible()
+    expect(screen.getByRole("heading", { level: 3, name: labels.title })).toBeVisible()
+    expect(screen.getByText(labels.description)).toBeVisible()
     expect(buildLogSwitch()).not.toBeChecked()
     expect(buildLogSwitch()).toHaveAccessibleDescription(labels.delivery)
     subscriptionRequest.mockResolvedValue({ isSubscribed: true })

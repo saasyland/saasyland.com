@@ -13,7 +13,9 @@ import { setNewsletterSubscriptionMutation } from "~/src/modules/newsletter-subs
 import { useEmailVerification } from "~/src/hooks/use-email-verification"
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
+import { SETTINGS_ACTIONS_CLASS, SETTINGS_ROW_CLASS } from "~/src/data/auth"
+
+import { Field, FieldContent, FieldDescription, FieldTitle } from "~/src/presentation/components/shadcn/field"
 import { Switch } from "~/src/presentation/components/shadcn/switch"
 
 export const NewsletterCard = (): JSX.Element => {
@@ -39,28 +41,25 @@ export const NewsletterCard = (): JSX.Element => {
   const canSubscribe = confirmed || isSubscribed
 
   return (
-    <Card>
-      <CardHeader className="border-b">
-        <CardTitle>
-          <h2>{t("title")}</h2>
-        </CardTitle>
-        <CardDescription>{t("description")}</CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-2">
+    <Field className={SETTINGS_ROW_CLASS} orientation="responsive">
+      <FieldContent>
+        <FieldTitle>
+          <h3>{t("title")}</h3>
+        </FieldTitle>
+        <FieldDescription>{t("description")}</FieldDescription>
+        <FieldDescription id={descriptionId}>{canSubscribe ? t("delivery") : t("unconfirmed")}</FieldDescription>
+      </FieldContent>
+      <div className={SETTINGS_ACTIONS_CLASS}>
         <Switch
           aria-describedby={descriptionId}
+          aria-label={t("label")}
           isDisabled={setSubscription.isPending || !canSubscribe}
           isSelected={setSubscription.isPending ? setSubscription.variables.isSubscribed : isSubscribed}
           onChange={(selected) => {
             setSubscription.mutate({ isSubscribed: selected, locale: getCurrentLocale() })
           }}
-        >
-          <span className="text-sm font-medium text-foreground">{t("label")}</span>
-        </Switch>
-        <p className="text-sm text-pretty text-muted-foreground" id={descriptionId}>
-          {canSubscribe ? t("delivery") : t("unconfirmed")}
-        </p>
-      </CardContent>
-    </Card>
+        />
+      </div>
+    </Field>
   )
 }

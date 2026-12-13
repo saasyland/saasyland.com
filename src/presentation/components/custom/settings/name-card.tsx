@@ -16,9 +16,10 @@ import { updateUserMutation } from "~/src/modules/account/use-cases/update-user"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
+import { SETTINGS_CONTROL_CLASS, SETTINGS_ROW_CLASS } from "~/src/data/auth"
+
 import { Button } from "~/src/presentation/components/shadcn/button"
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
-import { Field, FieldLabel } from "~/src/presentation/components/shadcn/field"
+import { Field, FieldContent, FieldDescription, FieldLabel, FieldTitle } from "~/src/presentation/components/shadcn/field"
 import { Input } from "~/src/presentation/components/shadcn/input"
 
 import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
@@ -63,21 +64,23 @@ export const NameCard = (): JSX.Element => {
         void submitForm(event, form)
       }}
     >
-      <Card>
-        <CardHeader className="border-b">
-          <CardTitle>
-            <h2>{t("title")}</h2>
-          </CardTitle>
-          <CardDescription>{t("description")}</CardDescription>
-        </CardHeader>
-        <CardContent className="pb-(--card-spacing)">
+      <Field className={SETTINGS_ROW_CLASS} orientation="responsive">
+        <FieldContent>
+          <FieldTitle>
+            <h3>{t("title")}</h3>
+          </FieldTitle>
+          <FieldDescription>{t("description")}</FieldDescription>
+        </FieldContent>
+        <div className={SETTINGS_CONTROL_CLASS}>
           <form.Field name="name">
             {(field) => {
               const isInvalid = isFieldInvalid(field)
 
               return (
                 <Field data-invalid={isInvalid}>
-                  <FieldLabel htmlFor={NAME_FIELD_ID}>{t("label")}</FieldLabel>
+                  <FieldLabel className="sr-only" htmlFor={NAME_FIELD_ID}>
+                    {t("label")}
+                  </FieldLabel>
                   <Input
                     aria-describedby={NAME_ERROR_ID}
                     aria-invalid={isInvalid}
@@ -102,13 +105,11 @@ export const NameCard = (): JSX.Element => {
               )
             }}
           </form.Field>
-        </CardContent>
-        <CardFooter className="justify-end">
-          <Button isPending={updateUser.isPending} size="sm" type="submit">
+          <Button className="self-end" isPending={updateUser.isPending} size="sm" type="submit">
             {t("save")}
           </Button>
-        </CardFooter>
-      </Card>
+        </div>
+      </Field>
     </form>
   )
 }

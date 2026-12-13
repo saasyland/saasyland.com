@@ -5,17 +5,11 @@ import { useTranslations } from "use-intl/react"
 
 import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
 
+import { SETTINGS_CONTROL_CLASS, SETTINGS_ROW_CLASS } from "~/src/data/auth"
+
 import { Badge } from "~/src/presentation/components/shadcn/badge"
 import { Button } from "~/src/presentation/components/shadcn/button"
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "~/src/presentation/components/shadcn/card"
+import { Field, FieldContent, FieldDescription, FieldTitle } from "~/src/presentation/components/shadcn/field"
 
 import { ChangeEmailForm } from "~/src/presentation/components/custom/auth/change-email-form"
 
@@ -28,17 +22,15 @@ export const EmailCard = (): JSX.Element => {
   const isVerified = user?.emailVerified === true
 
   return (
-    <Card>
-      <CardHeader className="border-b">
-        <CardTitle>
-          <h2>{t("title")}</h2>
-        </CardTitle>
-        <CardDescription>{t("description")}</CardDescription>
-        <CardAction>
+    <Field className={SETTINGS_ROW_CLASS} orientation="responsive">
+      <FieldContent>
+        <FieldTitle className="flex-wrap">
+          <h3>{t("title")}</h3>
           <Badge variant={isVerified ? "accent" : "warning"}>{isVerified ? t("verified") : t("unverified")}</Badge>
-        </CardAction>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4 pb-(--card-spacing)">
+        </FieldTitle>
+        <FieldDescription>{t("description")}</FieldDescription>
+      </FieldContent>
+      <div className={SETTINGS_CONTROL_CLASS}>
         <p className="text-sm font-medium break-all text-foreground">{user?.email}</p>
         {isChanging && (
           <ChangeEmailForm
@@ -47,10 +39,9 @@ export const EmailCard = (): JSX.Element => {
             }}
           />
         )}
-      </CardContent>
-      {!isChanging && (
-        <CardFooter className="justify-end">
+        {!isChanging && (
           <Button
+            className="self-end"
             onPress={() => {
               setChanging(true)
             }}
@@ -59,8 +50,8 @@ export const EmailCard = (): JSX.Element => {
           >
             {t("change")}
           </Button>
-        </CardFooter>
-      )}
-    </Card>
+        )}
+      </div>
+    </Field>
   )
 }

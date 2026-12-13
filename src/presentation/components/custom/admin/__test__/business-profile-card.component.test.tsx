@@ -87,10 +87,10 @@ afterEach(() => {
 
 describe("business profile card", () => {
   it("fills the form from the saved profile and saves the edited one", async () => {
-    const { invalidateQueries, user } = renderCard("profile")
+    const { container, invalidateQueries, user } = renderCard("profile")
     const name = screen.getByRole("textbox", { name: business.name })
 
-    expect(screen.getByRole("heading", { level: 2, name: business.title })).toBeVisible()
+    expect(container.querySelectorAll("[data-slot=field][data-orientation=responsive]")).toHaveLength(3)
     expect(name).toHaveValue(adminBusinessProfile().name)
     expect(screen.getByRole("textbox", { name: business.supportEmail })).toHaveValue(adminBusinessProfile().supportEmail)
     expect(screen.getByRole("textbox", { name: business.address })).toHaveValue(adminBusinessProfile().address)
@@ -152,7 +152,7 @@ describe("business logo card", () => {
   it("shows a placeholder for a profile without a logo and offers only an upload", () => {
     const { container } = renderCard("logo")
 
-    expect(screen.getByRole("heading", { level: 2, name: logoMessages.title })).toBeVisible()
+    expect(screen.getByRole("heading", { level: 3, name: logoMessages.title })).toBeVisible()
     expect(container.querySelector("[data-slot=business-logo] img")).toBeNull()
     expect(screen.getByText(/^AVIF, JPEG, PNG, or WEBP, up to 10 MB\. It is scaled to fit within 512 × 512 pixels/u)).toBeVisible()
     expect(screen.getByRole("button", { name: logoMessages.upload })).toBeVisible()

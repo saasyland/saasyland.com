@@ -1,6 +1,4 @@
 {
-  "title": "Preferencias",
-  "description": "Elige cómo se muestran las fechas y horas en tu cuenta.",
   "timezone": {
     "label": "Zona horaria",
     "placeholder": "Busca una ciudad",

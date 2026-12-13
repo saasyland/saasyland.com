@@ -25,7 +25,7 @@ import { AdminPending } from "~/src/presentation/components/custom/admin/admin-p
 import { AdminDashboardPending, AdminSettingsPending } from "~/src/presentation/components/custom/admin/auth-pending"
 
 import authSecurityMessages from "~/messages/en-US/auth.security.json"
-import preferencesCardMessages from "~/messages/en-US/components.custom.preferences-card.json"
+import settingsMessages from "~/messages/en-US/components.custom.settings.json"
 import dashboardAuthMessages from "~/messages/en-US/dashboard.auth.json"
 import dashboardCoursesMessages from "~/messages/en-US/dashboard.courses.json"
 import dashboardNewsletterMessages from "~/messages/en-US/dashboard.newsletter.json"
@@ -89,6 +89,7 @@ const pageOf = (Page: ComponentType | undefined): ReactElement => {
 afterEach(() => {
   globalThis.localStorage.clear()
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
 })
 
 describe("the admin console of an editor", () => {
@@ -153,16 +154,20 @@ describe("the admin console of an editor", () => {
     expect(container.querySelectorAll("table")).toHaveLength(1)
   })
 
-  it("shows an editor their own settings without the business profile, in the page and its skeleton", () => {
-    vi.spyOn(SettingsRoute, "useSearch").mockReturnValue({ tab: SETTINGS_TAB.GENERAL })
+  it("shows an editor their own settings without the business section, in the page and its skeleton", () => {
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn((media: string) => ({ addEventListener: vi.fn(), matches: false, media, removeEventListener: vi.fn() })),
+    )
+    vi.spyOn(SettingsRoute, "useSearch").mockReturnValue({ tab: SETTINGS_TAB.BUSINESS })
     renderAsEditor(pageOf(SettingsRoute.options.component), ROUTES.ADMIN.SETTINGS)
 
-    expect(screen.queryByRole("heading", { name: pagesAdminSettingsMessages.business.title })).toBeNull()
+    expect(screen.queryByRole("tab", { name: settingsMessages.sections.business.title })).toBeNull()
     expect(screen.queryByRole("heading", { name: pagesAdminSettingsMessages.logo.title })).toBeNull()
-    expect(screen.getByRole("heading", { name: preferencesCardMessages.title })).toBeVisible()
+    expect(screen.getByRole("tab", { name: settingsMessages.sections.profile.title })).toHaveAttribute("aria-selected", "true")
     expect(screen.getByRole("heading", { name: authSecurityMessages.name.title })).toBeVisible()
 
     const { container } = renderAsEditor(<AdminSettingsPending />, ROUTES.ADMIN.SETTINGS)
-    expect(container.querySelectorAll("[data-slot=card]")).toHaveLength(3)
+    expect(container.querySelectorAll("[data-slot=card]")).toHaveLength(1)
   })
 })

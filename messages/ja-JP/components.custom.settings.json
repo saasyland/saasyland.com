@@ -1,0 +1,63 @@
+{
+  "sections": {
+    "profile": {
+      "title": "プロフィール",
+      "description": "あなたの名前と、アカウントのメールアドレスです。"
+    },
+    "preferences": {
+      "title": "環境設定",
+      "description": "あなたのアカウントにだけ適用される設定です。"
+    },
+    "security": {
+      "title": "セキュリティ",
+      "description": "パスワードと二段階認証です。"
+    },
+    "sessions": {
+      "title": "セッション",
+      "description": "アカウントにログインしているブラウザとデバイスです。"
+    },
+    "connected-accounts": {
+      "title": "連携アカウント",
+      "description": "メールアドレスに加えて、これらのアカウントでもログインできます。"
+    },
+    "business": {
+      "title": "事業者",
+      "description": "このサイトを運営する事業者の名称、連絡先、ロゴです。"
+    },
+    "account": {
+      "title": "アカウント",
+      "description": "アカウントの概要と、そのロールでできることです。"
+    }
+  },
+  "account": {
+    "holder": {
+      "title": "名前とメールアドレス",
+      "description": "サイトでの表示名と、サイトからの連絡先です。",
+      "edit": "プロフィールを編集"
+    },
+    "role": {
+      "title": "ロール",
+      "description": "管理者が管理画面で割り当てます。"
+    },
+    "roles": {
+      "admin": "管理者",
+      "editor": "編集者",
+      "customer": "顧客"
+    },
+    "permissions": {
+      "title": "権限",
+      "description": "あなたのロールで管理画面でできることです。",
+      "none": "あなたのロールには、管理画面の権限はありません。"
+    },
+    "methods": {
+      "title": "ログイン方法",
+      "description": "このアカウントにログインする方法です。",
+      "credential": "メールアドレスとパスワード",
+      "manage": "連携アカウントを管理"
+    },
+    "created": {
+      "title": "アカウント作成日時",
+      "description": "このアカウントが作成された日時です。"
+    }
+  }
+}

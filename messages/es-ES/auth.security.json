@@ -1,8 +1,4 @@
 {
-  "tabs": {
-    "general": "General",
-    "security": "Seguridad"
-  },
   "email": {
     "title": "Correo electrónico",
     "description": "Donde te enviamos los enlaces de inicio de sesión, los recibos y los avisos de seguridad.",
@@ -71,8 +67,6 @@
     "copyFailed": "No hemos podido copiar los códigos. Selecciónalos y cópialos tú."
   },
   "accounts": {
-    "title": "Cuentas conectadas",
-    "description": "Inicia sesión con estas cuentas además de con tu correo electrónico.",
     "connected": "Conectado el {date, date, date}",
     "notConnected": "Sin conectar",
     "connect": "Conectar",
@@ -89,8 +83,6 @@
     }
   },
   "sessions": {
-    "title": "Sesiones",
-    "description": "Los navegadores y dispositivos que tienen la sesión iniciada en tu cuenta.",
     "device": "{browser} en {os}",
     "unknownDevice": "Dispositivo desconocido",
     "thisDevice": "Este dispositivo",

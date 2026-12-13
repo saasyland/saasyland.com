@@ -19,8 +19,9 @@ import { userZodSchemas } from "~/src/modules/user/user.zod"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
+import { SETTINGS_ACTIONS_CLASS, SETTINGS_ROW_CLASS } from "~/src/data/auth"
+
 import { Button } from "~/src/presentation/components/shadcn/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 import {
   Dialog,
   DialogClose,
@@ -29,7 +30,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "~/src/presentation/components/shadcn/dialog"
-import { Field, FieldLabel } from "~/src/presentation/components/shadcn/field"
+import { Field, FieldContent, FieldDescription, FieldLabel, FieldTitle } from "~/src/presentation/components/shadcn/field"
 
 import { AccountDeletionRecords } from "~/src/presentation/components/custom/account-deletion-records"
 import { LicenseDeletionNotice } from "~/src/presentation/components/custom/app/license-deletion-notice"
@@ -154,22 +155,23 @@ export const DeleteAccountCard = (): JSX.Element => {
   const email = useSuspenseQuery(getCurrentSessionQuery).data?.user.email ?? ""
 
   return (
-    <Card>
-      <CardHeader className="border-b">
-        <CardTitle>
-          <h2>{t("title")}</h2>
-        </CardTitle>
-        <CardDescription>{t("description")}</CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
+    <Field className={SETTINGS_ROW_CLASS} orientation="responsive">
+      <FieldContent className="gap-3">
+        <div className="flex flex-col gap-0.5">
+          <FieldTitle>
+            <h3>{t("title")}</h3>
+          </FieldTitle>
+          <FieldDescription>{t("description")}</FieldDescription>
+        </div>
         <AccountDeletionConsequences />
         {isSent && (
           <p className="rounded-lg border border-border bg-muted/40 px-4 py-3 text-sm text-pretty text-foreground" role="status">
             {t("sent", { email, hours: EMAIL_LINK_LIFETIME_HOURS })}
           </p>
         )}
+      </FieldContent>
+      <div className={SETTINGS_ACTIONS_CLASS}>
         <Button
-          className="self-end"
           onPress={() => {
             setOpen(true)
           }}
@@ -178,7 +180,7 @@ export const DeleteAccountCard = (): JSX.Element => {
         >
           {t("start")}
         </Button>
-      </CardContent>
+      </div>
       <Dialog className="sm:max-w-md" isOpen={isOpen} onOpenChange={setOpen}>
         <DialogHeader>
           <DialogTitle>{t("dialogTitle")}</DialogTitle>
@@ -191,6 +193,6 @@ export const DeleteAccountCard = (): JSX.Element => {
           }}
         />
       </Dialog>
-    </Card>
+    </Field>
   )
 }

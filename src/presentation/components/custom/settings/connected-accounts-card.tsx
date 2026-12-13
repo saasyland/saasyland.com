@@ -18,7 +18,7 @@ import { unlinkAccountMutation } from "~/src/modules/account/use-cases/unlink-ac
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
-import { OAUTH_PROVIDERS, SETTINGS_TAB } from "~/src/data/auth"
+import { OAUTH_PROVIDERS, SETTINGS_ACTIONS_CLASS, SETTINGS_ROW_CLASS, SETTINGS_TAB } from "~/src/data/auth"
 
 import { Alert, AlertDescription } from "~/src/presentation/components/shadcn/alert"
 import {
@@ -32,7 +32,7 @@ import {
   AlertDialogTrigger,
 } from "~/src/presentation/components/shadcn/alert-dialog"
 import { Button } from "~/src/presentation/components/shadcn/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
+import { Field, FieldContent, FieldDescription, FieldTitle } from "~/src/presentation/components/shadcn/field"
 
 import { Github, Google } from "~/src/presentation/components/custom/icons"
 
@@ -54,7 +54,7 @@ export const ConnectedAccountsCard = (): JSX.Element => {
 
   const connect = useMutation({
     mutationFn: (provider: Provider) => {
-      const callbackURL = `${router.buildLocation({ to: "." }).publicHref}?${new URLSearchParams({ tab: SETTINGS_TAB.SECURITY }).toString()}`
+      const callbackURL = `${router.buildLocation({ to: "." }).publicHref}?${new URLSearchParams({ tab: SETTINGS_TAB.CONNECTED_ACCOUNTS }).toString()}`
 
       return linkSocial({
         callbackURL,
@@ -81,100 +81,98 @@ export const ConnectedAccountsCard = (): JSX.Element => {
   const isLastMethod = accounts.length === 1
 
   return (
-    <Card>
-      <CardHeader className="border-b">
-        <CardTitle>
-          <h2>{t("auth.security.accounts.title")}</h2>
-        </CardTitle>
-        <CardDescription>{t("auth.security.accounts.description")}</CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-3 px-0">
-        {errorKey !== undefined && (
-          <Alert className="mx-(--card-spacing) w-auto" variant="destructive">
+    <>
+      {errorKey !== undefined && (
+        <div className="px-(--card-spacing) py-4">
+          <Alert variant="destructive">
             <CircleAlert aria-hidden />
             <AlertDescription>{t(`auth.errors.${errorKey}`)}</AlertDescription>
           </Alert>
-        )}
-        <ul className="divide-y divide-border">
-          {OAUTH_PROVIDERS.map(({ id, name }) => {
-            const Icon = ICONS[id]
-            const account = accounts.find(({ providerId }) => providerId === id)
+        </div>
+      )}
+      <ul className="divide-y divide-border">
+        {OAUTH_PROVIDERS.map(({ id, name }) => {
+          const Icon = ICONS[id]
+          const account = accounts.find(({ providerId }) => providerId === id)
 
-            return (
-              <li className="flex items-center justify-between gap-4 px-(--card-spacing) py-3" key={id}>
-                <div className="flex min-w-0 items-center gap-3">
+          return (
+            <li key={id}>
+              <Field className={SETTINGS_ROW_CLASS} orientation="responsive">
+                <div className="flex min-w-0 flex-1 items-start gap-3">
                   <div className="flex size-9 shrink-0 items-center justify-center rounded-md border border-border bg-secondary text-foreground">
                     <Icon className="size-4" />
                   </div>
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium text-foreground">{name}</p>
-                    <p className="text-spec text-muted-foreground">
+                  <FieldContent className="min-w-0">
+                    <FieldTitle>{name}</FieldTitle>
+                    <FieldDescription className="text-spec">
                       {account === undefined && t("auth.security.accounts.notConnected")}
                       {account !== undefined && t("auth.security.accounts.connected", { date: account.createdAt })}
-                    </p>
-                  </div>
+                    </FieldDescription>
+                  </FieldContent>
                 </div>
                 {account === undefined && (
-                  <Button
-                    aria-label={t("auth.security.accounts.connectLabel", { provider: name })}
-                    className="shrink-0"
-                    isPending={connect.isPending && connect.variables === id}
-                    onPress={() => {
-                      connect.mutate(id)
-                    }}
-                    size="sm"
-                    variant="outline"
-                  >
-                    {t("auth.security.accounts.connect")}
-                  </Button>
-                )}
-                {account !== undefined && !isLastMethod && (
-                  <AlertDialogTrigger>
+                  <div className={SETTINGS_ACTIONS_CLASS}>
                     <Button
-                      aria-label={t("auth.security.accounts.disconnectLabel", { provider: name })}
-                      className="shrink-0"
-                      isPending={disconnect.isPending && disconnect.variables.accountId === account.id}
+                      aria-label={t("auth.security.accounts.connectLabel", { provider: name })}
+                      isPending={connect.isPending && connect.variables === id}
+                      onPress={() => {
+                        connect.mutate(id)
+                      }}
                       size="sm"
                       variant="outline"
                     >
-                      {t("auth.security.accounts.disconnect")}
+                      {t("auth.security.accounts.connect")}
                     </Button>
-                    <AlertDialog>
-                      <AlertDialogHeader>
-                        <AlertDialogTitle>{t("auth.security.accounts.disconnectDialog.title", { provider: name })}</AlertDialogTitle>
-                        <AlertDialogDescription>
-                          {t("auth.security.accounts.disconnectDialog.description", { provider: name })}
-                        </AlertDialogDescription>
-                      </AlertDialogHeader>
-                      <AlertDialogFooter>
-                        <AlertDialogCancel>{t("auth.security.accounts.disconnectDialog.cancel")}</AlertDialogCancel>
-                        <AlertDialogAction
-                          onPress={() => {
-                            disconnect.mutate(
-                              { accountId: account.id },
-                              {
-                                onSuccess: () => {
-                                  toast.success(t("auth.security.accounts.disconnected", { provider: name }))
-                                },
-                              },
-                            )
-                          }}
-                          variant="destructive"
-                        >
-                          {t("auth.security.accounts.disconnectDialog.confirm")}
-                        </AlertDialogAction>
-                      </AlertDialogFooter>
-                    </AlertDialog>
-                  </AlertDialogTrigger>
+                  </div>
                 )}
-              </li>
-            )
-          })}
-        </ul>
-        {isLastMethod && accounts.some(({ providerId }) => providerId !== AUTH_PROVIDER.CREDENTIAL) && (
-          <p className="px-(--card-spacing) text-sm text-pretty text-muted-foreground">{t("auth.security.accounts.lastMethod")}</p>
-        )}
-      </CardContent>
-    </Card>
+                {account !== undefined && !isLastMethod && (
+                  <div className={SETTINGS_ACTIONS_CLASS}>
+                    <AlertDialogTrigger>
+                      <Button
+                        aria-label={t("auth.security.accounts.disconnectLabel", { provider: name })}
+                        isPending={disconnect.isPending && disconnect.variables.accountId === account.id}
+                        size="sm"
+                        variant="outline"
+                      >
+                        {t("auth.security.accounts.disconnect")}
+                      </Button>
+                      <AlertDialog>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>{t("auth.security.accounts.disconnectDialog.title", { provider: name })}</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            {t("auth.security.accounts.disconnectDialog.description", { provider: name })}
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>{t("auth.security.accounts.disconnectDialog.cancel")}</AlertDialogCancel>
+                          <AlertDialogAction
+                            onPress={() => {
+                              disconnect.mutate(
+                                { accountId: account.id },
+                                {
+                                  onSuccess: () => {
+                                    toast.success(t("auth.security.accounts.disconnected", { provider: name }))
+                                  },
+                                },
+                              )
+                            }}
+                            variant="destructive"
+                          >
+                            {t("auth.security.accounts.disconnectDialog.confirm")}
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialog>
+                    </AlertDialogTrigger>
+                  </div>
+                )}
+              </Field>
+            </li>
+          )
+        })}
+      </ul>
+      {isLastMethod && accounts.some(({ providerId }) => providerId !== AUTH_PROVIDER.CREDENTIAL) && (
+        <p className="px-(--card-spacing) py-4 text-sm text-pretty text-muted-foreground">{t("auth.security.accounts.lastMethod")}</p>
+      )}
+    </>
   )
 }

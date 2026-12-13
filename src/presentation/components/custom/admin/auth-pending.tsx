@@ -10,18 +10,13 @@ import {
   INVITATION_COLUMN_SIZES,
   USER_COLUMN_SIZES,
 } from "~/src/data/admin"
-import { SETTINGS_TABS } from "~/src/data/auth"
 import { DATA_GRID_ACTIONS_SIZE } from "~/src/data/data-grid"
 import { ADMIN_DASHBOARD_ACTIONS } from "~/src/data/navigation"
 
 import { Card, CardContent, CardHeader } from "~/src/presentation/components/shadcn/card"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
-import {
-  BUSINESS_PROFILE_PERMISSION,
-  BusinessLogoCardPending,
-  BusinessProfileCardPending,
-} from "~/src/presentation/components/custom/admin/business-profile-pending"
+import { BUSINESS_PROFILE_PERMISSION } from "~/src/presentation/components/custom/admin/business-profile-pending"
 import { GridPanelPending } from "~/src/presentation/components/custom/admin/dashboard/grid-panel-pending"
 import { DASHBOARD_USERS_PERMISSION, DashboardPanelsPending } from "~/src/presentation/components/custom/admin/dashboard/panels-pending"
 import { DASHBOARD_STATS, DashboardStatPending } from "~/src/presentation/components/custom/admin/dashboard/stats"
@@ -29,8 +24,7 @@ import { RowActionPending } from "~/src/presentation/components/custom/admin/pen
 import { UserProfileSectionsPending } from "~/src/presentation/components/custom/admin/users/user-profile-sections-pending"
 import { DataGridPending } from "~/src/presentation/components/custom/data-grid-pending"
 import { PageHeaderPending } from "~/src/presentation/components/custom/page-header"
-import { PreferencesCardPending } from "~/src/presentation/components/custom/preferences-card-pending"
-import { EmailCardPending, NameCardPending } from "~/src/presentation/components/custom/settings/settings-pending"
+import { SettingsSectionsPending } from "~/src/presentation/components/custom/settings/settings-pending"
 
 const DashboardUsersPending = (): JSX.Element => (
   <>
@@ -63,19 +57,9 @@ export const AdminSettingsPending = (): JSX.Element => {
   const permits = usePermits()
 
   return (
-    <div aria-busy="true" className="flex w-full flex-col">
-      <PageHeaderPending tabs={SETTINGS_TABS.length} />
-      <div className="mt-8 grid grid-cols-1 items-start gap-6 text-sm lg:grid-cols-2">
-        {permits(BUSINESS_PROFILE_PERMISSION) && (
-          <>
-            <BusinessProfileCardPending />
-            <BusinessLogoCardPending />
-          </>
-        )}
-        <PreferencesCardPending />
-        <NameCardPending />
-        <EmailCardPending />
-      </div>
+    <div aria-busy="true" className="flex w-full flex-col gap-8 pb-8">
+      <PageHeaderPending />
+      <SettingsSectionsPending hasBusiness={permits(BUSINESS_PROFILE_PERMISSION)} />
     </div>
   )
 }

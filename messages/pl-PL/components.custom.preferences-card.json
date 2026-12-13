@@ -1,6 +1,4 @@
 {
-  "title": "Preferencje",
-  "description": "Wybierz, jak mają się wyświetlać daty i godziny na koncie.",
   "timezone": {
     "label": "Strefa czasowa",
     "placeholder": "Wyszukaj miasto",

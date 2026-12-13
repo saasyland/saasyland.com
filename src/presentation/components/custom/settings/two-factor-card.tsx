@@ -11,20 +11,12 @@ import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.sess
 import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts"
 import { TWO_FACTOR_MUTATION_KEYS } from "~/src/modules/two-factor/two-factor.constants"
 
-import { TWO_FACTOR_INTENT, type TwoFactorIntent } from "~/src/data/auth"
+import { SETTINGS_ACTIONS_CLASS, SETTINGS_ROW_CLASS, TWO_FACTOR_INTENT, type TwoFactorIntent } from "~/src/data/auth"
 
 import { Alert, AlertDescription } from "~/src/presentation/components/shadcn/alert"
 import { Badge } from "~/src/presentation/components/shadcn/badge"
 import { Button } from "~/src/presentation/components/shadcn/button"
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "~/src/presentation/components/shadcn/card"
+import { Field, FieldContent, FieldDescription, FieldTitle } from "~/src/presentation/components/shadcn/field"
 
 import { TwoFactorDialog } from "~/src/presentation/components/custom/settings/two-factor-dialog"
 
@@ -41,29 +33,23 @@ export const TwoFactorCard = (): JSX.Element => {
   const consoleNeedsTwoFactor = lacksStaffTwoFactor({ role: user?.role, twoFactorEnabled: user?.twoFactorEnabled })
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>
-          <h2>{t("title")}</h2>
-        </CardTitle>
-        <CardDescription>{t("description")}</CardDescription>
-        <CardAction>
+    <Field className={SETTINGS_ROW_CLASS} orientation="responsive">
+      <FieldContent>
+        <FieldTitle className="flex-wrap">
+          <h3>{t("title")}</h3>
           <Badge variant={isEnabled ? "accent" : "neutral"}>{isEnabled ? t("on") : t("off")}</Badge>
-        </CardAction>
-      </CardHeader>
-      {(consoleNeedsTwoFactor || !hasPassword) && (
-        <CardContent className="flex flex-col gap-3">
-          {consoleNeedsTwoFactor && (
-            <Alert>
-              <ShieldAlert aria-hidden />
-              <AlertDescription>{t("staffRequired")}</AlertDescription>
-            </Alert>
-          )}
-          {!hasPassword && <p className="text-sm text-pretty text-muted-foreground">{t("needsPassword")}</p>}
-        </CardContent>
-      )}
+        </FieldTitle>
+        <FieldDescription>{t("description")}</FieldDescription>
+        {consoleNeedsTwoFactor && (
+          <Alert className="mt-2">
+            <ShieldAlert aria-hidden />
+            <AlertDescription>{t("staffRequired")}</AlertDescription>
+          </Alert>
+        )}
+        {!hasPassword && <p className="mt-2 text-sm text-pretty text-muted-foreground">{t("needsPassword")}</p>}
+      </FieldContent>
       {hasPassword && (
-        <CardFooter className="flex-wrap justify-end gap-2">
+        <div className={SETTINGS_ACTIONS_CLASS}>
           {isEnabled && (
             <Button
               isDisabled={isPending}
@@ -99,7 +85,7 @@ export const TwoFactorCard = (): JSX.Element => {
               {t("enable")}
             </Button>
           )}
-        </CardFooter>
+        </div>
       )}
       <TwoFactorDialog
         intent={intent}
@@ -107,6 +93,6 @@ export const TwoFactorCard = (): JSX.Element => {
           setIntent(undefined)
         }}
       />
-    </Card>
+    </Field>
   )
 }

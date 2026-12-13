@@ -6,8 +6,6 @@
   "title": "Configurações",
   "description": "Gerencie o perfil da empresa, suas preferências, seu login e sua segurança.",
   "business": {
-    "title": "Perfil da empresa",
-    "description": "O nome, o e-mail de suporte e o endereço postal da empresa que mantém este site. Eles pertencem ao site, não à sua conta.",
     "name": "Nome da empresa",
     "supportEmail": "E-mail de suporte",
     "address": "Endereço",
@@ -18,7 +16,6 @@
   "logo": {
     "title": "Logo",
     "description": "O logo da empresa. Imagens PNG e WebP mantêm o fundo transparente.",
-    "file": "Imagem",
     "choose": "Escolher uma imagem",
     "hint": "{types}, até {max, number} MB. Ele é reduzido para caber em {side, number, ::group-off} × {side, number, ::group-off} pixels, mantendo as proporções e a transparência.",
     "preview": "Logo de {name}",

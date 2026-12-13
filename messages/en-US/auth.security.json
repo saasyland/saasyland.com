@@ -1,8 +1,4 @@
 {
-  "tabs": {
-    "general": "General",
-    "security": "Security"
-  },
   "email": {
     "title": "Email address",
     "description": "Where we send sign-in links, receipts and security notices.",
@@ -71,8 +67,6 @@
     "copyFailed": "We couldn't copy the codes. Select them and copy them yourself."
   },
   "accounts": {
-    "title": "Connected accounts",
-    "description": "Sign in with these accounts as well as with your email address.",
     "connected": "Connected {date, date, date}",
     "notConnected": "Not connected",
     "connect": "Connect",
@@ -89,8 +83,6 @@
     }
   },
   "sessions": {
-    "title": "Sessions",
-    "description": "The browsers and devices that are signed in to your account.",
     "device": "{browser} on {os}",
     "unknownDevice": "Unknown device",
     "thisDevice": "This device",

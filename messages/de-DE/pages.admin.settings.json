@@ -6,8 +6,6 @@
   "title": "Einstellungen",
   "description": "Verwalte das Unternehmensprofil, deine Präferenzen, deine Anmeldung und deine Sicherheit.",
   "business": {
-    "title": "Unternehmensprofil",
-    "description": "Name, Support-E-Mail und Postanschrift des Unternehmens, das diese Website betreibt. Sie gehören zur Website, nicht zu deinem Konto.",
     "name": "Name des Unternehmens",
     "supportEmail": "Support-E-Mail",
     "address": "Anschrift",
@@ -18,7 +16,6 @@
   "logo": {
     "title": "Logo",
     "description": "Das Logo des Unternehmens. PNG- und WebP-Bilder behalten ihren transparenten Hintergrund.",
-    "file": "Bild",
     "choose": "Bild auswählen",
     "hint": "{types}, bis zu {max, number} MB. Es wird auf höchstens {side, number, ::group-off} × {side, number, ::group-off} Pixel verkleinert; Seitenverhältnis und Transparenz bleiben erhalten.",
     "preview": "Logo von {name}",

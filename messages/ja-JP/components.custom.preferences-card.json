@@ -1,6 +1,4 @@
 {
-  "title": "環境設定",
-  "description": "アカウント全体での日付と時刻の表示方法を選択します。",
   "timezone": {
     "label": "タイムゾーン",
     "placeholder": "都市名で検索",

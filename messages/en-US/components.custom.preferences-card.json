@@ -1,6 +1,4 @@
 {
-  "title": "Preferences",
-  "description": "Choose how dates and times appear across your account.",
   "timezone": {
     "label": "Time zone",
     "placeholder": "Search for a city",

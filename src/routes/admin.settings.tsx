@@ -19,16 +19,20 @@ import { SETTINGS_TAB } from "~/src/data/auth"
 import { onlyDeclaredSearch } from "~/src/lib/search-params"
 import { pageHead } from "~/src/lib/seo"
 
-import { Tabs, TabsContent } from "~/src/presentation/components/shadcn/tabs"
-
 import { AdminSettingsPending } from "~/src/presentation/components/custom/admin/auth-pending"
 import { BusinessLogoCard, BusinessProfileCard } from "~/src/presentation/components/custom/admin/business-profile-card"
 import { BUSINESS_PROFILE_PERMISSION } from "~/src/presentation/components/custom/admin/business-profile-pending"
 import { PageHeader } from "~/src/presentation/components/custom/page-header"
 import { PreferencesCard } from "~/src/presentation/components/custom/preferences-card"
+import { AccountSummary } from "~/src/presentation/components/custom/settings/account-summary"
+import { ConnectedAccountsCard } from "~/src/presentation/components/custom/settings/connected-accounts-card"
 import { EmailCard } from "~/src/presentation/components/custom/settings/email-card"
 import { NameCard } from "~/src/presentation/components/custom/settings/name-card"
-import { SecurityCards, SettingsTabs } from "~/src/presentation/components/custom/settings/settings-tabs"
+import { PasswordCard } from "~/src/presentation/components/custom/settings/password-card"
+import { SessionsCard } from "~/src/presentation/components/custom/settings/sessions-card"
+import { SettingsSection } from "~/src/presentation/components/custom/settings/settings-section"
+import { SettingsTabs } from "~/src/presentation/components/custom/settings/settings-tabs"
+import { TwoFactorCard } from "~/src/presentation/components/custom/settings/two-factor-card"
 
 import { ROUTES } from "~/src/routes"
 
@@ -39,29 +43,37 @@ const SettingsPage = (): JSX.Element => {
   const { tab } = Route.useSearch()
 
   return (
-    <Tabs className="w-full animate-in gap-0 duration-500 fade-in-50" selectedKey={tab}>
-      <PageHeader
-        description={t("pages.admin.settings.description")}
-        tabs={<SettingsTabs to={ROUTES.ADMIN.SETTINGS} />}
-        title={t("pages.admin.settings.title")}
-      />
-
-      <TabsContent className="mt-8 grid grid-cols-1 items-start gap-6 outline-none lg:grid-cols-2" id={SETTINGS_TAB.GENERAL}>
+    <div className="flex w-full animate-in flex-col gap-8 pb-8 duration-500 fade-in-50">
+      <PageHeader description={t("pages.admin.settings.description")} title={t("pages.admin.settings.title")} />
+      <SettingsTabs selectedKey={tab} to={ROUTES.ADMIN.SETTINGS}>
+        <SettingsSection id={SETTINGS_TAB.PROFILE}>
+          <NameCard />
+          <EmailCard />
+        </SettingsSection>
+        <SettingsSection id={SETTINGS_TAB.PREFERENCES}>
+          <PreferencesCard />
+        </SettingsSection>
+        <SettingsSection id={SETTINGS_TAB.SECURITY}>
+          <PasswordCard />
+          <TwoFactorCard />
+        </SettingsSection>
+        <SettingsSection id={SETTINGS_TAB.SESSIONS}>
+          <SessionsCard />
+        </SettingsSection>
+        <SettingsSection id={SETTINGS_TAB.CONNECTED_ACCOUNTS}>
+          <ConnectedAccountsCard />
+        </SettingsSection>
         {permits(BUSINESS_PROFILE_PERMISSION) && (
-          <>
-            <BusinessProfileCard />
+          <SettingsSection id={SETTINGS_TAB.BUSINESS}>
             <BusinessLogoCard />
-          </>
+            <BusinessProfileCard />
+          </SettingsSection>
         )}
-        <PreferencesCard />
-        <NameCard />
-        <EmailCard />
-      </TabsContent>
-
-      <TabsContent className="mt-8 flex flex-col gap-6 outline-none" id={SETTINGS_TAB.SECURITY}>
-        <SecurityCards />
-      </TabsContent>
-    </Tabs>
+        <SettingsSection id={SETTINGS_TAB.ACCOUNT}>
+          <AccountSummary />
+        </SettingsSection>
+      </SettingsTabs>
+    </div>
   )
 }
 
@@ -84,6 +96,6 @@ export const Route = createFileRoute("/admin/settings")({
   },
   head: pageHead(ROUTES.ADMIN.SETTINGS),
   pendingComponent: AdminSettingsPending,
-  search: { middlewares: [onlyDeclaredSearch(settingsSearchSchema), stripSearchParams({ tab: SETTINGS_TAB.GENERAL })] },
+  search: { middlewares: [onlyDeclaredSearch(settingsSearchSchema), stripSearchParams({ tab: SETTINGS_TAB.PROFILE })] },
   staticData: { namespaces: [NAMESPACE] },
 })

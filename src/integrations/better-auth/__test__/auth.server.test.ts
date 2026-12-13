@@ -110,6 +110,7 @@ describe("Cloudflare auth configuration", () => {
   })
   it("runs every plugin in the order Better Auth applies them", () => {
     expect(auth.options.plugins.map(({ id }) => id)).toStrictEqual([
+      "write-session",
       "admin",
       "two-factor",
       "last-login-method",

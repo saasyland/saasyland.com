@@ -73,6 +73,24 @@ export const signInNewAccount = createAuthMiddleware(async (ctx) => {
   await setSessionCookie(ctx, { session, user: created })
 })
 
+export const isWriteRequest = ({ request }: { readonly request?: Request | undefined }): boolean =>
+  request !== undefined && request.method !== "GET"
+
+const COOKIE_SEPARATOR = /;\s*/u
+
+export const ignoreCookieCacheOnWrites = createAuthMiddleware((ctx) => {
+  const { name } = ctx.context.authCookies.sessionData
+  const headers = new Headers(ctx.headers)
+  const cookies = headers.get("cookie")?.split(COOKIE_SEPARATOR) ?? []
+  const kept = cookies.filter((cookie) => !cookie.startsWith(`${name}=`) && !cookie.startsWith(`${name}.`))
+
+  if (kept.length < cookies.length) {
+    headers.set("cookie", kept.join("; "))
+  }
+
+  return Promise.resolve({ context: { headers } })
+})
+
 export const requireStaffTwoFactor = createAuthMiddleware(async (ctx) => {
   const session = staffSessionSchema.safeParse(await getSessionFromCtx(ctx, { disableCookieCache: true }))
 
@@ -85,7 +103,7 @@ export const requireStaffTwoFactor = createAuthMiddleware(async (ctx) => {
 })
 
 export const requireVerifiedEmail = createAuthMiddleware(async (ctx) => {
-  const session = await getSessionFromCtx(ctx)
+  const session = await getSessionFromCtx(ctx, { disableCookieCache: isWriteRequest(ctx) })
 
   if (session?.user.emailVerified === false) {
     throw APIError.from("FORBIDDEN", { code: "EMAIL_NOT_VERIFIED", message: "Confirm the email address of this account first" })

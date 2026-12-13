@@ -1,5 +1,7 @@
+import { eq } from "drizzle-orm"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { executeQuery } from "~/src/platform/testing/lib/query"
 import { flushWaitUntil } from "~/src/platform/testing/mocks/cloudflare"
 
 import {
@@ -7,21 +9,49 @@ import {
   browserRequest,
   createTestAccount,
   findUser,
+  postJson,
+  promoteToAdmin,
   sessionCookie,
+  signUp,
+  signUpSignedIn,
   withoutCookieCache,
 } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { SESSION_COOKIE_CACHE_SECONDS } from "~/src/integrations/better-auth/auth.constants"
+import { DEFAULT_ROLE_CODE } from "~/src/integrations/better-auth/auth.roles"
 import { auth } from "~/src/integrations/better-auth/auth.server"
-import { getRequestSession } from "~/src/integrations/better-auth/auth.session"
+import { getCurrentSession, getRequestSession } from "~/src/integrations/better-auth/auth.session"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { session } from "~/src/modules/session/session.schema"
+import { banUser } from "~/src/modules/user/use-cases/ban-user"
+import { getUsersQuery } from "~/src/modules/user/use-cases/get-users"
+import { updatePreferences } from "~/src/modules/user/use-cases/update-preferences"
+import { user } from "~/src/modules/user/user.schema"
 
 import { MILLISECONDS_PER_SECOND } from "~/src/lib/duration"
 
 import { ROUTES } from "~/src/routes"
 
-const requestWith = (headers: Headers): Request => browserRequest(ROUTES.APP.INDEX, { headers })
+const current = vi.hoisted(() => ({ request: new Request("http://localhost/") }))
+
+vi.mock(import("@tanstack/react-start/server"), async (importOriginal) => ({
+  ...(await importOriginal()),
+  getRequest: () => current.request,
+}))
+
+const requestWith = (headers: Headers, init: RequestInit = {}): Request => browserRequest(ROUTES.APP.INDEX, { headers, ...init })
+
+const asRead = (headers: Headers): void => {
+  current.request = requestWith(headers)
+}
+
+const asWrite = (headers: Headers): void => {
+  current.request = requestWith(headers, { method: "POST" })
+}
+
+const authPath = (path: string): string => `${ROUTES.API.AUTH.BASE}${path}`
 
 const signUpWithCookieCache = async () => {
   const account = createTestAccount()
@@ -29,6 +59,13 @@ const signUpWithCookieCache = async () => {
   await flushWaitUntil()
   const { id } = await findUser(account.email)
   return { headers: browserHeaders({ cookie: sessionCookie(headers, { cookieCache: true }) }), userId: id }
+}
+
+const signInAsCachedAdmin = async () => {
+  const { headers, userId } = await signUpSignedIn()
+  await promoteToAdmin(userId)
+  const { headers: cached } = await auth.api.getSession({ headers, returnHeaders: true })
+  return { cookie: [headers.get("cookie"), sessionCookie(cached, { cookieCache: true })].join("; "), userId }
 }
 
 afterEach(() => {
@@ -61,5 +98,62 @@ describe("session cookie cache", () => {
     vi.useFakeTimers({ now: Date.now() + (SESSION_COOKIE_CACHE_SECONDS + 1) * MILLISECONDS_PER_SECOND, toFake: ["Date"] })
 
     await expect(getRequestSession(requestWith(headers))).resolves.toBeNull()
+  })
+})
+
+describe("session cookie cache for writes", () => {
+  it("refuses a demoted admin's server function that writes at once, while a read may still use the cached role", async () => {
+    const { cookie, userId } = await signInAsCachedAdmin()
+    const { email } = await signUp()
+    const target = await findUser(email)
+    await db.update(user).set({ role: DEFAULT_ROLE_CODE }).where(eq(user.id, userId))
+
+    asRead(browserHeaders({ cookie }))
+    const { rows } = await executeQuery(getUsersQuery)
+    expect(rows.map(({ id }) => id)).toContain(userId)
+    asWrite(browserHeaders({ cookie }))
+    await expect(banUser({ data: { userId: target.id } })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(findUser(target.email)).resolves.toMatchObject({ banned: false })
+  })
+
+  it("refuses a revoked session's server function that writes at once, while a read may still use the cookie", async () => {
+    const { headers, userId } = await signUpWithCookieCache()
+    await db.delete(session)
+
+    asRead(headers)
+    await expect(getCurrentSession()).resolves.toMatchObject({ user: { id: userId } })
+    asWrite(headers)
+    await expect(updatePreferences({ data: { timezone: "Asia/Tokyo" } })).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
+  })
+
+  it("refuses a revoked session's write to a Better Auth endpoint at once, while its session read may still use the cookie", async () => {
+    const { headers, userId } = await signUpWithCookieCache()
+    const cookie = headers.get("cookie") ?? ""
+    await db.delete(session)
+
+    const read = await auth.handler(browserRequest(authPath(ROUTES.API.AUTH.GET_SESSION), { headers: browserHeaders({ cookie }) }))
+    await expect(read.json()).resolves.toMatchObject({ session: { userId } })
+    const write = await auth.handler(postJson(authPath(ROUTES.API.AUTH.UPDATE_USER), { name: "Revoked Writer" }, { cookie }))
+    expect(write.status).toBe(HTTP_STATUS.UNAUTHORIZED)
+  })
+
+  it("refuses a revoked session's write to the customer portal at once, through the verified-address check before it", async () => {
+    const { headers } = await signUpWithCookieCache()
+    const cookie = headers.get("cookie") ?? ""
+    await db.delete(session)
+
+    const write = await auth.handler(postJson(authPath(ROUTES.API.AUTH.POLAR.CUSTOMER_PORTAL), {}, { cookie }))
+    expect(write.status).toBe(HTTP_STATUS.UNAUTHORIZED)
+  })
+
+  it("refuses a demoted admin's write to Better Auth's admin endpoints at once", async () => {
+    const { cookie, userId } = await signInAsCachedAdmin()
+    const { email } = await signUp()
+    const target = await findUser(email)
+    await db.update(user).set({ role: DEFAULT_ROLE_CODE }).where(eq(user.id, userId))
+
+    const write = await auth.handler(postJson(authPath(ROUTES.API.AUTH.ADMIN_BAN_USER), { userId: target.id }, { cookie }))
+    expect(write.status).toBe(HTTP_STATUS.FORBIDDEN)
+    await expect(findUser(target.email)).resolves.toMatchObject({ banned: false })
   })
 })

@@ -271,7 +271,7 @@ const TEMPLATES_GENERATE_BILLING = CLI_TEMPLATE_SUPPORT.choices.billing.some((op
 export const BILLING_GENERATION: FeatureStatus = TEMPLATES_GENERATE_BILLING ? CLI_GENERATION : FEATURE_STATUS.ARRIVING
 ```
 
-Als `CLI_GENERATION` umschaltete, blieb die Abrechnung unter **Kommt noch**, weil noch kein Template die Abrechnung generierte (#233). Niemand musste daran denken, dass die Abrechnung eine Ausnahme war, und niemand musste sie später verschieben: 0.1.0-beta.6, das erste Release, dessen Templates die Abrechnung generieren, hat sie nach **Jetzt verfügbar** verschoben, ohne dass jemand eine Seite bearbeiten musste.
+Als `CLI_GENERATION` umschaltete, blieb die Abrechnung unter **Kommt noch**, weil noch kein Template die Abrechnung generierte (#233). Niemand musste daran denken, dass die Abrechnung eine Ausnahme war, und niemand musste sie später verschieben: `saasyland` 0.1.0-beta.6, das erste Release, dessen Templates die Abrechnung generieren, hat sie nach **Jetzt verfügbar** verschoben, ohne dass jemand eine Seite bearbeiten musste.
 
 ### Schreib Sätze, die auf die Quelle verweisen
 

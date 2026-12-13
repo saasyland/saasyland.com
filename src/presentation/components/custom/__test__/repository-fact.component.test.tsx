@@ -43,6 +43,7 @@ import { FORMS_OF_ADDRESS } from "~/src/lib/forms-of-address"
 import { IDLE_FALLBACK_DELAY_MS, PRELOAD_INTERACTION_EVENTS } from "~/src/lib/interaction-preload"
 import { MISSING_FILE_RECOVERY } from "~/src/lib/missing-file-recovery"
 import { NO_BREAK_SPACES } from "~/src/lib/no-break-spaces"
+import { VERSION_CONNECTORS } from "~/src/lib/package-versions"
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 
 import { tableRows } from "~/src/presentation/components/custom/__test__/fixtures/repository-table"
@@ -292,6 +293,12 @@ describe("RepositoryTable", () => {
         englishList(NO_BREAK_SPACES[locale].after),
       ]),
     )
+  })
+
+  it("prints the words that may stand between a package and its version in every locale", () => {
+    renderInLocale("en-US", <RepositoryTable columns={["Locale", "Between"]} name="versionConnectors" />)
+
+    expect(tableRows().slice(1)).toEqual(I18N.SUPPORTED_LOCALES.map((locale) => [locale, englishList(VERSION_CONNECTORS[locale])]))
   })
 
   it("prints the sentence-final marks of each group of locales that share them", () => {

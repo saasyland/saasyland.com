@@ -4,9 +4,9 @@ description: "Що змінив кожен випуск CLI saasyland, create-sa
 metaTitle: "Нотатки до випусків CLI та його пакетів"
 ---
 
-CLI `saasyland`, `create-saasyland` і `@saasyland/stack` випускаються разом під одним номером версії, і кожну передрелізну версію нижче було опубліковано з тегом `beta` в npm, крім 0.1.0-beta.3. [Посібник із CLI](/docs/cli) описує поточний випуск, а [журнал змін](/docs/project/changelog) перелічує зміни цього сайту.
+CLI `saasyland`, `create-saasyland` і `@saasyland/stack` випускаються разом під одним номером версії, і кожну передрелізну версію нижче було опубліковано з тегом `beta` в npm, крім `saasyland` 0.1.0-beta.3. [Посібник із CLI](/docs/cli) описує поточний випуск, а [журнал змін](/docs/project/changelog) перелічує зміни цього сайту.
 
-## 0.1.0-beta.7
+## `saasyland` 0.1.0-beta.7
 
 ### saasyland
 
@@ -23,7 +23,7 @@ CLI `saasyland`, `create-saasyland` і `@saasyland/stack` випускаютьс
 
 У цьому випуску змін немає.
 
-## 0.1.0-beta.6
+## `saasyland` 0.1.0-beta.6
 
 ### saasyland
 
@@ -58,7 +58,7 @@ CLI `saasyland`, `create-saasyland` і `@saasyland/stack` випускаютьс
 - `SPLIT_WORKSPACE` і `SPLIT_PACKAGE` називають теки (`apps/web`, `apps/api` і `packages/contract`) і назви пакетів (`@workspace/web`, `@workspace/api` і `@workspace/contract`) трьох пакетів проєкту з окремим API.
 - `TEMPLATE_LAYER` називає два шари, які прибирають вхід і платежі з документації проєкту: `auth.none+content.mdx` і `billing.none+content.mdx`.
 
-## 0.1.0-beta.5
+## `saasyland` 0.1.0-beta.5
 
 ### saasyland
 
@@ -72,9 +72,9 @@ CLI `saasyland`, `create-saasyland` і `@saasyland/stack` випускаютьс
 
 - **Несумісна зміна:** `BILLING.LEMONSQUEEZY` і варіанта платежів `lemonsqueezy` більше немає, бо Lemon Squeezy закривається. Polar (`BILLING.POLAR`) і Stripe (`BILLING.STRIPE`) залишаються варіантами матриці, а `TEMPLATE_SUPPORT` і далі перелічує для платежів лише `none`, бо жоден шаблон ще не генерує платежів.
 
-## 0.1.0-beta.4
+## `saasyland` 0.1.0-beta.4
 
-Цей випуск також містить кожну зміну версії 0.1.0-beta.3, яку так і не було опубліковано.
+Цей випуск також містить кожну зміну версії `saasyland` 0.1.0-beta.3, яку так і не було опубліковано.
 
 ### saasyland
 
@@ -90,9 +90,9 @@ CLI `saasyland`, `create-saasyland` і `@saasyland/stack` випускаютьс
 - **Несумісна зміна:** перше запитання матриці — UI-бібліотека: `CHOICE.LIBRARY`, `STACK_FLAG.LIBRARY` (`--library`) і `LIBRARY` (`react`, `angular`, `vue`, `svelte`, `solid`), із `react` у `STACK_DEFAULTS`, а `stackZodSchemas.answers` відхиляє повний набір відповідей без `library`.
 - `FRAMEWORK` додає `analog`, `angular-ssr`, `nuxt`, `sveltekit` і `solid-start`, кожен із яких видно лише з його бібліотеками (`tanstack` — з `react` і `solid`), а `RUNTIME` додає `deno`, якого Cloudflare і Vercel не запускають. `TEMPLATE_SUPPORT` перелічує для `library` лише `react`, тож конфігуратор, побудований на матриці, показує їх усі й вимикає кожен, крім React із TanStack Start.
 
-## 0.1.0-beta.3
+## `saasyland` 0.1.0-beta.3
 
-Не опубліковано в npm: 0.1.0-beta.4 замінила цю версію ще до того, як її схвалили, і кожна зміна нижче вийшла в 0.1.0-beta.4.
+Не опубліковано в npm: `saasyland` 0.1.0-beta.4 замінила цю версію ще до того, як її схвалили, і кожна зміна нижче вийшла в `saasyland` 0.1.0-beta.4.
 
 ### saasyland
 
@@ -110,7 +110,7 @@ CLI `saasyland`, `create-saasyland` і `@saasyland/stack` випускаютьс
 - `TEMPLATE_SUPPORT` перелічує для платежів лише `none`, бо жоден шаблон цього випуску ще не генерує платежів; раніше там був Polar, якого не мав жоден згенерований проєкт.
 - `resolveAnswers` приймає як необов’язковий другий аргумент варіанти, які підтримує набір шаблонів, і тоді відповідає на кожне відкрите запитання значенням за замовчуванням, якщо воно серед них, а інакше — першим допустимим варіантом серед них: `resolveAnswers(given, TEMPLATE_SUPPORT.choices)` визначає відповіді так само, як `saasyland init --yes`.
 
-## 0.1.0-beta.2
+## `saasyland` 0.1.0-beta.2
 
 ### saasyland
 
@@ -135,7 +135,7 @@ CLI `saasyland`, `create-saasyland` і `@saasyland/stack` випускаютьс
 - Опис пакета в npm більше не стверджує, що saasyland.com спільно використовує матрицю стеку.
 - README в npm пропонує встановлювати пакет із dist-тегу `beta`, бо `latest` — це досі випуск-заглушка без `@saasyland/stack/api`.
 
-## 0.1.0-beta.1
+## `saasyland` 0.1.0-beta.1
 
 ### saasyland
 
@@ -151,7 +151,7 @@ CLI `saasyland`, `create-saasyland` і `@saasyland/stack` випускаютьс
 
 - `@saasyland/stack/api` обмежує версію CLI та випуск `API_LIMIT.VERSION_MAX_LENGTH` символами, тож API ліцензій відповідає на довше значення `invalidRequest`, як на будь-яке інше неправильно сформоване поле.
 
-## 0.1.0-beta.0
+## `saasyland` 0.1.0-beta.0
 
 ### saasyland
 

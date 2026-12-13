@@ -189,6 +189,7 @@ import {
 } from "~/src/lib/heading-punctuation"
 import { IDLE_FALLBACK_DELAY_MS, PRELOAD_INTERACTION_EVENTS } from "~/src/lib/interaction-preload"
 import { NO_BREAK_SPACES, type NoBreakSpaceMarks } from "~/src/lib/no-break-spaces"
+import { VERSION_CONNECTORS } from "~/src/lib/package-versions"
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 import { SEARCH_SNIPPET_COLUMNS, SITE_ICONS, SOCIAL_IMAGE } from "~/src/lib/seo"
 import { TIER_FEATURE_VALUES, tierFeaturesWith } from "~/src/lib/tier-features"
@@ -525,6 +526,7 @@ const TABLES = {
   toBuildFlowTable: flowTables.toBuild.map(
     ([id, feature, outcome, reason]) => [flowFeature(feature), id, { text: outcome }, { text: reason }] as const,
   ),
+  versionConnectors: I18N.SUPPORTED_LOCALES.map((locale) => [locale, VERSION_CONNECTORS[locale]] as const),
 } satisfies Record<string, readonly Row[]>
 
 const UNIT_FORMATS = {

@@ -265,7 +265,7 @@ const TEMPLATES_GENERATE_BILLING = CLI_TEMPLATE_SUPPORT.choices.billing.some((op
 export const BILLING_GENERATION: FeatureStatus = TEMPLATES_GENERATE_BILLING ? CLI_GENERATION : FEATURE_STATUS.ARRIVING
 ```
 
-Gdy `CLI_GENERATION` zmieniło wartość, płatności zostały pod **W przygotowaniu**, bo żaden szablon nie generował jeszcze płatności (#233). Nikt nie musiał pamiętać, że płatności są wyjątkiem, ani przenosić ich później: 0.1.0-beta.6, pierwsze wydanie, którego szablony generują płatności, przeniosło je do **Dostępne teraz** bez edytowania jakiejkolwiek strony.
+Gdy `CLI_GENERATION` zmieniło wartość, płatności zostały pod **W przygotowaniu**, bo żaden szablon nie generował jeszcze płatności (#233). Nikt nie musiał pamiętać, że płatności są wyjątkiem, ani przenosić ich później: `saasyland` 0.1.0-beta.6, pierwsze wydanie, którego szablony generują płatności, przeniosło je do **Dostępne teraz** bez edytowania jakiejkolwiek strony.
 
 ### Pisz zdania, które odwołują się do źródła
 

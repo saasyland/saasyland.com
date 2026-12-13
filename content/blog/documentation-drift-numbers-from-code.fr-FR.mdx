@@ -269,7 +269,7 @@ const TEMPLATES_GENERATE_BILLING = CLI_TEMPLATE_SUPPORT.choices.billing.some((op
 export const BILLING_GENERATION: FeatureStatus = TEMPLATES_GENERATE_BILLING ? CLI_GENERATION : FEATURE_STATUS.ARRIVING
 ```
 
-Quand `CLI_GENERATION` a basculé, la facturation est restée sous **À venir**, car aucun modèle ne générait encore la facturation (#233). Personne n’a eu à se souvenir que la facturation était une exception, ni à la faire basculer plus tard : la 0.1.0-beta.6, première version dont les modèles génèrent la facturation, l’a fait passer sous **Disponible maintenant** sans que personne ne modifie une page.
+Quand `CLI_GENERATION` a basculé, la facturation est restée sous **À venir**, car aucun modèle ne générait encore la facturation (#233). Personne n’a eu à se souvenir que la facturation était une exception, ni à la faire basculer plus tard : la `saasyland` 0.1.0-beta.6, première version dont les modèles génèrent la facturation, l’a fait passer sous **Disponible maintenant** sans que personne ne modifie une page.
 
 ### Écrivez des phrases qui renvoient à la source
 

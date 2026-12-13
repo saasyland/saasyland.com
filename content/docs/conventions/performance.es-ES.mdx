@@ -564,7 +564,7 @@ El navegador evalúa el script de entrada y cada módulo que importa en una sola
 - `src/lib/seo.ts` construía el `Intl.Segmenter` con el que `snippetColumns` cuenta los caracteres de un título. `snippetColumns` lo crea ahora al ejecutarse, lo que cuesta unos 5 µs.
 - `src/integrations/use-intl/i18n.paths.ts` listaba el idioma de cada locale con `Intl.Locale` para `canonicalizePathname`, que solo llama el Worker. `canonicalizePathname` lee ahora el idioma de un locale mientras busca el locale.
 - `useDefaultLocale` de React Aria leía el locale del navegador mientras cargaba su módulo. `patches/react-aria@3.54.0.patch` lo lee la primera vez que un componente lo pide ([Dependencias](/docs/conventions/dependencies#when-the-bug-is-upstream)).
-- `react-aria` y `react-stately` dependen de `@internationalized/number` `^3.6.9`, y el lockfile aún instalaba una copia de la 3.6.9 para cada uno, cuyo `NumberFormatter` probaba `Intl.NumberFormat` en alemán al cargar. La versión 3.6.10, de la que el sitio ya depende, ya no lo prueba, y el lockfile instala ahora solo esa.
+- `react-aria` y `react-stately` dependen de `@internationalized/number` `^3.6.9`, y el lockfile aún instalaba una copia de `@internationalized/number` 3.6.9 para cada uno, cuyo `NumberFormatter` probaba `Intl.NumberFormat` en alemán al cargar. `@internationalized/number` 3.6.10, del que el sitio ya depende, ya no lo prueba, y el lockfile instala ahora solo esa versión.
 
 El primer objeto `Intl` se crea ahora más tarde, en el head de la página o mientras React hidrata, en tareas que eran cortas. `src/lib/__test__/module-scope-intl.test.ts` carga `seo.ts`, `i18n.paths.ts` y `react-aria-components` y falla si alguno toca `Intl` mientras carga.
 

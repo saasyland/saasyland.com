@@ -14,6 +14,7 @@ import { BLOG_TAG } from "~/src/data/blog"
 import { CHANGELOG_DIRECTORY, ENTRY_KEY, entryItems, pullRequestOf } from "~/src/lib/changelog"
 import { formOfAddressProblems } from "~/src/lib/forms-of-address"
 import { noBreakSpaceProblems, percentSpaceProblems, productNameSpaceProblems } from "~/src/lib/no-break-spaces"
+import { packageVersionProblems } from "~/src/lib/package-versions"
 import { ROUTE_PATHS } from "~/src/lib/route-paths"
 import { buildTitle, sharedSnippetProblems, snippetLengthProblems, untranslatedSnippetProblems } from "~/src/lib/seo"
 
@@ -387,6 +388,9 @@ export const duplicateSnippetProblems = (pages: readonly Translation[]): string[
   ]
 }
 
+const versionProblems = ({ label, locale, target }: Translation): string[] =>
+  packageVersionProblems({ locale, text: proseOf(target) }).map((problem) => `${label} ${problem}`)
+
 const changelogEntryProblems = (translation: Translation): string[] => [...entryKeyProblems(translation), ...entryItemProblems(translation)]
 
 const frontmatterProblems = (translation: Translation): string[] => [
@@ -423,6 +427,7 @@ export const mdxProblems = (translation: Translation): string[] => {
     ...bareUrlProblems(translation),
     ...addressProblems(translation),
     ...spaceProblems(translation),
+    ...versionProblems(translation),
   )
 
   if (locale === I18N.DEFAULT_LOCALE) {
@@ -509,6 +514,6 @@ if (import.meta.main) {
   }
 
   console.log(
-    `✅ Content files, navigation, code examples, inline code, components, links and tables match across ${I18N.SUPPORTED_LOCALES.length} locales, the docs quote the code's own values, and no title or metaTitle breaks a product name.`,
+    `✅ Content files, navigation, code examples, inline code, components, links and tables match across ${I18N.SUPPORTED_LOCALES.length} locales, the docs quote the code's own values, no title or metaTitle breaks a product name, and every exact version in the docs, blog and changelog follows its package.`,
   )
 }

@@ -564,7 +564,7 @@ Lighthouse 13.7 で、`bun run build:test` のビルドを圧縮付きの HTTP/2
 - `src/lib/seo.ts` は、`snippetColumns` がタイトルの文字数を数えるための `Intl.Segmenter` を作っていました。いまは `snippetColumns` が呼ばれたときに作り、そのコストは約 5 µs です。
 - `src/integrations/use-intl/i18n.paths.ts` は、Worker だけが呼ぶ `canonicalizePathname` のために、すべてのロケールの言語を `Intl.Locale` で並べていました。いまは `canonicalizePathname` がロケールを探しながらその言語を読みます。
 - React Aria の `useDefaultLocale` は、モジュールの読み込み中にブラウザーのロケールを読んでいました。`patches/react-aria@3.54.0.patch` は、コンポーネントが初めて求めたときにそれを読みます（[依存関係](/docs/conventions/dependencies#when-the-bug-is-upstream)）。
-- `react-aria` と `react-stately` は `@internationalized/number` `^3.6.9` に依存し、lockfile はそれぞれに 3.6.9 のコピーをまだインストールしていました。その `NumberFormatter` は読み込み時にドイツ語の `Intl.NumberFormat` を試していました。サイトがすでに依存している 3.6.10 はもう試さず、lockfile はいまそれだけをインストールします。
+- `react-aria` と `react-stately` は `@internationalized/number` `^3.6.9` に依存し、lockfile はそれぞれに `@internationalized/number` 3.6.9 のコピーをまだインストールしていました。その `NumberFormatter` は読み込み時にドイツ語の `Intl.NumberFormat` を試していました。サイトがすでに依存している `@internationalized/number` 3.6.10 はもう試さず、lockfile はいまそれだけをインストールします。
 
 最初の `Intl` オブジェクトはいま、ページの head か React のハイドレーション中という、もともと短かったタスクで、あとから作られます。`src/lib/__test__/module-scope-intl.test.ts` は `seo.ts`、`i18n.paths.ts`、`react-aria-components` を読み込み、どれかが読み込み中に `Intl` に触れると失敗します。
 

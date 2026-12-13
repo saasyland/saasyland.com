@@ -1,12 +1,14 @@
 import type { JSX, ReactNode } from "react"
 
 import type { models } from "@polar-sh/sdk/2026-10"
+import { useSuspenseQuery } from "@tanstack/react-query"
 import { useTranslations } from "use-intl/react"
 
 import { POLAR_DISPUTE_STATUS } from "~/src/integrations/polar/polar.constants"
 
 import { POLAR_READ } from "~/src/modules/order/order.constants"
 import type { Order } from "~/src/modules/order/order.types"
+import { orderPolarQuery } from "~/src/modules/order/use-cases/get-order-polar"
 
 import { ORDER_DISPUTE_DETAILS } from "~/src/data/payments"
 
@@ -94,8 +96,10 @@ const DisputeList = ({ disputes }: { readonly disputes: readonly Order["dispute"
   )
 }
 
-export const OrderDisputes = ({ disputes }: { readonly disputes: Order["detail"]["disputes"] }): JSX.Element => {
+export const OrderDisputes = ({ orderId }: { readonly orderId: string }): JSX.Element => {
   const t = useTranslations("pages.admin.orders.detail.disputes")
+
+  const { disputes } = useSuspenseQuery(orderPolarQuery({ orderId })).data
 
   return (
     <Card>

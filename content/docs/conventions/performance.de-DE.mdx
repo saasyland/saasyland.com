@@ -109,7 +109,10 @@ Der Adminbereich, der Kundenbereich und die Kursseiten werden für jede Anfrage 
 - `/admin` wartet auf die neuesten Konten, die sein `DataGrid` mit `useQuery` liest. Jede Statistik und jedes Panel wird in einer eigenen Grenze gestreamt, sodass nur die Zahl der Produkte auf Polar wartet.
 - `/admin/products` streamt sein Grid.
 - `/app/billing` streamt seine Bestellungen und Abonnements und den Button zum Kundenportal von Polar, der von ihnen abhängt.
+- `/admin/orders/<orderId>` streamt die Live-Bestellung aus Polar, ihre Zahlungsstreitigkeiten und den Button **Erstatten**, der von ihnen abhängt, sodass die Seite nur auf die Kopie in D1 wartet.
 - Eine Lektion streamte ihren Player, während eine zweite Serverfunktion ihren Stream signierte. Jetzt signiert `getLesson` den Stream selbst, ohne eigenen Lesezugriff, sodass der Player mit dem ersten Teil der Seite kommt ([Eine Lektion kommt mit ihrem Stream](#a-lesson-arrives-with-its-stream)).
+
+Streame nur, was langsam ist. React zeigt gestreamte Inhalte frühestens 300 ms, nachdem es zuletzt einen Fallback gezeigt hat, also erscheint ein Abschnitt, dessen Daten früher ankommen, gestreamt später: Jede Karte im Profil eines Benutzers zu streamen, dessen Abfragen etwa 120 ms dauern, brachte die Seite selbst 18 ms früher und ihre Karten 280 ms später. Das Profil wartet deshalb im Loader weiter auf seine Karten, während die Seite einer Bestellung, die etwa 300 ms auf Polar wartet, mit gestreamtem Polar-Teil 267 ms früher rendert.
 
 Gemessen auf Builds von `bun run build:test`, ausgeliefert von `bun run start:test`, mit dem User-Agent eines Browsers und per Cookie angemeldet, in 3 abwechselnden Runden mit je 10 Anfragen pro Seite und Build. Der Test-Build beantwortet Anfragen an Polar aus einem Test-Double im Speicher; für diese Läufe wartete es vor jeder Antwort 300 ms, um den Roundtrip zur API von Polar nachzubilden. D1 ist im Test-Build lokal. Das erste Byte ist die Zeit bis zum Eintreffen der Header der Antwort, die TanStack Start mit dem ersten Teil der Seite sendet; jede Zelle ist der Median der Mediane der drei Runden:
 

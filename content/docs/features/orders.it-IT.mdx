@@ -20,7 +20,7 @@ La pagina `/admin/orders` (`src/routes/admin.orders.index.tsx`) elenca le copie 
 
 ## Pagina dell’ordine
 
-`/admin/orders/<orderId>` (`admin.orders.$orderId.tsx`) carica `getOrderQuery` (`get-order.ts`, `order: ["read"]`):
+`/admin/orders/<orderId>` (`admin.orders.$orderId.tsx`) aspetta `getOrderQuery` (`get-order.ts`, `order: ["read"]`), che legge la copia in D1, e trasmette in streaming `orderPolarQuery` (`get-order-polar.ts`, `order: ["read"]`), che interroga Polar, nelle card di Polar e delle contestazioni e nel pulsante **Rimborsa**, così la pagina compare senza aspettare Polar:
 
 | Parte      | Origine                                                                                                                                                                                                                                                                                                                                    |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

@@ -19,7 +19,7 @@ La page `/admin/orders` (`src/routes/admin.orders.index.tsx`) liste les copies D
 
 ## Page d’une commande
 
-`/admin/orders/<orderId>` (`admin.orders.$orderId.tsx`) charge `getOrderQuery` (`get-order.ts`, `order: ["read"]`) :
+`/admin/orders/<orderId>` (`admin.orders.$orderId.tsx`) attend `getOrderQuery` (`get-order.ts`, `order: ["read"]`), qui lit la copie dans D1, et diffuse en streaming `orderPolarQuery` (`get-order-polar.ts`, `order: ["read"]`), qui interroge Polar, dans les cartes Polar et litiges et dans le bouton **Rembourser**, si bien que la page s’affiche sans attendre Polar :
 
 | Partie     | Source                                                                                                                                                                                                                                                                                                                                              |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

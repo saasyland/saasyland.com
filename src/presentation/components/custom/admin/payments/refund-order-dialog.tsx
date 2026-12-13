@@ -2,7 +2,7 @@ import { type JSX, useId, useMemo, useState } from "react"
 
 import { NumberFormatter, NumberParser } from "@internationalized/number"
 import { useForm } from "@tanstack/react-form"
-import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query"
 import { Undo2 } from "lucide-react"
 import { toast } from "sonner"
 import { useFormatter, useLocale, useTranslations } from "use-intl/react"
@@ -13,9 +13,10 @@ import { fieldErrorMessage, isFieldInvalid, validateOnBlur } from "~/src/integra
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { ORDER_QUERY_KEYS, ORDER_REFUND_COMMENT_MAX_LENGTH, ORDER_REFUND_VALIDATION } from "~/src/modules/order/order.constants"
+import { ORDER_QUERY_KEYS, ORDER_REFUND_COMMENT_MAX_LENGTH, ORDER_REFUND_VALIDATION, POLAR_READ } from "~/src/modules/order/order.constants"
 import type { Order } from "~/src/modules/order/order.types"
 import { orderZodSchemas } from "~/src/modules/order/order.zod"
+import { orderPolarQuery } from "~/src/modules/order/use-cases/get-order-polar"
 import { refundOrderMutation } from "~/src/modules/order/use-cases/refund-order"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
@@ -206,6 +207,7 @@ const RefundOrderForm = ({ onRefunded, orderId, refundable }: RefundTarget & { r
     onSuccess: async ({ amount }) => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ORDER_QUERY_KEYS.DETAIL }),
+        queryClient.invalidateQueries({ queryKey: ORDER_QUERY_KEYS.POLAR_DETAIL }),
         queryClient.invalidateQueries({ queryKey: ORDER_QUERY_KEYS.LIST }),
       ])
       toast.success(t("success", { amount: format.number(amount.amount, { currency: amount.currency, style: "currency" }) }))
@@ -296,6 +298,18 @@ export const RefundOrderButton = ({ orderId, refundable }: RefundTarget): JSX.El
           refundable={refundable}
         />
       </Dialog>
+    </>
+  )
+}
+
+export const OrderRefund = ({ orderId }: { readonly orderId: string }): JSX.Element => {
+  const { polar } = useSuspenseQuery(orderPolarQuery({ orderId })).data
+
+  return (
+    <>
+      {polar.read === POLAR_READ.AVAILABLE && polar.refundable.amount > 0 && (
+        <RefundOrderButton orderId={orderId} refundable={polar.refundable} />
+      )}
     </>
   )
 }

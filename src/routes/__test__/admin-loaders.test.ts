@@ -1,6 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
-
-import { auth } from "~/src/integrations/better-auth/auth.server"
+import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { TIME_BUCKET } from "~/src/modules/_core/utils/time-series"
 import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts"
@@ -15,10 +13,6 @@ import { getUsersQuery } from "~/src/modules/user/use-cases/get-users"
 import { EMPTY_PAGE, expectLocalizedAdminPage, expectPrefetched, loadAsAdmin } from "~/src/routes/__test__/fixtures/admin-router"
 
 import { APP_NAME, CONTACT_EMAIL } from "~/src/presentation/branding"
-
-beforeEach(() => {
-  vi.spyOn(auth.api, "listUserAccounts").mockResolvedValue([])
-})
 
 afterEach(() => vi.restoreAllMocks())
 

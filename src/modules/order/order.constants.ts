@@ -75,6 +75,7 @@ export const ORDER_QUERY_KEYS = {
   DETAIL: ["order", "getOrder"],
   FILTERS: ["order", "getOrderFilters"],
   LIST: ["order", "getOrders"],
+  POLAR_DETAIL: ["order", "getOrderPolar"],
   PRODUCT_SALES: ["order", "getProductSales"],
   REVENUE: ["order", "getRevenue"],
   SALES_FUNNEL: ["order", "getSalesFunnel"],

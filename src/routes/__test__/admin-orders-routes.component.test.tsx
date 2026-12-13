@@ -19,6 +19,7 @@ import type { Order } from "~/src/modules/order/order.types"
 import { getCustomersPageQuery, getCustomersQuery } from "~/src/modules/order/use-cases/get-customers"
 import { getOrderQuery } from "~/src/modules/order/use-cases/get-order"
 import { orderFiltersQuery } from "~/src/modules/order/use-cases/get-order-filters"
+import { orderPolarQuery } from "~/src/modules/order/use-cases/get-order-polar"
 import { getOrdersPageQuery, getOrdersQuery } from "~/src/modules/order/use-cases/get-orders"
 import { userOrdersQuery } from "~/src/modules/order/use-cases/get-user-orders"
 
@@ -94,14 +95,13 @@ const renderOrders = (rows: readonly Order["listRow"][]) => {
   return renderAdminPage(OrdersRoute.options.component, { queryClient })
 }
 
-const renderOrder = async (polar: Order["detail"]["polar"], order: Order["detail"]["order"] = adminOrderDetail()) => {
+const renderOrder = async (polar: Order["polarDetail"]["polar"], order: Order["detail"]["order"] = adminOrderDetail()) => {
   const queryClient = adminQueryClient()
   queryClient.setQueryData(getOrderQuery({ orderId: order.id }).queryKey, {
-    disputes: adminNoDisputes,
     order,
-    polar,
     polarUrl: `https://sandbox.polar.sh/dashboard/saasyland/sales/${order.id}`,
   })
+  queryClient.setQueryData(orderPolarQuery({ orderId: order.id }).queryKey, { disputes: adminNoDisputes, polar })
   const root = createRootRouteWithContext<RouterContext>()({ component: Outlet })
   Object.assign(OrderRoute.options, {
     getParentRoute: () => root,

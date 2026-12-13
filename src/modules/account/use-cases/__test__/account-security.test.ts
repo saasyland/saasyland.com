@@ -10,18 +10,23 @@ import {
 } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
+import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { ACCOUNT_EMAIL_PURPOSE } from "~/src/modules/account/account.constants"
+import { account } from "~/src/modules/account/account.schema"
 import { changePasswordMutation } from "~/src/modules/account/use-cases/change-password"
 import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts"
 import { setPasswordMutation } from "~/src/modules/account/use-cases/set-password"
 import { unlinkAccountMutation } from "~/src/modules/account/use-cases/unlink-account"
+import { user } from "~/src/modules/user/user.schema"
 
 const ORIGIN = "http://127.0.0.1:3000"
 const NEW_PASSWORD = "SecretPass1!longer"
 const CREATED_AT = new Date("2026-11-01T00:00:00Z")
 const ACCOUNT_ID = "01900000-0000-7000-8000-0000000000a1"
+const OTHER_USER_ID = "01900000-0000-7000-8000-0000000000b2"
+const LINKED_LATER_AT = new Date("2026-11-02T00:00:00Z")
 
 const request = vi.hoisted(() => ({ headers: new Headers() }))
 
@@ -31,14 +36,14 @@ vi.mock(import("@tanstack/react-start/server"), (): Partial<typeof StartServerMo
   getRequest: vi.fn(() => new Request(`${ORIGIN}/app/settings`, { headers: request.headers })),
 }))
 
-const linkedAccount = (providerId: string) => ({
+const linkedAccount = (providerId: string, overrides: Partial<typeof account.$inferInsert> = {}): typeof account.$inferInsert => ({
   accountId: `${providerId}-account`,
   createdAt: CREATED_AT,
   id: `${providerId}-row`,
   providerId,
-  scopes: [],
   updatedAt: CREATED_AT,
   userId: createAuthSessionFixture().user.id,
+  ...overrides,
 })
 
 beforeEach(() => {
@@ -87,12 +92,24 @@ describe("setPassword", () => {
 })
 
 describe("listAccounts", () => {
-  it("lists the caller's sign-in methods without their tokens", async () => {
-    vi.spyOn(auth.api, "listUserAccounts").mockResolvedValue([linkedAccount(AUTH_PROVIDER.CREDENTIAL), linkedAccount(AUTH_PROVIDER.GITHUB)])
+  it("lists the caller's sign-in methods without their tokens, oldest first, and none of another account's", async () => {
+    const { user: owner } = createAuthSessionFixture()
+    await db.delete(user)
+    await db.insert(user).values([
+      { email: owner.email, id: owner.id, name: owner.name },
+      { email: "someone-else@example.test", id: OTHER_USER_ID, name: "Someone else" },
+    ])
+    await db
+      .insert(account)
+      .values([
+        linkedAccount(AUTH_PROVIDER.GITHUB, { createdAt: LINKED_LATER_AT, password: null }),
+        linkedAccount(AUTH_PROVIDER.CREDENTIAL, { password: "hashed-password" }),
+        linkedAccount(AUTH_PROVIDER.GOOGLE, { id: "someone-else-row", userId: OTHER_USER_ID }),
+      ])
 
     await expect(executeQuery(listAccountsQuery)).resolves.toStrictEqual([
       { createdAt: CREATED_AT, id: `${AUTH_PROVIDER.CREDENTIAL}-row`, providerId: AUTH_PROVIDER.CREDENTIAL },
-      { createdAt: CREATED_AT, id: `${AUTH_PROVIDER.GITHUB}-row`, providerId: AUTH_PROVIDER.GITHUB },
+      { createdAt: LINKED_LATER_AT, id: `${AUTH_PROVIDER.GITHUB}-row`, providerId: AUTH_PROVIDER.GITHUB },
     ])
   })
 

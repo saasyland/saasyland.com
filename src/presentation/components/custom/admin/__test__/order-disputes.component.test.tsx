@@ -8,8 +8,9 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { POLAR_READ } from "~/src/modules/order/order.constants"
 import type { Order } from "~/src/modules/order/order.types"
+import { orderPolarQuery } from "~/src/modules/order/use-cases/get-order-polar"
 
-import { renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
+import { adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { OrderDisputes } from "~/src/presentation/components/custom/admin/payments/order-disputes"
 
 import authDatesMessages from "~/messages/en-US/auth.dates.json"
@@ -33,6 +34,14 @@ const dispute = (overrides: Partial<Order["dispute"]> = {}): Order["dispute"] =>
   ...overrides,
 })
 
+const ORDER_ID = "ord_disputed"
+
+const renderDisputes = (disputes: Order["polarDetail"]["disputes"]) => {
+  const queryClient = adminQueryClient()
+  queryClient.setQueryData(orderPolarQuery({ orderId: ORDER_ID }).queryKey, { disputes, polar: { read: POLAR_READ.UNAVAILABLE } })
+  return renderAdmin(<OrderDisputes orderId={ORDER_ID} />, { queryClient })
+}
+
 const card = async (): Promise<HTMLElement> => {
   const heading = await screen.findByRole("heading", { level: 2, name: labels.title })
   const container = heading.closest<HTMLElement>("[data-slot=card]")
@@ -51,17 +60,13 @@ const detailsOf = (item: HTMLElement): Record<string, string> =>
 
 describe("payment disputes on the order page", () => {
   it("lists each dispute with its status, amount, opening time, reason in words and evidence deadline, and what it means for a licence", async () => {
-    renderAdmin(
-      <OrderDisputes
-        disputes={{
-          disputes: [
-            dispute({ evidenceDueBy: EVIDENCE_DUE_BY, id: "dsp_open", reason: null, status: POLAR_DISPUTE_STATUS.NEEDS_RESPONSE }),
-            dispute(),
-          ],
-          read: POLAR_READ.AVAILABLE,
-        }}
-      />,
-    )
+    renderDisputes({
+      disputes: [
+        dispute({ evidenceDueBy: EVIDENCE_DUE_BY, id: "dsp_open", reason: null, status: POLAR_DISPUTE_STATUS.NEEDS_RESPONSE }),
+        dispute(),
+      ],
+      read: POLAR_READ.AVAILABLE,
+    })
 
     const [open, lost] = within(await card()).getAllByRole("listitem")
     if (open === undefined || lost === undefined) {
@@ -84,14 +89,14 @@ describe("payment disputes on the order page", () => {
   })
 
   it("says when no dispute was opened on the payment", async () => {
-    renderAdmin(<OrderDisputes disputes={{ disputes: [], read: POLAR_READ.AVAILABLE }} />)
+    renderDisputes({ disputes: [], read: POLAR_READ.AVAILABLE })
 
     expect(within(await card()).getByText(labels.none)).toBeVisible()
     expect(screen.queryByText(labels.licence)).toBeNull()
   })
 
   it("explains, without an error, that Polar did not share the disputes", async () => {
-    renderAdmin(<OrderDisputes disputes={{ read: POLAR_READ.UNAVAILABLE }} />)
+    renderDisputes({ read: POLAR_READ.UNAVAILABLE })
 
     const status = within(await card()).getByRole("status")
     expect(status).toHaveTextContent(labels.unavailable.title)

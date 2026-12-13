@@ -79,6 +79,7 @@ export const orderZodSchemas = {
   getCurrentOrderInvoice,
   getCustomers,
   getOrder,
+  getOrderPolar: getOrder,
   getOrders,
   getRevenue,
   getSalesFunnel,

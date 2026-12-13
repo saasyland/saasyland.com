@@ -109,7 +109,10 @@ The admin console, the workspace and the course pages render on the Worker for e
 - `/admin` awaits the newest accounts, which its `DataGrid` reads with `useQuery`. Each statistic and each panel streams in its own boundary, so only the product count waits for Polar.
 - `/admin/products` streams its grid.
 - `/app/billing` streams its orders and subscriptions, and the button to Polar's customer portal, which depends on them.
+- `/admin/orders/<orderId>` streams Polar's live order, its disputes and the **Refund** button, which depends on them, so the page waits for the D1 copy alone.
 - A lesson streamed its player while a second server function signed its stream. `getLesson` now signs the stream itself, with no read of its own, so the player comes with the first part of the page ([A lesson arrives with its stream](#a-lesson-arrives-with-its-stream)).
+
+Stream only what is slow. React reveals streamed content no sooner than 300 ms after it last showed a fallback, so a section whose data arrives sooner shows later when it streams: streaming every card of a user's profile, whose reads take about 120 ms, brought the page itself 18 ms sooner and its cards 280 ms later, so the profile keeps awaiting its cards in the loader, while the order page, which waits about 300 ms for Polar, renders 267 ms sooner with Polar's part streamed.
 
 Measured on `bun run build:test` builds served by `bun run start:test`, with a browser's user agent and signed in by cookie, in 3 interleaved rounds of 10 requests per page and build. The test build answers Polar from an in-memory double; for these runs it waited 300 ms before each answer, to stand in for the round trip to Polar's API. D1 is local in the test build. The first byte is the time until the response's headers arrive, which TanStack Start sends with the first part of the page; each cell is the median of the three rounds' medians:
 

@@ -123,6 +123,14 @@ describe("wrangler.jsonc", () => {
     },
   )
 
+  it("lets Smart Placement place the Worker in every environment, which none overrides", () => {
+    expect(getNodeValue(nodeAt(["placement", "mode"]))).toBe("smart")
+    const tree = parseTree(WRANGLER)
+    for (const environment of [ENVIRONMENT.DEVELOPMENT, ENVIRONMENT.PREVIEW, ENVIRONMENT.PRODUCTION, ENVIRONMENT.TEST]) {
+      expect(tree && findNodeAtLocation(tree, ["env", environment, "placement"])).toBeUndefined()
+    }
+  })
+
   it("names the preview Worker as the preview build expects, so its pull request aliases are trusted there, with version URLs on", () => {
     expect(getNodeValue(nodeAt(["env", ENVIRONMENT.PREVIEW, "name"]))).toBe(PREVIEW_WORKER)
     expect(getNodeValue(nodeAt(["env", ENVIRONMENT.PREVIEW, "preview_urls"]))).toBe(true)

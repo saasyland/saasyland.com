@@ -7,6 +7,8 @@ metaDescription: "Worker のエントリー、ロケールミドルウェア、W
 
 アプリケーションは 1 つの Cloudflare Worker として動作します。`@cloudflare/vite-plugin` がビルドを行い、`CLOUDFLARE_ENV` で Wrangler の環境を選択します。`wrangler.jsonc` は `main` を `./src/server.ts` に設定し、`nodejs_compat` がデフォルトで有効になる互換性日付を設定し、オブザーバビリティを有効にし、静的ファイルを `ASSETS` バインディング経由で配信します。同じ日付により、受け取るすべてのリクエストに訪問者の接続が切れると中断される `request.signal` が付くため、TanStack Start と React は誰も受け取らないページのレンダリングをやめます。デプロイされたバージョンにある静的ファイルを指すリクエストは、Worker を実行せずに Cloudflare が配信し、それ以外にはすべて Worker が応答します。すべてのページ（`html_handling` が `none` で、プリレンダリングされたページは `<path>/index.html` として保存され、ページのアドレスがこの名前を指すことはないため）と、存在しないすべてのファイルです（[静的ファイルとデプロイ](#static-files-and-deploys)を参照）。ソースマップはアップロードしません（`upload_source_maps` は `false`）。Worker とソースマップを合わせると、Cloudflare が 1 回のアップロードで受け付けるサイズを超えるためです。
 
+`placement.mode` は `smart` で、すべての環境がこれを継承します。Cloudflare が Worker のトラフィックを観測すると、処理時間の大半を D1 の待ちに使うリクエストを、訪問者のエッジではなくデータベースの近くで実行します。サインイン済みのサーバー関数は D1 を 2〜4 回続けて読み、2026 年 12 月 13 日にはワルシャワのエッジから D1 への 1 往復に約 47 ms かかっていました。レスポンスヘッダー `cf-placement` はリクエストが実行された場所を示し、訪問者のエッジなら `local-<colo>`、Smart Placement が選んだ場所なら `remote-<colo>` になります。ローカルのビルドはこの設定を無視します。
+
 | 環境          | Worker                  | D1、KV、R2                             | ドメイン                                  |
 | ------------- | ----------------------- | -------------------------------------- | ----------------------------------------- |
 | `development` | `saasyland-development` | `.wrangler/state` 内のローカルリソース | <RepositoryFact name="devServerHost" />   |

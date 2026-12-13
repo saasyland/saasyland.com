@@ -61,6 +61,7 @@ describe("the Vite plugins", () => {
       "saasyland:content-indexes",
       "saasyland:changelog-pages",
       "saasyland:dev-warmup",
+      "saasyland:dev-site-icons",
       "saasyland:repository-facts",
       "unused-primitives",
       "tailwindcss",

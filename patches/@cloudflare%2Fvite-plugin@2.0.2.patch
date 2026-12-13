@@ -1,0 +1,45 @@
+diff --git a/dist/index.mjs b/dist/index.mjs
+index dba22e38325aae9cc59b05d6597fe237a7f2e286..9342e23ad3aba38979d6b0448d872c30816295ff 100644
+--- a/dist/index.mjs
++++ b/dist/index.mjs
+@@ -755,6 +755,7 @@ async function resolvePluginConfig(pluginConfig, userConfig, viteEnv) {
+ 		};
+ 	}
+ 	const configPaths = /* @__PURE__ */ new Set();
++	const deniedConfigPaths = /* @__PURE__ */ new Set();
+ 	const validateAndAddEnvironmentName = createEnvironmentNameValidator();
+ 	const loadedConfig = await loadCloudflareConfig({
+ 		root,
+@@ -763,6 +764,7 @@ async function resolvePluginConfig(pluginConfig, userConfig, viteEnv) {
+ 	});
+ 	if (loadedConfig) {
+ 		configPaths.add(loadedConfig.configPath);
++		deniedConfigPaths.add(loadedConfig.configPath);
+ 		for (const dep of loadedConfig.dependencies) configPaths.add(dep);
+ 	}
+ 	const inputConfig = loadedConfig?.parsedConfig ?? {
+@@ -820,6 +822,7 @@ async function resolvePluginConfig(pluginConfig, userConfig, viteEnv) {
+ 			environmentNameToChildEnvironmentNamesMap,
+ 			prerenderWorkerEnvironmentName,
+ 			configPaths,
++			deniedConfigPaths,
+ 			remoteBindings
+ 		};
+ 	}
+@@ -845,6 +848,7 @@ async function resolvePluginConfig(pluginConfig, userConfig, viteEnv) {
+ 		...shared,
+ 		type: "workers",
+ 		configPaths,
++		deniedConfigPaths,
+ 		environmentNameToWorkerMap,
+ 		environmentNameToChildEnvironmentNamesMap,
+ 		prerenderWorkerEnvironmentName,
+@@ -1289,7 +1293,7 @@ const configPlugin = createPlugin("config", (ctx) => {
+ 						".dev.vars.*",
+ 						"**/.cloudflare/**",
+ 						"**/.wrangler/**"
+-					], ...Array.from(ctx.resolvedPluginConfig.configPaths, (configPath) => normalizePath(configPath))] }
++					], ...Array.from(ctx.resolvedPluginConfig.deniedConfigPaths, (configPath) => normalizePath(configPath))] }
+ 				},
+ 				environments: getEnvironmentsConfig(ctx, userConfig, env.mode),
+ 				builder: {}

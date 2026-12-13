@@ -25,7 +25,7 @@ Un secret est une entrée `bindings.secret()` dans l’`env` d’un mode, et une
 
 `AFFONSO_PROGRAM_ID`, l’identifiant public du programme Affonso dont a besoin le suivi des recommandations d’affiliation, est une simple variable de Worker, `bindings.text(…)`, et non un secret : il ne figure donc pas dans `.env.example`. Ne le définissez que dans le mode qui reçoit de vrais paiements ; `production` définit l’identifiant de programme de SaaSy Land et `test` un identifiant factice pour les tests dans le navigateur. Le suivi ne fonctionne que si le Worker a cet identifiant et que le programme est ouvert : `AFFILIATE_PROGRAM` vaut aujourd’hui <RepositoryFact name="affiliateProgram" /> ([Ouvrir le programme](/docs/features/affiliates#opening-the-programme)).
 
-Le code serveur lit les secrets avec `import { env } from "cloudflare:workers"`. Seul le build `test` lit une variable `VITE_`, `VITE_GITHUB_TEST_STAR_COUNT`, que déclare `vite-env.d.ts`, et aucune ne doit contenir de secret, car Vite les expose au navigateur. `scripts/verify-build.ts` fait échouer le build lorsqu’un asset client importe `cloudflare:workers`. Le domaine canonique provient de `APP_DOMAIN` dans `src/presentation/branding/index.ts`, et non d’une variable d’environnement.
+Le code serveur lit les secrets avec `import { env } from "cloudflare:workers"`. Seul le build `test` lit une variable `VITE_`, `VITE_GITHUB_TEST_STAR_COUNT`, que déclare `src/types/vite-env.d.ts`, et aucune ne doit contenir de secret, car Vite les expose au navigateur. `scripts/verify-build.ts` fait échouer le build lorsqu’un asset client importe `cloudflare:workers`. Le domaine canonique provient de `APP_DOMAIN` dans `src/presentation/branding/index.ts`, et non d’une variable d’environnement.
 
 ## Bindings
 

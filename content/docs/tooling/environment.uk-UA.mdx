@@ -25,7 +25,7 @@ metaDescription: "Чотири режими cloudflare.config.ts, прив’я�
 
 `AFFONSO_PROGRAM_ID`, публічний ID програми Affonso, потрібний для відстеження партнерських рекомендацій, — це звичайна змінна Worker, `bindings.text(…)`, а не секрет, тому її немає в `.env.example`. Задавайте її лише в режимі, який приймає справжні платежі; `production` задає ID програми SaaSy Land, а `test` — фіктивний ID для браузерних тестів. Відстеження працює лише тоді, коли Worker має цей ID і програма відкрита: сьогодні `AFFILIATE_PROGRAM` дорівнює <RepositoryFact name="affiliateProgram" /> ([Відкриття програми](/docs/features/affiliates#opening-the-programme)).
 
-Серверний код зчитує секрети через `import { env } from "cloudflare:workers"`. Змінну `VITE_` читає лише збірка `test`, `VITE_GITHUB_TEST_STAR_COUNT`, яку оголошує `vite-env.d.ts`, і жодна така змінна не може містити секрет, бо Vite відкриває їх браузеру. `scripts/verify-build.ts` зупиняє збірку, коли клієнтський ресурс імпортує `cloudflare:workers`. Канонічний домен береться з `APP_DOMAIN` у `src/presentation/branding/index.ts`, а не зі змінної середовища.
+Серверний код зчитує секрети через `import { env } from "cloudflare:workers"`. Змінну `VITE_` читає лише збірка `test`, `VITE_GITHUB_TEST_STAR_COUNT`, яку оголошує `src/types/vite-env.d.ts`, і жодна така змінна не може містити секрет, бо Vite відкриває їх браузеру. `scripts/verify-build.ts` зупиняє збірку, коли клієнтський ресурс імпортує `cloudflare:workers`. Канонічний домен береться з `APP_DOMAIN` у `src/presentation/branding/index.ts`, а не зі змінної середовища.
 
 ## Прив'язки
 

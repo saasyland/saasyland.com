@@ -1,0 +1,1 @@
+- Corrigé : deux tests dans le navigateur de la page d’accueil n’échouent plus de temps en temps dans WebKit. Le test des badges des cours les mesure une fois que leur bloc a fini de monter à sa place, car WebKit relit une animation en cours à chaque mesure, et le test du bouton « Retour en haut » laisse la page voir le défilement vers le bas avant de remonter.

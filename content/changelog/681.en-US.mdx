@@ -1,0 +1,1 @@
+- Changed: a test now fails when `cloudflare.config.ts` imports anything other than `cf/config` and modules the Worker imports, so the `@cloudflare/vite-plugin` patch that lets the dev server serve those modules never exposes a module only the config uses. See [Dependencies](/docs/conventions/dependencies#when-the-bug-is-upstream).

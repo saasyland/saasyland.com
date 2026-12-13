@@ -9,6 +9,7 @@ import {
   latestVersion,
   outdatedDependencies,
   readDependencies,
+  readMinimumReleaseAge,
 } from "./dependencies.ts"
 import { type ActionChange, type LatestRelease, latestRelease, outdatedActions } from "./github-actions.ts"
 import { runCommand, scriptArguments } from "./run-command.ts"
@@ -202,7 +203,7 @@ if (import.meta.main) {
   if (mode === REPORT_MODE.FIND) {
     const root = process.cwd()
     const updates = await findUpdates({
-      latestOf: latestVersion,
+      latestOf: latestVersion(readMinimumReleaseAge(root)),
       releaseOf: latestRelease,
       root,
       updateSkills: () => runCommand(process.execPath, SKILLS_UPDATE_SCRIPT).status,

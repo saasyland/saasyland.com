@@ -5,7 +5,7 @@ metaTitle: "Dependency policy: latest versions, Bun patches"
 metaDescription: "Stay on the latest versions, carry upstream bugs as Bun patches, clear advisories through the parent package and verify every upgrade with a build."
 ---
 
-The repository runs on the latest release of every dependency. An upgrade that breaks something is fixed forward, in the code or upstream, never by going back.
+The repository runs on the latest release of every dependency that is at least <RepositoryFact name="minimumReleaseAgeDays" unit="day" /> old ([release age](#release-age)). An upgrade that breaks something is fixed forward, in the code or upstream, never by going back.
 
 ## Toolchain versions [#upgrading]
 
@@ -17,8 +17,8 @@ bun run deps:update
 
 `scripts/update-dependencies.ts` runs, in this order:
 
-1. `vp migrate` from the newest Vite+ release when it is newer than the `vite-plus` in `package.json`, which moves `vite-plus`, the `vite` alias and `vitest` together;
-2. `bun update --latest` for every dependency declared with a `^` or `~` range, which moves it to its newest release, a new major included, and keeps the range;
+1. `vp migrate` from the newest Vite+ release old enough when it is newer than the `vite-plus` in `package.json`, which moves `vite-plus`, the `vite` alias and `vitest` together;
+2. `bun update --latest` for every dependency declared with a `^` or `~` range, which moves it to its newest release old enough, a new major included, and keeps the range;
 3. `bun run skills:update`, which moves the [agent skills](/docs/tooling/agent-skills) to the newest commits of their sources and records the versions of the packages they document;
 4. `scripts/github-actions.ts`, which reads the release tags of every action's repository in `.github/workflows/` and `.github/actions/` with `git ls-remote`, takes the newest stable release, follows an annotated tag to its commit and rewrites each `uses:` to that commit and tag ([CI/CD](/docs/tooling/ci-cd)).
 
@@ -29,6 +29,14 @@ Then, for every package that moved:
 - Bun is the package manager and script runner. `packageManager` in `package.json` (Bun <RepositoryFact name="bunVersion" />) is the one place its version is set; CI reads it from there. `bun.lock` is committed.
 - Node comes from `.nvmrc` (<RepositoryFact name="nodeVersion" />), and `engines.node` requires at least that version.
 - `remotion/` is the one exception, with its own npm toolchain, installed only when editing the landing videos. Its `typescript` is the newest release that `typescript-eslint`, which runs Remotion's lint rules, accepts as a peer dependency, because TypeScript 7 does not ship the compiler API that `typescript-eslint` reads. The packages it shares with the website, `@saasyland/stack`, `lucide-react`, `react`, `react-dom` and `use-intl`, are pinned to the lowest version the website's `package.json` accepts, because the videos render website files that import them, and `src/data/__test__/cli.test.ts` fails when the two differ.
+
+## Release age [#release-age]
+
+`bunfig.toml` sets `minimumReleaseAge` under `[install]`, so Bun resolves no version published less than <RepositoryFact name="minimumReleaseAgeDays" unit="day" /> ago: `bun install`, `bun add`, `bun update --latest` and `bun outdated` take the newest release that is old enough, for direct and transitive dependencies alike ([Bun](https://bun.com/docs/pm/cli/install)). A malicious release is usually found and unpublished within hours. On 11 May 2026, 84 versions of 42 `@tanstack/*` packages were published with malware between 19:20 and 19:26 UTC and stayed live for about three hours ([Snyk](https://snyk.io/blog/tanstack-npm-packages-compromised), CVE-2026-45321); a cooldown keeps such a release out of `bun.lock` until the registry has removed it.
+
+`scripts/dependencies.ts` reads the same setting, so `bun run deps:update` starts `vp migrate` from the newest Vite+ release that is old enough and names a pinned package only when such a release exists, and the weekly updates issue lists the same versions. Versions already in `bun.lock` stay as they are, so `bun install --frozen-lockfile` in CI is unaffected. The GitHub Actions and the agent skills are pinned to commits and move only in the pull request that `deps:update` or `skills:update` prepares.
+
+The cooldown delays an update and pins nothing back. When a security fix is younger than the cooldown, request its exact version with `bun add <package>@<version>`, which Bun installs without the age check, and say why in the pull request.
 
 ## Upgrading
 

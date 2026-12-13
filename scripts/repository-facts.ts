@@ -23,6 +23,7 @@ import { BUNDLE_BINDING, LICENSE_API_ENDPOINTS } from "../src/modules/license/li
 import { type BrowserTest, FLOWS, TITLE_SEPARATOR, parseBrowserTests, readBrowserTestList, testLabel } from "./check-flows.ts"
 import { LINK_COMMENT_WORDS } from "./code-style-lint-plugin.ts"
 import { COMMIT_EMOJIS } from "./commit-msg.ts"
+import { readMinimumReleaseAge } from "./dependencies.ts"
 import { LOCAL_ADMIN } from "./local-admin.ts"
 import { PAGE_HTML_MAX_KILOBYTES } from "./page-limits.ts"
 import { PLAYWRIGHT_DISTRIBUTION, playwrightImage } from "./playwright-image.ts"
@@ -367,6 +368,7 @@ export const collectRepositoryFacts = (config: unknown) => {
     maxLinesPerFunction: maxLinesPerFunction.max,
     maxStatements: maxStatements.max,
     messagesPath: MESSAGES_PATH,
+    minimumReleaseAgeDays: readMinimumReleaseAge(".") / SECONDS_PER_DAY,
     nodeVersion: readFileSync(".nvmrc", "utf8").trim(),
     pageHtmlMaxKilobytes: PAGE_HTML_MAX_KILOBYTES,
     playwrightCiRetries: CI_RETRIES,

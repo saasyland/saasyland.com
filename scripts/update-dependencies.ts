@@ -10,6 +10,7 @@ import {
   latestVersion,
   outdatedDependencies,
   readDependencies,
+  readMinimumReleaseAge,
 } from "./dependencies.ts"
 import { type ActionChange, type LatestRelease, latestRelease, updateActions } from "./github-actions.ts"
 import { runCommand } from "./run-command.ts"
@@ -78,10 +79,11 @@ export const updateDependencies = async ({
 }
 
 if (import.meta.main) {
+  const root = process.cwd()
   const { actions, pinned } = await updateDependencies({
-    latestOf: latestVersion,
+    latestOf: latestVersion(readMinimumReleaseAge(root)),
     releaseOf: latestRelease,
-    root: process.cwd(),
+    root,
     run: (args) => runCommand(process.execPath, args).status,
   })
 

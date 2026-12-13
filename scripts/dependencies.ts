@@ -3,6 +3,9 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import * as zod from "zod"
 
+import { MILLISECONDS_PER_SECOND } from "../src/lib/duration.ts"
+
+export const BUNFIG = "bunfig.toml"
 export const PACKAGE_JSON = "package.json"
 export const BUN_LOCK = "bun.lock"
 export const NPM_REGISTRY = "https://registry.npmjs.org"
@@ -13,13 +16,18 @@ const RANGE_SPEC = /^[\^~]/u
 const SCRIPT_TOOL = /\bbunx (?:--bun )?(?<name>@?[\w.-]+(?:\/[\w.-]+)?)@(?<version>\d+\.\d+\.\d+[\w.-]*)/gu
 const VERSION_SEPARATOR = "@"
 const SEMVER = /^(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)(?<prerelease>-.+)?$/u
+const MINIMUM_RELEASE_AGE = /^\[install\][^[]*?^minimumReleaseAge = (?<seconds>\d+)$/mu
 
 const specsSchema = zod.record(zod.string(), zod.string()).default({})
 const manifestSchema = zod.object({ dependencies: specsSchema, devDependencies: specsSchema, scripts: specsSchema })
 const scriptToolSchema = zod.object({ name: zod.string(), version: zod.string() })
 const lockedPackageSchema = zod.tuple([zod.string()], zod.unknown())
 const bunLockSchema = zod.object({ packages: zod.record(zod.string(), lockedPackageSchema) })
-const latestSchema = zod.object({ version: zod.string() })
+const packumentSchema = zod.object({
+  "dist-tags": zod.object({ latest: zod.string() }),
+  time: zod.record(zod.string(), zod.string()),
+})
+const releaseAgeSchema = zod.object({ seconds: zod.coerce.number().int().positive() })
 const semverSchema = zod.object({
   major: zod.coerce.number(),
   minor: zod.coerce.number(),
@@ -102,15 +110,44 @@ export const isNewer = (candidate: string, current: string): boolean => {
   return now.data.prerelease !== undefined && next.data.prerelease === undefined
 }
 
-export const latestVersion: LatestVersion = async (name) => {
-  const response = await fetch(`${NPM_REGISTRY}/${name}/latest`)
+export const readMinimumReleaseAge = (root: string): number => {
+  const source = readFileSync(join(root, BUNFIG), "utf8")
+  const age = releaseAgeSchema.safeParse(MINIMUM_RELEASE_AGE.exec(source)?.groups)
 
-  if (!response.ok) {
-    throw new Error(`${NPM_REGISTRY} answered ${String(response.status)} for ${name}`)
+  if (!age.success) {
+    throw new Error(`${BUNFIG} sets no minimumReleaseAge in seconds under [install]`)
   }
 
-  return latestSchema.parse(await response.json()).version
+  return age.data.seconds
 }
+
+const isStable = (version: string): boolean => SEMVER.exec(version)?.groups?.["prerelease"] === undefined
+
+export const settledVersion = (name: string, packument: zod.infer<typeof packumentSchema>, releasedBy: number): string => {
+  const { latest } = packument["dist-tags"]
+  const [first, ...rest] = Object.entries(packument.time)
+    .filter(([version]) => SEMVER.test(version) && !isNewer(version, latest) && (version === latest || isStable(version)))
+    .filter(([, published]) => Date.parse(published) <= releasedBy)
+    .map(([version]) => version)
+
+  if (first === undefined) {
+    throw new Error(`${name} has no release published before ${new Date(releasedBy).toISOString()}`)
+  }
+
+  return rest.reduce((newest, version) => (isNewer(version, newest) ? version : newest), first)
+}
+
+export const latestVersion =
+  (minimumReleaseAge: number): LatestVersion =>
+  async (name) => {
+    const response = await fetch(`${NPM_REGISTRY}/${name}`)
+
+    if (!response.ok) {
+      throw new Error(`${NPM_REGISTRY} answered ${String(response.status)} for ${name}`)
+    }
+
+    return settledVersion(name, packumentSchema.parse(await response.json()), Date.now() - minimumReleaseAge * MILLISECONDS_PER_SECOND)
+  }
 
 const withLatest = (dependency: Dependency, latest: string): OutdatedDependency => ({ ...dependency, latest })
 

@@ -5,7 +5,7 @@ metaTitle: "依存関係の方針：常に最新版、Bun のパッチ"
 metaDescription: "常に最新バージョンを使い、アップストリームのバグは Bun のパッチで保持し、アドバイザリーは親パッケージで解消し、アップグレードはすべてビルドで検証します。"
 ---
 
-このリポジトリは、すべての依存関係の最新リリースで動作しています。アップグレードで何かが壊れた場合は、元に戻すのではなく、コードかアップストリームで前に進む形で修正します。
+このリポジトリは、すべての依存関係について、公開から <RepositoryFact name="minimumReleaseAgeDays" unit="day" /> 以上たった最新リリースで動作しています（[リリースの最低経過期間](#release-age)）。アップグレードで何かが壊れた場合は、元に戻すのではなく、コードかアップストリームで前に進む形で修正します。
 
 ## ツールチェーンのバージョン [#upgrading]
 
@@ -17,8 +17,8 @@ bun run deps:update
 
 `scripts/update-dependencies.ts` は次の順に実行します。
 
-1. Vite+ の最新リリースが `package.json` の `vite-plus` より新しい場合は、そのリリースの `vp migrate`。`vite-plus`、`vite` エイリアス、`vitest` をまとめて動かします。
-2. `^` または `~` の範囲で宣言されたすべての依存関係に対する `bun update --latest`。新しいメジャーバージョンを含む最新リリースに移し、範囲の書き方は保ちます。
+1. 十分に時間のたった Vite+ の最新リリースが `package.json` の `vite-plus` より新しい場合は、そのリリースの `vp migrate`。`vite-plus`、`vite` エイリアス、`vitest` をまとめて動かします。
+2. `^` または `~` の範囲で宣言されたすべての依存関係に対する `bun update --latest`。新しいメジャーバージョンを含め、十分に時間のたった最新リリースに移し、範囲の書き方は保ちます。
 3. `bun run skills:update`。[エージェントスキル](/docs/tooling/agent-skills)を各ソースの最新コミットに移し、スキルが説明するパッケージのバージョンを記録します。
 4. `scripts/github-actions.ts`。`.github/workflows/` と `.github/actions/` の各アクションのリポジトリのリリースタグを `git ls-remote` で読み、最新の安定版リリースを選び、注釈付きタグはコミットまでたどって、各 `uses:` をそのコミットとタグに書き換えます（[CI/CD](/docs/tooling/ci-cd)）。
 
@@ -29,6 +29,14 @@ bun run deps:update
 - Bun はパッケージマネージャー兼スクリプトランナーです。そのバージョンを設定する場所は `package.json` の `packageManager`（Bun <RepositoryFact name="bunVersion" />）だけで、CI もそこから読み取ります。`bun.lock` はコミットします。
 - Node のバージョンは `.nvmrc`（<RepositoryFact name="nodeVersion" />）で決まり、`engines.node` はそれ以上のバージョンを要求します。
 - 唯一の例外は `remotion/` で、独自の npm ツールチェーンを持ち、ランディングページの動画を編集するときにだけインストールします。 その `typescript` は、Remotion の lint ルールを実行する `typescript-eslint` が peer 依存関係として受け入れる最新のリリースです。TypeScript 7 には `typescript-eslint` が読み込むコンパイラ API が含まれていないためです。サイトと共有するパッケージ（`@saasyland/stack`、`lucide-react`、`react`、`react-dom`、`use-intl`）は、サイトの `package.json` が受け入れる最も低いバージョンに固定します。動画がそれらをインポートするサイトのファイルを描画するためで、両者が異なると `src/data/__test__/cli.test.ts` が失敗します。
+
+## リリースの最低経過期間 [#release-age]
+
+`bunfig.toml` は `[install]` に `minimumReleaseAge` を設定しているため、Bun は公開から <RepositoryFact name="minimumReleaseAgeDays" unit="day" /> たっていないバージョンを解決しません。`bun install`、`bun add`、`bun update --latest`、`bun outdated` は、直接の依存関係でも推移的な依存関係でも、十分に時間のたった最新リリースを選びます（[Bun](https://bun.com/docs/pm/cli/install)）。悪意のあるリリースは、たいてい数時間以内に見つかり、取り下げられます。2026 年 5 月 11 日には、42 個の `@tanstack/*` パッケージの 84 バージョンが 19:20 から 19:26 UTC の間にマルウェア入りで公開され、約 3 時間公開されたままでした（[Snyk](https://snyk.io/blog/tanstack-npm-packages-compromised)、CVE-2026-45321）。待機期間があれば、レジストリが取り下げるまで、そうしたリリースは `bun.lock` に入りません。
+
+`scripts/dependencies.ts` も同じ設定を読みます。そのため `bun run deps:update` は十分に時間のたった Vite+ の最新リリースから `vp migrate` を始め、固定したパッケージは、そうしたリリースがあるときだけ名前を挙げます。毎週の更新 issue にも同じバージョンが載ります。すでに `bun.lock` にあるバージョンは変わらないので、CI の `bun install --frozen-lockfile` には影響しません。GitHub Actions とエージェントスキルはコミットに固定されていて、`deps:update` または `skills:update` が用意する pull request の中でだけ動きます。
+
+待機期間は更新を遅らせるだけで、何かを古いバージョンに戻すことはありません。セキュリティ修正が待機期間より新しい場合は、`bun add <package>@<version>` で正確なバージョンを指定してください。Bun は経過期間を確認せずにインストールします。理由は pull request に書きます。
 
 ## アップグレード
 

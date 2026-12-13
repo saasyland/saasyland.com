@@ -277,6 +277,11 @@ const CLAIMS: readonly Claim[] = [
     value: equals({ threshold: REPOSITORY_FACTS.coverageThreshold }),
   },
   {
+    name: "the minimum release age",
+    pattern: /at least (?<count>\w+) days old/gu,
+    value: equals({ count: COUNT_WORDS[REPOSITORY_FACTS.minimumReleaseAgeDays] ?? "" }),
+  },
+  {
     name: "the refund window",
     pattern: /full refund within (?<days>\d+) days/gu,
     value: equals({ days: REFUND_TERMS.WITHDRAWAL_DAYS }),

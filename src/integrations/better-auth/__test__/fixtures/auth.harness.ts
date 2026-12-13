@@ -48,36 +48,14 @@ interface Browser {
 export const browserHeaders = ({ cookie = "", ip = nextClientAddress() }: Browser = {}): Headers =>
   new Headers({ [IP_ADDRESS_HEADER]: ip, cookie, host: new URL(TEST_APP_URL).host, origin: TEST_APP_URL })
 
-export const sessionCookie = (response: Headers): string =>
+const COOKIE_CACHE = `${APP_SLUG}.session_data`
+
+export const sessionCookie = (response: Headers, { cookieCache = false }: { readonly cookieCache?: boolean } = {}): string =>
   response
     .getSetCookie()
     .map((cookie) => cookie.split(";", 1).join(""))
+    .filter((cookie) => cookieCache || !cookie.startsWith(`${COOKIE_CACHE}=`))
     .join("; ")
-
-const EXPIRED_COOKIE = /;\s*max-age=0(?:;|$)/iu
-
-export const followCookies = (browser: Headers, response: Headers): Headers => {
-  const cookies = new Map(
-    (browser.get("cookie") ?? "")
-      .split("; ")
-      .filter(Boolean)
-      .map((cookie) => [cookie.slice(0, cookie.indexOf("=")), cookie] as const),
-  )
-  for (const cookie of response.getSetCookie()) {
-    const [pair = ""] = cookie.split(";", 1)
-    const name = pair.slice(0, pair.indexOf("="))
-    if (EXPIRED_COOKIE.test(cookie)) {
-      cookies.delete(name)
-    } else {
-      cookies.set(name, pair)
-    }
-  }
-  const next = new Headers(browser)
-  next.set("cookie", [...cookies.values()].join("; "))
-  return next
-}
-
-const COOKIE_CACHE = `${APP_SLUG}.session_data`
 
 export const withoutCookieCache = (browser: Headers): Headers => {
   const next = new Headers(browser)

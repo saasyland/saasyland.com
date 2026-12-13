@@ -14,6 +14,7 @@ import {
   requireAdmin,
   requirePermission,
   requireSignedIn,
+  rerouteRevalidatedSession,
 } from "~/src/integrations/better-auth/auth.routes"
 import { type getCurrentSession, getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
 import type { AuthSearch } from "~/src/integrations/better-auth/auth.zod"
@@ -41,7 +42,7 @@ vi.mock(import("~/src/integrations/better-auth/auth.session"), async (importOrig
 const trackedQueryClient = (): QueryClient => {
   const queryClient = new QueryClient()
   queryClient.getQueryCache().subscribe(() => {
-    recordUserDataOwner(queryClient)
+    recordUserDataOwner({ queryClient })
   })
   return queryClient
 }
@@ -378,6 +379,75 @@ const signedInContext = async (role: Role) => {
   await requireSignedIn(context)
   return context
 }
+
+const watchRevalidation = (queryClient: QueryClient, router: ReturnType<typeof guardedRouter>): void => {
+  queryClient.getQueryCache().subscribe(() => {
+    rerouteRevalidatedSession({ queryClient, router })
+  })
+}
+
+describe("the background check of a stale cached session", () => {
+  it("runs the guards again when it finds that the session ended, and they send the visitor to sign in with the expired notice", async () => {
+    const context = await signedInContext(ROLE_CODES.CUSTOMER)
+    const watched = guardedRouter()
+    watchRevalidation(context.context.queryClient, watched)
+    signedOut()
+    outliveTheCachedSession()
+    await requireSignedIn(context)
+    await vi.waitFor(() => {
+      expect(watched.invalidate).toHaveBeenCalledOnce()
+    })
+    await expect(requireSignedIn({ ...context, cause: "stay" })).rejects.toHaveProperty(
+      "options",
+      expect.objectContaining({ search: { error: SESSION_EXPIRED_CODE, redirect: "/admin/courses" }, to: "/auth/sign-in" }),
+    )
+  })
+  it("runs the guards again when it finds another account, which loses the previous account's data", async () => {
+    const context = await signedInContext(ROLE_CODES.CUSTOMER)
+    const { queryClient } = context.context
+    queryClient.setQueryData(SESSION_QUERY_KEYS.ACTIVE, [{ id: "previous-session" }])
+    const watched = guardedRouter()
+    watchRevalidation(queryClient, watched)
+    const nextSession = anotherAccount()
+    getSession.mockResolvedValue(nextSession)
+    outliveTheCachedSession()
+    await requireSignedIn(context)
+    await vi.waitFor(() => {
+      expect(watched.invalidate).toHaveBeenCalledOnce()
+    })
+    await expect(requireSignedIn(context)).resolves.toEqual({ session: nextSession })
+    expect(queryClient.getQueryData(SESSION_QUERY_KEYS.ACTIVE)).toBeUndefined()
+  })
+  it("leaves the page alone when it finds the same session, or when its request fails", async () => {
+    const context = await signedInContext(ROLE_CODES.CUSTOMER)
+    const watched = guardedRouter()
+    watchRevalidation(context.context.queryClient, watched)
+    outliveTheCachedSession()
+    await requireSignedIn(context)
+    await vi.waitFor(() => {
+      expect(getSession).toHaveBeenCalledTimes(2)
+    })
+    getSession.mockRejectedValue(new Error("Session service unavailable"))
+    vi.useFakeTimers({ now: Date.now() + 2 * (SESSION_STALE_TIME_MS + 1), toFake: ["Date"] })
+    await requireSignedIn(context)
+    await vi.waitFor(() => {
+      expect(getSession).toHaveBeenCalledTimes(3)
+    })
+    expect(watched.invalidate).not.toHaveBeenCalled()
+  })
+  it("does nothing on the server, where every request starts without a cached session", async () => {
+    const context = await signedInContext(ROLE_CODES.CUSTOMER)
+    const server = { ...guardedRouter(), isServer: true }
+    watchRevalidation(context.context.queryClient, server)
+    signedOut()
+    outliveTheCachedSession()
+    await requireSignedIn(context)
+    await vi.waitFor(() => {
+      expect(getSession).toHaveBeenCalledTimes(2)
+    })
+    expect(server.invalidate).not.toHaveBeenCalled()
+  })
+})
 
 describe("a server function that refuses the cached session", () => {
   it("runs the guards again when the session has ended, and they send the visitor to sign in with the expired notice", async () => {

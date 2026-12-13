@@ -6,12 +6,10 @@ import { getSentEmails } from "~/src/platform/testing/mocks/resend"
 import {
   browserHeaders,
   createTestAccount,
-  followCookies,
   postJson,
   signIn,
   signUp,
   signUpAndVerify,
-  withoutCookieCache,
 } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
@@ -29,9 +27,9 @@ describe("auth update user", () => {
   it("updates the signed-in user's name", async () => {
     const { headers } = await signUpAndVerify()
 
-    const { headers: updated } = await auth.api.updateUser({ body: { name: "Updated Name" }, headers, returnHeaders: true })
+    await auth.api.updateUser({ body: { name: "Updated Name" }, headers })
 
-    const session = await auth.api.getSession({ headers: followCookies(headers, updated) })
+    const session = await auth.api.getSession({ headers })
     expect(session?.user.name).toBe("Updated Name")
   })
 
@@ -80,6 +78,6 @@ describe("auth revoke session", () => {
     await auth.api.revokeSession({ body: { token: other?.token ?? "" }, headers: secondSession })
 
     await expect(auth.api.listSessions({ headers: secondSession })).resolves.toHaveLength(1)
-    await expect(auth.api.getSession({ headers: withoutCookieCache(firstSession) })).resolves.toBeNull()
+    await expect(auth.api.getSession({ headers: firstSession })).resolves.toBeNull()
   })
 })

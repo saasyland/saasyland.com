@@ -52,7 +52,7 @@ export const deleteCategory = createServerFn({ method: "POST" })
 .middleware([withRateLimit("enable-two-factor", RATE_LIMITS.SENSITIVE), authorized()])
 ```
 
-`authorized` reads the session with `getRequestSession`, which bypasses Better Auth's cookie cache and reuses one lookup per request.
+`authorized` reads the session with `getRequestSession`, which reuses one lookup per request and reads Better Auth's signed cookie cache for up to <RepositoryFact name="sessionCookieCacheSeconds" unit="second" /> before it reads D1, so a revoked session, a ban or a role change reaches server functions within that time ([Security model](/docs/architecture/security-model)).
 
 ## Server-only code
 

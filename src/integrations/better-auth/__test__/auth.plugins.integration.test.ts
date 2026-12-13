@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm"
 import { describe, expect, it } from "vite-plus/test"
 
-import { browserHeaders, signIn, signUpAndVerify, withoutCookieCache } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
+import { browserHeaders, signIn, signUpAndVerify } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
@@ -23,7 +23,7 @@ describe("auth sessions", () => {
     await auth.api.revokeOtherSessions({ headers: secondSession })
 
     await expect(auth.api.listSessions({ headers: secondSession })).resolves.toHaveLength(1)
-    await expect(auth.api.getSession({ headers: withoutCookieCache(firstSession) })).resolves.toBeNull()
+    await expect(auth.api.getSession({ headers: firstSession })).resolves.toBeNull()
   })
 })
 

@@ -18,7 +18,7 @@ import { ROUTES } from "../../src/routes"
 import { TEST_ACCOUNTS, TEST_PASSWORD } from "../data/accounts"
 import { TEST_BUNDLE } from "../data/licenses"
 import { COLOR_SCHEMES, accessibilityViolations } from "../fixtures/accessibility"
-import { expect, test } from "../fixtures/auth"
+import { expect, expireCookieCache, test } from "../fixtures/auth"
 import { expectPasswordChangedEmail, expectVerificationEmail } from "../fixtures/emails"
 import { CLI_ACTIVATION, machineConnection, sendToApi } from "../fixtures/cli-api"
 import { buyLicense, deliverPaidOrder } from "../fixtures/license"
@@ -119,6 +119,7 @@ const openVerifiedDevice = async (browsers: Browsers, request: APIRequestContext
 }
 
 const expectSignedOut = async (page: Page): Promise<void> => {
+  await expireCookieCache(page.context())
   await page.goto("/app", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await expect(page).toHaveURL(/\/auth\/sign-in/u)
 }
@@ -436,6 +437,7 @@ test("a user the admin adds verifies their email, signs in and is signed out whe
   await page.getByRole("alertdialog").getByRole("button", { name: "Revoke all" }).click()
   await expect(sessions.getByText("No active sessions.")).toBeVisible()
 
+  await expireCookieCache(customerContext)
   await customerPage.goto("/app", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await expect(customerPage).toHaveURL(/\/auth\/sign-in/u)
   await customerContext.close()

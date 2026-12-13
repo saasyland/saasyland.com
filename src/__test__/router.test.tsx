@@ -9,7 +9,7 @@ import { runWithStartContext } from "@tanstack/start-storage-context"
 import { IntlProvider } from "use-intl/react"
 import { afterEach, expect, it, vi } from "vite-plus/test"
 
-import { recheckRefusedSession, recordUserDataOwner } from "~/src/integrations/better-auth/auth.routes"
+import { recheckRefusedSession, recordUserDataOwner, rerouteRevalidatedSession } from "~/src/integrations/better-auth/auth.routes"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
@@ -22,6 +22,7 @@ vi.mock(import("~/src/integrations/better-auth/auth.routes"), async (importOrigi
   ...(await importOriginal()),
   recheckRefusedSession: vi.fn<typeof recheckRefusedSession>().mockResolvedValue(undefined),
   recordUserDataOwner: vi.fn<typeof recordUserDataOwner>(),
+  rerouteRevalidatedSession: vi.fn<typeof rerouteRevalidatedSession>(),
 }))
 
 vi.mock(import("@tanstack/react-start/server"), async (importOriginal) => ({
@@ -118,10 +119,12 @@ it("hands every failed query and mutation to the session recheck with the router
   ])
 })
 
-it("shows every change to the query cache to the record of whose data it holds", () => {
-  const { queryClient } = getRouter().options.context
+it("shows every change to the query cache to the record of whose data it holds and to the background session check", () => {
+  const router = getRouter()
+  const { queryClient } = router.options.context
   queryClient.setQueryData(["router-data"], "Router content")
-  expect(vi.mocked(recordUserDataOwner).mock.calls).toContainEqual([queryClient])
+  expect(vi.mocked(recordUserDataOwner).mock.calls).toContainEqual([{ queryClient, router }])
+  expect(vi.mocked(rerouteRevalidatedSession).mock.calls).toContainEqual([{ queryClient, router }])
 })
 
 it("leaves loading to TanStack Query: a preloaded route runs its loader again, which reads the query cache", () => {

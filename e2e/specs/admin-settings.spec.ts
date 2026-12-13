@@ -7,7 +7,7 @@ import { HTTP_STATUS } from "../../src/modules/_core/constants/api"
 import { BUSINESS_LOGO_PATH_PREFIX, BUSINESS_LOGO_STORED_TYPES } from "../../src/modules/business-profile/business-profile.logo"
 import { ROUTES } from "../../src/routes"
 import { TEST_ACCOUNTS, TEST_PASSWORD, TWO_FACTOR_TEST_EMAILS } from "../data/accounts"
-import { expect, test } from "../fixtures/auth"
+import { expect, expireCookieCache, test } from "../fixtures/auth"
 import { expectPasswordChangedEmail, expectVerificationEmail } from "../fixtures/emails"
 import { totpCode } from "../fixtures/totp"
 import { turnOnTestTwoFactor } from "../fixtures/two-factor"
@@ -110,6 +110,7 @@ const signInAsNewAdminWithTwoFactor = async (
 ): Promise<string> => {
   const email = await signInAsNewAdmin(options)
   await turnOnTestTwoFactor(options.request, email)
+  await expireCookieCache(options.page.context())
   twoFactorEmails.add(email)
   await options.page.goto(ROUTES.ADMIN.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await expect(options.page).toHaveURL(ADMIN_HOME)
@@ -123,6 +124,7 @@ const openSecuritySettings = async (page: Page, authPage: AuthPage): Promise<voi
 }
 
 const expectSignedOut = async (page: Page): Promise<void> => {
+  await expireCookieCache(page.context())
   await page.goto(ROUTES.ADMIN.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await expect(page).toHaveURL(/\/auth\/sign-in/u)
 }

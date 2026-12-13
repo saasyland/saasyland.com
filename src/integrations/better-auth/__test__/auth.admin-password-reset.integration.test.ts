@@ -5,7 +5,7 @@ import { TEST_APP_URL } from "~/src/platform/testing/lib/test-request"
 import { flushWaitUntil } from "~/src/platform/testing/mocks/cloudflare"
 import { getSentEmails } from "~/src/platform/testing/mocks/resend"
 
-import { promoteToAdmin, signIn, signUpAndVerify, withoutCookieCache } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
+import { promoteToAdmin, signIn, signUpAndVerify } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
@@ -37,8 +37,8 @@ describe("admin password reset", () => {
     await auth.api.setUserPassword({ body: { newPassword: NEW_PASSWORD, userId: target.userId }, headers: admin.headers })
     await flushWaitUntil()
 
-    await expect(auth.api.getSession({ headers: withoutCookieCache(target.headers) })).resolves.toBeNull()
-    await expect(auth.api.getSession({ headers: withoutCookieCache(admin.headers) })).resolves.toMatchObject({ user: { id: admin.userId } })
+    await expect(auth.api.getSession({ headers: target.headers })).resolves.toBeNull()
+    await expect(auth.api.getSession({ headers: admin.headers })).resolves.toMatchObject({ user: { id: admin.userId } })
     const [notice] = passwordNotices(target.account.email)
     expect(notice?.html).toContain(`lang="${I18N.DEFAULT_LOCALE}"`)
     await expect(signIn({ email: target.account.email, password: NEW_PASSWORD })).resolves.toBeInstanceOf(Headers)
@@ -69,7 +69,7 @@ describe("admin password reset", () => {
     await flushWaitUntil()
 
     expect(failure).toHaveBeenCalledWith("[email] the password change notice could not be sent", expect.any(Error))
-    await expect(auth.api.getSession({ headers: withoutCookieCache(target.headers) })).resolves.toBeNull()
+    await expect(auth.api.getSession({ headers: target.headers })).resolves.toBeNull()
   })
 
   it("ends no session when the account is gone by the time its password is set", async () => {

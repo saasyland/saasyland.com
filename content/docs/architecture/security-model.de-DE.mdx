@@ -26,7 +26,7 @@ Guards entscheiden nur darüber, was der Nutzer sieht. Die Daten schützt die **
 ## Sessions
 
 - Better Auth speichert Sessions in D1 und verwendet das Cookie-Präfix `saasyland`, außerhalb von Entwicklungs- und Test-Builds mit sicheren Cookies.
-- `getRequestSession` umgeht den Cookie-Cache und memoisiert die Session für den Rest des Requests.
+- `getRequestSession` liest die Session aus dem signierten Cookie-Cache von Better Auth, dem Cookie `session_data`, das <RepositoryFact name="sessionCookieCacheSeconds" unit="second" /> lang gilt, und aus D1, sobald dieses Cookie abgelaufen ist, und memoisiert sie für den Rest des Requests. Eine widerrufene Session, eine Sperre oder ein Rollenwechsel greift deshalb in einem Browser, der das Cookie schon hat, erst nach bis zu <RepositoryFact name="sessionCookieCacheSeconds" unit="second" />. Serverfunktionen prüfen die Session weiterhin bei jedem Aufruf, und die Zwei-Faktor-Pflicht des Teams auf den Admin-Endpunkten von Better Auth liest die Session aus D1.
 - Aus der Session, die an den Browser geht, wird das Token entfernt.
 - `tanstackStartCookies` ist das letzte Better-Auth-Plugin, damit Cookies, die während einer Serverfunktion gesetzt werden, in der Antwort ankommen.
 - Die erlaubten Hosts sind pro Build-Modus fest vorgegeben: `saasyland.com` in Produktion, `preview.saasyland.com` in Preview, <RepositoryFact name="localHosts" /> in Entwicklung, und im Test zusätzlich `localhost` und `127.0.0.1` auf den Ports <RepositoryFact name="testServerFirstPort" /> bis <RepositoryFact name="testServerLastPort" />, damit mehrere Worktrees die Browser-Suite gleichzeitig ausführen können.

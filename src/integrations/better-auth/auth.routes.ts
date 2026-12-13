@@ -14,6 +14,7 @@ import {
 import type { AuthSearch } from "~/src/integrations/better-auth/auth.zod"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { SESSION_STALE_TIME_MS } from "~/src/modules/session/session.constants"
 
 import { SETTINGS_TAB } from "~/src/data/auth"
 
@@ -36,10 +37,20 @@ interface AuthPageContext extends AuthRouteContext {
   search: AuthSearch
 }
 
+interface GuardRouter {
+  readonly invalidate: () => Promise<void>
+  readonly isServer: boolean
+}
+
 interface RefusalRecheck {
   readonly error: unknown
   readonly queryClient: QueryClient
-  readonly router: { readonly invalidate: () => Promise<void>; readonly isServer: boolean }
+  readonly router: GuardRouter
+}
+
+interface SessionCacheEvent {
+  readonly queryClient: QueryClient
+  readonly router: GuardRouter
 }
 
 type RouteSession = Awaited<ReturnType<typeof getCurrentSession>>
@@ -48,24 +59,49 @@ const refusalSchema = zod.object({ message: zod.enum([ERROR_CODES.FORBIDDEN, ERR
 
 const userDataOwners = new WeakMap<QueryClient, string | undefined>()
 
+const revalidations = new WeakMap<QueryClient, RouteSession>()
+
 const ownerOf = (session: RouteSession | undefined): string | undefined => session?.user.id
 
-export const recordUserDataOwner = (queryClient: QueryClient): void => {
+const isSameSession = (first: RouteSession | undefined, second: RouteSession | undefined): boolean =>
+  ownerOf(first) === ownerOf(second) && first?.user.role === second?.user.role
+
+export const recordUserDataOwner = ({ queryClient }: Pick<SessionCacheEvent, "queryClient">): void => {
   if (!userDataOwners.has(queryClient) && queryClient.getQueryState(getCurrentSessionQuery.queryKey)?.status === "success") {
     userDataOwners.set(queryClient, ownerOf(queryClient.getQueryData(getCurrentSessionQuery.queryKey)))
   }
 }
 
-const readRouteSession = (queryClient: QueryClient, { fresh }: { fresh: boolean }): Promise<RouteSession> => {
+const readRouteSession = async (queryClient: QueryClient, { fresh }: { fresh: boolean }): Promise<RouteSession> => {
   if (fresh) {
     return queryClient.query({ ...getCurrentSessionQuery, staleTime: 0 })
   }
   if (queryClient.getQueryState(getCurrentSessionQuery.queryKey)?.isInvalidated === true) {
     return queryClient.query(getCurrentSessionQuery)
   }
-  const cached = queryClient.query({ ...getCurrentSessionQuery, staleTime: "static" })
-  void queryClient.query(getCurrentSessionQuery).catch(noop)
+  const cached = await queryClient.query({ ...getCurrentSessionQuery, staleTime: "static" })
+  if (
+    queryClient.getQueryCache().find({ exact: true, queryKey: getCurrentSessionQuery.queryKey })?.isStaleByTime(SESSION_STALE_TIME_MS) ===
+    true
+  ) {
+    revalidations.set(queryClient, cached)
+    void queryClient.query(getCurrentSessionQuery).catch(noop)
+  }
   return cached
+}
+
+export const rerouteRevalidatedSession = ({ queryClient, router }: SessionCacheEvent): void => {
+  const admitted = revalidations.get(queryClient)
+  const state = queryClient.getQueryState(getCurrentSessionQuery.queryKey)
+  if (router.isServer || !revalidations.has(queryClient) || state?.fetchStatus !== "idle") {
+    return
+  }
+  revalidations.delete(queryClient)
+  if (state.status === "success" && !isSameSession(admitted, queryClient.getQueryData(getCurrentSessionQuery.queryKey))) {
+    void queryClient
+      .invalidateQueries({ exact: true, queryKey: getCurrentSessionQuery.queryKey, refetchType: "none" })
+      .then(() => router.invalidate())
+  }
 }
 
 const loadRouteSession = async ({ context: { queryClient } }: AuthRouteContext, { fresh }: { fresh: boolean }): Promise<RouteSession> => {
@@ -157,7 +193,7 @@ export const recheckRefusedSession = async ({ error, queryClient, router }: Refu
   }
   const admitted = queryClient.getQueryData(getCurrentSessionQuery.queryKey)
   const current = await queryClient.query(recheckSessionQuery).catch(() => admitted)
-  if (admitted?.user.id !== current?.user.id || admitted?.user.role !== current?.user.role) {
+  if (!isSameSession(admitted, current)) {
     await queryClient.invalidateQueries({ exact: true, queryKey: getCurrentSessionQuery.queryKey, refetchType: "none" })
     await router.invalidate()
   }

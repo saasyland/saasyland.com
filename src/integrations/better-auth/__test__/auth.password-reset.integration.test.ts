@@ -12,7 +12,6 @@ import {
   emailLink,
   signIn,
   signUpAndVerify,
-  withoutCookieCache,
 } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
@@ -64,7 +63,7 @@ describe("auth password reset", () => {
 
     await auth.api.resetPassword({ body: { newPassword: NEW_PASSWORD, token: resetToken(account.email) }, headers: browserHeaders() })
 
-    await expect(auth.api.getSession({ headers: withoutCookieCache(headers) })).resolves.toBeNull()
+    await expect(auth.api.getSession({ headers })).resolves.toBeNull()
   })
 
   it("rejects a password reset with an invalid token", async () => {

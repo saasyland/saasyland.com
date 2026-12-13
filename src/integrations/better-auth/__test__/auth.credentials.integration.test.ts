@@ -8,7 +8,6 @@ import {
   browserHeaders,
   createTestAccount,
   findUser,
-  followCookies,
   signIn,
   signUp,
   verifyEmail,
@@ -65,9 +64,9 @@ describe("auth email and password credentials", () => {
     await verifyEmail(account.email)
     const headers = await signIn(account)
 
-    const { headers: signedOut } = await auth.api.signOut({ headers, returnHeaders: true })
+    await auth.api.signOut({ headers })
 
-    await expect(auth.api.getSession({ headers: followCookies(headers, signedOut) })).resolves.toBeNull()
+    await expect(auth.api.getSession({ headers })).resolves.toBeNull()
   })
 
   it("blocks sign-in when email verification is required but not completed", async () => {

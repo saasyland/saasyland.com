@@ -15,20 +15,13 @@ import { datePages } from "~/src/lib/page-dates"
 import { readPageHead } from "~/src/lib/page-head"
 import { NON_PRODUCTION_ROBOTS_TXT } from "~/src/lib/robots"
 import { SECURITY_TXT_CONTENT } from "~/src/lib/security-txt"
-import {
-  SITE_ICONS,
-  SOCIAL_IMAGE,
-  WEB_MANIFEST,
-  sharedSnippetProblems,
-  snippetLengthProblems,
-  untranslatedSnippetProblems,
-} from "~/src/lib/seo"
-import { SVG_ICON, WEB_MANIFEST_CONTENT } from "~/src/lib/site-icons"
+import { SOCIAL_IMAGE, sharedSnippetProblems, snippetLengthProblems, untranslatedSnippetProblems } from "~/src/lib/seo"
 import { buildSitemap, listedPages } from "~/src/lib/sitemap"
 
 import { CLIENT_DIR } from "~/scripts/build-output"
 import { listPrerenderedPages } from "~/scripts/prerendered-pages"
 import { scriptArguments } from "~/scripts/run-command"
+import { siteIconFiles, writeSiteFiles } from "~/scripts/site-icon-files"
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
@@ -100,13 +93,7 @@ const imagePath = (url: string): string => {
 }
 
 const render = await createSocialCardRenderer()
-const icons = new Map<string, () => Promise<Buffer | string>>([
-  [SITE_ICONS.FAVICON.PATH, render.favicon],
-  [SITE_ICONS.SVG.PATH, () => Promise.resolve(SVG_ICON)],
-  [SITE_ICONS.APPLE_TOUCH.PATH, () => render.logo(SITE_ICONS.APPLE_TOUCH.SIZE)],
-  ...SITE_ICONS.MANIFEST.map(({ PATH, SIZE }): [string, () => Promise<Buffer>] => [PATH, () => render.logo(SIZE)]),
-  [WEB_MANIFEST.PATH, () => Promise.resolve(WEB_MANIFEST_CONTENT)],
-])
+const icons = siteIconFiles(render)
 const cards = new Map<string, () => Promise<Buffer>>([[SOCIAL_IMAGE.SITE_PATH, render.site]])
 
 for (const page of pages) {
@@ -121,14 +108,7 @@ for (const page of pages) {
   }
 }
 
-await Promise.all(
-  [...icons, ...cards].map(async ([path, draw]) => {
-    const target = join(CLIENT_DIR, path)
-
-    await mkdir(dirname(target), { recursive: true })
-    await writeFile(target, await draw())
-  }),
-)
+await writeSiteFiles(CLIENT_DIR, new Map([...icons, ...cards]))
 
 const seconds = ((performance.now() - started) / MILLISECONDS_PER_SECOND).toFixed(1)
 

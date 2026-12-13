@@ -60,6 +60,13 @@ export const VITE_PLUGINS: readonly VitePlugins[] = [
   },
   {
     load: async () => {
+      const { devSiteIcons } = await import("./scripts/dev-site-icons.ts")
+      return [devSiteIcons()]
+    },
+    vitest: false,
+  },
+  {
+    load: async () => {
       const { repositoryFacts } = await import("./scripts/repository-facts.ts")
 
       return [repositoryFacts()]

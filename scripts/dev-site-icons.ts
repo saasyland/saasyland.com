@@ -1,0 +1,51 @@
+import { spawn } from "node:child_process"
+import { existsSync } from "node:fs"
+import { readFile } from "node:fs/promises"
+import { extname, join, resolve } from "node:path"
+import type { Plugin } from "vite-plus"
+
+const DEV_SITE_ICONS = { DIRECTORY: ".source/site-icons", SCRIPT: "scripts/site-icon-files.ts" } as const
+const SITE_ICON_TYPES: Readonly<Record<string, string>> = {
+  ".ico": "image/x-icon",
+  ".png": "image/png",
+  ".svg": "image/svg+xml",
+  ".webmanifest": "application/manifest+json",
+}
+const DEV_ORIGIN = "http://localhost"
+
+export const devSiteIcons = (): Plugin => ({
+  apply: "serve",
+  configureServer: (server) => {
+    const directory = resolve(server.config.root, DEV_SITE_ICONS.DIRECTORY)
+    const written = new Promise<void>((settle) => {
+      spawn("bun", [DEV_SITE_ICONS.SCRIPT, directory], { cwd: server.config.root, stdio: "inherit" }).on("close", () => {
+        settle()
+      })
+    })
+
+    server.middlewares.use((request, response, next) => {
+      const { pathname } = new URL(request.url ?? "/", DEV_ORIGIN)
+      const type = SITE_ICON_TYPES[extname(pathname)]
+
+      if (type === undefined) {
+        next()
+        return
+      }
+
+      void written
+        .then(async () => {
+          const file = join(directory, pathname)
+
+          if (!existsSync(file)) {
+            next()
+            return
+          }
+
+          response.setHeader("Content-Type", type)
+          response.end(await readFile(file))
+        })
+        .catch(next)
+    })
+  },
+  name: "saasyland:dev-site-icons",
+})

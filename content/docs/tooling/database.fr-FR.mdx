@@ -67,6 +67,8 @@ SQLite n’impose pas la longueur d’un type de colonne comme `text(<length>)`,
 
 `bun run db:studio:local` exécute `scripts/studio-local.ts`. Miniflare conserve la base de données locale sous la forme d’un seul fichier SQLite dans `.cloudflare/state/v3/d1/miniflare-D1DatabaseObject/`, nommé d’après un hachage de l’identifiant de la base dans `cloudflare.config.ts` ; le script calcule ce nom comme le fait Miniflare, échoue avec une indication lorsque le fichier n’existe pas encore, et ouvre Drizzle Studio dessus avec `src/integrations/drizzle-orm/drizzle.local.config.ts`, qui lit le fichier via `@libsql/client`. Studio et le serveur de développement peuvent tourner en même temps. Tant que `bun run dev` tourne, le Local Explorer, à `/cdn-cgi/local/explorer` sur <RepositoryFact name="devServerOrigin" />, montre lui aussi les tables D1, les entrées KV et les objets R2 locaux.
 
+Les données locales que Wrangler gardait dans `.wrangler/state` se déplacent en une commande, `bun scripts/move-local-state.ts` : elle déplace le dossier vers `.cloudflare/state` et renomme le fichier de la base selon l’ID de `cloudflare.config.ts`.
+
 `bun run db:studio:preview` et `bun run db:studio:production` utilisent l’API HTTP de D1 avec `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_DATABASE_ID` et `CLOUDFLARE_ACCESS_TOKEN` issus de `.env.preview` ou de `.env.production`, via `D1_HTTP_VARIABLES` dans `src/integrations/drizzle-orm/drizzle.config.ts` ; des trois, le Worker ne lit que `CLOUDFLARE_ACCOUNT_ID`. Chaque modification qui y est faite modifie les données en ligne de cet environnement.
 
 ## Le seed local [#the-local-seed]

@@ -20,8 +20,10 @@ const durableObjectIdFromName = (uniqueKey: string, name: string): string => {
   return Buffer.concat([nameHmac, checksum]).toString("hex")
 }
 
+export const databaseFile = (id: string): string => join(LOCAL_D1_DIRECTORY, `${durableObjectIdFromName(D1_OBJECT_CLASS, id)}.sqlite`)
+
 export const localDatabaseFile = (): string => {
-  const file = join(LOCAL_D1_DIRECTORY, `${durableObjectIdFromName(D1_OBJECT_CLASS, databaseId(ENVIRONMENT.DEVELOPMENT))}.sqlite`)
+  const file = databaseFile(databaseId(ENVIRONMENT.DEVELOPMENT))
   if (!existsSync(file)) {
     throw new Error(`The local database ${file} does not exist yet. Run bun run db:reset:local first.`)
   }

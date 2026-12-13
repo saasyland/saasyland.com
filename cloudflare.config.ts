@@ -1,7 +1,18 @@
 import { type WorkerConfig, bindings, defineConfig, defineWorker } from "cf/config"
 
-import { DEPLOYED_HOSTS, ENVIRONMENT, PREVIEW_WORKER } from "./src/modules/_core/constants/api.ts"
-import { APP_SLUG } from "./src/presentation/branding/index.ts"
+export const MODE = {
+  DEVELOPMENT: "development",
+  PREVIEW: "preview",
+  PRODUCTION: "production",
+  TEST: "test",
+} as const
+
+const APP_SLUG = "saasyland"
+const PREVIEW_WORKER = `${APP_SLUG}-${MODE.PREVIEW}`
+const DEPLOYED_HOSTS = {
+  [MODE.PREVIEW]: `preview.${APP_SLUG}.com`,
+  [MODE.PRODUCTION]: `${APP_SLUG}.com`,
+} as const
 
 const COMPATIBILITY_DATE = "2026-12-01"
 const SERVER_ENTRYPOINT = "./src/server.ts"
@@ -34,7 +45,7 @@ const applicationSecrets = () => ({
 })
 
 const unknownMode = (mode: string): Error =>
-  new Error(`cloudflare.config.ts has no Worker for the ${mode} mode; pass --mode ${Object.values(ENVIRONMENT).join(", --mode ")}.`)
+  new Error(`cloudflare.config.ts has no Worker for the ${mode} mode; pass --mode ${Object.values(MODE).join(", --mode ")}.`)
 
 export const worker = defineWorker(({ mode }) => {
   if (mode === undefined) {
@@ -42,7 +53,7 @@ export const worker = defineWorker(({ mode }) => {
   }
 
   switch (mode) {
-    case ENVIRONMENT.DEVELOPMENT: {
+    case MODE.DEVELOPMENT: {
       return {
         ...settings(),
         entrypoint: SERVER_ENTRYPOINT,
@@ -55,10 +66,10 @@ export const worker = defineWorker(({ mode }) => {
           DB: bindings.d1({ id: "8440eb0a-4d68-4ec3-9774-94abae3fa4a5", name: `${APP_SLUG}_local` }),
           MEDIA: bindings.r2({ name: `${APP_SLUG}-local` }),
         },
-        name: `${APP_SLUG}-${ENVIRONMENT.DEVELOPMENT}`,
+        name: `${APP_SLUG}-${MODE.DEVELOPMENT}`,
       }
     }
-    case ENVIRONMENT.TEST: {
+    case MODE.TEST: {
       return {
         ...settings(),
         entrypoint: TEST_ENTRYPOINT,
@@ -76,13 +87,13 @@ export const worker = defineWorker(({ mode }) => {
           GITHUB_APP_PRIVATE_KEY: bindings.secret(),
           MEDIA: bindings.r2({ name: `${APP_SLUG}-test` }),
         },
-        name: `${APP_SLUG}-${ENVIRONMENT.TEST}`,
+        name: `${APP_SLUG}-${MODE.TEST}`,
       }
     }
-    case ENVIRONMENT.PREVIEW: {
+    case MODE.PREVIEW: {
       return {
         ...settings(),
-        domains: [DEPLOYED_HOSTS[ENVIRONMENT.PREVIEW]],
+        domains: [DEPLOYED_HOSTS[MODE.PREVIEW]],
         entrypoint: SERVER_ENTRYPOINT,
         env: {
           ...applicationSecrets(),
@@ -97,10 +108,10 @@ export const worker = defineWorker(({ mode }) => {
         previewUrls: true,
       }
     }
-    case ENVIRONMENT.PRODUCTION: {
+    case MODE.PRODUCTION: {
       return {
         ...settings(),
-        domains: [DEPLOYED_HOSTS[ENVIRONMENT.PRODUCTION]],
+        domains: [DEPLOYED_HOSTS[MODE.PRODUCTION]],
         entrypoint: SERVER_ENTRYPOINT,
         env: {
           ...applicationSecrets(),

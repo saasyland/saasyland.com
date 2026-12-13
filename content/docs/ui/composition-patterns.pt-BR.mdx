@@ -9,23 +9,27 @@ metaDescription: "As regras para compor rotas, páginas e componentes: um widget
 Um arquivo de rota define o componente `<Name>Page` ou `<Name>Layout`, `NAMESPACE` ou `NAMESPACES`, o loader e `head`. A página apenas posiciona widgets; os widgets ficam em `src/presentation/components/custom/<feature>/`. Um layout fica assim (`src/routes/app.tsx`):
 
 ```tsx title="src/routes/app.tsx"
-const AppLayout = (): JSX.Element => (
-  <SidebarProvider className="h-svh overflow-hidden">
-    <AppSidebar />
-    <SidebarInset className="relative min-h-0 min-w-0 overflow-hidden">
-      <Background className="z-[-1]" glow={false} />
-      <ImpersonationBanner />
-      <AppHeader />
-      <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller>
-        <div className={WORKSPACE_CONTENT_CLASS}>
-          <EmailVerificationBanner />
-          <Outlet />
+const AppLayout = (): JSX.Element => {
+  useWorkspacePreload(ROUTES.APP.INDEX)
+
+  return (
+    <SidebarProvider className="h-svh overflow-hidden">
+      <AppSidebar />
+      <SidebarInset className="relative min-h-0 min-w-0 overflow-hidden">
+        <Background className="z-[-1]" glow={false} />
+        <ImpersonationBanner />
+        <AppHeader />
+        <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller>
+          <div className={WORKSPACE_CONTENT_CLASS}>
+            <EmailVerificationBanner />
+            <Outlet />
+          </div>
+          <WithdrawalLink className="mt-auto w-full max-w-7xl pt-10" />
         </div>
-        <WithdrawalLink className="mt-auto w-full max-w-7xl pt-10" />
-      </div>
-    </SidebarInset>
-  </SidebarProvider>
-)
+      </SidebarInset>
+    </SidebarProvider>
+  )
+}
 ```
 
 A área de conteúdo rola no lugar da janela, por isso recebe `data-page-scroller`; veja [Barras de rolagem](/docs/ui/theme#scrollbars). As suas classes vêm de `src/data/workspace.ts`, que o layout administrativo e os esqueletos dos dois layouts também leem, de modo que as duas áreas compartilham a mesma moldura.

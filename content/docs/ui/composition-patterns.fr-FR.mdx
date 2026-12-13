@@ -8,23 +8,27 @@ description: "Les règles de composition des routes, des pages et des composants
 Un fichier de route définit son composant `<Name>Page` ou `<Name>Layout`, `NAMESPACE` ou `NAMESPACES`, le loader et `head`. La page ne fait que placer des widgets ; les widgets se trouvent dans `src/presentation/components/custom/<feature>/`. Un layout ressemble à ceci (`src/routes/app.tsx`) :
 
 ```tsx title="src/routes/app.tsx"
-const AppLayout = (): JSX.Element => (
-  <SidebarProvider className="h-svh overflow-hidden">
-    <AppSidebar />
-    <SidebarInset className="relative min-h-0 min-w-0 overflow-hidden">
-      <Background className="z-[-1]" glow={false} />
-      <ImpersonationBanner />
-      <AppHeader />
-      <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller>
-        <div className={WORKSPACE_CONTENT_CLASS}>
-          <EmailVerificationBanner />
-          <Outlet />
+const AppLayout = (): JSX.Element => {
+  useWorkspacePreload(ROUTES.APP.INDEX)
+
+  return (
+    <SidebarProvider className="h-svh overflow-hidden">
+      <AppSidebar />
+      <SidebarInset className="relative min-h-0 min-w-0 overflow-hidden">
+        <Background className="z-[-1]" glow={false} />
+        <ImpersonationBanner />
+        <AppHeader />
+        <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller>
+          <div className={WORKSPACE_CONTENT_CLASS}>
+            <EmailVerificationBanner />
+            <Outlet />
+          </div>
+          <WithdrawalLink className="mt-auto w-full max-w-7xl pt-10" />
         </div>
-        <WithdrawalLink className="mt-auto w-full max-w-7xl pt-10" />
-      </div>
-    </SidebarInset>
-  </SidebarProvider>
-)
+      </SidebarInset>
+    </SidebarProvider>
+  )
+}
 ```
 
 La zone de contenu défile à la place de la fenêtre ; elle porte donc `data-page-scroller` (voir [Barres de défilement](/docs/ui/theme#scrollbars)). Ses classes viennent de `src/data/workspace.ts`, que lisent aussi le layout d’administration et les squelettes des deux layouts, si bien que les deux espaces partagent un même cadre.

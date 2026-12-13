@@ -9,23 +9,27 @@ metaDescription: "Las reglas para componer rutas, páginas y componentes: un wid
 Un archivo de ruta define su componente `<Name>Page` o `<Name>Layout`, `NAMESPACE` o `NAMESPACES`, el loader y `head`. La página solo coloca widgets; los widgets viven en `src/presentation/components/custom/<feature>/`. Un layout tiene este aspecto (`src/routes/app.tsx`):
 
 ```tsx title="src/routes/app.tsx"
-const AppLayout = (): JSX.Element => (
-  <SidebarProvider className="h-svh overflow-hidden">
-    <AppSidebar />
-    <SidebarInset className="relative min-h-0 min-w-0 overflow-hidden">
-      <Background className="z-[-1]" glow={false} />
-      <ImpersonationBanner />
-      <AppHeader />
-      <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller>
-        <div className={WORKSPACE_CONTENT_CLASS}>
-          <EmailVerificationBanner />
-          <Outlet />
+const AppLayout = (): JSX.Element => {
+  useWorkspacePreload(ROUTES.APP.INDEX)
+
+  return (
+    <SidebarProvider className="h-svh overflow-hidden">
+      <AppSidebar />
+      <SidebarInset className="relative min-h-0 min-w-0 overflow-hidden">
+        <Background className="z-[-1]" glow={false} />
+        <ImpersonationBanner />
+        <AppHeader />
+        <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller>
+          <div className={WORKSPACE_CONTENT_CLASS}>
+            <EmailVerificationBanner />
+            <Outlet />
+          </div>
+          <WithdrawalLink className="mt-auto w-full max-w-7xl pt-10" />
         </div>
-        <WithdrawalLink className="mt-auto w-full max-w-7xl pt-10" />
-      </div>
-    </SidebarInset>
-  </SidebarProvider>
-)
+      </SidebarInset>
+    </SidebarProvider>
+  )
+}
 ```
 
 El área de contenido se desplaza en lugar de la ventana, así que lleva `data-page-scroller`; consulta [Barras de desplazamiento](/docs/ui/theme#scrollbars). Sus clases vienen de `src/data/workspace.ts`, que también leen el layout de administración y los esqueletos de ambos layouts, de modo que las dos áreas comparten un mismo marco.

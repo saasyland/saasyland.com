@@ -9,23 +9,27 @@ metaDescription: "Zasady składania tras, stron i komponentów: trasy składają
 Plik trasy definiuje komponent `<Name>Page` lub `<Name>Layout`, `NAMESPACE` lub `NAMESPACES`, loader i `head`. Strona jedynie rozmieszcza widżety; widżety znajdują się w `src/presentation/components/custom/<feature>/`. Tak wygląda layout (`src/routes/app.tsx`):
 
 ```tsx title="src/routes/app.tsx"
-const AppLayout = (): JSX.Element => (
-  <SidebarProvider className="h-svh overflow-hidden">
-    <AppSidebar />
-    <SidebarInset className="relative min-h-0 min-w-0 overflow-hidden">
-      <Background className="z-[-1]" glow={false} />
-      <ImpersonationBanner />
-      <AppHeader />
-      <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller>
-        <div className={WORKSPACE_CONTENT_CLASS}>
-          <EmailVerificationBanner />
-          <Outlet />
+const AppLayout = (): JSX.Element => {
+  useWorkspacePreload(ROUTES.APP.INDEX)
+
+  return (
+    <SidebarProvider className="h-svh overflow-hidden">
+      <AppSidebar />
+      <SidebarInset className="relative min-h-0 min-w-0 overflow-hidden">
+        <Background className="z-[-1]" glow={false} />
+        <ImpersonationBanner />
+        <AppHeader />
+        <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller>
+          <div className={WORKSPACE_CONTENT_CLASS}>
+            <EmailVerificationBanner />
+            <Outlet />
+          </div>
+          <WithdrawalLink className="mt-auto w-full max-w-7xl pt-10" />
         </div>
-        <WithdrawalLink className="mt-auto w-full max-w-7xl pt-10" />
-      </div>
-    </SidebarInset>
-  </SidebarProvider>
-)
+      </SidebarInset>
+    </SidebarProvider>
+  )
+}
 ```
 
 Zamiast okna przewija się obszar treści, dlatego ma on `data-page-scroller`; zobacz [Paski przewijania](/docs/ui/theme#scrollbars). Jego klasy pochodzą z `src/data/workspace.ts`, z którego korzystają też layout panelu administracyjnego i szkielety obu layoutów, więc oba panele mają tę samą ramę.

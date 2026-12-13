@@ -29,7 +29,7 @@ const getUserLicense = zod.object({
 
 const assignUnlicensedOrder = zod.object({
   orderId: idField,
-  userId: zod.string().min(MIN_FIELD_LENGTH, { message: LICENSE_ASSIGNMENT_VALIDATION.ACCOUNT_REQUIRED }),
+  userId: zod.string().min(MIN_FIELD_LENGTH, { error: LICENSE_ASSIGNMENT_VALIDATION.ACCOUNT_REQUIRED }),
 })
 
 const resendPurchaseConfirmation = getUserLicense

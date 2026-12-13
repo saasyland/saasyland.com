@@ -116,7 +116,7 @@
     "items": {
       "reactprojects": {
         "kind": "Kursplattform",
-        "body": "Eine Kursplattform für {reactprojectsBuilds, number} produktionsreife React-Builds, jeweils mit dem vollständigen Quellcode und einem Video zu jeder Phase, auf demselben Stack wie SaaSy Land. Zum Start öffnet sie für ihre Warteliste.",
+        "body": "Eine Kursplattform für {reactprojectsBuilds, number} produktionsreife React-Builds, jeweils mit dem vollständigen Quellcode und einem Video zu jeder Phase, auf demselben Stack wie SaaSy Land.",
         "modules": "Authentifizierung · Abrechnung · Inhalte · Verwaltung · E‑Mail"
       },
       "angularprojects": {

@@ -9,9 +9,10 @@ A SaaSy Land licence is a licence to the `saasyland` command line. This page des
 
 ## What works today
 
-- <RepositoryFact name="cliInit" /> creates a project: React with TanStack Start on a Cloudflare Worker, with Cloudflare D1 through Drizzle,
-  with Better Auth sign-in or without it. [Create a project](#create-a-project) says what it writes. The [TanStack Start starter kit
-  page](/tanstack-start) shows the folders it writes with the default answers.
+- <RepositoryFact name="cliInit" /> creates a project: by default React with TanStack Start on a Cloudflare Worker, with Cloudflare D1
+  through Drizzle and Better Auth sign-in. [Create a project](#create-a-project) lists the other answers this release generates, such as
+  Stripe billing, Prisma or your own server, and says what it writes. The [TanStack Start starter kit page](/tanstack-start) shows the
+  folders it writes with the default answers.
 - `activate`, `whoami` and `deactivate` manage your licence key on a machine.
 - `--help` and `--version` work fully, and every command takes `--json` and `--locale`.
 - `change`, `update` and `status` are not available yet: they check their flags and exit with code <RepositoryFact name="cliExitNotAvailable" />. The [configurator](/#cli) on the landing page lets you pick only what `init` writes today and shows every other option disabled, `init` refuses those options with the same code, and the [roadmap](/docs/project/roadmap) lists what follows.

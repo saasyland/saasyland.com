@@ -116,7 +116,7 @@
     "items": {
       "reactprojects": {
         "kind": "Plataforma de cursos",
-        "body": "Una plataforma de cursos con {reactprojectsBuilds, number} proyectos de React listos para producción, cada uno con su código fuente completo y un vídeo por etapa, sobre el mismo stack que SaaSy Land. Se abrirá a su lista de espera en el lanzamiento.",
+        "body": "Una plataforma de cursos con {reactprojectsBuilds, number} proyectos de React listos para producción, cada uno con su código fuente completo y un vídeo por etapa, sobre el mismo stack que SaaSy Land.",
         "modules": "autenticación · facturación · contenido · administración · correo electrónico"
       },
       "angularprojects": {

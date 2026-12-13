@@ -23,7 +23,7 @@
     "dashboard": "Receita por moeda já descontados os reembolsos e novos cadastros no período que você escolher, ao lado de contadores que levam às suas listas. Este site mostra também as licenças por pacote e o progresso nos cursos.",
     "users": "Pesquise, crie, edite, bloqueie e exclua usuários, redefina uma senha e encerre as sessões deles.",
     "impersonation": "Abra o app como um usuário para ver o que ele vê, com um banner até você parar.",
-    "dataGrid": "Todas as tabelas do painel administrativo são um único componente, com busca, ordenação, seleção e um menu de ações em cada linha.",
+    "dataGrid": "Todas as tabelas do painel administrativo são um único componente, com busca e ordenação, e com seleção e ações por linha onde a tabela precisa delas.",
     "orders": "Pesquise, filtre e exporte os pedidos, abra cada um e veja o que cada cliente comprou.",
     "commandPalette": "⌘K ou Ctrl+K pesquisa de uma vez as páginas do painel administrativo, os usuários e os pedidos, com ações rápidas e os itens abertos por último.",
     "products": "Crie, edite, arquive e restaure produtos na Polar pelo painel administrativo.",

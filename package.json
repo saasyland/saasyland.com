@@ -76,7 +76,7 @@
     "format": "vp fmt",
     "format:check": "vp fmt --check",
     "generate:cn": "bun run --bun cn build --full --config src/lib/cn.config.ts --out .source/cn-tables.ts",
-    "generate:routes": "bun scripts/generate-routes.ts",
+    "generate:routes": "vp exec node scripts/generate-routes.ts",
     "lint": "vp lint",
     "orders:backfill-amounts:local": "bun scripts/backfill-order-amounts.ts development",
     "orders:backfill-amounts:preview": "bun scripts/backfill-order-amounts.ts preview",

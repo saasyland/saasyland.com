@@ -51,7 +51,7 @@ Das Löschen einer Lektion, eines Kapitels oder eines Kurses, oder ihr Entfernen
 Der Worker kann FFmpeg nicht ausführen, daher wird auf einem Rechner kodiert, der das kann:
 
 1. Installiere FFmpeg, das `ffprobe` enthält: unter macOS `brew install ffmpeg`. Setze `FFMPEG` und `FFPROBE`, um andere Binärdateien zu verwenden.
-2. Melde dich mit `bunx wrangler login` bei Cloudflare an. Das Skript führt Wrangler mit dieser Anmeldung aus, wie die Skripte `db:migrate:*`, und liest keine `.env`-Datei.
+2. Melde dich mit `vp exec cf auth login` bei Cloudflare an. Das Skript führt `cf` mit dieser Anmeldung aus, wie die Skripte `db:migrate:*`, und liest keine `.env`-Datei.
 3. Führe den Encoder für die Umgebung aus, in der die Uploads liegen:
 
 ```bash
@@ -60,7 +60,7 @@ bun run video:encode:production
 
 `video:encode:preview`, `video:encode:development` und `video:encode:test` tun dasselbe für die Datenbank und den Bucket von Preview sowie für den lokalen Entwicklungs- und Teststand. Der Lektionseditor zeigt den Befehl der Umgebung, in der er läuft.
 
-`scripts/encode-videos.ts` listet die Uploads mit `queued` auf, markiert jeden davon als `encoding`, lädt die Quelle mit `wrangler r2 object get` herunter, kodiert sie wie `video:publish`, lädt die Streams unter `videos/<uploadId>/` hoch und registriert dann in einer einzigen Anweisungsliste das Video, setzt es auf die Lektion und löscht die Upload-Zeile (`finishEncodingQueries` in `src/modules/video-upload/video-upload.encoder.ts`), bevor es die Quelle löscht. Das Video wird nach der Datei benannt. Eine Datei, die FFmpeg nicht lesen kann, wird mit `unreadable` als `failed` markiert, jeder andere Fehler mit `encoding`. Ein Upload, der während des Kodierens abgebrochen oder ersetzt wurde, bleibt unberührt, und die Streams, die der Encoder dafür hochgeladen hat, werden gelöscht.
+`scripts/encode-videos.ts` listet die Uploads mit `queued` auf, markiert jeden davon als `encoding`, lädt die Quelle mit `cf r2 objects get` herunter, kodiert sie wie `video:publish`, lädt die Streams unter `videos/<uploadId>/` hoch und registriert dann in einer einzigen Anweisungsliste das Video, setzt es auf die Lektion und löscht die Upload-Zeile (`finishEncodingQueries` in `src/modules/video-upload/video-upload.encoder.ts`), bevor es die Quelle löscht. Das Video wird nach der Datei benannt. Eine Datei, die FFmpeg nicht lesen kann, wird mit `unreadable` als `failed` markiert, jeder andere Fehler mit `encoding`. Ein Upload, der während des Kodierens abgebrochen oder ersetzt wurde, bleibt unberührt, und die Streams, die der Encoder dafür hochgeladen hat, werden gelöscht.
 
 Die Browser-Testsuite hat kein FFmpeg: Ihr Test-Worker beantwortet `/__test/videos/encode`, indem er für jeden eingereihten Upload die Streams des geseedeten Testvideos kopiert und ihn mit demselben `finishEncodingQueries` abschließt.
 
@@ -99,7 +99,7 @@ bun run video:publish:production lesson-01.mp4 --title "Lesson 01" --poster cove
 
 `--poster` und `--captions` sind optional. Verwende `video:publish:preview` für die Preview-Umgebung. Wähle das Video dann in der Lektion unter **Vorhandenes Video verwenden** aus.
 
-`scripts/publish-video.ts` liest den Bucket-Namen aus dem `MEDIA`-Binding der Umgebung in `wrangler.jsonc`, kodiert in ein temporäres Verzeichnis, lädt die Dateien mit `wrangler r2 bulk put --remote` hoch, nach Inhaltstyp gruppiert, und fügt die `video`-Zeile mit `wrangler d1 execute DB --env <environment> --remote` ein. Schlägt das fehl, löscht es die hochgeladenen Objekte mit `wrangler r2 object delete` wieder. `publish-video.ts` und `encode-videos.ts` teilen sich die Kodierschritte in `scripts/video-pipeline.ts`; die Planung (Renditions, FFmpeg-Argumente, Storyboard, Dateinamen) liegt in `src/modules/video/video.encoding.ts` und `video.files.ts`, die auch der Worker verwendet.
+`scripts/publish-video.ts` liest den Bucket-Namen aus dem `MEDIA`-Binding der Umgebung in `cloudflare.config.ts`, kodiert in ein temporäres Verzeichnis, lädt die Dateien einzeln mit `cf r2 objects put` hoch, jede mit ihrem Inhaltstyp, und fügt die `video`-Zeile mit `cf d1 raw` ein. Schlägt das fehl, löscht es die hochgeladenen Objekte mit `cf r2 objects delete` wieder. `publish-video.ts` und `encode-videos.ts` teilen sich die Kodierschritte in `scripts/video-pipeline.ts`; die Planung (Renditions, FFmpeg-Argumente, Storyboard, Dateinamen) liegt in `src/modules/video/video.encoding.ts` und `video.files.ts`, die auch der Worker verwendet.
 
 ## Kosten
 

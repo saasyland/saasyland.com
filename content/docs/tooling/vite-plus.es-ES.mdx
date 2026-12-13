@@ -7,23 +7,26 @@ metaDescription: "Vite+ reúne Vite, Vitest, oxlint y oxfmt en un solo comando, 
 
 Vite+ (`vite-plus`, comando `vp`) reúne Vite, Vitest, oxlint y oxfmt en una sola CLI, y `vite.config.ts` los configura todos. `package.json` sobrescribe `vite` con `@voidzero-dev/vite-plus-core` y fija `vitest` en una versión exacta. `vite-plus` también está fijado a una versión exacta; actualiza los tres a la vez con `vp migrate`, no con `bun update`. Los scripts del paquete llaman a `vp`; fuera de ellos, usa la CLI global de Vite+ o `bunx vp`.
 
-| Comando           | Usado por                                         |
-| ----------------- | ------------------------------------------------- |
-| `vp dev`          | `dev`                                             |
-| `vp build --mode` | `build:preview`, `build:production`, `build:test` |
-| `vp preview`      | `start`, `start:test`                             |
-| `vp test`         | `test` y los scripts de Vitest `test:*`           |
-| `vp lint`         | `lint`                                            |
-| `vp fmt`          | `format`, `format:check`                          |
-| `vp check`        | `check`, `check:fix`                              |
-| `vp staged`       | `check:pre-commit`                                |
-| `vp config`       | `prepare`, que instala los hooks de Git           |
+| Comando           | Usado por                                                                                      |
+| ----------------- | ---------------------------------------------------------------------------------------------- |
+| `vp dev`          | `dev`                                                                                          |
+| `vp build --mode` | `build:preview`, `build:production`, `build:test`                                              |
+| `vp preview`      | `start`, `start:test`                                                                          |
+| `vp test`         | `test` y los scripts de Vitest `test:*`                                                        |
+| `vp lint`         | `lint`                                                                                         |
+| `vp fmt`          | `format`, `format:check`                                                                       |
+| `vp check`        | `check`, `check:fix`                                                                           |
+| `vp staged`       | `check:pre-commit`                                                                             |
+| `vp config`       | `prepare`, que instala los hooks de Git                                                        |
+| `vp exec`         | `typegen`, `db:generate`, `deploy:preview`, `deploy:production` y cada script que ejecuta `cf` |
+
+Vite+ ejecuta el servidor de desarrollo y compila el sitio, y la CLI `cf` de Cloudflare lo despliega, el reparto que Cloudflare describe para Vite+ en Workers: `vite.config.ts` toma `defineConfig` de `vite-plus`, los scripts del paquete siguen ejecutando TanStack Start con `vp dev` y `vp build`, `vp build` escribe la Build Output en `.cloudflare/output/v1/` y `cf deploy --prebuilt` sube esa salida sin volver a compilar. `cf` se ejecuta en Node, que indica el shebang de su binario, así que los scripts lo llaman como `vp exec cf`, con la versión fijada en `bun.lock`.
 
 ## Configuración
 
 `vite.config.ts` enumera sus plugins en `VITE_PLUGINS` y los carga de forma diferida, y cada entrada importa su paquete dentro de `load`; los plugins de un proveedor vienen de `src/integrations/<vendor>/<vendor>.vite.ts` (consulta [Lo que ejecutan el Worker y el build](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)). Con Vitest solo se cargan las entradas marcadas con `vitest`, es decir, `contentIndexes()`, `repositoryFacts()` y `@vitejs/plugin-react`; en los demás casos, la pila es:
 
-- `@cloudflare/vite-plugin`: ejecuta el Worker en el entorno de SSR y conserva el estado local (en `.wrangler/test` para el modo `test`, en `.wrangler/state` en los demás), con `remoteBindings: false`, así que ni el servidor de desarrollo ni la compilación de ningún entorno se conectan a un binding remoto.
+- `@cloudflare/vite-plugin`: ejecuta en el entorno de SSR el Worker que `cloudflare.config.ts` declara para el modo, genera a partir de ese archivo `.cloudflare/types/index.d.ts`, escribe la compilación en la Build Output de `.cloudflare/output/v1/` y conserva el estado local (en `.cloudflare/test-state` para el modo `test`, en `.cloudflare/state` en los demás), con `remoteBindings: false`, así que ni el servidor de desarrollo ni la compilación de ningún modo se conectan a un binding remoto.
 - `fumadocs-mdx`: compila el MDX de la documentación, del blog y de las páginas antiguas del registro de cambios.
 - `saasyland:fumadocs-bundled`: mantiene `fumadocs-core` y `@fumadocs/base-ui` dentro del bundle del servidor (`resolve.noExternal`). Viene, junto con `fumadocs-mdx`, de `fumadocsVitePlugins` (`src/integrations/fumadocs/fumadocs.vite.ts`).
 - `contentIndexes` (`scripts/content-indexes.ts`): sirve `virtual:content-indexes` y `virtual:docs-search`, los índices de la documentación, del blog y de búsqueda que `fumadocs.indexes.ts` construye a partir de `content/docs` y `content/blog`; consulta [Fumadocs](/docs/integrations/fumadocs#content-indexes).

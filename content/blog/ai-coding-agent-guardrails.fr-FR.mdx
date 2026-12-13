@@ -6,7 +6,7 @@ metaDescription: "Garde-fous pour agents IA : règles en CI ou dans AGENTS.md, 
 excerpt: "Une règle qu’un agent ne peut pas enfreindre vaut mieux qu’une règle qu’on lui dicte. Ce guide montre quelles règles relèvent des vérifications et lesquelles des instructions, comment transformer une règle de style en vérification, quels chemins exigent la seconde clé d’une personne, comment définir « terminé » par des codes de sortie, ce que cela coûte et ce qui échappe encore, avec les vérifications, les incidents et les chiffres de CI qui se trouvent derrière saasyland.com."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-10
+updated: 2026-12-13
 image: /images/blog/ai-coding-agent-guardrails.webp
 imageAlt: "Des carrés gris franchissent une barrière cyan entre deux rails et en ressortent blancs, tandis qu’un carré barré est arrêté avant la barrière."
 tags:
@@ -339,7 +339,7 @@ Certaines modifications sont fausses d’une manière qui passe tous les tests, 
 | Argent                                  | Un gestionnaire de webhook faux paraît juste jusqu’à ce qu’arrivent la nouvelle tentative, le remboursement ou la rétrofacturation | `src/modules/license/license.webhooks.ts`, `src/modules/license/use-cases/`, `src/integrations/polar/`, `src/integrations/affonso/` |
 | Identité et permissions                 | Une connexion qui fonctionne ne prouve rien sur l’expiration, la révocation ou les rôles                                           | `src/integrations/better-auth/`, avec ses permissions dans `auth.access.ts`, et `src/modules/lesson/lesson.access.ts`               |
 | Contrats dont d’autres dépendent        | Un logiciel que vous ne déployez pas casse quand ils changent                                                                      | `src/modules/license/license.api.ts` et `src/routes/api/cli.v1.*`, l’API de licence de la CLI                                       |
-| Secrets et configuration de déploiement | Journaliser ou livrer un secret fonctionne parfaitement                                                                            | `wrangler.jsonc`, `.env*` et tout ce qui lit un secret                                                                              |
+| Secrets et configuration de déploiement | Journaliser ou livrer un secret fonctionne parfaitement                                                                            | `cloudflare.config.ts`, `.env*` et tout ce qui lit un secret                                                                        |
 | Les garde-fous eux-mêmes                | Un agent qui peut modifier la vérification peut la passer                                                                          | `.github/workflows/`                                                                                                                |
 
 Notre `AGENTS.md` énonce la liste et donne la raison de chaque entrée, ce qui aide l’agent comme le prochain lecteur :

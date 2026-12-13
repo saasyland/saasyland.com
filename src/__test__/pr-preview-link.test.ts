@@ -1,10 +1,22 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { PREVIEW_LINK_END, PREVIEW_LINK_START, previewLink, withPreviewLink } from "~/scripts/pr-preview-link"
+import { ENVIRONMENT, isRequestHost } from "~/src/modules/_core/constants/api"
+
+import { PREVIEW_LINK_END, PREVIEW_LINK_START, previewAliasUrl, previewLink, withPreviewLink } from "~/scripts/pr-preview-link"
 
 const URL = "https://pr-577-saasyland-preview.example.workers.dev"
 const OTHER_URL = "https://pr-578-saasyland-preview.example.workers.dev"
 const BODY = "## Summary\n\n- Gives each pull request a preview URL."
+
+describe("previewAliasUrl", () => {
+  it("names the alias that cf workers versions create gives the pull request, on a host the preview build trusts", () => {
+    const { host, protocol } = new globalThis.URL(previewAliasUrl("577"))
+
+    expect(protocol).toBe("https:")
+    expect(host.startsWith("pr-577-")).toBe(true)
+    expect(isRequestHost(ENVIRONMENT.PREVIEW, host)).toBe(true)
+  })
+})
 
 describe("previewLink", () => {
   it("writes the URL between the markers that find it again", () => {

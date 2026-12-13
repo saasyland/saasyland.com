@@ -7,23 +7,26 @@ metaDescription: "Vite+ は Vite、Vitest、oxlint、oxfmt を 1 つの vp コ�
 
 Vite+（`vite-plus`、コマンドは `vp`）は、Vite、Vitest、oxlint、oxfmt を 1 つの CLI にまとめたもので、`vite.config.ts` でそのすべてを設定します。`package.json` は `vite` を `@voidzero-dev/vite-plus-core` で上書きし、`vitest` を正確なバージョンに固定しています。`vite-plus` も正確なバージョンに固定しています。この 3 つは `bun update` ではなく `vp migrate` でまとめて更新します。パッケージのスクリプトは `vp` を呼び出します。スクリプト以外からは、グローバルの Vite+ CLI または `bunx vp` を使います。
 
-| コマンド          | 使用元                                            |
-| ----------------- | ------------------------------------------------- |
-| `vp dev`          | `dev`                                             |
-| `vp build --mode` | `build:preview`, `build:production`, `build:test` |
-| `vp preview`      | `start`, `start:test`                             |
-| `vp test`         | `test` と `test:*` の各 Vitest スクリプト         |
-| `vp lint`         | `lint`                                            |
-| `vp fmt`          | `format`, `format:check`                          |
-| `vp check`        | `check`, `check:fix`                              |
-| `vp staged`       | `check:pre-commit`                                |
-| `vp config`       | Git フックをインストールする `prepare`            |
+| コマンド          | 使用元                                                                                               |
+| ----------------- | ---------------------------------------------------------------------------------------------------- |
+| `vp dev`          | `dev`                                                                                                |
+| `vp build --mode` | `build:preview`, `build:production`, `build:test`                                                    |
+| `vp preview`      | `start`, `start:test`                                                                                |
+| `vp test`         | `test` と `test:*` の各 Vitest スクリプト                                                            |
+| `vp lint`         | `lint`                                                                                               |
+| `vp fmt`          | `format`, `format:check`                                                                             |
+| `vp check`        | `check`, `check:fix`                                                                                 |
+| `vp staged`       | `check:pre-commit`                                                                                   |
+| `vp config`       | Git フックをインストールする `prepare`                                                               |
+| `vp exec`         | `typegen`, `db:generate`, `deploy:preview`, `deploy:production` と `cf` を実行するすべてのスクリプト |
+
+Vite+ が開発サーバーを動かしてサイトをビルドし、Cloudflare の `cf` CLI がそれをデプロイします。これは Cloudflare が Vite+ on Workers について説明している役割分担です。`vite.config.ts` は `vite-plus` から `defineConfig` を取り込み、パッケージのスクリプトは引き続き `vp dev` と `vp build` で TanStack Start を実行します。`vp build` は Build Output を `.cloudflare/output/v1/` に書き出し、`cf deploy --prebuilt` はその出力を再ビルドせずにアップロードします。`cf` は実行ファイルの shebang が指定する Node 上で動くため、スクリプトは `bun.lock` で固定したバージョンを `vp exec cf` として呼び出します。
 
 ## 設定
 
 `vite.config.ts` はプラグインを `VITE_PLUGINS` に並べて遅延読み込みし、各エントリーはそのパッケージを `load` の中でインポートします。ベンダーのプラグインは `src/integrations/<vendor>/<vendor>.vite.ts` から読み込みます（[Worker とビルドが実行するもの](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)を参照）。Vitest の実行中は `vitest` が指定されたエントリー、つまり `contentIndexes()`、`repositoryFacts()`、`@vitejs/plugin-react` だけが読み込まれ、それ以外のときは次の構成になります。
 
-- `@cloudflare/vite-plugin`: SSR 環境で Worker を実行し、ローカルの状態を永続化します（`test` モードでは `.wrangler/test` 内、それ以外では `.wrangler/state` 内）。`remoteBindings: false` で動作するため、どの環境の開発サーバーやビルドもリモートのバインディングに接続しません。
+- `@cloudflare/vite-plugin`: `cloudflare.config.ts` がモードごとに宣言する Worker を SSR 環境で実行し、そこから `.cloudflare/types/index.d.ts` を生成し、ビルドを `.cloudflare/output/v1/` の Build Output に書き出し、ローカルの状態を永続化します（`test` モードでは `.cloudflare/test-state` 内、それ以外では `.cloudflare/state` 内）。`remoteBindings: false` で動作するため、どのモードの開発サーバーやビルドもリモートのバインディングに接続しません。
 - `fumadocs-mdx`: ドキュメント、ブログ、変更履歴の古いページの MDX をコンパイルします。
 - `saasyland:fumadocs-bundled`: `fumadocs-core` と `@fumadocs/base-ui` をサーバーバンドルに含めます（`resolve.noExternal`）。このプラグインと `fumadocs-mdx` は `fumadocsVitePlugins`（`src/integrations/fumadocs/fumadocs.vite.ts`）が返します。
 - `contentIndexes`（`scripts/content-indexes.ts`）: `fumadocs.indexes.ts` が `content/docs` と `content/blog` から作るドキュメント、ブログ、検索のインデックスを、`virtual:content-indexes` と `virtual:docs-search` として提供します。[Fumadocs](/docs/integrations/fumadocs#content-indexes) を参照してください。

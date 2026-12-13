@@ -1,27 +1,31 @@
 ---
 title: "Secrets e bindings"
-description: "Ambientes do Wrangler, bindings, secrets e arquivos de ambiente."
-metaDescription: "Os ambientes do Wrangler, os bindings de cada um, os secrets de que ele precisa e os arquivos de ambiente que as ferramentas locais leem."
+description: "Modos, bindings, secrets e arquivos de ambiente do Worker."
+metaDescription: "Os quatro modos do cloudflare.config.ts, os bindings de cada um, os secrets de que ele precisa e os arquivos de ambiente que as ferramentas leem."
 ---
 
-`wrangler.jsonc` define quatro ambientes. `CLOUDFLARE_ENV` seleciona um deles para o servidor de desenvolvimento e para os builds, e cada um lê os secrets do próprio arquivo de ambiente:
+`cloudflare.config.ts` descreve o Worker em quatro modos. O `defineWorker(({ mode }) => …)` dele devolve uma configuração completa do Worker para cada modo, escrita com os construtores `bindings` de `cf/config`, e recusa qualquer outro modo. O `--mode` do Vite seleciona um deles para o servidor de desenvolvimento e para os builds (`vp dev --mode development`, `vp build --mode preview`), o Build Output o registra e `cf deploy --prebuilt` faz o deploy do Worker desse modo:
 
-| Ambiente      | Selecionado por                             | Bindings                                | Secrets de         |
-| ------------- | ------------------------------------------- | --------------------------------------- | ------------------ |
-| `development` | `bun run dev`                               | D1, KV e R2 locais em `.wrangler/state` | `.env.development` |
-| `preview`     | `build:preview`, `deploy:preview`           | D1, KV e R2 de preview                  | `.env.preview`     |
-| `production`  | `build:production`, `deploy:production`     | D1, KV e R2 de produção                 | `.env.production`  |
-| `test`        | `build:test`, `start:test`, `db:reset:test` | D1, KV e R2 locais em `.wrangler/test`  | `.env.test`        |
+| Modo          | Selecionado por                             | Bindings                                       | Secrets de         |
+| ------------- | ------------------------------------------- | ---------------------------------------------- | ------------------ |
+| `development` | `bun run dev`                               | D1, KV e R2 locais em `.cloudflare/state`      | `.env.development` |
+| `preview`     | `build:preview`, `deploy:preview`           | D1, KV e R2 de preview                         | `.env.preview`     |
+| `production`  | `build:production`, `deploy:production`     | D1, KV e R2 de produção                        | `.env.production`  |
+| `test`        | `build:test`, `start:test`, `db:reset:test` | D1, KV e R2 locais em `.cloudflare/test-state` | `.env.test`        |
 
-`.env.development`, `.env.preview` e `.env.production` são ignorados pelo Git; `.env.example` lista suas chaves. `.env.test` é versionado e contém apenas valores fictícios. Os scripts de deploy enviam apenas as chaves listadas em `secrets.required` do ambiente, lidas do arquivo correspondente.
+`.env.development`, `.env.preview` e `.env.production` são ignorados pelo Git; `.env.example` lista suas chaves. `.env.test` é versionado e contém apenas valores fictícios. O servidor de desenvolvimento e o `vp preview` entregam ao Worker os secrets que o modo dele declara, lidos de `.env`, `.env.local`, `.env.<mode>` e `.env.<mode>.local`. Os scripts de deploy enviam apenas os secrets declarados, lidos de `.env.<mode>`.
 
 ## Secrets
 
-Cada ambiente lista seus secrets em `secrets.required`: as chaves do Better Auth, do OAuth, do Resend e da Polar, além de `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_DATABASE_ID` e `CLOUDFLARE_ACCESS_TOKEN` para as ferramentas do Drizzle. O ambiente `test` omite o ID do banco de dados e o token de acesso e acrescenta `CLOUDFLARE_ANALYTICS_TOKEN` e as três chaves `GITHUB_APP_`. Veja [Variáveis de ambiente](/docs/getting-started/environment-variables) para cada chave.
+Um secret é uma entrada `bindings.secret()` no `env` de um modo, e uma variável simples do Worker é uma entrada `bindings.text(…)` com o valor dela. Todos os modos declaram os secrets do Better Auth e dos apps OAuth, do Resend, da Polar e da conta da Cloudflare cujo Analytics Engine a tela de análise de dados consulta. O token de análise e as credenciais do GitHub App são declarados apenas em `test`, que lhes dá valores fictícios, então um deploy nunca os exige; um Worker implantado os lê quando estão definidos nele. Um binding que só alguns modos declaram é opcional no tipo de `env`. A tabela lista cada secret e cada variável com os modos que os declaram:
 
-`AFFONSO_PROGRAM_ID`, o ID público do programa no Affonso de que o rastreamento de indicações de afiliados precisa, é uma variável do Worker em `vars`, e não um secret, então não está em `.env.example` nem em `secrets.required`. Defina-o apenas no ambiente que recebe pagamentos reais; `production` define o ID de programa do SaaSy Land, e `test`, um ID fictício para os testes no navegador. O rastreamento só funciona quando o Worker tem o ID e o programa está aberto: hoje `AFFILIATE_PROGRAM` vale <RepositoryFact name="affiliateProgram" /> ([Abrir o programa](/docs/features/affiliates#opening-the-programme)).
+<RepositoryTable columns={["Variável", "Tipo", "Modos"]} name="workerVariables" />
 
-O código do servidor lê os secrets com `import { env } from "cloudflare:workers"`. Só o build `test` lê uma variável `VITE_`, `VITE_GITHUB_TEST_STAR_COUNT`, e nenhuma delas pode conter um secret, porque o Vite as expõe ao navegador. `scripts/verify-build.ts` faz o build falhar quando um asset do cliente importa `cloudflare:workers`. O domínio canônico vem de `APP_DOMAIN` em `src/presentation/branding/index.ts`, e não de uma variável de ambiente.
+`CLOUDFLARE_DATABASE_ID` e `CLOUDFLARE_ACCESS_TOKEN` não são secrets do Worker. Só o driver D1 HTTP do Drizzle Kit os lê, junto com `CLOUDFLARE_ACCOUNT_ID` (`D1_HTTP_VARIABLES` em `src/integrations/drizzle-orm/drizzle.config.ts`), de `.env.preview` ou `.env.production` para `db:studio:*` e `db:introspect:*`, por isso `.env.example` também os lista. Veja [Variáveis de ambiente](/docs/getting-started/environment-variables) para cada chave.
+
+`AFFONSO_PROGRAM_ID`, o ID público do programa no Affonso de que o rastreamento de indicações de afiliados precisa, é uma variável simples do Worker, `bindings.text(…)`, e não um secret, então não está em `.env.example`. Defina-o apenas no modo que recebe pagamentos reais; `production` define o ID de programa do SaaSy Land, e `test`, um ID fictício para os testes no navegador. O rastreamento só funciona quando o Worker tem o ID e o programa está aberto: hoje `AFFILIATE_PROGRAM` vale <RepositoryFact name="affiliateProgram" /> ([Abrir o programa](/docs/features/affiliates#opening-the-programme)).
+
+O código do servidor lê os secrets com `import { env } from "cloudflare:workers"`. Só o build `test` lê uma variável `VITE_`, `VITE_GITHUB_TEST_STAR_COUNT`, que `vite-env.d.ts` declara, e nenhuma delas pode conter um secret, porque o Vite as expõe ao navegador. `scripts/verify-build.ts` faz o build falhar quando um asset do cliente importa `cloudflare:workers`. O domínio canônico vem de `APP_DOMAIN` em `src/presentation/branding/index.ts`, e não de uma variável de ambiente.
 
 ## Bindings
 
@@ -34,11 +38,17 @@ O código do servidor lê os secrets com `import { env } from "cloudflare:worker
 | `ANALYTICS` | Analytics Engine | Visualizações de página e checkouts iniciados, para a tela de análise de dados    |
 | `ASSETS`    | Assets estáticos | Páginas pré-renderizadas, fontes e arquivos públicos                              |
 
-O desenvolvimento usa apenas bindings locais, então `bun run dev` nunca mexe nos dados de preview ou de produção; [Banco de dados](/docs/tooling/database#three-databases) explica por que cada binding é local. Os cursos são os mesmos em todos os ambientes: `bun run db:seed:local` importa o conteúdo programático localmente e `bun run courses:sync:preview` copia os cursos publicados da produção para o preview ([Dados de cursos em cada ambiente](/docs/tooling/database#course-data-in-each-environment)). Execute `bun run cf-typegen` depois de alterar os bindings para gerar novamente `src/types/worker-configuration.d.ts`.
+Cada modo vincula o próprio banco de dados, o próprio namespace e os próprios buckets:
+
+<RepositoryTable columns={["Binding", "development", "test", "preview", "production"]} name="workerBindings" />
+
+O desenvolvimento usa apenas bindings locais, então `bun run dev` nunca mexe nos dados de preview ou de produção; [Banco de dados](/docs/tooling/database#three-databases) explica por que cada binding é local. Enquanto o servidor de desenvolvimento roda, o Local Explorer em `/cdn-cgi/local/explorer` de <RepositoryFact name="devServerOrigin" /> mostra os dados locais do D1, do KV e do R2. Os cursos são os mesmos em todos os ambientes: `bun run db:seed:local` importa o conteúdo programático localmente e `bun run courses:sync:preview` copia os cursos publicados da produção para o preview ([Dados de cursos em cada ambiente](/docs/tooling/database#course-data-in-each-environment)).
+
+O tipo de `env`, `Cloudflare.Env`, é inferido de `cloudflare.config.ts`. `bun run typegen`, e cada `vp dev` e `vp build`, o gravam com os tipos do runtime do Workers em `.cloudflare/types/index.d.ts`, que o Git ignora, então um binding alterado não exige nenhuma outra etapa. `src/types/polar.d.ts` restringe `POLAR_SERVER` aos dois valores dele.
 
 ## Testes
 
-O Vitest carrega `.env.test` por meio de `test.env` e resolve `cloudflare:workers` para `src/platform/testing/mocks/cloudflare.ts`, que fornece em memória D1, KV e um bucket para cada binding do R2; `src/platform/testing/mocks/cache.ts` faz o stub do cache do Workers. O Playwright usa o ambiente `test` e sua entrada `src/platform/testing/worker.ts`. Nenhum dos dois precisa de credenciais reais.
+O Vitest carrega `.env.test` por meio de `test.env` e resolve `cloudflare:workers` para `src/platform/testing/mocks/cloudflare.ts`, que fornece em memória D1, KV e um bucket para cada binding do R2; `src/platform/testing/mocks/cache.ts` faz o stub do cache do Workers. O Playwright usa o modo `test` e sua entrada `src/platform/testing/worker.ts`. Nenhum dos dois precisa de credenciais reais.
 
 ## Guias relacionados
 

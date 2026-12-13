@@ -49,16 +49,16 @@ Le contrat valide les réponses avec le schéma propre à la stack : une stack 
 
 ## Publier les bundles [#publishing-bundles]
 
-Le site n’écrit jamais dans le bucket <RepositoryFact name="cliBundleBinding" />. Le workflow de publication du dépôt de la CLI téléverse l’archive de chaque version, telle quelle, dans les buckets ci-dessous, que lie `wrangler.jsonc` :
+Le site n’écrit jamais dans le bucket <RepositoryFact name="cliBundleBinding" />. Le workflow de publication du dépôt de la CLI téléverse l’archive de chaque version, telle quelle, dans les buckets ci-dessous, que lie `cloudflare.config.ts` :
 
-<RepositoryTable columns={["Environnement", "Bucket"]} name="cliBundleBuckets" />
+<RepositoryTable columns={["Mode", "Bucket"]} name="cliBundleBuckets" />
 
-- Chaque version va dans les deux buckets déployés : le bucket de préversion sert la suite de parcours client sur le déploiement de préversion, et le bucket de production sert les clients. Les buckets `development` et `test` sont locaux : `bun run db:seed:local` et `bun run db:reset:test` les alimentent avec l’archive de `e2e/fixtures/bundle` et son empreinte, par `getPlatformProxy` de Wrangler.
+- Chaque version va dans les deux buckets déployés : le bucket de préversion sert la suite de parcours client sur le déploiement de préversion, et le bucket de production sert les clients. Les buckets `development` et `test` sont locaux : `bun run db:seed:local` et `bun run db:reset:test` les alimentent avec l’archive de `e2e/fixtures/bundle` et son empreinte, par Miniflare, que lance `scripts/local-platform.ts`.
 - La clé de l’objet est <RepositoryFact name="cliBundleKey" />, avec la version exactement telle que la CLI l’envoie dans `version`.
 - Le type de contenu est <RepositoryFact name="cliBundleContentType" />, sans encodage de contenu : l’archive elle-même est l’objet, et un `Content-Encoding` permettrait aux clients HTTP de la décompresser avant que la CLI ne la vérifie.
 - L’objet est l’archive qu’a écrite `serializeBundle`. Le SHA-256 de son contenu est l’empreinte qu’épingle la version, si bien qu’une CLI qui possède cette empreinte refuse tous les autres octets, et qu’une archive publiée ne change jamais.
 - L’objet porte ce SHA-256, en hexadécimal minuscule, comme métadonnée personnalisée <RepositoryFact name="cliBundleDigestMetadata" /> : `customMetadata` dans l’API Workers, l’en-tête `x-amz-meta-<name>` dans l’API S3 de R2. Le Worker répond avec elle et ne lit jamais l’archive pour la calculer, si bien qu’un objet qui ne la porte pas n’est pas servi.
-- `bun run bundle:upload <version>`, dans le dépôt de la CLI, écrit l’archive, son type de contenu et son empreinte par l’API S3 de R2, sous un jeton d’API autorisé à écrire dans les deux buckets, puis les relit. `wrangler r2 object put` ne pose aucune métadonnée personnalisée et ne peut donc pas publier un bundle.
+- `bun run bundle:upload <version>`, dans le dépôt de la CLI, écrit l’archive, son type de contenu et son empreinte par l’API S3 de R2, sous un jeton d’API autorisé à écrire dans les deux buckets, puis les relit. `cf r2 objects put` ne pose aucune métadonnée personnalisée et ne peut donc pas publier un bundle.
 
 ## Erreurs
 

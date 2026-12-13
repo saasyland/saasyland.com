@@ -6,7 +6,7 @@ metaDescription: "Come fermare la deriva della documentazione con agenti AI: mis
 excerpt: "Un numero scritto a mano in una pagina è una copia di qualcosa che il codice sa, e ogni copia va alla deriva. Con gli agenti che scrivono documentazione, articoli e traduzioni, va alla deriva in ogni lingua nello stesso momento. Questa guida divide ogni tipo di affermazione di un sito in base a dove sta la sua verità, e mostra il passaggio di build, i componenti, i controlli e gli stati che impediscono a saasyland.com di affermare qualcosa che il codice non fa."
 author: piotr-borowiecki
 date: 2026-11-22
-updated: 2026-12-05
+updated: 2026-12-13
 image: /images/blog/documentation-drift-numbers-from-code.webp
 imageAlt: "Un quadrato ciano alimenta cinque file di quadrati bianchi attraverso linee che si diramano: ogni numero del sito viene da un’unica fonte."
 tags:
@@ -234,7 +234,7 @@ const quotedSourceProblems = ({ label, target }: Translation): string[] =>
 
 Ogni blocco di codice con un titolo in questo articolo viene controllato in questo modo, in tutte le <RepositoryFact name="languages" /> lingue, su ogni pull request. Se qualcuno modifica uno dei file citati qui sopra, `bun run check` nomina questo articolo e fallisce finché l’estratto non viene aggiornato.
 
-**Genera le tabelle di riferimento, o confrontale.** Un riferimento delle route, una pagina degli script e una tabella delle variabili d’ambiente sono elenchi che il codice contiene già. Il nostro controllo dei contenuti fallisce quando la pagina delle route assegna a una costante di route il percorso sbagliato, quando la pagina degli script omette uno script di `package.json` o ne elenca uno che non esiste, e quando le tabelle dell’ambiente omettono un secret dichiarato in `wrangler.jsonc`. Fallisce anche quando una pagina della documentazione nomina un host locale o un sottodominio che nessuna modalità di build consente.
+**Genera le tabelle di riferimento, o confrontale.** Un riferimento delle route, una pagina degli script e una tabella delle variabili d’ambiente sono elenchi che il codice contiene già. Il nostro controllo dei contenuti fallisce quando la pagina delle route assegna a una costante di route il percorso sbagliato e quando la pagina degli script omette uno script di `package.json` o ne elenca uno che non esiste, e le tabelle dell’ambiente non le scrive nessuno: la documentazione stampa con `<RepositoryTable>` ogni secret, variabile e binding che `cloudflare.config.ts` dichiara. Fallisce anche quando una pagina della documentazione nomina un host locale o un sottodominio che nessuna modalità di build consente.
 
 **Vincola le traduzioni alla struttura della pagina inglese.** Una traduzione deve avere gli stessi span di codice inline, gli stessi componenti con le stesse prop, gli stessi link e lo stesso numero di righe di tabella della pagina inglese. È il controllo che ha messo fine per sempre a comandi e percorsi tradotti: un traduttore, umano o agente, può riformulare ogni frase, ma non può cambiare un solo carattere tra i backtick.
 

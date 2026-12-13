@@ -556,15 +556,15 @@
               "slug": "preview-and-production",
               "status": "published",
               "summary": {
-                "de-DE": "Umgebungen in wrangler.jsonc und Secrets pro Umgebung.",
-                "en-US": "wrangler.jsonc environments and secrets per environment.",
-                "es-ES": "Los entornos de wrangler.jsonc y los secretos de cada entorno.",
-                "fr-FR": "Les environnements de wrangler.jsonc et les secrets de chaque environnement.",
-                "it-IT": "Gli ambienti di wrangler.jsonc e i secret per ambiente.",
-                "ja-JP": "wrangler.jsoncの環境と、環境ごとのシークレット。",
-                "pl-PL": "Środowiska w pliku wrangler.jsonc i sekrety każdego środowiska.",
-                "pt-BR": "Os ambientes do wrangler.jsonc e os segredos de cada ambiente.",
-                "uk-UA": "Середовища у wrangler.jsonc і секрети для кожного середовища."
+                "de-DE": "Ein Worker pro Build-Modus in cloudflare.config.ts und Secrets pro Umgebung.",
+                "en-US": "One Worker per build mode in cloudflare.config.ts and secrets per environment.",
+                "es-ES": "Un Worker por modo de compilación en cloudflare.config.ts y los secretos de cada entorno.",
+                "fr-FR": "Un Worker par mode de build dans cloudflare.config.ts et les secrets de chaque environnement.",
+                "it-IT": "Un Worker per ogni modalità di build in cloudflare.config.ts e i secret per ambiente.",
+                "ja-JP": "cloudflare.config.tsのビルドモードごとのWorkerと、環境ごとのシークレット。",
+                "pl-PL": "Osobny Worker dla każdego trybu buildu w pliku cloudflare.config.ts i sekrety każdego środowiska.",
+                "pt-BR": "Um Worker por modo de build no cloudflare.config.ts e os segredos de cada ambiente.",
+                "uk-UA": "Окремий Worker для кожного режиму збирання в cloudflare.config.ts і секрети для кожного середовища."
               },
               "title": {
                 "de-DE": "Umgebungen für Preview und Produktion",

@@ -11,7 +11,7 @@ import { CONTACT_EMAIL } from "../../src/presentation/branding"
 import { ROUTES } from "../../src/routes"
 import affiliates from "../../messages/en-US/pages.legal.affiliates.json" with { type: "json" }
 import navigation from "../../messages/en-US/navigation.affiliates.json" with { type: "json" }
-import { readWranglerEnvironment } from "../../scripts/wrangler-config"
+import { textValues } from "../../scripts/cloudflare-config"
 import { expect, test } from "../fixtures/test"
 
 const REFERRAL_ID = "e2e-referral"
@@ -33,8 +33,7 @@ const format = createFormatter({ locale: I18N.DEFAULT_LOCALE })
 const isAffonso = (url: URL): boolean => url.hostname === AFFONSO_HOST || url.hostname.endsWith(`.${AFFONSO_HOST}`)
 
 test("loads Affonso's script only on a visit through an affiliate link while the programme is open", async ({ appPage, context, page }) => {
-  const { vars } = await readWranglerEnvironment(ENVIRONMENT.TEST)
-  const { AFFONSO_PROGRAM_ID: programId } = testVariablesSchema.parse(vars)
+  const { AFFONSO_PROGRAM_ID: programId } = testVariablesSchema.parse(textValues(ENVIRONMENT.TEST))
   const pixel = page.locator(`script[data-affonso="${programId}"][data-cookie_duration="${String(AFFILIATE_TERMS.COOKIE_DAYS)}"]`)
   const affonsoRequests: string[] = []
   await page.route(isAffonso, async (route) => {

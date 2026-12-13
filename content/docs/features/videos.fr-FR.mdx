@@ -51,7 +51,7 @@ Supprimer une leçon, un chapitre ou un cours, ou en retirer un par un import, s
 Le Worker ne peut pas exécuter FFmpeg : l’encodage se fait donc sur une machine qui le peut :
 
 1. Installez FFmpeg, qui inclut `ffprobe` : `brew install ffmpeg` sur macOS. Définissez `FFMPEG` et `FFPROBE` pour utiliser d’autres binaires.
-2. Connectez-vous à Cloudflare avec `bunx wrangler login`. Le script exécute Wrangler avec cette connexion, comme les scripts `db:migrate:*`, et ne lit aucun fichier `.env`.
+2. Connectez-vous à Cloudflare avec `vp exec cf auth login`. Le script exécute `cf` avec cette connexion, comme les scripts `db:migrate:*`, et ne lit aucun fichier `.env`.
 3. Lancez l’encodeur pour l’environnement où se trouvent les téléversements :
 
 ```bash
@@ -60,7 +60,7 @@ bun run video:encode:production
 
 `video:encode:preview`, `video:encode:development` et `video:encode:test` font de même pour la base de données et le bucket de préversion, et pour l’état local de développement et de test. L’éditeur de leçon affiche la commande de l’environnement dans lequel il s’exécute.
 
-`scripts/encode-videos.ts` liste les téléversements `queued` et, pour chacun, le marque `encoding`, télécharge la source avec `wrangler r2 object get`, l’encode comme le fait `video:publish`, téléverse les flux sous `videos/<uploadId>/` puis, dans une seule liste d’instructions, enregistre la vidéo, la place sur la leçon et supprime la ligne du téléversement (`finishEncodingQueries` dans `src/modules/video-upload/video-upload.encoder.ts`), avant de supprimer la source. La vidéo prend le nom du fichier. Un fichier que FFmpeg ne peut pas lire est marqué `failed` avec `unreadable` ; toute autre erreur, avec `encoding`. Un téléversement annulé ou remplacé pendant son encodage est laissé tel quel, et les flux que l’encodeur a téléversés pour lui sont supprimés.
+`scripts/encode-videos.ts` liste les téléversements `queued` et, pour chacun, le marque `encoding`, télécharge la source avec `cf r2 objects get`, l’encode comme le fait `video:publish`, téléverse les flux sous `videos/<uploadId>/` puis, dans une seule liste d’instructions, enregistre la vidéo, la place sur la leçon et supprime la ligne du téléversement (`finishEncodingQueries` dans `src/modules/video-upload/video-upload.encoder.ts`), avant de supprimer la source. La vidéo prend le nom du fichier. Un fichier que FFmpeg ne peut pas lire est marqué `failed` avec `unreadable` ; toute autre erreur, avec `encoding`. Un téléversement annulé ou remplacé pendant son encodage est laissé tel quel, et les flux que l’encodeur a téléversés pour lui sont supprimés.
 
 La suite de tests dans le navigateur n’a pas FFmpeg : son Worker de test répond à `/__test/videos/encode` en copiant, pour chaque téléversement en file, les flux de la vidéo de test insérée par le seed, puis le termine avec le même `finishEncodingQueries`.
 
@@ -99,7 +99,7 @@ bun run video:publish:production lesson-01.mp4 --title "Lesson 01" --poster cove
 
 `--poster` et `--captions` sont facultatifs. Utilisez `video:publish:preview` pour l’environnement de préversion. Choisissez ensuite la vidéo dans **Utiliser une vidéo existante** de la leçon.
 
-`scripts/publish-video.ts` lit le nom du bucket dans le binding `MEDIA` de l’environnement dans `wrangler.jsonc`, encode dans un répertoire temporaire, téléverse les fichiers avec `wrangler r2 bulk put --remote`, regroupés par type de contenu, puis insère la ligne `video` avec `wrangler d1 execute DB --env <environment> --remote`. En cas d’échec, il supprime les objets téléversés avec `wrangler r2 object delete`. `publish-video.ts` et `encode-videos.ts` partagent les étapes d’encodage de `scripts/video-pipeline.ts` ; la planification (rendus, arguments FFmpeg, storyboard, noms de fichiers) se trouve dans `src/modules/video/video.encoding.ts` et `video.files.ts`, que le Worker utilise aussi.
+`scripts/publish-video.ts` lit le nom du bucket dans le binding `MEDIA` de l’environnement dans `cloudflare.config.ts`, encode dans un répertoire temporaire, téléverse les fichiers un par un avec `cf r2 objects put`, chacun avec son type de contenu, puis insère la ligne `video` avec `cf d1 raw`. En cas d’échec, il supprime les objets téléversés avec `cf r2 objects delete`. `publish-video.ts` et `encode-videos.ts` partagent les étapes d’encodage de `scripts/video-pipeline.ts` ; la planification (rendus, arguments FFmpeg, storyboard, noms de fichiers) se trouve dans `src/modules/video/video.encoding.ts` et `video.files.ts`, que le Worker utilise aussi.
 
 ## Coût
 

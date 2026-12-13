@@ -111,9 +111,9 @@
     "total": "Domyślny stack",
     "rows": {
       "toolchain": "Narzędzia: formatter, linter uwzględniający typy, hooki Gita, komunikaty commitów, projekty Vitest i Playwright",
-      "worker": "Punkt wejścia Workera: przekierowania według języka, nagłówki bezpieczeństwa, przepisywanie HTML, prerendering i środowiska Wranglera",
+      "worker": "Punkt wejścia Workera: przekierowania według języka, nagłówki bezpieczeństwa, przepisywanie HTML, prerendering i konfiguracja Workera dla każdego trybu buildu",
       "database": "Cloudflare D1 z Drizzle, migracje i testowa baza danych z danymi początkowymi",
-      "deploy": "Skrypty wdrożeniowe, które sprawdzają bindingi, przygotowują sekrety, uruchamiają migracje i sprawdzają działającą stronę",
+      "deploy": "Skrypty wdrożeniowe, które przygotowują sekrety, uruchamiają migracje, wdrażają bez tworzenia zasobów i sprawdzają działającą stronę",
       "i18n": "Internacjonalizacja: routing według języka, formatery i kontrole, które zatrzymują CI przy brakującym lub błędnym tłumaczeniu",
       "translations": "Interfejs w każdym obsługiwanym języku",
       "interface": "Zestaw komponentów UI, powłoka aplikacji, motywy, szkielet ładowania dla każdej trasy i jedna tabela danych",

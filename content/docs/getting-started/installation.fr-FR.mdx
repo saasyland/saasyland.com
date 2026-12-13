@@ -38,7 +38,7 @@ La première commande affiche `.vite-hooks/_`. La seconde indique que le répart
 
 ## Sans scripts de cycle de vie
 
-Si vous installez avec `--ignore-scripts`, comme le fait la CI, exécutez ensuite `bun run typegen`. Cette commande lance `cf-typegen`, qui régénère `src/types/worker-configuration.d.ts` à partir de `wrangler.jsonc`, puis `generate:cn`. Elle n’installe pas les hooks Git : sur votre propre machine, gardez donc l’installation normale, car sans le répartiteur, Git committe sans lancer les contrôles du hook `pre-commit`.
+Si vous installez avec `--ignore-scripts`, comme le fait la CI, exécutez ensuite `bun run typegen`. Cette commande lance `cf workers types --mode development`, qui génère les types du Worker dans `.cloudflare/types/index.d.ts` à partir de `cloudflare.config.ts`, puis `generate:cn`. Elle n’installe pas les hooks Git : sur votre propre machine, gardez donc l’installation normale, car sans le répartiteur, Git committe sans lancer les contrôles du hook `pre-commit`.
 
 ## Compléments facultatifs
 

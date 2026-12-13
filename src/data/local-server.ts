@@ -8,6 +8,13 @@ export const TEST_SERVER_PORTS = {
   LAST: 3029,
 } as const
 
+export const LOCAL_STATE = {
+  DEVELOPMENT: ".cloudflare/state",
+  TEST: ".cloudflare/test-state",
+} as const
+
+export const LOCAL_STATE_VERSION = "v3"
+
 export const LOCAL_SERVER_ORIGIN = `http://${LOCAL_SERVER.HOST}:${String(LOCAL_SERVER.PORT)}`
 
 export const DEV_SERVER_ORIGIN = `http://localhost:${String(LOCAL_SERVER.PORT)}`

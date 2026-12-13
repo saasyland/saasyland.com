@@ -9,8 +9,8 @@ Ces pages mènent le dépôt de SaaSy Land, le code source de saasyland.com, d�
 
 ## Deux façons de la lancer en local
 
-- La **préversion de test isolée** construit l’application pour l’environnement `test` et ne demande aucun compte. Ses données se trouvent dans `.wrangler/test`, `.env.test` contient des identifiants factices, le seed crée des comptes de test, et les requêtes vers Resend et Polar ne quittent pas votre machine. Elle sert un build : pour voir une modification, reconstruisez-la.
-- Le **serveur de développement** se recharge à chaque modification et parle aux vrais fournisseurs : Resend envoie les e-mails, GitHub et Google gèrent la connexion, et le sandbox de Polar encaisse les paiements. Ses D1, KV et R2 restent dans `.wrangler/state` sur votre machine, il n’a donc pas besoin de compte Cloudflare.
+- La **préversion de test isolée** construit l’application pour l’environnement `test` et ne demande aucun compte. Ses données se trouvent dans `.cloudflare/test-state`, `.env.test` contient des identifiants factices, le seed crée des comptes de test, et les requêtes vers Resend et Polar ne quittent pas votre machine. Elle sert un build : pour voir une modification, reconstruisez-la.
+- Le **serveur de développement** se recharge à chaque modification et parle aux vrais fournisseurs : Resend envoie les e-mails, GitHub et Google gèrent la connexion, et le sandbox de Polar encaisse les paiements. Ses D1, KV et R2 restent dans `.cloudflare/state` sur votre machine, il n’a donc pas besoin de compte Cloudflare.
 
 Commencez par la préversion de test pour explorer l’application ou lancer les tests, et passez au serveur de développement dès que vous travaillez sur ce qui envoie des e-mails, connecte un utilisateur ou encaisse un paiement. [Débogage local](/docs/guides/local-debugging) compare les deux côte à côte.
 

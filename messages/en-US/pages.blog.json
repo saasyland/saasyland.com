@@ -111,9 +111,9 @@
     "total": "Default stack",
     "rows": {
       "toolchain": "Toolchain: formatter, type-aware lint, Git hooks, commit messages, Vitest projects and Playwright",
-      "worker": "Worker entry: locale redirects, security headers, HTML rewriting, prerendering and the Wrangler environments",
+      "worker": "Worker entry: locale redirects, security headers, HTML rewriting, prerendering and one Worker configuration per build mode",
       "database": "Cloudflare D1 with Drizzle, migrations, and a test database with its seed",
-      "deploy": "Deploy scripts that check bindings, prepare secrets, migrate and verify the live site",
+      "deploy": "Deploy scripts that prepare secrets, migrate, deploy without creating resources and verify the live site",
       "i18n": "Internationalization: locale routing, formatters and the checks that fail CI on a missing or broken translation",
       "translations": "The interface translated into every supported language",
       "interface": "UI kit, app shell, themes, a skeleton for every route and one data table",

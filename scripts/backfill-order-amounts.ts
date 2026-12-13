@@ -2,8 +2,7 @@ import { PolarRateLimitError } from "@polar-sh/sdk"
 import { createPolarCore, type models } from "@polar-sh/sdk/2026-10"
 import { createOrdersService } from "@polar-sh/sdk/2026-10/services/orders"
 import { and, asc, eq, isNull, or } from "drizzle-orm"
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises"
-import { join } from "node:path"
+import { readFile } from "node:fs/promises"
 import process from "node:process"
 import { setTimeout as sleep } from "node:timers/promises"
 import { parseEnv } from "node:util"
@@ -21,7 +20,6 @@ import { scriptArguments } from "./run-command.ts"
 
 const APPLY_FLAG = "--apply"
 const DEFAULT_RETRY_AFTER_SECONDS = 60
-const STATEMENTS_DIRECTORY = ".wrangler/tmp"
 const USAGE = `Usage: bun run orders:backfill-amounts:<local|preview|production> [${APPLY_FLAG}]`
 
 const environmentSchema = zod.enum(D1_ENVIRONMENTS)
@@ -41,14 +39,14 @@ const orders = createOrdersService(createPolarCore({ accessToken: settings.POLAR
 
 const lacksAmounts = or(isNull(order.subtotalAmount), isNull(order.netAmount), isNull(order.refundedTaxAmount))
 
-const execute = async (input: readonly ["--command" | "--file", string]): Promise<unknown[]> => {
-  const results = await executeD1({ environment, input })
+const execute = async (statements: readonly string[]): Promise<unknown[]> => {
+  const results = await executeD1({ environment, statements })
   return results.flat()
 }
 
 const pendingOrders = async (): Promise<string[]> => {
   const query = sqlBuilder.select({ id: order.id }).from(order).where(lacksAmounts).orderBy(asc(order.placedAt)).toSQL()
-  const rows = await execute(["--command", inline(query)])
+  const rows = await execute([inline(query)])
 
   return rows.map((row) => pendingSchema.parse(row).id)
 }
@@ -87,11 +85,7 @@ const amountsStatements = async (orderId: string): Promise<string[]> => {
 }
 
 const applyStatements = async (statements: readonly string[]): Promise<void> => {
-  const path = join(STATEMENTS_DIRECTORY, `backfill-order-amounts.${environment}.sql`)
-  await mkdir(STATEMENTS_DIRECTORY, { recursive: true })
-  await writeFile(path, statements.join("\n"))
-  await execute(["--file", path])
-  await rm(path)
+  await execute(statements)
 }
 
 const reportDryRun = (pending: readonly string[], statements: readonly string[]): void => {

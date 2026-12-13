@@ -4,6 +4,8 @@ import * as zod from "zod"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
+import { LOCAL_STATE } from "~/src/data/local-server"
+
 import { shouldPrerender } from "~/src/lib/prerender"
 
 import { ROUTES } from "~/src/routes"
@@ -82,14 +84,13 @@ describe("the Vite plugins", () => {
 
     expect(cloudflare).toHaveBeenLastCalledWith({
       inspectorPort: false,
-      persistState: { path: ".wrangler/test" },
+      persistState: { path: LOCAL_STATE.TEST },
       remoteBindings: false,
-      viteEnvironment: { name: "ssr" },
     })
   })
 
   it.each([ENVIRONMENT.DEVELOPMENT, ENVIRONMENT.PREVIEW, ENVIRONMENT.PRODUCTION])(
-    "keeps the state of %s in .wrangler/state and never connects a remote binding",
+    "keeps the state of %s in .cloudflare/state and never connects a remote binding",
     async (environment) => {
       vi.stubEnv("VITEST", "false")
 

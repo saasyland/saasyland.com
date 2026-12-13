@@ -6,7 +6,7 @@ metaDescription: "Dokumentationsdrift stoppen, wenn KI-Agenten Dokumentation sch
 excerpt: "Eine Zahl, die in eine Seite eingetippt wird, ist eine Kopie von etwas, das der Code weiß, und jede Kopie driftet. Wenn Agenten Dokumentation, Beiträge und Übersetzungen schreiben, driftet sie in jeder Sprache zugleich. Dieser Leitfaden ordnet jede Art von Aussage auf einer Website danach, wo ihre Wahrheit liegt, und zeigt den Build-Schritt, die Komponenten, die Prüfungen und die Status, die saasyland.com davon abhalten, etwas zu behaupten, was der Code nicht tut."
 author: piotr-borowiecki
 date: 2026-11-22
-updated: 2026-12-05
+updated: 2026-12-13
 image: /images/blog/documentation-drift-numbers-from-code.webp
 imageAlt: "Ein cyanfarbenes Quadrat speist über verzweigte Linien fünf Reihen weißer Quadrate: jede Zahl der Website aus einer einzigen Quelle."
 tags:
@@ -239,7 +239,7 @@ const quotedSourceProblems = ({ label, target }: Translation): string[] =>
 
 Jeder Codeblock mit Titel in diesem Artikel wird so geprüft, in allen <RepositoryFact name="languages" /> Sprachen, bei jedem Pull-Request. Wenn jemand eine der oben zitierten Dateien ändert, nennt `bun run check` diesen Beitrag und schlägt fehl, bis der Auszug aktualisiert ist.
 
-**Erzeuge Referenztabellen, oder vergleiche sie.** Eine Routen-Referenz, eine Seite mit Skripten und eine Tabelle der Umgebungsvariablen sind Listen, die der Code schon hat. Unsere Inhaltsprüfung schlägt fehl, wenn die Routen-Seite einer Routenkonstante den falschen Pfad gibt, wenn die Seite der Skripte ein Skript aus `package.json` auslässt oder eines aufführt, das es nicht gibt, und wenn die Tabellen der Umgebungsvariablen ein in `wrangler.jsonc` deklariertes Secret auslassen. Sie schlägt auch fehl, wenn eine Dokumentationsseite einen lokalen Host oder eine Subdomain nennt, die kein Build-Modus zulässt.
+**Erzeuge Referenztabellen, oder vergleiche sie.** Eine Routen-Referenz, eine Seite mit Skripten und eine Tabelle der Umgebungsvariablen sind Listen, die der Code schon hat. Unsere Inhaltsprüfung schlägt fehl, wenn die Routen-Seite einer Routenkonstante den falschen Pfad gibt und wenn die Seite der Skripte ein Skript aus `package.json` auslässt oder eines aufführt, das es nicht gibt, und die Tabellen der Umgebungsvariablen schreibt niemand von Hand: Die Dokumentation gibt jedes Secret, jede Variable und jedes Binding, das `cloudflare.config.ts` deklariert, mit `<RepositoryTable>` aus. Sie schlägt auch fehl, wenn eine Dokumentationsseite einen lokalen Host oder eine Subdomain nennt, die kein Build-Modus zulässt.
 
 **Halte Übersetzungen an die Struktur der englischen Seite.** Eine Übersetzung muss dieselben Inline-Code-Spans, dieselben Komponenten mit denselben Props, dieselben Links und dieselbe Zahl von Tabellenzeilen haben wie die englische Seite. Das ist die Prüfung, die übersetzten Befehlen und Pfaden endgültig ein Ende gemacht hat: Ein Übersetzer, Mensch oder Agent, kann jeden Satz umformulieren, aber kein einziges Zeichen zwischen Backticks ändern.
 

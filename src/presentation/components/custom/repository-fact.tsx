@@ -6,7 +6,15 @@ import { CLI_VARIABLE, CREDENTIALS_STORE, EXIT_CODE, TESTED_STACKS } from "@saas
 import { adminAc } from "better-auth/plugins/admin/access"
 import type { TranslationValues } from "use-intl"
 import { useFormatter, useTranslations } from "use-intl/react"
-import { cliApiTables, commitEmojis, coverageScope, moduleTables, seededAccounts, testViewports } from "virtual:repository-tables"
+import {
+  cliApiTables,
+  commitEmojis,
+  coverageScope,
+  moduleTables,
+  seededAccounts,
+  testViewports,
+  workerTables,
+} from "virtual:repository-tables"
 import type { FlowTables } from "virtual:repository-tables/flows"
 import type { GlossaryTables } from "virtual:repository-tables/glossary"
 
@@ -499,6 +507,8 @@ const TABLES = {
   skillSources: Object.entries(SKILL_SOURCES).map(([source, { group, packages }]) => [source, group, packages] as const),
   tierFeatures: LICENSE_TIERS.flatMap((tier) => tierFeatureRows(tier)),
   versionConnectors: I18N.SUPPORTED_LOCALES.map((locale) => [locale, VERSION_CONNECTORS[locale]] as const),
+  workerBindings: workerTables.bindings,
+  workerVariables: workerTables.variables,
 } satisfies Record<string, readonly Row[]>
 
 const flowRows =

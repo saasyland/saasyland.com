@@ -56,7 +56,7 @@ const GITHUB_TEST_STAR_COUNT = zod
   .regex(/^\d+$/u)
   .transform(Number)
   .default(GITHUB_DEFAULT_TEST_STAR_COUNT)
-  .parse(import.meta.env["VITE_GITHUB_TEST_STAR_COUNT"])
+  .parse(import.meta.env.VITE_GITHUB_TEST_STAR_COUNT)
 
 const refuse = (request: Request, status: number) => ({
   reason: `The test double does not serve ${request.method} ${request.url}`,

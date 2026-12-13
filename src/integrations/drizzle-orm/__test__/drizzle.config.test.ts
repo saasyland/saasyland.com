@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import drizzleConfig, { DRIZZLE_PROJECT, LOCAL_DATABASE_FILE_VARIABLE } from "~/src/integrations/drizzle-orm/drizzle.config"
 import * as schema from "~/src/integrations/drizzle-orm/drizzle.schemas"
 
-const LOCAL_FILE = ".wrangler/state/v3/d1/miniflare-D1DatabaseObject/local.sqlite"
+const LOCAL_FILE = ".cloudflare/state/v3/d1/miniflare-D1DatabaseObject/local.sqlite"
 
 afterEach(() => {
   vi.unstubAllEnvs()

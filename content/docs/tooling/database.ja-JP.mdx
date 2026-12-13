@@ -8,16 +8,16 @@ metaTitle: "データベース：D1、マイグレーション、シード"
 
 ## 3 つのデータベース [#three-databases]
 
-Wrangler の各環境はそれぞれ専用の D1 データベースを持ち、別の環境のデータに届くスクリプトやサーバーはありません。
+各モードはそれぞれ専用の D1 データベースを持ち、別の環境のデータに届くスクリプトやサーバーはありません。
 
-| 環境          | データベース                                       | 使用元                                             | データ                                     |
-| ------------- | -------------------------------------------------- | -------------------------------------------------- | ------------------------------------------ |
-| `development` | `.wrangler/state` 内のローカルの `saasyland_local` | `bun run dev` と `:local` のスクリプト             | 自分のデータ。`db:seed:local` が投入します |
-| `preview`     | リモートの `saasyland_com_preview`                 | `preview.saasyland.com` と `:preview` のスクリプト | Polar のサンドボックスでのテスト購入       |
-| `production`  | リモートの `saasyland_com_production`              | `saasyland.com` と `:production` のスクリプト      | 顧客                                       |
-| `test`        | `.wrangler/test` 内のローカルの `saasyland_test`   | Playwright、隔離されたプレビュー、`db:reset:test`  | `db:seed:test` が投入します                |
+| モード        | データベース                                             | 使用元                                             | データ                                     |
+| ------------- | -------------------------------------------------------- | -------------------------------------------------- | ------------------------------------------ |
+| `development` | `.cloudflare/state` 内のローカルの `saasyland_local`     | `bun run dev` と `:local` のスクリプト             | 自分のデータ。`db:seed:local` が投入します |
+| `preview`     | リモートの `saasyland_com_preview`                       | `preview.saasyland.com` と `:preview` のスクリプト | Polar のサンドボックスでのテスト購入       |
+| `production`  | リモートの `saasyland_com_production`                    | `saasyland.com` と `:production` のスクリプト      | 顧客                                       |
+| `test`        | `.cloudflare/test-state` 内のローカルの `saasyland_test` | Playwright、隔離されたプレビュー、`db:reset:test`  | `db:seed:test` が投入します                |
 
-`bun run dev` がリモートのデータベースを読み書きすることはありません。`wrangler.jsonc` の `development` 環境のすべてのバインディングは `remote: false` を持ち、Cloudflare Vite プラグインは `remoteBindings: false` で動作します（`vite.config.ts`）。さらに、開発用のバインディングがリモートになるか、`preview` または `production` とデータベース、名前空間、バケットを共有すると、`src/__test__/wrangler.test.ts` が失敗します。ほかのバインディングも同じ理由でローカルです。
+`bun run dev` がリモートのデータベースを読み書きすることはありません。`cloudflare.config.ts` の `development` モードのバインディングは、リモートのリソースに届きうる `dev` オプションをどれも持たず、Cloudflare Vite プラグインは `remoteBindings: false` で動作します（`vite.config.ts`）。さらに、`development` または `test` のバインディングがこのオプションを持つか、`preview` または `production` とデータベース、名前空間、バケットを共有すると、`src/__test__/cloudflare-config.test.ts` が失敗します。ほかのバインディングも同じ理由でローカルです。
 
 - `CACHE`（KV）が保持するのは、Worker が元のデータから書き直せるエントリーだけです。GitHub のスター数、GitHub App のトークン、そして Polar の価格スナップショットで、ローカルの名前空間にスナップショットがなければ Polar のサンドボックスから読み取ります。そのため、ローカルの名前空間は空の状態で始まり、すぐに動作します。
 - `MEDIA` と `BUNDLES`（R2）は、ローカルのバケット `saasyland-local` と `saasyland-bundles-local` です。そのファイル（動画、レッスンの資料、テンプレートバンドル）を指す行は D1 にあるため、ローカルのデータベースにリモートのバケットを組み合わせると、存在しない行に対してプレビューのファイルが見えてしまい、プレビューのバケットには孤立したファイルが残ります。
@@ -42,32 +42,34 @@ SQLite は `text(<length>)` のような列の型に含まれる長さを強制�
 
 ## コマンド
 
-| コマンド                                                            | データベース                           | 内容                                                                                                                                 |
-| ------------------------------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `bun run db:generate`                                               | なし                                   | スキーマの差分から新しいマイグレーションを作成（drizzle-kit）                                                                        |
-| `bun run db:migrate:local`                                          | ローカルの `development`               | まだ適用されていないマイグレーションを確認なしで適用。`dev` と `db:seed:local` が最初に実行します                                    |
-| `bun run db:migrations:local`                                       | ローカルの `development`               | まだ適用されていないマイグレーションを一覧表示。何も変更しません                                                                     |
-| `bun run db:reset:local`                                            | ローカルの `development`               | `.wrangler/state/v3/d1` を削除してから、すべてのマイグレーションを適用。空のデータベースになります                                   |
-| `bun run db:seed:local`                                             | ローカルの `development`               | `db:migrate:local` を実行してから、ローカルの管理者、カリキュラム、ライセンス、注文を投入。[ローカルのシード](#the-local-seed)を参照 |
-| `bun run db:studio:local`                                           | ローカルの `development`               | ローカルの SQLite ファイルに対する Drizzle Studio                                                                                    |
-| `bun run admin:grant:local`                                         | ローカルの `development`               | メールアドレスを確認済みのアカウントを管理者にする。[最初の管理者](#the-first-admin)を参照                                           |
-| `bun run db:migrate:test`                                           | `.wrangler/test` 内のローカルの `test` | マイグレーションを適用                                                                                                               |
-| `bun run db:seed:test`                                              | ローカルの `test`                      | テストアカウント、ライセンス、注文、ニュースレターの購読者、動画、チャプターとレッスンを持つコース、CLI のテンプレートバンドルを投入 |
-| `bun run db:reset:test`                                             | ローカルの `test`                      | `.wrangler/test` を削除してから、`db:migrate:test` と `db:seed:test` を実行                                                          |
-| `bun run db:migrate:preview`、`bun run db:migrate:production`       | リモート                               | マイグレーションを適用                                                                                                               |
-| `bun run db:migrations:preview`、`bun run db:migrations:production` | リモート                               | まだ適用されていないマイグレーションを一覧表示。何も変更しません                                                                     |
-| `bun run db:studio:preview`、`bun run db:studio:production`         | リモート                               | D1 HTTP API 経由の Drizzle Studio                                                                                                    |
-| `bun run db:introspect:preview`、`bun run db:introspect:production` | リモート                               | D1 HTTP API 経由の drizzle-kit のイントロスペクション                                                                                |
-| `bun run admin:grant:preview`、`bun run admin:grant:production`     | リモート                               | メールアドレスを確認済みのアカウントを管理者にする。[最初の管理者](#the-first-admin)を参照                                           |
-| `bun run courses:sync:preview`                                      | リモートの `preview`                   | 本番の公開済みコースをコピーします。[プレビューへのコースのコピー](#copying-the-courses-to-preview)を参照                            |
+| コマンド                                                            | データベース                                   | 内容                                                                                                                                 |
+| ------------------------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `bun run db:generate`                                               | なし                                           | スキーマの差分から新しいマイグレーションを作成（drizzle-kit）                                                                        |
+| `bun run db:migrate:local`                                          | ローカルの `development`                       | まだ適用されていないマイグレーションを確認なしで適用。`dev` と `db:seed:local` が最初に実行します                                    |
+| `bun run db:migrations:local`                                       | ローカルの `development`                       | まだ適用されていないマイグレーションを一覧表示。何も変更しません                                                                     |
+| `bun run db:reset:local`                                            | ローカルの `development`                       | `.cloudflare/state/v3/d1` を削除してから、すべてのマイグレーションを適用。空のデータベースになります                                 |
+| `bun run db:seed:local`                                             | ローカルの `development`                       | `db:migrate:local` を実行してから、ローカルの管理者、カリキュラム、ライセンス、注文を投入。[ローカルのシード](#the-local-seed)を参照 |
+| `bun run db:studio:local`                                           | ローカルの `development`                       | ローカルの SQLite ファイルに対する Drizzle Studio                                                                                    |
+| `bun run admin:grant:local`                                         | ローカルの `development`                       | メールアドレスを確認済みのアカウントを管理者にする。[最初の管理者](#the-first-admin)を参照                                           |
+| `bun run db:migrate:test`                                           | `.cloudflare/test-state` 内のローカルの `test` | マイグレーションを適用                                                                                                               |
+| `bun run db:seed:test`                                              | ローカルの `test`                              | テストアカウント、ライセンス、注文、ニュースレターの購読者、動画、チャプターとレッスンを持つコース、CLI のテンプレートバンドルを投入 |
+| `bun run db:reset:test`                                             | ローカルの `test`                              | `.cloudflare/test-state` を削除してから、`db:migrate:test` と `db:seed:test` を実行                                                  |
+| `bun run db:migrate:preview`、`bun run db:migrate:production`       | リモート                                       | マイグレーションを適用                                                                                                               |
+| `bun run db:migrations:preview`、`bun run db:migrations:production` | リモート                                       | まだ適用されていないマイグレーションを一覧表示。何も変更しません                                                                     |
+| `bun run db:studio:preview`、`bun run db:studio:production`         | リモート                                       | D1 HTTP API 経由の Drizzle Studio                                                                                                    |
+| `bun run db:introspect:preview`、`bun run db:introspect:production` | リモート                                       | D1 HTTP API 経由の drizzle-kit のイントロスペクション                                                                                |
+| `bun run admin:grant:preview`、`bun run admin:grant:production`     | リモート                                       | メールアドレスを確認済みのアカウントを管理者にする。[最初の管理者](#the-first-admin)を参照                                           |
+| `bun run courses:sync:preview`                                      | リモートの `preview`                           | 本番の公開済みコースをコピーします。[プレビューへのコースのコピー](#copying-the-courses-to-preview)を参照                            |
 
-`deploy:preview`、`deploy:production`、CI のデプロイは、`wrangler deploy` の前に `db:migrate:preview` または `db:migrate:production` を実行します。リモートのデータベースにシードを投入するデプロイはありません。
+`deploy:preview`、`deploy:production`、CI のデプロイは、`cf deploy` の前に `db:migrate:preview` または `db:migrate:production` を実行します。リモートのデータベースにシードを投入するデプロイはありません。
 
 ## Drizzle Studio
 
-`bun run db:studio:local` は `scripts/studio-local.ts` を実行します。Miniflare はローカルのデータベースを `.wrangler/state/v3/d1/miniflare-D1DatabaseObject/` 内の 1 つの SQLite ファイルとして保持し、そのファイル名は `wrangler.jsonc` のデータベース ID のハッシュから決まります。スクリプトは Miniflare と同じ方法でその名前を求め、ファイルがまだ存在しない場合はヒントを示して失敗し、`src/integrations/drizzle-orm/drizzle.local.config.ts` でそのファイルを対象に Drizzle Studio を開きます。この設定は `@libsql/client` を通じてファイルを読み込みます。Studio と開発サーバーは同時に実行できます。
+`bun run db:studio:local` は `scripts/studio-local.ts` を実行します。Miniflare はローカルのデータベースを `.cloudflare/state/v3/d1/miniflare-D1DatabaseObject/` 内の 1 つの SQLite ファイルとして保持し、そのファイル名は `cloudflare.config.ts` のデータベース ID のハッシュから決まります。スクリプトは Miniflare と同じ方法でその名前を求め、ファイルがまだ存在しない場合はヒントを示して失敗し、`src/integrations/drizzle-orm/drizzle.local.config.ts` でそのファイルを対象に Drizzle Studio を開きます。この設定は `@libsql/client` を通じてファイルを読み込みます。Studio と開発サーバーは同時に実行できます。`bun run dev` の実行中は、<RepositoryFact name="devServerOrigin" /> の `/cdn-cgi/local/explorer` にある Local Explorer でも、ローカルの D1 のテーブル、KV のエントリー、R2 のオブジェクトを確認できます。
 
-`bun run db:studio:preview` と `bun run db:studio:production` は、`src/integrations/drizzle-orm/drizzle.config.ts` を通じて、`.env.preview` または `.env.production` の `CLOUDFLARE_ACCOUNT_ID`、`CLOUDFLARE_DATABASE_ID`、`CLOUDFLARE_ACCESS_TOKEN` で D1 HTTP API を使います。そこでの編集はすべて、その環境の実データの編集になります。
+Wrangler が `.wrangler/state` に置いていたローカルデータは、1 つのコマンド `bun scripts/move-local-state.ts` で移せます。フォルダーを `.cloudflare/state` に移し、データベースファイルの名前を `cloudflare.config.ts` の ID に合わせて変えます。
+
+`bun run db:studio:preview` と `bun run db:studio:production` は、`src/integrations/drizzle-orm/drizzle.config.ts` の `D1_HTTP_VARIABLES` を通じて、`.env.preview` または `.env.production` の `CLOUDFLARE_ACCOUNT_ID`、`CLOUDFLARE_DATABASE_ID`、`CLOUDFLARE_ACCESS_TOKEN` で D1 HTTP API を使います。この 3 つのうち Worker が読むのは `CLOUDFLARE_ACCOUNT_ID` だけです。そこでの編集はすべて、その環境の実データの編集になります。
 
 ## ローカルのシード [#the-local-seed]
 
@@ -76,7 +78,7 @@ bun run db:seed:local
 bun run dev
 ```
 
-どちらのコマンドも、先にまだ適用されていないマイグレーションをローカルのデータベースに適用します。空のデータベースにするには、シードの前に `bun run db:reset:local` を実行します。`db:reset:local` の前に開発サーバーを停止してください。`db:seed:local`（`scripts/seed-local.ts`）は Wrangler の `getPlatformProxy` で `development` 環境のローカルバインディングを起動し、次のものを書き込みます。いつでも再実行でき、変更するのは差分だけです。
+どちらのコマンドも、先にまだ適用されていないマイグレーションをローカルのデータベースに適用します。空のデータベースにするには、シードの前に `bun run db:reset:local` を実行します。`db:reset:local` の前に開発サーバーを停止してください。`db:seed:local`（`scripts/seed-local.ts`）は、`cloudflare.config.ts` をもとに開発サーバーのローカルの状態の上で Miniflare を動かす `scripts/local-platform.ts` で、`development` モードの D1、KV、R2 のバインディングを起動し、次のものを書き込みます。いつでも再実行でき、変更するのは差分だけです。
 
 - メールアドレスを確認済みの管理者 <RepositoryFact name="localAdminEmail" />。パスワードは `.env.development` の `LOCAL_ADMIN_PASSWORD`、設定されていない場合は <RepositoryFact name="localAdminPassword" /> で、サインアップのルールを満たす必要があります。実行するたびにパスワードが設定し直されます。自分のマシンにだけ存在するパスワードを使い、本番のパスワードは決して使わないでください。シードが書き込むのはローカルのデータベースだけです。
 - `content/courses/saasy-land-courses.json` のカリキュラム。管理画面の **インポート** と同じコードである、`src/modules/course/course.transfer.ts` の `planCourseImport` と `applyCourseImport` でインポートします。レッスンにはまだ動画がないため、[収録中](/docs/features/courses#being-recorded)として表示されます。
@@ -96,11 +98,11 @@ bun run dev
 ### プレビューへのコースのコピー [#copying-the-courses-to-preview]
 
 ```sh
-bunx wrangler login
+vp exec cf auth login
 bun run courses:sync:preview
 ```
 
-`scripts/sync-courses.ts` は、`admin:grant:*` と同じく `wrangler d1 execute --remote` と共通の `scripts/d1-execute.ts` を通して D1 にアクセスします。本番には `SELECT` 文だけを送り、プレビューには 1 回の `--file` 実行で書き込みます。次のものを、ID とタイムスタンプを含めて行単位でコピーします。
+`scripts/sync-courses.ts` は、`admin:grant:*` と同じく `cf d1 raw` と共通の `scripts/d1-execute.ts` を通して D1 にアクセスします。`scripts/d1-execute.ts` は、モードのデータベース ID と文を `--batch` で `cf` に渡し、1 回分が `BATCH_MAX_BYTES` を超えないように分けて送ります。本番には `SELECT` 文だけを送り、プレビューには同じ `cf d1 raw --batch` で書き込みます。次のものを、ID とタイムスタンプを含めて行単位でコピーします。
 
 - 公開済みのすべてのコースと、その章、レッスン、レッスンのリンク添付ファイル。プレビューにすでにある行は ID で更新されるので、2 回目の実行では本番で変わっていないものは何も変わりません。
 
@@ -117,43 +119,43 @@ bun run courses:sync:preview
 マイグレーション `20261122143452_familiar_tusk.sql` は、`order` のコピーに割引と請求先の国を追加しました（[決済](/docs/features/payments#orders-and-subscriptions-in-d1)）。新しい Webhook がそれらを埋め、マイグレーションより前にコピーされた注文は、Polar が再び送るまで `discount_amount` が空のままです。そのような注文をすべてまとめて埋めるには、次を実行します。
 
 ```sh
-bunx wrangler login
+vp exec cf auth login
 bun run orders:backfill:preview
 bun run orders:backfill:production
 ```
 
-`scripts/backfill-order-terms.ts` は `.env.<environment>` から `POLAR_ACCESS_TOKEN` と `POLAR_SERVER` を読み取り、`wrangler d1 execute`（プレビューと本番ではリモート、`orders:backfill:local` ではローカル）で `discount_amount` が空の注文を一覧にし、`polar.orders.get` で 1 件ずつ Polar から読み取ります。Polar が 429 を返したときは、Polar が求めるだけ待ちます。すべての注文を 1 回の `--file` の実行で書き込み、各 `UPDATE` はその ID と空の `discount_amount` に限定されるので、その間に Webhook が埋めたコピーを上書きすることはなく、2 回目の実行では何も変わりません。コピーした注文の件数を表示し、Polar がもう返さない注文など、残っているものがある間はエラーで終了します。先にマイグレーションを適用してください。
+`scripts/backfill-order-terms.ts` は `.env.<environment>` から `POLAR_ACCESS_TOKEN` と `POLAR_SERVER` を読み取り、`cf d1 raw`（プレビューと本番ではリモート、`orders:backfill:local` では `--local` を付けてローカル）で `discount_amount` が空の注文を一覧にし、`polar.orders.get` で 1 件ずつ Polar から読み取ります。Polar が 429 を返したときは、Polar が求めるだけ待ちます。すべての注文を `cf d1 raw --batch` で書き込み、各 `UPDATE` はその ID と空の `discount_amount` に限定されるので、その間に Webhook が埋めたコピーを上書きすることはなく、2 回目の実行では何も変わりません。コピーした注文の件数を表示し、Polar がもう返さない注文など、残っているものがある間はエラーで終了します。先にマイグレーションを適用してください。
 
 ## 以前の注文の金額 [#amounts-of-older-orders]
 
 マイグレーション `20261126155255_lively_black_tarantula.sql` は、`order` のコピーに `subtotal_amount`、`net_amount`、`refunded_tax_amount` を追加しました。[アップグレードの価格](/docs/features/licences#upgrades)は、Polar に問い合わせる代わりにこれらを合計します。新しい Webhook がそれらを埋め、マイグレーションより前にコピーされた注文は、Polar が再び送るまでそれらが空のままです。それまでの間、アップグレードの価格はその注文を Polar から読み取ります。`bun run deploy:preview` または `bun run deploy:production` がマイグレーションを適用し、新しいコピーを埋める Worker をデプロイしたら、デプロイの手順として次を実行してそれらを埋めます。
 
 ```sh
-bunx wrangler login
+vp exec cf auth login
 bun run orders:backfill-amounts:production
 bun run orders:backfill-amounts:production --apply
 ```
 
-プレビューでは、同じ 2 つのコマンドを `preview` で実行します。`scripts/backfill-order-amounts.ts` は `.env.<environment>` から `POLAR_ACCESS_TOKEN` と `POLAR_SERVER` を読み取り、`wrangler d1 execute`（プレビューと本番ではリモート、`orders:backfill-amounts:local` ではローカル）で 3 つの金額のいずれかが欠けている注文を一覧にし、`polar.orders.get` で 1 件ずつ Polar から読み取ります。Polar が 429 を返したときは、Polar が求めるだけ待ちます。`--apply` を付けない場合は何も書き込みません。各注文の金額と、そのうち Polar が返した件数を表示し、Polar が返した件数が一覧の件数より少ないときはエラーで終了します。`--apply` を付けると、すべての注文を 1 回の `--file` の実行で書き込み、各 `UPDATE` はその ID と、まだ金額が欠けているコピーに限定されるので、その間に Webhook が埋めたコピーを上書きすることはなく、2 回目の実行では何も変わりません。そのあと、コピーした注文の件数を表示し、Polar がもう返さない注文など、残っているものがある間はエラーで終了します。
+プレビューでは、同じ 2 つのコマンドを `preview` で実行します。`scripts/backfill-order-amounts.ts` は `.env.<environment>` から `POLAR_ACCESS_TOKEN` と `POLAR_SERVER` を読み取り、`cf d1 raw`（プレビューと本番ではリモート、`orders:backfill-amounts:local` では `--local` を付けてローカル）で 3 つの金額のいずれかが欠けている注文を一覧にし、`polar.orders.get` で 1 件ずつ Polar から読み取ります。Polar が 429 を返したときは、Polar が求めるだけ待ちます。`--apply` を付けない場合は何も書き込みません。各注文の金額と、そのうち Polar が返した件数を表示し、Polar が返した件数が一覧の件数より少ないときはエラーで終了します。`--apply` を付けると、すべての注文を `cf d1 raw --batch` で書き込み、各 `UPDATE` はその ID と、まだ金額が欠けているコピーに限定されるので、その間に Webhook が埋めたコピーを上書きすることはなく、2 回目の実行では何も変わりません。そのあと、コピーした注文の件数を表示し、Polar がもう返さない注文など、残っているものがある間はエラーで終了します。
 
 ## 最初の管理者 [#the-first-admin]
 
 プレビューと本番で動くエンドポイント、変数、シードに、`admin` ロールを付与するものはありません。プレビューと本番では、最初の管理者をスクリプトで作成します。これが唯一の方法です。
 
 ```sh
-bunx wrangler login
+vp exec cf auth login
 bun run admin:grant:production you@example.com
 ```
 
 1. そのメールアドレスでサイトにサインアップし、確認メールのリンクを開きます。
-2. その環境の D1 データベースに書き込める Cloudflare アカウントで Wrangler にサインインします。
+2. その環境の D1 データベースに書き込める Cloudflare アカウントで、`vp exec cf auth login` を使ってサインインします。
 3. `bun run admin:grant:preview <email>` または `bun run admin:grant:production <email>` を実行します。
 
-`scripts/grant-admin.ts` は `wrangler d1 execute --remote` でアカウントを読み取って表示し、アカウントのないアドレス、メールアドレスが確認されていないアカウント、利用停止中のアカウントを拒否します。続いて、その 1 行の `role` を `admin` に設定し、アカウントをもう一度読み取って表示します。すでに管理者のアカウントはそのままにします。
+`scripts/grant-admin.ts` は `cf d1 raw` でアカウントを読み取って表示し、アカウントのないアドレス、メールアドレスが確認されていないアカウント、利用停止中のアカウントを拒否します。続いて、その 1 行の `role` を `admin` に設定し、アカウントをもう一度読み取って表示します。すでに管理者のアカウントはそのままにします。
 
 これが安全な理由は 3 つあります。
 
-- 実行できるのは、その Cloudflare アカウントの D1 データベースに書き込める人だけで、その人自身の `wrangler login` が必要です。そうした人はいずれにせよ Cloudflare のダッシュボードで任意の行を変更できるため、このスクリプトが新しい入り口を加えることはありません。
+- 実行できるのは、その Cloudflare アカウントの D1 データベースに書き込める人だけで、その人自身の `cf auth login` が必要です。そうした人はいずれにせよ Cloudflare のダッシュボードで任意の行を変更できるため、このスクリプトが新しい入り口を加えることはありません。
 - 変更するのは、メールアドレスの所有を証明した 1 つのアカウントの 1 つの列だけです。
 - アプリケーションはサーバー側でロールを強制します。`requireAdmin` が `/admin` を保護し、すべての管理用サーバー関数は `auth.middleware.ts` の `authorized(...)` で権限を確認します。[ロールと権限](/docs/guides/roles-and-permissions)を参照してください。
 

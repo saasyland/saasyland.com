@@ -6,7 +6,7 @@ metaDescription: "Vercel と Cloudflare Workers をフルスタックアプリ�
 excerpt: "どちらのプラットフォームも、今ではコードが待っている時間ではなく使った CPU に課金し、どちらも上限で支出を止められ、どちらもフルスタックアプリをうまく動かせます。それでも両者を分けているのは、何を計量するか、コードがユーザーとデータからどれだけ離れた場所で動くか、プラットフォームのどれだけをノートパソコンで動かせるか、そしてそれぞれが成長にどう対応するかです。それぞれの違いを、各社自身のページで確認し、2026年9月に Vercel から Cloudflare へ移行したサイトで計測して紹介します。"
 author: piotr-borowiecki
 date: 2026-11-21
-updated: 2026-12-12
+updated: 2026-12-13
 image: /images/blog/vercel-vs-cloudflare.webp
 imageAlt: "2 つの積み重ねが並んでいます。グレーの正方形を高く積んだものと、シアンと白の正方形を 1 つずつ置き、つながった正方形の小さな鎖を添えた低いものです。"
 tags:
@@ -512,14 +512,14 @@ Cloudflare はデフォルトでコードをあらゆるロケーションで実
 
 ### Cloudflare でゼロからアプリをデプロイするまで
 
-1. `npm create cloudflare@latest` で**プロジェクトのひな形を作ります**。このコマンドはコードの隣に `wrangler.jsonc` を書き出します。既存の Vite アプリなら、Cloudflare の Vite プラグインを追加します。
-2. 環境ごとに**リソースを作成します**。`wrangler d1 create`、`wrangler kv namespace create`、`wrangler r2 bucket create` です。
-3. 環境ごとに、D1 のマイグレーションのディレクトリとともに、`wrangler.jsonc` で**それらをバインディングとして宣言します**。
-4. `wrangler secret put` で**シークレットを設定し**、各環境に必要なものを `secrets.required` に列挙して、1 つでも欠けているとデプロイが失敗するようにします。
-5. **マイグレーションを適用し、`wrangler deploy` でデプロイします**。または、リポジトリを Workers Builds に接続します。
+1. Cloudflare の現行の CLI のコマンド `cf init` で**プロジェクトのひな形を作ります**。このコマンドはコードの隣に `cloudflare.config.ts` を書き出します。既存のプロジェクトで実行すると、Wrangler の設定の移行を提案したうえで、そのプロジェクトを Cloudflare 向けにセットアップします。
+2. 環境ごとに**リソースを作成します**。`cf d1 create`、`cf kv namespaces create`、`cf r2 buckets create` です。
+3. `cloudflare.config.ts` で**それらをバインディングとして宣言します**。このファイルは環境ごとに Worker の設定を 1 つ返します。
+4. `bindings.secret()` で各環境に必要な**シークレットを宣言し**、その値を `cf deploy --secrets-file` か `cf workers secrets update` でアップロードします。
+5. **`cf d1 migrations apply` でマイグレーションを適用し、`cf deploy` でデプロイします**。または、リポジトリを Workers Builds に接続します。
 6. **カスタムドメインを割り当てます。** これには「有効な Cloudflare のゾーン」が必要で、Cloudflare が「代わりに DNS レコードを作成し、必要な証明書を発行」します。
 
-手順は多くなりますが、どれも一度だけ下す判断です。どのリソースがあるか、どの環境がどれを使うか、それぞれにどのシークレットが必要か、です。下の移行のセクションでは、saasyland.com の実際の名前でコマンドを示しています。
+手順は多くなりますが、どれも一度だけ下す判断です。どのリソースがあるか、どの環境がどれを使うか、それぞれにどのシークレットが必要か、です。Cloudflare の従来の CLI である Wrangler でも、`wrangler.jsonc` を使って同じ手順を踏みます。下の移行のセクションでは、saasyland.com の実際の名前でコマンドを示しています。
 
 ### 運用開始後の作業
 
@@ -573,7 +573,7 @@ Wrangler は Worker をローカルの `workerd` プロセスで実行し、「W
 
 Cloudflare の [Vite プラグイン](https://developers.cloudflare.com/workers/vite-plugin/)は、同じことを Vite の開発サーバーの中で行います。Worker は「ローカルの workerd プロセスの中で動き」、そのプロセスは「デプロイされた Workers のランタイム API と動作にほぼ一致」し、プラグインは TanStack Start と React Router を公式にサポートしています。saasyland.com が開発で使っているのはこれです。
 
-saasyland.com はこれに依存しており、これがないと何が起きるかを経験しました。[#258](https://github.com/saasyland/saasyland.com/pull/258) までは、`development` 環境がプレビューの D1 データベースをリモートでバインドしていたため、ローカル開発がプレビューのデータに書き込み、開発用のデータベーススクリプトもすべてプレビューのデータベースに届いていました。現在は `development` と `test` が `.wrangler/` 配下のローカルの D1、KV、R2 をバインドし、`bun run dev` に Cloudflare へのログインは不要で、開発用のバインディングがリモートになったり、プレビューや本番とリソースを共有したりするとテストが失敗します。本番、プレビュー、開発、テストはそれぞれ専用のデータベースを持っており、[データベースのガイド](/docs/tooling/database)にその一覧があります。
+saasyland.com はこれに依存しており、これがないと何が起きるかを経験しました。[#258](https://github.com/saasyland/saasyland.com/pull/258) までは、`development` 環境がプレビューの D1 データベースをリモートでバインドしていたため、ローカル開発がプレビューのデータに書き込み、開発用のデータベーススクリプトもすべてプレビューのデータベースに届いていました。現在は `development` と `test` が `.cloudflare/` 配下のローカルの D1、KV、R2 をバインドし、`bun run dev` に Cloudflare へのログインは不要で、開発用のバインディングがリモートになったり、プレビューや本番とリソースを共有したりするとテストが失敗します。本番、プレビュー、開発、テストはそれぞれ専用のデータベースを持っており、[データベースのガイド](/docs/tooling/database)にその一覧があります。
 
 Vercel では、ローカル開発はフレームワークの開発サーバーを Node.js で実行するので本番環境とよく一致し、`vercel env pull` で環境の変数を取得できます。Vercel 自身の CLI のドキュメントは、`next dev` のようにフレームワークの開発コマンドが「必要な機能をすでにすべて提供している」場合は `vercel dev` を使わないよう勧めています。データベースはプロバイダーから提供されるので、ローカル開発には専用の開発用データベースかローカルの Postgres が必要です。
 
@@ -597,7 +597,7 @@ Cloudflare では、Next.js はアダプターを通じて動きます。Cloudfl
 
 ### デプロイの速さ
 
-プラットフォームだけが担う手順は、Cloudflare では短く済みます。2026年11月21日の saasyland.com の 3 回の本番デプロイ（[1](https://github.com/saasyland/saasyland.com/actions/runs/44914664854)、[2](https://github.com/saasyland/saasyland.com/actions/runs/44912243597)、[3](https://github.com/saasyland/saasyland.com/actions/runs/44901514997)）では、`wrangler deploy` に 29 秒、33 秒、31 秒、D1 のマイグレーションの適用に 1〜2 秒、GitHub Actions での Worker のビルドに 2 分から 3 分半かかりました。
+プラットフォームだけが担う手順は、Cloudflare では短く済みます。2026年11月21日の saasyland.com の 3 回の本番デプロイ（[1](https://github.com/saasyland/saasyland.com/actions/runs/44914664854)、[2](https://github.com/saasyland/saasyland.com/actions/runs/44912243597)、[3](https://github.com/saasyland/saasyland.com/actions/runs/44901514997)）では、Worker のデプロイに 29 秒、33 秒、31 秒、D1 のマイグレーションの適用に 1〜2 秒、GitHub Actions での Worker のビルドに 2 分から 3 分半かかりました。
 
 Vercel は自社のマシンでビルドします。新しい Pro チームではデフォルトで Elastic のビルドマシンが使われ、最大 30 vCPU で、デプロイあたり 45 分の上限があり、有料プランでは 1 CPU・分あたり $0.0035 から課金され、Pro では 1 日に最大 6,000 回デプロイできます。ステージングされたビルドの昇格やロールバックは、再ビルドなしでドメインを割り当て直します。同じアプリを Vercel で計測したことはないので、プッシュから本番までどちらが速いかについては何も主張しません。
 
@@ -605,7 +605,7 @@ Vercel は自社のマシンでビルドします。新しい Pro チームで�
 
 **Vercel では**、データベースは Marketplace のインテグレーションが追加する環境変数の中の接続文字列です。各変数は、チームが読める Config か、保存後は書き込み専用になる Secret のどちらかです。すべての変数の合計はデプロイあたり 64 KB までで、プレビューの変数は Git のブランチごとに変えられます。変更は新しいデプロイにしか適用されないので、再デプロイが必要です。
 
-**Cloudflare では**、リソースは `wrangler.jsonc` で宣言してコードの中で型が付くバインディングで、シークレットはそれとは別に管理されます。「シークレットの値は、定義した後は Wrangler でも Cloudflare のダッシュボードでも見えない」うえ、`wrangler secret put` は「Worker の新しいバージョンを作成し、すぐにデプロイ」します。ローカルでは、シークレットは `.dev.vars` か `.env` から読み込まれ、`secrets.required` によって、1 つでも欠けているとデプロイが失敗します。saasyland.com は独自のルールをもう 1 つ加えています。空のシークレットや `[UPDATE]` のようなプレースホルダーがあるとデプロイを拒否するというもので、かつてそれが本番に届いて Google ログインが動かなくなったからです（[#223](https://github.com/saasyland/saasyland.com/pull/223)）。
+**Cloudflare では**、リソースは Worker の設定で宣言してコードの中で型が付くバインディングで、シークレットはそれとは別に管理されます。「シークレットの値は、定義した後は Wrangler でも Cloudflare のダッシュボードでも見えない」うえ、`wrangler secret put` は「Worker の新しいバージョンを作成し、すぐにデプロイ」します。Wrangler では、ローカルのシークレットは `.dev.vars` か `.env` から読み込まれ、`secrets.required` によって、1 つでも欠けているとデプロイが失敗します。`cf` CLI では、`cloudflare.config.ts` が各シークレットを `bindings.secret()` で宣言し、Vite プラグインがそのローカルの値をビルドモードの `.env` ファイルから読み込みます。saasyland.com もこの方式です。saasyland.com は独自のルールをもう 1 つ加えています。空のシークレットや `[UPDATE]` のようなプレースホルダーがあるとデプロイを拒否するというもので、かつてそれが本番に届いて Google ログインが動かなくなったからです（[#223](https://github.com/saasyland/saasyland.com/pull/223)）。
 
 ### ログ、トレーシング、オブザーバビリティ
 
@@ -619,7 +619,7 @@ Vercel では、すでに使っているツールで Node.js をデバッグで�
 
 ### CLI と CI
 
-どちらの CLI もプラットフォーム全体をカバーしています。`vercel` はデプロイ、環境変数の取得、予算と Rolling Releases の管理、ドキュメントの検索を行い、`wrangler` はローカルのランタイムの実行、デプロイ、バージョンのアップロード、D1、KV、R2、シークレットの管理、ログの tail、ロールバックを行います。CI については、Vercel の Git インテグレーションがパイプラインなしですべてのプッシュをデプロイし、必要なら `vercel build` で自分の CI の中でビルドできます。Cloudflare には、有料プランで月 6,000 分のビルド時間を含み、それを超えると 1 分あたり $0.005 でタイムアウトが 20 分の Workers Builds があります。あるいは API トークンを使って任意の CI から `wrangler deploy` を実行でき、saasyland.com はチェックとブラウザーテストに合格した後、GitHub Actions からそうしています。
+どちらのプラットフォームの CLI も、プラットフォーム全体をカバーしています。`vercel` はデプロイ、環境変数の取得、予算と Rolling Releases の管理、ドキュメントの検索を行い、Cloudflare の現行の CLI である `cf` は開発サーバーの実行、デプロイ、バージョンのアップロード、D1、KV、R2、シークレットの管理、ログの tail を行い、従来の CLI である `wrangler` も同じことができます。CI については、Vercel の Git インテグレーションがパイプラインなしですべてのプッシュをデプロイし、必要なら `vercel build` で自分の CI の中でビルドできます。Cloudflare には、有料プランで月 6,000 分のビルド時間を含み、それを超えると 1 分あたり $0.005 でタイムアウトが 20 分の Workers Builds があります。あるいは API トークンを使って任意の CI から `cf deploy` を実行でき、saasyland.com はチェックとブラウザーテストに合格した後、GitHub Actions からそうしています。
 
 ### ドキュメント、エコシステム、ロックイン
 
@@ -657,15 +657,10 @@ D1 は Workers Paid で、データベースを 10 GB、クエリを 30 秒と�
 
 ### 本番環境のデバッグ
 
-バンドルされたコードのスタックトレースはソースマップなしでは読みにくく、ソースマップはアップロードを大きくします。saasyland.com は、Cloudflare の Vite プラグインがデフォルトでソースマップをアップロードするようになった後、これを無効にしました。[コミット 704bbef](https://github.com/saasyland/saasyland.com/commit/704bbef94) に記録されているとおり、約 3,300 のモジュールがあるため、ソースマップでアップロードが 2 倍になり、Cloudflare の API がそれを「multipart: message too large」として拒否したからです。この設定は今も無効のままです。
+バンドルされたコードのスタックトレースはソースマップなしでは読みにくく、ソースマップはアップロードを大きくします。saasyland.com は、Cloudflare の Vite プラグインがデフォルトでソースマップをアップロードするようになった後、これを無効にしました。[コミット 704bbef](https://github.com/saasyland/saasyland.com/commit/704bbef94) に記録されているとおり、約 3,300 のモジュールがあるため、ソースマップでアップロードが 2 倍になり、Cloudflare の API がそれを「multipart: message too large」として拒否したからです。ビルドは Worker 用のソースマップを書き出しません。
 
-```jsonc title="wrangler.jsonc"
-  "compatibility_date": "2026-12-01",
-  "keep_vars": true,
-  "upload_source_maps": false,
-  "observability": {
-    "enabled": true,
-  },
+```ts title="vite.config.ts"
+  environments: { ssr: { build: { sourcemap: false } } },
 ```
 
 ログは Paid で 7 日間保持され、Version URL は tail できず、`workerd` でのローカル実行は、エッジでアイソレートがどのように作成され、共有され、破棄されるかを再現しません。
@@ -731,7 +726,7 @@ D1 は Workers Paid で、データベースを 10 GB、クエリを 30 秒と�
 
 2026年9月まで、saasyland.com は Vercel 上の Next.js 16 アプリで、Postgres は Neon、Redis は Upstash にあり、`vercel deploy` でデプロイしていました。2026年9月6日、D1、KV、R2 を使う Cloudflare Workers 上の TanStack Start に[移行しました](https://github.com/saasyland/saasyland.com/commit/0b9a1b986)。私たちが Cloudflare を選んだ理由は 5 つあり、どれも現在のリポジトリで確認できます。
 
-1. **3 つではなく 1 つのプラットフォーム。** サイトのサーバーコード、データベース、キャッシュ、非公開のファイルストレージ、静的ファイルは 1 つの `wrangler.jsonc` に書かれたバインディングで、アカウントも、請求書も、デプロイの認証情報も 1 つずつです。移行前は、同じサイトに Vercel、Neon、Upstash のアカウントが必要で、それぞれがすべての環境で独自の認証情報を持っていました。
+1. **3 つではなく 1 つのプラットフォーム。** サイトのサーバーコード、データベース、キャッシュ、非公開のファイルストレージ、静的ファイルは 1 つの `cloudflare.config.ts` に書かれたバインディングで、アカウントも、請求書も、デプロイの認証情報も 1 つずつです。移行前は、同じサイトに Vercel、Neon、Upstash のアカウントが必要で、それぞれがすべての環境で独自の認証情報を持っていました。
 2. **世界中の小さな顧客層に販売するプロダクトにコストモデルが合っています。** このサイトは、<RepositoryFact name="languages" /> 言語のマーケティングページ、ドキュメント、ブログ、顧客ワークスペース、管理画面、ライセンス API、決済の Webhook を提供しています。静的ファイルの配信にはお金がかからず、リクエストは短く、デプロイする人がいてもシートの料金はかかりません。
 3. **バインディング。** ユーザー、セッション、ライセンス、コースは D1 の行で、キャッシュした応答は KV にあり、コースの動画と CLI のバンドルは R2 のオブジェクトです。どれも接続文字列、プール、ドライバーなしで `env` を通じて使え、開発とテストのためにすべてローカルでシミュレートされます。
 4. **エグレス料金がありません。** コースの動画と CLI のテンプレートバンドルは R2 から Worker を通じて配信されるので、顧客が視聴したりダウンロードしたりする量に応じて請求額が増えることはありません。
@@ -756,15 +751,15 @@ D1 は Workers Paid で、データベースを 10 GB、クエリを 30 秒と�
 移行する場合も一から始める場合も、Workers 上のフルスタックアプリに必要な手順は同じで、数もわずかです。saasyland.com の[プレビューをデプロイする](/docs/getting-started/deploy-preview)ガイドでは、実際の名前を使ってそれらを実行しています。
 
 1. 環境ごとに**リソースを作成します**。D1 データベース、KV 名前空間、必要な R2 バケットです。
-2. 環境ごとに、データベースのマイグレーションのディレクトリとともに、`wrangler.jsonc` で**それらをバインディングとして宣言します**。
-3. それを必要とするコードが公開される前に、`wrangler d1 migrations apply` で対象のデータベースに**マイグレーションを適用します**。
-4. 自分の CI から、または Workers Builds で、`wrangler deploy` を使って**デプロイします**。
+2. 環境ごとに、`cloudflare.config.ts` で**それらをバインディングとして宣言します**。
+3. それを必要とするコードが公開される前に、`cf d1 migrations apply` で対象のデータベースに**マイグレーションを適用します**。
+4. 自分の CI から、または Workers Builds で、`cf deploy` を使って**デプロイします**。
 
 ```sh
-bunx wrangler login
-bunx wrangler d1 create saasyland_com_preview
-bunx wrangler kv namespace create CACHE --env preview
-bunx wrangler r2 bucket create saasyland-preview
+vp exec cf auth login
+vp exec cf d1 create --name saasyland_com_preview
+vp exec cf kv namespaces create --title saasyland-preview-cache
+vp exec cf r2 buckets create --name saasyland-preview
 ```
 
 その後のこと、つまりどのデータをどこに置くか、ダウンタイムのないマイグレーション、各デプロイの前後に実行するチェックについては、[Workers で動く SaaS のガイド](/blog/saas-on-cloudflare-workers-d1-kv-r2)で説明しています。

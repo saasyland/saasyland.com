@@ -51,7 +51,7 @@ Excluir uma aula, um capítulo ou um curso, ou removê-los com uma importação,
 O Worker não consegue executar o FFmpeg, então a codificação acontece em uma máquina que consegue:
 
 1. Instale o FFmpeg, que inclui o `ffprobe`: `brew install ffmpeg` no macOS. Defina `FFMPEG` e `FFPROBE` para usar outros binários.
-2. Faça login na Cloudflare com `bunx wrangler login`. O script executa o Wrangler com esse login, como os scripts `db:migrate:*`, e não lê nenhum arquivo `.env`.
+2. Faça login na Cloudflare com `vp exec cf auth login`. O script executa o `cf` com esse login, como os scripts `db:migrate:*`, e não lê nenhum arquivo `.env`.
 3. Execute o codificador do ambiente em que os envios estão:
 
 ```bash
@@ -60,7 +60,7 @@ bun run video:encode:production
 
 `video:encode:preview`, `video:encode:development` e `video:encode:test` fazem o mesmo para o banco de dados e o bucket do preview e para o estado local de desenvolvimento e de teste. O editor da aula mostra o comando do ambiente em que está rodando.
 
-`scripts/encode-videos.ts` lista os envios `queued` e, para cada um, o marca como `encoding`, baixa a origem com `wrangler r2 object get`, a codifica como `video:publish` faz, envia os streams para `videos/<uploadId>/` e então, em uma única lista de instruções, registra o vídeo, o coloca na aula e exclui a linha do envio (`finishEncodingQueries` em `src/modules/video-upload/video-upload.encoder.ts`), antes de excluir a origem. O vídeo recebe o nome do arquivo. Um arquivo que o FFmpeg não consegue ler é marcado como `failed` com `unreadable`; qualquer outro erro, com `encoding`. Um envio que foi cancelado ou substituído enquanto era codificado fica como está, e os streams que o codificador enviou para ele são excluídos.
+`scripts/encode-videos.ts` lista os envios `queued` e, para cada um, o marca como `encoding`, baixa a origem com `cf r2 objects get`, a codifica como `video:publish` faz, envia os streams para `videos/<uploadId>/` e então, em uma única lista de instruções, registra o vídeo, o coloca na aula e exclui a linha do envio (`finishEncodingQueries` em `src/modules/video-upload/video-upload.encoder.ts`), antes de excluir a origem. O vídeo recebe o nome do arquivo. Um arquivo que o FFmpeg não consegue ler é marcado como `failed` com `unreadable`; qualquer outro erro, com `encoding`. Um envio que foi cancelado ou substituído enquanto era codificado fica como está, e os streams que o codificador enviou para ele são excluídos.
 
 A suíte de navegador não tem FFmpeg: o Worker de teste dela responde a `/__test/videos/encode` copiando os streams do vídeo de teste do seed para cada envio na fila e concluindo-o com o mesmo `finishEncodingQueries`.
 
@@ -99,7 +99,7 @@ bun run video:publish:production lesson-01.mp4 --title "Lesson 01" --poster cove
 
 `--poster` e `--captions` são opcionais. Use `video:publish:preview` para o ambiente de preview. Depois, escolha o vídeo em **Usar um vídeo existente** na aula.
 
-`scripts/publish-video.ts` lê o nome do bucket do binding `MEDIA` do ambiente em `wrangler.jsonc`, codifica em um diretório temporário, envia os arquivos com `wrangler r2 bulk put --remote`, agrupados por tipo de conteúdo, e insere a linha de `video` com `wrangler d1 execute DB --env <environment> --remote`. Se isso falhar, ele apaga os objetos enviados com `wrangler r2 object delete`. `publish-video.ts` e `encode-videos.ts` compartilham as etapas de codificação em `scripts/video-pipeline.ts`; o planejamento (variantes, argumentos do FFmpeg, storyboard, nomes de arquivo) fica em `src/modules/video/video.encoding.ts` e `video.files.ts`, que o Worker também usa.
+`scripts/publish-video.ts` lê o nome do bucket do binding `MEDIA` do ambiente em `cloudflare.config.ts`, codifica em um diretório temporário, envia os arquivos um a um com `cf r2 objects put`, cada um com seu tipo de conteúdo, e insere a linha de `video` com `cf d1 raw`. Se isso falhar, ele apaga os objetos enviados com `cf r2 objects delete`. `publish-video.ts` e `encode-videos.ts` compartilham as etapas de codificação em `scripts/video-pipeline.ts`; o planejamento (variantes, argumentos do FFmpeg, storyboard, nomes de arquivo) fica em `src/modules/video/video.encoding.ts` e `video.files.ts`, que o Worker também usa.
 
 ## Custo
 

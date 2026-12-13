@@ -6,7 +6,7 @@ metaDescription: "Bariery ochronne dla agentów AI: co należy do CI, a co do AG
 excerpt: "Reguła, której agent nie może złamać, jest lepsza od reguły, którą mu tylko przekazano. Ten przewodnik pokazuje, które reguły należą do kontroli, a które do instrukcji, jak zamienić regułę stylu w kontrolę, które ścieżki potrzebują drugiego klucza w rękach człowieka, jak zdefiniować ukończenie jako kody wyjścia, ile to kosztuje i czego nadal nie wyłapuje. Wszystko na przykładzie kontroli, incydentów i liczb z CI serwisu saasyland.com."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-10
+updated: 2026-12-13
 image: /images/blog/ai-coding-agent-guardrails.webp
 imageAlt: "Szare kwadraty przechodzą przez turkusową bramę między dwiema barierami i wychodzą z niej białe, a jeden przekreślony kwadrat zatrzymuje się przed bramą."
 tags:
@@ -331,7 +331,7 @@ Niektóre zmiany są błędne w sposób, który przechodzi wszystkie testy, bo a
 | Pieniądze                         | Błędna obsługa webhooka jest poprawna, dopóki nie przyjdzie ponowienie, zwrot albo chargeback           | `src/modules/license/license.webhooks.ts`, `src/modules/license/use-cases/`, `src/integrations/polar/`, `src/integrations/affonso/` |
 | Tożsamość i uprawnienia           | Działające logowanie nie dowodzi niczego o wygasaniu, unieważnianiu ani rolach                          | `src/integrations/better-auth/` wraz z uprawnieniami w `auth.access.ts` oraz `src/modules/lesson/lesson.access.ts`                  |
 | Kontrakty, od których zależą inni | Oprogramowanie, którego nie wdrażasz, psuje się, gdy one się zmieniają                                  | `src/modules/license/license.api.ts` i `src/routes/api/cli.v1.*`, API licencji CLI                                                  |
-| Sekrety i konfiguracja wdrożenia  | Zapisanie sekretu w logach albo wysłanie go dalej działa bez zarzutu                                    | `wrangler.jsonc`, `.env*` i wszystko, co czyta sekret                                                                               |
+| Sekrety i konfiguracja wdrożenia  | Zapisanie sekretu w logach albo wysłanie go dalej działa bez zarzutu                                    | `cloudflare.config.ts`, `.env*` i wszystko, co czyta sekret                                                                         |
 | Same bariery                      | Agent, który może edytować kontrolę, może ją przejść                                                    | `.github/workflows/`                                                                                                                |
 
 Nasz `AGENTS.md` podaje tę listę i każdemu wpisowi daje uzasadnienie, co pomaga agentowi i kolejnemu czytelnikowi:

@@ -4,7 +4,7 @@ import * as zod from "zod"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
-export const DATABASE_BINDING = "DB"
+import { databaseId, localStateArguments } from "./cloudflare-config.ts"
 
 export const D1_ENVIRONMENTS = [ENVIRONMENT.DEVELOPMENT, ENVIRONMENT.TEST, ENVIRONMENT.PREVIEW, ENVIRONMENT.PRODUCTION] as const
 
@@ -12,44 +12,17 @@ export type D1Environment = (typeof D1_ENVIRONMENTS)[number]
 
 export const sqlBuilder = drizzle(() => Promise.resolve({ rows: [] }))
 
-const LOCAL_TEST_STATE_DIRECTORY = ".wrangler/test"
+export const BATCH_MAX_BYTES = 262_144
+
+const LAST = -1
 const PARAMETER = "?"
 const SQL_NULL = "NULL"
-const JSON_START = /^[[{]/mu
-const NO_OUTPUT = "{}"
-const NOT_FOUND = -1
 
 const sqlParameterSchema = zod.union([zod.string(), zod.number(), zod.null()])
-const statementResultSchema = zod.object({ results: zod.array(zod.unknown()) })
-const outputSchema = zod.array(statementResultSchema).min(1)
-const noteSchema = zod.object({ text: zod.string() })
-const failureSchema = zod.object({ error: zod.object({ notes: zod.array(noteSchema).default([]), text: zod.string() }) })
-
-const jsonOf = (output: string): unknown => {
-  const start = output.search(JSON_START)
-  return JSON.parse(start === NOT_FOUND ? NO_OUTPUT : output.slice(start))
-}
-
-const reasonOf = (output: string): string => {
-  const failure = failureSchema.safeParse(jsonOf(output))
-  if (!failure.success) {
-    return ""
-  }
-
-  return [failure.data.error.text, ...failure.data.error.notes.map(({ text }) => text)].join(" ")
-}
-
-export const storageLocation = (environment: D1Environment): string[] => {
-  if (environment === ENVIRONMENT.DEVELOPMENT) {
-    return ["--local"]
-  }
-
-  if (environment === ENVIRONMENT.TEST) {
-    return ["--local", "--persist-to", LOCAL_TEST_STATE_DIRECTORY]
-  }
-
-  return ["--remote"]
-}
+const rowSchema = zod.array(zod.unknown())
+const resultSchema = zod.object({ columns: zod.array(zod.string()), rows: zod.array(rowSchema) })
+const statementResultSchema = zod.object({ results: resultSchema })
+const outputSchema = zod.array(statementResultSchema)
 
 export const sqlLiteral = (value: unknown): string => {
   const parameter = sqlParameterSchema.parse(value)
@@ -65,36 +38,46 @@ export const inline = ({ params, sql }: { params: unknown[]; sql: string }): str
   return sql.replaceAll(PARAMETER, () => sqlLiteral(pending.shift()))
 }
 
-export const executeD1 = async ({
-  environment,
-  input,
-}: {
-  readonly environment: D1Environment
-  readonly input: readonly ["--command" | "--file", string]
-}): Promise<unknown[][]> => {
+const batchJson = (statements: readonly string[]): string => JSON.stringify(statements.map((sql) => ({ sql })))
+
+export const batchesOf = (statements: readonly string[]): string[][] => {
+  const batches: string[][] = []
+  for (const statement of statements) {
+    const current = batches.at(LAST)
+    if (current === undefined || Buffer.byteLength(batchJson([...current, statement])) > BATCH_MAX_BYTES) {
+      batches.push([statement])
+    } else {
+      current.push(statement)
+    }
+  }
+
+  return batches
+}
+
+export const rowsOf = ({ columns, rows }: zod.infer<typeof resultSchema>): Record<string, unknown>[] =>
+  rows.map((row) => Object.fromEntries(columns.map((column, index) => [column, row[index]])))
+
+const executeBatch = async (environment: D1Environment, statements: readonly string[]): Promise<Record<string, unknown>[][]> => {
   const child = spawn(
-    [
-      "vp",
-      "exec",
-      "wrangler",
-      "d1",
-      "execute",
-      DATABASE_BINDING,
-      "--env",
-      environment,
-      ...storageLocation(environment),
-      "--json",
-      "--yes",
-      ...input,
-    ],
+    ["vp", "exec", "cf", "d1", "raw", databaseId(environment), "--batch", batchJson(statements), ...localStateArguments(environment)],
     { stderr: "inherit", stdin: "inherit", stdout: "pipe" },
   )
   const [output, exitCode] = await Promise.all([new Response(child.stdout).text(), child.exited])
   if (exitCode !== 0) {
-    throw new Error(
-      `wrangler d1 execute failed on the ${environment} database: ${reasonOf(output)} Run wrangler login with an account that can write to it.`,
-    )
+    throw new Error(`cf d1 raw failed on the ${environment} database. Run cf auth login with an account that can write to it.`)
   }
 
-  return outputSchema.parse(jsonOf(output)).map(({ results }) => results)
+  return outputSchema.parse(JSON.parse(output)).map(({ results }) => rowsOf(results))
 }
+
+export const executeD1 = ({
+  environment,
+  statements,
+}: {
+  readonly environment: D1Environment
+  readonly statements: readonly string[]
+}): Promise<Record<string, unknown>[][]> =>
+  batchesOf(statements).reduce<Promise<Record<string, unknown>[][]>>(
+    (previous, batch) => previous.then(async (results) => [...results, ...(await executeBatch(environment, batch))]),
+    Promise.resolve([]),
+  )

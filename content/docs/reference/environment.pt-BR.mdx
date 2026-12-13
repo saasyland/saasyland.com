@@ -1,62 +1,53 @@
 ---
 title: "Arquivos e variáveis de ambiente"
-description: "Arquivos de ambiente, secrets e bindings do Cloudflare para cada ambiente do Wrangler."
+description: "Arquivos de ambiente, secrets e bindings do Cloudflare para cada modo do cloudflare.config.ts."
 ---
 
 ## Arquivos de ambiente
 
 | Arquivo            | Versionado | Usado por                                                                                                                                            |
 | ------------------ | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.env.example`     | Sim        | Lista todos os secrets que os ambientes implantados exigem, com valor vazio                                                                          |
+| `.env.example`     | Sim        | Lista todos os secrets que `development`, `preview` e `production` declaram e os valores HTTP do D1 do Drizzle Kit, com valor vazio                  |
 | `.env.development` | Não        | `bun run dev`, `polar:verify:development`, `db:seed:local` (`LOCAL_ADMIN_PASSWORD`)                                                                  |
 | `.env.preview`     | Não        | `deploy:preview` (os secrets declarados), `auth:verify:preview`, `polar:verify:preview`, `db:studio:preview`, `db:introspect:preview`                |
 | `.env.production`  | Não        | `deploy:production` (os secrets declarados), `auth:verify:production`, `polar:verify:production`, `db:studio:production`, `db:introspect:production` |
-| `.env.test`        | Sim        | O Vitest e o ambiente Wrangler `test`; apenas valores fictícios                                                                                      |
+| `.env.test`        | Sim        | O Vitest e o modo `test`; apenas valores fictícios                                                                                                   |
+
+O servidor de desenvolvimento e o `start:test` leem os secrets que o seu modo declara de `.env`, `.env.local`, `.env.<mode>` e `.env.<mode>.local`. Os scripts de deploy leem apenas `.env.preview` ou `.env.production`.
 
 ## Variáveis
 
-| Variável                      | Usada por                                                                                                                                                                                                                                  |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `AUTH_SECRET`                 | Assinatura, criptografia e tokens de verificação de e-mail do Better Auth                                                                                                                                                                  |
-| `AUTH_GITHUB_CLIENT_ID`       | OAuth do GitHub; também autentica a requisição da contagem de estrelas do GitHub                                                                                                                                                           |
-| `AUTH_GITHUB_CLIENT_SECRET`   | OAuth do GitHub; também autentica a requisição da contagem de estrelas do GitHub                                                                                                                                                           |
-| `AUTH_GOOGLE_CLIENT_ID`       | OAuth do Google                                                                                                                                                                                                                            |
-| `AUTH_GOOGLE_CLIENT_SECRET`   | OAuth do Google                                                                                                                                                                                                                            |
-| `RESEND_API_KEY`              | O cliente do Resend                                                                                                                                                                                                                        |
-| `RESEND_EMAIL_FROM`           | O remetente padrão de `sendEmail`                                                                                                                                                                                                          |
-| `POLAR_ACCESS_TOKEN`          | O cliente do SDK da Polar                                                                                                                                                                                                                  |
-| `POLAR_SERVER`                | `sandbox` para desenvolvimento e preview, `production` para produção                                                                                                                                                                       |
-| `POLAR_WEBHOOK_SECRET`        | Verificação da assinatura dos webhooks da Polar                                                                                                                                                                                            |
-| `POLAR_ORGANIZATION_ID`       | Delimita à organização as chamadas à Polar: a ativação e a desativação de chaves de licença (a API de licenças da CLI e `/app/license`), a listagem de pedidos para o preço de um upgrade e as listagens de `polar:verify`                 |
-| `POLAR_PRODUCT_ID_CORE`       | Produto de checkout do plano Core                                                                                                                                                                                                          |
-| `POLAR_PRODUCT_ID_COMPLETE`   | Produto de checkout do plano Complete                                                                                                                                                                                                      |
-| `POLAR_PRODUCT_ID_AGENCY`     | Produto de checkout do plano Agency                                                                                                                                                                                                        |
-| `CLOUDFLARE_ACCOUNT_ID`       | O driver HTTP do D1 usado pelo Drizzle Kit e a conta cujo Analytics Engine a tela de Analytics do painel administrativo consulta                                                                                                           |
-| `CLOUDFLARE_DATABASE_ID`      | O driver HTTP do D1 usado pelo Drizzle Kit                                                                                                                                                                                                 |
-| `CLOUDFLARE_ACCESS_TOKEN`     | O driver HTTP do D1 usado pelo Drizzle Kit                                                                                                                                                                                                 |
-| `CLOUDFLARE_ANALYTICS_TOKEN`  | Token de API opcional com Account Analytics Read, com o qual a tela de Analytics consulta o Analytics Engine ([Análise de dados](/docs/features/analytics#setting-it-up))                                                                  |
-| `GITHUB_APP_ID`               | ID opcional do GitHub App para o editor do blog; o Worker `test` o exige                                                                                                                                                                   |
-| `GITHUB_APP_INSTALLATION_ID`  | ID opcional da instalação do GitHub App no repositório; o Worker `test` o exige                                                                                                                                                            |
-| `GITHUB_APP_PRIVATE_KEY`      | Chave privada PKCS #8 opcional do GitHub App, com ou sem o envoltório PEM; o Worker `test` a exige                                                                                                                                         |
-| `AFFONSO_PROGRAM_ID`          | ID público opcional do programa no Affonso de que o rastreamento de indicações de afiliados precisa enquanto o programa está aberto                                                                                                        |
-| `LOCAL_ADMIN_PASSWORD`        | Senha opcional do administrador local que `bun run db:seed:local` cria; nunca é um secret do Worker                                                                                                                                        |
-| `FFMPEG`, `FFPROBE`           | Binários opcionais do FFmpeg e do ffprobe para `scripts/publish-video.ts`; por padrão, `ffmpeg` e `ffprobe`                                                                                                                                |
-| `VITE_GITHUB_TEST_STAR_COUNT` | Número de estrelas opcional que o dublê do GitHub do Worker `test` devolve no lugar do seu número fixo, lido quando o `build:test` compila; defina-o com o número de estrelas do repositório no GitHub antes de gravar as mídias do README |
+O `cloudflare.config.ts` declara os secrets do Worker com `bindings.secret()` e as suas variáveis simples com `bindings.text()`, em cada modo que os tem:
 
-Cada ambiente em `wrangler.jsonc` lista os secrets de que precisa em `secrets.required`; o ambiente `test` omite `CLOUDFLARE_DATABASE_ID` e `CLOUDFLARE_ACCESS_TOKEN` e exige `CLOUDFLARE_ANALYTICS_TOKEN`, com valores fictícios em `.env.test`. `development`, `preview` e `production` não exigem `CLOUDFLARE_ANALYTICS_TOKEN`, então um deploy nunca fica esperando por ele; o token é adicionado com `wrangler secret put`. `AFFONSO_PROGRAM_ID` não é um secret: ele aparece na tag de script da página, então é uma variável do Worker em `vars`, definida apenas para o ambiente que recebe pagamentos reais. `production` define o ID de programa do SaaSy Land, e `test`, um ID fictício para os testes no navegador. O rastreamento só funciona quando o Worker tem o ID e o programa está aberto: hoje `AFFILIATE_PROGRAM` vale <RepositoryFact name="affiliateProgram" /> ([Abrir o programa](/docs/features/affiliates#opening-the-programme)). `FFMPEG` e `FFPROBE` são variáveis de shell opcionais para `scripts/publish-video.ts`, e não secrets do Worker. O código do Worker as lê de `env` em `cloudflare:workers`, com os tipos definidos em `src/types/worker-configuration.d.ts`, que `bun run cf-typegen` gera a partir de `wrangler.jsonc`, e nos arquivos de cada funcionalidade em `src/types`. A única variável `VITE_` é a opcional `VITE_GITHUB_TEST_STAR_COUNT` do build `test` (acima); a URL pública e o domínio são constantes em `src/presentation/branding`.
+<RepositoryTable columns={["Variável", "Tipo", "Modos"]} name="workerVariables" />
+
+- `AUTH_SECRET` serve ao Better Auth para assinatura, criptografia e tokens de verificação de e-mail. Os pares `AUTH_GITHUB_` e `AUTH_GOOGLE_` são o OAuth do GitHub e do Google, e o par do GitHub também autentica a requisição do número de estrelas do GitHub.
+- `RESEND_API_KEY` é a chave do cliente do Resend, e `RESEND_EMAIL_FROM`, o remetente padrão de `sendEmail`.
+- `POLAR_ACCESS_TOKEN` é a chave do cliente do SDK da Polar, `POLAR_SERVER` vale `sandbox` para desenvolvimento e preview e `production` para produção, e `POLAR_WEBHOOK_SECRET` verifica as assinaturas dos webhooks da Polar. `POLAR_ORGANIZATION_ID` restringe à organização as chamadas à Polar: a ativação e desativação de chaves de licença (a API de licenças da CLI e `/app/license`), a listagem de pedidos para o preço de um upgrade e as listagens de `polar:verify`. Os três valores `POLAR_PRODUCT_ID_` são os produtos de checkout dos planos Core, Complete e Agency.
+- `CLOUDFLARE_ACCOUNT_ID` é a conta cujo Analytics Engine a tela de analytics do painel de administração consulta com `CLOUDFLARE_ANALYTICS_TOKEN`, um token de API com Account Analytics Read ([Analytics](/docs/features/analytics#setting-it-up)).
+- As três chaves `GITHUB_APP_` são o ID do GitHub App para o editor do blog, o ID da sua instalação no repositório e a sua chave privada PKCS #8, com ou sem o envelope PEM.
+- `AFFONSO_PROGRAM_ID` é o ID público do programa da Affonso de que o rastreamento de indicações de afiliados precisa enquanto o programa está aberto.
+
+`development`, `preview` e `production` declaram os mesmos secrets. Só `test` declara também `CLOUDFLARE_ANALYTICS_TOKEN` e as chaves `GITHUB_APP_`, com valores fictícios em `.env.test`, então um deploy nunca fica esperando por eles; um Worker implantado os recebe com `vp exec cf workers secrets update`, e os deploys seguintes os mantêm. `AFFONSO_PROGRAM_ID` não é um secret: ele aparece na tag de script da página, então é uma variável simples, definida apenas no modo que recebe pagamentos reais. `production` define o ID de programa do SaaSy Land, e `test`, um ID fictício para os testes no navegador. O rastreamento só funciona quando o Worker tem o ID e o programa está aberto: hoje `AFFILIATE_PROGRAM` vale <RepositoryFact name="affiliateProgram" /> ([Abrir o programa](/docs/features/affiliates#opening-the-programme)). O código do Worker os lê de `env` em `cloudflare:workers`. O tipo dele, `Env`, é inferido do `cloudflare.config.ts` em `.cloudflare/types/index.d.ts` pelo `bun run typegen` e por todo `vp dev` e `vp build`, e um valor que só alguns modos declaram é opcional nele.
+
+Outras variáveis são lidas fora do Worker:
+
+| Variável                                            | Usada por                                                                                                                                                                                                                                  |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `CLOUDFLARE_DATABASE_ID`, `CLOUDFLARE_ACCESS_TOKEN` | O driver HTTP do D1 do Drizzle Kit, junto com `CLOUDFLARE_ACCOUNT_ID`, a partir de `.env.preview` ou `.env.production` para `db:studio:*` e `db:introspect:*`; nunca são secrets do Worker                                                 |
+| `LOCAL_ADMIN_PASSWORD`                              | Senha opcional do administrador local que `bun run db:seed:local` cria; nunca é um secret do Worker                                                                                                                                        |
+| `FFMPEG`, `FFPROBE`                                 | Binários opcionais do FFmpeg e do ffprobe para `scripts/publish-video.ts`; por padrão, `ffmpeg` e `ffprobe`                                                                                                                                |
+| `VITE_GITHUB_TEST_STAR_COUNT`                       | Número de estrelas opcional que o dublê do GitHub do Worker `test` devolve no lugar do seu número fixo, lido quando o `build:test` compila; defina-o com o número de estrelas do repositório no GitHub antes de gravar as mídias do README |
+
+`VITE_GITHUB_TEST_STAR_COUNT` é a única variável `VITE_`, declarada em `vite-env.d.ts` na raiz do repositório; a URL pública e o domínio são constantes em `src/presentation/branding`.
 
 ## Bindings
 
-| Binding     | Tipo             | `development`                   | `preview`              | `production`           | `test`                         |
-| ----------- | ---------------- | ------------------------------- | ---------------------- | ---------------------- | ------------------------------ |
-| `DB`        | D1               | `saasyland_local` local         | Preview                | Produção               | `saasyland_test` local         |
-| `CACHE`     | KV               | Local                           | Preview                | Produção               | Local                          |
-| `MEDIA`     | R2               | `saasyland-local` local         | Preview                | Produção               | `saasyland-test` local         |
-| `BUNDLES`   | R2               | `saasyland-bundles-local` local | Preview                | Produção               | `saasyland-bundles-test` local |
-| `ASSETS`    | Assets estáticos | Sim                             | Sim                    | Sim                    | Sim                            |
-| `ANALYTICS` | Analytics Engine | Local, gravações descartadas    | `saasyland_page_views` | `saasyland_page_views` | Local, gravações descartadas   |
+Cada modo vincula o D1 como `DB`, o KV como `CACHE` e o R2 como `MEDIA` e `BUNDLES`, a estes IDs de banco de dados, IDs de namespace e nomes de bucket:
 
-Os scripts de deploy de preview e de produção executam primeiro `scripts/verify-bindings.ts`, que falha enquanto um ambiente não tiver um binding ou ainda tiver IDs provisórios de D1 ou KV, e quando a produção compartilha um recurso com o preview. Os buckets do R2 são vinculados pelo nome, o `bucket_name` de cada entrada em `r2_buckets` de um ambiente no `wrangler.jsonc`, e precisam existir antes de um deploy; os buckets de `development` e de `test` são locais e não precisam de configuração.
+<RepositoryTable columns={["Binding", "development", "test", "preview", "production"]} name="workerBindings" />
+
+Cada modo vincula também `ASSETS` aos arquivos estáticos do build e `ANALYTICS` a um dataset do Analytics Engine, que descarta as suas gravações em `development` e em `test`. `src/__test__/cloudflare-config.test.ts`, que faz parte de toda execução de testes, falha quando um modo vincula nomes de D1, KV ou R2 diferentes dos de `development`, quando `preview` ou `production` deixa um recurso sem o seu ID ou nome, para que `cf deploy --no-provision` nunca crie nenhum, quando os dois compartilham um recurso entre si ou com `development` e `test`, e quando `development` ou `test` acessa um recurso remoto. Os buckets do R2 são vinculados pelo nome e precisam existir antes de um deploy; os buckets de `development` e de `test` são locais e não precisam de configuração.
 
 ## Páginas relacionadas
 

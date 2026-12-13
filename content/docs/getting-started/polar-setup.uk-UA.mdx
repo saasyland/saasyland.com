@@ -169,7 +169,7 @@ bun run polar:verify:production
 - preview і продакшн мають за своєю URL-адресою вебхука ввімкнений ендпоінт у форматі Raw із секретом підпису `POLAR_WEBHOOK_SECRET`, підписаний саме на `POLAR_EVENTS`;
 - жоден ендпоінт не надсилає події на хост середовища, яке використовує інший сервіс Polar.
 
-`polar:verify` — це перевірка розгортання можливості Polar, бо її скрипти називаються `polar:verify:<environment>`. Тому `deploy:preview` і `deploy:production` запускають її через `scripts/run-deploy-checks.ts`, після `scripts/verify-bindings.ts` і `scripts/prepare-deploy-secrets.ts` і перед збіркою. Розгортання з CI не запускають жодної перевірки розгортання, зокрема й `polar:verify`: у `deploy-reusable.yml` немає кроку з `scripts/run-deploy-checks.ts`, середовища GitHub не містять токена Polar, а Worker зберігає секрети Polar, уже задані в Cloudflare. Після кожної зміни в Polar запускайте `polar:verify` самостійно.
+`polar:verify` — це перевірка розгортання можливості Polar, бо її скрипти називаються `polar:verify:<environment>`. Тому `deploy:preview` і `deploy:production` запускають її через `scripts/run-deploy-checks.ts`, після `scripts/prepare-deploy-secrets.ts` і перед збіркою. Розгортання з CI не запускають жодної перевірки розгортання, зокрема й `polar:verify`: у `deploy-reusable.yml` немає кроку з `scripts/run-deploy-checks.ts`, середовища GitHub не містять токена Polar, а Worker зберігає секрети Polar, уже задані в Cloudflare. Після кожної зміни в Polar запускайте `polar:verify` самостійно.
 
 ## Коли перевірка не проходить
 

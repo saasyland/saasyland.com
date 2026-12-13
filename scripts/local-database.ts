@@ -4,11 +4,12 @@ import { join } from "node:path"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
-import { readWranglerEnvironment } from "./wrangler-config.ts"
+import { LOCAL_STATE, LOCAL_STATE_VERSION } from "~/src/data/local-server"
 
-const DATABASE_BINDING = "DB"
-const LOCAL_D1_DIRECTORY = ".wrangler/state/v3/d1/miniflare-D1DatabaseObject"
+import { databaseId } from "./cloudflare-config.ts"
+
 const D1_OBJECT_CLASS = "miniflare-D1DatabaseObject"
+const LOCAL_D1_DIRECTORY = join(LOCAL_STATE.DEVELOPMENT, LOCAL_STATE_VERSION, "d1", D1_OBJECT_CLASS)
 const OBJECT_ID_HALF_BYTES = 16
 
 const durableObjectIdFromName = (uniqueKey: string, name: string): string => {
@@ -19,17 +20,10 @@ const durableObjectIdFromName = (uniqueKey: string, name: string): string => {
   return Buffer.concat([nameHmac, checksum]).toString("hex")
 }
 
-export const localDatabaseFile = async (): Promise<string> => {
-  const { d1_databases: databases } = await readWranglerEnvironment(ENVIRONMENT.DEVELOPMENT)
-  const database = databases.find(({ binding }) => binding === DATABASE_BINDING)
-  if (database === undefined) {
-    throw new Error(`wrangler.jsonc binds no ${DATABASE_BINDING} database for ${ENVIRONMENT.DEVELOPMENT}`)
-  }
+export const databaseFile = (id: string): string => join(LOCAL_D1_DIRECTORY, `${durableObjectIdFromName(D1_OBJECT_CLASS, id)}.sqlite`)
 
-  const file = join(
-    LOCAL_D1_DIRECTORY,
-    `${durableObjectIdFromName(D1_OBJECT_CLASS, database.preview_database_id ?? database.database_id)}.sqlite`,
-  )
+export const localDatabaseFile = (): string => {
+  const file = databaseFile(databaseId(ENVIRONMENT.DEVELOPMENT))
   if (!existsSync(file)) {
     throw new Error(`The local database ${file} does not exist yet. Run bun run db:reset:local first.`)
   }

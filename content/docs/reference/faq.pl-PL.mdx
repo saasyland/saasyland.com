@@ -9,7 +9,7 @@ Na Cloudflare Workers. Bun instaluje pakiety i uruchamia skrypty; Vite+ (`vp`) b
 
 ## Czy lokalne testy wymagają konta Cloudflare?
 
-Nie. Vitest korzysta z bazy SQLite, KV i bucketów R2 w pamięci. Playwright używa środowiska Wranglera `test` z lokalnymi D1, KV i R2 w `.wrangler/test` oraz fikcyjnymi sekretami z `.env.test`. `bun run dev` też go nie wymaga: środowisko `development` korzysta z lokalnych D1, KV i R2 w `.wrangler/state`.
+Nie. Vitest korzysta z bazy SQLite, KV i bucketów R2 w pamięci. Playwright używa trybu `test` z lokalnymi D1, KV i R2 w `.cloudflare/test-state` oraz fikcyjnymi sekretami z `.env.test`. `bun run dev` też go nie wymaga: środowisko `development` korzysta z lokalnych D1, KV i R2 w `.cloudflare/state`.
 
 ## Gdzie umieścić nową operację?
 

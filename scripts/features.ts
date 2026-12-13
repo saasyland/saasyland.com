@@ -40,7 +40,6 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
       "src/routes/_site._marketing.affiliates.tsx",
       "src/presentation/components/custom/affiliate-referral.tsx",
       "src/presentation/components/custom/__test__/affiliate-referral.component.test.tsx",
-      "src/types/affiliates.d.ts",
       "e2e/specs/{affiliate-checkout,affiliates}.spec.ts",
       "messages/*/{navigation.affiliates,pages.legal.affiliates}.json",
     ],
@@ -66,7 +65,6 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
       "src/presentation/components/custom/admin/__test__/analytics.{component.test.tsx,fixtures.ts}",
       "src/routes/admin.analytics.tsx",
       "src/routes/__test__/admin-analytics-*",
-      "src/types/analytics.d.ts",
     ],
     names: {
       [ROUTES_FILE]: ["ROUTES.ADMIN.ANALYTICS", "ROUTES.DOCS.FEATURES"],

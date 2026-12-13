@@ -1,8 +1,5 @@
 import { type SQL, type SQLChunk, eq, getTableColumns, inArray, ne, sql } from "drizzle-orm"
 import { SQLiteSyncDialect, type SQLiteTable } from "drizzle-orm/sqlite-core"
-import { mkdtemp, rm, writeFile } from "node:fs/promises"
-import { tmpdir } from "node:os"
-import { join } from "node:path"
 import process from "node:process"
 import * as zod from "zod"
 
@@ -19,8 +16,6 @@ import { type D1Environment, executeD1, inline } from "./d1-execute.ts"
 const SOURCE = ENVIRONMENT.PRODUCTION
 const TARGET = ENVIRONMENT.PREVIEW
 const ID = "id"
-const STATEMENTS_FILE = "courses.sql"
-const TEMPORARY_PREFIX = "saasyland-courses-"
 
 const cellSchema = zod.union([zod.string(), zod.number(), zod.null()])
 const rowSchema = zod.record(zod.string(), cellSchema)
@@ -45,8 +40,7 @@ const deleteRows = (table: SQLiteTable, where: SQL): string => statement(sql`del
 
 const both = (first: SQL, second: SQL): SQL => sql`${first} and ${second}`
 
-const read = (environment: D1Environment, statements: readonly string[]): Promise<unknown[][]> =>
-  executeD1({ environment, input: ["--command", statements.join("\n")] })
+const read = (environment: D1Environment, statements: readonly string[]): Promise<unknown[][]> => executeD1({ environment, statements })
 
 const idsOf = (rows: readonly Readonly<Record<string, unknown>>[]): string[] => rows.map((row) => zod.string().parse(row[ID]))
 
@@ -183,14 +177,7 @@ const planSync = (catalogue: Catalogue, preview: Preview) => {
 }
 
 const write = async (statements: readonly string[]): Promise<void> => {
-  const directory = await mkdtemp(join(tmpdir(), TEMPORARY_PREFIX))
-  const file = join(directory, STATEMENTS_FILE)
-  try {
-    await writeFile(file, statements.join("\n"))
-    await executeD1({ environment: TARGET, input: ["--file", file] })
-  } finally {
-    await rm(directory, { force: true, recursive: true })
-  }
+  await executeD1({ environment: TARGET, statements })
 }
 
 const countPreview = async (catalogue: Catalogue): Promise<number[]> => {

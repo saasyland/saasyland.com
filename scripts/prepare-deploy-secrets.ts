@@ -1,4 +1,5 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises"
+import { dirname } from "node:path"
 import process from "node:process"
 import { parseEnv } from "node:util"
 
@@ -6,8 +7,8 @@ import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
 import { readDeploySecrets } from "~/src/lib/deploy-secrets"
 
+import { secretNames } from "./cloudflare-config.ts"
 import { scriptArguments } from "./run-command.ts"
-import { readWranglerEnvironment } from "./wrangler-config.ts"
 
 const OWNER_ONLY = 0o600
 
@@ -18,13 +19,13 @@ if (environment !== ENVIRONMENT.PREVIEW && environment !== ENVIRONMENT.PRODUCTIO
 }
 
 const environmentFile = `.env.${environment}`
-const secretsFile = `.wrangler/secrets.${environment}.json`
+const secretsFile = `.cloudflare/secrets.${environment}.json`
 
-const { secrets } = await readWranglerEnvironment(environment)
+const names = secretNames(environment)
 const values = parseEnv(await readFile(environmentFile, "utf8"))
-const deploySecrets = readDeploySecrets({ file: environmentFile, names: secrets.required, values })
+const deploySecrets = readDeploySecrets({ file: environmentFile, names, values })
 
-await mkdir(".wrangler", { recursive: true })
+await mkdir(dirname(secretsFile), { recursive: true })
 await writeFile(secretsFile, JSON.stringify(deploySecrets), { mode: OWNER_ONLY })
 
-process.stdout.write(`Wrote the ${String(secrets.required.length)} secrets wrangler.jsonc declares for ${environment} to ${secretsFile}.\n`)
+process.stdout.write(`Wrote the ${String(names.length)} secrets cloudflare.config.ts declares for ${environment} to ${secretsFile}.\n`)

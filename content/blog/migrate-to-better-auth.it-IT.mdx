@@ -6,7 +6,7 @@ metaDescription: "Portare un SaaS da Clerk o Auth.js a Better Auth: esportare ut
 excerpt: "Passare a Better Auth è soprattutto una migrazione di dati con una scadenza: utenti, hash delle password, account social e secondi fattori devono arrivare intatti, e tutti dovranno accedere ancora una volta. Questa guida copre entrambi i punti di partenza, Clerk e Auth.js, con la mappatura dei campi, il dettaglio su bcrypt che decide se le password sopravvivono, le organizzazioni, il piano di passaggio e una checklist per verificarlo."
 author: piotr-borowiecki
 date: 2026-12-04
-updated: 2026-12-09
+updated: 2026-12-13
 image: /images/blog/migrate-to-better-auth.webp
 imageAlt: "Un blocco di quadrati grigi a sinistra è unito da una linea ciano a un blocco di quadrati bianchi a destra; ogni fila passa dall’altra parte tranne una fila di quadrati vuoti e barrati, che resta indietro."
 tags:
@@ -394,7 +394,7 @@ saasyland.com esegue Better Auth su un Worker Cloudflare con D1, quindi ecco cos
   database: drizzleAdapter(db, { provider: "sqlite", schema }),
 ```
 
-- **L’importazione gira fuori dal Worker.** Uno script di migrazione che cicla su decine di migliaia di utenti va eseguito come script sul database, non dentro una richiesta. Per D1, eseguilo in locale su una copia esportata, poi applica il risultato con Wrangler, oppure scrivi l’importazione come batch SQL.
+- **L’importazione gira fuori dal Worker.** Uno script di migrazione che cicla su decine di migliaia di utenti va eseguito come script sul database, non dentro una richiesta. Per D1, eseguilo in locale su una copia esportata, poi applica il risultato con la CLI `cf` di Cloudflare, il cui `cf d1 query` esegue un batch di istruzioni, oppure scrivi l’importazione come batch SQL.
 - **Tempo di CPU.** L’hashing è la parte costosa dell’autenticazione su Workers. Le note su bcrypt viste sopra valgono anche qui, e lo stesso vale per il default di Better Auth: misura un accesso sul tuo piano prima del passaggio, non dopo.
 - **Limiti di richieste.** Il limitatore di richieste di Better Auth ha bisogno di uno storage. La guida Cloudflare di Better Auth sconsiglia Workers KV come `secondaryStorage`, perché KV «non può rispettare il contratto di `secondaryStorage`»; saasyland.com tiene i suoi contatori in D1. Aspettati che la prima ora dopo il passaggio sembri un’ondata di accessi da parte di tutti gli utenti insieme, e assicurati che i tuoi limiti la reggano.
 

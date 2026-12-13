@@ -393,14 +393,12 @@ describe("CLI template bundles", () => {
     ])
   })
 
-  it("prints the BUNDLES bucket of every environment from wrangler.jsonc", async () => {
-    const { readBucketName } = await import("~/scripts/wrangler-config")
+  it("prints the BUNDLES bucket of every environment from cloudflare.config.ts", async () => {
+    const { bucketName } = await import("~/scripts/cloudflare-config")
     renderInLocale("en-US", <RepositoryTable columns={["Environment", "Bucket"]} name="cliBundleBuckets" />)
 
     const rows = tableRows().slice(1)
-    const expected = await Promise.all(
-      rows.map(async ([environment = ""]) => [environment, await readBucketName({ binding: BUNDLE_BINDING, environment })]),
-    )
+    const expected = rows.map(([environment = ""]) => [environment, bucketName(environment, BUNDLE_BINDING)])
     expect(new Set(rows.map(([environment]) => environment))).toEqual(new Set(Object.values(ENVIRONMENT)))
     expect(rows).toEqual(expected)
   })

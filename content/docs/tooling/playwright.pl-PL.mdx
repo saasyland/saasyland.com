@@ -4,7 +4,7 @@ description: "Testy w przeglądarce na odizolowanym Workerze testowym i zestaw t
 metaTitle: "Testy przeglądarkowe w Playwright"
 ---
 
-Playwright testuje zbudowaną aplikację w prawdziwych przeglądarkach. Testy działają w środowisku Wranglera `test`: lokalne D1, KV i R2 w `.wrangler/test`, fikcyjne dane dostępowe z `.env.test` i testowy punkt wejścia `src/platform/testing/worker.ts`, który przechwytuje żądania do Resend i Polara.
+Playwright testuje zbudowaną aplikację w prawdziwych przeglądarkach. Testy działają w trybie `test` zdefiniowanym w `cloudflare.config.ts`: lokalne D1, KV i R2 w `.cloudflare/test-state`, fikcyjne dane dostępowe z `.env.test` i testowy punkt wejścia `src/platform/testing/worker.ts`, który przechwytuje żądania do Resend i Polara.
 
 ```sh
 bun run test:e2e:install

@@ -35,7 +35,7 @@ TanStack Start, Router y Table también incluyen skills dentro de sus paquetes d
 
 - un origen de `skills-lock.json` falta en `SKILL_SOURCES`, o un origen de `SKILL_SOURCES` no tiene ninguna skill fijada;
 - un paquete de `SKILL_SOURCES` no coincide con ninguna dependencia de `package.json`;
-- `bun.lock` resuelve un paquete documentado a una versión distinta de la de `skills-packages.json`, de modo que un cambio que mueve `resend`, `better-auth` o `wrangler` sin `bun run skills:update` falla, tanto en CI como en local;
+- `bun.lock` resuelve un paquete documentado a una versión distinta de la de `skills-packages.json`, de modo que un cambio que mueve `resend`, `better-auth` o `cf` sin `bun run skills:update` falla, tanto en CI como en local;
 - `.agents/skills` existe y falta una skill fijada, sus archivos ya no coinciden con su `computedHash`, contiene un archivo o directorio que no está en el lock, o un enlace de grupo de `.claude/skills` falta o apunta a otro sitio. Una edición local o una sincronización interrumpida falla así, y `bun run skills:sync` lo repara. Sin `.agents/skills`, como en CI, no hay nada instalado que comparar.
 
 El hash es el que escribe la CLI de skills: SHA-256 sobre la ruta y el contenido de cada archivo, ordenados por ruta, sin `metadata.json` ni `.git`, con los finales de línea de Windows normalizados y siguiendo los enlaces solo dentro de la skill.

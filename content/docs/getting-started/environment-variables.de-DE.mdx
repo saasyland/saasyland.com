@@ -13,27 +13,23 @@ openssl rand -base64 48
 
 Verwende den erzeugten Wert als `AUTH_SECRET`, mit einem eigenen Secret für jede deployte Umgebung.
 
-| Variablen                                                                       | Zweck                                                                                                                          |
-| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `AUTH_SECRET`                                                                   | Secret von Better Auth für Signierung und Verschlüsselung                                                                      |
-| `AUTH_GITHUB_CLIENT_ID`, `AUTH_GITHUB_CLIENT_SECRET`                            | GitHub-OAuth-App; authentifiziert auch die Anfrage für die Anzahl der GitHub-Sterne                                            |
-| `AUTH_GOOGLE_CLIENT_ID`, `AUTH_GOOGLE_CLIENT_SECRET`                            | Google-OAuth-App                                                                                                               |
-| `RESEND_API_KEY`, `RESEND_EMAIL_FROM`                                           | Resend-API-Schlüssel und die Standard-Absenderadresse                                                                          |
-| `POLAR_SERVER`                                                                  | `sandbox` für Entwicklung und Preview, `production` für die Produktion                                                         |
-| `POLAR_ACCESS_TOKEN`, `POLAR_ORGANIZATION_ID`                                   | Zugriff auf die Polar-API und die Organisation für Lizenzschlüssel und Bestellungen                                            |
-| `POLAR_WEBHOOK_SECRET`                                                          | Verifiziert Polar-Webhooks unter `/api/auth/polar/webhooks`                                                                    |
-| `POLAR_PRODUCT_ID_CORE`, `POLAR_PRODUCT_ID_COMPLETE`, `POLAR_PRODUCT_ID_AGENCY` | Polar-Produkte für die drei Pakete im Checkout                                                                                 |
-| `GITHUB_APP_ID`, `GITHUB_APP_INSTALLATION_ID`, `GITHUB_APP_PRIVATE_KEY`         | Die GitHub-App, über die der Blog-Editor committet; nur `test` verlangt sie, siehe [GitHub-App](/docs/integrations/github-app) |
-| `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_DATABASE_ID`, `CLOUDFLARE_ACCESS_TOKEN`    | Zugriff auf die D1-HTTP-API für Drizzle Studio und Introspektion; die Anwendung verwendet das `DB`-Binding                     |
-| `CLOUDFLARE_ANALYTICS_TOKEN`                                                    | Optional: Mit ihm liest die Analytics-Ansicht des Adminbereichs die Zugriffszahlen aus Analytics Engine                        |
+`cloudflare.config.ts` deklariert jedes Secret des Workers mit `bindings.secret()` und jede einfache Variable mit `bindings.text()`, jeweils in den Modi, die sie haben:
 
-Die Umgebungen `development`, `preview` und `production` in `wrangler.jsonc` verlangen jeden der obigen Schlüssel außer `CLOUDFLARE_ANALYTICS_TOKEN` und den drei `GITHUB_APP_`-Schlüsseln als Secret (`secrets.required`), und genau diese Schlüssel führt `.env.example` auf. Ohne dieses Token meldet die Analytics-Ansicht, dass die Zugriffszahlen nicht eingerichtet sind; siehe [Analytik](/docs/features/analytics#setting-it-up). Servercode liest sie mit `import { env } from "cloudflare:workers"`. Keiner hat ein `VITE_`-Präfix, weil Vite solche Werte im Browser verfügbar macht. `.env.example` führt die Schlüssel in Blöcken auf, einem pro Modul, in derselben Reihenfolge wie `secrets.required`, und `src/__test__/wrangler.test.ts` schlägt fehl, wenn die beiden voneinander abweichen.
+<RepositoryTable columns={["Variable", "Typ", "Modi"]} name="workerVariables" />
 
-Die drei `GITHUB_APP_`-Schlüssel sind die Ausnahme: Nur `test` verlangt sie, mit Dummy-Werten und einem reinen Testschlüssel in `.env.test`, und ein deployter Worker ohne sie zeigt den Einrichtungshinweis des Blog-Editors, statt fehlzuschlagen.
+- `AUTH_SECRET` ist das Secret von Better Auth für Signierung und Verschlüsselung. Die Paare `AUTH_GITHUB_` und `AUTH_GOOGLE_` sind die OAuth-Apps von GitHub und Google, und die GitHub-App authentifiziert auch die Anfrage für die Anzahl der GitHub-Sterne.
+- `RESEND_API_KEY` ist der Resend-API-Schlüssel und `RESEND_EMAIL_FROM` die Standard-Absenderadresse.
+- `POLAR_SERVER` ist `sandbox` für Entwicklung und Preview und `production` für die Produktion. `POLAR_ACCESS_TOKEN` und `POLAR_ORGANIZATION_ID` geben Zugriff auf die Polar-API und die Organisation für Lizenzschlüssel und Bestellungen, `POLAR_WEBHOOK_SECRET` verifiziert Polar-Webhooks unter `/api/auth/polar/webhooks`, und die drei `POLAR_PRODUCT_ID_`-Werte sind die Polar-Produkte für die drei Pakete im Checkout.
+- `CLOUDFLARE_ACCOUNT_ID` und das optionale `CLOUDFLARE_ANALYTICS_TOKEN` lassen die Analytics-Ansicht des Adminbereichs die Zugriffszahlen aus Analytics Engine lesen.
+- Die drei `GITHUB_APP_`-Schlüssel sind die GitHub-App, über die der Blog-Editor committet; siehe [GitHub-App](/docs/integrations/github-app).
+
+`development`, `preview` und `production` deklarieren jedes der obigen Secrets außer `CLOUDFLARE_ANALYTICS_TOKEN` und den drei `GITHUB_APP_`-Schlüsseln. `bun run dev` liest sie aus `.env.development`, und `deploy:preview` und `deploy:production` laden sie aus `.env.preview` und `.env.production` hoch. Servercode liest sie mit `import { env } from "cloudflare:workers"`. Keiner hat ein `VITE_`-Präfix, weil Vite solche Werte im Browser verfügbar macht. `.env.example` führt dieselben Schlüssel in Blöcken auf, einem pro Modul, zusammen mit `CLOUDFLARE_DATABASE_ID` und `CLOUDFLARE_ACCESS_TOKEN`, die keine Worker-Secrets sind: Nur der D1-HTTP-Treiber von Drizzle Kit liest sie, zusammen mit `CLOUDFLARE_ACCOUNT_ID`, aus `.env.preview` oder `.env.production` für Drizzle Studio und Introspektion, während die Anwendung das `DB`-Binding verwendet. `src/__test__/cloudflare-config.test.ts` schlägt fehl, wenn `.env.example` und die deklarierten Secrets voneinander abweichen.
+
+Nur `test` deklariert `CLOUDFLARE_ANALYTICS_TOKEN` und die drei `GITHUB_APP_`-Schlüssel, mit Dummy-Werten und einem reinen Testschlüssel in `.env.test`. Ein deployter Worker funktioniert auch ohne sie: Ohne das Token meldet die Analytics-Ansicht, dass die Zugriffszahlen nicht eingerichtet sind (siehe [Analytik](/docs/features/analytics#setting-it-up)), und ohne die Schlüssel der GitHub-App zeigt der Blog-Editor seinen Einrichtungshinweis, statt fehlzuschlagen. Füge sie einem deployten Worker mit `vp exec cf workers secrets update` hinzu; spätere Deployments behalten sie.
 
 `.env.development` darf außerdem `LOCAL_ADMIN_PASSWORD` setzen, das Passwort, das `bun run db:seed:local` dem lokalen Admin gibt; es ist kein Worker-Secret und verlässt nie deinen Rechner. Siehe [Der lokale Seed](/docs/tooling/database#the-local-seed).
 
-`AFFONSO_PROGRAM_ID` ist kein Secret und steht nicht in `.env.example`. Es ist die öffentliche Programm-ID von Affonso für das Tracking von Partnerempfehlungen und deshalb eine Worker-Variable unter `vars` in `wrangler.jsonc`, die nur für die Umgebung gesetzt wird, die echte Zahlungen annimmt; `production` setzt die Programm-ID von SaaSy Land und `test` eine Dummy-ID für die Browsertests. Das Tracking läuft nur, wenn der Worker die ID hat und das Programm offen ist: `AFFILIATE_PROGRAM` ist heute <RepositoryFact name="affiliateProgram" />. Siehe [Das Programm öffnen](/docs/features/affiliates#opening-the-programme).
+`AFFONSO_PROGRAM_ID` ist kein Secret und steht nicht in `.env.example`. Es ist die öffentliche Programm-ID von Affonso für das Tracking von Partnerempfehlungen und deshalb eine einfache Variable, die mit `bindings.text()` nur in dem Modus gesetzt wird, der echte Zahlungen annimmt; `production` setzt die Programm-ID von SaaSy Land und `test` eine Dummy-ID für die Browsertests. Das Tracking läuft nur, wenn der Worker die ID hat und das Programm offen ist: `AFFILIATE_PROGRAM` ist heute <RepositoryFact name="affiliateProgram" />. Siehe [Das Programm öffnen](/docs/features/affiliates#opening-the-programme).
 
 ## Werte im Code
 
@@ -41,7 +37,7 @@ Einige Einstellungen sind Code und keine Umgebungsvariablen:
 
 - `src/presentation/branding/index.ts`: der Name der Anwendung, `APP_DOMAIN` (die kanonische URL ist `https://` plus diese Domain), der Preview-Host `APP_PREVIEW_DOMAIN`, Kontaktadressen und das GitHub-Repository.
 - `src/modules/_core/constants/api.ts`: die Preview- und Produktions-Hosts (`DEPLOYED_HOSTS`, gelesen aus `APP_PREVIEW_DOMAIN` und `APP_DOMAIN`), die Better Auth und Newsletter-Links akzeptieren (`appHostsForMode`) und die die Deploy-Skripte nach einem Deployment prüfen.
-- `wrangler.jsonc`: Worker-Namen, eigene Domains, die `src/__test__/wrangler.test.ts` mit `DEPLOYED_HOSTS` abgleicht, die IDs für D1 und KV sowie die Namen der R2-Buckets.
+- `cloudflare.config.ts`: der Worker jedes Modus mit seinem Namen, seinen eigenen Domains, die `src/__test__/cloudflare-config.test.ts` mit `DEPLOYED_HOSTS` abgleicht, den IDs für D1 und KV sowie den Namen der R2-Buckets.
 
 ## Callbacks der Anbieter
 

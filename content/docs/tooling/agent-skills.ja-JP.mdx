@@ -34,7 +34,7 @@ TanStack Start、Router、Table は npm パッケージの中にもスキルを�
 
 - `skills-lock.json` のソースが `SKILL_SOURCES` にない、または `SKILL_SOURCES` のソースにロックされたスキルがない。
 - `SKILL_SOURCES` のパッケージが `package.json` のどの依存関係とも一致しない。
-- 説明対象のパッケージを `bun.lock` が `skills-packages.json` と異なるバージョンに解決している。そのため `resend`、`better-auth`、`wrangler` を `bun run skills:update` なしで動かす変更は、CI でもローカルでも失敗します。
+- 説明対象のパッケージを `bun.lock` が `skills-packages.json` と異なるバージョンに解決している。そのため `resend`、`better-auth`、`cf` を `bun run skills:update` なしで動かす変更は、CI でもローカルでも失敗します。
 - `.agents/skills` があり、ロックされたスキルが欠けている、ファイルが `computedHash` と一致しない、ロックにないファイルやディレクトリがある、または `.claude/skills` のグループのリンクがないか別の場所を指している。ローカルでの編集や中断された同期はこれで失敗し、`bun run skills:sync` で直ります。CI のように `.agents/skills` がない場合は、比較するインストール済みのスキルがありません。
 
 ハッシュは skills CLI が書き込むものと同じです。すべてのファイルのパスと内容をパス順に並べた SHA-256 で、`metadata.json` と `.git` を除き、Windows の改行を正規化し、リンクはスキルの内側にあるものだけをたどります。

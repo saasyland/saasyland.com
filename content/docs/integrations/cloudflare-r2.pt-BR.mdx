@@ -5,7 +5,7 @@ metaTitle: "Cloudflare R2: buckets de mídia e de templates"
 metaDescription: "Os buckets MEDIA e BUNDLES: vídeos, materiais das aulas e capas dos cursos em armazenamento privado e os pacotes de templates da CLI, servidos pelo Worker."
 ---
 
-Todo ambiente vincula um bucket do R2 como `MEDIA` em `wrangler.jsonc`: `saasyland` em produção, `saasyland-preview` para o preview, um bucket local `saasyland-local` para `bun run dev` e um bucket local `saasyland-test` para o build de teste. Os buckets são privados: o acesso público e a URL `r2.dev` ficam desativados, e toda leitura passa pelo Worker. A funcionalidade de licenças vincula um segundo bucket, `BUNDLES`, para os pacotes de templates da CLI (veja [Pacotes de templates](#template-bundles)).
+Todo modo vincula um bucket do R2 como `MEDIA` em `cloudflare.config.ts`: `saasyland` em produção, `saasyland-preview` para o preview, um bucket local `saasyland-local` para `bun run dev` e um bucket local `saasyland-test` para o build de teste. Os buckets são privados: o acesso público e a URL `r2.dev` ficam desativados, e toda leitura passa pelo Worker. A funcionalidade de licenças vincula um segundo bucket, `BUNDLES`, para os pacotes de templates da CLI (veja [Pacotes de templates](#template-bundles)).
 
 ## Organização dos objetos
 
@@ -44,7 +44,7 @@ O logo da empresa também é público e sem assinatura, em `/media/logos/<file>`
 
 ## Envios
 
-O Worker não aceita envios de vídeos. `scripts/publish-video.ts` grava no bucket com `wrangler r2 bulk put --remote`, usando o seu `bunx wrangler login`; veja [Vídeos](/docs/features/videos). Excluir um vídeo pela administração lista o prefixo e apaga os objetos página por página por meio do binding.
+O Worker não aceita envios de vídeos. `scripts/publish-video.ts` grava cada arquivo no bucket com `cf r2 objects put`, usando o seu `vp exec cf auth login`; veja [Vídeos](/docs/features/videos). Excluir um vídeo pela administração lista o prefixo e apaga os objetos página por página por meio do binding.
 
 Os materiais das aulas e as capas dos cursos são os dois envios que o Worker aceita. `uploadLessonAttachment` recebe de um admin um arquivo de até <RepositoryFact name="attachmentMaxMegabytes" /> MB e o grava por meio do binding. Excluir um material, ou a aula, o capítulo ou o curso ao qual ele pertence, exclui o objeto dele; veja [Cursos](/docs/features/courses#materials). `uploadCourseCover` recebe de um admin os tamanhos de uma capa, cada um de até <RepositoryFact name="courseCoverMaxMegabytes" /> MB, e substituir ou remover a capa, ou excluir o curso, exclui os arquivos dela.
 
@@ -58,7 +58,7 @@ Ele guarda um objeto por versão da CLI, o pacote de templates da versão em <Re
 
 ## Testes
 
-No Vitest, `cloudflare:workers` é resolvido para `src/platform/testing/mocks/cloudflare.ts`, que fornece um bucket em memória para cada binding do R2 do ambiente `test`, `MEDIA` e `BUNDLES`, com `get` (incluindo intervalos), `head`, `put` de texto, bytes ou um arquivo com metadados personalizados, `delete` e `list` paginado. `src/platform/testing/mocks/cache.ts` faz o stub do cache do Workers. O build de teste usa os buckets locais `saasyland-test` e `saasyland-bundles-test` em `.wrangler/test`.
+No Vitest, `cloudflare:workers` é resolvido para `src/platform/testing/mocks/cloudflare.ts`, que fornece um bucket em memória para cada binding do R2 do ambiente `test`, `MEDIA` e `BUNDLES`, com `get` (incluindo intervalos), `head`, `put` de texto, bytes ou um arquivo com metadados personalizados, `delete` e `list` paginado. `src/platform/testing/mocks/cache.ts` faz o stub do cache do Workers. O build de teste usa os buckets locais `saasyland-test` e `saasyland-bundles-test` em `.cloudflare/test-state`.
 
 ## Páginas relacionadas
 

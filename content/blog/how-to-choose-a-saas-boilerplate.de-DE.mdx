@@ -6,7 +6,7 @@ metaDescription: "Vierzehn Prüfungen vor dem Kauf einer SaaS-Boilerplate: Stack
 excerpt: "Eine SaaS-Boilerplate ist eine Entscheidung, mit der du jahrelang lebst, und die meisten Vergleiche hören bei der Funktionsliste auf. Diese Checkliste zeigt, was du vor dem Bezahlen selbst prüfen solltest: ob du den Code lesen kannst, ob er zu deinem Stack passt, was heute enthalten ist, ob seine Tests laufen, wie er mit der Anmeldung und mit Zahlungs-Webhooks umgeht, wie Updates zu dir kommen, was die Lizenz zählt und was ein Ausstieg kosten würde, mit einer Bewertungstabelle zum Übernehmen."
 author: piotr-borowiecki
 date: 2026-12-04
-updated: 2026-12-12
+updated: 2026-12-13
 image: /images/blog/how-to-choose-a-saas-boilerplate.webp
 imageAlt: "Sechs Reihen, jede ein Kasten mit einer Linie grauer Quadrate dahinter; vier Kästen sind weiß, der letzte ist cyanfarben und gerahmt, und eine Reihe besteht aus einem Kasten und einer Linie durchgestrichener Umrisse."
 tags:
@@ -140,7 +140,7 @@ Prüfe vier Schichten, nicht eine: das Framework (Next.js, TanStack Start, React
 
 Auf eine weitere Schicht solltest du achten: **was unter deinem Code liegt**. Manche Starter sind einfacher Code in einem verbreiteten Framework. Andere laufen auf einem Framework oder einer Runtime des Anbieters selbst, was hervorragend sein kann, dich aber bei jedem Upgrade von ihm abhängig macht. Keins von beiden ist falsch; du solltest nur wissen, was du kaufst.
 
-**So prüfst du es.** Lies die `package.json` und die Deployment-Konfiguration. Jede Abhängigkeit, die du nicht kennst, wirst du pflegen müssen. Such nach der Konfigurationsdatei des Hosts (`wrangler.jsonc`, `vercel.json`, ein `Dockerfile`), um zu sehen, wo das Projekt wirklich laufen soll.
+**So prüfst du es.** Lies die `package.json` und die Deployment-Konfiguration. Jede Abhängigkeit, die du nicht kennst, wirst du pflegen müssen. Such nach der Konfigurationsdatei des Hosts (`cloudflare.config.ts` oder `wrangler.jsonc`, `vercel.json`, ein `Dockerfile`), um zu sehen, wo das Projekt wirklich laufen soll.
 
 **Wie wir es halten.** Die CLI von SaaSy Land schreibt einfachen Code in dem Stack, den du wählst, ohne ein Framework von uns darunter. Heute heißt das TanStack Start auf React, entweder auf Cloudflare Workers mit D1 oder auf deinem eigenen Server als Docker-Image mit SQLite hinter Caddy; Drizzle oder Prisma, wobei Prisma noch nicht auf deinem eigenen Server läuft; eine einzige App oder ein in Workspaces aufgeteiltes Projekt mit einer Hono-API; Better Auth oder keine Anmeldung; Polar, Stripe oder keine Abrechnung; Resend oder Plunk für E-Mails; und ein Realtime-Extra. Weitere Frameworks, Vercel und Postgres stehen auf der [Roadmap](/docs/project/roadmap), und im [Konfigurator](/#cli) kannst du nur wählen, was heute generiert wird. Wenn dein Stack Next.js auf Vercel ist, sind wir noch nicht dein Kit, und eine Seite, die etwas anderes behauptet, würde an Prüfung 3 scheitern. Unser [Vergleich der Starterkits für TanStack Start](/blog/best-tanstack-start-saas-starter-kits) führt die Alternativen in diesem Framework auf, und unser [Vergleich von vierzehn SaaS-Boilerplates über alle Stacks](/blog/best-saas-boilerplates-and-starter-kits) deckt Next.js, SvelteKit, Laravel, Django und Rails ab.
 

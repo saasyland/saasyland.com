@@ -15,10 +15,17 @@ import { videoTitle } from "~/src/modules/video-upload/video-upload.files"
 import { MEDIA_BINDING } from "~/src/modules/video/video.constants"
 import { videoZodSchemas } from "~/src/modules/video/video.zod"
 
-import { D1_ENVIRONMENTS, executeD1, inline, sqlBuilder, storageLocation } from "./d1-execute.ts"
+import { bucketName } from "./cloudflare-config.ts"
+import { D1_ENVIRONMENTS, executeD1, inline, sqlBuilder } from "./d1-execute.ts"
 import { scriptArguments } from "./run-command.ts"
-import { UnreadableVideoError, encodeRecording, removeVideoFiles, uploadVideoFiles, wrangler } from "./video-pipeline.ts"
-import { readBucketName } from "./wrangler-config.ts"
+import {
+  UnreadableVideoError,
+  deleteObject,
+  downloadObject,
+  encodeRecording,
+  removeVideoFiles,
+  uploadVideoFiles,
+} from "./video-pipeline.ts"
 
 const environmentSchema = zod.enum(D1_ENVIRONMENTS)
 
@@ -28,10 +35,10 @@ const statusSchema = zod.object({ status: zod.enum([VIDEO_UPLOAD_STATUS.ENCODING
 
 const [environmentArgument] = scriptArguments()
 const environment = environmentSchema.parse(environmentArgument)
-const bucket = await readBucketName({ binding: MEDIA_BINDING, environment })
+const bucket = bucketName(environment, MEDIA_BINDING)
 
 const execute = (query: { toSQL: () => { params: unknown[]; sql: string } }): Promise<unknown[][]> =>
-  executeD1({ environment, input: ["--command", inline(query.toSQL())] })
+  executeD1({ environment, statements: [inline(query.toSQL())] })
 
 const isStillWanted = async (uploadId: string): Promise<boolean> => {
   const [rows = []] = await execute(encodingStatusQuery(sqlBuilder, uploadId))
@@ -44,9 +51,9 @@ const encode = async (upload: zod.output<typeof uploadSchema>): Promise<void> =>
   const input = join(output, `source${extname(upload.object_key)}`)
 
   try {
-    await wrangler(["r2", "object", "get", `${bucket}/${upload.object_key}`, "--file", input, ...storageLocation(environment)])
+    await downloadObject({ bucket, environment, file: input, key: upload.object_key })
     const { files, media, sizeBytes, source } = await encodeRecording({ captions: [], input, output, poster: undefined })
-    await uploadVideoFiles({ bucket, environment, files, lists: output, media, videoId: upload.id })
+    await uploadVideoFiles({ bucket, environment, files, media, videoId: upload.id })
 
     if (!(await isStillWanted(upload.id))) {
       console.log(`${upload.file_name} was cancelled or replaced while it was encoding; its files were removed`)
@@ -64,8 +71,8 @@ const encode = async (upload: zod.output<typeof uploadSchema>): Promise<void> =>
       width: source.width,
     })
     const statements = finishEncodingQueries(sqlBuilder, { lessonId: upload.lesson_id, row }).map((query) => `${inline(query.toSQL())};`)
-    await executeD1({ environment, input: ["--command", statements.join("\n")] })
-    await wrangler(["r2", "object", "delete", `${bucket}/${upload.object_key}`, ...storageLocation(environment)])
+    await executeD1({ environment, statements })
+    await deleteObject({ bucket, environment, key: upload.object_key })
     console.log(`Encoded ${upload.file_name} (${upload.id}): ${String(files.length)} files`)
   } catch (error) {
     const failure = error instanceof UnreadableVideoError ? VIDEO_UPLOAD_FAILURE.UNREADABLE : VIDEO_UPLOAD_FAILURE.ENCODING

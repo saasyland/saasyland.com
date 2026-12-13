@@ -19,7 +19,7 @@ metaTitle: "Affonso と Polar のアフィリエイトプログラム"
 2. `AFFILIATE_PROGRAM` を `FEATURE_STATUS.AVAILABLE` に変更し、リリースします。ページは再びポータルにリンクし、紹介パラメーター付きの訪問でスクリプトが読み込まれます。
 3. 下記の設定の手順 4 でテストします。
 
-シークレットは関係しません。Worker が読み込む Affonso の値は、`vars` にある公開のプログラム ID である `AFFONSO_PROGRAM_ID` だけで、プログラムの開始前も設定されたままです。`.env.example` と `secrets.required` に Affonso の値はなく、注文と返金は Polar が Affonso に直接送るため、サイトが Affonso の API を呼び出すことはありません。
+シークレットは関係しません。Worker が読み込む Affonso の値は、`bindings.text` で宣言した公開のプログラム ID である `AFFONSO_PROGRAM_ID` だけで、プログラムの開始前も設定されたままです。`.env.example` にも `bindings.secret()` で宣言したシークレットにも Affonso の値はなく、注文と返金は Polar が Affonso に直接送るため、サイトが Affonso の API を呼び出すことはありません。
 
 ## 紹介が計上されるまでの流れ
 
@@ -33,17 +33,13 @@ metaTitle: "Affonso と Polar のアフィリエイトプログラム"
 
 ## 設定
 
-プログラムの開始後も、Worker に `AFFONSO_PROGRAM_ID` が設定されるまで、トラッキングは無効です。この値は公開情報（script タグに含まれます）なので、シークレットではなく通常の変数として扱います。実際の支払いを受け付ける環境にのみ設定してください。
+プログラムの開始後も、Worker に `AFFONSO_PROGRAM_ID` が設定されるまで、トラッキングは無効です。この値は公開情報（script タグに含まれます）なので、シークレットではなく通常の変数として扱います。実際の支払いを受け付けるモードにのみ、`cloudflare.config.ts` にあるそのモードの `env` で設定してください。
 
-```jsonc
-"production": {
-  "vars": {
-    "AFFONSO_PROGRAM_ID": "<program ID from Affonso>",
-  },
-}
+```ts
+AFFONSO_PROGRAM_ID: bindings.text("<program ID from Affonso>"),
 ```
 
-SaaSy Land 自身の本番 Worker は `wrangler.jsonc` でこの値を設定しているため、公開中のサイトでは、プログラムの開始後に紹介がトラッキングされます。development と preview の Worker には設定がなく、`test` はブラウザーテスト用のダミー ID を設定しています。
+SaaSy Land 自身の本番 Worker は `cloudflare.config.ts` でこの値を設定しているため、公開中のサイトでは、プログラムの開始後に紹介がトラッキングされます。development と preview の Worker には設定がなく、`test` はブラウザーテスト用のダミー ID を設定しています。
 
 その後、一度だけ次の作業を行います。
 
@@ -70,6 +66,6 @@ SaaSy Land 自身の本番 Worker は `wrangler.jsonc` でこの値を設定し�
 - `legal-routes.component.test.tsx`: 規約ページがすべてのロケールで完全にレンダリングされます。各ロケールで、開始後はパートナーポータルにリンクし、開始前はすべての条件を残したまま、ポータルなしでメールでの連絡を案内します。
 - `cli-generation.test.ts`: 開始前の「参加方法」の文が、すべてのロケールで生成機能の両方のバリアントでレンダリングされます。
 - `affiliates.test.ts`: 保留期間が返金期間より長いことを確認します。
-- `wrangler.test.ts`: production には専用のプログラム ID があり、development と preview にはないことを確認します。
-- `e2e/specs/affiliates.spec.ts`: 期待値は `AFFILIATE_PROGRAM` に従います。通常の訪問ではスクリプトを読み込みません。開始後は、`?via=` 付きの訪問で `wrangler.jsonc` が `test` に設定したプログラム ID でスクリプトを読み込み、紹介 Cookie を保持します（スクリプトは `page.route` で差し替えます）。開始前は、同じ訪問で Affonso にリクエストを送らず、Cookie も設定しません。規約ページが `AFFILIATE_TERMS` の報酬率と最低支払額、ステータスに応じた「参加方法」の文を表示し、開始後に限りパートナーポータルにリンクすることも確認します。
+- `cloudflare-config.test.ts`: production には専用のプログラム ID があり、development と preview にはないことを確認します。
+- `e2e/specs/affiliates.spec.ts`: 期待値は `AFFILIATE_PROGRAM` に従います。通常の訪問ではスクリプトを読み込みません。開始後は、`?via=` 付きの訪問で `cloudflare.config.ts` が `test` に設定したプログラム ID でスクリプトを読み込み、紹介 Cookie を保持します（スクリプトは `page.route` で差し替えます）。開始前は、同じ訪問で Affonso にリクエストを送らず、Cookie も設定しません。規約ページが `AFFILIATE_TERMS` の報酬率と最低支払額、ステータスに応じた「参加方法」の文を表示し、開始後に限りパートナーポータルにリンクすることも確認します。
 - `e2e/specs/accessibility.spec.ts`: `/affiliates` をライトモードとダークモードで axe によりスキャンします。

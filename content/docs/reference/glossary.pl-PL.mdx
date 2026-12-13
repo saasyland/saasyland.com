@@ -12,6 +12,7 @@ metaTitle: "Słowniczek pojęć używanych w dokumentacji"
 - **Trasa layoutu:** trasa, która renderuje `Outlet` dla tras podrzędnych i deklaruje współdzielone `NAMESPACES`, na przykład `admin.tsx`.
 - **Prefiks języka:** segment ścieżki `/<locale>` dla każdego języka poza en-US, na przykład `/pl-PL`.
 - **Middleware:** funkcja uruchamiana przed handlerem funkcji serwerowej: `withRequest`, `authorized` lub `withRateLimit`.
+- **Tryb:** jeden z trybów `development`, `test`, `preview` lub `production`, przekazywany do Vite przez `--mode`; `cloudflare.config.ts` zwraca dla każdego Workera z własnymi bindingami i sekretami.
 - **Moduł:** folder w `src/modules`, do którego należy jedna tabela bazy danych i jej przypadki użycia.
 - **Opcje mutacji:** obiekt `mutationOptions` eksportowany obok funkcji serwerowej, która zmienia dane.
 - **Przestrzeń nazw:** jeden plik tłumaczeń, identyfikowany nazwą pliku, na przykład `pages.admin.users`.
@@ -21,7 +22,6 @@ metaTitle: "Słowniczek pojęć używanych w dokumentacji"
 - **Główne przestrzenie nazw:** `common`, `components.*` i `errors*`, wstępnie ładowane dla każdej strony.
 - **Funkcja serwerowa:** operacja RPC z typami, utworzona przez `createServerFn`, która zawsze działa na serwerze.
 - **Przypadek użycia:** jedna operacja na tabeli modułu, zapisana w `use-cases/<verb>-<noun>.ts`.
-- **Środowisko Wranglera:** jedno ze środowisk `development`, `preview`, `production` lub `test` w `wrangler.jsonc`, każde z własnymi bindingami i sekretami.
 
 ## Powiązane strony
 

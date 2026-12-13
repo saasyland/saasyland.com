@@ -51,7 +51,7 @@ metaDescription: "Записи уроків, завантажені частин
 Worker не може запускати FFmpeg, тож кодування відбувається на комп’ютері, де FFmpeg працює:
 
 1. Установіть FFmpeg, до складу якого входить `ffprobe`: `brew install ffmpeg` на macOS. Щоб використовувати інші виконувані файли, задайте `FFMPEG` і `FFPROBE`.
-2. Увійдіть у Cloudflare командою `bunx wrangler login`. Скрипт запускає Wrangler із цим входом, як і скрипти `db:migrate:*`, і не читає жодного файлу `.env`.
+2. Увійдіть у Cloudflare командою `vp exec cf auth login`. Скрипт запускає `cf` із цим входом, як і скрипти `db:migrate:*`, і не читає жодного файлу `.env`.
 3. Запустіть кодувальник для середовища, у якому лежать завантаження:
 
 ```bash
@@ -60,7 +60,7 @@ bun run video:encode:production
 
 `video:encode:preview`, `video:encode:development` і `video:encode:test` роблять те саме для бази даних і бакета preview та для локального стану розробки й тестів. Редактор уроку показує команду того середовища, у якому він працює.
 
-`scripts/encode-videos.ts` перелічує завантаження зі статусом `queued` і для кожного позначає його як `encoding`, отримує джерело командою `wrangler r2 object get`, кодує його так само, як `video:publish`, завантажує потоки під `videos/<uploadId>/`, а потім одним списком інструкцій реєструє відео, додає його до уроку й видаляє рядок завантаження (`finishEncodingQueries` у `src/modules/video-upload/video-upload.encoder.ts`), перш ніж видалити джерело. Відео отримує назву файлу. Файл, який FFmpeg не може прочитати, позначається як `failed` з `unreadable`; будь-яка інша помилка — з `encoding`. Завантаження, яке скасували чи замінили під час кодування, залишається без змін, а потоки, які кодувальник для нього завантажив, видаляються.
+`scripts/encode-videos.ts` перелічує завантаження зі статусом `queued` і для кожного позначає його як `encoding`, отримує джерело командою `cf r2 objects get`, кодує його так само, як `video:publish`, завантажує потоки під `videos/<uploadId>/`, а потім одним списком інструкцій реєструє відео, додає його до уроку й видаляє рядок завантаження (`finishEncodingQueries` у `src/modules/video-upload/video-upload.encoder.ts`), перш ніж видалити джерело. Відео отримує назву файлу. Файл, який FFmpeg не може прочитати, позначається як `failed` з `unreadable`; будь-яка інша помилка — з `encoding`. Завантаження, яке скасували чи замінили під час кодування, залишається без змін, а потоки, які кодувальник для нього завантажив, видаляються.
 
 Браузерний набір тестів не має FFmpeg: його тестовий Worker відповідає на `/__test/videos/encode`, копіюючи потоки тестового відео з наповнення бази для кожного завантаження в черзі й завершуючи його тим самим `finishEncodingQueries`.
 
@@ -99,7 +99,7 @@ bun run video:publish:production lesson-01.mp4 --title "Lesson 01" --poster cove
 
 `--poster` і `--captions` необов’язкові. Для середовища preview використовуйте `video:publish:preview`. Потім виберіть відео в **Використати наявне відео** уроку.
 
-`scripts/publish-video.ts` бере назву бакета з прив’язки `MEDIA` відповідного середовища у `wrangler.jsonc`, кодує запис у тимчасовий каталог, завантажує файли, згруповані за типом вмісту, командою `wrangler r2 bulk put --remote` і вставляє рядок `video` командою `wrangler d1 execute DB --env <environment> --remote`. Якщо це не вдається, скрипт видаляє завантажені об’єкти командою `wrangler r2 object delete`. `publish-video.ts` і `encode-videos.ts` спільно використовують кроки кодування з `scripts/video-pipeline.ts`; планування (варіанти якості, аргументи FFmpeg, розкадровка, назви файлів) розміщено в `src/modules/video/video.encoding.ts` і `video.files.ts`, які використовує й Worker.
+`scripts/publish-video.ts` бере назву бакета з прив’язки `MEDIA` відповідного середовища у `cloudflare.config.ts`, кодує запис у тимчасовий каталог, завантажує файли по одному командою `cf r2 objects put`, кожен зі своїм типом вмісту, і вставляє рядок `video` командою `cf d1 raw`. Якщо це не вдається, скрипт видаляє завантажені об’єкти командою `cf r2 objects delete`. `publish-video.ts` і `encode-videos.ts` спільно використовують кроки кодування з `scripts/video-pipeline.ts`; планування (варіанти якості, аргументи FFmpeg, розкадровка, назви файлів) розміщено в `src/modules/video/video.encoding.ts` і `video.files.ts`, які використовує й Worker.
 
 ## Вартість
 

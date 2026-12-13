@@ -6,7 +6,7 @@ metaDescription: "Popolare non significa più adatto agli agenti. Un test di qua
 excerpt: Il consiglio standard è scegliere gli strumenti popolari perché gli agenti ne hanno visti di più. Nel 2026 quel consiglio si è in parte ribaltato, e c’è un artefatto fornito dallo stesso Next.js che lo dimostra.
 author: piotr-borowiecki
 date: 2026-08-15
-updated: 2026-12-12
+updated: 2026-12-13
 image: /images/blog/choosing-a-saas-stack-for-ai-coding-agents.webp
 imageAlt: "Barre orizzontali di lunghezze diverse misurate con un righello, con la più lunga evidenziata in ciano."
 tags:
@@ -189,7 +189,7 @@ Oltre alla tipizzazione contano due proprietà. Le query Drizzle somigliano a SQ
 
 I tipi descrivono ciò in cui credi. Gli schemi lo verificano. Ogni punto in cui i dati entrano nel processo (body HTTP, variabili d’ambiente, payload dei webhook, risposte di terze parti, colonne JSON del database) è un punto in cui il sistema di tipi si fida di una promessa che nessuno ha verificato.
 
-In questa applicazione Zod esegue il parsing degli input delle server function, dei parametri di ricerca delle route e dei valori dei form, mentre l’SDK di Polar verifica ed esegue il parsing dei payload dei webhook. I binding dell’ambiente sono tipizzati da Wrangler anziché sottoposti a parsing, quindi sono il confine che viene ancora preso sulla fiducia.
+In questa applicazione Zod esegue il parsing degli input delle server function, dei parametri di ricerca delle route e dei valori dei form, mentre l’SDK di Polar verifica ed esegue il parsing dei payload dei webhook. I binding dell’ambiente sono tipizzati a partire da `cloudflare.config.ts` anziché sottoposti a parsing, quindi sono il confine che viene ancora preso sulla fiducia.
 
 Per il lavoro di un agente questo conta più che per quello di una persona. Chi scrive un’integrazione tende a diffidare del payload perché si è già scottato. Un agente scrive l’happy path con totale sicurezza, perché l’happy path è ciò che contengono soprattutto i suoi dati di addestramento. Uno schema al confine trasforma quell’ottimismo in un errore intercettato, con un messaggio che indica il campo.
 

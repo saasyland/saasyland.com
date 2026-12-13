@@ -151,7 +151,7 @@ Chaque page sous `content/docs`, chaque article sous `content/blog` et chaque en
 - une page de documentation nomme un hôte local ou un sous-domaine de `APP_DOMAIN` que `appHostsForMode` n’autorise dans aucun mode de build ;
 - une entrée du journal des modifications n’est nommée ni d’après un numéro de pull request ni d’après un hash de commit complet, ou l’exécution de CI d’une pull request ne trouve pas de `content/changelog/<number>.en-US.mdx` à son numéro ;
 - une page de la documentation, un article du blog ou une entrée du journal des modifications écrit une version exacte x.y.z ailleurs que juste après son paquet en code en ligne (voir [Noms de paquets et versions](#package-names-and-versions)) ;
-- la référence des routes, la page des scripts ou un tableau des variables d’environnement omet une constante `ROUTES`, un script de `package.json` ou un secret de `wrangler.jsonc`, ou lui donne une valeur erronée ;
+- la référence des routes ou la page des scripts omet une constante `ROUTES` ou un script de `package.json`, ou lui donne une valeur erronée ;
 - un lien interne se termine par une barre oblique, `/index` ou `.html`, ou commence par une locale ou un alias de langue comme `/pl/` : le site redirige un tel chemin, et `localizeHref` ajoute la locale de la page à chaque lien interne ;
 - une traduction omet ou ajoute du code en ligne, un composant, une prop de composant autre que `title`, `description`, `excerpt` et `unreleased`, ou un lien vers une autre page, ou n’a pas le même nombre de lignes de tableau que la page anglaise.
 

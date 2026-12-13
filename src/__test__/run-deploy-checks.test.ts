@@ -29,12 +29,11 @@ describe("deployChecks", () => {
     expect(deployChecks(scripts, environment)).not.toStrictEqual([])
   })
 
-  it.each(DEPLOYED_ENVIRONMENTS)("runs the checks for %s after the bindings and the secrets and before the build", (environment) => {
+  it.each(DEPLOYED_ENVIRONMENTS)("runs the checks for %s after the secrets and before the build", (environment) => {
     expect(scripts[`deploy:${environment}`]).toMatch(
       new RegExp(
         [
-          `^bun scripts/verify-bindings\\.ts ${environment}`,
-          `bun scripts/prepare-deploy-secrets\\.ts ${environment}`,
+          `^bun scripts/prepare-deploy-secrets\\.ts ${environment}`,
           `bun scripts/run-deploy-checks\\.ts ${environment}`,
           `bun run build:${environment} `,
         ].join(" && "),

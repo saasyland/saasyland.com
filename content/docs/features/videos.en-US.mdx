@@ -51,7 +51,7 @@ Deleting a lesson, a chapter or a course, or removing one with an import, also r
 The Worker cannot run FFmpeg, so encoding happens on a machine that can:
 
 1. Install FFmpeg, which includes `ffprobe`: `brew install ffmpeg` on macOS. Set `FFMPEG` and `FFPROBE` to use other binaries.
-2. Sign in to Cloudflare with `bunx wrangler login`. The script runs Wrangler with that login, like the `db:migrate:*` scripts, and reads no `.env` file.
+2. Sign in to Cloudflare with `vp exec cf auth login`. The script runs `cf` with that login, like the `db:migrate:*` scripts, and reads no `.env` file.
 3. Run the encoder for the environment the uploads are in:
 
 ```bash
@@ -60,7 +60,7 @@ bun run video:encode:production
 
 `video:encode:preview`, `video:encode:development` and `video:encode:test` do the same for the preview database and bucket and for the local development and test state. The lesson editor shows the command of the environment it runs in.
 
-`scripts/encode-videos.ts` lists the `queued` uploads, and for each one marks it `encoding`, downloads the source with `wrangler r2 object get`, encodes it as `video:publish` does, uploads the streams under `videos/<uploadId>/` and then, in one statement list, registers the video, puts it on the lesson and deletes the upload row (`finishEncodingQueries` in `src/modules/video-upload/video-upload.encoder.ts`), before it deletes the source. The video is named after the file. A file FFmpeg cannot read is marked `failed` with `unreadable`; any other error with `encoding`. An upload that was cancelled or replaced while it was encoding is left alone, and the streams the encoder uploaded for it are deleted.
+`scripts/encode-videos.ts` lists the `queued` uploads, and for each one marks it `encoding`, downloads the source with `cf r2 objects get`, encodes it as `video:publish` does, uploads the streams under `videos/<uploadId>/` and then, in one statement list, registers the video, puts it on the lesson and deletes the upload row (`finishEncodingQueries` in `src/modules/video-upload/video-upload.encoder.ts`), before it deletes the source. The video is named after the file. A file FFmpeg cannot read is marked `failed` with `unreadable`; any other error with `encoding`. An upload that was cancelled or replaced while it was encoding is left alone, and the streams the encoder uploaded for it are deleted.
 
 The browser suite has no FFmpeg: its test Worker answers `/__test/videos/encode` by copying the seeded test video's streams for each queued upload and finishing it with the same `finishEncodingQueries`.
 
@@ -99,7 +99,7 @@ bun run video:publish:production lesson-01.mp4 --title "Lesson 01" --poster cove
 
 `--poster` and `--captions` are optional. Use `video:publish:preview` for the preview environment. Then pick the video in the lesson's **Use an existing video**.
 
-`scripts/publish-video.ts` reads the bucket name from the environment's `MEDIA` binding in `wrangler.jsonc`, encodes into a temporary directory, uploads the files with `wrangler r2 bulk put --remote`, grouped by content type, and inserts the `video` row with `wrangler d1 execute DB --env <environment> --remote`. If that fails, it deletes the uploaded objects with `wrangler r2 object delete`. `publish-video.ts` and `encode-videos.ts` share the encoding steps in `scripts/video-pipeline.ts`; the planning (renditions, FFmpeg arguments, storyboard, file names) lives in `src/modules/video/video.encoding.ts` and `video.files.ts`, which the Worker uses too.
+`scripts/publish-video.ts` reads the bucket name from the environment's `MEDIA` binding in `cloudflare.config.ts`, encodes into a temporary directory, uploads the files one by one with `cf r2 objects put`, each with its content type, and inserts the `video` row with `cf d1 raw`. If that fails, it deletes the uploaded objects with `cf r2 objects delete`. `publish-video.ts` and `encode-videos.ts` share the encoding steps in `scripts/video-pipeline.ts`; the planning (renditions, FFmpeg arguments, storyboard, file names) lives in `src/modules/video/video.encoding.ts` and `video.files.ts`, which the Worker uses too.
 
 ## Cost
 

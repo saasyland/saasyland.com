@@ -179,7 +179,6 @@ describe("sourceFiles", () => {
 
   it("leaves out the generated files that .gitattributes marks", () => {
     expect(files).not.toContain("src/routeTree.gen.ts")
-    expect(files).not.toContain("src/types/worker-configuration.d.ts")
   })
 
   it("lists every kind of source and style file", () => {

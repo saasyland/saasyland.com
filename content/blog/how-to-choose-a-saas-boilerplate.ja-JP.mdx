@@ -6,7 +6,7 @@ metaDescription: "SaaS ボイラープレートを買う前の 14 のチェッ�
 excerpt: "SaaS ボイラープレートは何年も付き合っていく選択ですが、ほとんどの比較は機能の一覧で終わっています。このチェックリストでは、お金を払う前に自分で確かめるべきことを扱います。コードを読めるか、自分のスタックに合うか、現在何が提供されているか、テストが実行できるか、ログインと課金の Webhook をどう扱うか、アップデートがどう届くか、ライセンスが何を数えるか、そして離れるときにどれだけのコストがかかるか。コピーして使える採点表も付けています。"
 author: piotr-borowiecki
 date: 2026-12-04
-updated: 2026-12-12
+updated: 2026-12-13
 image: /images/blog/how-to-choose-a-saas-boilerplate.webp
 imageAlt: "6 つの行があり、それぞれ箱の後に灰色の正方形が並んでいます。4 つの箱は白で、最後の箱はシアンで枠に囲まれています。1 つの行は、箱と、×印の付いた輪郭だけの正方形の列です。"
 tags:
@@ -111,7 +111,7 @@ SaaS を始める方法は 4 つあり、チェックリストの当てはまり
 
 もう 1 つ探すべきレイヤーがあります。**自分のコードの下に何があるか**です。一般的なフレームワークで書かれたプレーンなコードのスターターもあれば、ベンダー独自のフレームワークやランタイムの上で動くものもあります。後者が優れていることもありますが、その場合はアップグレードのたびにそれに依存することになります。どちらも間違いではありません。どちらを買うのかを把握しておいてください。
 
-**確かめ方。** `package.json` とデプロイの設定を読みます。見覚えのない依存関係は、どれも自分が保守することになるものです。ホスト固有の設定ファイル（`wrangler.jsonc`、`vercel.json`、`Dockerfile`）を探して、実際にどこで動くことを想定しているかを確認します。
+**確かめ方。** `package.json` とデプロイの設定を読みます。見覚えのない依存関係は、どれも自分が保守することになるものです。ホスト固有の設定ファイル（`cloudflare.config.ts` または `wrangler.jsonc`、`vercel.json`、`Dockerfile`）を探して、実際にどこで動くことを想定しているかを確認します。
 
 **私たちの場合。** SaaSy Land の CLI は、私たちのフレームワークを下に一切挟まず、選んだスタックのプレーンなコードを書き出します。現在選べるのは、React 上の TanStack Start を、D1 を使う Cloudflare Workers で動かすか、Caddy の背後で SQLite を使う Docker イメージとして自分のサーバーで動かす構成、Drizzle か Prisma（Prisma は自分のサーバーではまだ使えません）、1 つのアプリか Hono の API を分けたワークスペース、Better Auth かログインなし、Polar、Stripe、または課金なし、メールには Resend か Plunk、そしてリアルタイムの追加機能です。ほかのフレームワーク、Vercel、Postgres は[ロードマップ](/docs/project/roadmap)にあり、[コンフィギュレーター](/#cli)では現在生成できるものだけを選べます。スタックが Vercel 上の Next.js なら、私たちはまだあなたのキットではありません。そうでないふりをするページは、チェック 3 に不合格になるでしょう。TanStack Start でのほかの選択肢は [TanStack Start スターターキットの比較](/blog/best-tanstack-start-saas-starter-kits)に挙げており、Next.js、SvelteKit、Laravel、Django、Rails については[スタックをまたいで 14 の SaaS ボイラープレートを比較した記事](/blog/best-saas-boilerplates-and-starter-kits)で取り上げています。
 

@@ -49,16 +49,16 @@ The contract validates the answers with the stack's own schema, so a stack that 
 
 ## Publishing bundles
 
-The website never writes to the <RepositoryFact name="cliBundleBinding" /> bucket. The CLI repository's release workflow uploads each release's archive, unchanged, to the buckets below, which `wrangler.jsonc` binds:
+The website never writes to the <RepositoryFact name="cliBundleBinding" /> bucket. The CLI repository's release workflow uploads each release's archive, unchanged, to the buckets below, which `cloudflare.config.ts` binds:
 
-<RepositoryTable columns={["Environment", "Bucket"]} name="cliBundleBuckets" />
+<RepositoryTable columns={["Mode", "Bucket"]} name="cliBundleBuckets" />
 
-- Every release goes to both deployed buckets: the preview bucket serves the journey suite on the preview deployment, and the production bucket serves customers. The `development` and `test` buckets are local: `bun run db:seed:local` and `bun run db:reset:test` seed them with the archive in `e2e/fixtures/bundle` and its digest through Wrangler's `getPlatformProxy`.
+- Every release goes to both deployed buckets: the preview bucket serves the journey suite on the preview deployment, and the production bucket serves customers. The `development` and `test` buckets are local: `bun run db:seed:local` and `bun run db:reset:test` seed them with the archive in `e2e/fixtures/bundle` and its digest through Miniflare, which `scripts/local-platform.ts` starts.
 - The object key is <RepositoryFact name="cliBundleKey" />, with the version exactly as the CLI sends it in `version`.
 - The content type is <RepositoryFact name="cliBundleContentType" />, with no content encoding: the archive itself is the object, and a `Content-Encoding` would let HTTP clients decompress it before the CLI checks it.
 - The object is the archive that `serializeBundle` wrote. Its content's SHA-256 is the digest the release pins, so a CLI that has the pin refuses any other bytes, and a published archive never changes.
 - The object carries that SHA-256, in lowercase hex, as its custom metadata <RepositoryFact name="cliBundleDigestMetadata" />: `customMetadata` in the Workers API, the `x-amz-meta-<name>` header in R2's S3 API. The Worker answers with it and never reads the archive to compute it, so an object without it is not served.
-- The CLI repository's `bun run bundle:upload <version>` writes the archive, its content type and its digest through R2's S3 API, under an API token that may write to both buckets, and reads them back. `wrangler r2 object put` sets no custom metadata, so it cannot publish a bundle.
+- The CLI repository's `bun run bundle:upload <version>` writes the archive, its content type and its digest through R2's S3 API, under an API token that may write to both buckets, and reads them back. `cf r2 objects put` sets no custom metadata, so it cannot publish a bundle.
 
 ## Errors
 

@@ -29,7 +29,7 @@ jobs:
       - name: Pack the build, the seeded test state and the release tags the build read
         run: |
           git tag --list | LC_ALL=C sort > test-worker.tags
-          tar --zstd --create --file test-worker-${{ inputs.browser }}.tar.zst dist .wrangler/deploy .wrangler/test test-worker.tags
+          tar --zstd --create --file test-worker-${{ inputs.browser }}.tar.zst .cloudflare/output .cloudflare/test-state test-worker.tags
       - name: Upload the test build
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

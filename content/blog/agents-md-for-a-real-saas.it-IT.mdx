@@ -6,7 +6,7 @@ metaDescription: "Quali file leggono Claude Code, Codex, Copilot e Cursor, cosa 
 excerpt: "Il file di istruzioni è l’unico testo che ogni sessione di un agente legge. Questa guida parte da quale file legge ogni agente di programmazione, poi spiega cosa metterci e cosa spostare nei controlli, come scrivere regole che un agente segue, i criteri di completamento, i percorsi che richiedono una persona e come mantenere il file breve e veritiero, con la storia del nostro AGENTS.md e un template da copiare."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-10
+updated: 2026-12-13
 image: /images/blog/agents-md-for-a-real-saas.webp
 imageAlt: "Cinque file di quadrati grigi di lunghezze diverse, come le righe di un file breve, attraversano una linea ciano e diventano ciascuna due quadrati bianchi; una fila è barrata prima della linea, e l’ultimo quadrato bianco è incorniciato in ciano."
 tags:
@@ -202,10 +202,10 @@ Una regola in un file di istruzioni viene letta nel mezzo di un compito, accanto
 
 ### Esempio concreto: una regola, tre versioni
 
-La prima regola del nostro file mostra come matura una regola. Quando la #122 ha ripristinato il file, il 13 novembre 2026, la regola era assoluta: «Nessun commento da nessuna parte: codice, test, script, configurazione, CSS». Il giorno dopo la #133 si è scontrata con la prima eccezione che la regola non aveva previsto, i file generati che uno strumento scrive con i propri commenti, e la regola ha guadagnato una frase: «Sono esenti solo i file generati (`src/routeTree.gen.ts`, `src/types/worker-configuration.d.ts`)». Il 25 novembre la regola è stata allentata per ammettere un commento che serve davvero e rimanda altrove, e la #396 ha cambiato la regola, la regola di lint e il controllo dei contenuti in un’unica pull request:
+La prima regola del nostro file mostra come matura una regola. Quando la #122 ha ripristinato il file, il 13 novembre 2026, la regola era assoluta: «Nessun commento da nessuna parte: codice, test, script, configurazione, CSS». Il giorno dopo la #133 si è scontrata con la prima eccezione che la regola non aveva previsto, i file generati che uno strumento scrive con i propri commenti, e la regola ha guadagnato una frase: «Sono esenti solo i file generati (`src/routeTree.gen.ts`, `src/types/worker-configuration.d.ts`)». Il 25 novembre la regola è stata allentata per ammettere un commento che serve davvero e rimanda altrove, e la #396 ha cambiato la regola, la regola di lint e il controllo dei contenuti in un’unica pull request. Da allora l’eccezione si è ridotta all’albero delle route, perché i tipi del Worker vengono ora generati in `.cloudflare/types/`, che Git ignora:
 
 ```md title="AGENTS.md"
-1. No comment unless it is really needed, and then only one line that links to where the reason lives (an `https://` docs page, README, roadmap or upstream issue, or a `/docs/` path) after a few words, or the `# v4` version tag after an action pinned to a commit SHA; explanations, banners, TODOs and commented-out code go into the docs, the commit message or the pull request. Generated files (`src/routeTree.gen.ts`, `src/types/worker-configuration.d.ts`) are exempt.
+1. No comment unless it is really needed, and then only one line that links to where the reason lives (an `https://` docs page, README, roadmap or upstream issue, or a `/docs/` path) after a few words, or the `# v4` version tag after an action pinned to a commit SHA; explanations, banners, TODOs and commented-out code go into the docs, the commit message or the pull request. The generated `src/routeTree.gen.ts` is exempt.
 ```
 
 Il testo e il controllo sono cambiati insieme, quindi non c’è mai stato un giorno in cui il file consentiva ciò che il controllo rifiutava. Il controllo ammette al massimo <RepositoryFact name="linkCommentWords" /> parole prima del link, e il file dice «poche parole» anziché il numero, perché il numero vive nel codice.
@@ -244,7 +244,7 @@ Alcune modifiche sono sbagliate in modi che superano ogni test: una migrazione c
 L’analisi di GitHub raccomanda tre livelli di confine, «Sempre», «Chiedi prima» e «Mai», e un file reale li richiede tutti e tre. Nel nostro, le regole senza eccezioni sono il primo livello, l’elenco della revisione umana è il secondo, e una frase dopo l’elenco è il terzo:
 
 ```md title="AGENTS.md"
-Never deploy, apply remote migrations or change secrets (`wrangler deploy`, `--remote`, `wrangler secret`); those are human steps.
+Never deploy, upload a version, apply remote migrations or change secrets (`cf deploy`, `cf workers versions create`, `cf d1 migrations apply` without `--local`, `cf workers secrets`, `--secrets-file`); those are human steps.
 ```
 
 Scrivere bene l’elenco richiede quattro pratiche.

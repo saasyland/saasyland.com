@@ -41,12 +41,12 @@ openssl pkcs8 -topk8 -nocrypt -in editor.private-key.pem -out editor.pkcs8.pem
 Der Eigentümer setzt die Secrets der App im Worker jeder Umgebung, die Beiträge bearbeiten soll, hier in der Produktion:
 
 ```sh
-bunx wrangler secret put GITHUB_APP_ID --env production
-bunx wrangler secret put GITHUB_APP_INSTALLATION_ID --env production
-bunx wrangler secret put GITHUB_APP_PRIVATE_KEY --env production < editor.pkcs8.pem
+vp exec cf workers secrets update GITHUB_APP_ID --worker saasyland --type secret_text --text "<app ID>"
+vp exec cf workers secrets update GITHUB_APP_INSTALLATION_ID --worker saasyland --type secret_text --text "<installation ID>"
+vp exec cf workers secrets update GITHUB_APP_PRIVATE_KEY --worker saasyland --type secret_text --text "$(cat editor.pkcs8.pem)"
 ```
 
-Lösche danach beide Schlüsseldateien. Die deployten Umgebungen führen diese Namen nicht in `secrets.required` von `wrangler.jsonc`, ein Deployment hängt also nie von ihnen ab: Solange einer fehlt oder ungültig ist, meldet `/admin/blog/<slug>`, dass die GitHub-App nicht eingerichtet ist, und verlinkt diese Seite, und der Rest der Website funktioniert wie zuvor. Die Testumgebung führt sie, mit Platzhalterwerten in `.env.test`, damit die Browsertests das GitHub-Double in `src/platform/testing/mocks/github.ts` erreichen, das nur ein mit dem Testschlüssel signiertes JWT annimmt.
+Lösche danach beide Schlüsseldateien. Nur der Modus `test` in `cloudflare.config.ts` deklariert diese Namen, ein Deployment hängt also nie von ihnen ab, und spätere Deployments behalten sie, sobald sie gesetzt sind: Solange einer fehlt oder ungültig ist, meldet `/admin/blog/<slug>`, dass die GitHub-App nicht eingerichtet ist, und verlinkt diese Seite, und der Rest der Website funktioniert wie zuvor. In `test` haben sie Platzhalterwerte in `.env.test`, damit die Browsertests das GitHub-Double in `src/platform/testing/mocks/github.ts` erreichen, das nur ein mit dem Testschlüssel signiertes JWT annimmt.
 
 ## Was der Editor mit ihr macht [#what-the-editor-does-with-it]
 

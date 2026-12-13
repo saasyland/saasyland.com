@@ -9,8 +9,8 @@ Estas páginas llevan el repositorio de SaaSy Land, el código de saasyland.com,
 
 ## Dos formas de ejecutarla en local
 
-- La **preview de pruebas aislada** compila la aplicación para el entorno `test` y no necesita cuentas. Sus datos están en `.wrangler/test`, `.env.test` contiene credenciales ficticias, el seed crea cuentas de prueba y las solicitudes a Resend y Polar no salen de tu equipo. Sirve un build, así que para ver un cambio tienes que volver a compilarla.
-- El **servidor de desarrollo** se recarga con cada cambio y habla con los proveedores reales: Resend envía los correos, GitHub y Google gestionan el inicio de sesión y el sandbox de Polar cobra los pagos. Su D1, KV y R2 siguen en `.wrangler/state` dentro de tu equipo, así que no necesita una cuenta de Cloudflare.
+- La **preview de pruebas aislada** compila la aplicación para el entorno `test` y no necesita cuentas. Sus datos están en `.cloudflare/test-state`, `.env.test` contiene credenciales ficticias, el seed crea cuentas de prueba y las solicitudes a Resend y Polar no salen de tu equipo. Sirve un build, así que para ver un cambio tienes que volver a compilarla.
+- El **servidor de desarrollo** se recarga con cada cambio y habla con los proveedores reales: Resend envía los correos, GitHub y Google gestionan el inicio de sesión y el sandbox de Polar cobra los pagos. Su D1, KV y R2 siguen en `.cloudflare/state` dentro de tu equipo, así que no necesita una cuenta de Cloudflare.
 
 Empieza por la preview de pruebas para echar un vistazo o ejecutar las pruebas, y pasa al servidor de desarrollo cuando trabajes en algo que envíe correos, inicie sesión o cobre un pago. [Depuración local](/docs/guides/local-debugging) compara las dos opciones.
 

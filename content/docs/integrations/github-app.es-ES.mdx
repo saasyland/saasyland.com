@@ -41,12 +41,12 @@ openssl pkcs8 -topk8 -nocrypt -in editor.private-key.pem -out editor.pkcs8.pem
 El propietario configura los secretos de la app en el Worker de cada entorno que deba editar entradas, aquí producción:
 
 ```sh
-bunx wrangler secret put GITHUB_APP_ID --env production
-bunx wrangler secret put GITHUB_APP_INSTALLATION_ID --env production
-bunx wrangler secret put GITHUB_APP_PRIVATE_KEY --env production < editor.pkcs8.pem
+vp exec cf workers secrets update GITHUB_APP_ID --worker saasyland --type secret_text --text "<app ID>"
+vp exec cf workers secrets update GITHUB_APP_INSTALLATION_ID --worker saasyland --type secret_text --text "<installation ID>"
+vp exec cf workers secrets update GITHUB_APP_PRIVATE_KEY --worker saasyland --type secret_text --text "$(cat editor.pkcs8.pem)"
 ```
 
-Después, borra los dos archivos de clave. Los entornos desplegados no incluyen estos nombres en `secrets.required` de `wrangler.jsonc`, así que un despliegue nunca depende de ellos: mientras falte uno o no sea válido, `/admin/blog/<slug>` indica que la GitHub App no está configurada y enlaza esta página, y el resto del sitio funciona como antes. El entorno de pruebas sí los incluye, con valores ficticios en `.env.test`, para que las pruebas de navegador lleguen al doble de GitHub en `src/platform/testing/mocks/github.ts`, que solo acepta un JWT firmado con la clave de prueba.
+Después, borra los dos archivos de clave. Solo el modo `test` de `cloudflare.config.ts` declara estos nombres, así que un despliegue nunca depende de ellos, y los despliegues posteriores los conservan una vez configurados: mientras falte uno o no sea válido, `/admin/blog/<slug>` indica que la GitHub App no está configurada y enlaza esta página, y el resto del sitio funciona como antes. En `test` tienen valores ficticios en `.env.test`, para que las pruebas de navegador lleguen al doble de GitHub en `src/platform/testing/mocks/github.ts`, que solo acepta un JWT firmado con la clave de prueba.
 
 ## Lo que hace el editor con ella [#what-the-editor-does-with-it]
 

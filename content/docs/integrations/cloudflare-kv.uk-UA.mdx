@@ -35,7 +35,7 @@ metaDescription: "Простір імен KV, який кожне середов
 
 KV має узгодженість у кінцевому підсумку (eventual consistency). Сесії, ліміти частоти запитів і все, що використовується для авторизації, зберігаються в D1.
 
-У Vitest `cloudflare:workers` розв'язується в `src/platform/testing/mocks/cloudflare.ts`, який надає `CACHE` у пам'яті. Середовище Wrangler `test` використовує локальний простір імен у `.wrangler/test`.
+У Vitest `cloudflare:workers` розв'язується в `src/platform/testing/mocks/cloudflare.ts`, який надає `CACHE` у пам'яті. Режим `test` використовує локальний простір імен у `.cloudflare/test-state`.
 
 ## Пов'язані посібники
 

@@ -13,6 +13,9 @@ runs:
         cache: true
         cache-toolchain: true
         run-install: false
+    - name: Turn off cf telemetry
+      shell: bash
+      run: echo "CF_SEND_TELEMETRY=false" >> "$GITHUB_ENV"
     - name: Install dependencies
       shell: bash
       run: bun install --frozen-lockfile --ignore-scripts

@@ -10,6 +10,7 @@ declare module "virtual:repository-tables" {
   export const coverageScope: import("~/scripts/repository-facts").CoverageScope
   export const moduleTables: import("~/scripts/repository-facts").ModuleTables
   export const testViewports: import("~/scripts/repository-facts").TestViewports
+  export const workerTables: import("~/scripts/repository-facts").WorkerTables
 }
 
 declare module "virtual:repository-tables/glossary" {

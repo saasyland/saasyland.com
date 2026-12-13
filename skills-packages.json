@@ -1,5 +1,5 @@
 {
-  "@cloudflare/vite-plugin": "1.72.2",
+  "@cloudflare/vite-plugin": "2.0.2",
   "@polar-sh/better-auth": "3.0.1",
   "@polar-sh/checkout": "0.6.1",
   "@polar-sh/sdk": "1.6.0",
@@ -7,7 +7,7 @@
   "@tanstack/react-start": "1.170.1",
   "@tanstack/react-table": "9.3.1",
   "better-auth": "1.7.30",
+  "cf": "1.0.0",
   "react-email": "6.11.20",
-  "resend": "6.44.0",
-  "wrangler": "4.173.1"
+  "resend": "6.44.0"
 }

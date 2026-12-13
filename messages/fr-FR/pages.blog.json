@@ -111,9 +111,9 @@
     "total": "Stack par défaut",
     "rows": {
       "toolchain": "Outillage : formateur, lint typé, hooks Git, messages de commit, projets Vitest et Playwright",
-      "worker": "Point d’entrée du Worker : redirections de langue, en-têtes de sécurité, réécriture HTML, prérendu et les environnements Wrangler",
+      "worker": "Point d’entrée du Worker : redirections de langue, en-têtes de sécurité, réécriture HTML, prérendu et une configuration du Worker par mode de build",
       "database": "Cloudflare D1 avec Drizzle, les migrations et une base de test avec ses données initiales",
-      "deploy": "Scripts de déploiement qui vérifient les bindings, préparent les secrets, migrent et vérifient le site en ligne",
+      "deploy": "Scripts de déploiement qui préparent les secrets, migrent, déploient sans créer de ressources et vérifient le site en ligne",
       "i18n": "Internationalisation : routage par langue, formateurs et les contrôles qui font échouer la CI sur une traduction manquante ou cassée",
       "translations": "L’interface dans chaque langue prise en charge",
       "interface": "Kit d’interface, structure de l’application, thèmes, un squelette pour chaque route et un tableau de données",

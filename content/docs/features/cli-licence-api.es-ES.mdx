@@ -49,16 +49,16 @@ El contrato valida las respuestas con el propio esquema del stack, así que a un
 
 ## Publicación de bundles [#publishing-bundles]
 
-El sitio web nunca escribe en el bucket <RepositoryFact name="cliBundleBinding" />. El workflow de publicación de versiones del repositorio de la CLI sube el archivo comprimido de cada versión, sin cambios, a los buckets siguientes, que vincula `wrangler.jsonc`:
+El sitio web nunca escribe en el bucket <RepositoryFact name="cliBundleBinding" />. El workflow de publicación de versiones del repositorio de la CLI sube el archivo comprimido de cada versión, sin cambios, a los buckets siguientes, que vincula `cloudflare.config.ts`:
 
-<RepositoryTable columns={["Entorno", "Bucket"]} name="cliBundleBuckets" />
+<RepositoryTable columns={["Modo", "Bucket"]} name="cliBundleBuckets" />
 
-- Cada versión se sube a los dos buckets desplegados: el bucket de preview sirve a la suite del recorrido del cliente en el despliegue de preview, y el bucket de producción sirve a los clientes. Los buckets de `development` y `test` son locales: `bun run db:seed:local` y `bun run db:reset:test` los rellenan con el archivo comprimido de `e2e/fixtures/bundle` y su hash mediante `getPlatformProxy` de Wrangler.
+- Cada versión se sube a los dos buckets desplegados: el bucket de preview sirve a la suite del recorrido del cliente en el despliegue de preview, y el bucket de producción sirve a los clientes. Los buckets de `development` y `test` son locales: `bun run db:seed:local` y `bun run db:reset:test` los rellenan con el archivo comprimido de `e2e/fixtures/bundle` y su hash mediante Miniflare, que arranca `scripts/local-platform.ts`.
 - La clave del objeto es <RepositoryFact name="cliBundleKey" />, con la versión exactamente como la CLI la envía en `version`.
 - El tipo de contenido es <RepositoryFact name="cliBundleContentType" />, sin codificación de contenido: el propio archivo comprimido es el objeto, y un `Content-Encoding` permitiría a los clientes HTTP descomprimirlo antes de que la CLI lo compruebe.
 - El objeto es el archivo comprimido que escribió `serializeBundle`. El SHA-256 de su contenido es el hash que fija la versión, así que una CLI que tenga ese hash fijado rechaza cualquier otro contenido, y un archivo comprimido publicado nunca cambia.
 - El objeto lleva ese SHA-256, en hexadecimal en minúsculas, como metadato personalizado <RepositoryFact name="cliBundleDigestMetadata" />: `customMetadata` en la API de Workers y la cabecera `x-amz-meta-<name>` en la API S3 de R2. El Worker responde con él y nunca lee el archivo comprimido para calcularlo, así que un objeto sin él no se sirve.
-- `bun run bundle:upload <version>`, del repositorio de la CLI, escribe el archivo comprimido, su tipo de contenido y su hash mediante la API S3 de R2, con un token de API que puede escribir en ambos buckets, y los vuelve a leer para comprobarlos. `wrangler r2 object put` no establece metadatos personalizados, así que no puede publicar un bundle.
+- `bun run bundle:upload <version>`, del repositorio de la CLI, escribe el archivo comprimido, su tipo de contenido y su hash mediante la API S3 de R2, con un token de API que puede escribir en ambos buckets, y los vuelve a leer para comprobarlos. `cf r2 objects put` no establece metadatos personalizados, así que no puede publicar un bundle.
 
 ## Errores
 

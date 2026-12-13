@@ -5,7 +5,7 @@ metaTitle: "Cloudflare R2 : buckets des médias et modèles"
 metaDescription: "Les buckets MEDIA et BUNDLES : stockage privé des vidéos, ressources et couvertures des cours, et bundles de modèles de la CLI, servis par le Worker."
 ---
 
-Chaque environnement lie un bucket R2 sous le nom `MEDIA` dans `wrangler.jsonc` : `saasyland` en production, `saasyland-preview` pour la préversion, un bucket local `saasyland-local` pour `bun run dev` et un bucket local `saasyland-test` pour le build de test. Les buckets sont privés : l’accès public et l’URL `r2.dev` restent désactivés, et chaque lecture passe par le Worker. La fonctionnalité des licences lie un second bucket, `BUNDLES`, pour les bundles de modèles de la CLI (voir [Bundles de modèles](#template-bundles)).
+Chaque mode lie un bucket R2 sous le nom `MEDIA` dans `cloudflare.config.ts` : `saasyland` en production, `saasyland-preview` pour la préversion, un bucket local `saasyland-local` pour `bun run dev` et un bucket local `saasyland-test` pour le build de test. Les buckets sont privés : l’accès public et l’URL `r2.dev` restent désactivés, et chaque lecture passe par le Worker. La fonctionnalité des licences lie un second bucket, `BUNDLES`, pour les bundles de modèles de la CLI (voir [Bundles de modèles](#template-bundles)).
 
 ## Organisation des objets
 
@@ -44,7 +44,7 @@ Le logo de l’entreprise est lui aussi public et non signé, sous `/media/logos
 
 ## Téléversements
 
-Le Worker n’accepte aucun téléversement de vidéo. `scripts/publish-video.ts` écrit dans le bucket avec `wrangler r2 bulk put --remote`, en utilisant votre `bunx wrangler login` ; voir [Vidéos](/docs/features/videos). Supprimer une vidéo depuis l’administration liste le préfixe et supprime les objets page par page via le binding.
+Le Worker n’accepte aucun téléversement de vidéo. `scripts/publish-video.ts` écrit chaque fichier dans le bucket avec `cf r2 objects put`, en utilisant votre `vp exec cf auth login` ; voir [Vidéos](/docs/features/videos). Supprimer une vidéo depuis l’administration liste le préfixe et supprime les objets page par page via le binding.
 
 Les ressources des leçons et les couvertures des cours sont les deux téléversements qu’accepte le Worker. `uploadLessonAttachment` reçoit d’un administrateur un fichier d’au plus <RepositoryFact name="attachmentMaxMegabytes" /> Mo et l’écrit via le binding. Supprimer une ressource, ou la leçon, le chapitre ou le cours auquel elle appartient, supprime son objet ; voir [Cours](/docs/features/courses#materials). `uploadCourseCover` reçoit d’un administrateur les tailles d’une couverture, chacune d’au plus <RepositoryFact name="courseCoverMaxMegabytes" /> Mo, et remplacer ou retirer la couverture, ou supprimer le cours, supprime ses fichiers.
 
@@ -58,7 +58,7 @@ Il contient un objet par version de la CLI, le bundle de modèles de cette versi
 
 ## Tests
 
-Dans Vitest, `cloudflare:workers` est résolu vers `src/platform/testing/mocks/cloudflare.ts`, qui fournit un bucket en mémoire pour chaque binding R2 de l’environnement `test`, `MEDIA` et `BUNDLES`, avec `get` (plages comprises), `head`, `put` de texte, d’octets ou d’un fichier avec des métadonnées personnalisées, `delete` et `list` paginé. `src/platform/testing/mocks/cache.ts` simule le cache des Workers. Le build de test utilise les buckets locaux `saasyland-test` et `saasyland-bundles-test` sous `.wrangler/test`.
+Dans Vitest, `cloudflare:workers` est résolu vers `src/platform/testing/mocks/cloudflare.ts`, qui fournit un bucket en mémoire pour chaque binding R2 de l’environnement `test`, `MEDIA` et `BUNDLES`, avec `get` (plages comprises), `head`, `put` de texte, d’octets ou d’un fichier avec des métadonnées personnalisées, `delete` et `list` paginé. `src/platform/testing/mocks/cache.ts` simule le cache des Workers. Le build de test utilise les buckets locaux `saasyland-test` et `saasyland-bundles-test` sous `.cloudflare/test-state`.
 
 ## Pages associées
 

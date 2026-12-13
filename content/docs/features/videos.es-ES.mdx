@@ -51,7 +51,7 @@ Eliminar una lección, un capítulo o un curso, o quitarlos con una importación
 El Worker no puede ejecutar FFmpeg, así que la codificación se hace en un ordenador que sí puede:
 
 1. Instala FFmpeg, que incluye `ffprobe`: `brew install ffmpeg` en macOS. Define `FFMPEG` y `FFPROBE` para usar otros binarios.
-2. Inicia sesión en Cloudflare con `bunx wrangler login`. El script ejecuta Wrangler con esa sesión, como los scripts `db:migrate:*`, y no lee ningún archivo `.env`.
+2. Inicia sesión en Cloudflare con `vp exec cf auth login`. El script ejecuta `cf` con esa sesión, como los scripts `db:migrate:*`, y no lee ningún archivo `.env`.
 3. Ejecuta el codificador del entorno en el que están las subidas:
 
 ```bash
@@ -60,7 +60,7 @@ bun run video:encode:production
 
 `video:encode:preview`, `video:encode:development` y `video:encode:test` hacen lo mismo con la base de datos y el bucket de preview y con el estado local de desarrollo y de pruebas. El editor de la lección muestra el comando del entorno en el que se ejecuta.
 
-`scripts/encode-videos.ts` enumera las subidas `queued` y, para cada una, la marca como `encoding`, descarga el origen con `wrangler r2 object get`, lo codifica como hace `video:publish`, sube los streams bajo `videos/<uploadId>/` y después, en una sola lista de sentencias, registra el vídeo, lo pone en la lección y elimina la fila de la subida (`finishEncodingQueries` en `src/modules/video-upload/video-upload.encoder.ts`), antes de eliminar el origen. El vídeo recibe el nombre del archivo. Un archivo que FFmpeg no puede leer se marca como `failed` con `unreadable`; cualquier otro error, con `encoding`. Una subida que se canceló o se sustituyó mientras se codificaba se deja como está, y se eliminan los streams que el codificador subió para ella.
+`scripts/encode-videos.ts` enumera las subidas `queued` y, para cada una, la marca como `encoding`, descarga el origen con `cf r2 objects get`, lo codifica como hace `video:publish`, sube los streams bajo `videos/<uploadId>/` y después, en una sola lista de sentencias, registra el vídeo, lo pone en la lección y elimina la fila de la subida (`finishEncodingQueries` en `src/modules/video-upload/video-upload.encoder.ts`), antes de eliminar el origen. El vídeo recibe el nombre del archivo. Un archivo que FFmpeg no puede leer se marca como `failed` con `unreadable`; cualquier otro error, con `encoding`. Una subida que se canceló o se sustituyó mientras se codificaba se deja como está, y se eliminan los streams que el codificador subió para ella.
 
 La suite de pruebas en el navegador no tiene FFmpeg: su Worker de prueba responde a `/__test/videos/encode` copiando, para cada subida en cola, los streams del vídeo de prueba incluido en los datos de prueba y terminándola con el mismo `finishEncodingQueries`.
 
@@ -99,7 +99,7 @@ bun run video:publish:production lesson-01.mp4 --title "Lesson 01" --poster cove
 
 `--poster` y `--captions` son opcionales. Usa `video:publish:preview` para el entorno de preview. Después elige el vídeo en **Usar un vídeo existente** de la lección.
 
-`scripts/publish-video.ts` lee el nombre del bucket del binding `MEDIA` del entorno en `wrangler.jsonc`, codifica en un directorio temporal, sube los archivos con `wrangler r2 bulk put --remote`, agrupados por tipo de contenido, e inserta la fila de `video` con `wrangler d1 execute DB --env <environment> --remote`. Si eso falla, elimina los objetos subidos con `wrangler r2 object delete`. `publish-video.ts` y `encode-videos.ts` comparten los pasos de codificación en `scripts/video-pipeline.ts`; la planificación (variantes, argumentos de FFmpeg, storyboard, nombres de archivo) está en `src/modules/video/video.encoding.ts` y `video.files.ts`, que también usa el Worker.
+`scripts/publish-video.ts` lee el nombre del bucket del binding `MEDIA` del entorno en `cloudflare.config.ts`, codifica en un directorio temporal, sube los archivos uno a uno con `cf r2 objects put`, cada uno con su tipo de contenido, e inserta la fila de `video` con `cf d1 raw`. Si eso falla, elimina los objetos subidos con `cf r2 objects delete`. `publish-video.ts` y `encode-videos.ts` comparten los pasos de codificación en `scripts/video-pipeline.ts`; la planificación (variantes, argumentos de FFmpeg, storyboard, nombres de archivo) está en `src/modules/video/video.encoding.ts` y `video.files.ts`, que también usa el Worker.
 
 ## Coste
 

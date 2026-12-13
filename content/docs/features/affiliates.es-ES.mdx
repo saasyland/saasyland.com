@@ -19,7 +19,7 @@ Para abrir el programa:
 2. Cambia `AFFILIATE_PROGRAM` a `FEATURE_STATUS.AVAILABLE` y publica el cambio. La página vuelve a enlazar el portal, y las visitas con parámetro de referido cargan el script.
 3. Pruébalo con el paso 4 de la configuración de abajo.
 
-No interviene ningún secreto. El único valor de Affonso que lee el Worker es `AFFONSO_PROGRAM_ID`, el ID público del programa en `vars`, que sigue definido mientras el programa está por llegar; nada en `.env.example` ni en `secrets.required` pertenece a Affonso, y Polar envía los pedidos y los reembolsos a Affonso directamente, así que el sitio nunca llama a la API de Affonso.
+No interviene ningún secreto. El único valor de Affonso que lee el Worker es `AFFONSO_PROGRAM_ID`, el ID público del programa, declarado con `bindings.text`, que sigue definido mientras el programa está por llegar; nada en `.env.example` ni entre los secretos declarados con `bindings.secret()` pertenece a Affonso, y Polar envía los pedidos y los reembolsos a Affonso directamente, así que el sitio nunca llama a la API de Affonso.
 
 ## El recorrido de un referido
 
@@ -33,17 +33,13 @@ El precio regional se sigue aplicando a los compradores referidos: el referido v
 
 ## Configuración
 
-El seguimiento está desactivado, incluso con el programa abierto, hasta que el Worker tiene `AFFONSO_PROGRAM_ID`. Es un valor público (aparece en la etiqueta del script), así que es una variable normal y no un secreto. Defínelo solo en el entorno que recibe pagos reales:
+El seguimiento está desactivado, incluso con el programa abierto, hasta que el Worker tiene `AFFONSO_PROGRAM_ID`. Es un valor público (aparece en la etiqueta del script), así que es una variable normal y no un secreto. Defínelo solo en el modo que recibe pagos reales, dentro de su `env` en `cloudflare.config.ts`:
 
-```jsonc
-"production": {
-  "vars": {
-    "AFFONSO_PROGRAM_ID": "<program ID from Affonso>",
-  },
-}
+```ts
+AFFONSO_PROGRAM_ID: bindings.text("<program ID from Affonso>"),
 ```
 
-El Worker de producción del propio SaaSy Land lo define en `wrangler.jsonc`, así que el sitio publicado registra los referidos en cuanto abre el programa. Los Workers de desarrollo y de preview no definen ninguno, y `test` define un ID ficticio para las pruebas en el navegador.
+El Worker de producción del propio SaaSy Land lo define en `cloudflare.config.ts`, así que el sitio publicado registra los referidos en cuanto abre el programa. Los Workers de desarrollo y de preview no definen ninguno, y `test` define un ID ficticio para las pruebas en el navegador.
 
 Después, una sola vez:
 
@@ -70,6 +66,6 @@ Después, una sola vez:
 - `legal-routes.component.test.tsx`: la página de condiciones se renderiza completa en todos los idiomas; en cada uno enlaza el portal de afiliados mientras el programa está abierto y, mientras está por llegar, mantiene todas las condiciones pero pide a los afiliados que escriban, sin el portal.
 - `cli-generation.test.ts`: el texto de «Cómo unirte» del programa por llegar se renderiza en ambas variantes de la generación en todos los idiomas.
 - `affiliates.test.ts`: la retención dura más que el plazo de reembolso.
-- `wrangler.test.ts`: producción tiene su propio ID de programa, y desarrollo y preview no tienen ninguno.
-- `e2e/specs/affiliates.spec.ts`: las expectativas siguen a `AFFILIATE_PROGRAM`. Una visita normal no carga ningún script. Mientras el programa está abierto, una visita con `?via=` lo carga con el ID de programa que `wrangler.jsonc` asigna a `test` y conserva la cookie de referido (el script se sustituye con `page.route`); mientras está por llegar, la misma visita no envía ninguna petición a Affonso ni guarda ninguna cookie. La página de condiciones muestra la comisión y el pago mínimo de `AFFILIATE_TERMS` y el texto de «Cómo unirte» que corresponde al estado, y enlaza el portal de afiliados solo mientras el programa está abierto.
+- `cloudflare-config.test.ts`: producción tiene su propio ID de programa, y desarrollo y preview no tienen ninguno.
+- `e2e/specs/affiliates.spec.ts`: las expectativas siguen a `AFFILIATE_PROGRAM`. Una visita normal no carga ningún script. Mientras el programa está abierto, una visita con `?via=` lo carga con el ID de programa que `cloudflare.config.ts` asigna a `test` y conserva la cookie de referido (el script se sustituye con `page.route`); mientras está por llegar, la misma visita no envía ninguna petición a Affonso ni guarda ninguna cookie. La página de condiciones muestra la comisión y el pago mínimo de `AFFILIATE_TERMS` y el texto de «Cómo unirte» que corresponde al estado, y enlaza el portal de afiliados solo mientras el programa está abierto.
 - `e2e/specs/accessibility.spec.ts`: axe analiza `/affiliates` en modo claro y oscuro.

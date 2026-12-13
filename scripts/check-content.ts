@@ -19,7 +19,6 @@ import { ROUTE_PATHS } from "~/src/lib/route-paths"
 import { buildTitle, sharedSnippetProblems, snippetLengthProblems, untranslatedSnippetProblems } from "~/src/lib/seo"
 
 import { FAILURE_EXIT_CODE } from "./run-command.ts"
-import { readWranglerEnvironment } from "./wrangler-config"
 import { APP_DOMAIN } from "~/src/presentation/branding"
 
 const MIN_ENGLISH_PROSE_WORDS = 7
@@ -50,7 +49,6 @@ const INTERNAL_LINK_PATTERN = /(?:\]\(|\bhref=")(?<path>\/(?!\/)[^)"\s?#]*)/gu
 const REDIRECTED_ENDING_PATTERN = /(?:\/index)?(?:\.html)?\/?$/u
 const HOST_PATTERN = /\b(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?\b|\b(?:localhost|127\.0\.0\.1):\d+\b/gu
 const LOCAL_HOST_PATTERN = /^(?:localhost|127\.0\.0\.1):/u
-const ENVIRONMENT_VARIABLE_PATTERN = /^[A-Z][A-Z0-9_]+$/u
 const ROUTES_PREFIX = /^ROUTES\./u
 const ROUTE_KEY_SEPARATOR = "."
 const ROUTE_WILDCARD = "/*"
@@ -108,9 +106,6 @@ const proseParagraphs = (source: string): string[] =>
     .map((paragraph) => paragraph.trim().replaceAll(/\s+/gu, " "))
     .filter((paragraph) => !/^(?:import |export |<)/u.test(paragraph) && isEnglishProse(paragraph))
 
-const wranglerEnvironments = await Promise.all(Object.values(ENVIRONMENT).map((environment) => readWranglerEnvironment(environment)))
-const workerSecrets = new Set(wranglerEnvironments.flatMap(({ secrets }) => secrets.required))
-const workerVariables = new Set([...workerSecrets, ...wranglerEnvironments.flatMap(({ vars }) => Object.keys(vars ?? {}))])
 const packageManifest: unknown = JSON.parse(readFileSync(join(REPOSITORY_DIR, "package.json"), "utf8"))
 const packageScripts = new Set(Object.keys(packageSchema.parse(packageManifest).scripts))
 const appHosts = new Set(Object.values(ENVIRONMENT).flatMap((mode) => appHostsForMode(mode)))
@@ -212,23 +207,6 @@ const scriptProblems = ({ label, target }: Translation): string[] => {
   ]
 }
 
-const documentedVariables = (target: string): Set<string> =>
-  new Set([...firstColumnCode(target)].filter((code) => ENVIRONMENT_VARIABLE_PATTERN.test(code)))
-
-const secretProblems = ({ label, target }: Translation): string[] => {
-  const documented = documentedVariables(target)
-
-  return [
-    ...undocumented({ documented, expected: workerSecrets, label }),
-    ...[...documented]
-      .filter((name) => !workerSecrets.has(name))
-      .map((name) => `${label} lists ${name}, which no environment requires as a secret`),
-  ]
-}
-
-const variableProblems = ({ label, target }: Translation): string[] =>
-  undocumented({ documented: documentedVariables(target), expected: workerVariables, label })
-
 const changedItems = ({ items, label, source, target }: Translation & { items: (text: string) => string[] }): string[] => {
   const expected = new Set(items(source))
   const found = new Set(items(target))
@@ -252,8 +230,6 @@ const structureProblems = (translation: Translation): string[] => [
 ]
 
 const DOCS_PAGE_CHECKS: Readonly<Record<string, (translation: Translation) => string[]>> = {
-  "docs/getting-started/environment-variables": secretProblems,
-  "docs/reference/environment": variableProblems,
   "docs/reference/routes": routeProblems,
   "docs/tooling/scripts": scriptProblems,
 }

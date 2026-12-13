@@ -1,10 +1,10 @@
 import { plugin } from "bun"
 import { readFile } from "node:fs/promises"
 import process from "node:process"
-import { getPlatformProxy } from "wrangler"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
+import { localPlatform } from "./local-platform.ts"
 import { seedLocalAdmin } from "./seed-local-admin.ts"
 import { seedLocalCovers, seedLocalCurriculum } from "./seed-local-courses.ts"
 import { licenseSeed } from "~/e2e/data/license.seed"
@@ -12,7 +12,7 @@ import type { TestSeed } from "~/e2e/data/seed"
 
 type LocalSeed = (env: Cloudflare.Env) => Promise<string>
 
-const platform = await getPlatformProxy<Cloudflare.Env>({ environment: ENVIRONMENT.DEVELOPMENT })
+const platform = await localPlatform(ENVIRONMENT.DEVELOPMENT)
 
 plugin({
   name: "cloudflare-workers",

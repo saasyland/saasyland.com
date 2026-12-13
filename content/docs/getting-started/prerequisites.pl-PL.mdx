@@ -9,11 +9,11 @@ To, czego potrzebujesz, zależy od tego, jak daleko posuniesz konfigurację. Izo
 
 ## Narzędzia
 
-| Narzędzie | Wersja                                           | Po co                                                                                                                                                                                          |
-| --------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Bun       | <RepositoryFact name="bunVersion" />             | Instaluje zależności z `bun.lock` i uruchamia każdy skrypt pakietu. Wersję przypina `packageManager` w `package.json`, a CI instaluje właśnie ją                                               |
-| Node.js   | <RepositoryFact name="nodeVersion" /> lub nowszy | Uruchamia narzędzia wiersza poleceń wywoływane przez skrypty, takie jak `vp`, `wrangler` i `playwright`, a D1 w pamięci używane przez Vitest korzysta z `node:sqlite`. Wersję zawiera `.nvmrc` |
-| Git       | Dowolna aktualna wersja                          | `bun install` konfiguruje hooki Git i przerywa działanie, gdy Git by ich nie uruchamiał                                                                                                        |
+| Narzędzie | Wersja                                           | Po co                                                                                                                                                                                    |
+| --------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Bun       | <RepositoryFact name="bunVersion" />             | Instaluje zależności z `bun.lock` i uruchamia każdy skrypt pakietu. Wersję przypina `packageManager` w `package.json`, a CI instaluje właśnie ją                                         |
+| Node.js   | <RepositoryFact name="nodeVersion" /> lub nowszy | Uruchamia narzędzia wiersza poleceń wywoływane przez skrypty, takie jak `vp`, `cf` i `playwright`, a D1 w pamięci używane przez Vitest korzysta z `node:sqlite`. Wersję zawiera `.nvmrc` |
+| Git       | Dowolna aktualna wersja                          | `bun install` konfiguruje hooki Git i przerywa działanie, gdy Git by ich nie uruchamiał                                                                                                  |
 
 Sprawdź, co masz zainstalowane:
 
@@ -25,7 +25,7 @@ git --version
 
 Bun powinien wypisać <RepositoryFact name="bunVersion" />, a Node.js <RepositoryFact name="nodeVersion" /> lub nowszą wersję. Z nvm polecenia `nvm install` i `nvm use` w katalogu głównym repozytorium biorą wersję z `.nvmrc`, tak jak CI. [Instrukcja instalacji Bun](https://bun.com/docs/installation#installing-older-versions) pokazuje, jak zainstalować konkretną wersję Bun.
 
-Wrangler, drizzle-kit, Playwright i CLI Vite+ to zależności deweloperskie, które `bun install` umieszcza w `node_modules`. Uruchamiaj je przez skrypty pakietu albo `bunx`, żeby zachowały wersje z `bun.lock`.
+CLI `cf`, drizzle-kit, Playwright i CLI Vite+ to zależności deweloperskie, które `bun install` umieszcza w `node_modules`. Uruchamiaj je przez skrypty pakietu, `vp exec` albo `bunx`, żeby zachowały wersje z `bun.lock`.
 
 ## Narzędzia opcjonalne
 

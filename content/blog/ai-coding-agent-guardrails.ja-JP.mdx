@@ -6,7 +6,7 @@ metaDescription: "AI コーディングエージェントのガードレール�
 excerpt: "エージェントが破れないルールは、言い聞かせただけのルールに勝ります。このガイドでは、どのルールをチェックに、どのルールを指示に置くべきか、スタイルのルールをチェックに変える方法、人が持つ 2 本目の鍵が必要なパス、完了を終了コードで定義する方法、そのコストとまだ見逃すものを、saasyland.com を支えるチェック、インシデント、CI の数値とともに示します。"
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-10
+updated: 2026-12-13
 image: /images/blog/ai-coding-agent-guardrails.webp
 imageAlt: "グレーの正方形が 2 本のレールの間にあるシアンのゲートを通って白に変わり、×印の付いた正方形が 1 つだけゲートの手前で止められています。"
 tags:
@@ -285,7 +285,7 @@ export const noComments = defineRule({
 | お金                         | 誤った Webhook のハンドラーも、再試行、返金、チャージバックが届くまでは正しく動く    | `src/modules/license/license.webhooks.ts`、`src/modules/license/use-cases/`、`src/integrations/polar/`、`src/integrations/affonso/` |
 | 本人確認と権限               | ログインが動いても、有効期限、取り消し、ロールについては何も証明されない             | `src/integrations/better-auth/`（権限は `auth.access.ts`）と `src/modules/lesson/lesson.access.ts`                                  |
 | ほかが依存するコントラクト   | それが変わると、自分ではデプロイしないソフトウェアが壊れる                           | `src/modules/license/license.api.ts` と `src/routes/api/cli.v1.*`（CLI のライセンス API）                                           |
-| シークレットとデプロイの設定 | シークレットをログに出力しても出荷しても、完璧に動いてしまう                         | `wrangler.jsonc`、`.env*`、シークレットを読むすべてのもの                                                                           |
+| シークレットとデプロイの設定 | シークレットをログに出力しても出荷しても、完璧に動いてしまう                         | `cloudflare.config.ts`、`.env*`、シークレットを読むすべてのもの                                                                     |
 | ガードレールそのもの         | チェックを編集できるエージェントは、チェックを通過できる                             | `.github/workflows/`                                                                                                                |
 
 私たちの `AGENTS.md` はこのリストを記載し、各エントリに理由を添えています。それはエージェントにも、次に読む人にも役立ちます。

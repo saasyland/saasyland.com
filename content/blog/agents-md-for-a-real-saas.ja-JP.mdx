@@ -6,7 +6,7 @@ metaDescription: "Claude Code、Codex、Copilot、Cursor が読むファイル�
 excerpt: "指示ファイルは、エージェントのどのセッションも必ず読む唯一のテキストです。このガイドでは、まず各コーディングエージェントがどのファイルを読むかを示し、そのうえで、そこに書くこととチェックに移すこと、エージェントが従うルールの書き方、完了の定義、人の承認が必要なパス、ファイルを短く正確に保つ方法を、私たち自身の AGENTS.md の変遷と、コピーして使えるテンプレートとともに紹介します。"
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-10
+updated: 2026-12-13
 image: /images/blog/agents-md-for-a-real-saas.webp
 imageAlt: "短いファイルの行のように長さのそろわないグレーの正方形が 5 行並び、シアンの線を越えると各行 2 つの白い正方形になります。1 行は線の手前で×印で消され、最後の白い正方形はシアンの枠で囲まれています。"
 tags:
@@ -165,10 +165,10 @@ Anthropic の Claude Code のドキュメントも、2 種類の制御のあい�
 
 ### 実例：1 つのルールの 3 つの版
 
-私たちのファイルの最初のルールは、ルールがどう成熟していくかを示しています。2026年11月13日に #122 がファイルを復活させたとき、このルールは絶対的でした。「コメントはどこにも書かない。コード、テスト、スクリプト、設定、CSS のいずれにも」。翌日、#133 は、ルールが想定していなかった最初の例外に出会いました。ツールが独自のコメント付きで書き出す生成ファイルです。そこでルールに一文が加わりました。「生成ファイル（`src/routeTree.gen.ts`、`src/types/worker-configuration.d.ts`）だけは対象外とする」。11月25日には、本当に必要で、ほかの場所を指すコメントなら認めるようにルールが緩められ、#396 がルール、リントルール、コンテンツチェックを 1 つのプルリクエストで変更しました。
+私たちのファイルの最初のルールは、ルールがどう成熟していくかを示しています。2026年11月13日に #122 がファイルを復活させたとき、このルールは絶対的でした。「コメントはどこにも書かない。コード、テスト、スクリプト、設定、CSS のいずれにも」。翌日、#133 は、ルールが想定していなかった最初の例外に出会いました。ツールが独自のコメント付きで書き出す生成ファイルです。そこでルールに一文が加わりました。「生成ファイル（`src/routeTree.gen.ts`、`src/types/worker-configuration.d.ts`）だけは対象外とする」。11月25日には、本当に必要で、ほかの場所を指すコメントなら認めるようにルールが緩められ、#396 がルール、リントルール、コンテンツチェックを 1 つのプルリクエストで変更しました。その後、Worker の型が Git の無視する `.cloudflare/types/` に生成されるようになったため、例外はルートツリーだけになりました。
 
 ```md title="AGENTS.md"
-1. No comment unless it is really needed, and then only one line that links to where the reason lives (an `https://` docs page, README, roadmap or upstream issue, or a `/docs/` path) after a few words, or the `# v4` version tag after an action pinned to a commit SHA; explanations, banners, TODOs and commented-out code go into the docs, the commit message or the pull request. Generated files (`src/routeTree.gen.ts`, `src/types/worker-configuration.d.ts`) are exempt.
+1. No comment unless it is really needed, and then only one line that links to where the reason lives (an `https://` docs page, README, roadmap or upstream issue, or a `/docs/` path) after a few words, or the `# v4` version tag after an action pinned to a commit SHA; explanations, banners, TODOs and commented-out code go into the docs, the commit message or the pull request. The generated `src/routeTree.gen.ts` is exempt.
 ```
 
 文面とチェックが一緒に変わったので、チェックが拒否するものをファイルが許していた日は一日もありません。チェックはリンクの前に最大 <RepositoryFact name="linkCommentWords" /> 語までを許し、ファイルは数値ではなく「数語」と書いています。数値はコードの中にあるからです。
@@ -207,7 +207,7 @@ Anthropic のドキュメントは、フックが強制している場合でも�
 GitHub の分析は、「常に行う」（Always）、「先に確認する」（Ask first）、「決して行わない」（Never）という 3 段階の境界を勧めており、実際のファイルには 3 つとも必要です。私たちのファイルでは、例外のないルールが 1 段目、人間によるレビューのリストが 2 段目、そしてリストの後の一文が 3 段目です。
 
 ```md title="AGENTS.md"
-Never deploy, apply remote migrations or change secrets (`wrangler deploy`, `--remote`, `wrangler secret`); those are human steps.
+Never deploy, upload a version, apply remote migrations or change secrets (`cf deploy`, `cf workers versions create`, `cf d1 migrations apply` without `--local`, `cf workers secrets`, `--secrets-file`); those are human steps.
 ```
 
 リストをうまく書くには、4 つの実践が必要です。

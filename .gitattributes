@@ -13,6 +13,5 @@
 
 src/integrations/drizzle-orm/migrations/meta/** linguist-generated
 src/routeTree.gen.ts linguist-generated
-src/types/worker-configuration.d.ts linguist-generated
 
 content/** linguist-documentation

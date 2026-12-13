@@ -5,6 +5,8 @@ import type { Page } from "@playwright/test"
 import { frontmatter } from "fumadocs-core/content/md/frontmatter"
 import * as zod from "zod"
 
+import { CLIENT_DIR } from "../../scripts/build-output"
+
 import { BLOG_ARCHIVE, BLOG_TAG } from "../../src/data/blog"
 import { DOCS_CONTENT_ID } from "../../src/data/navigation.constants"
 import { I18N, type SupportedLocale } from "../../src/integrations/use-intl/i18n.config"
@@ -19,7 +21,6 @@ import { collapse, readerText } from "../fixtures/reader-text"
 import { breadcrumbTrails, nodesOf, structuredDataNodes } from "../fixtures/structured-data"
 import { expect, test } from "../fixtures/test"
 
-const CLIENT_DIR = "dist/client"
 const LOCATION = /<loc>(?<url>[^<]+)<\/loc>/gu
 const URL_ENTRY = /<url>\s*<loc>(?<url>[^<]+)<\/loc>\s*(?:<lastmod>(?<lastmod>[^<]+)<\/lastmod>)?/gu
 const BLOG_POST_FILE = /^(?<slug>.+)\.(?<locale>[^.]+)\.mdx$/u

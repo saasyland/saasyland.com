@@ -111,9 +111,9 @@
     "total": "Standard-Stack",
     "rows": {
       "toolchain": "Toolchain: Formatter, typbewusstes Linting, Git-Hooks, Commit-Nachrichten, Vitest-Projekte und Playwright",
-      "worker": "Worker-Einstieg: Locale-Weiterleitungen, Sicherheits-Header, HTML-Umschreibung, Prerendering und die Wrangler-Umgebungen",
+      "worker": "Worker-Einstieg: Locale-Weiterleitungen, Sicherheits-Header, HTML-Umschreibung, Prerendering und eine Worker-Konfiguration pro Build-Modus",
       "database": "Cloudflare D1 mit Drizzle, Migrationen und eine Testdatenbank mit ihren Startdaten",
-      "deploy": "Deploy-Skripte, die Bindings prüfen, Secrets vorbereiten, migrieren und die Live-Website prüfen",
+      "deploy": "Deploy-Skripte, die Secrets vorbereiten, migrieren, ohne neue Ressourcen deployen und die Live-Website prüfen",
       "i18n": "Internationalisierung: Locale-Routing, Formatierer und die Prüfungen, die CI bei einer fehlenden oder fehlerhaften Übersetzung scheitern lassen",
       "translations": "Die Oberfläche in jeder unterstützten Sprache",
       "interface": "UI-Kit, App-Shell, Themes, ein Skeleton für jede Route und eine Datentabelle",

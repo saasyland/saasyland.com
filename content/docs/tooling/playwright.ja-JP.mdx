@@ -4,7 +4,7 @@ description: "隔離されたテスト用 Worker に対するブラウザーテ�
 metaTitle: "Playwright のブラウザーテストとジャーニー"
 ---
 
-Playwright は、ビルドしたアプリケーションを実際のブラウザーでテストします。スイートは Wrangler の `test` 環境に対して実行されます。この環境では、`.wrangler/test` 内のローカル D1、KV、R2、`.env.test` のダミー認証情報、そして Resend と Polar へのリクエストを横取りするテスト用エントリー `src/platform/testing/worker.ts` を使います。
+Playwright は、ビルドしたアプリケーションを実際のブラウザーでテストします。スイートは `cloudflare.config.ts` の `test` モードに対して実行されます。このモードでは、`.cloudflare/test-state` 内のローカル D1、KV、R2、`.env.test` のダミー認証情報、そして Resend と Polar へのリクエストを横取りするテスト用エントリー `src/platform/testing/worker.ts` を使います。
 
 ```sh
 bun run test:e2e:install

@@ -41,12 +41,12 @@ openssl pkcs8 -topk8 -nocrypt -in editor.private-key.pem -out editor.pkcs8.pem
 所有者は、記事を編集する各環境の Worker にアプリのシークレットを設定します。次の例は本番環境です。
 
 ```sh
-bunx wrangler secret put GITHUB_APP_ID --env production
-bunx wrangler secret put GITHUB_APP_INSTALLATION_ID --env production
-bunx wrangler secret put GITHUB_APP_PRIVATE_KEY --env production < editor.pkcs8.pem
+vp exec cf workers secrets update GITHUB_APP_ID --worker saasyland --type secret_text --text "<app ID>"
+vp exec cf workers secrets update GITHUB_APP_INSTALLATION_ID --worker saasyland --type secret_text --text "<installation ID>"
+vp exec cf workers secrets update GITHUB_APP_PRIVATE_KEY --worker saasyland --type secret_text --text "$(cat editor.pkcs8.pem)"
 ```
 
-その後、鍵のファイルを両方とも削除します。デプロイ先の環境では `wrangler.jsonc` の `secrets.required` にこれらの名前を挙げていないため、デプロイがシークレットに依存することはありません。どれかが欠けているか無効な間は、`/admin/blog/<slug>` が GitHub App は設定されていないと表示してこのページへリンクし、サイトのほかの部分はこれまでどおり動きます。テスト環境ではこれらを挙げ、`.env.test` にダミーの値を置いているため、ブラウザーテストは `src/platform/testing/mocks/github.ts` の GitHub ダブルに届きます。このダブルはテスト用の鍵で署名された JWT だけを受け付けます。
+その後、鍵のファイルを両方とも削除します。これらの名前を宣言しているのは `cloudflare.config.ts` の `test` モードだけなので、デプロイがこれらのシークレットに依存することはなく、一度設定すれば以降のデプロイでも残ります。どれかが欠けているか無効な間は、`/admin/blog/<slug>` が GitHub App は設定されていないと表示してこのページへリンクし、サイトのほかの部分はこれまでどおり動きます。`test` では `.env.test` にダミーの値を置いているため、ブラウザーテストは `src/platform/testing/mocks/github.ts` の GitHub ダブルに届きます。このダブルはテスト用の鍵で署名された JWT だけを受け付けます。
 
 ## エディターでの使い方 [#what-the-editor-does-with-it]
 

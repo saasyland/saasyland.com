@@ -40,9 +40,9 @@ const ALL_PACKAGES = [
   dependency("@tanstack/react-start", "1.169.7"),
   dependency("@tanstack/react-table", "9.3.1"),
   dependency("better-auth", "1.7.27"),
+  dependency("cf", "1.1.0"),
   dependency("react-email", "6.11.16"),
   dependency("resend", "6.39.0"),
-  dependency("wrangler", "4.166.0"),
 ]
 
 const RECORDED = Object.fromEntries(ALL_PACKAGES.map(({ name, version }) => [name, version]))
@@ -105,12 +105,12 @@ describe("packageProblems", () => {
 
   it("asks for a skills update when a documented package moved, has no recorded version or is no longer documented", () => {
     const moved = ALL_PACKAGES.map((each) => (each.name === RESEND ? dependency(RESEND, "6.40.0") : each))
-    const { wrangler, ...withoutWrangler } = RECORDED
+    const { cf, ...withoutCf } = RECORDED
 
-    expect(packageProblems(moved, { ...withoutWrangler, retired: "1.0.0" })).toStrictEqual([
+    expect(packageProblems(moved, { ...withoutCf, retired: "1.0.0" })).toStrictEqual([
+      `cf ${String(cf)} has no version in ${SKILL_PACKAGES}: run ${SKILLS_UPDATE_COMMAND}`,
       `${RESEND} is 6.40.0 in ${BUN_LOCK}, but the agent skills were last updated for 6.39.0: run ${SKILLS_UPDATE_COMMAND}`,
       `${SKILL_PACKAGES} records retired, which no skill source documents: run ${SKILLS_UPDATE_COMMAND}`,
-      `wrangler ${String(wrangler)} has no version in ${SKILL_PACKAGES}: run ${SKILLS_UPDATE_COMMAND}`,
     ])
   })
 

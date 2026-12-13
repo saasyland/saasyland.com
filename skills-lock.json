@@ -908,13 +908,6 @@
       "source": "cloudflare/skills",
       "sourceType": "github"
     },
-    "wrangler": {
-      "commit": "5108325ecceabc899c761e07aa617b09c02445ee",
-      "computedHash": "182e370d8c26e6bcb896a57a63e6cab006b253b9278cc3515f7b9db2c4d07661",
-      "skillPath": "skills/wrangler/SKILL.md",
-      "source": "cloudflare/skills",
-      "sourceType": "github"
-    },
     "writing-beats": {
       "commit": "abeeaf95660ba9e8b7c753eb38f441ca707a8823",
       "computedHash": "5af3ce4383f995c76a4780b3d3029af8e9c69aa1a44d57a6c8bc13a820836b8a",

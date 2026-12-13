@@ -5,7 +5,7 @@ metaDescription: "The toolchain and the quality gates: Vite+, lint and format, V
 metaTitle: "Tooling: toolchain, quality gates and CI"
 ---
 
-The repository uses Bun as package manager and script runner and Vite+ (`vp`) for the dev server, builds, tests, linting and formatting. Wrangler manages Cloudflare environments and migrations, and Playwright runs browser tests.
+The repository uses Bun as package manager and script runner and Vite+ (`vp`) for the dev server, builds, tests, linting and formatting. Cloudflare's `cf` CLI, which runs on Node through `vp exec cf`, deploys the Worker that `cloudflare.config.ts` declares for each mode and applies the D1 migrations, and Playwright runs browser tests.
 
 ## In this chapter
 

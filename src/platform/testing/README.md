@@ -94,9 +94,9 @@ Browser tests use `worker.ts`, which installs the same provider doubles in the t
 
 `vp test` runs the Node, integration, and jsdom projects from the `test` block of `vite.config.ts`. It uses only the React transform; it does not start a Worker or contact remote bindings.
 
-Playwright runs the built application through `vp preview`. At build time, the standard `CLOUDFLARE_ENV=test` setting selects `env.test` in the root `wrangler.jsonc`: the test Worker entry point, local D1/KV bindings, and secrets from `.env.test`. Cloudflare carries that configuration and those local secrets into the preview build automatically. Preview uses `--mode test` to select isolated local storage; it does not reselect the already-built Cloudflare environment. No custom `E2E` flag, dotenv parser, or shell sourcing is needed.
+Playwright runs the built application through `vp preview`. `build:test` builds with `--mode test`, for which the root `cloudflare.config.ts` returns the test Worker: its entry point and local D1, KV and R2 bindings. The Build Output records the mode, so `vp preview --mode test` serves that Worker and reads the secrets it declares from `.env.test`. No custom `E2E` flag, dotenv parser, or shell sourcing is needed.
 
-Local D1 migrations, seeding, and the preview server all use `.wrangler/test`; `db:reset:test` deletes it, then migrates and seeds it again. Remote bindings are enabled only for `CLOUDFLARE_ENV=development`.
+Local D1 migrations (`cf d1 migrations apply --local`), seeding (`scripts/local-platform.ts`), and the preview server all use `.cloudflare/test-state`; `db:reset:test` deletes it, then migrates and seeds it again. No mode connects a remote binding during development or tests.
 
 ```sh
 bun run db:reset:test

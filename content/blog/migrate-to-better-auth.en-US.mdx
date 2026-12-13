@@ -6,7 +6,7 @@ metaDescription: "Move a SaaS from Clerk or Auth.js to Better Auth: export users
 excerpt: "Moving to Better Auth is mostly a data migration with a deadline: the users, password hashes, social accounts and second factors have to arrive intact, and everyone signs in once more. This guide covers both starting points, Clerk and Auth.js, with the field mappings, the bcrypt detail that decides whether passwords survive, organizations, the cutover plan and a checklist to verify it."
 author: piotr-borowiecki
 date: 2026-12-04
-updated: 2026-12-09
+updated: 2026-12-13
 image: /images/blog/migrate-to-better-auth.webp
 imageAlt: "A block of grey squares on the left is joined by a cyan line to a block of white squares on the right; every row crosses except one row of outlined, crossed-out squares that stays behind."
 tags:
@@ -389,7 +389,7 @@ saasyland.com runs Better Auth on a Cloudflare Worker with D1, so here is what a
   database: drizzleAdapter(db, { provider: "sqlite", schema }),
 ```
 
-- **The import runs outside the Worker.** A migration script that loops over tens of thousands of users belongs in a script run against the database, not in a request. For D1, run it locally against an exported copy, then apply the result with Wrangler, or write the import as SQL batches.
+- **The import runs outside the Worker.** A migration script that loops over tens of thousands of users belongs in a script run against the database, not in a request. For D1, run it locally against an exported copy, then apply the result with Cloudflare’s `cf` CLI, whose `cf d1 query` runs a batch of statements, or write the import as SQL batches.
 - **CPU time.** Hashing is the expensive part of auth on Workers. The bcrypt notes above apply, and so does Better Auth’s default: measure a sign-in on your plan before the cutover, not after.
 - **Rate limits.** Better Auth’s rate limiter needs storage. Better Auth’s Cloudflare guide warns against Workers KV as `secondaryStorage`, because KV "cannot meet the `secondaryStorage` contract"; saasyland.com keeps its counters in D1. Expect the first hour after the cutover to look like a flood of sign-ins from every user at once, and make sure your limits allow it.
 

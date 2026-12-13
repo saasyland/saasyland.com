@@ -6,7 +6,7 @@ metaDescription: "Jak powstrzymać dryf dokumentacji, gdy piszą ją agenci AI: 
 excerpt: "Liczba wpisana na stronę to kopia czegoś, co wie kod, a każda kopia z czasem się rozjeżdża. Gdy dokumentację, wpisy i tłumaczenia piszą agenci, rozjeżdża się we wszystkich językach naraz. Ten przewodnik dzieli wszystko, co mówi serwis, według tego, gdzie leży źródło prawdy, i pokazuje krok builda, komponenty, kontrole i statusy, dzięki którym saasyland.com nie twierdzi niczego, czego nie robi kod."
 author: piotr-borowiecki
 date: 2026-11-22
-updated: 2026-12-05
+updated: 2026-12-13
 image: /images/blog/documentation-drift-numbers-from-code.webp
 imageAlt: "Jeden turkusowy kwadrat zasila rozgałęzionymi liniami pięć rzędów białych kwadratów: każda liczba w serwisie pochodzi z jednego źródła."
 tags:
@@ -233,7 +233,7 @@ const quotedSourceProblems = ({ label, target }: Translation): string[] =>
 
 Każdy zatytułowany blok kodu w tym artykule jest sprawdzany w ten sposób, we wszystkich <RepositoryFact name="languages" /> językach, przy każdym pull requeście. Jeśli ktoś zmieni którykolwiek z przytoczonych wyżej plików, `bun run check` wskaże ten wpis i będzie kończył się błędem, dopóki fragment nie zostanie zaktualizowany.
 
-**Generuj tabele referencyjne albo je porównuj.** Strona referencyjna tras, strona ze skryptami i tabela zmiennych środowiskowych to listy, które kod już zawiera. Nasza kontrola treści kończy się błędem, gdy strona tras podaje dla stałej trasy błędną ścieżkę, gdy strona ze skryptami pomija skrypt z `package.json` albo wymienia taki, który nie istnieje, i gdy tabele zmiennych środowiskowych pomijają sekret zadeklarowany w `wrangler.jsonc`. Kończy się też błędem, gdy strona dokumentacji wymienia lokalny host albo subdomenę, których nie dopuszcza żaden tryb builda.
+**Generuj tabele referencyjne albo je porównuj.** Strona referencyjna tras, strona ze skryptami i tabela zmiennych środowiskowych to listy, które kod już zawiera. Nasza kontrola treści kończy się błędem, gdy strona tras podaje dla stałej trasy błędną ścieżkę i gdy strona ze skryptami pomija skrypt z `package.json` albo wymienia taki, który nie istnieje, a tabel zmiennych środowiskowych nikt w ogóle nie pisze: dokumentacja wypisuje przez `<RepositoryTable>` każdy sekret, każdą zmienną i każdy binding, które deklaruje `cloudflare.config.ts`. Kończy się też błędem, gdy strona dokumentacji wymienia lokalny host albo subdomenę, których nie dopuszcza żaden tryb builda.
 
 **Pilnuj, żeby tłumaczenia zachowywały strukturę strony angielskiej.** Tłumaczenie musi mieć te same fragmenty kodu w linii, te same komponenty z tymi samymi propsami, te same linki i tę samą liczbę wierszy tabel co strona angielska. To ta kontrola na dobre skończyła z tłumaczeniem poleceń i ścieżek: tłumacz, człowiek czy agent, może przeformułować każde zdanie, ale nie może zmienić ani jednego znaku między grawisami.
 

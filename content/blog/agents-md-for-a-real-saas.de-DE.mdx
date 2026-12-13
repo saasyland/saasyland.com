@@ -6,7 +6,7 @@ metaDescription: "Welche Dateien Claude Code, Codex, Copilot und Cursor lesen, w
 excerpt: "Eine Anweisungsdatei ist der eine Text, den jede Sitzung eines Agenten liest. Dieser Leitfaden beginnt damit, welche Datei jeder Coding-Agent liest, und zeigt dann, was hineingehört und was besser in Prüfungen wandert, wie du Regeln schreibst, denen ein Agent folgt, die Definition of Done, die Pfade, die eine Person brauchen, und wie die Datei kurz und wahr bleibt, mit der Geschichte unserer eigenen AGENTS.md und einer Vorlage zum Kopieren."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-10
+updated: 2026-12-13
 image: /images/blog/agents-md-for-a-real-saas.webp
 imageAlt: "Fünf unterschiedlich lange Reihen grauer Quadrate, wie die Zeilen einer kurzen Datei, überqueren eine cyanfarbene Linie und werden dahinter zu je zwei weißen Quadraten; eine Reihe ist vor der Linie durchgestrichen, und das letzte weiße Quadrat ist cyanfarben umrahmt."
 tags:
@@ -202,10 +202,10 @@ Eine Regel in einer Anweisungsdatei wird mitten in einer Aufgabe gelesen, neben 
 
 ### Praxisbeispiel: eine Regel, drei Fassungen
 
-Die erste Regel unserer Datei zeigt, wie eine Regel reift. Als #122 die Datei am 13. November 2026 wiederherstellte, war die Regel absolut: „Nirgends Kommentare: Code, Tests, Skripte, Konfiguration, CSS“ („No comments anywhere: code, tests, scripts, configuration, CSS.“). Am nächsten Tag stieß #133 auf die erste Ausnahme, die die Regel nicht vorhergesehen hatte, nämlich generierte Dateien, die ein Werkzeug mit eigenen Kommentaren schreibt, und die Regel bekam einen Satz dazu: „Nur generierte Dateien (`src/routeTree.gen.ts`, `src/types/worker-configuration.d.ts`) sind ausgenommen.“ Am 25. November wurde die Regel gelockert, sodass ein Kommentar erlaubt ist, der wirklich nötig ist und auf eine andere Stelle verweist, und #396 änderte die Regel, die Lint-Regel und die Inhaltsprüfung in einem einzigen Pull-Request:
+Die erste Regel unserer Datei zeigt, wie eine Regel reift. Als #122 die Datei am 13. November 2026 wiederherstellte, war die Regel absolut: „Nirgends Kommentare: Code, Tests, Skripte, Konfiguration, CSS“ („No comments anywhere: code, tests, scripts, configuration, CSS.“). Am nächsten Tag stieß #133 auf die erste Ausnahme, die die Regel nicht vorhergesehen hatte, nämlich generierte Dateien, die ein Werkzeug mit eigenen Kommentaren schreibt, und die Regel bekam einen Satz dazu: „Nur generierte Dateien (`src/routeTree.gen.ts`, `src/types/worker-configuration.d.ts`) sind ausgenommen.“ Am 25. November wurde die Regel gelockert, sodass ein Kommentar erlaubt ist, der wirklich nötig ist und auf eine andere Stelle verweist, und #396 änderte die Regel, die Lint-Regel und die Inhaltsprüfung in einem einzigen Pull-Request. Seitdem ist die Ausnahme auf den Routenbaum geschrumpft, weil die Typen des Workers jetzt in `.cloudflare/types/` erzeugt werden, das Git ignoriert:
 
 ```md title="AGENTS.md"
-1. No comment unless it is really needed, and then only one line that links to where the reason lives (an `https://` docs page, README, roadmap or upstream issue, or a `/docs/` path) after a few words, or the `# v4` version tag after an action pinned to a commit SHA; explanations, banners, TODOs and commented-out code go into the docs, the commit message or the pull request. Generated files (`src/routeTree.gen.ts`, `src/types/worker-configuration.d.ts`) are exempt.
+1. No comment unless it is really needed, and then only one line that links to where the reason lives (an `https://` docs page, README, roadmap or upstream issue, or a `/docs/` path) after a few words, or the `# v4` version tag after an action pinned to a commit SHA; explanations, banners, TODOs and commented-out code go into the docs, the commit message or the pull request. The generated `src/routeTree.gen.ts` is exempt.
 ```
 
 Text und Prüfung haben sich gemeinsam geändert, also gab es nie einen Tag, an dem die Datei erlaubte, was die Prüfung ablehnte. Die Prüfung erlaubt höchstens <RepositoryFact name="linkCommentWords" /> Wörter vor dem Link, und die Datei sagt „a few words“, also ein paar Wörter, statt die Zahl zu nennen, weil die Zahl im Code lebt.
@@ -244,7 +244,7 @@ Manche Änderungen sind auf eine Weise falsch, die jeden Test besteht: eine Migr
 Die Analyse von GitHub empfiehlt drei Ebenen von Grenzen, „Always“, „Ask first“ und „Never“, also immer, erst fragen und nie, und eine echte Datei braucht alle drei. In unserer sind die Regeln ohne Ausnahme die erste Ebene, die Liste für menschliches Review die zweite und ein Satz nach der Liste die dritte:
 
 ```md title="AGENTS.md"
-Never deploy, apply remote migrations or change secrets (`wrangler deploy`, `--remote`, `wrangler secret`); those are human steps.
+Never deploy, upload a version, apply remote migrations or change secrets (`cf deploy`, `cf workers versions create`, `cf d1 migrations apply` without `--local`, `cf workers secrets`, `--secrets-file`); those are human steps.
 ```
 
 Damit die Liste gut wird, braucht es vier Praktiken.

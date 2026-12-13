@@ -9,11 +9,11 @@ Was du brauchst, hängt davon ab, wie weit du die Einrichtung treibst. Die isoli
 
 ## Werkzeuge
 
-| Werkzeug | Version                                          | Wozu                                                                                                                                                                                       |
-| -------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Bun      | <RepositoryFact name="bunVersion" />             | Installiert die Abhängigkeiten aus `bun.lock` und führt jedes Paketskript aus. `packageManager` in `package.json` legt die Version fest, und die CI installiert genau diese                |
-| Node.js  | <RepositoryFact name="nodeVersion" /> oder neuer | Führt die Kommandozeilenwerkzeuge aus, die die Skripte aufrufen, etwa `vp`, `wrangler` und `playwright`, und die In-Memory-D1 von Vitest nutzt `node:sqlite`. `.nvmrc` enthält die Version |
-| Git      | Jede aktuelle Version                            | `bun install` richtet die Git-Hooks ein und bricht ab, wenn Git sie nicht ausführen würde                                                                                                  |
+| Werkzeug | Version                                          | Wozu                                                                                                                                                                                 |
+| -------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Bun      | <RepositoryFact name="bunVersion" />             | Installiert die Abhängigkeiten aus `bun.lock` und führt jedes Paketskript aus. `packageManager` in `package.json` legt die Version fest, und die CI installiert genau diese          |
+| Node.js  | <RepositoryFact name="nodeVersion" /> oder neuer | Führt die Kommandozeilenwerkzeuge aus, die die Skripte aufrufen, etwa `vp`, `cf` und `playwright`, und die In-Memory-D1 von Vitest nutzt `node:sqlite`. `.nvmrc` enthält die Version |
+| Git      | Jede aktuelle Version                            | `bun install` richtet die Git-Hooks ein und bricht ab, wenn Git sie nicht ausführen würde                                                                                            |
 
 Prüfe, was installiert ist:
 
@@ -25,7 +25,7 @@ git --version
 
 Bun sollte <RepositoryFact name="bunVersion" /> ausgeben, Node.js <RepositoryFact name="nodeVersion" /> oder eine neuere Version. Mit nvm übernehmen `nvm install` und `nvm use` im Stammverzeichnis des Repositorys die Version aus `.nvmrc`, so wie die CI. [Die Installationsanleitung von Bun](https://bun.com/docs/installation#installing-older-versions) zeigt, wie du eine bestimmte Bun-Version installierst.
 
-Wrangler, drizzle-kit, Playwright und die Vite+ CLI sind Dev-Abhängigkeiten, die `bun install` in `node_modules` legt. Führe sie über die Paketskripte oder `bunx` aus, damit sie die Versionen aus `bun.lock` behalten.
+Die `cf` CLI, drizzle-kit, Playwright und die Vite+ CLI sind Dev-Abhängigkeiten, die `bun install` in `node_modules` legt. Führe sie über die Paketskripte, `vp exec` oder `bunx` aus, damit sie die Versionen aus `bun.lock` behalten.
 
 ## Optionale Werkzeuge
 

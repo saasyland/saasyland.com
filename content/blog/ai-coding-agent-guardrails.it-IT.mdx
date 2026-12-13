@@ -6,7 +6,7 @@ metaDescription: "Guardrail per agenti AI: quali regole vanno nella CI e quali i
 excerpt: "Una regola che un agente non può infrangere vale più di una regola che gli viene detta. Questa guida mostra quali regole vanno nei controlli e quali nelle istruzioni, come trasformare una regola di stile in un controllo, quali percorsi richiedono la seconda chiave di una persona, come definire «fatto» con i codici di uscita, quanto costa e cosa sfugge ancora, con i controlli, gli incidenti e i numeri della CI che stanno dietro saasyland.com."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-10
+updated: 2026-12-13
 image: /images/blog/ai-coding-agent-guardrails.webp
 imageAlt: "Quadrati grigi attraversano un varco ciano tra due binari e ne escono bianchi, mentre un quadrato barrato viene fermato prima del varco."
 tags:
@@ -336,7 +336,7 @@ Alcune modifiche sono sbagliate in modi che superano ogni test, perché l’erro
 | Denaro                             | Un handler di webhook sbagliato è giusto finché non arrivano il nuovo tentativo, il rimborso o il chargeback | `src/modules/license/license.webhooks.ts`, `src/modules/license/use-cases/`, `src/integrations/polar/`, `src/integrations/affonso/` |
 | Identità e permessi                | Un accesso che funziona non dimostra nulla su scadenza, revoca o ruoli                                       | `src/integrations/better-auth/`, con i suoi permessi in `auth.access.ts`, e `src/modules/lesson/lesson.access.ts`                   |
 | Contratti da cui dipendono altri   | Il software di cui non fai tu il deploy si rompe quando cambiano                                             | `src/modules/license/license.api.ts` e `src/routes/api/cli.v1.*`, l’API delle licenze della CLI                                     |
-| Secret e configurazione del deploy | Scrivere un secret nei log o pubblicarlo funziona perfettamente                                              | `wrangler.jsonc`, `.env*` e qualsiasi cosa legga un secret                                                                          |
+| Secret e configurazione del deploy | Scrivere un secret nei log o pubblicarlo funziona perfettamente                                              | `cloudflare.config.ts`, `.env*` e qualsiasi cosa legga un secret                                                                    |
 | I guardrail stessi                 | Un agente che può modificare il controllo può superarlo                                                      | `.github/workflows/`                                                                                                                |
 
 Il nostro `AGENTS.md` riporta l’elenco e dà a ogni voce il suo motivo, il che aiuta l’agente e il prossimo lettore:

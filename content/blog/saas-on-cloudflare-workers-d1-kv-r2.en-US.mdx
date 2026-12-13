@@ -6,7 +6,7 @@ metaDescription: "Running a SaaS on Cloudflare Workers with D1, KV and R2: which
 excerpt: "Workers, D1, KV and R2 can run a real SaaS, if you build to their shape: a SQLite database that answers one query at a time, a cache that is eventually consistent, buckets with no egress fees and a script that has to load before every cold request. This guide turns that shape into rules you can apply, and checks each one against the production code of saasyland.com, with its incidents, measurements and costs at today’s prices."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-12
+updated: 2026-12-13
 image: /images/blog/saas-on-cloudflare-workers-d1-kv-r2.webp
 imageAlt: "A cyan square branches into three rows of squares, each filled to a different length."
 tags:
@@ -65,8 +65,8 @@ faq:
   - question: How are D1 migrations applied on deploy?
     answer: >-
       Before the new code goes live. The deploy applies the SQL files that drizzle-kit generated with
-      wrangler d1 migrations apply, which records each applied migration in a d1_migrations table, and
-      only then deploys the Worker. For a short time the previous Worker runs against the new schema,
+      cf d1 migrations apply, which records each applied migration in a d1_migrations table, and only
+      then deploys the Worker. For a short time the previous Worker runs against the new schema,
       so every migration must work with the code deployed before it.
   - question: Can a D1 migration rebuild a table that has foreign keys?
     answer: >-
@@ -153,7 +153,7 @@ The rules behind it: whatever decides access is stored somewhere consistent; wha
 
 ### Worked example: the bindings of saasyland.com
 
-saasyland.com follows the table with these bindings, declared in `wrangler.jsonc`:
+saasyland.com follows the table with these bindings, declared in `cloudflare.config.ts`:
 
 | Binding     | Product                  | What it holds                                                                                                                          | Where in the code                                                                       |
 | ----------- | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
@@ -183,9 +183,9 @@ A Worker’s configuration file is the map of your whole system, and it is worth
 - **Don’t sign different things with one key.** Derive a key per purpose from one secret, as the R2 section shows, so a signature for one kind of file can never be replayed for another.
 - **Don’t rely on IDs you typed by hand being right.** Compare them with what the deploy sees.
 
-### Worked example: four environments and two deploy checks
+### Worked example: four modes and two checks
 
-`wrangler.jsonc` defines its environments with the same bindings: `production`, `preview`, `development`, which binds a local D1 database, KV namespace and buckets of its own for `bun run dev`, and `test`, which keeps a local D1 database, KV namespace and buckets under `.wrangler/test` for the browser suite. Each environment lists the secrets it requires. Before any deploy, `scripts/verify-bindings.ts` fails when an environment lacks a binding, still has a placeholder D1 or KV ID, or when production shares its database, namespace or bucket with preview, and `scripts/prepare-deploy-secrets.ts` fails when a required secret is missing, empty or a placeholder, naming the key without printing its value.
+`cloudflare.config.ts` returns one Worker for each build mode, with the same bindings: `production`, `preview`, `development`, which binds a local D1 database, KV namespace and buckets of its own for `bun run dev`, and `test`, which keeps a local D1 database, KV namespace and buckets under `.cloudflare/test-state` for the browser suite. Each mode declares the secrets it needs with `bindings.secret()`. On every test run, `src/__test__/cloudflare-config.test.ts` fails when a mode lacks a binding, when preview or production leaves a resource unnamed, or when production shares its database, namespace or bucket with preview, and before a deploy `scripts/prepare-deploy-secrets.ts` fails when a declared secret is missing, empty or a placeholder, naming the key without printing its value.
 
 The second check came from a real mistake, recorded in [#223](https://github.com/saasyland/saasyland.com/pull/223). The production secrets file still held `[UPDATE]` as the Google OAuth client ID, the deploy uploaded it because the check then refused only empty values, and Google sign-in failed with `invalid_client`. The fix came in two layers: a live check after each local deploy that starts a sign-in with each provider and validates the URL it is sent to, and a refusal of placeholder values before the build even starts. Each layer would have caught it alone; together they catch it twice.
 
@@ -205,16 +205,11 @@ Let the asset store answer directly when the response is the same for everyone: 
 
 saasyland.com lets the asset store answer every file it has and runs its Worker for everything else, which includes every page:
 
-```jsonc title="wrangler.jsonc"
-  "assets": {
-    "directory": "./public",
-    "binding": "ASSETS",
-    "html_handling": "none",
-    "run_worker_first": ["/*.html"],
-  },
+```ts title="cloudflare.config.ts"
+    assets: { htmlHandling: "none", runWorkerFirst: ["/*.html"] },
 ```
 
-With `html_handling` set to `none`, the asset store serves a file only under its own name. A prerendered page is stored as `<path>/index.html`, so the address of a page matches no file and reaches the Worker, and so does a request for a file that is missing. Do not exclude a path with a negative rule such as `!/assets/*` when its files are cached for a long time: Cloudflare answers a request under a negative rule itself, also when the file is missing, with the headers that `_headers` gives the path, and a browser that asks for a new script while a deploy is still spreading keeps the `404` for as long as it would keep the script.
+With `htmlHandling` set to `none`, the asset store serves a file only under its own name. A prerendered page is stored as `<path>/index.html`, so the address of a page matches no file and reaches the Worker, and so does a request for a file that is missing. Do not exclude a path with a negative rule such as `!/assets/*` when its files are cached for a long time: Cloudflare answers a request under a negative rule itself, also when the file is missing, with the headers that `_headers` gives the path, and a browser that asks for a new script while a deploy is still spreading keeps the `404` for as long as it would keep the script.
 
 `src/server.ts` then handles a request in this order:
 
@@ -452,7 +447,7 @@ On Workers, a deploy is atomic for code and not for data: the new Worker replace
 - **Generate migrations from the schema, review the SQL, and commit both together.** A migration is code that runs once against production; read it like code.
 - **Apply migrations before deploying the code that uses them**, in the same pipeline, so a release never runs against a schema older than itself.
 - **Expand, then contract.** Add a nullable column, a table or an index in one release; ship the code that writes and reads it; remove the old shape in a later release. A rename is an add, a backfill, a switch and a drop, across releases.
-- **Never edit a migration that has run.** Wrangler records applied files and will not run a changed file again; write a new migration instead.
+- **Never edit a migration that has run.** `cf d1 migrations apply`, like Wrangler before it, records applied files by name and will not run a changed file again; write a new migration instead.
 - **Backfill in slices.** The 30-second query limit and the single thread both argue for many small updates rather than one large one.
 - **Mind foreign keys when a table is rebuilt.** SQLite changes some column definitions by creating a new table, copying the rows and swapping them. D1 says that "by default, D1 enforces that foreign key constraints are valid within all queries and migrations", and since each query runs in an implicit transaction, switching foreign keys off does not help. Its documentation points to `PRAGMA defer_foreign_keys = on`, which checks the constraints when the transaction ends, and `PRAGMA foreign_key_check` to find violations first. Read any generated migration that rebuilds a table with this in mind.
 - **Test every migration from an empty database in CI**, so a migration that only works on your machine fails before it reaches production.
@@ -460,13 +455,23 @@ On Workers, a deploy is atomic for code and not for data: the new Worker replace
 
 ### Worked example: the pipeline and an additive change
 
-At saasyland.com, schemas live in the table modules. `bun run db:generate` turns a schema change into a timestamp-prefixed SQL file in `src/integrations/drizzle-orm/migrations/`, committed with the change, and Vitest applies every migration to an in-memory SQLite database before the integration tests run. Wrangler applies them to D1 and records each applied file in the `d1_migrations` table, so a deploy runs only the ones that are new:
+At saasyland.com, schemas live in the table modules. `bun run db:generate` turns a schema change into a timestamp-prefixed SQL file in `src/integrations/drizzle-orm/migrations/`, committed with the change, and Vitest applies every migration to an in-memory SQLite database before the integration tests run. `cf d1 migrations apply` applies them to D1 and records each applied file in the `d1_migrations` table, so a deploy runs only the ones that are new. `bun run db:migrate:production` runs `scripts/d1-migrations.ts`, which passes it the database ID that `cloudflare.config.ts` gives the mode:
 
-```json title="package.json"
-    "db:migrate:production": "vp exec wrangler d1 migrations apply DB --env production --remote",
+```ts title="scripts/d1-migrations.ts"
+export const migrationsArguments = (command: string, mode: string): string[] => [
+  "exec",
+  "cf",
+  "d1",
+  "migrations",
+  command,
+  databaseId(mode),
+  "--dir",
+  DRIZZLE_PROJECT.out,
+  ...localStateArguments(mode),
+]
 ```
 
-A pull request uploads a new version of the preview Worker without deploying it, which Cloudflare checks as it checks a deploy, and a merge to `main` deploys the shared preview, then production. Both deploys run the same steps: check the bindings, build, apply the environment’s migrations, then `wrangler deploy`. The database changes first, so for a short time the Worker that is still live runs against the new schema. The migration that added licence delivery records shows the kind of change that survives this: three nullable columns that the previous release simply ignored. It begins:
+A pull request uploads a new version of the preview Worker without deploying it, which Cloudflare checks as it checks a deploy, and a merge to `main` deploys the shared preview, then production. Both deploys run the same steps once the tests have passed: build, apply the mode’s migrations, then `cf deploy --prebuilt`. The database changes first, so for a short time the Worker that is still live runs against the new schema. The migration that added licence delivery records shows the kind of change that survives this: three nullable columns that the previous release simply ignored. It begins:
 
 ```sql title="src/integrations/drizzle-orm/migrations/20261116195637_great_blazing_skull.sql"
 ALTER TABLE `license` ADD `activated_at` integer;--> statement-breakpoint
@@ -551,7 +556,7 @@ Whichever you choose, both kinds of URL are bearer tokens. R2’s documentation 
 
 ### Worked example: course videos and CLI bundles
 
-saasyland.com keeps course videos, course covers and lesson materials in `MEDIA` and the CLI’s template bundles in `BUNDLES`, both private. An admin drops a lesson’s recording into the lesson editor, and the browser sends it through the Worker to an R2 multipart upload in parts of <RepositoryFact name="videoUploadPartMegabytes" /> MB, each checked against the session. After the upload, a machine with FFmpeg encodes it into adaptive HLS, with renditions up to <RepositoryFact name="videoTopRendition" />, segments of <RepositoryFact name="videoSegmentSeconds" unit="second" />, a poster, a storyboard for seek previews and captions per language, and uploads the streams with Wrangler. A lesson in D1 points at a row of the `video` table, and a lesson whose video is marked as a placeholder is listed as being recorded instead of playing.
+saasyland.com keeps course videos, course covers and lesson materials in `MEDIA` and the CLI’s template bundles in `BUNDLES`, both private. An admin drops a lesson’s recording into the lesson editor, and the browser sends it through the Worker to an R2 multipart upload in parts of <RepositoryFact name="videoUploadPartMegabytes" /> MB, each checked against the session. After the upload, a machine with FFmpeg encodes it into adaptive HLS, with renditions up to <RepositoryFact name="videoTopRendition" />, segments of <RepositoryFact name="videoSegmentSeconds" unit="second" />, a poster, a storyboard for seek previews and captions per language, and uploads the streams with Cloudflare’s `cf` CLI. A lesson in D1 points at a row of the `video` table, and a lesson whose video is marked as a placeholder is listed as being recorded instead of playing.
 
 When a visitor opens a lesson, `getLessonPlayback` loads it from D1, checks with `hasLessonAccess` that this viewer may watch it, and only then signs the paths:
 
@@ -613,9 +618,9 @@ Failing closed is the right default for sign-in, password resets and licence act
 
 ## Deploy, verify, observe
 
-A deploy on Workers takes seconds, which makes it tempting to skip the steps around it. Each step below runs in saasyland.com’s own deploy.
+A deploy on Workers takes seconds, which makes it tempting to skip the steps around it. Each step below guards saasyland.com’s own deploys.
 
-1. **Check configuration and secrets** before building: bindings present, no placeholder IDs, production not sharing resources with preview, every required secret set.
+1. **Check configuration and secrets** before building: bindings present, every deployed resource named, production not sharing resources with preview, every required secret set.
 2. **Build, and check the build:** the cold-path budget, the Worker's file and size limits, that every page that should be prerendered was, and that no server-only code reached the browser.
 3. **Migrate the target database.**
 4. **Deploy.**
@@ -630,10 +635,10 @@ Run previews through the same pipeline against their own resources. And know you
 The local production deploy chains the whole pipeline in one script, and stops at the first step that fails:
 
 ```json title="package.json"
-    "deploy:production": "bun scripts/verify-bindings.ts production && bun scripts/prepare-deploy-secrets.ts production && bun scripts/run-deploy-checks.ts production && bun run build:production && bun run db:migrate:production && env -u CLOUDFLARE_ENV vp exec wrangler deploy --config dist/server/wrangler.json --secrets-file .wrangler/secrets.production.json && bun scripts/verify-deployment.ts production",
+    "deploy:production": "bun scripts/prepare-deploy-secrets.ts production && bun scripts/run-deploy-checks.ts production && bun run build:production && bun run db:migrate:production && vp exec cf deploy --prebuilt --no-provision --secrets-file .cloudflare/secrets.production.json && bun scripts/verify-deployment.ts production",
 ```
 
-One trade-off is deliberate: `wrangler.jsonc` sets `upload_source_maps` to `false`, because the Worker and its source maps together once exceeded what Cloudflare accepted in one upload. Production stack traces point into bundled code, and we have not turned the maps back on since the Worker shrank.
+One trade-off is deliberate: `vite.config.ts` builds the Worker without source maps (`environments.ssr.build.sourcemap: false`), because the Worker and its source maps together once exceeded what Cloudflare accepted in one upload. Production stack traces point into bundled code, and we have not turned the maps back on since the Worker shrank.
 
 ## The limits that matter
 

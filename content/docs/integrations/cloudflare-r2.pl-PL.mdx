@@ -4,7 +4,7 @@ description: "Buckety MEDIA i BUNDLES: prywatny magazyn na wideo, materiały lek
 metaTitle: "Cloudflare R2: buckety na media i szablony"
 ---
 
-Każde środowisko wiąże bucket R2 jako `MEDIA` w `wrangler.jsonc`: `saasyland` na produkcji, `saasyland-preview` dla preview, lokalny bucket `saasyland-local` dla `bun run dev` i lokalny bucket `saasyland-test` dla builda testowego. Buckety są prywatne: publiczny dostęp i adres URL `r2.dev` pozostają wyłączone, a każdy odczyt przechodzi przez Workera. Funkcja licencji wiąże drugi bucket, `BUNDLES`, na paczki szablonów CLI (zobacz [Paczki szablonów](#template-bundles)).
+Każdy tryb wiąże bucket R2 jako `MEDIA` w `cloudflare.config.ts`: `saasyland` na produkcji, `saasyland-preview` dla preview, lokalny bucket `saasyland-local` dla `bun run dev` i lokalny bucket `saasyland-test` dla builda testowego. Buckety są prywatne: publiczny dostęp i adres URL `r2.dev` pozostają wyłączone, a każdy odczyt przechodzi przez Workera. Funkcja licencji wiąże drugi bucket, `BUNDLES`, na paczki szablonów CLI (zobacz [Paczki szablonów](#template-bundles)).
 
 ## Układ obiektów
 
@@ -43,7 +43,7 @@ Logo firmy też jest publiczne i niepodpisane, pod `/media/logos/<file>`: klucz 
 
 ## Przesyłanie plików
 
-Worker nie przyjmuje przesyłania filmów. `scripts/publish-video.ts` zapisuje do bucketu poleceniem `wrangler r2 bulk put --remote`, korzystając z Twojego logowania `bunx wrangler login`; zobacz [Wideo](/docs/features/videos). Usunięcie filmu w panelu administracyjnym pobiera listę obiektów pod prefiksem i usuwa je przez binding, strona po stronie.
+Worker nie przyjmuje przesyłania filmów. `scripts/publish-video.ts` zapisuje każdy plik do bucketu poleceniem `cf r2 objects put`, korzystając z Twojego logowania `vp exec cf auth login`; zobacz [Wideo](/docs/features/videos). Usunięcie filmu w panelu administracyjnym pobiera listę obiektów pod prefiksem i usuwa je przez binding, strona po stronie.
 
 Materiały lekcji i okładki kursów to dwa rodzaje plików, które Worker przyjmuje. `uploadLessonAttachment` przyjmuje od administratora plik o rozmiarze do <RepositoryFact name="attachmentMaxMegabytes" /> MB i zapisuje go przez binding. Usunięcie materiału albo lekcji, rozdziału lub kursu, do którego należy, usuwa jego obiekt; zobacz [Kursy](/docs/features/courses#materials). `uploadCourseCover` przyjmuje od administratora wersje okładki w różnych rozmiarach, każdą do <RepositoryFact name="courseCoverMaxMegabytes" /> MB, a zastąpienie lub usunięcie okładki albo usunięcie kursu usuwa jej pliki.
 
@@ -57,7 +57,7 @@ Przechowuje on jeden obiekt na każde wydanie CLI, czyli paczkę szablonów wyda
 
 ## Testy
 
-W Vitest `cloudflare:workers` wskazuje na `src/platform/testing/mocks/cloudflare.ts`, który zapewnia bucket w pamięci dla każdego bindingu R2 środowiska `test`, `MEDIA` i `BUNDLES`, z metodami `get` (także z zakresami), `head`, `put` dla tekstu, bajtów lub pliku z własnymi metadanymi, `delete` i stronicowanym `list`. `src/platform/testing/mocks/cache.ts` zastępuje cache Workers zaślepką. Build testowy używa lokalnych bucketów `saasyland-test` i `saasyland-bundles-test` w `.wrangler/test`.
+W Vitest `cloudflare:workers` wskazuje na `src/platform/testing/mocks/cloudflare.ts`, który zapewnia bucket w pamięci dla każdego bindingu R2 środowiska `test`, `MEDIA` i `BUNDLES`, z metodami `get` (także z zakresami), `head`, `put` dla tekstu, bajtów lub pliku z własnymi metadanymi, `delete` i stronicowanym `list`. `src/platform/testing/mocks/cache.ts` zastępuje cache Workers zaślepką. Build testowy używa lokalnych bucketów `saasyland-test` i `saasyland-bundles-test` w `.cloudflare/test-state`.
 
 ## Powiązane strony
 

@@ -7,7 +7,7 @@ import { localDatabaseFile } from "./local-database.ts"
 
 const LOCAL_CONFIG = "src/integrations/drizzle-orm/drizzle.local.config.ts"
 
-const file = await localDatabaseFile()
+const file = localDatabaseFile()
 process.stdout.write(`Opening Drizzle Studio on the local database ${file}\n`)
 
 const studio = spawn(["vp", "exec", "drizzle-kit", "studio", "--config", LOCAL_CONFIG], {

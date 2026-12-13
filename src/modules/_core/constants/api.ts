@@ -1,6 +1,5 @@
-import { LOCAL_HOSTS, TEST_HOSTS } from "~/src/data/local-server"
-
-import { APP_DOMAIN, APP_PREVIEW_DOMAIN, APP_SLUG, APP_WORKERS_DEV_DOMAIN } from "~/src/presentation/branding"
+import { LOCAL_HOSTS, TEST_HOSTS } from "../../../data/local-server.ts"
+import { APP_DOMAIN, APP_PREVIEW_DOMAIN, APP_SLUG, APP_WORKERS_DEV_DOMAIN } from "../../../presentation/branding/index.ts"
 
 export const HTTP_STATUS = {
   ACCEPTED: 202,

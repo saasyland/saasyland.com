@@ -8,6 +8,8 @@ export const AUTH_PROVIDER = {
   GOOGLE: "google",
 } as const
 
+export const SESSION_COOKIE_CACHE_SECONDS = 60
+
 export const EMAIL_LINK_LIFETIME_HOURS = 1
 export const EMAIL_LINK_LIFETIME_SECONDS = EMAIL_LINK_LIFETIME_HOURS * SECONDS_PER_HOUR
 

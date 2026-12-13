@@ -12,7 +12,7 @@ import type { GlossaryTables } from "virtual:repository-tables/glossary"
 
 import { AFFONSO } from "~/src/integrations/affonso/affonso.constants"
 import { APP_STATEMENTS, ROLES } from "~/src/integrations/better-auth/auth.access"
-import { AUTH_PROVIDER, EMAIL_LINK_LIFETIME_HOURS } from "~/src/integrations/better-auth/auth.constants"
+import { AUTH_PROVIDER, EMAIL_LINK_LIFETIME_HOURS, SESSION_COOKIE_CACHE_SECONDS } from "~/src/integrations/better-auth/auth.constants"
 import {
   BACKUP_CODE_MAX_LENGTH,
   BACKUP_CODE_MIN_LENGTH,
@@ -419,6 +419,7 @@ const FACTS = {
   securityTxtLanguages: SECURITY_TXT_LANGUAGES,
   securityTxtPath: ROUTES.WELL_KNOWN.SECURITY_TXT,
   sensitiveRateLimit: RATE_LIMITS.SENSITIVE.max,
+  sessionCookieCacheSeconds: SESSION_COOKIE_CACHE_SECONDS,
   sessionStaleTimeMinutes: SESSION_STALE_TIME_MS / MILLISECONDS_PER_MINUTE,
   signedDownloadHours: LESSON_ATTACHMENT_DOWNLOAD_TTL_SECONDS / SECONDS_PER_HOUR,
   signedMediaHours: PLAYBACK_TTL_SECONDS / SECONDS_PER_HOUR,

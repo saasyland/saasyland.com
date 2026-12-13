@@ -3,6 +3,7 @@ import { createServerFn } from "@tanstack/react-start"
 import { and, eq } from "drizzle-orm"
 
 import { RATE_LIMITS, authorized, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
+import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { AppError, ERROR_CODES } from "~/src/modules/_core/constants/errors"
@@ -32,6 +33,7 @@ export const claimInvitation = createServerFn({ method: "POST" })
     }
 
     await db.update(user).set({ emailVerified: true, role: claimed.role }).where(eq(user.id, context.auth.user.id))
+    await auth.api.getSession({ headers: context.requestHeaders, query: { disableCookieCache: true } })
 
     return claimed
   })

@@ -39,7 +39,7 @@ describe("current session query", () => {
     const { token: _token, ...clientSession } = session.session
 
     await expect(executeQuery(getCurrentSessionQuery)).resolves.toStrictEqual({ session: clientSession, user: session.user })
-    expect(getSession).toHaveBeenCalledExactlyOnceWith({ headers: request.headers, query: { disableCookieCache: true } })
+    expect(getSession).toHaveBeenCalledExactlyOnceWith({ headers: request.headers, query: { disableCookieCache: false } })
   })
 
   it("returns null for a signed-out visitor", async () => {
@@ -72,6 +72,15 @@ describe("request session lookup", () => {
     pending.resolve(session)
     await expect(first).resolves.toEqual(session)
     await expect(getRequestSession(request)).resolves.toEqual(session)
+    expect(getSession).toHaveBeenCalledExactlyOnceWith({ headers: request.headers, query: { disableCookieCache: false } })
+  })
+
+  it("reads the session of a request that is not a GET from session storage, once per request", async () => {
+    const request = new Request("http://localhost/app", { method: "POST" })
+    const getSession = vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture())
+
+    await getRequestSession(request)
+    await getRequestSession(request)
     expect(getSession).toHaveBeenCalledExactlyOnceWith({ headers: request.headers, query: { disableCookieCache: true } })
   })
 

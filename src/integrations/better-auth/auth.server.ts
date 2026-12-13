@@ -16,11 +16,18 @@ import * as zod from "zod"
 
 import { ROLES, ac } from "~/src/integrations/better-auth/auth.access"
 import { pageCallbackURL } from "~/src/integrations/better-auth/auth.callbacks"
-import { AUTH_PROVIDER, EMAIL_LINK_LIFETIME_SECONDS, LAST_LOGIN_METHOD_COOKIE } from "~/src/integrations/better-auth/auth.constants"
+import {
+  AUTH_PROVIDER,
+  EMAIL_LINK_LIFETIME_SECONDS,
+  LAST_LOGIN_METHOD_COOKIE,
+  SESSION_COOKIE_CACHE_SECONDS,
+} from "~/src/integrations/better-auth/auth.constants"
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "~/src/integrations/better-auth/auth.constraints"
 import {
   endSessionsAfterAdminPasswordReset,
   enforceInputPolicy,
+  ignoreCookieCacheOnWrites,
+  isWriteRequest,
   notifyPasswordChange,
   requireStaffTwoFactor,
   requireVerifiedEmail,
@@ -159,6 +166,7 @@ export const auth = betterAuth({
   hooks: { after: signInNewAccount, before: enforceInputPolicy },
   onAPIError: { errorURL: ROUTES.AUTH.SIGN_IN },
   plugins: [
+    { hooks: { before: [{ handler: ignoreCookieCacheOnWrites, matcher: isWriteRequest }] }, id: "write-session" },
     admin({ ac, adminRoles: [ROLE_CODES.ADMIN], defaultRole: DEFAULT_ROLE_CODE, roles: ROLES }),
     twoFactor({ issuer: APP_NAME }),
     lastLoginMethod({ cookieName: LAST_LOGIN_METHOD_COOKIE }),
@@ -247,6 +255,7 @@ export const auth = betterAuth({
     additionalFields: {
       country: { input: false, required: false, type: "string" },
     },
+    cookieCache: { enabled: true, maxAge: SESSION_COOKIE_CACHE_SECONDS },
   },
   socialProviders: {
     [AUTH_PROVIDER.GITHUB]: { clientId: env.AUTH_GITHUB_CLIENT_ID, clientSecret: env.AUTH_GITHUB_CLIENT_SECRET },

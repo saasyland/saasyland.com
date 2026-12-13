@@ -1,4 +1,4 @@
-import type { QueryClient } from "@tanstack/react-query"
+import { type QueryClient, noop } from "@tanstack/react-query"
 import { type AnyRouteMatch, type ParsedLocation, redirect } from "@tanstack/react-router"
 import * as zod from "zod"
 
@@ -14,6 +14,7 @@ import {
 import type { AuthSearch } from "~/src/integrations/better-auth/auth.zod"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { SESSION_STALE_TIME_MS } from "~/src/modules/session/session.constants"
 
 import { SETTINGS_TAB } from "~/src/data/auth"
 
@@ -26,7 +27,10 @@ interface AuthRouteContext {
 
 interface ProtectedRouteContext extends AuthRouteContext, Pick<AnyRouteMatch, "cause"> {
   location: Pick<ParsedLocation, "publicHref">
+  preload?: boolean
 }
+
+type SessionRead = "current" | "fresh" | "revalidate"
 
 interface PagePermission {
   readonly permission?: Permission
@@ -36,10 +40,20 @@ interface AuthPageContext extends AuthRouteContext {
   search: AuthSearch
 }
 
+interface GuardRouter {
+  readonly invalidate: () => Promise<void>
+  readonly isServer: boolean
+}
+
 interface RefusalRecheck {
   readonly error: unknown
   readonly queryClient: QueryClient
-  readonly router: { readonly invalidate: () => Promise<void>; readonly isServer: boolean }
+  readonly router: GuardRouter
+}
+
+interface SessionCacheEvent {
+  readonly queryClient: QueryClient
+  readonly router: GuardRouter
 }
 
 type RouteSession = Awaited<ReturnType<typeof getCurrentSession>>
@@ -48,16 +62,53 @@ const refusalSchema = zod.object({ message: zod.enum([ERROR_CODES.FORBIDDEN, ERR
 
 const userDataOwners = new WeakMap<QueryClient, string | undefined>()
 
+const revalidations = new WeakMap<QueryClient, RouteSession>()
+
 const ownerOf = (session: RouteSession | undefined): string | undefined => session?.user.id
 
-export const recordUserDataOwner = (queryClient: QueryClient): void => {
+const isSameSession = (first: RouteSession | undefined, second: RouteSession | undefined): boolean =>
+  ownerOf(first) === ownerOf(second) && first?.user.role === second?.user.role
+
+export const recordUserDataOwner = ({ queryClient }: Pick<SessionCacheEvent, "queryClient">): void => {
   if (!userDataOwners.has(queryClient) && queryClient.getQueryState(getCurrentSessionQuery.queryKey)?.status === "success") {
     userDataOwners.set(queryClient, ownerOf(queryClient.getQueryData(getCurrentSessionQuery.queryKey)))
   }
 }
 
-const loadRouteSession = async ({ context: { queryClient } }: AuthRouteContext, { fresh }: { fresh: boolean }): Promise<RouteSession> => {
-  const session = await queryClient.query(fresh ? { ...getCurrentSessionQuery, staleTime: 0 } : getCurrentSessionQuery)
+const readRouteSession = async (queryClient: QueryClient, read: SessionRead): Promise<RouteSession> => {
+  if (read === "fresh") {
+    return queryClient.query({ ...getCurrentSessionQuery, staleTime: 0 })
+  }
+  if (read === "current" || queryClient.getQueryState(getCurrentSessionQuery.queryKey)?.isInvalidated === true) {
+    return queryClient.query(getCurrentSessionQuery)
+  }
+  const cached = await queryClient.query({ ...getCurrentSessionQuery, staleTime: "static" })
+  if (
+    queryClient.getQueryCache().find({ exact: true, queryKey: getCurrentSessionQuery.queryKey })?.isStaleByTime(SESSION_STALE_TIME_MS) ===
+    true
+  ) {
+    revalidations.set(queryClient, cached)
+    void queryClient.query(getCurrentSessionQuery).catch(noop)
+  }
+  return cached
+}
+
+export const rerouteRevalidatedSession = ({ queryClient, router }: SessionCacheEvent): void => {
+  const admitted = revalidations.get(queryClient)
+  const state = queryClient.getQueryState(getCurrentSessionQuery.queryKey)
+  if (router.isServer || !revalidations.has(queryClient) || state?.fetchStatus !== "idle") {
+    return
+  }
+  revalidations.delete(queryClient)
+  if (state.status === "success" && !isSameSession(admitted, queryClient.getQueryData(getCurrentSessionQuery.queryKey))) {
+    void queryClient
+      .invalidateQueries({ exact: true, queryKey: getCurrentSessionQuery.queryKey, refetchType: "none" })
+      .then(() => router.invalidate())
+  }
+}
+
+const loadRouteSession = async ({ context: { queryClient } }: AuthRouteContext, read: SessionRead): Promise<RouteSession> => {
+  const session = await readRouteSession(queryClient, read)
   const owner = ownerOf(session)
   if (userDataOwners.get(queryClient) !== owner) {
     removeUserData(queryClient)
@@ -86,11 +137,11 @@ const goToRedirectOrWorkspace = (search: AuthSearch, role: string | null | undef
 const requireSession = async (
   context: AuthRouteContext,
   search: AuthSearch,
-  { admitted, fresh }: { admitted: boolean; fresh: boolean },
+  { admitted, read }: { admitted: boolean; read: SessionRead },
 ) => {
   const hadSession =
     admitted || context.context.queryClient.getQueryData(getCurrentSessionQuery.queryKey)?.user !== undefined || hasSessionCookie()
-  const session = await loadRouteSession(context, { fresh })
+  const session = await loadRouteSession(context, read)
   if (!session) {
     return signInFirst(hadSession ? { ...search, error: SESSION_EXPIRED_CODE } : search)
   }
@@ -98,21 +149,25 @@ const requireSession = async (
 }
 
 export const redirectIfSignedIn = async (context: AuthPageContext): Promise<void> => {
-  const session = await loadRouteSession(context, { fresh: false })
+  const session = await loadRouteSession(context, "current")
   if (session) {
     goToRedirectOrWorkspace(context.search, session.user.role)
   }
 }
 
 export const redirectIfVerified = async (context: AuthPageContext): Promise<void> => {
-  const session = await loadRouteSession(context, { fresh: false })
+  const session = await loadRouteSession(context, "current")
   if (session?.user.emailVerified === true) {
     goToRedirectOrWorkspace(context.search, session.user.role)
   }
 }
 
 export const requireSignedIn = async (context: ProtectedRouteContext) => ({
-  session: await requireSession(context, { redirect: context.location.publicHref }, { admitted: context.cause === "stay", fresh: false }),
+  session: await requireSession(
+    context,
+    { redirect: context.location.publicHref },
+    { admitted: context.cause === "stay", read: context.preload === true ? "current" : "revalidate" },
+  ),
 })
 
 export const requireAdmin = async (context: ProtectedRouteContext) => {
@@ -135,7 +190,7 @@ export const requirePermission =
   }
 
 export const redirectAfterAuth = async (context: AuthPageContext): Promise<never> => {
-  const session = await requireSession(context, context.search, { admitted: false, fresh: true })
+  const session = await requireSession(context, context.search, { admitted: false, read: "fresh" })
   return goToRedirectOrWorkspace(context.search, session.user.role)
 }
 
@@ -145,7 +200,7 @@ export const recheckRefusedSession = async ({ error, queryClient, router }: Refu
   }
   const admitted = queryClient.getQueryData(getCurrentSessionQuery.queryKey)
   const current = await queryClient.query(recheckSessionQuery).catch(() => admitted)
-  if (admitted?.user.id !== current?.user.id || admitted?.user.role !== current?.user.role) {
+  if (!isSameSession(admitted, current)) {
     await queryClient.invalidateQueries({ exact: true, queryKey: getCurrentSessionQuery.queryKey, refetchType: "none" })
     await router.invalidate()
   }

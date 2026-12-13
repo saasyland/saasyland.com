@@ -52,7 +52,7 @@ export const deleteCategory = createServerFn({ method: "POST" })
 .middleware([withRateLimit("enable-two-factor", RATE_LIMITS.SENSITIVE), authorized()])
 ```
 
-`authorized` reads the session with `getRequestSession`, which bypasses Better Auth's cookie cache and reuses one lookup per request.
+`authorized` reads the session with `getRequestSession`, which reuses one lookup per request. A server function that writes is a `POST`, and its session is checked against D1 on every call; only a `GET` read accepts Better Auth's signed cookie cache, at most <RepositoryFact name="sessionCookieCacheSeconds" unit="second" /> old. A revoked session, a ban or a role change therefore stops writes at once and reaches reads within that time ([Security model](/docs/architecture/security-model)).
 
 ## Server-only code
 

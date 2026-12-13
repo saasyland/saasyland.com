@@ -19,7 +19,7 @@ import {
 } from "../fixtures/emails"
 import { PHONE_VIEWPORT } from "../data/viewports"
 import { approveGoogle } from "../fixtures/google"
-import { expect, test } from "../fixtures/auth"
+import { expect, expireCookieCache, test } from "../fixtures/auth"
 import { AuthPage } from "../pages"
 import { RENDERED_LOCATION_KEY, recordRenderedLocations } from "../pages/base-page"
 
@@ -302,6 +302,7 @@ test.describe("auth", () => {
     await visitor.resetPasswordSubmitButton().click()
     await expect(visitorPage).toHaveURL(/\/auth\/sign-in$/u)
     await expectPasswordChangedEmail(request, existing)
+    await expireCookieCache(page.context())
     expect(await sessionOf(page)).toBeNull()
 
     await fromNewAddress(visitorPage)

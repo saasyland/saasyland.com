@@ -3,7 +3,7 @@ import type { APIRequestContext, Browser, BrowserContext, Locator, Page } from "
 import authErrors from "../../messages/en-US/auth.errors.json" with { type: "json" }
 import { TEST_PASSWORD } from "../data/accounts"
 import { COLOR_SCHEMES, accessibilityViolations } from "../fixtures/accessibility"
-import { expect, test } from "../fixtures/auth"
+import { expect, expireCookieCache, test } from "../fixtures/auth"
 import {
   expectChangeEmailConfirmation,
   expectDeleteAccountEmail,
@@ -70,6 +70,7 @@ const openDevice = async (
 }
 
 const expectSignedOut = async (page: Page): Promise<void> => {
+  await expireCookieCache(page.context())
   await page.goto("/app/settings", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await expect(page).toHaveURL(/\/auth\/sign-in/u)
 }

@@ -7,7 +7,7 @@ import { ROLE_CODES } from "../../src/integrations/better-auth/auth.roles"
 import { ERROR_CODES } from "../../src/modules/_core/constants/errors"
 import { ROUTES } from "../../src/routes"
 import { TEST_ACCOUNTS, TEST_PASSWORD } from "../data/accounts"
-import { expect, test } from "../fixtures/auth"
+import { expect, expireCookieCache, test } from "../fixtures/auth"
 import { expectVerificationEmail } from "../fixtures/emails"
 import { turnOnTestTwoFactor } from "../fixtures/two-factor"
 import { AuthPage } from "../pages"
@@ -75,6 +75,7 @@ test("an editor turns on two-factor authentication before the console opens, wor
   await editorAuth.waitForAppReady()
   await expect(editor.getByRole("alert")).toHaveText(authSecurityMessages.twoFactor.staffRequired)
   await turnOnTestTwoFactor(request, email)
+  await expireCookieCache(editor.context())
   await editor.goto(ROUTES.ADMIN.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await editorAuth.waitForAppReady()
 

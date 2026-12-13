@@ -256,7 +256,7 @@ describe("accepting an invitation", () => {
     ).rejects.toThrow("The invitation is no longer open")
   })
 
-  it("gives a signed-in account with the invited address the role", async () => {
+  it("gives a signed-in account with the invited address the role, and renews that browser's session cookie with it", async () => {
     await signedInAdmin()
     const email = inviteeEmail()
     await invite(email, ROLE_CODES.ADMIN)
@@ -268,8 +268,10 @@ describe("accepting an invitation", () => {
     await expect(executeMutation(claimInvitationMutation, { token })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
 
     actAs(invitee.headers)
+    const sessionRead = vi.spyOn(auth.api, "getSession")
     await expect(executeMutation(claimInvitationMutation, { token })).resolves.toStrictEqual({ role: ROLE_CODES.ADMIN })
     await expect(findUser(email)).resolves.toMatchObject({ emailVerified: true, role: ROLE_CODES.ADMIN })
+    expect(sessionRead).toHaveBeenCalledWith(expect.objectContaining({ query: { disableCookieCache: true } }))
     await expect(linkOf(token)).resolves.toMatchObject({ status: INVITATION_STATUS.ACCEPTED })
   })
 })

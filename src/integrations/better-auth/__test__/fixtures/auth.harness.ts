@@ -12,6 +12,7 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 import { user } from "~/src/modules/user/user.schema"
 
+import { APP_SLUG } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
 export const AUTH_TEST_PASSWORD = "SecretPass1!"
@@ -47,11 +48,26 @@ interface Browser {
 export const browserHeaders = ({ cookie = "", ip = nextClientAddress() }: Browser = {}): Headers =>
   new Headers({ [IP_ADDRESS_HEADER]: ip, cookie, host: new URL(TEST_APP_URL).host, origin: TEST_APP_URL })
 
-export const sessionCookie = (response: Headers): string =>
+const COOKIE_CACHE = `${APP_SLUG}.session_data`
+
+export const sessionCookie = (response: Headers, { cookieCache = false }: { readonly cookieCache?: boolean } = {}): string =>
   response
     .getSetCookie()
     .map((cookie) => cookie.split(";", 1).join(""))
+    .filter((cookie) => cookieCache || !cookie.startsWith(`${COOKIE_CACHE}=`))
     .join("; ")
+
+export const withoutCookieCache = (browser: Headers): Headers => {
+  const next = new Headers(browser)
+  next.set(
+    "cookie",
+    (browser.get("cookie") ?? "")
+      .split("; ")
+      .filter((cookie) => !cookie.startsWith(`${COOKIE_CACHE}=`))
+      .join("; "),
+  )
+  return next
+}
 
 export const browserRequest = (pathname: string, init: RequestInit = {}): Request =>
   new Request(new URL(pathname, TEST_APP_URL), { headers: browserHeaders(), ...init })

@@ -52,7 +52,7 @@ export const deleteCategory = createServerFn({ method: "POST" })
 .middleware([withRateLimit("enable-two-factor", RATE_LIMITS.SENSITIVE), authorized()])
 ```
 
-`authorized` читає сесію через `getRequestSession`, яка оминає кеш cookie Better Auth і повторно використовує один пошук на запит.
+`authorized` читає сесію через `getRequestSession`, яка повторно використовує один пошук на запит. Серверна функція, яка записує, є `POST`, і її сесія перевіряється в D1 під час кожного виклику; лише читання через `GET` приймає підписаний кеш cookie Better Auth, не старший за <RepositoryFact name="sessionCookieCacheSeconds" unit="second" />. Тому відкликана сесія, блокування чи зміна ролі одразу зупиняють операції запису, а до читань доходять у межах цього часу ([Модель безпеки](/docs/architecture/security-model)).
 
 ## Лише серверний код
 

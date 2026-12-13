@@ -26,7 +26,7 @@ metaTitle: "セキュリティ：ガード、セッション、レート制限"
 ## セッション
 
 - Better Auth はセッションを D1 に保存し、`saasyland` というクッキープレフィックスを使います。development と test 以外のビルドでは、セキュアクッキーを使います。
-- `getRequestSession` はクッキーキャッシュを経由せず、リクエストの残りの処理の間、セッションをメモ化します。
+- `getRequestSession` はセッションをリクエストの残りの処理の間メモ化します。書き込みは呼び出しのたびに D1 でセッションを確認します。書き込むサーバー関数はすべて `POST` で、`getRequestSession` はメソッドが `GET` 以外のリクエストのセッションを D1 から読み、`write-session` フックは Better Auth 自身のエンドポイントへのそうしたリクエストから `session_data` クッキーを取り除くので、これらのエンドポイントも D1 を読みます。Better Auth の署名付きセッションコピーである `session_data` クッキー（最大 <RepositoryFact name="sessionCookieCacheSeconds" unit="second" /> 前のもの）を受け入れるのは `GET` の読み取りだけです。そのため、セッションの取り消し、利用停止、ロールの変更はあらゆる書き込みを即座に止めますが、すでにクッキーを持っているブラウザーは最大 <RepositoryFact name="sessionCookieCacheSeconds" unit="second" /> の間読み取りを続けられます。
 - ブラウザに送るセッションからは、トークンが取り除かれます。
 - `tanstackStartCookies` は Better Auth の最後のプラグインです。そのため、サーバー関数の実行中に設定されたクッキーがレスポンスに反映されます。
 - 許可するホストはビルドモードごとに固定されています。本番では `saasyland.com`、プレビューでは `preview.saasyland.com`、development では <RepositoryFact name="localHosts" /> です。test ではさらに、複数のワークツリーが同時にブラウザーテストを実行できるよう、ポート <RepositoryFact name="testServerFirstPort" /> から <RepositoryFact name="testServerLastPort" /> までの `localhost` と `127.0.0.1` も許可します。

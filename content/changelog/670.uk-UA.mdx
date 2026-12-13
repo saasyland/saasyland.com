@@ -1,0 +1,1 @@
+- Виправлено: `bun run db:studio:preview` і `bun run db:studio:production` знову відкривають кожну таблицю. Drizzle Studio читало зарезервовану таблицю D1 `_cf_KV`, яку D1 відхиляє з `7500: not authorized: SQLITE_AUTH`, а патч для `drizzle-kit` тепер пропускає таблиці `_cf_`. Див. [Залежності](/docs/conventions/dependencies#when-the-bug-is-upstream).

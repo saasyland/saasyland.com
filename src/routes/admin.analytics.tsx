@@ -21,7 +21,6 @@ import { trafficQuery } from "~/src/lib/analytics"
 import { searchChoice } from "~/src/lib/search-params"
 import { pageHead } from "~/src/lib/seo"
 
-import { AdminPageHeader } from "~/src/presentation/components/custom/admin/admin-page-header"
 import {
   AdminAnalyticsPending,
   BuyerRetentionPending,
@@ -37,6 +36,7 @@ import { SalesFunnel } from "~/src/presentation/components/custom/admin/analytic
 import { TrafficBreakdown } from "~/src/presentation/components/custom/admin/analytics/traffic-breakdown"
 import { TrafficOverview } from "~/src/presentation/components/custom/admin/analytics/traffic-overview"
 import { TimeSeriesBars } from "~/src/presentation/components/custom/admin/dashboard/time-series-chart"
+import { PageHeader } from "~/src/presentation/components/custom/page-header"
 
 import { ROUTES } from "~/src/routes"
 
@@ -46,7 +46,7 @@ const AnalyticsPage = (): JSX.Element => {
 
   return (
     <div className="flex w-full animate-in flex-col space-y-8 pb-8 duration-500 fade-in-50">
-      <AdminPageHeader description={t("description")} title={t("title")} />
+      <PageHeader description={t("description")} title={t("title")} />
 
       <AnalyticsRangePicker range={range} />
 

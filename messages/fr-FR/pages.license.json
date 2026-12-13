@@ -1,7 +1,7 @@
 {
   "metadata": {
-    "title": "Votre licence",
-    "description": "Votre clé de licence, les machines qui l’utilisent et vos factures."
+    "title": "Licence",
+    "description": "Votre clé de licence, les machines qui l’utilisent et la configuration de la CLI."
   },
   "issued": "Clé de licence",
   "pending": "Votre clé est en cours d’émission. Elle apparaîtra ici d’elle-même dans quelques secondes.",
@@ -9,8 +9,6 @@
   "refunded": "Cette licence a été remboursée, sa clé ne fonctionne donc plus. Écrivez-nous si cela vous semble incorrect.",
   "usage": "Activez la clé avec la CLI SaaSy Land sur chaque machine où vous développez. Gardez la clé confidentielle.",
   "commands": {
-    "activate": "Active la clé sur cette machine. Collez la clé lorsque la CLI vous la demande ; elle reste masquée pendant la saisie.",
-    "init": "Génère un projet dans le dossier {dir}. Générer un projet constitue une première utilisation au sens de la <refunds>Politique de remboursement</refunds> : ensuite, le remboursement sous {days, number} jours ne s’applique plus.",
     "whoami": "Affiche votre forfait, les activations utilisées et le nom de cette machine.",
     "deactivate": "Libère l’activation de cette machine et en supprime la clé."
   },
@@ -95,10 +93,9 @@
   "activations": {
     "title": "Machines",
     "description": "Chaque machine sur laquelle vous activez la clé occupe une activation. Libérez-la lorsque vous cessez d’utiliser cette machine.",
-    "count": "{used, number} sur {limit, number} utilisées",
+    "count": "{used, number} sur {limit, number}",
     "unlimited": "{used, number} utilisées",
     "none": "Aucune machine n’a encore utilisé cette clé.",
-    "activated": "Activée le {date}",
     "deactivate": "Libérer cette activation",
     "deactivating": "Libération…",
     "success": "Activation libérée.",
@@ -112,13 +109,23 @@
       "description": "{machine} ne pourra plus utiliser la clé tant que vous ne l’y aurez pas activée de nouveau.",
       "cancel": "La garder",
       "action": "Libérer l’activation"
+    },
+    "slots": "Activations utilisées",
+    "noneDescription": "Lancez la commande activate sur une machine et elle apparaîtra ici.",
+    "columns": {
+      "machine": "Machine",
+      "platform": "Système",
+      "activated": "Date d’activation"
+    },
+    "unknownPlatform": "Système inconnu",
+    "platforms": {
+      "darwin": "macOS",
+      "linux": "Linux",
+      "win32": "Windows"
     }
   },
-  "back": "Retour à la vue d’ensemble",
   "agreement": "La <licence>Licence commerciale</licence> régit la CLI et vos droits sur les applications générées.",
   "statusCard": {
-    "title": "Votre licence",
-    "description": "Consultez votre clé de licence et gérez vos machines activées.",
     "action": "Gérer votre licence",
     "active": "Active",
     "revoked": "Inactive",
@@ -154,5 +161,32 @@
     "cancel": "Garder cette clé",
     "confirm": "Remplacer la clé",
     "success": "Votre clé de licence a été remplacée. Activez la nouvelle clé sur vos machines et en CI."
+  },
+  "reveal": "Afficher la clé de licence",
+  "commandsTitle": "Autres commandes",
+  "summary": {
+    "title": "Licence",
+    "machines": "Machines",
+    "machinesUsed": "{used, number} sur {limit, number}",
+    "machinesUnlimited": "{used, plural, one {# machine utilisée} other {# machines utilisées}}, sans limite",
+    "machinesUnavailable": "Le nombre de machines n’a pas pu être lu chez Polar pour le moment.",
+    "none": {
+      "title": "Vous n’avez pas encore de licence",
+      "description": "Une licence débloque la CLI, ses mises à jour et toutes les leçons payantes.",
+      "action": "Voir les tarifs"
+    }
+  },
+  "quickStart": {
+    "title": "Démarrage rapide",
+    "activate": "Activez votre clé sur cette machine. Collez-la lorsque la CLI vous la demande ; elle reste masquée pendant la saisie.",
+    "init": "Votre clé est active. Générez votre premier projet.",
+    "another": "Générez un autre projet avec la même clé.",
+    "steps": "Toutes les étapes de configuration",
+    "guide": "Guide de la CLI"
+  },
+  "details": {
+    "title": "Détails",
+    "tier": "Forfait",
+    "limit": "Limite de machines"
   }
 }

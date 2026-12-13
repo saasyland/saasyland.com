@@ -78,14 +78,14 @@ const license = (fields: Partial<License["select"]> = {}): License["select"] => 
   ...fields,
 })
 
-const renderChecklist = (owned: License["select"] | undefined, session = confirmedSession) => {
+const renderChecklist = (owned: License["select"] | undefined, session = confirmedSession, includesKey = true) => {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   queryClient.setQueryData(currentLicenseQuery.queryKey, { license: owned })
   queryClient.setQueryData(currentLicenseKeyQuery.queryKey, session.user.emailVerified ? { key: owned?.key } : UNCONFIRMED_KEY)
   queryClient.setQueryData(getCurrentSessionQuery.queryKey, session)
   return renderWithRouter(
     <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
-      <GetStarted />
+      <GetStarted includesKey={includesKey} />
     </IntlProvider>,
     { queryClient },
   )
@@ -120,6 +120,15 @@ afterEach(() => {
 })
 
 describe("the steps from a licence to a first project", () => {
+  it("leaves the key out where the page shows it already, and numbers the commands from one", () => {
+    renderChecklist(license(), confirmedSession, false)
+
+    expect(stepStates()).toStrictEqual([true, false, false])
+    expect(screen.getByRole("progressbar", { name: nameMatching("1 of 3 done") })).toHaveAttribute("aria-valuenow", "1")
+    expect(screen.queryByText(LICENSE_KEY)).toBeNull()
+    expect(within(checklist()).getAllByRole("listitem")[1]).toHaveTextContent(/^1/u)
+  })
+
   it("marks the purchase done and lists the key and the commands that activate it and generate a project, each to copy", () => {
     renderChecklist(license())
 

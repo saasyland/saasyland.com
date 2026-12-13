@@ -1,0 +1,9 @@
+{
+  "title": "Ordini recenti",
+  "all": "Vedi tutti",
+  "none": {
+    "title": "Ancora nessun ordine",
+    "description": "I tuoi acquisti e le relative fatture compaiono qui.",
+    "action": "Vedi i prezzi"
+  }
+}

@@ -1005,4 +1005,18 @@ export const AUTH_FLOWS = [
       { spec: "license.spec.ts", title: "customer opens the licence from the app navigation in English and Polish" },
     ],
   },
+  {
+    feature: FLOW_FEATURE.ACCOUNT,
+    id: "workspace-navigation-order",
+    outcome: "The workspace sidebar lists Overview, Courses, Licence, Billing and Settings in that order",
+    status: FLOW_STATUS.COVERED,
+    tests: [{ spec: "workspace-overview.spec.ts", title: "workspace overview › lists the workspace in the order Overview, Courses, Licence, Billing, Settings" }],
+  },
+  {
+    feature: FLOW_FEATURE.I18N,
+    id: "workspace-small-phone",
+    outcome: "The overview and the licence page of a licence holder fit a 360 px window in every locale without scrolling sideways",
+    status: FLOW_STATUS.COVERED,
+    tests: [{ spec: "workspace-overview.spec.ts", title: "workspace overview › the overview and the licence page fit a small phone in en-US" }],
+  },
 ] as const satisfies readonly Flow[]

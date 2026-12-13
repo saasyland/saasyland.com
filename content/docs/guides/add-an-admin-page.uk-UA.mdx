@@ -32,7 +32,7 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { pageHead } from "~/src/lib/seo"
 
-import { AdminPageHeader } from "~/src/presentation/components/custom/admin/admin-page-header"
+import { PageHeader } from "~/src/presentation/components/custom/page-header"
 import { AdminReportsPending } from "~/src/presentation/components/custom/admin/reports-pending"
 import { ReportStats } from "~/src/presentation/components/custom/admin/reports/report-stats"
 
@@ -43,7 +43,7 @@ const ReportsPage = (): JSX.Element => {
 
   return (
     <div className="flex w-full flex-col space-y-8">
-      <AdminPageHeader description={t("metadata.description")} title={t("metadata.title")} />
+      <PageHeader description={t("metadata.description")} title={t("metadata.title")} />
 
       <ReportStats />
     </div>
@@ -73,7 +73,7 @@ export const Route = createFileRoute("/admin/reports")({
 
 `PERMISSION` — це декларація, потрібна запитам сторінки. `requirePermission` повертає на `/admin` співробітника, який її не має, а `staticData.permission` приховує від нього пункти сторінки на бічній панелі, у палітрі та на панелі керування ([Ролі та дозволи](/docs/guides/roles-and-permissions#pages-and-menus)). Сторінка, яку може відкрити будь-який співробітник, обходиться без обох.
 
-Запити, потрібні першій частині відповіді сторінки, додаються до того самого `Promise.all`, наприклад `context.queryClient.query({ ...getUsersQuery, staleTime: "static" })` у `src/routes/admin.users.all.tsx`; секція, яка може зачекати, як-от статистика чи панель, натомість надходить потоково у свій скелетон ([Потокові секції](/docs/conventions/routes#streamed-sections)). `pageHead` будує заголовок, опис, канонічний URL і посилання на інші мовні версії з `metadata` loader. `AdminReportsPending` — це власний скелетон сторінки, який показується лише тоді, коли перехід триває понад <RepositoryFact name="navigationPendingMs" unit="millisecond" />. Напишіть його у файлі скелетонів її частини сайту, тут у новому `custom/admin/reports-pending.tsx`, з `AdminPageHeaderPending` з `admin-page-header.tsx` для заголовка та з блоків із `pending-blocks.tsx`, щоб він відтворював структуру сторінки. Скелетон layout адмін-панелі читає його з маршруту, тож він показується й тоді, коли хтось заходить на `/admin/reports` ззовні адмін-панелі.
+Запити, потрібні першій частині відповіді сторінки, додаються до того самого `Promise.all`, наприклад `context.queryClient.query({ ...getUsersQuery, staleTime: "static" })` у `src/routes/admin.users.all.tsx`; секція, яка може зачекати, як-от статистика чи панель, натомість надходить потоково у свій скелетон ([Потокові секції](/docs/conventions/routes#streamed-sections)). `pageHead` будує заголовок, опис, канонічний URL і посилання на інші мовні версії з `metadata` loader. `AdminReportsPending` — це власний скелетон сторінки, який показується лише тоді, коли перехід триває понад <RepositoryFact name="navigationPendingMs" unit="millisecond" />. Напишіть його у файлі скелетонів її частини сайту, тут у новому `custom/admin/reports-pending.tsx`, з `PageHeaderPending` з `page-header.tsx` для заголовка та з блоків із `pending-blocks.tsx`, щоб він відтворював структуру сторінки. Скелетон layout адмін-панелі читає його з маршруту, тож він показується й тоді, коли хтось заходить на `/admin/reports` ззовні адмін-панелі.
 
 Див. [Скелетони завантаження](/docs/architecture/delivery-layer#loading-skeletons).
 

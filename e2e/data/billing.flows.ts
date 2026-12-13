@@ -65,4 +65,17 @@ export const BILLING_FLOWS = [
       },
     ],
   },
+  {
+    feature: FLOW_FEATURE.AFTER_SALE,
+    id: "overview-recent-orders",
+    outcome: "The overview lists the latest orders with their date, amount and status and links to Billing; with no order it says so",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "workspace-overview.spec.ts",
+        title: "workspace overview › a licence holder sees the licence, the next command, the latest order and resumes the course they opened last",
+      },
+      { spec: "workspace-overview.spec.ts", title: "workspace overview › an account without a licence sees empty states that lead to the pricing and the courses" },
+    ],
+  },
 ] as const satisfies readonly Flow[]

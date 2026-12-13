@@ -5,8 +5,8 @@ import { DATA_GRID_ACTIONS_SIZE } from "~/src/data/data-grid"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
-import { AdminPageHeaderPending } from "~/src/presentation/components/custom/admin/admin-page-header"
 import { DataGridPending } from "~/src/presentation/components/custom/data-grid-pending"
+import { PageHeaderPending } from "~/src/presentation/components/custom/page-header"
 
 const POLAR_PRODUCT_PENDING_COLUMNS = [
   {
@@ -33,7 +33,7 @@ export const PolarProductGridPending = (): JSX.Element => (
 
 export const AdminProductsPending = (): JSX.Element => (
   <div aria-busy="true" className="flex w-full flex-col space-y-8">
-    <AdminPageHeaderPending actions={1} />
+    <PageHeaderPending actions={1} />
     <PolarProductGridPending />
   </div>
 )
@@ -62,7 +62,7 @@ export const PolarDiscountGridPending = (): JSX.Element => (
 
 export const AdminDiscountsPending = (): JSX.Element => (
   <div aria-busy="true" className="flex w-full flex-col space-y-8">
-    <AdminPageHeaderPending actions={1} />
+    <PageHeaderPending actions={1} />
     <PolarDiscountGridPending />
   </div>
 )

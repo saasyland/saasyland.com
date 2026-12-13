@@ -1,0 +1,9 @@
+{
+  "title": "Letzte Bestellungen",
+  "all": "Alle anzeigen",
+  "none": {
+    "title": "Noch keine Bestellungen",
+    "description": "Deine Käufe und ihre Rechnungen erscheinen hier.",
+    "action": "Preise ansehen"
+  }
+}

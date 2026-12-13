@@ -6,6 +6,8 @@ import { requireSignedIn } from "~/src/integrations/better-auth/auth.routes"
 import { preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
+import { WORKSPACE_CONTENT_CLASS, WORKSPACE_SCROLLER_CLASS } from "~/src/data/workspace"
+
 import { SidebarInset, SidebarProvider } from "~/src/presentation/components/shadcn/sidebar"
 
 import { AppPending } from "~/src/presentation/components/custom/app/app-pending"
@@ -23,15 +25,12 @@ const AppLayout = (): JSX.Element => (
       <Background className="z-[-1]" glow={false} />
       <ImpersonationBanner />
       <AppHeader />
-      <div
-        className="custom-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pt-5 pb-6 md:px-6 md:pt-7 md:pb-8"
-        data-page-scroller
-      >
-        <div className="mx-auto w-full max-w-5xl">
+      <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller>
+        <div className={WORKSPACE_CONTENT_CLASS}>
           <EmailVerificationBanner />
           <Outlet />
         </div>
-        <WithdrawalLink className="mx-auto mt-auto w-full max-w-5xl pt-10" />
+        <WithdrawalLink className="mt-auto w-full max-w-7xl pt-10" />
       </div>
     </SidebarInset>
   </SidebarProvider>
@@ -45,8 +44,11 @@ const NAMESPACES = [
   "auth.security",
   "auth.session",
   "auth.validations",
+  "components.custom.continue-learning",
+  "components.custom.recent-orders",
   "countries",
   "pages.app.sidebar",
+  "pages.billing",
   "pages.license",
   "pages.withdrawal",
   "timezones",

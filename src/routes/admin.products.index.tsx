@@ -14,10 +14,10 @@ import { productSalesQuery } from "~/src/modules/order/use-cases/get-product-sal
 import { polarProductsQuery } from "~/src/lib/polar-catalogue"
 import { pageHead } from "~/src/lib/seo"
 
-import { AdminPageHeader } from "~/src/presentation/components/custom/admin/admin-page-header"
 import { AdminProductsPending, PolarProductGridPending } from "~/src/presentation/components/custom/admin/products-pending"
 import { NewPolarProductButton } from "~/src/presentation/components/custom/admin/products/polar-product-dialog"
 import { PolarProductGrid } from "~/src/presentation/components/custom/admin/products/polar-product-grid"
+import { PageHeader } from "~/src/presentation/components/custom/page-header"
 
 import { ROUTES } from "~/src/routes"
 
@@ -26,7 +26,7 @@ const ProductsPage = (): JSX.Element => {
 
   return (
     <div className="flex w-full animate-in flex-col space-y-8 duration-500 fade-in-50">
-      <AdminPageHeader actions={<NewPolarProductButton />} description={t("description")} title={t("title")} />
+      <PageHeader actions={<NewPolarProductButton />} description={t("description")} title={t("title")} />
 
       <Suspense fallback={<PolarProductGridPending />}>
         <PolarProductGrid />

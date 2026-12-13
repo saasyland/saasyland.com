@@ -1,7 +1,7 @@
 {
   "metadata": {
-    "title": "La tua licenza",
-    "description": "La tua chiave di licenza, i dispositivi che la usano e le tue fatture."
+    "title": "Licenza",
+    "description": "La tua chiave di licenza, i dispositivi che la usano e come configurare la CLI."
   },
   "issued": "Chiave di licenza",
   "pending": "La tua chiave è in fase di emissione. Comparirà qui da sola tra pochi secondi.",
@@ -9,8 +9,6 @@
   "refunded": "Questa licenza è stata rimborsata, quindi la sua chiave non funziona più. Scrivici se ti sembra un errore.",
   "usage": "Attiva la chiave con la CLI di SaaSy Land su ogni dispositivo su cui sviluppi. Mantieni la chiave riservata.",
   "commands": {
-    "activate": "Attiva la chiave su questo dispositivo. Incolla la chiave quando la CLI la richiede; resta nascosta mentre digiti.",
-    "init": "Genera un progetto nella cartella {dir}. Generare un progetto vale come primo utilizzo secondo la <refunds>Politica sui rimborsi</refunds>: dopo, il rimborso entro {days, number} giorni non si applica più.",
     "whoami": "Mostra il tuo pacchetto, le attivazioni in uso e il nome di questo dispositivo.",
     "deactivate": "Libera l’attivazione di questo dispositivo e ne rimuove la chiave."
   },
@@ -95,10 +93,9 @@
   "activations": {
     "title": "Dispositivi",
     "description": "Ogni dispositivo su cui attivi la chiave occupa un’attivazione. Liberala quando smetti di utilizzare quel dispositivo.",
-    "count": "{used, number} di {limit, number} in uso",
+    "count": "{used, number} di {limit, number}",
     "unlimited": "{used, number} in uso",
     "none": "Nessun dispositivo ha ancora usato questa chiave.",
-    "activated": "Attivato il {date}",
     "deactivate": "Libera questa attivazione",
     "deactivating": "Disattivazione in corso…",
     "success": "Attivazione liberata.",
@@ -112,13 +109,23 @@
       "description": "{machine} non potrà più usare la chiave finché non la attivi di nuovo lì.",
       "cancel": "Mantienila",
       "action": "Libera attivazione"
+    },
+    "slots": "Attivazioni in uso",
+    "noneDescription": "Esegui il comando activate su un dispositivo e comparirà qui.",
+    "columns": {
+      "machine": "Dispositivo",
+      "platform": "Sistema",
+      "activated": "Data di attivazione"
+    },
+    "unknownPlatform": "Sistema sconosciuto",
+    "platforms": {
+      "darwin": "macOS",
+      "linux": "Linux",
+      "win32": "Windows"
     }
   },
-  "back": "Torna alla panoramica",
   "agreement": "La <licence>Licenza commerciale</licence> disciplina la CLI e i tuoi diritti sulle applicazioni generate.",
   "statusCard": {
-    "title": "La tua licenza",
-    "description": "Visualizza la tua chiave di licenza e gestisci i dispositivi che hai attivato.",
     "action": "Gestisci la tua licenza",
     "active": "Attiva",
     "revoked": "Inattiva",
@@ -154,5 +161,32 @@
     "cancel": "Tieni questa chiave",
     "confirm": "Sostituisci chiave",
     "success": "Abbiamo sostituito la tua chiave di licenza. Attiva la nuova chiave sui tuoi dispositivi e nella CI."
+  },
+  "reveal": "Mostra la chiave di licenza",
+  "commandsTitle": "Altri comandi",
+  "summary": {
+    "title": "Licenza",
+    "machines": "Dispositivi",
+    "machinesUsed": "{used, number} di {limit, number}",
+    "machinesUnlimited": "{used, plural, one {# dispositivo} other {# dispositivi}} in uso, senza limite",
+    "machinesUnavailable": "Al momento non è stato possibile leggere da Polar il numero di dispositivi.",
+    "none": {
+      "title": "Non hai ancora una licenza",
+      "description": "Una licenza sblocca la CLI, i suoi aggiornamenti e tutte le lezioni a pagamento.",
+      "action": "Vedi i prezzi"
+    }
+  },
+  "quickStart": {
+    "title": "Avvio rapido",
+    "activate": "Attiva la chiave su questo dispositivo. Incollala quando la CLI la richiede; resta nascosta mentre digiti.",
+    "init": "La chiave è attiva. Genera il tuo primo progetto.",
+    "another": "Genera un altro progetto con la stessa chiave.",
+    "steps": "Tutti i passaggi di configurazione",
+    "guide": "Guida alla CLI"
+  },
+  "details": {
+    "title": "Dettagli",
+    "tier": "Pacchetto",
+    "limit": "Limite di dispositivi"
   }
 }

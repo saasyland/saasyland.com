@@ -1,17 +1,6 @@
 {
   "metadata": {
     "title": "Visão geral",
-    "description": "Sua conta no SaaSy Land, sua licença e os próximos passos."
-  },
-  "overview": {
-    "docs": {
-      "title": "Comece a criar",
-      "description": "{generation, select, available {Instale a CLI, ative sua chave, gere seu projeto e veja o que chega a seguir.} other {Instale a CLI, ative sua chave e veja o que chega nas próximas versões.}}"
-    },
-    "support": {
-      "title": "Precisa de ajuda?",
-      "description": "Tire dúvidas sobre sua compra, sua licença ou os primeiros passos.",
-      "action": "Falar com o suporte"
-    }
+    "description": "Sua licença, seus cursos e seus pedidos em um só lugar."
   }
 }

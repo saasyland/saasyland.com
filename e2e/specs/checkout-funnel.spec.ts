@@ -7,11 +7,11 @@ import * as zod from "zod"
 
 import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
 import { TEST_BUNDLE, TEST_CHECKOUT_ID } from "~/e2e/data/licenses"
-import { COLOR_SCHEMES, accessibilityViolations } from "~/e2e/fixtures/accessibility"
+import { accessibilityViolations, COLOR_SCHEMES } from "~/e2e/fixtures/accessibility"
 import { expect, test } from "~/e2e/fixtures/auth"
 import { expectVerificationEmail } from "~/e2e/fixtures/emails"
 import { expectPurchaseConfirmation } from "~/e2e/fixtures/license-emails"
-import { buyLicense, deliverPaidOrder, orderLicense, payCheckout, startedCheckouts } from "~/e2e/fixtures/license"
+import { buyLicense, deliverPaidOrder, orderLicense, payCheckout, showLicenseKey, startedCheckouts } from "~/e2e/fixtures/license"
 import {
   POLAR_CHECKOUT_DOUBLE,
   POLAR_CUSTOMER_SESSION_TOKEN,
@@ -233,7 +233,7 @@ test.describe("checkout funnel", () => {
 
     await page.goto("/app/license", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await appPage.waitForAppReady()
-    await expect(page.getByRole("heading", { name: "Complete", exact: true })).toBeVisible()
+    await expect(page.getByRole("definition").filter({ hasText: /^Complete$/u })).toBeVisible()
     await expect(page.getByText("Your key appears here once you confirm your email address.", { exact: false })).toBeVisible()
     await expect(page.getByRole("link", { name: "Invoices and receipts" })).toHaveAttribute("href", ROUTES.APP.BILLING)
     expect((await page.request.get(ROUTES.API.AUTH.CUSTOMER_PORTAL)).status()).toBe(HTTP_STATUS.FORBIDDEN)
@@ -508,14 +508,14 @@ test.describe("checkout funnel", () => {
         "You already have an active licence. To upgrade, choose a higher tier on your licence page; to move to a lower one, email hello@saasyland.com.",
       ),
     ).toBeVisible()
-    await expect(page.getByRole("heading", { name: "Core", exact: true })).toBeVisible()
+    await expect(page.getByRole("definition").filter({ hasText: /^Core$/u })).toBeVisible()
     await expect(page.getByRole("region", { name: "Get your licence" })).toHaveCount(0)
 
     await landingPage.goto()
     await page.locator("#pricing").getByRole("link", { name: "Get Complete", exact: true }).click()
     await expect(page).toHaveURL(`/app?tier=${LICENSE_TIER.COMPLETE}`)
     await appPage.waitForAppReady()
-    await expect(page.getByRole("heading", { name: "Your licence", exact: true })).toBeVisible()
+    await expect(page.getByRole("heading", { exact: true, level: 2, name: "Licence" })).toBeVisible()
     await expect(page.getByRole("button", { name: "Continue to checkout" })).toHaveCount(0)
   })
 
@@ -592,7 +592,7 @@ test.describe("checkout funnel", () => {
     }
   })
 
-  test("a refunded licence says so without its key, commands or a pending key, and offers a new one", async ({
+  test("a refunded licence says so without its key, commands or a pending key, offers a new one on the licence page and is named on the overview", async ({
     appPage,
     authPage,
     page,
@@ -620,7 +620,8 @@ test.describe("checkout funnel", () => {
     await page.goto(ROUTES.APP.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await appPage.waitForAppReady()
     await expect(checklist(page)).toHaveCount(0)
-    await expect(page.getByRole("region", { name: "Get your licence" })).toBeVisible()
+    await expect(page.getByText("Refunded", { exact: true })).toBeVisible()
+    await expect(page.getByRole("heading", { exact: true, level: 2, name: "Quick start" })).toHaveCount(0)
   })
 
   test("a Core owner who picks Complete pays the difference and keeps the key, now with Complete's machines", async ({
@@ -666,9 +667,10 @@ test.describe("checkout funnel", () => {
     expect(await sawCoreThanks()).toBe(false)
     await page.goto(ROUTES.APP.LICENSE, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await appPage.waitForAppReady()
-    await expect(page.getByRole("heading", { name: "Complete", exact: true })).toBeVisible()
+    await expect(page.getByRole("definition").filter({ hasText: /^Complete$/u })).toBeVisible()
+    await showLicenseKey(page)
     await expect(page.getByText(key, { exact: true })).toBeVisible()
-    await expect(page.getByText("0 of 5 in use")).toBeVisible()
+    await expect(page.getByText("0 of 5", { exact: true })).toBeVisible()
     await expect(page.getByRole("link", { name: "Upgrade to Agency" })).toBeVisible()
     await expect(page.getByRole("link", { name: "Upgrade to Complete" })).toHaveCount(0)
   })
@@ -713,12 +715,12 @@ test.describe("checkout funnel", () => {
     await appPage.waitForHydration(pending)
     await expect(page.getByRole("heading", { name: "Machines" })).toHaveCount(0)
     await markPage(page)
-    const sawNoLimit = await appPage.watchForText("0 of 0 in use")
+    const sawNoLimit = await appPage.watchForText("0 of 0")
 
     await issueKey()
 
     await expect(page.getByRole("button", { name: "Copy licence key" })).toBeVisible()
-    await expect(page.getByText(`0 of ${String(LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE])} in use`)).toBeVisible()
+    await expect(page.getByText(`0 of ${String(LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE])}`, { exact: true })).toBeVisible()
     expect(await sawNoLimit()).toBe(false)
     expect(await isSamePage(page)).toBe(true)
   })
@@ -788,7 +790,7 @@ test.describe("checkout funnel", () => {
       expect(confirmation).toContain("so the right of withdrawal does not apply to this order")
       await page.goto(ROUTES.APP.LICENSE, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
       await appPage.waitForAppReady()
-      await expect(page.getByRole("heading", { name, exact: true })).toBeVisible()
+      await expect(page.getByRole("definition").filter({ hasText: new RegExp(`^${name}$`, "u") })).toBeVisible()
       await expect(page.getByRole("button", { name: "Copy licence key" })).toBeVisible()
       await expect(page.getByText(IMMEDIATE_SUPPLY)).toBeVisible()
     })

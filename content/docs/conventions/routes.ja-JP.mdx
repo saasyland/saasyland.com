@@ -29,7 +29,7 @@ const CoursesPage = (): JSX.Element => {
 
   return (
     <div className="flex w-full animate-in flex-col space-y-8 duration-500 fade-in-50">
-      <AdminPageHeader
+      <PageHeader
         actions={
           <>
             <ImportCoursesDialog />
@@ -150,7 +150,7 @@ export const Route = createFileRoute("/admin/courses")({
 ```
 
 - レイアウトは `export const Route` の上で `const NAMESPACES = [...] as const` を宣言し、それをプリロードします。名前空間がない場合はオプションごと省略し、`namespaces: []` とは書きません。
-- レイアウトは、配下のページとそのコンポーネントが必要とするすべての名前空間を、ほかの機能のものも含めて、`NAMESPACES` にただの文字列として挙げます。`/app` は、概要にライセンスカードと購入案内を、ライセンスページに撤回のカードを表示するため、`pages.license`、`pages.withdrawal`、`withdrawal.validations` を挙げます。`/admin/users` は `pages.admin.customers`、`pages.admin.orders`、`pages.admin.users.license` を挙げます。`/_site/_marketing` と `/_site/docs` は、フッターにニュースレターのフォームを表示するため `auth.validations` を挙げ、マーケティングのレイアウトはさらに `withdrawal.validations` も挙げます。機能を外すとそのメッセージファイルが削除され、刈り込みのルールがそれらを指す文字列をそれぞれ削除します（[テスト](/docs/conventions/testing#tests-follow-the-features)）。
+- レイアウトは、配下のページとそのコンポーネントが必要とするすべての名前空間を、ほかの機能のものも含めて、`NAMESPACES` にただの文字列として挙げます。`/app` は、概要にライセンスのサマリー、最近の注文、続きから再開するコースを、ライセンスページに撤回のカードを表示するため、`pages.license`、`pages.billing`、`components.custom.continue-learning`、`components.custom.recent-orders`、`pages.withdrawal`、`withdrawal.validations` を挙げます。`/admin/users` は `pages.admin.customers`、`pages.admin.orders`、`pages.admin.users.license` を挙げます。`/_site/_marketing` と `/_site/docs` は、フッターにニュースレターのフォームを表示するため `auth.validations` を挙げ、マーケティングのレイアウトはさらに `withdrawal.validations` も挙げます。機能を外すとそのメッセージファイルが削除され、刈り込みのルールがそれらを指す文字列をそれぞれ削除します（[テスト](/docs/conventions/testing#tests-follow-the-features)）。
 - レイアウトがコンポーネントを描画する場合、その名前は `<Name>Layout` とし、`<Outlet />` を配置します。
 - ガードは、そのページを所有するレイアウトの `beforeLoad` に置きます。`admin.tsx` では `beforeLoad: requireAdmin`、`app.tsx` では `requireSignedIn` を置き、認証ページの 2 つのレイアウトにも置きます。独自の権限が必要な管理ページやレイアウトは、上の `admin.courses.tsx` のように `beforeLoad: requirePermission(PERMISSION)` を加え、同じ `PERMISSION` を `staticData` にも置きます（[ロールと権限](/docs/guides/roles-and-permissions#pages-and-menus)）。ガードが決めるのはナビゲーションだけで、各サーバー関数は引き続き自分で権限をチェックします。
 

@@ -1,0 +1,9 @@
+{
+  "title": "Commandes récentes",
+  "all": "Tout afficher",
+  "none": {
+    "title": "Aucune commande pour l’instant",
+    "description": "Vos achats et leurs factures apparaissent ici.",
+    "action": "Voir les tarifs"
+  }
+}

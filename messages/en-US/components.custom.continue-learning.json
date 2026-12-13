@@ -1,0 +1,14 @@
+{
+  "title": "Continue learning",
+  "all": "All courses",
+  "next": "Next: {lesson}",
+  "finished": "You have finished every lesson you can open.",
+  "progress": "{completed, number} of {total, number} lessons · opened {opened}",
+  "resume": "Resume",
+  "review": "Review course",
+  "none": {
+    "title": "No course started yet",
+    "description": "Open a lesson and your progress shows up here.",
+    "action": "Browse courses"
+  }
+}

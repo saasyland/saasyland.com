@@ -1,17 +1,6 @@
 {
   "metadata": {
     "title": "概要",
-    "description": "SaaSy Landのアカウント、ライセンス、次のステップを確認できます。"
-  },
-  "overview": {
-    "docs": {
-      "title": "開発を始める",
-      "description": "{generation, select, available {CLIをインストールしてキーを有効化し、プロジェクトを生成して、次に提供される内容を確認しましょう。} other {CLIをインストールしてキーを有効化し、今後のリリースで提供される内容を確認しましょう。}}"
-    },
-    "support": {
-      "title": "お困りですか？",
-      "description": "購入、ライセンス、使い始めの手順についてサポートを受けられます。",
-      "action": "サポートに問い合わせる"
-    }
+    "description": "ライセンス、コース、ご注文をひと目で確認できます。"
   }
 }

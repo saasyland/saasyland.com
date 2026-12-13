@@ -19,7 +19,6 @@ import { pageHead } from "~/src/lib/seo"
 
 import { LinkButton } from "~/src/presentation/components/shadcn/button"
 
-import { AdminPageHeader } from "~/src/presentation/components/custom/admin/admin-page-header"
 import { AdminDashboardPending } from "~/src/presentation/components/custom/admin/auth-pending"
 import { DashboardActions } from "~/src/presentation/components/custom/admin/dashboard/actions"
 import { DashboardPanels } from "~/src/presentation/components/custom/admin/dashboard/panels"
@@ -28,6 +27,7 @@ import { DASHBOARD_STATS, DashboardStats } from "~/src/presentation/components/c
 import { TimeSeriesBars } from "~/src/presentation/components/custom/admin/dashboard/time-series-chart"
 import { DASHBOARD_USER_GRID_ID, useDashboardUserColumns } from "~/src/presentation/components/custom/admin/dashboard/user-columns"
 import { DataGrid } from "~/src/presentation/components/custom/data-grid"
+import { PageHeader } from "~/src/presentation/components/custom/page-header"
 
 import { ROUTES } from "~/src/routes"
 
@@ -67,7 +67,7 @@ const DashboardPage = (): JSX.Element => {
 
   return (
     <div className="flex w-full animate-in flex-col space-y-8 pb-8 duration-500 fade-in-50">
-      <AdminPageHeader actions={<DashboardActions />} description={t("metadata.description")} title={t("metadata.title")} />
+      <PageHeader actions={<DashboardActions />} description={t("metadata.description")} title={t("metadata.title")} />
 
       <DashboardStats />
 

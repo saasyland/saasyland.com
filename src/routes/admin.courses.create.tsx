@@ -10,9 +10,9 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { pageHead } from "~/src/lib/seo"
 
-import { AdminPageHeader } from "~/src/presentation/components/custom/admin/admin-page-header"
 import { AdminCourseCreatePending } from "~/src/presentation/components/custom/admin/courses-pending"
 import { CourseForm } from "~/src/presentation/components/custom/admin/courses/course-form"
+import { PageHeader } from "~/src/presentation/components/custom/page-header"
 
 import { ROUTES } from "~/src/routes"
 
@@ -21,7 +21,7 @@ const CourseCreatePage = (): JSX.Element => {
 
   return (
     <div className="flex w-full max-w-3xl animate-in flex-col space-y-8 duration-500 fade-in-50">
-      <AdminPageHeader description={t("description")} title={t("title")} />
+      <PageHeader description={t("description")} title={t("title")} />
       <CourseForm />
     </div>
   )

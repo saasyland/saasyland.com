@@ -1,0 +1,89 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+
+import { executeQuery } from "~/src/platform/testing/lib/query"
+
+import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { auth } from "~/src/integrations/better-auth/auth.server"
+
+import { IDS, LESSON_IDS, USERS, recordProgress, seedCatalogue, takeVideoOff } from "~/src/modules/course/__test__/fixtures/catalogue"
+import { currentCoursesQuery } from "~/src/modules/course/use-cases/get-current-courses"
+
+vi.mock(import("~/src/modules/lesson/lesson.access"), async (importOriginal) => {
+  const { withTestCourseAccess } = await import("~/src/modules/course/__test__/fixtures/course-access")
+
+  return withTestCourseAccess(importOriginal)
+})
+
+const EARLIER = new Date("2026-12-01T09:00:00.000Z")
+const LATER = new Date("2026-12-03T09:00:00.000Z")
+
+const signIn = (userId: string): void => {
+  vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER, userId }))
+}
+
+const currentCourses = () => executeQuery(currentCoursesQuery({ locale: "en-US" }))
+
+beforeEach(async () => {
+  await seedCatalogue()
+})
+
+afterEach(() => {
+  vi.restoreAllMocks()
+})
+
+describe("getCurrentCourses", () => {
+  it("lists the published courses the account can open, in curriculum order, with nothing started", async () => {
+    signIn(USERS.VISITOR)
+
+    const { courses } = await currentCourses()
+
+    expect(courses).toStrictEqual([
+      expect.objectContaining({
+        completed: 0,
+        id: IDS.COURSE,
+        lastOpenedAt: undefined,
+        lessons: 4,
+        locked: 2,
+        next: { slug: "boundaries", title: "Boundaries" },
+        slug: "the-walkthrough",
+        title: "The walkthrough",
+      }),
+    ])
+  })
+
+  it("counts finished lessons, takes the latest activity and points to the first unfinished lesson the account can open", async () => {
+    signIn(USERS.ENTITLED)
+    await recordProgress({ completedAt: EARLIER, lessonId: LESSON_IDS.PREVIEW, positionMs: 0, userId: USERS.ENTITLED })
+    await recordProgress({ lessonId: LESSON_IDS.ACCOUNT, positionMs: 1000, userId: USERS.ENTITLED })
+
+    const {
+      courses: [walkthrough],
+    } = await currentCourses()
+
+    expect(walkthrough).toMatchObject({ completed: 1, locked: 0, next: { slug: "sessions", title: "Sessions" } })
+    expect(walkthrough?.lastOpenedAt).toBeInstanceOf(Date)
+  })
+
+  it("skips a lesson that is still being recorded and has no next lesson once every open lesson is finished", async () => {
+    signIn(USERS.ENTITLED)
+    await takeVideoOff(LESSON_IDS.PAID)
+    for (const lessonId of [LESSON_IDS.PREVIEW, LESSON_IDS.ACCOUNT]) {
+      await recordProgress({ completedAt: LATER, lessonId, positionMs: 0, userId: USERS.ENTITLED })
+    }
+
+    const {
+      courses: [walkthrough],
+    } = await currentCourses()
+
+    expect(walkthrough).toMatchObject({ completed: 2, lessons: 4, next: undefined })
+  })
+
+  it("localizes the course and the next lesson", async () => {
+    signIn(USERS.VISITOR)
+
+    const { courses } = await executeQuery(currentCoursesQuery({ locale: "pl-PL" }))
+
+    expect(courses.map(({ next, title }) => [title, next?.title])).toStrictEqual([["Przewodnik", "Granice"]])
+  })
+})

@@ -8,6 +8,8 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { useWorkspacePreload } from "~/src/hooks/use-workspace-preload"
 
+import { WORKSPACE_CONTENT_CLASS, WORKSPACE_SCROLLER_CLASS } from "~/src/data/workspace"
+
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "~/src/presentation/components/shadcn/sidebar"
 
 import { AdminBreadcrumbs } from "~/src/presentation/components/custom/admin/admin-breadcrumbs"
@@ -38,12 +40,11 @@ const AdminLayout = (): JSX.Element => {
             <AdminCommandPalette />
           </div>
         </header>
-        <div
-          className="custom-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pt-5 pb-6 md:px-6 md:pt-7 md:pb-8"
-          data-page-scroller
-        >
-          <Outlet />
-          <WithdrawalLink className="mt-auto pt-10" />
+        <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller>
+          <div className={WORKSPACE_CONTENT_CLASS}>
+            <Outlet />
+          </div>
+          <WithdrawalLink className="mt-auto w-full max-w-7xl pt-10" />
         </div>
       </SidebarInset>
     </SidebarProvider>

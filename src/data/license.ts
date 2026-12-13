@@ -83,4 +83,12 @@ export const USER_LICENSE_DETAILS = [
 
 export const LICENSE_OFFER_ID = "license-offer"
 
+export const LICENSE_SETUP_ID = "license-setup"
+
+export const LICENSE_MACHINE_COLUMN_SIZES = {
+  activated: 200,
+  machine: 260,
+  platform: 160,
+} as const
+
 export const PRICING_TRUST_ITEMS = ["merchant", "tax", "refund", "beta"] as const

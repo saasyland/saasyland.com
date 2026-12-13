@@ -94,7 +94,7 @@ export const CheckoutActivation = ({ checkoutId, tier }: CheckoutActivationProps
             </a>
           )}
         </ActivationPanel>
-        <GetStarted />
+        <GetStarted includesKey />
       </div>
     )
   }

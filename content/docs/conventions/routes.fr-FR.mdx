@@ -29,7 +29,7 @@ const CoursesPage = (): JSX.Element => {
 
   return (
     <div className="flex w-full animate-in flex-col space-y-8 duration-500 fade-in-50">
-      <AdminPageHeader
+      <PageHeader
         actions={
           <>
             <ImportCoursesDialog />
@@ -150,7 +150,7 @@ export const Route = createFileRoute("/admin/courses")({
 ```
 
 - Un layout déclare `const NAMESPACES = [...] as const` au-dessus de `export const Route` et les précharge. Lorsqu’il n’en a aucun, il omet l’option ; il n’y a pas de `namespaces: []`.
-- Un layout nomme chaque namespace dont ses pages et leurs composants ont besoin, y compris ceux d’autres fonctionnalités, sous forme de simples chaînes dans ses `NAMESPACES`. `/app` liste `pages.license`, `pages.withdrawal` et `withdrawal.validations`, car sa vue d’ensemble affiche la carte et l’offre de licence et sa page de licence la carte de rétractation ; `/admin/users` liste `pages.admin.customers`, `pages.admin.orders` et `pages.admin.users.license` ; et `/_site/_marketing` et `/_site/docs` listent `auth.validations`, car leurs pieds de page affichent le formulaire de la newsletter, et le layout marketing aussi `withdrawal.validations`. Retirer une fonctionnalité supprime ses fichiers de messages, et la règle d’élagage supprime chaque chaîne qui nomme l’un d’eux ([Tests](/docs/conventions/testing#tests-follow-the-features)).
+- Un layout nomme chaque namespace dont ses pages et leurs composants ont besoin, y compris ceux d’autres fonctionnalités, sous forme de simples chaînes dans ses `NAMESPACES`. `/app` liste `pages.license`, `pages.billing`, `components.custom.continue-learning`, `components.custom.recent-orders`, `pages.withdrawal` et `withdrawal.validations`, car sa vue d’ensemble affiche le résumé de la licence, les dernières commandes et le cours à reprendre, et sa page de licence la carte de rétractation ; `/admin/users` liste `pages.admin.customers`, `pages.admin.orders` et `pages.admin.users.license` ; et `/_site/_marketing` et `/_site/docs` listent `auth.validations`, car leurs pieds de page affichent le formulaire de la newsletter, et le layout marketing aussi `withdrawal.validations`. Retirer une fonctionnalité supprime ses fichiers de messages, et la règle d’élagage supprime chaque chaîne qui nomme l’un d’eux ([Tests](/docs/conventions/testing#tests-follow-the-features)).
 - Le composant, lorsque le layout en affiche un, est nommé `<Name>Layout` et place un `<Outlet />`.
 - Un guard va dans le `beforeLoad` du layout dont relèvent les pages : `beforeLoad: requireAdmin` dans `admin.tsx`, `requireSignedIn` dans `app.tsx`, ainsi que dans les deux layouts des pages d’authentification. Une page ou un layout d’administration qui exige sa propre permission ajoute `beforeLoad: requirePermission(PERMISSION)` et le même `PERMISSION` dans `staticData`, comme `admin.courses.tsx` ci-dessus ([Rôles et permissions](/docs/guides/roles-and-permissions#pages-and-menus)). Les guards ne décident que de la navigation ; chaque fonction serveur vérifie toujours sa propre permission.
 

@@ -74,6 +74,7 @@ export const COURSE_SHOWCASE = {
 export const COURSE_QUERY_KEYS = {
   ALL: ["course"],
   CATALOGUE: ["course", "catalogue"],
+  CURRENT: ["course", "getCurrentCourses"],
   DETAIL: ["course", "detail"],
   EDITOR: ["course", "getCourseEditor"],
   LIST: ["course", "getCourses"],

@@ -4,7 +4,7 @@ import { usePagePending } from "~/src/hooks/use-page-pending"
 
 import type { NavigationEntry } from "~/src/data/navigation.constants"
 
-import { AdminPageHeaderPending } from "~/src/presentation/components/custom/admin/admin-page-header"
+import { PageHeaderPending } from "~/src/presentation/components/custom/page-header"
 
 import { ROUTES } from "~/src/routes"
 
@@ -20,7 +20,7 @@ export const AdminUsersPending = (): JSX.Element => {
 
   return (
     <div className="flex min-h-0 w-full flex-1 flex-col">
-      <AdminPageHeaderPending tabs={USER_TABS.length} />
+      <PageHeaderPending tabs={USER_TABS.length} />
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden pt-8">{Page && <Page />}</div>
     </div>
   )

@@ -1,5 +1,13 @@
 import type { JSX } from "react"
 
+import { useQueryClient } from "@tanstack/react-query"
+
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+
+import type { Course } from "~/src/modules/course/course.types"
+import { currentCoursesQuery } from "~/src/modules/course/use-cases/get-current-courses"
+
+import { Card, CardAction, CardContent, CardHeader } from "~/src/presentation/components/shadcn/card"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
 import { PlayerPending } from "~/src/presentation/components/custom/courses/player-pending"
@@ -143,3 +151,57 @@ export const LessonPending = (): JSX.Element => (
     </div>
   </section>
 )
+
+export const lastOpenedCourse = (courses: readonly Course["currentCourse"][]) =>
+  courses
+    .flatMap((course) => (course.lastOpenedAt === undefined ? [] : [{ course, openedAt: course.lastOpenedAt }]))
+    .toSorted((first, second) => second.openedAt.getTime() - first.openedAt.getTime())
+    .at(0)
+
+const ResumeCoursePending = (): JSX.Element => (
+  <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+    <Skeleton className="aspect-video w-full rounded-md sm:w-36" />
+    <div className="flex min-w-0 flex-1 flex-col gap-3">
+      <div className="flex flex-col gap-0.5">
+        <Skeleton className="h-lh w-48 max-w-full scale-y-70 text-body" />
+        <Skeleton className="h-lh w-64 max-w-full scale-y-70 text-body-sm" />
+      </div>
+      <div className="flex flex-col gap-2">
+        <Skeleton className="h-lh w-40 scale-y-70 text-spec" />
+        <Skeleton className="h-1 w-full rounded-full" />
+      </div>
+    </div>
+    <Skeleton className="h-7 w-20 rounded-md" />
+  </div>
+)
+
+const NoCourseStartedPending = (): JSX.Element => (
+  <div className="flex flex-col items-center gap-4 rounded-lg border p-6">
+    <Skeleton className="mb-2 size-14 rounded-lg" />
+    <Skeleton className="h-lh w-40 scale-y-70 text-base" />
+    <Skeleton className="h-lh w-64 max-w-full scale-y-70 text-sm" />
+    <Skeleton className="h-7 w-32 rounded-md" />
+  </div>
+)
+
+export const ContinueLearningPending = (): JSX.Element => {
+  const queryClient = useQueryClient()
+
+  const courses = queryClient.getQueryData(currentCoursesQuery({ locale: getCurrentLocale() }).queryKey)?.courses
+  const hasNoneStarted = courses !== undefined && lastOpenedCourse(courses) === undefined
+
+  return (
+    <Card className="lg:col-span-2">
+      <CardHeader>
+        <Skeleton className="h-lh w-36 scale-y-70 text-base leading-snug" />
+        <CardAction>
+          <Skeleton className="h-lh w-20 scale-y-70 text-body-sm" />
+        </CardAction>
+      </CardHeader>
+      <CardContent className="flex flex-1 flex-col justify-center">
+        {hasNoneStarted && <NoCourseStartedPending />}
+        {!hasNoneStarted && <ResumeCoursePending />}
+      </CardContent>
+    </Card>
+  )
+}

@@ -14,10 +14,10 @@ import { getOrdersPageQuery, getOrdersQuery } from "~/src/modules/order/use-case
 
 import { pageHead } from "~/src/lib/seo"
 
-import { AdminPageHeader } from "~/src/presentation/components/custom/admin/admin-page-header"
 import { AdminOrdersPending } from "~/src/presentation/components/custom/admin/payments-pending"
 import { ORDER_GRID_ID, useOrderColumns } from "~/src/presentation/components/custom/admin/payments/order-columns"
 import { DataGrid } from "~/src/presentation/components/custom/data-grid"
+import { PageHeader } from "~/src/presentation/components/custom/page-header"
 
 import { ROUTES } from "~/src/routes"
 
@@ -27,7 +27,7 @@ const OrdersPage = (): JSX.Element => {
 
   return (
     <div className="flex w-full animate-in flex-col space-y-8 duration-500 fade-in-50">
-      <AdminPageHeader description={t("description")} title={t("title")} />
+      <PageHeader description={t("description")} title={t("title")} />
 
       <DataGrid
         columns={columns}

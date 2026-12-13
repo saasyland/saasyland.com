@@ -1,17 +1,6 @@
 {
   "metadata": {
     "title": "Przegląd",
-    "description": "Twoje konto SaaSy Land, licencja i kolejne kroki."
-  },
-  "overview": {
-    "docs": {
-      "title": "Zacznij tworzyć",
-      "description": "{generation, select, available {Zainstaluj CLI, aktywuj klucz, wygeneruj projekt i zobacz, co pojawi się dalej.} other {Zainstaluj CLI, aktywuj klucz i zobacz, co pojawi się w kolejnych wydaniach.}}"
-    },
-    "support": {
-      "title": "Potrzebujesz pomocy?",
-      "description": "Uzyskaj pomoc w sprawach zakupu, licencji lub pierwszych kroków.",
-      "action": "Kontakt z pomocą techniczną"
-    }
+    "description": "Twoja licencja, kursy i zamówienia w jednym miejscu."
   }
 }

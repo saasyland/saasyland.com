@@ -29,7 +29,7 @@ const CoursesPage = (): JSX.Element => {
 
   return (
     <div className="flex w-full animate-in flex-col space-y-8 duration-500 fade-in-50">
-      <AdminPageHeader
+      <PageHeader
         actions={
           <>
             <ImportCoursesDialog />
@@ -150,7 +150,7 @@ export const Route = createFileRoute("/admin/courses")({
 ```
 
 - Макет оголошує `const NAMESPACES = [...] as const` над `export const Route` і завантажує їх наперед. Якщо просторів імен немає, опцію пропускають; `namespaces: []` не буває.
-- Макет називає у своїх `NAMESPACES` звичайними рядками кожен простір імен, потрібний його сторінкам та їхнім компонентам, зокрема простори імен інших можливостей. `/app` перелічує `pages.license`, `pages.withdrawal` і `withdrawal.validations`, бо його огляд показує картку ліцензії та пропозицію, а сторінка ліцензії — картку відмови від договору; `/admin/users` перелічує `pages.admin.customers`, `pages.admin.orders` і `pages.admin.users.license`; а `/_site/_marketing` і `/_site/docs` перелічують `auth.validations`, бо їхні футери показують форму підписки на розсилку, а маркетинговий макет ще й `withdrawal.validations`. Якщо пропустити можливість, зникають її файли повідомлень, а правило очищення видаляє кожен рядок, що називає один із них ([Тестування](/docs/conventions/testing#tests-follow-the-features)).
+- Макет називає у своїх `NAMESPACES` звичайними рядками кожен простір імен, потрібний його сторінкам та їхнім компонентам, зокрема простори імен інших можливостей. `/app` перелічує `pages.license`, `pages.billing`, `components.custom.continue-learning`, `components.custom.recent-orders`, `pages.withdrawal` і `withdrawal.validations`, бо його огляд показує підсумок ліцензії, останні замовлення й курс, який можна продовжити, а сторінка ліцензії — картку відмови від договору; `/admin/users` перелічує `pages.admin.customers`, `pages.admin.orders` і `pages.admin.users.license`; а `/_site/_marketing` і `/_site/docs` перелічують `auth.validations`, бо їхні футери показують форму підписки на розсилку, а маркетинговий макет ще й `withdrawal.validations`. Якщо пропустити можливість, зникають її файли повідомлень, а правило очищення видаляє кожен рядок, що називає один із них ([Тестування](/docs/conventions/testing#tests-follow-the-features)).
 - Компонент, якщо макет його рендерить, називається `<Name>Layout` і розміщує `<Outlet />`.
 - Guard розміщується в `beforeLoad` макета, якому належать сторінки: `beforeLoad: requireAdmin` в `admin.tsx`, `requireSignedIn` в `app.tsx` та обидва макети сторінок автентифікації. Сторінка чи макет адмін-панелі, яким потрібен власний дозвіл, додають `beforeLoad: requirePermission(PERMISSION)` і той самий `PERMISSION` у `staticData`, як `admin.courses.tsx` вище ([Ролі та дозволи](/docs/guides/roles-and-permissions#pages-and-menus)). Guard-и вирішують лише навігацію; кожна серверна функція все одно перевіряє власний дозвіл.
 

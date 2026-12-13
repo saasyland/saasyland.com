@@ -29,7 +29,7 @@ const CoursesPage = (): JSX.Element => {
 
   return (
     <div className="flex w-full animate-in flex-col space-y-8 duration-500 fade-in-50">
-      <AdminPageHeader
+      <PageHeader
         actions={
           <>
             <ImportCoursesDialog />
@@ -150,7 +150,7 @@ export const Route = createFileRoute("/admin/courses")({
 ```
 
 - A layout declares `const NAMESPACES = [...] as const` above `export const Route` and preloads it. When it has none, it omits the option; there is no `namespaces: []`.
-- A layout names every namespace its pages and their components need, those of other features included, as plain strings in its `NAMESPACES`. `/app` lists `pages.license`, `pages.withdrawal` and `withdrawal.validations`, because its overview shows the licence card and offer and its licence page shows the withdrawal card; `/admin/users` lists `pages.admin.customers`, `pages.admin.orders` and `pages.admin.users.license`; and `/_site/_marketing` and `/_site/docs` list `auth.validations`, because their footers show the newsletter form, and the marketing layout also `withdrawal.validations`. Leaving a feature out deletes its message files, and the pruning rule deletes each string that names one of them ([Testing](/docs/conventions/testing#tests-follow-the-features)).
+- A layout names every namespace its pages and their components need, those of other features included, as plain strings in its `NAMESPACES`. `/app` lists `pages.license`, `pages.billing`, `components.custom.continue-learning`, `components.custom.recent-orders`, `pages.withdrawal` and `withdrawal.validations`, because its overview shows the licence summary, the latest orders and the course to resume and its licence page shows the withdrawal card; `/admin/users` lists `pages.admin.customers`, `pages.admin.orders` and `pages.admin.users.license`; and `/_site/_marketing` and `/_site/docs` list `auth.validations`, because their footers show the newsletter form, and the marketing layout also `withdrawal.validations`. Leaving a feature out deletes its message files, and the pruning rule deletes each string that names one of them ([Testing](/docs/conventions/testing#tests-follow-the-features)).
 - The component, when the layout renders one, is named `<Name>Layout` and places an `<Outlet />`.
 - A guard goes in `beforeLoad` on the layout that owns the pages: `beforeLoad: requireAdmin` in `admin.tsx`, `requireSignedIn` in `app.tsx`, and in both layouts of the auth pages. An admin page or layout that needs its own statement adds `beforeLoad: requirePermission(PERMISSION)` and the same `PERMISSION` in `staticData`, as `admin.courses.tsx` does above ([Roles and permissions](/docs/guides/roles-and-permissions#pages-and-menus)). Guards decide navigation only; every server function still checks its own permission.
 

@@ -17,7 +17,6 @@ import { ADMIN_DASHBOARD_ACTIONS } from "~/src/data/navigation"
 import { Card, CardContent, CardHeader } from "~/src/presentation/components/shadcn/card"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
-import { AdminPageHeaderPending } from "~/src/presentation/components/custom/admin/admin-page-header"
 import {
   BUSINESS_PROFILE_PERMISSION,
   BusinessLogoCardPending,
@@ -29,6 +28,7 @@ import { DASHBOARD_STATS, DashboardStatPending } from "~/src/presentation/compon
 import { RowActionPending } from "~/src/presentation/components/custom/admin/pending-blocks"
 import { UserProfileSectionsPending } from "~/src/presentation/components/custom/admin/users/user-profile-sections-pending"
 import { DataGridPending } from "~/src/presentation/components/custom/data-grid-pending"
+import { PageHeaderPending } from "~/src/presentation/components/custom/page-header"
 import { PreferencesCardPending } from "~/src/presentation/components/custom/preferences-card-pending"
 import { EmailCardPending, NameCardPending } from "~/src/presentation/components/custom/settings/settings-pending"
 
@@ -47,7 +47,7 @@ export const AdminDashboardPending = (): JSX.Element => {
 
   return (
     <div aria-busy="true" className="flex w-full flex-col space-y-8 pb-8">
-      <AdminPageHeaderPending actions={ADMIN_DASHBOARD_ACTIONS.filter((action) => canOpen(action.to)).length} />
+      <PageHeaderPending actions={ADMIN_DASHBOARD_ACTIONS.filter((action) => canOpen(action.to)).length} />
       <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg bg-border ring-1 ring-foreground/10 lg:grid-cols-3">
         {DASHBOARD_STATS.filter((stat) => permits(stat.permission)).map((stat) => (
           <DashboardStatPending key={stat.label} />
@@ -64,7 +64,7 @@ export const AdminSettingsPending = (): JSX.Element => {
 
   return (
     <div aria-busy="true" className="flex w-full flex-col">
-      <AdminPageHeaderPending tabs={SETTINGS_TABS.length} />
+      <PageHeaderPending tabs={SETTINGS_TABS.length} />
       <div className="mt-8 grid grid-cols-1 items-start gap-6 text-sm lg:grid-cols-2">
         {permits(BUSINESS_PROFILE_PERMISSION) && (
           <>

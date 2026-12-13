@@ -87,9 +87,9 @@ export const ADMIN_DASHBOARD_ACTIONS: readonly IconEntry[] = [
 
 export const APP_NAVIGATION: readonly IconEntry[] = [
   { icon: Home, label: "navigation.auth.app.overview", to: ROUTES.APP.INDEX },
+  { icon: GraduationCap, label: "navigation.courses.app.courses", to: ROUTES.COURSES },
   { icon: KeyRound, label: "navigation.license.app.license", to: ROUTES.APP.LICENSE },
   { icon: CreditCard, label: "navigation.billing.app.billing", to: ROUTES.APP.BILLING },
-  { icon: GraduationCap, label: "navigation.courses.app.courses", to: ROUTES.COURSES },
   { icon: Settings, label: "navigation.auth.app.settings", to: ROUTES.APP.SETTINGS.INDEX },
 ]
 

@@ -1,3 +1,4 @@
+import { QueryClient } from "@tanstack/react-query"
 import { act, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
@@ -10,8 +11,10 @@ import { renderWithRouter } from "~/src/platform/testing/lib/render"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
+import { licenseRow } from "~/src/modules/license/__test__/fixtures/license-row"
 import { LICENSE_MUTATION_KEYS, LICENSE_TIER } from "~/src/modules/license/license.constants"
 import type { deactivateLicenseMutation } from "~/src/modules/license/use-cases/deactivate-license"
+import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
 import type { getCurrentLicenseActivations } from "~/src/modules/license/use-cases/get-current-license-activations"
 
 import { LicenseActivations } from "~/src/presentation/components/custom/app/license-activations"
@@ -46,16 +49,21 @@ const machine = (id: string, label: string) => ({
 })
 
 const renderActivations = () => {
+  const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false }, queries: { retry: false } } })
+  queryClient.setQueryData(currentLicenseQuery.queryKey, {
+    license: licenseRow({ polarLicenseKeyId: POLAR_LICENSE_KEY_ID, tier: LICENSE_TIER.CORE }),
+  })
   const view = renderWithRouter(
     <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")} timeZone={I18N.DEFAULT_TIMEZONE}>
       <LicenseActivations polarLicenseKeyId={POLAR_LICENSE_KEY_ID} tier={LICENSE_TIER.CORE} />
     </IntlProvider>,
+    { queryClient },
   )
   return { ...view, user: userEvent.setup({ delay: null }) }
 }
 
 const freeSlotOf = (label: string): HTMLElement => {
-  const [row, ...others] = screen.getAllByRole("listitem").filter((item) => within(item).queryByText(label) !== null)
+  const [row, ...others] = screen.getAllByRole("row").filter((item) => within(item).queryByText(label) !== null)
   expect(others).toStrictEqual([])
   if (row === undefined) {
     throw new Error(`No machine row shows ${label}`)
@@ -81,7 +89,7 @@ describe("freeing a machine's slot", () => {
   it("drops the freed machine and lowers the count at once, although Polar's read replica still lists it", async () => {
     const { user } = renderActivations()
 
-    expect(await screen.findByText(`2 of ${String(LIMIT)} in use`)).toBeVisible()
+    expect(await screen.findByText(`2 of ${String(LIMIT)}`)).toBeVisible()
     await user.click(freeSlotOf(LAPTOP))
     expect(screen.getByRole("alertdialog")).toHaveTextContent(copy.confirm.description.replace("{machine}", LAPTOP))
     await user.click(confirmIn(copy.confirm.action))
@@ -89,7 +97,7 @@ describe("freeing a machine's slot", () => {
     await waitFor(() => {
       expect(screen.queryByText(LAPTOP)).toBeNull()
     })
-    expect(screen.getByText(`1 of ${String(LIMIT)} in use`)).toBeVisible()
+    expect(screen.getByText(`1 of ${String(LIMIT)}`)).toBeVisible()
     expect(screen.getByText(WORKSTATION)).toBeVisible()
     expect(deactivateMock).toHaveBeenCalledExactlyOnceWith({ activationId: "activation-1" }, expect.anything())
     expect(activationsMock).toHaveBeenCalledOnce()
@@ -111,7 +119,7 @@ describe("freeing a machine's slot", () => {
     await waitFor(() => {
       expect(screen.queryByText(WORKSTATION)).toBeNull()
     })
-    expect(screen.getByText(`0 of ${String(LIMIT)} in use`)).toBeVisible()
+    expect(screen.getByText(`0 of ${String(LIMIT)}`)).toBeVisible()
     expect(screen.getByText(copy.none)).toBeVisible()
     expect(screen.queryByText(LAPTOP)).toBeNull()
     expect(activationsMock).toHaveBeenCalledOnce()

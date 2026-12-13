@@ -1,7 +1,7 @@
 import type { JSX } from "react"
 
 import { noop, useSuspenseQuery } from "@tanstack/react-query"
-import { Link, createFileRoute } from "@tanstack/react-router"
+import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
@@ -9,10 +9,8 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { catalogueQuery } from "~/src/modules/course/use-cases/get-catalogue"
 import { LICENSE_STATUS } from "~/src/modules/license/license.constants"
-import type { License } from "~/src/modules/license/license.types"
 import { licenseSearchSchema } from "~/src/modules/license/license.zod"
 import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
-import { licenseActivationsQuery } from "~/src/modules/license/use-cases/get-current-license-activations"
 import { currentLicenseKeyQuery } from "~/src/modules/license/use-cases/get-current-license-key"
 import { withdrawalContractQuery } from "~/src/modules/withdrawal/use-cases/get-withdrawal-contract"
 
@@ -21,18 +19,17 @@ import { pageHead } from "~/src/lib/seo"
 
 import { CheckoutActivation } from "~/src/presentation/components/custom/app/checkout-activation"
 import { ChosenTier } from "~/src/presentation/components/custom/app/chosen-tier"
+import { GetStarted } from "~/src/presentation/components/custom/app/get-started"
 import { LicenseActivations } from "~/src/presentation/components/custom/app/license-activations"
-import { LicenseCard } from "~/src/presentation/components/custom/app/license-card"
+import { LicenseCard, LicenseCommands, LicenseDetails } from "~/src/presentation/components/custom/app/license-card"
 import { LicenseOffer } from "~/src/presentation/components/custom/app/license-offer"
 import { AppLicensePending } from "~/src/presentation/components/custom/app/license-pending"
+import { hasIssuedKey, loadLicenseSummary } from "~/src/presentation/components/custom/app/license-summary"
 import { UpgradeOffer } from "~/src/presentation/components/custom/app/upgrade-offer"
 import { WithdrawalCard } from "~/src/presentation/components/custom/app/withdrawal-card"
+import { PageHeader } from "~/src/presentation/components/custom/page-header"
 
 import { ROUTES } from "~/src/routes"
-
-const hasIssuedKey = <Licence extends Pick<License["select"], "polarLicenseKeyId" | "status">>(
-  license: Licence | undefined,
-): license is Licence & { polarLicenseKeyId: string } => license?.status === LICENSE_STATUS.ACTIVE && license.polarLicenseKeyId !== null
 
 const LicensePage = (): JSX.Element => {
   const t = useTranslations("pages.license")
@@ -47,24 +44,22 @@ const LicensePage = (): JSX.Element => {
   const showsLicense = license !== undefined && (hasActiveLicense || checkoutId === undefined)
 
   return (
-    <div className="flex w-full flex-col gap-8 pb-8">
-      <header className="flex flex-col gap-1">
-        <h1 className="text-statement font-semibold text-foreground">{t("metadata.title")}</h1>
-        <p className="text-sm text-muted-foreground">{t("metadata.description")}</p>
-      </header>
+    <div className="flex w-full flex-col gap-8">
+      <PageHeader description={t("metadata.description")} title={t("metadata.title")} />
       {checkoutId !== undefined && <CheckoutActivation checkoutId={checkoutId} tier={tier} />}
       {isBuying && tier !== undefined && <ChosenTier tier={tier} />}
       {isUpgrading && <UpgradeOffer tier={tier} />}
-      {showsLicense && <LicenseCard />}
-      {hasIssuedKey(license) && <LicenseActivations polarLicenseKeyId={license.polarLicenseKeyId} tier={license.tier} />}
-      {hasActiveLicense && <WithdrawalCard />}
+      {showsLicense && (
+        <div className="grid gap-6 lg:grid-cols-3">
+          <LicenseCard />
+          <LicenseDetails />
+          {hasIssuedKey(license) && <LicenseActivations polarLicenseKeyId={license.polarLicenseKeyId} tier={license.tier} />}
+          {hasActiveLicense && checkoutId === undefined && <GetStarted includesKey={false} />}
+          <LicenseCommands />
+          {hasActiveLicense && <WithdrawalCard />}
+        </div>
+      )}
       {isBuying && <LicenseOffer />}
-      <Link
-        className="w-fit text-sm font-medium text-muted-foreground underline underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
-        to={ROUTES.APP.INDEX}
-      >
-        {t("back")}
-      </Link>
     </div>
   )
 }
@@ -76,19 +71,11 @@ export const Route = createFileRoute("/app/license")({
   component: LicensePage,
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
+    void context.queryClient.query({ ...withdrawalContractQuery, staleTime: "static" }).catch(noop)
     const [metadata] = await Promise.all([
       loadPageMetadata({ locale, namespace: NAMESPACE }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-      context.queryClient.query({ ...currentLicenseQuery, staleTime: "static" }).then(({ license }) => {
-        if (hasIssuedKey(license)) {
-          void context.queryClient.query({ ...licenseActivationsQuery(license), staleTime: "static" }).catch(noop)
-        }
-      }),
-      context.queryClient.query({ ...currentLicenseQuery, staleTime: "static" }).then(async ({ license }) => {
-        if (license?.status === LICENSE_STATUS.ACTIVE) {
-          await context.queryClient.query({ ...withdrawalContractQuery, staleTime: "static" })
-        }
-      }),
+      loadLicenseSummary({ queryClient: context.queryClient }),
       context.queryClient.query({ ...currentLicenseKeyQuery, staleTime: "static" }),
       context.queryClient.query(catalogueQuery({ locale })),
     ])

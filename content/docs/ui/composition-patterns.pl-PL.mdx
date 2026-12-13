@@ -16,22 +16,19 @@ const AppLayout = (): JSX.Element => (
       <Background className="z-[-1]" glow={false} />
       <ImpersonationBanner />
       <AppHeader />
-      <div
-        className="custom-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pt-5 pb-6 md:px-6 md:pt-7 md:pb-8"
-        data-page-scroller
-      >
-        <div className="mx-auto w-full max-w-5xl">
+      <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller>
+        <div className={WORKSPACE_CONTENT_CLASS}>
           <EmailVerificationBanner />
           <Outlet />
         </div>
-        <WithdrawalLink className="mx-auto mt-auto w-full max-w-5xl pt-10" />
+        <WithdrawalLink className="mt-auto w-full max-w-7xl pt-10" />
       </div>
     </SidebarInset>
   </SidebarProvider>
 )
 ```
 
-Zamiast okna przewija się obszar treści, dlatego ma on `data-page-scroller`; zobacz [Paski przewijania](/docs/ui/theme#scrollbars).
+Zamiast okna przewija się obszar treści, dlatego ma on `data-page-scroller`; zobacz [Paski przewijania](/docs/ui/theme#scrollbars). Jego klasy pochodzą z `src/data/workspace.ts`, z którego korzystają też layout panelu administracyjnego i szkielety obu layoutów, więc oba panele mają tę samą ramę.
 
 Funkcję serwerową używaną tylko przez jedną trasę można zdefiniować w pliku tej trasy za pomocą `createServerFn`.
 

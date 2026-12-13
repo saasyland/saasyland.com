@@ -14,12 +14,12 @@ import { SESSION_STALE_TIME_MS } from "~/src/modules/session/session.constants"
 import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
 import { TEST_LICENSE, TEST_LICENSED_ACCOUNT, TEST_UNLICENSED_ORDER } from "~/e2e/data/licenses"
 import { TEST_POLAR } from "~/e2e/data/polar-settings"
-import { COLOR_SCHEMES, accessibilityViolations } from "~/e2e/fixtures/accessibility"
+import { accessibilityViolations, COLOR_SCHEMES } from "~/e2e/fixtures/accessibility"
 import { expect, test } from "~/e2e/fixtures/auth"
 import { signUpVerifiedBuyer } from "~/e2e/fixtures/buyer"
 import { CLI_ACTIVATION, machineConnection, sendToApi } from "~/e2e/fixtures/cli-api"
 import { expectChangeEmailConfirmation, expectVerificationEmail } from "~/e2e/fixtures/emails"
-import { buyLicense, cutOffPolar, polarCustomerEmail } from "~/e2e/fixtures/license"
+import { buyLicense, cutOffPolar, polarCustomerEmail, showLicenseKey } from "~/e2e/fixtures/license"
 import { expectPurchaseConfirmation } from "~/e2e/fixtures/license-emails"
 import { type AuthPage, BasePage } from "~/e2e/pages"
 import { APP_NAVIGATION_WAIT_UNTIL, openInNewTab } from "~/e2e/pages/base-page"
@@ -40,7 +40,7 @@ const saveAndWait = async (page: Page): Promise<void> => {
   await expect(page.getByText("Preferences saved.", { exact: true })).toBeVisible()
 }
 
-const activation = (page: Page) => page.getByRole("listitem").filter({ hasText: TEST_LICENSE.activation.label })
+const activation = (page: Page) => page.getByRole("row").filter({ hasText: TEST_LICENSE.activation.label })
 
 test("customer opens the licence from the app navigation in English and Polish", async ({ appPage, authPage, page }, testInfo) => {
   const errors: string[] = []
@@ -54,7 +54,7 @@ test("customer opens the licence from the app navigation in English and Polish",
   await navigation.getByRole("link", { name: "Licence", exact: true }).click()
   await expect(page).toHaveURL(/\/app\/license$/u)
   await expect(navigation.getByRole("link", { name: "Licence", exact: true })).toHaveAttribute("aria-current", "page")
-  await expect(page.getByRole("heading", { name: "Your licence", exact: true })).toBeVisible()
+  await expect(page.getByRole("heading", { level: 1, name: "Licence", exact: true })).toBeVisible()
   await expect(page.getByRole("button", { name: "Get Core", exact: true })).toBeVisible()
   await page.screenshot({ animations: "disabled", fullPage: true, path: testInfo.outputPath("app-license-desktop.png") })
 
@@ -69,7 +69,7 @@ test("customer opens the licence from the app navigation in English and Polish",
   await polishNavigation.getByRole("link", { name: "Licencja", exact: true }).click()
   await expect(page).toHaveURL(/\/pl-PL\/app\/license$/u)
   await expect(polishNavigation.getByRole("link", { name: "Licencja", exact: true })).toHaveAttribute("aria-current", "page")
-  await expect(page.getByRole("heading", { name: "Twoja licencja", exact: true })).toBeVisible()
+  await expect(page.getByRole("heading", { level: 1, name: "Licencja", exact: true })).toBeVisible()
   await page.screenshot({ animations: "disabled", fullPage: true, path: testInfo.outputPath("app-license-polish.png") })
   expect(errors).toEqual([])
 })
@@ -89,7 +89,7 @@ test("customer opens the licence from the mobile app sidebar and signing out pro
   await sidebar.getByRole("link", { name: "Licence", exact: true }).click()
   await expect(page).toHaveURL(/\/app\/license$/u)
   await expect(sidebar).not.toBeVisible()
-  await expect(page.getByRole("heading", { name: "Your licence", exact: true })).toBeVisible()
+  await expect(page.getByRole("heading", { level: 1, name: "Licence", exact: true })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
   await page.screenshot({ animations: "disabled", fullPage: true, path: testInfo.outputPath("app-license-mobile.png") })
 
@@ -169,6 +169,7 @@ test.describe("cached data when the account changes", () => {
     expect(licensedSignIn.ok()).toBe(true)
     await page.goto("/app/license", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await appPage.waitForAppReady()
+    await showLicenseKey(page)
     await expect(page.getByText(TEST_LICENSE.key, { exact: true })).toBeVisible()
     await navigation.getByRole("link", { name: "Overview", exact: true }).click()
     await expect(page).toHaveURL("/app")
@@ -202,6 +203,7 @@ test.describe("cached data when the account changes", () => {
     await navigation.getByRole("link", { name: "Licence", exact: true }).click()
     await expect(page).toHaveURL("/app/license")
     await appPage.waitForAppReady()
+    await showLicenseKey(page)
     await expect(page.getByText(TEST_LICENSE.key, { exact: true })).toBeVisible()
 
     await page.getByRole("button", { name: "Sign out", exact: true }).click()
@@ -302,13 +304,13 @@ test.describe("a licence holder", () => {
     await page.goto(ROUTES.APP.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await appPage.waitForAppReady()
 
-    const status = page.locator("[data-slot=card]").filter({ has: page.getByRole("heading", { level: 2, name: "Your licence" }) })
+    const status = page.locator("[data-slot=card]").filter({ has: page.getByRole("heading", { exact: true, level: 2, name: "Licence" }) })
     await expect(status.getByText("Complete", { exact: true })).toBeVisible()
     await expect(status.getByText("Active", { exact: true })).toBeVisible()
     await appPage.waitForHydration(status)
     await status.getByRole("link", { name: "Manage your licence" }).click()
     await expect(page).toHaveURL(ROUTES.APP.LICENSE)
-    await expect(page.getByRole("heading", { name: "Complete", exact: true })).toBeVisible()
+    await expect(page.getByRole("definition").filter({ hasText: /^Complete$/u })).toBeVisible()
 
     await refund()
     await page.goto(ROUTES.APP.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
@@ -356,15 +358,15 @@ test.describe("a licence holder", () => {
     assert(keptActivation.success && freedActivation.success)
     await page.goto(ROUTES.APP.LICENSE, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await appPage.waitForAppReady()
-    await expect(page.getByText(`2 of ${String(limit)} in use`)).toBeVisible()
+    await expect(page.getByText(`2 of ${String(limit)}`, { exact: true })).toBeVisible()
 
-    const machine = page.getByRole("listitem").filter({ has: page.getByText(FREED_MACHINE, { exact: true }) })
+    const machine = page.getByRole("row").filter({ has: page.getByText(FREED_MACHINE, { exact: true }) })
     await appPage.waitForHydration(machine)
     await machine.getByRole("button", { name: `Free the slot of ${FREED_MACHINE}` }).click()
     await page.getByRole("alertdialog").getByRole("button", { name: "Free the slot" }).click()
 
     await expect(page.getByText("Slot freed.")).toBeVisible()
-    await expect(page.getByText(`1 of ${String(limit)} in use`)).toBeVisible()
+    await expect(page.getByText(`1 of ${String(limit)}`, { exact: true })).toBeVisible()
     await expect(page.getByText(FREED_MACHINE, { exact: true })).toHaveCount(0)
     expect(await sendToApi(API_ENDPOINT.VALIDATE, { params: { activationId: freedActivation.data.activationId } }, freed)).toStrictEqual({
       failure: { code: API_ERROR.ACTIVATION_NOT_FOUND },
@@ -388,7 +390,8 @@ test("a licence holder keeps the licence page, with the tier, the key and the ma
   await page.goto(ROUTES.APP.LICENSE, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await appPage.waitForAppReady()
 
-  await expect(page.getByRole("heading", { name: "Core", exact: true })).toBeVisible()
+  await expect(page.getByRole("definition").filter({ hasText: /^Core$/u })).toBeVisible()
+  await showLicenseKey(page)
   await expect(page.getByText(key, { exact: true })).toBeVisible()
   const machines = page.getByRole("status").filter({ hasText: "Polar could not be reached" })
   await expect(machines).toContainText(`limit of ${String(LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE])}`)
@@ -411,6 +414,7 @@ test("a licence holder replaces a leaked key on the licence page: the old key is
 
   const replace = page.getByRole("button", { exact: true, name: licenseMessages.replaceKey.button })
   await appPage.waitForHydration(replace)
+  await showLicenseKey(page)
   await replace.click()
   await page.getByRole("alertdialog", { name: licenseMessages.replaceKey.title }).getByRole("button", { exact: true, name: licenseMessages.replaceKey.confirm }).click()
   await expect(page.getByText(licenseMessages.replaceKey.success)).toBeVisible()

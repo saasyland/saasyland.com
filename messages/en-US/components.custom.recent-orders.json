@@ -1,0 +1,9 @@
+{
+  "title": "Recent orders",
+  "all": "View all",
+  "none": {
+    "title": "No orders yet",
+    "description": "Your purchases and their invoices appear here.",
+    "action": "See pricing"
+  }
+}

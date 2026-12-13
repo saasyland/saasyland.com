@@ -136,7 +136,7 @@ const CLI_BUNDLE = {
 
 const REFUNDED_LICENCE = {
   spec: "checkout-funnel.spec.ts",
-  title: "checkout funnel › a refunded licence says so without its key, commands or a pending key, and offers a new one",
+  title: "checkout funnel › a refunded licence says so without its key, commands or a pending key, offers a new one on the licence page and is named on the overview",
 } as const
 
 const WITHDRAWAL_SIGNED_OUT = {
@@ -1022,5 +1022,32 @@ export const LICENSE_FLOWS = [
           "a licence holder › an Agency holder finds how to claim priority support and book the architecture call on the overview and in the purchase email",
       },
     ],
+  },
+  {
+    feature: FLOW_FEATURE.LICENCE,
+    id: "overview-licence-summary",
+    outcome:
+      "A licence holder's overview shows the tier, its status and the machines in use of the limit with a link to the licence page, and a quick start with the next CLI command to copy",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "workspace-overview.spec.ts",
+        title: "workspace overview › a licence holder sees the licence, the next command, the latest order and resumes the course they opened last",
+      },
+    ],
+  },
+  {
+    feature: FLOW_FEATURE.LICENCE,
+    id: "overview-without-licence",
+    outcome: "An account without a licence sees on the overview an empty state that leads to the pricing, and no quick start",
+    status: FLOW_STATUS.COVERED,
+    tests: [{ spec: "workspace-overview.spec.ts", title: "workspace overview › an account without a licence sees empty states that lead to the pricing and the courses" }],
+  },
+  {
+    feature: FLOW_FEATURE.LICENCE,
+    id: "licence-key-reveal",
+    outcome: "The licence page hides the key until the holder shows it, copies it either way, and lists the machines in a table beside the setup steps",
+    status: FLOW_STATUS.COVERED,
+    tests: [{ spec: "workspace-overview.spec.ts", title: "workspace overview › the licence page hides the key until asked and lists the machines in a table" }],
   },
 ] as const satisfies readonly Flow[]

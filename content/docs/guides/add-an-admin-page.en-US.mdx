@@ -32,7 +32,7 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { pageHead } from "~/src/lib/seo"
 
-import { AdminPageHeader } from "~/src/presentation/components/custom/admin/admin-page-header"
+import { PageHeader } from "~/src/presentation/components/custom/page-header"
 import { AdminReportsPending } from "~/src/presentation/components/custom/admin/reports-pending"
 import { ReportStats } from "~/src/presentation/components/custom/admin/reports/report-stats"
 
@@ -43,7 +43,7 @@ const ReportsPage = (): JSX.Element => {
 
   return (
     <div className="flex w-full flex-col space-y-8">
-      <AdminPageHeader description={t("metadata.description")} title={t("metadata.title")} />
+      <PageHeader description={t("metadata.description")} title={t("metadata.title")} />
 
       <ReportStats />
     </div>
@@ -73,7 +73,7 @@ export const Route = createFileRoute("/admin/reports")({
 
 `PERMISSION` is the statement the page's queries need. `requirePermission` sends a member of staff without it back to `/admin`, and `staticData.permission` hides the page's sidebar, palette and dashboard entries from them ([Roles and permissions](/docs/guides/roles-and-permissions#pages-and-menus)). A page every member of staff may open leaves both out.
 
-Queries the page's first flush needs go into the same `Promise.all`, for example `context.queryClient.query({ ...getUsersQuery, staleTime: "static" })` in `src/routes/admin.users.all.tsx`; a section that can wait, such as a statistic or a panel, streams into its skeleton instead ([Streamed sections](/docs/conventions/routes#streamed-sections)). `pageHead` builds the title, description, canonical URL and alternate-locale links from the loader's `metadata`. `AdminReportsPending` is the page's own skeleton, shown only when a navigation takes longer than <RepositoryFact name="navigationPendingMs" unit="millisecond" />. Write it in the pending file of its part of the site, here a new `custom/admin/reports-pending.tsx`, from `AdminPageHeaderPending` in `admin-page-header.tsx` for the header and the blocks in `pending-blocks.tsx`, so that it mirrors the page's layout. The admin layout skeleton reads it from the route, so it also shows when someone enters `/admin/reports` from outside the admin area.
+Queries the page's first flush needs go into the same `Promise.all`, for example `context.queryClient.query({ ...getUsersQuery, staleTime: "static" })` in `src/routes/admin.users.all.tsx`; a section that can wait, such as a statistic or a panel, streams into its skeleton instead ([Streamed sections](/docs/conventions/routes#streamed-sections)). `pageHead` builds the title, description, canonical URL and alternate-locale links from the loader's `metadata`. `AdminReportsPending` is the page's own skeleton, shown only when a navigation takes longer than <RepositoryFact name="navigationPendingMs" unit="millisecond" />. Write it in the pending file of its part of the site, here a new `custom/admin/reports-pending.tsx`, from `PageHeaderPending` in `page-header.tsx` for the header and the blocks in `pending-blocks.tsx`, so that it mirrors the page's layout. The admin layout skeleton reads it from the route, so it also shows when someone enters `/admin/reports` from outside the admin area.
 
 See [Loading skeletons](/docs/architecture/delivery-layer#loading-skeletons).
 

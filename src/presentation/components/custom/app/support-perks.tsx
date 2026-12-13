@@ -37,7 +37,7 @@ export const SupportPerks = (): JSX.Element | undefined => {
   const values = { days: TIER_SUPPORT.RESPONSE_BUSINESS_DAYS, email: CONTACT_EMAIL, minutes: TIER_SUPPORT.CALL_MINUTES, tier }
 
   return (
-    <Card>
+    <Card className="lg:col-span-3">
       <CardHeader>
         <CardTitle>
           <h2>{t("pages.license.supportPerks.title")}</h2>
@@ -45,20 +45,20 @@ export const SupportPerks = (): JSX.Element | undefined => {
         <CardDescription>{t("pages.license.supportPerks.description", { tier })}</CardDescription>
       </CardHeader>
       <CardContent>
-        <ul className="flex flex-col divide-y divide-border">
+        <ul className="grid gap-3 md:grid-cols-2">
           {TIER_SUPPORT_PERKS[license.tier].map((perk) => {
             const subject = t(`pages.license.supportPerks.${perk}.subject`, { tier })
 
             return (
-              <li className="flex flex-col items-start gap-3 py-4 first:pt-0 last:pb-0" key={perk}>
+              <li className="flex flex-col items-start gap-3 rounded-md border border-border p-4" key={perk}>
                 <div className="flex flex-col gap-1">
-                  <h3 className="text-sm font-semibold text-foreground">{t(`pages.license.supportPerks.${perk}.title`)}</h3>
-                  <p className="max-w-[60ch] text-sm text-pretty text-muted-foreground">
+                  <h3 className="text-body-sm font-medium text-foreground">{t(`pages.license.supportPerks.${perk}.title`)}</h3>
+                  <p className="text-body-sm text-pretty text-muted-foreground">
                     {t.rich(`pages.license.supportPerks.${perk}.body`, { ...values, mail, subject })}
                   </p>
                 </div>
                 <AnchorButton
-                  className="h-auto min-h-7 text-balance whitespace-normal"
+                  className="mt-auto h-auto min-h-7 text-balance whitespace-normal"
                   href={mailtoUrl(CONTACT_EMAIL, subject)}
                   size="sm"
                   variant="outline"

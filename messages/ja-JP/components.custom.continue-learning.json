@@ -1,0 +1,14 @@
+{
+  "title": "学習を続ける",
+  "all": "すべてのコース",
+  "next": "次のレッスン：{lesson}",
+  "finished": "視聴できるレッスンはすべて完了しました。",
+  "progress": "{total, number}レッスン中{completed, number}レッスン完了 · {opened}に閲覧",
+  "resume": "続きから再生",
+  "review": "コースを見直す",
+  "none": {
+    "title": "まだコースを始めていません",
+    "description": "レッスンを開くと、進捗がここに表示されます。",
+    "action": "コースを見る"
+  }
+}

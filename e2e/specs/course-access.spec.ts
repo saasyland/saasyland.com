@@ -55,6 +55,7 @@ test.describe("course access through a licence", () => {
   })
 
   test("a customer without Complete sees the locked courses beside the licence offer", async ({ appPage, page }) => {
+    await page.goto(ROUTES.APP.LICENSE, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await appPage.waitForAppReady()
 
     const courses = page.getByRole("region", { name: "Courses included with Complete and Agency" })

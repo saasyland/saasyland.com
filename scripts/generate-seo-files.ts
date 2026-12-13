@@ -26,9 +26,9 @@ import {
 import { SVG_ICON, WEB_MANIFEST_CONTENT } from "~/src/lib/site-icons"
 import { buildSitemap, listedPages } from "~/src/lib/sitemap"
 
-import { CLIENT_DIR } from "./build-output.ts"
-import { listPrerenderedPages } from "./prerendered-pages.ts"
-import { scriptArguments } from "./run-command.ts"
+import { CLIENT_DIR } from "~/scripts/build-output"
+import { listPrerenderedPages } from "~/scripts/prerendered-pages"
+import { scriptArguments } from "~/scripts/run-command"
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 

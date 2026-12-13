@@ -6,8 +6,8 @@ import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
 import { LOCAL_STATE } from "~/src/data/local-server"
 
-import { databaseId } from "./cloudflare-config.ts"
-import { databaseFile } from "./local-database.ts"
+import { databaseId } from "~/scripts/cloudflare-config"
+import { databaseFile } from "~/scripts/local-database"
 
 const WRANGLER_STATE = ".wrangler/state"
 const WRANGLER_DATABASE_ID = "00000000-0000-0000-0000-000000000000"

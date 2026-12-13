@@ -1,7 +1,7 @@
-import { COURSE_ICON, COURSE_KIND, COURSE_LEVEL } from "../../src/modules/course/course.constants"
-import { LESSON_ATTACHMENT_KIND } from "../../src/modules/lesson-attachment/lesson-attachment.constants"
-import { LESSON_ACCESS } from "../../src/modules/lesson/lesson.constants"
-import { TEST_VIDEO } from "./videos"
+import { COURSE_ICON, COURSE_KIND, COURSE_LEVEL } from "~/src/modules/course/course.constants"
+import { LESSON_ATTACHMENT_KIND } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
+import { LESSON_ACCESS } from "~/src/modules/lesson/lesson.constants"
+import { TEST_VIDEO } from "~/e2e/data/videos"
 
 const FOUNDATIONS = {
   id: "0195a2b4-6c8d-7e9f-8a0b-00000000c0a1",

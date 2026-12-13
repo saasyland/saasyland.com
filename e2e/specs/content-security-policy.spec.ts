@@ -1,13 +1,13 @@
-import { TEST_ACCOUNTS } from "../data/accounts"
-import { TEST_POLAR } from "../data/polar-settings"
-import { expect, test } from "../fixtures/auth"
-import { checkoutOverlay, payInCheckoutOverlay } from "../fixtures/polar-checkout"
-import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
+import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
+import { TEST_POLAR } from "~/e2e/data/polar-settings"
+import { expect, test } from "~/e2e/fixtures/auth"
+import { checkoutOverlay, payInCheckoutOverlay } from "~/e2e/fixtures/polar-checkout"
+import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
-import { polarCheckoutOrigin } from "../../src/integrations/polar/polar.constants"
-import { documentPolicy } from "../../src/lib/content-security-policy"
-import { LICENSE_TIER } from "../../src/modules/license/license.constants"
-import { ROUTES } from "../../src/routes"
+import { polarCheckoutOrigin } from "~/src/integrations/polar/polar.constants"
+import { documentPolicy } from "~/src/lib/content-security-policy"
+import { LICENSE_TIER } from "~/src/modules/license/license.constants"
+import { ROUTES } from "~/src/routes"
 
 const [admin, customer] = TEST_ACCOUNTS
 const POLICY_HEADER = "content-security-policy"

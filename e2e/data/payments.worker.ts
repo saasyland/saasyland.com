@@ -1,4 +1,4 @@
-import { MILLISECONDS_PER_DAY } from "../../src/lib/duration"
+import { MILLISECONDS_PER_DAY } from "~/src/lib/duration"
 import {
   TEST_BUYER_ORDERS,
   TEST_ORDER_BILLING,
@@ -6,16 +6,16 @@ import {
   TEST_ORDER_DISCOUNT,
   TEST_ORDER_DISPUTE,
   TEST_ORDER_PRODUCTS,
-} from "./payments"
-import { TEST_WORKER_KIND, type TestWorkerEntry } from "./worker"
+} from "~/e2e/data/payments"
+import { TEST_WORKER_KIND, type TestWorkerEntry } from "~/e2e/data/worker"
 
 export const PAYMENTS_TEST_WORKER = [
   {
     kind: TEST_WORKER_KIND.SETUP,
     setup: async () => {
       const { env } = await import("cloudflare:workers")
-      const polar = await import("../../src/platform/testing/mocks/polar")
-      const { polarOrderDiscount } = await import("../../src/platform/testing/lib/polar")
+      const polar = await import("~/src/platform/testing/mocks/polar")
+      const { polarOrderDiscount } = await import("~/src/platform/testing/lib/polar")
       polar.seedPolarCatalogue({ licenseKeyBenefits: [], products: Object.values(TEST_ORDER_PRODUCTS) })
       const now = Date.now()
       const discount = polarOrderDiscount({ ...TEST_ORDER_DISCOUNT, organizationId: env.POLAR_ORGANIZATION_ID })

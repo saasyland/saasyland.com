@@ -3,9 +3,10 @@ import { existsSync, lstatSync, readFileSync, readdirSync, readlinkSync, realpat
 import { join, sep } from "node:path"
 import process from "node:process"
 
-import { SKILL_SOURCES } from "../src/data/skills.ts"
-import { BUN_LOCK, type Dependency, PACKAGE_JSON, readDependencies } from "./dependencies.ts"
-import { FAILURE_EXIT_CODE } from "./run-command.ts"
+import { SKILL_SOURCES } from "~/src/data/skills"
+
+import { BUN_LOCK, type Dependency, PACKAGE_JSON, readDependencies } from "~/scripts/dependencies"
+import { FAILURE_EXIT_CODE } from "~/scripts/run-command"
 import {
   type PackageVersions,
   SKILLS_LOCK,
@@ -17,8 +18,8 @@ import {
   readRecordedVersions,
   readSkillsLock,
   skillPackageVersions,
-} from "./skills-lock.ts"
-import { AGENTS_SKILLS, CLAUDE_SKILLS, groupRoot, linkTarget, skillLocation } from "./sync-skills.ts"
+} from "~/scripts/skills-lock"
+import { AGENTS_SKILLS, CLAUDE_SKILLS, groupRoot, linkTarget, skillLocation } from "~/scripts/sync-skills"
 
 const SKILL_FILE = "SKILL.md"
 const PATH_SEPARATOR = "/"

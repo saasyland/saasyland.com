@@ -2,17 +2,17 @@ import type { Page } from "@playwright/test"
 
 import { createTranslator } from "use-intl"
 
-import { I18N } from "../../src/integrations/use-intl/i18n.config"
-import { LICENSE_ACTIVATION_LIMITS } from "../../src/modules/license/license.constants"
-import { ROUTES } from "../../src/routes"
-import { TEST_ACCOUNTS } from "../data/accounts"
-import { TEST_COURSE, TEST_LESSONS } from "../data/courses"
-import { TEST_MACHINES_LICENSE, TEST_TIER_LICENSES } from "../data/licenses"
-import { expect, test } from "../fixtures/auth"
-import type { AuthPage } from "../pages"
-import type { BasePage } from "../pages/base-page"
-import customersMessages from "../../messages/en-US/pages.admin.customers.json" with { type: "json" }
-import licenseMessages from "../../messages/en-US/pages.admin.users.license.json" with { type: "json" }
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { LICENSE_ACTIVATION_LIMITS } from "~/src/modules/license/license.constants"
+import { ROUTES } from "~/src/routes"
+import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
+import { TEST_COURSE, TEST_LESSONS } from "~/e2e/data/courses"
+import { TEST_MACHINES_LICENSE, TEST_TIER_LICENSES } from "~/e2e/data/licenses"
+import { expect, test } from "~/e2e/fixtures/auth"
+import type { AuthPage } from "~/e2e/pages"
+import type { BasePage } from "~/e2e/pages/base-page"
+import customersMessages from "~/messages/en-US/pages.admin.customers.json" with { type: "json" }
+import licenseMessages from "~/messages/en-US/pages.admin.users.license.json" with { type: "json" }
 
 const [admin] = TEST_ACCOUNTS
 const { activations } = licenseMessages

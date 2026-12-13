@@ -2,13 +2,13 @@ import type { APIRequestContext, APIResponse } from "@playwright/test"
 import type { models } from "@polar-sh/sdk/2026-10"
 import * as zod from "zod"
 
-import { POLAR_ORDER_STATUS } from "../../src/integrations/polar/polar.constants"
-import { licensePolarProduct } from "../../src/modules/license/__test__/fixtures/polar-product"
-import { LICENSE_CHECKOUT_FIELD, LICENSE_WEBHOOK_EVENTS, type LicenseTier } from "../../src/modules/license/license.constants"
-import { polarCustomer, polarOrder, signedPolarWebhook } from "../../src/platform/testing/lib/polar"
-import { ROUTES } from "../../src/routes"
-import { TEST_POLAR, TEST_PRODUCT_IDS } from "../data/polar-settings"
-import { expect } from "./test"
+import { POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
+import { licensePolarProduct } from "~/src/modules/license/__test__/fixtures/polar-product"
+import { LICENSE_CHECKOUT_FIELD, LICENSE_WEBHOOK_EVENTS, type LicenseTier } from "~/src/modules/license/license.constants"
+import { polarCustomer, polarOrder, signedPolarWebhook } from "~/src/platform/testing/lib/polar"
+import { ROUTES } from "~/src/routes"
+import { TEST_POLAR, TEST_PRODUCT_IDS } from "~/e2e/data/polar-settings"
+import { expect } from "~/e2e/fixtures/test"
 
 interface Purchase {
   readonly tier: LicenseTier

@@ -1,4 +1,4 @@
-import type { PageEntry } from "./pages"
+import type { PageEntry } from "~/e2e/data/pages"
 
 export const LEGAL_PAGES = [
   { path: "/privacy" },

@@ -1,8 +1,8 @@
 import { type FrameLocator, type Locator, type Page, expect } from "@playwright/test"
 
-import { checkoutOverlayFrame } from "../fixtures/polar-checkout"
+import { checkoutOverlayFrame } from "~/e2e/fixtures/polar-checkout"
 
-import { APP_NAME } from "../../src/presentation/branding"
+import { APP_NAME } from "~/src/presentation/branding"
 
 export const POLAR_SANDBOX_CHECKOUT = /^https:\/\/sandbox\.polar\.sh\/checkout\//u
 

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs"
 import process from "node:process"
 
-import { FAILURE_EXIT_CODE } from "./run-command.ts"
+import { FAILURE_EXIT_CODE } from "~/scripts/run-command"
 
 const HOOK_ARGUMENTS_START = 2
 const ATTRIBUTION_DOCS = "https://saasyland.com/docs/conventions/git-workflow#no-ai-attribution"

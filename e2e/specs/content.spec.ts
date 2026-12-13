@@ -1,17 +1,17 @@
 import { readFileSync } from "node:fs"
 
-import englishChangelogLinks from "../../messages/en-US/components.custom.changelog-links.json" with { type: "json" }
-import englishChangelogPage from "../../messages/en-US/components.custom.changelog-page.json" with { type: "json" }
-import englishChangelogPager from "../../messages/en-US/components.custom.changelog-pager.json" with { type: "json" }
-import englishFumadocs from "../../messages/en-US/fumadocs.json" with { type: "json" }
-import englishChangelogPages from "../../messages/en-US/pages.changelog.json" with { type: "json" }
-import polishFumadocs from "../../messages/pl-PL/fumadocs.json" with { type: "json" }
-import { CHANGELOG_DAYS_PER_PAGE, CHANGELOG_FIRST_PAGE } from "../../src/data/changelog"
-import { BUILD_FILES_PATH_PREFIX } from "../../src/data/static-files"
-import { DOCS_CONTENT_ID } from "../../src/data/navigation.constants"
-import { I18N } from "../../src/integrations/use-intl/i18n.config"
-import { HTTP_STATUS } from "../../src/modules/_core/constants/api"
-import { CHANGELOG_DIRECTORY, ENTRY_ORIGIN, entryItems, originOf, readChangelog } from "../../src/lib/changelog"
+import englishChangelogLinks from "~/messages/en-US/components.custom.changelog-links.json" with { type: "json" }
+import englishChangelogPage from "~/messages/en-US/components.custom.changelog-page.json" with { type: "json" }
+import englishChangelogPager from "~/messages/en-US/components.custom.changelog-pager.json" with { type: "json" }
+import englishFumadocs from "~/messages/en-US/fumadocs.json" with { type: "json" }
+import englishChangelogPages from "~/messages/en-US/pages.changelog.json" with { type: "json" }
+import polishFumadocs from "~/messages/pl-PL/fumadocs.json" with { type: "json" }
+import { CHANGELOG_DAYS_PER_PAGE, CHANGELOG_FIRST_PAGE } from "~/src/data/changelog"
+import { BUILD_FILES_PATH_PREFIX } from "~/src/data/static-files"
+import { DOCS_CONTENT_ID } from "~/src/data/navigation.constants"
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { CHANGELOG_DIRECTORY, ENTRY_ORIGIN, entryItems, originOf, readChangelog } from "~/src/lib/changelog"
 import {
   CHANGELOG_DATE_FORMAT,
   changelogDateName,
@@ -19,11 +19,11 @@ import {
   changelogPageDays,
   changelogPageOf,
   changelogPagePath,
-} from "../../src/lib/changelog-page"
-import { APP_GITHUB_URL } from "../../src/presentation/branding"
-import { ROUTES } from "../../src/routes"
-import { expect, test } from "../fixtures/test"
-import { APP_NAVIGATION_WAIT_UNTIL, turnOnDataSaver } from "../pages/base-page"
+} from "~/src/lib/changelog-page"
+import { APP_GITHUB_URL } from "~/src/presentation/branding"
+import { ROUTES } from "~/src/routes"
+import { expect, test } from "~/e2e/fixtures/test"
+import { APP_NAVIGATION_WAIT_UNTIL, turnOnDataSaver } from "~/e2e/pages/base-page"
 
 const titleOf = (file: string) => /^title: "(?<title>.+)"$/mu.exec(readFileSync(file, "utf8"))?.groups?.["title"]
 

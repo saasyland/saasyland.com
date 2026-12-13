@@ -1,11 +1,11 @@
 import type { APIRequestContext, Page } from "@playwright/test"
 import * as zod from "zod"
 
-import type { AuthPage } from "../pages"
-import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
-import { ownAddress } from "./address"
-import { expectVerificationEmail } from "./emails"
-import { expect } from "./test"
+import type { AuthPage } from "~/e2e/pages"
+import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
+import { ownAddress } from "~/e2e/fixtures/address"
+import { expectVerificationEmail } from "~/e2e/fixtures/emails"
+import { expect } from "~/e2e/fixtures/test"
 
 export const SIGN_UP_PASSWORD = "StrongPassword123!"
 

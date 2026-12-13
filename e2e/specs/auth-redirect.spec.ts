@@ -1,9 +1,9 @@
 import type { Page } from "@playwright/test"
 
-import { TEST_ACCOUNTS, TEST_PASSWORD } from "../data/accounts"
-import { expect, test } from "../fixtures/auth"
-import type { AuthPage } from "../pages"
-import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
+import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
+import { expect, test } from "~/e2e/fixtures/auth"
+import type { AuthPage } from "~/e2e/pages"
+import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
 const [, customer] = TEST_ACCOUNTS
 

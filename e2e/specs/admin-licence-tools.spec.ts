@@ -1,22 +1,22 @@
 import type { APIRequestContext, Page } from "@playwright/test"
 import { API_ENDPOINT, API_ERROR } from "@saasyland/stack/api"
 
-import { LICENSE_EMAIL_PURPOSE, LICENSE_TIER } from "../../src/modules/license/license.constants"
-import { ROUTES } from "../../src/routes"
-import { TEST_ACCOUNTS } from "../data/accounts"
-import { expect, test } from "../fixtures/auth"
-import { BUYER_NAME, signUpBuyer } from "../fixtures/buyer"
-import { CLI_ACTIVATION, machineConnection, sendToApi } from "../fixtures/cli-api"
-import { signInAsAdmin } from "../fixtures/course-admin"
-import { getSentEmails } from "../fixtures/emails"
-import { expectPurchaseConfirmation } from "../fixtures/license-emails"
-import { buyLicense, deliverGuestOrder } from "../fixtures/license"
-import type { BasePage } from "../pages"
-import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
-import dashboardMessages from "../../messages/en-US/dashboard.license.json" with { type: "json" }
-import usersMessages from "../../messages/en-US/pages.admin.users.json" with { type: "json" }
-import auditLogMessages from "../../messages/en-US/pages.admin.users.audit-log.json" with { type: "json" }
-import licenseMessages from "../../messages/en-US/pages.admin.users.license.json" with { type: "json" }
+import { LICENSE_EMAIL_PURPOSE, LICENSE_TIER } from "~/src/modules/license/license.constants"
+import { ROUTES } from "~/src/routes"
+import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
+import { expect, test } from "~/e2e/fixtures/auth"
+import { BUYER_NAME, signUpBuyer } from "~/e2e/fixtures/buyer"
+import { CLI_ACTIVATION, machineConnection, sendToApi } from "~/e2e/fixtures/cli-api"
+import { signInAsAdmin } from "~/e2e/fixtures/course-admin"
+import { getSentEmails } from "~/e2e/fixtures/emails"
+import { expectPurchaseConfirmation } from "~/e2e/fixtures/license-emails"
+import { buyLicense, deliverGuestOrder } from "~/e2e/fixtures/license"
+import type { BasePage } from "~/e2e/pages"
+import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
+import dashboardMessages from "~/messages/en-US/dashboard.license.json" with { type: "json" }
+import usersMessages from "~/messages/en-US/pages.admin.users.json" with { type: "json" }
+import auditLogMessages from "~/messages/en-US/pages.admin.users.audit-log.json" with { type: "json" }
+import licenseMessages from "~/messages/en-US/pages.admin.users.license.json" with { type: "json" }
 
 const [admin] = TEST_ACCOUNTS
 const { assign: assignCopy } = dashboardMessages.unlicensedOrders

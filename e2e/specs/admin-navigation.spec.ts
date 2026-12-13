@@ -1,19 +1,19 @@
 import type { Locator, Page, Request } from "@playwright/test"
 
-import coursesNavigation from "../../messages/en-US/navigation.courses.json" with { type: "json" }
-import paymentsNavigation from "../../messages/en-US/navigation.payments.json" with { type: "json" }
-import adminCourses from "../../messages/en-US/pages.admin.courses.json" with { type: "json" }
-import adminOrders from "../../messages/en-US/pages.admin.orders.json" with { type: "json" }
-import adminSidebar from "../../messages/en-US/pages.admin.sidebar.json" with { type: "json" }
-import { LOCAL_SERVER_ORIGIN } from "../../src/data/local-server"
-import { BUILD_FILES_PATH_PREFIX } from "../../src/data/static-files"
-import { SESSION_EXPIRED_CODE } from "../../src/integrations/better-auth/auth.errors"
-import { ROUTES } from "../../src/routes"
-import { TEST_ACCOUNTS, TEST_PASSWORD } from "../data/accounts"
-import { expect, test } from "../fixtures/auth"
-import { completeTwoFactorThroughTheApi } from "../fixtures/two-factor"
-import type { BasePage } from "../pages"
-import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
+import coursesNavigation from "~/messages/en-US/navigation.courses.json" with { type: "json" }
+import paymentsNavigation from "~/messages/en-US/navigation.payments.json" with { type: "json" }
+import adminCourses from "~/messages/en-US/pages.admin.courses.json" with { type: "json" }
+import adminOrders from "~/messages/en-US/pages.admin.orders.json" with { type: "json" }
+import adminSidebar from "~/messages/en-US/pages.admin.sidebar.json" with { type: "json" }
+import { LOCAL_SERVER_ORIGIN } from "~/src/data/local-server"
+import { BUILD_FILES_PATH_PREFIX } from "~/src/data/static-files"
+import { SESSION_EXPIRED_CODE } from "~/src/integrations/better-auth/auth.errors"
+import { ROUTES } from "~/src/routes"
+import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
+import { expect, test } from "~/e2e/fixtures/auth"
+import { completeTwoFactorThroughTheApi } from "~/e2e/fixtures/two-factor"
+import type { BasePage } from "~/e2e/pages"
+import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
 const [admin] = TEST_ACCOUNTS
 

@@ -1,18 +1,18 @@
 import type { APIRequestContext, Browser, BrowserContext, Locator, Page } from "@playwright/test"
 
-import authErrors from "../../messages/en-US/auth.errors.json" with { type: "json" }
-import authSecurityMessages from "../../messages/en-US/auth.security.json" with { type: "json" }
-import settingsMessages from "../../messages/en-US/pages.admin.settings.json" with { type: "json" }
-import { HTTP_STATUS } from "../../src/modules/_core/constants/api"
-import { BUSINESS_LOGO_PATH_PREFIX, BUSINESS_LOGO_STORED_TYPES } from "../../src/modules/business-profile/business-profile.logo"
-import { ROUTES } from "../../src/routes"
-import { TEST_ACCOUNTS, TEST_PASSWORD, TWO_FACTOR_TEST_EMAILS } from "../data/accounts"
-import { expect, expireCookieCache, test } from "../fixtures/auth"
-import { expectPasswordChangedEmail, expectVerificationEmail } from "../fixtures/emails"
-import { totpCode } from "../fixtures/totp"
-import { turnOnTestTwoFactor } from "../fixtures/two-factor"
-import { AuthPage } from "../pages"
-import { APP_NAVIGATION_WAIT_UNTIL, RENDERED_LOCATION_KEY, recordRenderedLocations } from "../pages/base-page"
+import authErrors from "~/messages/en-US/auth.errors.json" with { type: "json" }
+import authSecurityMessages from "~/messages/en-US/auth.security.json" with { type: "json" }
+import settingsMessages from "~/messages/en-US/pages.admin.settings.json" with { type: "json" }
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { BUSINESS_LOGO_PATH_PREFIX, BUSINESS_LOGO_STORED_TYPES } from "~/src/modules/business-profile/business-profile.logo"
+import { ROUTES } from "~/src/routes"
+import { TEST_ACCOUNTS, TEST_PASSWORD, TWO_FACTOR_TEST_EMAILS } from "~/e2e/data/accounts"
+import { expect, expireCookieCache, test } from "~/e2e/fixtures/auth"
+import { expectPasswordChangedEmail, expectVerificationEmail } from "~/e2e/fixtures/emails"
+import { totpCode } from "~/e2e/fixtures/totp"
+import { turnOnTestTwoFactor } from "~/e2e/fixtures/two-factor"
+import { AuthPage } from "~/e2e/pages"
+import { APP_NAVIGATION_WAIT_UNTIL, RENDERED_LOCATION_KEY, recordRenderedLocations } from "~/e2e/pages/base-page"
 
 const [admin] = TEST_ACCOUNTS
 const { business, logo } = settingsMessages

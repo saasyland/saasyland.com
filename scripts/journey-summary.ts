@@ -5,7 +5,7 @@ import * as zod from "zod"
 
 import { MILLISECONDS_PER_SECOND } from "~/src/lib/duration"
 
-import { scriptArguments } from "./run-command.ts"
+import { scriptArguments } from "~/scripts/run-command"
 
 const ERROR_LINES = 20
 

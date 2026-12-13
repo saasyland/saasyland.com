@@ -1,10 +1,10 @@
 import type { Locator, Page } from "@playwright/test"
 import { globSync, readFileSync } from "node:fs"
 
-import { localizePathname } from "../../src/integrations/use-intl/i18n.paths"
-import { VISUAL_COUNTS, VISUAL_COUNT_PLACEHOLDER, type VisualLocale, type VisualViewport } from "../data/visual"
-import { APP_NAVIGATION_WAIT_UNTIL, BasePage } from "../pages/base-page"
-import { expect } from "./test"
+import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
+import { VISUAL_COUNTS, VISUAL_COUNT_PLACEHOLDER, type VisualLocale, type VisualViewport } from "~/e2e/data/visual"
+import { APP_NAVIGATION_WAIT_UNTIL, BasePage } from "~/e2e/pages/base-page"
+import { expect } from "~/e2e/fixtures/test"
 
 interface Visit {
   readonly locale: VisualLocale

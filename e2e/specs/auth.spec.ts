@@ -1,27 +1,27 @@
-import { AUTH_PROVIDER } from "../../src/integrations/better-auth/auth.constants"
-import { HTTP_STATUS } from "../../src/modules/_core/constants/api"
-import { SOCIAL_IMAGE } from "../../src/lib/seo"
-import { APP_URL } from "../../src/presentation/branding"
-import { ROUTES } from "../../src/routes"
+import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { SOCIAL_IMAGE } from "~/src/lib/seo"
+import { APP_URL } from "~/src/presentation/branding"
+import { ROUTES } from "~/src/routes"
 import type { APIRequestContext, Page } from "@playwright/test"
-import authErrorMessages from "../../messages/en-US/auth.errors.json" with { type: "json" }
-import authFormMessages from "../../messages/en-US/auth.form.json" with { type: "json" }
-import globalErrorMessages from "../../messages/en-US/errors.global.json" with { type: "json" }
-import resetPasswordMessages from "../../messages/en-US/pages.auth.reset-password.json" with { type: "json" }
-import signInMessages from "../../messages/en-US/pages.auth.sign-in.json" with { type: "json" }
-import verifyEmailMessages from "../../messages/en-US/pages.auth.verify-email.json" with { type: "json" }
+import authErrorMessages from "~/messages/en-US/auth.errors.json" with { type: "json" }
+import authFormMessages from "~/messages/en-US/auth.form.json" with { type: "json" }
+import globalErrorMessages from "~/messages/en-US/errors.global.json" with { type: "json" }
+import resetPasswordMessages from "~/messages/en-US/pages.auth.reset-password.json" with { type: "json" }
+import signInMessages from "~/messages/en-US/pages.auth.sign-in.json" with { type: "json" }
+import verifyEmailMessages from "~/messages/en-US/pages.auth.verify-email.json" with { type: "json" }
 import {
   expectExistingAccountEmail,
   expectNoEmail,
   expectPasswordChangedEmail,
   expectResetPasswordEmail,
   expectVerificationEmail,
-} from "../fixtures/emails"
-import { PHONE_VIEWPORT } from "../data/viewports"
-import { approveGoogle } from "../fixtures/google"
-import { expect, expireCookieCache, test } from "../fixtures/auth"
-import { AuthPage } from "../pages"
-import { RENDERED_LOCATION_KEY, recordRenderedLocations } from "../pages/base-page"
+} from "~/e2e/fixtures/emails"
+import { PHONE_VIEWPORT } from "~/e2e/data/viewports"
+import { approveGoogle } from "~/e2e/fixtures/google"
+import { expect, expireCookieCache, test } from "~/e2e/fixtures/auth"
+import { AuthPage } from "~/e2e/pages"
+import { RENDERED_LOCATION_KEY, recordRenderedLocations } from "~/e2e/pages/base-page"
 
 const SIGN_UP_PASSWORD = "StrongPassword123!"
 const NEW_PASSWORD = "RenewedPassword456!"

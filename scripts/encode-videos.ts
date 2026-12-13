@@ -15,9 +15,9 @@ import { videoTitle } from "~/src/modules/video-upload/video-upload.files"
 import { MEDIA_BINDING } from "~/src/modules/video/video.constants"
 import { videoZodSchemas } from "~/src/modules/video/video.zod"
 
-import { bucketName } from "./cloudflare-config.ts"
-import { D1_ENVIRONMENTS, executeD1, inline, sqlBuilder } from "./d1-execute.ts"
-import { scriptArguments } from "./run-command.ts"
+import { bucketName } from "~/scripts/cloudflare-config"
+import { D1_ENVIRONMENTS, executeD1, inline, sqlBuilder } from "~/scripts/d1-execute"
+import { scriptArguments } from "~/scripts/run-command"
 import {
   UnreadableVideoError,
   deleteObject,
@@ -25,7 +25,7 @@ import {
   encodeRecording,
   removeVideoFiles,
   uploadVideoFiles,
-} from "./video-pipeline.ts"
+} from "~/scripts/video-pipeline"
 
 const environmentSchema = zod.enum(D1_ENVIRONMENTS)
 

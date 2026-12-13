@@ -20,19 +20,19 @@ import {
   readApiResponse,
 } from "@saasyland/stack/api"
 
-import { HTTP_STATUS } from "../../src/modules/_core/constants/api"
-import { bundleObjectKey } from "../../src/modules/license/license.bundles"
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { bundleObjectKey } from "~/src/modules/license/license.bundles"
 import {
   BUNDLE_CONTENT_TYPE,
   LICENSE_ACTIVATION_LIMITS,
   LICENSE_API_RETRY_AFTER_SECONDS,
   LICENSE_TIER,
-} from "../../src/modules/license/license.constants"
-import { TEST_BUNDLE, TEST_CLI_LICENSES } from "../data/licenses"
-import { ownAddress, signUpBuyer } from "../fixtures/buyer"
-import { CLI_ACTIVATION, fromAddress, machineConnection, sendToApi } from "../fixtures/cli-api"
-import { buyLicense, cutOffPolar } from "../fixtures/license"
-import { EVERY_STACK_ANSWER } from "../fixtures/stack-answers"
+} from "~/src/modules/license/license.constants"
+import { TEST_BUNDLE, TEST_CLI_LICENSES } from "~/e2e/data/licenses"
+import { ownAddress, signUpBuyer } from "~/e2e/fixtures/buyer"
+import { CLI_ACTIVATION, fromAddress, machineConnection, sendToApi } from "~/e2e/fixtures/cli-api"
+import { buyLicense, cutOffPolar } from "~/e2e/fixtures/license"
+import { EVERY_STACK_ANSWER } from "~/e2e/fixtures/stack-answers"
 
 type CliTestLicense = (typeof TEST_CLI_LICENSES)[number]
 

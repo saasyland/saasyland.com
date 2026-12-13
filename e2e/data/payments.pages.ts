@@ -1,6 +1,6 @@
-import { ROLE_CODES } from "../../src/integrations/better-auth/auth.roles"
-import { TEST_BUYER_ORDERS } from "./payments"
-import type { PageEntry } from "./pages"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { TEST_BUYER_ORDERS } from "~/e2e/data/payments"
+import type { PageEntry } from "~/e2e/data/pages"
 
 const [paidOrder] = TEST_BUYER_ORDERS
 

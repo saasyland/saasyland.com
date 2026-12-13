@@ -8,9 +8,9 @@ import { API_ERROR, API_FAILURE, CI_REPOSITORY_VARIABLE, apiZodSchemas } from "@
 import { CLI_NAME, CLI_VARIABLE, CREDENTIALS_STORE, EXIT_CODE } from "@saasyland/stack/cli"
 import * as zod from "zod"
 
-import { I18N } from "../../src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { CLI_PACKAGE_SPEC, PACKAGE_MANAGER } from "../../src/data/cli"
+import { CLI_PACKAGE_SPEC, PACKAGE_MANAGER } from "~/src/data/cli"
 
 export const CLI_RESULT = {
   ACTIVATED: "activated",

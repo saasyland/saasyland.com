@@ -1,13 +1,13 @@
 import type { Locator, Page } from "@playwright/test"
 
-import { I18N } from "../../src/integrations/use-intl/i18n.config"
-import { localizePathname } from "../../src/integrations/use-intl/i18n.paths"
-import { MARKETING_SECTION_IDS } from "../../src/data/navigation.constants"
-import { CONTACT_EMAIL } from "../../src/presentation/branding"
-import { ROUTES } from "../../src/routes"
-import { FOOTER_PHONE_WIDTHS } from "../data/viewports"
-import { expect, test } from "../fixtures/test"
-import { APP_NAVIGATION_WAIT_UNTIL, BasePage } from "../pages/base-page"
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
+import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+import { CONTACT_EMAIL } from "~/src/presentation/branding"
+import { ROUTES } from "~/src/routes"
+import { FOOTER_PHONE_WIDTHS } from "~/e2e/data/viewports"
+import { expect, test } from "~/e2e/fixtures/test"
+import { APP_NAVIGATION_WAIT_UNTIL, BasePage } from "~/e2e/pages/base-page"
 
 const PHONE_HEIGHT = 844
 const MINIMUM_TARGET = 24

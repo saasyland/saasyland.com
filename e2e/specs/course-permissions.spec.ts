@@ -1,13 +1,13 @@
 import type { APIRequestContext, Page } from "@playwright/test"
 
-import { ERROR_CODES } from "../../src/modules/_core/constants/errors"
-import { HTTP_STATUS } from "../../src/modules/_core/constants/api"
-import { ROUTES } from "../../src/routes"
-import { TEST_ACCOUNTS } from "../data/accounts"
-import { TEST_COURSE, TEST_LESSONS, TEST_MATERIALS } from "../data/courses"
-import { expect, test } from "../fixtures/auth"
-import { type ServerFunction, builtServerFunctions, callServerFunction } from "../fixtures/server-functions"
-import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
+import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { ROUTES } from "~/src/routes"
+import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
+import { TEST_COURSE, TEST_LESSONS, TEST_MATERIALS } from "~/e2e/data/courses"
+import { expect, test } from "~/e2e/fixtures/auth"
+import { type ServerFunction, builtServerFunctions, callServerFunction } from "~/e2e/fixtures/server-functions"
+import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
 const [, customer] = TEST_ACCOUNTS
 const [preview] = TEST_LESSONS

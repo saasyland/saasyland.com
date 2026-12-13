@@ -1,13 +1,13 @@
-import catalogue from "../../messages/en-US/feature-catalogue.json" with { type: "json" }
-import catalogueNavigation from "../../messages/en-US/navigation.catalogue.json" with { type: "json" }
-import contentNavigation from "../../messages/en-US/navigation.content.json" with { type: "json" }
-import features from "../../messages/en-US/pages.features.json" with { type: "json" }
-import section from "../../messages/en-US/pages.landing.features.json" with { type: "json" }
-import { FEATURE_CATALOGUE, FEATURE_GROUP, FEATURE_GROUP_ANCHOR_PREFIX } from "../../src/data/feature-catalogue"
-import { MARKETING_SECTION_IDS } from "../../src/data/navigation.constants"
-import { ROUTES } from "../../src/routes"
-import { expect, test } from "../fixtures/test"
-import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
+import catalogue from "~/messages/en-US/feature-catalogue.json" with { type: "json" }
+import catalogueNavigation from "~/messages/en-US/navigation.catalogue.json" with { type: "json" }
+import contentNavigation from "~/messages/en-US/navigation.content.json" with { type: "json" }
+import features from "~/messages/en-US/pages.features.json" with { type: "json" }
+import section from "~/messages/en-US/pages.landing.features.json" with { type: "json" }
+import { FEATURE_CATALOGUE, FEATURE_GROUP, FEATURE_GROUP_ANCHOR_PREFIX } from "~/src/data/feature-catalogue"
+import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+import { ROUTES } from "~/src/routes"
+import { expect, test } from "~/e2e/fixtures/test"
+import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
 const FEATURE_COUNT = FEATURE_CATALOGUE.flatMap(({ features: entries }) => entries).length
 

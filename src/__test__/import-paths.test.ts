@@ -1,0 +1,61 @@
+import { existsSync, globSync, readFileSync, statSync } from "node:fs"
+import { dirname, join, normalize } from "node:path"
+import { describe, expect, it } from "vite-plus/test"
+
+const RELATIVE_IMPORT_ROOTS = [
+  "vite.config.ts",
+  "cloudflare.config.ts",
+  "scripts/generate-routes.ts",
+  ...globSync("scripts/*-lint-plugin.ts"),
+]
+const SOURCE_FILES = globSync(["**/*.{ts,tsx,mts}"], {
+  exclude: ["node_modules/**", "remotion/**", ".cloudflare/**", ".source/**", "coverage/**", "src/routeTree.gen.ts"],
+}).filter((file) => statSync(file).isFile())
+const MODULE_SPECIFIER =
+  /^[ \t]*(?:(?:import|export)\b[^;'"]*?\bfrom\s+|import\s+|(?:vi\.(?:mock|doMock|unmock|importActual|importMock)\(\s*))["'](?<line>[^"']+)["']|\bawait\s+import\(\s*["'](?<awaited>[^"']+)["']/gmu
+const RELATIVE = /^\.{1,2}\//u
+const ALIAS = "~/"
+const MODULE_EXTENSIONS = ["", ".ts", ".tsx", "/index.ts", "/index.tsx"] as const
+
+const specifiersOf = (file: string): string[] =>
+  [...readFileSync(file, "utf8").matchAll(MODULE_SPECIFIER)].map(({ groups }) => groups?.["line"] ?? groups?.["awaited"] ?? "")
+
+const resolved = (file: string, specifier: string): string[] => {
+  const [path = ""] = specifier.split("?")
+  const base = specifier.startsWith(ALIAS) ? path.slice(ALIAS.length) : normalize(join(dirname(file), path))
+
+  return MODULE_EXTENSIONS.map((extension) => `${base}${extension}`).filter(
+    (candidate) => existsSync(candidate) && statSync(candidate).isFile(),
+  )
+}
+
+const importGraphOf = (roots: readonly string[]): Set<string> => {
+  const seen = new Set<string>()
+  const pending = [...roots]
+
+  for (let file = pending.pop(); file !== undefined; file = pending.pop()) {
+    if (!seen.has(file)) {
+      seen.add(file)
+      pending.push(
+        ...specifiersOf(file)
+          .filter((specifier) => RELATIVE.test(specifier) || specifier.startsWith(ALIAS))
+          .flatMap((specifier) => resolved(file, specifier).slice(0, 1)),
+      )
+    }
+  }
+
+  return seen
+}
+
+describe("import paths", () => {
+  it("import with ~/ everywhere except in the modules that vite.config.ts, cloudflare.config.ts and the scripts Node or oxlint run load", () => {
+    const relativeOnly = importGraphOf(RELATIVE_IMPORT_ROOTS)
+    const violations = SOURCE_FILES.filter((file) => !relativeOnly.has(file)).flatMap((file) =>
+      specifiersOf(file)
+        .filter((specifier) => RELATIVE.test(specifier) && resolved(file, specifier).length > 0)
+        .map((specifier) => `${file}: ${specifier}`),
+    )
+
+    expect(violations).toStrictEqual([])
+  })
+})

@@ -3,13 +3,13 @@ import { readdir } from "node:fs/promises"
 import type { APIRequestContext, APIResponse } from "@playwright/test"
 import * as zod from "zod"
 
-import { CLIENT_DIR } from "../../scripts/build-output"
+import { CLIENT_DIR } from "~/scripts/build-output"
 
-import { BUILD_FILES_DIRECTORY, BUILD_FILES_PATH_PREFIX } from "../../src/data/static-files"
-import { HTTPS_SECURITY_HEADERS, HTTP_STATUS, SECURITY_HEADERS } from "../../src/modules/_core/constants/api"
-import { ROUTES } from "../../src/routes"
-import { startHttpsProxy } from "../fixtures/https-proxy"
-import { expect, test } from "../fixtures/test"
+import { BUILD_FILES_DIRECTORY, BUILD_FILES_PATH_PREFIX } from "~/src/data/static-files"
+import { HTTPS_SECURITY_HEADERS, HTTP_STATUS, SECURITY_HEADERS } from "~/src/modules/_core/constants/api"
+import { ROUTES } from "~/src/routes"
+import { startHttpsProxy } from "~/e2e/fixtures/https-proxy"
+import { expect, test } from "~/e2e/fixtures/test"
 
 const CLIENT_ASSETS = `${CLIENT_DIR}/${BUILD_FILES_DIRECTORY}`
 const CONTENT_SECURITY_POLICY = "Content-Security-Policy"

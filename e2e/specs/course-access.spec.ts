@@ -1,10 +1,10 @@
-import { LICENSE_TEST_PRICES } from "../../src/modules/license/__test__/fixtures/polar-product"
-import { LICENSE_TIER } from "../../src/modules/license/license.constants"
-import { ROUTES } from "../../src/routes"
-import { TEST_ACCOUNTS } from "../data/accounts"
-import { TEST_COURSE, TEST_LESSONS } from "../data/courses"
-import { expect, test } from "../fixtures/auth"
-import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
+import { LICENSE_TEST_PRICES } from "~/src/modules/license/__test__/fixtures/polar-product"
+import { LICENSE_TIER } from "~/src/modules/license/license.constants"
+import { ROUTES } from "~/src/routes"
+import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
+import { TEST_COURSE, TEST_LESSONS } from "~/e2e/data/courses"
+import { expect, test } from "~/e2e/fixtures/auth"
+import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
 const [, customer] = TEST_ACCOUNTS
 const [, , paid] = TEST_LESSONS

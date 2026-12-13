@@ -3,10 +3,10 @@ import process from "node:process"
 import { setTimeout as sleep } from "node:timers/promises"
 import * as zod from "zod"
 
-import { VISUAL_BROWSER_VARIABLE, VISUAL_PROJECT } from "../e2e/data/visual.ts"
-import { SERVER_URL } from "../playwright.config.ts"
-import { PLAYWRIGHT_DISTRIBUTION, PLAYWRIGHT_IMAGE, playwrightImage } from "./playwright-image.ts"
-import { FAILURE_EXIT_CODE, runCommand, scriptArguments } from "./run-command.ts"
+import { VISUAL_BROWSER_VARIABLE, VISUAL_PROJECT } from "~/e2e/data/visual"
+import { SERVER_URL } from "~/playwright.config"
+import { PLAYWRIGHT_DISTRIBUTION, PLAYWRIGHT_IMAGE, playwrightImage } from "~/scripts/playwright-image"
+import { FAILURE_EXIT_CODE, runCommand, scriptArguments } from "~/scripts/run-command"
 
 const VISUAL_BROWSER = {
   PORT: 3000,

@@ -5,8 +5,8 @@ import { DRIZZLE_PROJECT } from "~/src/integrations/drizzle-orm/drizzle.config"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
-import { databaseId, localStateArguments } from "./cloudflare-config.ts"
-import { runCommand, scriptArguments } from "./run-command.ts"
+import { databaseId, localStateArguments } from "~/scripts/cloudflare-config"
+import { runCommand, scriptArguments } from "~/scripts/run-command"
 
 export const MIGRATIONS_COMMAND = {
   APPLY: "apply",

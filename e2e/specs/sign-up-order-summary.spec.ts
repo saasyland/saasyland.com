@@ -1,15 +1,15 @@
 import type { Page } from "@playwright/test"
 
-import { CURRENCY_FORMAT } from "../../src/modules/_core/constants/pricing"
-import { LICENSE_TIER } from "../../src/modules/license/license.constants"
-import { LICENSE_TEST_PRICES } from "../../src/modules/license/__test__/fixtures/polar-product"
-import { REFUND_TERMS } from "../../src/data/refunds"
-import { ROUTES } from "../../src/routes"
-import { expect, test } from "../fixtures/auth"
-import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
+import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
+import { LICENSE_TIER } from "~/src/modules/license/license.constants"
+import { LICENSE_TEST_PRICES } from "~/src/modules/license/__test__/fixtures/polar-product"
+import { REFUND_TERMS } from "~/src/data/refunds"
+import { ROUTES } from "~/src/routes"
+import { expect, test } from "~/e2e/fixtures/auth"
+import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
-import pricing from "../../messages/en-US/components.custom.pricing.json" with { type: "json" }
-import signUp from "../../messages/en-US/pages.auth.sign-up.json" with { type: "json" }
+import pricing from "~/messages/en-US/components.custom.pricing.json" with { type: "json" }
+import signUp from "~/messages/en-US/pages.auth.sign-up.json" with { type: "json" }
 
 const COMPLETE_PRICE = new Intl.NumberFormat("en-US", CURRENCY_FORMAT).format(LICENSE_TEST_PRICES[LICENSE_TIER.COMPLETE])
 

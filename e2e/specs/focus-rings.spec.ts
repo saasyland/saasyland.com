@@ -1,9 +1,9 @@
 import type { Locator, Page } from "@playwright/test"
 
-import { ROUTES } from "../../src/routes"
-import { TEST_ACCOUNTS } from "../data/accounts"
-import { expect, test } from "../fixtures/auth"
-import { BasePage } from "../pages"
+import { ROUTES } from "~/src/routes"
+import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
+import { expect, test } from "~/e2e/fixtures/auth"
+import { BasePage } from "~/e2e/pages"
 
 const [admin] = TEST_ACCOUNTS
 

@@ -1,19 +1,19 @@
 import type { Page } from "@playwright/test"
 
-import type { SupportedLocale } from "../../src/integrations/use-intl/i18n.config"
-import { localizePathname } from "../../src/integrations/use-intl/i18n.paths"
-import { HTTP_STATUS } from "../../src/modules/_core/constants/api"
-import { MARKETING_SECTION_IDS } from "../../src/data/navigation.constants"
-import { ROBOTS, buildTitle } from "../../src/lib/seo"
-import { ROUTES } from "../../src/routes"
-import enCommon from "../../messages/en-US/common.json" with { type: "json" }
-import enNotFound from "../../messages/en-US/errors.not-found.json" with { type: "json" }
-import plCommon from "../../messages/pl-PL/common.json" with { type: "json" }
-import plNotFound from "../../messages/pl-PL/errors.not-found.json" with { type: "json" }
-import { TEST_COURSE } from "../data/courses"
-import { COLOR_SCHEMES, accessibilityViolations } from "../fixtures/accessibility"
-import { expect, test } from "../fixtures/test"
-import { APP_NAVIGATION_WAIT_UNTIL, BasePage } from "../pages/base-page"
+import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+import { ROBOTS, buildTitle } from "~/src/lib/seo"
+import { ROUTES } from "~/src/routes"
+import enCommon from "~/messages/en-US/common.json" with { type: "json" }
+import enNotFound from "~/messages/en-US/errors.not-found.json" with { type: "json" }
+import plCommon from "~/messages/pl-PL/common.json" with { type: "json" }
+import plNotFound from "~/messages/pl-PL/errors.not-found.json" with { type: "json" }
+import { TEST_COURSE } from "~/e2e/data/courses"
+import { COLOR_SCHEMES, accessibilityViolations } from "~/e2e/fixtures/accessibility"
+import { expect, test } from "~/e2e/fixtures/test"
+import { APP_NAVIGATION_WAIT_UNTIL, BasePage } from "~/e2e/pages/base-page"
 
 const POLISH = "pl-PL"
 const MISSING = "this-page-does-not-exist"

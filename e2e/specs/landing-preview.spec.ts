@@ -1,12 +1,12 @@
-import pagesLandingMessages from "../../messages/pl-PL/pages.landing.json" with { type: "json" }
-import { TEST_ACCOUNTS } from "../data/accounts"
-import { expect, test } from "../fixtures/auth"
-import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
+import pagesLandingMessages from "~/messages/pl-PL/pages.landing.json" with { type: "json" }
+import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
+import { expect, test } from "~/e2e/fixtures/auth"
+import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
-import { localizePathname } from "../../src/integrations/use-intl/i18n.paths"
-import { CONTENT_SECURITY_POLICY, SECURITY_HEADERS, SELF_FRAMING } from "../../src/modules/_core/constants/api"
-import { LANDING_PREVIEW_MESSAGE } from "../../src/data/page-builder"
-import { ROUTES } from "../../src/routes"
+import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
+import { CONTENT_SECURITY_POLICY, SECURITY_HEADERS, SELF_FRAMING } from "~/src/modules/_core/constants/api"
+import { LANDING_PREVIEW_MESSAGE } from "~/src/data/page-builder"
+import { ROUTES } from "~/src/routes"
 
 const POLICY_HEADER = "content-security-policy"
 const FRAME_OPTIONS_HEADER = "x-frame-options"

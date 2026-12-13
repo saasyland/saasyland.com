@@ -1,13 +1,13 @@
-import { LOCAL_SERVER_ORIGIN } from "../../src/data/local-server"
-import { SESSION_EXPIRED_CODE } from "../../src/integrations/better-auth/auth.errors"
-import { ROLE_CODES } from "../../src/integrations/better-auth/auth.roles"
-import { SESSION_STALE_TIME_MS } from "../../src/modules/session/session.constants"
-import { ROUTES } from "../../src/routes"
-import { TEST_ACCOUNTS, TEST_PASSWORD, TWO_FACTOR_TEST_EMAILS } from "../data/accounts"
-import { completeTwoFactorThroughTheApi } from "../fixtures/two-factor"
-import { expect, test } from "../fixtures/auth"
-import { BasePage } from "../pages"
-import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
+import { LOCAL_SERVER_ORIGIN } from "~/src/data/local-server"
+import { SESSION_EXPIRED_CODE } from "~/src/integrations/better-auth/auth.errors"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { SESSION_STALE_TIME_MS } from "~/src/modules/session/session.constants"
+import { ROUTES } from "~/src/routes"
+import { TEST_ACCOUNTS, TEST_PASSWORD, TWO_FACTOR_TEST_EMAILS } from "~/e2e/data/accounts"
+import { completeTwoFactorThroughTheApi } from "~/e2e/fixtures/two-factor"
+import { expect, test } from "~/e2e/fixtures/auth"
+import { BasePage } from "~/e2e/pages"
+import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
 const LANDING_CPU_SLOWDOWN = 4
 

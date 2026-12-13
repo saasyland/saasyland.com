@@ -4,12 +4,12 @@ import { parseEnv } from "node:util"
 import { hashPassword } from "better-auth/crypto"
 import * as zod from "zod"
 
-import { AUTH_PROVIDER } from "../../src/integrations/better-auth/auth.constants"
-import { ROLE_CODES } from "../../src/integrations/better-auth/auth.roles"
-import { I18N } from "../../src/integrations/use-intl/i18n.config"
-import { TEST_ACCOUNTS, TEST_PASSWORD, TWO_FACTOR_TEST_EMAILS } from "./accounts"
-import { type TestSeed, literal } from "./seed"
-import { encryptedTestTwoFactor } from "./two-factor"
+import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { TEST_ACCOUNTS, TEST_PASSWORD, TWO_FACTOR_TEST_EMAILS } from "~/e2e/data/accounts"
+import { type TestSeed, literal } from "~/e2e/data/seed"
+import { encryptedTestTwoFactor } from "~/e2e/data/two-factor"
 
 interface TestAccount {
   readonly email: string

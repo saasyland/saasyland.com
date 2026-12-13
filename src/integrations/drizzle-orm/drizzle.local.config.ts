@@ -1,7 +1,7 @@
 import { defineConfig } from "drizzle-kit"
 import * as zod from "zod"
 
-import { DRIZZLE_PROJECT, LOCAL_DATABASE_FILE_VARIABLE } from "./drizzle.config.ts"
+import { DRIZZLE_PROJECT, LOCAL_DATABASE_FILE_VARIABLE } from "~/src/integrations/drizzle-orm/drizzle.config"
 
 export default defineConfig({
   ...DRIZZLE_PROJECT,

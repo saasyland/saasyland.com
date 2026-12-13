@@ -1,8 +1,8 @@
 import type { Locator, Page } from "@playwright/test"
 
-import { ROUTES } from "../../src/routes"
-import { expect, test } from "../fixtures/test"
-import type { BasePage } from "../pages/base-page"
+import { ROUTES } from "~/src/routes"
+import { expect, test } from "~/e2e/fixtures/test"
+import type { BasePage } from "~/e2e/pages/base-page"
 
 const SPLIT_WINDOWS = [
   { height: 900, width: 1440 },

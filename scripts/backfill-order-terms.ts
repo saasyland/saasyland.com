@@ -15,8 +15,8 @@ import { order } from "~/src/modules/order/order.schema"
 
 import { MILLISECONDS_PER_SECOND } from "~/src/lib/duration"
 
-import { D1_ENVIRONMENTS, executeD1, inline, sqlBuilder } from "./d1-execute.ts"
-import { scriptArguments } from "./run-command.ts"
+import { D1_ENVIRONMENTS, executeD1, inline, sqlBuilder } from "~/scripts/d1-execute"
+import { scriptArguments } from "~/scripts/run-command"
 
 const DEFAULT_RETRY_AFTER_SECONDS = 60
 const USAGE = "Usage: bun run orders:backfill:<local|preview|production>"

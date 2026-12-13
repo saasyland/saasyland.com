@@ -1,18 +1,18 @@
 import type { Route } from "@playwright/test"
 import * as zod from "zod"
 
-import { I18N } from "../../src/integrations/use-intl/i18n.config"
-import { BUILD_FILES_PATH_PREFIX } from "../../src/data/static-files"
-import { localizedUrl } from "../../src/lib/seo"
-import { APP_NAME, APP_URL } from "../../src/presentation/branding"
-import { ROUTES } from "../../src/routes"
-import licenceMessages from "../../messages/en-US/pages.legal.licence.json" with { type: "json" }
-import privacyMessages from "../../messages/en-US/pages.legal.privacy.json" with { type: "json" }
-import refundsMessages from "../../messages/en-US/pages.legal.refunds.json" with { type: "json" }
-import termsMessages from "../../messages/en-US/pages.legal.terms.json" with { type: "json" }
-import { breadcrumbTrails, nodesOf, structuredDataNodes } from "../fixtures/structured-data"
-import { expect, test } from "../fixtures/test"
-import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { BUILD_FILES_PATH_PREFIX } from "~/src/data/static-files"
+import { localizedUrl } from "~/src/lib/seo"
+import { APP_NAME, APP_URL } from "~/src/presentation/branding"
+import { ROUTES } from "~/src/routes"
+import licenceMessages from "~/messages/en-US/pages.legal.licence.json" with { type: "json" }
+import privacyMessages from "~/messages/en-US/pages.legal.privacy.json" with { type: "json" }
+import refundsMessages from "~/messages/en-US/pages.legal.refunds.json" with { type: "json" }
+import termsMessages from "~/messages/en-US/pages.legal.terms.json" with { type: "json" }
+import { breadcrumbTrails, nodesOf, structuredDataNodes } from "~/e2e/fixtures/structured-data"
+import { expect, test } from "~/e2e/fixtures/test"
+import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
 const TERMS_CHUNK = new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}_site\._marketing\.terms-[\w-]+\.js$`, "u")
 

@@ -1,15 +1,15 @@
 import type { Locator, Page, Request } from "@playwright/test"
 
-import authNavigation from "../../messages/en-US/navigation.auth.json" with { type: "json" }
-import { MILLISECONDS_PER_SECOND } from "../../src/lib/duration"
-import { ROUTES } from "../../src/routes"
-import { TEST_COURSE, TEST_LESSONS } from "../data/courses"
-import { TEST_VIDEO } from "../data/videos"
-import { expect, test } from "../fixtures/auth"
-import { builtServerFunction } from "../fixtures/server-functions"
-import { SIGN_UP_PASSWORD, signUpAndVerify } from "../fixtures/sign-up"
-import type { AuthPage, BasePage } from "../pages"
-import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
+import authNavigation from "~/messages/en-US/navigation.auth.json" with { type: "json" }
+import { MILLISECONDS_PER_SECOND } from "~/src/lib/duration"
+import { ROUTES } from "~/src/routes"
+import { TEST_COURSE, TEST_LESSONS } from "~/e2e/data/courses"
+import { TEST_VIDEO } from "~/e2e/data/videos"
+import { expect, test } from "~/e2e/fixtures/auth"
+import { builtServerFunction } from "~/e2e/fixtures/server-functions"
+import { SIGN_UP_PASSWORD, signUpAndVerify } from "~/e2e/fixtures/sign-up"
+import type { AuthPage, BasePage } from "~/e2e/pages"
+import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
 const [preview, account] = TEST_LESSONS
 const SERVER_FUNCTION_PATH = "/_serverFn/"

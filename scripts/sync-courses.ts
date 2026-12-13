@@ -11,7 +11,7 @@ import { LESSON_ATTACHMENT_KIND } from "~/src/modules/lesson-attachment/lesson-a
 import { lessonAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.schema"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 
-import { type D1Environment, executeD1, inline } from "./d1-execute.ts"
+import { type D1Environment, executeD1, inline } from "~/scripts/d1-execute"
 
 const SOURCE = ENVIRONMENT.PRODUCTION
 const TARGET = ENVIRONMENT.PREVIEW

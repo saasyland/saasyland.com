@@ -4,8 +4,8 @@ import { parseEnv } from "node:util"
 
 import * as zod from "zod"
 
-import { POLAR_SERVER } from "../../src/integrations/polar/polar.constants"
-import { LICENSE_TIER, type LicenseTier } from "../../src/modules/license/license.constants"
+import { POLAR_SERVER } from "~/src/integrations/polar/polar.constants"
+import { LICENSE_TIER, type LicenseTier } from "~/src/modules/license/license.constants"
 
 const ENV_FILE = new URL("../../.env.preview", import.meta.url)
 

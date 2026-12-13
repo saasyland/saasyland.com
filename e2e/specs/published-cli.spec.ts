@@ -4,12 +4,12 @@ import { type TestInfo, expect, test } from "@playwright/test"
 import { API_ENDPOINT } from "@saasyland/stack/api"
 import { CREDENTIALS_STORE, EXIT_CODE } from "@saasyland/stack/cli"
 
-import { CLI_COMMAND } from "../../src/data/cli"
-import { LICENSE_ACTIVATION_LIMITS, LICENSE_TIER } from "../../src/modules/license/license.constants"
-import { signUpBuyer } from "../fixtures/buyer"
-import { CLI_ACTIVATION, machineConnection, sendToApi } from "../fixtures/cli-api"
-import { buyLicense } from "../fixtures/license"
-import { CLI_ERROR, CLI_RESULT, type Machine, createMachine, runCli, storedCredentials } from "../journey/cli"
+import { CLI_COMMAND } from "~/src/data/cli"
+import { LICENSE_ACTIVATION_LIMITS, LICENSE_TIER } from "~/src/modules/license/license.constants"
+import { signUpBuyer } from "~/e2e/fixtures/buyer"
+import { CLI_ACTIVATION, machineConnection, sendToApi } from "~/e2e/fixtures/cli-api"
+import { buyLicense } from "~/e2e/fixtures/license"
+import { CLI_ERROR, CLI_RESULT, type Machine, createMachine, runCli, storedCredentials } from "~/e2e/journey/cli"
 
 const TIER = LICENSE_TIER.CORE
 const LIMIT = LICENSE_ACTIVATION_LIMITS[TIER]

@@ -1,5 +1,5 @@
-import { ROLE_CODES } from "../../src/integrations/better-auth/auth.roles"
-import { POLAR_DISPUTE_STATUS, POLAR_ORDER_STATUS } from "../../src/integrations/polar/polar.constants"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { POLAR_DISPUTE_STATUS, POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
 
 export const TEST_REVENUE_CUSTOMER_ID = "cus_test-revenue"
 

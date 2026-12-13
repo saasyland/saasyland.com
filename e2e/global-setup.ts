@@ -2,8 +2,8 @@ import { execFileSync } from "node:child_process"
 import { realpathSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 
-import { SERVER_PORT } from "../playwright.config.ts"
-import { LOCAL_SERVER } from "../src/data/local-server.ts"
+import { SERVER_PORT } from "~/playwright.config"
+import { LOCAL_SERVER } from "~/src/data/local-server"
 
 const WORKTREE = realpathSync(fileURLToPath(new URL("..", import.meta.url)))
 

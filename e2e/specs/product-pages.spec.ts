@@ -1,13 +1,13 @@
-import { localizePathname } from "../../src/integrations/use-intl/i18n.paths"
-import { CLI_INIT_COMMAND } from "../../src/data/cli"
-import { MARKETING_SECTION_IDS } from "../../src/data/navigation.constants"
-import { APP_GITHUB_URL } from "../../src/presentation/branding"
-import { ROUTES } from "../../src/routes"
-import navigation from "../../messages/en-US/navigation.license.json" with { type: "json" }
-import openSource from "../../messages/de-DE/pages.open-source.json" with { type: "json" }
-import pricingLicense from "../../messages/en-US/pages.landing.pricing.license.json" with { type: "json" }
-import tanstackStart from "../../messages/en-US/pages.tanstack-start.json" with { type: "json" }
-import { expect, test } from "../fixtures/test"
+import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
+import { CLI_INIT_COMMAND } from "~/src/data/cli"
+import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+import { APP_GITHUB_URL } from "~/src/presentation/branding"
+import { ROUTES } from "~/src/routes"
+import navigation from "~/messages/en-US/navigation.license.json" with { type: "json" }
+import openSource from "~/messages/de-DE/pages.open-source.json" with { type: "json" }
+import pricingLicense from "~/messages/en-US/pages.landing.pricing.license.json" with { type: "json" }
+import tanstackStart from "~/messages/en-US/pages.tanstack-start.json" with { type: "json" }
+import { expect, test } from "~/e2e/fixtures/test"
 
 const STRUCTURED_DATA = 'script[type="application/ld+json"]'
 

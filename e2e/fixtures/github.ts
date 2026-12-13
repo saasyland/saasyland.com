@@ -1,8 +1,8 @@
 import type { Page } from "@playwright/test"
 
-import { GITHUB_AUTHORIZE_TEST_PATH } from "../data/auth.worker"
-import { type GitHubIdentity, githubTestCode } from "../data/github"
-import { serveAuthorization } from "./oauth"
+import { GITHUB_AUTHORIZE_TEST_PATH } from "~/e2e/data/auth.worker"
+import { type GitHubIdentity, githubTestCode } from "~/e2e/data/github"
+import { serveAuthorization } from "~/e2e/fixtures/oauth"
 
 const AUTHORIZE_URL = "https://github.com/login/oauth/authorize**"
 

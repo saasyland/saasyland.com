@@ -1,11 +1,11 @@
 import type { Locator, Page } from "@playwright/test"
 
-import { TEST_ACCOUNTS, TEST_PASSWORD } from "../data/accounts"
-import { TEST_COURSE, TEST_LESSONS } from "../data/courses"
-import { expect, test } from "../fixtures/auth"
-import { SERVER_FUNCTION_PATH, builtServerFunction } from "../fixtures/server-functions"
-import type { AuthPage } from "../pages"
-import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
+import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
+import { TEST_COURSE, TEST_LESSONS } from "~/e2e/data/courses"
+import { expect, test } from "~/e2e/fixtures/auth"
+import { SERVER_FUNCTION_PATH, builtServerFunction } from "~/e2e/fixtures/server-functions"
+import type { AuthPage } from "~/e2e/pages"
+import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
 const [admin, customer] = TEST_ACCOUNTS
 const [preview, account, paid] = TEST_LESSONS

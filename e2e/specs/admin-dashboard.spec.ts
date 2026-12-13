@@ -2,36 +2,36 @@ import { setTimeout as delay } from "node:timers/promises"
 
 import type { Locator, Page } from "@playwright/test"
 
-import { BUILD_FILES_PATH_PREFIX } from "../../src/data/static-files"
-import { ROLE_CODES } from "../../src/integrations/better-auth/auth.roles"
-import { HTTP_STATUS } from "../../src/modules/_core/constants/api"
-import { ROUTES } from "../../src/routes"
+import { BUILD_FILES_PATH_PREFIX } from "~/src/data/static-files"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { ROUTES } from "~/src/routes"
 import {
   LICENSE_STATUS,
   LICENSE_STATUSES,
   LICENSE_TIERS,
   type LicenseStatus,
   type LicenseTier,
-} from "../../src/modules/license/license.constants"
-import { TEST_ACCOUNTS } from "../data/accounts"
-import { TEST_LICENSES, TEST_MACHINES_LICENSE, TEST_TIER_LICENSES } from "../data/licenses"
-import { TEST_REVENUE } from "../data/payments"
-import { expect, test } from "../fixtures/auth"
-import { filterByOption, gridOf, hideColumn, removeFilter, resetLayout, sortBy } from "../fixtures/data-grid"
-import { AuthPage } from "../pages"
-import { APP_NAVIGATION_WAIT_UNTIL, BasePage } from "../pages/base-page"
-import pricingMessages from "../../messages/en-US/components.custom.pricing.json" with { type: "json" }
-import authDashboardMessages from "../../messages/en-US/dashboard.auth.json" with { type: "json" }
-import coursesDashboardMessages from "../../messages/en-US/dashboard.courses.json" with { type: "json" }
-import licenseDashboardMessages from "../../messages/en-US/dashboard.license.json" with { type: "json" }
-import paymentsDashboardMessages from "../../messages/en-US/dashboard.payments.json" with { type: "json" }
-import notFoundMessages from "../../messages/en-US/errors.not-found.json" with { type: "json" }
-import pagesAdminDashboardMessages from "../../messages/en-US/pages.admin.dashboard.json" with { type: "json" }
-import pagesAdminMessages from "../../messages/en-US/pages.admin.json" with { type: "json" }
-import pagesAdminSidebarMessages from "../../messages/en-US/pages.admin.sidebar.json" with { type: "json" }
-import navigationPaymentsMessages from "../../messages/en-US/navigation.payments.json" with { type: "json" }
-import navigationProductsMessages from "../../messages/en-US/navigation.products.json" with { type: "json" }
-import sidebarMessages from "../../messages/en-US/components.shadcn.sidebar.json" with { type: "json" }
+} from "~/src/modules/license/license.constants"
+import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
+import { TEST_LICENSES, TEST_MACHINES_LICENSE, TEST_TIER_LICENSES } from "~/e2e/data/licenses"
+import { TEST_REVENUE } from "~/e2e/data/payments"
+import { expect, test } from "~/e2e/fixtures/auth"
+import { filterByOption, gridOf, hideColumn, removeFilter, resetLayout, sortBy } from "~/e2e/fixtures/data-grid"
+import { AuthPage } from "~/e2e/pages"
+import { APP_NAVIGATION_WAIT_UNTIL, BasePage } from "~/e2e/pages/base-page"
+import pricingMessages from "~/messages/en-US/components.custom.pricing.json" with { type: "json" }
+import authDashboardMessages from "~/messages/en-US/dashboard.auth.json" with { type: "json" }
+import coursesDashboardMessages from "~/messages/en-US/dashboard.courses.json" with { type: "json" }
+import licenseDashboardMessages from "~/messages/en-US/dashboard.license.json" with { type: "json" }
+import paymentsDashboardMessages from "~/messages/en-US/dashboard.payments.json" with { type: "json" }
+import notFoundMessages from "~/messages/en-US/errors.not-found.json" with { type: "json" }
+import pagesAdminDashboardMessages from "~/messages/en-US/pages.admin.dashboard.json" with { type: "json" }
+import pagesAdminMessages from "~/messages/en-US/pages.admin.json" with { type: "json" }
+import pagesAdminSidebarMessages from "~/messages/en-US/pages.admin.sidebar.json" with { type: "json" }
+import navigationPaymentsMessages from "~/messages/en-US/navigation.payments.json" with { type: "json" }
+import navigationProductsMessages from "~/messages/en-US/navigation.products.json" with { type: "json" }
+import sidebarMessages from "~/messages/en-US/components.shadcn.sidebar.json" with { type: "json" }
 
 const [admin, customer] = TEST_ACCOUNTS
 

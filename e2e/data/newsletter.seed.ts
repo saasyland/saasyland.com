@@ -1,7 +1,7 @@
-import { MILLISECONDS_PER_DAY } from "../../src/lib/duration"
-import { NEWSLETTER_STATUS } from "../../src/modules/newsletter-subscriber/newsletter-subscriber.constants"
-import { TEST_NEWSLETTER_READERS } from "./newsletter"
-import { type TestSeed, literal } from "./seed"
+import { MILLISECONDS_PER_DAY } from "~/src/lib/duration"
+import { NEWSLETTER_STATUS } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
+import { TEST_NEWSLETTER_READERS } from "~/e2e/data/newsletter"
+import { type TestSeed, literal } from "~/e2e/data/seed"
 
 export const newsletterSeed = (): Promise<TestSeed> => {
   const signedUp = Date.now() - MILLISECONDS_PER_DAY

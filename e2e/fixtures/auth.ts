@@ -1,7 +1,7 @@
 import type { BrowserContext } from "@playwright/test"
 
-import { AuthPage } from "../pages"
-import { test as base } from "./test"
+import { AuthPage } from "~/e2e/pages"
+import { test as base } from "~/e2e/fixtures/test"
 
 const COOKIE_CACHE = /\.session_data$/u
 
@@ -15,4 +15,4 @@ export const test = base.extend<{ authPage: AuthPage }>({
   },
 })
 
-export { expect } from "./test"
+export { expect } from "~/e2e/fixtures/test"

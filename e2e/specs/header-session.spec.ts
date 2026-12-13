@@ -1,18 +1,18 @@
 import type { Locator, Page } from "@playwright/test"
 
-import navigationMessages from "../../messages/en-US/components.custom.navigation.json" with { type: "json" }
-import authNavigation from "../../messages/en-US/navigation.auth.json" with { type: "json" }
-import polishNavigationMessages from "../../messages/pl-PL/components.custom.navigation.json" with { type: "json" }
-import polishAuthNavigation from "../../messages/pl-PL/navigation.auth.json" with { type: "json" }
-import signInPage from "../../messages/en-US/pages.auth.sign-in.json" with { type: "json" }
-import { LOCAL_SERVER_ORIGIN } from "../../src/data/local-server"
-import { LAST_LOGIN_METHOD_COOKIE } from "../../src/integrations/better-auth/auth.constants"
-import { SESSION_ATTRIBUTE, SESSION_COOKIE_NAMES } from "../../src/modules/session/session.rewrite"
-import { ROUTES } from "../../src/routes"
-import { TEST_ACCOUNTS, TEST_PASSWORD, TWO_FACTOR_TEST_EMAILS } from "../data/accounts"
-import { expect, test } from "../fixtures/auth"
-import { completeTwoFactorThroughTheApi } from "../fixtures/two-factor"
-import { APP_NAVIGATION_WAIT_UNTIL, type BasePage, turnOnDataSaver } from "../pages/base-page"
+import navigationMessages from "~/messages/en-US/components.custom.navigation.json" with { type: "json" }
+import authNavigation from "~/messages/en-US/navigation.auth.json" with { type: "json" }
+import polishNavigationMessages from "~/messages/pl-PL/components.custom.navigation.json" with { type: "json" }
+import polishAuthNavigation from "~/messages/pl-PL/navigation.auth.json" with { type: "json" }
+import signInPage from "~/messages/en-US/pages.auth.sign-in.json" with { type: "json" }
+import { LOCAL_SERVER_ORIGIN } from "~/src/data/local-server"
+import { LAST_LOGIN_METHOD_COOKIE } from "~/src/integrations/better-auth/auth.constants"
+import { SESSION_ATTRIBUTE, SESSION_COOKIE_NAMES } from "~/src/modules/session/session.rewrite"
+import { ROUTES } from "~/src/routes"
+import { TEST_ACCOUNTS, TEST_PASSWORD, TWO_FACTOR_TEST_EMAILS } from "~/e2e/data/accounts"
+import { expect, test } from "~/e2e/fixtures/auth"
+import { completeTwoFactorThroughTheApi } from "~/e2e/fixtures/two-factor"
+import { APP_NAVIGATION_WAIT_UNTIL, type BasePage, turnOnDataSaver } from "~/e2e/pages/base-page"
 
 const [admin, customer] = TEST_ACCOUNTS
 const [SESSION_COOKIE] = SESSION_COOKIE_NAMES

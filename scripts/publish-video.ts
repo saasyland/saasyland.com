@@ -16,10 +16,10 @@ import { videoZodSchemas } from "~/src/modules/video/video.zod"
 import { MILLISECONDS_PER_MINUTE } from "~/src/lib/duration"
 import { BYTES_PER_MEGABYTE } from "~/src/lib/file-size"
 
-import { bucketName } from "./cloudflare-config.ts"
-import { executeD1, inline, sqlBuilder } from "./d1-execute.ts"
-import { scriptArguments } from "./run-command.ts"
-import { encodeRecording, removeVideoFiles, uploadVideoFiles } from "./video-pipeline.ts"
+import { bucketName } from "~/scripts/cloudflare-config"
+import { executeD1, inline, sqlBuilder } from "~/scripts/d1-execute"
+import { scriptArguments } from "~/scripts/run-command"
+import { encodeRecording, removeVideoFiles, uploadVideoFiles } from "~/scripts/video-pipeline"
 
 const LOCALE_SEPARATOR = "="
 const SEPARATOR_LENGTH = LOCALE_SEPARATOR.length

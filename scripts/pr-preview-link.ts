@@ -4,7 +4,7 @@ import * as zod from "zod"
 
 import { PREVIEW_ALIAS_HOST_PATTERN } from "~/src/modules/_core/constants/api"
 
-import { scriptArguments } from "./run-command.ts"
+import { scriptArguments } from "~/scripts/run-command"
 
 export const PREVIEW_LINK_START = "<!-- saasyland:preview -->"
 export const PREVIEW_LINK_END = "<!-- /saasyland:preview -->"

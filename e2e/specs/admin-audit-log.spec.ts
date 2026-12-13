@@ -1,14 +1,14 @@
 import type { Page, Request } from "@playwright/test"
 import * as zod from "zod"
 
-import { LOCAL_SERVER_ORIGIN } from "../../src/data/local-server"
-import { ROLE_CODES } from "../../src/integrations/better-auth/auth.roles"
-import { ERROR_CODES } from "../../src/modules/_core/constants/errors"
-import { TEST_ACCOUNTS, TEST_PASSWORD } from "../data/accounts"
-import { expect, test } from "../fixtures/auth"
-import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
-import gridMessages from "../../messages/en-US/components.custom.data-grid.json" with { type: "json" }
-import auditLogMessages from "../../messages/en-US/pages.admin.users.audit-log.json" with { type: "json" }
+import { LOCAL_SERVER_ORIGIN } from "~/src/data/local-server"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
+import { expect, test } from "~/e2e/fixtures/auth"
+import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
+import gridMessages from "~/messages/en-US/components.custom.data-grid.json" with { type: "json" }
+import auditLogMessages from "~/messages/en-US/pages.admin.users.audit-log.json" with { type: "json" }
 
 const [admin, customer] = TEST_ACCOUNTS
 const { actions, table } = auditLogMessages

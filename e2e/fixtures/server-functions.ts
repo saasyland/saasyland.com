@@ -4,9 +4,9 @@ import { join } from "node:path"
 import type { APIRequestContext } from "@playwright/test"
 import * as zod from "zod"
 
-import { SERVER_DIR } from "../../scripts/build-output"
-import { BUILD_FILES_DIRECTORY } from "../../src/data/static-files"
-import { ownAddress } from "./address"
+import { SERVER_DIR } from "~/scripts/build-output"
+import { BUILD_FILES_DIRECTORY } from "~/src/data/static-files"
+import { ownAddress } from "~/e2e/fixtures/address"
 
 const SERVER_BUILD = join(SERVER_DIR, BUILD_FILES_DIRECTORY)
 export const SERVER_FUNCTION_PATH = "/_serverFn/"

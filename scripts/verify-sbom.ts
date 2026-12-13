@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs"
 import process from "node:process"
 import * as zod from "zod"
 
-import { readManifest } from "./dependencies.ts"
-import { FAILURE_EXIT_CODE, scriptArguments } from "./run-command.ts"
+import { readManifest } from "~/scripts/dependencies"
+import { FAILURE_EXIT_CODE, scriptArguments } from "~/scripts/run-command"
 
 export const SBOM_FILE = "sbom.cdx.json"
 

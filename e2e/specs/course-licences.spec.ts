@@ -1,16 +1,16 @@
 import type { Page } from "@playwright/test"
 
-import { LICENSE_TEST_PRICES } from "../../src/modules/license/__test__/fixtures/polar-product"
-import { HTTP_STATUS } from "../../src/modules/_core/constants/api"
-import { LESSON_ACCESS } from "../../src/modules/lesson/lesson.constants"
-import { LICENSE_TIER } from "../../src/modules/license/license.constants"
-import { ROUTES } from "../../src/routes"
-import { TEST_COURSE, TEST_LESSONS, TEST_MATERIALS } from "../data/courses"
-import { expect, test } from "../fixtures/auth"
-import { buyLicense } from "../fixtures/license"
-import { signUpAndVerify } from "../fixtures/sign-up"
-import type { BasePage } from "../pages"
-import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
+import { LICENSE_TEST_PRICES } from "~/src/modules/license/__test__/fixtures/polar-product"
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { LESSON_ACCESS } from "~/src/modules/lesson/lesson.constants"
+import { LICENSE_TIER } from "~/src/modules/license/license.constants"
+import { ROUTES } from "~/src/routes"
+import { TEST_COURSE, TEST_LESSONS, TEST_MATERIALS } from "~/e2e/data/courses"
+import { expect, test } from "~/e2e/fixtures/auth"
+import { buyLicense } from "~/e2e/fixtures/license"
+import { signUpAndVerify } from "~/e2e/fixtures/sign-up"
+import type { BasePage } from "~/e2e/pages"
+import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
 const [, , paid] = TEST_LESSONS
 const [, , checklist] = TEST_MATERIALS

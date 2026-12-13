@@ -1,20 +1,20 @@
 import type { APIRequestContext, Page } from "@playwright/test"
 
-import { LAST_LOGIN_METHOD_COOKIE, LOGIN_METHOD } from "../../src/integrations/better-auth/auth.constants"
-import { ROLE_CODES } from "../../src/integrations/better-auth/auth.roles"
-import { RECIPIENT_EMAILS_PER_HOUR } from "../../src/modules/rate-limit/rate-limit.constants"
-import { RESEND_COOLDOWN_SECONDS } from "../../src/modules/verification/verification.constants"
-import { APP_SLUG } from "../../src/presentation/branding"
-import { ROUTES } from "../../src/routes"
-import { TEST_ACCOUNTS } from "../data/accounts"
-import { expect, test } from "../fixtures/auth"
-import { expectResetPasswordEmail, expectVerificationEmail } from "../fixtures/emails"
-import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
+import { LAST_LOGIN_METHOD_COOKIE, LOGIN_METHOD } from "~/src/integrations/better-auth/auth.constants"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { RECIPIENT_EMAILS_PER_HOUR } from "~/src/modules/rate-limit/rate-limit.constants"
+import { RESEND_COOLDOWN_SECONDS } from "~/src/modules/verification/verification.constants"
+import { APP_SLUG } from "~/src/presentation/branding"
+import { ROUTES } from "~/src/routes"
+import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
+import { expect, test } from "~/e2e/fixtures/auth"
+import { expectResetPasswordEmail, expectVerificationEmail } from "~/e2e/fixtures/emails"
+import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
-import navigationMessages from "../../messages/en-US/components.custom.navigation.json" with { type: "json" }
-import navigationAuthMessages from "../../messages/en-US/navigation.auth.json" with { type: "json" }
-import polishNavigationMessages from "../../messages/pl-PL/components.custom.navigation.json" with { type: "json" }
-import polishNavigationAuthMessages from "../../messages/pl-PL/navigation.auth.json" with { type: "json" }
+import navigationMessages from "~/messages/en-US/components.custom.navigation.json" with { type: "json" }
+import navigationAuthMessages from "~/messages/en-US/navigation.auth.json" with { type: "json" }
+import polishNavigationMessages from "~/messages/pl-PL/components.custom.navigation.json" with { type: "json" }
+import polishNavigationAuthMessages from "~/messages/pl-PL/navigation.auth.json" with { type: "json" }
 
 const [, customer] = TEST_ACCOUNTS
 const PASSWORD = "StrongPassword123!"

@@ -1,10 +1,10 @@
 import type { Locator, Page } from "@playwright/test"
 
-import germanProof from "../../messages/de-DE/pages.landing.proof.json" with { type: "json" }
-import englishProof from "../../messages/en-US/pages.landing.proof.json" with { type: "json" }
-import polishProof from "../../messages/pl-PL/pages.landing.proof.json" with { type: "json" }
-import type { VisualLocale } from "../data/visual"
-import { sectionWith } from "./visual"
+import germanProof from "~/messages/de-DE/pages.landing.proof.json" with { type: "json" }
+import englishProof from "~/messages/en-US/pages.landing.proof.json" with { type: "json" }
+import polishProof from "~/messages/pl-PL/pages.landing.proof.json" with { type: "json" }
+import type { VisualLocale } from "~/e2e/data/visual"
+import { sectionWith } from "~/e2e/fixtures/visual"
 
 const PROOF = { "de-DE": germanProof, "en-US": englishProof, "pl-PL": polishProof } as const satisfies Record<VisualLocale, typeof englishProof>
 

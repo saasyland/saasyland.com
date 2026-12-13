@@ -1,19 +1,19 @@
 import type { Page } from "@playwright/test"
 
-import gridLabels from "../../messages/en-US/components.custom.data-grid.json" with { type: "json" }
-import labels from "../../messages/en-US/pages.admin.json" with { type: "json" }
-import { DATA_GRID_MIN_SCROLL_WIDTH } from "../../src/data/data-grid"
-import { MARKETING_SECTION_IDS } from "../../src/data/navigation.constants"
-import { I18N } from "../../src/integrations/use-intl/i18n.config"
-import { ROUTES } from "../../src/routes"
-import { TEST_ACCOUNTS, TEST_PASSWORD } from "../data/accounts"
-import { TEST_COURSE, TEST_LESSONS } from "../data/courses"
-import { TEST_MACHINES_LICENSE } from "../data/licenses"
-import { PHONE_VIEWPORT, TEXT_LAYOUT_VIEWPORTS } from "../data/viewports"
-import { expect, test } from "../fixtures/auth"
-import { textLayoutProblems } from "../fixtures/text-layout"
-import type { AuthPage } from "../pages"
-import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
+import gridLabels from "~/messages/en-US/components.custom.data-grid.json" with { type: "json" }
+import labels from "~/messages/en-US/pages.admin.json" with { type: "json" }
+import { DATA_GRID_MIN_SCROLL_WIDTH } from "~/src/data/data-grid"
+import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { ROUTES } from "~/src/routes"
+import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
+import { TEST_COURSE, TEST_LESSONS } from "~/e2e/data/courses"
+import { TEST_MACHINES_LICENSE } from "~/e2e/data/licenses"
+import { PHONE_VIEWPORT, TEXT_LAYOUT_VIEWPORTS } from "~/e2e/data/viewports"
+import { expect, test } from "~/e2e/fixtures/auth"
+import { textLayoutProblems } from "~/e2e/fixtures/text-layout"
+import type { AuthPage } from "~/e2e/pages"
+import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
 const [admin] = TEST_ACCOUNTS
 

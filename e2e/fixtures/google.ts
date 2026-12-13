@@ -1,15 +1,15 @@
 import type { Page } from "@playwright/test"
 
-import { AUTH_PROVIDER } from "../../src/integrations/better-auth/auth.constants"
-import { OAUTH_CLIENTS } from "../../src/data/auth"
+import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
+import { OAUTH_CLIENTS } from "~/src/data/auth"
 import {
   GOOGLE_AUTHORIZE_PATH,
   GOOGLE_AUTHORIZE_TEST_PATH,
   GOOGLE_IDENTITY_PARAM,
   type GoogleIdentity,
   googleTestIdentityParam,
-} from "../data/google"
-import { serveAuthorization } from "./oauth"
+} from "~/e2e/data/google"
+import { serveAuthorization } from "~/e2e/fixtures/oauth"
 
 const AUTHORIZE_URL = `${OAUTH_CLIENTS[AUTH_PROVIDER.GOOGLE].authorizeOrigin}${GOOGLE_AUTHORIZE_PATH}**`
 

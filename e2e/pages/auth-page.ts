@@ -1,8 +1,8 @@
 import { type Locator, expect } from "@playwright/test"
 
-import { TEST_PASSWORD, TEST_TWO_FACTOR_SECRET, TWO_FACTOR_TEST_EMAILS } from "../data/accounts"
-import { totpCode } from "../fixtures/totp"
-import { BasePage } from "./base-page"
+import { TEST_PASSWORD, TEST_TWO_FACTOR_SECRET, TWO_FACTOR_TEST_EMAILS } from "~/e2e/data/accounts"
+import { totpCode } from "~/e2e/fixtures/totp"
+import { BasePage } from "~/e2e/pages/base-page"
 
 export class AuthPage extends BasePage {
   async signIn(email: string): Promise<void> {

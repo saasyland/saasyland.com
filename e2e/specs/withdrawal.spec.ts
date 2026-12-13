@@ -1,26 +1,26 @@
 import type { APIRequestContext, Locator, Page } from "@playwright/test"
 import * as zod from "zod"
 
-import { TEST_ACCOUNTS } from "../data/accounts"
-import { TEST_COURSE, TEST_LESSONS } from "../data/courses"
-import { COLOR_SCHEMES, accessibilityViolations } from "../fixtures/accessibility"
-import { expect, test } from "../fixtures/auth"
-import { expectVerificationEmail, getSentEmails, latestEmail } from "../fixtures/emails"
-import { buyLicense } from "../fixtures/license"
-import { builtServerFunction } from "../fixtures/server-functions"
-import { expectPurchaseConfirmation, expectWithdrawalAcknowledgement, expectWithdrawalNotification } from "../fixtures/license-emails"
-import type { AuthPage } from "../pages"
-import type { BasePage } from "../pages/base-page"
-import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
+import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
+import { TEST_COURSE, TEST_LESSONS } from "~/e2e/data/courses"
+import { COLOR_SCHEMES, accessibilityViolations } from "~/e2e/fixtures/accessibility"
+import { expect, test } from "~/e2e/fixtures/auth"
+import { expectVerificationEmail, getSentEmails, latestEmail } from "~/e2e/fixtures/emails"
+import { buyLicense } from "~/e2e/fixtures/license"
+import { builtServerFunction } from "~/e2e/fixtures/server-functions"
+import { expectPurchaseConfirmation, expectWithdrawalAcknowledgement, expectWithdrawalNotification } from "~/e2e/fixtures/license-emails"
+import type { AuthPage } from "~/e2e/pages"
+import type { BasePage } from "~/e2e/pages/base-page"
+import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
-import { I18N } from "../../src/integrations/use-intl/i18n.config"
-import { LICENSE_TIER } from "../../src/modules/license/license.constants"
-import { CONTACT_EMAIL } from "../../src/presentation/branding"
-import { ROUTES } from "../../src/routes"
-import { WITHDRAWAL_EMAIL_PURPOSE } from "../../src/modules/withdrawal/withdrawal.constants"
-import notificationMessages from "../../messages/en-US/emails.withdrawal-notification-email.json" with { type: "json" }
-import polishAcknowledgementMessages from "../../messages/pl-PL/emails.withdrawal-acknowledgement-email.json" with { type: "json" }
-import polishWithdrawalMessages from "../../messages/pl-PL/pages.withdrawal.json" with { type: "json" }
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { LICENSE_TIER } from "~/src/modules/license/license.constants"
+import { CONTACT_EMAIL } from "~/src/presentation/branding"
+import { ROUTES } from "~/src/routes"
+import { WITHDRAWAL_EMAIL_PURPOSE } from "~/src/modules/withdrawal/withdrawal.constants"
+import notificationMessages from "~/messages/en-US/emails.withdrawal-notification-email.json" with { type: "json" }
+import polishAcknowledgementMessages from "~/messages/pl-PL/emails.withdrawal-acknowledgement-email.json" with { type: "json" }
+import polishWithdrawalMessages from "~/messages/pl-PL/pages.withdrawal.json" with { type: "json" }
 
 const [admin] = TEST_ACCOUNTS
 const BUYER_NAME = "Withdrawing Buyer"

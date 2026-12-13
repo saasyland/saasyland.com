@@ -10,7 +10,7 @@ import { strictPasswordSchema } from "~/src/integrations/better-auth/auth.zod"
 import { account } from "~/src/modules/account/account.schema"
 import { user } from "~/src/modules/user/user.schema"
 
-import { LOCAL_ADMIN } from "./local-admin.ts"
+import { LOCAL_ADMIN } from "~/scripts/local-admin"
 import { APP_NAME } from "~/src/presentation/branding"
 
 export const seedLocalAdmin = async (): Promise<string> => {

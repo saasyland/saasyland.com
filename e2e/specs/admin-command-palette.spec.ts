@@ -1,14 +1,14 @@
 import type { Page } from "@playwright/test"
 
-import { TEST_ACCOUNTS } from "../data/accounts"
-import { TEST_BUYER_ORDERS, TEST_ORDER_BUYER } from "../data/payments"
-import { expect, test } from "../fixtures/auth"
-import { AuthPage } from "../pages"
-import { BasePage } from "../pages/base-page"
-import authNavigation from "../../messages/en-US/navigation.auth.json" with { type: "json" }
-import coursesNavigation from "../../messages/en-US/navigation.courses.json" with { type: "json" }
-import paymentsNavigation from "../../messages/en-US/navigation.payments.json" with { type: "json" }
-import labels from "../../messages/en-US/pages.admin.json" with { type: "json" }
+import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
+import { TEST_BUYER_ORDERS, TEST_ORDER_BUYER } from "~/e2e/data/payments"
+import { expect, test } from "~/e2e/fixtures/auth"
+import { AuthPage } from "~/e2e/pages"
+import { BasePage } from "~/e2e/pages/base-page"
+import authNavigation from "~/messages/en-US/navigation.auth.json" with { type: "json" }
+import coursesNavigation from "~/messages/en-US/navigation.courses.json" with { type: "json" }
+import paymentsNavigation from "~/messages/en-US/navigation.payments.json" with { type: "json" }
+import labels from "~/messages/en-US/pages.admin.json" with { type: "json" }
 
 const [admin] = TEST_ACCOUNTS
 const [paidOrder] = TEST_BUYER_ORDERS

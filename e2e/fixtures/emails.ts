@@ -3,13 +3,13 @@ import { readFileSync } from "node:fs"
 import type { APIRequestContext } from "@playwright/test"
 import * as zod from "zod"
 
-import { I18N, type SupportedLocale } from "../../src/integrations/use-intl/i18n.config"
+import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
-import { ACCOUNT_EMAIL_PURPOSE } from "../../src/modules/account/account.constants"
-import { USER_EMAIL_PURPOSE } from "../../src/modules/user/user.constants"
-import { VERIFICATION_EMAIL_PURPOSE } from "../../src/modules/verification/verification.constants"
-import { APP_NAME } from "../../src/presentation/branding"
-import { expect } from "./test"
+import { ACCOUNT_EMAIL_PURPOSE } from "~/src/modules/account/account.constants"
+import { USER_EMAIL_PURPOSE } from "~/src/modules/user/user.constants"
+import { VERIFICATION_EMAIL_PURPOSE } from "~/src/modules/verification/verification.constants"
+import { APP_NAME } from "~/src/presentation/branding"
+import { expect } from "~/e2e/fixtures/test"
 
 const sentEmailsSchema = zod.array(
   zod.object({

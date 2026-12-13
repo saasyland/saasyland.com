@@ -1,13 +1,13 @@
 import type { Locator, Page } from "@playwright/test"
 
-import coursesMessages from "../../messages/en-US/pages.admin.courses.json" with { type: "json" }
-import { ROUTES } from "../../src/routes"
-import { TEST_ACCOUNTS } from "../data/accounts"
-import type { AuthPage, BasePage } from "../pages"
-import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
-import { chooseRowAction, gridMessages, gridOf, showLargestPage } from "./data-grid"
-import { SERVER_FUNCTION_PATH, builtServerFunction } from "./server-functions"
-import { expect } from "./test"
+import coursesMessages from "~/messages/en-US/pages.admin.courses.json" with { type: "json" }
+import { ROUTES } from "~/src/routes"
+import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
+import type { AuthPage, BasePage } from "~/e2e/pages"
+import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
+import { chooseRowAction, gridMessages, gridOf, showLargestPage } from "~/e2e/fixtures/data-grid"
+import { SERVER_FUNCTION_PATH, builtServerFunction } from "~/e2e/fixtures/server-functions"
+import { expect } from "~/e2e/fixtures/test"
 
 const [admin] = TEST_ACCOUNTS
 

@@ -13,7 +13,7 @@ import {
 
 import { MILLISECONDS_PER_DAY } from "~/src/lib/duration"
 
-import { FAILURE_EXIT_CODE, runCommand } from "./run-command.ts"
+import { FAILURE_EXIT_CODE, runCommand } from "~/scripts/run-command"
 
 export const AUDIT_ARGUMENTS: readonly string[] = ["audit", "--production", "--json"]
 

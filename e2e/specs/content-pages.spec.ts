@@ -1,12 +1,12 @@
 import type { Locator, Page } from "@playwright/test"
 
-import { NEWSLETTER_TOKEN_LENGTH } from "../../src/modules/newsletter-subscriber/newsletter-subscriber.constants"
-import { ROUTES } from "../../src/routes"
-import common from "../../messages/en-US/common.json" with { type: "json" }
-import confirm from "../../messages/en-US/pages.newsletter.confirm.json" with { type: "json" }
-import landing from "../../messages/en-US/pages.landing.json" with { type: "json" }
-import { expect, test } from "../fixtures/test"
-import { APP_NAVIGATION_WAIT_UNTIL, BasePage } from "../pages/base-page"
+import { NEWSLETTER_TOKEN_LENGTH } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
+import { ROUTES } from "~/src/routes"
+import common from "~/messages/en-US/common.json" with { type: "json" }
+import confirm from "~/messages/en-US/pages.newsletter.confirm.json" with { type: "json" }
+import landing from "~/messages/en-US/pages.landing.json" with { type: "json" }
+import { expect, test } from "~/e2e/fixtures/test"
+import { APP_NAVIGATION_WAIT_UNTIL, BasePage } from "~/e2e/pages/base-page"
 
 const CONTENT_PAGES = [
   ROUTES.BLOG.INDEX,

@@ -1,23 +1,23 @@
 import type { Page } from "@playwright/test"
 import * as zod from "zod"
 
-import errors from "../../messages/en-US/errors.json" with { type: "json" }
-import resendMessages from "../../messages/en-US/components.custom.email-link-resend.json" with { type: "json" }
-import newsletterMessages from "../../messages/en-US/components.custom.newsletter-form.json" with { type: "json" }
-import { HTTP_STATUS } from "../../src/modules/_core/constants/api"
-import { ERROR_CODES } from "../../src/modules/_core/constants/errors"
-import { NEWSLETTER_EMAIL_PURPOSE } from "../../src/modules/newsletter-subscriber/newsletter-subscriber.constants"
-import { RECIPIENT_EMAILS_PER_HOUR } from "../../src/modules/rate-limit/rate-limit.constants"
-import { VERIFICATION_EMAIL_PURPOSE } from "../../src/modules/verification/verification.constants"
-import { ROUTES } from "../../src/routes"
-import { TEST_ACCOUNTS, TEST_PASSWORD } from "../data/accounts"
-import { expect, test } from "../fixtures/auth"
-import { getSentEmails } from "../fixtures/emails"
-import { builtServerFunction, callServerFunction } from "../fixtures/server-functions"
-import { ownAddress } from "../fixtures/address"
-import { signUpAndVerify } from "../fixtures/sign-up"
-import type { AuthPage, BasePage } from "../pages"
-import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
+import errors from "~/messages/en-US/errors.json" with { type: "json" }
+import resendMessages from "~/messages/en-US/components.custom.email-link-resend.json" with { type: "json" }
+import newsletterMessages from "~/messages/en-US/components.custom.newsletter-form.json" with { type: "json" }
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { NEWSLETTER_EMAIL_PURPOSE } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
+import { RECIPIENT_EMAILS_PER_HOUR } from "~/src/modules/rate-limit/rate-limit.constants"
+import { VERIFICATION_EMAIL_PURPOSE } from "~/src/modules/verification/verification.constants"
+import { ROUTES } from "~/src/routes"
+import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
+import { expect, test } from "~/e2e/fixtures/auth"
+import { getSentEmails } from "~/e2e/fixtures/emails"
+import { builtServerFunction, callServerFunction } from "~/e2e/fixtures/server-functions"
+import { ownAddress } from "~/e2e/fixtures/address"
+import { signUpAndVerify } from "~/e2e/fixtures/sign-up"
+import type { AuthPage, BasePage } from "~/e2e/pages"
+import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
 const [, customer] = TEST_ACCOUNTS
 const OTHER_ORIGIN = "https://attacker.example"

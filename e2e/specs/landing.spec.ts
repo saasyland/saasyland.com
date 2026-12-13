@@ -1,15 +1,15 @@
 import type { Locator, Page, Route } from "@playwright/test"
 
-import pricing from "../../messages/en-US/components.custom.pricing.json" with { type: "json" }
-import { BUILD_FILES_PATH_PREFIX } from "../../src/data/static-files"
-import { MARKETING_SECTION_IDS } from "../../src/data/navigation.constants"
-import { I18N } from "../../src/integrations/use-intl/i18n.config"
-import { ROUTES } from "../../src/routes"
-import { TEST_COURSE, TEST_LESSONS } from "../data/courses"
-import { PHONE_VIEWPORT, SMALL_PHONE_VIEWPORT, TEXT_LAYOUT_VIEWPORTS } from "../data/viewports"
-import { BADGE_INK_TOLERANCE_PX, META_ROW_TOLERANCE_PX, TITLE_GAP_TOLERANCE_PX, badgeLayout } from "../fixtures/badge-layout"
-import { expect, test } from "../fixtures/test"
-import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
+import pricing from "~/messages/en-US/components.custom.pricing.json" with { type: "json" }
+import { BUILD_FILES_PATH_PREFIX } from "~/src/data/static-files"
+import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { ROUTES } from "~/src/routes"
+import { TEST_COURSE, TEST_LESSONS } from "~/e2e/data/courses"
+import { PHONE_VIEWPORT, SMALL_PHONE_VIEWPORT, TEXT_LAYOUT_VIEWPORTS } from "~/e2e/data/viewports"
+import { BADGE_INK_TOLERANCE_PX, META_ROW_TOLERANCE_PX, TITLE_GAP_TOLERANCE_PX, badgeLayout } from "~/e2e/fixtures/badge-layout"
+import { expect, test } from "~/e2e/fixtures/test"
+import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
 const [freeLesson, accountLesson, paidLesson, recordingLesson] = TEST_LESSONS
 const MOTION_FEATURES_CHUNK = new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}motion\.features-[\w-]+\.js$`, "u")

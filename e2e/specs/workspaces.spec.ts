@@ -1,16 +1,16 @@
 import type { Page } from "@playwright/test"
 
-import { LOCAL_SERVER_ORIGIN } from "../../src/data/local-server"
-import { ROLE_CODES } from "../../src/integrations/better-auth/auth.roles"
-import { APP_NAME } from "../../src/presentation/branding"
-import { THEME } from "../../src/presentation/theme"
-import { ROUTES } from "../../src/routes"
-import { TEST_ACCOUNTS, TEST_PASSWORD, TWO_FACTOR_TEST_EMAILS } from "../data/accounts"
-import { completeTwoFactorThroughTheApi } from "../fixtures/two-factor"
-import { workspacePages } from "../data/pages"
-import { COLOR_SCHEMES, accessibilityViolations } from "../fixtures/accessibility"
-import { expect, test } from "../fixtures/auth"
-import { APP_NAVIGATION_WAIT_UNTIL, BasePage, openInNewTab } from "../pages/base-page"
+import { LOCAL_SERVER_ORIGIN } from "~/src/data/local-server"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { APP_NAME } from "~/src/presentation/branding"
+import { THEME } from "~/src/presentation/theme"
+import { ROUTES } from "~/src/routes"
+import { TEST_ACCOUNTS, TEST_PASSWORD, TWO_FACTOR_TEST_EMAILS } from "~/e2e/data/accounts"
+import { completeTwoFactorThroughTheApi } from "~/e2e/fixtures/two-factor"
+import { workspacePages } from "~/e2e/data/pages"
+import { COLOR_SCHEMES, accessibilityViolations } from "~/e2e/fixtures/accessibility"
+import { expect, test } from "~/e2e/fixtures/auth"
+import { APP_NAVIGATION_WAIT_UNTIL, BasePage, openInNewTab } from "~/e2e/pages/base-page"
 
 const PAGE_AUDIT_TIMEOUT_MS = 10_000
 

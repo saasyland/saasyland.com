@@ -2,14 +2,14 @@ import { globSync } from "node:fs"
 
 import type { Locator, Page } from "@playwright/test"
 
-import { HTTP_STATUS } from "../../src/modules/_core/constants/api"
-import { BLOG_ARCHIVE, BLOG_FINDER_TOPICS, BLOG_SORT, FEATURED_BLOG_POSTS } from "../../src/data/blog"
-import { readPageHead } from "../../src/lib/page-head"
-import { APP_URL } from "../../src/presentation/branding"
-import { ROUTES } from "../../src/routes"
-import pagesBlog from "../../messages/en-US/pages.blog.json" with { type: "json" }
-import landingNotes from "../../messages/en-US/pages.landing.notes.json" with { type: "json" }
-import { expect, test } from "../fixtures/test"
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { BLOG_ARCHIVE, BLOG_FINDER_TOPICS, BLOG_SORT, FEATURED_BLOG_POSTS } from "~/src/data/blog"
+import { readPageHead } from "~/src/lib/page-head"
+import { APP_URL } from "~/src/presentation/branding"
+import { ROUTES } from "~/src/routes"
+import pagesBlog from "~/messages/en-US/pages.blog.json" with { type: "json" }
+import landingNotes from "~/messages/en-US/pages.landing.notes.json" with { type: "json" }
+import { expect, test } from "~/e2e/fixtures/test"
 
 const { archive, index } = pagesBlog
 const POSTS = globSync("content/blog/*.en-US.mdx").length

@@ -1,10 +1,10 @@
-import { AFFONSO } from "../../src/integrations/affonso/affonso.constants"
-import { ROUTES } from "../../src/routes"
-import { expect, test } from "../fixtures/auth"
-import { startedCheckouts } from "../fixtures/license"
-import { checkoutOverlay } from "../fixtures/polar-checkout"
-import { signUpAndVerify } from "../fixtures/sign-up"
-import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
+import { AFFONSO } from "~/src/integrations/affonso/affonso.constants"
+import { ROUTES } from "~/src/routes"
+import { expect, test } from "~/e2e/fixtures/auth"
+import { startedCheckouts } from "~/e2e/fixtures/license"
+import { checkoutOverlay } from "~/e2e/fixtures/polar-checkout"
+import { signUpAndVerify } from "~/e2e/fixtures/sign-up"
+import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
 const REFERRAL_ID = "e2e-referral"
 

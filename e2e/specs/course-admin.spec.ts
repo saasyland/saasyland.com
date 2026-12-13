@@ -1,13 +1,13 @@
 import type { Locator, Page } from "@playwright/test"
 
-import labels from "../../messages/en-US/pages.admin.json" with { type: "json" }
-import locales from "../../messages/en-US/locales.json" with { type: "json" }
-import { TEST_ACCOUNTS, TEST_PASSWORD } from "../data/accounts"
-import { ROUTES } from "../../src/routes"
-import coursesMessages from "../../messages/en-US/pages.admin.courses.json" with { type: "json" }
-import { TEST_COURSE, TEST_MATERIALS } from "../data/courses"
-import { TEST_VIDEO } from "../data/videos"
-import { expect, test } from "../fixtures/auth"
+import labels from "~/messages/en-US/pages.admin.json" with { type: "json" }
+import locales from "~/messages/en-US/locales.json" with { type: "json" }
+import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
+import { ROUTES } from "~/src/routes"
+import coursesMessages from "~/messages/en-US/pages.admin.courses.json" with { type: "json" }
+import { TEST_COURSE, TEST_MATERIALS } from "~/e2e/data/courses"
+import { TEST_VIDEO } from "~/e2e/data/videos"
+import { expect, test } from "~/e2e/fixtures/auth"
 import {
   chooseRowAction,
   filterByOption,
@@ -17,11 +17,11 @@ import {
   hideColumn,
   removeFilter,
   resetLayout,
-} from "../fixtures/data-grid"
-import { findCourse } from "../fixtures/course-admin"
-import { dragOnto } from "../fixtures/drag"
-import type { AuthPage } from "../pages"
-import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
+} from "~/e2e/fixtures/data-grid"
+import { findCourse } from "~/e2e/fixtures/course-admin"
+import { dragOnto } from "~/e2e/fixtures/drag"
+import type { AuthPage } from "~/e2e/pages"
+import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
 const [admin] = TEST_ACCOUNTS
 

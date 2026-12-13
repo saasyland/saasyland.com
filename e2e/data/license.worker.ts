@@ -1,11 +1,11 @@
 import type { models } from "@polar-sh/sdk/2026-10"
 import * as zod from "zod"
 
-import { POLAR_DISPUTE_STATUSES, POLAR_ORDER_STATUS } from "../../src/integrations/polar/polar.constants"
-import { HTTP_STATUS } from "../../src/modules/_core/constants/api"
-import { LICENSE_CHECKOUT_FIELD, LICENSE_TIERS, LICENSE_WEBHOOK_EVENTS } from "../../src/modules/license/license.constants"
-import { TEST_LICENSES, TEST_MACHINES_LICENSE } from "./licenses"
-import { TEST_WORKER_KIND, type TestWorkerEntry } from "./worker"
+import { POLAR_DISPUTE_STATUSES, POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { LICENSE_CHECKOUT_FIELD, LICENSE_TIERS, LICENSE_WEBHOOK_EVENTS } from "~/src/modules/license/license.constants"
+import { TEST_LICENSES, TEST_MACHINES_LICENSE } from "~/e2e/data/licenses"
+import { TEST_WORKER_KIND, type TestWorkerEntry } from "~/e2e/data/worker"
 
 const purchaseSchema = zod.object({ customer: zod.string().min(1), tier: zod.enum(LICENSE_TIERS) })
 
@@ -25,8 +25,8 @@ const customerSchema = zod.object({ customer: zod.string().min(1) })
 const invalid = (error: string): Response => Response.json({ error }, { status: HTTP_STATUS.BAD_REQUEST })
 
 const paidOrderWebhooks = async (order: models.Order, secret: string) => {
-  const polar = await import("../../src/platform/testing/mocks/polar")
-  const { signedPolarWebhook } = await import("../../src/platform/testing/lib/polar")
+  const polar = await import("~/src/platform/testing/mocks/polar")
+  const { signedPolarWebhook } = await import("~/src/platform/testing/lib/polar")
 
   const grant = polar.grantPolarLicenseKey(order)
 
@@ -42,8 +42,8 @@ export const LICENSE_TEST_WORKER = [
   {
     kind: TEST_WORKER_KIND.SETUP,
     setup: async () => {
-      const polar = await import("../../src/platform/testing/mocks/polar")
-      const { POLAR_PRODUCT_IDS } = await import("../../src/modules/license/license.utils")
+      const polar = await import("~/src/platform/testing/mocks/polar")
+      const { POLAR_PRODUCT_IDS } = await import("~/src/modules/license/license.utils")
       for (const { activation, key, polarLicenseKeyId, tier, user } of TEST_LICENSES) {
         polar.seedPolarLicenseKey({
           activations: [activation],
@@ -71,7 +71,7 @@ export const LICENSE_TEST_WORKER = [
       if (customer === null || customer.length === 0) {
         return Response.json({ error: "A customer external ID is required" }, { status: HTTP_STATUS.BAD_REQUEST })
       }
-      const { polarCheckouts } = await import("../../src/platform/testing/mocks/polar")
+      const { polarCheckouts } = await import("~/src/platform/testing/mocks/polar")
       return Response.json(polarCheckouts().filter(({ external_customer_id: externalId }) => externalId === customer))
     },
   },
@@ -79,7 +79,7 @@ export const LICENSE_TEST_WORKER = [
     kind: TEST_WORKER_KIND.ENDPOINT,
     path: "/__test/polar/checkout",
     respond: async (url) => {
-      const { polarCheckouts } = await import("../../src/platform/testing/mocks/polar")
+      const { polarCheckouts } = await import("~/src/platform/testing/mocks/polar")
       const checkout = polarCheckouts().find(({ client_secret: secret }) => secret === url.searchParams.get("secret"))
       if (checkout === undefined) {
         return Response.json({ error: "No checkout has that client secret" }, { status: HTTP_STATUS.NOT_FOUND })
@@ -95,7 +95,7 @@ export const LICENSE_TEST_WORKER = [
       if (!discount.success) {
         return invalid("A checkout client secret and a discount code are required")
       }
-      const { applyPolarCheckoutDiscount } = await import("../../src/platform/testing/mocks/polar")
+      const { applyPolarCheckoutDiscount } = await import("~/src/platform/testing/mocks/polar")
       try {
         return Response.json(applyPolarCheckoutDiscount(discount.data.secret, discount.data.code))
       } catch (error) {
@@ -111,9 +111,9 @@ export const LICENSE_TEST_WORKER = [
       if (!purchase.success) {
         return Response.json({ error: "A customer external ID and a licence tier are required" }, { status: HTTP_STATUS.BAD_REQUEST })
       }
-      const { createPolarOrder } = await import("../../src/platform/testing/mocks/polar")
-      const { signedPolarWebhook } = await import("../../src/platform/testing/lib/polar")
-      const { POLAR_PRODUCT_IDS } = await import("../../src/modules/license/license.utils")
+      const { createPolarOrder } = await import("~/src/platform/testing/mocks/polar")
+      const { signedPolarWebhook } = await import("~/src/platform/testing/lib/polar")
+      const { POLAR_PRODUCT_IDS } = await import("~/src/modules/license/license.utils")
       const order = createPolarOrder(
         { externalCustomerId: purchase.data.customer, productId: POLAR_PRODUCT_IDS[purchase.data.tier] },
         { custom_field_data: { [LICENSE_CHECKOUT_FIELD.WITHDRAWAL_CONSENT]: true } },
@@ -137,7 +137,7 @@ export const LICENSE_TEST_WORKER = [
       if (checkoutId === null || checkoutId.length === 0) {
         return Response.json({ error: "A checkout ID is required" }, { status: HTTP_STATUS.BAD_REQUEST })
       }
-      const { payPolarCheckout } = await import("../../src/platform/testing/mocks/polar")
+      const { payPolarCheckout } = await import("~/src/platform/testing/mocks/polar")
       const order = payPolarCheckout(checkoutId, { [LICENSE_CHECKOUT_FIELD.WITHDRAWAL_CONSENT]: true })
       return Response.json(await paidOrderWebhooks(order, env.POLAR_WEBHOOK_SECRET))
     },
@@ -150,8 +150,8 @@ export const LICENSE_TEST_WORKER = [
       if (!purchase.success) {
         return invalid("An email address, a name and a licence tier are required")
       }
-      const { createGuestPolarOrder } = await import("../../src/platform/testing/mocks/polar")
-      const { POLAR_PRODUCT_IDS } = await import("../../src/modules/license/license.utils")
+      const { createGuestPolarOrder } = await import("~/src/platform/testing/mocks/polar")
+      const { POLAR_PRODUCT_IDS } = await import("~/src/modules/license/license.utils")
       const { email, name, tier } = purchase.data
       const order = createGuestPolarOrder({ email, name, productId: POLAR_PRODUCT_IDS[tier] })
       return Response.json(await paidOrderWebhooks(order, env.POLAR_WEBHOOK_SECRET))
@@ -165,8 +165,8 @@ export const LICENSE_TEST_WORKER = [
       if (!refund.success) {
         return invalid("An order ID is required, and an amount is a positive number of minor units")
       }
-      const { polarOrderOf, refundPolarOrder } = await import("../../src/platform/testing/mocks/polar")
-      const { signedPolarWebhook } = await import("../../src/platform/testing/lib/polar")
+      const { polarOrderOf, refundPolarOrder } = await import("~/src/platform/testing/mocks/polar")
+      const { signedPolarWebhook } = await import("~/src/platform/testing/lib/polar")
       const { amount, order: orderId } = refund.data
       const order = polarOrderOf(orderId)
       const refunded = refundPolarOrder(orderId, amount ?? order.refundable_amount)
@@ -181,8 +181,8 @@ export const LICENSE_TEST_WORKER = [
       if (!refunded.success) {
         return invalid("An order ID is required")
       }
-      const { polarOrderOf } = await import("../../src/platform/testing/mocks/polar")
-      const { signedPolarWebhook } = await import("../../src/platform/testing/lib/polar")
+      const { polarOrderOf } = await import("~/src/platform/testing/mocks/polar")
+      const { signedPolarWebhook } = await import("~/src/platform/testing/lib/polar")
       const data = polarOrderOf(refunded.data.order)
       return Response.json(signedPolarWebhook({ data, secret: env.POLAR_WEBHOOK_SECRET, type: LICENSE_WEBHOOK_EVENTS.onOrderRefunded }))
     },
@@ -195,8 +195,8 @@ export const LICENSE_TEST_WORKER = [
       if (!revocation.success) {
         return invalid("An order ID is required")
       }
-      const { polarLicenseKeyGrantOf, revokePolarLicenseKey } = await import("../../src/platform/testing/mocks/polar")
-      const { signedPolarWebhook } = await import("../../src/platform/testing/lib/polar")
+      const { polarLicenseKeyGrantOf, revokePolarLicenseKey } = await import("~/src/platform/testing/mocks/polar")
+      const { signedPolarWebhook } = await import("~/src/platform/testing/lib/polar")
       const revoked = revokePolarLicenseKey(polarLicenseKeyGrantOf(revocation.data.order))
       return Response.json(signedPolarWebhook({ data: revoked, secret: env.POLAR_WEBHOOK_SECRET, type: LICENSE_WEBHOOK_EVENTS.onBenefitGrantRevoked }))
     },
@@ -209,8 +209,8 @@ export const LICENSE_TEST_WORKER = [
       if (!closed.success) {
         return invalid("An order ID and the status the dispute closed with are required")
       }
-      const { createPolarDispute, polarLicenseKeyGrantOf, revokePolarLicenseKey } = await import("../../src/platform/testing/mocks/polar")
-      const { signedPolarWebhook } = await import("../../src/platform/testing/lib/polar")
+      const { createPolarDispute, polarLicenseKeyGrantOf, revokePolarLicenseKey } = await import("~/src/platform/testing/mocks/polar")
+      const { signedPolarWebhook } = await import("~/src/platform/testing/lib/polar")
       const dispute = createPolarDispute(closed.data.order, closed.data.status)
       const revoked = revokePolarLicenseKey(polarLicenseKeyGrantOf(closed.data.order))
       const secret = env.POLAR_WEBHOOK_SECRET
@@ -228,7 +228,7 @@ export const LICENSE_TEST_WORKER = [
       if (!cutOff.success) {
         return invalid("A licence key is required")
       }
-      const { cutOffPolarLicenseKey } = await import("../../src/platform/testing/mocks/polar")
+      const { cutOffPolarLicenseKey } = await import("~/src/platform/testing/mocks/polar")
       cutOffPolarLicenseKey(cutOff.data.key)
       return new Response(undefined, { status: HTTP_STATUS.NO_CONTENT })
     },
@@ -241,7 +241,7 @@ export const LICENSE_TEST_WORKER = [
       if (!query.success) {
         return invalid("A customer external ID is required")
       }
-      const { polarCustomerOf } = await import("../../src/platform/testing/mocks/polar")
+      const { polarCustomerOf } = await import("~/src/platform/testing/mocks/polar")
       const customer = polarCustomerOf(query.data.customer)
       if (customer === undefined) {
         return Response.json({ error: "No Polar customer has that external ID" }, { status: HTTP_STATUS.NOT_FOUND })

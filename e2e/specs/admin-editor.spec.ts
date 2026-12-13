@@ -1,24 +1,24 @@
 import type { Request } from "@playwright/test"
 import * as zod from "zod"
 
-import { SETTINGS_TAB } from "../../src/data/auth"
-import { LOCAL_SERVER_ORIGIN } from "../../src/data/local-server"
-import { ROLE_CODES } from "../../src/integrations/better-auth/auth.roles"
-import { ERROR_CODES } from "../../src/modules/_core/constants/errors"
-import { ROUTES } from "../../src/routes"
-import { TEST_ACCOUNTS, TEST_PASSWORD } from "../data/accounts"
-import { expect, expireCookieCache, test } from "../fixtures/auth"
-import { expectVerificationEmail } from "../fixtures/emails"
-import { turnOnTestTwoFactor } from "../fixtures/two-factor"
-import { AuthPage } from "../pages"
-import { APP_NAVIGATION_WAIT_UNTIL, RENDERED_LOCATION_KEY, recordRenderedLocations } from "../pages/base-page"
-import authSecurityMessages from "../../messages/en-US/auth.security.json" with { type: "json" }
-import navigationAuthMessages from "../../messages/en-US/navigation.auth.json" with { type: "json" }
-import navigationCoursesMessages from "../../messages/en-US/navigation.courses.json" with { type: "json" }
-import navigationNewsletterMessages from "../../messages/en-US/navigation.newsletter.json" with { type: "json" }
-import navigationPostEditorMessages from "../../messages/en-US/navigation.post-editor.json" with { type: "json" }
-import ordersMessages from "../../messages/en-US/pages.admin.orders.json" with { type: "json" }
-import sidebarMessages from "../../messages/en-US/pages.admin.sidebar.json" with { type: "json" }
+import { SETTINGS_TAB } from "~/src/data/auth"
+import { LOCAL_SERVER_ORIGIN } from "~/src/data/local-server"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ROUTES } from "~/src/routes"
+import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
+import { expect, expireCookieCache, test } from "~/e2e/fixtures/auth"
+import { expectVerificationEmail } from "~/e2e/fixtures/emails"
+import { turnOnTestTwoFactor } from "~/e2e/fixtures/two-factor"
+import { AuthPage } from "~/e2e/pages"
+import { APP_NAVIGATION_WAIT_UNTIL, RENDERED_LOCATION_KEY, recordRenderedLocations } from "~/e2e/pages/base-page"
+import authSecurityMessages from "~/messages/en-US/auth.security.json" with { type: "json" }
+import navigationAuthMessages from "~/messages/en-US/navigation.auth.json" with { type: "json" }
+import navigationCoursesMessages from "~/messages/en-US/navigation.courses.json" with { type: "json" }
+import navigationNewsletterMessages from "~/messages/en-US/navigation.newsletter.json" with { type: "json" }
+import navigationPostEditorMessages from "~/messages/en-US/navigation.post-editor.json" with { type: "json" }
+import ordersMessages from "~/messages/en-US/pages.admin.orders.json" with { type: "json" }
+import sidebarMessages from "~/messages/en-US/pages.admin.sidebar.json" with { type: "json" }
 
 const [admin] = TEST_ACCOUNTS
 

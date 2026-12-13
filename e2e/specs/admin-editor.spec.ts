@@ -69,6 +69,8 @@ test("an editor turns on two-factor authentication before the console opens, wor
   await expect(editor).toHaveURL(/\/auth\/verify-email\?.*unverified=true/u)
   await editorAuth.waitForAppReady()
   await editor.goto((await expectVerificationEmail(request, email)).toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  await expect(editor).toHaveURL((url) => url.pathname === ROUTES.AUTH.TWO_FACTOR_SETUP)
+  await editorAuth.waitForAppReady()
   await editor.goto(ROUTES.ADMIN.COURSES.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await expect(editor).toHaveURL(
     (url) => url.pathname === ROUTES.AUTH.TWO_FACTOR_SETUP && url.searchParams.get("redirect") === ROUTES.ADMIN.COURSES.INDEX,

@@ -40,6 +40,7 @@ const LICENSE_NAMESPACE = "pages.license"
 type PaidOrder = Pick<models.Order, "created_at" | "currency" | "id" | "invoice_number" | "metadata" | "total_amount">
 
 interface PurchaseConfirmation {
+  readonly delivery?: string
   readonly order: PaidOrder
   readonly recipient: Readonly<{ email: string; id: string }>
   readonly tier: LicenseTier
@@ -92,6 +93,7 @@ const supportSteps = async (locale: SupportedLocale, tier: LicenseTier, tierName
 }
 
 export const sendPurchaseConfirmationEmail = async ({
+  delivery,
   order,
   recipient,
   tier,
@@ -108,7 +110,7 @@ export const sendPurchaseConfirmationEmail = async ({
   const steps = [...courseSteps, ...(await supportSteps(locale, tier, tierName))]
 
   await sendEmail({
-    idempotency: { purpose: LICENSE_EMAIL_PURPOSE.PURCHASE_CONFIRMATION, token: order.id },
+    idempotency: { purpose: LICENSE_EMAIL_PURPOSE.PURCHASE_CONFIRMATION, token: delivery ?? order.id },
     react: createElement(PurchaseConfirmationEmail, {
       amount: fromMinorUnits(order.total_amount, currency),
       currency,

@@ -3,7 +3,7 @@ import { env } from "cloudflare:workers"
 import type { models } from "@polar-sh/sdk/2026-10"
 import * as zod from "zod"
 
-import type { RequestSchema } from "~/src/platform/testing/mocks/polar-http"
+import { MAX_PAGE_SIZE, type RequestSchema } from "~/src/platform/testing/mocks/polar-http"
 import { adHocPriceSchema } from "~/src/platform/testing/mocks/polar-products"
 
 import { POLAR_LICENSE_KEY_STATUS, POLAR_REFUND_REASON } from "~/src/integrations/polar/polar.constants"
@@ -84,3 +84,13 @@ export const licenseKeyDeactivateSchema = zod.strictObject({
 export const customerUpdateSchema = zod.strictObject({
   email: zod.email().optional(),
 } satisfies RequestSchema<models.CustomerUpdateExternalID>)
+
+export const customerIdUpdateSchema = zod.strictObject({ external_id: zod.string().min(1) } satisfies RequestSchema<models.CustomerUpdate>)
+
+export const benefitGrantsQuerySchema = zod.strictObject({
+  customer_id: zod.string().min(1),
+  is_granted: zod.literal("true"),
+  limit: zod.coerce.number().int().min(1).max(MAX_PAGE_SIZE),
+  page: zod.coerce.number().int().min(1),
+  sorting: zod.literal("-created_at"),
+})

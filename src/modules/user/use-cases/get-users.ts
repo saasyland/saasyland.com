@@ -4,8 +4,9 @@ import { type SQL, and, asc, count, desc, sql } from "drizzle-orm"
 
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
-import { anyContains, flagIs, oneOf, withinDates } from "~/src/integrations/drizzle-orm/drizzle.search"
+import { anyContains, containsText, flagIs, oneOf, withinDates } from "~/src/integrations/drizzle-orm/drizzle.search"
 
+import { holdsLicenseKey } from "~/src/modules/license/license.search"
 import { USER_QUERY_KEYS, USER_STATUS } from "~/src/modules/user/user.constants"
 import { user } from "~/src/modules/user/user.schema"
 import type { User } from "~/src/modules/user/user.types"
@@ -15,12 +16,31 @@ const statusOf = sql<string>`case when ${user.banned} then ${USER_STATUS.BANNED}
 
 const PERSON = [user.name, user.email]
 
+const SEARCH_MATCHES: readonly ((text: string) => SQL)[] = [
+  (text) => containsText(user.name, text),
+  (text) => containsText(user.email, text),
+  holdsLicenseKey,
+]
+
+const searchMatching = (search: string): SQL[] => {
+  if (search.length === 0) {
+    return []
+  }
+
+  return [
+    sql`(${sql.join(
+      SEARCH_MATCHES.map((match) => match(search)),
+      sql` or `,
+    )})`,
+  ]
+}
+
 const matching = (
   search: string,
   { createdAt, emailVerified, role, status, timezone, twoFactorEnabled, updatedAt, user: person }: User["userFilters"],
 ): SQL | undefined =>
   and(
-    ...anyContains(PERSON, search),
+    ...searchMatching(search),
     ...anyContains(PERSON, person),
     ...oneOf(user.role, role),
     ...oneOf(statusOf, status),

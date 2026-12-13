@@ -13,5 +13,5 @@
   },
   "notGiven": "Not given",
   "open": "Open the order in Polar",
-  "recovery": "To grant the licence, find or create the buyer’s account, set the Polar customer’s external ID to the account’s ID, then redeliver the order’s order.paid and benefit_grant.created webhook events in Polar. The admin dashboard lists the order until it has a licence."
+  "recovery": "To grant the licence, find or create the buyer’s account, then open the order’s menu under Paid orders without a licence on the admin dashboard and choose Assign to account. The dashboard lists the order until it has a licence."
 }

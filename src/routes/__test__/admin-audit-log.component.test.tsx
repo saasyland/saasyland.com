@@ -182,6 +182,9 @@ describe("audit log page", () => {
       actions.refund,
       actions["send-newsletter"],
       actions["replace-licence-key"],
+      actions["assign-licence"],
+      actions["resend-purchase-confirmation"],
+      actions["revoke-licence"],
     ])
   })
 

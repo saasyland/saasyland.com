@@ -1,7 +1,7 @@
 {
   "unlicensedOrders": {
     "title": "Bezahlte Bestellungen ohne Lizenz",
-    "description": "Lizenzbestellungen, die Polar als bezahlt meldet und die hier keine Lizenz haben, meist weil der Kunde zu keinem Konto passt. Die Seite „Lizenzen“ der Dokumentation beschreibt, wie du eine solche Bestellung nachträglich zuordnest.",
+    "description": "Lizenzbestellungen, die Polar als bezahlt meldet und die hier keine Lizenz haben, meist weil der Kunde zu keinem Konto passt. Ordne eine Bestellung über ihr Menü dem Konto zu, das sie bezahlt hat.",
     "empty": "Jede bezahlte Lizenzbestellung hat ihre Lizenz",
     "openInPolar": "Bestellung {order} in Polar öffnen",
     "columns": {
@@ -9,6 +9,26 @@
       "date": "Datum",
       "customer": "Polar-Kunde",
       "amount": "Betrag"
+    },
+    "assign": {
+      "menu": "Aktionen für Bestellung {order}",
+      "open": "Einem Konto zuordnen",
+      "title": "Bestellung einem Konto zuordnen",
+      "description": "Wähle das Konto, das Bestellung {order} bezahlt hat. Polar verknüpft den Kunden mit dem Konto, das Konto erhält die Lizenz mit dem Schlüssel, den Polar ausgestellt hat, und die Kaufbestätigung geht an die E-Mail-Adresse des Kontos.",
+      "account": "Konto",
+      "placeholder": "Nach Name oder E-Mail suchen",
+      "hint": "Hat die Käuferin oder der Käufer noch kein Konto, lege zuerst eines mit „Benutzer hinzufügen“ in der Benutzerverwaltung an.",
+      "empty": "Kein Konto passt",
+      "cancel": "Abbrechen",
+      "confirm": "Lizenz zuordnen",
+      "success": "{name} hat jetzt die Lizenz aus dieser Bestellung. Die Kaufbestätigung ging an {email}.",
+      "refused": {
+        "accountLicensed": "Dieses Konto hat schon eine aktive Lizenz oder eine aus einer neueren Bestellung. Erstatte stattdessen eine der Bestellungen.",
+        "customerLinked": "Polar hält den Kunden dieser Bestellung mit einem anderen Konto verknüpft oder dieses Konto mit einem anderen Polar-Kunden. Erstatte die Bestellung und bitte die Käuferin oder den Käufer, angemeldet erneut zu kaufen."
+      },
+      "validations": {
+        "accountRequired": "Wähle das Konto, das die Bestellung bezahlt hat."
+      }
     }
   },
   "licenses": {

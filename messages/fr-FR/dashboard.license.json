@@ -1,7 +1,7 @@
 {
   "unlicensedOrders": {
     "title": "Commandes payées sans licence",
-    "description": "Commandes de licence que Polar indique comme payées et qui n’ont pas de licence ici, le plus souvent parce que le client ne correspond à aucun compte. La page « Licences » de la documentation explique comment en récupérer une.",
+    "description": "Commandes de licence que Polar indique comme payées et qui n’ont pas de licence ici, le plus souvent parce que le client ne correspond à aucun compte. Attribuez une commande au compte qui l’a payée depuis le menu de la commande.",
     "empty": "Chaque commande de licence payée a sa licence",
     "openInPolar": "Ouvrir la commande {order} dans Polar",
     "columns": {
@@ -9,6 +9,26 @@
       "date": "Date",
       "customer": "Client Polar",
       "amount": "Montant"
+    },
+    "assign": {
+      "menu": "Actions pour la commande {order}",
+      "open": "Attribuer à un compte",
+      "title": "Attribuer la commande à un compte",
+      "description": "Choisissez le compte qui a payé la commande {order}. Polar lie son client à ce compte, le compte reçoit la licence avec la clé émise par Polar, et la confirmation d’achat part à l’adresse du compte.",
+      "account": "Compte",
+      "placeholder": "Rechercher par nom ou e-mail",
+      "hint": "Si l’acheteur n’a pas encore de compte, créez-en un d’abord avec « Ajouter un utilisateur » dans la gestion des utilisateurs.",
+      "empty": "Aucun compte ne correspond",
+      "cancel": "Annuler",
+      "confirm": "Attribuer la licence",
+      "success": "{name} détient désormais la licence de cette commande. La confirmation d’achat est partie à {email}.",
+      "refused": {
+        "accountLicensed": "Ce compte détient déjà une licence active, ou une licence d’une commande plus récente. Remboursez plutôt l’une des commandes.",
+        "customerLinked": "Polar garde le client de cette commande lié à un autre compte, ou ce compte lié à un autre client Polar. Remboursez la commande et demandez à l’acheteur d’acheter à nouveau en étant connecté."
+      },
+      "validations": {
+        "accountRequired": "Choisissez le compte qui a payé la commande."
+      }
     }
   },
   "licenses": {

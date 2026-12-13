@@ -79,5 +79,17 @@
       "sent": "Envoyé par e-mail le {date}",
       "notSent": "Non envoyé"
     }
+  },
+  "actions": {
+    "resend": "Renvoyer la confirmation",
+    "resent": "La confirmation d’achat a été renvoyée à {email}.",
+    "revoke": "Révoquer la licence",
+    "revoked": "La licence a été révoquée, et un e-mail a prévenu {email}.",
+    "revokeDialog": {
+      "title": "Révoquer cette licence ?",
+      "description": "La licence {tier} prend fin maintenant : sa clé ne fonctionne plus dans la CLI sur aucune machine, les leçons payantes se ferment et l’acheteur reçoit un e-mail indiquant que la licence n’est plus active. Rien n’est remboursé ; pour rembourser l’acheteur, remboursez plutôt la commande.",
+      "cancel": "Garder la licence",
+      "confirm": "Révoquer la licence"
+    }
   }
 }

@@ -47,8 +47,6 @@ const signedWebhookSchema = zod.object({ body: zod.string(), headers: zod.record
 
 const paymentSchema = zod.object({ grantCreated: signedWebhookSchema, key: zod.string(), orderId: zod.string(), orderPaid: signedWebhookSchema })
 
-const guestPaymentSchema = zod.object({ orderId: zod.string(), orderPaid: signedWebhookSchema })
-
 const purchaseSchema = paymentSchema.extend({ orderRefunded: signedWebhookSchema })
 
 const customerSchema = zod.object({ email: zod.string() })
@@ -162,12 +160,13 @@ export const buyLicense = async (request: APIRequestContext, purchase: Purchase)
   return { key, orderId, refund }
 }
 
-export const deliverGuestOrder = async (request: APIRequestContext, { email, name, tier }: GuestPurchase): Promise<string> => {
+export const deliverGuestOrder = async (request: APIRequestContext, { email, name, tier }: GuestPurchase) => {
   const response = await request.get("/__test/polar/guest-purchase", { params: { email, name, tier } })
   expect(response.ok()).toBe(true)
-  const { orderId, orderPaid } = guestPaymentSchema.parse(await response.json())
+  const { grantCreated, key, orderId, orderPaid } = paymentSchema.parse(await response.json())
   await post(request, orderPaid)
-  return orderId
+  await post(request, grantCreated)
+  return { key, orderId }
 }
 
 export const startedCheckouts = async (request: APIRequestContext, customer: string) => {

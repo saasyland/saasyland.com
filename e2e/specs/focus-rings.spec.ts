@@ -3,6 +3,7 @@ import type { Locator, Page } from "@playwright/test"
 import { ROUTES } from "../../src/routes"
 import { TEST_ACCOUNTS } from "../data/accounts"
 import { expect, test } from "../fixtures/auth"
+import { BasePage } from "../pages"
 
 const [admin] = TEST_ACCOUNTS
 
@@ -45,6 +46,7 @@ test("the admin command palette trigger, a React Aria button, draws its ring for
 
 test("a page change moves focus to the new page's content, so the link that was pressed draws no ring when a key is pressed afterwards", async ({ page }) => {
   await page.goto(ROUTES.FEATURES)
+  await new BasePage(page).waitForHydration(page.getByRole("banner"))
   const home = page.locator(`header a[href="${ROUTES.HOME}"]`).first()
 
   await home.click()

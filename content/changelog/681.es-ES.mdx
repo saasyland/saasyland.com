@@ -1,0 +1,1 @@
+- Cambiado: un test falla ahora cuando `cloudflare.config.ts` importa algo distinto de `cf/config` y de módulos que importa el Worker, así que el parche de `@cloudflare/vite-plugin` que deja que el servidor de desarrollo sirva esos módulos nunca expone un módulo que solo usa la configuración. Consulta [Dependencias](/docs/conventions/dependencies#when-the-bug-is-upstream).

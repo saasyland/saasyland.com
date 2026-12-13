@@ -1,0 +1,1 @@
+- Змінено: тест тепер падає, коли `cloudflare.config.ts` імпортує щось, крім `cf/config` і модулів, які імпортує Worker, тож патч для `@cloudflare/vite-plugin`, завдяки якому сервер розробки віддає ці модулі, ніколи не відкриває модуль, який використовує лише конфігурація. Див. [Залежності](/docs/conventions/dependencies#when-the-bug-is-upstream).

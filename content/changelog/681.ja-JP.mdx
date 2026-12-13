@@ -1,0 +1,1 @@
+- 変更: `cloudflare.config.ts` が `cf/config` と Worker が import するモジュール以外を import するとテストが失敗するようになりました。これにより、開発サーバーがそれらのモジュールを配信できるようにする `@cloudflare/vite-plugin` のパッチが、設定だけが使うモジュールを公開することはありません。[依存関係](/docs/conventions/dependencies#when-the-bug-is-upstream)

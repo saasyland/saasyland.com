@@ -1,0 +1,1 @@
+- 変更: `vite.config.ts`、`cloudflare.config.ts`、lint プラグイン、`scripts/generate-routes.ts` と、エイリアスを解決できないローダーがそれらから読み込むモジュールを除き、すべてのファイルが `~/` から import するようになりました。それ以外の相対 import があると `src/__test__/import-paths.test.ts` が失敗します。[コードスタイル](/docs/conventions/code-style)

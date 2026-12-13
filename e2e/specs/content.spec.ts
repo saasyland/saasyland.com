@@ -161,6 +161,7 @@ test("a heading's copy link copies the heading's address once the page has hydra
   await page.goto(INSTALLATION_PATH, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await appPage.waitForAppReady()
   const link = page.locator(HEADING_COPY_LINKS).first()
+  await appPage.waitForHydration(link)
   const anchor = (await link.getAttribute("href")) ?? ""
 
   await link.click()

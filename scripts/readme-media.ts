@@ -12,9 +12,10 @@ import { LOCAL_SERVER_ORIGIN } from "~/src/data/local-server"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
 import { FAILURE_EXIT_CODE, runCommand, scriptArguments } from "./run-command.ts"
-import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
+import { TEST_ACCOUNTS, TEST_PASSWORD, TEST_TWO_FACTOR_SECRET, TWO_FACTOR_TEST_EMAILS } from "~/e2e/data/accounts"
 import { TEST_COURSE_LEARNER } from "~/e2e/data/licenses"
 import { TEST_BUYER_ORDERS } from "~/e2e/data/payments"
+import { totpCode } from "~/e2e/fixtures/totp"
 import { APP_GITHUB_OWNER, APP_GITHUB_REPO, APP_GITHUB_STARGAZERS_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
@@ -31,6 +32,7 @@ const HALF = 0.5
 const PAGE_SCROLLER = "[data-page-scroller]"
 const SIDEBAR_LINK = '[data-sidebar="menu-button"]'
 const SIGN_IN_FORM = { EMAIL: "#sign-in-email", PASSWORD: "#sign-in-password", SUBMIT: "sign-in-form-submit-button" } as const
+const TWO_FACTOR_FORM = { CODE: "#two-factor-code", SUBMIT: "two-factor-form-submit-button" } as const
 
 const TOUR = {
   FILE: "landing-page-tour.webp",
@@ -485,6 +487,11 @@ const signInAs = async (page: Page, baseUrl: string, { email, from, password, to
   await page.locator(SIGN_IN_FORM.EMAIL).fill(email)
   await page.locator(SIGN_IN_FORM.PASSWORD).fill(password)
   await page.getByTestId(SIGN_IN_FORM.SUBMIT).click()
+  if (TWO_FACTOR_TEST_EMAILS.includes(email)) {
+    await page.waitForURL((url) => url.pathname === ROUTES.AUTH.TWO_FACTOR)
+    await page.locator(TWO_FACTOR_FORM.CODE).fill(totpCode(TEST_TWO_FACTOR_SECRET))
+    await page.getByTestId(TWO_FACTOR_FORM.SUBMIT).click()
+  }
   await page.waitForURL((url) => url.pathname === to)
   await page.reload()
 }

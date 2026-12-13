@@ -123,6 +123,7 @@ export const POLAR_REQUEST_TIMEOUT_SECONDS = 3
 
 export const POLAR_SCOPE = {
   CHECKOUTS: "checkouts:write",
+  CUSTOMERS_WRITE: "customers:write",
   CUSTOMER_SESSIONS: "customer_sessions:write",
   DISCOUNTS: "discounts:read",
   DISCOUNTS_WRITE: "discounts:write",

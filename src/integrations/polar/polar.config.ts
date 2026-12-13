@@ -4,6 +4,7 @@ import { env } from "cloudflare:workers"
 
 import { createPolarCore } from "@polar-sh/sdk/2026-10"
 import { createCheckoutsService } from "@polar-sh/sdk/2026-10/services/checkouts"
+import { createCustomersService } from "@polar-sh/sdk/2026-10/services/customers"
 import { createDiscountsService } from "@polar-sh/sdk/2026-10/services/discounts"
 import { createDisputesService } from "@polar-sh/sdk/2026-10/services/disputes"
 import { createLicenseKeysService } from "@polar-sh/sdk/2026-10/services/license_keys"
@@ -15,6 +16,7 @@ export const polarCore = createPolarCore({ accessToken: env.POLAR_ACCESS_TOKEN, 
 
 export const polar = {
   checkouts: createCheckoutsService(polarCore),
+  customers: createCustomersService(polarCore),
   discounts: createDiscountsService(polarCore),
   disputes: createDisputesService(polarCore),
   licenseKeys: createLicenseKeysService(polarCore),

@@ -325,6 +325,35 @@ Lighthouse 13 with the mobile preset on the same builds behind the HTTP/2 proxy 
 
 Every page would load about 115 KiB more to save one round trip on the clicks that preloading misses, and the header's pages are preloaded already, so the loaders stay split.
 
+The routes under `/admin` and `/app` keep their loader in the chunk of their component instead, so that loading a console page's code ahead also loads its loader ([Workspace pages load in one round](#workspace-pages-load-in-one-round)).
+
+## Workspace pages load in one round
+
+`build.modulePreload` is off ([Pages load CSS and fonts first](#pages-load-css-and-fonts-first)), so the browser finds a lazy chunk's imports only as it parses it. A console page that nothing had loaded fetched its route chunk and then up to four more levels of imports before its loader could start, and then the loader's own chunk, which `vite.config.ts` kept apart from the component. On a `bun run build:test` build with 40 ms added to every request, a click on **Dashboard** spent 340 ms on scripts before its first server function, and the pages showed their skeletons for longer than they needed to.
+
+- `useWorkspacePreload` (`src/hooks/use-workspace-preload.ts`), which the admin layout calls with `/admin`, loads the code of the root route and of every console page without a path parameter with `router.loadRouteChunk`, and their messages with `preloadNamespaces`, once the visitor has interacted with the page and the browser is idle (`preloadAfterInteraction`, as [the header](#the-headers-pages-load-before-a-click) does). It loads no data, so no guard, loader or server function runs. A page with a path parameter, such as an order, a user or a course, still loads when the pointer rests on its link.
+- `vite.config.ts` keeps the loader of each route under `/admin` and `/app` in the chunk of its component (`isWorkspaceRoute` in `src/lib/workspace-routes.ts`, through `splitBehavior`), so loading a page's code ahead loads its loader too, and a click starts its server functions at once. Every other route keeps its loader in a chunk of its own.
+- The entry script does not change. The console pages without a path parameter add about 330 KiB of JavaScript, gzipped, which an admin's browser loads once after the first movement of the pointer and keeps until the next deploy.
+- Turning `modulePreload` back on for the workspace routes alone, with a `resolveDependencies` that names only their chunks, was measured and left out: Vite writes the dependency list of every lazy import into the entry script, which grew by 27 KB, 8.2 KB gzipped, on every page, the public ones included.
+
+`listUserSessions` read the session twice more after `authorized` had read it: Better Auth's `listUserSessions` endpoint reads it again, and since #639 the staff two-factor hook on `/api/auth/admin` reads it once more, so the sessions card of a user's profile waited for four D1 queries in a row. It now reads the `session` table after `authorized`, which checks `session: ["list"]` and the staff two-factor rule itself: two queries ([Sessions](/docs/features/sessions)).
+
+Measured on `bun run build:test` builds from before and after the change, served by `bun run start:test`, in Chromium at 1440 by 900 with 40 ms added to every request, every D1 query held 25 ms and every Polar call 300 ms to stand in for production, where one D1 round trip from the Warsaw edge took about 47 ms on 13 December 2026. Each click follows a full load of a neighbouring console page, a movement of the pointer and an idle browser, and the pointer does not rest on the link. Each cell is the median of 3 interleaved rounds, from the press to the frame in which the router has rendered the page; `/admin/analytics` and `/admin/products` render at once and stream their Polar figures, and the order page still waits for Polar:
+
+| Click                     | Before | After  |
+| ------------------------- | ------ | ------ |
+| `/admin`                  | 608 ms | 310 ms |
+| `/admin/analytics`        | 230 ms | 31 ms  |
+| `/admin/products`         | 222 ms | 31 ms  |
+| `/admin/orders`           | 236 ms | 110 ms |
+| `/admin/orders/<orderId>` | 476 ms | 409 ms |
+| `/admin/courses`          | 248 ms | 118 ms |
+| `/admin/users/all`        | 249 ms | 120 ms |
+| `/admin/users/<userId>`   | 319 ms | 207 ms |
+| `/admin/settings`         | 373 ms | 168 ms |
+
+`e2e/specs/admin-navigation.spec.ts` moves the pointer on the console, waits until the browser is idle and checks that a click on **Orders** loads no script. `use-workspace-preload.component.test.tsx` checks what the hook loads and that it loads nothing before an interaction or once the console has gone, and `list-user-sessions.test.ts` that the sessions come from the table without their tokens.
+
 ## Guards reuse the cached session
 
 TanStack Router runs a layout's `beforeLoad` on every navigation below it and starts the loaders only once it has finished. `requireSignedIn` and `requireAdmin` used to read `getCurrentSessionQuery` with `staleTime: 0`, so every click in `/app` and `/admin`, even back to a page already open, waited for a session request before the page's own requests could start. On saasyland.com that request took 60 to 70 ms of each 190 to 300 ms click in the admin sidebar.

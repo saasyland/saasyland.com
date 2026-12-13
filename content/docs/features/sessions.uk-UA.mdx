@@ -19,7 +19,7 @@ metaDescription: "Сесії Better Auth у D1 з країною входу: к�
 | `listUserSessions`                        | `session: ["list"]`              | `UserSessions`      |
 | `revokeUserSession`, `revokeUserSessions` | `session: ["revoke"]`            | `UserSessions`      |
 
-`getActiveSessions` повертає чинні сесії поточного користувача, від найновішої, і пропускає сесії входу від імені іншого користувача. `listUserSessions` повертає чинні сесії іншого користувача з `listUserSessions` від Better Auth, від найновішої та без їхніх токенів, разом із сесіями входу від імені. `revokeUserSession` приймає ID сесії й знаходить її токен на сервері, тож жоден токен не потрапляє в браузер.
+`getActiveSessions` повертає чинні сесії поточного користувача, від найновішої, і пропускає сесії входу від імені іншого користувача. `listUserSessions` читає чинні сесії іншого користувача з таблиці `session`, від найновішої та без їхніх токенів, разом із сесіями входу від імені; він більше не викликає `listUserSessions` від Better Auth, який після `authorized` читав сесію того, хто викликає, ще двічі ([Продуктивність](/docs/conventions/performance#workspace-pages-load-in-one-round)). `revokeUserSession` приймає ID сесії й знаходить її токен на сервері, тож жоден токен не потрапляє в браузер.
 
 ## Інтерфейс
 

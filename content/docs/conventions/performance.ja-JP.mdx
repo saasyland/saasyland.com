@@ -325,6 +325,35 @@ React がメニューの中身を単独でハイドレートするよう `Suspen
 
 ルートツリーに置くと、プリロードが間に合わないクリックで往復 1 回分を節約するために、どのページも約 115 KiB 多く読み込むことになります。ヘッダーのページはすでにプリロードされているので、ローダーは分割したままにします。
 
+`/admin` と `/app` の下のルートは例外で、ローダーをコンポーネントのチャンクに置きます。コンソールのページのコードを先に読み込むと、そのローダーも一緒に読み込まれます（[ワークスペースのページは 1 往復で読み込む](#workspace-pages-load-in-one-round)）。
+
+## ワークスペースのページは 1 往復で読み込む [#workspace-pages-load-in-one-round]
+
+`build.modulePreload` はオフなので（[ページは CSS とフォントを先に読み込む](#pages-load-css-and-fonts-first)）、ブラウザーは遅延読み込みするチャンクの import をそのチャンクを解析して初めて見つけます。まだ何も読み込んでいないコンソールのページは、ルートのチャンクを取得したあと、ローダーが始められるまでにさらに最大 4 段の import を取得し、そのうえ `vite.config.ts` がコンポーネントから分けていたローダー自身のチャンクも取得していました。リクエストごとに 40 ms の遅延を加えた `bun run build:test` のビルドでは、**ダッシュボード**のクリックが最初のサーバー関数より前にスクリプトだけで 340 ms を使い、ページは必要以上に長くスケルトンを表示していました。
+
+- 管理画面のレイアウトが `/admin` で呼び出す `useWorkspacePreload`（`src/hooks/use-workspace-preload.ts`）は、訪問者がページを操作し、ブラウザーがアイドルになった時点で（[ヘッダー](#the-headers-pages-load-before-a-click)と同じ `preloadAfterInteraction`）、ルートのルートと、パスパラメーターのないコンソールのすべてのページのコードを `router.loadRouteChunk` で、そのメッセージを `preloadNamespaces` で読み込みます。データは読み込まないので、ガードもローダーもサーバー関数も実行されません。注文、ユーザー、コースのようにパスパラメーターのあるページは、これまでどおりリンクにポインターが留まったときに読み込みます。
+- `vite.config.ts` は `/admin` と `/app` の下の各ルートのローダーをコンポーネントのチャンクに置きます（`src/lib/workspace-routes.ts` の `isWorkspaceRoute` を `splitBehavior` で使用）。ページのコードを先に読み込むとローダーも読み込まれ、クリックするとすぐにサーバー関数が始まります。それ以外のルートは、ローダーを独立したチャンクに置いたままです。
+- エントリースクリプトは変わりません。パスパラメーターのないコンソールのページで、gzip 後に約 330 KiB の JavaScript が増えます。管理者のブラウザーはこれをポインターが最初に動いたあとに一度だけ読み込み、次のデプロイまで保持します。
+- ワークスペースのルートだけで `modulePreload` を再び有効にし、そのチャンクだけを挙げる `resolveDependencies` を使う方法も計測しましたが採用しませんでした。Vite はすべての遅延 import の依存リストをエントリースクリプトに書き込むため、公開ページを含むすべてのページでエントリースクリプトが 27 KB（gzip 後 8.2 KB）増えました。
+
+`listUserSessions` は、`authorized` がセッションを読んだあとにさらに 2 回読んでいました。Better Auth の `listUserSessions` エンドポイントがもう一度読み、#639 以降は `/api/auth/admin` のスタッフ向け二要素認証フックがさらに一度読むため、ユーザーのプロフィールのセッションカードは D1 のクエリ 4 回を順番に待っていました。現在は `authorized` のあとに `session` テーブルを直接読みます。`session: ["list"]` とスタッフの二要素認証のルールは `authorized` 自身が確認します。クエリは 2 回です（[セッション](/docs/features/sessions)）。
+
+変更前と変更後の `bun run build:test` のビルドを `bun run start:test` で配信し、1440 × 900 の Chromium で、リクエストごとに 40 ms を加え、本番の代わりに D1 の各クエリを 25 ms、Polar の各呼び出しを 300 ms 保留して計測しました。本番では、2026 年 12 月 13 日にワルシャワのエッジから D1 への 1 往復が約 47 ms かかりました。各クリックは、隣のコンソールのページの完全な読み込み、ポインターの移動、ブラウザーのアイドルのあとに行い、ポインターはリンクに留まりません。各セルは交互に行った 3 ラウンドの中央値で、押してからルーターがページを描画したフレームまでの時間です。`/admin/analytics` と `/admin/products` はすぐに描画され Polar の数値をストリーミングし、注文のページは引き続き Polar を待ちます。
+
+| クリック                  | 変更前 | 変更後 |
+| ------------------------- | ------ | ------ |
+| `/admin`                  | 608 ms | 310 ms |
+| `/admin/analytics`        | 230 ms | 31 ms  |
+| `/admin/products`         | 222 ms | 31 ms  |
+| `/admin/orders`           | 236 ms | 110 ms |
+| `/admin/orders/<orderId>` | 476 ms | 409 ms |
+| `/admin/courses`          | 248 ms | 118 ms |
+| `/admin/users/all`        | 249 ms | 120 ms |
+| `/admin/users/<userId>`   | 319 ms | 207 ms |
+| `/admin/settings`         | 373 ms | 168 ms |
+
+`e2e/specs/admin-navigation.spec.ts` はコンソールでポインターを動かし、ブラウザーがアイドルになるまで待ってから、**注文**のクリックでスクリプトが読み込まれないことを確認します。`use-workspace-preload.component.test.tsx` はフックが何を読み込むか、そして操作の前やコンソールを離れたあとには何も読み込まないことを、`list-user-sessions.test.ts` はセッションがトークンなしでテーブルから取得されることを確認します。
+
 ## ガードはキャッシュ済みのセッションを再利用する [#guards-reuse-the-cached-session]
 
 TanStack Router は、レイアウトの `beforeLoad` をその配下へのナビゲーションのたびに実行し、それが終わってからローダーを開始します。`requireSignedIn` と `requireAdmin` はこれまで `getCurrentSessionQuery` を `staleTime: 0` で読んでいたため、`/app` と `/admin` でのクリックはすべて、すでに開いたページに戻るときでさえ、ページ自身のリクエストが始まる前にセッションのリクエストを待っていました。saasyland.com では、管理画面のサイドバーでの 190〜300 ms のクリックのうち 60〜70 ms がこのリクエストでした。

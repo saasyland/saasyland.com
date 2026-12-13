@@ -19,7 +19,7 @@ Chaque session enregistre aussi `country`, un champ supplémentaire de Better Au
 | `listUserSessions`                        | `session: ["list"]`                        | `UserSessions` |
 | `revokeUserSession`, `revokeUserSessions` | `session: ["revoke"]`                      | `UserSessions` |
 
-`getActiveSessions` renvoie les sessions non expirées de l’utilisateur courant, de la plus récente à la plus ancienne, et exclut les sessions d’emprunt d’identité. `listUserSessions` renvoie les sessions non expirées d’un autre utilisateur à partir du `listUserSessions` de Better Auth, de la plus récente à la plus ancienne et sans leurs jetons, sessions d’emprunt d’identité comprises. `revokeUserSession` reçoit un ID de session et retrouve son jeton côté serveur, si bien qu’aucun jeton n’atteint le navigateur.
+`getActiveSessions` renvoie les sessions non expirées de l’utilisateur courant, de la plus récente à la plus ancienne, et exclut les sessions d’emprunt d’identité. `listUserSessions` lit les sessions non expirées d’un autre utilisateur dans la table `session`, de la plus récente à la plus ancienne et sans leurs jetons, sessions d’emprunt d’identité comprises ; il n’appelle plus le `listUserSessions` de Better Auth, qui relisait deux fois la session de l’appelant après `authorized` ([Performances](/docs/conventions/performance#workspace-pages-load-in-one-round)). `revokeUserSession` reçoit un ID de session et retrouve son jeton côté serveur, si bien qu’aucun jeton n’atteint le navigateur.
 
 ## Interface
 

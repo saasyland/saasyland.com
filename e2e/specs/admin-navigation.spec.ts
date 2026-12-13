@@ -1,7 +1,9 @@
 import type { Locator, Page } from "@playwright/test"
 
 import coursesNavigation from "../../messages/en-US/navigation.courses.json" with { type: "json" }
+import paymentsNavigation from "../../messages/en-US/navigation.payments.json" with { type: "json" }
 import adminCourses from "../../messages/en-US/pages.admin.courses.json" with { type: "json" }
+import adminOrders from "../../messages/en-US/pages.admin.orders.json" with { type: "json" }
 import adminSidebar from "../../messages/en-US/pages.admin.sidebar.json" with { type: "json" }
 import { LOCAL_SERVER_ORIGIN } from "../../src/data/local-server"
 import { SESSION_EXPIRED_CODE } from "../../src/integrations/better-auth/auth.errors"
@@ -43,6 +45,27 @@ const serverFunctionRequests = (page: Page): string[] => {
     if (request.url().includes("/_serverFn/")) requests.push(request.url())
   })
   return requests
+}
+
+const scriptRequests = (page: Page): string[] => {
+  const requests: string[] = []
+  page.on("request", (request) => {
+    if (request.resourceType() === "script") requests.push(request.url())
+  })
+  return requests
+}
+
+const preloadConsole = async (page: Page): Promise<void> => {
+  await page.mouse.move(1, 1)
+  await page.evaluate(
+    async () =>
+      new Promise<void>((resolve) => {
+        requestIdleCallback(() => {
+          resolve()
+        })
+      }),
+  )
+  await page.waitForLoadState("networkidle")
 }
 
 const holdServerFunctions = async (page: Page): Promise<() => void> => {
@@ -99,6 +122,21 @@ test("hovering a console entry loads its page, so the click opens it while every
 
   await expect(page.getByRole("heading", { level: 1, name: adminCourses.title })).toBeVisible()
   release()
+})
+
+test("a pointer that moves on the console loads the code and messages of its pages once it is idle, so a click on one loads no script", async ({
+  appPage,
+  baseURL,
+  page,
+}) => {
+  const sidebar = await openConsole(page, appPage, baseURL)
+  await preloadConsole(page)
+  const scripts = scriptRequests(page)
+
+  await sidebar.getByRole("link", { exact: true, name: paymentsNavigation.admin.orders }).click()
+
+  await expect(page.getByRole("heading", { level: 1, name: adminOrders.title })).toBeVisible()
+  expect(scripts).toEqual([])
 })
 
 test("an admin whose session ended elsewhere is sent to sign-in by the first server function that refuses it", async ({ appPage, baseURL, page }) => {

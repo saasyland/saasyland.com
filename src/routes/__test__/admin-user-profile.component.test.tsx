@@ -56,9 +56,11 @@ const SIGNED_IN = new Date("2025-01-01T12:00:00Z")
 const SESSIONS_READ_AT = new Date("2025-01-01T12:05:00Z")
 
 const session = (overrides: Partial<UserSession> = {}): UserSession => ({
+  country: null,
   createdAt: SIGNED_IN,
   expiresAt: new Date("2025-01-08T12:00:00Z"),
   id: "laptop-session",
+  impersonatedBy: null,
   ipAddress: "192.0.2.1",
   updatedAt: SIGNED_IN,
   userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 15_0) Firefox/140.0",

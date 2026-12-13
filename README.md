@@ -236,7 +236,7 @@ Where customers buy, copy their licence key and CLI commands, see their orders a
 - **Licence.** Licence owners see their key and the CLI commands that activate it, generate a project, show and free a machine, each to copy, and a link to upgrade to each higher tier for the difference, which keeps their key and raises its machine limit.
 - **Support.** Complete and Agency owners see on the overview, and in the purchase confirmation, how to reach priority support, answered within one business day, and Agency owners how to book their architecture call, each by email to the support address.
 - **Billing.** `/app/billing` lists the account's subscriptions with their price, status and renewal date and its orders with their invoice number, amount, refund and status, downloads a paid order's invoice, asking Polar to generate it first when it has not yet, and opens the Polar customer portal, once the address is confirmed, to manage payment methods, invoices and subscriptions.
-- **Settings.** In `/app/settings` a customer picks the time zone that every date in the workspace is shown in, changes the email address, changes or sets the password, turns two-factor authentication on and off, connects and disconnects GitHub and Google, signs out other devices, and deletes the account.
+- **Settings.** In `/app/settings` a customer picks the time zone that every date in the workspace is shown in, changes the email address, changes or sets the password, turns two-factor authentication on and off, connects and disconnects GitHub and Google, signs out other devices, sees what the account's role allows, and deletes the account.
 
 **The checkout, the licence card and settings**
 

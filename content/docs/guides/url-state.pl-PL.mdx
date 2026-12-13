@@ -18,7 +18,7 @@ export const settingsSearchSchema = zod.object({
 })
 ```
 
-`src/routes/app.settings.tsx` przekazuje ten schemat do `validateSearch` i usuwa domyślną zakładkę z adresu przez `stripSearchParams({ tab: SETTINGS_TAB.GENERAL })`, więc `/app/settings` pozostaje kanonicznym adresem zakładki **Ogólne**.
+`src/routes/app.settings.tsx` przekazuje ten schemat do `validateSearch` i usuwa domyślną zakładkę z adresu przez `stripSearchParams({ tab: SETTINGS_TAB.PROFILE })`, więc `/app/settings` pozostaje kanonicznym adresem sekcji **Profil**.
 
 ## Odczytaj je
 

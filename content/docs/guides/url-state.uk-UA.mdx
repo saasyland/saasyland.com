@@ -18,7 +18,7 @@ export const settingsSearchSchema = zod.object({
 })
 ```
 
-`src/routes/app.settings.tsx` передає цю схему у `validateSearch` і прибирає типову вкладку з URL за допомогою `stripSearchParams({ tab: SETTINGS_TAB.GENERAL })`, тож `/app/settings` лишається канонічною адресою вкладки **Загальні**.
+`src/routes/app.settings.tsx` передає цю схему у `validateSearch` і прибирає типову вкладку з URL за допомогою `stripSearchParams({ tab: SETTINGS_TAB.PROFILE })`, тож `/app/settings` лишається канонічною адресою розділу **Профіль**.
 
 ## Читайте їх
 

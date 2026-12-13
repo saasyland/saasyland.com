@@ -18,7 +18,7 @@ export const settingsSearchSchema = zod.object({
 })
 ```
 
-`src/routes/app.settings.tsx` übergibt dieses Schema an `validateSearch` und entfernt den Standard-Tab mit `stripSearchParams({ tab: SETTINGS_TAB.GENERAL })` aus der URL, sodass `/app/settings` die kanonische Adresse des Tabs **Allgemein** bleibt.
+`src/routes/app.settings.tsx` übergibt dieses Schema an `validateSearch` und entfernt den Standard-Tab mit `stripSearchParams({ tab: SETTINGS_TAB.PROFILE })` aus der URL, sodass `/app/settings` die kanonische Adresse des Bereichs **Profil** bleibt.
 
 ## Parameter lesen
 

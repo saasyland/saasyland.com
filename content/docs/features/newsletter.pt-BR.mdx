@@ -54,12 +54,12 @@ Todo e-mail termina com uma linha explicando por que o leitor o recebe e um link
 
 ## Na área do cliente [#in-the-workspace]
 
-Um cliente com sessão iniciada ativa e desativa o diário de desenvolvimento na aba Geral de `/app/settings`, onde `NewsletterCard` (`src/presentation/components/custom/newsletter-card.tsx`) vem depois das preferências ([Configurações](/docs/features/settings#newsletter)). O loader da página pré-carrega `getNewsletterSubscriptionQuery`, que informa se o endereço da conta está inscrito, e a chave chama `setNewsletterSubscription` com o idioma da página. As duas executam `authorized()` e tiram o endereço da sessão, então uma conta só muda a própria inscrição.
+Um cliente com sessão iniciada ativa e desativa o diário de desenvolvimento na seção Preferências de `/app/settings`, onde `NewsletterCard` (`src/presentation/components/custom/newsletter-card.tsx`) vem depois do fuso horário ([Configurações](/docs/features/settings#newsletter)). O loader da página pré-carrega `getNewsletterSubscriptionQuery`, que informa se o endereço da conta está inscrito, e a chave chama `setNewsletterSubscription` com o idioma da página. As duas executam `authorized()` e tiram o endereço da sessão, então uma conta só muda a própria inscrição.
 
 - Ativar a chave inscreve o endereço na hora com a origem `app`, sem e-mail de confirmação, porque a conta já confirmou o endereço. Enquanto ele não estiver confirmado, a chave não consegue ativá-lo e pede para confirmar o endereço primeiro, e `setNewsletterSubscription` recusa com `FORBIDDEN`.
 - Desativá-la cancela a inscrição do endereço e registra quando, como faz o link de cancelamento, esteja o endereço confirmado ou não.
 
-A chave mostra o novo estado enquanto a mudança é salva; depois o card lê a inscrição de novo e confirma com um aviso. O card, seu esqueleto `NewsletterCardPending` (`newsletter-pending.tsx`) e seus textos (`components.custom.newsletter-card`) pertencem à funcionalidade de newsletter, então um site criado sem newsletter não tem o card.
+A chave mostra o novo estado enquanto a mudança é salva; depois a linha lê a inscrição de novo e confirma com um aviso. A linha e seus textos (`components.custom.newsletter-card`) pertencem à funcionalidade de newsletter, então um site criado sem newsletter não tem essa linha.
 
 ## Páginas relacionadas
 

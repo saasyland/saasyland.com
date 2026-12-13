@@ -5,16 +5,27 @@ metaTitle: "Налаштування акаунта для клієнтів і �
 metaDescription: "Екрани /app/settings і /admin/settings: параметри, розсилка, електронна пошта, пароль, 2FA, під’єднані акаунти, сесії та видалення акаунта."
 ---
 
-`src/routes/app.settings.tsx` і `src/routes/admin.settings.tsx` показують дві вкладки з `SETTINGS_TABS` (`src/data/auth.ts`), **Загальні** і **Безпека**. Вкладка — це параметр пошуку `tab`, який перевіряє `settingsSearchSchema` і який зникає з адреси, коли вкладка типова, тож посилання OAuth повертає на `?tab=security`. Картки розташовані в `src/presentation/components/custom/settings`, мають спільний простір імен `auth.security`, який завантажують макети `/app` і `/admin`, і однаково служать клієнтам та адміністраторам; лише вкладка «Загальні» клієнта закінчується карткою **Видалення облікового запису**. Обидва loader-и попередньо завантажують список сесій (`getActiveSessionsQuery`) і способи входу (`listAccountsQuery`), а `/app/settings` також попередньо завантажує підписку на розсилку й виконує завантаження для попереджень про видалення облікового запису.
+`src/routes/app.settings.tsx` і `src/routes/admin.settings.tsx` показують заголовок сторінки, а під ним `SettingsTabs` (`src/presentation/components/custom/settings/settings-tabs.tsx`) — меню розділів поруч із вибраним розділом. Розділи — це `SETTINGS_TABS` у `src/data/auth.ts`: **Профіль**, **Параметри**, **Безпека**, **Сесії**, **Під’єднані облікові записи**, **Компанія** й **Обліковий запис**. Розділ — це параметр пошуку `tab`, який перевіряє `settingsSearchSchema` і який зникає з адреси для типового розділу «Профіль», тож посилання OAuth повертає на `?tab=connected-accounts`, а посилання на `?tab=security` і далі відкриває пароль і двофакторну автентифікацію. `/app/settings` не має розділу «Компанія», `/admin/settings` показує його лише ролі з `BUSINESS_PROFILE_PERMISSION`, а розділ, якого немає в меню, відкриває «Профіль». Рядки тримають свої тексти в просторі імен `auth.security`, який завантажують макети `/app` і `/admin`; назви розділів, їхні описи й огляд облікового запису лежать у `components.custom.settings`. Обидва loader-и попередньо завантажують список сесій (`getActiveSessionsQuery`) і способи входу (`listAccountsQuery`), а `/app/settings` також попередньо завантажує підписку на розсилку й виконує завантаження для попереджень про видалення облікового запису.
 
-| Вкладка  | `/app/settings`                                                          | `/admin/settings`                                                         |
-| -------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
-| Загальні | `PreferencesCard`, `NewsletterCard`, `EmailCard`, `DeleteAccountCard`    | `BusinessProfileCard`, `BusinessLogoCard`, `PreferencesCard`, `EmailCard` |
-| Безпека  | `PasswordCard`, `TwoFactorCard`, `ConnectedAccountsCard`, `SessionsCard` | `PasswordCard`, `TwoFactorCard`, `ConnectedAccountsCard`, `SessionsCard`  |
+| Розділ                     | `/app/settings`                       | `/admin/settings`                         |
+| -------------------------- | ------------------------------------- | ----------------------------------------- |
+| Профіль                    | `NameCard`, `EmailCard`               | `NameCard`, `EmailCard`                   |
+| Параметри                  | `PreferencesCard`, `NewsletterCard`   | `PreferencesCard`                         |
+| Безпека                    | `PasswordCard`, `TwoFactorCard`       | `PasswordCard`, `TwoFactorCard`           |
+| Сесії                      | `SessionsCard`                        | `SessionsCard`                            |
+| Під’єднані облікові записи | `ConnectedAccountsCard`               | `ConnectedAccountsCard`                   |
+| Компанія                   | немає                                 | `BusinessLogoCard`, `BusinessProfileCard` |
+| Обліковий запис            | `AccountSummary`, `DeleteAccountCard` | `AccountSummary`                          |
+
+## Розкладка [#layout]
+
+Від точки перелому `lg` меню — це закріплена колонка завширшки `13rem` ліворуч, а розділ стоїть поруч, завширшки щонайбільше `48rem`; на вужчих екранах меню — це ряд вкладок над розділом, який прокручується вбік. Меню — це `Tabs` із shadcn з одним `TabsLink` на розділ, тож кожен пункт — посилання, що працює ще до гідратації сторінки. У широкому вікні вкладки стають вертикальними, щойно сторінка запрацює і `matchMedia` про це повідомить, а доти вони горизонтальні; саму розкладку задають класи `lg:`, тож під час гідратації нічого не зсувається. Рендериться лише вибраний розділ.
+
+Кожен розділ — це `SettingsSection` (`settings-section.tsx`): одна `Card` із shadcn з назвою розділу й однорядковим описом у заголовку, а під ними його налаштування — рядки на всю ширину, розділені лінією. Рядок — це `Field` із shadcn з `orientation="responsive"`: назва й опис ліворуч, елемент керування праворуч, на телефоні одне під одним. Рядок зберігається сам, як ім’я, адреса, часовий пояс і розсилка, а розділ зберігається один раз, коли його поля пов’язані, як профіль компанії; кнопка завершує свій рядок або свій розділ. Рядки спільно використовують `SETTINGS_ROW_CLASS`, `SETTINGS_CONTROL_CLASS` і `SETTINGS_ACTIONS_CLASS` з `src/data/auth.ts`.
 
 ## Профіль компанії [#business-profile]
 
-Вкладка «Загальні» в `/admin/settings` починається з двох карток про компанію, яка керує сайтом, а не про адміністратора, що увійшов: `BusinessProfileCard` і `BusinessLogoCard`, обидві в `src/presentation/components/custom/admin/business-profile-card.tsx`. Вони читають `businessProfileQuery`, який loader сторінки завантажує заздалегідь, і кожен сценарій використання за ними перевіряє `settings: ["manage"]`.
+Розділ **Компанія** на `/admin/settings` стосується компанії, яка керує сайтом, а не адміністратора, що ввійшов. Спершу йде `BusinessLogoCard` — рядок із логотипом і його кнопками, потім `BusinessProfileCard` — три рядки, які кнопка **Зберегти профіль** зберігає разом наприкінці розділу; обидва розташовані в `src/presentation/components/custom/admin/business-profile-card.tsx`. Вони читають `businessProfileQuery`, який loader сторінки завантажує заздалегідь, а кожен сценарій за ними перевіряє `settings: ["manage"]`.
 
 - Таблиця `business_profile` (`src/modules/business-profile`) має один рядок, `BUSINESS_PROFILE_ID`, який вставляє міграція, що створює таблицю. Назва й адреса підтримки спершу дорівнюють `APP_NAME` і `CONTACT_EMAIL`, поштова адреса порожня, логотипа немає.
 - Кнопка **Зберегти профіль** викликає `updateBusinessProfile`, який обрізає пробіли на краях трьох полів і перевіряє їх через `businessProfileZodSchemas.updateBusinessProfile`: назва не довша за `BUSINESS_NAME_MAX_LENGTH` символів, дійсна електронна адреса та поштова адреса не довша за `BUSINESS_ADDRESS_MAX_LENGTH` символів, збережена рядок за рядком так, як її ввели.
@@ -33,7 +44,7 @@ metaDescription: "Екрани /app/settings і /admin/settings: парамет�
 
 ## Розсилка [#newsletter]
 
-На `/app/settings` після параметрів іде `NewsletterCard` з одним перемикачем, який вмикає і вимикає щоденник розробки для адреси облікового запису: одразу й без листа з підтвердженням, бо обліковий запис уже підтвердив цю адресу. Поки адресу не підтверджено, перемикач може лише вимкнути щоденник розробки. Картку додає [можливість](/docs/conventions/testing#tests-follow-the-features) розсилки, тож сайт, зібраний без неї, картки не має; див. [Розсилка](/docs/features/newsletter#in-the-workspace).
+У розділі «Параметри» на `/app/settings` після часового поясу йде `NewsletterCard` з одним перемикачем, який вмикає і вимикає щоденник розробки для адреси облікового запису: одразу й без листа з підтвердженням, бо обліковий запис уже підтвердив цю адресу. Доки адресу не підтверджено, перемикач може лише вимкнути щоденник розробки. Рядок додає [можливість](/docs/conventions/testing#tests-follow-the-features) розсилки, тож сайт, зібраний без неї, його не має; див. [Розсилка](/docs/features/newsletter#in-the-workspace).
 
 ## Електронна адреса [#email-address]
 
@@ -49,11 +60,15 @@ metaDescription: "Екрани /app/settings і /admin/settings: парамет�
 
 ## Під’єднані облікові записи
 
-`ConnectedAccountsCard` показує GitHub і Google з `OAUTH_PROVIDERS` з датою, коли кожен під’єднано. Кнопка **Під’єднати** викликає `linkSocial` з Better Auth у браузері: запит проходить через провайдера й повертається на `?tab=security`, а помилка повертається як `?error=` і показує в картці своє повідомлення з `auth.errors`. Better Auth пов’язує обліковий запис, адреса якого в провайдера відрізняється від адреси самого облікового запису (`accountLinking.allowDifferentEmails`), бо зв’язування починає власник, який уже ввійшов. Кнопка **Від’єднати** викликає `unlinkAccount` (потрібен вхід, з обмеженням частоти) з ID рядка облікового запису. Картка пропонує цю дію лише тоді, коли в облікового запису є інший спосіб входу, а Better Auth у будь-якому разі відмовляється від’єднати останній; обліковому запису, єдиний спосіб входу в який — провайдер, картка пропонує спершу задати пароль або під’єднати інший обліковий запис. **Від’єднати** спершу просить підтвердження, яке називає провайдера.
+`ConnectedAccountsCard` показує GitHub і Google з `OAUTH_PROVIDERS` з датою, коли кожен під’єднано. Кнопка **Під’єднати** викликає `linkSocial` з Better Auth у браузері: запит проходить через провайдера й повертається на `?tab=connected-accounts`, а помилка повертається як `?error=` і показує в картці своє повідомлення з `auth.errors`. Better Auth пов’язує обліковий запис, адреса якого в провайдера відрізняється від адреси самого облікового запису (`accountLinking.allowDifferentEmails`), бо зв’язування починає власник, який уже ввійшов. Кнопка **Від’єднати** викликає `unlinkAccount` (потрібен вхід, з обмеженням частоти) з ID рядка облікового запису. Картка пропонує цю дію лише тоді, коли в облікового запису є інший спосіб входу, а Better Auth у будь-якому разі відмовляється від’єднати останній; обліковому запису, єдиний спосіб входу в який — провайдер, картка пропонує спершу задати пароль або під’єднати інший обліковий запис. **Від’єднати** спершу просить підтвердження, яке називає провайдера.
 
 ## Сесії
 
 `SessionsCard` показує браузери, у яких виконано вхід, починаючи з поточного. Див. [Сесії](/docs/features/sessions).
+
+## Огляд облікового запису [#account-summary]
+
+Розділ **Обліковий запис** починається з `AccountSummary` (`account-summary.tsx`) — даних, які змінюють деінде, по одному в рядку: ім’я та адреса з `Badge`, що каже, чи адресу підтверджено, і посиланням на «Профіль»; роль із назвою та кодом; дозволи, які дає роль, прочитані з `ROLES[role].statements` в `auth.access.ts`, кожен ресурс із діями як код, або одне речення для клієнта, чия роль не дає жодних; способи входу з `listAccountsQuery` з посиланням на «Під’єднані облікові записи»; і коли створено обліковий запис, у форматі `auth.dates.dateTime`. Роль, якої сайт не визначає, вважається `DEFAULT_ROLE_CODE`. На `/app/settings` розділ завершує `DeleteAccountCard`.
 
 ## Видалення облікового запису [#delete-account]
 
@@ -65,6 +80,4 @@ metaDescription: "Екрани /app/settings і /admin/settings: парамет�
 
 ## Скелетони
 
-`PreferencesCardPending` з `preferences-card-pending.tsx`, а також `SettingsTabsPending`, `EmailCardPending` і `DeleteAccountCardPending` з `custom/settings/settings-pending.tsx` малюють `AdminSettingsPending`, `AppSettingsPending` і `AppDeleteAccountPending`. Вони мають власні файли, бо кожна сторінка завантажує скелетони, а файли карток містять форми (див. [Продуктивність](/docs/conventions/performance#skeletons-stay-in-the-entry-script)). Скелетон малює вкладку «Загальні». `BusinessProfileCardPending` і `BusinessLogoCardPending` з `custom/admin/business-profile-pending.tsx` відкривають вкладку «Загальні» адміністратора в `AdminSettingsPending`.
-
-`AppSettingsPending` також малює `NewsletterCardPending` з `newsletter-pending.tsx` — скелетон картки, який додає можливість розсилки.
+`SettingsSectionsPending` з `custom/settings/settings-pending.tsx` малює меню — по пункту на кожен розділ, який повертає `settingsSections`, — і одну картку розділу з двома рядками у формі «Профілю». `AppSettingsPending` і `AdminSettingsPending` малюють його під `PageHeaderPending`, адмінпанель — із «Компанією» для ролі з `BUSINESS_PROFILE_PERMISSION`. Він має власний файл, бо кожна сторінка завантажує скелетони, а файли рядків містять форми (див. [Продуктивність](/docs/conventions/performance#skeletons-stay-in-the-entry-script)). `DeleteAccountCardPending` із того самого файлу малює `AppDeleteAccountPending`.

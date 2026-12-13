@@ -5,16 +5,27 @@ metaTitle: "Impostazioni dell’account per clienti e admin"
 metaDescription: "Schermate /app/settings e /admin/settings: preferenze, newsletter, email, password, due fattori, account collegati, sessioni ed eliminazione dell’account."
 ---
 
-`src/routes/app.settings.tsx` e `src/routes/admin.settings.tsx` mostrano due schede da `SETTINGS_TABS` (`src/data/auth.ts`), **Generale** e **Sicurezza**. La scheda è il parametro di ricerca `tab`, convalidato da `settingsSearchSchema` e tolto dall’indirizzo quando è quella predefinita, così un link OAuth torna a `?tab=security`. Le card si trovano in `src/presentation/components/custom/settings`, condividono il namespace `auth.security`, caricato dai layout di `/app` e `/admin`, e servono sia i clienti sia gli amministratori; solo la scheda Generale del cliente termina con **Elimina l’account**. Entrambi i loader precaricano l’elenco delle sessioni (`getActiveSessionsQuery`) e i metodi di accesso (`listAccountsQuery`), e `/app/settings` precarica anche l’iscrizione alla newsletter ed esegue i caricamenti degli avvisi sull’eliminazione dell’account.
+`src/routes/app.settings.tsx` e `src/routes/admin.settings.tsx` mostrano l’intestazione della pagina e, sotto, `SettingsTabs` (`src/presentation/components/custom/settings/settings-tabs.tsx`), un menu delle sezioni accanto alla sezione scelta. Le sezioni sono `SETTINGS_TABS` in `src/data/auth.ts`: **Profilo**, **Preferenze**, **Sicurezza**, **Sessioni**, **Account collegati**, **Azienda** e **Account**. La sezione è il parametro di ricerca `tab`, convalidato da `settingsSearchSchema` e tolto dall’indirizzo per Profilo, quella predefinita, così un link OAuth torna a `?tab=connected-accounts` e un link a `?tab=security` apre ancora la password e l’autenticazione a due fattori. `/app/settings` non ha la sezione Azienda, `/admin/settings` la mostra solo a un ruolo con `BUSINESS_PROFILE_PERMISSION`, e una sezione che il menu non elenca apre Profilo. Le righe tengono i loro testi nel namespace `auth.security`, caricato dai layout di `/app` e `/admin`; i titoli delle sezioni, le loro descrizioni e il riepilogo dell’account sono in `components.custom.settings`. Entrambi i loader precaricano l’elenco delle sessioni (`getActiveSessionsQuery`) e i metodi di accesso (`listAccountsQuery`), e `/app/settings` precarica anche l’iscrizione alla newsletter ed esegue i caricamenti degli avvisi sull’eliminazione dell’account.
 
-| Scheda    | `/app/settings`                                                          | `/admin/settings`                                                         |
-| --------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
-| Generale  | `PreferencesCard`, `NewsletterCard`, `EmailCard`, `DeleteAccountCard`    | `BusinessProfileCard`, `BusinessLogoCard`, `PreferencesCard`, `EmailCard` |
-| Sicurezza | `PasswordCard`, `TwoFactorCard`, `ConnectedAccountsCard`, `SessionsCard` | `PasswordCard`, `TwoFactorCard`, `ConnectedAccountsCard`, `SessionsCard`  |
+| Sezione           | `/app/settings`                       | `/admin/settings`                         |
+| ----------------- | ------------------------------------- | ----------------------------------------- |
+| Profilo           | `NameCard`, `EmailCard`               | `NameCard`, `EmailCard`                   |
+| Preferenze        | `PreferencesCard`, `NewsletterCard`   | `PreferencesCard`                         |
+| Sicurezza         | `PasswordCard`, `TwoFactorCard`       | `PasswordCard`, `TwoFactorCard`           |
+| Sessioni          | `SessionsCard`                        | `SessionsCard`                            |
+| Account collegati | `ConnectedAccountsCard`               | `ConnectedAccountsCard`                   |
+| Azienda           | nessuna                               | `BusinessLogoCard`, `BusinessProfileCard` |
+| Account           | `AccountSummary`, `DeleteAccountCard` | `AccountSummary`                          |
+
+## Disposizione [#layout]
+
+Dal breakpoint `lg`, il menu è una colonna fissa larga `13rem` a sinistra e la sezione sta accanto, larga al massimo `48rem`; sotto quel breakpoint, il menu è una fila di schede sopra la sezione che scorre in orizzontale. Il menu è il `Tabs` di shadcn con un `TabsLink` per sezione, così ogni voce è un link che funziona prima dell’idratazione della pagina. Le schede prendono l’orientamento verticale in una finestra larga, appena la pagina è in esecuzione e `matchMedia` lo segnala, e quello orizzontale fino ad allora; la disposizione stessa viene dalle classi `lg:`, così nulla si sposta durante l’idratazione. Viene renderizzata solo la sezione scelta.
+
+Ogni sezione è `SettingsSection` (`settings-section.tsx`): una `Card` di shadcn con il titolo della sezione e una descrizione di una riga nell’intestazione, e sotto le sue impostazioni in righe a tutta larghezza separate da una linea. Una riga è il `Field` di shadcn con `orientation="responsive"`: il titolo e la sua descrizione a sinistra, il controllo a destra, uno sotto l’altro sul telefono. Una riga salva da sola, come il nome, l’indirizzo, il fuso orario e la newsletter, e una sezione salva una volta sola quando i suoi campi vanno insieme, come il profilo aziendale; il pulsante chiude la sua riga o la sua sezione. Le righe condividono `SETTINGS_ROW_CLASS`, `SETTINGS_CONTROL_CLASS` e `SETTINGS_ACTIONS_CLASS` di `src/data/auth.ts`.
 
 ## Profilo aziendale [#business-profile]
 
-La scheda Generale di `/admin/settings` si apre con due card dedicate all’azienda che gestisce il sito, non all’amministratore che ha effettuato l’accesso: `BusinessProfileCard` e `BusinessLogoCard`, entrambe in `src/presentation/components/custom/admin/business-profile-card.tsx`. Leggono `businessProfileQuery`, che il loader della pagina precarica, e ogni caso d’uso dietro di esse controlla `settings: ["manage"]`.
+La sezione **Azienda** di `/admin/settings` riguarda l’azienda che gestisce il sito e non l’amministratore autenticato. Prima viene `BusinessLogoCard`, una riga con il logo e i suoi pulsanti, poi `BusinessProfileCard`, tre righe che **Salva il profilo** salva insieme alla fine della sezione; entrambe sono in `src/presentation/components/custom/admin/business-profile-card.tsx`. Leggono `businessProfileQuery`, che il loader della pagina precarica, e ogni caso d’uso dietro di loro verifica `settings: ["manage"]`.
 
 - La tabella `business_profile` (`src/modules/business-profile`) ha una sola riga, `BUSINESS_PROFILE_ID`, che la migrazione che crea la tabella inserisce. Il nome e l’email di assistenza partono da `APP_NAME` e `CONTACT_EMAIL`, l’indirizzo postale è vuoto e non c’è un logo.
 - **Salva il profilo** chiama `updateBusinessProfile`, che toglie gli spazi ai bordi dei tre campi e li convalida con `businessProfileZodSchemas.updateBusinessProfile`: un nome di al massimo `BUSINESS_NAME_MAX_LENGTH` caratteri, un’email valida e un indirizzo di al massimo `BUSINESS_ADDRESS_MAX_LENGTH` caratteri, salvato riga per riga come è stato scritto.
@@ -33,7 +44,7 @@ La lingua non viene salvata: è il locale nell’URL, si cambia con `LocaleSelec
 
 ## Newsletter [#newsletter]
 
-Su `/app/settings`, `NewsletterCard` segue le preferenze con un interruttore che attiva e disattiva il diario di sviluppo per l’indirizzo dell’account: subito e senza email di conferma, perché l’account ha già confermato quell’indirizzo. Finché l’indirizzo non è confermato, l’interruttore può solo disattivarlo. La [funzionalità](/docs/conventions/testing#tests-follow-the-features) newsletter aggiunge la card, quindi un sito costruito senza questa funzionalità non la mostra; vedi [Newsletter](/docs/features/newsletter#in-the-workspace).
+Nella sezione Preferenze di `/app/settings`, `NewsletterCard` segue il fuso orario con un interruttore che attiva e disattiva il diario di sviluppo per l’indirizzo dell’account: subito e senza email di conferma, perché l’account ha già confermato quell’indirizzo. Finché l’indirizzo non è confermato, l’interruttore può solo disattivare il diario di sviluppo. La [funzionalità](/docs/conventions/testing#tests-follow-the-features) newsletter aggiunge la riga, quindi un sito costruito senza di essa non la ha; vedi [Newsletter](/docs/features/newsletter#in-the-workspace).
 
 ## Indirizzo email [#email-address]
 
@@ -49,11 +60,15 @@ Su `/app/settings`, `NewsletterCard` segue le preferenze con un interruttore che
 
 ## Account collegati
 
-`ConnectedAccountsCard` elenca GitHub e Google da `OAUTH_PROVIDERS` con la data in cui ciascuno è stato collegato. **Collega** chiama `linkSocial` di Better Auth dal browser, che passa dal provider e torna a `?tab=security`; un errore torna come `?error=` e mostra il suo messaggio di `auth.errors` nella card. Better Auth collega anche un account il cui indirizzo presso il provider è diverso da quello dell’account (`accountLinking.allowDifferentEmails`), perché è il proprietario autenticato ad avviare il collegamento. **Scollega** chiama `unlinkAccount` (autenticato, con rate limit) con l’ID della riga dell’account. La card lo offre solo finché l’account ha un altro modo per accedere, e Better Auth si rifiuta comunque di scollegare l’ultimo; a un account che accede solo tramite un provider viene chiesto di impostare una password o di collegare prima un altro account. **Scollega** chiede prima una conferma che nomina il provider.
+`ConnectedAccountsCard` elenca GitHub e Google da `OAUTH_PROVIDERS` con la data in cui ciascuno è stato collegato. **Collega** chiama `linkSocial` di Better Auth dal browser, che passa dal provider e torna a `?tab=connected-accounts`; un errore torna come `?error=` e mostra il suo messaggio di `auth.errors` nella card. Better Auth collega anche un account il cui indirizzo presso il provider è diverso da quello dell’account (`accountLinking.allowDifferentEmails`), perché è il proprietario autenticato ad avviare il collegamento. **Scollega** chiama `unlinkAccount` (autenticato, con rate limit) con l’ID della riga dell’account. La card lo offre solo finché l’account ha un altro modo per accedere, e Better Auth si rifiuta comunque di scollegare l’ultimo; a un account che accede solo tramite un provider viene chiesto di impostare una password o di collegare prima un altro account. **Scollega** chiede prima una conferma che nomina il provider.
 
 ## Sessioni
 
 `SessionsCard` elenca i browser con cui è stato effettuato l’accesso, questo per primo. Vedi [Sessioni](/docs/features/sessions).
+
+## Riepilogo dell’account [#account-summary]
+
+La sezione **Account** si apre con `AccountSummary` (`account-summary.tsx`), dati che si modificano altrove, uno per riga: il nome e l’indirizzo, con un `Badge` che dice se l’indirizzo è verificato e un link a Profilo; il ruolo, con la sua etichetta e il suo codice; i permessi che il ruolo concede, letti da `ROLES[role].statements` in `auth.access.ts`, ogni risorsa con le sue azioni come codice, oppure una frase per un cliente, il cui ruolo non ne concede nessuno; i metodi di accesso da `listAccountsQuery`, con un link ad Account collegati; e quando è stato creato l’account, nel formato `auth.dates.dateTime`. Un ruolo che il sito non definisce vale come `DEFAULT_ROLE_CODE`. In `/app/settings`, `DeleteAccountCard` chiude la sezione.
 
 ## Eliminare l’account [#delete-account]
 
@@ -65,6 +80,4 @@ L’eliminazione dell’utente si propaga a cascata alle sue sessioni, ai metodi
 
 ## Scheletri
 
-`PreferencesCardPending`, in `preferences-card-pending.tsx`, e `SettingsTabsPending`, `EmailCardPending` e `DeleteAccountCardPending`, in `custom/settings/settings-pending.tsx`, disegnano `AdminSettingsPending`, `AppSettingsPending` e `AppDeleteAccountPending`. Hanno file propri perché ogni pagina carica gli scheletri, e i file delle card contengono i moduli (vedi [Prestazioni](/docs/conventions/performance#skeletons-stay-in-the-entry-script)). Uno scheletro disegna la scheda Generale. `BusinessProfileCardPending` e `BusinessLogoCardPending`, in `custom/admin/business-profile-pending.tsx`, aprono la scheda Generale dell’amministratore in `AdminSettingsPending`.
-
-`AppSettingsPending` disegna anche `NewsletterCardPending`, da `newsletter-pending.tsx`, lo scheletro della card aggiunta dalla funzionalità newsletter.
+`SettingsSectionsPending`, in `custom/settings/settings-pending.tsx`, disegna il menu, una voce per ogni sezione che `settingsSections` restituisce, e una card di sezione con due righe, nella forma di Profilo. `AppSettingsPending` e `AdminSettingsPending` lo disegnano sotto `PageHeaderPending`, la console con Azienda per un ruolo con `BUSINESS_PROFILE_PERMISSION`. Ha un file proprio perché ogni pagina carica gli scheletri e i file delle righe contengono i moduli (vedi [Prestazioni](/docs/conventions/performance#skeletons-stay-in-the-entry-script)). `DeleteAccountCardPending`, nello stesso file, disegna `AppDeleteAccountPending`.

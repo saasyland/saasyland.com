@@ -18,7 +18,7 @@ export const settingsSearchSchema = zod.object({
 })
 ```
 
-`src/routes/app.settings.tsx` passe ce schéma à `validateSearch` et retire l’onglet par défaut de l’URL avec `stripSearchParams({ tab: SETTINGS_TAB.GENERAL })`, si bien que `/app/settings` reste l’adresse canonique de l’onglet **Général**.
+`src/routes/app.settings.tsx` passe ce schéma à `validateSearch` et retire l’onglet par défaut de l’URL avec `stripSearchParams({ tab: SETTINGS_TAB.PROFILE })`, si bien que `/app/settings` reste l’adresse canonique de la section **Profil**.
 
 ## Les lire
 

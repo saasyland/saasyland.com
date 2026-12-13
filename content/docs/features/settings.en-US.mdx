@@ -5,16 +5,27 @@ metaTitle: "Account settings for customers and admins"
 metaDescription: "The /app/settings and /admin/settings screens: preferences, newsletter, email, password, two-factor, connected accounts, sessions and account deletion."
 ---
 
-`src/routes/app.settings.tsx` and `src/routes/admin.settings.tsx` render two tabs from `SETTINGS_TABS` (`src/data/auth.ts`), **General** and **Security**. The tab is the `tab` search param, validated by `settingsSearchSchema` and dropped from the address when it is the default, so an OAuth link returns to `?tab=security`. The cards live in `src/presentation/components/custom/settings`, share the `auth.security` namespace, which the `/app` and `/admin` layouts load, and serve customers and admins alike; only the customer's General tab ends with **Delete account**. Both loaders preload the session list (`getActiveSessionsQuery`) and the sign-in methods (`listAccountsQuery`), and `/app/settings` also prefetches the newsletter subscription and runs the loads of the account deletion notices.
+`src/routes/app.settings.tsx` and `src/routes/admin.settings.tsx` show the page header, then `SettingsTabs` (`src/presentation/components/custom/settings/settings-tabs.tsx`), a menu of the sections beside the selected one. The sections are `SETTINGS_TABS` in `src/data/auth.ts`: **Profile**, **Preferences**, **Security**, **Sessions**, **Connected accounts**, **Business** and **Account**. The section is the `tab` search param, validated by `settingsSearchSchema` and dropped from the address for Profile, the default, so an OAuth link returns to `?tab=connected-accounts` and a link to `?tab=security` still opens the password and two-factor authentication. `/app/settings` has no Business section, `/admin/settings` lists it only for a role with `BUSINESS_PROFILE_PERMISSION`, and a section the menu does not list opens Profile. The rows keep their messages in the `auth.security` namespace, which the `/app` and `/admin` layouts load; the section titles, their descriptions and the account summary are in `components.custom.settings`. Both loaders preload the session list (`getActiveSessionsQuery`) and the sign-in methods (`listAccountsQuery`), and `/app/settings` also prefetches the newsletter subscription and runs the loads of the account deletion notices.
 
-| Tab      | `/app/settings`                                                          | `/admin/settings`                                                         |
-| -------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
-| General  | `PreferencesCard`, `NewsletterCard`, `EmailCard`, `DeleteAccountCard`    | `BusinessProfileCard`, `BusinessLogoCard`, `PreferencesCard`, `EmailCard` |
-| Security | `PasswordCard`, `TwoFactorCard`, `ConnectedAccountsCard`, `SessionsCard` | `PasswordCard`, `TwoFactorCard`, `ConnectedAccountsCard`, `SessionsCard`  |
+| Section            | `/app/settings`                       | `/admin/settings`                         |
+| ------------------ | ------------------------------------- | ----------------------------------------- |
+| Profile            | `NameCard`, `EmailCard`               | `NameCard`, `EmailCard`                   |
+| Preferences        | `PreferencesCard`, `NewsletterCard`   | `PreferencesCard`                         |
+| Security           | `PasswordCard`, `TwoFactorCard`       | `PasswordCard`, `TwoFactorCard`           |
+| Sessions           | `SessionsCard`                        | `SessionsCard`                            |
+| Connected accounts | `ConnectedAccountsCard`               | `ConnectedAccountsCard`                   |
+| Business           | none                                  | `BusinessLogoCard`, `BusinessProfileCard` |
+| Account            | `AccountSummary`, `DeleteAccountCard` | `AccountSummary`                          |
+
+## Layout [#layout]
+
+From the `lg` breakpoint, the menu is a sticky column `13rem` wide on the left and the section sits beside it, at most `48rem` wide; below it, the menu is a line of tabs above the section that scrolls sideways. The menu is the shadcn `Tabs` with a `TabsLink` for each section, so every entry is a link that works before the page hydrates. The tabs take the vertical orientation on a wide window, which `matchMedia` reports once the page runs, and the horizontal one until then; the layout itself comes from `lg:` classes, so nothing moves when the page hydrates. Only the selected section renders.
+
+Each section is `SettingsSection` (`settings-section.tsx`): one shadcn `Card` with the section's title and one-line description in its header, and its settings below as full-width rows divided by a line. A row is the shadcn `Field` with `orientation="responsive"`: the title and its description on the left, the control on the right, stacked on a phone. A row saves on its own, as the name, the address, the time zone and the newsletter do, and a section saves once where its fields belong together, as the business profile does; the button ends its row or its section. The rows share `SETTINGS_ROW_CLASS`, `SETTINGS_CONTROL_CLASS` and `SETTINGS_ACTIONS_CLASS` from `src/data/auth.ts`.
 
 ## Business profile [#business-profile]
 
-`/admin/settings` opens its General tab with two cards about the business that runs the site rather than the signed-in admin: `BusinessProfileCard` and `BusinessLogoCard`, both in `src/presentation/components/custom/admin/business-profile-card.tsx`. They read `businessProfileQuery`, which the page's loader prefetches, and every use case behind them checks `settings: ["manage"]`.
+The **Business** section of `/admin/settings` is about the business that runs the site rather than the signed-in admin. `BusinessLogoCard` comes first, a row with the logo and its buttons, then `BusinessProfileCard`, three rows that **Save profile** saves together at the end of the section; both are in `src/presentation/components/custom/admin/business-profile-card.tsx`. They read `businessProfileQuery`, which the page's loader prefetches, and every use case behind them checks `settings: ["manage"]`.
 
 - The `business_profile` table (`src/modules/business-profile`) holds one row, `BUSINESS_PROFILE_ID`, which the migration that creates the table inserts. The name and the support email start as `APP_NAME` and `CONTACT_EMAIL`, the postal address is empty and there is no logo.
 - **Save profile** calls `updateBusinessProfile`, which trims the three fields and validates them with `businessProfileZodSchemas.updateBusinessProfile`: a name of at most `BUSINESS_NAME_MAX_LENGTH` characters, a valid email and an address of at most `BUSINESS_ADDRESS_MAX_LENGTH` characters, kept line by line as typed.
@@ -33,7 +44,7 @@ The language is not stored: it is the locale in the URL, switched with `LocaleSe
 
 ## Newsletter
 
-On `/app/settings`, `NewsletterCard` follows the preferences with one switch that turns the build log on and off for the account's address: at once and without a confirmation email, because the account has confirmed that address already. While the address is not confirmed, the switch can only turn the build log off. The newsletter [feature](/docs/conventions/testing#tests-follow-the-features) adds the card, so a site built without it has none; see [Newsletter](/docs/features/newsletter#in-the-workspace).
+In the Preferences section of `/app/settings`, `NewsletterCard` follows the time zone with one switch that turns the build log on and off for the account's address: at once and without a confirmation email, because the account has confirmed that address already. While the address is not confirmed, the switch can only turn the build log off. The newsletter [feature](/docs/conventions/testing#tests-follow-the-features) adds the row, so a site built without it has none; see [Newsletter](/docs/features/newsletter#in-the-workspace).
 
 ## Email address
 
@@ -49,11 +60,15 @@ On `/app/settings`, `NewsletterCard` follows the preferences with one switch tha
 
 ## Connected accounts
 
-`ConnectedAccountsCard` lists GitHub and Google from `OAUTH_PROVIDERS` with the date each was connected. **Connect** calls Better Auth's `linkSocial` from the browser, which goes through the provider and comes back to `?tab=security`; a failure comes back as `?error=` and shows its `auth.errors` message in the card. Better Auth links an account whose provider address differs from the account's own (`accountLinking.allowDifferentEmails`), because the signed-in owner starts the link. **Disconnect** calls `unlinkAccount` (signed in, rate limited) with the account's row ID. The card offers it only while the account has another way to sign in, and Better Auth refuses to unlink the last one in any case; an account whose only way in is a provider is told to set a password or connect another account first. **Disconnect** asks for a confirmation that names the provider before it unlinks it.
+`ConnectedAccountsCard` lists GitHub and Google from `OAUTH_PROVIDERS` with the date each was connected. **Connect** calls Better Auth's `linkSocial` from the browser, which goes through the provider and comes back to `?tab=connected-accounts`; a failure comes back as `?error=` and shows its `auth.errors` message in the card. Better Auth links an account whose provider address differs from the account's own (`accountLinking.allowDifferentEmails`), because the signed-in owner starts the link. **Disconnect** calls `unlinkAccount` (signed in, rate limited) with the account's row ID. The card offers it only while the account has another way to sign in, and Better Auth refuses to unlink the last one in any case; an account whose only way in is a provider is told to set a password or connect another account first. **Disconnect** asks for a confirmation that names the provider before it unlinks it.
 
 ## Sessions
 
 `SessionsCard` lists the signed-in browsers, this one first. See [Sessions](/docs/features/sessions).
+
+## Account summary [#account-summary]
+
+The **Account** section opens with `AccountSummary` (`account-summary.tsx`), facts that are changed elsewhere, one row each: the name and the address, with a `Badge` that says whether the address is verified and a link to Profile; the role, by its label and its code; the permissions the role grants, read from `ROLES[role].statements` in `auth.access.ts`, each resource with its actions as code, or one sentence for a customer, whose role grants none; the sign-in methods from `listAccountsQuery`, with a link to Connected accounts; and when the account was created, in the `auth.dates.dateTime` format. A role the site does not define counts as `DEFAULT_ROLE_CODE`. In `/app/settings`, `DeleteAccountCard` ends the section.
 
 ## Delete account
 
@@ -65,6 +80,4 @@ Deleting the user cascades to its sessions, sign-in methods, two-factor row and 
 
 ## Skeletons
 
-`PreferencesCardPending`, in `preferences-card-pending.tsx`, and `SettingsTabsPending`, `EmailCardPending` and `DeleteAccountCardPending`, in `custom/settings/settings-pending.tsx`, draw `AdminSettingsPending`, `AppSettingsPending` and `AppDeleteAccountPending`. They have files of their own because every page loads the skeletons, and the cards' files hold the forms (see [Performance](/docs/conventions/performance#skeletons-stay-in-the-entry-script)). A skeleton draws the General tab. `BusinessProfileCardPending` and `BusinessLogoCardPending`, in `custom/admin/business-profile-pending.tsx`, open the admin's General tab in `AdminSettingsPending`.
-
-`AppSettingsPending` also draws `NewsletterCardPending`, the newsletter feature's skeleton of its card, from `newsletter-pending.tsx`.
+`SettingsSectionsPending`, in `custom/settings/settings-pending.tsx`, draws the menu, one entry for each section that `settingsSections` returns, and one section card with two rows, the shape of Profile. `AppSettingsPending` and `AdminSettingsPending` draw it below `PageHeaderPending`, the console with Business for a role with `BUSINESS_PROFILE_PERMISSION`. It has a file of its own because every page loads the skeletons and the rows' files hold the forms (see [Performance](/docs/conventions/performance#skeletons-stay-in-the-entry-script)). `DeleteAccountCardPending`, in the same file, draws `AppDeleteAccountPending`.

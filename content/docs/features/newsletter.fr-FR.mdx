@@ -54,12 +54,12 @@ Chaque e-mail se termine par une ligne qui explique pourquoi le lecteur le reço
 
 ## Dans l’espace client [#in-the-workspace]
 
-Un client connecté active et désactive le journal de développement dans l’onglet Général de `/app/settings`, où `NewsletterCard` (`src/presentation/components/custom/newsletter-card.tsx`) suit les préférences ([Paramètres](/docs/features/settings#newsletter)). Le loader de la page précharge `getNewsletterSubscriptionQuery`, qui indique si l’adresse du compte est abonnée, et l’interrupteur appelle `setNewsletterSubscription` avec la langue de la page. Les deux exécutent `authorized()` et prennent l’adresse dans la session, si bien qu’un compte ne change que son propre abonnement.
+Un client connecté active et désactive le journal de développement dans la section Préférences de `/app/settings`, où `NewsletterCard` (`src/presentation/components/custom/newsletter-card.tsx`) suit le fuseau horaire ([Paramètres](/docs/features/settings#newsletter)). Le loader de la page précharge `getNewsletterSubscriptionQuery`, qui indique si l’adresse du compte est abonnée, et l’interrupteur appelle `setNewsletterSubscription` avec la langue de la page. Les deux exécutent `authorized()` et prennent l’adresse dans la session, si bien qu’un compte ne change que son propre abonnement.
 
 - Activer l’interrupteur abonne l’adresse immédiatement avec la source `app`, sans e-mail de confirmation, puisque le compte a déjà confirmé l’adresse. Tant qu’elle n’est pas confirmée, l’interrupteur ne peut pas l’activer et demande de confirmer d’abord l’adresse, et `setNewsletterSubscription` refuse avec `FORBIDDEN`.
 - Le désactiver désabonne l’adresse et en enregistre la date, comme le fait le lien de désabonnement, que l’adresse soit confirmée ou non.
 
-L’interrupteur affiche le nouvel état pendant l’enregistrement ; la carte relit ensuite l’abonnement et confirme par une notification. La carte, son squelette `NewsletterCardPending` (`newsletter-pending.tsx`) et ses textes (`components.custom.newsletter-card`) appartiennent à la fonctionnalité newsletter, si bien qu’un site construit sans newsletter n’a pas de carte.
+L’interrupteur affiche le nouvel état pendant l’enregistrement ; la ligne relit ensuite l’abonnement et confirme par une notification. La ligne et ses textes (`components.custom.newsletter-card`) appartiennent à la fonctionnalité newsletter, si bien qu’un site construit sans newsletter n’a pas cette ligne.
 
 ## Pages associées
 

@@ -27,7 +27,10 @@ interface AuthRouteContext {
 
 interface ProtectedRouteContext extends AuthRouteContext, Pick<AnyRouteMatch, "cause"> {
   location: Pick<ParsedLocation, "publicHref">
+  preload?: boolean
 }
+
+type SessionRead = "current" | "fresh" | "revalidate"
 
 interface PagePermission {
   readonly permission?: Permission
@@ -72,11 +75,11 @@ export const recordUserDataOwner = ({ queryClient }: Pick<SessionCacheEvent, "qu
   }
 }
 
-const readRouteSession = async (queryClient: QueryClient, { fresh }: { fresh: boolean }): Promise<RouteSession> => {
-  if (fresh) {
+const readRouteSession = async (queryClient: QueryClient, read: SessionRead): Promise<RouteSession> => {
+  if (read === "fresh") {
     return queryClient.query({ ...getCurrentSessionQuery, staleTime: 0 })
   }
-  if (queryClient.getQueryState(getCurrentSessionQuery.queryKey)?.isInvalidated === true) {
+  if (read === "current" || queryClient.getQueryState(getCurrentSessionQuery.queryKey)?.isInvalidated === true) {
     return queryClient.query(getCurrentSessionQuery)
   }
   const cached = await queryClient.query({ ...getCurrentSessionQuery, staleTime: "static" })
@@ -104,8 +107,8 @@ export const rerouteRevalidatedSession = ({ queryClient, router }: SessionCacheE
   }
 }
 
-const loadRouteSession = async ({ context: { queryClient } }: AuthRouteContext, { fresh }: { fresh: boolean }): Promise<RouteSession> => {
-  const session = await readRouteSession(queryClient, { fresh })
+const loadRouteSession = async ({ context: { queryClient } }: AuthRouteContext, read: SessionRead): Promise<RouteSession> => {
+  const session = await readRouteSession(queryClient, read)
   const owner = ownerOf(session)
   if (userDataOwners.get(queryClient) !== owner) {
     removeUserData(queryClient)
@@ -134,11 +137,11 @@ const goToRedirectOrWorkspace = (search: AuthSearch, role: string | null | undef
 const requireSession = async (
   context: AuthRouteContext,
   search: AuthSearch,
-  { admitted, fresh }: { admitted: boolean; fresh: boolean },
+  { admitted, read }: { admitted: boolean; read: SessionRead },
 ) => {
   const hadSession =
     admitted || context.context.queryClient.getQueryData(getCurrentSessionQuery.queryKey)?.user !== undefined || hasSessionCookie()
-  const session = await loadRouteSession(context, { fresh })
+  const session = await loadRouteSession(context, read)
   if (!session) {
     return signInFirst(hadSession ? { ...search, error: SESSION_EXPIRED_CODE } : search)
   }
@@ -146,21 +149,25 @@ const requireSession = async (
 }
 
 export const redirectIfSignedIn = async (context: AuthPageContext): Promise<void> => {
-  const session = await loadRouteSession(context, { fresh: false })
+  const session = await loadRouteSession(context, "current")
   if (session) {
     goToRedirectOrWorkspace(context.search, session.user.role)
   }
 }
 
 export const redirectIfVerified = async (context: AuthPageContext): Promise<void> => {
-  const session = await loadRouteSession(context, { fresh: false })
+  const session = await loadRouteSession(context, "current")
   if (session?.user.emailVerified === true) {
     goToRedirectOrWorkspace(context.search, session.user.role)
   }
 }
 
 export const requireSignedIn = async (context: ProtectedRouteContext) => ({
-  session: await requireSession(context, { redirect: context.location.publicHref }, { admitted: context.cause === "stay", fresh: false }),
+  session: await requireSession(
+    context,
+    { redirect: context.location.publicHref },
+    { admitted: context.cause === "stay", read: context.preload === true ? "current" : "revalidate" },
+  ),
 })
 
 export const requireAdmin = async (context: ProtectedRouteContext) => {
@@ -183,7 +190,7 @@ export const requirePermission =
   }
 
 export const redirectAfterAuth = async (context: AuthPageContext): Promise<never> => {
-  const session = await requireSession(context, context.search, { admitted: false, fresh: true })
+  const session = await requireSession(context, context.search, { admitted: false, read: "fresh" })
   return goToRedirectOrWorkspace(context.search, session.user.role)
 }
 

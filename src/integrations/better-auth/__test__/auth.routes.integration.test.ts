@@ -435,6 +435,13 @@ describe("the background check of a stale cached session", () => {
     })
     expect(watched.invalidate).not.toHaveBeenCalled()
   })
+  it("is not left to the background when a link is preloaded: the preload reads the session first, so the click finds it ended", async () => {
+    const context = await signedInContext(ROLE_CODES.CUSTOMER)
+    signedOut()
+    outliveTheCachedSession()
+    await expect(requireSignedIn({ ...context, preload: true })).rejects.toHaveProperty("options.to", "/auth/sign-in")
+    expect(context.context.queryClient.getQueryData(getCurrentSessionQuery.queryKey)).toBeNull()
+  })
   it("does nothing on the server, where every request starts without a cached session", async () => {
     const context = await signedInContext(ROLE_CODES.CUSTOMER)
     const server = { ...guardedRouter(), isServer: true }

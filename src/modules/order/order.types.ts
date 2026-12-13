@@ -9,6 +9,7 @@ import type { getCurrentOrders } from "~/src/modules/order/use-cases/get-current
 import type { getCustomers } from "~/src/modules/order/use-cases/get-customers"
 import type { getOrder } from "~/src/modules/order/use-cases/get-order"
 import type { getOrderFilters } from "~/src/modules/order/use-cases/get-order-filters"
+import type { getOrderPolar } from "~/src/modules/order/use-cases/get-order-polar"
 import type { getOrders } from "~/src/modules/order/use-cases/get-orders"
 import type { getProductSales } from "~/src/modules/order/use-cases/get-product-sales"
 import type { getRevenue } from "~/src/modules/order/use-cases/get-revenue"
@@ -16,6 +17,8 @@ import type { getSalesFunnel } from "~/src/modules/order/use-cases/get-sales-fun
 import type { getUserOrders } from "~/src/modules/order/use-cases/get-user-orders"
 
 type OrderDetail = Awaited<ReturnType<typeof getOrder>>
+
+type OrderPolarDetail = Awaited<ReturnType<typeof getOrderPolar>>
 
 export interface Order {
   select: typeof order.$inferSelect
@@ -28,8 +31,9 @@ export interface Order {
   productSales: Awaited<ReturnType<typeof getProductSales>>["products"][number]
   detail: OrderDetail
   filterOptions: Awaited<ReturnType<typeof getOrderFilters>>
-  polarOrder: Extract<OrderDetail["polar"], { amounts: unknown }>
-  dispute: Extract<OrderDetail["disputes"], { disputes: unknown }>["disputes"][number]
+  polarDetail: OrderPolarDetail
+  polarOrder: Extract<OrderPolarDetail["polar"], { amounts: unknown }>
+  dispute: Extract<OrderPolarDetail["disputes"], { disputes: unknown }>["disputes"][number]
   userOrders: Awaited<ReturnType<typeof getUserOrders>>
   currentOrders: Awaited<ReturnType<typeof getCurrentOrders>>
   currentOrder: Awaited<ReturnType<typeof getCurrentOrders>>["orders"][number]
@@ -42,6 +46,7 @@ export interface Order {
   getCurrentOrderInvoice: zod.input<typeof orderZodSchemas.getCurrentOrderInvoice>
   getCustomers: zod.input<typeof orderZodSchemas.getCustomers>
   getOrder: zod.input<typeof orderZodSchemas.getOrder>
+  getOrderPolar: zod.input<typeof orderZodSchemas.getOrderPolar>
   getOrders: zod.input<typeof orderZodSchemas.getOrders>
   getRevenue: zod.input<typeof orderZodSchemas.getRevenue>
   getSalesFunnel: zod.input<typeof orderZodSchemas.getSalesFunnel>

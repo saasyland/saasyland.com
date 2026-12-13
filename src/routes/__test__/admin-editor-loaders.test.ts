@@ -1,9 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
-import { auth } from "~/src/integrations/better-auth/auth.server"
 
 import { businessProfileQuery } from "~/src/modules/business-profile/use-cases/get-business-profile"
 import { courseProgressQuery } from "~/src/modules/lesson-progress/use-cases/get-course-progress"
@@ -41,10 +40,6 @@ const GUARDED_ROUTES = [
   "/admin/users/audit-log",
   "/admin/users/customers",
 ]
-
-beforeEach(() => {
-  vi.spyOn(auth.api, "listUserAccounts").mockResolvedValue([])
-})
 
 afterEach(() => vi.restoreAllMocks())
 

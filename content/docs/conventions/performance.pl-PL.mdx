@@ -109,7 +109,10 @@ Panel administracyjny, panel klienta i strony kursów są renderowane w Workerze
 - `/admin` czeka na najnowsze konta, które jego `DataGrid` odczytuje przez `useQuery`. Każda statystyka i każdy panel docierają strumieniowo we własnej granicy, więc na Polara czeka tylko liczba produktów.
 - `/admin/products` przesyła strumieniowo swoją siatkę.
 - `/app/billing` przesyła strumieniowo zamówienia i subskrypcje oraz zależny od nich przycisk prowadzący do portalu klienta Polara.
+- `/admin/orders/<orderId>` przesyła strumieniowo bieżące zamówienie z Polara, jego spory i zależny od nich przycisk **Zwróć pieniądze**, więc strona czeka tylko na kopię w D1.
 - Lekcja przesyłała strumieniowo swój odtwarzacz, a w tym czasie druga funkcja serwerowa podpisywała jej strumień. Teraz `getLesson` sama podpisuje strumień, bez żadnego własnego odczytu, więc odtwarzacz przychodzi z pierwszą częścią strony ([Lekcja przychodzi razem ze strumieniem](#a-lesson-arrives-with-its-stream)).
+
+Strumieniuj tylko to, co wolne. React odsłania strumieniowaną treść nie wcześniej niż 300 ms po tym, jak ostatnio pokazał fallback, więc sekcja, której dane przychodzą szybciej, pojawia się po strumieniowaniu później: strumieniowanie każdej karty profilu użytkownika, którego odczyty trwają około 120 ms, przyspieszyło samą stronę o 18 ms i opóźniło jej karty o 280 ms. Dlatego profil nadal czeka na swoje karty w loaderze, a strona zamówienia, która czeka na Polar około 300 ms, renderuje się 267 ms wcześniej ze strumieniowaną częścią z Polara.
 
 Zmierzone na buildach `bun run build:test` serwowanych przez `bun run start:test`, z user agentem przeglądarki i z sesją w pliku cookie, w 3 przeplatanych rundach po 10 żądań na stronę i build. Build testowy odpowiada za Polara z atrapy w pamięci; w tych przebiegach czekała ona 300 ms przed każdą odpowiedzią, aby zastąpić wymianę z API Polara. D1 jest w buildzie testowym lokalne. Pierwszy bajt to czas do nadejścia nagłówków odpowiedzi, które TanStack Start wysyła z pierwszą częścią strony; każda komórka to mediana median z trzech rund:
 

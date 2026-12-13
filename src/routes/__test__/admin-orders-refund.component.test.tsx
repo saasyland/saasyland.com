@@ -20,6 +20,7 @@ import { AppError, ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { ORDER_MUTATION_KEYS, ORDER_QUERY_KEYS, ORDER_REFUND_COMMENT_MAX_LENGTH, POLAR_READ } from "~/src/modules/order/order.constants"
 import type { Order } from "~/src/modules/order/order.types"
 import { getOrderQuery } from "~/src/modules/order/use-cases/get-order"
+import { orderPolarQuery } from "~/src/modules/order/use-cases/get-order-polar"
 import type { refundOrderMutation } from "~/src/modules/order/use-cases/refund-order"
 
 import { Route as OrderRoute } from "~/src/routes/admin.orders.$orderId"
@@ -43,15 +44,14 @@ const { refund: copy } = ordersMessages.detail
 
 const ORDER = adminOrderDetail()
 
-const renderOrder = async (polar: Order["detail"]["polar"], role: string = ROLE_CODES.ADMIN) => {
+const renderOrder = async (polar: Order["polarDetail"]["polar"], role: string = ROLE_CODES.ADMIN) => {
   const queryClient = adminQueryClient()
   queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture({ role }))
   queryClient.setQueryData(getOrderQuery({ orderId: ORDER.id }).queryKey, {
-    disputes: adminNoDisputes,
     order: ORDER,
-    polar,
     polarUrl: `https://sandbox.polar.sh/dashboard/saasyland/sales/${ORDER.id}`,
   })
+  queryClient.setQueryData(orderPolarQuery({ orderId: ORDER.id }).queryKey, { disputes: adminNoDisputes, polar })
   const invalidateQueries = vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
   const root = createRootRouteWithContext<RouterContext>()({ component: Outlet })
   Object.assign(OrderRoute.options, {

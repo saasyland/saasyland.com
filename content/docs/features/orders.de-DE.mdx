@@ -19,7 +19,7 @@ Die Seite `/admin/orders` (`src/routes/admin.orders.index.tsx`) listet die D1-Ko
 
 ## Bestellseite
 
-`/admin/orders/<orderId>` (`admin.orders.$orderId.tsx`) lädt `getOrderQuery` (`get-order.ts`, `order: ["read"]`):
+`/admin/orders/<orderId>` (`admin.orders.$orderId.tsx`) wartet auf `getOrderQuery` (`get-order.ts`, `order: ["read"]`), das die Kopie in D1 liest, und streamt `orderPolarQuery` (`get-order-polar.ts`, `order: ["read"]`), das Polar fragt, in die Karten zu Polar und zu den Zahlungsstreitigkeiten und in den Button **Erstatten**, sodass die Seite erscheint, ohne auf Polar zu warten:
 
 | Teil       | Quelle                                                                                                                                                                                                                                                                                                                              |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -1,9 +1,11 @@
 import type { JSX } from "react"
 
+import { useSuspenseQuery } from "@tanstack/react-query"
 import { useTranslations } from "use-intl/react"
 
 import { POLAR_READ } from "~/src/modules/order/order.constants"
 import type { Order } from "~/src/modules/order/order.types"
+import { orderPolarQuery } from "~/src/modules/order/use-cases/get-order-polar"
 
 import { ORDER_POLAR_AMOUNTS, ORDER_POLAR_DETAILS } from "~/src/data/payments"
 
@@ -96,8 +98,10 @@ const PolarFigures = ({ live }: { readonly live: Order["polarOrder"] }): JSX.Ele
   )
 }
 
-export const OrderPolar = ({ polar }: { readonly polar: Order["detail"]["polar"] }): JSX.Element => {
+export const OrderPolar = ({ orderId }: { readonly orderId: string }): JSX.Element => {
   const t = useTranslations("pages.admin.orders.detail.polar")
+
+  const { polar } = useSuspenseQuery(orderPolarQuery({ orderId })).data
 
   return (
     <Card>

@@ -19,7 +19,7 @@ Strona `/admin/orders` (`src/routes/admin.orders.index.tsx`) wyświetla kopie za
 
 ## Strona zamówienia
 
-`/admin/orders/<orderId>` (`admin.orders.$orderId.tsx`) wczytuje `getOrderQuery` (`get-order.ts`, `order: ["read"]`):
+`/admin/orders/<orderId>` (`admin.orders.$orderId.tsx`) czeka na `getOrderQuery` (`get-order.ts`, `order: ["read"]`), które czyta kopię w D1, i strumieniuje `orderPolarQuery` (`get-order-polar.ts`, `order: ["read"]`), które pyta Polar, do kart Polar i sporów oraz do przycisku **Zwróć pieniądze**, więc strona pojawia się bez czekania na Polar:
 
 | Część      | Źródło                                                                                                                                                                                                                                                                                             |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

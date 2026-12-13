@@ -63,6 +63,26 @@ const CardHeaderPending = (): JSX.Element => (
   </CardHeader>
 )
 
+export const OrderPolarPending = (): JSX.Element => (
+  <Card>
+    <CardHeaderPending />
+    <CardContent className="flex flex-col gap-4">
+      <DetailRowsPending rows={ORDER_POLAR_AMOUNTS} />
+      <DetailRowsPending rows={ORDER_POLAR_DETAILS} />
+      <Skeleton className="h-7 w-32 rounded-md" />
+    </CardContent>
+  </Card>
+)
+
+export const OrderDisputesPending = (): JSX.Element => (
+  <Card>
+    <CardHeaderPending />
+    <CardContent>
+      <Skeleton className="h-lh w-56 max-w-full scale-y-70 text-sm" />
+    </CardContent>
+  </Card>
+)
+
 export const AdminOrderPending = (): JSX.Element => (
   <div aria-busy="true" className="flex w-full flex-col gap-6 pb-6">
     <AdminPageHeaderPending actions={1} hasBack>
@@ -86,20 +106,8 @@ export const AdminOrderPending = (): JSX.Element => (
         </Card>
       </div>
       <div className="flex min-w-0 flex-col gap-6">
-        <Card>
-          <CardHeaderPending />
-          <CardContent className="flex flex-col gap-4">
-            <DetailRowsPending rows={ORDER_POLAR_AMOUNTS} />
-            <DetailRowsPending rows={ORDER_POLAR_DETAILS} />
-            <Skeleton className="h-7 w-32 rounded-md" />
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeaderPending />
-          <CardContent>
-            <Skeleton className="h-lh w-56 max-w-full scale-y-70 text-sm" />
-          </CardContent>
-        </Card>
+        <OrderPolarPending />
+        <OrderDisputesPending />
       </div>
     </div>
   </div>

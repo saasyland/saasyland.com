@@ -1,8 +1,10 @@
 import { queryOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
+import { getRequest } from "@tanstack/react-start/server"
 import { and, asc, count, eq, isNotNull, sql } from "drizzle-orm"
 
 import { withRequest } from "~/src/integrations/better-auth/auth.middleware"
+import { getRequestSession } from "~/src/integrations/better-auth/auth.session"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { localize } from "~/src/modules/_core/utils/localized-text"
@@ -61,8 +63,9 @@ export const getCatalogue = createServerFn({ method: "GET" })
   .middleware([withRequest])
   .validator((input: Course["getCatalogue"]) => courseZodSchemas.getCatalogue.parse(input))
   .handler(async ({ data: { locale } }) => {
-    const viewer = await resolveViewer()
-    const [rows, completed] = await Promise.all([readCourses(), readCompleted(viewer.userId)])
+    const published = readCourses()
+    const session = await getRequestSession(getRequest())
+    const [viewer, rows, completed] = await Promise.all([resolveViewer(), published, readCompleted(session?.user.id)])
     const completedByCourse = new Map(completed.map((entry) => [entry.courseId, entry.completed]))
 
     const courses = rows.map((row) => ({

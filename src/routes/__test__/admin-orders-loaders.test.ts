@@ -8,7 +8,9 @@ import { orderRow } from "~/src/modules/order/__test__/fixtures/order"
 import { POLAR_READ } from "~/src/modules/order/order.constants"
 import { order } from "~/src/modules/order/order.schema"
 import { getCustomersQuery } from "~/src/modules/order/use-cases/get-customers"
+import { getOrderQuery } from "~/src/modules/order/use-cases/get-order"
 import { orderFiltersQuery } from "~/src/modules/order/use-cases/get-order-filters"
+import { orderPolarQuery } from "~/src/modules/order/use-cases/get-order-polar"
 import { getOrdersQuery } from "~/src/modules/order/use-cases/get-orders"
 import { userOrdersQuery } from "~/src/modules/order/use-cases/get-user-orders"
 
@@ -35,15 +37,21 @@ describe("admin order route loaders", () => {
     expectPrefetched(router, orderFiltersQuery, { countries: [], discounts: [], products: [] })
   })
 
-  it("loads an order with the page title of its product and falls back when Polar does not know it", async () => {
+  it("loads an order with the page title of its product, and streams Polar's part, which falls back when Polar does not know it", async () => {
     await db.insert(order).values(ORDER)
     const router = await loadAsAdmin(`/admin/orders/${ORDER.id}`)
     const match = router.state.matches.at(-1)
 
     expect(match?.status).toBe("success")
     expect(match?.loaderData).toStrictEqual({ locale: "en-US", pathname: `/admin/orders/${ORDER.id}`, title: "Agency" })
-    expect(router.options.context.queryClient.getQueryData(["order", "getOrder", { orderId: ORDER.id }])).toHaveProperty("polar", {
-      read: POLAR_READ.UNAVAILABLE,
+    expect(router.options.context.queryClient.getQueryData(getOrderQuery({ orderId: ORDER.id }).queryKey)).toHaveProperty(
+      "order.id",
+      ORDER.id,
+    )
+    await vi.waitFor(() => {
+      expect(router.options.context.queryClient.getQueryData(orderPolarQuery({ orderId: ORDER.id }).queryKey)).toHaveProperty("polar", {
+        read: POLAR_READ.UNAVAILABLE,
+      })
     })
   })
 

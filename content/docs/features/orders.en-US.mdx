@@ -18,7 +18,7 @@ The page `/admin/orders` (`src/routes/admin.orders.index.tsx`) lists the D1 copi
 
 ## Order page
 
-`/admin/orders/<orderId>` (`admin.orders.$orderId.tsx`) loads `getOrderQuery` (`get-order.ts`, `order: ["read"]`):
+`/admin/orders/<orderId>` (`admin.orders.$orderId.tsx`) waits for `getOrderQuery` (`get-order.ts`, `order: ["read"]`), which reads the D1 copy, and streams `orderPolarQuery` (`get-order-polar.ts`, `order: ["read"]`), which asks Polar, into the Polar and disputes cards and the **Refund** button, so the page shows without waiting for Polar:
 
 | Part       | Source                                                                                                                                                                                                                                                                                           |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

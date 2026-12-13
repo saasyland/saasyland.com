@@ -19,7 +19,7 @@ La página `/admin/orders` (`src/routes/admin.orders.index.tsx`) lista las copia
 
 ## Página del pedido
 
-`/admin/orders/<orderId>` (`admin.orders.$orderId.tsx`) carga `getOrderQuery` (`get-order.ts`, `order: ["read"]`):
+`/admin/orders/<orderId>` (`admin.orders.$orderId.tsx`) espera a `getOrderQuery` (`get-order.ts`, `order: ["read"]`), que lee la copia de D1, y transmite en streaming `orderPolarQuery` (`get-order-polar.ts`, `order: ["read"]`), que consulta a Polar, a las tarjetas de Polar y de disputas y al botón **Reembolsar**, así que la página aparece sin esperar a Polar:
 
 | Parte      | Origen                                                                                                                                                                                                                                                                                                                             |
 | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

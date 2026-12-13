@@ -77,4 +77,4 @@ export const adminPolarOrder = (overrides: Partial<Order["polarOrder"]> = {}): O
   ...overrides,
 })
 
-export const adminNoDisputes: Order["detail"]["disputes"] = { disputes: [], read: POLAR_READ.AVAILABLE }
+export const adminNoDisputes: Order["polarDetail"]["disputes"] = { disputes: [], read: POLAR_READ.AVAILABLE }

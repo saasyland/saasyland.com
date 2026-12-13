@@ -20,7 +20,7 @@ metaTitle: "Modulo account e gestione self-service"
 | `updateUser`                       | autenticato                 | scheda **Nome** delle impostazioni                                            |
 | `sendChangeEmailConfirmationEmail` | hook di Better Auth         | `user.changeEmail` in `auth.server.ts`                                        |
 
-`sendChangeEmailConfirmationEmail` invia `ChangeEmailConfirmationEmail` all’indirizzo attuale con il link di conferma fornito da Better Auth. `changePassword` revoca sempre le altre sessioni. `setPassword` aggiunge una password a un account che accede solo con GitHub o Google, tramite il `setPassword` di Better Auth riservato al server, revoca le altre sessioni e invia `PasswordChangedEmail`. `listAccounts` restituisce per ogni metodo di accesso l’ID della riga, il provider e la data di creazione, senza token, e `unlinkAccount` passa l’ID di una riga a `unlinkAccount` di Better Auth, che si rifiuta di scollegare l’ultimo.
+`sendChangeEmailConfirmationEmail` invia `ChangeEmailConfirmationEmail` all’indirizzo attuale con il link di conferma fornito da Better Auth. `changePassword` revoca sempre le altre sessioni. `setPassword` aggiunge una password a un account che accede solo con GitHub o Google, tramite il `setPassword` di Better Auth riservato al server, revoca le altre sessioni e invia `PasswordChangedEmail`. `listAccounts` legge per ogni metodo di accesso l’ID della riga, il provider e la data di creazione dalla tabella `account`, dal più vecchio e senza token, dopo che `authorized` ha letto la sessione, che `listUserAccounts` di Better Auth rileggeva, e `unlinkAccount` passa l’ID di una riga a `unlinkAccount` di Better Auth, che si rifiuta di scollegare l’ultimo.
 
 ## Eliminare un account
 

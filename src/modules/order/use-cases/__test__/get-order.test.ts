@@ -38,6 +38,7 @@ import {
 import { POLAR_READ } from "~/src/modules/order/order.constants"
 import { order } from "~/src/modules/order/order.schema"
 import { getOrderQuery } from "~/src/modules/order/use-cases/get-order"
+import { orderPolarQuery } from "~/src/modules/order/use-cases/get-order-polar"
 import { user } from "~/src/modules/user/user.schema"
 
 const dashboardUrl = (orderId: string): string =>
@@ -77,7 +78,8 @@ describe("get-order", () => {
       },
     )
 
-    const { order: copy, polar, polarUrl } = await executeQuery(getOrderQuery({ orderId: PAID_CORE.id }))
+    const { order: copy, polarUrl } = await executeQuery(getOrderQuery({ orderId: PAID_CORE.id }))
+    const { polar } = await executeQuery(orderPolarQuery({ orderId: PAID_CORE.id }))
 
     expect(copy).toStrictEqual({
       billingCountry: "DE",
@@ -128,13 +130,14 @@ describe("get-order", () => {
   it("reads an order without a discount, billing address or invoice", async () => {
     createPolarOrder({ externalCustomerId: BUYER_ID, productId: POLAR_PRODUCT_IDS[LICENSE_TIER.CORE] }, { id: PAID_CORE.id })
 
-    const { polar } = await executeQuery(getOrderQuery({ orderId: PAID_CORE.id }))
+    const { polar } = await executeQuery(orderPolarQuery({ orderId: PAID_CORE.id }))
 
     expect(polar).toMatchObject({ billingCountry: undefined, discountCode: undefined, discountName: undefined, invoiceUrl: undefined })
   })
 
   it("falls back to the saved copy alone when Polar cannot answer, and keeps a guest order without an account", async () => {
-    const { order: copy, polar } = await executeQuery(getOrderQuery({ orderId: REFUNDED_GUEST.id }))
+    const { order: copy } = await executeQuery(getOrderQuery({ orderId: REFUNDED_GUEST.id }))
+    const { polar } = await executeQuery(orderPolarQuery({ orderId: REFUNDED_GUEST.id }))
 
     expect(copy.user).toBeNull()
     expect(copy.refunded).toStrictEqual({ amount: 499, currency: "USD" })
@@ -161,10 +164,11 @@ describe("get-order", () => {
     vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER, userId: BUYER_ID }))
 
     await expect(executeQuery(getOrderQuery({ orderId: PAID_CORE.id }))).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
+    await expect(executeQuery(orderPolarQuery({ orderId: PAID_CORE.id }))).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
   })
 })
 
-describe("get-order disputes", () => {
+describe("get-order-polar disputes", () => {
   it("lists the order's payment disputes from Polar, newest first, with the amount and tax disputed", async () => {
     createPolarOrder(
       { externalCustomerId: BUYER_ID, productId: POLAR_PRODUCT_IDS[LICENSE_TIER.CORE] },
@@ -181,7 +185,7 @@ describe("get-order disputes", () => {
       reason: null,
     })
 
-    const { disputes } = await executeQuery(getOrderQuery({ orderId: PAID_CORE.id }))
+    const { disputes } = await executeQuery(orderPolarQuery({ orderId: PAID_CORE.id }))
 
     expect(disputes).toStrictEqual({
       disputes: [
@@ -210,7 +214,7 @@ describe("get-order disputes", () => {
     createPolarOrder({ externalCustomerId: BUYER_ID, productId: POLAR_PRODUCT_IDS[LICENSE_TIER.CORE] }, { id: PAID_CORE.id })
     revokePolarScope(POLAR_SCOPE.DISPUTES)
 
-    const { disputes, polar } = await executeQuery(getOrderQuery({ orderId: PAID_CORE.id }))
+    const { disputes, polar } = await executeQuery(orderPolarQuery({ orderId: PAID_CORE.id }))
 
     expect(disputes).toStrictEqual({ read: POLAR_READ.UNAVAILABLE })
     expect(polar).toMatchObject({ read: POLAR_READ.AVAILABLE })

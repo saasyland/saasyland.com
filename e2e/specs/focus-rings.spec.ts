@@ -42,3 +42,16 @@ test("the admin command palette trigger, a React Aria button, draws its ring for
   await expect(trigger).toHaveAttribute("data-focus-visible", "true")
   await expectRing(trigger)
 })
+
+test("a page change moves focus to the new page's content, so the link that was pressed draws no ring when a key is pressed afterwards", async ({ page }) => {
+  await page.goto(ROUTES.FEATURES)
+  const home = page.locator(`header a[href="${ROUTES.HOME}"]`).first()
+
+  await home.click()
+  await expect(page).toHaveURL(new RegExp(`${ROUTES.HOME}$`, "u"))
+  await expect(page.locator("main")).toBeFocused()
+  await page.keyboard.press("Shift")
+
+  expect(await home.evaluate((element) => element.matches(":focus-visible"))).toBe(false)
+  await expect(page.locator("main")).not.toHaveCSS("outline-style", "solid")
+})

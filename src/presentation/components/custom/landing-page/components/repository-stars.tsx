@@ -34,7 +34,7 @@ export const StarCount = (): JSX.Element => {
   return (
     <span
       {...{ [STAR_COUNT_SLOT]: "" }}
-      className="empty:inline-block empty:h-[1em] empty:w-[3ch] empty:animate-pulse empty:rounded-sm empty:bg-muted"
+      className="leading-none empty:inline-block empty:h-[1em] empty:w-[3ch] empty:animate-pulse empty:rounded-sm empty:bg-muted"
     >
       {stars === undefined ? "" : format.number(stars)}
     </span>

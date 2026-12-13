@@ -19,6 +19,7 @@ import { THEME } from "~/src/presentation/theme"
 import { localeSuggestionScript } from "~/src/lib/locale-suggestion"
 import { restoreLostPointerDowns } from "~/src/lib/lost-pointer-down"
 import { missingFileRecoveryScript } from "~/src/lib/missing-file-recovery"
+import { moveFocusAfterNavigation } from "~/src/lib/navigation-focus"
 import { SITE_ICON_LINKS, THEME_COLOR_META, documentRobots, toOpenGraphLocale } from "~/src/lib/seo"
 import { listenForStaleBuilds } from "~/src/lib/stale-build"
 
@@ -32,8 +33,11 @@ import { DOCUMENT_STYLESHEET, fontPreloads } from "~/src/presentation/document-a
 import type { RouterContext } from "~/src/router"
 
 const RootComponent = () => {
+  const router = useRouter()
+
   useEffect(listenForStaleBuilds, [])
   useEffect(restoreLostPointerDowns, [])
+  useEffect(() => moveFocusAfterNavigation(router), [router])
 
   return (
     <AriaProvider>

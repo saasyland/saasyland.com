@@ -90,6 +90,8 @@ Liczba gwiazdek stała kiedyś za separatorem wewnątrz jednego przycisku, ustaw
 
 Zanim uznasz poprawkę układu za skończoną, zrób zrzuty ekranu przy czterokrotnej gęstości pikseli (`deviceScaleFactor: 4`) każdego miejsca, w którym pojawia się komponent, na szerokim ekranie i przy 360 px, po angielsku i w najdłuższych językach, w spoczynku i z fokusem z klawiatury, a potem obejrzyj każdy z nich. Gdy chodzi o to, czy coś jest wyśrodkowane, zmierz odległość od każdej krawędzi do pierwszego zamalowanego piksela. Wzorce `visual-landing.spec.ts` utrwalają grupę z sekcji hero przy 1440 i 390 px po angielsku, niemiecku i polsku; każde inne miejsce zależy od tego przeglądu.
 
+Ikona obok wiersza tekstu, na przykład gwiazdka obok liczby, jest wyśrodkowana względem pola tekstu, a pole wyższe niż jego glify przesuwa ikonę poza ich środek: liczba ma `leading-none`, bez którego gwiazdka siedziała w Chrome 1 px za nisko, a `e2e/specs/repository-stars.spec.ts` mierzy tusz gwiazdki względem tuszu cyfr.
+
 ## Prymitywy shadcn
 
 `src/presentation/components/shadcn/` zawiera prymitywy shadcn/ui w stylu `aria-lyra` wskazanym w `components.json`, zbudowane na React Aria Components. Ekrany importują je bezpośrednio; nie ma warstwy opakowań. Dodawaj prymityw przez CLI shadcn, a plik prymitywu zmieniaj tylko po to, by naprawić sam prymityw, np. jego zachowanie fokusu lub dostępność, nigdy dla wyglądu jednego ekranu. Właściwości React Aria różnią się od nawyków z DOM: `onPress`, `isDisabled`, `isOpen` z `onOpenChange`, `isSelected`. Pełną tabelę i opis tego, jak nieużywane prymitywy zostają poza CSS, znajdziesz na stronie [Komponenty shadcn](/docs/ui/shadcn-components).
@@ -99,6 +101,8 @@ Gdy żaden prymityw nie ma kształtu potrzebnego kontrolce, ekran używa samego 
 ## Obwódki fokusu
 
 Komponenty React Aria stylują obwódkę fokusu wariantami `data-focus-visible:`, tak jak `select.tsx`, `checkbox.tsx`, `switch.tsx` i `radio-group.tsx`. React Aria ustawia `data-focus-visible` tylko przy fokusie z klawiatury. Natomiast `:focus-visible` w Chrome pasuje także wtedy, gdy popover zamyka się po kliknięciu poza nim, a React Aria przywraca fokus na jego wyzwalacz, więc `focus-visible:` na wyzwalaczu rysuje obwódkę po interakcji wyłącznie myszą. Zwykłe linki i elementy, które nie są komponentami React Aria, zachowują `focus-visible:`, ponieważ nigdy nie otrzymują `data-focus-visible`; dlatego `button-variants.ts`, który styluje też linki, używa `focus-visible:`. `outline-none` z Tailwinda ustawia styl obrysu na `none`, który `data-focus-visible:outline-2` zachowuje, dlatego wyzwalacz React Aria, który ukrywa własną obwódkę przeglądarki, dodaje `data-focus-visible:outline-solid`, tak jak robi to wyzwalacz palety poleceń w panelu administracyjnym. `outline-hidden` ustawia ten sam styl `none`. Zwykły element w ogóle nie ukrywa obwódki: warstwa bazowa `globals.css` rysuje obrys `--ring` o grubości 2px wokół każdego linku, elementu `summary` i elementu z `tabindex`, który dostaje fokus z klawiatury, a jego klasy `focus-visible:` tylko ten obrys dostosowują, tak jak przełącznik języka w stopce. `e2e/specs/focus-rings.spec.ts` sprawdza po jednej kontrolce każdego rodzaju.
+
+Po zmianie strony `src/lib/navigation-focus.ts` przenosi fokus z naciśniętego linku na `<main>` nowej strony, które `globals.css` zostawia bez obramowania, więc klawisz naciśnięty potem nie rysuje obramowania wokół linku w nagłówku, a czytnik ekranu zaczyna od nowej treści.
 
 ## Providery
 

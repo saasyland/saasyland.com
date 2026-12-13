@@ -1,4 +1,4 @@
-import type { Locator, Page } from "@playwright/test"
+import type { Locator, Page, Request } from "@playwright/test"
 
 import coursesNavigation from "../../messages/en-US/navigation.courses.json" with { type: "json" }
 import paymentsNavigation from "../../messages/en-US/navigation.payments.json" with { type: "json" }
@@ -6,6 +6,7 @@ import adminCourses from "../../messages/en-US/pages.admin.courses.json" with { 
 import adminOrders from "../../messages/en-US/pages.admin.orders.json" with { type: "json" }
 import adminSidebar from "../../messages/en-US/pages.admin.sidebar.json" with { type: "json" }
 import { LOCAL_SERVER_ORIGIN } from "../../src/data/local-server"
+import { BUILD_FILES_PATH_PREFIX } from "../../src/data/static-files"
 import { SESSION_EXPIRED_CODE } from "../../src/integrations/better-auth/auth.errors"
 import { ROUTES } from "../../src/routes"
 import { TEST_ACCOUNTS, TEST_PASSWORD } from "../data/accounts"
@@ -55,17 +56,33 @@ const scriptRequests = (page: Page): string[] => {
   return requests
 }
 
+const ORDERS_CHUNK = `${BUILD_FILES_PATH_PREFIX}admin.orders.index-`
+const QUIET_MS = 500
+
+const trackRequests = (page: Page): (() => boolean) => {
+  const pending = new Set<Request>()
+  let lastActivity = Date.now()
+  page.on("request", (request) => {
+    pending.add(request)
+    lastActivity = Date.now()
+  })
+  const settle = (request: Request): void => {
+    pending.delete(request)
+    lastActivity = Date.now()
+  }
+  page.on("requestfinished", settle)
+  page.on("requestfailed", settle)
+  return () => pending.size === 0 && Date.now() - lastActivity > QUIET_MS
+}
+
 const preloadConsole = async (page: Page): Promise<void> => {
+  const isQuiet = trackRequests(page)
+  await page.waitForLoadState("load")
   await page.mouse.move(1, 1)
-  await page.evaluate(
-    async () =>
-      new Promise<void>((resolve) => {
-        requestIdleCallback(() => {
-          resolve()
-        })
-      }),
-  )
-  await page.waitForLoadState("networkidle")
+  await expect
+    .poll(async () => page.evaluate((chunk) => performance.getEntriesByType("resource").some(({ name }) => name.includes(chunk)), ORDERS_CHUNK))
+    .toBe(true)
+  await expect.poll(isQuiet).toBe(true)
 }
 
 const holdServerFunctions = async (page: Page): Promise<() => void> => {

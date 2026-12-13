@@ -195,7 +195,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "@vitest/coverage-v8": "5.1.2",
-    "drizzle-kit": "^0.31.11",
+    "drizzle-kit": "0.31.11",
     "jsdom": "^31.2.0",
     "jsonc-parser": "^3.3.1",
     "postcss": "^8.5.35",
@@ -234,7 +234,8 @@
     "@tanstack/start-server-core@1.169.46": "patches/@tanstack%2Fstart-server-core@1.169.46.patch",
     "react-aria@3.54.0": "patches/react-aria@3.54.0.patch",
     "@fumadocs/base-ui@16.20.4": "patches/@fumadocs%2Fbase-ui@16.20.4.patch",
-    "fumadocs-mdx@16.1.2": "patches/fumadocs-mdx@16.1.2.patch"
+    "fumadocs-mdx@16.1.2": "patches/fumadocs-mdx@16.1.2.patch",
+    "drizzle-kit@0.31.11": "patches/drizzle-kit@0.31.11.patch"
   },
   "trustedDependencies": [
     "sharp"

@@ -16,6 +16,8 @@ import { userLicenseQuery } from "~/src/modules/license/use-cases/get-user-licen
 import { USER_LICENSE_DETAILS } from "~/src/data/license"
 import { REFUND_TERMS } from "~/src/data/refunds"
 
+import { omit } from "~/src/lib/omit"
+
 import { adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { UserLicensePending } from "~/src/presentation/components/custom/admin/license-pending"
 import { UserLicense } from "~/src/presentation/components/custom/admin/users/user-license"
@@ -173,7 +175,7 @@ describe("admin licence card", () => {
   })
 
   it("leaves out the refund terms of a licence that is no longer active", async () => {
-    const { refund: _refund, ...refunded } = licence({ status: LICENSE_STATUS.REFUNDED })
+    const refunded = omit(licence({ status: LICENSE_STATUS.REFUNDED }), ["refund"])
 
     renderCard(refunded)
     await card()

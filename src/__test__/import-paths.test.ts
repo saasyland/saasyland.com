@@ -9,16 +9,23 @@ const RELATIVE_IMPORT_ROOTS = [
   ...globSync("scripts/*-lint-plugin.ts"),
 ]
 const SOURCE_FILES = globSync(["**/*.{ts,tsx,mts}"], {
-  exclude: ["node_modules/**", "remotion/**", ".cloudflare/**", ".source/**", "coverage/**", "src/routeTree.gen.ts"],
+  exclude: ["**/node_modules/**", "remotion/**", ".cloudflare/**", ".source/**", "coverage/**", "src/routeTree.gen.ts"],
 }).filter((file) => statSync(file).isFile())
-const MODULE_SPECIFIER =
-  /^[ \t]*(?:(?:import|export)\b[^;'"]*?\bfrom\s+|import\s+|(?:vi\.(?:mock|doMock|unmock|importActual|importMock)\(\s*))["'](?<line>[^"']+)["']|\bawait\s+import\(\s*["'](?<awaited>[^"']+)["']/gmu
+const SPECIFIER_PATTERNS = [
+  /^[ \t]*(?:import|export)\b[^;'"]*?\bfrom\s+["'](?<specifier>[^"']+)["']/gmu,
+  /^[ \t]*import\s+["'](?<specifier>[^"']+)["']/gmu,
+  /^[ \t]*vi\.(?:mock|doMock|unmock|importActual|importMock)\(\s*["'](?<specifier>[^"']+)["']/gmu,
+  /\bimport\(\s*["'](?<specifier>[^"']+)["']/gu,
+]
 const RELATIVE = /^\.{1,2}\//u
 const ALIAS = "~/"
 const MODULE_EXTENSIONS = ["", ".ts", ".tsx", "/index.ts", "/index.tsx"] as const
 
-const specifiersOf = (file: string): string[] =>
-  [...readFileSync(file, "utf8").matchAll(MODULE_SPECIFIER)].map(({ groups }) => groups?.["line"] ?? groups?.["awaited"] ?? "")
+const specifiersOf = (file: string): string[] => {
+  const source = readFileSync(file, "utf8")
+
+  return SPECIFIER_PATTERNS.flatMap((pattern) => Array.from(source.matchAll(pattern), ({ groups }) => groups?.["specifier"] ?? ""))
+}
 
 const resolved = (file: string, specifier: string): string[] => {
   const [path = ""] = specifier.split("?")

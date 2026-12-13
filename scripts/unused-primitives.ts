@@ -2,6 +2,8 @@ import { existsSync, globSync, mkdirSync, readFileSync, writeFileSync } from "no
 import { basename, dirname, join, relative } from "node:path"
 import type { Plugin } from "vite-plus"
 
+import { codeUnitOrder } from "../src/lib/sort-order.ts"
+
 const STYLESHEET = /\/src\/presentation\/styles\/globals\.css(?:\?.*)?$/u
 const SHADCN_DIRECTORY = "src/presentation/components/shadcn"
 const EXCLUSIONS = ".source/unused-primitives.css"
@@ -9,6 +11,8 @@ const SCANNED_SOURCES = "src/**/*.{ts,tsx}"
 const UNSCANNED_SOURCES = /\.(?:test|spec)\.tsx?$|\/__test__\/|^src\/platform\/testing\/|^src\/presentation\/components\/shadcn\//u
 const PRIMITIVE_IMPORT = /~\/src\/presentation\/components\/shadcn\/(?<name>[a-z-]+)"/gu
 const TAILWIND_IMPORT = /^@import "tailwindcss"[^;]*;$/mu
+
+const primitiveFile = (name: string): string => `${name}.tsx`
 
 const importedPrimitives = (root: string, path: string): string[] =>
   [...readFileSync(join(root, path), "utf8").matchAll(PRIMITIVE_IMPORT)].flatMap((match) => match.groups?.["name"] ?? [])
@@ -32,13 +36,13 @@ export const unusedPrimitives = (root: string): string[] => {
   return globSync(`${SHADCN_DIRECTORY}/*.tsx`, { cwd: root })
     .map((path) => basename(path, ".tsx"))
     .filter((name) => !used.has(name))
-    .toSorted()
+    .toSorted(codeUnitOrder)
 }
 
 export const writeUnusedPrimitives = (root: string): boolean => {
   const path = join(root, EXCLUSIONS)
   const exclusions = unusedPrimitives(root)
-    .map((name) => `@source not "${relative(dirname(path), join(root, SHADCN_DIRECTORY, `${name}.tsx`))}";\n`)
+    .map((name) => `@source not "${relative(dirname(path), join(root, SHADCN_DIRECTORY, primitiveFile(name)))}";\n`)
     .join("")
 
   if (existsSync(path) && readFileSync(path, "utf8") === exclusions) {
@@ -68,7 +72,7 @@ export const unusedPrimitivesPlugin = (): Plugin => {
     name: "unused-primitives",
     transform: {
       filter: { id: STYLESHEET },
-      handler: (code, id) => excludeUnusedPrimitives({ css: code, root, stylesheet: id.replace(/\?.*$/u, "") }),
+      handler: (code, id) => excludeUnusedPrimitives({ css: code, root, stylesheet: id.replace(/\?.*/u, "") }),
       order: "pre",
     },
   }

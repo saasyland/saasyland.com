@@ -421,7 +421,7 @@ El flujo de trabajo de publicación, la configuración de Changesets y los campo
 La verificación no termina con la publicación. La suite del recorrido del cliente del sitio web se ejecuta con la programación <RepositoryFact name="journeySchedule" /> en UTC: compra cada paquete en el sandbox de Polar, en el despliegue de preview, y después lleva la CLI publicada, directamente desde npm, por la activación, los límites de dispositivos, la desactivación y el reembolso que pone fin a la licencia:
 
 ```ts title="e2e/journey/cli.ts"
-const child = spawn("env", ["-i", ...variables, PACKAGE_MANAGER.NPM.exec, "--yes", CLI_PACKAGE_SPEC, ...inputs, "--json"], { cwd: home })
+const child = spawn(ENV, ["-i", ...variables, PACKAGE_MANAGER.NPM.exec, "--yes", CLI_PACKAGE_SPEC, ...inputs, "--json"], { cwd: home })
 ```
 
 El principio es el mismo con el que empezó este artículo. Los agentes pueden hacer cualquier cosa que sea reversible, o que vaya a detectar un paso posterior. Una persona se encarga de los pasos que no son ninguna de las dos cosas, mediante un factor que los agentes no pueden tener.

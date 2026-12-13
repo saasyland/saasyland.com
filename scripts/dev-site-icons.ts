@@ -4,6 +4,8 @@ import { readFile } from "node:fs/promises"
 import { extname, join, resolve } from "node:path"
 import type { Plugin } from "vite-plus"
 
+import { packageManagerExecutable } from "../src/lib/executables.ts"
+
 const DEV_SITE_ICONS = { DIRECTORY: ".source/site-icons", SCRIPT: "scripts/site-icon-files.ts" } as const
 const SITE_ICON_TYPES: Readonly<Record<string, string>> = {
   ".ico": "image/x-icon",
@@ -18,9 +20,12 @@ export const devSiteIcons = (): Plugin => ({
   configureServer: (server) => {
     const directory = resolve(server.config.root, DEV_SITE_ICONS.DIRECTORY)
     const written = new Promise<void>((settle) => {
-      spawn("bun", [DEV_SITE_ICONS.SCRIPT, directory], { cwd: server.config.root, stdio: "inherit" }).on("close", () => {
-        settle()
-      })
+      spawn(packageManagerExecutable(), [DEV_SITE_ICONS.SCRIPT, directory], { cwd: server.config.root, stdio: "inherit" }).on(
+        "close",
+        () => {
+          settle()
+        },
+      )
     })
 
     server.middlewares.use((request, response, next) => {

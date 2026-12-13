@@ -26,6 +26,8 @@ type FeedPost = PageHead & { readonly published: string }
 
 export const blogFeedPath = (locale: SupportedLocale): string => localizePathname({ locale, pathname: ROUTES.BLOG.FEED })
 
+const blogFeedUrl = (locale: SupportedLocale): string => `${APP_URL}${blogFeedPath(locale)}`
+
 export const blogFeedLinks = (blog: { readonly locale: SupportedLocale; readonly title: string } | undefined) => {
   if (blog === undefined) {
     return []
@@ -33,7 +35,7 @@ export const blogFeedLinks = (blog: { readonly locale: SupportedLocale; readonly
 
   const { locale, title } = blog
 
-  return [{ href: `${APP_URL}${blogFeedPath(locale)}`, rel: "alternate", title: buildTitle({ locale, title }), type: BLOG_FEED_TYPE }]
+  return [{ href: blogFeedUrl(locale), rel: "alternate", title: buildTitle({ locale, title }), type: BLOG_FEED_TYPE }]
 }
 
 const pathOf = ({ canonical }: Pick<PageHead, "canonical">): string => deLocalizePathname(new URL(canonical).pathname)
@@ -77,7 +79,7 @@ const buildFeed = ({ index, locale, posts }: { index: PageHead; locale: Supporte
     `    <link>${escapeXml(index.canonical)}</link>`,
     `    <description>${escapeXml(index.description ?? "")}</description>`,
     `    <language>${locale}</language>`,
-    `    <atom:link href="${escapeXml(`${APP_URL}${blogFeedPath(locale)}`)}" rel="self" type="${BLOG_FEED_TYPE}"/>`,
+    `    <atom:link href="${escapeXml(blogFeedUrl(locale))}" rel="self" type="${BLOG_FEED_TYPE}"/>`,
     ...(newest === undefined ? [] : [`    <lastBuildDate>${toRfc822(newest)}</lastBuildDate>`]),
     ...posts.toSorted((first, second) => second.published.localeCompare(first.published)).map((post) => itemXml(post)),
     "  </channel>",

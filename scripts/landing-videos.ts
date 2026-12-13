@@ -1,6 +1,6 @@
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
-import { join } from "node:path"
+import { join, resolve } from "node:path"
 import process from "node:process"
 import { parseArgs } from "node:util"
 import sharp from "sharp"
@@ -25,6 +25,8 @@ import {
 } from "~/src/data/landing-videos"
 import { AUTH_COST_PER_USER } from "~/src/data/marketing"
 
+import { PACKAGE_EXECUTABLE, SYSTEM_EXECUTABLE, packageExecutable, systemExecutable } from "~/src/lib/executables"
+
 import { listBrowserTests } from "~/scripts/check-flows"
 import { loadLocaleMessages } from "~/scripts/i18n-messages"
 import { collectRepositoryFacts } from "~/scripts/repository-facts"
@@ -32,6 +34,8 @@ import { FAILURE_EXIT_CODE, runCommand, scriptArguments } from "~/scripts/run-co
 import viteConfig from "~/vite.config"
 
 const REMOTION = "remotion"
+
+const remotion = (): string => packageExecutable(PACKAGE_EXECUTABLE.REMOTION, resolve(REMOTION))
 const BUNDLE_DIRECTORY = "bundle"
 const CURRICULUM = "content/courses/saasy-land-courses.json"
 const WORK_PREFIX = "saasyland-landing-videos-"
@@ -130,11 +134,24 @@ const writeProps = (directory: string, props: LandingVideoProps): string => {
 }
 
 const writePosters = ({ destination, id, still }: RenderFiles): void => {
-  run("cwebp", ["-quiet", "-q", FULL_POSTER_QUALITY, still, "-o", join(destination, `${id}.webp`)])
+  run(systemExecutable(SYSTEM_EXECUTABLE.CWEBP), ["-quiet", "-q", FULL_POSTER_QUALITY, still, "-o", join(destination, `${id}.webp`)])
 
   for (const width of LANDING_VIDEO_POSTER_WIDTHS[id]) {
     const resized = join(destination, `${id}-${String(width)}.webp`)
-    run("cwebp", ["-quiet", "-q", RESPONSIVE_POSTER_QUALITY, "-m", "6", "-sharp_yuv", "-resize", String(width), "0", still, "-o", resized])
+    run(systemExecutable(SYSTEM_EXECUTABLE.CWEBP), [
+      "-quiet",
+      "-q",
+      RESPONSIVE_POSTER_QUALITY,
+      "-m",
+      "6",
+      "-sharp_yuv",
+      "-resize",
+      String(width),
+      "0",
+      still,
+      "-o",
+      resized,
+    ])
   }
 }
 
@@ -146,19 +163,8 @@ const renderFallbacks = async (
   const video = join(work, `${id}.mp4`)
 
   run(
-    "npx",
-    [
-      "remotion",
-      "render",
-      bundle,
-      id,
-      video,
-      "--codec=h264",
-      `--crf=${String(PLAYED_ON_REQUEST.crf)}`,
-      "--muted",
-      ...concurrency,
-      ...options,
-    ],
+    remotion(),
+    ["render", bundle, id, video, "--codec=h264", `--crf=${String(PLAYED_ON_REQUEST.crf)}`, "--muted", ...concurrency, ...options],
     REMOTION,
   )
   copyFileSync(video, join(destination, `${id}.mp4`))
@@ -177,12 +183,8 @@ const renderComposition = async (job: RenderJob): Promise<void> => {
   const files: RenderFiles = { destination: join(LANDING_VIDEO_DIRECTORY, locale), id, still: join(work, `${id}.png`) }
   const video = join(work, `${id}.webm`)
 
-  run(
-    "npx",
-    ["remotion", "render", bundle, id, video, "--codec=vp9", `--crf=${String(crf)}`, "--muted", ...concurrency, ...options],
-    REMOTION,
-  )
-  run("npx", ["remotion", "still", bundle, id, files.still, `--frame=${String(posterFrame)}`, ...options], REMOTION)
+  run(remotion(), ["render", bundle, id, video, "--codec=vp9", `--crf=${String(crf)}`, "--muted", ...concurrency, ...options], REMOTION)
+  run(remotion(), ["still", bundle, id, files.still, `--frame=${String(posterFrame)}`, ...options], REMOTION)
 
   mkdirSync(files.destination, { recursive: true })
   copyFileSync(video, join(files.destination, `${id}.webm`))
@@ -211,7 +213,7 @@ const render = async (args: readonly string[]): Promise<void> => {
   const bundle = join(work, BUNDLE_DIRECTORY)
 
   try {
-    run("npx", ["remotion", "bundle", `--out-dir=${bundle}`], REMOTION)
+    run(remotion(), ["bundle", `--out-dir=${bundle}`], REMOTION)
 
     const jobs = locales.flatMap((locale) => {
       const options = [`--props=${writeProps(work, videoProps(locale, facts))}`, ...port]
@@ -230,7 +232,7 @@ const studio = async (args: readonly string[]): Promise<void> => {
   const work = mkdtempSync(join(tmpdir(), WORK_PREFIX))
   const props = writeProps(work, videoProps(locale, await repositoryFacts()))
 
-  run("npm", ["run", "dev", "--", `--props=${props}`], REMOTION)
+  run(process.execPath, ["run", "dev", `--props=${props}`], REMOTION)
 }
 
 const [command, ...rest] = scriptArguments()

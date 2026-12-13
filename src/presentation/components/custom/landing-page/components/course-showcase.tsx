@@ -92,8 +92,12 @@ const lessonRows = (lessons: number): CSSProperties => ({
 
 const tourMedia = (file: string): string => zod.string().parse(TOUR_MEDIA[`./${getCurrentLocale()}/${file}`])
 
+const smallTourPoster = (format: string): string => `course-tour-${String(TOUR_POSTER_SMALL_WIDTH)}.${format}`
+
+const tourPoster = (format: string): string => `course-tour.${format}`
+
 const posterSet = (format: string): string =>
-  `${tourMedia(`course-tour-${String(TOUR_POSTER_SMALL_WIDTH)}.${format}`)} ${String(TOUR_POSTER_SMALL_WIDTH)}w, ${tourMedia(`course-tour.${format}`)} ${String(TOUR.width)}w`
+  `${tourMedia(smallTourPoster(format))} ${String(TOUR_POSTER_SMALL_WIDTH)}w, ${tourMedia(tourPoster(format))} ${String(TOUR.width)}w`
 
 const takeOver = (video: HTMLVideoElement): (() => void) => {
   video.focus({ preventScroll: true })

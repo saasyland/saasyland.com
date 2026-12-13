@@ -20,6 +20,7 @@ import { PAYMENTS_FLOWS } from "../e2e/data/payments.flows.ts"
 import { POST_EDITOR_FLOWS } from "../e2e/data/post-editor.flows.ts"
 import { PRODUCTS_FLOWS } from "../e2e/data/products.flows.ts"
 import { TEAM_FLOWS } from "../e2e/data/team.flows.ts"
+import { PACKAGE_EXECUTABLE, packageExecutable } from "../src/lib/executables.ts"
 import { FAILURE_EXIT_CODE } from "./run-command.ts"
 
 const PULL_REQUEST_PROJECT = "chromium"
@@ -104,9 +105,13 @@ export const parseBrowserTests = (json: string): BrowserTest[] => {
 export const readBrowserTestList = (): Promise<string> =>
   new Promise((resolve) => {
     const chunks: string[] = []
-    const listing = spawn("vp", ["exec", "playwright", "test", "--list", "--reporter=json", `--project=${PULL_REQUEST_PROJECT}`], {
-      stdio: ["ignore", "pipe", "ignore"],
-    })
+    const listing = spawn(
+      packageExecutable(PACKAGE_EXECUTABLE.VP),
+      ["exec", "playwright", "test", "--list", "--reporter=json", `--project=${PULL_REQUEST_PROJECT}`],
+      {
+        stdio: ["ignore", "pipe", "ignore"],
+      },
+    )
     const finish = (): void => {
       resolve(chunks.join(""))
     }

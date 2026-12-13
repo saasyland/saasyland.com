@@ -2,7 +2,8 @@ import { type ESTree, definePlugin, defineRule } from "vite-plus/lint/plugins"
 
 const SHEBANG = "Shebang"
 
-const DIRECTIVE = /^[\s*]*(?:@ts-(?:expect-error|ignore|nocheck)|(?:eslint|oxlint)-disable)|\b(?:istanbul|[cv]8|node:coverage)\s+ignore\b/u
+const DIRECTIVE =
+  /(?:^[\s*]*(?:@ts-(?:expect-error|ignore|nocheck)|(?:eslint|oxlint)-disable))|\b(?:istanbul|[cv]8|node:coverage)\s+ignore\b/u
 
 export const LINK_COMMENT_WORDS = 6
 

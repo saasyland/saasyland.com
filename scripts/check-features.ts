@@ -5,6 +5,9 @@ import { join, posix, resolve } from "node:path"
 import process from "node:process"
 import * as zod from "zod"
 
+import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/executables"
+import { codeUnitOrder } from "~/src/lib/sort-order"
+
 import { FEATURE, FEATURES, FEATURE_SCENARIO, FEATURE_SCENARIOS, type Feature, type FeatureScenario } from "~/scripts/features"
 import { type PruneProblem, pruneProject } from "~/scripts/prune-references"
 import { PACKAGE_FILE, type ScriptReferences, referencesOf, scriptsOf, stepsOf } from "~/scripts/prune-scripts"
@@ -44,7 +47,7 @@ export const removedFeatures = (features: readonly Feature[]): Feature[] => {
     (feature) => !features.includes(feature) && FEATURES[feature].requires.some((required) => features.includes(required)),
   )
 
-  return dependents.length > 0 ? removedFeatures([...features, ...dependents]) : features.toSorted()
+  return dependents.length > 0 ? removedFeatures([...features, ...dependents]) : features.toSorted(codeUnitOrder)
 }
 
 export const isInFootprint = (file: string, features: readonly Feature[]): boolean =>
@@ -115,7 +118,7 @@ export const danglingScripts = (source: string, { isBinary, isGone }: ScriptTarg
 
 const gitFiles = (pathspecs: readonly string[]): string[] => {
   const { stdout } = spawnSync(
-    "git",
+    systemExecutable(SYSTEM_EXECUTABLE.GIT),
     ["ls-files", "-z", "--cached", "--others", "--exclude-standard", "--deduplicate", "--", ...pathspecs],
     {
       encoding: "utf8",
@@ -139,10 +142,10 @@ const copyProject = ({ kept, sources }: FeatureRemoval, root: string): void => {
 }
 
 const siteChecks = (removal: FeatureRemoval, root: string): boolean =>
-  DERIVED_SCRIPTS.every((script) => runCommand("bun", ["run", script], { cwd: root }).status === 0) &&
-  runCommand("bun", [...FORMAT, ...removal.sources.keys()], { cwd: root }).status === 0 &&
-  runCommand("bun", TYPE_CHECK, { cwd: root }).status === 0 &&
-  runCommand("bun", TRANSLATION_CHECK, { cwd: root }).status === 0
+  DERIVED_SCRIPTS.every((script) => runCommand(process.execPath, ["run", script], { cwd: root }).status === 0) &&
+  runCommand(process.execPath, [...FORMAT, ...removal.sources.keys()], { cwd: root }).status === 0 &&
+  runCommand(process.execPath, TYPE_CHECK, { cwd: root }).status === 0 &&
+  runCommand(process.execPath, TRANSLATION_CHECK, { cwd: root }).status === 0
 
 const checkScenario = (scenario: FeatureScenario, files: readonly string[], project: ProjectSource): boolean => {
   const removal = featureRemoval(FEATURE_SCENARIOS[scenario], files, project)
@@ -180,7 +183,8 @@ if (import.meta.main) {
   const failed = scenarios.filter((scenario) => !checkScenario(scenario, files, project))
 
   if (failed.length > 0) {
-    console.error(`check:features: the site does not check ${failed.map((scenario) => `in ${scenario}`).join(", ")}`)
+    const failures = failed.map((scenario) => `in ${scenario}`).join(", ")
+    console.error(`check:features: the site does not check ${failures}`)
     process.exit(FAILURE_EXIT_CODE)
   }
 }

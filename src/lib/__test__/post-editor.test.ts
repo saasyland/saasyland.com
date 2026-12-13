@@ -208,9 +208,8 @@ describe("publishPost", () => {
     const republishHead = gitHubBranches().get(draftBranch(SLUG)) ?? ""
     const second = await executeMutation(publishPostMutation, { head: republishHead, slug: SLUG })
 
-    expect(gitHubFilesAt(draftBranch(SLUG))?.get("content/changelog/1.en-US.mdx")).toBe(
-      `${String.raw`- Changed: the blog post [Notes \[draft\] \*two\*]`}(/blog/${SLUG}).\n`,
-    )
+    const changedEntry = String.raw`- Changed: the blog post [Notes \[draft\] \*two\*]`
+    expect(gitHubFilesAt(draftBranch(SLUG))?.get("content/changelog/1.en-US.mdx")).toBe(`${changedEntry}(/blog/${SLUG}).\n`)
     expect(first.outcome).toBe(POST_PUBLISH.PUBLISHED)
     expect(second).toMatchObject({ outcome: POST_PUBLISH.PUBLISHED, pullRequest: { number: 1 } })
     expect(gitHubBranches().get(draftBranch(SLUG))).toBe(republishHead)

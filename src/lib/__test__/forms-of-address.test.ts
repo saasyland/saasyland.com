@@ -3,13 +3,14 @@ import { describe, expect, it } from "vite-plus/test"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { FORMS_OF_ADDRESS, formOfAddressProblems } from "~/src/lib/forms-of-address"
+import { codeUnitOrder } from "~/src/lib/sort-order"
 
 const problem = (locale: SupportedLocale, word: string): string =>
   `uses “${word}” where ${locale} addresses the reader as “${FORMS_OF_ADDRESS[locale].form}”`
 
 describe("FORMS_OF_ADDRESS", () => {
   it("names one form of address for every supported locale", () => {
-    expect(Object.keys(FORMS_OF_ADDRESS).toSorted()).toEqual([...I18N.SUPPORTED_LOCALES].toSorted())
+    expect(Object.keys(FORMS_OF_ADDRESS).toSorted(codeUnitOrder)).toEqual([...I18N.SUPPORTED_LOCALES].toSorted(codeUnitOrder))
   })
 })
 

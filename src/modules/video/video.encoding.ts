@@ -111,10 +111,12 @@ export const planRenditions = (source: SourceVideo): Rendition[] => {
   return [topHeight, ...lowerHeights].map((height) => rendition(source, height))
 }
 
+const splitPad = (index: number): string => `[s${String(index)}]`
+
 const scaleFilter = (renditions: readonly Rendition[]): string => {
-  const split = `[0:v]split=${String(renditions.length)}${renditions.map((_, index) => `[s${String(index)}]`).join("")}`
+  const split = `[0:v]split=${String(renditions.length)}${renditions.map((_, index) => splitPad(index)).join("")}`
   const scales = renditions.map(
-    ({ height, width }, index) => `[s${String(index)}]scale=w=${String(width)}:h=${String(height)}:flags=lanczos[v${String(index)}]`,
+    ({ height, width }, index) => `${splitPad(index)}scale=w=${String(width)}:h=${String(height)}:flags=lanczos[v${String(index)}]`,
   )
 
   return [split, ...scales].join(";")

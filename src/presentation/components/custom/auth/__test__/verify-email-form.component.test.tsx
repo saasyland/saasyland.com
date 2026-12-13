@@ -117,8 +117,9 @@ describe("verify email page, signed out", () => {
   it("sends one new link with the return path, then counts down before it lets the visitor send another", async () => {
     const pending = Promise.withResolvers<{ sent: true }>()
     resendMock.mockReturnValue(pending.promise)
+    const paddedEmail = ` ${TEST_EMAIL} `
     const { user } = await renderVerifyEmail({
-      search: `?email=${encodeURIComponent(` ${TEST_EMAIL} `)}&redirect=${encodeURIComponent(RETURN_TO)}`,
+      search: `?email=${encodeURIComponent(paddedEmail)}&redirect=${encodeURIComponent(RETURN_TO)}`,
     })
 
     await user.click(await resendButton(messages.pending.send))

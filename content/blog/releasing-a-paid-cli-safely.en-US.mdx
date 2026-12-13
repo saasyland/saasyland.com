@@ -417,7 +417,7 @@ The release workflow, the Changesets configuration and the package fields that d
 Verification does not end at the release. The website’s journey suite runs on the schedule <RepositoryFact name="journeySchedule" /> in UTC: it buys each tier in Polar’s sandbox on the preview deployment, then drives the published CLI, straight from npm, through activation, the machine limits, deactivation and the refund that ends the licence:
 
 ```ts title="e2e/journey/cli.ts"
-const child = spawn("env", ["-i", ...variables, PACKAGE_MANAGER.NPM.exec, "--yes", CLI_PACKAGE_SPEC, ...inputs, "--json"], { cwd: home })
+const child = spawn(ENV, ["-i", ...variables, PACKAGE_MANAGER.NPM.exec, "--yes", CLI_PACKAGE_SPEC, ...inputs, "--json"], { cwd: home })
 ```
 
 The principle is the one this post started from. Agents may do anything that is reversible, or that a later step will catch. A person holds the steps that are neither, through a factor the agents cannot hold.

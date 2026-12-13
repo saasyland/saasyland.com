@@ -214,7 +214,8 @@ const checkUnusedKeys = (usage: TranslationUsage): boolean => {
   }
 
   process.stderr.write("\n❌ Translation keys that no source file renders.\n\n")
-  process.stderr.write(`${unused.map((key) => `  ${key}`).join("\n")}\n\n`)
+  const unusedList = unused.map((key) => `  ${key}`).join("\n")
+  process.stderr.write(`${unusedList}\n\n`)
   process.stderr.write("Delete them from messages/{locale}/*.json in every locale, or render them.\n\n")
   return false
 }

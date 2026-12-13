@@ -3,7 +3,7 @@ import { describe, expect, it } from "vite-plus/test"
 
 const GLOBALS = readFileSync("src/presentation/styles/globals.css", "utf8")
 
-const TOKEN = /(?<name>--text-[\w-]+):\s*(?<value>[^;]+);/gu
+const TOKEN = /(?<name>--text-[\w-]+):\s*(?<value>[^;\s][^;]*);/gu
 
 const REM = /^(?<rem>[\d.]+)rem$/u
 

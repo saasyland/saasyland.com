@@ -4,7 +4,7 @@ import * as zod from "zod"
 export const PACKAGE_FILE = "package.json"
 
 const STEP_SEPARATOR = " && "
-const STEPS = /\s*&&\s*/u
+const STEPS = /(?<!\s)\s*&&\s*/u
 const WORDS = /\s+/u
 const OTHER_OPERATOR = /\|\||[|;&]/u
 const ASSIGNMENT = /^[^=]*=/u

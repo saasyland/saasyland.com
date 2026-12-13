@@ -17,7 +17,7 @@ import { courseQuery } from "~/src/modules/course/use-cases/get-course"
 import { lessonQuery } from "~/src/modules/lesson/use-cases/get-lesson"
 import { lessonPlaybackQuery } from "~/src/modules/lesson/use-cases/get-lesson-playback"
 
-import { CATALOGUE, COURSE_SLUG, GUEST_PAGE, PLAYBACK, coursePages, lessonPageOf } from "~/src/routes/__test__/fixtures/course-pages"
+import { CATALOGUE, COURSE_SLUG, GUEST_PAGE, PLAYBACK, lessonPageOf, setCoursePage } from "~/src/routes/__test__/fixtures/course-pages"
 import { Route as SiteRoute } from "~/src/routes/_site"
 import { Route as MarketingRoute } from "~/src/routes/_site._marketing"
 import { Route as CoursesRoute } from "~/src/routes/_site._marketing.courses"
@@ -41,7 +41,7 @@ const buildCourseRouter = ({ catalogue, data, locale, path }: CourseRouterOption
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } })
   queryClient.setQueryData(catalogueQuery({ locale }).queryKey, catalogue)
   queryClient.setQueryData(courseQuery({ locale, slug: COURSE_SLUG }).queryKey, data)
-  coursePages.set("current", data)
+  setCoursePage(data)
   for (const { slug } of data.chapters.flatMap((chapter) => chapter.lessons)) {
     queryClient.setQueryData(lessonPlaybackQuery({ courseSlug: COURSE_SLUG, lessonSlug: slug }).queryKey, PLAYBACK)
     queryClient.setQueryData(lessonQuery({ courseSlug: COURSE_SLUG, lessonSlug: slug, locale }).queryKey, lessonPageOf(data, slug))

@@ -108,11 +108,15 @@ const LocalePicker = ({ languages }: { readonly languages: FormLocale }): JSX.El
             items={languages.statuses}
             renderEmptyState={() => <SelectEmpty className="flex">{t("pages.admin.components.formLanguages.noMatch")}</SelectEmpty>}
           >
-            {(status) => (
-              <SelectItem id={status.id} textValue={`${t(`locales.${status.id}`)} ${status.id}`}>
-                <LocaleOption status={status} />
-              </SelectItem>
-            )}
+            {(status) => {
+              const name = t(`locales.${status.id}`)
+
+              return (
+                <SelectItem id={status.id} textValue={`${name} ${status.id}`}>
+                  <LocaleOption status={status} />
+                </SelectItem>
+              )
+            }}
           </SelectList>
         </Autocomplete>
       </SelectPopover>

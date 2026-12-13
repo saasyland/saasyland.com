@@ -33,7 +33,7 @@ const BUILD_SOURCES = globSync(["src/**/*.{ts,tsx}", "scripts/**/*.ts", "e2e/**/
 const ENV_READ = /(?<!(?:process|meta)\.)\benv(?:\.(?<dotted>[A-Z][A-Z\d_]*)\b|\[\s*["'`](?<quoted>[A-Z][A-Z\d_]*)["'`]\s*\])/gu
 const BUILD_VARIABLE_READ =
   /import\.meta\.env(?:\.(?<dotted>VITE_[A-Z\d][A-Z\d_]*)\b|\[\s*["'`](?<quoted>VITE_[A-Z\d][A-Z\d_]*)["'`]\s*\])/gu
-const BUILD_VARIABLE_DECLARATION = /^\s*readonly (?<name>VITE_[A-Z\d_]*)\??:/gmu
+const BUILD_VARIABLE_DECLARATION = /^[ \t]*readonly (?<name>VITE_[A-Z\d_]*)\??:/gmu
 
 const readsOf = (files: readonly string[], pattern: RegExp): string[] =>
   sorted([

@@ -6,9 +6,9 @@ const STYLES = "src/presentation/styles"
 const GLOBALS = join(STYLES, "globals.css")
 
 const RADIUS_THEME = /@theme static \{(?<block>[^}]*)\}/u
-const TOKEN = /(?<name>--radius[\w*-]*):\s*(?<value>[^;]+);/gu
-const DECLARATION = /border(?:-[a-z]+)*-radius:\s*(?<value>[^;]+);/gu
-const BASE = /--radius:\s*(?<value>[^;]+);/gu
+const TOKEN = /(?<name>--radius[\w*-]*):\s*(?<value>[^;\s][^;]*);/gu
+const DECLARATION = /border(?:-[a-z]+)*-radius:\s*(?<value>[^;\s][^;]*);/gu
+const BASE = /--radius:\s*(?<value>[^;\s][^;]*);/gu
 const ON_SCALE = /^(?:0|inherit|9999px|var\(--radius(?:-(?:sm|md|lg))?\))$/u
 
 const stylesheets = readdirSync(STYLES)

@@ -54,6 +54,8 @@ const REMOTION_SOURCES = "remotion/src/**/*.{ts,tsx}"
 
 const expression = (body: string): string => `\${{ ${body} }}`
 
+const contextExpression = (context: string, property: string): string => expression(`${context}.${property}`)
+
 const BROWSER = expression("inputs.browser")
 const TEST_WORKER_ARCHIVE = `test-worker-${BROWSER}.tar.zst`
 const TEST_WORKER_ARTIFACT = `path: ${TEST_WORKER_ARCHIVE}\n          archive: false\n`
@@ -66,8 +68,8 @@ const AFTER_BUILD = "\n    needs: build\n"
 const AFTER_IMAGE_AND_BUILD = "\n    needs: [image, build]\n"
 const SETUP_STEP = "- uses: ./.github/actions/setup"
 const NAME_IMAGE = `run: bun scripts/playwright-image.ts >> "$GITHUB_OUTPUT"`
-const IMAGE_OUTPUT = `${PLAYWRIGHT_IMAGE_OUTPUT}: ${expression(`steps.image.outputs.${PLAYWRIGHT_IMAGE_OUTPUT}`)}`
-const IMAGE_CONTAINER = `container:\n      image: ${expression(`needs.image.outputs.${PLAYWRIGHT_IMAGE_OUTPUT}`)}\n      options: --init --ipc=host --user 1001\n    defaults:\n      run:\n        shell: bash\n`
+const IMAGE_OUTPUT = `${PLAYWRIGHT_IMAGE_OUTPUT}: ${contextExpression("steps.image.outputs", PLAYWRIGHT_IMAGE_OUTPUT)}`
+const IMAGE_CONTAINER = `container:\n      image: ${contextExpression("needs.image.outputs", PLAYWRIGHT_IMAGE_OUTPUT)}\n      options: --init --ipc=host --user 1001\n    defaults:\n      run:\n        shell: bash\n`
 const BUN_FROM_NPM = `run: npm install --global --prefix "$HOME/.bun" "$(node --print 'require("./package.json").packageManager')"`
 const INSTALLED_PLAYWRIGHT = "node_modules/@playwright/test/package.json"
 const BROWSER_PROVISIONING = ["playwright install", "apt-get", "cloud-init", "ms-playwright", "sudo", "unzip -q"]
@@ -535,7 +537,7 @@ describe(JOURNEY_WORKFLOW, () => {
     expect(JOURNEY_SECRET_NAMES).toHaveLength(JOURNEY_SETTING_NAMES.length - 1)
 
     for (const name of JOURNEY_SECRET_NAMES) {
-      expect(job).toContain(`${name}: ${expression(`secrets.${name}`)}`)
+      expect(job).toContain(`${name}: ${contextExpression("secrets", name)}`)
     }
   })
 

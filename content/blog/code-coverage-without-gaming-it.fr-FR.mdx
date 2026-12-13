@@ -162,7 +162,8 @@ Chaque outil de couverture permet à un commentaire de retirer du code du rappor
 Notre dépôt interdit les commentaires, sauf une seule ligne qui renvoie à l’endroit où se trouve la justification, et la vérification des commentaires signalait déjà tout `oxlint-disable`, `eslint-disable` ou toute directive `@ts-`, même terminés par un lien. En écrivant cet article, nous avons essayé le contournement évident, et il a fonctionné : `// v8 ignore next https://vitest.dev/guide/coverage` ne compte que trois mots et un lien, si bien qu’il a franchi à la fois la règle de lint et `bun run check:comments`, et Vitest lui a obéi. Dans un fichier de sonde, le `if` qui le suivait a disparu du rapport, alors qu’une valeur de repli `??` sans directive, plus bas dans le même fichier, était toujours signalée comme une branche non couverte. Aucun agent n’avait encore emprunté cette voie. La pull request qui publie cet article la ferme : le motif qui reconnaît les directives trouve désormais les directives de couverture n’importe où dans un commentaire.
 
 ```ts title="scripts/code-style-lint-plugin.ts"
-const DIRECTIVE = /^[\s*]*(?:@ts-(?:expect-error|ignore|nocheck)|(?:eslint|oxlint)-disable)|\b(?:istanbul|[cv]8|node:coverage)\s+ignore\b/u
+const DIRECTIVE =
+  /(?:^[\s*]*(?:@ts-(?:expect-error|ignore|nocheck)|(?:eslint|oxlint)-disable))|\b(?:istanbul|[cv]8|node:coverage)\s+ignore\b/u
 ```
 
 La leçon est celle que [le premier article](/blog/ai-coding-agent-guardrails) a tirée de ses sondes de lint : une règle que vous n’avez jamais essayé d’enfreindre n’est qu’un espoir. Notez chaque façon dont vos outils permettent à du code de sortir du rapport, puis essayez chacune d’elles contre vos vérifications.

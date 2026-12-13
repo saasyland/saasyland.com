@@ -17,6 +17,8 @@ import { noteSummary } from "~/src/routes/__test__/fixtures/blog-notes"
 
 import { BLOG_TAG } from "~/src/data/blog"
 
+import { codeUnitOrder } from "~/src/lib/sort-order"
+
 import { Accordion } from "~/src/presentation/components/shadcn/accordion"
 
 import { COMPARISON_GROUP, loadComparedPosts } from "~/src/presentation/components/custom/blog/compared-posts"
@@ -41,7 +43,7 @@ const ENGLISH_POSTS = globSync(`content/blog/*.${I18N.DEFAULT_LOCALE}.mdx`).map(
 
 const COMPARISON_SLUGS = ENGLISH_POSTS.filter(({ data }) => data.published && data.tags?.includes(BLOG_TAG.COMPARISON) === true)
   .map(({ slug }) => slug)
-  .toSorted()
+  .toSorted(codeUnitOrder)
 
 const englishIndex = (): BlogIndex =>
   ENGLISH_POSTS.filter(({ data }) => data.published)
@@ -105,14 +107,14 @@ describe("the comparisons question of the landing page's FAQ", () => {
       answer
         .getAllByRole("link")
         .map((link) => link.getAttribute("href") ?? "")
-        .toSorted(),
+        .toSorted(codeUnitOrder),
     ).toStrictEqual(COMPARISON_SLUGS.map((slug) => `${ROUTES.BLOG.INDEX}/${slug}`))
   })
 })
 
 describe("links to the comparison posts", () => {
   it("names every published comparison post in the FAQ, and each one exists in every locale", () => {
-    expect(Object.values(COMPARISON_FAQ_POSTS).toSorted()).toStrictEqual(COMPARISON_SLUGS)
+    expect(Object.values(COMPARISON_FAQ_POSTS).toSorted(codeUnitOrder)).toStrictEqual(COMPARISON_SLUGS)
     expect(
       COMPARISON_SLUGS.flatMap((slug) => I18N.SUPPORTED_LOCALES.map((locale) => `content/blog/${slug}.${locale}.mdx`)).filter(
         (file) => !existsSync(file),

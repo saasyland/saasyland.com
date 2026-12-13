@@ -11,6 +11,9 @@ import { SETTINGS_TAB } from "~/src/data/auth"
 import { LOCAL_SERVER_ORIGIN } from "~/src/data/local-server"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
+import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/executables"
+import { codeUnitOrder } from "~/src/lib/sort-order"
+
 import { TEST_ACCOUNTS, TEST_PASSWORD, TEST_TWO_FACTOR_SECRET } from "~/e2e/data/accounts"
 import { TEST_COURSE_LEARNER } from "~/e2e/data/licenses"
 import { TEST_BUYER_ORDERS } from "~/e2e/data/payments"
@@ -22,8 +25,7 @@ import { ROUTES } from "~/src/routes"
 const ASSETS = ".github/assets"
 const WORK_PREFIX = "saasyland-readme-media-"
 const THEME = "dark"
-const SETTLE_MS = 1500
-const WARM_UP = { PAUSE_MS: 200, STEP_PX: 700 } as const
+const WARM_UP = { RENDERED_FRAMES: 2, STEP_PX: 700 } as const
 const BYTES_PER_MEBIBYTE = 1_048_576
 const MILLISECONDS_PER_SECOND = 1000
 const FRAME_NAME_DIGITS = 5
@@ -273,6 +275,62 @@ const maxScroll = (page: Page): Promise<number> =>
     return scroller.scrollHeight - scroller.clientHeight
   }, PAGE_SCROLLER)
 
+const renderedFrames = async (page: Page, count: number): Promise<void> => {
+  await page.evaluate(
+    (frames) =>
+      new Promise<void>((resolve) => {
+        const tick = (remaining: number): void => {
+          if (remaining === 0) {
+            resolve()
+          } else {
+            requestAnimationFrame(() => {
+              tick(remaining - 1)
+            })
+          }
+        }
+
+        tick(frames)
+      }),
+    count,
+  )
+}
+
+const frameAt = async (page: Page, deadline: number): Promise<void> => {
+  await page.evaluate(
+    (at) =>
+      new Promise<void>((resolve) => {
+        const tick = (now: number): void => {
+          if (now >= at) {
+            resolve()
+          } else {
+            requestAnimationFrame(tick)
+          }
+        }
+
+        requestAnimationFrame(tick)
+      }),
+    deadline,
+  )
+}
+
+const pageClock = (page: Page): Promise<number> => page.evaluate(() => performance.now())
+
+const finishedAnimations = async (page: Page): Promise<void> => {
+  await page.evaluate(() =>
+    Promise.allSettled(
+      document
+        .getAnimations()
+        .filter(
+          (animation) =>
+            animation.playState === "running" &&
+            animation.timeline === document.timeline &&
+            Number.isFinite(animation.effect?.getComputedTiming().endTime),
+        )
+        .map((animation) => animation.finished),
+    ),
+  )
+}
+
 const settle = async (page: Page): Promise<void> => {
   await page.evaluate(() => document.fonts.ready.then(() => document.fonts.status))
   const height = await maxScroll(page)
@@ -280,11 +338,11 @@ const settle = async (page: Page): Promise<void> => {
 
   await inTurn(tops, async (top) => {
     await scrollTo(page, top)
-    await page.waitForTimeout(WARM_UP.PAUSE_MS)
+    await renderedFrames(page, WARM_UP.RENDERED_FRAMES)
   })
   await scrollTo(page, 0)
   await page.waitForLoadState("networkidle")
-  await page.waitForTimeout(SETTLE_MS)
+  await finishedAnimations(page)
 }
 
 const framePath = (frames: string, frame: number): string => join(frames, `${String(frame).padStart(FRAME_NAME_DIGITS, "0")}.png`)
@@ -378,12 +436,12 @@ const recordTour = async (browser: Browser, baseUrl: string, frames: string): Pr
   await settle(page)
   const plan = await tourPlan(page)
   await slowDown(page)
-  const started = Date.now()
+  const started = await pageClock(page)
 
   await inTurn(range(Math.round(plan.duration * TOUR.FPS)), async (frame) => {
     const time = frame / TOUR.FPS
     await scrollTo(page, scrollAt(plan, time))
-    await page.waitForTimeout(Math.max(0, started + time * TOUR.SLOW_MOTION * MILLISECONDS_PER_SECOND - Date.now()))
+    await frameAt(page, started + time * TOUR.SLOW_MOTION * MILLISECONDS_PER_SECOND)
     await saveFrame(await page.screenshot(), framePath(frames, frame), [])
   })
   await page.close()
@@ -440,7 +498,7 @@ const cursorOverlay = (pointer: Point, pressed: boolean, ripple: number): Buffer
 
 const film = async ({ frames, page, session }: Camera, reel: Reel, { pressed, seconds, to }: Shot): Promise<Reel> => {
   const count = Math.round(seconds * TOUR.FPS)
-  const started = Date.now()
+  const started = await pageClock(page)
 
   await session.send("Animation.setPlaybackRate", { playbackRate: 1 / TOUR.SLOW_MOTION })
   await inTurn(range(count), async (index) => {
@@ -449,7 +507,7 @@ const film = async ({ frames, page, session }: Camera, reel: Reel, { pressed, se
     const time = index / TOUR.FPS
     await page.mouse.move(pointer.x, pointer.y)
     await scrollTo(page, between(reel.top, to.top, progress))
-    await page.waitForTimeout(Math.max(0, started + time * TOUR.SLOW_MOTION * MILLISECONDS_PER_SECOND - Date.now()))
+    await frameAt(page, started + time * TOUR.SLOW_MOTION * MILLISECONDS_PER_SECOND)
     const ripple = (reel.clock + time - reel.clicked) / CURSOR.RIPPLE.SECONDS
     await saveFrame(await page.screenshot(), framePath(frames, reel.frame + index), [cursorOverlay(pointer, pressed, ripple)])
   })
@@ -523,14 +581,18 @@ const recordWorkspaceTour = async ({ baseUrl, browser }: Studio, frames: string,
 const encodeTour = (frames: string, file: string): void => {
   const destination = join(ASSETS, file)
   const files = readdirSync(frames)
-    .toSorted()
+    .toSorted(codeUnitOrder)
     .map((frame) => join(frames, frame))
   const delay = String(Math.round(MILLISECONDS_PER_SECOND / TOUR.FPS))
 
   for (let quality: number = TOUR.QUALITY.MAX; quality >= TOUR.QUALITY.MIN; quality -= TOUR.QUALITY.STEP) {
-    const { status } = runCommand("img2webp", [...TOUR_ENCODING, "-q", String(quality), "-d", delay, ...files, "-o", destination], {
-      capture: true,
-    })
+    const { status } = runCommand(
+      systemExecutable(SYSTEM_EXECUTABLE.IMG2WEBP),
+      [...TOUR_ENCODING, "-q", String(quality), "-d", delay, ...files, "-o", destination],
+      {
+        capture: true,
+      },
+    )
 
     if (status !== 0) {
       throw new Error("img2webp failed; it comes with libwebp (brew install webp)")

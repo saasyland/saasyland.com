@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vite-plus/test"
 
+import { codeUnitOrder } from "~/src/lib/sort-order"
+
 import { renderedMessageKeys } from "~/scripts/check-i18n"
 import { PAGE_KIND, RENDER_ROLE, headingPunctuationProblems, roleOf } from "~/scripts/rendered-headings"
 import { analyzeTranslations } from "~/scripts/translation-usage"
@@ -103,7 +105,7 @@ export const OfferSection = ({ open }: { open: boolean }) => {
       ],
     )
 
-    expect(roles.toSorted()).toEqual([
+    expect(roles.toSorted(codeUnitOrder)).toEqual([
       "marketing heading pages.landing.offer.closed",
       "marketing heading pages.landing.offer.open",
       "marketing heading pages.landing.offer.options.free.title",
@@ -142,7 +144,7 @@ const AdminPage = () => {
       ["pages.admin.title", "pages.courses.locked", "pages.courses.unlock"],
     )
 
-    expect(roles.toSorted()).toEqual([
+    expect(roles.toSorted(codeUnitOrder)).toEqual([
       `${PAGE_KIND.MARKETING} label pages.courses.unlock`,
       `${PAGE_KIND.REFERENCE} heading pages.courses.locked`,
     ])

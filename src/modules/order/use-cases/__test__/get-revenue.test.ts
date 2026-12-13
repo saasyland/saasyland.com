@@ -75,7 +75,7 @@ describe("get-revenue", () => {
     expect(valueOn(usd?.points ?? [], "2026-11-18T00:00:00.000Z")).toBe(50)
     expect(valueOn(usd?.points ?? [], "2026-11-19T00:00:00.000Z")).toBe(0)
     expect(valueOn(eur?.points ?? [], "2026-10-22T00:00:00.000Z")).toBe(10)
-    expect(valueOn(eur?.points ?? [], "2026-11-01T00:00:00.000Z")).toBe(719.2)
+    expect(valueOn(eur?.points ?? [], "2026-11-01T00:00:00.000Z")).toBeCloseTo(719.2)
   })
 
   it("keeps only the last 7 days when asked", async () => {
@@ -106,7 +106,7 @@ describe("get-revenue", () => {
     expect(eur?.points).toHaveLength(12)
     expect(eur?.points.at(0)?.start).toStrictEqual(new Date("2025-12-01T00:00:00.000Z"))
     expect(valueOn(eur?.points ?? [], "2026-10-01T00:00:00.000Z")).toBe(60)
-    expect(valueOn(eur?.points ?? [], "2026-11-01T00:00:00.000Z")).toBe(719.2)
+    expect(valueOn(eur?.points ?? [], "2026-11-01T00:00:00.000Z")).toBeCloseTo(719.2)
   })
 
   it("answers no currencies when no order was paid in the period", async () => {

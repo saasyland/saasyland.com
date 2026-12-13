@@ -60,6 +60,8 @@ const TEXTS = {
 
 const sha256 = (value: string): string => createHash("sha256").update(value).digest("hex")
 
+const idempotencyKeyOf = (token: string): string => `${NEWSLETTER_ISSUE_EMAIL_PURPOSE.NEWSLETTER_ISSUE}/${sha256(token)}`
+
 const tokenOf = (index: number): string => String(index).padStart(NEWSLETTER_TOKEN_LENGTH, "a")
 
 const subscriber = (index: number, overrides: Partial<typeof newsletterSubscriber.$inferInsert> = {}) => ({
@@ -151,12 +153,7 @@ describe("send-newsletter-issue", () => {
     await sendToReaders()
 
     const keys = new Set(getSentEmails().map(({ idempotencyKey }) => idempotencyKey))
-    expect(keys).toStrictEqual(
-      new Set([
-        `${NEWSLETTER_ISSUE_EMAIL_PURPOSE.NEWSLETTER_ISSUE}/${sha256(`${ISSUE_ID}:reader-1:reader-2`)}`,
-        `${NEWSLETTER_ISSUE_EMAIL_PURPOSE.NEWSLETTER_ISSUE}/${sha256(`${ISSUE_ID}:reader-3`)}`,
-      ]),
-    )
+    expect(keys).toStrictEqual(new Set([idempotencyKeyOf(`${ISSUE_ID}:reader-1:reader-2`), idempotencyKeyOf(`${ISSUE_ID}:reader-3`)]))
     const issue = await readIssue()
     expect(issue).toMatchObject({ lastRecipientId: "reader-3", leaseExpiresAt: null, status: NEWSLETTER_ISSUE_STATUS.SENT })
     expect(issue?.sentAt).toBeInstanceOf(Date)

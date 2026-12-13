@@ -7,6 +7,7 @@ declare module "virtual:repository-tables" {
   export const commitEmojis: Readonly<Record<string, string>>
   export const cliApiTables: import("~/scripts/repository-facts").CliApiTables
   export const seededAccounts: import("~/scripts/repository-facts").SeededAccounts
+  export const sonarTypeAwareRules: import("~/scripts/repository-facts").SonarTypeAwareRules
   export const coverageScope: import("~/scripts/repository-facts").CoverageScope
   export const moduleTables: import("~/scripts/repository-facts").ModuleTables
   export const testViewports: import("~/scripts/repository-facts").TestViewports

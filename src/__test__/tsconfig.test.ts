@@ -4,6 +4,8 @@ import { posix } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
+import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/executables"
+
 const TYPESCRIPT_FILES = ["*.cts", "*.mts", "*.ts", "*.tsx"]
 const REMOTION = "remotion"
 
@@ -17,7 +19,7 @@ const VIDEOS = tsconfigSchema.parse(readJson(posix.join(REMOTION, "tsconfig.json
 const { scripts } = manifestSchema.parse(readJson("package.json"))
 const { scripts: videoScripts } = manifestSchema.parse(readJson(posix.join(REMOTION, "package.json")))
 
-const FILES = spawnSync("git", ["ls-files", "-z", "--", ...TYPESCRIPT_FILES], { encoding: "utf8" })
+const FILES = spawnSync(systemExecutable(SYSTEM_EXECUTABLE.GIT), ["ls-files", "-z", "--", ...TYPESCRIPT_FILES], { encoding: "utf8" })
   .stdout.split("\0")
   .filter((file) => file.length > 0)
 

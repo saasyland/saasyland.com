@@ -34,6 +34,8 @@ const play = (video: HTMLVideoElement, offsetSeconds: number): void => {
   video.play().catch(() => {})
 }
 
+const sizedPosterFile = (name: string, width: number): string => `${name}-${String(width)}.webp`
+
 interface ConceptLoopProps {
   readonly className?: string
   readonly isDecorative?: boolean
@@ -60,7 +62,7 @@ export const ConceptLoop = ({
   const poster = media(`${name}.webp`)
   const { height, width } = LANDING_VIDEO_SIZES[name]
   const posterSrcSet = [
-    ...LANDING_VIDEO_POSTER_WIDTHS[name].map((posterWidth) => `${media(`${name}-${String(posterWidth)}.webp`)} ${String(posterWidth)}w`),
+    ...LANDING_VIDEO_POSTER_WIDTHS[name].map((posterWidth) => `${media(sizedPosterFile(name, posterWidth))} ${String(posterWidth)}w`),
     `${poster} ${String(width)}w`,
   ].join(", ")
 

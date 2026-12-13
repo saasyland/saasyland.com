@@ -37,6 +37,8 @@ import { lesson } from "~/src/modules/lesson/lesson.schema"
 import { lessonQuery } from "~/src/modules/lesson/use-cases/get-lesson"
 import { lessonPlaybackQuery } from "~/src/modules/lesson/use-cases/get-lesson-playback"
 
+import { codeUnitOrder } from "~/src/lib/sort-order"
+
 vi.mock(import("~/src/modules/lesson/lesson.access"), async (importOriginal) => {
   const { withTestCourseAccess } = await import("~/src/modules/course/__test__/fixtures/course-access")
 
@@ -279,7 +281,7 @@ describe("getLesson's stream", () => {
       }
     }
 
-    expect(signed.toSorted()).toStrictEqual([...plays].toSorted())
+    expect(signed.toSorted(codeUnitOrder)).toStrictEqual([...plays].toSorted(codeUnitOrder))
   })
 
   it("signs no stream for a lesson being recorded or a text lesson", async () => {

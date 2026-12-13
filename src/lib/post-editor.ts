@@ -197,7 +197,9 @@ const changelogEntry = async ({
     String.raw`\$&`,
   )
 
-  return `${CHANGELOG_BULLET}${t.markup(isNew ? "added" : "changed", { link: (text) => `[${text}](${postUrl(slug)})`, title })}\n`
+  const entry = t.markup(isNew ? "added" : "changed", { link: (text) => `[${text}](${postUrl(slug)})`, title })
+
+  return `${CHANGELOG_BULLET}${entry}\n`
 }
 
 const openPullRequest = (

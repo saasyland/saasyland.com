@@ -161,7 +161,8 @@ Todas las herramientas de cobertura permiten que un comentario saque código del
 Nuestro repositorio prohíbe los comentarios, salvo una sola línea que enlaza al lugar donde está el motivo, y la comprobación de comentarios ya señalaba cualquier directiva `oxlint-disable`, `eslint-disable` o `@ts-` aunque terminara en un enlace. Mientras escribíamos este artículo probamos la vía evidente para rodearla, y funcionó: `// v8 ignore next https://vitest.dev/guide/coverage` son tres palabras y un enlace, así que pasaba tanto la regla de lint como `bun run check:comments`, y Vitest lo obedecía. En un archivo de sondeo, el `if` que venía después desapareció del informe, mientras que un valor de reserva con `??` sin comentario, más abajo en el mismo archivo, seguía apareciendo como rama sin cubrir. Ningún agente había usado todavía esa vía. La pull request que publica este artículo la cierra: el patrón que reconoce las directivas encuentra ahora las indicaciones de cobertura en cualquier parte de un comentario.
 
 ```ts title="scripts/code-style-lint-plugin.ts"
-const DIRECTIVE = /^[\s*]*(?:@ts-(?:expect-error|ignore|nocheck)|(?:eslint|oxlint)-disable)|\b(?:istanbul|[cv]8|node:coverage)\s+ignore\b/u
+const DIRECTIVE =
+  /(?:^[\s*]*(?:@ts-(?:expect-error|ignore|nocheck)|(?:eslint|oxlint)-disable))|\b(?:istanbul|[cv]8|node:coverage)\s+ignore\b/u
 ```
 
 La lección es la misma que [el primer artículo](/blog/ai-coding-agent-guardrails) sacó de sus sondeos del lint: una regla que nunca has intentado romper es una esperanza. Apunta cada forma en que tus herramientas permiten que el código salga del informe, y después pruébalas una a una contra tus comprobaciones.

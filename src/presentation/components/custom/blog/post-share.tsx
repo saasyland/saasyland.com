@@ -33,6 +33,8 @@ interface SharedPost {
   readonly url: string
 }
 
+const shareText = ({ title, url }: SharedPost): string => `${title} ${url}`
+
 const SHARE_TARGETS: readonly {
   readonly href: (post: SharedPost) => string
   readonly icon: (props: ComponentProps<"svg">) => JSX.Element
@@ -49,7 +51,7 @@ const SHARE_TARGETS: readonly {
     key: "linkedin",
   },
   {
-    href: ({ title, url }) => `https://bsky.app/intent/compose?text=${encodeURIComponent(`${title} ${url}`)}`,
+    href: (post) => `https://bsky.app/intent/compose?text=${encodeURIComponent(shareText(post))}`,
     icon: Bluesky,
     key: "bluesky",
   },

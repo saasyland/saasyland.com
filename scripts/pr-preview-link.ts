@@ -4,6 +4,8 @@ import * as zod from "zod"
 
 import { PREVIEW_ALIAS_HOST_PATTERN } from "~/src/modules/_core/constants/api"
 
+import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/executables"
+
 import { scriptArguments } from "~/scripts/run-command"
 
 export const PREVIEW_LINK_START = "<!-- saasyland:preview -->"
@@ -17,7 +19,8 @@ const argumentsSchema = zod.tuple([zod.string().regex(/^[1-9]\d*$/u)])
 const environmentSchema = zod.object({ GITHUB_REPOSITORY: zod.string().min(1) })
 const pullRequestSchema = zod.object({ body: zod.string() })
 
-const gh = (args: readonly string[], input = ""): string => execFileSync("gh", args, { encoding: "utf8", input }).trim()
+const gh = (args: readonly string[], input = ""): string =>
+  execFileSync(systemExecutable(SYSTEM_EXECUTABLE.GH), args, { encoding: "utf8", input }).trim()
 
 export const previewAliasUrl = (pullRequest: string): string => `https://${PREVIEW_ALIAS_HOST_PATTERN.replace(HOST_WILDCARD, pullRequest)}`
 

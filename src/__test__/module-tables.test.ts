@@ -8,6 +8,8 @@ import { createContentDirectory } from "~/src/platform/testing/lib/content-direc
 
 import * as SCHEMAS from "~/src/integrations/drizzle-orm/drizzle.schemas"
 
+import { codeUnitOrder } from "~/src/lib/sort-order"
+
 import { collectModuleTables } from "~/scripts/repository-facts"
 
 const STANDARD_FILES = ["constants", "schema", "types", "utils", "zod"]
@@ -24,11 +26,11 @@ const useCasesOf = (rows: readonly (readonly [string, readonly string[]])[]): st
 
 describe("collectModuleTables", () => {
   it("lists the tables of drizzle.schemas.ts under the modules that declare them", () => {
-    expect(TABLES.modules.flatMap(([, tables]) => tables).toSorted()).toStrictEqual(
+    expect(TABLES.modules.flatMap(([, tables]) => tables).toSorted(codeUnitOrder)).toStrictEqual(
       Object.values(SCHEMAS)
         .filter((value) => is(value, SQLiteTable))
         .map((table) => getTableName(table))
-        .toSorted(),
+        .toSorted(codeUnitOrder),
     )
   })
 
@@ -36,8 +38,8 @@ describe("collectModuleTables", () => {
     const modules = TABLES.modules.flatMap((row) => row[2])
     const kinds = [...useCasesOf(TABLES.permissions), ...TABLES.publicUseCases, ...TABLES.plainUseCases]
 
-    expect(modules.toSorted()).toStrictEqual(USE_CASES.toSorted())
-    expect(kinds.toSorted()).toStrictEqual(USE_CASES.toSorted())
+    expect(modules.toSorted(codeUnitOrder)).toStrictEqual(USE_CASES.toSorted(codeUnitOrder))
+    expect(kinds.toSorted(codeUnitOrder)).toStrictEqual(USE_CASES.toSorted(codeUnitOrder))
   })
 
   it("reads each module's tables, the authorized call of each use case, and the use cases without one", () => {
@@ -75,7 +77,9 @@ describe("the module catalog", () => {
       })
       .map((path) => `${basename(dirname(path))}/${basename(path)}`)
 
-    expect([...page.matchAll(LISTED_FILE)].map(({ groups }) => groups?.["path"] ?? "").toSorted()).toStrictEqual(files.toSorted())
+    expect([...page.matchAll(LISTED_FILE)].map(({ groups }) => groups?.["path"] ?? "").toSorted(codeUnitOrder)).toStrictEqual(
+      files.toSorted(codeUnitOrder),
+    )
   })
 })
 
@@ -85,7 +89,7 @@ describe("the modules folder", () => {
       .filter((entry) => entry.isDirectory())
       .map((entry) => entry.name)
 
-    expect(folders.toSorted()).toStrictEqual([CORE_FOLDER, ...TABLES.modules.map(([name]) => name)].toSorted())
+    expect(folders.toSorted(codeUnitOrder)).toStrictEqual([CORE_FOLDER, ...TABLES.modules.map(([name]) => name)].toSorted(codeUnitOrder))
   })
 
   it("keeps in _core only the files the Core page describes", () => {
@@ -94,6 +98,8 @@ describe("the modules folder", () => {
       .filter((path) => !path.includes("__test__"))
       .map((path) => relative(CORE_DIRECTORY, path))
 
-    expect([...page.matchAll(CORE_FILE)].map(({ groups }) => groups?.["path"] ?? "").toSorted()).toStrictEqual(files.toSorted())
+    expect([...page.matchAll(CORE_FILE)].map(({ groups }) => groups?.["path"] ?? "").toSorted(codeUnitOrder)).toStrictEqual(
+      files.toSorted(codeUnitOrder),
+    )
   })
 })

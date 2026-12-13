@@ -4,6 +4,8 @@ import * as zod from "zod"
 
 import { DOCS_ICONS, docsIcon } from "~/src/integrations/fumadocs/fumadocs.icons"
 
+import { codeUnitOrder } from "~/src/lib/sort-order"
+
 const metaSchema = zod.object({ icon: zod.string().optional() })
 
 const META_ICONS = new Set(
@@ -12,7 +14,7 @@ const META_ICONS = new Set(
 
 describe("docs icons", () => {
   it("imports exactly the icons the meta files name", () => {
-    expect([...META_ICONS].toSorted()).toStrictEqual(Object.keys(DOCS_ICONS).toSorted())
+    expect([...META_ICONS].toSorted(codeUnitOrder)).toStrictEqual(Object.keys(DOCS_ICONS).toSorted(codeUnitOrder))
   })
 
   it("renders the named icon and nothing for a folder without one", () => {

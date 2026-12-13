@@ -5,6 +5,8 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { FEATURE_CATALOGUE, FEATURE_GROUP, FEATURE_SOURCES } from "~/src/data/feature-catalogue"
 
+import { codeUnitOrder } from "~/src/lib/sort-order"
+
 import catalogue from "~/messages/en-US/feature-catalogue.json"
 import page from "~/messages/en-US/pages.features.json"
 import { ROUTES } from "~/src/routes"
@@ -20,7 +22,9 @@ const docsIndexFile = (path: string): string => `content${path}/index.${I18N.DEF
 describe("the feature catalogue", () => {
   it("lists every group once, in the order the copy names them", () => {
     expect(FEATURE_CATALOGUE.map(({ id }) => id)).toStrictEqual(Object.keys(catalogue.groups))
-    expect(FEATURE_CATALOGUE.map(({ id }) => id).toSorted()).toStrictEqual(Object.values(FEATURE_GROUP).toSorted())
+    expect(FEATURE_CATALOGUE.map(({ id }) => id).toSorted(codeUnitOrder)).toStrictEqual(
+      Object.values(FEATURE_GROUP).toSorted(codeUnitOrder),
+    )
   })
 
   it("names every feature once, with a title in its group and one description", () => {
@@ -28,7 +32,7 @@ describe("the feature catalogue", () => {
     for (const group of FEATURE_CATALOGUE) {
       expect(group.features.map(({ id }) => id)).toStrictEqual(Object.keys(catalogue.groups[group.id].features))
     }
-    expect(FEATURES.map(({ id }) => id).toSorted()).toStrictEqual(Object.keys(page.features).toSorted())
+    expect(FEATURES.map(({ id }) => id).toSorted(codeUnitOrder)).toStrictEqual(Object.keys(page.features).toSorted(codeUnitOrder))
   })
 
   it("fills each landing card with four features, or eight on a wide card", () => {

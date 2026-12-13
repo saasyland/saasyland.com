@@ -6,12 +6,14 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { AUTHOR_IMAGE_SIZE, BLOG_AUTHORS, BLOG_COVER, FEATURED_BLOG_POSTS } from "~/src/data/blog"
 
+import { codeUnitOrder } from "~/src/lib/sort-order"
+
 const COVER = /^image:\s*(?<path>\/\S+)$/mu
 
 const imagesOf = (pattern: RegExp): string[] => [
   ...new Set(
     globSync("content/blog/*.mdx")
-      .toSorted()
+      .toSorted(codeUnitOrder)
       .map((post) => pattern.exec(readFileSync(post, "utf8"))?.groups?.["path"])
       .filter((path) => path !== undefined),
   ),

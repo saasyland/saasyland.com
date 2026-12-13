@@ -308,6 +308,7 @@ export const TierStructuredData = (): JSX.Element => {
 
   const products = LICENSE_TIERS.map((tier) => {
     const regular = prices?.tiers[tier]?.regular
+    const tierName = t(`tiers.${tier}.name`)
 
     return {
       "@id": `${home}#${tier}`,
@@ -315,7 +316,7 @@ export const TierStructuredData = (): JSX.Element => {
       brand: { "@type": "Brand", name: APP_NAME },
       description: t(`tiers.${tier}.tagline`, CLI_GENERATION_VALUES),
       image: absoluteUrl(APP_URL, SOCIAL_IMAGE.SITE_PATH),
-      name: `${APP_NAME} ${t(`tiers.${tier}.name`)}`,
+      name: `${APP_NAME} ${tierName}`,
       offers: {
         "@type": "Offer",
         availability: SCHEMA_AVAILABILITY.IN_STOCK,

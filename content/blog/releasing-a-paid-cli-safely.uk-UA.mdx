@@ -420,7 +420,7 @@ Workflow релізу, конфігурація Changesets і поля паке�
 Перевірка не закінчується релізом. Набір тестів шляху клієнта на вебсайті працює за розкладом <RepositoryFact name="journeySchedule" /> в UTC: він купує кожен пакет у пісочниці Polar на preview-розгортанні, а потім проводить опублікований CLI, прямо з npm, через активацію, ліміти пристроїв, деактивацію й повернення коштів, яке завершує ліцензію:
 
 ```ts title="e2e/journey/cli.ts"
-const child = spawn("env", ["-i", ...variables, PACKAGE_MANAGER.NPM.exec, "--yes", CLI_PACKAGE_SPEC, ...inputs, "--json"], { cwd: home })
+const child = spawn(ENV, ["-i", ...variables, PACKAGE_MANAGER.NPM.exec, "--yes", CLI_PACKAGE_SPEC, ...inputs, "--json"], { cwd: home })
 ```
 
 Принцип той самий, з якого почався цей допис. Агенти можуть робити все, що оборотне або що впіймає пізніший крок. Людина тримає кроки, які не є ні тим, ні іншим, через фактор, якого агенти мати не можуть.

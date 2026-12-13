@@ -425,7 +425,7 @@ describe("machine limits", () => {
             .map((item) => item.textContent),
         ).toStrictEqual(expected[status])
       }
-      expect(within(card).queryAllByRole("list").length).toBe(FEATURE_STATUSES.filter((status) => expected[status].length > 0).length)
+      expect(within(card).queryAllByRole("list")).toHaveLength(FEATURE_STATUSES.filter((status) => expected[status].length > 0).length)
     }
   })
 })
@@ -457,8 +457,9 @@ describe("marketing content and purchase links", () => {
     renderSection(<PricingSection />)
     for (const [id, tier] of Object.entries(pricing.tiers)) {
       expect(screen.getByRole("heading", { name: tier.name })).toBeVisible()
+      const returnPath = `${ROUTES.APP.INDEX}?tier=${id}`
       for (const link of screen.getAllByRole("link", { name: tier.cta })) {
-        expect(link).toHaveAttribute("href", `${ROUTES.AUTH.SIGN_UP}?redirect=${encodeURIComponent(`${ROUTES.APP.INDEX}?tier=${id}`)}`)
+        expect(link).toHaveAttribute("href", `${ROUTES.AUTH.SIGN_UP}?redirect=${encodeURIComponent(returnPath)}`)
       }
       const items = screen.getAllByRole("listitem").map((item) => matchedText(item.textContent))
       for (const feature of Object.values(tier.features)) {

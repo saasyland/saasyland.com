@@ -2,6 +2,7 @@ import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { GERMAN_NAMES, GERMAN_PHRASES, GERMAN_TERMS } from "../data/german-glossary.ts"
 import { POLISH_NAMES, POLISH_PHRASES, POLISH_TERMS } from "../data/polish-glossary.ts"
+import { firstDifference } from "./sort-order.ts"
 
 export const STEM_MARK = "|"
 
@@ -124,7 +125,7 @@ export const glossaryMatches = ({ checkedTerms }: Glossary, text: string): Gloss
     .flatMap((term) =>
       [...readable.matchAll(term.pattern)].map(({ 0: found, index }) => ({ index, term, word: text.slice(index, index + found.length) })),
     )
-    .toSorted((left, right) => left.index - right.index || right.word.length - left.word.length)
+    .toSorted((left, right) => firstDifference(left.index - right.index, right.word.length - left.word.length))
 
   return matches.filter(
     (match, position) =>

@@ -19,6 +19,7 @@ import { formOfAddressProblems } from "~/src/lib/forms-of-address"
 import { literalTextOf } from "~/src/lib/glossary-copy"
 import { noBreakSpaceProblems, numberSpaceProblems, percentSpaceProblems, productNameSpaceProblems } from "~/src/lib/no-break-spaces"
 import { numberHyphenProblems } from "~/src/lib/number-hyphens"
+import { codeUnitOrder } from "~/src/lib/sort-order"
 
 import { FAILURE_EXIT_CODE } from "~/scripts/run-command"
 
@@ -63,7 +64,7 @@ const argumentsOf = (nodes: MessageFormatElement[], result = new Set<string>()):
     }
   }
 
-  return [...result].toSorted()
+  return [...result].toSorted(codeUnitOrder)
 }
 
 const literalsOf = (nodes: readonly MessageFormatElement[]): string[] =>

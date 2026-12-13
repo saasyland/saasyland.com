@@ -2,8 +2,11 @@ import { API_BASE_PATH, API_HEADER, API_LIMIT, RATE_LIMIT } from "@saasyland/sta
 import { existsSync, globSync, readFileSync } from "node:fs"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { SONAR_TYPE_AWARE_RULES } from "~/src/data/sonar"
+
 import { createNonce } from "~/src/lib/content-security-policy"
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
+import { codeUnitOrder } from "~/src/lib/sort-order"
 
 import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
 import { FLOW_FEATURE, FLOW_STATUS } from "~/e2e/data/flows"
@@ -17,6 +20,7 @@ import {
   collectFlowTables,
   collectRepositoryFacts,
   collectSeededAccounts,
+  collectSonarTypeAwareRules,
   repositoryFacts,
 } from "~/scripts/repository-facts"
 import { WORKER_MAX_FILES, WORKER_MAX_MEBIBYTES } from "~/scripts/worker-limits"
@@ -205,7 +209,7 @@ describe("collectFlowTables", () => {
     const features = Object.values(FLOW_FEATURE)
     const rows = [...covered, ...missing, ...toBuild]
 
-    expect(rows.map(([id]) => id).toSorted()).toStrictEqual(FLOWS.map(({ id }) => id).toSorted())
+    expect(rows.map(([id]) => id).toSorted(codeUnitOrder)).toStrictEqual(FLOWS.map(({ id }) => id).toSorted(codeUnitOrder))
     for (const table of [covered, missing, toBuild]) {
       const order = table.map(([, feature]) => features.indexOf(feature))
       expect(order).toStrictEqual(order.toSorted((first, second) => first - second))
@@ -302,5 +306,17 @@ describe("REPOSITORY_FACTS", () => {
     const shards = Array.from({ length: REPOSITORY_FACTS.vitestShards }, (_, index) => index + 1)
 
     expect(readFileSync(REPOSITORY_FACTS.ciWorkflowPath, "utf8")).toContain(`shard: [${shards.join(", ")}]`)
+  })
+})
+
+describe("collectSonarTypeAwareRules", () => {
+  it("names what covers each recommended Sonar rule that needs types: the rule itself, oxlint rules, TypeScript errors or nothing", () => {
+    const rows = new Map(collectSonarTypeAwareRules())
+
+    expect(rows.get("sonarjs/slow-regex")).toStrictEqual(["sonarjs/slow-regex"])
+    expect(rows.get("sonarjs/no-alphabetical-sort")).toStrictEqual(["typescript/require-array-sort-compare"])
+    expect(rows.get("sonarjs/argument-type")).toStrictEqual(["TS2345"])
+    expect(rows.get("sonarjs/function-return-type")).toStrictEqual([])
+    expect(rows.size).toBe(Object.keys(SONAR_TYPE_AWARE_RULES).length)
   })
 })

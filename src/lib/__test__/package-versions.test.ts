@@ -3,6 +3,7 @@ import { describe, expect, it } from "vite-plus/test"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { VERSION_CONNECTORS, packageVersionProblems } from "~/src/lib/package-versions"
+import { codeUnitOrder } from "~/src/lib/sort-order"
 
 const NO_BREAK_SPACE = " "
 
@@ -11,7 +12,7 @@ const problem = ({ context, version }: { context: string; version: string }): st
 
 describe("VERSION_CONNECTORS", () => {
   it("names the words that may stand between a package and its version for every supported locale", () => {
-    expect(Object.keys(VERSION_CONNECTORS).toSorted()).toEqual([...I18N.SUPPORTED_LOCALES].toSorted())
+    expect(Object.keys(VERSION_CONNECTORS).toSorted(codeUnitOrder)).toEqual([...I18N.SUPPORTED_LOCALES].toSorted(codeUnitOrder))
   })
 })
 

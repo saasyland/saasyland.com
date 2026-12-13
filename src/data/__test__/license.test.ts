@@ -7,6 +7,8 @@ import { TIER_FEATURES } from "~/src/data/license"
 import { ANGULARPROJECTS_ACCESS, REACTPROJECTS_ACCESS, TEAM_SEATS_ACCESS } from "~/src/data/marketing"
 import { FEATURE_STATUS, type FeatureStatus } from "~/src/data/navigation.constants"
 
+import { codeUnitOrder } from "~/src/lib/sort-order"
+
 import pricing from "~/messages/en-US/components.custom.pricing.json"
 
 const coreStatuses = async ({
@@ -52,7 +54,7 @@ describe("licence tier data", () => {
 
       expect(new Set(features.map(({ id }) => id)).size).toBe(features.length)
       expect(features.some(({ status }) => status === FEATURE_STATUS.AVAILABLE)).toBe(true)
-      expect(Object.keys(labels).toSorted()).toStrictEqual(features.map(({ id }) => id).toSorted())
+      expect(Object.keys(labels).toSorted(codeUnitOrder)).toStrictEqual(features.map(({ id }) => id).toSorted(codeUnitOrder))
     }
   })
 

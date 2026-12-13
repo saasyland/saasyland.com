@@ -317,10 +317,11 @@ export const docsMarkdown = ({
 
   const heading = inline(title, context).trim()
   const summary = inline(description, context).trim()
+  const blocks = [`# ${heading}`, summary, ...blocksOf(body.childNodes, context)]
 
   return {
     description: summary,
-    markdown: `${[`# ${heading}`, summary, ...blocksOf(body.childNodes, context)].join(BLOCK_SEPARATOR)}${LINE_SEPARATOR}`,
+    markdown: `${blocks.join(BLOCK_SEPARATOR)}${LINE_SEPARATOR}`,
     title: heading,
     url,
   }

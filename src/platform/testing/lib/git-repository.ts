@@ -4,6 +4,8 @@ import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { onTestFinished } from "vite-plus/test"
 
+import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/executables"
+
 const SETTINGS = [
   "-c",
   "user.name=SaaSy Land",
@@ -16,7 +18,11 @@ const SETTINGS = [
 ]
 
 const git = (cwd: string, args: readonly string[], env: Readonly<Record<string, string>> = {}): string =>
-  execFileSync("git", [...SETTINGS, ...args], { cwd, encoding: "utf8", env: { ...process.env, ...env } }).trim()
+  execFileSync(systemExecutable(SYSTEM_EXECUTABLE.GIT), [...SETTINGS, ...args], {
+    cwd,
+    encoding: "utf8",
+    env: { ...process.env, ...env },
+  }).trim()
 
 export interface GitRepository {
   readonly cloneShallow: () => string

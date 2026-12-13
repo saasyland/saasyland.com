@@ -1,0 +1,24 @@
+diff --git a/cjs/S1313/rule.js b/cjs/S1313/rule.js
+index d12ff169bf2abc61fe984a2e4e78baa6fd7520b6..bbf5a0ea15088f69779ef903e0258623173a4d38 100644
+--- a/cjs/S1313/rule.js
++++ b/cjs/S1313/rule.js
+@@ -67,6 +67,7 @@ const ipV4MappedToV6Prefix = '::ffff:0:';
+ const acceptedIpV6Starts = [
+     // https://datatracker.ietf.org/doc/html/rfc3849
+     '2001:db8:',
++    '2001:0db8:',
+ ];
+ const acceptedIpV4Starts = [
+     '127.',
+diff --git a/cjs/S5332/rule.lib.js b/cjs/S5332/rule.lib.js
+index 3d67210975bd3aa6619bca165441bb941283a678..09166ea5fdaf9c25106a9b3e3a86925713ac5d81 100644
+--- a/cjs/S5332/rule.lib.js
++++ b/cjs/S5332/rule.lib.js
+@@ -52,6 +52,7 @@ const SAFE_HOSTS = /(?:^localhost|^127(?:\.\d+){1,3}|^\[(?:0*:){7}:?0*1]|^\[::1]
+ // Namespace / spec-mandated identifier URI authorities — port of CleartextProtocolFilter.NAMESPACE_URI_AUTHORITIES, extended with pre-existing sonar-js exceptions
+ const NAMESPACE_URI_AUTHORITIES = [
+     'www.w3.org',
++    'www.sitemaps.org',
+     'schemas.android.com',
+     'schemas.microsoft.com',
+     'schemas.xmlsoap.org',

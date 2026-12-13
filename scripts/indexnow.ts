@@ -26,7 +26,8 @@ if (command === COMMAND.RECORD) {
 } else if (command === COMMAND.SUBMIT) {
   const before = existsSync(file) ? sitemapPagesSchema.parse(JSON.parse(readFileSync(file, "utf8"))) : {}
   const urls = changedPages(before, await readSitemapPages(origin))
-  process.stdout.write(`${urls.length > 0 ? await submitToIndexNow({ host, urls }) : `No page of ${origin} changed.`}\n`)
+  const report = urls.length > 0 ? await submitToIndexNow({ host, urls }) : `No page of ${origin} changed.`
+  process.stdout.write(`${report}\n`)
 } else {
   throw new Error(USAGE)
 }

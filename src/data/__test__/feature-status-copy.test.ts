@@ -21,6 +21,7 @@ import { COURSE_PLATFORM_VALUES } from "~/src/data/marketing"
 import { FEATURE_STATUS, type FeatureStatus } from "~/src/data/navigation.constants"
 
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
+import { codeUnitOrder } from "~/src/lib/sort-order"
 
 import { APP_DOMAIN } from "~/src/presentation/branding"
 
@@ -108,10 +109,13 @@ describe.each(FEATURES)("the copy that depends on $argument", ({ argument, messa
     for (const locale of I18N.SUPPORTED_LOCALES) {
       const selected = readMessages(locale).filter(({ nodes }) => selectsOn(argument, nodes).length > 0)
 
-      expect(selected.map(({ id }) => id).toSorted(), locale).toStrictEqual([...messages])
+      expect(selected.map(({ id }) => id).toSorted(codeUnitOrder), locale).toStrictEqual([...messages])
       for (const { id, nodes } of selected) {
         for (const select of selectsOn(argument, nodes)) {
-          expect(Object.keys(select.options).toSorted(), `${locale} ${id}`).toStrictEqual([FEATURE_STATUS.AVAILABLE, OTHER_OPTION])
+          expect(Object.keys(select.options).toSorted(codeUnitOrder), `${locale} ${id}`).toStrictEqual([
+            FEATURE_STATUS.AVAILABLE,
+            OTHER_OPTION,
+          ])
         }
       }
     }

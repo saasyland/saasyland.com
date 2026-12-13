@@ -15,6 +15,8 @@ import { PART_FIELDS } from "~/src/modules/video-upload/video-upload.files"
 
 import { LOCAL_UPLOAD_PHASE, uploadLessonVideo, useVideoUpload } from "~/src/hooks/use-video-upload"
 
+import { codeUnitOrder } from "~/src/lib/sort-order"
+
 const server = vi.hoisted(() => ({
   cancel: vi.fn<NonNullable<typeof cancelVideoUploadMutation.mutationFn>>(),
   complete: vi.fn<NonNullable<typeof completeVideoUploadMutation.mutationFn>>(),
@@ -93,7 +95,7 @@ describe("useVideoUpload", () => {
       { fileName: "take.mp4", lastModified: file.lastModified, lessonId: LESSON_ID, sizeBytes: 10 },
       expect.anything(),
     )
-    expect(partNumbers().toSorted()).toStrictEqual(["1", "2", "3"])
+    expect(partNumbers().toSorted(codeUnitOrder)).toStrictEqual(["1", "2", "3"])
     expect(partSizes().toSorted((first, second) => first - second)).toStrictEqual([2, 4, 4])
     expect(server.complete).toHaveBeenCalledWith({ uploadId: UPLOAD_ID }, expect.anything())
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: COURSE_QUERY_KEYS.ALL })
@@ -115,7 +117,7 @@ describe("useVideoUpload", () => {
       expect(result.current.upload).toMatchObject({ phase: LOCAL_UPLOAD_PHASE.UPLOADING, uploadId: UPLOAD_ID, uploadedBytes: 6 })
     })
     expect(leaveEvent().defaultPrevented).toBe(true)
-    expect(partNumbers().toSorted()).toStrictEqual(["2", "3"])
+    expect(partNumbers().toSorted(codeUnitOrder)).toStrictEqual(["2", "3"])
 
     await act(async () => {
       pending.resolve({ partNumber: 2 })

@@ -11,6 +11,7 @@ import {
 } from "~/src/data/head-start"
 
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
+import { codeUnitOrder } from "~/src/lib/sort-order"
 
 import blogMessages from "~/messages/en-US/pages.blog.json"
 
@@ -23,7 +24,9 @@ describe("the head start", () => {
       expect(low).toBeGreaterThan(0)
       expect(high).toBeGreaterThan(low)
     }
-    expect(Object.keys(blogMessages.headStart.rows).toSorted()).toStrictEqual(HEAD_START_ROWS.map(({ id }) => id).toSorted())
+    expect(Object.keys(blogMessages.headStart.rows).toSorted(codeUnitOrder)).toStrictEqual(
+      HEAD_START_ROWS.map(({ id }) => id).toSorted(codeUnitOrder),
+    )
   })
 
   it("adds the rows up, and claims no more than the low total supports or the site ever claimed", () => {

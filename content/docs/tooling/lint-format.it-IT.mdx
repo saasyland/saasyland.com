@@ -11,7 +11,7 @@ Vite+ esegue oxfmt per la formattazione e oxlint per il linting, entrambi config
 bun run check
 ```
 
-Esegue `generate:cn`, `check:comments`, `check:i18n`, `check:content`, `check:glossary`, `check:flows`, `check:skills`, `vp check`, che verifica la formattazione, applica le regole di lint e controlla i tipi dei file che il linter legge, e `check:types`, che controlla con `tsc` i tipi di ogni file di `tsconfig.json`, compresi i test nel browser in `e2e`. Usa `bun run lint`, `bun run format` e `bun run format:check` per usare un solo strumento alla volta.
+Esegue `generate:cn`, `check:comments`, `check:i18n`, `check:content`, `check:glossary`, `check:flows`, `check:skills`, `tools:install`, che installa il pacchetto con le regole di SonarSource, `vp check`, che verifica la formattazione, applica le regole di lint e controlla i tipi dei file che il linter legge, e `check:types`, che controlla con `tsc` i tipi di ogni file di `tsconfig.json`, compresi i test nel browser in `e2e`. Usa `bun run lint`, `bun run format` e `bun run format:check` per usare un solo strumento alla volta.
 
 ## Formattazione
 
@@ -33,6 +33,27 @@ Entrambi gli strumenti ignorano i file generati ed esterni: file di dichiarazion
 Il formatter ordina anche `package.json`, compresi i suoi `scripts` in ordine alfabetico (`sortPackageJson: { sortScripts: true }`), quindi `vp check` fallisce quando uno script è fuori ordine.
 
 Correggi la causa di un errore di lint. Non aggiungere commenti di disattivazione, `@ts-expect-error` o cast con `as` per soddisfare una regola. Un commento di disattivazione è un commento, e il linter gli obbedisce prima che una qualsiasi regola lo veda, quindi `bun run check:comments`, che viene eseguito fuori dal linter, lo fa fallire ovunque si trovi.
+
+## Regole di SonarSource [#sonarsource-rules]
+
+oxlint esegue anche, come errori, le regole di SonarSource per JavaScript e TypeScript, da `eslint-plugin-sonarjs`: <RepositoryFact name="sonarLintedRules" /> regole del suo insieme consigliato. Poiché girano dentro `vp lint`, girano ovunque giri il linter: in `bun run check` e nel job di CI che lo esegue, nell’hook di pre-commit sui file in stage e nell’estensione oxlint di un editor.
+
+Il plugin è installato in un pacchetto a sé, `tools/sonar`, con il suo `bun.lock`. Legge l’API del compilatore TypeScript tramite `ts-api-utils`, che l’installazione nella radice metterebbe accanto al TypeScript 7 del sito, una versione senza quell’API, e il plugin non riuscirebbe a caricarsi; dentro `tools/sonar` trova il TypeScript 6 da cui dipende. `bun run tools:install` installa il pacchetto con `--frozen-lockfile` e il `bunfig.toml` della radice, quindi vale la stessa [età minima](/docs/conventions/dependencies#release-age). `bun install` lo esegue tramite `prepare`, e `bun run check` e l’hook di pre-commit lo eseguono prima del linter, perché la CI installa senza script di ciclo di vita.
+
+`src/data/sonar.ts` elenca ciò che gira: `SONAR_RULES`, le regole consigliate che non hanno bisogno di informazioni sui tipi, e `SONAR_TYPE_AWARE_RULES`, ciò che copre ogni regola consigliata che ne ha bisogno. `vite.config.ts` attiva le regole a partire da queste liste, e `scripts/sonar-lint-plugin.ts`, che carica il plugin per oxlint, si rifiuta di caricarlo quando l’insieme consigliato del plugin non coincide con esse, quindi una nuova release che aggiunge o toglie una regola fa fallire il lint finché le liste non si adeguano.
+
+### Regole che richiedono informazioni sui tipi [#rules-that-need-type-information]
+
+oxlint non dà a un plugin JavaScript alcun programma TypeScript, quindi <RepositoryFact name="sonarTypeAwareRules" /> regole consigliate non possono girare come le ha scritte SonarSource. La seconda colonna qui sotto indica che cosa controlla ciascuna al suo posto:
+
+- la regola Sonar stessa, quando controlla ancora ciò che riesce a vedere senza i tipi. Le regole sulle espressioni regolari controllano ogni letterale di espressione regolare e ogni `new RegExp("…")`, e mancano solo un pattern passato come stringa a `match`, `matchAll` o `search`;
+- una regola oxlint che coglie lo stesso errore con le informazioni sui tipi che le dà `typeAware`. `typescript/require-array-sort-compare` gira con `ignoreStringArrays: false`, quindi anche l’ordinamento di stringhe richiede una funzione di confronto, e `typescript/strict-boolean-expressions` con `allowNumber: false`, che fa fallire anche un numero usato come condizione fuori da JSX;
+- un errore del compilatore TypeScript, che `typeCheck` segnala, indicato dal suo codice;
+- niente, in una cella vuota: <RepositoryFact name="sonarUncoveredRules" /> regole girano solo in un’analisi di SonarQube Cloud, che legge da sé il programma TypeScript.
+
+<RepositoryTable columns={["Regola Sonar", "Controllata da"]} name="sonarTypeAwareRules" />
+
+Un ordinamento di stringhe il cui ordine lo legge solo un programma, come percorsi di file o voci della sitemap, usa `codeUnitOrder` da `src/lib/sort-order.ts`: l’ordine di un ordinamento senza funzione di confronto, uguale su ogni macchina, mentre `localeCompare` seguirebbe il locale della macchina.
 
 ## Correzioni
 

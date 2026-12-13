@@ -2,14 +2,15 @@ import { readFileSync, writeFileSync } from "node:fs"
 import process from "node:process"
 import * as zod from "zod"
 
+import { SYSTEM_EXECUTABLE, systemExecutable } from "../src/lib/executables.ts"
 import {
   type LatestVersion,
   type OutdatedDependency,
   isUpdatedByCommand,
   latestVersion,
   outdatedDependencies,
-  readDependencies,
   readMinimumReleaseAge,
+  readRepositoryDependencies,
 } from "./dependencies.ts"
 import { type ActionChange, type LatestRelease, latestRelease, outdatedActions } from "./github-actions.ts"
 import { runCommand, scriptArguments } from "./run-command.ts"
@@ -180,7 +181,7 @@ export const findUpdates = async ({
   root: string
   updateSkills: () => number
 }): Promise<Updates> => {
-  const packages = await outdatedDependencies(readDependencies(root), latestOf)
+  const packages = await outdatedDependencies(readRepositoryDependencies(root), latestOf)
   const actions = outdatedActions(root, releaseOf)
   const before = readSkillsLock(root)
 
@@ -213,6 +214,8 @@ if (import.meta.main) {
       `${String(updates.packages.length)} packages, ${String(updates.skills.length)} skills and ${String(updates.actions.length)} GitHub Actions have updates.`,
     )
   } else {
-    console.log(`Issue "${ISSUE_TITLE}": ${syncIssue((args) => runCommand("gh", args, { capture: true }), readUpdates(path))}.`)
+    console.log(
+      `Issue "${ISSUE_TITLE}": ${syncIssue((args) => runCommand(systemExecutable(SYSTEM_EXECUTABLE.GH), args, { capture: true }), readUpdates(path))}.`,
+    )
   }
 }

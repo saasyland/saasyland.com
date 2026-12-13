@@ -5,6 +5,8 @@ import { describe, expect, it } from "vite-plus/test"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
+import { codeUnitOrder } from "~/src/lib/sort-order"
+
 import { ChangelogDays, ChangelogLinks, type ChangelogLinksProps } from "~/src/presentation/components/custom/changelog-links"
 
 import { APP_GITHUB_URL } from "~/src/presentation/branding"
@@ -75,7 +77,7 @@ describe("ChangelogLinks", () => {
     )
 
     for (const link of screen.getAllByRole("link")) {
-      expect(link.getAttributeNames().toSorted()).toStrictEqual(["aria-label", "href"])
+      expect(link.getAttributeNames().toSorted(codeUnitOrder)).toStrictEqual(["aria-label", "href"])
     }
     expect(screen.getByRole("list").parentElement?.className).toContain("[&_li>a[aria-label]]:text-muted-foreground")
   })

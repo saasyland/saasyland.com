@@ -64,7 +64,7 @@ describe("logo on the landing page", () => {
       expect(router.state.location.hash).toBe("")
     })
     expect(router.history.location.hash).toBe("")
-    expect(router.history.length).toBe(entries)
+    expect(router.history).toHaveLength(entries)
   })
 
   it.each(MODIFIERS)("leaves a click with %s to the browser so it can open a new tab", (modifier) => {

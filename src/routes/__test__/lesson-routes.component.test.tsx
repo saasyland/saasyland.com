@@ -29,15 +29,15 @@ import {
   SIGNED_IN_UNLOCK,
   SIGNED_OUT_UNLOCK,
   completeLesson,
-  coursePages,
-  details,
   lesson,
-  materials,
   page,
-  player,
+  renderedPlayer,
   resendVerification,
   resetCoursePages,
   save,
+  setCoursePage,
+  setLessonDetail,
+  setLessonMaterials,
   withOffer,
   withRedirect,
 } from "~/src/routes/__test__/fixtures/course-pages"
@@ -67,7 +67,7 @@ vi.mock(import("~/src/presentation/components/custom/video-player"), async () =>
   const fixtures = await import("~/src/routes/__test__/fixtures/course-pages")
   return {
     VideoPlayer: (props: PlayerProps) => {
-      fixtures.player.set("props", props)
+      fixtures.renderPlayer(props)
       return <div data-start={props.startAt} data-testid="video-player" />
     },
   }
@@ -81,7 +81,7 @@ vi.mock(import("~/src/modules/course/use-cases/get-course"), async (importOrigin
     courseQuery: (input: Course["getCourse"]) => ({
       ...actual.courseQuery(input),
       queryFn: () => {
-        const current = fixtures.coursePages.get("current")
+        const current = fixtures.currentCoursePage()
         return current === undefined ? Promise.reject(new Error("No course page")) : Promise.resolve(current)
       },
     }),
@@ -96,7 +96,7 @@ vi.mock(import("~/src/modules/lesson/use-cases/get-lesson"), async (importOrigin
     lessonQuery: (input: Lesson["getLesson"]) => ({
       ...actual.lessonQuery(input),
       queryFn: () => {
-        const source = fixtures.coursePages.get("current")
+        const source = fixtures.currentCoursePage()
         if (source === undefined) {
           return Promise.reject(new Error("No course page"))
         }
@@ -136,13 +136,13 @@ describe("lesson page", () => {
     await renderCourses({ path: "/courses/the-walkthrough/boundaries" })
 
     expect(await screen.findByTestId("video-player")).toHaveAttribute("data-start", "0")
-    expect(player.get("props")?.playback).toStrictEqual(PLAYBACK)
+    expect(renderedPlayer()?.playback).toStrictEqual(PLAYBACK)
     expect(screen.getByRole("heading", { level: 1, name: "Boundaries" })).toBeVisible()
     expect(screen.getByRole("heading", { level: 1 }).nextElementSibling).toHaveTextContent(`${meta.access.preview} 2:05`)
     expect(screen.queryByRole("button", { name: messages.lesson.markComplete })).toBeNull()
-    player.get("props")?.onProgress?.(30)
-    player.get("props")?.onPause?.(31)
-    player.get("props")?.onEnded?.()
+    renderedPlayer()?.onProgress?.(30)
+    renderedPlayer()?.onPause?.(31)
+    renderedPlayer()?.onEnded?.()
     expect(save).not.toHaveBeenCalled()
 
     const neighbours = within(screen.getByRole("navigation", { name: messages.lesson.neighbours }))
@@ -155,16 +155,16 @@ describe("lesson page", () => {
     const invalidate = vi.spyOn(router.options.context.queryClient, "invalidateQueries")
 
     expect(await screen.findByTestId("video-player")).toHaveAttribute("data-start", "42.5")
-    player.get("props")?.onProgress?.(50.4)
-    player.get("props")?.onProgress?.(55)
+    renderedPlayer()?.onProgress?.(50.4)
+    renderedPlayer()?.onProgress?.(55)
     await waitFor(() => {
       expect(save).toHaveBeenCalledOnce()
     })
     expect(save.mock.calls[0]?.[0]).toStrictEqual({ completed: false, lessonId: "lesson-sessions", positionMs: 50_400 })
     expect(invalidate).not.toHaveBeenCalled()
 
-    coursePages.set("current", completeLesson(LEARNER_PAGE, "sessions"))
-    player.get("props")?.onEnded?.()
+    setCoursePage(completeLesson(LEARNER_PAGE, "sessions"))
+    renderedPlayer()?.onEnded?.()
     await waitFor(() => {
       expect(invalidate).toHaveBeenCalledWith({ queryKey: COURSE_QUERY_KEYS.DETAIL })
     })
@@ -177,9 +177,9 @@ describe("lesson page", () => {
     await renderCourses({ data: LEARNER_PAGE, path: "/courses/the-walkthrough/sessions" })
 
     expect(await screen.findByTestId("video-player")).toHaveAttribute("data-start", "42.5")
-    player.get("props")?.onProgress?.(43)
-    player.get("props")?.onPause?.(44.2)
-    player.get("props")?.onProgress?.(45)
+    renderedPlayer()?.onProgress?.(43)
+    renderedPlayer()?.onPause?.(44.2)
+    renderedPlayer()?.onProgress?.(45)
     await waitFor(() => {
       expect(save).toHaveBeenCalledTimes(2)
     })
@@ -193,14 +193,14 @@ describe("lesson page", () => {
     const user = userEvent.setup({ delay: null })
     await renderCourses({ data: LEARNER_PAGE, path: "/courses/the-walkthrough/boundaries" })
     const first = await screen.findByTestId("video-player")
-    player.get("props")?.onProgress?.(30)
+    renderedPlayer()?.onProgress?.(30)
 
     await user.click(screen.getByRole("link", { name: `${messages.lesson.upNext} Sessions` }))
 
     expect(await screen.findByRole("heading", { level: 1, name: "Sessions" })).toBeVisible()
     expect(screen.getByTestId("video-player")).not.toBe(first)
     expect(screen.getByTestId("video-player")).toHaveAttribute("data-start", "42.5")
-    player.get("props")?.onProgress?.(43)
+    renderedPlayer()?.onProgress?.(43)
     await waitFor(() => {
       expect(save).toHaveBeenCalledTimes(2)
     })
@@ -341,12 +341,12 @@ describe("lesson locks", () => {
 
 describe("lesson page details and contents", () => {
   it("describes the lesson and lists its key moments, which a locked lesson cannot seek", async () => {
-    details.set("boundaries", {
+    setLessonDetail("boundaries", {
       captionLocales: ["en-US"],
       description: "Start here.\n\nThen `src/modules`.",
       keyMoments: [{ label: "The folder", seconds: 75 }],
     })
-    details.set("billing", { captionLocales: ["en-US"], description: "", keyMoments: [{ label: "Webhooks", seconds: 3725 }] })
+    setLessonDetail("billing", { captionLocales: ["en-US"], description: "", keyMoments: [{ label: "Webhooks", seconds: 3725 }] })
     await renderCourses({ path: "/courses/the-walkthrough/boundaries" })
 
     expect(screen.getByText("Start here.")).toBeVisible()
@@ -465,7 +465,7 @@ describe("lesson page while recording, and its materials", () => {
   })
 
   it("lists the materials, with downloads and links only for a lesson the viewer may open", async () => {
-    materials.set("boundaries", [
+    setLessonMaterials("boundaries", [
       {
         contentType: LESSON_ATTACHMENT_FILE_TYPES.pdf,
         fileName: "slides.pdf",
@@ -477,7 +477,7 @@ describe("lesson page while recording, and its materials", () => {
       },
       { href: "/docs/features/courses", id: "link", kind: LESSON_ATTACHMENT_KIND.LINK, title: "Course docs" },
     ])
-    materials.set("billing", [{ href: undefined, id: "locked", kind: LESSON_ATTACHMENT_KIND.LINK, title: "Pricing sheet" }])
+    setLessonMaterials("billing", [{ href: undefined, id: "locked", kind: LESSON_ATTACHMENT_KIND.LINK, title: "Pricing sheet" }])
     await renderCourses({ path: "/courses/the-walkthrough/boundaries" })
 
     const list = within(screen.getByRole("region", { name: messages.lesson.materials.title }))

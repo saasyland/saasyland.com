@@ -6,6 +6,8 @@ import { parseSync } from "vite/rolldown/utils"
 import { Parser } from "yaml"
 import * as zod from "zod"
 
+import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/executables"
+
 import { COMMENT_MESSAGES, type CommentSpan, commentMessageId, isLinkComment } from "~/scripts/code-style-lint-plugin"
 import { FAILURE_EXIT_CODE } from "~/scripts/run-command"
 
@@ -110,7 +112,7 @@ export const commentProblems = (path: string, source: string): string[] => {
 
 export const sourceFiles = (): string[] => {
   const { stdout } = spawnSync(
-    "git",
+    systemExecutable(SYSTEM_EXECUTABLE.GIT),
     [
       "ls-files",
       "-z",

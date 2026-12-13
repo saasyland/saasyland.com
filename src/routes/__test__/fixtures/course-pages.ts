@@ -20,10 +20,32 @@ export type PlayerProps = ComponentProps<typeof VideoPlayer>
 
 export const COURSE_SLUG = "the-walkthrough"
 
-export const player = new Map<"props", PlayerProps>()
-export const coursePages = new Map<"current", Course["page"]>()
-export const materials = new Map<string, Lesson["attachment"][]>()
-export const details = new Map<string, Pick<Lesson["detail"], "captionLocales" | "description" | "keyMoments">>()
+type LessonDetail = Pick<Lesson["detail"], "captionLocales" | "description" | "keyMoments">
+
+const player = new Map<"props", PlayerProps>()
+const coursePages = new Map<"current", Course["page"]>()
+const materials = new Map<string, Lesson["attachment"][]>()
+const details = new Map<string, LessonDetail>()
+
+export const renderPlayer = (props: PlayerProps): void => {
+  player.set("props", props)
+}
+
+export const renderedPlayer = (): PlayerProps | undefined => player.get("props")
+
+export const setCoursePage = (page: Course["page"]): void => {
+  coursePages.set("current", page)
+}
+
+export const currentCoursePage = (): Course["page"] | undefined => coursePages.get("current")
+
+export const setLessonMaterials = (slug: string, attachments: Lesson["attachment"][]): void => {
+  materials.set(slug, attachments)
+}
+
+export const setLessonDetail = (slug: string, detail: LessonDetail): void => {
+  details.set(slug, detail)
+}
 
 export const save = vi.fn<NonNullable<typeof saveLessonProgressMutation.mutationFn>>()
 export const resendVerification = vi.fn<NonNullable<typeof sendVerificationEmailMutation.mutationFn>>(() => Promise.resolve({ sent: true }))

@@ -8,6 +8,9 @@ import { createSkillsRepository } from "~/src/platform/testing/lib/skills-reposi
 
 import { SKILL_SOURCES } from "~/src/data/skills"
 
+import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/executables"
+import { codeUnitOrder } from "~/src/lib/sort-order"
+
 import { installProblems, packageProblems, skillFolderHash, skillProblems, sourceProblems } from "~/scripts/check-skills"
 import { BUN_LOCK, type Dependency, PACKAGE_JSON } from "~/scripts/dependencies"
 import { type LockedSkill, SKILLS_LOCK, SKILLS_SYNC_COMMAND, SKILLS_UPDATE_COMMAND, SKILL_PACKAGES } from "~/scripts/skills-lock"
@@ -77,7 +80,7 @@ describe("skillFolderHash", () => {
     mkdirSync(join(skill, "refs2"))
     symlinkSync("../references", join(skill, "refs2/.git"))
     writeFileSync(join(skill, "binary.bin"), Buffer.from("a\r\n\0b", "latin1"))
-    spawnSync("mkfifo", [join(skill, "pipe")])
+    spawnSync(systemExecutable(SYSTEM_EXECUTABLE.MKFIFO), [join(skill, "pipe")])
 
     expect(skillFolderHash(skill)).toBe(FIXTURE_HASH)
   })
@@ -178,7 +181,7 @@ describe("installProblems", () => {
     symlinkSync("../elsewhere", join(root, CLAUDE_SKILLS, RESEND))
     linkGroup(root, "extra")
 
-    expect(installProblems(root, skills).toSorted()).toStrictEqual(
+    expect(installProblems(root, skills).toSorted(codeUnitOrder)).toStrictEqual(
       [
         `${AGENTS_SKILLS}/${RESEND}/${RESEND} differs from ${SKILLS_LOCK}: run ${SKILLS_SYNC_COMMAND} to restore it`,
         `${AGENTS_SKILLS}/tanstack/start/${START} is missing: run ${SKILLS_SYNC_COMMAND}`,
@@ -187,7 +190,7 @@ describe("installProblems", () => {
         `${CLAUDE_SKILLS}/tanstack does not link to ${AGENTS_SKILLS}/tanstack: run ${SKILLS_SYNC_COMMAND}`,
         `${CLAUDE_SKILLS}/${RESEND} does not link to ${AGENTS_SKILLS}/${RESEND}: run ${SKILLS_SYNC_COMMAND}`,
         `${CLAUDE_SKILLS}/extra is not a skill group: run ${SKILLS_SYNC_COMMAND}`,
-      ].toSorted(),
+      ].toSorted(codeUnitOrder),
     )
   })
 

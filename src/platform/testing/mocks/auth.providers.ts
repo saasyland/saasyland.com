@@ -8,7 +8,7 @@ import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
 import { MILLISECONDS_PER_SECOND } from "~/src/lib/duration"
 
-import { BREACHED_PASSWORD } from "~/e2e/data/accounts"
+import { BREACHED_PASSWORD_SHA1 } from "~/e2e/data/accounts"
 import { githubTestIdentity } from "~/e2e/data/github"
 import { GOOGLE_CALLBACK_PATH, type GoogleGrant, googleTestGrant } from "~/e2e/data/google"
 import { APP_GITHUB_OWNER, APP_GITHUB_REPO } from "~/src/presentation/branding"
@@ -18,14 +18,7 @@ const HASH_PREFIX_LENGTH = 5
 const BREACH_COUNT = 9_545_824
 const PADDING_LINE = `${"0".repeat(35)}:0`
 const LINE_BREAK = "\r\n"
-
-const sha1 = async (value: string): Promise<string> => {
-  const digest = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(value))
-  return [...new Uint8Array(digest)]
-    .map((byte) => byte.toString(16).padStart(2, "0"))
-    .join("")
-    .toUpperCase()
-}
+const BREACHED_RANGE_LINE = `${BREACHED_PASSWORD_SHA1.slice(HASH_PREFIX_LENGTH)}:${String(BREACH_COUNT)}`
 
 export const haveIBeenPwnedApi = {
   origin: "https://api.pwnedpasswords.com",
@@ -38,8 +31,7 @@ export const haveIBeenPwnedApi = {
         response: new Response(null, { status: HTTP_STATUS.NOT_FOUND }),
       }
     }
-    const breached = await sha1(BREACHED_PASSWORD)
-    const lines = breached.startsWith(prefix) ? [`${breached.slice(HASH_PREFIX_LENGTH)}:${String(BREACH_COUNT)}`] : []
+    const lines = BREACHED_PASSWORD_SHA1.startsWith(prefix) ? [BREACHED_RANGE_LINE] : []
     return new Response([...lines, PADDING_LINE].join(LINE_BREAK))
   },
 } satisfies ProviderDouble

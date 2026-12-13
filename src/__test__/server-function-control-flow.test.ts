@@ -22,7 +22,8 @@ const HANDLED_BY = new Map<string, ReadonlySet<string>>([
 const QUERY_CALLERS = new Set<string>([CALLER.MUTATION_FUNCTION, CALLER.QUERY_FUNCTION])
 
 const SOURCE_FILES = "src/**/*.{ts,tsx}"
-const SKIPPED_SOURCES = /__test__|\.test\.|src\/platform\/testing\/|routeTree\.gen\.ts|\.d\.ts$/u
+const SKIPPED_SOURCES = /__test__|\.test\.|src\/platform\/testing\/|routeTree\.gen\.ts/u
+const DECLARATION_FILE = ".d.ts"
 
 interface Source {
   readonly module: SourceModule
@@ -149,7 +150,7 @@ describe("unhandledServerFunctionUses", () => {
 it("lets no server function throw redirect() or notFound() where its caller cannot handle it", () => {
   const files = new Map(
     globSync(SOURCE_FILES)
-      .filter((path) => !SKIPPED_SOURCES.test(path))
+      .filter((path) => !SKIPPED_SOURCES.test(path) && !path.endsWith(DECLARATION_FILE))
       .map((path) => [path, readFileSync(path, "utf8")] as const),
   )
 

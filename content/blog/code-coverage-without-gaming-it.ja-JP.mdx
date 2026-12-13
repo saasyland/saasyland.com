@@ -123,7 +123,8 @@ saasyland.com の設定のしきい値は、それを初めて設定した 2026�
 私たちのリポジトリは、理由が書かれた場所にリンクする 1 行を除いてコメントを禁止しており、コメントのチェックは以前から、リンクで終わっていても `oxlint-disable`、`eslint-disable`、`@ts-` のディレクティブを報告していました。この記事を書いている途中で、私たちはそれを回避するわかりやすい方法を試し、それは成功してしまいました。`// v8 ignore next https://vitest.dev/guide/coverage` は 3 語とリンクなので、リントルールと `bun run check:comments` の両方を通過し、Vitest はそれに従いました。検証用のファイルでは、その後の `if` がレポートから消え、同じファイルのもっと下にあるヒントのない `??` のフォールバックは、引き続きカバーされていない分岐として報告されました。この抜け道をエージェントが使ったことは、まだありませんでした。この記事を公開するプルリクエストがそれをふさぎます。ディレクティブを認識するパターンが、コメントの中のどこにあってもカバレッジのヒントに一致するようになりました。
 
 ```ts title="scripts/code-style-lint-plugin.ts"
-const DIRECTIVE = /^[\s*]*(?:@ts-(?:expect-error|ignore|nocheck)|(?:eslint|oxlint)-disable)|\b(?:istanbul|[cv]8|node:coverage)\s+ignore\b/u
+const DIRECTIVE =
+  /(?:^[\s*]*(?:@ts-(?:expect-error|ignore|nocheck)|(?:eslint|oxlint)-disable))|\b(?:istanbul|[cv]8|node:coverage)\s+ignore\b/u
 ```
 
 教訓は、[最初の記事](/blog/ai-coding-agent-guardrails)がリントの検証から引き出したものと同じです。一度も破ろうとしたことのないルールは、願望にすぎません。ツールがコードをレポートから外させる方法をすべて書き出し、それぞれを自分たちのチェックにかけてみてください。

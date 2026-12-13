@@ -13,6 +13,8 @@ import {
   TEAM_SEATS_ACCESS,
 } from "~/src/data/marketing"
 
+import { codeUnitOrder } from "~/src/lib/sort-order"
+
 import landing from "~/messages/en-US/pages.landing.json"
 
 describe("marketing data", () => {
@@ -34,7 +36,9 @@ describe("marketing data", () => {
 
     expect(new Set(PRODUCT_CASES.map(({ name }) => name)).size).toBe(PRODUCT_CASES.length)
     expect(PRODUCT_CASES.map(({ id }) => id)).toStrictEqual(Object.keys(landing.cases.items))
-    expect(Object.keys(landing.cases.status).toSorted()).toStrictEqual(Object.values(PRODUCT_CASE_STATUS).toSorted())
+    expect(Object.keys(landing.cases.status).toSorted(codeUnitOrder)).toStrictEqual(
+      Object.values(PRODUCT_CASE_STATUS).toSorted(codeUnitOrder),
+    )
     for (const { name, url } of linked) {
       expect(new URL(url).host).toBe(name)
     }

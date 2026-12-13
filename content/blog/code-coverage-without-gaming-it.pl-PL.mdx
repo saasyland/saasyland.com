@@ -160,7 +160,8 @@ Każde narzędzie do pomiaru pokrycia pozwala wyłączyć kod z raportu komentar
 Nasze repozytorium zakazuje komentarzy poza jednym wierszem z linkiem do miejsca, w którym zapisano uzasadnienie, a kontrola komentarzy już wcześniej zgłaszała każdą dyrektywę `oxlint-disable`, `eslint-disable` i `@ts-`, nawet zakończoną linkiem. Pisząc ten wpis, wypróbowaliśmy oczywisty sposób, żeby to obejść, i zadziałał: `// v8 ignore next https://vitest.dev/guide/coverage` to trzy słowa i link, więc przeszedł zarówno regułę lintera, jak i `bun run check:comments`, a Vitest go posłuchał. W pliku próbnym `if` pod tym komentarzem wypadł z raportu, a wartość zastępcza `??` bez komentarza, niżej w tym samym pliku, nadal była zgłaszana jako niepokryta gałąź. Żaden agent jeszcze z tej drogi nie skorzystał. Pull request, który publikuje ten wpis, ją zamyka: wzorzec, który rozpoznaje dyrektywy, wyłapuje teraz komentarze wyłączające z pokrycia w dowolnym miejscu komentarza.
 
 ```ts title="scripts/code-style-lint-plugin.ts"
-const DIRECTIVE = /^[\s*]*(?:@ts-(?:expect-error|ignore|nocheck)|(?:eslint|oxlint)-disable)|\b(?:istanbul|[cv]8|node:coverage)\s+ignore\b/u
+const DIRECTIVE =
+  /(?:^[\s*]*(?:@ts-(?:expect-error|ignore|nocheck)|(?:eslint|oxlint)-disable))|\b(?:istanbul|[cv]8|node:coverage)\s+ignore\b/u
 ```
 
 Lekcja jest ta sama, którą [pierwszy wpis](/blog/ai-coding-agent-guardrails) wyciągnął ze swoich prób lintera: reguła, której nikt nigdy nie próbował złamać, to tylko nadzieja. Spisz każdy sposób, w jaki Twoje narzędzia pozwalają wyłączyć kod z raportu, a potem wypróbuj każdy z nich na swoich kontrolach.

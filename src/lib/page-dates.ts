@@ -7,7 +7,9 @@ import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { deLocalizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
 import { MILLISECONDS_PER_SECOND } from "~/src/lib/duration"
+import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/executables"
 import type { PageHead } from "~/src/lib/page-head"
+import { codeUnitOrder } from "~/src/lib/sort-order"
 
 import { ROUTES } from "~/src/routes"
 
@@ -90,7 +92,7 @@ export const PAGE_SOURCES: readonly PageSources[] = [
 ]
 
 const git = (cwd: string, args: readonly string[]): string =>
-  execFileSync("git", args, {
+  execFileSync(systemExecutable(SYSTEM_EXECUTABLE.GIT), args, {
     cwd,
     encoding: "utf8",
     env: { ...process.env, GIT_NO_LAZY_FETCH: "1" },
@@ -152,7 +154,7 @@ const committedVersion = ({ commit, file }: Candidate): string => `${commit.revi
 const previousVersion = ({ commit, file }: Candidate): string => `${commit.revision}^:${file}`
 
 const readShownVersions = (cwd: string, versions: readonly { file: string; version: string }[]): ReadonlyMap<string, string> => {
-  const output = execFileSync("git", ["cat-file", "--batch"], {
+  const output = execFileSync(systemExecutable(SYSTEM_EXECUTABLE.GIT), ["cat-file", "--batch"], {
     cwd,
     env: { ...process.env, GIT_NO_LAZY_FETCH: "1" },
     input: versions.map(({ version }) => version).join(NEWLINE),
@@ -224,7 +226,7 @@ export const sourcesOf = ({ cwd, locale, pathname }: { cwd: string; locale: Supp
     .flatMap(({ pathname: route, sources }) =>
       sources.flatMap((source) => globSync(source.replaceAll(LOCALE, locale).replace(PATH, pathname.slice(route.length)), { cwd })),
     )
-    .toSorted()
+    .toSorted(codeUnitOrder)
 
 const sourceDate = ({ dates, page, sources }: { dates: ReadonlyMap<string, string>; page: string; sources: readonly string[] }): string => {
   const committed = sources.flatMap((source) => {

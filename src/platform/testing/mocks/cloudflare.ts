@@ -4,13 +4,15 @@ import { DatabaseSync, type SQLInputValue } from "node:sqlite"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
+import { codeUnitOrder } from "~/src/lib/sort-order"
+
 import { BINDING_TYPE, readWorker } from "~/scripts/cloudflare-config"
 
 const database = new DatabaseSync(":memory:")
 const migrations = resolve("src/integrations/drizzle-orm/migrations")
 for (const file of readdirSync(migrations)
   .filter((name) => name.endsWith(".sql"))
-  .toSorted()) {
+  .toSorted(codeUnitOrder)) {
   database.exec(readFileSync(resolve(migrations, file), "utf8"))
 }
 
@@ -40,6 +42,8 @@ const prepare = (query: string, values: SQLInputValue[] = []) => ({
 const cache = new Map<string, string>()
 const analyticsDataPoints: AnalyticsEngineDataPoint[] = []
 const pendingTasks = new Set<Promise<unknown>>()
+
+type ObjectBody = Blob | string | Uint8Array<ArrayBuffer>
 
 interface StoredObject {
   readonly body: Uint8Array<ArrayBuffer>
@@ -71,7 +75,7 @@ const testBuckets = Object.entries(readWorker(ENVIRONMENT.TEST).env).flatMap(([b
 const buckets = new Map(testBuckets.map((binding) => [binding, new Map<string, StoredObject>()]))
 const multipartUploads = new Map<string, PendingUpload>()
 
-const bodyBytes = async (value: Blob | string | Uint8Array<ArrayBuffer>): Promise<Uint8Array<ArrayBuffer>> => {
+const bodyBytes = async (value: ObjectBody): Promise<Uint8Array<ArrayBuffer>> => {
   if (typeof value === "string") {
     return new TextEncoder().encode(value)
   }
@@ -119,7 +123,7 @@ const multipartUpload = (objects: Map<string, StoredObject>, key: string, upload
   },
   key,
   uploadId,
-  uploadPart: async (partNumber: number, value: Blob | string | Uint8Array<ArrayBuffer>) => {
+  uploadPart: async (partNumber: number, value: ObjectBody) => {
     const upload = pendingUpload(key, uploadId)
     const body = await bodyBytes(value)
     const etag = `${uploadId}:${String(partNumber)}:${String(body.byteLength)}`
@@ -163,12 +167,14 @@ const createBucket = (objects: Map<string, StoredObject>) => ({
     return objectMetadata(key, stored)
   },
   list: async ({ cursor, limit = BUCKET_LIST_LIMIT, prefix = "" }: { cursor?: string; limit?: number; prefix?: string } = {}) => {
-    const keys = [...objects.keys()].filter((key) => key.startsWith(prefix) && (cursor === undefined || key > cursor)).toSorted()
+    const keys = [...objects.keys()]
+      .filter((key) => key.startsWith(prefix) && (cursor === undefined || key > cursor))
+      .toSorted(codeUnitOrder)
     const page = keys.slice(0, limit)
     const truncated = keys.length > limit
     return { objects: page.map((key) => ({ key })), truncated, ...(truncated ? { cursor: page.at(-1) } : {}) }
   },
-  put: async (key: string, value: Blob | string | Uint8Array<ArrayBuffer>, options?: { customMetadata?: Record<string, string> }) => {
+  put: async (key: string, value: ObjectBody, options?: { customMetadata?: Record<string, string> }) => {
     const body = await bodyBytes(value)
     objects.set(key, { body, customMetadata: { ...options?.customMetadata }, etag: `${key}:${String(body.byteLength)}` })
   },

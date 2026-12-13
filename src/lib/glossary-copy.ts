@@ -10,6 +10,7 @@ import { isScalar, parseDocument, visit } from "yaml"
 import * as zod from "zod"
 
 import { type Glossary, glossaryMatches } from "~/src/lib/glossary-terms"
+import { type TagGrammar, replaceJsxTags } from "~/src/lib/jsx-tags"
 
 const PROSE_FIELDS = new Set(["answer", "description", "excerpt", "question", "title", "unreleased"])
 
@@ -18,14 +19,17 @@ const FRONTMATTER_CLOSE = "\n---"
 const FRONTMATTER = /^---\n[\s\S]*?\n---(?=\n|$)/u
 const NOT_LINE_BREAK = /[^\n]/gu
 const JSON_STRING = /"(?:[^"\\]|\\.)*"(?:\s*:)?/gu
-const JSON_KEY_END = /\s*:$/u
-const COMPONENT_TAG = /<\/?[A-Za-z][\w.:-]*(?:\s+[\w:-]+(?:=(?:"[^"]*"|'[^']*'|\{[^}]*\}))?)*\s*\/?>/gu
+const JSON_KEY_END = /(?<!\s)\s*:$/u
+const COMPONENT_TAG: TagGrammar = {
+  attribute: /\s+[\w:-]+(?:=(?:"[^"]*"|'[^']*'|\{[^}]*\}))?/uy,
+  opening: /<\/?[A-Za-z][\w.:-]*/uy,
+}
 const PROSE_PROP = /\b(?:description|excerpt|title|unreleased)="(?<value>[^"]*)"/gu
 
 const NODE_RANGE = zod.tuple([zod.number(), zod.number(), zod.number()])
 
 const CODE = [
-  /^(?<fence>`{3,}|~{3,})[^\n]*\n[\s\S]*?^\k<fence>[^\S\n]*$/gmu,
+  /^(?<fence>`{3,}(?!`)|~{3,}(?!~))[^\n]*\n[\s\S]*?^\k<fence>[^\S\n]*$/gmu,
   /`[^`\n]+`/gu,
   /^(?:import|export)\s[^\n]*$/gmu,
   /^\[[^\]\n]+\]:[^\n]*$/gmu,
@@ -35,15 +39,15 @@ const CODE = [
 ] as const
 
 const LINK = /\bhttps?:\/\/[^\s<>)]+/gu
-const ENGLISH_QUOTATION = /“(?:[^”\n]|\n(?![^\S\n]*\n))*”/gu
-const GUILLEMETS = /»[^«\n]*«/gu
+const ENGLISH_QUOTATION = /“(?:[^“”\n]|\n(?![^\S\n]*\n))*”/gu
+const GUILLEMETS = /»[^«»\n]*«/gu
 
 const escape = (text: string): string => text.replaceAll(/[.*+?^${}()|[\]\\]/gu, String.raw`\$&`)
 
 const englishNotePattern = (note: string): RegExp => new RegExp(String.raw`\(${escape(note)}\s[^)]*\)`, "gu")
 
 const quotationPattern = ([open, close]: readonly [string, string]): RegExp =>
-  new RegExp(String.raw`${open}(?:[^${close}\n]|\n(?![^\S\n]*\n))*${close}`, "gu")
+  new RegExp(String.raw`${open}(?:[^${open}${close}\n]|\n(?![^\S\n]*\n))*${close}`, "gu")
 
 const nonProse = ({ englishNote, quotations }: Glossary): readonly RegExp[] => [
   ...CODE,
@@ -79,7 +83,7 @@ const proseProps = (tag: string): string =>
   }, blank(tag))
 
 export const readableProse = (glossary: Glossary, text: string): string =>
-  nonProse(glossary).reduce<string>((prose, pattern) => prose.replaceAll(pattern, blank), text.replaceAll(COMPONENT_TAG, proseProps))
+  nonProse(glossary).reduce<string>((prose, pattern) => prose.replaceAll(pattern, blank), replaceJsxTags(text, COMPONENT_TAG, proseProps))
 
 const frontmatterFields = (yaml: string): (readonly [start: number, end: number])[] => {
   const fields: (readonly [number, number])[] = []
@@ -183,5 +187,7 @@ export const mdxFileProblems = (glossary: Glossary, source: string): CopyProblem
   ]
 }
 
+const quoted = (term: string): string => `„${term}”`
+
 export const formatCopyProblem = ({ language }: Glossary, file: string, { line, meaning, never, preferred, word }: CopyProblem): string =>
-  `${file}:${String(line)}: „${word}” is „${never}”, which ${language} copy never writes for “${meaning}”; write ${preferred.map((term) => `„${term}”`).join(" or ")}`
+  `${file}:${String(line)}: „${word}” is „${never}”, which ${language} copy never writes for “${meaning}”; write ${preferred.map((term) => quoted(term)).join(" or ")}`

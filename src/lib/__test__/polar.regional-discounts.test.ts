@@ -20,6 +20,7 @@ import {
   serve,
   verify,
 } from "~/src/lib/__test__/fixtures/polar-organisation"
+import { omit } from "~/src/lib/omit"
 
 beforeEach(() => {
   fetchMock.mockReset()
@@ -47,13 +48,16 @@ describe("verifyPolar on the regional discounts", () => {
   it("reports a regional discount that takes a fixed amount off", async () => {
     const [first, ...others] = REGIONAL_DISCOUNTS
     const [band] = LICENSE_TEST_REGIONAL_BANDS
-    const { basis_points: _percentage, ...shared } = polarDiscount(ORGANIZATION_ID, {
-      basisPoints: 1,
-      id: "fixed",
-      metadata: {},
-      name: "Fixed",
-      products: [],
-    })
+    const shared = omit(
+      polarDiscount(ORGANIZATION_ID, {
+        basisPoints: 1,
+        id: "fixed",
+        metadata: {},
+        name: "Fixed",
+        products: [],
+      }),
+      ["basis_points"],
+    )
     const fixedOnly: models.DiscountFixedOnceForeverDuration = {
       ...shared,
       amount: 500,

@@ -18,6 +18,7 @@ export const NewsletterIssuePreview = ({ locale, texts }: NewsletterIssuePreview
 
   const content = issueContent(texts, locale)
   const isFallback = content.locale !== locale
+  const language = t(`locales.${locale}`)
 
   return (
     <Card aria-labelledby="newsletter-issue-preview" className="lg:sticky lg:top-6" role="region">
@@ -26,8 +27,8 @@ export const NewsletterIssuePreview = ({ locale, texts }: NewsletterIssuePreview
           <h2 id="newsletter-issue-preview">{t("pages.admin.newsletter.compose.preview.title")}</h2>
         </CardTitle>
         <CardDescription>
-          {t("pages.admin.newsletter.compose.preview.description", { language: t(`locales.${locale}`) })}
-          {isFallback && ` ${t("pages.admin.newsletter.compose.preview.fallback", { language: t(`locales.${locale}`) })}`}
+          {t("pages.admin.newsletter.compose.preview.description", { language })}
+          {isFallback && ` ${t("pages.admin.newsletter.compose.preview.fallback", { language })}`}
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4" lang={content.locale}>

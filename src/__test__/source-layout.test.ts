@@ -3,6 +3,8 @@ import { describe, expect, it } from "vite-plus/test"
 
 import { importClosure, importSpecifiers, resolveImport } from "~/src/platform/testing/lib/import-closure"
 
+import { codeUnitOrder } from "~/src/lib/sort-order"
+
 import { BINDING_KIND, type ModuleBinding, analyzeModule } from "~/scripts/module-bindings"
 
 const AREAS_FOLDER = "src/areas"
@@ -60,7 +62,7 @@ const importsOf = (file: string): string[] => {
     return statement.type === "ExportNamedDeclaration" && statement.source !== null ? [statement.source.value] : []
   })
 
-  return [...new Set([...statements, ...imports.map(({ source }) => source)])].toSorted()
+  return [...new Set([...statements, ...imports.map(({ source }) => source)])].toSorted(codeUnitOrder)
 }
 
 describe("the source layout", () => {

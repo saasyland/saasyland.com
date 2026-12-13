@@ -14,6 +14,8 @@ import { order } from "~/src/modules/order/order.schema"
 import type { Order } from "~/src/modules/order/order.types"
 import { orderZodSchemas } from "~/src/modules/order/order.zod"
 
+import { firstDifference } from "~/src/lib/sort-order"
+
 interface RevenueRow {
   readonly bucket: string
   readonly currency: string
@@ -65,7 +67,7 @@ export const getRevenue = createServerFn({ method: "GET" })
 
     const currencies = [...Map.groupBy(rows, ({ currency }) => currencyCodeField.parse(currency))]
       .map(([currency, currencyRows]) => revenueIn(currency, currencyRows, series))
-      .toSorted((first, second) => second.orders - first.orders || first.currency.localeCompare(second.currency))
+      .toSorted((first, second) => firstDifference(second.orders - first.orders, first.currency.localeCompare(second.currency)))
 
     return { bucket: series.bucket, currencies }
   })

@@ -6,6 +6,8 @@ import { createSkillsRepository } from "~/src/platform/testing/lib/skills-reposi
 
 import { SKILL_SOURCES } from "~/src/data/skills"
 
+import { codeUnitOrder } from "~/src/lib/sort-order"
+
 import { type LockedSkill, SKILL_PACKAGES } from "~/scripts/skills-lock"
 import {
   AGENTS_SKILLS,
@@ -72,7 +74,7 @@ describe("arrangeSkills", () => {
       warnings: [],
     })
     expect(existsSync(join(root, AGENTS_SKILLS, "tanstack/start", START, SKILL_FILE))).toBe(true)
-    expect(readdirSync(join(root, AGENTS_SKILLS)).toSorted()).toStrictEqual([RESEND, "tanstack"])
+    expect(readdirSync(join(root, AGENTS_SKILLS)).toSorted(codeUnitOrder)).toStrictEqual([RESEND, "tanstack"])
     expect(readlinkSync(join(root, CLAUDE_SKILLS, "tanstack"))).toBe(linkTarget("tanstack"))
   })
 

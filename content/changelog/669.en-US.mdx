@@ -1,0 +1,1 @@
+- Changed: production deploys and the full WebKit run on `main` now run only for the newest push that is waiting. A run that has started always finishes, and a newer push replaces one that has not started, so a merged pull request reaches production without waiting behind every older one. See [CI/CD](/docs/tooling/ci-cd).

@@ -1,0 +1,1 @@
+- Modifié : les déploiements en production et le run WebKit complet sur `main` ne concernent plus que le dernier push en attente. Un run démarré va toujours à son terme, et un push plus récent remplace celui qui n’a pas encore démarré, si bien qu’une pull request fusionnée arrive en production sans attendre derrière toutes les plus anciennes. Voir [CI/CD](/docs/tooling/ci-cd).

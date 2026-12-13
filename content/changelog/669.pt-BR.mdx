@@ -1,0 +1,1 @@
+- Alterado: os deploys em produção e a execução completa do WebKit na `main` agora rodam só para o push mais recente que está esperando. Uma execução iniciada sempre termina, e um push mais recente substitui a que ainda não começou, então um pull request mesclado chega à produção sem esperar atrás de cada um mais antigo. Veja [CI/CD](/docs/tooling/ci-cd).

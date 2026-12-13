@@ -78,10 +78,9 @@ const trackRequests = (page: Page): (() => boolean) => {
 const preloadConsole = async (page: Page): Promise<void> => {
   const isQuiet = trackRequests(page)
   await page.waitForLoadState("load")
+  const ordersChunk = page.waitForRequest((request) => request.url().includes(ORDERS_CHUNK))
   await page.mouse.move(1, 1)
-  await expect
-    .poll(async () => page.evaluate((chunk) => performance.getEntriesByType("resource").some(({ name }) => name.includes(chunk)), ORDERS_CHUNK))
-    .toBe(true)
+  await ordersChunk
   await expect.poll(isQuiet).toBe(true)
 }
 

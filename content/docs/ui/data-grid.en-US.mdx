@@ -58,13 +58,14 @@ columnHelper.accessor("status", {
 
 `meta` is what the grid reads from a column:
 
-| Key      | Effect                                                                                                                                          |
-| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `filter` | The column's filter: its `kind`, and for a choice the `options` as `{ label, value }`                                                           |
-| `hidden` | Hidden until the admin shows it from the Columns menu                                                                                           |
-| `pinned` | Pinned to the `start` or the `end` until the admin unpins it                                                                                    |
-| `export` | The text the CSV gets for a row. Without it the CSV takes strings and numbers as they are, dates as ISO moments, and leaves anything else blank |
-| `align`  | `end` sets the header and the cells to the right with tabular figures, for amounts and counts                                                   |
+| Key            | Effect                                                                                                                                                                                        |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `filter`       | The column's filter: its `kind`, and for a choice the `options` as `{ label, value }`                                                                                                         |
+| `hidden`       | Hidden until the admin shows it from the Columns menu                                                                                                                                         |
+| `minGridWidth` | Hidden while the grid is narrower than this many pixels, as on a phone; a cell can then show its value under another one, as the machine list shows the system and the date under the machine |
+| `pinned`       | Pinned to the `start` or the `end` until the admin unpins it                                                                                                                                  |
+| `export`       | The text the CSV gets for a row. Without it the CSV takes strings and numbers as they are, dates as ISO moments, and leaves anything else blank                                               |
+| `align`        | `end` sets the header and the cells to the right with tabular figures, for amounts and counts                                                                                                 |
 
 `size` is the column's starting width in pixels. A column sorts unless it sets `enableSorting: false`; in server mode only the columns the module's Zod schema can sort by should sort.
 

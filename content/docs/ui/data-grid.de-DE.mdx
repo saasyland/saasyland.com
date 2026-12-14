@@ -58,13 +58,14 @@ columnHelper.accessor("status", {
 
 `meta` ist das, was das Raster aus einer Spalte liest:
 
-| Schlüssel | Wirkung                                                                                                                                                            |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `filter`  | Der Filter der Spalte: seine `kind` und bei einer Auswahl die `options` als `{ label, value }`                                                                     |
-| `hidden`  | Ausgeblendet, bis der Admin sie im Menü Spalten einblendet                                                                                                         |
-| `pinned`  | Am `start` oder am `end` angeheftet, bis der Admin sie löst                                                                                                        |
-| `export`  | Der Text, den die CSV für eine Zeile erhält. Ohne ihn übernimmt die CSV Strings und Zahlen unverändert, Datumswerte als ISO-Zeitpunkte und lässt alles andere leer |
-| `align`   | `end` richtet die Kopfzeile und die Zellen rechtsbündig mit tabellarischen Ziffern aus, für Beträge und Anzahlen                                                   |
+| Schlüssel      | Wirkung                                                                                                                                                                                                                    |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `filter`       | Der Filter der Spalte: seine `kind` und bei einer Auswahl die `options` als `{ label, value }`                                                                                                                             |
+| `hidden`       | Ausgeblendet, bis der Admin sie im Menü Spalten einblendet                                                                                                                                                                 |
+| `minGridWidth` | Ausgeblendet, solange das Raster schmaler als diese Pixelzahl ist, etwa auf einem Smartphone; eine Zelle kann den Wert dann unter einem anderen zeigen, wie die Geräteliste das System und das Datum unter dem Gerät zeigt |
+| `pinned`       | Am `start` oder am `end` angeheftet, bis der Admin sie löst                                                                                                                                                                |
+| `export`       | Der Text, den die CSV für eine Zeile erhält. Ohne ihn übernimmt die CSV Strings und Zahlen unverändert, Datumswerte als ISO-Zeitpunkte und lässt alles andere leer                                                         |
+| `align`        | `end` richtet die Kopfzeile und die Zellen rechtsbündig mit tabellarischen Ziffern aus, für Beträge und Anzahlen                                                                                                           |
 
 `size` ist die Anfangsbreite der Spalte in Pixeln. Eine Spalte ist sortierbar, sofern sie nicht `enableSorting: false` setzt; im Servermodus sollten nur die Spalten sortierbar sein, nach denen das Zod-Schema des Moduls sortieren kann.
 

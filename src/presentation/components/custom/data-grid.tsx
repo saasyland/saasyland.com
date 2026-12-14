@@ -29,6 +29,7 @@ import {
   SELECT_COLUMN_ID,
   defaultPinning,
   defaultVisibility,
+  narrowGridVisibility,
   withFixedColumnsPinned,
 } from "~/src/integrations/tanstack-table/table.columns"
 import {
@@ -514,6 +515,7 @@ const useDataGrid = <TData extends DataGridRow>(
     selectable = false,
   }: DataGridProps<TData>,
   announce: (message: string) => void,
+  width: number,
 ) => {
   const queryClient = useQueryClient()
   const hasActions = rowActions !== undefined
@@ -551,7 +553,12 @@ const useDataGrid = <TData extends DataGridRow>(
     onRowSelectionChange: grid.onRowSelectionChange,
     onSortingChange: grid.onSortingChange,
     ...(isServer && { rowCount: page.total ?? 0 }),
-    state: { ...layout.state, ...grid.state, pagination: grid.pagination },
+    state: {
+      ...layout.state,
+      ...grid.state,
+      columnVisibility: { ...layout.state.columnVisibility, ...narrowGridVisibility(columns, width) },
+      pagination: grid.pagination,
+    },
   })
   const drag = useRowDrag({ announce, isEnabled: isStoredOrder, isServer, onReorder, order, table })
 
@@ -575,7 +582,8 @@ export type DataGridTableInstance<TData extends DataGridRow> = ReactTable<DataGr
 export const DataGrid = <TData extends DataGridRow>(props: DataGridProps<TData>): JSX.Element => {
   const { bulkActions, empty, emptyDescription, id, isCompact = false, label, search } = props
   const [announcement, setAnnouncement] = useState("")
-  const { collectRows, drag, grid, layout, page, table } = useDataGrid(props, setAnnouncement)
+  const [width, setWidth] = useState(0)
+  const { collectRows, drag, grid, layout, page, table } = useDataGrid(props, setAnnouncement, width)
   const isFiltered = grid.state.globalFilter.length > 0 || grid.state.columnFilters.length > 0
 
   return (
@@ -607,7 +615,9 @@ export const DataGrid = <TData extends DataGridRow>(props: DataGridProps<TData>)
         isRefreshing={page.isRefreshing}
         label={label}
         onClear={grid.clear}
+        onWidth={setWidth}
         table={table}
+        width={width}
       />
       {(!isCompact || table.getPageCount() > 1) && <DataGridPagination isRefreshing={page.isRefreshing} table={table} />}
       <div aria-live="polite" className="sr-only">

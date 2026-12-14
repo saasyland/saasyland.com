@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
+import { reportElementSize } from "~/src/platform/testing/lib/resize-observer"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
@@ -38,6 +39,10 @@ const POLAR_LICENSE_KEY_ID = "polar-license-1"
 const LIMIT = 3
 const LAPTOP = "Development laptop"
 const WORKSTATION = "Workstation"
+
+const NARROW_GRID_WIDTH = 320
+
+const GRID_HEIGHT = 480
 
 const machine = (id: string, label: string) => ({
   created_at: "2026-09-08T10:00:00.000Z",
@@ -83,6 +88,20 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.restoreAllMocks()
+})
+
+describe("the machines on a narrow screen", () => {
+  it("stacks each machine's system and activation date under its name instead of in columns of their own", async () => {
+    reportElementSize({ height: GRID_HEIGHT, width: NARROW_GRID_WIDTH })
+    renderActivations()
+
+    const name = await screen.findByText(LAPTOP)
+    expect(screen.queryByRole("columnheader", { name: copy.columns.platform })).toBeNull()
+    expect(screen.queryByRole("columnheader", { name: copy.columns.activated })).toBeNull()
+    const cell = name.closest<HTMLElement>("td") ?? document.body
+    expect(within(cell).getByText(copy.unknownPlatform)).toBeVisible()
+    expect(within(cell).getByText(/2026/u)).toBeVisible()
+  })
 })
 
 describe("freeing a machine's slot", () => {

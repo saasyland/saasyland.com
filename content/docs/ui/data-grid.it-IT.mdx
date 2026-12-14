@@ -58,13 +58,14 @@ columnHelper.accessor("status", {
 
 `meta` è ciò che la griglia legge da una colonna:
 
-| Chiave   | Effetto                                                                                                                                                 |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `filter` | Il filtro della colonna: il suo `kind` e, per una scelta, le `options` come `{ label, value }`                                                          |
-| `hidden` | Nascosta finché l’amministratore non la mostra dal menu Colonne                                                                                         |
-| `pinned` | Fissata a `start` o a `end` finché l’amministratore non la sblocca                                                                                      |
-| `export` | Il testo che il CSV riceve per una riga. Senza, il CSV prende stringhe e numeri così come sono, le date come istanti ISO, e lascia vuoto tutto il resto |
-| `align`  | `end` allinea a destra l’intestazione e le celle con cifre tabulari, per importi e conteggi                                                             |
+| Chiave         | Effetto                                                                                                                                                                                                                   |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `filter`       | Il filtro della colonna: il suo `kind` e, per una scelta, le `options` come `{ label, value }`                                                                                                                            |
+| `hidden`       | Nascosta finché l’amministratore non la mostra dal menu Colonne                                                                                                                                                           |
+| `minGridWidth` | Nascosta finché la griglia è più stretta di questi pixel, come su un telefono; una cella può allora mostrare il suo valore sotto un altro, come l’elenco dei dispositivi mostra il sistema e la data sotto il dispositivo |
+| `pinned`       | Fissata a `start` o a `end` finché l’amministratore non la sblocca                                                                                                                                                        |
+| `export`       | Il testo che il CSV riceve per una riga. Senza, il CSV prende stringhe e numeri così come sono, le date come istanti ISO, e lascia vuoto tutto il resto                                                                   |
+| `align`        | `end` allinea a destra l’intestazione e le celle con cifre tabulari, per importi e conteggi                                                                                                                               |
 
 `size` è la larghezza iniziale della colonna in pixel. Una colonna è ordinabile a meno che non imposti `enableSorting: false`; in modalità server dovrebbero essere ordinabili solo le colonne per cui lo schema Zod del modulo può ordinare.
 

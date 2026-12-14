@@ -58,13 +58,14 @@ columnHelper.accessor("status", {
 
 `meta` es lo que la cuadrícula lee de una columna:
 
-| Clave    | Efecto                                                                                                                                                      |
-| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `filter` | El filtro de la columna: su `kind` y, para una elección, las `options` como `{ label, value }`                                                              |
-| `hidden` | Oculta hasta que el administrador la muestra desde el menú Columnas                                                                                         |
-| `pinned` | Fijada al `start` o al `end` hasta que el administrador la desfija                                                                                          |
-| `export` | El texto que recibe el CSV para una fila. Sin él, el CSV toma las cadenas y los números tal cual, las fechas como instantes ISO, y deja vacío todo lo demás |
-| `align`  | `end` alinea la cabecera y las celdas a la derecha con cifras tabulares, para importes y recuentos                                                          |
+| Clave          | Efecto                                                                                                                                                                                                          |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `filter`       | El filtro de la columna: su `kind` y, para una elección, las `options` como `{ label, value }`                                                                                                                  |
+| `hidden`       | Oculta hasta que el administrador la muestra desde el menú Columnas                                                                                                                                             |
+| `minGridWidth` | Oculta mientras la cuadrícula es más estrecha que estos píxeles, como en un móvil; una celda puede mostrar entonces su valor bajo otro, como la lista de máquinas muestra el sistema y la fecha bajo la máquina |
+| `pinned`       | Fijada al `start` o al `end` hasta que el administrador la desfija                                                                                                                                              |
+| `export`       | El texto que recibe el CSV para una fila. Sin él, el CSV toma las cadenas y los números tal cual, las fechas como instantes ISO, y deja vacío todo lo demás                                                     |
+| `align`        | `end` alinea la cabecera y las celdas a la derecha con cifras tabulares, para importes y recuentos                                                                                                              |
 
 `size` es el ancho inicial de la columna en píxeles. Una columna se puede ordenar salvo que fije `enableSorting: false`; en modo servidor solo deberían ordenarse las columnas por las que el esquema Zod del módulo puede ordenar.
 

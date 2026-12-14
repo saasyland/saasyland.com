@@ -58,13 +58,14 @@ columnHelper.accessor("status", {
 
 `meta` é o que a grade lê de uma coluna:
 
-| Chave    | Efeito                                                                                                                                              |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `filter` | O filtro da coluna: o seu `kind` e, para uma escolha, as `options` como `{ label, value }`                                                          |
-| `hidden` | Oculta até o administrador mostrá-la pelo menu Colunas                                                                                              |
-| `pinned` | Fixada no `start` ou no `end` até o administrador desafixá-la                                                                                       |
-| `export` | O texto que o CSV recebe para uma linha. Sem ele, o CSV pega strings e números como estão, datas como instantes ISO, e deixa todo o resto em branco |
-| `align`  | `end` alinha o cabeçalho e as células à direita com algarismos tabulares, para valores e contagens                                                  |
+| Chave          | Efeito                                                                                                                                                                                                   |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `filter`       | O filtro da coluna: o seu `kind` e, para uma escolha, as `options` como `{ label, value }`                                                                                                               |
+| `hidden`       | Oculta até o administrador mostrá-la pelo menu Colunas                                                                                                                                                   |
+| `minGridWidth` | Oculta enquanto a grade for mais estreita que esse número de pixels, como num celular; uma célula pode então mostrar o valor sob outra, como a lista de máquinas mostra o sistema e a data sob a máquina |
+| `pinned`       | Fixada no `start` ou no `end` até o administrador desafixá-la                                                                                                                                            |
+| `export`       | O texto que o CSV recebe para uma linha. Sem ele, o CSV pega strings e números como estão, datas como instantes ISO, e deixa todo o resto em branco                                                      |
+| `align`        | `end` alinha o cabeçalho e as células à direita com algarismos tabulares, para valores e contagens                                                                                                       |
 
 `size` é a largura inicial da coluna em pixels. Uma coluna é ordenável a menos que defina `enableSorting: false`; no modo servidor, só as colunas pelas quais o schema Zod do módulo consegue ordenar devem ser ordenáveis.
 

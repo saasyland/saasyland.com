@@ -149,5 +149,8 @@
         "disclosure": "Vulnerability disclosure policy."
       }
     }
+  },
+  "status": {
+    "arriving": "Not open yet"
   }
 }

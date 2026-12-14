@@ -149,5 +149,8 @@
         "disclosure": "Richtlinie zur Meldung von Sicherheitslücken."
       }
     }
+  },
+  "status": {
+    "arriving": "Noch nicht geöffnet"
   }
 }

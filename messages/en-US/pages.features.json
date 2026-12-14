@@ -5,7 +5,7 @@
     "description": "Every SaaSy Land feature, from sign-in, Polar billing and the admin console to docs, tests and {languages, number} languages, and what the CLI generates."
   },
   "title": "Every feature, and where it lives.",
-  "lead": "SaaSy Land is two things: a CLI that writes a SaaS project in the stack you choose, and this site, whose code is free under the MIT licence. Every feature below works today.",
+  "lead": "SaaSy Land is two things: a CLI that writes a SaaS project in the stack you choose, and this site, whose code is free under the MIT licence. Every feature below works today, except those marked Not open yet.",
   "features": {
     "password": "New accounts are signed in at once, and a link sent by email confirms the address.",
     "oauth": "Sign in with either provider, then link or unlink it in the account settings.",
@@ -55,7 +55,7 @@
     "styleGuides": "German and Polish copy follows a style guide, and a check enforces their glossaries.",
     "searchSnippets": "Each page has a search title, a description and a social preview in every language, and the build checks their length.",
     "sitemap": "A sitemap that dates each page by the last commit that changed it, and links between the languages of each page.",
-    "indexNow": "Submit every page at once to Bing and the other IndexNow search engines.",
+    "indexNow": "Each production deploy submits the pages it added, changed or removed to Bing and the other IndexNow search engines.",
     "noTrackers": "No advertising trackers, no third-party analytics and no tracking or advertising cookies; fonts, images and videos come from the site’s own domain.",
     "securityHeaders": "A nonce-based Content Security Policy, HSTS and no framing.",
     "accessibility": "axe checks every public page against WCAG 2.2 AA, in the light and dark themes, on every pull request.",

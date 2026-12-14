@@ -107,7 +107,7 @@
   },
   "cases": {
     "title": "Echte Produkte, keine erfundenen Kundenstimmen.",
-    "description": "Hier gibt es keine Kundenzitate, denn sie belegen nichts, was du selbst prüfen könntest. Diese echten Produkte wurden auf der Codebasis von SaaSy Land entwickelt, bevor die CLI Projekte generierte. Du siehst ihre verwendeten Module und kannst sie besuchen, sobald sie online sind.",
+    "description": "Hier gibt es keine Kundenzitate, denn sie belegen nichts, was du selbst prüfen könntest. Diese echten Produkte wurden auf der Codebasis von SaaSy Land entwickelt, bevor die CLI Projekte generierte, jeweils mit den Modulen, die sie verwenden: zwei Kursplattformen, auf deren Warteliste du dich heute eintragen kannst, und ein Shop, der später kommt.",
     "status": {
       "waitlist": "Warteliste offen",
       "later": "Später"

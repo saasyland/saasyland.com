@@ -5,7 +5,7 @@
     "description": "Todos os recursos do SaaSy Land: login, cobrança com Polar, painel administrativo, documentação, testes, {languages, number} idiomas e o que a CLI gera."
   },
   "title": "Todos os recursos, e onde cada um está.",
-  "lead": "O SaaSy Land é feito de duas partes: uma CLI que escreve um projeto SaaS no stack que você escolher e este site, cujo código é gratuito sob a licença MIT. Tudo abaixo já funciona hoje.",
+  "lead": "O SaaSy Land é feito de duas partes: uma CLI que escreve um projeto SaaS no stack que você escolher e este site, cujo código é gratuito sob a licença MIT. Tudo abaixo já funciona hoje, exceto o que está marcado como “Ainda não aberto”.",
   "features": {
     "password": "Quem se cadastra já entra na hora, e um link enviado por e-mail confirma o endereço.",
     "oauth": "Entre com qualquer um dos dois e depois conecte ou desconecte o provedor nas configurações da conta.",
@@ -55,7 +55,7 @@
     "styleGuides": "Os textos em alemão e em polonês seguem um guia de estilo, e uma verificação faz cumprir os glossários de cada um.",
     "searchSnippets": "Cada página tem um título de busca, uma descrição e uma prévia para redes sociais em todos os idiomas, e o build verifica o tamanho de cada um.",
     "sitemap": "Um sitemap que data cada página pelo último commit que a alterou e liga entre si os idiomas de cada página.",
-    "indexNow": "Envie todas as páginas de uma vez para o Bing e os outros buscadores do IndexNow.",
+    "indexNow": "Cada deploy em produção envia para o Bing e os outros buscadores do IndexNow as páginas que adicionou, alterou ou removeu.",
     "noTrackers": "Sem rastreadores de publicidade, sem analytics de terceiros e sem cookies de rastreamento ou de publicidade; fontes, imagens e vídeos vêm do próprio domínio do site.",
     "securityHeaders": "Uma Content Security Policy baseada em nonce, HSTS e bloqueio de incorporação em frames.",
     "accessibility": "O axe verifica cada página pública segundo a WCAG 2.2 AA, nos temas claro e escuro, em cada pull request.",

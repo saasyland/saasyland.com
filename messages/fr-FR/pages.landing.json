@@ -107,7 +107,7 @@
   },
   "cases": {
     "title": "De vrais produits, pas des témoignages inventés.",
-    "description": "Cette page ne contient aucune citation de client, car une citation ne prouve rien que vous puissiez vérifier. Voici de vrais produits construits sur la base de code de SaaSy Land avant que la CLI ne génère des projets, avec les modules qu’ils utilisent et, une fois en ligne, un lien pour aller voir.",
+    "description": "Cette page ne contient aucune citation de client, car une citation ne prouve rien que vous puissiez vérifier. Voici de vrais produits construits sur la base de code de SaaSy Land avant que la CLI ne génère des projets, chacun avec les modules qu’il utilise : deux plateformes de cours dont vous pouvez rejoindre la liste d’attente dès aujourd’hui, et une boutique qui viendra plus tard.",
     "status": {
       "waitlist": "Liste d’attente ouverte",
       "later": "Plus tard"

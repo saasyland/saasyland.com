@@ -2,6 +2,7 @@ import { globSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import * as zod from "zod"
 
+import { SYSTEM_EXECUTABLE, systemExecutable } from "../src/lib/executables.ts"
 import { isNewer } from "./dependencies.ts"
 import { runCommand } from "./run-command.ts"
 
@@ -108,7 +109,11 @@ export const releaseFromTags = (repository: string, output: string): ActionRelea
 }
 
 export const latestRelease: LatestRelease = (repository) => {
-  const { status, stdout } = runCommand("git", ["ls-remote", "--tags", `https://github.com/${repository}.git`], { capture: true })
+  const { status, stdout } = runCommand(
+    systemExecutable(SYSTEM_EXECUTABLE.GIT),
+    ["ls-remote", "--tags", `https://github.com/${repository}.git`],
+    { capture: true },
+  )
 
   if (status !== SUCCESS_EXIT_CODE) {
     throw new Error(`git ls-remote --tags failed for ${repository}`)

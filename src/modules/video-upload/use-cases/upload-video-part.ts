@@ -14,6 +14,8 @@ import { videoUpload } from "~/src/modules/video-upload/video-upload.schema"
 import type { VideoUpload } from "~/src/modules/video-upload/video-upload.types"
 import { videoUploadZodSchemas } from "~/src/modules/video-upload/video-upload.zod"
 
+const jsonPartPath = (partNumber: number): string => `$."${String(partNumber)}"`
+
 export const uploadVideoPart = createServerFn({ method: "POST" })
   .middleware([authorized({ course: ["update"] })])
   .validator((input: VideoUpload["uploadVideoPart"]) => videoUploadZodSchemas.uploadVideoPart.parse(input))
@@ -33,7 +35,7 @@ export const uploadVideoPart = createServerFn({ method: "POST" })
     const uploaded = await env.MEDIA.resumeMultipartUpload(upload.objectKey, upload.multipartId).uploadPart(partNumber, part)
     await db
       .update(videoUpload)
-      .set({ parts: sql`json_set(${videoUpload.parts}, ${`$."${String(partNumber)}"`}, ${uploaded.etag})` })
+      .set({ parts: sql`json_set(${videoUpload.parts}, ${jsonPartPath(partNumber)}, ${uploaded.etag})` })
       .where(uploading)
 
     return { partNumber }

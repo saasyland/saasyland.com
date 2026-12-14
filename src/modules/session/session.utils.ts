@@ -13,7 +13,7 @@ const BROWSERS = [
   [/\bVivaldi\//u, "Vivaldi"],
   [/\b(?:Firefox|FxiOS)\//u, "Firefox"],
   [/\b(?:Chrome|CriOS|Chromium)\//u, "Chrome"],
-  [/\bVersion\/[\d.]+.*\bSafari\//u, "Safari"],
+  [/\bVersion\/[\d.]+(?![\d.]).*\bSafari\//u, "Safari"],
 ] as const
 
 const SYSTEMS = [

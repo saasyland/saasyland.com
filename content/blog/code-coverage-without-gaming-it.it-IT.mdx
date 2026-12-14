@@ -159,7 +159,8 @@ Ogni strumento di copertura permette a un commento di togliere codice dal report
 Il nostro repository vieta i commenti, tranne una sola riga con il link al punto in cui si trova la motivazione, e il controllo dei commenti segnalava già qualsiasi direttiva `oxlint-disable`, `eslint-disable` o `@ts-` anche quando termina con un link. Scrivendo questo articolo abbiamo provato la scappatoia più ovvia, e ha funzionato: `// v8 ignore next https://vitest.dev/guide/coverage` sono tre parole e un link, quindi ha superato sia la regola di lint sia `bun run check:comments`, e Vitest gli ha obbedito. In un file di prova, l’`if` che lo seguiva è sparito dal report, mentre un ripiego `??` senza direttiva, più in basso nello stesso file, risultava ancora come ramo scoperto. Nessun agente aveva ancora preso questa strada. La pull request che pubblica questo articolo la chiude: il pattern che riconosce le direttive ora trova le direttive di copertura in qualsiasi punto di un commento.
 
 ```ts title="scripts/code-style-lint-plugin.ts"
-const DIRECTIVE = /^[\s*]*(?:@ts-(?:expect-error|ignore|nocheck)|(?:eslint|oxlint)-disable)|\b(?:istanbul|[cv]8|node:coverage)\s+ignore\b/u
+const DIRECTIVE =
+  /(?:^[\s*]*(?:@ts-(?:expect-error|ignore|nocheck)|(?:eslint|oxlint)-disable))|\b(?:istanbul|[cv]8|node:coverage)\s+ignore\b/u
 ```
 
 La lezione è quella che [il primo articolo](/blog/ai-coding-agent-guardrails) ha tratto dalle sue prove del lint: una regola che non hai mai provato a infrangere è una speranza. Metti per iscritto ogni modo in cui i tuoi strumenti permettono al codice di uscire dal report, poi prova ciascuno contro i tuoi controlli.

@@ -57,8 +57,8 @@ const createObjectURL = vi.fn((object: Blob | MediaSource) => {
 const revokeObjectURL = vi.fn<(url: string) => void>()
 
 class DownloadUrl extends URL {
-  static override createObjectURL = createObjectURL
-  static override revokeObjectURL = revokeObjectURL
+  static override readonly createObjectURL = createObjectURL
+  static override readonly revokeObjectURL = revokeObjectURL
 }
 
 const spyOnClicks = () => vi.spyOn(HTMLAnchorElement.prototype, "click").mockReturnValue()

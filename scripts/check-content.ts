@@ -13,10 +13,12 @@ import { BLOG_TAG } from "~/src/data/blog"
 
 import { CHANGELOG_DIRECTORY, ENTRY_KEY, entryItems, pullRequestOf } from "~/src/lib/changelog"
 import { formOfAddressProblems } from "~/src/lib/forms-of-address"
+import { type TagGrammar, jsxTags, textOutsideJsxTags } from "~/src/lib/jsx-tags"
 import { noBreakSpaceProblems, percentSpaceProblems, productNameSpaceProblems } from "~/src/lib/no-break-spaces"
 import { packageVersionProblems } from "~/src/lib/package-versions"
 import { ROUTE_PATHS } from "~/src/lib/route-paths"
 import { buildTitle, sharedSnippetProblems, snippetLengthProblems, untranslatedSnippetProblems } from "~/src/lib/seo"
+import { codeUnitOrder } from "~/src/lib/sort-order"
 
 import { FAILURE_EXIT_CODE } from "~/scripts/run-command"
 import { APP_DOMAIN } from "~/src/presentation/branding"
@@ -32,16 +34,15 @@ const TITLE_FIELDS = ["title", "metaTitle"]
 const DATE_FIELDS = ["date", "updated"] as const
 const CHANGELOG_PREFIX = `${relative(CONTENT_DIR, join(REPOSITORY_DIR, CHANGELOG_DIRECTORY))}/`
 
-const CODE_BLOCK_PATTERN = /^(?<fence>`{3,}|~{3,})[^\n]*\n[\s\S]*?^\k<fence>\s*$/gmu
+const CODE_BLOCK_PATTERN = /^(?<fence>`{3,}(?!`)|~{3,}(?!~))[^\n]*\n[\s\S]*?^\k<fence>[^\S\n]*$/gmu
 const TRANSLATION_MARKER_PATTERN = /ZXQ\d+QXZ|<ph\d+|▁|\{"translation":/u
-const JSX_TAG_PATTERN = /<\/?[A-Za-z][^<>{}]*(?:\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}[^<>{}]*)*>/gu
 const ESCAPED_BRACE_PATTERN = /\\[{}]/gu
 const BRACE_PATTERN = /[{}]/u
-const QUOTED_SOURCE_PATTERN = /^(?<fence>`{3,})[^\n]*\btitle="(?<path>[^"]+)"[^\n]*\n(?<code>[\s\S]*?)^\k<fence>\s*$/gmu
+const QUOTED_SOURCE_PATTERN = /^(?<fence>`{3,}(?!`))[^\n]*\btitle="(?<path>[^"]+)"[^\n]*\n(?<code>[\s\S]*?)^\k<fence>[^\S\n]*$/gmu
 const TABLE_ROW_PATTERN = /^\|(?<cells>.*)\|[ \t]*$/gmu
 const INLINE_CODE_PATTERN = /`(?<code>[^`\n]+)`/gu
-const COMPONENT_PATTERN = /<(?<name>[A-Z][A-Za-z]*)(?<props>(?:\s+[A-Za-z-]+(?:=(?:"[^"]*"|\{[^}]*\}))?)*)\s*\/?>/gu
-const STRING_PROP_PATTERN = /(?<name>[A-Za-z-]+)="[^"]*"/gu
+const COMPONENT_TAG: TagGrammar = { attribute: /\s+[A-Za-z-]+(?:=(?:"[^"]*"|\{[^}]*\}))?/uy, opening: /<[A-Z][A-Za-z]*/uy }
+const STRING_PROP_PATTERN = /(?<![A-Za-z-])(?<name>[A-Za-z-]+)="[^"]*"/gu
 const LINK_PATTERN = /\]\((?<href>[^)#\s]+)/gu
 const BARE_URL_PATTERN = /(?<!\]\()(?<!["'=[])https?:\/\/[^\s<]+/gu
 const NON_ASCII_PATTERN = /\P{ASCII}/u
@@ -55,7 +56,7 @@ const ROUTE_WILDCARD = "/*"
 const DOCS_PREFIX = "docs/"
 const BLOG_PREFIX = "blog/"
 const TABLE_DELIMITER_PATTERN = /^\|[ :|-]*\|[ \t]*$/gmu
-const LINE_BREAK_PATTERN = /[ \t]*\n[ \t]*/gu
+const LINE_BREAK_PATTERN = /(?<![ \t])[ \t]*\n[ \t]*/gu
 
 const frontmatterSchema = zod.record(zod.string(), zod.unknown())
 const packageSchema = zod.object({ scripts: zod.record(zod.string(), zod.string()) })
@@ -82,7 +83,7 @@ const listFiles = (directory: string): string[] =>
   )
 
 const codeBlocks = (source: string): string[] =>
-  [...source.matchAll(CODE_BLOCK_PATTERN)].map(([code]) => code.replaceAll(/^\s*\/\/[^\n]*$/gmu, ""))
+  [...source.matchAll(CODE_BLOCK_PATTERN)].map(([code]) => code.replaceAll(/^[ \t]*\/\/[^\n]*$/gmu, ""))
 
 const readFrontmatter = (source: string): Record<string, unknown> => {
   const { data, matter } = frontmatter(source)
@@ -117,11 +118,11 @@ const untranslatedProps = (props: string): string[] =>
   [...props.matchAll(STRING_PROP_PATTERN)]
     .filter(({ groups }) => !TRANSLATED_FIELDS.includes(groups?.["name"] ?? ""))
     .map(([prop]) => prop)
-    .toSorted()
+    .toSorted(codeUnitOrder)
 
 const componentsOf = (source: string): string[] =>
-  [...proseWithoutCode(source).matchAll(COMPONENT_PATTERN)].map(
-    ({ groups }) => `<${[groups?.["name"] ?? "", ...untranslatedProps(groups?.["props"] ?? "")].join(" ")}>`,
+  jsxTags(proseWithoutCode(source), COMPONENT_TAG).map(
+    ({ attributes, opening }) => `${[opening, ...untranslatedProps(attributes)].join(" ")}>`,
   )
 
 const linksOf = (source: string): string[] =>
@@ -388,12 +389,7 @@ export const mdxProblems = (translation: Translation): string[] => {
     problems.push(`Unresolved translation marker in ${label}`)
   }
 
-  if (
-    proseWithoutCode(target)
-      .replaceAll(ESCAPED_BRACE_PATTERN, "")
-      .split(JSX_TAG_PATTERN)
-      .some((text) => BRACE_PATTERN.test(text))
-  ) {
+  if (textOutsideJsxTags(proseWithoutCode(target).replaceAll(ESCAPED_BRACE_PATTERN, "")).some((text) => BRACE_PATTERN.test(text))) {
     problems.push(`A brace outside code in ${label} is an MDX expression, which fails when the page renders`)
   }
 

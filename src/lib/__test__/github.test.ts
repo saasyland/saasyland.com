@@ -37,10 +37,11 @@ it("persists a verified count without an expiration and reuses the TanStack Quer
   expect(get).toHaveBeenCalledTimes(1)
   expect(put).toHaveBeenCalledWith(CACHE_KEY, JSON.stringify({ count: 456, fetchedAt: now }))
   const [request] = fetch.mock.calls
+  const clientCredentials = `${env.AUTH_GITHUB_CLIENT_ID}:${env.AUTH_GITHUB_CLIENT_SECRET}`
   expect(request?.[0]).toBe("https://api.github.com/repos/saasyland/saasyland.com")
   expect(request?.[1]?.headers).toEqual({
     accept: "application/vnd.github+json",
-    authorization: `Basic ${btoa(`${env.AUTH_GITHUB_CLIENT_ID}:${env.AUTH_GITHUB_CLIENT_SECRET}`)}`,
+    authorization: `Basic ${btoa(clientCredentials)}`,
     "user-agent": "saasyland.com",
   })
   expect(request?.[1]?.signal).toBeInstanceOf(AbortSignal)

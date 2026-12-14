@@ -5,7 +5,7 @@ import { ROUTES } from "~/src/routes"
 const IGNORED_PATHS_REGEX = /^\/(?:api|_serverFn|media)(?:\/|$)/u
 const LOCALE_SEGMENT_REGEX = /^\/(?<locale>[a-zA-Z-]+)(?:\/|$)/u
 const HREF_PATHNAME_REGEX = /^[^?#]*/u
-const TRAILING_SLASHES_REGEX = /(?<=.)\/+$/u
+const TRAILING_SLASHES_REGEX = /(?<=^\/|[^/])\/+$/u
 
 const CALLBACK_URL_PARAM = "callbackURL"
 

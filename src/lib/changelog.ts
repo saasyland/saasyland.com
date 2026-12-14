@@ -5,6 +5,7 @@ import { join } from "node:path"
 import { APP_URL } from "../presentation/branding"
 import { ROUTES } from "../routes.ts"
 import { MILLISECONDS_PER_SECOND } from "./duration"
+import { SYSTEM_EXECUTABLE, systemExecutable } from "./executables"
 import { MAIN_BRANCH, RELEASE_TAG } from "./release"
 
 export interface ChangelogEntry {
@@ -45,7 +46,7 @@ const PULL_REQUEST_KEY = /^[1-9]\d*$/u
 const SQUASHED_PULL_REQUEST = /\(#(?<number>[1-9]\d*)\)$/u
 const PULL_REQUEST_REF = /^refs\/pull\/(?<number>[1-9]\d*)\/merge$/u
 const MERGE_GROUP_REF = new RegExp(String.raw`^refs/heads/gh-readonly-queue/${MAIN_BRANCH}/pr-(?<number>[1-9]\d*)-[\da-f]+$`, "u")
-const TIME_OF_DAY = /T.+$/u
+const TIME_OF_DAY = /T.+/u
 const LOG_FORMAT = "--format=%H%x09%ct%x09%D%x09%s"
 const FIRST_PARENT = "--first-parent"
 const TAG_DECORATIONS = "--decorate-refs=refs/tags/"
@@ -59,7 +60,7 @@ const SITE_LINK = "](/"
 const keyOrder = new Intl.Collator(undefined, { numeric: true })
 
 const git = (cwd: string, args: readonly string[]): string =>
-  execFileSync("git", args, { cwd, encoding: "utf8", maxBuffer: Number.POSITIVE_INFINITY }).trim()
+  execFileSync(systemExecutable(SYSTEM_EXECUTABLE.GIT), args, { cwd, encoding: "utf8", maxBuffer: Number.POSITIVE_INFINITY }).trim()
 
 interface LoggedCommit {
   readonly keys: readonly string[]

@@ -58,6 +58,13 @@ const CONFIGURED = {
   [GOOGLE_VARIABLE]: CLIENT_ID[AUTH_PROVIDER.GOOGLE],
 }
 
+const withoutTls = (endpoint: string): string => {
+  const url = new URL(endpoint)
+  url.protocol = "http:"
+
+  return url.href
+}
+
 const CALLBACK = {
   [AUTH_PROVIDER.GITHUB]: callbackUrl(AUTH_PROVIDER.GITHUB),
   [AUTH_PROVIDER.GOOGLE]: callbackUrl(AUTH_PROVIDER.GOOGLE),
@@ -193,7 +200,7 @@ describe("the live sign-in check on a site whose providers are misconfigured", (
 
   it.each([
     ["another host", "https://github.example.com/login/oauth/authorize"],
-    ["the provider's host without TLS", "http://github.com/login/oauth/authorize"],
+    ["the provider's host without TLS", withoutTls(AUTHORIZE_ENDPOINT[AUTH_PROVIDER.GITHUB])],
   ])("refuses an authorize URL on %s", async (_target, endpoint) => {
     serve({
       [AUTH_PROVIDER.GITHUB]: signInAt(endpoint, {

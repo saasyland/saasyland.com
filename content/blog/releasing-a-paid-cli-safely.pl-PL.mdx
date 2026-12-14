@@ -423,7 +423,7 @@ Workflow wydania, konfiguracja Changesets i pola pakietów, które decydują o t
 Weryfikacja nie kończy się na wydaniu. Testy ścieżek użytkownika w serwisie uruchamiają się według harmonogramu <RepositoryFact name="journeySchedule" /> w UTC: kupują licencję w każdym pakiecie w sandboksie Polara na wdrożeniu podglądowym, a potem prowadzą opublikowane CLI, prosto z npm, przez aktywację, limity urządzeń, dezaktywację i zwrot pieniędzy, który kończy licencję:
 
 ```ts title="e2e/journey/cli.ts"
-const child = spawn("env", ["-i", ...variables, PACKAGE_MANAGER.NPM.exec, "--yes", CLI_PACKAGE_SPEC, ...inputs, "--json"], { cwd: home })
+const child = spawn(ENV, ["-i", ...variables, PACKAGE_MANAGER.NPM.exec, "--yes", CLI_PACKAGE_SPEC, ...inputs, "--json"], { cwd: home })
 ```
 
 To ta sama zasada, od której zaczął się ten wpis. Agenci mogą robić wszystko, co jest odwracalne albo co wyłapie późniejszy krok. Kroki, które nie są ani jednym, ani drugim, trzyma człowiek, przez składnik uwierzytelniania, którego agenci nie mogą mieć.

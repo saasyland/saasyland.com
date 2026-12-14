@@ -6,6 +6,8 @@ import { LICENSE_WEBHOOK_EVENTS } from "~/src/modules/license/license.constants"
 import { ORDER_WEBHOOK_EVENTS } from "~/src/modules/order/order.constants"
 import { SUBSCRIPTION_WEBHOOK_EVENTS } from "~/src/modules/subscription/subscription.constants"
 
+import { codeUnitOrder } from "~/src/lib/sort-order"
+
 export interface PolarEventHandler {
   readonly events: readonly models.WebhookEventType[]
   readonly handle: (event: webhooks.WebhookPayload) => Promise<void>
@@ -82,7 +84,9 @@ export const POLAR_EVENT_HANDLERS = [
   },
 ] as const satisfies readonly PolarEventHandler[]
 
-export const POLAR_EVENTS = [...new Set<models.WebhookEventType>(POLAR_EVENT_HANDLERS.flatMap(({ events }) => events))].toSorted()
+export const POLAR_EVENTS = [...new Set<models.WebhookEventType>(POLAR_EVENT_HANDLERS.flatMap(({ events }) => events))].toSorted(
+  codeUnitOrder,
+)
 
 export const handlePolarEvent = async (event: webhooks.WebhookPayload): Promise<void> => {
   const results = await Promise.allSettled(

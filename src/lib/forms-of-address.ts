@@ -208,7 +208,7 @@ export const FORMS_OF_ADDRESS = {
   },
 } as const satisfies Record<SupportedLocale, FormOfAddress>
 
-const IGNORED_TEXT = /https?:\/\/\S+|\]\([^)\s]*\)|「[^」]*」|『[^』]*』/gu
+const IGNORED_TEXT = /https?:\/\/\S+|\]\([^)\s]*\)|「[^「」]*」|『[^『』]*』/gu
 const WORD_BEFORE = String.raw`(?<![\p{L}\p{N}])`
 const WORD_AFTER = String.raw`(?![\p{L}\p{N}])`
 const INSIDE_SENTENCE = String.raw`(?<=[\p{L}\p{N},;][^\S\n]+)`

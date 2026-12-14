@@ -1,5 +1,6 @@
-import { runInNewContext } from "node:vm"
 import { describe, expect, it } from "vite-plus/test"
+import { parseSync } from "vite/rolldown/utils"
+import * as zod from "zod"
 
 import { toScriptJson } from "~/src/lib/script-json"
 
@@ -10,6 +11,13 @@ const HOSTILE_VALUES = [
   "\u2028globalThis.injected = true\u2029",
   { "</script>": ["<", ">", "&", "\u2028", "\u2029"] },
 ]
+
+const ASSIGNMENT = "globalThis.value = "
+const LITERAL_TYPES = ["ArrayExpression", "Literal", "ObjectExpression"]
+
+const nodeSchema = zod.object({ end: zod.number(), start: zod.number(), type: zod.string() })
+
+const assignedValueSchema = zod.object({ expression: zod.object({ right: nodeSchema }) })
 
 describe("toScriptJson", () => {
   it.each(HOSTILE_VALUES)("leaves no character of %j that can end a script element or a line", (value) => {
@@ -27,11 +35,16 @@ describe("toScriptJson", () => {
     expect(Array.from(page.scripts, (script) => script.text)).toStrictEqual([code])
   })
 
-  it.each(HOSTILE_VALUES)("evaluates %j as one JavaScript literal of the same value", (value) => {
-    const context = { injected: false, value: undefined }
-    runInNewContext(`globalThis.value = ${toScriptJson(value)}`, context)
+  it.each(HOSTILE_VALUES)("parses %j as one JavaScript literal that spans the whole JSON, with nothing before or after it", (value) => {
+    const literal = toScriptJson(value)
+    const { errors, program } = parseSync("script.js", `${ASSIGNMENT}${literal}`)
+    const [statement, ...rest] = program.body
+    const { right } = assignedValueSchema.parse(statement).expression
 
-    expect(JSON.stringify(context)).toBe(JSON.stringify({ injected: false, value }))
+    expect(errors).toStrictEqual([])
+    expect(rest).toStrictEqual([])
+    expect(LITERAL_TYPES).toContain(right.type)
+    expect([right.start, right.end]).toStrictEqual([ASSIGNMENT.length, ASSIGNMENT.length + literal.length])
   })
 
   it("writes each unsafe character as its JSON unicode escape", () => {

@@ -12,6 +12,8 @@ import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current
 import { currentLicenseKeyQuery } from "~/src/modules/license/use-cases/get-current-license-key"
 import * as licenses from "~/src/modules/license/use-cases/get-license"
 
+import { omit } from "~/src/lib/omit"
+
 const session = createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER })
 const ownedLicense = {
   activatedAt: null,
@@ -35,8 +37,9 @@ afterEach(() => vi.restoreAllMocks())
 it("loads only the authenticated customer's license, without its key", async () => {
   vi.spyOn(auth.api, "getSession").mockResolvedValue(session)
   const get = vi.spyOn(licenses, "getLicense").mockResolvedValue(ownedLicense)
-  const { key: _key, ...withoutKey } = ownedLicense
-  expect(await executeQuery(currentLicenseQuery)).toStrictEqual({ license: withoutKey })
+  const { license } = await executeQuery(currentLicenseQuery)
+  expect(license).toStrictEqual(omit(ownedLicense, ["key"]))
+  expect(license).toStrictEqual(Object.fromEntries(Object.entries(ownedLicense).filter(([field]) => field !== "key")))
   expect(get).toHaveBeenCalledWith(session.user.id)
 })
 it("gives the key to a customer whose email is confirmed", async () => {

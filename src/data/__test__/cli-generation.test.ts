@@ -20,6 +20,7 @@ import { BILLING_GENERATION } from "~/src/data/marketing"
 import { FEATURE_STATUS } from "~/src/data/navigation.constants"
 
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
+import { codeUnitOrder } from "~/src/lib/sort-order"
 
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
 
@@ -142,7 +143,7 @@ describe("project generation status in the copy", () => {
       expect(
         generationMessages(locale)
           .map(({ id }) => id)
-          .toSorted(),
+          .toSorted(codeUnitOrder),
       ).toStrictEqual(GENERATION_MESSAGES)
     }
   })
@@ -151,7 +152,10 @@ describe("project generation status in the copy", () => {
     for (const locale of I18N.SUPPORTED_LOCALES) {
       for (const message of generationMessages(locale)) {
         for (const select of generationSelects(message.nodes)) {
-          expect(Object.keys(select.options).toSorted(), `${locale} ${message.id}`).toStrictEqual([FEATURE_STATUS.AVAILABLE, OTHER_OPTION])
+          expect(Object.keys(select.options).toSorted(codeUnitOrder), `${locale} ${message.id}`).toStrictEqual([
+            FEATURE_STATUS.AVAILABLE,
+            OTHER_OPTION,
+          ])
         }
       }
     }

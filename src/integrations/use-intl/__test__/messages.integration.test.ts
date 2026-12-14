@@ -3,6 +3,8 @@ import { describe, expect, it } from "vite-plus/test"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
+import { codeUnitOrder } from "~/src/lib/sort-order"
+
 const isNestedRecord = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === "object" && !Array.isArray(value)
 
@@ -43,7 +45,7 @@ describe("load locale messages from dir component", () => {
     const nonDefaultLocales = I18N.SUPPORTED_LOCALES.filter((locale) => locale !== I18N.DEFAULT_LOCALE)
     for (const locale of nonDefaultLocales) {
       const localeKeys = flattenMessageKeys(getTestMessages(locale))
-      expect(localeKeys.toSorted()).toStrictEqual(sourceKeys.toSorted())
+      expect(localeKeys.toSorted(codeUnitOrder)).toStrictEqual(sourceKeys.toSorted(codeUnitOrder))
     }
   })
 })

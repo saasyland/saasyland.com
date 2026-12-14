@@ -22,6 +22,8 @@ import {
 } from "~/src/modules/video/video.encoding"
 import { mediaContentType, videoObjectKey } from "~/src/modules/video/video.files"
 
+import { PACKAGE_EXECUTABLE, SYSTEM_EXECUTABLE, packageExecutable, systemExecutable } from "~/src/lib/executables"
+
 import { localStateArguments } from "~/scripts/cloudflare-config"
 import type { D1Environment } from "~/scripts/d1-execute"
 
@@ -29,11 +31,15 @@ const WEBVTT_SIGNATURE = "WEBVTT"
 const WEBP_EFFORT = 6
 
 const toolsSchema = zod.object({
-  FFMPEG: zod.string().min(MIN_FIELD_LENGTH).default("ffmpeg"),
-  FFPROBE: zod.string().min(MIN_FIELD_LENGTH).default("ffprobe"),
+  FFMPEG: zod.string().min(MIN_FIELD_LENGTH).optional(),
+  FFPROBE: zod.string().min(MIN_FIELD_LENGTH).optional(),
 })
 
 const tools = toolsSchema.parse(process.env)
+
+const ffmpeg = (): string => tools.FFMPEG ?? systemExecutable(SYSTEM_EXECUTABLE.FFMPEG)
+
+const ffprobe = (): string => tools.FFPROBE ?? systemExecutable(SYSTEM_EXECUTABLE.FFPROBE)
 
 export interface Caption {
   readonly file: string
@@ -65,7 +71,7 @@ interface StoredObject {
 }
 
 const r2Objects = (command: string, { bucket, environment, key }: StoredObject, args: readonly string[] = []): string[] => [
-  "vp",
+  packageExecutable(PACKAGE_EXECUTABLE.VP),
   "exec",
   "cf",
   "r2",
@@ -91,7 +97,7 @@ export const uploadObject = ({ file, type, ...object }: StoredObject & { readonl
 export const deleteObject = (object: StoredObject): Promise<void> => run(r2Objects("delete", object, ["--force"]))
 
 const probe = async (videoPath: string): Promise<SourceVideo> => {
-  const child = spawn([tools.FFPROBE, ...probeArguments(videoPath)], { stderr: "inherit", stdout: "pipe" })
+  const child = spawn([ffprobe(), ...probeArguments(videoPath)], { stderr: "inherit", stdout: "pipe" })
   const output = await new Response(child.stdout).text()
   if ((await child.exited) !== 0) {
     throw new UnreadableVideoError(`Could not read ${videoPath}. Install FFmpeg (brew install ffmpeg) or set FFMPEG and FFPROBE.`)
@@ -142,10 +148,10 @@ export const encodeRecording = async ({
 
   await mkdir(join(media, "captions"), { recursive: true })
   console.log(`Encoding ${renditions.map(({ name }) => name).join(", ")}${source.hasAudio ? " + audio" : ""}`)
-  await run([tools.FFMPEG, ...encodeArguments({ input, output: media, renditions, source })])
+  await run([ffmpeg(), ...encodeArguments({ input, output: media, renditions, source })])
   const frame = poster ?? join(output, "poster.png")
   if (poster === undefined) {
-    await run([tools.FFMPEG, ...posterFrameArguments({ frame, input, source })])
+    await run([ffmpeg(), ...posterFrameArguments({ frame, input, source })])
   }
   await Promise.all(
     POSTER_VARIANTS.map(({ file, width }) =>
@@ -157,7 +163,7 @@ export const encodeRecording = async ({
     ),
   )
   const sprite = join(output, "storyboard.png")
-  await run([tools.FFMPEG, ...storyboardArguments({ input, sprite, storyboard })])
+  await run([ffmpeg(), ...storyboardArguments({ input, sprite, storyboard })])
   await sharp(sprite).webp({ effort: WEBP_EFFORT, quality: IMAGE_QUALITY.STORYBOARD }).toFile(join(media, VIDEO_FILES.STORYBOARD_IMAGE))
   await writeFile(join(media, VIDEO_FILES.STORYBOARD_TRACK), storyboardTrack({ source, storyboard }))
   await Promise.all(captions.map(({ file: path, locale }) => copyCaption({ locale, output: media, path })))

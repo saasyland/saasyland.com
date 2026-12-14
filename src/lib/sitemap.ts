@@ -4,6 +4,7 @@ import { X_DEFAULT_HREFLANG, localeLinks, localizePathname } from "~/src/integra
 import type { PageHead } from "~/src/lib/page-head"
 import { isAllowedByRobots, parseRobotsRules } from "~/src/lib/robots"
 import { ROBOTS } from "~/src/lib/seo"
+import { codeUnitOrder } from "~/src/lib/sort-order"
 
 const SITEMAP_NAMESPACE = "http://www.sitemaps.org/schemas/sitemap/0.9"
 const XHTML_NAMESPACE = "http://www.w3.org/1999/xhtml"
@@ -39,7 +40,7 @@ export const listedPages = <TPage extends Pick<PageHead, "canonical" | "robots">
 const clusterOf = ({ alternates }: SitemapPage): string =>
   alternates
     .map(({ href, hreflang }) => `${hreflang} ${href}`)
-    .toSorted()
+    .toSorted(codeUnitOrder)
     .join("\n")
 
 const hasTrailingSlash = (url: string): boolean => {
@@ -129,7 +130,7 @@ export const localizedSitemapPages = ({
 export const newestModified = (pages: readonly Pick<SitemapPage, "modified">[]): string | undefined =>
   pages
     .map(({ modified }) => modified)
-    .toSorted()
+    .toSorted(codeUnitOrder)
     .at(NEWEST)
 
 const sitemapEntry = ({ location, modified }: SitemapReference): string =>

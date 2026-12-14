@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process"
 import process from "node:process"
 import * as zod from "zod"
 
+import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/executables"
 import { MAIN_BRANCH } from "~/src/lib/release"
 
 import { scriptArguments } from "~/scripts/run-command"
@@ -29,7 +30,7 @@ interface CommitChecks {
   readonly required: readonly string[]
 }
 
-const gh = (path: string): unknown => JSON.parse(execFileSync("gh", ["api", path], { encoding: "utf8" }))
+const gh = (path: string): unknown => JSON.parse(execFileSync(systemExecutable(SYSTEM_EXECUTABLE.GH), ["api", path], { encoding: "utf8" }))
 
 const contextsOf = (rule: unknown): string[] => {
   const statusChecks = statusChecksRuleSchema.safeParse(rule)

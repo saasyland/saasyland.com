@@ -74,11 +74,11 @@ interface Walk {
   readonly references: ReadonlyMap<string, ESTree.Node[]>
 }
 
-const INTRINSIC_ELEMENT = /^[a-z]|-/u
+const LOWERCASE_START = /^[a-z]/u
 const ROOT_ALIAS = "~/"
 const RELATIVE_PREFIX = "."
 const MODULE_SUFFIXES = ["", ".ts", ".tsx", "/index.ts", "/index.tsx"] as const
-const QUERY = /\?.*$/u
+const QUERY = /\?.*/u
 
 const SKIPPED_KEYS: Readonly<Partial<Record<ESTree.Node["type"], readonly string[]>>> = {
   BreakStatement: ["label"],
@@ -155,7 +155,7 @@ export const childNodes = (node: ESTree.Node): [string, ESTree.Node][] =>
     return values.filter((child) => isNode(child)).map((child): [string, ESTree.Node] => [key, child])
   })
 
-export const isIntrinsicElement = (name: string): boolean => INTRINSIC_ELEMENT.test(name)
+export const isIntrinsicElement = (name: string): boolean => LOWERCASE_START.test(name) || name.includes("-")
 
 export const nameOf = (node: ESTree.ModuleExportName): string => (node.type === "Literal" ? node.value : node.name)
 

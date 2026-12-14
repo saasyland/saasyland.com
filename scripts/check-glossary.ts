@@ -11,6 +11,7 @@ import {
   metaFileProblems,
 } from "~/src/lib/glossary-copy"
 import { GLOSSARIES, type Glossary } from "~/src/lib/glossary-terms"
+import { codeUnitOrder } from "~/src/lib/sort-order"
 
 import { FAILURE_EXIT_CODE } from "~/scripts/run-command"
 
@@ -38,7 +39,7 @@ const sources = ({
 const problems = GLOSSARIES.flatMap((glossary) =>
   sources(glossary).flatMap(([files, problemsOf]) =>
     files
-      .toSorted()
+      .toSorted(codeUnitOrder)
       .flatMap((file) =>
         problemsOf(glossary, readFileSync(join(REPOSITORY_DIR, file), "utf8")).map((problem) => formatCopyProblem(glossary, file, problem)),
       ),

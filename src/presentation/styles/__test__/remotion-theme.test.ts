@@ -4,7 +4,7 @@ import { expect, it } from "vite-plus/test"
 import { DARK_TOKENS } from "~/remotion/src/theme"
 
 const DARK_BLOCK_PATTERN = /^\.dark[^{]*\{(?<block>[^}]*)\}/mu
-const TOKEN_PATTERN = /--(?<name>[\w-]+):\s*(?<value>[^;]+);/gu
+const TOKEN_PATTERN = /(?<![\w-])--(?<name>[\w-]+):\s*(?<value>[^;\s][^;]*);/gu
 
 const darkTokens = (): Map<string, string> => {
   const block = DARK_BLOCK_PATTERN.exec(readFileSync("src/presentation/styles/globals.css", "utf8"))?.groups?.["block"] ?? ""

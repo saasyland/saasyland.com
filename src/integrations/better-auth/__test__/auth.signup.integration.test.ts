@@ -21,6 +21,8 @@ import { signUpWithPasswordMutation } from "~/src/modules/account/use-cases/sign
 import { user } from "~/src/modules/user/user.schema"
 import { VERIFICATION_EMAIL_PURPOSE } from "~/src/modules/verification/verification.constants"
 
+import { codeUnitOrder } from "~/src/lib/sort-order"
+
 import { APP_SLUG } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
@@ -257,7 +259,7 @@ describe("repeated sign-up of an existing account", () => {
     }
 
     const shapes = answers.map(({ json, setCookie, status }) => ({
-      keys: Object.keys(signUpResponseSchema.parse(json).user).toSorted(),
+      keys: Object.keys(signUpResponseSchema.parse(json).user).toSorted(codeUnitOrder),
       setCookie,
       status,
       token: signUpResponseSchema.parse(json).token,

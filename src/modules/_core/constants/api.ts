@@ -88,6 +88,7 @@ export const PREVIEW_ALIAS_HOST_PATTERN = `pr-*-${PREVIEW_WORKER}.${APP_WORKERS_
 
 const HOST_WILDCARD = "*"
 const HOST_LABEL_CHARACTERS = "[a-z0-9-]+"
+const ESCAPED_DOT = String.raw`\.`
 
 const ALIAS_HOSTS_BY_MODE: Readonly<Record<string, readonly string[]>> = {
   [ENVIRONMENT.PREVIEW]: [PREVIEW_ALIAS_HOST_PATTERN],
@@ -96,7 +97,7 @@ const ALIAS_HOSTS_BY_MODE: Readonly<Record<string, readonly string[]>> = {
 export const requestHostsForMode = (mode: string): string[] => [...appHostsForMode(mode), ...(ALIAS_HOSTS_BY_MODE[mode] ?? [])]
 
 const hostPattern = (pattern: string): RegExp =>
-  new RegExp(`^${pattern.replaceAll(".", String.raw`\.`).replaceAll(HOST_WILDCARD, HOST_LABEL_CHARACTERS)}$`, "u")
+  new RegExp(`^${pattern.replaceAll(".", ESCAPED_DOT).replaceAll(HOST_WILDCARD, HOST_LABEL_CHARACTERS)}$`, "u")
 
 export const isRequestHost = (mode: string, host: string): boolean =>
   requestHostsForMode(mode).some((pattern) => hostPattern(pattern).test(host.toLowerCase()))

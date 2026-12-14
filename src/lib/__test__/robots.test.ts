@@ -6,7 +6,7 @@ import { NON_PRODUCTION_ROBOTS_TXT, isAllowedByRobots, parseRobotsRules } from "
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
-const ROUTE_ID = /^\s+'(?<id>\/[^']*)': typeof /gmu
+const ROUTE_ID = /^[ \t]+'(?<id>\/[^']*)': typeof /gmu
 const PATHLESS_PREFIX = /^(?<prefix>(?:\/[^/_][^/]*)*\/_[^/]+)/u
 const PATHLESS_SEGMENT_START = "/_"
 

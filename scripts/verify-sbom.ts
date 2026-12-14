@@ -11,7 +11,7 @@ export const SBOM_FORMAT = "CycloneDX"
 
 const NPM_PURL_PREFIX = "pkg:npm/"
 const VERSION_SEPARATOR = "@"
-const QUALIFIERS = /[?#].*$/u
+const QUALIFIERS = /[?#].*/u
 
 const componentSchema = zod.object({ purl: zod.string().startsWith(NPM_PURL_PREFIX), version: zod.string().min(1) })
 const sbomSchema = zod.object({ bomFormat: zod.literal(SBOM_FORMAT), components: zod.array(componentSchema) })

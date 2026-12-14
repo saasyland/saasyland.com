@@ -16,6 +16,7 @@ import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 import { BUILD_FILES_DIRECTORY } from "~/src/data/static-files"
 
 import { ENTRY_PRELOAD_PRIORITY, MODULE_PRELOAD } from "~/src/lib/module-preloads"
+import { codeUnitOrder } from "~/src/lib/sort-order"
 
 import { CLIENT_DIR, SERVER_DIR } from "~/scripts/build-output"
 import { readWorker } from "~/scripts/cloudflare-config"
@@ -154,8 +155,9 @@ const pageSizes = listPrerenderedPages()
 const heavyPages = pageSizes.filter(({ bytes }) => bytes > PAGE_HTML_MAX_KILOBYTES * BYTES_PER_KILOBYTE)
 
 if (heavyPages.length > 0) {
+  const heavyPageList = heavyPages.map(({ bytes, page }) => `${page} (${String(bytes)} bytes)`).join(", ")
   throw new Error(
-    `Prerendered pages with more HTML than PAGE_HTML_MAX_KILOBYTES: ${heavyPages.map(({ bytes, page }) => `${page} (${String(bytes)} bytes)`).join(", ")}; style a repeated element from its container or paginate the list that grows`,
+    `Prerendered pages with more HTML than PAGE_HTML_MAX_KILOBYTES: ${heavyPageList}; style a repeated element from its container or paginate the list that grows`,
   )
 }
 
@@ -360,7 +362,7 @@ const verifySearchIndex = async (searched: ContentRoute, locale: SupportedLocale
   const indexed = results.filter(({ type }) => type === PAGE_RESULT).map(({ content, url }) => `${url} ${content}`)
   const pages = globSync(`**/*.${locale}.mdx`, { cwd: searched.directory }).map((file) => searchedPage(searched, file))
 
-  if (indexed.toSorted().join("\n") !== pages.toSorted().join("\n")) {
+  if (indexed.toSorted(codeUnitOrder).join("\n") !== pages.toSorted(codeUnitOrder).join("\n")) {
     throw new Error(
       `The ${locale} search index does not hold exactly the ${String(pages.length)} pages of ${searched.directory} under their ${locale} titles`,
     )

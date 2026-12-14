@@ -69,6 +69,8 @@ import {
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { LICENSE_POLAR_CATALOGUE } from "~/src/modules/license/__test__/fixtures/license.polar-catalogue"
 
+import { omit } from "~/src/lib/omit"
+
 const CHECKOUT_LIFETIME_MS = 3_600_000
 const CUSTOMER_SESSION_LIFETIME_MS = 3_600_000
 
@@ -528,8 +530,7 @@ const updateLicenseKey = async (request: Request, match: URLPatternResult) => {
     ...(body.data.status === undefined ? {} : { status: body.data.status }),
   }
   licenseKeys.set(licenseKeyId, updated)
-  const { activations: _activations, ...read } = updated
-  return respond(HTTP_STATUS.OK, read satisfies models.LicenseKeyRead)
+  return respond(HTTP_STATUS.OK, omit(updated, ["activations"]) satisfies models.LicenseKeyRead)
 }
 
 const updateExternalCustomer = async (request: Request, match: URLPatternResult) => {
@@ -633,8 +634,7 @@ const rotateLicenseKey = (_request: Request, match: URLPatternResult) => {
   const key = `${licenseKey.key.slice(0, licenseKey.key.indexOf("-") + 1)}${crypto.randomUUID().toUpperCase()}`
   const rotated = { ...licenseKey, display_key: `****-${key.slice(-DISPLAYED_KEY_CHARACTERS)}`, key, modified_at: new Date().toISOString() }
   licenseKeys.set(rotated.id, rotated)
-  const { activations: _activations, ...read } = rotated
-  return respond(HTTP_STATUS.OK, read)
+  return respond(HTTP_STATUS.OK, omit(rotated, ["activations"]))
 }
 
 const readLicenseKey = (_request: Request, match: URLPatternResult): Response => {

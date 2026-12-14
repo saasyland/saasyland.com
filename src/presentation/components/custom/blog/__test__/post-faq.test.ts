@@ -10,6 +10,7 @@ import { CLI_INIT_COMMAND } from "~/src/data/cli"
 import { FEATURE_STATUS, type FeatureStatus } from "~/src/data/navigation.constants"
 
 import { formatPostRichText, formatPostText } from "~/src/lib/post-text"
+import { codeUnitOrder } from "~/src/lib/sort-order"
 
 const BLOG_DIR = "content/blog"
 const POST_EXTENSION = ".mdx"
@@ -101,7 +102,7 @@ describe("blog FAQs", () => {
       const arriving = formatWithStatus({ argument, locale, status: FEATURE_STATUS.ARRIVING, text })
 
       for (const select of statusSelects(text, argument)) {
-        expect(Object.keys(select.options).toSorted(), file).toStrictEqual([FEATURE_STATUS.AVAILABLE, OTHER_OPTION])
+        expect(Object.keys(select.options).toSorted(codeUnitOrder), file).toStrictEqual([FEATURE_STATUS.AVAILABLE, OTHER_OPTION])
       }
       expect(available, file).not.toBe(arriving)
       expect(`${available}${arriving}`, file).not.toMatch(/[{}`]/u)

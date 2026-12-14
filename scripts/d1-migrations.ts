@@ -7,6 +7,8 @@ import { DRIZZLE_PROJECT } from "~/src/integrations/drizzle-orm/drizzle.config"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
+import { PACKAGE_EXECUTABLE, packageExecutable } from "~/src/lib/executables"
+
 import { databaseId, localStateArguments } from "~/scripts/cloudflare-config"
 import { databaseFile } from "~/scripts/local-database"
 import { runCommand, scriptArguments } from "~/scripts/run-command"
@@ -67,6 +69,6 @@ if (import.meta.main) {
   ) {
     console.log("No migrations to apply to the local database.")
   } else {
-    process.exitCode = runCommand("vp", migrationsArguments(command, mode)).status
+    process.exitCode = runCommand(packageExecutable(PACKAGE_EXECUTABLE.VP), migrationsArguments(command, mode)).status
   }
 }

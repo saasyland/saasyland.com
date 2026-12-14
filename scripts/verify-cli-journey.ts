@@ -10,6 +10,7 @@ import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 import { PACKAGE_MANAGER } from "~/src/data/cli"
 
 import { CLI_TEST_LICENSE_KEY_SECRET, verifyCliJourney } from "~/src/lib/cli-journey"
+import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/executables"
 
 import { FAILURE_EXIT_CODE, scriptArguments } from "~/scripts/run-command"
 
@@ -32,7 +33,7 @@ const home = mkdtempSync(join(tmpdir(), "saasyland-cli-journey-"))
 
 try {
   const summary = verifyCliJourney((args) => {
-    const { status, stdout } = spawnSync(PACKAGE_MANAGER.NPM.exec, [NPX_ASSUME_YES, ...args], {
+    const { status, stdout } = spawnSync(systemExecutable(SYSTEM_EXECUTABLE.ENV), [PACKAGE_MANAGER.NPM.exec, NPX_ASSUME_YES, ...args], {
       cwd: home,
       encoding: "utf8",
       env: { ...process.env, [CLI_VARIABLE.LICENSE_KEY]: licenseKey, HOME: home, XDG_CONFIG_HOME: home },

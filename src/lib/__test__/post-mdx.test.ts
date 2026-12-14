@@ -13,8 +13,9 @@ import {
   splitPost,
   writeFrontmatter,
 } from "~/src/lib/post-mdx"
+import { codeUnitOrder } from "~/src/lib/sort-order"
 
-const POSTS = globSync("content/blog/*.mdx").toSorted()
+const POSTS = globSync("content/blog/*.mdx").toSorted(codeUnitOrder)
 
 const FRONTMATTER = 'title: "Shipping notes"\ndate: 2026-12-01\ntags:\n  - release\n'
 

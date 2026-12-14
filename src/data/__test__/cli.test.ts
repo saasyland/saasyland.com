@@ -20,6 +20,7 @@ import {
 } from "~/src/data/cli"
 
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
+import { codeUnitOrder } from "~/src/lib/sort-order"
 
 import stackMessages from "~/messages/en-US/stack.json"
 import root from "~/package.json"
@@ -39,7 +40,7 @@ interface RuledOption {
 const ruled = (options: readonly RuledOption[]): string[] =>
   options.flatMap((option) => [...Object.keys(option.unavailableWhen ?? {}), ...Object.keys(option.visibleWhen ?? {})])
 
-const sorted = (ids: readonly string[]): string[] => ids.toSorted()
+const sorted = (ids: readonly string[]): string[] => ids.toSorted(codeUnitOrder)
 
 const installed = (entry: string): string => `./${posix.join("node_modules", stack.name, entry)}`
 

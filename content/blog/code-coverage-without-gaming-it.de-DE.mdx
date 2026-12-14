@@ -164,7 +164,8 @@ Jedes Coverage-Werkzeug lässt einen Kommentar Code aus dem Bericht nehmen. Vite
 Unser Repository verbietet Kommentare bis auf eine einzelne Zeile, die auf die Stelle verlinkt, an der die Begründung steht, und die Kommentarprüfung meldete schon jedes `oxlint-disable`, `eslint-disable` und jede `@ts-`-Direktive, auch wenn sie mit einem Link endet. Beim Schreiben dieses Beitrags haben wir den naheliegenden Weg darum herum ausprobiert, und er funktionierte: `// v8 ignore next https://vitest.dev/guide/coverage` besteht aus drei Wörtern und einem Link, also bestand er sowohl die Lint-Regel als auch `bun run check:comments`, und Vitest befolgte ihn. In einer Probedatei fiel das `if` danach aus dem Bericht, während ein `??`-Fallback ohne Hinweis weiter unten in derselben Datei weiterhin als nicht abgedeckte Verzweigung gemeldet wurde. Noch kein Agent hatte diesen Weg genutzt. Der Pull-Request, der diesen Beitrag veröffentlicht, schließt ihn: Das Muster, das Direktiven erkennt, findet Coverage-Hinweise jetzt an jeder Stelle eines Kommentars.
 
 ```ts title="scripts/code-style-lint-plugin.ts"
-const DIRECTIVE = /^[\s*]*(?:@ts-(?:expect-error|ignore|nocheck)|(?:eslint|oxlint)-disable)|\b(?:istanbul|[cv]8|node:coverage)\s+ignore\b/u
+const DIRECTIVE =
+  /(?:^[\s*]*(?:@ts-(?:expect-error|ignore|nocheck)|(?:eslint|oxlint)-disable))|\b(?:istanbul|[cv]8|node:coverage)\s+ignore\b/u
 ```
 
 Die Lehre ist dieselbe, die [der erste Beitrag](/blog/ai-coding-agent-guardrails) aus seinen Lint-Proben gezogen hat: Eine Regel, die du nie zu brechen versucht hast, ist eine Hoffnung. Schreib jeden Weg auf, auf dem dein Werkzeug Code aus dem Bericht verschwinden lässt, und probiere jeden davon gegen deine Prüfungen aus.

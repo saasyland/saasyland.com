@@ -11,6 +11,7 @@ import {
   headingEndingProblems,
   unpunctuatedEndingProblems,
 } from "~/src/lib/heading-punctuation"
+import { codeUnitOrder } from "~/src/lib/sort-order"
 
 const STYLESHEET = readFileSync(join(import.meta.dirname, "../../presentation/styles/globals.css"), "utf8")
 
@@ -18,7 +19,7 @@ const HEADING_PROBLEM = "is a heading of a marketing page, so it ends with â€œ.â
 
 describe("SENTENCE_ENDINGS", () => {
   it("names the sentence-final marks of every supported locale", () => {
-    expect(Object.keys(SENTENCE_ENDINGS).toSorted()).toEqual([...I18N.SUPPORTED_LOCALES].toSorted())
+    expect(Object.keys(SENTENCE_ENDINGS).toSorted(codeUnitOrder)).toEqual([...I18N.SUPPORTED_LOCALES].toSorted(codeUnitOrder))
   })
 
   it("names only type styles that the stylesheet defines", () => {

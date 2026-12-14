@@ -4,6 +4,8 @@ import * as zod from "zod"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
+import { PACKAGE_EXECUTABLE, packageExecutable } from "~/src/lib/executables"
+
 import { databaseId, localStateArguments } from "~/scripts/cloudflare-config"
 
 export const D1_ENVIRONMENTS = [ENVIRONMENT.DEVELOPMENT, ENVIRONMENT.TEST, ENVIRONMENT.PREVIEW, ENVIRONMENT.PRODUCTION] as const
@@ -59,7 +61,17 @@ export const rowsOf = ({ columns, rows }: zod.infer<typeof resultSchema>): Recor
 
 const executeBatch = async (environment: D1Environment, statements: readonly string[]): Promise<Record<string, unknown>[][]> => {
   const child = spawn(
-    ["vp", "exec", "cf", "d1", "raw", databaseId(environment), "--batch", batchJson(statements), ...localStateArguments(environment)],
+    [
+      packageExecutable(PACKAGE_EXECUTABLE.VP),
+      "exec",
+      "cf",
+      "d1",
+      "raw",
+      databaseId(environment),
+      "--batch",
+      batchJson(statements),
+      ...localStateArguments(environment),
+    ],
     { stderr: "inherit", stdin: "inherit", stdout: "pipe" },
   )
   const [output, exitCode] = await Promise.all([new Response(child.stdout).text(), child.exited])

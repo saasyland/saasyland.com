@@ -12,6 +12,7 @@ import {
   coverageScope,
   moduleTables,
   seededAccounts,
+  sonarTypeAwareRules,
   testViewports,
   workerTables,
 } from "virtual:repository-tables"
@@ -170,6 +171,7 @@ import { STAR_COUNT_FETCH_TIMEOUT_MS, STAR_COUNT_REFRESH_AFTER_MS } from "~/src/
 import { SECURITY_RESPONSE_WORKING_DAYS, SECURITY_TXT_LANGUAGES } from "~/src/data/security"
 import { SKILL_SOURCES } from "~/src/data/skills"
 import { MISSING_FILE_RECOVERY_RETRIES, MISSING_FILE_RECOVERY_RETRY_DELAY_MS } from "~/src/data/static-files"
+import { SYSTEM_DIRECTORIES } from "~/src/data/system-directories"
 
 import { oauthCallbackPath } from "~/src/lib/auth"
 import { CHECKOUT_OVERLAY_GRACE_MS } from "~/src/lib/checkout-overlay"
@@ -440,6 +442,7 @@ const FACTS = {
   storyboardIntervalSeconds: STORYBOARD_MIN_INTERVAL_SECONDS,
   storyboardMaxTiles: STORYBOARD_MAX_FRAMES,
   supportedLocales: I18N.SUPPORTED_LOCALES,
+  systemDirectories: SYSTEM_DIRECTORIES,
   teamSeatsAccess: TEAM_SEATS_ACCESS,
   testServerFirstPort: String(TEST_SERVER_PORTS.FIRST),
   testServerLastPort: String(TEST_SERVER_PORTS.LAST),
@@ -505,6 +508,7 @@ const TABLES = {
       ] as const,
   ),
   skillSources: Object.entries(SKILL_SOURCES).map(([source, { group, packages }]) => [source, group, packages] as const),
+  sonarTypeAwareRules,
   tierFeatures: LICENSE_TIERS.flatMap((tier) => tierFeatureRows(tier)),
   versionConnectors: I18N.SUPPORTED_LOCALES.map((locale) => [locale, VERSION_CONNECTORS[locale]] as const),
   workerBindings: workerTables.bindings,

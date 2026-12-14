@@ -4,10 +4,11 @@ import { fileURLToPath } from "node:url"
 
 import { SERVER_PORT } from "~/playwright.config"
 import { LOCAL_SERVER } from "~/src/data/local-server"
+import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/executables"
 
 const WORKTREE = realpathSync(fileURLToPath(new URL("..", import.meta.url)))
 
-const lsof = (args: readonly string[]): string => execFileSync("lsof", ["-nP", ...args], { encoding: "utf8" })
+const lsof = (args: readonly string[]): string => execFileSync(systemExecutable(SYSTEM_EXECUTABLE.LSOF), ["-nP", ...args], { encoding: "utf8" })
 
 export const foreignListeners = ({ directory, port }: { readonly directory: string; readonly port: string }): string[] => {
   const processIds = lsof([`-iTCP:${port}`, "-sTCP:LISTEN", "-t"]).trim().split("\n").join(",")

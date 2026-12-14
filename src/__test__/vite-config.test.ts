@@ -5,6 +5,7 @@ import * as zod from "zod"
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
 import { LOCAL_STATE } from "~/src/data/local-server"
+import { SONAR_LINTED_RULES, SONAR_PLUGIN, SONAR_STAND_IN_RULES } from "~/src/data/sonar"
 
 import { shouldPrerender } from "~/src/lib/prerender"
 
@@ -37,6 +38,12 @@ const namesOf = async (option: PluginOption): Promise<string[]> => {
 
   return plugin === false || plugin === null || plugin === undefined ? [] : [plugin.name]
 }
+
+const severitySchema = zod.union([zod.literal("error"), zod.tuple([zod.literal("error")], zod.unknown())])
+
+const lintBlockSchema = zod.object({ jsPlugins: zod.array(zod.string()), rules: zod.record(zod.string(), zod.unknown()) })
+
+const lintSchema = zod.object({ lint: lintBlockSchema })
 
 const VITE_PLUS_PLUGIN_PREFIX = "vite-plus:"
 
@@ -130,5 +137,25 @@ describe("the Vite plugins", () => {
     const [options] = splitOptionsSchema.parse(tanstackStart.mock.lastCall)
     const { splitBehavior } = options.router.codeSplittingOptions
     expect(splitBehavior({ routeId })).toStrictEqual(groupings)
+  })
+})
+
+describe("the Sonar rules", () => {
+  const { lint } = lintSchema.parse(viteConfig({ command: "build", mode: ENVIRONMENT.TEST }))
+
+  it("loads SonarSource's plugin through the adapter that refuses to run when src/data/sonar.ts drifts from its recommended set", () => {
+    expect(lint.jsPlugins).toContain("./scripts/sonar-lint-plugin.ts")
+  })
+
+  it("turns on each recommended Sonar rule that runs without types, and each type-aware one that still checks what it can see", () => {
+    const sonarRules = Object.entries(lint.rules).filter(([rule]) => rule.startsWith(`${SONAR_PLUGIN}/`))
+
+    expect(sonarRules).toStrictEqual(SONAR_LINTED_RULES.map((rule) => [`${SONAR_PLUGIN}/${rule}`, "error"]))
+  })
+
+  it("turns on as an error each oxlint rule that stands in for a type-aware Sonar rule", () => {
+    expect(SONAR_STAND_IN_RULES.filter((rule) => !severitySchema.safeParse(lint.rules[rule]).success)).toStrictEqual([])
+    expect(lint.rules["typescript/require-array-sort-compare"]).toStrictEqual(["error", { ignoreStringArrays: false }])
+    expect(lint.rules["typescript/strict-boolean-expressions"]).toStrictEqual(["error", { allowNumber: false }])
   })
 })

@@ -11,7 +11,7 @@ const EXTENSION_SEPARATOR = "."
 const UNSAFE_CHARACTERS = /[^\w.-]+/gu
 const COMBINING_MARKS = /\p{M}/gu
 const LEADING_SEPARATORS = /^[.-]+/u
-const HYPHENS_BEFORE_DOT = /-+(?=\.)/gu
+const HYPHENS_BEFORE_DOT = /(?<!-)-+(?=\.)/gu
 
 export const UPLOAD_FIELDS = {
   FILE: "file",

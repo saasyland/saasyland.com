@@ -1,9 +1,10 @@
 import { existsSync, mkdirSync, renameSync, rmSync, symlinkSync } from "node:fs"
-import { dirname, join } from "node:path"
+import { delimiter, dirname, join } from "node:path"
 import process from "node:process"
 
 import { SKILL_SOURCES, TANSTACK_ROUTER } from "../src/data/skills.ts"
-import { readDependencies } from "./dependencies.ts"
+import { SYSTEM_DIRECTORIES } from "../src/data/system-directories.ts"
+import { readRepositoryDependencies } from "./dependencies.ts"
 import { FAILURE_EXIT_CODE, runCommand } from "./run-command.ts"
 import { type LockedSkill, type SkillsLock, readSkillsLock, skillPackageVersions, writeRecordedVersions } from "./skills-lock.ts"
 
@@ -18,7 +19,7 @@ const SUCCESS_EXIT_CODE = 0
 const LEGACY_AGENT_DIRECTORY = "agent"
 const STAGING_DIRECTORY = ".staging"
 const GROUP_SEPARATOR = "/"
-const FIXED_PATH = "/usr/bin:/bin:/usr/sbin:/sbin"
+const FIXED_PATH = SYSTEM_DIRECTORIES.join(delimiter)
 const TANSTACK_START_GROUP = "tanstack/start"
 const TANSTACK_START_SKILL_PATH = /^packages\/(?:react-start|start-[^/]+)\//u
 
@@ -144,7 +145,7 @@ export const syncSkills = ({ root, run, update }: { root: string; run: RunSkills
   const result = arrangeSkills(root, readSkillsLock(root))
 
   if (update) {
-    writeRecordedVersions(root, skillPackageVersions(readDependencies(root)))
+    writeRecordedVersions(root, skillPackageVersions(readRepositoryDependencies(root)))
   }
 
   return result

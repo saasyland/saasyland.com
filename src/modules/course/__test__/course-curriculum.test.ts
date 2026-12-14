@@ -10,6 +10,7 @@ import { courseZodSchemas } from "~/src/modules/course/course.zod"
 import { LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
 
 import { buildTitle } from "~/src/lib/seo"
+import { codeUnitOrder } from "~/src/lib/sort-order"
 
 const CURRICULUM = readFileSync("content/courses/saasy-land-courses.json", "utf8")
 
@@ -59,7 +60,7 @@ describe("the curriculum file", () => {
 
   it("has every title, summary, outcome and prerequisite in every locale", () => {
     for (const text of texts) {
-      expect(Object.keys(text).toSorted()).toStrictEqual(I18N.SUPPORTED_LOCALES.toSorted())
+      expect(Object.keys(text).toSorted(codeUnitOrder)).toStrictEqual(I18N.SUPPORTED_LOCALES.toSorted(codeUnitOrder))
     }
     for (const course of parsed.courses) {
       for (const list of [course.outcomes, course.prerequisites]) {

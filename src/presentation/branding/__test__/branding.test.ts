@@ -6,7 +6,7 @@ import { APP_DOMAIN, APP_GITHUB_URL, APP_URL, CONTACT_EMAIL } from "~/src/presen
 const FILES_WITH_CONTACT = ["CODE_OF_CONDUCT.md", "SECURITY.md", "SUPPORT.md", ".github/ISSUE_TEMPLATE/config.yml"]
 const FILES_WITH_REPOSITORY_LINKS = ["CONTRIBUTING.md", "SECURITY.md", "SUPPORT.md", ".github/ISSUE_TEMPLATE/config.yml"]
 
-const EMAIL_ADDRESS = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/gu
+const EMAIL_ADDRESS = /(?<![\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)+/gu
 const GITHUB_URL = /https:\/\/github\.com\/[^\s)]+/gu
 
 const matches = (file: string, pattern: RegExp): string[] => Array.from(readFileSync(file, "utf8").matchAll(pattern), ([match]) => match)

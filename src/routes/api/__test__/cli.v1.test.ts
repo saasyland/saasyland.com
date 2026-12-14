@@ -9,6 +9,8 @@ import { Route as ActivationRoute } from "~/src/routes/api/cli.v1.activations.$a
 import { Route as BundlesRoute } from "~/src/routes/api/cli.v1.activations.$activationId.bundles"
 import { Route as LicenseRoute } from "~/src/routes/api/cli.v1.license"
 
+import { codeUnitOrder } from "~/src/lib/sort-order"
+
 import { getRouter } from "~/src/router"
 import { ROUTES } from "~/src/routes"
 
@@ -51,7 +53,7 @@ it("serves exactly the endpoints that LICENSE_API_ENDPOINTS lists for the docs",
 })
 
 it("serves every endpoint of the contract", () => {
-  expect([...LICENSE_API_ENDPOINTS].toSorted()).toStrictEqual(Object.keys(API_ENDPOINT).toSorted())
+  expect([...LICENSE_API_ENDPOINTS].toSorted(codeUnitOrder)).toStrictEqual(Object.keys(API_ENDPOINT).toSorted(codeUnitOrder))
 })
 
 it("answers each contract method with its licence API handler and no other method", () => {

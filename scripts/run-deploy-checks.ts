@@ -23,7 +23,7 @@ if (import.meta.main) {
   const { scripts } = packageSchema.parse(JSON.parse(readFileSync("package.json", "utf8")))
 
   for (const check of deployChecks(scripts, environment)) {
-    const { status } = runCommand("bun", ["run", check])
+    const { status } = runCommand(process.execPath, ["run", check])
 
     if (status !== 0) {
       process.exit(status)

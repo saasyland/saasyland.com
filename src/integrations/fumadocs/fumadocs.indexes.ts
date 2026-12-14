@@ -21,6 +21,7 @@ import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.con
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
 import { type PageLocation, pageDates } from "~/src/lib/page-dates"
+import { codeUnitOrder } from "~/src/lib/sort-order"
 
 import { ROUTES } from "~/src/routes"
 
@@ -59,7 +60,7 @@ type BlogPageData = Content & zod.infer<typeof blogSchema>
 const readContent = ({ directory, pattern, root }: { directory: string; pattern: string; root: string }): Promise<ContentFile[]> =>
   Promise.all(
     globSync(pattern, { cwd: join(root, directory) })
-      .toSorted()
+      .toSorted(codeUnitOrder)
       .map(async (path) => ({ path, source: await readFile(join(root, directory, path), "utf8") })),
   )
 

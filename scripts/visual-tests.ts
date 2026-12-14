@@ -3,6 +3,8 @@ import process from "node:process"
 import { setTimeout as sleep } from "node:timers/promises"
 import * as zod from "zod"
 
+import { PACKAGE_EXECUTABLE, SYSTEM_EXECUTABLE, packageExecutable, systemExecutable } from "~/src/lib/executables"
+
 import { VISUAL_BROWSER_VARIABLE, VISUAL_PROJECT } from "~/e2e/data/visual"
 import { SERVER_URL } from "~/playwright.config"
 import { PLAYWRIGHT_DISTRIBUTION, PLAYWRIGHT_IMAGE, playwrightImage } from "~/scripts/playwright-image"
@@ -23,7 +25,7 @@ const packageSchema = zod.object({ version: zod.string().regex(/^\d+\.\d+\.\d+$/
 const addressSchema = zod.string().regex(/^127\.0\.0\.1:\d+$/u)
 
 const docker = (args: readonly string[]): string => {
-  const { status, stdout } = runCommand("docker", args, { capture: true })
+  const { status, stdout } = runCommand(systemExecutable(SYSTEM_EXECUTABLE.DOCKER), args, { capture: true })
   if (status !== 0) {
     throw new Error(`docker ${args.join(" ")} exited with ${String(status)}`)
   }
@@ -33,7 +35,9 @@ const docker = (args: readonly string[]): string => {
 
 const startBrowser = (version: string): string => {
   const image = playwrightImage(version, PLAYWRIGHT_DISTRIBUTION.VISUAL)
-  if (runCommand("docker", ["pull", "--quiet", "--platform", PLAYWRIGHT_IMAGE.PLATFORM, image]).status !== 0) {
+  if (
+    runCommand(systemExecutable(SYSTEM_EXECUTABLE.DOCKER), ["pull", "--quiet", "--platform", PLAYWRIGHT_IMAGE.PLATFORM, image]).status !== 0
+  ) {
     throw new Error(`docker could not pull ${image}; start Docker and try again`)
   }
 
@@ -95,7 +99,9 @@ const runVisualTests = async (): Promise<number> => {
     const address = addressSchema.parse(docker(["port", container, `${String(VISUAL_BROWSER.PORT)}/tcp`]).split("\n")[0])
     const env = { ...process.env, [VISUAL_BROWSER_VARIABLE]: `ws://${address}/` }
 
-    return runCommand("bunx", ["playwright", "test", `--project=${VISUAL_PROJECT}`, ...scriptArguments()], { env }).status
+    return runCommand(packageExecutable(PACKAGE_EXECUTABLE.PLAYWRIGHT), ["test", `--project=${VISUAL_PROJECT}`, ...scriptArguments()], {
+      env,
+    }).status
   } finally {
     docker(["stop", container])
   }

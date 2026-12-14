@@ -23,7 +23,8 @@ Cuando los paquetes ya están en su sitio, el script de ciclo de vida `prepare`:
 
 1. Ejecuta `vp config --no-agent`, que instala el despachador de hooks de Git para `.vite-hooks/` (las comprobaciones de pre-commit, el hook del mensaje de commit y el hook `post-checkout`, que instala el despachador en los worktrees nuevos).
 2. Ejecuta `scripts/verify-git-hooks.ts`, que hace fallar la instalación si Git no va a ejecutar ese despachador y muestra el comando que lo repara.
-3. Ejecuta `bun run generate:cn`, que genera las tablas de fusión de clases en `.source/cn-tables.ts`.
+3. Ejecuta `bun run tools:install`, que instala `tools/sonar`, el paquete con las reglas de lint de SonarSource, a partir de su propio `bun.lock` ([Lint y formato](/docs/tooling/lint-format#sonarsource-rules)).
+4. Ejecuta `bun run generate:cn`, que genera las tablas de fusión de clases en `.source/cn-tables.ts`.
 
 Cada worktree de Git es una copia de trabajo propia, con su propio `node_modules` y su propio despachador, así que ejecuta la instalación también en cada worktree nuevo; [Git y pull requests](/docs/conventions/git-workflow#hooks-in-every-worktree) explica por qué.
 
@@ -38,7 +39,7 @@ El primer comando muestra `.vite-hooks/_`. El segundo indica que el despachador 
 
 ## Sin scripts de ciclo de vida
 
-Si instalas con `--ignore-scripts`, como hace la CI, ejecuta después `bun run typegen`. Ejecuta `cf workers types --mode development`, que genera los tipos del Worker en `.cloudflare/types/index.d.ts` a partir de `cloudflare.config.ts`, y luego `generate:cn`. No instala los hooks de Git, así que en tu propio equipo usa la instalación normal: sin el despachador, Git hace commits sin ejecutar las comprobaciones del hook `pre-commit`.
+Si instalas con `--ignore-scripts`, como hace la CI, ejecuta después `bun run typegen`. Ejecuta `cf workers types --mode development`, que genera los tipos del Worker en `.cloudflare/types/index.d.ts` a partir de `cloudflare.config.ts`, y luego `generate:cn`. `bun run check` instala `tools/sonar` por su cuenta antes del lint. `bun run typegen` no instala los hooks de Git, así que en tu propio equipo usa la instalación normal: sin el despachador, Git hace commits sin ejecutar las comprobaciones del hook `pre-commit`.
 
 ## Extras opcionales
 

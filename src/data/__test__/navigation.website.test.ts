@@ -15,6 +15,7 @@ import { ADMIN_NAVIGATION_GROUP, FOOTER_COLUMN, MARKETING_SECTION_IDS } from "~/
 
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 import { ROUTE_PATHS } from "~/src/lib/route-paths"
+import { codeUnitOrder } from "~/src/lib/sort-order"
 
 import { COMMAND_SEARCHES } from "~/src/presentation/components/custom/admin/admin-command-palette"
 import { USER_TABS } from "~/src/presentation/components/custom/admin/admin-users-pending"
@@ -103,11 +104,13 @@ describe("the website's navigation", () => {
   })
 
   it("labels exactly the admin groups in the admin sidebar", () => {
-    expect(Object.keys(sidebarMessages.groups).toSorted()).toStrictEqual(ADMIN_NAVIGATION.map(({ key }) => key).toSorted())
+    expect(Object.keys(sidebarMessages.groups).toSorted(codeUnitOrder)).toStrictEqual(
+      ADMIN_NAVIGATION.map(({ key }) => key).toSorted(codeUnitOrder),
+    )
   })
 
   it("labels exactly the menu entries, user tabs and command palette searches, and gives breadcrumbs only to pages below a section", () => {
-    expect(LABELS.toSorted()).toStrictEqual([...new Set(ENTRY_LABELS)].toSorted())
+    expect(LABELS.toSorted(codeUnitOrder)).toStrictEqual([...new Set(ENTRY_LABELS)].toSorted(codeUnitOrder))
     expect(
       ADMIN_ITEMS.flatMap(({ breadcrumbs = {}, to }) => Object.keys(breadcrumbs).map((action) => `${to}/${action}`)).filter(
         (path) => !PATHS.has(path),

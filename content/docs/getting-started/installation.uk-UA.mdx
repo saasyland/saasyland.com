@@ -23,7 +23,8 @@ bun install --frozen-lockfile
 
 1. Запускає `vp config --no-agent`, що встановлює диспетчер Git-хуків для `.vite-hooks/` (перевірки pre-commit, хук повідомлення коміту і хук `post-checkout`, який встановлює диспетчер у нових робочих деревах).
 2. Запускає `scripts/verify-git-hooks.ts`, що перериває встановлення з помилкою, якщо Git не запускатиме цей диспетчер, і виводить команду, яка це виправляє.
-3. Запускає `bun run generate:cn`, що будує таблиці злиття класів у `.source/cn-tables.ts`.
+3. Запускає `bun run tools:install`, що встановлює `tools/sonar`, пакет із правилами лінтера SonarSource, за його власним `bun.lock` ([Лінтинг і форматування](/docs/tooling/lint-format#sonarsource-rules)).
+4. Запускає `bun run generate:cn`, що будує таблиці злиття класів у `.source/cn-tables.ts`.
 
 Кожне робоче дерево Git є окремою робочою копією з власними `node_modules` і диспетчером, тож запускайте встановлення і в кожному новому робочому дереві; [Git і pull request](/docs/conventions/git-workflow#hooks-in-every-worktree) пояснює чому.
 
@@ -38,7 +39,7 @@ bunx vp hooks status
 
 ## Без скриптів життєвого циклу
 
-Якщо ви встановлюєте з `--ignore-scripts`, як це робить CI, після цього запустіть `bun run typegen`. Він запускає `cf workers types --mode development`, що генерує типи Worker у `.cloudflare/types/index.d.ts` з `cloudflare.config.ts`, а потім `generate:cn`. Git-хуків він не встановлює, тож на власному комп'ютері користуйтеся звичайним встановленням: без диспетчера Git робить коміти, не запускаючи перевірок хука `pre-commit`.
+Якщо ви встановлюєте з `--ignore-scripts`, як це робить CI, після цього запустіть `bun run typegen`. Він запускає `cf workers types --mode development`, що генерує типи Worker у `.cloudflare/types/index.d.ts` з `cloudflare.config.ts`, а потім `generate:cn`. `bun run check` сам встановлює `tools/sonar` перед лінтингом. Git-хуків `bun run typegen` не встановлює, тож на власному комп'ютері користуйтеся звичайним встановленням: без диспетчера Git робить коміти, не запускаючи перевірок хука `pre-commit`.
 
 ## Додатково
 

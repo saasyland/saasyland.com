@@ -4,7 +4,7 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 const HEAD_END = "</head>"
 const TAG = /<(?<tag>link|meta)\b(?<attributes>[^>]*)>/giu
-const ATTRIBUTE = /(?<name>[\w:-]+)="(?<value>[^"]*)"/gu
+const ATTRIBUTE = /(?<![\w:-])(?<name>[\w:-]+)="(?<value>[^"]*)"/gu
 const DOCUMENT_LANGUAGE = /<html\b[^>]*\blang="(?<lang>[^"]+)"/u
 const DOCUMENT_TITLE = /<title>(?<documentTitle>[^<]*)<\/title>/u
 

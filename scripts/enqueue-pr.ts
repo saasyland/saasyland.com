@@ -2,13 +2,15 @@ import { execFileSync } from "node:child_process"
 import process from "node:process"
 import * as zod from "zod"
 
+import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/executables"
+
 import { decoratedSubject, subjectProblems } from "~/scripts/commit-msg"
 import { FAILURE_EXIT_CODE, scriptArguments } from "~/scripts/run-command"
 
 const argumentsSchema = zod.tuple([zod.string().regex(/^[1-9]\d*$/u)])
 const pullRequestSchema = zod.object({ title: zod.string() })
 
-const gh = (args: readonly string[]): string => execFileSync("gh", args, { encoding: "utf8" }).trim()
+const gh = (args: readonly string[]): string => execFileSync(systemExecutable(SYSTEM_EXECUTABLE.GH), args, { encoding: "utf8" }).trim()
 
 export const squashTitle = (title: string): string => decoratedSubject(title.trim())
 

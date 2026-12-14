@@ -14,7 +14,7 @@ const DEMO_NAME = /demo|dummy|fake|lorem|mock|sample/iu
 
 const PLACEHOLDER_CONSTANT = /^[\dA-Z_]*PLACEHOLDER[\dA-Z_]*$/u
 
-const EMAIL_ADDRESS = /[^\s@]+@[^\s@]+\.[a-z]{2,}/iu
+const EMAIL_ADDRESS = /(?<![^\s@])[^\s@]+@[^\s@]+\.[a-z]{2,}/iu
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}/u
 

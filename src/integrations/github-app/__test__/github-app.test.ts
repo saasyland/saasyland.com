@@ -13,6 +13,7 @@ import { GITHUB_JWT, GITHUB_MAIN_BRANCH, GITHUB_TOKEN_CACHE_KEY } from "~/src/in
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
 const PEM_LINE_LENGTH = 64
+const PEM_LINE = new RegExp(`.{1,${String(PEM_LINE_LENGTH)}}`, "gu")
 
 const credentials = (): GitHubAppCredentials => {
   const parsed = githubAppCredentials()
@@ -39,7 +40,7 @@ afterEach(() => {
 describe("githubAppCredentials", () => {
   it("reads the app ID, the installation ID and a PKCS #8 key with or without its PEM armour", () => {
     const key = String(Reflect.get(env, "GITHUB_APP_PRIVATE_KEY"))
-    const pem = `-----BEGIN PRIVATE KEY-----\n${key.match(new RegExp(`.{1,${String(PEM_LINE_LENGTH)}}`, "gu"))?.join("\n") ?? ""}\n-----END PRIVATE KEY-----\n`
+    const pem = `-----BEGIN PRIVATE KEY-----\n${key.match(PEM_LINE)?.join("\n") ?? ""}\n-----END PRIVATE KEY-----\n`
     Reflect.set(env, "GITHUB_APP_PRIVATE_KEY", pem)
 
     expect(githubAppCredentials()).toStrictEqual({

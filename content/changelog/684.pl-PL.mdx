@@ -1,0 +1,3 @@
+- Dodano: `vp lint`, a z nim `bun run check` i hook pre-commit, uruchamia zalecane reguły SonarSource z `eslint-plugin-sonarjs`, które `bun run tools:install` instaluje w `tools/sonar`; `src/data/sonar.ts` je wymienia i podaje, co zastępuje każdą regułę wymagającą informacji o typach. Zobacz [Lint i formatowanie](/docs/tooling/lint-format#sonarsource-rules).
+- Zmieniono: skrypty, testy i build uruchamiają każdy program po jego ścieżce bezwzględnej zamiast szukać go w `PATH`. Zobacz [Skrypty w package.json](/docs/tooling/scripts#how-scripts-start-programs).
+- Naprawiono: wyrażenia regularne w kontrolach treści, glosariusza, README i fontów, kod robots i mapy witryny oraz obsługa adresów nie nawracają już superliniowo przy długich danych wejściowych.

@@ -53,7 +53,7 @@ vi.mock(import("~/src/presentation/components/custom/video-player"), async () =>
   const fixtures = await import("~/src/routes/__test__/fixtures/course-pages")
   return {
     VideoPlayer: (props: PlayerProps) => {
-      fixtures.player.set("props", props)
+      fixtures.renderPlayer(props)
       return <div data-start={props.startAt} data-testid="video-player" />
     },
   }
@@ -67,7 +67,7 @@ vi.mock(import("~/src/modules/course/use-cases/get-course"), async (importOrigin
     courseQuery: (input: Course["getCourse"]) => ({
       ...actual.courseQuery(input),
       queryFn: () => {
-        const current = fixtures.coursePages.get("current")
+        const current = fixtures.currentCoursePage()
         return current === undefined ? Promise.reject(new Error("No course page")) : Promise.resolve(current)
       },
     }),
@@ -82,7 +82,7 @@ vi.mock(import("~/src/modules/lesson/use-cases/get-lesson"), async (importOrigin
     lessonQuery: (input: Lesson["getLesson"]) => ({
       ...actual.lessonQuery(input),
       queryFn: () => {
-        const source = fixtures.coursePages.get("current")
+        const source = fixtures.currentCoursePage()
         if (source === undefined) {
           return Promise.reject(new Error("No course page"))
         }

@@ -7,6 +7,8 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { LANDING_VIDEO_DIRECTORY, LANDING_VIDEO_POSTER_WIDTHS, LANDING_VIDEO_SIZES, type LandingVideoId } from "~/src/data/landing-videos"
 
+import { codeUnitOrder } from "~/src/lib/sort-order"
+
 const RESPONSIVE_POSTER_PATTERN = /-(?<width>\d+)\.(?:avif|webp)$/u
 const PLAYED_ON_REQUEST: LandingVideoId = "course-tour"
 const LOOP_FORMATS = ["webm", "webp"]
@@ -40,7 +42,7 @@ it("ships every video with its posters in every locale, and no other file", () =
     filesOf(id).map((file) => posix.join(LANDING_VIDEO_DIRECTORY, locale, file)),
   )
 
-  expect(globSync(`${LANDING_VIDEO_DIRECTORY}/**/*.*`).toSorted()).toStrictEqual(expected.toSorted())
+  expect(globSync(`${LANDING_VIDEO_DIRECTORY}/**/*.*`).toSorted(codeUnitOrder)).toStrictEqual(expected.toSorted(codeUnitOrder))
 })
 
 it.each(LOCALIZED_VIDEOS)("keeps the $locale $id poster at the size of its composition", async ({ id, locale }) => {

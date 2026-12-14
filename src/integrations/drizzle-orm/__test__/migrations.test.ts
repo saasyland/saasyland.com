@@ -11,6 +11,8 @@ import { LESSON_ATTACHMENT_KIND } from "~/src/modules/lesson-attachment/lesson-a
 import { LICENSE_STATUS, LICENSE_TIER } from "~/src/modules/license/license.constants"
 import { WITHDRAWAL_CHANNEL, WITHDRAWAL_ELIGIBILITY } from "~/src/modules/withdrawal/withdrawal.constants"
 
+import { codeUnitOrder } from "~/src/lib/sort-order"
+
 import { APP_NAME, CONTACT_EMAIL } from "~/src/presentation/branding"
 
 const MIGRATIONS = resolve("src/integrations/drizzle-orm/migrations")
@@ -51,7 +53,7 @@ const databaseBefore = (migration: string): DatabaseSync => {
   const database = new DatabaseSync(":memory:")
   for (const file of readdirSync(MIGRATIONS)
     .filter((name) => name.endsWith(".sql") && name < migration)
-    .toSorted()) {
+    .toSorted(codeUnitOrder)) {
     database.exec(migrationSql(file))
   }
   return database

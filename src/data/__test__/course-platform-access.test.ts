@@ -19,6 +19,7 @@ import { COURSE_PLATFORM_VALUES } from "~/src/data/marketing"
 import { FEATURE_STATUS, type FeatureStatus } from "~/src/data/navigation.constants"
 
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
+import { codeUnitOrder } from "~/src/lib/sort-order"
 
 const MESSAGES_DIRECTORY = join(import.meta.dirname, "../../../messages")
 const ACCESS_ARGUMENTS = ["angularprojectsAccess", "reactprojectsAccess"]
@@ -81,7 +82,7 @@ describe("course platform access in the copy", () => {
       expect(
         accessMessages(locale)
           .map(({ id }) => id)
-          .toSorted(),
+          .toSorted(codeUnitOrder),
         locale,
       ).toStrictEqual(ACCESS_MESSAGES)
     }
@@ -92,9 +93,12 @@ describe("course platform access in the copy", () => {
       for (const message of accessMessages(locale)) {
         const selects = accessSelects(message.nodes)
 
-        expect(selects.map(({ value }) => value).toSorted(), `${locale} ${message.id}`).toStrictEqual(ACCESS_ARGUMENTS)
+        expect(selects.map(({ value }) => value).toSorted(codeUnitOrder), `${locale} ${message.id}`).toStrictEqual(ACCESS_ARGUMENTS)
         for (const select of selects) {
-          expect(Object.keys(select.options).toSorted(), `${locale} ${message.id}`).toStrictEqual([FEATURE_STATUS.AVAILABLE, OTHER_OPTION])
+          expect(Object.keys(select.options).toSorted(codeUnitOrder), `${locale} ${message.id}`).toStrictEqual([
+            FEATURE_STATUS.AVAILABLE,
+            OTHER_OPTION,
+          ])
         }
       }
     }

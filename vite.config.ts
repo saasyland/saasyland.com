@@ -2,6 +2,7 @@ import { resolve } from "node:path"
 import { type PluginOption, type UserConfig, defineConfig, lazyPlugins, loadEnv } from "vite-plus"
 
 import { LOCAL_SERVER, LOCAL_STATE } from "./src/data/local-server.ts"
+import { SONAR_LINTED_RULES, SONAR_PLUGIN, SONAR_STAND_IN_RULES } from "./src/data/sonar.ts"
 import { BUILD_FILES_DIRECTORY } from "./src/data/static-files.ts"
 import { fumadocsVitePlugins } from "./src/integrations/fumadocs/fumadocs.vite.ts"
 import { polarVitePlugins } from "./src/integrations/polar/polar.vite.ts"
@@ -133,6 +134,13 @@ const vitePlugins = async ({ mode, vitest }: { mode: string; vitest: boolean }):
 
   return plugins.flat()
 }
+
+const SONAR_SEVERITY = "error"
+
+const sonarRules = Object.fromEntries([
+  ...SONAR_STAND_IN_RULES.map((rule): [string, string] => [rule, SONAR_SEVERITY]),
+  ...SONAR_LINTED_RULES.map((rule): [string, string] => [`${SONAR_PLUGIN}/${rule}`, SONAR_SEVERITY]),
+])
 
 const ignorePatterns = [
   "**/*.d.ts",
@@ -298,6 +306,7 @@ const tooling = {
       "./scripts/hydration-lint-plugin.ts",
       "./scripts/performance-lint-plugin.ts",
       "./scripts/radius-lint-plugin.ts",
+      "./scripts/sonar-lint-plugin.ts",
       "./scripts/type-lint-plugin.ts",
     ],
     options: {
@@ -359,6 +368,7 @@ const tooling = {
       },
     ],
     rules: {
+      ...sonarRules,
       "capitalized-comments": "off",
       "code-style/no-comments": "error",
       "code-style/no-multiline-ternary": "error",
@@ -390,6 +400,8 @@ const tooling = {
         },
       ],
       "typescript/prefer-readonly-parameter-types": "off",
+      "typescript/require-array-sort-compare": ["error", { ignoreStringArrays: false }],
+      "typescript/strict-boolean-expressions": ["error", { allowNumber: false }],
       "unicorn/no-useless-undefined": ["error", { checkArguments: false }],
     },
   },

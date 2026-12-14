@@ -13,6 +13,7 @@ import { VISUAL_LOCALES, VISUAL_MAX_DIFF_PIXEL_RATIO, VISUAL_VIEWPORTS } from ".
 import playwrightConfig, { CI_RETRIES, CI_WORKERS, DEV_RETRIES, LOCAL_WORKERS } from "../playwright.config.ts"
 import { GERMAN_NAMES, GERMAN_PHRASES, GERMAN_TERMS } from "../src/data/german-glossary.ts"
 import { POLISH_NAMES, POLISH_PHRASES, POLISH_TERMS } from "../src/data/polish-glossary.ts"
+import { SONAR_COVERAGE, SONAR_LINTED_RULES, SONAR_PLUGIN, SONAR_TYPE_AWARE_RULES, type SonarCoverage } from "../src/data/sonar.ts"
 import { BUILD_FILES_PATH_PREFIX } from "../src/data/static-files.ts"
 import { MILLISECONDS_PER_SECOND, SECONDS_PER_DAY } from "../src/lib/duration.ts"
 import { toScriptJson } from "../src/lib/script-json.ts"
@@ -72,7 +73,7 @@ const BASE_RADIUS = /--radius:\s*(?<rem>[\d.]+)rem;/u
 const RADIUS_STEP = /--radius-(?<step>sm|md|lg):\s*(?:calc\(var\(--radius\) \* (?<factor>[\d.]+)\)|var\(--radius\));/gu
 const TABLE_DECLARATION = /sqliteTable\(\s*"(?<table>\w+)"/gu
 const AUTHORIZED_CALL = /\bauthorized\((?:\{[^)]*\})?\)/u
-const PERMISSION_ENTRY = /(?<resource>\w+): \[(?<actions>[^\]]*)\]/gu
+const PERMISSION_ENTRY = /(?<!\w)(?<resource>\w+): \[(?<actions>[^\]]*)\]/gu
 const QUOTED_ACTION = /"(?<action>[\w-]+)"/gu
 const SMALL_TEXT = /--text-(?<token>body-sm|spec|label):\s*(?<rem>[\d.]+)rem;/gu
 
@@ -246,6 +247,27 @@ export const collectSeededAccounts = () => [
 
 export type SeededAccounts = ReturnType<typeof collectSeededAccounts>
 
+const coveredBy = (rule: string, coverage: SonarCoverage): readonly string[] => {
+  if (coverage.by === SONAR_COVERAGE.NATIVE) {
+    return coverage.rules
+  }
+  if (coverage.by === SONAR_COVERAGE.TYPE_CHECK) {
+    return coverage.codes
+  }
+
+  return coverage.by === SONAR_COVERAGE.SONAR ? [`${SONAR_PLUGIN}/${rule}`] : []
+}
+
+export const collectSonarTypeAwareRules = () =>
+  Object.entries(SONAR_TYPE_AWARE_RULES).map(
+    ([rule, coverage]: [string, SonarCoverage]) => [`${SONAR_PLUGIN}/${rule}`, coveredBy(rule, coverage)] as const,
+  )
+
+export type SonarTypeAwareRules = ReturnType<typeof collectSonarTypeAwareRules>
+
+const sonarRulesCoveredBy = (by: SonarCoverage["by"]): number =>
+  Object.values(SONAR_TYPE_AWARE_RULES).filter((coverage: SonarCoverage) => coverage.by === by).length
+
 const flowsWith = (status: Flow["status"]): number => FLOWS.filter((flow) => flow.status === status).length
 
 const FLOW_FEATURES = Object.values(FLOW_FEATURE)
@@ -417,6 +439,9 @@ export const collectRepositoryFacts = (config: unknown) => {
     radiusMdPixels: radius.md,
     radiusSmPixels: radius.sm,
     reactMajor: majorVersionOf("react"),
+    sonarLintedRules: SONAR_LINTED_RULES.length,
+    sonarTypeAwareRules: Object.keys(SONAR_TYPE_AWARE_RULES).length,
+    sonarUncoveredRules: sonarRulesCoveredBy(SONAR_COVERAGE.NONE),
     tabWidth: fmt.tabWidth,
     tanstackTableMajor: majorVersionOf("@tanstack/react-table"),
     testFiles: countFiles("src/**/*.{test,spec}.{ts,tsx}"),
@@ -504,6 +529,7 @@ export const repositoryFacts = (): Plugin => {
           `export const cliApiTables = ${JSON.stringify(collectCliApiTables())}`,
           `export const workerTables = ${JSON.stringify(collectWorkerTables())}`,
           `export const seededAccounts = ${JSON.stringify(collectSeededAccounts())}`,
+          `export const sonarTypeAwareRules = ${JSON.stringify(collectSonarTypeAwareRules())}`,
           `export const coverageScope = ${JSON.stringify(collectCoverageScope(config))}`,
           `export const moduleTables = ${JSON.stringify(collectModuleTables())}`,
           `export const testViewports = ${JSON.stringify(collectTestViewports())}`,

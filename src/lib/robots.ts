@@ -1,12 +1,14 @@
 import * as zod from "zod"
 
+import { firstDifference } from "~/src/lib/sort-order"
+
 const ANY_AGENT = "*"
 const END_ANCHOR = "$"
 const WILDCARD = "*"
 const LAST_GROUP_INDEX = -1
 
 const LINE_BREAK = /\r?\n/u
-const COMMENT = /#.*$/u
+const COMMENT = /#.*/u
 const DIRECTIVE = /^\s*(?<field>allow|disallow|user-agent)\s*:\s*(?<value>\S*)/iu
 const REGEXP_SYNTAX = /[$()*+.?[\\\]^{|}]/gu
 
@@ -74,7 +76,7 @@ const toPattern = (path: string): RegExp => {
 }
 
 const byPrecedence = (first: RobotsRule, second: RobotsRule): number =>
-  second.path.length - first.path.length || Number(second.allow) - Number(first.allow)
+  firstDifference(second.path.length - first.path.length, Number(second.allow) - Number(first.allow))
 
 export const isAllowedByRobots = (rules: readonly RobotsRule[], pathname: string): boolean =>
   rules

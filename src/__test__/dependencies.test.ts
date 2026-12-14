@@ -12,7 +12,9 @@ import {
   type Dependency,
   NPM_REGISTRY,
   PACKAGE_JSON,
+  TOOL_PACKAGES,
   VITE_PLUS,
+  bunfigOption,
   isNewer,
   isRange,
   isUpdatedByCommand,
@@ -20,7 +22,9 @@ import {
   outdatedDependencies,
   readDependencies,
   readMinimumReleaseAge,
+  readRepositoryDependencies,
   readScriptTools,
+  readToolPackages,
   settledVersion,
 } from "~/scripts/dependencies"
 
@@ -89,6 +93,27 @@ describe("readDependencies", () => {
     const root = createContentDirectory({ [BUN_LOCK]: "{ packages: [", [PACKAGE_JSON]: "{}" })
 
     expect(() => readDependencies(root)).toThrow(`${BUN_LOCK} is not valid JSONC`)
+  })
+})
+
+describe("readToolPackages and readRepositoryDependencies", () => {
+  const SONARJS = "eslint-plugin-sonarjs"
+  const [TOOL_DIRECTORY = ""] = TOOL_PACKAGES
+
+  it("reads each tool package from its own manifest and lockfile, and adds its dependencies to the root's", () => {
+    const root = createSkillsRepository({
+      dependencies: { [RESEND]: "^6.39.0" },
+      resolved: { [RESEND]: `${RESEND}@6.40.1` },
+      tool: { dependencies: { [SONARJS]: "^4.2.3" }, resolved: { [SONARJS]: `${SONARJS}@4.2.3` } },
+    })
+    const tool = { name: SONARJS, package: SONARJS, spec: "^4.2.3", version: "4.2.3" }
+
+    expect(readToolPackages(root)).toStrictEqual([{ dependencies: [tool], directory: TOOL_DIRECTORY }])
+    expect(readRepositoryDependencies(root)).toStrictEqual([{ name: RESEND, package: RESEND, spec: "^6.39.0", version: "6.40.1" }, tool])
+  })
+
+  it("points a command run in a tool package at the root bunfig.toml, which holds the release age", () => {
+    expect(bunfigOption("tools/sonar")).toBe(`--config=../../${BUNFIG}`)
   })
 })
 

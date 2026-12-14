@@ -23,8 +23,10 @@ import { REFUND_TERMS } from "~/src/data/refunds"
 import { IMMUTABLE_FILE_PATH_PREFIXES } from "~/src/data/static-files"
 
 import { LIVE_SITE_CHECKS, LIVE_SITE_CHECK_RETRY_DELAYS_MS } from "~/src/lib/deployment"
+import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/executables"
 import { MEDIA_PATH_PREFIX } from "~/src/lib/media-response"
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
+import { codeUnitOrder } from "~/src/lib/sort-order"
 
 import { loadLocaleMessages } from "~/scripts/i18n-messages"
 import { LOCAL_ADMIN } from "~/scripts/local-admin"
@@ -43,12 +45,12 @@ const MANIFEST = zod
 const SCRIPTS = Object.keys(MANIFEST.scripts)
 const DEPENDENCIES = new Set([...Object.keys(MANIFEST.dependencies), ...Object.keys(MANIFEST.devDependencies)])
 const LINT_CONFIG = readFileSync("vite.config.ts", "utf8")
-const WORKFLOW_FILES = globSync(".github/workflows/*.yml").toSorted()
+const WORKFLOW_FILES = globSync(".github/workflows/*.yml").toSorted(codeUnitOrder)
 const WORKFLOWS = WORKFLOW_FILES.map((path) => readFileSync(path, "utf8"))
 const MESSAGES: unknown = loadLocaleMessages(I18N.DEFAULT_LOCALE)
 const MESSAGE_NODE = zod.record(zod.string(), zod.unknown())
 const TRACKED_NAMES = new Set(
-  execFileSync("git", ["ls-files"], { encoding: "utf8" })
+  execFileSync(systemExecutable(SYSTEM_EXECUTABLE.GIT), ["ls-files"], { encoding: "utf8" })
     .split("\n")
     .map((path) => basename(path)),
 )
@@ -61,10 +63,10 @@ const NUMBER_WORD = new RegExp(
   `(?<![\\w-])(?:${[...COUNT_WORDS.slice(2), ...ORDINAL_WORDS.slice(2), ...REPEAT_WORDS.slice(2)].join("|")})(?![\\w-])`,
   "giu",
 )
-const NUMBER = /(?<![\w./:@-])\d+(?:[.:/]\d+)*(?:%|\+)?(?![\w-])/gu
+const NUMBER = /(?<![\w./:@-])\d+(?:[.:/]\d+)*[%+]?(?![\w-])/gu
 const DATE = /\b(?:\d{1,2} )?(?:January|February|March|April|May|June|July|August|September|October|November|December) \d{4}\b/gu
 const FENCED_CODE = /^ *```[\s\S]*?^ *```$/gmu
-const LIST_MARKER = /^\s*\d+\.\s/gmu
+const LIST_MARKER = /^[ \t]*\d+\.\s/gmu
 const SNAPSHOT = /^## Performance\n[\s\S]*?(?=^The following decisions)/gmu
 const INLINE_CODE = /`(?<code>[^`\n]+)`/gu
 const LINK_TARGET = /\]\((?<target>[^)\s]+)\)/gu
@@ -98,8 +100,8 @@ const WORKFLOW_TRIGGER = /^ {2}(?<trigger>\w+):/gmu
 const WORKFLOW_ROW = /^\| \[(?<name>[^\]]+)\]\((?<path>\.github\/workflows\/[\w-]+\.yml)\)/gmu
 const REUSABLE_TRIGGER = "workflow_call"
 const HEADING = /^#{1,6} (?<text>.+)$/gmu
-const HEADING_ID = /\s*\[#(?<id>[\w-]+)\]$/u
-const MARKDOWN_LINK = /\[(?<text>[^\]]*)\]\([^)]*\)/gu
+const HEADING_ID = /(?<!\s)\s*\[#(?<id>[\w-]+)\]$/u
+const MARKDOWN_LINK = /\[(?<text>[^[\]]*)\]\([^)]*\)/gu
 const SLUG_DROPPED = /[^\p{L}\p{N} _-]/gu
 const ANCHOR_LINK = /\]\((?<path>[^)\s#]*)#(?<anchor>[^)\s]+)\)/gu
 
@@ -175,7 +177,7 @@ const CLAIMS: readonly Claim[] = [
   },
   {
     name: "the Node.js release line",
-    pattern: /(?<version>[\d.]+) is the \w+ \d{4} security release of the Node (?<major>\d+) LTS line/gu,
+    pattern: /(?<![\d.])(?<version>[\d.]+) is the \w+ \d{4} security release of the Node (?<major>\d+) LTS line/gu,
     value: equals({ major: REPOSITORY_FACTS.nodeVersion.split(".")[0] ?? "", version: REPOSITORY_FACTS.nodeVersion }),
   },
   { name: "the test password", pattern: /the password `(?<password>[^`]+)`/gu, value: equals({ password: REPOSITORY_FACTS.testPassword }) },
@@ -264,11 +266,11 @@ const CLAIMS: readonly Claim[] = [
       WORKFLOWS.some((workflow) => workflow.includes(depth)) && !WORKFLOWS.some((workflow) => workflow.includes("filter: tree:0")),
   },
   { name: "the local admin", pattern: /Sign in as `(?<email>[^`]+)` and open/gu, value: equals({ email: LOCAL_ADMIN.EMAIL }) },
-  { name: "the languages", pattern: /(?<count>\d+) languages/gu, value: equals({ count: REPOSITORY_FACTS.languages }) },
+  { name: "the languages", pattern: /(?<!\d)(?<count>\d+) languages/gu, value: equals({ count: REPOSITORY_FACTS.languages }) },
   { name: "the languages badge", pattern: /badge\/languages-(?<count>\d+)-/gu, value: equals({ count: REPOSITORY_FACTS.languages }) },
   {
     name: "the coverage in the summary",
-    pattern: /(?<threshold>\d+)% test coverage/gu,
+    pattern: /(?<!\d)(?<threshold>\d+)% test coverage/gu,
     value: equals({ threshold: REPOSITORY_FACTS.coverageThreshold }),
   },
   {
@@ -333,7 +335,7 @@ const isKeyPath = (script: string, name: string): boolean => script === name || 
 
 const isIgnored = (path: string): boolean => {
   try {
-    execFileSync("git", ["check-ignore", "--quiet", path])
+    execFileSync(systemExecutable(SYSTEM_EXECUTABLE.GIT), ["check-ignore", "--quiet", path])
     return true
   } catch {
     return false
@@ -403,6 +405,8 @@ const messageAt = (key: string): string =>
     .replaceAll(NO_BREAK_SPACE, " ")
 
 const optionLabel = (choiceId: string, optionId: string): string => messageAt(`stack.${choiceId}.options.${optionId}`)
+
+const adminGroupLabel = (key: string): string => messageAt(`pages.admin.sidebar.groups.${key}`)
 
 const cellOf = (labels: readonly string[]): string => (labels.length > 0 ? labels.join(LIST_SEPARATOR) : NOTHING_LISTED)
 
@@ -512,10 +516,12 @@ describe("README.md", () => {
     expect(
       listedCodes(README, /^\| Role[\s\S]*?\n\n/mu)
         .filter((code) => code.includes("@"))
-        .toSorted(),
-    ).toStrictEqual(seededAccounts.map(([email]) => email).toSorted())
+        .toSorted(codeUnitOrder),
+    ).toStrictEqual(seededAccounts.map(([email]) => email).toSorted(codeUnitOrder))
     expect(listedCodes(README, /The supported locales are [^\n]+/u).slice(0, -1)).toStrictEqual([...I18N.SUPPORTED_LOCALES])
-    expect(listedCodes(README, /The public legal routes are [^.]+\./u).toSorted()).toStrictEqual([...new Set(LEGAL_PATHS)].toSorted())
+    expect(listedCodes(README, /The public legal routes are [^.]+\./u).toSorted(codeUnitOrder)).toStrictEqual(
+      [...new Set(LEGAL_PATHS)].toSorted(codeUnitOrder),
+    )
     expect(
       new Set(
         listedCodes(README, /it requests the paths that `LIVE_SITE_CHECKS` names [^\n]+?sign-in through `[^`]+`/u).filter((code) =>
@@ -556,8 +562,7 @@ describe("README.md", () => {
   it("lists the admin console's menu as ADMIN_NAVIGATION and its labels give it", () => {
     expect(README).toContain(
       ADMIN_NAVIGATION.map(
-        ({ items, key }) =>
-          `**${messageAt(`pages.admin.sidebar.groups.${key}`)}**: ${items.map(({ label }) => messageAt(label)).join(LIST_SEPARATOR)}`,
+        ({ items, key }) => `**${adminGroupLabel(key)}**: ${items.map(({ label }) => messageAt(label)).join(LIST_SEPARATOR)}`,
       ).join(MENU_SEPARATOR),
     )
   })

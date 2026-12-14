@@ -27,7 +27,8 @@ import {
 import { ROUTES } from "~/src/routes"
 import { routeTree } from "~/src/routeTree.gen"
 
-const TIER_SIGN_UP = `${ROUTES.AUTH.SIGN_UP}?${new URLSearchParams({ redirect: `${ROUTES.APP.INDEX}?${new URLSearchParams({ tier: LICENSE_TIER.COMPLETE }).toString()}` }).toString()}`
+const TIER_RETURN_PATH = `${ROUTES.APP.INDEX}?${new URLSearchParams({ tier: LICENSE_TIER.COMPLETE }).toString()}`
+const TIER_SIGN_UP = `${ROUTES.AUTH.SIGN_UP}?${new URLSearchParams({ redirect: TIER_RETURN_PATH }).toString()}`
 
 const renderAuthPending = (path: string) =>
   renderWithRouter(

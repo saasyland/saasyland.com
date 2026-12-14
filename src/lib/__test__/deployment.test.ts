@@ -16,6 +16,7 @@ import {
   MISSING_FILE_NAME,
   verifyDeployment,
 } from "~/src/lib/deployment"
+import { codeUnitOrder } from "~/src/lib/sort-order"
 
 import { ROUTES } from "~/src/routes"
 
@@ -166,8 +167,8 @@ describe("verifyDeployment on a working site", () => {
     await expect(verifyDeployment(environment, CHECKS)).resolves.toBe(
       `The ${environment} Worker at ${origin} answered ${DESCRIBED_CHECKS.join(", ")} as expected.`,
     )
-    expect(fetchMock.mock.calls.map(([url]) => url.href).toSorted()).toStrictEqual(
-      REQUESTED_PATHS.map((path) => `${origin}${path}`).toSorted(),
+    expect(fetchMock.mock.calls.map(([url]) => url.href).toSorted(codeUnitOrder)).toStrictEqual(
+      REQUESTED_PATHS.map((path) => `${origin}${path}`).toSorted(codeUnitOrder),
     )
   })
 

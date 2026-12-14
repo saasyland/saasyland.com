@@ -6,9 +6,9 @@ import * as zod from "zod"
 import { APP_NAME } from "~/src/presentation/branding"
 
 const FONT_FACE = /@font-face\s*\{(?<body>[^}]*)\}/gu
-const FAMILY = /font-family:\s*["']?(?<family>[^;"']+?)["']?\s*;/u
+const FAMILY = /font-family:\s*["']?(?<family>[^\s;"'](?:[^;"']*[^\s;"'])?)["']?\s*;/u
 const SOURCE = /src:\s*url\(["']?(?<url>[^"')]+)["']?\)/u
-const UNICODE_RANGE = /unicode-range:\s*(?<ranges>[^;]+);/u
+const UNICODE_RANGE = /unicode-range:\s*(?<ranges>[^;\s][^;]*);/u
 const CODE_POINTS = /^U\+(?<first>[\da-f?]+)(?:-(?<last>[\da-f]+))?$/iu
 const RANGE_LIST_SEPARATOR = ","
 const WILDCARD = /\?/gu

@@ -24,6 +24,7 @@ import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 import { readPageHead } from "~/src/lib/page-head"
 import { NON_PRODUCTION_ROBOTS_TXT } from "~/src/lib/robots"
 import { SECURITY_TXT_CONTENT } from "~/src/lib/security-txt"
+import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/executables"
 import {
   NOFOLLOW,
   ORGANIZATION_LOGO,
@@ -141,7 +142,7 @@ const readDates = async (request: Requester, path: string): Promise<Map<string, 
   )
 
 const builtCommitDay = (): string => {
-  const seconds = execFileSync("git", ["show", "--no-patch", "--format=%ct", "HEAD"], { encoding: "utf8" }).trim()
+  const seconds = execFileSync(systemExecutable(SYSTEM_EXECUTABLE.GIT), ["show", "--no-patch", "--format=%ct", "HEAD"], { encoding: "utf8" }).trim()
 
   return new Date(Number(seconds) * MILLISECONDS_PER_SECOND).toISOString().slice(0, "YYYY-MM-DD".length)
 }

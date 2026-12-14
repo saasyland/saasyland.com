@@ -33,8 +33,12 @@ const CLIENT = "client"
 
 const jsonModule = (data: unknown): string => `export default JSON.parse(${toScriptJson(JSON.stringify(data))})`
 
+const lazyImportEntry = (key: string, moduleId: string): string => `${toScriptJson(key)}: () => import(${toScriptJson(moduleId)})`
+
+const localeIndexId = (kind: string, locale: Locale): string => `${MODULE_ID}/${kind}-${locale}`
+
 const importers = ({ kind, locales }: { kind: string; locales: readonly Locale[] }): string =>
-  `{${locales.map((locale) => `${toScriptJson(locale)}: () => import(${toScriptJson(`${MODULE_ID}/${kind}-${locale}`)})`).join(",")}}`
+  `{${locales.map((locale) => lazyImportEntry(locale, localeIndexId(kind, locale))).join(",")}}`
 
 const loadersModule = (locales: readonly Locale[]): string =>
   [

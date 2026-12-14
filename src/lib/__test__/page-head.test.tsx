@@ -30,7 +30,9 @@ const renderDocument = (head: ReturnType<typeof buildPageHead>, locale: Supporte
     </html>,
   )
 
-  return `<!DOCTYPE html>${markup.replace("</head>", `</head><body>${body}</body>`)}`
+  const headAndBody = `</head><body>${body}</body>`
+
+  return `<!DOCTYPE html>${markup.replace("</head>", headAndBody)}`
 }
 
 describe("readPageHead", () => {

@@ -49,7 +49,7 @@ export const HEADING_STYLES = [
 
 export const LABEL_STYLE = "text-label"
 
-const CLOSING_MARKS = /[\s"'’”»」』)）\]]+$/u
+const CLOSING_MARKS = /(?<![\s"'’”»」』)）\]])[\s"'’”»」』)）\]]+$/u
 
 const LAST = -1
 

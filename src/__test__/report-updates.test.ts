@@ -26,6 +26,7 @@ import { SKILLS_UPDATE_SCRIPT } from "~/scripts/sync-skills"
 
 const RESEND_SOURCE = "resend/resend-skills"
 const RESEND = "resend"
+const SONARJS = "eslint-plugin-sonarjs"
 const GONE = "gone"
 const KEPT = "kept"
 const PASSED = 0
@@ -40,6 +41,7 @@ const skill = (computedHash: string, commit?: string): LockedSkill => ({
 })
 
 const RANGE: OutdatedDependency = { latest: "6.40.0", name: RESEND, package: RESEND, spec: "^6.39.0", version: "6.39.0" }
+const TOOL_RANGE: OutdatedDependency = { latest: "4.3.0", name: SONARJS, package: SONARJS, spec: "^4.2.3", version: "4.2.3" }
 const PINNED: OutdatedDependency = { latest: "1.7.30", name: "better-auth", package: "better-auth", spec: "1.7.27", version: "1.7.27" }
 const SKILL_CHANGE = { from: "063246e", name: RESEND, source: RESEND_SOURCE, to: "abcdef1" }
 const CHECKOUT = "actions/checkout"
@@ -139,14 +141,15 @@ const repository = (): string =>
     files: { ".github/workflows/ci.yml": `steps:\n  - uses: ${CHECKOUT}@${"a".repeat(40)} # v7.0.0\n` },
     resolved: { [RESEND]: `${RESEND}@6.39.0` },
     skills: { [RESEND]: skill("r1", "063246e") },
+    tool: { dependencies: { [SONARJS]: "^4.2.3" }, resolved: { [SONARJS]: `${SONARJS}@4.2.3` } },
   })
 
-const latestOf = (): Promise<string> => Promise.resolve("6.40.0")
+const latestOf = (name: string): Promise<string> => Promise.resolve(name === SONARJS ? "4.3.0" : "6.40.0")
 
 const releaseOf: LatestRelease = () => ({ commit: "b".repeat(40), version: "v7.0.1" })
 
 describe("findUpdates", () => {
-  it("lists the outdated packages, the skills the update changed and the GitHub Actions with a newer release", async () => {
+  it("lists the outdated packages of the root and of each tool package, the skills the update changed and the GitHub Actions with a newer release", async () => {
     const root = repository()
     const updateSkills = (): number => {
       writeFileSync(join(root, SKILLS_LOCK), JSON.stringify({ skills: { [RESEND]: skill("r2", "abcdef1") }, version: 2 }))
@@ -156,7 +159,7 @@ describe("findUpdates", () => {
 
     await expect(findUpdates({ latestOf, releaseOf, root, updateSkills })).resolves.toStrictEqual({
       actions: [ACTION_CHANGE],
-      packages: [RANGE],
+      packages: [RANGE, TOOL_RANGE],
       skills: [SKILL_CHANGE],
     })
   })

@@ -1,5 +1,7 @@
 import { execFileSync } from "node:child_process"
 
+import { SYSTEM_EXECUTABLE, systemExecutable } from "./executables"
+
 export interface GitTag {
   readonly commit: string
   readonly name: string
@@ -28,7 +30,7 @@ const sequenceOn = (firstTag: string, name: string): number => {
 }
 
 export const readTags = (cwd: string): GitTag[] =>
-  execFileSync("git", ["for-each-ref", TAG_FORMAT, TAG_REFS], { cwd, encoding: "utf8" })
+  execFileSync(systemExecutable(SYSTEM_EXECUTABLE.GIT), ["for-each-ref", TAG_FORMAT, TAG_REFS], { cwd, encoding: "utf8" })
     .split("\n")
     .filter((line) => line.length > 0)
     .map((line) => {

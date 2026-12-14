@@ -12,13 +12,14 @@ import {
   productNameSpaceProblems,
 } from "~/src/lib/no-break-spaces"
 import { PRODUCT_NAMES } from "~/src/lib/product-names"
+import { codeUnitOrder } from "~/src/lib/sort-order"
 
 const NO_BREAK_SPACE = "\u00A0"
 const NARROW_NO_BREAK_SPACE = "\u202F"
 
 describe("NO_BREAK_SPACES", () => {
   it("names the marks that take a no-break space for every supported locale", () => {
-    expect(Object.keys(NO_BREAK_SPACES).toSorted()).toEqual([...I18N.SUPPORTED_LOCALES].toSorted())
+    expect(Object.keys(NO_BREAK_SPACES).toSorted(codeUnitOrder)).toEqual([...I18N.SUPPORTED_LOCALES].toSorted(codeUnitOrder))
   })
 })
 
@@ -129,7 +130,7 @@ describe("productNameSpaceProblems", () => {
   })
 
   it("lists every product name once, in alphabetical order, with a space to keep", () => {
-    expect(PRODUCT_NAMES).toEqual([...new Set(PRODUCT_NAMES)].toSorted())
+    expect(PRODUCT_NAMES).toEqual([...new Set(PRODUCT_NAMES)].toSorted(codeUnitOrder))
     expect(PRODUCT_NAMES.every((name) => name.includes(" "))).toBe(true)
   })
 })

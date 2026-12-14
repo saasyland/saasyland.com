@@ -1,6 +1,8 @@
 import { posix } from "node:path"
 import type { ESTree } from "vite/rolldown/utils"
 
+import { firstDifference } from "~/src/lib/sort-order"
+
 import {
   BINDING_KIND,
   type ModuleBinding,
@@ -645,7 +647,7 @@ const pruneSource = (parsed: ParsedFile, context: Context, guarded: ReadonlySet<
 const pathCount = (paths: Paths): number => [...paths.values()].reduce((count, names) => count + names.size, 0)
 
 const compareProblems = (left: PruneProblem, right: PruneProblem): number =>
-  left.file.localeCompare(right.file) || left.line - right.line || left.column - right.column
+  firstDifference(left.file.localeCompare(right.file), left.line - right.line, left.column - right.column)
 
 const parse = (read: (file: string) => string, file: string): ParsedFile => {
   const source = read(file)

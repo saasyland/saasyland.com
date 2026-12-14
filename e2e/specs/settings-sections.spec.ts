@@ -1,19 +1,19 @@
 import type { Page } from "@playwright/test"
 
-import { SETTINGS_TAB, SETTINGS_TABS, type SettingsTab } from "../../src/data/auth"
-import { ROLES } from "../../src/integrations/better-auth/auth.access"
-import { ROLE_CODES } from "../../src/integrations/better-auth/auth.roles"
-import type { SupportedLocale } from "../../src/integrations/use-intl/i18n.config"
-import { localizePathname } from "../../src/integrations/use-intl/i18n.paths"
-import { ROUTES } from "../../src/routes"
-import { TEST_ACCOUNTS } from "../data/accounts"
-import { SMALL_PHONE_VIEWPORT } from "../data/viewports"
-import { expect, test } from "../fixtures/auth"
-import { sidewaysOverflow } from "../fixtures/sideways-overflow"
-import type { AuthPage, BasePage } from "../pages"
-import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
-import authSecurityMessages from "../../messages/en-US/auth.security.json" with { type: "json" }
-import settingsMessages from "../../messages/en-US/components.custom.settings.json" with { type: "json" }
+import { SETTINGS_TAB, SETTINGS_TABS, type SettingsTab } from "~/src/data/auth"
+import { ROLES } from "~/src/integrations/better-auth/auth.access"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
+import { ROUTES } from "~/src/routes"
+import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
+import { SMALL_PHONE_VIEWPORT } from "~/e2e/data/viewports"
+import { expect, test } from "~/e2e/fixtures/auth"
+import { sidewaysOverflow } from "~/e2e/fixtures/sideways-overflow"
+import type { AuthPage, BasePage } from "~/e2e/pages"
+import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
+import authSecurityMessages from "~/messages/en-US/auth.security.json" with { type: "json" }
+import settingsMessages from "~/messages/en-US/components.custom.settings.json" with { type: "json" }
 
 const [admin, customer] = TEST_ACCOUNTS
 

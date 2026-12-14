@@ -284,7 +284,7 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
       "src/routes/__test__/{app-license,product-pages,withdrawal}-*",
       "src/presentation/components/custom/product-pages/**",
       "src/presentation/components/custom/app/{activation-columns,checkout,checkout-activation,chosen-tier,command-line,deactivate-activation-button,get-started,license-activations,license-card,license-deletion-notice,license-key-delayed,license-offer,license-overview,license-pending,license-summary,quick-start,replace-license-key-button,sign-up-order-summary,support-perks,upgrade-offer,withdrawal-card}.tsx",
-      "src/presentation/components/custom/app/__test__/{checkout,checkout-activation,get-started,license-deletion-notice,license-pending,replace-license-key-button,sign-up-order-summary,support-perks,withdrawal-card}.component.test.tsx",
+      "src/presentation/components/custom/app/__test__/{checkout,checkout-activation,get-started,license-card,license-deletion-notice,license-pending,quick-start,replace-license-key-button,sign-up-order-summary,support-perks,withdrawal-card}.component.test.tsx",
       "src/presentation/components/custom/admin/license/**",
       "src/presentation/components/custom/admin/license-pending.tsx",
       "src/presentation/components/custom/admin/users/{license-machines,user-license,user-license-actions,user-withdrawals}.tsx",

@@ -14,6 +14,8 @@ import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current
 import { currentLicenseKeyQuery } from "~/src/modules/license/use-cases/get-current-license-key"
 import { withdrawalContractQuery } from "~/src/modules/withdrawal/use-cases/get-withdrawal-contract"
 
+import { LICENSE_PAGE_GRID_CLASS } from "~/src/data/license"
+
 import { onlyDeclaredSearch } from "~/src/lib/search-params"
 import { pageHead } from "~/src/lib/seo"
 
@@ -50,13 +52,17 @@ const LicensePage = (): JSX.Element => {
       {isBuying && tier !== undefined && <ChosenTier tier={tier} />}
       {isUpgrading && <UpgradeOffer tier={tier} />}
       {showsLicense && (
-        <div className="grid gap-6 lg:grid-cols-3">
-          <LicenseCard />
-          <LicenseDetails />
-          {hasIssuedKey(license) && <LicenseActivations polarLicenseKeyId={license.polarLicenseKeyId} tier={license.tier} />}
-          {hasActiveLicense && checkoutId === undefined && <GetStarted includesKey={false} />}
-          <LicenseCommands />
-          {hasActiveLicense && <WithdrawalCard />}
+        <div className={LICENSE_PAGE_GRID_CLASS}>
+          <div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
+            <LicenseCard />
+            {hasIssuedKey(license) && <LicenseActivations polarLicenseKeyId={license.polarLicenseKeyId} tier={license.tier} />}
+            {hasActiveLicense && checkoutId === undefined && <GetStarted includesKey={false} />}
+            <LicenseCommands />
+          </div>
+          <div className="flex min-w-0 flex-col gap-6">
+            <LicenseDetails />
+            {hasActiveLicense && <WithdrawalCard />}
+          </div>
         </div>
       )}
       {isBuying && <LicenseOffer />}

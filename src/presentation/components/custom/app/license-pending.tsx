@@ -9,7 +9,7 @@ import { licenseSearchSchema } from "~/src/modules/license/license.zod"
 import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
 
 import { CLI_KEY_LINES, CLI_SETUP_LINES } from "~/src/data/cli"
-import { FEATURED_TIER, PRICING_TRUST_ITEMS, TIER_SUPPORT_PERKS } from "~/src/data/license"
+import { FEATURED_TIER, LICENSE_PAGE_GRID_CLASS, PRICING_TRUST_ITEMS, TIER_SUPPORT_PERKS } from "~/src/data/license"
 import { FEATURE_STATUS } from "~/src/data/navigation.constants"
 
 import { cn } from "~/src/lib/cn"
@@ -270,7 +270,7 @@ export const SupportPerksPending = (): JSX.Element | false => {
       <Card className="lg:col-span-3">
         <CardHeaderPending />
         <CardContent>
-          <div className="grid gap-3 md:grid-cols-2">
+          <div className="grid gap-3 md:grid-cols-[repeat(auto-fit,minmax(18rem,1fr))]">
             {view.supportPerks.map((perk) => (
               <div className="flex flex-col items-start gap-3 rounded-md border border-border p-4" key={perk}>
                 <Skeleton className="h-lh w-36 scale-y-70 text-body-sm" />
@@ -286,7 +286,7 @@ export const SupportPerksPending = (): JSX.Element | false => {
 }
 
 const KeyCardPending = ({ isActive }: Readonly<{ isActive: boolean }>): JSX.Element => (
-  <Card className="lg:col-span-2">
+  <Card>
     <CardHeaderPending />
     <CardContent className="flex flex-col items-start gap-3">
       {isActive && <CommandLinePending />}
@@ -303,7 +303,7 @@ const KeyCardPending = ({ isActive }: Readonly<{ isActive: boolean }>): JSX.Elem
 )
 
 const DetailsCardPending = ({ isActive }: Readonly<{ isActive: boolean }>): JSX.Element => (
-  <Card className="lg:col-span-1">
+  <Card>
     <CardHeaderPending hasDescription={false} />
     <CardContent className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-body-sm">
       <Skeleton className="h-lh w-16 scale-y-70" />
@@ -319,7 +319,7 @@ const DetailsCardPending = ({ isActive }: Readonly<{ isActive: boolean }>): JSX.
 )
 
 const GetStartedPending = ({ includesKey }: Readonly<{ includesKey: boolean }>): JSX.Element => (
-  <Card className="lg:col-span-3">
+  <Card>
     <CardHeaderPending />
     <CardContent className="flex flex-col gap-4">
       <div className="flex max-w-md flex-col gap-3">
@@ -356,7 +356,7 @@ const GetStartedPending = ({ includesKey }: Readonly<{ includesKey: boolean }>):
 )
 
 const CommandsCardPending = (): JSX.Element => (
-  <Card className="lg:col-span-3">
+  <Card>
     <CardHeaderPending />
     <CardContent className="grid gap-4 md:grid-cols-2">
       {CLI_KEY_LINES.filter(({ id }) => !CLI_SETUP_LINES.some((line) => line.id === id)).map(({ id }) => (
@@ -373,7 +373,7 @@ const CommandsCardPending = (): JSX.Element => (
 )
 
 export const LicenseActivationsPending = (): JSX.Element => (
-  <Card className="lg:col-span-3">
+  <Card>
     <CardHeaderPending />
     <CardContent className="flex flex-col gap-4">
       <div className="flex max-w-md flex-col gap-2">
@@ -389,7 +389,7 @@ export const LicenseActivationsPending = (): JSX.Element => (
 )
 
 export const WithdrawalCardPending = (): JSX.Element => (
-  <Card className="lg:col-span-3">
+  <Card>
     <CardHeader>
       <Skeleton className="h-lh w-24 scale-y-70 text-base leading-snug" />
       <Skeleton className="h-lh w-80 max-w-full scale-y-70 text-sm" />
@@ -425,13 +425,17 @@ export const AppLicensePending = (): JSX.Element => {
       {view.showsChosenTier && <ChosenTierPending />}
       {view.showsUpgrade && <UpgradeOfferPending />}
       {view.showsLicense && (
-        <div className="grid gap-6 lg:grid-cols-3">
-          <KeyCardPending isActive={view.hasActiveLicense} />
-          <DetailsCardPending isActive={view.hasActiveLicense} />
-          {view.hasActivations && <LicenseActivationsPending />}
-          {view.hasActiveLicense && !view.isAwaitingPayment && <GetStartedPending includesKey={false} />}
-          {view.hasActiveLicense && <CommandsCardPending />}
-          {view.hasActiveLicense && <WithdrawalCardPending />}
+        <div className={LICENSE_PAGE_GRID_CLASS}>
+          <div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
+            <KeyCardPending isActive={view.hasActiveLicense} />
+            {view.hasActivations && <LicenseActivationsPending />}
+            {view.hasActiveLicense && !view.isAwaitingPayment && <GetStartedPending includesKey={false} />}
+            {view.hasActiveLicense && <CommandsCardPending />}
+          </div>
+          <div className="flex min-w-0 flex-col gap-6">
+            <DetailsCardPending isActive={view.hasActiveLicense} />
+            {view.hasActiveLicense && <WithdrawalCardPending />}
+          </div>
         </div>
       )}
       {view.isBuying && <LicenseOfferPending hasChosenTier={view.showsChosenTier} />}

@@ -59,12 +59,14 @@ const FreeSlot = ({ row }: { readonly row: Activation }): JSX.Element | undefine
   }
 
   return (
-    <DeactivateActivationButton
-      activationId={row.id}
-      machine={row.label}
-      polarLicenseKeyId={license.polarLicenseKeyId}
-      tier={license.tier}
-    />
+    <div className="flex justify-end">
+      <DeactivateActivationButton
+        activationId={row.id}
+        machine={row.label}
+        polarLicenseKeyId={license.polarLicenseKeyId}
+        tier={license.tier}
+      />
+    </div>
   )
 }
 
@@ -75,7 +77,7 @@ const ActivationsCard = (issued: LicenseActivationsProps): JSX.Element => {
   const machines = useSuspenseQuery(licenseActivationsQuery(issued)).data
 
   return (
-    <Card className="lg:col-span-3">
+    <Card>
       <CardHeader>
         <CardTitle>
           <h2>{t("title")}</h2>
@@ -92,6 +94,7 @@ const ActivationsCard = (issued: LicenseActivationsProps): JSX.Element => {
             empty={t("none")}
             emptyDescription={t("noneDescription")}
             id={LICENSE_MACHINES_GRID_ID}
+            isCompact
             label={t("title")}
             rowActions={FreeSlot}
           />

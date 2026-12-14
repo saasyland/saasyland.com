@@ -45,7 +45,7 @@ export const SupportPerks = (): JSX.Element | undefined => {
         <CardDescription>{t("pages.license.supportPerks.description", { tier })}</CardDescription>
       </CardHeader>
       <CardContent>
-        <ul className="grid gap-3 md:grid-cols-2">
+        <ul className="grid gap-3 md:grid-cols-[repeat(auto-fit,minmax(18rem,1fr))]">
           {TIER_SUPPORT_PERKS[license.tier].map((perk) => {
             const subject = t(`pages.license.supportPerks.${perk}.subject`, { tier })
 

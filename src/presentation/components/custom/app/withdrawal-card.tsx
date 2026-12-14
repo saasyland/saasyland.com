@@ -35,7 +35,7 @@ const ContractWithdrawal = (): JSX.Element | undefined => {
   })
 
   return (
-    <Card className="lg:col-span-3">
+    <Card>
       <CardHeader>
         <CardTitle>
           <h2>{t("pages.withdrawal.card.title")}</h2>

@@ -21,20 +21,21 @@ metaDescription: "La tabella dell’amministrazione: ricerca, filtri per colonna
 
 ## Props
 
-| Prop               | Scopo                                                                                                                                    |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `columns`          | L’insieme di colonne del `<entity>-columns.tsx` della pagina. Ogni riga ha bisogno di un `id` stringa, usato come ID della riga          |
-| `id`               | Dà un nome alla griglia: la chiave del suo layout salvato nel browser e l’inizio del nome del suo file CSV                               |
-| `label`            | Il nome accessibile della tabella, di solito il titolo della pagina                                                                      |
-| `data`             | Righe in memoria, per una griglia che cerca, filtra, ordina e pagina sul client                                                          |
-| `query`            | Modalità server: una funzione della richiesta della griglia che restituisce opzioni di query risolte in `{ rows, total }`                |
-| `search`           | L’etichetta e il segnaposto della casella di ricerca; senza, la griglia non ha ricerca                                                   |
-| `empty`            | Cosa dice la griglia finché non ha righe e non è impostata nessuna ricerca né filtro                                                     |
-| `emptyDescription` | Una frase sotto quel titolo che dice come arriva la prima riga                                                                           |
-| `selectable`       | Aggiunge una colonna di caselle di controllo e la barra di selezione                                                                     |
-| `bulkActions`      | Una funzione delle righe selezionate che mostra altri pulsanti nella barra di selezione                                                  |
-| `rowActions`       | Un componente che riceve ogni `row` e la chiude con il suo menu ⋯, in una colonna fissata a destra                                       |
-| `onReorder`        | Aggiunge una maniglia a ogni riga; riceve la riga spostata e di quante posizioni si è spostata, come in [Ordine delle righe](#row-order) |
+| Prop               | Scopo                                                                                                                                      |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `columns`          | L’insieme di colonne del `<entity>-columns.tsx` della pagina. Ogni riga ha bisogno di un `id` stringa, usato come ID della riga            |
+| `id`               | Dà un nome alla griglia: la chiave del suo layout salvato nel browser e l’inizio del nome del suo file CSV                                 |
+| `label`            | Il nome accessibile della tabella, di solito il titolo della pagina                                                                        |
+| `data`             | Righe in memoria, per una griglia che cerca, filtra, ordina e pagina sul client                                                            |
+| `query`            | Modalità server: una funzione della richiesta della griglia che restituisce opzioni di query risolte in `{ rows, total }`                  |
+| `search`           | L’etichetta e il segnaposto della casella di ricerca; senza, la griglia non ha ricerca                                                     |
+| `empty`            | Cosa dice la griglia finché non ha righe e non è impostata nessuna ricerca né filtro                                                       |
+| `emptyDescription` | Una frase sotto quel titolo che dice come arriva la prima riga                                                                             |
+| `selectable`       | Aggiunge una colonna di caselle di controllo e la barra di selezione                                                                       |
+| `bulkActions`      | Una funzione delle righe selezionate che mostra altri pulsanti nella barra di selezione                                                    |
+| `rowActions`       | Un componente che riceve ogni `row` e la chiude con il suo menu ⋯, in una colonna fissata a destra                                         |
+| `onReorder`        | Aggiunge una maniglia a ogni riga; riceve la riga spostata e di quante posizioni si è spostata, come in [Ordine delle righe](#row-order)   |
+| `isCompact`        | Per un elenco breve, come i dispositivi di un cliente: nessuna barra degli strumenti e pagine solo quando le righe ne riempiono più di una |
 
 ## Colonne
 

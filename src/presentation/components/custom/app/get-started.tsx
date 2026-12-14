@@ -126,7 +126,7 @@ export const GetStarted = ({ includesKey }: { readonly includesKey: boolean }): 
   const done = steps.filter(Boolean).length
 
   return (
-    <Card aria-labelledby={headingId} className="scroll-mt-6 lg:col-span-3" id={LICENSE_SETUP_ID} role="region">
+    <Card aria-labelledby={headingId} className="scroll-mt-6" id={LICENSE_SETUP_ID} role="region">
       <CardHeader>
         <CardTitle>
           <h2 id={headingId}>{t("pages.license.setup.title")}</h2>

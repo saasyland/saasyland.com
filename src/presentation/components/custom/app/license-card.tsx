@@ -164,7 +164,7 @@ export const LicenseCard = (): JSX.Element | undefined => {
   }
 
   return (
-    <Card className="lg:col-span-2">
+    <Card>
       <CardHeader>
         <CardTitle>
           <h2>{t("issued")}</h2>
@@ -189,7 +189,7 @@ export const LicenseDetails = (): JSX.Element | undefined => {
   }
 
   return (
-    <Card className="lg:col-span-1">
+    <Card>
       <CardHeader>
         <CardTitle>
           <h2>{t("pages.license.details.title")}</h2>
@@ -234,7 +234,7 @@ export const LicenseCommands = (): JSX.Element | undefined => {
   }
 
   return (
-    <Card className="lg:col-span-3">
+    <Card>
       <CardHeader>
         <CardTitle>
           <h2>{t("pages.license.commandsTitle")}</h2>

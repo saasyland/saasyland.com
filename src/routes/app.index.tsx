@@ -1,9 +1,11 @@
 import type { JSX } from "react"
 
+import type { QueryClient } from "@tanstack/react-query"
 import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 import * as zod from "zod"
 
+import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
@@ -45,13 +47,21 @@ const NAMESPACE = "pages.app"
 
 const overviewSearchSchema = zod.object({ ...licenseSearchSchema.shape })
 
+interface StreamedSectionContext {
+  readonly locale: SupportedLocale
+  readonly queryClient: QueryClient
+}
+
+const STREAMED_SECTIONS: readonly ((context: StreamedSectionContext) => void)[] = [loadContinueLearning, loadRecentOrders]
+
 export const Route = createFileRoute("/app/")({
   validateSearch: overviewSearchSchema,
   component: OverviewPage,
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
-    loadContinueLearning({ locale, queryClient: context.queryClient })
-    loadRecentOrders({ queryClient: context.queryClient })
+    for (const load of STREAMED_SECTIONS) {
+      load({ locale, queryClient: context.queryClient })
+    }
     const [metadata] = await Promise.all([
       loadPageMetadata({ locale, namespace: NAMESPACE }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),

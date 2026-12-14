@@ -72,9 +72,9 @@ describe("the website's navigation", () => {
     expect(ADMIN_DASHBOARD_ACTIONS.map(({ to }) => to)).toStrictEqual([ROUTES.ADMIN.ORDERS, ROUTES.ADMIN.USERS.CUSTOMERS])
     expect(APP_NAVIGATION.map(({ to }) => to)).toStrictEqual([
       ROUTES.APP.INDEX,
+      ROUTES.COURSES,
       ROUTES.APP.LICENSE,
       ROUTES.APP.BILLING,
-      ROUTES.COURSES,
       ROUTES.APP.SETTINGS.INDEX,
     ])
     expect(HEADER_NAVIGATION.map(({ hash = "", to }) => `${to}#${hash}`)).toStrictEqual([

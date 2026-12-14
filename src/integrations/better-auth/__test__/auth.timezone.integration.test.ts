@@ -12,6 +12,8 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { HTTP_STATUS, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 import { user } from "~/src/modules/user/user.schema"
 
+import { codeUnitOrder } from "~/src/lib/sort-order"
+
 import { ROUTES } from "~/src/routes"
 
 const { host: HOST } = new URL(TEST_APP_URL)
@@ -115,7 +117,7 @@ describe("validated user timezone", () => {
 
     expect(created["timezone"]).toBe(I18N.DEFAULT_TIMEZONE)
     expect(repeated["timezone"]).toBe(I18N.DEFAULT_TIMEZONE)
-    expect(Object.keys(repeated).toSorted()).toEqual(Object.keys(created).toSorted())
+    expect(Object.keys(repeated).toSorted(codeUnitOrder)).toEqual(Object.keys(created).toSorted(codeUnitOrder))
   })
 
   it("stores a supported timezone chosen at sign-up", async () => {

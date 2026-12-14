@@ -7,6 +7,8 @@ import { LICENSE_POLL_MS, LICENSE_QUERY_KEYS, LICENSE_STATUS } from "~/src/modul
 import type { License } from "~/src/modules/license/license.types"
 import { getLicense } from "~/src/modules/license/use-cases/get-license"
 
+import { omit } from "~/src/lib/omit"
+
 export const getCurrentLicense = createServerFn({ method: "GET" })
   .middleware([authorized()])
   .handler(async ({ context }) => {
@@ -16,9 +18,7 @@ export const getCurrentLicense = createServerFn({ method: "GET" })
       return { license: undefined }
     }
 
-    const { key: _key, ...license } = row
-
-    return { license }
+    return { license: omit(row, ["key"]) }
   })
 
 export const currentLicenseQuery = queryOptions({ queryFn: () => getCurrentLicense(), queryKey: LICENSE_QUERY_KEYS.CURRENT })

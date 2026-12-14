@@ -11,6 +11,8 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { messagesQueryOptions } from "~/src/integrations/use-intl/i18n.messages"
 
 import { starCountQuery } from "~/src/lib/github"
+import { omit } from "~/src/lib/omit"
+import { codeUnitOrder } from "~/src/lib/sort-order"
 
 import { comparedPostsQuery } from "~/src/presentation/components/custom/blog/compared-posts"
 import { landingNotesQuery } from "~/src/presentation/components/custom/landing-page/sections/notes-section"
@@ -36,7 +38,7 @@ describe("current session query", () => {
     const session = createAuthSessionFixture()
     const getSession = vi.spyOn(auth.api, "getSession").mockResolvedValue(session)
 
-    const { token: _token, ...clientSession } = session.session
+    const clientSession = omit(session.session, ["token"])
 
     await expect(executeQuery(getCurrentSessionQuery)).resolves.toStrictEqual({ session: clientSession, user: session.user })
     expect(getSession).toHaveBeenCalledExactlyOnceWith({ headers: request.headers, query: { disableCookieCache: false } })
@@ -162,9 +164,9 @@ describe("queries that keep their data when the signed-in user changes", () => {
   it("are declared only by the queries this suite runs", () => {
     const declaring = globSync(SOURCES)
       .filter((path) => !UNSCANNED_SOURCES.test(path) && readFileSync(path, "utf8").includes(PUBLIC_QUERY))
-      .toSorted()
+      .toSorted(codeUnitOrder)
 
-    expect(declaring).toStrictEqual(Object.keys(PUBLIC_QUERIES).toSorted())
+    expect(declaring).toStrictEqual(Object.keys(PUBLIC_QUERIES).toSorted(codeUnitOrder))
   })
 
   it.each(Object.entries(PUBLIC_QUERIES))("%s answers without reading the session", async (_path, run) => {

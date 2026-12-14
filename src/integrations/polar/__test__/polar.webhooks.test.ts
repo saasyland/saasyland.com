@@ -27,7 +27,9 @@ import type { recordOrder } from "~/src/modules/order/use-cases/record-order"
 import { SUBSCRIPTION_WEBHOOK_EVENTS } from "~/src/modules/subscription/subscription.constants"
 import type { recordSubscription } from "~/src/modules/subscription/use-cases/record-subscription"
 
+import { packageManagerExecutable } from "~/src/lib/executables"
 import { readPriceSnapshot } from "~/src/lib/polar-prices"
+import { codeUnitOrder } from "~/src/lib/sort-order"
 
 const recorders = vi.hoisted(() => ({
   recordOrder: vi.fn<typeof recordOrder>(),
@@ -70,7 +72,8 @@ beforeEach(() => {
 
 describe("Polar event dispatch", () => {
   it("subscribes to every event a handler lists, each once and in order", () => {
-    expect(POLAR_EVENTS).toStrictEqual(POLAR_EVENTS.toSorted())
+    expect(POLAR_EVENTS).toStrictEqual(POLAR_EVENTS.toSorted(codeUnitOrder))
+    expect(POLAR_EVENTS.filter((event, index) => index > 0 && (POLAR_EVENTS[index - 1] ?? "") >= event)).toStrictEqual([])
     expect(new Set(POLAR_EVENTS).size).toBe(POLAR_EVENTS.length)
     expect(new Set(POLAR_EVENTS)).toStrictEqual(new Set(POLAR_EVENT_HANDLERS.flatMap(({ events }) => events)))
   })
@@ -103,7 +106,9 @@ describe("Polar event dispatch", () => {
   it("loads in Bun outside the Worker, where polar:verify reads the events", () => {
     const script = `const { POLAR_EVENTS } = await import("~/src/integrations/polar/polar.webhooks"); process.stdout.write(JSON.stringify(POLAR_EVENTS))`
 
-    expect(JSON.parse(execFileSync("bun", ["--eval", script], { encoding: "utf8" }))).toStrictEqual(POLAR_EVENTS)
+    const printed = execFileSync(packageManagerExecutable(), ["--eval", script], { encoding: "utf8" })
+
+    expect(JSON.parse(printed)).toStrictEqual(POLAR_EVENTS)
   })
 })
 

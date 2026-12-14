@@ -45,7 +45,7 @@ import { MISSING_FILE_RECOVERY } from "~/src/lib/missing-file-recovery"
 import { ROBOTS, THEME_COLOR_META } from "~/src/lib/seo"
 
 import authGateMessages from "~/messages/en-US/auth.gate.json"
-import commonMessages from "~/messages/en-US/common.json"
+import authLayoutMessages from "~/messages/en-US/auth.layout.json"
 import pagesAuthForgotPasswordMessages from "~/messages/en-US/pages.auth.forgot-password.json"
 import pagesAuthResetPasswordMessages from "~/messages/en-US/pages.auth.reset-password.json"
 import pagesAuthSignInMessages from "~/messages/en-US/pages.auth.sign-in.json"
@@ -239,7 +239,7 @@ describe("authentication routes", () => {
   ] as const)("renders %s with its translated heading, navigation, and route metadata", async (path, namespace, title) => {
     const { queryClient, router } = await renderAuth(path)
     expect(await screen.findByRole("heading", { level: 1, name: title })).toBeVisible()
-    expect(screen.getByRole("link", { name: commonMessages.website })).toHaveAttribute("href", ROUTES.HOME)
+    expect(screen.getByRole("link", { name: authLayoutMessages.website })).toHaveAttribute("href", ROUTES.HOME)
     expect(queryClient.getQueryData(messagesQueryOptions({ locale: "en-US", namespace: `pages.auth.${namespace}` }).queryKey)).toBeDefined()
     expect(router.state.matches.at(-1)?.meta).toEqual(expect.arrayContaining([expect.objectContaining({ name: "description" })]))
     expect(router.state.matches[0]?.meta).toContainEqual({ content: ROBOTS.NOINDEX_NOFOLLOW, name: "robots" })

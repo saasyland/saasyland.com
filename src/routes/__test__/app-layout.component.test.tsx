@@ -32,8 +32,8 @@ import { Route as DeleteAccountRoute } from "~/src/routes/app.settings_.delete-a
 
 import { ACCOUNT_DELETION_NOTICES } from "~/src/presentation/components/custom/settings/delete-account-card"
 
+import authLayoutMessages from "~/messages/en-US/auth.layout.json"
 import authSessionMessages from "~/messages/en-US/auth.session.json"
-import commonMessages from "~/messages/en-US/common.json"
 import preferencesCardMessages from "~/messages/en-US/components.custom.preferences-card.json"
 import navigationAuthMessages from "~/messages/en-US/navigation.auth.json"
 import navigationContentMessages from "~/messages/en-US/navigation.content.json"
@@ -178,7 +178,7 @@ describe("customer workspace routes", () => {
     expect(
       within(screen.getByRole("navigation", { name: navigation.resources })).getByRole("link", { name: navigation.support }),
     ).toHaveAttribute("href", `mailto:${CONTACT_EMAIL}`)
-    expect(screen.getByRole("link", { name: commonMessages.website })).toHaveAttribute("href", ROUTES.HOME)
+    expect(screen.getByRole("link", { name: authLayoutMessages.website })).toHaveAttribute("href", ROUTES.HOME)
     expect(screen.getByRole("region", { name: SUMMARY_SECTION })).toBeVisible()
     expect(queryClient.getQueryData(messagesQueryOptions({ locale: "en-US", namespace: "pages.app.sidebar" }).queryKey)).toBeDefined()
     expect(summaryRequest).toHaveBeenCalledOnce()

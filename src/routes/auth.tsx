@@ -45,7 +45,7 @@ const AuthLayout = (): JSX.Element => {
             className="size-4 transition-transform duration-200 ease-exp group-hover:-translate-x-0.5 motion-reduce:transform-none motion-reduce:transition-none"
             strokeWidth={1.5}
           />
-          {t("common.website")}
+          {t("auth.layout.website")}
         </Link>
       </header>
 
@@ -83,7 +83,7 @@ const AuthLayout = (): JSX.Element => {
   )
 }
 
-const NAMESPACES = ["auth.errors", "auth.form", "auth.gate", "auth.oauth", "auth.security", "auth.validations"] as const
+const NAMESPACES = ["auth.errors", "auth.form", "auth.gate", "auth.layout", "auth.oauth", "auth.security", "auth.validations"] as const
 
 export const Route = createFileRoute("/auth")({
   component: AuthLayout,

@@ -11,7 +11,6 @@ import { TEST_POLAR, TEST_PRODUCT_IDS } from "~/e2e/data/polar-settings"
 import { expect } from "~/e2e/fixtures/test"
 import licenseMessages from "~/messages/en-US/pages.license.json" with { type: "json" }
 import { BasePage } from "~/e2e/pages/base-page"
-import { expect } from "./test"
 
 interface Purchase {
   readonly tier: LicenseTier

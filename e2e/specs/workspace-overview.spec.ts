@@ -1,24 +1,24 @@
 import type { Page } from "@playwright/test"
 
-import { CLI_SETUP_LINES } from "../../src/data/cli"
-import { MARKETING_SECTION_IDS } from "../../src/data/navigation.constants"
-import { I18N } from "../../src/integrations/use-intl/i18n.config"
-import { localizePathname } from "../../src/integrations/use-intl/i18n.paths"
-import { LICENSE_TIER } from "../../src/modules/license/license.constants"
-import { ROUTES } from "../../src/routes"
-import { TEST_ACCOUNTS } from "../data/accounts"
-import { TEST_COURSE, TEST_LESSONS } from "../data/courses"
-import { SMALL_PHONE_VIEWPORT } from "../data/viewports"
-import { expect, test } from "../fixtures/auth"
-import { signUpVerifiedBuyer } from "../fixtures/buyer"
-import { buyLicense, showLicenseKey } from "../fixtures/license"
-import { sidewaysOverflow } from "../fixtures/sideways-overflow"
-import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
-import continueLearningMessages from "../../messages/en-US/components.custom.continue-learning.json" with { type: "json" }
-import recentOrdersMessages from "../../messages/en-US/components.custom.recent-orders.json" with { type: "json" }
-import billingMessages from "../../messages/en-US/pages.billing.json" with { type: "json" }
-import coursesMessages from "../../messages/en-US/pages.courses.json" with { type: "json" }
-import licenseMessages from "../../messages/en-US/pages.license.json" with { type: "json" }
+import { CLI_SETUP_LINES } from "~/src/data/cli"
+import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
+import { LICENSE_TIER } from "~/src/modules/license/license.constants"
+import { ROUTES } from "~/src/routes"
+import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
+import { TEST_COURSE, TEST_LESSONS } from "~/e2e/data/courses"
+import { SMALL_PHONE_VIEWPORT } from "~/e2e/data/viewports"
+import { expect, test } from "~/e2e/fixtures/auth"
+import { signUpVerifiedBuyer } from "~/e2e/fixtures/buyer"
+import { buyLicense, showLicenseKey } from "~/e2e/fixtures/license"
+import { sidewaysOverflow } from "~/e2e/fixtures/sideways-overflow"
+import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
+import continueLearningMessages from "~/messages/en-US/components.custom.continue-learning.json" with { type: "json" }
+import recentOrdersMessages from "~/messages/en-US/components.custom.recent-orders.json" with { type: "json" }
+import billingMessages from "~/messages/en-US/pages.billing.json" with { type: "json" }
+import coursesMessages from "~/messages/en-US/pages.courses.json" with { type: "json" }
+import licenseMessages from "~/messages/en-US/pages.license.json" with { type: "json" }
 
 const [, customer] = TEST_ACCOUNTS
 const [firstLesson, secondLesson] = TEST_LESSONS

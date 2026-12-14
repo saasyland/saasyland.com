@@ -24,7 +24,7 @@ SaaSy Land prend en charge <RepositoryFact name="languages" /> langues : <Repos
 
 Les messages se trouvent dans `messages/<locale>/<namespace>.json`, et le nom du fichier est l’espace de noms : `pages.admin.users`, `components.custom.footer`, `emails.verify-email`, `auth.validations` ou `common`. Les messages sont du JSON simple, sans types générés. Chaque espace de noms de page contient `metadata.title` et `metadata.description` pour l’en-tête de la page.
 
-La route racine précharge les espaces de noms racines (`common`, `components.*` et `errors*`) dans `beforeLoad`. Une route de page déclare un `NAMESPACE`, une route de layout déclare des `NAMESPACES` pour son sous-arbre ; les deux les listent dans `staticData.namespaces` et les préchargent dans le loader :
+La route racine précharge les espaces de noms racines (`common`, `components.*`, `errors*`, ainsi que les libellés `navigation.*` et `dashboard.*` des fonctionnalités) dans `beforeLoad`. Une route de page déclare un `NAMESPACE`, une route de layout déclare des `NAMESPACES` pour son sous-arbre ; les deux les listent dans `staticData.namespaces` et les préchargent dans le loader :
 
 ```tsx
 const NAMESPACE = "pages.legal.terms"
@@ -60,7 +60,7 @@ Un composant appelle `useTranslations` exactement une fois et nomme la fonction 
 
 `bun run check:i18n` exécute les deux premiers de ces scripts et `bun run check:content` le troisième, et `bun run check` exécute les deux :
 
-- `scripts/check-i18n.ts` : parité des clés avec `en-US`, résolution des clés statiques dans leur portée et ponctuation finale des titres et des libellés.
+- `scripts/check-i18n.ts` : parité des clés avec `en-US`, résolution des clés statiques dans leur portée, clés qu’aucun fichier source n’affiche et ponctuation finale des titres et des libellés.
 - `scripts/check-message-formats.ts` : chaque message est analysable en ICU et conserve ses arguments, ses balises de texte enrichi, ses chemins de fichiers et ses commandes, sans accents graves Markdown ni [forme d’adresse](/docs/conventions/translations#one-form-of-address) que sa langue n’utilise pas.
 - `scripts/check-content.ts` : les fichiers de la documentation et du blog, la navigation, les exemples de code, le code en ligne, les composants, les liens et les tableaux concordent entre les langues, et leur texte s’adresse au lecteur dans la forme de la langue.
 

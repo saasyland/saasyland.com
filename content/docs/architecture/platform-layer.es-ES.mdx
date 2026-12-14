@@ -64,7 +64,7 @@ Los bindings de una funcionalidad también son entradas propias. Los buckets de 
 ## Tipos
 
 - `.cloudflare/types/index.d.ts`, que Git ignora, lo generan `bun run typegen` (`vp exec cf workers types --mode development`) y cada `vp dev` y `vp build`. Deduce `Cloudflare.Env` de `cloudflare.config.ts`: todos los bindings, `ASSETS` incluido, todos los secretos y todas las variables, y un binding que solo declaran algunos modos, como `AFFONSO_PROGRAM_ID`, es opcional.
-- Una funcionalidad declara en `src/types/<feature>.d.ts` solo lo que `cloudflare.config.ts` no puede expresar: `polar.d.ts`, los dos valores de `POLAR_SERVER`; `repository-facts.d.ts`, los módulos `virtual:repository-facts` y `virtual:repository-tables`, y `content-indexes.d.ts`, el módulo `virtual:content-indexes`. `use-intl.d.ts` registra los tipos de mensajes y de formatos de use-intl, y `src/types/vite-env.d.ts`, en la raíz del repositorio, declara los valores de `import.meta.env` que lee la compilación, `VITE_GITHUB_TEST_STAR_COUNT`.
+- Una funcionalidad declara en `src/types/<feature>.d.ts` solo lo que `cloudflare.config.ts` no puede expresar: `polar.d.ts`, los dos valores de `POLAR_SERVER`; `repository-facts.d.ts`, los módulos `virtual:repository-facts` y `virtual:repository-tables`, y `content-indexes.d.ts`, los módulos `virtual:content-indexes`, `virtual:docs-search` y `virtual:changelog-pages`. `use-intl.d.ts` registra los tipos de mensajes y de formatos de use-intl, y `src/types/vite-env.d.ts` declara los valores de `import.meta.env` que lee la compilación, `VITE_GITHUB_TEST_STAR_COUNT`.
 - `src/types/router.d.ts` registra el tipo del router y la opción de ruta `staticData.namespaces`.
 
 ## Infraestructura del runtime de pruebas

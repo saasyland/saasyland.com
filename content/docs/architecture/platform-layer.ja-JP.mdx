@@ -64,7 +64,7 @@ Vite プラグインのエントリーには、プラグインのパッケージ
 ## 型
 
 - Git が無視する `.cloudflare/types/index.d.ts` は、`bun run typegen`（`vp exec cf workers types --mode development`）と、すべての `vp dev` と `vp build` が生成します。このファイルは `cloudflare.config.ts` から `Cloudflare.Env` を推論します。`ASSETS` を含むすべてのバインディング、すべてのシークレットと変数が含まれ、`AFFONSO_PROGRAM_ID` のように一部のモードだけが宣言するバインディングは省略可能になります。
-- 機能が `src/types/<feature>.d.ts` で宣言するのは、`cloudflare.config.ts` で表現できないものだけです。`polar.d.ts` は `POLAR_SERVER` の 2 つの値、`repository-facts.d.ts` は `virtual:repository-facts` と `virtual:repository-tables` のモジュール、`content-indexes.d.ts` は `virtual:content-indexes` モジュールを宣言します。`use-intl.d.ts` は use-intl のメッセージとフォーマットの型を登録し、リポジトリのルートにある `src/types/vite-env.d.ts` はビルドが読む `import.meta.env` の値 `VITE_GITHUB_TEST_STAR_COUNT` を宣言します。
+- 機能が `src/types/<feature>.d.ts` で宣言するのは、`cloudflare.config.ts` で表現できないものだけです。`polar.d.ts` は `POLAR_SERVER` の 2 つの値、`repository-facts.d.ts` は `virtual:repository-facts` と `virtual:repository-tables` のモジュール、`content-indexes.d.ts` は `virtual:content-indexes`、`virtual:docs-search`、`virtual:changelog-pages` モジュールを宣言します。`use-intl.d.ts` は use-intl のメッセージとフォーマットの型を登録し、`src/types/vite-env.d.ts` はビルドが読む `import.meta.env` の値 `VITE_GITHUB_TEST_STAR_COUNT` を宣言します。
 - `src/types/router.d.ts` は、ルーターの型と `staticData.namespaces` ルートオプションを登録します。
 
 ## テストランタイムの配線

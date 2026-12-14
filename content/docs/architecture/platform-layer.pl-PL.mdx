@@ -64,7 +64,7 @@ Bindingi funkcji też są osobnymi wpisami. Buckety R2 należą do funkcji, `MED
 ## Typy
 
 - `.cloudflare/types/index.d.ts`, który Git pomija, generują `bun run typegen` (`vp exec cf workers types --mode development`) oraz każde `vp dev` i `vp build`. Wyprowadza on `Cloudflare.Env` z `cloudflare.config.ts`: każdy binding, także `ASSETS`, każdy sekret i każdą zmienną, a binding deklarowany tylko w niektórych trybach, taki jak `AFFONSO_PROGRAM_ID`, jest opcjonalny.
-- Funkcja deklaruje w `src/types/<feature>.d.ts` tylko to, czego `cloudflare.config.ts` nie potrafi wyrazić: `polar.d.ts` dwie wartości `POLAR_SERVER`, `repository-facts.d.ts` moduły `virtual:repository-facts` i `virtual:repository-tables`, a `content-indexes.d.ts` moduł `virtual:content-indexes`. `use-intl.d.ts` rejestruje typy komunikatów i formatów use-intl, a `src/types/vite-env.d.ts` w katalogu głównym repozytorium deklaruje wartości `import.meta.env`, które czyta build, czyli `VITE_GITHUB_TEST_STAR_COUNT`.
+- Funkcja deklaruje w `src/types/<feature>.d.ts` tylko to, czego `cloudflare.config.ts` nie potrafi wyrazić: `polar.d.ts` dwie wartości `POLAR_SERVER`, `repository-facts.d.ts` moduły `virtual:repository-facts` i `virtual:repository-tables`, a `content-indexes.d.ts` moduły `virtual:content-indexes`, `virtual:docs-search` i `virtual:changelog-pages`. `use-intl.d.ts` rejestruje typy komunikatów i formatów use-intl, a `src/types/vite-env.d.ts` deklaruje wartości `import.meta.env`, które czyta build, czyli `VITE_GITHUB_TEST_STAR_COUNT`.
 - `src/types/router.d.ts` rejestruje typ routera i opcję trasy `staticData.namespaces`.
 
 ## Konfiguracja środowiska testowego

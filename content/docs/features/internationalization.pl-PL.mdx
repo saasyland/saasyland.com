@@ -21,7 +21,7 @@ Gdy język w adresie URL dokumentu różni się od zapisanego w pliku cookie, Wo
 
 Komunikaty to pliki `messages/<locale>/<namespace>.json`; nazwa pliku jest przestrzenią nazw, na przykład `pages.admin.users`, `components.custom.footer`, `emails.verify-email`, `auth.validations` lub `common`. Każda przestrzeń nazw strony zawiera `metadata.title` i `metadata.description`.
 
-- Główne przestrzenie nazw (`common`, `components.*`, `errors*`) są wczytywane z wyprzedzeniem w `beforeLoad` głównej trasy.
+- Główne przestrzenie nazw (`common`, `components.*`, `errors*` oraz etykiety funkcji `navigation.*` i `dashboard.*`) są wczytywane z wyprzedzeniem w `beforeLoad` głównej trasy.
 - Layout deklaruje `NAMESPACES`, a strona `NAMESPACE`. Obie stałe trafiają do `staticData.namespaces`, a loader wczytuje je z wyprzedzeniem:
 
 ```ts

@@ -21,7 +21,7 @@ Cuando el idioma de la URL de un documento no coincide con la cookie, el Worker 
 
 Los mensajes son `messages/<locale>/<namespace>.json`; el nombre del archivo es el espacio de nombres, por ejemplo `pages.admin.users`, `components.custom.footer`, `emails.verify-email`, `auth.validations` o `common`. Cada espacio de nombres de página tiene `metadata.title` y `metadata.description`.
 
-- Los espacios de nombres raíz (`common`, `components.*`, `errors*`) se precargan en el `beforeLoad` raíz.
+- Los espacios de nombres raíz (`common`, `components.*`, `errors*` y las etiquetas `navigation.*` y `dashboard.*` de las funcionalidades) se precargan en el `beforeLoad` raíz.
 - Un layout declara `NAMESPACES` y una página declara `NAMESPACE`. Ambos van a `staticData.namespaces` y el loader los precarga:
 
 ```ts

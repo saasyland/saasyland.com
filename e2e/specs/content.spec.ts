@@ -12,6 +12,7 @@ import { DOCS_CONTENT_ID } from "~/src/data/navigation.constants"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { CHANGELOG_DIRECTORY, ENTRY_ORIGIN, entryItems, originOf, readChangelog } from "~/src/lib/changelog"
+import ukrainianFumadocs from "~/messages/uk-UA/fumadocs.json" with { type: "json" }
 import {
   CHANGELOG_DATE_FORMAT,
   changelogDateName,
@@ -24,6 +25,7 @@ import { APP_GITHUB_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 import { expect, test } from "~/e2e/fixtures/test"
 import { APP_NAVIGATION_WAIT_UNTIL, turnOnDataSaver } from "~/e2e/pages/base-page"
+import { SMALL_PHONE_VIEWPORT } from "~/e2e/data/viewports"
 
 const titleOf = (file: string) => /^title: "(?<title>.+)"$/mu.exec(readFileSync(file, "utf8"))?.groups?.["title"]
 
@@ -183,6 +185,24 @@ test("a blog post's FAQ opens an answer with JavaScript turned off, one answer a
   await expect(answers.nth(1)).toHaveAttribute("open", "")
   await expect(answers.nth(0)).not.toHaveAttribute("open")
   await expect(answers.nth(1).locator(":scope > div")).not.toHaveCSS("transition-property", /height/u)
+})
+
+test("a docs page links its Markdown file and its Open menu opens ChatGPT or Claude with JavaScript turned off, in controls that fit a small phone", async ({
+  pageWithoutJavaScript,
+}) => {
+  const path = `/uk-UA${INSTALLATION_PATH}`
+  await pageWithoutJavaScript.setViewportSize(SMALL_PHONE_VIEWPORT)
+  await pageWithoutJavaScript.goto(path)
+  const markdown = pageWithoutJavaScript.getByRole("link", { name: ukrainianFumadocs.page.viewAsMarkdown })
+  const claude = pageWithoutJavaScript.getByRole("link", { name: ukrainianFumadocs.page.openInClaude })
+
+  await expect(markdown).toHaveAttribute("href", `${path}.md`)
+  await expect(claude).toBeHidden()
+  await pageWithoutJavaScript.getByRole("button", { exact: true, name: ukrainianFumadocs.page.open }).click()
+  await expect(claude).toBeInViewport({ ratio: 1 })
+  expect(new URL((await claude.getAttribute("href")) ?? "").searchParams.get("q")).toContain(`${path}.md`)
+  await expect(pageWithoutJavaScript.getByRole("link", { name: ukrainianFumadocs.page.openInChatGpt })).toHaveAttribute("target", "_blank")
+  expect(await pageWithoutJavaScript.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
 })
 
 test.describe("the table of contents at the top of a docs page on a phone", () => {

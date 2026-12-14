@@ -47,6 +47,15 @@ export const CONTENT_FLOWS = [
   },
   {
     feature: FLOW_FEATURE.CONTENT,
+    id: "docs-page-actions",
+    outcome: "A docs page links its Markdown file, and its Open menu opens it in ChatGPT or Claude with a prompt in its language, with JavaScript turned off and on a small phone",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      { spec: "content.spec.ts", title: "a docs page links its Markdown file and its Open menu opens ChatGPT or Claude with JavaScript turned off, in controls that fit a small phone" },
+    ],
+  },
+  {
+    feature: FLOW_FEATURE.CONTENT,
     id: "docs-page-lists",
     outcome: "The docs home links every docs page of its language, and the index of every section links every page of that section",
     status: FLOW_STATUS.COVERED,

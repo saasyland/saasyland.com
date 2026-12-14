@@ -7,7 +7,12 @@
   },
   "page": {
     "edit": "Редагувати цю сторінку на GitHub",
-    "updated": "Оновлено <time>{date}</time>"
+    "open": "Відкрити",
+    "openInChatGpt": "Відкрити в ChatGPT",
+    "openInClaude": "Відкрити в Claude",
+    "prompt": "Прочитай {url} і дай відповідь на мої запитання про неї.",
+    "updated": "Оновлено <time>{date}</time>",
+    "viewAsMarkdown": "Переглянути як Markdown"
   },
   "pagination": {
     "next": "Наступна сторінка",

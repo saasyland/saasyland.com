@@ -218,7 +218,7 @@ export const TwoFactorForm = (): JSX.Element => {
       {usesBackupCode && <BackupCodeForm />}
       {!usesBackupCode && <TotpForm />}
       <Button
-        className="h-11 w-full gap-2 bg-transparent text-body-sm text-foreground transition-[background-color,border-color,color,translate] dark:border-border dark:bg-transparent dark:hover:bg-muted"
+        className="h-auto min-h-11 w-full gap-2 bg-transparent py-2 text-body-sm text-balance whitespace-normal text-foreground transition-[background-color,border-color,color,translate] dark:border-border dark:bg-transparent dark:hover:bg-muted"
         onPress={() => {
           setUsesBackupCode(!usesBackupCode)
         }}

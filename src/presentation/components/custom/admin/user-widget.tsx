@@ -2,7 +2,7 @@ import { type JSX } from "react"
 
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { useRouter } from "@tanstack/react-router"
-import { ChevronsUpDown, Settings } from "lucide-react"
+import { ChevronsUpDown, LayoutDashboard, Settings } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
 import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
@@ -32,6 +32,10 @@ export const UserWidget = (): JSX.Element | undefined => {
     void router.navigate({ to: ROUTES.ADMIN.SETTINGS })
   }
 
+  const handleOpenWorkspace = () => {
+    void router.navigate({ to: ROUTES.APP.INDEX })
+  }
+
   return (
     <SidebarMenu>
       <SidebarMenuItem>
@@ -56,6 +60,10 @@ export const UserWidget = (): JSX.Element | undefined => {
             <DropdownMenuItem onAction={handleOpenSettings}>
               <Settings className="size-4" />
               {t("settings")}
+            </DropdownMenuItem>
+            <DropdownMenuItem onAction={handleOpenWorkspace}>
+              <LayoutDashboard className="size-4" />
+              {t("workspace")}
             </DropdownMenuItem>
             <SignOutButton />
           </DropdownMenu>

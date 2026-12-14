@@ -71,16 +71,17 @@ metaTitle: "Довідник маршрутів: сторінки, шляхи AP
 
 Макет `/auth` (`auth.tsx`) не має guard-функції; їх мають окремі сторінки.
 
-| Шлях                    | Константа              | Файл маршруту              | Guard-функція                                             |
-| ----------------------- | ---------------------- | -------------------------- | --------------------------------------------------------- |
-| `/auth/sign-in`         | `AUTH.SIGN_IN`         | `auth.sign-in.tsx`         | `redirectIfSignedIn`                                      |
-| `/auth/sign-up`         | `AUTH.SIGN_UP`         | `auth.sign-up.tsx`         | `redirectIfSignedIn`                                      |
-| `/auth/forgot-password` | `AUTH.FORGOT_PASSWORD` | `auth.forgot-password.tsx` | немає                                                     |
-| `/auth/reset-password`  | `AUTH.RESET_PASSWORD`  | `auth.reset-password.tsx`  | немає                                                     |
-| `/auth/two-factor`      | `AUTH.TWO_FACTOR`      | `auth.two-factor.tsx`      | немає                                                     |
-| `/auth/verify-email`    | `AUTH.VERIFY_EMAIL`    | `auth.verify-email.tsx`    | Перенаправляє `token` на ендпоінт верифікації Better Auth |
-| `/auth/invite`          | `AUTH.INVITE`          | `auth.invite.tsx`          | немає                                                     |
-| `/auth/callback`        | `AUTH.CALLBACK`        | `auth.callback.tsx`        | `redirectAfterAuth`                                       |
+| Шлях                     | Константа               | Файл маршруту               | Guard-функція                                             |
+| ------------------------ | ----------------------- | --------------------------- | --------------------------------------------------------- |
+| `/auth/sign-in`          | `AUTH.SIGN_IN`          | `auth.sign-in.tsx`          | `redirectIfSignedIn`                                      |
+| `/auth/sign-up`          | `AUTH.SIGN_UP`          | `auth.sign-up.tsx`          | `redirectIfSignedIn`                                      |
+| `/auth/forgot-password`  | `AUTH.FORGOT_PASSWORD`  | `auth.forgot-password.tsx`  | немає                                                     |
+| `/auth/reset-password`   | `AUTH.RESET_PASSWORD`   | `auth.reset-password.tsx`   | немає                                                     |
+| `/auth/two-factor`       | `AUTH.TWO_FACTOR`       | `auth.two-factor.tsx`       | немає                                                     |
+| `/auth/two-factor-setup` | `AUTH.TWO_FACTOR_SETUP` | `auth.two-factor-setup.tsx` | `requireStaffTwoFactorSetup`                              |
+| `/auth/verify-email`     | `AUTH.VERIFY_EMAIL`     | `auth.verify-email.tsx`     | Перенаправляє `token` на ендпоінт верифікації Better Auth |
+| `/auth/invite`           | `AUTH.INVITE`           | `auth.invite.tsx`           | немає                                                     |
+| `/auth/callback`         | `AUTH.CALLBACK`         | `auth.callback.tsx`         | `redirectAfterAuth`                                       |
 
 ## Клієнтський застосунок
 

@@ -121,9 +121,8 @@ describe("two-factor verification", () => {
     }
     await user.type(screen.getByLabelText(mode === "backup" ? labels.backupCode : labels.code), mode === "backup" ? backupCode : code)
     await user.click(screen.getByRole("button", { name: labels.submit }))
-    await waitFor(() => {
-      expect(toast.error).toHaveBeenCalledWith(errorsMessages.codes.INTERNAL_ERROR)
-    })
+    expect(await screen.findByRole("alert")).toHaveTextContent(errorsMessages.codes.INTERNAL_ERROR)
+    expect(toast.error).not.toHaveBeenCalled()
     expect(screen.getByRole("button", { name: labels.submit })).toBeEnabled()
     expect(navigate).not.toHaveBeenCalled()
     expect(toast.success).not.toHaveBeenCalled()

@@ -1,0 +1,18 @@
+{
+  "metadata": {
+    "title": "Proteja seu acesso ao painel administrativo",
+    "description": "O painel administrativo do {appName} abre depois que a autenticação de dois fatores estiver ativada."
+  },
+  "title": "Proteja seu acesso ao painel administrativo",
+  "description": "Com a sua função, você pode alterar o site e ver dados de clientes, por isso o painel administrativo só abre para contas que confirmam o login com uma segunda etapa: um código de um aplicativo autenticador. A configuração leva cerca de um minuto, e o painel abre logo em seguida.",
+  "needs": {
+    "title": "Você precisa de",
+    "app": "Um aplicativo autenticador, no celular ou no seu gerenciador de senhas",
+    "password": "A senha que você usa para entrar",
+    "codes": "Um lugar seguro para seus códigos de backup"
+  },
+  "needsPassword": "Sua conta entra com GitHub ou Google e ainda não tem senha. A autenticação de dois fatores protege o login com senha, então defina uma nas suas configurações de segurança primeiro e depois volte aqui.",
+  "start": "Iniciar a configuração",
+  "setPassword": "Definir uma senha",
+  "workspace": "Ir para a sua área do cliente"
+}

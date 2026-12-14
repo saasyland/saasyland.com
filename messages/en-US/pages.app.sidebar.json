@@ -3,7 +3,7 @@
     "label": "App navigation",
     "resources": "Resources",
     "support": "Contact support",
-    "website": "Back to website"
+    "adminConsole": "Admin console"
   },
   "account": {
     "label": "Your account"

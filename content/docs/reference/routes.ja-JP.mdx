@@ -71,16 +71,17 @@ metaTitle: "ルート一覧：ページ、API パス、ガード"
 
 `/auth` レイアウト（`auth.tsx`）にはガードがなく、個々のページがガードを持ちます。
 
-| パス                    | 定数                   | ルートファイル             | ガード                                                    |
-| ----------------------- | ---------------------- | -------------------------- | --------------------------------------------------------- |
-| `/auth/sign-in`         | `AUTH.SIGN_IN`         | `auth.sign-in.tsx`         | `redirectIfSignedIn`                                      |
-| `/auth/sign-up`         | `AUTH.SIGN_UP`         | `auth.sign-up.tsx`         | `redirectIfSignedIn`                                      |
-| `/auth/forgot-password` | `AUTH.FORGOT_PASSWORD` | `auth.forgot-password.tsx` | なし                                                      |
-| `/auth/reset-password`  | `AUTH.RESET_PASSWORD`  | `auth.reset-password.tsx`  | なし                                                      |
-| `/auth/two-factor`      | `AUTH.TWO_FACTOR`      | `auth.two-factor.tsx`      | なし                                                      |
-| `/auth/verify-email`    | `AUTH.VERIFY_EMAIL`    | `auth.verify-email.tsx`    | `token` を Better Auth の検証エンドポイントにリダイレクト |
-| `/auth/invite`          | `AUTH.INVITE`          | `auth.invite.tsx`          | なし                                                      |
-| `/auth/callback`        | `AUTH.CALLBACK`        | `auth.callback.tsx`        | `redirectAfterAuth`                                       |
+| パス                     | 定数                    | ルートファイル              | ガード                                                    |
+| ------------------------ | ----------------------- | --------------------------- | --------------------------------------------------------- |
+| `/auth/sign-in`          | `AUTH.SIGN_IN`          | `auth.sign-in.tsx`          | `redirectIfSignedIn`                                      |
+| `/auth/sign-up`          | `AUTH.SIGN_UP`          | `auth.sign-up.tsx`          | `redirectIfSignedIn`                                      |
+| `/auth/forgot-password`  | `AUTH.FORGOT_PASSWORD`  | `auth.forgot-password.tsx`  | なし                                                      |
+| `/auth/reset-password`   | `AUTH.RESET_PASSWORD`   | `auth.reset-password.tsx`   | なし                                                      |
+| `/auth/two-factor`       | `AUTH.TWO_FACTOR`       | `auth.two-factor.tsx`       | なし                                                      |
+| `/auth/two-factor-setup` | `AUTH.TWO_FACTOR_SETUP` | `auth.two-factor-setup.tsx` | `requireStaffTwoFactorSetup`                              |
+| `/auth/verify-email`     | `AUTH.VERIFY_EMAIL`     | `auth.verify-email.tsx`     | `token` を Better Auth の検証エンドポイントにリダイレクト |
+| `/auth/invite`           | `AUTH.INVITE`           | `auth.invite.tsx`           | なし                                                      |
+| `/auth/callback`         | `AUTH.CALLBACK`         | `auth.callback.tsx`         | `redirectAfterAuth`                                       |
 
 ## 顧客アプリ
 

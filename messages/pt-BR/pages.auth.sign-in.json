@@ -12,8 +12,7 @@
     "submitting": "Entrando...",
     "success": "Login realizado com sucesso!",
     "noAccount": "Não tem uma conta? <signup>Criar conta</signup>",
-    "forgotPassword": "Esqueceu a senha?",
-    "resetPassword": "Redefinir a senha"
+    "forgotPassword": "Esqueceu a senha?"
   },
   "sessionEnded": "Sua sessão terminou. Entre para continuar.",
   "sessionEndedTo": "Sua sessão terminou. Entre para voltar a {page}."

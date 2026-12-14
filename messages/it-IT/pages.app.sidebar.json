@@ -3,7 +3,7 @@
     "label": "Navigazione dell’applicazione",
     "resources": "Risorse",
     "support": "Contatta l’assistenza",
-    "website": "Torna al sito"
+    "adminConsole": "Console di amministrazione"
   },
   "account": {
     "label": "Il tuo account"

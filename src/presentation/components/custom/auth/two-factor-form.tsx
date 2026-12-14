@@ -23,6 +23,7 @@ import { Field, FieldLabel } from "~/src/presentation/components/shadcn/field"
 import { Input } from "~/src/presentation/components/shadcn/input"
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "~/src/presentation/components/shadcn/input-otp"
 
+import { AuthError } from "~/src/presentation/components/custom/auth/auth-error"
 import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
 
 const SUBMIT_CLASS = "h-11 w-full gap-2 px-5 text-body-sm font-semibold transition-[background-color,color,translate]"
@@ -36,10 +37,15 @@ const TotpForm = (): JSX.Element => {
 
   const { finishSignIn } = useAuthRedirect()
 
+  const [failure, setFailure] = useState<string>()
+
   const verifyTotp = useMutation({
     ...verifyTotpMutation,
     onError: (error) => {
-      toast.error(errorMessage(error))
+      setFailure(errorMessage(error))
+    },
+    onMutate: () => {
+      setFailure(undefined)
     },
     onSuccess: async () => {
       toast.success(t("success"))
@@ -77,6 +83,7 @@ const TotpForm = (): JSX.Element => {
               <InputOTP
                 aria-describedby="two-factor-code-error"
                 aria-invalid={isInvalid}
+                containerClassName="w-full"
                 id="two-factor-code"
                 maxLength={TWO_FACTOR_CODE_LENGTH}
                 name={field.name}
@@ -84,10 +91,10 @@ const TotpForm = (): JSX.Element => {
                 onChange={field.handleChange}
                 value={field.state.value}
               >
-                <InputOTPGroup>
+                <InputOTPGroup className="w-full">
                   {createOtpSlotIndices(TWO_FACTOR_CODE_LENGTH).map((index) => (
                     <InputOTPSlot
-                      className="size-12 border-input text-lead tabular-nums transition-[border-color,box-shadow] duration-200 ease-exp data-[active=true]:border-ring data-[active=true]:ring-3 data-[active=true]:ring-ring/50"
+                      className="h-12 flex-1 border-input text-lead tabular-nums transition-[border-color,box-shadow] duration-200 ease-exp data-[active=true]:border-ring data-[active=true]:ring-3 data-[active=true]:ring-ring/50"
                       index={index}
                       key={index}
                     />
@@ -107,6 +114,8 @@ const TotpForm = (): JSX.Element => {
         }}
       </form.Field>
 
+      {failure !== undefined && <AuthError message={failure} />}
+
       <Button className={SUBMIT_CLASS} data-testid="two-factor-form-submit-button" isPending={verifyTotp.isPending} type="submit">
         {verifyTotp.isPending && <Loader2 aria-hidden className="size-4 animate-spin" strokeWidth={1.5} />}
         {t(verifyTotp.isPending ? "submitting" : "submit")}
@@ -121,10 +130,15 @@ const BackupCodeForm = (): JSX.Element => {
 
   const { finishSignIn } = useAuthRedirect()
 
+  const [failure, setFailure] = useState<string>()
+
   const verifyBackupCode = useMutation({
     ...verifyBackupCodeMutation,
     onError: (error) => {
-      toast.error(errorMessage(error))
+      setFailure(errorMessage(error))
+    },
+    onMutate: () => {
+      setFailure(undefined)
     },
     onSuccess: async () => {
       toast.success(t("success"))
@@ -185,6 +199,8 @@ const BackupCodeForm = (): JSX.Element => {
         }}
       </form.Field>
 
+      {failure !== undefined && <AuthError message={failure} />}
+
       <Button className={SUBMIT_CLASS} data-testid="two-factor-backup-submit-button" isPending={verifyBackupCode.isPending} type="submit">
         {verifyBackupCode.isPending && <Loader2 aria-hidden className="size-4 animate-spin" strokeWidth={1.5} />}
         {t(verifyBackupCode.isPending ? "submitting" : "submit")}
@@ -202,7 +218,7 @@ export const TwoFactorForm = (): JSX.Element => {
       {usesBackupCode && <BackupCodeForm />}
       {!usesBackupCode && <TotpForm />}
       <Button
-        className="h-11 w-full gap-2 bg-transparent text-body-sm text-foreground transition-[background-color,border-color,color,translate] dark:border-border dark:bg-transparent dark:hover:bg-muted"
+        className="h-auto min-h-11 w-full gap-2 bg-transparent py-2 text-body-sm text-balance whitespace-normal text-foreground transition-[background-color,border-color,color,translate] dark:border-border dark:bg-transparent dark:hover:bg-muted"
         onPress={() => {
           setUsesBackupCode(!usesBackupCode)
         }}

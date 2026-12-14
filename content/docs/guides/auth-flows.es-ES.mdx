@@ -24,7 +24,7 @@ Better Auth (`src/integrations/better-auth/auth.server.ts`) guarda usuarios, ses
 ## Inicio de sesión
 
 1. `SignInForm` llama a `signIn.email` del cliente de Better Auth.
-2. Un rechazo se queda encima del botón hasta el siguiente intento. Si el correo o la contraseña son incorrectos, enlaza a `/auth/forgot-password` con la dirección escrita y `redirect`, y ofrece GitHub y Google. Una cuenta cuya dirección no está confirmada recibe `EMAIL_NOT_VERIFIED`, Better Auth envía un enlace de verificación nuevo (`sendOnSignIn`) en el idioma de la página de inicio de sesión y con su `redirect`, y el formulario abre `/auth/verify-email` con la dirección de correo, `redirect` y `unverified`.
+2. Un rechazo se queda encima del botón como una alerta breve hasta el siguiente intento. Si el correo o la contraseña son incorrectos, se destaca **¿Has olvidado tu contraseña?**, junto a la etiqueta de la contraseña, que enlaza a `/auth/forgot-password` con la dirección escrita y `redirect`. Una cuenta cuya dirección no está confirmada recibe `EMAIL_NOT_VERIFIED`, Better Auth envía un enlace de verificación nuevo (`sendOnSignIn`) en el idioma de la página de inicio de sesión y con su `redirect`, y el formulario abre `/auth/verify-email` con la dirección de correo, `redirect` y `unverified`.
 3. Una cuenta con doble factor recibe `twoFactorRedirect`; `SignInForm` abre `/auth/two-factor`, conservando `redirect`.
 4. Si todo va bien, `finishSignIn` de `useAuthRedirect` elimina de la caché de queries los datos del usuario anterior, vacía la caché del router y navega a `/auth/callback`, que continúa a `redirect` o al espacio de trabajo del rol.
 

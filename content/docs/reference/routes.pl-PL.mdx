@@ -71,16 +71,17 @@ Layout `/courses` (`_site._marketing.courses.tsx`) znajduje się, tak jak blog, 
 
 Layout `/auth` (`auth.tsx`) nie ma guarda; mają go poszczególne strony.
 
-| Ścieżka                 | Stała                  | Plik trasy                 | Guard                                                          |
-| ----------------------- | ---------------------- | -------------------------- | -------------------------------------------------------------- |
-| `/auth/sign-in`         | `AUTH.SIGN_IN`         | `auth.sign-in.tsx`         | `redirectIfSignedIn`                                           |
-| `/auth/sign-up`         | `AUTH.SIGN_UP`         | `auth.sign-up.tsx`         | `redirectIfSignedIn`                                           |
-| `/auth/forgot-password` | `AUTH.FORGOT_PASSWORD` | `auth.forgot-password.tsx` | brak                                                           |
-| `/auth/reset-password`  | `AUTH.RESET_PASSWORD`  | `auth.reset-password.tsx`  | brak                                                           |
-| `/auth/two-factor`      | `AUTH.TWO_FACTOR`      | `auth.two-factor.tsx`      | brak                                                           |
-| `/auth/verify-email`    | `AUTH.VERIFY_EMAIL`    | `auth.verify-email.tsx`    | Przekierowuje `token` do endpointu weryfikacyjnego Better Auth |
-| `/auth/invite`          | `AUTH.INVITE`          | `auth.invite.tsx`          | brak                                                           |
-| `/auth/callback`        | `AUTH.CALLBACK`        | `auth.callback.tsx`        | `redirectAfterAuth`                                            |
+| Ścieżka                  | Stała                   | Plik trasy                  | Guard                                                          |
+| ------------------------ | ----------------------- | --------------------------- | -------------------------------------------------------------- |
+| `/auth/sign-in`          | `AUTH.SIGN_IN`          | `auth.sign-in.tsx`          | `redirectIfSignedIn`                                           |
+| `/auth/sign-up`          | `AUTH.SIGN_UP`          | `auth.sign-up.tsx`          | `redirectIfSignedIn`                                           |
+| `/auth/forgot-password`  | `AUTH.FORGOT_PASSWORD`  | `auth.forgot-password.tsx`  | brak                                                           |
+| `/auth/reset-password`   | `AUTH.RESET_PASSWORD`   | `auth.reset-password.tsx`   | brak                                                           |
+| `/auth/two-factor`       | `AUTH.TWO_FACTOR`       | `auth.two-factor.tsx`       | brak                                                           |
+| `/auth/two-factor-setup` | `AUTH.TWO_FACTOR_SETUP` | `auth.two-factor-setup.tsx` | `requireStaffTwoFactorSetup`                                   |
+| `/auth/verify-email`     | `AUTH.VERIFY_EMAIL`     | `auth.verify-email.tsx`     | Przekierowuje `token` do endpointu weryfikacyjnego Better Auth |
+| `/auth/invite`           | `AUTH.INVITE`           | `auth.invite.tsx`           | brak                                                           |
+| `/auth/callback`         | `AUTH.CALLBACK`         | `auth.callback.tsx`         | `redirectAfterAuth`                                            |
 
 ## Panel klienta
 

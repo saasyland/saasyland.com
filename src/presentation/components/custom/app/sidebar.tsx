@@ -1,8 +1,10 @@
 import type { JSX } from "react"
 
 import { Link, getRouteApi, useRouterState } from "@tanstack/react-router"
-import { Mail } from "lucide-react"
+import { Mail, ShieldCheck } from "lucide-react"
 import { useTranslations } from "use-intl/react"
+
+import { STAFF_PERMISSION, hasPermission } from "~/src/integrations/better-auth/auth.access"
 
 import { APP_NAVIGATION, APP_RESOURCE_NAVIGATION } from "~/src/data/navigation"
 
@@ -85,6 +87,14 @@ export const AppSidebar = (): JSX.Element => {
                   </SidebarMenuItem>
                 )
               })}
+              {hasPermission({ permission: STAFF_PERMISSION, role: user.role }) && (
+                <SidebarMenuItem>
+                  <SidebarMenuLink className="h-9 gap-2.5 rounded-md px-2 text-body-sm" onPress={closeMobile} to={ROUTES.ADMIN.INDEX}>
+                    <ShieldCheck aria-hidden className="text-muted-foreground" strokeWidth={1.5} />
+                    <span>{t("pages.app.sidebar.navigation.adminConsole")}</span>
+                  </SidebarMenuLink>
+                </SidebarMenuItem>
+              )}
             </SidebarMenu>
           </SidebarGroup>
         </nav>

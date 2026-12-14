@@ -1,6 +1,13 @@
 import { type JSX, useState } from "react"
 
+import { useSuspenseQuery } from "@tanstack/react-query"
+import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
+
+import { STAFF_PERMISSION, hasPermission } from "~/src/integrations/better-auth/auth.access"
+import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
+
+import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
 
 import { TWO_FACTOR_INTENT, type TwoFactorIntent } from "~/src/data/auth"
 
@@ -29,9 +36,21 @@ export const TwoFactorDialog = ({ intent, onClose }: TwoFactorDialogProps): JSX.
 
   const [dialog, setDialog] = useState<TwoFactorStep>(PASSWORD_STEP)
 
+  const { finishSignIn } = useAuthRedirect()
+  const role = useSuspenseQuery(getCurrentSessionQuery).data?.user.role
+  const opensConsole = intent === TWO_FACTOR_INTENT.ENABLE && hasPermission({ permission: STAFF_PERMISSION, role })
+
   const close = (): void => {
     setDialog(PASSWORD_STEP)
     onClose()
+  }
+
+  const finish = (): void => {
+    close()
+    if (opensConsole) {
+      toast.success(t("consoleOpen"))
+      void finishSignIn()
+    }
   }
 
   const isPasswordStep = dialog.step === "password"
@@ -62,13 +81,14 @@ export const TwoFactorDialog = ({ intent, onClose }: TwoFactorDialogProps): JSX.
       )}
       {dialog.step === "verify" && (
         <TwoFactorVerifyStep
+          announcesEnabled={!opensConsole}
           onVerified={() => {
             setDialog({ backupCodes: dialog.backupCodes, step: "codes" })
           }}
           totpUri={dialog.totpUri}
         />
       )}
-      {dialog.step === "codes" && <BackupCodes backupCodes={dialog.backupCodes} onDone={close} />}
+      {dialog.step === "codes" && <BackupCodes backupCodes={dialog.backupCodes} onDone={finish} />}
     </Dialog>
   )
 }

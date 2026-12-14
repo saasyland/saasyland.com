@@ -38,22 +38,29 @@ export const BackupCodes = ({ backupCodes, onDone }: BackupCodesProps): JSX.Elem
 
   return (
     <div className="flex flex-col gap-4">
-      <ul className="grid grid-cols-2 gap-x-4 gap-y-1.5 rounded-lg border border-border bg-muted/40 p-4 font-mono text-sm text-foreground">
+      <ul className="grid grid-cols-2 gap-x-6 gap-y-2 rounded-md border border-border bg-muted/40 px-4 py-3 font-mono text-sm tracking-wide text-foreground">
         {backupCodes.map((code) => (
           <li key={code}>{code}</li>
         ))}
       </ul>
-      <div className="flex flex-wrap gap-2">
-        <Button onPress={copy} size="sm" variant="outline">
+      <div className="grid grid-cols-2 gap-2">
+        <Button className="w-full" onPress={copy} variant="outline">
           <Copy aria-hidden />
           {t("copyCodes")}
         </Button>
-        <AnchorButton download={FILE_NAME} href={`data:text/plain;charset=utf-8,${encodeURIComponent(file)}`} size="sm" variant="outline">
+        <AnchorButton
+          className="w-full"
+          download={FILE_NAME}
+          href={`data:text/plain;charset=utf-8,${encodeURIComponent(file)}`}
+          variant="outline"
+        >
           <Download aria-hidden />
           {t("downloadCodes")}
         </AnchorButton>
       </div>
-      <Button onPress={onDone}>{t("saved")}</Button>
+      <Button className="h-10 w-full" onPress={onDone}>
+        {t("saved")}
+      </Button>
     </div>
   )
 }

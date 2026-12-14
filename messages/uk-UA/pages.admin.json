@@ -9,7 +9,8 @@
       "home": "Головна"
     },
     "userWidget": {
-      "settings": "Налаштування"
+      "settings": "Налаштування",
+      "workspace": "Кабінет клієнта"
     },
     "formLanguages": {
       "label": "Мова",

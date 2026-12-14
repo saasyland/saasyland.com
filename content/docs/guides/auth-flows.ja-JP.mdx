@@ -24,7 +24,7 @@ Better Auth（`src/integrations/better-auth/auth.server.ts`）は、ユーザー
 ## サインイン
 
 1. `SignInForm` が、Better Auth クライアントの `signIn.email` を呼び出します。
-2. 拒否されたときのメッセージは、次の試行までボタンの上に表示されたままになります。メールアドレスまたはパスワードが違う場合は、入力したアドレスと `redirect` を付けた `/auth/forgot-password` へのリンクと、GitHub と Google を案内します。アドレスが未確認のアカウントには `EMAIL_NOT_VERIFIED` が返されます。Better Auth はサインインページのロケールとその `redirect` で新しい認証リンクを送信し（`sendOnSignIn`）、フォームはメールアドレス、`redirect`、`unverified` を付けて `/auth/verify-email` を開きます。
+2. 拒否されたときのメッセージは、次の試行まで短いアラートとしてボタンの上に表示されたままになります。メールアドレスまたはパスワードが違う場合は、パスワード欄のラベルの横にある **パスワードをお忘れですか？** が強調されます。このリンクは、入力したアドレスと `redirect` を付けて `/auth/forgot-password` を開きます。アドレスが未確認のアカウントには `EMAIL_NOT_VERIFIED` が返されます。Better Auth はサインインページのロケールとその `redirect` で新しい認証リンクを送信し（`sendOnSignIn`）、フォームはメールアドレス、`redirect`、`unverified` を付けて `/auth/verify-email` を開きます。
 3. 二段階認証が有効なアカウントは `twoFactorRedirect` を受け取り、`SignInForm` が `redirect` を保持したまま `/auth/two-factor` を開きます。
 4. 成功すると、`useAuthRedirect` の `finishSignIn` がクエリキャッシュから前のユーザーのデータを削除し、ルーターのキャッシュをクリアして `/auth/callback` に遷移し、そこから `redirect`、またはロールに応じたワークスペースへ進みます。
 

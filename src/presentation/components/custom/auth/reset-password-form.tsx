@@ -1,4 +1,4 @@
-import type { JSX } from "react"
+import { type JSX, useState } from "react"
 
 import { useForm } from "@tanstack/react-form"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
@@ -22,6 +22,7 @@ import { useErrorMessage } from "~/src/hooks/use-error-message"
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldLabel } from "~/src/presentation/components/shadcn/field"
 
+import { AuthError } from "~/src/presentation/components/custom/auth/auth-error"
 import { PasswordInput } from "~/src/presentation/components/custom/auth/password-input"
 import { PasswordRequirements } from "~/src/presentation/components/custom/auth/password-requirements"
 import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
@@ -35,11 +36,15 @@ export const ResetPasswordForm = ({ token }: { readonly token: string }): JSX.El
   const router = useRouter()
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
+  const [failure, setFailure] = useState<string>()
 
   const { redirect } = useAuthRedirect()
 
   const resetPassword = useMutation({
     ...resetPasswordMutation,
+    onMutate: () => {
+      setFailure(undefined)
+    },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: SESSION_QUERY_KEYS.ALL })
       toast.success(t("success"))
@@ -63,7 +68,7 @@ export const ResetPasswordForm = ({ token }: { readonly token: string }): JSX.El
               showFieldError(formApi, { controlId: "reset-password-password", field: "password", message: error.message })
               return
             }
-            toast.error(errorMessage(error))
+            setFailure(errorMessage(error))
           },
         },
       )
@@ -117,6 +122,8 @@ export const ResetPasswordForm = ({ token }: { readonly token: string }): JSX.El
       <form.Subscribe selector={(state) => state.values.password}>
         {(password) => <PasswordRequirements id="reset-password-requirements" password={password} />}
       </form.Subscribe>
+
+      {failure !== undefined && <AuthError message={failure} />}
 
       <Button
         aria-label={t("submit")}

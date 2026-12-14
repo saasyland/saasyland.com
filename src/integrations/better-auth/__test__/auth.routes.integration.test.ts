@@ -14,6 +14,7 @@ import {
   requireAdmin,
   requirePermission,
   requireSignedIn,
+  requireStaffTwoFactorSetup,
   rerouteRevalidatedSession,
 } from "~/src/integrations/better-auth/auth.routes"
 import { type getCurrentSession, getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
@@ -23,8 +24,6 @@ import { resolveLocale } from "~/src/integrations/use-intl/i18n.middleware"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { ACCOUNT_MUTATION_KEYS } from "~/src/modules/account/account.constants"
 import { SESSION_QUERY_KEYS, SESSION_STALE_TIME_MS } from "~/src/modules/session/session.constants"
-
-import { SETTINGS_TAB } from "~/src/data/auth"
 
 import { starCountQuery } from "~/src/lib/github"
 
@@ -91,12 +90,12 @@ describe("route authorization and locale handling", () => {
     await expect(requireAdmin(protectedPageContext())).rejects.toHaveProperty("options.to", "/app")
   })
   it.each([ROLE_CODES.ADMIN, ROLE_CODES.EDITOR])(
-    "sends a %s without two-factor authentication to turn it on in the workspace settings",
+    "sends a %s without two-factor authentication to the two-factor step, keeping the page they opened",
     async (role) => {
       getSession.mockResolvedValue(createAuthSessionFixture({ role, twoFactorEnabled: false }))
-      await expect(requireAdmin(protectedPageContext())).rejects.toHaveProperty(
+      await expect(requireAdmin(protectedPageContext(ROUTES.ADMIN.USERS.ALL))).rejects.toHaveProperty(
         "options",
-        expect.objectContaining({ replace: true, search: { tab: SETTINGS_TAB.SECURITY }, to: ROUTES.APP.SETTINGS.INDEX }),
+        expect.objectContaining({ replace: true, search: { redirect: ROUTES.ADMIN.USERS.ALL }, to: ROUTES.AUTH.TWO_FACTOR_SETUP }),
       )
     },
   )
@@ -569,5 +568,37 @@ describe("admin page permissions", () => {
     expect(opensPage(undefined, {})).toBe(true)
     expect(opensPage(ROLE_CODES.EDITOR, { permission: { admin: ["access"] } })).toBe(true)
     expect(opensPage(ROLE_CODES.EDITOR, { permission: { user: ["list"] } })).toBe(false)
+  })
+})
+
+describe("the staff two-factor step", () => {
+  it.each([ROLE_CODES.ADMIN, ROLE_CODES.EDITOR])("opens the two-factor step for a %s without two-factor authentication", async (role) => {
+    getSession.mockResolvedValue(createAuthSessionFixture({ role, twoFactorEnabled: false }))
+    await expect(requireStaffTwoFactorSetup({ ...protectedPageContext(ROUTES.AUTH.TWO_FACTOR_SETUP), search: {} })).resolves.toHaveProperty(
+      "session.user.role",
+      role,
+    )
+  })
+  it("sends staff who already have two-factor authentication from the two-factor step to the console or the page they opened", async () => {
+    session(ROLE_CODES.EDITOR)
+    await expect(requireStaffTwoFactorSetup({ ...protectedPageContext(ROUTES.AUTH.TWO_FACTOR_SETUP), search: {} })).rejects.toHaveProperty(
+      "options.to",
+      ROUTES.ADMIN.INDEX,
+    )
+    await expect(
+      requireStaffTwoFactorSetup({ ...protectedPageContext(ROUTES.AUTH.TWO_FACTOR_SETUP), search: { redirect: ROUTES.ADMIN.USERS.ALL } }),
+    ).rejects.toHaveProperty("options.href", ROUTES.ADMIN.USERS.ALL)
+  })
+  it("sends a customer from the two-factor step to their workspace and a signed-out visitor to sign in", async () => {
+    session(ROLE_CODES.CUSTOMER)
+    await expect(requireStaffTwoFactorSetup({ ...protectedPageContext(ROUTES.AUTH.TWO_FACTOR_SETUP), search: {} })).rejects.toHaveProperty(
+      "options.to",
+      ROUTES.APP.INDEX,
+    )
+    signedOut()
+    await expect(requireStaffTwoFactorSetup({ ...protectedPageContext(ROUTES.AUTH.TWO_FACTOR_SETUP), search: {} })).rejects.toHaveProperty(
+      "options.to",
+      ROUTES.AUTH.SIGN_IN,
+    )
   })
 })

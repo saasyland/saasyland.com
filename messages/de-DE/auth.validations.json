@@ -13,7 +13,7 @@
   "twoFactorCodeRequired": "Ein Authentifizierungscode ist erforderlich.",
   "twoFactorCodeLength": "Der Bestätigungscode muss {length, number} Ziffern enthalten.",
   "backupCodeRequired": "Ein Bestätigungscode ist erforderlich.",
-  "backupCodeMaxLength": "Der Wiederherstellungscode darf höchstens {max, number} Zeichen lang sein.",
+  "backupCodeMaxLength": "Der Backup-Code darf höchstens {max, number} Zeichen lang sein.",
   "breachCheck": "Beim Fortfahren prüfen wir außerdem, dass es in keinem bekannten Datenleck vorkommt.",
   "passwordCompromised": "Dieses Passwort kommt in einem bekannten Datenleck vor. Wähle ein anderes."
 }

@@ -20,6 +20,7 @@ import {
   SignInPending,
   SignUpPending,
   TwoFactorPending,
+  TwoFactorSetupPending,
   VerifyEmailPending,
 } from "~/src/presentation/components/custom/auth/auth-pending"
 
@@ -59,6 +60,7 @@ describe("path-aware skeletons", () => {
     { Page: ForgotPasswordPending, path: "/auth/forgot-password" },
     { Page: ResetPasswordPending, path: "/auth/reset-password" },
     { Page: TwoFactorPending, path: "/auth/two-factor" },
+    { Page: TwoFactorSetupPending, path: "/auth/two-factor-setup" },
     { Page: VerifyEmailPending, path: "/auth/verify-email" },
     { Page: AcceptInvitationPending, path: `/pl-PL${ROUTES.AUTH.INVITE}?token=invitation-token` },
   ])("renders the skeleton of the page at $path", ({ Page, path }) => {

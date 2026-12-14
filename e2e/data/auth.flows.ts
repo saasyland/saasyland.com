@@ -136,7 +136,8 @@ export const AUTH_FLOWS = [
   {
     feature: FLOW_FEATURE.ACCOUNT,
     id: "sign-in-with-password",
-    outcome: "A verified account signs in with its email and password and lands in its workspace: /admin for an admin, /app for a customer",
+    outcome:
+      "A verified account signs in with its email and password and lands in its workspace: /admin for staff with two-factor authentication, the two-factor step for staff without it, /app for a customer",
     status: FLOW_STATUS.COVERED,
     tests: [
       { spec: "workspaces.spec.ts", title: "admin can sign in and load the permitted workspace" },
@@ -147,12 +148,12 @@ export const AUTH_FLOWS = [
     feature: FLOW_FEATURE.ACCOUNT,
     id: "sign-in-wrong-password",
     outcome:
-      "A wrong password is refused with an error that stays above the button, with a password reset and GitHub and Google, and creates no session",
+      "A wrong password is refused with one short alert above the button and no links inside it, the Forgot password? link beside the password field stands out, and no session is created",
     status: FLOW_STATUS.COVERED,
     tests: [
       {
         spec: "auth-journeys.spec.ts",
-        title: "signing in again › keeps a wrong password on the page, and a reset keeps the address and the return path all the way back",
+        title: "signing in again › keeps a wrong password on the page as one short message, and the reset beside the password keeps the address and the return path all the way back",
       },
       {
         spec: "auth.spec.ts",
@@ -335,7 +336,7 @@ export const AUTH_FLOWS = [
     tests: [
       {
         spec: "auth-journeys.spec.ts",
-        title: "signing in again › keeps a wrong password on the page, and a reset keeps the address and the return path all the way back",
+        title: "signing in again › keeps a wrong password on the page as one short message, and the reset beside the password keeps the address and the return path all the way back",
       },
       {
         spec: "auth.spec.ts",
@@ -803,12 +804,12 @@ export const AUTH_FLOWS = [
     feature: FLOW_FEATURE.ADMIN_SETTINGS,
     id: "admin-two-factor-enrol",
     outcome:
-      "An admin without two-factor authentication is sent from the console to their workspace security settings, turns it on there with their password and a code from an authenticator, receives backup codes and then opens the console",
+      "An admin without two-factor authentication is sent from the console to the two-factor step at /auth/two-factor-setup, which says why, turns it on there with their password and a code from an authenticator whose field has focus, saves the backup codes and lands on the console page they opened, with a toast and without a reload",
     status: FLOW_STATUS.COVERED,
     tests: [
       {
         spec: "admin-settings.spec.ts",
-        title: "admin security settings › a new admin is sent from the console to turn on two-factor authentication, turns it on with a code and opens the console, and is sent back after turning it off",
+        title: "admin security settings › a new admin is sent from the console to the two-factor step, turns it on with a code, lands on the page they opened without a reload, and is sent back after turning it off",
       },
     ],
   },
@@ -816,13 +817,13 @@ export const AUTH_FLOWS = [
     feature: FLOW_FEATURE.SECURITY,
     id: "staff-two-factor-required",
     outcome:
-      "Staff without two-factor authentication, admins and editors alike, never reach the console: its pages send them to turn it on in their workspace settings, which say why, and its server functions and Better Auth's admin endpoints refuse them",
+      "Staff without two-factor authentication, admins and editors alike, never reach the console: its pages send them to the two-factor step, which says why and, for an account without a password, says to set one first, and its server functions and Better Auth's admin endpoints refuse them",
     status: FLOW_STATUS.COVERED,
     tests: [
       {
         spec: "admin-settings.spec.ts",
         title:
-          "admin security settings › a new admin is sent from the console to turn on two-factor authentication, turns it on with a code and opens the console, and is sent back after turning it off",
+          "admin security settings › a new admin is sent from the console to the two-factor step, turns it on with a code, lands on the page they opened without a reload, and is sent back after turning it off",
       },
       {
         spec: "admin-editor.spec.ts",
@@ -833,14 +834,25 @@ export const AUTH_FLOWS = [
   },
   {
     feature: FLOW_FEATURE.ADMIN_SETTINGS,
+    id: "staff-workspace-links",
+    outcome:
+      "A member of staff moves between the two workspaces: the admin console's user menu opens the customer workspace, whose sidebar shows Admin console back to /admin, an entry a customer never sees",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      { spec: "workspaces.spec.ts", title: "admin can sign in and load the permitted workspace" },
+      { spec: "workspaces.spec.ts", title: "customer can sign in and load the permitted workspace" },
+    ],
+  },
+  {
+    feature: FLOW_FEATURE.ADMIN_SETTINGS,
     id: "admin-two-factor-disable",
     outcome:
-      "An admin turns two-factor authentication off with their password, after which signing in asks for no code and the console sends them back to turn it on",
+      "An admin turns two-factor authentication off with their password, after which signing in asks for no code and the console sends them back to the two-factor step",
     status: FLOW_STATUS.COVERED,
     tests: [
       {
         spec: "admin-settings.spec.ts",
-        title: "admin security settings › a new admin is sent from the console to turn on two-factor authentication, turns it on with a code and opens the console, and is sent back after turning it off",
+        title: "admin security settings › a new admin is sent from the console to the two-factor step, turns it on with a code, lands on the page they opened without a reload, and is sent back after turning it off",
       },
     ],
   },

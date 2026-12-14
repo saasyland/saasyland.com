@@ -1,0 +1,18 @@
+{
+  "metadata": {
+    "title": "Sichere deinen Zugang zum Adminbereich",
+    "description": "Der Adminbereich von {appName} öffnet sich, sobald die Zwei-Faktor-Authentifizierung eingeschaltet ist."
+  },
+  "title": "Sichere deinen Zugang zum Adminbereich",
+  "description": "Mit deiner Rolle kannst du die Website ändern und Kundendaten sehen. Deshalb öffnet sich der Adminbereich nur für Konten, die die Anmeldung mit einem zweiten Schritt bestätigen: einem Code aus einer Authenticator-App. Die Einrichtung dauert etwa eine Minute, danach öffnet sich der Adminbereich sofort.",
+  "needs": {
+    "title": "Das brauchst du",
+    "app": "Eine Authenticator-App auf deinem Smartphone oder in deinem Passwortmanager",
+    "password": "Das Passwort, mit dem du dich anmeldest",
+    "codes": "Einen sicheren Ort für deine Backup-Codes"
+  },
+  "needsPassword": "Dein Konto meldet sich mit GitHub oder Google an und hat noch kein Passwort. Die Zwei-Faktor-Authentifizierung schützt die Anmeldung mit Passwort. Lege deshalb zuerst in deinen Sicherheitseinstellungen ein Passwort fest und komm dann hierher zurück.",
+  "start": "Einrichtung starten",
+  "setPassword": "Passwort festlegen",
+  "workspace": "Zum Kundenbereich"
+}

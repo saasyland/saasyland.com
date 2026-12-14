@@ -124,7 +124,11 @@ vi.mock(import("~/src/modules/course/use-cases/get-current-courses"), async (imp
 })
 vi.mock(import("~/src/modules/order/use-cases/get-current-orders"), async (importOriginal) => {
   const actual = await importOriginal()
-  return { ...actual, currentOrdersQuery: { ...actual.currentOrdersQuery, queryFn: () => Promise.resolve({ orders: [] }) } }
+  return {
+    ...actual,
+    currentOrdersQuery: { ...actual.currentOrdersQuery, queryFn: () => Promise.resolve({ orders: [] }) },
+    recentOrdersQuery: { ...actual.recentOrdersQuery, queryFn: () => Promise.resolve({ orders: [] }) },
+  }
 })
 vi.mock(import("~/src/modules/course/use-cases/get-catalogue"), async (importOriginal) => {
   const actual = await importOriginal()

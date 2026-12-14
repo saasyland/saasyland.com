@@ -12,7 +12,7 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
 import { type OrderStatus, RECENT_ORDERS_LIMIT } from "~/src/modules/order/order.constants"
-import { currentOrdersQuery } from "~/src/modules/order/use-cases/get-current-orders"
+import { recentOrdersQuery } from "~/src/modules/order/use-cases/get-current-orders"
 
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
@@ -37,7 +37,7 @@ const orderOf = (index: number, status: OrderStatus = POLAR_ORDER_STATUS.PAID) =
 const renderOrders = (orders: ReturnType<typeof orderOf>[] | undefined, ui = <RecentOrders />) => {
   const queryClient = new QueryClient()
   if (orders !== undefined) {
-    queryClient.setQueryData(currentOrdersQuery.queryKey, { orders })
+    queryClient.setQueryData(recentOrdersQuery.queryKey, { orders })
   }
   return renderWithRouter(
     <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")} timeZone={I18N.DEFAULT_TIMEZONE}>
@@ -89,6 +89,6 @@ describe("recent orders", () => {
 
     loadRecentOrders({ queryClient })
 
-    expect(query).toHaveBeenCalledWith(expect.objectContaining({ queryKey: currentOrdersQuery.queryKey }))
+    expect(query).toHaveBeenCalledWith(expect.objectContaining({ queryKey: recentOrdersQuery.queryKey }))
   })
 })

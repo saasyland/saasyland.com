@@ -43,3 +43,5 @@ export const getCurrentOrders = createServerFn({ method: "GET" })
   })
 
 export const currentOrdersQuery = queryOptions({ queryFn: () => getCurrentOrders(), queryKey: ORDER_QUERY_KEYS.CURRENT })
+
+export const recentOrdersQuery = queryOptions({ queryFn: () => getCurrentOrders(), queryKey: ORDER_QUERY_KEYS.CURRENT_RECENT })

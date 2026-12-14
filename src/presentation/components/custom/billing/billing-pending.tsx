@@ -3,7 +3,7 @@ import type { JSX } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 
 import { RECENT_ORDERS_LIMIT } from "~/src/modules/order/order.constants"
-import { currentOrdersQuery } from "~/src/modules/order/use-cases/get-current-orders"
+import { currentOrdersQuery, recentOrdersQuery } from "~/src/modules/order/use-cases/get-current-orders"
 import { currentSubscriptionsQuery } from "~/src/modules/subscription/use-cases/get-current-subscriptions"
 
 import { Card, CardAction, CardContent, CardHeader } from "~/src/presentation/components/shadcn/card"
@@ -87,7 +87,7 @@ const RECENT_ORDER_ROWS = Array.from({ length: RECENT_ORDERS_LIMIT }, (_, row) =
 export const RecentOrdersPending = (): JSX.Element => {
   const queryClient = useQueryClient()
 
-  const orders = queryClient.getQueryData(currentOrdersQuery.queryKey)?.orders
+  const orders = queryClient.getQueryData(recentOrdersQuery.queryKey)?.orders
   const rows = orders === undefined ? RECENT_ORDER_ROWS : orders.slice(0, RECENT_ORDERS_LIMIT).map(({ id }) => id)
 
   return (

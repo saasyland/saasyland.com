@@ -6,7 +6,7 @@ import { Receipt } from "lucide-react"
 import { useFormatter, useTranslations } from "use-intl/react"
 
 import { RECENT_ORDERS_LIMIT } from "~/src/modules/order/order.constants"
-import { currentOrdersQuery } from "~/src/modules/order/use-cases/get-current-orders"
+import { recentOrdersQuery } from "~/src/modules/order/use-cases/get-current-orders"
 
 import { ORDER_STATUS_BADGES } from "~/src/data/billing"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
@@ -22,7 +22,7 @@ import { MoneyAmount } from "~/src/presentation/components/custom/billing/money-
 import { ROUTES } from "~/src/routes"
 
 export const loadRecentOrders = ({ queryClient }: { readonly queryClient: QueryClient }): void => {
-  void queryClient.query({ ...currentOrdersQuery, staleTime: "static" }).catch(noop)
+  void queryClient.query({ ...recentOrdersQuery, staleTime: "static" }).catch(noop)
 }
 
 const NoOrders = (): JSX.Element => {
@@ -51,7 +51,7 @@ const RecentOrdersCard = (): JSX.Element => {
   const tStatus = useTranslations("pages.billing.orders.status")
   const format = useFormatter()
 
-  const orders = useSuspenseQuery(currentOrdersQuery).data.orders.slice(0, RECENT_ORDERS_LIMIT)
+  const orders = useSuspenseQuery(recentOrdersQuery).data.orders.slice(0, RECENT_ORDERS_LIMIT)
 
   return (
     <Card className="lg:col-span-1">

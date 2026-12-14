@@ -73,6 +73,7 @@ export const ORDER_QUERY_KEYS = {
   CHURN: ["order", "getChurn"],
   CURRENT: ["order", "current"],
   CURRENT_INVOICE: ["order", "currentInvoice"],
+  CURRENT_RECENT: ["order", "current", "recent"],
   CUSTOMERS: ["order", "getCustomers"],
   DETAIL: ["order", "getOrder"],
   FILTERS: ["order", "getOrderFilters"],

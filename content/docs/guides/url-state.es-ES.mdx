@@ -14,7 +14,7 @@ Los parámetros de búsqueda guardan el estado que debe sobrevivir a una recarga
 ```tsx
 export const settingsSearchSchema = zod.object({
   error: searchText(),
-  tab: searchChoice(SETTINGS_TABS, SETTINGS_TAB.GENERAL),
+  tab: searchChoice(SETTINGS_TABS, SETTINGS_TAB.PROFILE),
 })
 ```
 

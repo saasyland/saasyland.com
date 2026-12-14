@@ -126,6 +126,7 @@
     "@internationalized/date": "^3.12.4",
     "@internationalized/number": "^3.6.10",
     "@mdxeditor/editor": "^4.6.3",
+    "@mockatoo/connect-better-auth": "^0.3.4",
     "@polar-sh/better-auth": "^3.0.1",
     "@polar-sh/checkout": "^0.6.1",
     "@polar-sh/sdk": "^1.6.0",

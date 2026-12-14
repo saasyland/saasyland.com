@@ -3,6 +3,7 @@ import "@tanstack/react-start/server-only"
 import { env, waitUntil } from "cloudflare:workers"
 
 import { polar, portal, webhooks } from "@polar-sh/better-auth"
+import { mockGitHub } from "@mockatoo/connect-better-auth"
 import { betterAuth } from "better-auth"
 import { drizzleAdapter } from "better-auth/adapters/drizzle"
 import { createEmailVerificationToken } from "better-auth/api"
@@ -76,6 +77,8 @@ const NEW_PASSWORD_PATHS = [
 const signUpCallbackSchema = zod.object({ callbackURL: zod.string() })
 
 const emailChanges = new WeakSet<object>()
+const github = { clientId: env.AUTH_GITHUB_CLIENT_ID, clientSecret: env.AUTH_GITHUB_CLIENT_SECRET }
+const useMockGitHub = import.meta.env.MODE !== "production" && !env.AUTH_GITHUB_CLIENT_ID
 
 const requestCountry = (headers: Headers | undefined): string | undefined => {
   const code = headers?.get(COUNTRY_HEADER)?.toUpperCase()
@@ -166,6 +169,7 @@ export const auth = betterAuth({
   hooks: { after: signInNewAccount, before: enforceInputPolicy },
   onAPIError: { errorURL: ROUTES.AUTH.SIGN_IN },
   plugins: [
+    ...(useMockGitHub ? [mockGitHub(github)] : []),
     { hooks: { before: [{ handler: ignoreCookieCacheOnWrites, matcher: isWriteRequest }] }, id: "write-session" },
     admin({ ac, adminRoles: [ROLE_CODES.ADMIN], defaultRole: DEFAULT_ROLE_CODE, roles: ROLES }),
     twoFactor({ issuer: APP_NAME }),
@@ -258,7 +262,7 @@ export const auth = betterAuth({
     cookieCache: { enabled: true, maxAge: SESSION_COOKIE_CACHE_SECONDS },
   },
   socialProviders: {
-    [AUTH_PROVIDER.GITHUB]: { clientId: env.AUTH_GITHUB_CLIENT_ID, clientSecret: env.AUTH_GITHUB_CLIENT_SECRET },
+    ...(useMockGitHub ? {} : { [AUTH_PROVIDER.GITHUB]: github }),
     [AUTH_PROVIDER.GOOGLE]: { clientId: env.AUTH_GOOGLE_CLIENT_ID, clientSecret: env.AUTH_GOOGLE_CLIENT_SECRET },
   },
   user: {

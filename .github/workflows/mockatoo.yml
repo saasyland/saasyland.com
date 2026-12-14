@@ -1,0 +1,48 @@
+name: Mockatoo OAuth
+
+on:
+  push:
+    branches: [mockatoo-saasyland-better-auth-mock-github]
+  pull_request:
+    paths:
+      - e2e/specs/auth.mockatoo.spec.ts
+      - src/integrations/better-auth/auth.server.ts
+      - package.json
+      - bun.lock
+      - .github/workflows/mockatoo.yml
+
+permissions:
+  contents: read
+
+jobs:
+  sign-in:
+    name: Mock GitHub sign-in
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Create and seed the local D1 database
+        run: bun run db:reset:test
+      - name: Build the test Worker without real GitHub credentials
+        run: |
+          sed -i '/^AUTH_GITHUB_CLIENT_ID=/d; /^AUTH_GITHUB_CLIENT_SECRET=/d' .env.test
+          bun run build:test
+      - name: Install Chromium
+        run: bunx playwright install --with-deps chromium
+      - name: Explain skipped credential test
+        env:
+          MOCKATOO_TEST_EMAIL: ${{ secrets.MOCKATOO_TEST_EMAIL }}
+          MOCKATOO_TEST_PASSWORD: ${{ secrets.MOCKATOO_TEST_PASSWORD }}
+        run: |
+          if [[ -z "$MOCKATOO_TEST_EMAIL" || -z "$MOCKATOO_TEST_PASSWORD" ]]; then
+            echo "::notice::MOCKATOO_TEST_EMAIL and MOCKATOO_TEST_PASSWORD are not set; the full sign-in test will skip."
+          fi
+      - name: Run Mockatoo sign-in tests
+        env:
+          MOCKATOO_TEST_EMAIL: ${{ secrets.MOCKATOO_TEST_EMAIL }}
+          MOCKATOO_TEST_PASSWORD: ${{ secrets.MOCKATOO_TEST_PASSWORD }}
+        run: bunx playwright test e2e/specs/auth.mockatoo.spec.ts --project=chromium

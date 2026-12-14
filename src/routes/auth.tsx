@@ -21,7 +21,7 @@ import { Wordmark } from "~/src/presentation/components/custom/wordmark"
 import { ROUTES } from "~/src/routes"
 
 const AuthLayout = (): JSX.Element => {
-  const t = useTranslations("auth")
+  const t = useTranslations()
   const format = useFormatter()
   const isSignUp = useMatch({ from: ROUTES.AUTH.SIGN_UP, shouldThrow: false }) !== undefined
   const isVerifyEmail = useMatch({ from: ROUTES.AUTH.VERIFY_EMAIL, shouldThrow: false }) !== undefined
@@ -45,7 +45,7 @@ const AuthLayout = (): JSX.Element => {
             className="size-4 transition-transform duration-200 ease-exp group-hover:-translate-x-0.5 motion-reduce:transform-none motion-reduce:transition-none"
             strokeWidth={1.5}
           />
-          {t("layout.backToHome")}
+          {t("common.website")}
         </Link>
       </header>
 
@@ -54,7 +54,7 @@ const AuthLayout = (): JSX.Element => {
 
         <div className="relative row-start-2 flex flex-col justify-between gap-12 py-12">
           <p className="max-w-md text-display-gate text-balance text-foreground">
-            {t(isSignUp || isVerifyEmail ? "gate.signUpHeadline" : "gate.headline")}
+            {t(isSignUp || isVerifyEmail ? "auth.gate.signUpHeadline" : "auth.gate.headline")}
           </p>
 
           <ul className="flex flex-col gap-5">
@@ -62,7 +62,7 @@ const AuthLayout = (): JSX.Element => {
               <li className="flex items-start gap-3" key={id}>
                 <span aria-hidden className="mt-2 size-1.25 shrink-0 rounded-full bg-ring" />
                 <span className="text-spec text-muted-foreground">
-                  {t(`gate.assurances.${id}`, {
+                  {t(`auth.gate.assurances.${id}`, {
                     authCost: format.number(AUTH_COST_PER_USER, CURRENCY_FORMAT),
                     coverageThreshold: REPOSITORY_FACTS.coverageThreshold,
                   })}
@@ -83,7 +83,7 @@ const AuthLayout = (): JSX.Element => {
   )
 }
 
-const NAMESPACES = ["auth.errors", "auth.form", "auth.gate", "auth.layout", "auth.oauth", "auth.security", "auth.validations"] as const
+const NAMESPACES = ["auth.errors", "auth.form", "auth.gate", "auth.oauth", "auth.security", "auth.validations"] as const
 
 export const Route = createFileRoute("/auth")({
   component: AuthLayout,

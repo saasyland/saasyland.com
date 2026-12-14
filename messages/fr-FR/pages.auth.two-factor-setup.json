@@ -12,7 +12,7 @@
     "codes": "Un endroit sûr pour vos codes de secours"
   },
   "needsPassword": "Votre compte se connecte avec GitHub ou Google et n’a pas encore de mot de passe. L’authentification à deux facteurs protège la connexion par mot de passe : définissez-en d’abord un dans vos paramètres de sécurité, puis revenez ici.",
-  "start": "Configurer l’authentification à deux facteurs",
+  "start": "Commencer la configuration",
   "setPassword": "Définir un mot de passe",
   "workspace": "Aller à votre espace client"
 }

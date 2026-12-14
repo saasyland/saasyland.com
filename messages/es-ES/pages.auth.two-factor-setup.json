@@ -12,7 +12,7 @@
     "codes": "Un lugar seguro para tus códigos de respaldo"
   },
   "needsPassword": "Tu cuenta inicia sesión con GitHub o Google y todavía no tiene contraseña. La autenticación de dos factores protege el inicio de sesión con contraseña, así que primero establece una en tu configuración de seguridad y después vuelve aquí.",
-  "start": "Configurar la autenticación de dos factores",
+  "start": "Empezar la configuración",
   "setPassword": "Establecer una contraseña",
   "workspace": "Ir a tu área de clientes"
 }

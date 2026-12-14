@@ -12,7 +12,7 @@
     "codes": "Einen sicheren Ort für deine Backup-Codes"
   },
   "needsPassword": "Dein Konto meldet sich mit GitHub oder Google an und hat noch kein Passwort. Die Zwei-Faktor-Authentifizierung schützt die Anmeldung mit Passwort. Lege deshalb zuerst in deinen Sicherheitseinstellungen ein Passwort fest und komm dann hierher zurück.",
-  "start": "Zwei-Faktor-Authentifizierung einrichten",
+  "start": "Einrichtung starten",
   "setPassword": "Passwort festlegen",
   "workspace": "Zum Kundenbereich"
 }

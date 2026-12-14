@@ -12,7 +12,7 @@
     "codes": "Bezpiecznego miejsca na kody zapasowe"
   },
   "needsPassword": "Twoje konto loguje się przez GitHub lub Google i nie ma jeszcze hasła. Uwierzytelnianie dwuskładnikowe chroni logowanie hasłem, więc najpierw ustaw hasło w ustawieniach bezpieczeństwa, a potem wróć tutaj.",
-  "start": "Skonfiguruj uwierzytelnianie dwuskładnikowe",
+  "start": "Rozpocznij konfigurację",
   "setPassword": "Ustaw hasło",
   "workspace": "Przejdź do panelu klienta"
 }

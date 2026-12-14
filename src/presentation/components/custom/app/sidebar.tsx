@@ -91,7 +91,7 @@ export const AppSidebar = (): JSX.Element => {
                 <SidebarMenuItem>
                   <SidebarMenuLink className="h-9 gap-2.5 rounded-md px-2 text-body-sm" onPress={closeMobile} to={ROUTES.ADMIN.INDEX}>
                     <ShieldCheck aria-hidden className="text-muted-foreground" strokeWidth={1.5} />
-                    <span>{t("navigation.auth.app.adminConsole")}</span>
+                    <span>{t("pages.app.sidebar.navigation.adminConsole")}</span>
                   </SidebarMenuLink>
                 </SidebarMenuItem>
               )}

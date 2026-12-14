@@ -11,7 +11,7 @@
     "submit": "Fortfahren",
     "submitting": "Anmelden...",
     "success": "Anmeldung erfolgreich!",
-    "noAccount": "Kein Konto? <signup>Anmelden</signup>",
+    "noAccount": "Kein Konto? <signup>Registrieren</signup>",
     "forgotPassword": "Passwort vergessen?"
   },
   "sessionEnded": "Deine Sitzung ist abgelaufen. Melde dich an, um weiterzumachen.",

@@ -83,6 +83,7 @@ const TotpForm = (): JSX.Element => {
               <InputOTP
                 aria-describedby="two-factor-code-error"
                 aria-invalid={isInvalid}
+                containerClassName="w-full"
                 id="two-factor-code"
                 maxLength={TWO_FACTOR_CODE_LENGTH}
                 name={field.name}
@@ -90,10 +91,10 @@ const TotpForm = (): JSX.Element => {
                 onChange={field.handleChange}
                 value={field.state.value}
               >
-                <InputOTPGroup>
+                <InputOTPGroup className="w-full">
                   {createOtpSlotIndices(TWO_FACTOR_CODE_LENGTH).map((index) => (
                     <InputOTPSlot
-                      className="size-12 border-input text-lead tabular-nums transition-[border-color,box-shadow] duration-200 ease-exp data-[active=true]:border-ring data-[active=true]:ring-3 data-[active=true]:ring-ring/50"
+                      className="h-12 flex-1 border-input text-lead tabular-nums transition-[border-color,box-shadow] duration-200 ease-exp data-[active=true]:border-ring data-[active=true]:ring-3 data-[active=true]:ring-ring/50"
                       index={index}
                       key={index}
                     />

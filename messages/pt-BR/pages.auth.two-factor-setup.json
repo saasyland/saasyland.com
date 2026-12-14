@@ -12,7 +12,7 @@
     "codes": "Um lugar seguro para seus códigos de backup"
   },
   "needsPassword": "Sua conta entra com GitHub ou Google e ainda não tem senha. A autenticação de dois fatores protege o login com senha, então defina uma nas suas configurações de segurança primeiro e depois volte aqui.",
-  "start": "Configurar a autenticação de dois fatores",
+  "start": "Iniciar a configuração",
   "setPassword": "Definir uma senha",
   "workspace": "Ir para a sua área do cliente"
 }

@@ -5,6 +5,7 @@ const NOTHING: readonly string[] = []
 export const GERMAN_TERMS = [
   ["admin console", ["Adminbereich", "im Adminbereich"], ["Admin-Bereich|", "Admin-Konsole|", "Adminkonsole|", "Administrationskonsole|"]],
   ["AI, AI agent", ["KI", "KI-Agent", "KI-Coding-Agent"], ["AI-Agent|", "AI-Coding-Agent|"]],
+  ["backup code (two-factor authentication)", ["Backup-Code", "Backup-Codes"], ["Wiederherstellungscode|", "Sicherheitscode|"]],
   ["badge", ["Badge", "Badges"], ["Abzeichen|", "Plakette|"]],
   ["build", ["Build", "der Build", "bauen"], NOTHING],
   ["checkout", ["Checkout", "Checkout-Seite"], NOTHING],

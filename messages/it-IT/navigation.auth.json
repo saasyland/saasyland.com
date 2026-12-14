@@ -6,8 +6,7 @@
   },
   "app": {
     "overview": "Panoramica",
-    "settings": "Impostazioni",
-    "adminConsole": "Console di amministrazione"
+    "settings": "Impostazioni"
   },
   "footer": {
     "signIn": "Accedi",

@@ -5,13 +5,13 @@
   },
   "form": {
     "title": "Zwei-Faktor-Authentifizierung",
-    "description": "Gib den Code aus deiner Authenticator-App ein oder verwende einen Wiederherstellungscode.",
+    "description": "Gib den Code aus deiner Authenticator-App ein oder verwende einen Backup-Code.",
     "code": "Authentifizierungscode",
-    "backupCode": "Sicherheitscode",
+    "backupCode": "Backup-Code",
     "submit": "Überprüfen",
     "submitting": "Überprüfen…",
     "success": "Anmeldung erfolgreich!",
-    "useBackupCode": "Stattdessen einen Sicherheitscode verwenden",
+    "useBackupCode": "Stattdessen einen Backup-Code verwenden",
     "useAuthenticator": "Stattdessen eine Authenticator-App verwenden"
   }
 }

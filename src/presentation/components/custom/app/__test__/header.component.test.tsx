@@ -8,6 +8,7 @@ import { SidebarProvider } from "~/src/presentation/components/shadcn/sidebar"
 
 import { AppHeader } from "~/src/presentation/components/custom/app/header"
 
+import commonMessages from "~/messages/en-US/common.json"
 import shadcnSidebarMessages from "~/messages/en-US/components.shadcn.sidebar.json"
 import sidebarMessages from "~/messages/en-US/pages.app.sidebar.json"
 import { ROUTES } from "~/src/routes"
@@ -27,6 +28,7 @@ vi.mock(import("~/src/data/navigation"), async (importOriginal) => ({
 }))
 
 const messages = {
+  common: commonMessages,
   components: { shadcn: { sidebar: shadcnSidebarMessages } },
   navigation: { sample: { app: { settings: TEST_ENTRY_LABEL } } },
   pages: { app: { sidebar: sidebarMessages } },
@@ -60,6 +62,6 @@ describe("AppHeader", () => {
     renderHeader(`${ROUTES.APP.INDEX}/unknown`)
 
     expect(screen.queryByText(TEST_ENTRY_LABEL)).toBeNull()
-    expect(screen.getByRole("link", { name: sidebarMessages.navigation.website })).toHaveAttribute("href", ROUTES.HOME)
+    expect(screen.getByRole("link", { name: commonMessages.website })).toHaveAttribute("href", ROUTES.HOME)
   })
 })

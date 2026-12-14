@@ -6,8 +6,7 @@
   },
   "app": {
     "overview": "Resumen",
-    "settings": "Configuración",
-    "adminConsole": "Consola de administración"
+    "settings": "Configuración"
   },
   "footer": {
     "signIn": "Iniciar sesión",

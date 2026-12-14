@@ -26,7 +26,7 @@ export const AppHeader = (): JSX.Element => {
         className="flex shrink-0 items-center gap-1 rounded-sm text-body-sm text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
         to={ROUTES.HOME}
       >
-        {t("pages.app.sidebar.navigation.website")}
+        {t("common.website")}
         <ArrowUpRight aria-hidden className="size-4" strokeWidth={1.5} />
       </Link>
     </header>

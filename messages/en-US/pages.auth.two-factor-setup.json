@@ -12,7 +12,7 @@
     "codes": "A safe place for your backup codes"
   },
   "needsPassword": "Your account signs in with GitHub or Google and has no password yet. Two-factor authentication protects signing in with a password, so set one in your security settings first, then come back here.",
-  "start": "Set up two-factor authentication",
+  "start": "Start setup",
   "setPassword": "Set a password",
   "workspace": "Go to your customer workspace"
 }

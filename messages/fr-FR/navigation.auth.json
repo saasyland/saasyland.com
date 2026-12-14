@@ -6,8 +6,7 @@
   },
   "app": {
     "overview": "Vue d’ensemble",
-    "settings": "Paramètres",
-    "adminConsole": "Console d’administration"
+    "settings": "Paramètres"
   },
   "footer": {
     "signIn": "Se connecter",

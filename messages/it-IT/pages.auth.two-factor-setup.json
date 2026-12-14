@@ -12,7 +12,7 @@
     "codes": "Un posto sicuro per i codici di backup"
   },
   "needsPassword": "Il tuo account accede con GitHub o Google e non ha ancora una password. L’autenticazione a due fattori protegge l’accesso con password, quindi impostane prima una nelle impostazioni di sicurezza, poi torna qui.",
-  "start": "Configura l’autenticazione a due fattori",
+  "start": "Inizia la configurazione",
   "setPassword": "Imposta una password",
   "workspace": "Vai alla tua area clienti"
 }

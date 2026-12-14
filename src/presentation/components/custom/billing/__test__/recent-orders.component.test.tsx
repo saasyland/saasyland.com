@@ -81,6 +81,10 @@ describe("recent orders", () => {
 
     const empty = renderOrders([], <RecentOrdersPending />)
     expect(empty.container.querySelectorAll(".divide-y > div")).toHaveLength(0)
+    empty.unmount()
+
+    const one = renderOrders([orderOf(0)], <RecentOrdersPending />)
+    expect(one.container.querySelectorAll(".divide-y > div")).toHaveLength(1)
   })
 
   it("starts loading the orders without waiting for them", () => {

@@ -14,9 +14,8 @@ import { licenseSetupQuery } from "~/src/modules/license/use-cases/get-current-l
 import { useEmailVerification } from "~/src/hooks/use-email-verification"
 import { useLicenseKey } from "~/src/hooks/use-license-key"
 
-import { CLI_KEY_LINES, CLI_SETUP_LINES, SCAFFOLD_DIR } from "~/src/data/cli"
+import { CLI_KEY_LINES, CLI_SETUP_LINES } from "~/src/data/cli"
 import { LICENSE_OFFER_ID } from "~/src/data/license"
-import { REFUND_TERMS } from "~/src/data/refunds"
 
 import { AnchorButton, LinkButton } from "~/src/presentation/components/shadcn/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
@@ -57,16 +56,6 @@ const CI_TAGS = {
 const AGREEMENT_TAGS = {
   licence: (chunks: ReactNode) => (
     <Link className={LINK_CLASSNAME} to={ROUTES.LICENCE}>
-      {chunks}
-    </Link>
-  ),
-}
-
-const COMMAND_TAGS = {
-  days: REFUND_TERMS.WITHDRAWAL_DAYS,
-  dir: SCAFFOLD_DIR,
-  refunds: (chunks: ReactNode) => (
-    <Link className={LINK_CLASSNAME} to={ROUTES.REFUNDS}>
       {chunks}
     </Link>
   ),
@@ -248,7 +237,7 @@ export const LicenseCommands = (): JSX.Element | undefined => {
               <dt>
                 <CommandLine copyLabel={t("pages.license.copy.command", { command })} isCommand value={command} />
               </dt>
-              <dd className="text-sm text-pretty text-muted-foreground">{t.rich(`pages.license.commands.${id}`, COMMAND_TAGS)}</dd>
+              <dd className="text-sm text-pretty text-muted-foreground">{t(`pages.license.commands.${id}`)}</dd>
             </div>
           ))}
         </dl>

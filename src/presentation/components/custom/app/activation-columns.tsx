@@ -20,6 +20,8 @@ const platformSchema = API_ENDPOINT.ACTIVATE.request.shape.body.pick({ platform:
 
 const PLATFORM_COLUMN_ID = "platform"
 
+const ACTIVATED_COLUMN_ID = "activated"
+
 const FULL_GRID_WIDTH =
   LICENSE_MACHINE_COLUMN_SIZES.machine +
   LICENSE_MACHINE_COLUMN_SIZES.platform +
@@ -37,10 +39,10 @@ const PlatformName = ({ activation }: { readonly activation: Activation }): stri
   return t(`platforms.${platform}`)
 }
 
-const ActivationDate = ({ activation }: { readonly activation: Activation }): string => {
+const ActivationDate = ({ value }: { readonly value: Date }): string => {
   const t = useTranslations("auth.dates")
 
-  return t("dateTime", { value: new Date(activation.created_at) })
+  return t("dateTime", { value })
 }
 
 const MachineCell = ({ getValue, row, table }: CellContext<DataGridFeatures, Activation, string>): JSX.Element => {
@@ -55,7 +57,7 @@ const MachineCell = ({ getValue, row, table }: CellContext<DataGridFeatures, Act
             <PlatformName activation={row.original} />
           </span>
           <span className="text-sm text-muted-foreground">
-            <ActivationDate activation={row.original} />
+            <ActivationDate value={row.getValue<Date>(ACTIVATED_COLUMN_ID)} />
           </span>
         </>
       )}
@@ -69,9 +71,9 @@ const PlatformCell = ({ row }: CellContext<DataGridFeatures, Activation>): JSX.E
   </span>
 )
 
-const ActivatedCell = ({ row }: CellContext<DataGridFeatures, Activation, Date>): JSX.Element => (
+const ActivatedCell = ({ getValue }: CellContext<DataGridFeatures, Activation, Date>): JSX.Element => (
   <span className="text-sm text-muted-foreground">
-    <ActivationDate activation={row.original} />
+    <ActivationDate value={getValue()} />
   </span>
 )
 
@@ -99,7 +101,7 @@ export const useActivationColumns = (): DataGridColumn<Activation>[] => {
         columnHelper.accessor((row) => new Date(row.created_at), {
           cell: ActivatedCell,
           header: t("activated"),
-          id: "activated",
+          id: ACTIVATED_COLUMN_ID,
           meta: { minGridWidth: FULL_GRID_WIDTH },
           size: LICENSE_MACHINE_COLUMN_SIZES.activated,
         }),

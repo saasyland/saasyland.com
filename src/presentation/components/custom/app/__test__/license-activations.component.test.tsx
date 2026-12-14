@@ -1,3 +1,4 @@
+import { PLATFORM } from "@saasyland/stack/api"
 import { QueryClient } from "@tanstack/react-query"
 import { act, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
@@ -101,6 +102,28 @@ describe("the machines on a narrow screen", () => {
     const cell = name.closest<HTMLElement>("td") ?? document.body
     expect(within(cell).getByText(copy.unknownPlatform)).toBeVisible()
     expect(within(cell).getByText(/2026/u)).toBeVisible()
+  })
+
+  it("names the system a machine reported", async () => {
+    activationsMock.mockResolvedValue({
+      activations: [{ ...machine("activation-1", LAPTOP), meta: { platform: PLATFORM.LINUX } }],
+      limitActivations: LIMIT,
+    })
+    renderActivations()
+
+    expect(await screen.findByText(copy.platforms.linux)).toBeVisible()
+  })
+})
+
+describe("a licence whose key is gone while its machines show", () => {
+  it("offers no slot to free", async () => {
+    const { queryClient } = renderActivations()
+    queryClient.setQueryData(currentLicenseQuery.queryKey, {
+      license: licenseRow({ polarLicenseKeyId: JSON_NULL, tier: LICENSE_TIER.CORE }),
+    })
+
+    expect(await screen.findByText(LAPTOP)).toBeVisible()
+    expect(screen.queryByRole("button", { name: copy.deactivateLabel.replace("{machine}", LAPTOP) })).toBeNull()
   })
 })
 

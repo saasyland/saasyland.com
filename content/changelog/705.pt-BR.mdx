@@ -1,0 +1,2 @@
+- Corrigido: uma função de servidor só responde às requisições que o navegador marca como vindas do próprio site, então uma página de outro site ou de um subdomínio vizinho não consegue mais chamá-la com a sessão do visitante. Veja [Modelo de segurança](/docs/architecture/security-model).
+- Corrigido: um caminho de retorno com um caractere de controle ou uma barra invertida é descartado, então uma tabulação ou uma quebra de linha não consegue mais transformá-lo num endereço de outro site.

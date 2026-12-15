@@ -59,4 +59,4 @@ vp exec cf workers secrets update GITHUB_APP_PRIVATE_KEY --worker saasyland --ty
 
 ## テスト [#tests]
 
-`github-app.test.ts`、`post-editor.test.ts`、`post-mdx.test.ts` は、クライアントとサーバー関数を GitHub ダブルに対して実行します。`post-mdx.test.ts` はさらに、`content/blog` のすべての記事を Prettier の Markdown と YAML のプリンターで整形し、ファイルが変わらないことを確認します。これにより、エディターの出力はリポジトリのフォーマッターと同一に保たれます。ブラウザーでは、`admin-blog-editor.spec.ts` がテスト用 Worker のダブルに対して全言語の記事を書き、受け取った内容を `/__test/github/repository` から読み取ります。
+`github-app.test.ts`、`post-editor.test.ts`、`post-mdx.test.ts` は、クライアントとサーバー関数を GitHub ダブルに対して実行します。`post-mdx.test.ts` はさらに、`content/blog` のすべての記事を Prettier の Markdown と YAML のプリンターで整形し、ファイルが変わらないことを確認します。これにより、エディターの出力はリポジトリのフォーマッターと同一に保たれます。Vite+ のフォーマッターである oxfmt は、同梱しているこれらと同じ Prettier のプリンターで Markdown、MDX、YAML を整形します。エディターは、oxfmt のネイティブバイナリーが動かないブラウザーでそれらを読み込み、`src/data/format.ts` のオプションで使います。ブラウザーでは、`admin-blog-editor.spec.ts` がテスト用 Worker のダブルに対して全言語の記事を書き、受け取った内容を `/__test/github/repository` から読み取ります。

@@ -1,0 +1,2 @@
+- Fixed: every server function runs `withRequest`, which now lives in `src/lib/with-request.ts`, so the GitHub star count, the current session and the affiliate programme ID answer a failure with the generic error and log it instead of sending its message, and a test fails any server function that runs no middleware. See [Server functions and errors](/docs/conventions/server-functions).
+- Changed: the permissions matrix also lists the server functions in `src/lib` and `src/integrations`, by the name they export. See [Permissions matrix](/docs/reference/permissions).

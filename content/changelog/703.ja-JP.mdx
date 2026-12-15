@@ -1,0 +1,2 @@
+- 修正: すべてのサーバー関数が `withRequest` を実行するようになりました。`withRequest` は `src/lib/with-request.ts` に移りました。これにより GitHub のスター数、現在のセッション、アフィリエイトプログラムの ID は、失敗したときにメッセージを送らず、ログに記録したうえで汎用のエラーを返します。また、ミドルウェアを実行しないサーバー関数があるとテストが失敗します。詳しくは[サーバー関数とエラー](/docs/conventions/server-functions)をご覧ください。
+- 変更: 権限マトリクスに、`src/lib` と `src/integrations` のサーバー関数もエクスポート名で載るようになりました。詳しくは[権限マトリクス](/docs/reference/permissions)をご覧ください。

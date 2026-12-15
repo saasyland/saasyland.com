@@ -17,6 +17,7 @@
   "invalidLink": "Este link é inválido ou expirou. Solicite um novo.",
   "invalidPassword": "Senha incorreta. Tente novamente.",
   "invalidRole": "Essa função não existe.",
+  "lastAdminDeletion": "Você é o único administrador, então não pode excluir sua conta. Primeiro torne outra conta administradora.",
   "passwordNotSet": "Sua conta não tem senha porque foi criada com um login social.",
   "passwordTooLong": "Sua senha é muito longa.",
   "passwordTooShort": "Sua senha é muito curta.",

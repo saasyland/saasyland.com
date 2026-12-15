@@ -17,6 +17,7 @@
   "invalidLink": "Ce lien n’est pas valide ou a expiré. Demandez-en un nouveau.",
   "invalidPassword": "Ce mot de passe est incorrect. Réessayez.",
   "invalidRole": "Ce rôle n’existe pas.",
+  "lastAdminDeletion": "Vous êtes le seul administrateur, vous ne pouvez donc pas supprimer votre compte. Faites d’abord d’un autre compte un administrateur.",
   "passwordNotSet": "Votre compte n’a pas de mot de passe, car il a été créé avec un service de connexion tiers.",
   "passwordTooLong": "Votre mot de passe est trop long.",
   "passwordTooShort": "Votre mot de passe est trop court.",

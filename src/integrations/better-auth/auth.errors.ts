@@ -4,6 +4,11 @@ import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
 export const OWN_ROLE_CHANGE = { code: "YOU_CANNOT_CHANGE_YOUR_OWN_ROLE", message: "You cannot change your own role" } as const
 
+export const LAST_ADMIN_DELETION = {
+  code: "YOU_CANNOT_DELETE_THE_LAST_ADMIN",
+  message: "You cannot delete the last admin account",
+} as const
+
 export const AUTH_ERRORS = {
   ACCESS_DENIED: "signInCancelled",
   ACCOUNT_NOT_LINKED: "accountNotLinked",
@@ -88,6 +93,7 @@ export const AUTH_ERRORS = {
   YOU_CANNOT_BAN_YOURSELF: "cannotChangeOwnAccount",
   [OWN_ROLE_CHANGE.code]: "cannotChangeOwnAccount",
   YOU_CANNOT_IMPERSONATE_ADMINS: "cannotImpersonateAdmins",
+  [LAST_ADMIN_DELETION.code]: "lastAdminDeletion",
   YOU_CANNOT_REMOVE_YOURSELF: "cannotChangeOwnAccount",
 } as const
 

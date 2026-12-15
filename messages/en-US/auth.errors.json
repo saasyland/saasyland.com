@@ -17,6 +17,7 @@
   "invalidLink": "This link is invalid or has expired. Please request a new one.",
   "invalidPassword": "That password isn't right. Please try again.",
   "invalidRole": "That role doesn't exist.",
+  "lastAdminDeletion": "You're the only admin, so you can't delete your account. Make another account an admin first.",
   "passwordNotSet": "Your account doesn't have a password because it was created with a social sign-in.",
   "passwordTooLong": "Your password is too long.",
   "passwordTooShort": "Your password is too short.",

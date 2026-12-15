@@ -17,6 +17,7 @@
   "invalidLink": "Dieser Link ist ungültig oder abgelaufen. Bitte fordere einen neuen an.",
   "invalidPassword": "Das Passwort ist falsch. Bitte versuche es erneut.",
   "invalidRole": "Diese Rolle gibt es nicht.",
+  "lastAdminDeletion": "Du bist der einzige Admin und kannst dein Konto deshalb nicht löschen. Mache zuerst ein anderes Konto zum Admin.",
   "passwordNotSet": "Dein Konto hat kein Passwort, weil es über einen Social Login erstellt wurde.",
   "passwordTooLong": "Dein Passwort ist zu lang.",
   "passwordTooShort": "Dein Passwort ist zu kurz.",

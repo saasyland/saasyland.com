@@ -9,8 +9,8 @@ import * as zod from "zod"
 import { STAFF_PERMISSION, hasPermission, lacksStaffTwoFactor } from "~/src/integrations/better-auth/auth.access"
 import { pageCallbackURL } from "~/src/integrations/better-auth/auth.callbacks"
 import { AUTH_PROVIDER, TWO_FACTOR_CHALLENGE } from "~/src/integrations/better-auth/auth.constants"
-import { OWN_ROLE_CHANGE } from "~/src/integrations/better-auth/auth.errors"
-import { ROLE_VALUES } from "~/src/integrations/better-auth/auth.roles"
+import { LAST_ADMIN_DELETION, OWN_ROLE_CHANGE } from "~/src/integrations/better-auth/auth.errors"
+import { ROLE_CODES, ROLE_VALUES } from "~/src/integrations/better-auth/auth.roles"
 import { emailSchema, imageUrlSchema, nameSchema, strictPasswordSchema } from "~/src/integrations/better-auth/auth.zod"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { extractLocaleFromPath, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
@@ -65,6 +65,10 @@ const signUpSchema = zod.object({ email: zod.string(), name: zod.string(), passw
 const pendingHolderSchema = zod.object({ emailVerified: zod.literal(false), id: zod.string(), role: zod.string().nullish() })
 
 const TWO_FACTOR_MODEL = "twoFactor"
+
+const USER_MODEL = "user"
+
+const adminSessionSchema = zod.object({ user: zod.object({ role: zod.literal(ROLE_CODES.ADMIN) }) })
 
 const passwordChangeResponseSchema = zod.object({ user: zod.object({ email: zod.string(), name: zod.string() }) })
 
@@ -181,6 +185,20 @@ export const refuseOwnRoleChange = createAuthMiddleware(async (ctx) => {
 
   if (session?.user.id === roleTargetSchema.parse(ctx.body).userId) {
     throw APIError.from("BAD_REQUEST", OWN_ROLE_CHANGE)
+  }
+})
+
+export const refuseLastAdminDeletion = createAuthMiddleware(async (ctx) => {
+  const session = adminSessionSchema.safeParse(await getSessionFromCtx(ctx, { disableCookieCache: true }))
+
+  if (!session.success) {
+    return
+  }
+
+  const admins = await ctx.context.adapter.count({ model: USER_MODEL, where: [{ field: "role", value: ROLE_CODES.ADMIN }] })
+
+  if (admins === 1) {
+    throw APIError.from("BAD_REQUEST", LAST_ADMIN_DELETION)
   }
 })
 

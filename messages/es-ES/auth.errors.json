@@ -17,6 +17,7 @@
   "invalidLink": "Este enlace no es válido o ha caducado. Solicita uno nuevo.",
   "invalidPassword": "La contraseña no es correcta. Inténtalo de nuevo.",
   "invalidRole": "Ese rol no existe.",
+  "lastAdminDeletion": "Eres el único administrador, así que no puedes eliminar tu cuenta. Haz antes administradora a otra cuenta.",
   "passwordNotSet": "Tu cuenta no tiene contraseña porque se creó con un inicio de sesión social.",
   "passwordTooLong": "Tu contraseña es demasiado larga.",
   "passwordTooShort": "Tu contraseña es demasiado corta.",

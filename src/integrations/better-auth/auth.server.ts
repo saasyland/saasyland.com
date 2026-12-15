@@ -32,6 +32,7 @@ import {
   ignoreCookieCacheOnWrites,
   isWriteRequest,
   notifyPasswordChange,
+  refuseLastAdminDeletion,
   refuseOwnRoleChange,
   requireStaffTwoFactor,
   requireVerifiedEmail,
@@ -75,6 +76,8 @@ const NEW_PASSWORD_PATHS = [
   ROUTES.API.AUTH.SET_PASSWORD,
   ROUTES.API.AUTH.SIGN_UP_EMAIL,
 ]
+
+const SELF_DELETION_PATHS = new Set<string | undefined>([ROUTES.API.AUTH.DELETE_USER, ROUTES.API.AUTH.DELETE_USER_CALLBACK])
 
 const signUpCallbackSchema = zod.object({ callbackURL: zod.string() })
 
@@ -185,7 +188,15 @@ export const auth = betterAuth({
       },
       id: "staff-two-factor",
     },
-    { hooks: { before: [{ handler: refuseOwnRoleChange, matcher: changesRole }] }, id: "admin-lockout" },
+    {
+      hooks: {
+        before: [
+          { handler: refuseOwnRoleChange, matcher: changesRole },
+          { handler: refuseLastAdminDeletion, matcher: ({ path }) => SELF_DELETION_PATHS.has(path) },
+        ],
+      },
+      id: "admin-lockout",
+    },
     invitationPlugin(),
     auditLogPlugin(),
     haveIBeenPwned({ paths: NEW_PASSWORD_PATHS }),

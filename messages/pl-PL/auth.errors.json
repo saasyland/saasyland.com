@@ -17,6 +17,7 @@
   "invalidLink": "Ten link jest nieprawidłowy lub wygasł. Poproś o nowy.",
   "invalidPassword": "Nieprawidłowe hasło. Spróbuj ponownie.",
   "invalidRole": "Taka rola nie istnieje.",
+  "lastAdminDeletion": "Jesteś jedynym administratorem, więc nie możesz usunąć swojego konta. Najpierw nadaj rolę administratora innemu kontu.",
   "passwordNotSet": "Konto nie ma hasła, ponieważ zostało założone przez logowanie u zewnętrznego dostawcy.",
   "passwordTooLong": "Hasło jest za długie.",
   "passwordTooShort": "Hasło jest za krótkie.",

@@ -142,6 +142,6 @@ export const getTraffic = createServerFn({ method: "GET" })
 
 export const trafficQuery = (input: zod.input<typeof timeRangeSchema> = {}) =>
   queryOptions({
-    queryFn: () => getTraffic({ data: input }),
+    queryFn: ({ signal }) => getTraffic({ data: input, signal }),
     queryKey: [...ANALYTICS_QUERY_KEYS.TRAFFIC, timeRangeSchema.parse(input)],
   })

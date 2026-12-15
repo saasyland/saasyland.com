@@ -31,7 +31,7 @@ export const searchUsersQuery = (input: User["searchUsers"]) =>
   queryOptions({
     enabled: userZodSchemas.searchUsers.safeParse(input).success,
     placeholderData: keepPreviousData,
-    queryFn: () => searchUsers({ data: input }),
+    queryFn: ({ signal }) => searchUsers({ data: input, signal }),
     queryKey: [...USER_QUERY_KEYS.SEARCH, input.text],
     staleTime: SEARCH_STALE_MS,
   })

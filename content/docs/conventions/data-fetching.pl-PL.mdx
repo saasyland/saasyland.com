@@ -11,7 +11,7 @@ Dane trafiają na ekran przez TanStack Query. Przypadek użycia eksportuje swoje
 ```ts
 export const courseEditorQuery = (input: Course["getCourseEditor"]) =>
   queryOptions({
-    queryFn: () => getCourseEditor({ data: input }),
+    queryFn: ({ signal }) => getCourseEditor({ data: input, signal }),
     queryKey: [...COURSE_QUERY_KEYS.EDITOR, input.courseId],
     staleTime: COURSE_STALE_MS,
   })
@@ -43,7 +43,7 @@ Zapytanie, którego wynik jest taki sam dla każdego odwiedzającego, niezależn
 export const starCountQuery = queryOptions({
   gcTime: STAR_COUNT_REFRESH_AFTER_MS,
   meta: { public: true },
-  queryFn: () => getStarCount(),
+  queryFn: ({ signal }) => getStarCount({ signal }),
   queryKey: ["github", "stars"],
   staleTime: starCountStaleTime(import.meta.env.MODE),
 })

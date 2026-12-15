@@ -98,7 +98,7 @@ export const getCatalogue = createServerFn({ method: "GET" })
 
 export const catalogueQuery = (input: Course["getCatalogue"]) =>
   queryOptions({
-    queryFn: () => getCatalogue({ data: input }),
+    queryFn: ({ signal }) => getCatalogue({ data: input, signal }),
     queryKey: [...COURSE_QUERY_KEYS.CATALOGUE, input.locale],
     staleTime: COURSE_STALE_MS,
   })

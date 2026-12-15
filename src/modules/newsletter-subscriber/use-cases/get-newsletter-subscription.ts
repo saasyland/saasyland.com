@@ -23,6 +23,6 @@ export const getNewsletterSubscription = createServerFn({ method: "GET" })
   })
 
 export const getNewsletterSubscriptionQuery = queryOptions({
-  queryFn: () => getNewsletterSubscription(),
+  queryFn: ({ signal }) => getNewsletterSubscription({ signal }),
   queryKey: NEWSLETTER_SUBSCRIBER_QUERY_KEYS.SUBSCRIPTION,
 })

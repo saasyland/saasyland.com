@@ -29,4 +29,7 @@ export const getProductSales = createServerFn({ method: "GET" })
     }
   })
 
-export const productSalesQuery = queryOptions({ queryFn: () => getProductSales(), queryKey: ORDER_QUERY_KEYS.PRODUCT_SALES })
+export const productSalesQuery = queryOptions({
+  queryFn: ({ signal }) => getProductSales({ signal }),
+  queryKey: ORDER_QUERY_KEYS.PRODUCT_SALES,
+})

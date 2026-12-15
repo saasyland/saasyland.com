@@ -31,6 +31,6 @@ export const getBusinessProfile = createServerFn({ method: "GET" })
   })
 
 export const businessProfileQuery = queryOptions({
-  queryFn: () => getBusinessProfile(),
+  queryFn: ({ signal }) => getBusinessProfile({ signal }),
   queryKey: BUSINESS_PROFILE_QUERY_KEYS.DETAIL,
 })

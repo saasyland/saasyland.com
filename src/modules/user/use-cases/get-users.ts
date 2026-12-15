@@ -92,7 +92,7 @@ export const getUsers = createServerFn({ method: "GET" })
 
 export const getUsersPageQuery = (input: User["getUsers"] = {}) =>
   queryOptions<Awaited<ReturnType<typeof getUsers>>>({
-    queryFn: () => getUsers({ data: input }),
+    queryFn: ({ signal }) => getUsers({ data: input, signal }),
     queryKey: [...USER_QUERY_KEYS.LIST, userZodSchemas.getUsers.parse(input)],
   })
 

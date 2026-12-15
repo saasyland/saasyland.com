@@ -141,7 +141,7 @@ const awaitsEncoder = (editor: Awaited<ReturnType<typeof getCourseEditor>> | und
 
 export const courseEditorQuery = (input: Course["getCourseEditor"]) =>
   queryOptions({
-    queryFn: () => getCourseEditor({ data: input }),
+    queryFn: ({ signal }) => getCourseEditor({ data: input, signal }),
     queryKey: [...COURSE_QUERY_KEYS.EDITOR, input.courseId],
     refetchInterval: (query) => (awaitsEncoder(query.state.data) ? VIDEO_UPLOAD_POLL_MS : false),
     staleTime: COURSE_STALE_MS,

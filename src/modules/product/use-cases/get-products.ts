@@ -59,7 +59,7 @@ export const getProducts = createServerFn({ method: "GET" })
 
 export const getProductsPageQuery = (input: Product["getProducts"] = {}) =>
   queryOptions<Awaited<ReturnType<typeof getProducts>>>({
-    queryFn: () => getProducts({ data: input }),
+    queryFn: ({ signal }) => getProducts({ data: input, signal }),
     queryKey: [...PRODUCT_QUERY_KEYS.LIST, productZodSchemas.getProducts.parse(input)],
   })
 

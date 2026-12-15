@@ -47,7 +47,7 @@ export const searchOrdersQuery = (input: Order["searchOrders"]) =>
   queryOptions({
     enabled: orderZodSchemas.searchOrders.safeParse(input).success,
     placeholderData: keepPreviousData,
-    queryFn: () => searchOrders({ data: input }),
+    queryFn: ({ signal }) => searchOrders({ data: input, signal }),
     queryKey: [...ORDER_QUERY_KEYS.SEARCH, input.text],
     staleTime: SEARCH_STALE_MS,
   })

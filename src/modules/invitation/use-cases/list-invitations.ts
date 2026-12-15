@@ -45,4 +45,7 @@ export const listInvitations = createServerFn({ method: "GET" })
     }))
   })
 
-export const listInvitationsQuery = queryOptions({ queryFn: () => listInvitations(), queryKey: INVITATION_QUERY_KEYS.LIST })
+export const listInvitationsQuery = queryOptions({
+  queryFn: ({ signal }) => listInvitations({ signal }),
+  queryKey: INVITATION_QUERY_KEYS.LIST,
+})

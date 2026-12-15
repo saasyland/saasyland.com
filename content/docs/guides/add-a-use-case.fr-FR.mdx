@@ -59,7 +59,7 @@ Les queries exportent des options dont la clé contient l’entrée validée, si
 ```ts
 export const getCategoriesPageQuery = (input: Category["getCategories"] = {}) =>
   queryOptions<Awaited<ReturnType<typeof getCategories>>>({
-    queryFn: () => getCategories({ data: input }),
+    queryFn: ({ signal }) => getCategories({ data: input, signal }),
     queryKey: [...CATEGORY_QUERY_KEYS.LIST, categoryZodSchemas.getCategories.parse(input)],
   })
 

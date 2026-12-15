@@ -29,6 +29,6 @@ export const getVideoPlayback = createServerFn({ method: "GET" })
 
 export const videoPlaybackQuery = (input: Video["getVideoPlayback"]) =>
   queryOptions({
-    queryFn: () => getVideoPlayback({ data: input }),
+    queryFn: ({ signal }) => getVideoPlayback({ data: input, signal }),
     queryKey: [...VIDEO_QUERY_KEYS.PLAYBACK, input.videoId],
   })

@@ -123,6 +123,6 @@ export const getCurrentCourses = createServerFn({ method: "GET" })
 
 export const currentCoursesQuery = (input: Course["getCurrentCourses"]) =>
   queryOptions({
-    queryFn: () => getCurrentCourses({ data: input }),
+    queryFn: ({ signal }) => getCurrentCourses({ data: input, signal }),
     queryKey: [...COURSE_QUERY_KEYS.CURRENT, input.locale],
   })

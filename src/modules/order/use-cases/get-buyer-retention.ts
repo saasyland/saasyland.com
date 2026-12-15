@@ -47,4 +47,7 @@ export const getBuyerRetention = createServerFn({ method: "GET" })
     }
   })
 
-export const buyerRetentionQuery = queryOptions({ queryFn: () => getBuyerRetention(), queryKey: ORDER_QUERY_KEYS.BUYER_RETENTION })
+export const buyerRetentionQuery = queryOptions({
+  queryFn: ({ signal }) => getBuyerRetention({ signal }),
+  queryKey: ORDER_QUERY_KEYS.BUYER_RETENTION,
+})

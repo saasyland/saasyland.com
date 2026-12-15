@@ -89,7 +89,7 @@ export const getPolarProducts = createServerFn({ method: "GET" })
 export const POLAR_PRODUCTS_QUERY_KEY = ["polar", "getPolarProducts"]
 
 export const polarProductsQuery = queryOptions({
-  queryFn: () => getPolarProducts(),
+  queryFn: ({ signal }) => getPolarProducts({ signal }),
   queryKey: POLAR_PRODUCTS_QUERY_KEY,
 })
 

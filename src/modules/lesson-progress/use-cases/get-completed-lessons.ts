@@ -32,6 +32,6 @@ export const getCompletedLessons = createServerFn({ method: "GET" })
   })
 
 export const completedLessonsQuery = queryOptions({
-  queryFn: () => getCompletedLessons(),
+  queryFn: ({ signal }) => getCompletedLessons({ signal }),
   queryKey: LESSON_PROGRESS_QUERY_KEYS.COMPLETED_LESSONS,
 })

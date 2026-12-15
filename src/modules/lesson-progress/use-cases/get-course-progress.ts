@@ -50,6 +50,6 @@ export const getCourseProgress = createServerFn({ method: "GET" })
   })
 
 export const courseProgressQuery = queryOptions({
-  queryFn: () => getCourseProgress(),
+  queryFn: ({ signal }) => getCourseProgress({ signal }),
   queryKey: LESSON_PROGRESS_QUERY_KEYS.COURSE_PROGRESS,
 })

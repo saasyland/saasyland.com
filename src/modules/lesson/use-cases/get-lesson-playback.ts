@@ -56,7 +56,7 @@ export const getLessonPlayback = createServerFn({ method: "GET" })
 
 export const lessonPlaybackQuery = (input: Lesson["getLessonPlayback"]) =>
   queryOptions({
-    queryFn: () => getLessonPlayback({ data: input }),
+    queryFn: ({ signal }) => getLessonPlayback({ data: input, signal }),
     queryKey: [...LESSON_QUERY_KEYS.PLAYBACK, input.courseSlug, input.lessonSlug],
     staleTime: LESSON_PLAYBACK_STALE_MS,
   })

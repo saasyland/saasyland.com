@@ -42,7 +42,7 @@ export const getCurrentOrders = createServerFn({ method: "GET" })
     }
   })
 
-const fetchCurrentOrders = () => getCurrentOrders()
+const fetchCurrentOrders = ({ signal }: { readonly signal: AbortSignal }) => getCurrentOrders({ signal })
 
 export const currentOrdersQuery = queryOptions({ queryFn: fetchCurrentOrders, queryKey: ORDER_QUERY_KEYS.CURRENT })
 

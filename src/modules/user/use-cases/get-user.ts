@@ -26,6 +26,6 @@ export const getUser = createServerFn({ method: "GET" })
 
 export const getUserQuery = (input: User["getUser"]) =>
   queryOptions({
-    queryFn: () => getUser({ data: input }),
+    queryFn: ({ signal }) => getUser({ data: input, signal }),
     queryKey: [...USER_QUERY_KEYS.DETAIL, input],
   })

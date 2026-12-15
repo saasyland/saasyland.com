@@ -64,6 +64,6 @@ export const getOrder = createServerFn({ method: "GET" })
 
 export const getOrderQuery = (input: Order["getOrder"]) =>
   queryOptions({
-    queryFn: () => getOrder({ data: input }),
+    queryFn: ({ signal }) => getOrder({ data: input, signal }),
     queryKey: [...ORDER_QUERY_KEYS.DETAIL, input],
   })

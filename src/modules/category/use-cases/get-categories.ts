@@ -50,7 +50,7 @@ export const getCategories = createServerFn({ method: "GET" })
 
 export const getCategoriesPageQuery = (input: Category["getCategories"] = {}) =>
   queryOptions<Awaited<ReturnType<typeof getCategories>>>({
-    queryFn: () => getCategories({ data: input }),
+    queryFn: ({ signal }) => getCategories({ data: input, signal }),
     queryKey: [...CATEGORY_QUERY_KEYS.LIST, categoryZodSchemas.getCategories.parse(input)],
   })
 

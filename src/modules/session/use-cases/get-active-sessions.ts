@@ -27,4 +27,7 @@ export const getActiveSessions = createServerFn({ method: "GET" })
       .orderBy(desc(session.createdAt))
   })
 
-export const getActiveSessionsQuery = queryOptions({ queryFn: () => getActiveSessions(), queryKey: SESSION_QUERY_KEYS.ACTIVE })
+export const getActiveSessionsQuery = queryOptions({
+  queryFn: ({ signal }) => getActiveSessions({ signal }),
+  queryKey: SESSION_QUERY_KEYS.ACTIVE,
+})

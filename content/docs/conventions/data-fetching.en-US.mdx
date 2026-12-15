@@ -11,7 +11,7 @@ Data reaches a screen through TanStack Query. A use case exports its options nex
 ```ts
 export const courseEditorQuery = (input: Course["getCourseEditor"]) =>
   queryOptions({
-    queryFn: () => getCourseEditor({ data: input }),
+    queryFn: ({ signal }) => getCourseEditor({ data: input, signal }),
     queryKey: [...COURSE_QUERY_KEYS.EDITOR, input.courseId],
     staleTime: COURSE_STALE_MS,
   })
@@ -43,7 +43,7 @@ A query whose result is the same for every visitor, whoever is signed in, declar
 export const starCountQuery = queryOptions({
   gcTime: STAR_COUNT_REFRESH_AFTER_MS,
   meta: { public: true },
-  queryFn: () => getStarCount(),
+  queryFn: ({ signal }) => getStarCount({ signal }),
   queryKey: ["github", "stars"],
   staleTime: starCountStaleTime(import.meta.env.MODE),
 })

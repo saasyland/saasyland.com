@@ -39,7 +39,7 @@ export const searchLessonsQuery = (input: Lesson["searchLessons"]) =>
   queryOptions({
     enabled: lessonZodSchemas.searchLessons.safeParse(input).success,
     placeholderData: keepPreviousData,
-    queryFn: () => searchLessons({ data: input }),
+    queryFn: ({ signal }) => searchLessons({ data: input, signal }),
     queryKey: [...LESSON_QUERY_KEYS.SEARCH, input.locale, input.text],
     staleTime: SEARCH_STALE_MS,
   })

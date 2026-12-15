@@ -20,7 +20,7 @@ export const starCountStaleTime = (mode: string): number => (mode === ENVIRONMEN
 export const starCountQuery = queryOptions({
   gcTime: STAR_COUNT_REFRESH_AFTER_MS,
   meta: { public: true },
-  queryFn: () => getStarCount(),
+  queryFn: ({ signal }) => getStarCount({ signal }),
   queryKey: ["github", "stars"],
   staleTime: starCountStaleTime(import.meta.env.MODE),
 })

@@ -34,6 +34,6 @@ export const getUserWithdrawals = createServerFn({ method: "GET" })
 
 export const userWithdrawalsQuery = (input: Withdrawal["getUserWithdrawals"]) =>
   queryOptions({
-    queryFn: () => getUserWithdrawals({ data: input }),
+    queryFn: ({ signal }) => getUserWithdrawals({ data: input, signal }),
     queryKey: [...WITHDRAWAL_QUERY_KEYS.USER, input],
   })

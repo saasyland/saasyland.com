@@ -48,6 +48,6 @@ export const getUserOrders = createServerFn({ method: "GET" })
 
 export const userOrdersQuery = (input: Order["getUserOrders"]) =>
   queryOptions({
-    queryFn: () => getUserOrders({ data: input }),
+    queryFn: ({ signal }) => getUserOrders({ data: input, signal }),
     queryKey: [...ORDER_QUERY_KEYS.USER, input],
   })

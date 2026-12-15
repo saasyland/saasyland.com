@@ -58,6 +58,6 @@ export const getCurrentSubscriptions = createServerFn({ method: "GET" })
   })
 
 export const currentSubscriptionsQuery = queryOptions({
-  queryFn: () => getCurrentSubscriptions(),
+  queryFn: ({ signal }) => getCurrentSubscriptions({ signal }),
   queryKey: SUBSCRIPTION_QUERY_KEYS.CURRENT,
 })

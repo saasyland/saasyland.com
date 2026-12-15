@@ -27,6 +27,6 @@ export const getLessonTitle = createServerFn({ method: "GET" })
 
 export const lessonTitleQuery = (input: Lesson["getLessonTitle"]) =>
   queryOptions({
-    queryFn: () => getLessonTitle({ data: input }),
+    queryFn: ({ signal }) => getLessonTitle({ data: input, signal }),
     queryKey: [...LESSON_QUERY_KEYS.TITLE, input],
   })

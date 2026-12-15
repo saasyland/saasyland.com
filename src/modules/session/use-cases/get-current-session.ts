@@ -20,7 +20,7 @@ export const getCurrentSession = createServerFn({ method: "GET" })
   })
 
 export const getCurrentSessionQuery = queryOptions({
-  queryFn: () => getCurrentSession(),
+  queryFn: ({ signal }) => getCurrentSession({ signal }),
   queryKey: SESSION_QUERY_KEYS.CURRENT,
   refetchOnReconnect: false,
   refetchOnWindowFocus: false,
@@ -30,7 +30,7 @@ export const getCurrentSessionQuery = queryOptions({
 
 export const recheckSessionQuery = queryOptions({
   gcTime: 0,
-  queryFn: () => getCurrentSession(),
+  queryFn: ({ signal }) => getCurrentSession({ signal }),
   queryKey: SESSION_QUERY_KEYS.RECHECK,
   retry: false,
   staleTime: 0,

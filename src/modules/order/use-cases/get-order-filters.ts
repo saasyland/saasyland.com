@@ -41,4 +41,4 @@ export const getOrderFilters = createServerFn({ method: "GET" })
     }
   })
 
-export const orderFiltersQuery = queryOptions({ queryFn: () => getOrderFilters(), queryKey: ORDER_QUERY_KEYS.FILTERS })
+export const orderFiltersQuery = queryOptions({ queryFn: ({ signal }) => getOrderFilters({ signal }), queryKey: ORDER_QUERY_KEYS.FILTERS })

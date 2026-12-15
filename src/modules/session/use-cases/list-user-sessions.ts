@@ -34,6 +34,6 @@ export const listUserSessions = createServerFn({ method: "GET" })
 
 export const listUserSessionsQuery = (data: Session["listUserSessions"]) =>
   queryOptions({
-    queryFn: () => listUserSessions({ data }),
+    queryFn: ({ signal }) => listUserSessions({ data, signal }),
     queryKey: [...SESSION_QUERY_KEYS.USER, data],
   })

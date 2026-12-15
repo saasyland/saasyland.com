@@ -43,6 +43,6 @@ export const getSalesFunnel = createServerFn({ method: "GET" })
 
 export const salesFunnelQuery = (input: Order["getSalesFunnel"] = {}) =>
   queryOptions({
-    queryFn: () => getSalesFunnel({ data: input }),
+    queryFn: ({ signal }) => getSalesFunnel({ data: input, signal }),
     queryKey: [...ORDER_QUERY_KEYS.SALES_FUNNEL, orderZodSchemas.getSalesFunnel.parse(input)],
   })

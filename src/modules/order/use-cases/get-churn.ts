@@ -50,6 +50,6 @@ export const getChurn = createServerFn({ method: "GET" })
 
 export const churnQuery = (input: Order["getChurn"] = {}) =>
   queryOptions({
-    queryFn: () => getChurn({ data: input }),
+    queryFn: ({ signal }) => getChurn({ data: input, signal }),
     queryKey: [...ORDER_QUERY_KEYS.CHURN, orderZodSchemas.getChurn.parse(input)],
   })

@@ -117,7 +117,7 @@ export const getOrders = createServerFn({ method: "GET" })
 
 export const getOrdersPageQuery = (input: Order["getOrders"] = {}) =>
   queryOptions<Awaited<ReturnType<typeof getOrders>>>({
-    queryFn: () => getOrders({ data: input }),
+    queryFn: ({ signal }) => getOrders({ data: input, signal }),
     queryKey: [...ORDER_QUERY_KEYS.LIST, orderZodSchemas.getOrders.parse(input)],
   })
 

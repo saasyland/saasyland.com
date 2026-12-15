@@ -16,6 +16,6 @@ export const getCurrentOrderInvoice = createServerFn({ method: "GET" })
 export const currentOrderInvoiceQuery = (input: Order["getCurrentOrderInvoice"]) =>
   queryOptions({
     gcTime: 0,
-    queryFn: () => getCurrentOrderInvoice({ data: input }),
+    queryFn: ({ signal }) => getCurrentOrderInvoice({ data: input, signal }),
     queryKey: [...ORDER_QUERY_KEYS.CURRENT_INVOICE, input],
   })

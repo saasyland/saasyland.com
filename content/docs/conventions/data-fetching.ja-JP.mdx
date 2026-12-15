@@ -11,7 +11,7 @@ metaDescription: "サーバー関数の隣に置くクエリとミューテー�
 ```ts
 export const courseEditorQuery = (input: Course["getCourseEditor"]) =>
   queryOptions({
-    queryFn: () => getCourseEditor({ data: input }),
+    queryFn: ({ signal }) => getCourseEditor({ data: input, signal }),
     queryKey: [...COURSE_QUERY_KEYS.EDITOR, input.courseId],
     staleTime: COURSE_STALE_MS,
   })
@@ -43,7 +43,7 @@ queryKey: [...COURSE_QUERY_KEYS.LIST, courseZodSchemas.getCourses.parse(input)]
 export const starCountQuery = queryOptions({
   gcTime: STAR_COUNT_REFRESH_AFTER_MS,
   meta: { public: true },
-  queryFn: () => getStarCount(),
+  queryFn: ({ signal }) => getStarCount({ signal }),
   queryKey: ["github", "stars"],
   staleTime: starCountStaleTime(import.meta.env.MODE),
 })

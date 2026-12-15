@@ -91,7 +91,7 @@ export const getCourseShowcase = createServerFn({ method: "GET" })
 
 export const courseShowcaseQuery = (input: Course["getCourseShowcase"]) =>
   queryOptions({
-    queryFn: () => getCourseShowcase({ data: input }),
+    queryFn: ({ signal }) => getCourseShowcase({ data: input, signal }),
     queryKey: [...COURSE_QUERY_KEYS.SHOWCASE, input.locale],
     staleTime: COURSE_STALE_MS,
   })

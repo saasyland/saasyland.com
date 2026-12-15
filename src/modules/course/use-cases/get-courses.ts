@@ -87,7 +87,7 @@ export const getCourses = createServerFn({ method: "GET" })
 
 export const getCoursesPageQuery = (input: Course["getCourses"] = {}) =>
   queryOptions<Awaited<ReturnType<typeof getCourses>>>({
-    queryFn: () => getCourses({ data: input }),
+    queryFn: ({ signal }) => getCourses({ data: input, signal }),
     queryKey: [...COURSE_QUERY_KEYS.LIST, courseZodSchemas.getCourses.parse(input)],
   })
 

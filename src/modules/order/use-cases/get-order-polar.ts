@@ -77,6 +77,6 @@ export const getOrderPolar = createServerFn({ method: "GET" })
 
 export const orderPolarQuery = (input: Order["getOrderPolar"]) =>
   queryOptions({
-    queryFn: () => getOrderPolar({ data: input }),
+    queryFn: ({ signal }) => getOrderPolar({ data: input, signal }),
     queryKey: [...ORDER_QUERY_KEYS.POLAR_DETAIL, input],
   })

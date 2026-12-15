@@ -109,7 +109,7 @@ export const getPolarDiscounts = createServerFn({ method: "GET" })
 export const POLAR_DISCOUNTS_QUERY_KEY = ["polar", "getPolarDiscounts"]
 
 export const polarDiscountsQuery = queryOptions({
-  queryFn: () => getPolarDiscounts(),
+  queryFn: ({ signal }) => getPolarDiscounts({ signal }),
   queryKey: POLAR_DISCOUNTS_QUERY_KEY,
 })
 

@@ -127,7 +127,7 @@ export const getPostEditor = createServerFn({ method: "GET" })
 
 export const postEditorQuery = (input: PostEditorInput) =>
   queryOptions({
-    queryFn: () => getPostEditor({ data: input }),
+    queryFn: ({ signal }) => getPostEditor({ data: input, signal }),
     queryKey: ["post-editor", "getPostEditor", input.slug],
   })
 
@@ -299,7 +299,7 @@ export const getPublishStatus = createServerFn({ method: "GET" })
 
 export const publishStatusQuery = (input: PostEditorInput) =>
   queryOptions({
-    queryFn: () => getPublishStatus({ data: input }),
+    queryFn: ({ signal }) => getPublishStatus({ data: input, signal }),
     queryKey: ["post-editor", "getPublishStatus", input.slug],
   })
 

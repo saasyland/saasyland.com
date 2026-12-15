@@ -37,7 +37,7 @@ export const searchCoursesQuery = (input: Course["searchCourses"]) =>
   queryOptions({
     enabled: courseZodSchemas.searchCourses.safeParse(input).success,
     placeholderData: keepPreviousData,
-    queryFn: () => searchCourses({ data: input }),
+    queryFn: ({ signal }) => searchCourses({ data: input, signal }),
     queryKey: [...COURSE_QUERY_KEYS.SEARCH, input.locale, input.text],
     staleTime: SEARCH_STALE_MS,
   })

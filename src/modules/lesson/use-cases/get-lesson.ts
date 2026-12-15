@@ -155,7 +155,7 @@ type LessonAddress = Omit<Lesson["getLesson"], "preload">
 
 export const lessonQuery = (input: LessonAddress) =>
   queryOptions({
-    queryFn: () => getLesson({ data: input }),
+    queryFn: ({ signal }) => getLesson({ data: input, signal }),
     queryKey: [...LESSON_QUERY_KEYS.DETAIL, input.locale, input.courseSlug, input.lessonSlug],
     staleTime: LESSON_STALE_MS,
   })

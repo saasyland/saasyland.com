@@ -74,6 +74,6 @@ export const getBlogPosts = createServerFn({ method: "GET" })
   .handler(() => readBlogPosts())
 
 export const blogPostsQuery = queryOptions({
-  queryFn: () => getBlogPosts(),
+  queryFn: ({ signal }) => getBlogPosts({ signal }),
   queryKey: ["blog", "getBlogPosts"],
 })

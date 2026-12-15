@@ -47,6 +47,6 @@ export const getWithdrawalContract = createServerFn({ method: "GET" })
   })
 
 export const withdrawalContractQuery = queryOptions({
-  queryFn: () => getWithdrawalContract(),
+  queryFn: ({ signal }) => getWithdrawalContract({ signal }),
   queryKey: WITHDRAWAL_QUERY_KEYS.CONTRACT,
 })

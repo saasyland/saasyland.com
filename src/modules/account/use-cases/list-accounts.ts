@@ -18,4 +18,4 @@ export const listAccounts = createServerFn({ method: "GET" })
       .orderBy(asc(account.createdAt), asc(account.id)),
   )
 
-export const listAccountsQuery = queryOptions({ queryFn: () => listAccounts(), queryKey: ACCOUNT_QUERY_KEYS.LIST })
+export const listAccountsQuery = queryOptions({ queryFn: ({ signal }) => listAccounts({ signal }), queryKey: ACCOUNT_QUERY_KEYS.LIST })

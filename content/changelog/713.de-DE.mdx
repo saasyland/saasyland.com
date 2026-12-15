@@ -1,0 +1,1 @@
+- Geändert: `src/server.ts` enthält nur noch den Ablauf einer Anfrage im Worker; die Sicherheits-, Framing- und Dokument-Header, die es setzt, kommen aus `src/lib/response-headers.ts`, und jeder bei Bedarf geladene Handler ist ein einzelner Ausdruck. Siehe [Abhängigkeitsregeln](/docs/architecture/dependency-rules).

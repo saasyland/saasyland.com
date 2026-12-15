@@ -1,0 +1,1 @@
+- Modifié : `src/server.ts` ne contient plus que le déroulé d’une requête dans le Worker ; les en-têtes de sécurité, d’intégration en cadre et de document qu’il pose viennent de `src/lib/response-headers.ts`, et chaque handler chargé à la demande tient en une expression. Voir [Règles de dépendance](/docs/architecture/dependency-rules).

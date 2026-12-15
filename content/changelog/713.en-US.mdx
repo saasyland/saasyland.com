@@ -1,0 +1,1 @@
+- Changed: `src/server.ts` holds only the Worker's request flow; the security, framing and document headers it sets come from `src/lib/response-headers.ts`, and each lazily loaded handler is one expression. See [Dependency rules](/docs/architecture/dependency-rules).

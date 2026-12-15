@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { ROOT_NAMESPACES, buildMessageTree, loadNamespace } from "~/src/integrations/use-intl/i18n.messages"
+import { ROOT_NAMESPACES, loadNamespace } from "~/src/integrations/use-intl/i18n.messages"
+import { buildMessageTree } from "~/src/integrations/use-intl/i18n.tree"
 
 describe("route message selection", () => {
   it("keeps email namespaces out of the shared browser tree", async () => {

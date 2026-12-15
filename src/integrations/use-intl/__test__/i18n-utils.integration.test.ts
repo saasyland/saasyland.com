@@ -1,13 +1,8 @@
 import { QueryClient } from "@tanstack/react-query"
 import { describe, expect, it } from "vite-plus/test"
 
-import {
-  buildMessageTree,
-  loadNamespace,
-  messagesQueryOptions,
-  overlayMessages,
-  preloadNamespaces,
-} from "~/src/integrations/use-intl/i18n.messages"
+import { loadNamespace, messagesQueryOptions, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
+import { buildMessageTree, overlayMessages } from "~/src/integrations/use-intl/i18n.tree"
 
 describe("bundled locale namespaces", () => {
   it("rejects missing namespace files", async () => {

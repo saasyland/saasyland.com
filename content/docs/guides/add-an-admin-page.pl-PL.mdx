@@ -3,21 +3,21 @@ title: "Dodawanie strony panelu administracyjnego"
 description: "Zarejestruj trasę, pozycję w pasku bocznym, komunikaty i widżety nowej strony panelu administracyjnego."
 ---
 
-Strony panelu administracyjnego to płaskie pliki tras pod layoutem `/admin` (`src/routes/admin.tsx`), który uruchamia `requireAdmin` w `beforeLoad` i renderuje pasek boczny, ścieżkę nawigacyjną oraz paletę poleceń. Poniższe kroki dodają stronę pod `/admin/reports`; pełnym, prawdziwym przykładem jest `src/routes/admin.orders.index.tsx`.
+Strony panelu administracyjnego to płaskie pliki tras pod layoutem `/admin` (`src/routes/admin.tsx`), który uruchamia `requireAdmin` w `beforeLoad` i renderuje pasek boczny, ścieżkę nawigacyjną oraz paletę poleceń. Poniższe kroki dodają stronę na przykładzie strony analityki pod `/admin/analytics`: każdy blok kodu pokazuje skróconą wersję jej pliku, a nowa strona powtarza każdy krok pod własną nazwą. Pełną trasą jest `src/routes/admin.analytics.tsx`, a pełną stroną z tabelą `src/routes/admin.orders.index.tsx`.
 
 ## 1. Dodaj ścieżkę
 
 Dodaj ścieżkę do `ROUTES.ADMIN` w `src/routes.ts`, w jej miejscu w porządku alfabetycznym:
 
 ```ts
-REPORTS: "/admin/reports",
+ANALYTICS: "/admin/analytics",
 ```
 
 Jeśli strona należy do funkcji, którą projekt może pominąć, dodaj też tę nazwę do `names` tej funkcji w `scripts/features.ts`, aby `bun run check:features` usuwało razem z funkcją ścieżkę i każdą pozycję, która ją wskazuje.
 
 ## 2. Utwórz plik trasy
 
-Utwórz `src/routes/admin.reports.tsx`. Trasa definiuje tylko komponent strony, `NAMESPACE`, `PERMISSION`, loader, `head` i `pendingComponent`; generator routera rejestruje plik w `src/routeTree.gen.ts`.
+Utwórz `src/routes/admin.analytics.tsx`. Trasa definiuje tylko komponent strony, `NAMESPACE`, `PERMISSION`, loader, `head` i `pendingComponent`; generator routera rejestruje plik w `src/routeTree.gen.ts`.
 
 ```tsx
 import type { JSX } from "react"
@@ -32,31 +32,31 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { pageHead } from "~/src/lib/seo"
 
+import { AdminAnalyticsPending } from "~/src/presentation/components/custom/admin/analytics-pending"
+import { BuyerRetention } from "~/src/presentation/components/custom/admin/analytics/buyer-retention"
 import { PageHeader } from "~/src/presentation/components/custom/page-header"
-import { AdminReportsPending } from "~/src/presentation/components/custom/admin/reports-pending"
-import { ReportStats } from "~/src/presentation/components/custom/admin/reports/report-stats"
 
 import { ROUTES } from "~/src/routes"
 
-const ReportsPage = (): JSX.Element => {
-  const t = useTranslations("pages.admin.reports")
+const AnalyticsPage = (): JSX.Element => {
+  const t = useTranslations("pages.admin.analytics")
 
   return (
     <div className="flex w-full flex-col space-y-8">
       <PageHeader description={t("metadata.description")} title={t("metadata.title")} />
 
-      <ReportStats />
+      <BuyerRetention />
     </div>
   )
 }
 
-const NAMESPACE = "pages.admin.reports"
+const NAMESPACE = "pages.admin.analytics"
 
-const PERMISSION: Permission = { report: ["read"] }
+const PERMISSION: Permission = { order: ["read"] }
 
-export const Route = createFileRoute("/admin/reports")({
+export const Route = createFileRoute("/admin/analytics")({
   beforeLoad: requirePermission(PERMISSION),
-  component: ReportsPage,
+  component: AnalyticsPage,
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
     const [metadata] = await Promise.all([
@@ -65,15 +65,15 @@ export const Route = createFileRoute("/admin/reports")({
     ])
     return { locale, metadata }
   },
-  head: pageHead(ROUTES.ADMIN.REPORTS),
-  pendingComponent: AdminReportsPending,
+  head: pageHead(ROUTES.ADMIN.ANALYTICS),
+  pendingComponent: AdminAnalyticsPending,
   staticData: { namespaces: [NAMESPACE], permission: PERMISSION },
 })
 ```
 
 `PERMISSION` to uprawnienie, którego potrzebują zapytania strony. `requirePermission` odsyła do `/admin` członka zespołu, który go nie ma, a `staticData.permission` ukrywa przed nim wpisy strony na pasku bocznym, w palecie i na pulpicie ([Role i uprawnienia](/docs/guides/roles-and-permissions#pages-and-menus)). Strona, którą może otworzyć każdy członek zespołu, pomija jedno i drugie.
 
-Zapytania potrzebne pierwszej części odpowiedzi strony trafiają do tego samego `Promise.all`, np. `context.queryClient.query({ ...getUsersQuery, staleTime: "static" })` w `src/routes/admin.users.all.tsx`; sekcja, która może poczekać, taka jak statystyka czy panel, dociera zamiast tego strumieniowo do swojego szkieletu ([Sekcje przesyłane strumieniowo](/docs/conventions/routes#streamed-sections)). `pageHead` buduje tytuł, opis, kanoniczny URL i odnośniki do innych wersji językowych na podstawie `metadata` z loadera. `AdminReportsPending` to własny szkielet strony, wyświetlany tylko wtedy, gdy nawigacja trwa dłużej niż <RepositoryFact name="navigationPendingMs" unit="millisecond" />. Zbuduj go w pliku szkieletów jej części serwisu, tutaj w nowym `custom/admin/reports-pending.tsx`, z `PageHeaderPending` z `page-header.tsx` dla nagłówka i z bloków z `pending-blocks.tsx`, tak aby odwzorowywał układ strony. Szkielet layoutu panelu administracyjnego odczytuje go z trasy, więc pojawia się on także wtedy, gdy ktoś wchodzi na `/admin/reports` spoza panelu administracyjnego.
+Zapytania potrzebne pierwszej części odpowiedzi strony trafiają do tego samego `Promise.all`, np. `context.queryClient.query({ ...getUsersQuery, staleTime: "static" })` w `src/routes/admin.users.all.tsx`; sekcja, która może poczekać, taka jak statystyka czy panel, dociera zamiast tego strumieniowo do swojego szkieletu ([Sekcje przesyłane strumieniowo](/docs/conventions/routes#streamed-sections)). `pageHead` buduje tytuł, opis, kanoniczny URL i odnośniki do innych wersji językowych na podstawie `metadata` z loadera. `AdminAnalyticsPending` to własny szkielet strony, wyświetlany tylko wtedy, gdy nawigacja trwa dłużej niż <RepositoryFact name="navigationPendingMs" unit="millisecond" />. Zbuduj go w pliku szkieletów jej części serwisu, tutaj w `custom/admin/analytics-pending.tsx`, z `PageHeaderPending` z `page-header.tsx` dla nagłówka i z bloków z `pending-blocks.tsx`, tak aby odwzorowywał układ strony. Szkielet layoutu panelu administracyjnego odczytuje go z trasy, więc pojawia się on także wtedy, gdy ktoś wchodzi na `/admin/analytics` spoza panelu administracyjnego.
 
 Zobacz [Szkielety ładowania](/docs/architecture/delivery-layer#loading-skeletons).
 
@@ -82,27 +82,27 @@ Zobacz [Szkielety ładowania](/docs/architecture/delivery-layer#loading-skeleton
 Dodaj pozycję do `items` jej grupy paska bocznego w `ADMIN_NAVIGATION` (`src/data/navigation.ts`), w miejscu, w którym ma się pojawić, na przykład za pozycją Pulpit w grupie przeglądu. Pozycja wskazuje swoją ikonę z `lucide-react`, pełny klucz swojej etykiety i swoją ścieżkę:
 
 ```ts
-{ icon: FileText, label: "navigation.reports.admin.reports", to: ROUTES.ADMIN.REPORTS },
+{ icon: ChartLine, label: "navigation.analytics.admin.analytics", to: ROUTES.ADMIN.ANALYTICS },
 ```
 
-Dodaj etykietę jako `admin.reports` do `messages/<locale>/navigation.reports.json`, w każdym języku. Nowa grupa wymaga też wartości w `ADMIN_NAVIGATION_GROUP`, miejsca wśród grup `ADMIN_NAVIGATION` i `groups.<group>` w `pages.admin.sidebar`. Pasek boczny, ścieżka nawigacyjna i paleta poleceń ⌘K odczytują `ADMIN_NAVIGATION` (`src/data/navigation.ts`), więc strona pojawia się we wszystkich trzech miejscach. Strona główna liczy ją wśród sekcji panelu administracyjnego. Film `app-tour` na stronie głównej jej nie pokazuje, bo pokazuje tylko panel administracyjny, który generuje CLI (zobacz `remotion/README.md`). Trzeci segment adresu, np. `/admin/reports/create`, pokazuje element ścieżki nawigacyjnej, gdy `breadcrumbs` pozycji wskazuje dla niego etykietę, np. `breadcrumbs: { create: "navigation.reports.breadcrumbs.create" }`, a jeśli nie wskazuje, trzeciego elementu nie ma.
+Dodaj etykietę jako `admin.analytics` do `messages/<locale>/navigation.analytics.json`, w każdym języku. Nowa grupa wymaga też wartości w `ADMIN_NAVIGATION_GROUP`, miejsca wśród grup `ADMIN_NAVIGATION` i `groups.<group>` w `pages.admin.sidebar`. Pasek boczny, ścieżka nawigacyjna i paleta poleceń ⌘K odczytują `ADMIN_NAVIGATION` (`src/data/navigation.ts`), więc strona pojawia się we wszystkich trzech miejscach. Strona główna liczy ją wśród sekcji panelu administracyjnego. Film `app-tour` na stronie głównej jej nie pokazuje, bo pokazuje tylko panel administracyjny, który generuje CLI (zobacz `remotion/README.md`). Trzeci segment adresu, np. `/admin/courses/create`, pokazuje element ścieżki nawigacyjnej, gdy `breadcrumbs` pozycji wskazuje dla niego etykietę, np. `breadcrumbs: { create: "navigation.courses.breadcrumbs.create" }`, a jeśli nie wskazuje, trzeciego elementu nie ma.
 
 ## 4. Dodaj komunikaty strony
 
-Utwórz `messages/<locale>/pages.admin.reports.json` w każdym języku. `metadata` jest wymagane, bo loader odczytuje je na potrzeby nagłówka dokumentu:
+Utwórz `messages/<locale>/pages.admin.analytics.json` w każdym języku. `metadata` jest wymagane, bo loader odczytuje je na potrzeby nagłówka dokumentu:
 
 ```json
 {
   "metadata": {
-    "title": "Reports",
-    "description": "Revenue and usage reports."
+    "title": "Analytics",
+    "description": "Page views and visits counted without cookies, the sign-up and checkout funnel, and how buyers keep and use their licences."
   }
 }
 ```
 
 ## 5. Dodaj widżety
 
-Umieść każdy widżet, okno dialogowe, formularz i zestaw kolumn tabeli w osobnym pliku w `src/presentation/components/custom/admin/reports/`, np. `report-stats.tsx` lub `report-columns.tsx`. Widżety wywołują `useTranslations("pages.admin.reports")` i same odczytują swoje dane przez `useSuspenseQuery`; strona nie przekazuje im etykiet ani danych. Tabele używają `DataGrid`; zobacz [Dodawanie siatki danych](/docs/guides/add-a-data-table).
+Umieść każdy widżet, okno dialogowe, formularz i zestaw kolumn tabeli w osobnym pliku w `src/presentation/components/custom/admin/analytics/`, np. `buyer-retention.tsx` lub `page-columns.tsx`. Widżety wywołują `useTranslations("pages.admin.analytics")` i same odczytują swoje dane przez `useSuspenseQuery`; strona nie przekazuje im etykiet ani danych. Tabele używają `DataGrid`; zobacz [Dodawanie siatki danych](/docs/guides/add-a-data-table).
 
 ## 6. Zabezpiecz i przetestuj
 

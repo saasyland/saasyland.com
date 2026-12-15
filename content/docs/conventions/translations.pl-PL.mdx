@@ -133,6 +133,20 @@ Wpisy na liście zmian, strony dokumentacji i wpisy na blogu nazywają bibliotek
 
 Sprawdzenie czyta tekst poza blokami kodu, kodem w tekście, celami linków i frontmatterem, a liczba, którą dany język grupuje kropkami, jak `1.000.000` po niemiecku, nie jest wersją.
 
+## Nazwy z repozytorium [#names-from-the-repository]
+
+Strony dokumentacji, README, `AGENTS.md` i każdy inny plik Markdown opisują repozytorium takim, jakie jest, więc każda ścieżka, każdy skrypt i każda stała, które wymieniają, muszą istnieć w gałęzi. `scripts/check-docs-references.ts`, który `bun run check:docs-references` uruchamia jako jeden z kroków `bun run check`, czyta każdą stronę dokumentacji, każdy wpis na blogu i każdy plik Markdown śledzony przez Git, we wszystkich językach, i kończy się błędem, podając plik i wiersz, gdy znajdzie:
+
+- ścieżkę, której repozytorium nie ma: kod w tekście, który zaczyna się od folderu najwyższego poziomu i wskazuje coś w istniejącym folderze, np. `src/lib/seo.ts`; ścieżkę zapisaną od głębszego folderu, której dwa pierwsze foldery są końcem jakiegoś folderu repozytorium, np. `custom/admin/admin-users-pending.tsx`; import z `~/`; atrybut `title` bloku kodu; link względny w pliku Markdown albo link do pliku repozytorium na GitHubie. Ścieżka z symbolem zastępczym, np. `e2e/specs/<spec>.spec.ts` czy `messages/*/pages.landing.json`, wymaga co najmniej jednej śledzonej ścieżki, która do niej pasuje;
+- polecenie `bun run`, którego skryptu `package.json` nie definiuje. Skrypt zapisany jako wzorzec, np. `deploy:<environment>`, wymaga skryptu, który zaczyna się od części przed symbolem zastępczym;
+- stałą w UPPER_SNAKE_CASE, która stoi sama w swoim kodzie w tekście, np. `PAGE_HTML_MAX_KILOBYTES`, a której nie wymienia żaden plik z kodem i nie deklaruje żaden pakiet opublikowany w zakresie npm projektu.
+
+Kontrola czyta cały kod w tekście poza blokami kodu. W bloku kodu powłoki czyta ścieżki i polecenia, a w bloku w każdym innym języku tylko importy z `~/` i polecenia `bun run`, bo reszta takiego bloku jest przykładem. Ścieżka ignorowana przez Git, np. wynik budowania w `.cloudflare/`, jest generowana, więc kontrola ją pomija. Wpisy na blogu mają datę i porównują repozytorium z innymi projektami, a sekcja CLI opisuje projekty, które CLI generuje, dlatego na tych stronach kontrola czyta tylko nazwy, które nie mogą wskazywać nigdzie poza tym repozytorium: tytuły bloków kodu, importy z `~/` i linki do jego plików. Zgłoszoną nazwę poprawia się w tekście albo przywraca się jej kod; żadna lista nie zwalnia nazwy z kontroli.
+
+## Linki do nagłówków [#links-to-headings]
+
+Link do strony dokumentacji z kotwicą, np. `/docs/conventions/routes#streamed-sections`, otwiera tę stronę w języku czytelnika, więc kotwica musi wskazywać nagłówek także na przetłumaczonej stronie. Przetłumaczony nagłówek zachowuje angielską kotwicę dzięki jawnemu identyfikatorowi, jak w `## Gestreamte Abschnitte [#streamed-sections]`. `scripts/check-docs-anchors.ts`, który `bun run check:docs-anchors` uruchamia jako jeden z kroków `bun run check`, czyta każdy link z kotwicą na stronach dokumentacji, we wpisach na blogu i na liście zmian, w plikach Markdown i w komunikatach wszystkich języków: link do strony dokumentacji, link do nagłówka tej samej strony i link z pliku Markdown do źródła strony dokumentacji. Kończy się błędem, podając plik i wiersz, gdy podlinkowana strona w danym języku nie ma nagłówka o tym identyfikatorze. Identyfikatory wyznacza tak jak Fumadocs: z jawnego `[#id]` nagłówka, a w przeciwnym razie ze sluga jego tekstu, bez numeru kroku w numerowanym nagłówku strony dokumentacji i z przyrostkiem dla powtórzonego nagłówka.
+
 ## Dokumentacja i blog
 
 Każda strona w `content/docs`, każdy wpis w `content/blog` i każdy wpis na liście zmian w `content/changelog` istnieje jako `<slug>.<locale>.mdx` w każdym języku, a nawigacja każdego folderu jako `meta.<locale>.json`. `scripts/check-content.ts`, uruchamiany przez `bun run check:content`, kończy się błędem, gdy:

@@ -57,7 +57,7 @@ Witryna nigdy nie zapisuje niczego w buckecie <RepositoryFact name="cliBundleBin
 - Typ zawartości to <RepositoryFact name="cliBundleContentType" />, bez kodowania zawartości: obiektem jest samo archiwum, a `Content-Encoding` pozwoliłby klientom HTTP rozpakować je, zanim sprawdzi je CLI.
 - Obiekt to archiwum zapisane przez `serializeBundle`. SHA-256 jego zawartości to skrót przypięty w wydaniu, więc CLI z przypiętym skrótem odrzuca każde inne bajty, a opublikowane archiwum nigdy się nie zmienia.
 - Obiekt przechowuje ten skrót SHA-256, zapisany szesnastkowo małymi literami, we własnych metadanych <RepositoryFact name="cliBundleDigestMetadata" />: `customMetadata` w API Workers albo nagłówek `x-amz-meta-<name>` w API S3 usługi R2. Worker zwraca ten skrót w odpowiedzi i nigdy nie czyta archiwum, żeby go obliczyć, więc obiekt bez niego nie jest udostępniany.
-- `bun run bundle:upload <version>` z repozytorium CLI zapisuje archiwum, jego typ zawartości i skrót przez API S3 usługi R2, z tokenem API, który może zapisywać w obu bucketach, a potem odczytuje je z powrotem. `cf r2 objects put` nie ustawia własnych metadanych, więc nie nadaje się do publikowania paczek.
+- Skrypt `bundle:upload` z repozytorium CLI zapisuje archiwum, jego typ zawartości i skrót przez API S3 usługi R2, z tokenem API, który może zapisywać w obu bucketach, a potem odczytuje je z powrotem. `cf r2 objects put` nie ustawia własnych metadanych, więc nie nadaje się do publikowania paczek.
 
 ## Błędy
 

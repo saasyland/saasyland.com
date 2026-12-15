@@ -3,21 +3,21 @@ title: "Adicionar uma página de administração"
 description: "Registre a rota, o item da barra lateral, as mensagens e os widgets de uma nova página de administração."
 ---
 
-Páginas de administração são arquivos de rota planos sob o layout `/admin` (`src/routes/admin.tsx`), que executa `requireAdmin` em `beforeLoad` e renderiza a barra lateral, a trilha de navegação e a paleta de comandos. Os passos abaixo adicionam uma página em `/admin/reports`; `src/routes/admin.orders.index.tsx` é um exemplo real completo.
+Páginas de administração são arquivos de rota planos sob o layout `/admin` (`src/routes/admin.tsx`), que executa `requireAdmin` em `beforeLoad` e renderiza a barra lateral, a trilha de navegação e a paleta de comandos. Os passos abaixo adicionam uma página, com a página de analytics em `/admin/analytics` como exemplo: cada bloco de código mostra uma versão resumida do seu arquivo, e uma página nova repete cada passo com o próprio nome. `src/routes/admin.analytics.tsx` é a rota completa, e `src/routes/admin.orders.index.tsx`, uma página completa com uma tabela.
 
 ## 1. Adicione o caminho
 
 Adicione o caminho a `ROUTES.ADMIN` em `src/routes.ts`, no seu lugar em ordem alfabética:
 
 ```ts
-REPORTS: "/admin/reports",
+ANALYTICS: "/admin/analytics",
 ```
 
 Quando a página pertence a uma funcionalidade que um projeto pode deixar de fora, adicione também o nome aos `names` dessa funcionalidade em `scripts/features.ts`, para que `bun run check:features` remova o caminho e todo item que o nomeia junto com a funcionalidade.
 
 ## 2. Crie o arquivo da rota
 
-Crie `src/routes/admin.reports.tsx`. A rota define apenas o componente da página, `NAMESPACE`, `PERMISSION`, o loader, `head` e `pendingComponent`; o gerador do router registra o arquivo em `src/routeTree.gen.ts`.
+Crie `src/routes/admin.analytics.tsx`. A rota define apenas o componente da página, `NAMESPACE`, `PERMISSION`, o loader, `head` e `pendingComponent`; o gerador do router registra o arquivo em `src/routeTree.gen.ts`.
 
 ```tsx
 import type { JSX } from "react"
@@ -32,31 +32,31 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { pageHead } from "~/src/lib/seo"
 
+import { AdminAnalyticsPending } from "~/src/presentation/components/custom/admin/analytics-pending"
+import { BuyerRetention } from "~/src/presentation/components/custom/admin/analytics/buyer-retention"
 import { PageHeader } from "~/src/presentation/components/custom/page-header"
-import { AdminReportsPending } from "~/src/presentation/components/custom/admin/reports-pending"
-import { ReportStats } from "~/src/presentation/components/custom/admin/reports/report-stats"
 
 import { ROUTES } from "~/src/routes"
 
-const ReportsPage = (): JSX.Element => {
-  const t = useTranslations("pages.admin.reports")
+const AnalyticsPage = (): JSX.Element => {
+  const t = useTranslations("pages.admin.analytics")
 
   return (
     <div className="flex w-full flex-col space-y-8">
       <PageHeader description={t("metadata.description")} title={t("metadata.title")} />
 
-      <ReportStats />
+      <BuyerRetention />
     </div>
   )
 }
 
-const NAMESPACE = "pages.admin.reports"
+const NAMESPACE = "pages.admin.analytics"
 
-const PERMISSION: Permission = { report: ["read"] }
+const PERMISSION: Permission = { order: ["read"] }
 
-export const Route = createFileRoute("/admin/reports")({
+export const Route = createFileRoute("/admin/analytics")({
   beforeLoad: requirePermission(PERMISSION),
-  component: ReportsPage,
+  component: AnalyticsPage,
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
     const [metadata] = await Promise.all([
@@ -65,15 +65,15 @@ export const Route = createFileRoute("/admin/reports")({
     ])
     return { locale, metadata }
   },
-  head: pageHead(ROUTES.ADMIN.REPORTS),
-  pendingComponent: AdminReportsPending,
+  head: pageHead(ROUTES.ADMIN.ANALYTICS),
+  pendingComponent: AdminAnalyticsPending,
   staticData: { namespaces: [NAMESPACE], permission: PERMISSION },
 })
 ```
 
 `PERMISSION` é a declaração de que as queries da página precisam. `requirePermission` manda de volta para `/admin` um membro da equipe que não a tenha, e `staticData.permission` esconde dele os itens da página na barra lateral, na paleta e no painel ([Papéis e permissões](/docs/guides/roles-and-permissions#pages-and-menus)). Uma página que qualquer membro da equipe pode abrir deixa os dois de fora.
 
-As queries de que a primeira parte da resposta da página precisa entram no mesmo `Promise.all`, por exemplo `context.queryClient.query({ ...getUsersQuery, staleTime: "static" })` em `src/routes/admin.users.all.tsx`; uma seção que pode esperar, como uma estatística ou um painel, chega em vez disso por streaming ao seu esqueleto ([Seções em streaming](/docs/conventions/routes#streamed-sections)). `pageHead` monta o título, a descrição, a URL canônica e os links para os outros idiomas a partir de `metadata` do loader. `AdminReportsPending` é o esqueleto próprio da página, exibido apenas quando uma navegação leva mais de <RepositoryFact name="navigationPendingMs" unit="millisecond" />. Escreva-o no arquivo de esqueletos da parte do site a que ela pertence, aqui um novo `custom/admin/reports-pending.tsx`, a partir de `PageHeaderPending` de `page-header.tsx` para o cabeçalho e dos blocos de `pending-blocks.tsx`, para que ele reproduza a estrutura da página. O esqueleto do layout de administração o lê da rota, então ele também aparece quando alguém entra em `/admin/reports` vindo de fora da área de administração.
+As queries de que a primeira parte da resposta da página precisa entram no mesmo `Promise.all`, por exemplo `context.queryClient.query({ ...getUsersQuery, staleTime: "static" })` em `src/routes/admin.users.all.tsx`; uma seção que pode esperar, como uma estatística ou um painel, chega em vez disso por streaming ao seu esqueleto ([Seções em streaming](/docs/conventions/routes#streamed-sections)). `pageHead` monta o título, a descrição, a URL canônica e os links para os outros idiomas a partir de `metadata` do loader. `AdminAnalyticsPending` é o esqueleto próprio da página, exibido apenas quando uma navegação leva mais de <RepositoryFact name="navigationPendingMs" unit="millisecond" />. Escreva-o no arquivo de esqueletos da parte do site a que ela pertence, aqui `custom/admin/analytics-pending.tsx`, a partir de `PageHeaderPending` de `page-header.tsx` para o cabeçalho e dos blocos de `pending-blocks.tsx`, para que ele reproduza a estrutura da página. O esqueleto do layout de administração o lê da rota, então ele também aparece quando alguém entra em `/admin/analytics` vindo de fora da área de administração.
 
 Veja [Esqueletos de carregamento](/docs/architecture/delivery-layer#esqueletos-de-carregamento).
 
@@ -82,27 +82,27 @@ Veja [Esqueletos de carregamento](/docs/architecture/delivery-layer#esqueletos-d
 Adicione um item aos `items` do seu grupo da barra lateral em `ADMIN_NAVIGATION` (`src/data/navigation.ts`), onde ele deve aparecer: depois de Painel no grupo de visão geral, por exemplo. O item indica o seu ícone do `lucide-react`, a chave completa do seu rótulo e o seu caminho:
 
 ```ts
-{ icon: FileText, label: "navigation.reports.admin.reports", to: ROUTES.ADMIN.REPORTS },
+{ icon: ChartLine, label: "navigation.analytics.admin.analytics", to: ROUTES.ADMIN.ANALYTICS },
 ```
 
-Adicione o rótulo como `admin.reports` em `messages/<locale>/navigation.reports.json`, em todos os idiomas. Um grupo novo também precisa de um valor em `ADMIN_NAVIGATION_GROUP`, de um lugar entre os grupos de `ADMIN_NAVIGATION` e de `groups.<group>` em `pages.admin.sidebar`. A barra lateral, a trilha de navegação e a paleta de comandos ⌘K leem `ADMIN_NAVIGATION` (`src/data/navigation.ts`), então a página aparece nos três lugares. A landing page a conta entre as seções do admin. O vídeo `app-tour` da landing page não a mostra, porque mostra só o admin que a CLI escreve (veja `remotion/README.md`). Um terceiro segmento de URL, como `/admin/reports/create`, mostra um nível na trilha quando o `breadcrumbs` do item nomeia um rótulo para ele, como `breadcrumbs: { create: "navigation.reports.breadcrumbs.create" }`, e nenhum terceiro nível na trilha quando não nomeia.
+Adicione o rótulo como `admin.analytics` em `messages/<locale>/navigation.analytics.json`, em todos os idiomas. Um grupo novo também precisa de um valor em `ADMIN_NAVIGATION_GROUP`, de um lugar entre os grupos de `ADMIN_NAVIGATION` e de `groups.<group>` em `pages.admin.sidebar`. A barra lateral, a trilha de navegação e a paleta de comandos ⌘K leem `ADMIN_NAVIGATION` (`src/data/navigation.ts`), então a página aparece nos três lugares. A landing page a conta entre as seções do admin. O vídeo `app-tour` da landing page não a mostra, porque mostra só o admin que a CLI escreve (veja `remotion/README.md`). Um terceiro segmento de URL, como `/admin/courses/create`, mostra um nível na trilha quando o `breadcrumbs` do item nomeia um rótulo para ele, como `breadcrumbs: { create: "navigation.courses.breadcrumbs.create" }`, e nenhum terceiro nível na trilha quando não nomeia.
 
 ## 4. Adicione as mensagens da página
 
-Crie `messages/<locale>/pages.admin.reports.json` em todos os idiomas. `metadata` é obrigatório porque o loader o lê para o cabeçalho do documento:
+Crie `messages/<locale>/pages.admin.analytics.json` em todos os idiomas. `metadata` é obrigatório porque o loader o lê para o cabeçalho do documento:
 
 ```json
 {
   "metadata": {
-    "title": "Reports",
-    "description": "Revenue and usage reports."
+    "title": "Analytics",
+    "description": "Page views and visits counted without cookies, the sign-up and checkout funnel, and how buyers keep and use their licences."
   }
 }
 ```
 
 ## 5. Adicione os widgets
 
-Coloque cada widget, diálogo, formulário e conjunto de colunas de tabela em seu próprio arquivo em `src/presentation/components/custom/admin/reports/`, por exemplo `report-stats.tsx` ou `report-columns.tsx`. Os widgets chamam `useTranslations("pages.admin.reports")` e leem seus próprios dados com `useSuspenseQuery`; a página não passa rótulos nem dados para eles. Tabelas usam o `DataGrid`; veja [Adicionar uma grade de dados](/docs/guides/add-a-data-table).
+Coloque cada widget, diálogo, formulário e conjunto de colunas de tabela em seu próprio arquivo em `src/presentation/components/custom/admin/analytics/`, por exemplo `buyer-retention.tsx` ou `page-columns.tsx`. Os widgets chamam `useTranslations("pages.admin.analytics")` e leem seus próprios dados com `useSuspenseQuery`; a página não passa rótulos nem dados para eles. Tabelas usam o `DataGrid`; veja [Adicionar uma grade de dados](/docs/guides/add-a-data-table).
 
 ## 6. Proteja e teste
 

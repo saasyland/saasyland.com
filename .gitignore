@@ -5,6 +5,7 @@
 /.source/
 /.tanstack/
 /.cloudflare/
+/.vite-hooks/_/
 /build/
 /coverage/
 /sbom.cdx.json
@@ -29,6 +30,5 @@
 /.impeccable/
 /docs/
 /DESIGN.md
-graphify-out/
 ROADMAP.md
 .vitest/

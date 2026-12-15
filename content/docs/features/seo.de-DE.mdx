@@ -5,7 +5,7 @@ description: "Seiten-Metadaten, strukturierte Daten, robots.txt, die Sitemaps un
 
 Jede Seite beschreibt sich Suchmaschinen und Linkvorschauen gegenüber über das `head` ihrer Route. Der Build macht aus diesen Beschreibungen die Sitemap der vorgerenderten Seiten und eine Social Card für jede von ihnen, sodass beides statische Dateien in `.cloudflare/output/v1/workers/default/assets` sind und nichts davon im Worker läuft. Die Kursseiten werden bei jedem Request aus D1 gelesen, deshalb listet der Worker sie in einer eigenen Sitemap auf und schreibt den Sitemap-Index, der beide Sitemaps nennt und datiert (siehe [Kurs-Sitemap](#course-sitemap) und [Sitemap-Index](#sitemap-index)).
 
-## Seiten-Metadaten
+## Seiten-Metadaten [#page-metadata]
 
 `buildPageHead` in `src/lib/seo.ts` erzeugt das Head jeder Seite. Die meisten Routen rufen es über `pageHead(ROUTES.X)` auf; Dokumentationsseiten, Blogbeiträge und Kursseiten rufen es direkt auf. Es gibt Folgendes aus:
 

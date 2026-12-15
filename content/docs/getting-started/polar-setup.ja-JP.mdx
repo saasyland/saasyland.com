@@ -113,7 +113,7 @@ Polar が `createCheckout` の指定した言語で決済画面を表示する�
 
 地域の区分は、それぞれが Polar の割引です。区分ごとに、コードなしで、すべてのプランの製品に適用されるパーセント割引を 1 つ作成し、メタデータのキー `regional_pricing_countries`（`src/integrations/polar/polar.constants.ts` の `POLAR_DISCOUNT_METADATA.REGIONAL_COUNTRIES`）に、その区分の ISO 3166-1 の国コードを `PL, CZ, BR` のようにカンマ区切りで設定します。1 つの国が属せる区分は 1 つまでです。このキーのない割引は対象になりません。
 
-サイトは価格と一緒に区分を読み取ります。区分の国の購入者には、各プランの価格から区分の割合を差し引き、ドル未満を切り捨てた価格が、**地域価格** のラベルとともに表示されます（[料金モデル](/docs/features/pricing-models)）。Polar 自身が割引を適用することはありません。価格を送るのはライセンスの `startCheckout` です。決済セッションはこの価格を `prices` に、そのセッションでだけ有効なプランの製品の固定価格として持つため、製品自体の価格は変わりません。[アップグレード](/docs/features/licences#upgrades)も同じ方法で価格を送ります。ライセンスの決済が Polar から区分を読み取るようになるまでは、決済は `PPP_TIERS`（`src/modules/license/license.pricing.ts`）の区分で課金し、そこにある区分と国も割合も同じ割引が Polar にない間は `polar:verify` が失敗します。プランを受け付けない注文モジュールの汎用的な `startCheckout` (`src/modules/order/use-cases/start-checkout.ts`) は、地域価格を送りません。
+サイトは価格と一緒に区分を読み取ります。区分の国の購入者には、各プランの価格から区分の割合を差し引き、ドル未満を切り捨てた価格が、**地域価格** のラベルとともに表示されます（[料金モデル](/docs/features/pricing-models)）。Polar 自身が割引を適用することはありません。価格を送るのはライセンスの `startCheckout` です。決済セッションはこの価格を `prices` に、そのセッションでだけ有効なプランの製品の固定価格として持つため、製品自体の価格は変わりません。[アップグレード](/docs/features/licences#upgrades)も同じ方法で価格を送ります。ライセンスの決済が Polar から区分を読み取るようになるまでは、決済は `PPP_TIERS`（`src/modules/license/license.pricing.ts`）の区分で課金し、そこにある区分と国も割合も同じ割引が Polar にない間は `polar:verify` が失敗します。
 
 ## Webhook
 

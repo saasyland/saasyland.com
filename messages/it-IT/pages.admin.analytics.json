@@ -5,11 +5,6 @@
   },
   "title": "Statistiche",
   "description": "Il Worker conta le pagine senza cookie né identificativi, quindi sono conteggi di pagine e visite, non di persone. Fidelizzazione e abbandono vengono dagli ordini, dalle licenze e dagli abbonamenti nel database.",
-  "range": {
-    "label": "Periodo",
-    "7d": "7 giorni",
-    "30d": "30 giorni"
-  },
   "traffic": {
     "title": "Traffico",
     "description": "Le pagine viste contano le pagine caricate dal server: aperte da un altro sito, digitando l’indirizzo, ricaricate o aperte in una nuova scheda. Le pagine raggiunte con un link interno non vengono contate. Una visita è una pagina aperta da un altro sito o digitando l’indirizzo. I conteggi vengono da Cloudflare Workers Analytics Engine, che li conserva per tre mesi.",

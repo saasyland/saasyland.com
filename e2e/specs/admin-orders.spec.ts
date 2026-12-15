@@ -23,6 +23,8 @@ import customersMessages from "~/messages/en-US/pages.admin.customers.json" with
 import gridMessages from "~/messages/en-US/components.custom.data-grid.json" with { type: "json" }
 import ordersMessages from "~/messages/en-US/pages.admin.orders.json" with { type: "json" }
 import licenseMessages from "~/messages/en-US/pages.admin.users.license.json" with { type: "json" }
+import { presetLabel } from "~/src/platform/testing/lib/time-range-labels"
+import { TIME_RANGE } from "~/src/modules/_core/utils/time-series"
 
 const [admin] = TEST_ACCOUNTS
 const [paidOrder, refundedOrder, otherCountryOrder] = TEST_BUYER_ORDERS
@@ -197,7 +199,7 @@ test("the admin narrows the buyer's orders by total and day and sorts them by to
   await closeFilter(page)
   await removeFilter(page, headers.totalAmount)
 
-  await (await openFilter(page, headers.placedAt)).getByRole("button", { name: gridFilters.date.last30Days }).click()
+  await (await openFilter(page, headers.placedAt)).getByRole("button", { name: presetLabel(TIME_RANGE.LAST_30_DAYS) }).click()
   await expect(rows).toHaveCount(TEST_BUYER_ORDERS.length - 1)
   await expect(rows.filter({ hasText: otherCountryOrder.id })).toHaveCount(0)
   await closeFilter(page)

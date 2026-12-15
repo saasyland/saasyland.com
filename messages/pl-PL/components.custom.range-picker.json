@@ -1,0 +1,7 @@
+{
+  "label": "Okres",
+  "span": {
+    "day": "{count, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}}",
+    "month": "{count, plural, one {# miesiąc} few {# miesiące} many {# miesięcy} other {# miesiąca}}"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "label": "Période",
+  "span": {
+    "day": "{count, plural, one {# jour} other {# jours}}",
+    "month": "{count, plural, one {# mois} other {# mois}}"
+  }
+}

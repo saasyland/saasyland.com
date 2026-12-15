@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event"
 import { beforeAll, beforeEach, describe, expect, it } from "vite-plus/test"
 
 import { reportElementSize } from "~/src/platform/testing/lib/resize-observer"
+import { rangeLabel } from "~/src/platform/testing/lib/time-range-labels"
 
 import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
 import { TIME_BUCKET, TIME_RANGE, type TimeBucket, type TimeRange, pointsOf, timeSeries } from "~/src/modules/_core/utils/time-series"
@@ -15,7 +16,6 @@ import { TimeSeriesBars } from "~/src/presentation/components/custom/admin/dashb
 import { RevenueChart } from "~/src/presentation/components/custom/admin/payments/revenue-chart"
 
 import dashboardMessages from "~/messages/en-US/dashboard.payments.json"
-import pagesAdminDashboardMessages from "~/messages/en-US/pages.admin.dashboard.json"
 
 const CHART_SIZE = { height: 200, width: 320 } as const
 
@@ -26,7 +26,6 @@ beforeEach(() => {
 })
 
 const labels = dashboardMessages.revenue
-const ranges = pagesAdminDashboardMessages.chart.range
 
 const lastDay = (range: TimeRange, value: number): Order["currencyRevenue"]["points"] => {
   const series = timeSeries(range, fixtureDate)
@@ -113,7 +112,7 @@ describe("revenue panel", () => {
     const pending = Promise.withResolvers<Order["revenue"]>()
     void queryClient.query({ queryFn: () => pending.promise, queryKey: revenueQuery({ range: TIME_RANGE.LAST_7_DAYS }).queryKey })
 
-    await userEvent.click(screen.getByRole("radio", { name: ranges["7d"] }))
+    await userEvent.click(screen.getByRole("radio", { name: rangeLabel(TIME_RANGE.LAST_7_DAYS) }))
 
     expect(figure(labels.net)).toBe("$249.00")
     expect(screen.getByText(labels.net, { selector: "dt" }).closest("[aria-busy]")).toHaveAttribute("aria-busy", "true")
@@ -124,7 +123,7 @@ describe("revenue panel", () => {
     })
 
     expect(await screen.findByText(labels.empty)).toBeVisible()
-    expect(screen.getByRole("radio", { name: ranges["7d"] })).toBeChecked()
+    expect(screen.getByRole("radio", { name: rangeLabel(TIME_RANGE.LAST_7_DAYS) })).toBeChecked()
     expect(screen.getByText(labels.empty).closest("[aria-busy]")).toHaveAttribute("aria-busy", "false")
   })
 })

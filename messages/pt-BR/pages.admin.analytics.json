@@ -5,11 +5,6 @@
   },
   "title": "Analytics",
   "description": "O Worker conta as páginas sem cookies nem identificadores, então estes números são de páginas e visitas, não de pessoas. A retenção e o churn vêm dos pedidos, das licenças e das assinaturas no banco de dados.",
-  "range": {
-    "label": "Período",
-    "7d": "7 dias",
-    "30d": "30 dias"
-  },
   "traffic": {
     "title": "Tráfego",
     "description": "As visualizações de página contam as páginas carregadas do servidor: abertas a partir de outro site, digitando o endereço, recarregadas ou abertas em uma nova aba. As páginas abertas por um link dentro do site não são contadas. Uma visita é uma página aberta a partir de outro site ou digitando o endereço. As contagens vêm do Cloudflare Workers Analytics Engine, que as guarda por três meses.",

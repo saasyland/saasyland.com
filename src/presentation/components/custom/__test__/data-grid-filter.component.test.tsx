@@ -4,9 +4,12 @@ import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { controlTimers, passTime } from "~/src/platform/testing/lib/clock"
+import { presetLabel } from "~/src/platform/testing/lib/time-range-labels"
 
 import { DATA_GRID_FILTER, DATA_GRID_TYPING_DELAY_MS, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 import { nameMatching } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+
+import { TIME_RANGE } from "~/src/modules/_core/utils/time-series"
 
 import {
   type Person,
@@ -212,11 +215,11 @@ describe("data grid range filters", () => {
     renderGrid()
 
     const dialog = await openFilter(user, "Joined")
-    await user.click(within(dialog).getByRole("button", { name: filters.date.last12Months }))
+    await user.click(within(dialog).getByRole("button", { name: presetLabel(TIME_RANGE.LAST_12_MONTHS) }))
     expect(columnTexts("Name")).toStrictEqual(["Ada", "Grace"])
-    await user.click(within(dialog).getByRole("button", { name: filters.date.last30Days }))
+    await user.click(within(dialog).getByRole("button", { name: presetLabel(TIME_RANGE.LAST_30_DAYS) }))
     expect(columnTexts("Name")).toStrictEqual(["Ada", "Grace"])
-    await user.click(within(dialog).getByRole("button", { name: filters.date.last7Days }))
+    await user.click(within(dialog).getByRole("button", { name: presetLabel(TIME_RANGE.LAST_7_DAYS) }))
     expect(columnTexts("Name")).toStrictEqual(["Ada"])
     expect(
       within(chip("Joined")).getByRole("button", { hidden: true, name: nameMatching("Joined: Nov 16, 2026 – Nov 22, 2026") }),
@@ -229,7 +232,7 @@ describe("data grid range filters", () => {
     renderGrid()
 
     const dialog = await openFilter(user, "Joined")
-    await user.click(within(dialog).getByRole("button", { name: filters.date.last7Days }))
+    await user.click(within(dialog).getByRole("button", { name: presetLabel(TIME_RANGE.LAST_7_DAYS) }))
     const calendar = within(dialog).getByRole("application", { name: /Joined/u })
     await user.click(within(calendar).getByRole("button", { name: /November 1, 2026/u }))
     await user.click(within(calendar).getByRole("button", { name: /November 2, 2026/u }))
@@ -245,7 +248,7 @@ describe("data grid range filters", () => {
     const user = userEvent.setup()
     renderGrid({}, { withoutTimeZone: true })
 
-    await user.click(within(await openFilter(user, "Joined")).getByRole("button", { name: filters.date.last7Days }))
+    await user.click(within(await openFilter(user, "Joined")).getByRole("button", { name: presetLabel(TIME_RANGE.LAST_7_DAYS) }))
 
     expect(columnTexts("Name")).toStrictEqual(["Ada"])
   })

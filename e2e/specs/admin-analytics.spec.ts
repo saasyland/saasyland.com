@@ -6,6 +6,7 @@ import { expect, test } from "~/e2e/fixtures/auth"
 import { gridOf } from "~/e2e/fixtures/data-grid"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 import labels from "~/messages/en-US/pages.admin.analytics.json" with { type: "json" }
+import { rangeLabel } from "~/src/platform/testing/lib/time-range-labels"
 
 const [admin] = TEST_ACCOUNTS
 
@@ -35,7 +36,7 @@ test("the analytics screen shows page views, visits, the funnel, buyer retention
   await expect(page.getByRole("heading", { level: 2, name: labels.churn.title })).toBeVisible()
   await expect(page.locator("dt", { hasText: labels.churn.subscriptions })).toBeVisible()
 
-  await page.getByRole("radio", { name: labels.range["7d"] }).click()
+  await page.getByRole("radio", { name: rangeLabel(TIME_RANGE.LAST_7_DAYS) }).click()
   await expect(page).toHaveURL(new RegExp(`range=${TIME_RANGE.LAST_7_DAYS}`, "u"))
   await expect(views).toHaveText(FORMAT.format(TEST_TRAFFIC.totals.views))
 })

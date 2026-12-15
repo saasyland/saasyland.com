@@ -115,7 +115,7 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
       "messages/*/business-profile.validations.json",
       "messages/*/pages.{admin,app,auth}.json",
       "messages/*/pages.{admin,app,auth}.*.json",
-      "messages/*/components.custom.{change-email-form,email-link-resend,email-verification-banner,impersonation-banner,preferences-card,settings}.json",
+      "messages/*/components.custom.{change-email-form,email-link-resend,email-verification-banner,impersonation-banner,preferences-card,range-picker,settings}.json",
       "messages/*/emails.{change-email-confirmation-email,delete-account-email,existing-account-email,password-changed-email,reset-password-email,verify-email}.json",
       "scripts/{grant-admin,local-admin,seed-local-admin,verify-auth}.ts",
     ],

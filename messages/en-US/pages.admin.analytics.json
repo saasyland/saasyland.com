@@ -5,11 +5,6 @@
   },
   "title": "Analytics",
   "description": "Pages are counted by the Worker without cookies or identifiers, so these are counts of pages and visits, not of people. Retention and churn come from the orders, licences and subscriptions in the database.",
-  "range": {
-    "label": "Period",
-    "7d": "7 days",
-    "30d": "30 days"
-  },
   "traffic": {
     "title": "Traffic",
     "description": "Page views count the pages loaded from the server: opened from another site, typed in, reloaded or opened in a new tab. Pages reached through a link inside the site are not counted. A visit is a page opened from another site or typed in. Counts come from Cloudflare Workers Analytics Engine, which keeps them for three months.",

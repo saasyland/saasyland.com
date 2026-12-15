@@ -5,11 +5,6 @@
   },
   "title": "Analytics",
   "description": "Der Worker zählt Seiten ohne Cookies und ohne Kennungen. Die Zahlen beschreiben also Seiten und Besuche, keine Personen. Bindung und Abwanderung stammen aus den Bestellungen, Lizenzen und Abonnements in der Datenbank.",
-  "range": {
-    "label": "Zeitraum",
-    "7d": "7 Tage",
-    "30d": "30 Tage"
-  },
   "traffic": {
     "title": "Zugriffe",
     "description": "Seitenaufrufe zählen die Seiten, die vom Server geladen werden: von einer anderen Website aus geöffnet, eingetippt, neu geladen oder in einem neuen Tab geöffnet. Seiten, die über einen Link innerhalb der Website aufgerufen werden, zählen nicht. Ein Besuch ist eine Seite, die von einer anderen Website aus oder über die eingetippte Adresse geöffnet wurde. Die Zahlen stammen aus Cloudflare Workers Analytics Engine, die sie drei Monate lang speichert.",

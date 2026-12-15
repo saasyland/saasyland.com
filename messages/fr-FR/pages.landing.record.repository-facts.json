@@ -15,7 +15,7 @@
     },
     "flows": {
       "claim": "{e2eTests, plural, one {# test de bout en bout dans le navigateur} other {# tests de bout en bout dans le navigateur}}",
-      "evidence": "Outillage › Couverture des tests dans la documentation : chaque parcours utilisateur et administrateur avec son test ou ce qui manque, vérifié avec {flowCheckCommand}"
+      "evidence": "Tests et CI › Couverture du code et des parcours dans la documentation : chaque parcours utilisateur et administrateur avec son test ou ce qui manque, vérifié avec {flowCheckCommand}"
     },
     "locales": {
       "claim": "{languages, number} langues, chaque texte traduit",

@@ -15,7 +15,7 @@
     },
     "flows": {
       "claim": "{e2eTests, plural, other {#件のブラウザE2Eテスト}}",
-      "evidence": "ドキュメントの「ツール › テストカバレッジ」：ユーザーと管理者のすべてのフローと、そのテストまたは不足しているもの、{flowCheckCommand}で検証"
+      "evidence": "ドキュメントの「テストと CI › コードカバレッジとフローカバレッジ」：ユーザーと管理者のすべてのフローと、そのテストまたは不足しているもの、{flowCheckCommand}で検証"
     },
     "locales": {
       "claim": "{languages, number}言語、すべての文言を翻訳済み",

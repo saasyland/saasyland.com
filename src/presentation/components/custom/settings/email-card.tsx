@@ -18,7 +18,7 @@ export const EmailCard = (): JSX.Element => {
 
   const [isChanging, setIsChanging] = useState(false)
 
-  const user = useSuspenseQuery(getCurrentSessionQuery).data?.user
+  const user = useSuspenseQuery({ ...getCurrentSessionQuery, select: (session) => session?.user }).data
   const isVerified = user?.emailVerified === true
 
   return (

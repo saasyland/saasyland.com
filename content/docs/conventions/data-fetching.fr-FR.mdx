@@ -96,6 +96,7 @@ context.queryClient.query(courseQuery({ locale, slug: params.course })).catch(re
 - Utilisez `useSuspenseQuery` pour les données que le loader a préchargées, et `useQuery` uniquement pour des données qui peuvent arriver plus tard sans bloquer la page, comme le nombre d’étoiles dans `useStarCount`, qui ne le demande que si le HTML de la page est arrivé sans lui. Une query que le loader diffuse en streaming se lit toujours avec `useSuspenseQuery` dans une frontière `Suspense` ; lue avec `useQuery`, elle serait rendue sans ses données sur le serveur et avec elles dans le navigateur.
 - Ne récupérez pas de données dans `useEffect`, et ne transmettez pas les résultats de query en props : chaque composant appelle les options dont il a besoin.
 - Un `DataGrid` reçoit une fonction qui passe de sa demande aux options, `query={(request) => getOrdersPageQuery(orderZodSchemas.getOrders.parse(request))}`, et exécute lui-même la query.
+- Un composant qui lit une partie d’une requête la sélectionne avec `select`, comme chaque composant qui ne lit dans la session que l’utilisateur connecté ou l’un de ses champs : `useSuspenseQuery({ ...getCurrentSessionQuery, select: (session) => session?.user.timezone })`. Un nouveau chargement qui ne change pas cette partie ne refait alors aucun rendu ([Render Optimizations](https://tanstack.com/query/latest/docs/framework/react/guides/render-optimizations)).
 
 ## Mutations et invalidation
 

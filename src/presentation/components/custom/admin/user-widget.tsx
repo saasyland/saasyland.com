@@ -17,17 +17,17 @@ import { KeyboardShortcutsDialog } from "~/src/presentation/components/custom/ke
 import { ROUTES } from "~/src/routes"
 
 export const UserWidget = (): JSX.Element | undefined => {
-  const session = useSuspenseQuery(getCurrentSessionQuery).data
+  const user = useSuspenseQuery({ ...getCurrentSessionQuery, select: (session) => session?.user }).data
   const router = useRouter()
   const t = useTranslations()
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false)
 
-  if (session === null) {
+  if (!user) {
     return
   }
 
-  const { email } = session.user
-  const name = session.user.name || email
+  const { email } = user
+  const name = user.name || email
 
   const handleOpenSettings = () => {
     void router.navigate({ to: ROUTES.ADMIN.SETTINGS })

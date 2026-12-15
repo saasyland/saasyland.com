@@ -21,7 +21,7 @@ interface BackupCodesProps {
 export const BackupCodes = ({ backupCodes, onDone }: BackupCodesProps): JSX.Element => {
   const t = useTranslations("auth.security.twoFactor")
 
-  const email = useSuspenseQuery(getCurrentSessionQuery).data?.user.email ?? ""
+  const email = useSuspenseQuery({ ...getCurrentSessionQuery, select: (session) => session?.user.email }).data ?? ""
 
   const file = [t("backupCodesFile", { appName: APP_NAME, email }), "", ...backupCodes, ""].join("\n")
 

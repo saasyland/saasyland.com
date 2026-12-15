@@ -34,7 +34,7 @@ export const NameCard = (): JSX.Element => {
   const router = useRouter()
   const errorMessage = useErrorMessage()
 
-  const name = useSuspenseQuery(getCurrentSessionQuery).data?.user.name ?? ""
+  const name = useSuspenseQuery({ ...getCurrentSessionQuery, select: (session) => session?.user.name }).data ?? ""
 
   const updateUser = useMutation({
     ...updateUserMutation,

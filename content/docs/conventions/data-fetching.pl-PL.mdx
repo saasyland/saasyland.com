@@ -96,6 +96,7 @@ context.queryClient.query(courseQuery({ locale, slug: params.course })).catch(re
 - Używaj `useSuspenseQuery` dla danych pobranych z wyprzedzeniem przez loader, a `useQuery` tylko dla danych, które mogą dotrzeć później bez blokowania strony, jak liczba gwiazdek w `useStarCount`, które pyta o nią tylko wtedy, gdy HTML strony przyszedł bez niej. Zapytanie, które loader przesyła strumieniowo, zawsze odczytuje się przez `useSuspenseQuery` wewnątrz granicy `Suspense`; odczytane przez `useQuery` renderowałoby się na serwerze bez danych, a w przeglądarce z danymi.
 - Nie pobieraj danych w `useEffect` i nie przekazuj wyników zapytań w dół przez właściwości: każdy komponent wywołuje opcje, których potrzebuje.
 - `DataGrid` otrzymuje funkcję, która z jego żądania tworzy opcje, `query={(request) => getOrdersPageQuery(orderZodSchemas.getOrders.parse(request))}`, i sam wykonuje zapytanie.
+- Komponent, który czyta część zapytania, wybiera ją przez `select`, jak każdy komponent, który czyta z sesji tylko zalogowanego użytkownika albo jedno z jego pól: `useSuspenseQuery({ ...getCurrentSessionQuery, select: (session) => session?.user.timezone })`. Ponowne pobranie, które nie zmienia tej części, niczego wtedy nie renderuje ponownie ([Render Optimizations](https://tanstack.com/query/latest/docs/framework/react/guides/render-optimizations)).
 
 ## Mutacje i unieważnianie
 

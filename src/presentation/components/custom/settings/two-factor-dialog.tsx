@@ -38,7 +38,7 @@ export const TwoFactorDialog = ({ intent, onClose }: TwoFactorDialogProps): JSX.
   const [dialog, setDialog] = useState<TwoFactorStep>(PASSWORD_STEP)
 
   const { finishSignIn } = useAuthRedirect()
-  const role = useSuspenseQuery(getCurrentSessionQuery).data?.user.role
+  const role = useSuspenseQuery({ ...getCurrentSessionQuery, select: (session) => session?.user.role }).data
   const opensConsole = intent === TWO_FACTOR_INTENT.ENABLE && hasPermission({ permission: STAFF_PERMISSION, role })
 
   const close = (): void => {

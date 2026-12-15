@@ -141,7 +141,7 @@ const useRecordGroups = (query: string): { readonly groups: readonly PaletteGrou
   const t = useTranslations()
   const text = useDebounced(query.trim())
 
-  const role = useQuery(getCurrentSessionQuery).data?.user.role
+  const role = useQuery({ ...getCurrentSessionQuery, select: (session) => session?.user.role }).data
   const searches = COMMAND_SEARCHES.filter((search) => hasPermission({ permission: search.permission, role }))
   const results = useQueries({ queries: searches.map((search) => search.query({ locale: getCurrentLocale(), text })) })
   const isEnabled = text.length >= SEARCH_TEXT_MIN_LENGTH

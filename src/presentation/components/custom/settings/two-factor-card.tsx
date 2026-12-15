@@ -25,7 +25,7 @@ export const TwoFactorCard = (): JSX.Element => {
 
   const [intent, setIntent] = useState<TwoFactorIntent>()
 
-  const user = useSuspenseQuery(getCurrentSessionQuery).data?.user
+  const user = useSuspenseQuery({ ...getCurrentSessionQuery, select: (session) => session?.user }).data
   const hasPassword = useSuspenseQuery(listAccountsQuery).data.some(({ providerId }) => providerId === AUTH_PROVIDER.CREDENTIAL)
   const isPending = useIsMutating({ mutationKey: TWO_FACTOR_MUTATION_KEYS.ALL }) > 0
 

@@ -43,7 +43,7 @@ export const UserActions = ({ user }: { readonly user: User["select"] }): JSX.El
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
   const [dialog, setDialog] = useState<UserDialog>()
-  const isSelf = useSuspenseQuery(getCurrentSessionQuery).data?.user.id === user.id
+  const isSelf = useSuspenseQuery({ ...getCurrentSessionQuery, select: (session) => session?.user.id }).data === user.id
   const canImpersonate = !isSelf && !user.banned && user.role !== ROLE_CODES.ADMIN
 
   const onError = (error: Error): void => {

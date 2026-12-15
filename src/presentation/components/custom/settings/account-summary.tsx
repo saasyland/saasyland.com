@@ -51,7 +51,7 @@ export const AccountSummary = ({
   const t = useTranslations()
   const format = useFormatter()
 
-  const user = useSuspenseQuery(getCurrentSessionQuery).data?.user
+  const user = useSuspenseQuery({ ...getCurrentSessionQuery, select: (session) => session?.user }).data
   const accounts = useSuspenseQuery(listAccountsQuery).data
 
   if (!user) {

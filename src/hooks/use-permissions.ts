@@ -8,7 +8,7 @@ import { opensPage } from "~/src/integrations/better-auth/auth.routes"
 
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
-const useRole = (): string | null | undefined => useQuery(getCurrentSessionQuery).data?.user.role
+const useRole = (): string | null | undefined => useQuery({ ...getCurrentSessionQuery, select: (session) => session?.user.role }).data
 
 export const usePermits = (): ((permission: Permission) => boolean) => {
   const role = useRole()

@@ -40,7 +40,8 @@ export const PreferencesCard = (): JSX.Element => {
   const descriptionId = useId()
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
-  const timezone = useSuspenseQuery(getCurrentSessionQuery).data?.user.timezone ?? I18N.DEFAULT_TIMEZONE
+  const timezone =
+    useSuspenseQuery({ ...getCurrentSessionQuery, select: (session) => session?.user.timezone }).data ?? I18N.DEFAULT_TIMEZONE
   const timezoneOptions = useMemo(() => TIMEZONE_CODES.map((code) => ({ id: code, name: t(`timezones.${code}`) })), [t])
 
   const updatePreferences = useMutation({

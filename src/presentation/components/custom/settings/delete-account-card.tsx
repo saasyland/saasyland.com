@@ -152,7 +152,7 @@ export const DeleteAccountCard = (): JSX.Element => {
   const [isOpen, setIsOpen] = useState(false)
   const [isSent, setIsSent] = useState(false)
 
-  const email = useSuspenseQuery(getCurrentSessionQuery).data?.user.email ?? ""
+  const email = useSuspenseQuery({ ...getCurrentSessionQuery, select: (session) => session?.user.email }).data ?? ""
 
   return (
     <Field className={SETTINGS_ROW_CLASS} orientation="responsive">

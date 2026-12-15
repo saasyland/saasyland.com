@@ -32,7 +32,7 @@ export const SessionsCard = (): JSX.Element => {
   const errorMessage = useErrorMessage()
 
   const sessions = useSuspenseQuery(getActiveSessionsQuery).data
-  const currentSessionId = useSuspenseQuery(getCurrentSessionQuery).data?.session.id
+  const currentSessionId = useSuspenseQuery({ ...getCurrentSessionQuery, select: (current) => current?.session.id }).data
 
   const revokeOtherSessions = useMutation({
     ...revokeOtherSessionsMutation,

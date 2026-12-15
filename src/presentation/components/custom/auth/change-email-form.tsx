@@ -39,7 +39,7 @@ export const ChangeEmailForm = ({ onDone }: { readonly onDone: () => void }): JS
 
   const { hrefWithRedirect } = useAuthRedirect()
 
-  const currentUser = useSuspenseQuery(getCurrentSessionQuery).data?.user
+  const currentUser = useSuspenseQuery({ ...getCurrentSessionQuery, select: (session) => session?.user }).data
 
   const changeEmail = useMutation({
     ...changeEmailMutation,

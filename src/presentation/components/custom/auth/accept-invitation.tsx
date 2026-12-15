@@ -131,7 +131,7 @@ export const AcceptInvitation = ({ token }: { readonly token: string }): JSX.Ele
   const t = useTranslations("pages.auth.invite")
 
   const { invitation } = useSuspenseQuery(invitationQuery({ token })).data
-  const session = useSuspenseQuery(getCurrentSessionQuery).data
+  const user = useSuspenseQuery({ ...getCurrentSessionQuery, select: (session) => session?.user }).data
 
   if (invitation === undefined) {
     return <InvitationUnavailable />
@@ -142,11 +142,11 @@ export const AcceptInvitation = ({ token }: { readonly token: string }): JSX.Ele
 
   const role = t(`roles.${invitation.role}`)
 
-  if (session !== null && session.user.email.toLowerCase() === invitation.email) {
+  if (user?.email.toLowerCase() === invitation.email) {
     return <ClaimInvitation email={invitation.email} role={role} token={token} />
   }
-  if (session !== null) {
-    return <InvitationMismatch current={session.user.email} invited={invitation.email} />
+  if (user) {
+    return <InvitationMismatch current={user.email} invited={invitation.email} />
   }
 
   const invitePage = `${ROUTES.AUTH.INVITE}?${new URLSearchParams({ token }).toString()}`

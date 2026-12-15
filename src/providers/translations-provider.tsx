@@ -1,4 +1,4 @@
-import { type JSX, type ReactNode, useMemo } from "react"
+import type { JSX, ReactNode } from "react"
 
 import { useSuspenseQueries } from "@tanstack/react-query"
 import { useMatches } from "@tanstack/react-router"
@@ -17,13 +17,11 @@ const [useTimeZone = (): string => I18N.DEFAULT_TIMEZONE] = TIME_ZONE_HOOKS
 
 export const TranslationsProvider = ({ children }: Readonly<{ children: ReactNode }>): JSX.Element => {
   const locale = getCurrentLocale()
-  const matches = useMatches()
+  const namespaces = useMatches({
+    select: (matches) => [...new Set([...ROOT_NAMESPACES, ...matches.flatMap((match) => match.staticData.namespaces ?? [])])],
+    structuralSharing: true,
+  })
   const timeZone = useTimeZone()
-
-  const namespaces = useMemo(
-    () => [...new Set([...ROOT_NAMESPACES, ...matches.flatMap((match) => match.staticData.namespaces ?? [])])],
-    [matches],
-  )
 
   const messages = useSuspenseQueries({
     combine: (results) => buildMessageTree(results.map((result) => result.data)),

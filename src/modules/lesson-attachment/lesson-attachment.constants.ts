@@ -1,3 +1,5 @@
+import { CONTENT_TYPE, withUtf8Charset } from "~/src/modules/_core/constants/api"
+
 import { BYTES_PER_MEGABYTE } from "~/src/lib/file-size"
 import { MEDIA_PATH_PREFIX } from "~/src/lib/media-response"
 
@@ -17,16 +19,16 @@ export const LESSON_ATTACHMENT_MAX_MEGABYTES = 25
 export const LESSON_ATTACHMENT_MAX_BYTES = LESSON_ATTACHMENT_MAX_MEGABYTES * BYTES_PER_MEGABYTE
 
 export const LESSON_ATTACHMENT_FILE_TYPES = {
-  csv: "text/csv; charset=utf-8",
-  jpeg: "image/jpeg",
-  jpg: "image/jpeg",
-  json: "application/json",
-  md: "text/markdown; charset=utf-8",
-  pdf: "application/pdf",
-  png: "image/png",
-  txt: "text/plain; charset=utf-8",
-  webp: "image/webp",
-  zip: "application/zip",
+  csv: withUtf8Charset(CONTENT_TYPE.CSV),
+  jpeg: CONTENT_TYPE.JPEG,
+  jpg: CONTENT_TYPE.JPEG,
+  json: CONTENT_TYPE.JSON,
+  md: withUtf8Charset(CONTENT_TYPE.MARKDOWN),
+  pdf: CONTENT_TYPE.PDF,
+  png: CONTENT_TYPE.PNG,
+  txt: withUtf8Charset(CONTENT_TYPE.PLAIN_TEXT),
+  webp: CONTENT_TYPE.WEBP,
+  zip: CONTENT_TYPE.ZIP,
 } as const
 
 export type LessonAttachmentExtension = keyof typeof LESSON_ATTACHMENT_FILE_TYPES

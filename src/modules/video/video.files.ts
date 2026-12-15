@@ -1,11 +1,12 @@
+import { CONTENT_TYPE, withUtf8Charset } from "~/src/modules/_core/constants/api"
 import { VIDEO_KEY_PREFIX } from "~/src/modules/video/video.constants"
 
 const MEDIA_FILE_RULES = [
-  { contentType: "application/vnd.apple.mpegurl", pattern: /^(?:master|[\da-z]+\/index)\.m3u8$/u },
-  { contentType: "video/mp4", pattern: /^[\da-z]+\/init_\d+\.mp4$/u },
-  { contentType: "video/iso.segment", pattern: /^[\da-z]+\/seg-\d+\.m4s$/u },
-  { contentType: "image/webp", pattern: /^(?:poster(?:-\d+)?|storyboard)\.webp$/u },
-  { contentType: "text/vtt; charset=utf-8", pattern: /^(?:storyboard|captions\/[a-z]{2}-[A-Z]{2})\.vtt$/u },
+  { contentType: CONTENT_TYPE.HLS_PLAYLIST, pattern: /^(?:master|[\da-z]+\/index)\.m3u8$/u },
+  { contentType: CONTENT_TYPE.MP4, pattern: /^[\da-z]+\/init_\d+\.mp4$/u },
+  { contentType: CONTENT_TYPE.MP4_SEGMENT, pattern: /^[\da-z]+\/seg-\d+\.m4s$/u },
+  { contentType: CONTENT_TYPE.WEBP, pattern: /^(?:poster(?:-\d+)?|storyboard)\.webp$/u },
+  { contentType: withUtf8Charset(CONTENT_TYPE.VTT), pattern: /^(?:storyboard|captions\/[a-z]{2}-[A-Z]{2})\.vtt$/u },
 ] as const
 
 export const mediaContentType = (file: string): string | undefined =>

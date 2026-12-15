@@ -33,7 +33,7 @@ Chaque événement enregistre ces champs, et rien d’autre :
 | Entrée   | Si la page a été ouverte depuis un autre site ou en tapant l’adresse                                                                                                                                |
 | Référent | Pour une entrée, le nom d’hôte du site qui renvoie ici                                                                                                                                              |
 | Campagne | Pour une entrée, `utm_source`, `utm_medium` et `utm_campaign`, réduits aux lettres, chiffres, points, tirets et tirets bas, sur <RepositoryFact name="analyticsTextMaxLength" /> caractères au plus |
-| Pays     | Le code pays à deux lettres de l’en-tête `cf-ipcountry` de Cloudflare                                                                                                                               |
+| Pays     | Le pays de l’en-tête `cf-ipcountry` de Cloudflare (`requestCountry`), vide pour Tor, inconnu ou tout code hors du catalogue                                                                         |
 | Forfait  | Le forfait choisi par un lien de la grille tarifaire ou par un paiement                                                                                                                             |
 
 Aucune adresse IP, aucun agent utilisateur, aucun cookie ni aucun identifiant n’est enregistré : deux événements ne peuvent donc être reliés ni entre eux ni à une personne. L’agent utilisateur n’est lu que pour écarter les robots d’indexation. Analytics Engine conserve les événements trois mois, puis les supprime.

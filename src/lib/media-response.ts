@@ -1,17 +1,8 @@
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
 export const MEDIA_PATH_PREFIX = "/media"
 
-export const IMAGE_TYPES = {
-  AVIF: "image/avif",
-  JPEG: "image/jpeg",
-  PNG: "image/png",
-  WEBP: "image/webp",
-} as const
-
-const HEAD_METHOD = "HEAD"
-
-const READ_METHODS = new Set(["GET", HEAD_METHOD])
+const READ_METHODS = new Set<string>([HTTP_METHOD.GET, HTTP_METHOD.HEAD])
 
 export const emptyResponse = (status: number, headers: HeadersInit = {}): Response => new Response(undefined, { headers, status })
 
@@ -40,7 +31,7 @@ interface StoredObject {
 }
 
 export const serveObject = async ({ bucket, headers, key, method }: StoredObject): Promise<Response> => {
-  if (method === HEAD_METHOD) {
+  if (method === HTTP_METHOD.HEAD) {
     const head = await bucket.head(key)
     return head === null ? emptyResponse(HTTP_STATUS.NOT_FOUND) : emptyResponse(HTTP_STATUS.OK, headers(head))
   }

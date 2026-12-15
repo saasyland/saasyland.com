@@ -8,6 +8,7 @@ import { useTranslations } from "use-intl/react"
 
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
+import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
 import { FIRST_POSITION } from "~/src/modules/_core/constants/ordering"
 import { localize } from "~/src/modules/_core/utils/localized-text"
 import { COURSE_QUERY_KEYS } from "~/src/modules/course/course.constants"
@@ -51,8 +52,6 @@ const ATTACHMENT_DIALOG = {
 } as const
 
 type AttachmentDialogKind = (typeof ATTACHMENT_DIALOG)[keyof typeof ATTACHMENT_DIALOG]
-
-const TEXT_DRAG_TYPE = "text/plain"
 
 const ROW_CLASSNAME =
   "border-b border-border outline-none last:border-b-0 data-allows-dragging:cursor-grab data-dragging:opacity-50 data-focus-visible:outline-2 data-focus-visible:-outline-offset-2 data-focus-visible:outline-ring data-focus-visible:outline-solid"
@@ -190,7 +189,7 @@ const MaterialList = ({ lesson }: { readonly lesson: Course["editorLesson"] }): 
     getItems: (keys) =>
       attachments
         .filter((attachment) => keys.has(attachment.id))
-        .map((attachment) => ({ [TEXT_DRAG_TYPE]: localize(attachment.title, getCurrentLocale()) })),
+        .map((attachment) => ({ [CONTENT_TYPE.PLAIN_TEXT]: localize(attachment.title, getCurrentLocale()) })),
     onReorder: ({ keys, target }) => {
       const moved = attachments.filter((attachment) => keys.has(attachment.id))
       const rest = attachments.filter((attachment) => !keys.has(attachment.id))

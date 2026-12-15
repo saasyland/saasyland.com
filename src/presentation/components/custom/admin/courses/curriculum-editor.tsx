@@ -8,6 +8,7 @@ import { useTranslations } from "use-intl/react"
 
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
+import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
 import { localize } from "~/src/modules/_core/utils/localized-text"
 import { deleteChapterMutation } from "~/src/modules/chapter/use-cases/delete-chapter"
 import { COURSE_QUERY_KEYS } from "~/src/modules/course/course.constants"
@@ -74,7 +75,6 @@ type ChapterDialogKind = (typeof CHAPTER_DIALOG)[keyof typeof CHAPTER_DIALOG]
 
 const DROP_MOVE = "move"
 const DROP_CANCEL = "cancel"
-const TEXT_DRAG_TYPE = "text/plain"
 
 const useCurriculumMutation = <TData, TVariables>(options: UseMutationOptions<TData, Error, TVariables>) => {
   const queryClient = useQueryClient()
@@ -390,7 +390,9 @@ const CurriculumList = ({ editor }: { readonly editor: Course["editor"] }): JSX.
     getDropOperation: (target: DropTarget, types: DragTypes) =>
       canDropInCurriculum(rows, draggedKind(types), target) ? DROP_MOVE : DROP_CANCEL,
     getItems: (keys) =>
-      rows.filter((row) => keys.has(row.id)).map((row) => ({ [CURRICULUM_DRAG_TYPES[row.kind]]: row.id, [TEXT_DRAG_TYPE]: rowTitle(row) })),
+      rows
+        .filter((row) => keys.has(row.id))
+        .map((row) => ({ [CURRICULUM_DRAG_TYPES[row.kind]]: row.id, [CONTENT_TYPE.PLAIN_TEXT]: rowTitle(row) })),
     onReorder: ({ keys, target }) => {
       const [moved] = keys
       reorder(

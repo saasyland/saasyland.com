@@ -1,4 +1,4 @@
-import { DEPLOYED_HOSTS, HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { CONTENT_TYPE, DEPLOYED_HOSTS, HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
 import { OAUTH_PROVIDERS, SOCIAL_SIGN_IN_PATH } from "~/src/data/auth"
 import { IMMUTABLE_FILE_PATH_PREFIXES, MISSING_FILE_CACHE_CONTROL } from "~/src/data/static-files"
@@ -8,14 +8,6 @@ import { wait } from "~/src/lib/duration"
 import { ORGANIZATION_LOGO, SITE_ICONS, SOCIAL_IMAGE, WEB_MANIFEST } from "~/src/lib/seo"
 
 import { ROUTES } from "~/src/routes"
-
-export const CONTENT_TYPE = {
-  HTML: "text/html",
-  JAVASCRIPT: "text/javascript",
-  JSON: "application/json",
-  PLAIN_TEXT: "text/plain",
-  XML: "application/xml",
-} as const
 
 export interface LiveSitePost {
   readonly body: Readonly<Record<string, string>>
@@ -80,14 +72,12 @@ export const LIVE_SITE_CHECKS: readonly LiveSiteCheck[] = [
   })),
 ]
 
-const METHOD = { GET: "GET", POST: "POST" } as const
-
 type DeployedEnvironment = keyof typeof DEPLOYED_HOSTS
 
 const describeCheck = ({ path, post }: LiveSiteCheck): string => (post === undefined ? path : `${path} (${post.name})`)
 
 const describeRequest = (url: URL, check: LiveSiteCheck): string =>
-  `${check.post === undefined ? METHOD.GET : METHOD.POST} ${url.origin}${describeCheck(check)}`
+  `${check.post === undefined ? HTTP_METHOD.GET : HTTP_METHOD.POST} ${url.origin}${describeCheck(check)}`
 
 const requestInit = (url: URL, { post }: LiveSiteCheck): RequestInit => {
   const init: RequestInit = { redirect: "manual", signal: AbortSignal.timeout(LIVE_SITE_CHECK_TIMEOUT_MS) }
@@ -99,7 +89,7 @@ const requestInit = (url: URL, { post }: LiveSiteCheck): RequestInit => {
     ...init,
     body: JSON.stringify(post.body),
     headers: { "content-type": CONTENT_TYPE.JSON, origin: url.origin },
-    method: METHOD.POST,
+    method: HTTP_METHOD.POST,
   }
 }
 

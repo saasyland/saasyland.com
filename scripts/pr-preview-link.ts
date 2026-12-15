@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process"
 import process from "node:process"
 import * as zod from "zod"
 
-import { PREVIEW_ALIAS_HOST_PATTERN } from "~/src/modules/_core/constants/api"
+import { HTTP_METHOD, PREVIEW_ALIAS_HOST_PATTERN } from "~/src/modules/_core/constants/api"
 
 import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/executables"
 
@@ -45,7 +45,7 @@ if (import.meta.main) {
 
   if (linked !== body) {
     gh(
-      ["api", "--method", "PATCH", `repos/${GITHUB_REPOSITORY}/pulls/${pullRequest}`, "--input", "-", "--silent"],
+      ["api", "--method", HTTP_METHOD.PATCH, `repos/${GITHUB_REPOSITORY}/pulls/${pullRequest}`, "--input", "-", "--silent"],
       JSON.stringify({ body: linked }),
     )
   }

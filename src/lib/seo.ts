@@ -1,7 +1,7 @@
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { deLocalizePathname, localeLinks, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
-import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { CONTENT_TYPE, ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
 import { IMAGES_PATH_PREFIX } from "~/src/data/static-files"
 import { THEME } from "~/src/presentation/theme"
@@ -44,13 +44,13 @@ export const SITE_ICONS = {
   FAVICON: {
     PATH: "/favicon.ico",
     SIZES: [FAVICON_SIZE.TAB, FAVICON_SIZE.DESKTOP, FAVICON_SIZE.SEARCH_RESULT],
-    TYPE: "image/vnd.microsoft.icon",
+    TYPE: CONTENT_TYPE.ICO,
   },
   MANIFEST: [{ PATH: `${IMAGES_PATH_PREFIX}icon-192.${SOCIAL_IMAGE_FORMAT}`, SIZE: 192 }, ORGANIZATION_LOGO],
-  SVG: { PATH: "/icon.svg", TYPE: "image/svg+xml" },
+  SVG: { PATH: "/icon.svg", TYPE: CONTENT_TYPE.SVG },
 } as const
 
-export const WEB_MANIFEST = { PATH: "/manifest.webmanifest", TYPE: "application/manifest+json" } as const
+export const WEB_MANIFEST = { PATH: "/manifest.webmanifest", TYPE: CONTENT_TYPE.WEB_MANIFEST } as const
 
 export const iconSizes = (size: number): string => `${String(size)}x${String(size)}`
 

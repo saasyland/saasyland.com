@@ -6,6 +6,8 @@ import * as zod from "zod"
 
 import { ANALYTICS_SQL_API_ORIGIN, analyticsSqlPath } from "~/src/integrations/cloudflare/analytics-engine.constants"
 
+import { HTTP_METHOD } from "~/src/modules/_core/constants/api"
+
 const credentialsSchema = zod.object({
   CLOUDFLARE_ACCOUNT_ID: zod.string().min(1),
   CLOUDFLARE_ANALYTICS_TOKEN: zod.string().min(1),
@@ -23,7 +25,7 @@ export const queryAnalyticsEngine = async <TRow>(
   const response = await fetch(`${ANALYTICS_SQL_API_ORIGIN}${analyticsSqlPath(credentials.CLOUDFLARE_ACCOUNT_ID)}`, {
     body: `${query} FORMAT JSON`,
     headers: { Authorization: `Bearer ${credentials.CLOUDFLARE_ANALYTICS_TOKEN}` },
-    method: "POST",
+    method: HTTP_METHOD.POST,
   })
   if (!response.ok) {
     throw new Error(`The Analytics Engine SQL API answered ${String(response.status)}`)

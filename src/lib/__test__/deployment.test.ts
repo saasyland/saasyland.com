@@ -3,12 +3,11 @@ import * as zod from "zod"
 
 import { ENTRY_SCRIPT_PATH, pageNaming, workingAnswer, workingEntryScript } from "~/src/platform/testing/lib/live-site"
 
-import { DEPLOYED_HOSTS, ENVIRONMENT, HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { CONTENT_TYPE, DEPLOYED_HOSTS, ENVIRONMENT, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
 import { IMMUTABLE_FILE_PATH_PREFIXES, MISSING_FILE_CACHE_CONTROL } from "~/src/data/static-files"
 
 import {
-  CONTENT_TYPE,
   LIVE_SITE_CHECKS,
   LIVE_SITE_CHECK_RETRY_DELAYS_MS,
   LIVE_SITE_CHECK_TIMEOUT_MS,

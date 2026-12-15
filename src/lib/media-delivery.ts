@@ -2,7 +2,7 @@ import "@tanstack/react-start/server-only"
 
 import { env, waitUntil } from "cloudflare:workers"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
 import { IMMUTABLE_CACHE_CONTROL } from "~/src/data/static-files"
 
@@ -62,5 +62,5 @@ export const serveStoredImage = (
 
   const image = { cacheName, contentType, key, method: request.method }
 
-  return request.method === "HEAD" ? serveImage(image) : serveCachedImage(image, url)
+  return request.method === HTTP_METHOD.HEAD ? serveImage(image) : serveCachedImage(image, url)
 }

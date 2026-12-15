@@ -33,7 +33,7 @@ Each event records these fields and nothing else:
 | entrance      | Whether the page was opened from another site or typed in                                                                                                             |
 | referrer      | For an entrance, the host name of the site that linked here                                                                                                           |
 | campaign tags | For an entrance, `utm_source`, `utm_medium` and `utm_campaign`, cut to <RepositoryFact name="analyticsTextMaxLength" /> letters, digits, dots, dashes and underscores |
-| country       | The two-letter country in Cloudflare's `cf-ipcountry` header                                                                                                          |
+| country       | The country in Cloudflare's `cf-ipcountry` header (`requestCountry`), empty for Tor, unknown or any code outside the catalog                                          |
 | tier          | The tier a pricing link or a checkout chose                                                                                                                           |
 
 No IP address, user agent, cookie or identifier is recorded, so no two events can be linked to each other or to a person. The user agent is read only to leave crawlers out. Analytics Engine keeps the events for three months, then deletes them.

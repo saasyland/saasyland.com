@@ -33,7 +33,7 @@ Cada evento registra estos campos y nada más:
 | Entrada   | Si la página se abrió desde otro sitio o escribiendo la dirección                                                                                                                                       |
 | Referente | En una entrada, el nombre de host del sitio que enlazó aquí                                                                                                                                             |
 | Campaña   | En una entrada, `utm_source`, `utm_medium` y `utm_campaign`, reducidos a letras, dígitos, puntos, guiones y guiones bajos, con un máximo de <RepositoryFact name="analyticsTextMaxLength" /> caracteres |
-| País      | El código de país de dos letras de la cabecera `cf-ipcountry` de Cloudflare                                                                                                                             |
+| País      | El país de la cabecera `cf-ipcountry` de Cloudflare (`requestCountry`), vacío para Tor, desconocido o cualquier código fuera del catálogo                                                               |
 | Paquete   | El paquete que eligió un enlace de precios o un pago                                                                                                                                                    |
 
 No se registra ninguna dirección IP, agente de usuario, cookie ni identificador, así que no se pueden vincular dos eventos entre sí ni con una persona. El agente de usuario solo se lee para dejar fuera a los rastreadores. Analytics Engine conserva los eventos durante tres meses y después los borra.

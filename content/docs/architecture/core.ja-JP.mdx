@@ -8,16 +8,16 @@ metaTitle: "Core 共有カーネル：エラーコード、カタログ、Zod"
 
 ## 定数
 
-| ファイル                | 内容                                                                                                                 |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `constants/errors.ts`   | `ERROR_CODES`、`ErrorCode` 型、`AppError` クラス                                                                     |
-| `constants/api.ts`      | `HTTP_STATUS`、`cf-ipcountry` と `cf-connecting-ip` のヘッダー名、セキュリティヘッダー、ビルドモードごとの許可ホスト |
-| `constants/locale.ts`   | `LOCALES` カタログ、`LocaleCode`、`getLocaleName`、`getLocaleDirection`                                              |
-| `constants/country.ts`  | `COUNTRIES` カタログと `CountryCode`                                                                                 |
-| `constants/currency.ts` | `CURRENCIES` カタログ、`CurrencyCode`、金額を通貨の最小単位との間で換算する `toMinorUnits` と `fromMinorUnits`       |
-| `constants/timezone.ts` | `TIMEZONES` カタログと `TimezoneCode`                                                                                |
-| `constants/pricing.ts`  | ストアの通貨 `DEFAULT_CURRENCY_CODE` と通貨のフォーマット `CURRENCY_FORMAT`                                          |
-| `constants/ordering.ts` | 順序付きの一覧で先頭の項目が置かれる位置 `FIRST_POSITION`                                                            |
+| ファイル                | 内容                                                                                                                                                                                  |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `constants/errors.ts`   | `ERROR_CODES`、`ErrorCode` 型、`AppError` クラス                                                                                                                                      |
+| `constants/api.ts`      | `HTTP_STATUS`、`HTTP_METHOD`、`withUtf8Charset` を含む `CONTENT_TYPE`、`cf-ipcountry` と `cf-connecting-ip` のヘッダー名、セキュリティヘッダー、ビルドモードごとの許可ホスト          |
+| `constants/locale.ts`   | `LOCALES` カタログ、`LocaleCode`、`getLocaleName`、`getLocaleDirection`                                                                                                               |
+| `constants/country.ts`  | `COUNTRIES` カタログ、`CountryCode`、`requestCountry`。`requestCountry` は `cf-ipcountry` をカタログのコードとして読み、Tor（`T1`）、不明（`XX`）などそれ以外の値はなしとして扱います |
+| `constants/currency.ts` | `CURRENCIES` カタログ、`CurrencyCode`、金額を通貨の最小単位との間で換算する `toMinorUnits` と `fromMinorUnits`                                                                        |
+| `constants/timezone.ts` | `TIMEZONES` カタログと `TimezoneCode`                                                                                                                                                 |
+| `constants/pricing.ts`  | ストアの通貨 `DEFAULT_CURRENCY_CODE` と通貨のフォーマット `CURRENCY_FORMAT`                                                                                                           |
+| `constants/ordering.ts` | 順序付きの一覧で先頭の項目が置かれる位置 `FIRST_POSITION`                                                                                                                             |
 
 カタログがここにあるのは、土台がカタログの上に作られているからです。`countryCodeField` と `currencyCodeField`、注文・商品・サブスクリプションのスキーマ、ユーザーの定数、商品の既定の通貨がそれにあたります。ロケールカタログには既知のすべてのロケールが含まれ、アプリケーションが提供するロケールは `src/integrations/use-intl/i18n.config.ts` の `I18N.SUPPORTED_LOCALES` です。どのスキーマやユースケースの土台にもならないデータは、定数とリテラルの一覧だけを置く `src/data` に、汎用のヘルパーは `src/lib` に置きます。`_core` のファイルがこのページで説明されていないと `src/__test__/module-tables.test.ts` のテストが失敗するため、新しいファイルを置くことは意識的な判断になります。
 

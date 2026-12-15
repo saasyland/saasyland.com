@@ -4,8 +4,7 @@ import type { BetterAuthPlugin, HookEndpointContext } from "better-auth"
 import { createAuthMiddleware, isAPIError } from "better-auth/api"
 import * as zod from "zod"
 
-import { COUNTRY_HEADER } from "~/src/modules/_core/constants/api"
-import { countryCodeField } from "~/src/modules/_core/utils/zod-fields"
+import { requestCountry } from "~/src/modules/_core/constants/country"
 import { AUDIT_LOG_ACTION, type AuditLogAction } from "~/src/modules/audit-log/audit-log.constants"
 import type { AuditLog } from "~/src/modules/audit-log/audit-log.types"
 import { recordAuditEvent } from "~/src/modules/audit-log/use-cases/record-audit-event"
@@ -31,8 +30,6 @@ const userSchema = zod.object({ banExpires: zod.date().nullable(), role: zod.str
 const userResultSchema = zod.object({ user: userSchema })
 
 const SELF_DELETION_PATHS = new Set<string | undefined>([ROUTES.API.AUTH.DELETE_USER, ROUTES.API.AUTH.DELETE_USER_CALLBACK])
-
-const requestCountry = (headers: Headers | undefined) => countryCodeField.safeParse(new Headers(headers).get(COUNTRY_HEADER)).data
 
 const succeeded = ({ context }: HookEndpointContext): boolean => !isAPIError(context.returned)
 

@@ -33,7 +33,7 @@ metaTitle: "Cookie なしのアナリティクス：ファネルとチャーン"
 | 入口         | ページが別のサイトから、またはアドレスの入力で開かれたかどうか                                                                                                                          |
 | リファラー   | 入口の場合、リンク元のサイトのホスト名                                                                                                                                                  |
 | キャンペーン | 入口の場合、`utm_source`、`utm_medium`、`utm_campaign`。英字、数字、ドット、ハイフン、アンダースコアだけを残し、<RepositoryFact name="analyticsTextMaxLength" /> 文字までに切り詰めます |
-| 国           | Cloudflare の `cf-ipcountry` ヘッダーにある 2 文字の国コード                                                                                                                            |
+| 国           | Cloudflare の `cf-ipcountry` ヘッダーの国（`requestCountry`）。Tor、不明、カタログにないコードは空                                                                                      |
 | プラン       | 料金のリンクまたは決済で選ばれたプラン                                                                                                                                                  |
 
 IP アドレス、ユーザーエージェント、Cookie、識別子はいずれも記録しないため、イベント同士を結び付けることも、イベントを個人に結び付けることもできません。ユーザーエージェントを読むのは、クローラーを除外するためだけです。Analytics Engine はイベントを 3 か月間保持した後に削除します。

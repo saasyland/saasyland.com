@@ -25,6 +25,38 @@ export const HTTP_STATUS = {
   UNPROCESSABLE_CONTENT: 422,
 } as const
 
+export const HTTP_METHOD = {
+  GET: "GET",
+  HEAD: "HEAD",
+  PATCH: "PATCH",
+  POST: "POST",
+} as const
+
+export const CONTENT_TYPE = {
+  AVIF: "image/avif",
+  CSV: "text/csv",
+  HLS_PLAYLIST: "application/vnd.apple.mpegurl",
+  HTML: "text/html",
+  ICO: "image/vnd.microsoft.icon",
+  JAVASCRIPT: "text/javascript",
+  JPEG: "image/jpeg",
+  JSON: "application/json",
+  MARKDOWN: "text/markdown",
+  MP4: "video/mp4",
+  MP4_SEGMENT: "video/iso.segment",
+  PDF: "application/pdf",
+  PLAIN_TEXT: "text/plain",
+  PNG: "image/png",
+  SVG: "image/svg+xml",
+  VTT: "text/vtt",
+  WEBP: "image/webp",
+  WEB_MANIFEST: "application/manifest+json",
+  XML: "application/xml",
+  ZIP: "application/zip",
+} as const
+
+export const withUtf8Charset = (contentType: string): string => `${contentType}; charset=utf-8`
+
 export const COUNTRY_HEADER = "cf-ipcountry"
 
 export const IP_ADDRESS_HEADER = "cf-connecting-ip"

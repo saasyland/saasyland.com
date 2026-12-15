@@ -1,4 +1,6 @@
-export const CSV_MEDIA_TYPE = "text/csv;charset=utf-8"
+import { CONTENT_TYPE, withUtf8Charset } from "~/src/modules/_core/constants/api"
+
+export const CSV_MEDIA_TYPE = withUtf8Charset(CONTENT_TYPE.CSV)
 
 const BYTE_ORDER_MARK = "﻿"
 

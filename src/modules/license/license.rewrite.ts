@@ -4,8 +4,9 @@ import * as zod from "zod"
 
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
+import { requestCountry } from "~/src/modules/_core/constants/country"
 import { LICENSE_TIERS, type LicenseTier } from "~/src/modules/license/license.constants"
-import { requestCountry, tierPricesFor } from "~/src/modules/license/license.ppp"
+import { tierPricesFor } from "~/src/modules/license/license.ppp"
 import {
   PPP_ATTRIBUTE,
   PPP_COOKIE,

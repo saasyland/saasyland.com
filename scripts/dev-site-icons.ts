@@ -5,13 +5,14 @@ import { extname, join, resolve } from "node:path"
 import type { Plugin } from "vite-plus"
 
 import { packageManagerExecutable } from "../src/lib/executables.ts"
+import { CONTENT_TYPE } from "../src/modules/_core/constants/api.ts"
 
 const DEV_SITE_ICONS = { DIRECTORY: ".source/site-icons", SCRIPT: "scripts/site-icon-files.ts" } as const
 const SITE_ICON_TYPES: Readonly<Record<string, string>> = {
-  ".ico": "image/x-icon",
-  ".png": "image/png",
-  ".svg": "image/svg+xml",
-  ".webmanifest": "application/manifest+json",
+  ".ico": CONTENT_TYPE.ICO,
+  ".png": CONTENT_TYPE.PNG,
+  ".svg": CONTENT_TYPE.SVG,
+  ".webmanifest": CONTENT_TYPE.WEB_MANIFEST,
 }
 const DEV_ORIGIN = "http://localhost"
 

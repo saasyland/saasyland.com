@@ -10,7 +10,7 @@ import {
   GITHUB_REQUEST_TIMEOUT_MS,
 } from "~/src/integrations/github-app/github-app.constants"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
 import { GITHUB_MAIN_BRANCH, GITHUB_REPOSITORY_API_URL } from "~/src/data/github"
 
@@ -82,7 +82,10 @@ const encodePath = (path: string): string =>
     .map((segment) => encodeURIComponent(segment))
     .join("/")
 
-const send = async (credentials: GitHubAppCredentials, { accept, body, method = "GET", path }: GitHubRequest): Promise<Response> => {
+const send = async (
+  credentials: GitHubAppCredentials,
+  { accept, body, method = HTTP_METHOD.GET, path }: GitHubRequest,
+): Promise<Response> => {
   const headers = githubHeaders(`Bearer ${await installationToken(credentials)}`)
   const response = await fetch(`${GITHUB_REPOSITORY_API_URL}${path}`, {
     ...(body !== undefined && { body: JSON.stringify(body) }),
@@ -104,7 +107,7 @@ const sendFound = async (credentials: GitHubAppCredentials, request: GitHubReque
   const response = await send(credentials, request)
 
   if (!isFound(response)) {
-    throw new GitHubRequestError(`${request.method ?? "GET"} ${request.path}`, response.status)
+    throw new GitHubRequestError(`${request.method ?? HTTP_METHOD.GET} ${request.path}`, response.status)
   }
 
   return response
@@ -144,13 +147,13 @@ export const commitFiles = async (
       base_tree: base.tree.sha,
       tree: files.map(({ content, path }) => ({ content, mode: GITHUB_FILE_MODE, path, type: "blob" })),
     },
-    method: "POST",
+    method: HTTP_METHOD.POST,
     path: "/git/trees",
   })
   const tree = objectSchema.parse(await treeResponse.json())
   const commitResponse = await sendFound(credentials, {
     body: { message, parents: [parent], tree: tree.sha },
-    method: "POST",
+    method: HTTP_METHOD.POST,
     path: "/git/commits",
   })
   const commit = objectSchema.parse(await commitResponse.json())
@@ -162,11 +165,11 @@ export const createBranch = async (
   credentials: GitHubAppCredentials,
   { branch, sha }: { readonly branch: string; readonly sha: string },
 ) => {
-  await sendFound(credentials, { body: { ref: `refs/heads/${branch}`, sha }, method: "POST", path: "/git/refs" })
+  await sendFound(credentials, { body: { ref: `refs/heads/${branch}`, sha }, method: HTTP_METHOD.POST, path: "/git/refs" })
 }
 
 export const moveBranch = async (credentials: GitHubAppCredentials, { branch, sha }: { readonly branch: string; readonly sha: string }) => {
-  await sendFound(credentials, { body: { force: false, sha }, method: "PATCH", path: `/git/refs/heads/${encodePath(branch)}` })
+  await sendFound(credentials, { body: { force: false, sha }, method: HTTP_METHOD.PATCH, path: `/git/refs/heads/${encodePath(branch)}` })
 }
 
 export const findPullRequest = async (credentials: GitHubAppCredentials, branch: string): Promise<GitHubPullRequest | undefined> => {
@@ -183,7 +186,7 @@ export const createPullRequest = async (
 ): Promise<GitHubPullRequest> => {
   const response = await sendFound(credentials, {
     body: { base: GITHUB_MAIN_BRANCH, body, head: branch, title },
-    method: "POST",
+    method: HTTP_METHOD.POST,
     path: "/pulls",
   })
 

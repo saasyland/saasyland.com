@@ -4,7 +4,7 @@ import { env, waitUntil } from "cloudflare:workers"
 
 import * as zod from "zod"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { mediaContentType, videoObjectKey } from "~/src/modules/video/video.files"
 import { verifyPlayback } from "~/src/modules/video/video.playback"
 
@@ -152,7 +152,7 @@ export const serveMedia = async (request: Request): Promise<Response> => {
 
   const key = videoObjectKey({ file, videoId })
 
-  if (request.method === "HEAD") {
+  if (request.method === HTTP_METHOD.HEAD) {
     return serveObjectOf({ contentType, key, method: request.method })
   }
 

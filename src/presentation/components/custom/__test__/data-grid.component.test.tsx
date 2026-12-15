@@ -12,6 +12,7 @@ import { matchableText, matchedText } from "~/src/integrations/use-intl/__test__
 
 import { DATA_GRID_ACTIONS_SIZE, DATA_GRID_MIN_SCROLL_WIDTH } from "~/src/data/data-grid"
 
+import { CSV_MEDIA_TYPE } from "~/src/lib/csv"
 import * as download from "~/src/lib/download"
 
 import {
@@ -240,7 +241,7 @@ describe("data grid paging, density and export", () => {
 
     await waitFor(() => {
       expect(download.downloadFile).toHaveBeenCalledWith(
-        expect.objectContaining({ fileName: "people-2026-11-22.csv", type: "text/csv;charset=utf-8" }),
+        expect.objectContaining({ fileName: "people-2026-11-22.csv", type: CSV_MEDIA_TYPE }),
       )
     })
     expect(downloaded()).toBe(

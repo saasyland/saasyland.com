@@ -151,7 +151,7 @@ export const resolveLocale = (request: Request): { redirect?: Response; setCooki
   const url = new URL(request.url)
   const { pathname } = url
 
-  if ((request.method !== "GET" && request.method !== "HEAD") || shouldIgnorePath(pathname)) {
+  if ((request.method !== HTTP_METHOD.GET && request.method !== HTTP_METHOD.HEAD) || shouldIgnorePath(pathname)) {
     return {}
   }
 

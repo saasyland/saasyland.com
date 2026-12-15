@@ -5,12 +5,12 @@ import { ENTRY_SCRIPT_PATH, workingAnswer, workingEntryScript } from "~/src/plat
 
 import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
 
-import { DEPLOYED_HOSTS, ENVIRONMENT, HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { CONTENT_TYPE, DEPLOYED_HOSTS, ENVIRONMENT, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
 import { OAUTH_PROVIDERS, SOCIAL_SIGN_IN_PATH } from "~/src/data/auth"
 
 import { verifyAuth } from "~/src/lib/auth"
-import { CONTENT_TYPE, LIVE_SITE_CHECKS, LIVE_SITE_CHECK_RETRY_DELAYS_MS, verifyDeployment } from "~/src/lib/deployment"
+import { LIVE_SITE_CHECKS, LIVE_SITE_CHECK_RETRY_DELAYS_MS, verifyDeployment } from "~/src/lib/deployment"
 
 import { ROUTES } from "~/src/routes"
 

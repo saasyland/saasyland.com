@@ -39,6 +39,8 @@ El personal, es decir, los roles que tienen `admin: ["access"]` (`STAFF_PERMISSI
 - `authorized(...)` rechaza con `TWO_FACTOR_REQUIRED` toda función de servidor que nombra un permiso, mientras que las que no lo nombran, entre ellas los ajustes de la propia cuenta, siguen funcionando.
 - El plugin `staff-two-factor` rechaza con `TWO_FACTOR_REQUIRED` los endpoints `/admin/*` del propio Better Auth, salvo `/admin/stop-impersonating`, para que un administrador siempre pueda terminar una suplantación.
 
+Activar la 2FA cierra todas las demás sesiones de la cuenta: el plugin `two-factor-sessions` (`endOtherSessionsOnTwoFactor` en `auth.hooks.ts`) se ejecuta después de los endpoints `/two-factor/*` de Better Auth y, cuando uno de ellos ha activado la 2FA de la cuenta con la sesión iniciada, borra todas las sesiones de la cuenta salvo la que abrió esa petición. `enforceInputPolicy` rechaza `twoFactorEnabled` en `/admin/update-user`, de modo que solo un código de la propia aplicación de autenticación de la cuenta activa la 2FA.
+
 Toda sesión de una cuenta con 2FA ha pasado el segundo factor, con un código o, en un inicio de sesión con contraseña, en un dispositivo de confianza tras uno ([Segundo factor al iniciar sesión](#sign-in-challenge)), así que `twoFactorEnabled` indica una sesión que lo ha pasado, sea cual sea el método de inicio de sesión.
 
 A un miembro del personal que inicia sesión solo con GitHub o Google, el paso le pide que establezca primero una contraseña, con un enlace a la pestaña **Seguridad** de `/app/settings`. En el área de clientes, el personal ve **Consola de administración** en la barra lateral, y el menú de usuario de la consola lleva de vuelta al **Área de clientes**.

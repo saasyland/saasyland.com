@@ -42,6 +42,7 @@ const INPUT_POLICY: Readonly<Record<string, zod.ZodType>> = {
       image: imageUrlSchema.nullish(),
       name: nameSchema.optional(),
       role: roleSchema.optional(),
+      twoFactorEnabled: zod.never().optional(),
     }),
     userId: zod.string(),
   }),
@@ -82,6 +83,12 @@ const CHALLENGE_ID_LENGTH = 20
 const adminPasswordResetResponseSchema = zod.object({ status: zod.literal(true) })
 
 const roleTargetSchema = zod.object({ userId: zod.string() })
+
+const openedSessionSchema = zod.object({ session: zod.object({ token: zod.string() }), user: zod.object({ id: zod.string() }) })
+
+const twoFactorOffSchema = zod.object({ user: zod.object({ twoFactorEnabled: zod.literal(false) }) })
+
+const twoFactorTurnedOnSchema = zod.object({ newSession: openedSessionSchema, session: twoFactorOffSchema })
 
 const updatedRoleSchema = zod.object({ data: zod.object({ role: roleSchema }) })
 
@@ -171,6 +178,18 @@ export const requireStaffTwoFactor = createAuthMiddleware(async (ctx) => {
       message: "Turn on two-factor authentication before you use the admin console",
     })
   }
+})
+
+export const endOtherSessionsOnTwoFactor = createAuthMiddleware(async (ctx) => {
+  const turnedOn = twoFactorTurnedOnSchema.safeParse(ctx.context)
+
+  if (!turnedOn.success) {
+    return
+  }
+
+  const { session, user } = turnedOn.data.newSession
+  const sessions = await ctx.context.internalAdapter.listSessions(user.id)
+  await ctx.context.internalAdapter.deleteSessions(sessions.map(({ token }) => token).filter((token) => token !== session.token))
 })
 
 export const changesRole = ({ body, path }: HookEndpointContext): boolean =>

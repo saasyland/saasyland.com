@@ -39,6 +39,8 @@ Staff, the roles that hold `admin: ["access"]` (`STAFF_PERMISSION` in `auth.acce
 - `authorized(...)` refuses every server function that names a permission with `TWO_FACTOR_REQUIRED`, while the ones without a permission, the account's own settings among them, keep working.
 - The `staff-two-factor` plugin refuses Better Auth's own `/admin/*` endpoints with `TWO_FACTOR_REQUIRED`, except `/admin/stop-impersonating`, so an admin can always end an impersonation.
 
+Turning 2FA on ends every other session of the account: the `two-factor-sessions` plugin (`endOtherSessionsOnTwoFactor` in `auth.hooks.ts`) runs after Better Auth's `/two-factor/*` endpoints and, when one of them has turned 2FA on for the signed-in account, deletes all of the account's sessions except the one that request opened. `enforceInputPolicy` refuses `twoFactorEnabled` on `/admin/update-user`, so only a code from the account's own authenticator app turns 2FA on.
+
 Every session of an account with 2FA passed the second factor, by a code or, for a password sign-in, on a device trusted after one ([Sign-in challenge](#sign-in-challenge)), so `twoFactorEnabled` stands for a session that passed it, whatever the sign-in method.
 
 A member of staff who signs in only with GitHub or Google is told on the step to set a password first, with a link to the **Security** tab of `/app/settings`. In the workspace, staff see **Admin console** in the sidebar, and the console's user menu leads back to the **Customer workspace**.

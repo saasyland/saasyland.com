@@ -39,6 +39,8 @@ Pracownicy, czyli role z uprawnieniem `admin: ["access"]` (`STAFF_PERMISSION` w 
 - `authorized(...)` odrzuca z kodem `TWO_FACTOR_REQUIRED` każdą funkcję serwerową, która wymaga uprawnienia, a funkcje bez uprawnienia, w tym ustawienia własnego konta, działają dalej.
 - Wtyczka `staff-two-factor` odrzuca z kodem `TWO_FACTOR_REQUIRED` endpointy `/admin/*` z Better Auth, z wyjątkiem `/admin/stop-impersonating`, aby administrator zawsze mógł zakończyć logowanie jako inny użytkownik.
 
+Włączenie 2FA kończy wszystkie pozostałe sesje konta: wtyczka `two-factor-sessions` (`endOtherSessionsOnTwoFactor` w `auth.hooks.ts`) działa po endpointach `/two-factor/*` z Better Auth, a gdy któryś z nich włączył 2FA dla zalogowanego konta, usuwa wszystkie sesje tego konta oprócz tej, którą otworzyło to żądanie. `enforceInputPolicy` odrzuca `twoFactorEnabled` w `/admin/update-user`, więc 2FA włącza tylko kod z aplikacji uwierzytelniającej samego konta.
+
 Każda sesja konta z 2FA przeszła weryfikację drugim składnikiem: kodem albo, przy logowaniu hasłem, na urządzeniu zaufanym po wcześniejszym kodzie ([Weryfikacja przy logowaniu](#sign-in-challenge)), więc `twoFactorEnabled` oznacza sesję po tej weryfikacji, niezależnie od sposobu logowania.
 
 Pracownik, który loguje się tylko przez GitHuba lub Google, widzi w tym kroku prośbę o ustawienie najpierw hasła, z linkiem do zakładki **Bezpieczeństwo** w `/app/settings`. W panelu klienta pracownicy widzą na pasku bocznym pozycję **Panel administracyjny**, a w menu użytkownika panelu administracyjnego pozycja **Panel klienta** prowadzi z powrotem.

@@ -27,6 +27,7 @@ import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "~/src/integrations/bet
 import {
   challengeSocialSignIn,
   changesRole,
+  endOtherSessionsOnTwoFactor,
   endSessionsAfterAdminPasswordReset,
   enforceInputPolicy,
   ignoreCookieCacheOnWrites,
@@ -172,6 +173,14 @@ export const auth = betterAuth({
         after: [{ handler: challengeSocialSignIn, matcher: ({ path }) => path?.startsWith(ROUTES.API.AUTH.CALLBACK) === true }],
       },
       id: "social-two-factor",
+    },
+    {
+      hooks: {
+        after: [
+          { handler: endOtherSessionsOnTwoFactor, matcher: ({ path }) => path?.startsWith(ROUTES.API.AUTH.TWO_FACTOR_BASE) === true },
+        ],
+      },
+      id: "two-factor-sessions",
     },
     {
       hooks: {

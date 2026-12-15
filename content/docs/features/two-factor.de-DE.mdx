@@ -40,6 +40,8 @@ Mitarbeitende, also die Rollen mit `admin: ["access"]` (`STAFF_PERMISSION` in `a
 - `authorized(...)` lehnt jede Serverfunktion, die eine Berechtigung nennt, mit `TWO_FACTOR_REQUIRED` ab, während die ohne Berechtigung, darunter die Einstellungen des eigenen Kontos, weiter funktionieren.
 - Das Plugin `staff-two-factor` lehnt die eigenen `/admin/*`-Endpunkte von Better Auth mit `TWO_FACTOR_REQUIRED` ab, außer `/admin/stop-impersonating`, damit ein Admin einen Identitätswechsel immer beenden kann.
 
+Das Einschalten von 2FA beendet jede andere Sitzung des Kontos: Das Plugin `two-factor-sessions` (`endOtherSessionsOnTwoFactor` in `auth.hooks.ts`) läuft nach den `/two-factor/*`-Endpunkten von Better Auth und löscht, sobald einer davon 2FA für das angemeldete Konto eingeschaltet hat, alle Sitzungen des Kontos außer der, die diese Anfrage geöffnet hat. `enforceInputPolicy` weist `twoFactorEnabled` auf `/admin/update-user` zurück, sodass nur ein Code aus der eigenen Authenticator-App des Kontos 2FA einschaltet.
+
 Jede Sitzung eines Kontos mit 2FA hat den zweiten Faktor bestanden, mit einem Code oder, bei einer Anmeldung mit Passwort, auf einem Gerät, dem nach einem Code vertraut wird ([Abfrage bei der Anmeldung](#sign-in-challenge)), deshalb steht `twoFactorEnabled` für eine Sitzung, die ihn bestanden hat, ganz gleich, wie die Anmeldung lief.
 
 Mitarbeitende, die sich nur mit GitHub oder Google anmelden, fordert der Schritt auf, zuerst ein Passwort festzulegen, und verlinkt dazu den Tab **Sicherheit** von `/app/settings`. Im Kundenbereich zeigt die Seitenleiste Mitarbeitenden den Eintrag **Adminbereich**, und das Benutzermenü des Adminbereichs führt zurück zum **Kundenbereich**.

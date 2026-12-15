@@ -1,6 +1,7 @@
-import { renderToString } from "react-dom/server"
+import { renderToStaticMarkup, renderToString } from "react-dom/server"
 
-import { RouterProvider, createMemoryHistory } from "@tanstack/react-router"
+import { QueryClientProvider } from "@tanstack/react-query"
+import { type RootRouteOptions, RouterContextProvider, RouterProvider, createMemoryHistory } from "@tanstack/react-router"
 import { getGlobalStartContext } from "@tanstack/react-start"
 import { getGlobalStartContext as readStartContext } from "@tanstack/start-client-core"
 import { runWithStartContext } from "@tanstack/start-storage-context"
@@ -9,8 +10,11 @@ import { afterEach, expect, it, vi } from "vite-plus/test"
 
 import { recheckRefusedSession, recordUserDataOwner, rerouteRevalidatedSession } from "~/src/integrations/better-auth/auth.routes"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { ROOT_NAMESPACES, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+
+import { Route as RootRoute } from "~/src/routes/__root"
 
 import { getRouter } from "~/src/router"
 
@@ -47,17 +51,48 @@ afterEach(() => {
   vi.mocked(recordUserDataOwner).mockClear()
 })
 
-it("gives the router the nonce of the request it renders, so its scripts match the page's policy", () => {
+const NONCE = "0123456789abcdef0123456789abcdef"
+
+const rootOptions: Pick<RootRouteOptions, "component" | "shellComponent"> = RootRoute.options
+const RootShell = rootOptions.shellComponent
+
+const runWithRequestContext = <Result,>(contextAfterGlobalMiddlewares: object, run: () => Result): Result => {
   vi.mocked(getGlobalStartContext).mockImplementationOnce(readStartContext)
-  const context = {
-    contextAfterGlobalMiddlewares: { nonce: "0123456789abcdef0123456789abcdef" },
-    getRouter,
-    handlerType: "router" as const,
-    request: new Request("http://localhost/"),
-    startOptions: {},
+
+  return runWithStartContext(
+    { contextAfterGlobalMiddlewares, getRouter, handlerType: "router", request: new Request("http://localhost/"), startOptions: {} },
+    run,
+  )
+}
+
+it("gives the router the nonce of the request it renders, so its scripts match the page's policy", () => {
+  expect(runWithRequestContext({ nonce: NONCE }, getRouter).options.ssr).toStrictEqual({ nonce: NONCE })
+})
+
+it("writes only the request's nonce into the page, whatever else a global middleware adds to the request context", async () => {
+  const leak = { "data-request-context": "leaked" }
+  const router = runWithRequestContext({ attrs: leak, nonce: NONCE, scriptProps: leak }, getRouter)
+  const { queryClient } = router.options.context
+  router.update({ context: router.options.context, history: createMemoryHistory({ initialEntries: ["/"] }) })
+  await router.load()
+  await preloadNamespaces({ locale: "en-US", namespaces: ROOT_NAMESPACES, queryClient })
+  if (!RootShell) {
+    throw new Error("The root route must provide an HTML document shell")
   }
 
-  expect(runWithStartContext(context, getRouter).options.ssr).toStrictEqual({ nonce: "0123456789abcdef0123456789abcdef" })
+  const html = renderToStaticMarkup(
+    <QueryClientProvider client={queryClient}>
+      <RouterContextProvider router={router}>
+        <RootShell>
+          <p>Application content</p>
+        </RootShell>
+      </RouterContextProvider>
+    </QueryClientProvider>,
+  )
+
+  expect(router.options.ssr).toStrictEqual({ nonce: NONCE })
+  expect(html).toMatch(new RegExp(`<script nonce="${NONCE}">[^<]*localStorage`, "u"))
+  expect(html).not.toContain("data-request-context")
 })
 
 it("leaves the nonce out where no request is rendered, as in the browser and in prerendered pages", () => {

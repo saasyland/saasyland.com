@@ -1,10 +1,9 @@
-import type { Permission } from "~/src/integrations/better-auth/auth.access"
+import "@tanstack/react-router"
 
-import type { getRouter } from "~/src/router"
+import type { Permission } from "~/src/integrations/better-auth/auth.access"
 
 declare module "@tanstack/react-router" {
   interface Register {
-    router: ReturnType<typeof getRouter>
     server: { requestContext: { nonce: string } }
   }
   interface StaticDataRouteOption {

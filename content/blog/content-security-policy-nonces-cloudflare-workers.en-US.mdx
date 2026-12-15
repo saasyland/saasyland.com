@@ -261,7 +261,6 @@ The context is typed once, so every server-side read of it knows the nonce is a 
 ```ts title="src/types/router.d.ts"
 declare module "@tanstack/react-router" {
   interface Register {
-    router: ReturnType<typeof getRouter>
     server: { requestContext: { nonce: string } }
   }
   interface StaticDataRouteOption {

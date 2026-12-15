@@ -268,7 +268,6 @@ Der Kontext ist an einer einzigen Stelle typisiert, sodass jeder serverseitige L
 ```ts title="src/types/router.d.ts"
 declare module "@tanstack/react-router" {
   interface Register {
-    router: ReturnType<typeof getRouter>
     server: { requestContext: { nonce: string } }
   }
   interface StaticDataRouteOption {

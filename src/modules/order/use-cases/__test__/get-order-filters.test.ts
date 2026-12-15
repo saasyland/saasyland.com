@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { insertEach } from "~/src/platform/testing/lib/d1"
 import { executeQuery } from "~/src/platform/testing/lib/query"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
@@ -27,7 +28,7 @@ beforeEach(async () => {
   await db.delete(order)
   await db.delete(user)
   await db.insert(user).values(ORDER_USERS)
-  await db.insert(order).values([
+  await insertEach(order, [
     ...ORDERS,
     orderRow({
       description: "Core (old name)",

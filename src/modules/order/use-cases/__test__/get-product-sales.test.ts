@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { insertEach } from "~/src/platform/testing/lib/d1"
 import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 import { executeQuery } from "~/src/platform/testing/lib/query"
 
@@ -33,7 +34,7 @@ const ORDERS = [
 
 beforeEach(async () => {
   await db.delete(order)
-  await db.insert(order).values(ORDERS)
+  await insertEach(order, ORDERS)
   vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN, userId: ADMIN_ID }))
 })
 

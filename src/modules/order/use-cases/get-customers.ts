@@ -1,6 +1,7 @@
 import { queryOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
 import { type SQL, and, asc, count, desc, eq, inArray, max, sql } from "drizzle-orm"
+import type { SQLiteSelect } from "drizzle-orm/sqlite-core"
 
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
@@ -51,7 +52,19 @@ export const getCustomers = createServerFn({ method: "GET" })
   .validator((input: Order["getCustomers"]) => orderZodSchemas.getCustomers.parse(input))
   .handler(async ({ data }) => {
     const where = matching(data.search, data.filters)
-    const [rows, totals] = await db.batch([
+    const requestedOrder = data.sorting.map((sort) => (sort.desc ? desc : asc)(sortColumns[sort.id]))
+    const ordering = [...requestedOrder, desc(customers.lastOrderAt), asc(customers.customerId)]
+    const onRequestedPage = <Query extends SQLiteSelect>(query: Query) =>
+      query
+        .where(where)
+        .orderBy(...ordering)
+        .limit(data.pageSize)
+        .offset(data.pageIndex * data.pageSize)
+    const accounts = eq(customers.userId, user.id)
+    const pageCustomerIds = onRequestedPage(
+      db.select({ customerId: customers.customerId }).from(customers).leftJoin(user, accounts).$dynamic(),
+    )
+    const pageCustomers = onRequestedPage(
       db
         .select({
           customerId: customers.customerId,
@@ -60,24 +73,19 @@ export const getCustomers = createServerFn({ method: "GET" })
           user: { createdAt: user.createdAt, email: user.email, emailVerified: user.emailVerified, id: accountId, name: user.name },
         })
         .from(customers)
-        .leftJoin(user, eq(customers.userId, user.id))
-        .where(where)
-        .orderBy(
-          ...data.sorting.map((sort) => (sort.desc ? desc : asc)(sortColumns[sort.id])),
-          desc(customers.lastOrderAt),
-          asc(customers.customerId),
-        )
-        .limit(data.pageSize)
-        .offset(data.pageIndex * data.pageSize),
-      db.select({ total: count() }).from(customers).leftJoin(user, eq(customers.userId, user.id)).where(where),
+        .leftJoin(user, accounts)
+        .$dynamic(),
+    )
+    const pageRevenue = and(countsAsRevenue, inArray(order.customerId, pageCustomerIds))
+    const [rows, totals, revenue] = await db.batch([
+      pageCustomers,
+      db.select({ total: count() }).from(customers).leftJoin(user, accounts).where(where),
+      db
+        .select({ currency: order.currency, customerId: order.customerId, net: netAmount })
+        .from(order)
+        .where(pageRevenue)
+        .groupBy(order.customerId, order.currency),
     ])
-
-    const customerIds = rows.map(({ customerId }) => customerId)
-    const revenue = await db
-      .select({ currency: order.currency, customerId: order.customerId, net: netAmount })
-      .from(order)
-      .where(and(countsAsRevenue, inArray(order.customerId, customerIds)))
-      .groupBy(order.customerId, order.currency)
     const revenueOf = Map.groupBy(revenue, ({ customerId }) => customerId)
 
     return {

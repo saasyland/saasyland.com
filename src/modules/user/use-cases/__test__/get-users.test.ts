@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
+import { insertEach } from "~/src/platform/testing/lib/d1"
 import { executeQuery } from "~/src/platform/testing/lib/query"
 
 import {
@@ -42,7 +43,8 @@ const idsOf = async (input: User["getUsers"]): Promise<string[]> => {
 
 beforeEach(async () => {
   await db.delete(user)
-  await db.insert(user).values(
+  await insertEach(
+    user,
     Array.from({ length: 12 }, (_, index) => ({
       createdAt: new Date("2026-09-24T12:00:00Z"),
       email: `member${index}@example.test`,

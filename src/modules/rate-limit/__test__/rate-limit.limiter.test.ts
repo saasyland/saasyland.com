@@ -1,6 +1,8 @@
 import { eq, lte } from "drizzle-orm"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { insertEach } from "~/src/platform/testing/lib/d1"
+
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { EXPIRED_COUNTERS_PER_CLEANUP, RECIPIENT_EMAILS_PER_HOUR } from "~/src/modules/rate-limit/rate-limit.constants"
@@ -150,7 +152,8 @@ describe("limits counted in one batch", () => {
 
   it("removes one bounded batch of expired counters per request, whatever the number of limits", async () => {
     vi.useFakeTimers({ now: WINDOW_START })
-    await db.insert(rateLimit).values(
+    await insertEach(
+      rateLimit,
       Array.from({ length: EXPIRED_COUNTERS_PER_CLEANUP + LEFT_FOR_THE_NEXT_REQUEST }, (_, index) => ({
         attempts: 1,
         expiresAt: new Date(WINDOW_START.getTime() - PART_OF_A_SECOND_MS),

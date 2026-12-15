@@ -9,7 +9,7 @@ import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { FLAG_FILTER } from "~/src/modules/_core/utils/pagination"
+import { FLAG_FILTER, MAX_PAGE_SIZE } from "~/src/modules/_core/utils/pagination"
 import {
   ADMIN_ID,
   BUYER_ID,
@@ -31,6 +31,8 @@ const customerIdsOf = async (input: Order["getCustomers"]): Promise<string[]> =>
 }
 
 const day = (iso: string): number => new Date(iso).getTime()
+
+const LATEST_ORDER_AT = new Date("2026-12-01T09:00:00.000Z")
 
 beforeEach(async () => {
   await db.delete(order)
@@ -155,5 +157,19 @@ describe("get-customers", () => {
     vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER, userId: BUYER_ID }))
 
     await expect(executeQuery(getCustomersQuery)).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
+  })
+})
+
+describe("get-customers on a full page", () => {
+  it("reads the revenue of a page of the largest size, which binding each customer would push past D1's 100 parameters", async () => {
+    const bulkCustomerIds = Array.from({ length: MAX_PAGE_SIZE }, (_, index) => `cus_bulk_${String(index).padStart(3, "0")}`)
+    for (const customerId of bulkCustomerIds) {
+      await db.insert(order).values({ ...PAID_CORE, customerId, id: `ord_${customerId}`, placedAt: LATEST_ORDER_AT, userId: JSON_NULL })
+    }
+
+    const { rows } = await executeQuery(getCustomersPageQuery({ pageSize: MAX_PAGE_SIZE }))
+
+    expect(rows.map(({ customerId }) => customerId)).toStrictEqual(bulkCustomerIds)
+    expect(rows.map(({ revenue }) => revenue)).toStrictEqual(bulkCustomerIds.map(() => [{ amount: 199, currency: "USD" }]))
   })
 })

@@ -5,7 +5,7 @@ import * as zod from "zod"
 
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { VIDEO_UPLOAD_PART_BYTES } from "~/src/modules/video-upload/video-upload.constants"
+import { VIDEO_UPLOAD_PART_BYTES, VIDEO_UPLOAD_RETRY_DELAY_MS } from "~/src/modules/video-upload/video-upload.constants"
 import { PART_FIELDS } from "~/src/modules/video-upload/video-upload.files"
 import { TEST_ACCOUNTS, TEST_PASSWORD, TWO_FACTOR_TEST_EMAILS } from "~/e2e/data/accounts"
 import { TEST_VIDEO } from "~/e2e/data/videos"
@@ -233,13 +233,20 @@ test.describe("lesson videos", () => {
       await route.continue()
     })
     const card = page.locator("[data-slot=card]").filter({ has: page.getByRole("heading", { level: 2, name: "Video" }) })
+    await page.clock.install()
     await card.locator("[data-slot=video-drop-zone] input[type=file]").setInputFiles(recording)
+    await expect
+      .poll(async () => {
+        await page.clock.fastForward(VIDEO_UPLOAD_RETRY_DELAY_MS)
+        return card.getByRole("alert").count()
+      })
+      .toBe(1)
     await expect(card.getByRole("alert")).toContainText("The upload stopped")
     expect(sent).toContain(FIRST_PART)
 
+    await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     cutOff = false
     sent.length = 0
-    await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await appPage.waitForAppReady()
     await expect(card.getByText("The upload of long-take.mp4 stopped before it finished. Choose the same file to continue it.")).toBeVisible()
     const chooser = page.waitForEvent("filechooser")

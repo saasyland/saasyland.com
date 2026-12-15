@@ -103,7 +103,7 @@ A lesson counts as free or paid only once it is ready to watch: a text lesson, o
 The player and its companions share one Video.js store: `LessonMedia` (`lesson-media.tsx`) wraps the lesson in the `VideoPlayer` provider of `@videojs/react/video`, which renders no element, and the player's skin and media load in their own chunk (`video-player.tsx`):
 
 - **Key moments** (`key-moments.tsx`) are buttons that bring the player into view, seek to the moment and play. They are also added as a `chapters` track, so the time slider shows them. A lesson that does not play lists its key moments without buttons.
-- **Transcript** (`lesson-transcript.tsx`) loads the captions in the page's language, else in English, else the first ones, as a `metadata` track, lists their lines with their times, marks the line playing now and follows it, and seeks to a line when it is pressed. A lesson whose video has no captions, or whose captions have no lines, shows no transcript.
+- **Transcript** (`lesson-transcript.tsx`) loads the captions in the page's language, else in English, else the first ones, as a `metadata` track, lists their lines with their times, marks the line playing now and follows it, and seeks to a line when it is pressed. A lesson whose video has no captions shows no transcript. While the lines load, the transcript already shows its heading and a box of the same fixed height (`h-96`) with skeleton lines, so the materials and the next lesson below it never move.
 
 ### Course covers
 

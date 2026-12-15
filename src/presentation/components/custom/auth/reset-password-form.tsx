@@ -49,7 +49,7 @@ export const ResetPasswordForm = ({ token }: { readonly token: string }): JSX.El
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: SESSION_QUERY_KEYS.ALL })
-      toast.success(t("success"))
+      toast.success(t("success"), { position: "top-center" })
       await router.navigate({ search: { redirect }, to: ROUTES.AUTH.SIGN_IN })
     },
   })

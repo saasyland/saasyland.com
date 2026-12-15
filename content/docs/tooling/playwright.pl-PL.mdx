@@ -34,13 +34,16 @@ bun run test:journey
 
 `playwright.config.ts` uruchamia testy z `e2e/specs/`, definiuje projekty `chromium` (Desktop Chrome) i `webkit` (Desktop Safari) i używa `PLAYWRIGHT_BASE_URL` albo <RepositoryFact name="localServerOrigin" /> (`LOCAL_SERVER_ORIGIN` z `src/data/local-server.ts`). Lokalnie polecenie serwera WWW uruchamia `db:reset:test`, `build:test` i `start:test`, a serwer, który już odpowiada pod tym adresem, wykorzystuje ponownie. W CI jedno zadanie przygotowuje build, każdy z <RepositoryFact name="e2eShards" /> shardów, na które podzielono testy, go rozpakowuje, a Playwright tylko uruchamia serwer ([CI/CD](/docs/tooling/ci-cd#checks)).
 
-| Ustawienie     | Lokalnie                                         | CI                                            |
-| -------------- | ------------------------------------------------ | --------------------------------------------- |
-| Ponowienia     | <RepositoryFact name="playwrightLocalRetries" /> | <RepositoryFact name="playwrightCiRetries" /> |
-| Workery        | <RepositoryFact name="playwrightLocalWorkers" /> | <RepositoryFact name="playwrightCiWorkers" /> |
-| Ślady          | Zachowywane przy błędzie                         | Przy pierwszym ponowieniu                     |
-| Nagrania wideo | Wyłączone                                        | Zachowywane przy błędzie                      |
-| Raporty        | Lista i HTML                                     | GitHub i blob, scalane do HTML przy błędzie   |
+| Ustawienie                                     | Lokalnie                                         | CI                                            |
+| ---------------------------------------------- | ------------------------------------------------ | --------------------------------------------- |
+| Ponowienia                                     | <RepositoryFact name="playwrightLocalRetries" /> | <RepositoryFact name="playwrightCiRetries" /> |
+| Test, który przechodzi dopiero przy ponowieniu | Bez ponowień                                     | Oblewa przebieg                               |
+| Workery                                        | <RepositoryFact name="playwrightLocalWorkers" /> | <RepositoryFact name="playwrightCiWorkers" /> |
+| Ślady                                          | Zachowywane przy błędzie                         | Przy pierwszym ponowieniu                     |
+| Nagrania wideo                                 | Wyłączone                                        | Zachowywane przy błędzie                      |
+| Raporty                                        | Lista i HTML                                     | GitHub i blob, scalane do HTML przy błędzie   |
+
+W CI Playwright ponawia nieudany test, żeby nagrać jego ślad, a `failOnFlakyTests` oblewa przebieg, gdy test przechodzi dopiero przy ponowieniu, więc kolejka scalania nie przyjmuje niestabilnego testu.
 
 ## Uruchamianie obok innych worktree [#running-beside-other-worktrees]
 

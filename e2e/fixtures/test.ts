@@ -69,6 +69,7 @@ export const test = base.extend<AppFixtures & AppOptions>({
         }
       }
       await runWith()
+      await context.unrouteAll({ behavior: "wait" })
     },
     { auto: true },
   ],

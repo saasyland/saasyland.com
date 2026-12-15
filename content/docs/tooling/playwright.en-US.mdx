@@ -34,13 +34,16 @@ bun run test:journey
 
 `playwright.config.ts` runs the specs in `e2e/specs/`, defines the `chromium` (Desktop Chrome) and `webkit` (Desktop Safari) projects and uses `PLAYWRIGHT_BASE_URL` or <RepositoryFact name="localServerOrigin" /> (`LOCAL_SERVER_ORIGIN` from `src/data/local-server.ts`). Locally the web server command runs `db:reset:test`, `build:test` and `start:test`, and reuses a server that already answers at that URL. In CI one job prepares the build, each of the <RepositoryFact name="e2eShards" /> shards that share the suite unpacks it, and Playwright only starts the server ([CI/CD](/docs/tooling/ci-cd#checks)).
 
-| Setting  | Local                                            | CI                                            |
-| -------- | ------------------------------------------------ | --------------------------------------------- |
-| Retries  | <RepositoryFact name="playwrightLocalRetries" /> | <RepositoryFact name="playwrightCiRetries" /> |
-| Workers  | <RepositoryFact name="playwrightLocalWorkers" /> | <RepositoryFact name="playwrightCiWorkers" /> |
-| Traces   | Kept on failure                                  | On first retry                                |
-| Videos   | Off                                              | Kept on failure                               |
-| Reporter | List and HTML                                    | GitHub and blob, merged into HTML on failure  |
+| Setting                            | Local                                            | CI                                            |
+| ---------------------------------- | ------------------------------------------------ | --------------------------------------------- |
+| Retries                            | <RepositoryFact name="playwrightLocalRetries" /> | <RepositoryFact name="playwrightCiRetries" /> |
+| A test that passes only on a retry | No retries                                       | Fails the run                                 |
+| Workers                            | <RepositoryFact name="playwrightLocalWorkers" /> | <RepositoryFact name="playwrightCiWorkers" /> |
+| Traces                             | Kept on failure                                  | On first retry                                |
+| Videos                             | Off                                              | Kept on failure                               |
+| Reporter                           | List and HTML                                    | GitHub and blob, merged into HTML on failure  |
+
+In CI, Playwright retries a failed test to record its trace, and `failOnFlakyTests` fails the run when a test passes only on a retry, so the merge queue accepts no flaky test.
 
 ## Running beside other worktrees
 

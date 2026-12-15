@@ -34,13 +34,16 @@ bun run test:journey
 
 `playwright.config.ts` roda as specs de `e2e/specs/`, define os projetos `chromium` (Desktop Chrome) e `webkit` (Desktop Safari) e usa `PLAYWRIGHT_BASE_URL` ou <RepositoryFact name="localServerOrigin" /> (`LOCAL_SERVER_ORIGIN` de `src/data/local-server.ts`). Localmente, o comando do servidor web executa `db:reset:test`, `build:test` e `start:test`, e reutiliza um servidor que já responda nessa URL. Na CI, um job prepara o build, cada um dos <RepositoryFact name="e2eShards" /> shards que dividem a suíte o descompacta e o Playwright apenas inicia o servidor ([CI/CD](/docs/tooling/ci-cd#checks)).
 
-| Configuração     | Local                                            | CI                                                |
-| ---------------- | ------------------------------------------------ | ------------------------------------------------- |
-| Novas tentativas | <RepositoryFact name="playwrightLocalRetries" /> | <RepositoryFact name="playwrightCiRetries" />     |
-| Workers          | <RepositoryFact name="playwrightLocalWorkers" /> | <RepositoryFact name="playwrightCiWorkers" />     |
-| Traces           | Mantidos em caso de falha                        | Na primeira nova tentativa                        |
-| Vídeos           | Desativados                                      | Mantidos em caso de falha                         |
-| Relatórios       | List e HTML                                      | GitHub e blob, mesclados em HTML em caso de falha |
+| Configuração                           | Local                                            | CI                                                |
+| -------------------------------------- | ------------------------------------------------ | ------------------------------------------------- |
+| Novas tentativas                       | <RepositoryFact name="playwrightLocalRetries" /> | <RepositoryFact name="playwrightCiRetries" />     |
+| Teste que só passa numa nova tentativa | Sem novas tentativas                             | Faz a execução falhar                             |
+| Workers                                | <RepositoryFact name="playwrightLocalWorkers" /> | <RepositoryFact name="playwrightCiWorkers" />     |
+| Traces                                 | Mantidos em caso de falha                        | Na primeira nova tentativa                        |
+| Vídeos                                 | Desativados                                      | Mantidos em caso de falha                         |
+| Relatórios                             | List e HTML                                      | GitHub e blob, mesclados em HTML em caso de falha |
+
+No CI, o Playwright repete um teste que falhou para gravar o seu trace, e o `failOnFlakyTests` faz a execução falhar quando um teste só passa numa nova tentativa, então a fila de merge não aceita nenhum teste instável.
 
 ## Rodar ao lado de outras worktrees [#running-beside-other-worktrees]
 

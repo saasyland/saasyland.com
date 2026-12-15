@@ -90,6 +90,26 @@ test.describe("courses", () => {
     expect(playbackCalls).toStrictEqual([])
   })
 
+  test("the transcript holds its place while its lines load, so nothing under the player moves", async ({ appPage, page }) => {
+    const captions = Promise.withResolvers<void>()
+    await page.route("**/captions/*.vtt", async (route) => {
+      await captions.promise
+      await route.continue()
+    })
+
+    await page.goto(lessonPath(preview.slug), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await appPage.waitForAppReady()
+    const transcript = page.getByRole("region", { name: "Transcript" })
+    const neighbours = page.getByRole("navigation", { name: "Previous and next lessons" })
+    await expect(transcript).toHaveAttribute("aria-busy", "true")
+    const pending = await neighbours.boundingBox()
+    captions.resolve()
+    await expect(transcript.getByRole("listitem").first()).toBeVisible()
+    await expect(transcript).not.toHaveAttribute("aria-busy")
+
+    expect(await neighbours.boundingBox()).toStrictEqual(pending)
+  })
+
   test("a course card lights under the pointer and under the keyboard focus, and goes dark when both leave", async ({ appPage, page }) => {
     await page.goto("/courses", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await appPage.waitForAppReady()

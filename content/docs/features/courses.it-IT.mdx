@@ -103,7 +103,7 @@ Una lezione conta come gratuita o a pagamento solo quando si può già guardare:
 Il player e i suoi componenti associati condividono un unico store di Video.js: `LessonMedia` (`lesson-media.tsx`) avvolge la lezione nel provider `VideoPlayer` di `@videojs/react/video`, che non renderizza alcun elemento, e la skin e i media del player si caricano in un chunk a parte (`video-player.tsx`):
 
 - I **Momenti chiave** (`key-moments.tsx`) sono pulsanti che portano il player in vista, saltano a quel momento e avviano la riproduzione. Vengono aggiunti anche come traccia `chapters`, così la barra del tempo li mostra. Una lezione non riproducibile elenca i suoi momenti chiave senza pulsanti.
-- La **Trascrizione** (`lesson-transcript.tsx`) carica come traccia `metadata` i sottotitoli nella lingua della pagina, altrimenti quelli in inglese, altrimenti i primi disponibili, ne elenca le righe con i loro tempi, evidenzia la riga in riproduzione e la segue, e salta a una riga quando la si preme. Una lezione il cui video non ha sottotitoli, o i cui sottotitoli non hanno righe, non mostra alcuna trascrizione.
+- La **Trascrizione** (`lesson-transcript.tsx`) carica come traccia `metadata` i sottotitoli nella lingua della pagina, altrimenti quelli in inglese, altrimenti i primi disponibili, ne elenca le righe con i loro tempi, evidenzia la riga in riproduzione e la segue, e salta a una riga quando la si preme. Una lezione il cui video non ha sottotitoli non mostra alcuna trascrizione. Mentre le righe si caricano, la trascrizione mostra già il suo titolo e un riquadro della stessa altezza fissa (`h-96`) con righe scheletro, così i materiali e la lezione successiva sotto di essa non si spostano mai.
 
 ### Copertine dei corsi [#course-covers]
 

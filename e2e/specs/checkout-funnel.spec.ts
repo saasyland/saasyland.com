@@ -773,9 +773,13 @@ test.describe("checkout funnel", () => {
     await expect(pending).toBeVisible()
     await appPage.waitForHydration(pending)
 
-    await page.clock.fastForward(LICENSE_KEY_WAIT_MS)
     const retry = page.getByRole("button", { name: "Check again" }).first()
-    await expect(retry).toBeVisible()
+    await expect
+      .poll(async () => {
+        await page.clock.fastForward(LICENSE_KEY_WAIT_MS)
+        return retry.isVisible()
+      })
+      .toBe(true)
     await expect(pending).toHaveCount(0)
     await expect(page.getByRole("link", { name: CONTACT_EMAIL }).first()).toHaveAttribute("href", `mailto:${CONTACT_EMAIL}`)
 

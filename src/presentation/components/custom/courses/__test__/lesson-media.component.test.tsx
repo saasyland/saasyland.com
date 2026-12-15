@@ -225,10 +225,11 @@ describe("LessonTranscript", () => {
     expect(createTrack).toHaveBeenLastCalledWith(expect.objectContaining({ language: "pl-PL" }))
   })
 
-  it("says nothing while the captions have no lines or the video has no captions", () => {
-    const { container: root } = render(<LessonTranscript courseSlug={COURSE_SLUG} lessonSlug={LESSON_SLUG} />)
+  it("holds the transcript's place while its lines load, and says nothing when the video has no captions", () => {
+    render(<LessonTranscript courseSlug={COURSE_SLUG} lessonSlug={LESSON_SLUG} />)
 
-    expect(root).toBeEmptyDOMElement()
+    expect(screen.getByRole("region", { name: messages.lesson.transcript })).toHaveAttribute("aria-busy", "true")
+    expect(screen.queryByRole("list")).toBeNull()
 
     cleanup()
     const { container: bare } = render(<LessonTranscript courseSlug={COURSE_SLUG} lessonSlug={LESSON_SLUG} />, {

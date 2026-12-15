@@ -34,13 +34,16 @@ bun run test:journey
 
 `playwright.config.ts` запускає специфікації з `e2e/specs/`, визначає проєкти `chromium` (Desktop Chrome) і `webkit` (Desktop Safari) та використовує `PLAYWRIGHT_BASE_URL` або <RepositoryFact name="localServerOrigin" /> (`LOCAL_SERVER_ORIGIN` з `src/data/local-server.ts`). Локально команда вебсервера запускає `db:reset:test`, `build:test` і `start:test` та повторно використовує сервер, який уже відповідає за цією адресою. У CI збірку готує одне завдання, кожен із <RepositoryFact name="e2eShards" /> шардів, між якими розподілено набір тестів, розпаковує її, а Playwright лише запускає сервер ([CI/CD](/docs/tooling/ci-cd#checks)).
 
-| Параметр   | Локально                                         | CI                                               |
-| ---------- | ------------------------------------------------ | ------------------------------------------------ |
-| Повтори    | <RepositoryFact name="playwrightLocalRetries" /> | <RepositoryFact name="playwrightCiRetries" />    |
-| Воркери    | <RepositoryFact name="playwrightLocalWorkers" /> | <RepositoryFact name="playwrightCiWorkers" />    |
-| Трасування | Зберігаються при збої                            | Під час першого повтору                          |
-| Відео      | Вимкнено                                         | Зберігаються при збої                            |
-| Звіт       | List і HTML                                      | GitHub і blob, який при збої об'єднується в HTML |
+| Параметр                          | Локально                                         | CI                                               |
+| --------------------------------- | ------------------------------------------------ | ------------------------------------------------ |
+| Повтори                           | <RepositoryFact name="playwrightLocalRetries" /> | <RepositoryFact name="playwrightCiRetries" />    |
+| Тест, що проходить лише з повтору | Без повторів                                     | Провалює запуск                                  |
+| Воркери                           | <RepositoryFact name="playwrightLocalWorkers" /> | <RepositoryFact name="playwrightCiWorkers" />    |
+| Трасування                        | Зберігаються при збої                            | Під час першого повтору                          |
+| Відео                             | Вимкнено                                         | Зберігаються при збої                            |
+| Звіт                              | List і HTML                                      | GitHub і blob, який при збої об'єднується в HTML |
+
+У CI Playwright повторює тест, що не пройшов, щоб записати його трасу, а `failOnFlakyTests` провалює запуск, коли тест проходить лише з повтору, тож черга злиття не приймає нестабільного тесту.
 
 ## Запуск поряд з іншими worktree [#running-beside-other-worktrees]
 

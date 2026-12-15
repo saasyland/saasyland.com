@@ -93,7 +93,7 @@ Każde pole to `Field` z shadcn, którego stan błędu pochodzi z `isFieldInvali
 ```
 
 - Żadnych ręcznie pisanych elementów `<input>`, `<label>` ani `<button>` i żadnego komponentu opakowującego jedno pole dla jednego formularza. Komponent pola współdzielony przez kilka formularzy jednej części serwisu znajduje się w jednym pliku, tak jak `CourseTextField`, `CourseTextAreaField` i `CourseOptionField` dla formularzy kursu, rozdziału i lekcji.
-- Błędy serwera pokazuje `toast.error(errorMessage(error))`, a sukces przetłumaczony `toast.success`.
+- Błędy serwera pokazuje `toast.error(errorMessage(error))`, a sukces przetłumaczony `toast.success`. Sukces, który pokazuje dopiero następna strona, np. sukces formularza resetu hasła na stronie logowania, przekazuje `position: "top-center"`, aby toast nigdy nie zasłaniał przycisku wysyłania tej strony.
 
 ### Przyciski wysyłki pozostają aktywne
 

@@ -19,6 +19,7 @@ import { DOCS_CONTENT_ID } from "~/src/data/navigation.constants"
 import { DocsFramework } from "~/src/presentation/components/custom/docs-framework"
 import { DocsPending } from "~/src/presentation/components/custom/docs-pending"
 import { DocsSearchDialog } from "~/src/presentation/components/custom/docs-search-dialog"
+import { DocsFullSearchTrigger, DocsSearchTrigger } from "~/src/presentation/components/custom/docs-search-trigger"
 import { DocsToolbar } from "~/src/presentation/components/custom/docs-toolbar"
 import { Footer } from "~/src/presentation/components/custom/footer"
 import { Github } from "~/src/presentation/components/custom/icons"
@@ -56,7 +57,7 @@ const CONTAINER = {
 const THEME = { enabled: false } as const
 const SEARCH = { SearchDialog: DocsSearchDialog }
 const THEME_SWITCH = { enabled: false } as const
-const SLOTS = { header: DocsToolbar, languageSelect: false } as const
+const SLOTS = { header: DocsToolbar, languageSelect: false, searchTrigger: { full: DocsFullSearchTrigger, sm: DocsSearchTrigger } } as const
 
 const SIDEBAR = {
   className: "border-s [&_.rounded-lg]:rounded-md [&_kbd]:rounded-sm",

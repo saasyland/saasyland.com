@@ -50,6 +50,7 @@ export default defineConfig({
   expect: {
     timeout: EXPECT_TIMEOUT_MS,
   },
+  failOnFlakyTests: isCI,
   forbidOnly: isCI,
   fullyParallel: true,
   ...(isCI ? {} : { globalSetup: "./e2e/global-setup.ts" }),

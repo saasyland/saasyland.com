@@ -169,7 +169,9 @@ test.describe("the header's account link", () => {
   }) => {
     await signInThroughTheApi(page, customer.email, baseURL)
     const requests = serverFunctionRequests(page)
+    const sessionCheck = page.waitForResponse((response) => response.url().includes(SERVER_FUNCTION_PATH))
     await openQuietly(page, appPage, ROUTES.HOME)
+    await sessionCheck
     expect(requests).toHaveLength(1)
 
     await signOutThroughTheApi(page, baseURL)

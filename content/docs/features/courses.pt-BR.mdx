@@ -103,7 +103,7 @@ Uma aula só conta como gratuita ou paga quando já pode ser assistida: uma aula
 O player e os componentes que o acompanham compartilham um único store do Video.js: `LessonMedia` (`lesson-media.tsx`) envolve a aula no provider `VideoPlayer` de `@videojs/react/video`, que não renderiza nenhum elemento, e a skin e a mídia do player carregam em um chunk próprio (`video-player.tsx`):
 
 - Os **Momentos-chave** (`key-moments.tsx`) são botões que trazem o player para a área visível, saltam até o momento e reproduzem. Eles também são adicionados como uma faixa `chapters`, então o controle deslizante de tempo os mostra. Uma aula que não é reproduzida lista os momentos-chave sem botões.
-- A **Transcrição** (`lesson-transcript.tsx`) carrega as legendas no idioma da página, senão em inglês, senão as primeiras, como uma faixa `metadata`, lista as linhas delas com os tempos, marca e acompanha a linha que está tocando e salta até uma linha quando ela é pressionada. Uma aula cujo vídeo não tem legendas, ou cujas legendas não têm linhas, não mostra transcrição.
+- A **Transcrição** (`lesson-transcript.tsx`) carrega as legendas no idioma da página, senão em inglês, senão as primeiras, como uma faixa `metadata`, lista as linhas delas com os tempos, marca e acompanha a linha que está tocando e salta até uma linha quando ela é pressionada. Uma aula cujo vídeo não tem legendas não mostra transcrição. Enquanto as linhas carregam, a transcrição já mostra seu título e uma caixa com a mesma altura fixa (`h-96`) e linhas de esqueleto, para que os materiais e a próxima aula abaixo dela nunca se movam.
 
 ### Capas dos cursos [#course-covers]
 

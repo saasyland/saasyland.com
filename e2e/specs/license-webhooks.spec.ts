@@ -18,22 +18,7 @@ import { signUpBuyer, signUpVerifiedBuyer } from "~/e2e/fixtures/buyer"
 import { CLI_ACTIVATION, machineConnection, sendToApi } from "~/e2e/fixtures/cli-api"
 import { getSentEmails, latestEmail } from "~/e2e/fixtures/emails"
 import { expectPurchaseConfirmation } from "~/e2e/fixtures/license-emails"
-import {
-  buyLicense,
-  closeDispute,
-  deliverGuestOrder,
-  deliverPaidOrder,
-  deliverWebhook,
-  orderLicense,
-  payCheckout,
-  refundOrder,
-  revokeLicenseKey,
-  signPaidOrder,
-  signRefund,
-  signRevocation,
-  signedPurchase,
-  startedCheckouts,
-} from "~/e2e/fixtures/license"
+import { buyLicense, closeDispute, deliverGuestOrder, deliverPaidOrder, deliverWebhook, orderLicense, payCheckout, refundOrder, revokeLicenseKey, showLicenseKey, signedPurchase, signPaidOrder, signRefund, signRevocation, startedCheckouts } from "~/e2e/fixtures/license"
 import { payInCheckoutOverlay } from "~/e2e/fixtures/polar-checkout"
 import type { BasePage } from "~/e2e/pages"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
@@ -57,8 +42,7 @@ const openLicence = async (appPage: BasePage, page: Page): Promise<void> => {
   await appPage.waitForAppReady()
 }
 
-const machinesInUse = (used: number, tier: LicenseTier): string =>
-  `${String(used)} of ${String(LICENSE_ACTIVATION_LIMITS[tier])} in use`
+const machinesInUse = (used: number, tier: LicenseTier): string => `${String(used)} of ${String(LICENSE_ACTIVATION_LIMITS[tier])}`
 
 test.describe("licence webhooks", () => {
   test("a second delivery of the same order.paid leaves one licence with its key and sends one confirmation", async ({
@@ -74,7 +58,8 @@ test.describe("licence webhooks", () => {
     await redeliverPayment()
 
     await openLicence(appPage, page)
-    await expect(page.getByRole("heading", { name: "Core", exact: true })).toBeVisible()
+    await expect(page.getByRole("definition").filter({ hasText: /^Core$/u })).toBeVisible()
+    await showLicenseKey(page)
     await expect(page.getByText(key, { exact: true })).toBeVisible()
     expect(await purchaseConfirmations(request, email)).toHaveLength(1)
   })
@@ -93,9 +78,10 @@ test.describe("licence webhooks", () => {
     expect((await deliverWebhook(request, grantCreated)).ok()).toBe(true)
 
     await openLicence(appPage, page)
-    await expect(page.getByRole("heading", { name: "Complete", exact: true })).toBeVisible()
+    await expect(page.getByRole("definition").filter({ hasText: /^Complete$/u })).toBeVisible()
+    await showLicenseKey(page)
     await expect(page.getByText(key, { exact: true })).toBeVisible()
-    await expect(page.getByText(machinesInUse(0, LICENSE_TIER.COMPLETE))).toBeVisible()
+    await expect(page.getByText(machinesInUse(0, LICENSE_TIER.COMPLETE), { exact: true })).toBeVisible()
   })
 
   test("an order.paid whose customer has no account grants nothing and emails the owner the order and its tier", async ({ request }) => {
@@ -166,6 +152,7 @@ test.describe("licence webhooks", () => {
     await refundOrder(request, orderId, toMinorUnits(LICENSE_TEST_PRICES[LICENSE_TIER.CORE], DEFAULT_CURRENCY_CODE) / HALF)
 
     await openLicence(appPage, page)
+    await showLicenseKey(page)
     await expect(page.getByText(key, { exact: true })).toBeVisible()
     await expect(page.getByText("This licence was refunded", { exact: false })).toHaveCount(0)
     expect(await sendToApi(API_ENDPOINT.ACTIVATE, CLI_ACTIVATION, await machineConnection(key, baseURL))).toMatchObject({ success: true })
@@ -292,6 +279,7 @@ test.describe("licence webhooks", () => {
     await closeDispute(request, orderId, POLAR_DISPUTE_STATUS.WON)
 
     await openLicence(appPage, page)
+    await showLicenseKey(page)
     await expect(page.getByText(key, { exact: true })).toBeVisible()
     expect(await sendToApi(API_ENDPOINT.ACTIVATE, CLI_ACTIVATION, await machineConnection(key, baseURL))).toMatchObject({ success: true })
     expect(await emailsWithPurpose(request, email, LICENSE_EMAIL_PURPOSE.REVOCATION_NOTICE)).toEqual([])
@@ -313,14 +301,15 @@ test.describe("licence webhooks", () => {
     assert(upgrade !== undefined)
     const { orderId } = await payCheckout(request, upgrade.id)
     await openLicence(appPage, page)
-    await expect(page.getByText(machinesInUse(0, LICENSE_TIER.COMPLETE))).toBeVisible()
+    await expect(page.getByText(machinesInUse(0, LICENSE_TIER.COMPLETE), { exact: true })).toBeVisible()
 
     await refundOrder(request, orderId)
 
     await openLicence(appPage, page)
-    await expect(page.getByRole("heading", { name: "Core", exact: true })).toBeVisible()
+    await expect(page.getByRole("definition").filter({ hasText: /^Core$/u })).toBeVisible()
+    await showLicenseKey(page)
     await expect(page.getByText(key, { exact: true })).toBeVisible()
-    await expect(page.getByText(machinesInUse(0, LICENSE_TIER.CORE))).toBeVisible()
+    await expect(page.getByText(machinesInUse(0, LICENSE_TIER.CORE), { exact: true })).toBeVisible()
     expect(await sendToApi(API_ENDPOINT.ACTIVATE, CLI_ACTIVATION, await machineConnection(key, baseURL))).toMatchObject({
       data: { license: { machineLimit: LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE], machinesUsed: 1, tier: LICENSE_TIER.CORE } },
       success: true,

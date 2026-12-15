@@ -15,12 +15,12 @@ import { recordHead, rethrowAsNotFound } from "~/src/lib/not-found"
 
 import { LinkButton } from "~/src/presentation/components/shadcn/button"
 
-import { AdminPageHeader } from "~/src/presentation/components/custom/admin/admin-page-header"
 import { AdminCourseEditorPending } from "~/src/presentation/components/custom/admin/courses-pending"
 import { CourseCoverCard } from "~/src/presentation/components/custom/admin/courses/course-cover-card"
 import { CourseForm } from "~/src/presentation/components/custom/admin/courses/course-form"
 import { CurriculumEditor } from "~/src/presentation/components/custom/admin/courses/curriculum-editor"
 import { ExportCoursesButton } from "~/src/presentation/components/custom/admin/courses/export-courses-button"
+import { PageHeader } from "~/src/presentation/components/custom/page-header"
 
 import { ROUTES } from "~/src/routes"
 
@@ -33,7 +33,7 @@ const CourseEditorPage = (): JSX.Element => {
 
   return (
     <div className="flex w-full animate-in flex-col space-y-8 duration-500 fade-in-50">
-      <AdminPageHeader
+      <PageHeader
         actions={
           <>
             <ExportCoursesButton course={data.course} />

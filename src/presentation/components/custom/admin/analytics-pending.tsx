@@ -13,10 +13,10 @@ import {
 import { Card } from "~/src/presentation/components/shadcn/card"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
-import { AdminPageHeaderPending } from "~/src/presentation/components/custom/admin/admin-page-header"
 import { GridPanelPending } from "~/src/presentation/components/custom/admin/dashboard/grid-panel-pending"
 import { TimeSeriesChartPending } from "~/src/presentation/components/custom/admin/dashboard/time-series-chart-pending"
 import { DataGridPending } from "~/src/presentation/components/custom/data-grid-pending"
+import { PageHeaderPending } from "~/src/presentation/components/custom/page-header"
 
 const CountPending = (): JSX.Element => <Skeleton className="ml-auto h-lh w-10 scale-y-70 text-sm" />
 
@@ -107,10 +107,10 @@ export const ChurnFiguresPending = (): JSX.Element => (
 
 export const AdminAnalyticsPending = (): JSX.Element => (
   <div aria-busy="true" className="flex w-full flex-col space-y-8 pb-8">
-    <AdminPageHeaderPending>
+    <PageHeaderPending>
       <Skeleton className="h-lh w-120 max-w-full scale-y-70 text-body-sm" />
       <Skeleton className="h-lh w-96 max-w-full scale-y-70 text-body-sm" />
-    </AdminPageHeaderPending>
+    </PageHeaderPending>
     <div className="flex">
       {ANALYTICS_RANGES.map((range) => (
         <Skeleton className="h-7 w-18 rounded-none first:rounded-l-md last:rounded-r-md" key={range} />

@@ -29,6 +29,7 @@ import {
   SELECT_COLUMN_ID,
   defaultPinning,
   defaultVisibility,
+  narrowGridVisibility,
   withFixedColumnsPinned,
 } from "~/src/integrations/tanstack-table/table.columns"
 import {
@@ -90,6 +91,7 @@ export interface DataGridProps<TData extends DataGridRow> {
   readonly empty?: string
   readonly emptyDescription?: string
   readonly id: string
+  readonly isCompact?: boolean
   readonly label: string
   readonly onReorder?: (move: DataGridMove<TData>) => Promise<unknown>
   readonly query?: DataGridQuery<TData>
@@ -513,6 +515,7 @@ const useDataGrid = <TData extends DataGridRow>(
     selectable = false,
   }: DataGridProps<TData>,
   announce: (message: string) => void,
+  width: number,
 ) => {
   const queryClient = useQueryClient()
   const hasActions = rowActions !== undefined
@@ -550,7 +553,12 @@ const useDataGrid = <TData extends DataGridRow>(
     onRowSelectionChange: grid.onRowSelectionChange,
     onSortingChange: grid.onSortingChange,
     ...(isServer && { rowCount: page.total ?? 0 }),
-    state: { ...layout.state, ...grid.state, pagination: grid.pagination },
+    state: {
+      ...layout.state,
+      ...grid.state,
+      columnVisibility: { ...layout.state.columnVisibility, ...narrowGridVisibility(columns, width) },
+      pagination: grid.pagination,
+    },
   })
   const drag = useRowDrag({ announce, isEnabled: isStoredOrder, isServer, onReorder, order, table })
 
@@ -572,26 +580,29 @@ const useDataGrid = <TData extends DataGridRow>(
 export type DataGridTableInstance<TData extends DataGridRow> = ReactTable<DataGridFeatures, TData>
 
 export const DataGrid = <TData extends DataGridRow>(props: DataGridProps<TData>): JSX.Element => {
-  const { bulkActions, empty, emptyDescription, id, label, search } = props
+  const { bulkActions, empty, emptyDescription, id, isCompact = false, label, search } = props
   const [announcement, setAnnouncement] = useState("")
-  const { collectRows, drag, grid, layout, page, table } = useDataGrid(props, setAnnouncement)
+  const [width, setWidth] = useState(0)
+  const { collectRows, drag, grid, layout, page, table } = useDataGrid(props, setAnnouncement, width)
   const isFiltered = grid.state.globalFilter.length > 0 || grid.state.columnFilters.length > 0
 
   return (
     <div className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-card" data-slot="data-grid">
-      <DataGridToolbar
-        announce={setAnnouncement}
-        collectRows={collectRows}
-        density={layout.density}
-        id={id}
-        isChanged={layout.isChanged}
-        onDensityChange={layout.setDensity}
-        onReset={layout.reset}
-        onSearch={grid.onSearch}
-        search={grid.search}
-        searchLabel={search}
-        table={table}
-      />
+      {!isCompact && (
+        <DataGridToolbar
+          announce={setAnnouncement}
+          collectRows={collectRows}
+          density={layout.density}
+          id={id}
+          isChanged={layout.isChanged}
+          onDensityChange={layout.setDensity}
+          onReset={layout.reset}
+          onSearch={grid.onSearch}
+          search={grid.search}
+          searchLabel={search}
+          table={table}
+        />
+      )}
       <DataGridSelection bulkActions={bulkActions} id={id} table={table} />
       <DataGridTable
         announce={setAnnouncement}
@@ -604,9 +615,11 @@ export const DataGrid = <TData extends DataGridRow>(props: DataGridProps<TData>)
         isRefreshing={page.isRefreshing}
         label={label}
         onClear={grid.clear}
+        onWidth={setWidth}
         table={table}
+        width={width}
       />
-      <DataGridPagination isRefreshing={page.isRefreshing} table={table} />
+      {(!isCompact || table.getPageCount() > 1) && <DataGridPagination isRefreshing={page.isRefreshing} table={table} />}
       <div aria-live="polite" className="sr-only">
         {announcement}
       </div>

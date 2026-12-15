@@ -1,0 +1,9 @@
+{
+  "title": "Pedidos recientes",
+  "all": "Ver todos",
+  "none": {
+    "title": "Aún no hay pedidos",
+    "description": "Tus compras y sus facturas aparecen aquí.",
+    "action": "Ver precios"
+  }
+}

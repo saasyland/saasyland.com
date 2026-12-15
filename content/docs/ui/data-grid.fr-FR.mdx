@@ -35,6 +35,7 @@ metaDescription: "Le tableau de l’administration : recherche, filtres de colo
 | `bulkActions`      | Une fonction des lignes sélectionnées qui affiche d’autres boutons dans la barre de sélection                                                           |
 | `rowActions`       | Un composant qui reçoit chaque `row` et la termine par son menu ⋯, dans une colonne épinglée à droite                                                   |
 | `onReorder`        | Ajoute une poignée à chaque ligne ; reçoit la ligne déplacée et le nombre de places dont elle a bougé, comme décrit dans [Ordre des lignes](#row-order) |
+| `isCompact`        | Pour une liste courte, comme les machines d’un client : pas de barre d’outils, et une pagination seulement quand les lignes remplissent plus d’une page |
 
 ## Colonnes
 
@@ -57,13 +58,14 @@ columnHelper.accessor("status", {
 
 `meta` est ce que la grille lit d’une colonne :
 
-| Clé      | Effet                                                                                                                                                              |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `filter` | Le filtre de la colonne : son `kind` et, pour un choix, les `options` sous la forme `{ label, value }`                                                             |
-| `hidden` | Masquée jusqu’à ce que l’administrateur l’affiche depuis le menu Colonnes                                                                                          |
-| `pinned` | Épinglée côté `start` ou côté `end` jusqu’à ce que l’administrateur la détache                                                                                     |
-| `export` | Le texte que reçoit le CSV pour une ligne. Sans lui, le CSV reprend les chaînes et les nombres tels quels, les dates en instants ISO, et laisse vide tout le reste |
-| `align`  | `end` aligne l’en-tête et les cellules à droite avec des chiffres tabulaires, pour les montants et les nombres                                                     |
+| Clé            | Effet                                                                                                                                                                                                                             |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `filter`       | Le filtre de la colonne : son `kind` et, pour un choix, les `options` sous la forme `{ label, value }`                                                                                                                            |
+| `hidden`       | Masquée jusqu’à ce que l’administrateur l’affiche depuis le menu Colonnes                                                                                                                                                         |
+| `minGridWidth` | Masquée tant que la grille est plus étroite que ce nombre de pixels, comme sur un téléphone ; une cellule peut alors afficher sa valeur sous une autre, comme la liste des machines affiche le système et la date sous la machine |
+| `pinned`       | Épinglée côté `start` ou côté `end` jusqu’à ce que l’administrateur la détache                                                                                                                                                    |
+| `export`       | Le texte que reçoit le CSV pour une ligne. Sans lui, le CSV reprend les chaînes et les nombres tels quels, les dates en instants ISO, et laisse vide tout le reste                                                                |
+| `align`        | `end` aligne l’en-tête et les cellules à droite avec des chiffres tabulaires, pour les montants et les nombres                                                                                                                    |
 
 `size` est la largeur de départ de la colonne en pixels. Une colonne est triable sauf si elle définit `enableSorting: false` ; en mode serveur, seules les colonnes selon lesquelles le schéma Zod du module peut trier devraient être triables.
 

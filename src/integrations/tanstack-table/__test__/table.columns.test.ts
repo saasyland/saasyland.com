@@ -11,6 +11,7 @@ import {
   defaultVisibility,
   isDataColumn,
   moveColumn,
+  narrowGridVisibility,
   withFixedColumnsPinned,
 } from "~/src/integrations/tanstack-table/table.columns"
 import { DATA_GRID_PIN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
@@ -39,6 +40,17 @@ describe("data grid columns", () => {
   it("hides and pins the columns their meta asks for", () => {
     expect(defaultVisibility(COLUMNS)).toStrictEqual({ address_city: false })
     expect(defaultPinning(COLUMNS)).toStrictEqual({ end: ["identifier"], start: ["name"] })
+  })
+
+  it("hides a column on a grid narrower than its minimum width, once the grid has been measured", () => {
+    const columns = helper.columns([
+      helper.accessor("name", { header: "Name" }),
+      helper.accessor("id", { header: "ID", meta: { minGridWidth: 600 } }),
+    ])
+
+    expect(narrowGridVisibility(columns, 0)).toStrictEqual({})
+    expect(narrowGridVisibility(columns, 599)).toStrictEqual({ id: false })
+    expect(narrowGridVisibility(columns, 600)).toStrictEqual({})
   })
 
   it("keeps the selection and handle columns first and the actions column last among the pinned columns, and only when the grid has them", () => {

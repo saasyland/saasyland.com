@@ -4,12 +4,21 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { useTranslations } from "use-intl/react"
 
 import type { LicenseTier } from "~/src/modules/license/license.constants"
+import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
 import { licenseActivationsQuery } from "~/src/modules/license/use-cases/get-current-license-activations"
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
+import { Progress, ProgressLabel, ProgressValue } from "~/src/presentation/components/shadcn/progress"
 
+import {
+  type Activation,
+  LICENSE_MACHINES_GRID_ID,
+  useActivationColumns,
+} from "~/src/presentation/components/custom/app/activation-columns"
 import { DeactivateActivationButton } from "~/src/presentation/components/custom/app/deactivate-activation-button"
 import { LicenseActivationsPending } from "~/src/presentation/components/custom/app/license-pending"
+import { hasIssuedKey } from "~/src/presentation/components/custom/app/license-summary"
+import { DataGrid } from "~/src/presentation/components/custom/data-grid"
 
 interface LicenseActivationsProps {
   readonly polarLicenseKeyId: string
@@ -27,43 +36,69 @@ const ActivationsUnavailable = ({ limit }: Readonly<{ limit: number }>): JSX.Ele
   )
 }
 
+const MachinesUsed = ({ limit, used }: { readonly limit: number | null; readonly used: number }): JSX.Element => {
+  const t = useTranslations("pages.license.activations")
+
+  if (limit === null) {
+    return <p className="text-body-sm text-muted-foreground">{t("unlimited", { used })}</p>
+  }
+
+  return (
+    <Progress className="max-w-md gap-2 **:data-[slot=progress-indicator]:bg-ring" maxValue={limit} value={used}>
+      <ProgressLabel className="text-body-sm font-normal text-muted-foreground">{t("slots")}</ProgressLabel>
+      <ProgressValue className="text-body-sm text-foreground">{() => t("count", { limit, used })}</ProgressValue>
+    </Progress>
+  )
+}
+
+const FreeSlot = ({ row }: { readonly row: Activation }): JSX.Element | undefined => {
+  const { license } = useSuspenseQuery(currentLicenseQuery).data
+
+  if (!hasIssuedKey(license)) {
+    return
+  }
+
+  return (
+    <div className="flex justify-end">
+      <DeactivateActivationButton
+        activationId={row.id}
+        machine={row.label}
+        polarLicenseKeyId={license.polarLicenseKeyId}
+        tier={license.tier}
+      />
+    </div>
+  )
+}
+
 const ActivationsCard = (issued: LicenseActivationsProps): JSX.Element => {
-  const t = useTranslations()
+  const t = useTranslations("pages.license.activations")
+  const columns = useActivationColumns()
 
   const machines = useSuspenseQuery(licenseActivationsQuery(issued)).data
-  const { activations, limitActivations } = machines
-  const isListed = !("unavailable" in machines)
 
   return (
     <Card>
       <CardHeader>
         <CardTitle>
-          <h2>{t("pages.license.activations.title")}</h2>
+          <h2>{t("title")}</h2>
         </CardTitle>
-        <CardDescription>{t("pages.license.activations.description")}</CardDescription>
+        <CardDescription>{t("description")}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         {"unavailable" in machines && <ActivationsUnavailable limit={machines.limitActivations} />}
-        {isListed && (
-          <p className="text-spec text-muted-foreground">
-            {limitActivations === null && t("pages.license.activations.unlimited", { used: activations.length })}
-            {limitActivations !== null && t("pages.license.activations.count", { limit: limitActivations, used: activations.length })}
-          </p>
+        {!("unavailable" in machines) && <MachinesUsed limit={machines.limitActivations} used={machines.activations.length} />}
+        {!("unavailable" in machines) && (
+          <DataGrid
+            columns={columns}
+            data={machines.activations}
+            empty={t("none")}
+            emptyDescription={t("noneDescription")}
+            id={LICENSE_MACHINES_GRID_ID}
+            isCompact
+            label={t("title")}
+            rowActions={FreeSlot}
+          />
         )}
-        {isListed && activations.length === 0 && <p className="text-sm text-muted-foreground">{t("pages.license.activations.none")}</p>}
-        <ul className="flex flex-col divide-y divide-border empty:hidden">
-          {activations.map((activation) => (
-            <li className="flex flex-wrap items-center justify-between gap-4 py-3 first:pt-0 last:pb-0" key={activation.id}>
-              <span className="flex min-w-0 flex-col gap-0.5">
-                <span className="text-sm font-medium wrap-anywhere text-foreground">{activation.label}</span>
-                <span className="text-spec text-muted-foreground">
-                  {t("pages.license.activations.activated", { date: t("auth.dates.dateTime", { value: new Date(activation.created_at) }) })}
-                </span>
-              </span>
-              <DeactivateActivationButton activationId={activation.id} machine={activation.label} {...issued} />
-            </li>
-          ))}
-        </ul>
       </CardContent>
     </Card>
   )

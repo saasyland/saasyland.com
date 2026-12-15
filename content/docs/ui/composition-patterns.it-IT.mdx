@@ -9,29 +9,30 @@ metaDescription: "Le regole per comporre rotte, pagine e componenti in questo co
 Un file di rotta definisce il suo componente `<Name>Page` o `<Name>Layout`, `NAMESPACE` o `NAMESPACES`, il loader e `head`. La pagina si limita a posizionare i widget; i widget si trovano in `src/presentation/components/custom/<feature>/`. Un layout ha questo aspetto (`src/routes/app.tsx`):
 
 ```tsx title="src/routes/app.tsx"
-const AppLayout = (): JSX.Element => (
-  <SidebarProvider className="h-svh overflow-hidden">
-    <AppSidebar />
-    <SidebarInset className="relative min-h-0 min-w-0 overflow-hidden">
-      <Background className="z-[-1]" glow={false} />
-      <ImpersonationBanner />
-      <AppHeader />
-      <div
-        className="custom-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pt-5 pb-6 md:px-6 md:pt-7 md:pb-8"
-        data-page-scroller
-      >
-        <div className="mx-auto w-full max-w-5xl">
-          <EmailVerificationBanner />
-          <Outlet />
+const AppLayout = (): JSX.Element => {
+  useWorkspacePreload(ROUTES.APP.INDEX)
+
+  return (
+    <SidebarProvider className="h-svh overflow-hidden">
+      <AppSidebar />
+      <SidebarInset className="relative min-h-0 min-w-0 overflow-hidden">
+        <Background className="z-[-1]" glow={false} />
+        <ImpersonationBanner />
+        <AppHeader />
+        <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller>
+          <div className={WORKSPACE_CONTENT_CLASS}>
+            <EmailVerificationBanner />
+            <Outlet />
+          </div>
+          <WithdrawalLink className="mt-auto w-full max-w-7xl pt-10" />
         </div>
-        <WithdrawalLink className="mx-auto mt-auto w-full max-w-5xl pt-10" />
-      </div>
-    </SidebarInset>
-  </SidebarProvider>
-)
+      </SidebarInset>
+    </SidebarProvider>
+  )
+}
 ```
 
-L’area dei contenuti scorre al posto della finestra, quindi porta `data-page-scroller`; vedi [Barre di scorrimento](/docs/ui/theme#scrollbars).
+L’area dei contenuti scorre al posto della finestra, quindi porta `data-page-scroller`; vedi [Barre di scorrimento](/docs/ui/theme#scrollbars). Le sue classi vengono da `src/data/workspace.ts`, che leggono anche il layout di amministrazione e gli scheletri di entrambi i layout, così le due aree condividono un’unica cornice.
 
 Una funzione server usata da una sola rotta può essere definita in quel file di rotta con `createServerFn`.
 

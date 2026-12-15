@@ -1,0 +1,14 @@
+{
+  "title": "Kontynuuj naukę",
+  "all": "Wszystkie kursy",
+  "next": "Następna lekcja: {lesson}",
+  "finished": "Ukończono wszystkie lekcje, które możesz otworzyć.",
+  "progress": "Ukończono {completed, number} z {total, number} lekcji · otwarto {opened}",
+  "resume": "Wznów",
+  "review": "Przejrzyj kurs",
+  "none": {
+    "title": "Nie zaczęto jeszcze żadnego kursu",
+    "description": "Otwórz lekcję, a Twoje postępy pojawią się tutaj.",
+    "action": "Przeglądaj kursy"
+  }
+}

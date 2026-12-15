@@ -56,6 +56,12 @@ const summaryRequest = vi.hoisted(() => vi.fn<() => Promise<{ readonly orders: n
 const SUMMARY_QUERY_KEY = vi.hoisted(() => ["summary"] as const)
 const SUMMARY_SECTION = vi.hoisted(() => "Account summary")
 const COURSES_BADGE = vi.hoisted(() => "3/24")
+const LICENSE_SECTION = vi.hoisted(() => "Licence summary")
+const QUICK_START_SECTION = vi.hoisted(() => "Quick start")
+const SUPPORT_SECTION = vi.hoisted(() => "Support")
+const COURSES_SECTION = vi.hoisted(() => "Continue learning")
+const ORDERS_SECTION = vi.hoisted(() => "Recent orders")
+const loadSectionMock = vi.hoisted(() => vi.fn())
 const confirmDeletionMock = vi.hoisted(() => vi.fn<NonNullable<typeof confirmAccountDeletionMutation.mutationFn>>())
 const signOutMock = vi.hoisted(() => vi.fn<NonNullable<typeof signOutUserMutation.mutationFn>>())
 const SIGN_OUT_SUCCESS = { redirect: undefined, success: true, url: undefined } satisfies SignOutResult
@@ -74,6 +80,19 @@ vi.mock("~/src/presentation/components/custom/app/license-overview", () => ({
   LicenseOverview: () => <section aria-label={SUMMARY_SECTION} />,
   loadLicenseOverview: ({ queryClient }: { readonly queryClient: QueryClient }) =>
     queryClient.query({ queryFn: summaryRequest, queryKey: SUMMARY_QUERY_KEY, staleTime: "static" }),
+}))
+vi.mock("~/src/presentation/components/custom/app/license-summary", () => ({
+  LicenseSummary: () => <section aria-label={LICENSE_SECTION} />,
+}))
+vi.mock("~/src/presentation/components/custom/app/quick-start", () => ({ QuickStart: () => <section aria-label={QUICK_START_SECTION} /> }))
+vi.mock("~/src/presentation/components/custom/app/support-perks", () => ({ SupportPerks: () => <section aria-label={SUPPORT_SECTION} /> }))
+vi.mock("~/src/presentation/components/custom/courses/continue-learning", () => ({
+  ContinueLearning: () => <section aria-label={COURSES_SECTION} />,
+  loadContinueLearning: loadSectionMock,
+}))
+vi.mock("~/src/presentation/components/custom/billing/recent-orders", () => ({
+  RecentOrders: () => <section aria-label={ORDERS_SECTION} />,
+  loadRecentOrders: loadSectionMock,
 }))
 vi.mock(import("~/src/modules/user/use-cases/confirm-account-deletion"), () => ({
   confirmAccountDeletionMutation: { mutationFn: confirmDeletionMock, mutationKey: USER_MUTATION_KEYS.CONFIRM_ACCOUNT_DELETION },
@@ -127,6 +146,7 @@ const renderApp = async (path: string, locale: SupportedLocale = "en-US") => {
 beforeEach(() => {
   sessionRequest.mockReset().mockResolvedValue(createAuthSessionFixture())
   summaryRequest.mockReset().mockResolvedValue(SUMMARY)
+  loadSectionMock.mockReset()
   vi.spyOn(getActiveSessionsQuery, "queryFn").mockResolvedValue([])
   vi.spyOn(listAccountsQuery, "queryFn").mockResolvedValue([])
   vi.spyOn(getNewsletterSubscriptionQuery, "queryFn").mockResolvedValue({ isSubscribed: false })
@@ -180,6 +200,10 @@ describe("customer workspace routes", () => {
     ).toHaveAttribute("href", `mailto:${CONTACT_EMAIL}`)
     expect(screen.getByRole("link", { name: authLayoutMessages.website })).toHaveAttribute("href", ROUTES.HOME)
     expect(screen.getByRole("region", { name: SUMMARY_SECTION })).toBeVisible()
+    for (const section of [LICENSE_SECTION, COURSES_SECTION, QUICK_START_SECTION, ORDERS_SECTION, SUPPORT_SECTION]) {
+      expect(screen.getByRole("region", { name: section })).toBeInTheDocument()
+    }
+    expect(loadSectionMock).toHaveBeenCalledTimes(2)
     expect(queryClient.getQueryData(messagesQueryOptions({ locale: "en-US", namespace: "pages.app.sidebar" }).queryKey)).toBeDefined()
     expect(summaryRequest).toHaveBeenCalledOnce()
     expect(router.state.matches.at(-1)?.meta).toEqual(expect.arrayContaining([expect.objectContaining({ name: "description" })]))

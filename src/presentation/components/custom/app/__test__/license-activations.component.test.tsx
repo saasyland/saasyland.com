@@ -1,3 +1,5 @@
+import { PLATFORM } from "@saasyland/stack/api"
+import { QueryClient } from "@tanstack/react-query"
 import { act, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
@@ -6,12 +8,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
+import { reportElementSize } from "~/src/platform/testing/lib/resize-observer"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
+import { licenseRow } from "~/src/modules/license/__test__/fixtures/license-row"
 import { LICENSE_MUTATION_KEYS, LICENSE_TIER } from "~/src/modules/license/license.constants"
 import type { deactivateLicenseMutation } from "~/src/modules/license/use-cases/deactivate-license"
+import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
 import type { getCurrentLicenseActivations } from "~/src/modules/license/use-cases/get-current-license-activations"
 
 import { LicenseActivations } from "~/src/presentation/components/custom/app/license-activations"
@@ -36,6 +41,10 @@ const LIMIT = 3
 const LAPTOP = "Development laptop"
 const WORKSTATION = "Workstation"
 
+const NARROW_GRID_WIDTH = 320
+
+const GRID_HEIGHT = 480
+
 const machine = (id: string, label: string) => ({
   created_at: "2026-09-08T10:00:00.000Z",
   id,
@@ -46,16 +55,21 @@ const machine = (id: string, label: string) => ({
 })
 
 const renderActivations = () => {
+  const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false }, queries: { retry: false } } })
+  queryClient.setQueryData(currentLicenseQuery.queryKey, {
+    license: licenseRow({ polarLicenseKeyId: POLAR_LICENSE_KEY_ID, tier: LICENSE_TIER.CORE }),
+  })
   const view = renderWithRouter(
     <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")} timeZone={I18N.DEFAULT_TIMEZONE}>
       <LicenseActivations polarLicenseKeyId={POLAR_LICENSE_KEY_ID} tier={LICENSE_TIER.CORE} />
     </IntlProvider>,
+    { queryClient },
   )
   return { ...view, user: userEvent.setup({ delay: null }) }
 }
 
 const freeSlotOf = (label: string): HTMLElement => {
-  const [row, ...others] = screen.getAllByRole("listitem").filter((item) => within(item).queryByText(label) !== null)
+  const [row, ...others] = screen.getAllByRole("row").filter((item) => within(item).queryByText(label) !== null)
   expect(others).toStrictEqual([])
   if (row === undefined) {
     throw new Error(`No machine row shows ${label}`)
@@ -77,11 +91,47 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
+describe("the machines on a narrow screen", () => {
+  it("stacks each machine's system and activation date under its name instead of in columns of their own", async () => {
+    reportElementSize({ height: GRID_HEIGHT, width: NARROW_GRID_WIDTH })
+    renderActivations()
+
+    const name = await screen.findByText(LAPTOP)
+    expect(screen.queryByRole("columnheader", { name: copy.columns.platform })).toBeNull()
+    expect(screen.queryByRole("columnheader", { name: copy.columns.activated })).toBeNull()
+    const cell = name.closest<HTMLElement>("td") ?? document.body
+    expect(within(cell).getByText(copy.unknownPlatform)).toBeVisible()
+    expect(within(cell).getByText(/2026/u)).toBeVisible()
+  })
+
+  it("names the system a machine reported", async () => {
+    activationsMock.mockResolvedValue({
+      activations: [{ ...machine("activation-1", LAPTOP), meta: { platform: PLATFORM.LINUX } }],
+      limitActivations: LIMIT,
+    })
+    renderActivations()
+
+    expect(await screen.findByText(copy.platforms.linux)).toBeVisible()
+  })
+})
+
+describe("a licence whose key is gone while its machines show", () => {
+  it("offers no slot to free", async () => {
+    const { queryClient } = renderActivations()
+    queryClient.setQueryData(currentLicenseQuery.queryKey, {
+      license: licenseRow({ polarLicenseKeyId: JSON_NULL, tier: LICENSE_TIER.CORE }),
+    })
+
+    expect(await screen.findByText(LAPTOP)).toBeVisible()
+    expect(screen.queryByRole("button", { name: copy.deactivateLabel.replace("{machine}", LAPTOP) })).toBeNull()
+  })
+})
+
 describe("freeing a machine's slot", () => {
   it("drops the freed machine and lowers the count at once, although Polar's read replica still lists it", async () => {
     const { user } = renderActivations()
 
-    expect(await screen.findByText(`2 of ${String(LIMIT)} in use`)).toBeVisible()
+    expect(await screen.findByText(`2 of ${String(LIMIT)}`)).toBeVisible()
     await user.click(freeSlotOf(LAPTOP))
     expect(screen.getByRole("alertdialog")).toHaveTextContent(copy.confirm.description.replace("{machine}", LAPTOP))
     await user.click(confirmIn(copy.confirm.action))
@@ -89,7 +139,7 @@ describe("freeing a machine's slot", () => {
     await waitFor(() => {
       expect(screen.queryByText(LAPTOP)).toBeNull()
     })
-    expect(screen.getByText(`1 of ${String(LIMIT)} in use`)).toBeVisible()
+    expect(screen.getByText(`1 of ${String(LIMIT)}`)).toBeVisible()
     expect(screen.getByText(WORKSTATION)).toBeVisible()
     expect(deactivateMock).toHaveBeenCalledExactlyOnceWith({ activationId: "activation-1" }, expect.anything())
     expect(activationsMock).toHaveBeenCalledOnce()
@@ -111,7 +161,7 @@ describe("freeing a machine's slot", () => {
     await waitFor(() => {
       expect(screen.queryByText(WORKSTATION)).toBeNull()
     })
-    expect(screen.getByText(`0 of ${String(LIMIT)} in use`)).toBeVisible()
+    expect(screen.getByText(`0 of ${String(LIMIT)}`)).toBeVisible()
     expect(screen.getByText(copy.none)).toBeVisible()
     expect(screen.queryByText(LAPTOP)).toBeNull()
     expect(activationsMock).toHaveBeenCalledOnce()
@@ -141,7 +191,6 @@ describe("freeing a machine's slot", () => {
     expect(await screen.findByText("1 in use")).toBeVisible()
     await user.click(freeSlotOf(WORKSTATION))
     await user.click(confirmIn(copy.confirm.action))
-    expect(freeSlotOf(WORKSTATION)).toHaveTextContent(copy.deactivating)
     expect(freeSlotOf(WORKSTATION)).toBeDisabled()
     await act(async () => {
       request.reject(new Error("Deactivation unavailable"))

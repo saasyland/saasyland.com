@@ -178,6 +178,17 @@ describe("data grid", () => {
 })
 
 describe("data grid paging, density and export", () => {
+  it("leaves a compact list without its toolbar, and without paging while one page holds every row", () => {
+    const { unmount } = renderGrid({ data: MANY_PEOPLE.slice(0, 3), isCompact: true })
+
+    expect(screen.queryByRole("button", { name: toolbar.export })).not.toBeInTheDocument()
+    expect(screen.queryByText("Page 1 of 1")).not.toBeInTheDocument()
+    unmount()
+    renderGrid({ data: MANY_PEOPLE, isCompact: true })
+
+    expect(screen.getByText("Page 1 of 3")).toBeVisible()
+  })
+
   it("pages through the rows", async () => {
     const user = userEvent.setup()
     renderGrid({ data: MANY_PEOPLE })

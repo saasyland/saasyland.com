@@ -16,7 +16,7 @@ export const CommandLine = ({ copyLabel, isCommand, onCopy, value }: CommandLine
 
   return (
     <div className="flex min-w-0 items-center justify-between gap-3 rounded-md border border-border bg-muted/40 py-1.5 pr-1.5 pl-3">
-      <code className="min-w-0 overflow-x-auto font-mono text-sm whitespace-nowrap text-foreground select-all">
+      <code className="min-w-0 font-mono text-sm wrap-break-word text-foreground select-all">
         {isCommand && (
           <span aria-hidden className="mr-2 text-muted-foreground/60 select-none">
             $

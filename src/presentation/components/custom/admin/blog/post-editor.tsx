@@ -38,10 +38,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "~/src/presentation/com
 import { FieldGroup, FieldLabel } from "~/src/presentation/components/shadcn/field"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
-import { AdminPageHeader } from "~/src/presentation/components/custom/admin/admin-page-header"
 import { PostCheckboxField, PostTagsField, PostTextField } from "~/src/presentation/components/custom/admin/blog/post-fields"
 import { PostPublishStatus } from "~/src/presentation/components/custom/admin/blog/post-publish-status"
 import { FormLanguages, TranslationsSheet } from "~/src/presentation/components/custom/admin/form-languages"
+import { PageHeader } from "~/src/presentation/components/custom/page-header"
 
 import { ROUTES } from "~/src/routes"
 
@@ -439,7 +439,7 @@ export const PostEditor = ({ data, slug, today }: PostEditorProps): JSX.Element 
         void submitForm(event, form, languages.showFirstInvalid)
       }}
     >
-      <AdminPageHeader
+      <PageHeader
         actions={
           <>
             <Button className="h-9" isPending={isSaving} size="sm" type="submit" variant="outline">

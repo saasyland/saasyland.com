@@ -11,7 +11,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { controlTimers, passTime } from "~/src/platform/testing/lib/clock"
 import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
-import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { AriaProvider } from "~/src/providers/aria-provider"
 
@@ -26,7 +25,6 @@ import { catalogueQuery, type getCatalogue } from "~/src/modules/course/use-case
 import { licenseRow } from "~/src/modules/license/__test__/fixtures/license-row"
 import {
   LICENSE_ACTIVATION_LIMITS,
-  LICENSE_KEY_WAIT_MS,
   LICENSE_MUTATION_KEYS,
   LICENSE_POLL_MS,
   LICENSE_QUERY_KEYS,
@@ -45,7 +43,7 @@ import { Route as AppRoute } from "~/src/routes/app"
 import { Route as OverviewRoute } from "~/src/routes/app.index"
 import { Route as LicenseRoute } from "~/src/routes/app.license"
 
-import { CLI_KEY_LINES, SCAFFOLD_DIR } from "~/src/data/cli"
+import { CLI_KEY_LINES, CLI_SETUP_LINES } from "~/src/data/cli"
 import { LICENSE_OFFER_ID } from "~/src/data/license"
 import { FEATURE_STATUS } from "~/src/data/navigation.constants"
 import { REFUND_TERMS } from "~/src/data/refunds"
@@ -53,15 +51,11 @@ import { REFUND_TERMS } from "~/src/data/refunds"
 import type { openCheckoutOverlay } from "~/src/lib/checkout-overlay"
 import { TIER_FEATURE_VALUES, tierFeatureStatuses } from "~/src/lib/tier-features"
 
-import { LicenseCard } from "~/src/presentation/components/custom/app/license-card"
-import { LicenseStatusCard } from "~/src/presentation/components/custom/app/license-status-card"
-
 import authSessionMessages from "~/messages/en-US/auth.session.json"
 import checkoutButtonMessages from "~/messages/en-US/components.custom.checkout-button.json"
 import bannerMessages from "~/messages/en-US/components.custom.email-verification-banner.json"
 import pricingMessages from "~/messages/en-US/components.custom.pricing.json"
 import navigationLicenseMessages from "~/messages/en-US/navigation.license.json"
-import pagesAppContentMessages from "~/messages/en-US/pages.app.content.json"
 import pagesAppSidebarMessages from "~/messages/en-US/pages.app.sidebar.json"
 import pagesLicenseMessages from "~/messages/en-US/pages.license.json"
 import plCheckoutButtonMessages from "~/messages/pl-PL/components.custom.checkout-button.json"
@@ -77,7 +71,7 @@ const LICENSE_KEY = "private-purchased-license-key"
 const CHECKOUT_ID = "4b1f1a63-6d4e-4c3f-9d8e-2f6a0b7c9d10"
 const CHECKOUT_URL = "#checkout"
 const STARTED_CHECKOUT = { checkoutId: CHECKOUT_ID, url: CHECKOUT_URL }
-const { activation, buy, chosen, copy, statusCard } = pagesLicenseMessages
+const { activation, buy, chosen, copy, statusCard, summary } = pagesLicenseMessages
 const SECTION_NAME = vi.hoisted(() => "Courses a licence unlocks")
 
 const sessionRequest = vi.hoisted(() => vi.fn())
@@ -120,6 +114,21 @@ vi.mock(import("~/src/modules/withdrawal/use-cases/get-withdrawal-contract"), as
 vi.mock(import("~/src/modules/license/use-cases/get-current-license-activations"), async (importOriginal) => {
   const actual = await importOriginal()
   return { ...actual, licenseActivationsQuery: (input) => ({ ...actual.licenseActivationsQuery(input), queryFn: activationsMock }) }
+})
+vi.mock(import("~/src/modules/course/use-cases/get-current-courses"), async (importOriginal) => {
+  const actual = await importOriginal()
+  return {
+    ...actual,
+    currentCoursesQuery: (input) => ({ ...actual.currentCoursesQuery(input), queryFn: () => Promise.resolve({ courses: [] }) }),
+  }
+})
+vi.mock(import("~/src/modules/order/use-cases/get-current-orders"), async (importOriginal) => {
+  const actual = await importOriginal()
+  return {
+    ...actual,
+    currentOrdersQuery: { ...actual.currentOrdersQuery, queryFn: () => Promise.resolve({ orders: [] }) },
+    recentOrdersQuery: { ...actual.recentOrdersQuery, queryFn: () => Promise.resolve({ orders: [] }) },
+  }
 })
 vi.mock(import("~/src/modules/course/use-cases/get-catalogue"), async (importOriginal) => {
   const actual = await importOriginal()
@@ -246,8 +255,8 @@ const withFeatureValues = (message: string): string =>
   )
 
 describe("buying a license", () => {
-  it.each([ROUTES.APP.INDEX, ROUTES.APP.LICENSE])("offers every tier with its price and features on %s", async (path) => {
-    await renderApp(path)
+  it("offers every tier with its price and features on the licence page", async () => {
+    await renderApp(ROUTES.APP.LICENSE)
 
     const region = await offer()
     const items = within(region)
@@ -268,16 +277,26 @@ describe("buying a license", () => {
     expect(screen.queryByRole("region", { name: chosen.title.replace("{tier}", pricingMessages.tiers.complete.name) })).toBeNull()
   })
 
-  it.each([ROUTES.APP.INDEX, ROUTES.APP.LICENSE])(
-    "ends the offer on %s with the courses a licence unlocks and loads the catalogue",
-    async (path) => {
-      const { queryClient } = await renderApp(path)
+  it("ends the offer with the courses a licence unlocks and loads the catalogue", async () => {
+    const { queryClient } = await renderApp(ROUTES.APP.LICENSE)
 
-      expect(within(await offer()).getByRole("region", { name: SECTION_NAME })).toBeInTheDocument()
-      expect(catalogueMock).toHaveBeenCalledTimes(1)
-      expect(queryClient.getQueryData(catalogueQuery({ locale: I18N.DEFAULT_LOCALE }).queryKey)).toBeDefined()
-    },
-  )
+    expect(within(await offer()).getByRole("region", { name: SECTION_NAME })).toBeInTheDocument()
+    expect(catalogueMock).toHaveBeenCalledTimes(1)
+    expect(queryClient.getQueryData(catalogueQuery({ locale: I18N.DEFAULT_LOCALE }).queryKey)).toBeDefined()
+  })
+
+  it("leaves the tiers off the overview and points an account without a licence to the pricing", async () => {
+    await renderApp(ROUTES.APP.INDEX)
+
+    const heading = await screen.findByRole("heading", { level: 2, name: summary.none.title })
+    const banner = heading.closest<HTMLElement>("[data-slot=card]")
+    expect(within(banner ?? document.body).getByRole("link", { name: summary.none.action })).toHaveAttribute(
+      "href",
+      `${ROUTES.HOME}#pricing`,
+    )
+    expect(screen.queryByRole("region", { name: buy.title })).toBeNull()
+    expect(catalogueMock).not.toHaveBeenCalled()
+  })
 
   it("says next to the buttons that Polar asks for the consent, when the refund ends and which terms apply", async () => {
     await renderApp(ROUTES.APP.LICENSE)
@@ -339,7 +358,7 @@ describe("buying a license", () => {
 
   it("refreshes the license before it opens Polar's checkout over the page", async () => {
     checkoutMock.mockResolvedValue(STARTED_CHECKOUT)
-    const { queryClient, router, user } = await renderApp(ROUTES.APP.INDEX)
+    const { queryClient, router, user } = await renderApp(ROUTES.APP.LICENSE)
     await offer()
     const invalidate = vi.spyOn(queryClient, "invalidateQueries")
 
@@ -353,15 +372,15 @@ describe("buying a license", () => {
     expect(invalidate).toHaveBeenCalledWith({ queryKey: LICENSE_QUERY_KEYS.ALL })
     expect(invalidate.mock.invocationCallOrder[0]).toBeLessThan(overlayMock.mock.invocationCallOrder[0] ?? 0)
     expect(checkoutMock).toHaveBeenCalledExactlyOnceWith(
-      { locale: "en-US", returnPath: ROUTES.APP.INDEX, tier: LICENSE_TIER.CORE },
+      { locale: "en-US", returnPath: ROUTES.APP.LICENSE, tier: LICENSE_TIER.CORE },
       expect.anything(),
     )
-    expect(router.state.location.href).toBe(ROUTES.APP.INDEX)
+    expect(router.state.location.href).toBe(ROUTES.APP.LICENSE)
   })
 
   it("explains a refused checkout and switches a stale page to the license it already owns", async () => {
     checkoutMock.mockResolvedValue({ alreadyActive: true })
-    const { user } = await renderApp(ROUTES.APP.INDEX)
+    const { user } = await renderApp(ROUTES.APP.LICENSE)
     await offer()
     currentLicenseMock.mockResolvedValue({ license: ownedLicense })
 
@@ -370,7 +389,7 @@ describe("buying a license", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(buy.alreadyActive.replace("{email}", CONTACT_EMAIL))
     })
-    expect(await screen.findByRole("heading", { name: statusCard.title })).toBeVisible()
+    expect(await screen.findByRole("heading", { name: pagesLicenseMessages.issued })).toBeVisible()
     expect(screen.queryByRole("dialog")).toBeNull()
     expect(screen.queryByRole("region", { name: buy.title })).toBeNull()
   })
@@ -410,14 +429,14 @@ describe("a tier chosen on the pricing page", () => {
   })
 
   it("ignores a tier the app does not sell", async () => {
-    await renderApp(`${ROUTES.APP.INDEX}?tier=enterprise`)
+    await renderApp(`${ROUTES.APP.LICENSE}?tier=enterprise`)
 
     await offer()
     expect(screen.queryByRole("button", { name: chosen.continue })).toBeNull()
   })
 
-  it.each([ROUTES.APP.INDEX, ROUTES.APP.LICENSE])("folds the comparison of every tier away on %s, to open on request", async (path) => {
-    const { user } = await renderApp(`${path}?tier=${LICENSE_TIER.COMPLETE}`)
+  it("folds the comparison of every tier away on the licence page, to open on request", async () => {
+    const { user } = await renderApp(`${ROUTES.APP.LICENSE}?tier=${LICENSE_TIER.COMPLETE}`)
 
     const region = await offer()
     const compare = within(region).getByRole("button", { name: buy.compare })
@@ -434,7 +453,7 @@ describe("a tier chosen on the pricing page", () => {
     currentLicenseMock.mockResolvedValue({ license: ownedLicense })
     await renderApp(`${ROUTES.APP.INDEX}?tier=${LICENSE_TIER.COMPLETE}`)
 
-    expect(await screen.findByRole("heading", { name: statusCard.title })).toBeVisible()
+    expect(await screen.findByRole("heading", { name: summary.title })).toBeVisible()
     expect(screen.queryByRole("button", { name: chosen.continue })).toBeNull()
     expect(screen.queryByRole("region", { name: buy.title })).toBeNull()
   })
@@ -496,7 +515,7 @@ describe("upgrading a license", () => {
     currentLicenseMock.mockResolvedValue({ license: ownedLicense })
     await renderApp(`${ROUTES.APP.LICENSE}?tier=${LICENSE_TIER.COMPLETE}`)
 
-    expect(await screen.findByRole("heading", { name: pricingMessages.tiers.agency.name })).toBeVisible()
+    expect(await screen.findByText(pricingMessages.tiers.agency.name, { selector: "dd" })).toBeVisible()
     await waitFor(() => {
       expect(upgradePriceMock).toHaveBeenCalledOnce()
     })
@@ -519,7 +538,7 @@ describe("upgrading a license", () => {
     currentLicenseMock.mockResolvedValue({ license: ownedLicense })
     await renderApp(ROUTES.APP.LICENSE)
 
-    expect(await screen.findByRole("heading", { name: pricingMessages.tiers.agency.name })).toBeVisible()
+    expect(await screen.findByText(pricingMessages.tiers.agency.name, { selector: "dd" })).toBeVisible()
     expect(screen.queryByRole("link", { name: /^Upgrade to /u })).toBeNull()
   })
 })
@@ -541,7 +560,7 @@ describe("returning from checkout", () => {
     expect(await screen.findByRole("heading", { name: activation.active.title })).toBeVisible()
     expect(screen.getByText(activation.active.body.replace("{tier}", pricingMessages.tiers.agency.name))).toBeVisible()
     expect(screen.getByRole("region", { name: pagesLicenseMessages.setup.title })).toBeVisible()
-    expect(screen.getByRole("heading", { name: pricingMessages.tiers.agency.name })).toBeVisible()
+    expect(screen.getByText(pricingMessages.tiers.agency.name, { selector: "dd" })).toBeVisible()
     expect(screen.getByText(pagesLicenseMessages.pending)).toBeVisible()
   })
 
@@ -563,7 +582,7 @@ describe("returning from checkout", () => {
   })
 
   it("ignores a checkout reference that is not a Polar checkout id", async () => {
-    await renderApp(`${ROUTES.APP.INDEX}?checkoutId=not-a-checkout`)
+    await renderApp(`${ROUTES.APP.LICENSE}?checkoutId=not-a-checkout`)
 
     await offer()
     expect(screen.queryByRole("heading", { name: activation.activating.title })).toBeNull()
@@ -575,7 +594,7 @@ describe("owning a license", () => {
     { key: LICENSE_KEY, license: ownedLicense, status: statusCard.active },
     { key: JSON_NULL, license: { ...ownedLicense, key: JSON_NULL, polarLicenseKeyId: JSON_NULL }, status: statusCard.pending },
   ])(
-    "shows the purchased tier, its $status state and the first steps on the overview, without the offer",
+    "shows the purchased tier, its $status state and the next command on the overview, without the offer or the full steps",
     async ({ key, license, status }) => {
       currentLicenseMock.mockResolvedValue({ license })
       licenseKeyMock.mockResolvedValue({ key })
@@ -584,21 +603,22 @@ describe("owning a license", () => {
       expect(await screen.findByText(pricingMessages.tiers.agency.name)).toBeVisible()
       expect(screen.getByText(status)).toBeVisible()
       expect(screen.getByRole("link", { name: statusCard.action })).toHaveAttribute("href", ROUTES.APP.LICENSE)
-      expect(screen.getByRole("region", { name: pagesLicenseMessages.setup.title })).toBeVisible()
+      expect(screen.getByRole("heading", { level: 2, name: pagesLicenseMessages.quickStart.title })).toBeVisible()
+      expect(screen.queryByRole("region", { name: pagesLicenseMessages.setup.title })).toBeNull()
       expect(screen.queryByRole("region", { name: buy.title })).toBeNull()
-      expect(screen.getByRole("link", { name: pagesAppContentMessages.overview.docs.action })).toHaveAttribute("href", ROUTES.DOCS.CLI)
+      expect(screen.getByRole("link", { name: pagesLicenseMessages.quickStart.guide })).toHaveAttribute("href", ROUTES.DOCS.CLI)
     },
   )
 
   it.each([LICENSE_STATUS.REFUNDED, LICENSE_STATUS.REVOKED])(
-    "offers a new license next to a %s one, without the first steps",
+    "names a %s licence on the overview, without the next command",
     async (status) => {
       currentLicenseMock.mockResolvedValue({ license: { ...ownedLicense, key: JSON_NULL, status } })
       await renderApp(ROUTES.APP.INDEX)
 
       expect(await screen.findByText(statusCard[status])).toBeVisible()
-      expect(screen.queryByRole("region", { name: pagesLicenseMessages.setup.title })).toBeNull()
-      expect(await offer()).toBeVisible()
+      expect(screen.getByText(pagesLicenseMessages[status])).toBeVisible()
+      expect(screen.queryByRole("heading", { name: pagesLicenseMessages.quickStart.title })).toBeNull()
     },
   )
 
@@ -636,8 +656,11 @@ describe("owning a license", () => {
     })
     const { user } = await renderApp(ROUTES.APP.LICENSE)
 
-    expect(await screen.findByText(LICENSE_KEY)).toBeVisible()
-    expect(screen.getByText(pagesLicenseMessages.activations.activated.replace("{date}", "Sep 8, 2026, 10:00 AM UTC"))).toBeVisible()
+    expect(await screen.findByRole("button", { name: copy.key })).toBeVisible()
+    expect(screen.queryByText(LICENSE_KEY)).toBeNull()
+    await user.click(screen.getByRole("button", { name: pagesLicenseMessages.reveal }))
+    expect(screen.getByText(LICENSE_KEY)).toBeVisible()
+    expect(await screen.findByText("Sep 8, 2026, 10:00 AM UTC")).toBeVisible()
     expect(screen.getByRole("link", { name: pagesLicenseMessages.manage })).toHaveAttribute("href", ROUTES.APP.BILLING)
     expect(screen.getByRole("link", { name: CONTACT_EMAIL })).toHaveAttribute("href", `mailto:${CONTACT_EMAIL}`)
     expect(screen.queryByRole("region", { name: buy.title })).toBeNull()
@@ -650,29 +673,36 @@ describe("owning a license", () => {
     await waitFor(() => {
       expect(screen.queryByText("Development laptop")).toBeNull()
     })
-    expect(screen.getByText(pagesLicenseMessages.activations.none)).toBeVisible()
+    expect(await screen.findByText(pagesLicenseMessages.activations.none)).toBeVisible()
     expect(toast.success).toHaveBeenCalledWith(pagesLicenseMessages.activations.success)
   })
 })
 
 describe("the licence key, its commands and its machines", () => {
-  it("shows the key and the CLI commands that activate it, generate a project, show and free a machine, each to copy", async () => {
+  it("shows the key with the setup steps, and the commands that show and free a machine, each to copy", async () => {
     currentLicenseMock.mockResolvedValue({ license: ownedLicense })
     activationsMock.mockResolvedValue({ activations: [], limitActivations: 2 })
     await renderApp(ROUTES.APP.LICENSE)
 
     expect(await screen.findByText(matchedText(pagesLicenseMessages.usage))).toBeVisible()
     expect(screen.getByRole("button", { name: copy.key })).toBeEnabled()
-    const terms = screen.getAllByRole("term")
-    expect(terms).toHaveLength(CLI_KEY_LINES.length)
-    for (const [index, { command }] of CLI_KEY_LINES.entries()) {
-      expect(within(terms[index] ?? document.body).getByText(command)).toBeVisible()
-      expect(within(terms[index] ?? document.body).getByRole("button", { name: copy.command.replace("{command}", command) })).toBeEnabled()
+    const setup = screen.getByRole("region", { name: pagesLicenseMessages.setup.title })
+    for (const { command } of CLI_SETUP_LINES) {
+      expect(within(setup).getByRole("button", { name: copy.command.replace("{command}", command) })).toBeEnabled()
     }
-    const descriptions = screen.getAllByRole("definition").map((definition) => definition.textContent)
-    expect(descriptions).toContain(pagesLicenseMessages.commands.activate)
-    const t = createTranslator({ locale: "en-US", messages: pagesLicenseMessages })
-    expect(descriptions).toContain(t.markup("commands.init", { days: REFUND_TERMS.WITHDRAWAL_DAYS, dir: SCAFFOLD_DIR, refunds: plainText }))
+    const references = CLI_KEY_LINES.filter(({ id }) => !CLI_SETUP_LINES.some((line) => line.id === id))
+    const commands = within(
+      screen.getByRole("heading", { name: pagesLicenseMessages.commandsTitle }).closest<HTMLElement>("[data-slot=card]") ?? document.body,
+    )
+    const terms = commands.getAllByRole("term")
+    expect(terms).toHaveLength(references.length)
+    for (const [index, { command }] of references.entries()) {
+      expect(within(terms[index] ?? document.body).getByText(command)).toBeVisible()
+    }
+    expect(commands.getAllByRole("definition").map((definition) => definition.textContent)).toStrictEqual([
+      pagesLicenseMessages.commands.whoami,
+      pagesLicenseMessages.commands.deactivate,
+    ])
     expect(screen.getByText(CLI_VARIABLE.LICENSE_KEY).tagName).toBe("CODE")
     expect(screen.getByText(CLI_VARIABLE.LICENSE_KEY).parentElement).toHaveTextContent(
       pagesLicenseMessages.ci.replace("<code>{variable}</code>", CLI_VARIABLE.LICENSE_KEY),
@@ -702,7 +732,7 @@ describe("the licence key, its commands and its machines", () => {
     licenseKeyMock.mockResolvedValue({ key: JSON_NULL })
     activationsMock.mockResolvedValue({ activations: [], limitActivations: LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE] })
     controlTimers()
-    const { queryClient } = await renderApp(ROUTES.APP.LICENSE)
+    const { queryClient, user } = await renderApp(ROUTES.APP.LICENSE)
 
     expect(await screen.findByText(pagesLicenseMessages.pending)).toBeVisible()
     expect(screen.queryByRole("heading", { name: pagesLicenseMessages.activations.title })).toBeNull()
@@ -711,7 +741,8 @@ describe("the licence key, its commands and its machines", () => {
     currentLicenseMock.mockResolvedValue({ license: core })
     licenseKeyMock.mockResolvedValue({ key: LICENSE_KEY })
     await passTime(LICENSE_POLL_MS.KEY)
-    expect(await screen.findByText(LICENSE_KEY)).toBeVisible()
+    await user.click(await screen.findByRole("button", { name: pagesLicenseMessages.reveal }))
+    expect(screen.getByText(LICENSE_KEY)).toBeVisible()
     expect(await screen.findByText(unused(LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE]))).toBeVisible()
 
     currentLicenseMock.mockResolvedValue({ license: { ...core, tier: LICENSE_TIER.COMPLETE } })
@@ -721,52 +752,12 @@ describe("the licence key, its commands and its machines", () => {
   })
 })
 
-describe("license cards", () => {
-  it.each([
-    ["license card", LicenseCard],
-    ["license status card", LicenseStatusCard],
-  ] as const)("renders no %s for an account without a license", (_, Card) => {
-    const queryClient = new QueryClient()
-    queryClient.setQueryData(currentLicenseQuery.queryKey, { license: undefined })
-    queryClient.setQueryData(LICENSE_QUERY_KEYS.KEY, { key: undefined })
-
-    const { container } = renderWithRouter(
-      <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
-        <Card />
-      </IntlProvider>,
-      { queryClient },
-    )
-
-    expect(container).toBeEmptyDOMElement()
-  })
-
-  it("tells a buyer whose key has not arrived after the wait to check again or email support", async () => {
-    licenseKeyMock.mockResolvedValue({ key: JSON_NULL })
-    currentLicenseMock.mockResolvedValue({ license: { ...ownedLicense, key: JSON_NULL, polarLicenseKeyId: JSON_NULL } })
-    controlTimers()
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-    queryClient.setQueryData(currentLicenseQuery.queryKey, { license: { ...ownedLicense, polarLicenseKeyId: JSON_NULL } })
-    queryClient.setQueryData(LICENSE_QUERY_KEYS.KEY, { key: JSON_NULL })
-    renderWithRouter(
-      <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
-        <LicenseCard />
-      </IntlProvider>,
-      { queryClient },
-    )
-
-    expect(await screen.findByText(pagesLicenseMessages.pending)).toBeVisible()
-    await passTime(LICENSE_KEY_WAIT_MS)
-    expect(await screen.findByRole("button", { name: pagesLicenseMessages.keyDelayed.retry })).toBeVisible()
-  })
-})
-
 describe("the license in the customer workspace", () => {
-  it("marks the license active in the navigation, sets the page metadata and text, links back and looks the license up once", async () => {
+  it("marks the license active in the navigation, sets the page metadata and text and looks the license up once", async () => {
     const { router } = await renderApp(ROUTES.APP.LICENSE)
 
     expect(await screen.findByRole("heading", { level: 1, name: pagesLicenseMessages.metadata.title })).toBeVisible()
     expect(screen.getByText(pagesLicenseMessages.metadata.description)).toBeVisible()
-    expect(screen.getByRole("link", { name: pagesLicenseMessages.back })).toHaveAttribute("href", ROUTES.APP.INDEX)
     const navigation = screen.getByRole("navigation", { name: pagesAppSidebarMessages.navigation.label })
     expect(within(navigation).getByRole("link", { name: navigationLicenseMessages.app.license })).toHaveAttribute("aria-current", "page")
     expect(currentLicenseMock).toHaveBeenCalledOnce()

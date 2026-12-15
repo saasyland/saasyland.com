@@ -139,6 +139,7 @@ declare module "@tanstack/react-table" {
     readonly export?: (row: TData) => string
     readonly filter?: DataGridFilter
     readonly hidden?: boolean
+    readonly minGridWidth?: number
     readonly pinned?: DataGridPin
   }
 }

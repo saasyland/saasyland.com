@@ -21,20 +21,21 @@ metaDescription: "La tabla de administración: búsqueda, filtros por columna, o
 
 ## Props
 
-| Prop               | Propósito                                                                                                                           |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `columns`          | El conjunto de columnas del `<entity>-columns.tsx` de la página. Cada fila necesita un `id` de tipo cadena, que sirve de ID de fila |
-| `id`               | Da nombre a la cuadrícula: la clave de su diseño guardado en el navegador y el comienzo del nombre de su archivo CSV                |
-| `label`            | El nombre accesible de la tabla, normalmente el título de la página                                                                 |
-| `data`             | Filas en memoria, para una cuadrícula que busca, filtra, ordena y pagina en el cliente                                              |
-| `query`            | Modo servidor: una función de la petición de la cuadrícula que devuelve opciones de query que se resuelven en `{ rows, total }`     |
-| `search`           | La etiqueta y el placeholder del cuadro de búsqueda; sin ella la cuadrícula no tiene búsqueda                                       |
-| `empty`            | Lo que dice la cuadrícula mientras no tiene filas y no hay ninguna búsqueda ni filtro                                               |
-| `emptyDescription` | Una frase bajo ese título que dice cómo llega la primera fila                                                                       |
-| `selectable`       | Añade una columna de casillas y la barra de selección                                                                               |
-| `bulkActions`      | Una función de las filas seleccionadas que renderiza más botones en la barra de selección                                           |
-| `rowActions`       | Un componente que recibe cada `row` y la cierra con su menú ⋯, en una columna fijada a la derecha                                   |
-| `onReorder`        | Añade un asa a cada fila; se llama con la fila movida y cuántos lugares se movió, como en [Orden de las filas](#row-order)          |
+| Prop               | Propósito                                                                                                                              |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `columns`          | El conjunto de columnas del `<entity>-columns.tsx` de la página. Cada fila necesita un `id` de tipo cadena, que sirve de ID de fila    |
+| `id`               | Da nombre a la cuadrícula: la clave de su diseño guardado en el navegador y el comienzo del nombre de su archivo CSV                   |
+| `label`            | El nombre accesible de la tabla, normalmente el título de la página                                                                    |
+| `data`             | Filas en memoria, para una cuadrícula que busca, filtra, ordena y pagina en el cliente                                                 |
+| `query`            | Modo servidor: una función de la petición de la cuadrícula que devuelve opciones de query que se resuelven en `{ rows, total }`        |
+| `search`           | La etiqueta y el placeholder del cuadro de búsqueda; sin ella la cuadrícula no tiene búsqueda                                          |
+| `empty`            | Lo que dice la cuadrícula mientras no tiene filas y no hay ninguna búsqueda ni filtro                                                  |
+| `emptyDescription` | Una frase bajo ese título que dice cómo llega la primera fila                                                                          |
+| `selectable`       | Añade una columna de casillas y la barra de selección                                                                                  |
+| `bulkActions`      | Una función de las filas seleccionadas que renderiza más botones en la barra de selección                                              |
+| `rowActions`       | Un componente que recibe cada `row` y la cierra con su menú ⋯, en una columna fijada a la derecha                                      |
+| `onReorder`        | Añade un asa a cada fila; se llama con la fila movida y cuántos lugares se movió, como en [Orden de las filas](#row-order)             |
+| `isCompact`        | Para una lista corta, como las máquinas de un cliente: sin barra de herramientas y con páginas solo cuando las filas ocupan más de una |
 
 ## Columnas
 
@@ -57,13 +58,14 @@ columnHelper.accessor("status", {
 
 `meta` es lo que la cuadrícula lee de una columna:
 
-| Clave    | Efecto                                                                                                                                                      |
-| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `filter` | El filtro de la columna: su `kind` y, para una elección, las `options` como `{ label, value }`                                                              |
-| `hidden` | Oculta hasta que el administrador la muestra desde el menú Columnas                                                                                         |
-| `pinned` | Fijada al `start` o al `end` hasta que el administrador la desfija                                                                                          |
-| `export` | El texto que recibe el CSV para una fila. Sin él, el CSV toma las cadenas y los números tal cual, las fechas como instantes ISO, y deja vacío todo lo demás |
-| `align`  | `end` alinea la cabecera y las celdas a la derecha con cifras tabulares, para importes y recuentos                                                          |
+| Clave          | Efecto                                                                                                                                                                                                          |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `filter`       | El filtro de la columna: su `kind` y, para una elección, las `options` como `{ label, value }`                                                                                                                  |
+| `hidden`       | Oculta hasta que el administrador la muestra desde el menú Columnas                                                                                                                                             |
+| `minGridWidth` | Oculta mientras la cuadrícula es más estrecha que estos píxeles, como en un móvil; una celda puede mostrar entonces su valor bajo otro, como la lista de máquinas muestra el sistema y la fecha bajo la máquina |
+| `pinned`       | Fijada al `start` o al `end` hasta que el administrador la desfija                                                                                                                                              |
+| `export`       | El texto que recibe el CSV para una fila. Sin él, el CSV toma las cadenas y los números tal cual, las fechas como instantes ISO, y deja vacío todo lo demás                                                     |
+| `align`        | `end` alinea la cabecera y las celdas a la derecha con cifras tabulares, para importes y recuentos                                                                                                              |
 
 `size` es el ancho inicial de la columna en píxeles. Una columna se puede ordenar salvo que fije `enableSorting: false`; en modo servidor solo deberían ordenarse las columnas por las que el esquema Zod del módulo puede ordenar.
 

@@ -1,7 +1,7 @@
 {
   "metadata": {
-    "title": "Deine Lizenz",
-    "description": "Dein Lizenzschlüssel, die Geräte, die ihn nutzen, und deine Rechnungen."
+    "title": "Lizenz",
+    "description": "Dein Lizenzschlüssel, die Geräte, die ihn nutzen, und die Einrichtung der CLI."
   },
   "issued": "Lizenzschlüssel",
   "pending": "Dein Schlüssel wird ausgestellt. Er erscheint in wenigen Sekunden von selbst hier.",
@@ -9,8 +9,6 @@
   "refunded": "Diese Lizenz wurde erstattet, deshalb funktioniert ihr Schlüssel nicht mehr. Schreib uns, falls das nicht stimmt.",
   "usage": "Aktiviere den Schlüssel mit der SaaSy Land CLI auf jedem Gerät, auf dem du entwickelst. Halte den Schlüssel geheim.",
   "commands": {
-    "activate": "Aktiviert den Schlüssel auf diesem Gerät. Füge den Schlüssel ein, wenn die CLI danach fragt; bei der Eingabe bleibt er verborgen.",
-    "init": "Erstellt ein Projekt im Ordner {dir}. Ein generiertes Projekt gilt laut <refunds>Erstattungsbedingungen</refunds> als erste Nutzung, danach entfällt die Erstattung innerhalb von {days, number} Tagen.",
     "whoami": "Zeigt dein Paket, die belegten Aktivierungsplätze und den Namen dieses Geräts.",
     "deactivate": "Gibt den Aktivierungsplatz dieses Geräts frei und entfernt den Schlüssel davon."
   },
@@ -95,10 +93,9 @@
   "activations": {
     "title": "Geräte",
     "description": "Jedes Gerät, auf dem du den Schlüssel aktivierst, belegt einen Aktivierungsplatz. Gib den Platz frei, wenn du das Gerät nicht mehr verwendest.",
-    "count": "{used, number} von {limit, number} verwendet",
+    "count": "{used, number} von {limit, number}",
     "unlimited": "{used, number} verwendet",
     "none": "Bisher hat kein Gerät diesen Schlüssel verwendet.",
-    "activated": "Aktiviert am {date}",
     "deactivate": "Aktivierungsplatz freigeben",
     "deactivating": "Wird freigegeben…",
     "success": "Aktivierungsplatz freigegeben.",
@@ -112,13 +109,23 @@
       "description": "{machine} kann den Schlüssel erst wieder nutzen, wenn du ihn dort erneut aktivierst.",
       "cancel": "Platz behalten",
       "action": "Platz freigeben"
+    },
+    "slots": "Belegte Aktivierungsplätze",
+    "noneDescription": "Führe den Befehl activate auf einem Gerät aus, dann erscheint es hier.",
+    "columns": {
+      "machine": "Gerät",
+      "platform": "System",
+      "activated": "Aktiviert am"
+    },
+    "unknownPlatform": "Unbekanntes System",
+    "platforms": {
+      "darwin": "macOS",
+      "linux": "Linux",
+      "win32": "Windows"
     }
   },
-  "back": "Zurück zur Übersicht",
   "agreement": "Die <licence>kommerzielle Lizenz</licence> regelt die CLI und deine Rechte an generierten Anwendungen.",
   "statusCard": {
-    "title": "Deine Lizenz",
-    "description": "Sieh dir deinen Lizenzschlüssel an und verwalte deine aktivierten Geräte.",
     "action": "Lizenz verwalten",
     "active": "Aktiv",
     "revoked": "Inaktiv",
@@ -154,5 +161,32 @@
     "cancel": "Schlüssel behalten",
     "confirm": "Schlüssel ersetzen",
     "success": "Dein Lizenzschlüssel wurde ersetzt. Aktiviere den neuen Schlüssel auf deinen Geräten und in der CI."
+  },
+  "reveal": "Lizenzschlüssel anzeigen",
+  "commandsTitle": "Weitere Befehle",
+  "summary": {
+    "title": "Lizenz",
+    "machines": "Geräte",
+    "machinesUsed": "{used, number} von {limit, number}",
+    "machinesUnlimited": "{used, plural, one {# Gerät} other {# Geräte}} verwendet, ohne Limit",
+    "machinesUnavailable": "Die Zahl der Geräte konnte gerade nicht von Polar gelesen werden.",
+    "none": {
+      "title": "Du hast noch keine Lizenz",
+      "description": "Eine Lizenz schaltet die CLI, ihre Updates und jede kostenpflichtige Lektion frei.",
+      "action": "Preise ansehen"
+    }
+  },
+  "quickStart": {
+    "title": "Schnellstart",
+    "activate": "Aktiviere deinen Schlüssel auf diesem Gerät. Füge ihn ein, wenn die CLI danach fragt; bei der Eingabe bleibt er verborgen.",
+    "init": "Dein Schlüssel ist aktiv. Generiere dein erstes Projekt.",
+    "another": "Generiere mit demselben Schlüssel ein weiteres Projekt.",
+    "steps": "Alle Einrichtungsschritte",
+    "guide": "CLI-Anleitung"
+  },
+  "details": {
+    "title": "Details",
+    "tier": "Paket",
+    "limit": "Gerätelimit"
   }
 }

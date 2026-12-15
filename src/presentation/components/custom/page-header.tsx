@@ -7,7 +7,7 @@ import { cn } from "~/src/lib/cn"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
-interface AdminPageHeaderProps {
+interface PageHeaderProps {
   readonly actions?: ReactNode
   readonly back?: { readonly label: string; readonly to: string }
   readonly children?: ReactNode
@@ -16,7 +16,7 @@ interface AdminPageHeaderProps {
   readonly title: ReactNode
 }
 
-export const AdminPageHeader = ({ actions, back, children, description, tabs, title }: AdminPageHeaderProps): JSX.Element => (
+export const PageHeader = ({ actions, back, children, description, tabs, title }: PageHeaderProps): JSX.Element => (
   <header className={cn("flex shrink-0 flex-col gap-5 border-b border-border", { "pb-6": tabs === undefined })}>
     <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="flex min-w-0 flex-col gap-1">
@@ -39,14 +39,14 @@ export const AdminPageHeader = ({ actions, back, children, description, tabs, ti
   </header>
 )
 
-interface AdminPageHeaderPendingProps {
+interface PageHeaderPendingProps {
   readonly actions?: number
   readonly children?: ReactNode
   readonly hasBack?: boolean
   readonly tabs?: number
 }
 
-export const AdminPageHeaderPending = ({ actions = 0, children, hasBack = false, tabs = 0 }: AdminPageHeaderPendingProps): JSX.Element => (
+export const PageHeaderPending = ({ actions = 0, children, hasBack = false, tabs = 0 }: PageHeaderPendingProps): JSX.Element => (
   <div className={cn("flex shrink-0 flex-col gap-5 border-b border-border", { "pb-6": tabs === 0 })}>
     <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="flex min-w-0 flex-col gap-1">

@@ -12,9 +12,9 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 import { LinkButton } from "~/src/presentation/components/shadcn/button"
 import { Tabs, TabsContent } from "~/src/presentation/components/shadcn/tabs"
 
-import { AdminPageHeader } from "~/src/presentation/components/custom/admin/admin-page-header"
 import { AdminNewsletterPending, NEWSLETTER_TABS } from "~/src/presentation/components/custom/admin/newsletter-pending"
 import { NewsletterTabs } from "~/src/presentation/components/custom/admin/newsletter/newsletter-tabs"
+import { PageHeader } from "~/src/presentation/components/custom/page-header"
 
 import { ROUTES } from "~/src/routes"
 
@@ -25,7 +25,7 @@ const AdminNewsletterLayout = (): JSX.Element => {
 
   return (
     <Tabs className="min-h-0 w-full flex-1 animate-in gap-0 duration-500 fade-in-50" selectedKey={selectedTab}>
-      <AdminPageHeader
+      <PageHeader
         actions={
           <LinkButton className="h-9 gap-2" size="sm" to={ROUTES.ADMIN.NEWSLETTER.COMPOSE}>
             <SquarePen aria-hidden className="size-4" />

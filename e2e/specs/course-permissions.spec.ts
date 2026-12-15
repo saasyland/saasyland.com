@@ -16,6 +16,7 @@ const [workbook] = TEST_MATERIALS
 const COURSE_MODULES = ["course", "chapter", "lesson", "lesson-attachment"] as const
 const VIDEO_MODULES = ["video", "video-upload"] as const
 const PUBLIC_READS: readonly string[] = ["getCatalogue", "getCourse", "getCourseShowcase", "getLesson", "getLessonPlayback"]
+const SIGNED_IN_READS: readonly string[] = ["getCurrentCourses"]
 
 const guardedServerFunctions = async (modules: readonly string[]): Promise<ServerFunction[]> =>
   (await builtServerFunctions()).filter(
@@ -58,7 +59,12 @@ for (const { area, modules } of [
 
     await authPage.signIn(customer.email)
     await expect(page).toHaveURL(ROUTES.APP.INDEX)
-    await expectRefused(page.request, origin, functions, ERROR_CODES.FORBIDDEN)
+    await expectRefused(
+      page.request,
+      origin,
+      functions.filter(({ name }) => !SIGNED_IN_READS.includes(name)),
+      ERROR_CODES.FORBIDDEN,
+    )
 
     await expectSeededCourseIntact(page)
   })

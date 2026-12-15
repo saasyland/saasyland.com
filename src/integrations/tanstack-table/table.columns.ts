@@ -35,6 +35,14 @@ export const columnLabel = <TData extends RowData>(column: Column<DataGridFeatur
 export const defaultVisibility = <TData extends RowData>(columns: readonly ColumnDef<DataGridFeatures, TData>[]): ColumnVisibilityState =>
   Object.fromEntries(columns.filter((column) => column.meta?.hidden === true).map((column) => [columnIdOf(column), false]))
 
+export const narrowGridVisibility = <TData extends RowData>(
+  columns: readonly ColumnDef<DataGridFeatures, TData>[],
+  width: number,
+): ColumnVisibilityState =>
+  Object.fromEntries(
+    columns.filter((column) => width > 0 && (column.meta?.minGridWidth ?? 0) > width).map((column) => [columnIdOf(column), false]),
+  )
+
 export const defaultPinning = <TData extends RowData>(columns: readonly ColumnDef<DataGridFeatures, TData>[]): ColumnPinningState => ({
   [DATA_GRID_PIN.END]: columns.filter((column) => column.meta?.pinned === DATA_GRID_PIN.END).map((column) => columnIdOf(column)),
   [DATA_GRID_PIN.START]: columns.filter((column) => column.meta?.pinned === DATA_GRID_PIN.START).map((column) => columnIdOf(column)),

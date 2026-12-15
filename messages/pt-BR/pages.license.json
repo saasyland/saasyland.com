@@ -1,7 +1,7 @@
 {
   "metadata": {
-    "title": "Sua licença",
-    "description": "Sua chave de licença, as máquinas que a usam e suas faturas."
+    "title": "Licença",
+    "description": "Sua chave de licença, as máquinas que a usam e como configurar a CLI."
   },
   "issued": "Chave de licença",
   "pending": "Sua chave está sendo emitida. Ela aparece aqui sozinha em poucos segundos.",
@@ -9,8 +9,6 @@
   "refunded": "Esta licença foi reembolsada, então a chave não funciona mais. Fale conosco se isso parecer incorreto.",
   "usage": "Ative a chave com a CLI do SaaSy Land em cada máquina em que você desenvolve. Mantenha a chave em sigilo.",
   "commands": {
-    "activate": "Ativa a chave nesta máquina. Cole a chave quando a CLI pedir; ela fica oculta enquanto você digita.",
-    "init": "Gera um projeto na pasta {dir}. Pela <refunds>Política de reembolso</refunds>, gerar um projeto conta como primeiro uso; depois disso, o reembolso em até {days, number} dias não se aplica mais.",
     "whoami": "Mostra seu pacote, as ativações em uso e o nome desta máquina.",
     "deactivate": "Libera a ativação desta máquina e remove a chave dela."
   },
@@ -95,10 +93,9 @@
   "activations": {
     "title": "Máquinas",
     "description": "Cada máquina em que você ativa a chave ocupa uma ativação. Libere a ativação quando parar de usar uma máquina.",
-    "count": "{used, number} de {limit, number} em uso",
+    "count": "{used, number} de {limit, number}",
     "unlimited": "{used, number} em uso",
     "none": "Nenhuma máquina usou esta chave ainda.",
-    "activated": "Ativada em {date}",
     "deactivate": "Liberar esta ativação",
     "deactivating": "Liberando…",
     "success": "Ativação liberada.",
@@ -112,13 +109,23 @@
       "description": "A chave deixa de funcionar em {machine} até você ativá-la lá de novo.",
       "cancel": "Manter",
       "action": "Liberar ativação"
+    },
+    "slots": "Ativações em uso",
+    "noneDescription": "Execute o comando activate em uma máquina e ela aparece aqui.",
+    "columns": {
+      "machine": "Máquina",
+      "platform": "Sistema",
+      "activated": "Data de ativação"
+    },
+    "unknownPlatform": "Sistema desconhecido",
+    "platforms": {
+      "darwin": "macOS",
+      "linux": "Linux",
+      "win32": "Windows"
     }
   },
-  "back": "Voltar à visão geral",
   "agreement": "A <licence>Licença Comercial</licence> rege a CLI e seus direitos sobre os aplicativos gerados.",
   "statusCard": {
-    "title": "Sua licença",
-    "description": "Veja sua chave de licença e gerencie as máquinas ativadas.",
     "action": "Gerenciar sua licença",
     "active": "Ativa",
     "revoked": "Inativa",
@@ -154,5 +161,32 @@
     "cancel": "Manter esta chave",
     "confirm": "Substituir chave",
     "success": "Sua chave de licença foi substituída. Ative a nova chave nas suas máquinas e no CI."
+  },
+  "reveal": "Mostrar a chave de licença",
+  "commandsTitle": "Mais comandos",
+  "summary": {
+    "title": "Licença",
+    "machines": "Máquinas",
+    "machinesUsed": "{used, number} de {limit, number}",
+    "machinesUnlimited": "{used, plural, one {# máquina} other {# máquinas}} em uso, sem limite",
+    "machinesUnavailable": "Não foi possível ler agora na Polar o número de máquinas.",
+    "none": {
+      "title": "Você ainda não tem uma licença",
+      "description": "Uma licença desbloqueia a CLI, as atualizações dela e todas as aulas pagas.",
+      "action": "Ver preços"
+    }
+  },
+  "quickStart": {
+    "title": "Início rápido",
+    "activate": "Ative sua chave nesta máquina. Cole-a quando a CLI pedir; ela fica oculta enquanto você digita.",
+    "init": "Sua chave está ativa. Gere seu primeiro projeto.",
+    "another": "Gere outro projeto com a mesma chave.",
+    "steps": "Todos os passos de configuração",
+    "guide": "Guia da CLI"
+  },
+  "details": {
+    "title": "Detalhes",
+    "tier": "Pacote",
+    "limit": "Limite de máquinas"
   }
 }

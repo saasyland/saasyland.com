@@ -12,9 +12,9 @@ import { newsletterSubscribersQuery } from "~/src/modules/newsletter-subscriber/
 
 import { pageHead } from "~/src/lib/seo"
 
-import { AdminPageHeader } from "~/src/presentation/components/custom/admin/admin-page-header"
 import { AdminNewsletterComposePending } from "~/src/presentation/components/custom/admin/newsletter-pending"
 import { NewsletterIssueForm } from "~/src/presentation/components/custom/admin/newsletter/newsletter-issue-form"
+import { PageHeader } from "~/src/presentation/components/custom/page-header"
 
 import { ROUTES } from "~/src/routes"
 
@@ -23,7 +23,7 @@ const NewsletterComposePage = (): JSX.Element => {
 
   return (
     <div className="flex w-full animate-in flex-col space-y-8 duration-500 fade-in-50">
-      <AdminPageHeader back={{ label: t("back"), to: ROUTES.ADMIN.NEWSLETTER.ISSUES }} description={t("description")} title={t("title")} />
+      <PageHeader back={{ label: t("back"), to: ROUTES.ADMIN.NEWSLETTER.ISSUES }} description={t("description")} title={t("title")} />
       <NewsletterIssueForm />
     </div>
   )

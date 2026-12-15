@@ -14,10 +14,10 @@ import { pageHead } from "~/src/lib/seo"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
-import { AdminPageHeader } from "~/src/presentation/components/custom/admin/admin-page-header"
 import { AdminDiscountsPending, PolarDiscountGridPending } from "~/src/presentation/components/custom/admin/products-pending"
 import { NewPolarDiscountButton } from "~/src/presentation/components/custom/admin/products/polar-discount-dialog"
 import { PolarDiscountGrid } from "~/src/presentation/components/custom/admin/products/polar-discount-grid"
+import { PageHeader } from "~/src/presentation/components/custom/page-header"
 
 import { ROUTES } from "~/src/routes"
 
@@ -26,7 +26,7 @@ const DiscountsPage = (): JSX.Element => {
 
   return (
     <div className="flex w-full animate-in flex-col space-y-8 duration-500 fade-in-50">
-      <AdminPageHeader
+      <PageHeader
         actions={
           <Suspense fallback={<Skeleton className="h-10 w-44 rounded-md" />}>
             <NewPolarDiscountButton />

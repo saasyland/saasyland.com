@@ -1,0 +1,128 @@
+import { queryOptions } from "@tanstack/react-query"
+import { createServerFn } from "@tanstack/react-start"
+import { and, asc, eq } from "drizzle-orm"
+
+import { authorized } from "~/src/integrations/better-auth/auth.middleware"
+import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
+
+import { localize } from "~/src/modules/_core/utils/localized-text"
+import { chapter } from "~/src/modules/chapter/chapter.schema"
+import { COURSE_QUERY_KEYS, COURSE_STATUS } from "~/src/modules/course/course.constants"
+import { course } from "~/src/modules/course/course.schema"
+import type { Course } from "~/src/modules/course/course.types"
+import { courseZodSchemas } from "~/src/modules/course/course.zod"
+import { lessonProgress } from "~/src/modules/lesson-progress/lesson-progress.schema"
+import { hasLessonAccess } from "~/src/modules/lesson/lesson.access"
+import { LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
+import { isBeingRecorded, playableVideo } from "~/src/modules/lesson/lesson.playable"
+import { lesson } from "~/src/modules/lesson/lesson.schema"
+import { resolveViewer } from "~/src/modules/lesson/lesson.viewer"
+import { video } from "~/src/modules/video/video.schema"
+
+const readCourses = () =>
+  db
+    .select({
+      cover: course.cover,
+      createdAt: course.createdAt,
+      icon: course.icon,
+      id: course.id,
+      kind: course.kind,
+      level: course.level,
+      slug: course.slug,
+      summary: course.summary,
+      title: course.title,
+    })
+    .from(course)
+    .where(eq(course.status, COURSE_STATUS.PUBLISHED))
+    .orderBy(asc(course.position), asc(course.id))
+
+const readLessons = () =>
+  db
+    .select({
+      access: lesson.access,
+      courseId: lesson.courseId,
+      durationMs: video.durationMs,
+      format: lesson.format,
+      id: lesson.id,
+      slug: lesson.slug,
+      title: lesson.title,
+    })
+    .from(lesson)
+    .innerJoin(chapter, eq(chapter.id, lesson.chapterId))
+    .leftJoin(video, playableVideo)
+    .where(eq(lesson.status, LESSON_STATUS.PUBLISHED))
+    .orderBy(asc(chapter.position), asc(chapter.id), asc(lesson.position), asc(lesson.id))
+
+const readProgress = (userId: string) =>
+  db
+    .select({ completedAt: lessonProgress.completedAt, lessonId: lessonProgress.lessonId, updatedAt: lessonProgress.updatedAt })
+    .from(lessonProgress)
+    .innerJoin(lesson, and(eq(lesson.id, lessonProgress.lessonId), eq(lesson.status, LESSON_STATUS.PUBLISHED)))
+    .where(eq(lessonProgress.userId, userId))
+
+const latest = (dates: readonly Date[]): Date | undefined => dates.toSorted((first, second) => second.getTime() - first.getTime()).at(0)
+
+export const getCurrentCourses = createServerFn({ method: "GET" })
+  .middleware([authorized()])
+  .validator((input: Course["getCurrentCourses"]) => courseZodSchemas.getCurrentCourses.parse(input))
+  .handler(async ({ context, data: { locale } }) => {
+    const [viewer, courses, lessons, progress] = await Promise.all([
+      resolveViewer(),
+      readCourses(),
+      readLessons(),
+      readProgress(context.auth.user.id),
+    ])
+    const progressByLesson = new Map(progress.map((entry) => [entry.lessonId, entry]))
+    const lessonsByCourse = Map.groupBy(
+      lessons.map((entry) => {
+        const lessonProgressEntry = progressByLesson.get(entry.id)
+
+        return {
+          access: entry.access,
+          available: hasLessonAccess(entry.access, viewer) && !isBeingRecorded(entry),
+          completed: lessonProgressEntry?.completedAt instanceof Date,
+          courseId: entry.courseId,
+          openedAt: lessonProgressEntry?.updatedAt,
+          slug: entry.slug,
+          title: entry.title,
+        }
+      }),
+      (entry) => entry.courseId,
+    )
+
+    return {
+      courses: courses.flatMap((row) => {
+        const outline = lessonsByCourse.get(row.id) ?? []
+        const available = outline.filter((entry) => entry.available)
+        if (available.length === 0) {
+          return []
+        }
+        const next = available.find((entry) => !entry.completed)
+
+        return [
+          {
+            completed: outline.filter((entry) => entry.completed).length,
+            cover: row.cover,
+            createdAt: row.createdAt,
+            icon: row.icon,
+            id: row.id,
+            kind: row.kind,
+            lastOpenedAt: latest(outline.flatMap(({ openedAt }) => (openedAt === undefined ? [] : [openedAt]))),
+            lessons: outline.length,
+            level: row.level,
+            locked: outline.filter((entry) => !hasLessonAccess(entry.access, viewer)).length,
+            next: next && { slug: next.slug, title: localize(next.title, locale) },
+            slug: row.slug,
+            summary: localize(row.summary, locale),
+            title: localize(row.title, locale),
+          },
+        ]
+      }),
+    }
+  })
+
+export const currentCoursesQuery = (input: Course["getCurrentCourses"]) =>
+  queryOptions({
+    queryFn: () => getCurrentCourses({ data: input }),
+    queryKey: [...COURSE_QUERY_KEYS.CURRENT, input.locale],
+  })

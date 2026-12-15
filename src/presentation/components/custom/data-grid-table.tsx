@@ -476,7 +476,9 @@ export interface DataGridTableProps<TData extends DataGridRow> {
   readonly isRefreshing: boolean
   readonly label: string
   readonly onClear: () => void
+  readonly onWidth: (width: number) => void
   readonly table: DataGridTableInstance<TData>
+  readonly width: number
 }
 
 export const DataGridTable = <TData extends DataGridRow>({
@@ -490,10 +492,11 @@ export const DataGridTable = <TData extends DataGridRow>({
   isRefreshing,
   label,
   onClear,
+  onWidth,
   table,
+  width,
 }: DataGridTableProps<TData>): JSX.Element => {
   const [dragged, setDragged] = useState<string>()
-  const [width, setWidth] = useState(0)
   const columns = table.getVisibleLeafColumns()
   const { rows } = table.getRowModel()
   const { pageIndex, pageSize } = table.state.pagination
@@ -503,18 +506,21 @@ export const DataGridTable = <TData extends DataGridRow>({
     table.getTotalSize() <= width ||
     width - table.getStartTotalSize() - table.getEndTotalSize() >= DATA_GRID_MIN_SCROLL_WIDTH
 
-  const observeWidth = useCallback((scroller: HTMLDivElement) => {
-    const observer = new ResizeObserver((entries) => {
-      for (const { contentRect } of entries) {
-        setWidth(contentRect.width)
-      }
-    })
-    observer.observe(scroller)
+  const observeWidth = useCallback(
+    (scroller: HTMLDivElement) => {
+      const observer = new ResizeObserver((entries) => {
+        for (const { contentRect } of entries) {
+          onWidth(contentRect.width)
+        }
+      })
+      observer.observe(scroller)
 
-    return () => {
-      observer.disconnect()
-    }
-  }, [])
+      return () => {
+        observer.disconnect()
+      }
+    },
+    [onWidth],
+  )
 
   return (
     <TableContainer

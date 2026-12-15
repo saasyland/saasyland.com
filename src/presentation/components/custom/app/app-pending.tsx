@@ -3,6 +3,7 @@ import type { JSX } from "react"
 import { usePagePending } from "~/src/hooks/use-page-pending"
 
 import { APP_NAVIGATION, APP_RESOURCE_NAVIGATION } from "~/src/data/navigation"
+import { WORKSPACE_CONTENT_CLASS, WORKSPACE_SCROLLER_CLASS } from "~/src/data/workspace"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
@@ -81,11 +82,8 @@ export const AppPending = (): JSX.Element => {
             <Skeleton className="size-4" />
           </div>
         </div>
-        <div
-          className="custom-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pt-5 pb-6 md:px-6 md:pt-7 md:pb-8"
-          data-page-scroller
-        >
-          <div className="mx-auto w-full max-w-5xl">{Page && <Page />}</div>
+        <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller>
+          <div className={WORKSPACE_CONTENT_CLASS}>{Page && <Page />}</div>
         </div>
       </div>
     </div>

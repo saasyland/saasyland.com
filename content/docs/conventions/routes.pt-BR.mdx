@@ -29,7 +29,7 @@ const CoursesPage = (): JSX.Element => {
 
   return (
     <div className="flex w-full animate-in flex-col space-y-8 duration-500 fade-in-50">
-      <AdminPageHeader
+      <PageHeader
         actions={
           <>
             <ImportCoursesDialog />
@@ -150,7 +150,7 @@ export const Route = createFileRoute("/admin/courses")({
 ```
 
 - Um layout declara `const NAMESPACES = [...] as const` acima de `export const Route` e os pré-carrega. Quando não tem nenhum, ele omite a opção; não existe `namespaces: []`.
-- Um layout nomeia todos os namespaces de que as suas páginas e os componentes delas precisam, inclusive os de outras funcionalidades, como strings simples nos seus `NAMESPACES`. `/app` lista `pages.license`, `pages.withdrawal` e `withdrawal.validations`, porque a sua visão geral mostra o card da licença e a oferta e a sua página de licença mostra o card de desistência; `/admin/users` lista `pages.admin.customers`, `pages.admin.orders` e `pages.admin.users.license`; e `/_site/_marketing` e `/_site/docs` listam `auth.validations`, porque os seus rodapés mostram o formulário da newsletter, e o layout de marketing lista também `withdrawal.validations`. Deixar uma funcionalidade de fora apaga os seus arquivos de mensagens, e a regra de poda apaga cada string que nomeia um deles ([Testes](/docs/conventions/testing#tests-follow-the-features)).
+- Um layout nomeia todos os namespaces de que as suas páginas e os componentes delas precisam, inclusive os de outras funcionalidades, como strings simples nos seus `NAMESPACES`. `/app` lista `pages.license`, `pages.billing`, `components.custom.continue-learning`, `components.custom.recent-orders`, `pages.withdrawal` e `withdrawal.validations`, porque a sua visão geral mostra o resumo da licença, os últimos pedidos e o curso a retomar, e a sua página de licença mostra o card de desistência; `/admin/users` lista `pages.admin.customers`, `pages.admin.orders` e `pages.admin.users.license`; e `/_site/_marketing` e `/_site/docs` listam `auth.validations`, porque os seus rodapés mostram o formulário da newsletter, e o layout de marketing lista também `withdrawal.validations`. Deixar uma funcionalidade de fora apaga os seus arquivos de mensagens, e a regra de poda apaga cada string que nomeia um deles ([Testes](/docs/conventions/testing#tests-follow-the-features)).
 - O componente, quando o layout renderiza um, se chama `<Name>Layout` e posiciona um `<Outlet />`.
 - Um guard vai em `beforeLoad`, no layout que é dono das páginas: `beforeLoad: requireAdmin` em `admin.tsx`, `requireSignedIn` em `app.tsx` e nos dois layouts das páginas de autenticação. Uma página ou um layout de administração que precisa de uma permissão própria adiciona `beforeLoad: requirePermission(PERMISSION)` e o mesmo `PERMISSION` em `staticData`, como `admin.courses.tsx` faz acima ([Papéis e permissões](/docs/guides/roles-and-permissions#pages-and-menus)). Os guards decidem apenas a navegação; toda função de servidor continua verificando a sua própria permissão.
 

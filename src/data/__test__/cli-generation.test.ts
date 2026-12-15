@@ -36,7 +36,6 @@ const ARRIVING_AFFILIATE_PROGRAM_VALUES = {
 
 const GENERATION_MESSAGES = [
   "components.custom.pricing.json:tiers.core.tagline",
-  "pages.app.json:overview.docs.description",
   "pages.blog.json:post.cta.body",
   "pages.landing.json:cli.generates",
   "pages.landing.json:cli.lead",

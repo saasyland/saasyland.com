@@ -61,8 +61,8 @@ export const licenseSeed = async (): Promise<TestSeed> => {
       ...(await accountStatements([TEST_LICENSED_ACCOUNT, TEST_COURSE_LEARNER])),
       ...[...TEST_CLI_LICENSES, ...TEST_TIER_LICENSES, TEST_MACHINES_LICENSE].map(({ user }) => userStatement(user)),
       ...[...TEST_LICENSES, ...TEST_TIER_LICENSES, TEST_MACHINES_LICENSE].map(
-        ({ id, key, polarCustomerId, polarLicenseKeyId, polarOrderId, status, tier, user }) =>
-          `INSERT INTO license (id, user_id, tier, status, polar_customer_id, polar_order_id, polar_license_key_id, key) VALUES (${literal(id)}, ${literal(user.id)}, ${literal(tier)}, ${literal(status)}, ${literal(polarCustomerId)}, ${literal(polarOrderId)}, ${literal(polarLicenseKeyId)}, ${literal(key)}) ON CONFLICT(id) DO UPDATE SET status = excluded.status, polar_license_key_id = excluded.polar_license_key_id, key = excluded.key;`,
+        ({ id, key, polarCustomerId, polarLicenseKeyId, polarOrderId, purchaseCreatedAt, status, tier, user }) =>
+          `INSERT INTO license (id, user_id, tier, status, polar_customer_id, polar_order_id, polar_license_key_id, key, purchase_created_at) VALUES (${literal(id)}, ${literal(user.id)}, ${literal(tier)}, ${literal(status)}, ${literal(polarCustomerId)}, ${literal(polarOrderId)}, ${literal(polarLicenseKeyId)}, ${literal(key)}, ${String(Date.parse(purchaseCreatedAt))}) ON CONFLICT(id) DO UPDATE SET status = excluded.status, polar_license_key_id = excluded.polar_license_key_id, key = excluded.key, purchase_created_at = excluded.purchase_created_at;`,
       ),
       unlicensedOrderStatement(),
       machinesOrderStatement(),

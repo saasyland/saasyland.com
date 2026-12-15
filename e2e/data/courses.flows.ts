@@ -227,7 +227,7 @@ export const COURSES_FLOWS = [
   {
     feature: FLOW_FEATURE.COURSES,
     id: "locked-courses-in-app",
-    outcome: "/app tells a customer without Complete how many lessons in how many courses they cannot open yet, with a link to each course",
+    outcome: "/app/license tells a customer without Complete how many lessons in how many courses they cannot open yet, with a link to each course",
     status: FLOW_STATUS.COVERED,
     tests: [
       {
@@ -746,5 +746,19 @@ export const COURSES_FLOWS = [
     outcome: "A customer and a signed-out visitor are refused by every upload and video server function, and nothing changes",
     status: FLOW_STATUS.COVERED,
     tests: [VIDEO_FUNCTIONS_REFUSED, CUSTOMER_KEPT_OUT],
+  },
+  {
+    feature: FLOW_FEATURE.COURSES,
+    id: "overview-continue-learning",
+    outcome:
+      "The overview shows the course opened last with its progress and the next unfinished lesson, and Resume opens that lesson; with nothing started it points to the courses",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "workspace-overview.spec.ts",
+        title: "workspace overview › a licence holder sees the licence, the next command, the latest order and resumes the course they opened last",
+      },
+      { spec: "workspace-overview.spec.ts", title: "workspace overview › an account without a licence sees empty states that lead to the pricing and the courses" },
+    ],
   },
 ] as const satisfies readonly Flow[]

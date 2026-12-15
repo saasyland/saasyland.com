@@ -1,7 +1,7 @@
 {
   "metadata": {
-    "title": "Twoja licencja",
-    "description": "Twój klucz licencyjny, urządzenia, na których działa, i faktury."
+    "title": "Licencja",
+    "description": "Twój klucz licencyjny, urządzenia, na których działa, i konfiguracja CLI."
   },
   "issued": "Klucz licencyjny",
   "pending": "Klucz jest właśnie wydawany. Pojawi się tutaj automatycznie za kilka sekund.",
@@ -9,8 +9,6 @@
   "refunded": "Za tę licencję zwróciliśmy pieniądze, więc jej klucz już nie działa. Napisz do nas, jeśli to pomyłka.",
   "usage": "Aktywuj klucz w CLI SaaSy Land na każdym urządzeniu, na którym pracujesz. Nie udostępniaj klucza nikomu.",
   "commands": {
-    "activate": "Aktywuje klucz na tym urządzeniu. Wklej klucz, gdy CLI o niego poprosi; podczas wpisywania jest ukryty.",
-    "init": "Generuje projekt w folderze {dir}. Wygenerowanie projektu to pierwsze użycie w rozumieniu <refunds>Zasad zwrotów</refunds>, więc potem zwrot w ciągu {days, number} dni już nie przysługuje.",
     "whoami": "Pokazuje Twój pakiet, zajęte miejsca aktywacji i nazwę tego urządzenia.",
     "deactivate": "Zwalnia miejsce aktywacji tego urządzenia i usuwa z niego klucz."
   },
@@ -95,10 +93,9 @@
   "activations": {
     "title": "Urządzenia",
     "description": "Każde urządzenie, na którym aktywujesz klucz, zajmuje jedno miejsce aktywacji. Zwolnij miejsce, gdy przestaniesz korzystać z urządzenia.",
-    "count": "{used, number} z {limit, number} w użyciu",
+    "count": "{used, number} z {limit, number}",
     "unlimited": "{used, number} w użyciu",
     "none": "Klucza nie aktywowano jeszcze na żadnym urządzeniu.",
-    "activated": "Aktywowano {date}",
     "deactivate": "Zwolnij miejsce",
     "deactivating": "Zwalnianie…",
     "success": "Miejsce aktywacji zwolnione.",
@@ -112,13 +109,23 @@
       "description": "Urządzenie {machine} nie będzie mogło używać klucza, dopóki nie aktywujesz go tam ponownie.",
       "cancel": "Zostaw",
       "action": "Zwolnij miejsce"
+    },
+    "slots": "Zajęte miejsca aktywacji",
+    "noneDescription": "Uruchom polecenie activate na urządzeniu, a pojawi się ono tutaj.",
+    "columns": {
+      "machine": "Urządzenie",
+      "platform": "System",
+      "activated": "Data aktywacji"
+    },
+    "unknownPlatform": "Nieznany system",
+    "platforms": {
+      "darwin": "macOS",
+      "linux": "Linux",
+      "win32": "Windows"
     }
   },
-  "back": "Wróć do przeglądu",
   "agreement": "<licence>Licencja komercyjna</licence> określa zasady korzystania z CLI i prawa do wygenerowanych aplikacji.",
   "statusCard": {
-    "title": "Twoja licencja",
-    "description": "Sprawdź klucz licencyjny i zarządzaj urządzeniami, na których jest aktywny.",
     "action": "Zarządzaj licencją",
     "active": "Aktywna",
     "revoked": "Nieaktywna",
@@ -154,5 +161,32 @@
     "cancel": "Zachowaj ten klucz",
     "confirm": "Zastąp klucz",
     "success": "Klucz licencyjny został zastąpiony. Aktywuj nowy klucz na swoich urządzeniach i w CI."
+  },
+  "reveal": "Pokaż klucz licencyjny",
+  "commandsTitle": "Więcej poleceń",
+  "summary": {
+    "title": "Licencja",
+    "machines": "Urządzenia",
+    "machinesUsed": "{used, number} z {limit, number}",
+    "machinesUnlimited": "{used, plural, one {# urządzenie} few {# urządzenia} many {# urządzeń} other {# urządzenia}} w użyciu, bez limitu",
+    "machinesUnavailable": "Nie udało się teraz odczytać z Polara liczby urządzeń.",
+    "none": {
+      "title": "Nie masz jeszcze licencji",
+      "description": "Licencja odblokowuje CLI wraz z aktualizacjami i wszystkie płatne lekcje.",
+      "action": "Zobacz cennik"
+    }
+  },
+  "quickStart": {
+    "title": "Szybki start",
+    "activate": "Aktywuj klucz na tym urządzeniu. Wklej go, gdy CLI o niego poprosi; podczas wpisywania jest ukryty.",
+    "init": "Klucz jest aktywny. Wygeneruj pierwszy projekt.",
+    "another": "Wygeneruj kolejny projekt z tym samym kluczem.",
+    "steps": "Wszystkie kroki konfiguracji",
+    "guide": "Przewodnik po CLI"
+  },
+  "details": {
+    "title": "Szczegóły",
+    "tier": "Pakiet",
+    "limit": "Limit urządzeń"
   }
 }

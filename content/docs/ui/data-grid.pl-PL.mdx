@@ -35,6 +35,7 @@ metaDescription: "Tabela panelu administracyjnego: wyszukiwanie, filtry kolumn, 
 | `bulkActions`      | Funkcja, która dla zaznaczonych wierszy renderuje dodatkowe przyciski na pasku zaznaczenia                                                                                        |
 | `rowActions`       | Komponent z menu ⋯ na końcu każdego wiersza, w kolumnie przypiętej do prawej; dostaje `row`                                                                                       |
 | `onReorder`        | Dodaje uchwyt do każdego wiersza; siatka wywołuje tę funkcję z przeniesionym wierszem i liczbą miejsc, o którą go przesunięto, jak opisuje sekcja [Kolejność wierszy](#row-order) |
+| `isCompact`        | Do krótkiej listy, takiej jak urządzenia klienta: bez paska narzędzi, a stronicowanie pojawia się dopiero wtedy, gdy wiersze nie mieszczą się na jednej stronie                   |
 
 ## Kolumny
 
@@ -57,13 +58,14 @@ columnHelper.accessor("status", {
 
 Z kolumny siatka odczytuje `meta`:
 
-| Klucz    | Działanie                                                                                                                                           |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `filter` | Filtr kolumny: jego `kind`, a dla wyboru `options` w postaci `{ label, value }`                                                                     |
-| `hidden` | Ukryta, dopóki administrator nie pokaże jej z menu Kolumny                                                                                          |
-| `pinned` | Przypięta do `start` albo do `end`, dopóki administrator jej nie odepnie                                                                            |
-| `export` | Tekst, który CSV dostaje dla wiersza. Bez niego CSV bierze teksty i liczby bez zmian, daty jako znaczniki czasu ISO, a wszystko inne zostawia puste |
-| `align`  | `end` wyrównuje nagłówek i komórki do prawej i używa cyfr tabelarycznych; do kolumn z kwotami i liczbami                                            |
+| Klucz          | Działanie                                                                                                                                                                                                  |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `filter`       | Filtr kolumny: jego `kind`, a dla wyboru `options` w postaci `{ label, value }`                                                                                                                            |
+| `hidden`       | Ukryta, dopóki administrator nie pokaże jej z menu Kolumny                                                                                                                                                 |
+| `minGridWidth` | Ukryta, dopóki siatka jest węższa niż podana liczba pikseli, na przykład na telefonie; komórka może wtedy pokazać jej wartość pod inną, tak jak lista urządzeń pokazuje system i datę pod nazwą urządzenia |
+| `pinned`       | Przypięta do `start` albo do `end`, dopóki administrator jej nie odepnie                                                                                                                                   |
+| `export`       | Tekst, który CSV dostaje dla wiersza. Bez niego CSV bierze teksty i liczby bez zmian, daty jako znaczniki czasu ISO, a wszystko inne zostawia puste                                                        |
+| `align`        | `end` wyrównuje nagłówek i komórki do prawej i używa cyfr tabelarycznych; do kolumn z kwotami i liczbami                                                                                                   |
 
 `size` to początkowa szerokość kolumny w pikselach. Kolumnę można sortować, chyba że ustawia `enableSorting: false`; w trybie serwerowym sortować powinny się tylko kolumny, po których może sortować schemat Zod modułu.
 

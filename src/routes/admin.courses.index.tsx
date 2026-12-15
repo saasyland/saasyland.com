@@ -20,13 +20,13 @@ import { pageHead } from "~/src/lib/seo"
 
 import { LinkButton } from "~/src/presentation/components/shadcn/button"
 
-import { AdminPageHeader } from "~/src/presentation/components/custom/admin/admin-page-header"
 import { AdminCoursesPending } from "~/src/presentation/components/custom/admin/courses-pending"
 import { COURSE_GRID_ID, CourseActions, useCourseColumns } from "~/src/presentation/components/custom/admin/courses/course-columns"
 import { DeleteCoursesButton } from "~/src/presentation/components/custom/admin/courses/delete-courses-dialog"
 import { ExportCoursesButton } from "~/src/presentation/components/custom/admin/courses/export-courses-button"
 import { ImportCoursesDialog } from "~/src/presentation/components/custom/admin/courses/import-courses-dialog"
 import { DataGrid } from "~/src/presentation/components/custom/data-grid"
+import { PageHeader } from "~/src/presentation/components/custom/page-header"
 
 import { ROUTES } from "~/src/routes"
 
@@ -49,7 +49,7 @@ const CoursesPage = (): JSX.Element => {
 
   return (
     <div className="flex w-full animate-in flex-col space-y-8 duration-500 fade-in-50">
-      <AdminPageHeader
+      <PageHeader
         actions={
           <>
             <ImportCoursesDialog />

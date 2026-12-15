@@ -29,7 +29,7 @@ const CoursesPage = (): JSX.Element => {
 
   return (
     <div className="flex w-full animate-in flex-col space-y-8 duration-500 fade-in-50">
-      <AdminPageHeader
+      <PageHeader
         actions={
           <>
             <ImportCoursesDialog />
@@ -150,7 +150,7 @@ export const Route = createFileRoute("/admin/courses")({
 ```
 
 - Ein Layout deklariert `const NAMESPACES = [...] as const` über `export const Route` und lädt sie vor. Hat es keine, lässt es die Option weg; ein `namespaces: []` gibt es nicht.
-- Ein Layout nennt jeden Namespace, den seine Seiten und deren Komponenten brauchen, auch die anderer Features, als einfache Strings in seinen `NAMESPACES`. `/app` listet `pages.license`, `pages.withdrawal` und `withdrawal.validations` auf, weil seine Übersicht die Lizenzkarte und das Angebot und seine Lizenzseite die Widerrufskarte zeigt; `/admin/users` listet `pages.admin.customers`, `pages.admin.orders` und `pages.admin.users.license` auf; und `/_site/_marketing` und `/_site/docs` listen `auth.validations` auf, weil ihre Footer das Newsletter-Formular zeigen, das Marketing-Layout außerdem `withdrawal.validations`. Fällt ein Feature weg, werden seine Nachrichtendateien gelöscht, und die Bereinigungsregel löscht jeden String, der eine davon nennt ([Testen](/docs/conventions/testing#tests-follow-the-features)).
+- Ein Layout nennt jeden Namespace, den seine Seiten und deren Komponenten brauchen, auch die anderer Features, als einfache Strings in seinen `NAMESPACES`. `/app` listet `pages.license`, `pages.billing`, `components.custom.continue-learning`, `components.custom.recent-orders`, `pages.withdrawal` und `withdrawal.validations` auf, weil seine Übersicht die Lizenzzusammenfassung, die letzten Bestellungen und den Kurs zum Fortsetzen und seine Lizenzseite die Widerrufskarte zeigt; `/admin/users` listet `pages.admin.customers`, `pages.admin.orders` und `pages.admin.users.license` auf; und `/_site/_marketing` und `/_site/docs` listen `auth.validations` auf, weil ihre Footer das Newsletter-Formular zeigen, das Marketing-Layout außerdem `withdrawal.validations`. Fällt ein Feature weg, werden seine Nachrichtendateien gelöscht, und die Bereinigungsregel löscht jeden String, der eine davon nennt ([Testen](/docs/conventions/testing#tests-follow-the-features)).
 - Die Komponente, sofern das Layout eine rendert, heißt `<Name>Layout` und platziert ein `<Outlet />`.
 - Ein Guard gehört in `beforeLoad` des Layouts, dem die Seiten gehören: `beforeLoad: requireAdmin` in `admin.tsx`, `requireSignedIn` in `app.tsx`, außerdem in beide Layouts der Auth-Seiten. Eine Adminseite oder ein Layout, das eine eigene Berechtigung braucht, ergänzt `beforeLoad: requirePermission(PERMISSION)` und dasselbe `PERMISSION` in `staticData`, wie `admin.courses.tsx` oben ([Rollen und Berechtigungen](/docs/guides/roles-and-permissions#pages-and-menus)). Guards entscheiden nur über die Navigation; jede Serverfunktion prüft trotzdem ihre eigene Berechtigung.
 

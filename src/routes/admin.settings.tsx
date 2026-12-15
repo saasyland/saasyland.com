@@ -21,10 +21,10 @@ import { pageHead } from "~/src/lib/seo"
 
 import { Tabs, TabsContent } from "~/src/presentation/components/shadcn/tabs"
 
-import { AdminPageHeader } from "~/src/presentation/components/custom/admin/admin-page-header"
 import { AdminSettingsPending } from "~/src/presentation/components/custom/admin/auth-pending"
 import { BusinessLogoCard, BusinessProfileCard } from "~/src/presentation/components/custom/admin/business-profile-card"
 import { BUSINESS_PROFILE_PERMISSION } from "~/src/presentation/components/custom/admin/business-profile-pending"
+import { PageHeader } from "~/src/presentation/components/custom/page-header"
 import { PreferencesCard } from "~/src/presentation/components/custom/preferences-card"
 import { EmailCard } from "~/src/presentation/components/custom/settings/email-card"
 import { NameCard } from "~/src/presentation/components/custom/settings/name-card"
@@ -40,7 +40,7 @@ const SettingsPage = (): JSX.Element => {
 
   return (
     <Tabs className="w-full animate-in gap-0 duration-500 fade-in-50" selectedKey={tab}>
-      <AdminPageHeader
+      <PageHeader
         description={t("pages.admin.settings.description")}
         tabs={<SettingsTabs to={ROUTES.ADMIN.SETTINGS} />}
         title={t("pages.admin.settings.title")}

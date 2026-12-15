@@ -9,17 +9,17 @@ import { licenseSearchSchema } from "~/src/modules/license/license.zod"
 import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
 
 import { CLI_KEY_LINES, CLI_SETUP_LINES } from "~/src/data/cli"
-import { FEATURED_TIER, PRICING_TRUST_ITEMS, TIER_SUPPORT_PERKS } from "~/src/data/license"
+import { FEATURED_TIER, LICENSE_PAGE_GRID_CLASS, PRICING_TRUST_ITEMS, TIER_SUPPORT_PERKS } from "~/src/data/license"
 import { FEATURE_STATUS } from "~/src/data/navigation.constants"
 
 import { cn } from "~/src/lib/cn"
 import { tierFeatureStatuses, tierFeaturesWith } from "~/src/lib/tier-features"
 
-import { Card, CardAction, CardContent, CardHeader } from "~/src/presentation/components/shadcn/card"
+import { Card, CardAction, CardContent, CardFooter, CardHeader } from "~/src/presentation/components/shadcn/card"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
 import { CourseUnlocksPending } from "~/src/presentation/components/custom/app/courses-pending"
-import { PageHeaderPending } from "~/src/presentation/components/custom/app/pending-blocks"
+import { PageHeaderPending } from "~/src/presentation/components/custom/page-header"
 
 const usePendingLicenseView = () => {
   const queryClient = useQueryClient()
@@ -34,6 +34,7 @@ const usePendingLicenseView = () => {
   return {
     hasActivations: hasActiveLicense && typeof license.polarLicenseKeyId === "string",
     hasActiveLicense,
+    hasLicense: license !== undefined,
     hasPaymentActivated: search.checkoutId !== undefined && hasReachedTier(license, search.tier),
     isAwaitingPayment: search.checkoutId !== undefined,
     isBuying,
@@ -182,113 +183,207 @@ export const UpgradeOfferPending = (): JSX.Element => (
   </div>
 )
 
-const LicenseStatusCardPending = (): JSX.Element => (
-  <Card>
-    <CardHeader>
-      <Skeleton className="h-lh w-28 scale-y-70 text-base leading-snug" />
-      <Skeleton className="h-lh w-72 max-w-full scale-y-70 text-sm" />
+const CommandLinePending = (): JSX.Element => <Skeleton className="h-10.5 w-full rounded-md" />
+
+const CardHeaderPending = ({
+  hasAction = false,
+  hasDescription = true,
+}: Readonly<{ hasAction?: boolean; hasDescription?: boolean }>): JSX.Element => (
+  <CardHeader>
+    <Skeleton className="h-lh w-32 scale-y-70 text-base leading-snug" />
+    {hasDescription && <Skeleton className="h-lh w-72 max-w-full scale-y-70 text-sm" />}
+    {hasAction && (
       <CardAction>
         <Skeleton className="h-5.5 w-14 rounded-md" />
       </CardAction>
-    </CardHeader>
-    <CardContent className="flex flex-wrap items-center justify-between gap-4">
-      <Skeleton className="h-lh w-24 scale-y-70 text-lg" />
-      <Skeleton className="h-7 w-36 rounded-md" />
+    )}
+  </CardHeader>
+)
+
+export const MachineUsagePending = (): JSX.Element => (
+  <div className="flex flex-col gap-2">
+    <div className="flex justify-between text-body-sm">
+      <Skeleton className="h-lh w-20 scale-y-70" />
+      <Skeleton className="h-lh w-12 scale-y-70" />
+    </div>
+    <Skeleton className="h-1 w-full rounded-full" />
+  </div>
+)
+
+export const LicenseSummaryPending = (): JSX.Element => {
+  const view = usePendingLicenseView()
+
+  if (!view.hasLicense) {
+    return (
+      <Card className="lg:col-span-3">
+        <CardContent className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+          <Skeleton className="size-10 shrink-0 rounded-lg" />
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <Skeleton className="h-lh w-56 max-w-full scale-y-70 text-body" />
+            <Skeleton className="h-lh w-80 max-w-full scale-y-70 text-body-sm" />
+          </div>
+          <Skeleton className="h-7 w-28 rounded-md" />
+        </CardContent>
+      </Card>
+    )
+  }
+
+  return (
+    <Card className="lg:col-span-1">
+      <CardHeaderPending hasAction />
+      <CardContent className="flex flex-1 flex-col justify-end gap-3">
+        {view.hasActivations && <MachineUsagePending />}
+        {!view.hasActivations && <TextLines className="text-body-sm" />}
+      </CardContent>
+      <CardFooter>
+        <Skeleton className="h-7 w-36 rounded-md" />
+      </CardFooter>
+    </Card>
+  )
+}
+
+export const QuickStartPending = (): JSX.Element | false => {
+  const view = usePendingLicenseView()
+
+  return (
+    view.hasActiveLicense &&
+    !view.isAwaitingPayment && (
+      <Card className="lg:col-span-2">
+        <CardHeaderPending />
+        <CardContent className="flex flex-1 flex-col justify-center">
+          <CommandLinePending />
+        </CardContent>
+        <CardFooter className="gap-2">
+          <Skeleton className="h-7 w-32 rounded-md" />
+          <Skeleton className="h-7 w-24 rounded-md" />
+        </CardFooter>
+      </Card>
+    )
+  )
+}
+
+export const SupportPerksPending = (): JSX.Element | false => {
+  const view = usePendingLicenseView()
+
+  return (
+    view.supportPerks.length > 0 && (
+      <Card className="lg:col-span-3">
+        <CardHeaderPending />
+        <CardContent>
+          <div className="grid gap-3 md:grid-cols-[repeat(auto-fit,minmax(18rem,1fr))]">
+            {view.supportPerks.map((perk) => (
+              <div className="flex flex-col items-start gap-3 rounded-md border border-border p-4" key={perk}>
+                <Skeleton className="h-lh w-36 scale-y-70 text-body-sm" />
+                <TextLines className="text-body-sm" />
+                <Skeleton className="h-7 w-40 rounded-md" />
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+    )
+  )
+}
+
+const KeyCardPending = ({ isActive }: Readonly<{ isActive: boolean }>): JSX.Element => (
+  <Card>
+    <CardHeaderPending />
+    <CardContent className="flex flex-col items-start gap-3">
+      {isActive && <CommandLinePending />}
+      {isActive && <Skeleton className="h-7 w-28 rounded-md" />}
+      {!isActive && <Skeleton className="h-lh w-3/4 scale-y-70 text-sm" />}
+      {!isActive && (
+        <div className="flex flex-wrap items-center gap-3">
+          <Skeleton className="h-7 w-36 rounded-md" />
+          <Skeleton className="h-7 w-28 rounded-md" />
+        </div>
+      )}
     </CardContent>
   </Card>
 )
 
-const CommandLinePending = (): JSX.Element => <Skeleton className="h-10.5 w-full rounded-md" />
+const DetailsCardPending = ({ isActive }: Readonly<{ isActive: boolean }>): JSX.Element => (
+  <Card>
+    <CardHeaderPending hasDescription={false} />
+    <CardContent className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-body-sm">
+      <Skeleton className="h-lh w-16 scale-y-70" />
+      <Skeleton className="h-lh w-20 scale-y-70 justify-self-end" />
+      <Skeleton className="h-lh w-24 scale-y-70" />
+      <Skeleton className="h-lh w-6 scale-y-70 justify-self-end" />
+    </CardContent>
+    <CardFooter className="flex-col items-start gap-3">
+      <Skeleton className="h-7 w-36 rounded-md" />
+      {isActive && <Skeleton className="h-lh w-44 scale-y-70 text-spec" />}
+    </CardFooter>
+  </Card>
+)
 
-const ActiveLicensePending = (): JSX.Element => (
-  <>
-    <div className="space-y-2">
-      <Skeleton className="h-lh w-24 scale-y-70 text-sm" />
-      <CommandLinePending />
-    </div>
-    <TextLines className="text-sm" />
-    <div className="flex flex-col gap-4">
-      {CLI_KEY_LINES.map(({ id }) => (
-        <div className="space-y-1.5" key={id}>
+const GetStartedPending = ({ includesKey }: Readonly<{ includesKey: boolean }>): JSX.Element => (
+  <Card>
+    <CardHeaderPending />
+    <CardContent className="flex flex-col gap-4">
+      <div className="flex max-w-md flex-col gap-3">
+        <Skeleton className="h-lh w-28 scale-y-70 text-spec" />
+        <Skeleton className="h-1 w-full rounded-full" />
+      </div>
+      <div className="divide-y divide-border border-t border-border">
+        <div className="flex gap-4 py-4">
+          <Skeleton className="size-6 shrink-0 rounded-full" />
+          <Skeleton className="h-lh w-40 scale-y-70 text-body-sm" />
+        </div>
+        {includesKey && (
+          <div className="flex gap-4 py-4">
+            <Skeleton className="size-6 shrink-0 rounded-full" />
+            <div className="flex min-w-0 flex-1 flex-col gap-2.5">
+              <Skeleton className="h-lh w-48 scale-y-70 text-body-sm" />
+              <CommandLinePending />
+            </div>
+          </div>
+        )}
+        {CLI_SETUP_LINES.map(({ id }) => (
+          <div className="flex gap-4 py-4 last:pb-0" key={id}>
+            <Skeleton className="size-6 shrink-0 rounded-full" />
+            <div className="flex min-w-0 flex-1 flex-col gap-2.5">
+              <Skeleton className="h-lh w-56 max-w-full scale-y-70 text-body-sm" />
+              <CommandLinePending />
+              <TextLines className="text-body-sm" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </CardContent>
+  </Card>
+)
+
+const CommandsCardPending = (): JSX.Element => (
+  <Card>
+    <CardHeaderPending />
+    <CardContent className="grid gap-4 md:grid-cols-2">
+      {CLI_KEY_LINES.filter(({ id }) => !CLI_SETUP_LINES.some((line) => line.id === id)).map(({ id }) => (
+        <div className="flex flex-col gap-1.5" key={id}>
           <CommandLinePending />
           <Skeleton className="h-lh w-2/3 scale-y-70 text-sm" />
         </div>
       ))}
-    </div>
-    <Skeleton className="h-lh w-1/2 scale-y-70 text-sm" />
-  </>
-)
-
-const InactiveLicensePending = (): JSX.Element => (
-  <div className="flex flex-col items-start gap-4">
-    <Skeleton className="h-lh w-3/4 scale-y-70 text-sm" />
-    <div className="flex flex-wrap items-center gap-3">
-      <Skeleton className="h-7 w-36 rounded-md" />
-      <Skeleton className="h-7 w-28 rounded-md" />
-    </div>
-  </div>
-)
-
-const LicenseCardPending = ({ isActive }: Readonly<{ isActive: boolean }>): JSX.Element => (
-  <Card>
-    <CardHeader>
-      <Skeleton className="h-lh w-24 scale-y-70 text-base leading-snug" />
-    </CardHeader>
-    <CardContent className="flex flex-col gap-4">
-      {isActive && <ActiveLicensePending />}
-      {!isActive && <InactiveLicensePending />}
-      <Skeleton className="h-lh w-3/4 scale-y-70 text-spec leading-relaxed" />
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-        <Skeleton className="h-7 w-36 rounded-md" />
-        {isActive && <Skeleton className="h-lh w-56 scale-y-70 text-spec" />}
-      </div>
     </CardContent>
+    <CardFooter>
+      <Skeleton className="h-lh w-3/4 scale-y-70 text-spec leading-relaxed" />
+    </CardFooter>
   </Card>
-)
-
-const GetStartedPending = (): JSX.Element => (
-  <div className="rounded-lg border border-border bg-card p-6 md:p-8">
-    <Skeleton className="h-lh w-40 scale-y-70 text-title" />
-    <TextLines className="mt-1.5 text-body-sm" />
-    <div className="mt-5 flex max-w-md flex-col gap-3">
-      <Skeleton className="h-lh w-28 scale-y-70 text-spec" />
-      <Skeleton className="h-1 w-full rounded-full" />
-    </div>
-    <div className="mt-5 divide-y divide-border border-y border-border">
-      <div className="flex gap-4 py-4">
-        <Skeleton className="size-6 shrink-0 rounded-full" />
-        <Skeleton className="h-lh w-40 scale-y-70 text-body-sm" />
-      </div>
-      <div className="flex gap-4 py-4">
-        <Skeleton className="size-6 shrink-0 rounded-full" />
-        <div className="flex min-w-0 flex-1 flex-col gap-2.5">
-          <Skeleton className="h-lh w-48 scale-y-70 text-body-sm" />
-          <CommandLinePending />
-        </div>
-      </div>
-      {CLI_SETUP_LINES.map(({ id }) => (
-        <div className="flex gap-4 py-4" key={id}>
-          <Skeleton className="size-6 shrink-0 rounded-full" />
-          <div className="flex min-w-0 flex-1 flex-col gap-2.5">
-            <Skeleton className="h-lh w-56 max-w-full scale-y-70 text-body-sm" />
-            <CommandLinePending />
-            <TextLines className="text-body-sm" />
-          </div>
-        </div>
-      ))}
-    </div>
-  </div>
 )
 
 export const LicenseActivationsPending = (): JSX.Element => (
   <Card>
-    <CardHeader>
-      <Skeleton className="h-lh w-20 scale-y-70 text-base leading-snug" />
-      <TextLines className="text-sm" />
-    </CardHeader>
+    <CardHeaderPending />
     <CardContent className="flex flex-col gap-4">
-      <Skeleton className="h-lh w-20 scale-y-70 text-spec" />
-      <Skeleton className="h-lh w-56 scale-y-70 text-sm" />
+      <div className="flex max-w-md flex-col gap-2">
+        <div className="flex justify-between text-body-sm">
+          <Skeleton className="h-lh w-16 scale-y-70" />
+          <Skeleton className="h-lh w-24 scale-y-70" />
+        </div>
+        <Skeleton className="h-1 w-full rounded-full" />
+      </div>
+      <Skeleton className="h-36 w-full rounded-lg" />
     </CardContent>
   </Card>
 )
@@ -306,37 +401,15 @@ export const WithdrawalCardPending = (): JSX.Element => (
   </Card>
 )
 
-const SupportPerksPending = ({ perks }: Readonly<{ perks: readonly string[] }>): JSX.Element => (
-  <Card>
-    <CardHeader>
-      <Skeleton className="h-lh w-28 scale-y-70 text-base leading-snug" />
-      <Skeleton className="h-lh w-72 max-w-full scale-y-70 text-sm" />
-    </CardHeader>
-    <CardContent className="flex flex-col divide-y divide-border">
-      {perks.map((perk) => (
-        <div className="flex flex-col items-start gap-3 py-4 first:pt-0 last:pb-0" key={perk}>
-          <Skeleton className="h-lh w-36 scale-y-70 text-sm" />
-          <TextLines className="text-sm" />
-          <Skeleton className="h-7 w-40 rounded-md" />
-        </div>
-      ))}
-    </CardContent>
-  </Card>
-)
-
 export const LicenseOverviewPending = (): JSX.Element => {
   const view = usePendingLicenseView()
 
   return (
     <>
       {view.isAwaitingPayment && <ActivationPending />}
-      {view.hasPaymentActivated && <GetStartedPending />}
+      {view.hasPaymentActivated && <GetStartedPending includesKey />}
       {view.showsChosenTier && <ChosenTierPending />}
       {view.showsUpgrade && <UpgradeOfferPending />}
-      {view.showsLicense && <LicenseStatusCardPending />}
-      {view.hasActiveLicense && !view.isAwaitingPayment && <GetStartedPending />}
-      {view.supportPerks.length > 0 && <SupportPerksPending perks={view.supportPerks} />}
-      {view.isBuying && <LicenseOfferPending hasChosenTier={view.showsChosenTier} />}
     </>
   )
 }
@@ -345,17 +418,27 @@ export const AppLicensePending = (): JSX.Element => {
   const view = usePendingLicenseView()
 
   return (
-    <div aria-busy="true" className="flex w-full flex-col gap-8 pb-8">
+    <div aria-busy="true" className="flex w-full flex-col gap-8">
       <PageHeaderPending />
       {view.isAwaitingPayment && <ActivationPending />}
-      {view.hasPaymentActivated && <GetStartedPending />}
+      {view.hasPaymentActivated && <GetStartedPending includesKey />}
       {view.showsChosenTier && <ChosenTierPending />}
       {view.showsUpgrade && <UpgradeOfferPending />}
-      {view.showsLicense && <LicenseCardPending isActive={view.hasActiveLicense} />}
-      {view.hasActivations && <LicenseActivationsPending />}
-      {view.hasActiveLicense && <WithdrawalCardPending />}
+      {view.showsLicense && (
+        <div className={LICENSE_PAGE_GRID_CLASS}>
+          <div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
+            <KeyCardPending isActive={view.hasActiveLicense} />
+            {view.hasActivations && <LicenseActivationsPending />}
+            {view.hasActiveLicense && !view.isAwaitingPayment && <GetStartedPending includesKey={false} />}
+            {view.hasActiveLicense && <CommandsCardPending />}
+          </div>
+          <div className="flex min-w-0 flex-col gap-6">
+            <DetailsCardPending isActive={view.hasActiveLicense} />
+            {view.hasActiveLicense && <WithdrawalCardPending />}
+          </div>
+        </div>
+      )}
       {view.isBuying && <LicenseOfferPending hasChosenTier={view.showsChosenTier} />}
-      <Skeleton className="h-lh w-28 scale-y-70 text-sm" />
     </div>
   )
 }

@@ -8,9 +8,9 @@ import { DATA_GRID_ACTIONS_SIZE } from "~/src/data/data-grid"
 import { Card, CardContent, CardHeader } from "~/src/presentation/components/shadcn/card"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
-import { AdminPageHeaderPending } from "~/src/presentation/components/custom/admin/admin-page-header"
 import { FieldPending } from "~/src/presentation/components/custom/admin/pending-blocks"
 import { DataGridPending } from "~/src/presentation/components/custom/data-grid-pending"
+import { PageHeaderPending } from "~/src/presentation/components/custom/page-header"
 
 const COURSE_FORM_FIELDS = ["title", "summary", "slug"] as const
 const COURSE_LIST_ACTIONS = 3
@@ -36,7 +36,7 @@ const COURSE_PENDING_COLUMNS = [
 
 export const AdminCoursesPending = (): JSX.Element => (
   <div aria-busy="true" className="flex w-full flex-col space-y-8">
-    <AdminPageHeaderPending actions={COURSE_LIST_ACTIONS} />
+    <PageHeaderPending actions={COURSE_LIST_ACTIONS} />
     <DataGridPending actionsWidth={DATA_GRID_ACTIONS_SIZE} columns={COURSE_PENDING_COLUMNS} isReorderable isSelectable />
   </div>
 )
@@ -60,14 +60,14 @@ const CourseFormPending = (): JSX.Element => (
 
 export const AdminCourseCreatePending = (): JSX.Element => (
   <div aria-busy="true" className="flex w-full max-w-3xl flex-col space-y-8">
-    <AdminPageHeaderPending />
+    <PageHeaderPending />
     <CourseFormPending />
   </div>
 )
 
 export const AdminCourseEditorPending = (): JSX.Element => (
   <div aria-busy="true" className="flex w-full flex-col space-y-8">
-    <AdminPageHeaderPending actions={1} />
+    <PageHeaderPending actions={1} />
     <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,28rem)_1fr]">
       <div className="flex flex-col gap-6">
         <CourseFormPending />
@@ -118,7 +118,7 @@ const LESSON_SIDE_CARDS = ["video", "materials"] as const
 
 export const AdminLessonEditorPending = (): JSX.Element => (
   <div aria-busy="true" className="flex w-full flex-col space-y-8">
-    <AdminPageHeaderPending actions={1} hasBack />
+    <PageHeaderPending actions={1} hasBack />
     <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_26rem]">
       <Card>
         <CardHeader>

@@ -161,7 +161,9 @@ describe("lesson page", () => {
       expect(save).toHaveBeenCalledOnce()
     })
     expect(save.mock.calls[0]?.[0]).toStrictEqual({ completed: false, lessonId: "lesson-sessions", positionMs: 50_400 })
-    expect(invalidate).not.toHaveBeenCalled()
+    await waitFor(() => {
+      expect(invalidate.mock.calls).toStrictEqual([[{ queryKey: COURSE_QUERY_KEYS.CURRENT }]])
+    })
 
     setCoursePage(completeLesson(LEARNER_PAGE, "sessions"))
     renderedPlayer()?.onEnded?.()

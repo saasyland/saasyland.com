@@ -29,7 +29,7 @@ const CoursesPage = (): JSX.Element => {
 
   return (
     <div className="flex w-full animate-in flex-col space-y-8 duration-500 fade-in-50">
-      <AdminPageHeader
+      <PageHeader
         actions={
           <>
             <ImportCoursesDialog />
@@ -150,7 +150,7 @@ export const Route = createFileRoute("/admin/courses")({
 ```
 
 - Layout deklaruje `const NAMESPACES = [...] as const` nad `export const Route` i wczytuje je z wyprzedzeniem. Gdy nie ma żadnych, pomija tę opcję; nie ma `namespaces: []`.
-- Layout wymienia w swoich `NAMESPACES`, jako zwykłe napisy, każdą przestrzeń nazw, której potrzebują jego strony i ich komponenty, także przestrzenie nazw innych funkcji. `/app` wymienia `pages.license`, `pages.withdrawal` i `withdrawal.validations`, bo jego przegląd pokazuje kartę licencji i ofertę, a strona licencji – kartę odstąpienia od umowy; `/admin/users` wymienia `pages.admin.customers`, `pages.admin.orders` i `pages.admin.users.license`, a `/_site/_marketing` i `/_site/docs` wymieniają `auth.validations`, bo ich stopki pokazują formularz newslettera, przy czym layout marketingowy wymienia też `withdrawal.validations`. Pominięcie funkcji usuwa jej pliki komunikatów, a reguła czyszczenia usuwa każdy napis, który wskazuje jeden z nich ([Testy](/docs/conventions/testing#tests-follow-the-features)).
+- Layout wymienia w swoich `NAMESPACES`, jako zwykłe napisy, każdą przestrzeń nazw, której potrzebują jego strony i ich komponenty, także przestrzenie nazw innych funkcji. `/app` wymienia `pages.license`, `pages.billing`, `components.custom.continue-learning`, `components.custom.recent-orders`, `pages.withdrawal` i `withdrawal.validations`, bo jego przegląd pokazuje podsumowanie licencji, ostatnie zamówienia i kurs do wznowienia, a strona licencji – kartę odstąpienia od umowy; `/admin/users` wymienia `pages.admin.customers`, `pages.admin.orders` i `pages.admin.users.license`, a `/_site/_marketing` i `/_site/docs` wymieniają `auth.validations`, bo ich stopki pokazują formularz newslettera, przy czym layout marketingowy wymienia też `withdrawal.validations`. Pominięcie funkcji usuwa jej pliki komunikatów, a reguła czyszczenia usuwa każdy napis, który wskazuje jeden z nich ([Testy](/docs/conventions/testing#tests-follow-the-features)).
 - Komponent, jeśli layout go renderuje, nazywa się `<Name>Layout` i umieszcza `<Outlet />`.
 - Guard trafia do `beforeLoad` w layoucie, do którego należą strony: `beforeLoad: requireAdmin` w `admin.tsx`, `requireSignedIn` w `app.tsx` oraz w obu layoutach stron uwierzytelniania. Strona lub layout panelu administracyjnego, który wymaga własnego uprawnienia, dodaje `beforeLoad: requirePermission(PERMISSION)` i to samo `PERMISSION` w `staticData`, jak `admin.courses.tsx` powyżej ([Role i uprawnienia](/docs/guides/roles-and-permissions#pages-and-menus)). Guardy decydują tylko o nawigacji; każda funkcja serwerowa i tak sprawdza własne uprawnienie.
 

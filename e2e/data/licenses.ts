@@ -13,6 +13,8 @@ export const TEST_LICENSED_ACCOUNT = {
   role: ROLE_CODES.CUSTOMER,
 } as const
 
+export const TEST_PURCHASE_CREATED_AT = "2025-01-01T09:00:00.000Z"
+
 export const TEST_LICENSE = {
   activation: { createdAt: "2025-01-01T12:00:00.000Z", id: "3f8e2a91-6c4d-4b7e-a2f5-9d1c8e7b6a40", label: "Development laptop" },
   id: "test-license",
@@ -20,6 +22,7 @@ export const TEST_LICENSE = {
   polarCustomerId: "cus_test-licensed",
   polarLicenseKeyId: "lk_test-licensed",
   polarOrderId: "ord_test-licensed",
+  purchaseCreatedAt: TEST_PURCHASE_CREATED_AT,
   status: LICENSE_STATUS.ACTIVE,
   tier: LICENSE_TIER.CORE,
   user: TEST_LICENSED_ACCOUNT,
@@ -54,6 +57,7 @@ const cliTestLicense = (parallelIndex: number) => {
     polarCustomerId: `cus_${id}`,
     polarLicenseKeyId: `lk_${id}`,
     polarOrderId: `ord_${id}`,
+    purchaseCreatedAt: TEST_PURCHASE_CREATED_AT,
     status: LICENSE_STATUS.ACTIVE,
     tier: LICENSE_TIER.CORE,
     user: { email: `${id}@example.test`, id, name: `Test CLI Licensee ${String(parallelIndex)}`, role: ROLE_CODES.CUSTOMER },
@@ -64,6 +68,8 @@ export const TEST_CLI_LICENSES = Array.from({ length: PARALLEL_WORKERS }, (_, pa
 
 export const TEST_LICENSES = [TEST_LICENSE, TEST_COURSE_LICENSE, ...TEST_CLI_LICENSES]
 
+const MACHINES_ORDER_PLACED_AT = "2026-11-01T09:00:00.000Z"
+
 export const TEST_MACHINES_LICENSE = {
   activations: [
     { createdAt: "2026-11-01T10:00:00.000Z", id: "7c1e4b2a-3d5f-4a6b-8c9d-0e1f2a3b4c50", label: "Studio Mac", platform: PLATFORM.MACOS },
@@ -72,10 +78,11 @@ export const TEST_MACHINES_LICENSE = {
   id: "test-machines-license",
   key: "SAASY-TEST-MACHINES",
   lessonOpenedAt: "2026-11-02T10:00:00.000Z",
-  order: { id: "ord_test-machines", placedAt: "2026-11-01T09:00:00.000Z" },
+  order: { id: "ord_test-machines", placedAt: MACHINES_ORDER_PLACED_AT },
   polarCustomerId: "cus_test-machines",
   polarLicenseKeyId: "lk_test-machines",
   polarOrderId: "ord_test-machines",
+  purchaseCreatedAt: MACHINES_ORDER_PLACED_AT,
   status: LICENSE_STATUS.ACTIVE,
   tier: LICENSE_TIER.COMPLETE,
   user: { email: "machines@example.test", id: "test-machines", name: "Test Machines Licensee", role: ROLE_CODES.CUSTOMER },
@@ -90,6 +97,7 @@ const tierTestLicense = (tier: LicenseTier, status: LicenseStatus) => {
     polarCustomerId: `cus_${id}`,
     polarLicenseKeyId: `lk_${id}`,
     polarOrderId: `ord_${id}`,
+    purchaseCreatedAt: TEST_PURCHASE_CREATED_AT,
     status,
     tier,
     user: { email: `${id}@example.test`, id, name: `Test ${tier} ${status} licensee`, role: ROLE_CODES.CUSTOMER },

@@ -149,6 +149,10 @@ const getCatalogue = zod.object({
   locale: localeField,
 })
 
+const getCurrentCourses = zod.object({
+  locale: localeField,
+})
+
 const getCourse = zod.object({
   locale: localeField,
   slug: slugField,
@@ -198,6 +202,7 @@ export const courseZodSchemas = {
   getCourseEditor,
   getCourseShowcase,
   getCourses,
+  getCurrentCourses,
   importCourses,
   moveCourse,
   removeCourseCover,

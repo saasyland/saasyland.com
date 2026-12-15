@@ -12,10 +12,12 @@ import { useEmailVerification } from "~/src/hooks/use-email-verification"
 import { useLicenseKey } from "~/src/hooks/use-license-key"
 
 import { CLI_COMMAND, CLI_SETUP_LINES } from "~/src/data/cli"
+import { LICENSE_SETUP_ID } from "~/src/data/license"
 import { REFUND_TERMS } from "~/src/data/refunds"
 
 import { cn } from "~/src/lib/cn"
 
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 import { Progress, ProgressLabel } from "~/src/presentation/components/shadcn/progress"
 import { Spinner } from "~/src/presentation/components/shadcn/spinner"
 
@@ -50,7 +52,7 @@ const Step = ({ children, done, number, title }: StepProps): JSX.Element => {
   const t = useTranslations("pages.license.setup")
 
   return (
-    <li className="flex gap-4 py-4">
+    <li className="flex gap-4 py-4 last:pb-0">
       <span
         aria-hidden
         className={cn("flex size-6 shrink-0 items-center justify-center rounded-full text-label tabular-nums", {
@@ -106,7 +108,7 @@ const KeyToCopy = ({ onCopy }: Readonly<{ onCopy: () => void }>): JSX.Element =>
   return <CommandLine copyLabel={t("pages.license.copy.key")} isCommand={false} onCopy={onCopy} value={key} />
 }
 
-export const GetStarted = (): JSX.Element | undefined => {
+export const GetStarted = ({ includesKey }: { readonly includesKey: boolean }): JSX.Element | undefined => {
   const t = useTranslations()
   const headingId = useId()
   const [hasCopiedKey, setHasCopiedKey] = useState(false)
@@ -119,36 +121,45 @@ export const GetStarted = (): JSX.Element | undefined => {
 
   const ran = { [CLI_COMMAND.ACTIVATE]: license.activatedAt !== null, [CLI_COMMAND.INIT]: license.deliveredAt !== null }
   const keyDone = hasCopiedKey || ran[CLI_COMMAND.ACTIVATE]
-  const steps = [true, keyDone, ...CLI_SETUP_LINES.map(({ id }) => ran[id])]
+  const steps = [true, ...(includesKey ? [keyDone] : []), ...CLI_SETUP_LINES.map(({ id }) => ran[id])]
+  const firstCommandNumber = includesKey ? STEP_NUMBER_BASE + 1 : STEP_NUMBER_BASE
   const done = steps.filter(Boolean).length
 
   return (
-    <section aria-labelledby={headingId} className="rounded-lg border border-border bg-card p-6 md:p-8">
-      <h2 className="text-title text-balance text-foreground" id={headingId}>
-        {t("pages.license.setup.title")}
-      </h2>
-      <p className="mt-1.5 max-w-[60ch] text-body-sm text-pretty text-muted-foreground">{t("pages.license.setup.description")}</p>
-      <Progress className="mt-5 max-w-md **:data-[slot=progress-indicator]:bg-ring" maxValue={steps.length} value={done}>
-        <ProgressLabel className="text-spec text-muted-foreground">
-          {t("pages.license.setup.progress", { done, total: steps.length })}
-        </ProgressLabel>
-      </Progress>
-      <ol className="mt-5 divide-y divide-border border-y border-border">
-        <Step done title={t("pages.license.setup.steps.purchase", { tier: t(`components.custom.pricing.tiers.${license.tier}.name`) })} />
-        <Step done={keyDone} number={STEP_NUMBER_BASE} title={t("pages.license.setup.steps.key.title")}>
-          <KeyToCopy
-            onCopy={() => {
-              setHasCopiedKey(true)
-            }}
-          />
-        </Step>
-        {CLI_SETUP_LINES.map(({ command, id }, index) => (
-          <Step done={ran[id]} key={id} number={STEP_NUMBER_BASE + index + 1} title={t(`pages.license.setup.steps.${id}.title`)}>
-            <CommandLine copyLabel={t("pages.license.copy.command", { command })} isCommand value={command} />
-            <p className="text-body-sm text-pretty text-muted-foreground">{t.rich(`pages.license.setup.steps.${id}.body`, REFUND_TAGS)}</p>
-          </Step>
-        ))}
-      </ol>
-    </section>
+    <Card aria-labelledby={headingId} className="scroll-mt-6" id={LICENSE_SETUP_ID} role="region">
+      <CardHeader>
+        <CardTitle>
+          <h2 id={headingId}>{t("pages.license.setup.title")}</h2>
+        </CardTitle>
+        <CardDescription>{t("pages.license.setup.description")}</CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-4">
+        <Progress className="max-w-md **:data-[slot=progress-indicator]:bg-ring" maxValue={steps.length} value={done}>
+          <ProgressLabel className="text-spec font-normal text-muted-foreground">
+            {t("pages.license.setup.progress", { done, total: steps.length })}
+          </ProgressLabel>
+        </Progress>
+        <ol className="divide-y divide-border border-t border-border">
+          <Step done title={t("pages.license.setup.steps.purchase", { tier: t(`components.custom.pricing.tiers.${license.tier}.name`) })} />
+          {includesKey && (
+            <Step done={keyDone} number={STEP_NUMBER_BASE} title={t("pages.license.setup.steps.key.title")}>
+              <KeyToCopy
+                onCopy={() => {
+                  setHasCopiedKey(true)
+                }}
+              />
+            </Step>
+          )}
+          {CLI_SETUP_LINES.map(({ command, id }, index) => (
+            <Step done={ran[id]} key={id} number={firstCommandNumber + index} title={t(`pages.license.setup.steps.${id}.title`)}>
+              <CommandLine copyLabel={t("pages.license.copy.command", { command })} isCommand value={command} />
+              <p className="text-body-sm text-pretty text-muted-foreground">
+                {t.rich(`pages.license.setup.steps.${id}.body`, REFUND_TAGS)}
+              </p>
+            </Step>
+          ))}
+        </ol>
+      </CardContent>
+    </Card>
   )
 }

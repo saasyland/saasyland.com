@@ -1,0 +1,9 @@
+{
+  "title": "Ostatnie zamówienia",
+  "all": "Zobacz wszystkie",
+  "none": {
+    "title": "Brak zamówień",
+    "description": "Tutaj pojawią się Twoje zakupy i faktury do nich.",
+    "action": "Zobacz cennik"
+  }
+}

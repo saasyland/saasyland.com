@@ -8,29 +8,30 @@ description: "ルートによるページの組み立て、1 ファイルに 1 �
 ルートファイルは `<Name>Page` または `<Name>Layout` コンポーネント、`NAMESPACE` または `NAMESPACES`、ローダー、`head` を定義します。ページはウィジェットを配置するだけで、ウィジェットは `src/presentation/components/custom/<feature>/` にあります。レイアウトは次のようになります（`src/routes/app.tsx`）。
 
 ```tsx title="src/routes/app.tsx"
-const AppLayout = (): JSX.Element => (
-  <SidebarProvider className="h-svh overflow-hidden">
-    <AppSidebar />
-    <SidebarInset className="relative min-h-0 min-w-0 overflow-hidden">
-      <Background className="z-[-1]" glow={false} />
-      <ImpersonationBanner />
-      <AppHeader />
-      <div
-        className="custom-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pt-5 pb-6 md:px-6 md:pt-7 md:pb-8"
-        data-page-scroller
-      >
-        <div className="mx-auto w-full max-w-5xl">
-          <EmailVerificationBanner />
-          <Outlet />
+const AppLayout = (): JSX.Element => {
+  useWorkspacePreload(ROUTES.APP.INDEX)
+
+  return (
+    <SidebarProvider className="h-svh overflow-hidden">
+      <AppSidebar />
+      <SidebarInset className="relative min-h-0 min-w-0 overflow-hidden">
+        <Background className="z-[-1]" glow={false} />
+        <ImpersonationBanner />
+        <AppHeader />
+        <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller>
+          <div className={WORKSPACE_CONTENT_CLASS}>
+            <EmailVerificationBanner />
+            <Outlet />
+          </div>
+          <WithdrawalLink className="mt-auto w-full max-w-7xl pt-10" />
         </div>
-        <WithdrawalLink className="mx-auto mt-auto w-full max-w-5xl pt-10" />
-      </div>
-    </SidebarInset>
-  </SidebarProvider>
-)
+      </SidebarInset>
+    </SidebarProvider>
+  )
+}
 ```
 
-ウィンドウの代わりにコンテンツ領域がスクロールするため、この要素に `data-page-scroller` を付けます（[スクロールバー](/docs/ui/theme#scrollbars)）。
+ウィンドウの代わりにコンテンツ領域がスクロールするため、この要素に `data-page-scroller` を付けます（[スクロールバー](/docs/ui/theme#scrollbars)）。クラスは `src/data/workspace.ts` から読み込みます。管理コンソールのレイアウトと両方のレイアウトのスケルトンも同じファイルを読むので、2 つの画面が 1 つの枠を共有します。
 
 1 つのルートだけが使うサーバー関数は、そのルートファイル内で `createServerFn` を使って定義できます。
 

@@ -9,9 +9,9 @@ import { NEWSLETTER_ISSUE_COLUMN_SIZES, NEWSLETTER_SUBSCRIBER_COLUMN_SIZES } fro
 import { Card, CardContent, CardFooter, CardHeader } from "~/src/presentation/components/shadcn/card"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
-import { AdminPageHeaderPending } from "~/src/presentation/components/custom/admin/admin-page-header"
 import { FieldPending } from "~/src/presentation/components/custom/admin/pending-blocks"
 import { DataGridPending } from "~/src/presentation/components/custom/data-grid-pending"
+import { PageHeaderPending } from "~/src/presentation/components/custom/page-header"
 
 import { ROUTES } from "~/src/routes"
 
@@ -48,7 +48,7 @@ export const AdminNewsletterPending = (): JSX.Element => {
 
   return (
     <div className="flex min-h-0 w-full flex-1 flex-col">
-      <AdminPageHeaderPending actions={1} tabs={NEWSLETTER_TABS.length} />
+      <PageHeaderPending actions={1} tabs={NEWSLETTER_TABS.length} />
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden pt-8">{Page && <Page />}</div>
     </div>
   )
@@ -68,7 +68,7 @@ export const AdminNewsletterIssuesPending = (): JSX.Element => (
 
 export const AdminNewsletterComposePending = (): JSX.Element => (
   <div aria-busy="true" className="flex w-full flex-col space-y-8">
-    <AdminPageHeaderPending hasBack />
+    <PageHeaderPending hasBack />
     <div className="grid items-start gap-6 lg:grid-cols-2">
       <Card>
         <CardHeader>

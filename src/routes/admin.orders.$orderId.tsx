@@ -19,13 +19,13 @@ import { recordHead, rethrowAsNotFound } from "~/src/lib/not-found"
 
 import { AnchorButton } from "~/src/presentation/components/shadcn/button"
 
-import { AdminPageHeader } from "~/src/presentation/components/custom/admin/admin-page-header"
 import { AdminOrderPending, OrderDisputesPending, OrderPolarPending } from "~/src/presentation/components/custom/admin/payments-pending"
 import { OrderDisputes } from "~/src/presentation/components/custom/admin/payments/order-disputes"
 import { OrderPolar } from "~/src/presentation/components/custom/admin/payments/order-polar"
 import { OrderStatusBadge } from "~/src/presentation/components/custom/admin/payments/order-status-badge"
 import { OrderAccount, OrderSummary } from "~/src/presentation/components/custom/admin/payments/order-summary"
 import { OrderRefund } from "~/src/presentation/components/custom/admin/payments/refund-order-dialog"
+import { PageHeader } from "~/src/presentation/components/custom/page-header"
 
 import { ROUTES } from "~/src/routes"
 
@@ -41,7 +41,7 @@ const OrderPage = (): JSX.Element => {
 
   return (
     <div className="flex w-full animate-in flex-col gap-6 pb-6 duration-500 fade-in-50">
-      <AdminPageHeader
+      <PageHeader
         actions={
           <>
             {permits(REFUND_PERMISSION) && (
@@ -62,7 +62,7 @@ const OrderPage = (): JSX.Element => {
           <span className="font-mono text-spec break-all text-muted-foreground">{order.id}</span>
           <OrderStatusBadge status={order.status} />
         </div>
-      </AdminPageHeader>
+      </PageHeader>
 
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <div className="flex min-w-0 flex-col gap-6">

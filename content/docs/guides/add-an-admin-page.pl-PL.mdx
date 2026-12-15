@@ -32,7 +32,7 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { pageHead } from "~/src/lib/seo"
 
-import { AdminPageHeader } from "~/src/presentation/components/custom/admin/admin-page-header"
+import { PageHeader } from "~/src/presentation/components/custom/page-header"
 import { AdminReportsPending } from "~/src/presentation/components/custom/admin/reports-pending"
 import { ReportStats } from "~/src/presentation/components/custom/admin/reports/report-stats"
 
@@ -43,7 +43,7 @@ const ReportsPage = (): JSX.Element => {
 
   return (
     <div className="flex w-full flex-col space-y-8">
-      <AdminPageHeader description={t("metadata.description")} title={t("metadata.title")} />
+      <PageHeader description={t("metadata.description")} title={t("metadata.title")} />
 
       <ReportStats />
     </div>
@@ -73,7 +73,7 @@ export const Route = createFileRoute("/admin/reports")({
 
 `PERMISSION` to uprawnienie, którego potrzebują zapytania strony. `requirePermission` odsyła do `/admin` członka zespołu, który go nie ma, a `staticData.permission` ukrywa przed nim wpisy strony na pasku bocznym, w palecie i na pulpicie ([Role i uprawnienia](/docs/guides/roles-and-permissions#pages-and-menus)). Strona, którą może otworzyć każdy członek zespołu, pomija jedno i drugie.
 
-Zapytania potrzebne pierwszej części odpowiedzi strony trafiają do tego samego `Promise.all`, np. `context.queryClient.query({ ...getUsersQuery, staleTime: "static" })` w `src/routes/admin.users.all.tsx`; sekcja, która może poczekać, taka jak statystyka czy panel, dociera zamiast tego strumieniowo do swojego szkieletu ([Sekcje przesyłane strumieniowo](/docs/conventions/routes#streamed-sections)). `pageHead` buduje tytuł, opis, kanoniczny URL i odnośniki do innych wersji językowych na podstawie `metadata` z loadera. `AdminReportsPending` to własny szkielet strony, wyświetlany tylko wtedy, gdy nawigacja trwa dłużej niż <RepositoryFact name="navigationPendingMs" unit="millisecond" />. Zbuduj go w pliku szkieletów jej części serwisu, tutaj w nowym `custom/admin/reports-pending.tsx`, z `AdminPageHeaderPending` z `admin-page-header.tsx` dla nagłówka i z bloków z `pending-blocks.tsx`, tak aby odwzorowywał układ strony. Szkielet layoutu panelu administracyjnego odczytuje go z trasy, więc pojawia się on także wtedy, gdy ktoś wchodzi na `/admin/reports` spoza panelu administracyjnego.
+Zapytania potrzebne pierwszej części odpowiedzi strony trafiają do tego samego `Promise.all`, np. `context.queryClient.query({ ...getUsersQuery, staleTime: "static" })` w `src/routes/admin.users.all.tsx`; sekcja, która może poczekać, taka jak statystyka czy panel, dociera zamiast tego strumieniowo do swojego szkieletu ([Sekcje przesyłane strumieniowo](/docs/conventions/routes#streamed-sections)). `pageHead` buduje tytuł, opis, kanoniczny URL i odnośniki do innych wersji językowych na podstawie `metadata` z loadera. `AdminReportsPending` to własny szkielet strony, wyświetlany tylko wtedy, gdy nawigacja trwa dłużej niż <RepositoryFact name="navigationPendingMs" unit="millisecond" />. Zbuduj go w pliku szkieletów jej części serwisu, tutaj w nowym `custom/admin/reports-pending.tsx`, z `PageHeaderPending` z `page-header.tsx` dla nagłówka i z bloków z `pending-blocks.tsx`, tak aby odwzorowywał układ strony. Szkielet layoutu panelu administracyjnego odczytuje go z trasy, więc pojawia się on także wtedy, gdy ktoś wchodzi na `/admin/reports` spoza panelu administracyjnego.
 
 Zobacz [Szkielety ładowania](/docs/architecture/delivery-layer#loading-skeletons).
 

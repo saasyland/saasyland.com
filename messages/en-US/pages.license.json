@@ -1,7 +1,7 @@
 {
   "metadata": {
-    "title": "Your licence",
-    "description": "Your licence key, the machines that use it and your invoices."
+    "title": "Licence",
+    "description": "Your licence key, the machines that use it and how to set up the CLI."
   },
   "issued": "Licence key",
   "pending": "Your key is being issued. It appears here by itself in a few seconds.",
@@ -9,8 +9,6 @@
   "refunded": "This licence was refunded, so its key no longer works. Write to us if that looks wrong.",
   "usage": "Activate the key with the SaaSy Land CLI on each machine you build on. Keep the key private.",
   "commands": {
-    "activate": "Activates the key on this machine. Paste the key when the CLI asks for it; it stays hidden while you type.",
-    "init": "Generates a project in the {dir} folder. Generating a project is first use under the <refunds>Refund Policy</refunds>, so the refund within {days, number} days no longer applies after it.",
     "whoami": "Shows your tier, the slots in use and this machine's name.",
     "deactivate": "Frees this machine's slot and removes the key from it."
   },
@@ -95,10 +93,9 @@
   "activations": {
     "title": "Machines",
     "description": "Each machine where you activate the key uses one slot. Free a slot when you stop using a machine.",
-    "count": "{used, number} of {limit, number} in use",
+    "count": "{used, number} of {limit, number}",
     "unlimited": "{used, number} in use",
     "none": "No machines have used this key yet.",
-    "activated": "Activated {date}",
     "deactivate": "Free this slot",
     "deactivating": "Freeing...",
     "success": "Slot freed.",
@@ -112,13 +109,23 @@
       "description": "{machine} can no longer use the key until you activate it there again.",
       "cancel": "Keep the slot",
       "action": "Free the slot"
+    },
+    "slots": "Slots in use",
+    "noneDescription": "Run the activate command on a machine and it appears here.",
+    "columns": {
+      "machine": "Machine",
+      "platform": "System",
+      "activated": "Activated"
+    },
+    "unknownPlatform": "Unknown system",
+    "platforms": {
+      "darwin": "macOS",
+      "linux": "Linux",
+      "win32": "Windows"
     }
   },
-  "back": "Back to overview",
   "agreement": "The <licence>Commercial Licence</licence> covers the CLI and your rights to generated applications.",
   "statusCard": {
-    "title": "Your licence",
-    "description": "View your licence key and manage your activated machines.",
     "action": "Manage your licence",
     "active": "Active",
     "revoked": "Inactive",
@@ -154,5 +161,32 @@
     "cancel": "Keep this key",
     "confirm": "Replace key",
     "success": "Your licence key was replaced. Activate the new key on your machines and in CI."
+  },
+  "reveal": "Show the licence key",
+  "commandsTitle": "More commands",
+  "summary": {
+    "title": "Licence",
+    "machines": "Machines",
+    "machinesUsed": "{used, number} of {limit, number}",
+    "machinesUnlimited": "{used, plural, one {# machine} other {# machines}} in use, no limit",
+    "machinesUnavailable": "The machine count could not be read from Polar just now.",
+    "none": {
+      "title": "You don’t have a licence yet",
+      "description": "A licence unlocks the CLI, its updates and every paid lesson.",
+      "action": "See pricing"
+    }
+  },
+  "quickStart": {
+    "title": "Quick start",
+    "activate": "Activate your key on this machine. Paste it when the CLI asks; it stays hidden while you type.",
+    "init": "Your key is active. Generate your first project.",
+    "another": "Generate another project with the same key.",
+    "steps": "All setup steps",
+    "guide": "CLI guide"
+  },
+  "details": {
+    "title": "Details",
+    "tier": "Tier",
+    "limit": "Machine limit"
   }
 }

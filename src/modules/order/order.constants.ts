@@ -20,6 +20,8 @@ export const ORDER_INVOICE_STATUS = {
   PENDING: "pending",
 } as const
 
+export const RECENT_ORDERS_LIMIT = 3
+
 export const ORDER_INVOICE_POLL_MS = 2000
 
 export const ORDER_INVOICE_POLL_ATTEMPTS = 10
@@ -71,6 +73,7 @@ export const ORDER_QUERY_KEYS = {
   CHURN: ["order", "getChurn"],
   CURRENT: ["order", "current"],
   CURRENT_INVOICE: ["order", "currentInvoice"],
+  CURRENT_RECENT: ["order", "current", "recent"],
   CUSTOMERS: ["order", "getCustomers"],
   DETAIL: ["order", "getOrder"],
   FILTERS: ["order", "getOrderFilters"],

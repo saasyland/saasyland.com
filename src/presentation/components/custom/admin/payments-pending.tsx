@@ -11,9 +11,9 @@ import {
 import { Card, CardContent, CardHeader } from "~/src/presentation/components/shadcn/card"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
-import { AdminPageHeaderPending } from "~/src/presentation/components/custom/admin/admin-page-header"
 import { CustomerMachinesPending } from "~/src/presentation/components/custom/admin/license-pending"
 import { DataGridPending } from "~/src/presentation/components/custom/data-grid-pending"
+import { PageHeaderPending } from "~/src/presentation/components/custom/page-header"
 
 const USER_ORDER_ROWS = ["first", "second"] as const
 
@@ -40,7 +40,7 @@ const ORDER_PENDING_COLUMNS = [
 
 export const AdminOrdersPending = (): JSX.Element => (
   <div aria-busy="true" className="flex w-full flex-col space-y-8">
-    <AdminPageHeaderPending />
+    <PageHeaderPending />
     <DataGridPending columns={ORDER_PENDING_COLUMNS} isSelectable />
   </div>
 )
@@ -85,9 +85,9 @@ export const OrderDisputesPending = (): JSX.Element => (
 
 export const AdminOrderPending = (): JSX.Element => (
   <div aria-busy="true" className="flex w-full flex-col gap-6 pb-6">
-    <AdminPageHeaderPending actions={1} hasBack>
+    <PageHeaderPending actions={1} hasBack>
       <Skeleton className="h-lh w-56 max-w-full scale-y-70 font-mono text-spec" />
-    </AdminPageHeaderPending>
+    </PageHeaderPending>
     <div className="grid items-start gap-6 lg:grid-cols-2">
       <div className="flex min-w-0 flex-col gap-6">
         <Card>

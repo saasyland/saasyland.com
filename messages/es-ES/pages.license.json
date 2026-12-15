@@ -1,7 +1,7 @@
 {
   "metadata": {
-    "title": "Tu licencia",
-    "description": "Tu clave de licencia, los dispositivos que la usan y tus facturas."
+    "title": "Licencia",
+    "description": "Tu clave de licencia, los dispositivos que la usan y cómo configurar la CLI."
   },
   "issued": "Clave de licencia",
   "pending": "Estamos emitiendo tu clave. Aparecerá aquí sola en unos segundos.",
@@ -9,8 +9,6 @@
   "refunded": "Esta licencia se reembolsó, así que su clave ya no funciona. Escríbenos si crees que es un error.",
   "usage": "Activa la clave con la CLI de SaaSy Land en cada dispositivo en el que desarrolles. Mantén la clave en privado.",
   "commands": {
-    "activate": "Activa la clave en este dispositivo. Pega la clave cuando la CLI te la pida; no se muestra mientras escribes.",
-    "init": "Genera un proyecto en la carpeta {dir}. Generar un proyecto cuenta como primer uso según la <refunds>Política de reembolsos</refunds>, así que después ya no se aplica el reembolso de {days, number} días.",
     "whoami": "Muestra tu paquete, las activaciones en uso y el nombre de este dispositivo.",
     "deactivate": "Libera la activación de este dispositivo y borra la clave de él."
   },
@@ -95,10 +93,9 @@
   "activations": {
     "title": "Dispositivos",
     "description": "Cada dispositivo en el que activas la clave ocupa una activación. Libérala cuando dejes de usar ese dispositivo.",
-    "count": "{used, number} de {limit, number} en uso",
+    "count": "{used, number} de {limit, number}",
     "unlimited": "{used, number} en uso",
     "none": "Ningún dispositivo ha utilizado esta clave todavía.",
-    "activated": "Activado el {date}",
     "deactivate": "Liberar esta activación",
     "deactivating": "Liberando…",
     "success": "Activación liberada.",
@@ -112,13 +109,23 @@
       "description": "{machine} no podrá usar la clave hasta que vuelvas a activarla allí.",
       "cancel": "Mantenerla",
       "action": "Liberar activación"
+    },
+    "slots": "Activaciones en uso",
+    "noneDescription": "Ejecuta el comando activate en un dispositivo y aparecerá aquí.",
+    "columns": {
+      "machine": "Dispositivo",
+      "platform": "Sistema",
+      "activated": "Fecha de activación"
+    },
+    "unknownPlatform": "Sistema desconocido",
+    "platforms": {
+      "darwin": "macOS",
+      "linux": "Linux",
+      "win32": "Windows"
     }
   },
-  "back": "Volver al resumen",
   "agreement": "La <licence>Licencia Comercial</licence> regula la CLI y tus derechos sobre las aplicaciones generadas.",
   "statusCard": {
-    "title": "Tu licencia",
-    "description": "Consulta tu clave de licencia y gestiona los dispositivos que has activado.",
     "action": "Gestionar tu licencia",
     "active": "Activa",
     "revoked": "Inactiva",
@@ -154,5 +161,32 @@
     "cancel": "Conservar esta clave",
     "confirm": "Sustituir clave",
     "success": "Hemos sustituido tu clave de licencia. Activa la clave nueva en tus dispositivos y en CI."
+  },
+  "reveal": "Mostrar la clave de licencia",
+  "commandsTitle": "Más comandos",
+  "summary": {
+    "title": "Licencia",
+    "machines": "Dispositivos",
+    "machinesUsed": "{used, number} de {limit, number}",
+    "machinesUnlimited": "{used, plural, one {# dispositivo} other {# dispositivos}} en uso, sin límite",
+    "machinesUnavailable": "Ahora mismo no se ha podido leer en Polar el número de dispositivos.",
+    "none": {
+      "title": "Todavía no tienes una licencia",
+      "description": "Una licencia desbloquea la CLI, sus actualizaciones y todas las lecciones de pago.",
+      "action": "Ver precios"
+    }
+  },
+  "quickStart": {
+    "title": "Inicio rápido",
+    "activate": "Activa tu clave en este dispositivo. Pégala cuando la CLI te la pida; no se muestra mientras escribes.",
+    "init": "Tu clave está activa. Genera tu primer proyecto.",
+    "another": "Genera otro proyecto con la misma clave.",
+    "steps": "Todos los pasos de configuración",
+    "guide": "Guía de la CLI"
+  },
+  "details": {
+    "title": "Detalles",
+    "tier": "Paquete",
+    "limit": "Límite de dispositivos"
   }
 }

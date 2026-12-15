@@ -8,29 +8,30 @@ description: "The rules for composing routes, pages and components in this codeb
 A route file defines its `<Name>Page` or `<Name>Layout` component, `NAMESPACE` or `NAMESPACES`, the loader and `head`. The page only places widgets; the widgets live in `src/presentation/components/custom/<feature>/`. A layout looks like this (`src/routes/app.tsx`):
 
 ```tsx title="src/routes/app.tsx"
-const AppLayout = (): JSX.Element => (
-  <SidebarProvider className="h-svh overflow-hidden">
-    <AppSidebar />
-    <SidebarInset className="relative min-h-0 min-w-0 overflow-hidden">
-      <Background className="z-[-1]" glow={false} />
-      <ImpersonationBanner />
-      <AppHeader />
-      <div
-        className="custom-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pt-5 pb-6 md:px-6 md:pt-7 md:pb-8"
-        data-page-scroller
-      >
-        <div className="mx-auto w-full max-w-5xl">
-          <EmailVerificationBanner />
-          <Outlet />
+const AppLayout = (): JSX.Element => {
+  useWorkspacePreload(ROUTES.APP.INDEX)
+
+  return (
+    <SidebarProvider className="h-svh overflow-hidden">
+      <AppSidebar />
+      <SidebarInset className="relative min-h-0 min-w-0 overflow-hidden">
+        <Background className="z-[-1]" glow={false} />
+        <ImpersonationBanner />
+        <AppHeader />
+        <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller>
+          <div className={WORKSPACE_CONTENT_CLASS}>
+            <EmailVerificationBanner />
+            <Outlet />
+          </div>
+          <WithdrawalLink className="mt-auto w-full max-w-7xl pt-10" />
         </div>
-        <WithdrawalLink className="mx-auto mt-auto w-full max-w-5xl pt-10" />
-      </div>
-    </SidebarInset>
-  </SidebarProvider>
-)
+      </SidebarInset>
+    </SidebarProvider>
+  )
+}
 ```
 
-The content area scrolls instead of the window, so it carries `data-page-scroller`; see [Scrollbars](/docs/ui/theme#scrollbars).
+The content area scrolls instead of the window, so it carries `data-page-scroller`; see [Scrollbars](/docs/ui/theme#scrollbars). Its classes come from `src/data/workspace.ts`, which the admin layout and both layout skeletons read too, so the two workspaces share one frame.
 
 A server function used by one route only may be defined in that route file with `createServerFn`.
 

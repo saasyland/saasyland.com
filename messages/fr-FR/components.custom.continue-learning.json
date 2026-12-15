@@ -1,0 +1,14 @@
+{
+  "title": "Continuer à apprendre",
+  "all": "Tous les cours",
+  "next": "Leçon suivante : {lesson}",
+  "finished": "Vous avez terminé toutes les leçons que vous pouvez ouvrir.",
+  "progress": "{completed, number} sur {total, number} leçons · ouvert {opened}",
+  "resume": "Reprendre",
+  "review": "Revoir le cours",
+  "none": {
+    "title": "Aucun cours commencé",
+    "description": "Ouvrez une leçon et votre progression s’affichera ici.",
+    "action": "Parcourir les cours"
+  }
+}

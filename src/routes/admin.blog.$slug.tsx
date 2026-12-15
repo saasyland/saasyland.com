@@ -11,10 +11,10 @@ import { recordHead } from "~/src/lib/not-found"
 import { postEditorQuery } from "~/src/lib/post-editor"
 import { isoDate } from "~/src/lib/post-mdx"
 
-import { AdminPageHeader } from "~/src/presentation/components/custom/admin/admin-page-header"
 import { AdminPostEditorPending } from "~/src/presentation/components/custom/admin/blog-pending"
 import { PostEditor } from "~/src/presentation/components/custom/admin/blog/post-editor"
 import { PostEditorUnconfigured } from "~/src/presentation/components/custom/admin/blog/post-editor-unconfigured"
+import { PageHeader } from "~/src/presentation/components/custom/page-header"
 
 import { ROUTES } from "~/src/routes"
 
@@ -30,7 +30,7 @@ const PostEditorPage = (): JSX.Element => {
   if (!data.configured) {
     return (
       <div className="flex w-full flex-col space-y-8">
-        <AdminPageHeader back={{ label: t("back"), to: ROUTES.ADMIN.BLOG }} description={`${ROUTES.BLOG.INDEX}/${slug}`} title={slug} />
+        <PageHeader back={{ label: t("back"), to: ROUTES.ADMIN.BLOG }} description={`${ROUTES.BLOG.INDEX}/${slug}`} title={slug} />
         <PostEditorUnconfigured />
       </div>
     )

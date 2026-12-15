@@ -11,7 +11,7 @@ Vite+ はフォーマットに oxfmt を、リントに oxlint を使います�
 bun run check
 ```
 
-このコマンドは `generate:cn`、`check:comments`、`check:i18n`、`check:content`、`check:glossary`、`check:flows`、`check:skills`、`tools:install`、`vp check`、`check:types` を実行します。`tools:install` は SonarSource のルールを収めたパッケージをインストールします。`vp check` はフォーマットの確認、リントルールの実行、リンターが読むファイルの型チェックを行います。`check:types` は `tsc` で `tsconfig.json` のすべてのファイルを型チェックし、`e2e` のブラウザーテストも対象にします。ツールを 1 つずつ実行するには `bun run lint`、`bun run format`、`bun run format:check` を使います。
+このコマンドは `generate:cn`、`check:comments`、`check:i18n`、`check:content`、`check:glossary`、`check:flows`、`check:skills`、`vp check`、`check:types` を実行します。`vp check` はフォーマットの確認、リントルールの実行、リンターが読むファイルの型チェックを行います。`check:types` は `tsc` で `tsconfig.json` のすべてのファイルを型チェックし、`e2e` のブラウザーテストも対象にします。ツールを 1 つずつ実行するには `bun run lint`、`bun run format`、`bun run format:check` を使います。
 
 ## フォーマット
 
@@ -38,7 +38,7 @@ bun run check
 
 oxlint は、`eslint-plugin-sonarjs` が提供する JavaScript と TypeScript 向けの SonarSource のルールもエラーとして実行します。対象はその推奨セットのうち <RepositoryFact name="sonarLintedRules" /> 個のルールです。これらは `vp lint` の中で動くため、リンターが動く場所ならどこでも動きます。つまり、`bun run check` とそれを実行する CI のジョブ、ステージされたファイルに対する pre-commit フック、エディターの oxlint 拡張機能です。
 
-プラグインは専用のパッケージ `tools/sonar` に、独自の `bun.lock` とともにインストールされます。プラグインは `ts-api-utils` を通じて TypeScript のコンパイラー API を読みます。リポジトリのルートでインストールすると `ts-api-utils` はサイトの TypeScript 7 の隣に置かれますが、TypeScript 7 にはこの API がないため、プラグインを読み込めません。`tools/sonar` の中なら、依存先の TypeScript 6 が見つかります。`bun run tools:install` は `--frozen-lockfile` とリポジトリのルートの `bunfig.toml` を使ってこのパッケージをインストールするので、同じ[リリースの最低経過期間](/docs/conventions/dependencies#release-age)が適用されます。`bun install` は `prepare` を通じてこれを実行し、`bun run check` と pre-commit フックはリンターの前にこれを実行します。CI はライフサイクルスクリプトなしでインストールするためです。
+`eslint-plugin-sonarjs` はサイトの開発用依存関係で、`bun install` がほかの依存関係と一緒に、同じ[リリースの最低経過期間](/docs/conventions/dependencies#release-age)でインストールします。プラグインは `ts-api-utils` を通じて TypeScript のコンパイラー API を読みますが、サイトが使う TypeScript 7 にはこの API がもうないため、プラグインは自前の TypeScript 6 に依存しています。Bun の isolated リンカーは各パッケージに、そのパッケージが宣言したバージョンを渡すので、サイトが TypeScript 7 を使い続けたまま、プラグインはその TypeScript 6 を読み込みます（[依存関係](/docs/conventions/dependencies#upgrading)）。
 
 `src/data/sonar.ts` には実行するルールが並んでいます。型情報を必要としない推奨ルールの `SONAR_RULES` と、型情報を必要とする推奨ルールのそれぞれを何がカバーするかを示す `SONAR_TYPE_AWARE_RULES` です。`vite.config.ts` はこれらのリストからルールを有効にし、oxlint 用にプラグインを読み込む `scripts/sonar-lint-plugin.ts` は、プラグインの推奨セットがリストと食い違うと読み込みを拒否します。そのため、ルールを追加または削除する新しいリリースが出ると、リストを追従させるまでリントの実行が失敗します。
 

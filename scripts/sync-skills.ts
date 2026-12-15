@@ -4,7 +4,7 @@ import process from "node:process"
 
 import { SKILL_SOURCES, TANSTACK_ROUTER } from "../src/data/skills.ts"
 import { SYSTEM_DIRECTORIES } from "../src/data/system-directories.ts"
-import { readRepositoryDependencies } from "./dependencies.ts"
+import { readDependencies } from "./dependencies.ts"
 import { FAILURE_EXIT_CODE, runCommand } from "./run-command.ts"
 import { type LockedSkill, type SkillsLock, readSkillsLock, skillPackageVersions, writeRecordedVersions } from "./skills-lock.ts"
 
@@ -145,7 +145,7 @@ export const syncSkills = ({ root, run, update }: { root: string; run: RunSkills
   const result = arrangeSkills(root, readSkillsLock(root))
 
   if (update) {
-    writeRecordedVersions(root, skillPackageVersions(readRepositoryDependencies(root)))
+    writeRecordedVersions(root, skillPackageVersions(readDependencies(root)))
   }
 
   return result

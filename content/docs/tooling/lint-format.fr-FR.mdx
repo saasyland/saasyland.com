@@ -11,7 +11,7 @@ Vite+ exécute oxfmt pour le formatage et oxlint pour le lint, tous deux configu
 bun run check
 ```
 
-Il exécute `generate:cn`, `check:comments`, `check:i18n`, `check:content`, `check:glossary`, `check:flows`, `check:skills`, `tools:install`, qui installe le paquet contenant les règles de SonarSource, `vp check`, qui vérifie le formatage, applique les règles de lint et vérifie les types des fichiers que lit le linter, et `check:types`, qui vérifie avec `tsc` les types de tous les fichiers de `tsconfig.json`, y compris les tests dans le navigateur de `e2e`. Utilisez `bun run lint`, `bun run format` et `bun run format:check` pour un seul outil à la fois.
+Il exécute `generate:cn`, `check:comments`, `check:i18n`, `check:content`, `check:glossary`, `check:flows`, `check:skills`, `vp check`, qui vérifie le formatage, applique les règles de lint et vérifie les types des fichiers que lit le linter, et `check:types`, qui vérifie avec `tsc` les types de tous les fichiers de `tsconfig.json`, y compris les tests dans le navigateur de `e2e`. Utilisez `bun run lint`, `bun run format` et `bun run format:check` pour un seul outil à la fois.
 
 ## Formatage
 
@@ -38,7 +38,7 @@ Corrigez la cause d’une erreur de lint. N’ajoutez pas de commentaires de dé
 
 oxlint exécute aussi, en tant qu’erreurs, les règles de SonarSource pour JavaScript et TypeScript, issues d’`eslint-plugin-sonarjs` : <RepositoryFact name="sonarLintedRules" /> règles de son ensemble recommandé. Comme elles s’exécutent dans `vp lint`, elles tournent partout où tourne le linter : dans `bun run check` et le job de CI qui le lance, dans le hook de pre-commit sur les fichiers indexés et dans l’extension oxlint d’un éditeur.
 
-Le plugin est installé dans un paquet à part, `tools/sonar`, avec son propre `bun.lock`. Il lit l’API du compilateur TypeScript via `ts-api-utils`, que l’installation à la racine placerait à côté du TypeScript 7 du site, une version dépourvue de cette API, si bien que le plugin ne se chargerait pas ; dans `tools/sonar`, il trouve le TypeScript 6 dont il dépend. `bun run tools:install` installe le paquet avec `--frozen-lockfile` et le `bunfig.toml` de la racine, si bien que le même [âge minimal](/docs/conventions/dependencies#release-age) s’applique. `bun install` le lance via `prepare`, et `bun run check` et le hook de pre-commit le lancent avant le linter, car la CI installe sans scripts de cycle de vie.
+`eslint-plugin-sonarjs` est une dépendance de développement du site, que `bun install` installe avec les autres, sous le même [âge minimal](/docs/conventions/dependencies#release-age). Il lit l’API du compilateur TypeScript via `ts-api-utils`, que TypeScript 7, la version du site, ne fournit plus, si bien que le plugin dépend de son propre TypeScript 6. Le linker isolé de Bun donne à chaque paquet les versions qu’il déclare, si bien que le plugin charge ce TypeScript 6 pendant que le site reste sur TypeScript 7 ([Dépendances](/docs/conventions/dependencies#upgrading)).
 
 `src/data/sonar.ts` liste ce qui s’exécute : `SONAR_RULES`, les règles recommandées qui n’ont pas besoin d’informations de type, et `SONAR_TYPE_AWARE_RULES`, ce qui couvre chaque règle recommandée qui en a besoin. `vite.config.ts` active les règles à partir de ces listes, et `scripts/sonar-lint-plugin.ts`, qui charge le plugin pour oxlint, refuse de le charger quand l’ensemble recommandé du plugin diffère de ces listes ; une nouvelle version qui ajoute ou retire une règle fait donc échouer le lint jusqu’à ce que les listes suivent.
 

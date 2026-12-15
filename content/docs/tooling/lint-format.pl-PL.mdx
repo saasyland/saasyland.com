@@ -11,7 +11,7 @@ Vite+ uruchamia oxfmt do formatowania i oxlint do lintowania; oba narzędzia są
 bun run check
 ```
 
-Uruchamia `generate:cn`, `check:comments`, `check:i18n`, `check:content`, `check:glossary`, `check:flows`, `check:skills`, `tools:install`, który instaluje pakiet z regułami SonarSource, `vp check`, który sprawdza formatowanie, reguły lintera i typy w plikach czytanych przez linter, oraz `check:types`, który przez `tsc` sprawdza typy we wszystkich plikach z `tsconfig.json`, łącznie z testami przeglądarkowymi w `e2e`. Aby uruchomić tylko jedno narzędzie, użyj `bun run lint`, `bun run format` lub `bun run format:check`.
+Uruchamia `generate:cn`, `check:comments`, `check:i18n`, `check:content`, `check:glossary`, `check:flows`, `check:skills`, `vp check`, który sprawdza formatowanie, reguły lintera i typy w plikach czytanych przez linter, oraz `check:types`, który przez `tsc` sprawdza typy we wszystkich plikach z `tsconfig.json`, łącznie z testami przeglądarkowymi w `e2e`. Aby uruchomić tylko jedno narzędzie, użyj `bun run lint`, `bun run format` lub `bun run format:check`.
 
 ## Formatowanie
 
@@ -38,7 +38,7 @@ Usuwaj przyczynę błędu lintera. Nie dodawaj komentarzy wyłączających regu�
 
 oxlint uruchamia też reguły SonarSource dla JavaScriptu i TypeScriptu z wtyczki `eslint-plugin-sonarjs`, zgłaszane jako błędy: to reguły z jej zalecanego zestawu, łącznie <RepositoryFact name="sonarLintedRules" />. Ponieważ działają wewnątrz `vp lint`, działają wszędzie tam, gdzie linter: w `bun run check` i w jobie CI, który go uruchamia, w hooku pre-commit na plikach przygotowanych do commita oraz w rozszerzeniu oxlint w edytorze.
 
-Wtyczka jest zainstalowana w osobnym pakiecie, `tools/sonar`, z własnym `bun.lock`. Czyta API kompilatora TypeScriptu przez `ts-api-utils`, który instalacja w katalogu głównym umieściłaby obok TypeScriptu 7 używanego przez stronę, czyli wersji bez tego API, więc wtyczki nie dałoby się załadować; w `tools/sonar` znajduje TypeScript 6, od którego zależy. `bun run tools:install` instaluje ten pakiet z `--frozen-lockfile` i z `bunfig.toml` z katalogu głównego, więc obowiązuje ten sam [minimalny wiek wydania](/docs/conventions/dependencies#release-age). `bun install` uruchamia ten skrypt przez `prepare`, a `bun run check` i hook pre-commit uruchamiają go przed linterem, bo CI instaluje pakiety bez skryptów cyklu życia.
+`eslint-plugin-sonarjs` jest zależnością deweloperską strony, którą `bun install` instaluje razem z pozostałymi, z tym samym [minimalnym wiekiem wydania](/docs/conventions/dependencies#release-age). Czyta API kompilatora TypeScriptu przez `ts-api-utils`, którego TypeScript 7, wersja używana przez stronę, już nie zawiera, więc wtyczka zależy od własnego TypeScriptu 6. Izolowany linker Buna daje każdemu pakietowi wersje, które ten deklaruje, więc wtyczka ładuje ten TypeScript 6, a strona zostaje przy TypeScripcie 7 ([Zależności](/docs/conventions/dependencies#upgrading)).
 
 `src/data/sonar.ts` wymienia, co działa: `SONAR_RULES`, czyli zalecane reguły, które nie potrzebują informacji o typach, oraz `SONAR_TYPE_AWARE_RULES`, czyli to, co pokrywa każdą zalecaną regułę, która ich potrzebuje. `vite.config.ts` włącza reguły na podstawie tych list, a `scripts/sonar-lint-plugin.ts`, który ładuje wtyczkę dla oxlint, odmawia jej załadowania, gdy zalecany zestaw wtyczki różni się od tych list. Nowe wydanie, które dodaje lub usuwa regułę, kończy więc lintowanie błędem, dopóki listy nie zostaną zaktualizowane.
 

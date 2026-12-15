@@ -1,5 +1,3 @@
-export const SONAR_TOOL_DIRECTORY = "tools/sonar"
-
 export const SONAR_PLUGIN = "sonarjs"
 
 export const SONAR_COVERAGE = {

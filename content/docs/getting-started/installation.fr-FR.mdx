@@ -23,8 +23,7 @@ Une fois les paquets en place, le script de cycle de vie `prepare` :
 
 1. Exécute `vp config --no-agent`, qui installe le répartiteur de hooks Git pour `.vite-hooks/` (les vérifications de pre-commit, le hook du message de commit et le hook `post-checkout`, qui installe le répartiteur dans les nouveaux worktrees).
 2. Exécute `scripts/verify-git-hooks.ts`, qui fait échouer l’installation quand Git n’exécuterait pas ce répartiteur et affiche la commande qui le répare.
-3. Exécute `bun run tools:install`, qui installe `tools/sonar`, le paquet qui contient les règles de lint de SonarSource, à partir de son propre `bun.lock` ([Lint et formatage](/docs/tooling/lint-format#sonarsource-rules)).
-4. Exécute `bun run generate:cn`, qui construit les tables de fusion des classes dans `.source/cn-tables.ts`.
+3. Exécute `bun run generate:cn`, qui construit les tables de fusion des classes dans `.source/cn-tables.ts`.
 
 Chaque worktree Git est une copie de travail à part, avec son propre `node_modules` et son propre répartiteur : lancez donc aussi l’installation dans chaque nouveau worktree ; [Git et pull requests](/docs/conventions/git-workflow#hooks-in-every-worktree) explique pourquoi.
 
@@ -39,7 +38,7 @@ La première commande affiche `.vite-hooks/_`. La seconde indique que le répart
 
 ## Sans scripts de cycle de vie
 
-Si vous installez avec `--ignore-scripts`, comme le fait la CI, exécutez ensuite `bun run typegen`. Cette commande lance `cf workers types --mode development`, qui génère les types du Worker dans `.cloudflare/types/index.d.ts` à partir de `cloudflare.config.ts`, puis `generate:cn`. `bun run check` installe lui-même `tools/sonar` avant le lint. `bun run typegen` n’installe pas les hooks Git : sur votre propre machine, gardez donc l’installation normale, car sans le répartiteur, Git committe sans lancer les contrôles du hook `pre-commit`.
+Si vous installez avec `--ignore-scripts`, comme le fait la CI, exécutez ensuite `bun run typegen`. Cette commande lance `cf workers types --mode development`, qui génère les types du Worker dans `.cloudflare/types/index.d.ts` à partir de `cloudflare.config.ts`, puis `generate:cn`. Elle n’installe pas les hooks Git : sur votre propre machine, gardez donc l’installation normale, car sans le répartiteur, Git committe sans lancer les contrôles du hook `pre-commit`.
 
 ## Compléments facultatifs
 

@@ -11,27 +11,22 @@
     "format": "prettier --write ."
   },
   "dependencies": {
-    "@remotion/cli": "4.0.548",
-    "@remotion/google-fonts": "4.0.548",
+    "@remotion/cli": "4.0.549",
+    "@remotion/google-fonts": "4.0.549",
     "@saasyland/stack": "0.1.0-beta.6",
     "lucide-react": "1.91.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "remotion": "4.0.548",
+    "remotion": "4.0.549",
     "use-intl": "4.16.2"
   },
   "devDependencies": {
-    "@remotion/eslint-config-flat": "4.0.548",
+    "@remotion/eslint-config-flat": "4.0.549",
     "@types/react": "19.3.3",
     "@types/web": "0.0.368",
     "eslint": "10.16.0",
     "prettier": "3.10.2",
     "typescript": "6.0.3"
-  },
-  "overrides": {
-    "@remotion/renderer": {
-      "ws": "^8.23.1"
-    }
   },
   "engines": {
     "node": ">=26.13.1"

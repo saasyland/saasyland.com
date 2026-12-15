@@ -9,8 +9,8 @@ import {
   isUpdatedByCommand,
   latestVersion,
   outdatedDependencies,
+  readDependencies,
   readMinimumReleaseAge,
-  readRepositoryDependencies,
 } from "./dependencies.ts"
 import { type ActionChange, type LatestRelease, latestRelease, outdatedActions } from "./github-actions.ts"
 import { runCommand, scriptArguments } from "./run-command.ts"
@@ -181,7 +181,7 @@ export const findUpdates = async ({
   root: string
   updateSkills: () => number
 }): Promise<Updates> => {
-  const packages = await outdatedDependencies(readRepositoryDependencies(root), latestOf)
+  const packages = await outdatedDependencies(readDependencies(root), latestOf)
   const actions = outdatedActions(root, releaseOf)
   const before = readSkillsLock(root)
 

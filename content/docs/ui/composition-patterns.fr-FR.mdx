@@ -18,7 +18,7 @@ const AppLayout = (): JSX.Element => {
         <Background className="z-[-1]" glow={false} />
         <ImpersonationBanner />
         <AppHeader />
-        <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller>
+        <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller data-scroll-restoration-id={WORKSPACE_SCROLL_RESTORATION_ID}>
           <div className={WORKSPACE_CONTENT_CLASS}>
             <EmailVerificationBanner />
             <Outlet />
@@ -32,7 +32,7 @@ const AppLayout = (): JSX.Element => {
 }
 ```
 
-La zone de contenu défile à la place de la fenêtre ; elle porte donc `data-page-scroller` (voir [Barres de défilement](/docs/ui/theme#scrollbars)). Ses classes viennent de `src/data/workspace.ts`, que lisent aussi le layout d’administration et les squelettes des deux layouts, si bien que les deux espaces partagent un même cadre.
+La zone de contenu défile à la place de la fenêtre ; elle porte donc `data-page-scroller` (voir [Barres de défilement](/docs/ui/theme#scrollbars)). Elle porte aussi `data-scroll-restoration-id`, `WORKSPACE_SCROLL_RESTORATION_ID` de `src/data/workspace.ts`, que le routeur nomme dans `scrollToTopSelectors` : un lien ouvre la page suivante en haut de la zone de contenu, comme il le ferait pour la fenêtre, et Retour rétablit sous cet identifiant la position que le lecteur avait quittée. Ses classes viennent de `src/data/workspace.ts`, que lisent aussi le layout d’administration et les squelettes des deux layouts, si bien que les deux espaces partagent un même cadre.
 
 Une fonction serveur utilisée par une seule route peut être définie dans ce fichier de route avec `createServerFn`.
 

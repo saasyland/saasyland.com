@@ -8,7 +8,7 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { useWorkspacePreload } from "~/src/hooks/use-workspace-preload"
 
-import { WORKSPACE_CONTENT_CLASS, WORKSPACE_SCROLLER_CLASS } from "~/src/data/workspace"
+import { WORKSPACE_CONTENT_CLASS, WORKSPACE_SCROLLER_CLASS, WORKSPACE_SCROLL_RESTORATION_ID } from "~/src/data/workspace"
 
 import { SidebarInset, SidebarProvider } from "~/src/presentation/components/shadcn/sidebar"
 
@@ -33,7 +33,7 @@ const AppLayout = (): JSX.Element => {
         <Background className="z-[-1]" glow={false} />
         <ImpersonationBanner />
         <AppHeader />
-        <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller>
+        <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller data-scroll-restoration-id={WORKSPACE_SCROLL_RESTORATION_ID}>
           <div className={WORKSPACE_CONTENT_CLASS}>
             <EmailVerificationBanner />
             <Outlet />

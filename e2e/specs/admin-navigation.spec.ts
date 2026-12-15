@@ -6,6 +6,7 @@ import adminCourses from "~/messages/en-US/pages.admin.courses.json" with { type
 import adminOrders from "~/messages/en-US/pages.admin.orders.json" with { type: "json" }
 import adminSidebar from "~/messages/en-US/pages.admin.sidebar.json" with { type: "json" }
 import { LOCAL_SERVER_ORIGIN } from "~/src/data/local-server"
+import { WORKSPACE_SCROLL_RESTORATION_ID } from "~/src/data/workspace"
 import { BUILD_FILES_PATH_PREFIX } from "~/src/data/static-files"
 import { SESSION_EXPIRED_CODE } from "~/src/integrations/better-auth/auth.errors"
 import { ROUTES } from "~/src/routes"
@@ -34,6 +35,10 @@ const openConsole = async (page: Page, appPage: BasePage, baseURL: string | unde
   await appPage.waitForAppReady()
   return page.getByRole("navigation", { exact: true, name: adminSidebar.navigationLabel })
 }
+
+const SCROLLED_VIEWPORT = { height: 480, width: 1280 } as const
+
+const SCROLLED_OFFSET = 240
 
 const signOutElsewhere = async (page: Page): Promise<void> => {
   const signedOut = await page.request.post("/api/auth/sign-out", { data: {}, headers: { Origin: new URL(page.url()).origin } })
@@ -175,4 +180,29 @@ test("an admin whose session ended elsewhere is sent to sign-in by the first ser
   await sidebar.getByRole("link", { exact: true, name: coursesNavigation.admin.courses }).click()
 
   await expectSessionEnded(page, ROUTES.ADMIN.COURSES.INDEX)
+})
+
+test("a console link opens its page at the top of the scroller, and Back returns to the offset the admin left", async ({
+  appPage,
+  baseURL,
+  page,
+}) => {
+  await page.setViewportSize(SCROLLED_VIEWPORT)
+  const sidebar = await openConsole(page, appPage, baseURL)
+  const scroller = page.locator(`[data-scroll-restoration-id="${WORKSPACE_SCROLL_RESTORATION_ID}"]`)
+  const scrollTop = (): Promise<number> => scroller.evaluate((element) => element.scrollTop)
+  await scroller.evaluate((element, top) => {
+    element.scrollTo({ top })
+  }, SCROLLED_OFFSET)
+  await expect.poll(scrollTop).toBe(SCROLLED_OFFSET)
+
+  await sidebar.getByRole("link", { exact: true, name: paymentsNavigation.admin.orders }).click()
+  await expect(page).toHaveURL((url) => url.pathname === ROUTES.ADMIN.ORDERS)
+  await appPage.waitForAppReady()
+  await expect.poll(scrollTop).toBe(0)
+
+  await page.goBack()
+  await expect(page).toHaveURL((url) => url.pathname === ROUTES.ADMIN.INDEX)
+  await appPage.waitForAppReady()
+  await expect.poll(scrollTop).toBe(SCROLLED_OFFSET)
 })

@@ -734,6 +734,19 @@ export const AUTH_FLOWS = [
   },
   {
     feature: FLOW_FEATURE.ADMIN_USERS,
+    id: "admin-scroll-on-navigation",
+    outcome:
+      "An admin who scrolled a console page and opens another from the sidebar sees it from the top of the scroller, and Back returns to the offset they left",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "admin-navigation.spec.ts",
+        title: "a console link opens its page at the top of the scroller, and Back returns to the offset the admin left",
+      },
+    ],
+  },
+  {
+    feature: FLOW_FEATURE.ADMIN_USERS,
     id: "admin-command-palette",
     outcome:
       "The admin opens the command palette with ⌘K or Ctrl+K, finds a user by email and an order by its ID on the server, opens each with the pointer or the keyboard, and finds the last one under Recent",

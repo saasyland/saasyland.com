@@ -7,13 +7,15 @@ const RESOLVED_SUFFIXES = ["", ".ts", ".tsx", "/index.ts", "/index.tsx"]
 
 const IMPORT_SPECIFIER = /^(?:import|export) (?:[^"]*? from )?"(?<specifier>[^"]+)"/gmu
 const LOCAL_SPECIFIER = /^(?:\.|~\/)/u
+const QUERY_SEPARATOR = "?"
 
 const specifierSchema = zod.object({ specifier: zod.string() })
 
 const isFile = (path: string): boolean => statSync(path, { throwIfNoEntry: false })?.isFile() === true
 
 export const resolveImport = (file: string, specifier: string): string => {
-  const base = specifier.startsWith(ROOT_ALIAS) ? specifier.slice(ROOT_ALIAS.length) : posix.join(posix.dirname(file), specifier)
+  const [path = specifier] = specifier.split(QUERY_SEPARATOR)
+  const base = path.startsWith(ROOT_ALIAS) ? path.slice(ROOT_ALIAS.length) : posix.join(posix.dirname(file), path)
   const resolved = RESOLVED_SUFFIXES.map((suffix) => `${base}${suffix}`).find((candidate) => isFile(candidate))
   if (resolved === undefined) {
     throw new Error(`${file} imports ${specifier}, which resolves to no file`)

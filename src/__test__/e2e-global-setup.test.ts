@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process"
+import { once } from "node:events"
 import { mkdtempSync, realpathSync, rmSync } from "node:fs"
 import { createServer } from "node:net"
 import { tmpdir } from "node:os"
@@ -18,25 +19,22 @@ const listenHere = async (): Promise<string> => {
   onTestFinished(() => {
     server.close()
   })
-  await new Promise<void>((resolve) => {
-    server.listen(0, LOCAL_SERVER.HOST, resolve)
-  })
+  server.listen(0, LOCAL_SERVER.HOST)
+  await once(server, "listening")
 
   return String(zod.object({ port: zod.number() }).parse(server.address()).port)
 }
 
-const listenIn = (directory: string): Promise<string> => {
+const listenIn = async (directory: string): Promise<string> => {
   const listener = spawn(process.execPath, ["-e", LISTENER_SCRIPT], { cwd: directory })
 
   onTestFinished(() => {
     listener.kill()
   })
 
-  return new Promise((resolve) => {
-    listener.stdout.once("data", (chunk) => {
-      resolve(String(chunk).trim())
-    })
-  })
+  const [chunk] = zod.array(zod.instanceof(Buffer)).parse(await once(listener.stdout, "data"))
+
+  return String(chunk).trim()
 }
 
 describe("browser suite global setup", () => {

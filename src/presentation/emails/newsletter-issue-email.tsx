@@ -25,11 +25,11 @@ export const NewsletterIssueEmail = ({ content, messages, unsubscribeUrl }: News
   })
 
   return (
-    <EmailLayout lang={content.locale} preview={content.paragraphs.at(0) ?? content.subject}>
+    <EmailLayout lang={content.locale} preview={content.paragraphs.at(0)?.text ?? content.subject}>
       <Heading className="m-0 mb-6 text-2xl font-bold">{content.subject}</Heading>
-      {content.paragraphs.map((paragraph, index) => (
-        <Text className="m-0 mb-4 text-base whitespace-pre-line text-neutral-700" key={index}>
-          {paragraph}
+      {content.paragraphs.map(({ offset, text }) => (
+        <Text className="m-0 mb-4 text-base whitespace-pre-line text-neutral-700" key={offset}>
+          {text}
         </Text>
       ))}
       <Hr className="my-8 border-neutral-200" />

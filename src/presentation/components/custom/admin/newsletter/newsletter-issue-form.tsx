@@ -106,7 +106,7 @@ const IssueField = ({ field, label, locale, text }: IssueFieldProps): JSX.Elemen
 const useIssueSending = () => {
   const router = useRouter()
   const errorMessage = useErrorMessage()
-  const [issueId] = useState(() => v7())
+  const [startedIssueId, setStartedIssueId] = useState<string>()
 
   const create = useMutation({
     ...createNewsletterIssueMutation,
@@ -119,6 +119,8 @@ const useIssueSending = () => {
   return {
     isPending: create.isPending || sending.isPending,
     send: (texts: NewsletterIssue["issueTexts"]) => {
+      const issueId = startedIssueId ?? v7()
+      setStartedIssueId(issueId)
       create.mutate(
         { ...texts, issueId },
         {

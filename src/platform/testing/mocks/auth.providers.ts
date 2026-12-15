@@ -23,7 +23,7 @@ const BREACHED_RANGE_LINE = `${BREACHED_PASSWORD_SHA1.slice(HASH_PREFIX_LENGTH)}
 export const haveIBeenPwnedApi = {
   origin: "https://api.pwnedpasswords.com",
   reset: () => {},
-  respond: async (request: Request) => {
+  respond: (request: Request) => {
     const prefix = RANGE_PATH.exec(new URL(request.url).pathname)?.groups?.["prefix"]
     if (request.method !== "GET" || prefix === undefined) {
       return {
@@ -78,7 +78,7 @@ export const githubLogin = {
 export const githubApi = {
   origin: "https://api.github.com",
   reset: () => {},
-  respond: async (request: Request) => {
+  respond: (request: Request) => {
     if (request.method === "GET" && new URL(request.url).pathname === REPOSITORY_PATH) {
       return Response.json({ stargazers_count: GITHUB_TEST_STAR_COUNT })
     }

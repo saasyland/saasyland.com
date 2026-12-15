@@ -190,11 +190,11 @@ Der Build schlägt mit dieser Meldung fehl, und die Person oder der Agent, der d
 Sobald ein Wert im Code existiert, gib ihn über eine einzige Komponente aus, und tippe nie ihr Ergebnis ein. In unserer Dokumentation und unserem Blog ist diese Komponente `<RepositoryFact>`. In MDX gibt `<RepositoryFact name="testFiles" />` den Wert <RepositoryFact name="testFiles" /> aus, `<RepositoryFact name="e2eTests" />` den Wert <RepositoryFact name="e2eTests" /> und `<RepositoryFact name="coverageThreshold" unit="percent" />` den Wert <RepositoryFact name="coverageThreshold" unit="percent" />, formatiert für die Sprache der Seite, die du gerade liest. Die ganze Formatierungsregel passt in ein Dutzend Zeilen:
 
 ```tsx title="src/presentation/components/custom/repository-fact.tsx"
-const FactValue = ({ unit, value }: { readonly unit?: keyof typeof UNIT_FORMATS | undefined; readonly value: Value }): JSX.Element => {
+const FactValue = ({ unit = "count", value }: FactValueProps): JSX.Element => {
   const format = useFormatter()
 
   if (typeof value === "number") {
-    return <span className="whitespace-nowrap">{format.number(value, unit && UNIT_FORMATS[unit])}</span>
+    return <span className="whitespace-nowrap">{format.number(value, UNIT_FORMATS[unit])}</span>
   }
 
   if (typeof value === "string") {

@@ -241,13 +241,13 @@ const sourceDate = ({ dates, page, sources }: { dates: ReadonlyMap<string, strin
     throw new Error(`${page} is built from ${uncommitted.join(", ")}, which no commit has changed: commit it before building`)
   }
 
-  const [first, ...rest] = committed
+  const [first] = committed.toSorted(codeUnitOrder).toReversed()
 
   if (first === undefined) {
     throw new Error(`${page} has no sources in PAGE_SOURCES (src/lib/page-dates.ts), so the sitemap cannot date it`)
   }
 
-  return rest.reduce((latest, date) => (date > latest ? date : latest), first)
+  return first
 }
 
 export interface PageLocation {

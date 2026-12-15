@@ -236,7 +236,7 @@ const pressTwiceWhilePending = async (path: string, action: string) => {
 
 describe("newsletter actions in flight", () => {
   it("announces progress and ignores further presses until the confirmation answers", async () => {
-    confirmMock.mockReturnValue(new Promise(vi.fn<() => void>()))
+    confirmMock.mockReturnValue(Promise.withResolvers<never>().promise)
 
     const button = await pressTwiceWhilePending(`${ROUTES.NEWSLETTER.CONFIRM}?token=${TOKEN}`, confirmMessages.prompt.action)
 
@@ -246,7 +246,7 @@ describe("newsletter actions in flight", () => {
   })
 
   it("announces progress and ignores further presses until the unsubscribe answers", async () => {
-    unsubscribeMock.mockReturnValue(new Promise(vi.fn<() => void>()))
+    unsubscribeMock.mockReturnValue(Promise.withResolvers<never>().promise)
 
     const button = await pressTwiceWhilePending(`${ROUTES.NEWSLETTER.UNSUBSCRIBE}?token=${TOKEN}`, unsubscribeMessages.prompt.action)
 

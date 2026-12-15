@@ -135,7 +135,15 @@ export const settledVersion = (name: string, packument: zod.infer<typeof packume
     throw new Error(`${name} has no release published before ${new Date(releasedBy).toISOString()}`)
   }
 
-  return rest.reduce((newest, version) => (isNewer(version, newest) ? version : newest), first)
+  let newest = first
+
+  for (const version of rest) {
+    if (isNewer(version, newest)) {
+      newest = version
+    }
+  }
+
+  return newest
 }
 
 export const latestVersion =

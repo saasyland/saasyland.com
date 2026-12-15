@@ -4,20 +4,44 @@ const PARAGRAPH_BREAK = /\n\s*\n/u
 const CODE_SPAN = new RegExp(`${RICH_TEXT_CODE_MARK}([^${RICH_TEXT_CODE_MARK}]+)${RICH_TEXT_CODE_MARK}`, "u")
 const EVEN = 2
 
-export interface RichTextSegment {
-  readonly code: boolean
+export interface TextPart {
+  readonly offset: number
   readonly text: string
 }
 
+export interface RichTextSegment extends TextPart {
+  readonly code: boolean
+}
+
+export interface RichTextParagraph {
+  readonly offset: number
+  readonly segments: readonly RichTextSegment[]
+}
+
+export const locateParts = (source: string, parts: readonly string[]): TextPart[] => {
+  const located: TextPart[] = []
+  let cursor = 0
+  for (const text of parts) {
+    const offset = source.indexOf(text, cursor)
+    located.push({ offset, text })
+    cursor = offset + text.length
+  }
+  return located
+}
+
+export const textParagraphs = (text: string): TextPart[] =>
+  locateParts(
+    text,
+    text
+      .split(PARAGRAPH_BREAK)
+      .map((paragraph) => paragraph.trim())
+      .filter((paragraph) => paragraph.length > 0),
+  )
+
 const segmentsOf = (paragraph: string): RichTextSegment[] =>
-  paragraph
-    .split(CODE_SPAN)
-    .map((text, index) => ({ code: index % EVEN === 1, text }))
+  locateParts(paragraph, paragraph.split(CODE_SPAN))
+    .map((part, index) => ({ code: index % EVEN === 1, offset: part.offset, text: part.text }))
     .filter(({ text }) => text.length > 0)
 
-export const parseRichText = (text: string): RichTextSegment[][] =>
-  text
-    .split(PARAGRAPH_BREAK)
-    .map((paragraph) => paragraph.trim())
-    .filter((paragraph) => paragraph.length > 0)
-    .map((paragraph) => segmentsOf(paragraph))
+export const parseRichText = (text: string): RichTextParagraph[] =>
+  textParagraphs(text).map(({ offset, text: paragraph }) => ({ offset, segments: segmentsOf(paragraph) }))

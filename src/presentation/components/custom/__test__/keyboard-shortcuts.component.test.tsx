@@ -20,7 +20,7 @@ const renderListener = () =>
     <IntlProvider formats={I18N.FORMATS} locale={I18N.DEFAULT_LOCALE} messages={messages} timeZone={I18N.DEFAULT_TIMEZONE}>
       <KeyboardShortcutsListener />
       <input aria-label="Search" />
-      <div contentEditable aria-label="Editor" role="textbox" suppressContentEditableWarning />
+      <div contentEditable aria-label="Editor" suppressContentEditableWarning />
     </IntlProvider>,
   )
 
@@ -56,7 +56,7 @@ describe("keyboard shortcuts", () => {
     renderListener()
 
     fireEvent.keyDown(screen.getByRole("textbox", { name: "Search" }), { key: "?" })
-    fireEvent.keyDown(screen.getByRole("textbox", { name: "Editor" }), { key: "?" })
+    fireEvent.keyDown(screen.getByLabelText("Editor"), { key: "?" })
     fireEvent.keyDown(document.body, { key: "?", metaKey: true })
     fireEvent.keyDown(document.body, { ctrlKey: true, key: "?" })
     fireEvent.keyDown(document.body, { altKey: true, key: "?" })

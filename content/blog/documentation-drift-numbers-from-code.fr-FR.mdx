@@ -188,11 +188,11 @@ Le build échoue avec ce message, et la personne ou l’agent qui a modifié le 
 Une fois qu’une valeur existe dans le code, affichez-la au moyen d’un seul composant, et n’en saisissez jamais le résultat. Dans notre documentation et notre blog, ce composant est `<RepositoryFact>`. En MDX, `<RepositoryFact name="testFiles" />` affiche <RepositoryFact name="testFiles" />, `<RepositoryFact name="e2eTests" />` affiche <RepositoryFact name="e2eTests" />, et `<RepositoryFact name="coverageThreshold" unit="percent" />` affiche <RepositoryFact name="coverageThreshold" unit="percent" />, formaté pour la langue de la page que vous lisez. Toute la règle de formatage tient en une douzaine de lignes :
 
 ```tsx title="src/presentation/components/custom/repository-fact.tsx"
-const FactValue = ({ unit, value }: { readonly unit?: keyof typeof UNIT_FORMATS | undefined; readonly value: Value }): JSX.Element => {
+const FactValue = ({ unit = "count", value }: FactValueProps): JSX.Element => {
   const format = useFormatter()
 
   if (typeof value === "number") {
-    return <span className="whitespace-nowrap">{format.number(value, unit && UNIT_FORMATS[unit])}</span>
+    return <span className="whitespace-nowrap">{format.number(value, UNIT_FORMATS[unit])}</span>
   }
 
   if (typeof value === "string") {

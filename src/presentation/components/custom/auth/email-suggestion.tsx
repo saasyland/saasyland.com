@@ -49,7 +49,7 @@ const Suggestion = ({ email, onAccept }: Pick<EmailSuggestionProps, "email" | "o
 }
 
 export const EmailSuggestion = ({ email, id, isShown, onAccept }: EmailSuggestionProps): JSX.Element => (
-  <p className="text-body-sm text-pretty text-muted-foreground empty:sr-only" id={id} role="status">
+  <output className="block text-body-sm text-pretty text-muted-foreground empty:sr-only" id={id}>
     {isShown && <Suggestion email={email} onAccept={onAccept} />}
-  </p>
+  </output>
 )

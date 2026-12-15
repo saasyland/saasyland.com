@@ -9,9 +9,9 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { loadNamespace } from "~/src/integrations/use-intl/i18n.messages"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
-import type { LicenseTier } from "~/src/modules/license/license.constants"
 import { localizedTierName, polarOrderUrl } from "~/src/modules/license/license.utils"
 import { WITHDRAWAL_EMAIL_PURPOSE } from "~/src/modules/withdrawal/withdrawal.constants"
+import type { MatchedContract } from "~/src/modules/withdrawal/withdrawal.contracts"
 import type { Withdrawal } from "~/src/modules/withdrawal/withdrawal.types"
 
 import { REFUND_TERMS } from "~/src/data/refunds"
@@ -27,19 +27,19 @@ import {
 import { ROUTES } from "~/src/routes"
 
 export interface WithdrawalNotification {
+  readonly contract: Pick<MatchedContract, "tier"> | undefined
   readonly origin: string
   readonly statement: Withdrawal["select"]
-  readonly tier: LicenseTier | undefined
 }
 
 const adminUserUrl = (origin: string, userId: string): string =>
   new URL(localizePathname({ locale: I18N.DEFAULT_LOCALE, pathname: `${ROUTES.ADMIN.USERS.INDEX}/${userId}` }), origin).toString()
 
-export const sendWithdrawalNotification = async ({ origin, statement, tier }: WithdrawalNotification): Promise<void> => {
+export const sendWithdrawalNotification = async ({ contract, origin, statement }: WithdrawalNotification): Promise<void> => {
   const locale = I18N.DEFAULT_LOCALE
   const [messages, tierName] = await Promise.all([
     loadNamespace<typeof notificationMessages>({ locale, namespace: WITHDRAWAL_NOTIFICATION_EMAIL_NAMESPACE }),
-    tier && localizedTierName(locale, tier),
+    contract && localizedTierName(locale, contract.tier),
   ])
 
   const deadline = new Date(statement.createdAt.getTime() + REFUND_TERMS.REIMBURSEMENT_DAYS * MILLISECONDS_PER_DAY)

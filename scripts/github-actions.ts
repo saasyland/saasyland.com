@@ -103,7 +103,14 @@ export const releaseFromTags = (repository: string, output: string): ActionRelea
     throw new Error(`${repository} has no release tag`)
   }
 
-  const [version, commit] = rest.reduce((newest, release) => (isNewerRelease(release[0], newest[0]) ? release : newest), first)
+  let [version, commit] = first
+
+  for (const [candidate, candidateCommit] of rest) {
+    if (isNewerRelease(candidate, version)) {
+      version = candidate
+      commit = candidateCommit
+    }
+  }
 
   return { commit, version }
 }
@@ -152,12 +159,15 @@ export const outdatedActions = (root: string, latestOf: LatestRelease): ActionCh
   return changesOf(references, latestReleases(references, latestOf))
 }
 
-const pinLine = (line: string, releases: ReadonlyMap<string, ActionRelease>): string =>
-  parseLine(line).reduce((pinned, { action, prefix, repository }) => {
-    const release = releases.get(repository)
+const pinOf = ({ action, prefix }: ReferenceLine, { commit, version }: ActionRelease): string => `${prefix}${action}@${commit} # ${version}`
 
-    return release === undefined ? pinned : `${prefix}${action}@${release.commit} # ${release.version}`
-  }, line)
+const pinLine = (line: string, releases: ReadonlyMap<string, ActionRelease>): string => {
+  const [pinned = line] = parseLine(line).flatMap((reference) =>
+    [...releases].filter(([repository]) => repository === reference.repository).map(([, release]) => pinOf(reference, release)),
+  )
+
+  return pinned
+}
 
 export const pinActions = (source: string, releases: ReadonlyMap<string, ActionRelease>): string =>
   source

@@ -45,7 +45,7 @@ export const releaseTag = (commit: string, deployedAt: Date, tags: readonly GitT
   }
 
   const firstTag = deployedAt.toISOString().replace(UTC_TIMESTAMP, FIRST_TAG)
-  const next = tags.reduce((latest, { name }) => Math.max(latest, sequenceOn(firstTag, name)), 0) + 1
+  const next = Math.max(0, ...tags.map(({ name }) => sequenceOn(firstTag, name))) + 1
 
   return next === FIRST_SEQUENCE ? firstTag : `${firstTag}.${String(next)}`
 }

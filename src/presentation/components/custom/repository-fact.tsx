@@ -148,6 +148,7 @@ import { AUDIT_EXCEPTION_MAX_DAYS, BLOCKING_SEVERITIES } from "~/src/data/depend
 import { HEAD_START_CLAIM_MAX_HOURS } from "~/src/data/head-start"
 import { LANDING_LOOP_VISIBLE_PERCENT } from "~/src/data/landing-videos"
 import { TIER_SUPPORT_VALUES } from "~/src/data/license"
+import { LINT_EXCEPTIONS, LINT_EXCEPTION_CRITERIA, LINT_PRINTED_CRITERIA, type LintException } from "~/src/data/lint-exceptions"
 import { DEV_SERVER_ORIGIN, LOCAL_HOSTS, LOCAL_SERVER_ORIGIN, TEST_SERVER_PORTS } from "~/src/data/local-server"
 import {
   ANGULARPROJECTS_ACCESS,
@@ -167,7 +168,7 @@ import {
 } from "~/src/data/navigation.constants"
 import { NEWSLETTER_SENDING } from "~/src/data/newsletter"
 import { REFUND_TERMS } from "~/src/data/refunds"
-import { STAR_COUNT_FETCH_TIMEOUT_MS, STAR_COUNT_REFRESH_AFTER_MS } from "~/src/data/repository-stars"
+import { STAR_COUNT_FETCH_TIMEOUT_MS, STAR_COUNT_REFRESH_HOURS } from "~/src/data/repository-stars"
 import { SECURITY_RESPONSE_WORKING_DAYS, SECURITY_TXT_LANGUAGES } from "~/src/data/security"
 import { SKILL_SOURCES } from "~/src/data/skills"
 import { MISSING_FILE_RECOVERY_RETRIES, MISSING_FILE_RECOVERY_RETRY_DELAY_MS } from "~/src/data/static-files"
@@ -240,6 +241,19 @@ const tierFeatureRows = (tier: LicenseTier) =>
         ] as const,
     ),
   )
+
+const lintExceptionRow = ({ criterion, options, reason, rule, scope }: LintException) =>
+  [
+    { label: `lint-exceptions.criteria.${criterion}` },
+    rule,
+    { label: `lint-exceptions.scopes.${scope}` },
+    options?.map((option) => JSON.stringify(option)).join(", ") ?? "off",
+    { label: `lint-exceptions.reasons.${reason}` },
+  ] as const
+
+const lintExceptionRows = LINT_PRINTED_CRITERIA.flatMap((criterion) =>
+  LINT_EXCEPTIONS.filter((exception) => exception.criterion === criterion).map((exception) => lintExceptionRow(exception)),
+)
 
 const FACTS = {
   ...REPOSITORY_FACTS,
@@ -367,6 +381,7 @@ const FACTS = {
   licenseKeyWaitSeconds: LICENSE_KEY_WAIT_MS / MILLISECONDS_PER_SECOND,
   licenseSetupPollSeconds: LICENSE_POLL_MS.SETUP / MILLISECONDS_PER_SECOND,
   licenseWithdrawalConsentField: LICENSE_CHECKOUT_FIELD.WITHDRAWAL_CONSENT,
+  lintExceptionCount: LINT_EXCEPTIONS.filter(({ criterion }) => LINT_EXCEPTION_CRITERIA.includes(criterion)).length,
   liveSiteCheckPaths: [...new Set(LIVE_SITE_CHECKS.filter(({ status }) => status === undefined).map(({ path }) => path))],
   liveSiteCheckRetries: LIVE_SITE_CHECK_RETRY_DELAYS_MS.length,
   liveSiteCheckRetrySeconds: LIVE_SITE_CHECK_RETRY_DELAY_MS / MILLISECONDS_PER_SECOND,
@@ -439,7 +454,7 @@ const FACTS = {
   socialImageWidth: SOCIAL_IMAGE.WIDTH,
   socialSignInPath: SOCIAL_SIGN_IN_PATH,
   starCountFetchTimeoutSeconds: STAR_COUNT_FETCH_TIMEOUT_MS / MILLISECONDS_PER_SECOND,
-  starCountRefreshHours: STAR_COUNT_REFRESH_AFTER_MS / MILLISECONDS_PER_HOUR,
+  starCountRefreshHours: STAR_COUNT_REFRESH_HOURS,
   storyboardIntervalSeconds: STORYBOARD_MIN_INTERVAL_SECONDS,
   storyboardMaxTiles: STORYBOARD_MAX_FRAMES,
   supportedLocales: I18N.SUPPORTED_LOCALES,
@@ -490,6 +505,7 @@ const TABLES = {
 
     return [locale, form, never, neverInsideSentence, neverEndingSentence, neverStartingClause, clauseOpeners] as const
   }),
+  lintExceptions: lintExceptionRows,
   moduleUseCases: moduleTables.modules,
   movedPages: MOVED_PAGES.map(({ from, hash, to }) => [from, hash === undefined ? to : `${to}#${hash}`] as const),
   noBreakSpaces: I18N.SUPPORTED_LOCALES.map((locale) => {
@@ -604,6 +620,7 @@ const useTableRows = (name: TableName): readonly Row[] =>
   isLazyTable(name) ? use(loadOnce({ cache: loadedTables, load: LAZY_TABLES[name], name })) : TABLES[name]
 
 const UNIT_FORMATS = {
+  count: {},
   currency: CURRENCY_FORMAT,
   day: { style: "unit", unit: "day", unitDisplay: "long" },
   hour: { style: "unit", unit: "hour", unitDisplay: "long" },
@@ -614,11 +631,16 @@ const UNIT_FORMATS = {
   second: { style: "unit", unit: "second", unitDisplay: "long" },
 } as const satisfies Record<string, Intl.NumberFormatOptions>
 
-const FactValue = ({ unit, value }: { readonly unit?: keyof typeof UNIT_FORMATS | undefined; readonly value: Value }): JSX.Element => {
+interface FactValueProps {
+  readonly unit?: keyof typeof UNIT_FORMATS | undefined
+  readonly value: Value
+}
+
+const FactValue = ({ unit = "count", value }: FactValueProps): JSX.Element => {
   const format = useFormatter()
 
   if (typeof value === "number") {
-    return <span className="whitespace-nowrap">{format.number(value, unit && UNIT_FORMATS[unit])}</span>
+    return <span className="whitespace-nowrap">{format.number(value, UNIT_FORMATS[unit])}</span>
   }
 
   if (typeof value === "string") {

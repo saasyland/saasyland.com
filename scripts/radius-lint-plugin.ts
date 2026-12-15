@@ -40,14 +40,35 @@ const utilityOf = (token: string): string => {
 
 export const utilitiesOf = (text: string): string[] => text.split(/\s+/u).map((token) => utilityOf(token))
 
+const TEST_FUNCTIONS: ReadonlySet<string> = new Set(["describe", "it", "test"])
+
+const calleeRoot = (callee: ESTree.Node): string => {
+  if (callee.type === "CallExpression") {
+    return calleeRoot(callee.callee)
+  }
+  if (callee.type === "MemberExpression") {
+    return calleeRoot(callee.object)
+  }
+  return callee.type === "Identifier" ? callee.name : ""
+}
+
+export const isTestTitle = (node: ESTree.Node): boolean => {
+  const title = node.type === "TemplateElement" ? node.parent : node
+  const call = title.parent
+
+  return call?.type === "CallExpression" && call.arguments[0] === title && TEST_FUNCTIONS.has(calleeRoot(call.callee))
+}
+
 export const classTextVisitor = (check: (node: ESTree.Node, utilities: readonly string[]) => void): Visitor => ({
   Literal: (node) => {
-    if (typeof node.value === "string") {
+    if (typeof node.value === "string" && !isTestTitle(node)) {
       check(node, utilitiesOf(node.value))
     }
   },
   TemplateElement: (node) => {
-    check(node, utilitiesOf(node.value.cooked ?? node.value.raw))
+    if (!isTestTitle(node)) {
+      check(node, utilitiesOf(node.value.cooked ?? node.value.raw))
+    }
   },
 })
 

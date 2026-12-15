@@ -4,6 +4,8 @@ import { expect, it } from "vite-plus/test"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { loadNamespace } from "~/src/integrations/use-intl/i18n.messages"
 
+import { textParagraphs } from "~/src/lib/rich-text"
+
 import type issueMessages from "~/messages/en-US/emails.newsletter-issue-email.json"
 import { APP_DOMAIN } from "~/src/presentation/branding"
 import { NEWSLETTER_ISSUE_NAMESPACE, NewsletterIssueEmail } from "~/src/presentation/emails/newsletter-issue-email"
@@ -16,7 +18,7 @@ it.each(I18N.SUPPORTED_LOCALES)(
 
     const html = await render(
       <NewsletterIssueEmail
-        content={{ locale, paragraphs: ["First paragraph", "Second\nparagraph"], subject: "Issue one" }}
+        content={{ locale, paragraphs: textParagraphs("First paragraph\n\nSecond\nparagraph"), subject: "Issue one" }}
         messages={messages}
         unsubscribeUrl={unsubscribeUrl}
       />,

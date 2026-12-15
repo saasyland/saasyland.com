@@ -51,9 +51,9 @@ const ContractWithdrawal = (): JSX.Element | undefined => {
           })}
         </p>
         {contract.receivedAt !== undefined && (
-          <p className="text-sm font-medium text-foreground" role="status">
+          <output className="block text-sm font-medium text-foreground">
             {t("pages.withdrawal.card.received", { submittedAt: dateTime(contract.receivedAt) })}
-          </p>
+          </output>
         )}
         <DialogTrigger>
           <Button size="sm" variant="outline">

@@ -2,6 +2,14 @@ import { resolve } from "node:path"
 import { type PluginOption, type UserConfig, defineConfig, lazyPlugins, loadEnv } from "vite-plus"
 
 import { FORMAT_OPTIONS } from "./src/data/format.ts"
+import {
+  LINT_EXCEPTIONS,
+  LINT_SCOPE,
+  LINT_SCOPE_FILES,
+  type LintException,
+  type LintOption,
+  type LintScope,
+} from "./src/data/lint-exceptions.ts"
 import { LOCAL_SERVER, LOCAL_STATE } from "./src/data/local-server.ts"
 import { SONAR_LINTED_RULES, SONAR_PLUGIN, SONAR_STAND_IN_RULES } from "./src/data/sonar.ts"
 import { BUILD_FILES_DIRECTORY } from "./src/data/static-files.ts"
@@ -138,12 +146,32 @@ const vitePlugins = async ({ mode, vitest }: { mode: string; vitest: boolean }):
   return plugins.flat()
 }
 
-const SONAR_SEVERITY = "error"
+const LINT_ERROR = "error"
+const LINT_OFF = "off"
 
 const sonarRules = Object.fromEntries([
-  ...SONAR_STAND_IN_RULES.map((rule): [string, string] => [rule, SONAR_SEVERITY]),
-  ...SONAR_LINTED_RULES.map((rule): [string, string] => [`${SONAR_PLUGIN}/${rule}`, SONAR_SEVERITY]),
+  ...SONAR_STAND_IN_RULES.map((rule): [string, string] => [rule, LINT_ERROR]),
+  ...SONAR_LINTED_RULES.map((rule): [string, string] => [`${SONAR_PLUGIN}/${rule}`, LINT_ERROR]),
 ])
+
+const lintSetting = ({ options }: LintException): [typeof LINT_ERROR, ...LintOption[]] | typeof LINT_OFF => {
+  if (!options) {
+    return LINT_OFF
+  }
+
+  return [LINT_ERROR, ...options]
+}
+
+const lintExceptionsIn = (scope: LintScope) =>
+  Object.fromEntries(
+    LINT_EXCEPTIONS.filter((exception) => exception.scope === scope).map((exception) => [exception.rule, lintSetting(exception)]),
+  )
+
+const TEST_PLUGINS: ["vitest"] = ["vitest"]
+
+const LINT_EXCEPTION_OVERRIDES = Object.values(LINT_SCOPE)
+  .filter((scope) => scope !== LINT_SCOPE.ALL && scope !== LINT_SCOPE.TESTS)
+  .map((scope) => ({ files: [...LINT_SCOPE_FILES[scope]], rules: lintExceptionsIn(scope) }))
 
 const ignorePatterns = [
   "**/*.d.ts",
@@ -296,6 +324,7 @@ const tooling = {
       nursery: "error",
       pedantic: "error",
       perf: "error",
+      restriction: "error",
       style: "error",
       suspicious: "error",
     },
@@ -333,156 +362,26 @@ const tooling = {
         },
       },
       {
-        files: ["src/presentation/social-card.tsx"],
-        rules: { "type/no-off-scale": "off" },
-      },
-      {
         files: ["src/data/admin*.ts", "src/presentation/components/custom/admin/**", "src/routes/admin*.tsx"],
         rules: { "admin-data/no-literal-data": "error" },
       },
       {
-        files: ["src/**/*.test.{ts,tsx}", "src/**/__test__/**", "src/platform/testing/**"],
-        plugins: ["vitest"],
-        rules: {
-          "admin-data/no-literal-data": "off",
-          "hydration/no-clock-or-locale-in-render": "off",
-          "no-await-in-loop": "off",
-          "no-magic-numbers": "off",
-          "performance/no-inert": "off",
-          "performance/starting-end-value": "off",
-          "performance/transition-names-property": "off",
-          "radius/no-off-scale": "off",
-          "type/mono-for-code": "off",
-          "type/no-off-scale": "off",
-          "unicorn/no-null": "off",
-          "vitest/consistent-test-it": ["error", { fn: "it", withinDescribe: "it" }],
-          "vitest/expect-expect": ["error", { assertFunctionNames: ["expect", "expect*", "assert", "assertType"] }],
-          "vitest/max-expects": "off",
-          "vitest/no-conditional-in-test": "off",
-          "vitest/no-hooks": "off",
-          "vitest/no-importing-vitest-globals": "off",
-          "vitest/no-large-snapshots": "off",
-          "vitest/no-standalone-expect": ["error", { additionalTestBlockFunctions: ["afterEach"] }],
-          "vitest/padding-around-after-all-blocks": "off",
-          "vitest/padding-around-after-each-blocks": "off",
-          "vitest/padding-around-all": "off",
-          "vitest/padding-around-before-all-blocks": "off",
-          "vitest/padding-around-before-each-blocks": "off",
-          "vitest/padding-around-describe-blocks": "off",
-          "vitest/padding-around-expect-groups": "off",
-          "vitest/padding-around-test-blocks": "off",
-          "vitest/prefer-called-times": "off",
-          "vitest/prefer-describe-function-title": "off",
-          "vitest/prefer-expect-assertions": "off",
-          "vitest/prefer-expect-resolves": "off",
-          "vitest/prefer-import-in-mock": "off",
-          "vitest/prefer-lowercase-title": ["error", { ignore: ["describe"] }],
-          "vitest/prefer-mock-promise-shorthand": "off",
-          "vitest/prefer-mock-return-shorthand": "off",
-          "vitest/prefer-strict-equal": "off",
-          "vitest/prefer-to-be-falsy": "off",
-          "vitest/prefer-to-be-truthy": "off",
-          "vitest/require-hook": "off",
-          "vitest/require-mock-type-parameters": "off",
-          "vitest/require-top-level-describe": "off",
-          "vitest/valid-expect": ["error", { maxArgs: 2 }],
-          "vitest/valid-title": ["error", { allowArguments: true, ignoreTypeOfDescribeName: true }],
-        },
-      },
-      {
-        files: ["src/presentation/**", "src/hooks/**"],
-        rules: { "typescript/consistent-return": "off" },
-      },
-      {
-        files: ["src/platform/testing/mocks/**"],
-        rules: { "require-await": "off", "typescript/require-await": "off" },
-      },
-      {
         files: ["src/routes/**"],
-        rules: { "code-style/route-option-order": "error", "sort-keys": "off" },
+        rules: { "code-style/route-option-order": "error" },
       },
-      {
-        files: ["src/integrations/tanstack-table/table.features.ts"],
-        rules: { "sort-keys": "off" },
-      },
+      ...LINT_EXCEPTION_OVERRIDES,
+      { files: [...LINT_SCOPE_FILES[LINT_SCOPE.TESTS]], plugins: TEST_PLUGINS, rules: lintExceptionsIn(LINT_SCOPE.TESTS) },
     ],
-    plugins: ["unicorn", "typescript", "oxc", "react", "jsx-a11y", "import", "promise"],
+    plugins: ["unicorn", "typescript", "oxc", "react", "jsx-a11y", "import", "promise", "node"],
     rules: {
       ...sonarRules,
-      "capitalized-comments": "off",
       "code-style/no-comments": "error",
       "code-style/no-multiline-ternary": "error",
       "code-style/no-undefined-branch": "error",
       "code-style/no-undefined-fallback": "error",
       "code-style/zod-namespace-import": "error",
-      "id-length": ["error", { exceptions: ["_", "m", "t"], properties: "never" }],
-      "import/consistent-type-specifier-style": "off",
-      "import/exports-last": "off",
-      "import/group-exports": "off",
-      "import/max-dependencies": "off",
-      "import/no-named-export": "off",
-      "import/no-namespace": "off",
-      "import/no-nodejs-modules": "off",
-      "import/no-unassigned-import": [
-        "error",
-        { allow: ["@tanstack/react-start/server-only", "**/*.css", "~/src/integrations/zod/zod.config"] },
-      ],
-      "import/prefer-default-export": "off",
-      "jsx-a11y/control-has-associated-label": [
-        "error",
-        { ignoreElements: ["audio", "canvas", "embed", "input", "td", "textarea", "tr", "video"] },
-      ],
-      "jsx-a11y/no-autofocus": "off",
-      "jsx-a11y/no-noninteractive-element-interactions": [
-        "error",
-        {
-          alert: ["onKeyUp", "onKeyDown", "onKeyPress"],
-          body: ["onError", "onLoad"],
-          dialog: ["onKeyUp", "onKeyDown", "onKeyPress"],
-          handlers: ["onClick", "onError", "onLoad", "onMouseDown", "onMouseUp", "onKeyPress", "onKeyDown", "onKeyUp"],
-          iframe: ["onError", "onLoad"],
-          img: ["onError", "onLoad"],
-        },
-      ],
-      "jsx-a11y/prefer-tag-over-role": "off",
-      "max-lines": ["error", { max: 800 }],
-      "max-lines-per-function": ["error", { max: 150 }],
-      "max-statements": ["error", { max: 20 }],
-      "new-cap": ["error", { properties: false }],
-      "no-inline-comments": "off",
-      "no-magic-numbers": ["error", { ignore: [0, 1], ignoreArrayIndexes: true, ignoreDefaultValues: true, ignoreTypeIndexes: true }],
-      "no-ternary": "off",
-      "no-underscore-dangle": ["error", { allow: ["_splat", "__executeServer"] }],
-      "no-warning-comments": "off",
-      "one-var": ["error", "never"],
-      "promise/avoid-new": "off",
-      "promise/prefer-await-to-callbacks": "off",
-      "promise/prefer-await-to-then": "off",
-      "react/function-component-definition": ["error", { namedComponents: "arrow-function", unnamedComponents: "arrow-function" }],
-      "react/hook-use-state": "off",
-      "react/jsx-handler-names": "off",
-      "react/jsx-max-depth": "off",
-      "react/jsx-props-no-spreading": "off",
-      "react/no-array-index-key": "off",
-      "react/no-unstable-nested-components": ["error", { allowAsProps: true }],
-      "react/react-in-jsx-scope": "off",
-      "sort-imports": ["error", { ignoreDeclarationSort: true }],
-      "typescript/ban-ts-comment": ["error", { "ts-expect-error": true, "ts-ignore": true, "ts-nocheck": true }],
-      "typescript/consistent-type-assertions": ["error", { assertionStyle: "never" }],
       "typescript/no-explicit-any": "error",
-      "typescript/only-throw-error": [
-        "error",
-        {
-          allow: [
-            { from: "package", name: "NotFoundError", package: "@tanstack/router-core" },
-            { from: "package", name: "Redirect", package: "@tanstack/router-core" },
-          ],
-        },
-      ],
-      "typescript/prefer-readonly-parameter-types": "off",
-      "typescript/require-array-sort-compare": ["error", { ignoreStringArrays: false }],
-      "typescript/strict-boolean-expressions": ["error", { allowNumber: false }],
-      "unicorn/no-useless-undefined": ["error", { checkArguments: false }],
+      ...lintExceptionsIn(LINT_SCOPE.ALL),
     },
   },
 } satisfies Pick<UserConfig, "fmt" | "lint">

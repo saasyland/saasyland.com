@@ -190,13 +190,17 @@ const ReasonField = ({
   )
 }
 
-const RefundOrderForm = ({ onRefunded, orderId, refundable }: RefundTarget & { readonly onRefunded: () => void }): JSX.Element => {
+const RefundOrderForm = ({
+  idempotencyKey,
+  onRefunded,
+  orderId,
+  refundable,
+}: RefundTarget & { readonly idempotencyKey: string; readonly onRefunded: () => void }): JSX.Element => {
   const t = useTranslations("pages.admin.orders.detail.refund")
   const format = useFormatter()
   const id = useId()
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
-  const [idempotencyKey] = useState(() => crypto.randomUUID())
 
   const refund = useMutation({
     ...refundOrderMutation,
@@ -275,12 +279,14 @@ const RefundOrderForm = ({ onRefunded, orderId, refundable }: RefundTarget & { r
 export const RefundOrderButton = ({ orderId, refundable }: RefundTarget): JSX.Element => {
   const t = useTranslations("pages.admin.orders.detail.refund")
   const [isOpen, setIsOpen] = useState(false)
+  const [idempotencyKey, setIdempotencyKey] = useState("")
 
   return (
     <>
       <Button
         className="h-9 gap-2"
         onPress={() => {
+          setIdempotencyKey(crypto.randomUUID())
           setIsOpen(true)
         }}
         size="sm"
@@ -291,6 +297,7 @@ export const RefundOrderButton = ({ orderId, refundable }: RefundTarget): JSX.El
       </Button>
       <Dialog className="sm:max-w-lg" isOpen={isOpen} onOpenChange={setIsOpen}>
         <RefundOrderForm
+          idempotencyKey={idempotencyKey}
           onRefunded={() => {
             setIsOpen(false)
           }}

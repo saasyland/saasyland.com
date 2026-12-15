@@ -339,7 +339,7 @@ const WRITES = {
   [ROUTE.TREES]: createTree,
 } as const
 
-const respondToRepository = async (request: Request, url: URL) => {
+const respondToRepository = (request: Request, url: URL) => {
   const branch = ROUTE.BRANCH.exec(url.pathname)?.groups?.["branch"]
   const write = Object.entries(WRITES).find(([path]) => path === url.pathname)?.[1]
   if (request.method === "GET") {
@@ -354,7 +354,7 @@ const respondToRepository = async (request: Request, url: URL) => {
   return refuse(HTTP_STATUS.NOT_FOUND, `the GitHub double does not serve ${request.method} ${url.pathname}`)
 }
 
-const respond = async (request: Request) => {
+const respond = (request: Request) => {
   const url = new URL(request.url)
   const installation = ROUTE.TOKEN.exec(url.pathname)?.groups?.["installation"]
 

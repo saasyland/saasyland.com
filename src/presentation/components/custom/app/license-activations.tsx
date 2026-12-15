@@ -29,10 +29,10 @@ const ActivationsUnavailable = ({ limit }: Readonly<{ limit: number }>): JSX.Ele
   const t = useTranslations("pages.license.activations.unavailable")
 
   return (
-    <div className="rounded-lg border border-amber-500/25 bg-amber-500/10 p-3 text-sm" role="status">
-      <p className="font-medium text-foreground">{t("title")}</p>
-      <p className="mt-1 text-muted-foreground">{t("description", { limit })}</p>
-    </div>
+    <output className="block rounded-lg border border-amber-500/25 bg-amber-500/10 p-3 text-sm">
+      <span className="block font-medium text-foreground">{t("title")}</span>
+      <span className="mt-1 block text-muted-foreground">{t("description", { limit })}</span>
+    </output>
   )
 }
 

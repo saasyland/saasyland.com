@@ -483,7 +483,7 @@ test.describe("checkout funnel", () => {
 
     await page.goto(`/app/license?checkoutId=${TEST_CHECKOUT_ID}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await appPage.waitForAppReady()
-    const activation = page.getByRole("status").filter({ has: page.getByRole("heading", { name: "Payment received" }) })
+    const activation = page.getByRole("region").filter({ has: page.getByRole("heading", { name: "Payment received" }) })
     await expect(activation).toBeVisible()
     await expect(page.getByRole("region", { name: "Get your licence" })).toHaveCount(0)
     await appPage.waitForHydration(activation)
@@ -509,7 +509,7 @@ test.describe("checkout funnel", () => {
 
     await page.goto(`/app/license?checkoutId=${TEST_CHECKOUT_ID}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await appPage.waitForAppReady()
-    const activation = page.getByRole("status").filter({ has: page.getByRole("heading", { level: 2 }) })
+    const activation = page.getByRole("region").filter({ has: page.getByRole("heading", { level: 2 }) })
     await appPage.waitForHydration(activation)
 
     await expect(activation.getByRole("heading", { level: 2 })).toHaveText("Payment received")

@@ -102,14 +102,18 @@ const withUpcomingRelease = (commits: readonly LoggedCommit[], upcomingRelease: 
     return { ...commit, releases: [upcomingRelease] }
   })
 
+const LAST = -1
+
 const firstReleasesOf = (commits: readonly LoggedCommit[]): (string | undefined)[] => {
   const released = commits.slice(0, commits.findLastIndex(({ releases }) => releases.length > 0) + 1)
 
-  return released.reduce<(string | undefined)[]>((found, { releases }, index) => {
-    found.push(releases[0] ?? found[index - 1])
+  const found: (string | undefined)[] = []
 
-    return found
-  }, [])
+  for (const { releases } of released) {
+    found.push(releases[0] ?? found.at(LAST))
+  }
+
+  return found
 }
 
 const mergesOf = (commits: readonly LoggedCommit[]): ReadonlyMap<string, Merge> => {

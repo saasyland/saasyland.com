@@ -138,7 +138,7 @@ const ROUTES = new Map<string, zod.ZodType<Delivery>>([
 export const resendApi = {
   origin: new URL(resendClient().baseUrl).origin,
   reset: resetResend,
-  respond: async (request: Request) => {
+  respond: (request: Request) => {
     if (request.headers.get("Authorization") !== `Bearer ${env.RESEND_API_KEY}`) {
       return refuse(HTTP_STATUS.UNAUTHORIZED, "missing_api_key", "Missing or invalid API key in the authorization header.")
     }

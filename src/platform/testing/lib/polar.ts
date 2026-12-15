@@ -51,6 +51,16 @@ export interface PolarCatalogue {
   readonly products: readonly PolarProduct[]
 }
 
+const ONE_TIME = { is_recurring: false, recurring_interval: null, recurring_interval_count: null } as const
+
+const intervalFields = (recurringInterval: PolarProduct["recurringInterval"]) => {
+  if (recurringInterval === null) {
+    return ONE_TIME
+  }
+
+  return { is_recurring: true, recurring_interval: recurringInterval, recurring_interval_count: RECURRING_INTERVAL_COUNT }
+}
+
 const productFields = (
   organizationId: string,
   { description, id, isArchived = false, name, recurringInterval, visibility = "public" }: PolarProduct,
@@ -59,14 +69,12 @@ const productFields = (
   description: description ?? null,
   id,
   is_archived: isArchived,
-  is_recurring: recurringInterval !== null,
   meter_interval: null,
   meter_interval_count: null,
   modified_at: null,
   name,
   organization_id: organizationId,
-  recurring_interval: recurringInterval,
-  recurring_interval_count: recurringInterval && RECURRING_INTERVAL_COUNT,
+  ...intervalFields(recurringInterval),
   trial_interval: null,
   trial_interval_count: null,
   visibility,

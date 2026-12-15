@@ -1,6 +1,7 @@
 import { type JSX, useCallback, useState } from "react"
 import { preload } from "react-dom"
 
+import { noop } from "@tanstack/react-query"
 import * as zod from "zod"
 
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
@@ -31,7 +32,7 @@ const play = (video: HTMLVideoElement, offsetSeconds: number): void => {
   if (offsetSeconds > 0 && video.currentTime === 0) {
     video.currentTime = offsetSeconds
   }
-  video.play().catch(() => {})
+  video.play().catch(noop)
 }
 
 const sizedPosterFile = (name: string, width: number): string => `${name}-${String(width)}.webp`

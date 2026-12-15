@@ -1,4 +1,4 @@
-import { statSync } from "node:fs"
+import { accessSync, constants, statSync } from "node:fs"
 import { join, resolve } from "node:path"
 import process from "node:process"
 
@@ -23,12 +23,13 @@ export const PACKAGE_EXECUTABLE = {
   VP: "vp",
 } as const
 
-const EXECUTABLE_BITS = 0o111
-
 export const isExecutable = (path: string): boolean => {
-  const stats = statSync(path, { throwIfNoEntry: false })
-
-  return stats !== undefined && stats.isFile() && (stats.mode & EXECUTABLE_BITS) !== 0
+  try {
+    accessSync(path, constants.X_OK)
+    return statSync(path).isFile()
+  } catch {
+    return false
+  }
 }
 
 export const systemExecutable = (name: string, directories: readonly string[] = SYSTEM_DIRECTORIES): string => {

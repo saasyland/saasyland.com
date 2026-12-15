@@ -31,7 +31,7 @@ describe("admin products route loaders", () => {
   })
 
   it("renders /admin/products without waiting for the Polar catalogue, which streams in after", async () => {
-    vi.spyOn(polarProductsQuery, "queryFn").mockReturnValue(new Promise(() => {}))
+    vi.spyOn(polarProductsQuery, "queryFn").mockReturnValue(Promise.withResolvers<never>().promise)
     const router = await loadAsAdmin(ROUTES.ADMIN.PRODUCTS)
 
     expect(router.state.matches.at(-1)?.status).toBe("success")

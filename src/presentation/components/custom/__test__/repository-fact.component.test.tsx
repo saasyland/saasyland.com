@@ -33,12 +33,12 @@ import { LOCAL_SERVER, TEST_SERVER_PORTS } from "~/src/data/local-server"
 import { ANGULARPROJECTS_ACCESS, REACTPROJECTS_ACCESS } from "~/src/data/marketing"
 import { NAVIGATION_PENDING_MIN_MS, NAVIGATION_PENDING_MS } from "~/src/data/navigation.constants"
 import { REFUND_TERMS } from "~/src/data/refunds"
-import { STAR_COUNT_FETCH_TIMEOUT_MS, STAR_COUNT_REFRESH_AFTER_MS } from "~/src/data/repository-stars"
+import { STAR_COUNT_FETCH_TIMEOUT_MS, STAR_COUNT_REFRESH_HOURS } from "~/src/data/repository-stars"
 import { IMMUTABLE_FILE_PATH_PREFIXES } from "~/src/data/static-files"
 
 import { SECRET_PLACEHOLDER_WORDS } from "~/src/lib/deploy-secrets"
 import { LIVE_SITE_CHECKS, LIVE_SITE_CHECK_RETRY_DELAYS_MS, LIVE_SITE_CHECK_RETRY_DELAY_MS, MISSING_FILE_NAME } from "~/src/lib/deployment"
-import { MILLISECONDS_PER_HOUR, MILLISECONDS_PER_MINUTE, MILLISECONDS_PER_SECOND, SECONDS_PER_HOUR } from "~/src/lib/duration"
+import { MILLISECONDS_PER_MINUTE, MILLISECONDS_PER_SECOND, SECONDS_PER_HOUR } from "~/src/lib/duration"
 import { FORMS_OF_ADDRESS } from "~/src/lib/forms-of-address"
 import { POLISH_GLOSSARY } from "~/src/lib/glossary-terms"
 import { IDLE_FALLBACK_DELAY_MS, PRELOAD_INTERACTION_EVENTS } from "~/src/lib/interaction-preload"
@@ -175,7 +175,7 @@ describe("RepositoryFact", () => {
 
     expect(listItems()).toEqual([
       inUnit("second", STAR_COUNT_FETCH_TIMEOUT_MS / MILLISECONDS_PER_SECOND),
-      inUnit("hour", STAR_COUNT_REFRESH_AFTER_MS / MILLISECONDS_PER_HOUR),
+      inUnit("hour", STAR_COUNT_REFRESH_HOURS),
       String(LIVE_SITE_CHECK_RETRY_DELAYS_MS.length),
       inUnit("second", LIVE_SITE_CHECK_RETRY_DELAY_MS / MILLISECONDS_PER_SECOND),
     ])

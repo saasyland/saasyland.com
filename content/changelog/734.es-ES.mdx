@@ -1,0 +1,5 @@
+- Añadido: `vp lint` ejecuta todas las categorías de oxlint, `restriction` incluida, y el plugin `node`, y `src/data/lint-exceptions.ts` nombra cada regla desactivada o acotada, los archivos que cubre y el motivo; `vite.config.ts` construye su configuración a partir de esa lista, y `src/__test__/vite-config.test.ts` falla si una regla se desactiva o recibe opciones en otro sitio. Consulta [Lint y formato](/docs/tooling/lint-format).
+- Cambiado: los mensajes de estado son elementos `<output>`, los grupos de controles con nombre son elementos `<fieldset>`, el menú del móvil es un popover `<dialog>` y el control que cambia el ancho de una columna de la cuadrícula de datos es un input de rango, así que cada uno toma su rol de su elemento.
+- Cambiado: los elementos de una lista de formulario conservan su key cuando se quita uno de ellos, y el texto analizado da a cada parte la key del punto donde empieza.
+- Corregido: el banner que confirma una dirección de correo verificada también aparece cuando la sesión carga después de la página.
+- Corregido: la paleta de comandos de la administración muestra los elementos recientes que otra pestaña ha cambiado.

@@ -1,6 +1,7 @@
 import { type ESTree, type Visitor, definePlugin, defineRule } from "vite-plus/lint/plugins"
 
 import { nameOf } from "./hydration-lint-plugin.ts"
+import { isTestTitle } from "./radius-lint-plugin.ts"
 
 const HAND_WRITTEN_TRANSITION = /^transition-\[(?<properties>[^\]]+)\]$/u
 
@@ -53,12 +54,14 @@ const tokensOf = (text: string): ClassToken[] =>
 
 const classTokenVisitor = (check: (node: ESTree.Node, tokens: readonly ClassToken[]) => void): Visitor => ({
   Literal: (node) => {
-    if (typeof node.value === "string") {
+    if (typeof node.value === "string" && !isTestTitle(node)) {
       check(node, tokensOf(node.value))
     }
   },
   TemplateElement: (node) => {
-    check(node, tokensOf(node.value.cooked ?? node.value.raw))
+    if (!isTestTitle(node)) {
+      check(node, tokensOf(node.value.cooked ?? node.value.raw))
+    }
   },
 })
 

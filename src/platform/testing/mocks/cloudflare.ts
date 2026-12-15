@@ -35,18 +35,24 @@ const prepare = (query: string, values: SQLInputValue[] = []) => ({
   execute() {
     return { meta: {}, results: database.prepare(query).all(...values), success: true }
   },
-  async first(column?: string) {
-    const row = database.prepare(query).get(...values)
-    return (column === undefined ? row : row?.[column]) ?? null
+  first(...column: [] | [name: string]) {
+    return Promise.try(() => {
+      const row = database.prepare(query).get(...values)
+      return (column.length === 0 ? row : row?.[column[0]]) ?? null
+    })
   },
-  async raw() {
-    const statement = database.prepare(query)
-    statement.setReturnArrays(true)
-    return statement.all(...values)
+  raw() {
+    return Promise.try(() => {
+      const statement = database.prepare(query)
+      statement.setReturnArrays(true)
+      return statement.all(...values)
+    })
   },
-  async run() {
-    const result = database.prepare(query).run(...values)
-    return { meta: { changes: result.changes, last_row_id: result.lastInsertRowid }, results: [], success: true }
+  run() {
+    return Promise.try(() => {
+      const result = database.prepare(query).run(...values)
+      return { meta: { changes: result.changes, last_row_id: result.lastInsertRowid }, results: [], success: true }
+    })
   },
 })
 
@@ -79,6 +85,8 @@ interface ObjectRange {
 
 const BUCKET_LIST_LIMIT = 1000
 
+const WHOLE_OBJECT: ObjectRange = { length: Number.POSITIVE_INFINITY, offset: 0 }
+
 const testBuckets = Object.entries(readWorker(ENVIRONMENT.TEST).env).flatMap(([binding, { type }]) =>
   type === BINDING_TYPE.R2 ? [binding] : [],
 )
@@ -106,32 +114,35 @@ const pendingUpload = (key: string, uploadId: string): PendingUpload => {
 
 const joinParts = (parts: readonly UploadedPart[]): Uint8Array<ArrayBuffer> => {
   const body = new Uint8Array(parts.reduce((total, part) => total + part.body.byteLength, 0))
-  parts.reduce((offset, part) => {
+  let offset = 0
+  for (const part of parts) {
     body.set(part.body, offset)
-    return offset + part.body.byteLength
-  }, 0)
+    offset += part.body.byteLength
+  }
   return body
 }
 
 const multipartUpload = (objects: Map<string, StoredObject>, key: string, uploadId: string) => ({
-  abort: async () => {
-    pendingUpload(key, uploadId)
-    multipartUploads.delete(uploadId)
-  },
-  complete: async (parts: readonly { etag: string; partNumber: number }[]) => {
-    const upload = pendingUpload(key, uploadId)
-    const stored = parts.map(({ etag, partNumber }) => {
-      const part = upload.parts.get(partNumber)
-      if (part?.etag !== etag) {
-        throw new Error(`InvalidPart: part ${String(partNumber)} was not uploaded with that etag`)
-      }
-      return part
-    })
-    const body = joinParts(stored)
-    objects.set(key, { body, customMetadata: {}, etag: `${key}:${String(body.byteLength)}` })
-    multipartUploads.delete(uploadId)
-    return { key, size: body.byteLength }
-  },
+  abort: () =>
+    Promise.try(() => {
+      pendingUpload(key, uploadId)
+      multipartUploads.delete(uploadId)
+    }),
+  complete: (parts: readonly { etag: string; partNumber: number }[]) =>
+    Promise.try(() => {
+      const upload = pendingUpload(key, uploadId)
+      const stored = parts.map(({ etag, partNumber }) => {
+        const part = upload.parts.get(partNumber)
+        if (part?.etag !== etag) {
+          throw new Error(`InvalidPart: part ${String(partNumber)} was not uploaded with that etag`)
+        }
+        return part
+      })
+      const body = joinParts(stored)
+      objects.set(key, { body, customMetadata: {}, etag: `${key}:${String(body.byteLength)}` })
+      multipartUploads.delete(uploadId)
+      return { key, size: body.byteLength }
+    }),
   key,
   uploadId,
   uploadPart: async (partNumber: number, value: ObjectBody) => {
@@ -151,39 +162,37 @@ const objectMetadata = (key: string, stored: StoredObject) => ({
 })
 
 const createBucket = (objects: Map<string, StoredObject>) => ({
-  createMultipartUpload: async (key: string) => {
+  createMultipartUpload: (key: string) => {
     const uploadId = crypto.randomUUID()
     multipartUploads.set(uploadId, { key, parts: new Map() })
-    return multipartUpload(objects, key, uploadId)
+    return Promise.resolve(multipartUpload(objects, key, uploadId))
   },
-  delete: async (keys: string | string[]) => {
+  delete: (keys: string | string[]) => {
     for (const key of [keys].flat()) {
       objects.delete(key)
     }
+    return Promise.resolve()
   },
-  get: async (key: string, options?: { range?: ObjectRange }) => {
+  get: (key: string, { range = WHOLE_OBJECT }: { range?: ObjectRange } = {}) => {
     const stored = objects.get(key)
     if (stored === undefined) {
-      return null
+      return Promise.resolve(null)
     }
-    const range = options?.range
-    const body = range === undefined ? stored.body : stored.body.slice(range.offset, range.offset + range.length)
-    return { ...objectMetadata(key, stored), body: new Blob([body]).stream() }
+    const body = stored.body.slice(range.offset, range.offset + range.length)
+    return Promise.resolve({ ...objectMetadata(key, stored), body: new Blob([body]).stream() })
   },
-  head: async (key: string) => {
+  head: (key: string) => {
     const stored = objects.get(key)
     if (stored === undefined) {
-      return null
+      return Promise.resolve(null)
     }
-    return objectMetadata(key, stored)
+    return Promise.resolve(objectMetadata(key, stored))
   },
-  list: async ({ cursor, limit = BUCKET_LIST_LIMIT, prefix = "" }: { cursor?: string; limit?: number; prefix?: string } = {}) => {
-    const keys = [...objects.keys()]
-      .filter((key) => key.startsWith(prefix) && (cursor === undefined || key > cursor))
-      .toSorted(codeUnitOrder)
+  list: ({ cursor = "", limit = BUCKET_LIST_LIMIT, prefix = "" }: { cursor?: string; limit?: number; prefix?: string } = {}) => {
+    const keys = [...objects.keys()].filter((key) => key.startsWith(prefix) && key > cursor).toSorted(codeUnitOrder)
     const page = keys.slice(0, limit)
     const truncated = keys.length > limit
-    return { objects: page.map((key) => ({ key })), truncated, ...(truncated ? { cursor: page.at(-1) } : {}) }
+    return Promise.resolve({ objects: page.map((key) => ({ key })), truncated, ...(truncated ? { cursor: page.at(-1) } : {}) })
   },
   put: async (key: string, value: ObjectBody, options?: { customMetadata?: Record<string, string> }) => {
     const body = await bodyBytes(value)
@@ -211,22 +220,23 @@ export const env = {
       analyticsDataPoints.push(point)
     },
   },
-  ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) },
+  ASSETS: { fetch: () => Promise.resolve(new Response("Not found", { status: 404 })) },
   CACHE: {
-    delete: async (key: string) => {
+    delete: (key: string) => {
       cache.delete(key)
+      return Promise.resolve()
     },
-    get: async (key: string, options?: string | { readonly cacheTtl?: number; readonly type?: string }) => {
+    get: (key: string, options?: string | { readonly cacheTtl?: number; readonly type?: string }) => {
       const value = cache.get(key)
       if (value === undefined) {
-        return null
+        return Promise.resolve(null)
       }
       const type = typeof options === "string" ? options : options?.type
-      const decoded: unknown = type === "json" ? JSON.parse(value) : value
-      return decoded
+      return Promise.try((): unknown => (type === "json" ? JSON.parse(value) : value))
     },
-    put: async (key: string, value: string) => {
+    put: (key: string, value: string) => {
       cache.set(key, value)
+      return Promise.resolve()
     },
   },
   DB: {

@@ -36,8 +36,8 @@ if (import.meta.main) {
 
   if (missing.length > 0) {
     console.error(`${file} does not list the production dependencies ${missing.join(", ")}.`)
-    process.exit(FAILURE_EXIT_CODE)
+    process.exitCode = FAILURE_EXIT_CODE
+  } else {
+    console.log(`${file} lists all ${String(dependencies.length)} production dependencies of package.json.`)
   }
-
-  console.log(`${file} lists all ${String(dependencies.length)} production dependencies of package.json.`)
 }

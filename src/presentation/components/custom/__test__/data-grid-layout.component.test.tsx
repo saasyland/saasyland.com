@@ -1,6 +1,6 @@
 import { createEvent, fireEvent, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { afterEach, describe, expect, it } from "vite-plus/test"
+import { afterEach, assert, describe, expect, it } from "vite-plus/test"
 
 import {
   closePopover,
@@ -210,29 +210,33 @@ describe("data grid column dragging and resizing", () => {
   it("resizes a column with the arrow keys and keeps the width", async () => {
     const user = userEvent.setup()
     renderGrid({ id: "sized" })
-    const resizer = screen.getByRole("separator", { name: "Resize the Team column" })
+    const resizer = screen.getByRole("slider", { name: "Resize the Team column" })
 
-    expect(resizer).toHaveAttribute("aria-valuenow", "176")
+    expect(resizer).toHaveValue("176")
     resizer.focus()
     await user.keyboard("{ArrowRight}{ArrowRight}{ArrowLeft}{Enter}")
 
-    expect(resizer).toHaveAttribute("aria-valuenow", "192")
+    expect(resizer).toHaveValue("192")
     expect(JSON.parse(localStorage.getItem(`${STORED}sized`) ?? "")).toStrictEqual({ columnSizing: { team: 192 } })
   })
 
   it("resizes a column by dragging its edge and resets it with a double click", async () => {
     const user = userEvent.setup()
     renderGrid()
-    const resizer = screen.getByRole("separator", { name: "Resize the Team column" })
+    const resizer = screen.getByRole("slider", { name: "Resize the Team column" })
+    const handle = resizer.nextElementSibling
+    assert(handle)
 
-    fireEvent.mouseDown(resizer, { clientX: 100 })
+    fireEvent.mouseDown(handle, { clientX: 100 })
     fireEvent.mouseMove(document, { clientX: 140 })
     fireEvent.mouseUp(document, { clientX: 140 })
-    expect(resizer).toHaveAttribute("aria-valuenow", "216")
+    expect(resizer).toHaveValue("216")
 
-    fireEvent.touchStart(resizer, { touches: [{ clientX: 100 }] })
+    fireEvent.touchStart(handle, { touches: [{ clientX: 100 }] })
     fireEvent.touchEnd(document, { touches: [] })
-    await user.dblClick(resizer)
-    expect(resizer).toHaveAttribute("aria-valuenow", "176")
+    await user.dblClick(handle)
+    expect(resizer).toHaveValue("176")
+    fireEvent.change(resizer, { target: { value: "200" } })
+    expect(resizer).toHaveValue("200")
   })
 })

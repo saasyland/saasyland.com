@@ -15,6 +15,8 @@ import { videoTitle } from "~/src/modules/video-upload/video-upload.files"
 import { MEDIA_BINDING } from "~/src/modules/video/video.constants"
 import { videoZodSchemas } from "~/src/modules/video/video.zod"
 
+import { mapInSequence } from "~/src/lib/sequence"
+
 import { bucketName } from "~/scripts/cloudflare-config"
 import { D1_ENVIRONMENTS, executeD1, inline, sqlBuilder } from "~/scripts/d1-execute"
 import { scriptArguments } from "~/scripts/run-command"
@@ -87,4 +89,4 @@ const [queued = []] = await execute(queuedUploadsQuery(sqlBuilder))
 const uploads = zod.array(uploadSchema).parse(queued)
 
 console.log(`${String(uploads.length)} upload(s) waiting for the encoder in ${environment}`)
-await uploads.reduce((previous, upload) => previous.then(() => encode(upload)), Promise.resolve())
+await mapInSequence(uploads, (upload) => encode(upload))

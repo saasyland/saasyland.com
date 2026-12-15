@@ -20,10 +20,10 @@ export const PolarCatalogueUnavailable = (): JSX.Element => {
   const t = useTranslations("pages.admin.products.unavailable")
 
   return (
-    <div className="rounded-lg border border-amber-500/25 bg-amber-500/10 p-4 text-sm" role="status">
-      <p className="font-medium text-foreground">{t("title")}</p>
-      <p className="mt-1 text-muted-foreground">{t("description")}</p>
-    </div>
+    <output className="block rounded-lg border border-amber-500/25 bg-amber-500/10 p-4 text-sm">
+      <span className="block font-medium text-foreground">{t("title")}</span>
+      <span className="mt-1 block text-muted-foreground">{t("description")}</span>
+    </output>
   )
 }
 

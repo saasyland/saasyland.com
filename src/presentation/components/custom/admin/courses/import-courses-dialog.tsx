@@ -104,8 +104,8 @@ const ImportSummary = ({ plan }: { readonly plan: ImportPlan }): JSX.Element => 
   }
 
   return (
-    <div className="rounded-lg border border-border bg-muted/40 p-4 text-sm" role="status">
-      <p className="font-medium text-foreground">{t("title")}</p>
+    <div className="rounded-lg border border-border bg-muted/40 p-4 text-sm">
+      <output className="block font-medium text-foreground">{t("title")}</output>
       <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
         {COURSE_DOCUMENT_ENTITIES.map((entity) => (
           <div className="contents" key={entity}>

@@ -1,0 +1,5 @@
+- Dodano: `vp lint` uruchamia każdą kategorię oxlint, łącznie z `restriction`, oraz wtyczkę `node`, a `src/data/lint-exceptions.ts` wymienia każdą wyłączoną albo zawężoną regułę, pliki, których dotyczy, i powód; `vite.config.ts` buduje z tej listy swoje ustawienia, a `src/__test__/vite-config.test.ts` nie przechodzi, gdy reguła zostanie wyłączona albo dostanie opcje gdzie indziej. Zobacz [Lint i formatowanie](/docs/tooling/lint-format).
+- Zmieniono: komunikaty o stanie są elementami `<output>`, nazwane grupy kontrolek są elementami `<fieldset>`, menu na telefonie jest popoverem `<dialog>`, a uchwyt zmieniający szerokość kolumny siatki danych jest suwakiem typu range, więc każdy z nich bierze rolę ze swojego elementu.
+- Zmieniono: elementy listy w formularzu zachowują klucze, gdy któryś z nich zostanie usunięty, a sparsowany tekst nadaje każdej części klucz miejsca, w którym się zaczyna.
+- Naprawiono: baner potwierdzający zweryfikowany adres e-mail pojawia się także wtedy, gdy sesja wczyta się po stronie.
+- Naprawiono: paleta poleceń panelu administracyjnego pokazuje ostatnie elementy zmienione w innej karcie.

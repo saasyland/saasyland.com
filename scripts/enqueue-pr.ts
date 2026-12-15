@@ -21,15 +21,15 @@ if (import.meta.main) {
 
   if (problems.length > 0) {
     process.stderr.write(`Pull request #${pullRequest} needs a conventional title:\n${problems.join("\n")}\n`)
-    process.exit(FAILURE_EXIT_CODE)
+    process.exitCode = FAILURE_EXIT_CODE
+  } else {
+    const subject = squashTitle(title)
+
+    if (subject !== title) {
+      gh(["pr", "edit", pullRequest, "--title", subject])
+    }
+
+    gh(["pr", "merge", pullRequest, "--auto", "--squash"])
+    process.stdout.write(`#${pullRequest} lands on main as "${subject} (#${pullRequest})" once the merge queue's checks pass.\n`)
   }
-
-  const subject = squashTitle(title)
-
-  if (subject !== title) {
-    gh(["pr", "edit", pullRequest, "--title", subject])
-  }
-
-  gh(["pr", "merge", pullRequest, "--auto", "--squash"])
-  process.stdout.write(`#${pullRequest} lands on main as "${subject} (#${pullRequest})" once the merge queue's checks pass.\n`)
 }

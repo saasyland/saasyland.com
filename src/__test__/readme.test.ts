@@ -309,10 +309,15 @@ const claimProblems = (readme: string): string[] =>
   })
 
 const unverifiedNumbers = (readme: string): string[] => {
-  const prose = [...CLAIMS.map(({ pattern }) => pattern), FENCED_CODE, SNAPSHOT, DATE, AUTOLINK, LINK_TARGET, LIST_MARKER].reduce(
-    (text, pattern) => text.replaceAll(pattern, " "),
-    ACCEPTED.reduce((text, phrase) => text.replaceAll(phrase, " "), readme),
-  )
+  let prose = readme
+
+  for (const phrase of ACCEPTED) {
+    prose = prose.replaceAll(phrase, " ")
+  }
+
+  for (const pattern of [...CLAIMS.map((claim) => claim.pattern), FENCED_CODE, SNAPSHOT, DATE, AUTOLINK, LINK_TARGET, LIST_MARKER]) {
+    prose = prose.replaceAll(pattern, " ")
+  }
 
   return [...(prose.match(NUMBER) ?? []), ...(prose.match(NUMBER_WORD) ?? [])]
 }
@@ -403,11 +408,15 @@ const structurePaths = (readme: string): string[] => {
 const listedCodes = (readme: string, pattern: RegExp): string[] =>
   [...(pattern.exec(readme)?.[0] ?? "").matchAll(INLINE_CODE)].map(({ groups }) => groups?.["code"] ?? "")
 
-const messageAt = (key: string): string =>
-  zod
-    .string()
-    .parse(key.split(".").reduce<unknown>((node, segment) => MESSAGE_NODE.parse(node)[segment], MESSAGES))
-    .replaceAll(NO_BREAK_SPACE, " ")
+const messageAt = (key: string): string => {
+  let node: unknown = MESSAGES
+
+  for (const segment of key.split(".")) {
+    node = MESSAGE_NODE.parse(node)[segment]
+  }
+
+  return zod.string().parse(node).replaceAll(NO_BREAK_SPACE, " ")
+}
 
 const optionLabel = (choiceId: string, optionId: string): string => messageAt(`stack.${choiceId}.options.${optionId}`)
 

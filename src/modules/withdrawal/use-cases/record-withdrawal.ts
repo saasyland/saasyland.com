@@ -74,7 +74,7 @@ export const recordWithdrawal = async ({ contract, origin, userId, ...statement 
     .returning()
     .get()
   const acknowledged = await acknowledge(row)
-  await notifyOwner({ origin, statement: acknowledged, tier: contract?.tier })
+  await notifyOwner({ contract, origin, statement: acknowledged })
 
   return {
     acknowledged: acknowledged.acknowledgedAt !== null,

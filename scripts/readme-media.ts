@@ -15,6 +15,7 @@ import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 import { MILLISECONDS_PER_SECOND } from "~/src/lib/duration"
 import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/executables"
 import { BYTES_PER_MEBIBYTE } from "~/src/lib/file-size"
+import { foldInSequence, mapInSequence } from "~/src/lib/sequence"
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
 import { TEST_ACCOUNTS, TEST_PASSWORD, TEST_TWO_FACTOR_SECRET } from "~/e2e/data/accounts"
@@ -241,16 +242,6 @@ const WORKSPACE_TOURS: readonly WorkspaceTour[] = [
 
 const range = (count: number): number[] => Array.from({ length: count }, (_, index) => index)
 
-const inTurn = async <Item>(items: readonly Item[], step: (item: Item) => Promise<void>): Promise<void> => {
-  await items.reduce(async (previous, item) => {
-    await previous
-    await step(item)
-  }, Promise.resolve())
-}
-
-const fold = <Item, State>(items: readonly Item[], initial: State, step: (state: State, item: Item) => Promise<State>): Promise<State> =>
-  items.reduce<Promise<State>>(async (previous, item) => step(await previous, item), Promise.resolve(initial))
-
 const easeInOutSine = (progress: number): number => HALF - HALF * Math.cos(Math.PI * progress)
 
 const between = (from: number, to: number, progress: number): number => Math.round(from + (to - from) * progress)
@@ -275,41 +266,37 @@ const maxScroll = (page: Page): Promise<number> =>
   }, PAGE_SCROLLER)
 
 const renderedFrames = async (page: Page, count: number): Promise<void> => {
-  await page.evaluate(
-    (frames) =>
-      new Promise<void>((resolve) => {
-        const tick = (remaining: number): void => {
-          if (remaining === 0) {
-            resolve()
-          } else {
-            requestAnimationFrame(() => {
-              tick(remaining - 1)
-            })
-          }
-        }
+  await page.evaluate(async (frames) => {
+    const { promise, resolve } = Promise.withResolvers<void>()
+    const tick = (remaining: number): void => {
+      if (remaining === 0) {
+        resolve()
+      } else {
+        requestAnimationFrame(() => {
+          tick(remaining - 1)
+        })
+      }
+    }
 
-        tick(frames)
-      }),
-    count,
-  )
+    tick(frames)
+    await promise
+  }, count)
 }
 
 const frameAt = async (page: Page, deadline: number): Promise<void> => {
-  await page.evaluate(
-    (at) =>
-      new Promise<void>((resolve) => {
-        const tick = (now: number): void => {
-          if (now >= at) {
-            resolve()
-          } else {
-            requestAnimationFrame(tick)
-          }
-        }
-
+  await page.evaluate(async (at) => {
+    const { promise, resolve } = Promise.withResolvers<void>()
+    const tick = (now: number): void => {
+      if (now >= at) {
+        resolve()
+      } else {
         requestAnimationFrame(tick)
-      }),
-    deadline,
-  )
+      }
+    }
+
+    requestAnimationFrame(tick)
+    await promise
+  }, deadline)
 }
 
 const pageClock = (page: Page): Promise<number> => page.evaluate(() => performance.now())
@@ -335,7 +322,7 @@ const settle = async (page: Page): Promise<void> => {
   const height = await maxScroll(page)
   const tops = range(Math.ceil(height / WARM_UP.STEP_PX) + 1).map((index) => index * WARM_UP.STEP_PX)
 
-  await inTurn(tops, async (top) => {
+  await mapInSequence(tops, async (top) => {
     await scrollTo(page, top)
     await renderedFrames(page, WARM_UP.RENDERED_FRAMES)
   })
@@ -437,7 +424,7 @@ const recordTour = async (browser: Browser, baseUrl: string, frames: string): Pr
   await slowDown(page)
   const started = await pageClock(page)
 
-  await inTurn(range(Math.round(plan.duration * TOUR.FPS)), async (frame) => {
+  await mapInSequence(range(Math.round(plan.duration * TOUR.FPS)), async (frame) => {
     const time = frame / TOUR.FPS
     await scrollTo(page, scrollAt(plan, time))
     await frameAt(page, started + time * TOUR.SLOW_MOTION * MILLISECONDS_PER_SECOND)
@@ -500,7 +487,7 @@ const film = async ({ frames, page, session }: Camera, reel: Reel, { pressed, se
   const started = await pageClock(page)
 
   await session.send("Animation.setPlaybackRate", { playbackRate: 1 / TOUR.SLOW_MOTION })
-  await inTurn(range(count), async (index) => {
+  await mapInSequence(range(count), async (index) => {
     const progress = easeInOutSine((index + 1) / count)
     const pointer = { x: between(reel.pointer.x, to.pointer.x, progress), y: between(reel.pointer.y, to.pointer.y, progress) }
     const time = index / TOUR.FPS
@@ -548,7 +535,7 @@ const look = async (camera: Camera, reel: Reel, { hold, top }: View): Promise<Re
 const visit = async (camera: Camera, reel: Reel, { open, views }: WorkspaceStop): Promise<Reel> => {
   const arrived = open === undefined ? reel : await click(camera, reel, open(camera.page))
 
-  return fold(views, arrived, (current, view) => look(camera, current, view))
+  return foldInSequence(views, arrived, (current, view) => look(camera, current, view))
 }
 
 const signInAs = async (page: Page, baseUrl: string, { email, from, password, secondStep, to }: SignIn): Promise<void> => {
@@ -573,7 +560,7 @@ const recordWorkspaceTour = async ({ baseUrl, browser }: Studio, frames: string,
   await signInAs(page, baseUrl, signIn)
   await settle(page)
   await session.send("Animation.enable")
-  await fold(stops, start, (reel, stop) => visit({ frames, page, session }, reel, stop))
+  await foldInSequence(stops, start, (reel, stop) => visit({ frames, page, session }, reel, stop))
   await page.close()
 }
 
@@ -674,11 +661,11 @@ const main = async (): Promise<void> => {
   try {
     await checkStarCount(browser, baseUrl)
     await recordAndEncode(work, TOUR.FILE, (frames) => recordTour(browser, baseUrl, frames))
-    await inTurn(WORKSPACE_TOURS, (tour) =>
+    await mapInSequence(WORKSPACE_TOURS, (tour) =>
       recordAndEncode(work, tour.file, (frames) => recordWorkspaceTour({ baseUrl, browser }, frames, tour)),
     )
     await shootFullPage(browser, baseUrl)
-    await inTurn(PAGE_SHOTS, async (shot) => {
+    await mapInSequence(PAGE_SHOTS, async (shot) => {
       await shootPage(browser, baseUrl, shot)
     })
   } finally {
@@ -695,5 +682,5 @@ const main = async (): Promise<void> => {
 await main().catch((error: unknown) => {
   console.error(error instanceof Error ? error.message : error)
   console.error(USAGE)
-  process.exit(FAILURE_EXIT_CODE)
+  process.exitCode = FAILURE_EXIT_CODE
 })

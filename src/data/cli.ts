@@ -42,6 +42,10 @@ export const CLI_YES_FLAG = "--yes"
 
 export const SCAFFOLD_DIR = "my-app"
 
+export const SCAFFOLD_CHANGE_DIRECTORY = `cd ${SCAFFOLD_DIR}`
+
+export const SCAFFOLD_DEV_URL = "http://localhost:3000"
+
 export const SCAFFOLD_TARGET = `${CLI_PACKAGE_SPEC} ${CLI_COMMAND.INIT} ${SCAFFOLD_DIR}`
 
 export const CLI_INIT_COMMAND = `${PACKAGE_MANAGER.NPM.exec} ${SCAFFOLD_TARGET}`

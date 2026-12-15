@@ -72,7 +72,7 @@ const flatten = (node: unknown, prefix = ""): [string, string][] => {
     return [[prefix, node]]
   }
 
-  return Object.entries(node ?? {}).flatMap(([key, value]) => flatten(value, prefix ? `${prefix}.${key}` : key))
+  return Object.entries(node ?? {}).flatMap(([key, value]) => flatten(value, prefix === "" ? key : `${prefix}.${key}`))
 }
 
 const readJson = (locale: SupportedLocale, file: string): unknown =>

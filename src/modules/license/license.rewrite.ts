@@ -17,7 +17,6 @@ import {
   type TierPrices,
   priceInHours,
   regionName,
-  tierOf,
   tierPriceFormat,
 } from "~/src/modules/license/license.pricing"
 
@@ -52,11 +51,9 @@ const graphSchema = zod.looseObject({ "@graph": zod.array(zod.unknown()) })
 const formatNumber = (locale: SupportedLocale, value: number, options: Intl.NumberFormatOptions): string =>
   new Intl.NumberFormat(locale, options).format(value)
 
-const tierAmounts = (element: RewriterElement, attribute: string, prices: TierPrices) => {
-  const tier = tierOf(element.getAttribute(attribute))
+const amountsFor = (prices: TierPrices, tier: string | null | undefined) => Object.entries(prices.tiers).find(([key]) => key === tier)?.[1]
 
-  return tier && prices.tiers[tier]
-}
+const tierAmounts = (element: RewriterElement, attribute: string, prices: TierPrices) => amountsFor(prices, element.getAttribute(attribute))
 
 const FILLS: Readonly<Record<string, Fill>> = {
   [TIER_PRICE_SLOT.HOURS]: (element, { locale, prices }) => {
@@ -89,7 +86,7 @@ const withOffers = (json: string, prices: TierPrices | undefined): string => {
   }
 
   const priced = <Offer extends object>(offer: Offer, tier: LicenseTier | undefined): Offer => {
-    const amounts = tier && prices.tiers[tier]
+    const amounts = amountsFor(prices, tier)
 
     return (amounts && { ...offer, price: amounts.regular, priceCurrency: prices.currency }) ?? offer
   }

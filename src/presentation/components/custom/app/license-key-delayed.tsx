@@ -28,12 +28,12 @@ export const LicenseKeyDelayed = ({ isRefetching, onRetry }: LicenseKeyDelayedPr
   const t = useTranslations("pages.license.keyDelayed")
 
   return (
-    <div className="flex flex-col items-start gap-3 rounded-lg border border-dashed border-border px-4 py-3" role="status">
-      <p className="text-sm text-pretty text-muted-foreground">{t.rich("body", EMAIL_TAGS)}</p>
+    <output className="flex flex-col items-start gap-3 rounded-lg border border-dashed border-border px-4 py-3">
+      <span className="text-sm text-pretty text-muted-foreground">{t.rich("body", EMAIL_TAGS)}</span>
       <Button isDisabled={isRefetching} onPress={onRetry} size="sm" variant="outline">
         {isRefetching && <Spinner />}
         {t("retry")}
       </Button>
-    </div>
+    </output>
   )
 }

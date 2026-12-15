@@ -161,7 +161,12 @@ export const editsOf = (scope: EditScope, node: ESTree.Node): Edit[] => [
   ...childGroups(node).flatMap((items) => listEdits(scope, items, node.type === ARRAY_PATTERN)),
 ]
 
-export const applyEdits = (source: string, edits: readonly Edit[]): string =>
-  edits
-    .toSorted((left, right) => right.start - left.start)
-    .reduce((text, edit) => `${text.slice(0, edit.start)}${edit.text}${text.slice(edit.end)}`, source)
+export const applyEdits = (source: string, edits: readonly Edit[]): string => {
+  let text = source
+
+  for (const edit of edits.toSorted((left, right) => right.start - left.start)) {
+    text = `${text.slice(0, edit.start)}${edit.text}${text.slice(edit.end)}`
+  }
+
+  return text
+}

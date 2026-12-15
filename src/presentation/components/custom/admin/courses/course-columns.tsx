@@ -32,7 +32,7 @@ export const COURSE_GRID_ID = "courses"
 const TitleCell = ({ row }: CellContext<DataGridFeatures, CourseRow, CourseRow["title"]>): JSX.Element => (
   <div className="flex min-w-0 flex-col">
     <span className="truncate text-sm font-medium text-foreground">{localize(row.original.title, getCurrentLocale())}</span>
-    <span className="truncate font-mono text-spec text-muted-foreground">/courses/{row.original.slug}</span>
+    <span className="truncate font-mono text-spec text-muted-foreground">{`${ROUTES.COURSES}/${row.original.slug}`}</span>
   </div>
 )
 

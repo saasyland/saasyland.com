@@ -1,7 +1,7 @@
 import { type JSX, useState } from "react"
 
 import { useForm } from "@tanstack/react-form"
-import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { noop, useMutation, useQueryClient } from "@tanstack/react-query"
 import { ImageUp, Trash2 } from "lucide-react"
 import { FileTrigger } from "react-aria-components"
 import { toast } from "sonner"
@@ -94,7 +94,7 @@ const useCoverActions = (course: Course["select"]) => {
     onSubmit: async ({ formApi, value }) => {
       const { file } = courseZodSchemas.courseCoverSource.parse(value)
       setIsEncoding(true)
-      const variants = await encodeCover(file).catch(() => {})
+      const variants = await encodeCover(file).catch(noop)
       setIsEncoding(false)
       if (variants === undefined) {
         toast.error(t("unreadable"))

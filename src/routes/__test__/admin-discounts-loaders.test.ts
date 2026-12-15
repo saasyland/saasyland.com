@@ -23,7 +23,7 @@ describe("admin discount codes route loader", () => {
   })
 
   it("renders /admin/discounts without waiting for Polar, which streams the codes in after", async () => {
-    vi.spyOn(polarDiscountsQuery, "queryFn").mockReturnValue(new Promise(() => {}))
+    vi.spyOn(polarDiscountsQuery, "queryFn").mockReturnValue(Promise.withResolvers<never>().promise)
     const router = await loadAsAdmin("/admin/discounts")
 
     expect(router.state.matches.at(-1)?.status).toBe("success")

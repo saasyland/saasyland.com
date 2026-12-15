@@ -738,16 +738,17 @@ const route = (request: Request) => {
 export const polarApi = {
   origin: new URL(polarCore.buildRequest("GET", "/")[0]).origin,
   reset: resetPolar,
-  respond: async (request: Request) => {
-    if (request.headers.get("Authorization") !== `Bearer ${env.POLAR_ACCESS_TOKEN}`) {
-      return refuse(
-        HTTP_STATUS.UNAUTHORIZED,
-        { detail: "Missing or invalid access token", error: "Unauthorized" } satisfies models.Unauthorized,
-        "the request does not carry POLAR_ACCESS_TOKEN",
-      )
-    }
-    return route(request)
-  },
+  respond: (request: Request) =>
+    Promise.try(() => {
+      if (request.headers.get("Authorization") !== `Bearer ${env.POLAR_ACCESS_TOKEN}`) {
+        return refuse(
+          HTTP_STATUS.UNAUTHORIZED,
+          { detail: "Missing or invalid access token", error: "Unauthorized" } satisfies models.Unauthorized,
+          "the request does not carry POLAR_ACCESS_TOKEN",
+        )
+      }
+      return route(request)
+    }),
 }
 
 export const POLAR_PROVIDER_DOUBLES = [polarApi] as const satisfies readonly ProviderDouble[]

@@ -49,7 +49,7 @@ export const PostFacts = ({ className, isUpdated = false, post }: PostFactsProps
     <p className={cn("text-spec text-muted-foreground tabular-nums", className)}>
       <PostDate isUpdated={isUpdated} post={post} />
       <span aria-hidden className="mx-2 text-border">
-        &middot;
+        ·
       </span>
       <span className="whitespace-nowrap">{t("readingTime", { minutes: post.readingTimeMinutes })}</span>
     </p>

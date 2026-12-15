@@ -60,11 +60,15 @@ export const jsxTags = (text: string, grammar: TagGrammar): JsxTag[] => {
   return tags
 }
 
-export const replaceJsxTags = (text: string, grammar: TagGrammar, replace: (tag: string) => string): string =>
-  jsxTags(text, grammar).reduceRight(
-    (replaced, { end, index }) => `${replaced.slice(0, index)}${replace(text.slice(index, end))}${replaced.slice(end)}`,
-    text,
-  )
+export const replaceJsxTags = (text: string, grammar: TagGrammar, replace: (tag: string) => string): string => {
+  let replaced = text
+
+  for (const { end, index } of jsxTags(text, grammar).toReversed()) {
+    replaced = `${replaced.slice(0, index)}${replace(text.slice(index, end))}${replaced.slice(end)}`
+  }
+
+  return replaced
+}
 
 const looseTagEnd = (text: string, index: number): number => {
   let depth = 0

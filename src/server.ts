@@ -20,6 +20,7 @@ import { withNonce } from "~/src/lib/content-security-policy.rewrite"
 import { serializeCookie } from "~/src/lib/cookie"
 import { findMovedPage, redirectToMovedPage } from "~/src/lib/moved-pages"
 import { isSelfFramed, setDocumentHeaders, withSecurityHeaders, withSelfFraming } from "~/src/lib/response-headers"
+import { foldInSequence } from "~/src/lib/sequence"
 
 import { ROUTES } from "~/src/routes"
 
@@ -168,10 +169,7 @@ const respond = async (request: Request, env: Cloudflare.Env): Promise<Rendered>
   const locale = extractLocaleFromPath(pathname) ?? I18N.DEFAULT_LOCALE
   setDocumentHeaders(page.headers, locale)
 
-  const document = await DOCUMENT_REWRITES.reduce<Promise<Response>>(
-    async (rewritten, rewrite) => rewrite(await rewritten, { locale, request }),
-    Promise.resolve(page),
-  )
+  const document = await foldInSequence(DOCUMENT_REWRITES, page, (rewritten, rewrite) => rewrite(rewritten, { locale, request }))
 
   return { policy, response: document }
 }

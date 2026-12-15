@@ -27,6 +27,7 @@ import {
 import { AUTH_COST_PER_USER } from "~/src/data/marketing"
 
 import { PACKAGE_EXECUTABLE, SYSTEM_EXECUTABLE, packageExecutable, systemExecutable } from "~/src/lib/executables"
+import { mapInSequence } from "~/src/lib/sequence"
 
 import { listBrowserTests } from "~/scripts/check-flows"
 import { loadLocaleMessages } from "~/scripts/i18n-messages"
@@ -221,7 +222,7 @@ const render = async (args: readonly string[]): Promise<void> => {
       return ids.map((id) => ({ bundle, concurrency, id, locale, options, work }))
     })
 
-    await jobs.reduce((previous, job) => previous.then(() => renderComposition(job)), Promise.resolve())
+    await mapInSequence(jobs, (job) => renderComposition(job))
   } finally {
     rmSync(work, { force: true, recursive: true })
   }
@@ -243,5 +244,5 @@ if (command === COMMAND.RENDER) {
   await studio(rest)
 } else {
   console.error(USAGE)
-  process.exit(FAILURE_EXIT_CODE)
+  process.exitCode = FAILURE_EXIT_CODE
 }

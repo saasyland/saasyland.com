@@ -60,7 +60,9 @@ const acceptMove = (event: DragEvent<HTMLElement>): void => {
   event.dataTransfer.dropEffect = DROP_EFFECT.MOVE
 }
 
-const RESIZE_KEYS: Readonly<Record<string, number>> = { ArrowLeft: -RESIZE_STEP_PX, ArrowRight: RESIZE_STEP_PX }
+const RESIZE_KEYS = { ArrowLeft: -RESIZE_STEP_PX, ArrowRight: RESIZE_STEP_PX } as const
+
+const isResizeKey = (key: string): key is keyof typeof RESIZE_KEYS => Object.hasOwn(RESIZE_KEYS, key)
 
 const ROW_STEPS: Readonly<Record<string, number>> = { ArrowDown: 1, ArrowUp: -1 }
 
@@ -127,39 +129,51 @@ const ColumnResizer = <TData extends DataGridRow>({
   const { column } = header
   const resize = header.getResizeHandler()
 
+  const setSize = (size: number): void => {
+    table.setColumnSizing((sizing) => ({ ...sizing, [column.id]: size }))
+  }
+
   return (
-    <div
-      aria-label={t("resize", { column: label })}
-      aria-orientation="vertical"
-      aria-valuemax={column.columnDef.maxSize}
-      aria-valuemin={column.columnDef.minSize}
-      aria-valuenow={column.getSize()}
-      className={cn(
-        "absolute inset-y-0 -right-1 z-10 flex w-2 cursor-col-resize touch-none justify-center outline-none select-none after:h-full after:w-px after:bg-transparent after:transition-colors hover:after:bg-ring focus-visible:after:w-0.5 focus-visible:after:bg-ring",
-        { "after:w-0.5 after:bg-ring": column.getIsResizing() },
-      )}
-      draggable={false}
-      onDoubleClick={() => {
-        column.resetSize()
-      }}
-      onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
-        const step = RESIZE_KEYS[event.key]
-        if (step === undefined) {
-          return
-        }
-        event.preventDefault()
-        table.setColumnSizing((sizing) => ({ ...sizing, [column.id]: column.getSize() + step }))
-      }}
-      onMouseDown={(event) => {
-        event.preventDefault()
-        resize(event)
-      }}
-      onTouchStart={(event) => {
-        resize(event)
-      }}
-      role="separator"
-      tabIndex={0}
-    />
+    <>
+      <input
+        aria-label={t("resize", { column: label })}
+        className="peer sr-only"
+        max={column.columnDef.maxSize}
+        min={column.columnDef.minSize}
+        onChange={(event) => {
+          setSize(event.target.valueAsNumber)
+        }}
+        onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
+          if (!isResizeKey(event.key)) {
+            return
+          }
+          event.preventDefault()
+          setSize(column.getSize() + RESIZE_KEYS[event.key])
+        }}
+        step="any"
+        type="range"
+        value={column.getSize()}
+      />
+      <div
+        aria-hidden
+        className={cn(
+          "absolute inset-y-0 -right-1 z-10 flex w-2 cursor-col-resize touch-none justify-center select-none after:h-full after:w-px after:bg-transparent after:transition-colors peer-focus-visible:after:w-0.5 peer-focus-visible:after:bg-ring hover:after:bg-ring",
+          { "after:w-0.5 after:bg-ring": column.getIsResizing() },
+        )}
+        data-slot="column-resize-handle"
+        draggable={false}
+        onDoubleClick={() => {
+          column.resetSize()
+        }}
+        onMouseDown={(event) => {
+          event.preventDefault()
+          resize(event)
+        }}
+        onTouchStart={(event) => {
+          resize(event)
+        }}
+      />
+    </>
   )
 }
 
@@ -435,12 +449,14 @@ const DataGridEmpty = ({
 
   if (!isFiltered) {
     return (
-      <Empty className="sticky left-0 py-16" role="status">
+      <Empty className="sticky left-0 py-16">
         <EmptyHeader>
           <EmptyMedia variant="icon">
             <Inbox aria-hidden />
           </EmptyMedia>
-          <EmptyTitle>{empty ?? t("title")}</EmptyTitle>
+          <EmptyTitle>
+            <output>{empty ?? t("title")}</output>
+          </EmptyTitle>
           {description !== undefined && <EmptyDescription>{description}</EmptyDescription>}
         </EmptyHeader>
       </Empty>
@@ -448,12 +464,14 @@ const DataGridEmpty = ({
   }
 
   return (
-    <Empty className="sticky left-0 py-16" role="status">
+    <Empty className="sticky left-0 py-16">
       <EmptyHeader>
         <EmptyMedia variant="icon">
           <SearchX aria-hidden />
         </EmptyMedia>
-        <EmptyTitle>{t("filteredTitle")}</EmptyTitle>
+        <EmptyTitle>
+          <output>{t("filteredTitle")}</output>
+        </EmptyTitle>
         <EmptyDescription>{t("filteredDescription")}</EmptyDescription>
       </EmptyHeader>
       <EmptyContent>

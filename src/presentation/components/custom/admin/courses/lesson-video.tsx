@@ -166,7 +166,12 @@ const CurrentVideo = ({ lesson, video }: { readonly lesson: EditorLesson; readon
       </div>
       {upload === undefined && lesson.upload === undefined && (
         <div className="flex flex-wrap items-center gap-2">
-          <ReplaceButton label={t("replace")} onFile={(file) => void start(file)} />
+          <ReplaceButton
+            label={t("replace")}
+            onFile={(file) => {
+              void start(file)
+            }}
+          />
           <DeleteVideoButton lesson={lesson} video={video} />
         </div>
       )}
@@ -339,10 +344,22 @@ const StoredUpload = ({ lessonId, upload }: { readonly lessonId: string; readonl
         </>
       )}
       <div className="flex flex-wrap items-center gap-2">
-        {upload.status === VIDEO_UPLOAD_STATUS.UPLOADING && <ReplaceButton label={t("resume")} onFile={(chosen) => void start(chosen)} />}
+        {upload.status === VIDEO_UPLOAD_STATUS.UPLOADING && (
+          <ReplaceButton
+            label={t("resume")}
+            onFile={(chosen) => {
+              void start(chosen)
+            }}
+          />
+        )}
         {upload.status === VIDEO_UPLOAD_STATUS.FAILED && <RetryButton uploadId={upload.id} />}
         {upload.status === VIDEO_UPLOAD_STATUS.FAILED && (
-          <ReplaceButton label={t("uploadAnother")} onFile={(chosen) => void start(chosen)} />
+          <ReplaceButton
+            label={t("uploadAnother")}
+            onFile={(chosen) => {
+              void start(chosen)
+            }}
+          />
         )}
         <CancelButton lessonId={lessonId} uploadId={upload.id} />
       </div>
@@ -397,7 +414,12 @@ const VideoSlot = ({ lesson }: { readonly lesson: EditorLesson }): JSX.Element =
       {upload !== undefined && <LocalUpload lessonId={lesson.id} upload={upload} />}
       {upload === undefined && lesson.upload !== undefined && <StoredUpload lessonId={lesson.id} upload={lesson.upload} />}
       {lesson.video === null && upload === undefined && lesson.upload === undefined && (
-        <VideoDropZone label={t("drop.label")} onFile={(file) => void start(file)} />
+        <VideoDropZone
+          label={t("drop.label")}
+          onFile={(file) => {
+            void start(file)
+          }}
+        />
       )}
     </div>
   )

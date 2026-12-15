@@ -22,4 +22,4 @@ export const reorder = (items: readonly Positioned[], id: string, position: numb
 }
 
 export const nextPosition = (items: readonly Pick<Positioned, "position">[]): number =>
-  items.reduce((highest, entry) => Math.max(highest, entry.position), 0) + FIRST_POSITION
+  Math.max(0, ...items.map((entry) => entry.position)) + FIRST_POSITION

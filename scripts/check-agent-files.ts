@@ -58,8 +58,8 @@ if (import.meta.main) {
 
   if (problems.length > 0) {
     console.error(`✗ The agent instructions drifted:\n  ${problems.join("\n  ")}`)
-    process.exit(FAILURE_EXIT_CODE)
+    process.exitCode = FAILURE_EXIT_CODE
+  } else {
+    console.log(PASSED)
   }
-
-  console.log(PASSED)
 }

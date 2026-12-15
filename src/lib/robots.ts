@@ -69,11 +69,18 @@ const addDirective = (groups: Group[], { field, value }: Directive): Group[] => 
   return [...groups, { agents: [value], rules: [] }]
 }
 
+const groupsOf = (directives: readonly Directive[]): Group[] => {
+  let groups: Group[] = []
+
+  for (const directive of directives) {
+    groups = addDirective(groups, directive)
+  }
+
+  return groups
+}
+
 export const parseRobotsRules = (robotsTxt: string): RobotsRule[] =>
-  robotsTxt
-    .split(LINE_BREAK)
-    .flatMap((line) => readDirective(line))
-    .reduce<Group[]>((groups, directive) => addDirective(groups, directive), [])
+  groupsOf(robotsTxt.split(LINE_BREAK).flatMap((line) => readDirective(line)))
     .filter(({ agents }) => agents.includes(ANY_AGENT))
     .flatMap(({ rules }) => rules)
     .filter(({ path }) => path.length > 0)

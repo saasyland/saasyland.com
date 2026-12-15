@@ -13,6 +13,18 @@ const packageSchema = zod.object({ scripts: zod.record(zod.string(), zod.string(
 export const deployChecks = (scripts: Readonly<Record<string, string>>, environment: string): string[] =>
   Object.keys(scripts).filter((script) => script.endsWith(`${VERIFY_SCRIPT_INFIX}${environment}`))
 
+const firstFailure = (checks: readonly string[]): number => {
+  for (const check of checks) {
+    const { status } = runCommand(process.execPath, ["run", check])
+
+    if (status !== 0) {
+      return status
+    }
+  }
+
+  return 0
+}
+
 if (import.meta.main) {
   const [environment] = scriptArguments()
 
@@ -22,13 +34,11 @@ if (import.meta.main) {
 
   const { scripts } = packageSchema.parse(JSON.parse(readFileSync("package.json", "utf8")))
 
-  for (const check of deployChecks(scripts, environment)) {
-    const { status } = runCommand(process.execPath, ["run", check])
+  const status = firstFailure(deployChecks(scripts, environment))
 
-    if (status !== 0) {
-      process.exit(status)
-    }
+  if (status === 0) {
+    process.stdout.write(`Ran every <name>${VERIFY_SCRIPT_INFIX}${environment} script in package.json.\n`)
+  } else {
+    process.exitCode = status
   }
-
-  process.stdout.write(`Ran every <name>${VERIFY_SCRIPT_INFIX}${environment} script in package.json.\n`)
 }

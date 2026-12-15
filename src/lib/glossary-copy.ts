@@ -72,16 +72,28 @@ interface JsonString {
 
 const blank = (text: string): string => text.replaceAll(NOT_LINE_BREAK, " ")
 
-const proseProps = (tag: string): string =>
-  [...tag.matchAll(PROSE_PROP)].reduce((kept, { 0: prop, index }) => {
+const proseProps = (tag: string): string => {
+  let kept = blank(tag)
+
+  for (const { 0: prop, index } of tag.matchAll(PROSE_PROP)) {
     const start = index + prop.indexOf('"') + 1
     const end = index + prop.length - 1
 
-    return `${kept.slice(0, start)}${tag.slice(start, end)}${kept.slice(end)}`
-  }, blank(tag))
+    kept = `${kept.slice(0, start)}${tag.slice(start, end)}${kept.slice(end)}`
+  }
 
-export const readableProse = (glossary: Glossary, text: string): string =>
-  nonProse(glossary).reduce<string>((prose, pattern) => prose.replaceAll(pattern, blank), replaceJsxTags(text, COMPONENT_TAG, proseProps))
+  return kept
+}
+
+export const readableProse = (glossary: Glossary, text: string): string => {
+  let prose = replaceJsxTags(text, COMPONENT_TAG, proseProps)
+
+  for (const pattern of nonProse(glossary)) {
+    prose = prose.replaceAll(pattern, blank)
+  }
+
+  return prose
+}
 
 const frontmatterFields = (yaml: string): (readonly [start: number, end: number])[] => {
   const fields: (readonly [number, number])[] = []

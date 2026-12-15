@@ -4,6 +4,7 @@ import type * as StartServerModule from "@tanstack/react-start/server"
 import { getRequest } from "@tanstack/react-start/server"
 import { createHash } from "node:crypto"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import * as zod from "zod"
 
 import { executeMutation } from "~/src/platform/testing/lib/query"
 import { getSentEmails } from "~/src/platform/testing/mocks/resend"
@@ -43,6 +44,10 @@ const readSubscriber = async () => {
   return rows[0]
 }
 
+const pendingSubscriberSchema = zod.object({ confirmationToken: zod.string() })
+
+const confirmationTokenOf = (row: unknown): string => pendingSubscriberSchema.parse(row).confirmationToken
+
 vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
 
 vi.mock(import("@tanstack/react-start/server"), (): Partial<typeof StartServerModule> => ({
@@ -58,12 +63,13 @@ describe("subscribe-to-newsletter", () => {
     })
 
     const row = await readSubscriber()
+    const token = confirmationTokenOf(row)
 
     expect(row).toHaveProperty("email", ADDRESS)
     expect(getSentEmails()).toStrictEqual([
       expect.objectContaining({
         from: env.RESEND_EMAIL_FROM,
-        idempotencyKey: `${NEWSLETTER_EMAIL_PURPOSE.NEWSLETTER_CONFIRMATION}/${sha256(row!.confirmationToken!)}`,
+        idempotencyKey: `${NEWSLETTER_EMAIL_PURPOSE.NEWSLETTER_CONFIRMATION}/${sha256(token)}`,
         to: [ADDRESS],
       }),
     ])
@@ -160,7 +166,7 @@ describe("subscribe-to-newsletter", () => {
 
     const row = await readSubscriber()
     const html = getSentEmails(ADDRESS)[0]?.html
-    expect(html).toContain(`href="${origin}/pl-PL/newsletter/confirm?token=${row!.confirmationToken}"`)
+    expect(html).toContain(`href="${origin}/pl-PL/newsletter/confirm?token=${confirmationTokenOf(row)}"`)
     expect(html).toContain('lang="pl-PL"')
     expect(html).not.toContain("untrusted.example")
   })

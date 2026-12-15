@@ -5,6 +5,7 @@ import * as zod from "zod"
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
 import { PACKAGE_EXECUTABLE, packageExecutable } from "~/src/lib/executables"
+import { foldInSequence } from "~/src/lib/sequence"
 
 import { databaseId, localStateArguments } from "~/scripts/cloudflare-config"
 
@@ -89,7 +90,7 @@ export const executeD1 = ({
   readonly environment: D1Environment
   readonly statements: readonly string[]
 }): Promise<Record<string, unknown>[][]> =>
-  batchesOf(statements).reduce<Promise<Record<string, unknown>[][]>>(
-    (previous, batch) => previous.then(async (results) => [...results, ...(await executeBatch(environment, batch))]),
-    Promise.resolve([]),
-  )
+  foldInSequence<readonly string[], Record<string, unknown>[][]>(batchesOf(statements), [], async (results, batch) => [
+    ...results,
+    ...(await executeBatch(environment, batch)),
+  ])

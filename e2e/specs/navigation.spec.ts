@@ -123,8 +123,7 @@ const menuButton = (page: Page): Locator => page.getByRole("button", { exact: tr
 
 const menu = (page: Page): Locator => page.getByRole("dialog", { exact: true, name: "Menu" })
 
-const isInMenu = async (page: Page): Promise<boolean> =>
-  page.evaluate(() => document.querySelector('[role="dialog"]')?.contains(document.activeElement) === true)
+const isInMenu = async (page: Page): Promise<boolean> => menu(page).evaluate((element) => element.contains(document.activeElement))
 
 const LOCKED_SCROLL = "hidden"
 

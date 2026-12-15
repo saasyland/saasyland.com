@@ -30,17 +30,27 @@ const SIGNED_IN_PAGES = [...APP_NAVIGATION, ...ADMIN_NAVIGATION.flatMap(({ items
 
 const QUERY_OR_HASH = /[?#]/u
 
+type Translate = ReturnType<typeof useTranslations>
+
+type SessionEndedMessage = (t: Translate) => string
+
+const SESSION_ENDED: SessionEndedMessage = (t) => t("pages.auth.sign-in.sessionEnded")
+
+const SESSION_ENDED_TO_PAGE = new Map<string, SessionEndedMessage>(
+  SIGNED_IN_PAGES.map(({ label, to }) => [to, (t) => t("pages.auth.sign-in.sessionEndedTo", { page: t(label) })]),
+)
+
 const SessionEnded = ({ redirect }: { readonly redirect: string | undefined }): JSX.Element => {
   const t = useTranslations()
 
   const pathname = deLocalizePathname(redirect?.split(QUERY_OR_HASH)[0] ?? "")
-  const page = SIGNED_IN_PAGES.find(({ to }) => to === pathname)
+  const message = SESSION_ENDED_TO_PAGE.get(pathname) ?? SESSION_ENDED
 
   return (
-    <Alert role="status">
+    <Alert role="note">
       <Info aria-hidden />
       <AlertTitle className="text-body-sm font-normal">
-        {page === undefined ? t("pages.auth.sign-in.sessionEnded") : t("pages.auth.sign-in.sessionEndedTo", { page: t(page.label) })}
+        <output>{message(t)}</output>
       </AlertTitle>
     </Alert>
   )

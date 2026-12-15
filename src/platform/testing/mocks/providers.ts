@@ -12,7 +12,7 @@ interface Refusal {
 export interface ProviderDouble {
   readonly origin: string
   readonly reset: () => void
-  readonly respond: (request: Request) => Promise<Refusal | Response>
+  readonly respond: (request: Request) => Promise<Refusal | Response> | Refusal | Response
 }
 
 const DOUBLES: readonly ProviderDouble[] = [

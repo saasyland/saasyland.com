@@ -55,16 +55,15 @@ export const ResendLinkStatus = ({ accountKnown, outcome }: ResendLinkStatusProp
   const format = useFormatter()
 
   return (
-    <p
-      className={cn("text-body-sm text-pretty", {
+    <output
+      className={cn("block text-body-sm text-pretty", {
         "text-destructive": outcome?.sent === false,
         "text-muted-foreground": outcome?.sent !== false,
       })}
-      role="status"
     >
       {outcome?.sent === true && t(accountKnown ? "sent" : "sentIfAccount", { email: outcome.email })}
       {outcome?.sent === false &&
         t("limit", { count: RECIPIENT_EMAILS_PER_HOUR, time: format.dateTime(outcome.retryAt, { hour: "numeric", minute: "2-digit" }) })}
-    </p>
+    </output>
   )
 }

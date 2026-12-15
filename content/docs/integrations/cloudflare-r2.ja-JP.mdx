@@ -42,6 +42,8 @@ metaDescription: "MEDIA と BUNDLES のバケット：動画、レッスンの�
 
 事業者のロゴも公開で署名なしです。パスは `/media/logos/<file>`、R2 キーは `logos/<logoId>.<extension>` で、`src/modules/business-profile/business-profile.logo.ts` の `logoObjectKey` が組み立て、`logoContentType` がメディアタイプ（WebP または PNG）を返します。`serveBusinessLogo` は同じルールで配信し、Workers キャッシュ `logos` にコピーを保持します。`src/server.ts` はこのハンドラーをコースのハンドラーより前に並べるため、`/media/logos/` がコース側に届くことはありません。[設定](/docs/features/settings#business-profile)を参照してください。
 
+テンプレートバンドルの `serveBundle` を含むすべてのハンドラーは、`serveObject`（`src/lib/media-response.ts`）でオブジェクトを読み取ります。`HEAD` はオブジェクトのヘッダーで、`GET` は本文で応答し、バケットにそのオブジェクトがない場合はどちらも `404` を返します。共通の `Cache-Control`、`Content-Length`、`Content-Type`、`ETag` は `objectHeaders` が書くため、各ハンドラーが加えるのは、自身の検証、`Content-Disposition` などの自身のヘッダー、動画の場合はバイト範囲だけです。
+
 ## アップロード
 
 Worker は動画のアップロードを受け付けません。`scripts/publish-video.ts` が、`vp exec cf auth login` でのログインを使い、`cf r2 objects put` でファイルを 1 つずつバケットに書き込みます。[動画](/docs/features/videos)を参照してください。管理画面から動画を削除すると、バインディングを通じてプレフィックス配下を一覧し、オブジェクトをページ単位で削除します。

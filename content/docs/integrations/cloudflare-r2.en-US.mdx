@@ -41,6 +41,8 @@ Course covers are public and unsigned, under `/media/covers/<courseId>/<file>`, 
 
 The business logo is public and unsigned too, under `/media/logos/<file>`: the R2 key is `logos/<logoId>.<extension>`, built by `logoObjectKey` in `src/modules/business-profile/business-profile.logo.ts`, and `logoContentType` gives its media type, WebP or PNG. `serveBusinessLogo` serves it with the same rules and keeps a copy in the Workers cache `logos`; `src/server.ts` lists its handler before the courses' ones, so `/media/logos/` never reaches them. See [Settings](/docs/features/settings#business-profile).
 
+Every handler, the template bundles' `serveBundle` included, reads its object with `serveObject` (`src/lib/media-response.ts`): `HEAD` answers with the object's headers, `GET` with its body, and both with `404` when the bucket has no such object. `objectHeaders` writes the `Cache-Control`, `Content-Length`, `Content-Type` and `ETag` they share, so a handler adds only its own check, its own headers, such as `Content-Disposition`, and, for videos, the byte ranges.
+
 ## Uploads
 
 The Worker does not accept video uploads. `scripts/publish-video.ts` writes each file to the bucket with `cf r2 objects put`, using your `vp exec cf auth login`; see [Videos](/docs/features/videos). Deleting a video from the admin lists the prefix and deletes the objects page by page through the binding.

@@ -42,6 +42,8 @@ Die Titelbilder der Kurse sind öffentlich und unsigniert, unter `/media/covers/
 
 Auch das Logo des Unternehmens ist öffentlich und unsigniert, unter `/media/logos/<file>`: Der R2-Schlüssel ist `logos/<logoId>.<extension>`, gebildet von `logoObjectKey` in `src/modules/business-profile/business-profile.logo.ts`, und `logoContentType` liefert seinen Medientyp, WebP oder PNG. `serveBusinessLogo` liefert es nach denselben Regeln aus und hält eine Kopie im Workers-Cache `logos`; `src/server.ts` führt seinen Handler vor denen der Kurse, daher erreicht sie `/media/logos/` nie. Siehe [Einstellungen](/docs/features/settings#business-profile).
 
+Jeder Handler, auch `serveBundle` für die Vorlagenpakete, liest sein Objekt mit `serveObject` (`src/lib/media-response.ts`): `HEAD` antwortet mit den Headern des Objekts, `GET` mit seinem Inhalt, und beide mit `404`, wenn der Bucket kein solches Objekt hat. `objectHeaders` schreibt die gemeinsamen Header `Cache-Control`, `Content-Length`, `Content-Type` und `ETag`, sodass ein Handler nur seine eigene Prüfung, seine eigenen Header wie `Content-Disposition` und bei Videos die Byte-Bereiche ergänzt.
+
 ## Uploads
 
 Der Worker nimmt keine Video-Uploads an. `scripts/publish-video.ts` schreibt jede Datei mit `cf r2 objects put` und deiner Anmeldung per `vp exec cf auth login` in den Bucket; siehe [Videos](/docs/features/videos). Wird ein Video im Adminbereich gelöscht, wird das Präfix aufgelistet und die Objekte werden seitenweise über das Binding gelöscht.

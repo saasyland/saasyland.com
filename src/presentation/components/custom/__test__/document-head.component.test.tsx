@@ -9,8 +9,9 @@ import {
   createRouter,
   rootRouteId,
 } from "@tanstack/react-router"
+import { DEV_STYLES_ATTR } from "@tanstack/router-core"
 import { render } from "@testing-library/react"
-import { expect, it } from "vite-plus/test"
+import { afterEach, expect, it, vi } from "vite-plus/test"
 
 import { MODULE_PRELOAD } from "~/src/lib/module-preloads"
 
@@ -23,8 +24,17 @@ const NONCE = "0123456789abcdef0123456789abcdef"
 const PAGE_TITLE = "SaaSy Land"
 const MODULE_PRELOAD_TAG = /<link\b[^>]*\brel="modulepreload"[^>]*>/gu
 
+const DEV_STYLESHEET = "/@tanstack-start/styles.css?routes=__root__"
+
+afterEach(() => {
+  vi.unstubAllEnvs()
+  vi.resetModules()
+})
+
 const createPageRouter = async () => {
-  const rootRoute = createRootRoute({ head: () => ({ meta: [{ title: PAGE_TITLE }] }) })
+  const rootRoute = createRootRoute({
+    head: () => ({ links: [{ [DEV_STYLES_ATTR]: true, href: DEV_STYLESHEET, rel: "stylesheet" }], meta: [{ title: PAGE_TITLE }] }),
+  })
   const pageRoute = createRoute({ getParentRoute: () => rootRoute, path: ROUTES.HOME })
   const manifest: Manifest = {
     routes: {
@@ -71,4 +81,46 @@ it("renders the same single hint in the browser, so hydration adds none of the h
   )
 
   expect(Array.from(document.querySelectorAll(`link[rel="${MODULE_PRELOAD}"]`), (link) => link.getAttribute("href"))).toStrictEqual([ENTRY])
+})
+
+it("drops the development stylesheet that server rendering added once the page has hydrated, like TanStack Router's HeadContent", async () => {
+  const router = await createPageRouter()
+  document.head.insertAdjacentHTML("beforeend", `<link ${DEV_STYLES_ATTR} rel="stylesheet" href="${DEV_STYLESHEET}">`)
+
+  render(
+    <RouterContextProvider router={router}>
+      <DocumentHead />
+    </RouterContextProvider>,
+  )
+
+  expect(document.querySelectorAll(`link[${DEV_STYLES_ATTR}]`)).toHaveLength(0)
+})
+
+it("keeps the development stylesheet in the server-rendered head, which the browser drops once it hydrates", async () => {
+  const router = await createPageRouter()
+
+  const html = renderToStaticMarkup(
+    <RouterContextProvider router={router}>
+      <DocumentHead />
+    </RouterContextProvider>,
+  )
+
+  expect(html).toContain(DEV_STYLESHEET)
+})
+
+it("keeps the development stylesheet out of the production build, which never renders one", async () => {
+  vi.stubEnv("DEV", false)
+  const { DocumentHead: ProductionDocumentHead } = await import("~/src/presentation/components/custom/document-head")
+  const router = await createPageRouter()
+
+  const html = renderToStaticMarkup(
+    <RouterContextProvider router={router}>
+      <ProductionDocumentHead />
+    </RouterContextProvider>,
+  )
+
+  expect(Array.from(html.matchAll(MODULE_PRELOAD_TAG), ([tag]) => tag)).toStrictEqual([
+    `<link rel="modulepreload" href="${ENTRY}" fetchPriority="low" nonce="${NONCE}"/>`,
+  ])
+  expect(html).toContain(DEV_STYLESHEET)
 })

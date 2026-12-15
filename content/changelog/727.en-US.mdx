@@ -1,0 +1,1 @@
+- Fixed: in development, `DocumentHead` drops the dev server's stylesheet link that server rendering added once the page has hydrated, as the development build of TanStack Router's `HeadContent` does, so the server's copy no longer shadows CSS that Vite updates. The production head is unchanged. See [Performance](/docs/conventions/performance).

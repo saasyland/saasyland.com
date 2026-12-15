@@ -1,0 +1,1 @@
+- 修正: 開発時の `DocumentHead` は、TanStack Router の `HeadContent` の開発ビルドと同じく、ページのハイドレーション後にサーバーレンダリングが加えた開発サーバー用のスタイルシートのリンクを取り除くようになりました。これで、Vite が更新した CSS がサーバー側のコピーに隠されることはありません。本番の head は変わりません。[パフォーマンス](/docs/conventions/performance)を参照してください。

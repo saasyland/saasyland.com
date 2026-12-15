@@ -13,6 +13,7 @@ import { WORKSPACE_CONTENT_CLASS, WORKSPACE_SCROLLER_CLASS } from "~/src/data/wo
 import { SidebarInset, SidebarProvider } from "~/src/presentation/components/shadcn/sidebar"
 
 import { AppPending } from "~/src/presentation/components/custom/app/app-pending"
+import { AppBottomNavigation } from "~/src/presentation/components/custom/app/bottom-navigation"
 import { EmailVerificationBanner } from "~/src/presentation/components/custom/app/email-verification-banner"
 import { AppHeader } from "~/src/presentation/components/custom/app/header"
 import { ImpersonationBanner } from "~/src/presentation/components/custom/app/impersonation-banner"
@@ -39,6 +40,7 @@ const AppLayout = (): JSX.Element => {
           </div>
           <WithdrawalLink className="mt-auto w-full max-w-7xl pt-10" />
         </div>
+        <AppBottomNavigation />
       </SidebarInset>
     </SidebarProvider>
   )
@@ -52,7 +54,11 @@ const NAMESPACES = [
   "auth.security",
   "auth.session",
   "auth.validations",
+  "components.custom.command-palette",
   "components.custom.continue-learning",
+  "components.custom.course-commands",
+  "components.custom.keyboard-shortcuts",
+  "components.custom.license-key-command",
   "components.custom.recent-orders",
   "countries",
   "pages.app.sidebar",

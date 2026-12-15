@@ -3,8 +3,10 @@ import type { QueryClient } from "@tanstack/react-query"
 import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 
-import { DEFAULT_TIME_RANGE, pointsOf, timeSeries } from "~/src/modules/_core/utils/time-series"
+import { PREVIEW_PAGE_SIZE } from "~/src/modules/_core/utils/pagination"
+import { DEFAULT_PERIOD, pointsOf, previousTimeSeries, timeSeries } from "~/src/modules/_core/utils/time-series"
 import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts"
+import { getAuditLogPageQuery } from "~/src/modules/audit-log/use-cases/get-audit-log"
 import type { BusinessProfile } from "~/src/modules/business-profile/business-profile.types"
 import { businessProfileQuery } from "~/src/modules/business-profile/use-cases/get-business-profile"
 import { getActiveSessionsQuery } from "~/src/modules/session/use-cases/get-active-sessions"
@@ -53,6 +55,12 @@ export const seedAuthQueries = (queryClient: QueryClient): void => {
   queryClient.setQueryData(listAccountsQuery.queryKey, [
     { createdAt: fixtureDate, id: "ada-credential", providerId: AUTH_PROVIDER.CREDENTIAL },
   ])
-  const series = timeSeries(DEFAULT_TIME_RANGE, fixtureDate)
-  queryClient.setQueryData(userSignupsQuery().queryKey, { bucket: series.bucket, points: pointsOf(series, new Map()), total: 0 })
+  const series = timeSeries(DEFAULT_PERIOD, fixtureDate)
+  queryClient.setQueryData(userSignupsQuery().queryKey, {
+    bucket: series.bucket,
+    points: pointsOf(series, new Map()),
+    previous: { points: pointsOf(previousTimeSeries(DEFAULT_PERIOD, fixtureDate), new Map()), total: 0 },
+    total: 0,
+  })
+  queryClient.setQueryData(getAuditLogPageQuery({ pageSize: PREVIEW_PAGE_SIZE }).queryKey, { rows: [], total: 0 })
 }

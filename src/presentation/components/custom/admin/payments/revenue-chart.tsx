@@ -1,29 +1,33 @@
-import { type JSX, useState, useTransition } from "react"
+import type { JSX } from "react"
 
 import { useSuspenseQuery } from "@tanstack/react-query"
+import { Banknote } from "lucide-react"
 import { useFormatter, useTranslations } from "use-intl/react"
 
-import { DEFAULT_TIME_RANGE, TIME_RANGES, type TimeBucket, type TimeRange } from "~/src/modules/_core/utils/time-series"
+import { PERIOD_DAYS, type Period, type TimeBucket } from "~/src/modules/_core/utils/time-series"
 import type { Order } from "~/src/modules/order/order.types"
 import { revenueQuery } from "~/src/modules/order/use-cases/get-revenue"
 
 import { REVENUE_SUMMARY } from "~/src/data/payments"
 
-import { cn } from "~/src/lib/cn"
-
-import { Card } from "~/src/presentation/components/shadcn/card"
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "~/src/presentation/components/shadcn/empty"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/src/presentation/components/shadcn/tabs"
 
-import { EmptyPanel } from "~/src/presentation/components/custom/admin/dashboard/empty-panel"
-import { RangePicker, TimeSeriesChart } from "~/src/presentation/components/custom/admin/dashboard/time-series-chart"
+import { TimeSeriesChart } from "~/src/presentation/components/custom/admin/dashboard/time-series-chart"
+import { ViewAllLink } from "~/src/presentation/components/custom/admin/dashboard/view-all-link"
+
+import { ROUTES } from "~/src/routes"
 
 interface CurrencyRevenueProps {
   readonly bucket: TimeBucket
+  readonly period: Period
   readonly revenue: Order["currencyRevenue"]
 }
 
-const CurrencyRevenue = ({ bucket, revenue }: CurrencyRevenueProps): JSX.Element => {
+const CurrencyRevenue = ({ bucket, period, revenue }: CurrencyRevenueProps): JSX.Element => {
   const t = useTranslations("dashboard.payments.revenue")
+  const tChart = useTranslations("pages.admin.dashboard.chart")
   const format = useFormatter()
   const money = (value: number): string => format.number(value, { currency: revenue.currency, style: "currency" })
   const figures = { net: money(revenue.net), orders: format.number(revenue.orders), refunded: money(revenue.refunded) }
@@ -44,40 +48,48 @@ const CurrencyRevenue = ({ bucket, revenue }: CurrencyRevenueProps): JSX.Element
         formatValue={money}
         label={t("series")}
         points={revenue.points}
+        previous={{ label: tChart("previous", { days: PERIOD_DAYS[period] }), points: revenue.previous.points }}
       />
     </div>
   )
 }
 
-export const RevenueChart = (): JSX.Element => {
-  const [range, setRange] = useState<TimeRange>(DEFAULT_TIME_RANGE)
-
-  const t = useTranslations("dashboard.payments.revenue")
-  const [isPending, startTransition] = useTransition()
-  const { bucket, currencies } = useSuspenseQuery(revenueQuery({ range })).data
+const NoRevenue = (): JSX.Element => {
+  const t = useTranslations("dashboard.payments.revenue.empty")
 
   return (
-    <Card className="flex flex-col gap-5 p-5">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="max-w-2xl">
-          <h2 className="text-title text-foreground">{t("title")}</h2>
-          <p className="mt-1 text-body-sm text-muted-foreground">{t("description")}</p>
-        </div>
-        <RangePicker
-          onChange={(next) => {
-            startTransition(() => {
-              setRange(next)
-            })
-          }}
-          range={range}
-          ranges={TIME_RANGES}
-        />
-      </div>
+    <Empty className="border">
+      <EmptyHeader>
+        <EmptyMedia variant="icon">
+          <Banknote />
+        </EmptyMedia>
+        <EmptyTitle>{t("title")}</EmptyTitle>
+        <EmptyDescription>{t("description")}</EmptyDescription>
+      </EmptyHeader>
+    </Empty>
+  )
+}
 
-      <div aria-busy={isPending} className={cn("transition-[filter] duration-200 ease-exp", { grayscale: isPending })}>
-        {currencies.length === 0 && <EmptyPanel>{t("empty")}</EmptyPanel>}
+export const RevenueChart = ({ period }: { readonly period: Period }): JSX.Element => {
+  const t = useTranslations("dashboard.payments.revenue")
+
+  const { bucket, currencies } = useSuspenseQuery(revenueQuery({ period })).data
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>
+          <h2>{t("title")}</h2>
+        </CardTitle>
+        <CardDescription>{t("description")}</CardDescription>
+        <CardAction>
+          <ViewAllLink section={t("title")} to={ROUTES.ADMIN.ORDERS} />
+        </CardAction>
+      </CardHeader>
+      <CardContent className="flex flex-col">
+        {currencies.length === 0 && <NoRevenue />}
         {currencies.length > 0 && (
-          <Tabs key={range}>
+          <Tabs key={period}>
             <TabsList aria-label={t("currencies")}>
               {currencies.map(({ currency }) => (
                 <TabsTrigger className="px-2.5 font-mono text-spec" id={currency} key={currency}>
@@ -87,12 +99,12 @@ export const RevenueChart = (): JSX.Element => {
             </TabsList>
             {currencies.map((revenue) => (
               <TabsContent className="mt-3" id={revenue.currency} key={revenue.currency}>
-                <CurrencyRevenue bucket={bucket} revenue={revenue} />
+                <CurrencyRevenue bucket={bucket} period={period} revenue={revenue} />
               </TabsContent>
             ))}
           </Tabs>
         )}
-      </div>
+      </CardContent>
     </Card>
   )
 }

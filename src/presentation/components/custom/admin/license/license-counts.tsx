@@ -1,28 +1,46 @@
 import type { JSX } from "react"
 
 import { useSuspenseQuery } from "@tanstack/react-query"
-import { useTranslations } from "use-intl/react"
+import { useFormatter, useTranslations } from "use-intl/react"
 
+import { LICENSE_STATUSES } from "~/src/modules/license/license.constants"
 import { licenseCountsQuery } from "~/src/modules/license/use-cases/get-license-counts"
 
-import { LICENSE_COUNT_GRID_ID, useLicenseCountColumns } from "~/src/presentation/components/custom/admin/license/license-count-columns"
-import { DataGrid } from "~/src/presentation/components/custom/data-grid"
+import { DASHBOARD_LIST_CLASS } from "~/src/data/admin"
+
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 
 export const LicenseCounts = (): JSX.Element => {
-  const t = useTranslations("dashboard.license.licenses")
-
-  const columns = useLicenseCountColumns()
+  const t = useTranslations()
+  const format = useFormatter()
 
   const { rows } = useSuspenseQuery(licenseCountsQuery).data
 
   return (
-    <section className="flex flex-col gap-4">
-      <div className="max-w-2xl">
-        <h2 className="text-title text-foreground">{t("title")}</h2>
-        <p className="mt-0.5 text-body-sm text-muted-foreground">{t("description")}</p>
-      </div>
-
-      <DataGrid columns={columns} data={rows} id={LICENSE_COUNT_GRID_ID} label={t("title")} />
-    </section>
+    <Card>
+      <CardHeader>
+        <CardTitle>
+          <h2>{t("dashboard.license.licenses.title")}</h2>
+        </CardTitle>
+        <CardDescription>{t("dashboard.license.licenses.description")}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <ul aria-label={t("dashboard.license.licenses.title")} className={DASHBOARD_LIST_CLASS}>
+          {rows.map((row) => (
+            <li className="flex-wrap items-center justify-between" key={row.id}>
+              <span className="text-body-sm font-medium text-foreground">{t(`components.custom.pricing.tiers.${row.tier}.name`)}</span>
+              <dl className="flex gap-5">
+                {LICENSE_STATUSES.map((status) => (
+                  <div className="flex flex-col items-end" key={status}>
+                    <dt className="text-spec text-muted-foreground">{t(`dashboard.license.licenses.status.${status}`)}</dt>
+                    <dd className="text-body-sm font-medium text-foreground tabular-nums">{format.number(row[status])}</dd>
+                  </div>
+                ))}
+              </dl>
+            </li>
+          ))}
+        </ul>
+      </CardContent>
+    </Card>
   )
 }

@@ -5,14 +5,13 @@ import { TEST_BUYER_ORDERS, TEST_ORDER_BUYER } from "~/e2e/data/payments"
 import { expect, test } from "~/e2e/fixtures/auth"
 import { AuthPage } from "~/e2e/pages"
 import { BasePage } from "~/e2e/pages/base-page"
+import copy from "~/messages/en-US/components.custom.command-palette.json" with { type: "json" }
 import authNavigation from "~/messages/en-US/navigation.auth.json" with { type: "json" }
 import coursesNavigation from "~/messages/en-US/navigation.courses.json" with { type: "json" }
 import paymentsNavigation from "~/messages/en-US/navigation.payments.json" with { type: "json" }
-import labels from "~/messages/en-US/pages.admin.json" with { type: "json" }
 
 const [admin] = TEST_ACCOUNTS
 const [paidOrder] = TEST_BUYER_ORDERS
-const copy = labels.components.commandPalette
 
 const signInAsAdmin = async (page: Page): Promise<void> => {
   await new AuthPage(page).signIn(admin.email)
@@ -22,8 +21,8 @@ const signInAsAdmin = async (page: Page): Promise<void> => {
 
 const openPalette = async (page: Page) => {
   await page.keyboard.press("ControlOrMeta+k")
-  const palette = page.getByRole("dialog", { name: copy.title })
-  await expect(palette.getByRole("searchbox", { name: copy.placeholder })).toBeFocused()
+  const palette = page.getByRole("dialog", { name: copy.admin.title })
+  await expect(palette.getByRole("searchbox", { name: copy.admin.placeholder })).toBeFocused()
   return palette
 }
 
@@ -57,7 +56,7 @@ test("an administrator finds a user by email and an order by its ID from the com
 
   await openPalette(page)
   await page.keyboard.press("Escape")
-  await expect(page.getByRole("dialog", { name: copy.title })).toBeHidden()
+  await expect(page.getByRole("dialog", { name: copy.admin.title })).toBeHidden()
 })
 
 const REOPEN_DELAYS_MS = [0, 50, 100, 150] as const
@@ -78,7 +77,7 @@ test("the command palette opens fresh however soon the shortcut follows a result
     await page.waitForTimeout(delay)
 
     const reopened = await openPalette(page)
-    await expect(reopened.getByRole("searchbox", { name: copy.placeholder }), `${String(delay)} ms`).toHaveValue("")
+    await expect(reopened.getByRole("searchbox", { name: copy.admin.placeholder }), `${String(delay)} ms`).toHaveValue("")
     await expect(reopened.getByRole("group", { name: copy.groups.recent }).getByRole("menuitem").first()).toContainText(destination.label)
     await expect(page).toHaveURL(destination.path)
     await page.keyboard.press("Escape")

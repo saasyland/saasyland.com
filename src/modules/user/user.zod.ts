@@ -11,7 +11,7 @@ import {
 
 import { choiceOf, flagFilterField, paginationSchema, searchTextField, sortingOf } from "~/src/modules/_core/utils/pagination"
 import { searchSchema } from "~/src/modules/_core/utils/search"
-import { timeRangeSchema } from "~/src/modules/_core/utils/time-series"
+import { periodSchema } from "~/src/modules/_core/utils/time-series"
 import { MIN_FIELD_LENGTH, dateRangeField, idField } from "~/src/modules/_core/utils/zod-fields"
 import { BAN_REASON_MAX_LENGTH, TIMEZONE_CODES, USER_SORT_COLUMNS, USER_STATUSES } from "~/src/modules/user/user.constants"
 
@@ -42,7 +42,7 @@ const deleteUser = userIdInput
 
 const getUser = userIdInput
 
-const getUserSignups = timeRangeSchema
+const getUserSignups = periodSchema
 
 const userFilters = zod.object({
   createdAt: dateRangeField.optional(),

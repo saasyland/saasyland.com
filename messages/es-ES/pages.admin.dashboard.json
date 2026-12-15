@@ -3,30 +3,34 @@
     "title": "Resumen",
     "description": "Ventas, registros, aprendizaje y las cuentas más recientes, leídos de tu propia base de datos."
   },
+  "change": {
+    "previous": "frente a {days, plural, one {el día anterior} other {los # días anteriores}}",
+    "flat": "Sin cambios frente a {days, plural, one {el día anterior} other {los # días anteriores}}",
+    "none": "Ninguno en {days, plural, one {el día anterior} other {los # días anteriores}}"
+  },
+  "chart": {
+    "previous": "{days, plural, one {Día anterior} other {# días anteriores}}"
+  },
+  "viewAll": {
+    "text": "Ver todo",
+    "label": "Ver todo: {section}"
+  },
+  "activity": {
+    "title": "Actividad reciente",
+    "description": "Los últimos cambios que el equipo ha hecho en cuentas, pedidos, licencias y el boletín.",
+    "by": "por {actor}"
+  },
   "users": {
     "title": "Usuarios más recientes",
     "description": "Las cuentas creadas más recientemente. Abre una para gestionarla.",
-    "search": "Filtrar usuarios…",
-    "table": {
-      "columns": {
-        "user": "Usuario",
-        "role": "Rol",
-        "status": "Estado",
-        "joined": "Alta"
-      },
-      "status": {
-        "active": "Activo",
-        "banned": "Bloqueado",
-        "pending": "Pendiente"
-      },
-      "pagination": {
-        "viewAll": "Ver todos los usuarios"
-      },
-      "role": {
-        "admin": "Administrador",
-        "editor": "Editor",
-        "customer": "Cliente"
-      }
+    "empty": {
+      "title": "Todavía no hay cuentas",
+      "description": "Las cuentas aparecen aquí a medida que la gente se registra o las añades en la gestión de usuarios."
+    },
+    "status": {
+      "active": "Activo",
+      "banned": "Bloqueado",
+      "pending": "Pendiente"
     }
   },
   "unavailable": {

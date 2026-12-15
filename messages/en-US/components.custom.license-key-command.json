@@ -1,0 +1,6 @@
+{
+  "copyKey": "Copy the licence key",
+  "copyKeyDetail": "Ready to paste into the CLI",
+  "keyCopied": "Licence key copied.",
+  "copyFailed": "The browser did not allow copying. Open the licence page to copy the key."
+}

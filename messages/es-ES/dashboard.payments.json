@@ -1,12 +1,17 @@
 {
+  "netRevenue": "Ingresos netos",
+  "paidOrders": "Pedidos pagados",
   "revenue": {
     "title": "Ingresos",
-    "description": "Pedidos que Polar marca como pagados en el periodo, contados por el día o el mes UTC en que se hicieron. Los importes incluyen impuestos, y cada reembolso se resta del pedido que reembolsa.",
+    "description": "Pedidos que Polar marca como pagados en el periodo, contados por el día UTC en que se hicieron, con el periodo anterior dibujado como una línea discontinua. Los importes incluyen impuestos, y cada reembolso se resta del pedido que reembolsa.",
     "currencies": "Moneda",
     "net": "Tras reembolsos",
     "orders": "Pedidos",
     "refunded": "Reembolsado",
-    "empty": "No hay pedidos pagados en este periodo.",
+    "empty": {
+      "title": "No hay pedidos pagados en este periodo ni en el anterior",
+      "description": "Los pedidos aparecen aquí en cuanto Polar los marca como pagados."
+    },
     "series": "Ingresos tras reembolsos"
   }
 }

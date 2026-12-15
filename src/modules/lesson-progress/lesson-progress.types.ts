@@ -8,5 +8,6 @@ export interface LessonProgress {
   select: typeof lessonProgress.$inferSelect
   insert: typeof lessonProgress.$inferInsert
   courseProgress: Awaited<ReturnType<typeof getCourseProgress>>["rows"][number]
+  getNewLearners: zod.input<typeof lessonProgressZodSchemas.getNewLearners>
   saveLessonProgress: zod.input<typeof lessonProgressZodSchemas.saveLessonProgress>
 }

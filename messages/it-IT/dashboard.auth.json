@@ -3,9 +3,12 @@
   "pendingVerification": "Email da verificare",
   "signups": {
     "title": "Nuovi utenti",
-    "description": "Account creati nel periodo, contati per il giorno o il mese UTC in cui si sono registrati.",
+    "description": "Account creati nel periodo, contati per il giorno UTC in cui si sono registrati, con il periodo precedente tracciato come linea tratteggiata.",
     "total": "{count, plural, one {# nuovo utente} other {# nuovi utenti}}",
-    "empty": "Nessun account creato in questo periodo.",
+    "empty": {
+      "title": "Nessun account creato in questo periodo né in quello precedente",
+      "description": "I nuovi account compaiono qui man mano che le persone si registrano."
+    },
     "series": "Nuovi utenti"
   }
 }

@@ -4,19 +4,21 @@ import type { QueryClient } from "@tanstack/react-query"
 
 import type { Permission } from "~/src/integrations/better-auth/auth.access"
 
+import { PREVIEW_PAGE_SIZE } from "~/src/modules/_core/utils/pagination"
+import { getAuditLogPageQuery } from "~/src/modules/audit-log/use-cases/get-audit-log"
 import { courseProgressQuery } from "~/src/modules/lesson-progress/use-cases/get-course-progress"
 import { licenseCountsQuery } from "~/src/modules/license/use-cases/get-license-counts"
 import { unlicensedOrdersQuery } from "~/src/modules/license/use-cases/get-unlicensed-orders"
-import { revenueQuery } from "~/src/modules/order/use-cases/get-revenue"
-import { userSignupsQuery } from "~/src/modules/user/use-cases/get-user-signups"
+import { getUsersPageQuery } from "~/src/modules/user/use-cases/get-users"
 
 import { usePermits } from "~/src/hooks/use-permissions"
 
+import { DASHBOARD_PANELS_CLASS } from "~/src/data/admin"
+
 import { CourseProgressPending } from "~/src/presentation/components/custom/admin/courses/course-progress-pending"
-import { SignupsChartPending } from "~/src/presentation/components/custom/admin/dashboard/signups-chart-pending"
+import { NewestUsersPending, RecentActivityPending } from "~/src/presentation/components/custom/admin/dashboard/newest-users-pending"
 import { LicenseCountsPending } from "~/src/presentation/components/custom/admin/license/license-counts-pending"
 import { UnlicensedOrdersPending } from "~/src/presentation/components/custom/admin/license/unlicensed-orders-pending"
-import { RevenueChartPending } from "~/src/presentation/components/custom/admin/payments/revenue-chart-pending"
 
 interface DashboardPanel {
   readonly key: string
@@ -25,9 +27,19 @@ interface DashboardPanel {
   readonly prefetch: (queryClient: QueryClient) => Promise<unknown>
 }
 
-export const DASHBOARD_USERS_PERMISSION: Permission = { user: ["list"] }
-
 export const DASHBOARD_PANELS = [
+  {
+    Pending: RecentActivityPending,
+    key: "activity",
+    permission: { auditLog: ["read"] },
+    prefetch: (queryClient) => queryClient.query({ ...getAuditLogPageQuery({ pageSize: PREVIEW_PAGE_SIZE }), staleTime: "static" }),
+  },
+  {
+    Pending: NewestUsersPending,
+    key: "users",
+    permission: { user: ["list"] },
+    prefetch: (queryClient) => queryClient.query({ ...getUsersPageQuery({ pageSize: PREVIEW_PAGE_SIZE }), staleTime: "static" }),
+  },
   {
     Pending: UnlicensedOrdersPending,
     key: "unlicensedOrders",
@@ -39,18 +51,6 @@ export const DASHBOARD_PANELS = [
     key: "licenses",
     permission: { order: ["read"] },
     prefetch: (queryClient) => queryClient.query({ ...licenseCountsQuery, staleTime: "static" }),
-  },
-  {
-    Pending: RevenueChartPending,
-    key: "revenue",
-    permission: { order: ["read"] },
-    prefetch: (queryClient) => queryClient.query({ ...revenueQuery(), staleTime: "static" }),
-  },
-  {
-    Pending: SignupsChartPending,
-    key: "signups",
-    permission: { user: ["list"] },
-    prefetch: (queryClient) => queryClient.query({ ...userSignupsQuery(), staleTime: "static" }),
   },
   {
     Pending: CourseProgressPending,
@@ -66,10 +66,10 @@ export const DashboardPanelsPending = (): JSX.Element => {
   const permits = usePermits()
 
   return (
-    <>
+    <div className={DASHBOARD_PANELS_CLASS}>
       {DASHBOARD_PANELS.filter(({ permission }) => permits(permission)).map(({ Pending, key }) => (
         <Pending key={key} />
       ))}
-    </>
+    </div>
   )
 }

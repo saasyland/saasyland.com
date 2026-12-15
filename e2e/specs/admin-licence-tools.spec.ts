@@ -57,7 +57,7 @@ test("the admin assigns a paid order that matches no account to the buyer's acco
 
   await signInAsAdmin(page, authPage)
   await appPage.waitForAppReady()
-  const row = page.getByRole("row").filter({ has: page.getByRole("link", { exact: true, name: `Open order ${orderId} in Polar` }) })
+  const row = page.getByRole("listitem").filter({ has: page.getByRole("link", { exact: true, name: `Open order ${orderId} in Polar` }) })
   const menu = row.getByRole("button", { name: assignCopy.menu.replace("{order}", orderId) })
   await appPage.waitForHydration(menu)
   await menu.click()

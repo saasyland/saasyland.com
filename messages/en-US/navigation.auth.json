@@ -25,5 +25,14 @@
   },
   "search": {
     "users": "Users"
+  },
+  "shortcuts": {
+    "palette": "Open the command palette",
+    "sidebar": "Show or hide the sidebar",
+    "help": "Show the keyboard shortcuts",
+    "dismiss": "Close a dialog, a menu or the sidebar",
+    "move": "Move",
+    "open": "Open",
+    "close": "Close"
   }
 }

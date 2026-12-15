@@ -79,7 +79,7 @@ export const Route = createFileRoute("/admin/courses")({
 
 - Die Berechtigung eines Layouts gilt für seine Seiten: `admin.users.tsx` verlangt `user: ["list"]`, und `admin.users.audit-log.tsx` fügt für seine eigene Seite `auditLog: ["read"]` hinzu. Dashboard und Einstellungen brauchen nur `admin: ["access"]`.
 - `useCanOpen` gleicht einen Pfad mit dem Routenbaum ab und prüft unterwegs das `staticData.permission` jeder Route, sodass ein Menüeintrag nur erscheint, wenn die angemeldete Rolle seine Seite öffnen darf: in der Seitenleiste (`useAdminNavigation`), bei den Seiten, Schnellaktionen und zuletzt geöffneten Einträgen der Befehlspalette und bei den Aktionen des Dashboards. Das Skeleton der Seitenleiste zeichnet dieselben Einträge.
-- Listen, deren Einträge Daten lesen, statt eine Seite zu öffnen, nennen die Berechtigung, die ihre Query braucht: `COMMAND_SEARCHES`, `DASHBOARD_STATS` und `DASHBOARD_PANELS`. Der Loader des Dashboards lädt nur die Einträge vorab, deren Berechtigung die Rolle hat, und `usePermits` zeigt nur diese an, auf der Seite und in ihrem Skeleton. Die Benutzerkarte des Dashboards braucht `user: ["list"]`, die Karten für Unternehmensprofil und Logo in den Einstellungen brauchen `settings: ["manage"]`.
+- Listen, deren Einträge Daten lesen, statt eine Seite zu öffnen, nennen die Berechtigung, die ihre Query braucht: `COMMAND_SEARCHES`, `DASHBOARD_STATS`, `DASHBOARD_CHARTS` und `DASHBOARD_PANELS`. Der Loader des Dashboards lädt nur die Einträge vorab, deren Berechtigung die Rolle hat, und `usePermits` zeigt nur diese an, auf der Seite und in ihrem Skeleton. Die neuesten Benutzer des Dashboards brauchen `user: ["list"]` und seine letzten Aktivitäten `auditLog: ["read"]`, die Karten für Unternehmensprofil und Logo in den Einstellungen brauchen `settings: ["manage"]`.
 
 ## Berechtigung hinzufügen
 
@@ -92,7 +92,7 @@ export const Route = createFileRoute("/admin/courses")({
 
 1. Den Code zu `ROLE_CODES` und `ROLE_VALUES` in `auth.roles.ts` hinzufügen.
 2. Die Rolle mit den Statements, die sie nutzen darf, zu `ROLES` in `auth.access.ts` hinzufügen.
-3. Die Rollenbeschriftung in jeder Locale hinzufügen: `filters.role.options` in `pages.admin.users.json`, `users.table.role` in `pages.admin.dashboard.json` sowie `roles` in `emails.invitation-email.json` und `pages.auth.invite.json`, die die Rolle innerhalb eines Satzes nennen.
+3. Die Rollenbeschriftung in jeder Locale hinzufügen: `filters.role.options` in `pages.admin.users.json` sowie `roles` in `emails.invitation-email.json` und `pages.auth.invite.json`, die die Rolle innerhalb eines Satzes nennen.
 
 Der Auth-Client (`auth.client.ts`) erhält `ac` und `ROLES`, sodass Admin-Aktionen im Browser dieselben Definitionen verwenden.
 

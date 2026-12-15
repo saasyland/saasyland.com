@@ -46,7 +46,7 @@ import {
   LOCALIZED_TEXT_MAX_LENGTH,
 } from "~/src/modules/_core/utils/localized-text"
 import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE, MAX_SORTED_COLUMNS, PAGE_SIZES, SEARCH_MAX_LENGTH } from "~/src/modules/_core/utils/pagination"
-import { DEFAULT_TIME_RANGE, MONTHS_IN_RANGE, TIME_RANGES } from "~/src/modules/_core/utils/time-series"
+import { DEFAULT_PERIOD, MONTHS_IN_RANGE, PERIODS, TIME_RANGES } from "~/src/modules/_core/utils/time-series"
 import { SLUG_MAX_LENGTH } from "~/src/modules/_core/utils/zod-fields"
 import {
   COURSE_DOCUMENT,
@@ -326,7 +326,7 @@ const FACTS = {
   coverageExclude: coverageScope.exclude,
   coverageExclusions: coverageScope.exclude.length,
   coverageInclude: coverageScope.include,
-  dashboardRanges: TIME_RANGES,
+  dashboardRanges: PERIODS,
   dataGridActionsSize: DATA_GRID_ACTIONS_SIZE,
   dataGridDatePresets: TIME_RANGES,
   dataGridDensities: DATA_GRID_DENSITIES,
@@ -339,7 +339,7 @@ const FACTS = {
   dataGridTypingDelayMs: DATA_GRID_TYPING_DELAY_MS,
   declaredEmailColumnLength: DECLARED_COLUMN_LENGTH.EMAIL,
   declaredNameColumnLength: DECLARED_COLUMN_LENGTH.NAME,
-  defaultDashboardRange: DEFAULT_TIME_RANGE,
+  defaultDashboardRange: DEFAULT_PERIOD,
   defaultPageSize: DEFAULT_PAGE_SIZE,
   devServerHost: new URL(DEV_SERVER_ORIGIN).host,
   devServerOrigin: DEV_SERVER_ORIGIN,

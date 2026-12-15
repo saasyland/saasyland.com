@@ -3,9 +3,12 @@
   "pendingVerification": "Ausstehende E-Mail-Verifizierung",
   "signups": {
     "title": "Neue Benutzer",
-    "description": "Konten, die im Zeitraum erstellt wurden, gezählt nach dem UTC-Tag oder -Monat der Registrierung.",
+    "description": "Konten, die im Zeitraum erstellt wurden, gezählt nach dem UTC-Tag der Registrierung; der vorherige Zeitraum erscheint als gestrichelte Linie.",
     "total": "{count, plural, one {# neuer Benutzer} other {# neue Benutzer}}",
-    "empty": "In diesem Zeitraum wurden keine Konten erstellt.",
+    "empty": {
+      "title": "In diesem und im vorherigen Zeitraum wurden keine Konten erstellt",
+      "description": "Neue Konten erscheinen hier, sobald sich jemand registriert."
+    },
     "series": "Neue Benutzer"
   }
 }

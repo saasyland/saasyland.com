@@ -3,30 +3,34 @@
     "title": "概要",
     "description": "売上、登録、学習状況、最新のアカウントを、ご自身のデータベースから表示します。"
   },
+  "change": {
+    "previous": "{days, plural, other {前の#日間比}}",
+    "flat": "{days, plural, other {前の#日間から変化なし}}",
+    "none": "{days, plural, other {前の#日間は実績なし}}"
+  },
+  "chart": {
+    "previous": "{days, plural, other {前の#日間}}"
+  },
+  "viewAll": {
+    "text": "すべて表示",
+    "label": "すべて表示：{section}"
+  },
+  "activity": {
+    "title": "最近のアクティビティ",
+    "description": "スタッフがアカウント、注文、ライセンス、ニュースレターに加えた最新の変更です。",
+    "by": "実行者：{actor}"
+  },
   "users": {
     "title": "最新のユーザー",
     "description": "最近作成されたアカウントです。開くと管理できます。",
-    "search": "ユーザーを絞り込む…",
-    "table": {
-      "columns": {
-        "user": "ユーザー",
-        "role": "ロール",
-        "status": "ステータス",
-        "joined": "登録日"
-      },
-      "status": {
-        "active": "有効",
-        "banned": "利用停止",
-        "pending": "確認待ち"
-      },
-      "pagination": {
-        "viewAll": "全ユーザーを表示"
-      },
-      "role": {
-        "admin": "管理者",
-        "editor": "編集者",
-        "customer": "顧客"
-      }
+    "empty": {
+      "title": "アカウントはまだありません",
+      "description": "ユーザーが登録したときや、ユーザー管理でアカウントを追加したときに、ここに表示されます。"
+    },
+    "status": {
+      "active": "有効",
+      "banned": "利用停止",
+      "pending": "確認待ち"
     }
   },
   "unavailable": {

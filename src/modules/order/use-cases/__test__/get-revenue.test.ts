@@ -55,13 +55,30 @@ afterEach(() => {
 
 describe("get-revenue", () => {
   it("totals the last 30 days per currency, subtracting each refund from the order it refunds", async () => {
-    const { bucket, currencies } = await executeQuery(revenueQuery({ range: TIME_RANGE.LAST_30_DAYS }))
+    const { bucket, currencies } = await executeQuery(revenueQuery({ period: TIME_RANGE.LAST_30_DAYS }))
 
     expect(bucket).toBe(TIME_BUCKET.DAY)
     expect(currencies.map(({ currency, gross, net, orders, refunded }) => ({ currency, gross, net, orders, refunded }))).toStrictEqual([
       { currency: "USD", gross: 397, net: 249, orders: 3, refunded: 148 },
       { currency: "EUR", gross: 729.2, net: 729.2, orders: 2, refunded: 0 },
+      { currency: "JPY", gross: 0, net: 0, orders: 0, refunded: 0 },
     ])
+  })
+
+  it("totals the 30 days before the period per currency, so each figure has a comparison", async () => {
+    const { currencies } = await executeQuery(revenueQuery({ period: TIME_RANGE.LAST_30_DAYS }))
+    const [usd, eur, jpy] = currencies
+
+    expect(currencies.map(({ currency, previous }) => [currency, previous.net, previous.orders])).toStrictEqual([
+      ["USD", 0, 0],
+      ["EUR", 50, 1],
+      ["JPY", 37_000, 1],
+    ])
+    expect(eur?.previous.points).toHaveLength(30)
+    expect(eur?.previous.points.at(0)?.start).toStrictEqual(new Date("2026-09-22T00:00:00.000Z"))
+    expect(valueOn(eur?.previous.points ?? [], "2026-10-21T00:00:00.000Z")).toBe(50)
+    expect(valueOn(jpy?.previous.points ?? [], "2026-10-01T00:00:00.000Z")).toBe(37_000)
+    expect(usd?.previous.points.every(({ value }) => value === 0)).toBe(true)
   })
 
   it("draws one point per UTC day, with the days without orders at zero", async () => {
@@ -78,10 +95,10 @@ describe("get-revenue", () => {
     expect(valueOn(eur?.points ?? [], "2026-11-01T00:00:00.000Z")).toBeCloseTo(719.2)
   })
 
-  it("keeps only the last 7 days when asked", async () => {
-    const { currencies } = await executeQuery(revenueQuery({ range: TIME_RANGE.LAST_7_DAYS }))
+  it("keeps only the last 7 days and the 7 before them when asked", async () => {
+    const { currencies } = await executeQuery(revenueQuery({ period: TIME_RANGE.LAST_7_DAYS }))
 
-    expect(currencies.map(({ currency, net }) => [currency, net])).toStrictEqual([["USD", 249]])
+    expect(currencies.map(({ currency, net, previous }) => [currency, net, previous.net])).toStrictEqual([["USD", 249, 0]])
     expect(currencies[0]?.points.map(({ start }) => start.toISOString().slice(0, 10))).toStrictEqual([
       "2026-11-14",
       "2026-11-15",
@@ -93,20 +110,19 @@ describe("get-revenue", () => {
     ])
   })
 
-  it("groups the last 12 months by UTC month and leaves out older orders", async () => {
-    const { bucket, currencies } = await executeQuery(revenueQuery({ range: TIME_RANGE.LAST_12_MONTHS }))
+  it("counts the last 90 UTC days by the day and leaves out older orders", async () => {
+    const { bucket, currencies } = await executeQuery(revenueQuery({ period: TIME_RANGE.LAST_90_DAYS }))
 
-    expect(bucket).toBe(TIME_BUCKET.MONTH)
+    expect(bucket).toBe(TIME_BUCKET.DAY)
     expect(currencies.map(({ currency, net, orders }) => [currency, net, orders])).toStrictEqual([
       ["EUR", 779.2, 3],
       ["USD", 249, 3],
       ["JPY", 37_000, 1],
     ])
     const [eur] = currencies
-    expect(eur?.points).toHaveLength(12)
-    expect(eur?.points.at(0)?.start).toStrictEqual(new Date("2025-12-01T00:00:00.000Z"))
-    expect(valueOn(eur?.points ?? [], "2026-10-01T00:00:00.000Z")).toBe(60)
-    expect(valueOn(eur?.points ?? [], "2026-11-01T00:00:00.000Z")).toBeCloseTo(719.2)
+    expect(eur?.points).toHaveLength(90)
+    expect(eur?.points.at(0)?.start).toStrictEqual(new Date("2026-08-23T00:00:00.000Z"))
+    expect(eur?.previous.orders).toBe(0)
   })
 
   it("answers no currencies when no order was paid in the period", async () => {
@@ -116,9 +132,9 @@ describe("get-revenue", () => {
   })
 
   it("reads the last 30 days when no period is given", async () => {
-    const { currencies } = await executeQuery(revenueQuery({ range: undefined }))
+    const { currencies } = await executeQuery(revenueQuery({ period: undefined }))
 
-    expect(currencies.map(({ currency }) => currency)).toStrictEqual(["USD", "EUR"])
+    expect(currencies.map(({ currency }) => currency)).toStrictEqual(["USD", "EUR", "JPY"])
   })
 
   it("rejects a caller without the permission to read orders", async () => {

@@ -6,10 +6,12 @@ import {
   ADMIN_COMMAND_ACTIONS,
   ADMIN_DASHBOARD_ACTIONS,
   ADMIN_NAVIGATION,
+  APP_COMMAND_ACTIONS,
   APP_NAVIGATION,
   APP_RESOURCE_NAVIGATION,
   FOOTER_NAVIGATION,
   HEADER_NAVIGATION,
+  KEYBOARD_SHORTCUTS,
 } from "~/src/data/navigation"
 import { ADMIN_NAVIGATION_GROUP, FOOTER_COLUMN, MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
@@ -49,12 +51,14 @@ const ENTRY_LABELS = [
     ...ADMIN_ITEMS,
     ...ADMIN_COMMAND_ACTIONS,
     ...ADMIN_DASHBOARD_ACTIONS,
+    ...APP_COMMAND_ACTIONS,
     ...APP_NAVIGATION,
     ...APP_RESOURCE_NAVIGATION,
     ...SITE_ENTRIES,
     ...USER_TABS,
     ...NEWSLETTER_TABS,
     ...COMMAND_SEARCHES,
+    ...KEYBOARD_SHORTCUTS,
   ].map(({ label }) => label),
   ...SITE_ENTRIES.flatMap(({ signedIn }) => (signedIn === undefined ? [] : [signedIn.label])),
   ...ADMIN_ITEMS.flatMap(({ breadcrumbs = {} }) => Object.values(breadcrumbs)),

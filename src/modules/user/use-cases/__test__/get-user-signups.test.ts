@@ -46,38 +46,44 @@ afterEach(() => {
 })
 
 describe("get-user-signups", () => {
-  it("counts the accounts created on each of the last 7 UTC days", async () => {
-    const { bucket, points, total } = await executeQuery(userSignupsQuery({ range: TIME_RANGE.LAST_7_DAYS }))
+  it("counts the accounts created on each of the last 7 UTC days and on the 7 before them", async () => {
+    const { bucket, points, previous, total } = await executeQuery(userSignupsQuery({ period: TIME_RANGE.LAST_7_DAYS }))
 
     expect(bucket).toBe(TIME_BUCKET.DAY)
     expect(total).toBe(3)
     expect(points.map(({ value }) => value)).toStrictEqual([1, 0, 0, 0, 0, 0, 2])
     expect(points[0]?.start).toStrictEqual(new Date("2026-11-14T00:00:00.000Z"))
+    expect(previous.total).toBe(1)
+    expect(previous.points.map(({ value }) => value)).toStrictEqual([0, 0, 0, 0, 0, 0, 1])
+    expect(previous.points[0]?.start).toStrictEqual(new Date("2026-11-07T00:00:00.000Z"))
   })
 
   it("counts the last 30 days by default", async () => {
-    const { points, total } = await executeQuery(userSignupsQuery())
+    const { points, previous, total } = await executeQuery(userSignupsQuery())
 
     expect(total).toBe(4)
     expect(points).toHaveLength(30)
     expect(valueOn(points, "2026-11-13T00:00:00.000Z")).toBe(1)
+    expect(previous.total).toBe(0)
   })
 
-  it("counts the last 12 UTC months and leaves out older accounts", async () => {
-    const { bucket, points, total } = await executeQuery(userSignupsQuery({ range: TIME_RANGE.LAST_12_MONTHS }))
+  it("counts the last 90 UTC days and the 90 before them, and leaves out older accounts", async () => {
+    const { bucket, points, previous, total } = await executeQuery(userSignupsQuery({ period: TIME_RANGE.LAST_90_DAYS }))
 
-    expect(bucket).toBe(TIME_BUCKET.MONTH)
-    expect(total).toBe(5)
-    expect(valueOn(points, "2026-06-01T00:00:00.000Z")).toBe(1)
-    expect(valueOn(points, "2026-11-01T00:00:00.000Z")).toBe(4)
+    expect(bucket).toBe(TIME_BUCKET.DAY)
+    expect(points).toHaveLength(90)
+    expect(total).toBe(4)
+    expect(previous.total).toBe(1)
+    expect(valueOn(previous.points, "2026-06-02T00:00:00.000Z")).toBe(1)
   })
 
-  it("answers zero when nobody signed up in the period", async () => {
+  it("answers zero when nobody signed up in either period", async () => {
     await db.delete(user)
 
-    const { points, total } = await executeQuery(userSignupsQuery())
+    const { points, previous, total } = await executeQuery(userSignupsQuery())
 
     expect(total).toBe(0)
+    expect(previous.total).toBe(0)
     expect(points.every(({ value }) => value === 0)).toBe(true)
   })
 

@@ -4,6 +4,7 @@ import { emailSchema } from "~/src/integrations/better-auth/auth.zod"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { choiceOf, paginationSchema, searchTextField, sortingOf } from "~/src/modules/_core/utils/pagination"
+import { periodSchema } from "~/src/modules/_core/utils/time-series"
 import { dateRangeField, localeField } from "~/src/modules/_core/utils/zod-fields"
 import {
   NEWSLETTER_SOURCES,
@@ -47,8 +48,11 @@ const listNewsletterSubscribers = paginationSchema.extend({
   sorting: sortingOf(NEWSLETTER_SUBSCRIBER_SORT_COLUMNS),
 })
 
+const getNewSubscribers = periodSchema
+
 export const newsletterSubscriberZodSchemas = {
   confirmNewsletterSubscription,
+  getNewSubscribers,
   listNewsletterSubscribers,
   setNewsletterSubscription,
   subscribeToNewsletter,

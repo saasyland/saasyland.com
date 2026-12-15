@@ -1,8 +1,8 @@
 ---
 title: "管理ダッシュボード"
-description: "/admin の骨格とダッシュボード: カウンター、売上、新規ユーザー、コースの進捗、プラン別のライセンス、ライセンスのない支払い済みのライセンス注文、最新のユーザー（いずれも D1 から読み取ります）、そして管理画面からデモデータを締め出す lint ルール。"
+description: "/admin の骨格とダッシュボード: 選んだ期間の指標と前の期間との比較、売上と新規ユーザーのグラフ、最近のアクティビティ、最新のユーザー、コースの進捗、プラン別のライセンス、ライセンスのない支払い済みのライセンス注文（いずれも D1 から読み取ります）、そして管理画面からデモデータを締め出す lint ルール。"
 metaTitle: "管理ダッシュボード：売上、ユーザー、ライセンス"
-metaDescription: "/admin の骨格と、D1 から読み取るダッシュボード: カウンター、売上、新規ユーザー、コースの進捗、プラン別のライセンス、ライセンスのない支払い済み注文。"
+metaDescription: "/admin の骨格と、D1 から読み取るダッシュボード: 前の期間と比べた指標、売上と登録のグラフ、最近のアクティビティ、ライセンス。"
 ---
 
 ## 管理画面の骨格 [#admin-shell]
@@ -10,14 +10,14 @@ metaDescription: "/admin の骨格と、D1 から読み取るダッシュボー�
 `src/routes/admin.tsx` はすべての管理ページを `requireAdmin` で保護し、共通の名前空間をプリロードします。それ以上の権限が必要なページは、`requirePermission` で自分のステートメントを要求します（[ロールと権限](/docs/guides/roles-and-permissions#pages-and-menus)）。レイアウトは次を表示します。
 
 - `AdminSidebar`。`src/data/navigation.ts` の `ADMIN_NAVIGATION` から構築されます。これは各[機能](/docs/conventions/testing#tests-follow-the-features)が追加した項目をアイコンとともにグループにまとめたもので、概要（ダッシュボード、アナリティクス）、カタログ（製品、割引コード）、販売（注文）、コンテンツ（コース、ニュースレター、ブログ）、管理（ユーザー管理、設定）のグループがあります。ログイン中のロールが開けるページの項目だけを表示するため、編集者にはダッシュボード、コース、ニュースレター、ブログ、設定が表示されます。どの項目も動作する画面を開きます。実際のデータの取得元がない画面には、ルートも、メニュー項目も、コマンドパレットの項目もありません（[実データのみ](#real-data-only)を参照）。表示中のページの項目には `aria-current="page"` とアクセントの線が付きます。パンくずリストの横のボタンでサイドバーをアイコンだけに折りたたみ、各アイコンの名前はツールチップに表示されます。スマートフォンでは同じボタンでシートとして開きます。
-- 上部バーの `AdminBreadcrumbs` と `AdminCommandPalette` の検索ボタン。
+- 上部バーの `AdminBreadcrumbs`、`AdminCommandPalette` の検索ボタン、`KeyboardShortcutsListener`。
 - 管理コンソールと顧客アプリの各ページの上部にある `PageHeader`（`custom/page-header.tsx`）。タイトル、説明、右側のページのアクション、タイトルの上の任意の戻るリンク、その下の任意のタブを表示し、罫線で区切ります。`PageHeaderPending` は各ページの `pendingComponent` で同じ形を描きます。
-- サイドバー下部のユーザーウィジェット。設定へのリンクと `SignOutButton` を含みます。
+- サイドバー下部のユーザーウィジェット。設定へのリンク、**キーボードショートカット**、`SignOutButton` を含みます。
 - サイドバー上部のワードマーク。ホームページへのリンクです。
 
 ### コマンドパレット [#command-palette]
 
-⌘K または Ctrl+K、あるいは訪問者のプラットフォームのショートカットを表示する上部バーの検索ボタンで `AdminCommandPalette` が開きます。リストはダイアログの中でスクロールし、見つかったものをグループに分け、各行にアイコン、名前、詳細の行を表示します。
+⌘K または Ctrl+K、あるいは訪問者のプラットフォームのショートカットを表示する上部バーの検索ボタンで `AdminCommandPalette` が開きます。管理画面と[顧客ワークスペース](/docs/features/customer-app#command-palette)は、その枠である `custom/command-palette.tsx` の `CommandPalette` を共有します。ボタン、ショートカット、ダイアログ、検索欄、リスト、その空の状態、キーを示すフッターです。それぞれの領域は、自分が検索する対象だけを追加します。リストはダイアログの中でスクロールし、見つかったものをグループに分け、各行にアイコン、名前、詳細の行を表示します。
 
 - **最近使った項目**: パレットから最後に開いたページとレコード。最大 `RECENT_LIMIT` 件で、検索が空のあいだ表示されます。ブラウザーの `localStorage` にだけ保存されます。
 - **クイックアクション**: `src/data/navigation.ts` の `ADMIN_COMMAND_ACTIONS` の項目。**新しいコース** と **サイトを開く** です。
@@ -35,81 +35,106 @@ metaDescription: "/admin の骨格と、D1 から読み取るダッシュボー�
 
 どの検索も `authorized(...)` で保護されたサーバー関数で、パレットはロールの権限で許可されない検索を省くため、アカウントが読めないレコードを要求することはありません。矢印キーで結果を移動し、Enter で開き、Escape で検索を消してからパレットを閉じます。ライブリージョンが、パレットが検索中であることと見つかった件数をスクリーンリーダーに伝えます。
 
+### キーボードショートカット [#keyboard-shortcuts]
+
+管理画面またはワークスペースのどこでも、テキスト入力欄の外で修飾キーを押さずに `?` を押すと、キーボードショートカットの一覧を示すダイアログが開きます。ユーザーウィジェットのメニューとワークスペースのサイドバーにある **キーボードショートカット** でも同じダイアログが開きます。`src/data/navigation.ts` の `KEYBOARD_SHORTCUTS` がショートカットの唯一のリストで、それぞれがキー、`navigation.auth.json` にあるラベルの完全なキー、そして `src/data/navigation.constants.ts` の `SHORTCUT_SCOPE` による有効範囲（両方の領域のどこでも、またはコマンドパレットの中）を持ちます。`custom/keyboard-shortcuts.tsx` の `KeyboardShortcutsDialog` は各キーを shadcn の `Kbd` で描画し、パレットのフッターも同じリストからパレットのショートカットを描画します。`mod` は Apple のプラットフォームでは ⌘、それ以外では Ctrl を表し、ページのハイドレーション後に `useModifierKey`（`src/hooks/use-modifier-key.ts`）が判定します。
+
+| キー       | 範囲             | 動作                                     |
+| ---------- | ---------------- | ---------------------------------------- |
+| ⌘K, Ctrl+K | どこでも         | コマンドパレットを開く、または閉じる     |
+| ⌘B, Ctrl+B | どこでも         | サイドバーを表示する、または隠す         |
+| `?`        | どこでも         | キーボードショートカットを一覧表示する   |
+| Esc        | どこでも         | ダイアログ、メニュー、サイドバーを閉じる |
+| ↑ ↓        | コマンドパレット | 結果の間を移動する                       |
+| ↵          | コマンドパレット | 結果を開く                               |
+| Esc        | コマンドパレット | 検索をクリアし、次に閉じる               |
+
 ## ダッシュボード [#dashboard]
 
-`/admin`（`src/routes/admin.index.tsx`）は `getUsersQuery` をプリロードし、ダッシュボードの統計とパネルのうち、ログイン中のロールが読めるもののクエリを、それぞれの `prefetch` を通じてプリロードします。そして `src/presentation/components/custom/admin/dashboard` のウィジェットと各機能が追加するパネルを組み合わせます。
+`/admin`（`src/routes/admin.index.tsx`）は、管理者がページヘッダーで選ぶ期間のストアの状況を表示します。期間は `src/modules/_core/utils/time-series.ts` の `PERIODS` にある <RepositoryFact name="dashboardRanges" /> のいずれかです。期間はアドレスに `?period=` として残り、`validateSearch` が `searchChoice` で読み取ります。既定の <RepositoryFact name="defaultDashboardRange" /> は `stripSearchParams` がアドレスから省くため、再読み込みしても共有したリンクを開いても同じ期間が開きます。ローダーは `loaderDeps` で期間を指定し、ログイン中のロールが読めるすべての指標、グラフ、パネルのクエリを await せずに開始します。ページのすべての指標とグラフは、この 1 つの期間を読み取ります。ページは期間の `useDeferredValue` で指標とグラフを描画するため、期間を切り替えても、次の期間を読み込み終えるまで、指標とグラフは色を落とし `aria-busy` を付けた状態で表示され続けます。
 
-- `DashboardActions`: `src/data/navigation.ts` の `ADMIN_DASHBOARD_ACTIONS` の各項目を、リストの順に並べたリンクで、ラベルはその `label` が指すメッセージから付きます。決済機能のページである **注文** と **顧客** です（[注文と顧客](/docs/features/orders)を参照）。リンクは、ロールがそのページを開ける場合にだけ表示されます。
-- `DashboardStats`: `DASHBOARD_STATS` の統計で、`custom/admin/dashboard/stats.tsx` が下の表の順に宣言します。各統計は `icon`、その機能の `dashboard.<feature>.json` にある `label` の完全なキー、ローダーが実行する `prefetch`、数値を読み取る `useValue` フックを持ち、数値はページのロケールで書式設定されます。`to` を持つ統計は、カード全体がその統計の数える対象を一覧するページへのリンクになります。
-- `DashboardPanels`: `DASHBOARD_PANELS` のパネルで、`custom/admin/dashboard/panels-pending.tsx` が表示する順に宣言します。それぞれ、`AdminDashboardPending` が表示するパネルの `-pending.tsx` ファイルのスケルトンと、ローダーが実行する `prefetch` を持ちます。`panels.tsx` は各項目の `key` にパネルを対応させ、その型はすべてのキーにパネルを要求します。ページがパネルそのものをインポートするため、ボタン、タブ、表はダッシュボードのコードと一緒に、ページのハイドレーションより前に読み込まれ、パネルの操作は最初の瞬間から効きます。グラフの描画（`TimeSeriesBars`）だけは専用のチャンクで読み込まれ、ローダーがプリロードします（[パフォーマンス](/docs/conventions/performance#a-section-with-controls-loads-with-its-page)を参照）。各統計と各パネルはそれぞれ独自の `CatchBoundary` に入っているため、商品数の Polar のように取得元が失敗しても、そのカードだけが **取得できません** または読み込めなかったことを伝えるパネル（`unavailable-panel.tsx`）になり、ダッシュボードの残りは表示されます。
-- ユーザーカード: 最新のアカウントから順に 1 ページ <RepositoryFact name="adminPreviewPageSize" /> 行で表示し、検索とフィルターはサーバーがすべてのアカウントに適用します。各ユーザーの名前はそのユーザーのプロフィールへリンクし、アクションはそこにあります。
+ページは、`src/presentation/components/custom/admin/dashboard` のウィジェットと各機能が追加する部品を、上から順に次のように組み合わせます。
 
-| 統計                 | 機能         | 取得元                                                                                                 |
-| -------------------- | ------------ | ------------------------------------------------------------------------------------------------------ |
-| 登録ユーザー         | `auth`       | `getUsersQuery` の `total`: `user` のすべての行                                                        |
-| 掲載中の製品         | `products`   | `polarProductsQuery` の `products`: Polar の組織にあるすべての製品。Polar に接続できない間は数えません |
-| メール未確認         | `auth`       | `getUsersQuery` の `pendingVerification`: 確認済みでも利用停止中でもないアカウント                     |
-| 受講者               | `courses`    | `courseProgressQuery` の `learners`: 公開済みのレッスンに進捗を保存したアカウント                      |
-| 動画                 | `courses`    | `getVideosQuery` の `total`: `video` のすべての行。各レッスンが動画を持つコースにリンクします          |
-| ニュースレター購読者 | `newsletter` | `newsletterSubscribersQuery`: `newsletter_subscriber` のうちステータスが `subscribed` の行             |
+- ページヘッダーの `PeriodPicker` と `DashboardActions`。`DashboardActions` は `src/data/navigation.ts` の `ADMIN_DASHBOARD_ACTIONS` の各項目を、リストの順にリンクとして描画し、ラベルはその `label` が指すメッセージから付きます。決済機能のページである **注文** と **顧客** です（[注文と顧客](/docs/features/orders)を参照）。リンクは、ロールがそのページを開ける場合にだけ表示されます。
+- `DashboardStats`: `DASHBOARD_STATS` の指標で、`custom/admin/dashboard/stats.tsx` が下の表の順に宣言します。各指標は `icon`、`label` の完全なキー、ローダーが期間を渡して実行する `prefetch`、期間とその前の期間の値を読み取る `useValue` フックを持ちます。各指標はタイル全体が、その指標の数える対象を一覧するページへのリンクになります。スマートフォンではタイルを縦に積み、ブレークポイント `sm` 以上では 1 行に 2 枚ずつ並べて、奇数枚の最後のタイルは行全体に広げ、`xl` 以上ではすべてを 1 行に並べます。各タイルはグリッドの行をサブグリッドとして使うため、ラベルや変化が何行に折り返しても、同じ行のラベルと値の高さがそろいます。
+- `DashboardCharts`: `DASHBOARD_CHARTS` のグラフで、`custom/admin/dashboard/charts-pending.tsx` がスケルトンと並べて宣言します。各グラフはコンテンツの幅いっぱいに、上下に並びます。**売上** と **新規ユーザー** です。
+- `DashboardPanels`: `DASHBOARD_PANELS` のパネルで、`custom/admin/dashboard/panels-pending.tsx` がスケルトンと並べて宣言し、`lg` ブレークポイント以上では 2 列のグリッドにコンパクトなカードとして並びます。**最近のアクティビティ**、**最新のユーザー**、**ライセンスのない支払い済み注文**、**プラン別のライセンス**、**コースの進捗** です。最後の行に 1 枚だけ残ったカードは 2 列にまたがるため、グリッドが空のセルで終わることはありません。各カードには、見出し、短い説明、すべてを一覧するページがある場合はそこへの **すべて表示** リンク、そして空の状態があります。
 
-| パネル                         | 機能       | 取得元                                                                                                                          |
+`charts.tsx` と `panels.tsx` は各項目の `key` にコンポーネントを対応させ、その型はすべてのキーにコンポーネントを要求します。ページがグラフとパネルそのものをインポートするため、ボタン、タブ、リンクはダッシュボードのコードと一緒に、ページのハイドレーションより前に読み込まれ、操作は最初の瞬間から効きます。グラフの描画（`TimeSeriesBars`）だけは専用のチャンクで読み込まれ、ローダーがプリロードします（[パフォーマンス](/docs/conventions/performance#a-section-with-controls-loads-with-its-page)を参照）。各指標、グラフ、パネルは、`AdminDashboardPending` がそれぞれに描くスケルトンをフォールバックとする専用の `Suspense` 境界と、専用の `CatchBoundary` に入っています。そのため、取得元が失敗しても、そのタイルだけが **取得できません** に、そのカードだけが読み込めなかったことを伝えるカード（`unavailable-panel.tsx`）になり、ダッシュボードの残りは表示されます。
+
+| 指標                       | 機能         | 取得元                                                                                                                                       |
+| -------------------------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| 純売上                     | `payments`   | `revenueQuery`: 注文の最も多い通貨の返金後の売上。何も売れていない場合はストアの通貨で表示します                                             |
+| 支払い済みの注文           | `payments`   | `revenueQuery`: すべての通貨の注文の合計                                                                                                     |
+| 新規ユーザー               | `auth`       | `userSignupsQuery`: 期間内に作成されたアカウント                                                                                             |
+| コース受講中の新規ユーザー | `courses`    | `src/modules/lesson-progress/use-cases/get-new-learners.ts` の `newLearnersQuery`。[コース受講中の新規ユーザー](#new-users-in-courses)を参照 |
+| 新規購読者                 | `newsletter` | `src/modules/newsletter-subscriber/use-cases/get-new-subscribers.ts` の `newSubscribersQuery`。[新規購読者](#new-subscribers)を参照          |
+
+| グラフまたはパネル             | 機能       | 取得元                                                                                                                          |
 | ------------------------------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| ライセンスのない支払い済み注文 | `license`  | `unlicensedOrdersQuery`（[ライセンス](/docs/features/licences#orders-that-match-no-account)を参照）                             |
-| プラン別のライセンス           | `license`  | `src/modules/license/use-cases/get-license-counts.ts` の `licenseCountsQuery`。[プラン別のライセンス](#licences-by-tier)を参照  |
 | 売上                           | `payments` | `src/modules/order/use-cases/get-revenue.ts` の `revenueQuery`。[売上](#revenue)を参照                                          |
 | 新規ユーザー                   | `auth`     | `src/modules/user/use-cases/get-user-signups.ts` の `userSignupsQuery`。[新規ユーザー](#new-users)を参照                        |
+| 最近のアクティビティ           | `auth`     | `src/modules/audit-log/use-cases/get-audit-log.ts` の `getAuditLogPageQuery`。[最近のアクティビティ](#recent-activity)を参照    |
+| 最新のユーザー                 | `auth`     | `src/modules/user/use-cases/get-users.ts` の `getUsersPageQuery`。[最新のユーザー](#newest-users)を参照                         |
+| ライセンスのない支払い済み注文 | `license`  | `unlicensedOrdersQuery`（[ライセンス](/docs/features/licences#orders-that-match-no-account)を参照）                             |
+| プラン別のライセンス           | `license`  | `src/modules/license/use-cases/get-license-counts.ts` の `licenseCountsQuery`。[プラン別のライセンス](#licences-by-tier)を参照  |
 | コースの進捗                   | `courses`  | `src/modules/lesson-progress/use-cases/get-course-progress.ts` の `courseProgressQuery`。[コースの進捗](#course-progress)を参照 |
 
-どのクエリも、各機能がすでに宣言している権限を指定した `authorized(...)` の背後でサーバー関数を実行します。そのため、その権限を持たないログイン中のアカウントには、数値ではなくエラーが返ります。各統計とパネルはその権限を `permission` としても指定し、ユーザーカードには `user: ["list"]`（`DASHBOARD_USERS_PERMISSION`）が必要です。そのため、ローダーはロールが読めるものだけをプリフェッチし、ページとそのスケルトンもそれだけを表示します。編集者のダッシュボードには、受講者、動画、ニュースレター購読者と、コースの進捗が表示されます。
+どのクエリも、各機能がすでに宣言している権限を指定した `authorized(...)` の背後でサーバー関数を実行します。そのため、その権限を持たないログイン中のアカウントには、数値ではなくエラーが返ります。各指標、グラフ、パネルはその権限を `permission` としても指定するため、ローダーはロールが読めるものだけをプリフェッチし、ページとそのスケルトンもそれだけを表示します。編集者のダッシュボードには、コース受講中の新規ユーザー、新規購読者、コースの進捗が表示されます。
+
+### 前の期間との比較 [#comparing-with-the-period-before]
+
+各指標は期間の値を表示し、その下に、期間の直前の同じ日数と比べた結果を表示します。サーバー関数はこれを期間そのものと同じクエリで計算します。
+
+- 前の期間に値があった場合は、符号付きのパーセンテージと上向きまたは下向きの矢印に続けて、期間の長さを示す **前の30日間比** を表示します。変化率は差を前の値で割り、有効数字 2 桁に丸めたものです。
+- 両方の期間の値が同じ場合は、**前の30日間から変化なし** を表示します。
+- 前の期間に何もない場合は、パーセンテージを付けずに **前の30日間は実績なし** を表示するため、指標が 0 で割ることはありません。
 
 ### 期間 [#periods]
 
-売上と新規ユーザーのパネルでは、`src/modules/_core/utils/time-series.ts` の `TIME_RANGES` にある期間 <RepositoryFact name="dashboardRanges" /> を選べ、最初は <RepositoryFact name="defaultDashboardRange" /> で開きます。`timeSeries(range, now)` は期間をバケットに分けます。バケットは今日を含む直近の日々、または今月を含む直近の月々で、いずれも UTC です。サーバー関数が時計を読み、すべてのバケットを返すため、ブラウザーはサーバーが数えたとおりに描画します。`src/integrations/drizzle-orm/drizzle.time-series.ts` の `bucketOf` は SQLite の `strftime` で行を UTC でグループ化し、`pointsOf` は各合計をそのバケットに入れ、行のないバケットを 0 で埋めます。
+`timeSeries(period, now)` は期間を今日までの UTC の日に分け、`previousTimeSeries(period, now)` はその直前の同じ日数を返します。サーバー関数が時計を読み、両方の期間の行を 1 回のクエリで読み取り、すべての日を返すため、ブラウザーはサーバーが数えたとおりに描画します。`src/integrations/drizzle-orm/drizzle.time-series.ts` の `bucketOf` は SQLite の `strftime` で行を UTC でグループ化し、`pointsOf` は各合計をその日に入れ、行のない日を 0 で埋めます。アナリティクスページは独自の範囲である `TIME_RANGES` を使い続けます。
 
-各パネルは期間をコンポーネントの状態に保持します。`RangePicker` はトランジションの中で期間を変更するため、パネルは次の期間を読み込み終えるまで、現在の数値を色を落とし `aria-busy` を付けた状態で表示し続けます。各期間のラベルは、`TIME_RANGE_BUCKETS`（`src/modules/_core/utils/time-series.ts`）の数と単位から `components.custom.range-picker` の複数形メッセージで作られます。分析ページも同じ選択肢を使い、データグリッドの日付のプリセットも同じ数を使うため、どの言語も日数や月数を手書きしません。`TimeSeriesChart`（`src/presentation/components/custom/admin/dashboard/time-series-chart.tsx`）は `ChartContainer` を通じて Recharts で系列を棒グラフとして描画します。グラフは支援技術からは隠され、視覚的に隠したテーブルがすべての日または月とその値を一覧にします。
+`PeriodPicker` は `PERIODS` の期間を `RangePicker` に渡します。各期間のラベルは、`TIME_RANGE_BUCKETS`（`src/modules/_core/utils/time-series.ts`）の数と単位から `components.custom.range-picker` の複数形メッセージで作られます。分析ページも同じ選択肢を使い、データグリッドの日付のプリセットも同じ数を使うため、どの言語も日数や月数を手書きしません。
+
+`TimeSeriesChart`（`src/presentation/components/custom/admin/dashboard/time-series-chart.tsx`）は `ChartContainer` を通じて Recharts で期間を棒グラフとして描画し、軸に日と月のラベルを付け、前の期間を棒の上に破線で描き、グラフの下に両方を示す凡例を置きます。グラフは支援技術からは隠され、視覚的に隠したテーブルがすべての日について、その値と前の期間の同じ日の値を一覧にします。
 
 ### 売上 [#revenue]
 
 `getRevenue`（`order: ["read"]`）は、D1 に保持する Polar の注文のコピーを読み取ります（[決済](/docs/features/payments#orders-and-subscriptions-in-d1)を参照）。
 
-- ステータスが <RepositoryFact name="revenueOrderStatuses" />（`src/modules/order/order.constants.ts` の `REVENUE_ORDER_STATUSES`）のいずれかで、期間内に行われた注文を数えます。下書き、保留中、無効の注文は売上ではありません。
-- 通貨ごとに、注文数、`gross`（`total_amount` の合計）、`refunded`（`refunded_amount` の合計）、`net`（gross から refunded を引いた額）、そして各バケットの純額である `points` を返します。金額は `fromMinorUnits` で変換した通貨の主単位で、Polar が課金したとおりの税を含みます。
-- 返金は、返金対象の注文から、その注文が行われた日のバケットで差し引かれます。コピーには返金額はあっても、返金の時点がないためです。
-- 通貨どうしを合算することはありません。パネルは通貨ごとにタブを表示し、注文の最も多い通貨を先頭にして、グラフの上に返金後の金額、注文数、返金額を示します。
-- 期間内に支払い済みの注文がない場合、パネルはその旨を表示し、グラフを描画しません。
+- ステータスが <RepositoryFact name="revenueOrderStatuses" />（`src/modules/order/order.constants.ts` の `REVENUE_ORDER_STATUSES`）のいずれかで、期間内またはその前の期間に行われた注文を数えます。下書き、保留中、無効の注文は売上ではありません。
+- 通貨ごとに、注文数、`gross`（`total_amount` の合計）、`refunded`（`refunded_amount` の合計）、`net`（gross から refunded を引いた額）、そして各日の純額である `points` を返し、`previous` の下に前の期間の注文数、純額、ポイントを返します。金額は `fromMinorUnits` で変換した通貨の主単位で、Polar が課金したとおりの税を含みます。
+- 返金は、返金対象の注文から、その注文が行われた日に差し引かれます。コピーには返金額はあっても、返金の時点がないためです。
+- 通貨どうしを合算することはありません。カードは、どちらかの期間に売れた通貨ごとにタブを表示し、期間内の注文が最も多い通貨を先頭にして、グラフの上に返金後の金額、注文数、返金額を示します。**純売上** の指標はこの先頭の通貨を表示し、**支払い済みの注文** はすべての通貨の注文を数えます。
+- どちらの期間にも支払い済みの注文がない場合、カードはその旨を表示し、グラフを描画しません。
 
 ### 新規ユーザー [#new-users]
 
-`getUserSignups`（`user: ["list"]`）は `user` の行を `created_at` のバケットごとに数え、系列とその合計を返します。パネルは合計とグラフを表示するか、期間内に作成されたアカウントがないことを表示します。
+`getUserSignups`（`user: ["list"]`）は、期間内とその前の期間について `user` の行を `created_at` の日ごとに数え、両方の系列とその合計を返します。カードは合計とグラフを表示するか、どちらの期間にも作成されたアカウントがないことを表示します。
+
+### コース受講中の新規ユーザー [#new-users-in-courses]
+
+`getNewLearners`（`course: ["read"]`）は、期間内に作成され、公開済みのレッスンで少なくとも一つ進捗を保存したアカウントを数え、前の期間についても同じように数えます。アカウントの `created_at` は変わらないため、以前に作成されてコースに戻ってきたアカウントが再び数えられることはなく、アカウントはコースを始めた時点で、それが後であっても作成された期間に数えられます。
+
+### 新規購読者 [#new-subscribers]
+
+`getNewSubscribers`（`newsletter: ["read"]`）は、現在も購読中の購読者のうち、メールアドレスを確認した時点である `subscribed_at` が期間内にある購読者を数え、前の期間についても同じように数えます。確認待ちの登録と購読を解除したアドレスは、ニュースレターの作成ページの購読者数と同じく数えません（[ニュースレター](/docs/features/newsletter)）。
+
+### 最近のアクティビティ [#recent-activity]
+
+`auditLog: ["read"]` を持つロールには、カードが監査ログの最新 <RepositoryFact name="adminPreviewPageSize" /> 件を新しい順に表示します。監査ログでの名前のままのアクション、対象のアカウント（プロフィールへのリンク付き）または対象の注文やニュースレターの号、実行したスタッフ、そしてエントリーを読み取った時点から見てどれだけ前かを示します。ページのスクリプトが読み込まれるまでは各エントリーに日付を表示するため、Worker が送る HTML とブラウザーの最初の描画が一致します。**すべて表示** は `/admin/users/audit-log` を開きます（[ユーザー（管理）](/docs/features/users-admin)）。
+
+### 最新のユーザー [#newest-users]
+
+カードは最後に作成された <RepositoryFact name="adminPreviewPageSize" /> 件のアカウントを、アバター、プロフィールへリンクした名前、メールアドレス、確認待ちまたは利用停止の場合のステータス、登録からの経過時間とともに表示します。ページのスクリプトが読み込まれるまでは、各アカウントに登録日を表示します。**すべて表示** は `/admin/users/all` を開き、そこではグリッドがすべてのアカウントを検索、絞り込み、並べ替えます。
 
 ### コースの進捗 [#course-progress]
 
-`getCourseProgress`（`course: ["read"]`）は、すべてのコースを管理画面での順序（`position`）で一覧にし、それぞれの公開済みのレッスン、そのいずれかに進捗を保存したアカウント、そのすべてを修了したアカウント、修了したレッスンの合計を示します。下書きのレッスンの進捗は数えず、管理者を含むすべてのアカウントを数えます。いずれかのコースに進捗を保存したアカウントの数である `learners` が、**受講者** の統計です。パネルはコースを `DataGrid`（`course-progress-columns.tsx` の `useCourseProgressColumns`）で一覧にし、コースと各件数で絞り込めます。まだコースがない場合は、そのことを表示します。
+`getCourseProgress`（`course: ["read"]`）は、すべてのコースを管理画面での順序（`position`）で一覧にし、それぞれの公開済みのレッスン、そのいずれかに進捗を保存したアカウント、そのすべてを修了したアカウント、修了したレッスンの合計を示します。下書きのレッスンの進捗は数えず、管理者を含むすべてのアカウントを数えます。カードは最初の <RepositoryFact name="adminPreviewPageSize" /> 件のコースを、受講者数、各受講者が修了できたすべてのレッスンのうち受講者が修了したレッスンの割合を示すバー、レッスン数、修了者数とともに表示します。まだコースがない場合はそのことを表示し、**コースを作成** へ案内します。**すべて表示** は `/admin/courses` を開きます。
 
 ### プラン別のライセンス [#licences-by-tier]
 
-`getLicenseCounts`（`order: ["read"]`）は、`license` を `tier` と `status` でグループ化した 1 回のクエリで読み取り、何も書き込みません。`LICENSE_TIERS` の各プランについてその順序で 1 行を返し、`LICENSE_STATUSES` の各ステータスにあるライセンスの数を示します。あるステータスにライセンスがないプランは 0 です。パネルはプランを `DataGrid`（`license-count-columns.tsx` の `useLicenseCountColumns`）で一覧にし、それぞれを `components.custom.pricing.json` の名前で表示して、件数を右揃えにします。有効なライセンスは CLI で使えますが、返金済みまたは取り消し済みのライセンスは使えなくなります（[ライセンス](/docs/features/licences)を参照）。
-
-### ニュースレター購読者 [#newsletter-subscribers]
-
-`getNewsletterSubscribers`（`newsletter: ["read"]`）は、メールアドレスを確認し、購読を解除していない購読者を数えます。確認待ちの登録と購読を解除したアドレスは数えません。このタイルから購読者一覧へ移動できます（[ニュースレター](/docs/features/newsletter)）。
-
-### ユーザーカード [#users-card]
-
-```tsx
-<DataGrid
-  columns={columns}
-  defaultPageSize={ADMIN_DASHBOARD_PREVIEW_PAGINATION.pageSize}
-  id={DASHBOARD_USER_GRID_ID}
-  label={t("users.title")}
-  query={(request) => getUsersPageQuery(userZodSchemas.getUsers.parse(request))}
-  search={t("users.search")}
-  selectable
-/>
-```
-
-グリッドは `/admin/users` の一覧と同じく、各ページをサーバーに問い合わせます。`getUsers` がすべてのアカウントを検索し、ユーザー、ロール、ステータス、登録日で絞り込み、新しい順に並べるため、1 ページ目にないアカウントも検索で見つかります。ローダーは最初のページ（<RepositoryFact name="adminPreviewPageSize" /> 人）を事前に読み込みます。**ロール** 列はユーザー一覧と同じ名前でロールを表示し、**登録日** 列はアカウントの `created_at` です。**全ユーザーを表示** は `/admin/users` にリンクします。
+`getLicenseCounts`（`order: ["read"]`）は、`license` を `tier` と `status` でグループ化した 1 回のクエリで読み取り、何も書き込みません。`LICENSE_TIERS` の各プランについてその順序で 1 行を返し、`LICENSE_STATUSES` の各ステータスにあるライセンスの数を示します。あるステータスにライセンスがないプランは 0 です。カードはプランを一覧にし、それぞれを `components.custom.pricing.json` の名前で表示して、その横に各ステータスの件数を示します。有効なライセンスは CLI で使えますが、返金済みまたは取り消し済みのライセンスは使えなくなります（[ライセンス](/docs/features/licences)を参照）。
 
 ## 実データのみ [#real-data-only]
 

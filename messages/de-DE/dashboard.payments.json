@@ -1,12 +1,17 @@
 {
+  "netRevenue": "Nettoumsatz",
+  "paidOrders": "Bezahlte Bestellungen",
   "revenue": {
     "title": "Umsatz",
-    "description": "Bestellungen, die Polar im Zeitraum als bezahlt meldet, gezählt nach dem UTC-Tag oder -Monat der Bestellung. Die Beträge enthalten Steuern, und jede Erstattung wird von der Bestellung abgezogen, die sie erstattet.",
+    "description": "Bestellungen, die Polar im Zeitraum als bezahlt meldet, gezählt nach dem UTC-Tag der Bestellung; der vorherige Zeitraum erscheint als gestrichelte Linie. Die Beträge enthalten Steuern, und jede Erstattung wird von der Bestellung abgezogen, die sie erstattet.",
     "currencies": "Währung",
     "net": "Nach Erstattungen",
     "orders": "Bestellungen",
     "refunded": "Erstattet",
-    "empty": "Keine bezahlten Bestellungen in diesem Zeitraum.",
+    "empty": {
+      "title": "Keine bezahlten Bestellungen in diesem oder im vorherigen Zeitraum",
+      "description": "Bestellungen erscheinen hier, sobald Polar sie als bezahlt meldet."
+    },
     "series": "Umsatz nach Erstattungen"
   }
 }

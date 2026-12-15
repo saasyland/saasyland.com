@@ -3,30 +3,34 @@
     "title": "Przegląd",
     "description": "Sprzedaż, rejestracje, postępy w nauce i najnowsze konta – prosto z Twojej bazy danych."
   },
+  "change": {
+    "previous": "względem {days, plural, one {poprzedniego dnia} few {poprzednich # dni} many {poprzednich # dni} other {poprzednich # dnia}}",
+    "flat": "Bez zmian względem {days, plural, one {poprzedniego dnia} few {poprzednich # dni} many {poprzednich # dni} other {poprzednich # dnia}}",
+    "none": "Brak {days, plural, one {w poprzednim dniu} few {w poprzednich # dniach} many {w poprzednich # dniach} other {w poprzednich # dnia}}"
+  },
+  "chart": {
+    "previous": "{days, plural, one {Poprzedni dzień} few {Poprzednie # dni} many {Poprzednie # dni} other {Poprzednie # dnia}}"
+  },
+  "viewAll": {
+    "text": "Pokaż wszystko",
+    "label": "Pokaż wszystko: {section}"
+  },
+  "activity": {
+    "title": "Ostatnia aktywność",
+    "description": "Najnowsze zmiany, które zespół wprowadził w kontach, zamówieniach, licencjach i newsletterze.",
+    "by": "Autor: {actor}"
+  },
   "users": {
     "title": "Najnowsi użytkownicy",
     "description": "Ostatnio utworzone konta. Otwórz konto, aby nim zarządzać.",
-    "search": "Filtruj użytkowników...",
-    "table": {
-      "columns": {
-        "user": "Użytkownik",
-        "role": "Rola",
-        "status": "Status",
-        "joined": "Rejestracja"
-      },
-      "status": {
-        "active": "Aktywny",
-        "banned": "Zablokowany",
-        "pending": "Oczekuje"
-      },
-      "pagination": {
-        "viewAll": "Pokaż wszystkich użytkowników"
-      },
-      "role": {
-        "admin": "Administrator",
-        "editor": "Redaktor",
-        "customer": "Klient"
-      }
+    "empty": {
+      "title": "Nie ma jeszcze kont",
+      "description": "Konta pojawiają się tutaj, gdy ktoś się zarejestruje albo gdy dodasz je w sekcji Użytkownicy."
+    },
+    "status": {
+      "active": "Aktywny",
+      "banned": "Zablokowany",
+      "pending": "Oczekuje"
     }
   },
   "unavailable": {

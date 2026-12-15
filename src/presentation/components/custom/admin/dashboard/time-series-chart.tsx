@@ -3,7 +3,7 @@ import { type JSX, Suspense } from "react"
 import { lazyRouteComponent } from "@tanstack/react-router"
 import { useFormatter, useTranslations } from "use-intl/react"
 
-import { TIME_BUCKET, TIME_RANGE_BUCKETS, type TimeBucket, type TimeRange } from "~/src/modules/_core/utils/time-series"
+import { type SeriesRange, TIME_BUCKET, TIME_RANGE_BUCKETS, type TimeBucket } from "~/src/modules/_core/utils/time-series"
 
 import { ToggleGroup, ToggleGroupItem } from "~/src/presentation/components/shadcn/toggle-group"
 
@@ -15,13 +15,13 @@ const BUCKET_LABELS = {
   [TIME_BUCKET.MONTH]: { month: "long", year: "numeric" },
 } as const satisfies Record<TimeBucket, Intl.DateTimeFormatOptions>
 
-interface RangePickerProps<Range extends TimeRange> {
+interface RangePickerProps<Range extends SeriesRange> {
   readonly onChange: (range: Range) => void
   readonly range: Range
   readonly ranges: readonly Range[]
 }
 
-export const RangePicker = <Range extends TimeRange>({ onChange, range, ranges }: RangePickerProps<Range>): JSX.Element => {
+export const RangePicker = <Range extends SeriesRange>({ onChange, range, ranges }: RangePickerProps<Range>): JSX.Element => {
   const t = useTranslations("components.custom.range-picker")
 
   return (
@@ -42,7 +42,7 @@ export const RangePicker = <Range extends TimeRange>({ onChange, range, ranges }
       variant="outline"
     >
       {ranges.map((option) => (
-        <ToggleGroupItem id={option} key={option}>
+        <ToggleGroupItem className="h-9 px-3" id={option} key={option}>
           {t(`span.${TIME_RANGE_BUCKETS[option].bucket}`, { count: TIME_RANGE_BUCKETS[option].count })}
         </ToggleGroupItem>
       ))}
@@ -56,7 +56,7 @@ export const TimeSeriesBars = lazyRouteComponent(
 )
 
 export const TimeSeriesChart = (props: TimeSeriesBarsProps): JSX.Element => {
-  const { bucket, formatValue, label, points } = props
+  const { bucket, formatValue, label, points, previous } = props
   const format = useFormatter()
 
   return (
@@ -64,14 +64,36 @@ export const TimeSeriesChart = (props: TimeSeriesBarsProps): JSX.Element => {
       <Suspense fallback={<TimeSeriesChartPending />}>
         <TimeSeriesBars {...props} />
       </Suspense>
+      {previous && (
+        <div aria-hidden className="flex flex-wrap items-center gap-x-4 gap-y-1 text-spec text-muted-foreground">
+          <span className="flex items-center gap-1.5">
+            <span className="size-2.5 rounded-sm bg-chart-1" />
+            {label}
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="w-3 border-t-2 border-dashed border-muted-foreground" />
+            {previous.label}
+          </span>
+        </div>
+      )}
       <figcaption className="sr-only">
         <table>
           <caption>{label}</caption>
+          {previous && (
+            <thead>
+              <tr>
+                <td />
+                <th scope="col">{label}</th>
+                <th scope="col">{previous.label}</th>
+              </tr>
+            </thead>
+          )}
           <tbody>
-            {points.map(({ start, value }) => (
+            {points.map(({ start, value }, index) => (
               <tr key={start.getTime()}>
                 <th scope="row">{format.dateTime(start, "calendarMonth", BUCKET_LABELS[bucket])}</th>
                 <td>{formatValue(value)}</td>
+                {previous && <td>{formatValue(previous.points[index]?.value ?? 0)}</td>}
               </tr>
             ))}
           </tbody>

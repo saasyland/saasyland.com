@@ -1,6 +1,6 @@
 ---
 title: "Customer app"
-description: "The signed-in /app area: overview, licence page, billing page and sidebar."
+description: "The signed-in /app area: overview, licence page, billing page, sidebar, command palette and phone navigation."
 metaTitle: "Customer app: overview, licence and billing"
 ---
 
@@ -18,9 +18,24 @@ export const Route = createFileRoute("/app")({
 })
 ```
 
-`AppLayout` renders `AppSidebar` and `AppHeader` from `src/presentation/components/custom/app` inside the shadcn `SidebarProvider`. The page area is the frame the admin console shares: `WORKSPACE_SCROLLER_CLASS` and `WORKSPACE_CONTENT_CLASS` in `src/data/workspace.ts` give both layouts and their skeletons the same scroller, gutters and left-aligned content width, and every page opens with `PageHeader` (`custom/page-header.tsx`): the title, a description and the page's actions, closed by a rule. Sections are shadcn `Card`s on a three-column grid from the `lg` breakpoint, each naming its own span, and an empty section shows the shadcn `Empty` with an icon, a sentence and an action. The sidebar builds its links from `APP_NAVIGATION` in `src/data/navigation.ts` (Overview, Courses, Licence, Billing and Settings, labelled from `navigation.auth.json`, `navigation.license.json`, `navigation.billing.json` and `navigation.courses.json`) and its resources from `APP_RESOURCE_NAVIGATION` (Documentation, labelled from `navigation.content.json`), followed by the support address, reads the user from the route context (`getRouteApi("/app")`) and ends with `SignOutButton`. The header shows the current page and a link back to the website. Admins and editors, the roles with `admin: ["access"]`, land on `/admin` after sign-in, everyone else on `/app`. The wordmark at the top of the sidebar links to the home page.
+`AppLayout` renders `AppSidebar`, `AppHeader` and `AppBottomNavigation` from `src/presentation/components/custom/app` inside the shadcn `SidebarProvider`. The page area is the frame the admin console shares: `WORKSPACE_SCROLLER_CLASS` and `WORKSPACE_CONTENT_CLASS` in `src/data/workspace.ts` give both layouts and their skeletons the same scroller, gutters and left-aligned content width, and every page opens with `PageHeader` (`custom/page-header.tsx`): the title, a description and the page's actions, closed by a rule. Sections are shadcn `Card`s on a three-column grid from the `lg` breakpoint, each naming its own span, and an empty section shows the shadcn `Empty` with an icon, a sentence and an action. The sidebar builds its links from `APP_NAVIGATION` in `src/data/navigation.ts` (Overview, Courses, Licence, Billing and Settings, labelled from `navigation.auth.json`, `navigation.license.json`, `navigation.billing.json` and `navigation.courses.json`) and its resources from `APP_RESOURCE_NAVIGATION` (Documentation, labelled from `navigation.content.json`), followed by the support address and **Keyboard shortcuts**, which opens the shortcuts dialog ([Admin dashboard](/docs/features/admin-dashboard#keyboard-shortcuts)), reads the user from the route context (`getRouteApi("/app")`) and ends with `SignOutButton`. The header shows the current page, a link back to the website from the `sm` breakpoint, the search button of `AppCommandPalette` and `KeyboardShortcutsListener`, which opens the same dialog on `?`. Admins and editors, the roles with `admin: ["access"]`, land on `/admin` after sign-in, everyone else on `/app`. The wordmark at the top of the sidebar links to the home page.
 
 `AppSidebar` draws the courses feature's badge in a `SidebarMenuBadge` next to the **Courses** entry: `CourseProgressBadge` (`custom/courses/course-progress-badge.tsx`), the lessons the customer has finished out of every published lesson, from `completedLessonsQuery` (`src/modules/lesson-progress/use-cases/get-completed-lessons.ts`). A site built without the courses feature has neither the entry nor the badge.
+
+### Command palette
+
+⌘K or Ctrl+K, or the search button in the header, opens `AppCommandPalette` (`custom/app/app-command-palette.tsx`), which shares its frame with the console's palette, `CommandPalette` in `custom/command-palette.tsx` ([Admin dashboard](/docs/features/admin-dashboard#command-palette)). React Aria's `Autocomplete` filters every group as the customer types and drops a group with no match, and its groups are, in order:
+
+- **Pages**: every entry of `APP_NAVIGATION`.
+- **Courses**: `CourseCommands` (`custom/courses/course-commands.tsx`), the courses feature's part, reads `currentCoursesQuery` and lists the courses the account can open, led by **Resume** with the next lesson of the course opened last, when it has one left.
+- **Settings**: a row for each section of `SETTINGS_TABS` in `src/data/auth.ts`, each opening `/app/settings` at that section.
+- **Quick actions**: `LicenseKeyCommand` (`custom/app/license-key-command.tsx`), the licence feature's part, which copies the licence key once `currentLicenseKeyQuery` has an issued key and confirms the copy, or says when the browser refused it; and the entries of `APP_COMMAND_ACTIONS` in `src/data/navigation.ts`, **Open the documentation**.
+
+A site built without the courses or the licence feature has no such group or row, because each is one element that names its own component.
+
+### Phone navigation
+
+Under the `md` breakpoint, `AppBottomNavigation` (`custom/app/bottom-navigation.tsx`) keeps the main pages in a bar under the page: every entry of `APP_NAVIGATION` but **Settings**, `APP_PHONE_NAVIGATION` in `app/app-pending.tsx`, which the workspace's skeleton draws as well. Each entry is a router link with its icon and label, marked `aria-current="page"` on the page on screen, so the bar works before the page's scripts have run. The bar is the last child of the workspace's column, under the scroller (`data-page-scroller`), not laid over it, so it never covers the page and nothing moves when it appears; it pads itself by `env(safe-area-inset-bottom)` and is `display: none` from the `md` breakpoint, where the sidebar takes over. Settings, the resources, the language and signing out stay in the sidebar, which the header's button opens as a sheet.
 
 ## Pages
 

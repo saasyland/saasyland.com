@@ -1,54 +1,71 @@
-import { type JSX, useState, useTransition } from "react"
+import type { JSX } from "react"
 
 import { useSuspenseQuery } from "@tanstack/react-query"
+import { UserPlus } from "lucide-react"
 import { useFormatter, useTranslations } from "use-intl/react"
 
-import { DEFAULT_TIME_RANGE, TIME_RANGES, type TimeRange } from "~/src/modules/_core/utils/time-series"
+import { PERIOD_DAYS, type Period } from "~/src/modules/_core/utils/time-series"
 import { userSignupsQuery } from "~/src/modules/user/use-cases/get-user-signups"
 
-import { cn } from "~/src/lib/cn"
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "~/src/presentation/components/shadcn/empty"
 
-import { Card } from "~/src/presentation/components/shadcn/card"
+import { TimeSeriesChart } from "~/src/presentation/components/custom/admin/dashboard/time-series-chart"
+import { ViewAllLink } from "~/src/presentation/components/custom/admin/dashboard/view-all-link"
 
-import { EmptyPanel } from "~/src/presentation/components/custom/admin/dashboard/empty-panel"
-import { RangePicker, TimeSeriesChart } from "~/src/presentation/components/custom/admin/dashboard/time-series-chart"
+import { ROUTES } from "~/src/routes"
 
-export const SignupsChart = (): JSX.Element => {
-  const [range, setRange] = useState<TimeRange>(DEFAULT_TIME_RANGE)
+const NoSignups = (): JSX.Element => {
+  const t = useTranslations("dashboard.auth.signups.empty")
 
+  return (
+    <Empty className="border">
+      <EmptyHeader>
+        <EmptyMedia variant="icon">
+          <UserPlus />
+        </EmptyMedia>
+        <EmptyTitle>{t("title")}</EmptyTitle>
+        <EmptyDescription>{t("description")}</EmptyDescription>
+      </EmptyHeader>
+    </Empty>
+  )
+}
+
+export const SignupsChart = ({ period }: { readonly period: Period }): JSX.Element => {
   const t = useTranslations("dashboard.auth.signups")
+  const tChart = useTranslations("pages.admin.dashboard.chart")
   const format = useFormatter()
-  const [isPending, startTransition] = useTransition()
-  const { bucket, points, total } = useSuspenseQuery(userSignupsQuery({ range })).data
+
+  const { bucket, points, previous, total } = useSuspenseQuery(userSignupsQuery({ period })).data
   const count = (value: number): string => format.number(value)
 
   return (
-    <Card className="flex flex-col gap-5 p-5">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="max-w-2xl">
-          <h2 className="text-title text-foreground">{t("title")}</h2>
-          <p className="mt-1 text-body-sm text-muted-foreground">{t("description")}</p>
-        </div>
-        <RangePicker
-          onChange={(next) => {
-            startTransition(() => {
-              setRange(next)
-            })
-          }}
-          range={range}
-          ranges={TIME_RANGES}
-        />
-      </div>
-
-      <div aria-busy={isPending} className={cn("transition-[filter] duration-200 ease-exp", { grayscale: isPending })}>
-        {total === 0 && <EmptyPanel>{t("empty")}</EmptyPanel>}
-        {total > 0 && (
-          <div className="flex flex-col gap-5">
+    <Card>
+      <CardHeader>
+        <CardTitle>
+          <h2>{t("title")}</h2>
+        </CardTitle>
+        <CardDescription>{t("description")}</CardDescription>
+        <CardAction>
+          <ViewAllLink section={t("title")} to={ROUTES.ADMIN.USERS.ALL} />
+        </CardAction>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-5">
+        {total + previous.total === 0 && <NoSignups />}
+        {total + previous.total > 0 && (
+          <>
             <p className="text-headline-support text-foreground tabular-nums">{t("total", { count: total })}</p>
-            <TimeSeriesChart bucket={bucket} formatTick={count} formatValue={count} label={t("series")} points={points} />
-          </div>
+            <TimeSeriesChart
+              bucket={bucket}
+              formatTick={count}
+              formatValue={count}
+              label={t("series")}
+              points={points}
+              previous={{ label: tChart("previous", { days: PERIOD_DAYS[period] }), points: previous.points }}
+            />
+          </>
         )}
-      </div>
+      </CardContent>
     </Card>
   )
 }

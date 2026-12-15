@@ -4,12 +4,6 @@
     "description": "Lizenzbestellungen, die Polar als bezahlt meldet und die hier keine Lizenz haben, meist weil der Kunde zu keinem Konto passt. Ordne eine Bestellung über ihr Menü dem Konto zu, das sie bezahlt hat.",
     "empty": "Jede bezahlte Lizenzbestellung hat ihre Lizenz",
     "openInPolar": "Bestellung {order} in Polar öffnen",
-    "columns": {
-      "order": "Bestellung",
-      "date": "Datum",
-      "customer": "Polar-Kunde",
-      "amount": "Betrag"
-    },
     "assign": {
       "menu": "Aktionen für Bestellung {order}",
       "open": "Einem Konto zuordnen",
@@ -34,8 +28,7 @@
   "licenses": {
     "title": "Lizenzen nach Paket",
     "description": "Jede Lizenz in der Datenbank, gezählt nach Paket und Status. Eine aktive Lizenz funktioniert in der CLI, eine erstattete oder widerrufene nicht mehr.",
-    "columns": {
-      "tier": "Paket",
+    "status": {
       "active": "Aktiv",
       "revoked": "Widerrufen",
       "refunded": "Erstattet"

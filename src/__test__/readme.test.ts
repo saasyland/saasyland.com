@@ -11,7 +11,7 @@ import * as zod from "zod"
 import { DEFAULT_ROLE_CODE, ROLE_VALUES } from "~/src/integrations/better-auth/auth.roles"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { TIME_RANGES } from "~/src/modules/_core/utils/time-series"
+import { PERIODS } from "~/src/modules/_core/utils/time-series"
 import { COURSE_COVER_PATH_PREFIX, COURSE_COVER_SIZE, COURSE_COVER_WIDTHS } from "~/src/modules/course/course.cover"
 import { LICENSE_TIERS } from "~/src/modules/license/license.constants"
 import { RECIPIENT_EMAILS_PER_HOUR } from "~/src/modules/rate-limit/rate-limit.constants"
@@ -216,7 +216,7 @@ const CLAIMS: readonly Claim[] = [
     pattern: /over the last (?<ranges>\d+ \w+, \d+ \w+ or \d+ \w+) in UTC/gu,
     value: ({ ranges }) =>
       ranges ===
-      TIME_RANGES.map((range) => `${range.slice(0, -1)} ${RANGE_UNITS[range.slice(-1)] ?? ""}`)
+      PERIODS.map((range) => `${range.slice(0, -1)} ${RANGE_UNITS[range.slice(-1)] ?? ""}`)
         .join(", ")
         .replace(/, (?<last>[^,]+)$/u, " or $<last>"),
   },

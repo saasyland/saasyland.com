@@ -1,12 +1,19 @@
-import { act, screen, within } from "@testing-library/react"
+import { screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeAll, beforeEach, describe, expect, it } from "vite-plus/test"
 
 import { reportElementSize } from "~/src/platform/testing/lib/resize-observer"
-import { rangeLabel } from "~/src/platform/testing/lib/time-range-labels"
 
 import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
-import { TIME_BUCKET, TIME_RANGE, type TimeBucket, type TimeRange, pointsOf, timeSeries } from "~/src/modules/_core/utils/time-series"
+import {
+  type Period,
+  TIME_BUCKET,
+  TIME_RANGE,
+  type TimeBucket,
+  pointsOf,
+  previousTimeSeries,
+  timeSeries,
+} from "~/src/modules/_core/utils/time-series"
 import type { Order } from "~/src/modules/order/order.types"
 import { revenueQuery } from "~/src/modules/order/use-cases/get-revenue"
 
@@ -27,28 +34,35 @@ beforeEach(() => {
 
 const labels = dashboardMessages.revenue
 
-const lastDay = (range: TimeRange, value: number): Order["currencyRevenue"]["points"] => {
-  const series = timeSeries(range, fixtureDate)
+const lastDay = (period: Period, value: number): Order["currencyRevenue"]["points"] => {
+  const series = timeSeries(period, fixtureDate)
 
   return pointsOf(series, new Map([[series.starts.at(-1)?.toISOString().slice(0, 10) ?? "", value]]))
 }
 
-const currencyRevenue = (range: TimeRange, overrides: Partial<Order["currencyRevenue"]> = {}): Order["currencyRevenue"] => ({
+const firstDayBefore = (period: Period, value: number): Order["currencyRevenue"]["points"] => {
+  const series = previousTimeSeries(period, fixtureDate)
+
+  return pointsOf(series, new Map([[series.starts.at(0)?.toISOString().slice(0, 10) ?? "", value]]))
+}
+
+const currencyRevenue = (period: Period, overrides: Partial<Order["currencyRevenue"]> = {}): Order["currencyRevenue"] => ({
   currency: DEFAULT_CURRENCY_CODE,
   gross: 397,
   net: 249,
   orders: 3,
-  points: lastDay(range, 199),
+  points: lastDay(period, 199),
+  previous: { net: 99, orders: 1, points: firstDayBefore(period, 99) },
   refunded: 148,
   ...overrides,
 })
 
 const revenue = (bucket: TimeBucket, currencies: Order["currencyRevenue"][]): Order["revenue"] => ({ bucket, currencies })
 
-const renderChart = (data: Order["revenue"]) => {
+const renderChart = (data: Order["revenue"], period: Period = TIME_RANGE.LAST_30_DAYS) => {
   const queryClient = adminQueryClient()
-  queryClient.setQueryData(revenueQuery().queryKey, data)
-  return renderAdmin(<RevenueChart />, { queryClient })
+  queryClient.setQueryData(revenueQuery({ period }).queryKey, data)
+  return renderAdmin(<RevenueChart period={period} />, { queryClient })
 }
 
 const valueTicks = (container: HTMLElement) =>
@@ -58,16 +72,18 @@ const figure = (name: string): string | null | undefined =>
   screen.getByText(name, { selector: "dt" }).parentElement?.querySelector("dd")?.textContent
 
 describe("revenue panel", () => {
-  it("says so when no order was paid in the period, and draws no chart", () => {
+  it("says so when no order was paid in the period or the one before, and draws no chart", () => {
     renderChart(revenue(TIME_BUCKET.DAY, []))
 
     expect(screen.getByRole("heading", { level: 2, name: labels.title })).toBeVisible()
-    expect(screen.getByText(labels.empty)).toBeVisible()
+    expect(screen.getByText(labels.empty.title)).toBeVisible()
+    expect(screen.getByText(labels.empty.description)).toBeVisible()
     expect(screen.queryByRole("tablist")).toBeNull()
     expect(screen.queryByRole("table")).toBeNull()
+    expect(screen.getByRole("link", { name: `View all: ${labels.title}` })).toHaveAttribute("href", "/admin/orders")
   })
 
-  it("shows each currency's revenue after refunds, its orders and its refunds, and lists every day of the chart", async () => {
+  it("shows each currency's revenue after refunds, its orders and its refunds, and lists every day beside the day of the period before", async () => {
     renderChart(
       revenue(TIME_BUCKET.DAY, [
         currencyRevenue(TIME_RANGE.LAST_30_DAYS),
@@ -80,10 +96,17 @@ describe("revenue panel", () => {
     expect(figure(labels.net)).toBe("$249.00")
     expect(figure(labels.orders)).toBe("3")
     expect(figure(labels.refunded)).toBe("$148.00")
-    const days = within(screen.getByRole("table", { name: labels.series })).getAllByRole("row")
+    const table = screen.getByRole("table", { name: labels.series })
+    expect(
+      within(table)
+        .getAllByRole("columnheader")
+        .map((header) => header.textContent),
+    ).toStrictEqual([labels.series, "Previous 30\u00A0days"])
+    const days = within(table).getAllByRole("row").slice(1)
     expect(days).toHaveLength(30)
-    expect(days.at(-1)).toHaveTextContent("Jan 1, 2025$199.00")
-    expect(days.at(0)).toHaveTextContent("Dec 3, 2024$0.00")
+    expect(days.at(-1)).toHaveTextContent("Jan 1, 2025$199.00$0.00")
+    expect(days.at(0)).toHaveTextContent("Dec 3, 2024$0.00$99.00")
+    expect(screen.getAllByText("Previous 30 days", { ignore: "th" })).not.toHaveLength(0)
 
     await userEvent.click(screen.getByRole("tab", { name: "EUR" }))
 
@@ -98,32 +121,13 @@ describe("revenue panel", () => {
     expect(valueTicks(container)).toStrictEqual(["$0", "$400", "$800", "$1.2K", "$1.6K"])
   })
 
-  it("names the months of a 12-month chart", () => {
-    renderChart(revenue(TIME_BUCKET.MONTH, [currencyRevenue(TIME_RANGE.LAST_12_MONTHS)]))
+  it("draws a day for each of the last 90 days and names the 90 before them", () => {
+    renderChart(revenue(TIME_BUCKET.DAY, [currencyRevenue(TIME_RANGE.LAST_90_DAYS)]), TIME_RANGE.LAST_90_DAYS)
 
-    const months = within(screen.getByRole("table", { name: labels.series })).getAllByRole("row")
-    expect(months).toHaveLength(12)
-    expect(months.at(0)).toHaveTextContent("February 2024")
-    expect(months.at(-1)).toHaveTextContent("January 2025")
-  })
-
-  it("keeps the current period on screen while the next one loads, then shows it", async () => {
-    const { queryClient } = renderChart(revenue(TIME_BUCKET.DAY, [currencyRevenue(TIME_RANGE.LAST_30_DAYS)]))
-    const pending = Promise.withResolvers<Order["revenue"]>()
-    void queryClient.query({ queryFn: () => pending.promise, queryKey: revenueQuery({ range: TIME_RANGE.LAST_7_DAYS }).queryKey })
-
-    await userEvent.click(screen.getByRole("radio", { name: rangeLabel(TIME_RANGE.LAST_7_DAYS) }))
-
-    expect(figure(labels.net)).toBe("$249.00")
-    expect(screen.getByText(labels.net, { selector: "dt" }).closest("[aria-busy]")).toHaveAttribute("aria-busy", "true")
-
-    await act(async () => {
-      pending.resolve(revenue(TIME_BUCKET.DAY, []))
-      await pending.promise
-    })
-
-    expect(await screen.findByText(labels.empty)).toBeVisible()
-    expect(screen.getByRole("radio", { name: rangeLabel(TIME_RANGE.LAST_7_DAYS) })).toBeChecked()
-    expect(screen.getByText(labels.empty).closest("[aria-busy]")).toHaveAttribute("aria-busy", "false")
+    const days = within(screen.getByRole("table", { name: labels.series }))
+      .getAllByRole("row")
+      .slice(1)
+    expect(days).toHaveLength(90)
+    expect(screen.getByRole("columnheader", { name: /^Previous 90\sdays$/u })).toBeInTheDocument()
   })
 })

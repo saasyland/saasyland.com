@@ -1,0 +1,8 @@
+{
+  "title": "Atajos de teclado",
+  "description": "Pulsa ? en cualquier lugar fuera de un campo de texto para abrir esta lista.",
+  "scopes": {
+    "workspace": "En cualquier lugar de la consola y del área de clientes",
+    "palette": "En la paleta de comandos"
+  }
+}

@@ -8,4 +8,5 @@ export const LESSON_PROGRESS_QUERY_KEYS = {
   ALL: ["lessonProgress"],
   COMPLETED_LESSONS: ["lessonProgress", "getCompletedLessons"],
   COURSE_PROGRESS: ["lessonProgress", "getCourseProgress"],
+  NEW_LEARNERS: ["lessonProgress", "getNewLearners"],
 } as const

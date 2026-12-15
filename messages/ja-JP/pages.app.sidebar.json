@@ -3,7 +3,8 @@
     "label": "アプリのナビゲーション",
     "resources": "リソース",
     "support": "サポートに問い合わせる",
-    "adminConsole": "管理画面"
+    "adminConsole": "管理画面",
+    "sections": "主なセクション"
   },
   "account": {
     "label": "アカウント"

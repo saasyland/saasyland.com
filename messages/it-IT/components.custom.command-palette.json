@@ -1,0 +1,22 @@
+{
+  "admin": {
+    "title": "Cerca nella console",
+    "placeholder": "Cerca pagine e record",
+    "emptyHint": "Prova con un nome, un indirizzo email, un ID ordine o il titolo di un corso."
+  },
+  "app": {
+    "title": "Cerca nell’area clienti",
+    "placeholder": "Cerca pagine, corsi e impostazioni",
+    "emptyHint": "Prova con una pagina, un corso o una sezione delle impostazioni."
+  },
+  "description": "Digita per cercare. Usa le frecce per scorrere i risultati, Invio per aprirne uno ed Esc per chiudere.",
+  "groups": {
+    "recent": "Recenti",
+    "actions": "Azioni rapide",
+    "pages": "Pagine",
+    "settings": "Impostazioni"
+  },
+  "searching": "Ricerca in corso…",
+  "empty": "Nessun risultato per «{query}».",
+  "results": "{count, plural, =0 {Nessun risultato} one {# risultato} other {# risultati}}"
+}

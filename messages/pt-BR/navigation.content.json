@@ -10,5 +10,8 @@
   },
   "appResources": {
     "docs": "Documentação"
+  },
+  "command": {
+    "docs": "Abrir a documentação"
   }
 }

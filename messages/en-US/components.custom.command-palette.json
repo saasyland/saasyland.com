@@ -1,0 +1,22 @@
+{
+  "admin": {
+    "title": "Search the console",
+    "placeholder": "Search pages and records",
+    "emptyHint": "Try a name, an email address, an order ID or a course title."
+  },
+  "app": {
+    "title": "Search the workspace",
+    "placeholder": "Search pages, courses and settings",
+    "emptyHint": "Try a page, a course or a settings section."
+  },
+  "description": "Type to search. Use the arrow keys to move through the results, Enter to open one and Escape to close.",
+  "groups": {
+    "recent": "Recent",
+    "actions": "Quick actions",
+    "pages": "Pages",
+    "settings": "Settings"
+  },
+  "searching": "Searching…",
+  "empty": "Nothing matches “{query}”.",
+  "results": "{count, plural, =0 {No results} one {# result} other {# results}}"
+}

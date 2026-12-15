@@ -3,30 +3,34 @@
     "title": "Vue d’ensemble",
     "description": "Ventes, inscriptions, apprentissage et derniers comptes, lus dans votre propre base de données."
   },
+  "change": {
+    "previous": "par rapport {days, plural, one {au jour précédent} other {aux # jours précédents}}",
+    "flat": "Aucune variation par rapport {days, plural, one {au jour précédent} other {aux # jours précédents}}",
+    "none": "Rien sur {days, plural, one {le jour précédent} other {les # jours précédents}}"
+  },
+  "chart": {
+    "previous": "{days, plural, one {Jour précédent} other {# jours précédents}}"
+  },
+  "viewAll": {
+    "text": "Tout afficher",
+    "label": "Tout afficher : {section}"
+  },
+  "activity": {
+    "title": "Activité récente",
+    "description": "Les dernières modifications apportées par l’équipe aux comptes, aux commandes, aux licences et à la newsletter.",
+    "by": "par {actor}"
+  },
   "users": {
     "title": "Derniers utilisateurs",
     "description": "Les comptes créés le plus récemment. Ouvrez-en un pour le gérer.",
-    "search": "Filtrer les utilisateurs…",
-    "table": {
-      "columns": {
-        "user": "Utilisateur",
-        "role": "Rôle",
-        "status": "Statut",
-        "joined": "Inscription"
-      },
-      "status": {
-        "active": "Actif",
-        "banned": "Bloqué",
-        "pending": "En attente"
-      },
-      "pagination": {
-        "viewAll": "Afficher tous les utilisateurs"
-      },
-      "role": {
-        "admin": "Admin",
-        "editor": "Éditeur",
-        "customer": "Client"
-      }
+    "empty": {
+      "title": "Aucun compte pour l’instant",
+      "description": "Les comptes apparaissent ici à mesure que des personnes s’inscrivent ou que vous les ajoutez dans la gestion des utilisateurs."
+    },
+    "status": {
+      "active": "Actif",
+      "banned": "Bloqué",
+      "pending": "En attente"
     }
   },
   "unavailable": {

@@ -3,9 +3,12 @@
   "pendingVerification": "Verificação de e-mail pendente",
   "signups": {
     "title": "Novos usuários",
-    "description": "Contas criadas no período, contadas pelo dia ou mês UTC em que se cadastraram.",
+    "description": "Contas criadas no período, contadas pelo dia UTC em que se cadastraram, com o período anterior desenhado como uma linha tracejada.",
     "total": "{count, plural, one {# novo usuário} other {# novos usuários}}",
-    "empty": "Nenhuma conta foi criada neste período.",
+    "empty": {
+      "title": "Nenhuma conta foi criada neste período nem no anterior",
+      "description": "As novas contas aparecem aqui conforme as pessoas se cadastram."
+    },
     "series": "Novos usuários"
   }
 }

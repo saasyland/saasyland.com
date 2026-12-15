@@ -1,6 +1,6 @@
 ---
 title: "顧客アプリ"
-description: "ログイン済みユーザー向けの /app 領域です。概要、ライセンスページ、お支払いページ、サイドバーを扱います。"
+description: "ログイン済みユーザー向けの /app 領域です。概要、ライセンスページ、お支払いページ、サイドバー、コマンドパレット、スマートフォンのナビゲーションを扱います。"
 metaTitle: "顧客アプリ：概要、ライセンス、支払い"
 ---
 
@@ -18,9 +18,24 @@ export const Route = createFileRoute("/app")({
 })
 ```
 
-`AppLayout` は shadcn の `SidebarProvider` の中に、`src/presentation/components/custom/app` の `AppSidebar` と `AppHeader` を表示します。ページ領域は管理コンソールと同じ枠です。`src/data/workspace.ts` の `WORKSPACE_SCROLLER_CLASS` と `WORKSPACE_CONTENT_CLASS` が両方のレイアウトとそのスケルトンに同じスクロール領域、余白、左寄せのコンテンツ幅を与え、どのページも `PageHeader`（`custom/page-header.tsx`）で始まります。`PageHeader` はタイトル、説明、ページのアクションを表示し、罫線で区切ります。セクションは `lg` ブレークポイント以上で 3 列のグリッドに並ぶ shadcn の `Card` で、それぞれが占める列数を自分で指定します。空のセクションには、アイコン、1 文の説明、アクションを添えた shadcn の `Empty` を表示します。サイドバーは `src/data/navigation.ts` の `APP_NAVIGATION`（概要、コース、ライセンス、お支払い、設定。ラベルは `navigation.auth.json`、`navigation.license.json`、`navigation.billing.json`、`navigation.courses.json` から）からリンクを、`APP_RESOURCE_NAVIGATION`（ドキュメント。ラベルは `navigation.content.json` から）からリソースを組み立て、その後にサポートのアドレスを置きます。ユーザーはルートコンテキスト（`getRouteApi("/app")`）から読み取り、最後に `SignOutButton` を表示します。ヘッダーは現在のページとサイトへ戻るリンクを表示します。ログイン後、`admin: ["access"]` を持つロールである管理者と編集者は `/admin` に、それ以外のユーザーは `/app` に移動します。サイドバー上部のワードマークはホームページにリンクします。
+`AppLayout` は shadcn の `SidebarProvider` の中に、`src/presentation/components/custom/app` の `AppSidebar`、`AppHeader`、`AppBottomNavigation` を表示します。ページ領域は管理コンソールと同じ枠です。`src/data/workspace.ts` の `WORKSPACE_SCROLLER_CLASS` と `WORKSPACE_CONTENT_CLASS` が両方のレイアウトとそのスケルトンに同じスクロール領域、余白、左寄せのコンテンツ幅を与え、どのページも `PageHeader`（`custom/page-header.tsx`）で始まります。`PageHeader` はタイトル、説明、ページのアクションを表示し、罫線で区切ります。セクションは `lg` ブレークポイント以上で 3 列のグリッドに並ぶ shadcn の `Card` で、それぞれが占める列数を自分で指定します。空のセクションには、アイコン、1 文の説明、アクションを添えた shadcn の `Empty` を表示します。サイドバーは `src/data/navigation.ts` の `APP_NAVIGATION`（概要、コース、ライセンス、お支払い、設定。ラベルは `navigation.auth.json`、`navigation.license.json`、`navigation.billing.json`、`navigation.courses.json` から）からリンクを、`APP_RESOURCE_NAVIGATION`（ドキュメント。ラベルは `navigation.content.json` から）からリソースを組み立て、その後にサポートのアドレスと、ショートカットのダイアログを開く **キーボードショートカット**（[管理ダッシュボード](/docs/features/admin-dashboard#keyboard-shortcuts)）を置きます。ユーザーはルートコンテキスト（`getRouteApi("/app")`）から読み取り、最後に `SignOutButton` を表示します。ヘッダーは、現在のページ、`sm` ブレークポイント以上ではサイトへ戻るリンク、`AppCommandPalette` の検索ボタン、そして `?` で同じダイアログを開く `KeyboardShortcutsListener` を表示します。ログイン後、`admin: ["access"]` を持つロールである管理者と編集者は `/admin` に、それ以外のユーザーは `/app` に移動します。サイドバー上部のワードマークはホームページにリンクします。
 
 `AppSidebar` は、**コース** 項目の横の `SidebarMenuBadge` にコース機能のバッジを描きます。バッジは `CourseProgressBadge`（`custom/courses/course-progress-badge.tsx`）で、公開済みのすべてのレッスンのうち顧客が完了したレッスンの数を `completedLessonsQuery`（`src/modules/lesson-progress/use-cases/get-completed-lessons.ts`）から示します。コース機能を外して構築したサイトには、この項目もバッジもありません。
+
+### コマンドパレット [#command-palette]
+
+⌘K または Ctrl+K、あるいはヘッダーの検索ボタンで `AppCommandPalette`（`custom/app/app-command-palette.tsx`）が開きます。このパレットは、管理画面のパレットと同じ枠である `custom/command-palette.tsx` の `CommandPalette` を使います（[管理ダッシュボード](/docs/features/admin-dashboard#command-palette)）。React Aria の `Autocomplete` が顧客の入力に合わせてすべてのグループを絞り込み、一致のないグループを外します。グループは次の順に並びます。
+
+- **ページ**: `APP_NAVIGATION` のすべての項目。
+- **コース**: コース機能の部品である `CourseCommands`（`custom/courses/course-commands.tsx`）が `currentCoursesQuery` を読み取り、アカウントが開けるコースを一覧表示します。最後に開いたコースに次のレッスンが残っていれば、先頭にそのレッスンを示す **再開** が並びます。
+- **設定**: `src/data/auth.ts` の `SETTINGS_TABS` の各セクションに 1 行ずつで、それぞれ `/app/settings` をそのセクションで開きます。
+- **クイックアクション**: ライセンス機能の部品である `LicenseKeyCommand`（`custom/app/license-key-command.tsx`）は、`currentLicenseKeyQuery` に発行済みのキーがあればライセンスキーをコピーしてそれを知らせ、ブラウザがコピーを拒否した場合はその旨を伝えます。続いて `src/data/navigation.ts` の `APP_COMMAND_ACTIONS` の項目である **ドキュメントを開く** が並びます。
+
+コース機能やライセンス機能を外して構築したサイトには、そのグループや行はありません。どちらも自分のコンポーネントを指す 1 つの要素だからです。
+
+### スマートフォンのナビゲーション [#phone-navigation]
+
+`md` ブレークポイント未満では、`AppBottomNavigation`（`custom/app/bottom-navigation.tsx`）が主要なページをページの下のバーに並べます。並ぶのは **設定** を除く `APP_NAVIGATION` のすべての項目で、ワークスペースのスケルトンも描画する `app/app-pending.tsx` の `APP_PHONE_NAVIGATION` です。各項目はアイコンとラベルを持つルーターのリンクで、表示中のページでは `aria-current="page"` が付くため、バーはページのスクリプトが実行される前から機能します。バーはスクロール領域（`data-page-scroller`）に重ねるのではなく、その下に置かれたワークスペースの列の最後の子要素なので、ページを覆うことはなく、表示されても何も動きません。バーは `env(safe-area-inset-bottom)` の分だけ下端から離れ、サイドバーが代わりを務める `md` ブレークポイント以上では `display: none` になります。設定、リソース、言語、ログアウトはサイドバーに残り、サイドバーはヘッダーのボタンでシートとして開きます。
 
 ## ページ
 

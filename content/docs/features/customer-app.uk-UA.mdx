@@ -1,6 +1,6 @@
 ---
 title: "Кабінет клієнта"
-description: "Розділ /app для користувачів, які ввійшли: огляд, сторінка ліцензії, сторінка платежів і бічна панель."
+description: "Розділ /app для користувачів, які ввійшли: огляд, сторінка ліцензії, сторінка платежів, бічна панель, палітра команд і навігація на телефоні."
 metaTitle: "Кабінет клієнта: огляд, ліцензія та платежі"
 ---
 
@@ -18,9 +18,24 @@ export const Route = createFileRoute("/app")({
 })
 ```
 
-`AppLayout` показує `AppSidebar` і `AppHeader` з `src/presentation/components/custom/app` усередині `SidebarProvider` з shadcn. Область сторінки має ту саму рамку, що й адмінпанель: `WORKSPACE_SCROLLER_CLASS` і `WORKSPACE_CONTENT_CLASS` у `src/data/workspace.ts` дають обом макетам та їхнім скелетонам ту саму область прокручування, ті самі поля й ту саму ширину вмісту, вирівняного ліворуч, а кожна сторінка починається з `PageHeader` (`custom/page-header.tsx`): заголовка, опису й дій сторінки, під якими проходить лінія. Секції — це `Card` з shadcn на сітці з трьох колонок від точки перелому `lg`, і кожна сама задає, скільки колонок займає; порожня секція показує `Empty` з shadcn з іконкою, одним реченням і дією. Бічна панель будує посилання з `APP_NAVIGATION` у `src/data/navigation.ts` (Огляд, Курси, Ліцензія, Платежі й Налаштування, підписи з `navigation.auth.json`, `navigation.license.json`, `navigation.billing.json` і `navigation.courses.json`) і ресурси з `APP_RESOURCE_NAVIGATION` (Документація, підпис із `navigation.content.json`), після яких іде адреса підтримки, читає користувача з контексту маршруту (`getRouteApi("/app")`) і закінчується кнопкою `SignOutButton`. Шапка показує поточну сторінку та посилання назад на сайт. Після входу адміністратори й редактори, ролі з `admin: ["access"]`, потрапляють на `/admin`, а решта — на `/app`. Логотип угорі бічної панелі веде на головну сторінку.
+`AppLayout` показує `AppSidebar`, `AppHeader` і `AppBottomNavigation` з `src/presentation/components/custom/app` усередині `SidebarProvider` з shadcn. Область сторінки має ту саму рамку, що й адмінпанель: `WORKSPACE_SCROLLER_CLASS` і `WORKSPACE_CONTENT_CLASS` у `src/data/workspace.ts` дають обом макетам та їхнім скелетонам ту саму область прокручування, ті самі поля й ту саму ширину вмісту, вирівняного ліворуч, а кожна сторінка починається з `PageHeader` (`custom/page-header.tsx`): заголовка, опису й дій сторінки, під якими проходить лінія. Секції — це `Card` з shadcn на сітці з трьох колонок від точки перелому `lg`, і кожна сама задає, скільки колонок займає; порожня секція показує `Empty` з shadcn з іконкою, одним реченням і дією. Бічна панель будує посилання з `APP_NAVIGATION` у `src/data/navigation.ts` (Огляд, Курси, Ліцензія, Платежі й Налаштування, підписи з `navigation.auth.json`, `navigation.license.json`, `navigation.billing.json` і `navigation.courses.json`) і ресурси з `APP_RESOURCE_NAVIGATION` (Документація, підпис із `navigation.content.json`), після яких іде адреса підтримки й пункт **Клавіатурні скорочення**, що відкриває діалог скорочень ([Панель керування](/docs/features/admin-dashboard#keyboard-shortcuts)), читає користувача з контексту маршруту (`getRouteApi("/app")`) і закінчується кнопкою `SignOutButton`. Шапка показує поточну сторінку, від точки перелому `sm` посилання назад на сайт, кнопку пошуку `AppCommandPalette` і `KeyboardShortcutsListener`, який відкриває той самий діалог після натискання `?`. Після входу адміністратори й редактори, ролі з `admin: ["access"]`, потрапляють на `/admin`, а решта — на `/app`. Логотип угорі бічної панелі веде на головну сторінку.
 
 `AppSidebar` малює значок можливості курсів у `SidebarMenuBadge` поруч із пунктом **Курси**: `CourseProgressBadge` (`custom/courses/course-progress-badge.tsx`): скільки уроків з усіх опублікованих клієнт завершив, за даними `completedLessonsQuery` (`src/modules/lesson-progress/use-cases/get-completed-lessons.ts`). Сайт, зібраний без можливості курсів, не має ні цього пункту, ні значка.
+
+### Палітра команд [#command-palette]
+
+⌘K або Ctrl+K, або кнопка пошуку в шапці, відкриває `AppCommandPalette` (`custom/app/app-command-palette.tsx`), яка ділить рамку з палітрою адмінпанелі, `CommandPalette` у `custom/command-palette.tsx` ([Панель керування](/docs/features/admin-dashboard#command-palette)). `Autocomplete` з React Aria фільтрує кожну групу, поки клієнт вводить текст, і прибирає групу без збігів, а групи йдуть у такому порядку:
+
+- **Сторінки**: усі пункти `APP_NAVIGATION`.
+- **Курси**: `CourseCommands` (`custom/courses/course-commands.tsx`), частина можливості курсів, читає `currentCoursesQuery` і перелічує курси, які може відкрити обліковий запис, а першим іде **Продовжити курс** з наступним уроком востаннє відкритого курсу, якщо в ньому ще лишився урок.
+- **Налаштування**: рядок для кожного розділу `SETTINGS_TABS` у `src/data/auth.ts`, який відкриває `/app/settings` на цьому розділі.
+- **Швидкі дії**: `LicenseKeyCommand` (`custom/app/license-key-command.tsx`), частина можливості ліцензій, яка копіює ліцензійний ключ, щойно `currentLicenseKeyQuery` має виданий ключ, і підтверджує копіювання або повідомляє, що браузер його не дозволив; а також пункти `APP_COMMAND_ACTIONS` у `src/data/navigation.ts`, **Відкрити документацію**.
+
+Сайт, зібраний без можливості курсів або ліцензій, не має такої групи чи рядка, бо кожен із них — один елемент, що називає власний компонент.
+
+### Навігація на телефоні [#phone-navigation]
+
+Нижче точки перелому `md` `AppBottomNavigation` (`custom/app/bottom-navigation.tsx`) тримає основні сторінки на панелі під сторінкою: усі пункти `APP_NAVIGATION`, крім **Налаштування**, тобто `APP_PHONE_NAVIGATION` у `app/app-pending.tsx`, який малює й скелетон кабінету. Кожен пункт — це посилання роутера з іконкою й підписом, позначене `aria-current="page"` на поточній сторінці, тож панель працює ще до того, як виконаються скрипти сторінки. Панель є останнім дочірнім елементом колонки кабінету, під областю прокручування (`data-page-scroller`), а не поверх неї, тож вона ніколи не закриває сторінку й нічого не зсувається, коли вона з’являється; вона відступає від нижнього краю на `env(safe-area-inset-bottom)` і від точки перелому `md`, де її роль переймає бічна панель, має `display: none`. Налаштування, ресурси, мова й вихід лишаються в бічній панелі, яку кнопка в шапці відкриває як висувну панель.
 
 ## Сторінки
 

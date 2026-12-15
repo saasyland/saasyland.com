@@ -10,10 +10,12 @@ import {
   ADMIN_COMMAND_ACTIONS,
   ADMIN_DASHBOARD_ACTIONS,
   ADMIN_NAVIGATION,
+  APP_COMMAND_ACTIONS,
   APP_NAVIGATION,
   APP_RESOURCE_NAVIGATION,
   FOOTER_NAVIGATION,
   HEADER_NAVIGATION,
+  KEYBOARD_SHORTCUTS,
 } from "~/src/data/navigation"
 import type { SiteEntry } from "~/src/data/navigation.constants"
 
@@ -33,6 +35,7 @@ const MENUS: readonly { readonly entries: readonly SiteEntry[]; readonly menu: s
   { entries: ADMIN_DASHBOARD_ACTIONS, menu: "dashboard" },
   { entries: APP_NAVIGATION, menu: "app" },
   { entries: APP_RESOURCE_NAVIGATION, menu: "app resources" },
+  { entries: APP_COMMAND_ACTIONS, menu: "app command" },
   { entries: HEADER_NAVIGATION, menu: "header" },
   { entries: FOOTER_LINKS, menu: "footer" },
   { entries: USER_TABS, menu: "user tabs" },
@@ -45,6 +48,7 @@ const LABELS = [
   ...[...HEADER_NAVIGATION, ...FOOTER_LINKS].flatMap(({ signedIn }) => (signedIn === undefined ? [] : [signedIn.label])),
   ...ADMIN_ITEMS.flatMap(({ breadcrumbs = {} }) => Object.values(breadcrumbs)),
   ...COMMAND_SEARCHES.map(({ label }) => label),
+  ...KEYBOARD_SHORTCUTS.map(({ label }) => label),
 ]
 
 const ROUTE_PATHS = new Set(Object.keys(createTestRouter(ROUTES.HOME, routeTree).routesByPath))
@@ -71,11 +75,14 @@ describe("the menus", () => {
     expect(ENTRIES.map(({ to }) => to).filter((to) => !ROUTE_PATHS.has(to) && !isDocsPage(to))).toStrictEqual([])
   })
 
-  it.each(I18N.SUPPORTED_LOCALES)("labels every entry, signed-in variant, breadcrumb and command palette search in %s", (locale) => {
-    const messages = getTestMessages(locale)
+  it.each(I18N.SUPPORTED_LOCALES)(
+    "labels every entry, signed-in variant, breadcrumb, command palette search and keyboard shortcut in %s",
+    (locale) => {
+      const messages = getTestMessages(locale)
 
-    for (const label of LABELS) {
-      expect(messages).toHaveProperty(label.split("."), expect.stringMatching(/\S/u))
-    }
-  })
+      for (const label of LABELS) {
+        expect(messages).toHaveProperty(label.split("."), expect.stringMatching(/\S/u))
+      }
+    },
+  )
 })

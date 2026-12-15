@@ -118,7 +118,7 @@ test("admin finds a paid licence order without a licence on the dashboard, linke
   await appPage.waitForAppReady()
 
   const heading = page.getByRole("heading", { level: 2, name: "Paid orders without a licence", exact: true })
-  const panel = page.locator("section").filter({ has: heading })
+  const panel = page.locator("[data-slot=card]").filter({ has: heading })
   const orderLink = page.getByRole("link", { name: `Open order ${TEST_UNLICENSED_ORDER.id} in Polar`, exact: true })
   const link = panel.locator(orderLink)
   await expect(link).toHaveAttribute(
@@ -126,7 +126,7 @@ test("admin finds a paid licence order without a licence on the dashboard, linke
     `https://${POLAR_DASHBOARD_HOSTS[TEST_POLAR.POLAR_SERVER]}/dashboard/${POLAR_ORGANIZATION_SLUG}/sales/${TEST_UNLICENSED_ORDER.id}`,
   )
   await expect(link).toHaveAttribute("target", "_blank")
-  const row = panel.getByRole("row").filter({ has: orderLink })
+  const row = panel.getByRole("listitem").filter({ has: orderLink })
   await expect(row).toContainText(TEST_UNLICENSED_ORDER.customerId)
   await expect(row).toContainText(
     new Intl.NumberFormat(I18N.DEFAULT_LOCALE, { currency: DEFAULT_CURRENCY_CODE, style: "currency" }).format(

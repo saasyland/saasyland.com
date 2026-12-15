@@ -4,12 +4,6 @@
     "description": "Zamówienia licencji, które Polar oznaczył jako opłacone, a które nie mają tu licencji – zwykle dlatego, że klient nie pasuje do żadnego konta. Przypisz zamówienie do konta, które za nie zapłaciło, z menu zamówienia.",
     "empty": "Każde opłacone zamówienie licencji ma swoją licencję",
     "openInPolar": "Otwórz zamówienie {order} w Polarze",
-    "columns": {
-      "order": "Zamówienie",
-      "date": "Data",
-      "customer": "Klient w Polarze",
-      "amount": "Kwota"
-    },
     "assign": {
       "menu": "Działania dla zamówienia {order}",
       "open": "Przypisz do konta",
@@ -34,8 +28,7 @@
   "licenses": {
     "title": "Licencje według pakietu",
     "description": "Wszystkie licencje w bazie danych, zliczone według pakietu i statusu. Aktywna licencja działa w CLI, a zwrócona lub unieważniona już nie.",
-    "columns": {
-      "tier": "Pakiet",
+    "status": {
       "active": "Aktywne",
       "revoked": "Unieważnione",
       "refunded": "Zwrócone"

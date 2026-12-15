@@ -25,5 +25,14 @@
   },
   "search": {
     "users": "Benutzer"
+  },
+  "shortcuts": {
+    "palette": "Befehlspalette öffnen",
+    "sidebar": "Seitenleiste ein- oder ausblenden",
+    "help": "Tastenkürzel anzeigen",
+    "dismiss": "Dialog, Menü oder Seitenleiste schließen",
+    "move": "Navigieren",
+    "open": "Öffnen",
+    "close": "Schließen"
   }
 }

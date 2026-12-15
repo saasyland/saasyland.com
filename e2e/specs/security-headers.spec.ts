@@ -14,7 +14,9 @@ import { SERVER_FUNCTION_PATH, builtServerFunction } from "~/e2e/fixtures/server
 import { expect, test } from "~/e2e/fixtures/test"
 
 const CLIENT_ASSETS = `${CLIENT_DIR}/${BUILD_FILES_DIRECTORY}`
-const STAR_COUNT_FUNCTION = "getStarCount"
+const SESSION_FUNCTION = "getCurrentSession"
+const REFUSED = "Forbidden"
+const SERVER_FUNCTION_HEADER = { "x-tsr-serverFn": "true" }
 
 const expectSecurityHeaders = (response: APIResponse, label: string): void => {
   const headers = response.headers()
@@ -78,14 +80,16 @@ test("a server function answers a request from this site and refuses one from an
   request,
 }) => {
   const origin = String(baseURL)
-  const { id, method } = await builtServerFunction(STAR_COUNT_FUNCTION)
-  const call = async (headers: Record<string, string>): Promise<number> =>
-    (await request.fetch(`${SERVER_FUNCTION_PATH}${id}`, { headers: { "CF-Connecting-IP": ownAddress(), ...headers }, method })).status()
+  const { id, method } = await builtServerFunction(SESSION_FUNCTION)
+  const call = async (headers: Record<string, string>) => {
+    const response = await request.fetch(`${SERVER_FUNCTION_PATH}${id}`, { headers: { "CF-Connecting-IP": ownAddress(), ...SERVER_FUNCTION_HEADER, ...headers }, method })
+    return { body: await response.text(), status: response.status() }
+  }
 
-  expect(await call({ Origin: origin, "Sec-Fetch-Site": "same-origin" })).toBe(HTTP_STATUS.OK)
-  expect(await call({ Origin: origin })).toBe(HTTP_STATUS.OK)
-  expect(await call({ Origin: "https://evil.example", "Sec-Fetch-Site": "cross-site" })).toBe(HTTP_STATUS.FORBIDDEN)
-  expect(await call({ "Sec-Fetch-Site": "same-site" })).toBe(HTTP_STATUS.FORBIDDEN)
-  expect(await call({ Origin: "https://evil.example" })).toBe(HTTP_STATUS.FORBIDDEN)
-  expect(await call({})).toBe(HTTP_STATUS.FORBIDDEN)
+  for (const headers of [{ Origin: origin, "Sec-Fetch-Site": "same-origin" }, { Origin: origin }]) {
+    expect(await call(headers), JSON.stringify(headers)).toMatchObject({ status: HTTP_STATUS.OK })
+  }
+  for (const headers of [{ Origin: "https://evil.example", "Sec-Fetch-Site": "cross-site" }, { "Sec-Fetch-Site": "same-site" }, { Origin: "https://evil.example" }, {}]) {
+    expect(await call(headers), JSON.stringify(headers)).toStrictEqual({ body: REFUSED, status: HTTP_STATUS.FORBIDDEN })
+  }
 })

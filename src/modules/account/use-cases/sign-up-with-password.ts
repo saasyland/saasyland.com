@@ -20,19 +20,9 @@ export const signUpWithPassword = createServerFn({ method: "POST" })
       headers: context.requestHeaders,
       method: HTTP_METHOD.POST,
     })
-    const { headers, response } = await auth.api.signUpEmail({
-      asResponse: false,
-      body: data,
-      headers: context.requestHeaders,
-      request,
-      returnHeaders: true,
-    })
-    const { authCookies } = await auth.$context
+    const { user } = await auth.api.signUpEmail({ asResponse: false, body: data, headers: context.requestHeaders, request })
 
-    return {
-      signedIn: headers.getSetCookie().some((cookie) => cookie.startsWith(`${authCookies.sessionToken.name}=`)),
-      user: response.user,
-    }
+    return { user }
   })
 
 export const signUpWithPasswordMutation = mutationOptions({

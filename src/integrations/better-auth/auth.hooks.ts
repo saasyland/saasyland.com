@@ -1,11 +1,11 @@
 import "@tanstack/react-start/server-only"
 
 import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api"
-import { setSessionCookie } from "better-auth/cookies"
 import * as zod from "zod"
 
-import { lacksStaffTwoFactor } from "~/src/integrations/better-auth/auth.access"
+import { STAFF_PERMISSION, hasPermission, lacksStaffTwoFactor } from "~/src/integrations/better-auth/auth.access"
 import { pageCallbackURL } from "~/src/integrations/better-auth/auth.callbacks"
+import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
 import { emailSchema, imageUrlSchema, nameSchema, strictPasswordSchema } from "~/src/integrations/better-auth/auth.zod"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
@@ -36,7 +36,11 @@ const INPUT_POLICY: Readonly<Record<string, zod.ZodType>> = {
 
 const staffSessionSchema = zod.object({ user: zod.object({ role: zod.string().nullish(), twoFactorEnabled: zod.boolean().nullish() }) })
 
-const signUpResponseSchema = zod.object({ user: zod.object({ id: zod.string() }) })
+const signUpSchema = zod.object({ email: zod.string(), name: zod.string(), password: zod.string() })
+
+const pendingHolderSchema = zod.object({ emailVerified: zod.literal(false), id: zod.string(), role: zod.string().nullish() })
+
+const TWO_FACTOR_MODEL = "twoFactor"
 
 const passwordChangeResponseSchema = zod.object({ user: zod.object({ email: zod.string(), name: zod.string() }) })
 
@@ -52,25 +56,22 @@ export const enforceInputPolicy = createAuthMiddleware(async ({ body, path }) =>
   }
 })
 
-export const signInNewAccount = createAuthMiddleware(async (ctx) => {
-  if (ctx.path !== ROUTES.API.AUTH.SIGN_UP_EMAIL) {
+export const restartUnconfirmedSignUp = createAuthMiddleware(async (ctx) => {
+  const signUp = signUpSchema.parse(ctx.body)
+  const existing = await ctx.context.internalAdapter.findUserByEmail(signUp.email)
+  const holder = pendingHolderSchema.safeParse(existing?.user)
+
+  if (!holder.success || hasPermission({ permission: STAFF_PERMISSION, role: holder.data.role })) {
     return
   }
 
-  const response = signUpResponseSchema.safeParse(ctx.context.returned)
-
-  if (!response.success) {
-    return
-  }
-
-  const created = await ctx.context.internalAdapter.findUserById(response.data.user.id)
-
-  if (created === null) {
-    return
-  }
-
-  const session = await ctx.context.internalAdapter.createSession(created.id)
-  await setSessionCookie(ctx, { session, user: created })
+  const { id } = holder.data
+  const password = await ctx.context.password.hash(signUp.password)
+  await ctx.context.internalAdapter.deleteUserSessions(id)
+  await ctx.context.internalAdapter.deleteAccounts(id)
+  await ctx.context.adapter.deleteMany({ model: TWO_FACTOR_MODEL, where: [{ field: "userId", value: id }] })
+  await ctx.context.internalAdapter.linkAccount({ accountId: id, password, providerId: AUTH_PROVIDER.CREDENTIAL, userId: id })
+  await ctx.context.internalAdapter.updateUser(id, { name: signUp.name, twoFactorEnabled: false })
 })
 
 export const isWriteRequest = ({ request }: { readonly request?: Request | undefined }): boolean =>

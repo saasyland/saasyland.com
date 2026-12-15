@@ -1,7 +1,7 @@
 import { type JSX, useState } from "react"
 
 import { useForm } from "@tanstack/react-form"
-import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { useMutation } from "@tanstack/react-query"
 import { useRouter } from "@tanstack/react-router"
 import { Loader2 } from "lucide-react"
 import { toast } from "sonner"
@@ -14,7 +14,6 @@ import { fieldErrorMessage, isFieldInvalid, validateOnBlur } from "~/src/integra
 import { showFieldError, submitForm } from "~/src/integrations/tanstack-form/form.submit"
 
 import { signUpWithPasswordMutation } from "~/src/modules/account/use-cases/sign-up-with-password"
-import { SESSION_QUERY_KEYS } from "~/src/modules/session/session.constants"
 
 import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
 import { useErrorMessage } from "~/src/hooks/use-error-message"
@@ -43,19 +42,12 @@ const TEXT_FIELDS = [
 const useSignUp = () => {
   const t = useTranslations("pages.auth.sign-up.form")
   const router = useRouter()
-  const queryClient = useQueryClient()
 
-  const { finishSignIn, redirect } = useAuthRedirect()
+  const { redirect } = useAuthRedirect()
 
   return useMutation({
     ...signUpWithPasswordMutation,
-    onSuccess: async ({ signedIn }, { email }) => {
-      if (signedIn) {
-        await finishSignIn()
-        toast.success(t("created", { email }))
-        return
-      }
-      await queryClient.invalidateQueries({ queryKey: SESSION_QUERY_KEYS.ALL })
+    onSuccess: async (_signedUp, { email }) => {
       await router.navigate({ search: { email, redirect }, to: ROUTES.AUTH.VERIFY_EMAIL })
       toast.success(t("successCheckEmail"))
     },

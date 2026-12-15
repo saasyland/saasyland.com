@@ -12,7 +12,6 @@
     "submit": "Continuar",
     "submitting": "Criando sua conta...",
     "successCheckEmail": "Confira sua caixa de entrada. Enviamos um e-mail para você.",
-    "hasAccount": "Já tem uma conta? <signin>Entrar</signin>",
-    "created": "Sua conta está pronta. Enviamos um link para {email} para confirmar o endereço."
+    "hasAccount": "Já tem uma conta? <signin>Entrar</signin>"
   }
 }

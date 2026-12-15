@@ -7,7 +7,7 @@
   "title": "Wszystkie funkcje i to, gdzie je znajdziesz.",
   "lead": "SaaSy Land to dwie rzeczy: CLI, które generuje projekt SaaS w wybranym przez Ciebie stacku, oraz ta strona, której kod jest bezpłatny na licencji MIT. Każda funkcja poniżej działa już dziś, poza oznaczonymi jako „Jeszcze niedostępne”.",
   "features": {
-    "password": "Po rejestracji użytkownik jest od razu zalogowany, a link wysłany e-mailem potwierdza adres.",
+    "password": "Link wysłany e-mailem potwierdza nowe konto i od razu loguje; do tego czasu nikt nie może z niego korzystać.",
     "oauth": "Zaloguj się przez jednego z dostawców, a potem połącz go z kontem lub odłącz w ustawieniach konta.",
     "twoFactor": "Kody z aplikacji uwierzytelniającej i kody zapasowe na wypadek utraty telefonu.",
     "breachedPasswords": "Reset przez link wysłany e-mailem. Nowe hasło, które pojawiło się w znanych wyciekach danych, zostaje odrzucone, a do sprawdzenia nie trzeba wysyłać hasła.",

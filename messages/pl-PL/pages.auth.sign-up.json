@@ -12,7 +12,6 @@
     "submit": "Kontynuuj",
     "submitting": "Zakładanie konta...",
     "successCheckEmail": "Sprawdź skrzynkę odbiorczą. Wysłaliśmy Ci wiadomość.",
-    "hasAccount": "Masz już konto? <signin>Zaloguj się</signin>",
-    "created": "Konto jest gotowe. Wysłaliśmy na adres {email} link do jego potwierdzenia."
+    "hasAccount": "Masz już konto? <signin>Zaloguj się</signin>"
   }
 }

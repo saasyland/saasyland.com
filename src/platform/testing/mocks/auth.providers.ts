@@ -97,7 +97,7 @@ export const githubApi = {
       })
     }
     if (pathname === "/user/emails") {
-      return Response.json([{ email: identity.email, primary: true, verified: true, visibility: "public" }])
+      return Response.json([{ email: identity.email, primary: true, verified: identity.verified, visibility: "public" }])
     }
     return refuse(request, HTTP_STATUS.NOT_FOUND)
   },

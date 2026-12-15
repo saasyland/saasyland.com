@@ -148,7 +148,7 @@ const signUp = async (
   await authPage.emailField().fill(email)
   await authPage.signUpPasswordField().fill(password)
   await authPage.signUpSubmitButton().click()
-  await expect(page).toHaveURL(/\/app\/?$/u)
+  await expect(page).toHaveURL(/\/auth\/verify-email\?email=/u)
 
   await page.goto((await verificationLink(email)).toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await expect(page).toHaveURL(/\/app\/?$/u)

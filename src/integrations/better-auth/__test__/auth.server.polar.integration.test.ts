@@ -8,7 +8,7 @@ import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 import { type PolarProduct, polarCustomer, polarOrder, signedPolarWebhook } from "~/src/platform/testing/lib/polar"
 import { TEST_APP_URL } from "~/src/platform/testing/lib/test-request"
 
-import { browserHeaders, postJson, signUpSignedIn } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
+import { browserHeaders, postJson, signInUnconfirmed } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { polarCore } from "~/src/integrations/polar/polar.config"
 import { POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
@@ -96,7 +96,7 @@ describe("the Polar plugin", () => {
   })
 
   it("refuses the customer portal, which shows licence keys, to a customer whose email is not confirmed", async () => {
-    const unconfirmed = await signUpSignedIn()
+    const unconfirmed = await signInUnconfirmed()
 
     const refused = await portal(unconfirmed.headers)
     expect(refused.status).toBe(HTTP_STATUS.FORBIDDEN)

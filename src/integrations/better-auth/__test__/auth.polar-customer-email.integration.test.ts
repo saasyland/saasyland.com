@@ -9,8 +9,8 @@ import {
   createTestAccount,
   emailToken,
   findUser,
+  signInUnconfirmed,
   signUpAndVerify,
-  signUpSignedIn,
 } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { polar } from "~/src/integrations/polar/polar.config"
@@ -51,7 +51,7 @@ describe("email change sent to Polar", () => {
   })
 
   it("gives Polar the new address of an unconfirmed account, which takes it at once", async () => {
-    const { headers, userId } = await signUpSignedIn()
+    const { headers, userId } = await signInUnconfirmed()
     const { email: newEmail } = createTestAccount()
     buyFrom(userId)
 

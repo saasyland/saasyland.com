@@ -24,8 +24,8 @@ import { AFFONSO } from "~/src/integrations/affonso/affonso.constants"
 import {
   browserHeaders,
   createTestAccount,
+  signInUnconfirmed,
   signUpAndVerify,
-  signUpSignedIn,
   verifyEmail,
 } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { auth } from "~/src/integrations/better-auth/auth.server"
@@ -178,7 +178,7 @@ describe("checkout", () => {
   })
 
   it("lets a buyer who has not confirmed their email yet pay straight away", async () => {
-    const buyer = await signUpSignedIn()
+    const buyer = await signInUnconfirmed()
 
     const checkout = await startCheckout(buyer, { tier: LICENSE_TIER.CORE })
 
@@ -426,7 +426,7 @@ describe("Polar webhooks", () => {
 
 describe("a buyer who has not confirmed their email", () => {
   it("pays and holds an active licence, sees its key only after confirming the address, and never in between", async () => {
-    const buyer = await signUpSignedIn()
+    const buyer = await signInUnconfirmed()
     const order = await paidOrder(buyer, LICENSE_TIER.CORE)
     await deliver(LICENSE_WEBHOOK_EVENTS.onOrderPaid, order)
     const grant = grantPolarLicenseKey(order)

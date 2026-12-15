@@ -21,9 +21,10 @@ export const signUpAndVerify = async ({ authPage, page, request }: SignUpScope):
   await page.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
   const email = `learner.${crypto.randomUUID()}@example.test`
   await authPage.signUp(email, SIGN_UP_PASSWORD)
+  await expect(page).toHaveURL(/\/auth\/verify-email\?email=/u)
+  await page.goto((await expectVerificationEmail(request, email)).toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await expect(page).not.toHaveURL(/\/auth\//u)
   const session = sessionSchema.parse(await (await page.request.get("/api/auth/get-session")).json())
-  await page.goto((await expectVerificationEmail(request, email)).toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
 
   return { email, userId: session.user.id }
 }

@@ -33,11 +33,11 @@ Better Auth がリダイレクトで報告するエラーは、`/auth/sign-in` �
 ## サインアップとメール認証
 
 1. `SignUpForm` は `signUpWithPasswordSchema` で検証し、`signUpWithPasswordMutation` を呼び出します。これは `auth.api.signUpEmail` を呼び出す、レート制限付きのサーバー関数です。
-2. Better Auth がユーザーを作成し、フォームの `callbackURL`（`redirect` 付きのローカライズされた `/auth/callback`）を渡して `sendVerifyEmail` を呼び出します。メールのリンク先は、このサイトの `/auth/verify-email` で、コールバックのロケールとその `redirect`、さらに `token` が付きます。未認証のアドレスで再度サインアップすると新しいリンクが、認証済みのアドレスでは既存アカウントのメールが送信されます。1 つのアドレスに送られる認証メールは 1 時間あたり最大 <RepositoryFact name="recipientEmailsPerHour" /> 通で、それ以降のリクエストでは何も送信されません。
-3. `signInNewAccount` が新しいアカウントをサインインさせ、フォームは `/auth/callback` を経由して `redirect` へ進みます。すでにアカウントがあるアドレスでの登録はサインインされず、`/auth/verify-email?email=…` へ進みます。アドレスが認証済みかどうかにかかわらず、同じ画面です。
+2. Better Auth がユーザーを作成し、フォームの `callbackURL`（`redirect` 付きのローカライズされた `/auth/callback`）を渡して `sendVerifyEmail` を呼び出します。メールのリンク先は、このサイトの `/auth/verify-email` で、コールバックのロケールとその `redirect`、さらに `token` が付きます。未認証のアドレスで再度サインアップすると、その登録が新しい名前とパスワードでやり直され（`restartUnconfirmedSignUp`）、新しいリンクが、認証済みのアドレスでは既存アカウントのメールが送信されます。1 つのアドレスに送られる認証メールは 1 時間あたり最大 <RepositoryFact name="recipientEmailsPerHour" /> 通で、それ以降のリクエストでは何も送信されません。
+3. どの登録にもセッションは作られません。フォームは `redirect` を付けて `/auth/verify-email?email=…` へ進みます。アドレスが新しいか、認証済みか、未認証かにかかわらず、同じ画面です。訪問者がサインアウトしたままそこで待っている間、ページは <RepositoryFact name="verificationPollSeconds" unit="second" /> ごとにセッションを確認し、別のタブで開いたリンクがブラウザーをサインインさせると自動的に先へ進みます。
 4. リンクを開くと、ルートの `beforeLoad` がトークンを `/api/auth/verify-email` に渡します。Better Auth はトークンを検証してユーザーをサインインさせ、`/auth/verify-email?verified=true` に戻します。そこから `redirect` へ進みます。リンクが無効または期限切れの場合は `error` 付きで戻り、ページはリンクに含まれていたアドレスへの新しいリンクの送信を提案します。
 
-ライセンスキー、Polar のカスタマーポータル、有料レッスンは確認済みのアドレスを待ち、パスワードで再度サインインするにも確認済みのアドレスが必要です（`requireEmailVerification: true`）。[メール確認](/docs/features/email-verification)を参照してください。
+パスワードでのサインインには確認済みのアドレスが必要です（`requireEmailVerification: true`）。アドレスが未確認の GitHub や Google のセッションは、ライセンスキー、Polar のカスタマーポータル、有料レッスンについて確認済みのアドレスを待ちます。[メール確認](/docs/features/email-verification)を参照してください。
 
 ## パスワードリセット
 

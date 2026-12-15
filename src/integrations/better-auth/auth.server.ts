@@ -31,7 +31,7 @@ import {
   notifyPasswordChange,
   requireStaffTwoFactor,
   requireVerifiedEmail,
-  signInNewAccount,
+  restartUnconfirmedSignUp,
 } from "~/src/integrations/better-auth/auth.hooks"
 import { DEFAULT_ROLE_CODE, ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
@@ -156,7 +156,7 @@ export const auth = betterAuth({
     sendOnSignUp: true,
     sendVerificationEmail: ({ token, url, user }) => sendVerifyEmail({ callbackURL: readVerificationCallbackURL(url), token, user }),
   },
-  hooks: { after: signInNewAccount, before: enforceInputPolicy },
+  hooks: { before: enforceInputPolicy },
   onAPIError: { errorURL: ROUTES.AUTH.SIGN_IN },
   plugins: [
     { hooks: { before: [{ handler: ignoreCookieCacheOnWrites, matcher: isWriteRequest }] }, id: "write-session" },
@@ -178,6 +178,12 @@ export const auth = betterAuth({
     invitationPlugin(),
     auditLogPlugin(),
     haveIBeenPwned({ paths: NEW_PASSWORD_PATHS }),
+    {
+      hooks: {
+        before: [{ handler: restartUnconfirmedSignUp, matcher: ({ path }) => path === ROUTES.API.AUTH.SIGN_UP_EMAIL }],
+      },
+      id: "unconfirmed-sign-up",
+    },
     {
       hooks: {
         after: [

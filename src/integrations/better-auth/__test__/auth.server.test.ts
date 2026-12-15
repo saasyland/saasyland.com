@@ -118,6 +118,7 @@ describe("Cloudflare auth configuration", () => {
       "invitation",
       "audit-log",
       "have-i-been-pwned",
+      "unconfirmed-sign-up",
       "password-change-notice",
       "license-retention",
       "polar-customer-email",

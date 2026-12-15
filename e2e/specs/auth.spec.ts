@@ -28,6 +28,7 @@ import { MILLISECONDS_PER_SECOND } from "~/src/lib/duration"
 const SIGN_UP_PASSWORD = "StrongPassword123!"
 const NEW_PASSWORD = "RenewedPassword456!"
 const REFUSED_PASSWORD = "UnusedLinkPassword789!"
+const EARLIER_PASSWORD = "EarlierRegistrant321!"
 const POLISH_LOCALE = "pl-PL"
 const POLISH_PREFIX = `/${POLISH_LOCALE}`
 const SERVER_FUNCTION_PATH = "/_serverFn/"
@@ -35,11 +36,11 @@ const MIN_TARGET_SIZE = 44
 
 const secondOf = (milliseconds: number): number => Math.floor(milliseconds / MILLISECONDS_PER_SECOND)
 
-const completeSignUp = async (authPage: AuthPage, email: string): Promise<void> => {
+const completeSignUp = async (authPage: AuthPage, email: string, password = SIGN_UP_PASSWORD): Promise<void> => {
   await authPage.gotoSignUp()
   await authPage.nameField().fill("Test User")
   await authPage.emailField().fill(email)
-  await authPage.signUpPasswordField().fill(SIGN_UP_PASSWORD)
+  await authPage.signUpPasswordField().fill(password)
   await authPage.signUpSubmitButton().click()
 }
 
@@ -50,7 +51,7 @@ const signedOutAccount = async ({ authPage, page, request }: { authPage: AuthPag
   const email = `${label}.${crypto.randomUUID()}@example.test`
   await fromNewAddress(page)
   await completeSignUp(authPage, email)
-  await expect(page).toHaveURL(/\/app\/?$/u)
+  await expect(page).toHaveURL(/\/auth\/verify-email\?email=/u)
   await page.goto((await expectVerificationEmail(request, email)).toString())
   await expect(page).toHaveURL(/\/app\/?$/u)
   await page.context().clearCookies()
@@ -175,17 +176,22 @@ test.describe("auth", () => {
     await expect(authPage.emailField()).toBeVisible()
   })
 
-  test("signs a new account in straight away, and its link confirms the address", async ({ authPage, context, page, request }) => {
+  test("a new account waits on the verify page without a session, and its link confirms the address and signs it in", async ({
+    authPage,
+    context,
+    page,
+    request,
+  }) => {
     const id = crypto.randomUUID()
     const email = `signup.${id}@example.test`
     await page.setExtraHTTPHeaders({ "CF-Connecting-IP": `2001:db8:${id.slice(0, 4)}::` })
     await completeSignUp(authPage, email)
 
-    await expect(page).toHaveURL(/\/app\/?$/u)
-    await authPage.waitForAppReady()
-    await expect(page.getByRole("region", { name: "Confirm your email" })).toContainText(email)
+    await expect(page).toHaveURL(/\/auth\/verify-email\?email=/u)
+    await expect(page.getByRole("heading", { level: 1, name: verifyEmailMessages.pending.title })).toBeVisible()
+    await expect(page.getByText(email, { exact: true })).toBeVisible()
     const unconfirmed = await page.request.get("/api/auth/get-session")
-    expect(await unconfirmed.json()).toMatchObject({ user: { email, emailVerified: false } })
+    expect(await unconfirmed.json()).toBeNull()
     const verificationUrl = await expectVerificationEmail(request, email)
     expect(verificationUrl.origin).toBe(new URL(page.url()).origin)
 
@@ -204,9 +210,42 @@ test.describe("auth", () => {
     expect(await replaySession.json()).toBeNull()
   })
 
+  test("a later sign-up takes over an address nobody has confirmed, so the earlier password stops working and the link signs the later one in", async ({
+    authPage,
+    baseURL,
+    browser,
+    page,
+    request,
+  }) => {
+    const email = `pre-registered.${crypto.randomUUID()}@example.test`
+    await fromNewAddress(page)
+    await completeSignUp(authPage, email, EARLIER_PASSWORD)
+    await expect(page).toHaveURL(/\/auth\/verify-email\?email=/u)
+    await expectVerificationEmail(request, email)
+
+    const ownerContext = await browser.newContext(baseURL === undefined ? {} : { baseURL })
+    await ownerContext.addInitScript(recordRenderedLocations, RENDERED_LOCATION_KEY)
+    const ownerPage = await ownerContext.newPage()
+    const owner = new AuthPage(ownerPage)
+    await fromNewAddress(ownerPage)
+    await completeSignUp(owner, email)
+    await expect(ownerPage).toHaveURL(/\/auth\/verify-email\?email=/u)
+    await ownerPage.goto((await expectVerificationEmail(request, email, 2)).toString())
+    await expect(ownerPage).toHaveURL(/\/app\/?$/u)
+
+    await signInWith(authPage, page, email, EARLIER_PASSWORD)
+    await expect(page.getByText(authErrorMessages.invalidEmailOrPassword, { exact: true })).toBeVisible()
+    expect(await (await page.request.get("/api/auth/get-session")).json()).toBeNull()
+
+    await ownerContext.clearCookies()
+    await signInWith(owner, ownerPage, email, SIGN_UP_PASSWORD)
+    await expect(ownerPage).toHaveURL(/\/app\/?$/u)
+    expect(await (await ownerPage.request.get("/api/auth/get-session")).json()).toMatchObject({ user: { email, emailVerified: true } })
+    await ownerContext.close()
+  })
+
   test("repeating signup for an unconfirmed email sends another link to the inbox and resend still works", async ({
     authPage,
-    context,
     page,
     request,
   }) => {
@@ -214,10 +253,9 @@ test.describe("auth", () => {
     const email = `repeat-signup.${id}@example.test`
     await page.setExtraHTTPHeaders({ "CF-Connecting-IP": `2001:db8:${id.slice(0, 4)}::` })
     await completeSignUp(authPage, email)
-    await expect(page).toHaveURL(/\/app\/?$/u)
+    await expect(page).toHaveURL(/\/auth\/verify-email\?email=/u)
     await expectVerificationEmail(request, email)
     const firstEmailDeliveredBy = Date.now()
-    await context.clearCookies()
 
     await completeSignUp(authPage, email)
     await expect(page).toHaveURL(/\/auth\/verify-email\?email=/u)
@@ -235,7 +273,7 @@ test.describe("auth", () => {
     await expect(page).toHaveURL(/\/app\/?$/u)
   })
 
-  test("sign-up signs a new account in at once, shows one screen for an existing confirmed and an existing unconfirmed email, and the existing account resets its password and signs in", async ({
+  test("sign-up opens no session, shows one screen for an existing confirmed and an existing unconfirmed email, and the existing account resets its password and signs in", async ({
     authPage,
     baseURL,
     browser,
@@ -250,8 +288,8 @@ test.describe("auth", () => {
 
     await fromNewAddress(page)
     await completeSignUp(authPage, existing)
-    await expect(page).toHaveURL(/\/app\/?$/u)
-    expect(await sessionOf(page)).toMatchObject({ user: { email: existing, emailVerified: false } })
+    await expect(page).toHaveURL(/\/auth\/verify-email\?email=/u)
+    expect(await sessionOf(page)).toBeNull()
     await page.goto((await expectVerificationEmail(request, existing)).toString())
     await expect(page).toHaveURL(/\/app\/?$/u)
     expect(await sessionOf(page)).toMatchObject({ user: { email: existing, emailVerified: true } })
@@ -271,9 +309,10 @@ test.describe("auth", () => {
 
     await fromNewAddress(visitorPage)
     await completeSignUp(visitor, pending)
-    await expect(visitorPage).toHaveURL(/\/app\/?$/u)
+    await expect(visitorPage).toHaveURL(/\/auth\/verify-email\?email=/u)
+    await expect(nextScreen).toBeVisible()
+    expect(await sessionOf(visitorPage)).toBeNull()
     await expectVerificationEmail(request, pending)
-    await visitorContext.clearCookies()
     await fromNewAddress(visitorPage)
     await completeSignUp(visitor, pending)
     await expect(visitorPage).toHaveURL(/\/auth\/verify-email\?email=/u)
@@ -352,7 +391,7 @@ test.describe("auth", () => {
     await authPage.requestNewResetLink().click()
     await expect(page).toHaveURL(/\/auth\/forgot-password$/u)
 
-    await signInWith(authPage, page, email, REFUSED_PASSWORD)
+    await signInWith(authPage, page, email, EARLIER_PASSWORD)
     await expect(page.getByText(authErrorMessages.invalidEmailOrPassword, { exact: true })).toBeVisible()
     await signInWith(authPage, page, email, NEW_PASSWORD)
     await expect(page).toHaveURL(/\/app\/?$/u)
@@ -401,7 +440,7 @@ test.describe("auth", () => {
     await page.locator("#sign-up-email").fill(email)
     await authPage.signUpPasswordField().fill(SIGN_UP_PASSWORD)
     await authPage.signUpSubmitButton().click()
-    await expect(page).toHaveURL(/\/pl-PL\/app\/?$/u)
+    await expect(page).toHaveURL(/\/pl-PL\/auth\/verify-email\?email=/u)
 
     const verificationUrl = await expectVerificationEmail(request, email, 1, POLISH_LOCALE)
     expect(verificationUrl.pathname).toBe(`${POLISH_PREFIX}${ROUTES.AUTH.VERIFY_EMAIL}`)
@@ -467,7 +506,7 @@ test.describe("auth", () => {
     const email = `localized.${id}@example.test`
     await page.setExtraHTTPHeaders({ "CF-Connecting-IP": `2001:db8:${id.slice(0, 4)}::` })
     await completeSignUp(authPage, email)
-    await expect(page).toHaveURL(/\/app\/?$/u)
+    await expect(page).toHaveURL(/\/auth\/verify-email\?email=/u)
     const verificationUrl = await expectVerificationEmail(request, email)
     verificationUrl.pathname = "/pl-PL/auth/verify-email"
 

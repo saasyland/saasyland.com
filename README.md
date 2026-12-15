@@ -215,7 +215,7 @@ Email and password, GitHub and Google sign-in, two-factor authentication, device
 <details>
 <summary>Details</summary>
 
-- Email/password registration that signs a new account in at once, so a buyer reaches the checkout without visiting the inbox, with the licence key, the Polar customer portal and paid lessons waiting for a confirmed address.
+- Email/password registration whose emailed link confirms the address, signs the account in and carries the buyer on to the checkout of the tier they picked, so nobody holds a session on an address whose inbox they do not read.
 - GitHub and Google sign-in with a **Last used** badge, and password recovery that keeps the address and the return path.
 - TOTP set up from a QR code, with backup codes to copy, download and replace, and session management that names each device's browser, system and country.
 - Changing or setting a password signs out every other device and emails the account.
@@ -562,7 +562,7 @@ The development server supports hot reload at <http://localhost:3000>. Its `DB`,
 
 The seed creates that admin, imports the course curriculum from `content/courses/saasy-land-courses.json` with the same code as the admin's **Import**, uploads the covers in `content/courses/covers/` to the local bucket, and adds the licences, the order without a licence, and the CLI template bundle of the test seed. Run it again at any time; it changes only what differs.
 
-Email/password signup requires a functioning Resend configuration: a new account is signed in at once, but its licence key and paid lessons wait for the confirmation link, and signing in again requires a confirmed address. GitHub/Google sign-in and checkout require their respective provider configuration. Use the [isolated preview](#quick-start) when you only need to inspect the UI without those services.
+Email/password signup requires a functioning Resend configuration, because a new account signs in only through the link in its confirmation email. GitHub/Google sign-in and checkout require their respective provider configuration. Use the [isolated preview](#quick-start) when you only need to inspect the UI without those services.
 
 On preview and production, the first admin is created with `bun run admin:grant:preview <email>` or `bun run admin:grant:production <email>`; see [The first admin](#the-first-admin).
 
@@ -726,6 +726,7 @@ Authentication entry points are in [`src/integrations/better-auth/`](src/integra
 - Rate limiting uses atomic D1 operations, writes nothing for a request it refuses and rejects requests when its storage is unavailable. Expired counters are removed in a bounded batch once per counted request; there is no scheduled cleanup Worker.
 - Verification, password-reset and newsletter confirmation emails are also limited to three of each kind per hour for each address, keyed by a SHA-256 of the address; an email over the limit is skipped without an error, and the resend and reset forms read the allowance first and tell the visitor when they can try again instead of claiming a send.
 - Email-verification links enter `/auth/verify-email` and redirect to Better Auth's native endpoint; an expired or used link comes back to a page that names its address and leads with a new link.
+- No sign-up opens a session before its address is confirmed. A sign-up for an address whose account is still unconfirmed starts the registration over by Better Auth's rule for accounts whose address nobody has proven: the earlier password, GitHub and Google links, two-factor secret and sessions are removed and the new name and password take their place, so whoever registered the address first cannot sign in. An unconfirmed staff account that an admin created is left alone.
 - Newsletter confirmation and unsubscribe links open a page that only loads its messages; the action runs when the visitor presses the button, so link scanners cannot confirm or unsubscribe. Success replaces the token URL with a result notice; a failure shows an error and keeps the token for retry.
 
 </details>

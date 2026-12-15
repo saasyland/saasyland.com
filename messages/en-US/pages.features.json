@@ -7,7 +7,7 @@
   "title": "Every feature, and where it lives.",
   "lead": "SaaSy Land is two things: a CLI that writes a SaaS project in the stack you choose, and this site, whose code is free under the MIT licence. Every feature below works today, except those marked Not open yet.",
   "features": {
-    "password": "New accounts are signed in at once, and a link sent by email confirms the address.",
+    "password": "The emailed link confirms a new account and signs it in; until then, nobody can use it.",
     "oauth": "Sign in with either provider, then link or unlink it in the account settings.",
     "twoFactor": "Codes from an authenticator app, with backup codes for a lost phone.",
     "breachedPasswords": "Reset by an emailed link. A new password found in known data breaches is refused, checked without sending the password.",

@@ -24,7 +24,7 @@ import { ROUTES } from "~/src/routes"
 import { ownAddress } from "~/e2e/fixtures/address"
 import { expect, test } from "~/e2e/fixtures/auth"
 import { expectVerificationEmail, getSentEmails } from "~/e2e/fixtures/emails"
-import { SIGN_UP_PASSWORD } from "~/e2e/fixtures/sign-up"
+import { signInWithUnconfirmedGitHub } from "~/e2e/fixtures/github"
 import type { BasePage } from "~/e2e/pages"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
@@ -260,8 +260,7 @@ test("a signed-in customer turns the build log on and off from the settings in t
 }) => {
   const email = `newsletter-app.${crypto.randomUUID()}@example.test`
   await page.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
-  await authPage.signUp(email, SIGN_UP_PASSWORD)
-  await expect(page).not.toHaveURL(/\/auth\//u)
+  await signInWithUnconfirmedGitHub({ authPage, page }, email)
   const unconfirmed = await openSettings(appPage, page)
   await expect(page.getByRole("heading", { exact: true, level: 3, name: cardMessages.title })).toBeVisible()
   await expect(unconfirmed.buildLog).toBeDisabled()

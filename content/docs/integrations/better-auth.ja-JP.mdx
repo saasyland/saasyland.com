@@ -4,7 +4,7 @@ description: "D1 に保存する Better Auth のセッション、GitHub と Goo
 metaTitle: "Better Auth：セッション、ガード、ロール"
 ---
 
-Better Auth は、ユーザー、アカウント、セッション、検証トークンを Drizzle アダプター経由で D1 に保存します。メールアドレスとパスワードによるサインアップ（新しいアカウントはすぐにサインインし、確認済みのアドレスが必要なものは後回しにします）、GitHub と Google によるサインイン、パスワードリセット、メールアドレスの変更、TOTP による二段階認証、管理者によるユーザー管理、そして Polar プラグインによる Polar のカスタマーポータルと Webhook を提供します。チェックアウトは Better Auth の機能ではなく、`createCheckout` (`src/modules/order/order.checkout.ts`) が作成します。HTTP API は `src/routes/api/auth.$.ts` から提供されます。`auth.server.ts` と `auth.client.ts` は、Better Auth の `basePath` をこのファイルが提供するパス `ROUTES.API.AUTH.BASE` に設定します。そのため、サーバーとブラウザのクライアントは 1 つの定数からパスを取得します。
+Better Auth は、ユーザー、アカウント、セッション、検証トークンを Drizzle アダプター経由で D1 に保存します。メールアドレスとパスワードによるサインアップ（メールのリンクがアドレスを確認し、アカウントをサインインさせます）、GitHub と Google によるサインイン、パスワードリセット、メールアドレスの変更、TOTP による二段階認証、管理者によるユーザー管理、そして Polar プラグインによる Polar のカスタマーポータルと Webhook を提供します。チェックアウトは Better Auth の機能ではなく、`createCheckout` (`src/modules/order/order.checkout.ts`) が作成します。HTTP API は `src/routes/api/auth.$.ts` から提供されます。`auth.server.ts` と `auth.client.ts` は、Better Auth の `basePath` をこのファイルが提供するパス `ROUTES.API.AUTH.BASE` に設定します。そのため、サーバーとブラウザのクライアントは 1 つの定数からパスを取得します。
 
 ## ファイル
 
@@ -19,7 +19,7 @@ Better Auth は、ユーザー、アカウント、セッション、検証ト�
 | `auth.constants.ts`                                    | `AUTH_PROVIDER`：メールとパスワードのプロバイダー（`credential`）と OAuth プロバイダーの ID。**前回使用** バッジ用の `LOGIN_METHOD` と `LAST_LOGIN_METHOD_COOKIE`                                                    |
 | `auth.session.ts`                                      | `getRequestSession`、`getCurrentSession` サーバー関数、`getCurrentSessionQuery`                                                                                                                                      |
 | `auth.errors.ts`, `auth.zod.ts`, `auth.constraints.ts` | エラーキー、フォームのスキーマ、パスワードの制限                                                                                                                                                                     |
-| `auth.hooks.ts`                                        | `enforceInputPolicy`：フォームのスキーマを Better Auth のエンドポイントに適用。`signInNewAccount`：新しいアカウントのセッション。`requireVerifiedEmail`：確認済みのアドレスが必要なものへのゲート                    |
+| `auth.hooks.ts`                                        | `enforceInputPolicy`：フォームのスキーマを Better Auth のエンドポイントに適用。`restartUnconfirmedSignUp`：未確認の登録をやり直す新規登録。`requireVerifiedEmail`：確認済みのアドレスが必要なものへのゲート          |
 
 ## ルートガード
 

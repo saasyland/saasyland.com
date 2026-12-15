@@ -5,9 +5,9 @@ export const AUTH_FLOWS = [
     feature: FLOW_FEATURE.ACCOUNT,
     id: "sign-up-and-verify",
     outcome:
-      "A visitor signs up and is signed straight into /app, which asks them to confirm the address, and the one verification email's link confirms it",
+      "A visitor signs up and waits on the verify page without a session, and the one verification email's link confirms the address and signs them into /app",
     status: FLOW_STATUS.COVERED,
-    tests: [{ spec: "auth.spec.ts", title: "auth › signs a new account in straight away, and its link confirms the address" }],
+    tests: [{ spec: "auth.spec.ts", title: "auth › a new account waits on the verify page without a session, and its link confirms the address and signs it in" }],
   },
   {
     feature: FLOW_FEATURE.ACCOUNT,
@@ -15,7 +15,7 @@ export const AUTH_FLOWS = [
     outcome: "A verification link opened again after signing out signs nobody in and says the address is already confirmed",
     status: FLOW_STATUS.COVERED,
     tests: [
-      { spec: "auth.spec.ts", title: "auth › signs a new account in straight away, and its link confirms the address" },
+      { spec: "auth.spec.ts", title: "auth › a new account waits on the verify page without a session, and its link confirms the address and signs it in" },
       {
         spec: "auth-journeys.spec.ts",
         title:
@@ -52,7 +52,7 @@ export const AUTH_FLOWS = [
       {
         spec: "auth.spec.ts",
         title:
-          "auth › sign-up signs a new account in at once, shows one screen for an existing confirmed and an existing unconfirmed email, and the existing account resets its password and signs in",
+          "auth › sign-up opens no session, shows one screen for an existing confirmed and an existing unconfirmed email, and the existing account resets its password and signs in",
       },
     ],
   },
@@ -65,14 +65,14 @@ export const AUTH_FLOWS = [
     tests: [
       {
         spec: "auth-journeys.spec.ts",
-        title: "the verify page › resends to the account's address after a countdown, and says so honestly when the hourly limit stops a send",
+        title: "the verify page › resends to the address of a new sign-up after a countdown, and says so honestly when the hourly limit stops a send",
       },
     ],
   },
   {
     feature: FLOW_FEATURE.ACCOUNT,
     id: "verification-elsewhere",
-    outcome: "A verify page left open continues to its return path by itself once the link is opened in another tab",
+    outcome: "A verify page left open after sign-up continues to its return path by itself once the link, opened in another tab of the same browser, signs it in",
     status: FLOW_STATUS.COVERED,
     tests: [{ spec: "auth-journeys.spec.ts", title: "the verify page › continues by itself once the link is opened in another tab" }],
   },
@@ -85,7 +85,21 @@ export const AUTH_FLOWS = [
     tests: [
       {
         spec: "auth.spec.ts",
-        title: "auth › sign-up signs a new account in at once, shows one screen for an existing confirmed and an existing unconfirmed email, and the existing account resets its password and signs in",
+        title: "auth › sign-up opens no session, shows one screen for an existing confirmed and an existing unconfirmed email, and the existing account resets its password and signs in",
+      },
+    ],
+  },
+  {
+    feature: FLOW_FEATURE.SECURITY,
+    id: "pre-registered-address",
+    outcome:
+      "A sign-up with an address whose account nobody has confirmed starts that registration over, so the earlier password stops working and the link signs the later registrant in with their own",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "auth.spec.ts",
+        title:
+          "auth › a later sign-up takes over an address nobody has confirmed, so the earlier password stops working and the link signs the later one in",
       },
     ],
   },
@@ -158,7 +172,7 @@ export const AUTH_FLOWS = [
       {
         spec: "auth.spec.ts",
         title:
-          "auth › sign-up signs a new account in at once, shows one screen for an existing confirmed and an existing unconfirmed email, and the existing account resets its password and signs in",
+          "auth › sign-up opens no session, shows one screen for an existing confirmed and an existing unconfirmed email, and the existing account resets its password and signs in",
       },
     ],
   },
@@ -275,7 +289,7 @@ export const AUTH_FLOWS = [
         spec: "admin-users.spec.ts",
         title: "a user the admin adds verifies their email, signs in and is signed out when the admin revokes every session",
       },
-      { spec: "auth.spec.ts", title: "auth › sign-up signs a new account in at once, shows one screen for an existing confirmed and an existing unconfirmed email, and the existing account resets its password and signs in" },
+      { spec: "auth.spec.ts", title: "auth › sign-up opens no session, shows one screen for an existing confirmed and an existing unconfirmed email, and the existing account resets its password and signs in" },
     ],
   },
   {
@@ -341,7 +355,7 @@ export const AUTH_FLOWS = [
       {
         spec: "auth.spec.ts",
         title:
-          "auth › sign-up signs a new account in at once, shows one screen for an existing confirmed and an existing unconfirmed email, and the existing account resets its password and signs in",
+          "auth › sign-up opens no session, shows one screen for an existing confirmed and an existing unconfirmed email, and the existing account resets its password and signs in",
       },
     ],
   },

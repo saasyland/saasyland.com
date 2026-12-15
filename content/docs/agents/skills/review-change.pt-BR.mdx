@@ -1,0 +1,10 @@
+---
+title: "review-change"
+description: "Revisa uma mudança em relação às convenções e ao que foi pedido, procura verificações burladas e relata cada achado com arquivo, linha e correção."
+metaTitle: "review-change: revisar uma mudança no SaaSy Land"
+metaDescription: "Revisa uma mudança em relação às convenções e ao que foi pedido, procura verificações burladas e relata cada achado com arquivo, linha e correção."
+---
+
+Um agente inicia esta skill antes de um pull request entrar na fila de mesclagem, de preferência em uma sessão nova que não escreveu a mudança. Ele lê o diff inteiro, confere as convenções que nenhuma verificação garante e os caminhos sob revisão humana, e procura testes ou verificações enfraquecidos só para passar. Os achados dele orientam uma pessoa; quem decide são as verificações da CI.
+
+<SkillFile name="review-change" />

@@ -1,0 +1,10 @@
+---
+title: "test-flow"
+description: "Écrit un test Playwright d’un parcours utilisateur ou d’administration de bout en bout, avec des données du seed, un résultat vérifié, son entrée dans la liste des parcours et une exécution sur un port de test libre."
+metaTitle: "test-flow : écrire un test navigateur pour un parcours"
+metaDescription: "Écrit un test Playwright d’un parcours utilisateur ou d’administration complet : données du seed, résultat vérifié, entrée dans la liste, port libre."
+---
+
+Un agent lance cette skill quand un parcours a besoin d’un test dans le navigateur. Il inscrit le parcours dans la liste des parcours de sa fonctionnalité, prend ses données dans le seed de test, pilote la page par les rôles et les libellés, vérifie le résultat que l’utilisateur venait chercher et lance la spec sur un port libre, comme l’explique [Playwright](/docs/testing/browser-tests#running-beside-other-worktrees).
+
+<SkillFile name="test-flow" />

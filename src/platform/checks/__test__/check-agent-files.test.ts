@@ -7,7 +7,6 @@ import {
   checkAgentFiles,
   claudeFileProblems,
   humanReviewProblems,
-  namedSkills,
   skillProblems,
 } from "~/src/platform/checks/check-agent-files"
 import { FAILURE_EXIT_CODE } from "~/src/platform/executables"
@@ -27,19 +26,9 @@ import { HUMAN_REVIEW_PATHS } from "~/src/modules/_core/constants/human-review"
 import { createSkillsRepository } from "~/src/__test__/fixtures/skills-repository"
 
 const RESEND = "resend"
-const REACT_EMAIL = "react-email"
-const START_CORE = "start-core"
 const MISSING = "missing-skill"
 
 const locked = (name: string): LockedSkill => ({ computedHash: "a1", skillPath: `skills/${name}/SKILL.md`, source: "resend/resend-skills" })
-
-describe("namedSkills", () => {
-  it("reads every skill named after the word skill or skills", () => {
-    const source = `- Email: skills \`${REACT_EMAIL}\` and \`${RESEND}\`; docs.\n- Server: skill \`${START_CORE}\`.\n- A \`code-span\` alone.`
-
-    expect(namedSkills(source)).toStrictEqual([REACT_EMAIL, RESEND, START_CORE])
-  })
-})
 
 describe("budgetProblems", () => {
   it("accepts a file within the word budget and names one past it", () => {

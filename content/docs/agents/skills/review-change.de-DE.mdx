@@ -1,0 +1,10 @@
+---
+title: "review-change"
+description: "Begutachtet eine Änderung anhand der Konventionen und des Auftrags, sucht nach ausgetricksten Prüfungen und meldet jeden Befund mit Datei, Zeile und Korrektur."
+metaTitle: "review-change: eine Änderung an SaaSy Land prüfen"
+metaDescription: "Begutachtet eine Änderung anhand der Konventionen und des Auftrags, sucht nach ausgetricksten Prüfungen und meldet Befunde mit Datei, Zeile und Korrektur."
+---
+
+Ein Agent startet diesen Skill, bevor ein Pull-Request in die Merge-Queue kommt, am besten in einer neuen Sitzung, die die Änderung nicht geschrieben hat. Er liest den ganzen Diff, geht die Konventionen durch, die keine Prüfung durchsetzt, und die Pfade unter menschlichem Review und sucht nach Tests oder Prüfungen, die nur abgeschwächt wurden, damit sie bestehen. Seine Befunde beraten einen Menschen, die Entscheidung treffen die Prüfungen in CI.
+
+<SkillFile name="review-change" />

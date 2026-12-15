@@ -1,0 +1,10 @@
+---
+title: "ship-change"
+description: "Entrega uma mudança pronta: as verificações da definição de pronto, um conventional commit, o pull request, a entrada no changelog, a CI verde e a fila de mesclagem."
+metaTitle: "ship-change: de uma mudança pronta à fila de mesclagem"
+metaDescription: "Entrega uma mudança pronta: definição de pronto, conventional commit, pull request com a entrada no changelog, CI verde e fila de mesclagem."
+---
+
+Um agente inicia esta skill antes de dar uma mudança por pronta ou de abrir um pull request. Ele roda a definição de pronto do `AGENTS.md`, faz o commit no [formato de commit](/docs/conventions/git-workflow#commits), escreve a entrada do changelog assim que o pull request tem número, espera o rótulo em uma mudança sob revisão humana e coloca o pull request na fila de mesclagem quando a CI fica verde. Termina com um relatório do que mudou, pulou ou deixou por fazer.
+
+<SkillFile name="ship-change" />

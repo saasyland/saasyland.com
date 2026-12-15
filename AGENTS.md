@@ -26,22 +26,19 @@ Never special-case a test, weaken an assertion, skip a check or edit a test only
 
 ## Read first, by task
 
-Vendor skills are in `.claude/skills/` after `bun run skills:sync`; read `node_modules/vite-plus/docs` before changing the toolchain.
+Skills are in `.claude/skills/`, the vendors' after `bun run skills:sync`; read `node_modules/vite-plus/docs` before changing the toolchain.
 
-- Table, schema or migration: [add a module](content/docs/guides/add-a-module.en-US.mdx), [migrations](content/docs/guides/database-migrations.en-US.mdx).
-- Server function or API route: skill `start-core`; [server functions](content/docs/conventions/server-functions.en-US.mdx), [API routes](content/docs/guides/add-an-api-route.en-US.mdx).
-- Page, layout or loader: skill `react-start`; [routes](content/docs/conventions/routes.en-US.mdx), [data fetching](content/docs/conventions/data-fetching.en-US.mdx).
-- Form or data table: skill `table-state`; [forms and tables](content/docs/conventions/forms-and-tables.en-US.mdx).
+- Feature, page, table, form or email: skill `implement-feature`, whose references name the docs page and the vendor skill for each part.
 - Sign-in, sessions or permissions: skill `better-auth-best-practices`; [roles and permissions](content/docs/guides/roles-and-permissions.en-US.mdx).
 - Payments or licences: skill `polar-integration`.
-- Email: skills `react-email` and `resend`; [email templates](content/docs/guides/email-templates.en-US.mdx).
 - Worker, bindings or speed: skills `workers-best-practices` and `cf-cli`; [performance](content/docs/conventions/performance/index.en-US.mdx).
-- UI: [components](content/docs/conventions/components.en-US.mdx).
-- Copy, translations or docs: [translations](content/docs/conventions/translations.en-US.mdx), [German](content/docs/conventions/german-style.en-US.mdx) and [Polish](content/docs/conventions/polish-style.en-US.mdx) style.
-- Tests and flows: [testing](content/docs/conventions/testing.en-US.mdx).
 - Optional feature: [add a feature](content/docs/guides/add-a-feature.en-US.mdx).
+- Bug: skills `investigate-issue`, then `fix-bug`; [local debugging](content/docs/guides/local-debugging.en-US.mdx).
+- Browser test or flow: skill `test-flow`; [testing](content/docs/conventions/testing.en-US.mdx).
+- Copy, translations or docs: skill `write-content`; [translations](content/docs/conventions/translations.en-US.mdx).
 - Dependencies: [dependencies](content/docs/conventions/dependencies.en-US.mdx).
-- Bug: [local debugging](content/docs/guides/local-debugging.en-US.mdx).
+- Review: skill `review-change`.
+- Commit, pull request and queue: skill `ship-change`; [git workflow](content/docs/conventions/git-workflow.en-US.mdx).
 
 ## Where code goes
 

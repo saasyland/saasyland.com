@@ -1,0 +1,10 @@
+---
+title: "review-change"
+description: "Rivede una modifica rispetto alle convenzioni e a ciò che è stato chiesto, cerca i controlli aggirati e riporta ogni rilievo con file, riga e correzione."
+metaTitle: "review-change: rivedere una modifica in SaaSy Land"
+metaDescription: "Rivede una modifica rispetto alle convenzioni e a ciò che è stato chiesto, cerca i controlli aggirati e riporta ogni rilievo con file, riga e correzione."
+---
+
+Un agente avvia questa skill prima che una pull request entri nella coda di merge, idealmente in una nuova sessione che non ha scritto la modifica. Legge tutto il diff, verifica le convenzioni che nessun controllo impone e i percorsi sotto revisione umana, e cerca test o controlli indeboliti solo per farli passare. I suoi rilievi consigliano una persona; a decidere sono i controlli della CI.
+
+<SkillFile name="review-change" />

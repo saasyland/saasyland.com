@@ -214,13 +214,11 @@ Drei Teile sorgen dafür, dass das funktioniert:
 ```tsx title="src/providers/translations-provider.tsx"
 export const TranslationsProvider = ({ children }: Readonly<{ children: ReactNode }>): JSX.Element => {
   const locale = getCurrentLocale()
-  const matches = useMatches()
+  const namespaces = useMatches({
+    select: (matches) => [...new Set([...ROOT_NAMESPACES, ...matches.flatMap((match) => match.staticData.namespaces ?? [])])],
+    structuralSharing: true,
+  })
   const timeZone = useTimeZone()
-
-  const namespaces = useMemo(
-    () => [...new Set([...ROOT_NAMESPACES, ...matches.flatMap((match) => match.staticData.namespaces ?? [])])],
-    [matches],
-  )
 
   const messages = useSuspenseQueries({
     combine: (results) => buildMessageTree(results.map((result) => result.data)),

@@ -1,10 +1,10 @@
-import { Suspense } from "react"
+import { Profiler, type ProfilerOnRenderCallback, type ReactNode, Suspense } from "react"
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { Outlet, RouterProvider, createMemoryHistory, createRootRoute, createRoute, createRouter } from "@tanstack/react-router"
 import { act, render, screen } from "@testing-library/react"
 import { useFormatter, useTranslations } from "use-intl/react"
-import { expect, it } from "vite-plus/test"
+import { expect, it, vi } from "vite-plus/test"
 
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
@@ -15,6 +15,7 @@ import { ROOT_NAMESPACES, messagesQueryOptions, preloadNamespaces } from "~/src/
 
 import errorsGlobalMessages from "~/messages/en-US/errors.global.json"
 import pagesLandingMessages from "~/messages/en-US/pages.landing.json"
+import { ROUTES } from "~/src/routes"
 
 const ACTIVATED_AT = new Date("2025-01-01T12:00:00Z")
 const PUBLISHED_ON = new Date("2026-11-14")
@@ -117,4 +118,56 @@ it("formats dates in UTC for a visitor nobody has signed in as, and keeps calend
 
   expect(screen.getByTestId("instant")).toHaveTextContent("Jan 1, 2025, 12:00 PM UTC")
   expect(screen.getByTestId("calendar-date")).toHaveTextContent("Nov 14, 2026")
+})
+
+it("renders again when navigation changes the namespaces its routes declare, and not on any other navigation", async () => {
+  const renders = vi.fn<ProfilerOnRenderCallback>()
+  const Translations = ({ children }: Readonly<{ children: ReactNode }>) => (
+    <>
+      <Profiler id="translations" onRender={renders}>
+        <TranslationsProvider>
+          <Probe />
+        </TranslationsProvider>
+      </Profiler>
+      {children}
+    </>
+  )
+  const root = createRootRoute({ component: Outlet })
+  const privacy = createRoute({ component: () => <h1>Privacy</h1>, getParentRoute: () => root, path: ROUTES.PRIVACY })
+  const terms = createRoute({ component: () => <h1>Terms</h1>, getParentRoute: () => root, path: ROUTES.TERMS })
+  const home = createRoute({
+    component: () => <h1>Home</h1>,
+    getParentRoute: () => root,
+    path: ROUTES.HOME,
+    staticData: { namespaces: ["pages.landing"] },
+  })
+  const router = createRouter({
+    InnerWrap: Translations,
+    history: createMemoryHistory({ initialEntries: [ROUTES.PRIVACY] }),
+    routeTree: root.addChildren([privacy, terms, home]),
+  })
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  await preloadNamespaces({ locale: I18N.DEFAULT_LOCALE, namespaces: [...ROOT_NAMESPACES, "pages.landing"], queryClient })
+  render(
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  )
+  await act(() => router.load())
+  renders.mockClear()
+
+  await act(() => router.navigate({ to: ROUTES.TERMS }))
+  expect(screen.getByRole("heading", { name: "Terms" })).toBeInTheDocument()
+  expect(renders).not.toHaveBeenCalled()
+
+  await act(() => router.navigate({ to: ROUTES.HOME }))
+  expect(screen.getByRole("heading", { name: "Home" })).toBeInTheDocument()
+  expect(renders).toHaveBeenCalledWith(
+    "translations",
+    "update",
+    expect.any(Number),
+    expect.any(Number),
+    expect.any(Number),
+    expect.any(Number),
+  )
 })

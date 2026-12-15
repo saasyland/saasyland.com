@@ -1,0 +1,3 @@
+- Geändert: Ein Browsertest, der erst bei einer Wiederholung besteht, lässt den CI-Lauf jetzt scheitern, sodass die Merge-Queue keinen instabilen Test annimmt. Siehe [Playwright](/docs/tooling/playwright#configuration).
+- Behoben: Der Button der Docs-Suche öffnet die Suche auch, wenn er gedrückt wird, bevor der Suchdialog hydriert ist; der Klick ging vorher verloren.
+- Behoben: Acht Browsertests, die beim ersten Versuch manchmal scheiterten, warten auf das Ereignis, das sie prüfen, statt mit ihm um die Wette zu laufen.

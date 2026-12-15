@@ -21,6 +21,7 @@ import { addChapter, addLesson, choose, createCourse, deleteCourse, newSlug, sig
 import { chooseRowAction } from "~/e2e/fixtures/data-grid"
 import type { BasePage } from "~/e2e/pages"
 import { ownAddress } from "~/e2e/fixtures/address"
+import { builtServerFunction } from "~/e2e/fixtures/server-functions"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
 const [, customer] = TEST_ACCOUNTS
@@ -61,6 +62,14 @@ const buildCourse = async (page: Page, appPage: BasePage, title: string) => {
 }
 
 const visitorPage = async (browser: Browser): Promise<Page> => browser.newPage()
+
+const saveDetails = async (page: Page): Promise<void> => {
+  const { id } = await builtServerFunction("updateCourse")
+  const saved = page.waitForResponse((response) => response.url().includes(id))
+  await page.getByRole("button", { name: "Save details" }).click()
+  const response = await saved
+  expect(response.ok()).toBe(true)
+}
 
 const customerPage = async (browser: Browser, origin: string): Promise<Page> => {
   const context = await browser.newContext()
@@ -153,8 +162,7 @@ test.describe("course editing", () => {
     await expect(visitor.getByText("Ship a course edit without a deploy")).toBeVisible()
 
     await choose(page.locator("form"), "Status", "Draft")
-    await page.getByRole("button", { name: "Save details" }).click()
-    await expect(page.getByText("Details saved")).toBeVisible()
+    await saveDetails(page)
     expect(await visit(visitor, coursePath(course.slug))).toBe(HTTP_STATUS.NOT_FOUND)
     await visit(visitor, ROUTES.COURSES)
     await expect(visitor.getByRole("link", { name: new RegExp(edited.title, "u") })).toHaveCount(0)

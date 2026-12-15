@@ -1,0 +1,3 @@
+- Modifié : un test navigateur qui ne réussit qu’à une relance fait désormais échouer l’exécution de CI, si bien que la file de merge n’accepte aucun test instable. Voir [Playwright](/docs/tooling/playwright#configuration).
+- Corrigé : le bouton de recherche de la documentation ouvre la recherche même s’il est pressé avant l’hydratation du dialogue de recherche ; le clic était auparavant perdu.
+- Corrigé : huit tests navigateur qui échouaient parfois à leur premier essai attendent l’événement qu’ils vérifient au lieu de faire la course avec lui.

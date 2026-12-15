@@ -1,0 +1,3 @@
+- Modificato: un test del browser che passa solo a un retry ora fa fallire l’esecuzione di CI, così la merge queue non accetta alcun test instabile. Vedi [Playwright](/docs/tooling/playwright#configuration).
+- Corretto: il pulsante di ricerca della documentazione apre la ricerca anche se viene premuto prima che la finestra di ricerca sia idratata; prima la pressione andava persa.
+- Corretto: otto test del browser che a volte fallivano al primo tentativo aspettano l’evento che verificano invece di gareggiare con esso.

@@ -47,7 +47,9 @@ for (const preference of PREFERENCES) {
       })
       observer.observe(document, { childList: true, subtree: true })
     })
-    await page.route("**/*", (route) => (route.request().resourceType() === "script" ? route.abort() : route.continue()))
+    await page.route("**/*", (route) =>
+      route.request().resourceType() === "script" ? route.fulfill({ body: "", contentType: "text/javascript" }) : route.continue(),
+    )
     const account = TEST_ACCOUNTS[0]
     const signedIn = await page.request.post("/api/auth/sign-in/email", {
       data: { email: account.email, password: TEST_PASSWORD },

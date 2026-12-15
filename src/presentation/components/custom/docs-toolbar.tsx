@@ -3,11 +3,12 @@ import type { JSX } from "react"
 import { buttonVariants } from "@fumadocs/base-ui/components/ui/button"
 import { useTreePath } from "@fumadocs/base-ui/contexts/tree"
 import { SidebarTrigger } from "@fumadocs/base-ui/layouts/docs/slots/sidebar"
-import { SearchTrigger } from "@fumadocs/base-ui/layouts/shared/slots/search-trigger"
 import { PanelLeft } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
 import { cn } from "~/src/lib/cn"
+
+import { DocsSearchTrigger } from "~/src/presentation/components/custom/docs-search-trigger"
 
 const BUTTON_SIZE = "size-11"
 const CURRENT_PAGE_INDEX = -1
@@ -23,7 +24,7 @@ export const DocsToolbar = (): JSX.Element => {
           <PanelLeft aria-hidden strokeWidth={1.5} />
         </SidebarTrigger>
         <p className="min-w-0 flex-1 truncate px-1 text-sm font-medium">{page?.name ?? t("header.docs")}</p>
-        <SearchTrigger className={BUTTON_SIZE} size="icon" />
+        <DocsSearchTrigger className={BUTTON_SIZE} size="icon" />
       </header>
     </nav>
   )

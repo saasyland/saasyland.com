@@ -1,0 +1,3 @@
+- Alterado: um teste de navegador que só passa numa nova tentativa agora faz a execução do CI falhar, então a fila de merge não aceita nenhum teste instável. Veja [Playwright](/docs/tooling/playwright#configuration).
+- Corrigido: o botão de pesquisa da documentação abre a pesquisa mesmo quando é pressionado antes de o diálogo de pesquisa ser hidratado; antes o clique se perdia.
+- Corrigido: oito testes de navegador que às vezes falhavam na primeira tentativa esperam o evento que verificam, em vez de disputar corrida com ele.

@@ -9,6 +9,8 @@ import { expect, test } from "~/e2e/fixtures/auth"
 import { BasePage } from "~/e2e/pages"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
+import authNavigation from "~/messages/en-US/navigation.auth.json" with { type: "json" }
+
 const LANDING_CPU_SLOWDOWN = 4
 
 const SERVER_FUNCTION_PATH = "/_serverFn/"
@@ -185,7 +187,7 @@ test("a signed-in visitor who presses a header link while the landing page hydra
   }
   await page.goto("/", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await appPage.waitForAppReady()
-  await page.getByRole("banner").locator('a[href^="/auth/sign-in"]').first().click()
+  await page.getByRole("banner").getByRole("link", { exact: true, name: authNavigation.header.account }).first().click()
   await expect(page).toHaveURL(/\/app\/?$/u)
   await appPage.waitForAppReady()
   await expect(page.getByRole("heading", { name: "Overview", exact: true })).toBeVisible()

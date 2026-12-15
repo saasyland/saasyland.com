@@ -58,18 +58,15 @@ interface PageFetch {
 
 const reportFetches = (recorder: string): void => {
   const nativeFetch = globalThis.fetch
-  globalThis.fetch = Object.assign(
-    async (...request: Parameters<typeof fetch>) => {
-      const { cache, url } = new Request(...request)
-      const record: unknown = Reflect.get(globalThis, recorder)
-      if (typeof record === "function") {
-        await record(url, cache)
-      }
+  globalThis.fetch = async (...request: Parameters<typeof fetch>) => {
+    const { cache, url } = new Request(...request)
+    const record: unknown = Reflect.get(globalThis, recorder)
+    if (typeof record === "function") {
+      await record(url, cache)
+    }
 
-      return nativeFetch(...request)
-    },
-    { preconnect: nativeFetch.preconnect },
-  )
+    return nativeFetch(...request)
+  }
 }
 
 const recordFetches = async (page: Page): Promise<PageFetch[]> => {

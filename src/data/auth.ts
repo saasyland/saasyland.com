@@ -2,10 +2,15 @@ import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
 
 import { ROUTES } from "~/src/routes"
 
+export const OAUTH_CLIENT_ID_VARIABLE = {
+  [AUTH_PROVIDER.GITHUB]: "AUTH_GITHUB_CLIENT_ID",
+  [AUTH_PROVIDER.GOOGLE]: "AUTH_GOOGLE_CLIENT_ID",
+} as const
+
 interface OAuthClient {
   readonly authorizeOrigin: string
   readonly clientIdFormat: RegExp
-  readonly clientIdVariable: keyof Cloudflare.Env
+  readonly clientIdVariable: (typeof OAUTH_CLIENT_ID_VARIABLE)[keyof typeof OAUTH_CLIENT_ID_VARIABLE]
 }
 
 export const AUTH_ASSURANCES = ["coverage", "pricing", "ownership"] as const
@@ -62,12 +67,12 @@ export const OAUTH_CLIENTS = {
   [AUTH_PROVIDER.GITHUB]: {
     authorizeOrigin: "https://github.com",
     clientIdFormat: /^(?:[\da-f]{20}|Iv1\.[\da-f]{16}|[IO]v23[\dA-Za-z]{16})$/u,
-    clientIdVariable: "AUTH_GITHUB_CLIENT_ID",
+    clientIdVariable: OAUTH_CLIENT_ID_VARIABLE[AUTH_PROVIDER.GITHUB],
   },
   [AUTH_PROVIDER.GOOGLE]: {
     authorizeOrigin: "https://accounts.google.com",
     clientIdFormat: /^\d+-[\da-z]+\.apps\.googleusercontent\.com$/u,
-    clientIdVariable: "AUTH_GOOGLE_CLIENT_ID",
+    clientIdVariable: OAUTH_CLIENT_ID_VARIABLE[AUTH_PROVIDER.GOOGLE],
   },
 } as const satisfies Record<(typeof OAUTH_PROVIDERS)[number]["id"], OAuthClient>
 

@@ -23,12 +23,16 @@ import { COURSE_COVER_PATH_PREFIX } from "~/src/modules/course/course.cover"
 import { bundleObjectKey, signBundle } from "~/src/modules/license/license.bundles"
 import { BUNDLE_PATH_PREFIX, LICENSE_TIER } from "~/src/modules/license/license.constants"
 import { PPP_ATTRIBUTE, TIER_PRICE_SLOT } from "~/src/modules/license/license.pricing"
-import { SESSION_ATTRIBUTE, SESSION_COOKIE_NAMES } from "~/src/modules/session/session.rewrite"
+import { SESSION_ATTRIBUTE, SESSION_COOKIE_NAMES } from "~/src/modules/session/session.constants"
 
-import { IMMUTABLE_CACHE_CONTROL, IMMUTABLE_FILE_PATH_PREFIXES, MISSING_FILE_CACHE_CONTROL } from "~/src/data/static-files"
+import {
+  IMMUTABLE_CACHE_CONTROL,
+  IMMUTABLE_FILE_PATH_PREFIXES,
+  MEDIA_PATH_PREFIX,
+  MISSING_FILE_CACHE_CONTROL,
+} from "~/src/data/static-files"
 
 import { documentPolicy } from "~/src/lib/content-security-policy"
-import { MEDIA_PATH_PREFIX } from "~/src/lib/media-response"
 import { FETCH_METADATA, FETCH_SITE } from "~/src/lib/page-view-counter"
 import { SITEMAP_CONTENT_TYPE } from "~/src/lib/sitemap"
 

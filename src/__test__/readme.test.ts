@@ -20,11 +20,10 @@ import { LOCAL_SERVER, TEST_SERVER_PORTS } from "~/src/data/local-server"
 import { ADMIN_NAVIGATION, FOOTER_NAVIGATION } from "~/src/data/navigation"
 import { FOOTER_COLUMN } from "~/src/data/navigation.constants"
 import { REFUND_TERMS } from "~/src/data/refunds"
-import { IMMUTABLE_FILE_PATH_PREFIXES } from "~/src/data/static-files"
+import { IMMUTABLE_FILE_PATH_PREFIXES, MEDIA_PATH_PREFIX } from "~/src/data/static-files"
 
 import { LIVE_SITE_CHECKS, LIVE_SITE_CHECK_RETRY_DELAYS_MS } from "~/src/lib/deployment"
 import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/executables"
-import { MEDIA_PATH_PREFIX } from "~/src/lib/media-response"
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 import { codeUnitOrder } from "~/src/lib/sort-order"
 

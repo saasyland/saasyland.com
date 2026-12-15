@@ -13,7 +13,7 @@ import {
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
 
-import { SESSION_ATTRIBUTE } from "~/src/modules/session/session.rewrite"
+import { SESSION_ATTRIBUTE } from "~/src/modules/session/session.constants"
 
 import { useVisitorWorkspace } from "~/src/hooks/use-visitor-workspace"
 

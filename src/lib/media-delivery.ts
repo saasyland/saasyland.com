@@ -4,9 +4,9 @@ import { env, waitUntil } from "cloudflare:workers"
 
 import { HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
-import { IMMUTABLE_CACHE_CONTROL } from "~/src/data/static-files"
+import { IMMUTABLE_CACHE_CONTROL, MEDIA_PATH_PREFIX } from "~/src/data/static-files"
 
-import { MEDIA_PATH_PREFIX, emptyResponse, isReadRequest, methodNotAllowed, objectHeaders, serveObject } from "~/src/lib/media-response"
+import { emptyResponse, isReadRequest, methodNotAllowed, objectHeaders, serveObject } from "~/src/lib/media-response"
 
 interface StoredImage {
   readonly cacheName: string

@@ -7,7 +7,7 @@ import { createClientOnlyFn } from "@tanstack/react-start"
 import { hasPermission } from "~/src/integrations/better-auth/auth.access"
 import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
 
-import { SESSION_ATTRIBUTE } from "~/src/modules/session/session.rewrite"
+import { SESSION_ATTRIBUTE } from "~/src/modules/session/session.constants"
 
 import { ROUTES } from "~/src/routes"
 

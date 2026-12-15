@@ -12,12 +12,12 @@ import { LESSON_ATTACHMENT_PATH_PREFIX } from "~/src/modules/lesson-attachment/l
 import { BUNDLE_PATH_PREFIX } from "~/src/modules/license/license.constants"
 import { markSession } from "~/src/modules/session/session.rewrite"
 
-import { DOCUMENT_FILE_NAME, IMMUTABLE_FILE_PATH_PREFIXES, MISSING_FILE_CACHE_CONTROL } from "~/src/data/static-files"
+import { DOCUMENT_FILE_NAME, IMMUTABLE_FILE_PATH_PREFIXES, MEDIA_PATH_PREFIX, MISSING_FILE_CACHE_CONTROL } from "~/src/data/static-files"
 
-import { createNonce, documentPolicy, withNonce } from "~/src/lib/content-security-policy"
+import { createNonce, documentPolicy } from "~/src/lib/content-security-policy"
 import { serializeCookie } from "~/src/lib/cookie"
-import { MEDIA_PATH_PREFIX } from "~/src/lib/media-response"
 import { findMovedPage, redirectToMovedPage } from "~/src/lib/moved-pages"
+import { withNonce } from "~/src/lib/nonce-rewrite"
 import { isSelfFramed, setDocumentHeaders, withSecurityHeaders, withSelfFraming } from "~/src/lib/response-headers"
 
 import { ROUTES } from "~/src/routes"

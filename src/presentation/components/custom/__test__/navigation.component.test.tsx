@@ -14,7 +14,7 @@ import {
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { getNavigationLabel, getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
-import { SESSION_ATTRIBUTE } from "~/src/modules/session/session.rewrite"
+import { SESSION_ATTRIBUTE } from "~/src/modules/session/session.constants"
 
 import { HEADER_NAVIGATION } from "~/src/data/navigation"
 import { MARKETING_SECTION_IDS, SITE_CONTENT_ID, SITE_MENU_ID } from "~/src/data/navigation.constants"

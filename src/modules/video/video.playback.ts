@@ -1,8 +1,9 @@
 import { VIDEO_FILES } from "~/src/modules/video/video.constants"
 import type { Video } from "~/src/modules/video/video.types"
 
+import { MEDIA_PATH_PREFIX } from "~/src/data/static-files"
+
 import { signHmac, verifyHmac } from "~/src/lib/hmac"
-import { MEDIA_PATH_PREFIX } from "~/src/lib/media-response"
 import { isUnexpired, signedExpiry } from "~/src/lib/signed-expiry"
 
 const SIGNING_INFO = "saasyland:video-playback"

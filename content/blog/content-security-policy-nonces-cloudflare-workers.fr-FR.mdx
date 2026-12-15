@@ -296,7 +296,7 @@ Le prérendu est bon pour la vitesse et mauvais pour les nonces : un fichier st
 
 La plupart des pages publiques de saasyland.com, la page d’accueil, la documentation, le blog et les pages légales, sont prérendues au moment du build et servies depuis le binding `ASSETS`. Le Worker utilise l’option 2 : la première branche de `render` ci-dessus donne un nouveau nonce à une réponse HTML prérendue et fait passer son corps en flux par `withNonce`, un `HTMLRewriter` :
 
-```ts title="src/lib/content-security-policy.ts"
+```ts title="src/lib/nonce-rewrite.ts"
 export const withNonce = (page: Response, nonce: string): Response => {
   const nonceElement = {
     element: (element: { setAttribute: (name: string, value: string) => unknown }): void => {

@@ -295,7 +295,7 @@ Prerendering ist gut für die Geschwindigkeit und schlecht für Nonces: Eine sta
 
 Die meisten öffentlichen Seiten von saasyland.com, die Landingpage, die Dokumentation, der Blog und die Rechtstexte, werden beim Build vorgerendert und über das Binding `ASSETS` ausgeliefert. Der Worker nutzt Möglichkeit 2: Der erste Zweig von `render` oben gibt einer vorgerenderten HTML-Antwort eine neue Nonce und streamt ihren Body durch `withNonce`, einen `HTMLRewriter`:
 
-```ts title="src/lib/content-security-policy.ts"
+```ts title="src/lib/nonce-rewrite.ts"
 export const withNonce = (page: Response, nonce: string): Response => {
   const nonceElement = {
     element: (element: { setAttribute: (name: string, value: string) => unknown }): void => {

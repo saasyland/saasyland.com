@@ -2,7 +2,7 @@ import * as zod from "zod"
 
 import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { githubTestIdentity } from "~/e2e/data/github"
+import { GITHUB_AUTHORIZE_TEST_PATH, githubTestIdentity } from "~/e2e/data/github"
 import {
   GOOGLE_AUTHORIZE_TEST_PATH,
   GOOGLE_CALLBACK_PATH,
@@ -15,8 +15,6 @@ import {
 import { ROUTES } from "~/src/routes"
 import { encryptedTestTwoFactor } from "~/e2e/data/two-factor"
 import { TEST_WORKER_KIND, type TestWorkerEntry } from "~/e2e/data/worker"
-
-export const GITHUB_AUTHORIZE_TEST_PATH = "/__test/github/authorize"
 
 const GITHUB_CALLBACK_PATH = `${ROUTES.API.AUTH.BASE}/callback/${AUTH_PROVIDER.GITHUB}`
 

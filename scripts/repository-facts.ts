@@ -13,6 +13,7 @@ import { VISUAL_LOCALES, VISUAL_MAX_DIFF_PIXEL_RATIO, VISUAL_VIEWPORTS } from ".
 import playwrightConfig, { CI_RETRIES, CI_WORKERS, DEV_RETRIES, LOCAL_WORKERS } from "../playwright.config.ts"
 import { GERMAN_NAMES, GERMAN_PHRASES, GERMAN_TERMS } from "../src/data/german-glossary.ts"
 import { POLISH_NAMES, POLISH_PHRASES, POLISH_TERMS } from "../src/data/polish-glossary.ts"
+import { SKILL_DESCRIPTION_BUDGET } from "../src/data/skills.ts"
 import { SONAR_COVERAGE, SONAR_LINTED_RULES, SONAR_PLUGIN, SONAR_TYPE_AWARE_RULES, type SonarCoverage } from "../src/data/sonar.ts"
 import { IMMUTABLE_CACHE_SECONDS } from "../src/data/static-files.ts"
 import { MILLISECONDS_PER_SECOND, SECONDS_PER_DAY } from "../src/lib/duration.ts"
@@ -455,6 +456,7 @@ export const collectRepositoryFacts = (config: unknown) => {
     radiusMdPixels: radius.md,
     radiusSmPixels: radius.sm,
     reactMajor: majorVersionOf("react"),
+    skillDescriptionBudget: SKILL_DESCRIPTION_BUDGET,
     sonarLintedRules: SONAR_LINTED_RULES.length,
     sonarTypeAwareRules: Object.keys(SONAR_TYPE_AWARE_RULES).length,
     sonarUncoveredRules: sonarRulesCoveredBy(SONAR_COVERAGE.NONE),

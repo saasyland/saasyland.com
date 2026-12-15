@@ -1,9 +1,11 @@
+import { frontmatter } from "fumadocs-core/content/md/frontmatter"
 import { createHash } from "node:crypto"
 import { existsSync, lstatSync, readFileSync, readdirSync, readlinkSync, realpathSync, statSync } from "node:fs"
 import { join, sep } from "node:path"
 import process from "node:process"
+import * as zod from "zod"
 
-import { SKILL_SOURCES } from "~/src/data/skills"
+import { SKILL_DESCRIPTION_BUDGET, SKILL_SOURCES } from "~/src/data/skills"
 
 import { BUN_LOCK, type Dependency, PACKAGE_JSON, readDependencies } from "~/scripts/dependencies"
 import { FAILURE_EXIT_CODE } from "~/scripts/run-command"
@@ -19,7 +21,7 @@ import {
   readSkillsLock,
   skillPackageVersions,
 } from "~/scripts/skills-lock"
-import { AGENTS_SKILLS, CLAUDE_SKILLS, groupRoot, linkTarget, skillLocation } from "~/scripts/sync-skills"
+import { AGENTS_SKILLS, CLAUDE_SKILLS, linkTarget } from "~/scripts/sync-skills"
 
 const SKILL_FILE = "SKILL.md"
 const PATH_SEPARATOR = "/"
@@ -29,6 +31,8 @@ const LINE_ENDING = "\n"
 const NUL_BYTE = 0
 const EXCLUDED_FILES = new Set(["metadata.json"])
 const EXCLUDED_DIRECTORIES = new Set([".git", "__pycache__", "__pypackages__"])
+
+const skillFrontmatterSchema = zod.object({ description: zod.string().min(1) })
 
 interface SkillFile {
   readonly content: Buffer
@@ -107,8 +111,7 @@ export const sourceProblems = (skills: SkillsLock): string[] => {
     ...[...locked]
       .filter((source) => !isSkillSource(source))
       .map(
-        (source) =>
-          `${source} is in ${SKILLS_LOCK} but not in SKILL_SOURCES (src/data/skills.ts): add its group and the packages its skills document`,
+        (source) => `${source} is in ${SKILLS_LOCK} but not in SKILL_SOURCES (src/data/skills.ts): add the packages its skills document`,
       ),
     ...Object.keys(SKILL_SOURCES)
       .filter((source) => !locked.has(source))
@@ -146,34 +149,22 @@ export const packageProblems = (dependencies: readonly Dependency[], recorded: P
   ]
 }
 
-interface InstalledLayout {
-  readonly directory: string
-  readonly groups: ReadonlySet<string>
-  readonly locations: ReadonlySet<string>
+const holdsNestedSkills = (directory: string, name: string): boolean =>
+  statSync(join(directory, name)).isDirectory() &&
+  readdirSync(join(directory, name)).some((child) => existsSync(join(directory, name, child, SKILL_FILE)))
+
+const unexpectedEntry = (directory: string, name: string): string => {
+  if (holdsNestedSkills(directory, name)) {
+    return `${AGENTS_SKILLS}/${name} holds skills a folder deeper than ${AGENTS_SKILLS}/<name>/${SKILL_FILE}, where agents do not find them: run ${SKILLS_SYNC_COMMAND}`
+  }
+
+  return `${AGENTS_SKILLS}/${name} is not in ${SKILLS_LOCK}: run ${SKILLS_SYNC_COMMAND}`
 }
 
-const unexpectedEntries = (layout: InstalledLayout, relative: string): string[] =>
-  readdirSync(join(layout.directory, relative)).flatMap((name) => {
-    const path = relative.length === 0 ? name : `${relative}${PATH_SEPARATOR}${name}`
+const linksToSkill = (directory: string, name: string): boolean =>
+  lstatSync(join(directory, name)).isSymbolicLink() && readlinkSync(join(directory, name)) === linkTarget(name)
 
-    if (layout.locations.has(path)) {
-      return []
-    }
-
-    if (layout.groups.has(path)) {
-      return unexpectedEntries(layout, path)
-    }
-
-    return [`${AGENTS_SKILLS}/${path} is not in ${SKILLS_LOCK}: run ${SKILLS_SYNC_COMMAND}`]
-  })
-
-const parentsOf = (location: string): string[] => {
-  const parts = location.split(PATH_SEPARATOR)
-
-  return parts.slice(1).map((_, index) => parts.slice(0, index + 1).join(PATH_SEPARATOR))
-}
-
-const linkProblems = (root: string, roots: readonly string[]): string[] => {
+const linkProblems = (root: string, names: readonly string[]): string[] => {
   const directory = join(root, CLAUDE_SKILLS)
 
   if (!existsSync(directory)) {
@@ -183,32 +174,60 @@ const linkProblems = (root: string, roots: readonly string[]): string[] => {
   const present = readdirSync(directory)
 
   return [
-    ...roots
-      .filter(
-        (group) =>
-          !present.includes(group) ||
-          !lstatSync(join(directory, group)).isSymbolicLink() ||
-          readlinkSync(join(directory, group)) !== linkTarget(group),
-      )
-      .map((group) => `${CLAUDE_SKILLS}/${group} does not link to ${AGENTS_SKILLS}/${group}: run ${SKILLS_SYNC_COMMAND}`),
+    ...names
+      .filter((name) => !present.includes(name) || !linksToSkill(directory, name))
+      .map((name) => `${CLAUDE_SKILLS}/${name} does not link to ${AGENTS_SKILLS}/${name}: run ${SKILLS_SYNC_COMMAND}`),
     ...present
-      .filter((name) => !roots.includes(name))
-      .map((name) => `${CLAUDE_SKILLS}/${name} is not a skill group: run ${SKILLS_SYNC_COMMAND}`),
+      .filter((name) => !names.includes(name))
+      .map((name) => `${CLAUDE_SKILLS}/${name} is not a locked skill: run ${SKILLS_SYNC_COMMAND}`),
   ]
 }
 
-const installedSkillProblem = (directory: string, location: string, hash: string): string[] => {
-  const path = join(directory, location)
+const installedSkillProblem = (directory: string, name: string, hash: string): string[] => {
+  const path = join(directory, name)
 
   if (!existsSync(join(path, SKILL_FILE))) {
-    return [`${AGENTS_SKILLS}/${location} is missing: run ${SKILLS_SYNC_COMMAND}`]
+    return [`${AGENTS_SKILLS}/${name}/${SKILL_FILE} is missing: run ${SKILLS_SYNC_COMMAND}`]
   }
 
   if (skillFolderHash(path) === hash) {
     return []
   }
 
-  return [`${AGENTS_SKILLS}/${location} differs from ${SKILLS_LOCK}: run ${SKILLS_SYNC_COMMAND} to restore it`]
+  return [`${AGENTS_SKILLS}/${name} differs from ${SKILLS_LOCK}: run ${SKILLS_SYNC_COMMAND} to restore it`]
+}
+
+interface Description {
+  readonly length: number
+  readonly problems: readonly string[]
+}
+
+const skillDescription = (directory: string, name: string): Description => {
+  const source = readFileSync(join(directory, name, SKILL_FILE), "utf8")
+  const parsed = skillFrontmatterSchema.safeParse(frontmatter(source).data)
+
+  if (parsed.success) {
+    return { length: parsed.data.description.length, problems: [] }
+  }
+
+  return { length: 0, problems: [`${AGENTS_SKILLS}/${name}/${SKILL_FILE} has no description, so agents cannot tell when to use it`] }
+}
+
+export const descriptionProblems = (directory: string, names: readonly string[]): string[] => {
+  const descriptions = names
+    .filter((name) => existsSync(join(directory, name, SKILL_FILE)))
+    .map((name) => skillDescription(directory, name))
+  const characters = descriptions.reduce((total, { length }) => total + length, 0)
+  const problems = descriptions.flatMap((description) => description.problems)
+
+  if (characters <= SKILL_DESCRIPTION_BUDGET) {
+    return problems
+  }
+
+  return [
+    ...problems,
+    `The skills' descriptions take ${String(characters)} characters, more than the ${String(SKILL_DESCRIPTION_BUDGET)} that fit in an agent's skill listing: drop skills from ${SKILLS_LOCK}`,
+  ]
 }
 
 export const installProblems = (root: string, skills: SkillsLock): string[] => {
@@ -218,15 +237,15 @@ export const installProblems = (root: string, skills: SkillsLock): string[] => {
     return []
   }
 
-  const installed = Object.entries(skills).map(([name, entry]) => ({ hash: entry.computedHash, location: skillLocation(name, entry) }))
-  const locations = new Set(installed.map(({ location }) => location))
-  const groups = new Set(installed.flatMap(({ location }) => parentsOf(location)))
-  const roots = [...new Set([...groups].map((group) => groupRoot(group)))].toSorted((left, right) => left.localeCompare(right))
+  const names = Object.keys(skills).toSorted((left, right) => left.localeCompare(right))
 
   return [
-    ...installed.flatMap(({ hash, location }) => installedSkillProblem(directory, location, hash)),
-    ...unexpectedEntries({ directory, groups, locations }, ""),
-    ...linkProblems(root, roots),
+    ...Object.entries(skills).flatMap(([name, { computedHash }]) => installedSkillProblem(directory, name, computedHash)),
+    ...readdirSync(directory)
+      .filter((name) => !names.includes(name))
+      .map((name) => unexpectedEntry(directory, name)),
+    ...linkProblems(root, names),
+    ...descriptionProblems(directory, names),
   ]
 }
 

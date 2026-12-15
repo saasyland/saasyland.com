@@ -1,0 +1,2 @@
+- Zmieniono: `bun run skills:sync` instaluje każdą umiejętność dostawcy jeden folder w głąb, w `.agents/skills/<name>`, i tworzy do niej dowiązanie w `.claude/skills/<name>`, gdzie znajduje ją Claude Code, a plik blokady zawiera tylko umiejętności dla bibliotek, których używa kod. `bun run check:skills` kończy się błędem przy umiejętności leżącej głębiej, brakującym dowiązaniu i opisach ponad limit. Zobacz [Umiejętności agentów](/docs/tooling/agent-skills).
+- Zmieniono: `bun run clean:hardcore` zachowuje `skills-lock.json`.

@@ -1,0 +1,10 @@
+---
+title: "review-change"
+description: "Relit une modification au regard des conventions et de la demande, cherche les contournements des vérifications et signale chaque constat avec son fichier, sa ligne et sa correction."
+metaTitle: "review-change : relire une modification de SaaSy Land"
+metaDescription: "Relit une modification selon les conventions et la demande, repère les vérifications contournées et donne chaque constat avec fichier, ligne et correctif."
+---
+
+Un agent lance cette skill avant qu’une pull request entre dans la file de fusion, idéalement dans une nouvelle session qui n’a pas écrit la modification. Il lit tout le diff, contrôle les conventions qu’aucune vérification n’impose et les chemins sous revue humaine, et cherche les tests ou les vérifications affaiblis dans le seul but de passer. Ses constats éclairent une personne ; ce sont les vérifications de la CI qui décident.
+
+<SkillFile name="review-change" />

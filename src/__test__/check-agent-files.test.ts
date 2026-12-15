@@ -5,14 +5,8 @@ import { createSkillsRepository } from "~/src/platform/testing/lib/skills-reposi
 import { AGENTS_FILE, AGENTS_FILE_MAX_WORDS, AGENTS_FILE_REVIEW_HEADING, CLAUDE_FILE, CLAUDE_FILE_SOURCE } from "~/src/data/agent-files"
 import { HUMAN_REVIEW_PATHS } from "~/src/data/human-review"
 
-import {
-  agentFileProblems,
-  budgetProblems,
-  claudeFileProblems,
-  humanReviewProblems,
-  namedSkills,
-  skillProblems,
-} from "~/scripts/check-agent-files"
+import { agentFileProblems, budgetProblems, claudeFileProblems, humanReviewProblems, skillProblems } from "~/scripts/check-agent-files"
+import { namedSkills } from "~/scripts/check-own-skills"
 import { type LockedSkill, SKILLS_LOCK } from "~/scripts/skills-lock"
 
 const RESEND = "resend"

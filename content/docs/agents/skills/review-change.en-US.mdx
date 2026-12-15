@@ -1,0 +1,10 @@
+---
+title: "review-change"
+description: "Reviews a change against the conventions and against what was asked, looks for gaming of the checks, and reports each finding with its file, line and fix."
+metaTitle: "review-change: reviewing a change in SaaSy Land"
+metaDescription: "Reviews a change against the conventions and against what was asked, looks for gaming of the checks, and reports each finding with its file, line and fix."
+---
+
+An agent starts this skill before a pull request is queued, ideally in a fresh session that did not write the change. It reads the whole diff, checks the conventions that no check enforces and the paths under human review, and looks for tests or checks weakened only to pass. Its findings advise a person; the checks in CI decide.
+
+<SkillFile name="review-change" />

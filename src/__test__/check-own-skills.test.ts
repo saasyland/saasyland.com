@@ -99,6 +99,14 @@ describe("ownSkillProblems", () => {
     ])
   })
 
+  it("names a skill that neither the lock nor the repository has, in the skill and its references", () => {
+    const body = " Read the vendor skill `resend`, then the skills `fix-bug` and `missing-skill`."
+
+    const problems = ownSkillProblems([skill(skillSource({ body }))], goodRepository())
+
+    expect(problems).toStrictEqual([`${FILE} names the skill missing-skill, which no skill has`])
+  })
+
   it("names a lint rule the configuration lacks and a check no workflow runs, in the skill and its references", () => {
     const body = ` Keep \`${LINT_RULE}\` and \`src/lib\` passing, then wait for the \`${CHECK}\` check and the \`Missing job\` check.`
     const references = [{ isFile: true, name: REFERENCE, source: "Fix `radius/no-off-scale` first." }]

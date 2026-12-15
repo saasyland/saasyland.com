@@ -9,21 +9,14 @@ import { HUMAN_REVIEW_PATHS } from "~/src/data/human-review"
 
 import { countWords } from "~/src/lib/word-count"
 
-import { ownSkillProblems, readOwnSkills, skillRepository } from "~/scripts/check-own-skills"
+import { namedSkills, ownSkillProblems, readOwnSkills, skillRepository } from "~/scripts/check-own-skills"
 import { FAILURE_EXIT_CODE } from "~/scripts/run-command"
 import { SKILLS_LOCK, readSkillsLock } from "~/scripts/skills-lock"
 import { ownSkills } from "~/scripts/sync-skills"
 
-const SKILL_NAMES = /\bskills? (?<names>`[\w-]+`(?:(?:, | and )`[\w-]+`)*)/gu
-const CODE_SPAN = /`(?<name>[\w-]+)`/gu
 const NEXT_SECTION = /\n## /u
 
 export const PASSED = `✅ ${AGENTS_FILE} stays within its word budget, names only skills it has, lists every path under human review, ${CLAUDE_FILE} imports it, and every own skill keeps its shape, links and docs pages.`
-
-export const namedSkills = (source: string): string[] =>
-  [...source.matchAll(SKILL_NAMES)].flatMap(({ groups }) =>
-    [...(groups?.["names"] ?? "").matchAll(CODE_SPAN)].map((match) => match.groups?.["name"] ?? ""),
-  )
 
 export const budgetProblems = (source: string): string[] => {
   const words = countWords(source)

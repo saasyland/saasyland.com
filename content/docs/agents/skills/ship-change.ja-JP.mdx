@@ -1,0 +1,10 @@
+---
+title: "ship-change"
+description: "完成した変更を出荷します。完了チェック、Conventional Commits 形式のコミット、プルリクエスト、その変更履歴のエントリ、通った CI、マージキューまでを扱います。"
+metaTitle: "ship-change：完成した変更からマージキューまで"
+metaDescription: "完成した変更を出荷するスキルです。完了チェック、Conventional Commits 形式のコミット、プルリクエスト、変更履歴のエントリ、CI、マージキューを扱います。"
+---
+
+エージェントは、変更を完了とする前やプルリクエストを開く前にこのスキルを起動します。`AGENTS.md` の完了の定義を実行し、[コミットの形式](/docs/conventions/git-workflow#commits)でコミットし、プルリクエストに番号が付いたら変更履歴のエントリを書き、人間によるレビューの対象の変更ではラベルを待ち、CI が通ったらプルリクエストをキューに入れます。最後に、変更したこと、飛ばしたこと、やり残したことを報告します。
+
+<SkillFile name="ship-change" />

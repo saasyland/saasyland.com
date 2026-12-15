@@ -1,0 +1,10 @@
+---
+title: "fix-bug"
+description: "Naprawia błąd u źródła: zaczyna od testu, który nie przechodzi na najniższym poziomie, na którym błąd widać, i zostawia ten test jako test regresyjny."
+metaTitle: "fix-bug: naprawa błędu u źródła w SaaSy Land"
+metaDescription: "Naprawia błąd u źródła: zaczyna od testu, który nie przechodzi na najniższym poziomie, na którym błąd widać, i zostawia ten test jako test regresyjny."
+---
+
+Agent uruchamia tę umiejętność, gdy coś nie działa albo rzuca wyjątek, a przyczyna jest znana. Najpierw pisze test, który nie przechodzi, naprawia przyczynę, a nie objaw, a błąd w bibliotece obchodzi łatką `bun patch` i zgłasza go w projekcie źródłowym. Gdy przyczyna nie jest jeszcze znana, najpierw stosuje się umiejętność [investigate-issue](/docs/agents/skills/investigate-issue).
+
+<SkillFile name="fix-bug" />

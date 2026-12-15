@@ -1,0 +1,10 @@
+---
+title: "upgrade-dependencies"
+description: "Met à jour les dépendances, les skills pour agents et les épinglages des Actions vers leurs dernières versions assez anciennes, adapte le code et traite les bugs en amont par des patchs Bun."
+metaTitle: "upgrade-dependencies : faire avancer chaque dépendance"
+metaDescription: "Met à jour dépendances, skills pour agents et épinglages d’Actions vers les dernières versions assez anciennes, adapte le code et applique des patchs Bun."
+---
+
+Seule une personne lance cette skill, avec `/upgrade-dependencies` dans Claude Code. Elle exécute `bun run deps:update`, lit le journal des modifications de chaque paquet qui a bougé, adapte le code à l’usage documenté et traite un bug d’une nouvelle version par un `bun patch` au lieu de revenir à une version antérieure du paquet, comme l’explique [Dépendances](/docs/conventions/dependencies).
+
+<SkillFile name="upgrade-dependencies" />

@@ -1,0 +1,10 @@
+---
+title: "fix-bug"
+description: "Fixes a bug at its root cause, starting from a failing test at the lowest level that shows it and keeping that test as the regression test."
+metaTitle: "fix-bug: fixing a bug at its cause in SaaSy Land"
+metaDescription: "Fixes a bug at its root cause, starting from a failing test at the lowest level that shows it and keeping that test as the regression test."
+---
+
+An agent starts this skill when something is broken or throws and the cause is known. It writes a failing test first, fixes the cause rather than the symptom, and carries a bug in a library as a `bun patch` with a report upstream. When the cause is not known yet, [investigate-issue](/docs/agents/skills/investigate-issue) comes first.
+
+<SkillFile name="fix-bug" />

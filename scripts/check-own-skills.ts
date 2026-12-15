@@ -26,6 +26,8 @@ const SECTION = /^## (?<title>.+)$/gmu
 const LISTED_CODE = /^- `(?<code>[^`]+)`/gmu
 const INLINE_CODE = /`(?<code>[^`\n]+)`/gu
 const LINT_RULE = /^[a-z-]+\/[a-z-]+$/u
+const SKILL_NAMES = /\bskills? (?<names>`[\w-]+`(?:(?:, | and )`[\w-]+`)*)/gu
+const SKILL_NAME_CODE = /`(?<name>[\w-]+)`/gu
 const NAMED_CHECK = /the `(?<name>[^`]+)` check\b/gu
 const WORKFLOW_JOB = /^ {4}name: (?<name>.+)$/gmu
 const LINT_CONFIGS = ["vite.config.ts", "src/data/sonar.ts"]
@@ -162,10 +164,22 @@ const checkNameProblems = ({ label, text }: SkillText, repository: SkillReposito
     .filter((name) => !repository.checkNames.has(name))
     .map((name) => `${label} names the ${name} check, which no workflow runs`)
 
-const nameProblems = (skill: OwnSkill, repository: SkillRepository): string[] => {
+export const namedSkills = (source: string): string[] =>
+  [...source.matchAll(SKILL_NAMES)].flatMap(({ groups }) =>
+    [...(groups?.["names"] ?? "").matchAll(SKILL_NAME_CODE)].map((match) => match.groups?.["name"] ?? ""),
+  )
+
+const skillNameProblems = ({ label, text }: SkillText, known: ReadonlySet<string>): string[] =>
+  [...new Set(namedSkills(text))].filter((name) => !known.has(name)).map((name) => `${label} names the skill ${name}, which no skill has`)
+
+const nameProblems = (skill: OwnSkill, repository: SkillRepository, known: ReadonlySet<string>): string[] => {
   const texts = textsOf(skill)
 
-  return [...texts.flatMap((text) => lintRuleProblems(text, repository)), ...texts.flatMap((text) => checkNameProblems(text, repository))]
+  return [
+    ...texts.flatMap((text) => lintRuleProblems(text, repository)),
+    ...texts.flatMap((text) => checkNameProblems(text, repository)),
+    ...texts.flatMap((text) => skillNameProblems(text, known)),
+  ]
 }
 
 const pageProblems = (skill: OwnSkill, repository: SkillRepository): string[] => {
@@ -196,12 +210,13 @@ const placementProblems = (skill: OwnSkill, repository: SkillRepository): string
 
 export const ownSkillProblems = (skills: readonly OwnSkill[], repository: SkillRepository): string[] => {
   const names = new Set(skills.map(({ folder }) => folder))
+  const known = new Set([...repository.locked, ...names])
 
   return [
     ...skills.flatMap((skill) => [
       ...formatProblems(skill),
       ...referenceProblems(skill),
-      ...nameProblems(skill, repository),
+      ...nameProblems(skill, repository, known),
       ...pageProblems(skill, repository),
       ...placementProblems(skill, repository),
     ]),

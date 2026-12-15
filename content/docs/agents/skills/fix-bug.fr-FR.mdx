@@ -1,0 +1,10 @@
+---
+title: "fix-bug"
+description: "Corrige un bug à sa cause racine, en partant d’un test qui échoue au niveau le plus bas qui le montre et en gardant ce test comme test de régression."
+metaTitle: "fix-bug : corriger un bug à sa cause dans SaaSy Land"
+metaDescription: "Corrige un bug à sa cause racine, en partant d’un test qui échoue au niveau le plus bas qui le montre et en gardant ce test comme test de régression."
+---
+
+Un agent lance cette skill quand quelque chose est cassé ou lève une exception et que la cause est connue. Il écrit d’abord un test qui échoue, corrige la cause plutôt que le symptôme, et contourne un bug d’une bibliothèque par un `bun patch` signalé en amont. Quand la cause n’est pas encore connue, [investigate-issue](/docs/agents/skills/investigate-issue) passe en premier.
+
+<SkillFile name="fix-bug" />

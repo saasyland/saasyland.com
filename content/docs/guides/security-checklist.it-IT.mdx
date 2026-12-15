@@ -9,6 +9,7 @@ Segui l’elenco per ogni modifica che aggiunge una pagina, un’operazione, un 
 
 - [ ] Le pagine private si trovano sotto un layout protetto: `requireAdmin` (`/admin`) o `requireSignedIn` (`/app`) in `beforeLoad`, e una pagina di amministrazione che richiede una propria dichiarazione esegue `requirePermission` con quella.
 - [ ] Ogni funzione server protetta ha `authorized(permission)` o `authorized()`. La guardia della route non protegge la chiamata RPC.
+- [ ] Le server function non hanno bisogno di un proprio token CSRF: `src/start.ts` rifiuta con `403` ogni richiesta a una server function che il browser non segna come proveniente da questa origine (`Sec-Fetch-Site`, altrimenti `Origin` o `Referer`), anche da un sottodominio vicino. Una route fuori dalle server function che un browser chiama con i cookie controlla l’origine da sola, come fanno gli endpoint di Better Auth.
 - [ ] Le operazioni sui dati del chiamante prendono l’utente da `context.auth.user.id`, mai dall’input.
 - [ ] I nuovi permessi sono in `APP_STATEMENTS` (`src/integrations/better-auth/auth.access.ts`) e assegnati solo ai ruoli che ne hanno bisogno.
 - [ ] I test coprono `UNAUTHORIZED` e `FORBIDDEN`.
@@ -17,7 +18,7 @@ Segui l’elenco per ogni modifica che aggiunge una pagina, un’operazione, un 
 
 - [ ] Ogni funzione server ha un `.validator` che analizza lo schema Zod del modulo.
 - [ ] Gli handler API validano query e corpo prima di usarli.
-- [ ] Le destinazioni dei reindirizzamenti sono percorsi interni: `callbackPathSchema` in `auth.zod.ts` accetta solo percorsi che iniziano con un singolo `/` (non `//` né `/\`). Lo usano il parametro di ricerca `redirect` delle pagine di autenticazione, la registrazione e il cambio email.
+- [ ] Le destinazioni dei reindirizzamenti sono percorsi interni: `callbackPathSchema` in `auth.zod.ts` accetta solo percorsi che iniziano con un singolo `/` (non `//` né `/\`). Lo usano il parametro di ricerca `redirect` delle pagine di autenticazione, la registrazione e il cambio email. Rifiuta anche un carattere di controllo o una barra rovesciata in qualsiasi punto del percorso, che un parser di URL scarterebbe o leggerebbe come `/`.
 - [ ] Le regole dei form valgono anche sugli endpoint di Better Auth: aggiungi uno schema a `INPUT_POLICY` in `auth.hooks.ts` per ogni endpoint che accetta una password, un nome, un’email o un’immagine.
 
 ## Abusi

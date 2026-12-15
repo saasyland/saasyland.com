@@ -23,6 +23,8 @@ metaTitle: "セキュリティ：ガード、セッション、レート制限"
 - `authorized({ user: ["ban"] })` はさらに、`auth.access.ts` が宣言するロールの権限をチェックし、権限がなければ `FORBIDDEN` をスローします。
 - ハンドラーは、セッションを `context.auth` として受け取ります。呼び出し元自身のデータに対する操作では、入力に含まれるユーザー ID ではなく、必ず `context.auth.user.id` を使います。
 
+これらのミドルウェアが動く前に、`src/start.ts` がサーバー関数の呼び出し元を確認します。TanStack Start の `createCsrfMiddleware` をサーバー関数のリクエストミドルウェアとして登録しており、ブラウザーがそのリクエストを同じオリジンからのものと示さない限り `403 Forbidden` を返します。示し方は `Sec-Fetch-Site: same-origin`、または Fetch Metadata を送らないブラウザーでは同じオリジンの `Origin` か `Referer` です。`SameSite=Lax` の Cookie が同じサイトとして扱う隣のサブドメインのページも拒否されます。ページ、オリジンを自分で確認する Better Auth のエンドポイント、Webhook、CLI ライセンス API は、それぞれ独自の確認に任されます。
+
 ## セッション
 
 - Better Auth はセッションを D1 に保存し、`saasyland` というクッキープレフィックスを使います。development と test 以外のビルドでは、セキュアクッキーを使います。
@@ -58,6 +60,7 @@ CLI のテンプレートバンドルも非公開の R2 バケットに置かれ
 - 入力を受け取るサーバー関数は、ハンドラーの実行前に Zod スキーマで入力をパースします。
 - Better Auth 独自のエンドポイントも、フォームと同じルールに従います。`auth.hooks.ts` の `enforceInputPolicy` は、パスワード、名前、メールアドレス、画像を受け付けるすべてのエンドポイントの前に実行され、ボディがスキーマに合わない場合は `VALIDATION_ERROR` を付けて `400` を返します。
 - `withRequest` は予期しないエラーを `INTERNAL_ERROR` に変換し、元のエラーをサーバー側でログに記録します。そのため、内部の詳細がクライアントに届くことはありません。
+- `callbackPathSchema`（`auth.zod.ts`）は、単一の `/` で始まり、制御文字もバックスラッシュも含まない戻り先パスだけを受け付けます。URL パーサーはタブや改行を取り除くため、`/`、タブ、`/evil.example` を別のサイトである `//evil.example` として読んでしまうからです。
 - Polar の Webhook は、ライセンスを変更する前に `POLAR_WEBHOOK_SECRET` で検証されます。
 - シークレットは、サーバーコード、つまりサーバー専用モジュール、サーバー関数のハンドラー、およびそれらだけがインポートするヘルパーでのみ `cloudflare:workers` から読み取ります。クライアントアセットが `cloudflare:workers` をインポートしている場合、`scripts/verify-build.ts` がビルドを失敗させます。
 - 非公開エリア（`/admin`、`/app`、`/auth`、`/newsletter`）がプリレンダリングされることはありません。視聴者ごとのロックと進捗を表示するコースのページと、`/preview` 配下のランディングページのプレビューも同様です。

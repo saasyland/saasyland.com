@@ -55,7 +55,7 @@ L’accesso con la password richiede un indirizzo confermato (`requireEmailVerif
 
 ## Percorso di ritorno [#return-path]
 
-Un visitatore che apre una pagina protetta senza aver effettuato l’accesso dovrebbe arrivare su quella pagina dopo l’accesso. Per questo ogni pagina di autenticazione accetta un parametro di ricerca `redirect`, dichiarato una sola volta come `authSearchSchema` in `auth.zod.ts`. Deve essere un percorso interno (`callbackPathSchema`); qualsiasi altro valore viene scartato.
+Un visitatore che apre una pagina protetta senza aver effettuato l’accesso dovrebbe arrivare su quella pagina dopo l’accesso. Per questo ogni pagina di autenticazione accetta un parametro di ricerca `redirect`, dichiarato una sola volta come `authSearchSchema` in `auth.zod.ts`. Deve essere un percorso interno (`callbackPathSchema`); qualsiasi altro valore viene scartato. Anche un percorso con un carattere di controllo o una barra rovesciata in qualsiasi punto viene scartato, perché un parser di URL rimuove quei caratteri o li legge in un altro modo.
 
 - `requireSignedIn` manda il visitatore a `/auth/sign-in?redirect=` con la pagina che ha aperto.
 - Le pagine di autenticazione conservano `redirect` nei link tra accesso e registrazione, nel passaggio a `/auth/two-factor`, `/auth/verify-email` e `/auth/forgot-password`, nelle email di reimpostazione e di verifica, nel ritorno all’accesso dopo una reimpostazione e nei callback OAuth.

@@ -303,6 +303,19 @@ export const CORE_FLOWS = [
   },
   {
     feature: FLOW_FEATURE.SECURITY,
+    id: "server-function-same-origin",
+    outcome:
+      "A server function answers a request that the browser says comes from this site, and refuses one from another site or a sibling subdomain, or one that says nothing of where it comes from",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "security-headers.spec.ts",
+        title: "a server function answers a request from this site and refuses one from another site, a sibling subdomain included",
+      },
+    ],
+  },
+  {
+    feature: FLOW_FEATURE.SECURITY,
     id: "hsts",
     outcome: "Every response over HTTPS carries Strict-Transport-Security",
     status: FLOW_STATUS.COVERED,

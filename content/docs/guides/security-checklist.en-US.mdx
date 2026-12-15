@@ -9,6 +9,7 @@ Go through the list for every change that adds a page, an operation, an endpoint
 
 - [ ] Private pages sit under a guarded layout: `requireAdmin` (`/admin`) or `requireSignedIn` (`/app`) in `beforeLoad`, and an admin page that needs its own statement runs `requirePermission` with it.
 - [ ] Every protected server function has `authorized(permission)` or `authorized()`. The route guard does not protect the RPC call.
+- [ ] Server functions need no CSRF token of their own: `src/start.ts` refuses with `403` every server function request that the browser does not mark as coming from this origin (`Sec-Fetch-Site`, or else `Origin` or `Referer`), a sibling subdomain included. A route outside the server functions that a browser calls with cookies checks the origin itself, as Better Auth's endpoints do.
 - [ ] Operations on the caller's own data take the user from `context.auth.user.id`, never from the input.
 - [ ] New permissions are in `APP_STATEMENTS` (`src/integrations/better-auth/auth.access.ts`) and granted only to the roles that need them.
 - [ ] Tests cover `UNAUTHORIZED` and `FORBIDDEN`.
@@ -17,7 +18,7 @@ Go through the list for every change that adds a page, an operation, an endpoint
 
 - [ ] Every server function has a `.validator` that parses the module's Zod schema.
 - [ ] API handlers validate their query and body before using them.
-- [ ] Redirect targets are internal paths: `callbackPathSchema` in `auth.zod.ts` accepts only paths that start with a single `/` (not `//` or `/\`). The auth pages' `redirect` search parameter, sign-up and email change use it.
+- [ ] Redirect targets are internal paths: `callbackPathSchema` in `auth.zod.ts` accepts only paths that start with a single `/` (not `//` or `/\`). The auth pages' `redirect` search parameter, sign-up and email change use it. It also refuses a control character or a backslash anywhere in the path, which a URL parser would drop or read as `/`.
 - [ ] Rules the forms enforce also hold on Better Auth's own endpoints: add a schema to `INPUT_POLICY` in `auth.hooks.ts` for every endpoint that accepts a password, name, email or image.
 
 ## Abuse

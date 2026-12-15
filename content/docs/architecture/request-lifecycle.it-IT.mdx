@@ -17,7 +17,7 @@ description: "I passaggi di una richiesta di pagina e di una chiamata a una serv
 
 ## Chiamata a una server function
 
-1. Il browser chiama la server function, che la build ha sostituito con una richiesta RPC a `/_serverFn/…`. Il Worker salta la gestione del locale per questo percorso. L’URL non ha un prefisso di locale, quindi `getCurrentLocale()` restituisce `en-US` sul server; una server function che ha bisogno del locale lo riceve come input.
+1. Il browser chiama la server function, che la build ha sostituito con una richiesta RPC a `/_serverFn/…`. Il Worker salta la gestione del locale per questo percorso. L’URL non ha un prefisso di locale, quindi `getCurrentLocale()` restituisce `en-US` sul server; una server function che ha bisogno del locale lo riceve come input. Prima di qualsiasi middleware, il middleware di richiesta di `src/start.ts` (`createCsrfMiddleware`) risponde `403` a meno che il browser non segni la richiesta come proveniente da questa origine, con `Sec-Fetch-Site` o, in sua assenza, con `Origin` o `Referer`.
 2. I middleware vengono eseguiti nell’ordine dichiarato. `withRequest` acquisisce gli header della richiesta e normalizza gli errori, `withRateLimit` conta il tentativo in D1 e `authorized` carica la sessione e controlla il permesso.
 3. Il validator analizza l’input con lo schema Zod del modulo.
 4. L’handler interroga D1 o chiama un provider e restituisce dati semplici.
@@ -34,6 +34,7 @@ GET /pl-PL/admin/users/all
   src/server.ts        Link header, locale cookie, tier prices, security headers
 
 POST /_serverFn/…
+  src/start.ts         same-origin check
   withRequest → withRateLimit → authorized → validator → handler → data or AppError
 ```
 

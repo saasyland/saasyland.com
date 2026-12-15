@@ -9,6 +9,7 @@ Percorra a lista em toda mudança que adicione uma página, uma operação, um e
 
 - [ ] Páginas privadas ficam sob um layout protegido: `requireAdmin` (`/admin`) ou `requireSignedIn` (`/app`) em `beforeLoad`, e uma página administrativa que precisa da sua própria declaração executa `requirePermission` com ela.
 - [ ] Toda função de servidor protegida tem `authorized(permission)` ou `authorized()`. O guard de rota não protege a chamada RPC.
+- [ ] Funções de servidor não precisam de um token CSRF próprio: `src/start.ts` recusa com `403` toda requisição a uma função de servidor que o navegador não marque como vinda desta origem (`Sec-Fetch-Site` ou, sem ele, `Origin` ou `Referer`), inclusive de um subdomínio vizinho. Uma rota fora das funções de servidor que um navegador chama com cookies confere a origem por conta própria, como fazem os endpoints do Better Auth.
 - [ ] Operações sobre os dados de quem chama pegam o usuário de `context.auth.user.id`, nunca da entrada.
 - [ ] Novas permissões estão em `APP_STATEMENTS` (`src/integrations/better-auth/auth.access.ts`) e são concedidas apenas aos papéis que precisam delas.
 - [ ] Os testes cobrem `UNAUTHORIZED` e `FORBIDDEN`.
@@ -17,7 +18,7 @@ Percorra a lista em toda mudança que adicione uma página, uma operação, um e
 
 - [ ] Toda função de servidor tem um `.validator` que analisa o schema Zod do módulo.
 - [ ] Handlers de API validam a query e o corpo antes de usá-los.
-- [ ] Destinos de redirecionamento são caminhos internos: `callbackPathSchema` em `auth.zod.ts` só aceita caminhos que começam com uma única `/` (não `//` nem `/\`). O parâmetro de busca `redirect` das páginas de autenticação, o cadastro e a troca de e-mail o usam.
+- [ ] Destinos de redirecionamento são caminhos internos: `callbackPathSchema` em `auth.zod.ts` só aceita caminhos que começam com uma única `/` (não `//` nem `/\`). O parâmetro de busca `redirect` das páginas de autenticação, o cadastro e a troca de e-mail o usam. Ele também recusa um caractere de controle ou uma barra invertida em qualquer ponto do caminho, que um parser de URL descartaria ou leria como `/`.
 - [ ] As regras dos formulários também valem nos endpoints do Better Auth: adicione um schema a `INPUT_POLICY` em `auth.hooks.ts` para cada endpoint que aceite senha, nome, e-mail ou imagem.
 
 ## Abuso

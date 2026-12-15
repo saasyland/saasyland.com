@@ -56,6 +56,8 @@ Uma operação sensível de um usuário autenticado combina os dois: `change-pas
 
 `authorized` e `withRateLimit` executam `withRequest` primeiro, então toda função de servidor recebe o mesmo tratamento de erros.
 
+Antes de qualquer um deles, toda requisição a uma função de servidor passa pela verificação de mesma origem que `src/start.ts` registra como middleware de requisição do TanStack Start (`createCsrfMiddleware`): uma requisição que o navegador não marque como vinda desta origem recebe `403 Forbidden` e não chega a nenhum middleware nem handler.
+
 ## Permissões
 
 Cada declaração de permissão é feita uma única vez, em `APP_STATEMENTS`, em `src/integrations/better-auth/auth.access.ts`, e `ROLES`, no mesmo arquivo, a concede aos papéis:

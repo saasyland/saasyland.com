@@ -55,7 +55,7 @@ Fazer login com senha exige um endereço confirmado (`requireEmailVerification: 
 
 ## Caminho de retorno [#return-path]
 
-Um visitante que abre uma página protegida sem estar logado deve chegar a essa página depois de fazer login. Para isso, toda página de autenticação aceita um parâmetro de busca `redirect`, declarado uma única vez como `authSearchSchema` em `auth.zod.ts`. Ele precisa ser um caminho interno (`callbackPathSchema`); qualquer outra coisa é descartada.
+Um visitante que abre uma página protegida sem estar logado deve chegar a essa página depois de fazer login. Para isso, toda página de autenticação aceita um parâmetro de busca `redirect`, declarado uma única vez como `authSearchSchema` em `auth.zod.ts`. Ele precisa ser um caminho interno (`callbackPathSchema`); qualquer outra coisa é descartada. Um caminho com um caractere de controle ou uma barra invertida em qualquer ponto também é descartado, porque um parser de URL remove esses caracteres ou os lê de outro jeito.
 
 - `requireSignedIn` envia o visitante para `/auth/sign-in?redirect=` com a página que ele abriu.
 - As páginas de autenticação mantêm `redirect` nos links entre login e cadastro, no caminho para `/auth/two-factor`, `/auth/verify-email` e `/auth/forgot-password`, nos e-mails de redefinição e de verificação, na volta ao login depois de uma redefinição e nos callbacks de OAuth.

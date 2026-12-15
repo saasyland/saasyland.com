@@ -56,6 +56,8 @@ Eine sensible Operation eines angemeldeten Nutzers kombiniert beides: `change-pa
 
 `authorized` und `withRateLimit` führen zuerst `withRequest` aus, sodass jede Serverfunktion dieselbe Fehlerbehandlung erhält.
 
+Vor jeder Middleware durchläuft jeder Request an eine Serverfunktion die Same-Origin-Prüfung, die `src/start.ts` als Request-Middleware von TanStack Start registriert (`createCsrfMiddleware`): Ein Request, den der Browser nicht als Request von diesem Origin kennzeichnet, erhält `403 Forbidden` und erreicht weder Middleware noch Handler.
+
 ## Berechtigungen
 
 Jedes Berechtigungs-Statement wird einmal deklariert, in `APP_STATEMENTS` in `src/integrations/better-auth/auth.access.ts`, und `ROLES` in derselben Datei gewährt es den Rollen:

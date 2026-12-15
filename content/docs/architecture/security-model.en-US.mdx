@@ -23,6 +23,8 @@ Guards only decide what the user sees. **Server function middleware** in `auth.m
 - `authorized({ user: ["ban"] })` also checks the role's permissions, which `auth.access.ts` declares, and throws `FORBIDDEN`.
 - The handler receives the session as `context.auth`. Operations on the caller's own data use `context.auth.user.id`, never a user ID from the input.
 
+Before any of that middleware runs, `src/start.ts` checks where a server function call comes from. It registers TanStack Start's `createCsrfMiddleware` as request middleware for server functions, which answers `403 Forbidden` unless the browser marks the request as coming from this origin: `Sec-Fetch-Site: same-origin`, or, from a browser that sends no Fetch Metadata, an `Origin` or a `Referer` on this origin. A page on a sibling subdomain, which `SameSite=Lax` cookies treat as the same site, is refused as well. Pages, Better Auth's endpoints, which check the origin themselves, webhooks and the CLI licence API are left to their own checks.
+
 ## Sessions
 
 - Better Auth stores sessions in D1 and uses the `saasyland` cookie prefix, with secure cookies outside development and test builds.
@@ -58,6 +60,7 @@ The CLI's template bundles stay in a private R2 bucket too. The CLI licence API 
 - Server functions that take input parse it with a Zod schema before the handler runs.
 - Better Auth's own endpoints follow the same rules as the forms: `enforceInputPolicy` in `auth.hooks.ts` runs before every endpoint that accepts a password, name, email or image and answers `400` with `VALIDATION_ERROR` when the body fails its schema.
 - `withRequest` turns unexpected errors into `INTERNAL_ERROR` and logs the original on the server, so internal details never reach the client.
+- `callbackPathSchema` (`auth.zod.ts`) accepts a return path only when it starts with a single `/` and holds no control character and no backslash, because a URL parser drops a tab or a line break and would read `/`, a tab and `/evil.example` as `//evil.example`, another site.
 - Polar webhooks are verified with `POLAR_WEBHOOK_SECRET` before any licence changes.
 - Secrets are read from `cloudflare:workers` only by server code: server-only modules, server function handlers and helpers that only they import. `scripts/verify-build.ts` fails the build when a client asset imports `cloudflare:workers`.
 - Private areas (`/admin`, `/app`, `/auth`, `/newsletter`) are never prerendered, and neither are the course pages, which show each viewer's locks and progress, or the landing preview under `/preview`.

@@ -55,6 +55,8 @@ export const updateCourseMutation = mutationOptions({
 
 `authorized` と `withRateLimit` は最初に `withRequest` を実行するため、すべてのサーバー関数で同じエラー処理が行われます。
 
+これらより前に、すべてのサーバー関数へのリクエストは、`src/start.ts` が TanStack Start のリクエストミドルウェアとして登録する同一オリジンの確認（`createCsrfMiddleware`）を通ります。ブラウザーが同じオリジンからのものと示さないリクエストは `403 Forbidden` を受け取り、ミドルウェアにもハンドラーにも届きません。
+
 ## 権限
 
 各権限ステートメントは `src/integrations/better-auth/auth.access.ts` の `APP_STATEMENTS` で一度だけ宣言し、同じファイルの `ROLES` がそれをロールに付与します。

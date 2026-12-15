@@ -56,7 +56,7 @@ Se connecter avec un mot de passe exige une adresse confirmée (`requireEmailVer
 
 ## Chemin de retour [#return-path]
 
-Un visiteur qui ouvre une page protégée sans être connecté doit arriver sur cette page après s’être connecté. Pour cela, chaque page d’authentification accepte un paramètre de recherche `redirect`, déclaré une seule fois comme `authSearchSchema` dans `auth.zod.ts`. Ce doit être un chemin interne (`callbackPathSchema`) ; tout le reste est ignoré.
+Un visiteur qui ouvre une page protégée sans être connecté doit arriver sur cette page après s’être connecté. Pour cela, chaque page d’authentification accepte un paramètre de recherche `redirect`, déclaré une seule fois comme `authSearchSchema` dans `auth.zod.ts`. Ce doit être un chemin interne (`callbackPathSchema`) ; tout le reste est ignoré. Un chemin qui contient un caractère de contrôle ou une barre oblique inverse est ignoré lui aussi, car un analyseur d’URL supprime ces caractères ou les relit autrement.
 
 - `requireSignedIn` envoie le visiteur vers `/auth/sign-in?redirect=` avec la page qu’il a ouverte.
 - Les pages d’authentification conservent `redirect` dans les liens entre connexion et inscription, sur le chemin vers `/auth/two-factor`, `/auth/verify-email` et `/auth/forgot-password`, dans les e-mails de réinitialisation et de vérification, au retour à la connexion après une réinitialisation et dans les callbacks OAuth.

@@ -65,7 +65,7 @@ Setze `core.hooksPath` nie auf einen anderen Wert und übergib Git nie `-c core.
 
 **`error: lockfile had changes, but lockfile is frozen`.** `package.json` passt nicht mehr zu `bun.lock`, meist nach einer Änderung von Hand oder einem Konflikt in einer der beiden Dateien. Wenn du keine Abhängigkeit ändern wolltest, stelle beide mit `git checkout -- package.json bun.lock` wieder her. Eine Abhängigkeit ändert sich mit `bun run deps:update`, das `bun.lock` gleich mit aktualisiert ([Abhängigkeiten](/docs/conventions/dependencies#upgrading)).
 
-**Bun meldet blockierte Postinstall-Skripte.** Bun führt die Installationsskripte einer Abhängigkeit nur aus, wenn `trustedDependencies` in `package.json` sie aufführt, und `bun pm untrusted` nennt die übrigen. Die Anwendung braucht keines davon: Die CI installiert mit `--ignore-scripts` und baut trotzdem. Du musst nichts tun.
+**Bun meldet ein blockiertes Postinstall-Skript.** Bun führt die Installationsskripte einer Abhängigkeit nur aus, wenn `trustedDependencies` in `package.json` sie aufführt. Die Liste enthält jede Abhängigkeit dieses Repositorys, deren Skript eine native Binärdatei ablegt, daher blockiert eine frische Installation nichts. Bringt eine neue Abhängigkeit ein Skript mit, nennt `bun pm untrusted` sie: Nimm sie nur in die Liste auf, wenn sie dieses Skript braucht. Die CI installiert mit `--ignore-scripts` und baut ohne jedes davon.
 
 **`.source/cn-tables.ts` fehlt.** Die Installation lief ohne ihre Skripte, oder `bun run clean` hat `.source` gelöscht. Führe `bun run typegen` aus.
 

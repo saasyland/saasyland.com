@@ -65,7 +65,7 @@ Ne faites jamais pointer `core.hooksPath` ailleurs et ne passez jamais `-c core.
 
 **`error: lockfile had changes, but lockfile is frozen`.** `package.json` ne correspond plus à `bun.lock`, en général après une modification à la main ou un conflit dans l’un des deux. Si vous ne vouliez changer aucune dépendance, restaurez les deux avec `git checkout -- package.json bun.lock`. Une dépendance se change avec `bun run deps:update`, qui met `bun.lock` à jour en même temps ([Dépendances](/docs/conventions/dependencies#upgrading)).
 
-**Bun signale des scripts postinstall bloqués.** Bun n’exécute les scripts d’installation d’une dépendance que si `trustedDependencies` dans `package.json` la liste, et `bun pm untrusted` nomme les autres. L’application n’en a besoin d’aucun : la CI installe avec `--ignore-scripts` et construit quand même. Rien à faire.
+**Bun signale un script postinstall bloqué.** Bun n’exécute les scripts d’installation d’une dépendance que si `trustedDependencies` dans `package.json` la liste. La liste contient chaque dépendance de ce dépôt dont le script installe un binaire natif, si bien qu’une installation neuve ne bloque rien. Si une nouvelle dépendance apporte un script, `bun pm untrusted` la nomme : ajoutez-la à la liste seulement si elle a besoin de ce script. La CI installe avec `--ignore-scripts` et construit sans aucun d’eux.
 
 **`.source/cn-tables.ts` manque.** L’installation s’est faite sans ses scripts, ou `bun run clean` a supprimé `.source`. Lancez `bun run typegen`.
 

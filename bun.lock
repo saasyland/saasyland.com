@@ -104,6 +104,8 @@
   },
   "trustedDependencies": [
     "sharp",
+    "esbuild",
+    "workerd",
   ],
   "patchedDependencies": {
     "sonner@2.0.8": "patches/sonner@2.0.8.patch",

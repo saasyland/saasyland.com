@@ -224,9 +224,6 @@
     "node": ">=26.13.1"
   },
   "packageManager": "bun@1.4.5",
-  "ignoreScripts": [
-    "sharp"
-  ],
   "patchedDependencies": {
     "better-auth@1.7.30": "patches/better-auth@1.7.30.patch",
     "react-dom@19.3.1": "patches/react-dom@19.3.1.patch",
@@ -245,6 +242,8 @@
     "eslint-plugin-sonarjs@4.2.3": "patches/eslint-plugin-sonarjs@4.2.3.patch"
   },
   "trustedDependencies": [
-    "sharp"
+    "esbuild",
+    "sharp",
+    "workerd"
   ]
 }

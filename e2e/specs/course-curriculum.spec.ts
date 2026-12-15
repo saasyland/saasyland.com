@@ -1,51 +1,13 @@
 import type { Locator, Page } from "@playwright/test"
 
-import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
+import coursesMessages from "~/messages/en-US/pages.admin.courses.json" with { type: "json" }
 import { expect, test } from "~/e2e/fixtures/auth"
-import { deleteLeftoverCourse, saveCurriculumMove } from "~/e2e/fixtures/course-admin"
+import { deleteLeftoverCourse, findCourse, importCourse, newSlug, saveCurriculumMove, signInAsAdmin } from "~/e2e/fixtures/course-admin"
+import { chooseRowAction } from "~/e2e/fixtures/data-grid"
 import { dragOnto } from "~/e2e/fixtures/drag"
-import type { AuthPage } from "~/e2e/pages"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
-const [admin] = TEST_ACCOUNTS
-
 const COURSE_TITLE = "Ordered by hand"
-
-const signInAsAdmin = async (page: Page, authPage: AuthPage): Promise<void> => {
-  await page.setExtraHTTPHeaders({ "CF-Connecting-IP": `2001:db8:${crypto.randomUUID().slice(0, 4)}::` })
-  await authPage.gotoSignIn()
-  await authPage.emailField().fill(admin.email)
-  await authPage.passwordField().fill(TEST_PASSWORD)
-  await authPage.signInSubmitButton().click()
-  await authPage.completeTwoFactor()
-  await expect(page).toHaveURL(/\/admin\/?$/u)
-}
-
-const choose = async (scope: Locator, label: string, option: string): Promise<void> => {
-  await scope.getByRole("button", { name: new RegExp(label, "u") }).click()
-  await scope.page().getByRole("option", { name: option, exact: true }).click()
-  await expect(scope.page().getByRole("listbox")).toHaveCount(0)
-}
-
-const addChapter = async (page: Page, title: string): Promise<void> => {
-  await page.getByRole("button", { name: "Add chapter" }).click()
-  const dialog = page.getByRole("dialog", { name: "Add chapter" })
-  await dialog.getByLabel("Chapter title").fill(title)
-  await dialog.getByRole("button", { name: "Save chapter" }).click()
-  await expect(dialog).toBeHidden()
-}
-
-const addLesson = async (page: Page, chapter: string, title: string): Promise<void> => {
-  await page.getByRole("button", { name: `Add lesson to ${chapter}` }).click()
-  const dialog = page.getByRole("dialog", { name: "Add lesson" })
-  await dialog.getByLabel("Lesson title").fill(title)
-  await dialog.getByLabel("Summary", { exact: true }).fill(`${title} summary.`)
-  await dialog.getByLabel("URL slug").fill(title.toLowerCase())
-  await choose(dialog, "Who can watch", "Everyone (free preview)")
-  await choose(dialog, "Status", "Published")
-  await dialog.getByRole("button", { name: "Save lesson" }).click()
-  await expect(dialog).toBeHidden()
-}
 
 const curriculum = (page: Page): Locator => page.getByRole("grid", { name: "Curriculum" })
 
@@ -57,22 +19,17 @@ test("an administrator orders chapters and lessons by dragging them, a lesson in
   browser,
   page,
 }) => {
-  const slug = `e2e-${crypto.randomUUID().slice(0, 8)}`
+  const slug = newSlug()
   await signInAsAdmin(page, authPage)
   try {
-    await page.goto("/admin/courses/create", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
-    await page.getByLabel("Title", { exact: true }).fill(COURSE_TITLE)
-    await page.getByLabel("Summary", { exact: true }).fill("A course whose curriculum is ordered by dragging.")
-    await page.getByLabel("URL slug").fill(slug)
-    await choose(page.locator("form"), "Status", "Published")
-    await page.getByRole("button", { name: "Create course" }).click()
+    const chapters = [
+      { lessons: ["Install", "Deploy"], title: "Basics" },
+      { lessons: ["Monitor"], title: "Shipping" },
+    ]
+    await importCourse(page, appPage, { chapters, slug, title: COURSE_TITLE }, test.info().outputPath("curriculum.json"))
+    await chooseRowAction(await findCourse(page, appPage, slug), `Actions for ${COURSE_TITLE}`, coursesMessages.actions.edit)
     await expect(page).toHaveURL(/\/admin\/courses\/[\da-f-]{36}$/u)
-    await addChapter(page, "Basics")
-    await addChapter(page, "Shipping")
-    await addLesson(page, "Basics", "Install")
-    await addLesson(page, "Basics", "Deploy")
-    await addLesson(page, "Shipping", "Monitor")
+    await appPage.waitForAppReady()
     await expect.poll(() => order(page)).toStrictEqual(["Basics", "Install", "Deploy", "Shipping", "Monitor"])
 
     const deploy = curriculum(page).getByRole("row", { name: "Deploy" })

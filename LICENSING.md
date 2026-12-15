@@ -31,9 +31,17 @@ You may quote short passages with attribution and a link to the original on
 saasyland.com. The website source code and its technical documentation remain
 covered by the MIT licence.
 
+Code examples are the exception. Every code block in a blog post or a docs page,
+in every locale, is licensed under the MIT licence in [`LICENSE`](LICENSE): you
+may copy, adapt and use it in your own work, including commercially, if you keep
+its copyright and permission notice in every copy or substantial portion, as
+that licence requires. The text and images of a blog post around its code blocks
+stay reserved.
+
 This reservation covers these paths:
 
-- Blog posts: `content/blog/`, every post in every locale.
+- Blog posts: `content/blog/`, every post in every locale, apart from its code
+  blocks.
 - Blog images: `public/images/blog/`, the cover images and the author's portrait.
 - Marketing copy of the landing page and its pricing section:
   `messages/*/pages.landing.json`, `messages/*/pages.landing.*.json` and

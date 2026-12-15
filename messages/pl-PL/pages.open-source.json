@@ -99,7 +99,7 @@
   },
   "licence": {
     "title": "Co obejmuje licencja MIT.",
-    "body": "Kod źródłowy i jego dokumentacja techniczna są na licencji MIT: możesz ich używać, zmieniać je i rozpowszechniać, także komercyjnie, o ile zachowasz informację o licencji. Wpisy na blogu, teksty marketingowe strony głównej i jej cennika, teksty kursów oraz ilustracje i nagrania strony nie są objęte licencją MIT i wszelkie prawa do nich są zastrzeżone, a licencja nie obejmuje też nazwy SaaSy Land ani logo. Napisz własne. <licensing>LICENSING.md</licensing> wymienia każdą ścieżkę."
+    "body": "Kod źródłowy, jego dokumentacja techniczna i bloki kodu z wpisów na blogu są na licencji MIT: możesz ich używać, zmieniać je i rozpowszechniać, także komercyjnie, o ile zachowasz informację o licencji. Tekst i obrazy wpisów na blogu, teksty marketingowe strony głównej i jej cennika, teksty kursów oraz ilustracje i nagrania strony nie są objęte licencją MIT i wszelkie prawa do nich są zastrzeżone, a licencja nie obejmuje też nazwy SaaSy Land ani logo. Napisz własne. <licensing>LICENSING.md</licensing> wymienia każdą ścieżkę."
   },
   "faq": {
     "title": "Pytania o kod open source.",

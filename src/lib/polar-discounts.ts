@@ -1,6 +1,5 @@
 import { env } from "cloudflare:workers"
 
-import { PolarClientError } from "@polar-sh/sdk"
 import type { models } from "@polar-sh/sdk/2026-10"
 import { mutationOptions, queryOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
@@ -20,10 +19,9 @@ import {
   POLAR_PRICE_CURRENCY,
   type PolarDiscountStatus,
 } from "~/src/integrations/polar/polar.constants"
+import { rethrowPolarError } from "~/src/integrations/polar/polar.errors"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { fromMinorUnits, toMinorUnits } from "~/src/modules/_core/constants/currency"
-import { AppError, ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
 import { POLAR_READ } from "~/src/modules/order/order.constants"
 import { moneyOf } from "~/src/modules/order/order.utils"
@@ -175,14 +173,6 @@ const polarAmount = ({
   }
 
   return { amounts: { [POLAR_PRICE_CURRENCY]: toMinorUnits(amount, DEFAULT_CURRENCY_CODE) }, type: amountType }
-}
-
-const rethrowPolarError = (error: unknown): never => {
-  if (error instanceof PolarClientError && error.statusCode === HTTP_STATUS.NOT_FOUND) {
-    throw new AppError(ERROR_CODES.NOT_FOUND)
-  }
-
-  throw error
 }
 
 export const createPolarDiscount = createServerFn({ method: "POST" })

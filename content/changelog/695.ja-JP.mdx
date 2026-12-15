@@ -1,0 +1,2 @@
+- 変更: Polar のエラーの対応付けを `src/integrations/polar/polar.errors.ts` の `rethrowPolarError` と `isPolarStatus` の 1 か所にまとめ、3 つのコピーと手書きのステータス確認 6 か所を置き換えました。
+- 修正: Polar での注文または異議申し立ての読み取りや、GitHub でのスター数の読み取りに失敗したとき、エラーを握りつぶさずにログに記録するようになりました。返金では、注文と以前の返金を同時に読み取ります。[注文と顧客](/docs/features/orders)を参照してください。

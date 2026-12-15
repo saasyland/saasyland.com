@@ -1,0 +1,2 @@
+- Changed: one Polar error mapping, `rethrowPolarError` and `isPolarStatus` in `src/integrations/polar/polar.errors.ts`, replaces three copies and six hand-written status checks.
+- Fixed: a failed Polar read of an order or its disputes, and a failed GitHub read of the star count, are now logged instead of swallowed, and a refund reads the order and its earlier refund at once. See [Orders and customers](/docs/features/orders).

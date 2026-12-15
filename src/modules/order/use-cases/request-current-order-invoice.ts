@@ -1,9 +1,9 @@
-import { PolarClientError } from "@polar-sh/sdk"
 import { mutationOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
 
 import { authorized, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
 import { polar } from "~/src/integrations/polar/polar.config"
+import { isPolarStatus } from "~/src/integrations/polar/polar.errors"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { INVOICE_RATE_LIMIT, INVOICE_RATE_LIMIT_KIND, ORDER_INVOICE_STATUS, ORDER_MUTATION_KEYS } from "~/src/modules/order/order.constants"
@@ -11,8 +11,7 @@ import { ownedOrderInvoice } from "~/src/modules/order/order.invoice"
 import type { Order } from "~/src/modules/order/order.types"
 import { orderZodSchemas } from "~/src/modules/order/order.zod"
 
-const lacksBillingDetails = (error: unknown): boolean =>
-  error instanceof PolarClientError && error.statusCode === HTTP_STATUS.UNPROCESSABLE_CONTENT
+const lacksBillingDetails = (error: unknown): boolean => isPolarStatus(error, HTTP_STATUS.UNPROCESSABLE_CONTENT)
 
 const generateInvoice = async (orderId: string) => {
   try {

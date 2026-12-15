@@ -1,11 +1,11 @@
 import "@tanstack/react-start/server-only"
 
-import { PolarClientError } from "@polar-sh/sdk"
 import type { models } from "@polar-sh/sdk/2026-10"
 import { type SQL, sql } from "drizzle-orm"
 
 import { polar } from "~/src/integrations/polar/polar.config"
 import { POLAR_REQUEST_TIMEOUT_SECONDS } from "~/src/integrations/polar/polar.constants"
+import { isPolarStatus } from "~/src/integrations/polar/polar.errors"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { user } from "~/src/modules/user/user.schema"
@@ -22,7 +22,7 @@ export const updatePolarCustomerEmail = async ({ email, id }: AccountEmail): Pro
   try {
     await polar.customers.updateExternal(id, { email }, { timeout: POLAR_REQUEST_TIMEOUT_SECONDS })
   } catch (error) {
-    if (error instanceof PolarClientError && error.statusCode === HTTP_STATUS.NOT_FOUND) {
+    if (isPolarStatus(error, HTTP_STATUS.NOT_FOUND)) {
       return
     }
     console.error(`[polar] the customer record of account ${id} keeps its old email`, error)

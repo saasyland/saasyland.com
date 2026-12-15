@@ -1,4 +1,3 @@
-import { PolarClientError } from "@polar-sh/sdk"
 import { createPolarCore, type models } from "@polar-sh/sdk/2026-10"
 import { createDiscountsService } from "@polar-sh/sdk/2026-10/services/discounts"
 import { createOrganizationsService } from "@polar-sh/sdk/2026-10/services/organizations"
@@ -16,6 +15,7 @@ import {
   type PolarScope,
 } from "~/src/integrations/polar/polar.constants"
 import { regionalCountries } from "~/src/integrations/polar/polar.discounts"
+import { isPolarStatus } from "~/src/integrations/polar/polar.errors"
 import { POLAR_SERVER } from "~/src/integrations/polar/polar.hosts"
 import { POLAR_EVENTS } from "~/src/integrations/polar/polar.webhooks"
 
@@ -143,11 +143,11 @@ const lacksScope = (scope: PolarScope, file: string): string => {
 }
 
 const describeRefusal = (error: unknown, scope: PolarScope, { file, server }: Source): string => {
-  if (error instanceof PolarClientError && error.statusCode === HTTP_STATUS.UNAUTHORIZED) {
+  if (isPolarStatus(error, HTTP_STATUS.UNAUTHORIZED)) {
     return `Polar ${server} rejects POLAR_ACCESS_TOKEN from ${file}: create an organisation token in the Polar ${server} and copy it there.`
   }
 
-  if (error instanceof PolarClientError && error.statusCode === HTTP_STATUS.FORBIDDEN) {
+  if (isPolarStatus(error, HTTP_STATUS.FORBIDDEN)) {
     return lacksScope(scope, file)
   }
 

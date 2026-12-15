@@ -1,10 +1,10 @@
-import { PolarClientError } from "@polar-sh/sdk"
 import type { models } from "@polar-sh/sdk/2026-10"
 import { mutationOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
 
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { polar } from "~/src/integrations/polar/polar.config"
+import { isPolarStatus, rethrowPolarError } from "~/src/integrations/polar/polar.errors"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { toMinorUnits } from "~/src/modules/_core/constants/currency"
@@ -17,18 +17,8 @@ import { moneyOf } from "~/src/modules/order/order.utils"
 import { orderZodSchemas } from "~/src/modules/order/order.zod"
 import { releaseRateLimit, withinRateLimit } from "~/src/modules/rate-limit/rate-limit.limiter"
 
-const rethrowPolarError = (error: unknown): never => {
-  if (error instanceof PolarClientError && error.statusCode === HTTP_STATUS.NOT_FOUND) {
-    throw new AppError(ERROR_CODES.NOT_FOUND)
-  }
-
-  throw error
-}
-
-const REFUSED_REFUND_STATUSES: ReadonlySet<number> = new Set([HTTP_STATUS.BAD_REQUEST, HTTP_STATUS.UNPROCESSABLE_CONTENT])
-
 const rethrowRefusal = (error: unknown): never => {
-  if (error instanceof PolarClientError && REFUSED_REFUND_STATUSES.has(error.statusCode)) {
+  if (isPolarStatus(error, HTTP_STATUS.BAD_REQUEST, HTTP_STATUS.UNPROCESSABLE_CONTENT)) {
     console.error("[order] Polar refused a refund", error)
     throw new AppError(ERROR_CODES.VALIDATION)
   }
@@ -45,8 +35,7 @@ const earlierRefund = async (orderId: string, idempotencyKey: string): Promise<m
 }
 
 const createRefund = async ({ amount, comment, idempotencyKey, orderId, reason }: Order["refundOrder"], actorId: string) => {
-  const live = await polar.orders.get(orderId).catch(rethrowPolarError)
-  const earlier = await earlierRefund(orderId, idempotencyKey)
+  const [live, earlier] = await Promise.all([polar.orders.get(orderId).catch(rethrowPolarError), earlierRefund(orderId, idempotencyKey)])
 
   if (earlier !== undefined) {
     return refundOf(earlier)

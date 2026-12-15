@@ -14,6 +14,7 @@ const IDLE_WAIT_MS = 2000
 const BANNER_HEIGHT = 36
 const PHONE = { hasTouch: true, isMobile: true, viewport: { height: 844, width: 390 } }
 const DESKTOP_VIEWPORT = { height: 900, width: 1440 }
+const ALIGNED_VIEWPORTS = [{ height: 844, width: 390 }, DESKTOP_VIEWPORT, { height: 1080, width: 1920 }] as const
 const LOAD_RECORD = "__localeSuggestionLoad"
 
 interface MovedElement {
@@ -164,6 +165,19 @@ test("on a desktop the offer's close button ends where the header's last control
   expect((close?.x ?? 0) + (close?.width ?? 0)).toBeCloseTo((startBuilding?.x ?? 0) + (startBuilding?.width ?? 0), 0)
   await expect(suggestion(page).getByText(germanSuggestion.message)).toBeVisible()
 })
+
+for (const viewport of ALIGNED_VIEWPORTS) {
+  test(`at ${String(viewport.width)}px the offer starts where the header's logo starts`, async ({ appPage, page }) => {
+    await page.setViewportSize(viewport)
+    await page.goto(ROUTES.HOME)
+    await appPage.waitForAppReady()
+
+    const icon = await suggestion(page).locator("p svg").first().boundingBox()
+    const logo = await header(page).getByRole("link").first().boundingBox()
+
+    expect(icon?.x ?? 0).toBeCloseTo(logo?.x ?? 0, 0)
+  })
+}
 
 test.describe("on a phone", () => {
   test.use(PHONE)

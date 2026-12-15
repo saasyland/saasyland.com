@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from "vite-plus/test"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
+import { PERSONAL_CACHE_CONTROL } from "~/src/data/static-files"
+
 import { startInstance } from "~/src/start"
 
 const APP_ORIGIN = "https://saasyland.test"
@@ -58,5 +60,29 @@ describe("server function requests", () => {
 
     expect(next).toHaveBeenCalledOnce()
     expect(response).toBe(PASSED)
+  })
+})
+
+const answer = async (handlerType: "router" | "serverFn") => {
+  const { requestMiddleware } = await startInstance.getOptions()
+  const server = requestMiddleware?.[1]?.options.server
+  if (!server) {
+    throw new Error("src/start.ts registers no second request middleware")
+  }
+  const response = new Response("answer", { headers: { "Cache-Control": "public, max-age=60" } })
+  const next = vi.fn(() => ({ context: {}, pathname: SERVER_FUNCTION_PATH, request: new Request(APP_ORIGIN), response }))
+  const context = { context: { nonce: "nonce" }, handlerType, next, pathname: SERVER_FUNCTION_PATH, request: new Request(APP_ORIGIN) }
+  await Reflect.apply(server, undefined, [context])
+
+  return response.headers.get("cache-control")
+}
+
+describe("server function answers", () => {
+  it("are private and never stored, because they read the session", async () => {
+    expect(await answer("serverFn")).toBe(PERSONAL_CACHE_CONTROL)
+  })
+
+  it("leave pages to the Worker's own cache headers", async () => {
+    expect(await answer("router")).toBe("public, max-age=60")
   })
 })

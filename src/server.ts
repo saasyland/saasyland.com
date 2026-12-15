@@ -153,7 +153,7 @@ const respond = async (request: Request, env: Cloudflare.Env): Promise<Rendered>
   }
 
   const locale = extractLocaleFromPath(pathname) ?? I18N.DEFAULT_LOCALE
-  setDocumentHeaders(page.headers, locale)
+  setDocumentHeaders(page.headers, { locale, pathname })
 
   const document = await DOCUMENT_REWRITES.reduce<Promise<Response>>(
     async (rewritten, rewrite) => rewrite(await rewritten, { locale, request }),

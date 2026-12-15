@@ -47,7 +47,7 @@ faq:
     answer: >-
       Non in una cache condivisa, e non con i validatori. Un nonce deve essere nuovo a ogni
       risposta, e una pagina in cache ne ripete uno vecchio. saasyland.com invia ogni risposta HTML
-      con private, no-cache e senza ETag né Last-Modified, così il browser non rivalida mai una
+      con private, no-cache (no-store sulle pagine dell’account) e senza ETag né Last-Modified, così il browser non rivalida mai una
       pagina salvata ottenendo un 304 che abbina un vecchio corpo a un nuovo nonce. Se il tuo HTML
       deve essere messo in cache su una CDN, usa gli hash, oppure aggiungi il nonce all’edge mentre
       ogni copia esce dalla cache.

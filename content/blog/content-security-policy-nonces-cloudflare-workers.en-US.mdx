@@ -44,7 +44,7 @@ faq:
   - question: Can I cache an HTML page that carries a nonce?
     answer: >-
       Not in a shared cache, and not with validators. A nonce must be new for every response, and a
-      cached page repeats an old one. saasyland.com sends every HTML response with private, no-cache
+      cached page repeats an old one. saasyland.com sends every HTML response with private, no-cache (no-store on account pages)
       and no ETag or Last-Modified, so the browser never revalidates a stored page into a 304 that
       pairs an old body with a new nonce. If your HTML must be cached at a CDN, use hashes, or add the
       nonce at the edge as each copy leaves the cache.

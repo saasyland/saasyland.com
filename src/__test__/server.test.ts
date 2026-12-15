@@ -30,6 +30,7 @@ import {
   IMMUTABLE_FILE_PATH_PREFIXES,
   MEDIA_PATH_PREFIX,
   MISSING_FILE_CACHE_CONTROL,
+  PERSONAL_CACHE_CONTROL,
 } from "~/src/data/static-files"
 
 import { documentPolicy } from "~/src/lib/content-security-policy"
@@ -195,6 +196,17 @@ it.each(["prerendered", "rendered"])(
       etag: null,
       "last-modified": null,
     })
+  },
+)
+
+it.each([ROUTES.APP.INDEX, `/pl-PL${ROUTES.ADMIN.USERS.ALL}`, ROUTES.AUTH.SIGN_IN])(
+  "sends the account page %s with no-store, so no browser cache keeps it after sign-out",
+  async (path) => {
+    fetchHandler.mockResolvedValueOnce(prerenderedPage())
+
+    const response = await worker.fetch(new Request(`http://localhost${path}`), env)
+
+    expect(response.headers.get("cache-control")).toBe(PERSONAL_CACHE_CONTROL)
   },
 )
 

@@ -16,6 +16,8 @@ export const IMMUTABLE_CACHE_CONTROL = `public, max-age=${String(IMMUTABLE_CACHE
 
 export const MISSING_FILE_CACHE_CONTROL = "no-store"
 
+export const PERSONAL_CACHE_CONTROL = "private, no-store"
+
 export const DOCUMENT_FILE_NAME = "index.html"
 
 export const MISSING_FILE_RECOVERY_RETRIES = 3

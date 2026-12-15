@@ -46,7 +46,7 @@ faq:
   - question: Czy można trzymać w cache stronę HTML z nonce?
     answer: >-
       Nie we współdzielonym cache i nie z walidatorami. Nonce musi być nowy w każdej odpowiedzi, a
-      strona z cache powtarza stary. Serwis saasyland.com wysyła każdą odpowiedź HTML z private, no-cache i
+      strona z cache powtarza stary. Serwis saasyland.com wysyła każdą odpowiedź HTML z private, no-cache (no-store na stronach konta) i
       bez ETag ani Last-Modified, więc przeglądarka nigdy nie rewaliduje zapisanej strony do
       odpowiedzi 304, która łączy starą treść z nowym nonce. Jeśli Twój HTML musi być trzymany w
       cache na CDN, użyj skrótów albo dodawaj nonce na brzegu sieci, gdy każda kopia opuszcza cache.

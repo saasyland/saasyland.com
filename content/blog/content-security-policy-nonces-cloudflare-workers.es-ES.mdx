@@ -48,7 +48,7 @@ faq:
     answer: >-
       No en una caché compartida, ni con validadores. Un nonce debe ser nuevo en cada respuesta, y
       una página cacheada repite uno antiguo. saasyland.com envía cada respuesta HTML con private,
-      no-cache y sin ETag ni Last-Modified, así que el navegador nunca revalida una página guardada
+      no-cache (no-store en las páginas de cuenta) y sin ETag ni Last-Modified, así que el navegador nunca revalida una página guardada
       con un 304 que empareje un cuerpo antiguo con un nonce nuevo. Si tu HTML tiene que cachearse en
       una CDN, usa hashes, o añade el nonce en el edge a medida que cada copia sale de la caché.
   - question: ¿Puedo poner la política en una etiqueta meta?

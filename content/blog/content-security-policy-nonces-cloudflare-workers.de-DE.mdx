@@ -49,7 +49,7 @@ faq:
     answer: >-
       Nicht in einem gemeinsamen Cache und nicht mit Validatoren. Eine Nonce muss für jede Antwort
       neu sein, und eine gecachte Seite wiederholt eine alte. saasyland.com sendet jede HTML-Antwort
-      mit private, no-cache und ohne ETag oder Last-Modified, sodass der Browser eine gespeicherte
+      mit private, no-cache (no-store auf Kontoseiten) und ohne ETag oder Last-Modified, sodass der Browser eine gespeicherte
       Seite nie zu einem 304 revalidiert, der einen alten Body mit einer neuen Nonce kombiniert. Wenn
       dein HTML in einem CDN gecacht werden muss, nutze Hashes oder füge die Nonce am Edge hinzu,
       wenn jede Kopie den Cache verlässt.

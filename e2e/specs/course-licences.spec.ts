@@ -100,6 +100,7 @@ test.describe("paid lessons for each licence", () => {
     await expect(materials(page).getByRole("link", { name: checklist.title["en-US"] })).toBeVisible()
 
     await refund()
+    await page.goto("about:blank")
     const playlists = recordPlaylists(page)
     await openLesson(appPage, page, paid.slug)
 

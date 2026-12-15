@@ -1,16 +1,18 @@
-import { QueryClient } from "@tanstack/react-query"
-import { act, screen } from "@testing-library/react"
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { RouterProvider, createRootRoute, createRoute } from "@tanstack/react-router"
+import { act, render, screen } from "@testing-library/react"
 import { IntlProvider } from "use-intl/react"
 import { describe, expect, it } from "vite-plus/test"
 
 import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
-import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
+import { createTestRouter } from "~/src/platform/testing/lib/render"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { LICENSE_STATUS, LICENSE_TIER } from "~/src/modules/license/license.constants"
 import type { License } from "~/src/modules/license/license.types"
+import { licenseSearchSchema } from "~/src/modules/license/license.zod"
 import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
 
 import { CLI_SETUP_LINES } from "~/src/data/cli"
@@ -48,12 +50,23 @@ const licenseOf = (overrides: Partial<Pick<License["select"], "activatedAt" | "d
 const renderQuickStart = async (license: ReturnType<typeof licenseOf> | undefined, path: string = ROUTES.APP.INDEX) => {
   const queryClient = new QueryClient()
   queryClient.setQueryData(currentLicenseQuery.queryKey, { license })
-  const router = createTestRouter(path)
-  const view = renderWithRouter(
-    <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")} timeZone={I18N.DEFAULT_TIMEZONE}>
-      <QuickStart />
-    </IntlProvider>,
-    { queryClient, router },
+  const root = createRootRoute()
+  const app = createRoute({ getParentRoute: () => root, path: ROUTES.APP.INDEX })
+  const overview = createRoute({
+    component: () => (
+      <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")} timeZone={I18N.DEFAULT_TIMEZONE}>
+        <QuickStart />
+      </IntlProvider>
+    ),
+    getParentRoute: () => app,
+    path: ROUTES.HOME,
+    validateSearch: licenseSearchSchema,
+  })
+  const router = createTestRouter(path, root.addChildren([app.addChildren([overview])]))
+  const view = render(
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
   )
   await act(() => router.load())
   return view

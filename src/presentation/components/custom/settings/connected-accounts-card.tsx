@@ -1,7 +1,7 @@
 import type { JSX } from "react"
 
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query"
-import { useRouter, useRouterState } from "@tanstack/react-router"
+import { useLocation, useRouter } from "@tanstack/react-router"
 import { createClientOnlyFn } from "@tanstack/react-start"
 import { CircleAlert } from "lucide-react"
 import { toast } from "sonner"
@@ -50,7 +50,7 @@ export const ConnectedAccountsCard = (): JSX.Element => {
   const errorMessage = useErrorMessage()
 
   const accounts = useSuspenseQuery(listAccountsQuery).data
-  const linkError = useRouterState({ select: ({ location }) => settingsSearchSchema.parse(location.search).error })
+  const linkError = useLocation({ select: (location) => settingsSearchSchema.parse(location.search).error })
 
   const connect = useMutation({
     mutationFn: (provider: Provider) => {

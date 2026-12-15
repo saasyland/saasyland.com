@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { useRouterState } from "@tanstack/react-router"
+import { useLocation } from "@tanstack/react-router"
 
 import { authSearchSchema } from "~/src/integrations/better-auth/auth.zod"
 
@@ -34,7 +34,7 @@ export const signUpIntroFor = (redirect: string | undefined): SignUpIntro | unde
   SIGN_UP_INTROS.find((intro: SignUpIntro) => intro.appliesTo(redirect))
 
 export const SignUpIntroPending = (): JSX.Element => {
-  const redirect = useRouterState({ select: ({ location }) => authSearchSchema.parse(location.search).redirect })
+  const redirect = useLocation({ select: (location) => authSearchSchema.parse(location.search).redirect })
 
   const intro = signUpIntroFor(redirect)
 

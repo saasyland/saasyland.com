@@ -1,12 +1,10 @@
 import { type JSX, useId } from "react"
 
-import { useRouterState } from "@tanstack/react-router"
+import { getRouteApi } from "@tanstack/react-router"
 import { ChevronDown } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
 import { MotionProvider } from "~/src/providers/motion-provider"
-
-import { licenseSearchSchema } from "~/src/modules/license/license.zod"
 
 import { LICENSE_OFFER_ID } from "~/src/data/license"
 
@@ -15,6 +13,8 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "~/src/prese
 import { CheckoutButton, CheckoutNotice } from "~/src/presentation/components/custom/app/checkout"
 import { CourseUnlocks } from "~/src/presentation/components/custom/app/course-unlocks"
 import { PricingTiers, type TierAction } from "~/src/presentation/components/custom/pricing"
+
+const route = getRouteApi("/app/license")
 
 const TierCheckoutButton: TierAction = ({ featured, tier }) => {
   const t = useTranslations("components.custom.pricing")
@@ -55,7 +55,7 @@ const ComparedTiers = (): JSX.Element => {
 export const LicenseOffer = (): JSX.Element => {
   const t = useTranslations("pages.license.buy")
   const headingId = useId()
-  const chosenTier = useRouterState({ select: ({ location }) => licenseSearchSchema.parse(location.search).tier })
+  const chosenTier = route.useSearch({ select: (search) => search.tier })
 
   return (
     <section aria-labelledby={headingId} className="flex scroll-mt-6 flex-col gap-6" id={LICENSE_OFFER_ID}>

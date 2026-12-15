@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { Link, useRouterState } from "@tanstack/react-router"
+import { Link, useLocation } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
 import { useAdminNavigation } from "~/src/hooks/use-admin-navigation"
@@ -35,7 +35,7 @@ const isActiveUrl = (pathname: string, url: string): boolean => {
 
 export const AdminSidebar = (): JSX.Element => {
   const t = useTranslations()
-  const pathname = useRouterState({ select: (state) => state.location.pathname })
+  const pathname = useLocation({ select: (location) => location.pathname })
   const navigation = useAdminNavigation()
 
   return (

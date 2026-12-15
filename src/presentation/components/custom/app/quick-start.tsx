@@ -1,12 +1,11 @@
 import type { JSX } from "react"
 
 import { useSuspenseQuery } from "@tanstack/react-query"
-import { useRouterState } from "@tanstack/react-router"
+import { getRouteApi } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
 import { LICENSE_STATUS } from "~/src/modules/license/license.constants"
 import type { License } from "~/src/modules/license/license.types"
-import { licenseSearchSchema } from "~/src/modules/license/license.zod"
 import { licenseSetupQuery } from "~/src/modules/license/use-cases/get-current-license"
 
 import { CLI_SETUP_LINES } from "~/src/data/cli"
@@ -18,6 +17,8 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { CommandLine } from "~/src/presentation/components/custom/app/command-line"
 
 import { ROUTES } from "~/src/routes"
+
+const route = getRouteApi("/app/")
 
 const [ACTIVATE_LINE, INIT_LINE] = CLI_SETUP_LINES
 
@@ -42,7 +43,7 @@ const quickStartStep = (license: Pick<License["select"], "activatedAt" | "delive
 export const QuickStart = (): JSX.Element | undefined => {
   const t = useTranslations("pages.license")
 
-  const checkoutId = useRouterState({ select: ({ location }) => licenseSearchSchema.parse(location.search).checkoutId })
+  const checkoutId = route.useSearch({ select: (search) => search.checkoutId })
 
   const { license } = useSuspenseQuery(licenseSetupQuery).data
 

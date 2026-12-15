@@ -1,7 +1,7 @@
 import { type JSX, type ReactNode, useRef } from "react"
 
 import { type MutationKey, type UseMutationOptions, useIsMutating, useMutation } from "@tanstack/react-query"
-import { useRouterState } from "@tanstack/react-router"
+import { useLocation } from "@tanstack/react-router"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
@@ -45,7 +45,7 @@ export const PolarCheckoutButton = <Answer, Variables>({
   const t = useTranslations("components.custom.checkout-button")
   const errorMessage = useErrorMessage()
   const buttonRef = useRef<HTMLButtonElement>(null)
-  const returnPath = useRouterState({ select: ({ location }) => location.publicHref })
+  const returnPath = useLocation({ select: (location) => location.publicHref })
   const isStarting = useIsMutating({ mutationKey: checkout.mutationKey }) > 0
 
   const { isPending, mutate } = useMutation({

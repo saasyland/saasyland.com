@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { Outlet, createFileRoute, useRouterState } from "@tanstack/react-router"
+import { Outlet, createFileRoute, useLocation } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
 import type { Permission } from "~/src/integrations/better-auth/auth.access"
@@ -18,7 +18,7 @@ import { ROUTES } from "~/src/routes"
 
 const AdminUsersLayout = (): JSX.Element => {
   const t = useTranslations()
-  const pathname = useRouterState({ select: (state) => state.location.pathname })
+  const pathname = useLocation({ select: (location) => location.pathname })
   const selectedTab = USER_TABS.find((tab) => tab.to === pathname)?.to ?? ROUTES.ADMIN.USERS.ALL
 
   return (

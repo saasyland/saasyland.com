@@ -3,8 +3,6 @@ import { env } from "cloudflare:workers"
 import { QueryClient } from "@tanstack/react-query"
 import { afterEach, expect, it, vi } from "vite-plus/test"
 
-import { flushWaitUntil } from "~/src/platform/testing/mocks/cloudflare"
-
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 
@@ -12,13 +10,14 @@ import { GITHUB_API_HEADERS, GITHUB_REPOSITORY_API_URL } from "~/src/data/github
 import { STAR_COUNT_REFRESH_AFTER_MS } from "~/src/data/repository-stars"
 
 import { getStarCount, starCountQuery, starCountStaleTime } from "~/src/lib/github"
+import { refreshStarCount } from "~/src/lib/github-stars"
 
 const CACHE_KEY = "github:saasyland/saasyland.com:stars"
 
 afterEach(() => vi.restoreAllMocks())
 
-it("reuses fresh public metadata from KV without fetching GitHub", async () => {
-  await env.CACHE.put(CACHE_KEY, JSON.stringify({ count: 123, fetchedAt: Date.now() }))
+it("reuses the count in KV without fetching GitHub, however long ago the scheduled refresh wrote it", async () => {
+  await env.CACHE.put(CACHE_KEY, JSON.stringify({ count: 123 }))
   const fetch = vi.spyOn(globalThis, "fetch")
 
   expect(await new QueryClient().query(starCountQuery)).toBe(123)
@@ -26,8 +25,6 @@ it("reuses fresh public metadata from KV without fetching GitHub", async () => {
 })
 
 it("persists a verified count without an expiration and reuses the TanStack Query cache", async () => {
-  const now = Date.now()
-  vi.spyOn(Date, "now").mockReturnValue(now)
   const fetch = vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json({ stargazers_count: 456 }))
   const put = vi.spyOn(env.CACHE, "put")
   const get = vi.spyOn(env.CACHE, "get")
@@ -37,7 +34,7 @@ it("persists a verified count without an expiration and reuses the TanStack Quer
   expect(await client.query(starCountQuery)).toBe(456)
   expect(fetch).toHaveBeenCalledOnce()
   expect(get).toHaveBeenCalledOnce()
-  expect(put).toHaveBeenCalledWith(CACHE_KEY, JSON.stringify({ count: 456, fetchedAt: now }))
+  expect(put).toHaveBeenCalledWith(CACHE_KEY, JSON.stringify({ count: 456 }))
   const [request] = fetch.mock.calls
   const clientCredentials = `${env.AUTH_GITHUB_CLIENT_ID}:${env.AUTH_GITHUB_CLIENT_SECRET}`
   expect(request?.[0]).toBe(GITHUB_REPOSITORY_API_URL)
@@ -45,20 +42,14 @@ it("persists a verified count without an expiration and reuses the TanStack Quer
   expect(request?.[1]?.signal).toBeInstanceOf(AbortSignal)
 })
 
-it("returns the verified count immediately while stale data refreshes in the background", async () => {
-  const now = Date.now()
-  vi.spyOn(Date, "now").mockReturnValue(now)
-  await env.CACHE.put(CACHE_KEY, JSON.stringify({ count: 455, fetchedAt: now - STAR_COUNT_REFRESH_AFTER_MS }))
-  const response = Promise.withResolvers<Response>()
-  const fetch = vi.spyOn(globalThis, "fetch").mockReturnValue(response.promise)
+it("writes the count the scheduled refresh fetches, and the next request reads it without calling GitHub", async () => {
+  await env.CACHE.put(CACHE_KEY, JSON.stringify({ count: 455 }))
+  const fetch = vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json({ stargazers_count: 456 }))
 
-  expect(await getStarCount()).toBe(455)
-  response.resolve(Response.json({ stargazers_count: 456 }))
-  await flushWaitUntil()
+  await refreshStarCount()
 
   expect(await getStarCount()).toBe(456)
   expect(fetch).toHaveBeenCalledOnce()
-  expect(await env.CACHE.get(CACHE_KEY, "json")).toEqual({ count: 456, fetchedAt: now })
 })
 
 it.each([
@@ -66,14 +57,14 @@ it.each([
   { name: "unavailable", response: () => Promise.resolve(new Response(undefined, { status: 503 })) },
   { name: "offline", response: () => Promise.reject(new Error("offline")) },
   { name: "invalid data", response: () => Promise.resolve(Response.json({ stargazers_count: -1 })) },
-])("keeps the last verified count when GitHub is $name, even days later", async ({ response }) => {
-  const cached = { count: 456, fetchedAt: Date.now() - STAR_COUNT_REFRESH_AFTER_MS * 72 }
+])("keeps the last verified count when GitHub is $name at the scheduled refresh", async ({ response }) => {
+  const cached = { count: 456 }
   await env.CACHE.put(CACHE_KEY, JSON.stringify(cached))
   vi.spyOn(globalThis, "fetch").mockImplementation(response)
   const put = vi.spyOn(env.CACHE, "put")
 
+  await expect(refreshStarCount()).rejects.toBeInstanceOf(Error)
   expect(await getStarCount()).toBe(456)
-  await flushWaitUntil()
   expect(await env.CACHE.get(CACHE_KEY, "json")).toEqual(cached)
   expect(put).not.toHaveBeenCalled()
 })
@@ -111,8 +102,8 @@ it.each([
   { cached: 1.5 },
   { cached: {} },
   { cached: [] },
-  { cached: { count: 456, fetchedAt: "yesterday" } },
-  { cached: { count: -1, fetchedAt: Date.now() } },
+  { cached: { count: "456" } },
+  { cached: { count: -1 } },
 ])("ignores invalid cached counts: $cached", async ({ cached }) => {
   await env.CACHE.put(CACHE_KEY, JSON.stringify(cached))
   vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json({ stargazers_count: 456 }))

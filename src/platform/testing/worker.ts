@@ -70,4 +70,12 @@ export default {
     const { default: application } = await applicationModule
     return application.fetch(request, env)
   },
+  async scheduled(controller) {
+    installation ??= installProviderDoubles()
+    await installation
+
+    applicationModule ??= import("~/src/server")
+    const { default: application } = await applicationModule
+    await application.scheduled(controller)
+  },
 } satisfies ExportedHandler<Cloudflare.Env>

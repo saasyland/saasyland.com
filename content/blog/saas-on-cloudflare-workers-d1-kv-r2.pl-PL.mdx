@@ -470,31 +470,36 @@ Dlatego KV świetnie nadaje się do niektórych danych i jest niebezpieczny dla 
 
 **Wzorce, które działają:**
 
-- **Przechowuj czas pobrania w wartości.** Zamiast polegać tylko na wygaśnięciu, trzymaj `fetchedAt` razem z danymi, żeby czytający mógł zdecydować, czy zaserwować je bez zmian, zaserwować i odświeżyć w tle, czy najpierw pobrać ponownie.
-- **Odświeżaj w tle przez `waitUntil`.** Odwiedzający od razu dostaje wartość z cache, a odświeżanie kończy się po odpowiedzi, w ciągu 30 sekund, na które pozwala `waitUntil()`.
+- **Odświeżaj według harmonogramu.** Cron Trigger zapisuje wpis od nowa raz na uruchomienie, daleko poniżej jednego zapisu na sekundę dla klucza, a żaden odwiedzający nie czeka na zewnętrzną usługę ani nie zapisuje w KV; żądanie pobiera wartość tylko wtedy, gdy wpisu brakuje.
+- **Zapisz pierwszą wartość przez `waitUntil`.** Gdy wpisu brakuje, odwiedzający od razu dostaje świeżą wartość, a zapis kończy się po odpowiedzi, w ciągu 30 sekund, na które pozwala `waitUntil()`.
 - **Waliduj przy odczycie.** Wartość zapisaną przez starsze wydanie albo zapisaną do połowy przez nieudane należy traktować jak brakującą, a nie jak wiarygodną.
 - **Zapisuj tylko kompletne wartości.** Jeśli odświeżanie zawiedzie w połowie, zachowaj stary wpis, zamiast zapisywać niepełną listę.
 - **Nie trzymaj niczego w pamięci Workera między żądaniami.** Cloudflare może w każdej chwili usunąć izolat, a dwa żądania nie muszą trafić do tego samego, więc cache na poziomie modułu to cache, który czasem działa.
 
 ### Przykład z praktyki: jeden wpis do wyrzucenia
 
-Przestrzeń nazw `CACHE` w saasyland.com przechowuje trzy wpisy i każdy z nich można wyrzucić i pobrać ponownie: ceny i rabaty regionalne z Polara, token instalacji aplikacji GitHub oraz liczbę gwiazdek na GitHubie wyświetlaną w serwisie. Przykład dotyczy liczby gwiazdek, odświeżanej, gdy jest starsza niż <RepositoryFact name="starCountRefreshHours" unit="hour" />.
+Przestrzeń nazw `CACHE` w saasyland.com przechowuje trzy wpisy i każdy z nich można wyrzucić i pobrać ponownie: ceny i rabaty regionalne z Polara, token instalacji aplikacji GitHub oraz liczbę gwiazdek na GitHubie wyświetlaną w serwisie. Przykład dotyczy liczby gwiazdek, którą Cron Trigger odświeża co <RepositoryFact name="starCountRefreshHours" unit="hour" />.
 
-Wpis przechowuje swoją wartość razem z czasem pobrania, kod, który go czyta, waliduje ją przez Zod, a brakujący lub uszkodzony wpis jest pobierany ponownie. Nieaktualna liczba gwiazdek jest serwowana bez zmian i odświeżana w tle:
+Kod, który czyta wpis, waliduje go przez Zod, a brakujący lub uszkodzony wpis jest pobierany ponownie. Handler `scheduled` Workera wywołuje `refreshStarCount` według harmonogramu, a nieudane odświeżenie zostawia ostatnią liczbę:
 
 ```ts title="src/lib/github-stars.ts"
+const storeStarCount = (count: number): Promise<void> => env.CACHE.put(CACHE_KEY, JSON.stringify({ count }))
+
+export const refreshStarCount = async (): Promise<void> => {
+  await storeStarCount(await fetchStarCount())
+}
+
 export const readStarCount = async (): Promise<number> => {
   const cached = cachedStarCountSchema.safeParse(await env.CACHE.get(CACHE_KEY, "json")).data
 
-  if (cached === undefined) {
-    return fetchStarCount()
+  if (cached) {
+    return cached.count
   }
 
-  if (Date.now() - cached.fetchedAt >= STAR_COUNT_REFRESH_AFTER_MS) {
-    waitUntil(fetchStarCount())
-  }
+  const count = await fetchStarCount()
+  waitUntil(storeStarCount(count))
 
-  return cached.count
+  return count
 }
 ```
 

@@ -466,31 +466,36 @@ That makes KV excellent for some data and dangerous for the rest.
 
 **Patterns that work:**
 
-- **Store the fetch time inside the value.** Instead of relying only on an expiration, keep `fetchedAt` with the data, so a reader can decide whether to serve it as it is, serve it and refresh in the background, or fetch again first.
-- **Refresh in the background with `waitUntil`.** The visitor gets the cached value now, and the refresh finishes after the response, within the 30 seconds `waitUntil()` allows.
+- **Refresh on a schedule.** A Cron Trigger rewrites the entry once per run, far below a key's one write per second, and no visitor waits on the upstream service or writes to KV; a request fetches only when the entry is missing.
+- **Write a first value with `waitUntil`.** When the entry is missing, the visitor gets the fresh value now, and the write finishes after the response, within the 30 seconds `waitUntil()` allows.
 - **Validate on read.** A value written by an older release, or half-written by a failed one, should be treated as missing rather than trusted.
 - **Write only complete values.** If a refresh fails halfway, keep the old entry rather than storing a partial list.
 - **Keep nothing in Worker memory between requests.** Cloudflare can evict an isolate at any time, and two requests are not guaranteed to reach the same one, so a module-level cache is a cache that sometimes works.
 
 ### Worked example: one disposable entry
 
-saasyland.com’s `CACHE` namespace holds three entries, and each can be thrown away and fetched again: the prices and regional discounts read from Polar, the GitHub App’s installation token, and the GitHub star count shown on the site, which this example follows, refreshed after <RepositoryFact name="starCountRefreshHours" unit="hour" />.
+saasyland.com’s `CACHE` namespace holds three entries, and each can be thrown away and fetched again: the prices and regional discounts read from Polar, the GitHub App’s installation token, and the GitHub star count shown on the site, which this example follows, refreshed every <RepositoryFact name="starCountRefreshHours" unit="hour" /> by a Cron Trigger.
 
-The entry stores its value with the time it was fetched, the reader validates it with Zod, and a missing or malformed entry is fetched again. An outdated star count is served as it is and refreshed in the background:
+The reader validates the entry with Zod, and a missing or malformed entry is fetched again. The Worker's `scheduled` handler calls `refreshStarCount` on the schedule, and a refresh that fails leaves the last count in place:
 
 ```ts title="src/lib/github-stars.ts"
+const storeStarCount = (count: number): Promise<void> => env.CACHE.put(CACHE_KEY, JSON.stringify({ count }))
+
+export const refreshStarCount = async (): Promise<void> => {
+  await storeStarCount(await fetchStarCount())
+}
+
 export const readStarCount = async (): Promise<number> => {
   const cached = cachedStarCountSchema.safeParse(await env.CACHE.get(CACHE_KEY, "json")).data
 
-  if (cached === undefined) {
-    return fetchStarCount()
+  if (cached) {
+    return cached.count
   }
 
-  if (Date.now() - cached.fetchedAt >= STAR_COUNT_REFRESH_AFTER_MS) {
-    waitUntil(fetchStarCount())
-  }
+  const count = await fetchStarCount()
+  waitUntil(storeStarCount(count))
 
-  return cached.count
+  return count
 }
 ```
 

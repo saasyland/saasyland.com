@@ -474,31 +474,36 @@ Isso torna o KV excelente para alguns dados e perigoso para o resto.
 
 **Padrões que funcionam:**
 
-- **Guarde o horário da busca dentro do valor.** Em vez de depender só de uma expiração, mantenha `fetchedAt` junto com os dados, para que quem lê possa decidir se serve o valor como está, se o serve e o atualiza em segundo plano ou se busca de novo primeiro.
-- **Atualize em segundo plano com `waitUntil`.** O visitante recebe agora o valor em cache, e a atualização termina depois da resposta, dentro dos 30 segundos que `waitUntil()` permite.
+- **Atualize com um agendamento.** Um Cron Trigger regrava a entrada uma vez por execução, muito abaixo de uma gravação por segundo por chave, e nenhum visitante espera pelo serviço externo nem grava no KV; uma requisição só busca o valor quando a entrada falta.
+- **Grave um primeiro valor com `waitUntil`.** Quando a entrada falta, o visitante recebe o valor novo na hora, e a gravação termina depois da resposta, dentro dos 30 segundos que `waitUntil()` permite.
 - **Valide na leitura.** Um valor gravado por uma versão mais antiga, ou gravado pela metade por uma que falhou, deve ser tratado como ausente, e não como confiável.
 - **Grave apenas valores completos.** Se uma atualização falhar no meio, mantenha a entrada antiga em vez de guardar uma lista parcial.
 - **Não mantenha nada na memória do Worker entre requisições.** A Cloudflare pode descartar um isolate a qualquer momento, e não há garantia de que duas requisições cheguem ao mesmo isolate, então um cache em nível de módulo é um cache que às vezes funciona.
 
 ### Exemplo prático: uma entrada descartável
 
-O namespace `CACHE` do saasyland.com guarda três entradas, e cada uma pode ser descartada e buscada de novo: os preços e descontos regionais lidos da Polar, o token de instalação do GitHub App e a contagem de estrelas do GitHub exibida no site, que este exemplo acompanha, atualizada depois de <RepositoryFact name="starCountRefreshHours" unit="hour" />.
+O namespace `CACHE` do saasyland.com guarda três entradas, e cada uma pode ser descartada e buscada de novo: os preços e descontos regionais lidos da Polar, o token de instalação do GitHub App e a contagem de estrelas do GitHub mostrada no site, que este exemplo acompanha e que um Cron Trigger atualiza a cada <RepositoryFact name="starCountRefreshHours" unit="hour" />.
 
-A entrada guarda o valor junto com o horário em que ele foi buscado, o código que a lê a valida com Zod, e uma entrada ausente ou malformada é buscada de novo. Uma contagem de estrelas desatualizada é servida como está e atualizada em segundo plano:
+Quem lê valida a entrada com Zod, e uma entrada ausente ou malformada é buscada de novo. O handler `scheduled` do Worker chama `refreshStarCount` conforme o agendamento, e uma atualização que falha deixa a última contagem no lugar:
 
 ```ts title="src/lib/github-stars.ts"
+const storeStarCount = (count: number): Promise<void> => env.CACHE.put(CACHE_KEY, JSON.stringify({ count }))
+
+export const refreshStarCount = async (): Promise<void> => {
+  await storeStarCount(await fetchStarCount())
+}
+
 export const readStarCount = async (): Promise<number> => {
   const cached = cachedStarCountSchema.safeParse(await env.CACHE.get(CACHE_KEY, "json")).data
 
-  if (cached === undefined) {
-    return fetchStarCount()
+  if (cached) {
+    return cached.count
   }
 
-  if (Date.now() - cached.fetchedAt >= STAR_COUNT_REFRESH_AFTER_MS) {
-    waitUntil(fetchStarCount())
-  }
+  const count = await fetchStarCount()
+  waitUntil(storeStarCount(count))
 
-  return cached.count
+  return count
 }
 ```
 

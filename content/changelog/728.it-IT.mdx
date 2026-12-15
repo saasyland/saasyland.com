@@ -1,0 +1,1 @@
+- Modificato: un Cron Trigger aggiorna ogni ora il numero di stelle GitHub in KV tramite l’handler `scheduled` del Worker, così le visite si limitano a leggerlo, invece che ogni visita dopo l’ora avvii una richiesta a GitHub e una scrittura in KV. In locale si esegue con una richiesta a `/cdn-cgi/local/scheduled`. Vedi [Cloudflare KV](/docs/integrations/cloudflare-kv).

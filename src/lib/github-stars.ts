@@ -5,14 +5,14 @@ import { env, waitUntil } from "cloudflare:workers"
 import * as zod from "zod"
 
 import { GITHUB_API_HEADERS, GITHUB_REPOSITORY_API_URL } from "~/src/data/github"
-import { STAR_COUNT_FETCH_TIMEOUT_MS, STAR_COUNT_REFRESH_AFTER_MS } from "~/src/data/repository-stars"
+import { STAR_COUNT_FETCH_TIMEOUT_MS } from "~/src/data/repository-stars"
 
 import { APP_GITHUB_OWNER, APP_GITHUB_REPO } from "~/src/presentation/branding"
 
 const CACHE_KEY = `github:${APP_GITHUB_OWNER}/${APP_GITHUB_REPO}:stars`
 
 const starCountSchema = zod.int().nonnegative()
-const cachedStarCountSchema = zod.object({ count: starCountSchema, fetchedAt: zod.int().nonnegative() })
+const cachedStarCountSchema = zod.object({ count: starCountSchema })
 const repositorySchema = zod.object({ stargazers_count: starCountSchema })
 
 const fetchStarCount = async (): Promise<number> => {
@@ -27,24 +27,24 @@ const fetchStarCount = async (): Promise<number> => {
     throw new Error(`GitHub repository request failed (${response.status})`)
   }
 
-  const { stargazers_count: count } = repositorySchema.parse(await response.json())
-  const entry = JSON.stringify({ count, fetchedAt: Date.now() })
+  return repositorySchema.parse(await response.json()).stargazers_count
+}
 
-  waitUntil(env.CACHE.put(CACHE_KEY, entry))
+const storeStarCount = (count: number): Promise<void> => env.CACHE.put(CACHE_KEY, JSON.stringify({ count }))
 
-  return count
+export const refreshStarCount = async (): Promise<void> => {
+  await storeStarCount(await fetchStarCount())
 }
 
 export const readStarCount = async (): Promise<number> => {
   const cached = cachedStarCountSchema.safeParse(await env.CACHE.get(CACHE_KEY, "json")).data
 
-  if (cached === undefined) {
-    return fetchStarCount()
+  if (cached) {
+    return cached.count
   }
 
-  if (Date.now() - cached.fetchedAt >= STAR_COUNT_REFRESH_AFTER_MS) {
-    waitUntil(fetchStarCount())
-  }
+  const count = await fetchStarCount()
+  waitUntil(storeStarCount(count))
 
-  return cached.count
+  return count
 }

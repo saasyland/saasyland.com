@@ -1,0 +1,1 @@
+- Змінено: Cron Trigger щогодини оновлює кількість зірок GitHub у KV через обробник `scheduled` у Worker, тож перегляди сторінок лише читають її, а не запускають після спливу години кожен запит до GitHub і запис у KV. Локально його запускає запит до `/cdn-cgi/local/scheduled`. Див. [Cloudflare KV](/docs/integrations/cloudflare-kv).

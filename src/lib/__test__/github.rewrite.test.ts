@@ -84,7 +84,7 @@ describe("rewriteStarCount", () => {
   ] as const)(
     "writes the cached count into every star slot, formatted for $locale, and stamps it on the body",
     async ({ locale, shown }) => {
-      await env.CACHE.put(CACHE_KEY, JSON.stringify({ count: STARS, fetchedAt: Date.now() }))
+      await env.CACHE.put(CACHE_KEY, JSON.stringify({ count: STARS }))
 
       const { content, stamp } = await rewritten(locale)
 

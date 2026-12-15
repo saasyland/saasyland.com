@@ -1,0 +1,1 @@
+- Changed: the order copies have an index on their Polar customer, `order_customer_id_idx`, so the customers list groups them without a temporary B-tree and the orders of one customer are found without scanning the table. See [Payments](/docs/features/payments).

@@ -1,0 +1,1 @@
+CREATE INDEX `order_customer_id_idx` ON `order` (`customer_id`);

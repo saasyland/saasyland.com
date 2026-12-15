@@ -36,6 +36,7 @@ export const order = sqliteTable(
     ...timestamps(),
   },
   (table) => [
+    index("order_customer_id_idx").on(table.customerId),
     index("order_user_placed_at_idx").on(table.userId, table.placedAt),
     index("order_status_placed_at_idx").on(table.status, table.placedAt),
   ],

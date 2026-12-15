@@ -4,6 +4,7 @@ import { OAUTH_PROVIDERS, SOCIAL_SIGN_IN_PATH } from "~/src/data/auth"
 import { IMMUTABLE_FILE_PATH_PREFIXES, MISSING_FILE_CACHE_CONTROL } from "~/src/data/static-files"
 
 import { signInPost } from "~/src/lib/auth"
+import { wait } from "~/src/lib/duration"
 import { ORGANIZATION_LOGO, SITE_ICONS, SOCIAL_IMAGE, WEB_MANIFEST } from "~/src/lib/seo"
 
 import { ROUTES } from "~/src/routes"
@@ -84,12 +85,6 @@ export const LIVE_SITE_CHECKS: readonly LiveSiteCheck[] = [
 const METHOD = { GET: "GET", POST: "POST" } as const
 
 type DeployedEnvironment = keyof typeof DEPLOYED_HOSTS
-
-const wait = async (milliseconds: number): Promise<void> => {
-  const { promise, resolve } = Promise.withResolvers<void>()
-  setTimeout(resolve, milliseconds)
-  await promise
-}
 
 const describeCheck = ({ path, post }: LiveSiteCheck): string => (post === undefined ? path : `${path} (${post.name})`)
 

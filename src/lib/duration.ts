@@ -7,6 +7,12 @@ export const SECONDS_PER_HOUR = SECONDS_PER_MINUTE * MINUTES_PER_HOUR
 export const MILLISECONDS_PER_HOUR = MILLISECONDS_PER_SECOND * SECONDS_PER_HOUR
 export const MILLISECONDS_PER_DAY = MILLISECONDS_PER_HOUR * HOURS_PER_DAY
 export const SECONDS_PER_DAY = SECONDS_PER_HOUR * HOURS_PER_DAY
+export const wait = (milliseconds: number): Promise<void> => {
+  const { promise, resolve } = Promise.withResolvers<void>()
+  setTimeout(resolve, milliseconds)
+  return promise
+}
+
 const CLOCK_PAD = 2
 
 const pad = (value: number): string => String(value).padStart(CLOCK_PAD, "0")

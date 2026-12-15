@@ -1,0 +1,38 @@
+import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+
+import { WEB_STORAGE, withWebStorage } from "~/src/lib/web-storage"
+
+const KEY = "web-storage-test"
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
+
+describe("withWebStorage", () => {
+  it("hands the chosen storage area to the callback and answers with its result", () => {
+    const area = { getItem: vi.fn(() => "stored") }
+    vi.stubGlobal(WEB_STORAGE.SESSION, area)
+
+    expect(withWebStorage(WEB_STORAGE.SESSION, (storage) => storage.getItem(KEY), "unavailable")).toBe("stored")
+    expect(area.getItem).toHaveBeenCalledWith(KEY)
+  })
+
+  it("answers with the fallback when the browser refuses the storage", () => {
+    vi.stubGlobal(WEB_STORAGE.LOCAL, {
+      setItem: () => {
+        throw new DOMException("Blocked", "SecurityError")
+      },
+    })
+
+    expect(
+      withWebStorage(
+        WEB_STORAGE.LOCAL,
+        (storage) => {
+          storage.setItem(KEY, "value")
+          return true
+        },
+        false,
+      ),
+    ).toBe(false)
+  })
+})

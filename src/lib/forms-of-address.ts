@@ -216,17 +216,15 @@ const SENTENCE_END = "(?=。)"
 const LINE_MARKER = String.raw`(?:#+[^\S\n]+|[-*+][^\S\n]+|\d+\.[^\S\n]+)?[¿¡]?`
 const ENDS_WITH_LETTER = /\p{L}$/u
 
-const escape = (word: string): string => word.replaceAll(/[.*+?^${}()|[\]\\]/gu, String.raw`\$&`)
-
 const capitalized = (word: string): string => word.replace(/^\p{Ll}/u, (letter) => letter.toUpperCase())
 
 const withCapitals = (words: readonly string[]): string[] => words.flatMap((word) => [word, capitalized(word)])
 
-const wholeWord = (word: string): string => `${escape(word)}${ENDS_WITH_LETTER.test(word) ? WORD_AFTER : ""}`
+const wholeWord = (word: string): string => `${RegExp.escape(word)}${ENDS_WITH_LETTER.test(word) ? WORD_AFTER : ""}`
 
 const clauseStart = (openers: readonly string[]): string =>
   String.raw`(?<=(?:^|[.!?:;][^\S\n]+${withCapitals(openers)
-    .map((opener) => String.raw`|${WORD_BEFORE}${escape(opener)}[^\S\n]+`)
+    .map((opener) => String.raw`|${WORD_BEFORE}${RegExp.escape(opener)}[^\S\n]+`)
     .join("")})${LINE_MARKER})`
 
 const patternOf = (alternatives: readonly string[], pattern: (alternation: string) => string): RegExp[] =>
@@ -242,7 +240,7 @@ const patternsOf = ({ clauseOpeners, never, neverEndingSentence, neverInsideSent
     (alternation) => `${INSIDE_SENTENCE}(?:${alternation})`,
   ),
   ...patternOf(
-    neverEndingSentence.map((word) => escape(word)),
+    neverEndingSentence.map((word) => RegExp.escape(word)),
     (alternation) => `(?:${alternation})${SENTENCE_END}`,
   ),
   ...patternOf(

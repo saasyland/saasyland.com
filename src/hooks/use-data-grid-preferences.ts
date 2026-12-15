@@ -6,6 +6,8 @@ import { DATA_GRID_DENSITIES, DATA_GRID_PIN } from "~/src/integrations/tanstack-
 
 import { PAGE_SIZES } from "~/src/modules/_core/utils/pagination"
 
+import { WEB_STORAGE, withWebStorage } from "~/src/lib/web-storage"
+
 import { APP_DOMAIN } from "~/src/presentation/branding"
 
 const STORAGE_PREFIX = `${APP_DOMAIN}:data-grid:v1:`
@@ -46,8 +48,8 @@ const parse = (raw: string): DataGridPreferences => {
   }
 }
 
-const storedPreferences = (id: string): DataGridPreferences => {
-  const raw = localStorage.getItem(storageKey(id))
+const storedPreferences = (area: Storage, id: string): DataGridPreferences => {
+  const raw = area.getItem(storageKey(id))
   if (raw === null) {
     return NO_PREFERENCES
   }
@@ -65,22 +67,22 @@ const preferencesOf = (id: string): DataGridPreferences => {
   if (refused !== undefined) {
     return refused
   }
-  try {
-    return storedPreferences(id)
-  } catch {
-    return NO_PREFERENCES
+  return withWebStorage(WEB_STORAGE.LOCAL, (area) => storedPreferences(area, id), NO_PREFERENCES)
+}
+
+const store = (area: Storage, id: string, preferences: DataGridPreferences): boolean => {
+  if (Object.keys(preferences).length === 0) {
+    area.removeItem(storageKey(id))
+  } else {
+    area.setItem(storageKey(id), JSON.stringify(preferences))
   }
+  return true
 }
 
 const save = (id: string, preferences: DataGridPreferences): void => {
-  try {
-    if (Object.keys(preferences).length === 0) {
-      localStorage.removeItem(storageKey(id))
-    } else {
-      localStorage.setItem(storageKey(id), JSON.stringify(preferences))
-    }
+  if (withWebStorage(WEB_STORAGE.LOCAL, (area) => store(area, id, preferences), false)) {
     refusedByTheBrowser.delete(id)
-  } catch {
+  } else {
     refusedByTheBrowser.set(id, preferences)
   }
   for (const listener of listeners) {

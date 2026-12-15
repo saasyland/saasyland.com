@@ -46,22 +46,23 @@ export interface Glossary {
 
 export const neverTermText = (term: string): string => term.replaceAll(STEM_MARK, "")
 
-const escape = (text: string): string => text.replaceAll(/[.*+?^${}()|[\]\\]/gu, String.raw`\$&`)
-
 const capitalized = (text: string): string => text.replace(LOWERCASE_START, (letter) => letter.toUpperCase())
 
 const wordPattern = (word: string): string =>
-  word.includes(STEM_MARK) ? `${escape(word.slice(0, word.indexOf(STEM_MARK)))}${ENDING}` : escape(word)
+  word.includes(STEM_MARK) ? `${RegExp.escape(word.slice(0, word.indexOf(STEM_MARK)))}${ENDING}` : RegExp.escape(word)
 
-const sentenceStartPattern = (words: string): string =>
-  `(?=${capitalized(words.charAt(0))})${SENTENCE_START}${WORD_BEFORE}${capitalized(words)}`
-
-const termPattern = (term: string, before = WORD_BEFORE): RegExp => {
-  const words = term
+const wordsPattern = (term: string): string =>
+  term
     .split(WORD_SEPARATOR)
     .map((word) => wordPattern(word))
     .join(String.raw`\s+`)
-  const alternatives = LOWERCASE_START.test(term) ? [words, sentenceStartPattern(words)] : [words]
+
+const sentenceStartPattern = (term: string): string =>
+  `(?=${RegExp.escape(capitalized(term.charAt(0)))})${SENTENCE_START}${WORD_BEFORE}${wordsPattern(capitalized(term))}`
+
+const termPattern = (term: string, before = WORD_BEFORE): RegExp => {
+  const words = wordsPattern(term)
+  const alternatives = LOWERCASE_START.test(term) ? [words, sentenceStartPattern(term)] : [words]
 
   return new RegExp(`(?:${before}${alternatives.join("|")})${WORD_AFTER}`, "gmu")
 }
@@ -78,7 +79,7 @@ const neverPattern = (term: string, preferred: readonly string[]): RegExp => {
     return termPattern(term)
   }
 
-  const excluded = compoundPrefixes(termPattern(term, COMPOUND_BEFORE), preferred).map((prefix) => `(?<!${escape(prefix)})`)
+  const excluded = compoundPrefixes(termPattern(term, COMPOUND_BEFORE), preferred).map((prefix) => `(?<!${RegExp.escape(prefix)})`)
 
   return termPattern(term, `${COMPOUND_BEFORE}${excluded.join("")}`)
 }

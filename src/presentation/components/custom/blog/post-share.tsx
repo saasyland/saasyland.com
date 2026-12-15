@@ -1,10 +1,12 @@
-import { type ComponentProps, type JSX, useEffect, useId, useState } from "react"
+import { type ComponentProps, type JSX, useId } from "react"
 
 import { getRouteApi, useHydrated } from "@tanstack/react-router"
 import { Check, Link2, Mail, Share } from "lucide-react"
 import { Button } from "react-aria-components"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
+
+import { useTransientFlag } from "~/src/hooks/use-transient-flag"
 
 import { cn } from "~/src/lib/cn"
 
@@ -77,19 +79,7 @@ export const PostShare = (): JSX.Element => {
   const hydrated = useHydrated()
 
   const { post } = route.useLoaderData()
-  const [hasCopied, setHasCopied] = useState(false)
-
-  useEffect(() => {
-    if (!hasCopied) {
-      return
-    }
-    const timeoutId = globalThis.setTimeout(() => {
-      setHasCopied(false)
-    }, CONFIRMATION_MS)
-    return () => {
-      globalThis.clearTimeout(timeoutId)
-    }
-  }, [hasCopied])
+  const [hasCopied, showCopied] = useTransientFlag(CONFIRMATION_MS)
 
   const canShare = hydrated && "share" in navigator
   const url = new URL(post.url, APP_URL).toString()
@@ -98,7 +88,7 @@ export const PostShare = (): JSX.Element => {
   const copyLink = (): void => {
     navigator.clipboard.writeText(url).then(
       () => {
-        setHasCopied(true)
+        showCopied()
         toast.success(t("copied"))
       },
       () => {

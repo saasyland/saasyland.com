@@ -15,15 +15,16 @@ import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
 import { BUILD_FILES_DIRECTORY } from "~/src/data/static-files"
 
+import { BYTES_PER_KILOBYTE, BYTES_PER_MEBIBYTE } from "~/src/lib/file-size"
 import { ENTRY_PRELOAD_PRIORITY, MODULE_PRELOAD } from "~/src/lib/module-preloads"
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
 import { CLIENT_DIR, SERVER_DIR } from "~/scripts/build-output"
 import { readWorker } from "~/scripts/cloudflare-config"
-import { BYTES_PER_KILOBYTE, PAGE_HTML_MAX_KILOBYTES } from "~/scripts/page-limits"
+import { PAGE_HTML_MAX_KILOBYTES } from "~/scripts/page-limits"
 import { listPrerenderedPages } from "~/scripts/prerendered-pages"
 import { scriptArguments } from "~/scripts/run-command"
-import { BYTES_PER_MEBIBYTE, WORKER_MAX_FILES, WORKER_MAX_MEBIBYTES } from "~/scripts/worker-limits"
+import { WORKER_MAX_FILES, WORKER_MAX_MEBIBYTES } from "~/scripts/worker-limits"
 import { REQUEST_RENDERED_ROUTES, ROUTES } from "~/src/routes"
 
 const ASSETS_DIR = join(CLIENT_DIR, BUILD_FILES_DIRECTORY)

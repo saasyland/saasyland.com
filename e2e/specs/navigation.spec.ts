@@ -17,7 +17,7 @@ import { PRESS_STYLE } from "~/src/integrations/react-aria/react-aria.styles"
 import { ROUTES } from "~/src/routes"
 import { TEST_COURSE, TEST_LESSONS } from "~/e2e/data/courses"
 import { expect, test } from "~/e2e/fixtures/test"
-import { APP_NAVIGATION_WAIT_UNTIL, BasePage, turnOnDataSaver } from "~/e2e/pages/base-page"
+import { APP_NAVIGATION_WAIT_UNTIL, BasePage, isPreloaded, turnOnDataSaver } from "~/e2e/pages/base-page"
 
 const CLIENT_SCRIPT = new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}[\w.-]+\.js$`, "u")
 const MODULE_PRELOAD_TAG = new RegExp(`<link\\b[^>]*\\brel="${MODULE_PRELOAD}"[^>]*>`, "gu")
@@ -632,15 +632,6 @@ const serverFunctionRequests = (page: Page): string[] => {
   })
   return requests
 }
-
-const isPreloaded = async (page: Page, to: string): Promise<boolean> =>
-  page.evaluate((path) => {
-    const router = Reflect.get(window, "__TSR_ROUTER__")
-    if (router === undefined) {
-      return false
-    }
-    return router.matchRoutes(router.buildLocation({ to: path })).every(({ status }: { status: string }) => status === "success")
-  }, to)
 
 const headerPreloads = async (page: Page): Promise<boolean[]> => Promise.all(HEADER_DESTINATIONS.map(async (to) => isPreloaded(page, to)))
 

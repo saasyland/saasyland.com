@@ -17,7 +17,9 @@ const ChangelogPage = () => {
   return (
     <>
       <script dangerouslySetInnerHTML={docsStructuredDataHtml(page)} type="application/ld+json" />
-      <Suspense key={page.path}>{content}</Suspense>
+      <Suspense fallback={<DocsPagePending />} key={page.path}>
+        {content}
+      </Suspense>
     </>
   )
 }

@@ -1,17 +1,18 @@
 import { type JSX, type ReactNode, Suspense } from "react"
 
 import { CHOICE } from "@saasyland/stack"
-import { Link } from "react-aria-components"
 import { useFormatter, useTranslations } from "use-intl/react"
 
 import { CLI_GENERATION_VALUES, CLI_TEMPLATE_SUPPORT } from "~/src/data/cli"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
+import { docsPageLink } from "~/src/lib/docs-link"
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 
 import { CliConfigurator } from "~/src/presentation/components/custom/landing-page/components/cli-configurator"
 import { INIT_COMMAND_TAGS } from "~/src/presentation/components/custom/landing-page/components/init-command"
 import { Reveal } from "~/src/presentation/components/custom/landing-page/components/reveal"
+import { RouterLink } from "~/src/presentation/components/custom/router-link"
 
 import { ROUTES } from "~/src/routes"
 
@@ -48,12 +49,12 @@ const GeneratedStack = (): JSX.Element => {
       {t.rich("stack", {
         ...values,
         roadmap: (chunks: ReactNode) => (
-          <Link
+          <RouterLink
             className="rounded-sm text-foreground underline underline-offset-4 outline-none hover:text-muted-foreground data-focus-visible:outline-2 data-focus-visible:outline-offset-4 data-focus-visible:outline-ring data-focus-visible:outline-solid"
-            href={ROUTES.DOCS.PROJECT.ROADMAP}
+            {...docsPageLink(ROUTES.DOCS.PROJECT.ROADMAP)}
           >
             {chunks}
-          </Link>
+          </RouterLink>
         ),
       })}
     </p>

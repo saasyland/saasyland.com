@@ -1,15 +1,16 @@
 import type { JSX } from "react"
 
 import { ArrowRight, Check } from "lucide-react"
-import { Link } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
+import { docsPageLink } from "~/src/lib/docs-link"
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 
 import { ConceptLoop } from "~/src/presentation/components/custom/landing-page/components/concept-loop"
 import { Reveal } from "~/src/presentation/components/custom/landing-page/components/reveal"
+import { RouterLink } from "~/src/presentation/components/custom/router-link"
 
 import { ROUTES } from "~/src/routes"
 
@@ -92,12 +93,12 @@ export const QualitySection = (): JSX.Element => {
             ))}
           </ul>
 
-          <Link
+          <RouterLink
             className="mt-4 flex w-fit rounded-sm text-spec text-muted-foreground underline underline-offset-4 outline-none hover:text-foreground data-focus-visible:outline-2 data-focus-visible:outline-offset-4 data-focus-visible:outline-ring data-focus-visible:outline-solid"
-            href={ROUTES.DOCS.TOOLING.TEST_COVERAGE}
+            {...docsPageLink(ROUTES.DOCS.TOOLING.TEST_COVERAGE)}
           >
             {t("content.coverageLink")}
-          </Link>
+          </RouterLink>
 
           <a
             className="group mt-10 inline-flex items-center gap-2 rounded-sm text-body-sm font-medium text-foreground transition-colors duration-200 ease-exp hover:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"

@@ -14,7 +14,9 @@ const DocumentationIndexPage = () => {
   return (
     <>
       <script dangerouslySetInnerHTML={docsStructuredDataHtml(page)} type="application/ld+json" />
-      <Suspense key={page.path}>{content}</Suspense>
+      <Suspense fallback={<DocsIndexPending />} key={page.path}>
+        {content}
+      </Suspense>
     </>
   )
 }

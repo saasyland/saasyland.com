@@ -13,6 +13,15 @@ export const CATALOGUE_FLOWS = [
         title:
           "the header's Features link opens What's in the box, whose link lists every feature on /features, and a feature opens its docs page",
       },
+      {
+        spec: "feature-catalogue.spec.ts",
+        title: "a feature's link to its docs page › loads the docs page and its content while the pointer rests on it, before the click",
+      },
+      {
+        spec: "feature-catalogue.spec.ts",
+        title:
+          "a feature's link to its docs page › shows the navigation progress at the top of the page while the docs page loads, and removes it once the page is there",
+      },
     ],
   },
   {

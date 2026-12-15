@@ -2,7 +2,6 @@ import type { JSX } from "react"
 
 import { Link, createFileRoute } from "@tanstack/react-router"
 import { ArrowRight } from "lucide-react"
-import { Link as AriaLink } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
@@ -12,12 +11,14 @@ import { CTA_CLASSES } from "~/src/data/cta"
 import { FEATURE_CATALOGUE, FEATURE_GROUP_ANCHOR_PREFIX } from "~/src/data/feature-catalogue"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
+import { docsPageLink } from "~/src/lib/docs-link"
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 import { buildWebPageStructuredDataHtml, pageHead } from "~/src/lib/seo"
 
 import { ContentPage } from "~/src/presentation/components/custom/content-page"
 import { FeatureCheck, FeatureLegend, FeatureNotOpen } from "~/src/presentation/components/custom/feature-check"
 import { FeaturesPending } from "~/src/presentation/components/custom/features-pending"
+import { RouterLink } from "~/src/presentation/components/custom/router-link"
 
 import { ROUTES } from "~/src/routes"
 
@@ -59,9 +60,9 @@ const FeaturesPage = (): JSX.Element => {
                 {group.features.map((feature) => (
                   <FeatureCheck className="text-body" key={feature.id} sources={feature.sources}>
                     <h3 className="text-body font-medium text-balance text-foreground">
-                      <AriaLink
+                      <RouterLink
                         className="group rounded-sm outline-none hover:underline hover:underline-offset-4 data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-focus-visible:outline-ring data-focus-visible:outline-solid"
-                        href={feature.docs}
+                        to={feature.docs}
                       >
                         {catalogue(`${group.id}.features.${feature.id}`, REPOSITORY_FACTS)}
                         <ArrowRight
@@ -69,7 +70,7 @@ const FeaturesPage = (): JSX.Element => {
                           className="ml-1.5 inline-block size-3.5 align-[-0.125em] text-muted-foreground transition-transform duration-200 ease-exp group-hover:translate-x-0.5 motion-reduce:transition-none"
                           strokeWidth={2}
                         />
-                      </AriaLink>
+                      </RouterLink>
                       <FeatureNotOpen status={feature.status} />
                     </h3>
                     <p className="mt-1.5 text-body-sm text-pretty text-muted-foreground">{t(`features.${feature.id}`, values)}</p>
@@ -87,14 +88,14 @@ const FeaturesPage = (): JSX.Element => {
             <Link className={CTA_CLASSES.PRIMARY} hash={MARKETING_SECTION_IDS.PRICING} to={ROUTES.HOME}>
               {t("cta.pricing")}
             </Link>
-            <AriaLink className={CTA_CLASSES.SECONDARY} href={ROUTES.DOCS.PROJECT.ROADMAP}>
+            <RouterLink className={CTA_CLASSES.SECONDARY} {...docsPageLink(ROUTES.DOCS.PROJECT.ROADMAP)}>
               {t("cta.roadmap")}
               <ArrowRight
                 aria-hidden
                 className="size-3.5 text-muted-foreground transition-transform duration-200 ease-exp group-hover:translate-x-0.5 motion-reduce:transition-none"
                 strokeWidth={2}
               />
-            </AriaLink>
+            </RouterLink>
           </div>
         </div>
       </ContentPage>

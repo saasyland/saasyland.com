@@ -2,10 +2,12 @@ import type { JSX } from "react"
 
 import { CHOICE, CHOICE_GROUP, NONE, type Stack } from "@saasyland/stack"
 import { ArrowRight } from "lucide-react"
-import { Link } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
 import { cliGeneratedAnswers } from "~/src/lib/cli"
+import { docsPageLink } from "~/src/lib/docs-link"
+
+import { RouterLink } from "~/src/presentation/components/custom/router-link"
 
 import { ROUTES } from "~/src/routes"
 
@@ -43,9 +45,9 @@ export const CliStack = (): JSX.Element => {
         <p className="text-label text-muted-foreground uppercase md:flex md:w-56 md:shrink-0 md:items-center md:border-r md:border-border md:px-8">
           {t("cli")}
         </p>
-        <Link
+        <RouterLink
           className="group inline-flex items-center gap-1.5 rounded-sm text-label text-muted-foreground uppercase transition-colors duration-200 ease-exp outline-none hover:text-foreground data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-focus-visible:outline-ring data-focus-visible:outline-solid md:order-last md:shrink-0 md:rounded-none md:border-l md:border-border md:px-8"
-          href={ROUTES.DOCS.PROJECT.ROADMAP}
+          {...docsPageLink(ROUTES.DOCS.PROJECT.ROADMAP)}
         >
           {t("roadmapLink")}
           <ArrowRight
@@ -53,7 +55,7 @@ export const CliStack = (): JSX.Element => {
             className="size-3 transition-transform duration-200 ease-exp group-hover:translate-x-0.5"
             strokeWidth={2}
           />
-        </Link>
+        </RouterLink>
       </div>
 
       <div className="relative min-w-0 flex-1 overflow-hidden py-5">

@@ -24,6 +24,8 @@ export const NAVIGATION_PRELOAD_DELAY_MS = 100
 
 export const NAVIGATION_PENDING_MIN_MS = 0
 
+export const NAVIGATION_PROGRESS_DELAY_MS = 100
+
 export const MARKETING_SECTION_IDS = {
   CLI: "cli",
   FAQ: "faq",

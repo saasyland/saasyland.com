@@ -13,7 +13,7 @@ Todas las tablas nuevas se renderizan con `DataGrid` en `src/presentation/compon
 
 ## Funcionalidades
 
-`dataGridFeatures` registra el filtrado, el orden, la fijación, el tamaño, el redimensionado y la visibilidad de las columnas, el filtro global, la paginación, la selección de filas y la ordenación, con los modelos de filas filtrado, ordenado y paginado. Una cuadrícula con `query` fija `manualFiltering`, `manualPagination` y `manualSorting`, de modo que esos modelos de filas solo se ejecutan en una cuadrícula con `data`.
+`dataGridFeatures` registra el filtrado, el orden, la fijación, el tamaño, el redimensionado y la visibilidad de las columnas, el filtro global, la paginación, la selección de filas y la ordenación, con los modelos de filas filtrado, ordenado y paginado. Los registra en el orden que pide TanStack Table: primero las funcionalidades, cada una después de aquella en la que se apoya (el filtrado de columnas antes del filtro global, el tamaño de las columnas antes del redimensionado), luego los modelos de filas en el orden en que se ejecutan y las funciones de filtro y de ordenación; una prueba comprueba el orden con `FeatureSlotPrereqs` de TanStack Table. Una cuadrícula con `query` fija `manualFiltering`, `manualPagination` y `manualSorting`, de modo que esos modelos de filas solo se ejecutan en una cuadrícula con `data`.
 
 ## Funciones de filtro
 

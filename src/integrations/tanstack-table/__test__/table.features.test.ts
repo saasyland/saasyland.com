@@ -1,3 +1,4 @@
+import type { FeatureSlotPrereqs } from "@tanstack/react-table"
 import { describe, expect, it } from "vite-plus/test"
 
 import { dataGridFeatures, isDateInRange, isNumberInRange } from "~/src/integrations/tanstack-table/table.features"
@@ -30,5 +31,24 @@ describe("data grid range filters", () => {
     expect(dateInRange.autoRemove?.({})).toBe(true)
     expect(dateInRange.autoRemove?.({ to: 1 })).toBe(false)
     expect(dateInRange.autoRemove?.({ from: 1 })).toBe(false)
+  })
+})
+
+const PREREQUISITES = {
+  columnResizingFeature: "columnSizingFeature",
+  filterFns: "columnFilteringFeature",
+  filteredRowModel: "columnFilteringFeature",
+  globalFilteringFeature: "columnFilteringFeature",
+  paginatedRowModel: "rowPaginationFeature",
+  sortFns: "rowSortingFeature",
+  sortedRowModel: "rowSortingFeature",
+} as const satisfies Partial<FeatureSlotPrereqs>
+
+describe("data grid features", () => {
+  it.each(Object.entries(PREREQUISITES))("registers %s after %s, which it needs, as TanStack Table asks", (slot, prerequisite) => {
+    const registered = Object.keys(dataGridFeatures)
+
+    expect(registered.indexOf(prerequisite)).toBeGreaterThanOrEqual(0)
+    expect(registered.indexOf(prerequisite)).toBeLessThan(registered.indexOf(slot))
   })
 })

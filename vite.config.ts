@@ -401,6 +401,10 @@ const tooling = {
         files: ["src/routes/**"],
         rules: { "code-style/route-option-order": "error", "sort-keys": "off" },
       },
+      {
+        files: ["src/integrations/tanstack-table/table.features.ts"],
+        rules: { "sort-keys": "off" },
+      },
     ],
     plugins: ["unicorn", "typescript", "oxc", "react", "jsx-a11y", "import", "promise"],
     rules: {

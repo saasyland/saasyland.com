@@ -13,7 +13,7 @@ Every new table renders through `DataGrid` in `src/presentation/components/custo
 
 ## Features
 
-`dataGridFeatures` registers column filtering, ordering, pinning, sizing, resizing and visibility, the global filter, pagination, row selection and sorting, with the filtered, sorted and paginated row models. A grid with `query` sets `manualFiltering`, `manualPagination` and `manualSorting`, so those row models only run for a grid with `data`.
+`dataGridFeatures` registers column filtering, ordering, pinning, sizing, resizing and visibility, the global filter, pagination, row selection and sorting, with the filtered, sorted and paginated row models. It lists them in the order TanStack Table asks for: the features first, each after the feature it builds on (column filtering before the global filter, column sizing before resizing), then the row models in the order they run and the filter and sort functions; a test checks the order against TanStack Table's `FeatureSlotPrereqs`. A grid with `query` sets `manualFiltering`, `manualPagination` and `manualSorting`, so those row models only run for a grid with `data`.
 
 ## Filter functions
 

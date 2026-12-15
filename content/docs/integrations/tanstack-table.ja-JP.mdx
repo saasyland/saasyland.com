@@ -13,7 +13,7 @@ metaTitle: "DataGrid を支える TanStack Table v9"
 
 ## 機能
 
-`dataGridFeatures` は、カラムの絞り込み、順序、固定、サイズ、サイズ変更、表示状態、グローバルフィルター、ページネーション、行選択、ソートを、絞り込み済み、ソート済み、ページ分割済みの行モデルとともに登録します。`query` を持つグリッドは `manualFiltering`、`manualPagination`、`manualSorting` を設定するため、これらの行モデルが動くのは `data` を持つグリッドだけです。
+`dataGridFeatures` は、カラムの絞り込み、順序、固定、サイズ、サイズ変更、表示状態、グローバルフィルター、ページネーション、行選択、ソートを、絞り込み済み、ソート済み、ページ分割済みの行モデルとともに登録します。登録順は TanStack Table が求めるとおりです。まず各機能を、それが前提とする機能のあとに置き（カラムの絞り込みはグローバルフィルターの前、カラムのサイズはサイズ変更の前）、次に実行順に行モデルを、最後に絞り込み関数とソート関数を置きます。この順序は、テストが TanStack Table の `FeatureSlotPrereqs` と照らし合わせて確認します。`query` を持つグリッドは `manualFiltering`、`manualPagination`、`manualSorting` を設定するため、これらの行モデルが動くのは `data` を持つグリッドだけです。
 
 ## 絞り込み関数
 

@@ -55,11 +55,18 @@ const filterFn_dateInRange = constructFilterFn({
 
 export const dataGridFeatures = tableFeatures({
   columnFilteringFeature,
+  globalFilteringFeature,
   columnOrderingFeature,
   columnPinningFeature,
-  columnResizingFeature,
   columnSizingFeature,
+  columnResizingFeature,
   columnVisibilityFeature,
+  rowSortingFeature,
+  rowPaginationFeature,
+  rowSelectionFeature,
+  filteredRowModel: createFilteredRowModel(),
+  sortedRowModel: createSortedRowModel(),
+  paginatedRowModel: createPaginatedRowModel(),
   filterFns: {
     arrHas: filterFn_arrHas,
     dateInRange: filterFn_dateInRange,
@@ -67,14 +74,7 @@ export const dataGridFeatures = tableFeatures({
     includesString: filterFn_includesString,
     numberInRange: filterFn_numberInRange,
   },
-  filteredRowModel: createFilteredRowModel(),
-  globalFilteringFeature,
-  paginatedRowModel: createPaginatedRowModel(),
-  rowPaginationFeature,
-  rowSelectionFeature,
-  rowSortingFeature,
   sortFns: { alphanumeric: sortFn_alphanumeric, basic: sortFn_basic, datetime: sortFn_datetime, text: sortFn_text },
-  sortedRowModel: createSortedRowModel(),
 })
 
 export type DataGridFeatures = typeof dataGridFeatures

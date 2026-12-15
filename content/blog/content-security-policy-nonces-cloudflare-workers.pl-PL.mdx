@@ -291,7 +291,7 @@ Prerenderowanie pomaga szybkości i przeszkadza nonce: plik statyczny jest taki 
 
 Większość publicznych stron saasyland.com (strona główna, dokumentacja, blog i strony prawne) jest prerenderowana podczas builda i serwowana z bindingu `ASSETS`. Worker korzysta z opcji 2: pierwsza gałąź `render` powyżej daje prerenderowanej odpowiedzi HTML nowy nonce i strumieniuje jej treść przez `withNonce`, czyli `HTMLRewriter`:
 
-```ts title="src/lib/nonce-rewrite.ts"
+```ts title="src/lib/content-security-policy.rewrite.ts"
 export const withNonce = (page: Response, nonce: string): Response => {
   const nonceElement = {
     element: (element: { setAttribute: (name: string, value: string) => unknown }): void => {

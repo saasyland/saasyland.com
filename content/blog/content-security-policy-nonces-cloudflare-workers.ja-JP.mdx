@@ -244,7 +244,7 @@ declare module "@tanstack/react-router" {
 
 saasyland.com の公開ページの大部分、つまりランディングページ、ドキュメント、ブログ、法務ページは、ビルド時にプリレンダリングされ、`ASSETS` バインディングから配信されます。Worker は選択肢 2 を使っています。上の `render` の最初の分岐が、プリレンダリング済みの HTML レスポンスに新しい nonce を与え、その本文を `HTMLRewriter` である `withNonce` に通してストリーミングします。
 
-```ts title="src/lib/nonce-rewrite.ts"
+```ts title="src/lib/content-security-policy.rewrite.ts"
 export const withNonce = (page: Response, nonce: string): Response => {
   const nonceElement = {
     element: (element: { setAttribute: (name: string, value: string) => unknown }): void => {

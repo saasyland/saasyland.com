@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { withNonce } from "~/src/lib/nonce-rewrite"
+import { withNonce } from "~/src/lib/content-security-policy.rewrite"
 
 const NONCE = "0123456789abcdef0123456789abcdef"
 

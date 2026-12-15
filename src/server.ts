@@ -15,9 +15,9 @@ import { markSession } from "~/src/modules/session/session.rewrite"
 import { DOCUMENT_FILE_NAME, IMMUTABLE_FILE_PATH_PREFIXES, MEDIA_PATH_PREFIX, MISSING_FILE_CACHE_CONTROL } from "~/src/data/static-files"
 
 import { createNonce, documentPolicy } from "~/src/lib/content-security-policy"
+import { withNonce } from "~/src/lib/content-security-policy.rewrite"
 import { serializeCookie } from "~/src/lib/cookie"
 import { findMovedPage, redirectToMovedPage } from "~/src/lib/moved-pages"
-import { withNonce } from "~/src/lib/nonce-rewrite"
 import { isSelfFramed, setDocumentHeaders, withSecurityHeaders, withSelfFraming } from "~/src/lib/response-headers"
 
 import { ROUTES } from "~/src/routes"

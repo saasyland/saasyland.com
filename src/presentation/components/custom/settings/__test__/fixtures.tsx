@@ -1,7 +1,14 @@
 import type { ReactElement } from "react"
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { RouterContextProvider, createMemoryHistory, createRootRoute, createRoute, createRouter } from "@tanstack/react-router"
+import {
+  RouterContextProvider,
+  createMemoryHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+  stripSearchParams,
+} from "@tanstack/react-router"
 import { render } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import type { AbstractIntlMessages } from "use-intl"
@@ -11,6 +18,7 @@ import { vi } from "vite-plus/test"
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
 import { DEFAULT_ROLE_CODE, type Role } from "~/src/integrations/better-auth/auth.roles"
+import { settingsSearchSchema } from "~/src/integrations/better-auth/auth.zod"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { LOCALE_REWRITE } from "~/src/integrations/use-intl/i18n.utils"
@@ -18,6 +26,8 @@ import { LOCALE_REWRITE } from "~/src/integrations/use-intl/i18n.utils"
 import type { Account } from "~/src/modules/account/account.types"
 import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts"
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+
+import { SETTINGS_TAB } from "~/src/data/auth"
 
 import { ROUTES } from "~/src/routes"
 
@@ -65,7 +75,12 @@ export const settingsSession = ({
 const settingsRouter = (path: string) => {
   const rootRoute = createRootRoute()
   const pages = [ROUTES.ADMIN.SETTINGS, ROUTES.APP.SETTINGS.INDEX].map((page) =>
-    createRoute({ getParentRoute: () => rootRoute, path: page }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: page,
+      search: { middlewares: [stripSearchParams({ tab: SETTINGS_TAB.PROFILE })] },
+      validateSearch: settingsSearchSchema,
+    }),
   )
 
   return createRouter({

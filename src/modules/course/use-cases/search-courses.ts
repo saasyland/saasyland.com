@@ -1,4 +1,5 @@
 import { keepPreviousData, queryOptions } from "@tanstack/react-query"
+import { linkOptions } from "@tanstack/react-router"
 import { createServerFn } from "@tanstack/react-start"
 import { asc, or } from "drizzle-orm"
 
@@ -13,12 +14,12 @@ import { course } from "~/src/modules/course/course.schema"
 import type { Course } from "~/src/modules/course/course.types"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
 
-import { ROUTES } from "~/src/routes"
+const courseLink = (courseId: string) => linkOptions({ params: { courseId }, to: "/admin/courses/$courseId" })
 
 export const searchCourses = createServerFn({ method: "GET" })
   .middleware([authorized({ course: ["read"] })])
   .validator((input: Course["searchCourses"]) => courseZodSchemas.searchCourses.parse(input))
-  .handler(async ({ data }): Promise<readonly SearchHit[]> => {
+  .handler(async ({ data }): Promise<readonly SearchHit<ReturnType<typeof courseLink>>[]> => {
     const rows = await db
       .select({ id: course.id, slug: course.slug, title: course.title })
       .from(course)
@@ -28,8 +29,8 @@ export const searchCourses = createServerFn({ method: "GET" })
     return rows.map(({ id, slug, title }) => ({
       detail: slug,
       id,
+      link: courseLink(id),
       title: localize(title, data.locale),
-      to: `${ROUTES.ADMIN.COURSES.INDEX}/${id}`,
     }))
   })
 

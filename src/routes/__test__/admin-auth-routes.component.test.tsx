@@ -1,5 +1,5 @@
 import type * as RouterModule from "@tanstack/react-router"
-import { screen } from "@testing-library/react"
+import { screen, waitFor } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
@@ -24,6 +24,7 @@ import {
 
 import navigationAuthMessages from "~/messages/en-US/navigation.auth.json"
 import pagesAdminUsersMessages from "~/messages/en-US/pages.admin.users.json"
+import { ROUTES } from "~/src/routes"
 import { routeTree } from "~/src/routeTree.gen"
 
 vi.mock(import("~/src/hooks/use-mobile"), () => ({ useIsMobile: () => false }))
@@ -54,10 +55,15 @@ describe("admin users", () => {
     const allUsers = screen.getByRole("tab", { name: navigationAuthMessages.userTabs.allUsers })
 
     await user.hover(allUsers)
+    await waitFor(() => {
+      expect(preloadRoute).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ to: ROUTES.ADMIN.USERS.ALL }))
+    })
+    preloadRoute.mockClear()
     allUsers.focus()
 
-    expect(preloadRoute).toHaveBeenNthCalledWith(1, { to: "/admin/users/all" })
-    expect(preloadRoute).toHaveBeenNthCalledWith(2, { to: "/admin/users/all" })
+    await waitFor(() => {
+      expect(preloadRoute).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ to: ROUTES.ADMIN.USERS.ALL }))
+    })
   })
 })
 

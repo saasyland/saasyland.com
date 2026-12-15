@@ -1,6 +1,7 @@
 import type { JSX } from "react"
 
 import { useQuery } from "@tanstack/react-query"
+import { useRouter } from "@tanstack/react-router"
 import { GraduationCap, Play } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
@@ -14,8 +15,6 @@ import { CommandGroup } from "~/src/presentation/components/shadcn/command"
 import { PaletteItem, usePaletteNavigation } from "~/src/presentation/components/custom/command-palette"
 import { lastOpenedCourse } from "~/src/presentation/components/custom/courses/courses-pending"
 
-import { ROUTES } from "~/src/routes"
-
 interface ResumeCommandProps {
   readonly course: Course["currentCourse"]
   readonly lesson: NonNullable<Course["currentCourse"]["next"]>
@@ -24,18 +23,20 @@ interface ResumeCommandProps {
 
 const ResumeCommand = ({ course, lesson, onClose }: ResumeCommandProps): JSX.Element => {
   const t = useTranslations("components.custom.course-commands")
+  const { buildLocation } = useRouter()
   const { open, preload } = usePaletteNavigation(onClose)
-  const to = `${ROUTES.COURSES}/${course.slug}/${lesson.slug}`
+
+  const { href } = buildLocation({ params: { course: course.slug, lesson: lesson.slug }, to: "/courses/$course/$lesson" })
 
   return (
     <PaletteItem
       entry={{ detail: lesson.title, icon: Play, title: t("resume", { course: course.title }) }}
       id="resume"
       onAction={() => {
-        open(to)
+        open(href)
       }}
       onPreload={() => {
-        preload(to)
+        preload(href)
       }}
     />
   )
@@ -43,6 +44,7 @@ const ResumeCommand = ({ course, lesson, onClose }: ResumeCommandProps): JSX.Ele
 
 export const CourseCommands = ({ onClose }: { readonly onClose: () => void }): JSX.Element | undefined => {
   const t = useTranslations("components.custom.course-commands")
+  const { buildLocation } = useRouter()
   const { open, preload } = usePaletteNavigation(onClose)
 
   const courses = useQuery(currentCoursesQuery({ locale: getCurrentLocale() })).data?.courses ?? []
@@ -55,19 +57,23 @@ export const CourseCommands = ({ onClose }: { readonly onClose: () => void }): J
   return (
     <CommandGroup className="p-0 pb-2 last:pb-0" heading={t("courses")} id="courses">
       {resumed?.course.next && <ResumeCommand course={resumed.course} lesson={resumed.course.next} onClose={onClose} />}
-      {courses.map((course) => (
-        <PaletteItem
-          entry={{ detail: course.summary, icon: GraduationCap, title: course.title }}
-          id={`course:${course.slug}`}
-          key={course.slug}
-          onAction={() => {
-            open(`${ROUTES.COURSES}/${course.slug}`)
-          }}
-          onPreload={() => {
-            preload(`${ROUTES.COURSES}/${course.slug}`)
-          }}
-        />
-      ))}
+      {courses.map((course) => {
+        const { href } = buildLocation({ params: { course: course.slug }, to: "/courses/$course" })
+
+        return (
+          <PaletteItem
+            entry={{ detail: course.summary, icon: GraduationCap, title: course.title }}
+            id={`course:${course.slug}`}
+            key={course.slug}
+            onAction={() => {
+              open(href)
+            }}
+            onPreload={() => {
+              preload(href)
+            }}
+          />
+        )
+      })}
     </CommandGroup>
   )
 }

@@ -42,10 +42,7 @@ describe("account summary", () => {
     expect(within(holder).getByText(session.user.name)).toBeVisible()
     expect(within(holder).getByText(session.user.email)).toBeVisible()
     expect(within(holder).getByText(authSecurityMessages.email.verified)).toBeVisible()
-    expect(within(holder).getByRole("link", { name: labels.holder.edit })).toHaveAttribute(
-      "href",
-      `${ROUTES.APP.SETTINGS.INDEX}?tab=${SETTINGS_TAB.PROFILE}`,
-    )
+    expect(within(holder).getByRole("link", { name: labels.holder.edit })).toHaveAttribute("href", ROUTES.APP.SETTINGS.INDEX)
   })
 
   it("marks an address that is not verified", () => {

@@ -25,7 +25,7 @@ The catalogues live here because the foundation is built from them: `countryCode
 - `utils/localized-text.ts`: `LocalizedText`, a text per locale stored as JSON, `localizedTextSchema`, which requires `en-US` and allows at most <RepositoryFact name="localizedTextMaxLength" /> characters per text, and `localize`, which falls back to `en-US`
 - `utils/ordering.ts`: `nextPosition`, the highest `position` plus one, and `reorder`, which moves an item to a place among its siblings, keeps a place past either end at that end, numbers the list from `FIRST_POSITION` and returns only the items whose `position` changes; the course, chapter, lesson and material use cases keep `position` dense with them
 - `utils/pagination.ts`: `paginationSchema` (`pageIndex`, `pageSize`) and `DEFAULT_PAGE_SIZE`
-- `utils/search.ts`: `searchSchema` and `localizedSearchSchema`, the input of the admin search use cases, their length limits and the `SearchHit` they return
+- `utils/search.ts`: `searchSchema` and `localizedSearchSchema`, the input of the admin search use cases, their length limits and the `SearchHit` they return, whose `link` each search builds with TanStack Router's `linkOptions`
 - `utils/time-series.ts`: `PERIODS`, `PERIOD_DAYS` and `periodSchema`, the periods of the admin dashboard, `TIME_RANGES` and `timeRangeSchema`, the ranges of the analytics page, `timeSeries`, the day or month buckets of a period or range, `previousTimeSeries`, the same number of buckets just before it, and `pointsOf`, which gives a bucket without a value zero
 - `utils/zod-fields.ts`: reusable Zod fields such as `idField`, `localeField`, `positionField` (a whole number from `FIRST_POSITION`) and `slugField`
 

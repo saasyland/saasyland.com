@@ -1,7 +1,7 @@
 import type { JSX } from "react"
 
 import { useSuspenseQuery } from "@tanstack/react-query"
-import { createFileRoute, notFound } from "@tanstack/react-router"
+import { createFileRoute, notFound, useRouter } from "@tanstack/react-router"
 import { ExternalLink } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
@@ -32,6 +32,7 @@ const LessonEditorPage = (): JSX.Element => {
   const t = useTranslations("pages.admin.courses.lessonEditor")
   const locale = getCurrentLocale()
 
+  const { buildLocation } = useRouter()
   const { courseId, lessonId } = Route.useParams()
 
   const { data } = useSuspenseQuery(courseEditorQuery({ courseId }))
@@ -62,7 +63,10 @@ const LessonEditorPage = (): JSX.Element => {
             </LinkButton>
           )
         }
-        back={{ label: localize(data.course.title, locale), to: `${ROUTES.ADMIN.COURSES.INDEX}/${courseId}` }}
+        back={{
+          label: localize(data.course.title, locale),
+          to: buildLocation({ params: { courseId }, to: "/admin/courses/$courseId" }).pathname,
+        }}
         description={t("pageDescription")}
         title={localize(lesson.title, locale)}
       />

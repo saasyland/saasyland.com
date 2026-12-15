@@ -1,4 +1,5 @@
 import { keepPreviousData, queryOptions } from "@tanstack/react-query"
+import { linkOptions } from "@tanstack/react-router"
 import { createServerFn } from "@tanstack/react-start"
 import { desc, eq, or } from "drizzle-orm"
 
@@ -13,14 +14,14 @@ import type { Order } from "~/src/modules/order/order.types"
 import { orderZodSchemas } from "~/src/modules/order/order.zod"
 import { user } from "~/src/modules/user/user.schema"
 
-import { ROUTES } from "~/src/routes"
-
 const DETAIL_SEPARATOR = " · "
+
+const orderLink = (orderId: string) => linkOptions({ params: { orderId }, to: "/admin/orders/$orderId" })
 
 export const searchOrders = createServerFn({ method: "GET" })
   .middleware([authorized({ order: ["read"] })])
   .validator((input: Order["searchOrders"]) => orderZodSchemas.searchOrders.parse(input))
-  .handler(async ({ data }): Promise<readonly SearchHit[]> => {
+  .handler(async ({ data }): Promise<readonly SearchHit<ReturnType<typeof orderLink>>[]> => {
     const rows = await db
       .select({ customerId: order.customerId, description: order.description, email: user.email, id: order.id, name: user.name })
       .from(order)
@@ -38,8 +39,8 @@ export const searchOrders = createServerFn({ method: "GET" })
     return rows.map(({ customerId, description, email, id, name }) => ({
       detail: [id, description].join(DETAIL_SEPARATOR),
       id,
+      link: orderLink(id),
       title: name ?? email ?? customerId,
-      to: `${ROUTES.ADMIN.ORDERS}/${id}`,
     }))
   })
 

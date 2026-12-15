@@ -1,6 +1,7 @@
 import { type JSX, useEffect, useState } from "react"
 
-import { type UseQueryOptions, useQueries, useQuery } from "@tanstack/react-query"
+import { queryOptions, useQueries, useQuery } from "@tanstack/react-query"
+import { type RegisteredRouter, useRouter } from "@tanstack/react-router"
 import { BookOpen, GraduationCap, History, type LucideIcon, ReceiptText, UserRound } from "lucide-react"
 import { Autocomplete, useFilter } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
@@ -43,29 +44,52 @@ interface CommandSearchInput {
   readonly text: string
 }
 
+interface PaletteHit {
+  readonly detail: string
+  readonly id: string
+  readonly title: string
+  readonly to: string
+}
+
 interface CommandSearch {
   readonly icon: LucideIcon
   readonly label: string
   readonly permission: Permission
-  readonly query: (input: CommandSearchInput) => UseQueryOptions<readonly SearchHit[], Error, readonly SearchHit[], string[]>
+  readonly query: (input: CommandSearchInput, router: RegisteredRouter) => object
 }
 
-export const COMMAND_SEARCHES: readonly CommandSearch[] = [
+const paletteHit = ({ detail, id, title }: SearchHit<unknown>, to: string): PaletteHit => ({ detail, id, title, to })
+
+export const COMMAND_SEARCHES = [
   {
     icon: UserRound,
     label: "navigation.auth.search.users",
     permission: { user: ["list"] },
-    query: ({ text }) => searchUsersQuery({ text }),
+    query: ({ text }, { buildLocation }) =>
+      queryOptions({ ...searchUsersQuery({ text }), select: (hits) => hits.map((hit) => paletteHit(hit, buildLocation(hit.link).href)) }),
   },
   {
     icon: ReceiptText,
     label: "navigation.payments.search.orders",
     permission: { order: ["read"] },
-    query: ({ text }) => searchOrdersQuery({ text }),
+    query: ({ text }, { buildLocation }) =>
+      queryOptions({ ...searchOrdersQuery({ text }), select: (hits) => hits.map((hit) => paletteHit(hit, buildLocation(hit.link).href)) }),
   },
-  { icon: GraduationCap, label: "navigation.courses.search.courses", permission: { course: ["read"] }, query: searchCoursesQuery },
-  { icon: BookOpen, label: "navigation.courses.search.lessons", permission: { course: ["read"] }, query: searchLessonsQuery },
-]
+  {
+    icon: GraduationCap,
+    label: "navigation.courses.search.courses",
+    permission: { course: ["read"] },
+    query: (input, { buildLocation }) =>
+      queryOptions({ ...searchCoursesQuery(input), select: (hits) => hits.map((hit) => paletteHit(hit, buildLocation(hit.link).href)) }),
+  },
+  {
+    icon: BookOpen,
+    label: "navigation.courses.search.lessons",
+    permission: { course: ["read"] },
+    query: (input, { buildLocation }) =>
+      queryOptions({ ...searchLessonsQuery(input), select: (hits) => hits.map((hit) => paletteHit(hit, buildLocation(hit.link).href)) }),
+  },
+] as const satisfies readonly CommandSearch[]
 
 interface AdminPaletteItem {
   readonly detail: string
@@ -141,9 +165,11 @@ const useRecordGroups = (query: string): { readonly groups: readonly PaletteGrou
   const t = useTranslations()
   const text = useDebounced(query.trim())
 
+  const router = useRouter()
+
   const role = useQuery(getCurrentSessionQuery).data?.user.role
   const searches = COMMAND_SEARCHES.filter((search) => hasPermission({ permission: search.permission, role }))
-  const results = useQueries({ queries: searches.map((search) => search.query({ locale: getCurrentLocale(), text })) })
+  const results = useQueries({ queries: searches.map((search) => search.query({ locale: getCurrentLocale(), text }, router)) })
   const isEnabled = text.length >= SEARCH_TEXT_MIN_LENGTH
 
   const groups = results.flatMap((result, index) =>

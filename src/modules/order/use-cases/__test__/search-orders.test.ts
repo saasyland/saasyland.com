@@ -20,8 +20,6 @@ import { order } from "~/src/modules/order/order.schema"
 import { searchOrdersQuery } from "~/src/modules/order/use-cases/search-orders"
 import { user } from "~/src/modules/user/user.schema"
 
-import { ROUTES } from "~/src/routes"
-
 const signInAs = (role: string): void => {
   vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role, userId: ADMIN_ID }))
 }
@@ -50,8 +48,8 @@ describe("search-orders", () => {
       {
         detail: `${PAID_CORE.id} · ${PAID_CORE.description}`,
         id: PAID_CORE.id,
+        link: { params: { orderId: PAID_CORE.id }, to: "/admin/orders/$orderId" },
         title: "Ada Buyer",
-        to: `${ROUTES.ADMIN.ORDERS}/${PAID_CORE.id}`,
       },
     ])
   })

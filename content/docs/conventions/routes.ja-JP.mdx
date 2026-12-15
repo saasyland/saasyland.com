@@ -199,6 +199,7 @@ export const Route = createFileRoute("/auth/reset-password")({
 
 - ルーターのリンクには定数を渡します。`<Link to={ROUTES.COURSES}>`、`<Link hash={MARKETING_SECTION_IDS.PRICING} to={ROUTES.HOME}>`、あるいは動的なパスであれば `params` 付きのルートパターンです。shadcn の `LinkButton` と `SidebarMenuLink` も同じように `to` を受け取り、ルートツリーの外のアドレスには `AnchorButton` が `href` を受け取ります。React Aria の押下、ホバー、フォーカスの状態を保つテキストリンクは `RouterLink` で、同じように `to` を受け取ります。ドキュメントページには `docsPageLink(ROUTES.DOCS.PROJECT.ROADMAP)`（`src/lib/docs-link.ts`）をスプレッドで渡します。ドキュメントのルートの `to` と `_splat` を返すので、ルートツリーがリンクを検査します。
 - ルーターのリンクにロケールプレフィックスを付けてはいけません。ルーターの rewrite が付けます。文字列としてルーターの外に出る値のために現在のロケールの完全な URL が必要な場合は、`use-auth-redirect.ts` がサインインのリンクを組み立てるときのように、`router.buildLocation({ ... }).publicHref` から取得します。`localizePathname` は、ルーターのコンテキストの外で組み立てる URL や、別のロケールの URL に使います。メール、Better Auth のリダイレクト先、MDX 内のリンク、言語切り替えがこれにあたります。
+- アプリが遷移するアドレスは、TanStack Router の[パスパラメーターのガイド](https://tanstack.com/router/latest/docs/guide/path-params)が勧めるとおり、文字列をつないで作りません。ルーターのリンクは `params` と `search` を付けたルートパターンを受け取ります。React Aria のメニュー項目の `href` やコマンドパレットの項目のように、文字列としてルーターの外に出るアドレスは `buildLocation({ params, to }).href` から得ます。リンクを返すサーバー関数は、管理画面の検索と同じように `linkOptions({ params, to })` を返します。3 つのどの場合も、ルートツリーがパターン、パラメーター、検索パラメーターをチェックします。
 
 ## パスとナビゲーション [#paths-and-navigation]
 

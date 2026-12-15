@@ -1,6 +1,6 @@
-import type { ComponentProps, RefAttributes } from "react"
+import { type ComponentProps, type RefAttributes, useMemo } from "react"
 
-import { useRouter } from "@tanstack/react-router"
+import { type LinkComponent, createLink } from "@tanstack/react-router"
 import { type VariantProps, cva } from "class-variance-authority"
 import {
   TabList as TabListPrimitive,
@@ -12,6 +12,7 @@ import {
   Tabs as TabsPrimitive,
   type TabsProps,
 } from "react-aria-components"
+import { mergeRefs } from "react-aria/mergeRefs"
 
 import { cn } from "~/src/lib/cn"
 
@@ -52,8 +53,6 @@ const TabsTrigger = ({ className, ...props }: Omit<TabProps, "className"> & RefA
   />
 )
 
-type TabsLinkProps = Omit<ComponentProps<typeof TabsTrigger>, "href" | "onFocus" | "onHoverStart" | "ref"> & { href: string }
-
 const revealSelected = (tab: HTMLDivElement | null): void => {
   const list = tab?.parentElement
   if (tab?.getAttribute("aria-selected") !== "true" || list === null || list === undefined) {
@@ -62,15 +61,15 @@ const revealSelected = (tab: HTMLDivElement | null): void => {
   list.scrollLeft += Math.max(0, tab.getBoundingClientRect().right - list.getBoundingClientRect().right)
 }
 
-const TabsLink = ({ href, ...props }: TabsLinkProps) => {
-  const router = useRouter()
+const RevealedTabsTrigger = ({ ref, ...props }: ComponentProps<typeof TabsTrigger>) => {
+  const revealedRef = useMemo(() => mergeRefs(ref, revealSelected), [ref])
 
-  const preload = (): void => {
-    void router.preloadRoute({ to: href })
-  }
-
-  return <TabsTrigger {...props} href={href} onFocus={preload} onHoverStart={preload} ref={revealSelected} />
+  return <TabsTrigger {...props} ref={revealedRef} />
 }
+
+const TabsTriggerLink = createLink(RevealedTabsTrigger)
+
+const TabsLink: LinkComponent<typeof RevealedTabsTrigger> = (props) => <TabsTriggerLink preload="intent" {...props} />
 
 const TabsContent = ({ className, ...props }: Omit<TabPanelProps, "className"> & { className?: string }) => (
   <TabPanelPrimitive className={cn("flex-1 text-sm outline-none", className)} data-slot="tabs-content" {...props} />

@@ -1,4 +1,5 @@
 import { queryOptions } from "@tanstack/react-query"
+import { linkOptions } from "@tanstack/react-router"
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
@@ -11,12 +12,12 @@ import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { AppError, ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import type { SearchHit } from "~/src/modules/_core/utils/search"
 import { LICENSE_ASSIGNMENT_REFUSAL, LICENSE_MUTATION_KEYS, LICENSE_QUERY_KEYS } from "~/src/modules/license/license.constants"
 import type { License } from "~/src/modules/license/license.types"
 import type { assignUnlicensedOrderMutation } from "~/src/modules/license/use-cases/assign-unlicensed-order"
 import { unlicensedOrdersQuery } from "~/src/modules/license/use-cases/get-unlicensed-orders"
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import type { searchUsers } from "~/src/modules/user/use-cases/search-users"
 import { USER_QUERY_KEYS } from "~/src/modules/user/user.constants"
 
 import { adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
@@ -27,9 +28,19 @@ import errorsMessages from "~/messages/en-US/errors.json"
 
 const assignMock = vi.hoisted(() => vi.fn<NonNullable<typeof assignUnlicensedOrderMutation.mutationFn>>())
 
-const ACCOUNTS: readonly SearchHit[] = [
-  { detail: "ada@example.test", id: "user-ada", title: "Ada Lovelace", to: "/admin/users/user-ada" },
-  { detail: "grace@example.test", id: "user-grace", title: "Grace Hopper", to: "/admin/users/user-grace" },
+const ACCOUNTS: Awaited<ReturnType<typeof searchUsers>> = [
+  {
+    detail: "ada@example.test",
+    id: "user-ada",
+    link: linkOptions({ params: { userId: "user-ada" }, to: "/admin/users/$userId" }),
+    title: "Ada Lovelace",
+  },
+  {
+    detail: "grace@example.test",
+    id: "user-grace",
+    link: linkOptions({ params: { userId: "user-grace" }, to: "/admin/users/$userId" }),
+    title: "Grace Hopper",
+  },
 ]
 
 vi.mock(import("~/src/modules/license/use-cases/assign-unlicensed-order"), () => ({
@@ -39,7 +50,7 @@ vi.mock(import("~/src/modules/license/use-cases/assign-unlicensed-order"), () =>
 vi.mock(import("~/src/modules/user/use-cases/search-users"), () => ({
   searchUsersQuery: ({ text }: { readonly text: string }) =>
     queryOptions({
-      queryFn: (): Promise<readonly SearchHit[]> =>
+      queryFn: (): ReturnType<typeof searchUsers> =>
         Promise.resolve(ACCOUNTS.filter(({ title }) => title.toLowerCase().includes(text.toLowerCase()))),
       queryKey: [...USER_QUERY_KEYS.SEARCH, text],
     }),

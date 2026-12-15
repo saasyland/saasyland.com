@@ -16,9 +16,9 @@ export const searchSchema = zod.object({
 
 export const localizedSearchSchema = searchSchema.extend({ locale: localeField })
 
-export interface SearchHit {
+export interface SearchHit<TLink> {
   readonly detail: string
   readonly id: string
+  readonly link: TLink
   readonly title: string
-  readonly to: string
 }

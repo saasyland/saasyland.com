@@ -19,6 +19,9 @@ const renderLink = () => {
     <AriaProvider>
       <Link href="/admin">Console</Link>
       <Link href="/#pricing">Pricing</Link>
+      <Link href="/app/settings?tab=security" routerOptions={{ replace: true }}>
+        Security
+      </Link>
       <Calendar aria-label="Calendar" defaultValue={new CalendarDate(2026, 9, 6)} />
     </AriaProvider>,
     { router },
@@ -31,8 +34,13 @@ it("gives React Aria links and calendar labels the selected app locale", () => {
   expect(screen.getByRole("link", { name: "Pricing" })).toHaveAttribute("href", "/pl-PL#pricing")
   expect(screen.getByText("wrzesień 2026")).toBeVisible()
 })
-it("navigates through TanStack Router on click", async () => {
+it("navigates through TanStack Router on click, with the whole address as the href and the link's router options", async () => {
   const navigate = renderLink()
-  await userEvent.setup({ delay: null }).click(screen.getByRole("link", { name: "Console" }))
-  expect(navigate).toHaveBeenCalledWith(expect.objectContaining({ to: "/admin" }))
+  const user = userEvent.setup({ delay: null })
+
+  await user.click(screen.getByRole("link", { name: "Console" }))
+  expect(navigate).toHaveBeenLastCalledWith({ href: "/admin" })
+
+  await user.click(screen.getByRole("link", { name: "Security" }))
+  expect(navigate).toHaveBeenLastCalledWith({ href: "/app/settings?tab=security", replace: true })
 })

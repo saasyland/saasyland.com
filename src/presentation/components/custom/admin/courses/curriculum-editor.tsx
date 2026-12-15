@@ -1,6 +1,7 @@
 import { type JSX, useState } from "react"
 
 import { type UseMutationOptions, useMutation, useQueryClient } from "@tanstack/react-query"
+import { useRouter } from "@tanstack/react-router"
 import { Pencil, Plus, Trash2 } from "lucide-react"
 import { type DragTypes, DropIndicator, type DropTarget, GridList, GridListItem, useDragAndDrop } from "react-aria-components"
 import { toast } from "sonner"
@@ -57,8 +58,6 @@ import { ChapterDialog } from "~/src/presentation/components/custom/admin/course
 import { DragHandle } from "~/src/presentation/components/custom/admin/courses/drag-handle"
 import { LessonDialog } from "~/src/presentation/components/custom/admin/courses/lesson-dialog"
 import { RowMenu } from "~/src/presentation/components/custom/row-menu"
-
-import { ROUTES } from "~/src/routes"
 
 const ROW_CLASSNAME =
   "outline-none data-allows-dragging:cursor-grab data-dragging:opacity-50 data-focus-visible:outline-2 data-focus-visible:-outline-offset-2 data-focus-visible:outline-ring data-focus-visible:outline-solid"
@@ -220,6 +219,7 @@ interface LessonRowProps {
 
 const LessonRow = ({ courseId, lesson, number }: LessonRowProps): JSX.Element => {
   const t = useTranslations("pages.admin.courses")
+  const { buildLocation } = useRouter()
   const title = localize(lesson.title, getCurrentLocale())
 
   const [isDeleting, setIsDeleting] = useState(false)
@@ -245,7 +245,10 @@ const LessonRow = ({ courseId, lesson, number }: LessonRowProps): JSX.Element =>
         </div>
         <div className="ml-auto flex items-center">
           <RowMenu label={t("curriculum.menu", { name: title })}>
-            <DropdownMenuItem href={`${ROUTES.ADMIN.COURSES.INDEX}/${courseId}/lessons/${lesson.id}`} textValue={t("curriculum.edit")}>
+            <DropdownMenuItem
+              href={buildLocation({ params: { courseId, lessonId: lesson.id }, to: "/admin/courses/$courseId/lessons/$lessonId" }).href}
+              textValue={t("curriculum.edit")}
+            >
               <Pencil aria-hidden />
               {t("curriculum.edit")}
             </DropdownMenuItem>

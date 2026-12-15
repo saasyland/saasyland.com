@@ -60,12 +60,7 @@ export const SettingsTabs = ({ children, selectedKey, to }: SettingsTabsProps): 
         variant="line"
       >
         {sections.map((section) => (
-          <TabsLink
-            className={TRIGGER_CLASS}
-            href={section === SETTINGS_TAB.PROFILE ? to : `${to}?tab=${section}`}
-            id={section}
-            key={section}
-          >
+          <TabsLink className={TRIGGER_CLASS} id={section} key={section} search={{ tab: section }} to={to}>
             {t(`${section}.title`)}
           </TabsLink>
         ))}

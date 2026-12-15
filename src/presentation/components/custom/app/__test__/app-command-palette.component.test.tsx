@@ -1,7 +1,6 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { SETTINGS_TAB } from "~/src/data/auth"
 import { APP_COMMAND_ACTIONS, APP_NAVIGATION } from "~/src/data/navigation"
 
 import { renderAppPalette } from "~/src/presentation/components/custom/app/__test__/app-palette.fixtures"
@@ -66,9 +65,7 @@ describe("workspace command palette", () => {
     await user.hover(section)
     expect(preloadRoute).toHaveBeenLastCalledWith({ to: ROUTES.APP.SETTINGS.INDEX })
     await user.click(section)
-    expect(navigate).toHaveBeenLastCalledWith({
-      href: tab === SETTINGS_TAB.PROFILE ? ROUTES.APP.SETTINGS.INDEX : `${ROUTES.APP.SETTINGS.INDEX}?tab=${tab}`,
-    })
+    expect(navigate).toHaveBeenLastCalledWith({ search: { tab }, to: ROUTES.APP.SETTINGS.INDEX })
   })
 
   it("opens the documentation", async () => {

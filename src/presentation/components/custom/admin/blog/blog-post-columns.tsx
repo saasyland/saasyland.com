@@ -1,5 +1,6 @@
 import { type JSX, useMemo } from "react"
 
+import { useRouter } from "@tanstack/react-router"
 import { type CellContext, createColumnHelper } from "@tanstack/react-table"
 import { ExternalLink, Link2, Pencil } from "lucide-react"
 import { toast } from "sonner"
@@ -71,6 +72,7 @@ const UpdatedCell = ({ getValue }: CellContext<DataGridFeatures, BlogPostRow, Bl
 
 export const BlogPostActions = ({ row }: { readonly row: BlogPostRow }): JSX.Element => {
   const t = useTranslations("pages.admin.blog.actions")
+  const { buildLocation } = useRouter()
   const locale = getCurrentLocale()
   const href = localizeHref({ href: postPath(row.id), locale })
 
@@ -87,7 +89,7 @@ export const BlogPostActions = ({ row }: { readonly row: BlogPostRow }): JSX.Ele
   return (
     <div className="flex justify-end">
       <RowMenu label={t("menu", { title: localize(row.title, locale) })}>
-        <DropdownMenuItem href={`${ROUTES.ADMIN.BLOG}/${row.id}`} textValue={t("edit")}>
+        <DropdownMenuItem href={buildLocation({ params: { slug: row.id }, to: "/admin/blog/$slug" }).href} textValue={t("edit")}>
           <Pencil aria-hidden />
           {t("edit")}
         </DropdownMenuItem>

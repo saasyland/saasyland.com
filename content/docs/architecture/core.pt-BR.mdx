@@ -26,7 +26,7 @@ Os catálogos ficam aqui porque a base é construída sobre eles: `countryCodeFi
 - `utils/localized-text.ts`: `LocalizedText`, um texto por locale guardado como JSON, `localizedTextSchema`, que exige `en-US` e aceita no máximo <RepositoryFact name="localizedTextMaxLength" /> caracteres por texto, e `localize`, que recorre a `en-US`
 - `utils/ordering.ts`: `nextPosition`, a maior `position` mais um, e `reorder`, que move um item para um lugar entre os irmãos, trata um lugar além de qualquer uma das pontas como essa ponta, numera a lista a partir de `FIRST_POSITION` e retorna só os itens cuja `position` muda; os casos de uso de curso, capítulo, aula e material mantêm `position` sem lacunas com elas
 - `utils/pagination.ts`: `paginationSchema` (`pageIndex`, `pageSize`) e `DEFAULT_PAGE_SIZE`
-- `utils/search.ts`: `searchSchema` e `localizedSearchSchema`, a entrada dos casos de uso de busca do painel administrativo, seus limites de tamanho e o `SearchHit` que retornam
+- `utils/search.ts`: `searchSchema` e `localizedSearchSchema`, a entrada dos casos de uso de busca do painel administrativo, seus limites de tamanho e o `SearchHit` que retornam, cujo `link` cada busca monta com o `linkOptions` do TanStack Router
 - `utils/time-series.ts`: `PERIODS`, `PERIOD_DAYS` e `periodSchema`, os períodos do painel do admin, `TIME_RANGES` e `timeRangeSchema`, os intervalos da página de analytics, `timeSeries`, as faixas diárias ou mensais de um período ou intervalo, `previousTimeSeries`, o mesmo número de faixas logo antes dele, e `pointsOf`, que dá zero a uma faixa sem valor
 - `utils/zod-fields.ts`: campos Zod reutilizáveis, como `idField`, `localeField`, `positionField` (um número inteiro a partir de `FIRST_POSITION`) e `slugField`
 

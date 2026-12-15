@@ -1,4 +1,5 @@
 import { keepPreviousData, queryOptions } from "@tanstack/react-query"
+import { linkOptions } from "@tanstack/react-router"
 import { createServerFn } from "@tanstack/react-start"
 import { asc, eq, or } from "drizzle-orm"
 
@@ -14,12 +15,13 @@ import { lesson } from "~/src/modules/lesson/lesson.schema"
 import type { Lesson } from "~/src/modules/lesson/lesson.types"
 import { lessonZodSchemas } from "~/src/modules/lesson/lesson.zod"
 
-import { ROUTES } from "~/src/routes"
+const lessonLink = (courseId: string, lessonId: string) =>
+  linkOptions({ params: { courseId, lessonId }, to: "/admin/courses/$courseId/lessons/$lessonId" })
 
 export const searchLessons = createServerFn({ method: "GET" })
   .middleware([authorized({ course: ["read"] })])
   .validator((input: Lesson["searchLessons"]) => lessonZodSchemas.searchLessons.parse(input))
-  .handler(async ({ data }): Promise<readonly SearchHit[]> => {
+  .handler(async ({ data }): Promise<readonly SearchHit<ReturnType<typeof lessonLink>>[]> => {
     const rows = await db
       .select({ course: course.title, courseId: lesson.courseId, id: lesson.id, title: lesson.title })
       .from(lesson)
@@ -30,8 +32,8 @@ export const searchLessons = createServerFn({ method: "GET" })
     return rows.map((row) => ({
       detail: localize(row.course, data.locale),
       id: row.id,
+      link: lessonLink(row.courseId, row.id),
       title: localize(row.title, data.locale),
-      to: `${ROUTES.ADMIN.COURSES.INDEX}/${row.courseId}/lessons/${row.id}`,
     }))
   })
 

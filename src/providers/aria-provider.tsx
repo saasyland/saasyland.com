@@ -1,5 +1,6 @@
 import { type JSX, type ReactNode, useCallback } from "react"
 
+import type { RouterOptions } from "@react-types/shared"
 import { useNavigate } from "@tanstack/react-router"
 import { I18nProvider, RouterProvider } from "react-aria-components"
 
@@ -11,8 +12,8 @@ export const AriaProvider = ({ children }: { readonly children: ReactNode }): JS
   const locale = getCurrentLocale()
 
   const navigate = useCallback(
-    (href: string) => {
-      void navigateRoute({ to: href })
+    (href: string, routerOptions?: RouterOptions) => {
+      void navigateRoute({ ...routerOptions, href })
     },
     [navigateRoute],
   )

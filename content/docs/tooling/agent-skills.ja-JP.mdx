@@ -4,7 +4,7 @@ description: "skills-lock.json で固定し、説明対象のパッケージと�
 metaTitle: "エージェントスキル：エージェント向けベンダー文書"
 ---
 
-`skills-lock.json` は、このリポジトリで使うエージェントスキルのバージョンを、コードが使うライブラリの分だけ固定します。インストールされたスキルはコミットしません。`.agents/` と `.claude/` は Git の管理対象外です。スキルをインストールする `skills` CLI は開発依存関係なので、そのバージョンも `bun.lock` が固定します。
+`skills-lock.json` は、このリポジトリで使うエージェントスキルのバージョンを、コードが使うライブラリの分だけ固定します。インストールされたスキルはコミットしません。`.agents/` と、[エージェントの設定](/docs/conventions/git-workflow#agent-settings)である `.claude/settings.json` 以外の `.claude/` は Git の管理対象外です。スキルをインストールする `skills` CLI は開発依存関係なので、そのバージョンも `bun.lock` が固定します。
 
 ```sh
 bun run skills:sync

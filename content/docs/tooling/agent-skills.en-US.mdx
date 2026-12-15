@@ -4,7 +4,7 @@ description: "Vendor skills for coding agents, pinned in skills-lock.json, updat
 metaTitle: "Agent skills: vendor docs for coding agents"
 ---
 
-`skills-lock.json` pins the agent skills used with this repository, only for the libraries its code uses. The installed skills are not committed: `.agents/` and `.claude/` are ignored by Git. The `skills` CLI that installs them is a development dependency, so `bun.lock` pins its version.
+`skills-lock.json` pins the agent skills used with this repository, only for the libraries its code uses. The installed skills are not committed: Git ignores `.agents/` and everything in `.claude/` but the [agent settings](/docs/conventions/git-workflow#agent-settings), `.claude/settings.json`. The `skills` CLI that installs them is a development dependency, so `bun.lock` pins its version.
 
 ```sh
 bun run skills:sync

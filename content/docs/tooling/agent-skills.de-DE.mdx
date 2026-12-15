@@ -5,7 +5,7 @@ metaTitle: "Agent-Skills: Anbieter-Doku für Coding-Agenten"
 metaDescription: "Skills der Anbieter für Coding-Agenten, fixiert in skills-lock.json, zusammen mit den beschriebenen Paketen aktualisiert und von bun run check geprüft."
 ---
 
-`skills-lock.json` fixiert die Agent-Skills, die mit diesem Repository verwendet werden, nur für die Bibliotheken, die sein Code nutzt. Die installierten Skills werden nicht eingecheckt: `.agents/` und `.claude/` werden von Git ignoriert. Die `skills`-CLI, die sie installiert, ist eine Entwicklungsabhängigkeit, daher fixiert `bun.lock` ihre Version.
+`skills-lock.json` fixiert die Agent-Skills, die mit diesem Repository verwendet werden, nur für die Bibliotheken, die sein Code nutzt. Die installierten Skills werden nicht eingecheckt: Git ignoriert `.agents/` und alles in `.claude/` außer den [Agent-Einstellungen](/docs/conventions/git-workflow#agent-settings), `.claude/settings.json`. Die `skills`-CLI, die sie installiert, ist eine Entwicklungsabhängigkeit, daher fixiert `bun.lock` ihre Version.
 
 ```sh
 bun run skills:sync

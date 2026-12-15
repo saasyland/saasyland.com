@@ -79,5 +79,7 @@ Do not change these without a person's explicit go-ahead in the task:
 - `src/modules/lesson/lesson.access.ts`: who may open paid lessons.
 - `src/modules/license/license.api.ts` and `src/routes/api/cli.v1.*`: the CLI licence API, which activates, checks and releases licence keys.
 - `cloudflare.config.ts`, `.env*`, `.github/workflows/` and anything that reads a secret.
+- `vite.config.ts`, `playwright.config.ts`, `scripts/check-*.ts`, `scripts/verify-*.ts`, `scripts/*-lint-plugin.ts`, `scripts/*-limits.ts`, `scripts/sonar-rules.ts`, `scripts/commit-msg.ts`, `src/data/sonar.ts` and `.vite-hooks/`: the checks, limits and git hooks that decide whether a change is done.
+- `.claude/settings.json`, `scripts/agent-*.ts` and `src/data/human-review.ts`: the agent permissions and hooks, and this list.
 
 Never run a deploy, a version upload, a remote migration or a secret change yourself (`cf deploy`, `cf workers versions create`, `cf d1 migrations apply` without `--local`, `cf workers secrets`, `--secrets-file`). CI deploys every commit merged to `main` to preview and production and applies its migrations, so a change to a path above needs the go-ahead before it is written, not before it ships.

@@ -37,7 +37,9 @@ const readPolarOrder = async (orderId: string) => {
       read: POLAR_READ.AVAILABLE,
       refundable: money(live.refundable_amount),
     }
-  } catch {
+  } catch (error) {
+    console.error(`[polar] order ${orderId} could not be read`, error)
+
     return { read: POLAR_READ.UNAVAILABLE }
   }
 }
@@ -57,7 +59,9 @@ const readDisputes = async (orderId: string) => {
       })),
       read: POLAR_READ.AVAILABLE,
     }
-  } catch {
+  } catch (error) {
+    console.error(`[polar] the disputes of order ${orderId} could not be read`, error)
+
     return { read: POLAR_READ.UNAVAILABLE }
   }
 }

@@ -1,6 +1,5 @@
 import { env } from "cloudflare:workers"
 
-import { PolarClientError } from "@polar-sh/sdk"
 import type { models } from "@polar-sh/sdk/2026-10"
 import { mutationOptions, queryOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
@@ -22,8 +21,8 @@ import {
   POLAR_RECURRING_INTERVAL,
   polarDashboardUrl,
 } from "~/src/integrations/polar/polar.constants"
+import { rethrowPolarError } from "~/src/integrations/polar/polar.errors"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { fromMinorUnits, toMinorUnits } from "~/src/modules/_core/constants/currency"
 import { AppError, ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
@@ -126,14 +125,6 @@ export interface PolarProducts {
   readonly archiveProduct: zod.input<typeof polarProductZodSchemas.archiveProduct>
   readonly createProduct: zod.input<typeof polarProductZodSchemas.createProduct>
   readonly updateProduct: zod.input<typeof polarProductZodSchemas.updateProduct>
-}
-
-const rethrowPolarError = (error: unknown): never => {
-  if (error instanceof PolarClientError && error.statusCode === HTTP_STATUS.NOT_FOUND) {
-    throw new AppError(ERROR_CODES.NOT_FOUND)
-  }
-
-  throw error
 }
 
 const refuseLockedStatus = (productId: string): void => {

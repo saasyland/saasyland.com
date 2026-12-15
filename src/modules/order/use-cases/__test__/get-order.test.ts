@@ -130,7 +130,8 @@ describe("get-order", () => {
     expect(polar).toMatchObject({ billingCountry: undefined, discountCode: undefined, discountName: undefined, invoiceUrl: undefined })
   })
 
-  it("falls back to the saved copy alone when Polar cannot answer, and keeps a guest order without an account", async () => {
+  it("falls back to the saved copy alone when Polar cannot answer, logs why, and keeps a guest order without an account", async () => {
+    const logged = vi.spyOn(console, "error").mockReturnValue()
     const { order: copy } = await executeQuery(getOrderQuery({ orderId: REFUNDED_GUEST.id }))
     const { polar } = await executeQuery(orderPolarQuery({ orderId: REFUNDED_GUEST.id }))
 
@@ -143,6 +144,7 @@ describe("get-order", () => {
       name: PARTNER_DISCOUNT.name,
     })
     expect(polar).toStrictEqual({ read: POLAR_READ.UNAVAILABLE })
+    expect(logged).toHaveBeenCalledWith(`[polar] order ${REFUNDED_GUEST.id} could not be read`, expect.any(Error))
   })
 
   it("says when the copy does not hold the discount and billing country yet", async () => {
@@ -208,11 +210,13 @@ describe("get-order-polar disputes", () => {
   it("shows the order and its live payment without the disputes while the token lacks the disputes:read scope", async () => {
     createPolarOrder({ externalCustomerId: BUYER_ID, productId: POLAR_PRODUCT_IDS[LICENSE_TIER.CORE] }, { id: PAID_CORE.id })
     revokePolarScope(POLAR_SCOPE.DISPUTES)
+    const logged = vi.spyOn(console, "error").mockReturnValue()
 
     const { disputes, polar } = await executeQuery(orderPolarQuery({ orderId: PAID_CORE.id }))
 
     expect(disputes).toStrictEqual({ read: POLAR_READ.UNAVAILABLE })
     expect(polar).toMatchObject({ read: POLAR_READ.AVAILABLE })
+    expect(logged).toHaveBeenCalledWith(`[polar] the disputes of order ${PAID_CORE.id} could not be read`, expect.any(Error))
     expect(takeProviderRefusals()).toStrictEqual([expect.stringContaining(`the token lacks the ${POLAR_SCOPE.DISPUTES} scope`)])
   })
 })

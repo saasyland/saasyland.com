@@ -7,7 +7,9 @@ import { STAR_COUNT_SLOT, STAR_COUNT_STAMP } from "~/src/data/repository-stars"
 import { readStarCount } from "~/src/lib/github-stars"
 
 export const rewriteStarCount = (page: Response, { locale }: { locale: SupportedLocale }): Response => {
-  const loading = readStarCount().catch(() => {})
+  const loading = readStarCount().catch((error: unknown) => {
+    console.error("[github] the star count could not be read", error)
+  })
 
   return new HTMLRewriter()
     .on("body", {

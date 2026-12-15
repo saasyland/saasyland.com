@@ -93,13 +93,15 @@ describe("rewriteStarCount", () => {
     },
   )
 
-  it("leaves the slots empty, for their placeholder, when GitHub cannot be asked and nothing is cached", async () => {
+  it("leaves the slots empty, for their placeholder, and logs why when GitHub cannot be asked and nothing is cached", async () => {
     await env.CACHE.delete(CACHE_KEY)
     vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("", { status: HTTP_STATUS.SERVICE_UNAVAILABLE }))
+    const logged = vi.spyOn(console, "error").mockReturnValue()
 
     const { content, stamp } = await rewritten()
 
     expect(content).toStrictEqual([])
     expect(stamp).toStrictEqual([])
+    expect(logged).toHaveBeenCalledWith("[github] the star count could not be read", expect.any(Error))
   })
 })

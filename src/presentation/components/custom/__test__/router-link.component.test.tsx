@@ -9,17 +9,17 @@ import { RouterLink } from "~/src/presentation/components/custom/router-link"
 
 import { ROUTES } from "~/src/routes"
 
-const HOME = "/"
-const PAGE = ROUTES.FEATURES
+const START = "/start"
+const PAGE = ROUTES.HOME
 const NAME = "Checkout"
 
 const docsRouter = () => {
   const rootRoute = createRootRoute()
   const routeTree = rootRoute.addChildren([
-    createRoute({ getParentRoute: () => rootRoute, path: HOME }),
+    createRoute({ getParentRoute: () => rootRoute, path: START }),
     createRoute({ getParentRoute: () => rootRoute, path: PAGE }),
   ])
-  const router = createTestRouter(HOME, routeTree)
+  const router = createTestRouter(START, routeTree)
   router.update({ ...router.options, defaultPreload: "intent", defaultPreloadDelay: 0 })
   return router
 }

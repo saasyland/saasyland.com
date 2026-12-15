@@ -60,6 +60,7 @@ const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       gcTime: QUERY_GC_TIME_MS,
+      retry: import.meta.env.SSR ? false : retryTransientFailures,
       staleTime: QUERY_STALE_TIME_MS,
     },
   },
@@ -67,6 +68,8 @@ const queryClient = new QueryClient({
 ```
 
 Una query che richiede un’altra freschezza imposta `staleTime` con una costante il cui nome dice il perché: `LESSON_PLAYBACK_STALE_MS` (<RepositoryFact name="lessonPlaybackStaleHours" unit="hour" />, entro la durata di un URL di riproduzione firmato), `STAR_COUNT_REFRESH_AFTER_MS` per il numero di stelle su GitHub (`starCountStaleTime` lo sostituisce con `Infinity` nella build di test), `Infinity` per i messaggi di traduzione, che cambiano solo con un deploy. Non creare mai un `QueryClient` a livello di modulo; sul server condividerebbe i dati di un utente con la richiesta successiva.
+
+Nel browser, una query fallita viene ripetuta solo quando il fallimento può passare. `retryTransientFailures` (`src/integrations/tanstack-query/query.retry.ts`) la ripete fino a `QUERY_MAX_RETRIES` volte, a meno che il server non abbia risposto con uno dei codici di errore dell’app o con un errore di Better Auth, diverso da `INTERNAL_ERROR`, che la stessa richiesta riceverebbe di nuovo: un record mancante, una sessione rifiutata o un input non valido raggiunge subito il suo error boundary invece che dopo l’attesa progressiva di TanStack Query. Nemmeno un `redirect()` o un `notFound()` lanciato da una funzione server viene mai ripetuto, così il router lo segue subito. I loader e le guard che chiamano `queryClient.query()` seguono la stessa regola, perché applica i valori predefiniti del client. Il server non ripete mai, come fa TanStack Query per impostazione predefinita lì ([Query Retries](https://tanstack.com/query/latest/docs/framework/react/guides/query-retries)).
 
 ## I loader precaricano, i componenti leggono
 

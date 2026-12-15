@@ -1,3 +1,5 @@
+export const HUMAN_REVIEW_LABEL = "human-review-approved"
+
 export const HUMAN_REVIEW_PATHS = [
   "src/integrations/drizzle-orm/migrations/",
   "src/modules/license/license.webhooks.ts",

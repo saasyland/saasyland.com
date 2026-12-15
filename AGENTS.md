@@ -71,7 +71,7 @@ Vendor skills are in `.claude/skills/` after `bun run skills:sync`; read `node_m
 
 ## Human review required
 
-Do not change these without a person's explicit go-ahead in the task:
+Do not change these without a person's explicit go-ahead in the task. The `Human review label` check fails such a pull request until a person adds the `human-review-approved` label; never add it yourself:
 
 - `src/integrations/drizzle-orm/migrations/`: applied to production databases and irreversible.
 - `src/modules/license/license.webhooks.ts`, `src/modules/license/use-cases/`, `src/integrations/polar/` and `src/integrations/affonso/`: payments, licences and affiliate referrals, and `polar.webhooks.ts`, which code each Polar webhook event reaches.

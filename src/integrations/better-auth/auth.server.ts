@@ -49,12 +49,11 @@ import { sendPasswordChangedEmail } from "~/src/modules/account/use-cases/send-p
 import { auditLogPlugin } from "~/src/modules/audit-log/audit-log.plugin"
 import { invitationPlugin } from "~/src/modules/invitation/invitation.plugin"
 import { revokeAccountLicense } from "~/src/modules/license/use-cases/revoke-account-license"
+import { consumeRateLimit } from "~/src/modules/rate-limit/rate-limit.limiter"
 import { sendDeleteAccountEmail } from "~/src/modules/user/use-cases/send-delete-account-email"
 import { TIMEZONE_CODES } from "~/src/modules/user/user.constants"
 import { sendResetPasswordEmail } from "~/src/modules/verification/use-cases/send-reset-password-email"
 import { sendVerifyEmail } from "~/src/modules/verification/use-cases/send-verify-email"
-
-import { consumeRateLimit } from "~/src/lib/rate-limit"
 
 import { APP_NAME, APP_SLUG } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"

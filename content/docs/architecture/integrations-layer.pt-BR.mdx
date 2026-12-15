@@ -27,7 +27,7 @@ Cada biblioteca ou serviço de terceiros que precisa de configuração tem uma p
 ## O que não é uma integração
 
 - A contagem de estrelas do GitHub é uma função de servidor em `src/lib/github.ts`, com cache no KV.
-- O rate limiting fica em `src/lib/rate-limit.ts`, apoiado na tabela `rate_limit`.
+- O rate limiting fica em `src/modules/rate-limit/rate-limit.limiter.ts`, apoiado na tabela `rate_limit`.
 - Os bindings do Cloudflare não precisam de adaptador. O código de servidor os lê de `env` em `cloudflare:workers`.
 
 ## A lógica de negócio fica nos módulos

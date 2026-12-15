@@ -9,17 +9,9 @@ import { auth } from "~/src/integrations/better-auth/auth.server"
 import { getRequestSession } from "~/src/integrations/better-auth/auth.session"
 
 import { AppError, ERROR_CODES } from "~/src/modules/_core/constants/errors"
-
-import { withinRateLimit } from "~/src/lib/rate-limit"
-
-export const RATE_LIMIT_WINDOW_SECONDS = 60
+import { withinRateLimit } from "~/src/modules/rate-limit/rate-limit.limiter"
 
 const UNKNOWN_CLIENT = "unknown"
-
-export const RATE_LIMITS = {
-  SENSITIVE: { max: 3, window: RATE_LIMIT_WINDOW_SECONDS },
-  TOKEN: { max: 5, window: RATE_LIMIT_WINDOW_SECONDS },
-} as const
 
 export const clientAddress = createServerOnlyFn((headers: Headers): string => getIP(headers, auth.options) ?? UNKNOWN_CLIENT)
 

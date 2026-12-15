@@ -59,6 +59,7 @@ La maggior parte dei moduli contiene solo `<table>.schema.ts`, `.zod.ts`, `.cons
 - `session/session.rewrite.ts`: `markSession`, la riscrittura dei documenti che aggiunge `data-session` (`SESSION_ATTRIBUTE`) a `<html>` per una richiesta che porta il cookie di sessione, `carriesSessionCookie`, che cerca il cookie senza leggere il database, e i nomi del cookie così come li imposta Better Auth (`SESSION_COOKIE_NAMES`)
 - `audit-log/audit-log.plugin.ts`: `auditLogPlugin`, gli hook Better Auth solo lato server, eseguiti dopo gli endpoint, che registrano blocchi, sblocchi, cambi di ruolo, inizio e fine di un accesso come utente ed eliminazioni di account
 - `invitation/invitation.plugin.ts`: `invitationPlugin`, l’endpoint Better Auth solo lato server che crea l’account invitato, consuma l’invito e avvia la sessione
+- `rate-limit/rate-limit.limiter.ts`: il limitatore delle richieste in D1: `withinRateLimit`, `consumeRateLimit`, `countRequest` e `rateLimitBatch` contano le richieste rispetto a `RATE_LIMITS`, `releaseRateLimit` libera una chiave, e `withinRecipientRateLimit` e `recipientAllowance` limitano le email che un indirizzo riceve ogni ora
 
 ## Casi d’uso semplici lato server
 

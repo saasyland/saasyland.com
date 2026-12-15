@@ -27,7 +27,7 @@ Ogni libreria o servizio di terze parti che richiede una configurazione possiede
 ## Cosa non è un’integrazione
 
 - Il numero di stelle GitHub è una server function in `src/lib/github.ts`, messa in cache in KV.
-- Il rate limiting è `src/lib/rate-limit.ts`, basato sulla tabella `rate_limit`.
+- Il rate limiting è `src/modules/rate-limit/rate-limit.limiter.ts`, basato sulla tabella `rate_limit`.
 - I binding di Cloudflare non richiedono un adapter. Il codice server li legge da `env` in `cloudflare:workers`.
 
 ## La logica di business resta nei moduli

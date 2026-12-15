@@ -32,7 +32,6 @@ import {
   PASSWORD_MIN_LENGTH,
   TWO_FACTOR_CODE_LENGTH,
 } from "~/src/integrations/better-auth/auth.constraints"
-import { RATE_LIMITS, RATE_LIMIT_WINDOW_SECONDS } from "~/src/integrations/better-auth/auth.middleware"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { ANALYTICS_TEXT_MAX_LENGTH } from "~/src/integrations/cloudflare/analytics-engine.constants"
 import { RESEND_BATCH_LIMIT } from "~/src/integrations/resend/resend.constants"
@@ -103,7 +102,7 @@ import {
 } from "~/src/modules/newsletter-issue/newsletter-issue.constants"
 import { CONFIRMATION_WINDOW_IN_HOURS } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 import { CHECKOUT_RATE_LIMIT, REVENUE_ORDER_STATUSES } from "~/src/modules/order/order.constants"
-import { RECIPIENT_EMAILS_PER_HOUR } from "~/src/modules/rate-limit/rate-limit.constants"
+import { RATE_LIMITS, RATE_LIMIT_WINDOW_SECONDS, RECIPIENT_EMAILS_PER_HOUR } from "~/src/modules/rate-limit/rate-limit.constants"
 import { SESSION_STALE_TIME_MS } from "~/src/modules/session/session.constants"
 import { RESEND_COOLDOWN_SECONDS, VERIFICATION_POLL_MS } from "~/src/modules/verification/verification.constants"
 import {

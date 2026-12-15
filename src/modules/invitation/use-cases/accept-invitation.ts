@@ -1,7 +1,7 @@
 import { mutationOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
 
-import { RATE_LIMITS, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
+import { withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
@@ -11,6 +11,7 @@ import { invitation } from "~/src/modules/invitation/invitation.schema"
 import type { Invitation } from "~/src/modules/invitation/invitation.types"
 import { openInvitation } from "~/src/modules/invitation/invitation.utils"
 import { invitationZodSchemas } from "~/src/modules/invitation/invitation.zod"
+import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 
 import { sha256Hex } from "~/src/lib/hex"
 

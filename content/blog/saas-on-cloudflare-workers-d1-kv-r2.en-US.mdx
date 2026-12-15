@@ -350,7 +350,7 @@ Avoid the pattern that feels natural from other databases: read a row, check it 
 
 **A counter that cannot overshoot.** The rate limiter counts a request with one upsert per limit. The `setWhere` condition makes the database refuse to count a request that is already over its limit, so two isolates counting the same client at the same moment cannot both slip through:
 
-```ts title="src/lib/rate-limit.ts"
+```ts title="src/modules/rate-limit/rate-limit.limiter.ts"
 const upsertCounter = (insert: CounterInsert, input: RateLimitInput, now: Date) => {
   const expired = lte(rateLimit.expiresAt, now)
 
@@ -603,7 +603,7 @@ A rate limit is only as good as its counter. Requests for one client land on man
 
 saasyland.com keeps every counter in one `rate_limit` table, shared by Better Auth’s limiter, the middleware of its server functions and the CLI licence API. Sensitive operations allow <RepositoryFact name="sensitiveRateLimit" /> calls and token redemptions <RepositoryFact name="tokenRateLimit" /> per <RepositoryFact name="rateLimitWindowSeconds" unit="second" /> per client and action, and verification and reset emails are limited to <RepositoryFact name="recipientEmailsPerHour" /> of each kind per address per hour, keyed on a SHA-256 hash of the address. Each counted request is the upsert shown above, sent in one batch with the read that finds a refusal and a bounded cleanup of expired counters. When D1 cannot be reached, the limiter refuses:
 
-```ts title="src/lib/rate-limit.ts"
+```ts title="src/modules/rate-limit/rate-limit.limiter.ts"
 export const consumeRateLimit = async (input: RateLimitInput): Promise<RateLimitDecision> => {
   try {
     return await countRequest(input)

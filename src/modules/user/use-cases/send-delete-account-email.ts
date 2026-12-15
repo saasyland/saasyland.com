@@ -10,9 +10,8 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { loadNamespace } from "~/src/integrations/use-intl/i18n.messages"
 import { extractLocaleFromCallbackURL, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
+import { withinRecipientRateLimit } from "~/src/modules/rate-limit/rate-limit.limiter"
 import { USER_EMAIL_PURPOSE } from "~/src/modules/user/user.constants"
-
-import { withinRecipientRateLimit } from "~/src/lib/rate-limit"
 
 import type deleteAccountMessages from "~/messages/en-US/emails.delete-account-email.json"
 import { DELETE_ACCOUNT_EMAIL_NAMESPACE, DeleteAccountEmail } from "~/src/presentation/emails/delete-account-email"

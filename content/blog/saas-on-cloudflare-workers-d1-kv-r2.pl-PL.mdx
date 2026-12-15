@@ -354,7 +354,7 @@ Unikaj wzorca, który wydaje się naturalny przy innych bazach: odczytaj wiersz,
 
 **Licznik, który nie może przekroczyć limitu.** Limiter żądań zlicza żądanie jednym upsertem na każdy limit. Warunek `setWhere` sprawia, że baza danych odmawia zliczenia żądania, które już przekroczyło swój limit, więc dwa izolaty, które w tej samej chwili zliczają tego samego klienta, nie przepuszczą obu żądań ponad limit:
 
-```ts title="src/lib/rate-limit.ts"
+```ts title="src/modules/rate-limit/rate-limit.limiter.ts"
 const upsertCounter = (insert: CounterInsert, input: RateLimitInput, now: Date) => {
   const expired = lte(rateLimit.expiresAt, now)
 
@@ -607,7 +607,7 @@ Limit żądań jest tak dobry, jak jego licznik. Żądania jednego klienta trafi
 
 saasyland.com trzyma każdy licznik w jednej tabeli `rate_limit`, współdzielonej przez limiter Better Auth, middleware funkcji serwerowych i API licencji CLI. Limit wywołań na klienta i akcję wynosi <RepositoryFact name="sensitiveRateLimit" /> dla operacji wrażliwych i <RepositoryFact name="tokenRateLimit" /> dla wykorzystania tokenów, a okno czasowe to <RepositoryFact name="rateLimitWindowSeconds" unit="second" />; e-maile weryfikacyjne i resetu hasła są ograniczone do <RepositoryFact name="recipientEmailsPerHour" /> każdego rodzaju na adres na godzinę, z kluczem w postaci skrótu SHA-256 adresu. Każde zliczone żądanie to pokazany wyżej upsert, wysyłany w jednym batchu z odczytem, który wykrywa odmowę, i ograniczonym sprzątaniem wygasłych liczników. Gdy D1 jest nieosiągalne, limiter odmawia:
 
-```ts title="src/lib/rate-limit.ts"
+```ts title="src/modules/rate-limit/rate-limit.limiter.ts"
 export const consumeRateLimit = async (input: RateLimitInput): Promise<RateLimitDecision> => {
   try {
     return await countRequest(input)

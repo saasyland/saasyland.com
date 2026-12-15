@@ -3,7 +3,7 @@ import { mutationOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
 import { and, eq } from "drizzle-orm"
 
-import { RATE_LIMITS, authorized, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
+import { authorized, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { polar } from "~/src/integrations/polar/polar.config"
 
@@ -14,6 +14,7 @@ import { recordRequestAuditEvent } from "~/src/modules/audit-log/use-cases/recor
 import { LICENSE_KEY_REPLACEMENT_RATE_LIMIT_KIND, LICENSE_MUTATION_KEYS, LICENSE_STATUS } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
 import { getLicense } from "~/src/modules/license/use-cases/get-license"
+import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 
 const rethrowRefusal = (error: unknown): never => {
   if (error instanceof PolarClientError && error.statusCode === HTTP_STATUS.BAD_REQUEST) {

@@ -35,7 +35,7 @@ Better Auth übernimmt außerdem die E-Mail-Verifizierung (ein neues Konto wird 
 
 ## Rate-Limits
 
-`withRateLimit(kind, limit)` zählt Versuche pro Operation und Client-IP (`cf-connecting-ip`) in der Tabelle `rate_limit`, und zwar mit einem einzigen atomaren D1-Batch. `RATE_LIMITS.SENSITIVE` erlaubt <RepositoryFact name="sensitiveRateLimit" /> Versuche, `RATE_LIMITS.TOKEN` erlaubt <RepositoryFact name="tokenRateLimit" />, jeweils pro <RepositoryFact name="rateLimitWindowSeconds" unit="second" />. Fällt der Zählerspeicher aus, wird der Request abgelehnt. Der eigene Rate-Limiter von Better Auth nutzt dieselbe Tabelle mit dem Key-Präfix `auth:`; Session-Abfragen, Abmeldung und Polar-Webhooks sind davon ausgenommen.
+`withRateLimit(kind, limit)` zählt Versuche pro Operation und Client-IP (`cf-connecting-ip`) in der Tabelle `rate_limit`, und zwar mit einem einzigen atomaren D1-Batch. `RATE_LIMITS.SENSITIVE` (`src/modules/rate-limit/rate-limit.constants.ts`) erlaubt <RepositoryFact name="sensitiveRateLimit" /> Versuche, `RATE_LIMITS.TOKEN` erlaubt <RepositoryFact name="tokenRateLimit" />, jeweils pro <RepositoryFact name="rateLimitWindowSeconds" unit="second" />. Fällt der Zählerspeicher aus, wird der Request abgelehnt. Der eigene Rate-Limiter von Better Auth nutzt dieselbe Tabelle mit dem Key-Präfix `auth:`; Session-Abfragen, Abmeldung und Polar-Webhooks sind davon ausgenommen.
 
 Für E-Mails, die ein Besucher auslösen kann, gilt ein zweites Limit. `withinRecipientRateLimit` erlaubt pro Adresse und Stunde <RepositoryFact name="recipientEmailsPerHour" /> E-Mails jeder Art (Verifizierung, Passwort-Reset und Newsletter-Bestätigung), mit einem SHA-256-Hash der Adresse als Schlüssel, und lässt darüber hinaus die E-Mail stillschweigend aus.
 

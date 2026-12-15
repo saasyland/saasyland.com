@@ -13,8 +13,7 @@ import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
 import { AppError, ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { INVITATION_EMAIL_PURPOSE } from "~/src/modules/invitation/invitation.constants"
-
-import { withinRecipientRateLimit } from "~/src/lib/rate-limit"
+import { withinRecipientRateLimit } from "~/src/modules/rate-limit/rate-limit.limiter"
 
 import type invitationMessages from "~/messages/en-US/emails.invitation-email.json"
 import { APP_NAME } from "~/src/presentation/branding"

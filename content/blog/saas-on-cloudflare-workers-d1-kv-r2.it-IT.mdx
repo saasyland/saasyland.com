@@ -357,7 +357,7 @@ Evita lo schema che sembra naturale venendo da altri database: leggere una riga,
 
 **Un contatore che non può sforare.** Il rate limiter conteggia una richiesta con un upsert per limite. La condizione `setWhere` fa sì che il database si rifiuti di conteggiare una richiesta che ha già superato il suo limite, così due isolate che conteggiano lo stesso client nello stesso istante non possono passare entrambi:
 
-```ts title="src/lib/rate-limit.ts"
+```ts title="src/modules/rate-limit/rate-limit.limiter.ts"
 const upsertCounter = (insert: CounterInsert, input: RateLimitInput, now: Date) => {
   const expired = lte(rateLimit.expiresAt, now)
 
@@ -610,7 +610,7 @@ Un limite di richieste vale quanto il suo contatore. Le richieste di un client a
 
 saasyland.com tiene ogni contatore in un’unica tabella `rate_limit`, condivisa dal limitatore di Better Auth, dal middleware delle sue server function e dall’API delle licenze della CLI. Le operazioni sensibili consentono <RepositoryFact name="sensitiveRateLimit" /> chiamate e i riscatti di token <RepositoryFact name="tokenRateLimit" /> ogni <RepositoryFact name="rateLimitWindowSeconds" unit="second" /> per client e azione, e le email di verifica e di reimpostazione sono limitate a <RepositoryFact name="recipientEmailsPerHour" /> per tipo, per indirizzo e all’ora, con una chiave basata su un hash SHA-256 dell’indirizzo. Ogni richiesta conteggiata è l’upsert mostrato sopra, inviato in un unico batch insieme alla lettura che individua un rifiuto e a una pulizia limitata dei contatori scaduti. Quando D1 non è raggiungibile, il limitatore rifiuta:
 
-```ts title="src/lib/rate-limit.ts"
+```ts title="src/modules/rate-limit/rate-limit.limiter.ts"
 export const consumeRateLimit = async (input: RateLimitInput): Promise<RateLimitDecision> => {
   try {
     return await countRequest(input)

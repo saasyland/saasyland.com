@@ -48,4 +48,4 @@ Better Auth は `requireEmailVerification`、`sendOnSignUp`、`sendOnSignIn`、`
 
 ## 再送信の上限を隠さない
 
-`RATE_LIMITS.SENSITIVE` で制限されるサーバー関数 `sendVerificationEmail` と `requestPasswordReset` は、まずアドレスの 1 時間あたりの残り送信数（`src/lib/rate-limit.ts` の `recipientAllowance`）をカウントせずに読み取ります。アドレスがすでに <RepositoryFact name="recipientEmailsPerHour" /> 通のメールを受け取っている場合は何も送信せず、`{ sent: false, retryAfterSeconds }` を返します。`ResendLinkStatus` はそのことを、再試行できる時刻とともに伝えます。送信後、`useEmailLinkResend` は次の送信を許可するまで <RepositoryFact name="resendCooldownSeconds" unit="second" /> 待ち、ボタンにカウントダウンを表示します。ログインしていない訪問者には、アドレスにアカウントがあるかどうかを明かさない言葉で送信を伝えます。
+`RATE_LIMITS.SENSITIVE` で制限されるサーバー関数 `sendVerificationEmail` と `requestPasswordReset` は、まずアドレスの 1 時間あたりの残り送信数（`src/modules/rate-limit/rate-limit.limiter.ts` の `recipientAllowance`）をカウントせずに読み取ります。アドレスがすでに <RepositoryFact name="recipientEmailsPerHour" /> 通のメールを受け取っている場合は何も送信せず、`{ sent: false, retryAfterSeconds }` を返します。`ResendLinkStatus` はそのことを、再試行できる時刻とともに伝えます。送信後、`useEmailLinkResend` は次の送信を許可するまで <RepositoryFact name="resendCooldownSeconds" unit="second" /> 待ち、ボタンにカウントダウンを表示します。ログインしていない訪問者には、アドレスにアカウントがあるかどうかを明かさない言葉で送信を伝えます。

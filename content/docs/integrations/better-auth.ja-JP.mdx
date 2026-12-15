@@ -13,7 +13,7 @@ Better Auth は、ユーザー、アカウント、セッション、検証ト�
 | `auth.server.ts`                                       | `betterAuth` インスタンス。プロバイダー、`admin`・`twoFactor`・`lastLoginMethod`・`tanstackStartCookies` の各プラグインとそのほかのすべてのプラグイン、許可するホスト、D1 によるレート制限、メールフックを設定します |
 | `auth.client.ts`                                       | `authClient` とそのメソッド（`signIn`、`signUp`、`signOut`、`useSession`、`twoFactor` など）                                                                                                                         |
 | `auth.routes.ts`                                       | `beforeLoad` 用のルートガード                                                                                                                                                                                        |
-| `auth.middleware.ts`                                   | サーバー関数のミドルウェア: `withRequest`、`authorized`、`withRateLimit`、`RATE_LIMITS`                                                                                                                              |
+| `auth.middleware.ts`                                   | サーバー関数のミドルウェア: `withRequest`、`authorized`、`withRateLimit`                                                                                                                                             |
 | `auth.access.ts`                                       | `APP_STATEMENTS` の権限ステートメントとその付与、そこから組み立てる `ac`、`ROLES`、`hasPermission`                                                                                                                   |
 | `auth.roles.ts`                                        | `ROLE_CODES`、`ROLE_VALUES`、`DEFAULT_ROLE_CODE`、`isRole`                                                                                                                                                           |
 | `auth.constants.ts`                                    | `AUTH_PROVIDER`：メールとパスワードのプロバイダー（`credential`）と OAuth プロバイダーの ID。**前回使用** バッジ用の `LOGIN_METHOD` と `LAST_LOGIN_METHOD_COOKIE`                                                    |
@@ -68,7 +68,7 @@ Better Auth は、ユーザー、アカウント、セッション、検証ト�
 
 ## メールとレート制限
 
-認証にはメールが欠かせないため、メールフックは verification、account、user の各モジュールの送信関数を直接呼び出します。`sendVerifyEmail`、`sendExistingAccountEmail`、`sendResetPasswordEmail`、`sendPasswordChangedEmail`、`sendDeleteAccountEmail`、`sendChangeEmailConfirmationEmail` です。Better Auth 自身のレートリミッターは、`src/lib/rate-limit.ts` の `consumeRateLimit` を通じて、D1 の `rate_limit` テーブルに `auth:` プレフィックス付きでカウンターを保存します。この関数はアトミックなアップサートを使い、ストレージが利用できない場合はリクエストを拒否します。`auth.middleware.ts` の `clientAddress` は、このリミッターと同じ方法でリクエストのクライアントを特定します。`cf-connecting-ip` を使い、IPv6 アドレスは /64 単位でまとめます。Cookie のプレフィックスはブランディングの `APP_SLUG` です。`getRequestSession` は Cookie キャッシュを経由しないため、認可では常に D1 からセッションを読み込みます。
+認証にはメールが欠かせないため、メールフックは verification、account、user の各モジュールの送信関数を直接呼び出します。`sendVerifyEmail`、`sendExistingAccountEmail`、`sendResetPasswordEmail`、`sendPasswordChangedEmail`、`sendDeleteAccountEmail`、`sendChangeEmailConfirmationEmail` です。Better Auth 自身のレートリミッターは、`src/modules/rate-limit/rate-limit.limiter.ts` の `consumeRateLimit` を通じて、D1 の `rate_limit` テーブルに `auth:` プレフィックス付きでカウンターを保存します。この関数はアトミックなアップサートを使い、ストレージが利用できない場合はリクエストを拒否します。`auth.middleware.ts` の `clientAddress` は、このリミッターと同じ方法でリクエストのクライアントを特定します。`cf-connecting-ip` を使い、IPv6 アドレスは /64 単位でまとめます。Cookie のプレフィックスはブランディングの `APP_SLUG` です。`getRequestSession` は Cookie キャッシュを経由しないため、認可では常に D1 からセッションを読み込みます。
 
 ## 関連ガイド
 

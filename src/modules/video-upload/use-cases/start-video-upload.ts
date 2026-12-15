@@ -5,13 +5,14 @@ import { createServerFn } from "@tanstack/react-start"
 import { eq } from "drizzle-orm"
 import { v7 } from "uuid"
 
-import { RATE_LIMIT_WINDOW_SECONDS, authorized, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
+import { authorized, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { rethrowAsConflict } from "~/src/integrations/drizzle-orm/drizzle.errors"
 
 import { AppError, ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { LESSON_FORMAT } from "~/src/modules/lesson/lesson.constants"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
+import { RATE_LIMIT_WINDOW_SECONDS } from "~/src/modules/rate-limit/rate-limit.constants"
 import {
   VIDEO_UPLOADS_PER_MINUTE,
   VIDEO_UPLOAD_MUTATION_KEYS,

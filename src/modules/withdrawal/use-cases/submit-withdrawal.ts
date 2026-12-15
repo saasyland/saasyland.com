@@ -2,9 +2,10 @@ import { mutationOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
 import { getRequest } from "@tanstack/react-start/server"
 
-import { RATE_LIMITS, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
+import { withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
 import { getRequestSession } from "~/src/integrations/better-auth/auth.session"
 
+import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 import { recordWithdrawal } from "~/src/modules/withdrawal/use-cases/record-withdrawal"
 import { WITHDRAWAL_CHANNEL, WITHDRAWAL_MUTATION_KEYS } from "~/src/modules/withdrawal/withdrawal.constants"
 import { matchContract } from "~/src/modules/withdrawal/withdrawal.contracts"

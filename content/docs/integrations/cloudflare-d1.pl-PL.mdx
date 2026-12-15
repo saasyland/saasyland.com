@@ -49,7 +49,7 @@ const [rows, totals] = await db.batch([
 return { rows, total: totals.reduce((sum, row) => sum + row.total, 0) }
 ```
 
-Mechanizm limitów żądań w `src/lib/rate-limit.ts` odczytuje liczniki, które decydują o odrzuceniu żądania, usuwa ograniczoną liczbę wygasłych liczników i zlicza żądanie atomowym upsertem dla każdego limitu, wszystko w jednym batchu, dzięki czemu instancje Workera współdzielą te same limity, a odrzucone żądanie niczego nie zapisuje. `rateLimitBatch` zwraca te instrukcje, aby wywołujący mógł dołączyć własne zapytanie do tego samego batcha; API licencji CLI dołącza odczyt licencji.
+Mechanizm limitów żądań w `src/modules/rate-limit/rate-limit.limiter.ts` odczytuje liczniki, które decydują o odrzuceniu żądania, usuwa ograniczoną liczbę wygasłych liczników i zlicza żądanie atomowym upsertem dla każdego limitu, wszystko w jednym batchu, dzięki czemu instancje Workera współdzielą te same limity, a odrzucone żądanie niczego nie zapisuje. `rateLimitBatch` zwraca te instrukcje, aby wywołujący mógł dołączyć własne zapytanie do tego samego batcha; API licencji CLI dołącza odczyt licencji.
 
 ## Migracje
 

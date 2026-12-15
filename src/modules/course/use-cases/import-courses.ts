@@ -1,12 +1,13 @@
 import { mutationOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
 
-import { RATE_LIMIT_WINDOW_SECONDS, authorized, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
+import { authorized, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
 
 import { COURSE_IMPORTS_PER_MINUTE, COURSE_MUTATION_KEYS } from "~/src/modules/course/course.constants"
 import { applyCourseImport, importSummary, planCourseImport, readCourseDocument } from "~/src/modules/course/course.transfer"
 import type { Course } from "~/src/modules/course/course.types"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
+import { RATE_LIMIT_WINDOW_SECONDS } from "~/src/modules/rate-limit/rate-limit.constants"
 
 const IMPORT_RATE_LIMIT = { max: COURSE_IMPORTS_PER_MINUTE, window: RATE_LIMIT_WINDOW_SECONDS } as const
 

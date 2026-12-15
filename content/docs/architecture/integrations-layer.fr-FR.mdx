@@ -27,7 +27,7 @@ Chaque bibliothèque ou service tiers qui nécessite une configuration possède 
 ## Ce qui n’est pas une intégration
 
 - Le nombre d’étoiles GitHub est une fonction serveur dans `src/lib/github.ts`, mise en cache dans KV.
-- La limitation de débit se trouve dans `src/lib/rate-limit.ts` et s’appuie sur la table `rate_limit`.
+- La limitation de débit se trouve dans `src/modules/rate-limit/rate-limit.limiter.ts` et s’appuie sur la table `rate_limit`.
 - Les bindings Cloudflare ne nécessitent aucun adaptateur. Le code serveur les lit depuis `env` dans `cloudflare:workers`.
 
 ## La logique métier reste dans les modules

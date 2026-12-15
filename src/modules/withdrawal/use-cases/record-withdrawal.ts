@@ -6,14 +6,13 @@ import { v7 } from "uuid"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
+import { withinRecipientRateLimit } from "~/src/modules/rate-limit/rate-limit.limiter"
 import { sendWithdrawalAcknowledgement } from "~/src/modules/withdrawal/use-cases/send-withdrawal-acknowledgement"
 import { type WithdrawalNotification, sendWithdrawalNotification } from "~/src/modules/withdrawal/use-cases/send-withdrawal-notification"
 import { WITHDRAWAL_ELIGIBILITY, WITHDRAWAL_EMAIL_PURPOSE, type WithdrawalChannel } from "~/src/modules/withdrawal/withdrawal.constants"
 import type { MatchedContract } from "~/src/modules/withdrawal/withdrawal.contracts"
 import { withdrawal } from "~/src/modules/withdrawal/withdrawal.schema"
 import type { Withdrawal } from "~/src/modules/withdrawal/withdrawal.types"
-
-import { withinRecipientRateLimit } from "~/src/lib/rate-limit"
 
 interface WithdrawalStatement {
   readonly channel: WithdrawalChannel

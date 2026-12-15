@@ -61,7 +61,7 @@ const SettingsPage = (): JSX.Element => {
           <ConnectedAccountsCard />
         </SettingsSection>
         <SettingsSection id={SETTINGS_TAB.ACCOUNT}>
-          <AccountSummary />
+          <AccountSummary to={ROUTES.APP.SETTINGS.INDEX} />
           <DeleteAccountCard />
         </SettingsSection>
       </SettingsTabs>

@@ -35,7 +35,7 @@ const rowOf = (title: string): HTMLElement => {
 describe("account summary", () => {
   it("shows the name, the address as verified and a link to Profile", () => {
     const session = settingsSession()
-    renderSettings(<AccountSummary />, { session })
+    renderSettings(<AccountSummary to={ROUTES.APP.SETTINGS.INDEX} />, { session })
     const holder = rowOf(labels.holder.title)
 
     expect(holder).toHaveAttribute("data-orientation", "responsive")
@@ -49,13 +49,16 @@ describe("account summary", () => {
   })
 
   it("marks an address that is not verified", () => {
-    renderSettings(<AccountSummary />, { session: settingsSession({ emailVerified: false }) })
+    renderSettings(<AccountSummary to={ROUTES.APP.SETTINGS.INDEX} />, { session: settingsSession({ emailVerified: false }) })
 
     expect(within(rowOf(labels.holder.title)).getByText(authSecurityMessages.email.unverified)).toBeVisible()
   })
 
   it("lists every resource an admin's role grants, with its actions as code", () => {
-    renderSettings(<AccountSummary />, { path: ROUTES.ADMIN.SETTINGS, session: settingsSession({ role: ROLE_CODES.ADMIN }) })
+    renderSettings(<AccountSummary to={ROUTES.ADMIN.SETTINGS} />, {
+      path: ROUTES.ADMIN.SETTINGS,
+      session: settingsSession({ role: ROLE_CODES.ADMIN }),
+    })
     const role = rowOf(labels.role.title)
     const permissions = rowOf(labels.permissions.title)
     const statements = Object.entries(ROLES[ROLE_CODES.ADMIN].statements)
@@ -71,7 +74,7 @@ describe("account summary", () => {
   })
 
   it("lists only what an editor's role grants", () => {
-    renderSettings(<AccountSummary />, { session: settingsSession({ role: ROLE_CODES.EDITOR }) })
+    renderSettings(<AccountSummary to={ROUTES.APP.SETTINGS.INDEX} />, { session: settingsSession({ role: ROLE_CODES.EDITOR }) })
 
     expect(within(rowOf(labels.role.title)).getByText(labels.roles.editor)).toBeVisible()
     expect(within(rowOf(labels.permissions.title)).getAllByRole("listitem")).toHaveLength(
@@ -80,7 +83,7 @@ describe("account summary", () => {
   })
 
   it("says a customer's role opens no console permissions", () => {
-    renderSettings(<AccountSummary />)
+    renderSettings(<AccountSummary to={ROUTES.APP.SETTINGS.INDEX} />)
     const permissions = rowOf(labels.permissions.title)
 
     expect(within(rowOf(labels.role.title)).getByText(labels.roles.customer)).toBeVisible()
@@ -90,14 +93,14 @@ describe("account summary", () => {
 
   it("treats a role the site does not define as a customer", () => {
     const session = settingsSession()
-    renderSettings(<AccountSummary />, { session: { ...session, user: { ...session.user, role: "owner" } } })
+    renderSettings(<AccountSummary to={ROUTES.APP.SETTINGS.INDEX} />, { session: { ...session, user: { ...session.user, role: "owner" } } })
 
     expect(within(rowOf(labels.role.title)).getByText(ROLE_CODES.CUSTOMER, { selector: "code" })).toBeVisible()
     expect(within(rowOf(labels.permissions.title)).getByText(labels.permissions.none)).toBeVisible()
   })
 
   it("names each connected sign-in method and links to Connected accounts", () => {
-    renderSettings(<AccountSummary />, { accounts: [CREDENTIAL_ACCOUNT, GOOGLE_ACCOUNT, GITHUB_ACCOUNT] })
+    renderSettings(<AccountSummary to={ROUTES.APP.SETTINGS.INDEX} />, { accounts: [CREDENTIAL_ACCOUNT, GOOGLE_ACCOUNT, GITHUB_ACCOUNT] })
     const methods = rowOf(labels.methods.title)
 
     expect(within(methods).getByText(`${labels.methods.credential}, GitHub, and Google`)).toBeVisible()
@@ -109,7 +112,7 @@ describe("account summary", () => {
 
   it("shows when the account was created, in the date and time format of the site", () => {
     const session = settingsSession()
-    renderSettings(<AccountSummary />, { session })
+    renderSettings(<AccountSummary to={ROUTES.APP.SETTINGS.INDEX} />, { session })
     const t = createTranslator({ formats: I18N.FORMATS, locale: "en-US", messages: authDatesMessages, timeZone: I18N.DEFAULT_TIMEZONE })
     const created = within(rowOf(labels.created.title)).getByText(t("dateTime", { value: session.user.createdAt }))
 
@@ -117,7 +120,7 @@ describe("account summary", () => {
   })
 
   it("renders nothing once the session is gone", () => {
-    const { container } = renderSettings(<AccountSummary />, { session: null })
+    const { container } = renderSettings(<AccountSummary to={ROUTES.APP.SETTINGS.INDEX} />, { session: null })
 
     expect(container).toBeEmptyDOMElement()
   })

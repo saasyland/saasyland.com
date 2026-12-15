@@ -70,7 +70,7 @@ const SettingsPage = (): JSX.Element => {
           </SettingsSection>
         )}
         <SettingsSection id={SETTINGS_TAB.ACCOUNT}>
-          <AccountSummary />
+          <AccountSummary to={ROUTES.ADMIN.SETTINGS} />
         </SettingsSection>
       </SettingsTabs>
     </div>

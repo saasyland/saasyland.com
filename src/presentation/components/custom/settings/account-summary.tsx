@@ -16,6 +16,8 @@ import { Badge } from "~/src/presentation/components/shadcn/badge"
 import { LinkButton } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldContent, FieldDescription, FieldTitle } from "~/src/presentation/components/shadcn/field"
 
+import type { ROUTES } from "~/src/routes"
+
 const VALUE_CLASS =
   "flex min-w-0 flex-col items-start gap-1 text-sm text-foreground @md/field-group:basis-64 @md/field-group:items-end @md/field-group:text-right"
 
@@ -41,7 +43,11 @@ const SummaryRow = ({ children, description, title, value }: SummaryRowProps): J
   </Field>
 )
 
-export const AccountSummary = (): JSX.Element | undefined => {
+export const AccountSummary = ({
+  to,
+}: {
+  readonly to: typeof ROUTES.ADMIN.SETTINGS | typeof ROUTES.APP.SETTINGS.INDEX
+}): JSX.Element | undefined => {
   const t = useTranslations()
   const format = useFormatter()
 
@@ -70,7 +76,7 @@ export const AccountSummary = (): JSX.Element | undefined => {
             <Badge variant={user.emailVerified ? "accent" : "warning"}>
               {user.emailVerified ? t("auth.security.email.verified") : t("auth.security.email.unverified")}
             </Badge>
-            <LinkButton className="mt-2" search={{ tab: SETTINGS_TAB.PROFILE }} size="sm" to="." variant="outline">
+            <LinkButton className="mt-2" search={{ tab: SETTINGS_TAB.PROFILE }} size="sm" to={to} variant="outline">
               {t("components.custom.settings.account.holder.edit")}
             </LinkButton>
           </div>
@@ -118,7 +124,7 @@ export const AccountSummary = (): JSX.Element | undefined => {
         value={
           <div className={VALUE_CLASS}>
             <p>{format.list(methods)}</p>
-            <LinkButton className="mt-2" search={{ tab: SETTINGS_TAB.CONNECTED_ACCOUNTS }} size="sm" to="." variant="outline">
+            <LinkButton className="mt-2" search={{ tab: SETTINGS_TAB.CONNECTED_ACCOUNTS }} size="sm" to={to} variant="outline">
               {t("components.custom.settings.account.methods.manage")}
             </LinkButton>
           </div>

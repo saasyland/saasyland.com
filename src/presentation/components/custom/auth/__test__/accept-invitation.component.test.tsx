@@ -13,7 +13,6 @@ import type * as AuthClient from "~/src/integrations/better-auth/auth.client"
 import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
 import { AUTH_ERRORS } from "~/src/integrations/better-auth/auth.errors"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
-import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { AppError, ERROR_CODES } from "~/src/modules/_core/constants/errors"
@@ -29,6 +28,7 @@ import type { Invitation } from "~/src/modules/invitation/invitation.types"
 import type { acceptInvitationMutation } from "~/src/modules/invitation/use-cases/accept-invitation"
 import type { claimInvitationMutation } from "~/src/modules/invitation/use-cases/claim-invitation"
 import { invitationQuery } from "~/src/modules/invitation/use-cases/get-invitation"
+import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { Route as InviteRoute } from "~/src/routes/auth.invite"
 
@@ -56,7 +56,7 @@ vi.mock(import("~/src/modules/invitation/use-cases/get-invitation"), async (impo
     invitationQuery: (data: Invitation["getInvitation"]) => ({ ...actual.invitationQuery(data), queryFn: invitationRequest }),
   }
 })
-vi.mock(import("~/src/integrations/better-auth/auth.session"), async (importOriginal) => {
+vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (importOriginal) => {
   const actual = await importOriginal()
   return { ...actual, getCurrentSessionQuery: { ...actual.getCurrentSessionQuery, queryFn: sessionRequest } }
 })

@@ -41,7 +41,7 @@ export const updateCourseMutation = mutationOptions({
 
 ## ミドルウェア
 
-3 つとも `src/integrations/better-auth/auth.middleware.ts` で提供され、`RATE_LIMITS` は `src/modules/rate-limit/rate-limit.constants.ts` にあります。
+`authorized` と `withRateLimit` は `src/integrations/better-auth/auth.middleware.ts` で、`withRequest` は `src/lib/with-request.ts` で提供されています。そのため、GitHub のスター数のように認証機能の外にあるコードも `withRequest` を実行できます。`RATE_LIMITS` は `src/modules/rate-limit/rate-limit.constants.ts` にあります。
 
 | ミドルウェア                                 | 用途                                                             | `context` に追加されるもの |
 | -------------------------------------------- | ---------------------------------------------------------------- | -------------------------- |
@@ -53,7 +53,7 @@ export const updateCourseMutation = mutationOptions({
 
 サインイン済みユーザーの機密性の高い操作では、両方を組み合わせます。`change-password.ts` は `[withRateLimit("change-password", RATE_LIMITS.SENSITIVE), authorized()]` を使います。`kind` は操作をケバブケースで表した名前で、そのカウンターのキーになります。
 
-`authorized` と `withRateLimit` は最初に `withRequest` を実行するため、すべてのサーバー関数で同じエラー処理が行われます。
+`authorized` と `withRateLimit` は最初に `withRequest` を実行するため、すべてのサーバー関数で同じエラー処理が行われます。`src/__test__/server-function-middleware.test.ts` は、`.handler(` の前に 3 つのどれも実行しない `src` 内の `createServerFn` チェーンがあると失敗します。
 
 これらより前に、すべてのサーバー関数へのリクエストは、`src/start.ts` が TanStack Start のリクエストミドルウェアとして登録する同一オリジンの確認（`createCsrfMiddleware`）を通ります。ブラウザーが同じオリジンからのものと示さないリクエストは `403 Forbidden` を受け取り、ミドルウェアにもハンドラーにも届きません。
 

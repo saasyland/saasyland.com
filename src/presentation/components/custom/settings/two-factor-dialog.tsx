@@ -5,7 +5,8 @@ import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
 import { STAFF_PERMISSION, hasPermission } from "~/src/integrations/better-auth/auth.access"
-import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
+
+import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
 

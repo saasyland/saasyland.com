@@ -10,11 +10,11 @@ import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { ACCOUNT_MUTATION_KEYS, ACCOUNT_QUERY_KEYS } from "~/src/modules/account/account.constants"
 import type * as ChangeEmailUseCase from "~/src/modules/account/use-cases/change-email"
+import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import type * as SendVerificationEmailUseCase from "~/src/modules/verification/use-cases/send-verification-email"
 import { VERIFICATION_MUTATION_KEYS } from "~/src/modules/verification/verification.constants"
 
@@ -33,7 +33,7 @@ const sessionRequest = vi.hoisted(() => vi.fn())
 const resendMock = vi.hoisted(() => vi.fn<NonNullable<typeof SendVerificationEmailUseCase.sendVerificationEmailMutation.mutationFn>>())
 const changeEmailMock = vi.hoisted(() => vi.fn<NonNullable<typeof ChangeEmailUseCase.changeEmailMutation.mutationFn>>())
 
-vi.mock(import("~/src/integrations/better-auth/auth.session"), async (importOriginal) => {
+vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (importOriginal) => {
   const actual = await importOriginal()
   return { ...actual, getCurrentSessionQuery: { ...actual.getCurrentSessionQuery, queryFn: sessionRequest } }
 })

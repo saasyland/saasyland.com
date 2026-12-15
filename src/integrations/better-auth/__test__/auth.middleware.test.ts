@@ -5,18 +5,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { authorized, clientAddress, withRateLimit, withRequest } from "~/src/integrations/better-auth/auth.middleware"
+import { authorized, clientAddress, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { auth } from "~/src/integrations/better-auth/auth.server"
-import { getCurrentSession } from "~/src/integrations/better-auth/auth.session"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 import { AppError, ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 import { withinRateLimit } from "~/src/modules/rate-limit/rate-limit.limiter"
+import { getCurrentSession } from "~/src/modules/session/use-cases/get-current-session"
 import { getUser } from "~/src/modules/user/use-cases/get-user"
 import { getUsers } from "~/src/modules/user/use-cases/get-users"
+
+import { withRequest } from "~/src/lib/with-request"
 
 beforeEach(() => {
   vi.mocked(getRequest).mockImplementation(() => new Request("http://localhost/app"))

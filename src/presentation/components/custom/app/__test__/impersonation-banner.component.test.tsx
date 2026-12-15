@@ -10,10 +10,10 @@ import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/r
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import type * as AuthSession from "~/src/integrations/better-auth/auth.session"
-import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { AppError, ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import type { stopImpersonatingUserMutation } from "~/src/modules/user/use-cases/stop-impersonating-user"
 import { USER_MUTATION_KEYS } from "~/src/modules/user/user.constants"
 

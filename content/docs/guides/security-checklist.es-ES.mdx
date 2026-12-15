@@ -31,7 +31,7 @@ Recorre la lista en cada cambio que añada una página, una operación, un endpo
 ## Errores
 
 - [ ] Los fallos esperados lanzan `AppError` con un código de `ERROR_CODES`.
-- [ ] Nada más llega al cliente: `withRequest` registra los errores desconocidos y los sustituye por `INTERNAL_ERROR`.
+- [ ] Nada más llega al cliente: todas las funciones de servidor ejecutan `withRequest`, que registra los errores desconocidos y los sustituye por `INTERNAL_ERROR`.
 - [ ] Los componentes muestran los errores con `useErrorMessage`, nunca con el `error.message` en bruto.
 
 ## Secretos y código solo de servidor

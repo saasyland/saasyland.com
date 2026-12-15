@@ -12,7 +12,6 @@ import { AriaProvider } from "~/src/providers/aria-provider"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
-import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { messagesQueryOptions } from "~/src/integrations/use-intl/i18n.messages"
@@ -22,6 +21,7 @@ import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts
 import type { signOutUserMutation } from "~/src/modules/account/use-cases/sign-out-user"
 import { getNewsletterSubscriptionQuery } from "~/src/modules/newsletter-subscriber/use-cases/get-newsletter-subscription"
 import { getActiveSessionsQuery } from "~/src/modules/session/use-cases/get-active-sessions"
+import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import type { confirmAccountDeletionMutation } from "~/src/modules/user/use-cases/confirm-account-deletion"
 import { USER_MUTATION_KEYS } from "~/src/modules/user/user.constants"
 
@@ -75,7 +75,7 @@ const SUMMARY = { orders: 2 }
 const noticeText = (key: string): string => `Sample ${key} deletion notice`
 const { account, navigation } = pagesAppSidebarMessages
 
-vi.mock(import("~/src/integrations/better-auth/auth.session"), async (importOriginal) => {
+vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (importOriginal) => {
   const actual = await importOriginal()
   return { ...actual, getCurrentSessionQuery: { ...actual.getCurrentSessionQuery, queryFn: sessionRequest } }
 })

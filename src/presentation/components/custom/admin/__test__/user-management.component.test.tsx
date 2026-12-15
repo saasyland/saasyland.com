@@ -12,12 +12,12 @@ import {
 } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import type * as AuthSession from "~/src/integrations/better-auth/auth.session"
-import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { AppError, ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { MAX_PAGE_SIZE } from "~/src/modules/_core/utils/pagination"
 import { SESSION_QUERY_KEYS } from "~/src/modules/session/session.constants"
+import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import type { banUserMutation } from "~/src/modules/user/use-cases/ban-user"
 import type { createUserMutation } from "~/src/modules/user/use-cases/create-user"
 import type { deleteUserMutation } from "~/src/modules/user/use-cases/delete-user"

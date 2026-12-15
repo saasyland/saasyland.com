@@ -42,7 +42,7 @@ Lo stesso file esporta le opzioni usate dai chiamanti: `<name>Mutation` costruit
 
 ## Middleware
 
-Tutti e tre provengono da `src/integrations/better-auth/auth.middleware.ts`, e `RATE_LIMITS` da `src/modules/rate-limit/rate-limit.constants.ts`.
+`authorized` e `withRateLimit` provengono da `src/integrations/better-auth/auth.middleware.ts`, e `withRequest` da `src/lib/with-request.ts`, così lo esegue anche il codice esterno alla funzionalità di autenticazione, come il numero di stelle su GitHub. `RATE_LIMITS` proviene da `src/modules/rate-limit/rate-limit.constants.ts`.
 
 | Middleware                                   | Da usare per                                                                  | Aggiunge a `context`      |
 | -------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------- |
@@ -54,7 +54,7 @@ Tutti e tre provengono da `src/integrations/better-auth/auth.middleware.ts`, e `
 
 Un’operazione sensibile di un utente che ha effettuato l’accesso li combina entrambi: `change-password.ts` usa `[withRateLimit("change-password", RATE_LIMITS.SENSITIVE), authorized()]`. Il `kind` indica l’operazione in kebab-case e fa da chiave al suo contatore.
 
-`authorized` e `withRateLimit` eseguono prima `withRequest`, quindi ogni server function riceve la stessa gestione degli errori.
+`authorized` e `withRateLimit` eseguono prima `withRequest`, quindi ogni server function riceve la stessa gestione degli errori. `src/__test__/server-function-middleware.test.ts` fallisce su una catena `createServerFn` in `src` che non esegue nessuno dei tre prima di `.handler(`.
 
 Prima di tutti, ogni richiesta a una server function passa il controllo di stessa origine che `src/start.ts` registra come middleware di richiesta di TanStack Start (`createCsrfMiddleware`): una richiesta che il browser non segna come proveniente da questa origine riceve `403 Forbidden` e non raggiunge né middleware né handler.
 

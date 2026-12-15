@@ -5,11 +5,15 @@ import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
 import { STAR_COUNT_REFRESH_AFTER_MS } from "~/src/data/repository-stars"
 
-export const getStarCount = createServerFn({ method: "GET" }).handler(async () => {
-  const { readStarCount } = await import("~/src/lib/github-stars")
+import { withRequest } from "~/src/lib/with-request"
 
-  return readStarCount()
-})
+export const getStarCount = createServerFn({ method: "GET" })
+  .middleware([withRequest])
+  .handler(async () => {
+    const { readStarCount } = await import("~/src/lib/github-stars")
+
+    return readStarCount()
+  })
 
 export const starCountStaleTime = (mode: string): number => (mode === ENVIRONMENT.TEST ? Infinity : STAR_COUNT_REFRESH_AFTER_MS)
 

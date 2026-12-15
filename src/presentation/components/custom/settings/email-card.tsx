@@ -3,7 +3,7 @@ import { type JSX, useState } from "react"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { useTranslations } from "use-intl/react"
 
-import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
+import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { SETTINGS_CONTROL_CLASS, SETTINGS_ROW_CLASS } from "~/src/data/auth"
 

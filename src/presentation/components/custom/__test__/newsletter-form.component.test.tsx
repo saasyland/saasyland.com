@@ -9,7 +9,6 @@ import { fill } from "~/src/platform/testing/lib/fill"
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import {
@@ -18,6 +17,7 @@ import {
 } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 import { getNewsletterSubscriptionQuery } from "~/src/modules/newsletter-subscriber/use-cases/get-newsletter-subscription"
 import type { subscribeToNewsletterMutation } from "~/src/modules/newsletter-subscriber/use-cases/subscribe-to-newsletter"
+import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { NewsletterForm } from "~/src/presentation/components/custom/newsletter-form"
 

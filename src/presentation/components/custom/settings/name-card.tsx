@@ -7,12 +7,12 @@ import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
 import { AUTH_VALIDATION_PARAMS } from "~/src/integrations/better-auth/auth.constraints"
-import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
 import { fieldErrorMessage, isFieldInvalid, validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 
 import { accountZodSchemas } from "~/src/modules/account/account.zod"
 import { updateUserMutation } from "~/src/modules/account/use-cases/update-user"
+import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 

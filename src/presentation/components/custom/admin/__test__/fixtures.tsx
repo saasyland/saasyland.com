@@ -7,9 +7,10 @@ import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/r
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
-import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
+
+import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { seedAnalyticsQueries } from "~/src/presentation/components/custom/admin/__test__/analytics.fixtures"
 import { seedAuthQueries } from "~/src/presentation/components/custom/admin/__test__/auth.fixtures"

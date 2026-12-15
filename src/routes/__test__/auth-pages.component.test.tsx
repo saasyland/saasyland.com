@@ -23,10 +23,10 @@ import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test_
 import { AUTH_PROVIDER, EMAIL_LINK_LIFETIME_HOURS } from "~/src/integrations/better-auth/auth.constants"
 import { SESSION_EXPIRED_CODE } from "~/src/integrations/better-auth/auth.errors"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
-import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
 import { ROOT_NAMESPACES, messagesQueryOptions, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import type * as SendVerificationEmailUseCase from "~/src/modules/verification/use-cases/send-verification-email"
 import { VERIFICATION_MUTATION_KEYS } from "~/src/modules/verification/verification.constants"
 
@@ -71,7 +71,7 @@ vi.mock(import("~/src/modules/account/use-cases/list-accounts"), async (importOr
   return { ...actual, listAccountsQuery: { ...actual.listAccountsQuery, queryFn: accountsRequest } }
 })
 
-vi.mock(import("~/src/integrations/better-auth/auth.session"), async (importOriginal) => {
+vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (importOriginal) => {
   const actual = await importOriginal()
   return { ...actual, getCurrentSessionQuery: { ...actual.getCurrentSessionQuery, queryFn: sessionRequest } }
 })

@@ -27,11 +27,11 @@ Declarações do Better Auth concedidas aos admins (`adminAc.statements`):
 
 ## Onde as permissões são verificadas
 
-Cada caso de uso de `src/modules/*/use-cases/` pela chamada `authorized` que executa; `authorized()` exige uma sessão e nenhuma permissão:
+Cada caso de uso de `src/modules/*/use-cases/`, pelo nome do arquivo, e cada outra função de servidor de `src/lib` e `src/integrations`, pelo nome que exporta, pela chamada `authorized` que executa; `authorized()` exige uma sessão e nenhuma permissão:
 
 <RepositoryTable name="permissionChecks" columns={["Middleware", "Casos de uso"]} />
 
-As funções de servidor sem `authorized` executam `withRequest` ou `withRateLimit` e não precisam de sessão: <RepositoryFact name="publicUseCases" />. Fora dos casos de uso, `requireAdmin` no layout `/admin` e o redirecionamento após o login verificam `admin: ["access"]` com `hasPermission`, e `resolveViewer` (`lesson.viewer.ts`) deixa quem tem `course: ["read"]` assistir a toda aula e baixar seus materiais, seja qual for o nível de acesso da aula.
+As funções de servidor sem `authorized` executam `withRequest` ou `withRateLimit` e não precisam de sessão: <RepositoryFact name="publicUseCases" />. Fora das funções de servidor, `requireAdmin` no layout `/admin` e o redirecionamento após o login verificam `admin: ["access"]` com `hasPermission`, e `resolveViewer` (`lesson.viewer.ts`) deixa quem tem `course: ["read"]` assistir a toda aula e baixar seus materiais, seja qual for o nível de acesso da aula.
 
 <RepositoryFact name="uncheckedStatements" /> estão declarados, mas ainda não são verificados por nenhuma função de servidor.
 

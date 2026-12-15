@@ -13,11 +13,11 @@ import { renderWithRouter } from "~/src/platform/testing/lib/render"
 import { TranslationsProvider } from "~/src/providers/translations-provider"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { ROOT_NAMESPACES, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 
 import type { TimezoneCode } from "~/src/modules/_core/constants/timezone"
+import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import type { updatePreferencesMutation } from "~/src/modules/user/use-cases/update-preferences"
 import { USER_MUTATION_KEYS } from "~/src/modules/user/user.constants"
 
@@ -32,7 +32,7 @@ const PUBLISHED_ON = new Date("2026-11-14")
 const sessionRequest = vi.hoisted(() => vi.fn())
 const save = vi.hoisted(() => vi.fn<NonNullable<typeof updatePreferencesMutation.mutationFn>>())
 
-vi.mock(import("~/src/integrations/better-auth/auth.session"), async (importOriginal) => {
+vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (importOriginal) => {
   const actual = await importOriginal()
   return { ...actual, getCurrentSessionQuery: { ...actual.getCurrentSessionQuery, queryFn: sessionRequest } }
 })

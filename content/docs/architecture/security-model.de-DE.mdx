@@ -61,7 +61,7 @@ Auch die Vorlagen-Bundles der CLI bleiben in einem privaten R2-Bucket. Die CLI-L
 
 - Serverfunktionen, die Eingaben annehmen, parsen sie mit einem Zod-Schema, bevor der Handler läuft.
 - Die eigenen Endpunkte von Better Auth folgen denselben Regeln wie die Formulare: `enforceInputPolicy` in `auth.hooks.ts` läuft vor jedem Endpunkt, der ein Passwort, einen Namen, eine E-Mail-Adresse oder ein Bild annimmt, und antwortet mit `400` und `VALIDATION_ERROR`, wenn der Body sein Schema nicht erfüllt.
-- `withRequest` wandelt unerwartete Fehler in `INTERNAL_ERROR` um und loggt das Original auf dem Server, sodass interne Details nie den Client erreichen.
+- `withRequest`, das jede Serverfunktion direkt oder über `authorized` oder `withRateLimit` ausführt (`src/__test__/server-function-middleware.test.ts` schlägt sonst fehl), wandelt unerwartete Fehler in `INTERNAL_ERROR` um und loggt das Original auf dem Server, sodass interne Details nie den Client erreichen.
 - `callbackPathSchema` (`auth.zod.ts`) akzeptiert einen Rückkehrpfad nur, wenn er mit einem einzelnen `/` beginnt und weder ein Steuerzeichen noch einen Backslash enthält, denn ein URL-Parser verwirft einen Tabulator oder Zeilenumbruch und würde `/`, einen Tabulator und `/evil.example` als `//evil.example` lesen, also als eine andere Site.
 - Polar-Webhooks werden mit `POLAR_WEBHOOK_SECRET` verifiziert, bevor sich irgendeine Lizenz ändert.
 - Secrets werden aus `cloudflare:workers` nur von Servercode gelesen: von Server-only-Modulen, Handlern von Serverfunktionen und Hilfsfunktionen, die nur diese importieren. `scripts/verify-build.ts` lässt den Build fehlschlagen, wenn ein Client-Asset `cloudflare:workers` importiert.

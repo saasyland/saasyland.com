@@ -6,8 +6,9 @@ import { UserRoundX } from "lucide-react"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
-import { getCurrentSessionQuery, removeUserData } from "~/src/integrations/better-auth/auth.session"
+import { removeUserData } from "~/src/integrations/better-auth/auth.session"
 
+import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import { stopImpersonatingUserMutation } from "~/src/modules/user/use-cases/stop-impersonating-user"
 import type { User } from "~/src/modules/user/user.types"
 

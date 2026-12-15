@@ -17,20 +17,20 @@ import {
   requireStaffTwoFactorSetup,
   rerouteRevalidatedSession,
 } from "~/src/integrations/better-auth/auth.routes"
-import { type getCurrentSession, getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
 import type { AuthSearch } from "~/src/integrations/better-auth/auth.zod"
 import { resolveLocale } from "~/src/integrations/use-intl/i18n.middleware"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { ACCOUNT_MUTATION_KEYS } from "~/src/modules/account/account.constants"
 import { SESSION_QUERY_KEYS, SESSION_STALE_TIME_MS } from "~/src/modules/session/session.constants"
+import { type getCurrentSession, getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { starCountQuery } from "~/src/lib/github"
 
 import { ROUTES } from "~/src/routes"
 
 const getSession = vi.hoisted(() => vi.fn<typeof getCurrentSession>())
-vi.mock(import("~/src/integrations/better-auth/auth.session"), async (importOriginal) => {
+vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (importOriginal) => {
   const original = await importOriginal()
   return {
     ...original,

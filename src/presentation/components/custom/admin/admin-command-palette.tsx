@@ -7,7 +7,6 @@ import { useTranslations } from "use-intl/react"
 import * as zod from "zod"
 
 import { type Permission, hasPermission } from "~/src/integrations/better-auth/auth.access"
-import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
@@ -15,6 +14,7 @@ import { SEARCH_TEXT_MIN_LENGTH, type SearchHit } from "~/src/modules/_core/util
 import { searchCoursesQuery } from "~/src/modules/course/use-cases/search-courses"
 import { searchLessonsQuery } from "~/src/modules/lesson/use-cases/search-lessons"
 import { searchOrdersQuery } from "~/src/modules/order/use-cases/search-orders"
+import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import { searchUsersQuery } from "~/src/modules/user/use-cases/search-users"
 
 import { useCanOpen } from "~/src/hooks/use-permissions"

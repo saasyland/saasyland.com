@@ -3,7 +3,7 @@ import { screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
+import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { Route as AdminRoute } from "~/src/routes/admin"
 import { Route as SettingsRoute } from "~/src/routes/admin.settings"

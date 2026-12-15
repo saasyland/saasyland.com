@@ -4,10 +4,9 @@ import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-q
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
-import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
-
 import { SESSION_QUERY_KEYS } from "~/src/modules/session/session.constants"
 import { getActiveSessionsQuery } from "~/src/modules/session/use-cases/get-active-sessions"
+import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import { revokeOtherSessionsMutation } from "~/src/modules/session/use-cases/revoke-other-sessions"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"

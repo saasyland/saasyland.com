@@ -2,7 +2,6 @@ import { queryOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
 import { and, eq } from "drizzle-orm"
 
-import { withRequest } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { AppError, ERROR_CODES } from "~/src/modules/_core/constants/errors"
@@ -12,6 +11,8 @@ import { course } from "~/src/modules/course/course.schema"
 import type { Course } from "~/src/modules/course/course.types"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
 import { resolveViewer } from "~/src/modules/lesson/lesson.viewer"
+
+import { withRequest } from "~/src/lib/with-request"
 
 export const getCourse = createServerFn({ method: "GET" })
   .middleware([withRequest])

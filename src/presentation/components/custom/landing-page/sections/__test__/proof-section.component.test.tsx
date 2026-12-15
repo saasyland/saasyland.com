@@ -5,9 +5,9 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { redirectIfSignedIn } from "~/src/integrations/better-auth/auth.routes"
-import type { getCurrentSession } from "~/src/integrations/better-auth/auth.session"
 
 import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
+import type { getCurrentSession } from "~/src/modules/session/use-cases/get-current-session"
 
 import { AUTH_COST_PER_USER } from "~/src/data/marketing"
 
@@ -30,7 +30,7 @@ vi.mock(import("~/src/lib/github"), async (importOriginal) => {
   return { ...actual, starCountQuery: { ...actual.starCountQuery, queryFn: fetchStarsMock, staleTime } }
 })
 
-vi.mock(import("~/src/integrations/better-auth/auth.session"), async (importOriginal) => {
+vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (importOriginal) => {
   const actual = await importOriginal()
   return { ...actual, getCurrentSessionQuery: { ...actual.getCurrentSessionQuery, queryFn: sessionRequest } }
 })

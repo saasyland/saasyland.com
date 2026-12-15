@@ -3,12 +3,12 @@ import type { JSX } from "react"
 import { createFileRoute } from "@tanstack/react-router"
 import * as zod from "zod"
 
-import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { invitationZodSchemas } from "~/src/modules/invitation/invitation.zod"
 import { invitationQuery } from "~/src/modules/invitation/use-cases/get-invitation"
+import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { onlyDeclaredSearch, searchText } from "~/src/lib/search-params"
 import { pageHead } from "~/src/lib/seo"

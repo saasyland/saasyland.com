@@ -2,10 +2,9 @@ import { screen, waitFor } from "@testing-library/react"
 import { toast } from "sonner"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
-
 import { ACCOUNT_MUTATION_KEYS } from "~/src/modules/account/account.constants"
 import type { updateUserMutation } from "~/src/modules/account/use-cases/update-user"
+import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { renderSettings, settingsSession } from "~/src/presentation/components/custom/settings/__test__/fixtures"
 import { NameCard } from "~/src/presentation/components/custom/settings/name-card"

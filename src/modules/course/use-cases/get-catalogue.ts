@@ -3,7 +3,6 @@ import { createServerFn } from "@tanstack/react-start"
 import { getRequest } from "@tanstack/react-start/server"
 import { and, asc, count, eq, isNotNull, sql } from "drizzle-orm"
 
-import { withRequest } from "~/src/integrations/better-auth/auth.middleware"
 import { getRequestSession } from "~/src/integrations/better-auth/auth.session"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
@@ -19,6 +18,8 @@ import { playableVideo } from "~/src/modules/lesson/lesson.playable"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 import { resolveViewer } from "~/src/modules/lesson/lesson.viewer"
 import { video } from "~/src/modules/video/video.schema"
+
+import { withRequest } from "~/src/lib/with-request"
 
 const readCompleted = (userId: string | undefined) => {
   if (userId === undefined) {

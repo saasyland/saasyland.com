@@ -6,13 +6,13 @@ import { controlTimers, passTime } from "~/src/platform/testing/lib/clock"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
-import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import type { SearchHit } from "~/src/modules/_core/utils/search"
 import { searchCoursesQuery } from "~/src/modules/course/use-cases/search-courses"
 import { searchLessonsQuery } from "~/src/modules/lesson/use-cases/search-lessons"
 import { searchOrdersQuery } from "~/src/modules/order/use-cases/search-orders"
+import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import { searchUsersQuery } from "~/src/modules/user/use-cases/search-users"
 
 import { adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"

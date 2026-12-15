@@ -5,7 +5,7 @@ import { Copy, Download } from "lucide-react"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
-import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
+import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { AnchorButton, Button } from "~/src/presentation/components/shadcn/button"
 

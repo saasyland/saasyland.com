@@ -10,7 +10,6 @@ import { fill } from "~/src/platform/testing/lib/fill"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
-import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
 import { POLAR_REFUND_REASON, POLAR_REFUND_STATUS } from "~/src/integrations/polar/polar.constants"
 import { formattedText, matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
@@ -22,6 +21,7 @@ import type { Order } from "~/src/modules/order/order.types"
 import { getOrderQuery } from "~/src/modules/order/use-cases/get-order"
 import { orderPolarQuery } from "~/src/modules/order/use-cases/get-order-polar"
 import type { refundOrderMutation } from "~/src/modules/order/use-cases/refund-order"
+import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { Route as OrderRoute } from "~/src/routes/admin.orders.$orderId"
 

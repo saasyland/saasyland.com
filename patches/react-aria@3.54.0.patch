@@ -77,7 +77,7 @@ index 3d6f6b98eef0f8a967413bfbedcbccae3ad2ae7a..4c1a07e3102c4e3f195d85bb3be069f5
          if ($520a025cdb0d710d$var$listeners.size === 0) window.addEventListener('languagechange', $520a025cdb0d710d$var$updateLocale);
          $520a025cdb0d710d$var$listeners.add(setDefaultLocale);
 diff --git a/dist/private/utils/keyboard.cjs b/dist/private/utils/keyboard.cjs
-index 49ea098a5b010c656516d719a9cefd91ed6a15de..5ae60befa51cdd9f30b3372508ae44e6b6b48d7b 100644
+index 49ea098a5b010c656516d719a9cefd91ed6a15de..009c2020126a9baf67d1a1a72af12de893f4c252 100644
 --- a/dist/private/utils/keyboard.cjs
 +++ b/dist/private/utils/keyboard.cjs
 @@ -183,7 +183,6 @@ function $d74c59468d7890a7$var$onFocus(e) {
@@ -88,7 +88,7 @@ index 49ea098a5b010c656516d719a9cefd91ed6a15de..5ae60befa51cdd9f30b3372508ae44e6
      // WebKit only fires a single event per resize.
      (0, $49582955cc364b1c$exports.addEvent)(window.visualViewport, 'resize', (0, $d0b4a781cf26e80b$exports.isWebKit)() ? $d74c59468d7890a7$var$onResizeEnd : $d74c59468d7890a7$var$onResizeStart);
      // oxlint-disable-next-line - looks like the lint for this is a little too aggressive
-@@ -192,10 +191,13 @@ function $d74c59468d7890a7$var$setupGlobalEvents() {
+@@ -192,10 +191,14 @@ function $d74c59468d7890a7$var$setupGlobalEvents() {
          capture: true,
          passive: true
      });
@@ -98,6 +98,7 @@ index 49ea098a5b010c656516d719a9cefd91ed6a15de..5ae60befa51cdd9f30b3372508ae44e6
 -    $d74c59468d7890a7$var$state.screenAngle = screen.angle;
 +    // Store the initial screen dimensions after the first frame, so that loading this module never forces a style and layout update.
 +    requestAnimationFrame(()=>setTimeout(()=>{
++        if (typeof window === 'undefined') return;
 +        let screen = $d74c59468d7890a7$var$getTouchScreen();
 +        $d74c59468d7890a7$var$state.screenWidth = screen.width;
 +        $d74c59468d7890a7$var$state.screenHeight = screen.height;
@@ -107,7 +108,7 @@ index 49ea098a5b010c656516d719a9cefd91ed6a15de..5ae60befa51cdd9f30b3372508ae44e6
  if (typeof document !== 'undefined') {
      if (document.readyState !== 'loading') $d74c59468d7890a7$var$setupGlobalEvents();
 diff --git a/dist/private/utils/keyboard.js b/dist/private/utils/keyboard.js
-index 5abd30e225827069a112f4b852981cc078bca0cd..feb4ec6f5f6398b790c9a5e5fe655a1eadcd3057 100644
+index 5abd30e225827069a112f4b852981cc078bca0cd..ae011688301656a765f160c46dfc010e579473e6 100644
 --- a/dist/private/utils/keyboard.js
 +++ b/dist/private/utils/keyboard.js
 @@ -182,7 +182,6 @@ function $2224c9ee07fd529d$var$onFocus(e) {
@@ -118,7 +119,7 @@ index 5abd30e225827069a112f4b852981cc078bca0cd..feb4ec6f5f6398b790c9a5e5fe655a1e
      // WebKit only fires a single event per resize.
      (0, $cc3c3666b64debad$export$f531f92e2a15358f)(window.visualViewport, 'resize', (0, $d5a2be505488529f$export$78551043582a6a98)() ? $2224c9ee07fd529d$var$onResizeEnd : $2224c9ee07fd529d$var$onResizeStart);
      // oxlint-disable-next-line - looks like the lint for this is a little too aggressive
-@@ -191,10 +190,13 @@ function $2224c9ee07fd529d$var$setupGlobalEvents() {
+@@ -191,10 +190,14 @@ function $2224c9ee07fd529d$var$setupGlobalEvents() {
          capture: true,
          passive: true
      });
@@ -128,6 +129,7 @@ index 5abd30e225827069a112f4b852981cc078bca0cd..feb4ec6f5f6398b790c9a5e5fe655a1e
 -    $2224c9ee07fd529d$var$state.screenAngle = screen.angle;
 +    // Store the initial screen dimensions after the first frame, so that loading this module never forces a style and layout update.
 +    requestAnimationFrame(()=>setTimeout(()=>{
++        if (typeof window === 'undefined') return;
 +        let screen = $2224c9ee07fd529d$var$getTouchScreen();
 +        $2224c9ee07fd529d$var$state.screenWidth = screen.width;
 +        $2224c9ee07fd529d$var$state.screenHeight = screen.height;
@@ -137,7 +139,7 @@ index 5abd30e225827069a112f4b852981cc078bca0cd..feb4ec6f5f6398b790c9a5e5fe655a1e
  if (typeof document !== 'undefined') {
      if (document.readyState !== 'loading') $2224c9ee07fd529d$var$setupGlobalEvents();
 diff --git a/dist/private/utils/keyboard.mjs b/dist/private/utils/keyboard.mjs
-index 4cc3441d6fa1dd6ec19125c2670eabf14cf895ae..2351a7a89ecc4a39ef23285ebd5e7a1cadced4d0 100644
+index 4cc3441d6fa1dd6ec19125c2670eabf14cf895ae..fb9fff557a870473a748989235cd98b0c038062c 100644
 --- a/dist/private/utils/keyboard.mjs
 +++ b/dist/private/utils/keyboard.mjs
 @@ -174,7 +174,6 @@ function $bb39c0fc1c19b34c$var$onFocus(e) {
@@ -148,7 +150,7 @@ index 4cc3441d6fa1dd6ec19125c2670eabf14cf895ae..2351a7a89ecc4a39ef23285ebd5e7a1c
      // WebKit only fires a single event per resize.
      (0, $d447af545b77c9f1$export$f531f92e2a15358f)(window.visualViewport, 'resize', (0, $2add3ce32c6007eb$export$78551043582a6a98)() ? $bb39c0fc1c19b34c$var$onResizeEnd : $bb39c0fc1c19b34c$var$onResizeStart);
      // oxlint-disable-next-line - looks like the lint for this is a little too aggressive
-@@ -183,10 +182,13 @@ function $bb39c0fc1c19b34c$var$setupGlobalEvents() {
+@@ -183,10 +182,14 @@ function $bb39c0fc1c19b34c$var$setupGlobalEvents() {
          capture: true,
          passive: true
      });
@@ -158,6 +160,7 @@ index 4cc3441d6fa1dd6ec19125c2670eabf14cf895ae..2351a7a89ecc4a39ef23285ebd5e7a1c
 -    $bb39c0fc1c19b34c$var$state.screenAngle = screen.angle;
 +    // Store the initial screen dimensions after the first frame, so that loading this module never forces a style and layout update.
 +    requestAnimationFrame(()=>setTimeout(()=>{
++        if (typeof window === 'undefined') return;
 +        let screen = $bb39c0fc1c19b34c$var$getTouchScreen();
 +        $bb39c0fc1c19b34c$var$state.screenWidth = screen.width;
 +        $bb39c0fc1c19b34c$var$state.screenHeight = screen.height;

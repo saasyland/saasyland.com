@@ -173,12 +173,20 @@ describe("audit log page", () => {
     ])
     await user.click(screen.getByRole("option", { name: table.headers.action }))
     expect(screen.getAllByRole("option").map((option) => option.textContent)).toStrictEqual([
+      actions.create,
+      actions.update,
+      actions["set-password"],
       actions.ban,
       actions.unban,
       actions["set-role"],
+      actions["revoke-session"],
+      actions["revoke-sessions"],
       actions.impersonate,
       actions["stop-impersonating"],
       actions.delete,
+      actions.invite,
+      actions["revoke-invitation"],
+      actions["update-business-profile"],
       actions.refund,
       actions["send-newsletter"],
       actions["replace-licence-key"],

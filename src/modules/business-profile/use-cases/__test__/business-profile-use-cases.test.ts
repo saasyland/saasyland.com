@@ -1,5 +1,6 @@
 import { env } from "cloudflare:workers"
 
+import { and, eq } from "drizzle-orm"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { executeMutation, executeQuery } from "~/src/platform/testing/lib/query"
@@ -10,7 +11,13 @@ import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { BUSINESS_ADDRESS_MAX_LENGTH, BUSINESS_NAME_MAX_LENGTH } from "~/src/modules/business-profile/business-profile.constants"
+import { AUDIT_LOG_ACTION } from "~/src/modules/audit-log/audit-log.constants"
+import { auditLog } from "~/src/modules/audit-log/audit-log.schema"
+import {
+  BUSINESS_ADDRESS_MAX_LENGTH,
+  BUSINESS_NAME_MAX_LENGTH,
+  BUSINESS_PROFILE_ID,
+} from "~/src/modules/business-profile/business-profile.constants"
 import {
   BUSINESS_LOGO_MAX_BYTES,
   BUSINESS_LOGO_STORED_TYPES,
@@ -29,8 +36,19 @@ const LOGO_KEY = /^logos\/[\da-f-]{36}\.webp$/u
 
 const PROFILE = { address: "1 Example Street\n00-001 Warsaw", name: "Example Ltd", supportEmail: "support@example.test" }
 
+const ADMIN_ID = "business-admin"
+
 const signInAs = (role: string): void => {
-  vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role, userId: "business-admin" }))
+  vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role, userId: ADMIN_ID }))
+}
+
+const profileChanges = async (): Promise<string[]> => {
+  const rows = await db
+    .select({ actorId: auditLog.actorId })
+    .from(auditLog)
+    .where(and(eq(auditLog.action, AUDIT_LOG_ACTION.UPDATE_BUSINESS_PROFILE), eq(auditLog.targetId, BUSINESS_PROFILE_ID)))
+    .orderBy(auditLog.id)
+  return rows.map(({ actorId }) => actorId)
 }
 
 const image = (type: string = BUSINESS_LOGO_STORED_TYPES.webp, body: BlobPart = "logo"): File => new File([body], "blob", { type })
@@ -210,6 +228,22 @@ describe("uploadBusinessLogo", () => {
     signInAs(ROLE_CODES.CUSTOMER)
 
     await expect(upload()).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+  })
+})
+
+describe("business profile changes in the audit log", () => {
+  it("records every change to the profile and its logo under the admin who made it, and nothing when nothing changes", async () => {
+    signInAs(ROLE_CODES.ADMIN)
+    const before = await profileChanges()
+
+    await executeMutation(removeBusinessLogoMutation, undefined)
+    await upload()
+    await executeMutation(updateBusinessProfileMutation, PROFILE)
+    await expect(executeMutation(updateBusinessProfileMutation, { ...PROFILE, name: "  " })).rejects.toThrow(ERROR_CODES.VALIDATION)
+    await executeMutation(removeBusinessLogoMutation, undefined)
+
+    const recorded = await profileChanges()
+    expect(recorded.slice(before.length)).toStrictEqual([ADMIN_ID, ADMIN_ID, ADMIN_ID])
   })
 })
 

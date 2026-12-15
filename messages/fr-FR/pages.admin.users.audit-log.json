@@ -1,8 +1,8 @@
 {
   "title": "Journal d’audit",
-  "description": "Qui a bloqué, débloqué ou supprimé un compte, changé son rôle ou emprunté son identité, remboursé une commande, envoyé un numéro de la newsletter, attribué ou révoqué une licence, remplacé sa clé ou renvoyé sa confirmation, et quand. Un compte supprimé apparaît sous son identifiant.",
+  "description": "Les modifications que le personnel a apportées aux comptes et à leurs sessions, aux invitations, au profil de l’entreprise, aux commandes, à la newsletter et aux licences, avec l’auteur et la date de chacune. Un compte supprimé apparaît sous son identifiant.",
   "empty": "Rien n’a encore été enregistré",
-  "emptyDescription": "Les blocages, changements de rôle, emprunts d’identité, suppressions de compte, remboursements, envois de la newsletter et changements de licence apparaissent ici dès qu’ils ont lieu.",
+  "emptyDescription": "Les modifications de compte, fins de session, emprunts d’identité, invitations, modifications du profil de l’entreprise, remboursements, envois de la newsletter et changements de licence apparaissent ici dès qu’ils ont lieu.",
   "search": "Rechercher par compte, ID ou motif",
   "table": {
     "headers": {
@@ -18,16 +18,26 @@
     "none": "Aucun",
     "targets": {
       "order": "Commande",
-      "newsletter-issue": "Numéro de la newsletter"
+      "newsletter-issue": "Numéro de la newsletter",
+      "invitation": "Invitation",
+      "business-profile": "Profil de l’entreprise"
     }
   },
   "actions": {
+    "create": "Compte créé",
+    "update": "Compte modifié",
+    "set-password": "Mot de passe défini",
     "ban": "Bloqué",
     "unban": "Débloqué",
     "set-role": "Rôle changé",
+    "revoke-session": "Session terminée",
+    "revoke-sessions": "Toutes les sessions terminées",
     "impersonate": "Emprunt d’identité commencé",
     "stop-impersonating": "Emprunt d’identité terminé",
     "delete": "Compte supprimé",
+    "invite": "Invitation envoyée",
+    "revoke-invitation": "Invitation révoquée",
+    "update-business-profile": "Profil de l’entreprise modifié",
     "refund": "Commande remboursée",
     "send-newsletter": "Newsletter envoyée",
     "replace-licence-key": "Clé de licence remplacée",

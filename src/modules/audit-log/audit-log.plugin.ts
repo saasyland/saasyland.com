@@ -1,6 +1,6 @@
 import "@tanstack/react-start/server-only"
 
-import type { BetterAuthPlugin, HookEndpointContext } from "better-auth"
+import type { BetterAuthPlugin, GenericEndpointContext, HookEndpointContext } from "better-auth"
 import { createAuthMiddleware, isAPIError } from "better-auth/api"
 import * as zod from "zod"
 
@@ -28,6 +28,10 @@ const updateSchema = targetSchema.extend({ data: zod.record(zod.string(), zod.un
 const updatedBanSchema = zod.object({ data: zod.object({ banReason: zod.string().optional() }) })
 const userSchema = zod.object({ banExpires: zod.date().nullable(), role: zod.string() })
 const userResultSchema = zod.object({ user: userSchema })
+const createdUserSchema = zod.object({ user: zod.object({ id: zod.string() }) })
+const endedSessionSchema = zod.object({ expiresAt: zod.date(), impersonatedBy: zod.string().nullish(), userId: zod.string() })
+
+const PROFILE_FIELDS = ["email", "image", "name"]
 
 const SELF_DELETION_PATHS = new Set<string | undefined>([ROUTES.API.AUTH.DELETE_USER, ROUTES.API.AUTH.DELETE_USER_CALLBACK])
 
@@ -48,15 +52,29 @@ const setsBanned =
 
 const setsRole = (context: HookEndpointContext): boolean => Object.hasOwn(updatedFields(context), "role")
 
+const updatesProfile = (context: HookEndpointContext): boolean =>
+  PROFILE_FIELDS.some((field) => Object.hasOwn(updatedFields(context), field))
+
 const banDetails = (banReason: string | undefined, { banExpires }: zod.output<typeof userSchema>): AuditDetails => ({
   banExpiresAt: banExpires,
   banReason,
 })
 
+const noDetails = (): AuditDetails => ({})
+
+const bodyTarget = ({ body }: AuditedCall): string => targetSchema.parse(body).userId
+
+const createdTarget = ({ context }: AuditedCall): string => createdUserSchema.parse(context.returned).user.id
+
+interface AuditEntry {
+  readonly details?: (call: AuditedCall) => AuditDetails
+  readonly target?: (call: AuditedCall) => string
+}
+
 const adminAction = (
   action: AuditLogAction,
   matches: (context: HookEndpointContext) => boolean,
-  details: (call: AuditedCall) => AuditDetails = () => ({}),
+  { details = noDetails, target = bodyTarget }: AuditEntry = {},
 ) => ({
   handler: createAuthMiddleware(async (ctx) => {
     await recordAuditEvent({
@@ -64,7 +82,7 @@ const adminAction = (
       action,
       actorId: signedInSchema.parse(ctx.context.session).user.id,
       country: requestCountry(ctx.headers),
-      targetId: targetSchema.parse(ctx.body).userId,
+      targetId: target(ctx),
     })
   }),
   matcher: (context: HookEndpointContext): boolean => succeeded(context) && matches(context),
@@ -96,22 +114,43 @@ const selfDeletion = {
   matcher: ({ context, path }: HookEndpointContext): boolean => SELF_DELETION_PATHS.has(path) && context.session !== null,
 }
 
+const sessionEnded = async (ended: unknown, context: GenericEndpointContext | null): Promise<void> => {
+  if (!context) {
+    return
+  }
+
+  const { expiresAt, impersonatedBy, userId } = endedSessionSchema.parse(ended)
+  const country = requestCountry(context.headers)
+
+  if (context.path === ROUTES.API.AUTH.ADMIN_REVOKE_USER_SESSION) {
+    const actorId = signedInSchema.parse(context.context.session).user.id
+    await recordAuditEvent({ action: AUDIT_LOG_ACTION.REVOKE_SESSION, actorId, country, targetId: userId })
+  }
+  if (typeof impersonatedBy === "string" && context.path !== ROUTES.API.AUTH.ADMIN_STOP_IMPERSONATING && expiresAt > new Date()) {
+    await recordAuditEvent({ action: AUDIT_LOG_ACTION.STOP_IMPERSONATING, actorId: impersonatedBy, country, targetId: userId })
+  }
+}
+
 export const auditLogPlugin = () =>
   ({
     hooks: {
       after: [
-        adminAction(AUDIT_LOG_ACTION.BAN, calls(ROUTES.API.AUTH.ADMIN_BAN_USER), ({ body, context }) =>
-          banDetails(banSchema.parse(body).banReason, userResultSchema.parse(context.returned).user),
-        ),
-        adminAction(AUDIT_LOG_ACTION.BAN, setsBanned(true), ({ body, context }) =>
-          banDetails(updatedBanSchema.parse(body).data.banReason, userSchema.parse(context.returned)),
-        ),
+        adminAction(AUDIT_LOG_ACTION.CREATE, calls(ROUTES.API.AUTH.ADMIN_CREATE_USER), { target: createdTarget }),
+        adminAction(AUDIT_LOG_ACTION.UPDATE, updatesProfile),
+        adminAction(AUDIT_LOG_ACTION.SET_PASSWORD, calls(ROUTES.API.AUTH.ADMIN_SET_USER_PASSWORD)),
+        adminAction(AUDIT_LOG_ACTION.REVOKE_SESSIONS, calls(ROUTES.API.AUTH.ADMIN_REVOKE_USER_SESSIONS)),
+        adminAction(AUDIT_LOG_ACTION.BAN, calls(ROUTES.API.AUTH.ADMIN_BAN_USER), {
+          details: ({ body, context }) => banDetails(banSchema.parse(body).banReason, userResultSchema.parse(context.returned).user),
+        }),
+        adminAction(AUDIT_LOG_ACTION.BAN, setsBanned(true), {
+          details: ({ body, context }) => banDetails(updatedBanSchema.parse(body).data.banReason, userSchema.parse(context.returned)),
+        }),
         adminAction(AUDIT_LOG_ACTION.UNBAN, calls(ROUTES.API.AUTH.ADMIN_UNBAN_USER)),
         adminAction(AUDIT_LOG_ACTION.UNBAN, setsBanned(false)),
-        adminAction(AUDIT_LOG_ACTION.SET_ROLE, calls(ROUTES.API.AUTH.ADMIN_SET_ROLE), ({ context }) => ({
-          role: userResultSchema.parse(context.returned).user.role,
-        })),
-        adminAction(AUDIT_LOG_ACTION.SET_ROLE, setsRole, ({ context }) => ({ role: userSchema.parse(context.returned).role })),
+        adminAction(AUDIT_LOG_ACTION.SET_ROLE, calls(ROUTES.API.AUTH.ADMIN_SET_ROLE), {
+          details: ({ context }) => ({ role: userResultSchema.parse(context.returned).user.role }),
+        }),
+        adminAction(AUDIT_LOG_ACTION.SET_ROLE, setsRole, { details: ({ context }) => ({ role: userSchema.parse(context.returned).role }) }),
         adminAction(AUDIT_LOG_ACTION.IMPERSONATE, calls(ROUTES.API.AUTH.ADMIN_IMPERSONATE_USER)),
         stopImpersonating,
         adminAction(AUDIT_LOG_ACTION.DELETE, calls(ROUTES.API.AUTH.ADMIN_REMOVE_USER)),
@@ -119,4 +158,5 @@ export const auditLogPlugin = () =>
       ],
     },
     id: PLUGIN_ID,
+    init: () => ({ options: { databaseHooks: { session: { delete: { after: sessionEnded } } } } }),
   }) satisfies BetterAuthPlugin

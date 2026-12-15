@@ -1,8 +1,8 @@
 {
   "title": "Registro de auditoría",
-  "description": "Quién bloqueó, desbloqueó, suplantó o eliminó una cuenta, cambió su rol, reembolsó un pedido, envió un número del boletín, asignó o revocó una licencia, sustituyó su clave o reenvió su confirmación, y cuándo. Una cuenta eliminada aparece con su ID.",
+  "description": "Los cambios que el personal hizo en cuentas y sus sesiones, invitaciones, el perfil de la empresa, pedidos, el boletín y licencias, con quién hizo cada uno y cuándo. Una cuenta eliminada aparece con su ID.",
   "empty": "Aún no hay nada registrado",
-  "emptyDescription": "Los bloqueos, cambios de rol, suplantaciones, eliminaciones de cuentas, reembolsos, envíos del boletín y cambios de licencias aparecen aquí en cuanto ocurren.",
+  "emptyDescription": "Los cambios de cuentas, sesiones cerradas, suplantaciones, invitaciones, cambios del perfil de la empresa, reembolsos, envíos del boletín y cambios de licencias aparecen aquí en cuanto ocurren.",
   "search": "Buscar por cuenta, ID o motivo del bloqueo",
   "table": {
     "headers": {
@@ -18,16 +18,26 @@
     "none": "Ninguno",
     "targets": {
       "order": "Pedido",
-      "newsletter-issue": "Número del boletín"
+      "newsletter-issue": "Número del boletín",
+      "invitation": "Invitación",
+      "business-profile": "Perfil de la empresa"
     }
   },
   "actions": {
+    "create": "Cuenta creada",
+    "update": "Cuenta editada",
+    "set-password": "Contraseña establecida",
     "ban": "Bloqueada",
     "unban": "Desbloqueada",
     "set-role": "Rol cambiado",
+    "revoke-session": "Sesión cerrada",
+    "revoke-sessions": "Todas las sesiones cerradas",
     "impersonate": "Suplantación iniciada",
     "stop-impersonating": "Suplantación terminada",
     "delete": "Cuenta eliminada",
+    "invite": "Invitación enviada",
+    "revoke-invitation": "Invitación revocada",
+    "update-business-profile": "Perfil de la empresa cambiado",
     "refund": "Pedido reembolsado",
     "send-newsletter": "Boletín enviado",
     "replace-licence-key": "Clave de licencia sustituida",

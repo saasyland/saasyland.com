@@ -21,6 +21,8 @@ import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { AUDIT_LOG_ACTION } from "~/src/modules/audit-log/audit-log.constants"
+import { auditLog } from "~/src/modules/audit-log/audit-log.schema"
 import { INVITATION_EMAIL_PURPOSE, INVITATION_STATUS, INVITATION_TOKEN_LENGTH } from "~/src/modules/invitation/invitation.constants"
 import { invitation } from "~/src/modules/invitation/invitation.schema"
 import { acceptInvitationMutation } from "~/src/modules/invitation/use-cases/accept-invitation"
@@ -54,6 +56,13 @@ const invite = (email: string, role: (typeof ROLE_CODES)[keyof typeof ROLE_CODES
   executeMutation(createInvitationMutation, { email, locale: "pl-PL", role })
 
 const inviteToken = (email: string): string => emailToken(email, ROUTES.AUTH.INVITE)
+
+const auditEntriesAbout = (targetId: string) =>
+  db
+    .select({ action: auditLog.action, actorId: auditLog.actorId, role: auditLog.role })
+    .from(auditLog)
+    .where(eq(auditLog.targetId, targetId))
+    .orderBy(auditLog.id)
 
 const linkOf = async (token: string) => {
   const { invitation: link } = await executeQuery(invitationQuery({ token }))
@@ -94,6 +103,9 @@ describe("inviting a user", () => {
       status: INVITATION_STATUS.PENDING,
     })
     await expect(linkOf(inviteToken(email))).resolves.toStrictEqual({ email, role: ROLE_CODES.ADMIN, status: INVITATION_STATUS.PENDING })
+    await expect(auditEntriesAbout(await openId(email))).resolves.toStrictEqual([
+      { action: AUDIT_LOG_ACTION.INVITE, actorId: admin.userId, role: ROLE_CODES.ADMIN },
+    ])
   })
 
   it("refuses an address that already has an account or an open invitation", async () => {
@@ -158,13 +170,17 @@ describe("resending and revoking", () => {
     await expect(linkOf(last)).resolves.toMatchObject({ status: INVITATION_STATUS.PENDING })
   })
 
-  it("stops the link of a revoked invitation and takes it off the list", async () => {
-    await signedInAdmin()
+  it("stops the link of a revoked invitation, takes it off the list and records who revoked it", async () => {
+    const admin = await signedInAdmin()
     const email = inviteeEmail()
     await invite(email)
     const id = await openId(email)
 
     await expect(executeMutation(revokeInvitationMutation, { id })).resolves.toStrictEqual({ email })
+    await expect(auditEntriesAbout(id)).resolves.toStrictEqual([
+      { action: AUDIT_LOG_ACTION.INVITE, actorId: admin.userId, role: ROLE_CODES.CUSTOMER },
+      { action: AUDIT_LOG_ACTION.REVOKE_INVITATION, actorId: admin.userId, role: null },
+    ])
 
     await expect(linkOf(inviteToken(email))).resolves.toMatchObject({ status: INVITATION_STATUS.REVOKED })
     await expect(openInvitation(email)).resolves.toBeUndefined()

@@ -1,8 +1,8 @@
 {
   "title": "Registro di controllo",
-  "description": "Chi ha bloccato, sbloccato o eliminato un account, ne ha cambiato il ruolo o vi ha effettuato l’accesso come utente, chi ha rimborsato un ordine, inviato un numero della newsletter, assegnato o revocato una licenza, sostituito la sua chiave o inviato di nuovo la sua conferma, e quando. Un account eliminato compare con il suo ID.",
+  "description": "Le modifiche che il personale ha apportato ad account e relative sessioni, inviti, profilo aziendale, ordini, newsletter e licenze, con chi ha fatto ciascuna e quando. Un account eliminato compare con il suo ID.",
   "empty": "Ancora nessuna registrazione",
-  "emptyDescription": "Blocchi, cambi di ruolo, accessi come utente, eliminazioni di account, rimborsi, invii della newsletter e modifiche alle licenze compaiono qui non appena avvengono.",
+  "emptyDescription": "Modifiche agli account, sessioni chiuse, accessi come utente, inviti, modifiche al profilo aziendale, rimborsi, invii della newsletter e modifiche alle licenze compaiono qui non appena avvengono.",
   "search": "Cerca per account, ID o motivo del blocco",
   "table": {
     "headers": {
@@ -18,16 +18,26 @@
     "none": "Nessuno",
     "targets": {
       "order": "Ordine",
-      "newsletter-issue": "Numero della newsletter"
+      "newsletter-issue": "Numero della newsletter",
+      "invitation": "Invito",
+      "business-profile": "Profilo aziendale"
     }
   },
   "actions": {
+    "create": "Account creato",
+    "update": "Account modificato",
+    "set-password": "Password impostata",
     "ban": "Bloccato",
     "unban": "Sbloccato",
     "set-role": "Ruolo cambiato",
+    "revoke-session": "Sessione chiusa",
+    "revoke-sessions": "Tutte le sessioni chiuse",
     "impersonate": "Accesso come utente iniziato",
     "stop-impersonating": "Accesso come utente terminato",
     "delete": "Account eliminato",
+    "invite": "Invito inviato",
+    "revoke-invitation": "Invito revocato",
+    "update-business-profile": "Profilo aziendale modificato",
     "refund": "Ordine rimborsato",
     "send-newsletter": "Newsletter inviata",
     "replace-licence-key": "Chiave di licenza sostituita",

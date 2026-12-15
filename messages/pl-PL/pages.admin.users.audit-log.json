@@ -1,8 +1,8 @@
 {
   "title": "Dziennik audytu",
-  "description": "Kto zablokował, odblokował lub usunął konto, zmienił jego rolę, zalogował się jako ten użytkownik, zwrócił pieniądze za zamówienie, wysłał wydanie newslettera, przypisał lub unieważnił licencję, zastąpił jej klucz albo ponownie wysłał potwierdzenie zakupu – i kiedy. Usunięte konto widać po jego identyfikatorze.",
+  "description": "Zmiany, które pracownicy wprowadzili w kontach i ich sesjach, zaproszeniach, profilu firmy, zamówieniach, newsletterze i licencjach, z informacją, kto i kiedy wprowadził każdą z nich. Usunięte konto widać po jego identyfikatorze.",
   "empty": "Nic jeszcze nie zapisano",
-  "emptyDescription": "Blokady, zmiany ról, logowania jako użytkownik, usunięcia kont, zwroty pieniędzy, wysyłki newslettera i zmiany licencji pojawią się tutaj, gdy tylko nastąpią.",
+  "emptyDescription": "Zmiany kont, zakończone sesje, logowania jako użytkownik, zaproszenia, zmiany profilu firmy, zwroty pieniędzy, wysyłki newslettera i zmiany licencji pojawią się tutaj, gdy tylko nastąpią.",
   "search": "Szukaj konta, ID lub powodu blokady",
   "table": {
     "headers": {
@@ -18,16 +18,26 @@
     "none": "Brak",
     "targets": {
       "order": "Zamówienie",
-      "newsletter-issue": "Wydanie newslettera"
+      "newsletter-issue": "Wydanie newslettera",
+      "invitation": "Zaproszenie",
+      "business-profile": "Profil firmy"
     }
   },
   "actions": {
+    "create": "Utworzono konto",
+    "update": "Edytowano konto",
+    "set-password": "Ustawiono hasło",
     "ban": "Zablokowano",
     "unban": "Odblokowano",
     "set-role": "Zmieniono rolę",
+    "revoke-session": "Zakończono sesję",
+    "revoke-sessions": "Zakończono wszystkie sesje",
     "impersonate": "Rozpoczęto logowanie jako użytkownik",
     "stop-impersonating": "Zakończono logowanie jako użytkownik",
     "delete": "Usunięto konto",
+    "invite": "Wysłano zaproszenie",
+    "revoke-invitation": "Unieważniono zaproszenie",
+    "update-business-profile": "Zmieniono profil firmy",
     "refund": "Zwrócono pieniądze",
     "send-newsletter": "Wysłano newsletter",
     "replace-licence-key": "Zastąpiono klucz licencyjny",

@@ -15,16 +15,24 @@ describe("audit log schema", () => {
     expect(AUDIT_LOG_ACTION).toStrictEqual({
       ASSIGN_LICENSE: "assign-licence",
       BAN: "ban",
+      CREATE: "create",
       DELETE: "delete",
       IMPERSONATE: "impersonate",
+      INVITE: "invite",
       REFUND: "refund",
       REPLACE_LICENSE_KEY: "replace-licence-key",
       RESEND_PURCHASE_CONFIRMATION: "resend-purchase-confirmation",
+      REVOKE_INVITATION: "revoke-invitation",
       REVOKE_LICENSE: "revoke-licence",
+      REVOKE_SESSION: "revoke-session",
+      REVOKE_SESSIONS: "revoke-sessions",
       SEND_NEWSLETTER: "send-newsletter",
+      SET_PASSWORD: "set-password",
       SET_ROLE: "set-role",
       STOP_IMPERSONATING: "stop-impersonating",
       UNBAN: "unban",
+      UPDATE: "update",
+      UPDATE_BUSINESS_PROFILE: "update-business-profile",
     })
   })
 

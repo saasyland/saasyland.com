@@ -6,6 +6,8 @@ import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { AppError, ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { AUDIT_LOG_ACTION } from "~/src/modules/audit-log/audit-log.constants"
+import { recordRequestAuditEvent } from "~/src/modules/audit-log/use-cases/record-audit-event"
 import { INVITATION_MUTATION_KEYS } from "~/src/modules/invitation/invitation.constants"
 import { invitation } from "~/src/modules/invitation/invitation.schema"
 import type { Invitation } from "~/src/modules/invitation/invitation.types"
@@ -23,6 +25,7 @@ export const revokeInvitation = createServerFn({ method: "POST" })
     if (revoked === undefined) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
+    await recordRequestAuditEvent({ action: AUDIT_LOG_ACTION.REVOKE_INVITATION, actorId: context.auth.user.id, targetId: data.id })
 
     return revoked
   })

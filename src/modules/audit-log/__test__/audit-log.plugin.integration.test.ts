@@ -1,11 +1,20 @@
 import { ADMIN_ERROR_CODES } from "better-auth/client/plugins"
 import { asc, eq } from "drizzle-orm"
 import { describe, expect, it } from "vite-plus/test"
+import * as zod from "zod"
 
 import { TEST_APP_URL } from "~/src/platform/testing/lib/test-request"
 import { flushWaitUntil } from "~/src/platform/testing/mocks/cloudflare"
 
-import { browserHeaders, emailToken, promoteToAdmin, signUpAndVerify } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
+import {
+  AUTH_TEST_PASSWORD,
+  browserHeaders,
+  createTestAccount,
+  emailToken,
+  promoteToAdmin,
+  signIn,
+  signUpAndVerify,
+} from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
@@ -13,12 +22,15 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { COUNTRY_HEADER } from "~/src/modules/_core/constants/api"
 import { AUDIT_LOG_ACTION } from "~/src/modules/audit-log/audit-log.constants"
 import { auditLog } from "~/src/modules/audit-log/audit-log.schema"
+import { session } from "~/src/modules/session/session.schema"
+import { user } from "~/src/modules/user/user.schema"
 
 import { ROUTES } from "~/src/routes"
 
 const BAN_SECONDS = 3600
 const MS_PER_SECOND = 1000
 const COUNTRY = "PL"
+const NEW_PASSWORD = "AdminChosenSecret1!"
 
 const signedInAdmin = async () => {
   const admin = await signUpAndVerify()
@@ -41,6 +53,17 @@ const entriesAbout = (targetId: string) =>
     .from(auditLog)
     .where(eq(auditLog.targetId, targetId))
     .orderBy(asc(auditLog.id))
+
+const sessionsOf = (userId: string) =>
+  db.select({ impersonatedBy: session.impersonatedBy, token: session.token }).from(session).where(eq(session.userId, userId))
+
+const impersonationSchema = zod.object({ impersonatedBy: zod.string(), token: zod.string() })
+const signedInSchema = zod.object({ session: zod.object({ token: zod.string() }) })
+
+const impersonationOf = async (userId: string) => {
+  const sessions = await sessionsOf(userId)
+  return impersonationSchema.parse(sessions.find(({ impersonatedBy }) => impersonatedBy !== null))
+}
 
 const freshCookies = (headers: Headers): string =>
   headers
@@ -76,7 +99,7 @@ describe("the audit log plugin", () => {
     await expect(entriesAbout(admin.userId)).resolves.toStrictEqual([])
   })
 
-  it("records a role change made through set-role or update-user, and bans and unbans made through update-user", async () => {
+  it("records a role change made through set-role or update-user, and edits, bans and unbans made through update-user", async () => {
     const admin = await signedInAdmin()
     const target = await signUpAndVerify()
 
@@ -92,6 +115,7 @@ describe("the audit log plugin", () => {
     await expect(entriesAbout(target.userId)).resolves.toMatchObject([
       { action: AUDIT_LOG_ACTION.SET_ROLE, actorId: admin.userId, role: ROLE_CODES.ADMIN },
       { action: AUDIT_LOG_ACTION.SET_ROLE, actorId: admin.userId, role: ROLE_CODES.CUSTOMER },
+      { action: AUDIT_LOG_ACTION.UPDATE, actorId: admin.userId, role: null },
       { action: AUDIT_LOG_ACTION.BAN, banReason: "Chargebacks" },
       { action: AUDIT_LOG_ACTION.UNBAN },
     ])
@@ -109,7 +133,74 @@ describe("the audit log plugin", () => {
       { action: AUDIT_LOG_ACTION.STOP_IMPERSONATING, actorId: admin.userId, country: null },
     ])
   })
+})
 
+describe("the audit log plugin, for staff changes to an account and its sessions", () => {
+  it("records an account an admin creates, its new password and the sessions an admin ends", async () => {
+    const admin = await signedInAdmin()
+    const { email, name } = createTestAccount()
+
+    const { user: created } = await auth.api.createUser({ body: { email, name, password: AUTH_TEST_PASSWORD }, headers: admin.headers })
+    await db.update(user).set({ emailVerified: true }).where(eq(user.id, created.id))
+    await auth.api.setUserPassword({ body: { newPassword: NEW_PASSWORD, userId: created.id }, headers: admin.headers })
+    const signedIn = await signIn({ email, password: NEW_PASSWORD })
+    const { session: revoked } = signedInSchema.parse(await auth.api.getSession({ headers: signedIn }))
+    await auth.api.revokeUserSession({ body: { sessionToken: revoked.token }, headers: admin.headers })
+    await signIn({ email, password: NEW_PASSWORD })
+    await auth.api.revokeUserSessions({ body: { userId: created.id }, headers: admin.headers })
+
+    await expect(auth.api.getSession({ headers: signedIn })).resolves.toBeNull()
+    await expect(entriesAbout(created.id)).resolves.toMatchObject([
+      { action: AUDIT_LOG_ACTION.CREATE, actorId: admin.userId, country: COUNTRY },
+      { action: AUDIT_LOG_ACTION.SET_PASSWORD, actorId: admin.userId, country: COUNTRY },
+      { action: AUDIT_LOG_ACTION.REVOKE_SESSION, actorId: admin.userId, country: COUNTRY },
+      { action: AUDIT_LOG_ACTION.REVOKE_SESSIONS, actorId: admin.userId, country: COUNTRY },
+    ])
+  })
+
+  it("records the end of an impersonation whose session is revoked or signed out, under the admin who impersonated", async () => {
+    const admin = await signedInAdmin()
+    const target = await signUpAndVerify()
+
+    await auth.api.impersonateUser({ body: { userId: target.userId }, headers: admin.headers })
+    const impersonation = await impersonationOf(target.userId)
+    await auth.api.revokeUserSession({ body: { sessionToken: impersonation.token }, headers: admin.headers })
+    const signedOut = await auth.api.impersonateUser({ body: { userId: target.userId }, headers: admin.headers, returnHeaders: true })
+    await auth.api.signOut({ headers: browserHeaders({ cookie: freshCookies(signedOut.headers) }) })
+
+    await expect(entriesAbout(target.userId)).resolves.toMatchObject([
+      { action: AUDIT_LOG_ACTION.IMPERSONATE, actorId: admin.userId },
+      { action: AUDIT_LOG_ACTION.REVOKE_SESSION, actorId: admin.userId },
+      { action: AUDIT_LOG_ACTION.STOP_IMPERSONATING, actorId: admin.userId, country: COUNTRY },
+      { action: AUDIT_LOG_ACTION.IMPERSONATE, actorId: admin.userId },
+      { action: AUDIT_LOG_ACTION.STOP_IMPERSONATING, actorId: admin.userId, country: null },
+    ])
+  })
+
+  it("records no end for an impersonation that had already expired, nor for a session deleted outside a request", async () => {
+    const admin = await signedInAdmin()
+    const target = await signUpAndVerify()
+    await auth.api.impersonateUser({ body: { userId: target.userId }, headers: admin.headers })
+    await db
+      .update(session)
+      .set({ expiresAt: new Date(Date.now() - MS_PER_SECOND) })
+      .where(eq(session.userId, target.userId))
+
+    await auth.api.revokeUserSessions({ body: { userId: target.userId }, headers: admin.headers })
+    await auth.api.impersonateUser({ body: { userId: target.userId }, headers: admin.headers })
+    const { internalAdapter } = await auth.$context
+    const impersonation = await impersonationOf(target.userId)
+    await internalAdapter.deleteSession(impersonation.token)
+
+    await expect(entriesAbout(target.userId)).resolves.toMatchObject([
+      { action: AUDIT_LOG_ACTION.IMPERSONATE },
+      { action: AUDIT_LOG_ACTION.REVOKE_SESSIONS },
+      { action: AUDIT_LOG_ACTION.IMPERSONATE },
+    ])
+  })
+})
+
+describe("the audit log plugin, for deleted accounts", () => {
   it("records an account an admin removes", async () => {
     const admin = await signedInAdmin()
     const target = await signUpAndVerify()

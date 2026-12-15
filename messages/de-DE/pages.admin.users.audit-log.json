@@ -1,8 +1,8 @@
 {
   "title": "Audit-Log",
-  "description": "Wer ein Konto gesperrt, freigeschaltet oder gelöscht, seine Rolle geändert oder sich als dieser Benutzer angemeldet hat, wer eine Bestellung erstattet, eine Newsletter-Ausgabe versendet eine Lizenz zugeordnet, widerrufen, ihren Schlüssel ersetzt oder ihre Bestätigung erneut gesendet hat, und wann. Ein gelöschtes Konto erscheint mit seiner ID.",
+  "description": "Änderungen, die Mitarbeitende an Konten und ihren Sitzungen, Einladungen, dem Unternehmensprofil, Bestellungen, dem Newsletter und Lizenzen vorgenommen haben, jeweils mit Urheber und Zeitpunkt. Ein gelöschtes Konto erscheint mit seiner ID.",
   "empty": "Noch nichts aufgezeichnet",
-  "emptyDescription": "Sperren, Rollenänderungen, Identitätswechsel, Kontolöschungen, Erstattungen, Newsletter-Versände und Lizenzänderungen erscheinen hier, sobald sie passieren.",
+  "emptyDescription": "Kontoänderungen, beendete Sitzungen, Identitätswechsel, Einladungen, Änderungen am Unternehmensprofil, Erstattungen, Newsletter-Versände und Lizenzänderungen erscheinen hier, sobald sie passieren.",
   "search": "Konto, ID oder Sperrgrund suchen",
   "table": {
     "headers": {
@@ -18,16 +18,26 @@
     "none": "Keine",
     "targets": {
       "order": "Bestellung",
-      "newsletter-issue": "Newsletter-Ausgabe"
+      "newsletter-issue": "Newsletter-Ausgabe",
+      "invitation": "Einladung",
+      "business-profile": "Unternehmensprofil"
     }
   },
   "actions": {
+    "create": "Konto angelegt",
+    "update": "Konto bearbeitet",
+    "set-password": "Passwort gesetzt",
     "ban": "Gesperrt",
     "unban": "Freigeschaltet",
     "set-role": "Rolle geändert",
+    "revoke-session": "Sitzung beendet",
+    "revoke-sessions": "Alle Sitzungen beendet",
     "impersonate": "Identitätswechsel begonnen",
     "stop-impersonating": "Identitätswechsel beendet",
     "delete": "Konto gelöscht",
+    "invite": "Einladung gesendet",
+    "revoke-invitation": "Einladung widerrufen",
+    "update-business-profile": "Unternehmensprofil geändert",
     "refund": "Bestellung erstattet",
     "send-newsletter": "Newsletter versendet",
     "replace-licence-key": "Lizenzschlüssel ersetzt",

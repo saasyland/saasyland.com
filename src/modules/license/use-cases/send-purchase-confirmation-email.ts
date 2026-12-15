@@ -12,8 +12,7 @@ import { loadNamespace } from "~/src/integrations/use-intl/i18n.messages"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
 import { fromMinorUnits } from "~/src/modules/_core/constants/currency"
-import { holdsCourseAccess } from "~/src/modules/lesson/lesson.access"
-import { LICENSE_EMAIL_PURPOSE, type LicenseTier } from "~/src/modules/license/license.constants"
+import { COURSE_LICENSE_TIERS, LICENSE_EMAIL_PURPOSE, type LicenseTier } from "~/src/modules/license/license.constants"
 import { refundDeadline } from "~/src/modules/license/license.refunds"
 import { localizedTierName, orderCurrencySchema } from "~/src/modules/license/license.utils"
 import { orderLocale } from "~/src/modules/order/order.utils"
@@ -59,8 +58,8 @@ const confirmationLinks = (locale: SupportedLocale): PurchaseConfirmationLinks =
   withdrawal: absoluteUrl(locale, ROUTES.WITHDRAWAL),
 })
 
-const nextSteps = async (locale: SupportedLocale, userId: string): Promise<PurchaseConfirmationStep[]> => {
-  if (!(await holdsCourseAccess(userId))) {
+const nextSteps = async (locale: SupportedLocale, tier: LicenseTier): Promise<PurchaseConfirmationStep[]> => {
+  if (!COURSE_LICENSE_TIERS.includes(tier)) {
     return []
   }
 
@@ -105,7 +104,7 @@ export const sendPurchaseConfirmationEmail = async ({
   const [messages, tierName, courseSteps] = await Promise.all([
     loadNamespace<typeof purchaseConfirmationMessages>({ locale, namespace: PURCHASE_CONFIRMATION_EMAIL_NAMESPACE }),
     localizedTierName(locale, tier),
-    nextSteps(locale, recipient.id),
+    nextSteps(locale, tier),
   ])
   const steps = [...courseSteps, ...(await supportSteps(locale, tier, tierName))]
 

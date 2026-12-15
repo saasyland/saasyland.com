@@ -30,10 +30,6 @@ const INVOICE_NUMBER = "SAASYLAND-0001"
 const ORIGIN = "http://127.0.0.1:3000"
 
 vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
-vi.mock(import("~/src/modules/lesson/lesson.access"), async (importOriginal) => ({
-  ...(await importOriginal()),
-  holdsCourseAccess: (userId: string) => Promise.resolve(userId === BUYER.id),
-}))
 
 const order = (fields: Partial<models.Order> = {}) => ({
   created_at: "2026-09-24T10:00:00.000Z",
@@ -106,13 +102,8 @@ describe("the purchase confirmation", () => {
     expect(html).toContain(`href="${ORIGIN}${ROUTES.COURSES}"`)
   })
 
-  it("leaves out the courses for a buyer whose licence does not include them", async () => {
-    await sendPurchaseConfirmationEmail({
-      order: order(),
-      recipient: { email: RECIPIENT, id: "buyer-2" },
-      tier: LICENSE_TIER.CORE,
-      withdrawalConsent: true,
-    })
+  it("leaves out the courses for a tier that does not include them", async () => {
+    await sendPurchaseConfirmationEmail({ order: order(), recipient: BUYER, tier: LICENSE_TIER.CORE, withdrawalConsent: true })
 
     expect(onlyEmail().text).not.toContain(coursesStep.text)
   })

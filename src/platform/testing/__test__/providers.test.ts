@@ -74,7 +74,7 @@ const post = (url: string, body: unknown, token: string): Promise<Response> =>
 
 describe("Resend test double", () => {
   it("delivers what the Resend SDK sends", async () => {
-    const id = await sendEmail({
+    await sendEmail({
       idempotency: { purpose: "double", token: "token" },
       react: createElement("p", null, "Hello"),
       subject: "Hello",
@@ -82,7 +82,7 @@ describe("Resend test double", () => {
     })
 
     expect(getSentEmails("ada@example.test")).toStrictEqual([
-      expect.objectContaining({ from: env.RESEND_EMAIL_FROM, id, to: ["ada@example.test"] }),
+      expect.objectContaining({ from: env.RESEND_EMAIL_FROM, subject: "Hello", to: ["ada@example.test"] }),
     ])
     expect(takeProviderRefusals()).toStrictEqual([])
   })

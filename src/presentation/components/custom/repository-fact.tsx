@@ -34,7 +34,8 @@ import {
 } from "~/src/integrations/better-auth/auth.constraints"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { ANALYTICS_TEXT_MAX_LENGTH } from "~/src/integrations/cloudflare/analytics-engine.constants"
-import { RESEND_BATCH_LIMIT } from "~/src/integrations/resend/resend.constants"
+import { POLAR_WEBHOOK_DELIVERY } from "~/src/integrations/polar/polar.constants"
+import { RESEND_BATCH_LIMIT, RESEND_IDEMPOTENCY_KEY_HOURS } from "~/src/integrations/resend/resend.constants"
 import { QUERY_GC_TIME_MS, QUERY_STALE_TIME_MS, ROUTER_PRELOAD_STALE_TIME_MS } from "~/src/integrations/tanstack-query/query.cache"
 import { DATA_GRID_DENSITIES, DATA_GRID_FILTER, DATA_GRID_TYPING_DELAY_MS } from "~/src/integrations/tanstack-table/table.features"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
@@ -403,6 +404,8 @@ const FACTS = {
   passwordMaxLength: PASSWORD_MAX_LENGTH,
   passwordMinLength: PASSWORD_MIN_LENGTH,
   plainUseCases: moduleTables.plainUseCases,
+  polarWebhookAttempts: POLAR_WEBHOOK_DELIVERY.ATTEMPTS,
+  polarWebhookRetryMinutes: POLAR_WEBHOOK_DELIVERY.MAX_RETRY_INTERVAL_MINUTES,
   posterSmallWidth: POSTER_SMALL_WIDTH,
   posterWidth: POSTER_WIDTH,
   preloadInteractionEvents: PRELOAD_INTERACTION_EVENTS,
@@ -416,6 +419,7 @@ const FACTS = {
   refundWithdrawalDays: REFUND_TERMS.WITHDRAWAL_DAYS,
   requestRenderedRoutes: REQUEST_RENDERED_ROUTES,
   resendCooldownSeconds: RESEND_COOLDOWN_SECONDS,
+  resendIdempotencyKeyHours: RESEND_IDEMPOTENCY_KEY_HOURS,
   revenueOrderStatuses: REVENUE_ORDER_STATUSES,
   routerPreloadStaleTimeMs: ROUTER_PRELOAD_STALE_TIME_MS,
   scaffoldTarget: SCAFFOLD_TARGET,

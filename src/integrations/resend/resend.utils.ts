@@ -5,6 +5,7 @@ import { env } from "cloudflare:workers"
 import type { JSX } from "react"
 
 import { resendClient } from "~/src/integrations/resend/resend.config"
+import { RESEND_ERROR } from "~/src/integrations/resend/resend.constants"
 
 import { getSupportEmail } from "~/src/modules/business-profile/use-cases/get-support-email"
 
@@ -56,17 +57,20 @@ export const sendEmail = async ({
   replyTo,
   subject,
   to,
-}: SendEmailOptions): Promise<string> => {
-  const { data, error } = await resendClient().emails.send(
+}: SendEmailOptions): Promise<void> => {
+  const { error } = await resendClient().emails.send(
     { from, react, replyTo: replyTo ?? (await supportAddress()), subject, to },
     { idempotencyKey: await idempotencyKey(idempotency) },
   )
 
+  if (error?.name === RESEND_ERROR.KEY_USED_WITH_OTHER_PAYLOAD) {
+    console.warn(`[resend] a ${idempotency.purpose} email went out under this idempotency key already, so it is not sent again`)
+    return
+  }
+
   if (error) {
     throw new Error(`Failed to send "${subject}" to ${to}: ${error.message}`)
   }
-
-  return data.id
 }
 
 export const sendBatchEmails = async ({ emails, from = env.RESEND_EMAIL_FROM, idempotency }: SendBatchEmailsOptions): Promise<string[]> => {

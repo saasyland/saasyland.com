@@ -6,12 +6,15 @@ import * as zod from "zod"
 import type { ProviderDouble } from "~/src/platform/testing/mocks/providers"
 
 import { resendClient } from "~/src/integrations/resend/resend.config"
-import { RESEND_BATCH_LIMIT } from "~/src/integrations/resend/resend.constants"
+import { RESEND_BATCH_LIMIT, RESEND_ERROR, RESEND_IDEMPOTENCY_KEY_HOURS } from "~/src/integrations/resend/resend.constants"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
+import { MILLISECONDS_PER_HOUR } from "~/src/lib/duration"
+
 const MAX_RECIPIENTS = 50
 const IDEMPOTENCY_KEY_MAX_LENGTH = 256
+const IDEMPOTENCY_KEY_LIFETIME_MS = RESEND_IDEMPOTENCY_KEY_HOURS * MILLISECONDS_PER_HOUR
 const SENDER = /^(?:[^<>]+ <(?<named>[^<>]+)>|(?<bare>[^<>\s]+))$/u
 
 const address = zod.email()
@@ -48,7 +51,15 @@ export interface SentEmail {
 }
 
 const sentEmails: SentEmail[] = []
-const idempotentRequests = new Map<string | null, { readonly body: string; readonly reply: Delivery["reply"] }>()
+const idempotentRequests = new Map<string | null, { readonly body: string; readonly reply: Delivery["reply"]; readonly storedAt: number }>()
+
+const forgetExpiredKeys = (now: number): void => {
+  for (const [key, { storedAt }] of idempotentRequests) {
+    if (now - storedAt >= IDEMPOTENCY_KEY_LIFETIME_MS) {
+      idempotentRequests.delete(key)
+    }
+  }
+}
 
 export const getSentEmails = (recipient?: string): SentEmail[] =>
   sentEmails.filter(({ to }) => recipient === undefined || to.includes(recipient))
@@ -85,9 +96,14 @@ const deliver = async (request: Request, parse: (body: unknown) => zod.ZodSafePa
   if (!delivery.success) {
     return refuse(HTTP_STATUS.UNPROCESSABLE_CONTENT, "validation_error", zod.prettifyError(delivery.error))
   }
+  forgetExpiredKeys(Date.now())
   const previous = idempotentRequests.get(idempotencyKey)
   if (previous !== undefined && previous.body !== body) {
-    return refuse(HTTP_STATUS.CONFLICT, "invalid_idempotent_request", "Same idempotency key used with a different request payload.")
+    return refuse(
+      HTTP_STATUS.CONFLICT,
+      RESEND_ERROR.KEY_USED_WITH_OTHER_PAYLOAD,
+      "Same idempotency key used with a different request payload.",
+    )
   }
   if (previous !== undefined) {
     return Response.json(previous.reply)
@@ -102,7 +118,7 @@ const deliver = async (request: Request, parse: (body: unknown) => zod.ZodSafePa
     })),
   )
   if (idempotencyKey !== null) {
-    idempotentRequests.set(idempotencyKey, { body, reply: delivery.data.reply })
+    idempotentRequests.set(idempotencyKey, { body, reply: delivery.data.reply, storedAt: Date.now() })
   }
   return Response.json(delivery.data.reply)
 }

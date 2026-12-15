@@ -11,6 +11,9 @@ export const POLAR_PRICE_CURRENCY = "usd" satisfies models.PresentmentCurrency
 
 export const POLAR_MINIMUM_PRICE_AMOUNT = 50
 
+// https://polar.sh/docs/integrate/webhooks/delivery
+export const POLAR_WEBHOOK_DELIVERY = { ATTEMPTS: 10, MAX_RETRY_INTERVAL_MINUTES: 20 } as const
+
 export const POLAR_FIXED_PRICE = "fixed" satisfies models.ProductPriceFixedCreate["amount_type"]
 
 export const POLAR_PRICE_TYPE = {

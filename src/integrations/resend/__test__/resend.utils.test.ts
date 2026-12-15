@@ -5,33 +5,61 @@ import { createElement } from "react"
 import { createHash } from "node:crypto"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
 import { getSentEmails } from "~/src/platform/testing/mocks/resend"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
+import { RESEND_ERROR, RESEND_IDEMPOTENCY_KEY_HOURS } from "~/src/integrations/resend/resend.constants"
 import { sendBatchEmails, sendEmail } from "~/src/integrations/resend/resend.utils"
 
 import { businessProfile } from "~/src/modules/business-profile/business-profile.schema"
+
+import { MILLISECONDS_PER_HOUR } from "~/src/lib/duration"
 
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
 
 const PURPOSE = "sample-email"
 const RECIPIENT = "ada@example.test"
 const RESEND_IDEMPOTENCY_KEY_MAX_LENGTH = 256
+const SENT_AT = new Date("2026-12-15T10:00:00.000Z")
 const message = { react: createElement("p", null, "Hello"), subject: "Hello", to: RECIPIENT }
 
 const sha256 = (value: string): string => createHash("sha256").update(value).digest("hex")
 
 afterEach(() => {
+  vi.useRealTimers()
   vi.restoreAllMocks()
 })
 
 describe("sendEmail", () => {
   it("keys the request on its purpose and a SHA-256 digest of the token, so a retry is not sent twice", async () => {
-    const id = await sendEmail({ ...message, idempotency: { purpose: PURPOSE, token: "token-1" } })
-    const retried = await sendEmail({ ...message, idempotency: { purpose: PURPOSE, token: "token-1" } })
+    await sendEmail({ ...message, idempotency: { purpose: PURPOSE, token: "token-1" } })
+    await sendEmail({ ...message, idempotency: { purpose: PURPOSE, token: "token-1" } })
 
-    expect(retried).toBe(id)
-    expect(getSentEmails(RECIPIENT)).toStrictEqual([expect.objectContaining({ id, idempotencyKey: `${PURPOSE}/${sha256("token-1")}` })])
+    expect(getSentEmails(RECIPIENT)).toStrictEqual([expect.objectContaining({ idempotencyKey: `${PURPOSE}/${sha256("token-1")}` })])
+  })
+
+  it("takes a key Resend already used for another payload as sent, and sends nothing more", async () => {
+    const warn = vi.spyOn(console, "warn").mockReturnValue()
+    await sendEmail({ ...message, idempotency: { purpose: PURPOSE, token: "token-used" } })
+
+    await sendEmail({ ...message, idempotency: { purpose: PURPOSE, token: "token-used" }, subject: "Hello again" })
+
+    expect(takeProviderRefusals()).toStrictEqual([expect.stringContaining(RESEND_ERROR.KEY_USED_WITH_OTHER_PAYLOAD)])
+    expect(getSentEmails(RECIPIENT).map(({ subject }) => subject)).toStrictEqual([message.subject])
+    expect(warn).toHaveBeenCalledOnce()
+  })
+
+  it("sends under a key again once Resend has forgotten it, after RESEND_IDEMPOTENCY_KEY_HOURS", async () => {
+    vi.useFakeTimers({ now: SENT_AT, toFake: ["Date"] })
+    await sendEmail({ ...message, idempotency: { purpose: PURPOSE, token: "token-expiring" } })
+    vi.setSystemTime(SENT_AT.getTime() + RESEND_IDEMPOTENCY_KEY_HOURS * MILLISECONDS_PER_HOUR - 1)
+    await sendEmail({ ...message, idempotency: { purpose: PURPOSE, token: "token-expiring" } })
+
+    vi.setSystemTime(SENT_AT.getTime() + RESEND_IDEMPOTENCY_KEY_HOURS * MILLISECONDS_PER_HOUR)
+    await sendEmail({ ...message, idempotency: { purpose: PURPOSE, token: "token-expiring" } })
+
+    expect(getSentEmails(RECIPIENT)).toHaveLength(2)
   })
 
   it("stays within Resend's idempotency key limit however long the token is", async () => {

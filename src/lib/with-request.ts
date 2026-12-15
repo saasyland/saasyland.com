@@ -1,3 +1,4 @@
+import { isNotFound, isRedirect } from "@tanstack/react-router"
 import { createMiddleware } from "@tanstack/react-start"
 import { getRequest } from "@tanstack/react-start/server"
 import * as zod from "zod"
@@ -8,7 +9,12 @@ const TRANSLATION_KEY_CODES: ReadonlySet<ErrorCode> = new Set([ERROR_CODES.AUTH_
 
 const publicMessage = ({ code, message }: AppError): string => (TRANSLATION_KEY_CODES.has(code) ? message : code)
 
+const isRouterControlFlow = (error: unknown): boolean => isRedirect(error) || isNotFound(error)
+
 const handleRequestError = (error: unknown): never => {
+  if (isRouterControlFlow(error)) {
+    throw error
+  }
   if (error instanceof AppError) {
     throw new AppError(error.code, publicMessage(error))
   }

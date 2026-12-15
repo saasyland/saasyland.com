@@ -3,7 +3,7 @@ import { type JSX, useState, useTransition } from "react"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { useFormatter, useTranslations } from "use-intl/react"
 
-import { DEFAULT_TIME_RANGE, type TimeBucket, type TimeRange } from "~/src/modules/_core/utils/time-series"
+import { DEFAULT_TIME_RANGE, TIME_RANGES, type TimeBucket, type TimeRange } from "~/src/modules/_core/utils/time-series"
 import type { Order } from "~/src/modules/order/order.types"
 import { revenueQuery } from "~/src/modules/order/use-cases/get-revenue"
 
@@ -70,6 +70,7 @@ export const RevenueChart = (): JSX.Element => {
             })
           }}
           range={range}
+          ranges={TIME_RANGES}
         />
       </div>
 

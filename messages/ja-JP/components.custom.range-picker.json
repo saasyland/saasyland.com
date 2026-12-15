@@ -1,0 +1,7 @@
+{
+  "label": "期間",
+  "span": {
+    "day": "{count, plural, other {#日間}}",
+    "month": "{count, plural, other {#か月}}"
+  }
+}

@@ -5,11 +5,6 @@
   },
   "title": "Analityka",
   "description": "Worker liczy strony bez plików cookie i bez identyfikatorów, więc to liczby stron i wizyt, a nie osób. Utrzymanie i odpływ klientów wynikają z zamówień, licencji i subskrypcji zapisanych w bazie danych.",
-  "range": {
-    "label": "Okres",
-    "7d": "7 dni",
-    "30d": "30 dni"
-  },
   "traffic": {
     "title": "Ruch",
     "description": "Odsłony to strony wczytane z serwera: otwarte z innej witryny, po wpisaniu adresu, odświeżone lub otwarte w nowej karcie. Strony otwarte linkiem wewnątrz witryny nie są liczone. Wizyta to strona otwarta z innej witryny lub po wpisaniu adresu. Liczby pochodzą z Cloudflare Workers Analytics Engine, który przechowuje je przez trzy miesiące.",

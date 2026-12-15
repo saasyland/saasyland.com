@@ -5,11 +5,6 @@
   },
   "title": "Analítica",
   "description": "El Worker cuenta las páginas sin cookies ni identificadores, de modo que son recuentos de páginas y visitas, no de personas. La retención y la pérdida de clientes salen de los pedidos, las licencias y las suscripciones de la base de datos.",
-  "range": {
-    "label": "Periodo",
-    "7d": "7 días",
-    "30d": "30 días"
-  },
   "traffic": {
     "title": "Tráfico",
     "description": "Las páginas vistas cuentan las páginas cargadas desde el servidor: abiertas desde otro sitio, escribiendo la dirección, recargadas o abiertas en una pestaña nueva. Las páginas a las que se llega con un enlace dentro del sitio no se cuentan. Una visita es una página abierta desde otro sitio o escribiendo la dirección. Los recuentos vienen de Cloudflare Workers Analytics Engine, que los guarda durante tres meses.",

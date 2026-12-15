@@ -7,6 +7,7 @@ import { beforeAll, describe, expect, it } from "vite-plus/test"
 
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
 import { busyMarkup, markupOf } from "~/src/platform/testing/lib/skeleton"
+import { rangeLabel } from "~/src/platform/testing/lib/time-range-labels"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { LOCALE_REWRITE } from "~/src/integrations/use-intl/i18n.utils"
@@ -71,7 +72,7 @@ describe("admin analytics", () => {
     for (const title of [labels.traffic.title, labels.funnel.title, labels.retention.title, labels.churn.title]) {
       expect(screen.getByRole("heading", { level: 2, name: title })).toBeVisible()
     }
-    expect(screen.getByRole("radio", { name: labels.range["30d"] })).toBeChecked()
+    expect(screen.getByRole("radio", { name: rangeLabel(TIME_RANGE.LAST_30_DAYS) })).toBeChecked()
     expect(viewsShown()).toBe("1,234")
   })
 
@@ -79,7 +80,7 @@ describe("admin analytics", () => {
     const user = userEvent.setup()
     const router = await renderAnalytics()
 
-    await user.click(await screen.findByRole("radio", { name: labels.range["7d"] }))
+    await user.click(await screen.findByRole("radio", { name: rangeLabel(TIME_RANGE.LAST_7_DAYS) }))
 
     await waitFor(() => {
       expect(router.state.location.search).toEqual({ range: TIME_RANGE.LAST_7_DAYS })
@@ -87,7 +88,7 @@ describe("admin analytics", () => {
     expect(viewsShown()).toBe(String(WEEK_VIEWS))
     expect(within(screen.getByRole("table", { name: labels.traffic.series })).getAllByRole("row")).toHaveLength(7)
 
-    await user.click(screen.getByRole("radio", { name: labels.range["30d"] }))
+    await user.click(screen.getByRole("radio", { name: rangeLabel(TIME_RANGE.LAST_30_DAYS) }))
 
     await waitFor(() => {
       expect(router.state.location.searchStr).toBe("")

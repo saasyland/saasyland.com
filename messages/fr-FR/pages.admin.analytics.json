@@ -5,11 +5,6 @@
   },
   "title": "Statistiques",
   "description": "Le Worker compte les pages sans cookies ni identifiants : ce sont donc des comptes de pages et de visites, pas de personnes. La fidélisation et l’attrition viennent des commandes, des licences et des abonnements de la base de données.",
-  "range": {
-    "label": "Période",
-    "7d": "7 jours",
-    "30d": "30 jours"
-  },
   "traffic": {
     "title": "Trafic",
     "description": "Les pages vues comptent les pages chargées depuis le serveur : ouvertes depuis un autre site, en tapant l’adresse, rechargées ou ouvertes dans un nouvel onglet. Les pages atteintes par un lien interne ne sont pas comptées. Une visite est une page ouverte depuis un autre site ou en tapant l’adresse. Les comptes viennent de Cloudflare Workers Analytics Engine, qui les conserve trois mois.",

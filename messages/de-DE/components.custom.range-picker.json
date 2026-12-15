@@ -1,0 +1,7 @@
+{
+  "label": "Zeitraum",
+  "span": {
+    "day": "{count, plural, one {# Tag} other {# Tage}}",
+    "month": "{count, plural, one {# Monat} other {# Monate}}"
+  }
+}

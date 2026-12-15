@@ -32,6 +32,8 @@ import pagesAdminSidebarMessages from "~/messages/en-US/pages.admin.sidebar.json
 import navigationPaymentsMessages from "~/messages/en-US/navigation.payments.json" with { type: "json" }
 import navigationProductsMessages from "~/messages/en-US/navigation.products.json" with { type: "json" }
 import sidebarMessages from "~/messages/en-US/components.shadcn.sidebar.json" with { type: "json" }
+import { rangeLabel } from "~/src/platform/testing/lib/time-range-labels"
+import { TIME_RANGE } from "~/src/modules/_core/utils/time-series"
 
 const [admin, customer] = TEST_ACCOUNTS
 
@@ -52,7 +54,6 @@ const SCRIPT_LATENCY_MS = 400
 const REACT_FIBER_KEY_PREFIX = "__reactFiber$"
 
 const revenue = paymentsDashboardMessages.revenue
-const ranges = pagesAdminDashboardMessages.chart.range
 const licenses = licenseDashboardMessages.licenses
 
 const SEEDED_LICENSES = [...TEST_LICENSES, ...TEST_TIER_LICENSES, TEST_MACHINES_LICENSE]
@@ -79,15 +80,15 @@ test("the dashboard totals the seeded orders per currency, refunds subtracted, a
   await signInAsAdmin(page)
 
   const revenuePanel = panel(page, revenue.title)
-  await expect(revenuePanel.getByRole("radio", { name: ranges["30d"] })).toBeChecked()
+  await expect(revenuePanel.getByRole("radio", { name: rangeLabel(TIME_RANGE.LAST_30_DAYS) })).toBeChecked()
   await revenuePanel.getByRole("tab", { exact: true, name: "GBP" }).click()
   await expect(figure(revenuePanel, revenue.net)).toHaveText(TEST_REVENUE.last30Days.net)
   await expect(figure(revenuePanel, revenue.orders)).toHaveText(TEST_REVENUE.last30Days.orders)
   await expect(figure(revenuePanel, revenue.refunded)).toHaveText(TEST_REVENUE.last30Days.refunded)
   await expect(revenuePanel.getByRole("tab", { exact: true, name: "EUR" })).toHaveCount(0)
 
-  await revenuePanel.getByRole("radio", { name: ranges["12m"] }).click()
-  await expect(revenuePanel.getByRole("radio", { name: ranges["12m"] })).toBeChecked()
+  await revenuePanel.getByRole("radio", { name: rangeLabel(TIME_RANGE.LAST_12_MONTHS) }).click()
+  await expect(revenuePanel.getByRole("radio", { name: rangeLabel(TIME_RANGE.LAST_12_MONTHS) })).toBeChecked()
   await revenuePanel.getByRole("tab", { exact: true, name: "EUR" }).click()
   await expect(figure(revenuePanel, revenue.net)).toHaveText(TEST_REVENUE.last12MonthsEuro.net)
   await expect(figure(revenuePanel, revenue.orders)).toHaveText(TEST_REVENUE.last12MonthsEuro.orders)
@@ -120,7 +121,7 @@ test("a press on a dashboard panel right after a full load hydrates the console 
   )
 
   const revenuePanel = panel(page, revenue.title)
-  await revenuePanel.getByRole("radio", { name: ranges["12m"] }).click()
+  await revenuePanel.getByRole("radio", { name: rangeLabel(TIME_RANGE.LAST_12_MONTHS) }).click()
   await expect(revenuePanel.getByRole("tab", { exact: true, name: "EUR" })).toBeVisible()
 })
 

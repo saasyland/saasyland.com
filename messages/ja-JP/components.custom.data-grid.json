@@ -35,9 +35,10 @@
       "atMost": "{max}以下"
     },
     "date": {
-      "last7Days": "過去7日間",
-      "last30Days": "過去30日間",
-      "last12Months": "過去12か月",
+      "last": {
+        "day": "{count, plural, other {過去#日間}}",
+        "month": "{count, plural, other {過去#か月}}"
+      },
       "between": "{from}〜{to}",
       "atLeast": "{from}以降",
       "atMost": "{to}まで"

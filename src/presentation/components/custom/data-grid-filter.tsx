@@ -1,6 +1,6 @@
 import { type JSX, useState } from "react"
 
-import { type CalendarDate, type DateValue, fromDate, toCalendarDate, today } from "@internationalized/date"
+import { type CalendarDate, type DateDuration, type DateValue, fromDate, toCalendarDate, today } from "@internationalized/date"
 import type { Column } from "@tanstack/react-table"
 import { ChevronLeft, ChevronRight, ListFilter, X } from "lucide-react"
 import { Autocomplete, Dialog, Heading, NumberField, type RangeValue, type Selection, TextField, useFilter } from "react-aria-components"
@@ -19,11 +19,10 @@ import {
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { SEARCH_MAX_LENGTH } from "~/src/modules/_core/utils/pagination"
+import { TIME_BUCKET, TIME_RANGES, TIME_RANGE_BUCKETS, type TimeBucket } from "~/src/modules/_core/utils/time-series"
 import { dateRangeField, numberRangeField } from "~/src/modules/_core/utils/zod-fields"
 
 import { useDebouncedCallback } from "~/src/hooks/use-debounced-callback"
-
-import { DATA_GRID_DATE_PRESETS } from "~/src/data/data-grid"
 
 import { cn } from "~/src/lib/cn"
 
@@ -41,6 +40,11 @@ import type { DataGridRow, DataGridTableInstance } from "~/src/presentation/comp
 type FilterColumn<TData extends DataGridRow> = Column<DataGridFeatures, TData>
 
 type OptionsFilter = Extract<DataGridFilter, { readonly options: unknown }>
+
+const PRESET_SPANS = {
+  [TIME_BUCKET.DAY]: (days: number) => ({ days }),
+  [TIME_BUCKET.MONTH]: (months: number) => ({ months }),
+} as const satisfies Record<TimeBucket, (count: number) => DateDuration>
 
 const OPTION_SEARCH_MIN = 8
 
@@ -283,20 +287,25 @@ const DateRangeFilter = <TData extends DataGridRow>({
   return (
     <div className="flex flex-col gap-3 sm:flex-row">
       <div className="flex flex-wrap gap-1.5 sm:w-36 sm:flex-col sm:border-r sm:border-border sm:pr-3">
-        {DATA_GRID_DATE_PRESETS.map(({ name, span }) => (
-          <Button
-            className="sm:justify-start"
-            key={name}
-            onPress={() => {
-              const end = today(timeZone)
-              column.setFilterValue(dayRange(end.subtract(span).add({ days: 1 }), end, timeZone))
-            }}
-            size="xs"
-            variant="outline"
-          >
-            {t(name)}
-          </Button>
-        ))}
+        {TIME_RANGES.map((range) => {
+          const { bucket, count } = TIME_RANGE_BUCKETS[range]
+
+          return (
+            <Button
+              className="sm:justify-start"
+              key={range}
+              onPress={() => {
+                const end = today(timeZone)
+                const start = end.subtract(PRESET_SPANS[bucket](count)).add({ days: 1 })
+                column.setFilterValue(dayRange(start, end, timeZone))
+              }}
+              size="xs"
+              variant="outline"
+            >
+              {t(`last.${bucket}`, { count })}
+            </Button>
+          )
+        })}
       </div>
       <RangeCalendar
         aria-label={label}

@@ -143,7 +143,7 @@ import {
   PACKAGE_MANAGERS,
   SCAFFOLD_TARGET,
 } from "~/src/data/cli"
-import { DATA_GRID_ACTIONS_SIZE, DATA_GRID_DATE_PRESETS, DATA_GRID_MIN_SCROLL_WIDTH } from "~/src/data/data-grid"
+import { DATA_GRID_ACTIONS_SIZE, DATA_GRID_MIN_SCROLL_WIDTH } from "~/src/data/data-grid"
 import { AUDIT_EXCEPTION_MAX_DAYS, BLOCKING_SEVERITIES } from "~/src/data/dependency-audit"
 import { HEAD_START_CLAIM_MAX_HOURS } from "~/src/data/head-start"
 import { LANDING_LOOP_VISIBLE_PERCENT } from "~/src/data/landing-videos"
@@ -328,7 +328,7 @@ const FACTS = {
   coverageInclude: coverageScope.include,
   dashboardRanges: TIME_RANGES,
   dataGridActionsSize: DATA_GRID_ACTIONS_SIZE,
-  dataGridDatePresets: DATA_GRID_DATE_PRESETS.map(({ name }) => name),
+  dataGridDatePresets: TIME_RANGES,
   dataGridDensities: DATA_GRID_DENSITIES,
   dataGridExportPageSize: MAX_PAGE_SIZE,
   dataGridFilterKinds: Object.values(DATA_GRID_FILTER),

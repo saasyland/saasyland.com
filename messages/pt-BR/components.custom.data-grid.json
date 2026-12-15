@@ -35,9 +35,10 @@
       "atMost": "no máximo {max}"
     },
     "date": {
-      "last7Days": "Últimos 7 dias",
-      "last30Days": "Últimos 30 dias",
-      "last12Months": "Últimos 12 meses",
+      "last": {
+        "day": "{count, plural, one {Último dia} other {Últimos # dias}}",
+        "month": "{count, plural, one {Último mês} other {Últimos # meses}}"
+      },
       "between": "{from} – {to}",
       "atLeast": "a partir de {from}",
       "atMost": "até {to}"

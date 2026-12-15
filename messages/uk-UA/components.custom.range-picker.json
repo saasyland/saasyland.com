@@ -1,0 +1,7 @@
+{
+  "label": "Період",
+  "span": {
+    "day": "{count, plural, one {# день} few {# дні} many {# днів} other {# дня}}",
+    "month": "{count, plural, one {# місяць} few {# місяці} many {# місяців} other {# місяця}}"
+  }
+}

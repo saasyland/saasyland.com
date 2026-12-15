@@ -3,7 +3,7 @@ import { type JSX, Suspense } from "react"
 import { lazyRouteComponent } from "@tanstack/react-router"
 import { useFormatter, useTranslations } from "use-intl/react"
 
-import { TIME_BUCKET, TIME_RANGES, type TimeBucket, type TimeRange } from "~/src/modules/_core/utils/time-series"
+import { TIME_BUCKET, TIME_RANGE_BUCKETS, type TimeBucket, type TimeRange } from "~/src/modules/_core/utils/time-series"
 
 import { ToggleGroup, ToggleGroupItem } from "~/src/presentation/components/shadcn/toggle-group"
 
@@ -15,20 +15,21 @@ const BUCKET_LABELS = {
   [TIME_BUCKET.MONTH]: { month: "long", year: "numeric" },
 } as const satisfies Record<TimeBucket, Intl.DateTimeFormatOptions>
 
-interface RangePickerProps {
-  readonly onChange: (range: TimeRange) => void
-  readonly range: TimeRange
+interface RangePickerProps<Range extends TimeRange> {
+  readonly onChange: (range: Range) => void
+  readonly range: Range
+  readonly ranges: readonly Range[]
 }
 
-export const RangePicker = ({ onChange, range }: RangePickerProps): JSX.Element => {
-  const t = useTranslations("pages.admin.dashboard.chart.range")
+export const RangePicker = <Range extends TimeRange>({ onChange, range, ranges }: RangePickerProps<Range>): JSX.Element => {
+  const t = useTranslations("components.custom.range-picker")
 
   return (
     <ToggleGroup
       aria-label={t("label")}
       disallowEmptySelection
       onSelectionChange={(keys) => {
-        for (const option of TIME_RANGES) {
+        for (const option of ranges) {
           if (keys.has(option)) {
             onChange(option)
           }
@@ -40,9 +41,9 @@ export const RangePicker = ({ onChange, range }: RangePickerProps): JSX.Element 
       spacing={0}
       variant="outline"
     >
-      {TIME_RANGES.map((option) => (
+      {ranges.map((option) => (
         <ToggleGroupItem id={option} key={option}>
-          {t(option)}
+          {t(`span.${TIME_RANGE_BUCKETS[option].bucket}`, { count: TIME_RANGE_BUCKETS[option].count })}
         </ToggleGroupItem>
       ))}
     </ToggleGroup>

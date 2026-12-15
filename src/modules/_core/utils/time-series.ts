@@ -23,7 +23,7 @@ const DAYS_IN_SHORT_RANGE = 7
 const DAYS_IN_LONG_RANGE = 30
 export const MONTHS_IN_RANGE = 12
 
-const RANGE_BUCKETS = {
+export const TIME_RANGE_BUCKETS = {
   [TIME_RANGE.LAST_7_DAYS]: { bucket: TIME_BUCKET.DAY, count: DAYS_IN_SHORT_RANGE },
   [TIME_RANGE.LAST_30_DAYS]: { bucket: TIME_BUCKET.DAY, count: DAYS_IN_LONG_RANGE },
   [TIME_RANGE.LAST_12_MONTHS]: { bucket: TIME_BUCKET.MONTH, count: MONTHS_IN_RANGE },
@@ -61,7 +61,7 @@ const bucketStart = (bucket: TimeBucket, now: Date, offset: number): Date => {
 }
 
 export const timeSeries = (range: TimeRange, now: Date): TimeSeries => {
-  const { bucket, count } = RANGE_BUCKETS[range]
+  const { bucket, count } = TIME_RANGE_BUCKETS[range]
 
   return {
     bucket,

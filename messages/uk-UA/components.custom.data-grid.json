@@ -35,9 +35,10 @@
       "atMost": "щонайбільше {max}"
     },
     "date": {
-      "last7Days": "Останні 7 днів",
-      "last30Days": "Останні 30 днів",
-      "last12Months": "Останні 12 місяців",
+      "last": {
+        "day": "{count, plural, one {Останній день} few {Останні # дні} many {Останні # днів} other {Останні # дня}}",
+        "month": "{count, plural, one {Останній місяць} few {Останні # місяці} many {Останні # місяців} other {Останні # місяця}}"
+      },
       "between": "{from} – {to}",
       "atLeast": "від {from}",
       "atMost": "до {to}"

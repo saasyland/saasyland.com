@@ -13,7 +13,7 @@ Każda nowa tabela jest renderowana przez `DataGrid` w `src/presentation/compone
 
 ## Funkcje
 
-`dataGridFeatures` rejestruje filtrowanie, kolejność, przypinanie, rozmiary, zmianę szerokości i widoczność kolumn, filtr globalny, paginację, zaznaczanie wierszy i sortowanie, wraz z przefiltrowanym, posortowanym i stronicowanym modelem wierszy. Siatka z `query` ustawia `manualFiltering`, `manualPagination` i `manualSorting`, więc te modele wierszy działają tylko w siatce z `data`.
+`dataGridFeatures` rejestruje filtrowanie, kolejność, przypinanie, rozmiary, zmianę szerokości i widoczność kolumn, filtr globalny, paginację, zaznaczanie wierszy i sortowanie, wraz z przefiltrowanym, posortowanym i stronicowanym modelem wierszy. Rejestruje je w kolejności, której wymaga TanStack Table: najpierw funkcje, każdą po tej, na której się opiera (filtrowanie kolumn przed filtrem globalnym, rozmiary kolumn przed zmianą szerokości), potem modele wierszy w kolejności, w jakiej działają, oraz funkcje filtrowania i sortowania; test sprawdza tę kolejność z `FeatureSlotPrereqs` z TanStack Table. Siatka z `query` ustawia `manualFiltering`, `manualPagination` i `manualSorting`, więc te modele wierszy działają tylko w siatce z `data`.
 
 ## Funkcje filtrów
 

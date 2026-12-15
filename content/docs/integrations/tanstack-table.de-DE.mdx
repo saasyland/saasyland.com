@@ -13,7 +13,7 @@ Jede neue Tabelle wird über `DataGrid` in `src/presentation/components/custom/d
 
 ## Features
 
-`dataGridFeatures` registriert Spaltenfilter, Spaltenreihenfolge, Anheften, Spaltengrößen, Größenänderung und Sichtbarkeit, den globalen Filter, die Paginierung, die Zeilenauswahl und die Sortierung, mit den gefilterten, sortierten und paginierten Zeilenmodellen. Ein Raster mit `query` setzt `manualFiltering`, `manualPagination` und `manualSorting`, sodass diese Zeilenmodelle nur bei einem Raster mit `data` laufen.
+`dataGridFeatures` registriert Spaltenfilter, Spaltenreihenfolge, Anheften, Spaltengrößen, Größenänderung und Sichtbarkeit, den globalen Filter, die Paginierung, die Zeilenauswahl und die Sortierung, mit den gefilterten, sortierten und paginierten Zeilenmodellen. Sie stehen in der Reihenfolge, die TanStack Table verlangt: zuerst die Features, jedes nach dem Feature, auf dem es aufbaut (der Spaltenfilter vor dem globalen Filter, die Spaltengrößen vor der Größenänderung), dann die Zeilenmodelle in der Reihenfolge, in der sie laufen, und die Filter- und Sortierfunktionen; ein Test prüft die Reihenfolge gegen `FeatureSlotPrereqs` von TanStack Table. Ein Raster mit `query` setzt `manualFiltering`, `manualPagination` und `manualSorting`, sodass diese Zeilenmodelle nur bei einem Raster mit `data` laufen.
 
 ## Filterfunktionen
 

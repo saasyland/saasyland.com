@@ -13,7 +13,7 @@ Toda tabela nova é renderizada pelo `DataGrid` em `src/presentation/components/
 
 ## Recursos
 
-`dataGridFeatures` registra filtragem, ordem, fixação, dimensionamento, redimensionamento e visibilidade das colunas, o filtro global, a paginação, a seleção de linhas e a ordenação, com os modelos de linhas filtrado, ordenado e paginado. Uma grade com `query` define `manualFiltering`, `manualPagination` e `manualSorting`, então esses modelos de linhas só rodam em uma grade com `data`.
+`dataGridFeatures` registra filtragem, ordem, fixação, dimensionamento, redimensionamento e visibilidade das colunas, o filtro global, a paginação, a seleção de linhas e a ordenação, com os modelos de linhas filtrado, ordenado e paginado. Ele os registra na ordem que o TanStack Table pede: primeiro as funcionalidades, cada uma depois daquela em que se apoia (a filtragem das colunas antes do filtro global, o dimensionamento antes do redimensionamento), depois os modelos de linhas na ordem em que rodam e as funções de filtro e de ordenação; um teste confere a ordem com o `FeatureSlotPrereqs` do TanStack Table. Uma grade com `query` define `manualFiltering`, `manualPagination` e `manualSorting`, então esses modelos de linhas só rodam em uma grade com `data`.
 
 ## Funções de filtro
 

@@ -15,7 +15,7 @@ import { FEATURE_STATUS } from "~/src/data/navigation.constants"
 import { cn } from "~/src/lib/cn"
 import { tierFeatureStatuses, tierFeaturesWith } from "~/src/lib/tier-features"
 
-import { Card, CardAction, CardContent, CardFooter, CardHeader } from "~/src/presentation/components/shadcn/card"
+import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader } from "~/src/presentation/components/shadcn/card"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
 import { CourseUnlocksPending } from "~/src/presentation/components/custom/app/courses-pending"
@@ -191,7 +191,11 @@ const CardHeaderPending = ({
 }: Readonly<{ hasAction?: boolean; hasDescription?: boolean }>): JSX.Element => (
   <CardHeader>
     <Skeleton className="h-lh w-32 scale-y-70 text-base leading-snug" />
-    {hasDescription && <Skeleton className="h-lh w-72 max-w-full scale-y-70 text-sm" />}
+    {hasDescription && (
+      <CardDescription>
+        <Skeleton className="h-lh w-72 max-w-full scale-y-70" />
+      </CardDescription>
+    )}
     {hasAction && (
       <CardAction>
         <Skeleton className="h-5.5 w-14 rounded-md" />

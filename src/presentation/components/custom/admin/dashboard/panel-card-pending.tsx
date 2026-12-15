@@ -2,7 +2,7 @@ import type { JSX } from "react"
 
 import { DASHBOARD_LIST_CLASS } from "~/src/data/admin"
 
-import { Card, CardAction, CardContent, CardHeader } from "~/src/presentation/components/shadcn/card"
+import { Card, CardAction, CardContent, CardDescription, CardHeader } from "~/src/presentation/components/shadcn/card"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
 interface PanelCardPendingProps {
@@ -13,10 +13,10 @@ interface PanelCardPendingProps {
 export const PanelHeaderPending = ({ hasAction = true }: { readonly hasAction?: boolean }): JSX.Element => (
   <CardHeader>
     <Skeleton className="h-lh w-40 scale-y-70 text-base" />
-    <div className="flex flex-col text-sm">
+    <CardDescription className="flex flex-col">
       <Skeleton className="h-lh w-full max-w-96 scale-y-70" />
       <Skeleton className="h-lh w-2/3 scale-y-70" />
-    </div>
+    </CardDescription>
     {hasAction && (
       <CardAction>
         <Skeleton className="h-7 w-18 rounded-md" />

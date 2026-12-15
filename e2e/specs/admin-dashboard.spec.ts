@@ -8,6 +8,7 @@ import { BUILD_FILES_PATH_PREFIX } from "~/src/data/static-files"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { TIME_RANGE } from "~/src/modules/_core/utils/time-series"
+import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 import { ROUTES } from "~/src/routes"
 import {
   LICENSE_STATUS,
@@ -68,6 +69,34 @@ const STATUSES_PURCHASES_ADD_TO = [LICENSE_STATUS.ACTIVE, LICENSE_STATUS.REFUNDE
 
 const panel = (page: Page, title: string): Locator =>
   page.locator("[data-slot=card], section").filter({ has: page.getByRole("heading", { level: 2, name: title }) })
+
+const CHART_LOCALES = ["pl-PL", "de-DE", "ja-JP"] as const
+
+const clippedTicks = async (chart: Locator): Promise<string[]> =>
+  chart.evaluate((element) => {
+    const surface = element.querySelector("svg.recharts-surface")
+    if (surface === null) {
+      return ["no chart"]
+    }
+    const { left } = surface.getBoundingClientRect()
+    return [...element.querySelectorAll(".recharts-yAxis .recharts-cartesian-axis-tick-value")]
+      .filter((tick) => tick.getBoundingClientRect().left < left - 0.5)
+      .map((tick) => tick.textContent)
+  })
+
+const descriptionsBesideActions = async (page: Page): Promise<string[]> =>
+  page.evaluate(() =>
+    [...document.querySelectorAll("[data-slot=card-header]:has([data-slot=card-action]):has([data-slot=card-description])")].flatMap(
+      (header) => {
+        const action = header.querySelector("[data-slot=card-action]")?.getBoundingClientRect()
+        const description = header.querySelector("[data-slot=card-description]")?.getBoundingClientRect()
+        if (action === undefined || description === undefined || (description.top >= action.bottom - 1 && description.right >= action.right - 1)) {
+          return []
+        }
+        return [header.textContent.slice(0, 40)]
+      },
+    ),
+  )
 
 const figure = (scope: Locator, name: string): Locator => scope.getByText(name, { exact: true }).locator("xpath=following-sibling::dd")
 
@@ -231,7 +260,25 @@ test.describe("on a 360 px phone", () => {
       const box = await card.boundingBox()
       expect(!box || box.x + box.width <= width).toBe(true)
     }
+    expect(await descriptionsBesideActions(page)).toStrictEqual([])
   })
+
+  for (const locale of CHART_LOCALES) {
+    test(`the revenue chart's axis fits the ticks of every currency in ${locale}`, async ({ page }) => {
+      await signInAsAdmin(page)
+      await page.goto(localizePathname({ locale, pathname: ROUTES.ADMIN.INDEX }), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+      await new BasePage(page).waitForAppReady()
+
+      const revenuePanel = page.locator("[data-slot=card]").filter({ has: page.getByRole("tablist") })
+      const tabs = revenuePanel.getByRole("tab")
+      await expect(tabs.first()).toBeVisible()
+      for (const tab of await tabs.all()) {
+        await tab.click()
+        await expect(tab).toHaveAttribute("aria-selected", "true")
+        await expect.poll(async () => clippedTicks(revenuePanel), await tab.innerText()).toStrictEqual([])
+      }
+    })
+  }
 })
 
 test("the admin menu and the command palette list only working screens", async ({ page }) => {

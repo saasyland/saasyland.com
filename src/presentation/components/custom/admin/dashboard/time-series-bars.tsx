@@ -15,8 +15,6 @@ const CHART_MARGIN = { bottom: 0, left: 0, right: 0, top: 4 } as const
 
 const BAR_RADIUS = 3
 
-const AXIS_WIDTH = 64
-
 const TICK_GAP = 24
 
 const PREVIOUS_DASH = "4 4"
@@ -51,7 +49,7 @@ export const TimeSeriesBars = ({ bucket, formatTick, formatValue, label, points,
       <ComposedChart accessibilityLayer={false} data={data} margin={CHART_MARGIN}>
         <CartesianGrid vertical={false} />
         <XAxis axisLine={false} dataKey="tick" minTickGap={TICK_GAP} tickLine={false} />
-        <YAxis axisLine={false} tickFormatter={formatTick} tickLine={false} width={AXIS_WIDTH} />
+        <YAxis axisLine={false} tickFormatter={formatTick} tickLine={false} width="auto" />
         <ChartTooltip
           content={
             <ChartTooltipContent

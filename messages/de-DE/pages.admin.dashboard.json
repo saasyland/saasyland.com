@@ -29,7 +29,7 @@
     },
     "status": {
       "active": "Aktiv",
-      "banned": "Verboten",
+      "banned": "Gesperrt",
       "pending": "Ausstehend"
     }
   },

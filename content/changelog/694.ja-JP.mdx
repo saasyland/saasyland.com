@@ -1,0 +1,1 @@
+- 変更: ビルドは、Worker が読む定数（`src/lib/static-headers.ts` の `STATIC_HEADER_RULES`、`src/lib/robots.ts` の `PRODUCTION_ROBOTS_TXT` と `NON_PRODUCTION_ROBOTS_TXT`）から `_headers` と `robots.txt` を静的ファイルに書き出すようになりました。以前は、コミットされたコピーをテストがコードと比較していました。[セキュリティと堅牢化](/docs/features/security)と [検索エンジンとソーシャルプレビュー](/docs/features/seo) を参照してください。

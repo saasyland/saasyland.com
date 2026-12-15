@@ -18,7 +18,7 @@ bun run deps:update
 `scripts/update-dependencies.ts` は次の順に実行します。
 
 1. 十分に時間のたった Vite+ の最新リリースが `package.json` の `vite-plus` より新しい場合は、そのリリースの `vp migrate`。`vite-plus`、`vite` エイリアス、`vitest` をまとめて動かします。
-2. リポジトリのルートと `tools/` の各パッケージで、`^` または `~` の範囲で宣言されたすべての依存関係に対する `bun update --latest`。新しいメジャーバージョンを含め、十分に時間のたった最新リリースに移し、範囲の書き方は保ちます。
+2. `^` または `~` の範囲で宣言されたすべての依存関係に対する `bun update --latest`。新しいメジャーバージョンを含め、十分に時間のたった最新リリースに移し、範囲の書き方は保ちます。
 3. `bun run skills:update`。[エージェントスキル](/docs/tooling/agent-skills)を各ソースの最新コミットに移し、スキルが説明するパッケージのバージョンを記録します。
 4. `scripts/github-actions.ts`。`.github/workflows/` と `.github/actions/` の各アクションのリポジトリのリリースタグを `git ls-remote` で読み、最新の安定版リリースを選び、注釈付きタグはコミットまでたどって、各 `uses:` をそのコミットとタグに書き換えます（[CI/CD](/docs/tooling/ci-cd)）。
 
@@ -28,7 +28,7 @@ bun run deps:update
 
 - Bun はパッケージマネージャー兼スクリプトランナーです。そのバージョンを設定する場所は `package.json` の `packageManager`（Bun <RepositoryFact name="bunVersion" />）だけで、CI もそこから読み取ります。`bun.lock` はコミットします。
 - Node のバージョンは `.nvmrc`（<RepositoryFact name="nodeVersion" />）で決まり、`engines.node` はそれ以上のバージョンを要求します。
-- `tools/sonar` は SonarSource のリントルールをリポジトリのルートから切り離し、独自の `package.json` と `bun.lock` で管理します。プラグインは TypeScript 7 に含まれない TypeScript のコンパイラー API を読むため、ルートにインストールすると、依存先の TypeScript 6 ではなくサイトの TypeScript 7 を見つけてしまうからです（[リントとフォーマット](/docs/tooling/lint-format#sonarsource-rules)）。`bun run tools:install` はリポジトリのルートの `bunfig.toml` を使ってこれをインストールするので、同じリリースの最低経過期間が適用されます。`deps:update` と毎週の更新 issue はそのパッケージも対象にし、`check:skills` はルートのパッケージとあわせてそれらを読みます。
+- `bunfig.toml` は `[install]` の下で `linker = "isolated"` を設定しています。そのため各パッケージは、フラットな `node_modules` が隣に置くものではなく、自分が宣言したパッケージだけを、宣言したバージョンで参照します。これにより `eslint-plugin-sonarjs` は依存先の TypeScript 6 を読み込めます。サイトが使う TypeScript 7 には、プラグインが読むコンパイラー API がもうないからです（[リントとフォーマット](/docs/tooling/lint-format#sonarsource-rules)）。また、`package.json` が宣言していないパッケージの import は、ほかのパッケージがそれをインストールしていても失敗するので、コードが import するパッケージはすべて宣言された依存関係です。
 - 唯一の例外は `remotion/` で、独自の npm ツールチェーンを持ち、ランディングページの動画を編集するときにだけインストールします。 その `typescript` は、Remotion の lint ルールを実行する `typescript-eslint` が peer 依存関係として受け入れる最新のリリースです。TypeScript 7 には `typescript-eslint` が読み込むコンパイラ API が含まれていないためです。サイトと共有するパッケージ（`@saasyland/stack`、`lucide-react`、`react`、`react-dom`、`use-intl`）は、サイトの `package.json` が受け入れる最も低いバージョンに固定します。動画がそれらをインポートするサイトのファイルを描画するためで、両者が異なると `src/data/__test__/cli.test.ts` が失敗します。
 
 ## リリースの最低経過期間 [#release-age]
@@ -67,7 +67,7 @@ bun run test:e2e:pr
 
 現在のパッチは次のとおりです。
 
-- `tools/sonar/patches/eslint-plugin-sonarjs@4.2.3.patch` は、`sonarjs/no-clear-text-protocols` がアドレスではなく名前として扱うホストに、`www.w3.org` と `schema.org` に加えて `www.sitemaps.org` を追加します。サイトマッププロトコルはすべてのサイトマップに、`http` で書いた名前空間 `http://www.sitemaps.org/schemas/sitemap/0.9` を求めます。`src/lib/sitemap.ts` はそれを書き出すため、このルールはどのリクエストも使わない名前を報告していました。また、RFC 3849 の IPv6 ドキュメント用プレフィックスを省略せずに書いた `2001:0db8:` を、`sonarjs/no-hardcoded-ip` が `2001:db8:` に加えて許可するプレフィックスに追加します。`src/integrations/better-auth/__test__/auth.middleware.test.ts` は、Better Auth が IPv6 クライアントをまとめる /64 プレフィックスを省略しない形で期待するためです。`tools/sonar` はこのパッチとともに `eslint-plugin-sonarjs` を 4.2.3 に固定します。
+- `patches/eslint-plugin-sonarjs@4.2.3.patch` は、`sonarjs/no-clear-text-protocols` がアドレスではなく名前として扱うホストに、`www.w3.org` と `schema.org` に加えて `www.sitemaps.org` を追加します。サイトマッププロトコルはすべてのサイトマップに、`http` で書いた名前空間 `http://www.sitemaps.org/schemas/sitemap/0.9` を求めます。`src/lib/sitemap.ts` はそれを書き出すため、このルールはどのリクエストも使わない名前を報告していました。また、RFC 3849 の IPv6 ドキュメント用プレフィックスを省略せずに書いた `2001:0db8:` を、`sonarjs/no-hardcoded-ip` が `2001:db8:` に加えて許可するプレフィックスに追加します。`src/integrations/better-auth/__test__/auth.middleware.test.ts` は、Better Auth が IPv6 クライアントをまとめる /64 プレフィックスを省略しない形で期待するためです。このパッチに合わせて `eslint-plugin-sonarjs` は 4.2.3 に固定されています。
 - `patches/@tanstack%2Frouter-core@1.172.0.patch` には 4 つの修正が含まれます。1 つは、ハイドレーション後のルーターの最初のレンダリングがウィンドウを先頭までスクロールし直さないようにする修正で、アップストリームには [TanStack/router#8933](https://github.com/TanStack/router/issues/8933) として報告しており、[TanStack/router#8934](https://github.com/TanStack/router/pull/8934) で提案している方法で修正しています。もう 1 つは、`transformReadableStreamWithRouter` が返すストリームの `highWaterMark` を 0 にする修正です。これにより、クローラーのリクエストで `renderRouterToStream` が `allReady` を待つまで、React のストリームを読むものはなくなります。デフォルトの 1 では、ストリームが React の出力をすぐに読み、React はストリーミングされるセクションが保留中のままページを送り、クローラーはそれぞれのセクションを、スクリプトが所定の位置へ移す非表示のセグメントとして受け取っていました。`e2e/specs/course-seo.spec.ts` は、クローラーがプレーヤーが所定の位置にあるレッスンを受け取ることを確認します。3 つ目は、リクエストの正規のアドレスを `leaveParams` 付きで組み立てる修正です。これにより、`/courses/$course` のようにパスに含まれる `$` は文字のまま扱われます。`loadServerRoute` はパスをルートのテンプレートとして読み、その `$course` にマッチのパラメーターを埋め込んで、ページの 404 の代わりに、`/undefined` か、`$` をパーセントエンコードしたパスへの 307 を返していました。`src/__test__/router-canonical-location.component.test.tsx` と `e2e/specs/not-found.spec.ts` は、そのようなパスがリダイレクトなしで応答することを確認します。4 つ目は、ページのハイドレーション用データ `$_TSR` を作るスクリプトが、`self.$_TSR` がまだ自分のものである間だけそのデータを削除するようにする修正です。Safari は、訪問者が離れたページの Promise のコールバックを、次のページの最初のスクリプトが実行された後もまだ実行し、その中の `self` と `window` はすでに次のページを指します。そのようなページがハイドレーションを終えると、その後片付けが `self` を通じて次のページのデータを、次のページが読む前に削除していたため、次のページはハイドレーション中にエラーを投げ、空白のままでした。
 - `patches/@tanstack%2Freact-router@1.171.0.patch` は、訪問者がページを離れるためにブラウザーがルートのチャンクを中止したとき、`lazyRouteComponent` がそのページを再読み込みしないようにします。これは [TanStack/router#8830](https://github.com/TanStack/router/pull/8830) で提案されている修正に、ページが `beforeunload` の後に読み込み始め、Safari がすぐに失敗させるチャンクと、Safari が `beforeunload` の後に発火することがあり、そのため訪問者がとどまったことを示さないページ自身の最初の `pageshow` への対応を加えたものです。それを示すのはバック・フォワード キャッシュからの `pageshow` だけです。同じ理由で、ルーターがブラウザーでマウントされるときに確認する正規のアドレスも `leaveParams` 付きで組み立てるため、そのようなパスで配信されたページはアドレスを `/undefined` に置き換えずに保ちます。
 - `patches/@tanstack%2Freact-start-client@1.168.46.patch` は、`hydrateStart` がハイドレーションの終了時に見つけた `window.$_TSR` ではなく、開始時に読んだ `$_TSR` をハイドレーション済みにするようにします。これがないと Safari では、訪問者がハイドレーション中に離れたページが次のページをハイドレーション済みにし、次のページはストリームが終わった時点で、ルーターが読む前に自分のハイドレーション用データを削除したため、ページは空白のままでした。`router-core` の 4 つ目の修正と合わせて、`e2e/specs/admin-users.spec.ts` がこれを確認します。管理者がセッションを終了したデバイスが、メールのリンクから開いたワークスペースがまだハイドレーション中のうちにワークスペースを開き、たどり着いたサインインページでサインインします。
@@ -96,10 +96,7 @@ bun run test:e2e:pr
 
 Dependabot のアラートは `remotion/package-lock.json` を対象にしますが、GitHub は `bun.lock` を読みません。そのため、アプリケーションは `bun audit` で、動画プロジェクトは `remotion/` 内の `npm audit` で確認します。アドバイザリーは、脆弱なパッケージを取り込んでいるパッケージの最新リリースで解消します。そのパッケージのバージョン範囲がすでに修正済みのリリースを許容している場合は、ロックファイルを更新するだけで十分です（`bun update`、または `remotion/` での `npm update`）。
 
-親パッケージのどのリリースもまだ修正を許容していない場合は、`overrides` のエントリーで脆弱なパッケージのバージョンを引き上げ、親パッケージのリリースが対応した時点でそのエントリーを削除します。現在のエントリーは次のとおりです。
-
-- `package.json`: `"minimatch": "^11.0.1"`。`shadcn` は `ts-morph` 26 と `@ts-morph/common` を経由して `minimatch` ^10 を使っており、GHSA-g3hv-75wg-m249 を修正するのは `minimatch` 11.0.1 だけです。[dsherret/ts-morph#1697](https://github.com/dsherret/ts-morph/pull/1697) を含む `ts-morph` のリリースに `shadcn` が依存するようになったら削除します。
-- `remotion/package.json`: `@typescript-eslint/typescript-estree` 配下の `minimatch` ^11.0.1 で、同じアドバイザリーへの対応です。`@remotion/eslint-config-flat` は `typescript-eslint` を 8.71.2 に固定しており、そのパーサーが `minimatch` ^10 を要求します。[typescript-eslint/typescript-eslint#13145](https://github.com/typescript-eslint/typescript-eslint/pull/13145) を含む `typescript-eslint` のリリースに `@remotion/eslint-config-flat` が依存するようになったら削除します。
+親パッケージのどのリリースもまだ修正を許容していない場合は、`overrides` のエントリーで脆弱なパッケージのバージョンを引き上げ、親パッケージのリリースが対応した時点でそのエントリーを削除します。現在は必要ありません。
 
 `bun audit` は、適用できる修正のないアドバイザリーを 1 件まだ報告します。
 
@@ -125,7 +122,7 @@ Dependabot のアラートは `remotion/package-lock.json` を対象にします
 "vitest": "<version>"
 ```
 
-これらの行と、`overrides` 配下の同じ `vite` エイリアスと `vitest` のバージョンは、Vite+ 自身の移行ツールが書き出すものとまったく同じです。`vite-plus` は正確なバージョンに固定され、Bun はコアを直接の `vite` 依存関係として必要とし、`vitest` は `@vitest/coverage-v8` とテストの型が必要とするため記載されています。コアが同梱する Vite のリリースは `vp toolchain` で表示できます。これらは `bun update` ではなく、`vp migrate` でまとめてアップグレードします。どれかを削除できるかどうかを知りたい場合は、プロジェクトをコピーし、コピーに対して `vp migrate` を実行して結果の差分を取ってください。推論で判断してはいけません。`overrides` 配下の `minimatch` エントリーは上で説明したセキュリティ対応で、`vp migrate` はそれを変更しません。
+これらの行と、`overrides` 配下の同じ `vite` エイリアスと `vitest` のバージョンは、Vite+ 自身の移行ツールが書き出すものとまったく同じです。`vite-plus` は正確なバージョンに固定され、Bun はコアを直接の `vite` 依存関係として必要とし、`vitest` は `@vitest/coverage-v8` とテストの型が必要とするため記載されています。コアが同梱する Vite のリリースは `vp toolchain` で表示できます。これらは `bun update` ではなく、`vp migrate` でまとめてアップグレードします。どれかを削除できるかどうかを知りたい場合は、プロジェクトをコピーし、コピーに対して `vp migrate` を実行して結果の差分を取ってください。推論で判断してはいけません。
 
 `src/integrations/polar/polar.vite.ts` が設定する `build.rolldownOptions.external` には、`@polar-sh/sdk` の省略可能なピア依存関係のうち、インストールされておらず Worker からツリーシェイキングで除かれるものを列挙しています。[Vite+](/docs/tooling/vite-plus) を参照してください。Polar がパッケージングを修正したら、このリストを削除します。
 

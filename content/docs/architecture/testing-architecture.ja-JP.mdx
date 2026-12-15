@@ -71,7 +71,7 @@ bun run test:journey
 
 `.github/workflows/ci.yml` はプルリクエストとマージキューのグループで実行され、マージキューがテストしていないコミットが `main` に push されたときは `.github/workflows/deploy.yml` がそれを実行します。
 
-1. `bun run check`：`generate:cn`、`check:comments`、`check:i18n`、`check:content`、`check:glossary`、`check:flows`、`check:skills`、その後に SonarSource のリントルールをインストールする `tools:install`、最後にフォーマット、lint、型チェック
+1. `bun run check`：`generate:cn`、`check:comments`、`check:i18n`、`check:content`、`check:glossary`、`check:flows`、`check:skills`、その後にフォーマット、lint、型チェック
 2. <RepositoryFact name="vitestShards" /> 個のシャードで並列に実行する `bun run
    test:coverage`。最後のジョブがそのカバレッジを統合し、しきい値と照合します
 3. `scripts/features.ts` のシナリオごとに 1 回ずつ並列に実行する `bun run check:features`

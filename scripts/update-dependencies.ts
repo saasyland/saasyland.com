@@ -4,17 +4,13 @@ import {
   type Dependency,
   type LatestVersion,
   type OutdatedDependency,
-  type ToolPackage,
   VITE_PLUS,
-  bunfigOption,
   isRange,
   isUpdatedByCommand,
   latestVersion,
   outdatedDependencies,
   readDependencies,
   readMinimumReleaseAge,
-  readRepositoryDependencies,
-  readToolPackages,
 } from "~/scripts/dependencies"
 import { type ActionChange, type LatestRelease, latestRelease, updateActions } from "~/scripts/github-actions"
 import { runCommand } from "~/scripts/run-command"
@@ -34,19 +30,15 @@ const migrateCommands = (dependencies: readonly Dependency[], latestVitePlus: st
   return [["x", `--package=${VITE_PLUS}@${latestVitePlus}`, "vp", "migrate", ...MIGRATE_OPTIONS]]
 }
 
-const rangeUpdateCommands = (dependencies: readonly Dependency[], location: readonly string[] = []): string[][] => {
+const rangeUpdateCommands = (dependencies: readonly Dependency[]): string[][] => {
   const ranges = dependencies.filter(({ spec }) => isRange(spec)).map(({ name }) => name)
 
-  return ranges.length === 0 ? [] : [["update", ...location, "--latest", ...ranges]]
+  return ranges.length === 0 ? [] : [["update", "--latest", ...ranges]]
 }
 
-const toolUpdateCommands = (tools: readonly ToolPackage[]): string[][] =>
-  tools.flatMap(({ dependencies, directory }) => rangeUpdateCommands(dependencies, ["--cwd", directory, bunfigOption(directory)]))
-
-export const updateCommands = (dependencies: readonly Dependency[], tools: readonly ToolPackage[], latestVitePlus: string): string[][] => [
+export const updateCommands = (dependencies: readonly Dependency[], latestVitePlus: string): string[][] => [
   ...migrateCommands(dependencies, latestVitePlus),
   ...rangeUpdateCommands(dependencies),
-  ...toolUpdateCommands(tools),
   [...SKILLS_UPDATE_SCRIPT],
 ]
 
@@ -74,7 +66,7 @@ export const updateDependencies = async ({
   root: string
   run: Run
 }): Promise<UpdateReport> => {
-  const commands = updateCommands(readDependencies(root), readToolPackages(root), await latestOf(VITE_PLUS))
+  const commands = updateCommands(readDependencies(root), await latestOf(VITE_PLUS))
   const failed = commands.find((args) => run(args) !== SUCCESS_EXIT_CODE)
 
   if (failed !== undefined) {
@@ -83,7 +75,7 @@ export const updateDependencies = async ({
 
   const actions = updateActions(root, releaseOf)
 
-  return { actions, pinned: pinnedReport(await outdatedDependencies(readRepositoryDependencies(root), latestOf)) }
+  return { actions, pinned: pinnedReport(await outdatedDependencies(readDependencies(root), latestOf)) }
 }
 
 if (import.meta.main) {

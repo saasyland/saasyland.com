@@ -23,8 +23,7 @@ Sobald die Pakete installiert sind, führt das Lifecycle-Skript `prepare` Folgen
 
 1. `vp config --no-agent`, das den Git-Hook-Dispatcher für `.vite-hooks/` installiert (Pre-Commit-Prüfungen, den Hook für Commit-Nachrichten und den Hook `post-checkout`, der den Dispatcher in neuen Worktrees installiert).
 2. `scripts/verify-git-hooks.ts`, das die Installation scheitern lässt, wenn Git diesen Dispatcher nicht ausführen würde, und den Befehl ausgibt, der das behebt.
-3. `bun run tools:install`, das `tools/sonar`, das Paket mit den Lint-Regeln von SonarSource, aus seinem eigenen `bun.lock` installiert ([Linting und Formatierung](/docs/tooling/lint-format#sonarsource-rules)).
-4. `bun run generate:cn`, das die Tabellen für das Zusammenführen von Klassen in `.source/cn-tables.ts` erzeugt.
+3. `bun run generate:cn`, das die Tabellen für das Zusammenführen von Klassen in `.source/cn-tables.ts` erzeugt.
 
 Jeder Git-Worktree ist ein eigener Checkout mit eigenem `node_modules` und eigenem Dispatcher, führe die Installation also auch in jedem neuen Worktree aus; [Git und Pull-Requests](/docs/conventions/git-workflow#hooks-in-every-worktree) erklärt, warum.
 
@@ -39,7 +38,7 @@ Der erste Befehl gibt `.vite-hooks/_` aus. Der zweite meldet den Dispatcher als 
 
 ## Ohne Lifecycle-Skripte
 
-Wenn du wie die CI mit `--ignore-scripts` installierst, führe anschließend `bun run typegen` aus. Es führt `cf workers types --mode development` aus, das die Worker-Typen in `.cloudflare/types/index.d.ts` aus `cloudflare.config.ts` erzeugt, danach `generate:cn`. `bun run check` installiert `tools/sonar` selbst, bevor es lintet. Die Git-Hooks installiert `bun run typegen` nicht, bleib auf deinem eigenen Rechner also bei der normalen Installation: Ohne Dispatcher committet Git, ohne die Prüfungen des Hooks `pre-commit` auszuführen.
+Wenn du wie die CI mit `--ignore-scripts` installierst, führe anschließend `bun run typegen` aus. Es führt `cf workers types --mode development` aus, das die Worker-Typen in `.cloudflare/types/index.d.ts` aus `cloudflare.config.ts` erzeugt, danach `generate:cn`. Die Git-Hooks installiert es nicht, bleib auf deinem eigenen Rechner also bei der normalen Installation: Ohne Dispatcher committet Git, ohne die Prüfungen des Hooks `pre-commit` auszuführen.
 
 ## Optionale Extras
 

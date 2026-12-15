@@ -1,5 +1,4 @@
 /node_modules
-/tools/sonar/node_modules/
 /.pnp
 .pnp.*
 .bun-cache

@@ -1,9 +1,8 @@
 import { type ParseError, parse } from "jsonc-parser"
 import { readFileSync } from "node:fs"
-import { join, posix } from "node:path"
+import { join } from "node:path"
 import * as zod from "zod"
 
-import { SONAR_TOOL_DIRECTORY } from "../src/data/sonar.ts"
 import { MILLISECONDS_PER_SECOND } from "../src/lib/duration.ts"
 import { firstDifference } from "../src/lib/sort-order.ts"
 
@@ -13,7 +12,6 @@ export const BUN_LOCK = "bun.lock"
 export const NPM_REGISTRY = "https://registry.npmjs.org"
 export const VITE_PLUS = "vite-plus"
 export const VITE_PLUS_BUNDLED: readonly string[] = ["vite", "vitest"]
-export const TOOL_PACKAGES: readonly string[] = [SONAR_TOOL_DIRECTORY]
 
 const RANGE_SPEC = /^[\^~]/u
 const SCRIPT_TOOL = /\bbunx (?:--bun )?(?<name>@?[\w.-]+(?:\/[\w.-]+)?)@(?<version>\d+\.\d+\.\d+[\w.-]*)/gu
@@ -91,21 +89,6 @@ export const readDependencies = (root: string): Dependency[] => {
 
   return [...installed, ...readScriptTools(scripts)].toSorted((left, right) => left.name.localeCompare(right.name))
 }
-
-export interface ToolPackage {
-  readonly dependencies: readonly Dependency[]
-  readonly directory: string
-}
-
-export const bunfigOption = (directory: string): string => `--config=${posix.relative(directory, BUNFIG)}`
-
-export const readToolPackages = (root: string): ToolPackage[] =>
-  TOOL_PACKAGES.map((directory) => ({ dependencies: readDependencies(join(root, directory)), directory }))
-
-export const readRepositoryDependencies = (root: string): Dependency[] => [
-  ...readDependencies(root),
-  ...readToolPackages(root).flatMap(({ dependencies }) => dependencies),
-]
 
 export const isRange = (spec: string): boolean => RANGE_SPEC.test(spec)
 

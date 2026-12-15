@@ -11,7 +11,7 @@ Vite+ runs oxfmt for formatting and oxlint for linting, both configured in the `
 bun run check
 ```
 
-It runs `generate:cn`, `check:comments`, `check:i18n`, `check:content`, `check:glossary`, `check:flows`, `check:skills`, `tools:install`, which installs the package that holds SonarSource's rules, `vp check`, which checks formatting, runs the lint rules and type-checks the files the linter reads, and `check:types`, which type-checks every file of `tsconfig.json` with `tsc`, the browser suite in `e2e` included. Use `bun run lint`, `bun run format` and `bun run format:check` for one tool at a time.
+It runs `generate:cn`, `check:comments`, `check:i18n`, `check:content`, `check:glossary`, `check:flows`, `check:skills`, `vp check`, which checks formatting, runs the lint rules and type-checks the files the linter reads, and `check:types`, which type-checks every file of `tsconfig.json` with `tsc`, the browser suite in `e2e` included. Use `bun run lint`, `bun run format` and `bun run format:check` for one tool at a time.
 
 ## Formatting
 
@@ -38,7 +38,7 @@ Fix the cause of a lint error. Do not add disable comments, `@ts-expect-error` o
 
 oxlint also runs SonarSource's rules for JavaScript and TypeScript, from `eslint-plugin-sonarjs`, as errors: <RepositoryFact name="sonarLintedRules" /> rules of its recommended set. Because they run inside `vp lint`, they run wherever the linter runs: in `bun run check` and the CI job that runs it, in the pre-commit hook on the staged files and in an editor's oxlint extension.
 
-The plugin is installed in a package of its own, `tools/sonar`, with its own `bun.lock`. It reads the TypeScript compiler API through `ts-api-utils`, which the root install would place beside the website's TypeScript 7, a version without that API, so the plugin would fail to load; inside `tools/sonar` it finds the TypeScript 6 it depends on. `bun run tools:install` installs the package with `--frozen-lockfile` and the root `bunfig.toml`, so the same [release age](/docs/conventions/dependencies#release-age) applies. `bun install` runs it through `prepare`, and `bun run check` and the pre-commit hook run it before the linter, because CI installs without lifecycle scripts.
+`eslint-plugin-sonarjs` is a development dependency of the website, which `bun install` installs with the others under the same [release age](/docs/conventions/dependencies#release-age). It reads the TypeScript compiler API through `ts-api-utils`, which TypeScript 7, the website's version, no longer ships, so the plugin depends on a TypeScript 6 of its own. Bun's isolated linker gives every package the versions it declares, so the plugin loads that TypeScript 6 while the website keeps TypeScript 7 ([Dependencies](/docs/conventions/dependencies#upgrading)).
 
 `src/data/sonar.ts` lists what runs: `SONAR_RULES`, the recommended rules that need no type information, and `SONAR_TYPE_AWARE_RULES`, what covers each recommended rule that needs it. `vite.config.ts` turns the rules on from those lists, and `scripts/sonar-lint-plugin.ts`, which loads the plugin for oxlint, refuses to load when the plugin's recommended set differs from them, so a new release that adds or drops a rule fails the lint run until the lists follow.
 

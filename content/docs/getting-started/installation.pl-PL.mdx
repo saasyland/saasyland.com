@@ -23,8 +23,7 @@ Gdy pakiety są już na miejscu, skrypt cyklu życia `prepare`:
 
 1. Uruchamia `vp config --no-agent`, który instaluje dyspozytor hooków Git dla `.vite-hooks/` (kontrole pre-commit, hook komunikatu commita i hook `post-checkout`, który instaluje dyspozytor w nowych worktree).
 2. Uruchamia `scripts/verify-git-hooks.ts`, który przerywa instalację błędem, gdy Git nie uruchomiłby tego dyspozytora, i wypisuje polecenie, które to naprawia.
-3. Uruchamia `bun run tools:install`, który instaluje `tools/sonar`, pakiet z regułami lintera SonarSource, na podstawie jego własnego `bun.lock` ([Lint i formatowanie](/docs/tooling/lint-format#sonarsource-rules)).
-4. Uruchamia `bun run generate:cn`, który buduje tablice scalania klas w `.source/cn-tables.ts`.
+3. Uruchamia `bun run generate:cn`, który buduje tablice scalania klas w `.source/cn-tables.ts`.
 
 Każdy worktree Git to osobna kopia robocza z własnym `node_modules` i własnym dyspozytorem, więc instalację uruchom też w każdym nowym worktree; [Git i pull requesty](/docs/conventions/git-workflow#hooks-in-every-worktree) wyjaśniają dlaczego.
 
@@ -39,7 +38,7 @@ Pierwsze polecenie wypisuje `.vite-hooks/_`. Drugie zgłasza zainstalowany dyspo
 
 ## Bez skryptów cyklu życia
 
-Jeśli instalujesz z `--ignore-scripts`, tak jak CI, uruchom potem `bun run typegen`. Uruchamia ono `cf workers types --mode development`, które generuje typy Workera w `.cloudflare/types/index.d.ts` na podstawie `cloudflare.config.ts`, a potem `generate:cn`. `bun run check` sam instaluje `tools/sonar` przed lintowaniem. `bun run typegen` nie instaluje hooków Git, więc na własnym komputerze zostań przy zwykłej instalacji: bez dyspozytora Git tworzy commity bez kontroli hooka `pre-commit`.
+Jeśli instalujesz z `--ignore-scripts`, tak jak CI, uruchom potem `bun run typegen`. Uruchamia ono `cf workers types --mode development`, które generuje typy Workera w `.cloudflare/types/index.d.ts` na podstawie `cloudflare.config.ts`, a potem `generate:cn`. Nie instaluje hooków Git, więc na własnym komputerze zostań przy zwykłej instalacji: bez dyspozytora Git tworzy commity bez kontroli hooka `pre-commit`.
 
 ## Opcjonalne dodatki
 

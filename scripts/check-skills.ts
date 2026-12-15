@@ -5,7 +5,7 @@ import process from "node:process"
 
 import { SKILL_SOURCES } from "~/src/data/skills"
 
-import { BUN_LOCK, type Dependency, PACKAGE_JSON, readRepositoryDependencies } from "~/scripts/dependencies"
+import { BUN_LOCK, type Dependency, PACKAGE_JSON, readDependencies } from "~/scripts/dependencies"
 import { FAILURE_EXIT_CODE } from "~/scripts/run-command"
 import {
   type PackageVersions,
@@ -235,7 +235,7 @@ export const skillProblems = (root: string): string[] => {
 
   return [
     ...sourceProblems(skills),
-    ...packageProblems(readRepositoryDependencies(root), readRecordedVersions(root)),
+    ...packageProblems(readDependencies(root), readRecordedVersions(root)),
     ...installProblems(root, skills),
   ]
 }

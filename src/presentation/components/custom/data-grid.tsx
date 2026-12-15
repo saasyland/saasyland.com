@@ -1,4 +1,4 @@
-import { type ComponentType, type JSX, type ReactNode, useMemo, useRef, useState } from "react"
+import { type ComponentType, type JSX, type ReactNode, useEffect, useEffectEvent, useMemo, useRef, useState } from "react"
 
 import { type QueryClient, type UseQueryOptions, keepPreviousData, skipToken, useQuery, useQueryClient } from "@tanstack/react-query"
 import {
@@ -128,6 +128,9 @@ const NO_ROWS: never[] = []
 const NO_ORDER: ColumnOrderState = []
 
 const NO_SIZING: ColumnSizingState = {}
+
+const sameSizing = (first: ColumnSizingState, second: ColumnSizingState): boolean =>
+  Object.keys(first).length === Object.keys(second).length && Object.entries(first).every(([column, size]) => second[column] === size)
 
 const CLIENT_QUERY_KEY = ["data-grid"]
 
@@ -268,6 +271,7 @@ const useGridLayout = <TData extends DataGridRow>(
   const columnSizing = preferences.columnSizing ?? NO_SIZING
 
   return {
+    columnSizing,
     density: preferences.density ?? DATA_GRID_DENSITY.COMFORTABLE,
     isChanged: Object.keys(preferences).length > 0,
     onColumnOrderChange: (updater: Updater<ColumnOrderState>) => {
@@ -276,21 +280,23 @@ const useGridLayout = <TData extends DataGridRow>(
     onColumnPinningChange: (updater: Updater<ColumnPinningState>) => {
       update({ columnPinning: withFixedColumnsPinned(functionalUpdate(updater, columnPinning), NO_FIXED_COLUMNS) })
     },
-    onColumnSizingChange: (updater: Updater<ColumnSizingState>) => {
-      update({ columnSizing: functionalUpdate(updater, columnSizing) })
-    },
     onColumnVisibilityChange: (updater: Updater<ColumnVisibilityState>) => {
       update({ columnVisibility: functionalUpdate(updater, columnVisibility) })
     },
     pageSize: preferences.pageSize ?? DEFAULT_PAGE_SIZE,
     reset,
+    saveSizing: (sizing: ColumnSizingState) => {
+      if (!sameSizing(sizing, columnSizing)) {
+        update({ columnSizing: sizing })
+      }
+    },
     setDensity: (density: DataGridDensity) => {
       update({ density })
     },
     setPageSize: (pageSize: PageSize) => {
       update({ pageSize })
     },
-    state: { columnOrder, columnPinning, columnSizing, columnVisibility },
+    state: { columnOrder, columnPinning, columnVisibility },
   }
 }
 
@@ -534,6 +540,7 @@ const useDataGrid = <TData extends DataGridRow>(
     features: dataGridFeatures,
     getRowId: (row) => row.id,
     globalFilterFn: "includesString",
+    initialState: { columnSizing: layout.columnSizing },
     manualFiltering: isServer,
     manualPagination: isServer,
     manualSorting: isServer,
@@ -541,7 +548,6 @@ const useDataGrid = <TData extends DataGridRow>(
     onColumnFiltersChange: grid.onColumnFiltersChange,
     onColumnOrderChange: layout.onColumnOrderChange,
     onColumnPinningChange: layout.onColumnPinningChange,
-    onColumnSizingChange: layout.onColumnSizingChange,
     onColumnVisibilityChange: layout.onColumnVisibilityChange,
     onPaginationChange: grid.onPaginationChange,
     onRowSelectionChange: grid.onRowSelectionChange,
@@ -555,6 +561,17 @@ const useDataGrid = <TData extends DataGridRow>(
     },
   })
   const drag = useRowDrag({ announce, isEnabled: isStoredOrder, isServer, onReorder, order, table })
+  const { columnResizing, columnSizing } = table.state
+  const isResizing = columnResizing.isResizingColumn !== false
+  const saveSizing = useEffectEvent((sizing: ColumnSizingState) => {
+    layout.saveSizing(sizing)
+  })
+
+  useEffect(() => {
+    if (!isResizing) {
+      saveSizing(columnSizing)
+    }
+  }, [columnSizing, isResizing])
 
   return {
     collectRows: (): Promise<readonly TData[]> => {
@@ -567,6 +584,10 @@ const useDataGrid = <TData extends DataGridRow>(
     grid,
     layout,
     page,
+    resetLayout: () => {
+      layout.reset()
+      table.resetColumnSizing(true)
+    },
     table,
   }
 }
@@ -577,7 +598,7 @@ export const DataGrid = <TData extends DataGridRow>(props: DataGridProps<TData>)
   const { bulkActions, empty, emptyDescription, id, isCompact = false, label, search } = props
   const [announcement, setAnnouncement] = useState("")
   const [width, setWidth] = useState(0)
-  const { collectRows, drag, grid, layout, page, table } = useDataGrid(props, setAnnouncement, width)
+  const { collectRows, drag, grid, layout, page, resetLayout, table } = useDataGrid(props, setAnnouncement, width)
   const isFiltered = grid.state.globalFilter.length > 0 || grid.state.columnFilters.length > 0
 
   return (
@@ -590,7 +611,7 @@ export const DataGrid = <TData extends DataGridRow>(props: DataGridProps<TData>)
           id={id}
           isChanged={layout.isChanged}
           onDensityChange={layout.setDensity}
-          onReset={layout.reset}
+          onReset={resetLayout}
           onSearch={grid.onSearch}
           search={grid.search}
           searchLabel={search}

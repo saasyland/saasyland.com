@@ -31,7 +31,7 @@ Jede Filterart entspricht einer registrierten Funktion in `DATA_GRID_FILTER_FNS`
 
 ## Zustand
 
-Das Raster steuert jeden Teil des Zustands, den es verwendet. Paginierung, Sortierung, Spaltenfilter, die Suche und die Auswahl liegen im Komponenten-State und springen auf die erste Seite und eine leere Auswahl zurück, wenn sich die Suche, ein Filter, die Sortierung oder die Seite ändert. Sichtbarkeit, Reihenfolge, Anheften und Größen der Spalten kommen zusammen mit der Dichte und der Seitengröße aus `useDataGridPreferences` (`src/hooks/use-data-grid-preferences.ts`), das sie über `useSyncExternalStore` in `localStorage` liest und schreibt und auf dem Server die Standardwerte rendert.
+Das Raster steuert jeden Teil des Zustands, den es verwendet, außer den Spaltenbreiten. Paginierung, Sortierung, Spaltenfilter, die Suche und die Auswahl liegen im Komponenten-State und springen auf die erste Seite und eine leere Auswahl zurück, wenn sich die Suche, ein Filter, die Sortierung oder die Seite ändert. Sichtbarkeit, Reihenfolge und Anheften der Spalten kommen zusammen mit der Dichte und der Seitengröße aus `useDataGridPreferences` (`src/hooks/use-data-grid-preferences.ts`), das sie über `useSyncExternalStore` in `localStorage` liest und schreibt und auf dem Server die Standardwerte rendert. Die gespeicherten Breiten sind der `initialState.columnSizing` der Tabelle, und die Tabelle hält die Breiten in ihrem eigenen Zustand. Ein Ziehen am Rand einer Spalte rendert das Raster daher bei jeder Bewegung, schreibt `localStorage` aber nur einmal, wenn das Ziehen endet, statt bei jeder Bewegung; ein Tastendruck auf dem Trenner schreibt die neue Breite sofort.
 
 ## Verwandte Seiten
 

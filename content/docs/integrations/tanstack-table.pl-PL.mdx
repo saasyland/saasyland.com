@@ -31,7 +31,7 @@ Każdy rodzaj filtra odpowiada jednej zarejestrowanej funkcji w `DATA_GRID_FILTE
 
 ## Stan
 
-Siatka kontroluje każdą część stanu, której używa. Paginacja, sortowanie, filtry kolumn, wyszukiwanie i zaznaczenie są przechowywane w stanie komponentu i wracają do pierwszej strony i pustego zaznaczenia, gdy zmienia się wyszukiwanie, filtr, sortowanie lub strona. Widoczność, kolejność, przypięcie i rozmiary kolumn, razem z gęstością i rozmiarem strony, pochodzą z `useDataGridPreferences` (`src/hooks/use-data-grid-preferences.ts`), który odczytuje je i zapisuje w `localStorage` przez `useSyncExternalStore` i na serwerze renderuje wartości domyślne.
+Siatka kontroluje każdą część stanu, której używa, poza szerokością kolumn. Paginacja, sortowanie, filtry kolumn, wyszukiwanie i zaznaczenie są przechowywane w stanie komponentu i wracają do pierwszej strony i pustego zaznaczenia, gdy zmienia się wyszukiwanie, filtr, sortowanie lub strona. Widoczność, kolejność i przypięcie kolumn, razem z gęstością i rozmiarem strony, pochodzą z `useDataGridPreferences` (`src/hooks/use-data-grid-preferences.ts`), który odczytuje je i zapisuje w `localStorage` przez `useSyncExternalStore` i na serwerze renderuje wartości domyślne. Zapisane szerokości są `initialState.columnSizing` tabeli, a tabela trzyma szerokości we własnym stanie, więc przeciąganie krawędzi kolumny renderuje siatkę przy każdym ruchu, ale zapisuje `localStorage` tylko raz, gdy przeciąganie się kończy, a nie przy każdym ruchu; naciśnięcie klawisza na separatorze zapisuje nową szerokość od razu.
 
 ## Powiązane strony
 

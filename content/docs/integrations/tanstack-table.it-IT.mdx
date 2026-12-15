@@ -31,7 +31,7 @@ Ogni tipo di filtro corrisponde a una funzione registrata in `DATA_GRID_FILTER_F
 
 ## Stato
 
-La griglia controlla ogni parte dello stato che usa. Paginazione, ordinamento, filtri delle colonne, ricerca e selezione vivono nello stato del componente e tornano alla prima pagina e a una selezione vuota quando cambiano la ricerca, un filtro, l’ordinamento o la pagina. Visibilità, ordine, fissaggio e dimensioni delle colonne, insieme alla densità e alla dimensione della pagina, vengono da `useDataGridPreferences` (`src/hooks/use-data-grid-preferences.ts`), che li legge e li scrive in `localStorage` tramite `useSyncExternalStore` e mostra i valori predefiniti sul server.
+La griglia controlla ogni parte dello stato che usa, tranne la larghezza delle colonne. Paginazione, ordinamento, filtri delle colonne, ricerca e selezione vivono nello stato del componente e tornano alla prima pagina e a una selezione vuota quando cambiano la ricerca, un filtro, l’ordinamento o la pagina. Visibilità, ordine e fissaggio delle colonne, insieme alla densità e alla dimensione della pagina, vengono da `useDataGridPreferences` (`src/hooks/use-data-grid-preferences.ts`), che li legge e li scrive in `localStorage` tramite `useSyncExternalStore` e mostra i valori predefiniti sul server. Le larghezze salvate sono l’`initialState.columnSizing` della tabella, e la tabella tiene le larghezze nel proprio stato, quindi trascinare il bordo di una colonna rifà il render della griglia a ogni movimento ma scrive in `localStorage` una sola volta, alla fine del trascinamento, invece che a ogni movimento; un tasto sul separatore scrive subito la nuova larghezza.
 
 ## Pagine correlate
 

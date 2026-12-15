@@ -31,7 +31,7 @@ Cada tipo de filtro corresponde a uma função registrada em `DATA_GRID_FILTER_F
 
 ## Estado
 
-A grade controla cada parte do estado que usa. Paginação, ordenação, filtros de coluna, a busca e a seleção ficam no estado do componente e voltam para a primeira página e uma seleção vazia quando a busca, um filtro, a ordenação ou a página mudam. Visibilidade, ordem, fixação e dimensionamento das colunas, com a densidade e o tamanho da página, vêm de `useDataGridPreferences` (`src/hooks/use-data-grid-preferences.ts`), que os lê e grava em `localStorage` por meio de `useSyncExternalStore` e renderiza os padrões no servidor.
+A grade controla cada parte do estado que usa, exceto a largura das colunas. Paginação, ordenação, filtros de coluna, a busca e a seleção ficam no estado do componente e voltam para a primeira página e uma seleção vazia quando a busca, um filtro, a ordenação ou a página mudam. Visibilidade, ordem e fixação das colunas, com a densidade e o tamanho da página, vêm de `useDataGridPreferences` (`src/hooks/use-data-grid-preferences.ts`), que os lê e grava em `localStorage` por meio de `useSyncExternalStore` e renderiza os padrões no servidor. As larguras salvas são o `initialState.columnSizing` da tabela, e a tabela guarda as larguras no próprio estado, então arrastar a borda de uma coluna renderiza a grade a cada movimento, mas grava em `localStorage` uma vez só, quando o arraste termina, e não a cada movimento; uma tecla no separador grava a nova largura na hora.
 
 ## Páginas relacionadas
 

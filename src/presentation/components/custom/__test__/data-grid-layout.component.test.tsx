@@ -23,6 +23,8 @@ const openColumnMenu = async (user: ReturnType<typeof userEvent.setup>, name: st
   return screen.getByRole("menu")
 }
 
+const storedDrag = (): string | null => localStorage.getItem(`${STORED}dragged`)
+
 const announced = (): string | null => document.querySelector("[aria-live=polite].sr-only")?.textContent ?? null
 
 const dataTransfer = () => {
@@ -218,6 +220,25 @@ describe("data grid column dragging and resizing", () => {
 
     expect(resizer).toHaveAttribute("aria-valuenow", "192")
     expect(JSON.parse(localStorage.getItem(`${STORED}sized`) ?? "")).toStrictEqual({ columnSizing: { team: 192 } })
+  })
+
+  it("keeps a dragged width in the browser once, when the drag ends, and forgets it with the layout reset", async () => {
+    const user = userEvent.setup()
+    renderGrid({ id: "dragged" })
+    const resizer = screen.getByRole("separator", { name: "Resize the Team column" })
+
+    fireEvent.mouseDown(resizer, { clientX: 100 })
+    for (const clientX of [110, 120, 130, 140]) {
+      fireEvent.mouseMove(document, { clientX })
+    }
+    expect(storedDrag()).toBeNull()
+    fireEvent.mouseUp(document, { clientX: 140 })
+
+    expect(resizer).toHaveAttribute("aria-valuenow", "216")
+    expect(JSON.parse(storedDrag() ?? "")).toStrictEqual({ columnSizing: { team: 216 } })
+    await user.click(screen.getByRole("button", { name: toolbar.reset }))
+    expect(storedDrag()).toBeNull()
+    expect(resizer).toHaveAttribute("aria-valuenow", "176")
   })
 
   it("resizes a column by dragging its edge and resets it with a double click", async () => {

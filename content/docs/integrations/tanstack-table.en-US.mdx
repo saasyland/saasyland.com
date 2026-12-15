@@ -31,7 +31,7 @@ Each filter kind maps to one registered function in `DATA_GRID_FILTER_FNS`, whic
 
 ## State
 
-The grid controls every slice it uses. Pagination, sorting, column filters, the search and the selection live in component state and go back to the first page and an empty selection when the search, a filter, the sorting or the page changes. Column visibility, order, pinning and sizing, with the density and the page size, come from `useDataGridPreferences` (`src/hooks/use-data-grid-preferences.ts`), which reads and writes them in `localStorage` through `useSyncExternalStore` and renders the defaults on the server.
+The grid controls every slice it uses but the column widths. Pagination, sorting, column filters, the search and the selection live in component state and go back to the first page and an empty selection when the search, a filter, the sorting or the page changes. Column visibility, order and pinning, with the density and the page size, come from `useDataGridPreferences` (`src/hooks/use-data-grid-preferences.ts`), which reads and writes them in `localStorage` through `useSyncExternalStore` and renders the defaults on the server. The stored widths are the table's `initialState.columnSizing`, and the table keeps the widths in its own state, so a drag on a column's edge renders the grid on each move but writes `localStorage` once, when the drag ends, instead of on every move; a key press on the separator writes the new width at once.
 
 ## Related pages
 

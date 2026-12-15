@@ -6,7 +6,7 @@ metaDescription: "Como rodar vários agentes de IA em paralelo no mesmo reposit�
 excerpt: "Cinco agentes em um repositório não são cinco vezes um agente. São uma equipe sem conversa de corredor, que divide uma máquina, uma branch principal e um host de preview. Este guia transforma 145 pull requests mesclados, e os incidentes entre eles, em regras que qualquer equipe pode aplicar já na segunda-feira."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-13
+updated: 2026-12-15
 image: /images/blog/running-ai-coding-agents-in-parallel.webp
 imageAlt: "Quatro fileiras de quadrados cinza convergem, por um único quadrado ciano, em uma só fileira de quadrados brancos, e um quadrado riscado fica para trás."
 tags:
@@ -323,17 +323,17 @@ Pense nas permissões em quatro camadas, da mais fraca para a mais forte. Cada u
 1. **Instruções.** O AGENTS.md e o briefing dizem o que um agente deve e não deve fazer. Eles definem a intenção, e um agente que segue uma instrução desatualizada ou ambígua a segue com convicção.
 2. **O harness.** O próprio sistema de permissões do agente pergunta antes de certos comandos ou os recusa. No Claude Code, as regras são avaliadas em ordem, primeiro deny, depois ask, depois allow, e a primeira correspondência decide. A nossa configuração também passa as ações por um classificador. Ele recusou, em momentos diferentes, um force-push na branch de um pull request que já tinha sido enviada, o merge de um pull request novo que ninguém tinha revisado e matar um processo que o agente não tinha iniciado. Quando, mais tarde, os agentes passaram a poder dar force-push com lease nas suas próprias branches, as regras de permissão permitiram exatamente esse padrão de comando, e nada mais amplo.
 3. **O servidor.** A proteção de branch, as verificações obrigatórias e os deploys obrigatórios não se importam com a forma como um comando foi escrito. A documentação do Claude Code deixa explícito que uma regra de Bash compara o texto do comando, então uma regra contra `git push` não impede `git -C . push`, e “não é uma barreira de segurança em torno do programa”. A nossa branch principal só aceita pull requests pela fila de merge, que faz o squash de cada um, exige histórico linear, recusa force-pushes e exclusão e exige as verificações do `ci.yml`, entre elas a suíte de navegador no Chromium e no WebKit e o upload do Worker. Essa é a camada que se sustenta quando as outras duas falham.
-4. **Pessoas.** Alguns passos são irreversíveis ou gastam dinheiro ou confiança, e esses, de propósito, passam por uma pessoa: publicar um pacote no npm espera que uma pessoa o aprove com autenticação de dois fatores, e deploys, migrações remotas e secrets são passos humanos.
+4. **Pessoas.** Alguns passos são irreversíveis ou gastam dinheiro ou confiança, e esses, de propósito, passam por uma pessoa: publicar um pacote no npm espera que uma pessoa o aprove com autenticação de dois fatores, e rodar à mão um deploy ou uma migração remota, ou mudar um secret, é um passo humano; cada merge faz o deploy de preview e produção e aplica suas migrações pela CI.
 
 Para os nossos agentes, o resultado é este:
 
-| Os agentes podem                                                 | Os agentes não podem                                                           | Só com a aprovação explícita de um mantenedor                           |
-| ---------------------------------------------------------------- | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
-| Criar worktrees e branches a partir de `origin/main`             | Fazer push para `main` ou dar force-push em qualquer branch que não seja deles | Alterar migrações, que são aplicadas em produção e irreversíveis        |
-| Fazer commit, enviar a sua branch e abrir pull requests          | Usar `--no-verify` ou desativar uma regra de lint para passar nela             | Alterar pagamentos, licenças, autenticação ou declarações de permissão  |
-| Dar force-push com lease na branch do seu próprio pull request   | Matar um processo que não iniciaram                                            | Alterar workflows, o `cloudflare.config.ts`, arquivos `.env` ou secrets |
-| Rodar todas as verificações locais, builds e suítes de navegador | Apagar qualquer coisa fora da sua worktree e da sua pasta temporária           | Fazer deploy, aplicar migrações remotas ou publicar um pacote           |
-| Colocar um pull request verde na fila de merge                   | Fazer merge de um pull request à mão, por fora da fila de merge                | Reescrever o histórico de uma branch com releases publicadas            |
+| Os agentes podem                                                 | Os agentes não podem                                                           | Só com a aprovação explícita de um mantenedor                            |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| Criar worktrees e branches a partir de `origin/main`             | Fazer push para `main` ou dar force-push em qualquer branch que não seja deles | Alterar migrações, que são aplicadas em produção e irreversíveis         |
+| Fazer commit, enviar a sua branch e abrir pull requests          | Usar `--no-verify` ou desativar uma regra de lint para passar nela             | Alterar pagamentos, licenças, autenticação ou declarações de permissão   |
+| Dar force-push com lease na branch do seu próprio pull request   | Matar um processo que não iniciaram                                            | Alterar workflows, o `cloudflare.config.ts`, arquivos `.env` ou secrets  |
+| Rodar todas as verificações locais, builds e suítes de navegador | Apagar qualquer coisa fora da sua worktree e da sua pasta temporária           | Fazer deploy ou aplicar uma migração remota à mão, ou publicar um pacote |
+| Colocar um pull request verde na fila de merge                   | Fazer merge de um pull request à mão, por fora da fila de merge                | Reescrever o histórico de uma branch com releases publicadas             |
 
 Duas dessas linhas vieram de incidentes que nunca chegaram ao GitHub, e vale a pena contá-los.
 

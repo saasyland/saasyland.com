@@ -1,7 +1,5 @@
 import { HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
-export const MEDIA_PATH_PREFIX = "/media"
-
 const READ_METHODS = new Set<string>([HTTP_METHOD.GET, HTTP_METHOD.HEAD])
 
 export const emptyResponse = (status: number, headers: HeadersInit = {}): Response => new Response(undefined, { headers, status })

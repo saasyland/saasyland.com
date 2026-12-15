@@ -288,7 +288,7 @@ Prerendering is good for speed and bad for nonces: a static file is the same for
 
 Most public pages on saasyland.com, the landing page, the docs, the blog and the legal pages, are prerendered at build time and served from the `ASSETS` binding. The Worker uses option 2: the first branch of `render` above gives a prerendered HTML response a new nonce and streams its body through `withNonce`, an `HTMLRewriter`:
 
-```ts title="src/lib/content-security-policy.ts"
+```ts title="src/lib/content-security-policy.rewrite.ts"
 export const withNonce = (page: Response, nonce: string): Response => {
   const nonceElement = {
     element: (element: { setAttribute: (name: string, value: string) => unknown }): void => {

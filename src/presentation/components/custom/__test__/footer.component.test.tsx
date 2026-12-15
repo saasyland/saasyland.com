@@ -8,7 +8,7 @@ import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test_
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { getNavigationLabel, getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
-import { SESSION_ATTRIBUTE } from "~/src/modules/session/session.rewrite"
+import { SESSION_ATTRIBUTE } from "~/src/modules/session/session.constants"
 
 import { FOOTER_SECTIONS } from "~/src/data/marketing"
 import { FOOTER_NAVIGATION } from "~/src/data/navigation"

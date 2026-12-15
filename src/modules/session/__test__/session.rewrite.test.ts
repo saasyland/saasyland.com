@@ -5,7 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { LAST_LOGIN_METHOD_COOKIE, LOGIN_METHOD } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
-import { SESSION_ATTRIBUTE, SESSION_COOKIE_NAMES, carriesSessionCookie, markSession } from "~/src/modules/session/session.rewrite"
+import { SESSION_ATTRIBUTE, SESSION_COOKIE_NAMES } from "~/src/modules/session/session.constants"
+import { carriesSessionCookie, markSession } from "~/src/modules/session/session.rewrite"
 
 import { APP_SLUG } from "~/src/presentation/branding"
 

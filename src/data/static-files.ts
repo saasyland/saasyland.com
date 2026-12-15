@@ -6,6 +6,8 @@ export const FONTS_PATH_PREFIX = "/fonts/"
 
 export const IMAGES_PATH_PREFIX = "/images/"
 
+export const MEDIA_PATH_PREFIX = "/media"
+
 export const IMMUTABLE_FILE_PATH_PREFIXES = [BUILD_FILES_PATH_PREFIX, FONTS_PATH_PREFIX] as const
 
 export const IMMUTABLE_CACHE_SECONDS = 31_536_000

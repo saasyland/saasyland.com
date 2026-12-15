@@ -1,7 +1,6 @@
 import type { Page } from "@playwright/test"
 
-import { GITHUB_AUTHORIZE_TEST_PATH } from "~/e2e/data/auth.worker"
-import { type GitHubIdentity, githubTestCode } from "~/e2e/data/github"
+import { GITHUB_AUTHORIZE_TEST_PATH, type GitHubIdentity, githubTestCode } from "~/e2e/data/github"
 import { serveAuthorization } from "~/e2e/fixtures/oauth"
 import { expect } from "~/e2e/fixtures/test"
 import type { AuthPage } from "~/e2e/pages"

@@ -1,7 +1,8 @@
 import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
 
+import { MEDIA_PATH_PREFIX } from "~/src/data/static-files"
+
 import { BYTES_PER_MEGABYTE } from "~/src/lib/file-size"
-import { MEDIA_PATH_PREFIX } from "~/src/lib/media-response"
 
 const COURSE_COVER_KEY_PREFIX = "covers"
 

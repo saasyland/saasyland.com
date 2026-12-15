@@ -1,5 +1,7 @@
 import * as zod from "zod"
 
+export const GITHUB_AUTHORIZE_TEST_PATH = "/__test/github/authorize"
+
 const githubIdentitySchema = zod.object({
   email: zod.email(),
   id: zod.coerce.number().int().positive(),

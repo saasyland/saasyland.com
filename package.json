@@ -44,7 +44,7 @@
     "check:i18n": "bun scripts/check-i18n.ts && bun scripts/check-message-formats.ts",
     "check:pre-commit": "bun run generate:cn && bun run check:comments && bun run check:i18n && bun run check:content && bun run check:glossary && vp staged",
     "check:skills": "bun scripts/check-skills.ts",
-    "check:types": "tsc --noEmit",
+    "check:types": "tsc --noEmit && tsc --noEmit -p e2e",
     "clean": "rm -rf .source .tanstack .cloudflare coverage playwright-report test-results blob-report *.tsbuildinfo",
     "clean:deep": "bun run clean && rm -rf node_modules",
     "clean:hardcore": "bun run clean:deep && rm -rf bun.lock skills-lock.json",

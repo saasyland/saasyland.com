@@ -7,7 +7,7 @@ import polishAuthNavigation from "~/messages/pl-PL/navigation.auth.json" with { 
 import signInPage from "~/messages/en-US/pages.auth.sign-in.json" with { type: "json" }
 import { LOCAL_SERVER_ORIGIN } from "~/src/data/local-server"
 import { LAST_LOGIN_METHOD_COOKIE } from "~/src/integrations/better-auth/auth.constants"
-import { SESSION_ATTRIBUTE, SESSION_COOKIE_NAMES } from "~/src/modules/session/session.rewrite"
+import { SESSION_ATTRIBUTE, SESSION_COOKIE_NAMES } from "~/src/modules/session/session.constants"
 import { ROUTES } from "~/src/routes"
 import { TEST_ACCOUNTS, TEST_PASSWORD, TWO_FACTOR_TEST_EMAILS } from "~/e2e/data/accounts"
 import { expect, test } from "~/e2e/fixtures/auth"

@@ -293,7 +293,7 @@ El prerenderizado es bueno para la velocidad y malo para los nonces: un archivo 
 
 La mayoría de las páginas públicas de saasyland.com, es decir, la página de inicio, la documentación, el blog y las páginas legales, se prerenderizan durante el build y se sirven desde el binding `ASSETS`. El Worker usa la opción 2: la primera rama de `render`, más arriba, da a una respuesta HTML prerenderizada un nonce nuevo y pasa su cuerpo en streaming por `withNonce`, un `HTMLRewriter`:
 
-```ts title="src/lib/content-security-policy.ts"
+```ts title="src/lib/content-security-policy.rewrite.ts"
 export const withNonce = (page: Response, nonce: string): Response => {
   const nonceElement = {
     element: (element: { setAttribute: (name: string, value: string) => unknown }): void => {

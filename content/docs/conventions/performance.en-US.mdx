@@ -436,7 +436,7 @@ Measured on a `bun run build:test` build served by `bun run start:test`, in Chro
 | Session requests per click                        | 1, 2 for **User management** | none while the session is fresh |
 | Server function requests a return visit waits for | 1–2                          | 0                               |
 
-Since a server function that reads also accepts the session from Better Auth's signed cookie cache, at most <RepositoryFact name="sessionCookieCacheSeconds" unit="second" /> old, while one that writes still checks D1 ([Security model](/docs/architecture/security-model)), most clicks need one D1 round trip less per server function. The same harness as for [Workspace pages load in one round](#workspace-pages-load-in-one-round), on builds from before and after both changes, 3 interleaved rounds, medians:
+Since a server function that reads without checking a permission also accepts the session from Better Auth's signed cookie cache, at most <RepositoryFact name="sessionCookieCacheSeconds" unit="second" /> old, while one that writes or checks a permission reads D1 ([Security model](/docs/architecture/security-model)), most clicks need one D1 round trip less per server function. The same harness as for [Workspace pages load in one round](#workspace-pages-load-in-one-round), on builds from before and after both changes, 3 interleaved rounds, medians:
 
 | Measure                                                         | Before   | After    |
 | --------------------------------------------------------------- | -------- | -------- |

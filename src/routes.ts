@@ -32,6 +32,7 @@ export const ROUTES = {
       ADMIN_BASE: "/admin/",
       ADMIN_CREATE_USER: "/admin/create-user",
       ADMIN_IMPERSONATE_USER: "/admin/impersonate-user",
+      ADMIN_LIST_USERS: "/admin/list-users",
       ADMIN_REMOVE_USER: "/admin/remove-user",
       ADMIN_SET_ROLE: "/admin/set-role",
       ADMIN_SET_USER_PASSWORD: "/admin/set-user-password",

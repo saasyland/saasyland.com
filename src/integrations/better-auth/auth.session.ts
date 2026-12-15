@@ -13,17 +13,26 @@ declare module "@tanstack/react-query" {
   }
 }
 
-const requestSessions = new WeakMap<Request, ReturnType<typeof auth.api.getSession>>()
+type RequestSession = ReturnType<typeof auth.api.getSession>
 
-export const getRequestSession = createServerOnlyFn((request: Request) => {
-  const cached = requestSessions.get(request)
+const requestSessions = new WeakMap<Request, RequestSession>()
+const storedSessions = new WeakMap<Request, RequestSession>()
+
+const memoizedSession = (sessions: WeakMap<Request, RequestSession>, request: Request, disableCookieCache: boolean): RequestSession => {
+  const cached = sessions.get(request)
   if (cached) {
     return cached
   }
-  const session = auth.api.getSession({ headers: request.headers, query: { disableCookieCache: request.method !== "GET" } })
-  requestSessions.set(request, session)
+  const session = auth.api.getSession({ headers: request.headers, query: { disableCookieCache } })
+  sessions.set(request, session)
   return session
-})
+}
+
+export const getRequestSession = createServerOnlyFn((request: Request) =>
+  memoizedSession(requestSessions, request, request.method !== "GET"),
+)
+
+export const getStoredSession = createServerOnlyFn((request: Request) => memoizedSession(storedSessions, request, true))
 
 export const hasSessionCookie = createIsomorphicFn()
   .server(() => getSessionCookie(getRequest(), { cookiePrefix: APP_SLUG }) !== null)

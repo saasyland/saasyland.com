@@ -107,15 +107,14 @@ describe("session cookie cache", () => {
 })
 
 describe("session cookie cache for writes", () => {
-  it("refuses a demoted admin's server function that writes at once, while a read may still use the cached role", async () => {
+  it("refuses a demoted admin's server functions at once, reads included", async () => {
     const { cookie, userId } = await signInAsCachedAdmin()
     const { email } = await signUp()
     const target = await findUser(email)
     await db.update(user).set({ role: DEFAULT_ROLE_CODE }).where(eq(user.id, userId))
 
     asRead(browserHeaders({ cookie }))
-    const { rows } = await executeQuery(getUsersQuery)
-    expect(rows.map(({ id }) => id)).toContain(userId)
+    await expect(executeQuery(getUsersQuery)).rejects.toThrow(ERROR_CODES.FORBIDDEN)
     asWrite(browserHeaders({ cookie }))
     await expect(banUser({ data: { userId: target.id } })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
     await expect(findUser(target.email)).resolves.toMatchObject({ banned: false })
@@ -149,6 +148,23 @@ describe("session cookie cache for writes", () => {
 
     const write = await auth.handler(postJson(authPath(ROUTES.API.AUTH.POLAR.CUSTOMER_PORTAL), {}, { cookie }))
     expect(write.status).toBe(HTTP_STATUS.UNAUTHORIZED)
+  })
+
+  it("refuses a revoked session's permission check at once, on a read too, while a signed-in read may still use the cookie", async () => {
+    const { cookie, userId } = await signInAsCachedAdmin()
+    await db.delete(session).where(eq(session.userId, userId))
+
+    asRead(browserHeaders({ cookie }))
+    await expect(getCurrentSession()).resolves.toMatchObject({ user: { id: userId } })
+    await expect(executeQuery(getUsersQuery)).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
+  })
+
+  it("refuses a demoted admin's read of Better Auth's admin endpoints at once", async () => {
+    const { cookie, userId } = await signInAsCachedAdmin()
+    await db.update(user).set({ role: DEFAULT_ROLE_CODE }).where(eq(user.id, userId))
+
+    const read = await auth.handler(browserRequest(authPath(ROUTES.API.AUTH.ADMIN_LIST_USERS), { headers: browserHeaders({ cookie }) }))
+    expect(read.status).toBe(HTTP_STATUS.FORBIDDEN)
   })
 
   it("refuses a demoted admin's write to Better Auth's admin endpoints at once", async () => {

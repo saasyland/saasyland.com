@@ -436,7 +436,7 @@ Gemessen auf einem Build von `bun run build:test`, ausgeliefert von `bun run sta
 | Session-Anfragen pro Klick                                   | 1, 2 für **Benutzerverwaltung** | keine, solange die Session frisch ist |
 | Server-Function-Anfragen, auf die ein erneuter Besuch wartet | 1–2                             | 0                                     |
 
-Da auch eine lesende Serverfunktion die Session aus dem signierten Cookie-Cache von Better Auth akzeptiert, solange er höchstens <RepositoryFact name="sessionCookieCacheSeconds" unit="second" /> alt ist, während eine schreibende weiterhin D1 prüft ([Sicherheitsmodell](/docs/architecture/security-model)), brauchen die meisten Klicks pro Serverfunktion einen D1-Roundtrip weniger. Derselbe Aufbau wie bei [Seiten des Admin- und Kundenbereichs laden in einem Durchgang](#workspace-pages-load-in-one-round), auf Builds von vor und nach beiden Änderungen, 3 verschränkte Runden, Mediane:
+Da auch eine lesende Serverfunktion ohne Berechtigungsprüfung die Session aus dem signierten Cookie-Cache von Better Auth akzeptiert, solange er höchstens <RepositoryFact name="sessionCookieCacheSeconds" unit="second" /> alt ist, während eine schreibende oder berechtigungsprüfende D1 liest ([Sicherheitsmodell](/docs/architecture/security-model)), brauchen die meisten Klicks pro Serverfunktion einen D1-Roundtrip weniger. Derselbe Aufbau wie bei [Seiten des Admin- und Kundenbereichs laden in einem Durchgang](#workspace-pages-load-in-one-round), auf Builds von vor und nach beiden Änderungen, 3 verschränkte Runden, Mediane:
 
 | Messgröße                                                          | Vorher   | Nachher  |
 | ------------------------------------------------------------------ | -------- | -------- |

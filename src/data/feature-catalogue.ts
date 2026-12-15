@@ -175,11 +175,11 @@ export const FEATURE_CATALOGUE: readonly CatalogueGroup[] = [
   },
   {
     features: [
-      { docs: ROUTES.DOCS.TOOLING.TEST_COVERAGE, highlight: true, id: "coverage", sources: SITE_AND_CLI },
-      { docs: `${ROUTES.DOCS.INDEX}/tooling/testing`, highlight: true, id: "tests", sources: SITE_AND_CLI },
-      { docs: `${ROUTES.DOCS.INDEX}/tooling/ci-cd`, highlight: true, id: "ci", sources: SITE_AND_CLI },
+      { docs: ROUTES.DOCS.TESTING.COVERAGE, highlight: true, id: "coverage", sources: SITE_AND_CLI },
+      { docs: `${ROUTES.DOCS.INDEX}/testing/unit-tests`, highlight: true, id: "tests", sources: SITE_AND_CLI },
+      { docs: `${ROUTES.DOCS.INDEX}/testing/ci`, highlight: true, id: "ci", sources: SITE_AND_CLI },
       { docs: `${ROUTES.DOCS.INDEX}/conventions`, highlight: true, id: "agents", sources: SITE_AND_CLI },
-      { docs: `${ROUTES.DOCS.INDEX}/tooling/lint-format`, id: "strictCode", sources: SITE_AND_CLI },
+      { docs: `${ROUTES.DOCS.INDEX}/testing/lint-and-format`, id: "strictCode", sources: SITE_AND_CLI },
       { docs: ROUTES.DOCS.CLI, id: "selfHosting", sources: CLI_ONLY },
       { docs: ROUTES.DOCS.CLI, id: "splitApi", sources: CLI_ONLY },
       { docs: ROUTES.DOCS.CLI, id: "prisma", sources: CLI_ONLY },

@@ -1,0 +1,44 @@
+---
+title: "How the code is checked"
+description: "The layers of tests, where each check runs from the commit hook to production, and the one definition of done."
+metaTitle: "Testing and CI: how every change is checked"
+---
+
+Every change passes the same layers of checks. Static checks and the Vitest projects run before you open a pull request and again in CI, the browser suite runs the built Worker in Chromium and WebKit, and the journey suite buys a licence on preview every night. This page shows where each check runs and what done means; the pages of this section explain each one.
+
+## Test layers [#test-layers]
+
+| Layer                                 | What it runs                                                                                          | Page                                                              |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Static checks                         | `bun run check`: formatting, lint, types, translations, the docs and the flow inventory               | [What each check enforces](/docs/testing/checks)                  |
+| Unit, integration and component tests | Vitest in Node and jsdom, against in-memory bindings and strict provider doubles                      | [Unit, integration and component tests](/docs/testing/unit-tests) |
+| Browser tests                         | Playwright against the built test Worker, in Chromium and WebKit                                      | [Browser tests](/docs/testing/browser-tests)                      |
+| Journey suite                         | A real purchase in the Polar sandbox and the published CLI, against preview                           | [Journey suite](/docs/testing/journey-suite)                      |
+| Coverage                              | Every line of the measured code, and every user and admin flow with the browser test that performs it | [Code and flow coverage](/docs/testing/coverage)                  |
+
+## Where each check runs [#where-each-check-runs]
+
+1. **On commit.** The `pre-commit` hook runs `bun run check:pre-commit`, which generates the class-name tables, runs the comment, translation, content and glossary checks and formats and lints the staged files with `vp staged`. The `prepare-commit-msg` hook checks the conventional format and adds the emoji, and the `commit-msg` hook refuses AI attribution ([Git hooks](/docs/testing/checks#git-hooks)).
+2. **Before a pull request.** You run the [definition of done](#definition-of-done) below.
+3. **On a pull request and in the merge queue.** `ci.yml` runs `bun run check` with the dependency audit, the Vitest projects with coverage on parallel shards, `bun run check:features` for each scenario, the browser suite with the visual tests, the Worker upload and the SBOM ([CI and the merge queue](/docs/testing/ci)).
+4. **On `main`.** `deploy.yml` deploys the commit that the queue tested to preview and then to production, and runs the checks of `ci.yml` first only for a commit the queue did not test ([Deploys and releases](/docs/testing/deployments)).
+5. **On a schedule.** `e2e-full.yml` runs WebKit on every push to `main` and both browsers on the schedule <RepositoryFact name="e2eFullSchedule" />, `journey.yml` runs the [journey suite](/docs/testing/journey-suite) on <RepositoryFact name="journeySchedule" /> and `updates.yml` reports dependency updates and runs the audit on <RepositoryFact name="updatesSchedule" />, all in UTC.
+
+## Definition of done [#definition-of-done]
+
+A change is done when these commands exit 0 on the branch you push, in this order:
+
+```sh
+bun run check
+bun run test:coverage
+bun run build:test
+bunx playwright test e2e/specs/<spec>.spec.ts --project=chromium
+```
+
+`build:test` runs the full Cloudflare build, which the unit tests do not exercise, and the last command runs the specs you name in Chromium: the ones you wrote or changed and the ones that cover the code you touched. `bun run test:e2e:pr` runs every spec in Chromium, and `bun run test:e2e` in Chromium and WebKit, as CI does.
+
+Run the browser specs on a port of your own when other worktrees run theirs ([Running beside other worktrees](/docs/testing/browser-tests#running-beside-other-worktrees)). A documentation-only change may skip the browser specs, not the build. The pull request adds its [changelog entry](/docs/conventions/git-workflow#changelog-entries), and it is done once CI passes on it and again in the merge queue, which `bun scripts/enqueue-pr.ts <number>` puts it in; nothing is merged by hand.
+
+## In this chapter
+
+<SectionPages />

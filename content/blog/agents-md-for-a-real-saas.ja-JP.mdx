@@ -270,7 +270,7 @@ describe("the source layout", () => {
 私たちのコマンドのセクションが最も大きくなったのは、この最後の点です。11月21日、並行して動くエージェントのテストの実行が衝突した後、#269 は、コードを読むだけでは誰も導き出せなかった段落を加えました。
 
 ```md title="AGENTS.md"
-Run unit tests with `bun run test`, never `bun test`. Other worktrees share this machine, so run browser tests with `PLAYWRIGHT_BASE_URL` on a free port from 3020 to 3029 ([how](content/docs/tooling/playwright.en-US.mdx#running-beside-other-worktrees)), and never stop or reuse a server you did not start. Format and lint only the files you changed, with `bunx vp fmt <files>` and `bunx vp lint --fix <files>`, never `bun run check:fix`.
+Run unit tests with `bun run test`, never `bun test`. Other worktrees share this machine, so run browser tests with `PLAYWRIGHT_BASE_URL` on a free port from 3020 to 3029 ([how](content/docs/testing/browser-tests.en-US.mdx#running-beside-other-worktrees)), and never stop or reuse a server you did not start. Format and lint only the files you changed, with `bunx vp fmt <files>` and `bunx vp lint --fix <files>`, never `bun run check:fix`.
 ```
 
 ファイルが挙げるコマンドはすべて存在しなければならず、これは簡単に確認できます。SaaSy Land CLI は、生成するプロジェクトについて自らこのルールを守っています。`saasyland` 0.1.0-beta.2 の公開[リリースノート](/docs/cli/releases)には、「README と AGENTS.md は選んだスタックを説明するので、--no-auth で作ったプロジェクトにはサインインの説明がなく、そこに書かれたコマンドはどれもプロジェクト自身のスクリプト」とあります。私たちのウェブサイト自身の `AGENTS.md` には、まだそのようなテストがありません。スクリプトを説明するドキュメントのページにはあります。`bun run check:content` がその表を `package.json` と比較するからです。ところが、どのエージェントも最初に読むファイルにはありません。最後のテンプレートには、この穴を塞ぐテストが含まれています。

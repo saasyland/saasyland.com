@@ -1,8 +1,8 @@
 ---
 title: "Outillage"
-description: "Chaîne d’outils, contrôles qualité, environnements, tests et CI."
-metaTitle: "Outillage : chaîne d’outils, contrôles et CI"
-metaDescription: "La chaîne d’outils et les contrôles qualité : Vite+, lint et formatage, Vitest, Playwright, couverture des tests, environnements, base de données, CI/CD."
+description: "La chaîne d’outils : environnements, base de données, Vite+, skills pour agents et scripts de package.json."
+metaTitle: "Outillage : environnements, base de données et Vite+"
+metaDescription: "Variables d’environnement et secrets, bases de données locales et distantes, Vite+, skills pour agents et chaque script de package.json."
 ---
 
 Le dépôt utilise Bun comme gestionnaire de paquets et lanceur de scripts, et Vite+ (`vp`) pour le serveur de développement, les builds, les tests, le lint et le formatage. La CLI `cf` de Cloudflare, lancée sous Node via `vp exec cf`, déploie le Worker que `cloudflare.config.ts` déclare pour chaque mode et applique les migrations D1, et Playwright exécute les tests dans le navigateur.

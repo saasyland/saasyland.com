@@ -211,15 +211,15 @@ describe("documentation structured data", () => {
   const page: Pick<DocsPage, "breadcrumbs" | "description" | "locale" | "pathname" | "title"> = {
     breadcrumbs: [
       { name: "Dokumentacja", pathname: ROUTES.DOCS.INDEX },
-      { name: "Narzędzia", pathname: "/docs/tooling" },
-      { name: "Testy", pathname: "/docs/tooling/testing" },
+      { name: "Testy i CI", pathname: "/docs/testing" },
+      { name: "Testy jednostkowe, integracyjne i komponentów", pathname: "/docs/testing/unit-tests" },
     ],
     description: "Jak testujemy aplikację.",
     locale: "pl-PL",
-    pathname: "/pl-PL/docs/tooling/testing",
-    title: "Testy",
+    pathname: "/pl-PL/docs/testing/unit-tests",
+    title: "Testy jednostkowe, integracyjne i komponentów",
   }
-  const url = `${APP_URL}/pl-PL/docs/tooling/testing`
+  const url = `${APP_URL}/pl-PL/docs/testing/unit-tests`
 
   it("describes a docs page as a technical article of the site, by and from the organisation, dated by its last change", () => {
     const { __html: html } = docsStructuredDataHtml({ ...page, modified: "2026-12-01T10:00:00.000Z" })
@@ -253,8 +253,13 @@ describe("documentation structured data", () => {
       itemListElement: [
         { "@type": "ListItem", item: `${APP_URL}/pl-PL`, name: APP_NAME, position: 1 },
         { "@type": "ListItem", item: `${APP_URL}/pl-PL/docs`, name: "Dokumentacja", position: 2 },
-        { "@type": "ListItem", item: `${APP_URL}/pl-PL/docs/tooling`, name: "Narzędzia", position: 3 },
-        { "@type": "ListItem", item: `${APP_URL}/pl-PL/docs/tooling/testing`, name: "Testy", position: 4 },
+        { "@type": "ListItem", item: `${APP_URL}/pl-PL/docs/testing`, name: "Testy i CI", position: 3 },
+        {
+          "@type": "ListItem",
+          item: `${APP_URL}/pl-PL/docs/testing/unit-tests`,
+          name: "Testy jednostkowe, integracyjne i komponentów",
+          position: 4,
+        },
       ],
     })
   })

@@ -409,7 +409,7 @@ ALTER TABLE `license` ADD `activated_at` integer;--> statement-breakpoint
 ALTER TABLE `license` ADD `delivered_at` integer;--> statement-breakpoint
 ```
 
-同じルールのおかげで、ロールバックも安全です。本番環境はプルリクエストでコードを元に戻すことでロールバックし、マイグレーションは元に戻さないので、古いコードは、すでに互換性のあった新しいスキーマに対して動きます。[CI/CD のページ](/docs/tooling/ci-cd)は、これをすべての変更に対するルールとして定めています。スキーマの変更はどれも、その前にデプロイされたアプリケーションで動作しなければならない、というものです。
+同じルールのおかげで、ロールバックも安全です。本番環境はプルリクエストでコードを元に戻すことでロールバックし、マイグレーションは元に戻さないので、古いコードは、すでに互換性のあった新しいスキーマに対して動きます。[CI/CD のページ](/docs/testing/ci)は、これをすべての変更に対するルールとして定めています。スキーマの変更はどれも、その前にデプロイされたアプリケーションで動作しなければならない、というものです。
 
 ## KV：古い値が残りやすいキャッシュ
 
@@ -722,6 +722,6 @@ SaaSy Land の CLI は npm の <RepositoryFact name="cliReleaseChannel" /> タ�
 - Cloudflare R2：[料金](https://developers.cloudflare.com/r2/pricing/)、[署名付き URL](https://developers.cloudflare.com/r2/api/s3/presigned-urls/)
 - そのほかの Cloudflare のプロダクト：[Durable Objects](https://developers.cloudflare.com/durable-objects/)、[Hyperdrive](https://developers.cloudflare.com/hyperdrive/)、[Queues](https://developers.cloudflare.com/queues/)
 - Better Auth：[Cloudflare ガイド](https://better-auth.com/docs/guides/cloudflare)
-- SaaSy Land：[Cloudflare Workers](/docs/integrations/cloudflare-workers)、[D1](/docs/integrations/cloudflare-d1)、[KV](/docs/integrations/cloudflare-kv)、[R2](/docs/integrations/cloudflare-r2)、[動画](/docs/features/videos)、[データベースのマイグレーション](/docs/tooling/database)の各ページ、[CI/CD](/docs/tooling/ci-cd) と[パフォーマンス](/docs/conventions/performance)のページ、そして計測値については [#208](https://github.com/saasyland/saasyland.com/pull/208)、[#236](https://github.com/saasyland/saasyland.com/pull/236)、[#239](https://github.com/saasyland/saasyland.com/pull/239) のプルリクエスト
+- SaaSy Land：[Cloudflare Workers](/docs/integrations/cloudflare-workers)、[D1](/docs/integrations/cloudflare-d1)、[KV](/docs/integrations/cloudflare-kv)、[R2](/docs/integrations/cloudflare-r2)、[動画](/docs/features/videos)、[データベースのマイグレーション](/docs/tooling/database)の各ページ、[CI/CD](/docs/testing/ci) と[パフォーマンス](/docs/conventions/performance)のページ、そして計測値については [#208](https://github.com/saasyland/saasyland.com/pull/208)、[#236](https://github.com/saasyland/saasyland.com/pull/236)、[#239](https://github.com/saasyland/saasyland.com/pull/239) のプルリクエスト
 
 _執筆者は、Cloudflare Workers で saasyland.com を運営している Piotr J. Borowiecki です。Cloudflare の上限と料金は 2026年11月20日にそのドキュメントから読み取ったもので、その後変更されている可能性があります。リンクはスクリーンショットではなく出典を指しています。古くなっている情報や誤りがあればお知らせください。修正します。_

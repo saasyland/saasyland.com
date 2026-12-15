@@ -179,15 +179,15 @@ Se non fa per te, ottieni un rimborso completo entro <RepositoryFact name="refun
 
 Nessuna testimonianza, perché in una citazione non c’è nulla da verificare. Ogni numero sulla codebase in questa pagina è misurato nel repository pubblico del sito web, ed ecco dove verificare ogni affermazione.
 
-| Affermazione                                                                            | Dove verificarla                                                                                                                                                     |
-| --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Copertura del codice al <RepositoryFact name="coverageThreshold" />%                    | `coverage/coverage-summary.json`, generato da `bun run test:coverage`                                                                                                |
-| Imposta, non solo riportata                                                             | <RepositoryFact name="ciWorkflowPath" />, a ogni pull request e di nuovo nella coda di merge prima di ogni merge su main                                             |
-| Browser reali, non jsdom                                                                | `e2e/specs`, <RepositoryFact name="e2eSpecs" /> suite Playwright, Chromium e WebKit a ogni pull request e nella coda di merge                                        |
-| <RepositoryFact name="e2eTests" /> test end-to-end nel browser                          | [Copertura dei test](/docs/tooling/test-coverage): ogni flusso utente e di amministrazione con il suo test o con ciò che manca, controllato da `bun run check:flows` |
-| <RepositoryFact name="languages" /> lingue, <RepositoryFact name="currencies" /> valute | `messages/` e `src/modules/_core/constants`, controllati da `bun run check:i18n`                                                                                     |
-| Tipi strict, zero `any`                                                                 | `bun run check`, incluso il controllo strict dei tipi                                                                                                                |
-| <RepositoryFact name="uiComponents" /> componenti, nel tuo repository                   | `src/presentation/components/shadcn`, codice sorgente modificabile                                                                                                   |
+| Affermazione                                                                            | Dove verificarla                                                                                                                                                |
+| --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Copertura del codice al <RepositoryFact name="coverageThreshold" />%                    | `coverage/coverage-summary.json`, generato da `bun run test:coverage`                                                                                           |
+| Imposta, non solo riportata                                                             | <RepositoryFact name="ciWorkflowPath" />, a ogni pull request e di nuovo nella coda di merge prima di ogni merge su main                                        |
+| Browser reali, non jsdom                                                                | `e2e/specs`, <RepositoryFact name="e2eSpecs" /> suite Playwright, Chromium e WebKit a ogni pull request e nella coda di merge                                   |
+| <RepositoryFact name="e2eTests" /> test end-to-end nel browser                          | [Copertura dei test](/docs/testing/coverage): ogni flusso utente e di amministrazione con il suo test o con ciò che manca, controllato da `bun run check:flows` |
+| <RepositoryFact name="languages" /> lingue, <RepositoryFact name="currencies" /> valute | `messages/` e `src/modules/_core/constants`, controllati da `bun run check:i18n`                                                                                |
+| Tipi strict, zero `any`                                                                 | `bun run check`, incluso il controllo strict dei tipi                                                                                                           |
+| <RepositoryFact name="uiComponents" /> componenti, nel tuo repository                   | `src/presentation/components/shadcn`, codice sorgente modificabile                                                                                              |
 
 ## Per chi non è
 

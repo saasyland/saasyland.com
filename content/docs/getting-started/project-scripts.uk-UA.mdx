@@ -28,7 +28,7 @@ bun run test:changed
 bun run test:watch
 ```
 
-Шлях після `test` запускає лише ті файли тестів, шлях яких його містить. `test:changed` запускає тести, на які впливають змінені вами файли, а `test:watch` перезапускає їх після кожного збереження. Використовуйте `bun run test`, а не `bun test`: власний засіб запуску тестів Bun ігнорує проєкти, середовища й файл налаштування Vitest ([Vitest](/docs/tooling/testing)).
+Шлях після `test` запускає лише ті файли тестів, шлях яких його містить. `test:changed` запускає тести, на які впливають змінені вами файли, а `test:watch` перезапускає їх після кожного збереження. Використовуйте `bun run test`, а не `bun test`: власний засіб запуску тестів Bun ігнорує проєкти, середовища й файл налаштування Vitest ([Vitest](/docs/testing/unit-tests)).
 
 ## Перед комітом
 
@@ -57,7 +57,7 @@ bunx playwright test e2e/specs/<spec>.spec.ts --project=chromium
 - `check` перегенеровує таблиці злиття класів і виконує перевірки коментарів, перекладів, вмісту, посилань і якорів у документації, глосаріїв, сценаріїв і навичок, а потім `vp check` (форматування, lint і типи) та `check:types`.
 - `test:coverage` запускає всі проєкти Vitest і завершується з помилкою, коли покриття рядків, інструкцій, функцій чи гілок падає нижче <RepositoryFact name="coverageThreshold" unit="percent" />; підсумок потрапляє в <RepositoryFact name="coverageSummaryPath" />.
 - `build:test` збирає Worker для середовища `test`, попередньо рендерить публічні сторінки й перевіряє результат скриптом `scripts/verify-build.ts`.
-- `playwright test` запускає вказані специфікації в Chromium. Локально Playwright перестворює тестову базу даних командою `db:reset:test`, збирає тестовий Worker і запускає його за адресою з `PLAYWRIGHT_BASE_URL` (<RepositoryFact name="localServerOrigin" />, якщо змінну не задано), хіба що там уже відповідає сервер. Кожне робоче дерево бере власний порт із діапазону, якому довіряє тестова збірка, а запуск зупиняється, коли сервер на його порту належить іншому робочому дереву: див. [Запуск поряд з іншими worktree](/docs/tooling/playwright#running-beside-other-worktrees).
+- `playwright test` запускає вказані специфікації в Chromium. Локально Playwright перестворює тестову базу даних командою `db:reset:test`, збирає тестовий Worker і запускає його за адресою з `PLAYWRIGHT_BASE_URL` (<RepositoryFact name="localServerOrigin" />, якщо змінну не задано), хіба що там уже відповідає сервер. Кожне робоче дерево бере власний порт із діапазону, якому довіряє тестова збірка, а запуск зупиняється, коли сервер на його порту належить іншому робочому дереву: див. [Запуск поряд з іншими worktree](/docs/testing/browser-tests#running-beside-other-worktrees).
 
 Pull request також додає свій запис журналу змін кожною мовою; [Git і pull request](/docs/conventions/git-workflow#changelog-entries) пояснює формат.
 
@@ -93,7 +93,7 @@ bun run deploy:preview
 
 **`no such table` у `bun run dev`.** Міграція з'явилася, поки dev-сервер працював. Перезапустіть його або виконайте `bun run db:migrate:local`.
 
-**Playwright зупиняється перед першим тестом, бо порт обслуговує інше робоче дерево.** Не чіпайте той сервер і запустіть набір тестів на вільному порту від <RepositoryFact name="testServerFirstPort" /> до <RepositoryFact name="testServerLastPort" />, як показує [Playwright](/docs/tooling/playwright#running-beside-other-worktrees).
+**Playwright зупиняється перед першим тестом, бо порт обслуговує інше робоче дерево.** Не чіпайте той сервер і запустіть набір тестів на вільному порту від <RepositoryFact name="testServerFirstPort" /> до <RepositoryFact name="testServerLastPort" />, як показує [Playwright](/docs/testing/browser-tests#running-beside-other-worktrees).
 
 **`test:coverage` не проходить поріг.** Звіт у `coverage/` перелічує рядки й гілки, до яких не доходить жоден тест. Додайте тест або видаліть гілку, яка не може виконатися ([Тестування](/docs/conventions/testing)).
 

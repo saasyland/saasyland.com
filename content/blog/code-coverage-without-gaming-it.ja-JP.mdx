@@ -6,7 +6,7 @@ metaDescription: "コードカバレッジをごまかさずに最大値に保�
 excerpt: "テストされていない行を 1 行も許さないカバレッジのゲートは、満たすのも見せかけるのも簡単で、AI エージェントはその抜け道をすべて見つけます。このガイドでは、テストされていない行の 1 つひとつを判断の対象に変える方法を紹介します。実行されえない分岐は削除し、実行されうる分岐はテストし、抜け道をふさぎ、テストが何かをアサートしていることを確かめます。saasyland.com でゲートが拒否した変更、インシデント、ミューテーションの検証も紹介します。"
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-12
+updated: 2026-12-15
 image: /images/blog/code-coverage-without-gaming-it.webp
 imageAlt: "何列ものグレーの正方形がシアンの線を越えて白くなります。1 つの列では、バツ印の付いた正方形が線の手前で止まり、その列は隙間なく、正方形 1 つ分短くなって続きます。"
 tags:
@@ -107,7 +107,7 @@ saasyland.com の設定のしきい値は、それを初めて設定した 2026�
 
 7月の時点で、ゲートはソースファイルの 5 つに 1 つしか測っていないのに、最大値で通っていました。TanStack Start に移行した後は 3 つに 1 つで、新しいルートファイルと UI コンポーネントの 5 つのフォルダーが、テストされる代わりに除外されていたからです。9月12日、1 つのコミットが 14 個の除外を取り除き、32 個のテストファイルを追加しました。この間、しきい値は一度も変わっていません。レポートの数値は毎日正しく、そして 3 つの異なることを意味していました。
 
-現在、ゲートは <RepositoryFact name="coverageFiles" /> 個のソースファイルを測り、<RepositoryFact name="coverageExclude" /> を対象外にしています。どの除外もカテゴリーであって、難しいコードのフォルダーではありません。テストそのもの、型宣言ファイル、生成されたルートツリー、生成されたメッセージの型、ベンダリングした shadcn のプリミティブ、そしてテスト用のプラットフォームです。ドキュメントはこのリストを設定から出力するので、リストが変われば、誰かがページの編集を覚えていなくても[テストカバレッジのページ](/docs/tooling/test-coverage)に表れます。
+現在、ゲートは <RepositoryFact name="coverageFiles" /> 個のソースファイルを測り、<RepositoryFact name="coverageExclude" /> を対象外にしています。どの除外もカテゴリーであって、難しいコードのフォルダーではありません。テストそのもの、型宣言ファイル、生成されたルートツリー、生成されたメッセージの型、ベンダリングした shadcn のプリミティブ、テスト用のプラットフォーム、そして Vite の MDX ビルドだけが読み込める Fumadocs のコレクションのエントリーです。ドキュメントはこのリストを設定から出力するので、リストが変われば、誰かがページの編集を覚えていなくても[テストカバレッジのページ](/docs/testing/coverage)に表れます。
 
 ### 分母のルール
 
@@ -217,7 +217,7 @@ export const canUpgrade = (license: License["select"] | undefined, tier: License
 ```ts title="src/platform/testing/setup.ts"
 afterEach(() => {
   destroyAnnouncer()
-  expect(takeProviderRefusals(), "requests Resend or Polar would refuse").toStrictEqual([])
+  expect(takeProviderRefusals(), "requests a provider would refuse").toStrictEqual([])
 })
 ```
 
@@ -284,7 +284,7 @@ Claude 3.7 Sonnet についての Anthropic のシステムカードは、この
 
 カバレッジが言うのは、行が実行されたということです。ミューテーションテストは、本当に大事な問いを立てます。この行が誤っていたら、テストは失敗するか、です。ミューテーションのツールは、`>=` を `>` に、`&&` を `||` にするような小さな変更を 1 つずつ加えてテストを実行し、どのテストも気づかなかった変更を数えます。StrykerJS は結果をわかりやすく定義しています。ミュータントがキルされるのは「このミュータントが有効なあいだに少なくとも 1 つのテストが失敗したとき」、生き残るのは「このミュータントが有効なあいだにすべてのテストが成功したとき」で、後者は「そのためのテストが欠けている」ことを意味します。それが開発者の行動を変えることの最良の証拠は、大規模な Google の経験です。1,500 万個近いミュータントについての研究で、著者たちは「ミューテーションテストを使う開発者は、より多くのテストを書き、テストスイートを積極的に改善する」こと、そして「ミュータントは実際に本物の欠陥と結び付いている」ことを報告しています。SQLite は、コンパイルされたコードでその一種を行っています。スクリプトが各分岐命令をジャンプか何もしない命令に変え、テストスイートがそれに気づくことを確認するのです。
 
-私たちはまだ CI でミューテーションテストを実行しておらず、[テストカバレッジのページ](/docs/tooling/test-coverage)では予定として挙げています。この記事のために、2026年12月1日に手作業で検証を行いました。対象は、誤りがあれば顧客がお金を、訪問者がページを失うことになる 4 つのモジュールです。短いスクリプトが、モジュールに演算子の変更を 1 つずつ加え、そのモジュール自身のテストファイルを実行し、テストが失敗したかを記録して、ファイルを元に戻します。変更するのは、比較、`&&` と `||`、算術、`Math` の丸め、`??`、そしてリストの最初または最後の要素の取り出しで、インポートと型宣言には手を付けません。4 つのモジュールはどれも、検証を始める前から最大値でカバーされていました。
+私たちはまだ CI でミューテーションテストを実行しておらず、[テストカバレッジのページ](/docs/testing/coverage)では予定として挙げています。この記事のために、2026年12月1日に手作業で検証を行いました。対象は、誤りがあれば顧客がお金を、訪問者がページを失うことになる 4 つのモジュールです。短いスクリプトが、モジュールに演算子の変更を 1 つずつ加え、そのモジュール自身のテストファイルを実行し、テストが失敗したかを記録して、ファイルを元に戻します。変更するのは、比較、`&&` と `||`、算術、`Math` の丸め、`??`、そしてリストの最初または最後の要素の取り出しで、インポートと型宣言には手を付けません。4 つのモジュールはどれも、検証を始める前から最大値でカバーされていました。
 
 | モジュール                 | 決めること                                                   | ミュータント | キル | 生存 |
 | -------------------------- | ------------------------------------------------------------ | ------------ | ---- | ---- |
@@ -309,7 +309,7 @@ Claude 3.7 Sonnet についての Anthropic のシステムカードは、この
 
 最大値のゲートは、1 つのリポジトリのユニットテスト、統合テスト、コンポーネントテストについての言明であり、それ以上のものではありません。[最初の記事](/blog/ai-coding-agent-guardrails)では、両方のリポジトリが完全なカバレッジですべてのテストに成功していたのに、SaaSy Land CLI が本番のライセンス API に対してプロジェクトを作成できなかった経緯を伝えています。どちらの側も、自分が固定したコントラクトのバージョンに対して自分自身をテストしていたのです。カバレッジはリポジトリの性質であり、正しさはデプロイされたシステムの性質です。
 
-そこで私たちは層ごとに別々に報告し、[テストカバレッジのページ](/docs/tooling/test-coverage)はそれぞれをコードから出力しています。コードカバレッジは、<RepositoryFact name="testFiles" /> 個のテストファイルによって、<RepositoryFact name="coverageFiles" /> 個のソースファイルについて <RepositoryFact name="coverageThreshold" unit="percent" /> に保たれ、CI では <RepositoryFact name="vitestShards" /> 個のシャードで実行されて、しきい値をチェックする前にそのカバレッジが統合されます。フローカバレッジは別です。ユーザーと管理者のすべてのフローが、それをエンドツーエンドで実行して結果をアサートするブラウザーテスト、またはまだテストがない理由とともに一覧になっていて、存在しなくなったテストをフローが名指ししているとチェックが失敗します。現在、<RepositoryFact name="flows" /> 個のフローのうち <RepositoryFact name="flowsCovered" /> 個がブラウザーテストのスイートの <RepositoryFact name="e2eTests" /> 件のテストでカバーされ、<RepositoryFact name="flowsMissing" /> 個はテストが欠けていて、<RepositoryFact name="flowsToBuild" /> 個はまだ作る予定の機能です。#253 でこの一覧を導入したとき、私たちの文言にあった完全な「テストカバレッジ」という主張はすべて「コードカバレッジ」になりました。この数値が測るのは速いテストが実行した行であって、ブラウザーで証明されたフローではないからです。
+そこで私たちは層ごとに別々に報告し、[テストカバレッジのページ](/docs/testing/coverage)はそれぞれをコードから出力しています。コードカバレッジは、<RepositoryFact name="testFiles" /> 個のテストファイルによって、<RepositoryFact name="coverageFiles" /> 個のソースファイルについて <RepositoryFact name="coverageThreshold" unit="percent" /> に保たれ、CI では <RepositoryFact name="vitestShards" /> 個のシャードで実行されて、しきい値をチェックする前にそのカバレッジが統合されます。フローカバレッジは別です。ユーザーと管理者のすべてのフローが、それをエンドツーエンドで実行して結果をアサートするブラウザーテスト、またはまだテストがない理由とともに一覧になっていて、存在しなくなったテストをフローが名指ししているとチェックが失敗します。現在、<RepositoryFact name="flows" /> 個のフローのうち <RepositoryFact name="flowsCovered" /> 個がブラウザーテストのスイートの <RepositoryFact name="e2eTests" /> 件のテストでカバーされ、<RepositoryFact name="flowsMissing" /> 個はテストが欠けていて、<RepositoryFact name="flowsToBuild" /> 個はまだ作る予定の機能です。#253 でこの一覧を導入したとき、私たちの文言にあった完全な「テストカバレッジ」という主張はすべて「コードカバレッジ」になりました。この数値が測るのは速いテストが実行した行であって、ブラウザーで証明されたフローではないからです。
 
 ## 既存のコードベースへの導入
 
@@ -450,7 +450,7 @@ No ignore comments, no new exclusions, no stubs of globals or of our own modules
 
 <Callout title="この記事のもとになったゲート">
 
-[テストカバレッジのページ](/docs/tooling/test-coverage)は、しきい値、計測対象のファイル、除外、フロー一覧をコードから出力しています。テストをどう書くかは[テストの規約](/docs/conventions/testing)で説明しています。ライセンスに何が含まれるかを知るには、[各プランを比較してください](/#pricing)。<TierPrice tier="core" /> からの一回払いで、各カードに今すぐ使えるものと提供予定のものが示されています。
+[テストカバレッジのページ](/docs/testing/coverage)は、しきい値、計測対象のファイル、除外、フロー一覧をコードから出力しています。テストをどう書くかは[テストの規約](/docs/conventions/testing)で説明しています。ライセンスに何が含まれるかを知るには、[各プランを比較してください](/#pricing)。<TierPrice tier="core" /> からの一回払いで、各カードに今すぐ使えるものと提供予定のものが示されています。
 
 </Callout>
 
@@ -464,6 +464,6 @@ No ignore comments, no new exclusions, no stubs of globals or of our own modules
 - 実践：Martin Fowler「[TestCoverage](https://martinfowler.com/bliki/TestCoverage.html)」（2012年4月）。Carlos Arguelles、Marko Ivanković、Adam Bender「[Code Coverage Best Practices](https://testing.googleblog.com/2020/08/code-coverage-best-practices.html)」（Google Testing Blog、2020年8月）。SQLite「[How SQLite Is Tested](https://sqlite.org/testing.html)」
 - ツール：Vitest の[カバレッジのガイド](https://vitest.dev/guide/coverage)と[カバレッジの設定](https://vitest.dev/config/coverage)、ignore ヒントについての [ast-v8-to-istanbul の README](https://github.com/AriPerkkio/ast-v8-to-istanbul)。TypeScript の [`noUncheckedIndexedAccess`](https://www.typescriptlang.org/tsconfig/noUncheckedIndexedAccess.html)。ESLint の [`no-warning-comments`](https://eslint.org/docs/latest/rules/no-warning-comments)。StrykerJS の[ミュータントの状態と指標](https://stryker-mutator.io/docs/mutation-testing-elements/mutant-states-and-metrics/)、[設定](https://stryker-mutator.io/docs/stryker-js/configuration/)、[Vitest ランナー](https://stryker-mutator.io/docs/stryker-js/vitest-runner/)
 - AI エージェント：Anthropic の [Claude 3.7 Sonnet のシステムカード](https://assets.anthropic.com/m/785e231869ea8b3b/original/claude-3-7-sonnet-system-card.pdf)（2025年2月）のセクション「テストを通すことへの過度な集中」、Anthropic の [Claude Code のベストプラクティス](https://code.claude.com/docs/en/best-practices)
-- saasyland.com：[テストカバレッジのページ](/docs/tooling/test-coverage)、[テストの規約](/docs/conventions/testing)、[コードスタイルの規約](/docs/conventions/code-style#no-escape-hatches)、そして 2026年11月17日から12月1日までの `ci.yml` ワークフローの CI の実行
+- saasyland.com：[テストカバレッジのページ](/docs/testing/coverage)、[テストの規約](/docs/conventions/testing)、[コードスタイルの規約](/docs/conventions/code-style#no-escape-hatches)、そして 2026年11月17日から12月1日までの `ci.yml` ワークフローの CI の実行
 
 _執筆者は、saasyland.com を作るエージェントの作業をレビューしている Piotr J. Borowiecki です。外部の出典は 2026年12月1日に読んだもので、その後変更されている可能性があります。リンクは出典を指しています。古くなっている情報や誤りがあればお知らせください。修正します。_

@@ -1,14 +1,15 @@
 ---
 title: "Dokumentation"
-description: "Architektur, Anleitungen, Funktionen und Referenz für die SaaSy Land-Anwendung."
+description: "Architektur, Anleitungen, Funktionen und Referenz für die SaaSy-Land-Anwendung."
 metaTitle: "Doku: Einrichtung, Anleitungen und Architektur"
 ---
 
-SaaSy Land ist der Quellcode der Website saasyland.com, des Kunden- und des Adminbereichs: eine TanStack Start-Anwendung auf Cloudflare Workers mit D1, KV, R2, Better Auth, Polar, Resend, use-intl und Fumadocs. Die SaaSy Land CLI und ihre Generator-Vorlagen liegen in einem separaten, privaten Repository.
+SaaSy Land ist der Quellcode der Website saasyland.com, des Kunden- und des Adminbereichs: eine TanStack-Start-Anwendung auf Cloudflare Workers mit D1, KV, R2, Better Auth, Polar, Resend, use-intl und Fumadocs. Die SaaSy Land CLI und ihre Generator-Vorlagen liegen in einem separaten, privaten Repository.
 
 <Callout title="So nutzt du diese Dokumentation">
-  Beginne mit **Erste Schritte**, um die Anwendung zu starten. **Architektur** erklärt, wo welcher Code liegt, **Konventionen** sind die
-  Regeln, denen jede Änderung folgt, **Anleitungen** sind Rezepte für konkrete Aufgaben, **Funktionen** beschreiben das Produktverhalten und
+  Beginne mit **Erste Schritte**, um die Anwendung zu starten. **CLI** beschreibt den Projektgenerator und seine Release-Notes,
+  **Funktionen** zeigen, was das Produkt kann, **Anleitungen** sind Rezepte für konkrete Aufgaben, **Architektur** erklärt, wo welcher Code
+  liegt, **Konventionen** sind die Regeln, denen jede Änderung folgt, **Tests und CI** zeigt, wie jede Änderung geprüft wird, und
   **Integrationen** dokumentieren die Anbieter-Adapter unter `src/integrations`.
 </Callout>
 
@@ -38,4 +39,4 @@ Der Blog vergleicht SaaSy Land mit anderen SaaS-Starterkits und wägt jede Entsc
 
 Seiten liegen in `content/docs` als `<slug>.<locale>.mdx`, eine Datei für jede Sprache, und jeder Ordner listet seine Seiten in `meta.<locale>.json`. Alle Sprachen führen dieselben Slugs und halten Codeblöcke byte-identisch; `bun run check:content` erzwingt das über `scripts/check-content.ts`. Das Vite-Plugin von Fumadocs kompiliert sie, wenn der Dev-Server oder ein Build eine Seite anfordert; vorab wird nichts erzeugt.
 
-MDX-Seiten können Fumadocs-Komponenten (`<Cards>`, `<Callout>`, `<Steps>`, `<Tabs>`, `<Accordions>`) und ausgewählte shadcn-Primitive (`<Button>`, `<Badge>`, `<Alert>`, `<Table>`) verwenden. Interne Links wie `/docs/tooling/testing` erhalten automatisch das Sprachpräfix des Lesers.
+MDX-Seiten können Fumadocs-Komponenten (`<Cards>`, `<Callout>`, `<Steps>`, `<Tabs>`, `<Accordions>`) und ausgewählte shadcn-Primitive (`<Button>`, `<Badge>`, `<Alert>`, `<Table>`) verwenden. Interne Links wie `/docs/testing/unit-tests` erhalten automatisch das Sprachpräfix des Lesers.

@@ -9,7 +9,7 @@ metaDescription: "Czego pilnują formatter, linter i kompilator: komentarze tylk
 
 ## Czego pilnują narzędzia
 
-oxlint traktuje kategorie `correctness`, `nursery`, `pedantic`, `perf`, `style` i `suspicious` jako błędy, z włączonymi regułami uwzględniającymi typy i sprawdzaniem typów. Kategorie obejmują reguły jego wtyczek `unicorn`, `typescript`, `oxc`, `react`, `jsx-a11y`, `import` i `promise`, a w testach jednostkowych także `vitest` ([Lint i formatowanie](/docs/tooling/lint-format#plugins)). Limity, które najmocniej wpływają na kształt kodu:
+oxlint traktuje kategorie `correctness`, `nursery`, `pedantic`, `perf`, `style` i `suspicious` jako błędy, z włączonymi regułami uwzględniającymi typy i sprawdzaniem typów. Kategorie obejmują reguły jego wtyczek `unicorn`, `typescript`, `oxc`, `react`, `jsx-a11y`, `import` i `promise`, a w testach jednostkowych także `vitest` ([Lint i formatowanie](/docs/testing/lint-and-format#plugins)). Limity, które najmocniej wpływają na kształt kodu:
 
 | Reguła                                  | Ustawienie                                                  | Skutek                                                                                      |
 | --------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
@@ -40,7 +40,7 @@ Nadpisania są wąskie i dotyczą konkretnych plików: testy i wspólne pomocnic
 
 `tsconfig.json` dodaje rygorystyczne flagi, które zmieniają sposób pisania kodu: `strict`, `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`, `noPropertyAccessFromIndexSignature`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, `noUnusedLocals` i `noUnusedParameters`. Odczyt po indeksie może zwrócić `undefined`, właściwości opcjonalnej nie można jawnie ustawić na `undefined`, a sygnaturę indeksu odczytuje się jako `record["key"]`.
 
-Formatter zapisuje kod bez średników, z podwójnymi cudzysłowami, przecinkami końcowymi i szerokością wiersza <RepositoryFact name="printWidth" />. Sortuje też importy w stałe grupy, klasy Tailwind w `className` i wywołaniach `cn` oraz skrypty w `package.json` według nazwy (`sortPackageJson: { sortScripts: true }`), więc nigdy nie porządkuj żadnego z nich ręcznie: `vp check` kończy się błędem, gdy któryś z nich jest w złej kolejności. Polecenia opisuje strona [Lint i formatowanie](/docs/tooling/lint-format).
+Formatter zapisuje kod bez średników, z podwójnymi cudzysłowami, przecinkami końcowymi i szerokością wiersza <RepositoryFact name="printWidth" />. Sortuje też importy w stałe grupy, klasy Tailwind w `className` i wywołaniach `cn` oraz skrypty w `package.json` według nazwy (`sortPackageJson: { sortScripts: true }`), więc nigdy nie porządkuj żadnego z nich ręcznie: `vp check` kończy się błędem, gdy któryś z nich jest w złej kolejności. Polecenia opisuje strona [Lint i formatowanie](/docs/testing/lint-and-format).
 
 ## Renderuj to, co wyrenderował serwer
 
@@ -176,6 +176,6 @@ Komponent wywołuje `useTranslations` raz i nazywa wynik `t`; dlaczego, wyjaśni
 
 ## Powiązane strony
 
-- [Lint i formatowanie](/docs/tooling/lint-format)
+- [Lint i formatowanie](/docs/testing/lint-and-format)
 - [Komponenty i stylowanie](/docs/conventions/components)
 - [Pliki i nazewnictwo](/docs/conventions/files-and-naming)

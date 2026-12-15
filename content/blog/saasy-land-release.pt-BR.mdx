@@ -179,15 +179,15 @@ Se não for para você, você recebe reembolso integral em até <RepositoryFact 
 
 Sem depoimentos, porque não há nada para verificar em uma citação. Cada número sobre a base de código nesta página é medido no repositório público do site, e é aqui que você confere cada afirmação.
 
-| Afirmação                                                                                | Onde conferir                                                                                                                                                       |
-| ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cobertura de código de <RepositoryFact name="coverageThreshold" />%                      | `coverage/coverage-summary.json`, gerado por `bun run test:coverage`                                                                                                |
-| Exigida, não apenas relatada                                                             | <RepositoryFact name="ciWorkflowPath" />, em cada pull request e de novo na fila de merge antes de cada merge na main                                               |
-| Navegadores reais, não jsdom                                                             | `e2e/specs`, <RepositoryFact name="e2eSpecs" /> suítes Playwright, Chromium e WebKit em cada pull request e na fila de merge                                        |
-| <RepositoryFact name="e2eTests" /> testes end-to-end no navegador                        | [Cobertura de testes](/docs/tooling/test-coverage): cada fluxo de usuário e de administração com seu teste ou com o que falta, verificado por `bun run check:flows` |
-| <RepositoryFact name="languages" /> idiomas, <RepositoryFact name="currencies" /> moedas | `messages/` e `src/modules/_core/constants`, verificados por `bun run check:i18n`                                                                                   |
-| Tipos rigorosos, zero `any`                                                              | `bun run check`, incluindo a verificação rigorosa de tipos                                                                                                          |
-| <RepositoryFact name="uiComponents" /> componentes, no seu repositório                   | `src/presentation/components/shadcn`, código-fonte editável                                                                                                         |
+| Afirmação                                                                                | Onde conferir                                                                                                                                                  |
+| ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cobertura de código de <RepositoryFact name="coverageThreshold" />%                      | `coverage/coverage-summary.json`, gerado por `bun run test:coverage`                                                                                           |
+| Exigida, não apenas relatada                                                             | <RepositoryFact name="ciWorkflowPath" />, em cada pull request e de novo na fila de merge antes de cada merge na main                                          |
+| Navegadores reais, não jsdom                                                             | `e2e/specs`, <RepositoryFact name="e2eSpecs" /> suítes Playwright, Chromium e WebKit em cada pull request e na fila de merge                                   |
+| <RepositoryFact name="e2eTests" /> testes end-to-end no navegador                        | [Cobertura de testes](/docs/testing/coverage): cada fluxo de usuário e de administração com seu teste ou com o que falta, verificado por `bun run check:flows` |
+| <RepositoryFact name="languages" /> idiomas, <RepositoryFact name="currencies" /> moedas | `messages/` e `src/modules/_core/constants`, verificados por `bun run check:i18n`                                                                              |
+| Tipos rigorosos, zero `any`                                                              | `bun run check`, incluindo a verificação rigorosa de tipos                                                                                                     |
+| <RepositoryFact name="uiComponents" /> componentes, no seu repositório                   | `src/presentation/components/shadcn`, código-fonte editável                                                                                                    |
 
 ## Para quem não é
 

@@ -1,0 +1,70 @@
+---
+title: "Tests unitaires, d’intégration et de composants"
+description: "Les projets Vitest, la plateforme de test avec ses bindings en mémoire et ses doublures, les suites d’intégration et le seuil de couverture."
+metaTitle: "Vitest : tests unitaires, d’intégration et de composants"
+---
+
+Vite+ exécute Vitest avec la configuration de `vite.config.ts`. Les tests se trouvent dans un dossier `__test__` à côté du code qu’ils couvrent et importent leur API depuis `vite-plus/test`.
+
+| Projet        | Fichiers                                                    | Environnement                                                                                      |
+| ------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `node`        | `*.test.ts` et `*.test.tsx`, sauf les deux types ci-dessous | Node                                                                                               |
+| `integration` | `*.integration.test.ts`                                     | Node, délais d’expiration de <RepositoryFact name="integrationTestTimeoutSeconds" unit="second" /> |
+| `component`   | `*.component.test.ts(x)`                                    | jsdom                                                                                              |
+
+```sh
+bun run test
+bun run test:unit
+bun run test:integration
+bun run test:component
+bun run test:watch
+bun run test:changed
+bun run test:coverage
+```
+
+Utilisez `bun run test`, et non `bun test` : le lanceur de tests propre à Bun ignore les projets, les environnements et le fichier de configuration de Vitest.
+
+## Plateforme de test
+
+`src/platform/testing/` contient le câblage partagé ; tout le reste est placé à côté de son propriétaire.
+
+- `setup.ts` enregistre les matchers jest-dom et les hooks partagés.
+- `mocks/cloudflare.ts` remplace `cloudflare:workers` : D1 est une base de données `node:sqlite` en mémoire qui applique chaque migration versionnée, KV est une map en mémoire, et chaque bucket R2, `MEDIA` et `BUNDLES`, est un stockage en mémoire qui gère les plages et le listage paginé.
+- `mocks/cache.ts` exporte `createEdgeCache`, qui simule le cache des Workers pour les tests de diffusion des médias.
+- `lib/server-function.ts` appelle les fonctions serveur via le véritable pipeline de middleware et de validation de TanStack. Cela vaut pour les projets `node` et `integration`. Dans le projet `component`, une fonction serveur échoue, car jsdom est le navigateur.
+- `lib/render.tsx` rend les composants avec un vrai QueryClient et un vrai routeur.
+- Chaque fournisseur que le code appelle a des doublures strictes, dans une liste par fournisseur : l’API SQL d’Analytics Engine dans `mocks/analytics-engine.ts`, GitHub, Google et Have I Been Pwned dans `mocks/auth.providers.ts`, l’API de la GitHub App dans `mocks/github.ts`, Polar dans `mocks/polar.ts` et Resend dans `mocks/resend.ts`. `DOUBLES` dans `mocks/providers.ts` importe chaque liste et redirige `fetch` vers elles. `setup.ts` les installe pour chaque test et fait échouer un test qui a envoyé une requête que le fournisseur refuserait ; le Worker de test Playwright (`worker.ts`) les installe aussi.
+- `lib/polar.ts` construit des modèles Polar et signe des webhooks pour les suites d’intégration et la suite de tests du navigateur.
+
+Les appels externes d’e-mail, d’OAuth et de paiement ne quittent jamais le processus de test.
+
+## Doublures des fournisseurs
+
+`setup.ts` remplace `fetch` avant chaque test, si bien que les propres clients SDK de l’application envoient leurs vraies requêtes aux doublures que liste `DOUBLES` dans `src/platform/testing/mocks/providers.ts`, jamais au réseau. Celles de Resend et de Polar montrent comment fonctionnent les doublures :
+
+- Elles vérifient ce que vérifie le fournisseur : la clé d’API ou le jeton d’accès, l’endpoint et la méthode, ainsi que le corps ou les paramètres de requête, avec des schémas Zod stricts typés d’après les propres modèles de requête des SDK (`EmailApiOptions`, `models.CheckoutCreate`, `models.LicenseKeyDeactivate`). La doublure de Polar refuse aussi un produit que l’organisation ne possède pas, ainsi qu’un prix de paiement pour un autre produit ou inférieur au plus petit prix de Polar.
+- Elles répondent comme répond le fournisseur : Resend rejoue la réponse d’une `Idempotency-Key` répétée au lieu d’envoyer deux fois et répond 409 quand la clé revient avec un autre e-mail ; Polar renvoie des objets `models.Checkout`, `models.Order` et `models.LicenseKeyWithActivations` complets, et une erreur 404 pour une commande ou une clé qu’il ne détient pas.
+- La doublure de Polar sert les produits et les avantages de clé de licence que vendent les fonctionnalités, chacune depuis `__test__/fixtures/<feature>.polar-catalogue.ts` dans son module, importés par `CATALOGUES` dans `src/platform/testing/mocks/polar.ts`. Un produit a un identifiant, un nom, un prix dans la plus petite unité de sa devise avec cette devise, et un intervalle de facturation, ou aucun pour un achat unique. La doublure recharge le catalogue à chaque réinitialisation : un produit qu’un test ajoute avec `seedPolarCatalogue`, comme un abonnement mensuel, n’existe plus au test suivant.
+- Le catalogue de la fonctionnalité des licences : un produit par offre avec son identifiant de `POLAR_PRODUCT_IDS` et son prix de `LICENSE_TEST_PRICES` (`src/modules/license/__test__/fixtures/polar-product.ts`), pour chacun un avantage de clé de licence avec la limite d’activations de `LICENSE_ACTIVATION_LIMITS`, et une remise régionale pour chaque palier de `LICENSE_TEST_REGIONAL_BANDS`. Le site lit ses prix dans ce catalogue comme il les lit dans Polar. Un paiement peut porter dans `prices` son propre prix fixe pour son produit, que la commande facture alors.
+- Une requête que le fournisseur refuserait ou un endpoint que l’application n’appelle pas est enregistré, et un `afterEach` partagé fait échouer le test, même quand l’application a intercepté l’erreur.
+
+## Suites d’intégration [#integration-suites]
+
+Les fichiers `*.integration.test.ts` exercent des flux complets côté serveur sur le D1 en mémoire et les doublures des fournisseurs :
+
+- Les suites Better Auth s’exécutent sur le vrai `auth` de `auth.server.ts`, plugins, hooks, limitations de débit et envois d’e-mails compris. `__test__/fixtures/auth.harness.ts` inscrit, vérifie et connecte les comptes avec les en-têtes qu’envoie un navigateur, et lit chaque jeton dans l’e-mail que la doublure de Resend a remis.
+- `license-purchase.integration.test.ts` couvre les paiements et les licences : la création du paiement (l’offre, le prix régional en dollars entiers selon le pays, le consentement et la langue, les métadonnées de recommandation, le refus quand une licence est active), les mises à niveau (le prix moins ce qui a été payé, le paiement de la différence, l’offre et la limite d’activations modifiées sur la même clé, la propre clé de la commande de mise à niveau désactivée, et une mise à niveau remboursée annulée), puis les webhooks signés `order.paid`, `benefit_grant.created`, `order.refunded` (partiel et total) et `benefit_grant.revoked` via l’endpoint Polar de Better Auth, remis dans le désordre, deux fois et avec de mauvaises signatures, l’e-mail de confirmation d’achat, ainsi que la liste des activations de licence et leur désactivation.
+- `license.api.integration.test.ts` couvre l'[API de licence de la CLI](/docs/features/cli-licence-api) : chaque endpoint sur D1 et la doublure de Polar, pour des licences achetées via les vrais handlers de webhook, avec la réutilisation de l’activation d’une machine, la limite d’activations, les licences remboursées et révoquées, les limites de débit par adresse et par clé, et les pannes de Polar. La suite lit chaque réponse avec `readApiResponse` du contrat, et `e2e/specs/cli-licence-api.spec.ts` appelle le Worker compilé comme le fait la CLI.
+
+## Couverture
+
+`bun run test:coverage` impose <RepositoryFact name="coverageThreshold" unit="percent" /> de lignes, d’instructions, de fonctions et de branches pour <RepositoryFact name="coverageInclude" />, en excluant <RepositoryFact name="coverageExclude" />. Les rapports sont écrits dans `coverage/` au format texte, HTML et `coverage-summary.json`. Couvrez le comportement réel et supprimez les branches qui ne peuvent jamais s’exécuter plutôt que de remplacer des globales pour les atteindre. La CI exécute le contrôle de couverture sur chaque pull request.
+
+La suite de tests du navigateur ne compte pas dans ce chiffre. [Couverture des tests](/docs/testing/coverage) la mesure à part, comme les parcours utilisateur et administrateur qu’un test dans le navigateur effectue de bout en bout.
+
+## Pages associées
+
+- [Écrire des tests](/docs/testing/writing-tests)
+- [Tests navigateur](/docs/testing/browser-tests)
+- [Couverture du code et des parcours](/docs/testing/coverage)
+- [Tests](/docs/conventions/testing)

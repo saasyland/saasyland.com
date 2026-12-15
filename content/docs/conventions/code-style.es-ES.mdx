@@ -9,7 +9,7 @@ metaDescription: "Lo que imponen el formateador, el linter y el compilador: come
 
 ## Lo que imponen las herramientas
 
-oxlint trata como errores las categorías `correctness`, `nursery`, `pedantic`, `perf`, `style` y `suspicious`, con las reglas con información de tipos y la comprobación de tipos activadas. Las categorías abarcan las reglas de sus plugins `unicorn`, `typescript`, `oxc`, `react`, `jsx-a11y`, `import` y `promise`, y las de `vitest` en las pruebas unitarias ([Lint y formato](/docs/tooling/lint-format#plugins)). Los límites que más condicionan el código:
+oxlint trata como errores las categorías `correctness`, `nursery`, `pedantic`, `perf`, `style` y `suspicious`, con las reglas con información de tipos y la comprobación de tipos activadas. Las categorías abarcan las reglas de sus plugins `unicorn`, `typescript`, `oxc`, `react`, `jsx-a11y`, `import` y `promise`, y las de `vitest` en las pruebas unitarias ([Lint y formato](/docs/testing/lint-and-format#plugins)). Los límites que más condicionan el código:
 
 | Regla                                   | Valor                                                        | Efecto                                                                              |
 | --------------------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
@@ -40,7 +40,7 @@ Las sobrescrituras son acotadas y se limitan a ciertos archivos: las pruebas y l
 
 `tsconfig.json` añade los flags estrictos que cambian la forma de escribir el código: `strict`, `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`, `noPropertyAccessFromIndexSignature`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, `noUnusedLocals` y `noUnusedParameters`. Una lectura por índice puede ser `undefined`, a una propiedad opcional no se le puede asignar `undefined` de forma explícita y una firma de índice se lee como `record["key"]`.
 
-El formateador escribe sin punto y coma, con comillas dobles, comas finales y un ancho de <RepositoryFact name="printWidth" />. También ordena las importaciones en grupos fijos, las clases de Tailwind en `className` y en las llamadas a `cn`, y los scripts de `package.json` por nombre (`sortPackageJson: { sortScripts: true }`), así que nunca ordenes ninguno de ellos a mano: `vp check` falla cuando alguno está desordenado. Consulta [Lint y formato](/docs/tooling/lint-format) para ver los comandos.
+El formateador escribe sin punto y coma, con comillas dobles, comas finales y un ancho de <RepositoryFact name="printWidth" />. También ordena las importaciones en grupos fijos, las clases de Tailwind en `className` y en las llamadas a `cn`, y los scripts de `package.json` por nombre (`sortPackageJson: { sortScripts: true }`), así que nunca ordenes ninguno de ellos a mano: `vp check` falla cuando alguno está desordenado. Consulta [Lint y formato](/docs/testing/lint-and-format) para ver los comandos.
 
 ## Renderizar lo mismo que el servidor
 
@@ -176,6 +176,6 @@ Un componente llama a `useTranslations` una sola vez y llama `t` al resultado; c
 
 ## Páginas relacionadas
 
-- [Lint y formato](/docs/tooling/lint-format)
+- [Lint y formato](/docs/testing/lint-and-format)
 - [Componentes y estilos](/docs/conventions/components)
 - [Archivos y nomenclatura](/docs/conventions/files-and-naming)

@@ -90,7 +90,7 @@ A feature's bindings are entries of their own as well. The R2 buckets belong to 
 - `lib/`: the server-function RPC bridge, render helpers, request URL helpers, query runners, and Polar models with signed webhooks
 - `worker.ts`: the Worker entry for browser tests, which installs the provider doubles and runs the set-up and test endpoints the features declare in `e2e/data/<feature>.worker.ts`, each list imported by its `ENTRIES`: the licence feature seeds the test licence key in the Polar double, Resend exposes the delivered email and the newsletter a subscriber's state
 
-See [Testing and CI](/docs/architecture/testing-architecture) for how the suites use them.
+See [Testing and CI](/docs/testing) for how the suites use them.
 
 ## Related pages
 

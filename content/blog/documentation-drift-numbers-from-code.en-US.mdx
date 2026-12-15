@@ -329,7 +329,7 @@ The repository's checks fail when a proven claim names a test file or test title
 
 An open row is the most useful kind. It records a sentence the copy says and the product does not do yet, where every pull request can see it, and it has to end in a decision: build the feature or reword the copy.
 
-The website has its own ledger for one kind of claim. Every user and admin flow is listed in `e2e/data/<feature>.flows.ts` with the browser test that performs it end to end, or the reason no test does yet, and `bun run check` fails when a flow names a test that is gone (#253). The docs page on [test coverage](/docs/tooling/test-coverage) prints the inventory: today <RepositoryFact name="flowsCovered" /> of <RepositoryFact name="flows" /> flows are covered, <RepositoryFact name="flowsMissing" /> are missing a browser test and <RepositoryFact name="flowsToBuild" /> are features still to build. The same pull request made the coverage claims exact: "100% test coverage" became "100% code coverage", because the number measures lines run by unit, integration and component tests, not flows proven in a browser. One question in a FAQ escaped it and was changed on 22 November.
+The website has its own ledger for one kind of claim. Every user and admin flow is listed in `e2e/data/<feature>.flows.ts` with the browser test that performs it end to end, or the reason no test does yet, and `bun run check` fails when a flow names a test that is gone (#253). The docs page on [test coverage](/docs/testing/coverage) prints the inventory: today <RepositoryFact name="flowsCovered" /> of <RepositoryFact name="flows" /> flows are covered, <RepositoryFact name="flowsMissing" /> are missing a browser test and <RepositoryFact name="flowsToBuild" /> are features still to build. The same pull request made the coverage claims exact: "100% test coverage" became "100% code coverage", because the number measures lines run by unit, integration and component tests, not flows proven in a browser. One question in a FAQ escaped it and was changed on 22 November.
 
 ### What a ledger does not catch
 
@@ -489,7 +489,7 @@ export const excerptProblems = (page: string, source: string): string[] =>
 
 <Callout title="Read the facts at their source">
 
-The [Translations and content](/docs/conventions/translations) conventions describe every mechanism in this article as the repository enforces it, the [blog docs](/docs/features/blog) list the values a post can print, and [Test coverage](/docs/tooling/test-coverage) prints the flow inventory. Every count on the [pricing cards](/#pricing) comes from the same code: one payment from <TierPrice tier="core" />, with each card saying what is available now and what is arriving.
+The [Translations and content](/docs/conventions/translations) conventions describe every mechanism in this article as the repository enforces it, the [blog docs](/docs/features/blog) list the values a post can print, and [Test coverage](/docs/testing/coverage) prints the flow inventory. Every count on the [pricing cards](/#pricing) comes from the same code: one payment from <TierPrice tier="core" />, with each card saying what is available now and what is arriving.
 
 </Callout>
 

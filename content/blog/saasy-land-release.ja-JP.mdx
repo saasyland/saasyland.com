@@ -179,15 +179,15 @@ TanStack Start 版をリリースした当時、カバレッジの数値は品�
 
 お客様の声は載せていません。引用文には検証できるものが何もないからです。このページにあるコードベースの数字はすべて公開 Web サイトのリポジトリで計測しており、各主張を確認できる場所は以下のとおりです。
 
-| 主張                                                                                      | 確認する場所                                                                                                                                        |
-| ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| <RepositoryFact name="coverageThreshold" />% のコードカバレッジ                           | `bun run test:coverage` が生成する `coverage/coverage-summary.json`                                                                                 |
-| 報告ではなく強制                                                                          | すべてのプルリクエストと、main へのマージ前のマージキューで実行される <RepositoryFact name="ciWorkflowPath" />                                      |
-| jsdom ではなく実際のブラウザー                                                            | `e2e/specs`、<RepositoryFact name="e2eSpecs" /> 個の Playwright スイート。Chromium と WebKit をすべてのプルリクエストとマージキューで実行           |
-| <RepositoryFact name="e2eTests" /> 件のエンドツーエンドのブラウザーテスト                 | [テストカバレッジ](/docs/tooling/test-coverage)：ユーザーと管理者のすべてのフローと、そのテストまたは不足しているもの。`bun run check:flows` で検証 |
-| <RepositoryFact name="languages" /> ロケール、<RepositoryFact name="currencies" /> の通貨 | `messages/` と `src/modules/_core/constants`。`bun run check:i18n` で検証                                                                           |
-| 厳格な型、`any` はゼロ                                                                    | 厳格な型チェックを含む `bun run check`                                                                                                              |
-| <RepositoryFact name="uiComponents" /> 個のコンポーネントがリポジトリ内に                 | 編集可能なソースとしての `src/presentation/components/shadcn`                                                                                       |
+| 主張                                                                                      | 確認する場所                                                                                                                                   |
+| ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| <RepositoryFact name="coverageThreshold" />% のコードカバレッジ                           | `bun run test:coverage` が生成する `coverage/coverage-summary.json`                                                                            |
+| 報告ではなく強制                                                                          | すべてのプルリクエストと、main へのマージ前のマージキューで実行される <RepositoryFact name="ciWorkflowPath" />                                 |
+| jsdom ではなく実際のブラウザー                                                            | `e2e/specs`、<RepositoryFact name="e2eSpecs" /> 個の Playwright スイート。Chromium と WebKit をすべてのプルリクエストとマージキューで実行      |
+| <RepositoryFact name="e2eTests" /> 件のエンドツーエンドのブラウザーテスト                 | [テストカバレッジ](/docs/testing/coverage)：ユーザーと管理者のすべてのフローと、そのテストまたは不足しているもの。`bun run check:flows` で検証 |
+| <RepositoryFact name="languages" /> ロケール、<RepositoryFact name="currencies" /> の通貨 | `messages/` と `src/modules/_core/constants`。`bun run check:i18n` で検証                                                                      |
+| 厳格な型、`any` はゼロ                                                                    | 厳格な型チェックを含む `bun run check`                                                                                                         |
+| <RepositoryFact name="uiComponents" /> 個のコンポーネントがリポジトリ内に                 | 編集可能なソースとしての `src/presentation/components/shadcn`                                                                                  |
 
 ## 向いていない人
 

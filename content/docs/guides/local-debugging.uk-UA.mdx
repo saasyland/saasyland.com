@@ -50,10 +50,10 @@ bun run dev
 
 - Запускайте один проєкт або лише зачеплені зміною тести: `bun run test:unit`, `bun run test:component`, `bun run test:changed`, `bun run test:watch`.
 - Playwright: `bun run test:e2e:headed` показує браузер, а `bun run test:e2e:ui` відкриває режим UI. Локальні запуски зберігають трасування тестів, що впали, і відкривають HTML-звіт у разі збоїв.
-- Коли інший сервер займає <RepositoryFact name="localServerOrigin" /> або інший worktree запускає свій набір, запустіть браузерні тести на вільному порту з діапазону тестової збірки: `PLAYWRIGHT_BASE_URL=http://127.0.0.1:3027 bun run test:e2e:pr`. Як обрати порт, пояснює [Playwright](/docs/tooling/playwright#running-beside-other-worktrees).
+- Коли інший сервер займає <RepositoryFact name="localServerOrigin" /> або інший worktree запускає свій набір, запустіть браузерні тести на вільному порту з діапазону тестової збірки: `PLAYWRIGHT_BASE_URL=http://127.0.0.1:3027 bun run test:e2e:pr`. Як обрати порт, пояснює [Playwright](/docs/testing/browser-tests#running-beside-other-worktrees).
 
 ## Пов'язані посібники
 
-- [Написання тестів](/docs/guides/writing-tests)
+- [Написання тестів](/docs/testing/writing-tests)
 - [Міграції бази даних](/docs/guides/database-migrations)
 - [Перший запуск](/docs/getting-started/first-run)

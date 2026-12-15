@@ -9,7 +9,7 @@ metaDescription: "Ce qu’imposent formateur, linter et compilateur : commentai
 
 ## Ce que les outils imposent
 
-oxlint traite les catégories `correctness`, `nursery`, `pedantic`, `perf`, `style` et `suspicious` comme des erreurs, avec les règles tenant compte des types et la vérification des types activées. Les catégories couvrent les règles de ses plugins `unicorn`, `typescript`, `oxc`, `react`, `jsx-a11y`, `import` et `promise`, et celles de `vitest` dans les tests unitaires ([Lint et formatage](/docs/tooling/lint-format#plugins)). Les limites qui façonnent le plus le code :
+oxlint traite les catégories `correctness`, `nursery`, `pedantic`, `perf`, `style` et `suspicious` comme des erreurs, avec les règles tenant compte des types et la vérification des types activées. Les catégories couvrent les règles de ses plugins `unicorn`, `typescript`, `oxc`, `react`, `jsx-a11y`, `import` et `promise`, et celles de `vitest` dans les tests unitaires ([Lint et formatage](/docs/testing/lint-and-format#plugins)). Les limites qui façonnent le plus le code :
 
 | Règle                                   | Réglage                                                       | Effet                                                                                    |
 | --------------------------------------- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
@@ -40,7 +40,7 @@ Les surcharges sont étroites et limitées à certains fichiers : les tests et 
 
 `tsconfig.json` ajoute les options strictes qui changent la façon d’écrire le code : `strict`, `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`, `noPropertyAccessFromIndexSignature`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, `noUnusedLocals` et `noUnusedParameters`. Une lecture indexée peut valoir `undefined`, une propriété optionnelle ne peut pas recevoir `undefined` explicitement, et une signature d’index se lit sous la forme `record["key"]`.
 
-Le formateur écrit sans points-virgules, avec des guillemets doubles, des virgules finales et une largeur de <RepositoryFact name="printWidth" />. Il trie aussi les imports en groupes fixes, les classes Tailwind dans `className` et dans les appels à `cn`, et les scripts de `package.json` par nom (`sortPackageJson: { sortScripts: true }`) : n’ordonnez donc jamais aucun d’eux à la main, car `vp check` échoue dès que l’un d’eux n’est pas dans l’ordre. Voir [Lint et formatage](/docs/tooling/lint-format) pour les commandes.
+Le formateur écrit sans points-virgules, avec des guillemets doubles, des virgules finales et une largeur de <RepositoryFact name="printWidth" />. Il trie aussi les imports en groupes fixes, les classes Tailwind dans `className` et dans les appels à `cn`, et les scripts de `package.json` par nom (`sortPackageJson: { sortScripts: true }`) : n’ordonnez donc jamais aucun d’eux à la main, car `vp check` échoue dès que l’un d’eux n’est pas dans l’ordre. Voir [Lint et formatage](/docs/testing/lint-and-format) pour les commandes.
 
 ## Rendre ce que le serveur a rendu
 
@@ -176,6 +176,6 @@ Un composant appelle `useTranslations` une seule fois et nomme le résultat `t`�
 
 ## Pages associées
 
-- [Lint et formatage](/docs/tooling/lint-format)
+- [Lint et formatage](/docs/testing/lint-and-format)
 - [Composants et styles](/docs/conventions/components)
 - [Fichiers et nommage](/docs/conventions/files-and-naming)

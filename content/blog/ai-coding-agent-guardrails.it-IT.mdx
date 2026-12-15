@@ -656,7 +656,7 @@ it.each([
 })
 ```
 
-**Una CI che esegue gli stessi comandi**, più una ricerca dei commenti di soppressione che non dipende dal fatto che un linter rispetti le proprie impostazioni. Rendi il job un controllo di stato obbligatorio. Ogni action è fissata al commit di una release, con il suo tag dopo, perché un tag si può spostare su altro codice e un commit no; saasyland.com fissa così ogni action, e un test fallisce su un tag ([CI/CD](/docs/tooling/ci-cd)):
+**Una CI che esegue gli stessi comandi**, più una ricerca dei commenti di soppressione che non dipende dal fatto che un linter rispetti le proprie impostazioni. Rendi il job un controllo di stato obbligatorio. Ogni action è fissata al commit di una release, con il suo tag dopo, perché un tag si può spostare su altro codice e un commit no; saasyland.com fissa così ogni action, e un test fallisce su un tag ([CI/CD](/docs/testing/ci)):
 
 ```yaml
 name: CI

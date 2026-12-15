@@ -71,4 +71,4 @@ export const deleteCategory = createServerFn({ method: "POST" })
 
 - Components use the exported query or mutation options with TanStack Query.
 - Loaders prefetch with `context.queryClient.query(...)` so the page renders from the cache.
-- Tests call the options with `executeMutation` or `executeQuery`; the test setup keeps the real middleware and validator in the call. See [Writing tests](/docs/guides/writing-tests).
+- Tests call the options with `executeMutation` or `executeQuery`; the test setup keeps the real middleware and validator in the call. See [Writing tests](/docs/testing/writing-tests).

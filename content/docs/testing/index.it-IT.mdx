@@ -1,0 +1,44 @@
+---
+title: "Come viene verificato il codice"
+description: "I livelli di test, dove viene eseguito ogni controllo, dall’hook di commit alla produzione, e l’unica definizione di fatto."
+metaTitle: "Test e CI: come viene verificata ogni modifica"
+---
+
+Ogni modifica passa per gli stessi livelli di controlli. I controlli statici e i progetti Vitest vengono eseguiti prima che tu apra una pull request e di nuovo in CI, la suite nel browser esegue il Worker compilato in Chromium e WebKit, e la suite del percorso cliente acquista una licenza sulla preview ogni notte. Questa pagina mostra dove viene eseguito ogni controllo e quando una modifica è finita; le pagine di questa sezione li spiegano uno per uno.
+
+## Livelli di test [#test-layers]
+
+| Livello                                        | Cosa esegue                                                                                                    | Pagina                                                                     |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Controlli statici                              | `bun run check`: formattazione, lint, tipi, traduzioni, la documentazione e l’inventario dei flussi            | [Cosa impone ogni controllo](/docs/testing/checks)                         |
+| Test unitari, di integrazione e dei componenti | Vitest in Node e jsdom, su binding in memoria e test double rigorosi dei provider                              | [Test unitari, di integrazione e dei componenti](/docs/testing/unit-tests) |
+| Test nel browser                               | Playwright sul Worker di test compilato, in Chromium e WebKit                                                  | [Test nel browser](/docs/testing/browser-tests)                            |
+| Suite del percorso cliente                     | Un acquisto reale nella sandbox di Polar e la CLI pubblicata, sulla preview                                    | [Suite del percorso cliente](/docs/testing/journey-suite)                  |
+| Copertura                                      | Ogni riga del codice misurato, e ogni flusso utente e di amministrazione con il test nel browser che lo esegue | [Copertura del codice e dei flussi](/docs/testing/coverage)                |
+
+## Dove viene eseguito ogni controllo [#where-each-check-runs]
+
+1. **Al commit.** L’hook `pre-commit` esegue `bun run check:pre-commit`, che genera le tabelle dei nomi delle classi, esegue i controlli di commenti, traduzioni, contenuti e glossario e formatta e passa al linter i file in stage con `vp staged`. L’hook `prepare-commit-msg` controlla il formato dei conventional commit e aggiunge l’emoji, e l’hook `commit-msg` rifiuta qualsiasi attribuzione a un’IA ([Hook Git](/docs/testing/checks#git-hooks)).
+2. **Prima di una pull request.** Esegui i comandi della [definizione di fatto](#definition-of-done) qui sotto.
+3. **Su una pull request e nella coda di merge.** `ci.yml` esegue `bun run check` con la scansione delle dipendenze, i progetti Vitest con la copertura su shard paralleli, `bun run check:features` per ogni scenario, la suite nel browser con i test visivi, il caricamento del Worker e lo SBOM ([La CI e la coda di merge](/docs/testing/ci)).
+4. **Su `main`.** `deploy.yml` distribuisce il commit testato dalla coda prima sulla preview e poi in produzione, ed esegue prima i controlli di `ci.yml` solo per un commit che la coda non ha testato ([Deploy e release](/docs/testing/deployments)).
+5. **Su pianificazione.** `e2e-full.yml` esegue WebKit a ogni push su `main` ed entrambi i browser secondo la pianificazione <RepositoryFact name="e2eFullSchedule" />, `journey.yml` esegue la [suite del percorso cliente](/docs/testing/journey-suite) secondo <RepositoryFact name="journeySchedule" /> e `updates.yml` segnala gli aggiornamenti delle dipendenze ed esegue la scansione secondo <RepositoryFact name="updatesSchedule" />, tutto in UTC.
+
+## Definizione di fatto [#definition-of-done]
+
+Una modifica è finita quando questi comandi terminano con codice 0 sul branch di cui fai il push, in quest’ordine:
+
+```sh
+bun run check
+bun run test:coverage
+bun run build:test
+bunx playwright test e2e/specs/<spec>.spec.ts --project=chromium
+```
+
+`build:test` esegue la build Cloudflare completa, che i test unitari non coprono, e l’ultimo comando esegue su Chromium le specifiche che indichi: quelle che hai scritto o modificato e quelle che coprono il codice che hai toccato. `bun run test:e2e:pr` esegue ogni specifica in Chromium, e `bun run test:e2e` in Chromium e WebKit, come fa la CI.
+
+Esegui le spec nel browser su una porta tutta tua quando altri worktree eseguono le loro ([Eseguire la suite accanto ad altri worktree](/docs/testing/browser-tests#running-beside-other-worktrees)). Una modifica che tocca solo la documentazione può saltare le spec nel browser, non la build. La pull request aggiunge la sua [voce del changelog](/docs/conventions/git-workflow#changelog-entries), ed è finita quando la CI passa su di essa e di nuovo nella coda di merge, in cui la mette `bun scripts/enqueue-pr.ts <number>`; nessun merge si fa a mano.
+
+## In questo capitolo
+
+<SectionPages />

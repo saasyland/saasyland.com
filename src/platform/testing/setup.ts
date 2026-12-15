@@ -24,7 +24,7 @@ beforeEach(() => {
 
 afterEach(() => {
   destroyAnnouncer()
-  expect(takeProviderRefusals(), "requests Resend or Polar would refuse").toStrictEqual([])
+  expect(takeProviderRefusals(), "requests a provider would refuse").toStrictEqual([])
 })
 
 vi.mock(import("@tanstack/react-start"), async (importOriginal) => {

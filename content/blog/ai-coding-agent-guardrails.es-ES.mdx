@@ -656,7 +656,7 @@ it.each([
 })
 ```
 
-**Una CI que ejecuta los mismos comandos**, más una búsqueda de comentarios de supresión que no depende de que ningún linter respete su propia configuración. Haz que el job sea una comprobación de estado obligatoria. Cada acción está fijada al commit de una versión, con su etiqueta detrás, porque una etiqueta se puede mover a otro código y un commit no; saasyland.com fija así todas sus acciones, y una prueba falla si encuentra una etiqueta ([CI/CD](/docs/tooling/ci-cd)):
+**Una CI que ejecuta los mismos comandos**, más una búsqueda de comentarios de supresión que no depende de que ningún linter respete su propia configuración. Haz que el job sea una comprobación de estado obligatoria. Cada acción está fijada al commit de una versión, con su etiqueta detrás, porque una etiqueta se puede mover a otro código y un commit no; saasyland.com fija así todas sus acciones, y una prueba falla si encuentra una etiqueta ([CI/CD](/docs/testing/ci)):
 
 ```yaml
 name: CI

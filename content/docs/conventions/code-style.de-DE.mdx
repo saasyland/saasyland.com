@@ -9,7 +9,7 @@ metaDescription: "Was Formatter, Linter, Compiler und Kommentarprüfung erzwinge
 
 ## Was die Werkzeuge durchsetzen
 
-oxlint behandelt die Kategorien `correctness`, `nursery`, `pedantic`, `perf`, `style` und `suspicious` als Fehler, mit eingeschalteten typbewussten Regeln und eingeschalteter Typprüfung. Die Kategorien umfassen die Regeln der Plugins `unicorn`, `typescript`, `oxc`, `react`, `jsx-a11y`, `import` und `promise` sowie in den Unit-Tests von `vitest` ([Linting und Formatierung](/docs/tooling/lint-format#plugins)). Die Grenzen, die den Code am stärksten prägen:
+oxlint behandelt die Kategorien `correctness`, `nursery`, `pedantic`, `perf`, `style` und `suspicious` als Fehler, mit eingeschalteten typbewussten Regeln und eingeschalteter Typprüfung. Die Kategorien umfassen die Regeln der Plugins `unicorn`, `typescript`, `oxc`, `react`, `jsx-a11y`, `import` und `promise` sowie in den Unit-Tests von `vitest` ([Linting und Formatierung](/docs/testing/lint-and-format#plugins)). Die Grenzen, die den Code am stärksten prägen:
 
 | Regel                                   | Einstellung                                                   | Wirkung                                                                                 |
 | --------------------------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
@@ -40,7 +40,7 @@ Die Overrides sind eng und auf Dateien begrenzt: Tests und die gemeinsamen Testh
 
 `tsconfig.json` ergänzt die strikten Flags, die verändern, wie Code geschrieben wird: `strict`, `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`, `noPropertyAccessFromIndexSignature`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, `noUnusedLocals` und `noUnusedParameters`. Ein indizierter Lesezugriff ist möglicherweise `undefined`, eine optionale Eigenschaft kann nicht explizit auf `undefined` gesetzt werden, und eine Indexsignatur wird als `record["key"]` gelesen.
 
-Der Formatter schreibt ohne Semikolons, mit doppelten Anführungszeichen, abschließenden Kommas und einer Zeilenbreite von <RepositoryFact name="printWidth" />. Außerdem sortiert er Importe in feste Gruppen, Tailwind-Klassen in `className`- und `cn`-Aufrufen und die Skripte in `package.json` nach Namen (`sortPackageJson: { sortScripts: true }`); ordne also nichts davon von Hand, denn `vp check` schlägt fehl, wenn etwas nicht in der richtigen Reihenfolge steht. Die Befehle findest du unter [Linting und Formatierung](/docs/tooling/lint-format).
+Der Formatter schreibt ohne Semikolons, mit doppelten Anführungszeichen, abschließenden Kommas und einer Zeilenbreite von <RepositoryFact name="printWidth" />. Außerdem sortiert er Importe in feste Gruppen, Tailwind-Klassen in `className`- und `cn`-Aufrufen und die Skripte in `package.json` nach Namen (`sortPackageJson: { sortScripts: true }`); ordne also nichts davon von Hand, denn `vp check` schlägt fehl, wenn etwas nicht in der richtigen Reihenfolge steht. Die Befehle findest du unter [Linting und Formatierung](/docs/testing/lint-and-format).
 
 ## Rendern, was der Server gerendert hat
 
@@ -176,6 +176,6 @@ Eine Komponente ruft `useTranslations` einmal auf und nennt das Ergebnis `t`; de
 
 ## Verwandte Seiten
 
-- [Linting und Formatierung](/docs/tooling/lint-format)
+- [Linting und Formatierung](/docs/testing/lint-and-format)
 - [Komponenten und Styling](/docs/conventions/components)
 - [Dateien und Benennung](/docs/conventions/files-and-naming)

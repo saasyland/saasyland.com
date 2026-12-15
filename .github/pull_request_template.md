@@ -5,7 +5,7 @@
 - [ ] `bun run check`
 - [ ] `bun run test:coverage`
 - [ ] `bun run build:test`
-- [ ] `bun run test:e2e:pr`
+- [ ] `bunx playwright test e2e/specs/<spec>.spec.ts --project=chromium` for the specs this change touches
 
 ## Docs
 

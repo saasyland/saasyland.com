@@ -1,0 +1,65 @@
+---
+title: "Code and flow coverage"
+description: "What each layer of tests proves and how much of it is measured: code coverage, the flows tested end to end and the journey suite."
+metaTitle: "Code and flow coverage: what the tests prove"
+---
+
+One number cannot say what the tests prove, so the repository reports each layer on its own, and every number on this page is printed from the code.
+
+| Layer         | What it proves                                                                                                               | Today                                                                                                                                                               | Gate                                                        |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Code coverage | Every line, statement, function and branch of the measured application code runs under a unit, integration or component test | <RepositoryFact name="coverageThreshold" unit="percent" />                                                                                                          | `bun run test:coverage` fails below the threshold           |
+| Flow coverage | A browser test performs a user or admin flow end to end against the built Worker and asserts its outcome                     | <RepositoryFact name="flowsCovered" /> of <RepositoryFact name="flows" /> flows                                                                                     | `bun run check` fails when a flow names a test that is gone |
+| Journey suite | A real payment in the Polar sandbox, the keys Polar issues and the published CLI against preview                             | Scheduled every night, and started by hand when needed; [its runs](https://github.com/saasyland/saasyland.com/actions/workflows/journey.yml) show whether it passes | None: a failure fails `journey.yml`, not a merge            |
+
+## Code coverage
+
+`bun run test:coverage` runs the Vitest projects <RepositoryFact name="vitestProjects" /> and fails when lines, statements, functions or branches fall below <RepositoryFact name="coverageThreshold" unit="percent" /> of <RepositoryFact name="coverageInclude" />. It leaves out <RepositoryFact name="coverageExclude" />, so it measures <RepositoryFact name="coverageFiles" /> source files, and no comment can take a line out of the report ([Testing conventions](/docs/conventions/testing#coverage)). CI runs it on every pull request and merge-queue run, and on a push to `main` that the queue did not test, split across <RepositoryFact name="vitestShards" /> parallel shards whose coverage is merged before the thresholds are checked ([CI/CD](/docs/testing/ci#checks)).
+
+The browser suite does not count toward this number: Playwright drives the built test Worker, and no coverage is collected there. Full code coverage means that every measured line ran under a test. It does not mean that the pieces work together through the Worker, D1, the browser and the providers: the CLI licence API's bundle spec sends only the default answers, so a bundle request with another answer could fail in production while every line of the handler is covered. Flow coverage measures that.
+
+## Flow coverage
+
+The flow inventory lists every flow of the site, the customer workspace and the admin console. Each feature declares its flows in `e2e/data/<feature>.flows.ts`, which `FLOWS` in `scripts/check-flows.ts` imports, with the types and constants in `e2e/data/flows.ts`, as the features declare their pages and seeds. A flow has an id, a feature, the outcome a test must assert and one of three statuses:
+
+- **covered**: a Playwright test performs the flow end to end and asserts its outcome. The flow names the spec and the full title of each such test.
+- **missing**: the feature exists, but no browser test performs it end to end. The flow says what is missing, and names the tests that do part of it and the journey step that performs it, if any.
+- **to build**: the feature does not exist yet, such as changing a tier's price or setting up pricing models, which have no screen yet. The flow says what stands in its place.
+
+`bun run check` runs `bun run check:flows`, which lists the browser suite with `playwright test --list` in Chromium and fails when:
+
+- a flow names a spec or a test title that the suite does not have, which is what renaming or deleting the test does;
+- a flow names a test that is skipped;
+- two flows share an id;
+- a missing flow or a flow to build does not say why;
+- a flow names a step that the journey suite does not have.
+
+A covered flow therefore loses its test only when the same pull request changes its status and writes down why.
+
+Today <RepositoryFact name="flowsCovered" /> flows are covered, <RepositoryFact name="flowsMissing" /> are missing and <RepositoryFact name="flowsToBuild" /> are still to build, of <RepositoryFact name="flows" />. The browser suite has <RepositoryFact name="e2eTests" /> tests in <RepositoryFact name="e2eSpecs" /> spec files.
+
+<RepositoryTable columns={["Feature", "Flows", "Covered", "Missing", "To build"]} name="flowFeatureTable" />
+
+Many missing flows are tested in-process already: the [integration suites](/docs/testing/unit-tests#integration-suites) deliver webhooks twice, out of order and with bad signatures, refund and revoke licences, and hit the CLI licence API's rate limits. A flow counts as covered only when a browser test performs it against the built Worker, so those count as missing until one does.
+
+The tables below print the inventory as `e2e/data` declares it, in English, the language of the test titles.
+
+### Covered flows
+
+<RepositoryTable columns={["Flow", "Outcome", "Tests"]} grouped name="coveredFlowTable" />
+
+### Missing flows
+
+<RepositoryTable columns={["Flow", "Outcome", "What is missing", "Done in part by"]} grouped name="missingFlowTable" />
+
+### Flows to build
+
+<RepositoryTable columns={["Flow", "Outcome", "Why"]} grouped name="toBuildFlowTable" />
+
+## Related pages
+
+- [Unit, integration and component tests](/docs/testing/unit-tests)
+- [Browser tests](/docs/testing/browser-tests)
+- [Journey suite](/docs/testing/journey-suite)
+- [Testing](/docs/conventions/testing)
+- [Full Code Coverage Without Gaming It](/blog/code-coverage-without-gaming-it)

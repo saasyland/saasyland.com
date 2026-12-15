@@ -659,7 +659,7 @@ it.each([
 })
 ```
 
-**Une CI qui exécute les mêmes commandes**, plus une recherche des commentaires de désactivation qui ne dépend pas du respect, par un linter, de ses propres réglages. Faites du job une vérification d’état obligatoire. Chaque action est épinglée sur le commit d’une release, suivi de son tag, car un tag peut être déplacé vers un autre code, pas un commit ; saasyland.com épingle ainsi chacune de ses actions, et un test échoue sur un tag ([CI/CD](/docs/tooling/ci-cd)) :
+**Une CI qui exécute les mêmes commandes**, plus une recherche des commentaires de désactivation qui ne dépend pas du respect, par un linter, de ses propres réglages. Faites du job une vérification d’état obligatoire. Chaque action est épinglée sur le commit d’une release, suivi de son tag, car un tag peut être déplacé vers un autre code, pas un commit ; saasyland.com épingle ainsi chacune de ses actions, et un test échoue sur un tag ([CI/CD](/docs/testing/ci)) :
 
 ```yaml
 name: CI

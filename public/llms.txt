@@ -20,18 +20,19 @@ Next.js, React Router, Solid, Vue, Svelte, Angular and the other options in the 
 ## Docs
 
 - [Documentation](https://saasyland.com/docs): installation, architecture, features and guides
-- [About the project](https://saasyland.com/docs/project/about): what SaaSy Land is, with the changelog, the roadmap, contributing, the licence and the security policy
-- [CLI](https://saasyland.com/docs/cli): running the CLI, creating a project, licence activation, CI and exit codes
 - [Getting started](https://saasyland.com/docs/getting-started): from a fresh clone to a running and deployed application
+- [CLI](https://saasyland.com/docs/cli): running the CLI, creating a project, licence activation, CI and exit codes
+- [Features](https://saasyland.com/docs/features): what each feature does today and where it lives
+- [Guides](https://saasyland.com/docs/guides): task-oriented recipes for everyday work
 - [Architecture](https://saasyland.com/docs/architecture): routes compose pages, modules own database tables, integrations wrap vendors
 - [Conventions](https://saasyland.com/docs/conventions): the rules every change follows and the files that show them
-- [Guides](https://saasyland.com/docs/guides): task-oriented recipes for everyday work
-- [Features](https://saasyland.com/docs/features): what each feature does today and where it lives
+- [Testing and CI](https://saasyland.com/docs/testing): the test layers, where each check runs, the definition of done, CI, the merge queue and deploys
+- [UI system](https://saasyland.com/docs/ui): shadcn primitives, app components, styles, theme and branding
 - [Integrations](https://saasyland.com/docs/integrations): the vendor adapters, Better Auth, Polar, Resend, Cloudflare and more
-- [UI](https://saasyland.com/docs/ui): shadcn primitives, app components, styles, theme and branding
-- [Tooling](https://saasyland.com/docs/tooling): toolchain, quality gates, environments, tests and CI
+- [Tooling](https://saasyland.com/docs/tooling): the toolchain, environments, the database, Vite+, agent skills and the package scripts
 - [Reference](https://saasyland.com/docs/reference): routes, modules, permissions, environment variables and project conventions
-- [Test coverage](https://saasyland.com/docs/tooling/test-coverage): what each layer of tests proves, and every user and admin flow with the browser test that proves it or what is missing
+- [About the project](https://saasyland.com/docs/project/about): what SaaSy Land is, with the changelog, the roadmap, contributing, the licence and the security policy
+- [Code and flow coverage](https://saasyland.com/docs/testing/coverage): what each layer of tests proves, and every user and admin flow with the browser test that proves it or what is missing
 - [CLI release notes](https://saasyland.com/docs/cli/releases): what each CLI release changed
 - [Roadmap](https://saasyland.com/docs/project/roadmap): what is available now and what is arriving
 

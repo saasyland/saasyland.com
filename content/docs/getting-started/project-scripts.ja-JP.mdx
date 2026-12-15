@@ -28,7 +28,7 @@ bun run test:changed
 bun run test:watch
 ```
 
-`test` の後にパスを付けると、そのパスを含むテストファイルだけを実行します。`test:changed` は変更したファイルが影響するテストを実行し、`test:watch` は保存するたびにテストを再実行します。`bun test` ではなく `bun run test` を使ってください。Bun 組み込みのテストランナーは、Vitest のプロジェクト、環境、セットアップファイルを無視します（[Vitest](/docs/tooling/testing)）。
+`test` の後にパスを付けると、そのパスを含むテストファイルだけを実行します。`test:changed` は変更したファイルが影響するテストを実行し、`test:watch` は保存するたびにテストを再実行します。`bun test` ではなく `bun run test` を使ってください。Bun 組み込みのテストランナーは、Vitest のプロジェクト、環境、セットアップファイルを無視します（[Vitest](/docs/testing/unit-tests)）。
 
 ## コミットの前に
 
@@ -57,7 +57,7 @@ bunx playwright test e2e/specs/<spec>.spec.ts --project=chromium
 - `check` はクラスマージ用のテーブルを再生成し、コメント、翻訳、コンテンツ、ドキュメントの参照とアンカー、用語集、フロー、スキルのチェックを行ったあと、`vp check`（フォーマット、lint、型）と `check:types` を実行します。
 - `test:coverage` はすべての Vitest プロジェクトを実行し、行、文、関数、分岐のいずれかが <RepositoryFact name="coverageThreshold" unit="percent" /> を下回ると失敗します。サマリーは <RepositoryFact name="coverageSummaryPath" /> に出力されます。
 - `build:test` は `test` 環境向けに Worker をビルドし、公開ページを事前レンダリングして、`scripts/verify-build.ts` で出力を検証します。
-- `playwright test` は指定したスペックを Chromium で実行します。ローカルでは、Playwright が `db:reset:test` でテスト用データベースを作り直し、テスト用 Worker をビルドして、`PLAYWRIGHT_BASE_URL` のアドレス（未設定なら <RepositoryFact name="localServerOrigin" />）で起動します。ただし、そのアドレスですでにサーバーが応答していれば起動しません。ワークツリーごとにテストビルドが信頼する範囲から専用のポートを使い、そのポートのサーバーが別のワークツリーのものなら実行は止まります。[他のワークツリーと並行して実行する](/docs/tooling/playwright#running-beside-other-worktrees)を参照してください。
+- `playwright test` は指定したスペックを Chromium で実行します。ローカルでは、Playwright が `db:reset:test` でテスト用データベースを作り直し、テスト用 Worker をビルドして、`PLAYWRIGHT_BASE_URL` のアドレス（未設定なら <RepositoryFact name="localServerOrigin" />）で起動します。ただし、そのアドレスですでにサーバーが応答していれば起動しません。ワークツリーごとにテストビルドが信頼する範囲から専用のポートを使い、そのポートのサーバーが別のワークツリーのものなら実行は止まります。[他のワークツリーと並行して実行する](/docs/testing/browser-tests#running-beside-other-worktrees)を参照してください。
 
 プルリクエストには、すべてのロケールの変更履歴のエントリも追加します。形式は [Git とプルリクエスト](/docs/conventions/git-workflow#changelog-entries)で説明しています。
 
@@ -93,7 +93,7 @@ bun run deploy:preview
 
 **`bun run dev` で `no such table` が出る。** 開発サーバーの実行中にマイグレーションが追加されました。サーバーを再起動するか、`bun run db:migrate:local` を実行してください。
 
-**別のワークツリーがポートを使っていて、Playwright が最初のテストの前に止まる。** そのサーバーには手を触れず、<RepositoryFact name="testServerFirstPort" /> から <RepositoryFact name="testServerLastPort" /> までの空いているポートでスイートを実行します。手順は [Playwright](/docs/tooling/playwright#running-beside-other-worktrees) にあります。
+**別のワークツリーがポートを使っていて、Playwright が最初のテストの前に止まる。** そのサーバーには手を触れず、<RepositoryFact name="testServerFirstPort" /> から <RepositoryFact name="testServerLastPort" /> までの空いているポートでスイートを実行します。手順は [Playwright](/docs/testing/browser-tests#running-beside-other-worktrees) にあります。
 
 **`test:coverage` がしきい値で失敗する。** `coverage/` のレポートに、どのテストも到達しない行と分岐が一覧されます。テストを追加するか、実行されることのない分岐を削除してください（[テスト](/docs/conventions/testing)）。
 

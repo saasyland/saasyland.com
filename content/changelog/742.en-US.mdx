@@ -1,0 +1,1 @@
+- Fixed: the browser test in which an administrator signs in and loads the admin console opened all 19 of its pages in new tabs and ran close to its time limit in WebKit, where it sometimes timed out. Each page of the admin console and the customer workspace now opens in a test of its own, signed in through the API, with the same checks, so every test runs well within the limit.

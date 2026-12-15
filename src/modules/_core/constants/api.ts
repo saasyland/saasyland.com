@@ -25,6 +25,13 @@ export const HTTP_STATUS = {
   UNPROCESSABLE_CONTENT: 422,
 } as const
 
+export const HTTP_METHOD = {
+  GET: "GET",
+  HEAD: "HEAD",
+  PATCH: "PATCH",
+  POST: "POST",
+} as const
+
 export const CONTENT_TYPE = {
   AVIF: "image/avif",
   CSV: "text/csv",

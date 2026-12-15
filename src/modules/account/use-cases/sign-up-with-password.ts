@@ -5,6 +5,7 @@ import { getRequest } from "@tanstack/react-start/server"
 import { withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
+import { HTTP_METHOD } from "~/src/modules/_core/constants/api"
 import { ACCOUNT_MUTATION_KEYS } from "~/src/modules/account/account.constants"
 import type { Account } from "~/src/modules/account/account.types"
 import { accountZodSchemas } from "~/src/modules/account/account.zod"
@@ -17,7 +18,7 @@ export const signUpWithPassword = createServerFn({ method: "POST" })
     const request = new Request(getRequest().url, {
       body: JSON.stringify(data),
       headers: context.requestHeaders,
-      method: "POST",
+      method: HTTP_METHOD.POST,
     })
     const { headers, response } = await auth.api.signUpEmail({
       asResponse: false,

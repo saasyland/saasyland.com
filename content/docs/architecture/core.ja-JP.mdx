@@ -11,7 +11,7 @@ metaTitle: "Core 共有カーネル：エラーコード、カタログ、Zod"
 | ファイル                | 内容                                                                                                                                                                                  |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `constants/errors.ts`   | `ERROR_CODES`、`ErrorCode` 型、`AppError` クラス                                                                                                                                      |
-| `constants/api.ts`      | `HTTP_STATUS`、`withUtf8Charset` を含む `CONTENT_TYPE`、`cf-ipcountry` と `cf-connecting-ip` のヘッダー名、セキュリティヘッダー、ビルドモードごとの許可ホスト                         |
+| `constants/api.ts`      | `HTTP_STATUS`、`HTTP_METHOD`、`withUtf8Charset` を含む `CONTENT_TYPE`、`cf-ipcountry` と `cf-connecting-ip` のヘッダー名、セキュリティヘッダー、ビルドモードごとの許可ホスト          |
 | `constants/locale.ts`   | `LOCALES` カタログ、`LocaleCode`、`getLocaleName`、`getLocaleDirection`                                                                                                               |
 | `constants/country.ts`  | `COUNTRIES` カタログ、`CountryCode`、`requestCountry`。`requestCountry` は `cf-ipcountry` をカタログのコードとして読み、Tor（`T1`）、不明（`XX`）などそれ以外の値はなしとして扱います |
 | `constants/currency.ts` | `CURRENCIES` カタログ、`CurrencyCode`、金額を通貨の最小単位との間で換算する `toMinorUnits` と `fromMinorUnits`                                                                        |

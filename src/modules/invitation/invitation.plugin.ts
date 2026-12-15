@@ -7,6 +7,7 @@ import { setSessionCookie } from "better-auth/cookies"
 import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { HTTP_METHOD } from "~/src/modules/_core/constants/api"
 import { invitation } from "~/src/modules/invitation/invitation.schema"
 import { openInvitation } from "~/src/modules/invitation/invitation.utils"
 import { invitationZodSchemas } from "~/src/modules/invitation/invitation.zod"
@@ -25,7 +26,7 @@ export const invitationPlugin = () =>
     endpoints: {
       acceptInvitation: createAuthEndpoint(
         ROUTES.API.AUTH.ACCEPT_INVITATION,
-        { body: invitationZodSchemas.acceptInvitation, metadata: { SERVER_ONLY: true }, method: "POST" },
+        { body: invitationZodSchemas.acceptInvitation, metadata: { SERVER_ONLY: true }, method: HTTP_METHOD.POST },
         async (ctx) => {
           const tokenHash = await sha256Hex(ctx.body.token)
           const [pending] = await db

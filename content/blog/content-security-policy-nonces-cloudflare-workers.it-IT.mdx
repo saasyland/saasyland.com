@@ -242,7 +242,7 @@ Due regole valgono per tutti. **Trova ogni script che renderizzi con il tuo codi
 
 ```ts title="src/server.ts"
 const render = async (request: Request, env: Cloudflare.Env): Promise<Rendered> => {
-  if ((request.method === "GET" || request.method === "HEAD") && !shouldIgnorePath(new URL(request.url).pathname)) {
+  if ((request.method === HTTP_METHOD.GET || request.method === HTTP_METHOD.HEAD) && !shouldIgnorePath(new URL(request.url).pathname)) {
     const asset = await env.ASSETS.fetch(prerenderedDocument(request))
     if (isDocument(asset)) {
       const nonce = createNonce()

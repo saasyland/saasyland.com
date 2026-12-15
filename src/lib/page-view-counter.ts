@@ -11,6 +11,7 @@ import {
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { deLocalizePathname, shouldIgnorePath } from "~/src/integrations/use-intl/i18n.paths"
 
+import { HTTP_METHOD } from "~/src/modules/_core/constants/api"
 import { requestCountry } from "~/src/modules/_core/constants/country"
 import { LICENSE_TIERS } from "~/src/modules/license/license.constants"
 
@@ -67,7 +68,7 @@ export const pageViewOf = (url: URL): { readonly path: string; readonly tier: st
 const isCrawler = (request: Request): boolean => CRAWLER.test(request.headers.get("User-Agent") ?? "")
 
 const isBrowserNavigation = (request: Request): boolean =>
-  request.method === "GET" &&
+  request.method === HTTP_METHOD.GET &&
   request.headers.get(FETCH_METADATA.DEST) === "document" &&
   request.headers.get(FETCH_METADATA.MODE) === "navigate" &&
   !PREFETCH_HEADERS.some((name) => request.headers.has(name)) &&

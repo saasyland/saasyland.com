@@ -11,6 +11,8 @@ import {
   GITHUB_TOKEN_REFRESH_MARGIN_MS,
 } from "~/src/integrations/github-app/github-app.constants"
 
+import { HTTP_METHOD } from "~/src/modules/_core/constants/api"
+
 import { GITHUB_API_HEADERS, GITHUB_API_ORIGIN } from "~/src/data/github"
 
 import { MILLISECONDS_PER_SECOND } from "~/src/lib/duration"
@@ -54,7 +56,7 @@ const requestInstallationToken = async (credentials: GitHubAppCredentials): Prom
   const response = await fetch(`${GITHUB_API_ORIGIN}/app/installations/${credentials.installationId}/access_tokens`, {
     body: JSON.stringify({ repositories: [GITHUB_REPOSITORY.NAME] }),
     headers: githubHeaders(`Bearer ${await createAppJwt(credentials)}`),
-    method: "POST",
+    method: HTTP_METHOD.POST,
     signal: AbortSignal.timeout(GITHUB_REQUEST_TIMEOUT_MS),
   })
 

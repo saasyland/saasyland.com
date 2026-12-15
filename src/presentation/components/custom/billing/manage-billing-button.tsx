@@ -8,6 +8,7 @@ import { useTranslations } from "use-intl/react"
 import { authClient } from "~/src/integrations/better-auth/auth.client"
 import { authErrorKey } from "~/src/integrations/better-auth/auth.errors"
 
+import { HTTP_METHOD } from "~/src/modules/_core/constants/api"
 import { currentOrdersQuery } from "~/src/modules/order/use-cases/get-current-orders"
 import { currentSubscriptionsQuery } from "~/src/modules/subscription/use-cases/get-current-subscriptions"
 
@@ -18,7 +19,7 @@ import { Spinner } from "~/src/presentation/components/shadcn/spinner"
 
 import { ROUTES } from "~/src/routes"
 
-const openCustomerPortal = createClientOnlyFn(() => authClient.$fetch(ROUTES.API.AUTH.POLAR.CUSTOMER_PORTAL, { method: "GET" }))
+const openCustomerPortal = createClientOnlyFn(() => authClient.$fetch(ROUTES.API.AUTH.POLAR.CUSTOMER_PORTAL, { method: HTTP_METHOD.GET }))
 
 const PortalButton = (): JSX.Element => {
   const t = useTranslations()

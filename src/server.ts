@@ -8,6 +8,7 @@ import { deLocalizePathname, extractLocaleFromPath, shouldIgnorePath } from "~/s
 import {
   CONTENT_SECURITY_POLICY,
   HTTPS_SECURITY_HEADERS,
+  HTTP_METHOD,
   HTTP_STATUS,
   SECURITY_HEADER,
   SECURITY_HEADERS,
@@ -153,7 +154,7 @@ const prerenderedDocument = (request: Request): Request => {
 }
 
 const render = async (request: Request, env: Cloudflare.Env): Promise<Rendered> => {
-  if ((request.method === "GET" || request.method === "HEAD") && !shouldIgnorePath(new URL(request.url).pathname)) {
+  if ((request.method === HTTP_METHOD.GET || request.method === HTTP_METHOD.HEAD) && !shouldIgnorePath(new URL(request.url).pathname)) {
     const asset = await env.ASSETS.fetch(prerenderedDocument(request))
     if (isDocument(asset)) {
       const nonce = createNonce()

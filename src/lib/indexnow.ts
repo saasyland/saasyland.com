@@ -1,6 +1,6 @@
 import * as zod from "zod"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
 import { INDEXNOW_ENDPOINT, INDEXNOW_KEY, INDEXNOW_MAX_URLS } from "~/src/data/indexnow"
 
@@ -70,7 +70,7 @@ export const submitToIndexNow = async ({ host, urls }: { host: string; urls: rea
       const response = await fetch(INDEXNOW_ENDPOINT, {
         body: JSON.stringify({ host, key: INDEXNOW_KEY, keyLocation, urlList }),
         headers: { "content-type": "application/json; charset=utf-8" },
-        method: "POST",
+        method: HTTP_METHOD.POST,
       })
 
       if (!ACCEPTED_STATUSES.has(response.status)) {

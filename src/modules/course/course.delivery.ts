@@ -4,7 +4,7 @@ import { and, eq } from "drizzle-orm"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { chapter } from "~/src/modules/chapter/chapter.schema"
 import { COURSE_STATUS } from "~/src/modules/course/course.constants"
 import { COURSE_COVER_PATH_PREFIX, coverContentType } from "~/src/modules/course/course.cover"
@@ -125,7 +125,7 @@ export const serveCourseSitemap = async (request: Request): Promise<Response> =>
   }
 
   const headers = { "Cache-Control": SITEMAP_CACHE_CONTROL, "Content-Type": SITEMAP_CONTENT_TYPE }
-  if (request.method === "HEAD") {
+  if (request.method === HTTP_METHOD.HEAD) {
     return emptyResponse(HTTP_STATUS.OK, headers)
   }
 

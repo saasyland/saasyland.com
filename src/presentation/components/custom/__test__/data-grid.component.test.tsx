@@ -315,6 +315,28 @@ describe("data grid selection", () => {
     expect(screen.queryByRole("region", { name: selection.region })).not.toBeInTheDocument()
   })
 
+  it("selects and clears every row between two rows when Shift is held, with the mouse or the keyboard", async () => {
+    const user = userEvent.setup()
+    renderGrid({ data: MANY_PEOPLE, selectable: true })
+    const rowCheckbox = (index: number): HTMLElement =>
+      within(bodyRows()[index] ?? document.body).getByRole("checkbox", { name: selection.selectRow })
+    const selectedRows = (): number[] => bodyRows().flatMap((_, index) => (rowCheckbox(index).matches(":checked") ? [index] : []))
+
+    await user.click(rowCheckbox(1))
+    await user.keyboard("{Shift>}")
+    await user.click(rowCheckbox(4))
+    await user.keyboard("{/Shift}")
+    expect(selectedRows()).toStrictEqual([1, 2, 3, 4])
+    expect(screen.getByRole("region", { name: selection.region })).toHaveTextContent("4 rows selected")
+
+    rowCheckbox(2).focus()
+    await user.keyboard("{Shift>}[Space]{/Shift}")
+    expect(selectedRows()).toStrictEqual([1])
+
+    await user.click(rowCheckbox(6))
+    expect(selectedRows()).toStrictEqual([1, 6])
+  })
+
   it("selects without a bulk action slot", async () => {
     const user = userEvent.setup()
     renderGrid({ selectable: true })

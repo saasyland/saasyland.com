@@ -3,7 +3,7 @@ import type { JSX } from "react"
 import { usePendingRoute } from "~/src/hooks/use-pending-route"
 
 import { APP_NAVIGATION, APP_RESOURCE_NAVIGATION } from "~/src/data/navigation"
-import { WORKSPACE_CONTENT_CLASS, WORKSPACE_SCROLLER_CLASS } from "~/src/data/workspace"
+import { WORKSPACE_CONTENT_CLASS, WORKSPACE_SCROLLER_CLASS, WORKSPACE_SCROLL_RESTORATION_ID } from "~/src/data/workspace"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
@@ -89,7 +89,7 @@ export const AppPending = (): JSX.Element => {
             <Skeleton className="h-8 w-8 rounded-md lg:w-64" />
           </div>
         </div>
-        <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller>
+        <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller data-scroll-restoration-id={WORKSPACE_SCROLL_RESTORATION_ID}>
           <div className={WORKSPACE_CONTENT_CLASS}>{Page && <Page />}</div>
         </div>
         <div className="grid shrink-0 auto-cols-fr grid-flow-col border-t border-border bg-background pb-[env(safe-area-inset-bottom)] md:hidden">

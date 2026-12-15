@@ -18,7 +18,7 @@ const AppLayout = (): JSX.Element => {
         <Background className="z-[-1]" glow={false} />
         <ImpersonationBanner />
         <AppHeader />
-        <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller>
+        <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller data-scroll-restoration-id={WORKSPACE_SCROLL_RESTORATION_ID}>
           <div className={WORKSPACE_CONTENT_CLASS}>
             <EmailVerificationBanner />
             <Outlet />
@@ -32,7 +32,7 @@ const AppLayout = (): JSX.Element => {
 }
 ```
 
-Statt des Fensters scrollt der Inhaltsbereich, deshalb trägt er `data-page-scroller`; siehe [Scrollleisten](/docs/ui/theme#scrollbars). Seine Klassen kommen aus `src/data/workspace.ts`, das auch das Admin-Layout und beide Layout-Skeletons lesen, sodass sich Adminbereich und Kundenbereich einen Rahmen teilen.
+Statt des Fensters scrollt der Inhaltsbereich, deshalb trägt er `data-page-scroller`; siehe [Scrollleisten](/docs/ui/theme#scrollbars). Außerdem trägt er `data-scroll-restoration-id`, `WORKSPACE_SCROLL_RESTORATION_ID` aus `src/data/workspace.ts`, den der Router in `scrollToTopSelectors` nennt: Ein Link öffnet die nächste Seite oben im Inhaltsbereich, wie er es beim Fenster täte, und Zurück stellt unter dieser ID die Stelle wieder her, an der der Leser ihn verlassen hat. Seine Klassen kommen aus `src/data/workspace.ts`, das auch das Admin-Layout und beide Layout-Skeletons lesen, sodass sich Adminbereich und Kundenbereich einen Rahmen teilen.
 
 Eine Serverfunktion, die nur von einer Route verwendet wird, darf mit `createServerFn` in dieser Routendatei definiert werden.
 

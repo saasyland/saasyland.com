@@ -19,7 +19,7 @@ const AppLayout = (): JSX.Element => {
         <Background className="z-[-1]" glow={false} />
         <ImpersonationBanner />
         <AppHeader />
-        <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller>
+        <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller data-scroll-restoration-id={WORKSPACE_SCROLL_RESTORATION_ID}>
           <div className={WORKSPACE_CONTENT_CLASS}>
             <EmailVerificationBanner />
             <Outlet />
@@ -33,7 +33,7 @@ const AppLayout = (): JSX.Element => {
 }
 ```
 
-L’area dei contenuti scorre al posto della finestra, quindi porta `data-page-scroller`; vedi [Barre di scorrimento](/docs/ui/theme#scrollbars). Le sue classi vengono da `src/data/workspace.ts`, che leggono anche il layout di amministrazione e gli scheletri di entrambi i layout, così le due aree condividono un’unica cornice.
+L’area dei contenuti scorre al posto della finestra, quindi porta `data-page-scroller`; vedi [Barre di scorrimento](/docs/ui/theme#scrollbars). Porta anche `data-scroll-restoration-id`, `WORKSPACE_SCROLL_RESTORATION_ID` di `src/data/workspace.ts`, che il router indica in `scrollToTopSelectors`: un link apre la pagina successiva in cima all’area dei contenuti, come farebbe con la finestra, e Indietro ripristina con quell’id la posizione che il lettore aveva lasciato. Le sue classi vengono da `src/data/workspace.ts`, che leggono anche il layout di amministrazione e gli scheletri di entrambi i layout, così le due aree condividono un’unica cornice.
 
 Una funzione server usata da una sola rotta può essere definita in quel file di rotta con `createServerFn`.
 

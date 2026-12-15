@@ -231,7 +231,7 @@ const filterBy = async (page: Page, column: string, option: string): Promise<voi
   await expect(page.getByRole("dialog")).toHaveCount(0)
 }
 
-test("admin sorts the user table by name and selects every row", async ({ appPage, authPage, page }) => {
+test("admin sorts the user table by name, selects a range of rows with Shift and then every row", async ({ appPage, authPage, page }) => {
   await signInAsAdmin({ appPage, authPage, page })
   await gotoUsers({ appPage, page })
 
@@ -250,11 +250,24 @@ test("admin sorts the user table by name and selects every row", async ({ appPag
   await expect(table).toHaveAttribute("aria-busy", "false")
   const descending = await names.allTextContents()
   expect(descending).toEqual(descending.toSorted().toReversed())
+  const rowCheckboxes = table.getByRole("checkbox", { name: gridMessages.selection.selectRow })
+  const rowCheckboxBoxes = table.locator('tbody [data-slot="checkbox"]')
+  const checkedRows = table.getByRole("checkbox", { checked: true, name: gridMessages.selection.selectRow })
+  const selectionRegion = page.getByRole("region", { name: gridMessages.selection.region })
+  expect(descending.length).toBeGreaterThan(2)
+  await rowCheckboxBoxes.nth(0).click()
+  await rowCheckboxBoxes.nth(2).click({ modifiers: ["Shift"] })
+  await expect(checkedRows).toHaveCount(3)
+  await expect(rowCheckboxes.nth(1)).toBeChecked()
+  await rowCheckboxes.nth(1).focus()
+  await page.keyboard.press("Shift+Space")
+  await expect(rowCheckboxes.nth(0)).toBeChecked()
+  await expect(checkedRows).toHaveCount(1)
   await table.getByRole("checkbox", { name: gridMessages.selection.selectPage }).focus()
   await page.keyboard.press("Space")
   await expect(table.getByRole("checkbox", { name: gridMessages.selection.selectRow }).first()).toBeChecked()
   await expect(table.getByRole("checkbox", { name: gridMessages.selection.selectRow }).last()).toBeChecked()
-  await expect(page.getByRole("region", { name: gridMessages.selection.region })).toContainText(String(descending.length))
+  await expect(selectionRegion).toContainText(String(descending.length))
 })
 
 test("the admin finds users by name or email and filters them by role and status on the server", async ({ appPage, authPage, page }) => {

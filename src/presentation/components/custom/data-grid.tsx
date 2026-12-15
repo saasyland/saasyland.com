@@ -154,14 +154,18 @@ const SelectAllHeader = <TData extends DataGridRow>({ table }: HeaderContext<Dat
 
 const SelectRowCell = <TData extends DataGridRow>({ row }: CellContext<DataGridFeatures, TData>): JSX.Element => {
   const t = useTranslations("components.custom.data-grid.selection")
+  const pressedWithShift = useRef(false)
 
   return (
     <Checkbox
       aria-label={t("selectRow")}
       isDisabled={!row.getCanSelect()}
       isSelected={row.getIsSelected()}
-      onChange={(selected) => {
-        row.toggleSelected(selected)
+      onChange={(checked) => {
+        row.getToggleSelectedHandler()({ shiftKey: pressedWithShift.current, target: { checked } })
+      }}
+      onPress={({ shiftKey }) => {
+        pressedWithShift.current = shiftKey
       }}
     />
   )

@@ -537,9 +537,10 @@ export const AUTH_FLOWS = [
   {
     feature: FLOW_FEATURE.ADMIN_USERS,
     id: "admin-user-table",
-    outcome: "The admin sorts the user table by name in both directions and selects every row on the page",
+    outcome:
+      "The admin sorts the user table by name in both directions, selects and clears a range of rows by holding Shift with a click or Space, and selects every row on the page",
     status: FLOW_STATUS.COVERED,
-    tests: [{ spec: "admin-users.spec.ts", title: "admin sorts the user table by name and selects every row" }],
+    tests: [{ spec: "admin-users.spec.ts", title: "admin sorts the user table by name, selects a range of rows with Shift and then every row" }],
   },
   {
     feature: FLOW_FEATURE.ADMIN_USERS,

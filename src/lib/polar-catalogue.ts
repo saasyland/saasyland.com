@@ -31,6 +31,8 @@ import { hasOwnCheckout } from "~/src/modules/order/order.checkout"
 import { POLAR_READ } from "~/src/modules/order/order.constants"
 import { moneyOf } from "~/src/modules/order/order.utils"
 
+import { describeError, logError } from "~/src/lib/log"
+
 const POLAR_PRODUCTS_PATH = "products"
 
 const descriptionSchema = zod.string().trim().nonempty()
@@ -76,7 +78,7 @@ const readCatalogue = async () => {
 
     return { products: products.map((product) => catalogueProduct(product)), read: POLAR_READ.AVAILABLE }
   } catch (error) {
-    console.error("[polar] the product catalogue could not be read", error)
+    logError({ error: describeError(error), message: "the Polar product catalogue could not be read" })
 
     return { products: [], read: POLAR_READ.UNAVAILABLE }
   }

@@ -3,6 +3,7 @@ import { env } from "cloudflare:workers"
 import type { models } from "@polar-sh/sdk/2026-10"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { loggedError } from "~/src/platform/testing/lib/log"
 import { polarDiscountFrom, polarOrderProduct } from "~/src/platform/testing/lib/polar"
 import { executeMutation, executeQuery } from "~/src/platform/testing/lib/query"
 import { revokePolarScope } from "~/src/platform/testing/mocks/polar"
@@ -132,7 +133,7 @@ describe("polar discount codes", () => {
 
     await expect(listed()).resolves.toStrictEqual({ discounts: [], read: POLAR_READ.UNAVAILABLE })
     expect(takeProviderRefusals()).toStrictEqual([expect.stringContaining(`the token lacks the ${POLAR_SCOPE.DISCOUNTS} scope`)])
-    expect(log).toHaveBeenCalledWith("[polar] the discount codes could not be read", expect.any(Error))
+    expect(log).toHaveBeenCalledWith({ error: loggedError(), message: "the Polar discount codes could not be read" })
   })
 })
 

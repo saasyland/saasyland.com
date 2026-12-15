@@ -6,6 +6,7 @@ import { eq } from "drizzle-orm"
 import { createHash } from "node:crypto"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { loggedError } from "~/src/platform/testing/lib/log"
 import { executeMutation } from "~/src/platform/testing/lib/query"
 import { failNextResendDelivery } from "~/src/platform/testing/lib/resend"
 import { getSentEmails, resendApi } from "~/src/platform/testing/mocks/resend"
@@ -22,6 +23,7 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { HTTP_STATUS, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { license } from "~/src/modules/license/license.schema"
+import { RECIPIENT_LIMIT_REACHED } from "~/src/modules/rate-limit/rate-limit.constants"
 import {
   PURCHASED_AT,
   WITHDRAWAL_LICENSES,
@@ -271,7 +273,12 @@ describe("submit-withdrawal delivery", () => {
     await expect(storedWithdrawals()).resolves.toMatchObject([{ acknowledgedAt: null }])
     expect(getSentEmails("buyer@example.test")).toStrictEqual([])
     expect(onlyEmailTo(CONTACT_EMAIL).text).toContain(notificationMessages.acknowledgement.notSent)
-    expect(consoleError).toHaveBeenCalledWith("[withdrawal] acknowledgement not sent", expect.any(Error))
+    const [row] = await storedWithdrawals()
+    expect(consoleError).toHaveBeenCalledWith({
+      error: loggedError(),
+      message: "the withdrawal acknowledgement was not sent",
+      withdrawalId: row?.id,
+    })
   })
 
   it("still answers with the receipt when the owner's notification cannot be sent", async () => {
@@ -283,7 +290,12 @@ describe("submit-withdrawal delivery", () => {
 
     expect(receipt.acknowledged).toBe(true)
     expect(getSentEmails(CONTACT_EMAIL)).toStrictEqual([])
-    expect(consoleError).toHaveBeenCalledWith("[withdrawal] owner notification not sent", expect.any(Error))
+    const [row] = await storedWithdrawals()
+    expect(consoleError).toHaveBeenCalledWith({
+      error: loggedError(),
+      message: "the owner notification of a withdrawal was not sent",
+      withdrawalId: row?.id,
+    })
   })
 
   it("acknowledges at most three statements to one address per hour, and records every one", async () => {
@@ -295,9 +307,15 @@ describe("submit-withdrawal delivery", () => {
       await executeMutation(submitWithdrawalMutation, statement())
     }
 
-    expect(await storedWithdrawals()).toHaveLength(4)
+    const stored = await storedWithdrawals()
+    const unacknowledged = stored.find(({ acknowledgedAt }) => acknowledgedAt === null)
+    expect(stored).toHaveLength(4)
     expect(getSentEmails("buyer@example.test")).toHaveLength(3)
-    expect(consoleWarn).toHaveBeenCalledWith("[withdrawal] acknowledgement not sent: the recipient reached the hourly limit")
+    expect(consoleWarn).toHaveBeenCalledExactlyOnceWith({
+      message: RECIPIENT_LIMIT_REACHED,
+      purpose: WITHDRAWAL_EMAIL_PURPOSE.WITHDRAWAL_ACKNOWLEDGEMENT,
+      withdrawalId: unacknowledged?.id,
+    })
   })
 })
 

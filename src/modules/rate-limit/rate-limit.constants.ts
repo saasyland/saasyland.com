@@ -7,3 +7,4 @@ export const RATE_LIMITS = {
 
 export const RECIPIENT_EMAILS_PER_HOUR = 3
 export const EXPIRED_COUNTERS_PER_CLEANUP = 100
+export const RECIPIENT_LIMIT_REACHED = "an email was not sent: its recipient reached the hourly limit"

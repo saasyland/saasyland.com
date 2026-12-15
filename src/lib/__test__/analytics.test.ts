@@ -2,6 +2,7 @@ import { env } from "cloudflare:workers"
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { loggedError } from "~/src/platform/testing/lib/log"
 import { executeQuery } from "~/src/platform/testing/lib/query"
 import { failAnalyticsEngine } from "~/src/platform/testing/mocks/analytics-engine"
 
@@ -84,7 +85,10 @@ describe("getTraffic", () => {
     failAnalyticsEngine()
 
     await expect(executeQuery(trafficQuery())).resolves.toStrictEqual({ status: ANALYTICS_STATUS.UNAVAILABLE })
-    expect(log).toHaveBeenCalledWith("Analytics Engine query failed", new Error("The Analytics Engine SQL API answered 503"))
+    expect(log).toHaveBeenCalledWith({
+      error: loggedError("The Analytics Engine SQL API answered 503"),
+      message: "the Analytics Engine query failed",
+    })
   })
 
   it.each([ROLE_CODES.CUSTOMER, ROLE_CODES.EDITOR])("refuses a %s", async (role) => {

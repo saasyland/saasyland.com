@@ -3,6 +3,7 @@ import { env } from "cloudflare:workers"
 import type { models } from "@polar-sh/sdk/2026-10"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { loggedError } from "~/src/platform/testing/lib/log"
 import type { PolarProduct } from "~/src/platform/testing/lib/polar"
 import { executeMutation, executeQuery } from "~/src/platform/testing/lib/query"
 import { revokePolarScope, seedPolarCatalogue } from "~/src/platform/testing/mocks/polar"
@@ -253,7 +254,7 @@ describe("polar-catalogue", () => {
 
     await expect(executeQuery(polarProductsQuery)).resolves.toStrictEqual({ products: [], read: POLAR_READ.UNAVAILABLE })
     expect(takeProviderRefusals()).toStrictEqual([expect.stringContaining(`the token lacks the ${POLAR_SCOPE.PRODUCTS} scope`)])
-    expect(log).toHaveBeenCalledWith("[polar] the product catalogue could not be read", expect.any(Error))
+    expect(log).toHaveBeenCalledWith({ error: loggedError(), message: "the Polar product catalogue could not be read" })
   })
 
   it("rejects a caller without the permission to read products", async () => {

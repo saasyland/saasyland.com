@@ -19,6 +19,7 @@ import {
 import { rateLimit } from "~/src/modules/rate-limit/rate-limit.schema"
 
 import { sha256Hex } from "~/src/lib/hex"
+import { describeError } from "~/src/lib/log"
 
 const EMAIL_KIND = { CONFIRMATION: "confirmation", RESET: "reset" } as const
 const WINDOW_START = new Date("2026-11-16T10:00:00.000Z")
@@ -90,7 +91,7 @@ describe("atomic rate limits", () => {
     const errors = vi.spyOn(console, "error").mockImplementation(() => {})
 
     expect(await consumeRateLimit(input)).toStrictEqual({ allowed: false, retryAfter: input.windowSeconds })
-    expect(errors).toHaveBeenCalledWith("Rate-limit storage unavailable", outage)
+    expect(errors).toHaveBeenCalledWith({ error: describeError(outage), message: "the rate-limit storage is unavailable" })
   })
 
   it("hands a storage failure to the caller of countRequest instead of refusing the request", async () => {

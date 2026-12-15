@@ -30,7 +30,8 @@ bun run dev
 ## Odczytuj błędy serwera
 
 - Nieudana funkcja serwerowa zapisuje `Server function failed` z oryginalnym błędem w terminalu z `bun run dev` albo w Workers Logs w środowiskach wdrożonych. Przeglądarka otrzymuje tylko kod błędu.
-- `Rate-limit storage unavailable` oznacza, że D1 było nieosiągalne podczas sprawdzania limitu żądań; żądanie zostało odrzucone.
+- `the rate-limit storage is unavailable` oznacza, że D1 było nieosiągalne podczas sprawdzania limitu żądań; żądanie zostało odrzucone.
+- Wpis w logu, który zapisuje `logError` lub `logWarning` (`src/lib/log.ts`), to jeden obiekt: jego `message`, identyfikatory, których dotyczy, na przykład `orderId` albo `purpose` e-maila, a przy błędzie pole `error` z `name`, `message` i `stack` błędu. Workers Logs filtruje po tych polach.
 - `[license] <method> <path> failed` oznacza, że żądanie do API licencji CLI zakończyło się błędem na serwerze, na przykład z powodu awarii D1 albo Polara, a CLI otrzymało `serviceUnavailable`. Wpis zawiera błąd z przyczyną i stosem wywołań, a w miejscu klucza wywołującego `[licence key]`.
 - `No messages/<locale>/<namespace>.json` oznacza, że trasa deklaruje przestrzeń nazw bez pliku dla danego języka.
 

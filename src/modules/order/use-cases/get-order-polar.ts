@@ -10,6 +10,8 @@ import type { Order } from "~/src/modules/order/order.types"
 import { billingCountryOf, moneyOf } from "~/src/modules/order/order.utils"
 import { orderZodSchemas } from "~/src/modules/order/order.zod"
 
+import { describeError, logError } from "~/src/lib/log"
+
 const readPolarOrder = async (orderId: string) => {
   try {
     const live = await polar.orders.get(orderId)
@@ -38,7 +40,7 @@ const readPolarOrder = async (orderId: string) => {
       refundable: money(live.refundable_amount),
     }
   } catch (error) {
-    console.error(`[polar] order ${orderId} could not be read`, error)
+    logError({ error: describeError(error), message: "the Polar order could not be read", orderId })
 
     return { read: POLAR_READ.UNAVAILABLE }
   }
@@ -60,7 +62,7 @@ const readDisputes = async (orderId: string) => {
       read: POLAR_READ.AVAILABLE,
     }
   } catch (error) {
-    console.error(`[polar] the disputes of order ${orderId} could not be read`, error)
+    logError({ error: describeError(error), message: "the Polar disputes of an order could not be read", orderId })
 
     return { read: POLAR_READ.UNAVAILABLE }
   }

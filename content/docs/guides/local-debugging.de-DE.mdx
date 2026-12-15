@@ -30,7 +30,8 @@ bun run dev
 ## Serverfehler lesen
 
 - Eine fehlschlagende Server-Funktion protokolliert `Server function failed` mit dem ursprünglichen Fehler im Terminal, in dem `bun run dev` läuft, bzw. in den Workers Logs für deployte Umgebungen. Der Browser erhält nur den Fehlercode.
-- `Rate-limit storage unavailable` bedeutet, dass D1 während einer Rate-Limit-Prüfung nicht erreichbar war; die Anfrage wurde abgelehnt.
+- `the rate-limit storage is unavailable` bedeutet, dass D1 während einer Rate-Limit-Prüfung nicht erreichbar war; die Anfrage wurde abgelehnt.
+- Ein Eintrag, den `logError` oder `logWarning` (`src/lib/log.ts`) schreibt, ist ein Objekt: seine `message`, die IDs, die er betrifft, etwa `orderId` oder der `purpose` der E-Mail, und bei einem Fehler ein Feld `error` mit `name`, `message` und `stack` des Fehlers. Die Workers Logs filtern nach diesen Feldern.
 - `[license] <method> <path> failed` bedeutet, dass ein Request an die CLI-Lizenz-API auf dem Server fehlgeschlagen ist, etwa weil D1 oder Polar fehlgeschlagen ist, und die CLI `serviceUnavailable` erhalten hat. Der Eintrag enthält den Fehler mit seiner Ursache und seinem Stack und `[licence key]` an der Stelle des Schlüssels des Aufrufers.
 - `No messages/<locale>/<namespace>.json` bedeutet, dass eine Route einen Namespace deklariert, für den es in dieser Locale keine Datei gibt.
 

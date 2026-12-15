@@ -586,7 +586,7 @@ export const consumeRateLimit = async (input: RateLimitInput): Promise<RateLimit
   try {
     return await countRequest(input)
   } catch (error) {
-    console.error("Rate-limit storage unavailable", error)
+    logError({ error: describeError(error), message: "the rate-limit storage is unavailable" })
     return { allowed: false, retryAfter: input.windowSeconds }
   }
 }

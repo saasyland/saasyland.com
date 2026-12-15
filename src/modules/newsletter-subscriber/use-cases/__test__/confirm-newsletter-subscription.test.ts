@@ -2,6 +2,7 @@ import type * as StartServerModule from "@tanstack/react-start/server"
 import { createHash } from "node:crypto"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { loggedError } from "~/src/platform/testing/lib/log"
 import { executeMutation } from "~/src/platform/testing/lib/query"
 import { getSentEmails } from "~/src/platform/testing/mocks/resend"
 
@@ -121,10 +122,11 @@ describe("confirm-newsletter-subscription", () => {
 
     await expect(confirmNewsletterSubscription({ data: { token: TOKEN } })).resolves.toMatchObject({ confirmed: true })
 
-    expect(consoleError).toHaveBeenCalledExactlyOnceWith(
-      `[newsletter] owner notification failed for subscriber ${SUBSCRIBER_ID}`,
-      expect.any(Error),
-    )
+    expect(consoleError).toHaveBeenCalledExactlyOnceWith({
+      error: loggedError(),
+      message: "the owner notification of a newsletter subscription was not sent",
+      subscriberId: SUBSCRIBER_ID,
+    })
     expect(JSON.stringify(consoleError.mock.calls)).not.toContain(ADDRESS)
     consoleError.mockRestore()
   })

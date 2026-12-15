@@ -71,6 +71,8 @@ Finché il token non è impostato, le sezioni sul traffico lo segnalano e rimand
 
 `cloudflare.config.ts` attiva anche l’`observability` dei Workers, quindi i log del Worker, compreso l’output di `console.error` delle funzioni server che falliscono e di una query ad Analytics Engine non riuscita, compaiono nella dashboard di Cloudflare. Attiva anche le tracce dei Workers, che misurano senza codice ogni chiamata a D1, KV, R2 e `fetch` di una richiesta, per la quota di richieste che fissa `TRACES_HEAD_SAMPLING_RATE`, e Workers Issues, che raggruppa in problemi le eccezioni non gestite, le invocazioni fallite, le risposte `5xx` e gli errori registrati ([Traces](https://developers.cloudflare.com/workers/observability/traces/), [Issues](https://developers.cloudflare.com/workers/observability/issues/)).
 
+`logError` e `logWarning` in `src/lib/log.ts` scrivono ogni voce di log come un oggetto invece che come una riga di testo: un `message`, gli ID a cui si riferisce, come `orderId`, `subscriberId`, `withdrawalId` o il `purpose` dell’email, e, per un errore, un campo `error` in cui `describeError` conserva `name`, `message` e `stack` dell’errore. Workers Logs indicizza questi campi, quindi una ricerca filtra per un ID invece di cercare testo.
+
 ## Pagine correlate
 
 - [Dashboard di amministrazione](/docs/features/admin-dashboard)

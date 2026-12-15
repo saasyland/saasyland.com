@@ -10,8 +10,11 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { loadNamespace } from "~/src/integrations/use-intl/i18n.messages"
 import { extractLocaleFromCallbackURL, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
+import { RECIPIENT_LIMIT_REACHED } from "~/src/modules/rate-limit/rate-limit.constants"
 import { withinRecipientRateLimit } from "~/src/modules/rate-limit/rate-limit.limiter"
 import { USER_EMAIL_PURPOSE } from "~/src/modules/user/user.constants"
+
+import { logWarning } from "~/src/lib/log"
 
 import type deleteAccountMessages from "~/messages/en-US/emails.delete-account-email.json"
 import { DELETE_ACCOUNT_EMAIL_NAMESPACE, DeleteAccountEmail } from "~/src/presentation/emails/delete-account-email"
@@ -27,7 +30,7 @@ export const sendDeleteAccountEmail = async ({
   user: { email: string; name: string }
 }): Promise<void> => {
   if (!(await withinRecipientRateLimit({ kind: USER_EMAIL_PURPOSE.DELETE_ACCOUNT, recipient: user.email }))) {
-    console.warn("[email] account deletion email not sent: the recipient reached the hourly limit")
+    logWarning({ message: RECIPIENT_LIMIT_REACHED, purpose: USER_EMAIL_PURPOSE.DELETE_ACCOUNT })
     return
   }
 

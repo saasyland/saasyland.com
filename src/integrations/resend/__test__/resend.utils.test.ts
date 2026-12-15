@@ -117,7 +117,9 @@ describe("sendBatchEmails", () => {
 
     expect(ids).toHaveLength(2)
     expect(getSentEmails().map(({ to }) => to)).toStrictEqual([["one@example.test"], ["two@example.test"]])
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining(`[resend] ${PURPOSE}: Resend refused email 2 of a batch:`))
+    expect(warn).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ index: 2, message: "Resend refused an email of a batch", purpose: PURPOSE }),
+    )
   })
 
   it("throws with the purpose, the size of the batch and Resend's reason when Resend rejects it", async () => {

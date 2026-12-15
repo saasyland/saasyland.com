@@ -6,6 +6,7 @@ import { v7 } from "uuid"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
+import { RECIPIENT_LIMIT_REACHED } from "~/src/modules/rate-limit/rate-limit.constants"
 import { withinRecipientRateLimit } from "~/src/modules/rate-limit/rate-limit.limiter"
 import { sendWithdrawalAcknowledgement } from "~/src/modules/withdrawal/use-cases/send-withdrawal-acknowledgement"
 import { type WithdrawalNotification, sendWithdrawalNotification } from "~/src/modules/withdrawal/use-cases/send-withdrawal-notification"
@@ -13,6 +14,8 @@ import { WITHDRAWAL_ELIGIBILITY, WITHDRAWAL_EMAIL_PURPOSE, type WithdrawalChanne
 import type { MatchedContract } from "~/src/modules/withdrawal/withdrawal.contracts"
 import { withdrawal } from "~/src/modules/withdrawal/withdrawal.schema"
 import type { Withdrawal } from "~/src/modules/withdrawal/withdrawal.types"
+
+import { describeError, logError, logWarning } from "~/src/lib/log"
 
 interface WithdrawalStatement {
   readonly channel: WithdrawalChannel
@@ -35,14 +38,18 @@ interface WithdrawalReceipt {
 
 const acknowledge = async (statement: Withdrawal["select"]): Promise<Withdrawal["select"]> => {
   if (!(await withinRecipientRateLimit({ kind: WITHDRAWAL_EMAIL_PURPOSE.WITHDRAWAL_ACKNOWLEDGEMENT, recipient: statement.email }))) {
-    console.warn("[withdrawal] acknowledgement not sent: the recipient reached the hourly limit")
+    logWarning({
+      message: RECIPIENT_LIMIT_REACHED,
+      purpose: WITHDRAWAL_EMAIL_PURPOSE.WITHDRAWAL_ACKNOWLEDGEMENT,
+      withdrawalId: statement.id,
+    })
     return statement
   }
 
   try {
     await sendWithdrawalAcknowledgement(statement)
   } catch (error) {
-    console.error("[withdrawal] acknowledgement not sent", error)
+    logError({ error: describeError(error), message: "the withdrawal acknowledgement was not sent", withdrawalId: statement.id })
     return statement
   }
 
@@ -56,7 +63,11 @@ const notifyOwner = async (notification: WithdrawalNotification): Promise<void> 
   try {
     await sendWithdrawalNotification(notification)
   } catch (error) {
-    console.error("[withdrawal] owner notification not sent", error)
+    logError({
+      error: describeError(error),
+      message: "the owner notification of a withdrawal was not sent",
+      withdrawalId: notification.statement.id,
+    })
   }
 }
 

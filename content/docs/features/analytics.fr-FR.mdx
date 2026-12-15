@@ -71,6 +71,8 @@ Tant que le jeton n’est pas défini, les sections de trafic le signalent et re
 
 `cloudflare.config.ts` active aussi l’`observability` de Workers : les journaux du Worker, y compris la sortie `console.error` des fonctions serveur en échec et d’une requête Analytics Engine en échec, apparaissent dans le tableau de bord Cloudflare. Il active aussi les traces de Workers, qui chronomètrent sans code chaque appel à D1, KV, R2 et `fetch` d’une requête, pour la part des requêtes que fixe `TRACES_HEAD_SAMPLING_RATE`, et Workers Issues, qui regroupe en problèmes les exceptions non interceptées, les invocations en échec, les réponses `5xx` et les erreurs journalisées ([Traces](https://developers.cloudflare.com/workers/observability/traces/), [Issues](https://developers.cloudflare.com/workers/observability/issues/)).
 
+`logError` et `logWarning` dans `src/lib/log.ts` écrivent chaque entrée de journal comme un objet plutôt qu’une ligne de texte : un `message`, les identifiants qu’elle concerne, comme `orderId`, `subscriberId`, `withdrawalId` ou le `purpose` de l’e-mail, et, pour un échec, un champ `error` où `describeError` conserve `name`, `message` et `stack` de l’erreur. Workers Logs indexe ces champs : une recherche filtre sur un identifiant au lieu de chercher du texte.
+
 ## Pages associées
 
 - [Tableau de bord d’administration](/docs/features/admin-dashboard)

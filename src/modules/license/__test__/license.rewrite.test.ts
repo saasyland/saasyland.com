@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { loggedError } from "~/src/platform/testing/lib/log"
 import { revokePolarScope } from "~/src/platform/testing/mocks/polar"
 import { takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
 
@@ -202,7 +203,7 @@ describe("the tier prices the Worker writes into a page", () => {
     expect(await stampOf()).toStrictEqual([])
     expect(await fill(TIER_PRICE_SLOT.PRICE, { [TIER_PRICE_SLOT.PRICE]: LICENSE_TIER.CORE })).toStrictEqual([])
     expect(await offersFrom('{"@graph":[]}')).toStrictEqual(['{"@graph":[]}'])
-    expect(report).toHaveBeenCalledWith("[polar] the price snapshot could not be read", expect.any(Error))
+    expect(report).toHaveBeenCalledWith({ error: loggedError(), message: "the Polar price snapshot could not be read" })
     expect(takeProviderRefusals()).toHaveLength(1)
   })
 

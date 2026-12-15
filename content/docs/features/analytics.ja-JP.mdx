@@ -71,6 +71,8 @@ IP アドレス、ユーザーエージェント、Cookie、識別子はいず�
 
 `cloudflare.config.ts` では Workers の `observability` も有効になっているため、失敗したサーバー関数や失敗した Analytics Engine のクエリの `console.error` 出力を含む Worker のログを Cloudflare ダッシュボードで確認できます。また、リクエスト内の D1、KV、R2、`fetch` の呼び出しをコードなしで計測する Workers のトレースを `TRACES_HEAD_SAMPLING_RATE` で決まる割合のリクエストで有効にし、捕捉されなかった例外、失敗した呼び出し、`5xx` のレスポンス、ログに出したエラーを Issue にまとめる Workers Issues も有効にしています（[Traces](https://developers.cloudflare.com/workers/observability/traces/)、[Issues](https://developers.cloudflare.com/workers/observability/issues/)）。
 
+`src/lib/log.ts` の `logError` と `logWarning` は、ログのエントリを 1 行のテキストではなく 1 つのオブジェクトとして書きます。`message`、対象の ID（`orderId`、`subscriberId`、`withdrawalId`、メールの `purpose` など）、失敗時には `describeError` がエラーの `name`、`message`、`stack` を保持する `error` フィールドです。Workers Logs はこれらのフィールドをインデックス化するため、テキストの一致ではなく ID で絞り込んで検索できます。
+
 ## 関連ページ
 
 - [管理ダッシュボード](/docs/features/admin-dashboard)

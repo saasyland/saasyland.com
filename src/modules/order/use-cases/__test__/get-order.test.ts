@@ -2,6 +2,7 @@ import { env } from "cloudflare:workers"
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { loggedError } from "~/src/platform/testing/lib/log"
 import { polarOrderDiscount } from "~/src/platform/testing/lib/polar"
 import { executeQuery } from "~/src/platform/testing/lib/query"
 import { createPolarDispute, createPolarOrder, revokePolarScope } from "~/src/platform/testing/mocks/polar"
@@ -144,7 +145,11 @@ describe("get-order", () => {
       name: PARTNER_DISCOUNT.name,
     })
     expect(polar).toStrictEqual({ read: POLAR_READ.UNAVAILABLE })
-    expect(logged).toHaveBeenCalledWith(`[polar] order ${REFUNDED_GUEST.id} could not be read`, expect.any(Error))
+    expect(logged).toHaveBeenCalledWith({
+      error: loggedError(),
+      message: "the Polar order could not be read",
+      orderId: REFUNDED_GUEST.id,
+    })
   })
 
   it("says when the copy does not hold the discount and billing country yet", async () => {
@@ -216,7 +221,11 @@ describe("get-order-polar disputes", () => {
 
     expect(disputes).toStrictEqual({ read: POLAR_READ.UNAVAILABLE })
     expect(polar).toMatchObject({ read: POLAR_READ.AVAILABLE })
-    expect(logged).toHaveBeenCalledWith(`[polar] the disputes of order ${PAID_CORE.id} could not be read`, expect.any(Error))
+    expect(logged).toHaveBeenCalledWith({
+      error: loggedError(),
+      message: "the Polar disputes of an order could not be read",
+      orderId: PAID_CORE.id,
+    })
     expect(takeProviderRefusals()).toStrictEqual([expect.stringContaining(`the token lacks the ${POLAR_SCOPE.DISPUTES} scope`)])
   })
 })

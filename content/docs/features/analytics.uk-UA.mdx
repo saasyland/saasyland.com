@@ -71,6 +71,8 @@ metaTitle: "Аналітика без cookie: перегляди та ворон
 
 `cloudflare.config.ts` також вмикає `observability` для Workers, тож журнали Worker, зокрема вивід `console.error` невдалих серверних функцій і невдалого запиту до Analytics Engine, доступні на панелі Cloudflare. Він також вмикає трейси Workers, які без коду вимірюють кожен виклик D1, KV, R2 і `fetch` у запиті, для частки запитів, яку задає `TRACES_HEAD_SAMPLING_RATE`, і Workers Issues, що групує в проблеми неперехоплені винятки, невдалі виклики, відповіді `5xx` і зафіксовані помилки ([Traces](https://developers.cloudflare.com/workers/observability/traces/), [Issues](https://developers.cloudflare.com/workers/observability/issues/)).
 
+`logError` і `logWarning` у `src/lib/log.ts` пишуть запис журналу як один об’єкт, а не рядок тексту: `message`, ідентифікатори, яких він стосується, як-от `orderId`, `subscriberId`, `withdrawalId` або `purpose` листа, а для збою — поле `error`, у якому `describeError` зберігає `name`, `message` і `stack` помилки. Workers Logs індексує ці поля, тож пошук фільтрує за ідентифікатором, а не за збігом тексту.
+
 ## Пов’язані сторінки
 
 - [Панель керування](/docs/features/admin-dashboard)

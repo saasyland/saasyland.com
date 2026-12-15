@@ -23,9 +23,10 @@ import { newsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsle
 import type { NewsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.types"
 import { confirmationExpiry, confirmationUrl, createToken } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.utils"
 import { newsletterSubscriberZodSchemas } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.zod"
-import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
+import { RATE_LIMITS, RECIPIENT_LIMIT_REACHED } from "~/src/modules/rate-limit/rate-limit.constants"
 import { withinRecipientRateLimit } from "~/src/modules/rate-limit/rate-limit.limiter"
 
+import { logWarning } from "~/src/lib/log"
 import { trustedRequestOrigin } from "~/src/lib/request-origin"
 
 import type confirmationMessages from "~/messages/en-US/emails.newsletter-confirmation-email.json"
@@ -49,7 +50,7 @@ export const subscribeToNewsletter = createServerFn({ method: "POST" })
     }
 
     if (!(await withinRecipientRateLimit({ kind: NEWSLETTER_EMAIL_PURPOSE.NEWSLETTER_CONFIRMATION, recipient: address }))) {
-      console.warn("[newsletter] confirmation email not sent: the recipient reached the hourly limit")
+      logWarning({ message: RECIPIENT_LIMIT_REACHED, purpose: NEWSLETTER_EMAIL_PURPOSE.NEWSLETTER_CONFIRMATION })
       return { status: SUBSCRIPTION_RESULT.CONFIRMATION_SENT }
     }
 

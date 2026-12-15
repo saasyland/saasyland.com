@@ -9,6 +9,7 @@ import { resendClient } from "~/src/integrations/resend/resend.config"
 import { getSupportEmail } from "~/src/modules/business-profile/use-cases/get-support-email"
 
 import { sha256Hex } from "~/src/lib/hex"
+import { logWarning } from "~/src/lib/log"
 
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
 
@@ -81,7 +82,12 @@ export const sendBatchEmails = async ({ emails, from = env.RESEND_EMAIL_FROM, id
   }
 
   for (const refusal of data.errors) {
-    console.warn(`[resend] ${idempotency.purpose}: Resend refused email ${String(refusal.index)} of a batch: ${refusal.message}`)
+    logWarning({
+      index: refusal.index,
+      message: "Resend refused an email of a batch",
+      purpose: idempotency.purpose,
+      reason: refusal.message,
+    })
   }
 
   return data.data.map(({ id }) => id)

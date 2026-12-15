@@ -2,6 +2,7 @@ import { env } from "cloudflare:workers"
 
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { loggedError } from "~/src/platform/testing/lib/log"
 import type { PolarProduct } from "~/src/platform/testing/lib/polar"
 import { revokePolarScope, seedPolarCatalogue, setPolarProductPrice } from "~/src/platform/testing/mocks/polar"
 import { takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
@@ -124,7 +125,7 @@ describe("the Polar price snapshot", () => {
     revokePolarScope(POLAR_SCOPE.DISCOUNTS)
 
     expect(await readPriceSnapshot()).toBeUndefined()
-    expect(report).toHaveBeenCalledWith("[polar] the price snapshot could not be read", expect.any(Error))
+    expect(report).toHaveBeenCalledWith({ error: loggedError(), message: "the Polar price snapshot could not be read" })
     expect(await env.CACHE.get(SNAPSHOT_KEY)).toBeNull()
     expect(takeProviderRefusals()).toHaveLength(1)
   })

@@ -41,7 +41,7 @@ Dans un handler :
 - Lisez la session avec `getRequestSession(request)` et vérifiez-la avec `hasPermission`. Le middleware de fonction, comme `authorized`, s’applique aux fonctions serveur, pas aux handlers.
 - Limitez le débit des endpoints publics avec `withinRateLimit({ key, limit, windowSeconds })` de `src/modules/rate-limit/rate-limit.limiter.ts` et `clientAddress(request.headers)` de `src/integrations/better-auth/auth.middleware.ts`.
 - Vérifiez les signatures avant de faire confiance au contenu d’un webhook.
-- Renvoyez des corps d’erreur sûrs et journalisez les détails avec `console.error`.
+- Renvoyez des corps d’erreur sûrs et journalisez les détails avec `logError` de `src/lib/log.ts`, comme champs d’une seule entrée.
 
 ## Règles de routage
 

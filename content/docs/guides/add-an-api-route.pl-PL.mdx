@@ -41,7 +41,7 @@ Wewnątrz handlera:
 - Odczytuj sesję przez `getRequestSession(request)` i sprawdzaj ją przez `hasPermission`. Middleware funkcji, np. `authorized`, dotyczy funkcji serwerowych, a nie handlerów.
 - Ogranicz liczbę żądań do publicznych endpointów przez `withinRateLimit({ key, limit, windowSeconds })` z `src/modules/rate-limit/rate-limit.limiter.ts` i `clientAddress(request.headers)` z `src/integrations/better-auth/auth.middleware.ts`.
 - Weryfikuj podpisy, zanim zaufasz treści webhooka.
-- W odpowiedzi z błędem nie ujawniaj szczegółów; zapisuj je przez `console.error`.
+- W odpowiedzi z błędem nie ujawniaj szczegółów; zapisuj je przez `logError` z `src/lib/log.ts` jako pola jednego wpisu w logu.
 
 ## Zasady routingu
 

@@ -17,9 +17,11 @@ import { moneyOf } from "~/src/modules/order/order.utils"
 import { orderZodSchemas } from "~/src/modules/order/order.zod"
 import { releaseRateLimit, withinRateLimit } from "~/src/modules/rate-limit/rate-limit.limiter"
 
-const rethrowRefusal = (error: unknown): never => {
+import { describeError, logError } from "~/src/lib/log"
+
+const rethrowRefusal = (error: unknown, orderId: string): never => {
   if (isPolarStatus(error, HTTP_STATUS.BAD_REQUEST, HTTP_STATUS.UNPROCESSABLE_CONTENT)) {
-    console.error("[order] Polar refused a refund", error)
+    logError({ error: describeError(error), message: "Polar refused a refund", orderId })
     throw new AppError(ERROR_CODES.VALIDATION)
   }
 
@@ -55,7 +57,7 @@ const createRefund = async ({ amount, comment, idempotencyKey, orderId, reason }
       order_id: orderId,
       reason,
     })
-    .catch(rethrowRefusal)
+    .catch((error: unknown) => rethrowRefusal(error, orderId))
   await recordRequestAuditEvent({ action: AUDIT_LOG_ACTION.REFUND, actorId, targetId: orderId })
 
   return refundOf(refund)

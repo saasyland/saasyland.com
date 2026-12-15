@@ -2,6 +2,8 @@ import { env } from "cloudflare:workers"
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { loggedError } from "~/src/platform/testing/lib/log"
+
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
 import { STAR_COUNT_SLOT, STAR_COUNT_STAMP } from "~/src/data/repository-stars"
@@ -102,6 +104,6 @@ describe("rewriteStarCount", () => {
 
     expect(content).toStrictEqual([])
     expect(stamp).toStrictEqual([])
-    expect(logged).toHaveBeenCalledWith("[github] the star count could not be read", expect.any(Error))
+    expect(logged).toHaveBeenCalledWith({ error: loggedError(), message: "the GitHub star count could not be read" })
   })
 })

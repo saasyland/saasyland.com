@@ -11,6 +11,8 @@ import { VIDEO_UPLOAD_STATUS } from "~/src/modules/video-upload/video-upload.con
 import { videoUpload } from "~/src/modules/video-upload/video-upload.schema"
 import type { VideoUpload } from "~/src/modules/video-upload/video-upload.types"
 
+import { describeError, logWarning } from "~/src/lib/log"
+
 type UploadObject = Pick<VideoUpload["select"], "multipartId" | "objectKey" | "status">
 
 export const uploadObjects = (lessons: SQL): Promise<UploadObject[]> =>
@@ -24,7 +26,7 @@ const abortMultipart = async ({ multipartId, objectKey }: UploadObject): Promise
   await env.MEDIA.resumeMultipartUpload(objectKey, multipartId)
     .abort()
     .catch((error: unknown) => {
-      console.warn(`R2 kept the multipart upload of ${objectKey}; its lifecycle rule aborts it`, error)
+      logWarning({ error: describeError(error), message: "R2 kept a multipart upload; its lifecycle rule aborts it", objectKey })
     })
 }
 

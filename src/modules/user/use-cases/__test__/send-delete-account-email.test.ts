@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vite-plus/test"
 
 import { getSentEmails } from "~/src/platform/testing/mocks/resend"
 
-import { RECIPIENT_EMAILS_PER_HOUR } from "~/src/modules/rate-limit/rate-limit.constants"
+import { RECIPIENT_EMAILS_PER_HOUR, RECIPIENT_LIMIT_REACHED } from "~/src/modules/rate-limit/rate-limit.constants"
 import { sendDeleteAccountEmail } from "~/src/modules/user/use-cases/send-delete-account-email"
 import { USER_EMAIL_PURPOSE } from "~/src/modules/user/user.constants"
 
@@ -37,12 +37,14 @@ describe("account deletion email", () => {
     expect(email?.html).not.toMatch(/\{\w+\}/u)
   })
 
-  it("sends nothing once the address has had its emails for the hour", async () => {
+  it("sends nothing once the address has had its emails for the hour, and logs the refusal", async () => {
+    const consoleWarn = vi.spyOn(console, "warn").mockReturnValue()
     const recipient = { ...USER, email: "limited@example.test" }
     for (let sent = 0; sent <= RECIPIENT_EMAILS_PER_HOUR; sent += 1) {
       await sendDeleteAccountEmail({ token: `token-${String(sent)}`, url: betterAuthLink("/app/settings/delete-account"), user: recipient })
     }
 
     expect(getSentEmails(recipient.email)).toHaveLength(RECIPIENT_EMAILS_PER_HOUR)
+    expect(consoleWarn).toHaveBeenCalledExactlyOnceWith({ message: RECIPIENT_LIMIT_REACHED, purpose: USER_EMAIL_PURPOSE.DELETE_ACCOUNT })
   })
 })

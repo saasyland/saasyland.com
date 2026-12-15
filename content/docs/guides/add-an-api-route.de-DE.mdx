@@ -41,7 +41,7 @@ Innerhalb eines Handlers:
 - Die Session mit `getRequestSession(request)` lesen und mit `hasPermission` prüfen. Funktions-Middleware wie `authorized` gilt für Server-Funktionen, nicht für Handler.
 - Öffentliche Endpunkte mit `withinRateLimit({ key, limit, windowSeconds })` aus `src/modules/rate-limit/rate-limit.limiter.ts` und `clientAddress(request.headers)` aus `src/integrations/better-auth/auth.middleware.ts` begrenzen.
 - Signaturen prüfen, bevor einem Webhook-Payload vertraut wird.
-- Sichere Fehler-Bodys zurückgeben; Details mit `console.error` protokollieren.
+- Sichere Fehler-Bodys zurückgeben; Details mit `logError` aus `src/lib/log.ts` als Felder eines Eintrags protokollieren.
 
 ## Routing-Regeln
 

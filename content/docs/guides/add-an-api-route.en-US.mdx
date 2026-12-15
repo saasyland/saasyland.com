@@ -41,7 +41,7 @@ Inside a handler:
 - Read the session with `getRequestSession(request)` and check it with `hasPermission`. Function middleware such as `authorized` applies to server functions, not to handlers.
 - Rate-limit public endpoints with `withinRateLimit({ key, limit, windowSeconds })` from `src/modules/rate-limit/rate-limit.limiter.ts` and `clientAddress(request.headers)` from `src/integrations/better-auth/auth.middleware.ts`.
 - Verify signatures before trusting a webhook payload.
-- Return safe error bodies; log details with `console.error`.
+- Return safe error bodies; log details with `logError` from `src/lib/log.ts`, as fields of one entry.
 
 ## Routing rules
 

@@ -20,6 +20,7 @@ import {
 import { newsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.schema"
 import { newsletterSubscriberZodSchemas } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.zod"
 import { subscribeToNewsletterMutation } from "~/src/modules/newsletter-subscriber/use-cases/subscribe-to-newsletter"
+import { RECIPIENT_LIMIT_REACHED } from "~/src/modules/rate-limit/rate-limit.constants"
 
 import { APP_PREVIEW_DOMAIN, APP_URL } from "~/src/presentation/branding"
 
@@ -189,7 +190,10 @@ describe("subscribe-to-newsletter recipient limit", () => {
 
     expect(getSentEmails(ADDRESS)).toHaveLength(3)
     expect(results).toStrictEqual(Array.from({ length: 4 }, () => ({ status: SUBSCRIPTION_RESULT.CONFIRMATION_SENT })))
-    expect(consoleWarn).toHaveBeenCalledWith("[newsletter] confirmation email not sent: the recipient reached the hourly limit")
+    expect(consoleWarn).toHaveBeenCalledExactlyOnceWith({
+      message: RECIPIENT_LIMIT_REACHED,
+      purpose: NEWSLETTER_EMAIL_PURPOSE.NEWSLETTER_CONFIRMATION,
+    })
     consoleWarn.mockRestore()
   })
 })

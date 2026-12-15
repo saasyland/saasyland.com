@@ -25,6 +25,7 @@ import {
 import { ANALYTICS_TOP_ROWS } from "~/src/data/admin-analytics"
 
 import { MILLISECONDS_PER_SECOND } from "~/src/lib/duration"
+import { describeError, logError } from "~/src/lib/log"
 import { trustedRequestOrigin } from "~/src/lib/request-origin"
 
 import { ROUTES } from "~/src/routes"
@@ -135,7 +136,7 @@ export const getTraffic = createServerFn({ method: "GET" })
     const { host } = new URL(trustedRequestOrigin(getRequest()))
 
     return readTraffic(credentials, series, scopeOf(host, series.since)).catch((error: unknown) => {
-      console.error("Analytics Engine query failed", error)
+      logError({ error: describeError(error), message: "the Analytics Engine query failed" })
       return { status: ANALYTICS_STATUS.UNAVAILABLE }
     })
   })

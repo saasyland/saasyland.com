@@ -11,6 +11,7 @@ import { rateLimit } from "~/src/modules/rate-limit/rate-limit.schema"
 
 import { MILLISECONDS_PER_SECOND, SECONDS_PER_HOUR } from "~/src/lib/duration"
 import { sha256Hex } from "~/src/lib/hex"
+import { describeError, logError } from "~/src/lib/log"
 
 const FIRST_LIMIT = "first_limit"
 const REFUSALS = "refusals"
@@ -118,7 +119,7 @@ export const consumeRateLimit = async (input: RateLimitInput): Promise<RateLimit
   try {
     return await countRequest(input)
   } catch (error) {
-    console.error("Rate-limit storage unavailable", error)
+    logError({ error: describeError(error), message: "the rate-limit storage is unavailable" })
     return { allowed: false, retryAfter: input.windowSeconds }
   }
 }

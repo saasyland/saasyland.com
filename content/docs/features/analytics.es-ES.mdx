@@ -71,6 +71,8 @@ Mientras falte el token, las secciones de tráfico lo indican y enlazan aquí, y
 
 `cloudflare.config.ts` también activa la `observability` de Workers, de modo que los registros del Worker, incluida la salida de `console.error` de las funciones de servidor que fallan y de una consulta fallida a Analytics Engine, aparecen en el panel de Cloudflare. También activa las trazas de Workers, que miden sin código cada llamada a D1, KV, R2 y `fetch` de una petición, para la proporción de peticiones que fija `TRACES_HEAD_SAMPLING_RATE`, y Workers Issues, que agrupa en incidencias las excepciones no capturadas, las invocaciones fallidas, las respuestas `5xx` y los errores registrados ([Traces](https://developers.cloudflare.com/workers/observability/traces/), [Issues](https://developers.cloudflare.com/workers/observability/issues/)).
 
+`logError` y `logWarning` de `src/lib/log.ts` escriben cada entrada del registro como un objeto, no como una línea de texto: un `message`, los ID a los que se refiere, como `orderId`, `subscriberId`, `withdrawalId` o el `purpose` del correo, y, si es un fallo, un campo `error` en el que `describeError` guarda `name`, `message` y `stack` del error. Workers Logs indexa estos campos, así que una búsqueda filtra por un ID en lugar de buscar texto.
+
 ## Páginas relacionadas
 
 - [Panel de administración](/docs/features/admin-dashboard)

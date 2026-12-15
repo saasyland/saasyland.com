@@ -6,6 +6,8 @@ import { POLAR_BASIS_POINTS_PER_WHOLE } from "~/src/integrations/polar/polar.con
 
 import { countryCodeField, currencyCodeField } from "~/src/modules/_core/utils/zod-fields"
 
+import { describeError, logError } from "~/src/lib/log"
+
 const PRICE_SNAPSHOT_KEY = "polar:prices"
 
 export const PRICE_SNAPSHOT_CACHE_SECONDS = 300
@@ -39,7 +41,7 @@ export const refreshPriceSnapshot = async (): Promise<PriceSnapshot> => {
 }
 
 const reportUnreadSnapshot = (error: unknown): undefined => {
-  console.error("[polar] the price snapshot could not be read", error)
+  logError({ error: describeError(error), message: "the Polar price snapshot could not be read" })
 }
 
 export const readPriceSnapshot = async (): Promise<PriceSnapshot | undefined> => {

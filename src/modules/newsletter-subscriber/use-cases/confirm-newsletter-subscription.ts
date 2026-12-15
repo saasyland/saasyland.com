@@ -21,6 +21,8 @@ import type { NewsletterSubscriber } from "~/src/modules/newsletter-subscriber/n
 import { newsletterSubscriberZodSchemas } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.zod"
 import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 
+import { describeError, logError } from "~/src/lib/log"
+
 import type notificationMessages from "~/messages/en-US/emails.newsletter-notification-email.json"
 import { CONTACT_EMAIL, NOTIFICATIONS_EMAIL } from "~/src/presentation/branding"
 import { NEWSLETTER_NOTIFICATION_NAMESPACE, NewsletterNotificationEmail } from "~/src/presentation/emails/newsletter-notification-email"
@@ -66,7 +68,11 @@ export const confirmNewsletterSubscription = createServerFn({ method: "POST" })
         to: CONTACT_EMAIL,
       })
     } catch (error) {
-      console.error(`[newsletter] owner notification failed for subscriber ${confirmed.id}`, error)
+      logError({
+        error: describeError(error),
+        message: "the owner notification of a newsletter subscription was not sent",
+        subscriberId: confirmed.id,
+      })
     }
 
     return { confirmed: true }

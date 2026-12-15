@@ -3,6 +3,7 @@ import { env } from "cloudflare:workers"
 import { eq } from "drizzle-orm"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { loggedError } from "~/src/platform/testing/lib/log"
 import { executeMutation } from "~/src/platform/testing/lib/query"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
@@ -262,7 +263,11 @@ describe("cancelVideoUpload", () => {
     await executeMutation(cancelVideoUploadMutation, { uploadId })
 
     await expect(uploadRow(uploadId)).resolves.toBeUndefined()
-    expect(warn).toHaveBeenCalledOnce()
+    expect(warn).toHaveBeenCalledExactlyOnceWith({
+      error: loggedError(),
+      message: "R2 kept a multipart upload; its lifecycle rule aborts it",
+      objectKey: sourceKey(uploadId),
+    })
   })
 
   it("rejects a missing upload", async () => {

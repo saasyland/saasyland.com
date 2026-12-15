@@ -26,6 +26,8 @@ import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
 import { POLAR_READ } from "~/src/modules/order/order.constants"
 import { moneyOf } from "~/src/modules/order/order.utils"
 
+import { describeError, logError } from "~/src/lib/log"
+
 export const POLAR_DISCOUNT_PERCENT_RANGE = { MAX: 100, MIN: 1 } as const
 
 export const POLAR_DISCOUNT_MINIMUM_AMOUNT = fromMinorUnits(1, DEFAULT_CURRENCY_CODE)
@@ -96,7 +98,7 @@ const readDiscountCodes = async () => {
       read: POLAR_READ.AVAILABLE,
     }
   } catch (error) {
-    console.error("[polar] the discount codes could not be read", error)
+    logError({ error: describeError(error), message: "the Polar discount codes could not be read" })
 
     return { discounts: [], read: POLAR_READ.UNAVAILABLE }
   }

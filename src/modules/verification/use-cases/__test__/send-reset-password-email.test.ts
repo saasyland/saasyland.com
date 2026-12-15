@@ -8,6 +8,7 @@ import { getSentEmails } from "~/src/platform/testing/mocks/resend"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
+import { RECIPIENT_LIMIT_REACHED } from "~/src/modules/rate-limit/rate-limit.constants"
 import { sendResetPasswordEmail } from "~/src/modules/verification/use-cases/send-reset-password-email"
 import { VERIFICATION_EMAIL_PURPOSE } from "~/src/modules/verification/verification.constants"
 
@@ -63,6 +64,9 @@ describe("reset password email delivery", () => {
     }
 
     expect(getSentEmails(USER.email)).toHaveLength(3)
-    expect(consoleWarn).toHaveBeenCalledWith("[email] password reset email not sent: the recipient reached the hourly limit")
+    expect(consoleWarn).toHaveBeenCalledExactlyOnceWith({
+      message: RECIPIENT_LIMIT_REACHED,
+      purpose: VERIFICATION_EMAIL_PURPOSE.RESET_PASSWORD,
+    })
   })
 })

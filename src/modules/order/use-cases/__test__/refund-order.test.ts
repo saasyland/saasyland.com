@@ -29,6 +29,8 @@ import { orderZodSchemas } from "~/src/modules/order/order.zod"
 import { refundOrderMutation } from "~/src/modules/order/use-cases/refund-order"
 import { withinRateLimit } from "~/src/modules/rate-limit/rate-limit.limiter"
 
+import { describeError } from "~/src/lib/log"
+
 const ADMIN_ID = "01900000-0000-7000-8000-000000000081"
 const BUYER_ID = "01900000-0000-7000-8000-000000000082"
 const MISSING_ORDER_ID = "00000000-0000-4000-8000-0000000000ef"
@@ -163,12 +165,15 @@ describe("refund-order", () => {
   it("says Polar refused the refund when Polar answers that it cannot be made", async () => {
     const orderId = placedOrder()
     const consoleError = vi.spyOn(console, "error").mockReturnValue()
-    vi.spyOn(polar.refunds, "create").mockRejectedValue(
-      new PolarClientError(HTTP_STATUS.UNPROCESSABLE_CONTENT, { detail: "Refund amount exceeds" }),
-    )
+    const refusal = new PolarClientError(HTTP_STATUS.UNPROCESSABLE_CONTENT, { detail: "Refund amount exceeds" })
+    vi.spyOn(polar.refunds, "create").mockRejectedValue(refusal)
 
     await expect(refund(orderId, { amount: 20 })).rejects.toThrow(ERROR_CODES.VALIDATION)
-    expect(consoleError).toHaveBeenCalledWith("[order] Polar refused a refund", expect.any(PolarClientError))
+    expect(consoleError).toHaveBeenCalledWith({
+      error: describeError(refusal),
+      message: "Polar refused a refund",
+      orderId,
+    })
   })
 
   it.each([

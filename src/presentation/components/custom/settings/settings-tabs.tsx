@@ -56,7 +56,7 @@ export const SettingsTabs = ({ children, selectedKey, to }: SettingsTabsProps): 
   return (
     <Tabs className={SETTINGS_LAYOUT_CLASS} orientation={isWide ? "vertical" : "horizontal"} selectedKey={selected}>
       <TabsList
-        className="w-full flex-wrap justify-start gap-x-5 gap-y-2 group-data-horizontal/tabs:h-auto lg:sticky lg:top-8 lg:flex-col lg:items-stretch lg:gap-0.5 lg:border-l lg:border-border lg:p-0"
+        className="w-full flex-wrap justify-start gap-x-5 gap-y-2 p-0 group-data-horizontal/tabs:h-auto lg:sticky lg:top-8 lg:flex-col lg:items-stretch lg:gap-0.5 lg:border-l lg:border-border"
         variant="line"
       >
         {sections.map((section) => (

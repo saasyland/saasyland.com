@@ -10,7 +10,7 @@ import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.sess
 
 import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts"
 
-import { OAUTH_PROVIDERS, SETTINGS_ACTIONS_CLASS, SETTINGS_ROW_CLASS, SETTINGS_TAB } from "~/src/data/auth"
+import { OAUTH_PROVIDERS, SETTINGS_ROW_CLASS, SETTINGS_TAB } from "~/src/data/auth"
 
 import { Badge } from "~/src/presentation/components/shadcn/badge"
 import { LinkButton } from "~/src/presentation/components/shadcn/button"
@@ -80,7 +80,7 @@ export const AccountSummary = (): JSX.Element | undefined => {
         description={t("components.custom.settings.account.role.description")}
         title={t("components.custom.settings.account.role.title")}
         value={
-          <div className={SETTINGS_ACTIONS_CLASS}>
+          <div className="flex flex-wrap items-center gap-2 @md/field-group:justify-end">
             <Badge>{t(`components.custom.settings.account.roles.${role}`)}</Badge>
             <code className={TOKEN_CLASS}>{role}</code>
           </div>
@@ -97,13 +97,15 @@ export const AccountSummary = (): JSX.Element | undefined => {
           {permissions.length > 0 && (
             <ul className="mt-2 flex flex-col gap-2">
               {permissions.map(([resource, actions]) => (
-                <li className="flex flex-wrap items-center gap-1.5" key={resource}>
-                  <code className="min-w-24 font-mono text-spec font-medium text-foreground">{resource}</code>
-                  {actions.map((action) => (
-                    <code className={TOKEN_CLASS} key={action}>
-                      {action}
-                    </code>
-                  ))}
+                <li className="grid grid-cols-[6rem_minmax(0,1fr)] items-start gap-x-1.5" key={resource}>
+                  <code className="py-0.5 font-mono text-spec font-medium text-foreground">{resource}</code>
+                  <div className="flex flex-wrap gap-1.5">
+                    {actions.map((action) => (
+                      <code className={TOKEN_CLASS} key={action}>
+                        {action}
+                      </code>
+                    ))}
+                  </div>
                 </li>
               ))}
             </ul>

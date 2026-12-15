@@ -88,7 +88,9 @@ export const SessionRow = ({ isCurrent, session }: SessionRowProps): JSX.Element
               <span>{device}</span>
               {isCurrent && <Badge variant="accent">{t("auth.security.sessions.thisDevice")}</Badge>}
             </FieldTitle>
-            <FieldDescription className="text-spec text-pretty">{details.join(t("auth.security.sessions.separator"))}</FieldDescription>
+            <FieldDescription className="text-spec text-pretty wrap-anywhere">
+              {details.join(t("auth.security.sessions.separator"))}
+            </FieldDescription>
             <FieldDescription className="text-spec">{t("auth.security.sessions.signedIn", { date: session.createdAt })}</FieldDescription>
           </FieldContent>
         </div>

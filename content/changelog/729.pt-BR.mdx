@@ -1,0 +1,1 @@
+- Alterado: o Worker ativa os traces dos Workers para um décimo das requisições (`TRACES_HEAD_SAMPLING_RATE`), que medem sem código cada chamada a D1, KV, R2 e `fetch`, e o Workers Issues, que agrupa as exceções não tratadas, as invocações que falham, as respostas `5xx` e os erros registrados em log. Veja [Análise de dados](/docs/features/analytics).

@@ -69,7 +69,7 @@ Les deux viennent de la base de données, sans suivi. `getBuyerRetention` regrou
 
 Tant que le jeton n’est pas défini, les sections de trafic le signalent et renvoient ici, et l’entonnoir marque les étapes qu’il ne peut pas compter ; la fidélisation et l’attrition restent affichées. Le mode `test` déclare les deux secrets, et `.env.test` contient des valeurs factices que vérifie la doublure du fournisseur dans `src/platform/testing/mocks/analytics-engine.ts` : aucun test n’atteint donc Cloudflare.
 
-`cloudflare.config.ts` active aussi l’`observability` de Workers : les journaux du Worker, y compris la sortie `console.error` des fonctions serveur en échec et d’une requête Analytics Engine en échec, apparaissent dans le tableau de bord Cloudflare.
+`cloudflare.config.ts` active aussi l’`observability` de Workers : les journaux du Worker, y compris la sortie `console.error` des fonctions serveur en échec et d’une requête Analytics Engine en échec, apparaissent dans le tableau de bord Cloudflare. Il active aussi les traces de Workers, qui chronomètrent sans code chaque appel à D1, KV, R2 et `fetch` d’une requête, pour la part des requêtes que fixe `TRACES_HEAD_SAMPLING_RATE`, et Workers Issues, qui regroupe en problèmes les exceptions non interceptées, les invocations en échec, les réponses `5xx` et les erreurs journalisées ([Traces](https://developers.cloudflare.com/workers/observability/traces/), [Issues](https://developers.cloudflare.com/workers/observability/issues/)).
 
 ## Pages associées
 

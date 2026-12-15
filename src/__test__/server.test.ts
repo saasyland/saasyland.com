@@ -678,6 +678,10 @@ it.each(["prerendered", "rendered"])(
   },
 )
 
-it.each(Object.values(ENVIRONMENT))("delegates request observability to Cloudflare in %s", (mode) => {
-  expect(readWorker(mode).observability).toStrictEqual({ enabled: true })
+it.each(Object.values(ENVIRONMENT))("delegates request observability to Cloudflare in %s: logs, sampled traces and Issues", (mode) => {
+  expect(readWorker(mode).observability).toStrictEqual({
+    enabled: true,
+    issues: { enabled: true },
+    traces: { enabled: true, headSamplingRate: 0.1 },
+  })
 })

@@ -69,7 +69,7 @@ Ambas salen de la base de datos, sin rastreo. `getBuyerRetention` agrupa las lic
 
 Mientras falte el token, las secciones de tráfico lo indican y enlazan aquí, y el embudo marca los pasos que no puede contar; la retención y la pérdida de clientes se siguen mostrando. El modo `test` declara ambos secretos, y `.env.test` guarda valores ficticios que comprueba el doble del proveedor en `src/platform/testing/mocks/analytics-engine.ts`, así que ninguna prueba llega a Cloudflare.
 
-`cloudflare.config.ts` también activa la `observability` de Workers, de modo que los registros del Worker, incluida la salida de `console.error` de las funciones de servidor que fallan y de una consulta fallida a Analytics Engine, aparecen en el panel de Cloudflare.
+`cloudflare.config.ts` también activa la `observability` de Workers, de modo que los registros del Worker, incluida la salida de `console.error` de las funciones de servidor que fallan y de una consulta fallida a Analytics Engine, aparecen en el panel de Cloudflare. También activa las trazas de Workers, que miden sin código cada llamada a D1, KV, R2 y `fetch` de una petición, para la proporción de peticiones que fija `TRACES_HEAD_SAMPLING_RATE`, y Workers Issues, que agrupa en incidencias las excepciones no capturadas, las invocaciones fallidas, las respuestas `5xx` y los errores registrados ([Traces](https://developers.cloudflare.com/workers/observability/traces/), [Issues](https://developers.cloudflare.com/workers/observability/issues/)).
 
 ## Páginas relacionadas
 

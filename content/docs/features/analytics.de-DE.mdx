@@ -69,7 +69,7 @@ Beide stammen aus der Datenbank, ohne Tracking. `getBuyerRetention` gruppiert di
 
 Solange das Token fehlt, weisen die Abschnitte mit den Zugriffszahlen darauf hin und verlinken hierher, und der Trichter markiert die Schritte, die er nicht zählen kann; Bindung und Abwanderung erscheinen trotzdem. Der Modus `test` deklariert beide Secrets, und `.env.test` enthält Dummy-Werte, die das Test-Double des Anbieters in `src/platform/testing/mocks/analytics-engine.ts` prüft, sodass kein Test Cloudflare erreicht.
 
-`cloudflare.config.ts` aktiviert außerdem Workers `observability`, sodass Worker-Logs, einschließlich der `console.error`-Ausgabe fehlgeschlagener Serverfunktionen und einer fehlgeschlagenen Abfrage an Analytics Engine, im Cloudflare-Dashboard erscheinen.
+`cloudflare.config.ts` aktiviert außerdem Workers `observability`, sodass Worker-Logs, einschließlich der `console.error`-Ausgabe fehlgeschlagener Serverfunktionen und einer fehlgeschlagenen Abfrage an Analytics Engine, im Cloudflare-Dashboard erscheinen. Außerdem schaltet es Workers-Traces ein, die jeden Aufruf von D1, KV, R2 und `fetch` einer Anfrage ohne Code messen, für den Anteil der Anfragen, den `TRACES_HEAD_SAMPLING_RATE` festlegt, und Workers Issues, das nicht abgefangene Ausnahmen, fehlgeschlagene Aufrufe, `5xx`-Antworten und geloggte Fehler zu Issues gruppiert ([Traces](https://developers.cloudflare.com/workers/observability/traces/), [Issues](https://developers.cloudflare.com/workers/observability/issues/)).
 
 ## Verwandte Seiten
 

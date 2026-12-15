@@ -1,0 +1,1 @@
+- 変更: Worker は、D1、KV、R2、`fetch` の各呼び出しをコードなしで計測する Workers のトレースをリクエストの 10 分の 1（`TRACES_HEAD_SAMPLING_RATE`）で有効にし、捕捉されなかった例外、失敗した呼び出し、`5xx` のレスポンス、ログに出したエラーをまとめる Workers Issues も有効にしました。[アナリティクス](/docs/features/analytics)を参照してください。

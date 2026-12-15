@@ -1,6 +1,6 @@
 import type { JSX, ReactNode } from "react"
 
-import { Button, CodeInline, Heading, Hr, Link, Section, Text } from "react-email"
+import { CodeInline, Heading, Hr, Link, Section, Text } from "react-email"
 import { createFormatter, createTranslator } from "use-intl"
 
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
@@ -13,12 +13,13 @@ import { REFUND_TERMS } from "~/src/data/refunds"
 import type emailMessages from "~/messages/en-US/emails.purchase-confirmation-email.json"
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
 import { EmailBrandHeader } from "~/src/presentation/emails/email-brand-header"
+import { EmailButton } from "~/src/presentation/emails/email-button"
 import { EmailFallbackLink } from "~/src/presentation/emails/email-fallback-link"
+import { EmailHeading } from "~/src/presentation/emails/email-heading"
 import { EMAIL_DATE_TIME_FORMAT, EmailLayout } from "~/src/presentation/emails/email-layout"
+import { EmailParagraph } from "~/src/presentation/emails/email-paragraph"
 
 export const PURCHASE_CONFIRMATION_EMAIL_NAMESPACE = "emails.purchase-confirmation-email"
-
-const PARAGRAPH_CLASSNAME = "m-0 mb-4 text-base text-neutral-600"
 
 const linkTo =
   (href: string) =>
@@ -86,23 +87,18 @@ export const PurchaseConfirmationEmail = ({
     <EmailLayout lang={locale} preview={t("heading", { tier: tierName })}>
       <EmailBrandHeader />
       <Section>
-        <Heading className="m-0 mb-4 text-2xl font-bold">{t("heading", { tier: tierName })}</Heading>
-        <Text className={PARAGRAPH_CLASSNAME}>{t("intro")}</Text>
-        <Text className={PARAGRAPH_CLASSNAME}>
+        <EmailHeading>{t("heading", { tier: tierName })}</EmailHeading>
+        <EmailParagraph>{t("intro")}</EmailParagraph>
+        <EmailParagraph>
           {t("details", { amount: format.number(amount, { currency, style: "currency" }), date, reference, tier: tierName })}
-        </Text>
+        </EmailParagraph>
       </Section>
       <Section className="my-6 rounded-lg border border-solid border-neutral-200 px-5 py-4">
         <Heading as="h2" className="m-0 mb-3 text-lg font-bold text-neutral-900">
           {t("getStarted.title")}
         </Heading>
-        <Text className={PARAGRAPH_CLASSNAME}>{t("getStarted.key")}</Text>
-        <Button
-          className="box-border rounded-md bg-neutral-900 px-5 py-3 text-center text-base text-white no-underline"
-          href={links.account}
-        >
-          {t("getStarted.button")}
-        </Button>
+        <EmailParagraph>{t("getStarted.key")}</EmailParagraph>
+        <EmailButton href={links.account}>{t("getStarted.button")}</EmailButton>
         <EmailFallbackLink label={t("getStarted.fallback")} url={links.account} />
         {CLI_SETUP_LINES.map(({ command, id }) => (
           <Text className="m-0 mt-4 text-base text-neutral-600" key={id}>
@@ -122,20 +118,20 @@ export const PurchaseConfirmationEmail = ({
         ))}
       </Section>
       <Section>
-        {withdrawalConsent && <Text className={PARAGRAPH_CLASSNAME}>{t("withdrawal.waived", { days })}</Text>}
+        {withdrawalConsent && <EmailParagraph>{t("withdrawal.waived", { days })}</EmailParagraph>}
         {!withdrawalConsent && (
-          <Text className={PARAGRAPH_CLASSNAME}>
+          <EmailParagraph>
             {t.rich("withdrawal.open", { ...MAIL_TAGS, days, email: CONTACT_EMAIL, withdrawal: linkTo(links.withdrawal) })}
-          </Text>
+          </EmailParagraph>
         )}
-        <Text className={PARAGRAPH_CLASSNAME}>
+        <EmailParagraph>
           {t.rich("refund", {
             ...MAIL_TAGS,
             deadline: format.dateTime(refundDeadline, EMAIL_DATE_TIME_FORMAT),
             email: CONTACT_EMAIL,
             withdrawal: linkTo(links.withdrawal),
           })}
-        </Text>
+        </EmailParagraph>
         <Hr className="my-6 border-neutral-200" />
         <Text className="m-0 text-sm text-neutral-500">
           {t.rich("terms", { date, licence: linkTo(links.licence), refunds: linkTo(links.refunds), terms: linkTo(links.terms) })}

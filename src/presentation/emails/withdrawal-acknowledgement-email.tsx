@@ -12,11 +12,11 @@ import { REFUND_TERMS } from "~/src/data/refunds"
 import type emailMessages from "~/messages/en-US/emails.withdrawal-acknowledgement-email.json"
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
 import { EmailBrandHeader } from "~/src/presentation/emails/email-brand-header"
+import { EmailHeading } from "~/src/presentation/emails/email-heading"
 import { EMAIL_DATE_TIME_FORMAT, EmailLayout } from "~/src/presentation/emails/email-layout"
+import { EmailParagraph } from "~/src/presentation/emails/email-paragraph"
 
 export const WITHDRAWAL_ACKNOWLEDGEMENT_EMAIL_NAMESPACE = "emails.withdrawal-acknowledgement-email"
-
-const PARAGRAPH_CLASSNAME = "m-0 mb-4 text-base text-neutral-600"
 
 const CONTENT = ["name", "reference", "email", "submittedAt"] as const
 
@@ -61,8 +61,8 @@ export const WithdrawalAcknowledgementEmail = ({
     <EmailLayout lang={locale} preview={t("preview", { submittedAt })}>
       <EmailBrandHeader />
       <Section>
-        <Heading className="m-0 mb-4 text-2xl font-bold">{t("heading")}</Heading>
-        <Text className={PARAGRAPH_CLASSNAME}>{t("intro")}</Text>
+        <EmailHeading>{t("heading")}</EmailHeading>
+        <EmailParagraph>{t("intro")}</EmailParagraph>
       </Section>
       <Section className="my-6 rounded-lg border border-solid border-neutral-200 px-5 py-4">
         <Heading as="h2" className="m-0 mb-3 text-lg font-bold text-neutral-900">
@@ -77,8 +77,8 @@ export const WithdrawalAcknowledgementEmail = ({
         ))}
       </Section>
       <Section>
-        <Text className={PARAGRAPH_CLASSNAME}>{t("next", { days: REFUND_TERMS.REIMBURSEMENT_DAYS })}</Text>
-        <Text className={PARAGRAPH_CLASSNAME}>{t.rich("questions", MAIL_TAGS)}</Text>
+        <EmailParagraph>{t("next", { days: REFUND_TERMS.REIMBURSEMENT_DAYS })}</EmailParagraph>
+        <EmailParagraph>{t.rich("questions", MAIL_TAGS)}</EmailParagraph>
       </Section>
     </EmailLayout>
   )

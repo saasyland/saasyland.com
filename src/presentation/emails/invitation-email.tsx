@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { Button, Heading, Section, Text } from "react-email"
+import { Section } from "react-email"
 import { createTranslator } from "use-intl"
 
 import type { Role } from "~/src/integrations/better-auth/auth.roles"
@@ -11,8 +11,11 @@ import { INVITATION_LIFETIME_DAYS } from "~/src/modules/invitation/invitation.co
 import type emailMessages from "~/messages/en-US/emails.invitation-email.json"
 import { APP_NAME } from "~/src/presentation/branding"
 import { EmailBrandHeader } from "~/src/presentation/emails/email-brand-header"
+import { EmailButton } from "~/src/presentation/emails/email-button"
 import { EmailFallbackLink } from "~/src/presentation/emails/email-fallback-link"
+import { EmailHeading } from "~/src/presentation/emails/email-heading"
 import { EmailLayout } from "~/src/presentation/emails/email-layout"
+import { EmailFooter, EmailLead, EmailNote } from "~/src/presentation/emails/email-paragraph"
 
 export const INVITATION_EMAIL_NAMESPACE = "emails.invitation-email"
 
@@ -31,14 +34,12 @@ export const InvitationEmail = ({ acceptUrl, inviter, locale, messages, role }: 
     <EmailLayout lang={locale} preview={t("preview", { appName: APP_NAME, inviter })}>
       <EmailBrandHeader />
       <Section>
-        <Heading className="m-0 mb-4 text-2xl font-bold">{t("heading", { appName: APP_NAME })}</Heading>
-        <Text className="m-0 mb-6 text-base text-neutral-600">{t("body", { appName: APP_NAME, inviter, role: t(`roles.${role}`) })}</Text>
-        <Button href={acceptUrl} className="box-border rounded-md bg-neutral-900 px-5 py-3 text-center text-base text-white no-underline">
-          {t("button")}
-        </Button>
-        <Text className="mt-6 mb-0 text-base text-neutral-600">{t("expiry", { days: INVITATION_LIFETIME_DAYS })}</Text>
+        <EmailHeading>{t("heading", { appName: APP_NAME })}</EmailHeading>
+        <EmailLead>{t("body", { appName: APP_NAME, inviter, role: t(`roles.${role}`) })}</EmailLead>
+        <EmailButton href={acceptUrl}>{t("button")}</EmailButton>
+        <EmailNote>{t("expiry", { days: INVITATION_LIFETIME_DAYS })}</EmailNote>
         <EmailFallbackLink label={t("fallback")} url={acceptUrl} />
-        <Text className="mt-6 text-sm text-neutral-500">{t("footer")}</Text>
+        <EmailFooter>{t("footer")}</EmailFooter>
       </Section>
     </EmailLayout>
   )

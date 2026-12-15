@@ -9,6 +9,8 @@ import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
+import { ADMIN_PAGE_CLASS } from "~/src/data/admin"
+
 import { polarDiscountsQuery } from "~/src/lib/polar-discounts"
 import { pageHead } from "~/src/lib/seo"
 
@@ -25,7 +27,7 @@ const DiscountsPage = (): JSX.Element => {
   const t = useTranslations("pages.admin.discounts")
 
   return (
-    <div className="flex w-full animate-in flex-col space-y-8 duration-500 fade-in-50">
+    <div className={ADMIN_PAGE_CLASS}>
       <PageHeader
         actions={
           <Suspense fallback={<Skeleton className="h-10 w-44 rounded-md" />}>

@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { Button, Heading, Section, Text } from "react-email"
+import { Section, Text } from "react-email"
 import { createFormatter, createTranslator } from "use-intl"
 
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
@@ -10,13 +10,12 @@ import type { Withdrawal } from "~/src/modules/withdrawal/withdrawal.types"
 import { REFUND_TERMS } from "~/src/data/refunds"
 
 import type emailMessages from "~/messages/en-US/emails.withdrawal-notification-email.json"
+import { EmailButton } from "~/src/presentation/emails/email-button"
+import { EmailHeading } from "~/src/presentation/emails/email-heading"
 import { EMAIL_DATE_TIME_FORMAT, EmailLayout } from "~/src/presentation/emails/email-layout"
+import { EmailParagraph } from "~/src/presentation/emails/email-paragraph"
 
 export const WITHDRAWAL_NOTIFICATION_EMAIL_NAMESPACE = "emails.withdrawal-notification-email"
-
-const PARAGRAPH_CLASSNAME = "m-0 mb-4 text-base text-neutral-600"
-
-const BUTTON_CLASSNAME = "mt-3 mr-3 box-border rounded-md bg-neutral-900 px-5 py-3 text-center text-base text-white no-underline"
 
 const DETAILS = ["submittedAt", "name", "email", "reference", "channel", "licence", "eligibility", "acknowledgement"] as const
 
@@ -75,8 +74,8 @@ export const WithdrawalNotificationEmail = ({
   return (
     <EmailLayout lang={locale} preview={t("preview", { name, submittedAt })}>
       <Section>
-        <Heading className="m-0 mb-4 text-2xl font-bold">{t("heading")}</Heading>
-        <Text className={PARAGRAPH_CLASSNAME}>{t("intro", { name, submittedAt })}</Text>
+        <EmailHeading>{t("heading")}</EmailHeading>
+        <EmailParagraph>{t("intro", { name, submittedAt })}</EmailParagraph>
         {DETAILS.map((detail) => (
           <Text className="m-0 mb-3 text-base text-neutral-900" key={detail}>
             <span className="block text-sm text-neutral-500">{t(`details.${detail}`)}</span>
@@ -87,14 +86,14 @@ export const WithdrawalNotificationEmail = ({
           {t("next", { deadline: format.dateTime(deadline, EMAIL_DATE_TIME_FORMAT) })}
         </Text>
         {accountUrl !== undefined && (
-          <Button className={BUTTON_CLASSNAME} href={accountUrl}>
+          <EmailButton className="mt-3 mr-3" href={accountUrl}>
             {t("openAccount")}
-          </Button>
+          </EmailButton>
         )}
         {polarUrl !== undefined && (
-          <Button className={BUTTON_CLASSNAME} href={polarUrl}>
+          <EmailButton className="mt-3 mr-3" href={polarUrl}>
             {t("openOrder")}
-          </Button>
+          </EmailButton>
         )}
       </Section>
     </EmailLayout>

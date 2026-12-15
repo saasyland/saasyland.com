@@ -12,6 +12,8 @@ import { orderZodSchemas } from "~/src/modules/order/order.zod"
 import { orderFiltersQuery } from "~/src/modules/order/use-cases/get-order-filters"
 import { getOrdersPageQuery, getOrdersQuery } from "~/src/modules/order/use-cases/get-orders"
 
+import { ADMIN_PAGE_CLASS } from "~/src/data/admin"
+
 import { pageHead } from "~/src/lib/seo"
 
 import { AdminOrdersPending } from "~/src/presentation/components/custom/admin/payments-pending"
@@ -26,7 +28,7 @@ const OrdersPage = (): JSX.Element => {
   const columns = useOrderColumns()
 
   return (
-    <div className="flex w-full animate-in flex-col space-y-8 duration-500 fade-in-50">
+    <div className={ADMIN_PAGE_CLASS}>
       <PageHeader description={t("description")} title={t("title")} />
 
       <DataGrid

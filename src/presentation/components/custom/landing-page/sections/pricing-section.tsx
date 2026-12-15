@@ -8,7 +8,7 @@ import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 
 import { TIER_SUPPORT_VALUES } from "~/src/data/license"
-import { CONSULTING_HOURLY_RATE, ILLUSTRATIVE_HOURLY_RATE } from "~/src/data/marketing"
+import { CONSULTING_HOURLY_RATE, ILLUSTRATIVE_HOURLY_RATE, SECTION_CLASSES } from "~/src/data/marketing"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
 import { cn } from "~/src/lib/cn"
@@ -143,7 +143,7 @@ export const PricingSection = (): JSX.Element => {
   return (
     <section className="relative border-t border-border" id={MARKETING_SECTION_IDS.PRICING}>
       <TierStructuredData />
-      <div className="mx-auto w-full max-w-site px-6 py-section md:px-10 md:py-32">
+      <div className={SECTION_CLASSES.CONTAINER}>
         <Reveal variant="heading">
           <div className="grid gap-x-16 gap-y-5 md:grid-cols-[1.1fr_1fr] md:items-end">
             <h2 className="max-w-[12ch] text-headline-peak text-balance text-foreground">{t("title")}</h2>

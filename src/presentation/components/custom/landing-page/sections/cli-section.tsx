@@ -4,6 +4,7 @@ import { CHOICE } from "@saasyland/stack"
 import { useFormatter, useTranslations } from "use-intl/react"
 
 import { CLI_GENERATION_VALUES, CLI_TEMPLATE_SUPPORT } from "~/src/data/cli"
+import { SECTION_CLASSES } from "~/src/data/marketing"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
 import { docsPageLink } from "~/src/lib/docs-link"
@@ -66,12 +67,10 @@ export const CliSection = (): JSX.Element => {
 
   return (
     <section className="relative border-t border-border" id={MARKETING_SECTION_IDS.CLI}>
-      <div className="mx-auto w-full max-w-site px-6 py-section md:px-10 md:py-32">
+      <div className={SECTION_CLASSES.CONTAINER}>
         <Reveal variant="heading">
           <h2 className="max-w-[18ch] text-headline-peak text-balance text-foreground">{t("title")}</h2>
-          <p className="mt-5 max-w-2xl text-lead text-pretty text-muted-foreground">
-            {t.rich("lead", { ...REPOSITORY_FACTS, ...CLI_GENERATION_VALUES, ...INIT_COMMAND_TAGS })}
-          </p>
+          <p className={SECTION_CLASSES.LEAD}>{t.rich("lead", { ...REPOSITORY_FACTS, ...CLI_GENERATION_VALUES, ...INIT_COMMAND_TAGS })}</p>
           <GeneratedStack />
         </Reveal>
 
@@ -83,7 +82,7 @@ export const CliSection = (): JSX.Element => {
 
         <Reveal className="mt-14 md:mt-16" delay={FRAME_DELAY_MS} variant="quiet">
           <h3 className="max-w-[34ch] text-headline-support text-balance text-foreground">{t("reuse.title")}</h3>
-          <p className="mt-5 max-w-2xl text-lead text-pretty text-muted-foreground">{t.rich("reuse.body", REUSE_VALUES)}</p>
+          <p className={SECTION_CLASSES.LEAD}>{t.rich("reuse.body", REUSE_VALUES)}</p>
         </Reveal>
       </div>
     </section>

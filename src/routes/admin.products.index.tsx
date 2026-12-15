@@ -11,6 +11,8 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { productSalesQuery } from "~/src/modules/order/use-cases/get-product-sales"
 
+import { ADMIN_PAGE_CLASS } from "~/src/data/admin"
+
 import { polarProductsQuery } from "~/src/lib/polar-catalogue"
 import { pageHead } from "~/src/lib/seo"
 
@@ -25,7 +27,7 @@ const ProductsPage = (): JSX.Element => {
   const t = useTranslations("pages.admin.products")
 
   return (
-    <div className="flex w-full animate-in flex-col space-y-8 duration-500 fade-in-50">
+    <div className={ADMIN_PAGE_CLASS}>
       <PageHeader actions={<NewPolarProductButton />} description={t("description")} title={t("title")} />
 
       <Suspense fallback={<PolarProductGridPending />}>

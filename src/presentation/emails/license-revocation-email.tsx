@@ -1,6 +1,6 @@
 import type { JSX, ReactNode } from "react"
 
-import { Button, Heading, Link, Section, Text } from "react-email"
+import { Link, Section } from "react-email"
 import { createFormatter, createTranslator } from "use-intl"
 
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
@@ -11,12 +11,13 @@ import type { LICENSE_UPGRADE_REFUNDED, RevokedLicenseStatus } from "~/src/modul
 import type emailMessages from "~/messages/en-US/emails.license-revocation-email.json"
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
 import { EmailBrandHeader } from "~/src/presentation/emails/email-brand-header"
+import { EmailButton } from "~/src/presentation/emails/email-button"
 import { EmailFallbackLink } from "~/src/presentation/emails/email-fallback-link"
+import { EmailHeading } from "~/src/presentation/emails/email-heading"
 import { EmailLayout } from "~/src/presentation/emails/email-layout"
+import { EmailLead, EmailNote, EmailParagraph } from "~/src/presentation/emails/email-paragraph"
 
 export const LICENSE_REVOCATION_EMAIL_NAMESPACE = "emails.license-revocation-email"
-
-const PARAGRAPH_CLASSNAME = "m-0 mb-4 text-base text-neutral-600"
 
 const linkTo =
   (href: string) =>
@@ -79,23 +80,14 @@ export const LicenseRevocationEmail = ({
     <EmailLayout lang={locale} preview={heading}>
       <EmailBrandHeader />
       <Section>
-        <Heading className="m-0 mb-4 text-2xl font-bold">{heading}</Heading>
-        <Text className={PARAGRAPH_CLASSNAME}>
-          {t(`${status}.details`, { amount, date: format.dateTime(orderedAt, "calendarDate"), reference })}
-        </Text>
-        <Text className="m-0 mb-6 text-base text-neutral-600">
+        <EmailHeading>{heading}</EmailHeading>
+        <EmailParagraph>{t(`${status}.details`, { amount, date: format.dateTime(orderedAt, "calendarDate"), reference })}</EmailParagraph>
+        <EmailLead>
           {t.rich(`${status}.effect`, { ...keptValues(notice), licence: linkTo(links.licence), refunds: linkTo(links.refunds) })}
-        </Text>
-        <Button
-          className="box-border rounded-md bg-neutral-900 px-5 py-3 text-center text-base text-white no-underline"
-          href={links.account}
-        >
-          {t("button")}
-        </Button>
+        </EmailLead>
+        <EmailButton href={links.account}>{t("button")}</EmailButton>
         <EmailFallbackLink label={t("fallback")} url={links.account} />
-        <Text className="mt-6 mb-0 text-base text-neutral-600">
-          {t.rich("contact", { email: CONTACT_EMAIL, mail: linkTo(`mailto:${CONTACT_EMAIL}`) })}
-        </Text>
+        <EmailNote>{t.rich("contact", { email: CONTACT_EMAIL, mail: linkTo(`mailto:${CONTACT_EMAIL}`) })}</EmailNote>
       </Section>
     </EmailLayout>
   )

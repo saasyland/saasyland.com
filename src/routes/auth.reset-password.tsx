@@ -7,6 +7,8 @@ import { authSearchSchema } from "~/src/integrations/better-auth/auth.zod"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
+import { AUTH_FIELD_CLASSES } from "~/src/data/auth"
+
 import { cn } from "~/src/lib/cn"
 import { searchText } from "~/src/lib/search-params"
 import { pageHead } from "~/src/lib/seo"
@@ -36,14 +38,7 @@ const ResetPasswordPage = (): JSX.Element => {
         {!hasValidToken && (
           <>
             <AuthError message={t("form.invalidToken")} />
-            <Link
-              className={cn(
-                buttonVariants(),
-                "h-11 w-full gap-2 px-5 text-body-sm font-semibold transition-[background-color,color,translate]",
-              )}
-              search={{ redirect }}
-              to={ROUTES.AUTH.FORGOT_PASSWORD}
-            >
+            <Link className={cn(buttonVariants(), AUTH_FIELD_CLASSES.SUBMIT)} search={{ redirect }} to={ROUTES.AUTH.FORGOT_PASSWORD}>
               {t("form.requestNewLink")}
             </Link>
           </>

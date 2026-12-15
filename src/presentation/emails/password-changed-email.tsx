@@ -1,6 +1,6 @@
 import type { JSX, ReactNode } from "react"
 
-import { Button, Heading, Link, Section, Text } from "react-email"
+import { Link, Section } from "react-email"
 import { createTranslator } from "use-intl"
 
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
@@ -8,8 +8,11 @@ import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import type emailMessages from "~/messages/en-US/emails.password-changed-email.json"
 import { APP_NAME, CONTACT_EMAIL } from "~/src/presentation/branding"
 import { EmailBrandHeader } from "~/src/presentation/emails/email-brand-header"
+import { EmailButton } from "~/src/presentation/emails/email-button"
 import { EmailFallbackLink } from "~/src/presentation/emails/email-fallback-link"
+import { EmailHeading } from "~/src/presentation/emails/email-heading"
 import { EmailLayout } from "~/src/presentation/emails/email-layout"
+import { EmailLead, EmailNote } from "~/src/presentation/emails/email-paragraph"
 
 export const PASSWORD_CHANGED_EMAIL_NAMESPACE = "emails.password-changed-email"
 
@@ -46,15 +49,13 @@ export const PasswordChangedEmail = ({
     <EmailLayout lang={locale} preview={t("preview", { appName: APP_NAME })}>
       <EmailBrandHeader />
       <Section>
-        <Heading className="m-0 mb-4 text-2xl font-bold">{t("heading")}</Heading>
-        <Text className="m-0 mb-6 text-base text-neutral-600">{t("body", { appName: APP_NAME, name })}</Text>
-        <Button href={signInUrl} className="box-border rounded-md bg-neutral-900 px-5 py-3 text-center text-base text-white no-underline">
-          {t("button")}
-        </Button>
+        <EmailHeading>{t("heading")}</EmailHeading>
+        <EmailLead>{t("body", { appName: APP_NAME, name })}</EmailLead>
+        <EmailButton href={signInUrl}>{t("button")}</EmailButton>
         <EmailFallbackLink label={t("fallback")} url={signInUrl} />
-        <Text className="mt-6 mb-0 text-base text-neutral-600">
+        <EmailNote>
           {t.rich("warning", { email: CONTACT_EMAIL, mail: linkTo(`mailto:${CONTACT_EMAIL}`), reset: linkTo(resetPasswordUrl) })}
-        </Text>
+        </EmailNote>
       </Section>
     </EmailLayout>
   )

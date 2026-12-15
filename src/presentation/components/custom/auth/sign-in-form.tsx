@@ -20,6 +20,8 @@ import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
 import { useLastLoginMethod } from "~/src/hooks/use-last-login-method"
 import { usePrefilledEmail } from "~/src/hooks/use-prefilled-email"
 
+import { AUTH_FIELD_CLASSES } from "~/src/data/auth"
+
 import { cn } from "~/src/lib/cn"
 import { searchText } from "~/src/lib/search-params"
 
@@ -128,7 +130,7 @@ export const SignInForm = (): JSX.Element => {
                   aria-describedby="sign-in-email-error"
                   aria-invalid={isInvalid}
                   autoComplete="email"
-                  className="h-11 px-3 text-foreground transition-[border-color,box-shadow] duration-200 ease-exp"
+                  className={AUTH_FIELD_CLASSES.INPUT}
                   id="sign-in-email"
                   name={field.name}
                   onBlur={field.handleBlur}
@@ -195,7 +197,7 @@ export const SignInForm = (): JSX.Element => {
 
       <Button
         aria-label={t("pages.auth.sign-in.form.submit")}
-        className="h-11 w-full gap-2 px-5 text-body-sm font-semibold transition-[background-color,color,translate]"
+        className={AUTH_FIELD_CLASSES.SUBMIT}
         data-testid="sign-in-form-submit-button"
         isPending={signInRequest.isPending}
         type="submit"

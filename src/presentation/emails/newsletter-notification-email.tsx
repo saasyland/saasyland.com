@@ -1,11 +1,12 @@
 import type { JSX } from "react"
 
-import { Heading, Section, Text } from "react-email"
+import { Section, Text } from "react-email"
 import { createTranslator } from "use-intl"
 
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import type emailMessages from "~/messages/en-US/emails.newsletter-notification-email.json"
+import { EmailHeading } from "~/src/presentation/emails/email-heading"
 import { EmailLayout } from "~/src/presentation/emails/email-layout"
 
 export const NEWSLETTER_NOTIFICATION_NAMESPACE = "emails.newsletter-notification-email"
@@ -32,7 +33,7 @@ export const NewsletterNotificationEmail = ({
   return (
     <EmailLayout lang={locale} preview={t("preview")}>
       <Section>
-        <Heading className="m-0 mb-4 text-2xl font-bold">{t("heading")}</Heading>
+        <EmailHeading>{t("heading")}</EmailHeading>
         <Text className="m-0 text-base text-neutral-600">{t("body", { email, locale: subscriberLocale })}</Text>
       </Section>
     </EmailLayout>

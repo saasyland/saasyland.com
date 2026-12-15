@@ -17,6 +17,8 @@ import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
 import { useEmailLinkResend } from "~/src/hooks/use-email-link-resend"
 import { useEmailVerification } from "~/src/hooks/use-email-verification"
 
+import { AUTH_FIELD_CLASSES } from "~/src/data/auth"
+
 import { cn } from "~/src/lib/cn"
 
 import { Button, buttonVariants } from "~/src/presentation/components/shadcn/button"
@@ -34,7 +36,6 @@ const routeApi = getRouteApi("/auth/verify-email")
 
 const fieldSchema = verificationZodSchemas.sendVerificationEmail.pick({ email: true })
 
-const PRIMARY_CLASS = "h-11 w-full gap-2 px-5 text-body-sm font-semibold transition-[background-color,color,translate]"
 const SECONDARY_LINK_CLASS =
   "inline-flex h-11 items-center justify-center self-center text-body-sm text-muted-foreground underline-offset-4 transition-colors duration-200 ease-exp hover:text-foreground hover:underline"
 
@@ -150,7 +151,7 @@ export const VerifyEmailForm = (): JSX.Element => {
   if (status === VERIFY_EMAIL_STATUS.CONFIRMED) {
     return (
       <div className="mt-10 flex flex-col gap-6">
-        <Link className={cn(buttonVariants(), PRIMARY_CLASS)} search={{ email: address, redirect }} to={ROUTES.AUTH.SIGN_IN}>
+        <Link className={cn(buttonVariants(), AUTH_FIELD_CLASSES.SUBMIT)} search={{ email: address, redirect }} to={ROUTES.AUTH.SIGN_IN}>
           {t("confirmed.signIn")}
         </Link>
       </div>
@@ -188,7 +189,7 @@ export const VerifyEmailForm = (): JSX.Element => {
                       aria-describedby="verify-email-email-error"
                       aria-invalid={isInvalid}
                       autoComplete="email"
-                      className="h-11 px-3 text-foreground transition-[border-color,box-shadow] duration-200 ease-exp"
+                      className={AUTH_FIELD_CLASSES.INPUT}
                       id="verify-email-email"
                       name={field.name}
                       onBlur={field.handleBlur}

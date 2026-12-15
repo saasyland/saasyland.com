@@ -18,6 +18,8 @@ import { changeEmailMutation } from "~/src/modules/account/use-cases/change-emai
 import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
+import { AUTH_FIELD_CLASSES } from "~/src/data/auth"
+
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldLabel } from "~/src/presentation/components/shadcn/field"
 import { Input } from "~/src/presentation/components/shadcn/input"
@@ -96,7 +98,7 @@ export const ChangeEmailForm = ({ onDone }: { readonly onDone: () => void }): JS
                 aria-invalid={isInvalid}
                 autoComplete="email"
                 autoFocus
-                className="h-11 px-3 text-foreground transition-[border-color,box-shadow] duration-200 ease-exp"
+                className={AUTH_FIELD_CLASSES.INPUT}
                 id="change-email-new-email"
                 name={field.name}
                 onBlur={field.handleBlur}

@@ -2,9 +2,10 @@ import "@tanstack/react-start/server-only"
 
 import { createElement } from "react"
 
+import type { models } from "@polar-sh/sdk/2026-10"
 import { createTranslator } from "use-intl"
 
-import { polar } from "~/src/integrations/polar/polar.config"
+import { POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
 import { sendEmail } from "~/src/integrations/resend/resend.utils"
 import { loadNamespace } from "~/src/integrations/use-intl/i18n.messages"
 
@@ -13,11 +14,10 @@ import {
   LICENSE_ACTIVATION_LIMITS,
   LICENSE_EMAIL_PURPOSE,
   LICENSE_STATUS,
-  LICENSE_UPGRADE_REFUNDED,
-  type LicenseTier,
+  LICENSE_UPGRADE_NOTICE,
+  type RevokedLicenseStatus,
 } from "~/src/modules/license/license.constants"
-import type { UpgradeOrigin } from "~/src/modules/license/license.upgrades"
-import { localizedTierName, orderCurrencySchema } from "~/src/modules/license/license.utils"
+import { type LicenseUpgrade, localizedTierName, orderCurrencySchema } from "~/src/modules/license/license.utils"
 import { getLicense } from "~/src/modules/license/use-cases/get-license"
 import { revocationLinks } from "~/src/modules/license/use-cases/send-license-revocation-email"
 import { orderLocale } from "~/src/modules/order/order.utils"
@@ -25,21 +25,37 @@ import { orderLocale } from "~/src/modules/order/order.utils"
 import type licenseRevocationMessages from "~/messages/en-US/emails.license-revocation-email.json"
 import { LICENSE_REVOCATION_EMAIL_NAMESPACE, LicenseRevocationEmail } from "~/src/presentation/emails/license-revocation-email"
 
-interface UpgradeRefund {
-  readonly origin: UpgradeOrigin
-  readonly polarOrderId: string
+const UPGRADE_NOTICE_PURPOSES = {
+  [LICENSE_STATUS.REFUNDED]: LICENSE_EMAIL_PURPOSE.UPGRADE_REFUND_NOTICE,
+  [LICENSE_STATUS.REVOKED]: LICENSE_EMAIL_PURPOSE.UPGRADE_REVOCATION_NOTICE,
+} as const satisfies Record<RevokedLicenseStatus, string>
+
+type EndedUpgradeOrder = Pick<
+  models.Order,
+  "created_at" | "currency" | "id" | "invoice_number" | "metadata" | "refunded_amount" | "refunded_tax_amount" | "status"
+>
+
+interface UpgradeRevocation {
+  readonly order: EndedUpgradeOrder
   readonly recipient: Readonly<{ email: string; id: string }>
-  readonly tier: LicenseTier
+  readonly status: RevokedLicenseStatus
+  readonly upgrade: LicenseUpgrade
 }
 
-export const sendUpgradeRefundEmail = async ({ origin, polarOrderId, recipient, tier }: UpgradeRefund): Promise<void> => {
+export const sendUpgradeRevocationEmail = async ({
+  order,
+  recipient,
+  status,
+  upgrade: { origin, tier },
+}: UpgradeRevocation): Promise<void> => {
   const current = await getLicense(recipient.id)
+  const toldByRefund = status === LICENSE_STATUS.REVOKED && order.status === POLAR_ORDER_STATUS.REFUNDED
 
-  if (current?.status !== LICENSE_STATUS.ACTIVE || current.polarOrderId !== origin.order || current.tier !== origin.tier) {
+  if (current?.status !== LICENSE_STATUS.ACTIVE || current.polarOrderId !== origin.order || current.tier !== origin.tier || toldByRefund) {
     return
   }
 
-  const order = await polar.orders.get(polarOrderId)
+  const notice = LICENSE_UPGRADE_NOTICE[status]
   const locale = orderLocale(order.metadata)
   const currency = orderCurrencySchema.parse(order.currency)
   const [messages, tierName, keptTierName] = await Promise.all([
@@ -49,7 +65,7 @@ export const sendUpgradeRefundEmail = async ({ origin, polarOrderId, recipient, 
   ])
 
   await sendEmail({
-    idempotency: { purpose: LICENSE_EMAIL_PURPOSE.UPGRADE_REFUND_NOTICE, token: polarOrderId },
+    idempotency: { purpose: UPGRADE_NOTICE_PURPOSES[status], token: order.id },
     react: createElement(LicenseRevocationEmail, {
       kept: { machines: LICENSE_ACTIVATION_LIMITS[origin.tier], tierName: keptTierName },
       links: revocationLinks(locale),
@@ -58,10 +74,10 @@ export const sendUpgradeRefundEmail = async ({ origin, polarOrderId, recipient, 
       orderedAt: new Date(order.created_at),
       reference: order.invoice_number ?? order.id,
       refunded: { amount: fromMinorUnits(order.refunded_amount + order.refunded_tax_amount, currency), currency },
-      status: LICENSE_UPGRADE_REFUNDED,
+      status: notice,
       tierName,
     }),
-    subject: createTranslator({ locale, messages })(`${LICENSE_UPGRADE_REFUNDED}.subject`, { tier: tierName }),
+    subject: createTranslator({ locale, messages })(`${notice}.subject`, { tier: tierName }),
     to: recipient.email,
   })
 }

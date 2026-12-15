@@ -28,7 +28,6 @@ import {
   signUpAndVerify,
   verifyEmail,
 } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
-import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import {
   POLAR_CHECKOUT_DEFAULT_LANGUAGE,
@@ -47,6 +46,16 @@ import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
 import { type BrowserState, type Buyer, RETURN_PATH, actAs, startCheckout } from "~/src/modules/license/__test__/fixtures/checkout"
 import { LICENSE_TEST_PRICES, testRegionalPrice } from "~/src/modules/license/__test__/fixtures/polar-product"
 import {
+  CONSENT,
+  buyLicense,
+  currentLicense,
+  deliver,
+  emailSubjects,
+  paidOrder,
+  postWebhook,
+  upgradeTo,
+} from "~/src/modules/license/__test__/fixtures/webhooks"
+import {
   LICENSE_ACTIVATION_LIMITS,
   LICENSE_CHECKOUT_FIELD,
   LICENSE_CHECKOUT_METADATA,
@@ -60,9 +69,7 @@ import { PPP_COOKIE, PPP_DECLINED } from "~/src/modules/license/license.pricing"
 import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.utils"
 import { licenseZodSchemas } from "~/src/modules/license/license.zod"
 import { deactivateLicenseMutation } from "~/src/modules/license/use-cases/deactivate-license"
-import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
 import { licenseActivationsQuery } from "~/src/modules/license/use-cases/get-current-license-activations"
-import { currentLicenseKeyQuery } from "~/src/modules/license/use-cases/get-current-license-key"
 import { upgradePriceQuery } from "~/src/modules/license/use-cases/get-upgrade-price"
 import { startCheckoutMutation } from "~/src/modules/license/use-cases/start-checkout"
 import { ORDER_CHECKOUT_METADATA } from "~/src/modules/order/order.constants"
@@ -75,49 +82,12 @@ import { ROUTES } from "~/src/routes"
 
 const STALE_SIGNATURE_MS = 600_000
 const INCLUDED_VAT_RATE = 0.23
-const CONSENT = { [LICENSE_CHECKOUT_FIELD.WITHDRAWAL_CONSENT]: true }
-const WEBHOOKS_URL = new URL(`${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.POLAR.WEBHOOKS}`, TEST_APP_URL)
-
-const postWebhook = async (body: string, headers: Record<string, string>): Promise<number> => {
-  const response = await auth.handler(new Request(WEBHOOKS_URL, { body, headers, method: "POST" }))
-  return response.status
-}
-
-const deliver = (
-  type: models.WebhookEventType,
-  data: models.BenefitGrantWebhook | models.Order,
-  signing: { secret?: string; sentAt?: Date } = {},
-): Promise<number> => {
-  const { body, headers } = signedPolarWebhook({ data, secret: env.POLAR_WEBHOOK_SECRET, type, ...signing })
-  return postWebhook(body, headers)
-}
-
 const copyPolarOrder = (data: models.Order): Promise<number> => deliver(POLAR_WEBHOOK_EVENT.ORDER_UPDATED, data)
-
-const paidOrder = async (buyer: Buyer, tier: LicenseTier = LICENSE_TIER.CORE, browser: BrowserState = {}): Promise<models.Order> => {
-  const checkout = await startCheckout(buyer, { tier, ...browser })
-  return payPolarCheckout(checkout.id, CONSENT)
-}
-
-const currentLicense = async (buyer: Buyer) => {
-  actAs(buyer)
-  const [{ license }, { key }] = await Promise.all([executeQuery(currentLicenseQuery), executeQuery(currentLicenseKeyQuery)])
-  return license && { ...license, key }
-}
 
 const listPrice = (tier: LicenseTier): number => toMinorUnits(LICENSE_TEST_PRICES[tier], DEFAULT_CURRENCY_CODE)
 
 const regionalPrice = (tier: LicenseTier, country: string): number =>
   toMinorUnits(testRegionalPrice(LICENSE_TEST_PRICES[tier], country), DEFAULT_CURRENCY_CODE)
-
-const buyLicense = async (tier: LicenseTier = LICENSE_TIER.CORE, browser: BrowserState = {}) => {
-  const buyer = await signUpAndVerify()
-  const order = await paidOrder(buyer, tier, browser)
-  await deliver(LICENSE_WEBHOOK_EVENTS.onOrderPaid, order)
-  const grant = grantPolarLicenseKey(order)
-  await deliver(LICENSE_WEBHOOK_EVENTS.onBenefitGrantCreated, grant)
-  return { buyer, grant, order }
-}
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -607,11 +577,6 @@ describe("licence activations", () => {
   })
 })
 
-const upgradeTo = async (buyer: Buyer, tier: LicenseTier, browser: BrowserState = {}) => {
-  const checkout = await startCheckout(buyer, { tier, ...browser })
-  return { checkout, order: payPolarCheckout(checkout.id, CONSENT) }
-}
-
 const priceOf = async (buyer: Buyer, tier: LicenseTier, browser: BrowserState = {}) => {
   actAs(buyer, browser)
   const { upgrade } = await executeQuery(upgradePriceQuery({ tier }))
@@ -717,6 +682,7 @@ describe("upgrades", () => {
     const checkout = await startCheckout(buyer, { tier: LICENSE_TIER.COMPLETE })
 
     expect(checkout).toMatchObject({
+      allow_discount_codes: false,
       metadata: {
         [ORDER_CHECKOUT_METADATA.LOCALE]: "en-US",
         [LICENSE_CHECKOUT_METADATA.UPGRADE_FROM_ORDER]: order.id,
@@ -782,6 +748,18 @@ describe("upgrades", () => {
     expect(await currentLicense(buyer)).toMatchObject({ status: LICENSE_STATUS.ACTIVE, tier: LICENSE_TIER.CORE })
     expect(polarLicenseKeyOf(grant).limit_activations).toBe(LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE])
     expect(getSentEmails(buyer.account.email).at(-1)?.idempotencyKey).toContain(LICENSE_EMAIL_PURPOSE.UPGRADE_REFUND_NOTICE)
+  })
+
+  it("never upgrades a licence whose upgrade order was refunded before its payment arrived, and confirms no upgrade", async () => {
+    const { buyer, grant } = await buyLicense(LICENSE_TIER.CORE)
+    const upgrade = await upgradeTo(buyer, LICENSE_TIER.COMPLETE)
+
+    await deliver(LICENSE_WEBHOOK_EVENTS.onOrderRefunded, refundPolarOrder(upgrade.order.id, upgrade.order.net_amount))
+    expect(await deliver(LICENSE_WEBHOOK_EVENTS.onOrderPaid, upgrade.order)).toBe(HTTP_STATUS.OK)
+
+    expect(await currentLicense(buyer)).toMatchObject({ status: LICENSE_STATUS.ACTIVE, tier: LICENSE_TIER.CORE })
+    expect(polarLicenseKeyOf(grant).limit_activations).toBe(LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE])
+    expect(emailSubjects(buyer.account.email, LICENSE_EMAIL_PURPOSE.PURCHASE_CONFIRMATION)).toStrictEqual(["Your SaaSy Land Core licence"])
   })
 
   it("grants a paid upgrade whose licence was refunded meanwhile as a licence of its own", async () => {

@@ -10,7 +10,7 @@ export interface UpgradeOrigin {
 
 export type UpgradableLicense = License["select"] & { readonly polarLicenseKeyId: string; readonly polarOrderId: string }
 
-const upgradeOriginSchema = zod
+export const upgradeOriginSchema = zod
   .object({
     [LICENSE_CHECKOUT_METADATA.UPGRADE_FROM_ORDER]: zod.string().min(1),
     [LICENSE_CHECKOUT_METADATA.UPGRADE_FROM_TIER]: zod.enum(LICENSE_TIERS),
@@ -23,6 +23,8 @@ const upgradeOriginSchema = zod
 export const isUpgrade = (from: LicenseTier, to: LicenseTier): boolean => LICENSE_TIERS.indexOf(to) > LICENSE_TIERS.indexOf(from)
 
 export const higherTiers = (tier: LicenseTier): readonly LicenseTier[] => LICENSE_TIERS.filter((candidate) => isUpgrade(tier, candidate))
+
+export const lowerTiers = (tier: LicenseTier): LicenseTier[] => LICENSE_TIERS.filter((candidate) => isUpgrade(candidate, tier))
 
 export const hasReachedTier = <Licence extends Pick<License["select"], "status" | "tier">>(
   license: Licence | undefined,

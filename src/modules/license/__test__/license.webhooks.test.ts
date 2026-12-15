@@ -19,13 +19,12 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { POLAR_DISPUTE_STATUS, POLAR_ORDER_STATUS, POLAR_SCOPE } from "~/src/integrations/polar/polar.constants"
 
 import { LICENSE_CHECKOUT_FIELD, LICENSE_STATUS, LICENSE_TIER, LICENSE_WEBHOOK_EVENTS } from "~/src/modules/license/license.constants"
-import { license } from "~/src/modules/license/license.schema"
+import { license, revokedLicenseOrder } from "~/src/modules/license/license.schema"
 import { licenseWebhookHandlers } from "~/src/modules/license/license.webhooks"
 import type { attachLicenseKey } from "~/src/modules/license/use-cases/attach-license-key"
+import type { endLicenseOrder } from "~/src/modules/license/use-cases/end-license-order"
 import type { grantLicense } from "~/src/modules/license/use-cases/grant-license"
 import type { restoreLicense } from "~/src/modules/license/use-cases/restore-license"
-import type { revokeLicense } from "~/src/modules/license/use-cases/revoke-license"
-import type { sendLicenseRevocationEmail } from "~/src/modules/license/use-cases/send-license-revocation-email"
 import type { sendPurchaseConfirmationEmail } from "~/src/modules/license/use-cases/send-purchase-confirmation-email"
 import type { sendUnmatchedOrderAlert } from "~/src/modules/license/use-cases/send-unmatched-order-alert"
 import { user } from "~/src/modules/user/user.schema"
@@ -39,10 +38,9 @@ const GUEST = { email: "guest@example.test", name: "Guest Buyer" }
 
 const useCaseMocks = vi.hoisted(() => ({
   attachLicenseKey: vi.fn<typeof attachLicenseKey>(),
+  endLicenseOrder: vi.fn<typeof endLicenseOrder>(),
   grantLicense: vi.fn<typeof grantLicense>(),
   restoreLicense: vi.fn<typeof restoreLicense>(),
-  revokeLicense: vi.fn<typeof revokeLicense>(),
-  sendLicenseRevocationEmail: vi.fn<typeof sendLicenseRevocationEmail>(),
   sendPurchaseConfirmationEmail: vi.fn<typeof sendPurchaseConfirmationEmail>(),
   sendUnmatchedOrderAlert: vi.fn<typeof sendUnmatchedOrderAlert>(),
 }))
@@ -53,15 +51,11 @@ vi.mock(import("~/src/modules/license/use-cases/attach-license-key"), () => ({
   attachLicenseKey: useCaseMocks.attachLicenseKey,
 }))
 
+vi.mock(import("~/src/modules/license/use-cases/end-license-order"), () => ({ endLicenseOrder: useCaseMocks.endLicenseOrder }))
+
 vi.mock(import("~/src/modules/license/use-cases/grant-license"), () => ({ grantLicense: useCaseMocks.grantLicense }))
 
 vi.mock(import("~/src/modules/license/use-cases/restore-license"), () => ({ restoreLicense: useCaseMocks.restoreLicense }))
-
-vi.mock(import("~/src/modules/license/use-cases/revoke-license"), () => ({ revokeLicense: useCaseMocks.revokeLicense }))
-
-vi.mock(import("~/src/modules/license/use-cases/send-license-revocation-email"), () => ({
-  sendLicenseRevocationEmail: useCaseMocks.sendLicenseRevocationEmail,
-}))
 
 vi.mock(import("~/src/modules/license/use-cases/send-purchase-confirmation-email"), () => ({
   sendPurchaseConfirmationEmail: useCaseMocks.sendPurchaseConfirmationEmail,
@@ -107,10 +101,9 @@ const grantPayload = (properties: models.BenefitGrantWebhook["properties"], exte
 
 const resetUseCases = (): void => {
   useCaseMocks.attachLicenseKey.mockClear()
+  useCaseMocks.endLicenseOrder.mockClear()
   useCaseMocks.grantLicense.mockClear()
   useCaseMocks.restoreLicense.mockClear()
-  useCaseMocks.revokeLicense.mockClear()
-  useCaseMocks.sendLicenseRevocationEmail.mockClear()
   useCaseMocks.sendPurchaseConfirmationEmail.mockReset()
   useCaseMocks.sendUnmatchedOrderAlert.mockReset()
 }
@@ -119,6 +112,7 @@ const guestOrder = () => createGuestPolarOrder({ ...GUEST, productId: env.POLAR_
 
 beforeEach(async () => {
   await db.delete(license)
+  await db.delete(revokedLicenseOrder)
   await db.delete(user)
   await db.insert(user).values({ email: BUYER_EMAIL, id: USER_ID, name: "Buyer" })
 })
@@ -181,6 +175,17 @@ describe("license webhooks on paid orders", () => {
     await expect(licenseWebhookHandlers.onOrderPaid(orderPayload(env.POLAR_PRODUCT_ID_CORE, USER_ID))).rejects.toBe(failure)
 
     expect(useCaseMocks.grantLicense).toHaveBeenCalledOnce()
+  })
+
+  it("grants and confirms nothing for an order that was refunded or revoked before its payment arrived", async () => {
+    expect.hasAssertions()
+    resetUseCases()
+    await db.insert(revokedLicenseOrder).values({ polarOrderId: "ord_1", userId: USER_ID })
+
+    await licenseWebhookHandlers.onOrderPaid(orderPayload(env.POLAR_PRODUCT_ID_CORE, USER_ID))
+
+    expect(useCaseMocks.grantLicense).not.toHaveBeenCalled()
+    expect(useCaseMocks.sendPurchaseConfirmationEmail).not.toHaveBeenCalled()
   })
 
   it.each([
@@ -268,6 +273,21 @@ describe("license webhooks on keys, refunds and revocations", () => {
     expect(useCaseMocks.attachLicenseKey).not.toHaveBeenCalled()
   })
 
+  it.each([
+    { grant: "carries no licence key", payload: grantPayload({}, USER_ID) },
+    { grant: "belongs to no order", payload: { data: { ...grantPayload(LICENSE_KEY_GRANT, USER_ID).data, order_id: JSON_NULL } } },
+  ])("changes no licence when a grant that $grant is created or revoked", async ({ payload }) => {
+    expect.hasAssertions()
+    resetUseCases()
+
+    await licenseWebhookHandlers.onBenefitGrantCreated(payload)
+    await licenseWebhookHandlers.onBenefitGrantRevoked(payload)
+
+    expect(useCaseMocks.attachLicenseKey).not.toHaveBeenCalled()
+    expect(useCaseMocks.endLicenseOrder).not.toHaveBeenCalled()
+    expect(useCaseMocks.restoreLicense).not.toHaveBeenCalled()
+  })
+
   it("logs a license grant it cannot tie to a buyer", async () => {
     expect.hasAssertions()
     resetUseCases()
@@ -298,7 +318,7 @@ describe("license webhooks on keys, refunds and revocations", () => {
     })
   })
 
-  it("marks a fully refunded order refunded and a revoked grant revoked, then tells the buyer each time", async () => {
+  it("ends the order's licence as refunded when the order is fully refunded and as revoked when its grant is revoked", async () => {
     expect.hasAssertions()
     resetUseCases()
     const recipient = { email: BUYER_EMAIL, id: USER_ID }
@@ -306,11 +326,7 @@ describe("license webhooks on keys, refunds and revocations", () => {
     await licenseWebhookHandlers.onOrderRefunded(orderPayload(env.POLAR_PRODUCT_ID_CORE, USER_ID, POLAR_ORDER_STATUS.REFUNDED))
     await licenseWebhookHandlers.onBenefitGrantRevoked(grantPayload(LICENSE_KEY_GRANT, USER_ID))
 
-    expect(useCaseMocks.revokeLicense.mock.calls).toStrictEqual([
-      [{ polarOrderId: "ord_1", status: LICENSE_STATUS.REFUNDED, userId: USER_ID }],
-      [{ polarOrderId: "ord_1", status: LICENSE_STATUS.REVOKED, userId: USER_ID }],
-    ])
-    expect(useCaseMocks.sendLicenseRevocationEmail.mock.calls).toStrictEqual([
+    expect(useCaseMocks.endLicenseOrder.mock.calls).toStrictEqual([
       [{ polarOrderId: "ord_1", recipient, status: LICENSE_STATUS.REFUNDED }],
       [{ polarOrderId: "ord_1", recipient, status: LICENSE_STATUS.REVOKED }],
     ])
@@ -322,8 +338,7 @@ describe("license webhooks on keys, refunds and revocations", () => {
 
     await licenseWebhookHandlers.onOrderRefunded(orderPayload(env.POLAR_PRODUCT_ID_CORE, USER_ID, POLAR_ORDER_STATUS.PARTIALLY_REFUNDED))
 
-    expect(useCaseMocks.revokeLicense).not.toHaveBeenCalled()
-    expect(useCaseMocks.sendLicenseRevocationEmail).not.toHaveBeenCalled()
+    expect(useCaseMocks.endLicenseOrder).not.toHaveBeenCalled()
   })
 
   it.each([
@@ -335,7 +350,7 @@ describe("license webhooks on keys, refunds and revocations", () => {
 
     await licenseWebhookHandlers.onOrderRefunded(payload)
 
-    expect(useCaseMocks.revokeLicense).not.toHaveBeenCalled()
+    expect(useCaseMocks.endLicenseOrder).not.toHaveBeenCalled()
   })
 
   it("leaves anonymous revocations alone", async () => {
@@ -345,8 +360,7 @@ describe("license webhooks on keys, refunds and revocations", () => {
     await licenseWebhookHandlers.onOrderRefunded(orderPayload(env.POLAR_PRODUCT_ID_CORE, undefined, POLAR_ORDER_STATUS.REFUNDED))
     await licenseWebhookHandlers.onBenefitGrantRevoked(grantPayload(LICENSE_KEY_GRANT))
 
-    expect(useCaseMocks.revokeLicense).not.toHaveBeenCalled()
-    expect(useCaseMocks.sendLicenseRevocationEmail).not.toHaveBeenCalled()
+    expect(useCaseMocks.endLicenseOrder).not.toHaveBeenCalled()
   })
 
   it("alerts about a paid order of an account that no longer exists and acknowledges its other events without touching licenses", async () => {
@@ -365,8 +379,7 @@ describe("license webhooks on keys, refunds and revocations", () => {
     expect(useCaseMocks.grantLicense).not.toHaveBeenCalled()
     expect(useCaseMocks.sendPurchaseConfirmationEmail).not.toHaveBeenCalled()
     expect(useCaseMocks.attachLicenseKey).not.toHaveBeenCalled()
-    expect(useCaseMocks.revokeLicense).not.toHaveBeenCalled()
-    expect(useCaseMocks.sendLicenseRevocationEmail).not.toHaveBeenCalled()
+    expect(useCaseMocks.endLicenseOrder).not.toHaveBeenCalled()
     expect(consoleError.mock.calls).toStrictEqual([
       [`[license] paid order ${paid.id} maps to no account`],
       [`[license] benefit grant ${grant.id} does not belong to a known account`],
@@ -386,8 +399,7 @@ describe("license webhooks on keys revoked after a payment dispute", () => {
     await licenseWebhookHandlers.onBenefitGrantRevoked(grantPayload(LICENSE_KEY_GRANT, USER_ID))
 
     expect(useCaseMocks.restoreLicense).toHaveBeenCalledExactlyOnceWith({ polarOrderId: "ord_1", userId: USER_ID })
-    expect(useCaseMocks.revokeLicense).not.toHaveBeenCalled()
-    expect(useCaseMocks.sendLicenseRevocationEmail).not.toHaveBeenCalled()
+    expect(useCaseMocks.endLicenseOrder).not.toHaveBeenCalled()
   })
 
   it("ends the licence and tells the buyer when the latest dispute on the order was lost", async () => {
@@ -399,17 +411,25 @@ describe("license webhooks on keys revoked after a payment dispute", () => {
 
     await licenseWebhookHandlers.onBenefitGrantRevoked(grantPayload(LICENSE_KEY_GRANT, USER_ID))
 
-    expect(useCaseMocks.revokeLicense).toHaveBeenCalledExactlyOnceWith({
-      polarOrderId: id,
-      status: LICENSE_STATUS.REVOKED,
-      userId: USER_ID,
-    })
-    expect(useCaseMocks.sendLicenseRevocationEmail).toHaveBeenCalledExactlyOnceWith({
+    expect(useCaseMocks.endLicenseOrder).toHaveBeenCalledExactlyOnceWith({
       polarOrderId: id,
       recipient: { email: BUYER_EMAIL, id: USER_ID },
       status: LICENSE_STATUS.REVOKED,
     })
     expect(useCaseMocks.restoreLicense).not.toHaveBeenCalled()
+  })
+
+  it("keeps the licence when a dispute the seller won closed and a newer one on the order is still open", async () => {
+    expect.hasAssertions()
+    resetUseCases()
+    const { id } = disputedOrder()
+    createPolarDispute(id, POLAR_DISPUTE_STATUS.WON, { created_at: "2026-11-01T10:00:00.000Z" })
+    createPolarDispute(id, POLAR_DISPUTE_STATUS.NEEDS_RESPONSE, { created_at: "2026-11-20T10:00:00.000Z" })
+
+    await licenseWebhookHandlers.onBenefitGrantRevoked(grantPayload(LICENSE_KEY_GRANT, USER_ID))
+
+    expect(useCaseMocks.restoreLicense).toHaveBeenCalledExactlyOnceWith({ polarOrderId: id, userId: USER_ID })
+    expect(useCaseMocks.endLicenseOrder).not.toHaveBeenCalled()
   })
 
   it("revokes the licence as before and logs why while the token cannot list disputes", async () => {
@@ -421,7 +441,7 @@ describe("license webhooks on keys revoked after a payment dispute", () => {
 
     await licenseWebhookHandlers.onBenefitGrantRevoked(grantPayload(LICENSE_KEY_GRANT, USER_ID))
 
-    expect(useCaseMocks.revokeLicense).toHaveBeenCalledOnce()
+    expect(useCaseMocks.endLicenseOrder).toHaveBeenCalledOnce()
     expect(useCaseMocks.restoreLicense).not.toHaveBeenCalled()
     expect(consoleError).toHaveBeenCalledExactlyOnceWith(
       `[license] Polar refused to list the disputes of order ord_1: POLAR_ACCESS_TOKEN lacks the ${POLAR_SCOPE.DISPUTES} scope`,
@@ -440,10 +460,14 @@ describe("license webhooks on keys revoked after a payment dispute", () => {
 
     await expect(licenseWebhookHandlers.onBenefitGrantRevoked(grantPayload(LICENSE_KEY_GRANT, USER_ID))).rejects.toThrow(PolarNetworkError)
 
-    expect(useCaseMocks.revokeLicense).not.toHaveBeenCalled()
+    expect(useCaseMocks.endLicenseOrder).not.toHaveBeenCalled()
     vi.unstubAllGlobals()
   })
 })
+
+const ENDED_BY_DISPUTE = { polarOrderId: "ord_1", recipient: { email: BUYER_EMAIL, id: USER_ID }, status: LICENSE_STATUS.REVOKED }
+
+const RESTORED = { polarOrderId: "ord_1", userId: USER_ID }
 
 const disputePayload = (status: models.DisputeStatus, externalId?: string) => ({
   data: { customer: { external_id: externalId }, order_id: "ord_1", status },
@@ -460,7 +484,7 @@ describe("license webhooks on Polar's dispute events", () => {
     await handler(disputePayload(POLAR_DISPUTE_STATUS.WON, USER_ID))
 
     expect(useCaseMocks.restoreLicense).toHaveBeenCalledExactlyOnceWith({ polarOrderId: "ord_1", userId: USER_ID })
-    expect(useCaseMocks.revokeLicense).not.toHaveBeenCalled()
+    expect(useCaseMocks.endLicenseOrder).not.toHaveBeenCalled()
   })
 
   it("ends the licence of the order and tells the buyer when the dispute was lost", async () => {
@@ -469,17 +493,59 @@ describe("license webhooks on Polar's dispute events", () => {
 
     await licenseWebhookHandlers.onDisputeUpdated(disputePayload(POLAR_DISPUTE_STATUS.LOST, USER_ID))
 
-    expect(useCaseMocks.revokeLicense).toHaveBeenCalledExactlyOnceWith({
-      polarOrderId: "ord_1",
-      status: LICENSE_STATUS.REVOKED,
-      userId: USER_ID,
-    })
-    expect(useCaseMocks.sendLicenseRevocationEmail).toHaveBeenCalledExactlyOnceWith({
+    expect(useCaseMocks.endLicenseOrder).toHaveBeenCalledExactlyOnceWith({
       polarOrderId: "ord_1",
       recipient: { email: BUYER_EMAIL, id: USER_ID },
       status: LICENSE_STATUS.REVOKED,
     })
     expect(useCaseMocks.restoreLicense).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    {
+      ended: [[ENDED_BY_DISPUTE]],
+      event: POLAR_DISPUTE_STATUS.WON,
+      newest: POLAR_DISPUTE_STATUS.LOST,
+      older: POLAR_DISPUTE_STATUS.WON,
+      restored: [],
+    },
+    {
+      ended: [],
+      event: POLAR_DISPUTE_STATUS.LOST,
+      newest: POLAR_DISPUTE_STATUS.WON,
+      older: POLAR_DISPUTE_STATUS.LOST,
+      restored: [[RESTORED]],
+    },
+  ])(
+    "applies the newest closed dispute Polar lists, $newest, when a late event says $event",
+    async ({ ended, event, newest, older, restored }) => {
+      expect.hasAssertions()
+      resetUseCases()
+      const { id } = disputedOrder()
+      createPolarDispute(id, older, { created_at: "2026-11-01T10:00:00.000Z" })
+      createPolarDispute(id, newest, { created_at: "2026-11-20T10:00:00.000Z" })
+
+      await licenseWebhookHandlers.onDisputeUpdated(disputePayload(event, USER_ID))
+
+      expect(useCaseMocks.endLicenseOrder.mock.calls).toStrictEqual(ended)
+      expect(useCaseMocks.restoreLicense.mock.calls).toStrictEqual(restored)
+    },
+  )
+
+  it("acts on the outcome the event carries while the token cannot list disputes", async () => {
+    expect.hasAssertions()
+    resetUseCases()
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {})
+    createPolarDispute(disputedOrder().id, POLAR_DISPUTE_STATUS.LOST)
+    revokePolarScope(POLAR_SCOPE.DISPUTES)
+
+    await licenseWebhookHandlers.onDisputeUpdated(disputePayload(POLAR_DISPUTE_STATUS.WON, USER_ID))
+
+    expect(useCaseMocks.restoreLicense).toHaveBeenCalledExactlyOnceWith({ polarOrderId: "ord_1", userId: USER_ID })
+    expect(useCaseMocks.endLicenseOrder).not.toHaveBeenCalled()
+    expect(consoleError).toHaveBeenCalledOnce()
+    expect(takeProviderRefusals()).toStrictEqual([expect.stringContaining(`the token lacks the ${POLAR_SCOPE.DISPUTES} scope`)])
+    consoleError.mockRestore()
   })
 
   it.each([
@@ -493,7 +559,7 @@ describe("license webhooks on Polar's dispute events", () => {
 
     await licenseWebhookHandlers.onDisputeUpdated(disputePayload(status, USER_ID))
 
-    expect(useCaseMocks.revokeLicense).not.toHaveBeenCalled()
+    expect(useCaseMocks.endLicenseOrder).not.toHaveBeenCalled()
     expect(useCaseMocks.restoreLicense).not.toHaveBeenCalled()
   })
 
@@ -504,7 +570,7 @@ describe("license webhooks on Polar's dispute events", () => {
     await licenseWebhookHandlers.onDisputeUpdated(disputePayload(POLAR_DISPUTE_STATUS.LOST))
     await licenseWebhookHandlers.onDisputeUpdated(disputePayload(POLAR_DISPUTE_STATUS.WON))
 
-    expect(useCaseMocks.revokeLicense).not.toHaveBeenCalled()
+    expect(useCaseMocks.endLicenseOrder).not.toHaveBeenCalled()
     expect(useCaseMocks.restoreLicense).not.toHaveBeenCalled()
   })
 })

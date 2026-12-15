@@ -13,6 +13,18 @@ interface RevokeLicenseInput {
   readonly userId: string
 }
 
+export const revokedOrder = (polarOrderId: string) =>
+  db
+    .select({ polarOrderId: revokedLicenseOrder.polarOrderId })
+    .from(revokedLicenseOrder)
+    .where(eq(revokedLicenseOrder.polarOrderId, polarOrderId))
+
+export const isRevokedOrder = async (polarOrderId: string): Promise<boolean> => {
+  const rows = await revokedOrder(polarOrderId).limit(1)
+
+  return rows.length > 0
+}
+
 export const revokeLicense = async ({ polarOrderId, status, userId }: RevokeLicenseInput): Promise<void> => {
   const matchingOrder = and(eq(license.userId, userId), eq(license.polarOrderId, polarOrderId), ne(license.status, LICENSE_STATUS.REFUNDED))
   await db.batch([

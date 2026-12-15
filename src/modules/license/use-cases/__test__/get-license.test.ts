@@ -1,37 +1,38 @@
-import { describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
+
+import { LICENSE_TIER } from "~/src/modules/license/license.constants"
+import { license } from "~/src/modules/license/license.schema"
 import { getLicense } from "~/src/modules/license/use-cases/get-license"
+import { user } from "~/src/modules/user/user.schema"
 
-const USER_ID = "018f2b9c-0000-7000-8000-000000000003"
-
-const dbMocks = vi.hoisted(() => {
-  const limit = vi.fn<() => Promise<{ key: string }[]>>()
-  const where = vi.fn<() => { limit: typeof limit }>().mockReturnValue({ limit })
-  const from = vi.fn<() => { where: typeof where }>().mockReturnValue({ where })
-  const selectMock = vi.fn<() => { from: typeof from }>().mockReturnValue({ from })
-
-  return { limit, selectMock }
-})
+const BUYER_ID = "018f2b9c-0000-7000-8000-000000000003"
+const OTHER_ID = "018f2b9c-0000-7000-8000-000000000004"
 
 vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
 
-vi.mock(import("~/src/integrations/drizzle-orm/drizzle.database"), async (importOriginal) => {
-  const actual = await importOriginal()
-  return { ...actual, db: Object.assign(actual.db, { select: dbMocks.selectMock }) }
+const holdLicense = (userId: string, key: string) =>
+  db.insert(license).values({ id: crypto.randomUUID(), key, polarCustomerId: `cus_${key}`, tier: LICENSE_TIER.CORE, userId })
+
+beforeEach(async () => {
+  await db.delete(license)
+  await db.delete(user)
+  await db.insert(user).values([
+    { email: "buyer@example.test", id: BUYER_ID, name: "Buyer" },
+    { email: "other@example.test", id: OTHER_ID, name: "Other" },
+  ])
+  await holdLicense(OTHER_ID, "SAASY-OTHER")
 })
 
 describe("get-license", () => {
-  it("returns the buyer's license", async () => {
-    expect.hasAssertions()
-    dbMocks.limit.mockResolvedValue([{ key: "SAASY-1234" }])
+  it("returns the account's own licence, not another account's", async () => {
+    await holdLicense(BUYER_ID, "SAASY-1234")
 
-    await expect(getLicense(USER_ID)).resolves.toHaveProperty("key", "SAASY-1234")
+    await expect(getLicense(BUYER_ID)).resolves.toMatchObject({ key: "SAASY-1234", userId: BUYER_ID })
   })
 
-  it("returns nothing for someone who has not bought", async () => {
-    expect.hasAssertions()
-    dbMocks.limit.mockResolvedValue([])
-
-    await expect(getLicense(USER_ID)).resolves.toBeUndefined()
+  it("returns nothing for an account that has not bought, while another account holds a licence", async () => {
+    await expect(getLicense(BUYER_ID)).resolves.toBeUndefined()
   })
 })

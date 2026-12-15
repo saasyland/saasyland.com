@@ -17,9 +17,10 @@ import {
   LICENSE_TIER,
   type LicenseStatus,
   type LicenseTier,
+  type RevokedLicenseStatus,
 } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
-import { sendUpgradeRefundEmail } from "~/src/modules/license/use-cases/send-upgrade-refund-email"
+import { sendUpgradeRevocationEmail } from "~/src/modules/license/use-cases/send-upgrade-revocation-email"
 import { ORDER_CHECKOUT_METADATA } from "~/src/modules/order/order.constants"
 import { user } from "~/src/modules/user/user.schema"
 
@@ -32,6 +33,7 @@ const ORIGINAL_ORDER = "original-order"
 const INVOICE_NUMBER = "SAASYLAND-0011"
 const ORIGIN = "http://127.0.0.1:3000"
 const REFUNDED = { refunded_amount: 12_195, refunded_tax_amount: 2805, total_amount: 15_000 }
+const NOT_REFUNDED = { refunded_amount: 0, refunded_tax_amount: 0, status: POLAR_ORDER_STATUS.PAID }
 
 vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
 
@@ -49,12 +51,12 @@ const holdLicense = async ({
   await db.insert(license).values({ id: crypto.randomUUID(), polarCustomerId: "cus_1", polarOrderId, status, tier, userId: BUYER.id })
 }
 
-const send = (order: models.Order) =>
-  sendUpgradeRefundEmail({
-    origin: { order: ORIGINAL_ORDER, tier: LICENSE_TIER.CORE },
-    polarOrderId: order.id,
+const send = (order: models.Order, status: RevokedLicenseStatus = LICENSE_STATUS.REFUNDED) =>
+  sendUpgradeRevocationEmail({
+    order,
     recipient: BUYER,
-    tier: LICENSE_TIER.COMPLETE,
+    status,
+    upgrade: { origin: { order: ORIGINAL_ORDER, tier: LICENSE_TIER.CORE }, tier: LICENSE_TIER.COMPLETE },
   })
 
 const spaced = (text: string): string => text.replaceAll(/\s+/gu, " ")
@@ -124,6 +126,36 @@ describe("the upgrade refund notice", () => {
     }
 
     await send(upgradeOrder())
+
+    expect(getSentEmails(RECIPIENT)).toStrictEqual([])
+  })
+})
+
+describe("the upgrade revocation notice", () => {
+  it("tells the buyer once that the upgrade is no longer active and the licence is back on its earlier tier and machine limit", async () => {
+    const order = upgradeOrder({ ...NOT_REFUNDED, invoice_number: INVOICE_NUMBER, metadata: { [ORDER_CHECKOUT_METADATA.LOCALE]: "en-US" } })
+    await holdLicense()
+
+    await send(order, LICENSE_STATUS.REVOKED)
+    await send(order, LICENSE_STATUS.REVOKED)
+
+    const email = onlyEmail()
+    expect(email).toMatchObject({
+      idempotencyKey: `${LICENSE_EMAIL_PURPOSE.UPGRADE_REVOCATION_NOTICE}/${createHash("sha256").update(order.id).digest("hex")}`,
+      subject: "Your SaaSy Land upgrade to Complete is no longer active",
+      to: [RECIPIENT],
+    })
+    expect(email.text).toContain(`The upgrade from order ${INVOICE_NUMBER} of Oct 2, 2026 has been revoked.`)
+    expect(email.text).toContain(
+      `Your licence is back on Core, with what Core includes: its key keeps working and activates up to ${String(LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE])} machines`,
+    )
+    expect(email.html).toContain(`href="${ORIGIN}${ROUTES.LICENCE}"`)
+  })
+
+  it("is not sent for an upgrade order Polar refunded, whose refund notice speaks for it", async () => {
+    await holdLicense()
+
+    await send(upgradeOrder(), LICENSE_STATUS.REVOKED)
 
     expect(getSentEmails(RECIPIENT)).toStrictEqual([])
   })

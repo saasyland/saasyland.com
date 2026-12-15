@@ -2,7 +2,7 @@
   "accountLocked": "Trop de codes incorrects : la connexion est suspendue pendant quelques minutes. Réessayez plus tard.",
   "accountNotLinked": "Un compte existe déjà avec cette adresse e-mail. Connectez-vous comme vous l’avez fait la dernière fois.",
   "accountSuspended": "Votre compte a été suspendu. Si vous pensez qu’il s’agit d’une erreur, contactez le support.",
-  "cannotChangeOwnAccount": "Vous ne pouvez pas bloquer ni supprimer votre propre compte.",
+  "cannotChangeOwnAccount": "Vous ne pouvez pas changer votre propre rôle, ni bloquer ou supprimer votre propre compte.",
   "cannotImpersonateAdmins": "Vous ne pouvez pas prendre l’identité d’un autre administrateur.",
   "emailAlreadyVerified": "Votre adresse e-mail est déjà vérifiée.",
   "emailChangeUnavailable": "Vous ne pouvez pas modifier votre adresse e-mail ici.",

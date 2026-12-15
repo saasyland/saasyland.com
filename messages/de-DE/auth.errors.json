@@ -2,7 +2,7 @@
   "accountLocked": "Zu viele falsche Codes – die Anmeldung ist für einige Minuten gesperrt. Bitte versuche es später erneut.",
   "accountNotLinked": "Mit dieser E-Mail-Adresse gibt es bereits ein Konto. Bitte melde dich so an wie beim letzten Mal.",
   "accountSuspended": "Dein Konto wurde gesperrt. Wenn du glaubst, dass es sich um einen Fehler handelt, wende dich bitte an den Support.",
-  "cannotChangeOwnAccount": "Du kannst dein eigenes Konto nicht sperren oder löschen.",
+  "cannotChangeOwnAccount": "Du kannst weder deine eigene Rolle ändern noch dein eigenes Konto sperren oder löschen.",
   "cannotImpersonateAdmins": "Du kannst nicht die Identität eines anderen Admins annehmen.",
   "emailAlreadyVerified": "Deine E-Mail-Adresse ist bereits bestätigt.",
   "emailChangeUnavailable": "Deine E-Mail-Adresse lässt sich hier nicht ändern.",

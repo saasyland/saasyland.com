@@ -60,7 +60,7 @@ Los bundles de plantillas de la CLI también se quedan en un bucket privado de R
 ## Errores y entrada
 
 - Las funciones de servidor que reciben entrada la parsean con un esquema Zod antes de que se ejecute el handler.
-- Los endpoints propios de Better Auth siguen las mismas reglas que los formularios: `enforceInputPolicy` en `auth.hooks.ts` se ejecuta antes de cada endpoint que acepta una contraseña, un nombre, un correo o una imagen y responde `400` con `VALIDATION_ERROR` cuando el cuerpo no cumple su esquema.
+- Los endpoints propios de Better Auth siguen las mismas reglas que los formularios: `enforceInputPolicy` en `auth.hooks.ts` se ejecuta antes de cada endpoint que establece una contraseña, un nombre, un correo, una imagen o un rol y responde `400` con `VALIDATION_ERROR` cuando el cuerpo no cumple su esquema.
 - `withRequest`, que ejecutan todas las funciones de servidor, directamente o a través de `authorized` o `withRateLimit` (si no, falla `src/__test__/server-function-middleware.test.ts`), convierte los errores inesperados en `INTERNAL_ERROR` y registra el original en el servidor, así que los detalles internos nunca llegan al cliente.
 - `callbackPathSchema` (`auth.zod.ts`) solo acepta una ruta de retorno que empiece por una única `/` y no contenga ningún carácter de control ni ninguna barra invertida, porque un analizador de URL descarta un tabulador o un salto de línea y leería `/`, un tabulador y `/evil.example` como `//evil.example`, otro sitio.
 - Los webhooks de Polar se verifican con `POLAR_WEBHOOK_SECRET` antes de cualquier cambio en las licencias.

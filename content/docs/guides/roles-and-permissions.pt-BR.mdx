@@ -45,7 +45,7 @@ export const ROLES = {
 - Os `defaultStatements` do Better Auth adicionam os recursos `user` e `session` (como `user: ["list", "set-role", "ban", "impersonate", "delete"]` e `session: ["list", "revoke"]`).
 - `admin` recebe todas as declarações e as declarações de administração do Better Auth. `editor` recebe `admin`, `blog`, `category`, `course`, `newsletter`, `page` e `video`: um editor cuida do blog, dos cursos e da newsletter no console de administração, abre a prévia da página inicial e nunca chega aos usuários, aos pedidos, aos produtos nem ao perfil da empresa. `customer`, o papel padrão de novos usuários, não recebe nenhuma.
 - Uma funcionalidade que um projeto deixa de fora leva junto as suas declarações: `scripts/features.ts` as nomeia, como `APP_STATEMENTS.course`, e a regra de poda as apaga do objeto ([Testes](/docs/conventions/testing#tests-follow-the-features)).
-- `ROLE_VALUES` tipa a coluna `user.role` e os schemas de papel em `user.zod.ts`.
+- `ROLE_VALUES` tipa a coluna `user.role` e os schemas de papel em `user.zod.ts`, e `enforceInputPolicy` (`auth.hooks.ts`) aceita só um desses papéis em `/admin/create-user`, `/admin/set-role` e `/admin/update-user` do Better Auth, então uma requisição enviada direto para `/api/auth` não consegue gravar outro papel nem vários de uma vez.
 - `Permission`, o tipo que `authorized` e `hasPermission` recebem, é montado a partir de `APP_STATEMENTS`, então uma declaração ou ação que ele não declara não compila.
 
 ## Onde as permissões são verificadas

@@ -8,10 +8,10 @@ import { readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
 
-import { AUTH_ERRORS, authErrorKey, authErrorKeyFromSearch } from "~/src/integrations/better-auth/auth.errors"
+import { AUTH_ERRORS, OWN_ROLE_CHANGE, authErrorKey, authErrorKeyFromSearch } from "~/src/integrations/better-auth/auth.errors"
 
 const RATE_LIMIT_BODY = { message: "Too many requests. Please try again later." }
-const APP_FALLBACK_CODES = new Set(["TOO_MANY_REQUESTS", "UNKNOWN_ERROR"])
+const APP_FALLBACK_CODES = new Set<string>(["TOO_MANY_REQUESTS", "UNKNOWN_ERROR", OWN_ROLE_CHANGE.code])
 const PROVIDER_CALLBACK_CODES = new Set([
   "ACCESS_DENIED",
   "INVALID_REQUEST",
@@ -110,7 +110,7 @@ describe("auth error key from a redirect search param", () => {
 })
 
 describe("installed Better Auth error codes", () => {
-  it("maps only codes that Better Auth or an OAuth provider can produce", () => {
+  it("maps only codes that Better Auth, an OAuth provider or the app's own hooks can produce", () => {
     expect.hasAssertions()
     const tables = new Set([
       ...Object.keys(BASE_ERROR_CODES),

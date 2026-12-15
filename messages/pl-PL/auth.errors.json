@@ -2,7 +2,7 @@
   "accountLocked": "Zbyt wiele błędnych kodów – logowanie zostało wstrzymane na kilka minut. Spróbuj ponownie później.",
   "accountNotLinked": "Konto z tym adresem e-mail już istnieje. Zaloguj się w taki sam sposób jak poprzednio.",
   "accountSuspended": "Twoje konto zostało zawieszone. Jeśli uważasz, że to pomyłka, skontaktuj się z pomocą techniczną.",
-  "cannotChangeOwnAccount": "Nie możesz zablokować ani usunąć własnego konta.",
+  "cannotChangeOwnAccount": "Nie możesz zmienić własnej roli ani zablokować lub usunąć własnego konta.",
   "cannotImpersonateAdmins": "Nie możesz zalogować się jako inny administrator.",
   "emailAlreadyVerified": "Adres e-mail jest już potwierdzony.",
   "emailChangeUnavailable": "Tutaj nie możesz zmienić adresu e-mail.",

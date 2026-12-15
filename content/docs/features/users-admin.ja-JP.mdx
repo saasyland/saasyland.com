@@ -54,7 +54,7 @@ metaDescription: "/admin/users のユーザー管理: サーバー側で絞り�
 
 ヘッダーには、ユーザーの名前とメールアドレス、そしてテーブルの行と同じアクションメニューが表示されます。
 
-## アクション
+## アクション [#actions]
 
 `UserActions`（`row-actions.tsx`）はユーザーごとのメニューで、テーブルの最後の列（`UserRowActions`）とプロフィールにあります。
 
@@ -68,7 +68,7 @@ metaDescription: "/admin/users のユーザー管理: サーバー側で絞り�
 | **利用停止を解除**       | なし                    | `unbanUser`（`user: ["ban"]`）                                         |
 | **ユーザーを削除**       | `DeleteUserDialog`      | `deleteUser`（`user: ["delete"]`）                                     |
 
-- ログイン中の管理者自身の行には **ロールを変更**、**ユーザーを利用停止**、**ユーザーを削除** がないため、管理者が自分自身を締め出すことはありません。いずれにしても、Better Auth は呼び出し元自身の利用停止や削除を拒否します。
+- ログイン中の管理者自身の行には **ロールを変更**、**ユーザーを利用停止**、**ユーザーを削除** がなく、サーバーも自分自身のアカウントに対するこれらの操作を拒否するため、管理者が自分自身を締め出すことはありません。Better Auth は呼び出し元自身の利用停止や削除を拒否し、`auth.hooks.ts` の `refuseOwnRoleChange`（`/admin/set-role` と、`role` を含む `/admin/update-user` の before フック）は、呼び出し元自身のロールの変更に `YOU_CANNOT_CHANGE_YOUR_OWN_ROLE` を付けた `400` を返します。メニューからの操作でも、`/api/auth` に直接送られたリクエストでも同じです。ロールを変更できるのは管理者だけなので、最後の管理者のロールは変わりません。
 - **代理ログイン** は、管理者でも利用停止中でもないユーザーにだけ表示されます。Better Auth は `user: ["impersonate-admins"]` がなければ管理者への代理ログインを拒否し（この権限はどのロールにもありません）、利用停止中のユーザーにはセッションを与えません。[代理ログイン](/docs/features/impersonation)を参照してください。
 - プロフィールを開いているユーザーを削除すると、`/admin/users/all` に戻ります。
 - **パスワードをリセット** すると、そのユーザーはすべてのデバイスでログアウトし、既定の言語で `PasswordChangedEmail` を受け取ります。アカウントは独自の言語を保存しないためです。`password-change-notice` プラグインの `endSessionsAfterAdminPasswordReset` は、Better Auth の `/admin/set-user-password`（`ROUTES.API.AUTH.ADMIN_SET_USER_PASSWORD`）の後に、どの経路で呼ばれても実行されます。送信に失敗した場合はログに記録され、セッションはそれでも終了します。

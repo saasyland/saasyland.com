@@ -583,21 +583,37 @@ export const AUTH_FLOWS = [
     id: "admin-create-user",
     outcome: "The admin adds a user with a name, an email and a password and lands on the new profile, where the role is Customer",
     status: FLOW_STATUS.COVERED,
-    tests: [{ spec: "admin-users.spec.ts", title: "admin adds a user, renames them and makes them an admin" }],
+    tests: [
+      {
+        spec: "admin-users.spec.ts",
+        title: "admin adds a user, renames them and makes them an admin, who opens the console once two-factor authentication is on",
+      },
+    ],
   },
   {
     feature: FLOW_FEATURE.ADMIN_USERS,
     id: "admin-rename-user",
     outcome: "The admin renames a user, and the profile shows the new name",
     status: FLOW_STATUS.COVERED,
-    tests: [{ spec: "admin-users.spec.ts", title: "admin adds a user, renames them and makes them an admin" }],
+    tests: [
+      {
+        spec: "admin-users.spec.ts",
+        title: "admin adds a user, renames them and makes them an admin, who opens the console once two-factor authentication is on",
+      },
+    ],
   },
   {
     feature: FLOW_FEATURE.ADMIN_USERS,
     id: "admin-set-role",
-    outcome: "The admin makes a customer an admin, the profile shows the role, and Impersonate is no longer offered for them",
+    outcome:
+      "The admin makes a customer an admin, the profile shows the role, Impersonate is no longer offered for them, and the new admin opens the console once two-factor authentication is on",
     status: FLOW_STATUS.COVERED,
-    tests: [{ spec: "admin-users.spec.ts", title: "admin adds a user, renames them and makes them an admin" }],
+    tests: [
+      {
+        spec: "admin-users.spec.ts",
+        title: "admin adds a user, renames them and makes them an admin, who opens the console once two-factor authentication is on",
+      },
+    ],
   },
   {
     feature: FLOW_FEATURE.ADMIN_USERS,

@@ -54,7 +54,7 @@ metaDescription: "Zarządzanie użytkownikami w /admin/users: siatka filtrowana 
 
 Nagłówek pokazuje imię i nazwisko oraz e-mail użytkownika i to samo menu akcji co wiersz tabeli.
 
-## Akcje
+## Akcje [#actions]
 
 `UserActions` (`row-actions.tsx`) to menu użytkownika, w ostatniej kolumnie tabeli (`UserRowActions`) i w profilu:
 
@@ -68,7 +68,7 @@ Nagłówek pokazuje imię i nazwisko oraz e-mail użytkownika i to samo menu akc
 | **Odblokuj użytkownika**        | Nic                              | `unbanUser` (`user: ["ban"]`)                                         |
 | **Usuń użytkownika**            | `DeleteUserDialog`               | `deleteUser` (`user: ["delete"]`)                                     |
 
-- Własny wiersz zalogowanego administratora nie ma pozycji **Zmień rolę**, **Zablokuj użytkownika** ani **Usuń użytkownika**, więc administrator nie może odciąć sobie dostępu; Better Auth i tak nie pozwala zablokować ani usunąć konta, które wywołuje akcję.
+- Własny wiersz zalogowanego administratora nie ma pozycji **Zmień rolę**, **Zablokuj użytkownika** ani **Usuń użytkownika**, a serwer też odrzuca te akcje na własnym koncie, więc administrator nie może odciąć sobie dostępu: Better Auth nie pozwala zablokować ani usunąć konta, które wywołuje akcję, a `refuseOwnRoleChange` w `auth.hooks.ts`, hook uruchamiany przed `/admin/set-role` i przed `/admin/update-user` z `role`, odpowiada na zmianę własnej roli kodem `400` z `YOU_CANNOT_CHANGE_YOUR_OWN_ROLE`, niezależnie od tego, czy zmiana przychodzi z menu, czy jako żądanie wysłane bezpośrednio do `/api/auth`. Rolę może zmienić tylko administrator, więc ostatni administrator zachowuje swoją.
 - **Zaloguj się jako użytkownik** pojawia się tylko przy użytkowniku, który nie jest ani administratorem, ani zablokowany: Better Auth nie pozwala zalogować się jako administrator bez `user: ["impersonate-admins"]`, którego nie ma żadna rola, i nie tworzy sesji dla zablokowanego użytkownika. Zobacz [Logowanie jako użytkownik](/docs/features/impersonation).
 - Usunięcie użytkownika, którego profil jest otwarty, przenosi z powrotem do `/admin/users/all`.
 - **Resetuj hasło** wylogowuje użytkownika na wszystkich urządzeniach i wysyła mu `PasswordChangedEmail` w języku domyślnym, bo konto nie przechowuje własnego języka: `endSessionsAfterAdminPasswordReset` z wtyczki `password-change-notice` działa po `/admin/set-user-password` z Better Auth (`ROUTES.API.AUTH.ADMIN_SET_USER_PASSWORD`), niezależnie od tego, jak zostało wywołane. Nieudana wysyłka trafia do logów, a sesje i tak się kończą.

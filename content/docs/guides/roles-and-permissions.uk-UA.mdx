@@ -45,7 +45,7 @@ export const ROLES = {
 - `defaultStatements` з Better Auth додають ресурси `user` і `session` (наприклад, `user: ["list", "set-role", "ban", "impersonate", "delete"]` і `session: ["list", "revoke"]`).
 - Роль `admin` отримує всі декларації та адміністративні декларації Better Auth. Роль `editor` отримує `admin`, `blog`, `category`, `course`, `newsletter`, `page` і `video`: редактор працює з блогом, курсами й розсилкою в адмінпанелі, відкриває попередній перегляд головної сторінки та ніколи не потрапляє до користувачів, замовлень, продуктів чи профілю компанії. Ролі `customer`, типовій для нових користувачів, не надано жодної.
 - Можливість, яку проєкт пропускає, забирає свої декларації з собою: `scripts/features.ts` їх називає, як-от `APP_STATEMENTS.course`, а правило очищення видаляє їх з об’єкта ([Тестування](/docs/conventions/testing#tests-follow-the-features)).
-- `ROLE_VALUES` типізує колонку `user.role` і схеми ролей у `user.zod.ts`.
+- `ROLE_VALUES` типізує колонку `user.role` і схеми ролей у `user.zod.ts`, а `enforceInputPolicy` (`auth.hooks.ts`) приймає на `/admin/create-user`, `/admin/set-role` і `/admin/update-user` Better Auth лише одну з цих ролей, тож запит, надісланий безпосередньо на `/api/auth`, не збереже іншу роль чи кілька ролей одразу.
 - `Permission`, тип, який приймають `authorized` і `hasPermission`, будується з `APP_STATEMENTS`, тож декларація чи дія, якої там не оголошено, не компілюється.
 
 ## Де перевіряються дозволи

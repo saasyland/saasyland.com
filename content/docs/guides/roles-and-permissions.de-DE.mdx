@@ -44,7 +44,7 @@ export const ROLES = {
 - `defaultStatements` von Better Auth fügen die Ressourcen `user` und `session` hinzu (etwa `user: ["list", "set-role", "ban", "impersonate", "delete"]` und `session: ["list", "revoke"]`).
 - Der Rolle `admin` werden alle Statements und die Admin-Statements von Better Auth gewährt. Der Rolle `editor` werden `admin`, `blog`, `category`, `course`, `newsletter`, `page` und `video` gewährt: Ein Redakteur betreut im Adminbereich den Blog, die Kurse und den Newsletter, öffnet die Landingpage-Vorschau und erreicht nie die Benutzer, die Bestellungen, die Produkte oder das Unternehmensprofil. Der Rolle `customer`, der Standardrolle für neue Benutzer, wird keines gewährt.
 - Ein Feature, das ein Projekt weglässt, nimmt seine Statements mit: `scripts/features.ts` nennt sie, etwa `APP_STATEMENTS.course`, und die Bereinigungsregel löscht sie aus dem Objekt ([Testen](/docs/conventions/testing#tests-follow-the-features)).
-- `ROLE_VALUES` typisiert die Spalte `user.role` und die Rollenschemas in `user.zod.ts`.
+- `ROLE_VALUES` typisiert die Spalte `user.role` und die Rollenschemas in `user.zod.ts`, und `enforceInputPolicy` (`auth.hooks.ts`) nimmt auf `/admin/create-user`, `/admin/set-role` und `/admin/update-user` von Better Auth nur eine dieser Rollen an, sodass eine direkt an `/api/auth` gesendete Anfrage weder eine andere Rolle noch mehrere zugleich speichern kann.
 - `Permission`, der Typ, den `authorized` und `hasPermission` annehmen, wird aus `APP_STATEMENTS` gebildet, sodass ein Statement oder eine Aktion, die dort nicht deklariert ist, nicht kompiliert.
 
 ## Wo Berechtigungen geprüft werden

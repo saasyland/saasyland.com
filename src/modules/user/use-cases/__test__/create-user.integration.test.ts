@@ -1,0 +1,41 @@
+import { eq } from "drizzle-orm"
+import { describe, expect, it } from "vite-plus/test"
+
+import {
+  AUTH_TEST_PASSWORD,
+  createTestAccount,
+  postJson,
+  promoteToAdmin,
+  signUpAndVerify,
+} from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { auth } from "~/src/integrations/better-auth/auth.server"
+import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
+
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { user } from "~/src/modules/user/user.schema"
+
+import { ROUTES } from "~/src/routes"
+
+const CREATE_USER = `${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.ADMIN_CREATE_USER}`
+const UNKNOWN_ROLE = "owner"
+const SEVERAL_ROLES = [ROLE_CODES.ADMIN, ROLE_CODES.CUSTOMER]
+
+describe("the role of a user an admin creates", () => {
+  it.each([{ role: UNKNOWN_ROLE }, { role: SEVERAL_ROLES }, { data: { role: UNKNOWN_ROLE } }, { data: { role: SEVERAL_ROLES } }])(
+    "is one of the site's roles, so create-user refuses %j",
+    async (role) => {
+      const admin = await signUpAndVerify()
+      await promoteToAdmin(admin.userId)
+      const { email, name } = createTestAccount()
+
+      const response = await auth.handler(
+        postJson(CREATE_USER, { email, name, password: AUTH_TEST_PASSWORD, ...role }, { cookie: admin.headers.get("cookie") ?? "" }),
+      )
+
+      expect(response.status).toBe(HTTP_STATUS.BAD_REQUEST)
+      await expect(response.json()).resolves.toMatchObject({ code: "VALIDATION_ERROR" })
+      await expect(db.$count(user, eq(user.email, email))).resolves.toBe(0)
+    },
+  )
+})

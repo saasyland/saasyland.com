@@ -4,6 +4,7 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { ROUTES } from "~/src/routes"
 import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
 import { expect, test } from "~/e2e/fixtures/auth"
+import { discardChanges, keepEditing, openConsoleDashboard } from "~/e2e/fixtures/unsaved-changes"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 import adminMessages from "~/messages/en-US/pages.admin.json" with { type: "json" }
 import blogMessages from "~/messages/en-US/pages.admin.blog.json" with { type: "json" }
@@ -96,4 +97,26 @@ test("a post that runs code is refused with the language it is in, and nothing r
   await expect(page.getByText(editor.invalid.replace("{languages}", localeMessages["en-US"]))).toBeVisible()
   const repository = repositorySchema.parse(await (await request.get(`/__test/github/repository?branch=blog/${slug}`)).json())
   expect(Object.keys(repository.files)).not.toContain(`content/blog/${slug}.en-US.mdx`)
+})
+
+test("the admin is asked before leaving a post with unsaved changes, keeps editing it, and can leave it after discarding them", async ({
+  appPage,
+  authPage,
+  page,
+}) => {
+  const slug = `e2e-unsaved-${crypto.randomUUID().slice(0, 8)}`
+
+  await authPage.signIn(admin.email)
+  await expect(page).toHaveURL(/\/admin\/?$/u)
+  await page.goto(`${ROUTES.ADMIN.BLOG}/${slug}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  await appPage.waitForAppReady()
+  const title = page.getByRole("textbox", { exact: true, name: editor.fields.title })
+  await title.fill("A post nobody saved")
+
+  await openConsoleDashboard(page)
+  await keepEditing(page)
+  await expect(title).toHaveValue("A post nobody saved")
+
+  await openConsoleDashboard(page)
+  await discardChanges(page)
 })

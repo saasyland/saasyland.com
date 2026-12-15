@@ -119,6 +119,29 @@ onError: (error) => {
 - Klucz jest wyszukiwany jak każdy inny komunikat walidacji, więc potrzebuje wpisu w przestrzeni nazw walidacji pola, tutaj `auth.validations.passwordCompromised`.
 - Błąd znika przy następnej zmianie tego pola, a wszystkie pozostałe błędy serwera nadal są toastami.
 
+### Niezapisane zmiany
+
+Edytory z długimi szkicami pytają, zanim administrator opuści je z niezapisanymi zmianami: edytor wpisów na blogu, formularze kursów i lekcji, formularz numerów newslettera i profil firmy. Każda nawigacja wewnątrz aplikacji, na przykład link w pasku bocznym, otwiera `AlertDialog` z shadcn, w którym można wrócić do edycji albo odrzucić zmiany i wyjść, a zamknięcie lub odświeżenie karty otwiera pytanie samej przeglądarki. Każdy edytor pamięta ostatnio zapisane wartości dzięki `useUnsavedChanges(defaultValues)` z `src/hooks/use-unsaved-changes.ts` i renderuje `UnsavedChangesDialog`, który przekazuje swoje sprawdzenie do `useBlocker` z TanStack Router z `withResolver` i `enableBeforeUnload` ([Navigation blocking](https://tanstack.com/router/latest/docs/guide/navigation-blocking)). Z `course-form.tsx`:
+
+```tsx
+update.mutate(
+  { ...value, courseId: course.id },
+  {
+    onError,
+    onSuccess: () => {
+      unsaved.markSaved(value)
+    },
+  },
+)
+```
+
+```tsx
+<UnsavedChangesDialog isUnsaved={isUnsaved} />
+```
+
+- Formularz ma niezapisane zmiany, gdy administrator go zmienił (`isTouched`), a jego wartości różnią się od ostatnio zapisanych. `isDirty` z TanStack Form pozostaje prawdą po zapisie, a `isDefaultValue` porównuje z `defaultValues`, które `useForm` przyjmuje na nowo przy każdym renderowaniu i które zawierają rekord sprzed zapisu, dopóki strona nie pobierze go ponownie.
+- Każdy edytor wywołuje `unsaved.markSaved(value)`, gdy mutacja, która zapisała `value`, się powiedzie, i zanim cokolwiek zmieni stronę, więc utworzenie kursu otwiera jego edytor, a wysłanie numeru otwiera listę bez pytania.
+
 Najmniejszym kompletnym przykładem jest `src/presentation/components/custom/newsletter-form.tsx`; [przewodnik po formularzach](/docs/guides/forms-and-validation) pokazuje krok po kroku, jak go zbudować.
 
 ## Tabele

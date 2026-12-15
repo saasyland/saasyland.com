@@ -119,6 +119,29 @@ onError: (error) => {
 - キーはほかのバリデーションメッセージと同じように参照されるため、フィールドのバリデーション名前空間にエントリーが必要です。ここでは `auth.validations.passwordCompromised` です。
 - エラーはそのフィールドが次に変更されたときに消え、それ以外のサーバーのエラーはすべてトーストのままです。
 
+### 保存していない変更
+
+長い下書きを扱うエディターは、保存していない変更があるまま管理者がページを離れる前に確認します。対象はブログ記事のエディター、コースとレッスンのフォーム、ニュースレターの号のフォーム、事業者情報です。サイドバーのリンクなどアプリ内のナビゲーションでは shadcn の `AlertDialog` が開き、編集を続けるか、変更を破棄して移動するかを選べます。タブを閉じたり再読み込みしたりすると、ブラウザー自身の確認が表示されます。各エディターは `src/hooks/use-unsaved-changes.ts` の `useUnsavedChanges(defaultValues)` で最後に保存した値を保持し、`UnsavedChangesDialog` を描画します。このダイアログは、その判定を `withResolver` と `enableBeforeUnload` を付けて TanStack Router の `useBlocker` に渡します（[Navigation blocking](https://tanstack.com/router/latest/docs/guide/navigation-blocking)）。`course-form.tsx` より：
+
+```tsx
+update.mutate(
+  { ...value, courseId: course.id },
+  {
+    onError,
+    onSuccess: () => {
+      unsaved.markSaved(value)
+    },
+  },
+)
+```
+
+```tsx
+<UnsavedChangesDialog isUnsaved={isUnsaved} />
+```
+
+- フォームに保存していない変更があるのは、管理者がフォームを変更し（`isTouched`）、その値が最後に保存した値と異なるときです。TanStack Form の `isDirty` は保存後も true のままです。`isDefaultValue` は `useForm` がレンダリングのたびに受け取り直す `defaultValues` と比較しますが、ページが保存後のレコードを取得し直すまで、そこには保存前のレコードが入っています。
+- 各エディターは、`value` を保存したミューテーションが成功した時点で、どのナビゲーションよりも前に `unsaved.markSaved(value)` を呼び出します。そのため、コースを作成するとそのエディターが、号を配信すると一覧が、確認なしで開きます。
+
 最小限の完全な例は `src/presentation/components/custom/newsletter-form.tsx` です。フォームの作り方は[フォームのガイド](/docs/guides/forms-and-validation)で順を追って説明しています。
 
 ## テーブル

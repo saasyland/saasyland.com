@@ -118,6 +118,29 @@ onError: (error) => {
 - La chiave viene cercata come qualsiasi altro messaggio di validazione, quindi richiede una voce nel namespace di validazione del campo, qui `auth.validations.passwordCompromised`.
 - L’errore scompare alla modifica successiva di quel campo, e ogni altro errore del server resta un toast.
 
+### Modifiche non salvate
+
+Gli editor che contengono bozze lunghe chiedono conferma prima che l’amministratore li lasci con modifiche non salvate: l’editor degli articoli del blog, i form di corsi e lezioni, il form dei numeri della newsletter e il profilo aziendale. Qualsiasi navigazione nell’app, come un link della barra laterale, apre un `AlertDialog` di shadcn che permette di continuare a modificare oppure di annullare le modifiche e uscire, e chiudere o ricaricare la scheda apre la domanda del browser stesso. Ogni editor conserva gli ultimi valori salvati con `useUnsavedChanges(defaultValues)` da `src/hooks/use-unsaved-changes.ts` e mostra `UnsavedChangesDialog`, che passa il suo controllo a `useBlocker` di TanStack Router con `withResolver` e `enableBeforeUnload` ([Navigation blocking](https://tanstack.com/router/latest/docs/guide/navigation-blocking)). Da `course-form.tsx`:
+
+```tsx
+update.mutate(
+  { ...value, courseId: course.id },
+  {
+    onError,
+    onSuccess: () => {
+      unsaved.markSaved(value)
+    },
+  },
+)
+```
+
+```tsx
+<UnsavedChangesDialog isUnsaved={isUnsaved} />
+```
+
+- Un form ha modifiche non salvate quando l’amministratore lo ha cambiato (`isTouched`) e i suoi valori differiscono dagli ultimi salvati. `isDirty` di TanStack Form resta vero dopo un salvataggio, e `isDefaultValue` confronta con i `defaultValues` che `useForm` riprende a ogni render, che contengono il record di prima del salvataggio finché la pagina non lo ha ricaricato.
+- Ogni editor chiama `unsaved.markSaved(value)` quando la mutation che ha salvato `value` va a buon fine e prima di qualsiasi navigazione, così creare un corso apre il suo editor e inviare un numero apre l’elenco senza domande.
+
 L’esempio completo più piccolo è `src/presentation/components/custom/newsletter-form.tsx`; la [guida ai form](/docs/guides/forms-and-validation) spiega passo per passo come costruirne uno.
 
 ## Tabelle

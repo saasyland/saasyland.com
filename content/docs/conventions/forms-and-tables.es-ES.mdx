@@ -119,6 +119,29 @@ onError: (error) => {
 - La clave se busca como cualquier otro mensaje de validación, así que necesita una entrada en el espacio de nombres de validación del campo, aquí `auth.validations.passwordCompromised`.
 - El error desaparece con el siguiente cambio de ese campo, y todos los demás errores del servidor siguen siendo un toast.
 
+### Cambios sin guardar
+
+Los editores que guardan borradores largos preguntan antes de que el administrador los abandone con cambios sin guardar: el editor de artículos del blog, los formularios de cursos y lecciones, el formulario de números del boletín y el perfil de la empresa. Cualquier navegación dentro de la aplicación, como un enlace de la barra lateral, abre un `AlertDialog` de shadcn para seguir editando o descartar los cambios y salir, y cerrar o recargar la pestaña abre la pregunta del propio navegador. Cada editor conserva los últimos valores guardados con `useUnsavedChanges(defaultValues)` de `src/hooks/use-unsaved-changes.ts` y renderiza `UnsavedChangesDialog`, que pasa su comprobación a `useBlocker` de TanStack Router con `withResolver` y `enableBeforeUnload` ([Navigation blocking](https://tanstack.com/router/latest/docs/guide/navigation-blocking)). De `course-form.tsx`:
+
+```tsx
+update.mutate(
+  { ...value, courseId: course.id },
+  {
+    onError,
+    onSuccess: () => {
+      unsaved.markSaved(value)
+    },
+  },
+)
+```
+
+```tsx
+<UnsavedChangesDialog isUnsaved={isUnsaved} />
+```
+
+- Un formulario tiene cambios sin guardar cuando el administrador lo ha cambiado (`isTouched`) y sus valores difieren de los últimos guardados. `isDirty` de TanStack Form sigue siendo verdadero después de guardar, e `isDefaultValue` compara con los `defaultValues` que `useForm` vuelve a tomar en cada renderizado, que contienen el registro de antes de guardar hasta que la página lo vuelve a cargar.
+- Cada editor llama a `unsaved.markSaved(value)` cuando la mutación que guardó `value` tiene éxito y antes de que nada navegue, así que crear un curso abre su editor y enviar un número abre la lista sin preguntar.
+
 El ejemplo completo más pequeño es `src/presentation/components/custom/newsletter-form.tsx`; la [guía de formularios](/docs/guides/forms-and-validation) explica paso a paso cómo construir uno.
 
 ## Tablas

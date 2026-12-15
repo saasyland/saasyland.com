@@ -19,6 +19,7 @@ import { updateLessonMutation } from "~/src/modules/lesson/use-cases/update-less
 import { useCourseAccessNames } from "~/src/hooks/use-course-access-names"
 import { type FormLocale, useFormLocale } from "~/src/hooks/use-form-locale"
 import { useSlugConflict } from "~/src/hooks/use-slug-conflict"
+import { useUnsavedChanges } from "~/src/hooks/use-unsaved-changes"
 
 import { MILLISECONDS_PER_SECOND, formatClock } from "~/src/lib/duration"
 import { RICH_TEXT_CODE_MARK } from "~/src/lib/rich-text"
@@ -36,6 +37,7 @@ import {
   RemoveItemButton,
 } from "~/src/presentation/components/custom/admin/courses/course-fields"
 import { FormLanguages, TranslationsSheet } from "~/src/presentation/components/custom/admin/form-languages"
+import { UnsavedChangesDialog } from "~/src/presentation/components/custom/admin/unsaved-changes-dialog"
 
 const MOMENT_NUMBER_BASE = 1
 const DESCRIPTION_HINT = { example: `${RICH_TEXT_CODE_MARK}bun run dev${RICH_TEXT_CODE_MARK}`, mark: RICH_TEXT_CODE_MARK }
@@ -58,6 +60,8 @@ const useLessonForm = (lesson: Course["editorLesson"]) => {
   const t = useTranslations("pages.admin.courses.lessonEditor")
   const queryClient = useQueryClient()
   const refuseTakenSlug = useSlugConflict({ controlId: "lesson-slug", message: "lessonSlugTaken" })
+  const defaultValues = toValues(lesson)
+  const unsaved = useUnsavedChanges(defaultValues)
 
   const update = useMutation({
     ...updateLessonMutation,
@@ -68,10 +72,18 @@ const useLessonForm = (lesson: Course["editorLesson"]) => {
   })
 
   const form = useForm({
-    defaultValues: toValues(lesson),
+    defaultValues,
     listeners: { onBlur: validateOnBlur },
     onSubmit: ({ formApi, value }) => {
-      update.mutate({ ...value, lessonId: lesson.id }, { onError: refuseTakenSlug(formApi) })
+      update.mutate(
+        { ...value, lessonId: lesson.id },
+        {
+          onError: refuseTakenSlug(formApi),
+          onSuccess: () => {
+            unsaved.markSaved(value)
+          },
+        },
+      )
     },
     validators: { onChange: lessonFormSchema },
   })
@@ -81,7 +93,7 @@ const useLessonForm = (lesson: Course["editorLesson"]) => {
     texts: { description, summary, title },
   }))
 
-  return { form, isPending: update.isPending, languages }
+  return { form, isPending: update.isPending, isUnsaved: () => unsaved.isUnsaved(form), languages }
 }
 
 type LessonFormApi = ReturnType<typeof useLessonForm>["form"]
@@ -234,7 +246,7 @@ export const LessonForm = ({ lesson }: { readonly lesson: Course["editorLesson"]
   const t = useTranslations("pages.admin.courses")
 
   const { holders } = useCourseAccessNames()
-  const { form, isPending, languages } = useLessonForm(lesson)
+  const { form, isPending, isUnsaved, languages } = useLessonForm(lesson)
 
   return (
     <form
@@ -293,6 +305,7 @@ export const LessonForm = ({ lesson }: { readonly lesson: Course["editorLesson"]
           </Button>
         </CardFooter>
       </Card>
+      <UnsavedChangesDialog isUnsaved={isUnsaved} />
     </form>
   )
 }

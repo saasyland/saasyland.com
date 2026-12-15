@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react"
+import { act, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
@@ -26,8 +26,10 @@ import { adminQueryClient, renderAdmin } from "~/src/presentation/components/cus
 import { BusinessLogoCard, BusinessProfileCard } from "~/src/presentation/components/custom/admin/business-profile-card"
 
 import validations from "~/messages/en-US/business-profile.validations.json"
+import unsavedLabels from "~/messages/en-US/components.custom.unsaved-changes-dialog.json"
 import errors from "~/messages/en-US/errors.json"
 import labels from "~/messages/en-US/pages.admin.settings.json"
+import { ROUTES } from "~/src/routes"
 
 const mocks = vi.hoisted(() => ({
   remove: vi.fn<NonNullable<typeof removeBusinessLogoMutation.mutationFn>>(),
@@ -108,6 +110,33 @@ describe("business profile card", () => {
     })
     expect(mocks.update.mock.calls[0]?.[0]).toStrictEqual(SAVED)
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: BUSINESS_PROFILE_QUERY_KEYS.ALL })
+  })
+
+  it("asks before the admin leaves edited details, and lets them leave once the details are saved", async () => {
+    const { router, user } = renderCard("profile")
+    const name = screen.getByRole("textbox", { name: business.name })
+    const leave = (): void => {
+      act(() => {
+        void router.navigate({ to: ROUTES.ADMIN.INDEX })
+      })
+    }
+
+    await user.clear(name)
+    await fill(user, name, SAVED.name)
+    leave()
+    await user.click(await screen.findByRole("button", { name: unsavedLabels.keepEditing }))
+    expect(router.history.location.pathname).toBe(ROUTES.ADMIN.SETTINGS)
+    expect(name).toHaveValue(SAVED.name)
+
+    await user.click(screen.getByRole("button", { name: business.save }))
+    await waitFor(() => {
+      expect(toast.success).toHaveBeenCalledWith(business.saved)
+    })
+    leave()
+    await waitFor(() => {
+      expect(router.history.location.pathname).toBe(ROUTES.ADMIN.INDEX)
+    })
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument()
   })
 
   it("explains each field it refuses after the field loses focus, and saves nothing", async () => {

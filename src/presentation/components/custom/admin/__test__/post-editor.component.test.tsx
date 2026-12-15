@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react"
+import { act, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite-plus/test"
@@ -26,6 +26,7 @@ import type { PostBodyEditorProps } from "~/src/presentation/components/custom/a
 import { PostBodyEditor, PostEditor } from "~/src/presentation/components/custom/admin/blog/post-editor"
 import { PostEditorUnconfigured } from "~/src/presentation/components/custom/admin/blog/post-editor-unconfigured"
 
+import unsavedLabels from "~/messages/en-US/components.custom.unsaved-changes-dialog.json"
 import locales from "~/messages/en-US/locales.json"
 import labels from "~/messages/en-US/pages.admin.blog.json"
 import adminLabels from "~/messages/en-US/pages.admin.json"
@@ -109,8 +110,8 @@ const renderEditor = (data: EditorData, status?: PublishStatus) => {
     queryClient.setQueryData(publishStatusQuery({ slug: SLUG }).queryKey, status)
   }
   const invalidate = vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
-  renderAdmin(<PostEditor data={data} slug={SLUG} today={TODAY} />, { path: `/admin/blog/${SLUG}`, queryClient })
-  return { invalidate, user: userEvent.setup() }
+  const { router } = renderAdmin(<PostEditor data={data} slug={SLUG} today={TODAY} />, { path: `/admin/blog/${SLUG}`, queryClient })
+  return { invalidate, router, user: userEvent.setup() }
 }
 
 const bodyEditor = (): Promise<HTMLElement> => screen.findByRole("textbox", { name: editor.fields.body })
@@ -146,6 +147,22 @@ describe("the post editor", () => {
     expect(screen.getByText(editor.status.pullRequestNone)).toBeVisible()
     expect(screen.getByRole("textbox", { name: editor.fields.date })).toHaveValue(TODAY)
     expect(await bodyEditor()).toBeVisible()
+  })
+
+  it("asks before the admin leaves a post with unsaved changes, and leaves it once they are discarded", async () => {
+    const { router, user } = renderEditor(NEW_POST)
+
+    await fill(user, screen.getByRole("textbox", { name: editor.fields.title }), "Editor notes")
+    act(() => {
+      void router.navigate({ to: ROUTES.ADMIN.BLOG })
+    })
+    expect(await screen.findByRole("alertdialog", { name: unsavedLabels.title })).toBeVisible()
+    await user.click(screen.getByRole("button", { name: unsavedLabels.discard }))
+
+    await waitFor(() => {
+      expect(router.history.location.pathname).toBe(ROUTES.ADMIN.BLOG)
+    })
+    expect(save).not.toHaveBeenCalled()
   })
 
   it("asks for an English title before it saves anything", async () => {

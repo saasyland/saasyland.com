@@ -119,6 +119,29 @@ onError: (error) => {
 - Der Schlüssel wird wie jede andere Validierungsmeldung nachgeschlagen und braucht daher einen Eintrag im Validierungs-Namespace des Felds, hier `auth.validations.passwordCompromised`.
 - Der Fehler verschwindet bei der nächsten Änderung dieses Felds, und jeder andere Serverfehler bleibt ein Toast.
 
+### Ungespeicherte Änderungen
+
+Die Editoren mit langen Entwürfen fragen nach, bevor der Admin sie mit ungespeicherten Änderungen verlässt: der Editor für Blogartikel, die Formulare für Kurse und Lektionen, das Formular für Newsletter-Ausgaben und das Unternehmensprofil. Jede Navigation innerhalb der App, etwa ein Link in der Seitenleiste, öffnet einen shadcn-`AlertDialog`, der weiter bearbeiten oder die Änderungen verwerfen und die Seite verlassen lässt, und das Schließen oder Neuladen des Tabs öffnet die Frage des Browsers. Jeder Editor merkt sich die zuletzt gespeicherten Werte mit `useUnsavedChanges(defaultValues)` aus `src/hooks/use-unsaved-changes.ts` und rendert `UnsavedChangesDialog`, der seine Prüfung mit `withResolver` und `enableBeforeUnload` an `useBlocker` von TanStack Router übergibt ([Navigation blocking](https://tanstack.com/router/latest/docs/guide/navigation-blocking)). Aus `course-form.tsx`:
+
+```tsx
+update.mutate(
+  { ...value, courseId: course.id },
+  {
+    onError,
+    onSuccess: () => {
+      unsaved.markSaved(value)
+    },
+  },
+)
+```
+
+```tsx
+<UnsavedChangesDialog isUnsaved={isUnsaved} />
+```
+
+- Ein Formular hat ungespeicherte Änderungen, wenn der Admin es geändert hat (`isTouched`) und seine Werte von den zuletzt gespeicherten abweichen. `isDirty` von TanStack Form bleibt nach dem Speichern wahr, und `isDefaultValue` vergleicht mit den `defaultValues`, die `useForm` bei jedem Rendern neu übernimmt und die den Datensatz von vor dem Speichern enthalten, bis die Seite ihn neu geladen hat.
+- Jeder Editor ruft `unsaved.markSaved(value)` auf, sobald die Mutation, die `value` gespeichert hat, erfolgreich ist, und bevor irgendetwas navigiert. So öffnet ein neuer Kurs seinen Editor und eine verschickte Ausgabe die Liste ohne Nachfrage.
+
 Das kleinste vollständige Beispiel ist `src/presentation/components/custom/newsletter-form.tsx`; die [Formular-Anleitung](/docs/guides/forms-and-validation) führt Schritt für Schritt durch den Bau eines Formulars.
 
 ## Tabellen

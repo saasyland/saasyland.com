@@ -25,6 +25,7 @@ import { newsletterSubscribersQuery } from "~/src/modules/newsletter-subscriber/
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 import { useFormLocale } from "~/src/hooks/use-form-locale"
 import { useNewsletterSending } from "~/src/hooks/use-newsletter-sending"
+import { type UnsavedChanges, useUnsavedChanges } from "~/src/hooks/use-unsaved-changes"
 
 import {
   AlertDialog,
@@ -43,6 +44,7 @@ import { Textarea } from "~/src/presentation/components/shadcn/textarea"
 
 import { FormLanguages } from "~/src/presentation/components/custom/admin/form-languages"
 import { NewsletterIssuePreview } from "~/src/presentation/components/custom/admin/newsletter/newsletter-issue-preview"
+import { UnsavedChangesDialog } from "~/src/presentation/components/custom/admin/unsaved-changes-dialog"
 import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
 
 import { ROUTES } from "~/src/routes"
@@ -103,7 +105,7 @@ const IssueField = ({ field, label, locale, text }: IssueFieldProps): JSX.Elemen
   )
 }
 
-const useIssueSending = () => {
+const useIssueSending = ({ markSaved }: UnsavedChanges<NewsletterIssue["issueTexts"]>) => {
   const router = useRouter()
   const errorMessage = useErrorMessage()
   const [issueId] = useState(() => v7())
@@ -123,6 +125,7 @@ const useIssueSending = () => {
         { ...texts, issueId },
         {
           onSuccess: () => {
+            markSaved(texts)
             sending.mutate(
               { issueId },
               {
@@ -145,7 +148,8 @@ export const NewsletterIssueForm = (): JSX.Element => {
   const [isConfirming, setIsConfirming] = useState(false)
 
   const recipients = useSuspenseQuery(newsletterSubscribersQuery).data.total
-  const { isPending, send } = useIssueSending()
+  const unsaved = useUnsavedChanges(NEW_ISSUE)
+  const { isPending, send } = useIssueSending(unsaved)
 
   const form = useForm({
     defaultValues: NEW_ISSUE,
@@ -211,6 +215,7 @@ export const NewsletterIssueForm = (): JSX.Element => {
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialog>
+      <UnsavedChangesDialog isUnsaved={() => unsaved.isUnsaved(form)} />
     </div>
   )
 }

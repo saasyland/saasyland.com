@@ -118,6 +118,29 @@ onError: (error) => {
 - The key is looked up like any other validation message, so it needs an entry in the field's validation namespace, here `auth.validations.passwordCompromised`.
 - The error clears on the next change to that field, and every other server error stays a toast.
 
+### Unsaved changes
+
+The editors that hold long drafts ask before the admin leaves them with changes that are not saved: the blog post editor, the course and lesson forms, the newsletter issue form and the business profile. Any navigation inside the app, such as a sidebar link, opens a shadcn `AlertDialog` that keeps editing or discards the changes and leaves, and closing or reloading the tab opens the browser's own question. Each editor keeps the values it last saved with `useUnsavedChanges(defaultValues)` from `src/hooks/use-unsaved-changes.ts` and renders `UnsavedChangesDialog`, which passes its check to TanStack Router's `useBlocker` with `withResolver` and `enableBeforeUnload` ([Navigation blocking](https://tanstack.com/router/latest/docs/guide/navigation-blocking)). From `course-form.tsx`:
+
+```tsx
+update.mutate(
+  { ...value, courseId: course.id },
+  {
+    onError,
+    onSuccess: () => {
+      unsaved.markSaved(value)
+    },
+  },
+)
+```
+
+```tsx
+<UnsavedChangesDialog isUnsaved={isUnsaved} />
+```
+
+- A form has unsaved changes when the admin has changed it (`isTouched`) and its values differ from the ones it last saved. TanStack Form's `isDirty` stays true after a save, and `isDefaultValue` compares with the `defaultValues` that `useForm` takes again on every render, which hold the record from before the save until the page has fetched it again.
+- Each editor calls `unsaved.markSaved(value)` when the mutation that saved `value` succeeds and before anything navigates, so creating a course opens its editor and sending an issue opens the list without a question.
+
 The smallest complete example is `src/presentation/components/custom/newsletter-form.tsx`; the [forms guide](/docs/guides/forms-and-validation) walks through building one.
 
 ## Tables

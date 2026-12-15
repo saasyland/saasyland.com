@@ -144,4 +144,17 @@ export const NEWSLETTER_FLOWS = [
     status: FLOW_STATUS.COVERED,
     tests: [IN_APP],
   },
+  {
+    feature: FLOW_FEATURE.NEWSLETTER,
+    id: "admin-newsletter-unsaved-changes",
+    outcome:
+      "The admin who leaves an issue that is not sent yet is asked first, keeps writing it by staying, and leaves only after discarding it, while a sent issue opens the list without a question",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "admin-newsletter.spec.ts",
+        title: "the admin is asked before leaving an issue they have not sent, keeps writing it, and can leave it after discarding it",
+      },
+    ],
+  },
 ] as const satisfies readonly Flow[]

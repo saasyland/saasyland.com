@@ -11,6 +11,7 @@ import { TEST_NEWSLETTER_READERS } from "~/e2e/data/newsletter"
 import { expect, test } from "~/e2e/fixtures/auth"
 import { chooseRowAction } from "~/e2e/fixtures/data-grid"
 import { SERVER_FUNCTION_PATH, builtServerFunction } from "~/e2e/fixtures/server-functions"
+import { discardChanges, keepEditing, openConsoleDashboard } from "~/e2e/fixtures/unsaved-changes"
 import type { AuthPage } from "~/e2e/pages"
 import { APP_NAVIGATION_WAIT_UNTIL, type BasePage } from "~/e2e/pages/base-page"
 import gridMessages from "~/messages/en-US/components.custom.data-grid.json" with { type: "json" }
@@ -202,4 +203,23 @@ test("an issue that stopped while sending is resumed from its row menu under Iss
   await appPage.waitForAppReady()
   await expect(row).toContainText(issues.status.sent)
   expect(await issueFor(reader.email)).toHaveLength(1)
+})
+
+test("the admin is asked before leaving an issue they have not sent, keeps writing it, and can leave it after discarding it", async ({
+  appPage,
+  authPage,
+  page,
+}) => {
+  await signInAsAdmin({ appPage, authPage, page })
+  await page.goto(ROUTES.ADMIN.NEWSLETTER.COMPOSE, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  await appPage.waitForAppReady()
+  const subject = page.getByLabel(composeMessages.form.subject)
+  await subject.fill("An issue nobody sent")
+
+  await openConsoleDashboard(page)
+  await keepEditing(page)
+  await expect(subject).toHaveValue("An issue nobody sent")
+
+  await openConsoleDashboard(page)
+  await discardChanges(page)
 })

@@ -119,6 +119,29 @@ onError: (error) => {
 - A chave é procurada como qualquer outra mensagem de validação, então precisa de uma entrada no namespace de validação do campo, aqui `auth.validations.passwordCompromised`.
 - O erro some na próxima alteração desse campo, e todos os outros erros do servidor continuam sendo toasts.
 
+### Alterações não salvas
+
+Os editores que guardam rascunhos longos perguntam antes que o administrador os deixe com alterações não salvas: o editor de posts do blog, os formulários de cursos e aulas, o formulário de edições da newsletter e o perfil da empresa. Qualquer navegação dentro do app, como um link da barra lateral, abre um `AlertDialog` do shadcn para continuar editando ou descartar as alterações e sair, e fechar ou recarregar a aba abre a pergunta do próprio navegador. Cada editor guarda os últimos valores salvos com `useUnsavedChanges(defaultValues)` de `src/hooks/use-unsaved-changes.ts` e renderiza `UnsavedChangesDialog`, que passa sua verificação para o `useBlocker` do TanStack Router com `withResolver` e `enableBeforeUnload` ([Navigation blocking](https://tanstack.com/router/latest/docs/guide/navigation-blocking)). De `course-form.tsx`:
+
+```tsx
+update.mutate(
+  { ...value, courseId: course.id },
+  {
+    onError,
+    onSuccess: () => {
+      unsaved.markSaved(value)
+    },
+  },
+)
+```
+
+```tsx
+<UnsavedChangesDialog isUnsaved={isUnsaved} />
+```
+
+- Um formulário tem alterações não salvas quando o administrador o alterou (`isTouched`) e seus valores diferem dos últimos salvos. O `isDirty` do TanStack Form continua verdadeiro depois de salvar, e o `isDefaultValue` compara com os `defaultValues` que o `useForm` recebe de novo a cada renderização, que contêm o registro de antes de salvar até a página buscá-lo de novo.
+- Cada editor chama `unsaved.markSaved(value)` quando a mutation que salvou `value` dá certo e antes de qualquer navegação, então criar um curso abre o editor dele e enviar uma edição abre a lista sem perguntar.
+
 O menor exemplo completo é `src/presentation/components/custom/newsletter-form.tsx`; o [guia de formulários](/docs/guides/forms-and-validation) mostra passo a passo como construir um.
 
 ## Tabelas

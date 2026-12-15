@@ -982,6 +982,20 @@ export const AUTH_FLOWS = [
     tests: [{ spec: "admin-settings.spec.ts", title: "admin business settings › the admin saves the business profile, and uploads, replaces and removes its logo" }],
   },
   {
+    feature: FLOW_FEATURE.ADMIN_SETTINGS,
+    id: "admin-business-profile-unsaved-changes",
+    outcome:
+      "The admin who leaves unsaved business details through a link or by closing the tab is asked first, keeps them by staying, and leaves without a question once the details match what is saved",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "admin-settings.spec.ts",
+        title:
+          "admin business settings › the admin is asked before leaving unsaved business details or closing the tab, keeps editing them, and leaves without a question once they match what is saved",
+      },
+    ],
+  },
+  {
     feature: FLOW_FEATURE.SECURITY,
     id: "two-factor-social-sign-in",
     outcome:

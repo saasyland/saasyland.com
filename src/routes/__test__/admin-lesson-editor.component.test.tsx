@@ -39,12 +39,14 @@ import type { Video } from "~/src/modules/video/video.types"
 import { Route as AdminCoursesRoute } from "~/src/routes/admin.courses"
 import { Route as LessonEditorRoute } from "~/src/routes/admin.courses.$courseId_.lessons.$lessonId"
 
+import unsavedLabels from "~/messages/en-US/components.custom.unsaved-changes-dialog.json"
 import validations from "~/messages/en-US/course.validations.json"
 import errors from "~/messages/en-US/errors.json"
 import locales from "~/messages/en-US/locales.json"
 import labels from "~/messages/en-US/pages.admin.courses.json"
 import adminLabels from "~/messages/en-US/pages.admin.json"
 import type { RouterContext } from "~/src/router"
+import { ROUTES } from "~/src/routes"
 
 const mutations = vi.hoisted(() => ({
   createAttachment: vi.fn<NonNullable<typeof createLessonAttachmentMutation.mutationFn>>(),
@@ -191,7 +193,7 @@ const renderLessonEditor = async (data: Course["editor"] = editor(LESSON)) => {
     </QueryClientProvider>,
   )
   await act(() => router.load())
-  return { invalidateQueries, user: userEvent.setup({ delay: null }) }
+  return { invalidateQueries, router, user: userEvent.setup({ delay: null }) }
 }
 
 const chooseLanguage = async (user: ReturnType<typeof userEvent.setup>, locale: string): Promise<void> => {
@@ -378,6 +380,19 @@ describe("lesson editor", () => {
 
     expect(screen.getByLabelText(labels.lessonEditor.description)).toHaveValue("")
     expect(screen.queryByRole("region", { name: labels.lessonEditor.descriptionPreview })).toBeNull()
+  })
+
+  it("asks before the admin leaves a lesson with unsaved changes, and keeps them when the admin keeps editing", async () => {
+    const { router, user } = await renderLessonEditor()
+
+    await fill(user, screen.getByLabelText(labels.lessonEditor.description), " More.")
+    act(() => {
+      void router.navigate({ to: ROUTES.ADMIN.COURSES.INDEX })
+    })
+    await user.click(await screen.findByRole("button", { name: unsavedLabels.keepEditing }))
+
+    expect(router.history.location.pathname).toBe(PATH)
+    expect(mutations.updateLesson).not.toHaveBeenCalled()
   })
 
   it("removes a key moment and explains a failed save", async () => {

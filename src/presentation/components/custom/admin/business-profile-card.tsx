@@ -29,6 +29,7 @@ import { uploadBusinessLogoMutation } from "~/src/modules/business-profile/use-c
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 import { useFileSize } from "~/src/hooks/use-file-size"
+import { useUnsavedChanges } from "~/src/hooks/use-unsaved-changes"
 
 import { SETTINGS_CONTROL_CLASS, SETTINGS_ROW_CLASS } from "~/src/data/auth"
 import { TEXT_SEPARATOR } from "~/src/data/typography"
@@ -50,6 +51,7 @@ import { Field, FieldContent, FieldDescription, FieldLabel, FieldTitle } from "~
 import { Input } from "~/src/presentation/components/shadcn/input"
 import { Textarea } from "~/src/presentation/components/shadcn/textarea"
 
+import { UnsavedChangesDialog } from "~/src/presentation/components/custom/admin/unsaved-changes-dialog"
 import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
 
 const VALIDATION_NAMESPACE = "business-profile.validations"
@@ -118,6 +120,8 @@ export const BusinessProfileCard = (): JSX.Element => {
   const errorMessage = useErrorMessage()
 
   const { address, name, supportEmail } = useSuspenseQuery(businessProfileQuery).data
+  const defaultValues: BusinessProfile["updateBusinessProfile"] = { address, name, supportEmail }
+  const unsaved = useUnsavedChanges(defaultValues)
 
   const update = useMutation({
     ...updateBusinessProfileMutation,
@@ -131,10 +135,14 @@ export const BusinessProfileCard = (): JSX.Element => {
   })
 
   const form = useForm({
-    defaultValues: { address, name, supportEmail } satisfies BusinessProfile["updateBusinessProfile"],
+    defaultValues,
     listeners: { onBlur: validateOnBlur },
     onSubmit: ({ value }) => {
-      update.mutate(value)
+      update.mutate(value, {
+        onSuccess: () => {
+          unsaved.markSaved(value)
+        },
+      })
     },
     validators: { onChange: businessProfileZodSchemas.updateBusinessProfile },
   })
@@ -183,6 +191,7 @@ export const BusinessProfileCard = (): JSX.Element => {
           {t("save")}
         </Button>
       </div>
+      <UnsavedChangesDialog isUnsaved={() => unsaved.isUnsaved(form)} />
     </form>
   )
 }

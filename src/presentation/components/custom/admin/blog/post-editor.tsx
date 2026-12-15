@@ -18,6 +18,7 @@ import { localeField } from "~/src/modules/_core/utils/zod-fields"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 import { useFormLocale } from "~/src/hooks/use-form-locale"
+import { useUnsavedChanges } from "~/src/hooks/use-unsaved-changes"
 
 import { ADMIN_PAGE_CLASS } from "~/src/data/admin"
 import { BLOG_AUTHOR, BLOG_TAGS, type BlogTag } from "~/src/data/blog"
@@ -42,6 +43,7 @@ import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 import { PostCheckboxField, PostTagsField, PostTextField } from "~/src/presentation/components/custom/admin/blog/post-fields"
 import { PostPublishStatus } from "~/src/presentation/components/custom/admin/blog/post-publish-status"
 import { FormLanguages, TranslationsSheet } from "~/src/presentation/components/custom/admin/form-languages"
+import { UnsavedChangesDialog } from "~/src/presentation/components/custom/admin/unsaved-changes-dialog"
 import { PageHeader } from "~/src/presentation/components/custom/page-header"
 
 import { ROUTES } from "~/src/routes"
@@ -178,6 +180,8 @@ const usePostEditorForm = ({ data, slug, today }: PostEditorProps) => {
   const errorMessage = useErrorMessage()
   const baselines = useRef<Partial<Record<SupportedLocale, string>>>({})
   const edited = useRef(new Set<SupportedLocale>())
+  const defaultValues = toValues(data.files, today)
+  const unsaved = useUnsavedChanges(defaultValues)
 
   const languageList = (locales: readonly SupportedLocale[]): string => format.list(locales.map((locale) => tLocales(locale)))
 
@@ -226,15 +230,25 @@ const usePostEditorForm = ({ data, slug, today }: PostEditorProps) => {
   })
 
   const form = useForm({
-    defaultValues: toValues(data.files, today),
+    defaultValues,
     listeners: { onBlur: validateOnBlur },
     onSubmit: async ({ value }) => {
       const files = await changedSources({ baselines: baselines.current, edited: edited.current, files: data.files, today, values: value })
       if (Object.keys(files).length === 0) {
+        unsaved.markSaved(value)
         toast.info(t("unchanged"))
         return
       }
-      save.mutate({ files, head: data.head, slug })
+      save.mutate(
+        { files, head: data.head, slug },
+        {
+          onSuccess: ({ outcome }) => {
+            if (outcome === POST_SAVE.SAVED) {
+              unsaved.markSaved(value)
+            }
+          },
+        },
+      )
     },
     validators: { onChange: postFormSchema },
   })
@@ -243,7 +257,7 @@ const usePostEditorForm = ({ data, slug, today }: PostEditorProps) => {
     texts: { description, excerpt, metaDescription, metaTitle, title },
   }))
 
-  return { baselines, edited, form, isSaving: save.isPending, languages, publish }
+  return { baselines, edited, form, isSaving: save.isPending, isUnsaved: () => unsaved.isUnsaved(form), languages, publish }
 }
 
 const BodyPending = (): JSX.Element => <Skeleton className="h-96 w-full rounded-md" />
@@ -466,6 +480,7 @@ export const PostEditor = ({ data, slug, today }: PostEditorProps): JSX.Element 
           <PostDetails editor={editor} />
         </div>
       </div>
+      <UnsavedChangesDialog isUnsaved={editor.isUnsaved} />
     </form>
   )
 }

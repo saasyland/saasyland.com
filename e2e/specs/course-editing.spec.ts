@@ -32,6 +32,7 @@ import { chooseRowAction } from "~/e2e/fixtures/data-grid"
 import type { BasePage } from "~/e2e/pages"
 import { ownAddress } from "~/e2e/fixtures/address"
 import { builtServerFunction } from "~/e2e/fixtures/server-functions"
+import { discardChanges, expectLeftWithoutQuestion, keepEditing, openConsoleDashboard } from "~/e2e/fixtures/unsaved-changes"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
 const [, customer] = TEST_ACCOUNTS
@@ -108,6 +109,54 @@ const uploadDialog = async (page: Page): Promise<Locator> => {
 }
 
 test.describe("course editing", () => {
+  test("an administrator who leaves unsaved course details is asked first, and discarding them keeps the saved course", async ({
+    appPage,
+    authPage,
+    page,
+  }) => {
+    await signInAsAdmin(page, authPage)
+    const course = { slug: newSlug(), title: "Course left unsaved" }
+    try {
+      const courseId = await createCourse(page, appPage, course)
+      const title = page.getByLabel("Title", { exact: true })
+      await title.fill("A title nobody saved")
+
+      await openConsoleDashboard(page)
+      await discardChanges(page)
+
+      await openEditor(page, appPage, courseId)
+      await expect(title).toHaveValue(course.title)
+    } finally {
+      await deleteLeftoverCourse(page, appPage, course)
+    }
+  })
+
+  test("an administrator who leaves an unsaved lesson is asked first, keeps editing, and leaves without a question once the lesson is saved", async ({
+    appPage,
+    authPage,
+    page,
+  }) => {
+    await signInAsAdmin(page, authPage)
+    const course = { slug: newSlug(), title: "Lesson left unsaved" }
+    try {
+      await buildCourse(page, appPage, course)
+      await editLesson(page, appPage, LESSON.title)
+      const description = page.getByLabel("Description", { exact: true })
+      await description.fill("A description written before leaving.")
+
+      await openConsoleDashboard(page)
+      await keepEditing(page)
+      await expect(description).toHaveValue("A description written before leaving.")
+
+      await page.getByRole("button", { name: "Save lesson" }).click()
+      await expect(page.getByText("Lesson saved")).toBeVisible()
+      await openConsoleDashboard(page)
+      await expectLeftWithoutQuestion(page)
+    } finally {
+      await deleteLeftoverCourse(page, appPage, course)
+    }
+  })
+
   test("an administrator writes a lesson's description and key moments, and the lesson page shows them", async ({
     appPage,
     authPage,

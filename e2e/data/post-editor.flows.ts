@@ -40,4 +40,17 @@ export const POST_EDITOR_FLOWS = [
       },
     ],
   },
+  {
+    feature: FLOW_FEATURE.ADMIN_BLOG,
+    id: "admin-blog-unsaved-changes",
+    outcome:
+      "An admin who leaves a post with unsaved changes is asked first, keeps the changes by staying, and leaves only after discarding them",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "admin-blog-editor.spec.ts",
+        title: "the admin is asked before leaving a post with unsaved changes, keeps editing it, and can leave it after discarding them",
+      },
+    ],
+  },
 ] as const satisfies readonly Flow[]

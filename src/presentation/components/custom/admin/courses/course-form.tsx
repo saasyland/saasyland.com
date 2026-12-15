@@ -29,6 +29,7 @@ import { updateCourseMutation } from "~/src/modules/course/use-cases/update-cour
 
 import { useFormLocale } from "~/src/hooks/use-form-locale"
 import { useSlugConflict } from "~/src/hooks/use-slug-conflict"
+import { useUnsavedChanges } from "~/src/hooks/use-unsaved-changes"
 
 import { COURSE_ICON_COMPONENTS } from "~/src/data/course-icons"
 
@@ -45,6 +46,7 @@ import {
   RemoveItemButton,
 } from "~/src/presentation/components/custom/admin/courses/course-fields"
 import { FormLanguages, TranslationsSheet } from "~/src/presentation/components/custom/admin/form-languages"
+import { UnsavedChangesDialog } from "~/src/presentation/components/custom/admin/unsaved-changes-dialog"
 
 const LIST_NUMBER_BASE = 1
 
@@ -87,10 +89,13 @@ const useCourseForm = (course: Course["select"] | undefined) => {
   const router = useRouter()
   const queryClient = useQueryClient()
   const refuseTakenSlug = useSlugConflict({ controlId: "course-slug", message: "courseSlugTaken" })
+  const defaultValues = course ? toValues(course) : NEW_COURSE
+  const unsaved = useUnsavedChanges(defaultValues)
 
   const create = useMutation({
     ...createCourseMutation,
-    onSuccess: async ({ id }) => {
+    onSuccess: async ({ id }, values) => {
+      unsaved.markSaved(values)
       await queryClient.invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL })
       toast.success(t("created"))
       await router.navigate({ params: { courseId: id }, to: "/admin/courses/$courseId" })
@@ -105,7 +110,7 @@ const useCourseForm = (course: Course["select"] | undefined) => {
   })
 
   const form = useForm({
-    defaultValues: course === undefined ? NEW_COURSE : toValues(course),
+    defaultValues,
     listeners: { onBlur: validateOnBlur },
     onSubmit: ({ formApi, value }) => {
       const onError = refuseTakenSlug(formApi)
@@ -113,7 +118,15 @@ const useCourseForm = (course: Course["select"] | undefined) => {
         create.mutate(value, { onError })
         return
       }
-      update.mutate({ ...value, courseId: course.id }, { onError })
+      update.mutate(
+        { ...value, courseId: course.id },
+        {
+          onError,
+          onSuccess: () => {
+            unsaved.markSaved(value)
+          },
+        },
+      )
     },
     validators: { onChange: courseZodSchemas.createCourse },
   })
@@ -123,7 +136,7 @@ const useCourseForm = (course: Course["select"] | undefined) => {
     texts: { summary, title },
   }))
 
-  return { form, isPending: create.isPending || update.isPending, languages }
+  return { form, isPending: create.isPending || update.isPending, isUnsaved: () => unsaved.isUnsaved(form), languages }
 }
 
 type CourseFormApi = ReturnType<typeof useCourseForm>["form"]
@@ -228,7 +241,7 @@ const CourseTexts = ({ form, languages }: CourseFieldsProps): JSX.Element => {
 export const CourseForm = ({ course }: { readonly course?: Course["select"] }): JSX.Element => {
   const t = useTranslations("pages.admin.courses.form")
 
-  const { form, isPending, languages } = useCourseForm(course)
+  const { form, isPending, isUnsaved, languages } = useCourseForm(course)
 
   return (
     <form
@@ -294,6 +307,7 @@ export const CourseForm = ({ course }: { readonly course?: Course["select"] }): 
           </Button>
         </CardFooter>
       </Card>
+      <UnsavedChangesDialog isUnsaved={isUnsaved} />
     </form>
   )
 }

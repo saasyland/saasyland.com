@@ -1,5 +1,5 @@
 import type * as RouterModule from "@tanstack/react-router"
-import { screen, waitFor, within } from "@testing-library/react"
+import { act, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
@@ -45,6 +45,7 @@ import {
 } from "~/src/presentation/components/custom/admin/newsletter-pending"
 
 import gridMessages from "~/messages/en-US/components.custom.data-grid.json"
+import unsavedLabels from "~/messages/en-US/components.custom.unsaved-changes-dialog.json"
 import errors from "~/messages/en-US/errors.json"
 import locales from "~/messages/en-US/locales.json"
 import navigationMessages from "~/messages/en-US/navigation.newsletter.json"
@@ -341,6 +342,20 @@ describe("writing an issue", () => {
 
     expect(screen.getByText(composeMessages.form.recipients.replace(/^.*=0 \{(?<none>[^}]+)\}.*$/u, "$<none>"))).toBeVisible()
     expect(screen.getByRole("button", { name: composeMessages.form.send })).toBeDisabled()
+  })
+
+  it("asks before the admin leaves an issue they have not sent, and keeps it when they keep writing", async () => {
+    const { navigate, router, user } = renderCompose(2)
+    navigate.mockRestore()
+
+    await fill(user, screen.getByLabelText(composeMessages.form.subject), "Build log")
+    act(() => {
+      void router.navigate({ to: ROUTES.ADMIN.NEWSLETTER.ISSUES })
+    })
+    await user.click(await screen.findByRole("button", { name: unsavedLabels.keepEditing }))
+
+    expect(router.history.location.pathname).toBe(ROUTES.ADMIN.NEWSLETTER.COMPOSE)
+    expect(screen.getByLabelText(composeMessages.form.subject)).toHaveValue("Build log")
   })
 
   it("asks for the English subject and body before it sends", async () => {

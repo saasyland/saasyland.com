@@ -119,6 +119,29 @@ onError: (error) => {
 - La clé est recherchée comme tout autre message de validation : elle a donc besoin d’une entrée dans l’espace de noms de validation du champ, ici `auth.validations.passwordCompromised`.
 - L’erreur disparaît à la prochaine modification de ce champ, et toute autre erreur serveur reste un toast.
 
+### Modifications non enregistrées
+
+Les éditeurs qui contiennent de longs brouillons demandent confirmation avant que l’administrateur les quitte avec des modifications non enregistrées : l’éditeur d’articles du blog, les formulaires de cours et de leçons, le formulaire des numéros de la newsletter et le profil de l’entreprise. Toute navigation dans l’application, comme un lien de la barre latérale, ouvre un `AlertDialog` de shadcn qui permet de continuer à modifier ou d’abandonner les modifications et de quitter la page, et fermer ou recharger l’onglet ouvre la question du navigateur lui-même. Chaque éditeur garde les dernières valeurs enregistrées avec `useUnsavedChanges(defaultValues)` de `src/hooks/use-unsaved-changes.ts` et affiche `UnsavedChangesDialog`, qui transmet sa vérification à `useBlocker` de TanStack Router avec `withResolver` et `enableBeforeUnload` ([Navigation blocking](https://tanstack.com/router/latest/docs/guide/navigation-blocking)). Extrait de `course-form.tsx` :
+
+```tsx
+update.mutate(
+  { ...value, courseId: course.id },
+  {
+    onError,
+    onSuccess: () => {
+      unsaved.markSaved(value)
+    },
+  },
+)
+```
+
+```tsx
+<UnsavedChangesDialog isUnsaved={isUnsaved} />
+```
+
+- Un formulaire a des modifications non enregistrées quand l’administrateur l’a modifié (`isTouched`) et que ses valeurs diffèrent des dernières valeurs enregistrées. `isDirty` de TanStack Form reste vrai après un enregistrement, et `isDefaultValue` compare avec les `defaultValues` que `useForm` reprend à chaque rendu, qui contiennent l’enregistrement d’avant la sauvegarde tant que la page ne l’a pas rechargé.
+- Chaque éditeur appelle `unsaved.markSaved(value)` quand la mutation qui a enregistré `value` réussit et avant toute navigation, si bien que créer un cours ouvre son éditeur et envoyer un numéro ouvre la liste sans question.
+
 Le plus petit exemple complet est `src/presentation/components/custom/newsletter-form.tsx` ; le [guide des formulaires](/docs/guides/forms-and-validation) explique pas à pas comment en construire un.
 
 ## Tableaux

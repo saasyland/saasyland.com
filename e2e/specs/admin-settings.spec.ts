@@ -11,6 +11,7 @@ import { expect, expireCookieCache, test } from "~/e2e/fixtures/auth"
 import { expectPasswordChangedEmail, expectVerificationEmail } from "~/e2e/fixtures/emails"
 import { totpCode } from "~/e2e/fixtures/totp"
 import { turnOnTestTwoFactor } from "~/e2e/fixtures/two-factor"
+import { expectLeftWithoutQuestion, keepEditing, openConsoleDashboard } from "~/e2e/fixtures/unsaved-changes"
 import { AuthPage } from "~/e2e/pages"
 import { APP_NAVIGATION_WAIT_UNTIL, recordRenderedLocations, RENDERED_LOCATION_KEY } from "~/e2e/pages/base-page"
 import twoFactorSetupMessages from "~/messages/en-US/pages.auth.two-factor-setup.json" with { type: "json" }
@@ -257,6 +258,36 @@ test.describe("admin security settings", () => {
 })
 
 test.describe("admin business settings", () => {
+  test("the admin is asked before leaving unsaved business details or closing the tab, keeps editing them, and leaves without a question once they match what is saved", async ({
+    appPage,
+    authPage,
+    page,
+  }) => {
+    await authPage.signIn(admin.email)
+    await expect(page).toHaveURL(ADMIN_HOME)
+    await page.goto(`${ROUTES.ADMIN.SETTINGS}?tab=${SETTINGS_TAB.BUSINESS}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await appPage.waitForAppReady()
+    const name = page.getByRole("textbox", { name: business.name })
+    const saved = await name.inputValue()
+    const edited = `${saved} ${crypto.randomUUID().slice(0, 8)}`
+
+    await name.fill(edited)
+    await openConsoleDashboard(page)
+    await keepEditing(page)
+    await expect(name).toHaveValue(edited)
+
+    const closing = page.waitForEvent("dialog")
+    await page.close({ runBeforeUnload: true })
+    const question = await closing
+    expect(question.type()).toBe("beforeunload")
+    await question.dismiss()
+    await expect(name).toHaveValue(edited)
+
+    await name.fill(saved)
+    await openConsoleDashboard(page)
+    await expectLeftWithoutQuestion(page)
+  })
+
   test("the admin saves the business profile, and uploads, replaces and removes its logo", async ({ appPage, authPage, page }) => {
     const suffix = crypto.randomUUID().slice(0, 8)
     const profile = {

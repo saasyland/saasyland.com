@@ -8,7 +8,7 @@ import { setTimeout as sleep } from "node:timers/promises"
 import { parseEnv } from "node:util"
 import * as zod from "zod"
 
-import { POLAR_SERVER } from "~/src/integrations/polar/polar.constants"
+import { POLAR_SERVER } from "~/src/integrations/polar/polar.hosts"
 
 import { polarOrderAmounts } from "~/src/modules/order/order.polar"
 import { order } from "~/src/modules/order/order.schema"

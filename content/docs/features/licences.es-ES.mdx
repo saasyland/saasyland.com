@@ -42,7 +42,7 @@ Una licencia reembolsada (`refunded`) o revocada (`revoked`) no impide una nueva
 
 El botón muestra `pending` (`components.custom.checkout-button`) desde que se pulsa hasta que la capa está abierta. Cuando la capa no puede abrirse, el botón lleva el navegador a la página de pago de Polar del mismo pago, cuya `return_url` y cuya URL de éxito devuelven al comprador como antes: cuando el script no se carga, cuando el marco de Polar no aparece o cuando el marco se carga pero Polar no indica que el pago está listo en <RepositoryFact name="checkoutOverlayGraceSeconds" unit="second" /> (`CHECKOUT_OVERLAY_GRACE_MS`), como ocurre cuando Polar se niega a mostrarse en un marco de un host que su organización no incluye en la lista ([Configuración de Polar](/docs/getting-started/polar-setup#embedding)).
 
-La Content Security Policy de la página solo admite en un marco el pago de Polar: `documentPolicy` añade `frame-src` con el origen que `polarCheckoutOrigin` (`src/integrations/polar/polar.constants.ts`) da para `POLAR_SERVER`, `https://polar.sh` en producción y `https://sandbox.polar.sh` con el sandbox ([Seguridad](/docs/features/security)).
+La Content Security Policy de la página solo admite en un marco el pago de Polar: `documentPolicy` añade `frame-src` con el origen que `polarCheckoutOrigin` (`src/integrations/polar/polar.hosts.ts`) da para `POLAR_SERVER`, `https://polar.sh` en producción y `https://sandbox.polar.sh` con el sandbox ([Seguridad](/docs/features/security)).
 
 ### Mejorar a un paquete superior [#upgrades]
 

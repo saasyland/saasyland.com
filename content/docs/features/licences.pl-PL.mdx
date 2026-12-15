@@ -42,7 +42,7 @@ Ani licencja zwrócona (`refunded`), ani cofnięta (`revoked`) nie blokuje noweg
 
 Od naciśnięcia do otwarcia nakładki przycisk pokazuje `pending` (`components.custom.checkout-button`). Gdy nakładka nie może się otworzyć, przycisk przenosi przeglądarkę na stronę płatności Polara dla tej samej płatności, a jej `return_url` i adres sukcesu sprowadzają kupującego z powrotem tak samo jak wcześniej. Dzieje się tak, gdy skrypt się nie załaduje, gdy ramka Polara się nie pojawi albo gdy ramka się załaduje, ale Polar nie zgłosi gotowości płatności w ciągu <RepositoryFact name="checkoutOverlayGraceSeconds" unit="second" /> (`CHECKOUT_OVERLAY_GRACE_MS`), na przykład gdy Polar odmawia wyświetlenia w ramce na hoście, którego jego organizacja nie wymienia ([Konfiguracja Polara](/docs/getting-started/polar-setup#embedding)).
 
-Content Security Policy strony pozwala osadzać w ramkach tylko płatność Polara: `documentPolicy` dodaje `frame-src` z originem, który `polarCheckoutOrigin` (`src/integrations/polar/polar.constants.ts`) podaje dla `POLAR_SERVER`, czyli `https://polar.sh` na produkcji i `https://sandbox.polar.sh` w sandboksie ([Bezpieczeństwo](/docs/features/security)).
+Content Security Policy strony pozwala osadzać w ramkach tylko płatność Polara: `documentPolicy` dodaje `frame-src` z originem, który `polarCheckoutOrigin` (`src/integrations/polar/polar.hosts.ts`) podaje dla `POLAR_SERVER`, czyli `https://polar.sh` na produkcji i `https://sandbox.polar.sh` w sandboksie ([Bezpieczeństwo](/docs/features/security)).
 
 ### Przejście na wyższy pakiet [#upgrades]
 

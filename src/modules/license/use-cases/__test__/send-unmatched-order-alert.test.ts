@@ -7,7 +7,8 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 import { getSentEmails } from "~/src/platform/testing/mocks/resend"
 
-import { POLAR_DASHBOARD_HOSTS, POLAR_ORGANIZATION_SLUG } from "~/src/integrations/polar/polar.constants"
+import { POLAR_ORGANIZATION_SLUG } from "~/src/integrations/polar/polar.constants"
+import { POLAR_DASHBOARD_HOSTS } from "~/src/integrations/polar/polar.hosts"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"

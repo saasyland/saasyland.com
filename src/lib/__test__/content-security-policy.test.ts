@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { POLAR_SERVER, polarCheckoutOrigin } from "~/src/integrations/polar/polar.constants"
+import { POLAR_SERVER, polarCheckoutOrigin } from "~/src/integrations/polar/polar.hosts"
 
 import { SECURITY_HEADERS } from "~/src/modules/_core/constants/api"
 

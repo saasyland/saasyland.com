@@ -42,7 +42,7 @@ Une licence remboursée (`refunded`) ou révoquée (`revoked`) n’empêche pas 
 
 Le bouton affiche `pending` (`components.custom.checkout-button`) depuis l’appui jusqu’à l’ouverture de la fenêtre superposée. Quand celle-ci ne peut pas s’ouvrir, le bouton envoie le navigateur vers la page de paiement de Polar pour le même paiement, dont la `return_url` et l’URL de réussite ramènent l’acheteur comme avant : quand le script ne se charge pas, quand le cadre de Polar n’apparaît pas, ou quand le cadre se charge mais que Polar n’indique pas dans les <RepositoryFact name="checkoutOverlayGraceSeconds" unit="second" /> (`CHECKOUT_OVERLAY_GRACE_MS`) que le paiement est prêt, comme lorsque Polar refuse d’être affiché dans un cadre par un hôte que son organisation ne liste pas ([Configurer Polar](/docs/getting-started/polar-setup#embedding)).
 
-La Content Security Policy de la page n’autorise dans un cadre que le paiement de Polar : `documentPolicy` ajoute `frame-src` avec l’origine que `polarCheckoutOrigin` (`src/integrations/polar/polar.constants.ts`) donne pour `POLAR_SERVER`, `https://polar.sh` en production et `https://sandbox.polar.sh` avec la sandbox ([Sécurité](/docs/features/security)).
+La Content Security Policy de la page n’autorise dans un cadre que le paiement de Polar : `documentPolicy` ajoute `frame-src` avec l’origine que `polarCheckoutOrigin` (`src/integrations/polar/polar.hosts.ts`) donne pour `POLAR_SERVER`, `https://polar.sh` en production et `https://sandbox.polar.sh` avec la sandbox ([Sécurité](/docs/features/security)).
 
 ### Mises à niveau [#upgrades]
 

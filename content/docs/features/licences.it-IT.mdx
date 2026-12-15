@@ -42,7 +42,7 @@ Una licenza rimborsata (`refunded`) o revocata (`revoked`) non impedisce un nuov
 
 Il pulsante mostra `pending` (`components.custom.checkout-button`) da quando viene premuto finché l’overlay non è aperto. Quando l’overlay non può aprirsi, il pulsante manda il browser alla pagina di checkout di Polar per lo stesso checkout, il cui `return_url` e il cui URL di successo riportano indietro l’acquirente come prima: quando lo script non si carica, quando il frame di Polar non compare, o quando il frame si carica ma Polar non comunica che il checkout è pronto entro <RepositoryFact name="checkoutOverlayGraceSeconds" unit="second" /> (`CHECKOUT_OVERLAY_GRACE_MS`), come quando Polar rifiuta di farsi incorporare in un frame da un host che la sua organizzazione non elenca ([Configurazione di Polar](/docs/getting-started/polar-setup#embedding)).
 
-La Content Security Policy della pagina ammette in un frame solo il checkout di Polar: `documentPolicy` aggiunge `frame-src` con l’origine che `polarCheckoutOrigin` (`src/integrations/polar/polar.constants.ts`) fornisce per `POLAR_SERVER`, `https://polar.sh` in produzione e `https://sandbox.polar.sh` con la sandbox ([Sicurezza](/docs/features/security)).
+La Content Security Policy della pagina ammette in un frame solo il checkout di Polar: `documentPolicy` aggiunge `frame-src` con l’origine che `polarCheckoutOrigin` (`src/integrations/polar/polar.hosts.ts`) fornisce per `POLAR_SERVER`, `https://polar.sh` in produzione e `https://sandbox.polar.sh` con la sandbox ([Sicurezza](/docs/features/security)).
 
 ### Upgrade [#upgrades]
 

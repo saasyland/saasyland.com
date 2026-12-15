@@ -1,7 +1,8 @@
 import type { models } from "@polar-sh/sdk/2026-10"
 import * as zod from "zod"
 
-import { POLAR_ORDER_STATUS, POLAR_SUBSCRIPTION_STATUS, POLAR_WEBHOOK_EVENT } from "~/src/integrations/polar/polar.constants"
+import { POLAR_ORDER_STATUS, POLAR_SUBSCRIPTION_STATUS } from "~/src/integrations/polar/polar.constants"
+import { POLAR_WEBHOOK_EVENT } from "~/src/integrations/polar/polar.events"
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { TEST_BILLING_DETAILS, TEST_BILLING_PRODUCTS, TEST_INVOICE, TEST_INVOICES } from "~/e2e/data/billing"
 import { TEST_WORKER_KIND, type TestWorkerEntry } from "~/e2e/data/worker"

@@ -1,6 +1,6 @@
 import type { models, webhooks } from "@polar-sh/sdk/2026-10"
 
-import { POLAR_WEBHOOK_EVENT } from "~/src/integrations/polar/polar.constants"
+import { POLAR_WEBHOOK_EVENT } from "~/src/integrations/polar/polar.events"
 
 import { LICENSE_WEBHOOK_EVENTS } from "~/src/modules/license/license.constants"
 import { ORDER_WEBHOOK_EVENTS } from "~/src/modules/order/order.constants"

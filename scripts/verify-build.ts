@@ -33,6 +33,7 @@ const CONTENT_MODULE = /^\/\/ (?:content\/(?:blog|docs)\/.+\.mdx|\\0virtual:chan
 const SEARCH_INDEX = /^search-index-(?<locale>[a-zA-Z-]+)-[\da-f]+\.json$/u
 const BOOT_CLOSURE_MAX_BYTES = 51_200
 const BOOT_CLOSURE_FORBIDDEN_MODULE = /^\/\/ node_modules\/(?<name>@polar-sh\/[^/\n]+|drizzle-orm|resend)\//gmu
+const BOOT_CLOSURE_FORBIDDEN_SOURCE = "// src/integrations/polar/polar.constants.ts"
 const CLIENT_ENTRY_SCRIPT = new RegExp(
   `<script\\b(?=[^>]*\\btype="module")(?=[^>]*\\bsrc="/(?<entry>${BUILD_FILES_DIRECTORY}/[^"]+)")[^>]*>`,
   "u",
@@ -319,6 +320,10 @@ const bootPackages = new Set(
     [...readFileSync(file, "utf8").matchAll(BOOT_CLOSURE_FORBIDDEN_MODULE)].map(({ groups }) => groups?.["name"]),
   ),
 )
+
+if (bootClosure.some((file) => readFileSync(file, "utf8").split("\n").includes(BOOT_CLOSURE_FORBIDDEN_SOURCE))) {
+  bootPackages.add(BOOT_CLOSURE_FORBIDDEN_SOURCE.slice("// ".length))
+}
 
 if (bootPackages.size > 0) {
   throw new Error(`The Worker loads ${[...bootPackages].join(", ")} on every cold start; import it where a request needs it`)

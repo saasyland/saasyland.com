@@ -4,7 +4,8 @@ import { expect, vi } from "vite-plus/test"
 import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 import { polarDiscount } from "~/src/platform/testing/lib/polar"
 
-import { POLAR_BENEFIT_TYPE, POLAR_DISCOUNT_METADATA, POLAR_PRICE_TYPE, POLAR_SERVER } from "~/src/integrations/polar/polar.constants"
+import { POLAR_BENEFIT_TYPE, POLAR_DISCOUNT_METADATA, POLAR_PRICE_TYPE } from "~/src/integrations/polar/polar.constants"
+import { POLAR_SERVER } from "~/src/integrations/polar/polar.hosts"
 import { POLAR_EVENTS } from "~/src/integrations/polar/polar.webhooks"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"

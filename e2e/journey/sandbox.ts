@@ -8,7 +8,8 @@ import { createOrdersService } from "@polar-sh/sdk/2026-10/services/orders"
 import { createRefundsService } from "@polar-sh/sdk/2026-10/services/refunds"
 import * as zod from "zod"
 
-import { POLAR_ORDER_STATUS, POLAR_SERVER } from "~/src/integrations/polar/polar.constants"
+import { POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
+import { POLAR_SERVER } from "~/src/integrations/polar/polar.hosts"
 import { MILLISECONDS_PER_SECOND } from "~/src/lib/duration"
 import { JOURNEY_SETTINGS } from "~/e2e/journey/settings"
 

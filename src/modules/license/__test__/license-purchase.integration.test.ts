@@ -35,9 +35,9 @@ import {
   POLAR_LICENSE_KEY_STATUS,
   POLAR_MINIMUM_PRICE_AMOUNT,
   POLAR_ORDER_STATUS,
-  POLAR_WEBHOOK_EVENT,
-  polarCheckoutOrigin,
 } from "~/src/integrations/polar/polar.constants"
+import { POLAR_WEBHOOK_EVENT } from "~/src/integrations/polar/polar.events"
+import { polarCheckoutOrigin } from "~/src/integrations/polar/polar.hosts"
 import { matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { HTTP_STATUS, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"

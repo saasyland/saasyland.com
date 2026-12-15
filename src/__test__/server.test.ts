@@ -6,7 +6,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test"
 import { createEdgeCache } from "~/src/platform/testing/mocks/cache"
 import { flushWaitUntil, takeAnalyticsDataPoints } from "~/src/platform/testing/mocks/cloudflare"
 
-import { POLAR_SERVER, polarCheckoutOrigin } from "~/src/integrations/polar/polar.constants"
+import { POLAR_SERVER, polarCheckoutOrigin } from "~/src/integrations/polar/polar.hosts"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import {

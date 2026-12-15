@@ -13,7 +13,6 @@ import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import {
   POLAR_BENEFIT_TYPE,
-  POLAR_DASHBOARD_HOSTS,
   POLAR_ORGANIZATION_SLUG,
   POLAR_PAGE_SIZE,
   POLAR_PRICE_TYPE,
@@ -22,6 +21,7 @@ import {
   POLAR_RECURRING_INTERVAL,
   POLAR_SCOPE,
 } from "~/src/integrations/polar/polar.constants"
+import { POLAR_DASHBOARD_HOSTS } from "~/src/integrations/polar/polar.hosts"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { POLAR_READ } from "~/src/modules/order/order.constants"

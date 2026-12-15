@@ -23,9 +23,11 @@ The **Security** section of `/app/settings` and `/admin/settings` renders `TwoFa
 
 With 2FA on, **New backup codes** asks for the password, calls `generateBackupCodes`, which replaces every code, and shows the new ones the same way; **Turn off** asks for the password and calls `disableTwoFactor`. The card reads `twoFactorEnabled` from the current session and keeps its buttons disabled while a two-factor request is running, and a step closed before its request ends shows nothing when it does. Better Auth requires a password for these calls, so an account that signs in only with GitHub or Google is told to set one first.
 
-## Sign-in challenge
+## Sign-in challenge [#sign-in-challenge]
 
 For an account with 2FA, Better Auth answers the sign-in with `twoFactorRedirect`, and `SignInForm` opens `/auth/two-factor`, keeping `redirect`. `TwoFactorForm` accepts a <RepositoryFact name="twoFactorCodeLength" />-digit code (`InputOTP`) or, after switching, a backup code, and sends `trustDevice: true`. On success `finishSignIn` from `useAuthRedirect` continues to `/auth/callback`. Each backup code signs in once.
+
+A sign-in with GitHub or Google asks for the second factor too. Better Auth's plugin answers only its own email sign-in this way, so the `social-two-factor` plugin (`challengeSocialSignIn` in `auth.hooks.ts`) runs after the OAuth callback: when the callback opened a session for an account with 2FA, it deletes that session and its cookies, creates the same challenge as the email sign-in, the signed `two_factor` cookie and its records in the `verification` table (`TWO_FACTOR_CHALLENGE` in `auth.constants.ts`, whose lifetime `twoFactor` also uses), and sends the browser to `/auth/two-factor` in the callback's locale, keeping `redirect`. A trusted device skips the code only on the email sign-in, where Better Auth checks it. Google's ID-token sign-in is turned off (`disableIdTokenSignIn`), so every Google sign-in goes through the callback.
 
 Code lengths are in `auth.constraints.ts`: `TWO_FACTOR_CODE_LENGTH` is <RepositoryFact name="twoFactorCodeLength" />, backup codes are <RepositoryFact name="backupCodeMinLength" /> to <RepositoryFact name="backupCodeMaxLength" /> characters.
 
@@ -36,5 +38,7 @@ Staff, the roles that hold `admin: ["access"]` (`STAFF_PERMISSION` in `auth.acce
 - `requireAdmin` sends staff without 2FA from every `/admin` page to `/auth/two-factor-setup`, keeping the page in `redirect`. The step says why the console needs 2FA, lists what setup takes and opens `TwoFactorDialog`; `requireStaffTwoFactorSetup` keeps everyone else off it. Once the backup codes are saved, `finishSignIn` reads the session afresh and continues to `redirect` or `/admin` with a toast that the console is open, without a reload. Turning 2FA off later sends them to the step again.
 - `authorized(...)` refuses every server function that names a permission with `TWO_FACTOR_REQUIRED`, while the ones without a permission, the account's own settings among them, keep working.
 - The `staff-two-factor` plugin refuses Better Auth's own `/admin/*` endpoints with `TWO_FACTOR_REQUIRED`, except `/admin/stop-impersonating`, so an admin can always end an impersonation.
+
+Every session of an account with 2FA passed the second factor, by a code or, for a password sign-in, on a device trusted after one ([Sign-in challenge](#sign-in-challenge)), so `twoFactorEnabled` stands for a session that passed it, whatever the sign-in method.
 
 A member of staff who signs in only with GitHub or Google is told on the step to set a password first, with a link to the **Security** tab of `/app/settings`. In the workspace, staff see **Admin console** in the sidebar, and the console's user menu leads back to the **Customer workspace**.

@@ -21,9 +21,11 @@ import {
   EMAIL_LINK_LIFETIME_SECONDS,
   LAST_LOGIN_METHOD_COOKIE,
   SESSION_COOKIE_CACHE_SECONDS,
+  TWO_FACTOR_CHALLENGE,
 } from "~/src/integrations/better-auth/auth.constants"
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "~/src/integrations/better-auth/auth.constraints"
 import {
+  challengeSocialSignIn,
   endSessionsAfterAdminPasswordReset,
   enforceInputPolicy,
   ignoreCookieCacheOnWrites,
@@ -161,8 +163,14 @@ export const auth = betterAuth({
   plugins: [
     { hooks: { before: [{ handler: ignoreCookieCacheOnWrites, matcher: isWriteRequest }] }, id: "write-session" },
     admin({ ac, adminRoles: [ROLE_CODES.ADMIN], defaultRole: DEFAULT_ROLE_CODE, roles: ROLES }),
-    twoFactor({ issuer: APP_NAME }),
+    twoFactor({ issuer: APP_NAME, twoFactorCookieMaxAge: TWO_FACTOR_CHALLENGE.SECONDS }),
     lastLoginMethod({ cookieName: LAST_LOGIN_METHOD_COOKIE }),
+    {
+      hooks: {
+        after: [{ handler: challengeSocialSignIn, matcher: ({ path }) => path?.startsWith(ROUTES.API.AUTH.CALLBACK) === true }],
+      },
+      id: "social-two-factor",
+    },
     {
       hooks: {
         before: [
@@ -258,7 +266,11 @@ export const auth = betterAuth({
   },
   socialProviders: {
     [AUTH_PROVIDER.GITHUB]: { clientId: env.AUTH_GITHUB_CLIENT_ID, clientSecret: env.AUTH_GITHUB_CLIENT_SECRET },
-    [AUTH_PROVIDER.GOOGLE]: { clientId: env.AUTH_GOOGLE_CLIENT_ID, clientSecret: env.AUTH_GOOGLE_CLIENT_SECRET },
+    [AUTH_PROVIDER.GOOGLE]: {
+      clientId: env.AUTH_GOOGLE_CLIENT_ID,
+      clientSecret: env.AUTH_GOOGLE_CLIENT_SECRET,
+      disableIdTokenSignIn: true,
+    },
   },
   user: {
     additionalFields: {

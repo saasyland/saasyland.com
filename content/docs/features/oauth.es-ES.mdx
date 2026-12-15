@@ -10,13 +10,19 @@ metaTitle: "Inicio de sesión OAuth con GitHub y Google"
 ```ts
 socialProviders: {
   [AUTH_PROVIDER.GITHUB]: { clientId: env.AUTH_GITHUB_CLIENT_ID, clientSecret: env.AUTH_GITHUB_CLIENT_SECRET },
-  [AUTH_PROVIDER.GOOGLE]: { clientId: env.AUTH_GOOGLE_CLIENT_ID, clientSecret: env.AUTH_GOOGLE_CLIENT_SECRET },
+  [AUTH_PROVIDER.GOOGLE]: {
+    clientId: env.AUTH_GOOGLE_CLIENT_ID,
+    clientSecret: env.AUTH_GOOGLE_CLIENT_SECRET,
+    disableIdTokenSignIn: true,
+  },
 },
 ```
 
 ## Flujo
 
 `OAuthButtons` (`src/presentation/components/custom/auth/oauth-buttons.tsx`) muestra un botón por proveedor en el inicio de sesión y en el registro, primero GitHub, con el texto **Continuar con GitHub** y **Continuar con Google** (`auth.oauth.continueWith`) en ambas páginas. El plugin `lastLoginMethod` de Better Auth guarda la última forma en que el navegador inició sesión, `email`, `github` o `google`, en la cookie `saasyland.last_used_login_method` (`LAST_LOGIN_METHOD_COOKIE`), y el botón correspondiente, o el campo de correo en el inicio de sesión, lleva la insignia **Usado por última vez** tras la hidratación. Llama a `signIn.social` de Better Auth con un `callbackURL` localizado (`/auth/callback`) y un `errorCallbackURL` (`/auth/sign-in`). Cuando el proveedor devuelve el control, `/auth/callback` redirige a una cuenta con `admin: ["access"]`, administrador o editor, a `/admin`, o al paso de dos factores mientras no tenga 2FA, y al resto a `/app`. Un intento fallido vuelve a la página de inicio de sesión con `?error=`, que muestra el mensaje traducido de `auth.errors`.
+
+Cuando el callback abre una sesión para una cuenta con autenticación de dos factores, el plugin `social-two-factor` la convierte en el desafío de dos factores de Better Auth y lleva primero el navegador a `/auth/two-factor`, conservando `redirect` ([Autenticación de dos factores](/docs/features/two-factor#sign-in-challenge)). `disableIdTokenSignIn` desactiva el inicio de sesión con un token de ID de Google, que abriría una sesión sin pasar por el callback.
 
 `accountLinking` está activado, de modo que un inicio de sesión social se vincula a un usuario existente con el mismo correo. Los tokens del proveedor se guardan cifrados en la tabla `account`.
 

@@ -10,13 +10,19 @@ metaTitle: "Login OAuth com GitHub e Google"
 ```ts
 socialProviders: {
   [AUTH_PROVIDER.GITHUB]: { clientId: env.AUTH_GITHUB_CLIENT_ID, clientSecret: env.AUTH_GITHUB_CLIENT_SECRET },
-  [AUTH_PROVIDER.GOOGLE]: { clientId: env.AUTH_GOOGLE_CLIENT_ID, clientSecret: env.AUTH_GOOGLE_CLIENT_SECRET },
+  [AUTH_PROVIDER.GOOGLE]: {
+    clientId: env.AUTH_GOOGLE_CLIENT_ID,
+    clientSecret: env.AUTH_GOOGLE_CLIENT_SECRET,
+    disableIdTokenSignIn: true,
+  },
 },
 ```
 
 ## Fluxo
 
 `OAuthButtons` (`src/presentation/components/custom/auth/oauth-buttons.tsx`) mostra um botão por provedor no login e no cadastro, GitHub primeiro, com os rótulos **Continuar com GitHub** e **Continuar com Google** (`auth.oauth.continueWith`) nas duas páginas. O plugin `lastLoginMethod` do Better Auth guarda a última forma de login usada no navegador, `email`, `github` ou `google`, no cookie `saasyland.last_used_login_method` (`LAST_LOGIN_METHOD_COOKIE`), e o botão correspondente, ou o campo de e-mail na página de login, recebe o selo **Usado por último** depois da hidratação. Ele chama `signIn.social` do Better Auth com um `callbackURL` localizado (`/auth/callback`) e um `errorCallbackURL` (`/auth/sign-in`). Quando o provedor retorna, `/auth/callback` redireciona uma conta com `admin: ["access"]`, um administrador ou um editor, para `/admin`, ou para a etapa de dois fatores enquanto ela não tiver 2FA, e todos os demais para `/app`. Uma tentativa malsucedida volta para a página de login com `?error=`, que mostra a mensagem traduzida de `auth.errors`.
+
+Quando o callback abre uma sessão para uma conta com autenticação de dois fatores, o plugin `social-two-factor` a troca pelo desafio de dois fatores do Better Auth e leva primeiro o navegador a `/auth/two-factor`, mantendo `redirect` ([Autenticação de dois fatores](/docs/features/two-factor#sign-in-challenge)). `disableIdTokenSignIn` desativa o login com um token de ID do Google, que abriria uma sessão sem passar pelo callback.
 
 `accountLinking` está ativado, então um login social é vinculado a um usuário existente com o mesmo e-mail. Os tokens do provedor ficam criptografados na tabela `account`.
 

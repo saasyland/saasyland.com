@@ -10,6 +10,14 @@ export const AUTH_PROVIDER = {
 
 export const SESSION_COOKIE_CACHE_SECONDS = 60
 
+export const TWO_FACTOR_CHALLENGE = {
+  ATTEMPTS_PREFIX: "2fa-attempts-",
+  COOKIE: "two_factor",
+  NO_ATTEMPTS: "0",
+  PREFIX: "2fa-",
+  SECONDS: 600,
+} as const
+
 export const EMAIL_LINK_LIFETIME_HOURS = 1
 export const EMAIL_LINK_LIFETIME_SECONDS = EMAIL_LINK_LIFETIME_HOURS * SECONDS_PER_HOUR
 

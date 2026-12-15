@@ -1,15 +1,21 @@
 import "@tanstack/react-start/server-only"
 
 import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api"
+import { deleteSessionCookie } from "better-auth/cookies"
+import { generateRandomString } from "better-auth/crypto"
 import * as zod from "zod"
 
 import { STAFF_PERMISSION, hasPermission, lacksStaffTwoFactor } from "~/src/integrations/better-auth/auth.access"
 import { pageCallbackURL } from "~/src/integrations/better-auth/auth.callbacks"
-import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
+import { AUTH_PROVIDER, TWO_FACTOR_CHALLENGE } from "~/src/integrations/better-auth/auth.constants"
 import { emailSchema, imageUrlSchema, nameSchema, strictPasswordSchema } from "~/src/integrations/better-auth/auth.zod"
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { extractLocaleFromPath, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { sendPasswordChangedEmail } from "~/src/modules/account/use-cases/send-password-changed-email"
+
+import { MILLISECONDS_PER_SECOND } from "~/src/lib/duration"
 
 import { ROUTES } from "~/src/routes"
 
@@ -46,6 +52,15 @@ const passwordChangeResponseSchema = zod.object({ user: zod.object({ email: zod.
 
 const adminPasswordResetSchema = zod.object({ userId: zod.string() })
 
+const twoFactorSignInSchema = zod.object({
+  session: zod.object({ token: zod.string() }),
+  user: zod.object({ id: zod.string(), twoFactorEnabled: zod.literal(true) }),
+})
+
+const redirectSchema = zod.string()
+
+const CHALLENGE_ID_LENGTH = 20
+
 const adminPasswordResetResponseSchema = zod.object({ status: zod.literal(true) })
 
 export const enforceInputPolicy = createAuthMiddleware(async ({ body, path }) => {
@@ -72,6 +87,39 @@ export const restartUnconfirmedSignUp = createAuthMiddleware(async (ctx) => {
   await ctx.context.adapter.deleteMany({ model: TWO_FACTOR_MODEL, where: [{ field: "userId", value: id }] })
   await ctx.context.internalAdapter.linkAccount({ accountId: id, password, providerId: AUTH_PROVIDER.CREDENTIAL, userId: id })
   await ctx.context.internalAdapter.updateUser(id, { name: signUp.name, twoFactorEnabled: false })
+})
+
+const twoFactorPage = (callbackURL: string, baseURL: string): string => {
+  const callback = new URL(callbackURL, baseURL)
+  const locale = extractLocaleFromPath(callback.pathname) ?? I18N.DEFAULT_LOCALE
+
+  return `${localizePathname({ locale, pathname: ROUTES.AUTH.TWO_FACTOR })}${callback.search}`
+}
+
+export const challengeSocialSignIn = createAuthMiddleware(async (ctx) => {
+  const signedIn = twoFactorSignInSchema.safeParse(ctx.context.newSession)
+
+  if (!signedIn.success) {
+    return
+  }
+
+  const { session, user } = signedIn.data
+  deleteSessionCookie(ctx, true)
+  await ctx.context.internalAdapter.deleteSession(session.token)
+
+  const identifier = `${TWO_FACTOR_CHALLENGE.PREFIX}${generateRandomString(CHALLENGE_ID_LENGTH)}`
+  const expiresAt = new Date(Date.now() + TWO_FACTOR_CHALLENGE.SECONDS * MILLISECONDS_PER_SECOND)
+  await ctx.context.internalAdapter.createVerificationValue({ expiresAt, identifier, value: user.id })
+  await ctx.context.internalAdapter.createVerificationValue({
+    expiresAt,
+    identifier: `${TWO_FACTOR_CHALLENGE.ATTEMPTS_PREFIX}${identifier}`,
+    value: TWO_FACTOR_CHALLENGE.NO_ATTEMPTS,
+  })
+  const cookie = ctx.context.createAuthCookie(TWO_FACTOR_CHALLENGE.COOKIE, { maxAge: TWO_FACTOR_CHALLENGE.SECONDS })
+  await ctx.setSignedCookie(cookie.name, identifier, ctx.context.secret, cookie.attributes)
+
+  const callbackURL = redirectSchema.parse(ctx.context.responseHeaders?.get("location"))
+  throw ctx.redirect(twoFactorPage(callbackURL, ctx.context.baseURL))
 })
 
 export const isWriteRequest = ({ request }: { readonly request?: Request | undefined }): boolean =>

@@ -52,7 +52,7 @@ Better Auth がリダイレクトで報告するエラーは、`/auth/sign-in` �
 
 ## OAuth
 
-`OAuthButtons` は、GitHub または Google に対して `authClient.signIn.social` を呼び出します。`callbackURL` にはローカライズされた `/auth/callback` を、`errorCallbackURL` にはローカライズされた `/auth/sign-in` を設定し、どちらも `redirect` を保持します。プロバイダーは `socialProviders` で設定し、各プロバイダーに <RepositoryFact name="oauthCallbackUrls" /> を登録します。同じメールアドレスのアカウントは自動的にリンクされ、プロバイダーのトークンは暗号化して保存されます。
+`OAuthButtons` は、GitHub または Google に対して `authClient.signIn.social` を呼び出します。`callbackURL` にはローカライズされた `/auth/callback` を、`errorCallbackURL` にはローカライズされた `/auth/sign-in` を設定し、どちらも `redirect` を保持します。プロバイダーは `socialProviders` で設定し、各プロバイダーに <RepositoryFact name="oauthCallbackUrls" /> を登録します。同じメールアドレスのアカウントは自動的にリンクされ、プロバイダーのトークンは暗号化して保存されます。二段階認証を有効にしたアカウントにはコールバックからセッションが渡されず、`social-two-factor` プラグインが `redirect` を保持したまま、まず `/auth/two-factor` へ送ります（[二段階認証](/docs/features/two-factor#sign-in-challenge)）。
 
 ## 戻り先 [#return-path]
 

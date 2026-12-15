@@ -24,9 +24,11 @@ Better Auth の `twoFactor` プラグインは `APP_NAME` を発行者として�
 
 2FA が有効な場合、**新しいバックアップコード** はパスワードを求めて `generateBackupCodes` を呼び出し、すべてのコードを置き換えて、新しいコードを同じ方法で表示します。**無効にする** はパスワードを求めて `disableTwoFactor` を呼び出します。カードは現在のセッションの `twoFactorEnabled` を読み取り、二段階認証のリクエストの実行中はボタンを無効にします。リクエストの完了前に閉じた手順は、完了しても何も表示しません。Better Auth はこれらの呼び出しにパスワードを必須とするため、GitHub または Google だけでログインするアカウントには、先にパスワードを設定するよう案内します。
 
-## ログイン時の確認
+## ログイン時の確認 [#sign-in-challenge]
 
 2FA が有効なアカウントでは、Better Auth がログインに `twoFactorRedirect` で応答し、`SignInForm` が `redirect` を保持したまま `/auth/two-factor` を開きます。`TwoFactorForm` は <RepositoryFact name="twoFactorCodeLength" /> 桁のコード（`InputOTP`）、または切り替え後はバックアップコードを受け付け、`trustDevice: true` を送信します。成功すると `useAuthRedirect` の `finishSignIn` が `/auth/callback` へ進みます。各バックアップコードでログインできるのは 1 回だけです。
+
+GitHub や Google でのログインでも 2 つ目の認証要素を求めます。Better Auth のプラグインがこの形で応答するのは自身のメールログインだけなので、`social-two-factor` プラグイン（`auth.hooks.ts` の `challengeSocialSignIn`）が OAuth コールバックの後に動きます。コールバックが 2FA を有効にしたアカウントのセッションを開いた場合、そのセッションと Cookie を削除し、メールログインと同じ確認（署名付き Cookie `two_factor` と `verification` テーブルのレコード。`auth.constants.ts` の `TWO_FACTOR_CHALLENGE` で定義し、その有効期間は `twoFactor` も使います）を作成して、`redirect` を保持したまま、コールバックの言語の `/auth/two-factor` へブラウザーを送ります。信頼済みのデバイスでコードを省略できるのは、Better Auth がそれを確認するメールログインのときだけです。Google の ID トークンによるログインは無効（`disableIdTokenSignIn`）なので、Google でのログインはすべてコールバックを通ります。
 
 コードの長さは `auth.constraints.ts` にあり、`TWO_FACTOR_CODE_LENGTH` は <RepositoryFact name="twoFactorCodeLength" />、バックアップコードは <RepositoryFact name="backupCodeMinLength" />〜<RepositoryFact name="backupCodeMaxLength" /> 文字です。
 
@@ -37,5 +39,7 @@ Better Auth の `twoFactor` プラグインは `APP_NAME` を発行者として�
 - `requireAdmin` は、2FA のないスタッフをすべての `/admin` ページから `/auth/two-factor-setup` に送り、元のページを `redirect` に保持します。この手順では管理画面に 2FA が必要な理由を説明し、設定に必要なものを挙げて `TwoFactorDialog` を開きます。`requireStaffTwoFactorSetup` は、ほかのユーザーをこの手順に入れません。バックアップコードを保存すると、`finishSignIn` がセッションを読み直し、再読み込みせずに `redirect` または `/admin` へ進んで、管理画面が開いたことをトーストで知らせます。あとで 2FA を無効にすると、再びこの手順に送られます。
 - `authorized(...)` は、権限を指定するすべてのサーバー関数を `TWO_FACTOR_REQUIRED` で拒否します。権限を指定しない関数は、アカウント自身の設定も含めて引き続き使えます。
 - `staff-two-factor` プラグインは、Better Auth 自身の `/admin/*` エンドポイントを `TWO_FACTOR_REQUIRED` で拒否します。ただし `/admin/stop-impersonating` は除くので、管理者はいつでも代理ログインを終了できます。
+
+2FA を有効にしたアカウントのセッションは、どれもコード、またはパスワードでのログインならコード入力後に信頼済みとしたデバイスで、2 つ目の認証要素を通過しています（[ログイン時の確認](#sign-in-challenge)）。そのため `twoFactorEnabled` は、ログイン方法にかかわらず、それを通過したセッションを表します。
 
 GitHub または Google だけでログインするスタッフには、この手順で先にパスワードを設定するよう案内し、`/app/settings` の **セキュリティ** タブへのリンクを示します。顧客ワークスペースでは、スタッフのサイドバーに **管理画面** が表示され、管理画面のユーザーメニューから **顧客ワークスペース** に戻れます。

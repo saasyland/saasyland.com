@@ -1,0 +1,1 @@
+- Alterado: `src/server.ts` contém só o fluxo de uma requisição no Worker; os cabeçalhos de segurança, de framing e de documento que ele define vêm de `src/lib/response-headers.ts`, e cada handler carregado sob demanda é uma única expressão. Veja [Regras de dependência](/docs/architecture/dependency-rules).

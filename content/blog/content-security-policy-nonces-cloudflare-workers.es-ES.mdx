@@ -357,9 +357,9 @@ Si tu HTML tiene que cachearse en una CDN, las únicas opciones que funcionan de
 
 ### Ejemplo práctico: privada y sin validadores
 
-`src/server.ts` hace privada cada respuesta HTML y elimina los validadores que un archivo estático conservaría:
+`src/lib/response-headers.ts` hace privada cada respuesta HTML y elimina los validadores que un archivo estático conservaría:
 
-```ts title="src/server.ts"
+```ts title="src/lib/response-headers.ts"
 const DOCUMENT_CACHE_CONTROL = "private, no-cache"
 
 const STALE_DOCUMENT_HEADERS = ["Content-Length", "ETag", "Last-Modified"]

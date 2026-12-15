@@ -1,0 +1,1 @@
+- 変更: `src/server.ts` には Worker のリクエストの流れだけを残し、設定するセキュリティ、フレーム、ドキュメントのヘッダーは `src/lib/response-headers.ts` から使うようにしました。遅延読み込みする各ハンドラーは 1 つの式になりました。[依存関係のルール](/docs/architecture/dependency-rules)

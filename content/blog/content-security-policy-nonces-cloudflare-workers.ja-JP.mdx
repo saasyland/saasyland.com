@@ -308,9 +308,9 @@ HTML を CDN でキャッシュしなければならない場合、現実的な�
 
 ### 実例：private で、検証子なし
 
-`src/server.ts` はすべての HTML レスポンスを private にし、静的ファイルなら残るはずの検証子を取り除きます。
+`src/lib/response-headers.ts` はすべての HTML レスポンスを private にし、静的ファイルなら残るはずの検証子を取り除きます。
 
-```ts title="src/server.ts"
+```ts title="src/lib/response-headers.ts"
 const DOCUMENT_CACHE_CONTROL = "private, no-cache"
 
 const STALE_DOCUMENT_HEADERS = ["Content-Length", "ETag", "Last-Modified"]

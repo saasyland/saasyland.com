@@ -250,59 +250,33 @@ Le regole che ne derivano:
 ```ts title="src/server.ts"
 const REQUEST_HANDLERS: readonly RequestHandler[] = [
   {
-    fetch: async (request) => {
-      const { serveBusinessLogo } = await import("~/src/modules/business-profile/business-profile.delivery")
-
-      return serveBusinessLogo(request)
-    },
+    fetch: (request) =>
+      import("~/src/modules/business-profile/business-profile.delivery").then(({ serveBusinessLogo }) => serveBusinessLogo(request)),
     pathPrefix: `${BUSINESS_LOGO_PATH_PREFIX}/`,
   },
   {
-    fetch: async (request) => {
-      const { serveCover } = await import("~/src/modules/course/course.delivery")
-
-      return serveCover(request)
-    },
+    fetch: (request) => import("~/src/modules/course/course.delivery").then(({ serveCover }) => serveCover(request)),
     pathPrefix: `${COURSE_COVER_PATH_PREFIX}/`,
   },
   {
-    fetch: async (request) => {
-      const { serveCourseSitemap } = await import("~/src/modules/course/course.delivery")
-
-      return serveCourseSitemap(request)
-    },
+    fetch: (request) => import("~/src/modules/course/course.delivery").then(({ serveCourseSitemap }) => serveCourseSitemap(request)),
     pathPrefix: ROUTES.SITEMAPS.COURSES,
   },
   {
-    fetch: async (request) => {
-      const { serveSitemapIndex } = await import("~/src/lib/sitemap-index")
-
-      return serveSitemapIndex(request)
-    },
+    fetch: (request) => import("~/src/lib/sitemap-index").then(({ serveSitemapIndex }) => serveSitemapIndex(request)),
     pathPrefix: ROUTES.SITEMAPS.INDEX,
   },
   {
-    fetch: async (request) => {
-      const { serveAttachment } = await import("~/src/modules/lesson-attachment/lesson-attachment.delivery")
-
-      return serveAttachment(request)
-    },
+    fetch: (request) =>
+      import("~/src/modules/lesson-attachment/lesson-attachment.delivery").then(({ serveAttachment }) => serveAttachment(request)),
     pathPrefix: `${LESSON_ATTACHMENT_PATH_PREFIX}/`,
   },
   {
-    fetch: async (request) => {
-      const { serveMedia } = await import("~/src/modules/video/video.delivery")
-
-      return serveMedia(request)
-    },
+    fetch: (request) => import("~/src/modules/video/video.delivery").then(({ serveMedia }) => serveMedia(request)),
     pathPrefix: `${MEDIA_PATH_PREFIX}/`,
   },
   {
-    fetch: async (request) => {
-      const { serveBundle } = await import("~/src/modules/license/license.delivery")
-
-      return serveBundle(request)
-    },
+    fetch: (request) => import("~/src/modules/license/license.delivery").then(({ serveBundle }) => serveBundle(request)),
     pathPrefix: `${BUNDLE_PATH_PREFIX}/`,
   },
 ]

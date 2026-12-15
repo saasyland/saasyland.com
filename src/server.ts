@@ -3,17 +3,9 @@ import { waitUntil } from "cloudflare:workers"
 import { polarCheckoutOrigin } from "~/src/integrations/polar/polar.hosts"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { resolveLocale } from "~/src/integrations/use-intl/i18n.middleware"
-import { deLocalizePathname, extractLocaleFromPath, shouldIgnorePath } from "~/src/integrations/use-intl/i18n.paths"
+import { extractLocaleFromPath, shouldIgnorePath } from "~/src/integrations/use-intl/i18n.paths"
 
-import {
-  CONTENT_SECURITY_POLICY,
-  HTTPS_SECURITY_HEADERS,
-  HTTP_METHOD,
-  HTTP_STATUS,
-  SECURITY_HEADER,
-  SECURITY_HEADERS,
-  SELF_FRAMING,
-} from "~/src/modules/_core/constants/api"
+import { HTTP_METHOD, HTTP_STATUS, SECURITY_HEADER, SECURITY_HEADERS } from "~/src/modules/_core/constants/api"
 import { BUSINESS_LOGO_PATH_PREFIX } from "~/src/modules/business-profile/business-profile.logo"
 import { COURSE_COVER_PATH_PREFIX } from "~/src/modules/course/course.cover"
 import { LESSON_ATTACHMENT_PATH_PREFIX } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
@@ -26,8 +18,8 @@ import { createNonce, documentPolicy, withNonce } from "~/src/lib/content-securi
 import { serializeCookie } from "~/src/lib/cookie"
 import { MEDIA_PATH_PREFIX } from "~/src/lib/media-response"
 import { findMovedPage, redirectToMovedPage } from "~/src/lib/moved-pages"
+import { isSelfFramed, setDocumentHeaders, withSecurityHeaders, withSelfFraming } from "~/src/lib/response-headers"
 
-import { fontPreloads } from "~/src/presentation/document-assets"
 import { ROUTES } from "~/src/routes"
 
 const HTML = /^text\/html(?:\s*;|$)/iu
@@ -48,74 +40,41 @@ type DocumentRewrite = (document: Response, context: { locale: SupportedLocale; 
 
 const REQUEST_HANDLERS: readonly RequestHandler[] = [
   {
-    fetch: async (request) => {
-      const { serveBusinessLogo } = await import("~/src/modules/business-profile/business-profile.delivery")
-
-      return serveBusinessLogo(request)
-    },
+    fetch: (request) =>
+      import("~/src/modules/business-profile/business-profile.delivery").then(({ serveBusinessLogo }) => serveBusinessLogo(request)),
     pathPrefix: `${BUSINESS_LOGO_PATH_PREFIX}/`,
   },
   {
-    fetch: async (request) => {
-      const { serveCover } = await import("~/src/modules/course/course.delivery")
-
-      return serveCover(request)
-    },
+    fetch: (request) => import("~/src/modules/course/course.delivery").then(({ serveCover }) => serveCover(request)),
     pathPrefix: `${COURSE_COVER_PATH_PREFIX}/`,
   },
   {
-    fetch: async (request) => {
-      const { serveCourseSitemap } = await import("~/src/modules/course/course.delivery")
-
-      return serveCourseSitemap(request)
-    },
+    fetch: (request) => import("~/src/modules/course/course.delivery").then(({ serveCourseSitemap }) => serveCourseSitemap(request)),
     pathPrefix: ROUTES.SITEMAPS.COURSES,
   },
   {
-    fetch: async (request) => {
-      const { serveSitemapIndex } = await import("~/src/lib/sitemap-index")
-
-      return serveSitemapIndex(request)
-    },
+    fetch: (request) => import("~/src/lib/sitemap-index").then(({ serveSitemapIndex }) => serveSitemapIndex(request)),
     pathPrefix: ROUTES.SITEMAPS.INDEX,
   },
   {
-    fetch: async (request) => {
-      const { serveAttachment } = await import("~/src/modules/lesson-attachment/lesson-attachment.delivery")
-
-      return serveAttachment(request)
-    },
+    fetch: (request) =>
+      import("~/src/modules/lesson-attachment/lesson-attachment.delivery").then(({ serveAttachment }) => serveAttachment(request)),
     pathPrefix: `${LESSON_ATTACHMENT_PATH_PREFIX}/`,
   },
   {
-    fetch: async (request) => {
-      const { serveMedia } = await import("~/src/modules/video/video.delivery")
-
-      return serveMedia(request)
-    },
+    fetch: (request) => import("~/src/modules/video/video.delivery").then(({ serveMedia }) => serveMedia(request)),
     pathPrefix: `${MEDIA_PATH_PREFIX}/`,
   },
   {
-    fetch: async (request) => {
-      const { serveBundle } = await import("~/src/modules/license/license.delivery")
-
-      return serveBundle(request)
-    },
+    fetch: (request) => import("~/src/modules/license/license.delivery").then(({ serveBundle }) => serveBundle(request)),
     pathPrefix: `${BUNDLE_PATH_PREFIX}/`,
   },
 ]
 
 const DOCUMENT_REWRITES: readonly DocumentRewrite[] = [
-  async (document, context) => {
-    const { rewriteTierPrices } = await import("~/src/modules/license/license.rewrite")
-
-    return rewriteTierPrices(document, context)
-  },
-  async (document, context) => {
-    const { rewriteStarCount } = await import("~/src/lib/github.rewrite")
-
-    return rewriteStarCount(document, context)
-  },
+  (document, context) =>
+    import("~/src/modules/license/license.rewrite").then(({ rewriteTierPrices }) => rewriteTierPrices(document, context)),
+  (document, context) => import("~/src/lib/github.rewrite").then(({ rewriteStarCount }) => rewriteStarCount(document, context)),
   markSession,
   (document, context) => {
     const countPageView = async (): Promise<void> => {
@@ -127,10 +86,6 @@ const DOCUMENT_REWRITES: readonly DocumentRewrite[] = [
     return document
   },
 ]
-
-const DOCUMENT_CACHE_CONTROL = "private, no-cache"
-
-const STALE_DOCUMENT_HEADERS = ["Content-Length", "ETag", "Last-Modified"]
 
 const isDocument = (response: Response): boolean =>
   response.status === HTTP_STATUS.OK && HTML.test(response.headers.get("Content-Type") ?? "")
@@ -172,30 +127,6 @@ const render = async (request: Request, env: Cloudflare.Env): Promise<Rendered> 
   return { policy: documentPolicy(nonce, [polarCheckoutOrigin(env.POLAR_SERVER)]), response }
 }
 
-const withSecurityHeaders = (response: Response, { policy, protocol }: { policy: string; protocol: string }): Response => {
-  const secured = new Response(response.body, response)
-  const headers = protocol === "https:" ? { ...SECURITY_HEADERS, ...HTTPS_SECURITY_HEADERS } : SECURITY_HEADERS
-
-  for (const [name, value] of Object.entries({ ...headers, [SECURITY_HEADER.CONTENT_SECURITY_POLICY]: policy })) {
-    secured.headers.set(name, value)
-  }
-
-  return secured
-}
-
-const setDocumentHeaders = (headers: Headers, locale: SupportedLocale): void => {
-  const fonts = fontPreloads(locale).map(
-    (font) => `<${font.href}>; rel=preload; as=font; type="${font.type}"; crossorigin=${font.crossOrigin}`,
-  )
-
-  headers.append("Link", fonts.join(", "))
-  headers.set("Cache-Control", DOCUMENT_CACHE_CONTROL)
-  headers.append("Vary", "Cookie")
-  for (const name of STALE_DOCUMENT_HEADERS) {
-    headers.delete(name)
-  }
-}
-
 const respond = async (request: Request, env: Cloudflare.Env): Promise<Rendered> => {
   const { redirect, setCookie } = resolveLocale(request)
 
@@ -232,30 +163,12 @@ const respond = async (request: Request, env: Cloudflare.Env): Promise<Rendered>
   return { policy, response: document }
 }
 
-const SELF_FRAMED_ROUTES: readonly string[] = [ROUTES.PREVIEW.BASE]
-
-const isSelfFramed = (pathname: string): boolean => {
-  const route = deLocalizePathname(pathname)
-
-  return SELF_FRAMED_ROUTES.some((prefix) => route === prefix || route.startsWith(`${prefix}/`))
-}
-
-const withSelfFraming = (response: Response, { policy, protocol }: { policy: string; protocol: string }): Response => {
-  const framed = withSecurityHeaders(response, {
-    policy: policy.replace(CONTENT_SECURITY_POLICY.FRAME_ANCESTORS, SELF_FRAMING.FRAME_ANCESTORS),
-    protocol,
-  })
-  framed.headers.set(SECURITY_HEADER.FRAME_OPTIONS, SELF_FRAMING.FRAME_OPTIONS)
-
-  return framed
-}
-
 export default {
   async fetch(request: Request, env: Cloudflare.Env): Promise<Response> {
     const url = new URL(request.url)
     const { pathname, protocol } = url
     const handler = REQUEST_HANDLERS.find(({ pathPrefix }) => pathname.startsWith(pathPrefix))
-    if (handler !== undefined) {
+    if (handler) {
       return withSecurityHeaders(await handler.fetch(request), { policy: BASE_POLICY, protocol })
     }
 
@@ -264,7 +177,7 @@ export default {
     }
 
     const moved = findMovedPage(pathname)
-    if (moved !== undefined) {
+    if (moved) {
       return withSecurityHeaders(redirectToMovedPage(url, moved), { policy: BASE_POLICY, protocol })
     }
 

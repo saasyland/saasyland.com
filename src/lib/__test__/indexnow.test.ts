@@ -106,7 +106,7 @@ describe("submitToIndexNow", () => {
 
     vi.stubGlobal("fetch", fetcher)
     await expect(submitToIndexNow({ host: HOST, urls: [`${ORIGIN}/`] })).rejects.toThrow("does not hold the IndexNow key")
-    expect(fetcher).toHaveBeenCalledTimes(1)
+    expect(fetcher).toHaveBeenCalledOnce()
   })
 
   it("fails when IndexNow refuses the pages", async () => {

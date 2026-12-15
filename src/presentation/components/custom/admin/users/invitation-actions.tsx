@@ -29,7 +29,7 @@ export const InvitationActions = ({ invitation }: { readonly invitation: Invitat
   const t = useTranslations("pages.admin.users.invitations")
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
-  const [isRevoking, setRevoking] = useState(false)
+  const [isRevoking, setIsRevoking] = useState(false)
 
   const onError = (error: Error): void => {
     toast.error(errorMessage(error))
@@ -68,7 +68,7 @@ export const InvitationActions = ({ invitation }: { readonly invitation: Invitat
         <DropdownMenuItem
           aria-label={t("revokeLabel", { email: invitation.email })}
           onAction={() => {
-            setRevoking(true)
+            setIsRevoking(true)
           }}
           textValue={t("revoke")}
           variant="destructive"
@@ -77,7 +77,7 @@ export const InvitationActions = ({ invitation }: { readonly invitation: Invitat
           {t("revoke")}
         </DropdownMenuItem>
       </RowMenu>
-      <AlertDialog isOpen={isRevoking} onOpenChange={setRevoking}>
+      <AlertDialog isOpen={isRevoking} onOpenChange={setIsRevoking}>
         <AlertDialogHeader>
           <AlertDialogTitle>{t("revokeDialog.title")}</AlertDialogTitle>
           <AlertDialogDescription>{t("revokeDialog.description", { email: invitation.email })}</AlertDialogDescription>

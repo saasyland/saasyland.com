@@ -16,7 +16,7 @@ import { ChangeEmailForm } from "~/src/presentation/components/custom/auth/chang
 export const EmailCard = (): JSX.Element => {
   const t = useTranslations("auth.security.email")
 
-  const [isChanging, setChanging] = useState(false)
+  const [isChanging, setIsChanging] = useState(false)
 
   const user = useSuspenseQuery(getCurrentSessionQuery).data?.user
   const isVerified = user?.emailVerified === true
@@ -35,7 +35,7 @@ export const EmailCard = (): JSX.Element => {
         {isChanging && (
           <ChangeEmailForm
             onDone={() => {
-              setChanging(false)
+              setIsChanging(false)
             }}
           />
         )}
@@ -43,7 +43,7 @@ export const EmailCard = (): JSX.Element => {
           <Button
             className="self-end"
             onPress={() => {
-              setChanging(true)
+              setIsChanging(true)
             }}
             size="sm"
             variant="outline"

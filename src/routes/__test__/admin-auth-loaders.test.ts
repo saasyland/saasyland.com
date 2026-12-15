@@ -76,7 +76,7 @@ describe("admin user route loaders", () => {
   it("redirects the users index to the complete user list", async () => {
     await loadAsAdmin("/admin/users")
     const beforeLoad = vi.fn(UsersIndexRoute.options.beforeLoad)
-    expect(beforeLoad).toThrow()
+    expect(beforeLoad).toThrow(Response)
     expect(beforeLoad.mock.results[0]?.value).toHaveProperty("options.to", "/admin/users/all")
   })
 })

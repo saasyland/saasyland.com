@@ -40,6 +40,16 @@ const importSchema = courseZodSchemas.importCourses.pick({ document: true, remov
 
 const ACCEPTED_TYPES = [".json", COURSE_DOCUMENT_MEDIA_TYPE]
 
+interface DocumentField {
+  readonly handleBlur: () => void
+  readonly handleChange: (document: string) => void
+}
+
+const readDocument = async (file: File, field: DocumentField): Promise<void> => {
+  field.handleChange(await file.text())
+  field.handleBlur()
+}
+
 interface ImportValues {
   readonly document: string
   readonly removeMissing: boolean
@@ -163,17 +173,17 @@ const useImportCourses = ({ onImported }: { readonly onImported: () => void }) =
 
 export const ImportCoursesDialog = (): JSX.Element => {
   const t = useTranslations("pages.admin.courses.transfer")
-  const [isOpen, setOpen] = useState(false)
+  const [isOpen, setIsOpen] = useState(false)
   const [fileName, setFileName] = useState("")
 
   const { apply, check, form } = useImportCourses({
     onImported: () => {
-      setOpen(false)
+      setIsOpen(false)
     },
   })
 
   const onOpenChange = (open: boolean): void => {
-    setOpen(open)
+    setIsOpen(open)
     setFileName("")
     check.reset()
     form.reset()
@@ -211,10 +221,7 @@ export const ImportCoursesDialog = (): JSX.Element => {
                         if (file !== undefined) {
                           check.reset()
                           setFileName(file.name)
-                          void file.text().then((text) => {
-                            field.handleChange(text)
-                            field.handleBlur()
-                          })
+                          void readDocument(file, field)
                         }
                       }}
                     >

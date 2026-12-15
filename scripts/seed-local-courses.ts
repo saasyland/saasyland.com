@@ -11,10 +11,9 @@ const COVERS = "content/courses/covers"
 const COVER_EXTENSION = "webp"
 
 const isReadable = (path: string): Promise<boolean> =>
-  access(path).then(
-    () => true,
-    () => false,
-  )
+  access(path)
+    .then(() => true)
+    .catch(() => false)
 
 export const seedLocalCurriculum = async (): Promise<string> => {
   const { applyCourseImport, importSummary, planCourseImport, readCourseDocument } = await import("~/src/modules/course/course.transfer")

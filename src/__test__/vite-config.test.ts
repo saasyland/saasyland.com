@@ -5,7 +5,7 @@ import * as zod from "zod"
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
 import { LOCAL_STATE } from "~/src/data/local-server"
-import { SONAR_LINTED_RULES, SONAR_PLUGIN, SONAR_STAND_IN_RULES } from "~/src/data/sonar"
+import { SONAR_COVERAGE, SONAR_LINTED_RULES, SONAR_PLUGIN, SONAR_STAND_IN_RULES, SONAR_TYPE_AWARE_RULES } from "~/src/data/sonar"
 
 import { shouldPrerender } from "~/src/lib/prerender"
 
@@ -157,5 +157,18 @@ describe("the Sonar rules", () => {
     expect(SONAR_STAND_IN_RULES.filter((rule) => !severitySchema.safeParse(lint.rules[rule]).success)).toStrictEqual([])
     expect(lint.rules["typescript/require-array-sort-compare"]).toStrictEqual(["error", { ignoreStringArrays: false }])
     expect(lint.rules["typescript/strict-boolean-expressions"]).toStrictEqual(["error", { allowNumber: false }])
+  })
+
+  it("fails a test that asserts nothing, which stands in for Sonar's assertions-in-tests", () => {
+    const assertionsSchema = zod.object({ requireAssertions: zod.boolean() })
+    const { test } = zod
+      .object({ test: zod.object({ expect: assertionsSchema }) })
+      .parse(viteConfig({ command: "build", mode: ENVIRONMENT.TEST }))
+
+    expect(SONAR_TYPE_AWARE_RULES["assertions-in-tests"]).toStrictEqual({
+      by: SONAR_COVERAGE.TEST_RUN,
+      options: ["expect.requireAssertions"],
+    })
+    expect(test.expect.requireAssertions).toBe(true)
   })
 })

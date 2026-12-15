@@ -74,14 +74,14 @@ export const DeleteCoursesDialog = ({ courses, isOpen, onOpenChange }: DeleteCou
 
 export const DeleteCoursesButton = ({ courses }: { readonly courses: readonly CourseRow[] }): JSX.Element => {
   const t = useTranslations("pages.admin.courses.delete")
-  const [isOpen, setOpen] = useState(false)
+  const [isOpen, setIsOpen] = useState(false)
 
   return (
     <>
       <Button
         className="text-destructive hover:bg-destructive/10 hover:text-destructive"
         onPress={() => {
-          setOpen(true)
+          setIsOpen(true)
         }}
         size="sm"
         variant="outline"
@@ -89,7 +89,7 @@ export const DeleteCoursesButton = ({ courses }: { readonly courses: readonly Co
         <Trash2 aria-hidden />
         {t("confirm", { count: courses.length })}
       </Button>
-      <DeleteCoursesDialog courses={courses} isOpen={isOpen} onOpenChange={setOpen} />
+      <DeleteCoursesDialog courses={courses} isOpen={isOpen} onOpenChange={setIsOpen} />
     </>
   )
 }

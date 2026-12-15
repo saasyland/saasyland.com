@@ -1,3 +1,4 @@
+import { PolarClientError } from "@polar-sh/sdk"
 import { describe, expect, it } from "vite-plus/test"
 
 import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
@@ -184,7 +185,7 @@ describe("the price of an upgrade from an order copied before the copy kept its 
     await copyWithoutAmounts(license)
     revokePolarScope(POLAR_SCOPE.ORDERS)
 
-    await expect(upgradePrice(license, LICENSE_TIER.COMPLETE, ANYWHERE)).rejects.toThrow()
+    await expect(upgradePrice(license, LICENSE_TIER.COMPLETE, ANYWHERE)).rejects.toThrow(PolarClientError)
     expect(takeProviderRefusals()).toStrictEqual([expect.stringContaining(`the token lacks the ${POLAR_SCOPE.ORDERS} scope`)])
   })
 })

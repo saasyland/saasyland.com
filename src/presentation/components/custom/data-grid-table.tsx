@@ -182,7 +182,7 @@ const DataGridHead = <TData extends DataGridRow>({
   readonly table: DataGridTableInstance<TData>
 }): JSX.Element => {
   const t = useTranslations("components.custom.data-grid.column")
-  const [isDropTarget, setDropTarget] = useState(false)
+  const [isDropTarget, setIsDropTarget] = useState(false)
   const { column } = header
   const label = columnLabel(column)
   const pinning = pinningOf(column, pins)
@@ -196,7 +196,7 @@ const DataGridHead = <TData extends DataGridRow>({
   const acceptColumn = (event: DragEvent<HTMLTableCellElement>): void => {
     if (accepts) {
       acceptMove(event)
-      setDropTarget(true)
+      setIsDropTarget(true)
     }
   }
 
@@ -220,7 +220,7 @@ const DataGridHead = <TData extends DataGridRow>({
       }}
       onDragEnter={acceptColumn}
       onDragLeave={() => {
-        setDropTarget(false)
+        setIsDropTarget(false)
       }}
       onDragOver={acceptColumn}
       onDragStart={(event: DragEvent<HTMLTableCellElement>) => {
@@ -230,7 +230,7 @@ const DataGridHead = <TData extends DataGridRow>({
       }}
       onDrop={(event: DragEvent<HTMLTableCellElement>) => {
         event.preventDefault()
-        setDropTarget(false)
+        setIsDropTarget(false)
         dragging.setDragged(undefined)
         if (draggedColumn === undefined) {
           return

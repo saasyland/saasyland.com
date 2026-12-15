@@ -220,7 +220,7 @@ describe("useVideoUpload", () => {
       first = result.current.start(recording())
     })
     await waitFor(() => {
-      expect(server.part).toHaveBeenCalled()
+      expect(server.part).toHaveBeenCalledWith(expect.any(FormData), expect.anything())
     })
     await act(() => uploadLessonVideo({ file: recording(), lessonId: LESSON_ID, queryClient }))
     await act(async () => {

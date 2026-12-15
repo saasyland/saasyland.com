@@ -12,6 +12,11 @@ const TITLE_ID_SUFFIX = "-title"
 
 type HeadingLevel = "h1" | "h2" | "h3" | "h4" | "h5" | "h6"
 
+const copyLink = async (href: string, onCopied: () => void): Promise<void> => {
+  await navigator.clipboard.writeText(href)
+  onCopied()
+}
+
 const HeadingLink = ({ id }: { readonly id: string }): JSX.Element => {
   const t = useTranslations("fumadocs")
   const [hasCopied, showCopied] = useTransientFlag(CONFIRMATION_MS)
@@ -25,9 +30,7 @@ const HeadingLink = ({ id }: { readonly id: string }): JSX.Element => {
         event.preventDefault()
         const url = new URL(globalThis.location.href)
         url.hash = id
-        void navigator.clipboard.writeText(url.href).then(() => {
-          showCopied()
-        })
+        void copyLink(url.href, showCopied)
       }}
     >
       {hasCopied && <CopyCheck aria-hidden />}

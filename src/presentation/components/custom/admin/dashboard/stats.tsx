@@ -36,7 +36,7 @@ interface DashboardStat {
   readonly permission: Permission
   readonly prefetch: (queryClient: QueryClient, period: Period) => Promise<unknown>
   readonly to: string
-  readonly useValue: (period: Period) => StatTrend
+  readonly Value: (props: { readonly period: Period }) => JSX.Element
 }
 
 const CHANGE_FORMAT = { maximumSignificantDigits: 2, signDisplay: "exceptZero", style: "percent" } as const
@@ -60,80 +60,12 @@ const paidOrders = ({ currencies }: Order["revenue"]): StatTrend => ({
   previous: currencies.reduce((total, { previous }) => total + previous.orders, 0),
 })
 
-export const DASHBOARD_STATS: readonly DashboardStat[] = [
-  {
-    icon: Banknote,
-    label: "dashboard.payments.netRevenue",
-    permission: { order: ["read"] },
-    prefetch: (queryClient, period) => queryClient.query({ ...revenueQuery({ period }), staleTime: "static" }),
-    to: ROUTES.ADMIN.ORDERS,
-    useValue: (period) => leadingRevenue(useSuspenseQuery(revenueQuery({ period })).data),
-  },
-  {
-    icon: ReceiptText,
-    label: "dashboard.payments.paidOrders",
-    permission: { order: ["read"] },
-    prefetch: (queryClient, period) => queryClient.query({ ...revenueQuery({ period }), staleTime: "static" }),
-    to: ROUTES.ADMIN.ORDERS,
-    useValue: (period) => paidOrders(useSuspenseQuery(revenueQuery({ period })).data),
-  },
-  {
-    icon: UserPlus,
-    label: "dashboard.auth.signups.title",
-    permission: { user: ["list"] },
-    prefetch: (queryClient, period) => queryClient.query({ ...userSignupsQuery({ period }), staleTime: "static" }),
-    to: ROUTES.ADMIN.USERS.ALL,
-    useValue: (period) => {
-      const { previous, total } = useSuspenseQuery(userSignupsQuery({ period })).data
-
-      return { current: total, previous: previous.total }
-    },
-  },
-  {
-    icon: GraduationCap,
-    label: "dashboard.courses.newLearners",
-    permission: { course: ["read"] },
-    prefetch: (queryClient, period) => queryClient.query({ ...newLearnersQuery({ period }), staleTime: "static" }),
-    to: ROUTES.ADMIN.COURSES.INDEX,
-    useValue: (period) => useSuspenseQuery(newLearnersQuery({ period })).data,
-  },
-  {
-    icon: MailPlus,
-    label: "dashboard.newsletter.newSubscribers",
-    permission: { newsletter: ["read"] },
-    prefetch: (queryClient, period) => queryClient.query({ ...newSubscribersQuery({ period }), staleTime: "static" }),
-    to: ROUTES.ADMIN.NEWSLETTER.INDEX,
-    useValue: (period) => useSuspenseQuery(newSubscribersQuery({ period })).data,
-  },
-]
-
-const StatLabel = ({ icon: Icon, label, to }: Pick<DashboardStat, "icon" | "label" | "to">): JSX.Element => {
-  const t = useTranslations()
-
-  return (
-    <dt className="flex items-start justify-between gap-3 text-body-sm text-muted-foreground transition-colors duration-200 ease-exp group-has-[a:hover]/stat:text-foreground">
-      <Link
-        className="rounded-sm outline-none after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-        to={to}
-      >
-        {t(label)}
-      </Link>
-      <span
-        aria-hidden
-        className="flex size-8 shrink-0 items-center justify-center rounded-md border border-border bg-background text-muted-foreground"
-      >
-        <Icon className="size-4" strokeWidth={1.75} />
-      </span>
-    </dt>
-  )
-}
-
-interface StatChangeProps {
+interface TrendProps {
   readonly period: Period
   readonly trend: StatTrend
 }
 
-const StatChange = ({ period, trend: { current, previous } }: StatChangeProps): JSX.Element => {
+const StatChange = ({ period, trend: { current, previous } }: TrendProps): JSX.Element => {
   const t = useTranslations("pages.admin.dashboard.change")
   const format = useFormatter()
   const days = PERIOD_DAYS[period]
@@ -165,21 +97,92 @@ const StatChange = ({ period, trend: { current, previous } }: StatChangeProps): 
   )
 }
 
-const StatTile = ({ period, stat }: { readonly period: Period; readonly stat: DashboardStat }): JSX.Element => {
+const StatFigures = ({ period, trend }: TrendProps): JSX.Element => {
   const format = useFormatter()
-  const trend = stat.useValue(period)
   const value = format.number(trend.current, trend.currency && { currency: trend.currency, style: "currency" })
 
   return (
-    <div className={cn(TILE_CLASS, "transition-colors duration-200 ease-exp has-[a:hover]:bg-muted/40")}>
-      <StatLabel icon={stat.icon} label={stat.label} to={stat.to} />
-      <dd className="flex flex-col gap-1.5">
-        <span className="text-headline-support text-foreground tabular-nums">{value}</span>
-        <StatChange period={period} trend={trend} />
-      </dd>
-    </div>
+    <dd className="flex flex-col gap-1.5">
+      <span className="text-headline-support text-foreground tabular-nums">{value}</span>
+      <StatChange period={period} trend={trend} />
+    </dd>
   )
 }
+
+export const DASHBOARD_STATS: readonly DashboardStat[] = [
+  {
+    Value: ({ period }) => <StatFigures period={period} trend={leadingRevenue(useSuspenseQuery(revenueQuery({ period })).data)} />,
+    icon: Banknote,
+    label: "dashboard.payments.netRevenue",
+    permission: { order: ["read"] },
+    prefetch: (queryClient, period) => queryClient.query({ ...revenueQuery({ period }), staleTime: "static" }),
+    to: ROUTES.ADMIN.ORDERS,
+  },
+  {
+    Value: ({ period }) => <StatFigures period={period} trend={paidOrders(useSuspenseQuery(revenueQuery({ period })).data)} />,
+    icon: ReceiptText,
+    label: "dashboard.payments.paidOrders",
+    permission: { order: ["read"] },
+    prefetch: (queryClient, period) => queryClient.query({ ...revenueQuery({ period }), staleTime: "static" }),
+    to: ROUTES.ADMIN.ORDERS,
+  },
+  {
+    Value: ({ period }) => {
+      const { previous, total } = useSuspenseQuery(userSignupsQuery({ period })).data
+
+      return <StatFigures period={period} trend={{ current: total, previous: previous.total }} />
+    },
+    icon: UserPlus,
+    label: "dashboard.auth.signups.title",
+    permission: { user: ["list"] },
+    prefetch: (queryClient, period) => queryClient.query({ ...userSignupsQuery({ period }), staleTime: "static" }),
+    to: ROUTES.ADMIN.USERS.ALL,
+  },
+  {
+    Value: ({ period }) => <StatFigures period={period} trend={useSuspenseQuery(newLearnersQuery({ period })).data} />,
+    icon: GraduationCap,
+    label: "dashboard.courses.newLearners",
+    permission: { course: ["read"] },
+    prefetch: (queryClient, period) => queryClient.query({ ...newLearnersQuery({ period }), staleTime: "static" }),
+    to: ROUTES.ADMIN.COURSES.INDEX,
+  },
+  {
+    Value: ({ period }) => <StatFigures period={period} trend={useSuspenseQuery(newSubscribersQuery({ period })).data} />,
+    icon: MailPlus,
+    label: "dashboard.newsletter.newSubscribers",
+    permission: { newsletter: ["read"] },
+    prefetch: (queryClient, period) => queryClient.query({ ...newSubscribersQuery({ period }), staleTime: "static" }),
+    to: ROUTES.ADMIN.NEWSLETTER.INDEX,
+  },
+]
+
+const StatLabel = ({ icon: Icon, label, to }: Pick<DashboardStat, "icon" | "label" | "to">): JSX.Element => {
+  const t = useTranslations()
+
+  return (
+    <dt className="flex items-start justify-between gap-3 text-body-sm text-muted-foreground transition-colors duration-200 ease-exp group-has-[a:hover]/stat:text-foreground">
+      <Link
+        className="rounded-sm outline-none after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        to={to}
+      >
+        {t(label)}
+      </Link>
+      <span
+        aria-hidden
+        className="flex size-8 shrink-0 items-center justify-center rounded-md border border-border bg-background text-muted-foreground"
+      >
+        <Icon className="size-4" strokeWidth={1.75} />
+      </span>
+    </dt>
+  )
+}
+
+const StatTile = ({ period, stat }: { readonly period: Period; readonly stat: DashboardStat }): JSX.Element => (
+  <div className={cn(TILE_CLASS, "transition-colors duration-200 ease-exp has-[a:hover]:bg-muted/40")}>
+    <StatLabel icon={stat.icon} label={stat.label} to={stat.to} />
+    <stat.Value period={period} />
+  </div>
+)
 
 const StatUnavailable = ({ stat }: { readonly stat: DashboardStat }): JSX.Element => {
   const t = useTranslations("pages.admin.dashboard.unavailable")

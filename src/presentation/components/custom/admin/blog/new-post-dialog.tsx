@@ -29,7 +29,7 @@ const newPostSchema = zod.object({ slug: slugField })
 export const NewPostDialog = (): JSX.Element => {
   const t = useTranslations("pages.admin.blog.newPost")
   const router = useRouter()
-  const [isOpen, setOpen] = useState(false)
+  const [isOpen, setIsOpen] = useState(false)
 
   const form = useForm({
     defaultValues: { slug: "" },
@@ -41,7 +41,7 @@ export const NewPostDialog = (): JSX.Element => {
   })
 
   return (
-    <DialogTrigger isOpen={isOpen} onOpenChange={setOpen}>
+    <DialogTrigger isOpen={isOpen} onOpenChange={setIsOpen}>
       <Button className="h-9 gap-2" size="sm">
         <PlusCircle aria-hidden className="size-4" />
         {t("open")}
@@ -62,7 +62,7 @@ export const NewPostDialog = (): JSX.Element => {
             <DialogFooter>
               <Button
                 onPress={() => {
-                  setOpen(false)
+                  setIsOpen(false)
                 }}
                 type="button"
                 variant="outline"

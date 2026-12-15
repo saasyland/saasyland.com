@@ -74,6 +74,6 @@ describe("two-factor authentication for Better Auth's admin endpoints", () => {
     const asEditor = browserHeaders({ cookie: setCookies(impersonation) })
 
     await expect(auth.api.getSession({ headers: asEditor })).resolves.toMatchObject({ user: { id: editor.userId } })
-    await expect(auth.api.stopImpersonating({ headers: asEditor })).resolves.toBeTruthy()
+    await expect(auth.api.stopImpersonating({ headers: asEditor })).resolves.toMatchObject({ user: { id: admin.userId } })
   })
 })

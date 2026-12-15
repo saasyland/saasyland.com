@@ -13,7 +13,14 @@ import type { BlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
 import { getTestMessages, matchedText, nameMatching } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { GUIDE, createBlogRouter, renderBlog, routers, section, useBlogTestEnvironment } from "~/src/routes/__test__/fixtures/blog-router"
+import {
+  GUIDE,
+  createBlogRouter,
+  prepareBlogTestEnvironment,
+  renderBlog,
+  routers,
+  section,
+} from "~/src/routes/__test__/fixtures/blog-router"
 
 import { BLOG_ARCHIVE, BLOG_SORT, BLOG_TAG } from "~/src/data/blog"
 
@@ -29,7 +36,7 @@ vi.mock("~/src/presentation/components/custom/blog-content", () => ({
   blogContent: { useContent: vi.fn(() => <p>Article content</p>) },
 }))
 
-useBlogTestEnvironment()
+prepareBlogTestEnvironment()
 
 const indexPost = (slug: string, fields: Partial<BlogPostSummary> = {}): BlogPostSummary => ({
   date: "2026-09-01",

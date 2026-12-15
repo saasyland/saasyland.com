@@ -78,10 +78,9 @@ const waitUntilListening = async (container: string, deadline: number): Promise<
 }
 
 const refuseRunningServer = async (): Promise<void> => {
-  const answers = await fetch(SERVER_URL).then(
-    () => true,
-    () => false,
-  )
+  const answers = await fetch(SERVER_URL)
+    .then(() => true)
+    .catch(() => false)
   if (answers) {
     throw new Error(
       `A server already answers at ${SERVER_URL}. The visual tests compare the seeded test data, so stop that server and run them again: Playwright then resets the database, builds and starts its own.`,

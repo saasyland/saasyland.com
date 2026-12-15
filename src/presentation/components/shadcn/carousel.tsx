@@ -1,4 +1,4 @@
-import { type ComponentProps, type KeyboardEvent, createContext, use, useCallback, useEffect, useMemo, useState } from "react"
+import { type ComponentProps, type KeyboardEvent, createContext, use, useCallback, useEffect, useMemo, useSyncExternalStore } from "react"
 
 import useEmblaCarousel, { type UseEmblaCarouselType } from "embla-carousel-react"
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
@@ -50,9 +50,6 @@ const Carousel = ({
   setApi,
   ...props
 }: ComponentProps<"section"> & CarouselProps) => {
-  const [canScrollPrev, setCanScrollPrev] = useState(false)
-  const [canScrollNext, setCanScrollNext] = useState(false)
-
   const [carouselRef, api] = useEmblaCarousel(
     {
       ...opts,
@@ -63,14 +60,29 @@ const Carousel = ({
 
   const t = useTranslations("components.shadcn.carousel")
 
-  const onSelect = useCallback((carouselApi: CarouselApi) => {
-    if (carouselApi === undefined) {
-      return
-    }
+  const subscribeToSelection = useCallback(
+    (onChange: () => void) => {
+      api?.on("reInit", onChange)
+      api?.on("select", onChange)
 
-    setCanScrollPrev(carouselApi.canScrollPrev())
-    setCanScrollNext(carouselApi.canScrollNext())
-  }, [])
+      return () => {
+        api?.off("reInit", onChange)
+        api?.off("select", onChange)
+      }
+    },
+    [api],
+  )
+
+  const canScrollPrev = useSyncExternalStore(
+    subscribeToSelection,
+    () => api?.canScrollPrev() ?? false,
+    () => false,
+  )
+  const canScrollNext = useSyncExternalStore(
+    subscribeToSelection,
+    () => api?.canScrollNext() ?? false,
+    () => false,
+  )
 
   const scrollPrev = useCallback(() => {
     api?.scrollPrev()
@@ -100,20 +112,6 @@ const Carousel = ({
 
     setApi(api)
   }, [api, setApi])
-
-  useEffect(() => {
-    if (api === undefined) {
-      return
-    }
-
-    onSelect(api)
-    api.on("reInit", onSelect)
-    api.on("select", onSelect)
-
-    return function unsubscribeFromCarouselSelection() {
-      api.off("select", onSelect)
-    }
-  }, [api, onSelect])
 
   const contextValue = useMemo(
     () => ({

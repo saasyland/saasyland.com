@@ -149,8 +149,8 @@ const DeletionRequestForm = ({ onSent }: { readonly onSent: () => void }): JSX.E
 export const DeleteAccountCard = (): JSX.Element => {
   const t = useTranslations("auth.security.delete")
 
-  const [isOpen, setOpen] = useState(false)
-  const [isSent, setSent] = useState(false)
+  const [isOpen, setIsOpen] = useState(false)
+  const [isSent, setIsSent] = useState(false)
 
   const email = useSuspenseQuery(getCurrentSessionQuery).data?.user.email ?? ""
 
@@ -173,7 +173,7 @@ export const DeleteAccountCard = (): JSX.Element => {
       <div className={SETTINGS_ACTIONS_CLASS}>
         <Button
           onPress={() => {
-            setOpen(true)
+            setIsOpen(true)
           }}
           size="sm"
           variant="destructive"
@@ -181,15 +181,15 @@ export const DeleteAccountCard = (): JSX.Element => {
           {t("start")}
         </Button>
       </div>
-      <Dialog className="sm:max-w-md" isOpen={isOpen} onOpenChange={setOpen}>
+      <Dialog className="sm:max-w-md" isOpen={isOpen} onOpenChange={setIsOpen}>
         <DialogHeader>
           <DialogTitle>{t("dialogTitle")}</DialogTitle>
           <DialogDescription>{t("dialogDescription")}</DialogDescription>
         </DialogHeader>
         <DeletionRequestForm
           onSent={() => {
-            setOpen(false)
-            setSent(true)
+            setIsOpen(false)
+            setIsSent(true)
           }}
         />
       </Dialog>

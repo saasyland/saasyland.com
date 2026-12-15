@@ -1,5 +1,6 @@
 import { env } from "cloudflare:workers"
 
+import { PolarNetworkError } from "@polar-sh/sdk"
 import type { models } from "@polar-sh/sdk/2026-10"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
@@ -437,7 +438,7 @@ describe("license webhooks on keys revoked after a payment dispute", () => {
       vi.fn(() => Promise.reject(new TypeError("fetch failed"))),
     )
 
-    await expect(licenseWebhookHandlers.onBenefitGrantRevoked(grantPayload(LICENSE_KEY_GRANT, USER_ID))).rejects.toThrow()
+    await expect(licenseWebhookHandlers.onBenefitGrantRevoked(grantPayload(LICENSE_KEY_GRANT, USER_ID))).rejects.toThrow(PolarNetworkError)
 
     expect(useCaseMocks.revokeLicense).not.toHaveBeenCalled()
     vi.unstubAllGlobals()

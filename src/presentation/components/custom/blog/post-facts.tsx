@@ -13,13 +13,15 @@ interface PostDateProps {
   readonly post: Pick<BlogPostSummary, "date" | "updated">
 }
 
-const timeTag =
-  (value: Date) =>
-  (chunks: ReactNode): JSX.Element => (
+const timeTag = (value: Date): ((chunks: ReactNode) => JSX.Element) => {
+  const time = (chunks: ReactNode): JSX.Element => (
     <time className="whitespace-nowrap" dateTime={value.toISOString()}>
       {chunks}
     </time>
   )
+
+  return time
+}
 
 export const PostDate = ({ isUpdated = false, post }: PostDateProps): ReactNode => {
   const t = useTranslations("pages.blog.post")

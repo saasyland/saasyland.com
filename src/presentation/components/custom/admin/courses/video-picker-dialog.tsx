@@ -204,10 +204,10 @@ const VideoList = ({ lesson, onUsed }: { readonly lesson: Course["editorLesson"]
 
 export const VideoPickerDialog = ({ lesson }: { readonly lesson: Course["editorLesson"] }): JSX.Element => {
   const t = useTranslations("pages.admin.courses.lessonEditor.video.picker")
-  const [isOpen, setOpen] = useState(false)
+  const [isOpen, setIsOpen] = useState(false)
 
   return (
-    <DialogTrigger isOpen={isOpen} onOpenChange={setOpen}>
+    <DialogTrigger isOpen={isOpen} onOpenChange={setIsOpen}>
       <Button className="self-start" size="sm" variant="ghost">
         <Library aria-hidden className="size-4" />
         {t("open")}
@@ -220,7 +220,7 @@ export const VideoPickerDialog = ({ lesson }: { readonly lesson: Course["editorL
         <VideoList
           lesson={lesson}
           onUsed={() => {
-            setOpen(false)
+            setIsOpen(false)
           }}
         />
       </Dialog>

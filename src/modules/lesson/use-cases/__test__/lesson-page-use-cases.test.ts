@@ -271,17 +271,19 @@ describe("getLesson's stream", () => {
       signIn(user, role)
     }
 
-    const signed: string[] = []
+    const signed: { readonly playback: NonNullable<Awaited<ReturnType<typeof page>>["playback"]>; readonly slug: string }[] = []
     for (const slug of Object.values(LESSON_SLUGS)) {
       const { playback } = await page(slug)
       if (playback !== undefined) {
-        expect(playback.src).toMatch(SIGNED_PLAYLIST)
-        expect(playback.captions.map(({ locale }) => locale)).toStrictEqual(["en-US"])
-        signed.push(slug)
+        signed.push({ playback, slug })
       }
     }
 
-    expect(signed.toSorted(codeUnitOrder)).toStrictEqual([...plays].toSorted(codeUnitOrder))
+    expect(signed.map(({ slug }) => slug).toSorted(codeUnitOrder)).toStrictEqual([...plays].toSorted(codeUnitOrder))
+    for (const { playback } of signed) {
+      expect(playback.src).toMatch(SIGNED_PLAYLIST)
+      expect(playback.captions.map(({ locale }) => locale)).toStrictEqual(["en-US"])
+    }
   })
 
   it("signs no stream for a lesson being recorded or a text lesson", async () => {

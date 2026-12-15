@@ -1,6 +1,7 @@
 import type * as StartServerModule from "@tanstack/react-start/server"
 import { eq } from "drizzle-orm"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import * as zod from "zod"
 
 import { executeQuery } from "~/src/platform/testing/lib/query"
 
@@ -76,7 +77,7 @@ describe("list-users", () => {
     ])
     expect(result.total).toBe(12)
 
-    expect(getSessionMock).toHaveBeenCalledTimes(1)
+    expect(getSessionMock).toHaveBeenCalledOnce()
   })
 
   it("rejects when the caller is not an admin", async () => {
@@ -173,6 +174,6 @@ describe("list-users", () => {
   })
 
   it("rejects unsupported sort columns from table state", () => {
-    expect(() => getUsersPageQuery({ sorting: [{ desc: false, id: "password" }] })).toThrow()
+    expect(() => getUsersPageQuery({ sorting: [{ desc: false, id: "password" }] })).toThrow(zod.ZodError)
   })
 })

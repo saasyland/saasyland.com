@@ -191,7 +191,7 @@ export const Route = createFileRoute("/auth/reset-password")({
 - スケルトンはすべてのページのエントリースクリプトに含まれるため、スケルトンがインポートするのは `Skeleton`、shadcn のプリミティブ、他のスケルトン、長さを決める定数だけで、フォームやフォームを含むファイルは決してインポートしません。いずれかが `@tanstack/react-form` に到達すると `pending-imports.test.ts` が失敗します（[パフォーマンス](/docs/conventions/performance#skeletons-stay-in-the-entry-script)を参照）。
 - テキストのプレースホルダーには、実際のタイポグラフィのトークンに `h-lh scale-y-70` を加え、置き換える行と同じ高さにします（`<Skeleton className="h-lh w-28 scale-y-70 text-label" />`）。
 - リストの長さは、ページが使う定数から取ります。`data-grid-pending.tsx` の `DataGridPending` は、既定で、すべての管理画面のテーブルのページサイズである `DEFAULT_PAGE_SIZE` 行を描画します。
-- レイアウトのスケルトンは、現在のパスでそのレイアウトより下にあるルートのうち、`pendingComponent` を持つ最初のルートの `pendingComponent` を描画します。これは `src/hooks/use-page-pending.ts` の `usePagePending(layout)` がルートツリーから読み取ります。`AdminPending`、`AppPending`、`AuthPending`、`MarketingPending` はそれぞれのレイアウトで、`AdminUsersPending` と `AdminCourseSectionPending` はその 1 階層下でこれを行います。そのため、どのレイアウトが表示する場合でも、ページのスケルトンを指定するのはそのページのルートだけです。`/admin/users` は `/admin/users/all` へリダイレクトするため、リダイレクト先のページのスケルトンを設定します。
+- レイアウトのスケルトンは、現在のパスでそのレイアウトより下にあるルートのうち、`pendingComponent` を持つ最初のルートの `pendingComponent` を描画します。これは `src/hooks/use-pending-route.ts` の `usePendingRoute(layout)` がルートツリーから読み取ります。`AdminPending`、`AppPending`、`AuthPending`、`MarketingPending` はそれぞれのレイアウトで、`AdminUsersPending` と `AdminCourseSectionPending` はその 1 階層下でこれを行います。そのため、どのレイアウトが表示する場合でも、ページのスケルトンを指定するのはそのページのルートだけです。`/admin/users` は `/admin/users/all` へリダイレクトするため、リダイレクト先のページのスケルトンを設定します。
 - ルーター全体の `defaultPendingComponent` はありません。`src/router.tsx` は、どちらも `src/data/navigation.constants.ts` の値を使って、`defaultPendingMs` を <RepositoryFact name="navigationPendingMs" unit="millisecond" /> に、`defaultPendingMinMs` を <RepositoryFact name="navigationPendingMinMs" unit="millisecond" /> に設定します。前者の時間までに完了しないナビゲーションはルートのスケルトンを表示し、スケルトンはページの準備ができた時点で消え、それ以上表示され続けることはありません。各ルートはこれらの値をそのまま使います。その根拠となる計測については [パフォーマンス](/docs/conventions/performance#a-slow-navigation-shows-its-skeleton-at-once) を参照してください。
 - ドキュメントのページは、スケルトンをドキュメントのレイアウトの内側に描画します。`DocsIndexPending` と `DocsPagePending` は Fumadocs の記事と目次のグリッド領域を埋めるため、ドキュメントのページ間のナビゲーションでもサイドバーは画面に表示されたままです。ページコンポーネントは MDX を専用の `<Suspense key={path}>` でレンダリングします。そのため、ページの MDX チャンクが読み込まれる前でもサイドバーが動作し、ナビゲーションでは前のページのサーバー HTML を次のページのデータでハイドレートせずに置き換えます。
 
@@ -241,7 +241,7 @@ export const HEADER_NAVIGATION: readonly SiteEntry[] = [
 
 顧客向けアプリのサイドバーにはライセンスの **ライセンス** 項目と課金の **お支払い** 項目があり、そのリソース欄には、サポートの連絡先の上にコンテンツの **ドキュメント** があります。コアに必要なのは `/` と `/api`、そしてヘッダーの **料金** だけです。**料金** は `hash` で `/` の料金セクションへリンクします。
 
-`DASHBOARD_STATS` のダッシュボードの指標には、`/admin` のローダーが期間を渡して await せずに開始する `prefetch` と、`DashboardStats` が期間を渡して呼び出し、その指標専用の `Suspense` 境界の中で指標の値と前の期間の値を読み取る `useValue` フックがあります。
+`DASHBOARD_STATS` のダッシュボードの指標には、`/admin` のローダーが期間を渡して await せずに開始する `prefetch` と、`DashboardStats` がその指標専用の `Suspense` 境界の中で期間を渡して描画し、指標の値と前の期間の値を読み取る `Value` コンポーネントがあります。
 
 `auth.access.ts` の `APP_STATEMENTS` は権限ステートメントをリソースごとに 1 つずつ宣言します。`scripts/features.ts` は、外せる機能のステートメントを `APP_STATEMENTS.course` のように名指しするので、その機能を外すとステートメントも削除されます（[ロールと権限](/docs/guides/roles-and-permissions)を参照）。
 

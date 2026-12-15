@@ -78,7 +78,7 @@ describe("newsletter card", () => {
       expect(toast.success).toHaveBeenCalledWith(labels.subscribed)
     })
     expect(setSubscription).toHaveBeenCalledExactlyOnceWith({ isSubscribed: true, locale: "en-US" }, expect.anything())
-    expect(subscriptionRequest).toHaveBeenCalled()
+    expect(subscriptionRequest).toHaveBeenCalledWith(expect.objectContaining({ queryKey: getNewsletterSubscriptionQuery.queryKey }))
     expect(buildLogSwitch()).toBeChecked()
     expect(buildLogSwitch()).toBeEnabled()
   })

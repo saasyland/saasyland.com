@@ -15,6 +15,7 @@ import {
   signIn,
   signUpAndVerify,
 } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
+import { AUTH_ERRORS } from "~/src/integrations/better-auth/auth.errors"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
@@ -226,7 +227,9 @@ describe("accepting an invitation", () => {
     await signUpAndVerify({ email, name: INVITEE_NAME, password: AUTH_TEST_PASSWORD })
     actAs(browserHeaders())
 
-    await expect(executeMutation(acceptInvitationMutation, { name: INVITEE_NAME, password: AUTH_TEST_PASSWORD, token })).rejects.toThrow()
+    await expect(executeMutation(acceptInvitationMutation, { name: INVITEE_NAME, password: AUTH_TEST_PASSWORD, token })).rejects.toThrow(
+      AUTH_ERRORS.USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL,
+    )
     await expect(linkOf(token)).resolves.toMatchObject({ status: INVITATION_STATUS.PENDING })
   })
 
@@ -243,7 +246,9 @@ describe("accepting an invitation", () => {
     })
     actAs(browserHeaders())
 
-    await expect(executeMutation(acceptInvitationMutation, { name: INVITEE_NAME, password: AUTH_TEST_PASSWORD, token })).rejects.toThrow()
+    await expect(executeMutation(acceptInvitationMutation, { name: INVITEE_NAME, password: AUTH_TEST_PASSWORD, token })).rejects.toThrow(
+      AUTH_ERRORS.UNKNOWN_ERROR,
+    )
     await expect(db.select().from(user).where(eq(user.email, email))).resolves.toStrictEqual([])
   })
 

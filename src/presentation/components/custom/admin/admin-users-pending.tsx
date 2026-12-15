@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { usePagePending } from "~/src/hooks/use-page-pending"
+import { usePendingRoute } from "~/src/hooks/use-pending-route"
 
 import type { NavigationEntry } from "~/src/data/navigation.constants"
 
@@ -16,7 +16,7 @@ export const USER_TABS: readonly NavigationEntry[] = [
 ]
 
 export const AdminUsersPending = (): JSX.Element => {
-  const Page = usePagePending("/admin/users")
+  const Page = usePendingRoute("/admin/users")?.options.pendingComponent
 
   return (
     <div className="flex min-h-0 w-full flex-1 flex-col">

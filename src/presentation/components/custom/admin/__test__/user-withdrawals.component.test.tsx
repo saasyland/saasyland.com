@@ -73,7 +73,7 @@ describe("admin withdrawal statements", () => {
       throw new Error("Two statements were expected")
     }
     const received = t("received", { date: dateTime(RECEIVED_AT) })
-    expect(within(first).getByText(received)).toBeTruthy()
+    expect(within(first).getByText(received)).toBeInTheDocument()
     expect(detailsOf(first)).toStrictEqual({
       [labels.withdrawals.details.name]: "Grace Hopper",
       [labels.withdrawals.details.email]: "grace@example.test",
@@ -92,7 +92,7 @@ describe("admin withdrawal statements", () => {
   it("says so when the account has sent no statement", async () => {
     renderCard([])
 
-    expect(within(await card()).getByText(labels.withdrawals.none)).toBeTruthy()
+    expect(within(await card()).getByText(labels.withdrawals.none)).toBeInTheDocument()
     expect(screen.queryByRole("list")).toBeNull()
   })
 

@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server"
 
 import { describe, expect, it } from "vite-plus/test"
+import * as zod from "zod"
 
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
@@ -115,8 +116,8 @@ describe("readPageHead", () => {
   it("refuses a page without a document language or social image", () => {
     const head = buildPageHead({ pathname: ROUTES.HOME, title: "Home" })
 
-    expect(() => readPageHead(renderDocument(head, "en-US").replace(' lang="en-US"', ""))).toThrow()
-    expect(() => readPageHead(renderDocument(head, "en-US").replace('property="og:image"', 'property="og:picture"'))).toThrow()
-    expect(() => readPageHead(renderDocument(head, "en-US").replace('rel="canonical"', 'rel="bookmark"'))).toThrow()
+    expect(() => readPageHead(renderDocument(head, "en-US").replace(' lang="en-US"', ""))).toThrow(zod.ZodError)
+    expect(() => readPageHead(renderDocument(head, "en-US").replace('property="og:image"', 'property="og:picture"'))).toThrow(zod.ZodError)
+    expect(() => readPageHead(renderDocument(head, "en-US").replace('rel="canonical"', 'rel="bookmark"'))).toThrow(zod.ZodError)
   })
 })

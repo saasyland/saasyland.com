@@ -13,10 +13,10 @@ import { MarketingPending } from "~/src/presentation/components/custom/marketing
 
 import { routeTree } from "~/src/routeTree.gen"
 
-const StubObserver = vi.fn(function stubObserver(this: Pick<IntersectionObserver, "disconnect" | "observe">) {
-  this.disconnect = vi.fn<() => void>()
-  this.observe = vi.fn<(element: Element) => void>()
-})
+class StubObserver {
+  readonly disconnect = vi.fn<() => void>()
+  readonly observe = vi.fn<(element: Element) => void>()
+}
 
 export const stubMarketingObservers = (): void => {
   beforeEach(() => {

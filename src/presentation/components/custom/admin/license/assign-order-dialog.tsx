@@ -156,14 +156,14 @@ const AssignOrderForm = ({ onAssigned, order }: { readonly onAssigned: () => voi
 
 export const UnlicensedOrderActions = ({ row }: { readonly row: UnlicensedOrder }): JSX.Element => {
   const t = useTranslations(NAMESPACE)
-  const [isOpen, setOpen] = useState(false)
+  const [isOpen, setIsOpen] = useState(false)
 
   return (
     <div className="flex justify-end">
       <RowMenu label={t("menu", { order: row.id })}>
         <DropdownMenuItem
           onAction={() => {
-            setOpen(true)
+            setIsOpen(true)
           }}
           textValue={t("open")}
         >
@@ -171,10 +171,10 @@ export const UnlicensedOrderActions = ({ row }: { readonly row: UnlicensedOrder 
           {t("open")}
         </DropdownMenuItem>
       </RowMenu>
-      <Dialog className="sm:max-w-lg" isOpen={isOpen} onOpenChange={setOpen}>
+      <Dialog className="sm:max-w-lg" isOpen={isOpen} onOpenChange={setIsOpen}>
         <AssignOrderForm
           onAssigned={() => {
-            setOpen(false)
+            setIsOpen(false)
           }}
           order={row}
         />

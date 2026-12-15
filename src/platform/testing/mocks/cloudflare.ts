@@ -237,8 +237,7 @@ export const env = {
 
 export const waitUntil = (promise: Promise<unknown>): void => {
   pendingTasks.add(promise)
-  const settle = () => pendingTasks.delete(promise)
-  void promise.then(settle, settle)
+  void Promise.allSettled([promise]).then(() => pendingTasks.delete(promise))
 }
 
 export const flushWaitUntil = async (): Promise<void> => {

@@ -75,8 +75,8 @@ describe("create-product", () => {
       }),
     ).resolves.toMatchObject(dbMocks.dbRow)
 
-    expect(dbMocks.insertMock).toHaveBeenCalledTimes(1)
-    expect(getSessionMock).toHaveBeenCalledTimes(1)
+    expect(dbMocks.insertMock).toHaveBeenCalledOnce()
+    expect(getSessionMock).toHaveBeenCalledOnce()
   })
 
   it("returns a domain error when the caller is not an admin", async () => {

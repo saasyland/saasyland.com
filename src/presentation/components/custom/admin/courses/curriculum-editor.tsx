@@ -222,7 +222,7 @@ const LessonRow = ({ courseId, lesson, number }: LessonRowProps): JSX.Element =>
   const t = useTranslations("pages.admin.courses")
   const title = localize(lesson.title, getCurrentLocale())
 
-  const [isDeleting, setDeleting] = useState(false)
+  const [isDeleting, setIsDeleting] = useState(false)
 
   const { holders } = useCourseAccessNames()
   const remove = useCurriculumMutation(deleteLessonMutation)
@@ -252,7 +252,7 @@ const LessonRow = ({ courseId, lesson, number }: LessonRowProps): JSX.Element =>
             <DropdownMenuSeparator />
             <DropdownMenuItem
               onAction={() => {
-                setDeleting(true)
+                setIsDeleting(true)
               }}
               variant="destructive"
               textValue={t("curriculum.delete")}
@@ -267,7 +267,7 @@ const LessonRow = ({ courseId, lesson, number }: LessonRowProps): JSX.Element =>
             onConfirm={() => {
               remove.mutate({ lessonId: lesson.id })
             }}
-            onOpenChange={setDeleting}
+            onOpenChange={setIsDeleting}
             title={t("curriculum.deleteLessonTitle")}
           />
         </div>
@@ -413,7 +413,7 @@ const CurriculumList = ({ editor }: { readonly editor: Course["editor"] }): JSX.
 
 export const CurriculumEditor = ({ editor }: { readonly editor: Course["editor"] }): JSX.Element => {
   const t = useTranslations("pages.admin.courses.curriculum")
-  const [isAdding, setAdding] = useState(false)
+  const [isAdding, setIsAdding] = useState(false)
 
   return (
     <Card>
@@ -426,14 +426,14 @@ export const CurriculumEditor = ({ editor }: { readonly editor: Course["editor"]
         </div>
         <Button
           onPress={() => {
-            setAdding(true)
+            setIsAdding(true)
           }}
           size="sm"
         >
           <Plus aria-hidden className="size-4" />
           {t("addChapter")}
         </Button>
-        <ChapterDialog courseId={editor.course.id} isOpen={isAdding} onOpenChange={setAdding} />
+        <ChapterDialog courseId={editor.course.id} isOpen={isAdding} onOpenChange={setIsAdding} />
       </CardHeader>
       <CardContent>
         {editor.chapters.length === 0 && <p className="text-sm text-muted-foreground">{t("empty")}</p>}

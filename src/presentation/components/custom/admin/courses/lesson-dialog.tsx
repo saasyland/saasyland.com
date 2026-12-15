@@ -98,13 +98,13 @@ export const LessonDialog = ({ chapterId, trigger }: LessonDialogProps): JSX.Ele
   const t = useTranslations("pages.admin.courses.lesson")
   const queryClient = useQueryClient()
   const refuseTakenSlug = useSlugConflict({ controlId: "lesson-slug", message: "lessonSlugTaken" })
-  const [isOpen, setOpen] = useState(false)
+  const [isOpen, setIsOpen] = useState(false)
   const [recording, setRecording] = useState<File>()
 
   const { holders } = useCourseAccessNames()
 
   const changeOpen = (open: boolean): void => {
-    setOpen(open)
+    setIsOpen(open)
     setRecording(undefined)
   }
   const onSuccess = async ({ id }: { id: string }, { format }: Lesson["createLesson"]): Promise<void> => {

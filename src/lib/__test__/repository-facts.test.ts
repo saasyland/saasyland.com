@@ -316,6 +316,7 @@ describe("collectSonarTypeAwareRules", () => {
     expect(rows.get("sonarjs/slow-regex")).toStrictEqual(["sonarjs/slow-regex"])
     expect(rows.get("sonarjs/no-alphabetical-sort")).toStrictEqual(["typescript/require-array-sort-compare"])
     expect(rows.get("sonarjs/argument-type")).toStrictEqual(["TS2345"])
+    expect(rows.get("sonarjs/assertions-in-tests")).toStrictEqual(["expect.requireAssertions"])
     expect(rows.get("sonarjs/function-return-type")).toStrictEqual([])
     expect(rows.size).toBe(Object.keys(SONAR_TYPE_AWARE_RULES).length)
   })

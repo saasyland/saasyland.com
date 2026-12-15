@@ -95,12 +95,17 @@ export const contentIndexes = (): Plugin => {
     },
     configureServer(server) {
       server.middlewares.use(SEARCH_INDEX_ROUTE, (request, response, next) => {
-        localeOf(SEARCH_INDEX_REQUEST.exec(request.url ?? "")?.groups?.["locale"])
-          .then(searchIndexOf)
-          .then((json) => {
+        const respond = async (): Promise<void> => {
+          try {
+            const json = await searchIndexOf(await localeOf(SEARCH_INDEX_REQUEST.exec(request.url ?? "")?.groups?.["locale"]))
             response.setHeader("Content-Type", JSON_CONTENT_TYPE)
             response.end(json)
-          }, next)
+          } catch (error: unknown) {
+            next(error)
+          }
+        }
+
+        void respond()
       })
     },
     load: {

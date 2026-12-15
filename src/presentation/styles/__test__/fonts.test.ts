@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { expect, it } from "vite-plus/test"
+
 it("serves the original Geist font files locally with both CSS variables", () => {
   const css = readFileSync(resolve("src/presentation/styles/fonts.css"), "utf8")
   expect(css).toContain("--font-geist-sans")

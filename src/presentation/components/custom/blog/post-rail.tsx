@@ -7,8 +7,6 @@ import { cn } from "~/src/lib/cn"
 
 const route = getRouteApi("/_site/_marketing/blog/$")
 
-const CURRENT_POST = '[aria-current="page"]'
-
 const RAIL_OFFSET_RATIO = 3
 
 interface PostRailListProps {
@@ -38,13 +36,15 @@ export const PostRail = (): JSX.Element => {
 
   const { post, posts } = route.useLoaderData()
 
+  const currentIndex = posts.findIndex(({ url }) => url === post.url)
+
   useEffect(() => {
     const rail = railRef.current
-    const current = rail?.querySelector(CURRENT_POST)
+    const current = rail?.children.item(currentIndex)
     if (rail !== null && current instanceof HTMLElement) {
       rail.scrollTop = current.offsetTop - rail.clientHeight / RAIL_OFFSET_RATIO
     }
-  }, [post.url])
+  }, [currentIndex])
 
   return (
     <aside className="hidden xl:block">

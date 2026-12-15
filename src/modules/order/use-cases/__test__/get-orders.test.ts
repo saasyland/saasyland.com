@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import * as zod from "zod"
 
 import { executeQuery } from "~/src/platform/testing/lib/query"
 
@@ -195,11 +196,11 @@ describe("get-orders ranges and choices", () => {
   })
 
   it("refuses a status, country, range or sort column it does not know", () => {
-    expect(() => getOrdersPageQuery({ filters: { country: ["XX"] } })).toThrow()
-    expect(() => getOrdersPageQuery({ filters: { status: ["lost"] } })).toThrow()
-    expect(() => getOrdersPageQuery({ filters: { placedAt: { from: 0.5 } } })).toThrow()
-    expect(() => getOrdersPageQuery({ filters: { totalAmount: { min: Number.POSITIVE_INFINITY } } })).toThrow()
-    expect(() => getOrdersPageQuery({ sorting: [{ desc: false, id: "customer" }] })).toThrow()
+    expect(() => getOrdersPageQuery({ filters: { country: ["XX"] } })).toThrow(zod.ZodError)
+    expect(() => getOrdersPageQuery({ filters: { status: ["lost"] } })).toThrow(zod.ZodError)
+    expect(() => getOrdersPageQuery({ filters: { placedAt: { from: 0.5 } } })).toThrow(zod.ZodError)
+    expect(() => getOrdersPageQuery({ filters: { totalAmount: { min: Number.POSITIVE_INFINITY } } })).toThrow(zod.ZodError)
+    expect(() => getOrdersPageQuery({ sorting: [{ desc: false, id: "customer" }] })).toThrow(zod.ZodError)
   })
 
   it("rejects a caller without the permission to read orders", async () => {

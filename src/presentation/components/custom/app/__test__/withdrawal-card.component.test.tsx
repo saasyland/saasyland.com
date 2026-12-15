@@ -106,8 +106,8 @@ describe("withdrawal card", () => {
     if (shown === null) {
       throw new Error("The withdrawal heading is outside a card")
     }
-    expect(within(shown).getByText(contractLine)).toBeTruthy()
-    expect(within(shown).getByText(matchedText(text))).toBeTruthy()
+    expect(within(shown).getByText(contractLine)).toBeInTheDocument()
+    expect(within(shown).getByText(matchedText(text))).toBeInTheDocument()
     expect(within(shown).getByRole("button", { name: card.open })).toHaveTextContent("Withdraw from contract here")
     expect(within(shown).queryByRole("status")).toBeNull()
   })
@@ -119,7 +119,7 @@ describe("withdrawal card", () => {
       screen.getByText(
         "You asked for immediate supply at checkout, so the right of withdrawal ended when your licence key was issued, and you first used the purchase on Nov 11, 2026, 4:20 PM UTC, when you opened a paid lesson. You can still send a withdrawal statement, and we will reply.",
       ),
-    ).toBeTruthy()
+    ).toBeInTheDocument()
   })
 
   it("opens the statement with the account's details, sends it and then says when it was received", async () => {
@@ -136,13 +136,13 @@ describe("withdrawal card", () => {
 
     await user.click(screen.getByRole("button", { name: card.open }))
     const dialog = await screen.findByRole("dialog", { name: form.title })
-    expect(within(dialog).getByText(contractLine)).toBeTruthy()
+    expect(within(dialog).getByText(contractLine)).toBeInTheDocument()
     expect(within(dialog).getByRole("textbox", { name: form.name })).toHaveValue("Ada Buyer")
     expect(within(dialog).getByRole("textbox", { name: form.email })).toHaveValue("ada@example.test")
     expect(within(dialog).getByRole("textbox", { name: form.reference })).toHaveValue("SAASY-0042")
     await user.click(within(dialog).getByRole("button", { name: form.confirm }))
 
-    expect(await within(dialog).findByRole("heading", { level: 3, name: receipt.title })).toBeTruthy()
+    expect(await within(dialog).findByRole("heading", { level: 3, name: receipt.title })).toBeInTheDocument()
     expect(invalidate).toHaveBeenCalledWith({ queryKey: WITHDRAWAL_QUERY_KEYS.ALL })
     await waitFor(() => {
       expect(screen.getByRole("status", { hidden: true })).toHaveTextContent(t("card.received", { submittedAt: dateTime(RECEIVED_AT) }))

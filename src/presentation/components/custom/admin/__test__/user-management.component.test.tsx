@@ -548,6 +548,31 @@ describe("deleting a user", () => {
   })
 })
 
+const submitPasswordReset = async (
+  settle: (pending: PromiseWithResolvers<{ status: boolean }>) => void,
+): Promise<ReturnType<typeof renderUsers>> => {
+  const pending = Promise.withResolvers<{ status: boolean }>()
+  resetPassword.mockReturnValueOnce(pending.promise)
+  const rendered = renderUsers()
+  await chooseAction(rendered.user, labels.actions.row.resetPassword)
+  const dialog = screen.getByRole("dialog")
+  const input = within(dialog).getByLabelText(labels.actions.resetPasswordDialog.password)
+  await fill(rendered.user, input, "StrongerPass1!")
+  fireEvent.blur(input)
+  const submit = within(dialog).getByRole("button", { name: labels.actions.resetPasswordDialog.confirm })
+  await rendered.user.click(submit)
+  await waitFor(() => {
+    expect(submit).toHaveAttribute("aria-disabled", "true")
+  })
+  expect(resetPassword).toHaveBeenCalledWith({ newPassword: "StrongerPass1!", userId: ada.id }, expect.anything())
+  await act(async () => {
+    settle(pending)
+    await pending.promise.catch(() => {})
+  })
+
+  return rendered
+}
+
 describe("resetting a password", () => {
   it("cancels a password reset without sending a request", async () => {
     const { user } = renderUsers()
@@ -557,39 +582,25 @@ describe("resetting a password", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
   })
 
-  it.each([false, true])("submits a validated password reset and reports the outcome (error: %s)", async (fails) => {
-    const pending = Promise.withResolvers<{ status: boolean }>()
-    resetPassword.mockReturnValueOnce(pending.promise)
-    const { user, invalidateQueries } = renderUsers()
-    await chooseAction(user, labels.actions.row.resetPassword)
-    const dialog = screen.getByRole("dialog")
-    const input = within(dialog).getByLabelText(labels.actions.resetPasswordDialog.password)
-    await fill(user, input, "StrongerPass1!")
-    fireEvent.blur(input)
-    const submit = within(dialog).getByRole("button", { name: labels.actions.resetPasswordDialog.confirm })
-    await user.click(submit)
+  it("submits a validated password reset and reports a refusal", async () => {
+    const { invalidateQueries } = await submitPasswordReset((pending) => {
+      pending.reject(FORBIDDEN)
+    })
+
+    expect(toast.error).toHaveBeenCalledWith(errorsMessages.codes.FORBIDDEN)
+    expect(invalidateQueries).not.toHaveBeenCalled()
+  })
+
+  it("submits a validated password reset and reports its success", async () => {
+    const { invalidateQueries } = await submitPasswordReset((pending) => {
+      pending.resolve({ status: true })
+    })
+
     await waitFor(() => {
-      expect(submit).toHaveAttribute("aria-disabled", "true")
+      expect(toast.success).toHaveBeenCalledWith(labels.actions.feedback.resetPasswordSuccess)
     })
-    expect(resetPassword).toHaveBeenCalledWith({ newPassword: "StrongerPass1!", userId: ada.id }, expect.anything())
-    await act(async () => {
-      if (fails) {
-        pending.reject(FORBIDDEN)
-      } else {
-        pending.resolve({ status: true })
-      }
-      await pending.promise.catch(() => {})
-    })
-    if (fails) {
-      expect(toast.error).toHaveBeenCalledWith(errorsMessages.codes.FORBIDDEN)
-      expect(invalidateQueries).not.toHaveBeenCalled()
-    } else {
-      await waitFor(() => {
-        expect(toast.success).toHaveBeenCalledWith(labels.actions.feedback.resetPasswordSuccess)
-      })
-      expect(invalidateQueries).toHaveBeenCalledExactlyOnceWith({ queryKey: USER_QUERY_KEYS.ALL })
-      expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
-    }
+    expect(invalidateQueries).toHaveBeenCalledExactlyOnceWith({ queryKey: USER_QUERY_KEYS.ALL })
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
   })
 })
 

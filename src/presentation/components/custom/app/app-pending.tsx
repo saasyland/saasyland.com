@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { usePagePending } from "~/src/hooks/use-page-pending"
+import { usePendingRoute } from "~/src/hooks/use-pending-route"
 
 import { APP_NAVIGATION, APP_RESOURCE_NAVIGATION } from "~/src/data/navigation"
 import { WORKSPACE_CONTENT_CLASS, WORKSPACE_SCROLLER_CLASS } from "~/src/data/workspace"
@@ -66,7 +66,7 @@ const AppSidebarPending = (): JSX.Element => (
 )
 
 export const AppPending = (): JSX.Element => {
-  const Page = usePagePending("/app")
+  const Page = usePendingRoute("/app")?.options.pendingComponent
 
   return (
     <div className="flex h-svh w-full overflow-hidden">

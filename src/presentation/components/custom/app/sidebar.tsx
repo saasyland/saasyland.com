@@ -40,7 +40,7 @@ export const AppSidebar = (): JSX.Element => {
   const pathname = useRouterState({ select: (state) => state.location.pathname })
   const { user } = route.useRouteContext().session
   const { setOpenMobile } = useSidebar()
-  const [isShortcutsOpen, setShortcutsOpen] = useState(false)
+  const [isShortcutsOpen, setIsShortcutsOpen] = useState(false)
   const name = user.name || user.email
 
   const closeMobile = (): void => {
@@ -124,7 +124,7 @@ export const AppSidebar = (): JSX.Element => {
                     className="h-9 gap-2.5 text-body-sm text-muted-foreground"
                     onPress={() => {
                       closeMobile()
-                      setShortcutsOpen(true)
+                      setIsShortcutsOpen(true)
                     }}
                   >
                     <Keyboard aria-hidden strokeWidth={1.5} />
@@ -149,7 +149,7 @@ export const AppSidebar = (): JSX.Element => {
           </section>
         </SidebarFooter>
       </Sidebar>
-      <KeyboardShortcutsDialog isOpen={isShortcutsOpen} onOpenChange={setShortcutsOpen} />
+      <KeyboardShortcutsDialog isOpen={isShortcutsOpen} onOpenChange={setIsShortcutsOpen} />
     </>
   )
 }

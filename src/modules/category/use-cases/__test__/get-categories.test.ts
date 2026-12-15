@@ -73,7 +73,7 @@ describe("list-categories", () => {
     ])
     expect(result.total).toBe(12)
 
-    expect(getSessionMock).toHaveBeenCalledTimes(1)
+    expect(getSessionMock).toHaveBeenCalledOnce()
   })
 
   it("rejects when the caller is not an admin", async () => {

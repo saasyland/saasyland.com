@@ -36,9 +36,11 @@ describe("settleQueries", () => {
     const license = pendingFetch(queryClient, LICENSE_KEY)
 
     let settled = false
-    const settling = settleQueries(queryClient).then(() => {
+    const markSettled = async (): Promise<void> => {
+      await settleQueries(queryClient)
       settled = true
-    })
+    }
+    const settling = markSettled()
     session.response.resolve("admin")
     await session.fetching
     const refetch = pendingFetch(queryClient, SESSION_KEY)

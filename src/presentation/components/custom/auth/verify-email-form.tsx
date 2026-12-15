@@ -123,7 +123,7 @@ export const VerifyEmailHeading = (): JSX.Element => {
 
 export const VerifyEmailForm = (): JSX.Element => {
   const t = useTranslations("pages.auth.verify-email")
-  const [isChanging, setChanging] = useState(false)
+  const [isChanging, setIsChanging] = useState(false)
   const continued = useRef(false)
 
   const { address, confirmed, signedIn, status, unconfirmedEmail } = useVerifyEmailState()
@@ -163,7 +163,7 @@ export const VerifyEmailForm = (): JSX.Element => {
       {signedIn && isChanging && (
         <ChangeEmailForm
           onDone={() => {
-            setChanging(false)
+            setIsChanging(false)
           }}
         />
       )}
@@ -224,7 +224,7 @@ export const VerifyEmailForm = (): JSX.Element => {
           className="h-11 px-5 text-body-sm"
           onPress={() => {
             form.setFieldValue("email", "", { dontUpdateMeta: true, dontValidate: true })
-            setChanging(true)
+            setIsChanging(true)
           }}
           variant="ghost"
         >

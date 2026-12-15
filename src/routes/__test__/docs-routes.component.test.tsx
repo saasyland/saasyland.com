@@ -167,9 +167,9 @@ afterEach(() => {
 })
 
 it.each([
-  { href: "/docs", slug: undefined, path: "index.mdx", title: "Introduction" },
-  { href: "/docs/getting-started", slug: "getting-started", path: "getting-started.mdx", title: "getting-started" },
-])("loads documentation and its metadata at $href", async ({ href, slug, path, title }) => {
+  { href: "/docs", pageArguments: [], path: "index.mdx", title: "Introduction" },
+  { href: "/docs/getting-started", pageArguments: ["getting-started"], path: "getting-started.mdx", title: "getting-started" },
+])("loads documentation and its metadata at $href", async ({ href, pageArguments, path, title }) => {
   const router = createDocsRouter({ href, layout: () => LAYOUT_DATA })
   renderDocs(router)
   await act(() => router.load())
@@ -187,11 +187,7 @@ it.each([
   expect(screen.getByTestId("sidebar-collapsible")).toHaveTextContent("false")
   expect(screen.getByRole("contentinfo")).toBeInTheDocument()
   expect(docsContent.useContent).toHaveBeenCalledWith(expect.objectContaining({ path, title }))
-  if (slug === undefined) {
-    expect(loadDocsPage).toHaveBeenCalledWith()
-  } else {
-    expect(loadDocsPage).toHaveBeenCalledWith(slug)
-  }
+  expect(loadDocsPage).toHaveBeenCalledWith(...pageArguments)
   expect(router.state.matches.at(-1)?.loaderData).toMatchObject({
     description: "Documentation description",
     locale: "en-US",

@@ -1,4 +1,4 @@
-import { RuleTester } from "vite-plus/lint/plugins-dev"
+import { createRuleTester } from "~/src/platform/testing/lib/rule-tester"
 
 import {
   noComments,
@@ -9,7 +9,7 @@ import {
   zodNamespaceImport,
 } from "~/scripts/code-style-lint-plugin"
 
-const tester = new RuleTester({ languageOptions: { parserOptions: { lang: "tsx" } } })
+const tester = createRuleTester()
 
 const comment = { messageId: "comment" }
 const directive = { messageId: "directive" }

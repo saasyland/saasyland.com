@@ -281,7 +281,7 @@ describe("buying a license", () => {
     const { queryClient } = await renderApp(ROUTES.APP.LICENSE)
 
     expect(within(await offer()).getByRole("region", { name: SECTION_NAME })).toBeInTheDocument()
-    expect(catalogueMock).toHaveBeenCalledTimes(1)
+    expect(catalogueMock).toHaveBeenCalledOnce()
     expect(queryClient.getQueryData(catalogueQuery({ locale: I18N.DEFAULT_LOCALE }).queryKey)).toBeDefined()
   })
 

@@ -4,7 +4,7 @@ import { noop } from "@tanstack/react-query"
 import { Link, useLinkProps } from "@tanstack/react-router"
 import { ArrowUpRight, Globe, Menu, X } from "lucide-react"
 import { FocusScope } from "react-aria/FocusScope"
-import { UNSAFE_PortalProvider } from "react-aria/PortalProvider"
+import { UNSAFE_PortalProvider as PortalProvider } from "react-aria/PortalProvider"
 import { useTranslations } from "use-intl/react"
 
 import { useSiteNavigation } from "~/src/hooks/use-site-navigation"
@@ -105,7 +105,7 @@ const MenuPanel = ({ children }: { readonly children: ReactNode }): JSX.Element 
       role="dialog"
     >
       <FocusScope contain={isOpen}>
-        <UNSAFE_PortalProvider getContainer={menuPanel}>{children}</UNSAFE_PortalProvider>
+        <PortalProvider getContainer={menuPanel}>{children}</PortalProvider>
       </FocusScope>
     </div>
   )
@@ -137,8 +137,8 @@ const MenuContent = (): JSX.Element => {
         <div className="mx-auto w-full max-w-site px-6 pb-10 md:px-10">
           <nav aria-label={t("ariaLabel")}>
             <ul className="divide-y divide-border">
-              {header.map((entry, position) => (
-                <li key={position}>
+              {header.map((entry) => (
+                <li key={entry.label}>
                   <Link
                     {...(entry.hash === undefined ? {} : { activeOptions: { includeHash: true }, hash: entry.hash })}
                     {...followAttributes(entry.to)}

@@ -25,15 +25,14 @@ export const BackupCodes = ({ backupCodes, onDone }: BackupCodesProps): JSX.Elem
 
   const file = [t("backupCodesFile", { appName: APP_NAME, email }), "", ...backupCodes, ""].join("\n")
 
-  const copy = (): void => {
-    navigator.clipboard.writeText(backupCodes.join("\n")).then(
-      () => {
-        toast.success(t("codesCopied"))
-      },
-      () => {
-        toast.error(t("copyFailed"))
-      },
-    )
+  const copy = async (): Promise<void> => {
+    try {
+      await navigator.clipboard.writeText(backupCodes.join("\n"))
+    } catch {
+      toast.error(t("copyFailed"))
+      return
+    }
+    toast.success(t("codesCopied"))
   }
 
   return (
@@ -44,7 +43,13 @@ export const BackupCodes = ({ backupCodes, onDone }: BackupCodesProps): JSX.Elem
         ))}
       </ul>
       <div className="grid grid-cols-2 gap-2">
-        <Button className="w-full" onPress={copy} variant="outline">
+        <Button
+          className="w-full"
+          onPress={() => {
+            void copy()
+          }}
+          variant="outline"
+        >
           <Copy aria-hidden />
           {t("copyCodes")}
         </Button>

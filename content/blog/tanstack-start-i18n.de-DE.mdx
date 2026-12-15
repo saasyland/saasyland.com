@@ -215,7 +215,7 @@ Drei Teile sorgen dafür, dass das funktioniert:
 export const TranslationsProvider = ({ children }: Readonly<{ children: ReactNode }>): JSX.Element => {
   const locale = getCurrentLocale()
   const matches = useMatches()
-  const [timeZone = I18N.DEFAULT_TIMEZONE] = TIME_ZONE_HOOKS.map((useTimeZone) => useTimeZone())
+  const timeZone = useTimeZone()
 
   const namespaces = useMemo(
     () => [...new Set([...ROOT_NAMESPACES, ...matches.flatMap((match) => match.staticData.namespaces ?? [])])],

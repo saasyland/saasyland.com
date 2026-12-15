@@ -121,12 +121,12 @@ const signInRequests = (): Request[] =>
   fetchMock.mock.calls.filter(([url]) => url.pathname === SOCIAL_SIGN_IN_PATH).map(([url, init]) => new Request(url, init))
 
 const expectRefusal = async (...problems: readonly string[]): Promise<void> => {
-  const failure = expect(verifyDeployment(ENVIRONMENT.PRODUCTION)).rejects.toThrow(
-    new Error([`The production Worker at ${ORIGIN} is deployed but does not answer as expected:`, ...problems].join("\n")),
-  )
-  await vi.advanceTimersByTimeAsync(EVERY_RETRY_MS)
+  const refusal = new Error([`The production Worker at ${ORIGIN} is deployed but does not answer as expected:`, ...problems].join("\n"))
 
-  await failure
+  await Promise.all([
+    expect(verifyDeployment(ENVIRONMENT.PRODUCTION)).rejects.toThrow(refusal),
+    vi.advanceTimersByTimeAsync(EVERY_RETRY_MS),
+  ])
 }
 
 beforeEach(() => {

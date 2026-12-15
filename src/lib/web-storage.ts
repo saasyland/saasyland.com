@@ -2,9 +2,9 @@ export const WEB_STORAGE = { LOCAL: "localStorage", SESSION: "sessionStorage" } 
 
 type WebStorage = (typeof WEB_STORAGE)[keyof typeof WEB_STORAGE]
 
-export const withWebStorage = <Result>(storage: WebStorage, use: (area: Storage) => Result, unavailable: Result): Result => {
+export const withWebStorage = <Result>(storage: WebStorage, read: (area: Storage) => Result, unavailable: Result): Result => {
   try {
-    return use(globalThis[storage])
+    return read(globalThis[storage])
   } catch {
     return unavailable
   }

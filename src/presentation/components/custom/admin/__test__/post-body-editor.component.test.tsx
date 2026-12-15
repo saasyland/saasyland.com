@@ -50,7 +50,7 @@ describe("the body editor", () => {
     await user.click(textbox)
     await user.keyboard("x")
     await waitFor(() => {
-      expect(onChange).toHaveBeenCalled()
+      expect(onChange).toHaveBeenCalledWith(expect.stringContaining("x"))
     })
   })
 })

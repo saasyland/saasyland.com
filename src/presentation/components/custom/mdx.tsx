@@ -48,12 +48,20 @@ import { TierPrice, TierPriceInHours } from "~/src/presentation/components/custo
 const INTERNAL_PREFIX = "/"
 const TASK_LIST_ITEM = "task-list-item"
 
-const MdxLink = ({ href, ...props }: ComponentProps<"a">): JSX.Element => {
+const MdxLink = ({ children, href, ...props }: ComponentProps<"a">): JSX.Element => {
   if (href?.startsWith(INTERNAL_PREFIX) === true) {
-    return <a href={localizeHref({ href, locale: getCurrentLocale() })} {...followAttributes(href)} {...props} />
+    return (
+      <a href={localizeHref({ href, locale: getCurrentLocale() })} {...followAttributes(href)} {...props}>
+        {children}
+      </a>
+    )
   }
 
-  return <a href={href} {...props} />
+  return (
+    <a href={href} {...props}>
+      {children}
+    </a>
+  )
 }
 
 const MdxCard = (props: ComponentProps<typeof Card>): JSX.Element => {

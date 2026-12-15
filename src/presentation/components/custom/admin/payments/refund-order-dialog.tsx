@@ -274,14 +274,14 @@ const RefundOrderForm = ({ onRefunded, orderId, refundable }: RefundTarget & { r
 
 export const RefundOrderButton = ({ orderId, refundable }: RefundTarget): JSX.Element => {
   const t = useTranslations("pages.admin.orders.detail.refund")
-  const [isOpen, setOpen] = useState(false)
+  const [isOpen, setIsOpen] = useState(false)
 
   return (
     <>
       <Button
         className="h-9 gap-2"
         onPress={() => {
-          setOpen(true)
+          setIsOpen(true)
         }}
         size="sm"
         variant="outline"
@@ -289,10 +289,10 @@ export const RefundOrderButton = ({ orderId, refundable }: RefundTarget): JSX.El
         <Undo2 aria-hidden className="size-4" />
         {t("open")}
       </Button>
-      <Dialog className="sm:max-w-lg" isOpen={isOpen} onOpenChange={setOpen}>
+      <Dialog className="sm:max-w-lg" isOpen={isOpen} onOpenChange={setIsOpen}>
         <RefundOrderForm
           onRefunded={() => {
-            setOpen(false)
+            setIsOpen(false)
           }}
           orderId={orderId}
           refundable={refundable}
@@ -302,14 +302,12 @@ export const RefundOrderButton = ({ orderId, refundable }: RefundTarget): JSX.El
   )
 }
 
-export const OrderRefund = ({ orderId }: { readonly orderId: string }): JSX.Element => {
+export const OrderRefund = ({ orderId }: { readonly orderId: string }): JSX.Element | undefined => {
   const { polar } = useSuspenseQuery(orderPolarQuery({ orderId })).data
 
-  return (
-    <>
-      {polar.read === POLAR_READ.AVAILABLE && polar.refundable.amount > 0 && (
-        <RefundOrderButton orderId={orderId} refundable={polar.refundable} />
-      )}
-    </>
-  )
+  if (polar.read !== POLAR_READ.AVAILABLE || polar.refundable.amount <= 0) {
+    return
+  }
+
+  return <RefundOrderButton orderId={orderId} refundable={polar.refundable} />
 }

@@ -55,8 +55,8 @@ const SUGGESTIONS = I18N.SUPPORTED_LOCALES.map((locale) => {
   return { close: t("close"), label: t("label"), locale, message: t("message"), switch: t("switch") }
 })
 
-const dismissOnEscape = (event: KeyboardEvent): void => {
-  if (event.key === "Escape") {
+const dismissOnEscape = ({ key }: Pick<KeyboardEvent, "key">): void => {
+  if (key === "Escape") {
     dismissLocaleSuggestion()
   }
 }
@@ -79,7 +79,6 @@ export const LocaleSuggestion = (): JSX.Element => {
           )}
           key={suggestion.locale}
           lang={suggestion.locale}
-          onKeyDown={dismissOnEscape}
         >
           <p className="col-start-2 flex min-w-0 items-center gap-2 text-body-sm">
             <Languages aria-hidden className="size-3.5 shrink-0 text-ring" />
@@ -89,6 +88,7 @@ export const LocaleSuggestion = (): JSX.Element => {
               href={localizePathname({ locale: suggestion.locale, pathname })}
               hrefLang={suggestion.locale}
               onClick={settleLocaleSuggestion}
+              onKeyDown={dismissOnEscape}
             >
               {suggestion.switch}
               <ArrowRight
@@ -100,6 +100,7 @@ export const LocaleSuggestion = (): JSX.Element => {
           <Button
             aria-label={suggestion.close}
             className="justify-self-end text-muted-foreground max-lg:w-11 lg:-mr-1.75"
+            onKeyDown={dismissOnEscape}
             onPress={dismissLocaleSuggestion}
             size="icon-sm"
             variant="ghost"

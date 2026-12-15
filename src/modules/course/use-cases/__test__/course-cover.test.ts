@@ -140,7 +140,7 @@ describe("uploadCourseCover", () => {
 
     await expect(upload()).rejects.toThrow(ERROR_CODES.INTERNAL_ERROR)
     await expect(storedCover()).resolves.toBe(cover)
-    expect(remove).toHaveBeenCalledTimes(1)
+    expect(remove).toHaveBeenCalledOnce()
     expect(remove.mock.calls[0]?.[0]).not.toContain(cover)
   })
 

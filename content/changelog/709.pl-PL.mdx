@@ -1,0 +1,3 @@
+- Dodano: `vp lint`, a z nim `bun run check` i hook pre-commit, uruchamia wtyczki oxlint `react`, `jsx-a11y`, `import` i `promise` na każdym pliku oraz `vitest` w testach jednostkowych, więc reguły hooków Reacta, sprawdzenia React Compilera i reguły dostępności oblewają sprawdzenie; `expect.requireAssertions` z Vitesta oblewa test bez asercji. Zob. [Lint i formatowanie](/docs/tooling/lint-format#plugins).
+- Zmieniono: każdy wskaźnik pulpitu administracyjnego deklaruje w `DASHBOARD_STATS` komponent `Value` zamiast hooka `useValue`, a szkielet layoutu odczytuje szkielet swojej strony przez `usePendingRoute`. Zob. [Pliki tras](/docs/conventions/routes).
+- Zmieniono: nagłówek nie wczytuje już z wyprzedzeniem strony, która jest na ekranie.

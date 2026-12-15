@@ -120,7 +120,7 @@ describe("confirm-newsletter-subscription", () => {
 
     await expect(confirmNewsletterSubscription({ data: { token: TOKEN } })).resolves.toMatchObject({ confirmed: true })
 
-    expect(consoleError).toHaveBeenCalledTimes(1)
+    expect(consoleError).toHaveBeenCalledOnce()
     consoleError.mockRestore()
   })
 

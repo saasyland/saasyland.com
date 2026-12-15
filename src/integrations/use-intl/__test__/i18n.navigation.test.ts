@@ -8,6 +8,7 @@ import {
   localizeHref,
   localizePathname,
 } from "~/src/integrations/use-intl/i18n.paths"
+
 describe("router locale rewrites", () => {
   it("canonicalizes the short aliases used by existing links", () => {
     expect(canonicalizePathname("/pl/docs")).toBe("/pl-PL/docs")

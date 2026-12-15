@@ -204,13 +204,20 @@ const CancelButton = ({ lessonId, uploadId }: { readonly lessonId: string; reado
 
   const { cancel } = useVideoUpload(lessonId)
 
+  const cancelUpload = async (): Promise<void> => {
+    try {
+      await cancel(uploadId)
+    } catch (error: unknown) {
+      toast.error(errorMessage(error))
+      return
+    }
+    toast.success(t("cancelled"))
+  }
+
   return (
     <Button
       onPress={() => {
-        cancel(uploadId).then(
-          () => toast.success(t("cancelled")),
-          (error: unknown) => toast.error(errorMessage(error)),
-        )
+        void cancelUpload()
       }}
       size="sm"
       variant="ghost"

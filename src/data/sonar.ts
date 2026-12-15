@@ -4,12 +4,14 @@ export const SONAR_COVERAGE = {
   NATIVE: "native",
   NONE: "none",
   SONAR: "sonar",
+  TEST_RUN: "test-run",
   TYPE_CHECK: "type-check",
 } as const
 
 export type SonarCoverage =
   | { readonly by: typeof SONAR_COVERAGE.NATIVE; readonly rules: readonly string[] }
   | { readonly by: typeof SONAR_COVERAGE.NONE | typeof SONAR_COVERAGE.SONAR }
+  | { readonly by: typeof SONAR_COVERAGE.TEST_RUN; readonly options: readonly string[] }
   | { readonly by: typeof SONAR_COVERAGE.TYPE_CHECK; readonly codes: readonly string[] }
 
 export const SONAR_RULES: readonly string[] = [
@@ -193,7 +195,7 @@ export const SONAR_TYPE_AWARE_RULES = {
   "argument-type": { by: SONAR_COVERAGE.TYPE_CHECK, codes: ["TS2345"] },
   "arguments-order": { by: SONAR_COVERAGE.SONAR },
   "array-callback-without-return": { by: SONAR_COVERAGE.NATIVE, rules: ["array-callback-return"] },
-  "assertions-in-tests": { by: SONAR_COVERAGE.NONE },
+  "assertions-in-tests": { by: SONAR_COVERAGE.TEST_RUN, options: ["expect.requireAssertions"] },
   "bitwise-operators": { by: SONAR_COVERAGE.TYPE_CHECK, codes: ["TS2447"] },
   "concise-regex": { by: SONAR_COVERAGE.SONAR },
   deprecation: { by: SONAR_COVERAGE.NATIVE, rules: ["typescript/no-deprecated"] },

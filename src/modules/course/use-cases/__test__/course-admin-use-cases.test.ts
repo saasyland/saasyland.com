@@ -291,7 +291,7 @@ describe("createCourse", () => {
   ])("rejects $name", async ({ input }) => {
     signInAs(ROLE_CODES.ADMIN)
 
-    await expect(executeMutation(createCourseMutation, input)).rejects.toThrow()
+    await expect(executeMutation(createCourseMutation, input)).rejects.toThrow(ERROR_CODES.VALIDATION)
     await expect(db.select().from(course)).resolves.toHaveLength(3)
   })
 
@@ -342,7 +342,7 @@ describe("deleteCourses", () => {
     signInAs(ROLE_CODES.ADMIN)
 
     await expect(executeMutation(deleteCoursesMutation, { courseIds: [MISSING_ID] })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
-    await expect(executeMutation(deleteCoursesMutation, { courseIds: [] })).rejects.toThrow()
+    await expect(executeMutation(deleteCoursesMutation, { courseIds: [] })).rejects.toThrow(ERROR_CODES.VALIDATION)
   })
 
   it("is for staff only", async () => {
@@ -389,7 +389,7 @@ describe("moveCourse", () => {
     signInAs(ROLE_CODES.ADMIN)
 
     await expect(executeMutation(moveCourseMutation, { courseId: MISSING_ID, offset: -1 })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
-    await expect(executeMutation(moveCourseMutation, { courseId: IDS.COURSE, offset: 0.5 })).rejects.toThrow()
+    await expect(executeMutation(moveCourseMutation, { courseId: IDS.COURSE, offset: 0.5 })).rejects.toThrow(ERROR_CODES.VALIDATION)
   })
 
   it("is for staff only", async () => {

@@ -52,8 +52,8 @@ describe("delete-product", () => {
 
     await expect(executeMutation(deleteProductMutation, { productId: PRODUCT_ID })).resolves.toMatchObject({ id: PRODUCT_ID })
 
-    expect(dbMocks.deleteMock).toHaveBeenCalledTimes(1)
-    expect(getSessionMock).toHaveBeenCalledTimes(1)
+    expect(dbMocks.deleteMock).toHaveBeenCalledOnce()
+    expect(getSessionMock).toHaveBeenCalledOnce()
   })
 
   it("returns not found when the product does not exist", async () => {

@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { usePagePending } from "~/src/hooks/use-page-pending"
+import { usePendingRoute } from "~/src/hooks/use-pending-route"
 
 import { DATA_GRID_ACTIONS_SIZE } from "~/src/data/data-grid"
 import type { NavigationEntry } from "~/src/data/navigation.constants"
@@ -44,7 +44,7 @@ const ISSUE_PENDING_COLUMNS = [
 ] as const
 
 export const AdminNewsletterPending = (): JSX.Element => {
-  const Page = usePagePending("/admin/newsletter")
+  const Page = usePendingRoute("/admin/newsletter")?.options.pendingComponent
 
   return (
     <div className="flex min-h-0 w-full flex-1 flex-col">

@@ -13,6 +13,7 @@ import { getSentEmails } from "~/src/platform/testing/mocks/resend"
 import { postJson, signInUnconfirmed } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
 import { EMAIL_MAX_LENGTH } from "~/src/integrations/better-auth/auth.constraints"
+import { AUTH_ERRORS } from "~/src/integrations/better-auth/auth.errors"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
@@ -69,7 +70,7 @@ const deliveredVerificationToken = (email: string): string => {
     ?.html.match(/href="(?<url>[^"]+\/auth\/verify-email\?token=[^"]+)"/u)?.groups?.["url"]
   expect(verificationLink).toBeDefined()
   const token = new URL(verificationLink!).searchParams.get("token")
-  expect(token).toBeTruthy()
+  expect(token).not.toBeNull()
   return token!
 }
 
@@ -429,7 +430,7 @@ describe("a sign-up for an address whose account is not confirmed", () => {
     await signUp(earlier)
     aMinuteLater()
 
-    await expect(signUp({ ...earlier, password: BREACHED_PASSWORD })).rejects.toThrow()
+    await expect(signUp({ ...earlier, password: BREACHED_PASSWORD })).rejects.toThrow(AUTH_ERRORS.PASSWORD_COMPROMISED)
 
     expect(await signInStatus(earlier.email, earlier.password)).toBe(HTTP_STATUS.FORBIDDEN)
   })

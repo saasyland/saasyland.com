@@ -80,7 +80,7 @@ describe("withdrawal form", () => {
   it("states the withdrawal, asks for the name, the address for the acknowledgement and the order, and confirms with the statutory label", () => {
     renderForm()
 
-    expect(screen.getByText(form.statement)).toBeTruthy()
+    expect(screen.getByText(form.statement)).toBeInTheDocument()
     expect(field(form.name)).toHaveAttribute("autocomplete", "name")
     expect(field(form.email)).toHaveAccessibleDescription(form.emailDescription)
     expect(field(form.reference)).toHaveAccessibleDescription(form.referenceDescription)
@@ -95,13 +95,13 @@ describe("withdrawal form", () => {
     expect(await screen.findByRole("heading", { level: 3, name: receipt.title })).toHaveFocus()
     expect(submitMock).toHaveBeenCalledExactlyOnceWith({ ...STATEMENT, locale: "en-US" }, expect.anything())
     const submittedAt = dates("dateTime", { value: SUBMITTED_AT })
-    expect(screen.getByText(t("receipt.submittedAt", { submittedAt }))).toBeTruthy()
+    expect(screen.getByText(t("receipt.submittedAt", { submittedAt }))).toBeInTheDocument()
     for (const value of Object.values(STATEMENT)) {
-      expect(screen.getByText(value, { selector: "dd" })).toBeTruthy()
+      expect(screen.getByText(value, { selector: "dd" })).toBeInTheDocument()
     }
-    expect(screen.getByText(t("receipt.acknowledged", { email: STATEMENT.email }))).toBeTruthy()
+    expect(screen.getByText(t("receipt.acknowledged", { email: STATEMENT.email }))).toBeInTheDocument()
     const next = matchedText(t("receipt.next", { days: REFUND_TERMS.REIMBURSEMENT_DAYS }))
-    expect(screen.getByText(next)).toBeTruthy()
+    expect(screen.getByText(next)).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: form.confirm })).toBeNull()
   })
 
@@ -110,7 +110,7 @@ describe("withdrawal form", () => {
     const user = renderForm({ defaultValues: STATEMENT })
     await user.click(confirm())
 
-    expect(await screen.findByText(t("receipt.unacknowledged", { email: STATEMENT.email }))).toBeTruthy()
+    expect(await screen.findByText(t("receipt.unacknowledged", { email: STATEMENT.email }))).toBeInTheDocument()
   })
 
   it("starts from the account's details and tells the caller once the statement is in", async () => {
@@ -130,7 +130,7 @@ describe("withdrawal form", () => {
       submitted.resolve(undefined)
       await submitted.promise
     })
-    expect(await screen.findByRole("heading", { level: 3, name: receipt.title })).toBeTruthy()
+    expect(await screen.findByRole("heading", { level: 3, name: receipt.title })).toBeInTheDocument()
   })
 
   it("names every missing or invalid detail and sends nothing", async () => {
@@ -139,9 +139,9 @@ describe("withdrawal form", () => {
     await user.paste("ada")
     await user.click(confirm())
 
-    expect(await screen.findByText(validationMessages.nameRequired)).toBeTruthy()
-    expect(screen.getByText(validationMessages.emailInvalid)).toBeTruthy()
-    expect(screen.getByText(validationMessages.referenceRequired)).toBeTruthy()
+    expect(await screen.findByText(validationMessages.nameRequired)).toBeInTheDocument()
+    expect(screen.getByText(validationMessages.emailInvalid)).toBeInTheDocument()
+    expect(screen.getByText(validationMessages.referenceRequired)).toBeInTheDocument()
     expect(field(form.name)).toHaveFocus()
     expect(submitMock).not.toHaveBeenCalled()
   })
@@ -152,7 +152,7 @@ describe("withdrawal form", () => {
 
     expect(
       await screen.findByText(matchableText(validationMessages.referenceMaxLength, { max: WITHDRAWAL_REFERENCE_MAX_LENGTH })),
-    ).toBeTruthy()
+    ).toBeInTheDocument()
   })
 
   it("keeps the statement on screen and says why when sending fails", async () => {

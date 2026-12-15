@@ -74,15 +74,14 @@ export const BlogPostActions = ({ row }: { readonly row: BlogPostRow }): JSX.Ele
   const locale = getCurrentLocale()
   const href = localizeHref({ href: postPath(row.id), locale })
 
-  const copyLink = (): void => {
-    navigator.clipboard.writeText(new URL(href, globalThis.location.origin).href).then(
-      () => {
-        toast.success(t("copied"))
-      },
-      () => {
-        toast.error(t("copyFailed"))
-      },
-    )
+  const copyLink = async (): Promise<void> => {
+    try {
+      await navigator.clipboard.writeText(new URL(href, globalThis.location.origin).href)
+    } catch {
+      toast.error(t("copyFailed"))
+      return
+    }
+    toast.success(t("copied"))
   }
 
   return (
@@ -96,7 +95,12 @@ export const BlogPostActions = ({ row }: { readonly row: BlogPostRow }): JSX.Ele
           <ExternalLink aria-hidden />
           {t("view")}
         </DropdownMenuItem>
-        <DropdownMenuItem onAction={copyLink} textValue={t("copyLink")}>
+        <DropdownMenuItem
+          onAction={() => {
+            void copyLink()
+          }}
+          textValue={t("copyLink")}
+        >
           <Link2 aria-hidden />
           {t("copyLink")}
         </DropdownMenuItem>

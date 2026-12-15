@@ -76,7 +76,7 @@ const useCoverActions = (course: Course["select"]) => {
   const t = useTranslations("pages.admin.courses.cover")
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
-  const [isEncoding, setEncoding] = useState(false)
+  const [isEncoding, setIsEncoding] = useState(false)
 
   const onError = (error: Error): void => {
     toast.error(errorMessage(error))
@@ -93,9 +93,9 @@ const useCoverActions = (course: Course["select"]) => {
     listeners: { onBlur: validateOnBlur },
     onSubmit: async ({ formApi, value }) => {
       const { file } = courseZodSchemas.courseCoverSource.parse(value)
-      setEncoding(true)
+      setIsEncoding(true)
       const variants = await encodeCover(file).catch(() => {})
-      setEncoding(false)
+      setIsEncoding(false)
       if (variants === undefined) {
         toast.error(t("unreadable"))
         return

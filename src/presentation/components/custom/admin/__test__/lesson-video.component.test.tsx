@@ -8,6 +8,7 @@ import { fill } from "~/src/platform/testing/lib/fill"
 import { matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { COURSE_QUERY_KEYS } from "~/src/modules/course/course.constants"
 import type { Course } from "~/src/modules/course/course.types"
 import { LESSON_ACCESS, LESSON_FORMAT, LESSON_MUTATION_KEYS, LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
 import type { removeLessonVideoMutation } from "~/src/modules/lesson/use-cases/remove-lesson-video"
@@ -259,7 +260,7 @@ describe("text lesson", () => {
     await waitFor(() => {
       expect(mocks.setFormat).toHaveBeenCalledWith({ format: LESSON_FORMAT.VIDEO, lessonId: LESSON_ID }, expect.anything())
     })
-    expect(invalidateQueries).toHaveBeenCalled()
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: COURSE_QUERY_KEYS.ALL })
   })
 })
 
@@ -438,7 +439,7 @@ describe("upload stored on the server", () => {
     await user.click(screen.getByRole("button", { name: copy.retry }))
 
     await waitFor(() => {
-      expect(invalidateQueries).toHaveBeenCalled()
+      expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: COURSE_QUERY_KEYS.ALL })
     })
     expect(mocks.retry).toHaveBeenCalledWith({ uploadId: UPLOAD.id }, expect.anything())
   })

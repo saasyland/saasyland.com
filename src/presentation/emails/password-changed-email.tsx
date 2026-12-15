@@ -16,13 +16,15 @@ import { EmailLead, EmailNote } from "~/src/presentation/emails/email-paragraph"
 
 export const PASSWORD_CHANGED_EMAIL_NAMESPACE = "emails.password-changed-email"
 
-const linkTo =
-  (href: string) =>
-  (chunks: ReactNode): JSX.Element => (
+const linkTo = (href: string): ((chunks: ReactNode) => JSX.Element) => {
+  const link = (chunks: ReactNode): JSX.Element => (
     <Link className="text-neutral-900 underline" href={href}>
       {chunks}
     </Link>
   )
+
+  return link
+}
 
 interface PasswordChangedEmailProps {
   readonly locale: SupportedLocale

@@ -2,6 +2,7 @@ import { env } from "cloudflare:workers"
 
 import { QueryClient } from "@tanstack/react-query"
 import { afterEach, expect, it, vi } from "vite-plus/test"
+import * as zod from "zod"
 
 import { flushWaitUntil } from "~/src/platform/testing/mocks/cloudflare"
 
@@ -34,8 +35,8 @@ it("persists a verified count without an expiration and reuses the TanStack Quer
 
   expect(await client.query(starCountQuery)).toBe(456)
   expect(await client.query(starCountQuery)).toBe(456)
-  expect(fetch).toHaveBeenCalledTimes(1)
-  expect(get).toHaveBeenCalledTimes(1)
+  expect(fetch).toHaveBeenCalledOnce()
+  expect(get).toHaveBeenCalledOnce()
   expect(put).toHaveBeenCalledWith(CACHE_KEY, JSON.stringify({ count: 456, fetchedAt: now }))
   const [request] = fetch.mock.calls
   const clientCredentials = `${env.AUTH_GITHUB_CLIENT_ID}:${env.AUTH_GITHUB_CLIENT_SECRET}`
@@ -56,7 +57,7 @@ it("returns the verified count immediately while stale data refreshes in the bac
   await flushWaitUntil()
 
   expect(await getStarCount()).toBe(456)
-  expect(fetch).toHaveBeenCalledTimes(1)
+  expect(fetch).toHaveBeenCalledOnce()
   expect(await env.CACHE.get(CACHE_KEY, "json")).toEqual({ count: 456, fetchedAt: now })
 })
 
@@ -83,7 +84,7 @@ it.each([null, 10, {}, { stargazers_count: "wrong" }, { stargazers_count: -1 }, 
     vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json(payload))
     const put = vi.spyOn(env.CACHE, "put")
 
-    await expect(getStarCount()).rejects.toThrow()
+    await expect(getStarCount()).rejects.toThrow(zod.ZodError)
     expect(put).not.toHaveBeenCalled()
   },
 )
@@ -126,7 +127,7 @@ it("preserves zero from GitHub and the cache", async () => {
 
   expect(await getStarCount()).toBe(0)
   expect(await getStarCount()).toBe(0)
-  expect(fetch).toHaveBeenCalledTimes(1)
+  expect(fetch).toHaveBeenCalledOnce()
 })
 
 it("lets the star count go stale after STAR_COUNT_REFRESH_AFTER_MS in a deployed build, and never in the test build, whose GitHub double answers one fixed count", () => {

@@ -82,7 +82,7 @@ describe("copy command", () => {
     expect(screen.getByRole("button", { name: "Copied" })).toBeInTheDocument()
     const clearTimeout = vi.spyOn(globalThis, "clearTimeout")
     unmount()
-    expect(clearTimeout).toHaveBeenCalled()
+    expect(clearTimeout).toHaveBeenCalledWith(expect.anything())
     clearTimeout.mockRestore()
   })
 })

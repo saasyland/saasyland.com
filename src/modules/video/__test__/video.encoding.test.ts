@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vite-plus/test"
+import * as zod from "zod"
 
 import {
   POSTER_VARIANTS,
@@ -35,7 +36,7 @@ describe("parseProbe", () => {
     expect(
       parseProbe(JSON.stringify({ format: { duration: "2" }, streams: [{ codec_type: "video", height: 90, width: 160 }] })).hasAudio,
     ).toBe(false)
-    expect(() => parseProbe(JSON.stringify({ format: { duration: "2" }, streams: [{ codec_type: "audio" }] }))).toThrow()
+    expect(() => parseProbe(JSON.stringify({ format: { duration: "2" }, streams: [{ codec_type: "audio" }] }))).toThrow(zod.ZodError)
   })
 
   it("asks ffprobe for only the fields it reads", () => {

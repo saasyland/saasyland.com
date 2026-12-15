@@ -1,0 +1,1 @@
+- 変更: ブラウザーテストは DOM の型だけで型チェックし（`e2e/tsconfig.json`）、`check:types` は Worker の型を残したメインのプログラムの後に `tsc --noEmit -p e2e` を実行します。セッションクッキー名、`MEDIA_PATH_PREFIX`、nonce の書き換えは Worker にしかない型を使うファイルから移ったため、ブラウザーとテストは Worker の型なしでそれらを読み込めます。[スクリプト](/docs/tooling/scripts)を参照してください。

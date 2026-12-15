@@ -10,7 +10,7 @@ import { PART_FIELDS } from "~/src/modules/video-upload/video-upload.files"
 import { TEST_ACCOUNTS, TEST_PASSWORD, TWO_FACTOR_TEST_EMAILS } from "~/e2e/data/accounts"
 import { TEST_VIDEO } from "~/e2e/data/videos"
 import { expect, test } from "~/e2e/fixtures/auth"
-import { deleteCourse } from "~/e2e/fixtures/course-admin"
+import { deleteLeftoverCourse } from "~/e2e/fixtures/course-admin"
 import { chooseRowAction } from "~/e2e/fixtures/data-grid"
 import type { AuthPage, BasePage } from "~/e2e/pages"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
@@ -117,92 +117,98 @@ test.describe("lesson videos", () => {
     test.setTimeout(test.info().timeout + ENCODER_WAIT_MS)
     const slug = `e2e-${crypto.randomUUID().slice(0, 8)}`
     await signIn(page, authPage, admin)
-    await createCourse(page, appPage, { lessonType: "Video lesson", slug })
-    await expect(page.getByText("No video yet")).toBeVisible()
+    try {
+      await createCourse(page, appPage, { lessonType: "Video lesson", slug })
+      await expect(page.getByText("No video yet")).toBeVisible()
 
-    await chooseRowAction(page.getByRole("row", { name: "A first look" }), "Actions for A first look", "Edit")
-    await appPage.waitForAppReady()
-    const card = page.locator("[data-slot=card]").filter({ has: page.getByRole("heading", { level: 2, name: "Video" }) })
-    await dropRecording(card.locator("[data-slot=video-drop-zone]"), browserName)
-    await expect(card.getByText("Waiting for the encoder")).toBeVisible()
-    await expect(card.getByText("bun run video:encode:test")).toBeVisible()
-    await expect(card.getByRole("switch", { name: "This lesson has no video" })).toBeDisabled()
+      await chooseRowAction(page.getByRole("row", { name: "A first look" }), "Actions for A first look", "Edit")
+      await appPage.waitForAppReady()
+      const card = page.locator("[data-slot=card]").filter({ has: page.getByRole("heading", { level: 2, name: "Video" }) })
+      await dropRecording(card.locator("[data-slot=video-drop-zone]"), browserName)
+      await expect(card.getByText("Waiting for the encoder")).toBeVisible()
+      await expect(card.getByText("bun run video:encode:test")).toBeVisible()
+      await expect(card.getByRole("switch", { name: "This lesson has no video" })).toBeDisabled()
 
-    const encoded = await page.request.get("/__test/videos/encode")
-    expect(encoded.status()).toBe(HTTP_STATUS.OK)
-    const { encoded: videoIds } = zod.object({ encoded: zod.array(zod.string()) }).parse(await encoded.json())
-    expect(videoIds.length).toBeGreaterThan(0)
+      const encoded = await page.request.get("/__test/videos/encode")
+      expect(encoded.status()).toBe(HTTP_STATUS.OK)
+      const { encoded: videoIds } = zod.object({ encoded: zod.array(zod.string()) }).parse(await encoded.json())
+      expect(videoIds.length).toBeGreaterThan(0)
 
-    const playlist = page.waitForResponse((response) => SIGNED_PATH.test(new URL(response.url()).pathname) && response.url().endsWith("/master.m3u8"))
-    await expect(card.getByText("Plays for everyone who may open the lesson")).toBeVisible({ timeout: ENCODER_WAIT_MS })
-    await expect(card.getByRole("paragraph").filter({ hasText: /^first-look$/u })).toBeVisible()
-    const response = await playlist
-    expect(response.status()).toBe(HTTP_STATUS.OK)
-    expect(response.headers()["content-type"]).toBe("application/vnd.apple.mpegurl")
-    expect(await response.text()).toContain("#EXT-X-MEDIA:TYPE=AUDIO")
-    const segment = await page.request.get(response.url().replace("master.m3u8", "180p/seg-00000.m4s"))
-    expect(segment.status()).toBe(HTTP_STATUS.OK)
-    expect(segment.headers()["cache-control"]).toBe("private, max-age=86400, immutable")
-    const forged = await page.request.get(response.url().replace(/\.[\da-f]{64}\//u, `.${FORGED_SIGNATURE}/`))
-    expect(forged.status()).toBe(HTTP_STATUS.FORBIDDEN)
+      const playlist = page.waitForResponse((response) => SIGNED_PATH.test(new URL(response.url()).pathname) && response.url().endsWith("/master.m3u8"))
+      await expect(card.getByText("Plays for everyone who may open the lesson")).toBeVisible({ timeout: ENCODER_WAIT_MS })
+      await expect(card.getByRole("paragraph").filter({ hasText: /^first-look$/u })).toBeVisible()
+      const response = await playlist
+      expect(response.status()).toBe(HTTP_STATUS.OK)
+      expect(response.headers()["content-type"]).toBe("application/vnd.apple.mpegurl")
+      expect(await response.text()).toContain("#EXT-X-MEDIA:TYPE=AUDIO")
+      const segment = await page.request.get(response.url().replace("master.m3u8", "180p/seg-00000.m4s"))
+      expect(segment.status()).toBe(HTTP_STATUS.OK)
+      expect(segment.headers()["cache-control"]).toBe("private, max-age=86400, immutable")
+      const forged = await page.request.get(response.url().replace(/\.[\da-f]{64}\//u, `.${FORGED_SIGNATURE}/`))
+      expect(forged.status()).toBe(HTTP_STATUS.FORBIDDEN)
 
-    const visitor = await browser.newPage()
-    const visitorPlaylist = visitor.waitForResponse((entry) => entry.url().endsWith("/master.m3u8"))
-    await visitor.goto(`/courses/${slug}/first-look`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    expect((await visitorPlaylist).status()).toBe(HTTP_STATUS.OK)
+      const visitor = await browser.newPage()
+      const visitorPlaylist = visitor.waitForResponse((entry) => entry.url().endsWith("/master.m3u8"))
+      await visitor.goto(`/courses/${slug}/first-look`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+      expect((await visitorPlaylist).status()).toBe(HTTP_STATUS.OK)
 
-    await card.getByRole("button", { name: "Delete video" }).click()
-    await page.getByRole("alertdialog").getByRole("button", { name: "Delete video" }).click()
-    await expect(page.getByText("Video deleted")).toBeVisible()
-    await expect(card.locator("[data-slot=video-drop-zone]")).toBeVisible()
-    await visitor.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await expect(visitor.getByText("The recording for this lesson is on its way.")).toBeVisible()
-    await visitor.close()
-
-    await deleteCourse(page, appPage, { slug })
+      await card.getByRole("button", { name: "Delete video" }).click()
+      await page.getByRole("alertdialog").getByRole("button", { name: "Delete video" }).click()
+      await expect(page.getByText("Video deleted")).toBeVisible()
+      await expect(card.locator("[data-slot=video-drop-zone]")).toBeVisible()
+      await visitor.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+      await expect(visitor.getByText("The recording for this lesson is on its way.")).toBeVisible()
+      await visitor.close()
+    } finally {
+      await deleteLeftoverCourse(page, appPage, { slug })
+    }
   })
 
   test("an administrator puts a video from the library on a lesson and visitors watch it", async ({ appPage, authPage, browser, page }) => {
     const slug = `e2e-${crypto.randomUUID().slice(0, 8)}`
     await signIn(page, authPage, admin)
-    await createCourse(page, appPage, { lessonType: "Video lesson", slug })
-    await chooseRowAction(page.getByRole("row", { name: "A first look" }), "Actions for A first look", "Edit")
-    await appPage.waitForAppReady()
+    try {
+      await createCourse(page, appPage, { lessonType: "Video lesson", slug })
+      await chooseRowAction(page.getByRole("row", { name: "A first look" }), "Actions for A first look", "Edit")
+      await appPage.waitForAppReady()
 
-    await page.getByRole("button", { name: "Use an existing video" }).click()
-    const picker = page.getByRole("dialog", { name: "Use an existing video" })
-    await picker.getByRole("searchbox", { name: "Search videos" }).fill(TEST_VIDEO.title)
-    await picker.getByRole("button", { name: `Use ${TEST_VIDEO.title}` }).click()
-    await expect(page.getByText("Video added to the lesson")).toBeVisible()
-    await expect(page.getByRole("button", { name: "Remove from this lesson" })).toBeVisible()
+      await page.getByRole("button", { name: "Use an existing video" }).click()
+      const picker = page.getByRole("dialog", { name: "Use an existing video" })
+      await picker.getByRole("searchbox", { name: "Search videos" }).fill(TEST_VIDEO.title)
+      await picker.getByRole("button", { name: `Use ${TEST_VIDEO.title}` }).click()
+      await expect(page.getByText("Video added to the lesson")).toBeVisible()
+      await expect(page.getByRole("button", { name: "Remove from this lesson" })).toBeVisible()
 
-    const visitor = await browser.newPage()
-    const playlist = visitor.waitForResponse((response) => response.url().endsWith(`/${TEST_VIDEO.id}/master.m3u8`))
-    await visitor.goto(`/courses/${slug}/first-look`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    expect((await playlist).status()).toBe(HTTP_STATUS.OK)
-    await visitor.close()
-
-    await deleteCourse(page, appPage, { slug })
+      const visitor = await browser.newPage()
+      const playlist = visitor.waitForResponse((response) => response.url().endsWith(`/${TEST_VIDEO.id}/master.m3u8`))
+      await visitor.goto(`/courses/${slug}/first-look`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+      expect((await playlist).status()).toBe(HTTP_STATUS.OK)
+      await visitor.close()
+    } finally {
+      await deleteLeftoverCourse(page, appPage, { slug })
+    }
   })
 
   test("an administrator makes a text lesson that visitors read without a player or a recording notice", async ({ appPage, authPage, browser, page }) => {
     const slug = `e2e-${crypto.randomUUID().slice(0, 8)}`
     await signIn(page, authPage, admin)
-    await createCourse(page, appPage, { lessonType: "Text lesson, no video", slug })
-    await expect(page.getByText("Text lesson", { exact: true })).toBeVisible()
+    try {
+      await createCourse(page, appPage, { lessonType: "Text lesson, no video", slug })
+      await expect(page.getByText("Text lesson", { exact: true })).toBeVisible()
 
-    const visitor = await browser.newPage()
-    await visitor.goto(`/courses/${slug}/first-look`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await expect(visitor.getByRole("heading", { level: 1, name: "A first look" })).toBeVisible()
-    await expect(visitor.getByRole("article").getByText("Text lesson", { exact: true })).toBeVisible()
-    await expect(visitor.getByText("The recording for this lesson is on its way.")).toHaveCount(0)
-    await expect(visitor.getByText("Coming soon")).toHaveCount(0)
-    await expect(visitor.locator("video")).toHaveCount(0)
-    await visitor.goto(`/courses/${slug}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await expect(visitor.getByText("Recording now")).toHaveCount(0)
-    await visitor.close()
-
-    await deleteCourse(page, appPage, { slug })
+      const visitor = await browser.newPage()
+      await visitor.goto(`/courses/${slug}/first-look`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+      await expect(visitor.getByRole("heading", { level: 1, name: "A first look" })).toBeVisible()
+      await expect(visitor.getByRole("article").getByText("Text lesson", { exact: true })).toBeVisible()
+      await expect(visitor.getByText("The recording for this lesson is on its way.")).toHaveCount(0)
+      await expect(visitor.getByText("Coming soon")).toHaveCount(0)
+      await expect(visitor.locator("video")).toHaveCount(0)
+      await visitor.goto(`/courses/${slug}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+      await expect(visitor.getByText("Recording now")).toHaveCount(0)
+      await visitor.close()
+    } finally {
+      await deleteLeftoverCourse(page, appPage, { slug })
+    }
   })
 
   test("an upload cut off midway continues from the parts already stored when the same file is chosen again", async ({
@@ -215,48 +221,50 @@ test.describe("lesson videos", () => {
     const recording = test.info().outputPath("long-take.mp4")
     await writeFile(recording, Buffer.alloc(VIDEO_UPLOAD_PART_BYTES * PARTS_IN_RECORDING - 1))
     await signIn(page, authPage, admin)
-    await createCourse(page, appPage, { lessonType: "Video lesson", slug })
-    await chooseRowAction(page.getByRole("row", { name: "A first look" }), "Actions for A first look", "Edit")
-    await appPage.waitForAppReady()
+    try {
+      await createCourse(page, appPage, { lessonType: "Video lesson", slug })
+      await chooseRowAction(page.getByRole("row", { name: "A first look" }), "Actions for A first look", "Edit")
+      await appPage.waitForAppReady()
 
-    const sent: number[] = []
-    let cutOff = true
-    await page.route(isServerFunction, async (route) => {
-      const part = partNumberOf(route.request())
-      if (part > 0) {
-        sent.push(part)
-      }
-      if (cutOff && part > FIRST_PART) {
-        await route.abort("connectionreset")
-        return
-      }
-      await route.continue()
-    })
-    const card = page.locator("[data-slot=card]").filter({ has: page.getByRole("heading", { level: 2, name: "Video" }) })
-    await page.clock.install()
-    await card.locator("[data-slot=video-drop-zone] input[type=file]").setInputFiles(recording)
-    await expect
-      .poll(async () => {
-        await page.clock.fastForward(VIDEO_UPLOAD_RETRY_DELAY_MS)
-        return card.getByRole("alert").count()
+      const sent: number[] = []
+      let cutOff = true
+      await page.route(isServerFunction, async (route) => {
+        const part = partNumberOf(route.request())
+        if (part > 0) {
+          sent.push(part)
+        }
+        if (cutOff && part > FIRST_PART) {
+          await route.abort("connectionreset")
+          return
+        }
+        await route.continue()
       })
-      .toBe(1)
-    await expect(card.getByRole("alert")).toContainText("The upload stopped")
-    expect(sent).toContain(FIRST_PART)
+      const card = page.locator("[data-slot=card]").filter({ has: page.getByRole("heading", { level: 2, name: "Video" }) })
+      await page.clock.install()
+      await card.locator("[data-slot=video-drop-zone] input[type=file]").setInputFiles(recording)
+      await expect
+        .poll(async () => {
+          await page.clock.fastForward(VIDEO_UPLOAD_RETRY_DELAY_MS)
+          return card.getByRole("alert").count()
+        })
+        .toBe(1)
+      await expect(card.getByRole("alert")).toContainText("The upload stopped")
+      expect(sent).toContain(FIRST_PART)
 
-    await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    cutOff = false
-    sent.length = 0
-    await appPage.waitForAppReady()
-    await expect(card.getByText("The upload of long-take.mp4 stopped before it finished. Choose the same file to continue it.")).toBeVisible()
-    const chooser = page.waitForEvent("filechooser")
-    await card.getByRole("button", { name: "Choose the file again" }).click()
-    await (await chooser).setFiles(recording)
+      await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+      cutOff = false
+      sent.length = 0
+      await appPage.waitForAppReady()
+      await expect(card.getByText("The upload of long-take.mp4 stopped before it finished. Choose the same file to continue it.")).toBeVisible()
+      const chooser = page.waitForEvent("filechooser")
+      await card.getByRole("button", { name: "Choose the file again" }).click()
+      await (await chooser).setFiles(recording)
 
-    await expect(card.getByText("Waiting for the encoder")).toBeVisible({ timeout: ENCODER_WAIT_MS })
-    expect(sent.toSorted()).toStrictEqual(Array.from({ length: PARTS_IN_RECORDING - FIRST_PART }, (_, index) => index + FIRST_PART + 1))
-
-    await deleteCourse(page, appPage, { slug })
+      await expect(card.getByText("Waiting for the encoder")).toBeVisible({ timeout: ENCODER_WAIT_MS })
+      expect(sent.toSorted()).toStrictEqual(Array.from({ length: PARTS_IN_RECORDING - FIRST_PART }, (_, index) => index + FIRST_PART + 1))
+    } finally {
+      await deleteLeftoverCourse(page, appPage, { slug })
+    }
   })
 
   test("a customer cannot open the course admin or stream a video without a signed path", async ({ authPage, page }) => {

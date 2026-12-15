@@ -948,6 +948,20 @@ export const AUTH_FLOWS = [
   },
   {
     feature: FLOW_FEATURE.SECURITY,
+    id: "two-factor-social-sign-in",
+    outcome:
+      "An account with two-factor authentication, staff included, that signs in with GitHub or Google gets no session until it enters a code from its authenticator app, and then lands where it was going",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "auth.spec.ts",
+        title:
+          "auth › an admin with two-factor authentication who signs in with GitHub gets no session until the code from the authenticator app",
+      },
+    ],
+  },
+  {
+    feature: FLOW_FEATURE.SECURITY,
     id: "external-return-path",
     outcome: "A return path or callback URL that leaves the site is ignored",
     status: FLOW_STATUS.COVERED,

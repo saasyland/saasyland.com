@@ -10,13 +10,19 @@ metaTitle: "OAuth sign-in with GitHub and Google"
 ```ts
 socialProviders: {
   [AUTH_PROVIDER.GITHUB]: { clientId: env.AUTH_GITHUB_CLIENT_ID, clientSecret: env.AUTH_GITHUB_CLIENT_SECRET },
-  [AUTH_PROVIDER.GOOGLE]: { clientId: env.AUTH_GOOGLE_CLIENT_ID, clientSecret: env.AUTH_GOOGLE_CLIENT_SECRET },
+  [AUTH_PROVIDER.GOOGLE]: {
+    clientId: env.AUTH_GOOGLE_CLIENT_ID,
+    clientSecret: env.AUTH_GOOGLE_CLIENT_SECRET,
+    disableIdTokenSignIn: true,
+  },
 },
 ```
 
 ## Flow
 
 `OAuthButtons` (`src/presentation/components/custom/auth/oauth-buttons.tsx`) renders one button per provider on sign-in and sign-up, GitHub first, labelled **Continue with GitHub** and **Continue with Google** (`auth.oauth.continueWith`) on both pages. Better Auth's `lastLoginMethod` plugin keeps the way the browser last signed in, `email`, `github` or `google`, in the `saasyland.last_used_login_method` cookie (`LAST_LOGIN_METHOD_COOKIE`), and the matching button, or the email field on sign-in, carries a **Last used** badge after hydration. It calls Better Auth `signIn.social` with a localized `callbackURL` (`/auth/callback`) and `errorCallbackURL` (`/auth/sign-in`). After the provider returns, `/auth/callback` redirects an account with `admin: ["access"]`, an admin or an editor, to `/admin`, or to the two-factor step while it has no 2FA, and everyone else to `/app`. A failed attempt returns to the sign-in page with `?error=`, which shows the translated `auth.errors` message.
+
+When the callback opens a session for an account with two-factor authentication, the `social-two-factor` plugin turns it into Better Auth's two-factor challenge and sends the browser to `/auth/two-factor` first, keeping `redirect` ([Two-factor authentication](/docs/features/two-factor#sign-in-challenge)). `disableIdTokenSignIn` turns off Google's ID-token sign-in, which would open a session without the callback.
 
 `accountLinking` is enabled, so a social sign-in attaches to an existing user with the same email. Provider tokens are stored encrypted in the `account` table.
 

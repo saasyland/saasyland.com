@@ -24,9 +24,11 @@ A seção **Segurança** de `/app/settings` e `/admin/settings` mostra `TwoFacto
 
 Com a 2FA ativa, **Novos códigos de backup** pede a senha, chama `generateBackupCodes`, que substitui todos os códigos, e mostra os novos da mesma forma; **Desativar** pede a senha e chama `disableTwoFactor`. O card lê `twoFactorEnabled` da sessão atual e mantém seus botões desativados enquanto uma requisição de dois fatores está em andamento, e uma etapa fechada antes de a requisição terminar não mostra nada quando ela termina. O Better Auth exige uma senha para essas chamadas, então uma conta que entra apenas com GitHub ou Google é orientada a definir uma primeiro.
 
-## Desafio no login
+## Desafio no login [#sign-in-challenge]
 
 Para uma conta com 2FA, o Better Auth responde ao login com `twoFactorRedirect`, e `SignInForm` abre `/auth/two-factor`, mantendo `redirect`. `TwoFactorForm` aceita um código de <RepositoryFact name="twoFactorCodeLength" /> dígitos (`InputOTP`) ou, após trocar de modo, um código de backup, e envia `trustDevice: true`. Em caso de sucesso, `finishSignIn` de `useAuthRedirect` continua para `/auth/callback`. Cada código de backup permite entrar uma vez.
+
+Um login com GitHub ou Google também pede o segundo fator. O plugin do Better Auth só responde assim ao próprio login por e-mail, por isso o plugin `social-two-factor` (`challengeSocialSignIn` em `auth.hooks.ts`) roda depois do callback OAuth: quando o callback abriu uma sessão para uma conta com 2FA, ele apaga essa sessão e seus cookies, cria o mesmo desafio do login por e-mail, o cookie assinado `two_factor` com seus registros na tabela `verification` (`TWO_FACTOR_CHALLENGE` em `auth.constants.ts`, cuja duração o `twoFactor` também usa), e leva o navegador a `/auth/two-factor` no idioma do callback, mantendo `redirect`. Um dispositivo confiável pula o código só no login por e-mail, onde o Better Auth o verifica. O login com um token de ID do Google está desativado (`disableIdTokenSignIn`), então todo login com Google passa pelo callback.
 
 Os tamanhos dos códigos estão em `auth.constraints.ts`: `TWO_FACTOR_CODE_LENGTH` é <RepositoryFact name="twoFactorCodeLength" /> e os códigos de backup têm de <RepositoryFact name="backupCodeMinLength" /> a <RepositoryFact name="backupCodeMaxLength" /> caracteres.
 
@@ -37,5 +39,7 @@ A equipe, ou seja, as funções que têm `admin: ["access"]` (`STAFF_PERMISSION`
 - `requireAdmin` envia quem é da equipe sem 2FA de qualquer página de `/admin` para `/auth/two-factor-setup`, mantendo a página em `redirect`. A etapa explica por que o painel administrativo exige 2FA, lista o que a configuração pede e abre `TwoFactorDialog`; `requireStaffTwoFactorSetup` mantém todos os demais fora dela. Depois que os códigos de backup são guardados, `finishSignIn` lê a sessão de novo e segue para `redirect` ou `/admin` com um toast avisando que o painel administrativo está aberto, sem recarregar a página. Desativar a 2FA depois leva de volta para a etapa.
 - `authorized(...)` recusa com `TWO_FACTOR_REQUIRED` toda função de servidor que indica uma permissão, enquanto as que não indicam, entre elas as configurações da própria conta, continuam funcionando.
 - O plugin `staff-two-factor` recusa com `TWO_FACTOR_REQUIRED` os endpoints `/admin/*` do próprio Better Auth, exceto `/admin/stop-impersonating`, para que um administrador sempre possa encerrar um acesso como outro usuário.
+
+Toda sessão de uma conta com 2FA passou pelo segundo fator, com um código ou, num login com senha, num dispositivo confiável depois de um código ([Desafio no login](#sign-in-challenge)), então `twoFactorEnabled` indica uma sessão que passou por ele, seja qual for a forma de login.
 
 Quem da equipe faz login só com GitHub ou Google vê na etapa o pedido para definir uma senha primeiro, com um link para a aba **Segurança** de `/app/settings`. Na área do cliente, quem é da equipe vê **Painel administrativo** na barra lateral, e o menu de usuário do painel administrativo leva de volta à **Área do cliente**.

@@ -10,13 +10,19 @@ metaTitle: "Logowanie OAuth przez GitHuba i Google"
 ```ts
 socialProviders: {
   [AUTH_PROVIDER.GITHUB]: { clientId: env.AUTH_GITHUB_CLIENT_ID, clientSecret: env.AUTH_GITHUB_CLIENT_SECRET },
-  [AUTH_PROVIDER.GOOGLE]: { clientId: env.AUTH_GOOGLE_CLIENT_ID, clientSecret: env.AUTH_GOOGLE_CLIENT_SECRET },
+  [AUTH_PROVIDER.GOOGLE]: {
+    clientId: env.AUTH_GOOGLE_CLIENT_ID,
+    clientSecret: env.AUTH_GOOGLE_CLIENT_SECRET,
+    disableIdTokenSignIn: true,
+  },
 },
 ```
 
 ## Przebieg
 
 `OAuthButtons` (`src/presentation/components/custom/auth/oauth-buttons.tsx`) wyświetla po jednym przycisku dla każdego dostawcy na stronach logowania i rejestracji, zaczynając od GitHuba, na obu z etykietą **Kontynuuj z GitHub** lub **Kontynuuj z Google** (`auth.oauth.continueWith`). Wtyczka `lastLoginMethod` z Better Auth zapamiętuje ostatni sposób logowania w przeglądarce, `email`, `github` lub `google`, w pliku cookie `saasyland.last_used_login_method` (`LAST_LOGIN_METHOD_COOKIE`), a pasujący przycisk (lub pole e-mail na stronie logowania) dostaje po hydratacji oznaczenie **Ostatnio używane**. Przycisk wywołuje `signIn.social` z Better Auth ze zlokalizowanym `callbackURL` (`/auth/callback`) i `errorCallbackURL` (`/auth/sign-in`). Po powrocie od dostawcy `/auth/callback` przekierowuje konto z `admin: ["access"]`, czyli administratora lub redaktora, do `/admin` albo, dopóki konto nie ma 2FA, do kroku uwierzytelniania dwuskładnikowego, a pozostałych do `/app`. Po nieudanej próbie użytkownik wraca na stronę logowania z `?error=`, a strona wyświetla przetłumaczony komunikat z `auth.errors`.
+
+Gdy callback otwiera sesję konta z uwierzytelnianiem dwuskładnikowym, wtyczka `social-two-factor` zamienia ją na weryfikację dwuskładnikową Better Auth i najpierw kieruje przeglądarkę do `/auth/two-factor`, zachowując `redirect` ([Uwierzytelnianie dwuskładnikowe](/docs/features/two-factor#sign-in-challenge)). `disableIdTokenSignIn` wyłącza logowanie tokenem identyfikacyjnym Google, które otworzyłoby sesję z pominięciem callbacku.
 
 `accountLinking` jest włączone, więc logowanie społecznościowe łączy się z istniejącym użytkownikiem o tym samym adresie e-mail. Tokeny dostawcy są przechowywane w postaci zaszyfrowanej w tabeli `account`.
 

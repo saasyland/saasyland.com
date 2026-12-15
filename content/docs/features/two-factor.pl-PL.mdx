@@ -23,9 +23,11 @@ Sekcja **Bezpieczeństwo** w `/app/settings` i `/admin/settings` wyświetla `Two
 
 Gdy 2FA jest włączone, przycisk **Nowe kody zapasowe** prosi o hasło, wywołuje `generateBackupCodes`, który zastępuje wszystkie kody, i pokazuje nowe w ten sam sposób; przycisk **Wyłącz** prosi o hasło i wywołuje `disableTwoFactor`. Karta odczytuje `twoFactorEnabled` z bieżącej sesji i blokuje swoje przyciski, dopóki trwa żądanie dotyczące uwierzytelniania dwuskładnikowego, a krok zamknięty przed zakończeniem żądania niczego nie pokazuje, gdy ono się zakończy. Better Auth wymaga hasła do tych wywołań, więc konto, które loguje się tylko przez GitHuba albo Google, dostaje informację, że najpierw musi je ustawić.
 
-## Weryfikacja przy logowaniu
+## Weryfikacja przy logowaniu [#sign-in-challenge]
 
 Dla konta z 2FA Better Auth odpowiada na próbę logowania wartością `twoFactorRedirect`, a `SignInForm` otwiera `/auth/two-factor`, zachowując `redirect`. `TwoFactorForm` przyjmuje kod <RepositoryFact name="twoFactorCodeLength" />-cyfrowy (`InputOTP`) albo, po przełączeniu, kod zapasowy i wysyła `trustDevice: true`. Po udanej weryfikacji `finishSignIn` z `useAuthRedirect` przechodzi do `/auth/callback`. Każdy kod zapasowy pozwala zalogować się jeden raz.
+
+Logowanie przez GitHuba lub Google także wymaga drugiego składnika. Wtyczka Better Auth odpowiada w ten sposób tylko na własne logowanie e-mailem, dlatego po callbacku OAuth działa wtyczka `social-two-factor` (`challengeSocialSignIn` w `auth.hooks.ts`): gdy callback otworzył sesję konta z 2FA, usuwa tę sesję i jej pliki cookie, tworzy tę samą weryfikację co logowanie e-mailem, czyli podpisany plik cookie `two_factor` z jego wpisami w tabeli `verification` (`TWO_FACTOR_CHALLENGE` w `auth.constants.ts`, którego czasu ważności używa też `twoFactor`), i kieruje przeglądarkę do `/auth/two-factor` w języku callbacku, zachowując `redirect`. Zaufane urządzenie pozwala pominąć kod tylko przy logowaniu e-mailem, bo tylko tam Better Auth je sprawdza. Logowanie tokenem identyfikacyjnym Google jest wyłączone (`disableIdTokenSignIn`), więc każde logowanie przez Google przechodzi przez callback.
 
 Długości kodów są określone w `auth.constraints.ts`: `TWO_FACTOR_CODE_LENGTH` wynosi <RepositoryFact name="twoFactorCodeLength" />, a kody zapasowe mają od <RepositoryFact name="backupCodeMinLength" /> do <RepositoryFact name="backupCodeMaxLength" /> znaków.
 
@@ -36,5 +38,7 @@ Pracownicy, czyli role z uprawnieniem `admin: ["access"]` (`STAFF_PERMISSION` w 
 - `requireAdmin` kieruje pracownika bez 2FA z każdej strony `/admin` do `/auth/two-factor-setup`, zachowując tę stronę w `redirect`. Krok wyjaśnia, dlaczego panel administracyjny wymaga 2FA, wymienia, czego potrzeba do konfiguracji, i otwiera `TwoFactorDialog`; `requireStaffTwoFactorSetup` nie wpuszcza tam nikogo innego. Po zapisaniu kodów zapasowych `finishSignIn` odczytuje sesję na nowo i bez przeładowania strony przechodzi do `redirect` lub `/admin` z toastem, że panel administracyjny jest otwarty. Późniejsze wyłączenie 2FA znów kieruje go do tego kroku.
 - `authorized(...)` odrzuca z kodem `TWO_FACTOR_REQUIRED` każdą funkcję serwerową, która wymaga uprawnienia, a funkcje bez uprawnienia, w tym ustawienia własnego konta, działają dalej.
 - Wtyczka `staff-two-factor` odrzuca z kodem `TWO_FACTOR_REQUIRED` endpointy `/admin/*` z Better Auth, z wyjątkiem `/admin/stop-impersonating`, aby administrator zawsze mógł zakończyć logowanie jako inny użytkownik.
+
+Każda sesja konta z 2FA przeszła weryfikację drugim składnikiem: kodem albo, przy logowaniu hasłem, na urządzeniu zaufanym po wcześniejszym kodzie ([Weryfikacja przy logowaniu](#sign-in-challenge)), więc `twoFactorEnabled` oznacza sesję po tej weryfikacji, niezależnie od sposobu logowania.
 
 Pracownik, który loguje się tylko przez GitHuba lub Google, widzi w tym kroku prośbę o ustawienie najpierw hasła, z linkiem do zakładki **Bezpieczeństwo** w `/app/settings`. W panelu klienta pracownicy widzą na pasku bocznym pozycję **Panel administracyjny**, a w menu użytkownika panelu administracyjnego pozycja **Panel klienta** prowadzi z powrotem.

@@ -51,7 +51,7 @@ Eine Anmeldung mit Passwort setzt eine bestätigte Adresse voraus (`requireEmail
 
 ## OAuth
 
-`OAuthButtons` ruft `authClient.signIn.social` für GitHub oder Google auf, mit `callbackURL` auf dem lokalisierten `/auth/callback` und `errorCallbackURL` auf dem lokalisierten `/auth/sign-in`, beide mit `redirect`. Die Provider sind in `socialProviders` konfiguriert; <RepositoryFact name="oauthCallbackUrls" /> bei ihnen registrieren. Konten mit derselben E-Mail-Adresse werden automatisch verknüpft, und Provider-Tokens werden verschlüsselt gespeichert.
+`OAuthButtons` ruft `authClient.signIn.social` für GitHub oder Google auf, mit `callbackURL` auf dem lokalisierten `/auth/callback` und `errorCallbackURL` auf dem lokalisierten `/auth/sign-in`, beide mit `redirect`. Die Provider sind in `socialProviders` konfiguriert; <RepositoryFact name="oauthCallbackUrls" /> bei ihnen registrieren. Konten mit derselben E-Mail-Adresse werden automatisch verknüpft, und Provider-Tokens werden verschlüsselt gespeichert. Ein Konto mit Zwei-Faktor-Authentifizierung bekommt vom Callback keine Sitzung: Das Plugin `social-two-factor` schickt es zuerst zu `/auth/two-factor`, wobei `redirect` erhalten bleibt ([Zwei-Faktor-Authentifizierung](/docs/features/two-factor#sign-in-challenge)).
 
 ## Rückkehrpfad [#return-path]
 

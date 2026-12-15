@@ -52,7 +52,7 @@ Iniciar sesión con contraseña exige una dirección confirmada (`requireEmailVe
 
 ## OAuth
 
-`OAuthButtons` llama a `authClient.signIn.social` para GitHub o Google con `callbackURL` apuntando a `/auth/callback` localizado y `errorCallbackURL` a `/auth/sign-in` localizado, ambos conservando `redirect`. Los proveedores se configuran en `socialProviders`; registra <RepositoryFact name="oauthCallbackUrls" /> en ellos. Las cuentas con el mismo correo se vinculan automáticamente y los tokens de los proveedores se guardan cifrados.
+`OAuthButtons` llama a `authClient.signIn.social` para GitHub o Google con `callbackURL` apuntando a `/auth/callback` localizado y `errorCallbackURL` a `/auth/sign-in` localizado, ambos conservando `redirect`. Los proveedores se configuran en `socialProviders`; registra <RepositoryFact name="oauthCallbackUrls" /> en ellos. Las cuentas con el mismo correo se vinculan automáticamente y los tokens de los proveedores se guardan cifrados. Una cuenta con autenticación de dos factores no recibe sesión del callback: el plugin `social-two-factor` la lleva primero a `/auth/two-factor`, conservando `redirect` ([Autenticación de dos factores](/docs/features/two-factor#sign-in-challenge)).
 
 ## Ruta de retorno [#return-path]
 

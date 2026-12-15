@@ -51,7 +51,7 @@ Better Auth (`src/integrations/better-auth/auth.server.ts`) зберігає к�
 
 ## OAuth
 
-`OAuthButtons` викликає `authClient.signIn.social` для GitHub або Google з `callbackURL`, що вказує на локалізований `/auth/callback`, і `errorCallbackURL` — на локалізований `/auth/sign-in`; обидва зберігають `redirect`. Провайдерів налаштовано в `socialProviders`; зареєструйте в них <RepositoryFact name="oauthCallbackUrls" />. Облікові записи з тією самою поштою пов'язуються автоматично, а токени провайдерів зберігаються в зашифрованому вигляді.
+`OAuthButtons` викликає `authClient.signIn.social` для GitHub або Google з `callbackURL`, що вказує на локалізований `/auth/callback`, і `errorCallbackURL` — на локалізований `/auth/sign-in`; обидва зберігають `redirect`. Провайдерів налаштовано в `socialProviders`; зареєструйте в них <RepositoryFact name="oauthCallbackUrls" />. Облікові записи з тією самою поштою пов'язуються автоматично, а токени провайдерів зберігаються в зашифрованому вигляді. Обліковий запис із двофакторною автентифікацією не отримує сесії від колбека: плагін `social-two-factor` спершу спрямовує його на `/auth/two-factor`, зберігаючи `redirect` ([Двофакторна автентифікація](/docs/features/two-factor#sign-in-challenge)).
 
 ## Шлях повернення [#return-path]
 

@@ -35,6 +35,8 @@ Better Auth は、メール認証（メールアドレスとパスワードの�
 
 アドレスは、その受信トレイを読まない人に登録されることもあります。そうした新規登録はセッションを開かず、確認される前にそのアドレスで再び新規登録があると、`restartUnconfirmedSignUp` が、誰もアドレスを証明していないアカウントに対する Better Auth のルールを適用します。アカウントのセッションを終了し、パスワード、GitHub と Google との連携、2 要素認証のシークレットを削除してから、新しい登録の名前とパスワードを設定します（[既知のアドレスでの新規登録](/docs/features/authentication#signing-up-with-a-known-address)を参照）。管理者だけが作成する未確認のスタッフアカウントはそのまま残ります。登録は、受信トレイの持ち主がリンクを開く前に最後に新規登録した人のものになります。そのため確認メールには、登録していない場合は無視してよいと書かれています。
 
+二段階認証を有効にしたアカウントへのログインでは、2 つ目の認証要素の前にセッションは開きません。パスワードの後は Better Auth の `twoFactor` プラグインが（以前のコードでデバイスを信頼済みにした場合を除き）、GitHub や Google でのログインの後は毎回 `social-two-factor` プラグインがそれを求めるため、連携したプロバイダーのアカウントを握るだけでは足りません（[二段階認証](/docs/features/two-factor#sign-in-challenge)）。
+
 ## レート制限
 
 `withRateLimit(kind, limit)` は、操作とクライアント IP（`cf-connecting-ip`）ごとの試行回数を、単一のアトミックな D1 バッチで `rate_limit` テーブルにカウントします。試行は、`RATE_LIMITS.SENSITIVE`（`src/modules/rate-limit/rate-limit.constants.ts`） では <RepositoryFact name="sensitiveRateLimit" /> 回、`RATE_LIMITS.TOKEN` では <RepositoryFact name="tokenRateLimit" /> 回まで、いずれも <RepositoryFact name="rateLimitWindowSeconds" unit="second" />ごとに許可されます。カウンターのストレージで障害が発生した場合、リクエストは拒否されます。Better Auth 独自のレートリミッターも、`auth:` というキープレフィックスを付けて同じテーブルを使います。セッションの読み取り、サインアウト、Polar の Webhook は制限の対象外です。

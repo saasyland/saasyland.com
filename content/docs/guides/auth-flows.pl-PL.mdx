@@ -51,7 +51,7 @@ Logowanie hasłem wymaga potwierdzonego adresu (`requireEmailVerification: true`
 
 ## OAuth
 
-`OAuthButtons` wywołuje `authClient.signIn.social` dla GitHuba lub Google z `callbackURL` ustawionym na zlokalizowaną ścieżkę `/auth/callback` i `errorCallbackURL` na zlokalizowaną ścieżkę `/auth/sign-in`, w obu przypadkach z zachowaniem `redirect`. Dostawców konfiguruje `socialProviders`; zarejestruj u nich <RepositoryFact name="oauthCallbackUrls" />. Konta z tym samym adresem e-mail łączą się automatycznie, a tokeny dostawców są przechowywane w postaci zaszyfrowanej.
+`OAuthButtons` wywołuje `authClient.signIn.social` dla GitHuba lub Google z `callbackURL` ustawionym na zlokalizowaną ścieżkę `/auth/callback` i `errorCallbackURL` na zlokalizowaną ścieżkę `/auth/sign-in`, w obu przypadkach z zachowaniem `redirect`. Dostawców konfiguruje `socialProviders`; zarejestruj u nich <RepositoryFact name="oauthCallbackUrls" />. Konta z tym samym adresem e-mail łączą się automatycznie, a tokeny dostawców są przechowywane w postaci zaszyfrowanej. Konto z uwierzytelnianiem dwuskładnikowym nie dostaje sesji z callbacku: wtyczka `social-two-factor` najpierw kieruje je do `/auth/two-factor`, zachowując `redirect` ([Uwierzytelnianie dwuskładnikowe](/docs/features/two-factor#sign-in-challenge)).
 
 ## Ścieżka powrotu [#return-path]
 

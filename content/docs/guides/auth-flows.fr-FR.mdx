@@ -52,7 +52,7 @@ Se connecter avec un mot de passe exige une adresse confirmée (`requireEmailVer
 
 ## OAuth
 
-`OAuthButtons` appelle `authClient.signIn.social` pour GitHub ou Google avec `callbackURL` pointant vers `/auth/callback` localisé et `errorCallbackURL` vers `/auth/sign-in` localisé, tous deux en conservant `redirect`. Les fournisseurs sont configurés dans `socialProviders` ; enregistrez chez eux <RepositoryFact name="oauthCallbackUrls" />. Les comptes ayant le même e-mail sont liés automatiquement et les jetons des fournisseurs sont stockés chiffrés.
+`OAuthButtons` appelle `authClient.signIn.social` pour GitHub ou Google avec `callbackURL` pointant vers `/auth/callback` localisé et `errorCallbackURL` vers `/auth/sign-in` localisé, tous deux en conservant `redirect`. Les fournisseurs sont configurés dans `socialProviders` ; enregistrez chez eux <RepositoryFact name="oauthCallbackUrls" />. Les comptes ayant le même e-mail sont liés automatiquement et les jetons des fournisseurs sont stockés chiffrés. Un compte avec l’authentification à deux facteurs ne reçoit pas de session du callback : le plugin `social-two-factor` l’envoie d’abord vers `/auth/two-factor`, en conservant `redirect` ([Authentification à deux facteurs](/docs/features/two-factor#sign-in-challenge)).
 
 ## Chemin de retour [#return-path]
 

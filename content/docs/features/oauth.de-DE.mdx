@@ -10,13 +10,19 @@ metaTitle: "OAuth-Anmeldung mit GitHub und Google"
 ```ts
 socialProviders: {
   [AUTH_PROVIDER.GITHUB]: { clientId: env.AUTH_GITHUB_CLIENT_ID, clientSecret: env.AUTH_GITHUB_CLIENT_SECRET },
-  [AUTH_PROVIDER.GOOGLE]: { clientId: env.AUTH_GOOGLE_CLIENT_ID, clientSecret: env.AUTH_GOOGLE_CLIENT_SECRET },
+  [AUTH_PROVIDER.GOOGLE]: {
+    clientId: env.AUTH_GOOGLE_CLIENT_ID,
+    clientSecret: env.AUTH_GOOGLE_CLIENT_SECRET,
+    disableIdTokenSignIn: true,
+  },
 },
 ```
 
 ## Ablauf
 
 `OAuthButtons` (`src/presentation/components/custom/auth/oauth-buttons.tsx`) rendert bei Anmeldung und Registrierung eine Schaltfläche pro Anbieter, GitHub zuerst, auf beiden Seiten beschriftet mit **Mit GitHub fortfahren** und **Mit Google fortfahren** (`auth.oauth.continueWith`). Das Plugin `lastLoginMethod` von Better Auth speichert, wie sich der Browser zuletzt angemeldet hat, `email`, `github` oder `google`, im Cookie `saasyland.last_used_login_method` (`LAST_LOGIN_METHOD_COOKIE`), und die passende Schaltfläche, auf der Anmeldeseite auch das E-Mail-Feld, trägt nach der Hydration das Badge **Zuletzt verwendet**. Die Komponente ruft Better Auth `signIn.social` mit einer lokalisierten `callbackURL` (`/auth/callback`) und `errorCallbackURL` (`/auth/sign-in`) auf. Nach der Rückkehr vom Anbieter leitet `/auth/callback` ein Konto mit `admin: ["access"]`, also Admins und Redakteure, zu `/admin` oder, solange es keine 2FA hat, zum Zwei-Faktor-Schritt und alle anderen zu `/app` weiter. Ein fehlgeschlagener Versuch kehrt mit `?error=` zur Anmeldeseite zurück, die die übersetzte Meldung aus `auth.errors` anzeigt.
+
+Öffnet der Callback eine Sitzung für ein Konto mit Zwei-Faktor-Authentifizierung, macht das Plugin `social-two-factor` daraus die Zwei-Faktor-Abfrage von Better Auth und schickt den Browser zuerst zu `/auth/two-factor`, wobei `redirect` erhalten bleibt ([Zwei-Faktor-Authentifizierung](/docs/features/two-factor#sign-in-challenge)). `disableIdTokenSignIn` schaltet die Anmeldung mit einem ID-Token von Google aus, die eine Sitzung ohne den Callback öffnen würde.
 
 `accountLinking` ist aktiviert, sodass eine Social-Anmeldung mit einem bestehenden Benutzer mit derselben E-Mail-Adresse verknüpft wird. Anbieter-Tokens werden verschlüsselt in der Tabelle `account` gespeichert.
 

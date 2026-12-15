@@ -19,6 +19,8 @@ import {
   expectVerificationEmail,
 } from "~/e2e/fixtures/emails"
 import { PHONE_VIEWPORT } from "~/e2e/data/viewports"
+import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
+import { approveGitHub } from "~/e2e/fixtures/github"
 import { approveGoogle } from "~/e2e/fixtures/google"
 import { expect, expireCookieCache, test } from "~/e2e/fixtures/auth"
 import { AuthPage } from "~/e2e/pages"
@@ -33,6 +35,8 @@ const POLISH_LOCALE = "pl-PL"
 const POLISH_PREFIX = `/${POLISH_LOCALE}`
 const SERVER_FUNCTION_PATH = "/_serverFn/"
 const MIN_TARGET_SIZE = 44
+const ADMIN_GITHUB_ID = 4_242_001
+const [admin] = TEST_ACCOUNTS
 
 const secondOf = (milliseconds: number): number => Math.floor(milliseconds / MILLISECONDS_PER_SECOND)
 
@@ -411,6 +415,23 @@ test.describe("auth", () => {
     expect(unknownAnswer).toBe(knownAnswer)
     await expectResetPasswordEmail(request, known)
     await expectNoEmail(request, unknown)
+  })
+
+  test("an admin with two-factor authentication who signs in with GitHub gets no session until the code from the authenticator app", async ({
+    authPage,
+    page,
+  }) => {
+    await fromNewAddress(page)
+    await approveGitHub(page, { email: admin.email, id: ADMIN_GITHUB_ID, name: admin.name })
+    await authPage.gotoSignIn()
+
+    await authPage.oauthGitHubButton().click()
+
+    await expect(page).toHaveURL(/\/auth\/two-factor$/u)
+    expect(await (await page.request.get("/api/auth/get-session")).json()).toBeNull()
+    await authPage.completeTwoFactor()
+    await expect(page).toHaveURL(/\/admin\/?$/u)
+    expect(await (await page.request.get("/api/auth/get-session")).json()).toMatchObject({ user: { email: admin.email } })
   })
 
   test("signs a visitor in with Google and lands in /app with an account for the Google address", async ({ authPage, page }) => {

@@ -10,13 +10,19 @@ metaDescription: "Better Auth のソーシャルプロバイダーによる GitH
 ```ts
 socialProviders: {
   [AUTH_PROVIDER.GITHUB]: { clientId: env.AUTH_GITHUB_CLIENT_ID, clientSecret: env.AUTH_GITHUB_CLIENT_SECRET },
-  [AUTH_PROVIDER.GOOGLE]: { clientId: env.AUTH_GOOGLE_CLIENT_ID, clientSecret: env.AUTH_GOOGLE_CLIENT_SECRET },
+  [AUTH_PROVIDER.GOOGLE]: {
+    clientId: env.AUTH_GOOGLE_CLIENT_ID,
+    clientSecret: env.AUTH_GOOGLE_CLIENT_SECRET,
+    disableIdTokenSignIn: true,
+  },
 },
 ```
 
 ## フロー
 
 `OAuthButtons`（`src/presentation/components/custom/auth/oauth-buttons.tsx`）は、ログインと新規登録の画面に、GitHub を先頭にしてプロバイダーごとのボタンを表示します。ラベルはどちらの画面でも **GitHub で続行** と **Google で続行**（`auth.oauth.continueWith`）です。Better Auth の `lastLoginMethod` プラグインは、ブラウザーが最後に使ったログイン方法（`email`、`github`、`google`）を Cookie `saasyland.last_used_login_method`（`LAST_LOGIN_METHOD_COOKIE`）に保存し、一致するボタン（ログイン画面ではメールアドレスの入力欄の場合もあります）には、ハイドレーション後に **前回使用** バッジが付きます。ローカライズされた `callbackURL`（`/auth/callback`）と `errorCallbackURL`（`/auth/sign-in`）を指定して Better Auth の `signIn.social` を呼び出します。プロバイダーから戻ると、`/auth/callback` が `admin: ["access"]` を持つアカウント（管理者または編集者）を `/admin` へ（2FA がまだない場合は二段階認証の手順へ）、それ以外を `/app` へリダイレクトします。失敗した場合は `?error=` 付きでログイン画面に戻り、翻訳済みの `auth.errors` メッセージが表示されます。
+
+コールバックが二段階認証を有効にしたアカウントのセッションを開くと、`social-two-factor` プラグインがそれを Better Auth の二段階認証の確認に置き換え、`redirect` を保持したまま、まずブラウザーを `/auth/two-factor` へ送ります（[二段階認証](/docs/features/two-factor#sign-in-challenge)）。`disableIdTokenSignIn` は、コールバックを通らずにセッションを開いてしまう Google の ID トークンによるログインを無効にします。
 
 `accountLinking` が有効なため、ソーシャルログインは同じメールアドレスを持つ既存ユーザーに連携されます。プロバイダーのトークンは `account` テーブルに暗号化して保存されます。
 

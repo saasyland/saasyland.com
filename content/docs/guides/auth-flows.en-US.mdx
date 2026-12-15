@@ -51,7 +51,7 @@ Signing in with a password requires a confirmed address (`requireEmailVerificati
 
 ## OAuth
 
-`OAuthButtons` calls `authClient.signIn.social` for GitHub or Google with `callbackURL` set to the localized `/auth/callback` and `errorCallbackURL` to the localized `/auth/sign-in`, both keeping `redirect`. The providers are configured in `socialProviders`; register <RepositoryFact name="oauthCallbackUrls" /> with them. Accounts with the same email link automatically, and provider tokens are stored encrypted.
+`OAuthButtons` calls `authClient.signIn.social` for GitHub or Google with `callbackURL` set to the localized `/auth/callback` and `errorCallbackURL` to the localized `/auth/sign-in`, both keeping `redirect`. The providers are configured in `socialProviders`; register <RepositoryFact name="oauthCallbackUrls" /> with them. Accounts with the same email link automatically, and provider tokens are stored encrypted. An account with two-factor authentication gets no session from the callback: the `social-two-factor` plugin sends it to `/auth/two-factor` first, keeping `redirect` ([Two-factor authentication](/docs/features/two-factor#sign-in-challenge)).
 
 ## Return path
 

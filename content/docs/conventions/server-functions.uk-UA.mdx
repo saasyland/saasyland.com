@@ -56,6 +56,8 @@ export const updateCourseMutation = mutationOptions({
 
 `authorized` і `withRateLimit` спершу запускають `withRequest`, тож кожна серверна функція отримує однакову обробку помилок.
 
+Ще до будь-якого з них кожен запит до серверної функції проходить перевірку того самого джерела, яку `src/start.ts` реєструє як middleware запитів TanStack Start (`createCsrfMiddleware`): запит, який браузер не позначив як запит із цього самого джерела, отримує `403 Forbidden` і не доходить до жодного middleware чи handler.
+
 ## Дозволи
 
 Кожну декларацію дозволу оголошують один раз — в `APP_STATEMENTS` у `src/integrations/better-auth/auth.access.ts`, а `ROLES` у тому самому файлі надає її ролям:

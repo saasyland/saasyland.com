@@ -8,10 +8,13 @@ import { CLIENT_DIR } from "~/scripts/build-output"
 import { BUILD_FILES_DIRECTORY, BUILD_FILES_PATH_PREFIX } from "~/src/data/static-files"
 import { HTTPS_SECURITY_HEADERS, HTTP_STATUS, SECURITY_HEADER, SECURITY_HEADERS } from "~/src/modules/_core/constants/api"
 import { ROUTES } from "~/src/routes"
+import { ownAddress } from "~/e2e/fixtures/address"
 import { startHttpsProxy } from "~/e2e/fixtures/https-proxy"
+import { SERVER_FUNCTION_PATH, builtServerFunction } from "~/e2e/fixtures/server-functions"
 import { expect, test } from "~/e2e/fixtures/test"
 
 const CLIENT_ASSETS = `${CLIENT_DIR}/${BUILD_FILES_DIRECTORY}`
+const STAR_COUNT_FUNCTION = "getStarCount"
 
 const expectSecurityHeaders = (response: APIResponse, label: string): void => {
   const headers = response.headers()
@@ -68,4 +71,21 @@ test("every response over HTTPS carries Strict-Transport-Security", async ({ bas
     await overHttps.dispose()
     await proxy.close()
   }
+})
+
+test("a server function answers a request from this site and refuses one from another site, a sibling subdomain included", async ({
+  baseURL,
+  request,
+}) => {
+  const origin = String(baseURL)
+  const { id, method } = await builtServerFunction(STAR_COUNT_FUNCTION)
+  const call = async (headers: Record<string, string>): Promise<number> =>
+    (await request.fetch(`${SERVER_FUNCTION_PATH}${id}`, { headers: { "CF-Connecting-IP": ownAddress(), ...headers }, method })).status()
+
+  expect(await call({ Origin: origin, "Sec-Fetch-Site": "same-origin" })).toBe(HTTP_STATUS.OK)
+  expect(await call({ Origin: origin })).toBe(HTTP_STATUS.OK)
+  expect(await call({ Origin: "https://evil.example", "Sec-Fetch-Site": "cross-site" })).toBe(HTTP_STATUS.FORBIDDEN)
+  expect(await call({ "Sec-Fetch-Site": "same-site" })).toBe(HTTP_STATUS.FORBIDDEN)
+  expect(await call({ Origin: "https://evil.example" })).toBe(HTTP_STATUS.FORBIDDEN)
+  expect(await call({})).toBe(HTTP_STATUS.FORBIDDEN)
 })

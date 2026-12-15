@@ -55,7 +55,7 @@ The licence key, the Polar customer portal and paid lessons wait for the confirm
 
 ## Return path
 
-A visitor who opens a protected page while signed out should end up on that page after signing in. Every auth page accepts a `redirect` search parameter for this, declared once as `authSearchSchema` in `auth.zod.ts`. It must be an internal path (`callbackPathSchema`); anything else is dropped.
+A visitor who opens a protected page while signed out should end up on that page after signing in. Every auth page accepts a `redirect` search parameter for this, declared once as `authSearchSchema` in `auth.zod.ts`. It must be an internal path (`callbackPathSchema`); anything else is dropped. A path with a control character or a backslash anywhere in it is dropped too, because a URL parser removes or rereads those characters.
 
 - `requireSignedIn` sends the visitor to `/auth/sign-in?redirect=` with the page they opened.
 - The auth pages keep `redirect` on the links between sign-in and sign-up, on the way to `/auth/two-factor`, `/auth/verify-email` and `/auth/forgot-password`, in the reset and verification emails, back to sign-in after a reset, and in the OAuth callbacks.

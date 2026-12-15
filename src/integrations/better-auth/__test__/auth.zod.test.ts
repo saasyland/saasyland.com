@@ -13,12 +13,21 @@ describe("callback path schema", () => {
     expect(callbackPathSchema.safeParse(path).success).toBe(true)
   })
 
-  it.each(["//evil.example", String.raw`/\evil.example`, "https://evil.example/app", "app", ""])(
-    "rejects %s, which could leave the site",
-    (path) => {
-      expect(callbackPathSchema.safeParse(path).success).toBe(false)
-    },
-  )
+  it.each([
+    "//evil.example",
+    String.raw`/\evil.example`,
+    "https://evil.example/app",
+    "app",
+    "",
+    "/\t/evil.example",
+    "/\n/evil.example",
+    "/\r/evil.example",
+    "/app\u0000",
+    "/app\u007F",
+    String.raw`/app\..\evil`,
+  ])("rejects %j, which could leave the site once a URL parser drops or rereads its characters", (path) => {
+    expect(callbackPathSchema.safeParse(path).success).toBe(false)
+  })
 })
 
 describe("email schema component", () => {

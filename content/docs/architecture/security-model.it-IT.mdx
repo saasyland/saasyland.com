@@ -23,6 +23,8 @@ Le guard decidono solo cosa vede l’utente. **Il middleware delle server functi
 - `authorized({ user: ["ban"] })` controlla anche i permessi del ruolo, che `auth.access.ts` dichiara, e lancia `FORBIDDEN`.
 - L’handler riceve la sessione come `context.auth`. Le operazioni sui dati del chiamante usano `context.auth.user.id`, mai un ID utente preso dall’input.
 
+Prima che venga eseguito qualsiasi middleware, `src/start.ts` controlla da dove arriva la chiamata a una server function. Registra `createCsrfMiddleware` di TanStack Start come middleware di richiesta per le server function, che risponde `403 Forbidden` a meno che il browser non segni la richiesta come proveniente da questa origine: `Sec-Fetch-Site: same-origin` oppure, per un browser che non invia i Fetch Metadata, un `Origin` o un `Referer` di questa origine. Viene rifiutata anche una pagina di un sottodominio vicino, che i cookie `SameSite=Lax` trattano come lo stesso sito. Le pagine, gli endpoint di Better Auth, che controllano l’origine da soli, i webhook e l’API delle licenze della CLI mantengono i propri controlli.
+
 ## Sessioni
 
 - Better Auth memorizza le sessioni in D1 e usa il prefisso di cookie `saasyland`, con cookie sicuri al di fuori delle build di sviluppo e di test.
@@ -56,6 +58,7 @@ Anche i bundle di template della CLI restano in un bucket R2 privato. L’API de
 - Le server function che ricevono un input lo analizzano con uno schema Zod prima che venga eseguito l’handler.
 - Gli endpoint propri di Better Auth seguono le stesse regole dei form: `enforceInputPolicy` in `auth.hooks.ts` viene eseguito prima di ogni endpoint che accetta una password, un nome, un’email o un’immagine e risponde `400` con `VALIDATION_ERROR` quando il body non supera il suo schema.
 - `withRequest` trasforma gli errori imprevisti in `INTERNAL_ERROR` e registra l’originale nei log del server, così i dettagli interni non raggiungono mai il client.
+- `callbackPathSchema` (`auth.zod.ts`) accetta un percorso di ritorno solo se inizia con un singolo `/` e non contiene caratteri di controllo né barre rovesciate, perché un parser di URL scarta una tabulazione o un a capo e leggerebbe `/`, una tabulazione e `/evil.example` come `//evil.example`, un altro sito.
 - I webhook di Polar vengono verificati con `POLAR_WEBHOOK_SECRET` prima di qualsiasi modifica alle licenze.
 - I secret vengono letti da `cloudflare:workers` solo dal codice server: moduli solo server, handler di server function e helper importati solo da questi. `scripts/verify-build.ts` fa fallire la build quando un asset client importa `cloudflare:workers`.
 - Le aree private (`/admin`, `/app`, `/auth`, `/newsletter`) non vengono mai prerenderizzate, e nemmeno le pagine dei corsi, che mostrano i blocchi e i progressi di ogni spettatore, né l’anteprima della landing page sotto `/preview`.

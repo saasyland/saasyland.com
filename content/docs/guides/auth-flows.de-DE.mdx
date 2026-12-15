@@ -55,7 +55,7 @@ Lizenzschlüssel, Polar-Kundenportal und kostenpflichtige Lektionen warten auf d
 
 ## Rückkehrpfad [#return-path]
 
-Ein Besucher, der abgemeldet eine geschützte Seite öffnet, soll nach der Anmeldung auf dieser Seite landen. Dafür akzeptiert jede Auth-Seite einen Suchparameter `redirect`, einmal als `authSearchSchema` in `auth.zod.ts` deklariert. Er muss ein interner Pfad sein (`callbackPathSchema`); alles andere wird verworfen.
+Ein Besucher, der abgemeldet eine geschützte Seite öffnet, soll nach der Anmeldung auf dieser Seite landen. Dafür akzeptiert jede Auth-Seite einen Suchparameter `redirect`, einmal als `authSearchSchema` in `auth.zod.ts` deklariert. Er muss ein interner Pfad sein (`callbackPathSchema`); alles andere wird verworfen. Ein Pfad mit einem Steuerzeichen oder einem Backslash an beliebiger Stelle wird ebenfalls verworfen, weil ein URL-Parser diese Zeichen entfernt oder anders liest.
 
 - `requireSignedIn` schickt den Besucher mit der geöffneten Seite zu `/auth/sign-in?redirect=`.
 - Die Auth-Seiten behalten `redirect` bei: in den Links zwischen Anmeldung und Registrierung, auf dem Weg zu `/auth/two-factor`, `/auth/verify-email` und `/auth/forgot-password`, in den E-Mails zum Zurücksetzen und zur Verifizierung, zurück zur Anmeldung nach einem Zurücksetzen und in den OAuth-Callbacks.

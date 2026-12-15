@@ -56,6 +56,8 @@ Une opération sensible d’un utilisateur connecté combine les deux : `change
 
 `authorized` et `withRateLimit` exécutent d’abord `withRequest` : chaque fonction serveur bénéficie donc de la même gestion des erreurs.
 
+Avant chacun d’eux, toute requête vers une fonction serveur passe le contrôle d’origine que `src/start.ts` enregistre comme middleware de requête de TanStack Start (`createCsrfMiddleware`) : une requête que le navigateur ne marque pas comme provenant de cette origine reçoit `403 Forbidden` et n’atteint ni middleware ni handler.
+
 ## Permissions
 
 Chaque déclaration de permission est définie une seule fois, dans `APP_STATEMENTS`, dans `src/integrations/better-auth/auth.access.ts`, et `ROLES`, dans le même fichier, l’accorde aux rôles :

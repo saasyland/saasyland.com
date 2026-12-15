@@ -56,7 +56,7 @@ Better Auth がリダイレクトで報告するエラーは、`/auth/sign-in` �
 
 ## 戻り先 [#return-path]
 
-サインアウトした状態で保護されたページを開いた訪問者は、サインイン後にそのページへ戻るべきです。そのため、すべての認証ページは `redirect` 検索パラメーターを受け付けます。これは `auth.zod.ts` の `authSearchSchema` として一度だけ宣言されています。値は内部パス（`callbackPathSchema`）でなければならず、それ以外は破棄されます。
+サインアウトした状態で保護されたページを開いた訪問者は、サインイン後にそのページへ戻るべきです。そのため、すべての認証ページは `redirect` 検索パラメーターを受け付けます。これは `auth.zod.ts` の `authSearchSchema` として一度だけ宣言されています。値は内部パス（`callbackPathSchema`）でなければならず、それ以外は破棄されます。制御文字やバックスラッシュがどこかに含まれるパスも捨てられます。URL パーサーがそれらの文字を取り除いたり別の意味に読んだりするためです。
 
 - `requireSignedIn` は、開いたページを付けて訪問者を `/auth/sign-in?redirect=` に送ります。
 - 認証ページは、サインインとサインアップの間のリンク、`/auth/two-factor`、`/auth/verify-email`、`/auth/forgot-password` への遷移、リセットメールと確認メール、リセット後のサインインへの戻り、OAuth のコールバックで `redirect` を保持します。

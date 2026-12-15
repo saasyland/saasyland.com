@@ -55,7 +55,7 @@ Klucz licencyjny, portal klienta Polara i płatne lekcje czekają na potwierdzon
 
 ## Ścieżka powrotu [#return-path]
 
-Odwiedzający, który otwiera chronioną stronę bez zalogowania, powinien po zalogowaniu trafić właśnie na tę stronę. Dlatego każda strona uwierzytelniania przyjmuje parametr URL `redirect`, zadeklarowany raz jako `authSearchSchema` w `auth.zod.ts`. Musi to być ścieżka wewnętrzna (`callbackPathSchema`); wszystko inne jest odrzucane.
+Odwiedzający, który otwiera chronioną stronę bez zalogowania, powinien po zalogowaniu trafić właśnie na tę stronę. Dlatego każda strona uwierzytelniania przyjmuje parametr URL `redirect`, zadeklarowany raz jako `authSearchSchema` w `auth.zod.ts`. Musi to być ścieżka wewnętrzna (`callbackPathSchema`); wszystko inne jest odrzucane. Ścieżka ze znakiem sterującym lub ukośnikiem wstecznym w dowolnym miejscu też jest odrzucana, ponieważ parser adresów URL usuwa te znaki albo odczytuje je inaczej.
 
 - `requireSignedIn` kieruje odwiedzającego na `/auth/sign-in?redirect=` z otwartą przez niego stroną.
 - Strony uwierzytelniania zachowują `redirect` w linkach między logowaniem a rejestracją, w drodze na `/auth/two-factor`, `/auth/verify-email` i `/auth/forgot-password`, w e-mailach resetu hasła i weryfikacji, przy powrocie do logowania po resecie i w adresach zwrotnych OAuth.

@@ -9,6 +9,7 @@ Przejdź przez tę listę przy każdej zmianie, która dodaje stronę, operację
 
 - [ ] Prywatne strony znajdują się pod chronionym layoutem: `requireAdmin` (`/admin`) lub `requireSignedIn` (`/app`) w `beforeLoad`, a strona panelu, która wymaga własnego uprawnienia, wywołuje z nim `requirePermission`.
 - [ ] Każda chroniona funkcja serwerowa ma `authorized(permission)` lub `authorized()`. Guard trasy nie chroni wywołania RPC.
+- [ ] Funkcje serwerowe nie potrzebują własnego tokenu CSRF: `src/start.ts` odrzuca kodem `403` każde żądanie do funkcji serwerowej, którego przeglądarka nie oznaczy jako wysłanego z tego samego pochodzenia (`Sec-Fetch-Site`, a w jego braku `Origin` lub `Referer`), także z sąsiedniej subdomeny. Trasa spoza funkcji serwerowych, którą przeglądarka wywołuje z plikami cookie, sama sprawdza pochodzenie, tak jak endpointy Better Auth.
 - [ ] Operacje na własnych danych wywołującego pobierają użytkownika z `context.auth.user.id`, nigdy z danych wejściowych.
 - [ ] Nowe uprawnienia są w `APP_STATEMENTS` (`src/integrations/better-auth/auth.access.ts`) i przypisane tylko rolom, które ich potrzebują.
 - [ ] Testy obejmują `UNAUTHORIZED` i `FORBIDDEN`.
@@ -17,7 +18,7 @@ Przejdź przez tę listę przy każdej zmianie, która dodaje stronę, operację
 
 - [ ] Każda funkcja serwerowa ma `.validator`, który parsuje schemat Zod modułu.
 - [ ] Handlery API walidują parametry zapytania i treść, zanim ich użyją.
-- [ ] Cele przekierowań to wewnętrzne ścieżki: `callbackPathSchema` w `auth.zod.ts` przyjmuje tylko ścieżki zaczynające się od pojedynczego `/` (nie `//` ani `/\`). Używają go parametr URL `redirect` stron uwierzytelniania, rejestracja i zmiana adresu e-mail.
+- [ ] Cele przekierowań to wewnętrzne ścieżki: `callbackPathSchema` w `auth.zod.ts` przyjmuje tylko ścieżki zaczynające się od pojedynczego `/` (nie `//` ani `/\`). Używają go parametr URL `redirect` stron uwierzytelniania, rejestracja i zmiana adresu e-mail. Odrzuca też znak sterujący lub ukośnik wsteczny w dowolnym miejscu ścieżki, które parser adresów URL usunąłby albo odczytał jako `/`.
 - [ ] Reguły formularzy obowiązują też na endpointach Better Auth: dla każdego endpointu przyjmującego hasło, imię, e-mail lub obraz dodaj schemat do `INPUT_POLICY` w `auth.hooks.ts`.
 
 ## Nadużycia

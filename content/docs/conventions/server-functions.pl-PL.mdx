@@ -55,6 +55,8 @@ Wrażliwa operacja zalogowanego użytkownika łączy jedno i drugie: `change-pas
 
 `authorized` i `withRateLimit` najpierw uruchamiają `withRequest`, więc każda funkcja serwerowa ma tę samą obsługę błędów.
 
+Przed jakimkolwiek middleware każde żądanie do funkcji serwerowej przechodzi kontrolę pochodzenia, którą `src/start.ts` rejestruje jako middleware żądań TanStack Start (`createCsrfMiddleware`): żądanie, którego przeglądarka nie oznaczy jako wysłanego z tego samego pochodzenia, dostaje `403 Forbidden` i nie dociera ani do middleware, ani do handlera.
+
 ## Uprawnienia
 
 Każdą deklarację uprawnień definiuje się raz, w `APP_STATEMENTS` w `src/integrations/better-auth/auth.access.ts`, a `ROLES` w tym samym pliku przyznaje ją rolom:

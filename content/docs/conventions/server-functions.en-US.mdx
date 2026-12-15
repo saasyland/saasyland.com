@@ -55,6 +55,8 @@ A sensitive operation of a signed-in user combines both: `change-password.ts` us
 
 `authorized` and `withRateLimit` run `withRequest` first, so every server function gets the same error handling.
 
+Before any of them, every server function request passes the same-origin check that `src/start.ts` registers as TanStack Start request middleware (`createCsrfMiddleware`): a request that the browser does not mark as coming from this origin gets `403 Forbidden` and reaches no middleware or handler.
+
 ## Permissions
 
 Each permission statement is declared once, in `APP_STATEMENTS` in `src/integrations/better-auth/auth.access.ts`, and `ROLES` in the same file grants it to the roles:

@@ -14,7 +14,7 @@ import { SETTINGS_TAB, SETTINGS_TABS } from "~/src/data/auth"
 
 import { searchChoice, searchParam, searchText } from "~/src/lib/search-params"
 
-const INTERNAL_PATH_PATTERN = /^\/(?![/\\])/u
+const INTERNAL_PATH_PATTERN = /^\/(?![/\\])[^\p{Cc}\\]*$/u
 
 export const callbackPathSchema = zod.string().regex(INTERNAL_PATH_PATTERN)
 

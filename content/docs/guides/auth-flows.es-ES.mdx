@@ -56,7 +56,7 @@ La clave de licencia, el portal de cliente de Polar y las lecciones de pago espe
 
 ## Ruta de retorno [#return-path]
 
-Un visitante que abre una página protegida sin haber iniciado sesión debería acabar en esa página después de iniciar sesión. Para ello, cada página de autenticación acepta un parámetro de búsqueda `redirect`, declarado una sola vez como `authSearchSchema` en `auth.zod.ts`. Debe ser una ruta interna (`callbackPathSchema`); cualquier otra cosa se descarta.
+Un visitante que abre una página protegida sin haber iniciado sesión debería acabar en esa página después de iniciar sesión. Para ello, cada página de autenticación acepta un parámetro de búsqueda `redirect`, declarado una sola vez como `authSearchSchema` en `auth.zod.ts`. Debe ser una ruta interna (`callbackPathSchema`); cualquier otra cosa se descarta. Una ruta con un carácter de control o una barra invertida en cualquier punto también se descarta, porque un analizador de URL elimina esos caracteres o los interpreta de otra forma.
 
 - `requireSignedIn` envía al visitante a `/auth/sign-in?redirect=` con la página que abrió.
 - Las páginas de autenticación conservan `redirect` en los enlaces entre el inicio de sesión y el registro, en el camino hacia `/auth/two-factor`, `/auth/verify-email` y `/auth/forgot-password`, en los correos de restablecimiento y de verificación, al volver al inicio de sesión tras un restablecimiento y en los callbacks de OAuth.

@@ -9,6 +9,7 @@ Recorre la lista en cada cambio que añada una página, una operación, un endpo
 
 - [ ] Las páginas privadas están bajo un layout protegido: `requireAdmin` (`/admin`) o `requireSignedIn` (`/app`) en `beforeLoad`, y una página de administración que necesita su propia declaración ejecuta `requirePermission` con ella.
 - [ ] Cada función de servidor protegida tiene `authorized(permission)` o `authorized()`. El guard de ruta no protege la llamada RPC.
+- [ ] Las funciones de servidor no necesitan un token CSRF propio: `src/start.ts` rechaza con `403` toda petición a una función de servidor que el navegador no marque como procedente de este origen (`Sec-Fetch-Site` o, si falta, `Origin` o `Referer`), también desde un subdominio vecino. Una ruta fuera de las funciones de servidor a la que un navegador llama con cookies comprueba el origen por su cuenta, como hacen los endpoints de Better Auth.
 - [ ] Las operaciones sobre los datos del propio usuario toman el usuario de `context.auth.user.id`, nunca de la entrada.
 - [ ] Los permisos nuevos están en `APP_STATEMENTS` (`src/integrations/better-auth/auth.access.ts`) y solo se conceden a los roles que los necesitan.
 - [ ] Los tests cubren `UNAUTHORIZED` y `FORBIDDEN`.
@@ -17,7 +18,7 @@ Recorre la lista en cada cambio que añada una página, una operación, un endpo
 
 - [ ] Cada función de servidor tiene un `.validator` que analiza el esquema Zod del módulo.
 - [ ] Los handlers de API validan la query y el cuerpo antes de usarlos.
-- [ ] Los destinos de redirección son rutas internas: `callbackPathSchema` en `auth.zod.ts` solo acepta rutas que empiecen por una única `/` (no `//` ni `/\`). El parámetro de búsqueda `redirect` de las páginas de autenticación, el registro y el cambio de correo lo usan.
+- [ ] Los destinos de redirección son rutas internas: `callbackPathSchema` en `auth.zod.ts` solo acepta rutas que empiecen por una única `/` (no `//` ni `/\`). El parámetro de búsqueda `redirect` de las páginas de autenticación, el registro y el cambio de correo lo usan. También rechaza un carácter de control o una barra invertida en cualquier punto de la ruta, que un analizador de URL descartaría o leería como `/`.
 - [ ] Las reglas de los formularios también se cumplen en los endpoints de Better Auth: añade un esquema a `INPUT_POLICY` en `auth.hooks.ts` para cada endpoint que acepte una contraseña, un nombre, un correo o una imagen.
 
 ## Abuso

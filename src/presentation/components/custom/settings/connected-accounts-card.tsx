@@ -105,12 +105,12 @@ export const ConnectedAccountsCard = (): JSX.Element => {
                   <FieldContent className="min-w-0">
                     <FieldTitle>{name}</FieldTitle>
                     <FieldDescription className="text-spec">
-                      {account === undefined && t("auth.security.accounts.notConnected")}
-                      {account !== undefined && t("auth.security.accounts.connected", { date: account.createdAt })}
+                      {!account && t("auth.security.accounts.notConnected")}
+                      {account && t("auth.security.accounts.connected", { date: account.createdAt })}
                     </FieldDescription>
                   </FieldContent>
                 </div>
-                {account === undefined && (
+                {!account && (
                   <div className={SETTINGS_ACTIONS_CLASS}>
                     <Button
                       aria-label={t("auth.security.accounts.connectLabel", { provider: name })}
@@ -125,7 +125,7 @@ export const ConnectedAccountsCard = (): JSX.Element => {
                     </Button>
                   </div>
                 )}
-                {account !== undefined && !isLastMethod && (
+                {account && !isLastMethod && (
                   <div className={SETTINGS_ACTIONS_CLASS}>
                     <AlertDialogTrigger>
                       <Button

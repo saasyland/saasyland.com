@@ -220,7 +220,7 @@ const useLogoActions = () => {
       setEncoding(true)
       const image = await encodeLogo(file).catch(() => {})
       setEncoding(false)
-      if (image === undefined) {
+      if (!image) {
         toast.error(t("unreadable"))
         return
       }
@@ -283,7 +283,7 @@ export const BusinessLogoCard = (): JSX.Element => {
                 {logo === null && <Building2 aria-hidden className="size-8 text-muted-foreground" />}
               </div>
               <div className="flex flex-wrap items-center justify-end gap-3">
-                {field.state.value !== undefined && (
+                {field.state.value && (
                   <span className="min-w-0 truncate font-mono text-spec text-muted-foreground">
                     {field.state.value.name}
                     {TEXT_SEPARATOR}

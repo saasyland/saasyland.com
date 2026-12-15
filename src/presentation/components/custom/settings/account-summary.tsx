@@ -48,7 +48,7 @@ export const AccountSummary = (): JSX.Element | undefined => {
   const user = useSuspenseQuery(getCurrentSessionQuery).data?.user
   const accounts = useSuspenseQuery(listAccountsQuery).data
 
-  if (user === undefined) {
+  if (!user) {
     return
   }
 

@@ -6,7 +6,7 @@ metaDescription: "Un SaaS en Cloudflare Workers con D1, KV y R2: qué datos van 
 excerpt: "Workers, D1, KV y R2 pueden sostener un SaaS real si diseñas pensando en cómo son: una base de datos SQLite que atiende las consultas de una en una, una caché con consistencia eventual, buckets sin tarifas de salida de datos y un script que tiene que cargarse antes de cada petición en frío. Esta guía convierte esas características en reglas que puedes aplicar y contrasta cada una con el código de producción de saasyland.com, con sus incidentes, sus mediciones y sus costes a los precios de hoy."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-13
+updated: 2026-12-15
 image: /images/blog/saas-on-cloudflare-workers-d1-kv-r2.webp
 imageAlt: "Un cuadrado cian se ramifica en tres filas de cuadrados, cada una con una longitud distinta."
 tags:
@@ -207,7 +207,7 @@ Ejecuta primero el Worker cuando la respuesta necesite algo que solo puede añad
 - **Reescrituras por visitante**, como los precios regionales o una redirección de idioma.
 - **Control de acceso** delante de archivos que no son públicos.
 
-Deja que el almacén de assets responda directamente cuando la respuesta sea la misma para todos: scripts y estilos con hash, fuentes, `robots.txt`. Recuerda una trampa: la documentación de Cloudflare dice que las cabeceras de un archivo `_headers` «no se aplican a las respuestas que genera el código de tu Worker». Si defines las cabeceras de seguridad en dos sitios, las reglas del almacén de assets y tu Worker, guárdalas en una sola constante y prueba que coinciden.
+Deja que el almacén de assets responda directamente cuando la respuesta sea la misma para todos: scripts y estilos con hash, fuentes, `robots.txt`. Recuerda una trampa: la documentación de Cloudflare dice que las cabeceras de un archivo `_headers` «no se aplican a las respuestas que genera el código de tu Worker». Si defines las cabeceras de seguridad en dos sitios, las reglas del almacén de assets y tu Worker, guárdalas en una sola constante y escribe el archivo `_headers` a partir de ella durante el build, así no hay ninguna copia que mantener al día.
 
 ### Ejemplo práctico: todas las páginas ejecutan el Worker, a propósito
 
@@ -229,7 +229,7 @@ Después, `src/server.ts` gestiona una petición en este orden:
 6. El handler de documentos de la funcionalidad de autenticación, `markSession`, marca la página con `data-session` cuando la petición lleva la cookie de sesión, para que la cabecera muestre el enlace a la cuenta desde el primer renderizado.
 7. Un último paso sobre el documento cuenta la página vista en Analytics Engine mediante `waitUntil`, para que la respuesta no tenga que esperarlo.
 
-Los pasos 4 a 7 son el motivo: una página estática no puede llevar un nonce nuevo, ni saber los precios de hoy o el país del visitante, ni si ha iniciado sesión, ni contar una visita sin un script en el navegador. [Content Security Policy con nonces en Cloudflare Workers](/blog/content-security-policy-nonces-cloudflare-workers) explica en detalle la parte del nonce. Los archivos que se saltan el Worker reciben las mismas cabeceras de seguridad de `public/_headers`, y `src/__test__/server.test.ts` falla cuando ese archivo y las constantes del código no coinciden. El precio es una petición facturada por cada página vista y por cada archivo que sirve el propio Worker, como un vídeo, una descarga o la portada de un curso, algo que la sección de costes traduce a cifras.
+Los pasos 4 a 7 son el motivo: una página estática no puede llevar un nonce nuevo, ni saber los precios de hoy o el país del visitante, ni si ha iniciado sesión, ni contar una visita sin un script en el navegador. [Content Security Policy con nonces en Cloudflare Workers](/blog/content-security-policy-nonces-cloudflare-workers) explica en detalle la parte del nonce. Los archivos que se saltan el Worker reciben las mismas cabeceras de seguridad de `_headers`, que `scripts/generate-seo-files.ts` escribe durante el build a partir de las constantes que lee el Worker. El precio es una petición facturada por cada página vista y por cada archivo que sirve el propio Worker, como un vídeo, una descarga o la portada de un curso, algo que la sección de costes traduce a cifras.
 
 ## Aligera el arranque en frío
 
@@ -710,7 +710,7 @@ Así que la factura de ese mes es de 5 $, más el almacenamiento de R2 que super
 **El recorrido de la petición**
 
 - Los assets con hash, las fuentes y los demás archivos que son iguales para todos se saltan el Worker.
-- Las cabeceras que fijan el Worker y `_headers` salen de una sola fuente, y una prueba comprueba que coinciden.
+- Las cabeceras que fijan el Worker y `_headers` salen de una sola constante, y el build escribe `_headers` a partir de ella.
 - El HTML que lleva datos propios de cada respuesta es `private` y nunca se guarda en una caché compartida.
 
 **Arranques en frío**

@@ -81,8 +81,8 @@ const rulesFor = (pathname: string): string[] => WORKER_FIRST.filter((rule) => m
 
 const STATIC_FILES = [
   ...IMMUTABLE_FILE_PATH_PREFIXES.map((prefix) => `${prefix}index-D6V8qOfL.js`),
-  "/robots.txt",
-  "/llms.txt",
+  ROUTES.ROBOTS_TXT,
+  ROUTES.LLMS_TXT,
   "/favicon.ico",
   "/images/logo.png",
 ]
@@ -191,7 +191,7 @@ describe("cloudflare.config.ts", () => {
     },
   )
 
-  it("writes no negative runWorkerFirst rule, under which Cloudflare answers a missing file itself with the caching of public/_headers", () => {
+  it("writes no negative runWorkerFirst rule, under which Cloudflare answers a missing file itself with the caching of its _headers rule", () => {
     expect(WORKER_FIRST.filter((rule) => rule.startsWith("!"))).toStrictEqual([])
   })
 

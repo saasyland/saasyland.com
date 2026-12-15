@@ -8,13 +8,14 @@ import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { mediaContentType, videoObjectKey } from "~/src/modules/video/video.files"
 import { verifyPlayback } from "~/src/modules/video/video.playback"
 
+import { IMMUTABLE_CACHE_CONTROL } from "~/src/data/static-files"
+
 import { emptyResponse, isReadRequest, methodNotAllowed } from "~/src/lib/media-response"
 
 const MEDIA_REQUEST = /^\/media\/(?<expires>[\da-z]{1,10})\.(?<signature>[\da-f]{64})\/(?<videoId>[\da-f-]{36})\/(?<file>[\w./-]+)$/u
 const BYTE_RANGE = /^bytes=(?<start>\d*)-(?<end>\d*)$/u
 
 const CLIENT_CACHE_CONTROL = "private, max-age=86400, immutable"
-const EDGE_CACHE_CONTROL = "public, max-age=31536000, immutable"
 const EDGE_CACHE_PATH = "/media/_"
 const EDGE_CACHE_NAME = "media"
 const INCLUSIVE_END = 1
@@ -131,7 +132,7 @@ const serveWhole = async ({
 
   const response = new Response(object.body, { headers: mediaHeaders({ contentType, object }) })
   const edgeCopy = response.clone()
-  edgeCopy.headers.set("Cache-Control", EDGE_CACHE_CONTROL)
+  edgeCopy.headers.set("Cache-Control", IMMUTABLE_CACHE_CONTROL)
   waitUntil(cache.put(cacheKey, edgeCopy))
 
   return response

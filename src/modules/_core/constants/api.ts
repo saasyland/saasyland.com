@@ -36,21 +36,31 @@ export const CONTENT_SECURITY_POLICY = {
   SCRIPT_FALLBACKS: "'strict-dynamic' 'unsafe-inline' https:",
 } as const
 
+export const SECURITY_HEADER = {
+  CONTENT_SECURITY_POLICY: "Content-Security-Policy",
+  CONTENT_TYPE_OPTIONS: "X-Content-Type-Options",
+  CROSS_ORIGIN_OPENER_POLICY: "Cross-Origin-Opener-Policy",
+  FRAME_OPTIONS: "X-Frame-Options",
+  PERMISSIONS_POLICY: "Permissions-Policy",
+  REFERRER_POLICY: "Referrer-Policy",
+  STRICT_TRANSPORT_SECURITY: "Strict-Transport-Security",
+} as const
+
 export const SECURITY_HEADERS = {
-  "Content-Security-Policy": [
+  [SECURITY_HEADER.CONTENT_SECURITY_POLICY]: [
     CONTENT_SECURITY_POLICY.BASE_URI,
     CONTENT_SECURITY_POLICY.FRAME_ANCESTORS,
     CONTENT_SECURITY_POLICY.OBJECT_SRC,
   ].join("; "),
-  "Cross-Origin-Opener-Policy": "same-origin",
-  "Permissions-Policy": "camera=(), geolocation=(), microphone=()",
-  "Referrer-Policy": "strict-origin-when-cross-origin",
-  "X-Content-Type-Options": "nosniff",
-  "X-Frame-Options": "DENY",
+  [SECURITY_HEADER.CROSS_ORIGIN_OPENER_POLICY]: "same-origin",
+  [SECURITY_HEADER.PERMISSIONS_POLICY]: "camera=(), geolocation=(), microphone=()",
+  [SECURITY_HEADER.REFERRER_POLICY]: "strict-origin-when-cross-origin",
+  [SECURITY_HEADER.CONTENT_TYPE_OPTIONS]: "nosniff",
+  [SECURITY_HEADER.FRAME_OPTIONS]: "DENY",
 } as const
 
 export const HTTPS_SECURITY_HEADERS = {
-  "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+  [SECURITY_HEADER.STRICT_TRANSPORT_SECURITY]: "max-age=31536000; includeSubDomains",
 } as const
 
 export const SELF_FRAMING = {

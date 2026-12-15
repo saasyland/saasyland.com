@@ -16,7 +16,7 @@ description: "O runtime do Cloudflare: a entrada do Worker, os bindings, os modo
 | `ANALYTICS` | Analytics Engine  | Visualizações de página e checkouts iniciados, contados sem cookies ([Análise de dados](/docs/features/analytics))                                                                      |
 | `ASSETS`    | Assets estáticos  | As páginas pré-renderizadas e os arquivos de `public`                                                                                                                                   |
 
-Uma requisição que aponta para um arquivo estático, como um arquivo em `/_build/`, `/fonts/` ou `/images/`, `robots.txt` ou `llms.txt`, é servida a partir dos assets estáticos sem executar o Worker; uma página ou um arquivo que falta o executa. O código de servidor lê os bindings, os secrets e `waitUntil` de `cloudflare:workers`. `src/server.ts` adiciona os cabeçalhos de segurança a toda resposta que retorna; os arquivos servidos sem o Worker recebem o subconjunto de `public/_headers` ([Segurança e hardening](/docs/features/security)).
+Uma requisição que aponta para um arquivo estático, como um arquivo em `/_build/`, `/fonts/` ou `/images/`, `robots.txt` ou `llms.txt`, é servida a partir dos assets estáticos sem executar o Worker; uma página ou um arquivo que falta o executa. O código de servidor lê os bindings, os secrets e `waitUntil` de `cloudflare:workers`. `src/server.ts` adiciona os cabeçalhos de segurança a toda resposta que retorna; os arquivos servidos sem o Worker recebem o subconjunto de `_headers` ([Segurança e hardening](/docs/features/security)).
 
 ## O que o Worker e o build executam [#what-the-worker-and-the-build-run]
 

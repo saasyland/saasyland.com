@@ -1,6 +1,5 @@
 import { env } from "cloudflare:workers"
 
-import { readFileSync } from "node:fs"
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test"
 
 import { createEdgeCache } from "~/src/platform/testing/mocks/cache"
@@ -15,6 +14,7 @@ import {
   ENVIRONMENT,
   HTTPS_SECURITY_HEADERS,
   HTTP_STATUS,
+  SECURITY_HEADER,
   SECURITY_HEADERS,
   SELF_FRAMING,
 } from "~/src/modules/_core/constants/api"
@@ -25,12 +25,11 @@ import { BUNDLE_PATH_PREFIX, LICENSE_TIER } from "~/src/modules/license/license.
 import { PPP_ATTRIBUTE, TIER_PRICE_SLOT } from "~/src/modules/license/license.pricing"
 import { SESSION_ATTRIBUTE, SESSION_COOKIE_NAMES } from "~/src/modules/session/session.rewrite"
 
-import { IMMUTABLE_FILE_PATH_PREFIXES, MISSING_FILE_CACHE_CONTROL } from "~/src/data/static-files"
+import { IMMUTABLE_CACHE_CONTROL, IMMUTABLE_FILE_PATH_PREFIXES, MISSING_FILE_CACHE_CONTROL } from "~/src/data/static-files"
 
 import { documentPolicy } from "~/src/lib/content-security-policy"
 import { MEDIA_PATH_PREFIX } from "~/src/lib/media-response"
 import { FETCH_METADATA, FETCH_SITE } from "~/src/lib/page-view-counter"
-import { SITE_ICONS, WEB_MANIFEST } from "~/src/lib/seo"
 import { SITEMAP_CONTENT_TYPE } from "~/src/lib/sitemap"
 
 import { readWorker } from "~/scripts/cloudflare-config"
@@ -72,26 +71,10 @@ afterEach(() => {
   vi.unstubAllEnvs()
   vi.unstubAllGlobals()
 })
-const HEADER_LINE_PATTERN = /^ {2}(?<name>[^:]+): (?<value>.+)$/u
-
-const headerEntry = (line: string): [string, string][] => {
-  const { name, value } = HEADER_LINE_PATTERN.exec(line)?.groups ?? {}
-
-  return name === undefined || value === undefined ? [] : [[name, value]]
-}
-
-const staticFileHeaders = (pattern: string): Record<string, string> => {
-  const rule = readFileSync("public/_headers", "utf8")
-    .split("\n\n")
-    .find((block) => block.startsWith(`${pattern}\n`))
-
-  return Object.fromEntries((rule ?? "").split("\n").flatMap((line) => headerEntry(line)))
-}
-
 const headersNamed = (response: Response, names: readonly string[]): Record<string, string | null> =>
   Object.fromEntries(names.map((name) => [name, response.headers.get(name)]))
 
-const POLICY_HEADER = "Content-Security-Policy"
+const POLICY_HEADER = SECURITY_HEADER.CONTENT_SECURITY_POLICY
 
 const { [POLICY_HEADER]: BASE_POLICY, ...OTHER_SECURITY_HEADERS } = SECURITY_HEADERS
 
@@ -119,7 +102,7 @@ it("gives every page the Worker renders a script policy with a nonce of its own,
   expect(first.headers.get(POLICY_HEADER)).toContain("frame-ancestors 'none'")
 })
 
-const FRAME_OPTIONS_HEADER = "X-Frame-Options"
+const FRAME_OPTIONS_HEADER = SECURITY_HEADER.FRAME_OPTIONS
 
 it.each([ROUTES.PREVIEW.LANDING, `/pl-PL${ROUTES.PREVIEW.LANDING}`])(
   "lets only the site itself frame the landing preview at %s, and nothing frame any other page",
@@ -240,22 +223,6 @@ it("asks browsers to keep using HTTPS only on HTTPS responses", async () => {
   expect(local.headers.get("strict-transport-security")).toBeNull()
 })
 
-it("gives static files served without the Worker exactly the Worker's HTTPS security headers", () => {
-  expect(staticFileHeaders("/*")).toStrictEqual({ ...SECURITY_HEADERS, ...HTTPS_SECURITY_HEADERS })
-})
-
-it("serves the static pages' sitemap with the content type and charset the Worker gives the sitemaps it writes", () => {
-  expect(staticFileHeaders(ROUTES.SITEMAPS.PAGES)).toStrictEqual({ "Content-Type": SITEMAP_CONTENT_TYPE })
-})
-
-it("caches the site's icons and manifest for a day like its images, and serves the manifest as a web app manifest", () => {
-  const images = staticFileHeaders("/images/*")
-  const icons = [SITE_ICONS.FAVICON.PATH, SITE_ICONS.SVG.PATH, SITE_ICONS.APPLE_TOUCH.PATH]
-
-  expect(icons.map((path) => staticFileHeaders(path))).toStrictEqual(icons.map(() => images))
-  expect(staticFileHeaders(WEB_MANIFEST.PATH)).toStrictEqual({ ...images, "Content-Type": WEB_MANIFEST.TYPE })
-})
-
 it.each([
   ["/pl/docs", "/pl-PL/docs"],
   ["/docs/", "/docs"],
@@ -352,14 +319,12 @@ it.each(MISSING_FILES)(
 
 it("drops the caching that the static files' header rules give a missing file's address, a year as if the file existed", async () => {
   const [pathname = ""] = MISSING_FILES
-  const [prefix] = IMMUTABLE_FILE_PATH_PREFIXES
   vi.spyOn(env.ASSETS, "fetch").mockResolvedValueOnce(
-    new Response("", { headers: staticFileHeaders(`${prefix}*`), status: HTTP_STATUS.NOT_FOUND }),
+    new Response("", { headers: { "Cache-Control": IMMUTABLE_CACHE_CONTROL }, status: HTTP_STATUS.NOT_FOUND }),
   )
 
   const response = await worker.fetch(new Request(`http://localhost${pathname}`), env)
 
-  expect(staticFileHeaders(`${prefix}*`)["Cache-Control"]).toContain("immutable")
   expect(response.headers.get("cache-control")).toBe(MISSING_FILE_CACHE_CONTROL)
 })
 
@@ -367,7 +332,7 @@ it.each(MISSING_FILES)(
   "hands on %s unchanged when the static files have it, with the caching their header rules give it",
   async (pathname) => {
     const file = new Response("file", {
-      headers: { "Cache-Control": "public, max-age=31536000, immutable", "Content-Type": "text/javascript" },
+      headers: { "Cache-Control": IMMUTABLE_CACHE_CONTROL, "Content-Type": "text/javascript" },
     })
     vi.spyOn(env.ASSETS, "fetch").mockResolvedValueOnce(file)
 
@@ -376,18 +341,12 @@ it.each(MISSING_FILES)(
     expect(response.status).toBe(HTTP_STATUS.OK)
     expect(response.body).toBe(file.body)
     expect(headersNamed(response, ["cache-control", "content-type"])).toStrictEqual({
-      "cache-control": "public, max-age=31536000, immutable",
+      "cache-control": IMMUTABLE_CACHE_CONTROL,
       "content-type": "text/javascript",
     })
     expect(fetchHandler).not.toHaveBeenCalled()
   },
 )
-
-it("keeps the files that never change for a year in the browser, each kind with the same rule", () => {
-  const rules = IMMUTABLE_FILE_PATH_PREFIXES.map((prefix) => staticFileHeaders(`${prefix}*`))
-
-  expect(rules).toStrictEqual(IMMUTABLE_FILE_PATH_PREFIXES.map(() => ({ "Cache-Control": "public, max-age=31536000, immutable" })))
-})
 
 it("serves prerendered HTML through the locale middleware without rerendering", async () => {
   const assets = vi

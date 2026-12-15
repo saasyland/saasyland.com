@@ -120,6 +120,8 @@ export const ROUTES = {
   FEATURES: "/features",
   HOME: "/",
   LICENCE: "/licence",
+  LLMS_FULL_TXT: "/llms-full.txt",
+  LLMS_TXT: "/llms.txt",
   NEWSLETTER: {
     BASE: "/newsletter",
     CONFIRM: "/newsletter/confirm",
@@ -132,6 +134,7 @@ export const ROUTES = {
   },
   PRIVACY: "/privacy",
   REFUNDS: "/refunds",
+  ROBOTS_TXT: "/robots.txt",
   SITEMAPS: {
     COURSES: "/sitemap-courses.xml",
     INDEX: "/sitemap.xml",

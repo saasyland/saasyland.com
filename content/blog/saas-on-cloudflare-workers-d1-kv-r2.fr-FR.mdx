@@ -6,7 +6,7 @@ metaDescription: "Un SaaS sur Cloudflare Workers avec D1, KV et R2 : quelles do
 excerpt: "Workers, D1, KV et R2 peuvent faire tourner un vrai SaaS, à condition de construire en fonction de leurs contraintes : une base de données SQLite qui répond à une requête à la fois, un cache à cohérence à terme, des buckets sans frais de sortie et un script qui doit être chargé avant chaque requête à froid. Ce guide traduit ces contraintes en règles applicables, et confronte chacune d’elles au code de production de saasyland.com, avec ses incidents, ses mesures et ses coûts aux prix actuels."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-13
+updated: 2026-12-15
 image: /images/blog/saas-on-cloudflare-workers-d1-kv-r2.webp
 imageAlt: "Un carré cyan se ramifie en trois rangées de carrés, chacune remplie sur une longueur différente."
 tags:
@@ -204,7 +204,7 @@ Faites passer le Worker en premier lorsque la réponse a besoin de quelque chose
 - **Des réécritures par visiteur**, comme des prix régionaux ou une redirection de langue.
 - **Un contrôle d’accès** devant des fichiers qui ne sont pas publics.
 
-Laissez le stockage des ressources statiques répondre directement lorsque la réponse est la même pour tout le monde : les scripts et les styles aux noms hachés, les polices, `robots.txt`. Attention à un piège : la documentation de Cloudflare indique que les en-têtes d’un fichier `_headers` « ne sont pas appliqués aux réponses générées par le code de votre Worker ». Si vous définissez des en-têtes de sécurité à deux endroits, dans les règles du stockage des ressources statiques et dans votre Worker, gardez-les dans une seule constante et vérifiez par un test qu’ils concordent.
+Laissez le stockage des ressources statiques répondre directement lorsque la réponse est la même pour tout le monde : les scripts et les styles aux noms hachés, les polices, `robots.txt`. Attention à un piège : la documentation de Cloudflare indique que les en-têtes d’un fichier `_headers` « ne sont pas appliqués aux réponses générées par le code de votre Worker ». Si vous définissez des en-têtes de sécurité à deux endroits, dans les règles du stockage des ressources statiques et dans votre Worker, gardez-les dans une seule constante et écrivez le fichier `_headers` à partir d’elle au moment du build, pour n’avoir aucune copie à tenir à jour.
 
 ### Exemple concret : chaque page exécute le Worker, à dessein
 
@@ -226,7 +226,7 @@ Avec `htmlHandling` réglé sur `none`, le stockage des ressources statiques ne 
 6. Le handler de documents de la fonctionnalité d’authentification, `markSession`, pose `data-session` sur la page lorsque la requête porte le cookie de session, pour que l’en-tête affiche le lien vers le compte dès le premier affichage.
 7. Une dernière étape sur le document compte la page vue dans Analytics Engine via `waitUntil`, pour que la réponse ne l’attende pas.
 
-Les étapes 4 à 7 en sont la raison : une page statique ne peut pas porter un nonce neuf, ni connaître les prix du jour ou le pays du visiteur, ni savoir s’il est connecté, ni compter une visite sans script dans le navigateur. [Content Security Policy avec des nonces sur Cloudflare Workers](/blog/content-security-policy-nonces-cloudflare-workers) explique en détail la partie consacrée au nonce. Les fichiers qui contournent le Worker reçoivent les mêmes en-têtes de sécurité depuis `public/_headers`, et `src/__test__/server.test.ts` échoue lorsque ce fichier et les constantes du code diffèrent. Le prix à payer est une requête facturée pour chaque page vue et pour chaque fichier que le Worker sert lui-même, comme une vidéo, un téléchargement ou la couverture d’un cours, ce que la section sur les coûts chiffre.
+Les étapes 4 à 7 en sont la raison : une page statique ne peut pas porter un nonce neuf, ni connaître les prix du jour ou le pays du visiteur, ni savoir s’il est connecté, ni compter une visite sans script dans le navigateur. [Content Security Policy avec des nonces sur Cloudflare Workers](/blog/content-security-policy-nonces-cloudflare-workers) explique en détail la partie consacrée au nonce. Les fichiers qui contournent le Worker reçoivent les mêmes en-têtes de sécurité depuis `_headers`, que `scripts/generate-seo-files.ts` écrit au moment du build à partir des constantes que lit le Worker. Le prix à payer est une requête facturée pour chaque page vue et pour chaque fichier que le Worker sert lui-même, comme une vidéo, un téléchargement ou la couverture d’un cours, ce que la section sur les coûts chiffre.
 
 ## Allégez le démarrage à froid
 
@@ -707,7 +707,7 @@ La facture de ce mois s’élève donc à 5 $, plus le stockage R2 au-delà des 
 **Le chemin des requêtes**
 
 - Les ressources aux noms hachés, les polices et les autres fichiers identiques pour tout le monde contournent le Worker.
-- Les en-têtes définis par le Worker et par `_headers` proviennent d’une seule source, et un test vérifie qu’ils concordent.
+- Les en-têtes définis par le Worker et par `_headers` proviennent d’une seule constante, et le build écrit `_headers` à partir d’elle.
 - Le HTML qui porte des données propres à chaque réponse est `private` et n’est jamais stocké dans un cache partagé.
 
 **Démarrages à froid**

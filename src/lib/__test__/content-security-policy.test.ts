@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { POLAR_SERVER, polarCheckoutOrigin } from "~/src/integrations/polar/polar.hosts"
 
-import { SECURITY_HEADERS } from "~/src/modules/_core/constants/api"
+import { SECURITY_HEADER, SECURITY_HEADERS } from "~/src/modules/_core/constants/api"
 
 import { createNonce, documentPolicy, withNonce } from "~/src/lib/content-security-policy"
 
@@ -47,7 +47,7 @@ describe("documentPolicy", () => {
     expect(policy).toBe(
       `script-src 'nonce-${NONCE}' 'strict-dynamic' 'unsafe-inline' https:; frame-src https://polar.sh; object-src 'none'; base-uri 'none'; frame-ancestors 'none'`,
     )
-    expect(policy.split("; ")).toEqual(expect.arrayContaining(SECURITY_HEADERS["Content-Security-Policy"].split("; ")))
+    expect(policy.split("; ")).toEqual(expect.arrayContaining(SECURITY_HEADERS[SECURITY_HEADER.CONTENT_SECURITY_POLICY].split("; ")))
   })
 
   it.each([

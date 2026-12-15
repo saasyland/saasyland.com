@@ -13,10 +13,11 @@ import { MILLISECONDS_PER_SECOND } from "~/src/lib/duration"
 import { buildBlogFeeds } from "~/src/lib/feed"
 import { datePages } from "~/src/lib/page-dates"
 import { readPageHead } from "~/src/lib/page-head"
-import { NON_PRODUCTION_ROBOTS_TXT } from "~/src/lib/robots"
+import { NON_PRODUCTION_ROBOTS_TXT, PRODUCTION_ROBOTS_TXT } from "~/src/lib/robots"
 import { SECURITY_TXT_CONTENT } from "~/src/lib/security-txt"
 import { SOCIAL_IMAGE, sharedSnippetProblems, snippetLengthProblems, untranslatedSnippetProblems } from "~/src/lib/seo"
 import { buildSitemap, listedPages } from "~/src/lib/sitemap"
+import { STATIC_HEADER_RULES, staticHeadersFile } from "~/src/lib/static-headers"
 
 import { CLIENT_DIR } from "~/scripts/build-output"
 import { listPrerenderedPages } from "~/scripts/prerendered-pages"
@@ -25,7 +26,7 @@ import { siteIconFiles, writeSiteFiles } from "~/scripts/site-icon-files"
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
-const ROBOTS_TXT = "robots.txt"
+const STATIC_HEADERS_FILE = "_headers"
 
 const environmentSchema = zod.enum([ENVIRONMENT.PREVIEW, ENVIRONMENT.PRODUCTION, ENVIRONMENT.TEST])
 
@@ -37,7 +38,7 @@ const environment = environmentSchema.parse(environmentArgument)
 const files = listPrerenderedPages()
 
 const pages = await Promise.all(files.map(async (file) => readPageHead(await readFile(join(CLIENT_DIR, file), "utf8"))))
-const listed = listedPages(pages, await readFile(join(CLIENT_DIR, ROBOTS_TXT), "utf8"))
+const listed = listedPages(pages, PRODUCTION_ROBOTS_TXT)
 
 const snippets = listed.map(({ canonical, description = "", documentTitle, lang }) => ({
   description,
@@ -64,9 +65,12 @@ if (snippetProblems.length > 0) {
   )
 }
 
-if (environment !== ENVIRONMENT.PRODUCTION) {
-  await writeFile(join(CLIENT_DIR, ROBOTS_TXT), NON_PRODUCTION_ROBOTS_TXT)
-}
+const robotsTxt = environment === ENVIRONMENT.PRODUCTION ? PRODUCTION_ROBOTS_TXT : NON_PRODUCTION_ROBOTS_TXT
+
+await Promise.all([
+  writeFile(join(CLIENT_DIR, ROUTES.ROBOTS_TXT), robotsTxt),
+  writeFile(join(CLIENT_DIR, STATIC_HEADERS_FILE), staticHeadersFile(STATIC_HEADER_RULES)),
+])
 
 const xmlFiles = [
   { path: ROUTES.SITEMAPS.PAGES, xml: buildSitemap(datePages({ cwd: process.cwd(), pages: listed })) },
@@ -113,5 +117,5 @@ await writeSiteFiles(CLIENT_DIR, new Map([...icons, ...cards]))
 const seconds = ((performance.now() - started) / MILLISECONDS_PER_SECOND).toFixed(1)
 
 console.log(
-  `Wrote ${[...xmlFiles.map(({ path }) => path), ROUTES.WELL_KNOWN.SECURITY_TXT].join(", ")} and the ${environment} robots.txt with ${listed.length} of ${pages.length} prerendered pages listed, ${icons.size} icon files with the web app manifest and ${cards.size} social images in ${seconds} s.`,
+  `Wrote ${[...xmlFiles.map(({ path }) => path), ROUTES.WELL_KNOWN.SECURITY_TXT, STATIC_HEADERS_FILE].join(", ")} and the ${environment} robots.txt with ${listed.length} of ${pages.length} prerendered pages listed, ${icons.size} icon files with the web app manifest and ${cards.size} social images in ${seconds} s.`,
 )

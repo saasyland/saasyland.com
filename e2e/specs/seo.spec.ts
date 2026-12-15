@@ -22,7 +22,7 @@ import { CONSULTING_HOURLY_RATE } from "~/src/data/marketing"
 import { MOVED_PAGES } from "~/src/data/moved-pages"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 import { readPageHead } from "~/src/lib/page-head"
-import { NON_PRODUCTION_ROBOTS_TXT } from "~/src/lib/robots"
+import { NON_PRODUCTION_ROBOTS_TXT, PRODUCTION_ROBOTS_TXT } from "~/src/lib/robots"
 import { SECURITY_TXT_CONTENT } from "~/src/lib/security-txt"
 import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/executables"
 import {
@@ -125,7 +125,7 @@ test("the sitemap index names the pages' sitemap first, and the index and every 
 test("the sitemap lists every prerendered page that allows indexing and nothing else", async ({ request }) => {
   const listed = await readSitemap(request)
   const pages = globSync("**/index.html", { cwd: CLIENT_DIR }).map((file) => readPageHead(readFileSync(join(CLIENT_DIR, file), "utf8")))
-  const expected = listedPages(pages, readFileSync("public/robots.txt", "utf8")).map(({ canonical }) => canonical)
+  const expected = listedPages(pages, PRODUCTION_ROBOTS_TXT).map(({ canonical }) => canonical)
   const unindexed = new Set(pages.filter(({ robots }) => !isIndexable(robots)).map(({ canonical }) => canonical))
 
   expect(listed.toSorted()).toStrictEqual(expected.toSorted())
@@ -275,7 +275,7 @@ test("every prerendered page names its social image, a large Twitter card and it
 })
 
 test("a build for a mode other than production serves a robots.txt that keeps crawlers off the whole site", async ({ request }) => {
-  const response = await request.get("/robots.txt", { maxRedirects: 0 })
+  const response = await request.get(ROUTES.ROBOTS_TXT, { maxRedirects: 0 })
 
   expect(response.status()).toBe(HTTP_STATUS.OK)
   expect(await response.text()).toBe(NON_PRODUCTION_ROBOTS_TXT)

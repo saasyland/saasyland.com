@@ -1,0 +1,1 @@
+- Zmieniono: Cron Trigger co godzinę odświeża liczbę gwiazdek z GitHuba w KV przez handler `scheduled` Workera, więc odsłony tylko ją czytają, zamiast żeby po upływie godziny każda odsłona uruchamiała żądanie do GitHuba i zapis w KV. Lokalnie uruchamia się go żądaniem do `/cdn-cgi/local/scheduled`. Zobacz [Cloudflare KV](/docs/integrations/cloudflare-kv).

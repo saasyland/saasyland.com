@@ -1,0 +1,1 @@
+- Changed: a Cron Trigger refreshes the GitHub star count in KV every hour through the Worker's `scheduled` handler, so page views only read it, instead of each view after the hour starting a GitHub request and a KV write. Run it locally with a request to `/cdn-cgi/local/scheduled`. See [Cloudflare KV](/docs/integrations/cloudflare-kv).

@@ -25,6 +25,7 @@ import { BUNDLE_PATH_PREFIX, LICENSE_TIER } from "~/src/modules/license/license.
 import { PPP_ATTRIBUTE, TIER_PRICE_SLOT } from "~/src/modules/license/license.pricing"
 import { SESSION_ATTRIBUTE, SESSION_COOKIE_NAMES } from "~/src/modules/session/session.constants"
 
+import { STAR_COUNT_REFRESH_SCHEDULE } from "~/src/data/repository-stars"
 import {
   IMMUTABLE_CACHE_CONTROL,
   IMMUTABLE_FILE_PATH_PREFIXES,
@@ -45,6 +46,7 @@ const fetchHandler = vi.hoisted(() => vi.fn<(request: Request, options: { contex
 const rewriteHandlers = vi.hoisted(() => vi.fn<(selector: string, handlers: HTMLRewriterElementContentHandlers) => void>())
 const transformPage = vi.hoisted(() => vi.fn<(page: Response) => Response>())
 const starCountRewrite = vi.hoisted(() => vi.fn((page: Response, _context: { locale: string }) => page))
+const starCountRefresh = vi.hoisted(() => vi.fn<() => Promise<void>>())
 
 class TestHTMLRewriter {
   on(selector: string, handlers: HTMLRewriterElementContentHandlers): this {
@@ -60,6 +62,8 @@ class TestHTMLRewriter {
 vi.mock("@tanstack/react-start/server-entry", () => ({ default: { fetch: fetchHandler } }))
 
 vi.mock(import("~/src/lib/github.rewrite"), () => ({ rewriteStarCount: starCountRewrite }))
+
+vi.mock(import("~/src/lib/github-stars"), async (importOriginal) => ({ ...(await importOriginal()), refreshStarCount: starCountRefresh }))
 
 beforeEach(() => {
   vi.stubEnv("DEV", false)
@@ -684,4 +688,17 @@ it.each(Object.values(ENVIRONMENT))("delegates request observability to Cloudfla
     issues: { enabled: true },
     traces: { enabled: true, headSamplingRate: 0.1 },
   })
+})
+
+const scheduledEvent = (cron: string): ScheduledController => ({ cron, noRetry: vi.fn<() => void>(), scheduledTime: Date.now() })
+
+it("refreshes the star count on the schedule that cloudflare.config.ts gives it, and on no other", async () => {
+  starCountRefresh.mockReset().mockResolvedValue()
+
+  await worker.scheduled(scheduledEvent(STAR_COUNT_REFRESH_SCHEDULE))
+  expect(starCountRefresh).toHaveBeenCalledOnce()
+
+  await worker.scheduled(scheduledEvent("*/5 * * * *"))
+  expect(starCountRefresh).toHaveBeenCalledOnce()
+  expect(readWorker(ENVIRONMENT.PRODUCTION).triggers).toStrictEqual([{ schedule: STAR_COUNT_REFRESH_SCHEDULE, type: "scheduled" }])
 })

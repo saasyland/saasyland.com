@@ -474,31 +474,36 @@ Das macht KV hervorragend für manche Daten und gefährlich für den Rest.
 
 **Muster, die funktionieren:**
 
-- **Speichere den Abrufzeitpunkt im Wert.** Statt dich nur auf ein Ablaufdatum zu verlassen, halte `fetchedAt` bei den Daten, damit ein Leser entscheiden kann, ob er sie unverändert ausliefert, ausliefert und im Hintergrund aktualisiert oder zuerst neu abruft.
-- **Aktualisiere im Hintergrund mit `waitUntil`.** Der Besucher bekommt den gecachten Wert sofort, und die Aktualisierung endet nach der Antwort, innerhalb der 30 Sekunden, die `waitUntil()` erlaubt.
+- **Aktualisiere nach Zeitplan.** Ein Cron Trigger schreibt den Eintrag einmal pro Lauf neu, weit unter einem Schreibvorgang pro Sekunde und Schlüssel, und kein Besucher wartet auf den Dienst dahinter oder schreibt in KV; eine Anfrage ruft nur ab, wenn der Eintrag fehlt.
+- **Schreibe einen ersten Wert mit `waitUntil`.** Fehlt der Eintrag, bekommt der Besucher den frischen Wert sofort, und das Schreiben endet nach der Antwort, innerhalb der 30 Sekunden, die `waitUntil()` erlaubt.
 - **Validiere beim Lesen.** Ein Wert, den ein älteres Release geschrieben hat oder den ein gescheitertes nur halb geschrieben hat, sollte als fehlend gelten statt als vertrauenswürdig.
 - **Schreib nur vollständige Werte.** Wenn eine Aktualisierung auf halbem Weg scheitert, behalte den alten Eintrag, statt eine unvollständige Liste zu speichern.
 - **Halte zwischen Requests nichts im Speicher des Workers.** Cloudflare kann ein Isolate jederzeit verwerfen, und es ist nicht garantiert, dass zwei Requests dasselbe erreichen, also ist ein Cache auf Modulebene ein Cache, der manchmal funktioniert.
 
 ### Praxisbeispiel: ein entbehrlicher Eintrag
 
-Der Namespace `CACHE` von saasyland.com enthält drei Einträge, und jeder davon lässt sich verwerfen und neu abrufen: die Preise und regionalen Rabatte aus Polar, das Installations-Token der GitHub-App und die Anzahl der GitHub-Sterne, die auf der Website angezeigt wird. Das Beispiel folgt der Sternanzahl, die nach <RepositoryFact name="starCountRefreshHours" unit="hour" /> aktualisiert wird.
+Der Namespace `CACHE` von saasyland.com enthält drei Einträge, und jeder davon lässt sich verwerfen und neu abrufen: die Preise und regionalen Rabatte aus Polar, das Installations-Token der GitHub-App und die Anzahl der GitHub-Sterne, die auf der Website angezeigt wird. Das Beispiel folgt der Sternanzahl, die ein Cron Trigger alle <RepositoryFact name="starCountRefreshHours" unit="hour" /> aktualisiert.
 
-Der Eintrag speichert seinen Wert mit dem Zeitpunkt des Abrufs, der Leser validiert ihn mit Zod, und ein fehlender oder fehlerhafter Eintrag wird erneut abgerufen. Eine veraltete Anzahl der Sterne wird unverändert ausgeliefert und im Hintergrund aktualisiert:
+Der Leser validiert den Eintrag mit Zod, und ein fehlender oder fehlerhafter Eintrag wird erneut abgerufen. Der `scheduled`-Handler des Workers ruft `refreshStarCount` nach dem Zeitplan auf, und eine gescheiterte Aktualisierung lässt die letzte Anzahl stehen:
 
 ```ts title="src/lib/github-stars.ts"
+const storeStarCount = (count: number): Promise<void> => env.CACHE.put(CACHE_KEY, JSON.stringify({ count }))
+
+export const refreshStarCount = async (): Promise<void> => {
+  await storeStarCount(await fetchStarCount())
+}
+
 export const readStarCount = async (): Promise<number> => {
   const cached = cachedStarCountSchema.safeParse(await env.CACHE.get(CACHE_KEY, "json")).data
 
-  if (cached === undefined) {
-    return fetchStarCount()
+  if (cached) {
+    return cached.count
   }
 
-  if (Date.now() - cached.fetchedAt >= STAR_COUNT_REFRESH_AFTER_MS) {
-    waitUntil(fetchStarCount())
-  }
+  const count = await fetchStarCount()
+  waitUntil(storeStarCount(count))
 
-  return cached.count
+  return count
 }
 ```
 

@@ -473,31 +473,36 @@ Questo rende KV eccellente per alcuni dati e pericoloso per il resto.
 
 **Schemi che funzionano:**
 
-- **Salva l’istante del recupero dentro il valore.** Invece di affidarti solo a una scadenza, tieni `fetchedAt` insieme ai dati, così chi legge può decidere se servirli così come sono, servirli e aggiornarli in background, oppure recuperarli di nuovo prima di rispondere.
-- **Aggiorna in background con `waitUntil`.** Il visitatore riceve subito il valore in cache, e l’aggiornamento finisce dopo la risposta, entro i 30 secondi che `waitUntil()` concede.
+- **Aggiorna con una pianificazione.** Un Cron Trigger riscrive la voce una volta per esecuzione, molto al di sotto di una scrittura al secondo per chiave, e nessun visitatore aspetta il servizio esterno o scrive in KV; una richiesta recupera il valore solo quando la voce manca.
+- **Scrivi un primo valore con `waitUntil`.** Quando la voce manca, il visitatore riceve subito il valore aggiornato, e la scrittura finisce dopo la risposta, entro i 30 secondi che `waitUntil()` consente.
 - **Valida in lettura.** Un valore scritto da una release più vecchia, o scritto a metà da una che è fallita, va trattato come mancante anziché considerato affidabile.
 - **Scrivi solo valori completi.** Se un aggiornamento fallisce a metà, tieni la vecchia voce invece di salvare una lista parziale.
 - **Non tenere nulla nella memoria del Worker tra una richiesta e l’altra.** Cloudflare può rimuovere un isolate in qualsiasi momento, e non è garantito che due richieste arrivino allo stesso, quindi una cache a livello di modulo è una cache che a volte funziona.
 
 ### Esempio concreto: una voce sacrificabile
 
-Il namespace `CACHE` di saasyland.com contiene tre voci, e ognuna si può scartare e recuperare di nuovo: i prezzi e gli sconti regionali letti da Polar, il token di installazione della GitHub App e il conteggio delle stelle GitHub mostrato sul sito, quello seguito da questo esempio, aggiornato dopo <RepositoryFact name="starCountRefreshHours" unit="hour" />.
+Il namespace `CACHE` di saasyland.com contiene tre voci, e ognuna può essere scartata e recuperata di nuovo: i prezzi e gli sconti regionali letti da Polar, il token di installazione della GitHub App e il numero di stelle GitHub mostrato sul sito, che questo esempio segue e che un Cron Trigger aggiorna ogni <RepositoryFact name="starCountRefreshHours" unit="hour" />.
 
-La voce memorizza il proprio valore insieme all’istante in cui è stato recuperato, chi la legge la valida con Zod, e una voce mancante o malformata viene recuperata di nuovo. Un conteggio delle stelle non più aggiornato viene servito così com’è e aggiornato in background:
+Chi legge valida la voce con Zod, e una voce mancante o malformata viene recuperata di nuovo. L’handler `scheduled` del Worker chiama `refreshStarCount` secondo la pianificazione, e un aggiornamento fallito lascia al suo posto l’ultimo numero:
 
 ```ts title="src/lib/github-stars.ts"
+const storeStarCount = (count: number): Promise<void> => env.CACHE.put(CACHE_KEY, JSON.stringify({ count }))
+
+export const refreshStarCount = async (): Promise<void> => {
+  await storeStarCount(await fetchStarCount())
+}
+
 export const readStarCount = async (): Promise<number> => {
   const cached = cachedStarCountSchema.safeParse(await env.CACHE.get(CACHE_KEY, "json")).data
 
-  if (cached === undefined) {
-    return fetchStarCount()
+  if (cached) {
+    return cached.count
   }
 
-  if (Date.now() - cached.fetchedAt >= STAR_COUNT_REFRESH_AFTER_MS) {
-    waitUntil(fetchStarCount())
-  }
+  const count = await fetchStarCount()
+  waitUntil(storeStarCount(count))
 
-  return cached.count
+  return count
 }
 ```
 

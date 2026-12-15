@@ -474,31 +474,36 @@ Eso hace que KV sea excelente para algunos datos y peligroso para el resto.
 
 **Patrones que funcionan:**
 
-- **Guarda el momento de la obtención dentro del valor.** En lugar de depender solo de una caducidad, guarda `fetchedAt` con los datos, para que quien lee pueda decidir si los sirve tal cual, si los sirve y los actualiza en segundo plano o si los vuelve a obtener primero.
-- **Actualiza en segundo plano con `waitUntil`.** El visitante recibe ya el valor en caché, y la actualización termina después de la respuesta, dentro de los 30 segundos que permite `waitUntil()`.
+- **Actualiza con un horario.** Un Cron Trigger reescribe la entrada una vez por ejecución, muy por debajo de una escritura por segundo y clave, y ningún visitante espera al servicio externo ni escribe en KV; una petición solo obtiene el valor cuando falta la entrada.
+- **Escribe un primer valor con `waitUntil`.** Cuando falta la entrada, el visitante recibe ya el valor nuevo, y la escritura termina después de la respuesta, dentro de los 30 segundos que permite `waitUntil()`.
 - **Valida al leer.** Un valor escrito por una versión anterior, o escrito a medias por una que falló, debe tratarse como si faltara en lugar de darse por bueno.
 - **Escribe solo valores completos.** Si una actualización falla a medias, conserva la entrada antigua en lugar de guardar una lista parcial.
 - **No guardes nada en la memoria del Worker entre peticiones.** Cloudflare puede desalojar un isolate en cualquier momento, y no se garantiza que dos peticiones lleguen al mismo, así que una caché a nivel de módulo es una caché que a veces funciona.
 
 ### Ejemplo práctico: una entrada desechable
 
-El espacio de nombres `CACHE` de saasyland.com contiene tres entradas, y cada una se puede descartar y volver a obtener: los precios y descuentos regionales leídos de Polar, el token de instalación de la GitHub App y el recuento de estrellas de GitHub que muestra el sitio, que es el que sigue este ejemplo y se actualiza al cabo de <RepositoryFact name="starCountRefreshHours" unit="hour" />.
+El espacio de nombres `CACHE` de saasyland.com contiene tres entradas, y cada una puede descartarse y volver a obtenerse: los precios y descuentos regionales leídos de Polar, el token de instalación de la GitHub App y el número de estrellas de GitHub que muestra el sitio, que sigue este ejemplo y que un Cron Trigger actualiza cada <RepositoryFact name="starCountRefreshHours" unit="hour" />.
 
-La entrada guarda su valor junto con el momento en que se obtuvo, quien la lee la valida con Zod, y una entrada que falta o está mal formada se vuelve a obtener. Un recuento de estrellas desactualizado se sirve tal cual y se actualiza en segundo plano:
+Quien lee valida la entrada con Zod, y una entrada que falta o está mal formada se vuelve a obtener. El handler `scheduled` del Worker llama a `refreshStarCount` según el horario, y una actualización que falla deja el último número en su sitio:
 
 ```ts title="src/lib/github-stars.ts"
+const storeStarCount = (count: number): Promise<void> => env.CACHE.put(CACHE_KEY, JSON.stringify({ count }))
+
+export const refreshStarCount = async (): Promise<void> => {
+  await storeStarCount(await fetchStarCount())
+}
+
 export const readStarCount = async (): Promise<number> => {
   const cached = cachedStarCountSchema.safeParse(await env.CACHE.get(CACHE_KEY, "json")).data
 
-  if (cached === undefined) {
-    return fetchStarCount()
+  if (cached) {
+    return cached.count
   }
 
-  if (Date.now() - cached.fetchedAt >= STAR_COUNT_REFRESH_AFTER_MS) {
-    waitUntil(fetchStarCount())
-  }
+  const count = await fetchStarCount()
+  waitUntil(storeStarCount(count))
 
-  return cached.count
+  return count
 }
 ```
 

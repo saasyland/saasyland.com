@@ -12,6 +12,7 @@ import { LESSON_ATTACHMENT_PATH_PREFIX } from "~/src/modules/lesson-attachment/l
 import { BUNDLE_PATH_PREFIX } from "~/src/modules/license/license.constants"
 import { markSession } from "~/src/modules/session/session.rewrite"
 
+import { STAR_COUNT_REFRESH_SCHEDULE } from "~/src/data/repository-stars"
 import { DOCUMENT_FILE_NAME, IMMUTABLE_FILE_PATH_PREFIXES, MEDIA_PATH_PREFIX, MISSING_FILE_CACHE_CONTROL } from "~/src/data/static-files"
 
 import { createNonce, documentPolicy } from "~/src/lib/content-security-policy"
@@ -34,6 +35,11 @@ interface Rendered {
 interface RequestHandler {
   readonly fetch: (request: Request) => Promise<Response>
   readonly pathPrefix: string
+}
+
+interface ScheduledTask {
+  readonly run: () => Promise<void>
+  readonly schedule: string
 }
 
 type DocumentRewrite = (document: Response, context: { locale: SupportedLocale; request: Request }) => Promise<Response> | Response
@@ -68,6 +74,13 @@ const REQUEST_HANDLERS: readonly RequestHandler[] = [
   {
     fetch: (request) => import("~/src/modules/license/license.delivery").then(({ serveBundle }) => serveBundle(request)),
     pathPrefix: `${BUNDLE_PATH_PREFIX}/`,
+  },
+]
+
+const SCHEDULED_TASKS: readonly ScheduledTask[] = [
+  {
+    run: () => import("~/src/lib/github-stars").then(({ refreshStarCount }) => refreshStarCount()),
+    schedule: STAR_COUNT_REFRESH_SCHEDULE,
   },
 ]
 
@@ -186,5 +199,8 @@ export default {
       return withSelfFraming(response, { policy, protocol })
     }
     return withSecurityHeaders(response, { policy, protocol })
+  },
+  async scheduled(controller: ScheduledController): Promise<void> {
+    await Promise.all(SCHEDULED_TASKS.filter(({ schedule }) => schedule === controller.cron).map(({ run }) => run()))
   },
 } satisfies ExportedHandler<Cloudflare.Env>

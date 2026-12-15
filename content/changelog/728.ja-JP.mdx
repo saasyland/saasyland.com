@@ -1,0 +1,1 @@
+- 変更: GitHub のスター数は、Worker の `scheduled` ハンドラーを通して Cron Trigger が 1 時間ごとに KV で更新するようになり、ページの表示は読み取るだけになりました。以前は 1 時間を過ぎると、表示のたびに GitHub へのリクエストと KV への書き込みが始まっていました。ローカルでは `/cdn-cgi/local/scheduled` へのリクエストで実行できます。[Cloudflare KV](/docs/integrations/cloudflare-kv)を参照してください。

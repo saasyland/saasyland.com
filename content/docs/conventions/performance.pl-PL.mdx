@@ -102,6 +102,37 @@ Oba buildy odpowiadały w około 300 ms albo, gdy żądanie trafiło na nowy iso
 
 `e2e/specs/content.spec.ts` wstrzymuje indeks dokumentacji przy nawigacji do `/docs` i skompilowany MDX przy nawigacji między stronami dokumentacji i sprawdza, że dopóki nie dotrą, każda z tych nawigacji pokazuje swój szkielet, a druga także pasek boczny. Testy najpierw włączają oszczędzanie danych, żeby nagłówek nie załadował dokumentacji przed kliknięciem.
 
+## Wolna nawigacja od razu pokazuje postęp [#a-slow-navigation-shows-its-progress-at-once]
+
+Szkielet pojawia się dopiero po `defaultPendingMs`, <RepositoryFact name="navigationPendingMs" unit="millisecond" />, i dopiero wtedy, gdy router może go wyrenderować; do tego czasu kliknięcie zostawiało stronę bez zmian. Przy Slow 4G i czterokrotnie wolniejszym procesorze kliknięcie z `/features` na stronę dokumentacji, której kodu przeglądarka jeszcze nie załadowała, przez pół sekundy niczego nie pokazywało, a potem pokazywało szkielet dokumentacji. Gdy odwiedzający dopiero zaczął ruszać kursorem, wstępne ładowanie stron z nagłówka jeszcze trwało, a komunikaty następnej trasy jeszcze nie dotarły, więc szkielet też na nie czekał i przez 1,3–1,6 sekundy nic się nie pojawiało.
+
+`NavigationProgress` (`src/presentation/components/custom/navigation-progress.tsx`) rysuje pasek o wysokości 2 px wzdłuż górnej krawędzi okna, dopóki stan routera to `pending`, niezależnie od tego, co rozpoczęło nawigację: link, formularz, przekierowanie czy `router.navigate`.
+
+- Odczytuje stan przez `useRouterState` i niczego nie renderuje, gdy router jest bezczynny.
+- Pasek czeka <RepositoryFact name="navigationProgressDelayMs" unit="millisecond" /> (`NAVIGATION_PROGRESS_DELAY_MS`, jego `animation-delay`), zanim się pojawi, więc nawigacja, która kończy się wcześniej, na przykład taka, którą router wstępnie załadował po najechaniu kursorem, nigdy go nie błyska.
+- Rośnie przez `scale` i pojawia się przez `opacity`, które animuje kompozytor. Przy ograniczonym ruchu tylko się pojawia, na całą szerokość, i się nie porusza.
+- `RootDocument` renderuje go obok `TranslationsProvider`, a nie w nim: provider wstrzymuje renderowanie, dopóki ładują się komunikaty następnej trasy, a pasek w nim czekałby razem z nimi.
+- Ma `aria-hidden`; gdy strona dotrze, `moveFocusAfterNavigation` przenosi fokus na jej `main`.
+
+Pasek wzdłuż górnej krawędzi okna zamiast stanu oczekiwania na klikniętym linku: jeden komponent, który odczytuje stan routera, obejmuje każdą nawigację, a stan linku wymaga, żeby każdy link go obsługiwał, i nic nie pokazuje przy nawigacji, której nie rozpoczął żaden link; do tego nieruchomy pasek nie przesuwa treści. GitHub i YouTube pokazują ten sam rodzaj paska.
+
+Zmierzone na `bun run build:test` za proxy HTTP/2 z Brotli, w Chromium przy 1440×900 ze Slow 4G (150 ms opóźnienia, 1,6 Mbit/s pobierania, 0,75 Mbit/s wysyłania) i czterokrotnie wolniejszym procesorem, z nową przeglądarką w każdym przebiegu i pięcioma przeplatanymi rundami na build. Przed naciśnięciem kursor poruszył się po stronie, a wstępne ładowanie stron z nagłówka się zakończyło, potem kursor spoczął na linku przez 300 ms albo wcale; w ostatnich wierszach ruch na link był pierwszym ruchem. Pierwsza reakcja to pierwsza klatka, która pokazuje pasek, szkielet albo stronę. Każda komórka podaje medianę i w nawiasie zakres:
+
+| Kliknięcie                              | Kursor na linku       | Pierwsza reakcja, przed | Pierwsza reakcja, po | Strona dokumentacji, przed | Strona dokumentacji, po |
+| --------------------------------------- | --------------------- | ----------------------- | -------------------- | -------------------------- | ----------------------- |
+| `/` → `/docs/tooling/test-coverage`     | 300 ms                | 1092 ms (1044–1174)     | 197 ms (185–213)     | 1092 ms (1044–1174)        | 811 ms (780–920)        |
+| `/` → `/docs/project/roadmap`           | 300 ms                | 1041 ms (996–1078)      | 210 ms (129–218)     | 1041 ms (996–1078)         | 786 ms (777–796)        |
+| `/features` → `/docs/features/payments` | 300 ms                | 509 ms (501–548)        | 208 ms (138–232)     | 873 ms (860–966)           | 564 ms (534–623)        |
+| `/features` → `/docs/features/licences` | 300 ms                | 527 ms (501–541)        | 125 ms (125–141)     | 945 ms (894–960)           | 676 ms (668–698)        |
+| `/` → `/docs/tooling/test-coverage`     | bez zatrzymania       | 1027 ms (607–1119)      | 151 ms (143–159)     | 1090 ms (1020–1152)        | 1042 ms (1039–1094)     |
+| `/` → `/docs/project/roadmap`           | bez zatrzymania       | 1012 ms (596–1059)      | 145 ms (133–152)     | 1025 ms (1001–1107)        | 1025 ms (1022–1052)     |
+| `/features` → `/docs/features/payments` | bez zatrzymania       | 531 ms (504–541)        | 150 ms (126–157)     | 926 ms (859–942)           | 866 ms (854–947)        |
+| `/features` → `/docs/features/licences` | bez zatrzymania       | 553 ms (502–556)        | 150 ms (130–161)     | 1019 ms (902–1362)         | 943 ms (893–1052)       |
+| `/` → `/docs/project/roadmap`           | 300 ms, pierwszy ruch | 1316 ms (1296–1362)     | 141 ms (127–155)     | 2601 ms (2570–2622)        | 2587 ms (2570–2625)     |
+| `/features` → `/docs/features/payments` | 300 ms, pierwszy ruch | 1618 ms (1575–1628)     | 140 ms (137–142)     | 3223 ms (3215–3345)        | 3195 ms (3166–3283)     |
+
+`e2e/specs/feature-catalogue.spec.ts` wstrzymuje skompilowany MDX strony dokumentacji i sprawdza, że kliknięcie jej funkcji pokazuje pasek, dopóki strona nie dotrze, oraz że zatrzymanie kursora na funkcji ładuje stronę przed kliknięciem.
+
 ## Strony renderowane przy każdym żądaniu przesyłają wolne sekcje strumieniowo [#request-rendered-pages-stream-their-slow-sections]
 
 Panel administracyjny, panel klienta i strony kursów są renderowane w Workerze przy każdym żądaniu. Ich loadery czekały kiedyś na każde zapytanie, więc nic nie opuszczało Workera, dopóki nie odpowiedziało najwolniejsze; na `/admin` i `/admin/products` był to katalog produktów Polara, czyli wywołanie API Polara przy każdym wyświetleniu. Teraz każdy loader czeka tylko na to, czego potrzebuje pierwsza część odpowiedzi, a resztę uruchamia bez czekania, i każda wolna sekcja trafia strumieniowo do swojego szkieletu w tej samej odpowiedzi ([Sekcje przesyłane strumieniowo](/docs/conventions/routes#streamed-sections)):
@@ -435,6 +466,8 @@ Ten sam zestaw pomiarowy co wyżej, jedna runda pięciu przebiegów na build, z 
 | Od naciśnięcia do strony, pierwsza wizyta | 128 ms (38–270) | 34 ms (16–91) |
 | Od naciśnięcia do strony, powrót          | 16 ms (14–34)   | 16 ms (9–33)  |
 
+`RouterLink` (`src/presentation/components/custom/router-link.tsx`) robi to samo dla linku tekstowego: to `createLink(Link)` nałożone na `Link` z React Aria, więc zachowuje stany naciśnięcia, najechania i fokusu z React Aria i przyjmuje `to`, `hash` oraz `params` tak jak `<Link>`. Linki funkcji w sekcji „Co znajdziesz w środku” i na `/features`, link do planu rozwoju pod katalogiem oraz linki do dokumentacji na stronie głównej, na stronach produktów i na `/admin/analytics` były `Link` z React Aria z atrybutem `href`, więc zatrzymanie kursora na funkcji niczego nie ładowało, a kliknięcie czekało na kod strony dokumentacji, jej indeks i skompilowany MDX. Teraz są `RouterLink`; czasy podaje [Wolna nawigacja od razu pokazuje postęp](#a-slow-navigation-shows-its-progress-at-once).
+
 ## ORM poza przeglądarką [#keep-the-orm-out-of-the-browser]
 
 Drizzle działa tylko w Workerze. Przeglądarka potrzebuje schematów Zod modułu do formularzy i jego krotek enumów do list rozwijanych, więc jedne i drugie znajdują się w plikach, które nie importują niczego z Drizzle: `<table>.zod.ts` i `<table>.constants.ts` (zobacz [Moduły](/docs/conventions/modules)). Import w przeglądarce, który dociera do pliku `<table>.schema.ts`, wykonuje `sqliteTable(...)`, czyli wywołanie, które bundler musi zachować, i ciągnie za sobą `drizzle-orm`.
@@ -645,6 +678,8 @@ Konfigurator CLI na stronie głównej renderuje czterdzieści przycisków React 
 ## Treść ładowana podczas hydratacji ma własną granicę [#content-that-loads-during-hydration-gets-its-own-boundary]
 
 Wpis na blogu renderuje swój skompilowany MDX przez `blogContent.useContent`, które wstrzymuje renderowanie, dopóki moduł wpisu się nie załaduje. Loader trasy ładuje ten moduł na serwerze i przed nawigacją po stronie klienta, ale przy pierwszym ładowaniu w przeglądarce pobieranie zaczyna się dopiero wtedy, gdy hydratacja dojdzie do artykułu. Bez własnej granicy artykuł wstrzymywał całą trasę: React wyrenderował już pasek pod tytułem, więc jego przyciski wyglądały na zhydratowane, ale zostawiał trasę w postaci wyrenderowanej przez serwer, a naciśnięcie jednego z nich sprawiało, że React od razu próbował zhydratować trasę, znowu wstrzymywał się na tym samym module i porzucał naciśnięcie. `blog-share.spec.ts` wstrzymuje moduł artykułu i naciska przycisk kopiowania linku: naciśnięcie za każdym razem przepadało, a na obciążonej maszynie moduł spóźniał się na tyle często, że test kopiowania linku losowo nie przechodził. Teraz artykuł ma własną granicę `Suspense` z `PostBodyPending` jako fallbackiem. React hydratuje resztę wpisu, nie czekając na artykuł, i zostawia dla artykułu HTML z serwera, dopóki nie dotrze jego kod, więc przyciski udostępniania i linki wokół artykułu reagują, gdy tylko wykonają się skrypty strony, a test ze wstrzymanym modułem kopiuje link. Fallback pojawia się tylko wtedy, gdy aktualizacja dotrze do artykułu przed jego kodem.
+
+Strony dokumentacji robią to samo ze swoją treścią: `docsContent.useContent` znajduje się w granicy `Suspense`, której fallbackiem jest szkielet trasy, `DocsPagePending`, a na `/docs` `DocsIndexPending`. Ich loadery ładują moduł strony przed nawigacją po stronie klienta, więc fallback pojawia się tylko wtedy, gdy aktualizacja dotrze do strony, której modułu przeglądarka jeszcze nie załadowała; granica nie miała wcześniej fallbacku, a taka aktualizacja zostawiała na ekranie poprzednią stronę bez żadnego znaku oczekiwania.
 
 ## Szkielety zostają w skrypcie wejściowym [#skeletons-stay-in-the-entry-script]
 

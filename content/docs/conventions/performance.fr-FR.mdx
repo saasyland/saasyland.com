@@ -102,6 +102,37 @@ Les deux builds ont répondu en environ 300 ms ou, quand la requête tombait sur
 
 `e2e/specs/content.spec.ts` retient l’index de la documentation d’une navigation vers `/docs` et le MDX compilé d’une navigation entre pages de la documentation, et vérifie que chacune affiche son squelette, avec la barre latérale dans la seconde, jusqu’à ce qu’ils arrivent. Ces tests activent d’abord l’économiseur de données, pour que l’en-tête ne charge pas la documentation avant le clic.
 
+## Une navigation lente montre sa progression tout de suite [#a-slow-navigation-shows-its-progress-at-once]
+
+Un squelette n’apparaît qu’après `defaultPendingMs`, <RepositoryFact name="navigationPendingMs" unit="millisecond" />, et seulement quand le routeur peut le rendre ; jusque-là, un clic laissait la page telle quelle. En Slow 4G avec un processeur quatre fois plus lent, un clic de `/features` vers une page de documentation dont le navigateur n’avait pas chargé le code ne montrait rien pendant une demi-seconde, puis le squelette de la documentation. Quand le visiteur venait à peine de bouger le pointeur, les préchargements de l’en-tête se téléchargeaient encore et les messages de la route suivante n’étaient pas arrivés, et le squelette les attendait aussi, si bien que rien ne s’affichait pendant 1,3 à 1,6 seconde.
+
+`NavigationProgress` (`src/presentation/components/custom/navigation-progress.tsx`) dessine une barre de 2 px le long du bord supérieur de la fenêtre tant que l’état du routeur est `pending`, quelle que soit l’origine de la navigation : un lien, un formulaire, une redirection ou `router.navigate`.
+
+- Il lit l’état avec `useRouterState` et ne rend rien tant que le routeur est inactif.
+- La barre attend <RepositoryFact name="navigationProgressDelayMs" unit="millisecond" /> (`NAVIGATION_PROGRESS_DELAY_MS`, son `animation-delay`) avant d’apparaître, si bien qu’une navigation qui se termine plus tôt, comme une navigation que le routeur a préchargée au survol, ne la fait jamais clignoter.
+- Elle grandit avec `scale` et apparaît avec `opacity`, que le compositeur anime. Avec le mouvement réduit, elle apparaît seulement en fondu, sur toute la largeur, et ne bouge pas.
+- `RootDocument` la rend à côté de `TranslationsProvider`, pas à l’intérieur : le provider se suspend pendant que les messages de la route suivante se chargent, et une barre à l’intérieur attendrait avec eux.
+- Elle est `aria-hidden` ; une fois la page arrivée, `moveFocusAfterNavigation` déplace le focus sur son `main`.
+
+Une barre le long du bord supérieur de la fenêtre plutôt qu’un état d’attente sur le lien appuyé : un seul composant qui lit l’état du routeur couvre toutes les navigations, alors qu’un état de lien demande à chaque lien d’y participer et ne montre rien pour une navigation qu’aucun lien n’a lancée, et une barre fixe ne déplace aucun contenu. GitHub et YouTube affichent le même genre de barre.
+
+Mesuré sur `bun run build:test` derrière un proxy HTTP/2 avec Brotli, dans Chromium en 1440×900 avec Slow 4G (150 ms de latence, 1,6 Mbit/s en réception, 0,75 Mbit/s en émission) et un processeur quatre fois plus lent, avec un nouveau navigateur par passage et cinq tours entrelacés par build. Avant l’appui, le pointeur a bougé sur la page et les préchargements de l’en-tête se sont terminés, puis il est resté 300 ms sur le lien ou pas du tout ; dans les dernières lignes, le mouvement vers le lien était le premier. Le premier retour est la première image qui montre la barre, un squelette ou la page. Chaque cellule donne la médiane et, entre parenthèses, l’étendue :
+
+| Clic                                    | Pointeur sur le lien      | Premier retour, avant  | Premier retour, après | Page de documentation, avant | Page de documentation, après |
+| --------------------------------------- | ------------------------- | ---------------------- | --------------------- | ---------------------------- | ---------------------------- |
+| `/` → `/docs/tooling/test-coverage`     | 300 ms                    | 1 092 ms (1 044–1 174) | 197 ms (185–213)      | 1 092 ms (1 044–1 174)       | 811 ms (780–920)             |
+| `/` → `/docs/project/roadmap`           | 300 ms                    | 1 041 ms (996–1 078)   | 210 ms (129–218)      | 1 041 ms (996–1 078)         | 786 ms (777–796)             |
+| `/features` → `/docs/features/payments` | 300 ms                    | 509 ms (501–548)       | 208 ms (138–232)      | 873 ms (860–966)             | 564 ms (534–623)             |
+| `/features` → `/docs/features/licences` | 300 ms                    | 527 ms (501–541)       | 125 ms (125–141)      | 945 ms (894–960)             | 676 ms (668–698)             |
+| `/` → `/docs/tooling/test-coverage`     | sans pause                | 1 027 ms (607–1 119)   | 151 ms (143–159)      | 1 090 ms (1 020–1 152)       | 1 042 ms (1 039–1 094)       |
+| `/` → `/docs/project/roadmap`           | sans pause                | 1 012 ms (596–1 059)   | 145 ms (133–152)      | 1 025 ms (1 001–1 107)       | 1 025 ms (1 022–1 052)       |
+| `/features` → `/docs/features/payments` | sans pause                | 531 ms (504–541)       | 150 ms (126–157)      | 926 ms (859–942)             | 866 ms (854–947)             |
+| `/features` → `/docs/features/licences` | sans pause                | 553 ms (502–556)       | 150 ms (130–161)      | 1 019 ms (902–1 362)         | 943 ms (893–1 052)           |
+| `/` → `/docs/project/roadmap`           | 300 ms, premier mouvement | 1 316 ms (1 296–1 362) | 141 ms (127–155)      | 2 601 ms (2 570–2 622)       | 2 587 ms (2 570–2 625)       |
+| `/features` → `/docs/features/payments` | 300 ms, premier mouvement | 1 618 ms (1 575–1 628) | 140 ms (137–142)      | 3 223 ms (3 215–3 345)       | 3 195 ms (3 166–3 283)       |
+
+`e2e/specs/feature-catalogue.spec.ts` retient le MDX compilé d’une page de documentation et vérifie qu’un clic sur sa fonctionnalité montre la barre jusqu’à ce que la page soit là, et que laisser le pointeur sur la fonctionnalité charge la page avant le clic.
+
 ## Les pages rendues à chaque requête diffusent leurs sections lentes en streaming [#request-rendered-pages-stream-their-slow-sections]
 
 L’administration, l’espace client et les pages des cours sont rendus sur le Worker à chaque requête. Leurs loaders attendaient auparavant chaque query, si bien que rien ne quittait le Worker avant que la plus lente ait répondu ; sur `/admin` et `/admin/products`, c’était le catalogue de produits de Polar, un appel à l’API de Polar à chaque affichage. Chaque loader n’attend plus que ce dont la première partie de la réponse a besoin et lance le reste sans l’attendre, et chaque section lente arrive en streaming dans son squelette, dans la même réponse ([Sections en streaming](/docs/conventions/routes#streamed-sections)) :
@@ -435,6 +466,8 @@ La même mesure que ci-dessus, un tour de cinq exécutions par build, le pointeu
 | De l’appui à la page, première visite  | 128 ms (38–270) | 34 ms (16–91) |
 | De l’appui à la page, visite de retour | 16 ms (14–34)   | 16 ms (9–33)  |
 
+`RouterLink` (`src/presentation/components/custom/router-link.tsx`) fait de même pour un lien texte : c’est `createLink(Link)` sur le `Link` de React Aria, il garde donc les états d’appui, de survol et de focus de React Aria et prend `to`, `hash` et `params` comme `<Link>`. Les liens des fonctionnalités de Ce qu’il y a dans la boîte et de `/features`, le lien vers la feuille de route sous le catalogue et les liens vers la documentation de la page d’accueil, des pages produit et de `/admin/analytics` étaient des `Link` de React Aria avec un `href` : laisser le pointeur sur une fonctionnalité ne chargeait rien, et le clic attendait le code de la page de documentation, son index et son MDX compilé. Ce sont désormais des `RouterLink` ; [Une navigation lente montre sa progression tout de suite](#a-slow-navigation-shows-its-progress-at-once) donne les temps.
+
 ## Gardez l’ORM hors du navigateur [#keep-the-orm-out-of-the-browser]
 
 Drizzle ne s’exécute que dans le Worker. Le navigateur a besoin des schémas Zod d’un module pour ses formulaires et de ses tuples d’enum pour ses listes déroulantes : les deux se trouvent donc dans des fichiers qui n’importent rien de Drizzle, `<table>.zod.ts` et `<table>.constants.ts` (voir [Modules](/docs/conventions/modules)). Un import du navigateur qui atteint un `<table>.schema.ts` exécute `sqliteTable(...)`, un appel que le bundler doit conserver, et entraîne `drizzle-orm` avec lui.
@@ -645,6 +678,8 @@ Le configurateur de la CLI de la page d’accueil affiche quarante boutons React
 ## Le contenu qui se charge pendant l’hydratation a sa propre frontière [#content-that-loads-during-hydration-gets-its-own-boundary]
 
 Un article du blog rend son MDX compilé avec `blogContent.useContent`, qui suspend jusqu’à ce que le module de l’article soit chargé. Le loader de la route charge ce module sur le serveur et avant une navigation côté client, mais au premier chargement dans le navigateur, son téléchargement ne commence que lorsque l’hydratation atteint l’article. Sans frontière à lui, l’article retenait toute la route : React avait déjà rendu la barre sous le titre, si bien que ses boutons semblaient hydratés, mais il gardait la route telle que le serveur l’avait rendue, et un appui sur l’un d’eux faisait qu’il tentait d’hydrater la route aussitôt, suspendait de nouveau sur le même module et abandonnait l’appui. `blog-share.spec.ts` retient le module de l’article et appuie sur le bouton de copie du lien : l’appui était perdu à chaque fois, et sur une machine chargée le module arrivait assez souvent en retard pour faire échouer au hasard le test de copie du lien. L’article est désormais dans une frontière `Suspense` à lui, avec `PostBodyPending` comme fallback. React hydrate le reste de l’article sans l’attendre et garde pour l’article le HTML du serveur jusqu’à l’arrivée de son code, si bien que les boutons de partage et les liens autour de l’article répondent dès que les scripts de la page ont tourné, et le test au module retenu copie le lien. Le fallback n’apparaît que si une mise à jour atteint l’article avant son code.
+
+Les pages de documentation font de même avec leur contenu : `docsContent.useContent` se trouve dans une frontière `Suspense` dont le fallback est le squelette de la route, `DocsPagePending`, ou `DocsIndexPending` sur `/docs`. Leurs loaders chargent le module de la page avant une navigation côté client, si bien que le fallback n’apparaît que si une mise à jour atteint une page dont le navigateur n’a pas encore chargé le module ; la frontière n’avait pas de fallback, et une telle mise à jour laissait la page précédente à l’écran sans rien pour montrer l’attente.
 
 ## Les squelettes restent dans le script d’entrée [#skeletons-stay-in-the-entry-script]
 

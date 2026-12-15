@@ -102,6 +102,37 @@ Both builds answered in about 300 ms or, when the request met a new isolate, in 
 
 `e2e/specs/content.spec.ts` holds the docs index of a navigation to `/docs` and the compiled MDX of one between docs pages and checks that each shows its skeleton, and the sidebar in the second, until they arrive. These tests turn on data saver first, so the header does not load the docs before the click.
 
+## A slow navigation shows its progress at once
+
+A skeleton shows only after `defaultPendingMs`, <RepositoryFact name="navigationPendingMs" unit="millisecond" />, and only once the router can render it; until then a click left the page as it was. On Slow 4G with a four times slower CPU, a click from `/features` to a docs page whose code the browser had not loaded showed nothing for half a second and then the docs skeleton. When the visitor had only just started to move the pointer, the header's preloads were still downloading and the next route's messages had not arrived, and the skeleton waited for them too, so nothing showed for 1.3 to 1.6 seconds.
+
+`NavigationProgress` (`src/presentation/components/custom/navigation-progress.tsx`) draws a 2 px bar along the top of the window while the router's status is `pending`, whatever started the navigation: a link, a form, a redirect or `router.navigate`.
+
+- It reads the status with `useRouterState` and renders nothing while the router is idle.
+- The bar waits <RepositoryFact name="navigationProgressDelayMs" unit="millisecond" /> (`NAVIGATION_PROGRESS_DELAY_MS`, its `animation-delay`) before it appears, so a navigation that ends sooner, such as one the router preloaded on hover, never flashes it.
+- It grows with `scale` and fades in with `opacity`, which the compositor animates. With reduced motion it only fades in, at full width, and does not move.
+- `RootDocument` renders it beside `TranslationsProvider`, not inside it: the provider suspends while the next route's messages load, and a bar inside it would wait with them.
+- It is `aria-hidden`; once the page arrives, `moveFocusAfterNavigation` moves the focus to its `main`.
+
+A bar along the top of the window rather than a pending state on the pressed link: one component that reads the router's status covers every navigation, while a link state needs every link to opt in and shows nothing for a navigation that no link started, and a fixed bar moves no content. GitHub and YouTube show the same kind of bar.
+
+Measured on `bun run build:test` behind an HTTP/2 proxy with Brotli, in Chromium at 1440×900 with Slow 4G (150 ms of latency, 1.6 Mbit/s down, 0.75 Mbit/s up) and a four times slower CPU, with a new browser per run and five interleaved rounds per build. Before the press, the pointer moved on the page and the header's preloads finished, and then it rested on the link for 300 ms or not at all; in the last rows, the move onto the link was the first one. The first feedback is the first frame that shows the bar, a skeleton or the page. Each cell gives the median and, in brackets, the range:
+
+| Click                                   | Pointer on the link | First feedback, before | First feedback, after | Docs page, before      | Docs page, after       |
+| --------------------------------------- | ------------------- | ---------------------- | --------------------- | ---------------------- | ---------------------- |
+| `/` → `/docs/tooling/test-coverage`     | 300 ms              | 1,092 ms (1,044–1,174) | 197 ms (185–213)      | 1,092 ms (1,044–1,174) | 811 ms (780–920)       |
+| `/` → `/docs/project/roadmap`           | 300 ms              | 1,041 ms (996–1,078)   | 210 ms (129–218)      | 1,041 ms (996–1,078)   | 786 ms (777–796)       |
+| `/features` → `/docs/features/payments` | 300 ms              | 509 ms (501–548)       | 208 ms (138–232)      | 873 ms (860–966)       | 564 ms (534–623)       |
+| `/features` → `/docs/features/licences` | 300 ms              | 527 ms (501–541)       | 125 ms (125–141)      | 945 ms (894–960)       | 676 ms (668–698)       |
+| `/` → `/docs/tooling/test-coverage`     | none                | 1,027 ms (607–1,119)   | 151 ms (143–159)      | 1,090 ms (1,020–1,152) | 1,042 ms (1,039–1,094) |
+| `/` → `/docs/project/roadmap`           | none                | 1,012 ms (596–1,059)   | 145 ms (133–152)      | 1,025 ms (1,001–1,107) | 1,025 ms (1,022–1,052) |
+| `/features` → `/docs/features/payments` | none                | 531 ms (504–541)       | 150 ms (126–157)      | 926 ms (859–942)       | 866 ms (854–947)       |
+| `/features` → `/docs/features/licences` | none                | 553 ms (502–556)       | 150 ms (130–161)      | 1,019 ms (902–1,362)   | 943 ms (893–1,052)     |
+| `/` → `/docs/project/roadmap`           | 300 ms, first move  | 1,316 ms (1,296–1,362) | 141 ms (127–155)      | 2,601 ms (2,570–2,622) | 2,587 ms (2,570–2,625) |
+| `/features` → `/docs/features/payments` | 300 ms, first move  | 1,618 ms (1,575–1,628) | 140 ms (137–142)      | 3,223 ms (3,215–3,345) | 3,195 ms (3,166–3,283) |
+
+`e2e/specs/feature-catalogue.spec.ts` holds the compiled MDX of a docs page and checks that a click on its feature shows the bar until the page is there, and that resting the pointer on the feature loads the page before the click.
+
 ## Request-rendered pages stream their slow sections
 
 The admin console, the workspace and the course pages render on the Worker for each request. Their loaders used to await every query, so nothing left the Worker until the slowest one had answered; on `/admin` and `/admin/products` that was Polar's product catalogue, a call to Polar's API on every view. Each loader now awaits only what the first flush needs and starts the rest without awaiting it, and each slow section streams into its skeleton in the same response ([Streamed sections](/docs/conventions/routes#streamed-sections)):
@@ -435,6 +466,8 @@ The same harness as above, one round of five runs per build, the pointer resting
 | From the press to the page, first visit  | 128 ms (38–270) | 34 ms (16–91) |
 | From the press to the page, return visit | 16 ms (14–34)   | 16 ms (9–33)  |
 
+`RouterLink` (`src/presentation/components/custom/router-link.tsx`) does the same for a text link: it is `createLink(Link)` over React Aria's `Link`, so it keeps React Aria's press, hover and focus states and takes `to`, `hash` and `params` like `<Link>`. The feature links of What’s in the box and of `/features`, the link to the roadmap under the catalogue and the docs links of the landing page, the product pages and `/admin/analytics` were React Aria `Link`s with an `href`, so resting the pointer on a feature loaded nothing, and the click waited for the docs page's code, its index and its compiled MDX. They are `RouterLink`s now; [A slow navigation shows its progress at once](#a-slow-navigation-shows-its-progress-at-once) gives the times.
+
 ## Keep the ORM out of the browser
 
 Drizzle runs only in the Worker. The browser needs a module's Zod schemas for its forms and its enum tuples for its selects, so both live in files that import nothing from Drizzle: `<table>.zod.ts` and `<table>.constants.ts` (see [Modules](/docs/conventions/modules)). A browser import that reaches a `<table>.schema.ts` runs `sqliteTable(...)`, a call the bundler has to keep, and brings `drizzle-orm` with it.
@@ -645,6 +678,8 @@ The CLI configurator on the landing page renders forty React Aria buttons, each 
 ## Content that loads during hydration gets its own boundary
 
 A blog post renders its compiled MDX through `blogContent.useContent`, which suspends until the post's module has loaded. The route's loader loads that module on the server and before a client navigation, but on the first load in the browser it starts to download only when hydration reaches the article. Without a boundary of its own, the article held back the whole route: React had already rendered the bar under the title, so its buttons looked hydrated, but it kept the route as the server had rendered it, and a press on one of them made React try to hydrate the route at once, suspend on the same module again and drop the press. `blog-share.spec.ts` holds the article's module back and presses the copy link button: the press was lost every time, and on a busy machine the module came late often enough to fail the copy link test by chance. The article now sits in a `Suspense` boundary of its own, with `PostBodyPending` as its fallback. React hydrates the rest of the post without waiting for it and keeps the server's HTML for the article until its code arrives, so the share buttons and the links around the article answer as soon as the page's own scripts have run, and the test with the held module copies the link. The fallback shows only if an update reaches the article before its code does.
+
+The docs pages do the same with their content: `docsContent.useContent` sits in a `Suspense` boundary whose fallback is the route's skeleton, `DocsPagePending`, or `DocsIndexPending` on `/docs`. Their loaders load the page's module before a client navigation, so the fallback shows only if an update reaches a page whose module the browser has not loaded yet; the boundary used to have no fallback, and such an update kept the previous page on screen with nothing to show the wait.
 
 ## Skeletons stay in the entry script
 

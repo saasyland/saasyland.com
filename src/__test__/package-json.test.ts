@@ -1,0 +1,25 @@
+import { readFileSync } from "node:fs"
+import { describe, expect, it } from "vite-plus/test"
+import * as zod from "zod"
+
+import { codeUnitOrder } from "~/src/lib/sort-order"
+
+import { PACKAGE_JSON } from "~/scripts/dependencies"
+
+const UNORDERED_MAPS = ["dependencies", "devDependencies", "engines", "overrides", "patchedDependencies"] as const
+
+const manifest = zod.record(zod.string(), zod.unknown()).parse(JSON.parse(readFileSync(PACKAGE_JSON, "utf8")))
+
+describe("package.json", () => {
+  it.each(UNORDERED_MAPS)("keeps the keys of %s in code-unit order", (key) => {
+    const names = Object.keys(zod.record(zod.string(), zod.unknown()).parse(manifest[key]))
+
+    expect(names).toStrictEqual(names.toSorted(codeUnitOrder))
+  })
+
+  it("keeps trustedDependencies in code-unit order", () => {
+    const names = zod.array(zod.string()).parse(manifest["trustedDependencies"])
+
+    expect(names).toStrictEqual(names.toSorted(codeUnitOrder))
+  })
+})

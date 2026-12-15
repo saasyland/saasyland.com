@@ -1,0 +1,1 @@
+- 変更: `cf-ipcountry` ヘッダーは 1 つの `requestCountry`（`src/modules/_core/constants/country.ts`）が読み取り、Tor、不明、カタログにないコードを、価格、セッション、監査ログ、分析のいずれでも国なしとして扱います。メディアタイプとリクエストメソッドは `CONTENT_TYPE` と `HTTP_METHOD`（`src/modules/_core/constants/api.ts`）で一度だけ名前を付けるようになりました。[Core 共有カーネル](/docs/architecture/core)を参照してください。

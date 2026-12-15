@@ -14,6 +14,7 @@ export const CONTENT_PAGES = [
   { path: "/docs/conventions/git-workflow" },
   { path: "/docs/conventions/modules" },
   { path: "/docs/conventions/performance" },
+  { path: "/docs/conventions/performance/navigation" },
   { path: "/docs/conventions/routes" },
   { path: "/docs/conventions/server-functions" },
   { path: "/docs/conventions/testing" },

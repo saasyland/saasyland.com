@@ -1,0 +1,133 @@
+---
+title: "CSS, czcionki i media"
+description: "CSS i czcionki przed skryptami, Early Hints, które przetrwają wdrożenie, style bibliotek ze stroną, jeden build Tailwind i media właściwej wielkości."
+metaTitle: "Wydajność: CSS, czcionki i media"
+---
+
+## Strony najpierw ładują CSS i czcionki [#pages-load-css-and-fonts-first]
+
+Żadna strona nie potrzebuje JavaScriptu do pierwszego renderowania: strony publiczne są prerenderowane, a Worker strumieniuje HTML stron, które renderuje przy każdym żądaniu. TanStack Start emituje wskazówkę `modulepreload` dla każdego chunka, którego strona może potrzebować, na stronie głównej ponad sto, a na `/courses` 200, i w symulowanej sieci mobilnej konkurują one z arkuszem stylów i czcionkami. Główna trasa renderuje swoją sekcję head komponentem `DocumentHead` (`src/presentation/components/custom/document-head.tsx`) zamiast `HeadContent` z TanStack Router: komponent czyta te same tagi przez `useTags` i przepuszcza je przez `stripDependencyPreloads`, które usuwa wszystkie wskazówki poza wskazówką własnego skryptu wejściowego strony, czyli skryptu modułu wskazanego w manifeście TanStack Start, i nadaje jej `fetchpriority="low"`:
+
+```ts title="src/lib/module-preloads.ts"
+export const stripDependencyPreloads = (tags: readonly RouterManagedTag[], manifest: Manifest | undefined): RouterManagedTag[] => {
+  const entryScripts = entryScriptsOf(manifest)
+
+  return tags.flatMap((tag) => {
+    const preload = modulePreloadSchema.safeParse(tag.attrs)
+
+    if (!preload.success) {
+      return [tag]
+    }
+
+    if (!entryScripts.has(preload.data.href)) {
+      return []
+    }
+
+    return [{ ...tag, attrs: { ...tag.attrs, fetchPriority: ENTRY_PRELOAD_PRIORITY } }]
+  })
+}
+```
+
+Usunięcie wskazówek skróciło First Contentful Paint o mniej więcej jedną trzecią; pozostawienie wskazówki punktu wejścia z niskim priorytetem skróciło mobilny First Contentful Paint o kolejne 375 ms. Nigdy nie przywracaj wskazówek preload, ani dla zależności, ani dla chunków tras.
+
+Prerenderowanie, Worker i przeglądarka renderują sekcję head tym samym komponentem, więc strona prerenderowana i strona renderowana przy każdym żądaniu mają tę samą jedną wskazówkę, a hydratacja nie przywraca już usuniętych wskazówek. Wcześniej React podczas hydratacji wstawiał je z powrotem do sekcji head każdej prerenderowanej strony: po hydratacji `/` miała 357 linków `modulepreload`, a teraz ma 1, wskazówkę własnego skryptu wejściowego, bo loader Vite też już żadnych nie dodaje (zob. niżej). `scripts/verify-build.ts` przerywa build, gdy prerenderowana strona ma jakąkolwiek inną wskazówkę, a `e2e/specs/navigation.spec.ts` sprawdza HTML stron publicznych i strony logowania, więc zmiana w tym, co emituje TanStack Start, zostanie wychwycona, zamiast po cichu to cofnąć. W trybie deweloperskim `DocumentHead` robi też to, co deweloperska wersja `HeadContent`: po hydratacji strony pomija link do arkusza stylów, który renderowanie TanStack Start po stronie serwera dodaje dla serwera deweloperskiego (`DEV_STYLES_ATTR`), i usuwa go z dokumentu, żeby kopia z serwera nie przesłaniała CSS aktualizowanego przez Vite. Build produkcyjny zawiera tylko odfiltrowane tagi, bo `import.meta.env.DEV` usuwa z niego deweloperską sekcję head.
+
+TanStack Start oznacza teraz każdą wskazówkę jako `fetchpriority="low"`, więc w listopadzie 2026 regułę zmierzono ponownie na stronie głównej, po pięć naprzemiennych przebiegów na wariant. Zachowanie wszystkich 156 wskazówek pozwoliło przeglądarce pobrać chunki strony w jednej fali zamiast jedenastu i zhydratować konfigurator CLI o 250 ms wcześniej na komputerze i o 315 ms wcześniej na spowolnionym telefonie, ale First Contentful Paint przyszedł o 68 ms później na komputerze i o 77 ms później na telefonie. Wskazówki nadal są usuwane.
+
+Wskazówki dodawał też sam loader Vite. Przy domyślnej wartości `build.modulePreload` funkcja pomocnicza Vite do pobierania z wyprzedzeniem przed każdym dynamicznym importem, na przykład chunka trasy, który router wczytuje, żeby zhydratować stronę albo pobrać z wyprzedzeniem stronę z nagłówka, dodawała link `modulepreload` dla każdego modułu chunka, a `/` po hydratacji i po pobraniu stron z nagłówka miała ich 178. `vite.config.ts` ustawia `modulePreload: false`, więc funkcji pomocniczej zostają tylko arkusze stylów chunka ładowanego z opóźnieniem; importy chunka przeglądarka znajduje, kiedy go parsuje. Lighthouse 13.7 na stronie głównej przy siedmiokrotnym spowolnieniu procesora, mediana z pięciu naprzemiennych przebiegów:
+
+| Pomiar                              | Przed   | Po      |
+| ----------------------------------- | ------- | ------- |
+| Wynik na komputerze                 | 90      | 98      |
+| Total Blocking Time na komputerze   | 245 ms  | 126 ms  |
+| Time to Interactive na komputerze   | 1136 ms | 714 ms  |
+| First Contentful Paint na telefonie | 1427 ms | 1380 ms |
+| Total Blocking Time na telefonie    | 136 ms  | 104 ms  |
+| Time to Interactive na telefonie    | 4202 ms | 2288 ms |
+
+W Chrome ze spowolnioną siecią i procesorem, po pięć wczytań na wariant, konfigurator CLI zhydratował się na komputerze tak samo wcześnie jak przedtem (1871 wobec 1875 ms), a na telefonie o 129 ms później (5705 wobec 5576 ms), bo przeglądarka znajduje teraz importy chunka poziom po poziomie; zdarzenie `load` przyszło tam o 134 ms wcześniej. Test „neither hydration nor the router's preloads add a hint to the head” w `e2e/specs/navigation.spec.ts` pilnuje, żeby tak zostało.
+
+Do grudnia 2026 skrypt budujący usuwał wskazówki tylko z prerenderowanych stron, więc strony, które Worker renderuje przy każdym żądaniu, nadal wysyłały je wszystkie: 200 na `/courses` i 206 na stronie kursu. Lighthouse 13.6 zmierzył buildy z `bun run build:test` sprzed zmiany i po niej za proxy HTTP/2 z kompresją, z presetem na komputer przy procesorze spowolnionym 7 razy, w 9 naprzemiennych rundach na stronę i preset; tabela podaje mediany. Każdy przebieg zaczynał się przy średnim obciążeniu od 7 do 20. Strona główna, prerenderowana bez wskazówek zarówno przed zmianą, jak i po niej, służy za punkt odniesienia:
+
+| Pomiar                                               | Przed   | Po      |
+| ---------------------------------------------------- | ------- | ------- |
+| `/courses`, wskazówki `modulepreload` w HTML         | 200     | 1       |
+| `/courses`, wynik na telefonie                       | 100     | 100     |
+| `/courses`, Largest Contentful Paint na telefonie    | 1200 ms | 1123 ms |
+| `/courses`, Speed Index na telefonie                 | 1438 ms | 1151 ms |
+| `/courses`, wynik na komputerze                      | 96      | 97      |
+| `/courses`, Largest Contentful Paint na komputerze   | 463 ms  | 395 ms  |
+| `/courses`, Total Blocking Time na komputerze        | 163 ms  | 146 ms  |
+| Strona kursu, wskazówki `modulepreload` w HTML       | 206     | 1       |
+| Strona kursu, Largest Contentful Paint na telefonie  | 1170 ms | 1130 ms |
+| Strona kursu, Speed Index na telefonie               | 1528 ms | 1148 ms |
+| Strona kursu, wynik na komputerze                    | 96      | 97      |
+| Strona kursu, Largest Contentful Paint na komputerze | 460 ms  | 408 ms  |
+| `/`, wynik na telefonie                              | 100     | 100     |
+| `/`, Largest Contentful Paint na telefonie           | 1284 ms | 1281 ms |
+| `/`, wynik na komputerze                             | 89      | 89      |
+| `/`, Largest Contentful Paint na komputerze          | 570 ms  | 543 ms  |
+| `/`, Total Blocking Time na komputerze               | 271 ms  | 274 ms  |
+
+Polityka skryptów zachowuje tę kolejność. Worker strumieniuje każdą prerenderowaną stronę przez `withNonce`, czyli `HTMLRewriter`, który dodaje nonce odpowiedzi do `<script type="module">` punktu wejścia i do jego wskazówki, a niczego więcej nie zmienia, więc wskazówka w sekcji head nadal rozpoczyna pobieranie z niskim priorytetem, a moduł nadal uruchamia się, gdy parser dojdzie do końca sekcji body. Przepisywanie odbywa się strumieniowo, więc nie wstrzymuje ani jednego bajtu, ale odpowiedzi HTML nie mają `ETag`, więc przeglądarka pobiera stronę ponownie, zamiast ją rewalidować.
+
+`robots.txt` i `llms.txt` to pliki statyczne w `public/`, które Cloudflare serwuje bez uruchamiania Workera. Lighthouse pobiera oba z dwusekundowym limitem czasu, a wolna odpowiedź Workera powodowała niepowodzenie jego audytów SEO i gotowości dla agentów.
+
+## Early Hints wymieniają tylko pliki, które przetrwają wdrożenie
+
+Nagłówek `Link` Workera w odpowiedziach HTML wymienia czcionki danego języka i nic więcej. Cloudflare zapisuje ten nagłówek dla każdego URL-a i wysyła go jako odpowiedź `103 Early Hints`, zanim Worker odpowie na kolejne żądanie tego URL-a, a zapisana kopia przetrwa wdrożenie. Vite nazywa arkusz stylów od jego zawartości, więc po wdrożeniu, które zmienia jakikolwiek CSS, zapowiedziany arkusz stylów to plik, którego już nie ma: przeglądarka dostaje 404 i i tak znajduje nowy arkusz stylów w HTML-u. Pliki w `public/fonts` zachowują nazwy między wdrożeniami.
+
+Zmierzone na saasyland.com w Chromium, 15 przeplatanych przebiegów na wariant na trzech stronach, z rzeczywistym czasem Early Hints na brzegu sieci: zapowiedź czcionek obniżyła First Contentful Paint z 168–208 ms do 144–164 ms. Zapowiedź arkusza stylów oszczędzała kolejne 12–28 ms, gdy jego URL był aktualny, a nic, gdy wdrożenie go zastąpiło; 25 minut po wdrożeniu 67 z 91 stron z mapy witryny, które dostały Early Hints, wciąż zapowiadało poprzedni arkusz stylów. `<link>` arkusza stylów jest w pierwszym kilobajcie każdej strony, więc przeglądarka znajduje go w pierwszych bajtach HTML-a. Zapowiadaj tylko pliki, których URL-e przetrwają wdrożenie.
+
+## Style bibliotek przychodzą razem ze stroną [#library-styles-arrive-with-the-page]
+
+Arkusz stylów, który pojawia się, gdy strona jest już na ekranie, zmusza przeglądarkę do przeliczenia stylów każdego elementu i ponownego ułożenia strony. React Aria dodaje taki arkusz: pierwszy komponent reagujący na naciśnięcie, który się hydratuje, czyli przycisk, link albo przełącznik, wstawia do `<head>` element `<style id="react-aria-pressable-style">`, warstwę kaskady ustawiającą `touch-action` na każdym elemencie z `data-react-aria-pressable`, żeby stuknięcie nie czekało na podwójne stuknięcie powiększające stronę. Na stronie głównej, przy sześciokrotnym spowolnieniu procesora, było to jedno zadanie trwające około 240 ms po hydratacji, z czego 154 ms zajęło przeliczenie stylów 2895 elementów.
+
+Główna trasa renderuje tę samą regułę w `<head>`, z `PRESS_STYLE` w `src/integrations/react-aria/react-aria.styles.ts`, z identyfikatorem, którego React Aria szuka przed wstawieniem swojego stylu, więc React Aria niczego nie wstawia. React przenosi arkusz stylów przed resztę `<head>`, więc nienazwana warstwa w tym `<style>` znalazłaby się za warstwami Tailwinda i wygrywałaby z nimi. Dlatego reguła jest w warstwie o nazwie `react-aria`, którą `globals.css` deklaruje przed wszystkimi innymi: pozostaje najsłabsza, tak jak kopia React Aria na początku `<head>`, a `touch-none` i `touch-manipulation` nadal wygrywają tam, gdzie ustawia je komponent.
+
+`react-aria.styles.component.test.tsx` renderuje przycisk React Aria i nie przechodzi, gdy reguła wstawiana przez React Aria albo identyfikator, którego szuka, różni się od `PRESS_STYLE`, więc aktualizacja React Aria, która je zmieni, zostanie wychwycona, a także gdy `globals.css` przestanie deklarować warstwę `react-aria` jako pierwszą. `e2e/specs/navigation.spec.ts` sprawdza, że każda publiczna strona ma ten styl, po hydratacji zawiera dokładnie jedną jego kopię, a `touch-none` z nim wygrywa.
+
+Lighthouse 13.7, build z `bun run build:test` za proxy HTTP/2 z kompresją, siedmiokrotne spowolnienie procesora, mediany z pięciu przeplatanych przebiegów. Styl kosztuje tym więcej, im więcej elementów ma strona, więc krótkie strony prawie się nie zmieniają:
+
+| Pomiar                                 | Przed  | Po     |
+| -------------------------------------- | ------ | ------ |
+| `/`, komputer: wynik                   | 87     | 92     |
+| `/`, komputer: Total Blocking Time     | 301 ms | 227 ms |
+| `/`, telefon: wynik                    | 98     | 99     |
+| `/`, telefon: Total Blocking Time      | 158 ms | 132 ms |
+| `/terms`, telefon: Total Blocking Time | 101 ms | 100 ms |
+| `/docs`, telefon: Total Blocking Time  | 110 ms | 108 ms |
+
+## Jeden build Tailwind
+
+Tylko `src/presentation/styles/globals.css` uruchamia Tailwind. Arkusze stylów tras, takie jak `docs.css` i `typeset.css`, to zwykły CSS, a własne style Fumadocs trafiają przez `globals.css`:
+
+```css
+@import "@fumadocs/base-ui/css/shadcn.css";
+@import "@fumadocs/base-ui/css/preset.css";
+```
+
+Drugi build Tailwind w arkuszu stylów trasy zawierał kiedyś własne `.hidden`, `.rounded-md` i zmienne motywu. Warstwy kaskady o tej samej nazwie łączą się między arkuszami stylów, a React nigdy nie usuwa arkusza wstawionego z `precedence`, więc po jednej wizycie w dokumentacji strona główna traciła responsywny układ i czcionki aż do przeładowania. Pilnuje tego test end-to-end „landing keeps its responsive styles after visiting the docs” w `e2e/specs/landing.spec.ts`. Wszystko, co potrzebuje Tailwind, przechodzi przez `globals.css`.
+
+## Media [#media]
+
+- **Pętle na stronie głównej.** Każdy `src/presentation/assets/motion/<locale>/<name>.webm` ma plakat `<name>.webp` o dokładnie tych samych wymiarach co film, więc przejście z plakatu na film nie powoduje widocznego wyostrzenia. Wymiary to `LANDING_VIDEO_SIZES` w `src/data/landing-videos.ts`, które odczytują zarówno kompozycje Remotion, jak i `ConceptLoop`. Mniejsze szerokości to osobne pliki `<name>-<width>.webp`, oferowane przez `srcSet` plakatu. Każdy film jest renderowany w każdym języku z tekstów strony przez `bun run video:landing:render`, a `ConceptLoop` i `course-showcase.tsx` wybierają pliki w języku strony, więc odwiedzający pobiera tylko film i plakaty w swoim języku. `landing-videos.test.ts` kończy się błędem, gdy rozmiar plakatu różni się od jego kompozycji lub od szerokości w nazwie pliku. Test kończy się błędem także wtedy, gdy w którymś języku brakuje filmu lub plakatu albo gdy plik nie należy do żadnego filmu. Nigdy nie zmniejszaj pełnowymiarowego plakatu; aby go odchudzić, zakoduj go ponownie w tych samych wymiarach. Filmy ładują się z `preload="none"`, odtwarzają się tylko wtedy, gdy widoczne jest co najmniej <RepositoryFact name="landingLoopVisiblePercent" unit="percent" /> ich powierzchni, dzięki czemu pętla w sekcji hero gra także na ekranie laptopa, który bez przewijania pokazuje tylko jej górną krawędź, i nigdy nie odtwarzają się u czytelników, którzy wolą ograniczony ruch. Pętla w sekcji hero wsuwa się do góry bez rozjaśniania (`--rise-opacity: 1` w jej `animate-rise`), bo na ekranie komputera jej plakat jest największym elementem widocznym bez przewijania, a plakat, który wyłania się z przezroczystości, liczy się jako narysowany dopiero wtedy, gdy rozjaśnianie się zaczyna. Plakat w sekcji hero jako jedyny ma `loading="eager"`, a na ekranie komputera jest dodatkowo pobierany z wyprzedzeniem z wysokim priorytetem; wszystkie pozostałe plakaty zachowują `loading="lazy"`. Chrome pobiera obraz ładowany z opóźnieniem dopiero wtedy, gdy układ strony umieści go blisko widocznego obszaru, a obraz, który jest Largest Contentful Paint strony, nie powinien na to czekać. Na telefonie plakat leży poniżej pierwszego ekranu, a w pięciu przebiegach Lighthouse ładowanie go od razu zostawiło medianę Largest Contentful Paint na poziomie 1421 ms przed zmianą i 1423 ms po niej.
+- **Prezentacja kursu** w `course-showcase.tsx` nie jest pętlą. Jej `<video>` renderuje się dopiero, gdy odwiedzający naciśnie odtwarzanie, więc do tego czasu strona ładuje tylko plakat: `<picture>` ze źródłami AVIF i WebP w szerokości filmu, 1600 pikseli, oraz w 800 pikselach. Sam film jest serwowany jako WebM z MP4 jako formatem zapasowym.
+- **Okładki kursów.** Chrome uznaje największy obraz widoczny bez przewijania za Largest Contentful Paint strony, nawet gdy tylko ją ozdabia, a na stronie kursu i na lekcji bez odtwarzacza tym obrazem jest rozmyta okładka za treścią. `CourseCover` ładuje okładkę z `isPriority`, od razu i z wysokim priorytetem, tylko tam, gdzie jest tym obrazem, a każdą inną okładkę leniwie, także tę w panelu strony kursu. Tło lekcji ładowało się dawniej leniwie, więc przeglądarka prosiła o nie dopiero po układzie strony, w tej samej chwili co o skrypty strony, a PageSpeed Insights oceniał stronę lekcji na telefonie na 92 i 97; okładka panelu ładowała się z wysokim priorytetem obok tła strony kursu i je opóźniała. Lighthouse 13.6 na buildach z `bun run build:test` za proxy HTTP/2 z kompresją, z ustawieniem mobilnym, chyba że wiersz mówi o komputerze, mediany z pięciu lub sześciu przeplatanych przebiegów na build:
+
+  | Pomiar                                                         | Przed   | Po      |
+  | -------------------------------------------------------------- | ------- | ------- |
+  | Lekcja bez odtwarzacza, wynik                                  | 99      | 100     |
+  | Lekcja bez odtwarzacza, Largest Contentful Paint               | 2159 ms | 1909 ms |
+  | Lekcja bez odtwarzacza, Largest Contentful Paint na komputerze | 533 ms  | 393 ms  |
+  | `/courses/build-a-feedback-board`, Largest Contentful Paint    | 2144 ms | 1397 ms |
+  | `/courses/code-walkthrough`, Largest Contentful Paint          | 1856 ms | 1698 ms |
+
+- **Filmy kursów** są wcześniej kodowane do adaptacyjnego HLS i serwowane z R2 z cache Workers. Zobacz [Wideo](/docs/features/videos).
+- **Wideo sterowane przewijaniem.** Obecnie w serwisie go nie ma. Film, którego czas podąża za pozycją przewijania, musi być zakodowany w trybie all-intra (każda klatka jest klatką kluczową, `keyint=1`): w zwykłym kodowaniu przewinięcie do klatki trwa około 200 ms, w all-intra około 3 ms, a żadne wygładzanie w JavaScripcie nie sprawi, że przewijanie z opóźnieniem 200 ms będzie płynne.
+
+## Powiązane strony
+
+- [Wydajność](/docs/conventions/performance)
+- [Renderowanie i hydratacja](/docs/conventions/performance/hydration)
+- [Animacje i ukryty interfejs](/docs/conventions/performance/animation-and-hidden-ui)

@@ -41,7 +41,7 @@ Vite+ が開発サーバーを動かしてサイトをビルドし、Cloudflare 
 - `deployedWorker`（`src/platform/deployed-worker.vite.ts`）: プリレンダリングの後、コンパイル済みのドキュメント、changelog、ブログのページと、ランディングと法務の各ページの翻訳を除いて Worker を再ビルドします。[Cloudflare Workers](/docs/integrations/cloudflare-workers) を参照してください。
 - `saasyland:polar-sdk-optional-peers`: インストールされていない `@polar-sh/sdk` の任意のピア依存関係を外部扱いにします（`build.rolldownOptions.external`）。[依存関係](/docs/conventions/dependencies)を参照してください。
 
-ランディングページとドキュメントが表示する数値、バージョン、ツールの設定、表は、プラグインが提供するものではありません。`vp dev`、`vp build`、テストが始まる前に、`scripts/generate-repository-facts.ts` が `.source/repository-facts/` に書き出します。[翻訳とコンテンツ](/docs/conventions/translations)と[パフォーマンス](/docs/conventions/performance#repository-tables-load-with-the-docs)を参照してください。
+ランディングページとドキュメントが表示する数値、バージョン、ツールの設定、表は、プラグインが提供するものではありません。`vp dev`、`vp build`、テストが始まる前に、`scripts/generate-repository-facts.ts` が `.source/repository-facts/` に書き出します。[翻訳とコンテンツ](/docs/conventions/translations)と[パフォーマンス](/docs/conventions/performance/entry-script#repository-tables-load-with-the-docs)を参照してください。
 
 開発サーバーは <RepositoryFact name="devServerHost" /> で待ち受け、そのポートが使用中の場合は起動に失敗します。`resolve.tsconfigPaths` が `~/` のインポートエイリアスを提供します。同じファイルに `fmt`、`lint`、`staged`、`test` のセクションもあり、`lint` セクションはプラグイン、例外、Sonar のルールを `src/platform/lint/` から読み込みます。[リントとフォーマット](/docs/testing/lint-and-format)と[テスト](/docs/testing/unit-tests)を参照してください。
 

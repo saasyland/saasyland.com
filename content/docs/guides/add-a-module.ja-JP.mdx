@@ -106,7 +106,7 @@ export const categoryZodSchemas = {
 }
 ```
 
-フォームはブラウザーでこれらのスキーマを使って検証するため、このファイルはタプルと上限値を `category.constants.ts` から取り、Drizzle からも `category.schema.ts` からも何もインポートしません。`drizzle-orm` がブラウザーに届くビルドは失敗します。[ORM をブラウザーに入れない](/docs/conventions/performance#keep-the-orm-out-of-the-browser)を参照してください。
+フォームはブラウザーでこれらのスキーマを使って検証するため、このファイルはタプルと上限値を `category.constants.ts` から取り、Drizzle からも `category.schema.ts` からも何もインポートしません。`drizzle-orm` がブラウザーに届くビルドは失敗します。[ORM をブラウザーに入れない](/docs/conventions/performance/entry-script#keep-the-orm-out-of-the-browser)を参照してください。
 
 すべてのロケールに `messages/<locale>/<table>.validations.json` を追加し、スキーマが使うすべてのキーを含めます。これらのスキーマで検証するフォームは `<table>.validations` 名前空間を `ValidationFieldError` に渡し、そのフォームを描画するレイアウトまたはルートは、その名前空間を `NAMESPACES` に列挙します。
 

@@ -19,8 +19,8 @@ Translations live in `messages/<locale>/<namespace>.json`. The file name is the 
 - **Page routes** declare `const NAMESPACE = "pages.x"`, preload it in the loader and list it in `staticData.namespaces`.
 - **Layout routes** declare `const NAMESPACES = [...] as const` and do the same.
 - **`TranslationsProvider`** wraps the document body in the root shell. It combines the root namespaces with the matched routes' `staticData.namespaces` and passes the result to `IntlProvider`, so every screen, including error screens, is translated.
-- **In the browser**, the first page reads its messages from the query cache that the server sends with the HTML. `loadNamespace` imports `i18n.loaders.ts`, the loaders of every message file, only when a navigation needs a namespace the cache does not hold yet (see [Performance](/docs/conventions/performance#load-messages-when-a-page-needs-them)).
-- **In the Worker**, `i18n.vite.ts` replaces those loaders with one module per locale, so the deployed Worker holds one file of messages per locale rather than one per namespace (see [Performance](/docs/conventions/performance#the-worker-loads-a-locales-messages-as-one-module)).
+- **In the browser**, the first page reads its messages from the query cache that the server sends with the HTML. `loadNamespace` imports `i18n.loaders.ts`, the loaders of every message file, only when a navigation needs a namespace the cache does not hold yet (see [Performance](/docs/conventions/performance/entry-script#load-messages-when-a-page-needs-them)).
+- **In the Worker**, `i18n.vite.ts` replaces those loaders with one module per locale, so the deployed Worker holds one file of messages per locale rather than one per namespace (see [Performance](/docs/conventions/performance/worker#the-worker-loads-a-locales-messages-as-one-module)).
 - **Emails** load their namespace on the server with `loadNamespace` in the use case that sends them.
 
 ## `src/integrations/use-intl`

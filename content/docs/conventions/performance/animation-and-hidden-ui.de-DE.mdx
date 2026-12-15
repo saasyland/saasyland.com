@@ -1,0 +1,81 @@
+---
+title: "Animationen und verborgene Oberflächen"
+description: "Einblenden beim Scrollen, Animationen auf dem Compositor, Inhalte mit stabiler Größe sowie verborgene Oberflächen und Docs-Navigation, die nichts tun."
+metaTitle: "Performance: Animationen und verborgene Oberflächen"
+---
+
+## Einblenden beim Scrollen
+
+`Reveal` (`src/presentation/components/custom/landing-page/components/reveal.tsx`) blendet Abschnitte der Landingpage ein, wenn sie in den Viewport kommen. Es teilt einen `IntersectionObserver` zwischen allen Instanzen, entscheidet anhand des ersten Callbacks des Observers, ob ein Element unterhalb des sichtbaren Bereichs beginnt, und schreibt `data-reveal`-Attribute direkt, ohne React-State und ohne erneutes Rendern. Eine Version, die die Sichtbarkeit in React-State hielt, verdoppelte die Total Blocking Time, weil jeder Abschnitt neu renderte und die Seite zweimal das Layout berechnete. Verlagere es nicht zurück in State, und ersetze es nicht ohne Vergleichsmessung.
+
+Zwei weitere Optimierungen wurden gemessen und verworfen: `content-visibility: auto` auf Abschnitten der Landingpage, was seiteninterne Links zu weiter unten liegenden Abschnitten kaputt machte, und das verzögerte Laden des Newsletter-Formulars, das gleich gut oder schlechter abschnitt, als es direkt zu rendern.
+
+## Nur animieren, was der Compositor ausführt [#animate-only-what-the-compositor-runs]
+
+Eine Transition oder Animation ändert nur `opacity` und die Stelle oder Größe, an der ein Element gezeichnet wird: `translate`, `scale`, `rotate` oder `transform`. Diese führt der Compositor des Browsers in einem eigenen Thread aus, sodass sie flüssig bleiben, während der Main Thread die Seite hydriert. Jede andere Eigenschaft, etwa `height`, `top` oder `width`, lässt den Browser in jedem Frame im Main Thread das Layout neu berechnen oder neu zeichnen.
+
+- **Die Eigenschaft nennen, die die Utility setzt.** Die Utilities `translate-*`, `scale-*` und `rotate-*` von Tailwind 4 setzen die Eigenschaften `translate`, `scale` und `rotate`, nicht `transform`. `transition-transform` nennt alle vier, aber eine von Hand geschriebene Transition nennt die Eigenschaft selbst: `transition-[opacity,translate]`, wie die Liste des Menüs für Smartphones in `mobile-menu.tsx`. Diese Liste nannte früher `transform`, deshalb lief ihr Hereingleiten nie, und nur ihre Deckkraft änderte sich, im Main Thread.
+- **WebKit einen Endwert geben.** Ein Element, das von einem `starting:`-Wert aus hereinkommt, etwa `starting:-translate-y-2`, setzt auch den Wert, auf dem es endet, etwa `translate-y-0`. Ohne ihn startet WebKit keine Transition.
+- **Bei reduzierter Bewegung bewegt sich nichts.** Jede Transition trägt `motion-reduce:transition-none`, und die Komponenten von Motion folgen `MotionConfig reducedMotion="user"` ([Barrierefreiheit](/docs/conventions/accessibility)).
+
+`navigation.spec.ts` öffnet das Menü für Smartphones und liest die Transitionen, die das gestartet hat, aus `getAnimations()`: nur `opacity` und `translate`, und bei reduzierter Bewegung keine. Eine Animation, die läuft, während eine Seite lädt oder sich öffnet, bekommt dieselbe Prüfung.
+
+`performance/transition-names-property` und `performance/starting-end-value` in `src/platform/lint/performance-plugin.ts` lassen `bun run check` scheitern, wenn eine Klassenliste in `src` in `transition-[…]` `transform` nennt, ohne dass eine `transform-[…]`-Utility es setzt, und wenn ein `starting:`-Wert für translate, scale oder rotate keinen Wert hat, auf dem er endet. Die erste Regel fand neunzehn Klassenlisten: Die Rückmeldung beim Drücken des shadcn-Buttons, der Calls to Action und der Links im Preisabschnitt, `active:translate-y-px`, stand hinter Transitionen, die `transform` nannten, also verschob ein Druck den Button in einem einzigen Frame um einen Pixel, statt ihn weich zu bewegen, und die Pluszeichen der FAQ und des Kurslehrplans klappten mit `scale-y-0` hinter `transition-[opacity,transform]` zusammen. Sie nennen jetzt `translate` und `scale`.
+
+## Später geladene Inhalte behalten ihre Größe
+
+Eine vorgerenderte Seite wird gezeichnet, bevor ein Skript läuft, also muss ein Abschnitt, der sich danach füllt, in den Platz passen, den er bekommen hat. Der Kursblock der Landingpage ist ein solcher Abschnitt: Er liest die veröffentlichten Kurse, sobald er in die Nähe gescrollt wird, und sein Platzhalter nahm früher zwei Kurse mit je sechs Lektionen an, sodass der Block beim Eintreffen der Kurse wuchs oder schrumpfte und alles darunter um hundert Pixel und mehr verschob. Seine Spalten haben jetzt eine feste Folge einzeiliger Zeilen, der Platzhalter zeichnet dieselben Zeilen, und seine Hinweise stehen in einem Rahmen von der Größe einer Spalte, sodass jeder Zustand bei jeder Breite dieselbe Höhe hat (siehe [Kurse](/docs/features/courses)). Die Sternanzahl auf der Landingpage macht es genauso, mit einem Skeleton so hoch wie die Zahl. Die Kurse ins vorgerenderte HTML zu schreiben, ist keine Option: Der Build hat keine Produktionsdatenbank, und die Landingpage bei jeder Anfrage im Worker zu rendern, würde die Zeit bis zum ersten Byte wieder hergeben, die das Vorrendern spart.
+
+Die Docs halten die Spalte ihres Inhaltsverzeichnisses auf dieselbe Weise frei. Das Inhaltsverzeichnis folgt im HTML auf den Artikel, daher reserviert ein leeres Element vor dem Artikel, `#nd-toc-column`, seine Spalte, und der Artikel hat in jedem Bild, das der Browser zeichnet, seine endgültige Breite und Position, auch bevor das Inhaltsverzeichnis angekommen ist (siehe [Dokumentationsseite](/docs/features/docs-site)).
+
+Die Spalte der Seitenleiste setzt das Docs-Layout selbst, `#nd-docs-layout` in `globals.css`, und keine Regel, die darauf wartet, dass die Seitenleiste im Dokument steht. Fumadocs animiert diese Spalte: Zeichnete der Browser das Layout, bevor die Seitenleiste angekommen war, öffnete sich die Spalte aus dem Nichts, während der Artikel eintraf, und der Artikel rutschte vor den Augen der Besucher nach rechts und brach seine Zeilen neu um. `navigation.spec.ts` liefert eine Docs-Seite aus, die vor ihrer Seitenleiste abgeschnitten ist, und prüft, dass die Spalte der Seitenleiste schon ihre endgültige Breite hat.
+
+## Verborgene Oberflächen tun nichts [#hidden-ui-does-no-work]
+
+Oberflächen, die der Besucher bei der aktuellen Breite oder im aktuellen Zustand nicht sehen kann, etwa ein geschlossenes Menü, ein Drawer, ein Dialog oder auf einem Smartphone die Seitenleiste breiter Bildschirme, kosten nichts, solange sie verborgen bleiben: Der Browser berechnet für sie kein Layout, misst sie nicht, scrollt sie nicht ins Bild und animiert sie nicht.
+
+- **Erst beim Öffnen rendern.** Eine Komponente, die sich nur geöffnet zeigt, rendert nichts, solange sie geschlossen ist, und wird ausgehängt, sobald sie sich geschlossen hat, wie das Docs-Menü auf einem Smartphone. Muss das HTML sie enthalten, damit sie vor der Hydration funktioniert, wie das Menü für Smartphones, ist ein geschlossenes Popover `display: none`, was es aus Style und Layout heraushält.
+- **Mit `display: none` verbergen, nie nur unsichtbar machen.** Bei `invisible`, `opacity-0` oder einer Transformation, die es aus dem Bildschirm schiebt, berechnet der Browser das Layout des Elements und von allem darin weiterhin. Das geschlossene Docs-Menü von Fumadocs war `invisible`, deshalb berechnete ein Smartphone das Layout von etwa 250 Objekten, die es nie zeigte, und spielte beim Einhängen des Menüs deren Schließanimation ab, sodass es das Layout der Seite 250 ms lang in jedem Frame berechnete.
+- **Kein Effekt arbeitet an Verborgenem.** Ein Layout-Effekt, der misst, ein `scrollIntoView` und eine Schließanimation laufen nur, solange ihr Element gezeigt wird, und eine Komponente, die aus einer Media Query erfährt, ob sie gezeigt wird, wartet auf die Abfrage, bevor sie misst oder scrollt.
+
+Eine Komponente dieser Art bekommt einen Test, dass sie nicht im Dokument ist, solange sie geschlossen ist, wie ihn `content-chrome.spec.ts` für das Docs-Menü hat. Der nächste Abschnitt enthält die Messung hinter dieser Regel und die Patches, mit denen Fumadocs und Base UI ihr folgen.
+
+## Verborgene Docs-Navigation tut auf einem Smartphone nichts [#hidden-docs-navigation-does-no-work-on-a-phone]
+
+In PageSpeed Insights erreichte die Installationsseite am 8. Dezember 2026 mobil 99 Punkte, mit einem Speed Index von 3,1 Sekunden bei einem Largest Contentful Paint von 1,4 Sekunden, und diese Seite 99 mit 2,9 und 1,5 Sekunden; jede andere öffentliche Seite erreichte 100. Lighthouse schätzt den Speed Index eines Smartphones aus den Bildern, die es beim Laden der Seite aufgezeichnet hat, und aus den Zeitpunkten, zu denen seine Simulation die Tasks beendet, die das Layout der Seite berechnen, jeweils gewichtet mit der Länge der Task. Die Docs-Seiten zeigten ihr letztes Bild so früh wie andere Seiten, der Unterschied lag also im Layout: In den mobilen Berichten von `/docs`, der Installationsseite und dieser Seite endeten diese Tasks im gewichteten Mittel 3,3 bis 3,5 Sekunden nach dem Start des simulierten Ladens.
+
+Sie kamen von der Docs-Navigation, die ein Smartphone erst zeigt, wenn jemand sie öffnet. Fumadocs wählt zwischen der Seitenleiste breiter Bildschirme und dem Menü von Smartphones mit `(width < 768px)`, das es erst liest, wenn die Seite hydriert ist:
+
+- Ein Smartphone hydrierte die Seitenleiste für breite Bildschirme, die CSS dort ausblendet. Die Seitenleiste scrollte ihren aktuellen Link ins Bild, und ihr Scrollbereich aus Base UI maß sich beim Einhängen in einem Microtask, sodass der Browser das Layout der Seite in den Tasks berechnete, die sie hydrierten.
+- Sobald die Abfrage zutraf, baute Fumadocs das geschlossene Menü mit jedem Link des Seitenbaums, unsichtbar, aber im Layout, und spielte seine Schließanimation ab, sodass der Browser das Layout der Seite 250 ms lang in jedem Frame neu berechnete.
+
+`patches/@fumadocs%2Fbase-ui@16.20.4.patch` baut das Menü nur, solange es offen ist oder sich schließt, und lässt eine Seitenleiste nur dann zu ihrem aktuellen Link scrollen, wenn die Abfrage sie zeigt, und `patches/@base-ui%2Freact@1.9.0.patch` überlässt die erste Messung eines Scrollbereichs seinem `ResizeObserver`, der eine Größe nach dem Layout des Browsers meldet und erst, wenn der Scrollbereich eine hat ([Abhängigkeiten](/docs/conventions/dependencies)). Auf einem Smartphone lässt nichts mehr den Browser das Layout einer Docs-Seite berechnen, während sie hydriert; auf einem breiten Bildschirm scrollt die Seitenleiste wie bisher zu ihrem aktuellen Link.
+
+Lighthouse 13 in der mobilen Voreinstellung auf Builds aus `bun run build:test` hinter einem HTTP/2-Proxy mit Brotli, fünf abwechselnde Läufe pro Seite und Build, Mediane. Die Spalte zum Layout ist das oben beschriebene gewichtete Mittel, berechnet aus dem Speed Index jedes Berichts und dem Speed Index seiner aufgezeichneten Bilder:
+
+| Seite                                           | Mobiler Score | Mobiler Speed Index | Layout, mobil    | Mobile Total Blocking Time |
+| ----------------------------------------------- | ------------- | ------------------- | ---------------- | -------------------------- |
+| `/docs/getting-started/installation`            | 100 → 100     | 1.789 → 1.287 ms    | 2.405 → 1.275 ms | 31 → 11 ms                 |
+| `/docs/conventions/performance`                 | 100 → 100     | 1.918 → 1.743 ms    | 2.394 → 1.937 ms | 10 → 8 ms                  |
+| `/docs`                                         | 100 → 100     | 1.878 → 1.253 ms    | 2.788 → 1.269 ms | 14 → 14 ms                 |
+| `/`                                             | 100 → 100     | 1.580 → 1.502 ms    | 1.390 → 1.402 ms | 2 → 6 ms                   |
+| `/features`                                     | 100 → 100     | 1.263 → 1.264 ms    | 1.462 → 1.383 ms | 1 → 2 ms                   |
+| `/blog/best-saas-boilerplates-and-starter-kits` | 100 → 100     | 1.289 → 1.497 ms    | 1.232 → 1.240 ms | 20 → 48 ms                 |
+
+`/`, `/features` und der Blogartikel rendern keine Docs-Navigation und keinen Scrollbereich aus Base UI: Ihre Spalte zum Layout bleibt, wo sie war, und ihr Speed Index schwankt mit den Bildern, die der jeweilige Lauf aufgezeichnet hat.
+
+Auf einem breiten Bildschirm überlässt die Änderung nur die erste Messung der Seitenleiste dem Observer. Die Desktop-Läufe von Lighthouse, gemacht, während andere Builds diesen Rechner bei einer Load Average von 12 bis 25 hielten, schwankten von Lauf zu Lauf um 10 bis 25 Punkte, auf `/`, `/features` und dem Blogartikel genauso wie auf den Docs-Seiten. Die Desktop-Werte sind deshalb die langen Tasks, die Chromium selbst während eines vollständigen Ladens bei 1440 × 900 Pixeln und siebenfacher CPU-Verlangsamung aufgezeichnet hat, acht Ladevorgänge pro Seite und Build, Mediane:
+
+| Seite                                | Durch lange Tasks blockierter Hauptthread | Längste Task |
+| ------------------------------------ | ----------------------------------------- | ------------ |
+| `/docs/getting-started/installation` | 256 → 220 ms                              | 191 → 183 ms |
+| `/docs/conventions/performance`      | 328 → 318 ms                              | 188 → 192 ms |
+| `/docs`                              | 231 → 223 ms                              | 190 → 186 ms |
+
+`e2e/specs/content-chrome.spec.ts` prüft auf einem Smartphone, dass es das Docs-Menü erst gibt, wenn sein Button es öffnet, und dass es nach dem Schließen verschwunden ist, und `docs-toolbar.component.test.tsx`, dass ein Smartphone das Menü erst beim Öffnen baut und dass die Docs-Seitenleiste erst gemessen wird, wenn der Browser ihre Größe meldet.
+
+## Verwandte Seiten
+
+- [Performance](/docs/conventions/performance)
+- [CSS, Schriften und Medien](/docs/conventions/performance/css-fonts-media)
+- [Seitengröße](/docs/conventions/performance/page-size)

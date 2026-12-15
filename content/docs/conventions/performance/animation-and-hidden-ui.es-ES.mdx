@@ -1,0 +1,81 @@
+---
+title: "Animación e interfaz oculta"
+description: "Aparición al desplazarse, animaciones del compositor, contenido sin saltos, e interfaz oculta y navegación de la documentación que no trabajan."
+metaTitle: "Rendimiento: animación e interfaz oculta"
+---
+
+## Aparición al desplazarse
+
+`Reveal` (`src/presentation/components/custom/landing-page/components/reveal.tsx`) hace aparecer gradualmente las secciones de la página de inicio a medida que entran en el viewport. Comparte un único `IntersectionObserver` entre todas las instancias, decide a partir del primer callback del observer si un elemento empieza por debajo del pliegue y escribe los atributos `data-reveal` directamente, sin estado de React y sin volver a renderizar. Una versión que guardaba la visibilidad en el estado de React duplicó el Total Blocking Time, porque cada sección se volvía a renderizar y la página calculaba el diseño dos veces. No lo vuelvas a pasar al estado ni lo sustituyas sin una comparación.
+
+Se midieron y descartaron otras dos optimizaciones: `content-visibility: auto` en las secciones de la página de inicio, que rompía los enlaces internos a secciones situadas más abajo, y la carga diferida del formulario de la newsletter, que puntuaba igual o peor que renderizarlo directamente.
+
+## Anima solo lo que ejecuta el compositor [#animate-only-what-the-compositor-runs]
+
+Una transición o una animación solo cambia `opacity` y dónde o con qué tamaño se dibuja un elemento: `translate`, `scale`, `rotate` o `transform`. El compositor del navegador las ejecuta en un hilo propio, así que siguen siendo fluidas mientras el hilo principal hidrata la página. Cualquier otra propiedad, como `height`, `top` o `width`, obliga al navegador a recalcular el diseño o a volver a pintar en el hilo principal en cada fotograma.
+
+- **Nombra la propiedad que fija la utilidad.** Las utilidades `translate-*`, `scale-*` y `rotate-*` de Tailwind 4 fijan las propiedades `translate`, `scale` y `rotate`, no `transform`. `transition-transform` incluye las cuatro, pero una transición escrita a mano nombra la propia propiedad: `transition-[opacity,translate]`, como hace la lista del menú del móvil en `mobile-menu.tsx`. Esa lista nombraba antes `transform`, así que su deslizamiento nunca se ejecutaba y solo cambiaba su opacidad, en el hilo principal.
+- **Dale a WebKit un valor final.** Un elemento que entra desde un valor `starting:`, como `starting:-translate-y-2`, fija también el valor en el que termina, como `translate-y-0`. Sin él, WebKit no inicia ninguna transición.
+- **Nada se mueve con movimiento reducido.** Todas las transiciones llevan `motion-reduce:transition-none`, y los componentes de Motion siguen `MotionConfig reducedMotion="user"` ([Accesibilidad](/docs/conventions/accessibility)).
+
+`navigation.spec.ts` abre el menú del móvil y lee con `getAnimations()` las transiciones que se iniciaron: solo `opacity` y `translate`, y ninguna con movimiento reducido. Una animación que se ejecuta mientras una página carga o se abre recibe la misma comprobación.
+
+`performance/transition-names-property` y `performance/starting-end-value`, en `src/platform/lint/performance-plugin.ts`, hacen fallar `bun run check` con una lista de clases de `src` cuyo `transition-[…]` nombra `transform` sin una utilidad `transform-[…]` que lo fije, y con un valor `starting:` de translate, scale o rotate sin el valor en el que termina. La primera regla encontró diecinueve listas de clases: la respuesta al pulsar el botón de shadcn, las llamadas a la acción y los enlaces de la sección de precios, `active:translate-y-px`, estaba detrás de transiciones que nombraban `transform`, así que una pulsación movía el botón un píxel en un solo fotograma en lugar de suavizarlo, y los signos más de las preguntas frecuentes y del temario del curso se plegaban con `scale-y-0` detrás de `transition-[opacity,transform]`. Ahora nombran `translate` y `scale`.
+
+## El contenido que llega después conserva su tamaño
+
+Una página prerenderizada se pinta antes de que se ejecute ningún script, así que una sección que se rellena después tiene que caber en el espacio que se le dio. El bloque de cursos de la página de inicio es una de ellas: lee los cursos publicados cuando el desplazamiento lo acerca, y su marcador de posición suponía antes dos cursos de seis lecciones cada uno, así que el bloque crecía o encogía al llegar los cursos y movía todo lo que había debajo cien píxeles o más. Ahora sus columnas tienen un conjunto fijo de líneas de una sola fila, el marcador de posición dibuja las mismas líneas y sus mensajes ocupan un marco del tamaño de una columna, así que cada estado tiene la misma altura en cualquier ancho (consulta [Cursos](/docs/features/courses)). El número de estrellas de la página de inicio hace lo mismo con un esqueleto tan alto como la cifra. Escribir los cursos en el HTML prerenderizado no es una opción: la compilación no tiene la base de datos de producción, y renderizar la página de inicio en el Worker en cada petición devolvería el tiempo hasta el primer byte que ahorra el prerenderizado.
+
+La documentación reserva igual la columna de su índice. El índice llega después del artículo en el HTML, así que un elemento vacío antes del artículo, `#nd-toc-column`, reserva su columna, y el artículo tiene su ancho y su posición definitivos en cada fotograma que dibuja el navegador, antes de que llegue el índice (consulta [Sitio de documentación](/docs/features/docs-site)).
+
+La columna de la barra lateral la fija el propio diseño de la documentación, `#nd-docs-layout` en `globals.css`, y no una regla que espera a que la barra lateral esté en el documento. Fumadocs anima esa columna, así que, cuando el navegador dibujaba el diseño antes de que llegara la barra lateral, la columna se abría desde cero mientras llegaba el artículo, y el artículo se desplazaba a la derecha y volvía a partir sus líneas ante el visitante. `navigation.spec.ts` sirve una página de la documentación cortada antes de su barra lateral y comprueba que la columna de la barra lateral ya tiene su ancho definitivo.
+
+## La interfaz oculta no trabaja [#hidden-ui-does-no-work]
+
+La interfaz que el visitante no puede ver con el ancho actual o en el estado actual, como un menú cerrado, un panel deslizante, un diálogo o, en un móvil, la barra lateral de las pantallas anchas, no cuesta nada mientras sigue oculta: no se calcula su diseño, no se mide, no se desplaza hasta la vista ni se anima.
+
+- **Renderízala cuando se abra.** Un componente que solo se muestra abierto no renderiza nada mientras está cerrado y se desmonta en cuanto se ha cerrado, como el menú de la documentación en un móvil. Cuando el HTML tiene que contenerlo para que funcione antes de la hidratación, como el menú del móvil, un popover cerrado es `display: none`, lo que lo deja fuera del cálculo de estilos y del diseño.
+- **Ocúltala con `display: none`, no solo de la vista.** Con `invisible`, `opacity-0` o una transformación que lo saca de la pantalla, el navegador sigue calculando el diseño del elemento y de todo lo que contiene. El menú cerrado de la documentación de Fumadocs era `invisible`, así que un móvil calculaba el diseño de unos 250 objetos que nunca mostraba y reproducía su animación de cierre al montarse el menú, con lo que recalculaba el diseño de la página en cada fotograma durante 250 ms.
+- **Ningún efecto trabaja sobre lo oculto.** Un efecto de layout que mide, un `scrollIntoView` y una animación de cierre solo se ejecutan mientras se muestra su elemento, y un componente que sabe por una media query si se muestra espera a la consulta antes de medir o desplazarse.
+
+Un componente de este tipo recibe una prueba de que no está en el documento mientras está cerrado, como la que hace `content-chrome.spec.ts` con el menú de la documentación. La sección siguiente recoge la medición en la que se basa esta regla y los parches que ponen a Fumadocs y Base UI en línea con ella.
+
+## La navegación oculta de la documentación no trabaja en un móvil [#hidden-docs-navigation-does-no-work-on-a-phone]
+
+En PageSpeed Insights, el 8 de diciembre de 2026, la página de instalación obtuvo 99 en móvil, con un Speed Index de 3,1 segundos y un Largest Contentful Paint de 1,4 segundos, y esta página 99 con 2,9 y 1,5 segundos; todas las demás páginas públicas obtuvieron 100. Lighthouse estima el Speed Index de un móvil a partir de los fotogramas que grabó mientras se cargaba la página y de los momentos en que su simulación termina las tareas que calculan el diseño de la página, cada una ponderada por su duración. Las páginas de la documentación mostraban su último fotograma tan pronto como las demás, así que la diferencia estaba en el diseño: en los informes móviles de `/docs`, de la página de instalación y de esta página, esas tareas terminaban, en esa media ponderada, entre 3,3 y 3,5 segundos después del inicio de la carga simulada.
+
+Venían de la navegación de la documentación, que un móvil no muestra hasta que alguien la abre. Fumadocs elige entre la barra lateral de las pantallas anchas y el menú de los móviles con `(width < 768px)`, que solo lee cuando la página ya se ha hidratado:
+
+- Un móvil hidrataba la barra lateral de pantallas anchas que el CSS oculta allí. La barra lateral desplazaba su enlace actual hasta dejarlo a la vista, y su área de desplazamiento de Base UI se medía en una microtarea al montarse, así que el navegador calculaba el diseño de la página dentro de las tareas que la hidrataban.
+- En cuanto la consulta coincidía, Fumadocs construía el menú cerrado con todos los enlaces del árbol de páginas, invisible pero dentro del diseño, y reproducía su animación de cierre, así que el navegador volvía a calcular el diseño de la página en cada fotograma durante 250 ms.
+
+`patches/@fumadocs%2Fbase-ui@16.20.4.patch` construye el menú solo mientras está abierto o se está cerrando y desplaza una barra lateral hasta su enlace actual solo cuando la consulta la muestra, y `patches/@base-ui%2Freact@1.9.0.patch` deja la primera medición de un área de desplazamiento a su `ResizeObserver`, que informa de un tamaño después del cálculo de diseño del propio navegador y solo cuando el área de desplazamiento lo tiene ([Dependencias](/docs/conventions/dependencies)). En un móvil, ya nada obliga al navegador a calcular el diseño de una página de la documentación mientras se hidrata; en una pantalla ancha, la barra lateral se desplaza hasta su enlace actual como antes.
+
+Lighthouse 13 con el preajuste móvil sobre builds de `bun run build:test` detrás de un proxy HTTP/2 con Brotli, cinco ejecuciones intercaladas por página y build, medianas. La columna del diseño es la media ponderada descrita arriba, calculada a partir del Speed Index de cada informe y del Speed Index de sus fotogramas grabados:
+
+| Página                                          | Puntuación en móvil | Speed Index en móvil | Diseño en móvil | Total Blocking Time en móvil |
+| ----------------------------------------------- | ------------------- | -------------------- | --------------- | ---------------------------- |
+| `/docs/getting-started/installation`            | 100 → 100           | 1789 → 1287 ms       | 2405 → 1275 ms  | 31 → 11 ms                   |
+| `/docs/conventions/performance`                 | 100 → 100           | 1918 → 1743 ms       | 2394 → 1937 ms  | 10 → 8 ms                    |
+| `/docs`                                         | 100 → 100           | 1878 → 1253 ms       | 2788 → 1269 ms  | 14 → 14 ms                   |
+| `/`                                             | 100 → 100           | 1580 → 1502 ms       | 1390 → 1402 ms  | 2 → 6 ms                     |
+| `/features`                                     | 100 → 100           | 1263 → 1264 ms       | 1462 → 1383 ms  | 1 → 2 ms                     |
+| `/blog/best-saas-boilerplates-and-starter-kits` | 100 → 100           | 1289 → 1497 ms       | 1232 → 1240 ms  | 20 → 48 ms                   |
+
+`/`, `/features` y la entrada del blog no renderizan la navegación de la documentación ni ningún área de desplazamiento de Base UI: su columna del diseño se queda donde estaba, y su Speed Index varía con los fotogramas que grabó cada ejecución.
+
+En una pantalla ancha, el cambio solo deja la primera medición de la barra lateral al observer. Las ejecuciones de Lighthouse para escritorio, hechas mientras otros builds mantenían esta máquina en una carga media de 12 a 25, variaron de 10 a 25 puntos de una ejecución a otra en `/`, `/features` y la entrada del blog tanto como en las páginas de la documentación, así que las cifras de escritorio son las tareas largas que el propio Chromium registró durante una carga completa a 1440 por 900 píxeles y con la CPU siete veces más lenta, ocho cargas por página y build, medianas:
+
+| Página                               | Hilo principal bloqueado por tareas largas | Tarea más larga |
+| ------------------------------------ | ------------------------------------------ | --------------- |
+| `/docs/getting-started/installation` | 256 → 220 ms                               | 191 → 183 ms    |
+| `/docs/conventions/performance`      | 328 → 318 ms                               | 188 → 192 ms    |
+| `/docs`                              | 231 → 223 ms                               | 190 → 186 ms    |
+
+`e2e/specs/content-chrome.spec.ts` comprueba en un móvil que el menú de la documentación solo existe cuando su botón lo abre y que desaparece cuando se ha cerrado, y `docs-toolbar.component.test.tsx`, que un móvil construye el menú solo al abrirlo y que la barra lateral de la documentación solo se mide cuando el navegador informa de su tamaño.
+
+## Páginas relacionadas
+
+- [Rendimiento](/docs/conventions/performance)
+- [CSS, fuentes y medios](/docs/conventions/performance/css-fonts-media)
+- [Tamaño de la página](/docs/conventions/performance/page-size)

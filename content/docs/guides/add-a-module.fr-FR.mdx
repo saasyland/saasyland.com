@@ -106,7 +106,7 @@ export const categoryZodSchemas = {
 }
 ```
 
-Les formulaires valident avec ces schémas dans le navigateur : le fichier prend donc ses tuples et ses limites dans `category.constants.ts` et n’importe rien de Drizzle ni de `category.schema.ts`. Un build dans lequel `drizzle-orm` atteint le navigateur échoue ; voir [Gardez l’ORM hors du navigateur](/docs/conventions/performance#keep-the-orm-out-of-the-browser).
+Les formulaires valident avec ces schémas dans le navigateur : le fichier prend donc ses tuples et ses limites dans `category.constants.ts` et n’importe rien de Drizzle ni de `category.schema.ts`. Un build dans lequel `drizzle-orm` atteint le navigateur échoue ; voir [Gardez l’ORM hors du navigateur](/docs/conventions/performance/entry-script#keep-the-orm-out-of-the-browser).
 
 Ajoutez `messages/<locale>/<table>.validations.json` pour chaque langue, avec toutes les clés utilisées par les schémas. Un formulaire qui valide avec ces schémas transmet l’espace de noms `<table>.validations` à `ValidationFieldError`, et le layout ou la route qui rend le formulaire liste cet espace de noms dans `NAMESPACES`.
 

@@ -1,0 +1,63 @@
+---
+title: "Dimensioni della pagina"
+description: "HTML con solo le classi che si applicano, liste lunghe con lo stile dal contenitore, icone disegnate una volta, un budget di HTML e la paginazione."
+metaTitle: "Prestazioni: dimensioni della pagina e budget di HTML"
+---
+
+## Un’icona ripetuta si disegna una volta [#a-repeated-icon-is-drawn-once]
+
+Un’icona SVG inline porta i suoi tracciati e attributi nell’HTML, quindi un’icona ripetuta lungo una lista li ripete tutti. La landing page disegnava la spunta o il segno di codice di `FeatureCheck` 74 volte e la clessidra accanto a ogni opzione del configuratore della CLI ancora in arrivo 29 volte. `IconSymbol` in `icon-symbol.tsx` disegna un’icona una volta, dentro un `<symbol>`, e `IconUse` la ripete con un `<use>` che punta all’id del simbolo: `FeatureLegend` disegna l’icona di ogni fonte, che ogni `FeatureCheck` della pagina ripete, e la nota del configuratore sulle opzioni in arrivo disegna la clessidra, che ognuna di quelle opzioni ripete. Il browser dipinge un `<use>` come l’icona a cui punta, quindi la pagina resta uguale. Usa la coppia per un’icona che una lista ripete e che un elemento della stessa pagina disegna sempre, come fa una legenda; `icon-symbol.component.test.tsx` controlla che i tracciati dell’icona compaiano una sola volta nel documento.
+
+Su una build di `bun run build:test`, l’HTML che il Worker invia:
+
+| HTML                  | Prima   | Dopo    |
+| --------------------- | ------- | ------- |
+| `/`, byte             | 598.502 | 570.747 |
+| `/`, elementi         | 2922    | 2763    |
+| `/features`, byte     | 264.977 | 246.513 |
+| `/features`, elementi | 1465    | 1383    |
+
+## L’HTML porta solo le classi che possono applicarsi [#the-html-carries-only-the-classes-that-can-apply]
+
+Ogni classe di un elemento renderizzato è testo che il browser scarica, analizza e confronta con il foglio di stile, in ogni pagina che renderizza l’elemento. Il `ToggleGroupItem` di shadcn dava a ogni elemento le classi che uniscono gli elementi di un gruppo senza spaziatura, insieme alla variante `data-[state=on]` di Radix, che React Aria non imposta mai: 883 byte per elemento che solo un `ToggleGroup` con `spacing={0}` può applicare. Il configuratore della CLI renderizza 59 elementi in gruppi con spaziatura, quindi la landing page portava 52 KB di classi che non si applicavano mai. `ToggleGroupItem` ora aggiunge le classi del gruppo unito solo quando lo `spacing` del suo gruppo è 0, `toggle.tsx` non porta più la variante di Radix e `toggle-group.component.test.tsx` controlla un gruppo di ciascun tipo. Dai a un componente condiviso le classi di una sua variante solo dove quella variante si usa.
+
+Su una build di `bun run build:test`, i punteggi di Lighthouse sono rimasti dov’erano e l’HTML che il Worker invia si è ridotto:
+
+| HTML, byte                     | Prima   | Dopo    |
+| ------------------------------ | ------- | ------- |
+| `/`                            | 598.502 | 546.405 |
+| `/`, compresso con Brotli      | 47.323  | 47.106  |
+| `/de-DE`                       | 612.183 | 560.086 |
+| `/de-DE`, compresso con Brotli | 51.270  | 50.980  |
+
+## Una lista lunga dà stile alle sue voci dal contenitore [#a-long-list-styles-its-items-from-the-container]
+
+Una lista di classi su ogni voce di una lista lunga si ripete nell’HTML di ogni pagina che mostra la lista. Ogni link a una pull request o a una release nel changelog portava la stessa lista di classi di 252 caratteri: con i 1.878 link di questo tipo che ci sono oggi in inglese, circa 490 KB di HTML distribuiti sulle pagine del changelog, e circa un terzo degli 1,4 MB che pesava il changelog come pagina unica. Ogni link ora è un semplice `<a href aria-label>`, e `ChangelogDays` in `changelog-links.tsx` dà stile a tutti una sola volta, dall’elemento che contiene la lista, con varianti arbitrarie di Tailwind come `[&_li>a[aria-label]]:text-muted-foreground`. I componenti shadcn danno stile ai loro figli allo stesso modo, come fa `[&_svg]:shrink-0`. Gli screenshot a 4 volte la densità di pixel di due voci, in chiaro e in scuro, a riposo e al passaggio del puntatore, in inglese e in tedesco, erano identici al pixel prima e dopo.
+
+Dai stile dal contenitore a un elemento che una lista ripete ogni volta che la lista può arrivare a decine di voci, e dai al selettore qualcosa che hanno solo quegli elementi, come un attributo, così che non colpisca nient’altro nel contenitore.
+
+## Ogni pagina resta entro un budget di HTML [#every-page-stays-within-an-html-budget]
+
+Il browser scarica e analizza ogni byte di HTML e crea un elemento da ogni tag prima che la pagina sia completa, e i motori di ricerca ne leggono solo fino a un certo punto: Bing Webmaster Tools segnala "HTML size is too long" oltre un limite indicativo di 1 MB. Nessuna pagina ci si avvicina. Una lista che continua a crescere mantiene ciascuna delle sue pagine entro circa 450 KB nella sua lingua più lunga: <RepositoryFact name="changelogDaysPerPage" /> giorni per pagina erano il massimo che manteneva lì ogni pagina del changelog, in inglese e in ucraino, mentre il changelog come pagina unica pesava 1.390 KB in inglese e 1.682 KB in ucraino. Il 12 dicembre 2026 la pagina più pesante del sito era l’articolo in ucraino che confronta Vercel e Cloudflare, con 662 KB, e la landing page pesava 540 KB in inglese e 610 KB in ucraino.
+
+Misura una pagina in ucraino, i cui testi sono i più lunghi, oltre che in inglese, e senza compressione: `curl -s -H "Accept-Encoding: identity" -o /dev/null -w "%{size_download}" <url>`. Una pull request che aggiunge markup a ogni pagina dice quanto, come ha fatto quella del menu del telefono per i suoi 10,3 KB.
+
+`scripts/verify-build.ts` fa fallire la build quando una pagina prerenderizzata contiene più di <RepositoryFact name="pageHtmlMaxKilobytes" /> KB di HTML (`PAGE_HTML_MAX_KILOBYTES` in `src/modules/_core/constants/performance.ts`), nomina ciascuna di queste pagine con la sua dimensione e stampa la pagina più pesante con la sua dimensione quando la build passa. Il budget lascia alla pagina più pesante circa un quinto di margine e resta ben al di sotto del limite di Bing. Una pagina che lo raggiunge dà stile a un elemento ripetuto dal suo contenitore o suddivide in pagine la lista che cresce, come descrivono [Una lista lunga dà stile alle sue voci dal contenitore](#a-long-list-styles-its-items-from-the-container) e [Una lista che continua a crescere viene paginata](#a-list-that-keeps-growing-is-paginated), invece di alzare il budget. Le pagine che il Worker renderizza a ogni richiesta, come quelle dei corsi e l’accesso, non sono nell’output della build: misurale con il comando qui sopra.
+
+## Una lista che continua a crescere viene paginata [#a-list-that-keeps-growing-is-paginated]
+
+Una lista senza limite superiore, come il changelog o l’archivio del blog, viene divisa in pagine con un numero fisso di voci, così nessuna pagina cresce con la cronologia. Ogni pagina dopo la prima è una pagina a tutti gli effetti:
+
+- viene prerenderizzata a partire dai link del paginatore nelle pagine precedenti;
+- indica come canonico il proprio indirizzo, mai quello della prima pagina, e porta le alternative `hreflang` di ogni lingua;
+- è nella sitemap delle pagine, con il suo `lastmod`;
+- ha un titolo e una descrizione propri, come "Changelog, pagina 2", entro la lunghezza che mostra un risultato di ricerca;
+- un numero di pagina fuori intervallo, o qualcosa che non è un numero, restituisce un 404;
+- un indirizzo che la lista aveva in passato risponde `301` con la pagina che ora contiene la sua voce, come `/docs/project/changelog/<date>` porta a `/docs/project/changelog/page/<n>#<date>`, o a `/docs/project/changelog#<date>` per un giorno della prima pagina.
+
+Le pagine del changelog sono `_site.docs.project.changelog.page.$page.tsx`, con <RepositoryFact name="changelogDaysPerPage" /> giorni per pagina, il redirect dal vecchio indirizzo di un giorno è `_site.docs.project.changelog.$day.tsx`, e le pagine dell’archivio vengono da `src/lib/blog-archive.ts`. `content.spec.ts` controlla ogni pagina del changelog con i suoi giorni, i link e il paginatore, il redirect con la sua ancora e i 404, `e2e/data/content.pages.ts` aggiunge la seconda pagina a quelle che controllano le altre spec, e `seo.spec.ts` controlla la sitemap e l’indirizzo canonico e le alternative di ogni pagina che contiene ([Motori di ricerca e anteprime social](/docs/features/seo)).
+
+## Pagine correlate
+
+- [Prestazioni](/docs/conventions/performance)
+- [Animazioni e interfaccia nascosta](/docs/conventions/performance/animation-and-hidden-ui)

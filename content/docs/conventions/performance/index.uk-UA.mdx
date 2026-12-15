@@ -1,0 +1,91 @@
+---
+title: "Продуктивність"
+description: "Виміряні правила, що зберігають сторінки швидкими: невеликий граф завантаження Worker, легке дерево маршрутів, потокові секції на сторінках, що рендеряться на кожен запит, жодного вмісту документації чи блогу у Worker, жодного ORM у браузері, повідомлення, що завантажуються на вимогу, прибрані підказки попереднього завантаження, розміщення провайдерів, ранні скелетони, одна збірка Tailwind, розміри медіа та шаблон появи під час прокручування."
+metaTitle: "Правила продуктивності для швидких сторінок"
+metaDescription: "Перевірені вимірами правила швидкості: малий граф завантаження Worker, потокові секції, жодного вмісту у Worker, повідомлення на вимогу й ранні скелетони."
+---
+
+Кожне правило на цій сторінці з’явилося з вимірювання, і кілька з них замінили інтуїтивні виправлення, які робили лише гірше. Змінюйте код, що стоїть за будь-яким із них, лише маючи нове вимірювання, яке його перевершує.
+
+## Вимірюйте, перш ніж стверджувати
+
+- Порівнюйте попередню й нову збірки на тій самій сторінці, щонайменше по п’ять запусків Lighthouse для кожної, чергуючи їх, і порівнюйте медіани. Один запуск нічого не доводить: приблизно кожен п’ятий запуск — викид через шум машини.
+- Не оцінюйте зміну за одним запуском PageSpeed Insights. Те саме розгортання отримує дуже різні оцінки залежно від швидкості машини, яка виконує тест, і Lighthouse повідомляє цю швидкість як `benchmarkIndex`.
+- Вимірюйте продакшн-збірку (`bun run build:test`, потім `bun run start:test`), віддану через HTTP/2 зі стисненням. Через звичайний локальний HTTP/1.1 без стиснення мережева симуляція Lighthouse моделює з’єднання й розміри передавання, яких у продакшні ніколи не буває.
+- Діагностика Lighthouse — це не оцінка. Підказка на кшталт «forced reflow» чи «properly size images» може бути хибною для сторінки, як показують розділи нижче; перш ніж діяти, перевірте метрики, що входять в оцінку.
+- Запускайте Lighthouse із мобільним пресетом, а також із пресетом для комп’ютера за всемеро сповільненого процесора (`--preset=desktop --throttling.cpuSlowdownMultiplier=7`), який оцінює цей сайт так само, як запуск PageSpeed Insights для комп’ютера. Запускайте обидві збірки по черзі, сторінка за сторінкою, щоб сплеск навантаження на машину припадав на обидві.
+- `server-response-time` у PageSpeed не є часом HTML. На запит сторінки, для якої в Cloudflare є Early Hints, він відповідає `103 Early Hints` ще до запуску Worker, і аудит вимірює саме цю відповідь: у звітах від 9 грудня 2026 року він показував від 6 до 52 мс, тоді як сам документ завершувався через 0,76–2,0 секунди від початку завантаження. Читайте власний запит документа в мережевому аудиті звіту, `network-requests`.
+- На будь-якому шляху новий ізолят Worker чекає від 0,8 до 1,3 секунди, перш ніж запуститься обробник, і це очікування не входить у реальний час, який показують логи Worker. Під час запиту документації до нового ізолята обробник витратив від 238 до 512 мс реального часу й від 2 до 17 мс процесорного; решту забрав `ASSETS.fetch`, що читав пререндерену сторінку з edge-вузла, який ще не мав її в кеші. Вимірюйте холодний запит із браузера, зіставляючи його з логом Worker за `cf-ray`, і не чекайте, що економія процесорного часу в обробнику скоротить очікування.
+
+## Правила за сторінками [#rules-by-page]
+
+### [Worker і сервер](/docs/conventions/performance/worker)
+
+- [Тримайте граф завантаження Worker невеликим](/docs/conventions/performance/worker#тримайте-граф-завантаження-worker-невеликим)
+- [Тримайте дерево маршрутів легким](/docs/conventions/performance/worker#keep-the-route-tree-light)
+- [Worker не містить вмісту документації чи блогу](/docs/conventions/performance/worker#the-worker-holds-no-docs-or-blog-content)
+- [Worker завантажує повідомлення локалі як один модуль](/docs/conventions/performance/worker#the-worker-loads-a-locales-messages-as-one-module)
+- [Сторінки, що рендеряться на кожен запит, передають повільні секції потоково](/docs/conventions/performance/worker#request-rendered-pages-stream-their-slow-sections)
+- [Урок приходить разом зі своїм потоком](/docs/conventions/performance/worker#a-lesson-arrives-with-its-stream)
+- [Заголовок знає про сесію раніше за свої скрипти](/docs/conventions/performance/worker#the-header-knows-the-session-before-its-scripts)
+- [Worker вписує ціни в сторінку](/docs/conventions/performance/worker#the-worker-writes-the-prices-into-the-page)
+
+### [Навігація та попереднє завантаження](/docs/conventions/performance/navigation)
+
+- [Повільна навігація одразу показує свій скелетон](/docs/conventions/performance/navigation#a-slow-navigation-shows-its-skeleton-at-once)
+- [Повільна навігація одразу показує поступ](/docs/conventions/performance/navigation#a-slow-navigation-shows-its-progress-at-once)
+- [Сторінки заголовка завантажуються ще до кліку](/docs/conventions/performance/navigation#the-headers-pages-load-before-a-click)
+- [Сторінки робочого простору завантажуються за один прохід](/docs/conventions/performance/navigation#workspace-pages-load-in-one-round)
+- [Guard-функції використовують сесію з кешу](/docs/conventions/performance/navigation#guards-reuse-the-cached-session)
+- [Посилання React Aria попередньо завантажують сторінку, як посилання роутера](/docs/conventions/performance/navigation#react-aria-links-preload-like-router-links)
+
+### [Вхідний скрипт і розділення коду](/docs/conventions/performance/entry-script)
+
+- [Loader лишається в чанку свого маршруту](/docs/conventions/performance/entry-script#loaders-stay-in-their-routes-chunk)
+- [Тримайте ORM поза браузером](/docs/conventions/performance/entry-script#keep-the-orm-out-of-the-browser)
+- [Завантажуйте повідомлення, коли вони потрібні сторінці](/docs/conventions/performance/entry-script#load-messages-when-a-page-needs-them)
+- [Таблиці репозиторію завантажуються з документацією](/docs/conventions/performance/entry-script#repository-tables-load-with-the-docs)
+- [Жодного об’єкта Intl, поки завантажується вхідний скрипт](/docs/conventions/performance/entry-script#no-intl-object-while-the-entry-script-loads)
+- [Скелетони лишаються у вхідному скрипті](/docs/conventions/performance/entry-script#skeletons-stay-in-the-entry-script)
+
+### [Рендеринг і гідратація](/docs/conventions/performance/hydration)
+
+- [Перший кадр показує всю шапку](/docs/conventions/performance/hydration#the-first-frame-shows-the-whole-header)
+- [Елементи керування працюють до гідратації сторінки](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates)
+- [Меню на телефоні відкривається без скрипту](/docs/conventions/performance/hydration#the-phone-menu-opens-without-a-script)
+- [Зміст угорі сторінки відкривається без скрипту](/docs/conventions/performance/hydration#the-inline-table-of-contents-opens-without-a-script)
+- [Провайдери ніколи не обгортають outlet маршруту](/docs/conventions/performance/hydration#провайдери-ніколи-не-обгортають-outlet-маршруту)
+- [Віджет, гідратація якого дорога, отримує власну межу](/docs/conventions/performance/hydration#a-widget-that-is-heavy-to-hydrate-gets-its-own-boundary)
+- [Вміст, що завантажується під час гідратації, має власну межу](/docs/conventions/performance/hydration#content-that-loads-during-hydration-gets-its-own-boundary)
+- [Розділ з елементами керування завантажується разом зі своєю сторінкою](/docs/conventions/performance/hydration#a-section-with-controls-loads-with-its-page)
+- [Посилання заголовків працюють до гідратації](/docs/conventions/performance/hydration#heading-links-work-before-the-page-hydrates)
+
+### [CSS, шрифти й медіа](/docs/conventions/performance/css-fonts-media)
+
+- [Сторінки спершу завантажують CSS і шрифти](/docs/conventions/performance/css-fonts-media#pages-load-css-and-fonts-first)
+- [Early Hints називають лише файли, що переживають розгортання](/docs/conventions/performance/css-fonts-media#early-hints-називають-лише-файли-що-переживають-розгортання)
+- [Стилі бібліотек приходять разом зі сторінкою](/docs/conventions/performance/css-fonts-media#library-styles-arrive-with-the-page)
+- [Одна збірка Tailwind](/docs/conventions/performance/css-fonts-media#одна-збірка-tailwind)
+- [Медіа](/docs/conventions/performance/css-fonts-media#media)
+
+### [Анімація та прихований інтерфейс](/docs/conventions/performance/animation-and-hidden-ui)
+
+- [Поява під час прокручування](/docs/conventions/performance/animation-and-hidden-ui#поява-під-час-прокручування)
+- [Анімуйте лише те, що виконує компоновник](/docs/conventions/performance/animation-and-hidden-ui#animate-only-what-the-compositor-runs)
+- [Вміст, що надходить пізніше, зберігає свій розмір](/docs/conventions/performance/animation-and-hidden-ui#вміст-що-надходить-пізніше-зберігає-свій-розмір)
+- [Прихований інтерфейс не працює](/docs/conventions/performance/animation-and-hidden-ui#hidden-ui-does-no-work)
+- [Прихована навігація документації не працює на телефоні](/docs/conventions/performance/animation-and-hidden-ui#hidden-docs-navigation-does-no-work-on-a-phone)
+
+### [Розмір сторінки](/docs/conventions/performance/page-size)
+
+- [Повторювану іконку малюють один раз](/docs/conventions/performance/page-size#a-repeated-icon-is-drawn-once)
+- [HTML несе лише класи, які можуть спрацювати](/docs/conventions/performance/page-size#the-html-carries-only-the-classes-that-can-apply)
+- [Довгий список стилізує свої пункти з контейнера](/docs/conventions/performance/page-size#a-long-list-styles-its-items-from-the-container)
+- [Кожна сторінка вкладається в бюджет HTML](/docs/conventions/performance/page-size#every-page-stays-within-an-html-budget)
+- [Список, що постійно зростає, розбито на сторінки](/docs/conventions/performance/page-size#a-list-that-keeps-growing-is-paginated)
+
+## Пов’язані сторінки
+
+- [Cloudflare Workers](/docs/integrations/cloudflare-workers)
+- [Кешування та SSR](/docs/architecture/caching-and-ssr)
+- [Компоненти та стилізація](/docs/conventions/components)

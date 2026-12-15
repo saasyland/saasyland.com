@@ -142,7 +142,7 @@ CI が本番へデプロイするたびに、そのデプロイで追加、変�
 
 ## クローラーが読み込むもの
 
-Googlebot はクロールしたページをレンダリングし、ページが読み込むスクリプトの一つひとつがクロールリクエストになります。2026 年 11 月末の Search Console のクロールの統計情報では、saasyland.com への Googlebot のリクエストの 92% が JavaScript ファイルでした。ヘッダーが自分のページをプリロードするのは操作の後だけで、クローラーは操作しないので、ページをレンダリングするクローラーはそのページ自身のスクリプトだけを取得し、サーバー関数も呼びません。それで各ページのスクリプトがいくつ減るかは[パフォーマンス](/docs/conventions/performance#the-headers-pages-load-before-a-click)で数えています。
+Googlebot はクロールしたページをレンダリングし、ページが読み込むスクリプトの一つひとつがクロールリクエストになります。2026 年 11 月末の Search Console のクロールの統計情報では、saasyland.com への Googlebot のリクエストの 92% が JavaScript ファイルでした。ヘッダーが自分のページをプリロードするのは操作の後だけで、クローラーは操作しないので、ページをレンダリングするクローラーはそのページ自身のスクリプトだけを取得し、サーバー関数も呼びません。それで各ページのスクリプトがいくつ減るかは[パフォーマンス](/docs/conventions/performance/navigation#the-headers-pages-load-before-a-click)で数えています。
 
 ## 正規アドレス [#canonical-addresses]
 

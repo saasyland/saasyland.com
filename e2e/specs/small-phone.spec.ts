@@ -27,7 +27,7 @@ const PAGES = [
   `${ROUTES.BLOG.INDEX}/vercel-vs-cloudflare`,
   `${ROUTES.AUTHORS}/piotr-borowiecki`,
   ROUTES.DOCS.INDEX,
-  `${ROUTES.DOCS.INDEX}/conventions/performance`,
+  `${ROUTES.DOCS.INDEX}/conventions/performance/navigation`,
   `${ROUTES.DOCS.INDEX}/tooling/scripts`,
   `${ROUTES.DOCS.INDEX}/features/authentication`,
   ROUTES.DOCS.PROJECT.CHANGELOG.INDEX,

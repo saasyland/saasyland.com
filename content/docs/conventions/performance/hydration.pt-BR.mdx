@@ -1,0 +1,188 @@
+---
+title: "Renderização e hidratação"
+description: "Controles que funcionam antes da hidratação, um menu do celular e um sumário sem script, providers fora dos outlets de rota e boundaries próprios."
+metaTitle: "Desempenho: renderização e hidratação"
+---
+
+## O primeiro quadro mostra o cabeçalho inteiro [#the-first-frame-shows-the-whole-header]
+
+Os links do cabeçalho, o menu de idioma, **Entrar** e **Começar a criar** ficam num grupo alinhado à direita. O Chromium desenha o primeiro quadro assim que as folhas de estilo carregam, onde quer que o parser de HTML esteja, e numa CPU lenta isso às vezes caía no meio do cabeçalho: o quadro mostrava os links sem **Entrar** e **Começar a criar**, mais à direita, e eles se deslocavam para a esquerda quando o resto do cabeçalho chegava. Na CI isso fazia falhar de vez em quando o teste de deslocamentos da documentação em `navigation.spec.ts`.
+
+`_site.tsx` coloca `<link rel="expect" href="#site-header" blocking="render">` no head de cada página do site, então o Chromium não desenha nada até o parser fechar o cabeçalho, cujo id é `SITE_HEADER_ID`. Os outros navegadores ignoram o link. Só as páginas do site o têm: numa página sem esse elemento o navegador esperaria o HTML inteiro, e a área de trabalho transmite suas páginas em streaming.
+
+Lighthouse 13 em builds de `bun run build:test` atrás de um proxy HTTP/2 com Brotli, cinco execuções intercaladas por página, preset e build, medianas em milissegundos, antes → depois. O preset móvel simula a limitação; as três últimas linhas a aplicam no navegador (`--throttling-method=devtools`), então o tempo até o primeiro quadro é medido, não modelado:
+
+| Página e preset                                                      | First Contentful Paint | Largest Contentful Paint | Total Blocking Time | Cumulative Layout Shift |
+| -------------------------------------------------------------------- | ---------------------- | ------------------------ | ------------------- | ----------------------- |
+| `/`, móvel                                                           | 1.386 → 1.388          | 1.386 → 1.388            | 3 → 2               | 0 → 0                   |
+| `/docs/conventions/components`, móvel                                | 1.375 → 1.378          | 1.375 → 1.378            | 6 → 6               | 0 → 0                   |
+| `/blog`, móvel                                                       | 1.228 → 1.228          | 1.378 → 1.378            | 6 → 3               | 0 → 0                   |
+| `/`, desktop com a CPU 7 vezes mais lenta                            | 512 → 510              | 512 → 510                | 114 → 106           | 0 → 0                   |
+| `/docs/conventions/components`, desktop com a CPU 7 vezes mais lenta | 426 → 428              | 426 → 428                | 113 → 109           | 0 → 0                   |
+| `/blog`, desktop com a CPU 7 vezes mais lenta                        | 349 → 349              | 369 → 367                | 84 → 82             | 0 → 0                   |
+| `/`, móvel, limitação aplicada                                       | 2.463 → 2.473          | 2.534 → 2.473            | 31 → 30             | 0 → 0                   |
+| `/docs/conventions/components`, móvel, limitação aplicada            | 2.326 → 2.285          | 2.340 → 2.350            | 2 → 6               | 0 → 0                   |
+| `/blog`, móvel, limitação aplicada                                   | 2.409 → 2.372          | 2.409 → 2.429            | 0 → 0               | 0 → 0                   |
+
+Nesta máquina o Lighthouse nunca desenhou o cabeçalho analisado pela metade, então o deslocamento é 0 nos dois builds. Na imagem do Playwright do repositório, em quatro CPUs x86 emuladas, o Chromium o desenhou assim em 19 de 20 carregamentos de uma página da documentação antes da mudança e em nenhum depois.
+
+`navigation.spec.ts` verifica que a página inicial, o blog e a documentação têm o link e que o banner deles tem esse id, que a página de login não tem esse link e que nada no cabeçalho nem no artigo se move enquanto uma página da documentação carrega.
+
+## Os controles funcionam antes de a página hidratar [#controls-work-before-the-page-hydrates]
+
+Uma página pré-renderizada mostra os controles muito antes de os scripts dela rodarem. No saasyland.com, com o 4G lento do Lighthouse e a CPU quatro vezes mais lenta, a landing page mostrava o botão do menu 1,3 s depois do início da navegação e o hidratava 6,3 s depois. Um controle cujo comportamento fica no React não faz nada nesse intervalo, e o toque se perde: antes da mudança descrita na próxima seção, 8 de 8 toques nesse intervalo não abriam nada.
+
+Por isso, um controle que o visitante pode acionar enquanto a página carrega, como um botão de menu ou um bloco expansível, funciona sem JavaScript, com o que o navegador faz por conta própria:
+
+- um popover, ou seja, um `<button>` nativo com `popovertarget` e um elemento com `popover`, para um menu ou um painel que abre sobre a página;
+- `<details>` e `<summary>` para uma seção que abre no lugar, como o sumário no topo de uma página da documentação;
+- um link para tudo o que leva a outra página, como faz a próxima página do arquivo do blog.
+
+Depois que a página se hidrata, o React adiciona só o que precisa de script, como manter o Tab dentro de um menu aberto, nunca o comportamento em si. Um controle assim é uma exceção à regra de montar controles com componentes do shadcn ou do React Aria: é um `<button popovertarget>` nativo que tira a aparência de `buttonVariants` do `button.tsx` do shadcn ([Componentes e estilização](/docs/conventions/components)).
+
+Abrir o controle nunca deixa a página `inert`. Definir `inert` na página recalcula os estilos de todos os elementos dela: em `/` com a CPU quatro vezes mais lenta, definir levou 73 ms e retirar, 58 ms. Para manter as tecnologias assistivas dentro de uma sobreposição, defina `aria-hidden` em tudo o que fica fora dela, o que levou de 3 a 5 ms; o Chromium não tira o resto da página da árvore de acessibilidade só por causa de `aria-modal="true"` ([Acessibilidade](/docs/conventions/accessibility)).
+
+`performance/no-inert`, em `src/platform/lint/performance-plugin.ts`, faz `bun run check` falhar com um atributo `inert` em JSX, uma atribuição a `inert` e `setAttribute` ou `toggleAttribute` com `inert` em qualquer parte de `src`. O overlay do checkout, `src/lib/checkout-overlay.ts`, segue o menu do celular: enquanto o frame do checkout do Polar está aberto, ele define `aria-hidden` no resto da página e devolve o foco ao frame sempre que ele cai na página de trás. O checkout do Polar é um frame de outra origem, então a página não consegue fazer o Tab dar a volta dentro dele como o `FocusScope` faz; o Tab depois do último controle sai da página para o navegador em vez de chegar à página de trás ([Licenças](/docs/features/licences)).
+
+Um campo de texto funciona antes da hidratação sem nenhum script: o visitante pode digitar nele, e o navegador pode preenchê-lo. O React 19 mantém esse texto ao hidratar o campo, mas não informa nenhuma mudança, então o formulário manteria seu valor padrão vazio, e a renderização seguinte esvaziaria o campo; a correção do React, [facebook/react#33129](https://github.com/facebook/react/pull/33129), só está nas builds experimentais dele. Por isso o `Input` e o `Textarea` do shadcn passam o próprio elemento para `keepValueTypedBeforeHydration` de `src/lib/typed-before-hydration.ts` ao hidratar. Se o campo tem um texto diferente do que o servidor renderizou, a função informa esse texto ao React como uma mudança e, se o visitante já saiu do campo, também como um `blur`, para que um formulário do TanStack receba o valor e o valide como se o visitante tivesse acabado de sair do campo. O campo que está com o foco é validado quando o visitante sai dele, como sempre.
+
+O botão de envio de um formulário é a exceção: os formulários da conta e das configurações enviam seus valores por um script e, sem ele, o servidor não os processa. Por isso o `Button` do shadcn mantém desativado um botão com `type="submit"` até o formulário ser hidratado. Enquanto o botão padrão de um formulário está desativado, o [envio implícito](https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#implicit-submission) não faz nada, então Enter em um campo não recarrega a página nem perde o que foi digitado. O botão em espera mantém seu nome acessível e a aparência normal, com um cursor de progresso como único sinal; `buttonVariants` esmaece só um botão que está desativado de fato. Depois que o formulário é hidratado, o botão é ativado e envia o que o formulário recebeu.
+
+Antes desta mudança, todo campo ficava somente leitura até a página hidratar, então tudo o que o visitante digitava nesse intervalo se perdia: com o script da página de cadastro retido, o formulário perdeu o que foi digitado em 20 de 20 tentativas no Chromium e em 20 de 20 no WebKit. `form-validation.spec.ts` retém esse script, digita nos campos de nome, e-mail e senha, pressiona Enter, verifica que o botão de envio espera com a aparência normal e que a página não muda e verifica, depois que a página hidrata, que o e-mail deixado cedo mostra sua sugestão, que a senha ainda sendo digitada não mostra erro e que o formulário envia o que foi digitado. O Playwright não consegue fazer um navegador preencher um campo, então nenhuma spec cobre o texto que o navegador preencheu.
+
+Uma spec prova que um controle funciona antes da hidratação com a fixture `pageWithoutJavaScript` de `e2e/fixtures/test.ts`: `navigation.spec.ts` abre o menu do celular com o JavaScript desligado, `content.spec.ts`, o sumário no topo de uma página da documentação, e `blog-index.spec.ts` percorre as páginas do arquivo do blog. Um novo controle desse tipo ganha o mesmo tipo de teste.
+
+## O menu do celular abre sem script [#the-phone-menu-opens-without-a-script]
+
+Abaixo do breakpoint `lg`, os links do cabeçalho ficam no menu do celular. Ele era um `DialogTrigger` do React Aria com `ModalOverlay`, `Modal` e `Dialog`, e no celular um toque no botão primeiro não fazia nada e depois esperava uma tarefa longa antes de o menu aparecer. Medido no saasyland.com com o Chromium a 360 por 760 pixels CSS com entrada por toque, o 4G lento do Lighthouse (150 ms, 1,6 Mbit/s) e a CPU quatro vezes mais lenta:
+
+- A página inicial mostrava o botão do menu 1,3 s depois do início da navegação e o hidratava 6,3 s depois. O comportamento do botão ficava no React, então um toque nesse intervalo não abria nada, e o visitante tinha de tocar de novo depois que a página se hidratava.
+- Depois da hidratação, um toque rodava uma tarefa de 160–205 ms antes do primeiro quadro do menu. O React renderizava o menu, e o modal do React Aria deixava a página por trás `inert`, o que recalcula os estilos de todos os elementos da página, cerca de 2.750 em `/`: deixar a raiz da página `inert` levava sozinho 73 ms, e tirar isso de novo, 58 ms. Inserir o portal do menu em `<body>` fazia o Chrome recalcular os estilos de todos os elementos que um seletor `group-has-*` podia atingir, 886 em `/`, e o React Aria lia o layout duas vezes enquanto o menu renderizava.
+- O deslizar da lista nunca rodava: a transição dela nomeava `transform`, mas no Tailwind 4 `translate-y-*` define `translate`, então só a opacidade mudava.
+
+O menu agora é um popover no HTML da página:
+
+- `MobileMenuButton` é um `<button>` nativo com `popovertarget`, e `MobileMenu`, depois do cabeçalho, é um `<dialog popover="auto">` com `aria-modal="true"`. O navegador o abre na própria tarefa do toque, antes de qualquer script rodar e sem React, e o desenha na camada superior. O botão de fechar aponta o menu com `popovertargetaction="hide"` e tem `autofocus`, então o navegador move o foco para ele quando o menu abre; Escape e um toque fora do menu também o fecham.
+- Abrir o menu recalcula os estilos só do menu e da raiz da página. Nada fica `inert`: o menu cobre a janela abaixo da barra de sugestão de idioma e uma regra em `globals.css` impede a página de rolar enquanto houver um popover aberto com `aria-modal="true"`.
+- Depois que a página se hidrata, o evento `toggle` do popover diz ao React o que precisa de script: `aria-hidden` em tudo o que fica fora do menu tira a página da árvore de acessibilidade, o que leva de 3 a 5 ms com a CPU quatro vezes mais lenta onde `inert` levava de 55 a 97 ms, o `FocusScope` do React Aria mantém o Tab dentro, o foco volta ao botão do menu quando ele fecha e `UNSAFE_PortalProvider` abre a lista do seletor de idioma dentro do menu, porque uma lista em `<body>` ficaria abaixo da camada superior.
+- A lista desliza com `opacity` e `translate`, que o compositor executa, e não se move para quem prefere movimento reduzido. Ela também leva `translate-y-0`: o WebKit não inicia nenhuma transição a partir do `translate` que `starting:-translate-y-2` define se o elemento não define um próprio onde terminar.
+- A Popover API precisa do Chrome 114, do Safari 17 ou do Firefox 125. Num navegador mais antigo, o botão do menu não abre nada.
+
+As mesmas condições em builds de `bun run build:test` atrás do proxy HTTP/2 com Brotli, toques de 80 ms em `/`, intercalados entre os builds, medianas de 8–12 toques por célula. Outros trabalhos mantinham a máquina ocupada (carga média de 15 a 44), então todo tempo é maior do que numa máquina ociosa. O WebKit rodou sem desacelerar a CPU:
+
+| Medida                                                            | Antes               | Depois                                |
+| ----------------------------------------------------------------- | ------------------- | ------------------------------------- |
+| Um toque 1 s depois de o botão aparecer, antes da hidratação      | perdido, 8 de 8     | menu 135 ms depois de soltar o dedo   |
+| De um toque depois da hidratação ao primeiro quadro do menu       | 1.020 ms            | 372 ms                                |
+| Trabalho da thread principal entre esse toque e o primeiro quadro | 884 ms              | 164 ms                                |
+| Interaction to Next Paint do toque                                | 1.044 ms            | 324 ms                                |
+| Entrada da lista                                                  | na thread principal | `opacity` e `translate` no compositor |
+| WebKit, de um toque ao primeiro quadro do menu                    | 74 ms               | 22 ms                                 |
+
+Toda página agora traz a marcação do menu, 10,3 KB a mais de HTML em `/` (0,7 KB com Brotli) e 76 elementos a mais, e a hidrata com o cabeçalho. Lighthouse 13 nos mesmos builds, o preset de desktop com a CPU sete vezes mais lenta, cinco execuções intercaladas por página, preset e build, medianas:
+
+| Página                               | Nota no celular | Total Blocking Time no celular | Nota no desktop | Total Blocking Time no desktop |
+| ------------------------------------ | --------------- | ------------------------------ | --------------- | ------------------------------ |
+| `/`                                  | 100 → 100       | 12 → 9 ms                      | 93 → 89         | 211 → 264 ms                   |
+| `/features`                          | 100 → 100       | 4 → 14 ms                      | 100 → 100       | 63 → 57 ms                     |
+| `/docs/getting-started/installation` | 100 → 100       | 16 → 20 ms                     | 96 → 96         | 160 → 168 ms                   |
+
+Um limite de `Suspense` em volta do conteúdo do menu, para o React hidratá-lo à parte, aumentou o Total Blocking Time no desktop em `/features` e na página da documentação e ficou de fora.
+
+`e2e/specs/navigation.spec.ts` abre o menu com o JavaScript desligado e verifica que o botão de fechar tem o foco e a página não rola e, depois que a página se hidrata, que o Tab fica no menu, que nada fica `inert`, que a árvore de acessibilidade do Chromium contém o menu e nem o cabeçalho nem `main`, que o foco volta ao botão do menu e que abri-lo inicia só transições de `opacity` e `translate`, e nenhuma com movimento reduzido.
+
+## O sumário no topo da página abre sem script [#the-inline-table-of-contents-opens-without-a-script]
+
+Abaixo de `xl`, uma página da documentação lista seus títulos no topo do artigo no `InlineTOC` do Fumadocs, e abaixo de `lg` um post do blog faz o mesmo. O `InlineTOC` era um `Collapsible` do Base UI: o React ligava o clique do `<button>` dele enquanto a página se hidratava, e o painel dele só renderizava os links enquanto estava aberto. Abrir animava a `height` dele, que o navegador refaz o layout na thread principal a cada quadro.
+
+`patches/@fumadocs%2Fbase-ui@16.20.4.patch` renderiza o `InlineTOC` como um `<details>` com um `<summary>`, com as classes que ele tinha ([Dependências](/docs/conventions/dependencies)):
+
+- O navegador o abre e o fecha na tarefa do próprio toque, antes de qualquer script rodar e sem o React. O React o hidrata sem ser dono do estado `open` dele, então uma lista aberta antes da hidratação continua aberta.
+- Os links dele estão no HTML, então levam aos seus títulos sem JavaScript.
+- Ele abre sem animação. A seta dele gira com `rotate`, que o compositor executa, e não gira para quem prefere movimento reduzido.
+- A rota da documentação renderiza o artigo de cada página em uma fronteira de `Suspense` cuja chave é o caminho da página, então a próxima página da documentação começa com a lista fechada.
+
+Em builds de `bun run build:test` a 390 por 844 pixels CSS com entrada por toque e os scripts da página retidos, três tentativas por navegador na página de instalação: antes da mudança, um toque não abria nada no Chromium nem no WebKit, e a lista continuava fechada depois que a página se hidratava; com o JavaScript desligado, um toque não abria nada e o HTML não tinha nenhum dos 8 links da lista. Depois, cada toque abriu a lista, a lista ficou aberta durante a hidratação e, com o JavaScript desligado, abriu com os seus 8 links.
+
+Os links somam HTML a cada página que tem a lista:
+
+| Página                               | HTML, bytes       | Com Brotli, bytes |
+| ------------------------------------ | ----------------- | ----------------- |
+| `/docs/getting-started/installation` | 261.770 → 262.919 | 37.025 → 37.128   |
+| `/docs/project/changelog`            | 268.310 → 268.799 | 41.224 → 41.262   |
+| `/blog/agents-md-for-a-real-saas`    | 368.497 → 372.616 | 50.244 → 50.543   |
+
+Lighthouse 13 com o preset de celular nos mesmos builds atrás do proxy HTTP/2 com Brotli, sete execuções intercaladas por página e build, medianas:
+
+| Página                               | Pontuação no celular | Speed Index no celular | Total Blocking Time no celular |
+| ------------------------------------ | -------------------- | ---------------------- | ------------------------------ |
+| `/docs/getting-started/installation` | 100 → 100            | 1.394 → 1.377 ms       | 13 → 10 ms                     |
+| `/docs/project/changelog`            | 100 → 100            | 1.382 → 1.310 ms       | 14 → 11 ms                     |
+| `/blog/agents-md-for-a-real-saas`    | 100 → 100            | 1.542 → 1.538 ms       | 15 → 13 ms                     |
+
+`e2e/specs/content.spec.ts` abre a lista na página de instalação com o JavaScript desligado e segue o primeiro link dela até o título, e toca nela enquanto os scripts da página estão retidos; depois verifica que ela está aberta, que continua aberta depois que a página se hidrata, que o toque seguinte a fecha e que a próxima página da documentação mostra a lista fechada.
+
+## Os providers nunca envolvem um outlet de rota
+
+O TanStack Router envolve os outlets de rota em boundaries de Suspense, e o React hidrata essas boundaries depois, em pequenas fatias. Um provider de contexto acima delas cujo valor muda logo após a hidratação força o React a hidratar tudo o que está abaixo dele de uma vez:
+
+- `ThemeProvider` em volta de toda a aplicação transformou a hidratação da landing page em uma única tarefa de 200 ms que bloqueava a entrada do usuário. Montado em volta dos seus dois consumidores, o `Toaster` e o `ThemeSwitch` da documentação, o Total Blocking Time passou de cerca de 150 ms para menos de 10 ms.
+- `MotionProvider` acima de um outlet de rota publica um novo contexto quando os seus recursos de animação terminam de carregar. Em um post do blog, essa atualização chegou enquanto a página ainda carregava o seu conteúdo, o React recorreu à renderização no cliente e o layout se deslocou.
+
+Antes de adicionar um provider a `__root.tsx` ou a um layout, verifique se o valor dele pode mudar depois da hidratação. Se puder, monte-o ao lado dos componentes que o leem, abaixo de todo `<Outlet />` de rota. Os posicionamentos estão listados em [Componentes e estilização](/docs/conventions/components).
+
+## Um widget pesado de hidratar ganha o seu próprio limite [#a-widget-that-is-heavy-to-hydrate-gets-its-own-boundary]
+
+O configurador da CLI na landing page renderiza quarenta botões do React Aria, cada um com os seus hooks de pressionar, hover e foco. Hidratados com o resto da página, os efeitos deles faziam do commit que termina a hidratação da página uma tarefa de 70–100 ms com o throttling de desktop do Lighthouse, o que elevava o Total Blocking Time de 101 para 147 ms. `CliSection` envolve `CliConfigurator` em um limite `Suspense` que nunca suspende. O React hidrata esse limite à parte, depois do resto da página, e o confirma em um commit separado, então a tarefa longa some e o Total Blocking Time fica em 100 ms, com First Contentful Paint e Largest Contentful Paint inalterados. O próprio configurador hidrata cerca de 50 ms mais tarde. Dê um limite próprio a outro widget só quando uma comparação mostrar a mesma tarefa longa.
+
+## Conteúdo que carrega durante a hidratação tem um boundary próprio [#content-that-loads-during-hydration-gets-its-own-boundary]
+
+Um post do blog renderiza o MDX compilado com `blogContent.useContent`, que suspende até o módulo do post carregar. O loader da rota carrega esse módulo no servidor e antes de uma navegação no cliente, mas no primeiro carregamento no navegador o download só começa quando a hidratação chega ao artigo. Sem um boundary próprio, o artigo segurava a rota inteira: o React já tinha renderizado a barra abaixo do título, então os botões dela pareciam hidratados, mas mantinha a rota como o servidor a tinha renderizado, e um clique em um deles fazia o React tentar hidratar a rota na hora, suspender de novo no mesmo módulo e descartar o clique. `blog-share.spec.ts` segura o módulo do artigo e clica no botão de copiar o link: o clique se perdia todas as vezes, e em uma máquina sobrecarregada o módulo chegava atrasado com frequência suficiente para o teste de copiar o link falhar ao acaso. Agora o artigo fica em um boundary de `Suspense` próprio, com `PostBodyPending` como fallback. O React hidrata o resto do post sem esperar por ele e mantém para o artigo o HTML do servidor até o código dele chegar, então os botões de compartilhar e os links em volta do artigo respondem assim que os scripts da página rodam, e o teste com o módulo segurado copia o link. O fallback só aparece se uma atualização chegar ao artigo antes do código dele.
+
+As páginas da documentação fazem o mesmo com o seu conteúdo: `docsContent.useContent` fica num limite `Suspense` cujo fallback é o skeleton da rota, `DocsPagePending`, ou `DocsIndexPending` em `/docs`. Os seus loaders carregam o módulo da página antes de uma navegação no cliente, então o fallback só aparece se uma atualização chegar a uma página cujo módulo o navegador ainda não carregou; o limite não tinha fallback, e uma atualização assim deixava a página anterior na tela sem nada que mostrasse a espera.
+
+## Uma seção com controles carrega com a sua página [#a-section-with-controls-loads-with-its-page]
+
+Antes de o React hidratar uma página, o router carrega os chunks das rotas que correspondem: `hydrate` em `@tanstack/router-core` espera o componente e o componente de carregamento de cada rota. Um componente que uma página indica com o `lazy` do React ou com `lazyRouteComponent` não está entre eles, então, em um carregamento completo, o chunk dele só é pedido quando o React chega até ele durante a hidratação. Até esse chunk chegar, o React mantém o limite `Suspense` mais próximo como o HTML do servidor e descarta cada toque nele; ele não repete o toque quando o limite é hidratado. Os painéis do dashboard de administração eram carregados assim, e o limite mais próximo era o da própria rota, então o dashboard inteiro abaixo do layout do console ignorava cliques até os chunks dos painéis chegarem. O player dos cursos também era carregado assim, dentro de um limite próprio, então o botão de reproduzir não fazia nada até o chunk do player chegar.
+
+Por isso uma parte com um botão, um link, um campo ou uma tabela é importada pela página que a renderiza, e só uma parte que não recebe toques carrega de forma adiada, dentro de um limite `Suspense` próprio. `source-layout.test.ts` segue cada módulo que um arquivo em `src/presentation` ou `src/routes` carrega com `lazy` ou `lazyRouteComponent` e falha quando algum chega ao React Aria, ao router, ao TanStack Form, ao TanStack Table ou ao player de vídeo. Quando um esqueleto desenha as suas partes a partir de uma lista, essa lista contém só o que o esqueleto e o loader precisam: `DASHBOARD_PANELS` em `panels-pending.tsx` indica a `key`, o esqueleto e o `prefetch` de cada painel, e `panels.tsx` associa a cada chave o seu painel em um `Record` tipado por essas chaves, então um painel sem item, ou um item sem painel, falha na verificação de tipos. O esqueleto das páginas dos cursos pega o esqueleto do player de `player-pending.tsx`. O componente do dashboard importa `panels.tsx` e o da aula importa o player, então os controles deles chegam com o chunk da própria página, antes da hidratação, e os esqueletos continuam tão leves quanto antes.
+
+Só o desenho dos gráficos do dashboard continua carregando de forma adiada. Com o Recharts no chunk do dashboard, o navegador o avaliava antes da hidratação, na mesma tarefa longa que o código do dashboard, e um carregamento completo de `/admin` bloqueava a thread principal 98 ms a mais do que com o desenho em um chunk próprio (Chromium com a CPU 6 vezes mais lenta, medianas de seis carregamentos alternados). `TimeSeriesChart` agora renderiza a tabela dos seus valores com o painel e carrega as barras, `TimeSeriesBars` em `time-series-bars.tsx`, com `lazyRouteComponent` dentro de um limite próprio, e o loader do dashboard as pré-carrega junto com os dados. Os botões de período e as abas de moeda funcionam desde o primeiro instante; um desenho que ainda não chegou acompanha o toque assim que o chunk dele chega.
+
+O teste "a press on a dashboard panel right after a full load hydrates the console takes effect, however late the scripts arrive" em `e2e/specs/admin-dashboard.spec.ts` deixa cada script mais lento, carrega `/admin`, pressiona o período mais longo assim que a barra lateral do console é hidratada e confere que o gráfico de receita passa para ele. Ele falhava com os painéis adiados e agora passa. Abaixo estão o script de entrada com os seus imports estáticos, com gzip, a partir da saída de `bun run build:test`; o preset de desktop do Lighthouse com a CPU 7 vezes mais lenta, medianas de cinco execuções alternadas; e o tempo em que as tarefas longas que o Chromium registrou num carregamento completo com a CPU 6 vezes mais lenta bloquearam a thread principal, medianas de doze carregamentos de `/admin` e sete de uma aula. A simulação do Lighthouse aponta um Total Blocking Time maior para `/admin`, enquanto as tarefas longas que o Chromium registra bloqueiam a thread principal por menos tempo:
+
+| Medida                                                  | Seções adiadas | Seções com a sua página |
+| ------------------------------------------------------- | -------------- | ----------------------- |
+| Script de entrada com os seus imports estáticos         | 415,8 KiB      | 409,0 KiB               |
+| `/`: First Contentful Paint                             | 439 ms         | 435 ms                  |
+| `/`: Largest Contentful Paint                           | 857 ms         | 856 ms                  |
+| `/`: Total Blocking Time                                | 202 ms         | 197 ms                  |
+| `/admin`: First Contentful Paint                        | 520 ms         | 506 ms                  |
+| `/admin`: Largest Contentful Paint                      | 584 ms         | 601 ms                  |
+| `/admin`: Total Blocking Time                           | 383 ms         | 430 ms                  |
+| Uma aula: First Contentful Paint                        | 417 ms         | 421 ms                  |
+| Uma aula: Largest Contentful Paint                      | 531 ms         | 555 ms                  |
+| Uma aula: Total Blocking Time                           | 188 ms         | 233 ms                  |
+| `/admin`: thread principal bloqueada por tarefas longas | 512 ms         | 478 ms                  |
+| Uma aula: thread principal bloqueada por tarefas longas | 257 ms         | 220 ms                  |
+
+## Os links dos títulos funcionam antes da hidratação [#heading-links-work-before-the-page-hydrates]
+
+Cada título com um id em uma página da documentação ou em um post do blog tem, ao lado das palavras, um link que copia o endereço dele. Era um `Button` do React Aria, com as classes do botão do shadcn, os atributos do React Aria e um id próprio em cada título, cerca de 1,6 KB de HTML cada, e pressioná-lo não fazia nada até o React hidratá-lo. Agora é um `<a href="#id" data-heading-link>` simples em volta do ícone, nomeado pelas mesmas mensagens `copy.link` e `copy.linkCopied`, e o `docs.css` estiliza cada link assim uma única vez pelo atributo, então o título não carrega classes para ele ([Uma lista longa estiliza os itens a partir do contêiner](/docs/conventions/performance/page-size#a-long-list-styles-its-items-from-the-container)). Antes de a página hidratar ele leva ao título, como o próprio link do título; depois, um clique copia o endereço e fica na página.
+
+Em builds `bun run build:test`, o HTML que o Worker envia:
+
+| Página                                | HTML, bytes       | Com Brotli, bytes |
+| ------------------------------------- | ----------------- | ----------------- |
+| `/docs/conventions/performance`       | 509.574 → 463.830 | 71.742 → 71.301   |
+| `/uk-UA/docs/conventions/performance` | 626.847 → 581.400 | 84.107 → 83.646   |
+| `/docs/getting-started/installation`  | 263.423 → 254.333 | 37.243 → 37.050   |
+| `/blog/agents-md-for-a-real-saas`     | 373.360 → 345.281 | 50.644 → 50.427   |
+
+`e2e/specs/content.spec.ts` segue o link de um título até ele com o JavaScript desativado e verifica que ele copia o endereço do título depois que a página hidrata.
+
+## Páginas relacionadas
+
+- [Desempenho](/docs/conventions/performance)
+- [O script de entrada e a divisão do código](/docs/conventions/performance/entry-script)
+- [CSS, fontes e mídia](/docs/conventions/performance/css-fonts-media)

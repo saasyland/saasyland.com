@@ -106,7 +106,7 @@ export const categoryZodSchemas = {
 }
 ```
 
-Os formulários validam com esses schemas no navegador, então o arquivo pega as suas tuplas e os seus limites de `category.constants.ts` e não importa nada do Drizzle nem de `category.schema.ts`. Um build em que o `drizzle-orm` chega ao navegador falha; veja [Mantenha o ORM fora do navegador](/docs/conventions/performance#keep-the-orm-out-of-the-browser).
+Os formulários validam com esses schemas no navegador, então o arquivo pega as suas tuplas e os seus limites de `category.constants.ts` e não importa nada do Drizzle nem de `category.schema.ts`. Um build em que o `drizzle-orm` chega ao navegador falha; veja [Mantenha o ORM fora do navegador](/docs/conventions/performance/entry-script#keep-the-orm-out-of-the-browser).
 
 Adicione `messages/<locale>/<table>.validations.json` em todos os idiomas, com todas as chaves que os schemas usam. Um formulário que valida com esses schemas passa o namespace `<table>.validations` para `ValidationFieldError`, e o layout ou a rota que renderiza o formulário lista esse namespace em `NAMESPACES`.
 

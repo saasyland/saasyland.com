@@ -88,7 +88,7 @@ Guardy `requireSignedIn`, `requireAdmin`, `requirePermission`, `redirectIfSigned
 
 ## Szkielety ładowania [#loading-skeletons]
 
-Większość nawigacji kończy się, zanim pojawi się jakikolwiek stan ładowania: linki wstępnie ładują swoją trasę po najechaniu kursorem i dotknięciu, a strony publiczne są prerenderowane. Gdy nawigacja nie skończy się po `defaultPendingMs`, czyli <RepositoryFact name="navigationPendingMs" unit="millisecond" />, router pokazuje szkielet trasy, a ponieważ `defaultPendingMinMs` wynosi <RepositoryFact name="navigationPendingMinMs" unit="millisecond" />, usuwa go w chwili, gdy strona jest gotowa. Dzieje się tak przy wolnym połączeniu albo przy pierwszym żądaniu do nowego izolatu Workera (zobacz [Wydajność](/docs/conventions/performance#a-slow-navigation-shows-its-skeleton-at-once)).
+Większość nawigacji kończy się, zanim pojawi się jakikolwiek stan ładowania: linki wstępnie ładują swoją trasę po najechaniu kursorem i dotknięciu, a strony publiczne są prerenderowane. Gdy nawigacja nie skończy się po `defaultPendingMs`, czyli <RepositoryFact name="navigationPendingMs" unit="millisecond" />, router pokazuje szkielet trasy, a ponieważ `defaultPendingMinMs` wynosi <RepositoryFact name="navigationPendingMinMs" unit="millisecond" />, usuwa go w chwili, gdy strona jest gotowa. Dzieje się tak przy wolnym połączeniu albo przy pierwszym żądaniu do nowego izolatu Workera (zobacz [Wydajność](/docs/conventions/performance/navigation#a-slow-navigation-shows-its-skeleton-at-once)).
 
 Nie ma domyślnego komponentu ładowania. Każda trasa layoutu i strony ustawia własny `pendingComponent`. Strony dokumentacji są rysowane wewnątrz layoutu dokumentacji: `_site.docs.index.tsx` i `_site.docs.$.tsx` pokazują `DocsIndexPending` i `DocsPagePending`, czyli artykuł i jego spis treści obok paska bocznego, a layout `docs` pokazuje `DocsPending`, gdy ktoś wchodzi do dokumentacji z innego miejsca. Trasy listy zmian, `_site.docs.project.changelog.index.tsx` i `_site.docs.project.changelog.page.$page.tsx`, również pokazują `DocsPagePending`. Każdy szkielet odwzorowuje stronę, którą zastępuje:
 
@@ -110,7 +110,7 @@ Gdy dodajesz stronę, dodaj jej szkielet do pliku szkieletów funkcji i ustaw go
 `src/router.tsx` eksportuje `getRouter`, który dla każdego żądania tworzy nowy `QueryClient` i router. Konfiguruje:
 
 - domyślne komponenty błędu i nieznalezionej strony z `presentation/components/custom`, bez domyślnego komponentu ładowania (zobacz [Szkielety ładowania](#loading-skeletons))
-- wstępne ładowanie po wskazaniu linku i `defaultPreloadStaleTime` równe <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" />, więc to TanStack Query, a nie router, decyduje, czy wstępnie załadowana albo ponownie odwiedzona strona pobiera coś jeszcze raz (zobacz [Cache i SSR](/docs/architecture/caching-and-ssr) oraz [Wydajność](/docs/conventions/performance#the-headers-pages-load-before-a-click))
+- wstępne ładowanie po wskazaniu linku i `defaultPreloadStaleTime` równe <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" />, więc to TanStack Query, a nie router, decyduje, czy wstępnie załadowana albo ponownie odwiedzona strona pobiera coś jeszcze raz (zobacz [Cache i SSR](/docs/architecture/caching-and-ssr) oraz [Wydajność](/docs/conventions/performance/navigation#the-headers-pages-load-before-a-click))
 - `rewrite`, który usuwa prefiks języka z przychodzących adresów URL i dodaje go z powrotem do generowanych linków
 - integrację zapytań z SSR przez `setupRouterSsrQueryIntegration`
 

@@ -50,7 +50,7 @@ Errors follow the reward-early, punish-late rule:
 - While the visitor types in a field, the field shows no error and has no `aria-invalid`, even if the value is not valid yet.
 - When the visitor leaves the field, or tries to submit, the field shows its error.
 - From then on the field revalidates on every change, so the error disappears on the keystroke that fixes the value.
-- Text that the visitor types, or that the browser fills in, before the page hydrates counts like any other: the form takes it as the page hydrates, and a field the visitor has already left shows its error as if just left ([Performance](/docs/conventions/performance#controls-work-before-the-page-hydrates)).
+- Text that the visitor types, or that the browser fills in, before the page hydrates counts like any other: the form takes it as the page hydrates, and a field the visitor has already left shows its error as if just left ([Performance](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates)).
 - Feedback that rewards progress, such as the password requirements list, updates from the first keystroke: it is not an error.
 - Server errors, such as an email that is already registered, are a toast.
 
@@ -99,7 +99,7 @@ Each field is a shadcn `Field` whose invalid state comes from `isFieldInvalid`. 
 
 ### Submit buttons stay enabled
 
-The submit button is never disabled because the form is incomplete: no `isDisabled`, no `disabled` and no `aria-disabled` while values are missing or invalid. A dimmed button does not say what is wrong, and GOV.UK, NN/g and Adrian Roselli advise against it. Pressing it with mistakes is an ordinary submit attempt: `submitForm` shows every error and moves focus to the first invalid field. Only `isPending` disables the button, while the request runs; before the form has hydrated, the shadcn `Button` keeps it disabled in its full look, because the form does nothing without JavaScript ([Performance](/docs/conventions/performance#controls-work-before-the-page-hydrates)).
+The submit button is never disabled because the form is incomplete: no `isDisabled`, no `disabled` and no `aria-disabled` while values are missing or invalid. A dimmed button does not say what is wrong, and GOV.UK, NN/g and Adrian Roselli advise against it. Pressing it with mistakes is an ordinary submit attempt: `submitForm` shows every error and moves focus to the first invalid field. Only `isPending` disables the button, while the request runs; before the form has hydrated, the shadcn `Button` keeps it disabled in its full look, because the form does nothing without JavaScript ([Performance](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates)).
 
 The shadcn `Button` sets `preventFocusOnPress` on a `type="submit"` button, so pressing it with a pointer keeps focus in the field being edited. Otherwise the error that appears when that field is left would move the button before the press ends, and the press would submit nothing.
 

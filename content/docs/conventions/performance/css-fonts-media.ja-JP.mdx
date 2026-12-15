@@ -1,0 +1,133 @@
+---
+title: "CSS、フォント、メディア"
+description: "スクリプトより先に読む CSS とフォント、デプロイ後も残る Early Hints、ページと一緒に届くライブラリの CSS、1 つの Tailwind ビルド、メディアのサイズ。"
+metaTitle: "パフォーマンス：CSS、フォント、メディア"
+---
+
+## ページは CSS とフォントを先に読み込む [#pages-load-css-and-fonts-first]
+
+最初の描画に JavaScript を必要とするページはありません。公開ページはプリレンダリングされ、リクエストごとにレンダリングするページの HTML は Worker がストリーミングします。TanStack Start は、ページが必要としうるすべてのチャンクに対して `modulepreload` ヒントを出力し、その数はランディングページで 100 を超え、`/courses` では 200 個になります。シミュレートされたモバイルネットワークでは、これらがスタイルシートやフォントと帯域を奪い合います。root ルートは TanStack Router の `HeadContent` の代わりに `DocumentHead`（`src/presentation/components/custom/document-head.tsx`）で head をレンダリングします。このコンポーネントは同じタグを `useTags` で読み、`stripDependencyPreloads` に通します。`stripDependencyPreloads` は、TanStack Start のマニフェストが示すモジュールスクリプト、つまりページ自身のエントリースクリプトのヒントだけを残して `fetchpriority="low"` を付け、それ以外のヒントをすべて取り除きます。
+
+```ts title="src/lib/module-preloads.ts"
+export const stripDependencyPreloads = (tags: readonly RouterManagedTag[], manifest: Manifest | undefined): RouterManagedTag[] => {
+  const entryScripts = entryScriptsOf(manifest)
+
+  return tags.flatMap((tag) => {
+    const preload = modulePreloadSchema.safeParse(tag.attrs)
+
+    if (!preload.success) {
+      return [tag]
+    }
+
+    if (!entryScripts.has(preload.data.href)) {
+      return []
+    }
+
+    return [{ ...tag, attrs: { ...tag.attrs, fetchPriority: ENTRY_PRELOAD_PRIORITY } }]
+  })
+}
+```
+
+ヒントを削除したことで First Contentful Paint は約 3 分の 1 短くなり、エントリーのヒントを低い優先度で残したことで、モバイルの First Contentful Paint がさらに 375 ms 短くなりました。依存関係のものでもルートのチャンクのものでも、プリロードヒントを戻してはいけません。
+
+プリレンダリング、Worker、ブラウザーのいずれもこのコンポーネントで head をレンダリングするので、プリレンダリングされたページとリクエストごとにレンダリングされたページは同じ 1 つのヒントだけを持ち、ハイドレーションで、削除したヒントが戻ることもありません。以前は React がハイドレーション時に、プリレンダリングされた各ページの head へそれらを戻していました。ハイドレーション後の `/` の `modulepreload` リンクは 357 個でしたが、現在はエントリースクリプトのヒント 1 個だけです。Vite のローダーもヒントを追加しなくなったためです（後述）。プリレンダリングされたページがほかのヒントを持っていれば `scripts/verify-build.ts` がビルドを失敗させ、`e2e/specs/navigation.spec.ts` は公開ページとログインページの HTML を確認します。そのため、TanStack Start の出力が変わっても、この最適化が気づかないうちに元に戻ることはなく、確実に検出されます。開発時の `DocumentHead` は、`HeadContent` の開発ビルドと同じこともします。ページのハイドレーションが済むと、TanStack Start のサーバーレンダリングが開発サーバー用に加えるスタイルシートのリンク（`DEV_STYLES_ATTR`）を出力から外してドキュメントからも削除するため、Vite が更新した CSS がサーバー側のコピーに隠されることはありません。本番ビルドに残るのは絞り込んだタグだけです。開発用の head は `import.meta.env.DEV` によって取り除かれます。
+
+TanStack Start は現在すべてのヒントを `fetchpriority="low"` で出力するため、2026 年 11 月にランディングページでこのルールを測り直しました。各バリアントで交互に 5 回ずつ実行しています。156 個のヒントをすべて残すと、ブラウザーはページのチャンクを 11 回ではなく 1 回の波で取得し、CLI コンフィギュレーターのハイドレーションはデスクトップで 250 ms、スロットリングしたスマートフォンで 315 ms 早まりましたが、First Contentful Paint はデスクトップで 68 ms、モバイルで 77 ms 遅くなりました。ヒントは引き続き削除します。
+
+Vite 自身のローダーもヒントを追加していました。`build.modulePreload` が既定値のままだと、Vite のプリロードヘルパーは動的インポートのたびに、たとえばページをハイドレートするためやヘッダーのページをプリロードするためにルーターが読み込むルートのチャンクについて、そのチャンクのすべてのモジュールに `modulepreload` リンクを追加していました。ハイドレーションとヘッダーのページのプリロードを終えた `/` には、それが 178 個ありました。`vite.config.ts` は `modulePreload: false` を設定し、ヘルパーに残るのは遅延読み込みするチャンクのスタイルシートだけになりました。チャンクのインポートは、ブラウザーがそのチャンクを解析するときに見つけます。ランディングページでの Lighthouse 13.7、CPU 7 倍減速、交互に実行した 5 回の中央値です。
+
+| 指標                               | 変更前   | 変更後   |
+| ---------------------------------- | -------- | -------- |
+| デスクトップのスコア               | 90       | 98       |
+| デスクトップの Total Blocking Time | 245 ms   | 126 ms   |
+| デスクトップの Time to Interactive | 1,136 ms | 714 ms   |
+| モバイルの First Contentful Paint  | 1,427 ms | 1,380 ms |
+| モバイルの Total Blocking Time     | 136 ms   | 104 ms   |
+| モバイルの Time to Interactive     | 4,202 ms | 2,288 ms |
+
+ネットワークと CPU をスロットリングした Chrome で各バリアントを 5 回ずつ読み込むと、CLI コンフィギュレーターのハイドレーションはデスクトップでは変わらず（1,875 ms に対して 1,871 ms）、スマートフォンでは 129 ms 遅くなりました（5,576 ms に対して 5,705 ms）。ブラウザーがチャンクのインポートを 1 階層ずつ見つけるようになったためです。スマートフォンの `load` イベントは 134 ms 早まりました。`e2e/specs/navigation.spec.ts` のテスト「neither hydration nor the router's preloads add a hint to the head」がこの状態を保ちます。
+
+2026 年 12 月までは、ビルドスクリプトがプリレンダリングされたページからだけヒントを削除していたため、Worker がリクエストごとにレンダリングするページはすべてのヒントを送り続けていました。`/courses` では 200 個、コースページでは 206 個です。変更前と変更後の `bun run build:test` のビルドを圧縮付きの HTTP/2 プロキシの背後に置いて Lighthouse 13.6 で計測し、デスクトップのプリセットは CPU を 7 倍遅くして、ページとプリセットごとに交互に 9 ラウンド実行しました。表には中央値を示します。どの実行もロードアベレージが 7〜20 の状態で始めました。変更の前後どちらもヒントなしでプリレンダリングされているランディングページを対照とします。
+
+| 指標                                                  | 変更前   | 変更後   |
+| ----------------------------------------------------- | -------- | -------- |
+| `/courses`、HTML の `modulepreload` ヒント            | 200      | 1        |
+| `/courses`、モバイルのスコア                          | 100      | 100      |
+| `/courses`、モバイルの Largest Contentful Paint       | 1,200 ms | 1,123 ms |
+| `/courses`、モバイルの Speed Index                    | 1,438 ms | 1,151 ms |
+| `/courses`、デスクトップのスコア                      | 96       | 97       |
+| `/courses`、デスクトップの Largest Contentful Paint   | 463 ms   | 395 ms   |
+| `/courses`、デスクトップの Total Blocking Time        | 163 ms   | 146 ms   |
+| コースページ、HTML の `modulepreload` ヒント          | 206      | 1        |
+| コースページ、モバイルの Largest Contentful Paint     | 1,170 ms | 1,130 ms |
+| コースページ、モバイルの Speed Index                  | 1,528 ms | 1,148 ms |
+| コースページ、デスクトップのスコア                    | 96       | 97       |
+| コースページ、デスクトップの Largest Contentful Paint | 460 ms   | 408 ms   |
+| `/`、モバイルのスコア                                 | 100      | 100      |
+| `/`、モバイルの Largest Contentful Paint              | 1,284 ms | 1,281 ms |
+| `/`、デスクトップのスコア                             | 89       | 89       |
+| `/`、デスクトップの Largest Contentful Paint          | 570 ms   | 543 ms   |
+| `/`、デスクトップの Total Blocking Time               | 271 ms   | 274 ms   |
+
+スクリプトのポリシーもこの順序を保ちます。Worker は、すべてのプリレンダリングされたページを `withNonce` に通してストリーミングします。この `HTMLRewriter` は、エントリーの `<script type="module">` とそのヒントにレスポンスの nonce を追加するだけで、ほかには何も変更しません。そのため、head にあるヒントは引き続き低い優先度でダウンロードを開始し、モジュールも引き続き、パーサーが body の終わりに達した時点で実行されます。書き換えはストリーミングで行われるので、バイトを溜め込むことはありません。ただし、HTML レスポンスには `ETag` が付かないため、ブラウザーはページを再検証せずに、もう一度ダウンロードします。
+
+`robots.txt` と `llms.txt` は `public/` にある静的ファイルで、Cloudflare が Worker を実行せずに配信します。Lighthouse はどちらも 2 秒のタイムアウトで取得するため、Worker の応答が遅いと SEO とエージェント対応の監査で不合格になっていました。
+
+## Early Hints にはデプロイ後も残るファイルだけを並べる
+
+HTML レスポンスに付く Worker の `Link` ヘッダーには、ロケールのフォントだけを並べます。Cloudflare はこのヘッダーを URL ごとに保存し、その URL への次のリクエストに Worker が応答する前に `103 Early Hints` レスポンスとして送ります。保存されたコピーはデプロイ後も残ります。Vite はスタイルシートに内容から決まる名前を付けるので、CSS が少しでも変わるデプロイの後は、ヒントに載ったスタイルシートはもう存在しないファイルです。ブラウザーは 404 をダウンロードし、結局は HTML から新しいスタイルシートを見つけます。`public/fonts` のファイルは、デプロイをまたいでも同じ名前のままです。
+
+saasyland.com で Chromium を使い、3 ページでバリアントごとに 15 回ずつ交互に実行し、エッジの実際の Early Hints のタイミングで測定しました。フォントをヒントに載せると、First Contentful Paint は 168–208 ms から 144–164 ms に下がりました。スタイルシートのヒントは、URL が最新のときはさらに 12–28 ms 短縮しましたが、デプロイで置き換わった後は何も短縮しませんでした。デプロイの 25 分後、Early Hints を受け取ったサイトマップの 91 ページのうち 67 ページが、まだ前のスタイルシートをヒントに載せていました。スタイルシートの `<link>` はどのページでも最初の 1 キロバイトにあるので、ブラウザーは HTML の最初のバイトでそれを見つけます。ヒントには、デプロイ後も URL が変わらないファイルだけを載せてください。
+
+## ライブラリのスタイルはページと一緒に届ける [#library-styles-arrive-with-the-page]
+
+ページが画面に出たあとに現れたスタイルシートは、ブラウザにすべての要素のスタイルを再計算させ、ページのレイアウトをやり直させます。React Aria はそれを 1 つ追加します。最初にハイドレートされた押せるコンポーネント（ボタン、リンク、トグル）が `<head>` に `<style id="react-aria-pressable-style">` を挿入します。これは `data-react-aria-pressable` を持つすべての要素に `touch-action` を設定するカスケードレイヤーで、タップがダブルタップのズームを待たないようにするためのものです。ランディングページでは、CPU を 6 倍に減速した状態で、ハイドレーションの後に約 240 ms のタスクが 1 つ発生し、そのうち 154 ms が 2,895 個の要素のスタイル再計算でした。
+
+root ルートは同じルールを、`src/integrations/react-aria/react-aria.styles.ts` の `PRESS_STYLE` から、React Aria がスタイルを挿入する前に探す id で `<head>` にレンダリングするため、React Aria は何も挿入しません。React はスタイルシートを `<head>` のほかの要素より前に移すので、この `<style>` に名前のないレイヤーを置くと Tailwind のレイヤーより後になり、それらに勝ってしまいます。そのためルールは `react-aria` という名前のレイヤーに入れ、`globals.css` がこのレイヤーをほかのどれよりも先に宣言します。こうして、React Aria 自身のコピーが `<head>` の先頭にあったときと同じく最も弱いままで、コンポーネントが `touch-none` や `touch-manipulation` を指定した場所ではそちらが勝ちます。
+
+`react-aria.styles.component.test.tsx` は React Aria のボタンをレンダリングし、React Aria が挿入するルールか探す id が `PRESS_STYLE` と異なると失敗するので、それを変える React Aria の更新に気づけます。`globals.css` が `react-aria` レイヤーを最初に宣言しなくなったときも失敗します。`e2e/specs/navigation.spec.ts` は、すべての公開ページがこのスタイルを持ち、ハイドレート後もそのコピーが 1 つだけで、`touch-none` がこのスタイルに勝つことを確認します。
+
+Lighthouse 13.7 で、`bun run build:test` のビルドを圧縮付きの HTTP/2 プロキシ越しに、CPU を 7 倍に減速して 5 回交互に実行した中央値です。このスタイルのコストはページの要素が多いほど大きくなるため、短いページはほとんど変わりません。
+
+| 指標                                    | 変更前 | 変更後 |
+| --------------------------------------- | ------ | ------ |
+| `/`、デスクトップ：スコア               | 87     | 92     |
+| `/`、デスクトップ：Total Blocking Time  | 301 ms | 227 ms |
+| `/`、モバイル：スコア                   | 98     | 99     |
+| `/`、モバイル：Total Blocking Time      | 158 ms | 132 ms |
+| `/terms`、モバイル：Total Blocking Time | 101 ms | 100 ms |
+| `/docs`、モバイル：Total Blocking Time  | 110 ms | 108 ms |
+
+## Tailwind のビルドは 1 つ
+
+Tailwind を実行するのは `src/presentation/styles/globals.css` だけです。`docs.css` や `typeset.css` のようなルートのスタイルシートは素の CSS で、Fumadocs 自身のスタイルは `globals.css` を通して読み込みます。
+
+```css
+@import "@fumadocs/base-ui/css/shadcn.css";
+@import "@fumadocs/base-ui/css/preset.css";
+```
+
+以前、ルートのスタイルシートで 2 つ目の Tailwind ビルドを行った結果、独自の `.hidden`、`.rounded-md`、テーマ変数が出力されたことがあります。同じ名前のカスケードレイヤーはスタイルシートをまたいでマージされ、React は `precedence` 付きで挿入したスタイルシートを決して削除しません。そのため、ドキュメントを一度訪れると、ランディングページはリロードするまでレスポンシブなレイアウトとフォントを失いました。`e2e/specs/landing.spec.ts` の E2E テスト「landing keeps its responsive styles after visiting the docs」がこれを防いでいます。Tailwind が必要なものはすべて `globals.css` を通します。
+
+## メディア [#media]
+
+- **ランディングページのループ動画。** 各 `src/presentation/assets/motion/<locale>/<name>.webm` には、動画とまったく同じ寸法のポスター `<name>.webp` があるため、ポスターから動画に切り替わるときに画像が目に見えて鮮明になることはありません。寸法は `src/data/landing-videos.ts` の `LANDING_VIDEO_SIZES` で、Remotion のコンポジションと `ConceptLoop` の両方がこれを読み取ります。より小さい幅は別ファイルの `<name>-<width>.webp` で、ポスターの `srcSet` を通して提供します。どの動画も `bun run video:landing:render` でサイトのメッセージから言語ごとにレンダリングし、`ConceptLoop` と `course-showcase.tsx` はページの言語のファイルを選ぶため、訪問者が読み込むのは自分の言語の動画とポスターだけです。ポスターのサイズがそのコンポジションやファイル名の幅と異なると、`landing-videos.test.ts` が失敗します。ある言語に動画やポスターが欠けているときや、どの動画にも属さないファイルがあるときにも失敗します。フルサイズのポスターを縮小してはいけません。軽くしたい場合は、同じ寸法で再エンコードします。動画は `preload="none"` で読み込み、少なくとも <RepositoryFact name="landingLoopVisiblePercent" unit="percent" /> が表示されている間だけ再生し（ノートパソコンの画面でスクロールせずに上端しか見えないヒーローのループも再生されます）、モーションを減らす設定の読者には決して再生しません。ヒーローのループはフェードインせずにせり上がります（`animate-rise` に `--rise-opacity: 1`）。デスクトップ画面ではそのポスターがファーストビューで最大の要素であり、透明からフェードインするポスターはフェードが始まって初めて描画されたと数えられるためです。ヒーローのポスターは `loading="eager"` を持つ唯一のポスターで、デスクトップ画面では高い優先度でプリロードもします。ほかのポスターはすべて `loading="lazy"` のままです。Chrome は遅延読み込みの画像を、レイアウトでビューポートの近くに配置されてから初めてリクエストしますが、ページの Largest Contentful Paint となる画像がそれを待つべきではありません。スマートフォンではポスターはファーストビューの下にあり、Lighthouse の 5 回の計測で、即時に読み込んでも Largest Contentful Paint の中央値は変更前 1,421 ms、変更後 1,423 ms でした。
+- **コースツアー**（`course-showcase.tsx`）はループ動画ではありません。`<video>` は訪問者が再生を押してから初めてレンダリングされるため、それまでページが読み込むのはポスターだけです。ポスターは、動画と同じ 1600 ピクセル幅と 800 ピクセル幅の AVIF と WebP のソースを持つ `<picture>` です。動画そのものは WebM で配信し、MP4 をフォールバックにしています。
+- **コースのカバー画像。** Chrome は、ページを飾るだけの画像でも、ファーストビューで最大の画像をそのページの Largest Contentful Paint として扱います。コースページとプレーヤーのないレッスンでは、その画像はコンテンツの背後にあるぼかしたカバー画像です。`CourseCover` は、カバー画像がその画像になる場所でだけ `isPriority` を付けて、すぐに高い優先度で読み込み、それ以外のカバー画像はコースページのパネルにあるものも含めて遅延して読み込みます。以前はレッスンの背景を遅延して読み込んでいたため、ブラウザはレイアウトの後、ページのスクリプトと同時にしか要求せず、PageSpeed Insights のモバイルのスコアはレッスンページで 92 と 97 でした。また、パネルのカバー画像がコースページの背景と並んで高い優先度で読み込まれ、背景を遅らせていました。Lighthouse 13.6 で、`bun run build:test` のビルドを圧縮付きの HTTP/2 プロキシ越しに、行にデスクトップとない限りモバイルのプリセットで測定し、ビルドごとに 5 回または 6 回交互に実行した中央値です。
+
+  | 指標                                                              | 変更前   | 変更後   |
+  | ----------------------------------------------------------------- | -------- | -------- |
+  | プレーヤーのないレッスン、スコア                                  | 99       | 100      |
+  | プレーヤーのないレッスン、Largest Contentful Paint                | 2,159 ms | 1,909 ms |
+  | プレーヤーのないレッスン、デスクトップの Largest Contentful Paint | 533 ms   | 393 ms   |
+  | `/courses/build-a-feedback-board`、Largest Contentful Paint       | 2,144 ms | 1,397 ms |
+  | `/courses/code-walkthrough`、Largest Contentful Paint             | 1,856 ms | 1,698 ms |
+
+- **コースの動画**は、事前にアダプティブ HLS にエンコードし、Workers のキャッシュを使って R2 から配信します。[動画](/docs/features/videos)を参照してください。
+- **スクロールに連動する動画。** 現在のサイトにはありません。再生位置がスクロール位置に追従する動画は、オールイントラ（すべてのフレームをキーフレームにする、`keyint=1`）でエンコードしなければなりません。通常のエンコードではシークに約 200 ms かかりますが、オールイントラでは約 3 ms です。200 ms かかるシークは、JavaScript でどれだけ滑らかにしてもスクラブ再生にはなりません。
+
+## 関連ページ
+
+- [パフォーマンス](/docs/conventions/performance)
+- [レンダリングとハイドレーション](/docs/conventions/performance/hydration)
+- [アニメーションと隠れた UI](/docs/conventions/performance/animation-and-hidden-ui)

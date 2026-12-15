@@ -142,7 +142,7 @@ Ogni deploy in produzione eseguito dalla CI invia le pagine che ha aggiunto, mod
 
 ## Cosa carica un crawler
 
-Googlebot renderizza le pagine che scansiona, e ogni script che una pagina carica è una richiesta di scansione in più: nelle statistiche di scansione di Search Console a fine novembre 2026 il 92% delle richieste di Googlebot a saasyland.com erano file JavaScript. L’intestazione precarica le sue pagine solo dopo un’interazione, che un crawler non fa mai, quindi un crawler che renderizza una pagina scarica solo gli script di quella pagina e non chiama nessuna funzione server. [Prestazioni](/docs/conventions/performance#the-headers-pages-load-before-a-click) conta gli script che questo risparmia su ogni pagina.
+Googlebot renderizza le pagine che scansiona, e ogni script che una pagina carica è una richiesta di scansione in più: nelle statistiche di scansione di Search Console a fine novembre 2026 il 92% delle richieste di Googlebot a saasyland.com erano file JavaScript. L’intestazione precarica le sue pagine solo dopo un’interazione, che un crawler non fa mai, quindi un crawler che renderizza una pagina scarica solo gli script di quella pagina e non chiama nessuna funzione server. [Prestazioni](/docs/conventions/performance/navigation#the-headers-pages-load-before-a-click) conta gli script che questo risparmia su ogni pagina.
 
 ## Indirizzi canonici [#canonical-addresses]
 

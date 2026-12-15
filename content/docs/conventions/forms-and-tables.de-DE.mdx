@@ -51,7 +51,7 @@ Fehler folgen der Regel „früh belohnen, spät bestrafen“:
 - Während der Besucher in einem Feld tippt, zeigt das Feld keinen Fehler und hat kein `aria-invalid`, auch wenn der Wert noch nicht gültig ist.
 - Wenn der Besucher das Feld verlässt oder abzusenden versucht, zeigt das Feld seinen Fehler.
 - Ab dann validiert das Feld bei jeder Änderung neu, sodass der Fehler mit dem Tastendruck verschwindet, der den Wert korrigiert.
-- Text, den der Besucher tippt oder den der Browser einfüllt, bevor die Seite hydriert ist, zählt wie jeder andere: Das Formular übernimmt ihn beim Hydrieren, und ein Feld, das der Besucher schon verlassen hat, zeigt seinen Fehler, als wäre es gerade verlassen worden ([Performance](/docs/conventions/performance#controls-work-before-the-page-hydrates)).
+- Text, den der Besucher tippt oder den der Browser einfüllt, bevor die Seite hydriert ist, zählt wie jeder andere: Das Formular übernimmt ihn beim Hydrieren, und ein Feld, das der Besucher schon verlassen hat, zeigt seinen Fehler, als wäre es gerade verlassen worden ([Performance](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates)).
 - Rückmeldungen, die Fortschritt belohnen, etwa die Liste der Passwortanforderungen, aktualisieren sich ab dem ersten Tastendruck, denn sie sind kein Fehler.
 - Serverfehler, etwa eine bereits registrierte E-Mail-Adresse, erscheinen als Toast.
 
@@ -100,7 +100,7 @@ Jedes Feld ist ein shadcn-`Field`, dessen ungültiger Zustand von `isFieldInvali
 
 ### Absende-Buttons bleiben aktiv
 
-Der Absende-Button wird nie deaktiviert, weil das Formular unvollständig ist: kein `isDisabled`, kein `disabled` und kein `aria-disabled`, solange Werte fehlen oder ungültig sind. Ein gedimmter Button sagt nicht, was falsch ist, und GOV.UK, NN/g und Adrian Roselli raten davon ab. Ein Druck darauf trotz Fehlern ist ein gewöhnlicher Absendeversuch: `submitForm` zeigt jeden Fehler und setzt den Fokus auf das erste ungültige Feld. Nur `isPending` deaktiviert den Button, solange die Anfrage läuft; bevor das Formular hydriert ist, hält ihn der shadcn-`Button` in vollem Aussehen deaktiviert, weil das Formular ohne JavaScript nichts tut ([Performance](/docs/conventions/performance#controls-work-before-the-page-hydrates)).
+Der Absende-Button wird nie deaktiviert, weil das Formular unvollständig ist: kein `isDisabled`, kein `disabled` und kein `aria-disabled`, solange Werte fehlen oder ungültig sind. Ein gedimmter Button sagt nicht, was falsch ist, und GOV.UK, NN/g und Adrian Roselli raten davon ab. Ein Druck darauf trotz Fehlern ist ein gewöhnlicher Absendeversuch: `submitForm` zeigt jeden Fehler und setzt den Fokus auf das erste ungültige Feld. Nur `isPending` deaktiviert den Button, solange die Anfrage läuft; bevor das Formular hydriert ist, hält ihn der shadcn-`Button` in vollem Aussehen deaktiviert, weil das Formular ohne JavaScript nichts tut ([Performance](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates)).
 
 Der shadcn-`Button` setzt `preventFocusOnPress` bei einem Button mit `type="submit"`, sodass der Fokus beim Drücken mit Maus oder Finger im gerade bearbeiteten Feld bleibt. Sonst würde der Fehler, der beim Verlassen dieses Felds erscheint, den Button verschieben, bevor das Drücken endet, und das Drücken würde nichts absenden.
 

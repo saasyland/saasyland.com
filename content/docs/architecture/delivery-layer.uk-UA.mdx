@@ -87,7 +87,7 @@ Guard-функції `requireSignedIn`, `requireAdmin`, `requirePermission`, `re
 
 ## Скелетони завантаження [#loading-skeletons]
 
-Більшість переходів завершується ще до появи будь-якого інтерфейсу очікування: посилання попередньо завантажують свій маршрут під час наведення й дотику, а публічні сторінки попередньо відрендерені. Коли перехід не завершився за `defaultPendingMs`, <RepositoryFact name="navigationPendingMs" unit="millisecond" />, роутер показує скелетон маршруту, а оскільки `defaultPendingMinMs` дорівнює <RepositoryFact name="navigationPendingMinMs" unit="millisecond" />, прибирає його, щойно сторінка готова. Так буває на повільному з'єднанні або під час першого запиту до нового ізолята Worker (див. [Продуктивність](/docs/conventions/performance#a-slow-navigation-shows-its-skeleton-at-once)).
+Більшість переходів завершується ще до появи будь-якого інтерфейсу очікування: посилання попередньо завантажують свій маршрут під час наведення й дотику, а публічні сторінки попередньо відрендерені. Коли перехід не завершився за `defaultPendingMs`, <RepositoryFact name="navigationPendingMs" unit="millisecond" />, роутер показує скелетон маршруту, а оскільки `defaultPendingMinMs` дорівнює <RepositoryFact name="navigationPendingMinMs" unit="millisecond" />, прибирає його, щойно сторінка готова. Так буває на повільному з'єднанні або під час першого запиту до нового ізолята Worker (див. [Продуктивність](/docs/conventions/performance/navigation#a-slow-navigation-shows-its-skeleton-at-once)).
 
 Типового компонента очікування немає. Кожен маршрут макета й сторінки задає власний `pendingComponent`. Сторінки документації малюються всередині макета документації: `_site.docs.index.tsx` і `_site.docs.$.tsx` показують `DocsIndexPending` і `DocsPagePending` — статтю та її зміст поруч із бічною панеллю, а макет `docs` показує `DocsPending`, коли хтось заходить у документацію з іншого місця. Маршрути журналу змін, `_site.docs.project.changelog.index.tsx` і `_site.docs.project.changelog.page.$page.tsx`, теж показують `DocsPagePending`. Кожен скелетон відтворює сторінку, яку заміщує:
 
@@ -109,7 +109,7 @@ Guard-функції `requireSignedIn`, `requireAdmin`, `requirePermission`, `re
 `src/router.tsx` експортує `getRouter`, який для кожного запиту створює новий `QueryClient` і роутер. Він налаштовує:
 
 - типові компоненти помилки та «не знайдено» з `presentation/components/custom`, але без типового компонента очікування (див. [Скелетони завантаження](#loading-skeletons))
-- попереднє завантаження за наміром і `defaultPreloadStaleTime`, що дорівнює <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" />, тож саме TanStack Query, а не роутер, вирішує, чи попередньо завантажена або знову відвідана сторінка щось завантажує ще раз (див. [Кешування та SSR](/docs/architecture/caching-and-ssr) і [Продуктивність](/docs/conventions/performance#the-headers-pages-load-before-a-click))
+- попереднє завантаження за наміром і `defaultPreloadStaleTime`, що дорівнює <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" />, тож саме TanStack Query, а не роутер, вирішує, чи попередньо завантажена або знову відвідана сторінка щось завантажує ще раз (див. [Кешування та SSR](/docs/architecture/caching-and-ssr) і [Продуктивність](/docs/conventions/performance/navigation#the-headers-pages-load-before-a-click))
 - `rewrite`, який прибирає префікс локалі з вхідних URL-адрес і додає його назад до згенерованих посилань
 - інтеграцію запитів із SSR через `setupRouterSsrQueryIntegration`
 

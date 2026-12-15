@@ -1,0 +1,63 @@
+---
+title: "Rozmiar strony"
+description: "HTML tylko z klasami, które mogą zadziałać, długie listy stylowane z kontenera, ikony rysowane raz, budżet HTML-u i dzielenie list na strony."
+metaTitle: "Wydajność: rozmiar strony i budżet HTML-u"
+---
+
+## Powtarzaną ikonę rysuje się raz [#a-repeated-icon-is-drawn-once]
+
+Ikona SVG wstawiona w HTML niesie w nim swoje ścieżki i atrybuty, więc ikona powtarzana na liście powtarza je wszystkie. Strona główna rysowała znacznik albo znak kodu z `FeatureCheck` 74 razy, a klepsydrę przy każdej opcji konfiguratora CLI, która dopiero się pojawi, 29 razy. `IconSymbol` w `icon-symbol.tsx` rysuje ikonę raz, wewnątrz `<symbol>`, a `IconUse` powtarza ją elementem `<use>`, który wskazuje identyfikator symbolu: `FeatureLegend` rysuje ikonę każdego źródła, którą powtarza każdy `FeatureCheck` na stronie, a uwaga konfiguratora o opcjach, które dopiero się pojawią, rysuje klepsydrę, którą powtarza każda taka opcja. Przeglądarka maluje `<use>` tak samo jak ikonę, którą wskazuje, więc strona wygląda tak samo. Używaj tej pary dla ikony, którą powtarza lista i którą zawsze rysuje jeden element tej samej strony, tak jak robi to legenda; `icon-symbol.component.test.tsx` sprawdza, że ścieżki ikony występują w dokumencie tylko raz.
+
+Na buildzie z `bun run build:test` HTML, który wysyła Worker:
+
+| HTML                           | Przed   | Po      |
+| ------------------------------ | ------- | ------- |
+| `/`, rozmiar w bajtach         | 598 502 | 570 747 |
+| `/`, liczba elementów          | 2922    | 2763    |
+| `/features`, rozmiar w bajtach | 264 977 | 246 513 |
+| `/features`, liczba elementów  | 1465    | 1383    |
+
+## HTML zawiera tylko klasy, które mogą zadziałać [#the-html-carries-only-the-classes-that-can-apply]
+
+Każda klasa wyrenderowanego elementu to tekst, który przeglądarka pobiera, parsuje i porównuje z arkuszem stylów na każdej stronie, która ten element renderuje. `ToggleGroupItem` z shadcn dawał każdemu elementowi klasy łączące elementy grupy bez odstępów, razem z wariantem `data-[state=on]` z Radix, którego React Aria nigdy nie ustawia: 883 bajty na element, które może zastosować tylko `ToggleGroup` z `spacing={0}`. Konfigurator CLI renderuje 59 elementów w grupach z odstępami, więc strona główna niosła 52 KB klas, które nigdy nie działały. `ToggleGroupItem` dodaje teraz klasy połączonej grupy tylko wtedy, gdy `spacing` jego grupy wynosi 0, `toggle.tsx` nie zawiera już wariantu z Radix, a `toggle-group.component.test.tsx` sprawdza po jednej grupie każdego rodzaju. Dawaj współdzielonemu komponentowi klasy jednego z jego wariantów tylko tam, gdzie ten wariant jest używany.
+
+Na buildzie z `bun run build:test` wyniki Lighthouse się nie zmieniły, a HTML, który wysyła Worker, się zmniejszył:
+
+| HTML w bajtach                | Przed   | Po      |
+| ----------------------------- | ------- | ------- |
+| `/`                           | 598 502 | 546 405 |
+| `/`, po kompresji Brotli      | 47 323  | 47 106  |
+| `/de-DE`                      | 612 183 | 560 086 |
+| `/de-DE`, po kompresji Brotli | 51 270  | 50 980  |
+
+## Długa lista styluje swoje pozycje z kontenera [#a-long-list-styles-its-items-from-the-container]
+
+Ciąg klas na każdej pozycji długiej listy powtarza się w HTML-u każdej strony, która tę listę pokazuje. Każdy link do pull requestu albo wydania na liście zmian miał ten sam ciąg klas o długości 252 znaków: przy dzisiejszych 1878 takich linkach w wersji angielskiej to około 490 KB HTML-u rozłożonego na strony listy zmian i mniej więcej jedna trzecia z 1,4 MB, które ważyła lista zmian jako jedna strona. Każdy link to teraz goły `<a href aria-label>`, a `ChangelogDays` w `changelog-links.tsx` styluje je wszystkie naraz z elementu otaczającego listę, dowolnymi wariantami Tailwinda, takimi jak `[&_li>a[aria-label]]:text-muted-foreground`. Komponenty shadcn stylują swoje elementy potomne w ten sam sposób, na przykład przez `[&_svg]:shrink-0`. Zrzuty ekranu dwóch wpisów przy czterokrotnej gęstości pikseli, w jasnym i ciemnym motywie, w spoczynku i po najechaniu kursorem, po angielsku i po niemiecku, były przed zmianą i po niej identyczne co do piksela.
+
+Styluj element, który powtarza lista, z jej kontenera zawsze, gdy lista może liczyć dziesiątki pozycji, i daj selektorowi coś, co mają tylko te elementy, na przykład atrybut, żeby nie pasował do niczego innego w kontenerze.
+
+## Każda strona mieści się w budżecie HTML-u [#every-page-stays-within-an-html-budget]
+
+Przeglądarka pobiera i parsuje każdy bajt HTML-u i z każdego znacznika buduje element, zanim strona będzie kompletna, a wyszukiwarki czytają tylko określoną ilość: Bing Webmaster Tools zgłasza „HTML size is too long” powyżej miękkiego limitu 1 MB. Żadna strona się do niego nie zbliża. Lista, która stale rośnie, utrzymuje każdą swoją stronę w granicach około 450 KB w najdłuższym języku: lista zmian ma <RepositoryFact name="changelogDaysPerPage" /> dni na stronę, bo to największa liczba, przy której każda jej strona mieściła się w tej granicy, po angielsku i po ukraińsku, a jako jedna strona ważyła 1390 KB po angielsku i 1682 KB po ukraińsku. Według pomiaru z 12 grudnia 2026 roku najcięższą stroną serwisu był ukraiński wpis porównujący Vercel i Cloudflare: 662 KB, a strona główna ważyła 540 KB po angielsku i 610 KB po ukraińsku.
+
+Mierz stronę w wersji ukraińskiej, która ma najdłuższe teksty, i w angielskiej, bez kompresji: `curl -s -H "Accept-Encoding: identity" -o /dev/null -w "%{size_download}" <url>`. Pull request, który dodaje znaczniki do każdej strony, podaje, ile ich przybyło, tak jak pull request menu na telefonie podał swoje 10,3 KB.
+
+`scripts/verify-build.ts` przerywa build, gdy prerenderowana strona ma więcej niż <RepositoryFact name="pageHtmlMaxKilobytes" /> KB HTML-u (`PAGE_HTML_MAX_KILOBYTES` w `src/modules/_core/constants/performance.ts`), wymienia każdą taką stronę z jej rozmiarem, a gdy build przechodzi, wypisuje najcięższą stronę i jej rozmiar. Budżet zostawia najcięższej stronie około jednej piątej zapasu i jest wyraźnie poniżej limitu Binga. Strona, która go osiąga, nadaje style powtarzanemu elementowi z poziomu jego kontenera albo dzieli rosnącą listę na strony, jak opisują [Długa lista styluje swoje pozycje z kontenera](#a-long-list-styles-its-items-from-the-container) i [Lista, która stale rośnie, jest dzielona na strony](#a-list-that-keeps-growing-is-paginated), zamiast podnosić budżet. Stron, które Worker renderuje przy każdym żądaniu, takich jak strony kursów i logowanie, nie ma w wyniku builda: mierz je poleceniem powyżej.
+
+## Lista, która stale rośnie, jest dzielona na strony [#a-list-that-keeps-growing-is-paginated]
+
+Lista bez górnej granicy, taka jak lista zmian czy archiwum bloga, jest dzielona na strony o stałej liczbie pozycji, żeby żadna strona nie rosła razem z historią. Każda strona po pierwszej jest pełnoprawną stroną:
+
+- jest prerenderowana na podstawie linków paginacji na wcześniejszych stronach;
+- jako kanoniczny podaje własny adres, nigdy adres pierwszej strony, i ma alternatywy `hreflang` wszystkich języków;
+- jest w mapie witryny stron, ze swoim `lastmod`;
+- ma własny tytuł i opis, na przykład „Lista zmian, strona 2”, mieszczące się w długości, którą pokazuje wynik wyszukiwania;
+- numer strony spoza zakresu albo coś, co w ogóle nie jest liczbą, daje 404;
+- adres, który lista miała wcześniej, odpowiada kodem `301` i prowadzi na stronę, na której jest teraz jego pozycja, tak jak `/docs/project/changelog/<date>` prowadzi do `/docs/project/changelog/page/<n>#<date>`, a w przypadku dnia z pierwszej strony do `/docs/project/changelog#<date>`.
+
+Strony listy zmian, po <RepositoryFact name="changelogDaysPerPage" /> dni na każdej, to `_site.docs.project.changelog.page.$page.tsx`, przekierowanie ze starego adresu dnia to `_site.docs.project.changelog.$day.tsx`, a strony archiwum pochodzą z `src/lib/blog-archive.ts`. `content.spec.ts` sprawdza każdą stronę listy zmian z jej dniami, linkami i paginacją, przekierowanie z kotwicą i odpowiedzi 404, `e2e/data/content.pages.ts` dodaje drugą stronę do stron, które sprawdzają pozostałe specyfikacje, a `seo.spec.ts` sprawdza mapę witryny oraz adres kanoniczny i alternatywy każdej strony, która się w niej znajduje ([SEO](/docs/features/seo)).
+
+## Powiązane strony
+
+- [Wydajność](/docs/conventions/performance)
+- [Animacje i ukryty interfejs](/docs/conventions/performance/animation-and-hidden-ui)

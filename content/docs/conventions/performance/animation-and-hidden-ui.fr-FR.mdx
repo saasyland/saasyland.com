@@ -1,0 +1,81 @@
+---
+title: "Animation et interface masquée"
+description: "Apparition au défilement, animations du compositeur, contenu stable, interface masquée et navigation de la documentation qui ne travaillent pas."
+metaTitle: "Performances : animation et interface masquée"
+---
+
+## Apparition au défilement
+
+`Reveal` (`src/presentation/components/custom/landing-page/components/reveal.tsx`) fait apparaître en fondu les sections de la page d’accueil lorsqu’elles entrent dans la zone d’affichage. Il partage un seul `IntersectionObserver` entre toutes les instances, détermine dès le premier callback de l’observateur si un élément commence sous la ligne de flottaison, et écrit directement des attributs `data-reveal`, sans état React ni nouveau rendu. Une version qui conservait la visibilité dans un état React doublait le Total Blocking Time, car chaque section était rendue à nouveau et la page calculait deux fois sa mise en page. Ne le remettez pas dans un état, et ne le remplacez pas sans comparaison.
+
+Deux autres optimisations ont été mesurées et rejetées : `content-visibility: auto` sur les sections de la page d’accueil, qui cassait les liens internes vers les sections plus bas dans la page, et le chargement différé du formulaire de newsletter, qui obtenait un score identique ou moins bon que son rendu direct.
+
+## N’animez que ce qu’exécute le compositeur [#animate-only-what-the-compositor-runs]
+
+Une transition ou une animation ne change que `opacity` et l’endroit où un élément est dessiné ou la taille à laquelle il l’est : `translate`, `scale`, `rotate` ou `transform`. Le compositeur du navigateur les exécute sur un thread à lui, si bien qu’elles restent fluides pendant que le thread principal hydrate la page. Toute autre propriété, comme `height`, `top` ou `width`, oblige le navigateur à recalculer la mise en page ou à repeindre sur le thread principal à chaque image.
+
+- **Nommez la propriété que définit l’utilitaire.** Dans Tailwind 4, les utilitaires `translate-*`, `scale-*` et `rotate-*` définissent les propriétés `translate`, `scale` et `rotate`, pas `transform`. `transition-transform` énumère les quatre, mais une transition écrite à la main nomme la propriété elle-même : `transition-[opacity,translate]`, comme le fait la liste du menu du téléphone dans `mobile-menu.tsx`. Cette liste nommait auparavant `transform`, si bien que son glissement ne s’exécutait jamais et que seule son opacité changeait, sur le thread principal.
+- **Donnez à WebKit une valeur d’arrivée.** Un élément qui entre depuis une valeur `starting:`, comme `starting:-translate-y-2`, définit aussi la valeur sur laquelle il s’arrête, comme `translate-y-0`. Sans elle, WebKit ne lance aucune transition.
+- **Rien ne bouge avec les animations réduites.** Chaque transition porte `motion-reduce:transition-none`, et les composants de Motion suivent `MotionConfig reducedMotion="user"` ([Accessibilité](/docs/conventions/accessibility)).
+
+`navigation.spec.ts` ouvre le menu du téléphone et lit dans `getAnimations()` les transitions qu’il a lancées : `opacity` et `translate` seulement, et aucune avec les animations réduites. Une animation qui s’exécute pendant qu’une page se charge ou s’ouvre reçoit la même vérification.
+
+`performance/transition-names-property` et `performance/starting-end-value`, dans `src/platform/lint/performance-plugin.ts`, font échouer `bun run check` sur une liste de classes de `src` dont le `transition-[…]` nomme `transform` sans utilitaire `transform-[…]` qui le définisse, et sur une valeur `starting:` de translate, scale ou rotate sans la valeur sur laquelle elle se termine. La première règle a trouvé dix-neuf listes de classes : le retour à l’appui du bouton shadcn, des appels à l’action et des liens de la section des tarifs, `active:translate-y-px`, se trouvait derrière des transitions qui nommaient `transform`, si bien qu’un appui déplaçait le bouton d’un pixel en une seule image au lieu de l’adoucir, et les signes plus de la FAQ et du programme du cours se repliaient avec `scale-y-0` derrière `transition-[opacity,transform]`. Ils nomment désormais `translate` et `scale`.
+
+## Le contenu qui arrive plus tard garde sa taille
+
+Une page prérendue s’affiche avant qu’aucun script ne s’exécute : une section qui se remplit ensuite doit donc tenir dans la place qu’on lui a donnée. Le bloc des cours de la page d’accueil en est une : il lit les cours publiés quand le défilement l’approche, et son espace réservé supposait auparavant deux cours de six leçons chacun, si bien que le bloc grandissait ou rétrécissait à l’arrivée des cours et déplaçait tout ce qui se trouvait dessous de cent pixels ou plus. Ses colonnes contiennent désormais un ensemble fixe de lignes uniques, l’espace réservé dessine les mêmes lignes et ses messages s’inscrivent dans un cadre de la taille d’une colonne, si bien que chaque état a la même hauteur à toutes les largeurs (voir [Cours](/docs/features/courses)). Le nombre d’étoiles de la page d’accueil fait de même avec un squelette aussi haut que le nombre. Écrire les cours dans le HTML prérendu n’est pas une option : le build n’a pas la base de données de production, et rendre la page d’accueil dans le Worker à chaque requête ferait perdre le temps jusqu’au premier octet que le prérendu fait gagner.
+
+La documentation réserve de la même façon la colonne de sa table des matières. La table des matières suit l’article dans le HTML, donc un élément vide placé avant l’article, `#nd-toc-column`, réserve sa colonne, et l’article a sa largeur et sa place définitives dans chaque image que dessine le navigateur, avant même l’arrivée de la table des matières (voir [Site de documentation](/docs/features/docs-site)).
+
+La colonne de la barre latérale est fixée par la mise en page de la documentation elle-même, `#nd-docs-layout` dans `globals.css`, et non par une règle qui attend que la barre latérale soit dans le document. Fumadocs anime cette colonne, donc quand le navigateur dessinait la mise en page avant l’arrivée de la barre latérale, la colonne s’ouvrait à partir de rien pendant que l’article arrivait, et l’article glissait vers la droite et recoupait ses lignes sous les yeux du visiteur. `navigation.spec.ts` sert une page de la documentation coupée avant sa barre latérale et vérifie que la colonne de la barre latérale a déjà sa largeur définitive.
+
+## L’interface masquée ne travaille pas [#hidden-ui-does-no-work]
+
+Une interface que le visiteur ne peut pas voir à la largeur actuelle ou dans l’état actuel, comme un menu fermé, un tiroir, une boîte de dialogue ou la barre latérale des grands écrans sur un téléphone, ne coûte rien tant qu’elle reste masquée : elle n’est ni mise en page, ni mesurée, ni amenée à l’écran par défilement, ni animée.
+
+- **Rendez-la à l’ouverture.** Un composant qui ne s’affiche qu’une fois ouvert ne rend rien tant qu’il est fermé et se démonte une fois fermé, comme le menu de la documentation sur un téléphone. Quand le HTML doit le contenir pour qu’il fonctionne avant l’hydratation, comme le menu du téléphone, un popover fermé est en `display: none`, ce qui le tient à l’écart du calcul des styles et de la mise en page.
+- **Masquez-la avec `display: none`, pas seulement à la vue.** Avec `invisible`, `opacity-0` ou une transformation qui le sort de l’écran, l’élément et tout ce qu’il contient sont quand même mis en page. Le menu fermé de la documentation de Fumadocs était `invisible`, si bien qu’un téléphone mettait en page environ 250 objets qu’il n’affichait jamais et jouait leur animation de fermeture au montage du menu, en recalculant la mise en page à chaque image pendant 250 ms.
+- **Aucun effet ne travaille sur ce qui est masqué.** Un effet de mise en page qui mesure, un `scrollIntoView` et une animation de fermeture ne s’exécutent que tant que leur élément est affiché, et un composant qui apprend par une requête média s’il est affiché attend cette requête avant de mesurer ou de faire défiler.
+
+Un composant de ce genre reçoit un test qui vérifie qu’il n’est pas dans le document tant qu’il est fermé, comme `content-chrome.spec.ts` le vérifie pour le menu de la documentation. La section suivante donne la mesure qui fonde cette règle et les patchs qui y conforment Fumadocs et Base UI.
+
+## La navigation masquée de la documentation ne travaille pas sur un téléphone [#hidden-docs-navigation-does-no-work-on-a-phone]
+
+Dans PageSpeed Insights, le 8 décembre 2026, la page d'installation obtenait 99 sur mobile, avec un Speed Index de 3,1 secondes pour un Largest Contentful Paint de 1,4 seconde, et cette page 99 avec 2,9 et 1,5 secondes ; toutes les autres pages publiques obtenaient 100. Lighthouse estime le Speed Index d'un téléphone à partir des images qu'il a enregistrées pendant le chargement de la page et des moments où sa simulation termine les tâches qui calculent la mise en page, chacune pondérée par sa durée. Les pages de la documentation affichaient leur dernière image aussi tôt que les autres pages, la différence tenait donc à la mise en page : dans les rapports mobiles de `/docs`, de la page d'installation et de cette page, ces tâches se terminaient, selon cette moyenne pondérée, 3,3 à 3,5 secondes après le début du chargement simulé.
+
+Elles venaient de la navigation de la documentation, qu'un téléphone n'affiche pas tant qu'on ne l'ouvre pas. Fumadocs choisit entre la barre latérale des grands écrans et le menu des téléphones avec `(width < 768px)`, qu'il ne lit qu'une fois la page hydratée :
+
+- Un téléphone hydratait la barre latérale des grands écrans que le CSS y masque. La barre latérale faisait défiler son lien courant jusqu'à le rendre visible, et sa zone de défilement Base UI se mesurait dans une microtâche à son montage, si bien que le navigateur calculait la mise en page dans les tâches qui l'hydrataient.
+- Dès que la requête correspondait, Fumadocs construisait le menu fermé avec tous les liens de l'arbre des pages, invisible mais mis en page, et jouait son animation de fermeture, si bien que le navigateur recalculait la mise en page à chaque image pendant 250 ms.
+
+`patches/@fumadocs%2Fbase-ui@16.20.4.patch` ne construit le menu que tant qu'il est ouvert ou en train de se fermer et ne fait défiler une barre latérale jusqu'à son lien courant que si la requête l'affiche, et `patches/@base-ui%2Freact@1.9.0.patch` laisse la première mesure d'une zone de défilement à son `ResizeObserver`, qui signale une taille après la mise en page du navigateur et seulement une fois que la zone en a une ([Dépendances](/docs/conventions/dependencies)). Sur un téléphone, plus rien n'oblige le navigateur à calculer la mise en page d'une page de la documentation pendant son hydratation ; sur un grand écran, la barre latérale défile jusqu'à son lien courant comme avant.
+
+Lighthouse 13 avec le préréglage mobile sur des builds `bun run build:test` derrière un proxy HTTP/2 avec Brotli, cinq exécutions alternées par page et par build, médianes. La colonne de la mise en page est la moyenne pondérée décrite plus haut, calculée à partir du Speed Index de chaque rapport et du Speed Index de ses images enregistrées :
+
+| Page                                            | Score sur mobile | Speed Index sur mobile | Mise en page sur mobile | Total Blocking Time sur mobile |
+| ----------------------------------------------- | ---------------- | ---------------------- | ----------------------- | ------------------------------ |
+| `/docs/getting-started/installation`            | 100 → 100        | 1 789 → 1 287 ms       | 2 405 → 1 275 ms        | 31 → 11 ms                     |
+| `/docs/conventions/performance`                 | 100 → 100        | 1 918 → 1 743 ms       | 2 394 → 1 937 ms        | 10 → 8 ms                      |
+| `/docs`                                         | 100 → 100        | 1 878 → 1 253 ms       | 2 788 → 1 269 ms        | 14 → 14 ms                     |
+| `/`                                             | 100 → 100        | 1 580 → 1 502 ms       | 1 390 → 1 402 ms        | 2 → 6 ms                       |
+| `/features`                                     | 100 → 100        | 1 263 → 1 264 ms       | 1 462 → 1 383 ms        | 1 → 2 ms                       |
+| `/blog/best-saas-boilerplates-and-starter-kits` | 100 → 100        | 1 289 → 1 497 ms       | 1 232 → 1 240 ms        | 20 → 48 ms                     |
+
+`/`, `/features` et l'article de blog n'affichent ni la navigation de la documentation ni aucune zone de défilement Base UI : leur colonne de mise en page reste où elle était, et leur Speed Index varie avec les images que chaque exécution a enregistrées.
+
+Sur un grand écran, le changement ne fait que laisser la première mesure de la barre latérale à l'observer. Les exécutions de Lighthouse pour ordinateur, faites pendant que d'autres builds maintenaient cette machine à une charge moyenne de 12 à 25, variaient de 10 à 25 points d'une exécution à l'autre sur `/`, `/features` et l'article de blog autant que sur les pages de la documentation ; les chiffres pour ordinateur sont donc les tâches longues que Chromium a lui-même enregistrées pendant un chargement complet à 1440 × 900 pixels et avec un processeur ralenti sept fois, huit chargements par page et par build, médianes :
+
+| Page                                 | Thread principal bloqué par des tâches longues | Tâche la plus longue |
+| ------------------------------------ | ---------------------------------------------- | -------------------- |
+| `/docs/getting-started/installation` | 256 → 220 ms                                   | 191 → 183 ms         |
+| `/docs/conventions/performance`      | 328 → 318 ms                                   | 188 → 192 ms         |
+| `/docs`                              | 231 → 223 ms                                   | 190 → 186 ms         |
+
+`e2e/specs/content-chrome.spec.ts` vérifie sur un téléphone que le menu de la documentation n'existe qu'une fois que son bouton l'ouvre et qu'il a disparu une fois fermé, et `docs-toolbar.component.test.tsx` qu'un téléphone ne construit le menu qu'à son ouverture et que la barre latérale de la documentation n'est mesurée qu'une fois que le navigateur signale sa taille.
+
+## Pages associées
+
+- [Performances](/docs/conventions/performance)
+- [CSS, polices et médias](/docs/conventions/performance/css-fonts-media)
+- [Taille des pages](/docs/conventions/performance/page-size)

@@ -106,7 +106,7 @@ export const categoryZodSchemas = {
 }
 ```
 
-Forms validate with these schemas in the browser, so the file takes its tuples and limits from `category.constants.ts` and imports nothing from Drizzle or `category.schema.ts`. A build in which `drizzle-orm` reaches the browser fails; see [Keep the ORM out of the browser](/docs/conventions/performance#keep-the-orm-out-of-the-browser).
+Forms validate with these schemas in the browser, so the file takes its tuples and limits from `category.constants.ts` and imports nothing from Drizzle or `category.schema.ts`. A build in which `drizzle-orm` reaches the browser fails; see [Keep the ORM out of the browser](/docs/conventions/performance/entry-script#keep-the-orm-out-of-the-browser).
 
 Add `messages/<locale>/<table>.validations.json` for every locale with every key the schemas use. A form that validates with these schemas passes the `<table>.validations` namespace to `ValidationFieldError`, and the layout or route that renders the form lists that namespace in `NAMESPACES`.
 

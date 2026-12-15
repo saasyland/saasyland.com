@@ -149,7 +149,7 @@ export const chapterZodSchemas = {
 ```
 
 - `<table>.zod.ts` imports `* as zod from "zod"` and exports a single object whose keys are the operation names.
-- Forms validate with the same schemas in the browser, so `<table>.zod.ts` imports nothing from Drizzle or from a `.schema.ts`. Enum tuples and lengths come from `<table>.constants.ts`, which the table imports too, so the column and the schema share one definition. The client build fails when `drizzle-orm` reaches the browser; see [Keep the ORM out of the browser](/docs/conventions/performance#keep-the-orm-out-of-the-browser).
+- Forms validate with the same schemas in the browser, so `<table>.zod.ts` imports nothing from Drizzle or from a `.schema.ts`. Enum tuples and lengths come from `<table>.constants.ts`, which the table imports too, so the column and the schema share one definition. The client build fails when `drizzle-orm` reaches the browser; see [Keep the ORM out of the browser](/docs/conventions/performance/entry-script#keep-the-orm-out-of-the-browser).
 - No Zod schema is derived from the table: nothing validates a whole row at runtime, and the row types in the module interface come from `$inferSelect` and `$inferInsert`.
 - Fields come from `src/modules/_core/utils/zod-fields.ts` (`idField`, `localeField`, `slugField`) and from shared fragments in the same file, never re-declared per schema.
 - Paginated lists reuse `paginationSchema`; single-record operations take an object such as `{ courseId }`, never a bare string.

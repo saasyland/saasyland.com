@@ -1,0 +1,1 @@
+- Fixed: a query in the browser no longer retries an error the server answered, such as not found, forbidden, a refused session or invalid input, so it reaches its error at once instead of after about seven seconds of backoff; failed requests and internal errors still retry, and the server never does. See [Data fetching and caching](/docs/conventions/data-fetching).

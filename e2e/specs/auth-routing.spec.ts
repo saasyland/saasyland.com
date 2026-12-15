@@ -1,9 +1,12 @@
+import type { Page } from "@playwright/test"
+
 import { LOCAL_SERVER_ORIGIN } from "~/src/data/local-server"
 import { SESSION_EXPIRED_CODE } from "~/src/integrations/better-auth/auth.errors"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { SESSION_STALE_TIME_MS } from "~/src/modules/session/session.constants"
 import { ROUTES } from "~/src/routes"
 import { TEST_ACCOUNTS, TEST_PASSWORD, TWO_FACTOR_TEST_EMAILS } from "~/e2e/data/accounts"
+import { SERVER_FUNCTION_PATH, builtServerFunction } from "~/e2e/fixtures/server-functions"
 import { completeTwoFactorThroughTheApi } from "~/e2e/fixtures/two-factor"
 import { expect, test } from "~/e2e/fixtures/auth"
 import { BasePage } from "~/e2e/pages"
@@ -13,7 +16,32 @@ import authNavigation from "~/messages/en-US/navigation.auth.json" with { type: 
 
 const LANDING_CPU_SLOWDOWN = 4
 
-const SERVER_FUNCTION_PATH = "/_serverFn/"
+const LESSON_PROGRESS_FUNCTION = "getCompletedLessons"
+
+const SESSION_FUNCTION = "getCurrentSession"
+
+const signInAsCustomer = async (page: Page, origin: string): Promise<void> => {
+  const signedIn = await page.request.post("/api/auth/sign-in/email", {
+    data: { email: TEST_ACCOUNTS[1].email, password: TEST_PASSWORD },
+    headers: { "CF-Connecting-IP": `2001:db8:${crypto.randomUUID().slice(0, 4)}::`, Origin: origin },
+  })
+  expect(signedIn.ok()).toBe(true)
+}
+
+const serverFunctionPath = async (name: string): Promise<string> => `${SERVER_FUNCTION_PATH}${(await builtServerFunction(name)).id}`
+
+const openWorkspace = async (page: Page, appPage: BasePage): Promise<void> => {
+  const path = await serverFunctionPath(LESSON_PROGRESS_FUNCTION)
+  const lessonProgressRead = page.waitForResponse((response) => response.url().includes(path))
+  await page.goto(ROUTES.APP.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  await appPage.waitForAppReady()
+  await lessonProgressRead
+}
+
+const signOutElsewhere = async (page: Page): Promise<void> => {
+  const signedOut = await page.request.post("/api/auth/sign-out", { data: {}, headers: { Origin: new URL(page.url()).origin } })
+  expect(signedOut.ok()).toBe(true)
+}
 
 test.describe("auth routing", () => {
   test("unauthenticated /admin redirects to sign-in", async ({ page }) => {
@@ -94,17 +122,10 @@ test("a client navigation once the cached session is stale rechecks an ended ses
   baseURL,
   page,
 }) => {
-  const customer = TEST_ACCOUNTS[1]
   await page.clock.install()
-  const signedIn = await page.request.post("/api/auth/sign-in/email", {
-    data: { email: customer.email, password: TEST_PASSWORD },
-    headers: { "CF-Connecting-IP": `2001:db8:${crypto.randomUUID().slice(0, 4)}::`, Origin: baseURL ?? LOCAL_SERVER_ORIGIN },
-  })
-  expect(signedIn.ok()).toBe(true)
-  await page.goto("/app", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
-  const signedOut = await page.request.post("/api/auth/sign-out", { data: {}, headers: { Origin: new URL(page.url()).origin } })
-  expect(signedOut.ok()).toBe(true)
+  await signInAsCustomer(page, baseURL ?? LOCAL_SERVER_ORIGIN)
+  await openWorkspace(page, appPage)
+  await signOutElsewhere(page)
   await page.clock.fastForward(SESSION_STALE_TIME_MS)
   await page.getByRole("navigation", { name: "App navigation", exact: true }).getByRole("link", { name: "Settings", exact: true }).click()
   await expect(page).toHaveURL(
@@ -116,7 +137,7 @@ test("a client navigation once the cached session is stale rechecks an ended ses
   await appPage.waitForAppReady()
   await expect(page.getByRole("status")).toHaveText("Your session ended. Sign in to continue to Settings.")
   await expect(authPage.signInSubmitButton()).toBeVisible()
-  await expect(page.getByText(customer.email, { exact: true })).toHaveCount(0)
+  await expect(page.getByText(TEST_ACCOUNTS[1].email, { exact: true })).toHaveCount(0)
   await page.goto("/auth/sign-up", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await expect(page).toHaveURL(/\/auth\/sign-up$/u)
   await appPage.waitForAppReady()
@@ -128,7 +149,6 @@ test("a workspace link pressed after hovering it, which already found the ended 
   baseURL,
   page,
 }) => {
-  const customer = TEST_ACCOUNTS[1]
   const serverFunctions = { finished: 0, started: 0 }
   page.on("request", (request) => {
     if (request.url().includes(SERVER_FUNCTION_PATH)) serverFunctions.started += 1
@@ -137,17 +157,11 @@ test("a workspace link pressed after hovering it, which already found the ended 
     if (request.url().includes(SERVER_FUNCTION_PATH)) serverFunctions.finished += 1
   })
   await page.clock.install()
-  const signedIn = await page.request.post("/api/auth/sign-in/email", {
-    data: { email: customer.email, password: TEST_PASSWORD },
-    headers: { "CF-Connecting-IP": `2001:db8:${crypto.randomUUID().slice(0, 4)}::`, Origin: baseURL ?? LOCAL_SERVER_ORIGIN },
-  })
-  expect(signedIn.ok()).toBe(true)
-  await page.goto("/app", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
+  await signInAsCustomer(page, baseURL ?? LOCAL_SERVER_ORIGIN)
+  await openWorkspace(page, appPage)
   const navigation = page.getByRole("navigation", { name: "App navigation", exact: true })
   await appPage.waitForHydration(navigation)
-  const signedOut = await page.request.post("/api/auth/sign-out", { data: {}, headers: { Origin: new URL(page.url()).origin } })
-  expect(signedOut.ok()).toBe(true)
+  await signOutElsewhere(page)
   await page.clock.fastForward(SESSION_STALE_TIME_MS)
   const settings = navigation.getByRole("link", { name: "Settings", exact: true })
   const startedBeforeHover = serverFunctions.started
@@ -167,20 +181,52 @@ test("a workspace link pressed after hovering it, which already found the ended 
   await expect(page.getByRole("status")).toHaveText("Your session ended. Sign in to continue to Settings.")
 })
 
+test("a workspace read refused because the session ended elsewhere sends the visitor to sign-in without retrying it, saying the session ended", async ({
+  appPage,
+  baseURL,
+  page,
+}) => {
+  const [progressPath, sessionPath] = await Promise.all([serverFunctionPath(LESSON_PROGRESS_FUNCTION), serverFunctionPath(SESSION_FUNCTION)])
+  const requested = Promise.withResolvers<void>()
+  const released = Promise.withResolvers<void>()
+  const readsAfterRefusal: string[] = []
+  await page.route(`**${progressPath}*`, async (route) => {
+    requested.resolve()
+    await released.promise
+    await route.continue()
+  })
+  await signInAsCustomer(page, baseURL ?? LOCAL_SERVER_ORIGIN)
+  await page.goto(ROUTES.APP.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  await appPage.waitForAppReady()
+  await requested.promise
+  await signOutElsewhere(page)
+  page.on("request", (request) => {
+    if (request.url().includes(progressPath)) readsAfterRefusal.push(LESSON_PROGRESS_FUNCTION)
+    if (request.url().includes(sessionPath)) readsAfterRefusal.push(SESSION_FUNCTION)
+  })
+
+  released.resolve()
+
+  await expect(page).toHaveURL(
+    (url) =>
+      url.pathname === ROUTES.AUTH.SIGN_IN &&
+      url.searchParams.get("redirect") === ROUTES.APP.INDEX &&
+      url.searchParams.get("error") === SESSION_EXPIRED_CODE,
+  )
+  await appPage.waitForAppReady()
+  await expect(page.getByRole("status")).toHaveText("Your session ended. Sign in to continue to Overview.")
+  expect(readsAfterRefusal[0]).toBe(SESSION_FUNCTION)
+})
+
 test("a signed-in visitor who presses a header link while the landing page hydrates opens the workspace without a hydration error", async ({
   appPage,
   baseURL,
   browserName,
   page,
 }) => {
-  const customer = TEST_ACCOUNTS[1]
   const errors: string[] = []
   page.on("pageerror", (error) => errors.push(error.message))
-  const signedIn = await page.request.post("/api/auth/sign-in/email", {
-    data: { email: customer.email, password: TEST_PASSWORD },
-    headers: { "CF-Connecting-IP": `2001:db8:${crypto.randomUUID().slice(0, 4)}::`, Origin: baseURL ?? LOCAL_SERVER_ORIGIN },
-  })
-  expect(signedIn.ok()).toBe(true)
+  await signInAsCustomer(page, baseURL ?? LOCAL_SERVER_ORIGIN)
   if (browserName === "chromium") {
     const devtools = await page.context().newCDPSession(page)
     await devtools.send("Emulation.setCPUThrottlingRate", { rate: LANDING_CPU_SLOWDOWN })

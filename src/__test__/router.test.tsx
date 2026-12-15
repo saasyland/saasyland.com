@@ -9,6 +9,7 @@ import { IntlProvider } from "use-intl/react"
 import { afterEach, expect, it, vi } from "vite-plus/test"
 
 import { recheckRefusedSession, recordUserDataOwner, rerouteRevalidatedSession } from "~/src/integrations/better-auth/auth.routes"
+import { retryTransientFailures } from "~/src/integrations/tanstack-query/query.retry"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { ROOT_NAMESPACES, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 
@@ -46,6 +47,7 @@ vi.mock("~/src/routeTree.gen", async () => {
 })
 
 afterEach(() => {
+  vi.unstubAllEnvs()
   beforeLoad.mockReset()
   vi.mocked(recheckRefusedSession).mockClear()
   vi.mocked(recordUserDataOwner).mockClear()
@@ -166,4 +168,13 @@ it("shows every change to the query cache to the record of whose data it holds a
 it("leaves loading to TanStack Query: a preloaded route runs its loader again, which reads the query cache", () => {
   expect(getRouter().options).toMatchObject({ defaultPreloadStaleTime: 0 })
   expect(getRouter().options.defaultStaleTime).toBeUndefined()
+})
+
+it.each([
+  { retry: retryTransientFailures, ssr: false, where: "in the browser, only the queries whose failure can pass" },
+  { retry: false, ssr: true, where: "never on the server, which is TanStack Query's default there" },
+])("retries $where", ({ retry, ssr }) => {
+  vi.stubEnv("SSR", ssr)
+
+  expect(getRouter().options.context.queryClient.getDefaultOptions().queries?.retry).toBe(retry)
 })

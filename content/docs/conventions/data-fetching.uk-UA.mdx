@@ -60,6 +60,7 @@ const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       gcTime: QUERY_GC_TIME_MS,
+      retry: import.meta.env.SSR ? false : retryTransientFailures,
       staleTime: QUERY_STALE_TIME_MS,
     },
   },
@@ -67,6 +68,8 @@ const queryClient = new QueryClient({
 ```
 
 Запит, якому потрібна інша актуальність, задає `staleTime` іменованою константою, що пояснює причину: `LESSON_PLAYBACK_STALE_MS` (<RepositoryFact name="lessonPlaybackStaleHours" unit="hour" />, у межах терміну дії підписаної URL-адреси відтворення), `STAR_COUNT_REFRESH_AFTER_MS` для кількості зірок GitHub (у тестовій збірці `starCountStaleTime` замінює її на `Infinity`), `Infinity` для повідомлень перекладу, які змінюються лише з розгортанням. Ніколи не створюйте `QueryClient` на рівні модуля: на сервері він передав би дані одного користувача наступному запиту.
+
+У браузері невдалий запит повторюється лише тоді, коли збій може минути. `retryTransientFailures` (`src/integrations/tanstack-query/query.retry.ts`) повторює його до `QUERY_MAX_RETRIES` разів, якщо тільки сервер не відповів одним із кодів помилок застосунку або помилкою Better Auth, крім `INTERNAL_ERROR`, яку той самий запит отримав би знову: відсутній запис, відхилена сесія чи неправильні дані одразу доходять до своєї межі помилок, а не після наростаючих затримок TanStack Query. `redirect()` чи `notFound()`, які кидає серверна функція, теж ніколи не повторюються, тож маршрутизатор одразу за ними переходить. Лоадери й guards, що викликають `queryClient.query()`, дотримуються того самого правила, бо цей метод застосовує типові налаштування клієнта. Сервер ніколи не повторює запитів, як і TanStack Query за замовчуванням ([Query Retries](https://tanstack.com/query/latest/docs/framework/react/guides/query-retries)).
 
 ## Loader-и завантажують наперед, компоненти читають
 

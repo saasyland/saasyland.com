@@ -5,6 +5,7 @@ import { getGlobalStartContext } from "@tanstack/react-start"
 
 import { recheckRefusedSession, recordUserDataOwner, rerouteRevalidatedSession } from "~/src/integrations/better-auth/auth.routes"
 import { QUERY_GC_TIME_MS, QUERY_STALE_TIME_MS, ROUTER_PRELOAD_STALE_TIME_MS } from "~/src/integrations/tanstack-query/query.cache"
+import { retryTransientFailures } from "~/src/integrations/tanstack-query/query.retry"
 import { LOCALE_REWRITE } from "~/src/integrations/use-intl/i18n.utils"
 import "~/src/integrations/zod/zod.config"
 
@@ -48,6 +49,7 @@ export const getRouter = () => {
     defaultOptions: {
       queries: {
         gcTime: QUERY_GC_TIME_MS,
+        retry: import.meta.env.SSR ? false : retryTransientFailures,
         staleTime: QUERY_STALE_TIME_MS,
       },
     },

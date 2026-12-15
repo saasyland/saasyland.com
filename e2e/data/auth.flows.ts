@@ -200,6 +200,11 @@ export const AUTH_FLOWS = [
         spec: "auth-routing.spec.ts",
         title: "a workspace link pressed after hovering it, which already found the ended session, still says the session ended",
       },
+      {
+        spec: "auth-routing.spec.ts",
+        title:
+          "a workspace read refused because the session ended elsewhere sends the visitor to sign-in without retrying it, saying the session ended",
+      },
     ],
   },
   {

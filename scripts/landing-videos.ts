@@ -15,6 +15,7 @@ import { localeField } from "~/src/modules/_core/utils/zod-fields"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
 import { OFFERED_COURSE_TIER } from "~/src/modules/license/license.constants"
 
+import { COURSE_CURRICULUM_FILE } from "~/src/data/courses"
 import {
   LANDING_TOUR_COURSE,
   LANDING_VIDEO_DIRECTORY,
@@ -37,7 +38,6 @@ const REMOTION = "remotion"
 
 const remotion = (): string => packageExecutable(PACKAGE_EXECUTABLE.REMOTION, resolve(REMOTION))
 const BUNDLE_DIRECTORY = "bundle"
-const CURRICULUM = "content/courses/saasy-land-courses.json"
 const WORK_PREFIX = "saasyland-landing-videos-"
 const FULL_POSTER_QUALITY = "90"
 const RESPONSIVE_POSTER_QUALITY = "82"
@@ -90,11 +90,11 @@ const run = (command: string, args: readonly string[], cwd = process.cwd()): voi
 }
 
 const tourCourse = (locale: SupportedLocale): LandingVideoProps["course"] => {
-  const document = courseZodSchemas.courseDocument.parse(JSON.parse(readFileSync(CURRICULUM, "utf8")))
+  const document = courseZodSchemas.courseDocument.parse(JSON.parse(readFileSync(COURSE_CURRICULUM_FILE, "utf8")))
   const course = document.courses.find(({ slug }) => slug === LANDING_TOUR_COURSE)
 
   if (course === undefined) {
-    throw new Error(`${CURRICULUM} has no course ${LANDING_TOUR_COURSE}`)
+    throw new Error(`${COURSE_CURRICULUM_FILE} has no course ${LANDING_TOUR_COURSE}`)
   }
 
   return {

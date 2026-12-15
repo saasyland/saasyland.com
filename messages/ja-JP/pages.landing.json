@@ -178,7 +178,7 @@
       "course": {
         "label": "Complete",
         "market": "通常は別途購入",
-        "ours": "同じ決済に含まれ、コースは提供予定"
+        "ours": "同じ決済に含まれ、カタログのすべてのコース（現在 {publishedCourses, number} 件）を利用可能"
       },
       "license": {
         "label": "クライアントプロジェクト",

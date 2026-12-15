@@ -38,8 +38,7 @@
         "reactprojects": "Darmowy dożywotni dostęp do {reactprojects}",
         "angularprojects": "Darmowy dożywotni dostęp do {angularprojects}",
         "support": "Priorytetowe wsparcie z odpowiedzią w ciągu {supportResponseDays, plural, =1 {jednego dnia roboczego} few {# dni roboczych} many {# dni roboczych} other {# dnia roboczego}}",
-        "course": "Kurs wideo: od pustego folderu do produkcji",
-        "walkthrough": "Pełne omówienie kodu, moduł po module"
+        "courses": "Każdy kurs z katalogu, obecnie {publishedCourses, number}, z każdą lekcją od chwili publikacji"
       }
     },
     "agency": {

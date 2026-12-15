@@ -178,7 +178,7 @@
       "course": {
         "label": "Komplet",
         "market": "Zwykle osobny zakup",
-        "ours": "Ta sama płatność; kurs jest w przygotowaniu"
+        "ours": "Ta sama płatność; każdy kurs z katalogu, obecnie {publishedCourses, number}"
       },
       "license": {
         "label": "Projekty klienckie",

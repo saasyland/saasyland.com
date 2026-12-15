@@ -6,7 +6,7 @@ metaDescription: "SaaSy Land：選んだスタックで素のコードを書き�
 excerpt: "認証からマーケティングサイトまで、どの SaaS でも作り直すことになる部分を、テストスイートとカバレッジゲートが最初から検証しています。いま使えるもの、提供予定のもの、そして支払う前にすべての数字を確認する方法を説明します。"
 author: piotr-borowiecki
 date: 2026-08-15
-updated: 2026-12-12
+updated: 2026-12-15
 image: /images/blog/saasy-land-release.webp
 imageAlt: "細かいグリッドの上で、シアンの基準線に沿ってグレーと白の正方形が並んでいます。"
 tags:
@@ -20,7 +20,7 @@ faq:
       SaaSy Land は本番運用向けの SaaS スターターキットで、CLI のライセンスとして販売しています。CLI は選んだスタックで素のコードを書き出し、現在は Cloudflare Workers または自前のサーバー上の React と TanStack Start に対応しています。CLI はお使いの端末でライセンスキーを有効化し、コンフィギュレーターで選択できるオプションから、回答したスタックだけを書き出します。{billingGeneration, select, available {選べるのは、自分のデータベースで動く認証、課金、トランザクションメール、管理画面、{languages, number} ロケールの国際化です。} other {選べるのは、自分のデータベースで動く認証、トランザクションメール、管理画面、{languages, number} ロケールの国際化で、課金は今後提供予定です。}}このサイトの公開ソースには同じコードがあり、{testFiles, number} 個のテストファイルと {coverageThreshold, number}% のカバレッジゲートが CI でそれらを検証しています。支払いは <corePrice></corePrice> からの一度だけで、ユーザーごとの料金はかかりません。
   - question: SaaSy Land の価格はいくらですか？
     answer: >-
-      買い切りの 3 つのプランがあります。Core は <corePrice></corePrice> で、いま使えるのは同時に {coreMachines, number} 台の端末で使えるライセンスキー付きの CLI、コアの無期限アップデート、選んだモジュールだけを含む生成済みアプリのソース、統合済みの Better Auth・Resend、{billingGeneration, select, available {{coverageThreshold, number}% ゲート付きの完全なテストスイート、無制限のプロジェクト、選んだプロバイダーで統合済みの課金です。} other {{coverageThreshold, number}% ゲート付きの完全なテストスイート、無制限のプロジェクトです。選んだプロバイダーで統合済みの課金は提供され次第加わります。}}Complete は <completePrice></completePrice> で、いまは優先サポートと {completeMachines, number} 台の端末が加わり、reactprojects.com と angularprojects.com への無期限の無料アクセス、空のフォルダーから本番環境までを構築するビデオコース、モジュールごとのコード解説は提供され次第加わります。Agency は <agencyPrice></agencyPrice> で、いまは {callMinutes, number} 分間のアーキテクチャ相談、{agencyMachines, number} 台の端末、ホワイトラベル対応の無制限のクライアント案件が加わり、コース、reactprojects.com、angularprojects.com のチーム用シート、作者とやり取りできるプライベートな Discord チャンネル、ページデザイナー用の Figma ファイルは提供され次第加わります。サブスクリプションも、シート単位の料金も、月間アクティブユーザーに応じた課金もありません。各プランのカードには、そのキーを同時に有効化できる端末の台数が表示され、CI リポジトリは 1 台として数えます。
+      買い切りの 3 つのプランがあります。Core は <corePrice></corePrice> で、いま使えるのは同時に {coreMachines, number} 台の端末で使えるライセンスキー付きの CLI、コアの無期限アップデート、選んだモジュールだけを含む生成済みアプリのソース、統合済みの Better Auth・Resend、{billingGeneration, select, available {{coverageThreshold, number}% ゲート付きの完全なテストスイート、無制限のプロジェクト、選んだプロバイダーで統合済みの課金です。} other {{coverageThreshold, number}% ゲート付きの完全なテストスイート、無制限のプロジェクトです。選んだプロバイダーで統合済みの課金は提供され次第加わります。}}Complete は <completePrice></completePrice> で、いまは優先サポートと {completeMachines, number} 台の端末が加わり、reactprojects.com と angularprojects.com への無期限の無料アクセスは提供され次第、コースカタログの有料レッスンは公開され次第加わります。Agency は <agencyPrice></agencyPrice> で、いまは {callMinutes, number} 分間のアーキテクチャ相談、{agencyMachines, number} 台の端末、ホワイトラベル対応の無制限のクライアント案件が加わり、コース、reactprojects.com、angularprojects.com のチーム用シート、作者とやり取りできるプライベートな Discord チャンネル、ページデザイナー用の Figma ファイルは提供され次第加わります。サブスクリプションも、シート単位の料金も、月間アクティブユーザーに応じた課金もありません。各プランのカードには、そのキーを同時に有効化できる端末の台数が表示され、CI リポジトリは 1 台として数えます。
   - question: SaaSy Land のコードカバレッジは本当に {coverageThreshold, number}% ですか？
     answer: >-
       はい。ステートメント、ブランチ、関数、行のすべてで {coverageThreshold, number}% であり、バッジではなくゲートです。このサイトの公開ソースでは、カバレッジ設定が対象とするコードに {coverageThreshold, number}% のしきい値があり、生成ファイル、テスト基盤、shadcn のプリミティブは vite.config.ts で明示的に除外しています。{testFiles, number} 個の Vitest ファイルと {e2eSpecs, number} 個の Playwright スイートが実際のブラウザーで実行され（Chromium と WebKit をプルリクエストごとに、さらにマージキューでも）、しきい値は .github/workflows/ci.yml によってすべてのプルリクエストで強制されます。リポジトリで bun run test:coverage を実行すれば、レポートが再生成されます。
@@ -129,10 +129,11 @@ CLI は、ダウンロードしたあとで手直しに苦労するテンプレ�
     ランディングページ、料金ページ、ブログを、マーケティングチームが自社の管理画面の中で視覚的に編集できるようになり、あなた自身のコンポーネントでレンダリングされます。追加のサブスクリプションは不要です。そのための管理画面はまだありません。
   </Card>
   <Card title="エンジニア本人による動画">
-    Complete プランには 2 つのコースが提供予定です。1 つは、受け取ったコードベースをサブシステムごとに解説します。もう 1
-    つは、空のフォルダーからプロダクト全体をもう一度構築します。さらに 3 つのコースが [コースカタログ](/courses) に掲載されています。AI
+    Complete プランでは、[コースカタログ](/courses)にある <RepositoryFact name="publishedCourses" />
+     件のコースの有料レッスンをすべて開けます。1 つは受け取ったコードベースをサブシステムごとに解説し、別の 1
+    つは空のフォルダーからプロダクト全体をもう一度構築します。ほかのコースでは、AI
     コーディングエージェントを使った開発、フィードバックボードの構築、EU
-    でのソフトウェア販売です。レッスンは収録が済んだものから公開されます。
+    でのソフトウェア販売を扱います。レッスンは収録が済んだものから公開されます。
   </Card>
 </Cards>
 
@@ -167,7 +168,7 @@ TanStack Start 版をリリースした当時、カバレッジの数値は品�
 | プラン       | 価格                                   | 対象                                              | 含まれるもの                                                                                                                                                                                                                                                                                                                                                                                              |
 | ------------ | -------------------------------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Core**     | <TierPrice tier="core" /> 買い切り     | ひとりでリリースし、コードを 1 行残らず読む創業者 | いま使えるもの：ライセンスキー付きの CLI（init、activate、whoami、deactivate）を同時に <ActivationLimit tier="core" /> 台の端末で、コアの無期限アップデート、選んだモジュールだけを含む生成済みアプリのソース、統合済みの Better Auth・Resend、選んだプロバイダーで統合済みの課金、完全なテストスイートとその <RepositoryFact name="coverageThreshold" />% ゲート、商用ライセンスでの無制限のプロジェクト |
-| **Complete** | <TierPrice tier="complete" /> 買い切り | 結果だけでなく、その理由も知りたいエンジニア      | いま使えるもの：Core のすべて、<RepositoryFact name="supportResponseDays" /> 営業日以内に回答する優先サポート、<ActivationLimit tier="complete" /> 台の端末で使える CLI。提供予定：reactprojects.com と angularprojects.com への無期限の無料アクセス、空のフォルダーから本番環境までを構築するビデオコース、モジュールごとのコード解説                                                                    |
+| **Complete** | <TierPrice tier="complete" /> 買い切り | 結果だけでなく、その理由も知りたいエンジニア      | いま使えるもの：Core のすべて、<RepositoryFact name="supportResponseDays" /> 営業日以内に回答する優先サポート、<ActivationLimit tier="complete" /> 台の端末で使える CLI。提供予定：reactprojects.com と angularprojects.com への無期限の無料アクセス、カタログにある <RepositoryFact name="publishedCourses" /> 件のコースの有料レッスン（公開され次第）                                                  |
 | **Agency**   | <TierPrice tier="agency" /> 買い切り   | 制作物をクライアントに請求する制作会社            | いま使えるもの：Complete のすべて、<RepositoryFact name="callMinutes" /> 分間のアーキテクチャ相談 1 回、<ActivationLimit tier="agency" /> 台の端末で使える CLI、ホワイトラベル対応の無制限のクライアント案件。提供予定：コース、reactprojects.com、angularprojects.com のチーム用シート、作者に直接連絡できるプライベートな Discord チャンネル、ページデザイナー用の Figma ファイル                       |
 
 米ドルでの一回払いで、サブスクリプションも、シート単位の料金も、月間アクティブユーザーに応じた課金もありません。各プランのカードには、そのキーを同時に有効化できる端末の台数が表示されます。Core は <ActivationLimit tier="core" /> 台、Complete は <ActivationLimit tier="complete" /> 台、Agency は <ActivationLimit tier="agency" /> 台です。CI リポジトリは 1 台として数えます。

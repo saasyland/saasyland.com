@@ -38,8 +38,7 @@
         "reactprojects": "Kostenloser lebenslanger Zugriff auf {reactprojects}",
         "angularprojects": "Kostenloser lebenslanger Zugriff auf {angularprojects}",
         "support": "Prioritätssupport, innerhalb {supportResponseDays, plural, =1 {eines Werktages} other {von # Werktagen}} beantwortet",
-        "course": "Der Videokurs: vom leeren Ordner bis zur Produktion",
-        "walkthrough": "Vollständiger Rundgang durch den Code, Modul für Modul"
+        "courses": "Jeder Kurs im Katalog, bisher {publishedCourses, number}, mit jeder Lektion, sobald sie erscheint"
       }
     },
     "agency": {

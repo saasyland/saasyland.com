@@ -6,7 +6,7 @@ metaDescription: "Quatorze boilerplates SaaS para Next.js, TanStack Start, Svelt
 excerpt: "Agora existe um boilerplate SaaS para cada stack, de um template gratuito para Next.js a um kit Rails que você paga todo ano. Esta comparação coloca quatorze deles em uma única tabela, com cada fato lido no mesmo dia nas páginas do próprio kit, e diz qual serve para qual equipe, inclusive onde o nosso não serve."
 author: piotr-borowiecki
 date: 2026-12-05
-updated: 2026-12-09
+updated: 2026-12-15
 image: /images/blog/best-saas-boilerplates-and-starter-kits.webp
 imageAlt: "Quatorze colunas de quadrados em sete grupos, cada uma misturando quadrados cinza e contornos riscados; uma coluna, emoldurada em ciano, é branca, com um único quadrado riscado e um quadrado ciano na base."
 tags:
@@ -141,7 +141,7 @@ O **Bullet Train** é o gratuito, sob a licença MIT: Devise com dois fatores at
 
 O SaaSy Land é o meu produto, então aqui está ele, começando pelo que falta.
 
-**O que ele ainda não é.** Ele é single-tenant: sem organizações, sem convites para organizações, sem assentos. Ele não gera nenhum projeto Next.js, SvelteKit, Laravel, Django ou Rails, nenhum banco de dados Postgres e nenhum deploy na Vercel. Tudo isso está no [roadmap](/docs/project/roadmap), e não na CLI. Se o seu produto precisa de alguma dessas coisas neste mês, um kit acima que já a ofereça é a melhor escolha, e a [página de organizações](/docs/features/organizations) diz o mesmo.
+**O que a CLI gera hoje.** Um projeto TanStack Start em React, com D1 ou um arquivo SQLite via Drizzle ou Prisma ORM, Better Auth e Polar ou Stripe, para o Cloudflare Workers ou seu próprio servidor com Docker. O [roadmap](/docs/project/roadmap) lista os outros frameworks, bancos de dados e hosts do catálogo dela, entre eles Next.js, SvelteKit, Postgres e Vercel. As contas são single-tenant, com funções válidas para toda a aplicação, então se o seu produto precisa de organizações, convites para organizações ou assentos neste mês, um kit acima que já os ofereça é a melhor escolha, e a [página de organizações](/docs/features/organizations) diz o mesmo.
 
 **O que ele é.** Uma licença compra uma CLI, executada a partir da tag <RepositoryFact name="cliReleaseChannel" /> do npm, cujo comando `init` escreve um [projeto SaaS em TanStack Start](/tanstack-start) a partir das opções que você escolhe no [configurador](/#cli): Cloudflare Workers com D1, ou o seu próprio servidor como uma imagem Docker com um arquivo SQLite; Drizzle ou Prisma, sendo que o Prisma ainda não roda no seu próprio servidor; um único app, ou um app web e uma API Hono em um único workspace; Better Auth ou nenhum login; Polar, Stripe ou nenhuma cobrança; Resend ou Plunk; conteúdo MDX; e um extra de tempo real. O projeto é código puro, com os testes, o workflow de CI e um `AGENTS.md`, e registra o que foi escrito em `saasyland.json` para que você possa compará-lo com uma versão posterior; o comando `update`, que vai fazer essa comparação por você, está a caminho. O código-fonte do saasyland.com, a referência que a saída da CLI segue, é [público sob a licença MIT](/open-source), sujeito a um limite de cobertura de <RepositoryFact name="coverageThreshold" unit="percent" /> e traduzido para <RepositoryFact name="languages" /> idiomas, então você pode lê-lo antes de pagar.
 

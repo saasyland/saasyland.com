@@ -27,6 +27,7 @@ import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/executables"
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
+import { TEST_TWO_FACTOR_SECRET, TWO_FACTOR_TEST_EMAILS } from "~/e2e/data/accounts"
 import { loadLocaleMessages } from "~/scripts/i18n-messages"
 import { LOCAL_ADMIN } from "~/scripts/local-admin"
 import { ROUTES } from "~/src/routes"
@@ -180,6 +181,11 @@ const CLAIMS: readonly Claim[] = [
     value: equals({ major: REPOSITORY_FACTS.nodeVersion.split(".")[0] ?? "", version: REPOSITORY_FACTS.nodeVersion }),
   },
   { name: "the test password", pattern: /the password `(?<password>[^`]+)`/gu, value: equals({ password: REPOSITORY_FACTS.testPassword }) },
+  {
+    name: "the seeded two-factor account and its key",
+    pattern: /`(?<email>[^`]+)` uses two-factor authentication, [^:]+: add the key `(?<secret>[^`]+)`/gu,
+    value: equals({ email: TWO_FACTOR_TEST_EMAILS.join(LIST_SEPARATOR), secret: TEST_TWO_FACTOR_SECRET }),
+  },
   {
     name: "a loopback port",
     pattern: /(?:localhost|127\.0\.0\.1|-iTCP):(?<port>\d+)/gu,

@@ -6,7 +6,8 @@ import { v7 } from "uuid"
 import { COURSE_COVER_STORED_TYPES, COURSE_COVER_WIDTHS, coverObjectKey, coverVariantKey } from "~/src/modules/course/course.cover"
 import { course } from "~/src/modules/course/course.schema"
 
-const CURRICULUM = "content/courses/saasy-land-courses.json"
+import { COURSE_CURRICULUM_FILE } from "~/src/data/courses"
+
 const COVERS = "content/courses/covers"
 const COVER_EXTENSION = "webp"
 
@@ -17,9 +18,9 @@ const isReadable = (path: string): Promise<boolean> =>
 
 export const seedLocalCurriculum = async (): Promise<string> => {
   const { applyCourseImport, importSummary, planCourseImport, readCourseDocument } = await import("~/src/modules/course/course.transfer")
-  const read = readCourseDocument(await readFile(CURRICULUM, "utf8"))
+  const read = readCourseDocument(await readFile(COURSE_CURRICULUM_FILE, "utf8"))
   if (!("document" in read)) {
-    throw new Error(`${CURRICULUM} is not a course file this version can import: ${JSON.stringify(read.problems)}`)
+    throw new Error(`${COURSE_CURRICULUM_FILE} is not a course file this version can import: ${JSON.stringify(read.problems)}`)
   }
 
   const plan = await planCourseImport({ document: read.document, removeMissing: false })
@@ -30,7 +31,7 @@ export const seedLocalCurriculum = async (): Promise<string> => {
     ([entity, { create, unchanged, update }]) => `${entity} +${String(create)} ~${String(update)} =${String(unchanged)}`,
   )
 
-  return `Curriculum from ${CURRICULUM}: ${counts.join(", ")}; ${String(warnings.length)} missing videos`
+  return `Curriculum from ${COURSE_CURRICULUM_FILE}: ${counts.join(", ")}; ${String(warnings.length)} missing videos`
 }
 
 export const seedLocalCovers = async (env: Cloudflare.Env): Promise<string> => {

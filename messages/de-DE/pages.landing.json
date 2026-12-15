@@ -178,7 +178,7 @@
       "course": {
         "label": "Complete",
         "market": "In der Regel separat erhältlich",
-        "ours": "Im selben Kaufvorgang; der Kurs kommt noch"
+        "ours": "Im selben Kaufvorgang; jeder Kurs im Katalog, bisher {publishedCourses, number}"
       },
       "license": {
         "label": "Kundenprojekte",

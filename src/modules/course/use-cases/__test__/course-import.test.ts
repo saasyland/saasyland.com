@@ -25,7 +25,9 @@ import { lesson } from "~/src/modules/lesson/lesson.schema"
 import { VIDEO_UPLOAD_PART_BYTES, VIDEO_UPLOAD_STATUS } from "~/src/modules/video-upload/video-upload.constants"
 import { videoUpload } from "~/src/modules/video-upload/video-upload.schema"
 
-const CURRICULUM = readFileSync("content/courses/saasy-land-courses.json", "utf8")
+import { COURSE_CURRICULUM_FILE } from "~/src/data/courses"
+
+const CURRICULUM = readFileSync(COURSE_CURRICULUM_FILE, "utf8")
 const MISSING_ID = "01960000-0000-7000-8000-00000000dead"
 const OBJECT_KEY = "attachments/attachment-file/notes.pdf"
 const UPLOAD_ID = "01960000-0000-7000-8000-00000000e001"

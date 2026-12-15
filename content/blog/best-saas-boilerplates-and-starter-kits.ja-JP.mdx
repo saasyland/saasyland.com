@@ -6,7 +6,7 @@ metaDescription: "Next.js、TanStack Start、SvelteKit、Laravel、Django、Rail
 excerpt: "いまでは、無料の Next.js テンプレートから毎年料金を払う Rails のキットまで、どのスタックにも SaaS ボイラープレートがあります。この比較では、そのうち 14 のキットを 1 つの表にまとめ、各事実を同じ日にそれぞれのキット自身のページで確認したうえで、どのキットがどのチームに合うのかを、私たちの製品が合わない場合も含めて示します。"
 author: piotr-borowiecki
 date: 2026-12-05
-updated: 2026-12-09
+updated: 2026-12-15
 image: /images/blog/best-saas-boilerplates-and-starter-kits.webp
 imageAlt: "7 つのグループに分かれた 14 本の正方形の列があり、どの列にも灰色の正方形と×印の付いた輪郭が混ざっています。シアンの枠で囲まれた 1 本の列は白で、×印の付いた正方形が 1 つと、足元にシアンの正方形が 1 つあります。"
 tags:
@@ -141,7 +141,7 @@ DevDojo による **Wave** は無料の選択肢で、Livewire と Filament の�
 
 SaaSy Land は私の製品なので、足りない点から説明します。
 
-**まだないもの。** シングルテナントで、組織、組織への招待、シートはありません。Next.js、SvelteKit、Laravel、Django、Rails のプロジェクト、Postgres データベース、Vercel へのデプロイは生成しません。これらは CLI ではなく[ロードマップ](/docs/project/roadmap)にあります。今月そのどれかがプロダクトに必要なら、それを提供している上のキットのほうが良い選択で、[組織のページ](/docs/features/organizations)にも同じことが書かれています。
+**CLI が今日生成するもの。** React 上の TanStack Start プロジェクトで、Drizzle か Prisma ORM を介した D1 または SQLite ファイル、Better Auth、Polar または Stripe を使い、Cloudflare Workers か Docker による自前のサーバーで動きます。[ロードマップ](/docs/project/roadmap)には、カタログにあるほかのフレームワーク、データベース、ホストが載っており、Next.js、SvelteKit、Postgres、Vercel もそこに含まれます。アカウントはシングルテナントで、ロールはアプリケーション全体に適用されます。今月、組織、組織への招待、シートのどれかがプロダクトに必要なら、それを提供している上のキットのほうが良い選択で、[組織のページ](/docs/features/organizations)にも同じことが書かれています。
 
 **現在のもの。** ライセンスで購入するのは、npm の <RepositoryFact name="cliReleaseChannel" /> タグから実行する CLI です。その `init` コマンドは、[コンフィギュレーター](/#cli)で選んだオプションから [TanStack Start の SaaS プロジェクト](/tanstack-start)を書き出します。D1 を使う Cloudflare Workers か、SQLite ファイルを使う Docker イメージとしての自前のサーバー、Drizzle か Prisma（Prisma は自前のサーバーではまだ使えません）、1 つのアプリか、Web アプリと Hono の API を 1 つのワークスペースにまとめた構成、Better Auth かログインなし、Polar、Stripe、または課金なし、Resend か Plunk、MDX のコンテンツ、そしてリアルタイムの追加機能です。プロジェクトはテスト、CI ワークフロー、`AGENTS.md` を備えたプレーンなコードで、書き出した内容を `saasyland.json` に記録するので、後のリリースと比較できます。その比較を代わりに行う `update` コマンドは計画中です。CLI の出力の手本である saasyland.com のソースは [MIT ライセンスで公開](/open-source)されており、<RepositoryFact name="coverageThreshold" unit="percent" /> のカバレッジのしきい値を満たし、<RepositoryFact name="languages" /> 言語に翻訳されているので、お金を払う前に読めます。
 

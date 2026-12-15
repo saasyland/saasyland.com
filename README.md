@@ -154,6 +154,8 @@ Open <http://127.0.0.1:3000>. Sign in with any account below; each uses the pass
 | Customer with a Core licence     | `licensed@example.test` | `/app`    |
 | Customer with a Complete licence | `learner@example.test`  | `/app`    |
 
+`admin@example.test` uses two-factor authentication, which the admin console requires of staff: add the key `KRSXG5CTMVRXEZLUKRSXG5CTMVRXEZLU` (`TEST_TWO_FACTOR_SECRET` in [`e2e/data/accounts.ts`](e2e/data/accounts.ts)) to an authenticator app and enter the code it shows when the sign-in asks for one.
+
 <details>
 <summary>Details</summary>
 
@@ -244,7 +246,6 @@ Where customers buy, copy their licence key and CLI commands, see their orders a
 - A tier button opens Polar's checkout straight away over the page, in their language where Polar translates it, in the site's theme and with their email filled in; closing it unpaid leaves them where they were, focus back on the button, and a browser that cannot show it goes to Polar's checkout page, with a back button.
 - The line under the buttons says that Polar asks for the consent to immediate supply on the payment page, when the refund ends and, in a language Polar does not translate, that the payment page opens in English.
 - The licence page fetches a key that is still being issued and shows its machine limit the moment it arrives. Until the address is confirmed, the key's place on the card and in the steps names the address the confirmation link went to; a refunded or revoked licence says so without the key or commands and offers a new licence or support.
-- Once a page offers another Polar product, its buyer lands on `/app/billing` and the page waits until Polar's order arrives.
 - The sidebar links to the courses with the lessons the customer has finished.
 - A new email address is confirmed from the old address, then verified at the new one. GitHub and Google connect and disconnect without ever losing the last way to sign in. The account is deleted after the password and a link emailed to the address, with what is deleted and what is kept, such as an active licence and the payment records, spelled out first.
 
@@ -264,11 +265,10 @@ Polar checkout at regional prices, upgrades for the difference, licence keys wit
 - **Withdrawal.** The EU withdrawal function (Article 11a of the Consumer Rights Directive) is a public page at `/withdrawal`, linked as Withdraw from contract here in the footer, the legal pages and the purchase confirmation, and a card on `/app/license` that fills in the account's details; see [Withdrawal function](content/docs/features/licences.en-US.mdx#withdrawal-function).
 - Requires configured provider products and credentials.
 
-**Emails, refunds, other products, unmatched orders and withdrawals**
+**Emails, refunds, unmatched orders and withdrawals**
 
 - The purchase confirmation repeats the consent (or, without it, the statutory right of withdrawal), the refund deadline and its conditions, and how to start: the licence page, the activate and init commands, the CLI guide and, for a tier with course access, the courses.
 - A full refund marks the licence refunded and a revoked benefit marks it revoked, and either emails the buyer once, in their language, that the licence has ended; a benefit Polar revoked after a payment dispute the seller won keeps the licence and gets its key back.
-- Any other Polar product, one-time or subscription, has a server-side checkout and a checkout button of its own that refuse the licence tiers, which no page offers yet; both checkouts are built by the same code, open over the page, carry the buyer's language and the affiliate referral, and share a per-client rate limit.
 - A paid licence order whose customer matches no account emails the site's contact address an alert with the order, the buyer and a link to the order in Polar, and the admin dashboard lists every paid licence order that has no licence until it is recovered: link the Polar customer to the account and redeliver the order's webhook events, as the [Licences guide](content/docs/features/licences.en-US.mdx#orders-that-match-no-account) describes.
 - The withdrawal function stores every withdrawal statement in D1 with the refund terms at that moment, emails the buyer an acknowledgement of receipt with its content, date and time in their language, notifies the site's contact address and lists the statements on the admin's user profile, while a refund stays the admin's decision, made on the order's page.
 

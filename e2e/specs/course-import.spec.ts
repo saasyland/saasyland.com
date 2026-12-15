@@ -3,17 +3,18 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
+
+import { COURSE_CURRICULUM_FILE } from "~/src/data/courses"
 import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
 import { expect, test } from "~/e2e/fixtures/auth"
 import type { AuthPage, BasePage } from "~/e2e/pages"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
-const CURRICULUM_PATH = "content/courses/saasy-land-courses.json"
 const PLAN_TITLE = "Importing this file will make these changes:"
 const NO_CHANGES = "Nothing to import: the courses here already match the file."
 
 const [admin] = TEST_ACCOUNTS
-const curriculum = courseZodSchemas.courseDocument.parse(JSON.parse(readFileSync(CURRICULUM_PATH, "utf8")))
+const curriculum = courseZodSchemas.courseDocument.parse(JSON.parse(readFileSync(COURSE_CURRICULUM_FILE, "utf8")))
 const [firstCourse] = curriculum.courses
 
 const signInAsAdmin = async (page: Page, authPage: AuthPage): Promise<void> => {
@@ -32,7 +33,7 @@ const checkCurriculum = async (page: Page, appPage: BasePage) => {
   await page.getByRole("button", { name: "Import", exact: true }).click()
   const dialog = page.getByRole("dialog")
   await expect(dialog.getByText("Uploaded materials do not travel in it", { exact: false })).toBeVisible()
-  await dialog.locator("input[type=file]").setInputFiles(CURRICULUM_PATH)
+  await dialog.locator("input[type=file]").setInputFiles(COURSE_CURRICULUM_FILE)
   await expect(dialog.getByText("saasy-land-courses.json")).toBeVisible()
   await dialog.getByRole("button", { name: "Check file" }).click()
   await expect(dialog.getByText(PLAN_TITLE).or(dialog.getByText(NO_CHANGES))).toBeVisible()

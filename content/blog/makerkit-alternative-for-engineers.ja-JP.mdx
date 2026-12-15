@@ -6,7 +6,7 @@ metaDescription: "MakerKit、supastarter、TanStarter、Cove Stack、SaaSy Land 
 excerpt: "MakerKit は 2022年からフルタイムでメンテナンスされ、チームとシート単位の課金を現在搭載しており、今では TanStack Start のキットもあります。まず TanStack Start で使える代替を 1 つの表で比べます。そのうえで役に立つ問いは、どちらのキットの機能一覧が長いかではありません。決める前に何を読み、動かし、ライセンスできるのか、そして今後 2 年間、誰のコードとマージを続けることになるのか、という問いです。"
 author: piotr-borowiecki
 date: 2026-11-17
-updated: 2026-12-12
+updated: 2026-12-15
 image: /images/blog/makerkit-alternative-for-engineers.webp
 imageAlt: "枠で囲まれた 9 つの正方形のグリッドと、2 項目にシアンのチェックが入ったチェックリストが並んでいます。"
 tags:
@@ -94,7 +94,7 @@ MakerKit を値札の付いたテンプレートにすぎないと言う人は�
 | 受け取るもの             | プライベートな GitHub リポジトリ（Turborepo のモノレポ）への招待                                                           | CLI とライセンスキー、そして CLI がリポジトリに生成するソース                                                                                                                                                             |
 | 購入前に読めるもの       | MakerKit Lite（MIT）。課金、チーム、管理画面はなし                                                                         | このサイトの完全なソース（MIT）。認証、管理画面、Polar の課金を含む                                                                                                                                                       |
 | フレームワーク           | TanStack Start、React 19、Vite、Nitro。同じライセンスで Next.js も                                                         | TanStack Start、React <RepositoryFact name="reactMajor" />、Vite+。React の Next.js と React Router、Angular の Analog と Angular SSR、Vue の Nuxt、Svelte の SvelteKit、Solid の SolidStart と TanStack Start は提供予定 |
-| 実行環境                 | Node ホスト（Railway と Docker のガイドあり）。2026年11月24日から、Hyperdrive 経由で Postgres を使う別の Cloudflare キット | D1、KV、R2 を使う Cloudflare Workers、または Docker による自前のサーバー。Vercel は提供予定                                                                                                                               |
+| 実行環境                 | Node ホスト（Railway と Docker のガイドあり）。2026年11月24日から、Hyperdrive 経由で Postgres を使う別の Cloudflare キット | D1 を使う Cloudflare Workers、または Docker による自前のサーバー。Vercel は提供予定                                                                                                                                       |
 | データベース             | Drizzle、Prisma 7、または Supabase を使う PostgreSQL                                                                       | D1 上またはファイルの SQLite と、Drizzle か Prisma ORM（Prisma は自前のサーバーではまだ使えません）。Postgres は提供予定                                                                                                  |
 | 認証                     | Better Auth または Supabase Auth：パスワード、マジックリンク、パスキー、OAuth、MFA                                         | Better Auth：パスワード、GitHub と Google でのログイン、バックアップコード付きの二段階認証、ロール                                                                                                                        |
 | チーム                   | 個人アカウントとチームアカウント、招待、ロールベースのアクセス制御                                                         | シングルテナント。マルチテナンシーは提供予定                                                                                                                                                                              |
@@ -105,7 +105,7 @@ MakerKit を値札の付いたテンプレートにすぎないと言う人は�
 | アップデート             | 無期限。プライベートな git の upstream からマージ                                                                          | コアの無期限アップデート。CLI のアップデートコマンドは提供予定                                                                                                                                                            |
 | ライセンス               | Pro：開発者 1 人、クライアント案件不可。Teams：最大 5 人                                                                   | シートではなく端末数で数える：同時に <ActivationLimit tier="core" /> 台、<ActivationLimit tier="complete" /> 台、または <ActivationLimit tier="agency" /> 台                                                              |
 | 価格（一回払い）         | Pro $349、Teams $649。2026年11月17日には $226.85 と $421.85 で表示                                                         | <TierPrice tier="core" /> / <TierPrice tier="complete" /> / <TierPrice tier="agency" />                                                                                                                                   |
-| 返金                     | ソースコードの購入には返金なし                                                                                             | 未使用なら <RepositoryFact name="refundWithdrawalDays" unit="day" />以内に全額返金                                                                                                                                        |
+| 返金                     | ソースコードの購入には返金なし                                                                                             | プロジェクトの生成と有料レッスンの閲覧の前なら <RepositoryFact name="refundWithdrawalDays" unit="day" />以内に全額返金                                                                                                    |
 
 ## 支払う前に読めるもの
 
@@ -113,7 +113,7 @@ MakerKit を値札の付いたテンプレートにすぎないと言う人は�
 
 MakerKit の有料キットはプライベートな GitHub リポジトリにあります。購入手続きの後に招待され、ライセンスは、コードをオープンソースライセンスで公開することや、「publicly available in any form」（いかなる形でも一般に公開）することを禁じています。購入前には、ドキュメントを読み、デモを試し、**MakerKit Lite** をクローンできます。MakerKit Lite は無料で MIT ライセンスであり、「the same Turborepo structure and conventions as the paid kits, without billing, teams, or the admin panel」（有料キットと同じ Turborepo の構成と規約を持ち、課金、チーム、管理画面はない）とされています。コードの規約を知るためのサンプルとしては妥当です。ただし、それはお金を払う対象のコードではなく、MakerKit はソースコードの購入では返金に応じていないので、判断の材料はそのサンプルになります。
 
-SaaSy Land の CLI とそのテンプレートもプロプライエタリです。公開されているのはそれ以外のすべてです。saasyland.com のソースは MIT ライセンスで公開されており、縮小版ではなくアプリケーション全体です。Cloudflare Worker 上の TanStack Start、Drizzle 経由の D1、二段階認証付きの Better Auth、管理画面、顧客ワークスペース、Polar の決済画面と Webhook、ライセンス API、Resend 経由の React Email、<RepositoryFact name="languages" /> 言語のドキュメント、そしてカバレッジゲートを支えるテストです。CLI は同じコードからプロジェクトを生成します。現在生成するのは、プラットフォーム、ログイン、管理画面のダッシュボード・ユーザー・設定、顧客ワークスペースの概要と設定、メール、そしてドキュメントとブログです。課金を選ぶと、Polar か Stripe による決済画面とカスタマーポータル、注文ごとの請求書を表示する課金ページ、Webhook、そして管理画面の商品、注文、顧客が加わります。そのすべてを読み、動かし、その中で作業したいかどうかを判断できます。購入後にライセンスを使っていなければ、<RepositoryFact name="refundWithdrawalDays" unit="day" />以内に全額返金を受けられます。
+SaaSy Land の CLI とそのテンプレートもプロプライエタリです。公開されているのはそれ以外のすべてです。saasyland.com のソースは MIT ライセンスで公開されており、縮小版ではなくアプリケーション全体です。Cloudflare Worker 上の TanStack Start、Drizzle 経由の D1、二段階認証付きの Better Auth、管理画面、顧客ワークスペース、Polar の決済画面と Webhook、ライセンス API、Resend 経由の React Email、<RepositoryFact name="languages" /> 言語のドキュメント、そしてカバレッジゲートを支えるテストです。CLI は同じコードからプロジェクトを生成します。現在生成するのは、プラットフォーム、ログイン、管理画面のダッシュボード・ユーザー・設定、顧客ワークスペースの概要と設定、メール、そしてドキュメントとブログです。課金を選ぶと、Polar か Stripe による決済画面とカスタマーポータル、注文ごとの請求書を表示する課金ページ、Webhook、そして管理画面の商品、注文、顧客が加わります。そのすべてを読み、動かし、その中で作業したいかどうかを判断できます。購入後にプロジェクトを生成しておらず有料レッスンも開いていなければ、<RepositoryFact name="refundWithdrawalDays" unit="day" />以内に全額返金を受けられます。
 
 依存関係を採用する前にソースを読むタイプのエンジニアにとって、これはスターターキットの別の買い方です。
 

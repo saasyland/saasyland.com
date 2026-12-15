@@ -1,4 +1,5 @@
-import { POLAR_ORDER_STATUS, POLAR_WEBHOOK_EVENT } from "~/src/integrations/polar/polar.constants"
+import { POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
+import { POLAR_WEBHOOK_EVENT } from "~/src/integrations/polar/polar.events"
 
 import { SECONDS_PER_MINUTE } from "~/src/lib/duration"
 

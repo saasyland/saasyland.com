@@ -7,7 +7,7 @@ import * as zod from "zod"
 
 import { importClosure } from "~/src/platform/testing/lib/import-closure"
 
-import { POLAR_SERVER } from "~/src/integrations/polar/polar.constants"
+import { POLAR_SERVER } from "~/src/integrations/polar/polar.hosts"
 
 import { DEPLOYED_HOSTS, ENVIRONMENT } from "~/src/modules/_core/constants/api"
 import { LICENSE_TIERS } from "~/src/modules/license/license.constants"

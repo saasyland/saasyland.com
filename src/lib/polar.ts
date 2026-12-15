@@ -13,10 +13,10 @@ import {
   POLAR_PAGE_SIZE,
   POLAR_PRICE_TYPE,
   POLAR_SCOPE,
-  POLAR_SERVER,
   type PolarScope,
 } from "~/src/integrations/polar/polar.constants"
 import { regionalCountries } from "~/src/integrations/polar/polar.discounts"
+import { POLAR_SERVER } from "~/src/integrations/polar/polar.hosts"
 import { POLAR_EVENTS } from "~/src/integrations/polar/polar.webhooks"
 
 import { DEPLOYED_HOSTS, ENVIRONMENT, HTTP_STATUS, appHostsForMode } from "~/src/modules/_core/constants/api"

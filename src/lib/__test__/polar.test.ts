@@ -2,7 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 
-import { POLAR_SCOPE, POLAR_SERVER, POLAR_WEBHOOK_EVENT } from "~/src/integrations/polar/polar.constants"
+import { POLAR_SCOPE } from "~/src/integrations/polar/polar.constants"
+import { POLAR_WEBHOOK_EVENT } from "~/src/integrations/polar/polar.events"
+import { POLAR_SERVER } from "~/src/integrations/polar/polar.hosts"
 
 import { ENVIRONMENT, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { LICENSE_TIER, LICENSE_TIERS, LICENSE_WEBHOOK_EVENTS } from "~/src/modules/license/license.constants"

@@ -42,7 +42,7 @@ metaDescription: "Оплата ліцензій через Polar з регіон
 
 Кнопка показує `pending` (`components.custom.checkout-button`) від натискання, доки накладка не відкриється. Коли накладка не може відкритися, кнопка відправляє браузер на сторінку оплати Polar для тієї самої оплати, чиї `return_url` і URL-адреса успішної оплати повертають покупця, як і раніше: коли скрипт не вдається завантажити, коли фрейм Polar не з’являється або коли фрейм завантажується, але Polar не повідомляє про готовність оплати протягом <RepositoryFact name="checkoutOverlayGraceSeconds" unit="second" /> (`CHECKOUT_OVERLAY_GRACE_MS`), як буває, коли Polar не дозволяє вбудовувати себе хосту, якого не перелічує його організація ([Налаштування Polar](/docs/getting-started/polar-setup#embedding)).
 
-Content Security Policy сторінки дозволяє фрейми лише для оплати Polar: `documentPolicy` додає `frame-src` з походженням, яке `polarCheckoutOrigin` (`src/integrations/polar/polar.constants.ts`) дає для `POLAR_SERVER`, тобто `https://polar.sh` у продакшні та `https://sandbox.polar.sh` з пісочницею ([Безпека](/docs/features/security)).
+Content Security Policy сторінки дозволяє фрейми лише для оплати Polar: `documentPolicy` додає `frame-src` з походженням, яке `polarCheckoutOrigin` (`src/integrations/polar/polar.hosts.ts`) дає для `POLAR_SERVER`, тобто `https://polar.sh` у продакшні та `https://sandbox.polar.sh` з пісочницею ([Безпека](/docs/features/security)).
 
 ### Перехід на вищий пакет [#upgrades]
 

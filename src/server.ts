@@ -1,6 +1,6 @@
 import { waitUntil } from "cloudflare:workers"
 
-import { polarCheckoutOrigin } from "~/src/integrations/polar/polar.constants"
+import { polarCheckoutOrigin } from "~/src/integrations/polar/polar.hosts"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { resolveLocale } from "~/src/integrations/use-intl/i18n.middleware"
 import { deLocalizePathname, extractLocaleFromPath, shouldIgnorePath } from "~/src/integrations/use-intl/i18n.paths"

@@ -42,7 +42,7 @@ Uma licença reembolsada (`refunded`) ou revogada (`revoked`) não impede uma no
 
 O botão mostra `pending` (`components.custom.checkout-button`) desde que é pressionado até a sobreposição abrir. Quando a sobreposição não consegue abrir, o botão leva o navegador à página de checkout da Polar do mesmo checkout, cujos `return_url` e URL de sucesso trazem o comprador de volta como antes: quando o script não carrega, quando o frame da Polar não aparece ou quando o frame carrega, mas a Polar não informa que o checkout está pronto em até <RepositoryFact name="checkoutOverlayGraceSeconds" unit="second" /> (`CHECKOUT_OVERLAY_GRACE_MS`), como quando a Polar se recusa a ser exibida em um frame por um host que a organização dela não lista ([Configuração da Polar](/docs/getting-started/polar-setup#embedding)).
 
-A Content Security Policy da página só permite frames do checkout da Polar: `documentPolicy` adiciona `frame-src` com a origem que `polarCheckoutOrigin` (`src/integrations/polar/polar.constants.ts`) dá para `POLAR_SERVER`, `https://polar.sh` em produção e `https://sandbox.polar.sh` com o sandbox ([Segurança](/docs/features/security)).
+A Content Security Policy da página só permite frames do checkout da Polar: `documentPolicy` adiciona `frame-src` com a origem que `polarCheckoutOrigin` (`src/integrations/polar/polar.hosts.ts`) dá para `POLAR_SERVER`, `https://polar.sh` em produção e `https://sandbox.polar.sh` com o sandbox ([Segurança](/docs/features/security)).
 
 ### Upgrade de pacote [#upgrades]
 

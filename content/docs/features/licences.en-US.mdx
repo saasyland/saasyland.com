@@ -42,7 +42,7 @@ A refunded (`refunded`) or revoked (`revoked`) licence does not block a new purc
 
 The button shows `pending` (`components.custom.checkout-button`) from the press until the overlay is open. When the overlay cannot open, the button sends the browser to Polar's checkout page for the same checkout, whose `return_url` and success URL bring the buyer back as before: when the script fails to load, when Polar's frame does not appear, or when the frame loads but Polar does not say the checkout is ready within <RepositoryFact name="checkoutOverlayGraceSeconds" unit="second" /> (`CHECKOUT_OVERLAY_GRACE_MS`), as when Polar refuses to be framed by a host its organisation does not list ([Polar setup](/docs/getting-started/polar-setup#embedding)).
 
-The page's Content Security Policy frames only Polar's checkout: `documentPolicy` adds `frame-src` with the origin `polarCheckoutOrigin` (`src/integrations/polar/polar.constants.ts`) gives for `POLAR_SERVER`, `https://polar.sh` in production and `https://sandbox.polar.sh` with the sandbox ([Security](/docs/features/security)).
+The page's Content Security Policy frames only Polar's checkout: `documentPolicy` adds `frame-src` with the origin `polarCheckoutOrigin` (`src/integrations/polar/polar.hosts.ts`) gives for `POLAR_SERVER`, `https://polar.sh` in production and `https://sandbox.polar.sh` with the sandbox ([Security](/docs/features/security)).
 
 ### Upgrades
 

@@ -1,4 +1,5 @@
-import { POLAR_RECURRING_INTERVAL, POLAR_SUBSCRIPTION_STATUS, POLAR_WEBHOOK_EVENT } from "~/src/integrations/polar/polar.constants"
+import { POLAR_RECURRING_INTERVAL, POLAR_SUBSCRIPTION_STATUS } from "~/src/integrations/polar/polar.constants"
+import { POLAR_WEBHOOK_EVENT } from "~/src/integrations/polar/polar.events"
 
 export const SUBSCRIPTION_STATUSES = [
   POLAR_SUBSCRIPTION_STATUS.INCOMPLETE,

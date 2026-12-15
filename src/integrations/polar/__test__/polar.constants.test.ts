@@ -1,12 +1,7 @@
 import { expect, it } from "vite-plus/test"
 
-import {
-  POLAR_CHECKOUT_DEFAULT_LANGUAGE,
-  POLAR_SERVER,
-  isPolarCheckoutTranslated,
-  polarCheckoutLanguage,
-  polarCheckoutOrigin,
-} from "~/src/integrations/polar/polar.constants"
+import { POLAR_CHECKOUT_DEFAULT_LANGUAGE, isPolarCheckoutTranslated, polarCheckoutLanguage } from "~/src/integrations/polar/polar.constants"
+import { POLAR_SERVER, polarCheckoutOrigin } from "~/src/integrations/polar/polar.hosts"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 it("opens Polar's checkout in the language of each locale Polar translates, and in English for the others", () => {

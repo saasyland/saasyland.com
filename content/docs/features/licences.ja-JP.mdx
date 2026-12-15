@@ -42,7 +42,7 @@ metaDescription: "ライセンスのプランを販売する Polar の決済画�
 
 ボタンは、押されてからオーバーレイが開くまで `components.custom.checkout-button` の `pending` を表示します。オーバーレイを開けない場合、ボタンはブラウザーを、同じ決済セッションの Polar の決済ページに移動させ、その `return_url` と成功 URL がこれまでどおり購入者を戻します。オーバーレイを開けないのは、スクリプトの読み込みに失敗したとき、Polar のフレームが現れないとき、またはフレームは読み込まれたものの、決済画面の準備ができたことを Polar が <RepositoryFact name="checkoutOverlayGraceSeconds" unit="second" /> 以内（`CHECKOUT_OVERLAY_GRACE_MS`）に伝えないときです。最後の例は、組織が挙げていないホストからのフレーム表示を Polar が拒否する場合です（[Polar の設定](/docs/getting-started/polar-setup#embedding)）。
 
-ページの Content Security Policy がフレームとして許可するのは、Polar の決済画面だけです。`documentPolicy` は、`POLAR_SERVER` に対して `polarCheckoutOrigin`（`src/integrations/polar/polar.constants.ts`）が返すオリジン、つまり本番では `https://polar.sh`、サンドボックスでは `https://sandbox.polar.sh` を `frame-src` に追加します（[セキュリティ](/docs/features/security)）。
+ページの Content Security Policy がフレームとして許可するのは、Polar の決済画面だけです。`documentPolicy` は、`POLAR_SERVER` に対して `polarCheckoutOrigin`（`src/integrations/polar/polar.hosts.ts`）が返すオリジン、つまり本番では `https://polar.sh`、サンドボックスでは `https://sandbox.polar.sh` を `frame-src` に追加します（[セキュリティ](/docs/features/security)）。
 
 ### アップグレード [#upgrades]
 

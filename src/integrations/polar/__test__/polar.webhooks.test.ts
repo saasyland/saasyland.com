@@ -13,12 +13,8 @@ import {
 } from "~/src/platform/testing/lib/polar"
 import { seedPolarCatalogue, setPolarProductPrice } from "~/src/platform/testing/mocks/polar"
 
-import {
-  POLAR_ORDER_STATUS,
-  POLAR_RECURRING_INTERVAL,
-  POLAR_SUBSCRIPTION_STATUS,
-  POLAR_WEBHOOK_EVENT,
-} from "~/src/integrations/polar/polar.constants"
+import { POLAR_ORDER_STATUS, POLAR_RECURRING_INTERVAL, POLAR_SUBSCRIPTION_STATUS } from "~/src/integrations/polar/polar.constants"
+import { POLAR_WEBHOOK_EVENT } from "~/src/integrations/polar/polar.events"
 import { POLAR_EVENTS, POLAR_EVENT_HANDLERS, type PolarEventHandler, handlePolarEvent } from "~/src/integrations/polar/polar.webhooks"
 
 import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"

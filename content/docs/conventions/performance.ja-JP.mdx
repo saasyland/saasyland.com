@@ -31,6 +31,8 @@ const { serveMedia } = await import("~/src/modules/video/video.delivery")
 
 以前、Polar のクライアントもインポートしていたモジュールからヘッダー名を 1 つ静的にインポートしただけで、約 1.4 MB の SDK がすべてのコールドスタートに読み込まれ、ランディングページの最初の 1 バイトが届くまでに最大 1.4 秒かかったことがあります。`COUNTRY_HEADER` と `IP_ADDRESS_HEADER` が、重いものを何もインポートしない `src/modules/_core/constants/api.ts` にあるのはそのためです。`server.ts` やそれがインポートするモジュールに静的インポートを追加する前に、そのインポートの連鎖をたどってください。`polar`、`drizzle-orm`、`resend` に到達するものはすべて退行です。`scripts/verify-build.ts` はビルドのたびにこれを確認します。Worker のバンドルのうち `src/server.ts` を含むチャンクの静的インポートをたどり、それらが `@polar-sh`、`drizzle-orm`、`resend` からバンドルされたコードに到達した場合や、合計が `BOOT_CLOSURE_MAX_BYTES` を超えた場合に失敗します。パスもこれらの静的インポートに含まれるため、`src/routes.ts` はパスを宣言するだけで何もインポートしません。
 
+`src/server.ts` は `polarCheckoutOrigin` でスクリプトのポリシーを組み立て、`BUNDLE_PATH_PREFIX` のために読み込む `license.constants.ts` は、`LICENSE_WEBHOOK_EVENTS` で注文のイベントを 2 つ指定しています。どちらも Polar のすべての値を持つ `polar.constants.ts` から来ていたため、コールドスタートのたびにそのすべてが評価されていました。現在は、実行時に何もインポートしない `polar.hosts.ts`（`POLAR_SERVER`、`POLAR_DASHBOARD_HOSTS`、`polarCheckoutOrigin`）と `polar.events.ts`（`POLAR_WEBHOOK_EVENT`）にあり、テストビルドの起動時の静的インポートは 51,170 バイトから 46,152 バイトに減りました。`src/__test__/worker-boot.test.ts` は `server.ts` の静的インポートをたどり、`polar.constants.ts` に届くと失敗します。
+
 ## ルートツリーを軽く保つ [#keep-the-route-tree-light]
 
 Worker は、プリレンダリング済みのページでも静的ファイルでもないすべてのリクエストを TanStack Start に渡し、Start はほかの何よりも先にルートツリーを読み込みます。これはレンダリングするページの場合も、サーバー関数の呼び出しの場合も同じです。ルートツリーとは、`src/routeTree.gen.ts` と、ルートファイルが静的にインポートするすべてのモジュールのことで、`/api/auth/$` のようなサーバールートのハンドラーも含みます。Worker のアイソレートは、そのような最初のリクエストでこれを評価し、サーバー関数は最初の呼び出しで自分のチャンクを読み込みます。どちらも訪問者がクライアント側のナビゲーションを待っている間に起こるため、それらがインポートするものはすべて、新しいアイソレートでの待ち時間の一部になります。

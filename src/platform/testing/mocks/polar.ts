@@ -63,8 +63,8 @@ import {
   POLAR_ORDER_STATUS,
   POLAR_SCOPE,
   type PolarScope,
-  polarCheckoutOrigin,
 } from "~/src/integrations/polar/polar.constants"
+import { polarCheckoutOrigin } from "~/src/integrations/polar/polar.hosts"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { LICENSE_POLAR_CATALOGUE } from "~/src/modules/license/__test__/fixtures/license.polar-catalogue"

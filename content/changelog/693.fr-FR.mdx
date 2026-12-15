@@ -1,0 +1,1 @@
+- Modifié : un démarrage à froid du Worker n’évalue plus toutes les valeurs de Polar : l’origine du checkout et les noms des événements de webhook dont il a besoin sont dans `polar.hosts.ts` et `polar.events.ts`, et le code qu’il charge au démarrage est passé de 51 170 à 46 152 octets dans le build de test. Voir [Performances](/docs/conventions/performance).

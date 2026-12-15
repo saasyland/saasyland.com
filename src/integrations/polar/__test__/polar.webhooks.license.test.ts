@@ -5,12 +5,8 @@ import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 import { POLAR_API_VERSION, type PolarProduct, polarCustomer, polarOrder } from "~/src/platform/testing/lib/polar"
 import { createPolarDispute, createPolarOrder, grantPolarLicenseKey } from "~/src/platform/testing/mocks/polar"
 
-import {
-  POLAR_DISPUTE_STATUS,
-  POLAR_ORDER_STATUS,
-  POLAR_RECURRING_INTERVAL,
-  POLAR_WEBHOOK_EVENT,
-} from "~/src/integrations/polar/polar.constants"
+import { POLAR_DISPUTE_STATUS, POLAR_ORDER_STATUS, POLAR_RECURRING_INTERVAL } from "~/src/integrations/polar/polar.constants"
+import { POLAR_WEBHOOK_EVENT } from "~/src/integrations/polar/polar.events"
 import { POLAR_EVENTS, POLAR_EVENT_HANDLERS, handlePolarEvent } from "~/src/integrations/polar/polar.webhooks"
 
 import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"

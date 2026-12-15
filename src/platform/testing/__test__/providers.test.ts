@@ -25,8 +25,8 @@ import {
   POLAR_PAGE_SIZE,
   POLAR_PRICE_CURRENCY,
   POLAR_SCOPE,
-  polarCheckoutOrigin,
 } from "~/src/integrations/polar/polar.constants"
+import { polarCheckoutOrigin } from "~/src/integrations/polar/polar.hosts"
 import { sendEmail } from "~/src/integrations/resend/resend.utils"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"

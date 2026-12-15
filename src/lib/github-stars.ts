@@ -4,6 +4,7 @@ import { env, waitUntil } from "cloudflare:workers"
 
 import * as zod from "zod"
 
+import { GITHUB_API_HEADERS, GITHUB_REPOSITORY_API_URL } from "~/src/data/github"
 import { STAR_COUNT_FETCH_TIMEOUT_MS, STAR_COUNT_REFRESH_AFTER_MS } from "~/src/data/repository-stars"
 
 import { APP_GITHUB_OWNER, APP_GITHUB_REPO } from "~/src/presentation/branding"
@@ -17,12 +18,8 @@ const repositorySchema = zod.object({ stargazers_count: starCountSchema })
 const fetchStarCount = async (): Promise<number> => {
   const credentials = btoa(`${env.AUTH_GITHUB_CLIENT_ID}:${env.AUTH_GITHUB_CLIENT_SECRET}`)
 
-  const response = await fetch(`https://api.github.com/repos/${APP_GITHUB_OWNER}/${APP_GITHUB_REPO}`, {
-    headers: {
-      accept: "application/vnd.github+json",
-      authorization: `Basic ${credentials}`,
-      "user-agent": APP_GITHUB_REPO,
-    },
+  const response = await fetch(GITHUB_REPOSITORY_API_URL, {
+    headers: { ...GITHUB_API_HEADERS, authorization: `Basic ${credentials}` },
     signal: AbortSignal.timeout(STAR_COUNT_FETCH_TIMEOUT_MS),
   })
 

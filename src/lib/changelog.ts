@@ -2,11 +2,12 @@ import { execFileSync } from "node:child_process"
 import { readFile, readdir } from "node:fs/promises"
 import { join } from "node:path"
 
+import { GITHUB_MAIN_BRANCH } from "../data/github.ts"
 import { APP_URL } from "../presentation/branding"
 import { ROUTES } from "../routes.ts"
 import { MILLISECONDS_PER_SECOND } from "./duration"
 import { SYSTEM_EXECUTABLE, systemExecutable } from "./executables"
-import { MAIN_BRANCH, RELEASE_TAG } from "./release"
+import { RELEASE_TAG } from "./release"
 
 export interface ChangelogEntry {
   readonly key: string
@@ -40,12 +41,12 @@ export const ENTRY_ORIGIN = { COMMIT: "commit", PULL_REQUEST: "pullRequest" } as
 
 export type EntryOrigin = (typeof ENTRY_ORIGIN)[keyof typeof ENTRY_ORIGIN]
 
-const MAIN_REF = `refs/heads/${MAIN_BRANCH}`
+const MAIN_REF = `refs/heads/${GITHUB_MAIN_BRANCH}`
 const PULL_REQUEST_KEY = /^[1-9]\d*$/u
 
 const SQUASHED_PULL_REQUEST = /\(#(?<number>[1-9]\d*)\)$/u
 const PULL_REQUEST_REF = /^refs\/pull\/(?<number>[1-9]\d*)\/merge$/u
-const MERGE_GROUP_REF = new RegExp(String.raw`^refs/heads/gh-readonly-queue/${MAIN_BRANCH}/pr-(?<number>[1-9]\d*)-[\da-f]+$`, "u")
+const MERGE_GROUP_REF = new RegExp(String.raw`^refs/heads/gh-readonly-queue/${GITHUB_MAIN_BRANCH}/pr-(?<number>[1-9]\d*)-[\da-f]+$`, "u")
 const TIME_OF_DAY = /T.+/u
 const LOG_FORMAT = "--format=%H%x09%ct%x09%D%x09%s"
 const FIRST_PARENT = "--first-parent"
@@ -206,7 +207,7 @@ const unreleasedProblems = (entries: readonly ChangelogEntry[], rule: string): s
 export const unreleasedEntryProblems = ({ changelog, run }: { changelog: Changelog; run: ChangelogRun }): string[] => {
   const awaited = PULL_REQUEST_REF.exec(run.ref)?.groups?.["number"]
 
-  if (awaited !== undefined && run.baseRef === MAIN_BRANCH) {
+  if (awaited !== undefined && run.baseRef === GITHUB_MAIN_BRANCH) {
     return unreleasedProblems(
       changelog.unreleased.filter(({ key }) => key !== awaited),
       `in pull request #${awaited}, only its own entry may wait for the merge`,

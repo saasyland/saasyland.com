@@ -2,14 +2,13 @@ import { execFileSync } from "node:child_process"
 import process from "node:process"
 import * as zod from "zod"
 
+import { GITHUB_CHECK_CONCLUSION, GITHUB_MAIN_BRANCH } from "~/src/data/github"
+
 import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/executables"
-import { MAIN_BRANCH } from "~/src/lib/release"
 
 import { scriptArguments } from "~/scripts/run-command"
 
 export const RULE_TYPE = { REQUIRED_STATUS_CHECKS: "required_status_checks" } as const
-
-export const CHECK_CONCLUSION = { FAILURE: "failure", SKIPPED: "skipped", SUCCESS: "success" } as const
 
 const requiredCheckSchema = zod.object({ context: zod.string() })
 const checkRunSchema = zod.object({ conclusion: zod.string().nullable(), name: zod.string() })
@@ -45,7 +44,7 @@ const contextsOf = (rule: unknown): string[] => {
 export const requiredChecksOf = (rules: unknown): string[] => rulesSchema.parse(rules).flatMap((rule) => contextsOf(rule))
 
 const passed = (checkRuns: readonly CheckRun[], name: string): boolean =>
-  checkRuns.some((run) => run.name === name && run.conclusion === CHECK_CONCLUSION.SUCCESS)
+  checkRuns.some((run) => run.name === name && run.conclusion === GITHUB_CHECK_CONCLUSION.SUCCESS)
 
 export const untestedChecks = ({ checkRuns, required }: CommitChecks): string[] => required.filter((name) => !passed(checkRuns, name))
 
@@ -54,22 +53,22 @@ export const isTested = ({ checkRuns, required }: CommitChecks): boolean =>
 
 export const testedReport = ({ checkRuns, required }: CommitChecks): string => {
   if (required.length === 0) {
-    return `The rules of ${MAIN_BRANCH} require no status check, so no commit counts as tested.`
+    return `The rules of ${GITHUB_MAIN_BRANCH} require no status check, so no commit counts as tested.`
   }
 
   const untested = untestedChecks({ checkRuns, required })
 
   if (untested.length > 0) {
-    return `The commit has not passed ${untested.join(", ")}, which ${MAIN_BRANCH} requires.`
+    return `The commit has not passed ${untested.join(", ")}, which ${GITHUB_MAIN_BRANCH} requires.`
   }
 
-  return `The commit passed every check that ${MAIN_BRANCH} requires: ${required.join(", ")}.`
+  return `The commit passed every check that ${GITHUB_MAIN_BRANCH} requires: ${required.join(", ")}.`
 }
 
 if (import.meta.main) {
   const [commit] = argumentsSchema.parse(scriptArguments())
   const { GITHUB_REPOSITORY } = environmentSchema.parse(process.env)
-  const required = requiredChecksOf(gh(`repos/${GITHUB_REPOSITORY}/rules/branches/${MAIN_BRANCH}`))
+  const required = requiredChecksOf(gh(`repos/${GITHUB_REPOSITORY}/rules/branches/${GITHUB_MAIN_BRANCH}`))
   const { check_runs: checkRuns } = checkRunsSchema.parse(gh(`repos/${GITHUB_REPOSITORY}/commits/${commit}/check-runs?per_page=100`))
 
   process.stderr.write(`${testedReport({ checkRuns, required })}\n`)

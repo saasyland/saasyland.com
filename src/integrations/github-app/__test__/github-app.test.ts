@@ -8,9 +8,11 @@ import { takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
 import { GitHubRequestError, commitFiles, readRepositoryFile } from "~/src/integrations/github-app/github-app.api"
 import { createAppJwt, installationToken } from "~/src/integrations/github-app/github-app.auth"
 import { type GitHubAppCredentials, githubAppCredentials } from "~/src/integrations/github-app/github-app.config"
-import { GITHUB_JWT, GITHUB_MAIN_BRANCH, GITHUB_TOKEN_CACHE_KEY } from "~/src/integrations/github-app/github-app.constants"
+import { GITHUB_JWT, GITHUB_TOKEN_CACHE_KEY } from "~/src/integrations/github-app/github-app.constants"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+
+import { GITHUB_MAIN_BRANCH } from "~/src/data/github"
 
 const PEM_LINE_LENGTH = 64
 const PEM_LINE = new RegExp(`.{1,${String(PEM_LINE_LENGTH)}}`, "gu")

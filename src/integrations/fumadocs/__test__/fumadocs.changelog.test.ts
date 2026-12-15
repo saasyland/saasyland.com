@@ -6,10 +6,10 @@ import { listChangelogEntries, listChangelogPages } from "~/src/integrations/fum
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { CHANGELOG_DAYS_PER_PAGE } from "~/src/data/changelog"
+import { GITHUB_MAIN_BRANCH } from "~/src/data/github"
 
 import { CHANGELOG_DIRECTORY } from "~/src/lib/changelog"
 import { MILLISECONDS_PER_DAY } from "~/src/lib/duration"
-import { MAIN_BRANCH } from "~/src/lib/release"
 
 const PAGE = `content/docs/project/changelog.${I18N.DEFAULT_LOCALE}.mdx`
 const INTRODUCTION = "Each section lists the changes that reached `main` on that day."
@@ -140,7 +140,7 @@ describe("changelog entries", () => {
     const repository = repositoryWithEntries()
 
     repository.writeFile(`${CHANGELOG_DIRECTORY}/14.${I18N.DEFAULT_LOCALE}.mdx`, "- Pull request 14.\n")
-    runIn({ baseRef: MAIN_BRANCH, ref: "refs/pull/14/merge" })
+    runIn({ baseRef: GITHUB_MAIN_BRANCH, ref: "refs/pull/14/merge" })
 
     await expect(listIn(repository, CHANGELOG_PAGE)).rejects.toThrow(
       "content/changelog/13.<locale>.mdx matches no commit on main, so the changelog would list it as unreleased; in pull request #14, only its own entry may wait for the merge.",
@@ -148,13 +148,13 @@ describe("changelog entries", () => {
   })
 
   it("builds a pull request into main whose own entry is the only one waiting for the merge", async () => {
-    runIn({ baseRef: MAIN_BRANCH, ref: "refs/pull/13/merge" })
+    runIn({ baseRef: GITHUB_MAIN_BRANCH, ref: "refs/pull/13/merge" })
 
     await expect(listIn(repositoryWithEntries(), CHANGELOG_PAGE)).resolves.toContain("## Unreleased")
   })
 
   it("fails the build of main while an entry is unreleased, and leaves every other page alone", async () => {
-    runIn({ baseRef: "", ref: `refs/heads/${MAIN_BRANCH}` })
+    runIn({ baseRef: "", ref: `refs/heads/${GITHUB_MAIN_BRANCH}` })
 
     await expect(listIn(repositoryWithEntries(), CHANGELOG_PAGE)).rejects.toThrow(
       "content/changelog/13.<locale>.mdx matches no commit on main, so the changelog would list it as unreleased; on main, no entry may.",

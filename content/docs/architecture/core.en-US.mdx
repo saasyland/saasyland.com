@@ -58,7 +58,7 @@ export class AppError extends Error {
 }
 ```
 
-Server functions throw `AppError`. The `withRequest` middleware normalizes everything else: Better Auth API errors become `AUTH_API_ERROR` with the Better Auth error key as the message, Zod errors become `VALIDATION`, and unknown errors are logged and become `INTERNAL_ERROR`. In the browser, `useErrorMessage()` from `src/hooks/use-error-message.ts` maps the message to `auth.errors.*` or `errors.codes.*` translations.
+Server functions throw `AppError`. The `withRequest` middleware (`src/lib/with-request.ts`) normalizes everything else: Zod errors become `VALIDATION`, and unknown errors are logged and become `INTERNAL_ERROR`. `authorized` and `withRateLimit` first turn Better Auth API errors into `AUTH_API_ERROR` with the Better Auth error key as the message, which `withRequest` passes on. In the browser, `useErrorMessage()` from `src/hooks/use-error-message.ts` maps the message to `auth.errors.*` or `errors.codes.*` translations.
 
 ## Related pages
 

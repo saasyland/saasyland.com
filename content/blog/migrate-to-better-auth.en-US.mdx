@@ -277,7 +277,7 @@ and every server function that needs a signed-in user runs a middleware that rea
 ```ts title="src/integrations/better-auth/auth.middleware.ts"
 export const authorized = (permission?: Permission) =>
   createMiddleware({ type: "function" })
-    .middleware([withRequest])
+    .middleware([withAuthErrors])
     .server(async ({ next }) => {
       const session = await getRequestSession(getRequest())
       if (!session) {

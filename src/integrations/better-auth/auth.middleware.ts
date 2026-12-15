@@ -1,8 +1,9 @@
 import { createMiddleware, createServerOnlyFn } from "@tanstack/react-start"
 import { getRequest } from "@tanstack/react-start/server"
-import { getIP } from "better-auth/api"
+import { getIP, isAPIError } from "better-auth/api"
 
 import { type Permission, hasPermission, lacksStaffTwoFactor } from "~/src/integrations/better-auth/auth.access"
+import { authErrorKey } from "~/src/integrations/better-auth/auth.errors"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { getRequestSession } from "~/src/integrations/better-auth/auth.session"
 
@@ -15,9 +16,20 @@ const UNKNOWN_CLIENT = "unknown"
 
 export const clientAddress = createServerOnlyFn((headers: Headers): string => getIP(headers, auth.options) ?? UNKNOWN_CLIENT)
 
+const translateAuthApiError = (error: unknown): never => {
+  if (isAPIError(error)) {
+    throw new AppError(ERROR_CODES.AUTH_API_ERROR, authErrorKey(error))
+  }
+  throw error
+}
+
+const withAuthErrors = createMiddleware({ type: "function" })
+  .middleware([withRequest])
+  .server(({ next }) => next().catch(translateAuthApiError))
+
 export const authorized = (permission?: Permission) =>
   createMiddleware({ type: "function" })
-    .middleware([withRequest])
+    .middleware([withAuthErrors])
     .server(async ({ next }) => {
       const session = await getRequestSession(getRequest())
       if (!session) {
@@ -34,7 +46,7 @@ export const authorized = (permission?: Permission) =>
 
 export const withRateLimit = (kind: string, { max, window }: { readonly max: number; readonly window: number }) =>
   createMiddleware({ type: "function" })
-    .middleware([withRequest])
+    .middleware([withAuthErrors])
     .server(async ({ context, next }) => {
       if (!(await withinRateLimit({ key: `${kind}:${clientAddress(context.requestHeaders)}`, limit: max, windowSeconds: window }))) {
         throw new AppError(ERROR_CODES.TOO_MANY_REQUESTS)

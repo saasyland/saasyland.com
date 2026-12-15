@@ -1,18 +1,16 @@
 import { createMiddleware } from "@tanstack/react-start"
 import { getRequest } from "@tanstack/react-start/server"
-import { isAPIError } from "better-auth/api"
 import * as zod from "zod"
 
-import { authErrorKey } from "~/src/integrations/better-auth/auth.errors"
+import { AppError, ERROR_CODES, type ErrorCode } from "~/src/modules/_core/constants/errors"
 
-import { AppError, ERROR_CODES } from "~/src/modules/_core/constants/errors"
+const TRANSLATION_KEY_CODES: ReadonlySet<ErrorCode> = new Set([ERROR_CODES.AUTH_API_ERROR])
+
+const publicMessage = ({ code, message }: AppError): string => (TRANSLATION_KEY_CODES.has(code) ? message : code)
 
 const handleRequestError = (error: unknown): never => {
   if (error instanceof AppError) {
-    throw new AppError(error.code)
-  }
-  if (isAPIError(error)) {
-    throw new AppError(ERROR_CODES.AUTH_API_ERROR, authErrorKey(error))
+    throw new AppError(error.code, publicMessage(error))
   }
   if (error instanceof zod.ZodError) {
     throw new AppError(ERROR_CODES.VALIDATION)

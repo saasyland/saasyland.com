@@ -40,9 +40,10 @@ describe("server function request middleware", () => {
       })
     await expect(action()).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN, message: ERROR_CODES.FORBIDDEN })
   })
-  it("maps Better Auth errors to their translation key", async () => {
+  it("maps Better Auth errors to their translation key behind authorized and withRateLimit", async () => {
+    vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture())
     const action = createServerFn()
-      .middleware([withRequest])
+      .middleware([authorized()])
       .handler(() => {
         throw new APIError("BAD_REQUEST", { code: "INVALID_PASSWORD", message: "Invalid password" })
       })

@@ -40,7 +40,7 @@ Seiten-Guards schützen nur die Navigation, deshalb prüft jede geschützte Serv
 
 - `authorized(permission?)` verlangt eine Sitzung, prüft optional eine Berechtigung und legt die Sitzung als `context.auth` im Kontext ab. Operationen auf den eigenen Daten des Aufrufers verwenden `context.auth.user.id`, nie eine Benutzer-ID aus der Eingabe.
 - `withRateLimit(kind, RATE_LIMITS.SENSITIVE)` (<RepositoryFact name="sensitiveRateLimit" /> Anfragen pro <RepositoryFact name="rateLimitWindowSeconds" unit="second" />) oder `RATE_LIMITS.TOKEN` (<RepositoryFact name="tokenRateLimit" /> pro <RepositoryFact name="rateLimitWindowSeconds" unit="second" />) begrenzt eine öffentliche Operation pro Client-IP aus `cf-connecting-ip`.
-- `withRequest` (`src/lib/with-request.ts`), das in beiden enthalten ist, bildet Fehler auf `AppError`-Codes ab: Better Auth-Fehler werden mit ihrem Fehlerschlüssel zu `AUTH_API_ERROR`, Zod-Fehler zu `VALIDATION`, und unerwartete Fehler werden protokolliert und als `INTERNAL_ERROR` zurückgegeben.
+- `withAuthErrors`, das beide zuerst ausführen, macht aus einem Better-Auth-API-Fehler `AUTH_API_ERROR` mit seinem Fehlerschlüssel und führt `withRequest` (`src/lib/with-request.ts`) aus, das Zod-Fehler zu `VALIDATION` macht und unerwartete Fehler protokolliert, bevor es `INTERNAL_ERROR` zurückgibt. Hinter `withRequest` allein wird ein Better-Auth-API-Fehler protokolliert und mit `INTERNAL_ERROR` beantwortet.
 
 ## Rollen und Berechtigungen
 

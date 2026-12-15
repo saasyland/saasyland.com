@@ -78,7 +78,7 @@ if (row === undefined) {
 }
 ```
 
-The codes are `AUTH_API_ERROR`, `CONFLICT`, `FORBIDDEN`, `INTERNAL_ERROR`, `NOT_FOUND`, `TOO_MANY_REQUESTS`, `UNAUTHORIZED` and `VALIDATION`. The `withRequest` middleware, which `authorized` and `withRateLimit` include, forwards only the code of an `AppError`, turns Better Auth API errors into `AUTH_API_ERROR` with the auth error key, turns Zod errors into `VALIDATION`, and logs any other error before replacing it with `INTERNAL_ERROR`.
+The codes are `AUTH_API_ERROR`, `CONFLICT`, `FORBIDDEN`, `INTERNAL_ERROR`, `NOT_FOUND`, `TOO_MANY_REQUESTS`, `UNAUTHORIZED` and `VALIDATION`. `authorized` and `withRateLimit` turn Better Auth API errors into `AUTH_API_ERROR` with the auth error key. The `withRequest` middleware, which they include, forwards only the code of an `AppError`, and the auth error key of `AUTH_API_ERROR`, turns Zod errors into `VALIDATION`, and logs any other error before replacing it with `INTERNAL_ERROR`.
 
 ## Use it in a component
 

@@ -59,7 +59,7 @@ export class AppError extends Error {
 }
 ```
 
-サーバー関数は `AppError` をスローします。それ以外のエラーは `withRequest` ミドルウェアが正規化します。Better Auth の API エラーは、Better Auth のエラーキーをメッセージとする `AUTH_API_ERROR` に、Zod のエラーは `VALIDATION` になり、未知のエラーはログに記録されたうえで `INTERNAL_ERROR` になります。ブラウザでは、`src/hooks/use-error-message.ts` の `useErrorMessage()` がメッセージを `auth.errors.*` または `errors.codes.*` の翻訳に対応付けます。
+サーバー関数は `AppError` をスローします。それ以外のエラーは `withRequest` ミドルウェア（`src/lib/with-request.ts`）が正規化します。Zod のエラーは `VALIDATION` になり、未知のエラーはログに記録されたうえで `INTERNAL_ERROR` になります。Better Auth の API エラーは、その前に `authorized` と `withRateLimit` が Better Auth のエラーキーをメッセージとする `AUTH_API_ERROR` に変換し、`withRequest` はそのメッセージを保ちます。ブラウザでは、`src/hooks/use-error-message.ts` の `useErrorMessage()` がメッセージを `auth.errors.*` または `errors.codes.*` の翻訳に対応付けます。
 
 ## 関連ページ
 

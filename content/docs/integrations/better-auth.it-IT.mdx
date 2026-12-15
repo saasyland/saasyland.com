@@ -40,7 +40,7 @@ I guard delle pagine proteggono solo la navigazione, quindi ogni funzione server
 
 - `authorized(permission?)` richiede una sessione, verifica facoltativamente un permesso e aggiunge la sessione al contesto come `context.auth`. Le operazioni sui dati del chiamante usano `context.auth.user.id`, mai un ID utente preso dall’input.
 - `withRateLimit(kind, RATE_LIMITS.SENSITIVE)` (<RepositoryFact name="sensitiveRateLimit" /> richieste ogni <RepositoryFact name="rateLimitWindowSeconds" unit="second" />) o `RATE_LIMITS.TOKEN` (<RepositoryFact name="tokenRateLimit" /> ogni <RepositoryFact name="rateLimitWindowSeconds" unit="second" />) limita un’operazione pubblica per IP del client, ricavato da `cf-connecting-ip`.
-- `withRequest` (`src/lib/with-request.ts`), incluso da entrambi, converte gli errori in codici `AppError`: gli errori di Better Auth diventano `AUTH_API_ERROR` con la loro chiave di errore, gli errori di Zod diventano `VALIDATION` e gli errori imprevisti vengono registrati nei log e restituiti come `INTERNAL_ERROR`.
+- `withAuthErrors`, che entrambi eseguono per primo, trasforma un errore dell’API di Better Auth in `AUTH_API_ERROR` con la sua chiave di errore ed esegue `withRequest` (`src/lib/with-request.ts`), che trasforma gli errori di Zod in `VALIDATION` e registra nei log gli errori imprevisti prima di restituire `INTERNAL_ERROR`. Dietro il solo `withRequest`, un errore dell’API di Better Auth viene registrato nei log e riceve come risposta `INTERNAL_ERROR`.
 
 ## Ruoli e permessi
 

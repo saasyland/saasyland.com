@@ -29,7 +29,7 @@
     "products": "Crea, modifica, archivia e ripristina i prodotti in Polar dalla console di amministrazione.",
     "refunds": "Rimborsa un ordine in tutto o in parte su Polar dalla sua pagina, con un motivo e una nota.",
     "roles": "Ogni membro del team vede solo le pagine, le voci di menu e i dati che il suo ruolo può aprire.",
-    "auditLog": "Blocchi, cambi di ruolo, accessi come utente ed eliminazioni di account, con l’autore e la data di ognuno.",
+    "auditLog": "Blocchi, cambi di ruolo, accessi come utente, eliminazioni di account, rimborsi, invii della newsletter e azioni sulle licenze, con l’autore e la data di ognuno.",
     "live": "Con --with realtime: vedi chi ha la console aperta, segui registrazioni e ordini mentre avvengono e invia un messaggio a tutte le sessioni aperte.",
     "billing": "Ordini, abbonamenti e fatture, e un link al portale clienti del fornitore di pagamento.",
     "settings": "Cambia l’indirizzo email con un link di conferma, la password, l’autenticazione a due fattori e gli account collegati.",

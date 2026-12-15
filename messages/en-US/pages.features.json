@@ -29,7 +29,7 @@
     "products": "Create, edit, archive and restore products in Polar from the admin.",
     "refunds": "Refund all or part of an order in Polar from its page, with a reason and a note.",
     "roles": "Each member of staff sees only the pages, menu entries and data their role may open.",
-    "auditLog": "Bans, role changes, impersonation and account deletions, with who made each one and when.",
+    "auditLog": "Bans, role changes, impersonation, account deletions, refunds, newsletter sends and licence actions, with who made each one and when.",
     "live": "With --with realtime: see who has the console open, follow sign-ups and orders as they happen, and message every open session.",
     "billing": "Orders, subscriptions and invoices, and a link to the payment provider’s customer portal.",
     "settings": "Change the email address with a confirmation link, the password, two-factor and connected accounts.",

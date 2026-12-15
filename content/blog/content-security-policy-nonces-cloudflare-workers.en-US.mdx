@@ -198,7 +198,7 @@ export const documentPolicy = (nonce: string, frameSources: readonly string[]): 
   ].join("; ")
 ```
 
-Responses that are not HTML, redirects and the files the Worker streams from R2 get a base policy with only `base-uri`, `frame-ancestors` and `object-src`. Beyond scripts, the policy restricts only frames, to Polar’s checkout, which the embedded checkout described under third-party scripts needs: it has no `style-src`, `img-src`, `font-src` or `connect-src`, no Trusted Types and no reporting endpoint, and the site’s [Security](/docs/features/security) page lists those as not implemented.
+Responses that are not HTML, redirects and the files the Worker streams from R2 get a base policy with `base-uri`, `frame-ancestors` and `object-src`. Beyond scripts, the policy restricts frames to Polar’s checkout, which the embedded checkout described under third-party scripts needs.
 
 ## Generate and deliver nonces correctly
 
@@ -536,10 +536,6 @@ Replace `{RANDOM}` with a new value of at least 128 random bits for every respon
 - A test checks that two responses carry different nonces on the header and every script.
 - A test injects a script without the nonce and asserts it is blocked.
 - The suite runs against a production build, in more than one browser engine.
-
-## What saasyland.com’s policy does not do yet
-
-The policy is about scripts. It does not restrict styles, images, fonts or connections, it has no Trusted Types, and it collects no violation reports from visitors’ browsers, so a violation that the test suite does not reach would go unseen. A reporting endpoint is the most useful next step, then Trusted Types; both are tracked as not implemented on the [Security](/docs/features/security) page.
 
 SaaSy Land’s CLI is published on npm’s <RepositoryFact name="cliReleaseChannel" /> tag. It activates your licence and writes the stack its configurator enables today, React with TanStack Start on Cloudflare Workers or on your own server, and the [roadmap](/docs/project/roadmap) lists the other frameworks; the [configurator](/#cli) shows which options it writes today and which are arriving. The policy, the rewriter and the tests described here are public under the MIT licence.
 

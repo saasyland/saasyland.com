@@ -203,7 +203,7 @@ export const documentPolicy = (nonce: string, frameSources: readonly string[]): 
   ].join("; ")
 ```
 
-Las respuestas que no son HTML, las redirecciones y los archivos que el Worker sirve en streaming desde R2 reciben una política base con solo `base-uri`, `frame-ancestors` y `object-src`. Además de los scripts, la política solo restringe los marcos, limitados a la página de pago de Polar, que es lo que necesita el pago integrado descrito en el apartado de scripts de terceros: no tiene `style-src`, `img-src`, `font-src` ni `connect-src`, ni Trusted Types, ni un endpoint de informes, y la página [Seguridad](/docs/features/security) del sitio los enumera como no implementados.
+Las respuestas que no son HTML, las redirecciones y los archivos que el Worker sirve en streaming desde R2 reciben una política base con `base-uri`, `frame-ancestors` y `object-src`. Además de los scripts, la política limita los marcos a la página de pago de Polar, que es lo que necesita el pago integrado descrito en el apartado de scripts de terceros.
 
 ## Genera y entrega bien los nonces
 
@@ -541,10 +541,6 @@ Sustituye `{RANDOM}` por un valor nuevo de al menos 128 bits aleatorios en cada 
 - Una prueba comprueba que dos respuestas llevan nonces distintos en la cabecera y en cada script.
 - Una prueba inyecta un script sin el nonce y comprueba que queda bloqueado.
 - La suite se ejecuta contra un build de producción, en más de un motor de navegador.
-
-## Lo que la política de saasyland.com todavía no hace
-
-La política se centra en los scripts. No restringe los estilos, las imágenes, las fuentes ni las conexiones, no tiene Trusted Types y no recoge informes de infracciones de los navegadores de los visitantes, así que una infracción a la que no llegue la suite de pruebas pasaría desapercibida. Un endpoint de informes es el siguiente paso más útil, y después los Trusted Types; los dos figuran como no implementados en la página [Seguridad](/docs/features/security).
 
 La CLI de SaaSy Land se publica en npm con la etiqueta <RepositoryFact name="cliReleaseChannel" />. Activa tu licencia y escribe el stack que su configurador habilita hoy, React con TanStack Start en Cloudflare Workers o en tu propio servidor, y la [hoja de ruta](/docs/project/roadmap) recoge los demás frameworks; el [configurador](/#cli) muestra qué opciones escribe hoy y cuáles están en camino. La política, el reescritor y las pruebas que se describen aquí son públicos bajo la licencia MIT.
 

@@ -9,13 +9,13 @@ metaDescription: "Zarządzanie użytkownikami w /admin/users: siatka filtrowana 
 
 `src/routes/admin.users.tsx` to layout, którego zakładki-linki to `USER_TABS` w `custom/admin/admin-users-pending.tsx`, w kolejności wyświetlania; renderuje je `UserTabs`. Zakładka podaje swoją ścieżkę i pełny klucz swojej etykiety, trasa jej strony ustawia szkielet, który `AdminUsersPending` rysuje pod zakładkami, a jej etykieta nazywa też stronę w ścieżce nawigacyjnej. Zakładki **Wszyscy użytkownicy** i **Dziennik audytu** należą do [funkcji](/docs/conventions/testing#tests-follow-the-features) uwierzytelniania, **Klienci** – do funkcji płatności (zobacz [Zamówienia i klienci](/docs/features/orders#customers)), a **Zaproszenia** – do funkcji zespołu. Każda ma etykietę w pliku `navigation.<feature>.json` swojej funkcji, więc witryna zbudowana bez którejś z tych funkcji nie ma jej zakładki. `/admin/users` przekierowuje do `/admin/users/all`. Każda zakładka bierze tytuł strony z `pages.admin.users`.
 
-| Trasa                      | Zawartość                                                                                             |
-| -------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `/admin/users/all`         | Wszystkie konta w siatce danych, z wyszukiwaniem i filtrami po stronie serwera                        |
-| `/admin/users/customers`   | Każdy klient z Polara wraz z kontem, zamówieniami i kwotą zapłaconą po zwrotach                       |
-| `/admin/users/invitations` | Otwarte zaproszenia z przyciskami **Zaproś użytkownika**, **Wyślij ponownie** i **Unieważnij**        |
-| `/admin/users/audit-log`   | Kto zablokował, odblokował lub usunął konto, zmienił jego rolę albo zalogował się jako ten użytkownik |
-| `/admin/users/$userId`     | Profil użytkownika: dane konta, sesje i karty dodawane przez inne funkcje                             |
+| Trasa                      | Zawartość                                                                                                                                                                                |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/admin/users/all`         | Wszystkie konta w siatce danych, z wyszukiwaniem i filtrami po stronie serwera                                                                                                           |
+| `/admin/users/customers`   | Każdy klient z Polara wraz z kontem, zamówieniami i kwotą zapłaconą po zwrotach                                                                                                          |
+| `/admin/users/invitations` | Otwarte zaproszenia z przyciskami **Zaproś użytkownika**, **Wyślij ponownie** i **Unieważnij**                                                                                           |
+| `/admin/users/audit-log`   | Kto zablokował, odblokował lub usunął konto, zmienił jego rolę, zalogował się jako ten użytkownik, zwrócił pieniądze za zamówienie, wysłał newsletter albo wykonał działanie na licencji |
+| `/admin/users/$userId`     | Profil użytkownika: dane konta, sesje i karty dodawane przez inne funkcje                                                                                                                |
 
 ## Wszyscy użytkownicy
 

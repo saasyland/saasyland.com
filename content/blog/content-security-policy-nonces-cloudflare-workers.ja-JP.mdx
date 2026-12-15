@@ -154,7 +154,7 @@ export const documentPolicy = (nonce: string, frameSources: readonly string[]): 
   ].join("; ")
 ```
 
-HTML 以外のレスポンス、リダイレクト、Worker が R2 からストリーミングするファイルには、`base-uri`、`frame-ancestors`、`object-src` だけの基本のポリシーが付きます。スクリプト以外でポリシーが制限するのはフレームだけで、その対象は、サードパーティのスクリプトの節で説明する埋め込み型の決済画面が必要とする、Polar の決済画面のオリジンです。`style-src`、`img-src`、`font-src`、`connect-src` も、Trusted Types も、レポートのエンドポイントもなく、サイトの[セキュリティ](/docs/features/security)のページではこれらを未実装として挙げています。
+HTML 以外のレスポンス、リダイレクト、Worker が R2 からストリーミングするファイルには、`base-uri`、`frame-ancestors`、`object-src` を含む基本のポリシーが付きます。スクリプトのほかに、ポリシーはフレームを Polar の決済画面のオリジンに制限します。サードパーティのスクリプトの節で説明する埋め込み型の決済画面がそれを必要とするためです。
 
 ## nonce を正しく生成して届ける
 
@@ -492,10 +492,6 @@ Content-Security-Policy: script-src 'nonce-{RANDOM}' 'strict-dynamic' 'unsafe-in
 - 2 つのレスポンスが、ヘッダーとすべてのスクリプトで異なる nonce を持つことをテストで確認している
 - nonce のないスクリプトを挿入し、それがブロックされることを検証するテストがある
 - スイートは本番ビルドに対して、複数のブラウザーエンジンで実行される
-
-## saasyland.com のポリシーがまだ行っていないこと
-
-このポリシーはスクリプトのためのものです。スタイル、画像、フォント、接続は制限せず、Trusted Types もなく、訪問者のブラウザーから違反のレポートを収集しないので、テストスイートが到達しない違反は気づかれないままになります。最も役に立つ次の一歩はレポートのエンドポイントで、その次が Trusted Types です。どちらも[セキュリティ](/docs/features/security)のページで未実装として管理しています。
 
 SaaSy Land の CLI は npm の <RepositoryFact name="cliReleaseChannel" /> タグで公開されています。ライセンスを有効化し、コンフィギュレーターが現在選べるようにしているスタック、つまり Cloudflare Workers または自前のサーバー上の React と TanStack Start を書き出します。ほかのフレームワークは[ロードマップ](/docs/project/roadmap)に載っています。現在書き出せるオプションと提供予定のオプションは[コンフィギュレーター](/#cli)で確認できます。ここで説明したポリシー、リライター、テストは MIT ライセンスで公開されています。
 

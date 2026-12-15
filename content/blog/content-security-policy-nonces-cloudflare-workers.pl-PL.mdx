@@ -201,7 +201,7 @@ export const documentPolicy = (nonce: string, frameSources: readonly string[]): 
   ].join("; ")
 ```
 
-Odpowiedzi, które nie są HTML-em, przekierowania i pliki, które Worker strumieniuje z R2, dostają politykę bazową tylko z `base-uri`, `frame-ancestors` i `object-src`. Poza skryptami polityka ogranicza tylko ramki, i to do strony płatności Polara, czego wymaga osadzona płatność opisana w części o skryptach zewnętrznych: nie ma `style-src`, `img-src`, `font-src` ani `connect-src`, nie ma Trusted Types ani endpointu raportowania, a strona [Bezpieczeństwo](/docs/features/security) serwisu wymienia je jako niezaimplementowane.
+Odpowiedzi, które nie są HTML-em, przekierowania i pliki, które Worker strumieniuje z R2, dostają politykę bazową z `base-uri`, `frame-ancestors` i `object-src`. Poza skryptami polityka ogranicza ramki do strony płatności Polara, czego wymaga osadzona płatność opisana w części o skryptach zewnętrznych.
 
 ## Generuj i dostarczaj nonce poprawnie
 
@@ -539,10 +539,6 @@ Zastąp `{RANDOM}` nową wartością o co najmniej 128 losowych bitach w każdej
 - Test sprawdza, czy dwie odpowiedzi mają różne nonce w nagłówku i w każdym skrypcie.
 - Test wstrzykuje skrypt bez nonce i sprawdza, czy jest blokowany.
 - Zestaw działa na buildzie produkcyjnym, w więcej niż jednym silniku przeglądarki.
-
-## Czego polityka saasyland.com jeszcze nie robi
-
-Polityka dotyczy skryptów. Nie ogranicza stylów, obrazów, czcionek ani połączeń, nie ma Trusted Types i nie zbiera raportów o naruszeniach z przeglądarek odwiedzających, więc naruszenie, do którego nie dotrą testy, przeszłoby niezauważone. Endpoint raportowania to najbardziej użyteczny następny krok, a po nim Trusted Types; oba są odnotowane jako niezaimplementowane na stronie [Bezpieczeństwo](/docs/features/security).
 
 CLI SaaSy Land jest publikowane w npm pod tagiem <RepositoryFact name="cliReleaseChannel" />. Aktywuje Twoją licencję i generuje stack, który jego konfigurator udostępnia dziś, czyli React z TanStack Start na Cloudflare Workers albo na własnym serwerze, a [plan rozwoju](/docs/project/roadmap) wymienia pozostałe frameworki; [konfigurator](/#cli) pokazuje, które opcje obsługuje już dziś, a które są w przygotowaniu. Opisane tu polityka, rewriter i testy są publiczne na licencji MIT.
 

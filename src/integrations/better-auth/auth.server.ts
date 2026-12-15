@@ -41,8 +41,8 @@ import { updatePolarCustomerEmail } from "~/src/integrations/polar/polar.custome
 import { handlePolarEvent } from "~/src/integrations/polar/polar.webhooks"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { COUNTRY_HEADER, IP_ADDRESS_HEADER, isLocalMode, requestHostsForMode } from "~/src/modules/_core/constants/api"
-import { COUNTRIES } from "~/src/modules/_core/constants/country"
+import { IP_ADDRESS_HEADER, isLocalMode, requestHostsForMode } from "~/src/modules/_core/constants/api"
+import { requestCountry } from "~/src/modules/_core/constants/country"
 import { sendChangeEmailConfirmationEmail } from "~/src/modules/account/use-cases/send-change-email-confirmation-email"
 import { sendExistingAccountEmail } from "~/src/modules/account/use-cases/send-existing-account-email"
 import { sendPasswordChangedEmail } from "~/src/modules/account/use-cases/send-password-changed-email"
@@ -75,12 +75,6 @@ const NEW_PASSWORD_PATHS = [
 const signUpCallbackSchema = zod.object({ callbackURL: zod.string() })
 
 const emailChanges = new WeakSet<object>()
-
-const requestCountry = (headers: Headers | undefined): string | undefined => {
-  const code = headers?.get(COUNTRY_HEADER)?.toUpperCase()
-
-  return COUNTRIES.find(({ alpha2 }) => alpha2 === code)?.alpha2
-}
 
 const readSignUpCallbackURL = async (request: Request | undefined): Promise<string> => {
   if (!request?.body) {

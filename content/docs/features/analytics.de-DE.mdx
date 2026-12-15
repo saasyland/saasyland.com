@@ -33,7 +33,7 @@ Jedes Ereignis speichert diese Felder und sonst nichts:
 | Einstieg | Ob die Seite von einer anderen Website aus oder über die eingetippte Adresse geöffnet wurde                                                                                                                    |
 | Referrer | Bei einem Einstieg der Hostname der Website, die hierher verlinkt hat                                                                                                                                          |
 | Kampagne | Bei einem Einstieg `utm_source`, `utm_medium` und `utm_campaign`, beschränkt auf Buchstaben, Ziffern, Punkte, Binde- und Unterstriche und gekürzt auf <RepositoryFact name="analyticsTextMaxLength" /> Zeichen |
-| Land     | Der Ländercode aus zwei Buchstaben im Header `cf-ipcountry` von Cloudflare                                                                                                                                     |
+| Land     | Das Land im Header `cf-ipcountry` von Cloudflare (`requestCountry`), leer bei Tor, unbekannt oder jedem Code außerhalb des Katalogs                                                                            |
 | Paket    | Das Paket, das ein Preislink oder ein Checkout gewählt hat                                                                                                                                                     |
 
 Weder IP-Adresse noch User-Agent, Cookie oder Kennung werden gespeichert, daher lassen sich keine zwei Ereignisse miteinander oder mit einer Person verknüpfen. Den User-Agent liest der Worker nur, um Crawler auszuschließen. Analytics Engine bewahrt die Ereignisse drei Monate lang auf und löscht sie dann.

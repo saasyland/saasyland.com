@@ -11,7 +11,7 @@ import {
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { deLocalizePathname, shouldIgnorePath } from "~/src/integrations/use-intl/i18n.paths"
 
-import { COUNTRY_HEADER } from "~/src/modules/_core/constants/api"
+import { requestCountry } from "~/src/modules/_core/constants/country"
 import { LICENSE_TIERS } from "~/src/modules/license/license.constants"
 
 import { ROUTES } from "~/src/routes"
@@ -83,7 +83,7 @@ const sourceOf = (request: Request, url: URL) => ({
   utmSource: campaignText(url, "utm_source"),
 })
 
-export const countryOf = (request: Request): string => request.headers.get(COUNTRY_HEADER) ?? ""
+export const countryOf = (request: Request): string => requestCountry(request.headers) ?? ""
 
 export const writeAnalyticsEvent = (event: AnalyticsEvent, fields: AnalyticsFields): void => {
   env.ANALYTICS.writeDataPoint({ blobs: ANALYTICS_FIELDS.map((field) => fields[field]), indexes: [event] })

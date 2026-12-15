@@ -1,5 +1,7 @@
+import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
+
 import { BYTES_PER_MEGABYTE } from "~/src/lib/file-size"
-import { IMAGE_TYPES, MEDIA_PATH_PREFIX } from "~/src/lib/media-response"
+import { MEDIA_PATH_PREFIX } from "~/src/lib/media-response"
 
 const COURSE_COVER_KEY_PREFIX = "covers"
 
@@ -18,10 +20,10 @@ export const COURSE_COVER_MAX_MEGABYTES = 10
 export const COURSE_COVER_MAX_BYTES = COURSE_COVER_MAX_MEGABYTES * BYTES_PER_MEGABYTE
 
 export const COURSE_COVER_SOURCE_TYPES = {
-  avif: IMAGE_TYPES.AVIF,
-  jpeg: IMAGE_TYPES.JPEG,
-  png: IMAGE_TYPES.PNG,
-  webp: IMAGE_TYPES.WEBP,
+  avif: CONTENT_TYPE.AVIF,
+  jpeg: CONTENT_TYPE.JPEG,
+  png: CONTENT_TYPE.PNG,
+  webp: CONTENT_TYPE.WEBP,
 } as const
 
 export const COURSE_COVER_STORED_TYPES = {

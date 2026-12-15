@@ -7,6 +7,8 @@ import { loadPageMetadata } from "~/src/integrations/use-intl/i18n.messages"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
+import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
+
 import { CHANGELOG_FIRST_PAGE } from "~/src/data/changelog"
 
 import {
@@ -54,7 +56,6 @@ export const loadDocsPage = async (splat = ""): Promise<DocsPage> => {
 export const CHANGELOG_SPLAT = ROUTES.DOCS.PROJECT.CHANGELOG.INDEX.slice(`${ROUTES.DOCS.INDEX}/`.length)
 
 const CHANGELOG_NAMESPACE = "pages.changelog"
-const DOCS_MARKDOWN_TYPE = "text/markdown"
 const PAGE_NUMBER = /^[1-9]\d*$/u
 const CHANGELOG_TOC_DEPTH = { DAY: 3, MONTH: 2 } as const
 
@@ -159,7 +160,7 @@ export const docsHead = ({ loaderData, match }: { loaderData?: DocsPage | undefi
 
   return {
     ...head,
-    links: [...head.links, { href: `${APP_URL}${docsMarkdownPath({ locale, pathname })}`, rel: "alternate", type: DOCS_MARKDOWN_TYPE }],
+    links: [...head.links, { href: `${APP_URL}${docsMarkdownPath({ locale, pathname })}`, rel: "alternate", type: CONTENT_TYPE.MARKDOWN }],
   }
 }
 

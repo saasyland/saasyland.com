@@ -1,5 +1,7 @@
 import type { CurrencyCode } from "~/src/modules/_core/constants/currency"
 
+import { COUNTRY_HEADER } from "./api.ts"
+
 interface IsoCountry {
   readonly alpha2: string
   readonly alpha3: string
@@ -263,3 +265,9 @@ export const COUNTRY_CODE_LENGTH = 2
 export type CountryCode = (typeof COUNTRIES)[number]["alpha2"]
 
 export const COUNTRY_CODES: CountryCode[] = COUNTRIES.map(({ alpha2 }) => alpha2)
+
+export const requestCountry = (headers: Headers | undefined): CountryCode | undefined => {
+  const code = headers?.get(COUNTRY_HEADER)?.toUpperCase()
+
+  return COUNTRY_CODES.find((country) => country === code)
+}

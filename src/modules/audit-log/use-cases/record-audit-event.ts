@@ -5,8 +5,7 @@ import { v7 } from "uuid"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { COUNTRY_HEADER } from "~/src/modules/_core/constants/api"
-import { countryCodeField } from "~/src/modules/_core/utils/zod-fields"
+import { requestCountry } from "~/src/modules/_core/constants/country"
 import { auditLog } from "~/src/modules/audit-log/audit-log.schema"
 import type { AuditLog } from "~/src/modules/audit-log/audit-log.types"
 
@@ -15,4 +14,4 @@ export const recordAuditEvent = async (event: AuditLog["event"]): Promise<void> 
 }
 
 export const recordRequestAuditEvent = (event: Omit<AuditLog["event"], "country">): Promise<void> =>
-  recordAuditEvent({ ...event, country: countryCodeField.safeParse(getRequest().headers.get(COUNTRY_HEADER)).data })
+  recordAuditEvent({ ...event, country: requestCountry(getRequest().headers) })

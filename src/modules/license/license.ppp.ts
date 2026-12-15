@@ -1,10 +1,8 @@
 import "@tanstack/react-start/server-only"
 
-import * as zod from "zod"
-
 import { POLAR_BASIS_POINTS_PER_WHOLE } from "~/src/integrations/polar/polar.constants"
 
-import { COUNTRY_HEADER } from "~/src/modules/_core/constants/api"
+import { requestCountry } from "~/src/modules/_core/constants/country"
 import { type CurrencyCode, fromMinorUnits, toMinorUnits } from "~/src/modules/_core/constants/currency"
 import { LICENSE_TIERS, type LicenseTier } from "~/src/modules/license/license.constants"
 import {
@@ -29,8 +27,6 @@ interface TierAmount {
   readonly regular: number
 }
 
-const countryHeaderSchema = zod.string().toUpperCase()
-
 const hasDeclined = (headers: Headers): boolean => readCookie({ header: headers.get("Cookie"), name: PPP_COOKIE }) === PPP_DECLINED
 
 const buyerMultiplierKey = (headers: Headers): number => {
@@ -38,12 +34,10 @@ const buyerMultiplierKey = (headers: Headers): number => {
     return PPP_PERCENT
   }
 
-  return pppMultiplierKey(countryHeaderSchema.safeParse(headers.get(COUNTRY_HEADER)).data)
+  return pppMultiplierKey(requestCountry(headers))
 }
 
 export const buyerTierPrice = (headers: Headers, tier: LicenseTier): number => regionalPrice(TIER_PRICES[tier], buyerMultiplierKey(headers))
-
-export const requestCountry = (headers: Headers): string | undefined => countryHeaderSchema.safeParse(headers.get(COUNTRY_HEADER)).data
 
 export const regionalAmount = (regular: number, basisPoints: number): number =>
   Math.floor((regular * (POLAR_BASIS_POINTS_PER_WHOLE - basisPoints)) / POLAR_BASIS_POINTS_PER_WHOLE)

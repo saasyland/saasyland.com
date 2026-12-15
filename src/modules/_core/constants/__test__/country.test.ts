@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { COUNTRIES, type CountryCode } from "~/src/modules/_core/constants/country"
+import { COUNTRY_HEADER } from "~/src/modules/_core/constants/api"
+import { COUNTRIES, type CountryCode, requestCountry } from "~/src/modules/_core/constants/country"
 import { CURRENCIES } from "~/src/modules/_core/constants/currency"
 
 describe("country catalog", () => {
@@ -25,5 +26,24 @@ describe("country catalog", () => {
     const us: CountryCode = "US"
     const entry = COUNTRIES.find((country) => country.alpha2 === us)
     expect(entry).toMatchObject({ alpha3: "USA", currency: "USD", numeric: "840" })
+  })
+})
+
+describe("requestCountry", () => {
+  it.each([
+    ["PL", "PL"],
+    ["pl", "PL"],
+    ["Us", "US"],
+  ])("reads the country header %s as the catalogue code %s", (header, code) => {
+    expect(requestCountry(new Headers({ [COUNTRY_HEADER]: header }))).toBe(code)
+  })
+
+  it.each(["XX", "T1", "ZZ", "", "POL"])("treats the country header %j, which names no country of the catalogue, as unknown", (header) => {
+    expect(requestCountry(new Headers({ [COUNTRY_HEADER]: header }))).toBeUndefined()
+  })
+
+  it("treats a request without the header or without headers as unknown", () => {
+    expect(requestCountry(new Headers())).toBeUndefined()
+    expect(requestCountry(undefined)).toBeUndefined()
   })
 })

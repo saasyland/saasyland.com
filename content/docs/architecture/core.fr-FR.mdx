@@ -9,16 +9,16 @@ metaDescription: "Les codes d’erreur, constantes HTTP, catalogues, champs Zod 
 
 ## Constantes
 
-| Fichier                 | Contenu                                                                                                                                                                     |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `constants/errors.ts`   | `ERROR_CODES`, le type `ErrorCode` et la classe `AppError`                                                                                                                  |
-| `constants/api.ts`      | `HTTP_STATUS`, les noms des en-têtes `cf-ipcountry` et `cf-connecting-ip`, les en-têtes de sécurité, les hôtes autorisés par mode de build                                  |
-| `constants/locale.ts`   | Le catalogue `LOCALES`, `LocaleCode`, `getLocaleName` et `getLocaleDirection`                                                                                               |
-| `constants/country.ts`  | Le catalogue `COUNTRIES` et `CountryCode`                                                                                                                                   |
-| `constants/currency.ts` | Le catalogue `CURRENCIES`, `CurrencyCode`, ainsi que `toMinorUnits` et `fromMinorUnits`, qui convertissent un montant vers la plus petite unité de la devise et inversement |
-| `constants/timezone.ts` | Le catalogue `TIMEZONES` et `TimezoneCode`                                                                                                                                  |
-| `constants/pricing.ts`  | La devise de la boutique `DEFAULT_CURRENCY_CODE` et le formatage des devises `CURRENCY_FORMAT`                                                                              |
-| `constants/ordering.ts` | `FIRST_POSITION`, la place du premier élément d’une liste ordonnée                                                                                                          |
+| Fichier                 | Contenu                                                                                                                                                                           |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `constants/errors.ts`   | `ERROR_CODES`, le type `ErrorCode` et la classe `AppError`                                                                                                                        |
+| `constants/api.ts`      | `HTTP_STATUS`, `CONTENT_TYPE` avec `withUtf8Charset`, les noms des en-têtes `cf-ipcountry` et `cf-connecting-ip`, les en-têtes de sécurité, les hôtes autorisés par mode de build |
+| `constants/locale.ts`   | Le catalogue `LOCALES`, `LocaleCode`, `getLocaleName` et `getLocaleDirection`                                                                                                     |
+| `constants/country.ts`  | Le catalogue `COUNTRIES`, `CountryCode` et `requestCountry`, qui lit `cf-ipcountry` comme un code du catalogue et Tor (`T1`), inconnu (`XX`) ou toute autre valeur comme aucun    |
+| `constants/currency.ts` | Le catalogue `CURRENCIES`, `CurrencyCode`, ainsi que `toMinorUnits` et `fromMinorUnits`, qui convertissent un montant vers la plus petite unité de la devise et inversement       |
+| `constants/timezone.ts` | Le catalogue `TIMEZONES` et `TimezoneCode`                                                                                                                                        |
+| `constants/pricing.ts`  | La devise de la boutique `DEFAULT_CURRENCY_CODE` et le formatage des devises `CURRENCY_FORMAT`                                                                                    |
+| `constants/ordering.ts` | `FIRST_POSITION`, la place du premier élément d’une liste ordonnée                                                                                                                |
 
 Les catalogues vivent ici parce que le socle repose sur eux : `countryCodeField` et `currencyCodeField`, les schémas des commandes, des produits et des abonnements, les constantes de l’utilisateur et la devise par défaut d’un produit. Le catalogue des locales recense toutes les locales connues ; les locales que l’application sert sont définies par `I18N.SUPPORTED_LOCALES` dans `src/integrations/use-intl/i18n.config.ts`. Les données sur lesquelles ne repose aucun schéma ni aucun cas d’usage vont dans `src/data`, qui ne contient que des constantes et des listes littérales, et les utilitaires génériques dans `src/lib`. Un test de `src/__test__/module-tables.test.ts` échoue quand un fichier de `_core` n’est pas décrit sur cette page : chaque nouveau fichier est donc une décision réfléchie.
 

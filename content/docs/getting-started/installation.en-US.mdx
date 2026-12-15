@@ -65,7 +65,7 @@ Never point `core.hooksPath` anywhere else, and never pass `-c core.hooksPath` t
 
 **`error: lockfile had changes, but lockfile is frozen`.** `package.json` no longer matches `bun.lock`, usually after a hand edit or a conflict in one of them. If you did not mean to change a dependency, restore both with `git checkout -- package.json bun.lock`. A dependency changes with `bun run deps:update`, which updates `bun.lock` with it ([Dependencies](/docs/conventions/dependencies#upgrading)).
 
-**Bun reports blocked postinstalls.** Bun runs a dependency's install scripts only when `trustedDependencies` in `package.json` lists it, and `bun pm untrusted` names the others. The application needs none of them: CI installs with `--ignore-scripts` and builds. Nothing to do.
+**Bun reports a blocked postinstall.** Bun runs a dependency's install scripts only when `trustedDependencies` in `package.json` lists it. The list holds every dependency here whose script places a native binary, so a fresh install blocks nothing. If a new dependency brings a script, `bun pm untrusted` names it: add it to the list only if it needs that script. CI installs with `--ignore-scripts` and builds without any of them.
 
 **`.source/cn-tables.ts` is missing.** The install ran without its scripts, or `bun run clean` deleted `.source`. Run `bun run typegen`.
 

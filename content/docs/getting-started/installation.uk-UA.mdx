@@ -65,7 +65,7 @@ git config --local core.hooksPath .vite-hooks/_ && bunx vp hooks enable
 
 **`error: lockfile had changes, but lockfile is frozen`.** `package.json` більше не відповідає `bun.lock`, зазвичай після ручної зміни або конфлікту в одному з них. Якщо ви не збиралися змінювати залежність, відновіть обидва файли командою `git checkout -- package.json bun.lock`. Залежність змінюють через `bun run deps:update`, який заразом оновлює `bun.lock` ([Залежності](/docs/conventions/dependencies#upgrading)).
 
-**Bun повідомляє про заблоковані скрипти postinstall.** Bun запускає інсталяційні скрипти залежності, лише коли її перелічує `trustedDependencies` у `package.json`, а `bun pm untrusted` показує решту. Застосунку жоден із них не потрібен: CI встановлює з `--ignore-scripts` і все одно збирає його. Нічого робити не треба.
+**Bun повідомляє про заблокований скрипт postinstall.** Bun запускає інсталяційні скрипти залежності, лише коли її перелічує `trustedDependencies` у `package.json`. Список містить кожну залежність цього репозиторію, чий скрипт розміщує нативний бінарний файл, тож чисте встановлення нічого не блокує. Якщо нова залежність приносить скрипт, `bun pm untrusted` її покаже: додайте її до списку, лише якщо їй потрібен цей скрипт. CI встановлює з `--ignore-scripts` і збирає без жодного з них.
 
 **Бракує `.source/cn-tables.ts`.** Встановлення пройшло без своїх скриптів, або `bun run clean` видалив `.source`. Запустіть `bun run typegen`.
 

@@ -65,7 +65,7 @@ git config --local core.hooksPath .vite-hooks/_ && bunx vp hooks enable
 
 **`error: lockfile had changes, but lockfile is frozen`。** `package.json` が `bun.lock` と一致していません。多くは手作業での編集か、どちらかのファイルのコンフリクトが原因です。依存関係を変えるつもりがなかったなら、`git checkout -- package.json bun.lock` で両方を元に戻します。依存関係は `bun run deps:update` で変更し、このコマンドが `bun.lock` も一緒に更新します（[依存関係](/docs/conventions/dependencies#upgrading)）。
 
-**Bun が postinstall スクリプトのブロックを報告する。** Bun は、`package.json` の `trustedDependencies` に載っている依存関係のインストールスクリプトだけを実行し、それ以外は `bun pm untrusted` で確認できます。アプリケーションはそのどれも必要としません。CI は `--ignore-scripts` でインストールしてもビルドできています。対応は不要です。
+**Bun が postinstall スクリプトのブロックを報告する。** Bun は、`package.json` の `trustedDependencies` に載っている依存関係のインストールスクリプトだけを実行します。このリストには、スクリプトでネイティブバイナリを配置するこのリポジトリの依存関係がすべて載っているため、新規インストールでは何もブロックされません。新しい依存関係がスクリプトを持ち込んだ場合は `bun pm untrusted` に表示されます。そのスクリプトが必要な場合に限りリストに追加してください。CI は `--ignore-scripts` でインストールし、どのスクリプトも使わずにビルドします。
 
 **`.source/cn-tables.ts` がない。** スクリプトなしでインストールしたか、`bun run clean` が `.source` を削除しました。`bun run typegen` を実行してください。
 

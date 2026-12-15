@@ -1,0 +1,1 @@
+- Modifié : `bun install` ne signale plus de scripts postinstall bloqués : `trustedDependencies` liste aussi esbuild et workerd, dont les scripts d’installation installent leurs binaires natifs, et le champ `ignoreScripts`, que rien ne lit, disparaît. Voir [Installation](/docs/getting-started/installation).

@@ -5,7 +5,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 
 import { fill } from "~/src/platform/testing/lib/fill"
 
-import { GITHUB_PULL_REQUEST_STATE, GITHUB_REPOSITORY_URL } from "~/src/integrations/github-app/github-app.constants"
+import { GITHUB_PULL_REQUEST_STATE } from "~/src/integrations/github-app/github-app.constants"
 import { formattedText, matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { BLOG_AUTHOR, BLOG_TAG } from "~/src/data/blog"
@@ -30,6 +30,7 @@ import locales from "~/messages/en-US/locales.json"
 import labels from "~/messages/en-US/pages.admin.blog.json"
 import adminLabels from "~/messages/en-US/pages.admin.json"
 import blogTags from "~/messages/en-US/pages.blog.json"
+import { APP_GITHUB_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
 const { save, publish } = vi.hoisted(() => ({
@@ -93,12 +94,12 @@ const NEW_POST: EditorData = { configured: true, files: {}, head: undefined, pub
 
 const OPEN_STATUS: PublishStatus = {
   pullRequest: {
-    checks: { failed: [{ name: "e2e", url: `${GITHUB_REPOSITORY_URL}/runs/e2e` }], passed: 3, pending: 2 },
+    checks: { failed: [{ name: "e2e", url: `${APP_GITHUB_URL}/runs/e2e` }], passed: 3, pending: 2 },
     head: HEAD,
     isMerged: false,
     number: 7,
     state: GITHUB_PULL_REQUEST_STATE.OPEN,
-    url: `${GITHUB_REPOSITORY_URL}/pull/7`,
+    url: `${APP_GITHUB_URL}/pull/7`,
   },
 }
 
@@ -319,14 +320,11 @@ describe("the publishing timeline", () => {
     renderEditor(EXISTING, OPEN_STATUS)
 
     expect(screen.getByText(editor.status.draftSaved)).toBeVisible()
-    expect(screen.getByRole("link", { name: editor.status.openBranch })).toHaveAttribute(
-      "href",
-      `${GITHUB_REPOSITORY_URL}/tree/blog/${SLUG}`,
-    )
+    expect(screen.getByRole("link", { name: editor.status.openBranch })).toHaveAttribute("href", `${APP_GITHUB_URL}/tree/blog/${SLUG}`)
     expect(screen.getByText(formattedText(editor.status.pullRequestOpen, { number: 7 }))).toBeVisible()
-    expect(screen.getByRole("link", { name: editor.status.openPullRequest })).toHaveAttribute("href", `${GITHUB_REPOSITORY_URL}/pull/7`)
+    expect(screen.getByRole("link", { name: editor.status.openPullRequest })).toHaveAttribute("href", `${APP_GITHUB_URL}/pull/7`)
     expect(screen.getByText(matchableText(editor.status.checksFailed, { failed: 1 }))).toBeVisible()
-    expect(screen.getByRole("link", { name: "e2e" })).toHaveAttribute("href", `${GITHUB_REPOSITORY_URL}/runs/e2e`)
+    expect(screen.getByRole("link", { name: "e2e" })).toHaveAttribute("href", `${APP_GITHUB_URL}/runs/e2e`)
     expect(screen.getByText(matchableText(editor.status.checksPending, { pending: 2 }))).toBeVisible()
     expect(screen.getByText(matchableText(editor.status.checksPassed, { passed: 3 }))).toBeVisible()
     expect(screen.getByText(editor.status.notMerged)).toBeVisible()

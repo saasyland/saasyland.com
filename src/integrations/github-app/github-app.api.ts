@@ -3,10 +3,8 @@ import * as zod from "zod"
 import { githubHeaders, installationToken } from "~/src/integrations/github-app/github-app.auth"
 import type { GitHubAppCredentials } from "~/src/integrations/github-app/github-app.config"
 import {
-  GITHUB_API_ORIGIN,
   GITHUB_CHECK_CONCLUSIONS,
   GITHUB_FILE_MODE,
-  GITHUB_MAIN_BRANCH,
   GITHUB_PULL_REQUEST_STATES,
   GITHUB_REPOSITORY,
   GITHUB_REQUEST_TIMEOUT_MS,
@@ -14,9 +12,9 @@ import {
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
-const RAW_CONTENT = "application/vnd.github.raw+json"
+import { GITHUB_MAIN_BRANCH, GITHUB_REPOSITORY_API_URL } from "~/src/data/github"
 
-const REPOSITORY_PATH = `/repos/${GITHUB_REPOSITORY.OWNER}/${GITHUB_REPOSITORY.NAME}`
+const RAW_CONTENT = "application/vnd.github.raw+json"
 
 const CHECK_RUNS_PAGE_SIZE = 100
 
@@ -86,7 +84,7 @@ const encodePath = (path: string): string =>
 
 const send = async (credentials: GitHubAppCredentials, { accept, body, method = "GET", path }: GitHubRequest): Promise<Response> => {
   const headers = githubHeaders(`Bearer ${await installationToken(credentials)}`)
-  const response = await fetch(`${GITHUB_API_ORIGIN}${REPOSITORY_PATH}${path}`, {
+  const response = await fetch(`${GITHUB_REPOSITORY_API_URL}${path}`, {
     ...(body !== undefined && { body: JSON.stringify(body) }),
     headers: { ...headers, ...(accept !== undefined && { accept }) },
     method,

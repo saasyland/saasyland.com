@@ -1,14 +1,8 @@
+import { GITHUB_CHECK_CONCLUSION } from "~/src/data/github"
+
 import { APP_GITHUB_OWNER, APP_GITHUB_REPO } from "~/src/presentation/branding"
 
-export const GITHUB_API_ORIGIN = "https://api.github.com"
-
-export const GITHUB_API_VERSION = "2022-11-28"
-
 export const GITHUB_REPOSITORY = { NAME: APP_GITHUB_REPO, OWNER: APP_GITHUB_OWNER } as const
-
-export const GITHUB_REPOSITORY_URL = `https://github.com/${GITHUB_REPOSITORY.OWNER}/${GITHUB_REPOSITORY.NAME}`
-
-export const GITHUB_MAIN_BRANCH = "main"
 
 export const GITHUB_FILE_MODE = "100644"
 
@@ -23,17 +17,6 @@ export const GITHUB_TOKEN_CACHE_KEY = `github-app:${GITHUB_REPOSITORY.OWNER}/${G
 export const GITHUB_TOKEN_REFRESH_MARGIN_MS = 300_000
 
 export const GITHUB_REQUEST_TIMEOUT_MS = 10_000
-
-export const GITHUB_CHECK_CONCLUSION = {
-  ACTION_REQUIRED: "action_required",
-  CANCELLED: "cancelled",
-  FAILURE: "failure",
-  NEUTRAL: "neutral",
-  SKIPPED: "skipped",
-  STALE: "stale",
-  SUCCESS: "success",
-  TIMED_OUT: "timed_out",
-} as const
 
 export const GITHUB_CHECK_CONCLUSIONS = Object.values(GITHUB_CHECK_CONCLUSION)
 

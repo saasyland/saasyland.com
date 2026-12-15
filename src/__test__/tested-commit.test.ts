@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { CHECK_CONCLUSION, RULE_TYPE, isTested, requiredChecksOf, testedReport, untestedChecks } from "~/scripts/tested-commit"
+import { GITHUB_CHECK_CONCLUSION } from "~/src/data/github"
+
+import { RULE_TYPE, isTested, requiredChecksOf, testedReport, untestedChecks } from "~/scripts/tested-commit"
 
 const VERIFY = "Format, lint, types, i18n, tests"
 const E2E = "Build and E2E / Build and E2E (chromium)"
@@ -19,7 +21,7 @@ const RULES = [
   },
 ]
 
-const passedAll = REQUIRED.map((name) => ({ conclusion: CHECK_CONCLUSION.SUCCESS, name }))
+const passedAll = REQUIRED.map((name) => ({ conclusion: GITHUB_CHECK_CONCLUSION.SUCCESS, name }))
 
 describe("requiredChecksOf", () => {
   it("reads the status checks the branch rules require and skips every other rule", () => {
@@ -33,7 +35,7 @@ describe("requiredChecksOf", () => {
 
 describe("isTested", () => {
   it("counts a commit as tested when every required check passed on it, whatever else ran", () => {
-    const checkRuns = [...passedAll, { conclusion: CHECK_CONCLUSION.FAILURE, name: "Analyze (actions)" }]
+    const checkRuns = [...passedAll, { conclusion: GITHUB_CHECK_CONCLUSION.FAILURE, name: "Analyze (actions)" }]
 
     expect(isTested({ checkRuns, required: REQUIRED })).toBe(true)
     expect(untestedChecks({ checkRuns, required: REQUIRED })).toStrictEqual([])
@@ -43,11 +45,11 @@ describe("isTested", () => {
     { checkRuns: passedAll.filter(({ name }) => name !== E2E), state: "has not run" },
     { checkRuns: [...passedAll.filter(({ name }) => name !== E2E), { conclusion: null, name: E2E }], state: "is still running" },
     {
-      checkRuns: [...passedAll.filter(({ name }) => name !== E2E), { conclusion: CHECK_CONCLUSION.SKIPPED, name: E2E }],
+      checkRuns: [...passedAll.filter(({ name }) => name !== E2E), { conclusion: GITHUB_CHECK_CONCLUSION.SKIPPED, name: E2E }],
       state: "was skipped",
     },
     {
-      checkRuns: [...passedAll.filter(({ name }) => name !== E2E), { conclusion: CHECK_CONCLUSION.FAILURE, name: E2E }],
+      checkRuns: [...passedAll.filter(({ name }) => name !== E2E), { conclusion: GITHUB_CHECK_CONCLUSION.FAILURE, name: E2E }],
       state: "failed",
     },
   ])("does not count a commit as tested when a required check $state", ({ checkRuns }) => {

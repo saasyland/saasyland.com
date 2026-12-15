@@ -7,8 +7,6 @@ export interface GitTag {
   readonly name: string
 }
 
-export const MAIN_BRANCH = "main"
-
 export const RELEASE_TAG = /^(?<firstTag>v(?<year>\d{4})\.(?<month>\d{2})\.(?<day>\d{2}))(?:\.(?<sequence>\d+))?$/u
 
 const UTC_TIMESTAMP = /^(?<year>\d{4})-(?<month>\d{2})-(?<day>\d{2})T.+$/u

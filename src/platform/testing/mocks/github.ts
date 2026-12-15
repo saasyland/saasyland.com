@@ -6,16 +6,17 @@ import { githubApi } from "~/src/platform/testing/mocks/auth.providers"
 import type { ProviderDouble } from "~/src/platform/testing/mocks/providers"
 
 import {
-  GITHUB_API_ORIGIN,
   type GITHUB_CHECK_CONCLUSIONS,
   GITHUB_FILE_MODE,
-  GITHUB_MAIN_BRANCH,
   GITHUB_PULL_REQUEST_STATE,
   GITHUB_REPOSITORY,
-  GITHUB_REPOSITORY_URL,
 } from "~/src/integrations/github-app/github-app.constants"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+
+import { GITHUB_API_ORIGIN, GITHUB_MAIN_BRANCH } from "~/src/data/github"
+
+import { APP_GITHUB_URL } from "~/src/presentation/branding"
 
 const SHA_LENGTH = 40
 const TOKEN_LIFETIME_MS = 3_600_000
@@ -198,7 +199,7 @@ const issueToken = async (request: Request, installation: string) => {
 
 const pullRequestJson = (pullRequest: GitHubDoublePullRequest) => ({
   head: { sha: branches.get(pullRequest.branch) ?? "" },
-  html_url: `${GITHUB_REPOSITORY_URL}/pull/${String(pullRequest.number)}`,
+  html_url: `${APP_GITHUB_URL}/pull/${String(pullRequest.number)}`,
   merged_at: pullRequest.mergedAt,
   number: pullRequest.number,
   state: pullRequest.state,
@@ -297,7 +298,7 @@ const listPullRequests = (url: URL): Response => {
 const listCheckRuns = (sha: string): Response => {
   const runs = (checkRuns.get(sha) ?? []).map(({ conclusion, name }) => ({
     conclusion,
-    html_url: `${GITHUB_REPOSITORY_URL}/runs/${name}`,
+    html_url: `${APP_GITHUB_URL}/runs/${name}`,
     name,
   }))
   return Response.json({ check_runs: runs, total_count: runs.length })

@@ -4,6 +4,8 @@ import { type GitRepository, createGitRepository } from "~/src/platform/testing/
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
+import { GITHUB_MAIN_BRANCH } from "~/src/data/github"
+
 import {
   CHANGELOG_DIRECTORY,
   type Changelog,
@@ -16,13 +18,12 @@ import {
   releaseNotes,
   unreleasedEntryProblems,
 } from "~/src/lib/changelog"
-import { MAIN_BRANCH } from "~/src/lib/release"
 
 const COMMIT_HASH = "0b9a1b9865859643bedbbb41c3f26b3ff6a1eede"
 const TRANSLATED_LOCALE = "de-DE"
-const MAIN_REF = `refs/heads/${MAIN_BRANCH}`
+const MAIN_REF = `refs/heads/${GITHUB_MAIN_BRANCH}`
 const PULL_REQUEST_REF = "refs/pull/220/merge"
-const MERGE_GROUP_REF = `refs/heads/gh-readonly-queue/${MAIN_BRANCH}/pr-221-${COMMIT_HASH}`
+const MERGE_GROUP_REF = `refs/heads/gh-readonly-queue/${GITHUB_MAIN_BRANCH}/pr-221-${COMMIT_HASH}`
 
 const entry = (key: string) => ({ key, source: `- Change ${key}.\n` })
 
@@ -182,7 +183,7 @@ describe("unreleasedEntryProblems", () => {
   }
 
   it("fails a pull request into main whose changelog lists another entry as unreleased, as #220 listed the closed #219", () => {
-    expect(unreleasedEntryProblems({ changelog, run: { baseRef: MAIN_BRANCH, ref: PULL_REQUEST_REF } })).toStrictEqual([
+    expect(unreleasedEntryProblems({ changelog, run: { baseRef: GITHUB_MAIN_BRANCH, ref: PULL_REQUEST_REF } })).toStrictEqual([
       problemOf("219", "in pull request #220, only its own entry may wait for the merge"),
     ])
   })
@@ -191,7 +192,7 @@ describe("unreleasedEntryProblems", () => {
     expect(
       unreleasedEntryProblems({
         changelog: { ...changelog, unreleased: [entry("220")] },
-        run: { baseRef: MAIN_BRANCH, ref: PULL_REQUEST_REF },
+        run: { baseRef: GITHUB_MAIN_BRANCH, ref: PULL_REQUEST_REF },
       }),
     ).toStrictEqual([])
   })

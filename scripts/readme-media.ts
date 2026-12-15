@@ -8,6 +8,7 @@ import sharp from "sharp"
 import * as zod from "zod"
 
 import { SETTINGS_TAB } from "~/src/data/auth"
+import { GITHUB_API_HEADERS, GITHUB_REPOSITORY_API_URL } from "~/src/data/github"
 import { LOCAL_SERVER_ORIGIN } from "~/src/data/local-server"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
@@ -19,7 +20,7 @@ import { TEST_COURSE_LEARNER } from "~/e2e/data/licenses"
 import { TEST_BUYER_ORDERS } from "~/e2e/data/payments"
 import { totpCode } from "~/e2e/fixtures/totp"
 import { FAILURE_EXIT_CODE, runCommand, scriptArguments } from "~/scripts/run-command"
-import { APP_GITHUB_OWNER, APP_GITHUB_REPO, APP_GITHUB_STARGAZERS_URL } from "~/src/presentation/branding"
+import { APP_GITHUB_STARGAZERS_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
 const ASSETS = ".github/assets"
@@ -84,8 +85,6 @@ const FULL_PAGE = { FILE: "landing-page.jpg", QUALITY: 55, VIEWPORT: { height: 9
 const PAGE_SHOT = { EFFORT: 6, QUALITY: 82, SCALE: 2, VIEWPORT: { height: 800, width: 1280 }, WIDTH: 1600 } as const
 
 const USAGE = "Usage: bun run readme:media [--base-url <url of a running test build>]"
-
-const GITHUB_REPOSITORY_API = `https://api.github.com/repos/${APP_GITHUB_OWNER}/${APP_GITHUB_REPO}`
 
 const STAR_COUNT_VARIABLE = "VITE_GITHUB_TEST_STAR_COUNT"
 
@@ -642,10 +641,10 @@ const shootPage = async (browser: Browser, baseUrl: string, { file, path }: Page
 }
 
 const gitHubStarCount = async (): Promise<number> => {
-  const response = await fetch(GITHUB_REPOSITORY_API, { headers: { accept: "application/vnd.github+json", "user-agent": APP_GITHUB_REPO } })
+  const response = await fetch(GITHUB_REPOSITORY_API_URL, { headers: GITHUB_API_HEADERS })
 
   if (!response.ok) {
-    throw new Error(`${GITHUB_REPOSITORY_API} answered ${String(response.status)}`)
+    throw new Error(`${GITHUB_REPOSITORY_API_URL} answered ${String(response.status)}`)
   }
 
   return repositorySchema.parse(await response.json()).stargazers_count

@@ -19,13 +19,13 @@ import { takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { auth } from "~/src/integrations/better-auth/auth.server"
-import { GITHUB_CHECK_CONCLUSION, GITHUB_MAIN_BRANCH, GITHUB_REPOSITORY_URL } from "~/src/integrations/github-app/github-app.constants"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 
 import { BLOG_AUTHOR } from "~/src/data/blog"
+import { GITHUB_CHECK_CONCLUSION, GITHUB_MAIN_BRANCH } from "~/src/data/github"
 
 import {
   POST_PUBLISH,
@@ -38,6 +38,8 @@ import {
   savePostDraftMutation,
 } from "~/src/lib/post-editor"
 import { postFilePath } from "~/src/lib/post-mdx"
+
+import { APP_GITHUB_URL } from "~/src/presentation/branding"
 
 const SLUG = "editor-notes"
 
@@ -193,7 +195,7 @@ describe("publishPost", () => {
 
     const published = await executeMutation(publishPostMutation, { head, slug: SLUG })
 
-    expect(published).toMatchObject({ outcome: POST_PUBLISH.PUBLISHED, pullRequest: { number: 1, url: `${GITHUB_REPOSITORY_URL}/pull/1` } })
+    expect(published).toMatchObject({ outcome: POST_PUBLISH.PUBLISHED, pullRequest: { number: 1, url: `${APP_GITHUB_URL}/pull/1` } })
     expect(gitHubPullRequests()).toMatchObject([{ branch: draftBranch(SLUG), title: `docs(blog): publish ${SLUG}` }])
     const files = gitHubFilesAt(draftBranch(SLUG))
     expect(files?.get("content/changelog/1.en-US.mdx")).toBe(`- Added: the blog post [Editor notes (en-US)](/blog/${SLUG}).\n`)
@@ -249,7 +251,7 @@ describe("getPublishStatus", () => {
 
     await expect(executeQuery(publishStatusQuery({ slug: SLUG }))).resolves.toMatchObject({
       pullRequest: {
-        checks: { failed: [{ name: "e2e", url: `${GITHUB_REPOSITORY_URL}/runs/e2e` }], passed: 2, pending: 1 },
+        checks: { failed: [{ name: "e2e", url: `${APP_GITHUB_URL}/runs/e2e` }], passed: 2, pending: 1 },
         isMerged: true,
         number: 1,
       },

@@ -20,12 +20,7 @@ import {
   readRepositoryFile,
 } from "~/src/integrations/github-app/github-app.api"
 import { type GitHubAppCredentials, githubAppCredentials } from "~/src/integrations/github-app/github-app.config"
-import {
-  GITHUB_MAIN_BRANCH,
-  GITHUB_PASSING_CONCLUSIONS,
-  GITHUB_PULL_REQUEST_STATE,
-  GITHUB_REPOSITORY_URL,
-} from "~/src/integrations/github-app/github-app.constants"
+import { GITHUB_PASSING_CONCLUSIONS, GITHUB_PULL_REQUEST_STATE } from "~/src/integrations/github-app/github-app.constants"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { loadNamespace } from "~/src/integrations/use-intl/i18n.messages"
 
@@ -33,10 +28,13 @@ import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import type { LocalizedText } from "~/src/modules/_core/utils/localized-text"
 import { localeField, slugField } from "~/src/modules/_core/utils/zod-fields"
 
+import { GITHUB_MAIN_BRANCH } from "~/src/data/github"
+
 import { changelogFilePath, isValidMdx, postFilePath, postUrl } from "~/src/lib/post-mdx"
 import { formatPostText } from "~/src/lib/post-text"
 
 import type changelogMessages from "~/messages/en-US/post-editor.changelog.json"
+import { APP_GITHUB_URL } from "~/src/presentation/branding"
 
 export const POST_DRAFT_BRANCH_PREFIX = "blog/"
 
@@ -82,7 +80,7 @@ export type PublishPostInput = zod.input<typeof publishInputSchema>
 
 export const draftBranch = (slug: string): string => `${POST_DRAFT_BRANCH_PREFIX}${slug}`
 
-export const branchUrl = (slug: string): string => `${GITHUB_REPOSITORY_URL}/tree/${draftBranch(slug)}`
+export const branchUrl = (slug: string): string => `${APP_GITHUB_URL}/tree/${draftBranch(slug)}`
 
 const readPostFiles = async (credentials: GitHubAppCredentials, { ref, slug }: { readonly ref: string; readonly slug: string }) => {
   const entries = await Promise.all(

@@ -4,14 +4,14 @@ import * as zod from "zod"
 
 import type { GitHubAppCredentials } from "~/src/integrations/github-app/github-app.config"
 import {
-  GITHUB_API_ORIGIN,
-  GITHUB_API_VERSION,
   GITHUB_JWT,
   GITHUB_REPOSITORY,
   GITHUB_REQUEST_TIMEOUT_MS,
   GITHUB_TOKEN_CACHE_KEY,
   GITHUB_TOKEN_REFRESH_MARGIN_MS,
 } from "~/src/integrations/github-app/github-app.constants"
+
+import { GITHUB_API_HEADERS, GITHUB_API_ORIGIN } from "~/src/data/github"
 
 import { MILLISECONDS_PER_SECOND } from "~/src/lib/duration"
 
@@ -48,12 +48,7 @@ export const createAppJwt = async ({ appId, privateKey }: GitHubAppCredentials, 
   return `${unsigned}.${base64Url(new Uint8Array(signature))}`
 }
 
-export const githubHeaders = (authorization: string): Record<string, string> => ({
-  accept: "application/vnd.github+json",
-  authorization,
-  "user-agent": GITHUB_REPOSITORY.NAME,
-  "x-github-api-version": GITHUB_API_VERSION,
-})
+export const githubHeaders = (authorization: string): Record<string, string> => ({ ...GITHUB_API_HEADERS, authorization })
 
 const requestInstallationToken = async (credentials: GitHubAppCredentials): Promise<string> => {
   const response = await fetch(`${GITHUB_API_ORIGIN}/app/installations/${credentials.installationId}/access_tokens`, {

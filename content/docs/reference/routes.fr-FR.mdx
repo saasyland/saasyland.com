@@ -95,6 +95,8 @@ Le layout `/app` (`app.tsx`) utilise `requireSignedIn`.
 | `/app/settings`                | `APP.SETTINGS.INDEX`          | `app.settings.tsx`                 |
 | `/app/settings/delete-account` | `APP.SETTINGS.DELETE_ACCOUNT` | `app.settings_.delete-account.tsx` |
 
+`/app/settings` et `/admin/settings` ouvrent une section à la fois avec le paramètre de recherche `tab`, dont les valeurs sont `SETTINGS_TABS` dans `src/data/auth.ts` ; Profil, la section par défaut, n’a pas de paramètre, et `business` n’existe que dans `/admin/settings`. Voir [Paramètres](/docs/features/settings).
+
 ## Administration
 
 Le layout `/admin` (`admin.tsx`) utilise `requireAdmin`, et chaque page d’administration qui exige sa propre déclaration exécute `requirePermission` avec celle-ci dans `beforeLoad`.

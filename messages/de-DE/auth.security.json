@@ -1,8 +1,4 @@
 {
-  "tabs": {
-    "general": "Allgemein",
-    "security": "Sicherheit"
-  },
   "email": {
     "title": "E-Mail-Adresse",
     "description": "Hierhin schicken wir Anmeldelinks, Belege und Sicherheitshinweise.",
@@ -71,8 +67,6 @@
     "copyFailed": "Wir konnten die Codes nicht kopieren. Markiere sie und kopiere sie selbst."
   },
   "accounts": {
-    "title": "Verknüpfte Konten",
-    "description": "Mit diesen Konten meldest du dich zusätzlich zu deiner E-Mail-Adresse an.",
     "connected": "Verknüpft am {date, date, date}",
     "notConnected": "Nicht verknüpft",
     "connect": "Verknüpfen",
@@ -89,8 +83,6 @@
     }
   },
   "sessions": {
-    "title": "Sitzungen",
-    "description": "Die Browser und Geräte, die bei deinem Konto angemeldet sind.",
     "device": "{browser} unter {os}",
     "unknownDevice": "Unbekanntes Gerät",
     "thisDevice": "Dieses Gerät",

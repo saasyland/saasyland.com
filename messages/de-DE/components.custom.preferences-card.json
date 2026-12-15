@@ -1,6 +1,4 @@
 {
-  "title": "Präferenzen",
-  "description": "Lege fest, wie Datums- und Zeitangaben in deinem Konto erscheinen.",
   "timezone": {
     "label": "Zeitzone",
     "placeholder": "Nach einer Stadt suchen",

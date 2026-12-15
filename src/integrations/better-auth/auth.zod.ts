@@ -26,7 +26,7 @@ export type AuthSearch = zod.infer<typeof authSearchSchema>
 
 export const settingsSearchSchema = zod.object({
   error: searchText(),
-  tab: searchChoice(SETTINGS_TABS, SETTINGS_TAB.GENERAL),
+  tab: searchChoice(SETTINGS_TABS, SETTINGS_TAB.PROFILE),
 })
 
 export const emailSchema = zod.email({ error: "emailInvalid" }).max(EMAIL_MAX_LENGTH, {

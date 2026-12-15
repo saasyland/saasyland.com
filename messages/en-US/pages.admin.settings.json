@@ -6,8 +6,6 @@
   "title": "Settings",
   "description": "Manage the business profile, your preferences, sign-in and security.",
   "business": {
-    "title": "Business profile",
-    "description": "The name, support email and postal address of the business that runs this site. They belong to the site, not to your account.",
     "name": "Business name",
     "supportEmail": "Support email",
     "address": "Address",
@@ -17,10 +15,8 @@
   },
   "logo": {
     "title": "Logo",
-    "description": "The logo of the business. PNG and WebP images keep their transparent background.",
-    "file": "Image",
+    "description": "The logo of the business, in {types} up to {max, number} MB, scaled to fit within {side, number, ::group-off} × {side, number, ::group-off} pixels with its proportions and transparency kept.",
     "choose": "Choose an image",
-    "hint": "{types}, up to {max, number} MB. It is scaled to fit within {side, number, ::group-off} × {side, number, ::group-off} pixels, with its proportions and transparency kept.",
     "preview": "Logo of {name}",
     "upload": "Upload logo",
     "replace": "Replace logo",

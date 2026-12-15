@@ -1,0 +1,32 @@
+import type { JSX, ReactNode } from "react"
+
+import { useTranslations } from "use-intl/react"
+
+import type { SettingsTab } from "~/src/data/auth"
+
+import { Card, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
+import { FieldGroup } from "~/src/presentation/components/shadcn/field"
+import { TabsContent } from "~/src/presentation/components/shadcn/tabs"
+
+interface SettingsSectionProps {
+  readonly children: ReactNode
+  readonly id: SettingsTab
+}
+
+export const SettingsSection = ({ children, id }: SettingsSectionProps): JSX.Element => {
+  const t = useTranslations("components.custom.settings.sections")
+
+  return (
+    <TabsContent className="min-w-0" id={id}>
+      <Card className="gap-0 pb-0">
+        <CardHeader className="border-b">
+          <CardTitle>
+            <h2>{t(`${id}.title`)}</h2>
+          </CardTitle>
+          <CardDescription>{t(`${id}.description`)}</CardDescription>
+        </CardHeader>
+        <FieldGroup className="gap-0 divide-y divide-border">{children}</FieldGroup>
+      </Card>
+    </TabsContent>
+  )
+}

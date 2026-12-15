@@ -16,11 +16,34 @@ export const OAUTH_PROVIDERS = [
 ] as const
 
 export const SETTINGS_TAB = {
-  GENERAL: "general",
+  ACCOUNT: "account",
+  BUSINESS: "business",
+  CONNECTED_ACCOUNTS: "connected-accounts",
+  PREFERENCES: "preferences",
+  PROFILE: "profile",
   SECURITY: "security",
+  SESSIONS: "sessions",
 } as const
 
-export const SETTINGS_TABS = [SETTINGS_TAB.GENERAL, SETTINGS_TAB.SECURITY] as const
+export const SETTINGS_TABS = [
+  SETTINGS_TAB.PROFILE,
+  SETTINGS_TAB.PREFERENCES,
+  SETTINGS_TAB.SECURITY,
+  SETTINGS_TAB.SESSIONS,
+  SETTINGS_TAB.CONNECTED_ACCOUNTS,
+  SETTINGS_TAB.BUSINESS,
+  SETTINGS_TAB.ACCOUNT,
+] as const
+
+export type SettingsTab = (typeof SETTINGS_TAB)[keyof typeof SETTINGS_TAB]
+
+export const SETTINGS_LAYOUT_CLASS = "grid w-full gap-6 lg:grid-cols-[13rem_minmax(0,48rem)] lg:items-start lg:gap-10"
+
+export const SETTINGS_ROW_CLASS = "gap-3 px-(--card-spacing) py-4 @md/field-group:gap-8"
+
+export const SETTINGS_CONTROL_CLASS = "flex flex-col gap-3 @md/field-group:shrink-0 @md/field-group:basis-64"
+
+export const SETTINGS_ACTIONS_CLASS = "flex flex-wrap justify-end gap-2 @md/field-group:shrink-0"
 
 export const TWO_FACTOR_INTENT = {
   DISABLE: "disable",

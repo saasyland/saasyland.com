@@ -1,6 +1,4 @@
 {
-  "title": "Preferências",
-  "description": "Escolha como datas e horários aparecem na sua conta.",
   "timezone": {
     "label": "Fuso horário",
     "placeholder": "Pesquise uma cidade",

@@ -20,11 +20,10 @@ import { SESSION_QUERY_KEYS } from "~/src/modules/session/session.constants"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
-import { OAUTH_PROVIDERS } from "~/src/data/auth"
+import { OAUTH_PROVIDERS, SETTINGS_CONTROL_CLASS, SETTINGS_ROW_CLASS } from "~/src/data/auth"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
-import { Field, FieldGroup, FieldLabel } from "~/src/presentation/components/shadcn/field"
+import { Field, FieldContent, FieldDescription, FieldLabel, FieldTitle } from "~/src/presentation/components/shadcn/field"
 
 import { PasswordInput } from "~/src/presentation/components/custom/auth/password-input"
 import { PasswordRequirements } from "~/src/presentation/components/custom/auth/password-requirements"
@@ -119,26 +118,19 @@ const ChangePasswordForm = (): JSX.Element => {
 
   return (
     <form
+      className={SETTINGS_CONTROL_CLASS}
       noValidate
       onSubmit={(event) => {
         void submitForm(event, form)
       }}
     >
-      <CardContent className="pb-(--card-spacing)">
-        <FieldGroup className="max-w-md gap-4">
-          <form.Field name="currentPassword">
-            {(field) => <PasswordField autoComplete="current-password" field={field} label={t("current")} />}
-          </form.Field>
-          <form.Field name="newPassword">
-            {(field) => <PasswordField autoComplete="new-password" field={field} label={t("new")} />}
-          </form.Field>
-        </FieldGroup>
-      </CardContent>
-      <CardFooter className="justify-end">
-        <Button isPending={changePassword.isPending} size="sm" type="submit">
-          {t("update")}
-        </Button>
-      </CardFooter>
+      <form.Field name="currentPassword">
+        {(field) => <PasswordField autoComplete="current-password" field={field} label={t("current")} />}
+      </form.Field>
+      <form.Field name="newPassword">{(field) => <PasswordField autoComplete="new-password" field={field} label={t("new")} />}</form.Field>
+      <Button className="self-end" isPending={changePassword.isPending} size="sm" type="submit">
+        {t("update")}
+      </Button>
     </form>
   )
 }
@@ -178,23 +170,16 @@ const SetPasswordForm = (): JSX.Element => {
 
   return (
     <form
+      className={SETTINGS_CONTROL_CLASS}
       noValidate
       onSubmit={(event) => {
         void submitForm(event, form)
       }}
     >
-      <CardContent className="pb-(--card-spacing)">
-        <FieldGroup className="max-w-md gap-4">
-          <form.Field name="newPassword">
-            {(field) => <PasswordField autoComplete="new-password" field={field} label={t("new")} />}
-          </form.Field>
-        </FieldGroup>
-      </CardContent>
-      <CardFooter className="justify-end">
-        <Button isPending={setPassword.isPending} size="sm" type="submit">
-          {t("set")}
-        </Button>
-      </CardFooter>
+      <form.Field name="newPassword">{(field) => <PasswordField autoComplete="new-password" field={field} label={t("new")} />}</form.Field>
+      <Button className="self-end" isPending={setPassword.isPending} size="sm" type="submit">
+        {t("set")}
+      </Button>
     </form>
   )
 }
@@ -209,18 +194,18 @@ export const PasswordCard = (): JSX.Element => {
   const providers = OAUTH_PROVIDERS.filter(({ id }) => accounts.some(({ providerId }) => providerId === id)).map(({ name }) => name)
 
   return (
-    <Card>
-      <CardHeader className="border-b">
-        <CardTitle>
-          <h2>{hasPassword ? t("title") : t("setTitle")}</h2>
-        </CardTitle>
-        <CardDescription>
+    <Field className={SETTINGS_ROW_CLASS} orientation="responsive">
+      <FieldContent>
+        <FieldTitle>
+          <h3>{hasPassword ? t("title") : t("setTitle")}</h3>
+        </FieldTitle>
+        <FieldDescription>
           {hasPassword && t("description")}
           {!hasPassword && t("setDescription", { providers: format.list(providers) })}
-        </CardDescription>
-      </CardHeader>
+        </FieldDescription>
+      </FieldContent>
       {hasPassword && <ChangePasswordForm />}
       {!hasPassword && <SetPasswordForm />}
-    </Card>
+    </Field>
   )
 }

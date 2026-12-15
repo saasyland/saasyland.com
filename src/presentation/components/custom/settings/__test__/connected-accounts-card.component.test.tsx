@@ -100,7 +100,7 @@ describe("connected accounts", () => {
       timeZone: I18N.DEFAULT_TIMEZONE,
     })
 
-    expect(screen.getByRole("heading", { name: labels.title })).toBeVisible()
+    expect(rowOf(GITHUB.name).querySelector("[data-slot=field]")).toHaveAttribute("data-orientation", "responsive")
     expect(within(rowOf(GITHUB.name)).getByText(t("connected", { date: SETTINGS_DATE }))).toBeVisible()
     expect(within(rowOf(GITHUB.name)).getByRole("button", { name: disconnectLabel(GITHUB.name) })).toBeEnabled()
     expect(within(rowOf(GOOGLE.name)).getByText(labels.notConnected)).toBeVisible()
@@ -127,7 +127,7 @@ describe("connected accounts", () => {
     { code: LINK_ERROR_CODE.toLowerCase(), message: authErrorsMessages[AUTH_ERRORS.UNABLE_TO_LINK_ACCOUNT] },
     { code: "not_a_better_auth_code", message: authErrorsMessages[AUTH_ERRORS.UNKNOWN_ERROR] },
   ])("explains a failed connection that returned with ?error=$code", ({ code, message }) => {
-    renderSettings(<ConnectedAccountsCard />, { path: `${ROUTES.APP.SETTINGS.INDEX}?tab=${SETTINGS_TAB.SECURITY}&error=${code}` })
+    renderSettings(<ConnectedAccountsCard />, { path: `${ROUTES.APP.SETTINGS.INDEX}?tab=${SETTINGS_TAB.CONNECTED_ACCOUNTS}&error=${code}` })
 
     expect(screen.getByRole("alert")).toHaveTextContent(message)
   })
@@ -135,12 +135,12 @@ describe("connected accounts", () => {
 
 describe("connecting a provider", () => {
   it.each([ROUTES.APP.SETTINGS.INDEX, ROUTES.ADMIN.SETTINGS])(
-    "returns to the security tab of %s, after success or failure",
+    "returns to the connected accounts section of %s, after success or failure",
     async (page) => {
-      const { user } = renderSettings(<ConnectedAccountsCard />, { path: `${page}?tab=${SETTINGS_TAB.GENERAL}&error=${LINK_ERROR_CODE}` })
+      const { user } = renderSettings(<ConnectedAccountsCard />, { path: `${page}?tab=${SETTINGS_TAB.PROFILE}&error=${LINK_ERROR_CODE}` })
       await user.click(within(rowOf(GOOGLE.name)).getByRole("button", { name: connectLabel(GOOGLE.name) }))
 
-      const callbackURL = `${page}?tab=${SETTINGS_TAB.SECURITY}`
+      const callbackURL = `${page}?tab=${SETTINGS_TAB.CONNECTED_ACCOUNTS}`
       await waitFor(() => {
         expect(linkSocialMock).toHaveBeenCalledExactlyOnceWith(
           expect.objectContaining({ callbackURL, errorCallbackURL: callbackURL, provider: AUTH_PROVIDER.GOOGLE }),

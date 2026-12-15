@@ -1,0 +1,63 @@
+{
+  "sections": {
+    "profile": {
+      "title": "Profil",
+      "description": "Twoje imię i nazwisko oraz adres e-mail konta."
+    },
+    "preferences": {
+      "title": "Preferencje",
+      "description": "Ustawienia, które dotyczą tylko Twojego konta."
+    },
+    "security": {
+      "title": "Bezpieczeństwo",
+      "description": "Twoje hasło i uwierzytelnianie dwuskładnikowe."
+    },
+    "sessions": {
+      "title": "Sesje",
+      "description": "Przeglądarki i urządzenia zalogowane na Twoje konto."
+    },
+    "connected-accounts": {
+      "title": "Połączone konta",
+      "description": "Możesz logować się tymi kontami, a także adresem e-mail."
+    },
+    "business": {
+      "title": "Firma",
+      "description": "Nazwa, dane kontaktowe i logo firmy, która prowadzi tę witrynę."
+    },
+    "account": {
+      "title": "Konto",
+      "description": "Podsumowanie Twojego konta i tego, na co pozwala jego rola."
+    }
+  },
+  "account": {
+    "holder": {
+      "title": "Imię, nazwisko i adres e-mail",
+      "description": "Tak witryna się do Ciebie zwraca i tam do Ciebie pisze.",
+      "edit": "Edytuj profil"
+    },
+    "role": {
+      "title": "Rola",
+      "description": "Nadaje ją administrator w panelu administracyjnym."
+    },
+    "roles": {
+      "admin": "Administrator",
+      "editor": "Redaktor",
+      "customer": "Klient"
+    },
+    "permissions": {
+      "title": "Uprawnienia",
+      "description": "Na co Twoja rola pozwala w panelu administracyjnym.",
+      "none": "Twoja rola nie daje żadnych uprawnień w panelu administracyjnym."
+    },
+    "methods": {
+      "title": "Sposoby logowania",
+      "description": "Sposoby, w jakie możesz zalogować się na to konto.",
+      "credential": "Adres e-mail i hasło",
+      "manage": "Zarządzaj połączonymi kontami"
+    },
+    "created": {
+      "title": "Data utworzenia konta",
+      "description": "Kiedy to konto zostało utworzone."
+    }
+  }
+}

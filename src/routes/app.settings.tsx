@@ -16,15 +16,20 @@ import { SETTINGS_TAB } from "~/src/data/auth"
 import { onlyDeclaredSearch } from "~/src/lib/search-params"
 import { pageHead } from "~/src/lib/seo"
 
-import { Tabs, TabsContent } from "~/src/presentation/components/shadcn/tabs"
-
 import { AppSettingsPending } from "~/src/presentation/components/custom/app/auth-pending"
 import { NewsletterCard } from "~/src/presentation/components/custom/newsletter-card"
+import { PageHeader } from "~/src/presentation/components/custom/page-header"
 import { PreferencesCard } from "~/src/presentation/components/custom/preferences-card"
+import { AccountSummary } from "~/src/presentation/components/custom/settings/account-summary"
+import { ConnectedAccountsCard } from "~/src/presentation/components/custom/settings/connected-accounts-card"
 import { ACCOUNT_DELETION_NOTICES, DeleteAccountCard } from "~/src/presentation/components/custom/settings/delete-account-card"
 import { EmailCard } from "~/src/presentation/components/custom/settings/email-card"
 import { NameCard } from "~/src/presentation/components/custom/settings/name-card"
-import { SecurityCards, SettingsTabs } from "~/src/presentation/components/custom/settings/settings-tabs"
+import { PasswordCard } from "~/src/presentation/components/custom/settings/password-card"
+import { SessionsCard } from "~/src/presentation/components/custom/settings/sessions-card"
+import { SettingsSection } from "~/src/presentation/components/custom/settings/settings-section"
+import { SettingsTabs } from "~/src/presentation/components/custom/settings/settings-tabs"
+import { TwoFactorCard } from "~/src/presentation/components/custom/settings/two-factor-card"
 
 import { ROUTES } from "~/src/routes"
 
@@ -35,25 +40,31 @@ const SettingsPage = (): JSX.Element => {
 
   return (
     <div className="flex w-full flex-col gap-8 pb-8">
-      <header className="flex flex-col gap-1">
-        <h1 className="text-statement font-semibold text-foreground">{t("pages.app.settings.metadata.title")}</h1>
-        <p className="text-sm text-muted-foreground">{t("pages.app.settings.metadata.description")}</p>
-      </header>
-      <Tabs className="w-full gap-6" selectedKey={tab}>
-        <div className="border-b border-border">
-          <SettingsTabs to={ROUTES.APP.SETTINGS.INDEX} />
-        </div>
-        <TabsContent className="flex flex-col gap-6 outline-none" id={SETTINGS_TAB.GENERAL}>
-          <PreferencesCard />
-          <NewsletterCard />
+      <PageHeader description={t("pages.app.settings.metadata.description")} title={t("pages.app.settings.metadata.title")} />
+      <SettingsTabs selectedKey={tab} to={ROUTES.APP.SETTINGS.INDEX}>
+        <SettingsSection id={SETTINGS_TAB.PROFILE}>
           <NameCard />
           <EmailCard />
+        </SettingsSection>
+        <SettingsSection id={SETTINGS_TAB.PREFERENCES}>
+          <PreferencesCard />
+          <NewsletterCard />
+        </SettingsSection>
+        <SettingsSection id={SETTINGS_TAB.SECURITY}>
+          <PasswordCard />
+          <TwoFactorCard />
+        </SettingsSection>
+        <SettingsSection id={SETTINGS_TAB.SESSIONS}>
+          <SessionsCard />
+        </SettingsSection>
+        <SettingsSection id={SETTINGS_TAB.CONNECTED_ACCOUNTS}>
+          <ConnectedAccountsCard />
+        </SettingsSection>
+        <SettingsSection id={SETTINGS_TAB.ACCOUNT}>
+          <AccountSummary to={ROUTES.APP.SETTINGS.INDEX} />
           <DeleteAccountCard />
-        </TabsContent>
-        <TabsContent className="flex flex-col gap-6 outline-none" id={SETTINGS_TAB.SECURITY}>
-          <SecurityCards />
-        </TabsContent>
-      </Tabs>
+        </SettingsSection>
+      </SettingsTabs>
     </div>
   )
 }
@@ -77,6 +88,6 @@ export const Route = createFileRoute("/app/settings")({
   },
   head: pageHead(ROUTES.APP.SETTINGS.INDEX),
   pendingComponent: AppSettingsPending,
-  search: { middlewares: [onlyDeclaredSearch(settingsSearchSchema), stripSearchParams({ tab: SETTINGS_TAB.GENERAL })] },
+  search: { middlewares: [onlyDeclaredSearch(settingsSearchSchema), stripSearchParams({ tab: SETTINGS_TAB.PROFILE })] },
   staticData: { namespaces: [NAMESPACE] },
 })

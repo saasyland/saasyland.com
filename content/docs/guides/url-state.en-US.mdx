@@ -14,11 +14,11 @@ Search parameters hold state that should survive a reload or a shared link: the 
 ```tsx
 export const settingsSearchSchema = zod.object({
   error: searchText(),
-  tab: searchChoice(SETTINGS_TABS, SETTINGS_TAB.GENERAL),
+  tab: searchChoice(SETTINGS_TABS, SETTINGS_TAB.PROFILE),
 })
 ```
 
-`src/routes/app.settings.tsx` passes this schema to `validateSearch` and strips the default tab with `stripSearchParams({ tab: SETTINGS_TAB.GENERAL })`, so `/app/settings` stays the canonical address of the **General** tab.
+`src/routes/app.settings.tsx` passes this schema to `validateSearch` and strips the default tab with `stripSearchParams({ tab: SETTINGS_TAB.PROFILE })`, so `/app/settings` stays the canonical address of the **Profile** section.
 
 ## Read them
 

@@ -1,0 +1,63 @@
+{
+  "sections": {
+    "profile": {
+      "title": "Profilo",
+      "description": "Il tuo nome e l’indirizzo email del tuo account."
+    },
+    "preferences": {
+      "title": "Preferenze",
+      "description": "Scelte che valgono solo per il tuo account."
+    },
+    "security": {
+      "title": "Sicurezza",
+      "description": "La tua password e l’autenticazione a due fattori."
+    },
+    "sessions": {
+      "title": "Sessioni",
+      "description": "I browser e i dispositivi connessi al tuo account."
+    },
+    "connected-accounts": {
+      "title": "Account collegati",
+      "description": "Accedi con questi account oltre che con il tuo indirizzo email."
+    },
+    "business": {
+      "title": "Azienda",
+      "description": "Il nome, i recapiti e il logo dell’azienda che gestisce questo sito."
+    },
+    "account": {
+      "title": "Account",
+      "description": "Un riepilogo del tuo account e di ciò che il suo ruolo consente."
+    }
+  },
+  "account": {
+    "holder": {
+      "title": "Nome e indirizzo email",
+      "description": "Come ti chiama il sito e dove ti scrive.",
+      "edit": "Modifica il profilo"
+    },
+    "role": {
+      "title": "Ruolo",
+      "description": "Lo assegna un amministratore nella console di amministrazione."
+    },
+    "roles": {
+      "admin": "Amministratore",
+      "editor": "Editore",
+      "customer": "Cliente"
+    },
+    "permissions": {
+      "title": "Permessi",
+      "description": "Cosa ti consente di fare il tuo ruolo nella console di amministrazione.",
+      "none": "Il tuo ruolo non apre alcun permesso nella console di amministrazione."
+    },
+    "methods": {
+      "title": "Metodi di accesso",
+      "description": "I modi in cui puoi accedere a questo account.",
+      "credential": "Indirizzo email e password",
+      "manage": "Gestisci gli account collegati"
+    },
+    "created": {
+      "title": "Account creato",
+      "description": "Quando è stato creato questo account."
+    }
+  }
+}

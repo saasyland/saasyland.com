@@ -8,17 +8,17 @@ metaTitle: "Account module and self-service account actions"
 
 ## Use cases
 
-| Use case                           | Middleware              | Used by                                                                       |
-| ---------------------------------- | ----------------------- | ----------------------------------------------------------------------------- |
-| `signUpWithPassword`               | rate limited            | `SignUpForm`                                                                  |
-| `signOutUser`                      | signed in               | `useSignOut`                                                                  |
-| `changePassword`                   | signed in, rate limited | `PasswordCard`                                                                |
-| `setPassword`                      | signed in, rate limited | `PasswordCard`                                                                |
-| `changeEmail`                      | signed in, rate limited | `ChangeEmailForm`                                                             |
-| `listAccounts`                     | signed in               | `PasswordCard`, `TwoFactorCard`, `ConnectedAccountsCard`, `DeleteAccountCard` |
-| `unlinkAccount`                    | signed in, rate limited | `ConnectedAccountsCard`                                                       |
-| `updateUser`                       | signed in               | the **Name** card in settings                                                 |
-| `sendChangeEmailConfirmationEmail` | Better Auth hook        | `user.changeEmail` in `auth.server.ts`                                        |
+| Use case                           | Middleware              | Used by                                                                                         |
+| ---------------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------- |
+| `signUpWithPassword`               | rate limited            | `SignUpForm`                                                                                    |
+| `signOutUser`                      | signed in               | `useSignOut`                                                                                    |
+| `changePassword`                   | signed in, rate limited | `PasswordCard`                                                                                  |
+| `setPassword`                      | signed in, rate limited | `PasswordCard`                                                                                  |
+| `changeEmail`                      | signed in, rate limited | `ChangeEmailForm`                                                                               |
+| `listAccounts`                     | signed in               | `PasswordCard`, `TwoFactorCard`, `ConnectedAccountsCard`, `DeleteAccountCard`, `AccountSummary` |
+| `unlinkAccount`                    | signed in, rate limited | `ConnectedAccountsCard`                                                                         |
+| `updateUser`                       | signed in               | the **Name** row in settings                                                                    |
+| `sendChangeEmailConfirmationEmail` | Better Auth hook        | `user.changeEmail` in `auth.server.ts`                                                          |
 
 `sendChangeEmailConfirmationEmail` sends `ChangeEmailConfirmationEmail` to the current address with the confirmation link from Better Auth. `changePassword` always revokes the other sessions. `setPassword` adds a password to an account that signs in only with GitHub or Google, through Better Auth's server-only `setPassword`, revokes the other sessions and sends `PasswordChangedEmail`. `listAccounts` reads each sign-in method's row ID, provider and creation date from the `account` table, oldest first and without tokens, after `authorized` has read the session, where Better Auth's `listUserAccounts` read it a second time, and `unlinkAccount` passes a row ID to Better Auth's `unlinkAccount`, which refuses the last one.
 

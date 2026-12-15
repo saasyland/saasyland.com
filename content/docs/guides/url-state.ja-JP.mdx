@@ -14,11 +14,11 @@ metaDescription: "タブ、ビュー、ワンタイムトークンをバリデ�
 ```tsx
 export const settingsSearchSchema = zod.object({
   error: searchText(),
-  tab: searchChoice(SETTINGS_TABS, SETTINGS_TAB.GENERAL),
+  tab: searchChoice(SETTINGS_TABS, SETTINGS_TAB.PROFILE),
 })
 ```
 
-`src/routes/app.settings.tsx` はこのスキーマを `validateSearch` に渡し、`stripSearchParams({ tab: SETTINGS_TAB.GENERAL })` で URL からデフォルトのタブを取り除くため、`/app/settings` が **一般** タブの正規アドレスのまま保たれます。
+`src/routes/app.settings.tsx` はこのスキーマを `validateSearch` に渡し、`stripSearchParams({ tab: SETTINGS_TAB.PROFILE })` で URL からデフォルトのセクションを取り除くため、`/app/settings` が **プロフィール** セクションの正規アドレスのまま保たれます。
 
 ## 読み取る
 

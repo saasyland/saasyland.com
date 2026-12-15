@@ -18,8 +18,9 @@ import { userZodSchemas } from "~/src/modules/user/user.zod"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
+import { SETTINGS_CONTROL_CLASS, SETTINGS_ROW_CLASS } from "~/src/data/auth"
+
 import { Button } from "~/src/presentation/components/shadcn/button"
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 import {
   Combobox,
   ComboboxContent,
@@ -28,7 +29,7 @@ import {
   ComboboxItem,
   ComboboxList,
 } from "~/src/presentation/components/shadcn/combobox"
-import { Field, FieldDescription, FieldLabel } from "~/src/presentation/components/shadcn/field"
+import { Field, FieldContent, FieldDescription, FieldLabel, FieldTitle } from "~/src/presentation/components/shadcn/field"
 
 const preferencesSchema = userZodSchemas.updatePreferences
 
@@ -63,80 +64,75 @@ export const PreferencesCard = (): JSX.Element => {
   })
 
   return (
-    <Card>
-      <CardHeader className="border-b">
-        <CardTitle>
-          <h2>{t("components.custom.preferences-card.title")}</h2>
-        </CardTitle>
-        <CardDescription>{t("components.custom.preferences-card.description")}</CardDescription>
-      </CardHeader>
-      <form
-        noValidate
-        onSubmit={(event) => {
-          void submitForm(event, form)
-        }}
-      >
-        <CardContent className="pb-(--card-spacing)">
-          <form.Field name="timezone">
-            {(field) => (
-              <Field>
-                <Combobox
-                  allowsEmptyCollection
-                  className="flex flex-col gap-2"
-                  defaultInputValue={t(`timezones.${field.state.value}`)}
-                  menuTrigger="focus"
-                  onBlur={field.handleBlur}
-                  onChange={(key) => {
-                    const selected = preferencesSchema.shape.timezone.safeParse(key)
-                    if (selected.success) {
-                      field.handleChange(selected.data)
-                    }
-                  }}
-                  value={field.state.value}
-                >
-                  <FieldLabel>{t("components.custom.preferences-card.timezone.label")}</FieldLabel>
-                  <ComboboxInput
-                    aria-describedby={descriptionId}
-                    placeholder={t("components.custom.preferences-card.timezone.placeholder")}
-                  />
-                  <FieldDescription id={descriptionId}>{t("components.custom.preferences-card.timezone.description")}</FieldDescription>
-                  <ComboboxContent>
-                    <ComboboxList
-                      items={timezoneOptions}
-                      renderEmptyState={() => <ComboboxEmpty>{t("components.custom.preferences-card.timezone.empty")}</ComboboxEmpty>}
-                    >
-                      {(option) => <ComboboxItem id={option.id}>{option.name}</ComboboxItem>}
-                    </ComboboxList>
-                  </ComboboxContent>
-                </Combobox>
-                <div>
-                  <Button
-                    onPress={() => {
-                      const detected = resolveTimezone()
-                      const supported = TIMEZONE_CODES.find((code) => resolveTimezone(code) === detected)
-                      if (supported === undefined) {
-                        toast.error(t("components.custom.preferences-card.timezone.unsupported", { timezone: detected }))
-                        return
-                      }
-                      field.handleChange(supported)
-                    }}
-                    size="sm"
-                    variant="outline"
+    <form
+      noValidate
+      onSubmit={(event) => {
+        void submitForm(event, form)
+      }}
+    >
+      <Field className={SETTINGS_ROW_CLASS} orientation="responsive">
+        <FieldContent>
+          <FieldTitle>
+            <h3>{t("components.custom.preferences-card.timezone.label")}</h3>
+          </FieldTitle>
+          <FieldDescription id={descriptionId}>{t("components.custom.preferences-card.timezone.description")}</FieldDescription>
+        </FieldContent>
+        <form.Field name="timezone">
+          {(field) => (
+            <div className={SETTINGS_CONTROL_CLASS}>
+              <Combobox
+                allowsEmptyCollection
+                className="flex flex-col"
+                defaultInputValue={t(`timezones.${field.state.value}`)}
+                menuTrigger="focus"
+                onBlur={field.handleBlur}
+                onChange={(key) => {
+                  const selected = preferencesSchema.shape.timezone.safeParse(key)
+                  if (selected.success) {
+                    field.handleChange(selected.data)
+                  }
+                }}
+                value={field.state.value}
+              >
+                <FieldLabel className="sr-only">{t("components.custom.preferences-card.timezone.label")}</FieldLabel>
+                <ComboboxInput
+                  aria-describedby={descriptionId}
+                  placeholder={t("components.custom.preferences-card.timezone.placeholder")}
+                />
+                <ComboboxContent>
+                  <ComboboxList
+                    items={timezoneOptions}
+                    renderEmptyState={() => <ComboboxEmpty>{t("components.custom.preferences-card.timezone.empty")}</ComboboxEmpty>}
                   >
-                    <LocateFixed aria-hidden />
-                    {t("components.custom.preferences-card.timezone.detect")}
-                  </Button>
-                </div>
-              </Field>
-            )}
-          </form.Field>
-        </CardContent>
-        <CardFooter className="justify-end">
-          <Button isPending={updatePreferences.isPending} size="sm" type="submit">
-            {t("components.custom.preferences-card.save")}
-          </Button>
-        </CardFooter>
-      </form>
-    </Card>
+                    {(option) => <ComboboxItem id={option.id}>{option.name}</ComboboxItem>}
+                  </ComboboxList>
+                </ComboboxContent>
+              </Combobox>
+              <div className="flex flex-wrap justify-end gap-2">
+                <Button
+                  onPress={() => {
+                    const detected = resolveTimezone()
+                    const supported = TIMEZONE_CODES.find((code) => resolveTimezone(code) === detected)
+                    if (supported === undefined) {
+                      toast.error(t("components.custom.preferences-card.timezone.unsupported", { timezone: detected }))
+                      return
+                    }
+                    field.handleChange(supported)
+                  }}
+                  size="sm"
+                  variant="outline"
+                >
+                  <LocateFixed aria-hidden />
+                  {t("components.custom.preferences-card.timezone.detect")}
+                </Button>
+                <Button isPending={updatePreferences.isPending} size="sm" type="submit">
+                  {t("components.custom.preferences-card.save")}
+                </Button>
+              </div>
+            </div>
+          )}
+        </form.Field>
+      </Field>
+    </form>
   )
 }

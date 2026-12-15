@@ -6,8 +6,6 @@
   "title": "Ustawienia",
   "description": "Zarządzaj profilem firmy, preferencjami, logowaniem i bezpieczeństwem.",
   "business": {
-    "title": "Profil firmy",
-    "description": "Nazwa, adres e-mail pomocy technicznej i adres pocztowy firmy, która prowadzi tę witrynę. Należą do witryny, a nie do Twojego konta.",
     "name": "Nazwa firmy",
     "supportEmail": "Adres e-mail pomocy technicznej",
     "address": "Adres",
@@ -17,10 +15,8 @@
   },
   "logo": {
     "title": "Logo",
-    "description": "Logo firmy. Obrazy PNG i WebP zachowują przezroczyste tło.",
-    "file": "Obraz",
+    "description": "Logo firmy w formacie {types}, do {max, number} MB, pomniejszane tak, by zmieściło się w {side, number, ::group-off} × {side, number, ::group-off} pikseli, z zachowaniem proporcji i przezroczystości.",
     "choose": "Wybierz obraz",
-    "hint": "{types}, do {max, number} MB. Obraz jest pomniejszany tak, by zmieścił się w {side, number, ::group-off} × {side, number, ::group-off} pikseli, z zachowaniem proporcji i przezroczystości.",
     "preview": "Logo firmy {name}",
     "upload": "Prześlij logo",
     "replace": "Zastąp logo",

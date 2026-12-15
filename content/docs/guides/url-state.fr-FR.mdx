@@ -14,11 +14,11 @@ Les paramètres de recherche conservent l’état qui doit survivre à un rechar
 ```tsx
 export const settingsSearchSchema = zod.object({
   error: searchText(),
-  tab: searchChoice(SETTINGS_TABS, SETTINGS_TAB.GENERAL),
+  tab: searchChoice(SETTINGS_TABS, SETTINGS_TAB.PROFILE),
 })
 ```
 
-`src/routes/app.settings.tsx` passe ce schéma à `validateSearch` et retire l’onglet par défaut de l’URL avec `stripSearchParams({ tab: SETTINGS_TAB.GENERAL })`, si bien que `/app/settings` reste l’adresse canonique de l’onglet **Général**.
+`src/routes/app.settings.tsx` passe ce schéma à `validateSearch` et retire l’onglet par défaut de l’URL avec `stripSearchParams({ tab: SETTINGS_TAB.PROFILE })`, si bien que `/app/settings` reste l’adresse canonique de la section **Profil**.
 
 ## Les lire
 

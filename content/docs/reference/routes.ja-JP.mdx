@@ -95,6 +95,8 @@ metaTitle: "ルート一覧：ページ、API パス、ガード"
 | `/app/settings`                | `APP.SETTINGS.INDEX`          | `app.settings.tsx`                 |
 | `/app/settings/delete-account` | `APP.SETTINGS.DELETE_ACCOUNT` | `app.settings_.delete-account.tsx` |
 
+`/app/settings` と `/admin/settings` は、`tab` 検索パラメーターで一度に 1 つのセクションを開きます。値は `src/data/auth.ts` の `SETTINGS_TABS` で、既定のプロフィールにはパラメーターがなく、`business` は `/admin/settings` にだけあります。[設定](/docs/features/settings)を参照してください。
+
 ## 管理画面
 
 `/admin` レイアウト（`admin.tsx`）は `requireAdmin` を使います。独自のステートメントが必要な管理ページは、`beforeLoad` でそのステートメントを渡して `requirePermission` を実行します。

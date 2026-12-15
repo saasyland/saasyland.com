@@ -16,7 +16,7 @@ Better Auth の `twoFactor` プラグインは `APP_NAME` を発行者として�
 
 ## 有効化
 
-`/app/settings` と `/admin/settings` の **セキュリティ** タブは `TwoFactorCard` を表示し、このカードが `src/data/auth.ts` の `TWO_FACTOR_INTENT` のいずれかの値を指定して `TwoFactorDialog`（`src/presentation/components/custom/settings`）を開きます。
+`/app/settings` と `/admin/settings` の **セキュリティ** セクションは `TwoFactorCard` を表示し、このカードが `src/data/auth.ts` の `TWO_FACTOR_INTENT` のいずれかの値を指定して `TwoFactorDialog`（`src/presentation/components/custom/settings`）を開きます。
 
 1. パスワードの手順で `enableTwoFactor` を呼び出し、TOTP URI とバックアップコードを受け取ります。
 2. 確認の手順は、番号付きの 2 つのステップに分かれます。1 つ目では URI を QR コードとして描画し（`TwoFactorQrCode`。`uqr` で URI をエンコードし、モジュールを 1 つの SVG パスとして、どちらのテーマでも白地に黒で描画します）、URI 内のセットアップキー（`extractTotpSecret`）を 4 文字ずつ区切って表示します。コピーボタンはスペースを除いたキーをコピーし、コピーしたことを知らせます。2 つ目では <RepositoryFact name="twoFactorCodeLength" /> 桁のコードを入力させます。このステップは開いたときにフォーカスを受け取るので、ユーザーが触れていないコントロールにフォーカスリングが表示されることはありません。コードは `verifyTotp` で確認し、コードの入力欄とボタンは同じ幅です。Better Auth が 2FA を有効にするのはこのコードを確認した後だけで、拒否されたコードのエラーはボタンの上のアラートに表示されたままになります。

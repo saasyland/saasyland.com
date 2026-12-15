@@ -1,0 +1,63 @@
+{
+  "sections": {
+    "profile": {
+      "title": "Profil",
+      "description": "Votre nom et l’adresse e-mail de votre compte."
+    },
+    "preferences": {
+      "title": "Préférences",
+      "description": "Des choix qui ne concernent que votre compte."
+    },
+    "security": {
+      "title": "Sécurité",
+      "description": "Votre mot de passe et l’authentification à deux facteurs."
+    },
+    "sessions": {
+      "title": "Sessions",
+      "description": "Les navigateurs et les appareils connectés à votre compte."
+    },
+    "connected-accounts": {
+      "title": "Comptes associés",
+      "description": "Connectez-vous avec ces comptes en plus de votre adresse e-mail."
+    },
+    "business": {
+      "title": "Entreprise",
+      "description": "Le nom, les coordonnées et le logo de l’entreprise qui exploite ce site."
+    },
+    "account": {
+      "title": "Compte",
+      "description": "Un résumé de votre compte et de ce que son rôle permet."
+    }
+  },
+  "account": {
+    "holder": {
+      "title": "Nom et adresse e-mail",
+      "description": "Le nom que le site vous donne et l’adresse où il vous écrit.",
+      "edit": "Modifier le profil"
+    },
+    "role": {
+      "title": "Rôle",
+      "description": "Un administrateur l’attribue dans la console d’administration."
+    },
+    "roles": {
+      "admin": "Admin",
+      "editor": "Éditeur",
+      "customer": "Client"
+    },
+    "permissions": {
+      "title": "Autorisations",
+      "description": "Ce que votre rôle vous permet de faire dans la console d’administration.",
+      "none": "Votre rôle n’ouvre aucune autorisation dans la console d’administration."
+    },
+    "methods": {
+      "title": "Moyens de connexion",
+      "description": "Les façons de vous connecter à ce compte.",
+      "credential": "Adresse e-mail et mot de passe",
+      "manage": "Gérer les comptes associés"
+    },
+    "created": {
+      "title": "Compte créé",
+      "description": "Date de création de ce compte."
+    }
+  }
+}

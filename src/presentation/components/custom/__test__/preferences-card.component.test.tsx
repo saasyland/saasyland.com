@@ -89,7 +89,7 @@ describe("preferences card", () => {
   it("shows the saved time zone and saves another one found by search", async () => {
     const { queryClient, user } = renderCard()
     const invalidate = vi.spyOn(queryClient, "invalidateQueries")
-    expect(await screen.findByRole("heading", { name: labels.title })).toBeVisible()
+    expect(await screen.findByRole("heading", { level: 3, name: labels.timezone.label })).toBeVisible()
     expect(timezoneField()).toHaveValue(timezonesMessages[SAVED_TIMEZONE])
     expect(timezoneField()).toHaveAccessibleDescription(labels.timezone.description)
 

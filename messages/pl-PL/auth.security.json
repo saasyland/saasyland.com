@@ -1,8 +1,4 @@
 {
-  "tabs": {
-    "general": "Ogólne",
-    "security": "Bezpieczeństwo"
-  },
   "email": {
     "title": "Adres e-mail",
     "description": "Na ten adres wysyłamy linki do logowania, potwierdzenia zakupu i powiadomienia o bezpieczeństwie.",
@@ -71,8 +67,6 @@
     "copyFailed": "Nie udało się skopiować kodów. Zaznacz je i skopiuj samodzielnie."
   },
   "accounts": {
-    "title": "Połączone konta",
-    "description": "Możesz logować się tymi kontami, a także adresem e-mail.",
     "connected": "Połączono {date, date, date}",
     "notConnected": "Niepołączone",
     "connect": "Połącz",
@@ -89,8 +83,6 @@
     }
   },
   "sessions": {
-    "title": "Sesje",
-    "description": "Przeglądarki i urządzenia zalogowane na Twoje konto.",
     "device": "{browser} w systemie {os}",
     "unknownDevice": "Nieznane urządzenie",
     "thisDevice": "To urządzenie",

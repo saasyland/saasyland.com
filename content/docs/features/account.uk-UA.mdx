@@ -8,17 +8,17 @@ metaTitle: "Модуль облікового запису й самообслу
 
 ## Сценарії використання
 
-| Сценарій                           | Middleware                          | Де використовується                                                           |
-| ---------------------------------- | ----------------------------------- | ----------------------------------------------------------------------------- |
-| `signUpWithPassword`               | з обмеженням частоти                | `SignUpForm`                                                                  |
-| `signOutUser`                      | потрібен вхід                       | `useSignOut`                                                                  |
-| `changePassword`                   | потрібен вхід, з обмеженням частоти | `PasswordCard`                                                                |
-| `setPassword`                      | потрібен вхід, з обмеженням частоти | `PasswordCard`                                                                |
-| `changeEmail`                      | потрібен вхід, з обмеженням частоти | `ChangeEmailForm`                                                             |
-| `listAccounts`                     | потрібен вхід                       | `PasswordCard`, `TwoFactorCard`, `ConnectedAccountsCard`, `DeleteAccountCard` |
-| `unlinkAccount`                    | потрібен вхід, з обмеженням частоти | `ConnectedAccountsCard`                                                       |
-| `updateUser`                       | потрібен вхід                       | картка **Ім’я** у налаштуваннях                                               |
-| `sendChangeEmailConfirmationEmail` | хук Better Auth                     | `user.changeEmail` в `auth.server.ts`                                         |
+| Сценарій                           | Middleware                          | Де використовується                                                                             |
+| ---------------------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `signUpWithPassword`               | з обмеженням частоти                | `SignUpForm`                                                                                    |
+| `signOutUser`                      | потрібен вхід                       | `useSignOut`                                                                                    |
+| `changePassword`                   | потрібен вхід, з обмеженням частоти | `PasswordCard`                                                                                  |
+| `setPassword`                      | потрібен вхід, з обмеженням частоти | `PasswordCard`                                                                                  |
+| `changeEmail`                      | потрібен вхід, з обмеженням частоти | `ChangeEmailForm`                                                                               |
+| `listAccounts`                     | потрібен вхід                       | `PasswordCard`, `TwoFactorCard`, `ConnectedAccountsCard`, `DeleteAccountCard`, `AccountSummary` |
+| `unlinkAccount`                    | потрібен вхід, з обмеженням частоти | `ConnectedAccountsCard`                                                                         |
+| `updateUser`                       | потрібен вхід                       | рядок **Ім’я** у налаштуваннях                                                                  |
+| `sendChangeEmailConfirmationEmail` | хук Better Auth                     | `user.changeEmail` в `auth.server.ts`                                                           |
 
 `sendChangeEmailConfirmationEmail` надсилає `ChangeEmailConfirmationEmail` на поточну адресу з посиланням для підтвердження від Better Auth. `changePassword` завжди завершує інші сесії. `setPassword` додає пароль обліковому запису, що входить лише через GitHub або Google, за допомогою серверного `setPassword` з Better Auth, завершує інші сесії й надсилає `PasswordChangedEmail`. `listAccounts` читає для кожного способу входу ID рядка, провайдера й дату створення з таблиці `account`, від найстарішого й без токенів, після того як `authorized` прочитав сесію, яку `listUserAccounts` від Better Auth читав удруге, а `unlinkAccount` передає ID рядка в `unlinkAccount` з Better Auth, який відмовляється від’єднати останній.
 

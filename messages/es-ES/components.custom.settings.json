@@ -1,0 +1,63 @@
+{
+  "sections": {
+    "profile": {
+      "title": "Perfil",
+      "description": "Tu nombre y el correo electrónico de tu cuenta."
+    },
+    "preferences": {
+      "title": "Preferencias",
+      "description": "Opciones que solo afectan a tu cuenta."
+    },
+    "security": {
+      "title": "Seguridad",
+      "description": "Tu contraseña y la autenticación de dos factores."
+    },
+    "sessions": {
+      "title": "Sesiones",
+      "description": "Los navegadores y dispositivos que tienen la sesión iniciada en tu cuenta."
+    },
+    "connected-accounts": {
+      "title": "Cuentas conectadas",
+      "description": "Inicia sesión con estas cuentas además de con tu correo electrónico."
+    },
+    "business": {
+      "title": "Empresa",
+      "description": "El nombre, los datos de contacto y el logotipo de la empresa que gestiona este sitio."
+    },
+    "account": {
+      "title": "Cuenta",
+      "description": "Un resumen de tu cuenta y de lo que permite su rol."
+    }
+  },
+  "account": {
+    "holder": {
+      "title": "Nombre y correo electrónico",
+      "description": "Cómo te llama el sitio y adónde te escribe.",
+      "edit": "Editar el perfil"
+    },
+    "role": {
+      "title": "Rol",
+      "description": "Lo asigna un administrador en la consola de administración."
+    },
+    "roles": {
+      "admin": "Administrador",
+      "editor": "Editor",
+      "customer": "Cliente"
+    },
+    "permissions": {
+      "title": "Permisos",
+      "description": "Lo que tu rol te permite hacer en la consola de administración.",
+      "none": "Tu rol no da ningún permiso en la consola de administración."
+    },
+    "methods": {
+      "title": "Métodos de inicio de sesión",
+      "description": "Las formas en que puedes iniciar sesión en esta cuenta.",
+      "credential": "Correo electrónico y contraseña",
+      "manage": "Gestionar las cuentas conectadas"
+    },
+    "created": {
+      "title": "Cuenta creada",
+      "description": "Cuándo se creó esta cuenta."
+    }
+  }
+}

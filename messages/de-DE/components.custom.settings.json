@@ -1,0 +1,63 @@
+{
+  "sections": {
+    "profile": {
+      "title": "Profil",
+      "description": "Dein Name und die E-Mail-Adresse deines Kontos."
+    },
+    "preferences": {
+      "title": "Präferenzen",
+      "description": "Einstellungen, die nur für dein Konto gelten."
+    },
+    "security": {
+      "title": "Sicherheit",
+      "description": "Dein Passwort und die Zwei-Faktor-Authentifizierung."
+    },
+    "sessions": {
+      "title": "Sitzungen",
+      "description": "Die Browser und Geräte, die bei deinem Konto angemeldet sind."
+    },
+    "connected-accounts": {
+      "title": "Verknüpfte Konten",
+      "description": "Mit diesen Konten meldest du dich zusätzlich zu deiner E-Mail-Adresse an."
+    },
+    "business": {
+      "title": "Unternehmen",
+      "description": "Name, Kontaktdaten und Logo des Unternehmens, das diese Website betreibt."
+    },
+    "account": {
+      "title": "Konto",
+      "description": "Eine Übersicht über dein Konto und darüber, was seine Rolle erlaubt."
+    }
+  },
+  "account": {
+    "holder": {
+      "title": "Name und E-Mail-Adresse",
+      "description": "So nennt dich die Website, und dorthin schreibt sie dir.",
+      "edit": "Profil bearbeiten"
+    },
+    "role": {
+      "title": "Rolle",
+      "description": "Die Rolle wird im Adminbereich vergeben."
+    },
+    "roles": {
+      "admin": "Verwaltung",
+      "editor": "Redaktion",
+      "customer": "Kunde"
+    },
+    "permissions": {
+      "title": "Berechtigungen",
+      "description": "Was deine Rolle im Adminbereich erlaubt.",
+      "none": "Deine Rolle gewährt keine Berechtigungen im Adminbereich."
+    },
+    "methods": {
+      "title": "Anmeldemethoden",
+      "description": "Die Wege, auf denen du dich bei diesem Konto anmeldest.",
+      "credential": "E-Mail-Adresse und Passwort",
+      "manage": "Verknüpfte Konten verwalten"
+    },
+    "created": {
+      "title": "Konto erstellt",
+      "description": "Wann dieses Konto angelegt wurde."
+    }
+  }
+}

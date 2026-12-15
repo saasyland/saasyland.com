@@ -5,16 +5,27 @@ metaTitle: "顧客と管理者のアカウント設定"
 metaDescription: "/app/settings と /admin/settings の画面で、環境設定、ニュースレター、メール、パスワード、二段階認証、連携アカウント、セッション、アカウント削除を扱います。"
 ---
 
-`src/routes/app.settings.tsx` と `src/routes/admin.settings.tsx` は、`SETTINGS_TABS`（`src/data/auth.ts`）から **一般** と **セキュリティ** の 2 つのタブを表示します。タブは `tab` 検索パラメーターで表し、`settingsSearchSchema` が検証して、既定のタブのときはアドレスから省きます。そのため、OAuth のリンクは `?tab=security` に戻ってきます。カードは `src/presentation/components/custom/settings` にあり、`/app` と `/admin` のレイアウトが読み込む `auth.security` 名前空間を共有して、顧客と管理者の両方に使われます。最後に **アカウントを削除** があるのは、顧客の一般タブだけです。どちらのローダーもセッション一覧（`getActiveSessionsQuery`）とログイン方法（`listAccountsQuery`）をプリロードし、`/app/settings` はさらにニュースレターの購読状態をプリロードし、アカウント削除の案内の読み込みも実行します。
+`src/routes/app.settings.tsx` と `src/routes/admin.settings.tsx` は、ページヘッダーの下に `SettingsTabs`（`src/presentation/components/custom/settings/settings-tabs.tsx`）を表示します。これは、選んだセクションの横に並ぶセクションのメニューです。セクションは `src/data/auth.ts` の `SETTINGS_TABS` で、**プロフィール**、**環境設定**、**セキュリティ**、**セッション**、**連携アカウント**、**事業者**、**アカウント** の順です。セクションは `tab` 検索パラメーターで表し、`settingsSearchSchema` が検証して、既定のプロフィールのときはアドレスから省きます。そのため、OAuth のリンクは `?tab=connected-accounts` に戻り、`?tab=security` へのリンクはこれまでどおりパスワードと二段階認証を開きます。`/app/settings` には事業者セクションがなく、`/admin/settings` は `BUSINESS_PROFILE_PERMISSION` を持つロールにだけ表示します。メニューにないセクションを指定するとプロフィールが開きます。各行の文言は `/app` と `/admin` のレイアウトが読み込む `auth.security` 名前空間に残し、セクションのタイトルと説明、アカウントの概要は `components.custom.settings` にあります。どちらのローダーもセッション一覧（`getActiveSessionsQuery`）とログイン方法（`listAccountsQuery`）をプリロードし、`/app/settings` はさらにニュースレターの購読状態をプリロードし、アカウント削除の案内の読み込みも実行します。
 
-| タブ         | `/app/settings`                                                          | `/admin/settings`                                                         |
-| ------------ | ------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
-| 一般         | `PreferencesCard`、`NewsletterCard`、`EmailCard`、`DeleteAccountCard`    | `BusinessProfileCard`、`BusinessLogoCard`、`PreferencesCard`、`EmailCard` |
-| セキュリティ | `PasswordCard`、`TwoFactorCard`、`ConnectedAccountsCard`、`SessionsCard` | `PasswordCard`、`TwoFactorCard`、`ConnectedAccountsCard`、`SessionsCard`  |
+| セクション     | `/app/settings`                       | `/admin/settings`                         |
+| -------------- | ------------------------------------- | ----------------------------------------- |
+| プロフィール   | `NameCard`, `EmailCard`               | `NameCard`, `EmailCard`                   |
+| 環境設定       | `PreferencesCard`, `NewsletterCard`   | `PreferencesCard`                         |
+| セキュリティ   | `PasswordCard`, `TwoFactorCard`       | `PasswordCard`, `TwoFactorCard`           |
+| セッション     | `SessionsCard`                        | `SessionsCard`                            |
+| 連携アカウント | `ConnectedAccountsCard`               | `ConnectedAccountsCard`                   |
+| 事業者         | なし                                  | `BusinessLogoCard`, `BusinessProfileCard` |
+| アカウント     | `AccountSummary`, `DeleteAccountCard` | `AccountSummary`                          |
+
+## レイアウト [#layout]
+
+ブレークポイント `lg` 以上では、メニューは左側の幅 `13rem` の固定列になり、セクションはその横に最大幅 `48rem` で並びます。それより狭い画面では、メニューのタブはセクションの上に並び、必要な行数だけ折り返すため、どの項目も欠けずに表示されます。メニューは shadcn の `Tabs` で、セクションごとに `TabsLink` を置くため、どの項目もページのハイドレーション前から動くリンクです。タブは、ページが動き出して `matchMedia` が広い画面だと伝えると縦向きになり、それまでは横向きです。レイアウト自体は `lg:` クラスで決まるため、ハイドレーションで何も動きません。描画するのは選んだセクションだけです。
+
+各セクションは `SettingsSection`（`settings-section.tsx`）です。shadcn の `Card` 1 枚で、ヘッダーにセクションのタイトルと 1 行の説明があり、その下に設定が全幅の行として線で区切られて並びます。行は `orientation="responsive"` を指定した shadcn の `Field` で、左にタイトルと説明、右に操作部があり、スマートフォンでは縦に並びます。名前、メールアドレス、タイムゾーン、ニュースレターのように行ごとに保存するものと、事業者プロフィールのように項目がまとまっていてセクションごとに 1 回保存するものがあり、ボタンは行またはセクションの最後に置きます。行は `src/data/auth.ts` の `SETTINGS_ROW_CLASS`、`SETTINGS_CONTROL_CLASS`、`SETTINGS_ACTIONS_CLASS` を共有します。
 
 ## 事業者プロフィール [#business-profile]
 
-`/admin/settings` の「一般」タブは、ログイン中の管理者ではなくサイトを運営する事業者についての 2 枚のカードから始まります。`BusinessProfileCard` と `BusinessLogoCard` で、どちらも `src/presentation/components/custom/admin/business-profile-card.tsx` にあります。両方ともページのローダーが事前に読み込む `businessProfileQuery` を読み、背後のユースケースはすべて `settings: ["manage"]` をチェックします。
+`/admin/settings` の **事業者** セクションは、ログイン中の管理者ではなく、サイトを運営する事業者についての設定です。最初に `BusinessLogoCard`（ロゴとそのボタンの行）、次に `BusinessProfileCard`（3 つの行で、セクションの最後の **プロフィールを保存** でまとめて保存）が並び、どちらも `src/presentation/components/custom/admin/business-profile-card.tsx` にあります。ページのローダーがプリロードする `businessProfileQuery` を読み、その裏にあるすべてのユースケースが `settings: ["manage"]` を確認します。
 
 - `business_profile` テーブル（`src/modules/business-profile`）は `BUSINESS_PROFILE_ID` の 1 行だけを持ち、この行はテーブルを作るマイグレーションが挿入します。名称とサポート用メールアドレスの初期値は `APP_NAME` と `CONTACT_EMAIL` で、所在地は空、ロゴはありません。
 - **プロフィールを保存** は `updateBusinessProfile` を呼びます。3 つの項目の前後の空白を取り除き、`businessProfileZodSchemas.updateBusinessProfile` で検証します。名称は `BUSINESS_NAME_MAX_LENGTH` 文字以内、メールアドレスは有効な形式、所在地は `BUSINESS_ADDRESS_MAX_LENGTH` 文字以内で、入力した行のまま保存されます。
@@ -33,7 +44,7 @@ metaDescription: "/app/settings と /admin/settings の画面で、環境設定�
 
 ## ニュースレター [#newsletter]
 
-`/app/settings` では、環境設定の次に `NewsletterCard` があり、1 つのスイッチでアカウントのアドレスへの開発日誌の配信をオン・オフします。アカウントがそのアドレスを確認済みなので、確認メールなしですぐに切り替わります。アドレスが未確認のあいだ、スイッチでできるのはオフにすることだけです。このカードはニュースレターの[機能](/docs/conventions/testing#tests-follow-the-features)が追加するため、この機能なしで作ったサイトにはありません。詳しくは[ニュースレター](/docs/features/newsletter#in-the-workspace)を参照してください。
+`/app/settings` の環境設定セクションでは、タイムゾーンの次に `NewsletterCard` があり、1 つのスイッチでアカウントのアドレスへの開発日誌の配信をオン・オフします。アカウントはそのアドレスを確認済みなので、確認メールなしですぐに切り替わります。アドレスが未確認のあいだ、スイッチは開発日誌をオフにすることしかできません。この行はニュースレターの[機能](/docs/conventions/testing#tests-follow-the-features)が追加するもので、その機能なしでビルドしたサイトにはありません。[ニュースレター](/docs/features/newsletter#in-the-workspace)を参照してください。
 
 ## メールアドレス [#email-address]
 
@@ -49,11 +60,15 @@ metaDescription: "/app/settings と /admin/settings の画面で、環境設定�
 
 ## 連携アカウント
 
-`ConnectedAccountsCard` は `OAUTH_PROVIDERS` の GitHub と Google を、それぞれを連携した日付とともに一覧表示します。**連携する** はブラウザーから Better Auth の `linkSocial` を呼び出します。これはプロバイダーを経由して `?tab=security` に戻ってきます。失敗した場合は `?error=` 付きで戻り、カードにその `auth.errors` のメッセージを表示します。Better Auth は、プロバイダー側のアドレスがアカウントのアドレスと異なるアカウントも連携します（`accountLinking.allowDifferentEmails`）。連携を始めるのはログイン中の所有者本人だからです。**連携を解除** は、アカウントの行 ID を渡して `unlinkAccount`（ログイン必須、レート制限）を呼び出します。カードがこれを表示するのは、アカウントにほかのログイン方法がある間だけで、Better Auth もいずれにせよ最後の 1 つの連携解除を拒否します。プロバイダーでしかログインできないアカウントには、先にパスワードを設定するか別のアカウントを連携するよう案内します。**連携を解除** は、先にプロバイダー名を示して確認を求めます。
+`ConnectedAccountsCard` は `OAUTH_PROVIDERS` の GitHub と Google を、それぞれを連携した日付とともに一覧表示します。**連携する** はブラウザーから Better Auth の `linkSocial` を呼び出します。これはプロバイダーを経由して `?tab=connected-accounts` に戻ってきます。失敗した場合は `?error=` 付きで戻り、カードにその `auth.errors` のメッセージを表示します。Better Auth は、プロバイダー側のアドレスがアカウントのアドレスと異なるアカウントも連携します（`accountLinking.allowDifferentEmails`）。連携を始めるのはログイン中の所有者本人だからです。**連携を解除** は、アカウントの行 ID を渡して `unlinkAccount`（ログイン必須、レート制限）を呼び出します。カードがこれを表示するのは、アカウントにほかのログイン方法がある間だけで、Better Auth もいずれにせよ最後の 1 つの連携解除を拒否します。プロバイダーでしかログインできないアカウントには、先にパスワードを設定するか別のアカウントを連携するよう案内します。**連携を解除** は、先にプロバイダー名を示して確認を求めます。
 
 ## セッション
 
 `SessionsCard` は、ログインしているブラウザーを、このブラウザーを先頭にして一覧表示します。[セッション](/docs/features/sessions)を参照してください。
+
+## アカウントの概要 [#account-summary]
+
+**アカウント** セクションは `AccountSummary`（`account-summary.tsx`）から始まり、ほかの場所で変更する情報を 1 行ずつ表示します。名前とアドレス（アドレスが確認済みかどうかを示す `Badge` とプロフィールへのリンク付き）、ロール（表示名とコード）、ロールが与える権限（`auth.access.ts` の `ROLES[role].statements` から読み、リソースごとにその操作をコードとして表示。権限のない顧客のロールには 1 文だけ表示）、`listAccountsQuery` のログイン方法（連携アカウントへのリンク付き）、そしてアカウントの作成日時（`auth.dates.dateTime` の形式）です。サイトが定義していないロールは `DEFAULT_ROLE_CODE` として扱います。`/app/settings` では、`DeleteAccountCard` がこのセクションの最後に来ます。
 
 ## アカウントの削除 [#delete-account]
 
@@ -65,6 +80,4 @@ metaDescription: "/app/settings と /admin/settings の画面で、環境設定�
 
 ## スケルトン
 
-`preferences-card-pending.tsx` の `PreferencesCardPending` と、`custom/settings/settings-pending.tsx` の `SettingsTabsPending`、`EmailCardPending`、`DeleteAccountCardPending` が、`AdminSettingsPending`、`AppSettingsPending`、`AppDeleteAccountPending` を描画します。すべてのページがスケルトンを読み込み、カードのファイルにはフォームがあるため、これらは専用のファイルに置いています（[パフォーマンス](/docs/conventions/performance#skeletons-stay-in-the-entry-script)を参照）。スケルトンが描画するのは一般タブです。`custom/admin/business-profile-pending.tsx` の `BusinessProfileCardPending` と `BusinessLogoCardPending` が、`AdminSettingsPending` で管理者の「一般」タブの先頭を描画します。
-
-`AppSettingsPending` は、ニュースレター機能のカードのスケルトンである `newsletter-pending.tsx` の `NewsletterCardPending` も描画します。
+`custom/settings/settings-pending.tsx` の `SettingsSectionsPending` は、`settingsSections` が返すセクションごとに 1 項目のメニューと、プロフィールと同じ形の 2 行のセクションカード 1 枚を描画します。`AppSettingsPending` と `AdminSettingsPending` はこれを `PageHeaderPending` の下に描画し、管理画面では `BUSINESS_PROFILE_PERMISSION` を持つロールに事業者を含めます。すべてのページがスケルトンを読み込み、行のファイルにはフォームがあるため、専用のファイルに置いています（[パフォーマンス](/docs/conventions/performance#skeletons-stay-in-the-entry-script)を参照）。同じファイルの `DeleteAccountCardPending` が `AppDeleteAccountPending` を描画します。

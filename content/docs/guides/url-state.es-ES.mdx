@@ -14,11 +14,11 @@ Los parámetros de búsqueda guardan el estado que debe sobrevivir a una recarga
 ```tsx
 export const settingsSearchSchema = zod.object({
   error: searchText(),
-  tab: searchChoice(SETTINGS_TABS, SETTINGS_TAB.GENERAL),
+  tab: searchChoice(SETTINGS_TABS, SETTINGS_TAB.PROFILE),
 })
 ```
 
-`src/routes/app.settings.tsx` pasa este esquema a `validateSearch` y elimina la pestaña por defecto de la URL con `stripSearchParams({ tab: SETTINGS_TAB.GENERAL })`, así que `/app/settings` sigue siendo la dirección canónica de la pestaña **General**.
+`src/routes/app.settings.tsx` pasa este esquema a `validateSearch` y elimina la pestaña por defecto de la URL con `stripSearchParams({ tab: SETTINGS_TAB.PROFILE })`, así que `/app/settings` sigue siendo la dirección canónica de la sección **Perfil**.
 
 ## Léelos
 

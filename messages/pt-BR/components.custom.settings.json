@@ -1,0 +1,63 @@
+{
+  "sections": {
+    "profile": {
+      "title": "Perfil",
+      "description": "Seu nome e o endereço de e-mail da sua conta."
+    },
+    "preferences": {
+      "title": "Preferências",
+      "description": "Escolhas que valem só para a sua conta."
+    },
+    "security": {
+      "title": "Segurança",
+      "description": "Sua senha e a autenticação de dois fatores."
+    },
+    "sessions": {
+      "title": "Sessões",
+      "description": "Os navegadores e dispositivos conectados à sua conta."
+    },
+    "connected-accounts": {
+      "title": "Contas conectadas",
+      "description": "Entre com estas contas, além do seu endereço de e-mail."
+    },
+    "business": {
+      "title": "Empresa",
+      "description": "O nome, os dados de contato e o logo da empresa que mantém este site."
+    },
+    "account": {
+      "title": "Conta",
+      "description": "Um resumo da sua conta e do que a função dela permite."
+    }
+  },
+  "account": {
+    "holder": {
+      "title": "Nome e e-mail",
+      "description": "Como o site chama você e para onde ele escreve.",
+      "edit": "Editar perfil"
+    },
+    "role": {
+      "title": "Função",
+      "description": "Um administrador a atribui no painel administrativo."
+    },
+    "roles": {
+      "admin": "Administrador",
+      "editor": "Editor",
+      "customer": "Cliente"
+    },
+    "permissions": {
+      "title": "Permissões",
+      "description": "O que a sua função permite fazer no painel administrativo.",
+      "none": "A sua função não dá nenhuma permissão no painel administrativo."
+    },
+    "methods": {
+      "title": "Formas de login",
+      "description": "As formas de entrar nesta conta.",
+      "credential": "E-mail e senha",
+      "manage": "Gerenciar contas conectadas"
+    },
+    "created": {
+      "title": "Conta criada",
+      "description": "Quando esta conta foi criada."
+    }
+  }
+}

@@ -54,12 +54,12 @@ Każdy e-mail kończy się zdaniem, dlaczego czytelnik go dostaje, i linkiem do 
 
 ## W panelu klienta [#in-the-workspace]
 
-Zalogowany klient włącza i wyłącza dziennik prac na zakładce Ogólne w `/app/settings`, gdzie `NewsletterCard` (`src/presentation/components/custom/newsletter-card.tsx`) jest zaraz po preferencjach ([Ustawienia](/docs/features/settings#newsletter)). Loader strony wczytuje z wyprzedzeniem `getNewsletterSubscriptionQuery`, które mówi, czy adres konta jest zapisany, a przełącznik wywołuje `setNewsletterSubscription` z językiem strony. Obie funkcje wywołują `authorized()` i biorą adres z sesji, więc konto zmienia tylko własną subskrypcję.
+Zalogowany klient włącza i wyłącza dziennik prac w sekcji Preferencje w `/app/settings`, gdzie `NewsletterCard` (`src/presentation/components/custom/newsletter-card.tsx`) jest zaraz po strefie czasowej ([Ustawienia](/docs/features/settings#newsletter)). Loader strony wczytuje z wyprzedzeniem `getNewsletterSubscriptionQuery`, które mówi, czy adres konta jest zapisany, a przełącznik wywołuje `setNewsletterSubscription` z językiem strony. Obie funkcje wywołują `authorized()` i biorą adres z sesji, więc konto zmienia tylko własną subskrypcję.
 
 - Włączenie od razu zapisuje adres ze źródłem `app`, bez e-maila z potwierdzeniem, bo konto ma już potwierdzony ten adres. Dopóki adres nie jest potwierdzony, przełącznik nie włączy dziennika prac i prosi najpierw o potwierdzenie adresu, a `setNewsletterSubscription` odmawia z kodem `FORBIDDEN`.
 - Wyłączenie wypisuje adres i zapisuje, kiedy to nastąpiło, tak jak link do wypisania się, niezależnie od tego, czy adres jest potwierdzony.
 
-Podczas zapisywania przełącznik pokazuje już nowy stan, a potem karta ponownie odczytuje subskrypcję i potwierdza zmianę powiadomieniem. Karta, jej szkielet `NewsletterCardPending` (`newsletter-pending.tsx`) i jej teksty (`components.custom.newsletter-card`) należą do funkcji newslettera, więc witryna zbudowana bez newslettera nie ma tej karty.
+Podczas zapisywania przełącznik pokazuje już nowy stan, a potem wiersz ponownie odczytuje subskrypcję i potwierdza zmianę powiadomieniem. Wiersz i jego teksty (`components.custom.newsletter-card`) należą do funkcji newslettera, więc witryna zbudowana bez newslettera nie ma tego wiersza.
 
 ## Powiązane strony
 

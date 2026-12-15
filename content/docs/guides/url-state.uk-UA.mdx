@@ -14,11 +14,11 @@ metaDescription: "Зберігайте вкладки, режими перегл
 ```tsx
 export const settingsSearchSchema = zod.object({
   error: searchText(),
-  tab: searchChoice(SETTINGS_TABS, SETTINGS_TAB.GENERAL),
+  tab: searchChoice(SETTINGS_TABS, SETTINGS_TAB.PROFILE),
 })
 ```
 
-`src/routes/app.settings.tsx` передає цю схему у `validateSearch` і прибирає типову вкладку з URL за допомогою `stripSearchParams({ tab: SETTINGS_TAB.GENERAL })`, тож `/app/settings` лишається канонічною адресою вкладки **Загальні**.
+`src/routes/app.settings.tsx` передає цю схему у `validateSearch` і прибирає типову вкладку з URL за допомогою `stripSearchParams({ tab: SETTINGS_TAB.PROFILE })`, тож `/app/settings` лишається канонічною адресою розділу **Профіль**.
 
 ## Читайте їх
 

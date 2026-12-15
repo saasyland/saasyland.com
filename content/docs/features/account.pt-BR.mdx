@@ -8,17 +8,17 @@ metaTitle: "Módulo de conta e ações de autoatendimento"
 
 ## Casos de uso
 
-| Caso de uso                        | Middleware                            | Usado por                                                                     |
-| ---------------------------------- | ------------------------------------- | ----------------------------------------------------------------------------- |
-| `signUpWithPassword`               | com limite de requisições             | `SignUpForm`                                                                  |
-| `signOutUser`                      | com sessão                            | `useSignOut`                                                                  |
-| `changePassword`                   | com sessão, com limite de requisições | `PasswordCard`                                                                |
-| `setPassword`                      | com sessão, com limite de requisições | `PasswordCard`                                                                |
-| `changeEmail`                      | com sessão, com limite de requisições | `ChangeEmailForm`                                                             |
-| `listAccounts`                     | com sessão                            | `PasswordCard`, `TwoFactorCard`, `ConnectedAccountsCard`, `DeleteAccountCard` |
-| `unlinkAccount`                    | com sessão, com limite de requisições | `ConnectedAccountsCard`                                                       |
-| `updateUser`                       | com sessão                            | card **Nome** das configurações                                               |
-| `sendChangeEmailConfirmationEmail` | hook do Better Auth                   | `user.changeEmail` em `auth.server.ts`                                        |
+| Caso de uso                        | Middleware                            | Usado por                                                                                       |
+| ---------------------------------- | ------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `signUpWithPassword`               | com limite de requisições             | `SignUpForm`                                                                                    |
+| `signOutUser`                      | com sessão                            | `useSignOut`                                                                                    |
+| `changePassword`                   | com sessão, com limite de requisições | `PasswordCard`                                                                                  |
+| `setPassword`                      | com sessão, com limite de requisições | `PasswordCard`                                                                                  |
+| `changeEmail`                      | com sessão, com limite de requisições | `ChangeEmailForm`                                                                               |
+| `listAccounts`                     | com sessão                            | `PasswordCard`, `TwoFactorCard`, `ConnectedAccountsCard`, `DeleteAccountCard`, `AccountSummary` |
+| `unlinkAccount`                    | com sessão, com limite de requisições | `ConnectedAccountsCard`                                                                         |
+| `updateUser`                       | com sessão                            | linha **Nome** das configurações                                                                |
+| `sendChangeEmailConfirmationEmail` | hook do Better Auth                   | `user.changeEmail` em `auth.server.ts`                                                          |
 
 `sendChangeEmailConfirmationEmail` envia `ChangeEmailConfirmationEmail` para o endereço atual com o link de confirmação fornecido pelo Better Auth. `changePassword` sempre revoga as outras sessões. `setPassword` adiciona uma senha a uma conta que entra apenas com GitHub ou Google, por meio do `setPassword` do Better Auth, exclusivo do servidor; depois revoga as outras sessões e envia `PasswordChangedEmail`. `listAccounts` lê o ID da linha, o provedor e a data de criação de cada método de login da tabela `account`, do mais antigo para o mais novo e sem tokens, depois que `authorized` leu a sessão, que o `listUserAccounts` do Better Auth lia uma segunda vez, e `unlinkAccount` passa um ID de linha para o `unlinkAccount` do Better Auth, que se recusa a desvincular o último.
 

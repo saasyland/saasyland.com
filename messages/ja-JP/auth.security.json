@@ -1,8 +1,4 @@
 {
-  "tabs": {
-    "general": "一般",
-    "security": "セキュリティ"
-  },
   "email": {
     "title": "メールアドレス",
     "description": "ログイン用のリンク、領収書、セキュリティに関するお知らせの送信先です。",
@@ -71,8 +67,6 @@
     "copyFailed": "コードをコピーできませんでした。コードを選択して、手動でコピーしてください。"
   },
   "accounts": {
-    "title": "連携アカウント",
-    "description": "メールアドレスに加えて、これらのアカウントでもログインできます。",
     "connected": "連携日：{date, date, date}",
     "notConnected": "未連携",
     "connect": "連携する",
@@ -89,8 +83,6 @@
     }
   },
   "sessions": {
-    "title": "セッション",
-    "description": "アカウントにログインしているブラウザとデバイスです。",
     "device": "{os}の{browser}",
     "unknownDevice": "不明なデバイス",
     "thisDevice": "このデバイス",

@@ -14,11 +14,11 @@ Parametry adresu URL przechowują stan, który ma przetrwać przeładowanie stro
 ```tsx
 export const settingsSearchSchema = zod.object({
   error: searchText(),
-  tab: searchChoice(SETTINGS_TABS, SETTINGS_TAB.GENERAL),
+  tab: searchChoice(SETTINGS_TABS, SETTINGS_TAB.PROFILE),
 })
 ```
 
-`src/routes/app.settings.tsx` przekazuje ten schemat do `validateSearch` i usuwa domyślną zakładkę z adresu przez `stripSearchParams({ tab: SETTINGS_TAB.GENERAL })`, więc `/app/settings` pozostaje kanonicznym adresem zakładki **Ogólne**.
+`src/routes/app.settings.tsx` przekazuje ten schemat do `validateSearch` i usuwa domyślną zakładkę z adresu przez `stripSearchParams({ tab: SETTINGS_TAB.PROFILE })`, więc `/app/settings` pozostaje kanonicznym adresem sekcji **Profil**.
 
 ## Odczytaj je
 

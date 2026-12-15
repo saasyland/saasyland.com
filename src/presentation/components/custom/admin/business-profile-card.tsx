@@ -30,6 +30,7 @@ import { uploadBusinessLogoMutation } from "~/src/modules/business-profile/use-c
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 import { useFileSize } from "~/src/hooks/use-file-size"
 
+import { SETTINGS_CONTROL_CLASS, SETTINGS_ROW_CLASS } from "~/src/data/auth"
 import { TEXT_SEPARATOR } from "~/src/data/typography"
 
 import { encodeContainedImage } from "~/src/lib/image-encoding"
@@ -45,8 +46,7 @@ import {
   AlertDialogTrigger,
 } from "~/src/presentation/components/shadcn/alert-dialog"
 import { Button } from "~/src/presentation/components/shadcn/button"
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
-import { Field, FieldDescription, FieldGroup, FieldLabel } from "~/src/presentation/components/shadcn/field"
+import { Field, FieldContent, FieldDescription, FieldLabel, FieldTitle } from "~/src/presentation/components/shadcn/field"
 import { Input } from "~/src/presentation/components/shadcn/input"
 import { Textarea } from "~/src/presentation/components/shadcn/textarea"
 
@@ -88,22 +88,26 @@ interface TextFieldProps {
 }
 
 const BusinessTextField = ({ autoComplete, field, id, label, type = "text" }: TextFieldProps): JSX.Element => (
-  <Field data-invalid={isFieldInvalid(field)}>
-    <FieldLabel htmlFor={id}>{label}</FieldLabel>
-    <Input
-      aria-describedby={`${id}-error`}
-      aria-invalid={isFieldInvalid(field)}
-      autoComplete={autoComplete}
-      id={id}
-      name={field.name}
-      onBlur={field.handleBlur}
-      onChange={(event) => {
-        field.handleChange(event.target.value)
-      }}
-      type={type}
-      value={field.state.value}
-    />
-    <FieldMessage field={field} id={id} />
+  <Field className={SETTINGS_ROW_CLASS} data-invalid={isFieldInvalid(field)} orientation="responsive">
+    <FieldContent>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+    </FieldContent>
+    <div className={SETTINGS_CONTROL_CLASS}>
+      <Input
+        aria-describedby={`${id}-error`}
+        aria-invalid={isFieldInvalid(field)}
+        autoComplete={autoComplete}
+        id={id}
+        name={field.name}
+        onBlur={field.handleBlur}
+        onChange={(event) => {
+          field.handleChange(event.target.value)
+        }}
+        type={type}
+        value={field.state.value}
+      />
+      <FieldMessage field={field} id={id} />
+    </div>
   </Field>
 )
 
@@ -136,59 +140,50 @@ export const BusinessProfileCard = (): JSX.Element => {
   })
 
   return (
-    <Card>
-      <CardHeader className="border-b">
-        <CardTitle>
-          <h2>{t("title")}</h2>
-        </CardTitle>
-        <CardDescription>{t("description")}</CardDescription>
-      </CardHeader>
-      <form
-        noValidate
-        onSubmit={(event) => {
-          void submitForm(event, form)
-        }}
-      >
-        <CardContent className="pb-(--card-spacing)">
-          <FieldGroup>
-            <form.Field name="name">
-              {(field) => <BusinessTextField autoComplete="organization" field={field} id={`${id}-name`} label={t("name")} />}
-            </form.Field>
-            <form.Field name="supportEmail">
-              {(field) => (
-                <BusinessTextField autoComplete="email" field={field} id={`${id}-email`} label={t("supportEmail")} type="email" />
-              )}
-            </form.Field>
-            <form.Field name="address">
-              {(field) => (
-                <Field data-invalid={isFieldInvalid(field)}>
-                  <FieldLabel htmlFor={`${id}-address`}>{t("address")}</FieldLabel>
-                  <Textarea
-                    aria-describedby={`${id}-address-hint ${id}-address-error`}
-                    aria-invalid={isFieldInvalid(field)}
-                    autoComplete="street-address"
-                    id={`${id}-address`}
-                    name={field.name}
-                    onBlur={field.handleBlur}
-                    onChange={(event) => {
-                      field.handleChange(event.target.value)
-                    }}
-                    value={field.state.value}
-                  />
-                  <FieldDescription id={`${id}-address-hint`}>{t("addressHint")}</FieldDescription>
-                  <FieldMessage field={field} id={`${id}-address`} />
-                </Field>
-              )}
-            </form.Field>
-          </FieldGroup>
-        </CardContent>
-        <CardFooter className="justify-end">
-          <Button isPending={update.isPending} size="sm" type="submit">
-            {t("save")}
-          </Button>
-        </CardFooter>
-      </form>
-    </Card>
+    <form
+      className="divide-y divide-border"
+      noValidate
+      onSubmit={(event) => {
+        void submitForm(event, form)
+      }}
+    >
+      <form.Field name="name">
+        {(field) => <BusinessTextField autoComplete="organization" field={field} id={`${id}-name`} label={t("name")} />}
+      </form.Field>
+      <form.Field name="supportEmail">
+        {(field) => <BusinessTextField autoComplete="email" field={field} id={`${id}-email`} label={t("supportEmail")} type="email" />}
+      </form.Field>
+      <form.Field name="address">
+        {(field) => (
+          <Field className={SETTINGS_ROW_CLASS} data-invalid={isFieldInvalid(field)} orientation="responsive">
+            <FieldContent>
+              <FieldLabel htmlFor={`${id}-address`}>{t("address")}</FieldLabel>
+              <FieldDescription id={`${id}-address-hint`}>{t("addressHint")}</FieldDescription>
+            </FieldContent>
+            <div className={SETTINGS_CONTROL_CLASS}>
+              <Textarea
+                aria-describedby={`${id}-address-hint ${id}-address-error`}
+                aria-invalid={isFieldInvalid(field)}
+                autoComplete="street-address"
+                id={`${id}-address`}
+                name={field.name}
+                onBlur={field.handleBlur}
+                onChange={(event) => {
+                  field.handleChange(event.target.value)
+                }}
+                value={field.state.value}
+              />
+              <FieldMessage field={field} id={`${id}-address`} />
+            </div>
+          </Field>
+        )}
+      </form.Field>
+      <div className="flex justify-end px-(--card-spacing) py-4">
+        <Button isPending={update.isPending} size="sm" type="submit">
+          {t("save")}
+        </Button>
+      </div>
+    </form>
   )
 }
 
@@ -225,7 +220,7 @@ const useLogoActions = () => {
       setEncoding(true)
       const image = await encodeLogo(file).catch(() => {})
       setEncoding(false)
-      if (image === undefined) {
+      if (!image) {
         toast.error(t("unreadable"))
         return
       }
@@ -256,103 +251,97 @@ export const BusinessLogoCard = (): JSX.Element => {
         void submitForm(event, form)
       }}
     >
-      <Card>
-        <CardHeader className="border-b">
-          <CardTitle>
-            <h2>{t("title")}</h2>
-          </CardTitle>
-          <CardDescription>{t("description")}</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4 pb-(--card-spacing)">
-          <div
-            className="flex size-28 items-center justify-center overflow-hidden rounded-md border border-border bg-muted/40 p-3"
-            data-slot="business-logo"
-          >
-            {logo !== null && (
-              <img
-                alt={t("preview", { name })}
-                className="max-h-full max-w-full object-contain"
-                decoding="async"
-                src={businessLogoPath(logo)}
-              />
-            )}
-            {logo === null && <Building2 aria-hidden className="size-8 text-muted-foreground" />}
-          </div>
-          <form.Field name="file">
-            {(field) => (
-              <Field data-invalid={isFieldInvalid(field)}>
-                <FieldLabel>{t("file")}</FieldLabel>
-                <div className="flex flex-wrap items-center gap-3">
-                  <FileTrigger
-                    acceptedFileTypes={ACCEPTED_TYPES}
-                    onSelect={(files) => {
-                      field.handleChange(files?.[0])
-                      field.handleBlur()
-                    }}
-                  >
-                    <Button aria-describedby={LOGO_FILE_ERROR_ID} aria-invalid={isFieldInvalid(field)} size="sm" variant="outline">
-                      <ImageUp aria-hidden className="size-4" />
-                      {t("choose")}
-                    </Button>
-                  </FileTrigger>
-                  {field.state.value !== undefined && (
-                    <span className="min-w-0 truncate font-mono text-spec text-muted-foreground">
-                      {field.state.value.name}
-                      {TEXT_SEPARATOR}
-                      {fileSize(field.state.value.size)}
-                    </span>
-                  )}
-                </div>
-                <FieldDescription>
-                  {t("hint", {
-                    max: BUSINESS_LOGO_MAX_MEGABYTES,
-                    side: String(BUSINESS_LOGO_MAX_SIDE),
-                    types: format.list(SOURCE_NAMES, { type: "disjunction" }),
-                  })}
-                </FieldDescription>
-                {isFieldInvalid(field) && (
-                  <ValidationFieldError
-                    id={LOGO_FILE_ERROR_ID}
-                    message={fieldErrorMessage(field.state.meta.errors)}
-                    namespace={VALIDATION_NAMESPACE}
-                    params={BUSINESS_PROFILE_VALIDATION_PARAMS}
+      <form.Field name="file">
+        {(field) => (
+          <Field className={SETTINGS_ROW_CLASS} data-invalid={isFieldInvalid(field)} orientation="responsive">
+            <FieldContent>
+              <FieldTitle>
+                <h3>{t("title")}</h3>
+              </FieldTitle>
+              <FieldDescription>
+                {t("description", {
+                  max: BUSINESS_LOGO_MAX_MEGABYTES,
+                  side: String(BUSINESS_LOGO_MAX_SIDE),
+                  types: format.list(SOURCE_NAMES, { type: "disjunction" }),
+                })}
+              </FieldDescription>
+            </FieldContent>
+            <div className={SETTINGS_CONTROL_CLASS}>
+              <div
+                className="flex size-28 items-center justify-center self-start overflow-hidden rounded-md border border-border bg-muted/40 p-3 @md/field-group:self-end"
+                data-slot="business-logo"
+              >
+                {logo !== null && (
+                  <img
+                    alt={t("preview", { name })}
+                    className="max-h-full max-w-full object-contain"
+                    decoding="async"
+                    src={businessLogoPath(logo)}
                   />
                 )}
-              </Field>
-            )}
-          </form.Field>
-        </CardContent>
-        <CardFooter className="flex-wrap justify-end gap-2">
-          {logo !== null && (
-            <AlertDialogTrigger>
-              <Button isPending={remove.isPending} size="sm" variant="outline">
-                <Trash2 aria-hidden className="size-4" />
-                {t("remove")}
-              </Button>
-              <AlertDialog>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>{t("removeDialog.title")}</AlertDialogTitle>
-                  <AlertDialogDescription>{t("removeDialog.description")}</AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>{t("removeDialog.cancel")}</AlertDialogCancel>
-                  <AlertDialogAction
-                    onPress={() => {
-                      remove.mutate()
-                    }}
-                    variant="destructive"
-                  >
-                    {t("removeDialog.confirm")}
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialog>
-            </AlertDialogTrigger>
-          )}
-          <Button isPending={isUploading} size="sm" type="submit">
-            {t(logo === null ? "upload" : "replace")}
-          </Button>
-        </CardFooter>
-      </Card>
+                {logo === null && <Building2 aria-hidden className="size-8 text-muted-foreground" />}
+              </div>
+              {field.state.value && (
+                <span className="min-w-0 truncate font-mono text-spec text-muted-foreground @md/field-group:text-right">
+                  {field.state.value.name}
+                  {TEXT_SEPARATOR}
+                  {fileSize(field.state.value.size)}
+                </span>
+              )}
+              {isFieldInvalid(field) && (
+                <ValidationFieldError
+                  id={LOGO_FILE_ERROR_ID}
+                  message={fieldErrorMessage(field.state.meta.errors)}
+                  namespace={VALIDATION_NAMESPACE}
+                  params={BUSINESS_PROFILE_VALIDATION_PARAMS}
+                />
+              )}
+              <div className="flex flex-wrap items-center justify-start gap-2 @md/field-group:justify-end">
+                <FileTrigger
+                  acceptedFileTypes={ACCEPTED_TYPES}
+                  onSelect={(files) => {
+                    field.handleChange(files?.[0])
+                    field.handleBlur()
+                  }}
+                >
+                  <Button aria-describedby={LOGO_FILE_ERROR_ID} aria-invalid={isFieldInvalid(field)} size="sm" variant="outline">
+                    <ImageUp aria-hidden className="size-4" />
+                    {t("choose")}
+                  </Button>
+                </FileTrigger>
+                {logo !== null && (
+                  <AlertDialogTrigger>
+                    <Button isPending={remove.isPending} size="sm" variant="outline">
+                      <Trash2 aria-hidden className="size-4" />
+                      {t("remove")}
+                    </Button>
+                    <AlertDialog>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>{t("removeDialog.title")}</AlertDialogTitle>
+                        <AlertDialogDescription>{t("removeDialog.description")}</AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>{t("removeDialog.cancel")}</AlertDialogCancel>
+                        <AlertDialogAction
+                          onPress={() => {
+                            remove.mutate()
+                          }}
+                          variant="destructive"
+                        >
+                          {t("removeDialog.confirm")}
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialog>
+                  </AlertDialogTrigger>
+                )}
+                <Button isPending={isUploading} size="sm" type="submit">
+                  {t(logo === null ? "upload" : "replace")}
+                </Button>
+              </div>
+            </div>
+          </Field>
+        )}
+      </form.Field>
     </form>
   )
 }

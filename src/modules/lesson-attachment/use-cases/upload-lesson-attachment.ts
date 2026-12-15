@@ -5,7 +5,7 @@ import { createServerFn } from "@tanstack/react-start"
 import { eq } from "drizzle-orm"
 import { v7 } from "uuid"
 
-import { RATE_LIMIT_WINDOW_SECONDS, authorized, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
+import { authorized, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { AppError, ERROR_CODES } from "~/src/modules/_core/constants/errors"
@@ -20,6 +20,7 @@ import { lessonAttachment } from "~/src/modules/lesson-attachment/lesson-attachm
 import type { LessonAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.types"
 import { lessonAttachmentZodSchemas } from "~/src/modules/lesson-attachment/lesson-attachment.zod"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
+import { RATE_LIMIT_WINDOW_SECONDS } from "~/src/modules/rate-limit/rate-limit.constants"
 
 const UPLOAD_RATE_LIMIT = { max: LESSON_ATTACHMENT_UPLOADS_PER_MINUTE, window: RATE_LIMIT_WINDOW_SECONDS } as const
 

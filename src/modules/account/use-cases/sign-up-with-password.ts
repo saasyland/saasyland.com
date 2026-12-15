@@ -2,12 +2,13 @@ import { mutationOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
 import { getRequest } from "@tanstack/react-start/server"
 
-import { RATE_LIMITS, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
+import { withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
 import { ACCOUNT_MUTATION_KEYS } from "~/src/modules/account/account.constants"
 import type { Account } from "~/src/modules/account/account.types"
 import { accountZodSchemas } from "~/src/modules/account/account.zod"
+import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 
 export const signUpWithPassword = createServerFn({ method: "POST" })
   .middleware([withRateLimit("sign-up", RATE_LIMITS.SENSITIVE)])

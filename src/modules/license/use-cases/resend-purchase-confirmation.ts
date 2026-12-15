@@ -2,7 +2,7 @@ import { mutationOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
 import { v7 } from "uuid"
 
-import { RATE_LIMITS, authorized, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
+import { authorized, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
 import { polar } from "~/src/integrations/polar/polar.config"
 
 import { AUDIT_LOG_ACTION } from "~/src/modules/audit-log/audit-log.constants"
@@ -12,6 +12,7 @@ import type { License } from "~/src/modules/license/license.types"
 import { licenseZodSchemas } from "~/src/modules/license/license.zod"
 import { getActiveLicenseHolder } from "~/src/modules/license/use-cases/get-license-holder"
 import { sendPurchaseConfirmationEmail } from "~/src/modules/license/use-cases/send-purchase-confirmation-email"
+import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 
 export const resendPurchaseConfirmation = createServerFn({ method: "POST" })
   .middleware([

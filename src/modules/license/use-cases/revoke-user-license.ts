@@ -1,7 +1,7 @@
 import { mutationOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
 
-import { RATE_LIMITS, authorized, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
+import { authorized, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
 import { polar } from "~/src/integrations/polar/polar.config"
 import { POLAR_LICENSE_KEY_STATUS } from "~/src/integrations/polar/polar.constants"
 
@@ -13,6 +13,7 @@ import { licenseZodSchemas } from "~/src/modules/license/license.zod"
 import { getActiveLicenseHolder } from "~/src/modules/license/use-cases/get-license-holder"
 import { revokeLicense } from "~/src/modules/license/use-cases/revoke-license"
 import { sendLicenseRevocationEmail } from "~/src/modules/license/use-cases/send-license-revocation-email"
+import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 
 export const revokeUserLicense = createServerFn({ method: "POST" })
   .middleware([withRateLimit(LICENSE_STAFF_RATE_LIMIT_KIND.REVOKE, RATE_LIMITS.SENSITIVE), authorized({ license: ["revoke"] })])

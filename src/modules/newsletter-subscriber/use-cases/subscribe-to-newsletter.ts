@@ -7,7 +7,7 @@ import { eq } from "drizzle-orm"
 import { createTranslator } from "use-intl"
 import { v7 } from "uuid"
 
-import { RATE_LIMITS, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
+import { withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { sendEmail } from "~/src/integrations/resend/resend.utils"
 import { loadNamespace } from "~/src/integrations/use-intl/i18n.messages"
@@ -23,8 +23,9 @@ import { newsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsle
 import type { NewsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.types"
 import { confirmationExpiry, confirmationUrl, createToken } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.utils"
 import { newsletterSubscriberZodSchemas } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.zod"
+import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
+import { withinRecipientRateLimit } from "~/src/modules/rate-limit/rate-limit.limiter"
 
-import { withinRecipientRateLimit } from "~/src/lib/rate-limit"
 import { trustedRequestOrigin } from "~/src/lib/request-origin"
 
 import type confirmationMessages from "~/messages/en-US/emails.newsletter-confirmation-email.json"

@@ -6,9 +6,8 @@ import { executeMutation } from "~/src/platform/testing/lib/query"
 import type { auth } from "~/src/integrations/better-auth/auth.server"
 import * as authServer from "~/src/integrations/better-auth/auth.server"
 
+import * as rateLimits from "~/src/modules/rate-limit/rate-limit.limiter"
 import { sendVerificationEmailMutation } from "~/src/modules/verification/use-cases/send-verification-email"
-
-import * as rateLimits from "~/src/lib/rate-limit"
 
 const HEADERS = new Headers()
 

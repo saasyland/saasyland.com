@@ -5,7 +5,7 @@ import { mutationOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
 import { eq } from "drizzle-orm"
 
-import { RATE_LIMITS, authorized, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
+import { authorized, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { polar } from "~/src/integrations/polar/polar.config"
 
@@ -14,6 +14,7 @@ import { LICENSE_MUTATION_KEYS } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
 import type { License } from "~/src/modules/license/license.types"
 import { licenseZodSchemas } from "~/src/modules/license/license.zod"
+import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 
 export const deactivateLicense = createServerFn({ method: "POST" })
   .middleware([authorized(), withRateLimit("deactivate-license", RATE_LIMITS.SENSITIVE)])

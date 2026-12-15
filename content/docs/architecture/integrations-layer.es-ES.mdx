@@ -27,7 +27,7 @@ Cada librería o servicio de terceros que necesita configuración tiene su propi
 ## Lo que no es una integración
 
 - El número de estrellas de GitHub es una función de servidor en `src/lib/github.ts`, cacheada en KV.
-- La limitación de peticiones está en `src/lib/rate-limit.ts` y se apoya en la tabla `rate_limit`.
+- La limitación de peticiones está en `src/modules/rate-limit/rate-limit.limiter.ts` y se apoya en la tabla `rate_limit`.
 - Los bindings de Cloudflare no necesitan adaptador. El código de servidor los lee de `env` en `cloudflare:workers`.
 
 ## La lógica de negocio se queda en los módulos

@@ -358,7 +358,7 @@ Evita el patrón que parece natural viniendo de otras bases de datos: leer una f
 
 **Un contador que no se pasa del límite.** El limitador de frecuencia cuenta una petición con un upsert por límite. La condición `setWhere` hace que la base de datos se niegue a contar una petición que ya supera su límite, así que dos isolates que cuentan al mismo cliente en el mismo instante no pueden colarse los dos:
 
-```ts title="src/lib/rate-limit.ts"
+```ts title="src/modules/rate-limit/rate-limit.limiter.ts"
 const upsertCounter = (insert: CounterInsert, input: RateLimitInput, now: Date) => {
   const expired = lte(rateLimit.expiresAt, now)
 
@@ -611,7 +611,7 @@ Un límite de frecuencia vale lo que vale su contador. Las peticiones de un mism
 
 saasyland.com guarda todos los contadores en una única tabla `rate_limit`, que comparten el limitador de Better Auth, el middleware de sus funciones de servidor y la API de licencias de la CLI. Las operaciones sensibles permiten <RepositoryFact name="sensitiveRateLimit" /> llamadas y los canjes de tokens <RepositoryFact name="tokenRateLimit" /> cada <RepositoryFact name="rateLimitWindowSeconds" unit="second" /> por cliente y acción, y los correos de verificación y de restablecimiento están limitados a <RepositoryFact name="recipientEmailsPerHour" /> de cada tipo por dirección y hora, con un hash SHA-256 de la dirección como clave. Cada petición contada es el upsert que se muestra más arriba, enviado en un único batch con la lectura que detecta un rechazo y una limpieza acotada de los contadores caducados. Cuando no se puede llegar a D1, el limitador rechaza la petición:
 
-```ts title="src/lib/rate-limit.ts"
+```ts title="src/modules/rate-limit/rate-limit.limiter.ts"
 export const consumeRateLimit = async (input: RateLimitInput): Promise<RateLimitDecision> => {
   try {
     return await countRequest(input)

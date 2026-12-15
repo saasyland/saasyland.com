@@ -27,7 +27,7 @@ Each third-party library or service that needs setup owns one folder under `src/
 ## What is not an integration
 
 - The GitHub star count is a server function in `src/lib/github.ts`, cached in KV.
-- Rate limiting is `src/lib/rate-limit.ts`, backed by the `rate_limit` table.
+- Rate limiting is `src/modules/rate-limit/rate-limit.limiter.ts`, backed by the `rate_limit` table.
 - Cloudflare bindings need no adapter. Server code reads them from `env` in `cloudflare:workers`.
 
 ## Business logic stays in modules

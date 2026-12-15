@@ -1,14 +1,14 @@
 import { mutationOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
 
-import { RATE_LIMITS, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
+import { withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
+import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
+import { recipientAllowance } from "~/src/modules/rate-limit/rate-limit.limiter"
 import { VERIFICATION_EMAIL_PURPOSE, VERIFICATION_MUTATION_KEYS } from "~/src/modules/verification/verification.constants"
 import type { Verification } from "~/src/modules/verification/verification.types"
 import { verificationZodSchemas } from "~/src/modules/verification/verification.zod"
-
-import { recipientAllowance } from "~/src/lib/rate-limit"
 
 export const sendVerificationEmail = createServerFn({ method: "POST" })
   .middleware([withRateLimit("send-verification-email", RATE_LIMITS.SENSITIVE)])

@@ -5,7 +5,7 @@ import { createServerFn } from "@tanstack/react-start"
 import { eq } from "drizzle-orm"
 import { v7 } from "uuid"
 
-import { RATE_LIMIT_WINDOW_SECONDS, authorized, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
+import { authorized, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { AppError, ERROR_CODES } from "~/src/modules/_core/constants/errors"
@@ -14,6 +14,7 @@ import { BUSINESS_LOGO_UPLOADS_PER_MINUTE, logoObjectKey } from "~/src/modules/b
 import { businessProfile } from "~/src/modules/business-profile/business-profile.schema"
 import type { BusinessProfile } from "~/src/modules/business-profile/business-profile.types"
 import { businessProfileZodSchemas } from "~/src/modules/business-profile/business-profile.zod"
+import { RATE_LIMIT_WINDOW_SECONDS } from "~/src/modules/rate-limit/rate-limit.constants"
 
 const UPLOAD_RATE_LIMIT = { max: BUSINESS_LOGO_UPLOADS_PER_MINUTE, window: RATE_LIMIT_WINDOW_SECONDS } as const
 

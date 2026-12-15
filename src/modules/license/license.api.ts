@@ -35,9 +35,9 @@ import {
 } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
 import type { License } from "~/src/modules/license/license.types"
+import { type RateLimitDecision, type RateLimitInput, countRequest, rateLimitBatch } from "~/src/modules/rate-limit/rate-limit.limiter"
 
 import { sha256Hex } from "~/src/lib/hex"
-import { type RateLimitDecision, type RateLimitInput, countRequest, rateLimitBatch } from "~/src/lib/rate-limit"
 
 const ONE_SLOT = 1
 const ADDRESS_RATE_LIMIT_PREFIX = "cli:address:"

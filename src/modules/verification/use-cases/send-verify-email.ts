@@ -10,9 +10,8 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { loadNamespace } from "~/src/integrations/use-intl/i18n.messages"
 import { extractLocaleFromPath, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
+import { withinRecipientRateLimit } from "~/src/modules/rate-limit/rate-limit.limiter"
 import { VERIFICATION_EMAIL_PURPOSE } from "~/src/modules/verification/verification.constants"
-
-import { withinRecipientRateLimit } from "~/src/lib/rate-limit"
 
 import type verifyEmailMessages from "~/messages/en-US/emails.verify-email.json"
 import { VERIFY_EMAIL_NAMESPACE, VerifyEmail } from "~/src/presentation/emails/verify-email"

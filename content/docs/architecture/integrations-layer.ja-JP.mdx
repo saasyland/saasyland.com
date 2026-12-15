@@ -27,7 +27,7 @@ description: "src/integrations 配下のベンダーフォルダー、それぞ�
 ## インテグレーションではないもの
 
 - GitHub のスター数は、`src/lib/github.ts` のサーバー関数で取得し、KV にキャッシュします。
-- レート制限は `src/lib/rate-limit.ts` が担い、`rate_limit` テーブルに保存します。
+- レート制限は `src/modules/rate-limit/rate-limit.limiter.ts` が担い、`rate_limit` テーブルに保存します。
 - Cloudflare のバインディングにアダプターは不要です。サーバーコードは `cloudflare:workers` の `env` からバインディングを読み取ります。
 
 ## ビジネスロジックはモジュールに置く

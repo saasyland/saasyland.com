@@ -59,6 +59,7 @@ A maioria dos módulos contém apenas `<table>.schema.ts`, `.zod.ts`, `.constant
 - `session/session.rewrite.ts`: `markSession`, a reescrita de documento que define `data-session` (`SESSION_ATTRIBUTE`) no `<html>` para uma requisição que traz o cookie de sessão, `carriesSessionCookie`, que procura o cookie sem ler o banco de dados, e os nomes do cookie como o Better Auth os define (`SESSION_COOKIE_NAMES`)
 - `audit-log/audit-log.plugin.ts`: `auditLogPlugin`, os hooks do Better Auth apenas de servidor, executados depois dos endpoints, que registram bloqueios, desbloqueios, alterações de função, o início e o fim de um acesso como usuário e exclusões de conta
 - `invitation/invitation.plugin.ts`: `invitationPlugin`, o endpoint do Better Auth apenas de servidor que cria a conta convidada, consome o convite e inicia a sessão
+- `rate-limit/rate-limit.limiter.ts`: o limitador de requisições no D1: `withinRateLimit`, `consumeRateLimit`, `countRequest` e `rateLimitBatch` contam as requisições em relação a `RATE_LIMITS`, `releaseRateLimit` libera uma chave, e `withinRecipientRateLimit` e `recipientAllowance` limitam os e-mails que um endereço recebe por hora
 
 ## Casos de uso comuns do lado do servidor
 

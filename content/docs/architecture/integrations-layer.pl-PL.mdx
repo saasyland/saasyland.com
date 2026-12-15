@@ -27,7 +27,7 @@ Każda zewnętrzna biblioteka lub usługa wymagająca konfiguracji ma jeden wła
 ## Co nie jest integracją
 
 - Liczba gwiazdek na GitHubie to funkcja serwerowa w `src/lib/github.ts`, przechowywana w cache KV.
-- Ograniczanie liczby żądań to `src/lib/rate-limit.ts`, oparty na tabeli `rate_limit`.
+- Ograniczanie liczby żądań to `src/modules/rate-limit/rate-limit.limiter.ts`, oparty na tabeli `rate_limit`.
 - Bindingi Cloudflare nie potrzebują adaptera. Kod serwerowy odczytuje je z `env` w `cloudflare:workers`.
 
 ## Logika biznesowa zostaje w modułach

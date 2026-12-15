@@ -4,9 +4,6 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { EXPIRED_COUNTERS_PER_CLEANUP, RECIPIENT_EMAILS_PER_HOUR } from "~/src/modules/rate-limit/rate-limit.constants"
-import { rateLimit } from "~/src/modules/rate-limit/rate-limit.schema"
-
-import { sha256Hex } from "~/src/lib/hex"
 import {
   type RateLimitDecision,
   type RateLimitInput,
@@ -16,7 +13,10 @@ import {
   recipientAllowance,
   withinRateLimit,
   withinRecipientRateLimit,
-} from "~/src/lib/rate-limit"
+} from "~/src/modules/rate-limit/rate-limit.limiter"
+import { rateLimit } from "~/src/modules/rate-limit/rate-limit.schema"
+
+import { sha256Hex } from "~/src/lib/hex"
 
 const EMAIL_KIND = { CONFIRMATION: "confirmation", RESET: "reset" } as const
 const WINDOW_START = new Date("2026-11-16T10:00:00.000Z")

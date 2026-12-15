@@ -4,13 +4,13 @@ import { describe, expect, it, vi } from "vite-plus/test"
 import { executeMutation } from "~/src/platform/testing/lib/query"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { RATE_LIMITS } from "~/src/integrations/better-auth/auth.middleware"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import type { auth } from "~/src/integrations/better-auth/auth.server"
 import * as authServer from "~/src/integrations/better-auth/auth.server"
 
 import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 import { setUserPasswordMutation } from "~/src/modules/user/use-cases/set-user-password"
 
 const HEADERS = new Headers()

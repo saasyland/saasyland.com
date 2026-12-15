@@ -352,7 +352,7 @@ D1 виконує інструкції в режимі автокоміту, і 
 
 **Лічильник, який не може перевищити ліміт.** Обмежувач частоти запитів рахує запит одним upsert на кожен ліміт. Умова `setWhere` змушує базу даних відмовитися рахувати запит, що вже перевищує свій ліміт, тож два ізоляти, які в ту саму мить рахують того самого клієнта, не можуть обидва проскочити:
 
-```ts title="src/lib/rate-limit.ts"
+```ts title="src/modules/rate-limit/rate-limit.limiter.ts"
 const upsertCounter = (insert: CounterInsert, input: RateLimitInput, now: Date) => {
   const expired = lte(rateLimit.expiresAt, now)
 
@@ -605,7 +605,7 @@ export const createPlayback = async ({ now, secret, video }: PlaybackGrant) => {
 
 saasyland.com тримає кожен лічильник в одній таблиці `rate_limit`, спільній для обмежувача Better Auth, middleware його серверних функцій і API ліцензій для CLI. Чутливі операції дозволяють <RepositoryFact name="sensitiveRateLimit" /> викликів, а використання токенів — <RepositoryFact name="tokenRateLimit" /> у вікні тривалістю <RepositoryFact name="rateLimitWindowSeconds" unit="second" /> для кожного клієнта й дії, а кількість листів підтвердження й скидання обмежено до <RepositoryFact name="recipientEmailsPerHour" /> кожного типу на адресу за годину, з ключем за хешем SHA-256 адреси. Кожен урахований запит — це наведений вище upsert, надісланий одним пакетом разом із читанням, яке знаходить відмову, і обмеженим очищенням прострочених лічильників. Коли D1 не відповідає, обмежувач відмовляє:
 
-```ts title="src/lib/rate-limit.ts"
+```ts title="src/modules/rate-limit/rate-limit.limiter.ts"
 export const consumeRateLimit = async (input: RateLimitInput): Promise<RateLimitDecision> => {
   try {
     return await countRequest(input)

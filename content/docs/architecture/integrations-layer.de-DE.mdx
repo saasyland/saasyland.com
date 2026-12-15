@@ -27,7 +27,7 @@ Jede Drittanbieter-Bibliothek und jeder Dienst, der eingerichtet werden muss, be
 ## Was keine Integration ist
 
 - Die Anzahl der GitHub-Sterne ist eine Serverfunktion in `src/lib/github.ts`, gecacht in KV.
-- Rate-Limiting ist `src/lib/rate-limit.ts` und basiert auf der Tabelle `rate_limit`.
+- Rate-Limiting ist `src/modules/rate-limit/rate-limit.limiter.ts` und basiert auf der Tabelle `rate_limit`.
 - Cloudflare-Bindings brauchen keinen Adapter. Servercode liest sie aus `env` in `cloudflare:workers`.
 
 ## Geschäftslogik bleibt in Modulen

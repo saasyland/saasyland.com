@@ -15,8 +15,7 @@ import { ORDER_MUTATION_KEYS, ORDER_REFUNDS_PER_PAGE, ORDER_REFUND_LOCK, ORDER_R
 import type { Order } from "~/src/modules/order/order.types"
 import { moneyOf } from "~/src/modules/order/order.utils"
 import { orderZodSchemas } from "~/src/modules/order/order.zod"
-
-import { releaseRateLimit, withinRateLimit } from "~/src/lib/rate-limit"
+import { releaseRateLimit, withinRateLimit } from "~/src/modules/rate-limit/rate-limit.limiter"
 
 const rethrowPolarError = (error: unknown): never => {
   if (error instanceof PolarClientError && error.statusCode === HTTP_STATUS.NOT_FOUND) {

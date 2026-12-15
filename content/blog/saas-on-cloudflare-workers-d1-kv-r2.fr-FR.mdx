@@ -355,7 +355,7 @@ D1 exécute les instructions en mode autocommit, et « les instructions regroup
 
 **Un compteur qui ne peut pas déborder.** Le limiteur de débit compte une requête avec un upsert par limite. Avec la condition `setWhere`, la base de données refuse de compter une requête qui dépasse déjà sa limite : deux isolats qui comptent le même client au même instant ne peuvent donc pas passer tous les deux entre les mailles du filet :
 
-```ts title="src/lib/rate-limit.ts"
+```ts title="src/modules/rate-limit/rate-limit.limiter.ts"
 const upsertCounter = (insert: CounterInsert, input: RateLimitInput, now: Date) => {
   const expired = lte(rateLimit.expiresAt, now)
 
@@ -608,7 +608,7 @@ Une limite de débit ne vaut que ce que vaut son compteur. Les requêtes d’un 
 
 saasyland.com garde chaque compteur dans une seule table `rate_limit`, partagée par le limiteur de Better Auth, le middleware de ses fonctions serveur et l’API de licence de la CLI. Les opérations sensibles autorisent <RepositoryFact name="sensitiveRateLimit" /> appels et les utilisations de jetons <RepositoryFact name="tokenRateLimit" /> par tranche de <RepositoryFact name="rateLimitWindowSeconds" unit="second" />, par client et par action, et les e-mails de vérification et de réinitialisation sont limités à <RepositoryFact name="recipientEmailsPerHour" /> de chaque type par adresse et par heure, avec pour clé un hachage SHA-256 de l’adresse. Chaque requête comptée est l’upsert montré plus haut, envoyé en un seul batch avec la lecture qui détecte un refus et un nettoyage borné des compteurs expirés. Quand D1 est injoignable, le limiteur refuse :
 
-```ts title="src/lib/rate-limit.ts"
+```ts title="src/modules/rate-limit/rate-limit.limiter.ts"
 export const consumeRateLimit = async (input: RateLimitInput): Promise<RateLimitDecision> => {
   try {
     return await countRequest(input)

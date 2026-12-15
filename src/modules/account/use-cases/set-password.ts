@@ -2,13 +2,14 @@ import { mutationOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
 
 import { pageCallbackURL } from "~/src/integrations/better-auth/auth.callbacks"
-import { RATE_LIMITS, authorized, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
+import { authorized, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
 import { ACCOUNT_MUTATION_KEYS } from "~/src/modules/account/account.constants"
 import type { Account } from "~/src/modules/account/account.types"
 import { accountZodSchemas } from "~/src/modules/account/account.zod"
 import { sendPasswordChangedEmail } from "~/src/modules/account/use-cases/send-password-changed-email"
+import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 
 export const setPassword = createServerFn({ method: "POST" })
   .middleware([withRateLimit("set-password", RATE_LIMITS.SENSITIVE), authorized()])

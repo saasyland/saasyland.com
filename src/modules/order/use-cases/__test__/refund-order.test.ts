@@ -27,8 +27,7 @@ import {
 import type { Order } from "~/src/modules/order/order.types"
 import { orderZodSchemas } from "~/src/modules/order/order.zod"
 import { refundOrderMutation } from "~/src/modules/order/use-cases/refund-order"
-
-import { withinRateLimit } from "~/src/lib/rate-limit"
+import { withinRateLimit } from "~/src/modules/rate-limit/rate-limit.limiter"
 
 const ADMIN_ID = "01900000-0000-7000-8000-000000000081"
 const BUYER_ID = "01900000-0000-7000-8000-000000000082"

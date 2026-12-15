@@ -1,0 +1,1 @@
+- 変更: レート制限は、`src/lib` と Better Auth のミドルウェアではなく、使うテーブルのモジュールにある `src/modules/rate-limit/rate-limit.limiter.ts` に、`RATE_LIMITS` はその隣の `rate-limit.constants.ts` に置くようになりました。[セキュリティモデル](/docs/architecture/security-model)を参照してください。

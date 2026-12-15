@@ -59,6 +59,7 @@ metaDescription: "Усі модулі в src/modules: таблиці бази д
 - `session/session.rewrite.ts`: `markSession`, перезапис документа, який встановлює `data-session` (`SESSION_ATTRIBUTE`) на `<html>` для запиту з cookie сесії, `carriesSessionCookie`, яка шукає cookie, не читаючи бази даних, і назви cookie в тому вигляді, у якому їх задає Better Auth (`SESSION_COOKIE_NAMES`)
 - `audit-log/audit-log.plugin.ts`: `auditLogPlugin`, серверні хуки Better Auth, що виконуються після ендпоінтів і записують блокування, розблокування, зміни ролей, початок і завершення входу від імені та видалення облікових записів
 - `invitation/invitation.plugin.ts`: `invitationPlugin`, серверний ендпоінт Better Auth, який створює запрошений обліковий запис, використовує запрошення й починає сесію
+- `rate-limit/rate-limit.limiter.ts`: обмежувач запитів у D1: `withinRateLimit`, `consumeRateLimit`, `countRequest` і `rateLimitBatch` рахують запити відносно `RATE_LIMITS`, `releaseRateLimit` звільняє ключ, а `withinRecipientRateLimit` і `recipientAllowance` обмежують листи, які одна адреса отримує за годину
 
 ## Звичайні серверні сценарії використання
 

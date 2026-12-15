@@ -12,8 +12,7 @@ import { loadNamespace } from "~/src/integrations/use-intl/i18n.messages"
 import { ACCOUNT_EMAIL_PURPOSE } from "~/src/modules/account/account.constants"
 import { accountEmailLinks } from "~/src/modules/account/account.links"
 import { account } from "~/src/modules/account/account.schema"
-
-import { withinRecipientRateLimit } from "~/src/lib/rate-limit"
+import { withinRecipientRateLimit } from "~/src/modules/rate-limit/rate-limit.limiter"
 
 import type existingAccountMessages from "~/messages/en-US/emails.existing-account-email.json"
 import { APP_NAME } from "~/src/presentation/branding"

@@ -6,7 +6,7 @@ metaDescription: "Far girare un SaaS su Cloudflare Workers con D1, KV e R2: qual
 excerpt: "Workers, D1, KV e R2 possono far girare un vero SaaS, se progetti tenendo conto di come sono fatti: un database SQLite che risponde a una query alla volta, una cache con consistenza eventuale, bucket senza costi per il traffico in uscita e uno script che deve essere caricato prima di ogni richiesta a freddo. Questa guida traduce quei vincoli in regole da applicare, e verifica ciascuna sul codice di produzione di saasyland.com, con i suoi incidenti, le sue misurazioni e i suoi costi ai prezzi di oggi."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-13
+updated: 2026-12-15
 image: /images/blog/saas-on-cloudflare-workers-d1-kv-r2.webp
 imageAlt: "Un quadrato ciano si dirama in tre file di quadrati, ciascuna riempita fino a una lunghezza diversa."
 tags:
@@ -206,7 +206,7 @@ Esegui prima il Worker quando la risposta ha bisogno di qualcosa che solo il cod
 - **Riscritture per singolo visitatore**, come i prezzi regionali o un reindirizzamento in base al locale.
 - **Controllo degli accessi** davanti a file che non sono pubblici.
 
-Lascia rispondere direttamente l’archivio dei file statici quando la risposta è uguale per tutti: script e stili con hash nel nome, font, `robots.txt`. Ricorda una trappola: la documentazione di Cloudflare dice che gli header in un file `_headers` «non vengono applicati alle risposte generate dal codice del tuo Worker». Se imposti gli header di sicurezza in due posti, nelle regole dell’archivio dei file statici e nel tuo Worker, tienili in un’unica costante e verifica con un test che coincidano.
+Lascia rispondere direttamente l’archivio dei file statici quando la risposta è uguale per tutti: script e stili con hash nel nome, font, `robots.txt`. Ricorda una trappola: la documentazione di Cloudflare dice che gli header in un file `_headers` «non vengono applicati alle risposte generate dal codice del tuo Worker». Se imposti gli header di sicurezza in due posti, nelle regole dell’archivio dei file statici e nel tuo Worker, tienili in un’unica costante e scrivi il file `_headers` a partire da essa durante la build, così non c’è nessuna copia da tenere allineata.
 
 ### Esempio concreto: ogni pagina esegue il Worker, di proposito
 
@@ -228,7 +228,7 @@ Con `htmlHandling` impostato su `none`, l’archivio dei file statici serve un f
 6. L’handler dei documenti della funzionalità di autenticazione, `markSession`, imposta `data-session` sulla pagina quando la richiesta porta il cookie di sessione, così l’header mostra il link all’account fin dal primo rendering.
 7. Un ultimo passaggio sul documento conteggia la visualizzazione di pagina in Analytics Engine tramite `waitUntil`, così la risposta non deve aspettarlo.
 
-Il motivo sono i passaggi da 4 a 7: una pagina statica non può portare un nonce nuovo, né conoscere i prezzi di oggi o il paese del visitatore, né sapere se ha effettuato l’accesso, né contare una visita senza uno script nel browser. [Content Security Policy con nonce su Cloudflare Workers](/blog/content-security-policy-nonces-cloudflare-workers) spiega in dettaglio la parte dei nonce. I file che saltano il Worker ricevono gli stessi header di sicurezza da `public/_headers`, e `src/__test__/server.test.ts` fallisce quando quel file e le costanti nel codice non coincidono. Il prezzo è una richiesta fatturata per ogni visualizzazione di pagina e per ogni file che il Worker serve da sé, come un video, un download o la copertina di un corso, e la sezione sui costi lo traduce in numeri.
+Il motivo sono i passaggi da 4 a 7: una pagina statica non può portare un nonce nuovo, né conoscere i prezzi di oggi o il paese del visitatore, né sapere se ha effettuato l’accesso, né contare una visita senza uno script nel browser. [Content Security Policy con nonce su Cloudflare Workers](/blog/content-security-policy-nonces-cloudflare-workers) spiega in dettaglio la parte dei nonce. I file che saltano il Worker ricevono gli stessi header di sicurezza da `_headers`, che `scripts/generate-seo-files.ts` scrive durante la build a partire dalle costanti che legge il Worker. Il prezzo è una richiesta fatturata per ogni visualizzazione di pagina e per ogni file che il Worker serve da sé, come un video, un download o la copertina di un corso, e la sezione sui costi lo traduce in numeri.
 
 ## Mantieni breve il percorso a freddo
 
@@ -709,7 +709,7 @@ Quindi il conto di quel mese è di $5, più lo storage R2 oltre i 10 GB gratuiti
 **Il percorso della richiesta**
 
 - Gli asset con hash nel nome, i font e gli altri file uguali per tutti saltano il Worker.
-- Gli header impostati dal Worker e da `_headers` provengono da un’unica fonte e un test verifica che coincidano.
+- Gli header impostati dal Worker e da `_headers` provengono da un’unica costante, e la build scrive `_headers` a partire da essa.
 - L’HTML che porta dati specifici di ogni risposta è `private` e non viene mai salvato in una cache condivisa.
 
 **Avvii a freddo**

@@ -6,7 +6,7 @@ metaDescription: "Como rodar um SaaS no Cloudflare Workers com D1, KV e R2: que 
 excerpt: "O Workers, o D1, o KV e o R2 conseguem rodar um SaaS de verdade, se você construir respeitando o formato deles: um banco de dados SQLite que responde a uma consulta por vez, um cache com consistência eventual, buckets sem taxas de saída de dados e um script que precisa ser carregado antes de cada requisição em cold start. Este guia transforma esse formato em regras que você pode aplicar e confere cada uma delas no código de produção do saasyland.com, com os incidentes, as medições e os custos dele aos preços de hoje."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-13
+updated: 2026-12-15
 image: /images/blog/saas-on-cloudflare-workers-d1-kv-r2.webp
 imageAlt: "Um quadrado ciano se ramifica em três fileiras de quadrados, cada uma preenchida até um comprimento diferente."
 tags:
@@ -207,7 +207,7 @@ Execute o Worker primeiro quando a resposta precisar de algo que só o código p
 - **Reescritas por visitante**, como preços regionais ou um redirecionamento de locale.
 - **Controle de acesso** na frente de arquivos que não são públicos.
 
-Deixe o armazenamento de arquivos estáticos responder diretamente quando a resposta for a mesma para todos: scripts e estilos com hash, fontes, `robots.txt`. Lembre-se de uma armadilha: a documentação da Cloudflare diz que os cabeçalhos de um arquivo `_headers` “não são aplicados às respostas geradas pelo código do seu Worker”. Se você define cabeçalhos de segurança em dois lugares, nas regras do armazenamento de arquivos estáticos e no seu Worker, mantenha-os em uma única constante e teste se eles coincidem.
+Deixe o armazenamento de arquivos estáticos responder diretamente quando a resposta for a mesma para todos: scripts e estilos com hash, fontes, `robots.txt`. Lembre-se de uma armadilha: a documentação da Cloudflare diz que os cabeçalhos de um arquivo `_headers` “não são aplicados às respostas geradas pelo código do seu Worker”. Se você define cabeçalhos de segurança em dois lugares, nas regras do armazenamento de arquivos estáticos e no seu Worker, mantenha-os em uma única constante e grave o arquivo `_headers` a partir dela durante o build, assim não há nenhuma cópia para manter em dia.
 
 ### Exemplo prático: toda página executa o Worker, de propósito
 
@@ -229,7 +229,7 @@ Com `htmlHandling` definido como `none`, o armazenamento de arquivos estáticos 
 6. O handler de documentos da funcionalidade de autenticação, `markSession`, marca a página com `data-session` quando a requisição traz o cookie de sessão, para que o cabeçalho mostre o link da conta desde a primeira renderização.
 7. Uma última etapa de documento conta a visualização de página no Analytics Engine por meio de `waitUntil`, para que a resposta não precise esperar por ela.
 
-As etapas 4 a 7 são o motivo: uma página estática não consegue levar um nonce novo, nem saber os preços de hoje ou o país do visitante, nem se ele fez login, nem contar uma visita sem um script no navegador. [Content Security Policy com nonces no Cloudflare Workers](/blog/content-security-policy-nonces-cloudflare-workers) explica em detalhe a parte do nonce. Os arquivos que não passam pelo Worker recebem os mesmos cabeçalhos de segurança de `public/_headers`, e `src/__test__/server.test.ts` falha quando esse arquivo e as constantes do código divergem. O preço é uma requisição cobrada a cada visualização de página e a cada arquivo que o próprio Worker serve, como um vídeo, um download ou a capa de um curso, o que a seção de custos traduz em números.
+As etapas 4 a 7 são o motivo: uma página estática não consegue levar um nonce novo, nem saber os preços de hoje ou o país do visitante, nem se ele fez login, nem contar uma visita sem um script no navegador. [Content Security Policy com nonces no Cloudflare Workers](/blog/content-security-policy-nonces-cloudflare-workers) explica em detalhe a parte do nonce. Os arquivos que não passam pelo Worker recebem os mesmos cabeçalhos de segurança de `_headers`, que `scripts/generate-seo-files.ts` grava durante o build a partir das constantes que o Worker lê. O preço é uma requisição cobrada a cada visualização de página e a cada arquivo que o próprio Worker serve, como um vídeo, um download ou a capa de um curso, o que a seção de custos traduz em números.
 
 ## Mantenha curto o caminho do cold start
 
@@ -710,7 +710,7 @@ Então a conta desse mês é de US$ 5, mais o armazenamento do R2 além dos 10 G
 **O caminho da requisição**
 
 - Os arquivos com hash, as fontes e os outros arquivos que são iguais para todos não passam pelo Worker.
-- Os cabeçalhos definidos pelo Worker e por `_headers` vêm de uma única fonte, e um teste garante que coincidam.
+- Os cabeçalhos definidos pelo Worker e por `_headers` vêm de uma única constante, e o build grava `_headers` a partir dela.
 - O HTML que leva dados específicos de cada resposta é `private` e nunca é guardado em um cache compartilhado.
 
 **Cold starts**

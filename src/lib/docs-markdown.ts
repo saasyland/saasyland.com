@@ -338,8 +338,6 @@ export const llmsText = ({ curated, pages }: { readonly curated: string; readonl
     pages.map(({ description, title, url }) => `- [${title}](${url}${DOCS_MARKDOWN_EXTENSION}): ${description}`).join(LINE_SEPARATOR),
   ].join(BLOCK_SEPARATOR)}${LINE_SEPARATOR}`
 
-const LLMS_TXT = "llms.txt"
-const LLMS_FULL_TXT = "llms-full.txt"
 const INDEX_HTML = "index.html"
 const DOCS_SECTION = new RegExp(`^${ROUTES.DOCS.INDEX}/(?<section>[^/]+)`, "u")
 
@@ -382,14 +380,14 @@ export const writeDocsMarkdown = async ({
     }),
     ({ section }) => section,
   )
-  const curated = await readFile(join(directory, LLMS_TXT), "utf8")
+  const curated = await readFile(join(directory, ROUTES.LLMS_TXT), "utf8")
   const englishPages = english.map(({ page }) => page)
 
   await Promise.all([
-    writeFile(join(directory, LLMS_TXT), llmsText({ curated, pages: englishPages })),
-    writeFile(join(directory, LLMS_FULL_TXT), llmsFullText(englishPages)),
+    writeFile(join(directory, ROUTES.LLMS_TXT), llmsText({ curated, pages: englishPages })),
+    writeFile(join(directory, ROUTES.LLMS_FULL_TXT), llmsFullText(englishPages)),
     ...Array.from(sections, ([section, entries]) =>
-      writeFile(join(directory, ROUTES.DOCS.INDEX, section, LLMS_FULL_TXT), llmsFullText(entries.map(({ page }) => page))),
+      writeFile(join(directory, ROUTES.DOCS.INDEX, section, ROUTES.LLMS_FULL_TXT), llmsFullText(entries.map(({ page }) => page))),
     ),
   ])
 }

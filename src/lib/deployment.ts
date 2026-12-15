@@ -38,8 +38,6 @@ export interface LiveSiteCheck {
   readonly status?: number
 }
 
-const ROBOTS_TXT = "/robots.txt"
-
 const CACHE_CONTROL = "cache-control"
 
 export const ENTRY_SCRIPT: LiveSiteFile = {
@@ -58,7 +56,7 @@ export const LIVE_SITE_CHECK_TIMEOUT_MS = 15_000
 
 export const LIVE_SITE_CHECKS: readonly LiveSiteCheck[] = [
   { contentType: CONTENT_TYPE.HTML, file: ENTRY_SCRIPT, path: ROUTES.HOME },
-  { contentType: CONTENT_TYPE.PLAIN_TEXT, path: ROBOTS_TXT },
+  { contentType: CONTENT_TYPE.PLAIN_TEXT, path: ROUTES.ROBOTS_TXT },
   { contentType: CONTENT_TYPE.PLAIN_TEXT, path: ROUTES.WELL_KNOWN.SECURITY_TXT },
   { contentType: CONTENT_TYPE.XML, path: ROUTES.SITEMAPS.INDEX },
   { contentType: CONTENT_TYPE.XML, path: ROUTES.SITEMAPS.PAGES },

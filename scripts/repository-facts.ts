@@ -14,7 +14,7 @@ import playwrightConfig, { CI_RETRIES, CI_WORKERS, DEV_RETRIES, LOCAL_WORKERS } 
 import { GERMAN_NAMES, GERMAN_PHRASES, GERMAN_TERMS } from "../src/data/german-glossary.ts"
 import { POLISH_NAMES, POLISH_PHRASES, POLISH_TERMS } from "../src/data/polish-glossary.ts"
 import { SONAR_COVERAGE, SONAR_LINTED_RULES, SONAR_PLUGIN, SONAR_TYPE_AWARE_RULES, type SonarCoverage } from "../src/data/sonar.ts"
-import { BUILD_FILES_PATH_PREFIX } from "../src/data/static-files.ts"
+import { IMMUTABLE_CACHE_SECONDS } from "../src/data/static-files.ts"
 import { MILLISECONDS_PER_SECOND, SECONDS_PER_DAY } from "../src/lib/duration.ts"
 import { toScriptJson } from "../src/lib/script-json.ts"
 import { ENVIRONMENT } from "../src/modules/_core/constants/api.ts"
@@ -56,7 +56,6 @@ const COVERAGE_SUMMARY_FILE = "coverage-summary.json"
 const CLI_CONTRACT_PACKAGE = "@saasyland/stack"
 const JOURNEY_SPEC = "journey.spec.ts"
 const GLOBAL_STYLESHEET = "src/presentation/styles/globals.css"
-const STATIC_HEADERS = "public/_headers"
 const AGENTS_FILE = "AGENTS.md"
 const PIXELS_PER_REM = 16
 const PERCENT = 100
@@ -67,7 +66,6 @@ const SERVER_FUNCTION = "createServerFn"
 const BUN_PACKAGE_MANAGER = /^bun@(?<version>\S+)$/u
 const WHITESPACE = /\s+/u
 const WORKFLOW_CRON = /cron:\s*"(?<schedule>[^"]+)"/u
-const ASSET_MAX_AGE = new RegExp(`^${BUILD_FILES_PATH_PREFIX}\\*\\n\\s+Cache-Control:[^\\n]*\\bmax-age=(?<seconds>\\d+)`, "mu")
 const SHARD_MATRIX = /^ +shard: \[(?<shards>[\d, ]+)\]$/mu
 const BASE_RADIUS = /--radius:\s*(?<rem>[\d.]+)rem;/u
 const RADIUS_STEP = /--radius-(?<step>sm|md|lg):\s*(?:calc\(var\(--radius\) \* (?<factor>[\d.]+)\)|var\(--radius\));/gu
@@ -83,7 +81,6 @@ const rootPackageSchema = zod.object({ packageManager: zod.string() })
 const versionMatchSchema = zod.object({ version: zod.string() })
 const scheduleMatchSchema = zod.object({ schedule: zod.string() })
 const shardsMatchSchema = zod.object({ shards: zod.string() })
-const maxAgeMatchSchema = zod.object({ seconds: zod.coerce.number() })
 const baseRadiusSchema = zod.object({ rem: zod.coerce.number() })
 const radiusStepSchema = zod.object({ factor: zod.coerce.number().default(1), step: zod.enum(["sm", "md", "lg"]) })
 const radiusScaleSchema = zod.object({ lg: zod.number(), md: zod.number(), sm: zod.number() })
@@ -167,9 +164,6 @@ const readAgentsFile = () => {
     agentsFileWords: source.trim().split(WHITESPACE).length,
   }
 }
-
-const readAssetCacheDays = (): number =>
-  maxAgeMatchSchema.parse(ASSET_MAX_AGE.exec(readFileSync(STATIC_HEADERS, "utf8"))?.groups).seconds / SECONDS_PER_DAY
 
 const readRadiusScale = () => {
   const stylesheet = readFileSync(GLOBAL_STYLESHEET, "utf8")
@@ -387,7 +381,7 @@ export const collectRepositoryFacts = (config: unknown) => {
 
   return (browserTests: readonly BrowserTest[]) => ({
     ...readAgentsFile(),
-    assetCacheDays: readAssetCacheDays(),
+    assetCacheDays: IMMUTABLE_CACHE_SECONDS / SECONDS_PER_DAY,
     authIntegrationPath: AUTH_INTEGRATION_PATH,
     buildYear: new Date().getUTCFullYear(),
     bunVersion: readBunVersion(),

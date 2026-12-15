@@ -3,6 +3,7 @@ import { deLocalizePathname, localeLinks, localizePathname } from "~/src/integra
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
+import { IMAGES_PATH_PREFIX } from "~/src/data/static-files"
 import { THEME } from "~/src/presentation/theme"
 
 import { toScriptJson } from "~/src/lib/script-json"
@@ -18,7 +19,7 @@ export const ROBOTS = {
   NOINDEX_NOFOLLOW: "noindex, nofollow",
 } as const
 
-const SOCIAL_IMAGE_DIRECTORY = "/images/og"
+const SOCIAL_IMAGE_DIRECTORY = `${IMAGES_PATH_PREFIX}og`
 const SOCIAL_IMAGE_FORMAT = "png"
 const HOME_IMAGE_NAME = "/index"
 
@@ -32,7 +33,7 @@ export const SOCIAL_IMAGE = {
 } as const
 
 export const ORGANIZATION_LOGO = {
-  PATH: `/images/logo.${SOCIAL_IMAGE_FORMAT}`,
+  PATH: `${IMAGES_PATH_PREFIX}logo.${SOCIAL_IMAGE_FORMAT}`,
   SIZE: 512,
 } as const
 
@@ -45,7 +46,7 @@ export const SITE_ICONS = {
     SIZES: [FAVICON_SIZE.TAB, FAVICON_SIZE.DESKTOP, FAVICON_SIZE.SEARCH_RESULT],
     TYPE: "image/vnd.microsoft.icon",
   },
-  MANIFEST: [{ PATH: `/images/icon-192.${SOCIAL_IMAGE_FORMAT}`, SIZE: 192 }, ORGANIZATION_LOGO],
+  MANIFEST: [{ PATH: `${IMAGES_PATH_PREFIX}icon-192.${SOCIAL_IMAGE_FORMAT}`, SIZE: 192 }, ORGANIZATION_LOGO],
   SVG: { PATH: "/icon.svg", TYPE: "image/svg+xml" },
 } as const
 

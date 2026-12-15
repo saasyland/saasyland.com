@@ -197,7 +197,7 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
       "messages/*/{fumadocs,pages.blog,pages.changelog}.json",
       "messages/*/components.custom.changelog-{links,page,pager}.json",
     ],
-    names: { [ROUTES_FILE]: ["ROUTES.AUTHORS", "ROUTES.BLOG", "ROUTES.DOCS"] },
+    names: { [ROUTES_FILE]: ["ROUTES.AUTHORS", "ROUTES.BLOG", "ROUTES.DOCS", "ROUTES.LLMS_FULL_TXT"] },
     requires: [],
   },
   [FEATURE.COURSES]: {

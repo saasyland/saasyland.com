@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 
-import { NON_PRODUCTION_ROBOTS_TXT, isAllowedByRobots, parseRobotsRules } from "~/src/lib/robots"
+import { NON_PRODUCTION_ROBOTS_TXT, PRODUCTION_ROBOTS_TXT, isAllowedByRobots, parseRobotsRules } from "~/src/lib/robots"
 
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
@@ -75,9 +75,8 @@ describe("isAllowedByRobots", () => {
   })
 })
 
-describe("public/robots.txt", () => {
-  const robotsTxt = readFileSync("public/robots.txt", "utf8")
-  const rules = parseRobotsRules(robotsTxt)
+describe("PRODUCTION_ROBOTS_TXT", () => {
+  const rules = parseRobotsRules(PRODUCTION_ROBOTS_TXT)
   const pathlessPrefixes = [
     ...new Set(
       [...readFileSync("src/routeTree.gen.ts", "utf8").matchAll(ROUTE_ID)].flatMap(
@@ -87,7 +86,7 @@ describe("public/robots.txt", () => {
   ]
 
   it("points crawlers to the sitemap", () => {
-    expect(robotsTxt).toContain(`Sitemap: ${APP_URL}${ROUTES.SITEMAPS.INDEX}\n`)
+    expect(PRODUCTION_ROBOTS_TXT).toContain(`Sitemap: ${APP_URL}${ROUTES.SITEMAPS.INDEX}\n`)
   })
 
   it("keeps crawlers off every route ID of a pathless layout, which TanStack Start writes into each page's route manifest", () => {

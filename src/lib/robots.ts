@@ -2,6 +2,9 @@ import * as zod from "zod"
 
 import { firstDifference } from "~/src/lib/sort-order"
 
+import { APP_URL } from "~/src/presentation/branding"
+import { ROUTES } from "~/src/routes"
+
 const ANY_AGENT = "*"
 const END_ANCHOR = "$"
 const WILDCARD = "*"
@@ -11,6 +14,17 @@ const LINE_BREAK = /\r?\n/u
 const COMMENT = /#.*/u
 const DIRECTIVE = /^\s*(?<field>allow|disallow|user-agent)\s*:\s*(?<value>\S*)/iu
 const REGEXP_SYNTAX = /[$()*+.?[\\\]^{|}]/gu
+
+const LAYOUT_ROUTE_IDS = ["/_landing", "/_site"] as const
+
+export const PRODUCTION_ROBOTS_TXT = [
+  `User-agent: ${ANY_AGENT}`,
+  "Allow: /",
+  ...LAYOUT_ROUTE_IDS.map((routeId) => `Disallow: ${routeId}`),
+  "",
+  `Sitemap: ${APP_URL}${ROUTES.SITEMAPS.INDEX}`,
+  "",
+].join("\n")
 
 export const NON_PRODUCTION_ROBOTS_TXT = "User-agent: *\nDisallow: /*\n"
 

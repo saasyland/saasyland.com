@@ -4,15 +4,15 @@ import { expect, test } from "~/e2e/fixtures/auth"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
-import { CONTENT_SECURITY_POLICY, SECURITY_HEADERS, SELF_FRAMING } from "~/src/modules/_core/constants/api"
+import { CONTENT_SECURITY_POLICY, SECURITY_HEADER, SECURITY_HEADERS, SELF_FRAMING } from "~/src/modules/_core/constants/api"
 import { LANDING_PREVIEW_MESSAGE } from "~/src/data/page-builder"
 import { ROUTES } from "~/src/routes"
 
-const POLICY_HEADER = "content-security-policy"
-const FRAME_OPTIONS_HEADER = "x-frame-options"
+const POLICY_HEADER = SECURITY_HEADER.CONTENT_SECURITY_POLICY.toLowerCase()
+const FRAME_OPTIONS_HEADER = SECURITY_HEADER.FRAME_OPTIONS.toLowerCase()
 const PREVIEW_LOCALE = "pl-PL"
 const DRAFT_TITLE = "Szkic nagłówka"
-const UNFRAMED_DOCUMENT = "/robots.txt"
+const UNFRAMED_DOCUMENT = ROUTES.ROBOTS_TXT
 
 const [admin, customer] = TEST_ACCOUNTS
 
@@ -24,7 +24,7 @@ test("only the site itself can frame the landing preview, which no sitemap lists
   expect(preview.headers()[POLICY_HEADER]).toContain(SELF_FRAMING.FRAME_ANCESTORS)
   expect(preview.headers()[FRAME_OPTIONS_HEADER]).toBe(SELF_FRAMING.FRAME_OPTIONS)
   expect(home.headers()[POLICY_HEADER]).toContain(CONTENT_SECURITY_POLICY.FRAME_ANCESTORS)
-  expect(home.headers()[FRAME_OPTIONS_HEADER]).toBe(SECURITY_HEADERS["X-Frame-Options"])
+  expect(home.headers()[FRAME_OPTIONS_HEADER]).toBe(SECURITY_HEADERS[SECURITY_HEADER.FRAME_OPTIONS])
   expect(await sitemap.text()).not.toContain(ROUTES.PREVIEW.BASE)
 })
 

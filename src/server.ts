@@ -9,6 +9,7 @@ import {
   CONTENT_SECURITY_POLICY,
   HTTPS_SECURITY_HEADERS,
   HTTP_STATUS,
+  SECURITY_HEADER,
   SECURITY_HEADERS,
   SELF_FRAMING,
 } from "~/src/modules/_core/constants/api"
@@ -30,9 +31,7 @@ import { ROUTES } from "~/src/routes"
 
 const HTML = /^text\/html(?:\s*;|$)/iu
 
-const CONTENT_SECURITY_POLICY_HEADER = "Content-Security-Policy"
-
-const BASE_POLICY = SECURITY_HEADERS[CONTENT_SECURITY_POLICY_HEADER]
+const BASE_POLICY = SECURITY_HEADERS[SECURITY_HEADER.CONTENT_SECURITY_POLICY]
 
 interface Rendered {
   readonly policy: string
@@ -176,7 +175,7 @@ const withSecurityHeaders = (response: Response, { policy, protocol }: { policy:
   const secured = new Response(response.body, response)
   const headers = protocol === "https:" ? { ...SECURITY_HEADERS, ...HTTPS_SECURITY_HEADERS } : SECURITY_HEADERS
 
-  for (const [name, value] of Object.entries({ ...headers, [CONTENT_SECURITY_POLICY_HEADER]: policy })) {
+  for (const [name, value] of Object.entries({ ...headers, [SECURITY_HEADER.CONTENT_SECURITY_POLICY]: policy })) {
     secured.headers.set(name, value)
   }
 
@@ -234,8 +233,6 @@ const respond = async (request: Request, env: Cloudflare.Env): Promise<Rendered>
 
 const SELF_FRAMED_ROUTES: readonly string[] = [ROUTES.PREVIEW.BASE]
 
-const FRAME_OPTIONS_HEADER = "X-Frame-Options"
-
 const isSelfFramed = (pathname: string): boolean => {
   const route = deLocalizePathname(pathname)
 
@@ -247,7 +244,7 @@ const withSelfFraming = (response: Response, { policy, protocol }: { policy: str
     policy: policy.replace(CONTENT_SECURITY_POLICY.FRAME_ANCESTORS, SELF_FRAMING.FRAME_ANCESTORS),
     protocol,
   })
-  framed.headers.set(FRAME_OPTIONS_HEADER, SELF_FRAMING.FRAME_OPTIONS)
+  framed.headers.set(SECURITY_HEADER.FRAME_OPTIONS, SELF_FRAMING.FRAME_OPTIONS)
 
   return framed
 }

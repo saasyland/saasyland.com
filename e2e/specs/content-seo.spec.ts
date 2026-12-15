@@ -311,7 +311,7 @@ test("writes every docs page of every locale as Markdown, and lists the English 
       .map((pathname) => docsMarkdownPath({ locale, pathname }))
       .filter((path) => !existsSync(join(CLIENT_DIR, path))),
   )
-  const [llms, full] = await Promise.all([request.get("/llms.txt"), request.get("/llms-full.txt")])
+  const [llms, full] = await Promise.all([request.get(ROUTES.LLMS_TXT), request.get(ROUTES.LLMS_FULL_TXT)])
   const fullText = await full.text()
 
   expect(missing).toStrictEqual([])

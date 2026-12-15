@@ -1,0 +1,1 @@
+- Geändert: Ein Kaltstart des Workers wertet nicht mehr jeden Wert von Polar aus: Der Ursprung des Checkouts und die Namen der Webhook-Ereignisse, die er braucht, liegen in `polar.hosts.ts` und `polar.events.ts`, und der Code, den er beim Start lädt, sank im Test-Build von 51.170 auf 46.152 Bytes. Siehe [Performance](/docs/conventions/performance).

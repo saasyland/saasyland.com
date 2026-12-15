@@ -1,0 +1,1 @@
+- 変更: Worker のコールドスタートで Polar のすべての値を評価しなくなりました。必要な決済画面のオリジンと Webhook イベント名は `polar.hosts.ts` と `polar.events.ts` にあり、起動時に読み込むコードはテストビルドで 51,170 バイトから 46,152 バイトに減りました。[パフォーマンス](/docs/conventions/performance)を参照してください。

@@ -25,7 +25,7 @@ Cloudflare D1（SQLite）はアプリケーションのデータベースで、`
 
 スキーマは共通の規約に従います。
 
-- 生成する ID は UUID v7 の文字列です。`order` と `subscription` は Polar のレコードを Polar の ID のままコピーします（[モジュール](/docs/conventions/modules#tables-that-mirror-a-provider)を参照）。`revoked_license_order` のキーは Polar の注文 ID、`business_profile` は唯一の行を `BUSINESS_PROFILE_ID` で保持し、`rate_limit` のキーはカウンターの `key`、`lesson_progress` のキーはユーザーとレッスンの組み合わせです。
+- 生成する ID は UUID v7 の文字列です。`order` と `subscription` は Polar のレコードを Polar の ID のままコピーします（[モジュール](/docs/conventions/modules#tables-that-mirror-a-provider)を参照）。`revoked_license_order` のキーは Polar の注文 ID、`license_order_email` のキーは Polar の注文 ID とメールの目的の組み合わせ、`business_profile` は唯一の行を `BUSINESS_PROFILE_ID` で保持し、`rate_limit` のキーはカウンターの `key`、`lesson_progress` のキーはユーザーとレッスンの組み合わせです。
 - 日付は `timestamp_ms` モードの `integer` カラムで、デフォルト値は `unixepoch() * 1000` です。`...timestamps()` はこの形で `createdAt` と `updatedAt` を追加し、`updatedAt` は更新のたびに現在時刻で書き換えられます。
 - 真偽値は `boolean` モードの `integer` カラムです。
 - リレーション、インデックス、一意制約、外部キーはスキーマ内で宣言します。

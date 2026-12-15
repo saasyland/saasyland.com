@@ -25,7 +25,7 @@ Każda tabela należy do modułu w `src/modules/<table>/` z plikiem `<table>.sch
 
 Schematy trzymają się tych samych konwencji:
 
-- Generowane identyfikatory to ciągi UUID v7. `order` i `subscription` kopiują rekordy Polara pod jego identyfikatorami (zobacz [Moduły](/docs/conventions/modules#tables-that-mirror-a-provider)), kluczem `revoked_license_order` jest identyfikator zamówienia w Polarze, `business_profile` trzyma swój jedyny wiersz pod `BUSINESS_PROFILE_ID`, kluczem `rate_limit` jest `key` jego licznika, a kluczem `lesson_progress` użytkownik i lekcja razem.
+- Generowane identyfikatory to ciągi UUID v7. `order` i `subscription` kopiują rekordy Polara pod jego identyfikatorami (zobacz [Moduły](/docs/conventions/modules#tables-that-mirror-a-provider)), kluczem `revoked_license_order` jest identyfikator zamówienia w Polarze, kluczem `license_order_email` identyfikator zamówienia w Polarze razem z celem e-maila, `business_profile` trzyma swój jedyny wiersz pod `BUSINESS_PROFILE_ID`, kluczem `rate_limit` jest `key` jego licznika, a kluczem `lesson_progress` użytkownik i lekcja razem.
 - Daty to kolumny `integer` w trybie `timestamp_ms` z wartością domyślną `unixepoch() * 1000`. `...timestamps()` dodaje w tej postaci `createdAt` i `updatedAt`, a `updatedAt` jest odświeżany przy każdej aktualizacji.
 - Wartości logiczne to kolumny `integer` w trybie `boolean`.
 - Relacje, indeksy, ograniczenia unikalności i klucze obce są deklarowane w schemacie.

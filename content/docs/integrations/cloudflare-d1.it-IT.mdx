@@ -25,7 +25,7 @@ Ogni tabella appartiene a un modulo in `src/modules/<table>/` con `<table>.schem
 
 Gli schemi seguono le stesse convenzioni:
 
-- Gli ID generati sono stringhe UUID v7. `order` e `subscription` copiano i record di Polar con gli ID di Polar (vedi [Moduli](/docs/conventions/modules#tables-that-mirror-a-provider)), la chiave di `revoked_license_order` è l’ID dell’ordine Polar, `business_profile` tiene la sua unica riga sotto `BUSINESS_PROFILE_ID`, la chiave di `rate_limit` è la `key` del suo contatore e quella di `lesson_progress` sono l’utente e la lezione insieme.
+- Gli ID generati sono stringhe UUID v7. `order` e `subscription` copiano i record di Polar con gli ID di Polar (vedi [Moduli](/docs/conventions/modules#tables-that-mirror-a-provider)), la chiave di `revoked_license_order` è l’ID dell’ordine Polar, quella di `license_order_email` sono l’ID dell’ordine Polar e lo scopo dell’email insieme, `business_profile` tiene la sua unica riga sotto `BUSINESS_PROFILE_ID`, la chiave di `rate_limit` è la `key` del suo contatore e quella di `lesson_progress` sono l’utente e la lezione insieme.
 - Le date sono colonne `integer` in modalità `timestamp_ms`, con valore predefinito `unixepoch() * 1000`. `...timestamps()` aggiunge così `createdAt` e `updatedAt`, e `updatedAt` viene aggiornato a ogni update.
 - I booleani sono colonne `integer` in modalità `boolean`.
 - Relazioni, indici, vincoli di unicità e chiavi esterne vengono dichiarati nello schema.

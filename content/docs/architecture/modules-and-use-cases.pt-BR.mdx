@@ -14,7 +14,7 @@ Um módulo em `src/modules/<table>` existe apenas para uma tabela real do banco 
 - `<table>.utils.ts`: quando a tabela precisa deles
 - `use-cases/<operation>.ts`: uma operação por arquivo
 
-Os módulos são <RepositoryFact name="modules" />. `license` é dono de duas tabelas, `license` e `revoked_license_order`. Constantes e helpers compartilhados ficam em [`_core`](/docs/architecture/core). Uma função de servidor que não trabalha com uma tabela pertence a `src/lib` ou à única rota que a usa.
+Os módulos são <RepositoryFact name="modules" />. `license` é dono de três tabelas, `license`, `revoked_license_order` e `license_order_email`. Constantes e helpers compartilhados ficam em [`_core`](/docs/architecture/core). Uma função de servidor que não trabalha com uma tabela pertence a `src/lib` ou à única rota que a usa.
 
 ## Casos de uso
 

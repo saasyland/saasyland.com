@@ -1,11 +1,12 @@
 import { API_LIMIT } from "@saasyland/stack/api"
 import { relations, sql } from "drizzle-orm"
-import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core"
+import { index, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core"
 
 import { timestamps } from "~/src/integrations/drizzle-orm/drizzle.columns"
 import { POLAR_ID_MAX_LENGTH } from "~/src/integrations/polar/polar.constants"
+import type { RenderedEmail } from "~/src/integrations/resend/resend.utils"
 
-import { LICENSE_STATUS, LICENSE_STATUSES, LICENSE_TIERS } from "~/src/modules/license/license.constants"
+import { LICENSE_ORDER_EMAIL_PURPOSES, LICENSE_STATUS, LICENSE_STATUSES, LICENSE_TIERS } from "~/src/modules/license/license.constants"
 import { user } from "~/src/modules/user/user.schema"
 
 export const license = sqliteTable(
@@ -40,6 +41,19 @@ export const revokedLicenseOrder = sqliteTable("revoked_license_order", {
     .notNull()
     .references(() => user.id, { onDelete: "cascade" }),
 })
+
+export const licenseOrderEmail = sqliteTable(
+  "license_order_email",
+  {
+    leaseExpiresAt: integer("lease_expires_at", { mode: "timestamp_ms" }),
+    message: text("message", { mode: "json" }).$type<RenderedEmail>(),
+    polarOrderId: text("polar_order_id", { length: POLAR_ID_MAX_LENGTH }).notNull(),
+    purpose: text("purpose", { enum: LICENSE_ORDER_EMAIL_PURPOSES }).notNull(),
+    sentAt: integer("sent_at", { mode: "timestamp_ms" }),
+    ...timestamps(),
+  },
+  (table) => [primaryKey({ columns: [table.polarOrderId, table.purpose] })],
+)
 
 export const licenseRelations = relations(license, ({ one }) => ({
   user: one(user, { fields: [license.userId], references: [user.id] }),

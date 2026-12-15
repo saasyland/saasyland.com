@@ -25,7 +25,7 @@ Cloudflare D1 (SQLite) — це база даних застосунку, пр�
 
 Схеми дотримуються однакових конвенцій:
 
-- Згенеровані ідентифікатори — це рядки UUID v7. `order` і `subscription` копіюють записи Polar під ідентифікаторами Polar (див. [Модулі](/docs/conventions/modules#tables-that-mirror-a-provider)), ключ `revoked_license_order` — ідентифікатор замовлення в Polar, `business_profile` зберігає свій єдиний рядок під `BUSINESS_PROFILE_ID`, ключ `rate_limit` — `key` його лічильника, а ключ `lesson_progress` — користувач і урок разом.
+- Згенеровані ідентифікатори — це рядки UUID v7. `order` і `subscription` копіюють записи Polar під ідентифікаторами Polar (див. [Модулі](/docs/conventions/modules#tables-that-mirror-a-provider)), ключ `revoked_license_order` — ідентифікатор замовлення в Polar, ключ `license_order_email` — ідентифікатор замовлення в Polar разом із призначенням листа, `business_profile` зберігає свій єдиний рядок під `BUSINESS_PROFILE_ID`, ключ `rate_limit` — `key` його лічильника, а ключ `lesson_progress` — користувач і урок разом.
 - Дати — це стовпці `integer` у режимі `timestamp_ms` з типовим значенням `unixepoch() * 1000`. `...timestamps()` додає так `createdAt` і `updatedAt`, а `updatedAt` оновлюється під час кожного оновлення.
 - Булеві значення — це стовпці `integer` у режимі `boolean`.
 - Зв'язки, індекси, обмеження унікальності та зовнішні ключі оголошуються в схемі.

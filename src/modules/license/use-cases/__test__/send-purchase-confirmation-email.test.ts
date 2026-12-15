@@ -1,15 +1,17 @@
 import type { models } from "@polar-sh/sdk/2026-10"
 import { createHash } from "node:crypto"
 import { createFormatter, createTranslator } from "use-intl"
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 import { getSentEmails } from "~/src/platform/testing/mocks/resend"
 
+import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { LICENSE_EMAIL_PURPOSE, LICENSE_TIER, type LicenseTier } from "~/src/modules/license/license.constants"
+import { licenseOrderEmail } from "~/src/modules/license/license.schema"
 import { sendPurchaseConfirmationEmail } from "~/src/modules/license/use-cases/send-purchase-confirmation-email"
 import { ORDER_CHECKOUT_METADATA } from "~/src/modules/order/order.constants"
 
@@ -55,6 +57,10 @@ const onlyEmail = () => {
   }
   return { ...email, subject: spaced(email.subject), text: spaced(email.html) }
 }
+
+beforeEach(async () => {
+  await db.delete(licenseOrderEmail)
+})
 
 afterEach(() => {
   vi.unstubAllGlobals()

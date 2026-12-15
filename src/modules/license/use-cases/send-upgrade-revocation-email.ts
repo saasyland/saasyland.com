@@ -6,7 +6,7 @@ import type { models } from "@polar-sh/sdk/2026-10"
 import { createTranslator } from "use-intl"
 
 import { POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
-import { sendEmail } from "~/src/integrations/resend/resend.utils"
+import { type RenderedEmail, renderEmail } from "~/src/integrations/resend/resend.utils"
 import { loadNamespace } from "~/src/integrations/use-intl/i18n.messages"
 
 import { fromMinorUnits } from "~/src/modules/_core/constants/currency"
@@ -20,6 +20,7 @@ import {
 import { type LicenseUpgrade, localizedTierName, orderCurrencySchema } from "~/src/modules/license/license.utils"
 import { getLicense } from "~/src/modules/license/use-cases/get-license"
 import { revocationLinks } from "~/src/modules/license/use-cases/send-license-revocation-email"
+import { sendOrderEmail } from "~/src/modules/license/use-cases/send-order-email"
 import { orderLocale } from "~/src/modules/order/order.utils"
 
 import type licenseRevocationMessages from "~/messages/en-US/emails.license-revocation-email.json"
@@ -42,19 +43,12 @@ interface UpgradeRevocation {
   readonly upgrade: LicenseUpgrade
 }
 
-export const sendUpgradeRevocationEmail = async ({
+const upgradeRevocationEmail = async ({
   order,
   recipient,
   status,
   upgrade: { origin, tier },
-}: UpgradeRevocation): Promise<void> => {
-  const current = await getLicense(recipient.id)
-  const toldByRefund = status === LICENSE_STATUS.REVOKED && order.status === POLAR_ORDER_STATUS.REFUNDED
-
-  if (current?.status !== LICENSE_STATUS.ACTIVE || current.polarOrderId !== origin.order || current.tier !== origin.tier || toldByRefund) {
-    return
-  }
-
+}: UpgradeRevocation): Promise<RenderedEmail> => {
   const notice = LICENSE_UPGRADE_NOTICE[status]
   const locale = orderLocale(order.metadata)
   const currency = orderCurrencySchema.parse(order.currency)
@@ -64,8 +58,7 @@ export const sendUpgradeRevocationEmail = async ({
     localizedTierName(locale, origin.tier),
   ])
 
-  await sendEmail({
-    idempotency: { purpose: UPGRADE_NOTICE_PURPOSES[status], token: order.id },
+  return renderEmail({
     react: createElement(LicenseRevocationEmail, {
       kept: { machines: LICENSE_ACTIVATION_LIMITS[origin.tier], tierName: keptTierName },
       links: revocationLinks(locale),
@@ -80,4 +73,18 @@ export const sendUpgradeRevocationEmail = async ({
     subject: createTranslator({ locale, messages })(`${notice}.subject`, { tier: tierName }),
     to: recipient.email,
   })
+}
+
+export const sendUpgradeRevocationEmail = async (revocation: UpgradeRevocation): Promise<void> => {
+  const { order, recipient, status, upgrade } = revocation
+  const current = await getLicense(recipient.id)
+  const toldByRefund = status === LICENSE_STATUS.REVOKED && order.status === POLAR_ORDER_STATUS.REFUNDED
+  const isBackOnOrigin =
+    current?.status === LICENSE_STATUS.ACTIVE && current.polarOrderId === upgrade.origin.order && current.tier === upgrade.origin.tier
+
+  if (!isBackOnOrigin || toldByRefund) {
+    return
+  }
+
+  await sendOrderEmail({ polarOrderId: order.id, purpose: UPGRADE_NOTICE_PURPOSES[status] }, () => upgradeRevocationEmail(revocation))
 }

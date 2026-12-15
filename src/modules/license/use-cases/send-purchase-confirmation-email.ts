@@ -6,7 +6,7 @@ import type { models } from "@polar-sh/sdk/2026-10"
 import { getRequest } from "@tanstack/react-start/server"
 import { createTranslator } from "use-intl"
 
-import { sendEmail } from "~/src/integrations/resend/resend.utils"
+import { type RenderedEmail, renderEmail } from "~/src/integrations/resend/resend.utils"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { loadNamespace } from "~/src/integrations/use-intl/i18n.messages"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
@@ -16,6 +16,7 @@ import { holdsCourseAccess } from "~/src/modules/lesson/lesson.access"
 import { LICENSE_EMAIL_PURPOSE, type LicenseTier } from "~/src/modules/license/license.constants"
 import { refundDeadline } from "~/src/modules/license/license.refunds"
 import { localizedTierName, orderCurrencySchema } from "~/src/modules/license/license.utils"
+import { sendOrderEmail } from "~/src/modules/license/use-cases/send-order-email"
 import { orderLocale } from "~/src/modules/order/order.utils"
 
 import { TIER_SUPPORT, TIER_SUPPORT_PERKS } from "~/src/data/license"
@@ -40,7 +41,6 @@ const LICENSE_NAMESPACE = "pages.license"
 type PaidOrder = Pick<models.Order, "created_at" | "currency" | "id" | "invoice_number" | "metadata" | "total_amount">
 
 interface PurchaseConfirmation {
-  readonly delivery?: string
   readonly order: PaidOrder
   readonly recipient: Readonly<{ email: string; id: string }>
   readonly tier: LicenseTier
@@ -92,13 +92,12 @@ const supportSteps = async (locale: SupportedLocale, tier: LicenseTier, tierName
   })
 }
 
-export const sendPurchaseConfirmationEmail = async ({
-  delivery,
+export const purchaseConfirmationEmail = async ({
   order,
   recipient,
   tier,
   withdrawalConsent,
-}: Readonly<PurchaseConfirmation>): Promise<void> => {
+}: Readonly<PurchaseConfirmation>): Promise<RenderedEmail> => {
   const locale = orderLocale(order.metadata)
   const currency = orderCurrencySchema.parse(order.currency)
   const orderedAt = new Date(order.created_at)
@@ -109,8 +108,7 @@ export const sendPurchaseConfirmationEmail = async ({
   ])
   const steps = [...courseSteps, ...(await supportSteps(locale, tier, tierName))]
 
-  await sendEmail({
-    idempotency: { purpose: LICENSE_EMAIL_PURPOSE.PURCHASE_CONFIRMATION, token: delivery ?? order.id },
+  return renderEmail({
     react: createElement(PurchaseConfirmationEmail, {
       amount: fromMinorUnits(order.total_amount, currency),
       currency,
@@ -128,3 +126,8 @@ export const sendPurchaseConfirmationEmail = async ({
     to: recipient.email,
   })
 }
+
+export const sendPurchaseConfirmationEmail = (confirmation: Readonly<PurchaseConfirmation>): Promise<void> =>
+  sendOrderEmail({ polarOrderId: confirmation.order.id, purpose: LICENSE_EMAIL_PURPOSE.PURCHASE_CONFIRMATION }, () =>
+    purchaseConfirmationEmail(confirmation),
+  )

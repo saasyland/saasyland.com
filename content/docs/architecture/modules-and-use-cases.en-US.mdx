@@ -14,7 +14,7 @@ A module under `src/modules/<table>` exists only for a real database table. It c
 - `<table>.utils.ts`: when the table needs them
 - `use-cases/<operation>.ts`: one operation per file
 
-The modules are <RepositoryFact name="modules" />. `license` owns two tables, `license` and `revoked_license_order`. Shared constants and helpers live in [`_core`](/docs/architecture/core). A server function that does not work on a table belongs in `src/lib` or in the one route that uses it.
+The modules are <RepositoryFact name="modules" />. `license` owns three tables, `license`, `revoked_license_order` and `license_order_email`. Shared constants and helpers live in [`_core`](/docs/architecture/core). A server function that does not work on a table belongs in `src/lib` or in the one route that uses it.
 
 ## Use cases
 

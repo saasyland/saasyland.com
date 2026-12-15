@@ -25,7 +25,7 @@ Each table belongs to a module in `src/modules/<table>/` with `<table>.schema.ts
 
 Schemas follow the same conventions:
 
-- Generated IDs are UUID v7 strings. `order` and `subscription` copy Polar's records under Polar's IDs (see [Modules](/docs/conventions/modules#tables-that-mirror-a-provider)), `revoked_license_order` is keyed by the Polar order ID, `business_profile` keeps its one row under `BUSINESS_PROFILE_ID`, `rate_limit` is keyed by its counter's `key`, and `lesson_progress` by the user and the lesson together.
+- Generated IDs are UUID v7 strings. `order` and `subscription` copy Polar's records under Polar's IDs (see [Modules](/docs/conventions/modules#tables-that-mirror-a-provider)), `revoked_license_order` is keyed by the Polar order ID, `license_order_email` by the Polar order ID and the email's purpose together, `business_profile` keeps its one row under `BUSINESS_PROFILE_ID`, `rate_limit` is keyed by its counter's `key`, and `lesson_progress` by the user and the lesson together.
 - Dates are `integer` columns in `timestamp_ms` mode, defaulting to `unixepoch() * 1000`. `...timestamps()` adds `createdAt` and `updatedAt` in this form, and `updatedAt` is restamped on every update.
 - Booleans are `integer` columns in `boolean` mode.
 - Relations, indexes, unique constraints and foreign keys are declared in the schema.

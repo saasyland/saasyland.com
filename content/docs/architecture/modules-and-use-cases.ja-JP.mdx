@@ -14,7 +14,7 @@ description: "モジュールが 1 つのデータベーステーブルを所有
 - `<table>.utils.ts`：テーブルが必要とする場合のみ
 - `use-cases/<operation>.ts`：1 ファイルにつき 1 つの操作
 
-モジュールは <RepositoryFact name="modules" /> です。`license` は `license` と `revoked_license_order` の 2 つのテーブルを持ちます。共有の定数とヘルパーは [`_core`](/docs/architecture/core) にあります。テーブルを扱わないサーバー関数は、`src/lib` か、それを使う唯一のルートに置きます。
+モジュールは <RepositoryFact name="modules" /> です。`license` は `license`、`revoked_license_order`、`license_order_email` の 3 つのテーブルを持ちます。共有の定数とヘルパーは [`_core`](/docs/architecture/core) にあります。テーブルを扱わないサーバー関数は、`src/lib` か、それを使う唯一のルートに置きます。
 
 ## ユースケース
 

@@ -4,6 +4,8 @@ import { env } from "cloudflare:workers"
 
 import type { JSX } from "react"
 
+import { render } from "react-email"
+
 import { resendClient } from "~/src/integrations/resend/resend.config"
 
 import { getSupportEmail } from "~/src/modules/business-profile/use-cases/get-support-email"
@@ -17,11 +19,22 @@ interface EmailIdempotency {
   readonly token: string
 }
 
-interface SendEmailOptions {
+interface EmailContent {
   readonly from?: string
-  readonly idempotency: EmailIdempotency
   readonly react: JSX.Element
   readonly replyTo?: string
+  readonly subject: string
+  readonly to: string
+}
+
+interface SendEmailOptions extends EmailContent {
+  readonly idempotency: EmailIdempotency
+}
+
+export interface RenderedEmail {
+  readonly from: string
+  readonly html: string
+  readonly replyTo: string
   readonly subject: string
   readonly to: string
 }
@@ -49,25 +62,26 @@ interface SendBatchEmailsOptions {
   readonly idempotency: EmailIdempotency
 }
 
-export const sendEmail = async ({
-  from = env.RESEND_EMAIL_FROM,
-  idempotency,
-  react,
-  replyTo,
+export const renderEmail = async ({ from = env.RESEND_EMAIL_FROM, react, replyTo, subject, to }: EmailContent): Promise<RenderedEmail> => ({
+  from,
+  html: await render(react),
+  replyTo: replyTo ?? (await supportAddress()),
   subject,
   to,
-}: SendEmailOptions): Promise<string> => {
-  const { data, error } = await resendClient().emails.send(
-    { from, react, replyTo: replyTo ?? (await supportAddress()), subject, to },
-    { idempotencyKey: await idempotencyKey(idempotency) },
-  )
+})
+
+export const sendRenderedEmail = async (email: RenderedEmail, idempotency: EmailIdempotency): Promise<string> => {
+  const { data, error } = await resendClient().emails.send({ ...email }, { idempotencyKey: await idempotencyKey(idempotency) })
 
   if (error) {
-    throw new Error(`Failed to send "${subject}" to ${to}: ${error.message}`)
+    throw new Error(`Failed to send "${email.subject}" to ${email.to}: ${error.message}`)
   }
 
   return data.id
 }
+
+export const sendEmail = async ({ idempotency, ...content }: SendEmailOptions): Promise<string> =>
+  sendRenderedEmail(await renderEmail(content), idempotency)
 
 export const sendBatchEmails = async ({ emails, from = env.RESEND_EMAIL_FROM, idempotency }: SendBatchEmailsOptions): Promise<string[]> => {
   const replyTo = await supportAddress()

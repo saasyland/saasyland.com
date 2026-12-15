@@ -14,7 +14,7 @@ description: "Як модуль володіє однією таблицею б�
 - `<table>.utils.ts`: якщо вони потрібні таблиці
 - `use-cases/<operation>.ts`: одна операція на файл
 
-Модулі: <RepositoryFact name="modules" />. `license` володіє двома таблицями, `license` і `revoked_license_order`. Спільні константи та допоміжні функції лежать у [`_core`](/docs/architecture/core). Серверна функція, яка не працює з таблицею, належить до `src/lib` або до єдиного маршруту, що її використовує.
+Модулі: <RepositoryFact name="modules" />. `license` володіє трьома таблицями, `license`, `revoked_license_order` і `license_order_email`. Спільні константи та допоміжні функції лежать у [`_core`](/docs/architecture/core). Серверна функція, яка не працює з таблицею, належить до `src/lib` або до єдиного маршруту, що її використовує.
 
 ## Сценарії використання
 

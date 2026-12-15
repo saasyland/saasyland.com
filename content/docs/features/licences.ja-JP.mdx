@@ -136,7 +136,13 @@ Polar の決済画面は、成功 URL に `customer_session_token`（`POLAR_CUST
 - **はじめに**: 注文の下のブロックです。キーがあるライセンスページへのボタン、`CLI_SETUP_LINES` のコマンド <RepositoryFact name="cliSetupCommands" />、CLI ガイドへのリンクを含み、コースを利用できる購入者（`holdsCourseAccess`）にはコースへのリンク（名前空間 `purchase-email.courses`）も含みます。 `TIER_SUPPORT_PERKS`（`src/data/license.ts`）にあるプランでは、`pages.license.supportPerks` の文言でプランに含まれるサポートを加えます。Complete と Agency には優先サポート、Agency にはアーキテクチャ相談の予約方法を、本文で示す件名付きの `CONTACT_EMAIL` へのメールリンクとともに載せます。
 - **ブランド**: 認証のメールと同じく、`EmailBrandHeader` がメールの上にサイト名を置きます。
 
-日付は UTC で表示します。冪等性キーは `LICENSE_EMAIL_PURPOSE.PURCHASE_CONFIRMATION`（`license.constants.ts`）と Polar の注文 ID の組み合わせなので、Polar が `order.paid` を何度配信しても、Resend が送るメールは注文ごとに 1 通です。また、メールは注文だけから組み立てるため、再配信でも同じリクエストが送られます。アカウントやプランに対応しない注文には、確認メールを送りません。アカウントのないライセンスの注文については、代わりにサイト宛てにアラートを送ります（[アカウントに対応しない注文](#orders-that-match-no-account)を参照）。[トランザクションメール](/docs/features/email)を参照してください。
+日付は UTC で表示します。`sendPurchaseConfirmationEmail` は `sendOrderEmail`（`src/modules/license/use-cases/send-order-email.ts`）を通じてメールを送ります。`sendOrderEmail` は Polar の注文と `LICENSE_ORDER_EMAIL_PURPOSES`（`license.constants.ts`）の目的の組み合わせごとに `license_order_email` の行を 1 つ保持するため、Polar が `order.paid` を何度、どれだけ遅れて配信しても、購入者が受け取る確認メールは注文ごとに 1 通です。
+
+1. 1 回のバッチで、行がなければ挿入し、行に `sent_at` がなく、まだ有効な確保もない場合に限り、`LICENSE_ORDER_EMAIL_LEASE_SECONDS` の間その行を確保します。
+2. メールが送信済みであれば、その配信は何も変更しません。別の配信が確保している場合は失敗するため、Polar が後で再配信します。
+3. 確保した配信は、`renderEmail` でメールを 1 度だけ組み立てて行の `message` に保存し、`sendRenderedEmail` で送信した後、`sent_at` を設定して `message` を空にします。組み立てか送信に失敗すると、確保を解除して失敗し、次の配信が保存済みのメールを送ります。そのため、その間にアカウント、事業者プロフィール、サイトで何が変わっても、繰り返されたリクエストは同じリクエストになります。
+
+Resend の冪等性キー（`LICENSE_EMAIL_PURPOSE.PURCHASE_CONFIRMATION` と Polar の注文 ID）は、行を送信済みにできなかった場合でも、Resend が受け付けたリクエストが二重に送られるのを引き続き防ぎます。アカウントやプランに対応しない注文には、確認メールを送りません。アカウントのないライセンスの注文については、代わりにサイト宛てにアラートを送ります（[アカウントに対応しない注文](#orders-that-match-no-account)を参照）。[トランザクションメール](/docs/features/email)を参照してください。
 
 ## 返金と取り消しの通知 [#refund-and-revocation-notices]
 
@@ -148,9 +154,9 @@ Polar の決済画面は、成功 URL に `customer_session_token`（`POLAR_CUST
 - **取り消し**: ライセンスが無効になり、キーが使えなくなったことを伝え、生成したアプリケーションへの影響を説明する商用ライセンスへのリンクを添えます。
 - **言語とリンク**: 購入確認メールと同じく注文の `metadata.locale` を使い、ない場合は英語です。ライセンスページへのボタンと、その下の `EmailFallbackLink`、連絡先アドレスを含みます。
 
-冪等性キーは `LICENSE_EMAIL_PURPOSE.REFUND_NOTICE` または `LICENSE_EMAIL_PURPOSE.REVOCATION_NOTICE`（`license.constants.ts`）と Polar の注文 ID の組み合わせなので、Polar がイベントを何度配信しても、Resend が送る通知は注文ごとに種類別に 1 通です。メールの送信に失敗するとハンドラーも失敗し、Polar がイベントを再配信します。2 回目の `revokeLicense` は何も変更しません。
+`sendOrderEmail` は、[購入確認](#purchase-confirmation)と同じように、Polar がイベントを何度、どれだけ遅れて配信しても、各通知を注文と目的（`LICENSE_EMAIL_PURPOSE.REFUND_NOTICE` または `LICENSE_EMAIL_PURPOSE.REVOCATION_NOTICE`、`license.constants.ts`）ごとに 1 回だけ送ります。メールの送信に失敗するとハンドラーも失敗し、Polar がイベントを再配信します。2 回目の `revokeLicense` は何も変更しません。
 
-終了したアップグレードの注文には、専用の通知があります。`revertLicenseUpgrade` の後、`endLicenseOrder` は `sendUpgradeRevocationEmail`（`src/modules/license/use-cases/send-upgrade-revocation-email.ts`）を呼び出します。これは、アカウントのライセンスが有効で、アップグレード元の注文で購入されたままで、以前のプランに戻っている場合に限り、同じ `LicenseRevocationEmail` を、`LICENSE_UPGRADE_NOTICE` がステータスに応じて指定するメッセージ（`upgradeRefunded` または `upgradeRevoked`）で、アップグレードのチェックアウトの言語でレンダリングします。アップグレードの注文と、返金の場合はその返金額を示し、ライセンスが以前のプランとその内容に戻ったこと、キーはそのプランの `LICENSE_ACTIVATION_LIMITS` の上限まで引き続き使えることを伝えます。冪等性キーは `LICENSE_EMAIL_PURPOSE.UPGRADE_REFUND_NOTICE` または `LICENSE_EMAIL_PURPOSE.UPGRADE_REVOCATION_NOTICE` とアップグレードの Polar 注文 ID です。取り消されたアップグレードでも、その注文を Polar が返金していれば、返金の通知が両方を兼ねるため、2 通目の通知は送られません。その間に再びアップグレード、返金、置き換えされたライセンスには、通知は送られません。
+終了したアップグレードの注文には、専用の通知があります。`revertLicenseUpgrade` の後、`endLicenseOrder` は `sendUpgradeRevocationEmail`（`src/modules/license/use-cases/send-upgrade-revocation-email.ts`）を呼び出します。これは、アカウントのライセンスが有効で、アップグレード元の注文で購入されたままで、以前のプランに戻っている場合に限り、同じ `LicenseRevocationEmail` を、`LICENSE_UPGRADE_NOTICE` がステータスに応じて指定するメッセージ（`upgradeRefunded` または `upgradeRevoked`）で、アップグレードのチェックアウトの言語でレンダリングします。アップグレードの注文と、返金の場合はその返金額を示し、ライセンスが以前のプランとその内容に戻ったこと、キーはそのプランの `LICENSE_ACTIVATION_LIMITS` の上限まで引き続き使えることを伝えます。`sendOrderEmail` は、この通知をアップグレードの注文と目的（`LICENSE_EMAIL_PURPOSE.UPGRADE_REFUND_NOTICE` または `LICENSE_EMAIL_PURPOSE.UPGRADE_REVOCATION_NOTICE`）ごとに 1 回だけ送ります。取り消されたアップグレードでも、その注文を Polar が返金していれば、返金の通知が両方を兼ねるため、2 通目の通知は送られません。その間に再びアップグレード、返金、置き換えされたライセンスには、通知は送られません。
 
 ## 支払いの異議申し立て [#payment-disputes]
 
@@ -204,7 +210,7 @@ Polar は、単発購入の注文に対する支払いの異議申し立てが�
 6. `sendPurchaseConfirmationEmail` で購入確認メールを送信します。
 7. 注文の ID とともに **ライセンスを割り当て** を[監査ログ](/docs/features/users-admin#audit-log)に記録します。
 
-成功すると注文は一覧から消えます。失敗後にもう一度実行すると割り当てが完了し、購入確認メールは冪等性キーにより 1 通だけ送信されます。トークンには `customers:write` と `benefits:read` が必要です（[Polar の設定](/docs/getting-started/polar-setup)）。
+成功すると注文は一覧から消えます。失敗後にもう一度実行すると割り当てが完了し、`sendOrderEmail` が購入確認メールを 1 通だけ送ります。トークンには `customers:write` と `benefits:read` が必要です（[Polar の設定](/docs/getting-started/polar-setup)）。
 
 ## 管理画面のライセンスツール [#licence-tools-in-the-admin]
 
@@ -216,7 +222,7 @@ Polar は、単発購入の注文に対する支払いの異議申し立てが�
 
 有効なライセンスでは、`UserLicenseActions`（`custom/admin/users/user-license-actions.tsx`）が、`license: ["resend", "revoke"]` を持つロールに向けてプロフィールのライセンスカードに 2 つのボタンを追加します。
 
-- **確認メールを再送** は `resendPurchaseConfirmation`（`license: ["resend"]`）を呼び出し、ライセンスの注文の購入確認メールをアカウントにもう一度送信します。Resend は冪等性キーごとに 24 時間以内は 1 通しか送らないため、注文の ID の代わりに新しいトークンを `delivery` として `sendPurchaseConfirmationEmail` に渡します。
+- **確認メールを再送** は `resendPurchaseConfirmation`（`license: ["resend"]`）を呼び出します。これは `purchaseConfirmationEmail` でライセンスの注文の購入確認メールを組み立て、新しいトークンで `sendRenderedEmail` を使ってアカウントにもう一度送信します。この送信は、`order.paid` が送った確認メールを記録する `license_order_email` の注文の行とは別に行います。
 - **ライセンスを取り消す** は `AlertDialog` で確認してから `revokeUserLicense`（`license: ["revoke"]`）を呼び出します。Polar がキーを発行していれば `polar.licenseKeys.update` で取り消し、`revokeLicense` でライセンスを取り消し済みにし、`sendLicenseRevocationEmail` で[取り消しの通知](#refund-and-revocation-notices)を送信します。その後、[CLI ライセンス API](/docs/features/cli-licence-api) は `licenseRevoked` を返します。返金は行われません。返金するには注文を返金します（[注文と顧客](/docs/features/orders#refunds)）。
 
 どちらも有効なライセンスがなければ `NOT_FOUND` を返し、`withRateLimit` と `RATE_LIMITS.SENSITIVE` の下で動き、アカウントの ID とともに **確認メールを再送** または **ライセンスを取り消し** を[監査ログ](/docs/features/users-admin#audit-log)に記録します。`license` の権限を持つのは `admin` だけです（[ロールと権限](/docs/guides/roles-and-permissions)）。

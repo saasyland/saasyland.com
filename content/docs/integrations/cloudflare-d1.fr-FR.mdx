@@ -25,7 +25,7 @@ Chaque table appartient à un module dans `src/modules/<table>/` avec `<table>.s
 
 Les schémas suivent les mêmes conventions :
 
-- Les identifiants générés sont des chaînes UUID v7. `order` et `subscription` copient les enregistrements de Polar sous les identifiants de Polar (voir [Modules](/docs/conventions/modules#tables-that-mirror-a-provider)), la clé de `revoked_license_order` est l’identifiant de la commande Polar, `business_profile` garde son unique ligne sous `BUSINESS_PROFILE_ID`, la clé de `rate_limit` est la `key` de son compteur et celle de `lesson_progress`, l’utilisateur et la leçon ensemble.
+- Les identifiants générés sont des chaînes UUID v7. `order` et `subscription` copient les enregistrements de Polar sous les identifiants de Polar (voir [Modules](/docs/conventions/modules#tables-that-mirror-a-provider)), la clé de `revoked_license_order` est l’identifiant de la commande Polar, celle de `license_order_email`, l’identifiant de la commande Polar et l’objet de l’e-mail ensemble, `business_profile` garde son unique ligne sous `BUSINESS_PROFILE_ID`, la clé de `rate_limit` est la `key` de son compteur et celle de `lesson_progress`, l’utilisateur et la leçon ensemble.
 - Les dates sont des colonnes `integer` en mode `timestamp_ms`, avec `unixepoch() * 1000` comme valeur par défaut. `...timestamps()` ajoute ainsi `createdAt` et `updatedAt`, et `updatedAt` est réhorodaté à chaque mise à jour.
 - Les booléens sont des colonnes `integer` en mode `boolean`.
 - Les relations, les index, les contraintes d’unicité et les clés étrangères sont déclarés dans le schéma.

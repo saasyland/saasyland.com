@@ -1,0 +1,3 @@
+- Fixed: an upgrade order that Polar refunded or revoked before its `order.paid` arrived no longer moves the licence to the higher tier and gets no purchase confirmation. See [Licences](/docs/features/licences#upgrades).
+- Fixed: a payment dispute on an upgrade order that closes lost puts the licence back on its earlier tier and machine limit and tells the buyer that the upgrade is no longer active, and a dispute the seller wins applies the upgrade again. See [Licences](/docs/features/licences#payment-disputes).
+- Fixed: dispute events that arrive late, twice or out of order leave the licence as the order's newest closed dispute in Polar says.

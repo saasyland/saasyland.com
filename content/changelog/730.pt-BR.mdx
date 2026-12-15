@@ -1,0 +1,1 @@
+- Alterado: as cópias dos pedidos têm um índice pelo cliente da Polar, `order_customer_id_idx`, então a lista de clientes as agrupa sem uma B-tree temporária e os pedidos de um cliente são encontrados sem varrer a tabela. Veja [Pagamentos](/docs/features/payments).

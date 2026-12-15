@@ -58,8 +58,9 @@ describe("order schema", () => {
     ).toStrictEqual([{ columns: ["user_id"], foreignColumns: ["id"], foreignTable: "user", onDelete: "set null" }])
   })
 
-  it("indexes an account's orders and every order of a status by when they were placed", () => {
+  it("indexes the orders of a customer, an account's orders and every order of a status by when they were placed", () => {
     expect(indexes.map(({ config }) => ({ columns: config.columns, name: config.name, unique: config.unique }))).toStrictEqual([
+      { columns: [order.customerId], name: "order_customer_id_idx", unique: false },
       { columns: [order.userId, order.placedAt], name: "order_user_placed_at_idx", unique: false },
       { columns: [order.status, order.placedAt], name: "order_status_placed_at_idx", unique: false },
     ])

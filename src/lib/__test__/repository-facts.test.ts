@@ -8,6 +8,7 @@ import { createContentDirectory } from "~/src/platform/testing/lib/content-direc
 import { COURSE_STATUS } from "~/src/modules/course/course.constants"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
 
+import { AGENTS_FILE_MAX_WORDS } from "~/src/data/agent-files"
 import { COURSE_CURRICULUM_FILE } from "~/src/data/courses"
 import { SONAR_TYPE_AWARE_RULES } from "~/src/data/sonar"
 
@@ -135,6 +136,10 @@ describe("collectRepositoryFacts", () => {
     expect(readPublishedCourses(join(curriculum, "courses.json"))).toBe(2)
     expect(courses.every(({ status }) => status === COURSE_STATUS.PUBLISHED)).toBe(true)
     expect(collectRepositoryFacts(configWith())([]).publishedCourses).toBe(courses.length)
+  })
+
+  it("states the word budget of AGENTS.md and counts the rules it numbers", () => {
+    expect(collectRepositoryFacts(configWith())([])).toMatchObject({ agentsFileMaxWords: AGENTS_FILE_MAX_WORDS, agentsFileRules: 12 })
   })
 
   it("counts the browser tests that Playwright lists", () => {

@@ -7,7 +7,7 @@ metaTitle: "Contribuir: cómo proponer un cambio"
 
 1. Comenta primero los cambios importantes en un issue, abierto desde el formulario de informe de error o de solicitud de funcionalidad.
 2. Crea una rama a partir de `main`.
-3. Sigue las [convenciones](/docs/conventions) y la [arquitectura](/docs/architecture), y lee la [skill para agentes](/docs/tooling/agent-skills) correspondiente antes de modificar una integración con un proveedor. Los agentes de programación parten de `AGENTS.md`, en la raíz del repositorio.
+3. Sigue las [convenciones](/docs/conventions) y la [arquitectura](/docs/architecture), y lee la [skill para agentes](/docs/tooling/agent-skills) correspondiente antes de modificar una integración con un proveedor. Los agentes de programación parten de `AGENTS.md`, en la raíz del repositorio, y Claude Code lo lee a través de `CLAUDE.md`, que solo contiene `@AGENTS.md`. Todos los agentes cargan `AGENTS.md` en cada sesión, así que `bun run check:agent-files` lo mantiene en <RepositoryFact name="agentsFileMaxWords" /> palabras como máximo y falla si nombra una skill que `skills-lock.json` no fija.
 4. Mantén las pruebas junto a su propietario y respeta el umbral de cobertura del <RepositoryFact name="coverageThreshold" unit="percent" />.
 5. Ejecuta las comprobaciones siguientes.
 6. Haz commit con un mensaje de [commit convencional](/docs/tooling/conventional-commits), abre una pull request con un título convencional y rellena su plantilla.

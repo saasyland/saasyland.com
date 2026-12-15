@@ -11,6 +11,7 @@ import { TEST_COURSE_LICENSE, TEST_LICENSE, TEST_LICENSED_ACCOUNT } from "../e2e
 import { FOOTER_PHONE_WIDTHS, MENU_WINDOW_WIDTH, TEXT_LAYOUT_VIEWPORTS } from "../e2e/data/viewports.ts"
 import { VISUAL_LOCALES, VISUAL_MAX_DIFF_PIXEL_RATIO, VISUAL_VIEWPORTS } from "../e2e/data/visual.ts"
 import playwrightConfig, { CI_RETRIES, CI_WORKERS, DEV_RETRIES, LOCAL_WORKERS } from "../playwright.config.ts"
+import { AGENTS_FILE, AGENTS_FILE_MAX_WORDS, AGENTS_FILE_RULES_HEADING } from "../src/data/agent-files.ts"
 import { COURSE_CURRICULUM_FILE } from "../src/data/courses.ts"
 import { GERMAN_NAMES, GERMAN_PHRASES, GERMAN_TERMS } from "../src/data/german-glossary.ts"
 import { POLISH_NAMES, POLISH_PHRASES, POLISH_TERMS } from "../src/data/polish-glossary.ts"
@@ -19,6 +20,7 @@ import { SONAR_COVERAGE, SONAR_LINTED_RULES, SONAR_PLUGIN, SONAR_TYPE_AWARE_RULE
 import { IMMUTABLE_CACHE_SECONDS } from "../src/data/static-files.ts"
 import { MILLISECONDS_PER_SECOND, SECONDS_PER_DAY } from "../src/lib/duration.ts"
 import { toScriptJson } from "../src/lib/script-json.ts"
+import { countWords } from "../src/lib/word-count.ts"
 import { ENVIRONMENT } from "../src/modules/_core/constants/api.ts"
 import { COUNTRIES } from "../src/modules/_core/constants/country.ts"
 import { CURRENCY_CODES } from "../src/modules/_core/constants/currency.ts"
@@ -58,7 +60,6 @@ const COVERAGE_SUMMARY_FILE = "coverage-summary.json"
 const CLI_CONTRACT_PACKAGE = "@saasyland/stack"
 const JOURNEY_SPEC = "journey.spec.ts"
 const GLOBAL_STYLESHEET = "src/presentation/styles/globals.css"
-const AGENTS_FILE = "AGENTS.md"
 const PIXELS_PER_REM = 16
 const PERCENT = 100
 const VISUAL_SCREENSHOTS = "e2e/specs/__screenshots__/**/*.png"
@@ -69,9 +70,10 @@ const EXPORTED_SERVER_FUNCTION = /export const (?<name>\w+) = createServerFn\(/g
 const HANDLER_CALL = ".handler("
 
 const BUN_PACKAGE_MANAGER = /^bun@(?<version>\S+)$/u
-const WHITESPACE = /\s+/u
 const WORKFLOW_CRON = /cron:\s*"(?<schedule>[^"]+)"/u
 const SHARD_MATRIX = /^ +shard: \[(?<shards>[\d, ]+)\]$/mu
+const AGENTS_RULES_SECTION = new RegExp(String.raw`^${AGENTS_FILE_RULES_HEADING}\n(?<rules>[\s\S]*?)\n## `, "mu")
+const NUMBERED_ITEM = /^\d+\. /gmu
 const BASE_RADIUS = /--radius:\s*(?<rem>[\d.]+)rem;/u
 const RADIUS_STEP = /--radius-(?<step>sm|md|lg):\s*(?:calc\(var\(--radius\) \* (?<factor>[\d.]+)\)|var\(--radius\));/gu
 const TABLE_DECLARATION = /sqliteTable\(\s*"(?<table>\w+)"/gu
@@ -86,6 +88,7 @@ const rootPackageSchema = zod.object({ packageManager: zod.string() })
 const versionMatchSchema = zod.object({ version: zod.string() })
 const scheduleMatchSchema = zod.object({ schedule: zod.string() })
 const shardsMatchSchema = zod.object({ shards: zod.string() })
+const agentsRulesSchema = zod.object({ rules: zod.string() })
 const baseRadiusSchema = zod.object({ rem: zod.coerce.number() })
 const radiusStepSchema = zod.object({ factor: zod.coerce.number().default(1), step: zod.enum(["sm", "md", "lg"]) })
 const radiusScaleSchema = zod.object({ lg: zod.number(), md: zod.number(), sm: zod.number() })
@@ -162,11 +165,14 @@ const readShards = (path: string): number => {
 
 const readAgentsFile = () => {
   const source = readFileSync(AGENTS_FILE, "utf8")
+  const { rules } = agentsRulesSchema.parse(AGENTS_RULES_SECTION.exec(source)?.groups)
 
   return {
     agentsFileBytes: Buffer.byteLength(source),
     agentsFileLines: source.trimEnd().split("\n").length,
-    agentsFileWords: source.trim().split(WHITESPACE).length,
+    agentsFileMaxWords: AGENTS_FILE_MAX_WORDS,
+    agentsFileRules: [...rules.matchAll(NUMBERED_ITEM)].length,
+    agentsFileWords: countWords(source),
   }
 }
 

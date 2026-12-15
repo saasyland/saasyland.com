@@ -116,6 +116,15 @@ Rozmiary pochodzą z Workera z `bun run build:production`. Żądania trafiały d
 | Drugie żądanie, `/uk-UA/auth/sign-in`               | 14 ms (13–28)     | 15 ms (14–30)     |
 | Pamięć `workerd` po czterech żądaniach              | 316,1 MiB         | 316,0 MiB         |
 
+Na Workerach podglądu dwóch pull requestów, jednego bez zmiany i jednego z nią, odpytywanych z Warszawy w 10 przeplatanych parach na stronę, każde żądanie po 50 sekundach przerwy:
+
+| Pierwsza odpowiedź po przerwie | Przed             | Po                |
+| ------------------------------ | ----------------- | ----------------- |
+| `/auth/sign-in`                | 923 ms (356–1125) | 641 ms (350–1136) |
+| `/pl-PL/auth/sign-in`          | 603 ms (336–995)  | 859 ms (366–1233) |
+
+Na podglądach żądanie, które trafiło na nowy isolate, trwało przy obu buildach od 0,75 do 1,2 sekundy, a pozostałe od 0,34 do 0,46 sekundy, więc każda mediana zależy od tego, ile z jej dziesięciu żądań trafiło na nowy isolate. Lokalnie ani pierwsze żądanie, ani pamięć `workerd` nie zmieniły się bardziej niż rozrzut między uruchomieniami.
+
 ## Wolna nawigacja od razu pokazuje szkielet [#a-slow-navigation-shows-its-skeleton-at-once]
 
 `src/router.tsx` ustawia `defaultPendingMs` na <RepositoryFact name="navigationPendingMs" unit="millisecond" />, a `defaultPendingMinMs` na <RepositoryFact name="navigationPendingMinMs" unit="millisecond" />, z `src/data/navigation.constants.ts`. Przy domyślnych wartościach TanStack Router, jednej sekundzie i pół sekundy, wolna nawigacja przez całą sekundę nie pokazywała niczego poza nowym adresem: pierwsze kliknięcie **Dokumentacja** na nowym izolacie trwało około 1,6 sekundy i pokazywało szkielet dokumentacji dopiero po sekundzie albo wcale, a kliknięcie z jednej strony dokumentacji na drugą, których trasy miały `pendingMs: Number.POSITIVE_INFINITY`, zostawiało poprzednią stronę przez cały czas oczekiwania.

@@ -116,6 +116,15 @@ Les tailles viennent du Worker de `bun run build:production`. Les requêtes sont
 | Deuxième requête, `/uk-UA/auth/sign-in`               | 14 ms (13–28)     | 15 ms (14–30)     |
 | Mémoire de `workerd` après quatre requêtes            | 316,1 Mio         | 316,0 Mio         |
 
+Sur les Workers de prévisualisation de deux pull requests, l’une sans le changement et l’autre avec, demandées depuis Varsovie en 10 paires alternées par page, chaque requête après une pause de 50 secondes :
+
+| Première réponse après une pause | Avant              | Après              |
+| -------------------------------- | ------------------ | ------------------ |
+| `/auth/sign-in`                  | 923 ms (356–1 125) | 641 ms (350–1 136) |
+| `/pl-PL/auth/sign-in`            | 603 ms (336–995)   | 859 ms (366–1 233) |
+
+Sur les prévisualisations, une requête tombée sur un nouvel isolate a pris de 0,75 à 1,2 seconde avec l’un ou l’autre build, et une autre de 0,34 à 0,46 seconde : chaque médiane suit donc le nombre de ses dix requêtes tombées sur un nouvel isolate. En local, ni la première requête ni la mémoire de `workerd` n’ont bougé au-delà de l’écart entre les exécutions.
+
 ## Une navigation lente affiche son squelette sans attendre [#a-slow-navigation-shows-its-skeleton-at-once]
 
 `src/router.tsx` règle `defaultPendingMs` sur <RepositoryFact name="navigationPendingMs" unit="millisecond" /> et `defaultPendingMinMs` sur <RepositoryFact name="navigationPendingMinMs" unit="millisecond" />, valeurs issues de `src/data/navigation.constants.ts`. Avec les valeurs par défaut de TanStack Router, une seconde et une demi-seconde, une navigation lente n’affichait rien d’autre qu’une nouvelle adresse pendant une seconde entière : un premier clic sur **Documentation** sur un nouvel isolat prenait environ 1,6 seconde et n’affichait le squelette de la documentation qu’au bout d’une seconde, voire jamais, et un clic d’une page de la documentation vers une autre, dont les routes avaient `pendingMs: Number.POSITIVE_INFINITY`, conservait la page précédente pendant toute l’attente.

@@ -116,6 +116,15 @@ isolate があるロケールで最初の名前空間を読み込むと、リク
 | 2 番目のリクエスト、`/uk-UA/auth/sign-in`           | 14 ms (13–28)     | 15 ms (14–30)     |
 | 4 つのリクエスト後の `workerd` のメモリ             | 316.1 MiB         | 316.0 MiB         |
 
+この変更がある Pull Request とない Pull Request のプレビュー Worker に対し、ワルシャワからページごとに交互に 10 組、各リクエストの前に 50 秒の間隔を置いて計測した結果です。
+
+| 間隔を置いた後の最初の応答 | 変更前             | 変更後             |
+| -------------------------- | ------------------ | ------------------ |
+| `/auth/sign-in`            | 923 ms (356–1,125) | 641 ms (350–1,136) |
+| `/pl-PL/auth/sign-in`      | 603 ms (336–995)   | 859 ms (366–1,233) |
+
+プレビューでは、新しい isolate に当たったリクエストはどちらのビルドでも 0.75〜1.2 秒、そうでないリクエストは 0.34〜0.46 秒かかりました。そのため、各中央値は 10 回のリクエストのうち何回が新しい isolate に当たったかで決まります。ローカルでは、最初のリクエストも `workerd` のメモリも、実行ごとのばらつきを超えては変わりませんでした。
+
 ## 遅いナビゲーションはすぐにスケルトンを表示する [#a-slow-navigation-shows-its-skeleton-at-once]
 
 `src/router.tsx` は、`src/data/navigation.constants.ts` の値を使って、`defaultPendingMs` を <RepositoryFact name="navigationPendingMs" unit="millisecond" /> に、`defaultPendingMinMs` を <RepositoryFact name="navigationPendingMinMs" unit="millisecond" /> に設定します。TanStack Router のデフォルトである 1 秒と 0.5 秒のままでは、遅いナビゲーションは丸 1 秒間、新しいアドレス以外に何も表示しませんでした。新しいアイソレートで **ドキュメント** を最初にクリックすると約 1.6 秒かかり、ドキュメントのスケルトンは 1 秒後にようやく表示されるか、まったく表示されませんでした。また、ルートに `pendingMs: Number.POSITIVE_INFINITY` が設定されていたドキュメントページ間のクリックでは、待っている間ずっと前のページが表示されたままでした。

@@ -116,6 +116,15 @@ Os tamanhos vêm do Worker de `bun run build:production`. As requisições foram
 | Segunda requisição, `/uk-UA/auth/sign-in`              | 14 ms (13–28)    | 15 ms (14–30)    |
 | Memória do `workerd` após quatro requisições           | 316,1 MiB        | 316,0 MiB        |
 
+Nos Workers de preview de dois pull requests, um sem a mudança e outro com ela, requisitados de Varsóvia em 10 pares intercalados por página, cada requisição após uma pausa de 50 segundos:
+
+| Primeira resposta após uma pausa | Antes              | Depois             |
+| -------------------------------- | ------------------ | ------------------ |
+| `/auth/sign-in`                  | 923 ms (356–1.125) | 641 ms (350–1.136) |
+| `/pl-PL/auth/sign-in`            | 603 ms (336–995)   | 859 ms (366–1.233) |
+
+Nos previews, uma requisição que caiu em um isolate novo levou de 0,75 a 1,2 segundo com qualquer um dos builds, e uma que não caiu, de 0,34 a 0,46 segundo, então cada mediana segue quantas das suas dez requisições caíram em um isolate novo. Localmente, nem a primeira requisição nem a memória do `workerd` mudaram além da variação entre execuções.
+
 ## Uma navegação lenta mostra o seu esqueleto na hora [#a-slow-navigation-shows-its-skeleton-at-once]
 
 `src/router.tsx` define `defaultPendingMs` como <RepositoryFact name="navigationPendingMs" unit="millisecond" /> e `defaultPendingMinMs` como <RepositoryFact name="navigationPendingMinMs" unit="millisecond" />, a partir de `src/data/navigation.constants.ts`. Com os padrões do TanStack Router, um segundo e meio segundo, uma navegação lenta não mostrava nada além de um novo endereço durante um segundo inteiro: um primeiro clique em **Documentação** em um isolate novo levava cerca de 1,6 segundo e só mostrava o esqueleto da documentação depois de um segundo, ou nem chegava a mostrá-lo, e um clique de uma página da documentação para outra, cujas rotas tinham `pendingMs: Number.POSITIVE_INFINITY`, mantinha a página anterior durante toda a espera.

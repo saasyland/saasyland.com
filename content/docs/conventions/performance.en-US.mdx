@@ -116,6 +116,15 @@ The sizes come from the `bun run build:production` Worker. The requests went to 
 | Second request, `/uk-UA/auth/sign-in`          | 14 ms (13–28)    | 15 ms (14–30)    |
 | Memory of `workerd` after four requests        | 316.1 MiB        | 316.0 MiB        |
 
+On the preview Workers of two pull requests, one without the change and one with it, requested from Warsaw in 10 interleaved pairs per page, each request after a pause of 50 seconds:
+
+| First response after a pause | Before             | After              |
+| ---------------------------- | ------------------ | ------------------ |
+| `/auth/sign-in`              | 923 ms (356–1,125) | 641 ms (350–1,136) |
+| `/pl-PL/auth/sign-in`        | 603 ms (336–995)   | 859 ms (366–1,233) |
+
+On the previews, a request that met a new isolate took 0.75 to 1.2 seconds with either build and one that did not 0.34 to 0.46 seconds, so each median follows how many of its ten requests met a new isolate. Locally, neither the first request nor the memory of `workerd` moved beyond the spread between runs.
+
 ## A slow navigation shows its skeleton at once
 
 `src/router.tsx` sets `defaultPendingMs` to <RepositoryFact name="navigationPendingMs" unit="millisecond" /> and `defaultPendingMinMs` to <RepositoryFact name="navigationPendingMinMs" unit="millisecond" />, from `src/data/navigation.constants.ts`. With TanStack Router's defaults, one second and half a second, a slow navigation showed nothing but a new address for a full second: a first click on **Docs** on a new isolate took about 1.6 seconds and showed the docs skeleton only after one second or not at all, and a click from one docs page to another, whose routes had `pendingMs: Number.POSITIVE_INFINITY`, kept the previous page for the whole wait.

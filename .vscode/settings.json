@@ -21,7 +21,9 @@
     "https://ui.shadcn.com/": true
   },
   "npm.scriptRunner": "bun",
+  "oxc.disableNestedConfig": true,
   "oxc.fmt.configPath": "./vite.config.ts",
+  "oxc.fmt.disableNestedConfig": true,
   "oxc.path.oxfmt": "./node_modules/vite-plus/bin/oxfmt",
   "oxc.path.oxlint": "./node_modules/vite-plus/bin/oxlint",
   "oxc.typeAware": true,

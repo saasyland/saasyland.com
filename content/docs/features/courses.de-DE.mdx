@@ -103,7 +103,7 @@ Eine Lektion zählt erst als kostenlos oder kostenpflichtig, wenn sie angesehen 
 Der Player und seine Begleiter teilen sich einen einzigen Video.js-Store: `LessonMedia` (`lesson-media.tsx`) umschließt die Lektion mit dem Provider `VideoPlayer` aus `@videojs/react/video`, der kein Element rendert, und Skin und Medien des Players laden in einem eigenen Chunk (`video-player.tsx`):
 
 - **Wichtige Stellen** (`key-moments.tsx`) sind Buttons, die den Player in den sichtbaren Bereich holen, zur jeweiligen Stelle springen und abspielen. Sie werden außerdem als Track `chapters` hinzugefügt, sodass der Zeitschieberegler sie zeigt. Eine Lektion, die nicht abgespielt wird, listet ihre Schlüsselmomente ohne Buttons auf.
-- **Transkript** (`lesson-transcript.tsx`) lädt die Untertitel in der Sprache der Seite, sonst auf Englisch, sonst die ersten, als Track `metadata`, listet ihre Zeilen mit ihren Zeiten auf, markiert die gerade laufende Zeile und folgt ihr und springt zu einer Zeile, wenn sie gedrückt wird. Eine Lektion, deren Video keine Untertitel hat oder deren Untertitel keine Zeilen haben, zeigt kein Transkript.
+- **Transkript** (`lesson-transcript.tsx`) lädt die Untertitel in der Sprache der Seite, sonst auf Englisch, sonst die ersten, als Track `metadata`, listet ihre Zeilen mit ihren Zeiten auf, markiert die gerade laufende Zeile und folgt ihr und springt zu einer Zeile, wenn sie gedrückt wird. Eine Lektion, deren Video keine Untertitel hat, zeigt kein Transkript. Solange die Zeilen laden, zeigt das Transkript schon seine Überschrift und einen Kasten derselben festen Höhe (`h-96`) mit Skeleton-Zeilen, damit die Materialien und die nächste Lektion darunter nie verrutschen.
 
 ### Titelbilder der Kurse [#course-covers]
 

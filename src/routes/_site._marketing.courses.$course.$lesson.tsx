@@ -39,7 +39,7 @@ import { KeyMoments } from "~/src/presentation/components/custom/courses/key-mom
 import { LessonMedia } from "~/src/presentation/components/custom/courses/lesson-media"
 import { LessonMeta } from "~/src/presentation/components/custom/courses/lesson-meta"
 import { LessonStage } from "~/src/presentation/components/custom/courses/lesson-stage"
-import { LessonTranscript } from "~/src/presentation/components/custom/courses/lesson-transcript"
+import { LessonTranscript, TranscriptPending } from "~/src/presentation/components/custom/courses/lesson-transcript"
 import { MaterialsList } from "~/src/presentation/components/custom/courses/materials-list"
 import { RichText } from "~/src/presentation/components/custom/rich-text"
 
@@ -227,7 +227,7 @@ const LessonPage = (): JSX.Element => {
 
               <KeyMoments moments={lesson.keyMoments} playable={playable} />
               {playable && lesson.captionLocales.length > 0 && (
-                <Suspense>
+                <Suspense fallback={<TranscriptPending />}>
                   <LessonTranscript courseSlug={data.course.slug} lessonSlug={lesson.slug} />
                 </Suspense>
               )}

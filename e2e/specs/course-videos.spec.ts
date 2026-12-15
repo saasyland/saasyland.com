@@ -244,9 +244,9 @@ test.describe("lesson videos", () => {
     await expect(card.getByRole("alert")).toContainText("The upload stopped")
     expect(sent).toContain(FIRST_PART)
 
+    await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     cutOff = false
     sent.length = 0
-    await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await appPage.waitForAppReady()
     await expect(card.getByText("The upload of long-take.mp4 stopped before it finished. Choose the same file to continue it.")).toBeVisible()
     const chooser = page.waitForEvent("filechooser")

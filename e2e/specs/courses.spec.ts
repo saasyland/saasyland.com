@@ -90,6 +90,42 @@ test.describe("courses", () => {
     expect(playbackCalls).toStrictEqual([])
   })
 
+  test("the transcript holds its place while its lines load, so nothing under the player moves", async ({ appPage, browserName, page }) => {
+    test.skip(browserName !== "chromium", "Layout shift entries are a Chromium API")
+    await page.addInitScript(() => {
+      const shifted: Node[] = []
+      Reflect.set(window, "__shifted", shifted)
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          for (const source of Reflect.get(entry, "sources") ?? []) {
+            shifted.push(Reflect.get(source, "node"))
+          }
+        }
+      }).observe({ buffered: true, type: "layout-shift" })
+    })
+    const captions = Promise.withResolvers<void>()
+    await page.route("**/captions/*.vtt", async (route) => {
+      await captions.promise
+      await route.continue()
+    })
+
+    await page.goto(lessonPath(preview.slug), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await appPage.waitForAppReady()
+    const transcript = page.getByRole("region", { name: "Transcript" })
+    await expect(transcript).toHaveAttribute("aria-busy", "true")
+    captions.resolve()
+    await expect(transcript.getByRole("listitem").first()).toBeVisible()
+    await expect(transcript).not.toHaveAttribute("aria-busy")
+    const moved = await page.evaluate(() =>
+      Reflect.get(window, "__shifted")
+        .map((node: Node) => (node instanceof Element ? node : node.parentElement))
+        .filter((element: Element | null) => element?.closest("article"))
+        .map((element: Element) => element.outerHTML.slice(0, 120)),
+    )
+
+    expect(moved).toStrictEqual([])
+  })
+
   test("a course card lights under the pointer and under the keyboard focus, and goes dark when both leave", async ({ appPage, page }) => {
     await page.goto("/courses", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await appPage.waitForAppReady()

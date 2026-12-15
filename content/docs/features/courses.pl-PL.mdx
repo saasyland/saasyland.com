@@ -103,7 +103,7 @@ Lekcja liczy się jako darmowa albo płatna dopiero wtedy, gdy można ją obejrz
 Odtwarzacz i elementy, które z nim współpracują, korzystają z jednego magazynu stanu Video.js: `LessonMedia` (`lesson-media.tsx`) opakowuje lekcję w provider `VideoPlayer` z `@videojs/react/video`, który nie renderuje żadnego elementu, a skórka i media odtwarzacza ładują się we własnym chunku (`video-player.tsx`):
 
 - **Kluczowe momenty** (`key-moments.tsx`) to przyciski, które przewijają stronę do odtwarzacza, przeskakują do danego momentu i włączają odtwarzanie. Są też dodawane jako ścieżka `chapters`, więc widać je na pasku czasu. Lekcja, która się nie odtwarza, wymienia kluczowe momenty bez przycisków.
-- **Transkrypcja** (`lesson-transcript.tsx`) wczytuje jako ścieżkę `metadata` napisy w języku strony, a gdy ich nie ma, angielskie, a w ostateczności pierwsze dostępne, wyświetla ich wiersze z czasami, zaznacza wiersz odtwarzany w danej chwili i podąża za nim, a po naciśnięciu wiersza przeskakuje do niego. Lekcja, której film nie ma napisów albo której napisy nie mają wierszy, nie pokazuje transkrypcji.
+- **Transkrypcja** (`lesson-transcript.tsx`) wczytuje jako ścieżkę `metadata` napisy w języku strony, a gdy ich nie ma, angielskie, a w ostateczności pierwsze dostępne, wyświetla ich wiersze z czasami, zaznacza wiersz odtwarzany w danej chwili i podąża za nim, a po naciśnięciu wiersza przeskakuje do niego. Lekcja, której film nie ma napisów, nie pokazuje transkrypcji. Podczas wczytywania wierszy transkrypcja pokazuje już swój nagłówek i ramkę o tej samej stałej wysokości (`h-96`) z wierszami szkieletu, więc materiały i następna lekcja pod nią nigdy się nie przesuwają.
 
 ### Okładki kursów [#course-covers]
 

@@ -14,14 +14,43 @@ import type { Video } from "~/src/modules/video/video.types"
 import { cn } from "~/src/lib/cn"
 import { MILLISECONDS_PER_SECOND, formatClock } from "~/src/lib/duration"
 
+import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
+
 const TRANSCRIPT_TRACK = { kind: "metadata", label: "transcript" } as const
 
 const FOLLOW_OFFSET_RATIO = 3
 
+const LIST_CLASSNAME = "relative mt-4 h-96 overflow-y-auto overscroll-contain rounded-lg border border-border bg-card p-2"
+
+const PENDING_LINES = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth"] as const
+
 type Caption = Video["playback"]["captions"][number]
 
-const TranscriptCues = ({ caption }: { readonly caption: Caption }): JSX.Element | undefined => {
+const TranscriptHeading = (): JSX.Element => {
   const t = useTranslations("pages.courses.lesson")
+
+  return (
+    <h2 className="text-title text-foreground" id="lesson-transcript">
+      {t("transcript")}
+    </h2>
+  )
+}
+
+export const TranscriptPending = (): JSX.Element => (
+  <section aria-busy="true" aria-labelledby="lesson-transcript" className="mt-10">
+    <TranscriptHeading />
+    <div aria-hidden className={LIST_CLASSNAME}>
+      {PENDING_LINES.map((line) => (
+        <div className="flex items-baseline gap-4 px-3 py-2 text-body-sm" key={line}>
+          <Skeleton className="h-lh w-12 shrink-0 scale-y-70" />
+          <Skeleton className="h-lh flex-1 scale-y-70" />
+        </div>
+      ))}
+    </div>
+  </section>
+)
+
+const TranscriptCues = ({ caption }: { readonly caption: Caption }): JSX.Element => {
   const player = usePlayer()
   const list = useRef<HTMLOListElement>(null)
 
@@ -38,19 +67,13 @@ const TranscriptCues = ({ caption }: { readonly caption: Caption }): JSX.Element
   }, [activeIndex])
 
   if (cues.length === 0) {
-    return
+    return <TranscriptPending />
   }
 
   return (
     <section aria-labelledby="lesson-transcript" className="mt-10">
-      <h2 className="text-title text-foreground" id="lesson-transcript">
-        {t("transcript")}
-      </h2>
-      <ol
-        ref={list}
-        className="relative mt-4 max-h-96 overflow-y-auto overscroll-contain rounded-lg border border-border bg-card p-2"
-        lang={caption.locale}
-      >
+      <TranscriptHeading />
+      <ol ref={list} className={LIST_CLASSNAME} lang={caption.locale}>
         {cues.map((cue) => (
           <li key={cue.id}>
             <Button

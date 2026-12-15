@@ -1,3 +1,5 @@
 - Geändert: Ein Browsertest, der erst bei einer Wiederholung besteht, lässt den CI-Lauf jetzt scheitern, sodass die Merge-Queue keinen instabilen Test annimmt. Siehe [Playwright](/docs/tooling/playwright#configuration).
 - Behoben: Der Button der Docs-Suche öffnet die Suche auch, wenn er gedrückt wird, bevor der Suchdialog hydriert ist; der Klick ging vorher verloren.
+- Behoben: Nach dem Zurücksetzen des Passworts erscheint die Bestätigung oben auf der Anmeldeseite, statt sich über deren Button „Fortfahren“ zu schieben, wo sie den Klick auf den Button abfangen konnte.
+- Behoben: Das Transkript einer Lektion behält seinen Platz, solange seine Zeilen laden, damit die Materialien und die nächste Lektion darunter nicht mehr nach unten springen, sobald es erscheint.
 - Behoben: Acht Browsertests, die beim ersten Versuch manchmal scheiterten, warten auf das Ereignis, das sie prüfen, statt mit ihm um die Wette zu laufen.

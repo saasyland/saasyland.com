@@ -659,6 +659,7 @@ describe("reset password form", () => {
       expect(navigate).toHaveBeenCalledWith({ search: {}, to: ROUTES.AUTH.SIGN_IN })
     })
     expect(resetPasswordMock).toHaveBeenCalledWith({ password: TEST_PASSWORD, token: RESET_TOKEN }, expect.anything())
+    expect(toastSuccessMock).toHaveBeenCalledWith(pagesAuthResetPasswordMessages.form.success, { position: "top-center" })
   })
 })
 

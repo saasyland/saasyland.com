@@ -1,3 +1,5 @@
 - Changed: a browser test that passes only on a retry now fails the CI run, so the merge queue accepts no flaky test. See [Playwright](/docs/tooling/playwright#configuration).
 - Fixed: the docs search button opens the search even when it is pressed before the search dialog has hydrated; the press used to be lost.
+- Fixed: after a password reset, the confirmation opens at the top of the sign-in page instead of sliding over its Continue button, where it could catch the press meant for the button.
+- Fixed: a lesson's transcript keeps its place while its lines load, so the materials and the next lesson below it no longer jump down when it appears.
 - Fixed: eight browser tests that sometimes failed on their first attempt wait for the event they check instead of racing it.

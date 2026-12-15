@@ -93,7 +93,7 @@ Cada campo é um `Field` do shadcn cujo estado inválido vem de `isFieldInvalid`
 ```
 
 - Nada de elementos `<input>`, `<label>` ou `<button>` escritos à mão, e nada de um componente wrapper em volta de um campo para um único formulário. Um componente de campo compartilhado por vários formulários de uma parte do site fica em um único arquivo, como fazem `CourseTextField`, `CourseTextAreaField` e `CourseOptionField` para os formulários de curso, capítulo e aula.
-- Os erros do servidor são exibidos com `toast.error(errorMessage(error))`, e o sucesso com um `toast.success` traduzido.
+- Os erros do servidor são exibidos com `toast.error(errorMessage(error))`, e o sucesso com um `toast.success` traduzido. Um sucesso que a página seguinte mostra, como o do formulário de redefinição de senha na página de login, passa `position: "top-center"`, para que o toast nunca cubra o botão de envio dessa página.
 
 ### Os botões de envio continuam habilitados
 

@@ -78,7 +78,7 @@ metaDescription: "/admin/users のユーザー管理: サーバー側で絞り�
 
 ## 招待 [#invitations]
 
-`/admin/users/invitations` の **ユーザーを招待** は `InviteUserDialog`（`invite-user-dialog.tsx`）を開きます。これは `invitationZodSchemas.createInvitation` で検証する TanStack Form のフォームで、メールアドレス、`auth.roles.ts` の `ROLE_VALUES` から選ぶロール、メールの言語を入力します。メールの言語の初期値は管理者自身の言語です。`createInvitation`（`src/modules/invitation/use-cases/create-invitation.ts`、権限 `user: ["create"]`、`INVITATION_RATE_LIMIT` でレート制限）は、すでにアカウントか未承諾の招待があるアドレスを `CONFLICT` で拒否し、招待を保存して、`sendInvitationEmail` でリンクをメールで送信します。メールを送信できなかった場合、招待は再び削除されます。
+`/admin/users/invitations` の **ユーザーを招待** は `InviteUserDialog`（`invite-user-dialog.tsx`）を開きます。これは `invitationZodSchemas.createInvitation` で検証する TanStack Form のフォームで、メールアドレス、`auth.roles.ts` の `ROLE_VALUES` から選ぶロール、メールの言語を入力します。メールの言語の初期値は管理者自身の言語です。`createInvitation`（`src/modules/invitation/use-cases/create-invitation.ts`、権限 `user: ["create", "set-role"]`（ロールを付けて新しいユーザーを作るときと同じ）、`INVITATION_RATE_LIMIT` でレート制限）は、すでにアカウントか未承諾の招待があるアドレスを `CONFLICT` で拒否し、招待を保存して、`sendInvitationEmail` でリンクをメールで送信します。メールを送信できなかった場合、招待は再び削除されます。
 
 `invitation` テーブルには、誰が誰を招待し、その招待がどうなったかが記録されます。
 
@@ -93,7 +93,7 @@ metaDescription: "/admin/users のユーザー管理: サーバー側で絞り�
 
 ユーザーへの外部キーは `ON DELETE SET NULL` なので、記録はそこに記載されたアカウントより長く残ります。`accepted_at` と `revoked_at` が空の行に限った `email` の部分ユニークインデックスにより、アドレスごとに未承諾の招待は 1 件だけになります。
 
-このタブは、`listInvitations`（`user: ["list"]`）で未承諾の招待を、保留中のものもリンクの期限が切れたものも含めて、`useInvitationColumns`（`invitation-columns.tsx`）を使った `DataGrid` に一覧表示します。このグリッドはブラウザー内で、メールアドレスと招待者で検索し、メールアドレス、ロール、ステータス、招待者、送信日、有効期限の日で絞り込みます。各行の先頭には選択した招待をエクスポートするためのチェックボックスがあり、末尾には `InvitationRowActions` の ⋯ メニューがあります。メニューには **再送信** があり、区切り線の後に **取り消す** があります。**再送信**（`resendInvitation`、招待と同じレート制限）は新しいリンクを送信します。新しいリンクはトークンを置き換え、有効期間を最初から数え直すため、以前のリンクは使えなくなります。**取り消す**（`revokeInvitation`）は最初に確認を求め、その後に管理者と日時を記録します。以後、リンクを開くと招待が取り消されたことが表示されます。
+このタブは、`listInvitations`（`user: ["list"]`）で未承諾の招待を、保留中のものもリンクの期限が切れたものも含めて、`useInvitationColumns`（`invitation-columns.tsx`）を使った `DataGrid` に一覧表示します。このグリッドはブラウザー内で、メールアドレスと招待者で検索し、メールアドレス、ロール、ステータス、招待者、送信日、有効期限の日で絞り込みます。各行の先頭には選択した招待をエクスポートするためのチェックボックスがあり、末尾には `InvitationRowActions` の ⋯ メニューがあります。メニューには **再送信** があり、区切り線の後に **取り消す** があります。**再送信**（`resendInvitation`、招待と同じ権限とレート制限）は新しいリンクを送信します。新しいリンクはトークンを置き換え、有効期間を最初から数え直すため、以前のリンクは使えなくなります。**取り消す**（`revokeInvitation`）は最初に確認を求め、その後に管理者と日時を記録します。以後、リンクを開くと招待が取り消されたことが表示されます。
 
 リンクは `/auth/invite?token=…`（`src/routes/auth.invite.tsx`）を開きます。`getInvitation` は招待先のアドレス、ロール、リンクのステータス（`INVITATION_STATUS`）を返し、ページには次のいずれかが表示されます。
 

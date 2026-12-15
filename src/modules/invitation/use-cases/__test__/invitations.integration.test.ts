@@ -16,7 +16,7 @@ import {
   signUpAndVerify,
 } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { AUTH_ERRORS } from "~/src/integrations/better-auth/auth.errors"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { ROLE_CODES, type Role } from "~/src/integrations/better-auth/auth.roles"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
@@ -50,7 +50,14 @@ const signedInAdmin = async () => {
   return admin
 }
 
-const invite = (email: string, role: (typeof ROLE_CODES)[keyof typeof ROLE_CODES] = ROLE_CODES.CUSTOMER) =>
+const signedInAs = async (role: Role) => {
+  const account = await signUpAndVerify()
+  await db.update(user).set({ role, twoFactorEnabled: true }).where(eq(user.id, account.userId))
+  actAs(account.headers)
+  return account
+}
+
+const invite = (email: string, role: Role = ROLE_CODES.CUSTOMER) =>
   executeMutation(createInvitationMutation, { email, locale: "pl-PL", role })
 
 const inviteToken = (email: string): string => emailToken(email, ROUTES.AUTH.INVITE)
@@ -75,6 +82,38 @@ const openId = async (email: string): Promise<string> => {
 
 afterEach(() => {
   vi.restoreAllMocks()
+})
+
+describe("who may manage invitations", () => {
+  it.each([
+    { caller: "an editor", code: ERROR_CODES.FORBIDDEN, enter: () => signedInAs(ROLE_CODES.EDITOR) },
+    { caller: "a customer", code: ERROR_CODES.FORBIDDEN, enter: () => signedInAs(ROLE_CODES.CUSTOMER) },
+    {
+      caller: "a signed-out visitor",
+      code: ERROR_CODES.UNAUTHORIZED,
+      enter: () => {
+        actAs(browserHeaders())
+      },
+    },
+  ])("refuses every invitation function to $caller with $code, and changes nothing", async ({ code, enter }) => {
+    const admin = await signedInAdmin()
+    const email = inviteeEmail()
+    await invite(email, ROLE_CODES.ADMIN)
+    const id = await openId(email)
+    const refused = inviteeEmail()
+    await enter()
+
+    await expect(invite(refused, ROLE_CODES.ADMIN)).rejects.toThrow(code)
+    await expect(executeQuery(listInvitationsQuery)).rejects.toThrow(code)
+    await expect(executeMutation(resendInvitationMutation, { id })).rejects.toThrow(code)
+    await expect(executeMutation(revokeInvitationMutation, { id })).rejects.toThrow(code)
+
+    actAs(admin.headers)
+    await expect(openInvitation(email)).resolves.toMatchObject({ id, role: ROLE_CODES.ADMIN, status: INVITATION_STATUS.PENDING })
+    await expect(openInvitation(refused)).resolves.toBeUndefined()
+    expect(getSentEmails(email)).toHaveLength(1)
+    expect(getSentEmails(refused)).toStrictEqual([])
+  })
 })
 
 describe("inviting a user", () => {

@@ -54,6 +54,19 @@ export const TEAM_FLOWS = [
   },
   {
     feature: FLOW_FEATURE.ADMIN_USERS,
+    id: "admin-invitations-refused",
+    outcome:
+      "A customer and a signed-out visitor are refused by every invitation server function an admin uses (list, create, resend, revoke), and nothing changes",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "admin-invitations.spec.ts",
+        title: "a customer and a signed-out visitor are refused by every invitation server function an admin uses, and nothing changes",
+      },
+    ],
+  },
+  {
+    feature: FLOW_FEATURE.ADMIN_USERS,
     id: "admin-roles",
     outcome: "The admin defines a role with its permissions and gives it to a user",
     reason: "The roles are admin, editor and customer in auth.roles.ts; there is no role editor.",

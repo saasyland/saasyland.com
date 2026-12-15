@@ -1,18 +1,23 @@
 import type { Browser, Page } from "@playwright/test"
 
+import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+
 import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
 import { accessibilityViolations, COLOR_SCHEMES } from "~/e2e/fixtures/accessibility"
+import { ownAddress } from "~/e2e/fixtures/address"
 import { expect, test } from "~/e2e/fixtures/auth"
 import { filterByOption, gridMessages, gridOf, hideColumn, removeFilter, resetLayout } from "~/e2e/fixtures/data-grid"
+import { getSentEmails } from "~/e2e/fixtures/emails"
 import { expectInvitationEmail } from "~/e2e/fixtures/invitation-emails"
 import { approveGitHub } from "~/e2e/fixtures/github"
+import { builtServerFunctions, callServerFunction } from "~/e2e/fixtures/server-functions"
 import type { AuthPage } from "~/e2e/pages"
 import { APP_NAVIGATION_WAIT_UNTIL, BasePage, recordRenderedLocations, RENDERED_LOCATION_KEY } from "~/e2e/pages/base-page"
 import invitationsMessages from "~/messages/en-US/pages.admin.users.invitations.json" with { type: "json" }
 import usersMessages from "~/messages/en-US/pages.admin.users.json" with { type: "json" }
 import twoFactorSetupMessages from "~/messages/en-US/pages.auth.two-factor-setup.json" with { type: "json" }
 
-const [admin] = TEST_ACCOUNTS
+const [admin, customer] = TEST_ACCOUNTS
 
 const INVITATIONS_PAGE = "/admin/users/invitations"
 
@@ -20,6 +25,8 @@ const TWO_FACTOR_SETUP = /\/auth\/two-factor-setup(?:\?.*)?$/u
 const INVITEE_NAME = "Invited Admin"
 const GITHUB_ID_RANGE = 1e9
 const GITHUB_RETURN = "/auth/callback?redirect="
+const INVITATION_USE_CASES = "src/modules/invitation/use-cases/"
+const INVITEE_FUNCTIONS: readonly string[] = ["acceptInvitation", "claimInvitation", "getInvitation"]
 
 const inviteeEmail = (): string => `invited.${crypto.randomUUID()}@example.test`
 
@@ -269,4 +276,51 @@ test("the admin searches the open invitations, filters them by role, hides a col
     table.expiresAt,
     gridMessages.actions.header,
   ])
+})
+
+test("a customer and a signed-out visitor are refused by every invitation server function an admin uses, and nothing changes", async ({
+  appPage,
+  authPage,
+  baseURL,
+  page,
+  playwright,
+  request,
+}) => {
+  const origin = new URL(baseURL ?? "").origin
+  const functions = (await builtServerFunctions()).filter(
+    ({ file, name }) => file.startsWith(INVITATION_USE_CASES) && !INVITEE_FUNCTIONS.includes(name),
+  )
+  expect(functions.map(({ name }) => name).toSorted()).toStrictEqual([
+    "createInvitation",
+    "listInvitations",
+    "resendInvitation",
+    "revokeInvitation",
+  ])
+  await openInvitations({ appPage, authPage, page })
+  const email = inviteeEmail()
+  await invite(page, email, "Admin")
+  await expectInvitationEmail(request, email)
+
+  const visitor = await playwright.request.newContext({ baseURL: origin })
+  const signedIn = await playwright.request.newContext({ baseURL: origin })
+  const signIn = await signedIn.post("/api/auth/sign-in/email", {
+    data: { email: customer.email, password: TEST_PASSWORD },
+    headers: { "CF-Connecting-IP": ownAddress(), Origin: origin },
+  })
+  expect(signIn.ok()).toBe(true)
+  for (const serverFunction of functions) {
+    expect(await callServerFunction(visitor, serverFunction, { origin }), `${serverFunction.name} signed out`).toContain(
+      `"${ERROR_CODES.UNAUTHORIZED}"`,
+    )
+    expect(await callServerFunction(signedIn, serverFunction, { origin }), `${serverFunction.name} as a customer`).toContain(
+      `"${ERROR_CODES.FORBIDDEN}"`,
+    )
+  }
+  await visitor.dispose()
+  await signedIn.dispose()
+
+  await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  await appPage.waitForAppReady()
+  await expect(rowOf(page, email)).toContainText("Pending")
+  expect(await getSentEmails(request, email)).toHaveLength(1)
 })

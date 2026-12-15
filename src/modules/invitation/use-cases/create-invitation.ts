@@ -16,7 +16,7 @@ import { sendInvitationEmail } from "~/src/modules/invitation/use-cases/send-inv
 import { user } from "~/src/modules/user/user.schema"
 
 export const createInvitation = createServerFn({ method: "POST" })
-  .middleware([withRateLimit("create-invitation", INVITATION_RATE_LIMIT), authorized({ user: ["create"] })])
+  .middleware([withRateLimit("create-invitation", INVITATION_RATE_LIMIT), authorized({ user: ["create", "set-role"] })])
   .validator((input: Invitation["createInvitation"]) => invitationZodSchemas.createInvitation.parse(input))
   .handler(async ({ context, data }) => {
     const email = data.email.toLowerCase()

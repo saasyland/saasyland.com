@@ -11,12 +11,12 @@ import { ENVIRONMENT, appHostsForMode } from "~/src/modules/_core/constants/api"
 
 import { BLOG_TAG } from "~/src/data/blog"
 
+import { postMdxProblems } from "~/src/lib/blog-mdx"
 import { CHANGELOG_DIRECTORY, ENTRY_KEY, entryItems, pullRequestOf } from "~/src/lib/changelog"
 import { formOfAddressProblems } from "~/src/lib/forms-of-address"
 import { type TagGrammar, jsxTags, textOutsideJsxTags } from "~/src/lib/jsx-tags"
 import { noBreakSpaceProblems, percentSpaceProblems, productNameSpaceProblems } from "~/src/lib/no-break-spaces"
 import { packageVersionProblems } from "~/src/lib/package-versions"
-import { postMdxProblems, splitPost } from "~/src/lib/post-mdx"
 import { ROUTE_PATHS } from "~/src/lib/route-paths"
 import { buildTitle, sharedSnippetProblems, snippetLengthProblems, untranslatedSnippetProblems } from "~/src/lib/seo"
 import { codeUnitOrder } from "~/src/lib/sort-order"
@@ -391,7 +391,7 @@ export const mdxProblems = (translation: Translation): string[] => {
   }
 
   if (label.startsWith(BLOG_PREFIX)) {
-    problems.push(...postMdxProblems(splitPost(target).body).map((problem) => `${label}, ${problem}`))
+    problems.push(...postMdxProblems(frontmatter(target).content).map((problem) => `${label}, ${problem}`))
   }
 
   if (textOutsideJsxTags(proseWithoutCode(target).replaceAll(ESCAPED_BRACE_PATTERN, "")).some((text) => BRACE_PATTERN.test(text))) {

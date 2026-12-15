@@ -247,8 +247,8 @@ describe("check-content blog posts", () => {
 
     expect(mdxProblems({ label: POST_LABEL, locale: "de-DE", source, target: source })).toStrictEqual(
       expect.arrayContaining([
-        `${POST_LABEL}, line 1: an import or export statement runs code`,
-        `${POST_LABEL}, line 3: <Callout> has an attribute that is code rather than text, a literal or a frontmatter field`,
+        `${POST_LABEL}, line 2: an import or export statement runs code`,
+        `${POST_LABEL}, line 4: <Callout> has an attribute that is code rather than text, a literal or a frontmatter field`,
       ]),
     )
     expect(mdxProblems({ label: EXAMPLE_LABEL, locale: "de-DE", source, target: source })).not.toContainEqual(

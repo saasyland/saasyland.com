@@ -30,7 +30,8 @@ import { localeField, slugField } from "~/src/modules/_core/utils/zod-fields"
 
 import { GITHUB_MAIN_BRANCH } from "~/src/data/github"
 
-import { changelogFilePath, postFilePath, postMdxProblems, postUrl } from "~/src/lib/post-mdx"
+import { postMdxProblems } from "~/src/lib/blog-mdx"
+import { changelogFilePath, postFilePath, postUrl } from "~/src/lib/post-mdx"
 import { formatPostText } from "~/src/lib/post-text"
 
 import type changelogMessages from "~/messages/en-US/post-editor.changelog.json"

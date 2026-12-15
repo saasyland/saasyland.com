@@ -15,9 +15,8 @@
   },
   "logo": {
     "title": "Logo",
-    "description": "O logo da empresa. Imagens PNG e WebP mantêm o fundo transparente.",
+    "description": "O logo da empresa, em {types} de até {max, number} MB, reduzido para caber em {side, number, ::group-off} × {side, number, ::group-off} pixels mantendo as proporções e a transparência.",
     "choose": "Escolher uma imagem",
-    "hint": "{types}, até {max, number} MB. Ele é reduzido para caber em {side, number, ::group-off} × {side, number, ::group-off} pixels, mantendo as proporções e a transparência.",
     "preview": "Logo de {name}",
     "upload": "Enviar logo",
     "replace": "Substituir logo",

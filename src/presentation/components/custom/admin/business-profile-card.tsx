@@ -30,7 +30,7 @@ import { uploadBusinessLogoMutation } from "~/src/modules/business-profile/use-c
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 import { useFileSize } from "~/src/hooks/use-file-size"
 
-import { SETTINGS_ACTIONS_CLASS, SETTINGS_CONTROL_CLASS, SETTINGS_ROW_CLASS } from "~/src/data/auth"
+import { SETTINGS_CONTROL_CLASS, SETTINGS_ROW_CLASS } from "~/src/data/auth"
 import { TEXT_SEPARATOR } from "~/src/data/typography"
 
 import { encodeContainedImage } from "~/src/lib/image-encoding"
@@ -258,9 +258,8 @@ export const BusinessLogoCard = (): JSX.Element => {
               <FieldTitle>
                 <h3>{t("title")}</h3>
               </FieldTitle>
-              <FieldDescription>{t("description")}</FieldDescription>
               <FieldDescription>
-                {t("hint", {
+                {t("description", {
                   max: BUSINESS_LOGO_MAX_MEGABYTES,
                   side: String(BUSINESS_LOGO_MAX_SIDE),
                   types: format.list(SOURCE_NAMES, { type: "disjunction" }),
@@ -269,7 +268,7 @@ export const BusinessLogoCard = (): JSX.Element => {
             </FieldContent>
             <div className={SETTINGS_CONTROL_CLASS}>
               <div
-                className="flex size-28 items-center justify-center self-end overflow-hidden rounded-md border border-border bg-muted/40 p-3"
+                className="flex size-28 items-center justify-center self-start overflow-hidden rounded-md border border-border bg-muted/40 p-3 @md/field-group:self-end"
                 data-slot="business-logo"
               >
                 {logo !== null && (
@@ -282,14 +281,22 @@ export const BusinessLogoCard = (): JSX.Element => {
                 )}
                 {logo === null && <Building2 aria-hidden className="size-8 text-muted-foreground" />}
               </div>
-              <div className="flex flex-wrap items-center justify-end gap-3">
-                {field.state.value && (
-                  <span className="min-w-0 truncate font-mono text-spec text-muted-foreground">
-                    {field.state.value.name}
-                    {TEXT_SEPARATOR}
-                    {fileSize(field.state.value.size)}
-                  </span>
-                )}
+              {field.state.value && (
+                <span className="min-w-0 truncate font-mono text-spec text-muted-foreground @md/field-group:text-right">
+                  {field.state.value.name}
+                  {TEXT_SEPARATOR}
+                  {fileSize(field.state.value.size)}
+                </span>
+              )}
+              {isFieldInvalid(field) && (
+                <ValidationFieldError
+                  id={LOGO_FILE_ERROR_ID}
+                  message={fieldErrorMessage(field.state.meta.errors)}
+                  namespace={VALIDATION_NAMESPACE}
+                  params={BUSINESS_PROFILE_VALIDATION_PARAMS}
+                />
+              )}
+              <div className="flex flex-wrap items-center justify-start gap-2 @md/field-group:justify-end">
                 <FileTrigger
                   acceptedFileTypes={ACCEPTED_TYPES}
                   onSelect={(files) => {
@@ -302,16 +309,6 @@ export const BusinessLogoCard = (): JSX.Element => {
                     {t("choose")}
                   </Button>
                 </FileTrigger>
-              </div>
-              {isFieldInvalid(field) && (
-                <ValidationFieldError
-                  id={LOGO_FILE_ERROR_ID}
-                  message={fieldErrorMessage(field.state.meta.errors)}
-                  namespace={VALIDATION_NAMESPACE}
-                  params={BUSINESS_PROFILE_VALIDATION_PARAMS}
-                />
-              )}
-              <div className={SETTINGS_ACTIONS_CLASS}>
                 {logo !== null && (
                   <AlertDialogTrigger>
                     <Button isPending={remove.isPending} size="sm" variant="outline">

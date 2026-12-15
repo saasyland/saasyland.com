@@ -15,9 +15,8 @@
   },
   "logo": {
     "title": "Logo",
-    "description": "The logo of the business. PNG and WebP images keep their transparent background.",
+    "description": "The logo of the business, in {types} up to {max, number} MB, scaled to fit within {side, number, ::group-off} × {side, number, ::group-off} pixels with its proportions and transparency kept.",
     "choose": "Choose an image",
-    "hint": "{types}, up to {max, number} MB. It is scaled to fit within {side, number, ::group-off} × {side, number, ::group-off} pixels, with its proportions and transparency kept.",
     "preview": "Logo of {name}",
     "upload": "Upload logo",
     "replace": "Replace logo",

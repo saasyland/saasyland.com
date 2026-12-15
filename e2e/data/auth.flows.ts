@@ -1076,15 +1076,15 @@ export const AUTH_FLOWS = [
     feature: FLOW_FEATURE.I18N,
     id: "settings-small-phone",
     outcome:
-      "Every section of /app/settings and /admin/settings fits a 360 px window in English, German and Polish without scrolling sideways, its card inside its column",
+      "Every section of /app/settings and /admin/settings fits a 360 px window in English, German and Polish without scrolling sideways, its card inside its column and every entry of its menu whole, on rows that wrap",
     status: FLOW_STATUS.COVERED,
     tests: [
-      { spec: "settings-sections.spec.ts", title: "settings sections › every settings section at /app/settings fits a 360 px phone in en-US" },
-      { spec: "settings-sections.spec.ts", title: "settings sections › every settings section at /app/settings fits a 360 px phone in de-DE" },
-      { spec: "settings-sections.spec.ts", title: "settings sections › every settings section at /app/settings fits a 360 px phone in pl-PL" },
-      { spec: "settings-sections.spec.ts", title: "settings sections › every settings section at /admin/settings fits a 360 px phone in en-US" },
-      { spec: "settings-sections.spec.ts", title: "settings sections › every settings section at /admin/settings fits a 360 px phone in de-DE" },
-      { spec: "settings-sections.spec.ts", title: "settings sections › every settings section at /admin/settings fits a 360 px phone in pl-PL" },
+      { spec: "settings-sections.spec.ts", title: "settings sections › every settings section at /app/settings and its whole menu fit a 360 px phone in en-US" },
+      { spec: "settings-sections.spec.ts", title: "settings sections › every settings section at /app/settings and its whole menu fit a 360 px phone in de-DE" },
+      { spec: "settings-sections.spec.ts", title: "settings sections › every settings section at /app/settings and its whole menu fit a 360 px phone in pl-PL" },
+      { spec: "settings-sections.spec.ts", title: "settings sections › every settings section at /admin/settings and its whole menu fit a 360 px phone in en-US" },
+      { spec: "settings-sections.spec.ts", title: "settings sections › every settings section at /admin/settings and its whole menu fit a 360 px phone in de-DE" },
+      { spec: "settings-sections.spec.ts", title: "settings sections › every settings section at /admin/settings and its whole menu fit a 360 px phone in pl-PL" },
     ],
   },
 ] as const satisfies readonly Flow[]

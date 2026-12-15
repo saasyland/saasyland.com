@@ -16,7 +16,7 @@ import { ROUTES } from "~/src/routes"
 const WIDE_VIEWPORT = "(min-width: 64rem)"
 
 const TRIGGER_CLASS =
-  "flex-none px-0 text-sm lg:h-auto lg:justify-start lg:py-1.5 lg:pr-2 lg:pl-3 lg:text-left lg:whitespace-normal lg:before:absolute lg:before:inset-y-1 lg:before:-left-0.5 lg:before:w-0.5 lg:before:rounded-full lg:after:hidden lg:data-selected:before:bg-primary"
+  "h-8 flex-none px-0 text-sm lg:h-auto lg:justify-start lg:py-1.5 lg:pr-2 lg:pl-3 lg:text-left lg:whitespace-normal lg:before:absolute lg:before:inset-y-1 lg:before:-left-0.5 lg:before:w-0.5 lg:before:rounded-full lg:after:hidden lg:data-selected:before:bg-primary"
 
 const subscribeToViewport = (onChange: () => void): (() => void) => {
   const query = globalThis.matchMedia(WIDE_VIEWPORT)
@@ -48,7 +48,7 @@ export const SettingsTabs = ({ children, selectedKey, to }: SettingsTabsProps): 
   return (
     <Tabs className={SETTINGS_LAYOUT_CLASS} orientation={isWide ? "vertical" : "horizontal"} selectedKey={selected}>
       <TabsList
-        className="no-scrollbar w-full justify-start gap-6 overflow-x-auto lg:sticky lg:top-8 lg:flex-col lg:items-stretch lg:gap-0.5 lg:overflow-visible lg:border-l lg:border-border lg:p-0 lg:group-data-horizontal/tabs:h-auto"
+        className="w-full flex-wrap justify-start gap-x-5 gap-y-2 group-data-horizontal/tabs:h-auto lg:sticky lg:top-8 lg:flex-col lg:items-stretch lg:gap-0.5 lg:border-l lg:border-border lg:p-0"
         variant="line"
       >
         {sections.map((section) => (

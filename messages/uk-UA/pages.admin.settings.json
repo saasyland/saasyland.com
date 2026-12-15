@@ -15,9 +15,8 @@
   },
   "logo": {
     "title": "Логотип",
-    "description": "Логотип компанії. Зображення PNG і WebP зберігають прозоре тло.",
+    "description": "Логотип компанії у форматі {types}, до {max, number} МБ, вписується в {side, number, ::group-off} × {side, number, ::group-off} пікселів зі збереженням пропорцій і прозорості.",
     "choose": "Вибрати зображення",
-    "hint": "{types}, до {max, number} МБ. Зображення вписується в {side, number, ::group-off} × {side, number, ::group-off} пікселів зі збереженням пропорцій і прозорості.",
     "preview": "Логотип {name}",
     "upload": "Завантажити логотип",
     "replace": "Замінити логотип",

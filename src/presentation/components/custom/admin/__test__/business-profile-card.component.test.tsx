@@ -154,7 +154,11 @@ describe("business logo card", () => {
 
     expect(screen.getByRole("heading", { level: 3, name: logoMessages.title })).toBeVisible()
     expect(container.querySelector("[data-slot=business-logo] img")).toBeNull()
-    expect(screen.getByText(/^AVIF, JPEG, PNG, or WEBP, up to 10 MB\. It is scaled to fit within 512 × 512 pixels/u)).toBeVisible()
+    expect(
+      screen.getByText(
+        /^The logo of the business, in AVIF, JPEG, PNG, or WEBP up to 10\sMB, scaled to fit within 512 × 512\spixels with its proportions and transparency kept\.$/u,
+      ),
+    ).toBeVisible()
     expect(screen.getByRole("button", { name: logoMessages.upload })).toBeVisible()
     expect(screen.queryByRole("button", { name: logoMessages.remove })).toBeNull()
   })

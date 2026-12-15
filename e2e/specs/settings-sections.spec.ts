@@ -58,6 +58,17 @@ const expectFitsSmallPhone = async (page: Page): Promise<void> => {
     return (card?.getBoundingClientRect().right ?? 0) - panel.getBoundingClientRect().right
   })
   expect(overhang).toBeLessThanOrEqual(CARD_EDGE_TOLERANCE_PX)
+  const clipped = await page.getByRole("tablist").evaluate((menu, tolerance) => {
+    const edges = menu.getBoundingClientRect()
+    return [...menu.querySelectorAll("[role=tab]")]
+      .filter((tab) => {
+        const box = tab.getBoundingClientRect()
+        return box.left < edges.left - tolerance || box.right > edges.right + tolerance || tab.scrollWidth > tab.clientWidth
+      })
+      .map((tab) => tab.textContent)
+  }, CARD_EDGE_TOLERANCE_PX)
+  expect(clipped).toEqual([])
+  expect(await page.getByRole("tablist").evaluate((menu) => menu.scrollWidth - menu.clientWidth)).toBeLessThanOrEqual(0)
 }
 
 test.describe("settings sections", () => {
@@ -143,7 +154,7 @@ test.describe("settings sections", () => {
 
   for (const locale of SMALL_PHONE_LOCALES) {
     for (const { account, address, sections } of SMALL_PHONE_PAGES) {
-      test(`every settings section at ${address} fits a ${String(SMALL_PHONE_VIEWPORT.width)} px phone in ${locale}`, async ({
+      test(`every settings section at ${address} and its whole menu fit a ${String(SMALL_PHONE_VIEWPORT.width)} px phone in ${locale}`, async ({
         appPage,
         authPage,
         page,

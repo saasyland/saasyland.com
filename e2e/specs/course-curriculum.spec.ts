@@ -2,8 +2,7 @@ import type { Locator, Page } from "@playwright/test"
 
 import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
 import { expect, test } from "~/e2e/fixtures/auth"
-import { findCourse } from "~/e2e/fixtures/course-admin"
-import { chooseRowAction } from "~/e2e/fixtures/data-grid"
+import { deleteLeftoverCourse, saveCurriculumMove } from "~/e2e/fixtures/course-admin"
 import { dragOnto } from "~/e2e/fixtures/drag"
 import type { AuthPage } from "~/e2e/pages"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
@@ -60,51 +59,50 @@ test("an administrator orders chapters and lessons by dragging them, a lesson in
 }) => {
   const slug = `e2e-${crypto.randomUUID().slice(0, 8)}`
   await signInAsAdmin(page, authPage)
-  await page.goto("/admin/courses/create", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
-  await page.getByLabel("Title", { exact: true }).fill(COURSE_TITLE)
-  await page.getByLabel("Summary", { exact: true }).fill("A course whose curriculum is ordered by dragging.")
-  await page.getByLabel("URL slug").fill(slug)
-  await choose(page.locator("form"), "Status", "Published")
-  await page.getByRole("button", { name: "Create course" }).click()
-  await expect(page).toHaveURL(/\/admin\/courses\/[\da-f-]{36}$/u)
-  await addChapter(page, "Basics")
-  await addChapter(page, "Shipping")
-  await addLesson(page, "Basics", "Install")
-  await addLesson(page, "Basics", "Deploy")
-  await addLesson(page, "Shipping", "Monitor")
-  await expect.poll(() => order(page)).toStrictEqual(["Basics", "Install", "Deploy", "Shipping", "Monitor"])
+  try {
+    await page.goto("/admin/courses/create", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await appPage.waitForAppReady()
+    await page.getByLabel("Title", { exact: true }).fill(COURSE_TITLE)
+    await page.getByLabel("Summary", { exact: true }).fill("A course whose curriculum is ordered by dragging.")
+    await page.getByLabel("URL slug").fill(slug)
+    await choose(page.locator("form"), "Status", "Published")
+    await page.getByRole("button", { name: "Create course" }).click()
+    await expect(page).toHaveURL(/\/admin\/courses\/[\da-f-]{36}$/u)
+    await addChapter(page, "Basics")
+    await addChapter(page, "Shipping")
+    await addLesson(page, "Basics", "Install")
+    await addLesson(page, "Basics", "Deploy")
+    await addLesson(page, "Shipping", "Monitor")
+    await expect.poll(() => order(page)).toStrictEqual(["Basics", "Install", "Deploy", "Shipping", "Monitor"])
 
-  const deploy = curriculum(page).getByRole("row", { name: "Deploy" })
-  const monitor = curriculum(page).getByRole("row", { name: "Monitor" })
-  await dragOnto(deploy, monitor, { from: { x: 24, y: 16 }, to: { x: 40, y: 4 } })
-  await expect.poll(() => order(page)).toStrictEqual(["Basics", "Install", "Shipping", "Deploy", "Monitor"])
+    const deploy = curriculum(page).getByRole("row", { name: "Deploy" })
+    const monitor = curriculum(page).getByRole("row", { name: "Monitor" })
+    await saveCurriculumMove(page, async () => dragOnto(deploy, monitor, { from: { x: 24, y: 16 }, to: { x: 40, y: 4 } }))
+    await expect.poll(() => order(page)).toStrictEqual(["Basics", "Install", "Shipping", "Deploy", "Monitor"])
 
-  await curriculum(page).getByRole("row", { name: "Shipping" }).focus()
-  await page.keyboard.press("ArrowRight")
-  await expect(page.getByRole("button", { name: "Drag Shipping" })).toBeFocused()
-  const dropTarget = page.locator(":focus")
-  await page.keyboard.press("Enter")
-  await expect(dropTarget).toHaveAttribute("aria-label", "Insert after Monitor")
-  await page.keyboard.press("ArrowUp")
-  await expect(dropTarget).toHaveAttribute("aria-label", "Insert between Install and Shipping")
-  await page.keyboard.press("ArrowUp")
-  await expect(dropTarget).toHaveAttribute("aria-label", "Insert before Basics")
-  await page.keyboard.press("Enter")
-  await expect.poll(() => order(page)).toStrictEqual(["Shipping", "Deploy", "Monitor", "Basics", "Install"])
+    await curriculum(page).getByRole("row", { name: "Shipping" }).focus()
+    await page.keyboard.press("ArrowRight")
+    await expect(page.getByRole("button", { name: "Drag Shipping" })).toBeFocused()
+    const dropTarget = page.locator(":focus")
+    await page.keyboard.press("Enter")
+    await expect(dropTarget).toHaveAttribute("aria-label", "Insert after Monitor")
+    await page.keyboard.press("ArrowUp")
+    await expect(dropTarget).toHaveAttribute("aria-label", "Insert between Install and Shipping")
+    await page.keyboard.press("ArrowUp")
+    await expect(dropTarget).toHaveAttribute("aria-label", "Insert before Basics")
+    await saveCurriculumMove(page, async () => page.keyboard.press("Enter"))
+    await expect.poll(() => order(page)).toStrictEqual(["Shipping", "Deploy", "Monitor", "Basics", "Install"])
 
-  await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
-  await expect.poll(() => order(page)).toStrictEqual(["Shipping", "Deploy", "Monitor", "Basics", "Install"])
+    await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await appPage.waitForAppReady()
+    await expect.poll(() => order(page)).toStrictEqual(["Shipping", "Deploy", "Monitor", "Basics", "Install"])
 
-  const visitor = await browser.newPage()
-  await visitor.goto(`/courses/${slug}/install`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  const neighbours = visitor.getByRole("navigation", { name: "Previous and next lessons" })
-  await expect(neighbours.getByRole("link", { name: /Monitor/u })).toBeVisible()
-  await visitor.close()
-
-  const row = await findCourse(page, appPage, slug)
-  await chooseRowAction(row, `Actions for ${COURSE_TITLE}`, "Delete")
-  await page.getByRole("alertdialog").getByRole("button", { name: "Delete course" }).click()
-  await expect(row).toHaveCount(0)
+    const visitor = await browser.newPage()
+    await visitor.goto(`/courses/${slug}/install`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    const neighbours = visitor.getByRole("navigation", { name: "Previous and next lessons" })
+    await expect(neighbours.getByRole("link", { name: /Monitor/u })).toBeVisible()
+    await visitor.close()
+  } finally {
+    await deleteLeftoverCourse(page, appPage, { slug })
+  }
 })

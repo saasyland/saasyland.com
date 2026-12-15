@@ -12,6 +12,7 @@ import { expect } from "~/e2e/fixtures/test"
 const [admin] = TEST_ACCOUNTS
 
 const MOVE_COURSE_FUNCTION = "moveCourse"
+const REORDER_CURRICULUM_FUNCTION = "reorderCurriculum"
 
 const FIRST_BODY_ROW = 1
 
@@ -101,11 +102,17 @@ export const courseGrid = (page: Page): Locator => gridOf(page, coursesMessages.
 
 export const courseRow = (page: Page, slug: string): Locator => courseGrid(page).getByRole("row").filter({ hasText: slug })
 
-export const findCourse = async (page: Page, appPage: BasePage, slug: string): Promise<Locator> => {
+const searchCourses = async (page: Page, appPage: BasePage, slug: string): Promise<Locator> => {
   await page.goto(ROUTES.ADMIN.COURSES.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await appPage.waitForAppReady()
   const grid = courseGrid(page)
   await grid.getByRole("searchbox", { name: coursesMessages.table.search }).fill(slug)
+
+  return grid
+}
+
+export const findCourse = async (page: Page, appPage: BasePage, slug: string): Promise<Locator> => {
+  const grid = await searchCourses(page, appPage, slug)
   await expect(grid.locator("tbody tr")).toHaveCount(1)
   const row = courseRow(page, slug)
   await expect(row).toBeVisible()
@@ -119,19 +126,35 @@ export const openCatalogueOrder = async (page: Page, appPage: BasePage): Promise
   await showLargestPage(courseGrid(page))
 }
 
-export const deleteCourse = async (page: Page, appPage: BasePage, { slug }: Pick<DraftCourse, "slug">): Promise<void> => {
-  const row = await findCourse(page, appPage, slug)
+const deleteRow = async (row: Locator): Promise<void> => {
   await chooseRowAction(row, /^Actions for /u, coursesMessages.actions.delete)
-  await page.getByRole("alertdialog").getByRole("button", { name: "Delete course" }).click()
+  await row.page().getByRole("alertdialog").getByRole("button", { name: "Delete course" }).click()
   await expect(row).toHaveCount(0)
 }
 
-export const saveCourseMove = async (page: Page, move: () => Promise<void>): Promise<void> => {
-  const path = `${SERVER_FUNCTION_PATH}${(await builtServerFunction(MOVE_COURSE_FUNCTION)).id}`
+export const deleteCourse = async (page: Page, appPage: BasePage, { slug }: Pick<DraftCourse, "slug">): Promise<void> => {
+  await deleteRow(await findCourse(page, appPage, slug))
+}
+
+export const deleteLeftoverCourse = async (page: Page, appPage: BasePage, { slug }: Pick<DraftCourse, "slug">): Promise<void> => {
+  const grid = await searchCourses(page, appPage, slug)
+  await expect(grid.locator("tbody tr").filter({ hasNotText: slug })).toHaveCount(0)
+  const row = courseRow(page, slug)
+  if ((await row.count()) > 0) {
+    await deleteRow(row)
+  }
+}
+
+const saveMove = async (page: Page, serverFunction: string, move: () => Promise<void>): Promise<void> => {
+  const path = `${SERVER_FUNCTION_PATH}${(await builtServerFunction(serverFunction)).id}`
   const saved = page.waitForResponse((response) => new URL(response.url()).pathname === path)
   await move()
   expect((await saved).ok()).toBe(true)
 }
+
+export const saveCourseMove = async (page: Page, move: () => Promise<void>): Promise<void> => saveMove(page, MOVE_COURSE_FUNCTION, move)
+
+export const saveCurriculumMove = async (page: Page, move: () => Promise<void>): Promise<void> => saveMove(page, REORDER_CURRICULUM_FUNCTION, move)
 
 export const moveCourseToTop = async (appPage: BasePage, row: Locator): Promise<void> => {
   const handle = row.getByRole("button", { name: gridMessages.rows.handle })

@@ -61,6 +61,7 @@ Paczki szablonów CLI również pozostają w prywatnym buckecie R2. API licencji
 - Webhooki Polara są weryfikowane za pomocą `POLAR_WEBHOOK_SECRET` przed jakąkolwiek zmianą licencji.
 - Sekrety z `cloudflare:workers` odczytuje wyłącznie kod serwerowy: moduły wyłącznie serwerowe, handlery funkcji serwerowych i funkcje pomocnicze importowane tylko przez nie. `scripts/verify-build.ts` przerywa build, gdy zasób klienta importuje `cloudflare:workers`.
 - Obszary prywatne (`/admin`, `/app`, `/auth`, `/newsletter`) nigdy nie są prerenderowane, podobnie jak strony kursów, które pokazują każdemu widzowi jego blokady i postęp, oraz podgląd strony głównej pod `/preview`.
+- Wpis na blogu przyjmuje tylko tekst i komponenty bloga: `postMdxProblems` odrzuca `import`, `export`, wyrażenia w nawiasach klamrowych i inne komponenty w `savePostDraft` edytora i w `check:content`, bo build kompiluje wpis, a przeglądarki czytelników go wykonują, a funkcje serwerowe edytora wymagają deklaracji `blog` ([Blog](/docs/features/blog#checks)).
 
 ## Powiązane strony
 

@@ -132,5 +132,3 @@ export const formatPost = createClientOnlyFn(async (source: string): Promise<str
 
   return format(source, { ...POST_FORMAT_OPTIONS, plugins: [markdown, yaml] })
 })
-
-export const isValidMdx = (markdown: string): boolean => parseBlocks(markdown).isValid

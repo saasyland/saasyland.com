@@ -4,7 +4,6 @@ import { describe, expect, it } from "vite-plus/test"
 import {
   changelogFilePath,
   formatPost,
-  isValidMdx,
   isoDate,
   joinPost,
   mergeEditedBody,
@@ -77,11 +76,6 @@ describe("mergeEditedBody", () => {
   it("uses the editor's text as it is when a version does not parse or the blocks do not line up", () => {
     expect(mergeEditedBody({ edited: "<Broken>\n", normalized: NORMALIZED, original: ORIGINAL })).toBe("<Broken>\n")
     expect(mergeEditedBody({ edited: "One.\n", normalized: "One.\n\nTwo.\n", original: ORIGINAL })).toBe("One.\n")
-  })
-
-  it("tells MDX that parses from MDX that does not", () => {
-    expect(isValidMdx(ORIGINAL)).toBe(true)
-    expect(isValidMdx("<Callout>\nnever closed\n")).toBe(false)
   })
 })
 

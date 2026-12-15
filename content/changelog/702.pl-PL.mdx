@@ -1,0 +1,2 @@
+- Naprawiono: wpis na blogu przyjmuje tylko tekst, Markdown i komponenty bloga. Edytor wpisów odrzuca wpis, który importuje moduł, wykonuje wyrażenie w nawiasach klamrowych albo używa innego komponentu, podaje jego język i niczego nie commituje, a `bun run check:content` nie przechodzi przy takim wpisie. Zobacz [Blog](/docs/features/blog#checks).
+- Zmieniono: edytor wpisów ma własne uprawnienia, deklaracje `blog` do odczytu, zapisu i publikacji wpisu, które mają administratorzy i redaktorzy. Zobacz [Role i uprawnienia](/docs/guides/roles-and-permissions).

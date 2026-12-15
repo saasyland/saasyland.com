@@ -11,6 +11,7 @@ import { ENVIRONMENT, appHostsForMode } from "~/src/modules/_core/constants/api"
 
 import { BLOG_TAG } from "~/src/data/blog"
 
+import { postMdxProblems } from "~/src/lib/blog-mdx"
 import { CHANGELOG_DIRECTORY, ENTRY_KEY, entryItems, pullRequestOf } from "~/src/lib/changelog"
 import { formOfAddressProblems } from "~/src/lib/forms-of-address"
 import { type TagGrammar, jsxTags, textOutsideJsxTags } from "~/src/lib/jsx-tags"
@@ -389,6 +390,10 @@ export const mdxProblems = (translation: Translation): string[] => {
     problems.push(`Unresolved translation marker in ${label}`)
   }
 
+  if (label.startsWith(BLOG_PREFIX)) {
+    problems.push(...postMdxProblems(frontmatter(target).content).map((problem) => `${label}, ${problem}`))
+  }
+
   if (textOutsideJsxTags(proseWithoutCode(target).replaceAll(ESCAPED_BRACE_PATTERN, "")).some((text) => BRACE_PATTERN.test(text))) {
     problems.push(`A brace outside code in ${label} is an MDX expression, which fails when the page renders`)
   }
@@ -486,6 +491,6 @@ if (import.meta.main) {
   }
 
   console.log(
-    `✅ Content files, navigation, code examples, inline code, components, links and tables match across ${I18N.SUPPORTED_LOCALES.length} locales, the docs quote the code's own values, no title or metaTitle breaks a product name, and every exact version in the docs, blog and changelog follows its package.`,
+    `✅ Content files, navigation, code examples, inline code, components, links and tables match across ${I18N.SUPPORTED_LOCALES.length} locales, the docs quote the code's own values, no blog post runs code, no title or metaTitle breaks a product name, and every exact version in the docs, blog and changelog follows its package.`,
   )
 }

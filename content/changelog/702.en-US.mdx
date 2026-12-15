@@ -1,0 +1,2 @@
+- Fixed: a blog post takes text, Markdown and the blog's components only. The post editor refuses a post that imports a module, runs an expression in braces or uses another component, names its language and commits nothing, and `bun run check:content` fails on such a post. See [Blog](/docs/features/blog#checks).
+- Changed: the post editor has permissions of its own, the `blog` statements to read, save and publish a post, which admins and editors hold. See [Roles and permissions](/docs/guides/roles-and-permissions).

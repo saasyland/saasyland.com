@@ -16,6 +16,8 @@ describe("the website's access control", () => {
         ],
         "blog": [
           "read",
+          "update",
+          "publish",
         ],
         "category": [
           "create",
@@ -97,6 +99,8 @@ describe("the website's roles", () => {
         ],
         "blog": [
           "read",
+          "update",
+          "publish",
         ],
         "category": [
           "create",
@@ -174,6 +178,8 @@ describe("the website's roles", () => {
           ],
           "blog": [
             "read",
+            "update",
+            "publish",
           ],
           "category": [
             "create",
@@ -212,7 +218,7 @@ describe("the order of the website's access control", () => {
       ["session", [...defaultStatements.session]],
       ["admin", ["access"]],
       ["auditLog", ["read"]],
-      ["blog", ["read"]],
+      ["blog", ["read", "update", "publish"]],
       ["category", ["create", "read", "update", "delete"]],
       ["course", ["create", "read", "update", "delete"]],
       ["license", ["assign", "resend", "revoke"]],

@@ -61,6 +61,7 @@ The CLI's template bundles stay in a private R2 bucket too. The CLI licence API 
 - Polar webhooks are verified with `POLAR_WEBHOOK_SECRET` before any licence changes.
 - Secrets are read from `cloudflare:workers` only by server code: server-only modules, server function handlers and helpers that only they import. `scripts/verify-build.ts` fails the build when a client asset imports `cloudflare:workers`.
 - Private areas (`/admin`, `/app`, `/auth`, `/newsletter`) are never prerendered, and neither are the course pages, which show each viewer's locks and progress, or the landing preview under `/preview`.
+- A blog post takes text and the blog's components only: `postMdxProblems` refuses `import`, `export`, expressions in braces and other components in the editor's `savePostDraft` and in `check:content`, because the build compiles a post and readers' browsers run it, and the editor's server functions require the `blog` statements ([Blog](/docs/features/blog#checks)).
 
 ## Related pages
 

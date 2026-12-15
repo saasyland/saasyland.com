@@ -41,7 +41,7 @@
     "saved": "Brouillon enregistré sur sa branche",
     "unchanged": "Rien n’a changé depuis le dernier enregistrement",
     "conflict": "Le brouillon a changé ailleurs depuis le chargement de cette page. Rechargez la page pour modifier la dernière version.",
-    "invalid": "Ces langues ne forment pas encore un article valide : {languages}. Vérifiez les détails et corrigez l’article dans la vue source.",
+    "invalid": "Ces langues ne forment pas encore un article valide : {languages}. Un article contient du texte et les composants du blog, mais ni import ni expression entre accolades. Vérifiez les détails et corrigez l’article dans la vue source.",
     "incomplete": "Chaque langue doit avoir un fichier enregistré avant la publication de l’article. Manquent : {languages}.",
     "published": "La pull request n°{number} est ouverte",
     "unconfigured": {

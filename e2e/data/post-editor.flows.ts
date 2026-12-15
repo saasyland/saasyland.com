@@ -27,4 +27,17 @@ export const POST_EDITOR_FLOWS = [
       },
     ],
   },
+  {
+    feature: FLOW_FEATURE.ADMIN_BLOG,
+    id: "admin-blog-code-refused",
+    outcome:
+      "A post whose MDX imports a module, runs an expression in braces or uses a component posts may not use is refused with the languages it is in, and nothing is committed",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "admin-blog-editor.spec.ts",
+        title: "a post that runs code is refused with the language it is in, and nothing reaches its branch",
+      },
+    ],
+  },
 ] as const satisfies readonly Flow[]

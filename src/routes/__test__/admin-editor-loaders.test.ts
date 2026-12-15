@@ -27,6 +27,7 @@ const GUARDED_ROUTES = [
   "/_site/_marketing/preview/landing",
   "/admin/analytics",
   "/admin/blog/",
+  "/admin/blog/$slug",
   "/admin/courses",
   "/admin/courses/create",
   "/admin/discounts/",

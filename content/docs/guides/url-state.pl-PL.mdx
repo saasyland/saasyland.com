@@ -25,6 +25,8 @@ export const settingsSearchSchema = zod.object({
 - W komponencie trasy: `const { tab } = Route.useSearch()`.
 - Z selektorem komponent renderuje się ponownie tylko wtedy, gdy zmieni się wybrana wartość: `Route.useSearch({ select: (search) => search.error !== undefined })`.
 - W komponencie poza plikiem trasy: `getRouteApi("/auth/verify-email").useSearch()`, jak w `verify-email-form.tsx`. Trasa może też przekazać zwalidowaną wartość jako prop, tak jak `auth.reset-password.tsx` przekazuje `token` do `ResetPasswordForm`.
+- Reszta adresu, na przykład ścieżka: `useLocation({ select: (location) => location.pathname })`. Tak jak selektor w `useSearch` renderuje ponownie tylko wtedy, gdy zmieni się wybrana wartość; `useRouterState` zwraca cały stan routera, więc zostaje dla tego, co tylko on zawiera, na przykład statusu nawigacji.
+- Hook albo komponent renderowany przez kilka tras, na przykład `useAuthRedirect`, `usePrefilledEmail` i `ConnectedAccountsCard`, oraz szkielet layoutu rysowany, zanim powstanie dopasowanie strony, czytają lokalizację i parsują jej parametry adresu URL schematem strony, więc wartość jest zwalidowana nawet na stronie, której trasa jej nie deklaruje, a dopasowanie nie jest im potrzebne: `useLocation({ select: (location) => authSearchSchema.parse(location.search).redirect })`.
 
 ## Zmień je
 

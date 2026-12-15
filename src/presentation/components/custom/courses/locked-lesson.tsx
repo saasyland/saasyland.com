@@ -1,7 +1,7 @@
 import { type JSX, type ReactNode, useEffect } from "react"
 
 import { useQueryClient } from "@tanstack/react-query"
-import { Link, useRouter, useRouterState } from "@tanstack/react-router"
+import { Link, useLocation, useRouter } from "@tanstack/react-router"
 import { Lock, MailWarning } from "lucide-react"
 import { useFormatter, useTranslations } from "use-intl/react"
 
@@ -46,7 +46,7 @@ interface LockedLessonProps extends UnlockLinkProps {
 }
 
 const SignInLink = ({ children }: { readonly children: ReactNode }): JSX.Element => {
-  const redirect = useRouterState({ select: ({ location }) => location.publicHref })
+  const redirect = useLocation({ select: (location) => location.publicHref })
 
   return (
     <Link className={SIGN_IN_CLASSNAME} rel={NOFOLLOW} search={{ redirect }} to={ROUTES.AUTH.SIGN_IN}>
@@ -82,7 +82,7 @@ export const SignInInstead = ({
 export const UnlockLink = ({ access, signedIn }: UnlockLinkProps): JSX.Element | JSX.Element[] => {
   const t = useTranslations()
   const router = useRouter()
-  const redirect = useRouterState({ select: ({ location }) => location.publicHref })
+  const redirect = useLocation({ select: (location) => location.publicHref })
 
   if (access === LESSON_ACCESS.ACCOUNT) {
     return (
@@ -120,7 +120,7 @@ export const UnlockLink = ({ access, signedIn }: UnlockLinkProps): JSX.Element |
 
 export const ConfirmEmailLink = (): JSX.Element => {
   const t = useTranslations("pages.courses.lesson.locked.confirm")
-  const redirect = useRouterState({ select: ({ location }) => location.publicHref })
+  const redirect = useLocation({ select: (location) => location.publicHref })
 
   return (
     <Link className={CTA_CLASSES.PRIMARY} search={{ redirect }} to={ROUTES.AUTH.VERIFY_EMAIL}>
@@ -144,7 +144,7 @@ const OfferPrices = (): JSX.Element[] => {
 const ConfirmEmailToWatch = (): JSX.Element => {
   const t = useTranslations("pages.courses.lesson.locked.confirm")
   const queryClient = useQueryClient()
-  const redirect = useRouterState({ select: ({ location }) => location.publicHref })
+  const redirect = useLocation({ select: (location) => location.publicHref })
 
   const { confirmed, unconfirmedEmail } = useEmailVerification()
   const { hrefWithRedirect } = useAuthRedirect()

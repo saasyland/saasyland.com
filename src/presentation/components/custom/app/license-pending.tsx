@@ -1,7 +1,7 @@
 import type { JSX } from "react"
 
 import { useQueryClient } from "@tanstack/react-query"
-import { useRouterState } from "@tanstack/react-router"
+import { useLocation } from "@tanstack/react-router"
 
 import { LICENSE_STATUS, LICENSE_TIERS, type LicenseTier } from "~/src/modules/license/license.constants"
 import { hasReachedTier } from "~/src/modules/license/license.upgrades"
@@ -23,7 +23,7 @@ import { PageHeaderPending } from "~/src/presentation/components/custom/page-hea
 
 const usePendingLicenseView = () => {
   const queryClient = useQueryClient()
-  const search = useRouterState({ select: ({ location }) => licenseSearchSchema.parse(location.search) })
+  const search = useLocation({ select: (location) => licenseSearchSchema.parse(location.search) })
 
   const license = queryClient.getQueryData(currentLicenseQuery.queryKey)?.license
   const hasActiveLicense = license?.status === LICENSE_STATUS.ACTIVE

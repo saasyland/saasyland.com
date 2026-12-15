@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { Link, useRouterState } from "@tanstack/react-router"
+import { Link, useLocation } from "@tanstack/react-router"
 import { ArrowUpRight } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
@@ -15,7 +15,7 @@ import { ROUTES } from "~/src/routes"
 
 export const AppHeader = (): JSX.Element => {
   const t = useTranslations()
-  const pathname = useRouterState({ select: (state) => state.location.pathname })
+  const pathname = useLocation({ select: (location) => location.pathname })
   const current = APP_NAVIGATION.find((item) => item.to === pathname) ?? APP_NAVIGATION.find((item) => item.to === ROUTES.APP.INDEX)
 
   return (

@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { useRouterState } from "@tanstack/react-router"
+import { useLocation } from "@tanstack/react-router"
 
 import { deLocalizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
@@ -68,7 +68,7 @@ const BreadcrumbDivider = (): JSX.Element => (
 )
 
 export const AdminPending = (): JSX.Element => {
-  const pathname = useRouterState({ select: (state) => deLocalizePathname(state.location.pathname) })
+  const pathname = useLocation({ select: (location) => deLocalizePathname(location.pathname) })
   const Page = usePendingRoute("/admin")?.options.pendingComponent
   const [, section, action] = pathname.split("/").filter(Boolean)
   const hasSection = ADMIN_SIDEBAR_URLS.has(section === undefined ? ROUTES.ADMIN.INDEX : `${ROUTES.ADMIN.INDEX}/${section}`)

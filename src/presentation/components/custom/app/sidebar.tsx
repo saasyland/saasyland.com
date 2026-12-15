@@ -1,6 +1,6 @@
 import { type JSX, useState } from "react"
 
-import { Link, getRouteApi, useRouterState } from "@tanstack/react-router"
+import { Link, getRouteApi, useLocation } from "@tanstack/react-router"
 import { Keyboard, Mail, ShieldCheck } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
@@ -37,7 +37,7 @@ const route = getRouteApi("/app")
 
 export const AppSidebar = (): JSX.Element => {
   const t = useTranslations()
-  const pathname = useRouterState({ select: (state) => state.location.pathname })
+  const pathname = useLocation({ select: (location) => location.pathname })
   const { user } = route.useRouteContext().session
   const { setOpenMobile } = useSidebar()
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false)

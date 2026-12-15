@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { useRouterState } from "@tanstack/react-router"
+import { useLocation } from "@tanstack/react-router"
 import { ChevronDown, ExternalLink, TextAlignStart } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
@@ -29,7 +29,7 @@ const assistantUrl = (url: string, prompt: string): string => `${url}?${new URLS
 
 export const DocsPageActions = (): JSX.Element => {
   const t = useTranslations("fumadocs")
-  const pathname = useRouterState({ select: (state) => deLocalizePathname(state.location.pathname) })
+  const pathname = useLocation({ select: (location) => deLocalizePathname(location.pathname) })
 
   const markdown = docsMarkdownPath({ locale: getCurrentLocale(), pathname })
   const prompt = t("page.prompt", { url: `${APP_URL}${markdown}` })

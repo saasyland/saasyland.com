@@ -1,6 +1,6 @@
 import type { JSX, ReactNode } from "react"
 
-import { useRouterState } from "@tanstack/react-router"
+import { useLocation } from "@tanstack/react-router"
 
 import { deLocalizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
@@ -312,7 +312,7 @@ export const BlogPostPending = (): JSX.Element => (
 )
 
 export const BlogPending = (): JSX.Element => {
-  const pathname = useRouterState({ select: (state) => deLocalizePathname(state.location.pathname) })
+  const pathname = useLocation({ select: (location) => deLocalizePathname(location.pathname) })
 
   if (pathname === ROUTES.BLOG.INDEX) {
     return <BlogIndexPending />

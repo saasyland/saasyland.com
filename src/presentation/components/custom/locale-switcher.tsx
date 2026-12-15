@@ -1,6 +1,6 @@
 import type { ComponentProps, JSX, ReactNode } from "react"
 
-import { useRouterState } from "@tanstack/react-router"
+import { useLocation } from "@tanstack/react-router"
 import { CheckIcon, ChevronDownIcon, Globe } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
@@ -49,7 +49,7 @@ type LocaleMenuProps = Omit<ComponentProps<"details">, "children"> & {
 }
 
 const LocaleMenu = ({ children, className, menuClassName, summaryClassName, ...props }: LocaleMenuProps): JSX.Element => {
-  const pathname = useRouterState({ select: (state) => state.location.pathname })
+  const pathname = useLocation({ select: (location) => location.pathname })
   const currentLocale = getCurrentLocale()
 
   const basePath = deLocalizePathname(pathname)
@@ -124,7 +124,7 @@ const LocaleGlobe = (props: ComponentProps<"details">): JSX.Element => {
 }
 
 const LocaleSelect = (): JSX.Element => {
-  const pathname = useRouterState({ select: (state) => deLocalizePathname(state.location.pathname) })
+  const pathname = useLocation({ select: (location) => deLocalizePathname(location.pathname) })
   const currentLocale = getCurrentLocale()
   const t = useTranslations("components.custom.locale-switcher")
 

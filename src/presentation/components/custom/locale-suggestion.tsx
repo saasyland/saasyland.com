@@ -1,6 +1,6 @@
 import type { JSX, KeyboardEvent } from "react"
 
-import { useRouterState } from "@tanstack/react-router"
+import { useLocation } from "@tanstack/react-router"
 import { ArrowRight, Languages, X } from "lucide-react"
 import { createTranslator } from "use-intl"
 
@@ -62,7 +62,7 @@ const dismissOnEscape = ({ key }: Pick<KeyboardEvent, "key">): void => {
 }
 
 export const LocaleSuggestion = (): JSX.Element => {
-  const pathname = useRouterState({ select: (state) => deLocalizePathname(state.location.pathname) })
+  const pathname = useLocation({ select: (location) => deLocalizePathname(location.pathname) })
   const currentLocale = getCurrentLocale()
 
   return (

@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { Link, useRouterState } from "@tanstack/react-router"
+import { Link, useLocation } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
 import { ADMIN_NAVIGATION } from "~/src/data/navigation"
@@ -32,7 +32,7 @@ const CurrentPage = ({ label }: { readonly label: string }): JSX.Element => (
 )
 
 export const AdminBreadcrumbs = (): JSX.Element | undefined => {
-  const pathname = useRouterState({ select: (state) => state.location.pathname })
+  const pathname = useLocation({ select: (location) => location.pathname })
   const t = useTranslations()
 
   const [area, section, action = ""] = pathname.split("/").filter(Boolean)

@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { useRouterState } from "@tanstack/react-router"
+import { useLocation } from "@tanstack/react-router"
 
 import { deLocalizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
@@ -74,7 +74,7 @@ export const DocsIndexPending = (): JSX.Element => <DocsContentPending breadcrum
 export const DocsPagePending = (): JSX.Element => <DocsContentPending breadcrumb />
 
 export const DocsPending = (): JSX.Element => {
-  const isIndex = useRouterState({ select: (state) => deLocalizePathname(state.location.pathname) === ROUTES.DOCS.INDEX })
+  const isIndex = useLocation({ select: (location) => deLocalizePathname(location.pathname) === ROUTES.DOCS.INDEX })
 
   return (
     <div aria-busy="true" className="mx-auto flex min-h-dvh w-full max-w-site pt-header md:px-10">

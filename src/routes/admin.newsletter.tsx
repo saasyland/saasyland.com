@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { Outlet, createFileRoute, useRouterState } from "@tanstack/react-router"
+import { Outlet, createFileRoute, useLocation } from "@tanstack/react-router"
 import { SquarePen } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
@@ -20,7 +20,7 @@ import { ROUTES } from "~/src/routes"
 
 const AdminNewsletterLayout = (): JSX.Element => {
   const t = useTranslations("pages.admin.newsletter")
-  const pathname = useRouterState({ select: (state) => state.location.pathname })
+  const pathname = useLocation({ select: (location) => location.pathname })
   const selectedTab = NEWSLETTER_TABS.find((tab) => tab.to === pathname)?.to ?? ROUTES.ADMIN.NEWSLETTER.INDEX
 
   return (

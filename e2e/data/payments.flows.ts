@@ -5,10 +5,13 @@ export const PAYMENTS_FLOWS = [
     feature: FLOW_FEATURE.ADMIN_PAYMENTS,
     id: "admin-revenue",
     outcome:
-      "The dashboard totals the paid orders of the last 30 days or 12 months per currency, refunds subtracted and pending orders left out",
+      "The dashboard totals the paid orders of the last 7, 30 or 90 days per currency, refunds subtracted and pending orders left out, compares each figure with the period before it, and keeps the period in the address after a reload",
     status: FLOW_STATUS.COVERED,
     tests: [
-      { spec: "admin-dashboard.spec.ts", title: "the dashboard totals the seeded orders per currency, refunds subtracted, and follows the period" },
+      {
+        spec: "admin-dashboard.spec.ts",
+        title: "the dashboard totals the seeded orders per currency, refunds subtracted, and keeps the period it follows after a reload",
+      },
       {
         spec: "admin-dashboard.spec.ts",
         title: "a press on a dashboard panel right after a full load hydrates the console takes effect, however late the scripts arrive",

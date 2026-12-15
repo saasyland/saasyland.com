@@ -3,9 +3,12 @@
   "pendingVerification": "Pending email verification",
   "signups": {
     "title": "New users",
-    "description": "Accounts created in the period, counted by the UTC day or month they signed up.",
+    "description": "Accounts created in the period, counted by the UTC day they signed up, with the period before it drawn as a dashed line.",
     "total": "{count, plural, one {# new user} other {# new users}}",
-    "empty": "No accounts were created in this period.",
+    "empty": {
+      "title": "No accounts were created in this period or the one before",
+      "description": "New accounts appear here as people sign up."
+    },
     "series": "New users"
   }
 }

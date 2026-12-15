@@ -1,0 +1,22 @@
+{
+  "admin": {
+    "title": "Buscar no painel",
+    "placeholder": "Buscar páginas e registros",
+    "emptyHint": "Tente um nome, um e-mail, um ID de pedido ou o título de um curso."
+  },
+  "app": {
+    "title": "Buscar na área do cliente",
+    "placeholder": "Buscar páginas, cursos e configurações",
+    "emptyHint": "Tente uma página, um curso ou uma seção das configurações."
+  },
+  "description": "Digite para buscar. Use as setas para percorrer os resultados, Enter para abrir um e Esc para fechar.",
+  "groups": {
+    "recent": "Recentes",
+    "actions": "Ações rápidas",
+    "pages": "Páginas",
+    "settings": "Configurações"
+  },
+  "searching": "Buscando…",
+  "empty": "Nenhum resultado para “{query}”.",
+  "results": "{count, plural, =0 {Nenhum resultado} one {# resultado} other {# resultados}}"
+}

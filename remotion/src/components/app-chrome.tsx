@@ -9,6 +9,7 @@ const HEADER_HEIGHT = 84
 
 export function Header({ crumb, opacity }: Readonly<{ crumb: string; opacity: number }>) {
   const t = useTranslations("pages.admin.components")
+  const palette = useTranslations("components.custom.command-palette")
 
   return (
     <div
@@ -42,7 +43,7 @@ export function Header({ crumb, opacity }: Readonly<{ crumb: string; opacity: nu
           padding: "0 12px",
         }}
       >
-        {t("commandPalette.title")}
+        {palette("admin.title")}
         <span style={{ color: THEME.mutedForeground, fontFamily: MONO, fontSize: 13, opacity: 0.7 }}>⌘K</span>
       </div>
     </div>

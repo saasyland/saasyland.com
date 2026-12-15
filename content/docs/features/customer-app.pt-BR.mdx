@@ -1,6 +1,6 @@
 ---
 title: "Área do cliente"
-description: "A área /app, para quem tem sessão iniciada: visão geral, página de licença, página de cobrança e barra lateral."
+description: "A área /app, para quem tem sessão iniciada: visão geral, página de licença, página de cobrança, barra lateral, paleta de comandos e navegação no celular."
 metaTitle: "Área do cliente: licença e cobrança"
 ---
 
@@ -18,9 +18,24 @@ export const Route = createFileRoute("/app")({
 })
 ```
 
-`AppLayout` mostra `AppSidebar` e `AppHeader` de `src/presentation/components/custom/app` dentro do `SidebarProvider` do shadcn. A área da página é a mesma moldura do painel administrativo: `WORKSPACE_SCROLLER_CLASS` e `WORKSPACE_CONTENT_CLASS` em `src/data/workspace.ts` dão aos dois layouts e aos seus esqueletos o mesmo contêiner de rolagem, as mesmas margens e a mesma largura de conteúdo alinhado à esquerda, e toda página começa com `PageHeader` (`custom/page-header.tsx`): o título, uma descrição e as ações da página, fechados por uma linha. As seções são `Card`s do shadcn numa grade de três colunas a partir do breakpoint `lg`, cada uma com o número de colunas que ocupa, e uma seção vazia mostra o `Empty` do shadcn com um ícone, uma frase e uma ação. A barra lateral monta os links a partir de `APP_NAVIGATION` em `src/data/navigation.ts` (Visão geral, Cursos, Licença, Cobrança e Configurações, com os rótulos de `navigation.auth.json`, `navigation.license.json`, `navigation.billing.json` e `navigation.courses.json`) e os seus recursos a partir de `APP_RESOURCE_NAVIGATION` (Documentação, com o rótulo de `navigation.content.json`), seguidos do endereço de suporte, lê o usuário do contexto da rota (`getRouteApi("/app")`) e termina com `SignOutButton`. O cabeçalho mostra a página atual e um link de volta ao site. Após o login, administradores e editores, as funções com `admin: ["access"]`, vão para `/admin` e todos os demais para `/app`. O logotipo no topo da barra lateral leva à página inicial.
+`AppLayout` mostra `AppSidebar`, `AppHeader` e `AppBottomNavigation` de `src/presentation/components/custom/app` dentro do `SidebarProvider` do shadcn. A área da página é a mesma moldura do painel administrativo: `WORKSPACE_SCROLLER_CLASS` e `WORKSPACE_CONTENT_CLASS` em `src/data/workspace.ts` dão aos dois layouts e aos seus esqueletos o mesmo contêiner de rolagem, as mesmas margens e a mesma largura de conteúdo alinhado à esquerda, e toda página começa com `PageHeader` (`custom/page-header.tsx`): o título, uma descrição e as ações da página, fechados por uma linha. As seções são `Card`s do shadcn numa grade de três colunas a partir do breakpoint `lg`, cada uma com o número de colunas que ocupa, e uma seção vazia mostra o `Empty` do shadcn com um ícone, uma frase e uma ação. A barra lateral monta os links a partir de `APP_NAVIGATION` em `src/data/navigation.ts` (Visão geral, Cursos, Licença, Cobrança e Configurações, com os rótulos de `navigation.auth.json`, `navigation.license.json`, `navigation.billing.json` e `navigation.courses.json`) e os seus recursos a partir de `APP_RESOURCE_NAVIGATION` (Documentação, com o rótulo de `navigation.content.json`), seguidos do endereço de suporte e de **Atalhos de teclado**, que abre a caixa de diálogo dos atalhos ([Painel administrativo](/docs/features/admin-dashboard#keyboard-shortcuts)), lê o usuário do contexto da rota (`getRouteApi("/app")`) e termina com `SignOutButton`. O cabeçalho mostra a página atual, um link de volta ao site a partir do breakpoint `sm`, o botão de busca de `AppCommandPalette` e `KeyboardShortcutsListener`, que abre a mesma caixa de diálogo com `?`. Após o login, administradores e editores, as funções com `admin: ["access"]`, vão para `/admin` e todos os demais para `/app`. O logotipo no topo da barra lateral leva à página inicial.
 
 `AppSidebar` desenha o selo da funcionalidade de cursos em um `SidebarMenuBadge` ao lado do item **Cursos**: `CourseProgressBadge` (`custom/courses/course-progress-badge.tsx`), as aulas que o cliente concluiu entre todas as aulas publicadas, vindas de `completedLessonsQuery` (`src/modules/lesson-progress/use-cases/get-completed-lessons.ts`). Um site construído sem a funcionalidade de cursos não tem nem o item nem o selo.
+
+### Paleta de comandos [#command-palette]
+
+⌘K ou Ctrl+K, ou o botão de busca do cabeçalho, abre `AppCommandPalette` (`custom/app/app-command-palette.tsx`), que compartilha a moldura com a paleta do console, `CommandPalette` em `custom/command-palette.tsx` ([Painel administrativo](/docs/features/admin-dashboard#command-palette)). O `Autocomplete` do React Aria filtra cada grupo enquanto o cliente digita e remove os grupos sem correspondência, e os seus grupos são, em ordem:
+
+- **Páginas**: todos os itens de `APP_NAVIGATION`.
+- **Cursos**: `CourseCommands` (`custom/courses/course-commands.tsx`), a parte da funcionalidade de cursos, lê `currentCoursesQuery` e lista os cursos que a conta pode abrir, encabeçados por **Retomar** com a próxima aula do último curso aberto, quando ainda resta alguma.
+- **Configurações**: uma linha para cada seção de `SETTINGS_TABS` em `src/data/auth.ts`, cada uma abrindo `/app/settings` nessa seção.
+- **Ações rápidas**: `LicenseKeyCommand` (`custom/app/license-key-command.tsx`), a parte da funcionalidade de licenças, que copia a chave de licença assim que `currentLicenseKeyQuery` tem uma chave emitida e confirma a cópia, ou avisa quando o navegador a recusou; e os itens de `APP_COMMAND_ACTIONS` em `src/data/navigation.ts`, **Abrir a documentação**.
+
+Um site construído sem a funcionalidade de cursos ou sem a de licenças não tem esse grupo nem essa linha, porque cada um é um único elemento que nomeia o próprio componente.
+
+### Navegação no celular [#phone-navigation]
+
+Abaixo do breakpoint `md`, `AppBottomNavigation` (`custom/app/bottom-navigation.tsx`) mantém as páginas principais numa barra sob a página: todos os itens de `APP_NAVIGATION` exceto **Configurações**, `APP_PHONE_NAVIGATION` em `app/app-pending.tsx`, que o esqueleto da área do cliente também desenha. Cada item é um link do router com o seu ícone e o seu rótulo, marcado com `aria-current="page"` na página que está na tela, então a barra funciona antes de os scripts da página rodarem. A barra é o último filho da coluna da área do cliente, abaixo do contêiner de rolagem (`data-page-scroller`), e não sobreposta a ele, então nunca cobre a página e nada se mexe quando ela aparece; ela ganha um espaçamento de `env(safe-area-inset-bottom)` e fica `display: none` a partir do breakpoint `md`, onde a barra lateral assume. As configurações, os recursos, o idioma e a saída da conta ficam na barra lateral, que o botão do cabeçalho abre como painel.
 
 ## Páginas
 

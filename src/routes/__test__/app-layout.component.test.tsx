@@ -37,6 +37,7 @@ import { ACCOUNT_DELETION_NOTICES } from "~/src/presentation/components/custom/s
 import authLayoutMessages from "~/messages/en-US/auth.layout.json"
 import authSecurityMessages from "~/messages/en-US/auth.security.json"
 import authSessionMessages from "~/messages/en-US/auth.session.json"
+import keyboardShortcutsMessages from "~/messages/en-US/components.custom.keyboard-shortcuts.json"
 import newsletterCardMessages from "~/messages/en-US/components.custom.newsletter-card.json"
 import preferencesCardMessages from "~/messages/en-US/components.custom.preferences-card.json"
 import settingsMessages from "~/messages/en-US/components.custom.settings.json"
@@ -212,6 +213,19 @@ describe("customer workspace routes", () => {
     expect(queryClient.getQueryData(messagesQueryOptions({ locale: "en-US", namespace: "pages.app.sidebar" }).queryKey)).toBeDefined()
     expect(summaryRequest).toHaveBeenCalledOnce()
     expect(router.state.matches.at(-1)?.meta).toEqual(expect.arrayContaining([expect.objectContaining({ name: "description" })]))
+  })
+
+  it("lists the keyboard shortcuts from the sidebar and keeps the phone navigation beside the page", async () => {
+    await renderApp(ROUTES.APP.INDEX)
+
+    await userEvent.click(
+      within(await screen.findByRole("navigation", { name: navigation.resources })).getByRole("button", {
+        name: keyboardShortcutsMessages.title,
+      }),
+    )
+
+    expect(await screen.findByRole("dialog", { name: keyboardShortcutsMessages.title })).toBeVisible()
+    expect(screen.getByRole("navigation", { hidden: true, name: navigation.sections })).toHaveClass("md:hidden")
   })
 
   it("loads the settings page with its navigation, metadata and the saved time zone, without the overview's data", async () => {

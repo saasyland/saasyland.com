@@ -26,7 +26,7 @@ description: "Коди помилок, константи HTTP, каталоги
 - `utils/ordering.ts`: `nextPosition`, найбільша `position` плюс один, і `reorder`, яка переміщує елемент на вказане місце серед сусідніх, місце за будь-яким краєм списку вважає цим краєм, нумерує список від `FIRST_POSITION` і повертає лише елементи, чия `position` змінюється; сценарії використання курсів, розділів, уроків і матеріалів тримають `position` без пропусків за їхньою допомогою
 - `utils/pagination.ts`: `paginationSchema` (`pageIndex`, `pageSize`) і `DEFAULT_PAGE_SIZE`
 - `utils/search.ts`: `searchSchema` і `localizedSearchSchema`, вхідні дані сценаріїв використання пошуку в адміністративній панелі, їхні обмеження довжини та `SearchHit`, який вони повертають
-- `utils/time-series.ts`: `TIME_RANGES` і `timeRangeSchema`, періоди графіків доходу й реєстрацій в адмінці, `timeSeries`, денні або місячні проміжки періоду, і `pointsOf`, який дає нуль проміжку без значення
+- `utils/time-series.ts`: `PERIODS`, `PERIOD_DAYS` і `periodSchema`, періоди панелі керування адмінки, `TIME_RANGES` і `timeRangeSchema`, діапазони сторінки аналітики, `timeSeries`, денні або місячні проміжки періоду чи діапазону, `previousTimeSeries`, стільки ж проміжків безпосередньо перед ним, і `pointsOf`, який дає нуль проміжку без значення
 - `utils/zod-fields.ts`: повторно використовувані поля Zod, як-от `idField`, `localeField`, `positionField` (ціле число від `FIRST_POSITION`) і `slugField`
 
 ## Помилки

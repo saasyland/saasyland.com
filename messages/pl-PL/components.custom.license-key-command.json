@@ -1,0 +1,6 @@
+{
+  "copyKey": "Skopiuj klucz licencyjny",
+  "copyKeyDetail": "Gotowy do wklejenia w CLI",
+  "keyCopied": "Skopiowano klucz licencyjny.",
+  "copyFailed": "Przeglądarka nie pozwoliła na skopiowanie. Otwórz stronę licencji, aby skopiować klucz."
+}

@@ -3,9 +3,12 @@
   "pendingVerification": "Correo sin verificar",
   "signups": {
     "title": "Nuevos usuarios",
-    "description": "Cuentas creadas en el periodo, contadas por el día o el mes UTC en que se registraron.",
+    "description": "Cuentas creadas en el periodo, contadas por el día UTC en que se registraron, con el periodo anterior dibujado como una línea discontinua.",
     "total": "{count, plural, one {# nuevo usuario} other {# nuevos usuarios}}",
-    "empty": "No se ha creado ninguna cuenta en este periodo.",
+    "empty": {
+      "title": "No se ha creado ninguna cuenta en este periodo ni en el anterior",
+      "description": "Las cuentas nuevas aparecen aquí a medida que la gente se registra."
+    },
     "series": "Nuevos usuarios"
   }
 }

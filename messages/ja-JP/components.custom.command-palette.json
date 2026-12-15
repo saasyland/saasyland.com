@@ -1,0 +1,22 @@
+{
+  "admin": {
+    "title": "管理画面を検索",
+    "placeholder": "ページとレコードを検索",
+    "emptyHint": "名前、メールアドレス、注文ID、コース名で検索してみてください。"
+  },
+  "app": {
+    "title": "ワークスペースを検索",
+    "placeholder": "ページ、コース、設定を検索",
+    "emptyHint": "ページ名、コース名、設定のセクション名で検索してみてください。"
+  },
+  "description": "入力して検索します。矢印キーで結果を選び、Enterで開き、Escapeで閉じます。",
+  "groups": {
+    "recent": "最近使った項目",
+    "actions": "クイックアクション",
+    "pages": "ページ",
+    "settings": "設定"
+  },
+  "searching": "検索しています…",
+  "empty": "「{query}」に一致するものはありません。",
+  "results": "{count, plural, =0 {結果なし} other {#件の結果}}"
+}

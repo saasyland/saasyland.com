@@ -2,14 +2,7 @@ import type { JSX } from "react"
 
 import { useCanOpen, usePermits } from "~/src/hooks/use-permissions"
 
-import {
-  ADMIN_DASHBOARD_PREVIEW_PAGINATION,
-  ADMIN_USER_DETAILS,
-  AUDIT_LOG_COLUMN_SIZES,
-  DASHBOARD_COLUMN_SIZES,
-  INVITATION_COLUMN_SIZES,
-  USER_COLUMN_SIZES,
-} from "~/src/data/admin"
+import { ADMIN_USER_DETAILS, AUDIT_LOG_COLUMN_SIZES, INVITATION_COLUMN_SIZES, USER_COLUMN_SIZES } from "~/src/data/admin"
 import { DATA_GRID_ACTIONS_SIZE } from "~/src/data/data-grid"
 import { ADMIN_DASHBOARD_ACTIONS } from "~/src/data/navigation"
 
@@ -17,38 +10,26 @@ import { Card, CardContent, CardHeader } from "~/src/presentation/components/sha
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
 import { BUSINESS_PROFILE_PERMISSION } from "~/src/presentation/components/custom/admin/business-profile-pending"
-import { GridPanelPending } from "~/src/presentation/components/custom/admin/dashboard/grid-panel-pending"
-import { DASHBOARD_USERS_PERMISSION, DashboardPanelsPending } from "~/src/presentation/components/custom/admin/dashboard/panels-pending"
-import { DASHBOARD_STATS, DashboardStatPending } from "~/src/presentation/components/custom/admin/dashboard/stats"
+import { DashboardChartsPending } from "~/src/presentation/components/custom/admin/dashboard/charts-pending"
+import { DashboardPanelsPending } from "~/src/presentation/components/custom/admin/dashboard/panels-pending"
+import { DashboardStatsPending } from "~/src/presentation/components/custom/admin/dashboard/stats"
 import { RowActionPending } from "~/src/presentation/components/custom/admin/pending-blocks"
 import { UserProfileSectionsPending } from "~/src/presentation/components/custom/admin/users/user-profile-sections-pending"
 import { DataGridPending } from "~/src/presentation/components/custom/data-grid-pending"
 import { PageHeaderPending } from "~/src/presentation/components/custom/page-header"
 import { SettingsSectionsPending } from "~/src/presentation/components/custom/settings/settings-pending"
 
-const DashboardUsersPending = (): JSX.Element => (
-  <>
-    <GridPanelPending columns={DASHBOARD_USER_PENDING_COLUMNS} isSelectable rows={ADMIN_DASHBOARD_PREVIEW_PAGINATION.pageSize} />
-    <div className="flex justify-end">
-      <Skeleton className="h-7 w-26 rounded-md" />
-    </div>
-  </>
-)
-
 export const AdminDashboardPending = (): JSX.Element => {
   const canOpen = useCanOpen()
-  const permits = usePermits()
 
   return (
-    <div aria-busy="true" className="flex w-full flex-col space-y-8 pb-8">
-      <PageHeaderPending actions={ADMIN_DASHBOARD_ACTIONS.filter((action) => canOpen(action.to)).length} />
-      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg bg-border ring-1 ring-foreground/10 lg:grid-cols-3">
-        {DASHBOARD_STATS.filter((stat) => permits(stat.permission)).map((stat) => (
-          <DashboardStatPending key={stat.label} />
-        ))}
+    <div aria-busy="true" className="flex w-full flex-col gap-8 pb-8">
+      <PageHeaderPending actions={ADMIN_DASHBOARD_ACTIONS.filter((action) => canOpen(action.to)).length + 1} />
+      <div className="flex flex-col gap-6">
+        <DashboardStatsPending />
+        <DashboardChartsPending />
       </div>
       <DashboardPanelsPending />
-      {permits(DASHBOARD_USERS_PERMISSION) && <DashboardUsersPending />}
     </div>
   )
 }
@@ -73,13 +54,6 @@ const UserPending = (): JSX.Element => (
     </div>
   </div>
 )
-
-const DASHBOARD_USER_PENDING_COLUMNS = [
-  { cell: <UserPending />, id: "user", width: DASHBOARD_COLUMN_SIZES.user },
-  { cell: <Skeleton className="h-5.5 w-18 rounded-md" />, id: "role", width: DASHBOARD_COLUMN_SIZES.role },
-  { cell: <Skeleton className="h-5.5 w-16 rounded-md" />, id: "status", width: DASHBOARD_COLUMN_SIZES.status },
-  { cell: <Skeleton className="h-lh w-20 scale-y-70 text-sm" />, id: "createdAt", width: DASHBOARD_COLUMN_SIZES.date },
-]
 
 const USER_PENDING_COLUMNS = [
   { cell: <UserPending />, id: "user", width: USER_COLUMN_SIZES.user },

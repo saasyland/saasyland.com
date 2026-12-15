@@ -1,0 +1,8 @@
+{
+  "title": "Atalhos de teclado",
+  "description": "Aperte ? em qualquer lugar fora de um campo de texto para abrir esta lista.",
+  "scopes": {
+    "workspace": "Em qualquer lugar do painel e da área do cliente",
+    "palette": "Na paleta de comandos"
+  }
+}

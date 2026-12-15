@@ -4,12 +4,6 @@
     "description": "Pedidos de licencias que Polar da por pagados y que aquí no tienen licencia, normalmente porque el cliente no corresponde a ninguna cuenta. Asigna un pedido a la cuenta que lo pagó desde el menú del pedido.",
     "empty": "Todos los pedidos de licencias pagados tienen su licencia",
     "openInPolar": "Abrir el pedido {order} en Polar",
-    "columns": {
-      "order": "Pedido",
-      "date": "Fecha",
-      "customer": "Cliente de Polar",
-      "amount": "Importe"
-    },
     "assign": {
       "menu": "Acciones del pedido {order}",
       "open": "Asignar a una cuenta",
@@ -34,8 +28,7 @@
   "licenses": {
     "title": "Licencias por paquete",
     "description": "Todas las licencias de la base de datos, contadas por paquete y estado. Una licencia activa funciona en la CLI; una reembolsada o revocada ya no.",
-    "columns": {
-      "tier": "Paquete",
+    "status": {
       "active": "Activas",
       "revoked": "Revocadas",
       "refunded": "Reembolsadas"

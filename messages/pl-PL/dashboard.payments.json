@@ -1,12 +1,17 @@
 {
+  "netRevenue": "Przychody netto",
+  "paidOrders": "Opłacone zamówienia",
   "revenue": {
     "title": "Przychody",
-    "description": "Zamówienia, które Polar oznaczył jako opłacone w danym okresie, liczone według dnia lub miesiąca złożenia w UTC. Kwoty zawierają podatek, a każdy zwrot jest odejmowany od zamówienia, którego dotyczy.",
+    "description": "Zamówienia, które Polar oznaczył jako opłacone w danym okresie, liczone według dnia złożenia w UTC. Poprzedni okres pokazuje linia przerywana. Kwoty zawierają podatek, a każdy zwrot jest odejmowany od zamówienia, którego dotyczy.",
     "currencies": "Waluta",
     "net": "Po zwrotach",
     "orders": "Zamówienia",
     "refunded": "Zwrócono",
-    "empty": "Brak opłaconych zamówień w tym okresie.",
+    "empty": {
+      "title": "Brak opłaconych zamówień w tym i w poprzednim okresie",
+      "description": "Zamówienia pojawią się tutaj, gdy Polar oznaczy je jako opłacone."
+    },
     "series": "Przychody po zwrotach"
   }
 }

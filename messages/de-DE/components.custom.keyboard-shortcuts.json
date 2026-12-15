@@ -1,0 +1,8 @@
+{
+  "title": "Tastenkürzel",
+  "description": "Drücke ? an einer beliebigen Stelle außerhalb eines Textfelds, um diese Liste zu öffnen.",
+  "scopes": {
+    "workspace": "Überall im Adminbereich und im Kundenbereich",
+    "palette": "In der Befehlspalette"
+  }
+}

@@ -10,6 +10,7 @@ export interface NewsletterSubscriber {
   listRow: Awaited<ReturnType<typeof listNewsletterSubscribers>>["rows"][number]
   subscriberFilters: zod.output<typeof newsletterSubscriberZodSchemas.listNewsletterSubscribers>["filters"]
   listNewsletterSubscribers: zod.input<typeof newsletterSubscriberZodSchemas.listNewsletterSubscribers>
+  getNewSubscribers: zod.input<typeof newsletterSubscriberZodSchemas.getNewSubscribers>
   confirmNewsletterSubscription: zod.input<typeof newsletterSubscriberZodSchemas.confirmNewsletterSubscription>
   setNewsletterSubscription: zod.input<typeof newsletterSubscriberZodSchemas.setNewsletterSubscription>
   subscribeToNewsletter: zod.input<typeof newsletterSubscriberZodSchemas.subscribeToNewsletter>

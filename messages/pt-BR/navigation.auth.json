@@ -25,5 +25,14 @@
   },
   "search": {
     "users": "Usuários"
+  },
+  "shortcuts": {
+    "palette": "Abrir a paleta de comandos",
+    "sidebar": "Mostrar ou ocultar a barra lateral",
+    "help": "Mostrar os atalhos de teclado",
+    "dismiss": "Fechar uma caixa de diálogo, um menu ou a barra lateral",
+    "move": "Navegar",
+    "open": "Abrir",
+    "close": "Fechar"
   }
 }

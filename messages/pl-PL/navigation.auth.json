@@ -25,5 +25,14 @@
   },
   "search": {
     "users": "Użytkownicy"
+  },
+  "shortcuts": {
+    "palette": "Otwórz paletę poleceń",
+    "sidebar": "Pokaż lub ukryj pasek boczny",
+    "help": "Pokaż skróty klawiszowe",
+    "dismiss": "Zamknij okno, menu lub pasek boczny",
+    "move": "Przejdź",
+    "open": "Otwórz",
+    "close": "Zamknij"
   }
 }

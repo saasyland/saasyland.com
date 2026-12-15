@@ -26,7 +26,7 @@ Katalogi leżą tutaj, bo opiera się na nich fundament: `countryCodeField` i `c
 - `utils/ordering.ts`: `nextPosition`, czyli najwyższa `position` plus jeden, oraz `reorder`, który przenosi element na wskazane miejsce wśród elementów jego grupy, miejsce przed początkiem albo za końcem listy traktuje jak jej początek albo koniec, numeruje listę od `FIRST_POSITION` i zwraca tylko elementy, których `position` się zmienia; przypadki użycia kursów, rozdziałów, lekcji i materiałów utrzymują dzięki nim `position` bez luk
 - `utils/pagination.ts`: `paginationSchema` (`pageIndex`, `pageSize`) i `DEFAULT_PAGE_SIZE`
 - `utils/search.ts`: `searchSchema` i `localizedSearchSchema`, dane wejściowe przypadków użycia wyszukiwania w panelu administracyjnym, ich limity długości i zwracany przez nie `SearchHit`
-- `utils/time-series.ts`: `TIME_RANGES` i `timeRangeSchema`, zakresy wykresów przychodów i rejestracji w panelu administracyjnym, `timeSeries`, dzienne lub miesięczne przedziały zakresu, oraz `pointsOf`, który przedziałowi bez wartości daje zero
+- `utils/time-series.ts`: `PERIODS`, `PERIOD_DAYS` i `periodSchema`, okresy pulpitu panelu administracyjnego, `TIME_RANGES` i `timeRangeSchema`, zakresy strony analityki, `timeSeries`, dzienne lub miesięczne przedziały okresu albo zakresu, `previousTimeSeries`, tyle samo przedziałów tuż przed nim, oraz `pointsOf`, który przedziałowi bez wartości daje zero
 - `utils/zod-fields.ts`: pola Zod wielokrotnego użytku, takie jak `idField`, `localeField`, `positionField` (liczba całkowita od `FIRST_POSITION`) i `slugField`
 
 ## Błędy

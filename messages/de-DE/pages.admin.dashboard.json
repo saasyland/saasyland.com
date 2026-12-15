@@ -3,30 +3,34 @@
     "title": "Überblick",
     "description": "Verkäufe, Registrierungen, Lernfortschritt und die neuesten Konten, direkt aus deiner eigenen Datenbank."
   },
+  "change": {
+    "previous": "vs. {days, plural, one {Vortag} other {vorherige # Tage}}",
+    "flat": "Unverändert vs. {days, plural, one {Vortag} other {vorherige # Tage}}",
+    "none": "Nichts {days, plural, one {am Vortag} other {in den vorherigen # Tagen}}"
+  },
+  "chart": {
+    "previous": "{days, plural, one {Vortag} other {Vorherige # Tage}}"
+  },
+  "viewAll": {
+    "text": "Alle anzeigen",
+    "label": "Alle anzeigen: {section}"
+  },
+  "activity": {
+    "title": "Letzte Aktivitäten",
+    "description": "Die neuesten Änderungen des Teams an Konten, Bestellungen, Lizenzen und am Newsletter.",
+    "by": "von {actor}"
+  },
   "users": {
     "title": "Neueste Benutzer",
     "description": "Die zuletzt erstellten Konten. Öffne eines, um es zu verwalten.",
-    "search": "Filter Benutzer...",
-    "table": {
-      "columns": {
-        "user": "Nutzer",
-        "role": "Rolle",
-        "status": "Status",
-        "joined": "Registriert"
-      },
-      "status": {
-        "active": "Aktiv",
-        "banned": "Verboten",
-        "pending": "Ausstehend"
-      },
-      "pagination": {
-        "viewAll": "Alle Benutzer anzeigen"
-      },
-      "role": {
-        "admin": "Verwaltung",
-        "editor": "Redaktion",
-        "customer": "Kunde"
-      }
+    "empty": {
+      "title": "Noch keine Konten",
+      "description": "Konten erscheinen hier, sobald sich jemand registriert oder du sie in der Benutzerverwaltung anlegst."
+    },
+    "status": {
+      "active": "Aktiv",
+      "banned": "Gesperrt",
+      "pending": "Ausstehend"
     }
   },
   "unavailable": {

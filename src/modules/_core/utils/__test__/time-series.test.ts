@@ -1,12 +1,17 @@
 import { describe, expect, it } from "vite-plus/test"
 
 import {
+  DEFAULT_PERIOD,
   DEFAULT_TIME_RANGE,
+  PERIODS,
+  PERIOD_DAYS,
   TIME_BUCKET,
   TIME_RANGE,
   TIME_RANGES,
   bucketKey,
+  periodSchema,
   pointsOf,
+  previousTimeSeries,
   timeRangeSchema,
   timeSeries,
 } from "~/src/modules/_core/utils/time-series"
@@ -60,6 +65,37 @@ describe("time series", () => {
     expect(series.since).toStrictEqual(new Date("2025-04-01T00:00:00.000Z"))
   })
 
+  it("covers 90 UTC days by the day", () => {
+    const series = timeSeries(TIME_RANGE.LAST_90_DAYS, NOW)
+
+    expect(series.bucket).toBe(TIME_BUCKET.DAY)
+    expect(series.starts).toHaveLength(PERIOD_DAYS[TIME_RANGE.LAST_90_DAYS])
+    expect(series.since).toStrictEqual(new Date("2025-12-02T00:00:00.000Z"))
+    expect(series.starts.at(-1)).toStrictEqual(new Date("2026-03-01T00:00:00.000Z"))
+  })
+
+  it("ends the previous period on the day before the current one starts, as long as the current one", () => {
+    for (const period of PERIODS) {
+      const current = timeSeries(period, NOW)
+      const previous = previousTimeSeries(period, NOW)
+
+      expect(previous.starts).toHaveLength(PERIOD_DAYS[period])
+      expect(previous.bucket).toBe(current.bucket)
+      expect(previous.since).toStrictEqual(previous.starts[0])
+      expect(previous.starts.at(-1)?.getTime()).toBeLessThan(current.since.getTime())
+    }
+    expect(isoDays(previousTimeSeries(TIME_RANGE.LAST_7_DAYS, NOW).starts)).toStrictEqual([
+      "2026-02-16",
+      "2026-02-17",
+      "2026-02-18",
+      "2026-02-19",
+      "2026-02-20",
+      "2026-02-21",
+      "2026-02-22",
+    ])
+    expect(previousTimeSeries(TIME_RANGE.LAST_12_MONTHS, NOW).since).toStrictEqual(new Date("2024-04-01T00:00:00.000Z"))
+  })
+
   it("names a bucket the way SQLite's strftime does", () => {
     expect(bucketKey(new Date("2026-03-01T00:00:00.000Z"), TIME_BUCKET.DAY)).toBe("2026-03-01")
     expect(bucketKey(new Date("2026-03-01T00:00:00.000Z"), TIME_BUCKET.MONTH)).toBe("2026-03")
@@ -75,5 +111,11 @@ describe("time series", () => {
     expect(TIME_RANGES.map((range) => timeRangeSchema.parse({ range }).range)).toStrictEqual([...TIME_RANGES])
     expect(timeRangeSchema.parse({})).toStrictEqual({ range: DEFAULT_TIME_RANGE })
     expect(timeRangeSchema.safeParse({ range: "1y" }).success).toBe(false)
+  })
+
+  it("accepts the dashboard's periods and defaults to the last 30 days", () => {
+    expect(PERIODS.map((period) => periodSchema.parse({ period }).period)).toStrictEqual([...PERIODS])
+    expect(periodSchema.parse({})).toStrictEqual({ period: DEFAULT_PERIOD })
+    expect(periodSchema.safeParse({ period: TIME_RANGE.LAST_12_MONTHS }).success).toBe(false)
   })
 })

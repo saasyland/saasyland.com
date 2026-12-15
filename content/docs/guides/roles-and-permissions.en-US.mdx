@@ -79,7 +79,7 @@ export const Route = createFileRoute("/admin/courses")({
 
 - A layout's permission covers its pages: `admin.users.tsx` requires `user: ["list"]`, and `admin.users.audit-log.tsx` adds `auditLog: ["read"]` for its own page. The dashboard and the settings need only `admin: ["access"]`.
 - `useCanOpen` matches a path against the route tree and checks the `staticData.permission` of every route on the way, so a menu entry is shown only when the signed-in role can open its page: the sidebar (`useAdminNavigation`), the command palette's pages, quick actions and recent entries, and the dashboard's actions. The sidebar's skeleton draws the same entries.
-- Lists whose entries read data rather than open a page name the permission their query needs: `COMMAND_SEARCHES`, `DASHBOARD_STATS` and `DASHBOARD_PANELS`. The dashboard's loader prefetches only the entries the role holds, and `usePermits` shows only those, in the page and in its skeleton. The users card of the dashboard needs `user: ["list"]`, and the business profile and logo cards of the settings need `settings: ["manage"]`.
+- Lists whose entries read data rather than open a page name the permission their query needs: `COMMAND_SEARCHES`, `DASHBOARD_STATS`, `DASHBOARD_CHARTS` and `DASHBOARD_PANELS`. The dashboard's loader prefetches only the entries the role holds, and `usePermits` shows only those, in the page and in its skeleton. The dashboard's newest users need `user: ["list"]` and its recent activity `auditLog: ["read"]`, and the business profile and logo cards of the settings need `settings: ["manage"]`.
 
 ## Add a permission
 
@@ -92,7 +92,7 @@ export const Route = createFileRoute("/admin/courses")({
 
 1. Add the code to `ROLE_CODES` and `ROLE_VALUES` in `auth.roles.ts`.
 2. Add it to `ROLES` in `auth.access.ts` with the statements it may use.
-3. Add the role label in every locale: `filters.role.options` in `pages.admin.users.json`, `users.table.role` in `pages.admin.dashboard.json`, and `roles` in `emails.invitation-email.json` and `pages.auth.invite.json`, which name the role inside a sentence.
+3. Add the role label in every locale: `filters.role.options` in `pages.admin.users.json` and `roles` in `emails.invitation-email.json` and `pages.auth.invite.json`, which name the role inside a sentence.
 
 The auth client (`auth.client.ts`) receives `ac` and `ROLES`, so admin actions in the browser use the same definitions.
 

@@ -27,7 +27,7 @@ Die Kataloge liegen hier, weil das Fundament auf ihnen aufbaut: `countryCodeFiel
 - `utils/ordering.ts`: `nextPosition`, die höchste `position` plus eins, und `reorder`, das ein Element an eine Stelle unter seinen Geschwistern verschiebt, eine Stelle über eines der beiden Enden hinaus auf dieses Ende begrenzt, die Liste ab `FIRST_POSITION` durchnummeriert und nur die Elemente zurückgibt, deren `position` sich ändert; die Use-Cases für Kurse, Kapitel, Lektionen und Materialien halten `position` damit lückenlos
 - `utils/pagination.ts`: `paginationSchema` (`pageIndex`, `pageSize`) und `DEFAULT_PAGE_SIZE`
 - `utils/search.ts`: `searchSchema` und `localizedSearchSchema`, die Eingabe der Such-Use-Cases im Adminbereich, ihre Längengrenzen und der `SearchHit`, den sie zurückgeben
-- `utils/time-series.ts`: `TIME_RANGES` und `timeRangeSchema`, die Zeiträume der Umsatz- und Registrierungsdiagramme im Admin, `timeSeries`, die Tages- oder Monatsabschnitte eines Zeitraums, und `pointsOf`, das einem Abschnitt ohne Wert null gibt
+- `utils/time-series.ts`: `PERIODS`, `PERIOD_DAYS` und `periodSchema`, die Zeiträume des Admin-Dashboards, `TIME_RANGES` und `timeRangeSchema`, die Zeiträume der Analytics-Seite, `timeSeries`, die Tages- oder Monatsabschnitte eines Zeitraums, `previousTimeSeries`, dieselbe Zahl an Abschnitten direkt davor, und `pointsOf`, das einem Abschnitt ohne Wert null gibt
 - `utils/zod-fields.ts`: wiederverwendbare Zod-Felder wie `idField`, `localeField`, `positionField` (eine ganze Zahl ab `FIRST_POSITION`) und `slugField`
 
 ## Fehler

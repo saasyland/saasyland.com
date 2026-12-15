@@ -4,12 +4,6 @@
     "description": "Pedidos de licença que a Polar informa como pagos e que não têm licença aqui, geralmente porque o cliente não corresponde a nenhuma conta. Atribua um pedido à conta que o pagou pelo menu do pedido.",
     "empty": "Todo pedido de licença pago tem a sua licença",
     "openInPolar": "Abrir o pedido {order} na Polar",
-    "columns": {
-      "order": "Pedido",
-      "date": "Data",
-      "customer": "Cliente na Polar",
-      "amount": "Valor"
-    },
     "assign": {
       "menu": "Ações do pedido {order}",
       "open": "Atribuir a uma conta",
@@ -34,8 +28,7 @@
   "licenses": {
     "title": "Licenças por pacote",
     "description": "Todas as licenças do banco de dados, contadas por pacote e status. Uma licença ativa funciona na CLI; uma reembolsada ou revogada não funciona mais.",
-    "columns": {
-      "tier": "Pacote",
+    "status": {
       "active": "Ativas",
       "revoked": "Revogadas",
       "refunded": "Reembolsadas"

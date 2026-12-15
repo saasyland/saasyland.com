@@ -20,7 +20,7 @@ const ENUM_LABELS = [
   { keys: FOOTER_NAVIGATION.map(({ key }) => key), labels: "components.custom.footer.columns" },
   { keys: FOOTER_SECTIONS, labels: "components.custom.footer.links" },
   { keys: Object.values(ERROR_CODES), labels: "errors.codes" },
-  { keys: Object.values(USER_STATUS), labels: "pages.admin.dashboard.users.table.status" },
+  { keys: Object.values(USER_STATUS), labels: "pages.admin.dashboard.users.status" },
   { keys: ADMIN_NAVIGATION.map(({ key }) => key), labels: "pages.admin.sidebar.groups" },
   ...AUTH_LABELS,
   ...CONTENT_LABELS,

@@ -35,25 +35,6 @@
         "missingOnly": "Só os que faltam",
         "done": "Pronto"
       }
-    },
-    "commandPalette": {
-      "placeholder": "Buscar páginas e registros",
-      "title": "Buscar no painel",
-      "description": "Digite para buscar. Use as setas para percorrer os resultados, Enter para abrir um e Esc para fechar.",
-      "groups": {
-        "recent": "Recentes",
-        "actions": "Ações rápidas",
-        "pages": "Páginas"
-      },
-      "searching": "Buscando…",
-      "empty": "Nenhum resultado para “{query}”.",
-      "emptyHint": "Tente um nome, um e-mail, um ID de pedido ou o título de um curso.",
-      "results": "{count, plural, =0 {Nenhum resultado} one {# resultado} other {# resultados}}",
-      "keys": {
-        "navigate": "navegar",
-        "open": "abrir",
-        "close": "fechar"
-      }
     }
   }
 }

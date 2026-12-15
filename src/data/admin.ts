@@ -30,6 +30,11 @@ export const AUDIT_LOG_ACTION_BADGES: Record<AuditLogAction, BadgeVariant> = {
 
 export const ADMIN_DASHBOARD_PREVIEW_PAGINATION = { pageIndex: 0, pageSize: PREVIEW_PAGE_SIZE } as const
 
+export const DASHBOARD_PANELS_CLASS = "grid gap-6 lg:grid-cols-2 lg:[&>*:last-child:nth-child(odd)]:col-span-2"
+
+export const DASHBOARD_LIST_CLASS =
+  "flex flex-col divide-y divide-border empty:hidden [&>li]:flex [&>li]:min-w-0 [&>li]:gap-3 [&>li]:py-3 [&>li]:first:pt-0 [&>li]:last:pb-0"
+
 export const ADMIN_USER_DETAILS = ["role", "status", "emailVerified", "twoFactorEnabled", "timezone", "createdAt", "updatedAt"] as const
 
 export const USER_COLUMN_SIZES = {
@@ -60,13 +65,8 @@ export const INVITATION_COLUMN_SIZES = {
 } as const
 
 export const DASHBOARD_COLUMN_SIZES = {
-  amount: 136,
   count: 184,
-  customer: 240,
   date: 176,
-  dateTime: 232,
   name: 256,
-  role: 120,
-  status: 144,
   user: 280,
 } as const

@@ -1,12 +1,17 @@
 {
+  "netRevenue": "Revenus nets",
+  "paidOrders": "Commandes payées",
   "revenue": {
     "title": "Revenus",
-    "description": "Commandes que Polar indique comme payées sur la période, comptées selon le jour ou le mois UTC où elles ont été passées. Les montants incluent les taxes, et chaque remboursement est déduit de la commande qu’il rembourse.",
+    "description": "Commandes que Polar indique comme payées sur la période, comptées selon le jour UTC où elles ont été passées, avec la période précédente tracée en pointillés. Les montants incluent les taxes, et chaque remboursement est déduit de la commande qu’il rembourse.",
     "currencies": "Devise",
     "net": "Après remboursements",
     "orders": "Commandes",
     "refunded": "Remboursé",
-    "empty": "Aucune commande payée sur cette période.",
+    "empty": {
+      "title": "Aucune commande payée sur cette période ni sur la précédente",
+      "description": "Les commandes apparaissent ici dès que Polar les indique comme payées."
+    },
     "series": "Revenus après remboursements"
   }
 }

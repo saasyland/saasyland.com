@@ -352,7 +352,7 @@ function PaletteRow({
 
 function Palette({ frame }: Readonly<{ frame: number }>) {
   const t = useTranslations()
-  const palette = useTranslations("pages.admin.components.commandPalette")
+  const palette = useTranslations("components.custom.command-palette")
   const groups = useTranslations("pages.admin.sidebar.groups")
   const open = interpolate(frame, [PALETTE.OPEN, PALETTE.OPEN + at(0.2), PALETTE.CLOSE, PALETTE.CLOSE + at(0.14)], [0, 1, 1, 0], {
     ...CLAMP,
@@ -402,7 +402,7 @@ function Palette({ frame }: Readonly<{ frame: number }>) {
         >
           <Search color={THEME.mutedForeground} size={16} strokeWidth={1.75} />
           <span style={{ ...TEXT.body, color: query.length > 0 ? THEME.foreground : THEME.mutedForeground }}>
-            {query.length > 0 ? query : palette("placeholder")}
+            {query.length > 0 ? query : palette("admin.placeholder")}
           </span>
         </div>
         <div style={{ padding: 8 }}>
@@ -435,15 +435,15 @@ function Palette({ frame }: Readonly<{ frame: number }>) {
           <span style={{ alignItems: "center", display: "flex", gap: 6 }}>
             <Kbd>↑</Kbd>
             <Kbd>↓</Kbd>
-            {palette("keys.navigate")}
+            {t("navigation.auth.shortcuts.move")}
           </span>
           <span style={{ alignItems: "center", display: "flex", gap: 6 }}>
             <Kbd>↵</Kbd>
-            {palette("keys.open")}
+            {t("navigation.auth.shortcuts.open")}
           </span>
           <span style={{ alignItems: "center", display: "flex", gap: 6 }}>
             <Kbd>esc</Kbd>
-            {palette("keys.close")}
+            {t("navigation.auth.shortcuts.close")}
           </span>
         </div>
       </div>

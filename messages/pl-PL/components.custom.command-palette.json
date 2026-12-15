@@ -1,0 +1,22 @@
+{
+  "admin": {
+    "title": "Przeszukaj konsolę",
+    "placeholder": "Szukaj stron i rekordów",
+    "emptyHint": "Spróbuj imienia, adresu e-mail, identyfikatora zamówienia albo tytułu kursu."
+  },
+  "app": {
+    "title": "Przeszukaj panel klienta",
+    "placeholder": "Szukaj stron, kursów i ustawień",
+    "emptyHint": "Spróbuj nazwy strony, kursu albo sekcji ustawień."
+  },
+  "description": "Pisz, aby szukać. Strzałkami poruszasz się po wynikach, Enter otwiera wynik, a Escape zamyka.",
+  "groups": {
+    "recent": "Ostatnie",
+    "actions": "Szybkie akcje",
+    "pages": "Strony",
+    "settings": "Ustawienia"
+  },
+  "searching": "Szukam…",
+  "empty": "Nic nie pasuje do „{query}”.",
+  "results": "{count, plural, =0 {Brak wyników} one {# wynik} few {# wyniki} many {# wyników} other {# wyniku}}"
+}

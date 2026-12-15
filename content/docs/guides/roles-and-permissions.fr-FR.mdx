@@ -80,7 +80,7 @@ export const Route = createFileRoute("/admin/courses")({
 
 - La permission d’un layout couvre ses pages : `admin.users.tsx` exige `user: ["list"]`, et `admin.users.audit-log.tsx` ajoute `auditLog: ["read"]` pour sa propre page. Le tableau de bord et les paramètres n’exigent que `admin: ["access"]`.
 - `useCanOpen` cherche un chemin dans l’arbre des routes et vérifie au passage le `staticData.permission` de chaque route : une entrée de menu n’apparaît donc que si le rôle connecté peut ouvrir sa page, qu’il s’agisse de la barre latérale (`useAdminNavigation`), des pages, des actions rapides et des entrées récentes de la palette de commandes, ou des actions du tableau de bord. Le squelette de la barre latérale dessine les mêmes entrées.
-- Les listes dont les entrées lisent des données plutôt que d’ouvrir une page indiquent la permission dont leur requête a besoin : `COMMAND_SEARCHES`, `DASHBOARD_STATS` et `DASHBOARD_PANELS`. Le loader du tableau de bord ne précharge que les entrées dont le rôle détient la permission, et `usePermits` n’affiche que celles-ci, dans la page comme dans son squelette. La carte des utilisateurs du tableau de bord exige `user: ["list"]`, et les cartes du profil de l’entreprise et du logo des paramètres exigent `settings: ["manage"]`.
+- Les listes dont les entrées lisent des données plutôt que d’ouvrir une page indiquent la permission dont leur requête a besoin : `COMMAND_SEARCHES`, `DASHBOARD_STATS`, `DASHBOARD_CHARTS` et `DASHBOARD_PANELS`. Le loader du tableau de bord ne précharge que les entrées dont le rôle détient la permission, et `usePermits` n’affiche que celles-ci, dans la page comme dans son squelette. Les derniers utilisateurs du tableau de bord exigent `user: ["list"]` et son activité récente `auditLog: ["read"]`, et les cartes du profil de l’entreprise et du logo des paramètres exigent `settings: ["manage"]`.
 
 ## Ajouter une permission
 
@@ -93,7 +93,7 @@ export const Route = createFileRoute("/admin/courses")({
 
 1. Ajoutez le code à `ROLE_CODES` et `ROLE_VALUES` dans `auth.roles.ts`.
 2. Ajoutez-le à `ROLES` dans `auth.access.ts` avec les déclarations qu’il peut utiliser.
-3. Ajoutez le libellé du rôle dans toutes les langues : `filters.role.options` dans `pages.admin.users.json`, `users.table.role` dans `pages.admin.dashboard.json`, et `roles` dans `emails.invitation-email.json` et `pages.auth.invite.json`, qui nomment le rôle au sein d’une phrase.
+3. Ajoutez le libellé du rôle dans toutes les langues : `filters.role.options` dans `pages.admin.users.json` et `roles` dans `emails.invitation-email.json` et `pages.auth.invite.json`, qui nomment le rôle au sein d’une phrase.
 
 Le client d’authentification (`auth.client.ts`) reçoit `ac` et `ROLES` : les actions d’administration dans le navigateur utilisent donc les mêmes définitions.
 

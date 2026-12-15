@@ -80,7 +80,7 @@ export const Route = createFileRoute("/admin/courses")({
 
 - レイアウトの権限は、その配下のページにも適用されます。`admin.users.tsx` は `user: ["list"]` を要求し、`admin.users.audit-log.tsx` は自分のページのために `auditLog: ["read"]` を追加します。ダッシュボードと設定に必要なのは `admin: ["access"]` だけです。
 - `useCanOpen` はパスをルートツリーと照合し、途中にあるすべてのルートの `staticData.permission` をチェックします。そのため、メニュー項目はログイン中のロールがそのページを開ける場合にだけ表示されます。対象は、サイドバー（`useAdminNavigation`）、コマンドパレットのページ、クイックアクション、最近使った項目、ダッシュボードのアクションです。サイドバーのスケルトンも同じ項目を描画します。
-- ページを開くのではなくデータを読む項目のリストは、そのクエリに必要な権限を記述します。`COMMAND_SEARCHES`、`DASHBOARD_STATS`、`DASHBOARD_PANELS` です。ダッシュボードのローダーはロールが持つ権限の項目だけをプリフェッチし、`usePermits` はページとそのスケルトンでそれらだけを表示します。ダッシュボードのユーザーカードには `user: ["list"]` が、設定の事業者プロフィールとロゴのカードには `settings: ["manage"]` が必要です。
+- ページを開くのではなくデータを読む項目のリストは、そのクエリに必要な権限を記述します。`COMMAND_SEARCHES`、`DASHBOARD_STATS`、`DASHBOARD_CHARTS`、`DASHBOARD_PANELS` です。ダッシュボードのローダーはロールが持つ権限の項目だけをプリフェッチし、`usePermits` はページとそのスケルトンでそれらだけを表示します。ダッシュボードの最新のユーザーには `user: ["list"]` が、最近のアクティビティには `auditLog: ["read"]` が、設定の事業者プロフィールとロゴのカードには `settings: ["manage"]` が必要です。
 
 ## 権限を追加する
 
@@ -93,7 +93,7 @@ export const Route = createFileRoute("/admin/courses")({
 
 1. `auth.roles.ts` の `ROLE_CODES` と `ROLE_VALUES` にコードを追加します。
 2. `auth.access.ts` の `ROLES` に、そのロールが使えるステートメントと一緒にロールを追加します。
-3. すべてのロケールでロールのラベルを追加します。`pages.admin.users.json` の `filters.role.options`、`pages.admin.dashboard.json` の `users.table.role`、そして文中でロールを示す `emails.invitation-email.json` と `pages.auth.invite.json` の `roles` です。
+3. すべてのロケールでロールのラベルを追加します。`pages.admin.users.json` の `filters.role.options`、そして文中でロールを示す `emails.invitation-email.json` と `pages.auth.invite.json` の `roles` です。
 
 認証クライアント（`auth.client.ts`）は `ac` と `ROLES` を受け取るため、ブラウザでの管理操作も同じ定義を使います。
 

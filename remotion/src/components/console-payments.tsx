@@ -25,8 +25,8 @@ const REVENUE = [
   0.34, 0.41, 0.38, 0.47, 0.44, 0.52, 0.49, 0.58, 0.55, 0.63, 0.6, 0.71, 0.66, 0.74, 0.7, 0.82, 0.76, 0.85, 0.8, 0.88, 0.84, 0.93, 0.89, 1,
 ] as const
 
-const RANGES = ["7d", "30d", "12m"] as const
-const SHOWN_RANGE = RANGES[1]
+const RANGE_DAYS = [7, 30, 90] as const
+const SHOWN_RANGE = RANGE_DAYS[1]
 
 const SUMMARY = ["net", "orders", "refunded"] as const
 
@@ -82,7 +82,7 @@ const ORDER_BADGES = { [ORDER_STATUS.PAID]: "accent", [ORDER_STATUS.PARTLY]: "wa
 
 export function RevenueCard() {
   const format = useFormatter()
-  const dashboard = useTranslations("pages.admin.dashboard")
+  const picker = useTranslations("components.custom.range-picker")
   const revenue = useTranslations("dashboard.payments.revenue")
   const money = (value: number) => format.number(value, { currency: "USD", style: "currency" })
   const figures = { net: money(FIGURES.net), orders: format.number(FIGURES.orders), refunded: money(FIGURES.refunded) }
@@ -95,7 +95,7 @@ export function RevenueCard() {
           <div style={{ ...TEXT.bodySm, color: THEME.mutedForeground, marginTop: 4 }}>{revenue("description")}</div>
         </div>
         <div style={{ border: `1px solid ${THEME.border}`, borderRadius: 6, display: "flex", flexShrink: 0, overflow: "hidden" }}>
-          {RANGES.map((range, index) => (
+          {RANGE_DAYS.map((range, index) => (
             <span
               key={range}
               style={{
@@ -111,7 +111,7 @@ export function RevenueCard() {
                 whiteSpace: "nowrap",
               }}
             >
-              {dashboard(`chart.range.${range}`)}
+              {picker("span.day", { count: range })}
             </span>
           ))}
         </div>

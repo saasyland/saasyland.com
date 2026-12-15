@@ -3,30 +3,34 @@
     "title": "Panoramica",
     "description": "Vendite, registrazioni, apprendimento e account più recenti, letti dal tuo database."
   },
+  "change": {
+    "previous": "rispetto {days, plural, one {al giorno precedente} other {ai # giorni precedenti}}",
+    "flat": "Nessuna variazione rispetto {days, plural, one {al giorno precedente} other {ai # giorni precedenti}}",
+    "none": "Niente {days, plural, one {nel giorno precedente} other {nei # giorni precedenti}}"
+  },
+  "chart": {
+    "previous": "{days, plural, one {Giorno precedente} other {# giorni precedenti}}"
+  },
+  "viewAll": {
+    "text": "Vedi tutto",
+    "label": "Vedi tutto: {section}"
+  },
+  "activity": {
+    "title": "Attività recente",
+    "description": "Le ultime modifiche apportate dal team ad account, ordini, licenze e newsletter.",
+    "by": "da {actor}"
+  },
   "users": {
     "title": "Utenti più recenti",
     "description": "Gli account creati più di recente. Aprine uno per gestirlo.",
-    "search": "Filtra gli utenti…",
-    "table": {
-      "columns": {
-        "user": "Utente",
-        "role": "Ruolo",
-        "status": "Stato",
-        "joined": "Registrazione"
-      },
-      "status": {
-        "active": "Attivo",
-        "banned": "Bloccato",
-        "pending": "In attesa"
-      },
-      "pagination": {
-        "viewAll": "Visualizza tutti gli utenti"
-      },
-      "role": {
-        "admin": "Amministratore",
-        "editor": "Editore",
-        "customer": "Cliente"
-      }
+    "empty": {
+      "title": "Ancora nessun account",
+      "description": "Gli account compaiono qui man mano che le persone si registrano o li aggiungi nella gestione degli utenti."
+    },
+    "status": {
+      "active": "Attivo",
+      "banned": "Bloccato",
+      "pending": "In attesa"
     }
   },
   "unavailable": {

@@ -8,6 +8,9 @@ import { APP_NAVIGATION } from "~/src/data/navigation"
 
 import { SidebarTrigger } from "~/src/presentation/components/shadcn/sidebar"
 
+import { AppCommandPalette } from "~/src/presentation/components/custom/app/app-command-palette"
+import { KeyboardShortcutsListener } from "~/src/presentation/components/custom/keyboard-shortcuts"
+
 import { ROUTES } from "~/src/routes"
 
 export const AppHeader = (): JSX.Element => {
@@ -22,13 +25,17 @@ export const AppHeader = (): JSX.Element => {
         <span aria-hidden className="h-4 w-px bg-border" />
         <span className="truncate text-body-sm font-medium">{current && t(current.label)}</span>
       </div>
-      <Link
-        className="flex shrink-0 items-center gap-1 rounded-sm text-body-sm text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
-        to={ROUTES.HOME}
-      >
-        {t("auth.layout.website")}
-        <ArrowUpRight aria-hidden className="size-4" strokeWidth={1.5} />
-      </Link>
+      <div className="flex shrink-0 items-center gap-4">
+        <Link
+          className="flex items-center gap-1 rounded-sm text-body-sm text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+          to={ROUTES.HOME}
+        >
+          {t("auth.layout.website")}
+          <ArrowUpRight aria-hidden className="size-4" strokeWidth={1.5} />
+        </Link>
+        <AppCommandPalette />
+        <KeyboardShortcutsListener />
+      </div>
     </header>
   )
 }

@@ -30,21 +30,23 @@ describe("admin products route loaders", () => {
     expectPrefetched(router, productSalesQuery, { products: [] })
   })
 
-  it.each(["/admin", "/admin/products"])("renders %s without waiting for the Polar catalogue, which streams in after", async (path) => {
+  it("renders /admin/products without waiting for the Polar catalogue, which streams in after", async () => {
     vi.spyOn(polarProductsQuery, "queryFn").mockReturnValue(new Promise(() => {}))
-    const router = await loadAsAdmin(path)
+    const router = await loadAsAdmin(ROUTES.ADMIN.PRODUCTS)
 
     expect(router.state.matches.at(-1)?.status).toBe("success")
     expect(router.options.context.queryClient.getQueryState(polarProductsQuery.queryKey)?.status).toBe("pending")
   })
 
-  it("prefetches the product count the catalogue adds to /admin", async () => {
+  it("reads nothing from Polar for /admin, whose figures all come from D1", async () => {
     vi.spyOn(polarProductsQuery, "queryFn")
-    const router = await loadAsAdmin("/admin")
+    const router = await loadAsAdmin(ROUTES.ADMIN.INDEX)
     await vi.waitFor(() => {
       expect(router.options.context.queryClient.isFetching()).toBe(0)
     })
-    expectPrefetched(router, polarProductsQuery, expect.objectContaining({ read: POLAR_READ.AVAILABLE }))
+
+    expect(router.state.matches.at(-1)?.status).toBe("success")
+    expect(polarProductsQuery.queryFn).not.toHaveBeenCalled()
   })
 
   it("stops an editor at /admin/products before the catalogue or the sales load", async () => {

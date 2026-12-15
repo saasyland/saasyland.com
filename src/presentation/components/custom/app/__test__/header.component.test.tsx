@@ -9,6 +9,9 @@ import { SidebarProvider } from "~/src/presentation/components/shadcn/sidebar"
 import { AppHeader } from "~/src/presentation/components/custom/app/header"
 
 import authLayoutMessages from "~/messages/en-US/auth.layout.json"
+import paletteMessages from "~/messages/en-US/components.custom.command-palette.json"
+import commandMessages from "~/messages/en-US/components.shadcn.command.json"
+import dialogMessages from "~/messages/en-US/components.shadcn.dialog.json"
 import shadcnSidebarMessages from "~/messages/en-US/components.shadcn.sidebar.json"
 import sidebarMessages from "~/messages/en-US/pages.app.sidebar.json"
 import { ROUTES } from "~/src/routes"
@@ -29,7 +32,10 @@ vi.mock(import("~/src/data/navigation"), async (importOriginal) => ({
 
 const messages = {
   auth: { layout: authLayoutMessages },
-  components: { shadcn: { sidebar: shadcnSidebarMessages } },
+  components: {
+    custom: { "command-palette": paletteMessages },
+    shadcn: { command: commandMessages, dialog: dialogMessages, sidebar: shadcnSidebarMessages },
+  },
   navigation: { sample: { app: { settings: TEST_ENTRY_LABEL } } },
   pages: { app: { sidebar: sidebarMessages } },
 }
@@ -63,5 +69,11 @@ describe("AppHeader", () => {
 
     expect(screen.queryByText(TEST_ENTRY_LABEL)).toBeNull()
     expect(screen.getByRole("link", { name: authLayoutMessages.website })).toHaveAttribute("href", ROUTES.HOME)
+  })
+
+  it("offers the workspace's command palette beside the way back to the website", () => {
+    renderHeader(ROUTES.APP.INDEX)
+
+    expect(screen.getByRole("button", { name: paletteMessages.app.title })).toBeVisible()
   })
 })

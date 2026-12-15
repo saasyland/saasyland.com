@@ -1,16 +1,16 @@
 {
-  "learners": "Alumnos",
-  "videos": "Vídeos",
+  "newLearners": "Nuevos usuarios en cursos",
   "progress": {
     "title": "Progreso de los cursos",
-    "description": "Para cada curso: sus lecciones publicadas, las cuentas que guardaron progreso en ellas, las cuentas que las terminaron todas y el total de lecciones completadas.",
-    "empty": "Todavía no hay cursos",
-    "columns": {
-      "course": "Curso",
-      "lessons": "Lecciones",
-      "learners": "Alumnos",
-      "finished": "Terminaron",
-      "completedLessons": "Lecciones completadas"
+    "description": "Los alumnos de cada curso, la parte de sus lecciones que han completado y cuántos lo han terminado, en el orden de la lista de cursos.",
+    "learners": "{count, plural, one {# alumno} other {# alumnos}}",
+    "completion": "Lecciones completadas en {course}",
+    "summary": "{lessons, plural, one {# lección} other {# lecciones}} · terminado por {finished, number}",
+    "noLearners": "Todavía no hay alumnos",
+    "empty": {
+      "title": "Todavía no hay cursos",
+      "description": "Crea un curso y el progreso de sus alumnos aparecerá aquí.",
+      "action": "Crear un curso"
     }
   }
 }

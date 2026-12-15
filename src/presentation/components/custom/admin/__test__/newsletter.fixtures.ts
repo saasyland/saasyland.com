@@ -7,6 +7,7 @@ import type { NewsletterIssue } from "~/src/modules/newsletter-issue/newsletter-
 import { getNewsletterIssuesQuery } from "~/src/modules/newsletter-issue/use-cases/get-newsletter-issues"
 import { NEWSLETTER_SOURCE, NEWSLETTER_STATUS } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 import type { NewsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.types"
+import { newSubscribersQuery } from "~/src/modules/newsletter-subscriber/use-cases/get-new-subscribers"
 import { newsletterSubscribersQuery } from "~/src/modules/newsletter-subscriber/use-cases/get-newsletter-subscribers"
 import { listNewsletterSubscribersQuery } from "~/src/modules/newsletter-subscriber/use-cases/list-newsletter-subscribers"
 
@@ -38,6 +39,7 @@ export const newsletterIssueRow = (overrides: Partial<NewsletterIssue["listRow"]
 
 export const seedNewsletterQueries = (queryClient: QueryClient): void => {
   queryClient.setQueryData(newsletterSubscribersQuery.queryKey, { total: 0 })
+  queryClient.setQueryData(newSubscribersQuery().queryKey, { current: 0, previous: 0 })
   queryClient.setQueryData(listNewsletterSubscribersQuery.queryKey, { rows: [], total: 0 })
   queryClient.setQueryData(getNewsletterIssuesQuery.queryKey, { rows: [], total: 0 })
 }

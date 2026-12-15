@@ -648,36 +648,44 @@ export const AUTH_FLOWS = [
   },
   {
     feature: FLOW_FEATURE.ADMIN_USERS,
-    id: "admin-dashboard-users-grid",
+    id: "admin-dashboard-activity",
     outcome:
-      "The dashboard's newest users are searched, filtered by status and role and sorted by join day on the server across every account, each role is shown by its name, and a column the admin hides stays hidden after a reload until the layout is reset",
+      "The dashboard's recent activity lists a ban the admin just made, with the action, the account, the admin and when, and leads to the audit log",
     status: FLOW_STATUS.COVERED,
     tests: [
       {
         spec: "admin-dashboard.spec.ts",
-        title: "the admin filters the newest users by status, sorts them by join day, hides a column and keeps it after a reload",
+        title: "the dashboard's recent activity lists a ban the admin just made, with the account and the admin, and leads to the audit log",
       },
+    ],
+  },
+  {
+    feature: FLOW_FEATURE.ADMIN_USERS,
+    id: "admin-dashboard-phone",
+    outcome: "On a 360 px phone the dashboard stacks its figures, charts and panels inside the window, and nothing scrolls sideways",
+    status: FLOW_STATUS.COVERED,
+    tests: [
       {
         spec: "admin-dashboard.spec.ts",
-        title: "the admin finds any account from the newest users on the server and reads each role by its name",
+        title: "on a 360 px phone › the dashboard stacks its figures, charts and panels inside the window without scrolling sideways",
       },
     ],
   },
   {
     feature: FLOW_FEATURE.ADMIN_USERS,
     id: "admin-dashboard-source-unavailable",
-    outcome: "A dashboard statistic or panel whose source fails, such as Polar for the products count, shows that it is unavailable while the rest of the dashboard renders",
+    outcome: "A dashboard figure, chart or panel whose source fails shows that it is unavailable while the rest of the dashboard renders",
     reason:
-      "The browser suite's Polar double answers every products list and has no switch that makes one dashboard source fail, so admin-dashboard.component.test.tsx covers a failing statistic and panel.",
+      "The browser suite reads every dashboard source from its own D1 and has no switch that makes one of them fail, so dashboard-stats.component.test.tsx and admin-dashboard.component.test.tsx cover a failing figure and panel.",
     status: FLOW_STATUS.MISSING,
   },
   {
     feature: FLOW_FEATURE.ADMIN_USERS,
     id: "admin-dashboard-users",
-    outcome: "The dashboard counts the users and lists the newest accounts, each linked to its profile",
+    outcome: "The dashboard counts the new accounts of the period and lists the newest accounts, each linked to its profile",
     status: FLOW_STATUS.COVERED,
     tests: [
-      { spec: "admin-dashboard.spec.ts", title: "the dashboard counts the accounts and links the newest to their profiles" },
+      { spec: "admin-dashboard.spec.ts", title: "the dashboard counts the new accounts of the period and links the newest to their profiles" },
       {
         spec: "admin-users.spec.ts",
         title: "a browser whose clock and time zone are not the server's › hydrates the dashboard and a user's sessions as the server printed them",
@@ -720,6 +728,54 @@ export const AUTH_FLOWS = [
         spec: "admin-command-palette.spec.ts",
         title: "an administrator finds a user by email and an order by its ID from the command palette and opens each",
       },
+    ],
+  },
+  {
+    feature: FLOW_FEATURE.ACCOUNT,
+    id: "workspace-command-palette",
+    outcome:
+      "A customer opens the workspace's command palette with ⌘K or Ctrl+K, finds a page, a course and a settings section and opens the section, and copies the licence key once the account has one",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "workspace-navigation.spec.ts",
+        title: "⌘K in the workspace finds a page, a course and a settings section, and copies the licence key",
+      },
+    ],
+  },
+  {
+    feature: FLOW_FEATURE.ACCOUNT,
+    id: "keyboard-shortcuts",
+    outcome:
+      "Pressing ? outside a text field lists the keyboard shortcuts in the workspace and in the console, and the workspace's sidebar opens the same list",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "workspace-navigation.spec.ts",
+        title: "? lists the keyboard shortcuts in the workspace and in the console, and the sidebar opens the same list",
+      },
+    ],
+  },
+  {
+    feature: FLOW_FEATURE.ACCOUNT,
+    id: "workspace-phone-navigation",
+    outcome:
+      "On a 360 px phone the workspace keeps Overview, Courses, Licence and Billing in a bar under the page in English, German and Polish, the bar never covers the page, and its links work before the scripts run",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "workspace-navigation.spec.ts",
+        title: "on a 360 px phone › the workspace keeps its four main pages in a bar under the page, inside the window, in en-US",
+      },
+      {
+        spec: "workspace-navigation.spec.ts",
+        title: "on a 360 px phone › the workspace keeps its four main pages in a bar under the page, inside the window, in de-DE",
+      },
+      {
+        spec: "workspace-navigation.spec.ts",
+        title: "on a 360 px phone › the workspace keeps its four main pages in a bar under the page, inside the window, in pl-PL",
+      },
+      { spec: "workspace-navigation.spec.ts", title: "on a 360 px phone › the bar works before the workspace's scripts run" },
     ],
   },
   {

@@ -1,0 +1,8 @@
+{
+  "title": "Skróty klawiszowe",
+  "description": "Naciśnij ? w dowolnym miejscu poza polem tekstowym, aby otworzyć tę listę.",
+  "scopes": {
+    "workspace": "W całym panelu administracyjnym i panelu klienta",
+    "palette": "W palecie poleceń"
+  }
+}

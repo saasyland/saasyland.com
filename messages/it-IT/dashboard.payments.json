@@ -1,12 +1,17 @@
 {
+  "netRevenue": "Ricavi netti",
+  "paidOrders": "Ordini pagati",
   "revenue": {
     "title": "Ricavi",
-    "description": "Ordini che Polar segnala come pagati nel periodo, contati per il giorno o il mese UTC in cui sono stati effettuati. Gli importi includono le imposte e ogni rimborso viene sottratto dall’ordine che rimborsa.",
+    "description": "Ordini che Polar segnala come pagati nel periodo, contati per il giorno UTC in cui sono stati effettuati, con il periodo precedente tracciato come linea tratteggiata. Gli importi includono le imposte e ogni rimborso viene sottratto dall’ordine che rimborsa.",
     "currencies": "Valuta",
     "net": "Al netto dei rimborsi",
     "orders": "Ordini",
     "refunded": "Rimborsato",
-    "empty": "Nessun ordine pagato in questo periodo.",
+    "empty": {
+      "title": "Nessun ordine pagato in questo periodo né in quello precedente",
+      "description": "Gli ordini compaiono qui non appena Polar li segnala come pagati."
+    },
     "series": "Ricavi al netto dei rimborsi"
   }
 }

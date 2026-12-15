@@ -87,7 +87,6 @@ export interface DataGridProps<TData extends DataGridRow> {
   readonly bulkActions?: (rows: readonly TData[]) => ReactNode
   readonly columns: readonly DataGridColumn<TData>[]
   readonly data?: readonly TData[]
-  readonly defaultPageSize?: PageSize
   readonly empty?: string
   readonly emptyDescription?: string
   readonly id: string
@@ -249,7 +248,7 @@ const useGridColumns = <TData extends DataGridRow>(
 const useGridLayout = <TData extends DataGridRow>(
   id: string,
   columns: readonly DataGridColumn<TData>[],
-  { defaultPageSize, fixed }: { readonly defaultPageSize: PageSize; readonly fixed: FixedColumns },
+  { fixed }: { readonly fixed: FixedColumns },
 ) => {
   const { preferences, reset, update } = useDataGridPreferences(id)
   const defaults = useMemo(() => ({ columnPinning: defaultPinning(columns), columnVisibility: defaultVisibility(columns) }), [columns])
@@ -279,7 +278,7 @@ const useGridLayout = <TData extends DataGridRow>(
     onColumnVisibilityChange: (updater: Updater<ColumnVisibilityState>) => {
       update({ columnVisibility: functionalUpdate(updater, columnVisibility) })
     },
-    pageSize: preferences.pageSize ?? defaultPageSize,
+    pageSize: preferences.pageSize ?? DEFAULT_PAGE_SIZE,
     reset,
     setDensity: (density: DataGridDensity) => {
       update({ density })
@@ -504,16 +503,7 @@ const useRowDrag = <TData extends DataGridRow>({
 }
 
 const useDataGrid = <TData extends DataGridRow>(
-  {
-    columns,
-    data = NO_ROWS,
-    defaultPageSize = DEFAULT_PAGE_SIZE,
-    id,
-    onReorder,
-    query,
-    rowActions,
-    selectable = false,
-  }: DataGridProps<TData>,
+  { columns, data = NO_ROWS, id, onReorder, query, rowActions, selectable = false }: DataGridProps<TData>,
   announce: (message: string) => void,
   width: number,
 ) => {
@@ -521,7 +511,7 @@ const useDataGrid = <TData extends DataGridRow>(
   const hasActions = rowActions !== undefined
   const reorderable = onReorder !== undefined
   const fixed = useMemo(() => ({ actions: hasActions, reorderable, selectable }), [hasActions, reorderable, selectable])
-  const layout = useGridLayout(id, columns, { defaultPageSize, fixed })
+  const layout = useGridLayout(id, columns, { fixed })
   const grid = useGridState(layout.pageSize, layout.setPageSize)
   const request = requestOf(grid.state, layout.pageSize)
   const page = useGridPage(query, request, data)

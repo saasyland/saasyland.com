@@ -12,7 +12,7 @@ import {
   sortingOf,
 } from "~/src/modules/_core/utils/pagination"
 import { searchSchema } from "~/src/modules/_core/utils/search"
-import { timeRangeSchema } from "~/src/modules/_core/utils/time-series"
+import { periodSchema, timeRangeSchema } from "~/src/modules/_core/utils/time-series"
 import { countryCodeField, dateRangeField, idField, numberRangeField } from "~/src/modules/_core/utils/zod-fields"
 import {
   CUSTOMER_SORT_COLUMNS,
@@ -58,7 +58,7 @@ const getCurrentOrderInvoice = zod.object({ orderId: idField })
 
 const getOrder = zod.object({ orderId: idField })
 
-const getRevenue = timeRangeSchema
+const getRevenue = periodSchema
 
 const getSalesFunnel = timeRangeSchema
 

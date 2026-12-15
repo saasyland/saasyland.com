@@ -7,7 +7,7 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { bucketOf } from "~/src/integrations/drizzle-orm/drizzle.time-series"
 
 import { type CurrencyCode, fromMinorUnits } from "~/src/modules/_core/constants/currency"
-import { type TimeSeries, pointsOf, timeSeries } from "~/src/modules/_core/utils/time-series"
+import { type TimeSeries, bucketKey, pointsOf, previousTimeSeries, timeSeries } from "~/src/modules/_core/utils/time-series"
 import { currencyCodeField } from "~/src/modules/_core/utils/zod-fields"
 import { ORDER_QUERY_KEYS, REVENUE_ORDER_STATUSES } from "~/src/modules/order/order.constants"
 import { order } from "~/src/modules/order/order.schema"
@@ -24,6 +24,11 @@ interface RevenueRow {
   readonly total: number
 }
 
+interface RevenueSeries {
+  readonly current: TimeSeries
+  readonly previous: TimeSeries
+}
+
 const totalOf = (rows: readonly RevenueRow[], pick: (row: RevenueRow) => number): number =>
   rows.reduce((total, row) => total + pick(row), 0)
 
@@ -32,27 +37,42 @@ const netOf = ({ refunded, total }: RevenueRow): number => total - refunded
 const netByBucket = (rows: readonly RevenueRow[]): Map<string, number> =>
   new Map([...Map.groupBy(rows, ({ bucket }) => bucket)].map(([bucket, bucketRows]) => [bucket, totalOf(bucketRows, netOf)]))
 
-const revenueIn = (currency: CurrencyCode, rows: readonly RevenueRow[], series: TimeSeries) => ({
-  currency,
-  gross: fromMinorUnits(
-    totalOf(rows, ({ total }) => total),
+const netPoints = (currency: CurrencyCode, rows: readonly RevenueRow[], series: TimeSeries) =>
+  pointsOf(series, netByBucket(rows)).map(({ start, value }) => ({ start, value: fromMinorUnits(value, currency) }))
+
+const revenueIn = (currency: CurrencyCode, rows: readonly RevenueRow[], { current, previous }: RevenueSeries) => {
+  const since = bucketKey(current.since, current.bucket)
+  const currentRows = rows.filter(({ bucket }) => bucket >= since)
+  const previousRows = rows.filter(({ bucket }) => bucket < since)
+
+  return {
     currency,
-  ),
-  net: fromMinorUnits(totalOf(rows, netOf), currency),
-  orders: totalOf(rows, ({ orders }) => orders),
-  points: pointsOf(series, netByBucket(rows)).map(({ start, value }) => ({ start, value: fromMinorUnits(value, currency) })),
-  refunded: fromMinorUnits(
-    totalOf(rows, ({ refunded }) => refunded),
-    currency,
-  ),
-})
+    gross: fromMinorUnits(
+      totalOf(currentRows, ({ total }) => total),
+      currency,
+    ),
+    net: fromMinorUnits(totalOf(currentRows, netOf), currency),
+    orders: totalOf(currentRows, ({ orders }) => orders),
+    points: netPoints(currency, currentRows, current),
+    previous: {
+      net: fromMinorUnits(totalOf(previousRows, netOf), currency),
+      orders: totalOf(previousRows, ({ orders }) => orders),
+      points: netPoints(currency, previousRows, previous),
+    },
+    refunded: fromMinorUnits(
+      totalOf(currentRows, ({ refunded }) => refunded),
+      currency,
+    ),
+  }
+}
 
 export const getRevenue = createServerFn({ method: "GET" })
   .middleware([authorized({ order: ["read"] })])
   .validator((input: Order["getRevenue"]) => orderZodSchemas.getRevenue.parse(input))
   .handler(async ({ data }) => {
-    const series = timeSeries(data.range, new Date())
-    const bucket = bucketOf(order.placedAt, series.bucket)
+    const now = new Date()
+    const series = { current: timeSeries(data.period, now), previous: previousTimeSeries(data.period, now) }
+    const bucket = bucketOf(order.placedAt, series.current.bucket)
     const rows = await db
       .select({
         bucket,
@@ -62,14 +82,20 @@ export const getRevenue = createServerFn({ method: "GET" })
         total: sum(order.totalAmount).mapWith(Number),
       })
       .from(order)
-      .where(and(inArray(order.status, REVENUE_ORDER_STATUSES), gte(order.placedAt, series.since)))
+      .where(and(inArray(order.status, REVENUE_ORDER_STATUSES), gte(order.placedAt, series.previous.since)))
       .groupBy(bucket, order.currency)
 
     const currencies = [...Map.groupBy(rows, ({ currency }) => currencyCodeField.parse(currency))]
       .map(([currency, currencyRows]) => revenueIn(currency, currencyRows, series))
-      .toSorted((first, second) => firstDifference(second.orders - first.orders, first.currency.localeCompare(second.currency)))
+      .toSorted((first, second) =>
+        firstDifference(
+          second.orders - first.orders,
+          second.previous.orders - first.previous.orders,
+          first.currency.localeCompare(second.currency),
+        ),
+      )
 
-    return { bucket: series.bucket, currencies }
+    return { bucket: series.current.bucket, currencies }
   })
 
 export const revenueQuery = (input: Order["getRevenue"] = {}) =>

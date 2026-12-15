@@ -217,6 +217,7 @@ export function Sidebar({ active, pressed }: Readonly<{ active: number; pressed:
 
 export function TopBar({ crumbs, pressed }: Readonly<{ crumbs: readonly string[]; pressed: boolean }>) {
   const t = useTranslations("pages.admin.components")
+  const palette = useTranslations("components.custom.command-palette")
 
   return (
     <div
@@ -263,7 +264,7 @@ export function TopBar({ crumbs, pressed }: Readonly<{ crumbs: readonly string[]
         }}
       >
         <Search size={14} strokeWidth={1.75} />
-        <span style={{ flexGrow: 1 }}>{t("commandPalette.title")}</span>
+        <span style={{ flexGrow: 1 }}>{palette("admin.title")}</span>
         <span style={{ display: "flex", gap: 4 }}>
           <Kbd>⌘</Kbd>
           <Kbd>K</Kbd>

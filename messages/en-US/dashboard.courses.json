@@ -1,16 +1,16 @@
 {
-  "learners": "Learners",
-  "videos": "Videos",
+  "newLearners": "New users in courses",
   "progress": {
     "title": "Course progress",
-    "description": "For each course: its published lessons, the accounts that saved progress in them, the accounts that finished every one, and the lessons completed in all.",
-    "empty": "No courses yet",
-    "columns": {
-      "course": "Course",
-      "lessons": "Lessons",
-      "learners": "Learners",
-      "finished": "Finished",
-      "completedLessons": "Lessons completed"
+    "description": "Each course's learners, the share of its lessons they completed and how many finished it, in the order of the course list.",
+    "learners": "{count, plural, one {# learner} other {# learners}}",
+    "completion": "Lessons completed in {course}",
+    "summary": "{lessons, plural, one {# lesson} other {# lessons}} · {finished, number} finished",
+    "noLearners": "No learners yet",
+    "empty": {
+      "title": "No courses yet",
+      "description": "Create a course and the progress of its learners appears here.",
+      "action": "Create a course"
     }
   }
 }

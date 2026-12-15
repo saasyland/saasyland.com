@@ -1,0 +1,8 @@
+{
+  "title": "Keyboard shortcuts",
+  "description": "Press ? anywhere outside a text field to open this list.",
+  "scopes": {
+    "workspace": "Anywhere in the console and the workspace",
+    "palette": "In the command palette"
+  }
+}

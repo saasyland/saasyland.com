@@ -8,6 +8,7 @@ import { renderAdmin } from "~/src/presentation/components/custom/admin/__test__
 import { UserWidget } from "~/src/presentation/components/custom/admin/user-widget"
 
 import authSessionMessages from "~/messages/en-US/auth.session.json"
+import shortcutsMessages from "~/messages/en-US/components.custom.keyboard-shortcuts.json"
 import pagesAdminMessages from "~/messages/en-US/pages.admin.json"
 import { ROUTES } from "~/src/routes"
 
@@ -16,7 +17,7 @@ vi.mock(import("~/src/hooks/use-mobile"), () => ({
 }))
 
 describe("user widget", () => {
-  it("opens the account menu with settings, the customer workspace and sign out", async () => {
+  it("opens the account menu with settings, the customer workspace, the keyboard shortcuts and sign out", async () => {
     expect.hasAssertions()
 
     renderAdmin(
@@ -32,6 +33,7 @@ describe("user widget", () => {
     expect(items.map((item) => item.textContent)).toStrictEqual([
       pagesAdminMessages.components.userWidget.settings,
       pagesAdminMessages.components.userWidget.workspace,
+      shortcutsMessages.title,
       authSessionMessages.signOut,
     ])
     expect(screen.getAllByText("Test User")).toHaveLength(1)
@@ -52,5 +54,18 @@ describe("user widget", () => {
     await userEvent.click(await screen.findByRole("menuitem", { name: item }))
 
     expect(navigate).toHaveBeenCalledWith({ to: path })
+  })
+
+  it("lists the keyboard shortcuts from the account menu, so they can be found without the keyboard", async () => {
+    renderAdmin(
+      <SidebarProvider>
+        <UserWidget />
+      </SidebarProvider>,
+    )
+
+    await userEvent.click(screen.getByRole("button", { name: /Test User/u }))
+    await userEvent.click(await screen.findByRole("menuitem", { name: shortcutsMessages.title }))
+
+    expect(await screen.findByRole("dialog", { name: shortcutsMessages.title })).toHaveTextContent(shortcutsMessages.scopes.palette)
   })
 })

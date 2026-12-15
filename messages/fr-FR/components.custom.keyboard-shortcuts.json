@@ -1,0 +1,8 @@
+{
+  "title": "Raccourcis clavier",
+  "description": "Appuyez sur la touche ? n’importe où hors d’un champ de texte pour ouvrir cette liste.",
+  "scopes": {
+    "workspace": "Partout dans la console et l’espace client",
+    "palette": "Dans la palette de commandes"
+  }
+}

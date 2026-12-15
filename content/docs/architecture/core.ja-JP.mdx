@@ -27,7 +27,7 @@ metaTitle: "Core 共有カーネル：エラーコード、カタログ、Zod"
 - `utils/ordering.ts`：最大の `position` に 1 を足した値を返す `nextPosition` と、項目を同じ階層の項目の中の指定した位置へ移動する `reorder`。`reorder` は両端より外の位置をその端として扱い、一覧を `FIRST_POSITION` から番号付けし直し、`position` が変わる項目だけを返します。コース、チャプター、レッスン、資料のユースケースはこれらで `position` を詰めた状態に保ちます
 - `utils/pagination.ts`：`paginationSchema`（`pageIndex`、`pageSize`）、`DEFAULT_PAGE_SIZE`
 - `utils/search.ts`：`searchSchema` と `localizedSearchSchema`。管理画面の検索ユースケースの入力、その長さの上限、返す `SearchHit`
-- `utils/time-series.ts`：管理画面の売上と登録のグラフの期間である `TIME_RANGES` と `timeRangeSchema`、期間を日または月ごとに区切る `timeSeries`、値のない区間を 0 にする `pointsOf`
+- `utils/time-series.ts`：管理画面のダッシュボードの期間である `PERIODS`、`PERIOD_DAYS`、`periodSchema`、アナリティクスページの範囲である `TIME_RANGES` と `timeRangeSchema`、期間または範囲を日または月ごとに区切る `timeSeries`、その直前の同じ数の区間を返す `previousTimeSeries`、値のない区間を 0 にする `pointsOf`
 - `utils/zod-fields.ts`：`idField`、`localeField`、`positionField`（`FIRST_POSITION` 以上の整数）、`slugField` などの再利用可能な Zod フィールド
 
 ## エラー

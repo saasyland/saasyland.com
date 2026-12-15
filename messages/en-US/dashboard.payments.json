@@ -1,12 +1,17 @@
 {
+  "netRevenue": "Net revenue",
+  "paidOrders": "Paid orders",
   "revenue": {
     "title": "Revenue",
-    "description": "Orders Polar reports as paid in the period, counted by the UTC day or month they were placed. Amounts include tax, and each refund is subtracted from the order it refunds.",
+    "description": "Orders Polar reports as paid in the period, counted by the UTC day they were placed, with the period before it drawn as a dashed line. Amounts include tax, and each refund is subtracted from the order it refunds.",
     "currencies": "Currency",
     "net": "After refunds",
     "orders": "Orders",
     "refunded": "Refunded",
-    "empty": "No paid orders in this period.",
+    "empty": {
+      "title": "No paid orders in this period or the one before",
+      "description": "Orders appear here once Polar reports them as paid."
+    },
     "series": "Revenue after refunds"
   }
 }

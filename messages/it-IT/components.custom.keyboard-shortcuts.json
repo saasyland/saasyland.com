@@ -1,0 +1,8 @@
+{
+  "title": "Scorciatoie da tastiera",
+  "description": "Premi ? in qualsiasi punto fuori da un campo di testo per aprire questo elenco.",
+  "scopes": {
+    "workspace": "Ovunque nella console e nell’area clienti",
+    "palette": "Nella palette dei comandi"
+  }
+}

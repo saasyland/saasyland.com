@@ -17,6 +17,7 @@ import { AdminCommandPalette } from "~/src/presentation/components/custom/admin/
 import { AdminPending } from "~/src/presentation/components/custom/admin/admin-pending"
 import { AdminSidebar } from "~/src/presentation/components/custom/admin/admin-sidebar"
 import { Background } from "~/src/presentation/components/custom/background"
+import { KeyboardShortcutsListener } from "~/src/presentation/components/custom/keyboard-shortcuts"
 import { WithdrawalLink } from "~/src/presentation/components/custom/withdrawal-link"
 
 import { ROUTES } from "~/src/routes"
@@ -38,6 +39,7 @@ const AdminLayout = (): JSX.Element => {
           </div>
           <div className="flex shrink-0 items-center gap-2">
             <AdminCommandPalette />
+            <KeyboardShortcutsListener />
           </div>
         </header>
         <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller>
@@ -59,10 +61,13 @@ const NAMESPACES = [
   "auth.session",
   "auth.validations",
   "business-profile.validations",
+  "components.custom.command-palette",
+  "components.custom.keyboard-shortcuts",
   "countries",
   "locales",
   "pages.admin",
   "pages.admin.sidebar",
+  "pages.admin.users.audit-log",
   "timezones",
 ] as const
 

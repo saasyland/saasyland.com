@@ -3,30 +3,34 @@
     "title": "Overview",
     "description": "Sales, sign-ups, learning and the newest accounts, read from your own database."
   },
+  "change": {
+    "previous": "vs previous {days, plural, one {day} other {# days}}",
+    "flat": "No change vs previous {days, plural, one {day} other {# days}}",
+    "none": "None in the previous {days, plural, one {day} other {# days}}"
+  },
+  "chart": {
+    "previous": "Previous {days, plural, one {day} other {# days}}"
+  },
+  "viewAll": {
+    "text": "View all",
+    "label": "View all: {section}"
+  },
+  "activity": {
+    "title": "Recent activity",
+    "description": "The latest changes staff made to accounts, orders, licences and the newsletter.",
+    "by": "by {actor}"
+  },
   "users": {
     "title": "Newest users",
     "description": "The accounts created most recently. Open one to manage it.",
-    "search": "Filter users...",
-    "table": {
-      "columns": {
-        "user": "User",
-        "role": "Role",
-        "status": "Status",
-        "joined": "Joined"
-      },
-      "status": {
-        "active": "Active",
-        "banned": "Banned",
-        "pending": "Pending"
-      },
-      "pagination": {
-        "viewAll": "View all users"
-      },
-      "role": {
-        "admin": "Admin",
-        "editor": "Editor",
-        "customer": "Customer"
-      }
+    "empty": {
+      "title": "No accounts yet",
+      "description": "Accounts appear here as people sign up or you add them in user management."
+    },
+    "status": {
+      "active": "Active",
+      "banned": "Banned",
+      "pending": "Pending"
     }
   },
   "unavailable": {

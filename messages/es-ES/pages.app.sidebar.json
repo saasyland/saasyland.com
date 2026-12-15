@@ -3,7 +3,8 @@
     "label": "Navegación de la aplicación",
     "resources": "Recursos",
     "support": "Contactar con soporte",
-    "adminConsole": "Consola de administración"
+    "adminConsole": "Consola de administración",
+    "sections": "Secciones principales"
   },
   "account": {
     "label": "Tu cuenta"

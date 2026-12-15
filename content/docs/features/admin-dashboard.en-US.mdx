@@ -1,8 +1,8 @@
 ---
 title: "Admin dashboard"
-description: "The /admin shell and dashboard: counters, revenue, new users, course progress, licences by tier, paid licence orders without a licence and the newest users, all read from D1, and the lint rule that keeps demo data out of the admin."
+description: "The /admin shell and dashboard: figures for a chosen period against the period before, revenue and new users charts, recent activity, the newest users, course progress, licences by tier and paid licence orders without a licence, all read from D1, and the lint rule that keeps demo data out of the admin."
 metaTitle: "Admin dashboard: revenue, users and licences"
-metaDescription: "The /admin shell and dashboard: counters, revenue, new users, course progress, licences by tier and unmatched paid orders, all read from D1."
+metaDescription: "The /admin shell and dashboard: figures against the previous period, revenue and sign-up charts, recent activity and licences, all read from D1."
 ---
 
 ## Admin shell
@@ -10,14 +10,14 @@ metaDescription: "The /admin shell and dashboard: counters, revenue, new users, 
 `src/routes/admin.tsx` guards every admin page with `requireAdmin` and preloads the shared admin namespaces, and each page that needs more requires its own statement with `requirePermission` ([Roles and permissions](/docs/guides/roles-and-permissions#pages-and-menus)). The layout renders:
 
 - `AdminSidebar`, built from `ADMIN_NAVIGATION` in `src/data/navigation.ts`, which groups the entries the [features](/docs/conventions/testing#tests-follow-the-features) contribute, each with its icon: Overview (Dashboard, Analytics), Catalog (Products, Discount codes), Sales (Orders), Content (Courses, Newsletter, Blog) and Administration (User management, Settings). It shows only the entries whose page the signed-in role can open, so an editor sees Dashboard, Courses, Newsletter, Blog and Settings. Every entry opens a working screen; a screen with no real source of data has no route, no menu entry and no palette entry (see [Real data only](#real-data-only)). The entry of the page on screen carries `aria-current="page"` and an accent bar. The button beside the breadcrumbs collapses the sidebar to its icons, each named in a tooltip, and on a phone opens it as a sheet.
-- `AdminBreadcrumbs` and the search button of `AdminCommandPalette` in the top bar.
+- `AdminBreadcrumbs`, the search button of `AdminCommandPalette` and `KeyboardShortcutsListener` in the top bar.
 - `PageHeader` (`custom/page-header.tsx`) at the top of every admin and workspace page: the title, a description, the page's actions on the right, an optional back link above the title and optional tabs under it, closed by a rule. `PageHeaderPending` draws the same shape in each page's `pendingComponent`.
-- The user widget in the sidebar footer, with a link to settings and `SignOutButton`.
+- The user widget in the sidebar footer, with a link to settings, **Keyboard shortcuts** and `SignOutButton`.
 - The wordmark at the top of the sidebar, which links to the home page.
 
 ### Command palette
 
-⌘K or Ctrl+K, or the search button in the top bar, which shows the shortcut of the visitor's platform, opens `AdminCommandPalette`. Its list scrolls inside the dialog and groups what it finds, each row with its icon, its name and a line of detail:
+⌘K or Ctrl+K, or the search button in the top bar, which shows the shortcut of the visitor's platform, opens `AdminCommandPalette`. The console and the [customer workspace](/docs/features/customer-app#command-palette) share its frame, `CommandPalette` in `custom/command-palette.tsx`: the button, the shortcut, the dialog, the search field, the list, its empty state and the footer that names the keys. Each area adds only what it finds. Its list scrolls inside the dialog and groups what it finds, each row with its icon, its name and a line of detail:
 
 - **Recent**: the last pages and records opened from the palette, at most `RECENT_LIMIT`, shown while the search is empty. They are kept in the browser's `localStorage` only.
 - **Quick actions**: the entries of `ADMIN_COMMAND_ACTIONS` in `src/data/navigation.ts`: **New course** and **Open the website**.
@@ -35,81 +35,106 @@ Recent entries, quick actions and pages appear only when the signed-in role can 
 
 Every search is a server function behind `authorized(...)`, and the palette leaves out the searches the role's permissions do not grant, so it never asks for records the account may not read. The arrow keys move through the results, Enter opens one, Escape clears the search and then closes the palette, and a live region tells a screen reader when the palette is searching and how many results it found.
 
+### Keyboard shortcuts
+
+Pressing `?` anywhere in the console or the workspace, outside a text field and without a modifier key, opens a dialog that lists the keyboard shortcuts; **Keyboard shortcuts** in the user widget's menu, and in the workspace's sidebar, opens the same dialog. `KEYBOARD_SHORTCUTS` in `src/data/navigation.ts` is the one list of them, each with its keys, the full key of its label in `navigation.auth.json` and the scope it works in, from `SHORTCUT_SCOPE` in `src/data/navigation.constants.ts`: anywhere in either area, or inside the command palette. `KeyboardShortcutsDialog` in `custom/keyboard-shortcuts.tsx` draws each key with the shadcn `Kbd`, and the palette's footer draws the palette's shortcuts from the same list. `mod` stands for ⌘ on Apple platforms and Ctrl elsewhere, which `useModifierKey` (`src/hooks/use-modifier-key.ts`) decides once the page has hydrated.
+
+| Keys       | Scope           | Does                                   |
+| ---------- | --------------- | -------------------------------------- |
+| ⌘K, Ctrl+K | Anywhere        | Opens or closes the command palette    |
+| ⌘B, Ctrl+B | Anywhere        | Shows or hides the sidebar             |
+| `?`        | Anywhere        | Lists the keyboard shortcuts           |
+| Esc        | Anywhere        | Closes a dialog, a menu or the sidebar |
+| ↑ ↓        | Command palette | Moves through the results              |
+| ↵          | Command palette | Opens the result                       |
+| Esc        | Command palette | Clears the search, then closes         |
+
 ## Dashboard
 
-`/admin` (`src/routes/admin.index.tsx`) preloads `getUsersQuery` and, through their `prefetch`, the query of every dashboard statistic and panel that the signed-in role may read, and composes the widgets of `src/presentation/components/custom/admin/dashboard` with the panels the features add:
+`/admin` (`src/routes/admin.index.tsx`) shows the store over a period the admin picks in the page header, one of <RepositoryFact name="dashboardRanges" /> from `PERIODS` in `src/modules/_core/utils/time-series.ts`. The period lives in the address as `?period=`, read by `validateSearch` with `searchChoice`, and `stripSearchParams` leaves the default, <RepositoryFact name="defaultDashboardRange" />, out of it, so a reload or a shared link opens the same period. The loader names the period in `loaderDeps` and starts, without awaiting it, the query of every figure, chart and panel the signed-in role may read; every figure and chart of the page reads that one period. A switch keeps the figures and charts on screen, drained of colour and marked `aria-busy`, until the next period has loaded, because the page renders them with `useDeferredValue` of the period.
 
-- `DashboardActions`: a link for each entry of `ADMIN_DASHBOARD_ACTIONS` in `src/data/navigation.ts`, in its order, labelled by the message its `label` names: **Orders** and **Customers**, whose pages belong to the payments feature (see [Orders and customers](/docs/features/orders)); a link is shown only when the role can open its page.
-- `DashboardStats`: the statistics of `DASHBOARD_STATS`, which `custom/admin/dashboard/stats.tsx` declares in the order of the table below, each with its `icon`, the full key of its `label` in its feature's `dashboard.<feature>.json`, a `prefetch` that the loader runs and a `useValue` hook that reads the number, formatted for the page's locale. A statistic with a `to` links its whole card to the page that lists what it counts.
-- `DashboardPanels`: the panels of `DASHBOARD_PANELS`, which `custom/admin/dashboard/panels-pending.tsx` declares in their order, each with the skeleton from the panel's `-pending.tsx` file, which `AdminDashboardPending` shows for it, and a `prefetch` that the loader runs. `panels.tsx` gives each entry's `key` its panel, and its type requires a panel for every key. The page imports the panels themselves, so their buttons, tabs and tables load with the dashboard's own code, before the page hydrates, and a press on a panel works from the first moment; only the drawing of a chart, `TimeSeriesBars`, loads in a chunk of its own, which the loader preloads (see [Performance](/docs/conventions/performance#a-section-with-controls-loads-with-its-page)). Each statistic and each panel sits in its own `CatchBoundary`, so a source that fails, such as Polar for the products count, turns only that card into **Unavailable** or a panel that says it could not load (`unavailable-panel.tsx`), and the rest of the dashboard renders.
-- A users card: the newest accounts first, <RepositoryFact name="adminPreviewPageSize" /> rows per page, with search and filters that the server applies to every account. Each name links to the user's profile, where the actions are.
+The page composes the widgets of `src/presentation/components/custom/admin/dashboard` with the parts the features add, top to bottom:
 
-| Statistic                  | Feature      | Source                                                                                                        |
-| -------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------- |
-| Registered users           | `auth`       | `total` of `getUsersQuery`: every row of `user`                                                               |
-| Products in catalog        | `products`   | `products` of `polarProductsQuery`: every product of the Polar organisation, none while Polar is unavailable  |
-| Pending email verification | `auth`       | `pendingVerification` of `getUsersQuery`: accounts neither verified nor banned                                |
-| Learners                   | `courses`    | `learners` of `courseProgressQuery`: accounts with saved progress in a published lesson                       |
-| Videos                     | `courses`    | `total` of `getVideosQuery`: every row of `video`; it links to the courses, where each lesson holds its video |
-| Newsletter subscribers     | `newsletter` | `newsletterSubscribersQuery`: rows of `newsletter_subscriber` whose status is `subscribed`                    |
+- `PeriodPicker` and `DashboardActions` in the page header. `DashboardActions` renders a link for each entry of `ADMIN_DASHBOARD_ACTIONS` in `src/data/navigation.ts`, in its order, labelled by the message its `label` names: **Orders** and **Customers**, whose pages belong to the payments feature (see [Orders and customers](/docs/features/orders)); a link is shown only when the role can open its page.
+- `DashboardStats`: the figures of `DASHBOARD_STATS`, which `custom/admin/dashboard/stats.tsx` declares in the order of the table below, each with its `icon`, the full key of its `label`, a `prefetch` that the loader runs with the period and a `useValue` hook that reads the figure of the period and of the period before it. Each figure links its whole tile to the page that lists what it counts. The tiles stack on a phone, sit two to a row from the `sm` breakpoint, where an odd last tile spans the row, and share one row from `xl`. Each tile takes the grid's rows as a subgrid, so the labels and the figures of a row line up however many lines a label or a change wraps onto.
+- `DashboardCharts`: the charts of `DASHBOARD_CHARTS`, which `custom/admin/dashboard/charts-pending.tsx` declares beside their skeletons, each across the full width of the content, one under the other: **Revenue** and **New users**.
+- `DashboardPanels`: the panels of `DASHBOARD_PANELS`, which `custom/admin/dashboard/panels-pending.tsx` declares beside their skeletons, as compact cards on a grid of two columns from the `lg` breakpoint: **Recent activity**, **Newest users**, **Paid orders without a licence**, **Licences by tier** and **Course progress**. A lone card in the last row spans both columns, so the grid never ends in a blank cell. Each card has a heading, a short description, a **View all** link to the page that lists everything where one exists, and an empty state.
 
-| Panel                         | Feature    | Source                                                                                                                           |
+`charts.tsx` and `panels.tsx` give each entry's `key` its component, and their types require one for every key. The page imports the charts and panels themselves, so their buttons, tabs and links load with the dashboard's own code, before the page hydrates, and a press works from the first moment; only the drawing of a chart, `TimeSeriesBars`, loads in a chunk of its own, which the loader preloads (see [Performance](/docs/conventions/performance#a-section-with-controls-loads-with-its-page)). Every figure, chart and panel sits in its own `Suspense` boundary, whose fallback is the skeleton `AdminDashboardPending` draws for it, and its own `CatchBoundary`, so a source that fails turns only that tile into **Unavailable** or that card into one that says it could not load (`unavailable-panel.tsx`), and the rest of the dashboard renders.
+
+| Figure               | Feature      | Source                                                                                                                                 |
+| -------------------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Net revenue          | `payments`   | `revenueQuery`: the revenue after refunds of the currency with the most orders, in the store's currency when nothing sold              |
+| Paid orders          | `payments`   | `revenueQuery`: the orders of every currency together                                                                                  |
+| New users            | `auth`       | `userSignupsQuery`: the accounts created in the period                                                                                 |
+| New users in courses | `courses`    | `newLearnersQuery` in `src/modules/lesson-progress/use-cases/get-new-learners.ts`, see [New users in courses](#new-users-in-courses)   |
+| New subscribers      | `newsletter` | `newSubscribersQuery` in `src/modules/newsletter-subscriber/use-cases/get-new-subscribers.ts`, see [New subscribers](#new-subscribers) |
+
+| Chart or panel                | Feature    | Source                                                                                                                           |
 | ----------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Paid orders without a licence | `license`  | `unlicensedOrdersQuery` (see [Licences](/docs/features/licences#orders-that-match-no-account))                                   |
-| Licences by tier              | `license`  | `licenseCountsQuery` in `src/modules/license/use-cases/get-license-counts.ts`, see [Licences by tier](#licences-by-tier)         |
 | Revenue                       | `payments` | `revenueQuery` in `src/modules/order/use-cases/get-revenue.ts`, see [Revenue](#revenue)                                          |
 | New users                     | `auth`     | `userSignupsQuery` in `src/modules/user/use-cases/get-user-signups.ts`, see [New users](#new-users)                              |
+| Recent activity               | `auth`     | `getAuditLogPageQuery` in `src/modules/audit-log/use-cases/get-audit-log.ts`, see [Recent activity](#recent-activity)            |
+| Newest users                  | `auth`     | `getUsersPageQuery` in `src/modules/user/use-cases/get-users.ts`, see [Newest users](#newest-users)                              |
+| Paid orders without a licence | `license`  | `unlicensedOrdersQuery` (see [Licences](/docs/features/licences#orders-that-match-no-account))                                   |
+| Licences by tier              | `license`  | `licenseCountsQuery` in `src/modules/license/use-cases/get-license-counts.ts`, see [Licences by tier](#licences-by-tier)         |
 | Course progress               | `courses`  | `courseProgressQuery` in `src/modules/lesson-progress/use-cases/get-course-progress.ts`, see [Course progress](#course-progress) |
 
-Every query runs a server function behind `authorized(...)` with a permission the features already declare, so a signed-in account without it gets an error, never the numbers. Each statistic and panel also names that permission as its `permission`, and the users card needs `user: ["list"]` (`DASHBOARD_USERS_PERMISSION`), so the loader prefetches and the page and its skeleton show only what the role may read: an editor's dashboard has the learners, the videos and the newsletter subscribers, and the course progress.
+Every query runs a server function behind `authorized(...)` with a permission the features already declare, so a signed-in account without it gets an error, never the numbers. Each figure, chart and panel also names that permission as its `permission`, so the loader prefetches and the page and its skeleton show only what the role may read: an editor's dashboard has the new users in courses, the new subscribers and the course progress.
+
+### Comparing with the period before
+
+Each figure shows its value for the period and, under it, how it compares with the same number of days just before the period, which the server function computes in the same query as the period itself:
+
+- When the previous period had a value, a signed percentage with an arrow up or down, followed by **vs previous 30 days**, the length of the period named. The change is the difference divided by the previous value, rounded to two significant digits.
+- When both periods hold the same value, **No change vs previous 30 days**.
+- When the previous period holds nothing, **None in the previous 30 days**, with no percentage, so the figure never divides by zero.
 
 ### Periods
 
-The revenue and new-user panels offer the periods <RepositoryFact name="dashboardRanges" /> from `TIME_RANGES` in `src/modules/_core/utils/time-series.ts`, and open on <RepositoryFact name="defaultDashboardRange" />. `timeSeries(range, now)` turns a period into its buckets: the last days up to and including today, or the last months up to and including this one, in UTC. The server function reads the clock and returns every bucket, so the browser draws exactly what the server counted. `bucketOf` in `src/integrations/drizzle-orm/drizzle.time-series.ts` groups the rows with SQLite's `strftime` in UTC, and `pointsOf` puts each total in its bucket and fills the buckets without rows with zero.
+`timeSeries(period, now)` turns a period into its UTC days, up to and including today, and `previousTimeSeries(period, now)` into the same number of days before them. The server function reads the clock, reads the rows of both periods in one query and returns every day, so the browser draws exactly what the server counted. `bucketOf` in `src/integrations/drizzle-orm/drizzle.time-series.ts` groups the rows with SQLite's `strftime` in UTC, and `pointsOf` puts each total in its day and fills the days without rows with zero. The analytics page keeps its own ranges, `TIME_RANGES`.
 
-Each panel keeps its period in component state. `RangePicker` changes it in a transition, so the panel keeps the current numbers on screen, drained of colour and marked `aria-busy`, until the next period has loaded. It labels each period with the count and the unit of `TIME_RANGE_BUCKETS` (`src/modules/_core/utils/time-series.ts`) through the plural messages of `components.custom.range-picker`; the analytics page uses the same picker, and the data grid's date presets the same counts, so no locale types a number of days or months. `TimeSeriesChart` (`src/presentation/components/custom/admin/dashboard/time-series-chart.tsx`) draws the series as a bar chart with Recharts through `ChartContainer`; the chart is hidden from assistive technology, and a visually hidden table lists every day or month with its value.
+`PeriodPicker` hands the periods of `PERIODS` to `RangePicker`. `RangePicker` labels each period with the count and the unit of `TIME_RANGE_BUCKETS` (`src/modules/_core/utils/time-series.ts`) through the plural messages of `components.custom.range-picker`; the analytics page uses the same picker, and the data grid's date presets the same counts, so no locale types a number of days or months.
+
+`TimeSeriesChart` (`src/presentation/components/custom/admin/dashboard/time-series-chart.tsx`) draws the period as bars with Recharts through `ChartContainer`, labels the axis with the day and its month, and draws the period before as a dashed line over the bars, with a legend under the chart that names both. The chart is hidden from assistive technology, and a visually hidden table lists every day with its value and the value of the same day of the period before.
 
 ### Revenue
 
 `getRevenue` (`order: ["read"]`) reads the D1 copies of Polar's orders (see [Payments](/docs/features/payments#orders-and-subscriptions-in-d1)):
 
-- It counts the orders whose status is one of <RepositoryFact name="revenueOrderStatuses" /> (`REVENUE_ORDER_STATUSES` in `src/modules/order/order.constants.ts`) and that were placed in the period. Draft, pending and void orders are not revenue.
-- For each currency it returns the orders, `gross` (the sum of `total_amount`), `refunded` (the sum of `refunded_amount`), `net` (gross minus refunded) and `points`, the net amount of each bucket. Amounts are in the currency's major units, converted with `fromMinorUnits`, and include tax as Polar charged it.
-- A refund is subtracted from the order it refunds, in the bucket of the day the order was placed, because the copy holds the refunded amount but not the moment of the refund.
-- Currencies are never added together. The panel shows a tab per currency, the one with the most orders first, with its amount after refunds, its orders and its refunds above its chart.
-- With no paid order in the period, the panel says so and draws no chart.
+- It counts the orders whose status is one of <RepositoryFact name="revenueOrderStatuses" /> (`REVENUE_ORDER_STATUSES` in `src/modules/order/order.constants.ts`) and that were placed in the period or the period before it. Draft, pending and void orders are not revenue.
+- For each currency it returns the orders, `gross` (the sum of `total_amount`), `refunded` (the sum of `refunded_amount`), `net` (gross minus refunded) and `points`, the net amount of each day, and under `previous` the orders, the net amount and the points of the period before. Amounts are in the currency's major units, converted with `fromMinorUnits`, and include tax as Polar charged it.
+- A refund is subtracted from the order it refunds, in the day the order was placed, because the copy holds the refunded amount but not the moment of the refund.
+- Currencies are never added together. The card shows a tab per currency that sold in either period, the one with the most orders in the period first, with its amount after refunds, its orders and its refunds above its chart. The **Net revenue** figure shows that first currency, and **Paid orders** counts the orders of every currency.
+- With no paid order in either period, the card says so and draws no chart.
 
 ### New users
 
-`getUserSignups` (`user: ["list"]`) counts the rows of `user` by the bucket of their `created_at` and returns the series and its total. The panel shows the total and the chart, or says that no account was created in the period.
+`getUserSignups` (`user: ["list"]`) counts the rows of `user` by the day of their `created_at`, in the period and in the period before it, and returns both series and their totals. The card shows the total and the chart, or says that no account was created in either period.
+
+### New users in courses
+
+`getNewLearners` (`course: ["read"]`) counts the accounts created in the period, and in the period before it, that have saved progress in at least one published lesson. It reads the account's `created_at`, which never changes, so an account that joined earlier and returns to a course is not counted again, and an account counts in the period it joined as soon as it starts a course, even if it starts later.
+
+### New subscribers
+
+`getNewSubscribers` (`newsletter: ["read"]`) counts the subscribers whose `subscribed_at`, the moment they confirmed their address, falls in the period, and in the period before it, among those still subscribed. Pending confirmations and unsubscribed addresses are not counted, as in the subscriber count of the newsletter's compose page ([Newsletter](/docs/features/newsletter)).
+
+### Recent activity
+
+The card lists the latest <RepositoryFact name="adminPreviewPageSize" /> entries of the audit log, newest first, for a role with `auditLog: ["read"]`: the action as the audit log names it, the account it targeted, linked to its profile, or the order or newsletter issue it concerned, the member of staff who did it and how long ago, against the moment the entries were read. Until the page's scripts have loaded, each entry shows its date instead, so the HTML the Worker sends matches the browser's first render. **View all** opens `/admin/users/audit-log` ([Users (admin)](/docs/features/users-admin)).
+
+### Newest users
+
+The card lists the <RepositoryFact name="adminPreviewPageSize" /> accounts created last, each with its avatar, its name linked to its profile, its address, its status when it is pending or banned and how long ago it joined. Until the page's scripts have loaded, each account shows the date it joined instead. **View all** opens `/admin/users/all`, where the grid searches, filters and sorts every account.
 
 ### Course progress
 
-`getCourseProgress` (`course: ["read"]`) lists every course in the admin's order (`position`) with its published lessons, the accounts that saved progress in one of them, the accounts that completed every one of them, and the lessons completed in all. Progress on draft lessons is not counted, and every account counts, admins included. `learners`, the number of accounts with saved progress in any course, is the **Learners** statistic. The panel lists the courses in a `DataGrid` (`useCourseProgressColumns` in `course-progress-columns.tsx`) that filters by course and by each count, or says that there is no course yet.
+`getCourseProgress` (`course: ["read"]`) lists every course in the admin's order (`position`) with its published lessons, the accounts that saved progress in one of them, the accounts that completed every one of them, and the lessons completed in all. Progress on draft lessons is not counted, and every account counts, admins included. The card lists the first <RepositoryFact name="adminPreviewPageSize" /> courses, each with its learners, a bar of the lessons its learners completed out of every lesson each of them could complete, and its lessons and finishers, or says that there is no course yet and leads to **Create a course**. **View all** opens `/admin/courses`.
 
 ### Licences by tier
 
-`getLicenseCounts` (`order: ["read"]`) reads `license` in one query, grouped by `tier` and `status`, and writes nothing. It returns a row for each tier of `LICENSE_TIERS`, in that order, with the number of its licences in each status of `LICENSE_STATUSES`, and zero where a tier has none in a status. The panel lists the tiers in a `DataGrid` (`useLicenseCountColumns` in `license-count-columns.tsx`), each under its name from `components.custom.pricing.json`, with the counts aligned to the right. An active licence works in the CLI; a refunded or revoked one no longer does (see [Licences](/docs/features/licences)).
-
-### Newsletter subscribers
-
-`getNewsletterSubscribers` (`newsletter: ["read"]`) counts the subscribers who confirmed their address and have not unsubscribed. Pending confirmations and unsubscribed addresses are not counted. The tile links to the subscriber list ([Newsletter](/docs/features/newsletter)).
-
-### Users card
-
-```tsx
-<DataGrid
-  columns={columns}
-  defaultPageSize={ADMIN_DASHBOARD_PREVIEW_PAGINATION.pageSize}
-  id={DASHBOARD_USER_GRID_ID}
-  label={t("users.title")}
-  query={(request) => getUsersPageQuery(userZodSchemas.getUsers.parse(request))}
-  search={t("users.search")}
-  selectable
-/>
-```
-
-The grid asks the server for every page, as the list in `/admin/users` does: `getUsers` searches, filters by user, role, status and the day they joined, and sorts all the accounts, newest first, so a search finds an account that is not on the first page. The loader prefetches the first page, <RepositoryFact name="adminPreviewPageSize" /> users. The **Role** column names each role as the users list does, and the **Joined** column is the account's `created_at`. **View all users** links to `/admin/users`.
+`getLicenseCounts` (`order: ["read"]`) reads `license` in one query, grouped by `tier` and `status`, and writes nothing. It returns a row for each tier of `LICENSE_TIERS`, in that order, with the number of its licences in each status of `LICENSE_STATUSES`, and zero where a tier has none in a status. The card lists the tiers, each under its name from `components.custom.pricing.json`, with its count in each status beside it. An active licence works in the CLI; a refunded or revoked one no longer does (see [Licences](/docs/features/licences)).
 
 ## Real data only
 

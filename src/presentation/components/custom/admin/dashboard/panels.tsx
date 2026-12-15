@@ -4,27 +4,29 @@ import { CatchBoundary } from "@tanstack/react-router"
 
 import { usePermits } from "~/src/hooks/use-permissions"
 
+import { DASHBOARD_PANELS_CLASS } from "~/src/data/admin"
+
 import { CourseProgress } from "~/src/presentation/components/custom/admin/courses/course-progress"
+import { NewestUsers } from "~/src/presentation/components/custom/admin/dashboard/newest-users"
 import { DASHBOARD_PANELS, type DashboardPanelKey } from "~/src/presentation/components/custom/admin/dashboard/panels-pending"
-import { SignupsChart } from "~/src/presentation/components/custom/admin/dashboard/signups-chart"
+import { RecentActivity } from "~/src/presentation/components/custom/admin/dashboard/recent-activity"
 import { UnavailablePanel } from "~/src/presentation/components/custom/admin/dashboard/unavailable-panel"
 import { LicenseCounts } from "~/src/presentation/components/custom/admin/license/license-counts"
 import { UnlicensedOrders } from "~/src/presentation/components/custom/admin/license/unlicensed-orders"
-import { RevenueChart } from "~/src/presentation/components/custom/admin/payments/revenue-chart"
 
 const PANELS: Readonly<Record<DashboardPanelKey, () => JSX.Element>> = {
+  activity: RecentActivity,
   licenses: LicenseCounts,
   progress: CourseProgress,
-  revenue: RevenueChart,
-  signups: SignupsChart,
   unlicensedOrders: UnlicensedOrders,
+  users: NewestUsers,
 }
 
 export const DashboardPanels = (): JSX.Element => {
   const permits = usePermits()
 
   return (
-    <>
+    <div className={DASHBOARD_PANELS_CLASS}>
       {DASHBOARD_PANELS.filter(({ permission }) => permits(permission)).map(({ key, Pending }) => {
         const Panel = PANELS[key]
 
@@ -36,6 +38,6 @@ export const DashboardPanels = (): JSX.Element => {
           </CatchBoundary>
         )
       })}
-    </>
+    </div>
   )
 }

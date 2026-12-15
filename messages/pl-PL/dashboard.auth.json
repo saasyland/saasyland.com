@@ -3,9 +3,12 @@
   "pendingVerification": "Niepotwierdzone adresy e-mail",
   "signups": {
     "title": "Nowi użytkownicy",
-    "description": "Konta utworzone w danym okresie, liczone według dnia lub miesiąca rejestracji w UTC.",
+    "description": "Konta utworzone w danym okresie, liczone według dnia rejestracji w UTC. Poprzedni okres pokazuje linia przerywana.",
     "total": "{count, plural, one {# nowy użytkownik} few {# nowi użytkownicy} many {# nowych użytkowników} other {# nowego użytkownika}}",
-    "empty": "W tym okresie nie utworzono żadnego konta.",
+    "empty": {
+      "title": "Ani w tym, ani w poprzednim okresie nie utworzono żadnego konta",
+      "description": "Nowe konta pojawią się tutaj, gdy ktoś się zarejestruje."
+    },
     "series": "Nowi użytkownicy"
   }
 }

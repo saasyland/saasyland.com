@@ -7,6 +7,7 @@ export const GERMAN_TERMS = [
   ["AI, AI agent", ["KI", "KI-Agent", "KI-Coding-Agent"], ["AI-Agent|", "AI-Coding-Agent|"]],
   ["backup code (two-factor authentication)", ["Backup-Code", "Backup-Codes"], ["Wiederherstellungscode|", "Sicherheitscode|"]],
   ["badge", ["Badge", "Badges"], ["Abzeichen|", "Plakette|"]],
+  ["banned (account status)", ["Gesperrt", "gesperrt", "Sperre aufheben"], ["Verboten"]],
   ["build", ["Build", "der Build", "bauen"], NOTHING],
   ["checkout", ["Checkout", "Checkout-Seite"], NOTHING],
   ["CLI", ["die CLI", "der CLI"], ["das CLI", "des CLI", "dem CLI"]],

@@ -41,9 +41,9 @@ describe("dashboard actions", () => {
     expect(screen.queryByRole("button")).toBeNull()
   })
 
-  it("draws a button placeholder for every action", () => {
+  it("draws a button placeholder for every action and one for the period", () => {
     const { container } = renderWithRouter(<AdminDashboardPending />, { queryClient: adminQueryClient() })
 
-    expect(container.querySelectorAll(".h-9.w-32.rounded-md")).toHaveLength(ADMIN_DASHBOARD_ACTIONS.length)
+    expect(container.querySelectorAll(".h-9.w-32.rounded-md")).toHaveLength(ADMIN_DASHBOARD_ACTIONS.length + 1)
   })
 })

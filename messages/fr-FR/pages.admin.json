@@ -35,25 +35,6 @@
         "missingOnly": "Manquantes seulement",
         "done": "Terminé"
       }
-    },
-    "commandPalette": {
-      "placeholder": "Rechercher des pages et des fiches",
-      "title": "Chercher dans la console",
-      "description": "Tapez pour rechercher. Utilisez les flèches pour parcourir les résultats, Entrée pour en ouvrir un et Échap pour fermer.",
-      "groups": {
-        "recent": "Récents",
-        "actions": "Actions rapides",
-        "pages": "Pages"
-      },
-      "searching": "Recherche…",
-      "empty": "Rien ne correspond à « {query} ».",
-      "emptyHint": "Essayez un nom, une adresse e-mail, un identifiant de commande ou un titre de cours.",
-      "results": "{count, plural, =0 {Aucun résultat} one {# résultat} other {# résultats}}",
-      "keys": {
-        "navigate": "parcourir",
-        "open": "ouvrir",
-        "close": "fermer"
-      }
     }
   }
 }

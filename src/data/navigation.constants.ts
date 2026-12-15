@@ -47,6 +47,20 @@ export const ADMIN_NAVIGATION_GROUP = {
   SALES: "sales",
 } as const
 
+export const SHORTCUT_SCOPE = {
+  PALETTE: "palette",
+  WORKSPACE: "workspace",
+} as const
+
+export const SHORTCUT_SCOPES = [SHORTCUT_SCOPE.WORKSPACE, SHORTCUT_SCOPE.PALETTE] as const
+
+export const MODIFIER_KEY = "mod"
+
+export const MODIFIER_KEYS = {
+  APPLE: "⌘",
+  OTHER: "Ctrl",
+} as const
+
 export const FOOTER_COLUMN = {
   LEGAL: "legal",
   PRODUCT: "product",
@@ -73,6 +87,12 @@ export interface AdminNavigationGroup {
 export interface SiteEntry extends NavigationEntry {
   readonly hash?: string
   readonly signedIn?: Pick<NavigationEntry, "label">
+}
+
+export interface KeyboardShortcut {
+  readonly keys: readonly string[]
+  readonly label: string
+  readonly scope: (typeof SHORTCUT_SCOPES)[number]
 }
 
 export interface FooterNavigationColumn {

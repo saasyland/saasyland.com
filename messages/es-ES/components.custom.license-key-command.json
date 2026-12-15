@@ -1,0 +1,6 @@
+{
+  "copyKey": "Copiar la clave de licencia",
+  "copyKeyDetail": "Lista para pegar en la CLI",
+  "keyCopied": "Clave de licencia copiada.",
+  "copyFailed": "El navegador no ha permitido copiar. Abre la página de la licencia para copiar la clave."
+}

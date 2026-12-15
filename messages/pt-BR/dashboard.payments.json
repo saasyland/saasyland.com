@@ -1,12 +1,17 @@
 {
+  "netRevenue": "Receita líquida",
+  "paidOrders": "Pedidos pagos",
   "revenue": {
     "title": "Receita",
-    "description": "Pedidos que a Polar informa como pagos no período, contados pelo dia ou mês UTC em que foram feitos. Os valores incluem impostos, e cada reembolso é subtraído do pedido que ele reembolsa.",
+    "description": "Pedidos que a Polar informa como pagos no período, contados pelo dia UTC em que foram feitos, com o período anterior desenhado como uma linha tracejada. Os valores incluem impostos, e cada reembolso é subtraído do pedido que ele reembolsa.",
     "currencies": "Moeda",
     "net": "Após reembolsos",
     "orders": "Pedidos",
     "refunded": "Reembolsado",
-    "empty": "Nenhum pedido pago neste período.",
+    "empty": {
+      "title": "Nenhum pedido pago neste período nem no anterior",
+      "description": "Os pedidos aparecem aqui assim que a Polar os informa como pagos."
+    },
     "series": "Receita após reembolsos"
   }
 }

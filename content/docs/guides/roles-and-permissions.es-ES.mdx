@@ -81,7 +81,7 @@ export const Route = createFileRoute("/admin/courses")({
 
 - El permiso de un layout cubre sus páginas: `admin.users.tsx` exige `user: ["list"]`, y `admin.users.audit-log.tsx` añade `auditLog: ["read"]` para su propia página. El panel de control y los ajustes solo necesitan `admin: ["access"]`.
 - `useCanOpen` busca una ruta en el árbol de rutas y comprueba el `staticData.permission` de cada ruta que encuentra por el camino, así que una entrada de menú solo aparece si el rol con sesión iniciada puede abrir su página: en la barra lateral (`useAdminNavigation`), en las páginas, las acciones rápidas y las entradas recientes de la paleta de comandos, y en las acciones del panel de control. El esqueleto de la barra lateral dibuja las mismas entradas.
-- Las listas cuyas entradas leen datos en lugar de abrir una página indican el permiso que necesita su consulta: `COMMAND_SEARCHES`, `DASHBOARD_STATS` y `DASHBOARD_PANELS`. El loader del panel de control solo precarga las entradas cuyo permiso tiene el rol, y `usePermits` solo muestra esas, en la página y en su esqueleto. La tarjeta de usuarios del panel de control necesita `user: ["list"]`, y las tarjetas del perfil de la empresa y del logotipo de los ajustes necesitan `settings: ["manage"]`.
+- Las listas cuyas entradas leen datos en lugar de abrir una página indican el permiso que necesita su consulta: `COMMAND_SEARCHES`, `DASHBOARD_STATS`, `DASHBOARD_CHARTS` y `DASHBOARD_PANELS`. El loader del panel de control solo precarga las entradas cuyo permiso tiene el rol, y `usePermits` solo muestra esas, en la página y en su esqueleto. Los usuarios más recientes del panel de control necesitan `user: ["list"]` y su actividad reciente, `auditLog: ["read"]`, y las tarjetas del perfil de la empresa y del logotipo de los ajustes necesitan `settings: ["manage"]`.
 
 ## Añade un permiso
 
@@ -94,7 +94,7 @@ export const Route = createFileRoute("/admin/courses")({
 
 1. Añade el código a `ROLE_CODES` y `ROLE_VALUES` en `auth.roles.ts`.
 2. Añádelo a `ROLES` en `auth.access.ts` con las declaraciones que pueda usar.
-3. Añade la etiqueta del rol en todos los idiomas: `filters.role.options` en `pages.admin.users.json`, `users.table.role` en `pages.admin.dashboard.json`, y `roles` en `emails.invitation-email.json` y `pages.auth.invite.json`, que nombran el rol dentro de una frase.
+3. Añade la etiqueta del rol en todos los idiomas: `filters.role.options` en `pages.admin.users.json` y `roles` en `emails.invitation-email.json` y `pages.auth.invite.json`, que nombran el rol dentro de una frase.
 
 El cliente de autenticación (`auth.client.ts`) recibe `ac` y `ROLES`, así que las acciones de administración del navegador usan las mismas definiciones.
 

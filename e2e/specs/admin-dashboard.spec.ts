@@ -1,10 +1,14 @@
 import { setTimeout as delay } from "node:timers/promises"
 
 import type { Locator, Page } from "@playwright/test"
+import * as zod from "zod"
 
+import { LOCAL_SERVER_ORIGIN } from "~/src/data/local-server"
 import { BUILD_FILES_PATH_PREFIX } from "~/src/data/static-files"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { TIME_RANGE } from "~/src/modules/_core/utils/time-series"
+import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 import { ROUTES } from "~/src/routes"
 import {
   LICENSE_STATUS,
@@ -13,27 +17,28 @@ import {
   type LicenseStatus,
   type LicenseTier,
 } from "~/src/modules/license/license.constants"
-import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
+import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
 import { TEST_LICENSES, TEST_MACHINES_LICENSE, TEST_TIER_LICENSES } from "~/e2e/data/licenses"
 import { TEST_REVENUE } from "~/e2e/data/payments"
+import { SMALL_PHONE_VIEWPORT } from "~/e2e/data/viewports"
 import { expect, test } from "~/e2e/fixtures/auth"
-import { filterByOption, gridOf, hideColumn, removeFilter, resetLayout, sortBy } from "~/e2e/fixtures/data-grid"
+import { sidewaysOverflow } from "~/e2e/fixtures/sideways-overflow"
 import { AuthPage } from "~/e2e/pages"
+import { rangeLabel } from "~/src/platform/testing/lib/time-range-labels"
 import { APP_NAVIGATION_WAIT_UNTIL, BasePage } from "~/e2e/pages/base-page"
 import pricingMessages from "~/messages/en-US/components.custom.pricing.json" with { type: "json" }
 import authDashboardMessages from "~/messages/en-US/dashboard.auth.json" with { type: "json" }
+import paletteMessages from "~/messages/en-US/components.custom.command-palette.json" with { type: "json" }
 import coursesDashboardMessages from "~/messages/en-US/dashboard.courses.json" with { type: "json" }
 import licenseDashboardMessages from "~/messages/en-US/dashboard.license.json" with { type: "json" }
 import paymentsDashboardMessages from "~/messages/en-US/dashboard.payments.json" with { type: "json" }
 import notFoundMessages from "~/messages/en-US/errors.not-found.json" with { type: "json" }
 import pagesAdminDashboardMessages from "~/messages/en-US/pages.admin.dashboard.json" with { type: "json" }
-import pagesAdminMessages from "~/messages/en-US/pages.admin.json" with { type: "json" }
+import auditLogMessages from "~/messages/en-US/pages.admin.users.audit-log.json" with { type: "json" }
 import pagesAdminSidebarMessages from "~/messages/en-US/pages.admin.sidebar.json" with { type: "json" }
 import navigationPaymentsMessages from "~/messages/en-US/navigation.payments.json" with { type: "json" }
 import navigationProductsMessages from "~/messages/en-US/navigation.products.json" with { type: "json" }
 import sidebarMessages from "~/messages/en-US/components.shadcn.sidebar.json" with { type: "json" }
-import { rangeLabel } from "~/src/platform/testing/lib/time-range-labels"
-import { TIME_RANGE } from "~/src/modules/_core/utils/time-series"
 
 const [admin, customer] = TEST_ACCOUNTS
 
@@ -56,6 +61,8 @@ const REACT_FIBER_KEY_PREFIX = "__reactFiber$"
 const revenue = paymentsDashboardMessages.revenue
 const licenses = licenseDashboardMessages.licenses
 
+const createdUserSchema = zod.object({ user: zod.object({ id: zod.string() }) })
+
 const SEEDED_LICENSES = [...TEST_LICENSES, ...TEST_TIER_LICENSES, TEST_MACHINES_LICENSE]
 
 const STATUSES_PURCHASES_ADD_TO = [LICENSE_STATUS.ACTIVE, LICENSE_STATUS.REFUNDED] as const
@@ -63,7 +70,38 @@ const STATUSES_PURCHASES_ADD_TO = [LICENSE_STATUS.ACTIVE, LICENSE_STATUS.REFUNDE
 const panel = (page: Page, title: string): Locator =>
   page.locator("[data-slot=card], section").filter({ has: page.getByRole("heading", { level: 2, name: title }) })
 
+const CHART_LOCALES = ["pl-PL", "de-DE", "ja-JP"] as const
+
+const clippedTicks = async (chart: Locator): Promise<string[]> =>
+  chart.evaluate((element) => {
+    const surface = element.querySelector("svg.recharts-surface")
+    if (surface === null) {
+      return ["no chart"]
+    }
+    const { left } = surface.getBoundingClientRect()
+    return [...element.querySelectorAll(".recharts-yAxis .recharts-cartesian-axis-tick-value")]
+      .filter((tick) => tick.getBoundingClientRect().left < left - 0.5)
+      .map((tick) => tick.textContent)
+  })
+
+const descriptionsBesideActions = async (page: Page): Promise<string[]> =>
+  page.evaluate(() =>
+    [...document.querySelectorAll("[data-slot=card-header]:has([data-slot=card-action]):has([data-slot=card-description])")].flatMap(
+      (header) => {
+        const action = header.querySelector("[data-slot=card-action]")?.getBoundingClientRect()
+        const description = header.querySelector("[data-slot=card-description]")?.getBoundingClientRect()
+        if (action === undefined || description === undefined || (description.top >= action.bottom - 1 && description.right >= action.right - 1)) {
+          return []
+        }
+        return [header.textContent.slice(0, 40)]
+      },
+    ),
+  )
+
 const figure = (scope: Locator, name: string): Locator => scope.getByText(name, { exact: true }).locator("xpath=following-sibling::dd")
+
+const statOf = (page: Page, label: string): Locator =>
+  page.getByRole("link", { exact: true, name: label }).locator("xpath=ancestor::dt/following-sibling::dd")
 
 const seeded = (tier: LicenseTier, status: LicenseStatus): number =>
   SEEDED_LICENSES.filter((license) => license.tier === tier && license.status === status).length
@@ -76,27 +114,37 @@ const signInAsAdmin = async (page: Page): Promise<void> => {
   await new BasePage(page).waitForAppReady()
 }
 
-test("the dashboard totals the seeded orders per currency, refunds subtracted, and follows the period", async ({ page }) => {
+test("the dashboard totals the seeded orders per currency, refunds subtracted, and keeps the period it follows after a reload", async ({ page }) => {
   await signInAsAdmin(page)
 
   const revenuePanel = panel(page, revenue.title)
-  await expect(revenuePanel.getByRole("radio", { name: rangeLabel(TIME_RANGE.LAST_30_DAYS) })).toBeChecked()
+  await expect(page.getByRole("radio", { name: rangeLabel(TIME_RANGE.LAST_30_DAYS) })).toBeChecked()
   await revenuePanel.getByRole("tab", { exact: true, name: "GBP" }).click()
   await expect(figure(revenuePanel, revenue.net)).toHaveText(TEST_REVENUE.last30Days.net)
   await expect(figure(revenuePanel, revenue.orders)).toHaveText(TEST_REVENUE.last30Days.orders)
   await expect(figure(revenuePanel, revenue.refunded)).toHaveText(TEST_REVENUE.last30Days.refunded)
-  await expect(revenuePanel.getByRole("tab", { exact: true, name: "EUR" })).toHaveCount(0)
-
-  await revenuePanel.getByRole("radio", { name: rangeLabel(TIME_RANGE.LAST_12_MONTHS) }).click()
-  await expect(revenuePanel.getByRole("radio", { name: rangeLabel(TIME_RANGE.LAST_12_MONTHS) })).toBeChecked()
+  await expect(statOf(page, paymentsDashboardMessages.paidOrders)).toContainText("30 days")
   await revenuePanel.getByRole("tab", { exact: true, name: "EUR" }).click()
-  await expect(figure(revenuePanel, revenue.net)).toHaveText(TEST_REVENUE.last12MonthsEuro.net)
-  await expect(figure(revenuePanel, revenue.orders)).toHaveText(TEST_REVENUE.last12MonthsEuro.orders)
+  await expect(figure(revenuePanel, revenue.net)).toHaveText(TEST_REVENUE.last30DaysEuro.net)
+  await expect(figure(revenuePanel, revenue.orders)).toHaveText(TEST_REVENUE.last30DaysEuro.orders)
+
+  await page.getByRole("radio", { name: rangeLabel(TIME_RANGE.LAST_90_DAYS) }).click()
+  await expect(page).toHaveURL(new RegExp(`\\?period=${TIME_RANGE.LAST_90_DAYS}$`, "u"))
+  await expect(statOf(page, paymentsDashboardMessages.paidOrders)).toContainText("90 days")
+  await revenuePanel.getByRole("tab", { exact: true, name: "EUR" }).click()
+  await expect(figure(revenuePanel, revenue.net)).toHaveText(TEST_REVENUE.last90DaysEuro.net)
+  await expect(figure(revenuePanel, revenue.orders)).toHaveText(TEST_REVENUE.last90DaysEuro.orders)
   await expect(revenuePanel.getByRole("table", { name: revenue.series })).toBeAttached()
+
+  await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  await new BasePage(page).waitForAppReady()
+  await expect(page.getByRole("radio", { name: rangeLabel(TIME_RANGE.LAST_90_DAYS) })).toBeChecked()
+  await expect(statOf(page, paymentsDashboardMessages.paidOrders)).toContainText("90 days")
+  await expect(panel(page, revenue.title).getByRole("tab", { exact: true, name: "EUR" })).toBeVisible()
 
   const signups = panel(page, authDashboardMessages.signups.title)
   await expect(signups.getByText(/^\d[\d,]*\snew users?$/u)).toBeVisible()
-  await expect(panel(page, coursesDashboardMessages.progress.title).getByRole("table")).toBeVisible()
+  await expect(panel(page, coursesDashboardMessages.progress.title).getByRole("list", { name: coursesDashboardMessages.progress.title })).toBeVisible()
   await expect(page.getByText("Revenue Overview")).toHaveCount(0)
 })
 
@@ -120,9 +168,8 @@ test("a press on a dashboard panel right after a full load hydrates the console 
     { polling: "raf" },
   )
 
-  const revenuePanel = panel(page, revenue.title)
-  await revenuePanel.getByRole("radio", { name: rangeLabel(TIME_RANGE.LAST_12_MONTHS) }).click()
-  await expect(revenuePanel.getByRole("tab", { exact: true, name: "EUR" })).toBeVisible()
+  await page.getByRole("radio", { name: rangeLabel(TIME_RANGE.LAST_90_DAYS) }).click()
+  await expect(panel(page, revenue.title).getByRole("tab", { exact: true, name: "EUR" })).toBeVisible()
 })
 
 test("the dashboard counts each tier's licences by status, the seeded revoked ones exactly and the active and refunded ones purchases add to", async ({
@@ -130,36 +177,107 @@ test("the dashboard counts each tier's licences by status, the seeded revoked on
 }) => {
   await signInAsAdmin(page)
 
-  const table = panel(page, licenses.title).getByRole("table")
-  await expect(table.getByRole("columnheader")).toHaveText([
-    licenses.columns.tier,
-    ...LICENSE_STATUSES.map((status) => licenses.columns[status]),
-  ])
+  const tiers = panel(page, licenses.title).getByRole("list", { name: licenses.title })
   for (const tier of LICENSE_TIERS) {
     const name = pricingMessages.tiers[tier].name
-    const cells = table.getByRole("row").filter({ has: page.getByRole("cell", { exact: true, name }) }).getByRole("cell")
-    const cellOf = (status: LicenseStatus): Locator => cells.nth(LICENSE_STATUSES.indexOf(status) + 1)
+    const item = tiers.getByRole("listitem").filter({ hasText: name })
+    const countOf = (status: LicenseStatus): Locator => item.getByRole("definition").nth(LICENSE_STATUSES.indexOf(status))
 
-    await expect(cells).toHaveCount(LICENSE_STATUSES.length + 1)
-    await expect(cellOf(LICENSE_STATUS.REVOKED)).toHaveText(String(seeded(tier, LICENSE_STATUS.REVOKED)))
+    await expect(item.getByRole("term")).toHaveText(LICENSE_STATUSES.map((status) => licenses.status[status]))
+    await expect(countOf(LICENSE_STATUS.REVOKED)).toHaveText(String(seeded(tier, LICENSE_STATUS.REVOKED)))
     for (const status of STATUSES_PURCHASES_ADD_TO) {
-      expect(await countIn(cellOf(status)), `${name} ${status}`).toBeGreaterThanOrEqual(seeded(tier, status))
+      expect(await countIn(countOf(status)), `${name} ${status}`).toBeGreaterThanOrEqual(seeded(tier, status))
     }
   }
 })
 
-test("the dashboard counts the accounts and links the newest to their profiles", async ({ page }) => {
+test("the dashboard counts the new accounts of the period and links the newest to their profiles", async ({ page }) => {
   await signInAsAdmin(page)
 
-  const registered = page
-    .getByRole("link", { exact: true, name: authDashboardMessages.registeredUsers })
-    .locator("xpath=ancestor::dt/following-sibling::dd")
-  await expect(registered).toHaveText(/^[1-9][\d,]*$/u)
+  await expect(statOf(page, authDashboardMessages.signups.title)).toHaveText(/^\d[\d,]*/u)
   const newest = panel(page, pagesAdminDashboardMessages.users.title)
-  const profiles = newest.getByRole("table").getByRole("link")
+  const profiles = newest.getByRole("list").getByRole("link")
   await expect(profiles).not.toHaveCount(0)
   for (const profile of await profiles.all()) {
     await expect(profile).toHaveAttribute("href", /^\/admin\/users\/[^/]+$/u)
+  }
+  await expect(newest.getByRole("link", { name: `View all: ${pagesAdminDashboardMessages.users.title}` })).toHaveAttribute("href", ROUTES.ADMIN.USERS.ALL)
+})
+
+test("the dashboard's recent activity lists a ban the admin just made, with the account and the admin, and leads to the audit log", async ({
+  appPage,
+  baseURL,
+  page,
+}) => {
+  const name = "Recently Banned"
+  await signInAsAdmin(page)
+  const headers = { "CF-Connecting-IP": `2001:db8:${crypto.randomUUID().slice(0, 4)}::`, Origin: baseURL ?? LOCAL_SERVER_ORIGIN }
+  const created = await page.request.post("/api/auth/admin/create-user", {
+    data: { email: `banned.${crypto.randomUUID()}@example.test`, name, password: TEST_PASSWORD, role: ROLE_CODES.CUSTOMER },
+    headers,
+  })
+  expect(created.ok()).toBe(true)
+  const { id } = createdUserSchema.parse(await created.json()).user
+  const banned = await page.request.post("/api/auth/admin/ban-user", { data: { userId: id }, headers })
+  expect(banned.ok()).toBe(true)
+
+  await page.goto(ROUTES.ADMIN.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  await appPage.waitForAppReady()
+
+  const activity = panel(page, pagesAdminDashboardMessages.activity.title)
+  const entry = activity.getByRole("listitem").filter({ has: page.getByRole("link", { exact: true, name }) })
+  await expect(entry).toContainText(auditLogMessages.actions.ban)
+  await expect(entry).toContainText(`by ${admin.name}`)
+  await expect(entry.getByRole("link", { exact: true, name })).toHaveAttribute("href", `${ROUTES.ADMIN.USERS.INDEX}/${id}`)
+  await expect(activity.getByRole("link", { name: `View all: ${pagesAdminDashboardMessages.activity.title}` })).toHaveAttribute(
+    "href",
+    ROUTES.ADMIN.USERS.AUDIT_LOG,
+  )
+})
+
+test("the figures of the period sit in one row and line up however their labels and changes wrap", async ({ page }) => {
+  await signInAsAdmin(page)
+
+  const figures = page.locator("dl").first().locator(":scope > div > dd > span:first-child")
+  await expect(figures.first()).toBeVisible()
+  const tops = await figures.evaluateAll((elements) => elements.map((element) => Math.round(element.getBoundingClientRect().top)))
+  expect(tops.length).toBeGreaterThan(1)
+  expect(new Set(tops).size).toBe(1)
+})
+
+test.describe("on a 360 px phone", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: SMALL_PHONE_VIEWPORT })
+
+  test("the dashboard stacks its figures, charts and panels inside the window without scrolling sideways", async ({ page }) => {
+    await signInAsAdmin(page)
+    await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await new BasePage(page).waitForAppReady()
+
+    await expect(panel(page, revenue.title)).toBeVisible()
+    expect(await sidewaysOverflow(page)).toStrictEqual([])
+    const width = page.viewportSize()?.width ?? SMALL_PHONE_VIEWPORT.width
+    for (const card of await page.locator("[data-slot=card]").all()) {
+      const box = await card.boundingBox()
+      expect(!box || box.x + box.width <= width).toBe(true)
+    }
+    expect(await descriptionsBesideActions(page)).toStrictEqual([])
+  })
+
+  for (const locale of CHART_LOCALES) {
+    test(`the revenue chart's axis fits the ticks of every currency in ${locale}`, async ({ page }) => {
+      await signInAsAdmin(page)
+      await page.goto(localizePathname({ locale, pathname: ROUTES.ADMIN.INDEX }), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+      await new BasePage(page).waitForAppReady()
+
+      const revenuePanel = page.locator("[data-slot=card]").filter({ has: page.getByRole("tablist") })
+      const tabs = revenuePanel.getByRole("tab")
+      await expect(tabs.first()).toBeVisible()
+      for (const tab of await tabs.all()) {
+        await tab.click()
+        await expect(tab).toHaveAttribute("aria-selected", "true")
+        await expect.poll(async () => clippedTicks(revenuePanel), await tab.innerText()).toStrictEqual([])
+      }
+    })
   }
 })
 
@@ -172,7 +290,7 @@ test("the admin menu and the command palette list only working screens", async (
   expect(sections.filter((section) => REMOVED_LABELS.test(section))).toStrictEqual([])
 
   await page.keyboard.press("ControlOrMeta+k")
-  const pages = page.getByRole("dialog").getByRole("group", { name: pagesAdminMessages.components.commandPalette.groups.pages })
+  const pages = page.getByRole("dialog").getByRole("group", { name: paletteMessages.groups.pages })
   await expect(pages.getByRole("menuitem")).toHaveCount(sections.length)
   for (const [index, section] of sections.entries()) {
     await expect(pages.getByRole("menuitem").nth(index)).toHaveAccessibleName(new RegExp(`^${section}`, "u"))
@@ -230,52 +348,4 @@ test("a customer is sent to the workspace and never sees the dashboard's figures
   await expect(page).toHaveURL(/\/app\/?$/u)
   await expect(page.getByRole("heading", { name: revenue.title })).toHaveCount(0)
   await expect(page.getByText(TEST_REVENUE.last30Days.net)).toHaveCount(0)
-})
-
-test("the admin filters the newest users by status, sorts them by join day, hides a column and keeps it after a reload", async ({ page }) => {
-  await signInAsAdmin(page)
-  const { columns, status } = pagesAdminDashboardMessages.users.table
-  const grid = gridOf(page, pagesAdminDashboardMessages.users.title)
-  const headerNames = grid.getByRole("columnheader")
-
-  await filterByOption(grid, columns.status, status.active)
-  for (const cell of await grid.locator("tbody tr td:nth-child(4)").all()) {
-    await expect(cell).toHaveText(status.active)
-  }
-  await removeFilter(grid, columns.status)
-  await sortBy(grid, columns.joined)
-  await expect(grid.getByRole("columnheader", { name: new RegExp(`^${columns.joined}`, "u") })).toHaveAttribute("aria-sort", /ascending|descending/u)
-
-  await hideColumn(grid, columns.role)
-  const arranged = ["", columns.user, columns.status, columns.joined]
-  await expect(headerNames).toHaveText(arranged)
-  await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await new BasePage(page).waitForAppReady()
-  await expect(headerNames).toHaveText(arranged)
-  await resetLayout(grid)
-  await expect(headerNames).toHaveText(["", columns.user, columns.role, columns.status, columns.joined])
-})
-
-test("the admin finds any account from the newest users on the server and reads each role by its name", async ({ page }) => {
-  await signInAsAdmin(page)
-  const { columns, role } = pagesAdminDashboardMessages.users.table
-  const grid = gridOf(page, pagesAdminDashboardMessages.users.title)
-  const rows = grid.locator("tbody tr")
-  const search = grid.getByRole("searchbox", { name: pagesAdminDashboardMessages.users.search })
-
-  await search.fill(customer.email)
-  await expect(rows).toHaveCount(1)
-  await expect(rows).toContainText(customer.name)
-  await expect(rows.getByText(role.customer, { exact: true })).toBeVisible()
-
-  await search.fill(admin.email)
-  await expect(rows).toHaveCount(1)
-  await expect(rows.getByText(role.admin, { exact: true })).toBeVisible()
-  await expect(rows.getByText(ROLE_CODES.ADMIN, { exact: true })).toHaveCount(0)
-
-  await search.fill("")
-  await filterByOption(grid, columns.role, role.admin)
-  for (const cell of await grid.locator("tbody tr td:nth-child(3)").all()) {
-    await expect(cell).toHaveText(role.admin)
-  }
 })

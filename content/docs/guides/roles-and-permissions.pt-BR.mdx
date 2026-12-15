@@ -80,7 +80,7 @@ export const Route = createFileRoute("/admin/courses")({
 
 - A permissão de um layout cobre as suas páginas: `admin.users.tsx` exige `user: ["list"]`, e `admin.users.audit-log.tsx` acrescenta `auditLog: ["read"]` para a própria página. O painel e as configurações precisam apenas de `admin: ["access"]`.
 - `useCanOpen` compara um caminho com a árvore de rotas e verifica o `staticData.permission` de cada rota no trajeto, então um item de menu só aparece quando o papel da conta logada pode abrir a página dele: na barra lateral (`useAdminNavigation`), nas páginas, ações rápidas e itens recentes da paleta de comandos e nas ações do painel. O esqueleto da barra lateral desenha os mesmos itens.
-- As listas cujos itens leem dados em vez de abrir uma página indicam a permissão de que a sua query precisa: `COMMAND_SEARCHES`, `DASHBOARD_STATS` e `DASHBOARD_PANELS`. O loader do painel pré-carrega apenas os itens cuja permissão o papel tem, e `usePermits` mostra só esses, na página e no seu esqueleto. O card de usuários do painel precisa de `user: ["list"]`, e os cards de perfil da empresa e de logo das configurações precisam de `settings: ["manage"]`.
+- As listas cujos itens leem dados em vez de abrir uma página indicam a permissão de que a sua query precisa: `COMMAND_SEARCHES`, `DASHBOARD_STATS`, `DASHBOARD_CHARTS` e `DASHBOARD_PANELS`. O loader do painel pré-carrega apenas os itens cuja permissão o papel tem, e `usePermits` mostra só esses, na página e no seu esqueleto. Os usuários mais recentes do painel precisam de `user: ["list"]` e a atividade recente dele, de `auditLog: ["read"]`, e os cards de perfil da empresa e de logo das configurações precisam de `settings: ["manage"]`.
 
 ## Adicione uma permissão
 
@@ -93,7 +93,7 @@ export const Route = createFileRoute("/admin/courses")({
 
 1. Adicione o código a `ROLE_CODES` e `ROLE_VALUES` em `auth.roles.ts`.
 2. Adicione-o a `ROLES` em `auth.access.ts` com as declarações que ele pode usar.
-3. Adicione o rótulo do papel em todos os idiomas: `filters.role.options` em `pages.admin.users.json`, `users.table.role` em `pages.admin.dashboard.json`, e `roles` em `emails.invitation-email.json` e `pages.auth.invite.json`, que nomeiam o papel dentro de uma frase.
+3. Adicione o rótulo do papel em todos os idiomas: `filters.role.options` em `pages.admin.users.json` e `roles` em `emails.invitation-email.json` e `pages.auth.invite.json`, que nomeiam o papel dentro de uma frase.
 
 O cliente de autenticação (`auth.client.ts`) recebe `ac` e `ROLES`, então as ações de administração no navegador usam as mesmas definições.
 

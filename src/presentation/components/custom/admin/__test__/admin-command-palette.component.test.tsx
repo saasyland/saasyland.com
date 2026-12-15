@@ -18,13 +18,12 @@ import { searchUsersQuery } from "~/src/modules/user/use-cases/search-users"
 import { adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { AdminCommandPalette, COMMAND_SEARCH_DEBOUNCE_MS } from "~/src/presentation/components/custom/admin/admin-command-palette"
 
+import copy from "~/messages/en-US/components.custom.command-palette.json"
 import authNavigation from "~/messages/en-US/navigation.auth.json"
 import coursesNavigation from "~/messages/en-US/navigation.courses.json"
 import paymentsNavigation from "~/messages/en-US/navigation.payments.json"
-import labels from "~/messages/en-US/pages.admin.json"
 import { ROUTES } from "~/src/routes"
 
-const copy = labels.components.commandPalette
 const RECENT_STORAGE_KEY = "admin-command-palette-recent"
 const ADA: SearchHit = { detail: "ada@example.test", id: "user-ada", title: "Ada Lovelace", to: `${ROUTES.ADMIN.USERS.INDEX}/user-ada` }
 
@@ -59,7 +58,7 @@ const searchFor = async (user: ReturnType<typeof userEvent.setup>, text: string)
 }
 
 const openPalette = async (user: ReturnType<typeof userEvent.setup>): Promise<HTMLElement> => {
-  await user.click(screen.getByRole("button", { name: copy.title }))
+  await user.click(screen.getByRole("button", { name: copy.admin.title }))
   return screen.findByRole("dialog")
 }
 
@@ -74,21 +73,21 @@ describe("admin command palette", () => {
 
     const dialog = await openPalette(user)
 
-    expect(within(dialog).getByRole("searchbox", { name: copy.placeholder })).toHaveFocus()
+    expect(within(dialog).getByRole("searchbox", { name: copy.admin.placeholder })).toHaveFocus()
     expect(within(dialog).getByRole("menuitem", { name: coursesNavigation.command.newCourse })).toBeVisible()
     expect(within(dialog).getByRole("menuitem", { name: authNavigation.command.viewSite })).toBeVisible()
     expect(within(dialog).getByRole("menuitem", { name: /^Settings/u })).toBeVisible()
     expect(within(dialog).queryByText(copy.groups.recent)).toBeNull()
-    expect(within(dialog).getByText(copy.keys.navigate)).toBeInTheDocument()
-    expect(within(dialog).getByText(copy.keys.open)).toBeInTheDocument()
-    expect(within(dialog).getByText(copy.keys.close)).toBeInTheDocument()
+    expect(within(dialog).getByText(authNavigation.shortcuts.move)).toBeInTheDocument()
+    expect(within(dialog).getByText(authNavigation.shortcuts.open)).toBeInTheDocument()
+    expect(within(dialog).getByText(authNavigation.shortcuts.close)).toBeInTheDocument()
   })
 
   it("toggles with Ctrl+K or ⌘K and shows the modifier of the visitor's platform", async () => {
     vi.spyOn(globalThis.navigator, "userAgent", "get").mockReturnValue("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)")
     renderPalette()
 
-    expect(screen.getByRole("button", { name: copy.title })).toHaveTextContent("⌘")
+    expect(screen.getByRole("button", { name: copy.admin.title })).toHaveTextContent("⌘")
     fireEvent.keyDown(document, { ctrlKey: true, key: "k" })
     expect(await screen.findByRole("dialog")).toBeVisible()
     fireEvent.keyDown(document, { key: "K", metaKey: true })
@@ -102,7 +101,7 @@ describe("admin command palette", () => {
   it("shows Ctrl on other platforms", () => {
     renderPalette()
 
-    expect(screen.getByRole("button", { name: copy.title })).toHaveTextContent("Ctrl")
+    expect(screen.getByRole("button", { name: copy.admin.title })).toHaveTextContent("Ctrl")
   })
 
   it("finds a user on the server, opens the profile and lists it under recent the next time", async () => {
@@ -173,7 +172,7 @@ describe("admin command palette", () => {
     expect(within(dialog).getAllByText(copy.searching).length).toBeGreaterThan(0)
     await passTime(COMMAND_SEARCH_DEBOUNCE_MS)
     expect(await within(dialog).findByText(copy.empty.replace("{query}", "zz-nothing"))).toBeVisible()
-    expect(within(dialog).getByText(copy.emptyHint)).toBeVisible()
+    expect(within(dialog).getByText(copy.admin.emptyHint)).toBeVisible()
   })
 
   it("searches no records the signed-in role may not read", async () => {
@@ -262,7 +261,7 @@ describe("admin command palette sessions", () => {
     expect(navigate).toHaveBeenCalledExactlyOnceWith({ href: ROUTES.ADMIN.SETTINGS })
     fireEvent.keyDown(document, { ctrlKey: true, key: "k" })
 
-    const search = await screen.findByRole("searchbox", { name: copy.placeholder })
+    const search = await screen.findByRole("searchbox", { name: copy.admin.placeholder })
     expect(search).toHaveValue("")
     expect(search).toHaveFocus()
     expect(screen.getByText(copy.groups.recent)).toBeVisible()

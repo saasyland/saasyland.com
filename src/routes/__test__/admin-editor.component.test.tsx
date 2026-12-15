@@ -13,6 +13,8 @@ import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
+import { DEFAULT_PERIOD } from "~/src/modules/_core/utils/time-series"
+
 import { Route as AdminRoute } from "~/src/routes/admin"
 import { Route as DashboardRoute } from "~/src/routes/admin.index"
 import { Route as SettingsRoute } from "~/src/routes/admin.settings"
@@ -25,12 +27,12 @@ import { AdminPending } from "~/src/presentation/components/custom/admin/admin-p
 import { AdminDashboardPending, AdminSettingsPending } from "~/src/presentation/components/custom/admin/auth-pending"
 
 import authSecurityMessages from "~/messages/en-US/auth.security.json"
+import paletteMessages from "~/messages/en-US/components.custom.command-palette.json"
 import settingsMessages from "~/messages/en-US/components.custom.settings.json"
 import dashboardAuthMessages from "~/messages/en-US/dashboard.auth.json"
 import dashboardCoursesMessages from "~/messages/en-US/dashboard.courses.json"
 import dashboardNewsletterMessages from "~/messages/en-US/dashboard.newsletter.json"
 import dashboardPaymentsMessages from "~/messages/en-US/dashboard.payments.json"
-import dashboardProductsMessages from "~/messages/en-US/dashboard.products.json"
 import navigationAnalyticsMessages from "~/messages/en-US/navigation.analytics.json"
 import navigationAuthMessages from "~/messages/en-US/navigation.auth.json"
 import navigationCoursesMessages from "~/messages/en-US/navigation.courses.json"
@@ -39,7 +41,6 @@ import navigationPaymentsMessages from "~/messages/en-US/navigation.payments.jso
 import navigationPostEditorMessages from "~/messages/en-US/navigation.post-editor.json"
 import navigationProductsMessages from "~/messages/en-US/navigation.products.json"
 import pagesAdminDashboardMessages from "~/messages/en-US/pages.admin.dashboard.json"
-import pagesAdminMessages from "~/messages/en-US/pages.admin.json"
 import pagesAdminSettingsMessages from "~/messages/en-US/pages.admin.settings.json"
 import pagesAdminSidebarMessages from "~/messages/en-US/pages.admin.sidebar.json"
 import { ROUTES } from "~/src/routes"
@@ -119,7 +120,7 @@ describe("the admin console of an editor", () => {
     const user = userEvent.setup()
     renderAsEditor(<AdminCommandPalette />)
 
-    await user.click(screen.getByRole("button", { name: pagesAdminMessages.components.commandPalette.title }))
+    await user.click(screen.getByRole("button", { name: paletteMessages.admin.title }))
     const items = within(await screen.findByRole("dialog"))
       .getAllByRole("menuitem")
       .map((item) => item.textContent)
@@ -133,25 +134,29 @@ describe("the admin console of an editor", () => {
   })
 
   it("shows an editor the dashboard of the content, the courses and the newsletter, in the page and its skeleton", () => {
+    vi.spyOn(DashboardRoute, "useSearch").mockReturnValue({ period: DEFAULT_PERIOD })
     renderAsEditor(pageOf(DashboardRoute.options.component))
 
-    for (const label of [dashboardCoursesMessages.learners, dashboardCoursesMessages.videos, dashboardNewsletterMessages.subscribers]) {
+    for (const label of [dashboardCoursesMessages.newLearners, dashboardNewsletterMessages.newSubscribers]) {
       expect(screen.getByRole("link", { name: label })).toBeVisible()
     }
-    for (const label of [
-      dashboardAuthMessages.registeredUsers,
-      dashboardAuthMessages.pendingVerification,
-      dashboardProductsMessages.totalProducts,
-    ]) {
+    for (const label of [dashboardPaymentsMessages.netRevenue, dashboardPaymentsMessages.paidOrders, dashboardAuthMessages.signups.title]) {
       expect(screen.queryByRole("link", { name: label })).toBeNull()
     }
-    expect(screen.queryByRole("heading", { name: dashboardPaymentsMessages.revenue.title })).toBeNull()
-    expect(screen.queryByRole("heading", { name: pagesAdminDashboardMessages.users.title })).toBeNull()
+    expect(screen.getByRole("heading", { level: 2, name: dashboardCoursesMessages.progress.title })).toBeVisible()
+    for (const title of [
+      dashboardPaymentsMessages.revenue.title,
+      dashboardAuthMessages.signups.title,
+      pagesAdminDashboardMessages.users.title,
+      pagesAdminDashboardMessages.activity.title,
+    ]) {
+      expect(screen.queryByRole("heading", { name: title })).toBeNull()
+    }
     expect(screen.queryByRole("link", { name: navigationPaymentsMessages.dashboard.orders })).toBeNull()
 
     const { container } = renderAsEditor(<AdminDashboardPending />)
-    expect(container.querySelectorAll(".grid.grid-cols-2 > div")).toHaveLength(3)
-    expect(container.querySelectorAll("table")).toHaveLength(1)
+    expect(container.querySelectorAll(".gap-px > div")).toHaveLength(2)
+    expect(container.querySelectorAll("[data-slot=card]")).toHaveLength(1)
   })
 
   it("shows an editor their own settings without the business section, in the page and its skeleton", () => {

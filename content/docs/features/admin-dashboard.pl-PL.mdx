@@ -1,8 +1,8 @@
 ---
 title: "Panel administracyjny"
-description: "Struktura /admin i pulpit: liczniki, przychody, nowi użytkownicy, postępy w kursach, licencje według pakietu, opłacone zamówienia bez wydanej licencji i najnowsi użytkownicy, wszystko odczytywane z D1, oraz reguła lintera, która nie dopuszcza danych demonstracyjnych do panelu administracyjnego."
+description: "Struktura /admin i pulpit: wskaźniki za wybrany okres w porównaniu z poprzednim, wykresy przychodów i nowych użytkowników, ostatnia aktywność, najnowsi użytkownicy, postępy w kursach, licencje według pakietu i opłacone zamówienia bez wydanej licencji, wszystko odczytywane z D1, oraz reguła lintera, która nie dopuszcza danych demonstracyjnych do panelu administracyjnego."
 metaTitle: "Pulpit panelu: przychody, użytkownicy, licencje"
-metaDescription: "Układ /admin i pulpit z danymi z D1: liczniki, przychody, nowi użytkownicy, postęp w kursach, licencje według pakietu i opłacone zamówienia bez licencji."
+metaDescription: "Układ /admin i pulpit z danymi z D1: wskaźniki w porównaniu z poprzednim okresem, wykresy przychodów i rejestracji, ostatnia aktywność i licencje."
 ---
 
 ## Struktura panelu [#admin-shell]
@@ -10,14 +10,14 @@ metaDescription: "Układ /admin i pulpit z danymi z D1: liczniki, przychody, now
 `src/routes/admin.tsx` chroni każdą stronę panelu przez `requireAdmin` i wczytuje z wyprzedzeniem wspólne przestrzenie nazw panelu, a każda strona, która potrzebuje więcej, wymaga przez `requirePermission` własnego uprawnienia ([Role i uprawnienia](/docs/guides/roles-and-permissions#pages-and-menus)). Layout wyświetla:
 
 - `AdminSidebar`, zbudowany z `ADMIN_NAVIGATION` w `src/data/navigation.ts`, który grupuje wpisy dodane przez [funkcje](/docs/conventions/testing#tests-follow-the-features), każdy z ikoną: Przegląd (Pulpit, Analityka), Katalog (Produkty, Kody rabatowe), Sprzedaż (Zamówienia), Treści (Kursy, Newsletter, Blog) i Administracja (Użytkownicy, Ustawienia). Pokazuje tylko wpisy, których stronę rola zalogowanego konta może otworzyć, więc redaktor widzi Pulpit, Kursy, Newsletter, Blog i Ustawienia. Każdy wpis otwiera działający ekran; ekran bez prawdziwego źródła danych nie ma trasy, wpisu w menu ani wpisu w palecie (zobacz [Tylko prawdziwe dane](#real-data-only)). Wpis wyświetlanej strony ma `aria-current="page"` i pasek akcentu. Przycisk obok ścieżki nawigacyjnej zwija pasek boczny do ikon, z nazwą każdej w podpowiedzi, a na telefonie otwiera go jako wysuwany panel.
-- `AdminBreadcrumbs` i przycisk wyszukiwania `AdminCommandPalette` na górnym pasku.
+- `AdminBreadcrumbs`, przycisk wyszukiwania `AdminCommandPalette` i `KeyboardShortcutsListener` na górnym pasku.
 - `PageHeader` (`custom/page-header.tsx`) na górze każdej strony panelu administracyjnego i panelu klienta: tytuł, opis, akcje strony po prawej, opcjonalny link powrotu nad tytułem i opcjonalne zakładki pod nim, a całość zamyka linia. `PageHeaderPending` rysuje ten sam kształt w `pendingComponent` każdej strony.
-- Widżet użytkownika u dołu paska bocznego z linkiem do ustawień i `SignOutButton`.
+- Widżet użytkownika u dołu paska bocznego z linkiem do ustawień, pozycją **Skróty klawiszowe** i `SignOutButton`.
 - Logotyp na górze paska bocznego, który prowadzi do strony głównej.
 
 ### Paleta poleceń [#command-palette]
 
-⌘K albo Ctrl+K, albo przycisk wyszukiwania na górnym pasku, który pokazuje skrót platformy odwiedzającego, otwiera `AdminCommandPalette`. Jej lista przewija się wewnątrz okna i grupuje to, co znajdzie, a każdy wiersz ma ikonę, nazwę i linijkę szczegółów:
+⌘K albo Ctrl+K, albo przycisk wyszukiwania na górnym pasku, który pokazuje skrót platformy odwiedzającego, otwiera `AdminCommandPalette`. Panel administracyjny i [panel klienta](/docs/features/customer-app#command-palette) dzielą jej ramę, `CommandPalette` z `custom/command-palette.tsx`: przycisk, skrót, okno, pole wyszukiwania, listę, jej pusty stan i stopkę, która podaje klawisze. Każdy z nich dodaje tylko to, co sam wyszukuje. Jej lista przewija się wewnątrz okna i grupuje to, co znajdzie, a każdy wiersz ma ikonę, nazwę i linijkę szczegółów:
 
 - **Ostatnie**: ostatnio otwarte z palety strony i rekordy, najwyżej `RECENT_LIMIT`, widoczne, dopóki wyszukiwanie jest puste. Są przechowywane tylko w `localStorage` przeglądarki.
 - **Szybkie akcje**: wpisy z `ADMIN_COMMAND_ACTIONS` w `src/data/navigation.ts`: **Nowy kurs** i **Otwórz stronę**.
@@ -35,81 +35,106 @@ Ostatnie wpisy, szybkie akcje i strony pojawiają się tylko wtedy, gdy rola zal
 
 Każde wyszukiwanie to funkcja serwerowa chroniona przez `authorized(...)`, a paleta pomija wyszukiwania, na które nie pozwalają uprawnienia roli, więc nigdy nie prosi o rekordy, których konto nie może czytać. Strzałki przenoszą między wynikami, Enter otwiera wynik, Escape czyści wyszukiwanie, a przy kolejnym naciśnięciu zamyka paletę, a region aktywny informuje czytnik ekranu, kiedy paleta szuka i ile wyników znalazła.
 
+### Skróty klawiszowe [#keyboard-shortcuts]
+
+Naciśnięcie `?` w dowolnym miejscu panelu administracyjnego lub panelu klienta, poza polem tekstowym i bez klawisza modyfikującego, otwiera okno z listą skrótów klawiszowych; to samo okno otwiera pozycja **Skróty klawiszowe** w menu widżetu użytkownika i w pasku bocznym panelu klienta. `KEYBOARD_SHORTCUTS` w `src/data/navigation.ts` to jedyna lista skrótów, każdy z klawiszami, pełnym kluczem etykiety w `navigation.auth.json` i zakresem działania z `SHORTCUT_SCOPE` w `src/data/navigation.constants.ts`: w całym panelu administracyjnym i panelu klienta albo wewnątrz palety poleceń. `KeyboardShortcutsDialog` w `custom/keyboard-shortcuts.tsx` rysuje każdy klawisz komponentem `Kbd` z shadcn, a stopka palety rysuje skróty palety z tej samej listy. `mod` oznacza ⌘ na platformach Apple, a Ctrl na pozostałych, o czym decyduje `useModifierKey` (`src/hooks/use-modifier-key.ts`) po hydratacji strony.
+
+| Klawisze   | Zakres         | Działanie                                  |
+| ---------- | -------------- | ------------------------------------------ |
+| ⌘K, Ctrl+K | Wszędzie       | Otwiera lub zamyka paletę poleceń          |
+| ⌘B, Ctrl+B | Wszędzie       | Pokazuje lub ukrywa pasek boczny           |
+| `?`        | Wszędzie       | Wyświetla skróty klawiszowe                |
+| Esc        | Wszędzie       | Zamyka okno, menu lub pasek boczny         |
+| ↑ ↓        | Paleta poleceń | Przechodzi między wynikami                 |
+| ↵          | Paleta poleceń | Otwiera wynik                              |
+| Esc        | Paleta poleceń | Czyści wyszukiwanie, a potem zamyka paletę |
+
 ## Pulpit [#dashboard]
 
-`/admin` (`src/routes/admin.index.tsx`) wczytuje z wyprzedzeniem `getUsersQuery` oraz, przez ich `prefetch`, zapytanie każdej statystyki i każdego panelu pulpitu, które rola zalogowanego konta może odczytać, a następnie składa widżety z `src/presentation/components/custom/admin/dashboard` z panelami, które dodają funkcje:
+`/admin` (`src/routes/admin.index.tsx`) pokazuje dane sklepu z okresu, który administrator wybiera w nagłówku strony, jednego z <RepositoryFact name="dashboardRanges" /> z `PERIODS` w `src/modules/_core/utils/time-series.ts`. Okres jest zapisany w adresie jako `?period=`, który odczytuje `validateSearch` przez `searchChoice`, a `stripSearchParams` pomija w nim wartość domyślną, <RepositoryFact name="defaultDashboardRange" />, więc odświeżenie strony lub udostępniony link otwierają ten sam okres. Loader podaje okres w `loaderDeps` i bez czekania uruchamia zapytanie każdego wskaźnika, wykresu i panelu, które rola zalogowanego konta może odczytać; wszystkie wskaźniki i wykresy strony odczytują ten jeden okres. Po zmianie okresu wskaźniki i wykresy zostają na ekranie, wyszarzone i oznaczone `aria-busy`, dopóki nie wczyta się kolejny okres, bo strona renderuje je z `useDeferredValue` okresu.
 
-- `DashboardActions`: link dla każdej pozycji z `ADMIN_DASHBOARD_ACTIONS` w `src/data/navigation.ts`, w kolejności listy, z etykietą z komunikatu wskazanego w jej `label`: **Zamówienia** i **Klienci**, których strony należą do funkcji płatności (zobacz [Zamówienia i klienci](/docs/features/orders)); link pojawia się tylko wtedy, gdy rola może otworzyć jego stronę.
-- `DashboardStats`: statystyki z `DASHBOARD_STATS`, które `custom/admin/dashboard/stats.tsx` deklaruje w kolejności z poniższej tabeli, każda ze swoim `icon`, pełnym kluczem swojego `label` w pliku `dashboard.<feature>.json` swojej funkcji, `prefetch`, który uruchamia loader, oraz hookiem `useValue`, który odczytuje liczbę sformatowaną zgodnie z językiem strony. Statystyka z `to` zamienia całą swoją kartę w link do strony, która wymienia to, co statystyka liczy.
-- `DashboardPanels`: panele z `DASHBOARD_PANELS`, które `custom/admin/dashboard/panels-pending.tsx` deklaruje w kolejności wyświetlania, każdy ze szkieletem z pliku `-pending.tsx` panelu, który pokazuje dla niego `AdminDashboardPending`, i z funkcją `prefetch`, którą uruchamia loader. `panels.tsx` przypisuje kluczowi `key` każdego wpisu jego panel, a typ tego przypisania wymaga panelu dla każdego klucza. Strona importuje same panele, więc ich przyciski, zakładki i tabele wczytują się razem z kodem pulpitu, zanim strona przejdzie hydratację, a kliknięcie w panelu działa od pierwszej chwili; we własnym chunku, który loader pobiera z wyprzedzeniem, wczytuje się tylko rysunek wykresu, `TimeSeriesBars` (zobacz [Wydajność](/docs/conventions/performance#a-section-with-controls-loads-with-its-page)). Każda statystyka i każdy panel mają własny `CatchBoundary`, więc źródło, które zawiedzie, na przykład Polar przy liczbie produktów, zamienia tylko tę kartę w **Niedostępne** albo w panel z informacją, że nie udało się go wczytać (`unavailable-panel.tsx`), a reszta pulpitu się wyświetla.
-- Karta użytkowników: najpierw najnowsze konta, po <RepositoryFact name="adminPreviewPageSize" /> na stronę, z wyszukiwaniem i filtrami, które serwer stosuje do wszystkich kont. Imię i nazwisko każdego użytkownika prowadzi do jego profilu, gdzie znajdują się akcje.
+Strona składa widżety z `src/presentation/components/custom/admin/dashboard` z częściami, które dodają funkcje, od góry do dołu:
 
-| Statystyka                    | Funkcja      | Źródło                                                                                                       |
-| ----------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------ |
-| Zarejestrowani użytkownicy    | `auth`       | `total` z `getUsersQuery`: każdy wiersz `user`                                                               |
-| Produkty w katalogu           | `products`   | `products` z `polarProductsQuery`: każdy produkt organizacji w Polarze; żaden, gdy Polar jest niedostępny    |
-| Oczekująca weryfikacja e-mail | `auth`       | `pendingVerification` z `getUsersQuery`: konta, które nie są ani zweryfikowane, ani zablokowane              |
-| Kursanci                      | `courses`    | `learners` z `courseProgressQuery`: konta z zapisanym postępem w opublikowanej lekcji                        |
-| Wideo                         | `courses`    | `total` z `getVideosQuery`: każdy wiersz `video`; prowadzi do kursów, w których każda lekcja ma własne wideo |
-| Subskrybenci newslettera      | `newsletter` | `newsletterSubscribersQuery`: wiersze `newsletter_subscriber` o statusie `subscribed`                        |
+- `PeriodPicker` i `DashboardActions` w nagłówku strony. `DashboardActions` wyświetla link dla każdej pozycji z `ADMIN_DASHBOARD_ACTIONS` w `src/data/navigation.ts`, w kolejności listy, z etykietą z komunikatu wskazanego w jej `label`: **Zamówienia** i **Klienci**, których strony należą do funkcji płatności (zobacz [Zamówienia i klienci](/docs/features/orders)); link pojawia się tylko wtedy, gdy rola może otworzyć jego stronę.
+- `DashboardStats`: wskaźniki z `DASHBOARD_STATS`, które `custom/admin/dashboard/stats.tsx` deklaruje w kolejności z poniższej tabeli, każdy ze swoim `icon`, pełnym kluczem swojego `label`, `prefetch`, który loader uruchamia z okresem, oraz hookiem `useValue`, który odczytuje wartość wskaźnika w okresie i w okresie przed nim. Każdy wskaźnik zamienia cały swój kafelek w link do strony, która wymienia to, co liczy. Na telefonie kafelki układają się jeden pod drugim, od breakpointu `sm` stoją po dwa w wierszu, a ostatni kafelek, jeśli jest nieparzysty, zajmuje cały wiersz, od `xl` zaś mieszczą się w jednym wierszu. Każdy kafelek przejmuje wiersze siatki jako subgrid, więc etykiety i wartości jednego wiersza stoją na tej samej wysokości, niezależnie od tego, na ile linii zawija się etykieta albo zmiana.
+- `DashboardCharts`: wykresy z `DASHBOARD_CHARTS`, które `custom/admin/dashboard/charts-pending.tsx` deklaruje obok ich szkieletów, każdy na pełną szerokość treści, jeden pod drugim: **Przychody** i **Nowi użytkownicy**.
+- `DashboardPanels`: panele z `DASHBOARD_PANELS`, które `custom/admin/dashboard/panels-pending.tsx` deklaruje obok ich szkieletów, jako zwarte karty na siatce z dwiema kolumnami od breakpointu `lg`: **Ostatnia aktywność**, **Najnowsi użytkownicy**, **Opłacone zamówienia bez licencji**, **Licencje według pakietu** i **Postępy w kursach**. Samotna karta w ostatnim wierszu zajmuje obie kolumny, więc siatka nigdy nie kończy się pustą komórką. Każda karta ma nagłówek, krótki opis, link **Pokaż wszystko** do strony, która wymienia wszystko, jeśli taka istnieje, oraz pusty stan.
 
-| Panel                            | Funkcja    | Źródło                                                                                                                               |
+`charts.tsx` i `panels.tsx` przypisują kluczowi `key` każdego wpisu jego komponent, a ich typy wymagają komponentu dla każdego klucza. Strona importuje same wykresy i panele, więc ich przyciski, zakładki i linki wczytują się razem z kodem pulpitu, zanim strona przejdzie hydratację, a kliknięcie działa od pierwszej chwili; we własnym chunku, który loader pobiera z wyprzedzeniem, wczytuje się tylko rysunek wykresu, `TimeSeriesBars` (zobacz [Wydajność](/docs/conventions/performance#a-section-with-controls-loads-with-its-page)). Każdy wskaźnik, wykres i panel ma własną granicę `Suspense`, której zawartością zastępczą jest szkielet rysowany dla niego przez `AdminDashboardPending`, oraz własny `CatchBoundary`, więc źródło, które zawiedzie, zamienia tylko ten kafelek w **Niedostępne** albo tę kartę w kartę z informacją, że nie udało się jej wczytać (`unavailable-panel.tsx`), a reszta pulpitu się wyświetla.
+
+| Wskaźnik                   | Funkcja      | Źródło                                                                                                                                       |
+| -------------------------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Przychody netto            | `payments`   | `revenueQuery`: przychody po zwrotach w walucie z największą liczbą zamówień, a gdy nic się nie sprzedało, w walucie sklepu                  |
+| Opłacone zamówienia        | `payments`   | `revenueQuery`: zamówienia we wszystkich walutach łącznie                                                                                    |
+| Nowi użytkownicy           | `auth`       | `userSignupsQuery`: konta utworzone w danym okresie                                                                                          |
+| Nowi użytkownicy w kursach | `courses`    | `newLearnersQuery` w `src/modules/lesson-progress/use-cases/get-new-learners.ts`, zobacz [Nowi użytkownicy w kursach](#new-users-in-courses) |
+| Nowi subskrybenci          | `newsletter` | `newSubscribersQuery` w `src/modules/newsletter-subscriber/use-cases/get-new-subscribers.ts`, zobacz [Nowi subskrybenci](#new-subscribers)   |
+
+| Wykres lub panel                 | Funkcja    | Źródło                                                                                                                               |
 | -------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Opłacone zamówienia bez licencji | `license`  | `unlicensedOrdersQuery` (zobacz [Licencje](/docs/features/licences#orders-that-match-no-account))                                    |
-| Licencje według pakietu          | `license`  | `licenseCountsQuery` w `src/modules/license/use-cases/get-license-counts.ts`, zobacz [Licencje według pakietu](#licences-by-tier)    |
 | Przychody                        | `payments` | `revenueQuery` w `src/modules/order/use-cases/get-revenue.ts`, zobacz [Przychody](#revenue)                                          |
 | Nowi użytkownicy                 | `auth`     | `userSignupsQuery` w `src/modules/user/use-cases/get-user-signups.ts`, zobacz [Nowi użytkownicy](#new-users)                         |
+| Ostatnia aktywność               | `auth`     | `getAuditLogPageQuery` w `src/modules/audit-log/use-cases/get-audit-log.ts`, zobacz [Ostatnia aktywność](#recent-activity)           |
+| Najnowsi użytkownicy             | `auth`     | `getUsersPageQuery` w `src/modules/user/use-cases/get-users.ts`, zobacz [Najnowsi użytkownicy](#newest-users)                        |
+| Opłacone zamówienia bez licencji | `license`  | `unlicensedOrdersQuery` (zobacz [Licencje](/docs/features/licences#orders-that-match-no-account))                                    |
+| Licencje według pakietu          | `license`  | `licenseCountsQuery` w `src/modules/license/use-cases/get-license-counts.ts`, zobacz [Licencje według pakietu](#licences-by-tier)    |
 | Postępy w kursach                | `courses`  | `courseProgressQuery` w `src/modules/lesson-progress/use-cases/get-course-progress.ts`, zobacz [Postępy w kursach](#course-progress) |
 
-Każde zapytanie uruchamia funkcję serwerową chronioną przez `authorized(...)` z uprawnieniem, które funkcje już deklarują, więc zalogowane konto bez tego uprawnienia dostaje błąd, nigdy liczby. Każda statystyka i każdy panel podają też to uprawnienie jako swoje `permission`, a karta użytkowników wymaga `user: ["list"]` (`DASHBOARD_USERS_PERMISSION`), więc loader wczytuje z wyprzedzeniem tylko to, co rola może odczytać, i tylko to pokazują strona i jej szkielet: na pulpicie redaktora są kursanci, wideo i subskrybenci newslettera, a także postępy w kursach.
+Każde zapytanie uruchamia funkcję serwerową chronioną przez `authorized(...)` z uprawnieniem, które funkcje już deklarują, więc zalogowane konto bez tego uprawnienia dostaje błąd, nigdy liczby. Każdy wskaźnik, wykres i panel podaje też to uprawnienie jako swoje `permission`, więc loader wczytuje z wyprzedzeniem tylko to, co rola może odczytać, i tylko to pokazują strona i jej szkielet: na pulpicie redaktora są nowi użytkownicy w kursach, nowi subskrybenci i postępy w kursach.
+
+### Porównanie z poprzednim okresem [#comparing-with-the-period-before]
+
+Każdy wskaźnik pokazuje swoją wartość w okresie, a pod nią porównanie z tą samą liczbą dni tuż przed okresem, które funkcja serwerowa oblicza w tym samym zapytaniu co sam okres:
+
+- Gdy poprzedni okres miał wartość: procent ze znakiem i strzałką w górę lub w dół, a po nim **względem poprzednich 30 dni**, z długością okresu. Zmiana to różnica podzielona przez poprzednią wartość, zaokrąglona do dwóch cyfr znaczących.
+- Gdy oba okresy mają tę samą wartość: **Bez zmian względem poprzednich 30 dni**.
+- Gdy w poprzednim okresie nie ma nic: **Brak w poprzednich 30 dniach**, bez procentu, więc wskaźnik nigdy nie dzieli przez zero.
 
 ### Okresy [#periods]
 
-Panele przychodów i nowych użytkowników oferują okresy <RepositoryFact name="dashboardRanges" /> z `TIME_RANGES` w `src/modules/_core/utils/time-series.ts` i domyślnie pokazują <RepositoryFact name="defaultDashboardRange" />. `timeSeries(range, now)` dzieli okres na przedziały: ostatnie dni do dzisiaj włącznie albo ostatnie miesiące do bieżącego włącznie, w UTC. Funkcja serwerowa odczytuje zegar i zwraca każdy przedział, więc przeglądarka rysuje dokładnie to, co policzył serwer. `bucketOf` w `src/integrations/drizzle-orm/drizzle.time-series.ts` grupuje wiersze funkcją `strftime` z SQLite w UTC, a `pointsOf` umieszcza każdą sumę w jej przedziale i wypełnia zerem przedziały bez wierszy.
+`timeSeries(period, now)` dzieli okres na dni w UTC do dzisiaj włącznie, a `previousTimeSeries(period, now)` wyznacza tyle samo dni przed nimi. Funkcja serwerowa odczytuje zegar, odczytuje wiersze obu okresów jednym zapytaniem i zwraca każdy dzień, więc przeglądarka rysuje dokładnie to, co policzył serwer. `bucketOf` w `src/integrations/drizzle-orm/drizzle.time-series.ts` grupuje wiersze funkcją `strftime` z SQLite w UTC, a `pointsOf` umieszcza każdą sumę w jej dniu i wypełnia zerem dni bez wierszy. Strona analityki zachowuje własne zakresy, `TIME_RANGES`.
 
-Każdy panel przechowuje swój okres w stanie komponentu. `RangePicker` zmienia go w ramach przejścia Reacta, więc panel zostawia na ekranie bieżące liczby, wyszarzone i oznaczone `aria-busy`, dopóki nie wczyta się kolejny okres. Opisuje każdy okres liczbą i jednostką z `TIME_RANGE_BUCKETS` (`src/modules/_core/utils/time-series.ts`) za pomocą komunikatów w liczbie mnogiej z `components.custom.range-picker`; strona analityki używa tego samego wyboru, a gotowe zakresy dat tabeli danych tych samych liczb, więc żaden język nie wpisuje ręcznie liczby dni ani miesięcy. `TimeSeriesChart` (`src/presentation/components/custom/admin/dashboard/time-series-chart.tsx`) rysuje serię jako wykres słupkowy w Recharts przez `ChartContainer`; wykres jest ukryty przed technologiami asystującymi, a wizualnie ukryta tabela wymienia każdy dzień lub miesiąc z jego wartością.
+`PeriodPicker` przekazuje okresy z `PERIODS` do `RangePicker`. `RangePicker` opisuje każdy okres liczbą i jednostką z `TIME_RANGE_BUCKETS` (`src/modules/_core/utils/time-series.ts`) za pomocą komunikatów w liczbie mnogiej z `components.custom.range-picker`; strona analityki używa tego samego wyboru, a gotowe zakresy dat tabeli danych tych samych liczb, więc żaden język nie wpisuje ręcznie liczby dni ani miesięcy.
+
+`TimeSeriesChart` (`src/presentation/components/custom/admin/dashboard/time-series-chart.tsx`) rysuje okres jako słupki w Recharts przez `ChartContainer`, podpisuje oś dniem i miesiącem, a poprzedni okres rysuje jako linię przerywaną nad słupkami, z legendą pod wykresem, która nazywa oba. Wykres jest ukryty przed technologiami asystującymi, a wizualnie ukryta tabela wymienia każdy dzień z jego wartością i wartością tego samego dnia z poprzedniego okresu.
 
 ### Przychody [#revenue]
 
 `getRevenue` (`order: ["read"]`) odczytuje przechowywane w D1 kopie zamówień z Polara (zobacz [Płatności](/docs/features/payments#orders-and-subscriptions-in-d1)):
 
-- Liczy zamówienia, których status to jeden z <RepositoryFact name="revenueOrderStatuses" /> (`REVENUE_ORDER_STATUSES` w `src/modules/order/order.constants.ts`) i które złożono w danym okresie. Zamówienia robocze, oczekujące i unieważnione nie są przychodem.
-- Dla każdej waluty zwraca zamówienia, `gross` (sumę `total_amount`), `refunded` (sumę `refunded_amount`), `net` (kwotę brutto minus kwotę zwróconą) i `points`, czyli kwotę netto każdego przedziału. Kwoty są w głównych jednostkach waluty, przeliczone przez `fromMinorUnits`, i zawierają podatek tak, jak naliczył go Polar.
-- Zwrot jest odejmowany od zamówienia, którego dotyczy, w przedziale dnia złożenia zamówienia, ponieważ kopia przechowuje zwróconą kwotę, ale nie moment zwrotu.
-- Waluty nigdy nie są sumowane. Panel pokazuje zakładkę dla każdej waluty, najpierw tę z największą liczbą zamówień, z kwotą po zwrotach, zamówieniami i zwrotami nad jej wykresem.
-- Gdy w okresie nie ma żadnego opłaconego zamówienia, panel o tym informuje i nie rysuje wykresu.
+- Liczy zamówienia, których status to jeden z <RepositoryFact name="revenueOrderStatuses" /> (`REVENUE_ORDER_STATUSES` w `src/modules/order/order.constants.ts`) i które złożono w danym okresie lub w okresie przed nim. Zamówienia robocze, oczekujące i unieważnione nie są przychodem.
+- Dla każdej waluty zwraca zamówienia, `gross` (sumę `total_amount`), `refunded` (sumę `refunded_amount`), `net` (kwotę brutto minus kwotę zwróconą) i `points`, czyli kwotę netto każdego dnia, a pod `previous` zamówienia, kwotę netto i punkty poprzedniego okresu. Kwoty są w głównych jednostkach waluty, przeliczone przez `fromMinorUnits`, i zawierają podatek tak, jak naliczył go Polar.
+- Zwrot jest odejmowany od zamówienia, którego dotyczy, w dniu złożenia zamówienia, ponieważ kopia przechowuje zwróconą kwotę, ale nie moment zwrotu.
+- Waluty nigdy nie są sumowane. Karta pokazuje zakładkę dla każdej waluty, w której była sprzedaż w którymkolwiek z okresów, najpierw tę z największą liczbą zamówień w okresie, z kwotą po zwrotach, zamówieniami i zwrotami nad jej wykresem. Wskaźnik **Przychody netto** pokazuje tę pierwszą walutę, a **Opłacone zamówienia** liczy zamówienia we wszystkich walutach.
+- Gdy w żadnym z okresów nie ma opłaconego zamówienia, karta o tym informuje i nie rysuje wykresu.
 
 ### Nowi użytkownicy [#new-users]
 
-`getUserSignups` (`user: ["list"]`) liczy wiersze `user` według przedziału ich `created_at` i zwraca serię oraz jej sumę. Panel pokazuje sumę i wykres albo informuje, że w danym okresie nie utworzono żadnego konta.
+`getUserSignups` (`user: ["list"]`) liczy wiersze `user` według dnia ich `created_at`, w danym okresie i w okresie przed nim, i zwraca obie serie oraz ich sumy. Karta pokazuje sumę i wykres albo informuje, że w żadnym z okresów nie utworzono konta.
+
+### Nowi użytkownicy w kursach [#new-users-in-courses]
+
+`getNewLearners` (`course: ["read"]`) liczy konta utworzone w danym okresie, a także w okresie przed nim, które zapisały postęp w co najmniej jednej opublikowanej lekcji. Odczytuje `created_at` konta, które nigdy się nie zmienia: konto utworzone wcześniej, które wraca do kursu, nie jest liczone ponownie, a konto trafia do okresu, w którym je utworzono, gdy tylko zacznie kurs, nawet jeśli nastąpi to później.
+
+### Nowi subskrybenci [#new-subscribers]
+
+`getNewSubscribers` (`newsletter: ["read"]`) liczy subskrybentów, których `subscribed_at`, czyli moment potwierdzenia adresu, przypada na dany okres, a także na okres przed nim, spośród tych, którzy nadal są zapisani. Oczekujące potwierdzenia i wypisane adresy nie są liczone, tak jak w liczbie subskrybentów na stronie tworzenia wydania newslettera ([Newsletter](/docs/features/newsletter)).
+
+### Ostatnia aktywność [#recent-activity]
+
+Karta wymienia ostatnie <RepositoryFact name="adminPreviewPageSize" /> wpisy dziennika audytu, od najnowszych, dla roli z `auditLog: ["read"]`: akcję tak, jak nazywa ją dziennik audytu, konto, którego dotyczyła, z linkiem do jego profilu, albo zamówienie czy wydanie newslettera, którego dotyczyła, członka zespołu, który ją wykonał, i to, jak dawno temu, licząc od momentu odczytu wpisów. Dopóki skrypty strony się nie załadują, każdy wpis pokazuje zamiast tego swoją datę, dzięki czemu HTML wysłany przez Workera zgadza się z pierwszym renderowaniem w przeglądarce. **Pokaż wszystko** otwiera `/admin/users/audit-log` ([Użytkownicy (panel administracyjny)](/docs/features/users-admin)).
+
+### Najnowsi użytkownicy [#newest-users]
+
+Karta wymienia <RepositoryFact name="adminPreviewPageSize" /> ostatnio utworzonych kont, każde z awatarem, nazwą z linkiem do profilu, adresem, statusem, jeśli konto oczekuje na potwierdzenie albo jest zablokowane, i informacją, jak dawno dołączyło. Dopóki skrypty strony się nie załadują, każde konto pokazuje zamiast tego datę dołączenia. **Pokaż wszystko** otwiera `/admin/users/all`, gdzie siatka przeszukuje, filtruje i sortuje wszystkie konta.
 
 ### Postępy w kursach [#course-progress]
 
-`getCourseProgress` (`course: ["read"]`) wymienia każdy kurs w kolejności ustalonej w panelu administracyjnym (`position`) wraz z jego opublikowanymi lekcjami, kontami, które zapisały postęp w którejś z nich, kontami, które ukończyły wszystkie, i łączną liczbą ukończonych lekcji. Postęp w lekcjach roboczych nie jest liczony, a liczy się każde konto, także administratorów. `learners`, czyli liczba kont z zapisanym postępem w dowolnym kursie, to statystyka **Kursanci**. Panel wymienia kursy w `DataGrid` (`useCourseProgressColumns` w `course-progress-columns.tsx`), który filtruje według kursu i każdej z liczb, albo informuje, że nie ma jeszcze żadnego kursu.
+`getCourseProgress` (`course: ["read"]`) wymienia każdy kurs w kolejności ustalonej w panelu administracyjnym (`position`) wraz z jego opublikowanymi lekcjami, kontami, które zapisały postęp w którejś z nich, kontami, które ukończyły wszystkie, i łączną liczbą ukończonych lekcji. Postęp w lekcjach roboczych nie jest liczony, a liczy się każde konto, także administratorów. Karta wymienia pierwsze <RepositoryFact name="adminPreviewPageSize" /> kursy, każdy z kursantami, paskiem lekcji ukończonych przez kursantów spośród wszystkich lekcji, które każdy z nich mógł ukończyć, oraz liczbą lekcji i osób, które ukończyły kurs, albo informuje, że nie ma jeszcze żadnego kursu, i prowadzi do **Utwórz kurs**. **Pokaż wszystko** otwiera `/admin/courses`.
 
 ### Licencje według pakietu [#licences-by-tier]
 
-`getLicenseCounts` (`order: ["read"]`) odczytuje `license` jednym zapytaniem, pogrupowanym według `tier` i `status`, i niczego nie zapisuje. Zwraca wiersz dla każdego pakietu z `LICENSE_TIERS`, w tej kolejności, z liczbą jego licencji w każdym statusie z `LICENSE_STATUSES` i zerem tam, gdzie pakiet nie ma żadnej w danym statusie. Panel wyświetla pakiety w `DataGrid` (`useLicenseCountColumns` w `license-count-columns.tsx`), każdy pod nazwą z `components.custom.pricing.json`, z liczbami wyrównanymi do prawej. Aktywna licencja działa w CLI, a licencja po zwrocie pieniędzy lub cofnięta już nie (zobacz [Licencje](/docs/features/licences)).
-
-### Subskrybenci newslettera [#newsletter-subscribers]
-
-`getNewsletterSubscribers` (`newsletter: ["read"]`) liczy subskrybentów, którzy potwierdzili swój adres i nie wypisali się. Oczekujące potwierdzenia i wypisane adresy nie są liczone. Kafelek prowadzi do listy subskrybentów ([Newsletter](/docs/features/newsletter)).
-
-### Karta użytkowników [#users-card]
-
-```tsx
-<DataGrid
-  columns={columns}
-  defaultPageSize={ADMIN_DASHBOARD_PREVIEW_PAGINATION.pageSize}
-  id={DASHBOARD_USER_GRID_ID}
-  label={t("users.title")}
-  query={(request) => getUsersPageQuery(userZodSchemas.getUsers.parse(request))}
-  search={t("users.search")}
-  selectable
-/>
-```
-
-Siatka pobiera każdą stronę z serwera, tak jak lista w `/admin/users`: `getUsers` przeszukuje, filtruje po użytkowniku, roli, statusie i dniu rejestracji oraz sortuje wszystkie konta, od najnowszych, więc wyszukiwanie znajdzie też konto spoza pierwszej strony. Loader wczytuje z wyprzedzeniem pierwszą stronę, <RepositoryFact name="adminPreviewPageSize" /> użytkowników. Kolumna **Rola** nazywa każdą rolę tak jak lista użytkowników, a kolumna **Rejestracja** to `created_at` konta. **Pokaż wszystkich użytkowników** prowadzi do `/admin/users`.
+`getLicenseCounts` (`order: ["read"]`) odczytuje `license` jednym zapytaniem, pogrupowanym według `tier` i `status`, i niczego nie zapisuje. Zwraca wiersz dla każdego pakietu z `LICENSE_TIERS`, w tej kolejności, z liczbą jego licencji w każdym statusie z `LICENSE_STATUSES` i zerem tam, gdzie pakiet nie ma żadnej w danym statusie. Karta wymienia pakiety, każdy pod nazwą z `components.custom.pricing.json`, z liczbą licencji w każdym statusie obok. Aktywna licencja działa w CLI, a licencja po zwrocie pieniędzy lub cofnięta już nie (zobacz [Licencje](/docs/features/licences)).
 
 ## Tylko prawdziwe dane [#real-data-only]
 

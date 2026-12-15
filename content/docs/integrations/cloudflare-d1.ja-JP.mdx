@@ -55,7 +55,7 @@ return { rows, total: totals.reduce((sum, row) => sum + row.total, 0) }
 
 D1 は、許可された数より多くのパラメーターをバインドするステートメントを拒否します（[D1 の制限](https://developers.cloudflare.com/d1/platform/limits/)）。テスト用データベースも同じです。そのため、複数の値のいずれかに一致するフィルター（`drizzle.search.ts` の `oneOf`）は、リスト全体を 1 つの JSON パラメーターとしてバインドし、`json_each` で読みます。すべての国やすべてのタイムゾーンで絞り込んだ管理画面のテーブルでも送るパラメーターは 1 つで、SQLite は引き続き列のインデックスで行を見つけます。注文とユーザーのテストは、それぞれのテーブルが提供するすべての値で絞り込みます。
 
-`src/integrations/drizzle-orm/__test__/d1.query-plans.test.ts` は、`src/platform/testing/lib/d1.ts` の `pagePlan` でページ分割された一覧の最初のページを読みます。`pagePlan` は、マイグレーションが構築するデータベースで、ページを読むステートメントに `EXPLAIN QUERY PLAN` を実行します。監査ログ、カテゴリー、ニュースレターの号、商品、ユーザーは、D1 のインデックスのガイド（[Use indexes](https://developers.cloudflare.com/d1/best-practices/use-indexes/)）のとおり、インデックスの順にページを読み、テーブル全体を並べ替えることはありません。唯一の例外は顧客で、テストはその計画を 1 ステップずつ書き出します。顧客は注文を集計したものなので、顧客の 1 ページは `order_customer_id_idx` を通じてすべての注文を読みます。
+`src/integrations/drizzle-orm/__test__/d1.query-plans.test.ts` は、`src/platform/testing/lib/d1.ts` の `pagePlan` でページ分割された一覧の最初のページを読みます。`pagePlan` は、マイグレーションが構築するデータベースで、ページを読むステートメントに `EXPLAIN QUERY PLAN` を実行します。監査ログ、カテゴリー、ニュースレターの号、ニュースレターの購読者、注文、商品、ユーザーは、D1 のインデックスのガイド（[Use indexes](https://developers.cloudflare.com/d1/best-practices/use-indexes/)）のとおり、インデックスの順にページを読み、テーブル全体を並べ替えることはありません。唯一の例外は顧客で、テストはその計画を 1 ステップずつ書き出します。顧客は注文を集計したものなので、顧客の 1 ページは `order_customer_id_idx` を通じてすべての注文を読みます。
 
 ## マイグレーション
 

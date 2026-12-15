@@ -88,7 +88,7 @@ const { licenseWebhookHandlers } = await import("~/src/modules/license/license.w
 - 金額は、Polar が送るとおり通貨の最小単位で表します。`description` は Polar が請求書に記載した注文の購入内容、`product_name` は Polar が最後に伝えたサブスクリプションの製品名です。
 - `discount_id`、`discount_code`、`discount_name` は Polar が適用した割引で、注文の `discount_id` とその `discount` から取ります。`discount_amount` はその割引が小計から差し引いた額です。`billing_country` は注文の請求先住所の国で、ISO 3166-1 alpha-2 のコードです。割引や請求先住所のない注文では空になり、`discount_amount` が空になるのは、これらの列ができる前にコピーされた注文だけです（[注文と顧客](/docs/features/orders#discounts-and-billing-countries-of-older-orders)を参照）。
 - `placed_at` は Polar が注文を作成した時刻です。`changed_at` は行が保持している Polar のレコードのバージョンで、Polar の `modified_at`、一度も変更されていないレコードでは Polar の `created_at` です。行自身の `created_at` と `updated_at` は、D1 が行を書き込んだ時刻を記録します。
-- インデックスは、これらのコピーの用途である一覧を支えます。`order_user_placed_at_idx` はアカウントの注文を、`order_status_placed_at_idx` はあるステータスの注文を、いずれも注文された日時の順に、`order_customer_id_idx` は注文を Polar の顧客ごとにまとめる顧客一覧と 1 人の顧客の注文を、`subscription_user_status_idx` はアカウントのサブスクリプションをステータス別に、`subscription_status_current_period_end_idx` はあるステータスのサブスクリプションを期間の終了日時の順に引きます。
+- インデックスは、これらのコピーの用途である一覧を支えます。`order_user_placed_at_idx` はアカウントの注文を、`order_status_placed_at_idx` はあるステータスの注文を、いずれも注文された日時の順に、`order_customer_id_idx` は注文を Polar の顧客ごとにまとめる顧客一覧と 1 人の顧客の注文を、`order_placed_at_idx` は新しい順の注文一覧を、`subscription_user_status_idx` はアカウントのサブスクリプションをステータス別に、`subscription_status_current_period_end_idx` はあるステータスのサブスクリプションを期間の終了日時の順に引きます。
 - `status` には Polar の値をそのまま保存します。トライアルが支払いなしで終わったときに Polar が設定する `trial_ended` も含みます。サブスクリプションのステータスでアクセスを与える処理はまだありません。そうする処理は `trialing` と `active` だけを継続中のサブスクリプションとして数えるので、`trial_ended`、`past_due` などのステータスが継続中とみなされることはありません。
 
 ### コピーの書き込み [#writing-the-copies]

@@ -27,5 +27,8 @@ export const newsletterSubscriber = sqliteTable(
     unsubscribedAt: integer("unsubscribed_at", { mode: "timestamp_ms" }),
     ...timestamps(),
   },
-  (table) => [index("newsletter_subscriber_status_locale_idx").on(table.status, table.locale)],
+  (table) => [
+    index("newsletter_subscriber_status_locale_idx").on(table.status, table.locale),
+    index("newsletter_subscriber_created_at_idx").on(table.createdAt),
+  ],
 )

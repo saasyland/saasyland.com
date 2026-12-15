@@ -10,7 +10,9 @@ import { auth } from "~/src/integrations/better-auth/auth.server"
 import { getAuditLogPageQuery } from "~/src/modules/audit-log/use-cases/get-audit-log"
 import { getCategoriesPageQuery } from "~/src/modules/category/use-cases/get-categories"
 import { getNewsletterIssuesPageQuery } from "~/src/modules/newsletter-issue/use-cases/get-newsletter-issues"
+import { listNewsletterSubscribersPageQuery } from "~/src/modules/newsletter-subscriber/use-cases/list-newsletter-subscribers"
 import { getCustomersPageQuery } from "~/src/modules/order/use-cases/get-customers"
+import { getOrdersPageQuery } from "~/src/modules/order/use-cases/get-orders"
 import { getProductsPageQuery } from "~/src/modules/product/use-cases/get-products"
 import { getUsersPageQuery } from "~/src/modules/user/use-cases/get-users"
 
@@ -20,6 +22,8 @@ const INDEX_ORDER_PAGES = [
   { read: () => executeQuery(getAuditLogPageQuery({})), table: "audit_log" },
   { read: () => executeQuery(getCategoriesPageQuery({})), table: "category" },
   { read: () => executeQuery(getNewsletterIssuesPageQuery({})), table: "newsletter_issue" },
+  { read: () => executeQuery(listNewsletterSubscribersPageQuery({})), table: "newsletter_subscriber" },
+  { read: () => executeQuery(getOrdersPageQuery({})), table: "order" },
   { read: () => executeQuery(getProductsPageQuery({})), table: "product" },
   { read: () => executeQuery(getUsersPageQuery({})), table: "user" },
 ]

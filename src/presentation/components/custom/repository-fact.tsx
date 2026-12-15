@@ -508,7 +508,7 @@ const TABLES = {
         endings.exclamation,
       ] as const,
   ),
-  skillSources: Object.entries(SKILL_SOURCES).map(([source, { group, packages }]) => [source, group, packages] as const),
+  skillSources: Object.entries(SKILL_SOURCES).map(([source, { packages }]) => [source, packages] as const),
   sonarTypeAwareRules,
   tierFeatures: LICENSE_TIERS.flatMap((tier) => tierFeatureRows(tier)),
   versionConnectors: I18N.SUPPORTED_LOCALES.map((locale) => [locale, VERSION_CONNECTORS[locale]] as const),

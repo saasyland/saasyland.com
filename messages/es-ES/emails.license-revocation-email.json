@@ -17,6 +17,12 @@
     "details": "Te hemos reembolsado {amount} del pedido {reference} del {date}. Polar, nuestro Merchant of Record, abona el importe en el método de pago que usaste, y el plazo para recibirlo depende de tu banco o del emisor de tu tarjeta.",
     "effect": "Tu licencia vuelve a ser {fromTier}, con lo que incluye {fromTier}: su clave sigue funcionando y se activa en hasta {machines, plural, one {# dispositivo} other {# dispositivos}}, como explican la <licence>Licencia Comercial</licence> y la <refunds>Política de reembolsos</refunds>."
   },
+  "upgradeRevoked": {
+    "subject": "Tu mejora de SaaSy Land a {tier} ya no está activa",
+    "heading": "Tu mejora a {tier} ya no está activa",
+    "details": "Se ha revocado la mejora del pedido {reference} del {date}.",
+    "effect": "Tu licencia vuelve a ser {fromTier}, con lo que incluye {fromTier}: su clave sigue funcionando y se activa en hasta {machines, plural, one {# dispositivo} other {# dispositivos}}, como explica la <licence>Licencia Comercial</licence>."
+  },
   "button": "Abrir tu licencia",
   "fallback": "Si el botón no funciona, abre este enlace:",
   "contact": "Si crees que es un error, escribe a <mail>{email}</mail> e indica el número de pedido."

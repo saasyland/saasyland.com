@@ -9,17 +9,20 @@ import { polar } from "~/src/integrations/polar/polar.config"
 import { POLAR_DISPUTE_STATUS, POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
 
 import { LICENSE_STATUS, type LICENSE_WEBHOOK_EVENTS } from "~/src/modules/license/license.constants"
-import { upgradeOrigin } from "~/src/modules/license/license.upgrades"
-import { grantedLicenseKeyId, licenseTierForProduct, withdrawalConsentAt } from "~/src/modules/license/license.utils"
+import {
+  grantedLicenseKeyId,
+  isLicenseProduct,
+  licenseTierForProduct,
+  orderUpgradeSchema,
+  withdrawalConsentAt,
+} from "~/src/modules/license/license.utils"
 import { attachLicenseKey } from "~/src/modules/license/use-cases/attach-license-key"
+import { endLicenseOrder } from "~/src/modules/license/use-cases/end-license-order"
 import { grantLicense } from "~/src/modules/license/use-cases/grant-license"
 import { restoreLicense } from "~/src/modules/license/use-cases/restore-license"
-import { revertLicenseUpgrade } from "~/src/modules/license/use-cases/revert-license-upgrade"
-import { revokeLicense } from "~/src/modules/license/use-cases/revoke-license"
-import { sendLicenseRevocationEmail } from "~/src/modules/license/use-cases/send-license-revocation-email"
+import { isRevokedOrder } from "~/src/modules/license/use-cases/revoke-license"
 import { sendPurchaseConfirmationEmail } from "~/src/modules/license/use-cases/send-purchase-confirmation-email"
 import { sendUnmatchedOrderAlert } from "~/src/modules/license/use-cases/send-unmatched-order-alert"
-import { sendUpgradeRefundEmail } from "~/src/modules/license/use-cases/send-upgrade-refund-email"
 import { upgradeLicense } from "~/src/modules/license/use-cases/upgrade-license"
 import { lacksDisputesScope, orderDisputes } from "~/src/modules/order/order.disputes"
 import { user } from "~/src/modules/user/user.schema"
@@ -97,19 +100,25 @@ const listedDisputes = async (orderId: string): Promise<readonly models.Dispute[
   }
 }
 
-const isDisputeWon = async (orderId: string): Promise<boolean> => {
-  const [latest] = await listedDisputes(orderId)
+const DISPUTE_OUTCOMES: ReadonlySet<models.DisputeStatus> = new Set([POLAR_DISPUTE_STATUS.WON, POLAR_DISPUTE_STATUS.LOST])
 
-  return latest?.status === POLAR_DISPUTE_STATUS.WON
+const disputeOutcome = async (orderId: string): Promise<models.DisputeStatus | undefined> => {
+  const disputes = await listedDisputes(orderId)
+
+  return disputes.find(({ status }) => DISPUTE_OUTCOMES.has(status))?.status
 }
 
-const endLicense = async (polarOrderId: string, account: Account): Promise<void> => {
-  await revokeLicense({ polarOrderId, status: LICENSE_STATUS.REVOKED, userId: account.id })
-  await sendLicenseRevocationEmail({ polarOrderId, recipient: account, status: LICENSE_STATUS.REVOKED })
+const settleDispute = async (outcome: models.DisputeStatus | undefined, polarOrderId: string, account: Account): Promise<void> => {
+  if (outcome === POLAR_DISPUTE_STATUS.WON) {
+    await restoreLicense({ polarOrderId, userId: account.id })
+    return
+  }
+
+  await endLicenseOrder({ polarOrderId, recipient: account, status: LICENSE_STATUS.REVOKED })
 }
 
 const applyDisputeOutcome = async ({ data }: DisputeEvent): Promise<void> => {
-  if (data.status !== POLAR_DISPUTE_STATUS.WON && data.status !== POLAR_DISPUTE_STATUS.LOST) {
+  if (!DISPUTE_OUTCOMES.has(data.status)) {
     return
   }
 
@@ -119,12 +128,13 @@ const applyDisputeOutcome = async ({ data }: DisputeEvent): Promise<void> => {
     return
   }
 
-  if (data.status === POLAR_DISPUTE_STATUS.WON) {
-    await restoreLicense({ polarOrderId: data.order_id, userId: account.id })
-    return
-  }
+  await settleDispute((await disputeOutcome(data.order_id)) ?? data.status, data.order_id, account)
+}
 
-  await endLicense(data.order_id, account)
+const upgradesLicense = async (order: OrderEvent["data"], account: Account): Promise<boolean> => {
+  const upgrade = orderUpgradeSchema.safeParse(order)
+
+  return upgrade.success && (await upgradeLicense({ ...upgrade.data, polarOrderId: order.id, userId: account.id }))
 }
 
 export const licenseWebhookHandlers = {
@@ -156,12 +166,7 @@ export const licenseWebhookHandlers = {
       return
     }
 
-    if (await isDisputeWon(data.order_id)) {
-      await restoreLicense({ polarOrderId: data.order_id, userId: account.id })
-      return
-    }
-
-    await endLicense(data.order_id, account)
+    await settleDispute(await disputeOutcome(data.order_id), data.order_id, account)
   },
 
   onDisputeCreated: applyDisputeOutcome,
@@ -183,10 +188,13 @@ export const licenseWebhookHandlers = {
       return
     }
 
-    const consentAt = withdrawalConsentAt(data)
-    const upgraded = await upgradeLicense({ origin: upgradeOrigin(data.metadata), tier, userId: account.id })
+    if (await isRevokedOrder(data.id)) {
+      return
+    }
 
-    if (!upgraded) {
+    const consentAt = withdrawalConsentAt(data)
+
+    if (!(await upgradesLicense(data, account))) {
       await grantLicense({
         polarCustomerId: data.customer_id,
         polarOrderId: data.id,
@@ -200,9 +208,7 @@ export const licenseWebhookHandlers = {
   },
 
   onOrderRefunded: async ({ data }: OrderEvent): Promise<void> => {
-    const tier = licenseTierForProduct(data.product_id)
-
-    if (data.status !== POLAR_ORDER_STATUS.REFUNDED || tier === undefined) {
+    if (data.status !== POLAR_ORDER_STATUS.REFUNDED || !isLicenseProduct(data.product_id)) {
       return
     }
 
@@ -212,14 +218,6 @@ export const licenseWebhookHandlers = {
       return
     }
 
-    const origin = upgradeOrigin(data.metadata)
-
-    if (origin !== undefined) {
-      await revertLicenseUpgrade({ origin, tier, userId: account.id })
-      await sendUpgradeRefundEmail({ origin, polarOrderId: data.id, recipient: account, tier })
-    }
-
-    await revokeLicense({ polarOrderId: data.id, status: LICENSE_STATUS.REFUNDED, userId: account.id })
-    await sendLicenseRevocationEmail({ polarOrderId: data.id, recipient: account, status: LICENSE_STATUS.REFUNDED })
+    await endLicenseOrder({ polarOrderId: data.id, recipient: account, status: LICENSE_STATUS.REFUNDED })
   },
 } satisfies Record<keyof typeof LICENSE_WEBHOOK_EVENTS, unknown>

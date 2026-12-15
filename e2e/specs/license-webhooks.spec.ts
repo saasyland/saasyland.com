@@ -44,6 +44,31 @@ const openLicence = async (appPage: BasePage, page: Page): Promise<void> => {
 
 const machinesInUse = (used: number, tier: LicenseTier): string => `${String(used)} of ${String(LICENSE_ACTIVATION_LIMITS[tier])}`
 
+const upgradeToComplete = async (appPage: BasePage, page: Page, request: APIRequestContext, userId: string): Promise<string> => {
+  await page.goto(`${ROUTES.APP.LICENSE}?tier=${LICENSE_TIER.COMPLETE}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  await appPage.waitForAppReady()
+  await page.getByRole("region", { name: "Upgrade to Complete" }).getByRole("button", { name: "Upgrade to Complete" }).click()
+  await payInCheckoutOverlay(page)
+  const [upgrade] = await startedCheckouts(request, userId)
+  assert(upgrade)
+  const { orderId } = await payCheckout(request, upgrade.id)
+  await openLicence(appPage, page)
+  await expect(page.getByText(machinesInUse(0, LICENSE_TIER.COMPLETE), { exact: true })).toBeVisible()
+  return orderId
+}
+
+const expectBackOnCore = async (appPage: BasePage, page: Page, key: string, baseURL: string | undefined): Promise<void> => {
+  await openLicence(appPage, page)
+  await expect(page.getByRole("definition").filter({ hasText: /^Core$/u })).toBeVisible()
+  await showLicenseKey(page)
+  await expect(page.getByText(key, { exact: true })).toBeVisible()
+  await expect(page.getByText(machinesInUse(0, LICENSE_TIER.CORE), { exact: true })).toBeVisible()
+  expect(await sendToApi(API_ENDPOINT.ACTIVATE, CLI_ACTIVATION, await machineConnection(key, baseURL))).toMatchObject({
+    data: { license: { machineLimit: LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE], machinesUsed: 1, tier: LICENSE_TIER.CORE } },
+    success: true,
+  })
+}
+
 test.describe("licence webhooks", () => {
   test("a second delivery of the same order.paid leaves one licence with its key and sends one confirmation", async ({
     appPage,
@@ -293,29 +318,32 @@ test.describe("licence webhooks", () => {
   }) => {
     const { email, userId } = await signUpVerifiedBuyer(page, request, baseURL)
     const { key } = await buyLicense(request, { tier: LICENSE_TIER.CORE, userId })
-    await page.goto(`${ROUTES.APP.LICENSE}?tier=${LICENSE_TIER.COMPLETE}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
-    await page.getByRole("region", { name: "Upgrade to Complete" }).getByRole("button", { name: "Upgrade to Complete" }).click()
-    await payInCheckoutOverlay(page)
-    const [upgrade] = await startedCheckouts(request, userId)
-    assert(upgrade !== undefined)
-    const { orderId } = await payCheckout(request, upgrade.id)
-    await openLicence(appPage, page)
-    await expect(page.getByText(machinesInUse(0, LICENSE_TIER.COMPLETE), { exact: true })).toBeVisible()
+    const orderId = await upgradeToComplete(appPage, page, request, userId)
 
     await refundOrder(request, orderId)
 
-    await openLicence(appPage, page)
-    await expect(page.getByRole("definition").filter({ hasText: /^Core$/u })).toBeVisible()
-    await showLicenseKey(page)
-    await expect(page.getByText(key, { exact: true })).toBeVisible()
-    await expect(page.getByText(machinesInUse(0, LICENSE_TIER.CORE), { exact: true })).toBeVisible()
-    expect(await sendToApi(API_ENDPOINT.ACTIVATE, CLI_ACTIVATION, await machineConnection(key, baseURL))).toMatchObject({
-      data: { license: { machineLimit: LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE], machinesUsed: 1, tier: LICENSE_TIER.CORE } },
-      success: true,
-    })
+    await expectBackOnCore(appPage, page, key, baseURL)
     const notice = await latestEmail(request, email, LICENSE_EMAIL_PURPOSE.UPGRADE_REFUND_NOTICE, 1)
     expect(notice.subject).toBe(`Your SaaSy${NO_BREAK_SPACE}Land upgrade to Complete was refunded`)
     expect(notice.html).toContain("Your licence is back on Core")
+  })
+
+  test("a lost payment dispute on an upgrade puts the licence back on Core and its machine limit, the key still works, and the buyer is told once", async ({
+    appPage,
+    baseURL,
+    page,
+    request,
+  }) => {
+    const { email, userId } = await signUpVerifiedBuyer(page, request, baseURL)
+    const { key } = await buyLicense(request, { tier: LICENSE_TIER.CORE, userId })
+    const orderId = await upgradeToComplete(appPage, page, request, userId)
+
+    await closeDispute(request, orderId, POLAR_DISPUTE_STATUS.LOST)
+
+    await expectBackOnCore(appPage, page, key, baseURL)
+    const notice = await latestEmail(request, email, LICENSE_EMAIL_PURPOSE.UPGRADE_REVOCATION_NOTICE, 1)
+    expect(notice.subject).toBe(`Your SaaSy${NO_BREAK_SPACE}Land upgrade to Complete is no longer active`)
+    expect(notice.html).toContain("Your licence is back on Core")
+    expect(await emailsWithPurpose(request, email, LICENSE_EMAIL_PURPOSE.REVOCATION_NOTICE)).toEqual([])
   })
 })

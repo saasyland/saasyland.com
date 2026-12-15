@@ -1,14 +1,16 @@
 import { env } from "cloudflare:workers"
 
+import type { models } from "@polar-sh/sdk/2026-10"
 import { beforeEach, expect, it, vi } from "vite-plus/test"
 
 import { createPolarOrder, grantPolarLicenseKey, polarLicenseKeyOf, revokePolarLicenseKey } from "~/src/platform/testing/mocks/polar"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
-import { POLAR_LICENSE_KEY_STATUS } from "~/src/integrations/polar/polar.constants"
+import { POLAR_LICENSE_KEY_STATUS, POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
 
-import { LICENSE_STATUS, LICENSE_TIER, type LicenseStatus } from "~/src/modules/license/license.constants"
+import { LICENSE_ACTIVATION_LIMITS, LICENSE_STATUS, LICENSE_TIER, type LicenseStatus } from "~/src/modules/license/license.constants"
 import { license, revokedLicenseOrder } from "~/src/modules/license/license.schema"
+import { upgradeMetadata } from "~/src/modules/license/license.upgrades"
 import { getLicense } from "~/src/modules/license/use-cases/get-license"
 import { restoreLicense } from "~/src/modules/license/use-cases/restore-license"
 import { user } from "~/src/modules/user/user.schema"
@@ -17,11 +19,21 @@ const USER_ID = "restore-owner"
 
 vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
 
-const revokedKey = () => {
-  const order = createPolarOrder({ externalCustomerId: USER_ID, productId: env.POLAR_PRODUCT_ID_CORE })
+const revokedKey = (productId: string = env.POLAR_PRODUCT_ID_CORE) => {
+  const order = createPolarOrder({ externalCustomerId: USER_ID, productId })
   const grant = revokePolarLicenseKey(grantPolarLicenseKey(order))
 
   return { grant, licenseKeyId: polarLicenseKeyOf(grant).id, orderId: order.id }
+}
+
+const upgradeOf = (orderId: string, status: models.OrderStatus = POLAR_ORDER_STATUS.PAID) =>
+  createPolarOrder(
+    { externalCustomerId: USER_ID, productId: env.POLAR_PRODUCT_ID_COMPLETE },
+    { metadata: upgradeMetadata({ order: orderId, tier: LICENSE_TIER.CORE }), status },
+  )
+
+const forgetRevocation = async (polarOrderId: string): Promise<void> => {
+  await db.insert(revokedLicenseOrder).values({ polarOrderId, userId: USER_ID })
 }
 
 const holdLicense = async (polarOrderId: string, polarLicenseKeyId: string | null, status: LicenseStatus): Promise<void> => {
@@ -40,6 +52,7 @@ const revokedOrders = () => db.select({ polarOrderId: revokedLicenseOrder.polarO
 
 beforeEach(async () => {
   await db.delete(license)
+  await db.delete(revokedLicenseOrder)
   await db.delete(user)
   await db.insert(user).values({ email: "restore@example.test", id: USER_ID, name: "Buyer" })
 })
@@ -89,4 +102,45 @@ it("leaves a licence alone whose key Polar has not issued yet", async () => {
   await restoreLicense({ polarOrderId: orderId, userId: USER_ID })
 
   expect(await getLicense(USER_ID)).toMatchObject({ polarLicenseKeyId: null, status: LICENSE_STATUS.REVOKED })
+})
+
+it("gives the key back the machine limit of the licence's tier", async () => {
+  const { grant, licenseKeyId, orderId } = revokedKey(env.POLAR_PRODUCT_ID_COMPLETE)
+  await holdLicense(orderId, licenseKeyId, LICENSE_STATUS.REVOKED)
+
+  await restoreLicense({ polarOrderId: orderId, userId: USER_ID })
+
+  expect(polarLicenseKeyOf(grant)).toMatchObject({
+    limit_activations: LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE],
+    status: POLAR_LICENSE_KEY_STATUS.GRANTED,
+  })
+})
+
+it("applies an upgrade again whose order the seller won back, with the higher tier's machine limit", async () => {
+  const order = createPolarOrder({ externalCustomerId: USER_ID, productId: env.POLAR_PRODUCT_ID_CORE })
+  const grant = grantPolarLicenseKey(order)
+  await holdLicense(order.id, polarLicenseKeyOf(grant).id, LICENSE_STATUS.ACTIVE)
+  const upgrade = upgradeOf(order.id)
+  await forgetRevocation(upgrade.id)
+
+  await restoreLicense({ polarOrderId: upgrade.id, userId: USER_ID })
+
+  expect(await getLicense(USER_ID)).toMatchObject({ polarOrderId: order.id, status: LICENSE_STATUS.ACTIVE, tier: LICENSE_TIER.COMPLETE })
+  expect(polarLicenseKeyOf(grant).limit_activations).toBe(LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.COMPLETE])
+  expect(await revokedOrders()).toStrictEqual([])
+})
+
+it.each([
+  { order: "a refunded upgrade", upgrade: (orderId: string) => upgradeOf(orderId, POLAR_ORDER_STATUS.REFUNDED) },
+  { order: "an upgrade of another licence", upgrade: () => upgradeOf("another-order") },
+])("leaves the licence on its tier for $order", async ({ upgrade }) => {
+  const order = createPolarOrder({ externalCustomerId: USER_ID, productId: env.POLAR_PRODUCT_ID_CORE })
+  await holdLicense(order.id, polarLicenseKeyOf(grantPolarLicenseKey(order)).id, LICENSE_STATUS.ACTIVE)
+  const { id } = upgrade(order.id)
+  await forgetRevocation(id)
+
+  await restoreLicense({ polarOrderId: id, userId: USER_ID })
+
+  expect(await getLicense(USER_ID)).toMatchObject({ tier: LICENSE_TIER.CORE })
+  expect(await revokedOrders()).toStrictEqual([{ polarOrderId: id }])
 })

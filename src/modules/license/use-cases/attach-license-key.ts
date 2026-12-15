@@ -7,25 +7,16 @@ import { polar } from "~/src/integrations/polar/polar.config"
 import { POLAR_LICENSE_KEY_STATUS } from "~/src/integrations/polar/polar.constants"
 
 import { LICENSE_STATUS } from "~/src/modules/license/license.constants"
-import { license, revokedLicenseOrder } from "~/src/modules/license/license.schema"
+import { license } from "~/src/modules/license/license.schema"
 import { upgradeOrigin } from "~/src/modules/license/license.upgrades"
 import { licenseTierForProduct } from "~/src/modules/license/license.utils"
 import { getLicense } from "~/src/modules/license/use-cases/get-license"
+import { isRevokedOrder } from "~/src/modules/license/use-cases/revoke-license"
 
 interface AttachLicenseKeyInput {
   readonly polarLicenseKeyId: string
   readonly polarOrderId: string
   readonly userId: string
-}
-
-const isRevokedOrder = async (polarOrderId: string): Promise<boolean> => {
-  const [revoked] = await db
-    .select({ polarOrderId: revokedLicenseOrder.polarOrderId })
-    .from(revokedLicenseOrder)
-    .where(eq(revokedLicenseOrder.polarOrderId, polarOrderId))
-    .limit(1)
-
-  return revoked !== undefined
 }
 
 export const attachLicenseKey = async ({ polarLicenseKeyId, polarOrderId, userId }: AttachLicenseKeyInput): Promise<void> => {

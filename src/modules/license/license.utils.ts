@@ -9,6 +9,7 @@ import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { loadNamespace } from "~/src/integrations/use-intl/i18n.messages"
 
 import { LICENSE_CHECKOUT_FIELD, LICENSE_TIER, LICENSE_TIERS, type LicenseTier } from "~/src/modules/license/license.constants"
+import { type UpgradeOrigin, upgradeOriginSchema } from "~/src/modules/license/license.upgrades"
 
 import type pricingMessages from "~/messages/en-US/components.custom.pricing.json"
 
@@ -23,6 +24,20 @@ export const POLAR_PRODUCT_IDS = {
 
 export const licenseTierForProduct = (productId: string | null): LicenseTier | undefined =>
   LICENSE_TIERS.find((tier) => POLAR_PRODUCT_IDS[tier] === productId)
+
+export const isLicenseProduct = (productId: string | null): boolean => LICENSE_TIERS.some((tier) => POLAR_PRODUCT_IDS[tier] === productId)
+
+export interface LicenseUpgrade {
+  readonly origin: UpgradeOrigin
+  readonly tier: LicenseTier
+}
+
+export const orderUpgradeSchema = zod
+  .object({
+    metadata: upgradeOriginSchema,
+    product_id: zod.string().nullable().transform(licenseTierForProduct).pipe(zod.enum(LICENSE_TIERS)),
+  })
+  .transform(({ metadata, product_id: tier }): LicenseUpgrade => ({ origin: metadata, tier }))
 
 const withdrawalConsentSchema = zod
   .object({

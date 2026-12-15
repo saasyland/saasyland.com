@@ -6,7 +6,7 @@ import { AUTH_PROVIDER, EMAIL_LINK_LIFETIME_HOURS } from "~/src/integrations/bet
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { loadNamespace } from "~/src/integrations/use-intl/i18n.messages"
 
-import { LICENSE_UPGRADE_REFUNDED, REVOKED_LICENSE_STATUSES } from "~/src/modules/license/license.constants"
+import { LICENSE_STATUS, LICENSE_UPGRADE_NOTICE, REVOKED_LICENSE_STATUSES } from "~/src/modules/license/license.constants"
 import { WITHDRAWAL_CHANNELS, WITHDRAWAL_ELIGIBILITIES } from "~/src/modules/withdrawal/withdrawal.constants"
 
 import { CLI_SETUP_LINES } from "~/src/data/cli"
@@ -215,39 +215,45 @@ it.each(I18N.SUPPORTED_LOCALES.flatMap((locale) => REVOKED_LICENSE_STATUSES.map(
   },
 )
 
-it.each(I18N.SUPPORTED_LOCALES)(
-  "renders the upgrade refund notice in %s with both tiers, the machine limit and its links",
-  async (locale) => {
-    const messages = await loadNamespace<typeof licenseRevocationMessages>({ locale, namespace: LICENSE_REVOCATION_EMAIL_NAMESPACE })
+const UPGRADE_NOTICE_LINKS = {
+  [LICENSE_STATUS.REFUNDED]: [REVOCATION_LINKS.licence, REVOCATION_LINKS.refunds],
+  [LICENSE_STATUS.REVOKED]: [REVOCATION_LINKS.licence],
+}
 
-    const html = await render(
-      <LicenseRevocationEmail
-        kept={{ machines: 3, tierName: "Core" }}
-        links={REVOCATION_LINKS}
-        locale={locale}
-        messages={messages}
-        orderedAt={new Date("2026-11-16T09:30:00.000Z")}
-        reference="SAASYLAND-0043"
-        refunded={{ amount: 150, currency: "USD" }}
-        status={LICENSE_UPGRADE_REFUNDED}
-        tierName="Complete"
-      />,
-    )
+it.each(
+  I18N.SUPPORTED_LOCALES.flatMap((locale) =>
+    REVOKED_LICENSE_STATUSES.map((status) => ({ locale, notice: LICENSE_UPGRADE_NOTICE[status], status })),
+  ),
+)("renders the $notice notice in $locale with both tiers, the machine limit and its links", async ({ locale, notice, status }) => {
+  const messages = await loadNamespace<typeof licenseRevocationMessages>({ locale, namespace: LICENSE_REVOCATION_EMAIL_NAMESPACE })
 
-    expect(html).toContain(`lang="${locale}"`)
-    for (const value of [
-      "SAASYLAND-0043",
-      "Complete",
-      "Core",
-      "3",
-      `href="${REVOCATION_LINKS.licence}"`,
-      `href="${REVOCATION_LINKS.refunds}"`,
-    ]) {
-      expect(html).toContain(value)
-    }
-    expect(html).not.toMatch(/\{\w+\}|<\/?(?:licence|refunds|mail)>/u)
-  },
-)
+  const html = await render(
+    <LicenseRevocationEmail
+      kept={{ machines: 3, tierName: "Core" }}
+      links={REVOCATION_LINKS}
+      locale={locale}
+      messages={messages}
+      orderedAt={new Date("2026-11-16T09:30:00.000Z")}
+      reference="SAASYLAND-0043"
+      refunded={{ amount: 150, currency: "USD" }}
+      status={notice}
+      tierName="Complete"
+    />,
+  )
+
+  expect(html).toContain(`lang="${locale}"`)
+  for (const value of [
+    "SAASYLAND-0043",
+    "Complete",
+    "Core",
+    "3",
+    `href="${REVOCATION_LINKS.account}"`,
+    ...UPGRADE_NOTICE_LINKS[status].map((link) => `href="${link}"`),
+  ]) {
+    expect(html).toContain(value)
+  }
+  expect(html).not.toMatch(/\{\w+\}|<\/?(?:licence|refunds|mail)>/u)
+})
 
 it.each(I18N.SUPPORTED_LOCALES)(
   "renders the unmatched order alert in %s with every value filled in and the link to Polar",

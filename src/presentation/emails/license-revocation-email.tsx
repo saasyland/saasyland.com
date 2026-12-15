@@ -6,7 +6,7 @@ import { createFormatter, createTranslator } from "use-intl"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import type { CurrencyCode } from "~/src/modules/_core/constants/currency"
-import type { LICENSE_UPGRADE_REFUNDED, RevokedLicenseStatus } from "~/src/modules/license/license.constants"
+import type { LicenseUpgradeNotice, RevokedLicenseStatus } from "~/src/modules/license/license.constants"
 
 import type emailMessages from "~/messages/en-US/emails.license-revocation-email.json"
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
@@ -40,9 +40,7 @@ export interface KeptLicense {
   readonly tierName: string
 }
 
-type LicenseNotice =
-  | { readonly status: RevokedLicenseStatus }
-  | { readonly kept: KeptLicense; readonly status: typeof LICENSE_UPGRADE_REFUNDED }
+type LicenseNotice = { readonly status: RevokedLicenseStatus } | { readonly kept: KeptLicense; readonly status: LicenseUpgradeNotice }
 
 type LicenseRevocationEmailProps = LicenseNotice & {
   readonly links: LicenseRevocationLinks

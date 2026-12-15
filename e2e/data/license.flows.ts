@@ -905,6 +905,18 @@ export const LICENSE_FLOWS = [
     ],
   },
   {
+    feature: FLOW_FEATURE.LICENCE,
+    id: "upgrade-dispute-lost",
+    outcome:
+      "A payment dispute on an upgrade order that closes lost puts the licence back on its earlier tier and machine limit, keeps its key working, and emails the buyer once that the upgrade is no longer active",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      webhookTest(
+        "a lost payment dispute on an upgrade puts the licence back on Core and its machine limit, the key still works, and the buyer is told once",
+      ),
+    ],
+  },
+  {
     feature: FLOW_FEATURE.CLI_API,
     id: "cli-activate-reuse-release",
     outcome:

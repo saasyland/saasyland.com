@@ -1,41 +1,45 @@
 import "@tanstack/react-start/server-only"
 
-import { and, eq } from "drizzle-orm"
+import { and, eq, inArray, notExists } from "drizzle-orm"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
-import { polar } from "~/src/integrations/polar/polar.config"
 
-import { LICENSE_ACTIVATION_LIMITS, LICENSE_STATUS, type LicenseTier } from "~/src/modules/license/license.constants"
+import { LICENSE_STATUS } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
-import { type UpgradeOrigin, isUpgrade } from "~/src/modules/license/license.upgrades"
+import { lowerTiers } from "~/src/modules/license/license.upgrades"
+import type { LicenseUpgrade } from "~/src/modules/license/license.utils"
 import { getLicense } from "~/src/modules/license/use-cases/get-license"
+import { matchActivationLimit } from "~/src/modules/license/use-cases/match-activation-limit"
+import { revokedOrder } from "~/src/modules/license/use-cases/revoke-license"
 
-interface UpgradeLicenseInput {
-  readonly origin: UpgradeOrigin | undefined
-  readonly tier: LicenseTier
+interface UpgradeLicenseInput extends LicenseUpgrade {
+  readonly polarOrderId: string
   readonly userId: string
 }
 
-export const upgradeLicense = async ({ origin, tier, userId }: UpgradeLicenseInput): Promise<boolean> => {
-  if (origin === undefined) {
-    return false
-  }
-
+export const upgradeLicense = async ({ origin, polarOrderId, tier, userId }: UpgradeLicenseInput): Promise<boolean> => {
   const current = await getLicense(userId)
 
   if (current?.status !== LICENSE_STATUS.ACTIVE || current.polarOrderId !== origin.order || current.polarLicenseKeyId === null) {
     return false
   }
 
-  if (!isUpgrade(current.tier, tier)) {
-    return true
-  }
+  const belowTier = inArray(license.tier, lowerTiers(tier))
+  const orderStands = notExists(revokedOrder(polarOrderId))
 
-  await polar.licenseKeys.update(current.polarLicenseKeyId, { limit_activations: LICENSE_ACTIVATION_LIMITS[tier] })
   await db
     .update(license)
     .set({ tier })
-    .where(and(eq(license.userId, userId), eq(license.polarOrderId, origin.order), eq(license.status, LICENSE_STATUS.ACTIVE)))
+    .where(
+      and(
+        eq(license.userId, userId),
+        eq(license.polarOrderId, origin.order),
+        eq(license.status, LICENSE_STATUS.ACTIVE),
+        belowTier,
+        orderStands,
+      ),
+    )
+  await matchActivationLimit(userId)
 
   return true
 }

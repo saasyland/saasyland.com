@@ -17,6 +17,12 @@
     "details": "We refunded {amount} for order {reference} of {date}. Polar, our merchant of record, pays it back to the payment method you used, and how long it takes to arrive depends on your bank or card issuer.",
     "effect": "Your licence is back on {fromTier}, with what {fromTier} includes: its key keeps working and activates up to {machines, plural, one {# machine} other {# machines}}, as the <licence>Commercial Licence</licence> and the <refunds>Refund Policy</refunds> explain."
   },
+  "upgradeRevoked": {
+    "subject": "Your SaaSy Land upgrade to {tier} is no longer active",
+    "heading": "Your upgrade to {tier} is no longer active",
+    "details": "The upgrade from order {reference} of {date} has been revoked.",
+    "effect": "Your licence is back on {fromTier}, with what {fromTier} includes: its key keeps working and activates up to {machines, plural, one {# machine} other {# machines}}, as the <licence>Commercial Licence</licence> explains."
+  },
   "button": "Open your licence",
   "fallback": "If the button does not work, open this link:",
   "contact": "If you think this is a mistake, write to <mail>{email}</mail> and include the order number."

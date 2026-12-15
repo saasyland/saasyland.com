@@ -54,7 +54,7 @@ metaDescription: "Gerenciamento de usuários em /admin/users: grade filtrada no 
 
 O cabeçalho mostra o nome e o e-mail do usuário e o mesmo menu de ações da linha da tabela.
 
-## Ações
+## Ações [#actions]
 
 `UserActions` (`row-actions.tsx`) é o menu de um usuário, na última coluna da tabela (`UserRowActions`) e no perfil:
 
@@ -68,7 +68,7 @@ O cabeçalho mostra o nome e o e-mail do usuário e o mesmo menu de ações da l
 | **Desbloquear usuário**  | Nada                             | `unbanUser` (`user: ["ban"]`)                                         |
 | **Excluir usuário**      | `DeleteUserDialog`               | `deleteUser` (`user: ["delete"]`)                                     |
 
-- A linha do administrador com a sessão iniciada não tem **Alterar função**, **Bloquear usuário** nem **Excluir usuário**, para que um administrador não tire o próprio acesso; de qualquer forma, o Better Auth se recusa a bloquear ou excluir quem faz a chamada.
+- A linha do administrador com a sessão iniciada não tem **Alterar função**, **Bloquear usuário** nem **Excluir usuário**, e o servidor também recusa essas ações na própria conta, para que um administrador não tire o próprio acesso: o Better Auth se recusa a bloquear ou excluir quem faz a chamada, e `refuseOwnRoleChange` em `auth.hooks.ts`, um hook executado antes de `/admin/set-role` e de `/admin/update-user` com `role`, responde a uma alteração da própria função com `400` e `YOU_CANNOT_CHANGE_YOUR_OWN_ROLE`, venha ela do menu ou de uma requisição enviada direto para `/api/auth`. Só um administrador pode alterar uma função, então o último administrador mantém a sua.
 - **Acessar como usuário** aparece apenas para um usuário que não é administrador nem está bloqueado: o Better Auth se recusa a acessar como um administrador sem `user: ["impersonate-admins"]`, que nenhuma função tem, e nega a sessão a um usuário bloqueado. Veja [Acesso como usuário](/docs/features/impersonation).
 - Excluir o usuário cujo perfil está aberto volta para `/admin/users/all`.
 - **Redefinir senha** encerra a sessão do usuário em todos os dispositivos e envia a ele `PasswordChangedEmail` no idioma padrão, já que uma conta não guarda um idioma próprio: `endSessionsAfterAdminPasswordReset`, do plugin `password-change-notice`, roda depois de `/admin/set-user-password` do Better Auth (`ROUTES.API.AUTH.ADMIN_SET_USER_PASSWORD`), seja qual for a forma como é chamado. Um envio com falha é registrado no log, e as sessões terminam do mesmo jeito.

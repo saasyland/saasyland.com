@@ -2,7 +2,7 @@
   "accountLocked": "Muitos códigos incorretos, então pausamos o login por alguns minutos. Tente novamente mais tarde.",
   "accountNotLinked": "Já existe uma conta com este e-mail. Entre da mesma forma que da última vez.",
   "accountSuspended": "Sua conta foi suspensa. Se você acha que isso é um engano, entre em contato com o suporte.",
-  "cannotChangeOwnAccount": "Você não pode bloquear nem excluir sua própria conta.",
+  "cannotChangeOwnAccount": "Você não pode alterar sua própria função nem bloquear ou excluir sua própria conta.",
   "cannotImpersonateAdmins": "Você não pode se passar por outro administrador.",
   "emailAlreadyVerified": "Seu e-mail já foi verificado.",
   "emailChangeUnavailable": "Não é possível alterar seu e-mail aqui.",

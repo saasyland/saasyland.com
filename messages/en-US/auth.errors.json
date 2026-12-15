@@ -2,7 +2,7 @@
   "accountLocked": "Too many incorrect codes, so we've paused sign-in for a few minutes. Please try again later.",
   "accountNotLinked": "An account with this email address already exists. Please sign in the way you did before.",
   "accountSuspended": "Your account has been suspended. If you think this is a mistake, please contact support.",
-  "cannotChangeOwnAccount": "You can't ban or delete your own account.",
+  "cannotChangeOwnAccount": "You can't change your own role, ban yourself or delete your own account.",
   "cannotImpersonateAdmins": "You can't impersonate another admin.",
   "emailAlreadyVerified": "Your email address is already verified.",
   "emailChangeUnavailable": "You can't change your email address here.",

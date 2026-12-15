@@ -2,7 +2,7 @@
   "accountLocked": "Troppi codici errati: l’accesso è bloccato per qualche minuto. Riprova più tardi.",
   "accountNotLinked": "Esiste già un account con questo indirizzo email. Accedi nello stesso modo dell’ultima volta.",
   "accountSuspended": "Il tuo account è stato sospeso. Se pensi che si tratti di un errore, contatta l’assistenza.",
-  "cannotChangeOwnAccount": "Non puoi bloccare né eliminare il tuo account.",
+  "cannotChangeOwnAccount": "Non puoi cambiare il tuo ruolo né bloccare o eliminare il tuo account.",
   "cannotImpersonateAdmins": "Non puoi accedere come un altro amministratore.",
   "emailAlreadyVerified": "Il tuo indirizzo email è già verificato.",
   "emailChangeUnavailable": "Non puoi modificare il tuo indirizzo email da qui.",

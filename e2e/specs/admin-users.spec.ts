@@ -22,6 +22,7 @@ import { expect, expireCookieCache, test } from "~/e2e/fixtures/auth"
 import { expectPasswordChangedEmail, expectVerificationEmail } from "~/e2e/fixtures/emails"
 import { CLI_ACTIVATION, machineConnection, sendToApi } from "~/e2e/fixtures/cli-api"
 import { buyLicense, deliverPaidOrder } from "~/e2e/fixtures/license"
+import { turnOnTestTwoFactor } from "~/e2e/fixtures/two-factor"
 import { AuthPage } from "~/e2e/pages"
 import { APP_NAVIGATION_WAIT_UNTIL, BasePage, RENDERED_LOCATION_KEY, recordRenderedLocations } from "~/e2e/pages/base-page"
 import authErrors from "~/messages/en-US/auth.errors.json" with { type: "json" }
@@ -331,9 +332,16 @@ test("the admin hides and shows the users' columns, keeps the layout after a rel
   await expect(headerNames).toHaveText(defaults)
 })
 
-test("admin adds a user, renames them and makes them an admin", async ({ appPage, authPage, page }) => {
+test("admin adds a user, renames them and makes them an admin, who opens the console once two-factor authentication is on", async ({
+  appPage,
+  authPage,
+  baseURL,
+  browser,
+  page,
+  request,
+}) => {
   await signInAsAdmin({ appPage, authPage, page })
-  await addUser({ appPage, page }, "Managed Customer")
+  const { email } = await addUser({ appPage, page }, "Managed Customer")
   const account = page.locator("[data-slot=card]").filter({ has: page.getByRole("heading", { name: "Account" }) })
   await expect(account.getByText("Role", { exact: true }).locator("xpath=following-sibling::dd")).toHaveText("Customer")
 
@@ -352,6 +360,17 @@ test("admin adds a user, renames them and makes them an admin", async ({ appPage
   await userActions(page, "Managed Admin").click()
   await expect(page.getByRole("menuitem", { name: "Edit user" })).toBeVisible()
   await expect(page.getByRole("menuitem", { name: "Impersonate" })).toHaveCount(0)
+
+  const promoted = await openDevice({ baseURL, browser }, email)
+  await expect(promoted.page).toHaveURL(/\/auth\/verify-email\?.*unverified=true/u)
+  await new AuthPage(promoted.page).waitForAppReady()
+  await promoted.page.goto((await expectVerificationEmail(request, email)).toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  await expect(promoted.page).toHaveURL((url) => url.pathname === ROUTES.AUTH.TWO_FACTOR_SETUP)
+  await turnOnTestTwoFactor(request, email)
+  await expireCookieCache(promoted.context)
+  await promoted.page.goto(ROUTES.ADMIN.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  await expect(promoted.page).toHaveURL(/\/admin\/?$/u)
+  await promoted.context.close()
 })
 
 test("admin impersonates a customer and stops impersonating", async ({ appPage, authPage, page }) => {

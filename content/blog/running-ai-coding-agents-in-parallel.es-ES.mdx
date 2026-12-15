@@ -6,7 +6,7 @@ metaDescription: "Cómo ejecutar varios agentes de IA a la vez en un repositorio
 excerpt: "Cinco agentes en un repositorio no equivalen a un agente multiplicado por cinco. Son un equipo que nunca coincide en el pasillo y que comparte una máquina, una rama principal y un host de preview. Esta guía convierte 145 pull requests fusionadas, y los incidentes que hubo entre ellas, en reglas que cualquier equipo puede aplicar el lunes mismo."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-13
+updated: 2026-12-15
 image: /images/blog/running-ai-coding-agents-in-parallel.webp
 imageAlt: "Cuatro filas de cuadrados grises confluyen a través de un único cuadrado cian en una sola fila de cuadrados blancos, y un cuadrado tachado se queda atrás."
 tags:
@@ -324,7 +324,7 @@ Piensa en los permisos como cuatro capas, de la más débil a la más fuerte. Ca
 1. **Instrucciones.** AGENTS.md y el encargo dicen qué debe y qué no debe hacer un agente. Fijan la intención, y un agente que sigue una instrucción desfasada o ambigua la sigue con total seguridad.
 2. **El harness.** El propio sistema de permisos del agente pregunta antes de ciertos comandos o los rechaza. En Claude Code, las reglas se evalúan en orden, primero las que deniegan, después las que preguntan y después las que permiten, y decide la primera que coincide. Nuestra configuración ejecuta además un clasificador sobre las acciones. Rechazó, en distintos momentos, un force-push a la rama de una pull request que ya se había subido, el merge de una pull request nueva que nadie había revisado y matar un proceso que el agente no había iniciado. Cuando más tarde se permitió a los agentes hacer force-push con lease en sus propias ramas, las reglas de permisos permitieron exactamente ese patrón de comando y nada más amplio.
 3. **El servidor.** A la protección de ramas, las comprobaciones obligatorias y los despliegues obligatorios les da igual cómo se escribió un comando. La documentación de Claude Code deja claro que una regla de Bash se aplica al texto del comando, así que una regla contra `git push` no detiene `git -C . push`, y «no es una barrera de seguridad alrededor del programa». Nuestra rama principal solo acepta pull requests a través de la merge queue, que hace squash de cada una, exige un historial lineal, rechaza los force-push y el borrado, y exige las comprobaciones de `ci.yml`, entre ellas la suite del navegador en Chromium y en WebKit y la subida del Worker. Esa es la capa que aguanta cuando las otras dos fallan.
-4. **Las personas.** Algunos pasos son irreversibles o gastan dinero o confianza, y esos pasan por una persona por diseño: publicar un paquete en npm espera a que una persona lo apruebe con autenticación de dos factores, y los despliegues, las migraciones remotas y los secretos son pasos humanos.
+4. **Las personas.** Algunos pasos son irreversibles o gastan dinero o confianza, y esos pasan por una persona por diseño: publicar un paquete en npm espera a que una persona lo apruebe con autenticación de dos factores, y lanzar a mano un despliegue o una migración remota, o cambiar un secreto, es un paso humano; cada fusión despliega preview y producción y aplica sus migraciones mediante la CI.
 
 Así queda para nuestros agentes:
 
@@ -333,7 +333,7 @@ Así queda para nuestros agentes:
 | Crear worktrees y ramas a partir de `origin/main`                              | Hacer push a `main`, ni force-push a ninguna rama que no sea suya  | Cambiar las migraciones, que se aplican a producción y son irreversibles                  |
 | Hacer commit, subir su rama y abrir pull requests                              | Usar `--no-verify`, ni desactivar una regla de lint para superarla | Cambiar los pagos, las licencias, la autenticación o las declaraciones de permisos        |
 | Hacer force-push con lease a la rama de su propia pull request                 | Matar un proceso que no hayan iniciado                             | Cambiar los flujos de trabajo, `cloudflare.config.ts`, los archivos `.env` o los secretos |
-| Ejecutar todas las comprobaciones locales, los builds y la suite del navegador | Borrar nada fuera de su worktree y de su carpeta temporal          | Desplegar, aplicar migraciones remotas o publicar un paquete                              |
+| Ejecutar todas las comprobaciones locales, los builds y la suite del navegador | Borrar nada fuera de su worktree y de su carpeta temporal          | Desplegar o aplicar una migración remota a mano, o publicar un paquete                    |
 | Poner en la merge queue una pull request en verde                              | Fusionar una pull request a mano, saltándose la merge queue        | Reescribir el historial de una rama ya publicada                                          |
 
 Dos de esas líneas vienen de incidentes que nunca llegaron a GitHub, y merece la pena contarlos.

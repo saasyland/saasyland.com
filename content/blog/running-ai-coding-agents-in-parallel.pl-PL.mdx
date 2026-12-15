@@ -6,7 +6,7 @@ metaDescription: "Jak równolegle uruchamiać agentów AI w jednym repozytorium 
 excerpt: "Pięciu agentów w jednym repozytorium to nie pięć razy jeden agent. To zespół bez wspólnego korytarza, który dzieli jedną maszynę, jedną gałąź main i jeden host podglądu. Ten przewodnik zamienia 145 scalonych pull requestów i incydenty pomiędzy nimi w zasady, które każdy zespół może zastosować od poniedziałku."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-13
+updated: 2026-12-15
 image: /images/blog/running-ai-coding-agents-in-parallel.webp
 imageAlt: "Cztery rzędy szarych kwadratów łączą się przez jeden turkusowy kwadrat w jeden rząd białych, a jeden przekreślony kwadrat zostaje z tyłu."
 tags:
@@ -321,7 +321,7 @@ Myśl o uprawnieniach jak o czterech warstwach, od najsłabszej do najsilniejsze
 1. **Instrukcje.** AGENTS.md i brief mówią, co agent powinien, a czego nie powinien robić. Ustalają intencję, a agent, który wykonuje nieaktualną albo niejednoznaczną instrukcję, wykonuje ją z pełnym przekonaniem.
 2. **Środowisko agenta.** Własny system uprawnień agenta pyta przed niektórymi poleceniami albo je odrzuca. W Claude Code reguły są sprawdzane po kolei, najpierw deny, potem ask, potem allow, a decyduje pierwsze dopasowanie. Nasza konfiguracja dodatkowo przepuszcza działania przez klasyfikator. W różnych momentach odrzucił on force-push do gałęzi pull requesta, która była już wypchnięta, scalenie nowego pull requesta, którego nikt nie zrecenzował, i zabicie procesu, którego agent nie uruchomił. Gdy później agentom pozwolono robić force-push z opcją with-lease na własnych gałęziach, reguły uprawnień dopuściły dokładnie ten wzorzec polecenia i nic szerszego.
 3. **Serwer.** Ochrony gałęzi, wymaganych kontroli i wymaganych wdrożeń nie obchodzi, jak zapisano polecenie. Dokumentacja Claude Code mówi wprost, że reguła dla Basha dopasowuje tekst polecenia, więc reguła przeciw `git push` nie zatrzyma `git -C . push` i „nie jest granicą bezpieczeństwa wokół programu”. Nasza gałąź main przyjmuje pull requesty wyłącznie przez kolejkę scalania, która robi squash każdego z nich, wymaga liniowej historii, odrzuca force-pushe i usunięcie oraz wymaga kontroli z `ci.yml`, w tym zestawu testów przeglądarkowych w Chromium i w WebKit oraz przesłania Workera. To warstwa, która trzyma, gdy dwie poprzednie zawiodą.
-4. **Ludzie.** Niektóre kroki są nieodwracalne albo kosztują pieniądze lub zaufanie i z założenia zawsze przechodzą przez człowieka: publikacja pakietu w npm czeka, aż człowiek zatwierdzi ją uwierzytelnianiem dwuskładnikowym, a wdrożenia, zdalne migracje i sekrety to kroki wykonywane przez ludzi.
+4. **Ludzie.** Niektóre kroki są nieodwracalne albo kosztują pieniądze lub zaufanie i z założenia zawsze przechodzą przez człowieka: publikacja pakietu w npm czeka, aż człowiek zatwierdzi ją uwierzytelnianiem dwuskładnikowym, a ręczne uruchomienie wdrożenia lub zdalnej migracji albo zmiana sekretu to krok wykonywany przez człowieka; każde scalenie wdraża preview i produkcję i stosuje swoje migracje przez CI.
 
 Tak to wygląda w przypadku naszych agentów:
 
@@ -330,7 +330,7 @@ Tak to wygląda w przypadku naszych agentów:
 | Tworzyć worktree i gałęzie od `origin/main`                               | Wypychać do `main` ani robić force-pusha gałęzi, która do nich nie należy | Zmieniać migracje, które trafiają na produkcję i są nieodwracalne       |
 | Commitować, wypychać swoją gałąź i otwierać pull requesty                 | Używać `--no-verify` ani wyłączać reguły lintera, żeby ją obejść          | Zmieniać płatności, licencje, uwierzytelnianie lub deklaracje uprawnień |
 | Robić force-push z opcją with-lease na własną gałąź pull requesta         | Zabijać procesów, których nie uruchomili                                  | Zmieniać workflowy, `cloudflare.config.ts`, pliki `.env` lub sekrety    |
-| Uruchamiać każdą lokalną kontrolę, build i zestaw testów przeglądarkowych | Usuwać czegokolwiek poza swoim worktree i folderem roboczym               | Wdrażać, stosować zdalne migracje lub publikować pakiet                 |
+| Uruchamiać każdą lokalną kontrolę, build i zestaw testów przeglądarkowych | Usuwać czegokolwiek poza swoim worktree i folderem roboczym               | Ręcznie wdrażać lub stosować zdalne migracje albo publikować pakiet     |
 | Wstawić zielony pull request do kolejki scalania                          | Scalić pull request ręcznie, z pominięciem kolejki scalania               | Przepisywać historię wydanej gałęzi                                     |
 
 Dwa z tych wierszy wzięły się z incydentów, które nigdy nie trafiły na GitHuba, i warto je opowiedzieć.

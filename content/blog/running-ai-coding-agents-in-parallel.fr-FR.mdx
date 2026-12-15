@@ -6,7 +6,7 @@ metaDescription: "Comment faire tourner plusieurs agents IA sur un même dépôt
 excerpt: "Cinq agents sur un même dépôt, ce n’est pas cinq fois un agent. C’est une équipe privée de conversations de couloir, qui partage une machine, une branche principale et un hôte de préversion. Ce guide transforme 145 pull requests fusionnées, et les incidents survenus entre elles, en règles que n’importe quelle équipe peut appliquer dès lundi."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-13
+updated: 2026-12-15
 image: /images/blog/running-ai-coding-agents-in-parallel.webp
 imageAlt: "Quatre rangées de carrés gris convergent par un carré cyan en une seule rangée de carrés blancs, et un carré barré reste en arrière."
 tags:
@@ -326,7 +326,7 @@ Pensez les permissions en quatre couches, de la plus faible à la plus forte. Ch
 1. **Les instructions.** AGENTS.md et le brief disent ce qu’un agent doit et ne doit pas faire. Ils fixent l’intention, et un agent qui suit une instruction obsolète ou ambiguë la suit avec assurance.
 2. **Le harness.** Le système de permissions propre à l’agent demande avant certaines commandes, ou les refuse. Dans Claude Code, les règles sont évaluées dans l’ordre, deny, puis ask, puis allow, et la première qui correspond décide. Notre configuration fait aussi passer les actions par un classifieur. Il a refusé, à différents moments, un force-push sur la branche d’une pull request déjà poussée, la fusion d’une nouvelle pull request que personne n’avait relue, et l’arrêt d’un processus que l’agent n’avait pas démarré. Quand les agents ont ensuite été autorisés à faire un force-push avec lease sur leurs propres branches, les règles de permissions ont autorisé exactement ce motif de commande, et rien de plus large.
 3. **Le serveur.** La protection de branche, les vérifications obligatoires et les déploiements obligatoires se moquent de la façon dont une commande a été écrite. La documentation de Claude Code indique explicitement qu’une règle Bash porte sur le texte de la commande : une règle contre `git push` n’arrête donc pas `git -C . push`, et elle « n’est pas une frontière de sécurité autour du programme ». Notre branche principale n’accepte les pull requests que par la file de fusion, qui squashe chacune, exige un historique linéaire, refuse les force-push et la suppression, et exige les vérifications de `ci.yml`, dont la suite de tests dans le navigateur sous Chromium et sous WebKit et l’upload du Worker. C’est la couche qui tient quand les deux autres lâchent.
-4. **Les personnes.** Certaines étapes sont irréversibles ou engagent de l’argent ou de la confiance, et celles-là gardent par conception une personne dans la boucle : la publication d’un paquet sur npm attend qu’une personne l’approuve avec une authentification à deux facteurs, et les déploiements, les migrations distantes et les secrets sont des étapes humaines.
+4. **Les personnes.** Certaines étapes sont irréversibles ou engagent de l’argent ou de la confiance, et celles-là gardent par conception une personne dans la boucle : la publication d’un paquet sur npm attend qu’une personne l’approuve avec une authentification à deux facteurs, et lancer à la main un déploiement ou une migration distante, ou modifier un secret, reste une étape humaine ; chaque fusion déploie la preview et la production et applique ses migrations par la CI.
 
 Voici ce que cela donne pour nos agents :
 
@@ -335,7 +335,7 @@ Voici ce que cela donne pour nos agents :
 | Créer des worktrees et des branches à partir de `origin/main`                   | Pousser sur `main`, ou faire un force-push sur une branche qui ne leur appartient pas | Modifier les migrations, qui sont appliquées en production et irréversibles                 |
 | Commiter, pousser leur branche et ouvrir des pull requests                      | Lancer `--no-verify`, ou désactiver une règle de lint pour la passer                  | Modifier les paiements, les licences, l’authentification ou les déclarations de permissions |
 | Faire un force-push avec lease sur la branche de leur propre pull request       | Tuer un processus qu’ils n’ont pas démarré                                            | Modifier les workflows, `cloudflare.config.ts`, les fichiers `.env` ou les secrets          |
-| Lancer toutes les vérifications locales, tous les builds et la suite Playwright | Supprimer quoi que ce soit en dehors de leur worktree et de leur dossier temporaire   | Déployer, appliquer des migrations distantes ou publier un paquet                           |
+| Lancer toutes les vérifications locales, tous les builds et la suite Playwright | Supprimer quoi que ce soit en dehors de leur worktree et de leur dossier temporaire   | Déployer ou appliquer une migration distante à la main, ou publier un paquet                |
 | Placer une pull request verte dans la file de fusion                            | Fusionner une pull request à la main, en contournant la file de fusion                | Réécrire l’historique d’une branche publiée                                                 |
 
 Deux de ces lignes viennent d’incidents qui n’ont jamais atteint GitHub, et ils valent la peine d’être racontés.

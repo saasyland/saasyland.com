@@ -1,13 +1,14 @@
 import type { JSX, ReactNode } from "react"
 
 import { Link } from "@tanstack/react-router"
-import { Link as AriaLink } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
+import { docsPageLink } from "~/src/lib/docs-link"
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 
 import { FaqItem } from "~/src/presentation/components/custom/landing-page/components/faq-item"
 import { TEXT_LINK_CLASSNAME } from "~/src/presentation/components/custom/product-pages/product-page"
+import { RouterLink } from "~/src/presentation/components/custom/router-link"
 
 import { ROUTES } from "~/src/routes"
 
@@ -26,9 +27,9 @@ const TAGS = {
     </Link>
   ),
   roadmap: (chunks: ReactNode) => (
-    <AriaLink className={TEXT_LINK_CLASSNAME} href={ROUTES.DOCS.PROJECT.ROADMAP}>
+    <RouterLink className={TEXT_LINK_CLASSNAME} {...docsPageLink(ROUTES.DOCS.PROJECT.ROADMAP)}>
       {chunks}
-    </AriaLink>
+    </RouterLink>
   ),
 }
 

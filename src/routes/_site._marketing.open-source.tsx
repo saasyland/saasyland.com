@@ -1,7 +1,6 @@
 import type { JSX, ReactNode } from "react"
 
 import { Link, createFileRoute } from "@tanstack/react-router"
-import { Link as AriaLink } from "react-aria-components"
 import { useFormatter, useTranslations } from "use-intl/react"
 
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
@@ -13,6 +12,7 @@ import { CTA_CLASSES } from "~/src/data/cta"
 import { ADMIN_NAVIGATION } from "~/src/data/navigation"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
+import { docsPageLink } from "~/src/lib/docs-link"
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 import { ORGANIZATION_ID, buildWebPageStructuredDataHtml, pageHead } from "~/src/lib/seo"
 
@@ -33,6 +33,7 @@ import {
   TEXT_LINK_CLASSNAME,
 } from "~/src/presentation/components/custom/product-pages/product-page"
 import { ProductPagePending } from "~/src/presentation/components/custom/product-pages/product-page-pending"
+import { RouterLink } from "~/src/presentation/components/custom/router-link"
 import { TierPrice } from "~/src/presentation/components/custom/tier-price"
 
 import { APP_GITHUB_URL, APP_NAME } from "~/src/presentation/branding"
@@ -64,9 +65,9 @@ const SOURCE_CODE = {
 
 const TAGS = {
   docs: (chunks: ReactNode) => (
-    <AriaLink className={TEXT_LINK_CLASSNAME} href={ROUTES.DOCS.GETTING_STARTED}>
+    <RouterLink className={TEXT_LINK_CLASSNAME} {...docsPageLink(ROUTES.DOCS.GETTING_STARTED)}>
       {chunks}
-    </AriaLink>
+    </RouterLink>
   ),
   licensing: (chunks: ReactNode) => (
     <a className={TEXT_LINK_CLASSNAME} href={LICENSING_URL} rel="noopener noreferrer" target="_blank">

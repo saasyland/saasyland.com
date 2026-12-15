@@ -28,6 +28,15 @@ const WEBKIT = "webkit"
 
 export const tabToLinksKey = (browserName: string): string => (browserName === WEBKIT && process.platform === MACOS ? "Alt+Tab" : "Tab")
 
+export const isPreloaded = async (page: Page, to: string): Promise<boolean> =>
+  page.evaluate((path) => {
+    const router = Reflect.get(window, "__TSR_ROUTER__")
+    if (router === undefined) {
+      return false
+    }
+    return router.matchRoutes(router.buildLocation({ to: path })).every(({ status }: { status: string }) => status === "success")
+  }, to)
+
 export const turnOnDataSaver = (): void => {
   Object.defineProperty(Navigator.prototype, "connection", { configurable: true, get: () => ({ saveData: true }) })
 }

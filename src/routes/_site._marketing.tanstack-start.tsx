@@ -2,7 +2,6 @@ import type { JSX, ReactNode } from "react"
 
 import { CHOICE, DEPLOYMENT, NONE, stackArguments } from "@saasyland/stack"
 import { Link, createFileRoute } from "@tanstack/react-router"
-import { Link as AriaLink } from "react-aria-components"
 import { useFormatter, useTranslations } from "use-intl/react"
 
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
@@ -15,6 +14,7 @@ import { CTA_CLASSES } from "~/src/data/cta"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 import { REFUND_TERMS } from "~/src/data/refunds"
 
+import { docsPageLink } from "~/src/lib/docs-link"
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 import { buildWebPageStructuredDataHtml, pageHead } from "~/src/lib/seo"
 
@@ -34,6 +34,7 @@ import {
   TEXT_LINK_CLASSNAME,
 } from "~/src/presentation/components/custom/product-pages/product-page"
 import { ProductPagePending } from "~/src/presentation/components/custom/product-pages/product-page-pending"
+import { RouterLink } from "~/src/presentation/components/custom/router-link"
 import { TierPrice } from "~/src/presentation/components/custom/tier-price"
 
 import { ROUTES } from "~/src/routes"
@@ -65,9 +66,9 @@ const TAGS = {
   ),
   price: () => <TierPrice tier={LICENSE_TIER.CORE} />,
   roadmap: (chunks: ReactNode) => (
-    <AriaLink className={TEXT_LINK_CLASSNAME} href={ROUTES.DOCS.PROJECT.ROADMAP}>
+    <RouterLink className={TEXT_LINK_CLASSNAME} {...docsPageLink(ROUTES.DOCS.PROJECT.ROADMAP)}>
       {chunks}
-    </AriaLink>
+    </RouterLink>
   ),
 }
 
@@ -95,10 +96,10 @@ const TanstackStartPage = (): JSX.Element => {
           <Link className={CTA_CLASSES.PRIMARY} hash={MARKETING_SECTION_IDS.PRICING} to={ROUTES.HOME}>
             {t("ctaPrimary")}
           </Link>
-          <AriaLink className={CTA_CLASSES.SECONDARY} href={ROUTES.DOCS.CLI}>
+          <RouterLink className={CTA_CLASSES.SECONDARY} {...docsPageLink(ROUTES.DOCS.CLI)}>
             {t("ctaSecondary")}
             <ArrowGlyph />
-          </AriaLink>
+          </RouterLink>
         </ProductActions>
         <CommandCard
           command={CLI_INIT_COMMAND}

@@ -17,7 +17,6 @@ import {
   TrendingUp,
   UserRound,
 } from "lucide-react"
-import { Link } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
 import { FEATURE_CATALOGUE, FEATURE_GROUP, FEATURE_GROUP_ANCHOR_PREFIX, type FeatureGroup } from "~/src/data/feature-catalogue"
@@ -29,6 +28,7 @@ import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 import { FeatureCheck, FeatureLegend, FeatureNotOpen } from "~/src/presentation/components/custom/feature-check"
 import { HighlightGroup, HighlightItem } from "~/src/presentation/components/custom/highlight"
 import { Reveal } from "~/src/presentation/components/custom/landing-page/components/reveal"
+import { RouterLink } from "~/src/presentation/components/custom/router-link"
 
 import { ROUTES } from "~/src/routes"
 
@@ -94,12 +94,13 @@ export const FeaturesSection = (): JSX.Element => {
                       <Icon className="size-4" strokeWidth={2} />
                     </span>
                     <h3 className="text-title text-balance text-foreground">
-                      <Link
+                      <RouterLink
                         className="rounded-sm outline-none after:absolute after:inset-0 data-focus-visible:outline-2 data-focus-visible:outline-offset-4 data-focus-visible:outline-ring data-focus-visible:outline-solid"
-                        href={`${ROUTES.FEATURES}#${FEATURE_GROUP_ANCHOR_PREFIX}${group.id}`}
+                        hash={`${FEATURE_GROUP_ANCHOR_PREFIX}${group.id}`}
+                        to={ROUTES.FEATURES}
                       >
                         {catalogue(`${group.id}.title`)}
-                      </Link>
+                      </RouterLink>
                     </h3>
                   </div>
                   <ul className={cn("mt-5 grid gap-3", { "sm:grid-cols-2 sm:gap-x-8": isWide })}>
@@ -116,9 +117,9 @@ export const FeaturesSection = (): JSX.Element => {
           </HighlightGroup>
         </Reveal>
 
-        <Link
+        <RouterLink
           className="group mt-10 inline-flex items-center gap-2 rounded-sm text-body-sm font-medium text-foreground transition-colors duration-200 ease-exp outline-none hover:text-muted-foreground data-focus-visible:outline-2 data-focus-visible:outline-offset-4 data-focus-visible:outline-ring data-focus-visible:outline-solid"
-          href={ROUTES.FEATURES}
+          to={ROUTES.FEATURES}
         >
           {t("all")}
           <ArrowRight
@@ -126,7 +127,7 @@ export const FeaturesSection = (): JSX.Element => {
             className="size-3.5 transition-transform duration-200 ease-exp group-hover:translate-x-0.5 motion-reduce:transition-none"
             strokeWidth={2}
           />
-        </Link>
+        </RouterLink>
       </div>
     </section>
   )

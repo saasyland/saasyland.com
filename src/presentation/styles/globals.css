@@ -217,6 +217,30 @@
     }
   }
 
+  --animate-navigation-progress: navigation-progress 8s var(--ease-exp) both;
+
+  @keyframes navigation-progress {
+    from {
+      opacity: 0;
+      scale: 0 1;
+    }
+    1% {
+      opacity: 1;
+    }
+    to {
+      opacity: 1;
+      scale: 0.9 1;
+    }
+  }
+
+  --animate-navigation-progress-reveal: navigation-progress-reveal 150ms linear both;
+
+  @keyframes navigation-progress-reveal {
+    from {
+      opacity: 0;
+    }
+  }
+
   --animate-rise: rise var(--rise-duration, 700ms) var(--ease-exp) var(--rise-delay, 0ms) both;
 
   @keyframes rise {

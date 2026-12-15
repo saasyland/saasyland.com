@@ -1,7 +1,6 @@
 import type { JSX } from "react"
 
 import { useSuspenseQuery } from "@tanstack/react-query"
-import { Link } from "react-aria-components"
 import { useFormatter, useTranslations } from "use-intl/react"
 
 import type { TimeRange } from "~/src/modules/_core/utils/time-series"
@@ -9,11 +8,13 @@ import type { TimeRange } from "~/src/modules/_core/utils/time-series"
 import { TRAFFIC_FIGURES } from "~/src/data/admin-analytics"
 
 import { ANALYTICS_STATUS, trafficQuery } from "~/src/lib/analytics"
+import { docsPageLink } from "~/src/lib/docs-link"
 
 import { Card } from "~/src/presentation/components/shadcn/card"
 
 import { EmptyPanel } from "~/src/presentation/components/custom/admin/dashboard/empty-panel"
 import { TimeSeriesChart } from "~/src/presentation/components/custom/admin/dashboard/time-series-chart"
+import { RouterLink } from "~/src/presentation/components/custom/router-link"
 
 import { ROUTES } from "~/src/routes"
 
@@ -28,12 +29,12 @@ const TrafficNotice = ({
     <div className="flex flex-col gap-2">
       <EmptyPanel>{t(status)}</EmptyPanel>
       {status === ANALYTICS_STATUS.UNCONFIGURED && (
-        <Link
+        <RouterLink
           className="w-fit rounded-sm text-body-sm text-foreground underline underline-offset-4 outline-none hover:text-muted-foreground data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-focus-visible:outline-ring data-focus-visible:outline-solid"
-          href={ROUTES.DOCS.FEATURES.ANALYTICS}
+          {...docsPageLink(ROUTES.DOCS.FEATURES.ANALYTICS)}
         >
           {t("setUp")}
-        </Link>
+        </RouterLink>
       )}
     </div>
   )

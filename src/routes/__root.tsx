@@ -27,6 +27,7 @@ import { Toaster } from "~/src/presentation/components/shadcn/sonner"
 
 import { AffiliateReferral } from "~/src/presentation/components/custom/affiliate-referral"
 import { DocumentHead } from "~/src/presentation/components/custom/document-head"
+import { NavigationProgress } from "~/src/presentation/components/custom/navigation-progress"
 import { OfflineBanner } from "~/src/presentation/components/custom/offline-banner"
 
 import { DOCUMENT_STYLESHEET, fontPreloads } from "~/src/presentation/document-assets"
@@ -78,6 +79,7 @@ const RootDocument = ({ children }: Readonly<{ children: ReactNode }>) => {
         ))}
       </head>
       <body className="flex min-h-full flex-col" suppressHydrationWarning>
+        <NavigationProgress />
         <TranslationsProvider>{children}</TranslationsProvider>
         <Scripts />
       </body>

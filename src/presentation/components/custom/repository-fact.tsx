@@ -164,6 +164,7 @@ import {
   NAVIGATION_PENDING_MIN_MS,
   NAVIGATION_PENDING_MS,
   NAVIGATION_PRELOAD_DELAY_MS,
+  NAVIGATION_PROGRESS_DELAY_MS,
 } from "~/src/data/navigation.constants"
 import { NEWSLETTER_SENDING } from "~/src/data/newsletter"
 import { REFUND_TERMS } from "~/src/data/refunds"
@@ -385,6 +386,7 @@ const FACTS = {
   navigationPendingMinMs: NAVIGATION_PENDING_MIN_MS,
   navigationPendingMs: NAVIGATION_PENDING_MS,
   navigationPreloadDelayMs: NAVIGATION_PRELOAD_DELAY_MS,
+  navigationProgressDelayMs: NAVIGATION_PROGRESS_DELAY_MS,
   newsletterBatchSize: RESEND_BATCH_LIMIT,
   newsletterBatchesPerStep: NEWSLETTER_ISSUE_BATCHES_PER_STEP,
   newsletterBodyMaxLength: NEWSLETTER_ISSUE_BODY_MAX_LENGTH,

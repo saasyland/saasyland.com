@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from "node:fs"
 import { resolve } from "node:path"
-import { DatabaseSync, type SQLInputValue } from "node:sqlite"
+import { DatabaseSync, type SQLInputValue, constants } from "node:sqlite"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
@@ -18,35 +18,159 @@ for (const file of readdirSync(migrations)
 
 // https://developers.cloudflare.com/d1/platform/limits/
 const D1_MAX_BOUND_PARAMETERS = 100
+const D1_MAX_STATEMENT_BYTES = 100_000
 
-const bindWithinD1Limit = (query: string, parameters: SQLInputValue[]) => {
-  if (parameters.length > D1_MAX_BOUND_PARAMETERS) {
-    throw new Error(`D1_ERROR: too many SQL variables: ${String(parameters.length)} bound, D1 allows ${String(D1_MAX_BOUND_PARAMETERS)}`)
+export const D1_REFUSAL = {
+  COLUMN_NOT_FOUND: "D1_COLUMN_NOTFOUND: Column not found",
+  FUNCTION: "D1_ERROR: not authorized",
+  MISSING_FUNCTION: "D1_ERROR: no such function:",
+  PARAMETERS: "D1_ERROR: too many SQL variables",
+  STATEMENT_LENGTH: "D1_ERROR: statement too long: SQLITE_TOOBIG",
+  TRANSACTION:
+    "D1_ERROR: To execute a transaction, please use the state.storage.transaction() or state.storage.transactionSync() APIs instead of the SQL BEGIN TRANSACTION or SAVEPOINT statements.",
+} as const
+
+export const D1_REFUSED_FUNCTIONS: ReadonlySet<string> = new Set([
+  "ceiling",
+  "fts5",
+  "fts5_get_locale",
+  "fts5_insttoken",
+  "fts5_locale",
+  "fts5_source_id",
+  "json_array_insert",
+  "json_error_position",
+  "json_pretty",
+  "jsonb_array_insert",
+  "load_extension",
+  "log10",
+  "power",
+  "rtreedepth",
+  "rtreenode",
+  "sqlite_compileoption_get",
+  "sqlite_compileoption_used",
+  "sqlite_log",
+  "sqlite_source_id",
+  "sqlite_version",
+  "subtype",
+  "unistr",
+  "unistr_quote",
+])
+
+export const D1_MISSING_FUNCTIONS: ReadonlySet<string> = new Set([
+  "fts3_tokenizer",
+  "geopoly_area",
+  "geopoly_bbox",
+  "geopoly_blob",
+  "geopoly_ccw",
+  "geopoly_contains_point",
+  "geopoly_debug",
+  "geopoly_group_bbox",
+  "geopoly_json",
+  "geopoly_overlap",
+  "geopoly_regular",
+  "geopoly_svg",
+  "geopoly_within",
+  "geopoly_xform",
+  "matchinfo",
+  "median",
+  "offsets",
+  "optimize",
+  "percentile",
+  "percentile_cont",
+  "percentile_disc",
+])
+
+const TRANSACTION_ACTIONS: ReadonlySet<number> = new Set([constants.SQLITE_TRANSACTION, constants.SQLITE_SAVEPOINT])
+
+const authorization = { doubleTransaction: false, refusal: "" }
+
+const refuse = (refusal: string): number => {
+  authorization.refusal = refusal
+  return constants.SQLITE_DENY
+}
+
+database.setAuthorizer((action, _first, second) => {
+  if (TRANSACTION_ACTIONS.has(action) && !authorization.doubleTransaction) {
+    return refuse(D1_REFUSAL.TRANSACTION)
+  }
+  if (action === constants.SQLITE_FUNCTION && D1_REFUSED_FUNCTIONS.has(String(second))) {
+    return refuse(`${D1_REFUSAL.FUNCTION} to use function: ${String(second)}`)
+  }
+  if (action === constants.SQLITE_FUNCTION && D1_MISSING_FUNCTIONS.has(String(second))) {
+    return refuse(`${D1_REFUSAL.MISSING_FUNCTION} ${String(second)}`)
+  }
+  return constants.SQLITE_OK
+})
+
+const compile = (query: string, values: readonly SQLInputValue[]) => {
+  if (values.length > D1_MAX_BOUND_PARAMETERS) {
+    throw new Error(`${D1_REFUSAL.PARAMETERS}: ${String(values.length)} bound, D1 allows ${String(D1_MAX_BOUND_PARAMETERS)}`)
+  }
+  if (Buffer.byteLength(query) > D1_MAX_STATEMENT_BYTES) {
+    throw new Error(D1_REFUSAL.STATEMENT_LENGTH)
   }
 
-  return prepare(query, parameters)
+  authorization.refusal = ""
+  try {
+    return database.prepare(query)
+  } catch (error) {
+    throw new Error(authorization.refusal === "" ? String(error) : authorization.refusal, { cause: error })
+  }
+}
+
+const inDoubleTransaction = (sql: string): void => {
+  authorization.doubleTransaction = true
+  try {
+    database.exec(sql)
+  } finally {
+    authorization.doubleTransaction = false
+  }
+}
+
+const connectionState = () => {
+  const state = database.prepare("select total_changes() as total, last_insert_rowid() as rowId").get()
+  return { rowId: Number(state?.["rowId"]), total: Number(state?.["total"]) }
 }
 
 const prepare = (query: string, values: SQLInputValue[] = []) => ({
   all() {
-    return Promise.resolve(this.execute())
+    return Promise.try(() => this.execute())
   },
-  bind: (...parameters: SQLInputValue[]) => bindWithinD1Limit(query, parameters),
+  bind: (...parameters: SQLInputValue[]) => prepare(query, parameters),
   execute() {
-    return { meta: {}, results: database.prepare(query).all(...values), success: true }
+    const before = connectionState().total
+    const results = compile(query, values).all(...values)
+    const after = connectionState()
+    const changes = after.total - before
+    return { meta: { changed_db: changes > 0, changes, last_row_id: after.rowId }, results, success: true }
   },
-  async first(column?: string) {
-    const row = database.prepare(query).get(...values)
-    return (column === undefined ? row : row?.[column]) ?? null
+  first(column?: string) {
+    return Promise.try(() => {
+      const row = compile(query, values).get(...values)
+      if (!row) {
+        return null
+      }
+      if (typeof column !== "string") {
+        return row
+      }
+      if (!Object.hasOwn(row, column)) {
+        throw new Error(`${D1_REFUSAL.COLUMN_NOT_FOUND} (${column})`)
+      }
+      return row[column] ?? null
+    })
   },
-  async raw() {
-    const statement = database.prepare(query)
-    statement.setReturnArrays(true)
-    return statement.all(...values)
+  raw() {
+    return Promise.try(() => {
+      const statement = compile(query, values)
+      statement.setReturnArrays(true)
+      return statement.all(...values)
+    })
   },
-  async run() {
-    const result = database.prepare(query).run(...values)
-    return { meta: { changes: result.changes, last_row_id: result.lastInsertRowid }, results: [], success: true }
+  run() {
+    return Promise.try(() => {
+      const { meta } = this.execute()
+      return { meta, results: [], success: true }
+    })
   },
 })
 
@@ -231,13 +355,13 @@ export const env = {
   },
   DB: {
     batch: (statements: ReturnType<typeof prepare>[]) => {
-      database.exec("BEGIN")
+      inDoubleTransaction("BEGIN")
       try {
         const results = statements.map((statement) => statement.execute())
-        database.exec("COMMIT")
+        inDoubleTransaction("COMMIT")
         return Promise.resolve(results)
       } catch (error) {
-        database.exec("ROLLBACK")
+        inDoubleTransaction("ROLLBACK")
         return Promise.reject(error instanceof Error ? error : new Error("SQLite batch failed", { cause: error }))
       }
     },

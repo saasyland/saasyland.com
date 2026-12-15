@@ -89,6 +89,7 @@ test("a post that runs code is refused with the language it is in, and nothing r
   const source = page.getByRole("group", { name: editor.fields.body }).getByRole("textbox")
   await source.click()
   await source.pressSequentially('import { env } from "cloudflare:workers"')
+  await source.blur()
 
   await page.getByRole("button", { name: editor.save }).click()
 

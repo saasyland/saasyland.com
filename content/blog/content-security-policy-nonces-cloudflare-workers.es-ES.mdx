@@ -266,7 +266,6 @@ El contexto se tipa una sola vez, así que cualquier lectura en el servidor sabe
 ```ts title="src/types/router.d.ts"
 declare module "@tanstack/react-router" {
   interface Register {
-    router: ReturnType<typeof getRouter>
     server: { requestContext: { nonce: string } }
   }
   interface StaticDataRouteOption {

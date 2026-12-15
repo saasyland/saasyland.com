@@ -264,7 +264,6 @@ Kontekst jest typowany raz, więc każdy odczyt po stronie serwera wie, że nonc
 ```ts title="src/types/router.d.ts"
 declare module "@tanstack/react-router" {
   interface Register {
-    router: ReturnType<typeof getRouter>
     server: { requestContext: { nonce: string } }
   }
   interface StaticDataRouteOption {

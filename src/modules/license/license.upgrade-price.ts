@@ -31,6 +31,7 @@ interface UpgradePrice {
   readonly fromOrder: string
   readonly fromTier: LicenseTier
   readonly price: number
+  readonly regular: number
 }
 
 const paidAtPrice = ({ discountAmount, netAmount, refundedAmount, refundedTaxAmount, subtotalAmount }: ChargedAmounts): number => {
@@ -86,7 +87,7 @@ const licenseCredit = async (polarCustomerId: string): Promise<number> => {
 }
 
 export const upgradePrice = async (license: UpgradableLicense, tier: LicenseTier, headers: Headers): Promise<UpgradePrice> => {
-  const [price, credit] = await Promise.all([buyerTierAmount(headers, tier), licenseCredit(license.polarCustomerId)])
+  const [{ amount: price, regular }, credit] = await Promise.all([buyerTierAmount(headers, tier), licenseCredit(license.polarCustomerId)])
   const remaining = price - credit
 
   return {
@@ -95,5 +96,6 @@ export const upgradePrice = async (license: UpgradableLicense, tier: LicenseTier
     fromOrder: license.polarOrderId,
     fromTier: license.tier,
     price,
+    regular,
   }
 }

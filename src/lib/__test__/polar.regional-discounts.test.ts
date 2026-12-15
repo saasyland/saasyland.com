@@ -47,7 +47,6 @@ describe("verifyPolar on the regional discounts", () => {
 
   it("reports a regional discount that takes a fixed amount off", async () => {
     const [first, ...others] = REGIONAL_DISCOUNTS
-    const [band] = LICENSE_TEST_REGIONAL_BANDS
     const shared = omit(
       polarDiscount(ORGANIZATION_ID, {
         basisPoints: 1,
@@ -70,7 +69,6 @@ describe("verifyPolar on the regional discounts", () => {
     await expectPreviewProblems(
       { discounts: [fixedOnly, ...others] },
       `${label(fixedOnly)} takes a fixed amount off; a regional discount takes a percentage.`,
-      `No regional discount takes 20% off for ${band.countries.join(", ")}, the PPP_TIERS band the licence checkout charges.`,
     )
   })
 
@@ -101,13 +99,6 @@ describe("verifyPolar on the regional discounts", () => {
     await expectPreviewProblems(
       { discounts: [...REGIONAL_DISCOUNTS.slice(0, -1), narrow] },
       `${label(narrow)} does not apply to ${PRODUCT_IDS[LICENSE_TIER.COMPLETE]}, ${PRODUCT_IDS[LICENSE_TIER.AGENCY]}, so that tier would show no regional price.`,
-    )
-  })
-
-  it("reports a band the licence checkout charges that has no regional discount in Polar", async () => {
-    await expectPreviewProblems(
-      { discounts: REGIONAL_DISCOUNTS.slice(0, -1) },
-      `No regional discount takes 50% off for ${poorest.countries.join(", ")}, the PPP_TIERS band the licence checkout charges.`,
     )
   })
 })

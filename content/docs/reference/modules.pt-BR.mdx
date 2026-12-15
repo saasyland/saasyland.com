@@ -28,8 +28,8 @@ A maioria dos módulos contém apenas `<table>.schema.ts`, `.zod.ts`, `.constant
 - `license/license.api.ts`: `licenseApiHandlers`, a API de licenças da CLI que `src/routes/api/cli.v1.*.ts` servem
 - `license/license.bundles.ts`: a chave do R2 e a URL assinada do pacote de templates de uma versão (`bundleObjectKey`, `signBundle`, `verifyBundle`)
 - `license/license.delivery.ts`: `serveBundle`, que responde às requisições `/bundles/` a partir do R2
-- `license/license.ppp.ts`: os preços dos planos para um comprador a partir do snapshot de preços da Polar (`tierPricesFor`, `buyerTierAmount`, `regionalAmount`), e `buyerTierPrice`, o preço que o checkout de licenças cobra a partir de `TIER_PRICES`
-- `license/license.pricing.ts`: os espaços de preço e o carimbo que o Worker escreve em uma página (`TIER_PRICE_SLOT`, `parseTierPrices`), os formatos de número deles, o cookie de recusa e as faixas regionais que o checkout de licenças cobra (`PPP_TIERS`)
+- `license/license.ppp.ts`: os preços dos planos para um comprador a partir do snapshot de preços da Polar (`tierPricesFor`), e o preço que o checkout de licenças cobra a partir dele (`buyerTierAmount`)
+- `license/license.pricing.ts`: os espaços de preço e o carimbo que o Worker escreve em uma página (`TIER_PRICE_SLOT`, `parseTierPrices`), os formatos de número deles, o cookie de recusa e o arredondamento para baixo de um preço regional em unidades inteiras (`regionalAmount`)
 - `license/license.rewrite.ts`: `rewriteTierPrices`, a reescrita de documento que escreve os preços dos planos em toda página HTML
 - `license/license.upgrade-price.ts`: `upgradePrice`, o preço do plano superior menos o que o cliente pagou por licenças
 - `license/license.search.ts`: `holdsLicenseKey`, a condição que encontra a conta com uma chave de licença inteira, que a busca de usuários do painel administrativo acrescenta a `SEARCH_MATCHES` em `get-users.ts`

@@ -1,33 +1,18 @@
 import { describe, expect, it } from "vite-plus/test"
 
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
-import {
-  parseTierPrices,
-  pppMultiplierKey,
-  priceInHours,
-  regionName,
-  regionalPrice,
-  tierOf,
-  tierPriceFormat,
-} from "~/src/modules/license/license.pricing"
+import { parseTierPrices, priceInHours, regionName, regionalAmount, tierOf, tierPriceFormat } from "~/src/modules/license/license.pricing"
 
 import { ILLUSTRATIVE_HOURLY_RATE } from "~/src/data/marketing"
 
-describe("the regional bands the licence checkout charges", () => {
+describe("a regional price", () => {
   it.each([
-    { country: "PT", key: 80 },
-    { country: "pl", key: 70 },
-    { country: "IN", key: 60 },
-    { country: "UA", key: 50 },
-    { country: undefined, key: 100 },
-    { country: "US", key: 100 },
-    { country: "XX", key: 100 },
-  ])("keeps $key% of the price for $country", ({ country, key }) => {
-    expect(pppMultiplierKey(country)).toBe(key)
-  })
-
-  it("rounds a regional price down to whole dollars and keeps the full price whole", () => {
-    expect([100, 80, 70, 60, 50].map((key) => regionalPrice(249, key))).toStrictEqual([249, 199, 174, 149, 124])
+    { basisPoints: 0, expected: 249, regular: 249 },
+    { basisPoints: 2000, expected: 199, regular: 249 },
+    { basisPoints: 3000, expected: 279, regular: 399 },
+    { basisPoints: 5000, expected: 449, regular: 899 },
+  ])("takes $basisPoints basis points off $regular and rounds down to $expected", ({ basisPoints, expected, regular }) => {
+    expect(regionalAmount(regular, basisPoints)).toBe(expected)
   })
 })
 

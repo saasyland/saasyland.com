@@ -62,7 +62,7 @@ Crie um produto por pacote: uma compra única, não uma assinatura, com um preç
 | Complete | `POLAR_PRODUCT_ID_COMPLETE` | <TierPrice tier="complete" /> | <ActivationLimit tier="complete" /> |
 | Agency   | `POLAR_PRODUCT_ID_AGENCY`   | <TierPrice tier="agency" />   | <ActivationLimit tier="agency" />   |
 
-A Polar guarda um preço na menor unidade da moeda, centavos no caso do dólar americano. O site mostra o primeiro preço fixo de cada produto não arquivado. Até o checkout de licenças também ler os preços dele na Polar, `TIER_PRICES` em `src/data/license.ts` guarda os mesmos preços para ele, e `polar:verify` os converte para a menor unidade e falha enquanto forem diferentes dos da Polar. Ele ignora preços arquivados.
+A Polar guarda um preço na menor unidade da moeda, centavos no caso do dólar americano. O site mostra o primeiro preço fixo de cada produto não arquivado. O checkout de licenças também cobra esses preços. `TIER_PRICES` em `src/data/license.ts` guarda os mesmos preços para a oferta do curso numa aula bloqueada e as cópias em Markdown da documentação, e `polar:verify` os converte para a menor unidade e falha enquanto forem diferentes dos da Polar. Ele ignora preços arquivados.
 
 ## Chaves de licença
 
@@ -113,7 +113,7 @@ Uma entrada `*.saasyland.com` cobre `preview.saasyland.com`, mas não `saasyland
 
 Cada faixa regional é um desconto na Polar. Crie um desconto percentual por faixa, sem código, que valha para todos os produtos dos pacotes, e dê a ele a chave de metadados `regional_pricing_countries` (`POLAR_DISCOUNT_METADATA.REGIONAL_COUNTRIES` em `src/integrations/polar/polar.constants.ts`) com os códigos de país ISO 3166-1 da faixa separados por vírgulas, como `PL, CZ, BR`. Um país pertence a no máximo uma faixa. Descontos sem a chave ficam como estão.
 
-O site lê as faixas junto com os preços: um comprador em um país de uma faixa vê o preço de cada pacote menos a porcentagem da faixa, arredondado para baixo em dólares inteiros, ao lado do rótulo **Preço regional** ([Modelos de preço](/docs/features/pricing-models)). A Polar nunca aplica o desconto por conta própria. O `startCheckout` da licença envia o preço: o checkout o leva em `prices` como um preço fixo para o produto do pacote que vale só para esse checkout, de modo que o produto mantém o próprio preço. Um [upgrade](/docs/features/licences#upgrades) envia o preço dele da mesma forma. Até o checkout de licenças ler as faixas na Polar, ele cobra as faixas de `PPP_TIERS` (`src/modules/license/license.pricing.ts`), e `polar:verify` falha enquanto uma faixa dali não tiver na Polar um desconto com os mesmos países e a mesma porcentagem.
+O site lê as faixas junto com os preços: um comprador em um país de uma faixa vê o preço de cada pacote menos a porcentagem da faixa, arredondado para baixo em dólares inteiros, ao lado do rótulo **Preço regional** ([Modelos de preço](/docs/features/pricing-models)). A Polar nunca aplica o desconto por conta própria. O `startCheckout` da licença envia o preço: o checkout o leva em `prices` como um preço fixo para o produto do pacote que vale só para esse checkout, de modo que o produto mantém o próprio preço. Um [upgrade](/docs/features/licences#upgrades) envia o preço dele da mesma forma. O checkout de licenças lê as faixas no mesmo snapshot de preços que os cards.
 
 ## Webhook
 
@@ -162,10 +162,10 @@ Cada script lê as chaves da Polar de `.env.<environment>` e envia apenas requis
 
 - o arquivo de ambiente define todas as chaves da Polar, com `POLAR_SERVER=sandbox` para desenvolvimento e preview e `POLAR_SERVER=production` para produção;
 - a localização do checkout está ativada na organização, o comportamento fiscal padrão dela é baseado na localização, e ela deixa todos os hosts do ambiente incorporarem o checkout dela;
-- cada `POLAR_PRODUCT_ID_*` indica um produto da organização que não está arquivado nem é uma assinatura, com preços fixos, em `DEFAULT_CURRENCY_CODE` e iguais a `TIER_PRICES`, que o checkout de licenças ainda cobra;
+- cada `POLAR_PRODUCT_ID_*` indica um produto da organização que não está arquivado nem é uma assinatura, com preços fixos, em `DEFAULT_CURRENCY_CODE` e iguais a `TIER_PRICES`, que a oferta do curso e as cópias em Markdown da documentação mostram;
 - cada produto tem exatamente um benefício de chave de licença com o limite do pacote definido em `LICENSE_ACTIVATION_LIMITS`, sem expiração e sem limite de uso;
 - cada produto exige o campo de caixa de seleção <RepositoryFact name="licenseWithdrawalConsentField" /> com o rótulo de `WITHDRAWAL_CONSENT_FIELD`;
-- cada desconto regional tira uma porcentagem de todos os produtos dos pacotes, lista só códigos de país ISO e não compartilha nenhum país com outro, e cada faixa de `PPP_TIERS` tem um desconto regional com os países e a porcentagem dela;
+- cada desconto regional tira uma porcentagem de todos os produtos dos pacotes, lista só códigos de país ISO e não compartilha nenhum país com outro;
 - preview e produção têm um endpoint raw ativado na respectiva URL de webhook, assinado com `POLAR_WEBHOOK_SECRET` e inscrito exatamente em `POLAR_EVENTS`;
 - nenhum endpoint envia eventos para o host de um ambiente que usa o outro serviço da Polar.
 
@@ -188,7 +188,7 @@ Uma falha interrompe o deploy antes de qualquer build, migração ou envio. O sc
 - **`lacks the … scope`**: crie um token com os escopos acima. Quando é `products:read` ou `discounts:read`, a mensagem acrescenta que o site publicado também precisa do escopo: sem ele, o site não consegue ler os preços dele na Polar, e `/admin/products` e a contagem de produtos do painel não recebem nenhum produto.
 - **`names no product of the organisation`**: o ID do produto ou `POLAR_ORGANIZATION_ID` está errado ou pertence ao outro serviço.
 - **Um preço ou uma chave de licença**: quando um preço muda de propósito, altere-o ao mesmo tempo na Polar e em `TIER_PRICES`; quando um limite muda, altere primeiro `LICENSE_ACTIVATION_LIMITS` e, depois, a Polar.
-- **Um desconto regional**: corrija o desconto que a mensagem indica. Uma faixa que falta na Polar recebe os países e a porcentagem da faixa correspondente em `PPP_TIERS`.
+- **Um desconto regional**: corrija o desconto que a mensagem indica.
 - **`does not ask for the … checkout field`, `without requiring it`, `instead of a checkbox` ou `label differs`**: crie, associe ou corrija a [caixa de consentimento](#consent-checkbox). Quando o texto muda de propósito, altere primeiro `WITHDRAWAL_CONSENT_FIELD.label` e, depois, o rótulo na Polar.
 - **`Checkout localization is off`**: ative a [localização do checkout](#checkout-language) na organização.
 - **`default tax behaviour is not location`**: defina o [comportamento fiscal](#tax-behaviour) da organização como baseado na localização.

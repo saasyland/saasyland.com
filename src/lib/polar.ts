@@ -6,7 +6,6 @@ import { createWebhooksService } from "@polar-sh/sdk/2026-10/services/webhooks"
 import * as zod from "zod"
 
 import {
-  POLAR_BASIS_POINTS_PER_WHOLE,
   POLAR_BENEFIT_TYPE,
   POLAR_DISCOUNT_METADATA,
   POLAR_PAGE_SIZE,
@@ -30,7 +29,6 @@ import {
   LICENSE_TIERS,
   type LicenseTier,
 } from "~/src/modules/license/license.constants"
-import { PPP_PERCENT, PPP_TIERS } from "~/src/modules/license/license.pricing"
 
 import { TIER_PRICES } from "~/src/data/license"
 import { REFUND_TERMS } from "~/src/data/refunds"
@@ -346,31 +344,11 @@ const overlapProblems = (bands: readonly RegionalBand[]): string[] =>
     ])
   })
 
-const sameCountries = (first: readonly string[], second: readonly string[]): boolean =>
-  first.length === second.length && first.every((country) => second.includes(country))
-
-const checkoutBandProblems = (bands: readonly RegionalBand[]): string[] =>
-  PPP_TIERS.flatMap(({ countries, multiplier }) => {
-    const percent = Math.round((1 - multiplier) * PPP_PERCENT)
-    const basisPoints = (percent * POLAR_BASIS_POINTS_PER_WHOLE) / PPP_PERCENT
-    const matching = bands.some(
-      ({ discount, ...band }) =>
-        "basis_points" in discount && discount.basis_points === basisPoints && sameCountries(band.countries, countries),
-    )
-
-    return failing([
-      [
-        !matching,
-        `No regional discount takes ${String(percent)}% off for ${countries.join(", ")}, the PPP_TIERS band the licence checkout charges.`,
-      ],
-    ])
-  })
-
 const regionalProblems = (settings: Settings, discounts: readonly models.Discount[]): string[] => {
   const bands = regionalBands(discounts)
   const productIds = LICENSE_TIERS.map((tier) => settings[PRODUCT_ID_KEYS[tier]])
 
-  return [...bands.flatMap((band) => bandProblems(band, productIds)), ...overlapProblems(bands), ...checkoutBandProblems(bands)]
+  return [...bands.flatMap((band) => bandProblems(band, productIds)), ...overlapProblems(bands)]
 }
 
 interface WebhookContext {

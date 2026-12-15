@@ -5,10 +5,8 @@ import { createServerFn } from "@tanstack/react-start"
 import { authorized, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
 import { POLAR_FIXED_PRICE, POLAR_PRICE_CURRENCY } from "~/src/integrations/polar/polar.constants"
 
-import { toMinorUnits } from "~/src/modules/_core/constants/currency"
-import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
 import { LICENSE_MUTATION_KEYS, LICENSE_STATUS } from "~/src/modules/license/license.constants"
-import { buyerTierPrice } from "~/src/modules/license/license.ppp"
+import { buyerTierAmount } from "~/src/modules/license/license.ppp"
 import type { License } from "~/src/modules/license/license.types"
 import { upgradePrice } from "~/src/modules/license/license.upgrade-price"
 import { canUpgrade, upgradeMetadata } from "~/src/modules/license/license.upgrades"
@@ -18,21 +16,18 @@ import { getLicense } from "~/src/modules/license/use-cases/get-license"
 import { type CheckoutTerms, createCheckout } from "~/src/modules/order/order.checkout"
 import { CHECKOUT_RATE_LIMIT, CHECKOUT_RATE_LIMIT_KIND } from "~/src/modules/order/order.constants"
 
-import { TIER_PRICES } from "~/src/data/license"
-
 import { ROUTES } from "~/src/routes"
 
 interface TierPrice {
   readonly amount: number
   readonly discountable: boolean
   readonly metadata: Record<string, string>
+  readonly regular: number
 }
 
 const adHocPrices = (productId: string, amount: number): Pick<models.CheckoutCreate, "prices"> => ({
   prices: { [productId]: [{ amount_type: POLAR_FIXED_PRICE, price_amount: amount, price_currency: POLAR_PRICE_CURRENCY }] },
 })
-
-const fullPrice = (tier: License["startCheckout"]["tier"]): number => toMinorUnits(TIER_PRICES[tier], DEFAULT_CURRENCY_CODE)
 
 const tierPrice = async (
   current: License["select"] | undefined,
@@ -40,20 +35,25 @@ const tierPrice = async (
   headers: Headers,
 ): Promise<TierPrice> => {
   if (!canUpgrade(current, tier)) {
-    const amount = toMinorUnits(buyerTierPrice(headers, tier), DEFAULT_CURRENCY_CODE)
+    const { amount, regular } = await buyerTierAmount(headers, tier)
 
-    return { amount, discountable: amount === fullPrice(tier), metadata: {} }
+    return { amount, discountable: amount === regular, metadata: {}, regular }
   }
 
   const upgrade = await upgradePrice(current, tier, headers)
 
-  return { amount: upgrade.amount, discountable: false, metadata: upgradeMetadata({ order: upgrade.fromOrder, tier: upgrade.fromTier }) }
+  return {
+    amount: upgrade.amount,
+    discountable: false,
+    metadata: upgradeMetadata({ order: upgrade.fromOrder, tier: upgrade.fromTier }),
+    regular: upgrade.regular,
+  }
 }
 
-const checkoutTerms = ({ amount, discountable, metadata }: TierPrice, tier: License["startCheckout"]["tier"]): CheckoutTerms => ({
+const checkoutTerms = ({ amount, discountable, metadata, regular }: TierPrice, tier: License["startCheckout"]["tier"]): CheckoutTerms => ({
   allow_discount_codes: discountable,
   metadata,
-  ...(amount !== fullPrice(tier) && adHocPrices(POLAR_PRODUCT_IDS[tier], amount)),
+  ...(amount !== regular && adHocPrices(POLAR_PRODUCT_IDS[tier], amount)),
 })
 
 export const startCheckout = createServerFn({ method: "POST" })

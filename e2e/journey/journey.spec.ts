@@ -13,7 +13,6 @@ import { POLAR_LICENSE_KEY_STATUS, POLAR_ORDER_STATUS } from "~/src/integrations
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { toMinorUnits } from "~/src/modules/_core/constants/currency"
 import { CURRENCY_FORMAT, DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
-import { pppMultiplierKey, regionalPrice as roundedRegionalPrice } from "~/src/modules/license/license.pricing"
 import {
   LICENSE_ACTIVATION_LIMITS,
   LICENSE_CHECKOUT_FIELD,
@@ -25,14 +24,13 @@ import {
 import { ORDER_CHECKOUT_METADATA } from "~/src/modules/order/order.constants"
 
 import { CLI_COMMAND, CLI_KEY_LINES } from "~/src/data/cli"
-import { TIER_PRICES } from "~/src/data/license"
 
 import { checkoutOverlay } from "~/e2e/fixtures/polar-checkout"
 import purchaseEmailMessages from "~/messages/en-US/emails.purchase-confirmation-email.json" with { type: "json" }
 import { CLI_ERROR, CLI_RESULT, type Machine, createMachine, runCli, storedCredentials } from "~/e2e/journey/cli"
 import { deliveredEmailHtml, inboxAddress, verificationLink } from "~/e2e/journey/inbox"
 import { POLAR_SANDBOX_CHECKOUT, PolarCheckoutPage } from "~/e2e/journey/polar-checkout-page"
-import { accountOrders, orderLicenseKey, refundOrder, refundPaidOrders } from "~/e2e/journey/sandbox"
+import { accountOrders, orderLicenseKey, refundOrder, refundPaidOrders, sandboxTierPrice } from "~/e2e/journey/sandbox"
 import { PRODUCT_IDS } from "~/e2e/journey/settings"
 
 interface Buyer {
@@ -114,7 +112,7 @@ const formatPrice = (amount: number): string => new Intl.NumberFormat(I18N.DEFAU
 const regionalPrice = async (request: APIRequestContext, tier: LicenseTier): Promise<number> => {
   const trace = await (await request.get("/cdn-cgi/trace")).text()
 
-  return roundedRegionalPrice(TIER_PRICES[tier], pppMultiplierKey(RUNNER_COUNTRY.exec(trace)?.groups?.["country"]))
+  return sandboxTierPrice(PRODUCT_IDS[tier], RUNNER_COUNTRY.exec(trace)?.groups?.["country"])
 }
 
 const ciRepository = (journey: Journey, slot: number): string => `journey/${RUN}/${journey}/${String(slot)}`

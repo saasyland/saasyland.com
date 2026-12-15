@@ -69,6 +69,7 @@ describe("the price of an upgrade", () => {
       fromOrder: FIRST_ORDER_ID,
       fromTier: LICENSE_TIER.CORE,
       price: COMPLETE_PRICE,
+      regular: COMPLETE_PRICE,
     })
   })
 
@@ -136,6 +137,7 @@ describe("the price of an upgrade", () => {
       amount: price - paid,
       credit: paid,
       price,
+      regular: listPrice(LICENSE_TIER.AGENCY),
     })
   })
 

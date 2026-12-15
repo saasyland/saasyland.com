@@ -1,6 +1,7 @@
 import * as zod from "zod"
 
-import type { CountryCode } from "~/src/modules/_core/constants/country"
+import { POLAR_BASIS_POINTS_PER_WHOLE } from "~/src/integrations/polar/polar.constants"
+
 import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
 import { LICENSE_TIERS, type LicenseTier } from "~/src/modules/license/license.constants"
 
@@ -10,25 +11,8 @@ import { decodeJson } from "~/src/lib/script-json"
 
 const FULL_PRICE_MULTIPLIER = 1
 
-export const PPP_PERCENT = 100
-
-export const PPP_TIERS = [
-  { countries: ["CY", "EE", "GR", "KR", "LT", "LV", "PT", "TW"], multiplier: 0.8 },
-  { countries: ["BG", "BR", "CL", "CZ", "HU", "MX", "MY", "PL", "RO", "SK", "ZA"], multiplier: 0.7 },
-  { countries: ["CO", "ID", "IN", "PE", "PH", "TH", "TR", "VN"], multiplier: 0.6 },
-  { countries: ["BD", "EG", "KE", "MA", "NG", "PK", "UA"], multiplier: 0.5 },
-] as const satisfies readonly { countries: readonly CountryCode[]; multiplier: number }[]
-
-const PPP_MULTIPLIERS: ReadonlyMap<string, number> = new Map(
-  PPP_TIERS.flatMap(({ countries, multiplier }) => countries.map((country) => [country, multiplier] as const)),
-)
-
-const getPppMultiplier = (countryCode: string | undefined): number =>
-  PPP_MULTIPLIERS.get(countryCode?.toUpperCase() ?? "") ?? FULL_PRICE_MULTIPLIER
-
-export const pppMultiplierKey = (countryCode: string | undefined): number => Math.round(getPppMultiplier(countryCode) * PPP_PERCENT)
-
-export const regionalPrice = (amount: number, multiplierKey: number): number => Math.floor((amount * multiplierKey) / PPP_PERCENT)
+export const regionalAmount = (regular: number, basisPoints: number): number =>
+  Math.floor((regular * (POLAR_BASIS_POINTS_PER_WHOLE - basisPoints)) / POLAR_BASIS_POINTS_PER_WHOLE)
 
 export const PPP_ATTRIBUTE = "data-ppp"
 

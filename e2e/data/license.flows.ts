@@ -316,7 +316,7 @@ export const LICENSE_FLOWS = [
   {
     feature: FLOW_FEATURE.PURCHASE,
     id: "checkout-full-price",
-    outcome: "Outside the regional-pricing countries, the checkout Polar receives for each tier charges its full price from TIER_PRICES",
+    outcome: "Outside the regional-pricing countries, the checkout Polar receives for each tier charges the full price of its Polar product",
     status: FLOW_STATUS.COVERED,
     tests: [...FULL_PRICE_CHECKOUTS],
   },

@@ -28,8 +28,8 @@ metaDescription: "Усі модулі в src/modules: таблиці бази д
 - `license/license.api.ts`: `licenseApiHandlers`, API ліцензій для CLI, який обслуговують `src/routes/api/cli.v1.*.ts`
 - `license/license.bundles.ts`: ключ R2 і підписана URL-адреса бандла шаблонів випуску (`bundleObjectKey`, `signBundle`, `verifyBundle`)
 - `license/license.delivery.ts`: `serveBundle`, який відповідає на запити `/bundles/` з R2
-- `license/license.ppp.ts`: ціни планів для покупця зі знімка цін Polar (`tierPricesFor`, `buyerTierAmount`, `regionalAmount`) і `buyerTierPrice`, ціна з `TIER_PRICES`, яку стягує оплата ліцензії
-- `license/license.pricing.ts`: слоти цін і штамп із цінами, які Worker вписує в сторінку (`TIER_PRICE_SLOT`, `parseTierPrices`), їхні числові формати, cookie відмови та регіональні групи, за якими стягує оплата ліцензії (`PPP_TIERS`)
+- `license/license.ppp.ts`: ціни планів для покупця зі знімка цін Polar (`tierPricesFor`) і ціна з нього, яку стягує оплата ліцензії (`buyerTierAmount`)
+- `license/license.pricing.ts`: слоти цін і штамп із цінами, які Worker вписує в сторінку (`TIER_PRICE_SLOT`, `parseTierPrices`), їхні числові формати, cookie відмови та округлення регіональної ціни вниз до цілих одиниць (`regionalAmount`)
 - `license/license.rewrite.ts`: `rewriteTierPrices`, перезапис документа, який вписує ціни планів у кожну HTML-сторінку
 - `license/license.upgrade-price.ts`: `upgradePrice`, ціна вищого плану мінус те, що клієнт уже заплатив за ліцензії
 - `license/license.search.ts`: `holdsLicenseKey`, умова, що знаходить обліковий запис із повним ліцензійним ключем і яку пошук користувачів адмінпанелі додає до `SEARCH_MATCHES` у `get-users.ts`

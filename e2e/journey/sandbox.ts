@@ -3,13 +3,19 @@ import { setTimeout as delay } from "node:timers/promises"
 import { PolarRateLimitError } from "@polar-sh/sdk"
 import { createPolarCore, type models } from "@polar-sh/sdk/2026-10"
 import { createBenefitGrantsService } from "@polar-sh/sdk/2026-10/services/benefit_grants"
+import { createDiscountsService } from "@polar-sh/sdk/2026-10/services/discounts"
 import { createLicenseKeysService } from "@polar-sh/sdk/2026-10/services/license_keys"
 import { createOrdersService } from "@polar-sh/sdk/2026-10/services/orders"
+import { createProductsService } from "@polar-sh/sdk/2026-10/services/products"
 import { createRefundsService } from "@polar-sh/sdk/2026-10/services/refunds"
 import * as zod from "zod"
 
-import { POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
+import { POLAR_ORDER_STATUS, POLAR_PRICE_TYPE } from "~/src/integrations/polar/polar.constants"
+import { regionalCountries } from "~/src/integrations/polar/polar.discounts"
 import { POLAR_SERVER } from "~/src/integrations/polar/polar.hosts"
+import { fromMinorUnits } from "~/src/modules/_core/constants/currency"
+import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
+import { regionalAmount } from "~/src/modules/license/license.pricing"
 import { MILLISECONDS_PER_SECOND } from "~/src/lib/duration"
 import { JOURNEY_SETTINGS } from "~/e2e/journey/settings"
 
@@ -19,9 +25,13 @@ const LONGEST_RATE_LIMIT_PAUSE_SECONDS = 60
 
 const polar = createPolarCore({ accessToken: JOURNEY_SETTINGS.POLAR_ACCESS_TOKEN, environment: POLAR_SERVER.SANDBOX })
 const benefitGrants = createBenefitGrantsService(polar)
+const discounts = createDiscountsService(polar)
 const licenseKeys = createLicenseKeysService(polar)
 const orders = createOrdersService(polar)
+const products = createProductsService(polar)
 const refunds = createRefundsService(polar)
+
+const NO_DISCOUNT = 0
 
 const licenseKeyGrantSchema = zod.object({ license_key_id: zod.string() })
 
@@ -41,6 +51,40 @@ const withinRateLimit = async <Result>(request: () => Promise<Result>): Promise<
 
     return withinRateLimit(request)
   }
+}
+
+const fixedPrice = ({ prices }: models.Product): number => {
+  const price = prices.find((candidate) => !candidate.is_archived && candidate.amount_type === POLAR_PRICE_TYPE.FIXED)
+
+  if (price?.amount_type !== POLAR_PRICE_TYPE.FIXED) {
+    throw new Error("The sandbox product has no fixed price.")
+  }
+
+  return fromMinorUnits(price.price_amount, DEFAULT_CURRENCY_CODE)
+}
+
+interface Buyer {
+  readonly country: string | undefined
+  readonly productId: string
+}
+
+const regionalBasisPoints = (regional: readonly models.Discount[], { country, productId }: Buyer): number => {
+  const band = regional.find(
+    (discount) =>
+      regionalCountries(discount)?.some((code) => code === country) &&
+      (discount.products.length === 0 || discount.products.some(({ id }) => id === productId)),
+  )
+
+  return band !== undefined && "basis_points" in band ? band.basis_points : NO_DISCOUNT
+}
+
+export const sandboxTierPrice = async (productId: string, country: string | undefined): Promise<number> => {
+  const [product, regional] = await Promise.all([
+    withinRateLimit(async () => products.get(productId)),
+    withinRateLimit(async () => Array.fromAsync(discounts.iterList({}))),
+  ])
+
+  return regionalAmount(fixedPrice(product), regionalBasisPoints(regional, { country, productId }))
 }
 
 export const accountOrders = async (userId: string): Promise<models.Order[]> =>

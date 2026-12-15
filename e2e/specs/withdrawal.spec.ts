@@ -58,9 +58,10 @@ const signUpBuyer = async ({ authPage, page, request }: { authPage: AuthPage; pa
   await authPage.emailField().fill(email)
   await authPage.signUpPasswordField().fill(SIGN_UP_PASSWORD)
   await authPage.signUpSubmitButton().click()
+  await expect(page).toHaveURL(/\/auth\/verify-email\?email=/u)
+  await page.goto((await expectVerificationEmail(request, email)).toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await expect(page).not.toHaveURL(/\/auth\//u)
   const session = sessionSchema.parse(await (await page.request.get("/api/auth/get-session")).json())
-  await page.goto((await expectVerificationEmail(request, email)).toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
 
   return { email, userId: session.user.id }
 }

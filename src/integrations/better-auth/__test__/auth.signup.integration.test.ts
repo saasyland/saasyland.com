@@ -10,24 +10,30 @@ import { failNextResendDelivery } from "~/src/platform/testing/lib/resend"
 import { flushWaitUntil } from "~/src/platform/testing/mocks/cloudflare"
 import { getSentEmails } from "~/src/platform/testing/mocks/resend"
 
+import { postJson, signInUnconfirmed } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
+import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
 import { EMAIL_MAX_LENGTH } from "~/src/integrations/better-auth/auth.constraints"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
+import { HTTP_STATUS, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 import { ACCOUNT_EMAIL_PURPOSE } from "~/src/modules/account/account.constants"
+import { account } from "~/src/modules/account/account.schema"
 import { signUpWithPasswordMutation } from "~/src/modules/account/use-cases/sign-up-with-password"
+import { twoFactor } from "~/src/modules/two-factor/two-factor.schema"
 import { user } from "~/src/modules/user/user.schema"
 import { VERIFICATION_EMAIL_PURPOSE } from "~/src/modules/verification/verification.constants"
 
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
-import { APP_SLUG } from "~/src/presentation/branding"
+import { BREACHED_PASSWORD } from "~/e2e/data/accounts"
 import { ROUTES } from "~/src/routes"
 
 const ORIGIN = "http://127.0.0.1:3000"
 const RESEND_LIMIT = 256
+const LATER_PASSWORD = "LaterPassword123!"
 const A_MINUTE_MS = 60_000
 
 const signUpResponseSchema = zod.object({ token: zod.null(), user: zod.record(zod.string(), zod.unknown()) })
@@ -75,6 +81,19 @@ const aMinuteLater = (): void => {
   vi.useFakeTimers({ now: Date.now() + A_MINUTE_MS, toFake: ["Date"] })
 }
 
+const signInStatus = async (email: string, password: string): Promise<number> => {
+  const response = await auth.handler(postJson(`${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_IN_EMAIL}`, { email, password }))
+  await flushWaitUntil()
+  return response.status
+}
+
+const addGitHubAndTwoFactor = async (userId: string): Promise<void> => {
+  const { internalAdapter } = await auth.$context
+  await internalAdapter.linkAccount({ accountId: crypto.randomUUID(), providerId: AUTH_PROVIDER.GITHUB, userId })
+  await db.insert(twoFactor).values({ backupCodes: "[]", id: crypto.randomUUID(), secret: "earlier-secret", userId })
+  await db.update(user).set({ twoFactorEnabled: true }).where(eq(user.id, userId))
+}
+
 afterEach(() => {
   vi.useRealTimers()
   vi.restoreAllMocks()
@@ -86,7 +105,6 @@ describe("production signup verification delivery", () => {
 
     const result = await signUp(body)
 
-    expect(result.signedIn).toBe(true)
     expect(result.user).toMatchObject({ email: body.email, emailVerified: false })
     const deliveries = getSentEmails(body.email)
     expect(deliveries).toHaveLength(1)
@@ -117,8 +135,6 @@ describe("production signup verification delivery", () => {
 
       const repeated = await signUp(body, `${I18N.COOKIE_NAME}=${cookie}`)
 
-      expect(first.signedIn).toBe(true)
-      expect(repeated.signedIn).toBe(false)
       expect(repeated.user.email).toBe(body.email)
       expect(repeated.user.id).not.toBe(first.user.id)
       const deliveries = getSentEmails(body.email)
@@ -220,7 +236,6 @@ describe("repeated sign-up of an existing account", () => {
 
     const repeated = await signUp(body)
 
-    expect(repeated.signedIn).toBe(false)
     expect(repeated.user).toMatchObject({ email: body.email, emailVerified: false })
     expect(repeated.user.id).not.toBe(first.user.id)
     const deliveries = getSentEmails(body.email)
@@ -233,7 +248,7 @@ describe("repeated sign-up of an existing account", () => {
     expect(deliveries[1]?.html).not.toContain("/auth/verify-email")
   })
 
-  it("answers an existing verified and an existing unverified email like a new one, and signs only the new account in", async () => {
+  it("answers an existing verified and an existing unverified email like a new one, and signs none of them in", async () => {
     const verified = createSignUp()
     const unverified = createSignUp()
     const verifiedAccount = await signUp(verified)
@@ -266,9 +281,8 @@ describe("repeated sign-up of an existing account", () => {
     }))
     const [created, verifiedShape, unverifiedShape] = shapes
     expect(unverifiedShape).toStrictEqual(verifiedShape)
+    expect(created).toStrictEqual(verifiedShape)
     expect(verifiedShape).toMatchObject({ setCookie: null, status: 200, token: null })
-    expect(created).toMatchObject({ keys: verifiedShape?.keys, status: 200, token: null })
-    expect(created?.setCookie).toContain(`${APP_SLUG}.session_token=`)
     expect(getSentEmails(verified.email).map(({ idempotencyKey }) => idempotencyKey?.split("/")[0])).toStrictEqual([
       VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL,
       ACCOUNT_EMAIL_PURPOSE.EXISTING_ACCOUNT,
@@ -353,5 +367,70 @@ describe("verification email limits", () => {
 
     expect(getSentEmails(email)).toHaveLength(3)
     expect(consoleWarn).toHaveBeenCalledWith("[email] verification email not sent: the recipient reached the hourly limit")
+  })
+})
+
+describe("a sign-up for an address whose account is not confirmed", () => {
+  it("starts the registration over, so the earlier registrant's password, session, GitHub link and two-factor stop working", async () => {
+    const earlier = await signInUnconfirmed()
+    await addGitHubAndTwoFactor(earlier.userId)
+    aMinuteLater()
+
+    const later = await signUp({ ...createSignUp(), email: earlier.account.email, name: "Later Registrant", password: LATER_PASSWORD })
+
+    expect(later.user.id).not.toBe(earlier.userId)
+    expect(await auth.api.getSession({ headers: earlier.headers, query: { disableCookieCache: true } })).toBeNull()
+    expect(await signInStatus(earlier.account.email, earlier.account.password)).toBe(HTTP_STATUS.UNAUTHORIZED)
+    expect(await db.select({ providerId: account.providerId }).from(account).where(eq(account.userId, earlier.userId))).toStrictEqual([
+      { providerId: AUTH_PROVIDER.CREDENTIAL },
+    ])
+    expect(await db.select().from(twoFactor).where(eq(twoFactor.userId, earlier.userId))).toStrictEqual([])
+    expect(await db.select().from(user).where(eq(user.id, earlier.userId))).toMatchObject([
+      { emailVerified: false, name: "Later Registrant", twoFactorEnabled: false },
+    ])
+
+    await verifyDeliveredEmail(earlier.account.email)
+
+    const session = await auth.api.signInEmail({
+      body: { email: earlier.account.email, password: LATER_PASSWORD },
+      headers: getRequest().headers,
+    })
+    expect(session.user).toMatchObject({ emailVerified: true, id: earlier.userId, name: "Later Registrant" })
+  })
+
+  it("refuses the earlier password at once, and the later one waits for the confirmed address", async () => {
+    const earlier = createSignUp()
+    await signUp(earlier)
+    aMinuteLater()
+
+    await signUp({ ...earlier, password: LATER_PASSWORD })
+
+    expect(await signInStatus(earlier.email, earlier.password)).toBe(HTTP_STATUS.UNAUTHORIZED)
+    expect(await signInStatus(earlier.email, LATER_PASSWORD)).toBe(HTTP_STATUS.FORBIDDEN)
+  })
+
+  it("leaves an unconfirmed staff account that an admin created as it is, and still sends its address a link", async () => {
+    const staff = createSignUp()
+    const { user: created } = await signUp(staff)
+    await db.update(user).set({ role: ROLE_CODES.EDITOR }).where(eq(user.id, created.id))
+    aMinuteLater()
+
+    await signUp({ ...staff, name: "Someone Else", password: LATER_PASSWORD })
+
+    expect(await signInStatus(staff.email, LATER_PASSWORD)).toBe(HTTP_STATUS.UNAUTHORIZED)
+    expect(await signInStatus(staff.email, staff.password)).toBe(HTTP_STATUS.FORBIDDEN)
+    expect(await db.select({ name: user.name, role: user.role }).from(user).where(eq(user.id, created.id))).toStrictEqual([
+      { name: staff.name, role: ROLE_CODES.EDITOR },
+    ])
+  })
+
+  it("changes nothing when the later password is found in a known data breach", async () => {
+    const earlier = createSignUp()
+    await signUp(earlier)
+    aMinuteLater()
+
+    await expect(signUp({ ...earlier, password: BREACHED_PASSWORD })).rejects.toThrow()
+
+    expect(await signInStatus(earlier.email, earlier.password)).toBe(HTTP_STATUS.FORBIDDEN)
   })
 })

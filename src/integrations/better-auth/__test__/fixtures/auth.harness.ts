@@ -122,16 +122,16 @@ export const findUser = async (email: string) => {
 }
 
 export const signUpAndVerify = async (account: TestAccount = createTestAccount()) => {
-  const signedUp = await signUpSignedIn(account)
-  const headers = await verifyEmail(account.email, signedUp.headers)
-  return { account, headers, userId: signedUp.userId }
+  await signUp(account)
+  const headers = await verifyEmail(account.email)
+  const { id } = await findUser(account.email)
+  return { account, headers, userId: id }
 }
 
-export const signUpSignedIn = async (account: TestAccount = createTestAccount()) => {
-  const { headers } = await auth.api.signUpEmail({ body: account, headers: browserHeaders(), returnHeaders: true })
-  await flushWaitUntil()
-  const { id } = await findUser(account.email)
-  return { account, headers: browserHeaders({ cookie: sessionCookie(headers) }), userId: id }
+export const signInUnconfirmed = async (account: TestAccount = createTestAccount()) => {
+  const signedIn = await signUpAndVerify(account)
+  await db.update(user).set({ emailVerified: false }).where(eq(user.id, signedIn.userId))
+  return signedIn
 }
 
 export const promoteToAdmin = async (

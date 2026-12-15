@@ -223,7 +223,7 @@ describe("collectFlowTables", () => {
       "sign-up-and-verify",
       FLOW_FEATURE.ACCOUNT,
       expect.any(String),
-      ["auth.spec.ts › auth › signs a new account in straight away, and its link confirms the address"],
+      ["auth.spec.ts › auth › a new account waits on the verify page without a session, and its link confirms the address and signs it in"],
     ])
     expect(missing).toContainEqual([
       "cli-init-project",

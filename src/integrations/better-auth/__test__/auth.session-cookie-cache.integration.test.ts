@@ -7,13 +7,13 @@ import { flushWaitUntil } from "~/src/platform/testing/mocks/cloudflare"
 import {
   browserHeaders,
   browserRequest,
-  createTestAccount,
+  emailToken,
   findUser,
   postJson,
   promoteToAdmin,
   sessionCookie,
   signUp,
-  signUpSignedIn,
+  signUpAndVerify,
   withoutCookieCache,
 } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { SESSION_COOKIE_CACHE_SECONDS } from "~/src/integrations/better-auth/auth.constants"
@@ -54,15 +54,19 @@ const asWrite = (headers: Headers): void => {
 const authPath = (path: string): string => `${ROUTES.API.AUTH.BASE}${path}`
 
 const signUpWithCookieCache = async () => {
-  const account = createTestAccount()
-  const { headers } = await auth.api.signUpEmail({ body: account, headers: browserHeaders(), returnHeaders: true })
+  const account = await signUp()
+  const { headers } = await auth.api.verifyEmail({
+    headers: browserHeaders(),
+    query: { token: emailToken(account.email, ROUTES.AUTH.VERIFY_EMAIL) },
+    returnHeaders: true,
+  })
   await flushWaitUntil()
   const { id } = await findUser(account.email)
   return { headers: browserHeaders({ cookie: sessionCookie(headers, { cookieCache: true }) }), userId: id }
 }
 
 const signInAsCachedAdmin = async () => {
-  const { headers, userId } = await signUpSignedIn()
+  const { headers, userId } = await signUpAndVerify()
   await promoteToAdmin(userId)
   const { headers: cached } = await auth.api.getSession({ headers, returnHeaders: true })
   return { cookie: [headers.get("cookie"), sessionCookie(cached, { cookieCache: true })].join("; "), userId }

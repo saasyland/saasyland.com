@@ -98,7 +98,7 @@ beforeEach(() => {
     .mockReset()
     .mockResolvedValue({ data: { redirect: false, token: "token", user: createAuthSessionFixture().user }, error: null })
   signInSocialMock.mockReset().mockResolvedValue({ data: { redirect: true, url: "https://github.com/login/oauth" }, error: null })
-  signUpMock.mockReset().mockResolvedValue({ signedIn: true, user: createAuthSessionFixture().user })
+  signUpMock.mockReset().mockResolvedValue({ user: createAuthSessionFixture().user })
 })
 
 describe("return path through the auth pages", () => {
@@ -137,23 +137,7 @@ describe("return path through the auth pages", () => {
     })
   })
 
-  it("continues a new account straight to the return path, and asks Better Auth to confirm the address through the same callback", async () => {
-    const { navigate, user } = renderOnPage(ROUTES.AUTH.SIGN_UP, <SignUpForm />)
-
-    await signUpWith(user)
-
-    await waitFor(() => {
-      expect(navigate).toHaveBeenCalledWith({ replace: true, search: { redirect: RETURN_TO }, to: ROUTES.AUTH.CALLBACK })
-    })
-    expect(navigate).not.toHaveBeenCalledWith(expect.objectContaining({ to: ROUTES.AUTH.VERIFY_EMAIL }))
-    expect(signUpMock).toHaveBeenCalledWith(
-      expect.objectContaining({ callbackURL: `/pl-PL${ROUTES.AUTH.CALLBACK}?redirect=${ENCODED_RETURN_TO}` }),
-      expect.anything(),
-    )
-  })
-
-  it("keeps the return path on the way to the inbox when sign-up does not sign the visitor in", async () => {
-    signUpMock.mockResolvedValueOnce({ signedIn: false, user: createAuthSessionFixture().user })
+  it("keeps the return path on the way to the inbox, and in the link that confirms the address", async () => {
     const { navigate, user } = renderOnPage(ROUTES.AUTH.SIGN_UP, <SignUpForm />)
 
     await signUpWith(user)
@@ -161,6 +145,11 @@ describe("return path through the auth pages", () => {
     await waitFor(() => {
       expect(navigate).toHaveBeenCalledWith({ search: { email: EMAIL, redirect: RETURN_TO }, to: ROUTES.AUTH.VERIFY_EMAIL })
     })
+    expect(navigate).not.toHaveBeenCalledWith(expect.objectContaining({ to: ROUTES.AUTH.CALLBACK }))
+    expect(signUpMock).toHaveBeenCalledWith(
+      expect.objectContaining({ callbackURL: `/pl-PL${ROUTES.AUTH.CALLBACK}?redirect=${ENCODED_RETURN_TO}` }),
+      expect.anything(),
+    )
   })
 
   it("sends OAuth back through the auth callback, and failures back to sign-in, keeping the return path", async () => {

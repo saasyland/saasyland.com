@@ -12,7 +12,6 @@
     "submit": "Continue",
     "submitting": "Signing up...",
     "successCheckEmail": "Check your inbox for our email.",
-    "hasAccount": "Already have an account? <signin>Sign in</signin>",
-    "created": "Your account is ready. We sent a link to {email} to confirm the address."
+    "hasAccount": "Already have an account? <signin>Sign in</signin>"
   }
 }

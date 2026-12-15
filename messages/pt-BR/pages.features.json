@@ -7,7 +7,7 @@
   "title": "Todos os recursos, e onde cada um está.",
   "lead": "O SaaSy Land é feito de duas partes: uma CLI que escreve um projeto SaaS no stack que você escolher e este site, cujo código é gratuito sob a licença MIT. Tudo abaixo já funciona hoje, exceto o que está marcado como “Ainda não aberto”.",
   "features": {
-    "password": "Quem se cadastra já entra na hora, e um link enviado por e-mail confirma o endereço.",
+    "password": "O link enviado por e-mail confirma a conta nova e já faz o login; até lá, ninguém consegue usá-la.",
     "oauth": "Entre com qualquer um dos dois e depois conecte ou desconecte o provedor nas configurações da conta.",
     "twoFactor": "Códigos de um aplicativo autenticador, com códigos de backup para o caso de perder o celular.",
     "breachedPasswords": "Redefinição por um link enviado por e-mail. Uma senha nova que aparece em vazamentos de dados conhecidos é recusada, e a verificação não envia a senha.",

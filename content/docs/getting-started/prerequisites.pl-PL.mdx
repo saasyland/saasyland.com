@@ -48,7 +48,7 @@ Te narzędzia są potrzebne tylko skryptom wymienionym poniżej.
 | Serwer deweloperski                            | Resend ze zweryfikowanym nadawcą, aplikacje OAuth w GitHubie i Google do logowania przez konta zewnętrzne oraz organizacja w sandboksie Polara z produktami dla pakietów Podstawa, Komplet i Agencja. Bez konta Cloudflare: jego D1, KV i R2 są lokalne |
 | Podgląd i produkcja                            | Konto Cloudflare z Workers, D1, KV i R2 oraz ci sami dostawcy dla każdego środowiska, a w produkcji produkcyjny serwer Polara                                                                                                                           |
 
-Bez Resend nowe konto założone e-mailem jest od razu zalogowane, ale nie dotrze żaden link potwierdzający, więc klucz licencyjny, portal klienta, płatne lekcje i ponowne logowanie pozostają zablokowane. [Zmienne środowiskowe](/docs/getting-started/environment-variables) wymieniają każdy klucz, który dają te konta, w tym opcjonalny token analityki i aplikację GitHub edytora bloga, a [Konfiguracja Polara](/docs/getting-started/polar-setup) prowadzi przez organizację w Polarze.
+Bez Resend nie dotrze żaden link potwierdzający, więc nowe konto założone e-mailem nigdy się nie zaloguje; logowanie przez GitHuba i Google nadal działa. [Zmienne środowiskowe](/docs/getting-started/environment-variables) wymieniają każdy klucz, który dają te konta, w tym opcjonalny token analityki i aplikację GitHub edytora bloga, a [Konfiguracja Polara](/docs/getting-started/polar-setup) prowadzi przez organizację w Polarze.
 
 ## Typowe problemy [#common-problems]
 

@@ -64,7 +64,7 @@ const statusOf = ({
 const useVerifyEmailState = () => {
   const search = routeApi.useSearch()
 
-  const { confirmed, unconfirmedEmail } = useEmailVerification()
+  const { confirmed, unconfirmedEmail } = useEmailVerification({ awaitsSignIn: true })
   const signedIn = confirmed || unconfirmedEmail !== undefined
   const status = statusOf({ failed: search.error !== undefined, signedIn, verified: search.verified === true })
 

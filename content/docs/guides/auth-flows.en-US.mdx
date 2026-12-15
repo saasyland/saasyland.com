@@ -32,11 +32,11 @@ Errors that Better Auth reports by redirect arrive as `?error=` on `/auth/sign-i
 ## Sign-up and email verification
 
 1. `SignUpForm` validates `signUpWithPasswordSchema` and calls `signUpWithPasswordMutation`, a rate-limited server function that calls `auth.api.signUpEmail`.
-2. Better Auth creates the user and calls `sendVerifyEmail` with the form's `callbackURL`, the localized `/auth/callback` with `redirect`. The email links to `/auth/verify-email` on this site, in the callback's locale and with its `redirect`, plus the `token`. Signing up again with an unverified address sends a fresh link, and with a verified address the existing-account email. At most <RepositoryFact name="recipientEmailsPerHour" /> verification emails go to one address per hour; further requests send nothing.
-3. `signInNewAccount` signs the new account in, and the form continues through `/auth/callback` to `redirect`. A sign-up for an address that already has an account is not signed in and goes to `/auth/verify-email?email=…`, the same screen whether its address is confirmed or not.
+2. Better Auth creates the user and calls `sendVerifyEmail` with the form's `callbackURL`, the localized `/auth/callback` with `redirect`. The email links to `/auth/verify-email` on this site, in the callback's locale and with its `redirect`, plus the `token`. Signing up again with an unverified address starts that registration over with the new name and password (`restartUnconfirmedSignUp`) and sends a fresh link, and with a verified address the existing-account email. At most <RepositoryFact name="recipientEmailsPerHour" /> verification emails go to one address per hour; further requests send nothing.
+3. No sign-up gets a session: the form goes to `/auth/verify-email?email=…` with `redirect`, the same screen whether the address is new, confirmed or not. While the visitor waits there signed out, the page checks the session every <RepositoryFact name="verificationPollSeconds" unit="second" /> and continues by itself once the link, opened in another tab, has signed the browser in.
 4. Opening the link: the route's `beforeLoad` hands the token to `/api/auth/verify-email`. Better Auth verifies it, signs the user in and returns to `/auth/verify-email?verified=true`, which continues to `redirect`. An invalid or expired link returns with `error` and the page offers a new one to the address it carried.
 
-The licence key, the Polar customer portal and paid lessons wait for the confirmed address, and signing in again with a password requires it (`requireEmailVerification: true`). See [Email verification](/docs/features/email-verification).
+Signing in with a password requires a confirmed address (`requireEmailVerification: true`). A GitHub or Google session whose address is not confirmed waits for it before the licence key, the Polar customer portal and paid lessons. See [Email verification](/docs/features/email-verification).
 
 ## Password reset
 

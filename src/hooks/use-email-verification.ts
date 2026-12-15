@@ -6,14 +6,19 @@ import { VERIFICATION_POLL_MS } from "~/src/modules/verification/verification.co
 
 type SessionQuery = Query<Awaited<ReturnType<NonNullable<typeof getCurrentSessionQuery.queryFn>>>>
 
-const awaitsConfirmation = ({ state }: Pick<SessionQuery, "state">): boolean => state.data?.user.emailVerified === false
-
 interface EmailVerification {
   readonly confirmed: boolean
   readonly unconfirmedEmail: string | undefined
 }
 
-export const useEmailVerification = (): EmailVerification => {
+interface EmailVerificationOptions {
+  readonly awaitsSignIn?: boolean
+}
+
+export const useEmailVerification = ({ awaitsSignIn = false }: EmailVerificationOptions = {}): EmailVerification => {
+  const awaitsConfirmation = ({ state }: Pick<SessionQuery, "state">): boolean =>
+    state.data?.user.emailVerified === false || (awaitsSignIn && state.data === null)
+
   const { data } = useQuery({
     ...getCurrentSessionQuery,
     refetchInterval: (query) => (awaitsConfirmation(query) ? VERIFICATION_POLL_MS : false),

@@ -37,7 +37,7 @@ const createAccount = async ({ authPage, page, request }: { authPage: AuthPage; 
   const email = uniqueEmail(label)
   await page.setExtraHTTPHeaders(clientHeaders())
   await authPage.signUp(email, TEST_PASSWORD)
-  await expect(page).toHaveURL(/\/app\/?$/u)
+  await expect(page).toHaveURL(/\/auth\/verify-email\?email=/u)
   await page.goto((await expectVerificationEmail(request, email)).toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await expect(page).toHaveURL(/\/app\/?$/u)
   await authPage.waitForAppReady()

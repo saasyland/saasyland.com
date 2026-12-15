@@ -153,7 +153,7 @@ const setupSignUpFormMocks = (): void => {
   toastSuccessMock.mockClear()
   toastErrorMock.mockClear()
 
-  signUpMock.mockResolvedValue({ signedIn: true, user: createAuthSessionFixture().user })
+  signUpMock.mockResolvedValue({ user: createAuthSessionFixture().user })
 }
 
 const setupResetPasswordFormMocks = (): void => {
@@ -524,7 +524,7 @@ describe("sign up outcome", () => {
     expect(signUpMock).toHaveBeenCalledOnce()
 
     await act(async () => {
-      pending.resolve({ signedIn: false, user: createAuthSessionFixture().user })
+      pending.resolve({ user: createAuthSessionFixture().user })
       await pending.promise
     })
     await waitFor(() => {
@@ -534,29 +534,8 @@ describe("sign up outcome", () => {
     expect(toastSuccessMock).toHaveBeenCalledWith(pagesAuthSignUpMessages.form.successCheckEmail)
   })
 
-  it("signs a new account in and goes straight on, saying where the confirmation link went", async () => {
+  it("signs nobody in and points to the inbox, where the link that confirms the address went", async () => {
     setupSignUpFormMocks()
-    const user = userEvent.setup({ delay: null })
-    renderWithAuthMessages(<SignUpForm />)
-
-    await fill(user, screen.getByLabelText(/^name$/iu), TEST_NAME)
-    await fill(user, screen.getByLabelText(/email/iu), TEST_EMAIL)
-    await fill(user, getPasswordInput("sign-up-password"), TEST_PASSWORD)
-    await user.click(screen.getByRole("button", { name: "Continue" }))
-
-    await waitFor(() => {
-      expect(pushMock).toHaveBeenLastCalledWith({ replace: true, search: {}, to: ROUTES.AUTH.CALLBACK })
-    })
-    expect(signUpMock).toHaveBeenCalledWith(
-      expect.objectContaining({ email: TEST_EMAIL, name: TEST_NAME, password: TEST_PASSWORD }),
-      expect.anything(),
-    )
-    expect(toastSuccessMock).toHaveBeenCalledWith(pagesAuthSignUpMessages.form.created.replace("{email}", TEST_EMAIL))
-  })
-
-  it("points to the inbox when sign-up does not sign the visitor in", async () => {
-    setupSignUpFormMocks()
-    signUpMock.mockResolvedValueOnce({ signedIn: false, user: createAuthSessionFixture().user })
     const user = userEvent.setup({ delay: null })
     renderWithAuthMessages(<SignUpForm />)
 
@@ -568,6 +547,11 @@ describe("sign up outcome", () => {
     await waitFor(() => {
       expect(pushMock).toHaveBeenLastCalledWith({ search: { email: TEST_EMAIL }, to: ROUTES.AUTH.VERIFY_EMAIL })
     })
+    expect(pushMock).not.toHaveBeenCalledWith(expect.objectContaining({ to: ROUTES.AUTH.CALLBACK }))
+    expect(signUpMock).toHaveBeenCalledWith(
+      expect.objectContaining({ email: TEST_EMAIL, name: TEST_NAME, password: TEST_PASSWORD }),
+      expect.anything(),
+    )
     expect(toastSuccessMock).toHaveBeenCalledWith(pagesAuthSignUpMessages.form.successCheckEmail)
   })
 })

@@ -5,7 +5,7 @@ import { act, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
 import { IntlProvider } from "use-intl/react"
-import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { fill } from "~/src/platform/testing/lib/fill"
 import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
@@ -21,7 +21,11 @@ import { ACCOUNT_MUTATION_KEYS } from "~/src/modules/account/account.constants"
 import type * as ChangeEmailUseCase from "~/src/modules/account/use-cases/change-email"
 import { RECIPIENT_EMAILS_PER_HOUR } from "~/src/modules/rate-limit/rate-limit.constants"
 import type * as SendVerificationEmailUseCase from "~/src/modules/verification/use-cases/send-verification-email"
-import { RESEND_COOLDOWN_SECONDS, VERIFICATION_MUTATION_KEYS } from "~/src/modules/verification/verification.constants"
+import {
+  RESEND_COOLDOWN_SECONDS,
+  VERIFICATION_MUTATION_KEYS,
+  VERIFICATION_POLL_MS,
+} from "~/src/modules/verification/verification.constants"
 
 import { Route as VerifyEmailRoute } from "~/src/routes/auth.verify-email"
 
@@ -96,6 +100,30 @@ beforeEach(() => {
   changeEmailMock.mockReset().mockResolvedValue({ status: true })
   vi.spyOn(toast, "success").mockReturnValue(0)
   vi.spyOn(toast, "error").mockReturnValue(0)
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+})
+
+describe("verify email page, after a sign-up", () => {
+  it("continues to the return path by itself once the link, opened in another tab, signs this browser in", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const { router } = await renderVerifyEmail({
+      search: `?email=${encodeURIComponent(TEST_EMAIL)}&redirect=${encodeURIComponent(RETURN_TO)}`,
+    })
+    expect(await screen.findByRole("heading", { level: 1, name: messages.pending.title })).toBeVisible()
+    const checks = sessionRequest.mock.calls.length
+    sessionRequest.mockResolvedValue(createAuthSessionFixture())
+
+    await act(() => vi.advanceTimersByTimeAsync(VERIFICATION_POLL_MS))
+
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe(ROUTES.AUTH.CALLBACK)
+    })
+    expect(sessionRequest.mock.calls.length).toBeGreaterThan(checks)
+    expect(router.state.location.search).toEqual({ redirect: RETURN_TO })
+  })
 })
 
 describe("verify email page, signed out", () => {

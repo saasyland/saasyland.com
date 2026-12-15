@@ -3,7 +3,14 @@ import { FLOW_FEATURE, FLOW_STATUS, type Flow } from "./flows"
 
 const BUY_COMPLETE = {
   spec: "checkout-funnel.spec.ts",
-  title: "checkout funnel › a tier picked on the landing page goes from sign-up straight to checkout, and the key, the billing portal and paid lessons wait for the confirmed email",
+  title:
+    "checkout funnel › a tier picked on the landing page carries through sign-up and the confirmation link to the checkout, and the paid licence becomes active",
+} as const
+
+const UNCONFIRMED_BUYER = {
+  spec: "checkout-funnel.spec.ts",
+  title:
+    "checkout funnel › a buyer signed in with a GitHub address GitHub has not confirmed pays, and the key, the billing portal and paid lessons wait for the link",
 } as const
 
 const CHECKOUT_LANGUAGE = {
@@ -204,7 +211,8 @@ export const LICENSE_FLOWS = [
   {
     feature: FLOW_FEATURE.PURCHASE,
     id: "tier-from-landing-survives-sign-up",
-    outcome: "A signed-out visitor who picks a tier on the landing page signs up and lands on the offer of that tier at once, without visiting the inbox",
+    outcome:
+      "A signed-out visitor who picks a tier on the landing page signs up, and the link in the confirmation email signs them in on the offer of that tier",
     status: FLOW_STATUS.COVERED,
     tests: [BUY_COMPLETE],
   },
@@ -279,9 +287,9 @@ export const LICENSE_FLOWS = [
     feature: FLOW_FEATURE.PURCHASE,
     id: "unconfirmed-buyer-gates",
     outcome:
-      "A buyer who paid before confirming the address sees no key and no paid lesson until the link is opened, and the customer portal refuses them",
+      "A buyer signed in through GitHub or Google with an address the provider has not confirmed pays, sees no key and no paid lesson until the link is opened, and the customer portal refuses them",
     status: FLOW_STATUS.COVERED,
-    tests: [BUY_COMPLETE],
+    tests: [UNCONFIRMED_BUYER],
   },
   {
     feature: FLOW_FEATURE.PURCHASE,

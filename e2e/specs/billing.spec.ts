@@ -11,6 +11,7 @@ import { TEST_BILLING_PRODUCTS, TEST_BILLING_SHOWN, TEST_INVOICE, type TEST_INVO
 import { COLOR_SCHEMES, accessibilityViolations } from "~/e2e/fixtures/accessibility"
 import { expect, test } from "~/e2e/fixtures/auth"
 import { expectVerificationEmail } from "~/e2e/fixtures/emails"
+import { signInWithUnconfirmedGitHub } from "~/e2e/fixtures/github"
 import type { AuthPage } from "~/e2e/pages"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 import billingMessages from "~/messages/en-US/pages.billing.json" with { type: "json" }
@@ -74,11 +75,13 @@ const signUp = async (
   const id = crypto.randomUUID()
   const email = `billing.${id}@example.test`
   await page.setExtraHTTPHeaders({ "CF-Connecting-IP": `2001:db8:${id.slice(0, 4)}::` })
-  await authPage.signUp(email, TEST_PASSWORD)
-  await expect(page).toHaveURL(/\/app\/?$/u)
   if (confirms) {
+    await authPage.signUp(email, TEST_PASSWORD)
+    await expect(page).toHaveURL(/\/auth\/verify-email\?email=/u)
     await page.goto((await expectVerificationEmail(request, email)).toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await expect(page).toHaveURL(/\/app\/?$/u)
+  } else {
+    await signInWithUnconfirmedGitHub({ authPage, page }, email)
   }
   await authPage.waitForAppReady()
   return sessionSchema.parse(await (await page.request.get("/api/auth/get-session")).json()).user.id

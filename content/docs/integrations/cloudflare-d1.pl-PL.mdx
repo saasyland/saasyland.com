@@ -51,6 +51,12 @@ return { rows, total: totals.reduce((sum, row) => sum + row.total, 0) }
 
 Mechanizm limitów żądań w `src/modules/rate-limit/rate-limit.limiter.ts` odczytuje liczniki, które decydują o odrzuceniu żądania, usuwa ograniczoną liczbę wygasłych liczników i zlicza żądanie atomowym upsertem dla każdego limitu, wszystko w jednym batchu, dzięki czemu instancje Workera współdzielą te same limity, a odrzucone żądanie niczego nie zapisuje. `rateLimitBatch` zwraca te instrukcje, aby wywołujący mógł dołączyć własne zapytanie do tego samego batcha; API licencji CLI dołącza odczyt licencji.
 
+## Limity zapytania
+
+D1 odrzuca instrukcję, która wiąże więcej parametrów, niż pozwala ([limity D1](https://developers.cloudflare.com/d1/platform/limits/)), i tak samo robi testowa baza danych. Dlatego filtr, który pasuje do jednej z wielu wartości, `oneOf` w `drizzle.search.ts`, wiąże całą listę jako jeden parametr JSON i czyta ją przez `json_each`: tabela w panelu administracyjnym przefiltrowana po wszystkich krajach albo wszystkich strefach czasowych wysyła jeden parametr, a SQLite nadal znajduje wiersze przez indeks kolumny. Testy zamówień i użytkowników filtrują po wszystkich wartościach, które oferują ich tabele.
+
+`src/integrations/drizzle-orm/__test__/d1.query-plans.test.ts` czyta pierwszą stronę list stronicowanych przez `pagePlan` z `src/platform/testing/lib/d1.ts`, która uruchamia `EXPLAIN QUERY PLAN` dla instrukcji czytającej stronę, w bazie danych zbudowanej przez migracje. Dziennik audytu, kategorie, wydania newslettera, produkty i użytkownicy czytają swoją stronę w kolejności indeksu i nigdy nie sortują całej tabeli, czego wymaga przewodnik D1 o indeksach ([Use indexes](https://developers.cloudflare.com/d1/best-practices/use-indexes/)). Jedynym wyjątkiem są klienci, a test wypisuje ich plan krok po kroku: klient to zestawienie jego zamówień, więc strona klientów czyta każde zamówienie przez `order_customer_id_idx`.
+
 ## Migracje
 
 Migracje to pliki SQL w `src/integrations/drizzle-orm/migrations/`, generowane poleceniem `bun run db:generate` i stosowane poleceniem `cf d1 migrations apply`. Vitest uruchamia je na bazie SQLite w pamięci. Polecenia opisuje strona [Baza danych](/docs/tooling/database).

@@ -9,10 +9,13 @@ import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
 
+import { COUNTRY_CODES } from "~/src/modules/_core/constants/country"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { MAX_FILTER_VALUES } from "~/src/modules/_core/utils/pagination"
 import { orderRow } from "~/src/modules/order/__test__/fixtures/order"
 import {
   ADMIN_ID,
+  AGENCY_PRODUCT_ID,
   BUYER_ID,
   CORE_PRODUCT_ID,
   LAUNCH_DISCOUNT,
@@ -24,7 +27,7 @@ import {
   PENDING_CORE,
   REFUNDED_GUEST,
 } from "~/src/modules/order/__test__/fixtures/order-buyers"
-import { ORDER_DISCOUNT_FILTER } from "~/src/modules/order/order.constants"
+import { ORDER_DISCOUNT_FILTER, ORDER_STATUSES } from "~/src/modules/order/order.constants"
 import { order } from "~/src/modules/order/order.schema"
 import type { Order } from "~/src/modules/order/order.types"
 import { getOrdersPageQuery, getOrdersQuery } from "~/src/modules/order/use-cases/get-orders"
@@ -144,6 +147,15 @@ describe("get-orders", () => {
     const { total } = await executeQuery(getOrdersPageQuery({ filters: { product: [CORE_PRODUCT_ID], status: [POLAR_ORDER_STATUS.PAID] } }))
 
     expect(total).toBe(1)
+  })
+
+  it("filters by every country, as many products as the grid allows and every status at once, within D1's bound-parameter limit", async () => {
+    const products = [CORE_PRODUCT_ID, AGENCY_PRODUCT_ID]
+    const padding = Array.from({ length: MAX_FILTER_VALUES - products.length }, (_, index) => `prod_unsold_${String(index)}`)
+
+    await expect(
+      idsOf({ filters: { country: [...COUNTRY_CODES], product: [...products, ...padding], status: [...ORDER_STATUSES] } }),
+    ).resolves.toStrictEqual([PAID_CORE.id, PARTLY_REFUNDED_AGENCY.id, REFUNDED_GUEST.id])
   })
 })
 

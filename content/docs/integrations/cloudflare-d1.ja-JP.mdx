@@ -51,6 +51,12 @@ return { rows, total: totals.reduce((sum, row) => sum + row.total, 0) }
 
 `src/modules/rate-limit/rate-limit.limiter.ts` のレートリミッターは、リクエストを拒否するカウンターの読み取り、期限切れカウンターの削除（1 回に削除する件数には上限があります）、制限ごとに 1 つのアトミックなアップサートによるリクエストのカウントを、すべて 1 回のバッチで行います。そのため、すべての Worker インスタンスが同じ制限を共有し、拒否されたリクエストは何も書き込みません。`rateLimitBatch` はこれらのステートメントを返すので、呼び出し側は自分のクエリを同じバッチに追加できます。CLI ライセンス API は、ここにライセンスの検索を追加します。
 
+## クエリの上限
+
+D1 は、許可された数より多くのパラメーターをバインドするステートメントを拒否します（[D1 の制限](https://developers.cloudflare.com/d1/platform/limits/)）。テスト用データベースも同じです。そのため、複数の値のいずれかに一致するフィルター（`drizzle.search.ts` の `oneOf`）は、リスト全体を 1 つの JSON パラメーターとしてバインドし、`json_each` で読みます。すべての国やすべてのタイムゾーンで絞り込んだ管理画面のテーブルでも送るパラメーターは 1 つで、SQLite は引き続き列のインデックスで行を見つけます。注文とユーザーのテストは、それぞれのテーブルが提供するすべての値で絞り込みます。
+
+`src/integrations/drizzle-orm/__test__/d1.query-plans.test.ts` は、`src/platform/testing/lib/d1.ts` の `pagePlan` でページ分割された一覧の最初のページを読みます。`pagePlan` は、マイグレーションが構築するデータベースで、ページを読むステートメントに `EXPLAIN QUERY PLAN` を実行します。監査ログ、カテゴリー、ニュースレターの号、商品、ユーザーは、D1 のインデックスのガイド（[Use indexes](https://developers.cloudflare.com/d1/best-practices/use-indexes/)）のとおり、インデックスの順にページを読み、テーブル全体を並べ替えることはありません。唯一の例外は顧客で、テストはその計画を 1 ステップずつ書き出します。顧客は注文を集計したものなので、顧客の 1 ページは `order_customer_id_idx` を通じてすべての注文を読みます。
+
 ## マイグレーション
 
 マイグレーションは `src/integrations/drizzle-orm/migrations/` にある SQL ファイルです。`bun run db:generate` で生成し、`cf d1 migrations apply` で適用します。Vitest はインメモリの SQLite データベースに対してマイグレーションを実行します。コマンドについては[データベース](/docs/tooling/database)を参照してください。

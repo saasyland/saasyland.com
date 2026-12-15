@@ -1,0 +1,1 @@
+- Виправлено: `redirect()` чи `notFound()`, які кидає серверна функція, проходять крізь `withRequest` без змін, тож маршрутизатор або `setupRouterSsrQueryIntegration` за ними переходить, а не записує їх у журнал і не відповідає `INTERNAL_ERROR`. Див. [Серверні функції та помилки](/docs/conventions/server-functions).

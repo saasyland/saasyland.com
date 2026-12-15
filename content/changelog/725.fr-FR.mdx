@@ -1,0 +1,1 @@
+- Corrigé : un `redirect()` ou un `notFound()` qu’une fonction serveur lance traverse `withRequest` intact, si bien que le routeur ou `setupRouterSsrQueryIntegration` le suit, au lieu d’être journalisé et répondu par `INTERNAL_ERROR`. Voir [Fonctions serveur et erreurs](/docs/conventions/server-functions).

@@ -1,0 +1,1 @@
+- Fixed: a `redirect()` or `notFound()` that a server function throws passes through `withRequest` unchanged, so the router or `setupRouterSsrQueryIntegration` follows it, instead of being logged and answered as `INTERNAL_ERROR`. See [Server functions and errors](/docs/conventions/server-functions).

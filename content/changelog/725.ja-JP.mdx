@@ -1,0 +1,1 @@
+- 修正: サーバー関数が投げた `redirect()` や `notFound()` は、ログに記録されて `INTERNAL_ERROR` として返されるのではなく、`withRequest` をそのまま通り、ルーターや `setupRouterSsrQueryIntegration` がそれに従うようになりました。[サーバー関数とエラー](/docs/conventions/server-functions)を参照してください。

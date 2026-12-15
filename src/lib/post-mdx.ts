@@ -6,6 +6,8 @@ import { Document, Scalar, isMap, isScalar, parseDocument } from "yaml"
 
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
+import { FORMAT_OPTIONS } from "~/src/data/format"
+
 import { ROUTES } from "~/src/routes"
 
 const BLOG_DIRECTORY = "content/blog"
@@ -24,7 +26,7 @@ const ISO_DATE_LENGTH = 10
 
 export const isoDate = (date: Date): string => date.toISOString().slice(0, ISO_DATE_LENGTH)
 
-export const POST_FORMAT_OPTIONS = { endOfLine: "lf", parser: "mdx", printWidth: 140 } as const
+const POST_FORMAT_OPTIONS = { ...FORMAT_OPTIONS, parser: "mdx" } as const
 
 export type FrontmatterValue = boolean | number | string | readonly string[] | undefined
 

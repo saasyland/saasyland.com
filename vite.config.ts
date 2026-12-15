@@ -1,6 +1,7 @@
 import { resolve } from "node:path"
 import { type PluginOption, type UserConfig, defineConfig, lazyPlugins, loadEnv } from "vite-plus"
 
+import { FORMAT_OPTIONS } from "./src/data/format.ts"
 import { LOCAL_SERVER, LOCAL_STATE } from "./src/data/local-server.ts"
 import { SONAR_LINTED_RULES, SONAR_PLUGIN, SONAR_STAND_IN_RULES } from "./src/data/sonar.ts"
 import { BUILD_FILES_DIRECTORY } from "./src/data/static-files.ts"
@@ -166,12 +167,11 @@ const ignorePatterns = [
 
 const tooling = {
   fmt: {
+    ...FORMAT_OPTIONS,
     arrowParens: "always",
     bracketSpacing: true,
-    endOfLine: "lf",
     ignorePatterns,
     jsxSingleQuote: false,
-    printWidth: 140,
     semi: false,
     singleQuote: false,
     sortImports: {

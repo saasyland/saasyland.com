@@ -1,6 +1,6 @@
 import type { JSX, ReactNode } from "react"
 
-import { Button, Heading, Link, Section, Text } from "react-email"
+import { Link, Section } from "react-email"
 import { createFormatter, createTranslator } from "use-intl"
 
 import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
@@ -11,12 +11,13 @@ import { OAUTH_PROVIDERS } from "~/src/data/auth"
 import type emailMessages from "~/messages/en-US/emails.existing-account-email.json"
 import { APP_NAME } from "~/src/presentation/branding"
 import { EmailBrandHeader } from "~/src/presentation/emails/email-brand-header"
+import { EmailButton } from "~/src/presentation/emails/email-button"
 import { EmailFallbackLink } from "~/src/presentation/emails/email-fallback-link"
+import { EmailHeading } from "~/src/presentation/emails/email-heading"
 import { EmailLayout } from "~/src/presentation/emails/email-layout"
+import { EmailFooter, EmailLead, EmailNote } from "~/src/presentation/emails/email-paragraph"
 
 export const EXISTING_ACCOUNT_EMAIL_NAMESPACE = "emails.existing-account-email"
-
-const PARAGRAPH_CLASSNAME = "m-0 mb-6 text-base text-neutral-600"
 
 interface ExistingAccountEmailProps {
   readonly locale: SupportedLocale
@@ -57,17 +58,13 @@ export const ExistingAccountEmail = ({
     <EmailLayout lang={locale} preview={t("preview", { appName: APP_NAME })}>
       <EmailBrandHeader />
       <Section>
-        <Heading className="m-0 mb-4 text-2xl font-bold">{t("heading", { appName: APP_NAME })}</Heading>
-        <Text className={PARAGRAPH_CLASSNAME}>{t("body", { appName: APP_NAME, name })}</Text>
-        {methods.length > 0 && (
-          <Text className={PARAGRAPH_CLASSNAME}>{t("methods", { methods: format.list(methods, { type: "disjunction" }) })}</Text>
-        )}
-        <Button href={signInUrl} className="box-border rounded-md bg-neutral-900 px-5 py-3 text-center text-base text-white no-underline">
-          {t("button")}
-        </Button>
+        <EmailHeading>{t("heading", { appName: APP_NAME })}</EmailHeading>
+        <EmailLead>{t("body", { appName: APP_NAME, name })}</EmailLead>
+        {methods.length > 0 && <EmailLead>{t("methods", { methods: format.list(methods, { type: "disjunction" }) })}</EmailLead>}
+        <EmailButton href={signInUrl}>{t("button")}</EmailButton>
         <EmailFallbackLink label={t("fallback")} url={signInUrl} />
-        <Text className="mt-6 mb-0 text-base text-neutral-600">{t.rich("resetPassword", { link: resetLink })}</Text>
-        <Text className="mt-6 text-sm text-neutral-500">{t("footer")}</Text>
+        <EmailNote>{t.rich("resetPassword", { link: resetLink })}</EmailNote>
+        <EmailFooter>{t("footer")}</EmailFooter>
       </Section>
     </EmailLayout>
   )

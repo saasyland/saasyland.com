@@ -16,6 +16,8 @@ import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
 import { useEmailLinkResend } from "~/src/hooks/use-email-link-resend"
 import { usePrefilledEmail } from "~/src/hooks/use-prefilled-email"
 
+import { AUTH_FIELD_CLASSES } from "~/src/data/auth"
+
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldGroup, FieldLabel } from "~/src/presentation/components/shadcn/field"
 import { Input } from "~/src/presentation/components/shadcn/input"
@@ -105,7 +107,7 @@ export const ForgotPasswordForm = (): JSX.Element => {
                   aria-describedby="forgot-password-email-error"
                   aria-invalid={isInvalid}
                   autoComplete="email"
-                  className="h-11 px-3 text-foreground transition-[border-color,box-shadow] duration-200 ease-exp"
+                  className={AUTH_FIELD_CLASSES.INPUT}
                   id="forgot-password-email"
                   name={field.name}
                   onBlur={field.handleBlur}
@@ -131,7 +133,7 @@ export const ForgotPasswordForm = (): JSX.Element => {
 
       <Button
         aria-label={t("form.submit")}
-        className="h-11 w-full gap-2 px-5 text-body-sm font-semibold transition-[background-color,color,translate]"
+        className={AUTH_FIELD_CLASSES.SUBMIT}
         data-testid="forgot-password-form-submit-button"
         isPending={resetLink.isPending}
         type="submit"

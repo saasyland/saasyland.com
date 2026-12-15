@@ -18,6 +18,8 @@ import { acceptInvitationMutation } from "~/src/modules/invitation/use-cases/acc
 import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
+import { AUTH_FIELD_CLASSES } from "~/src/data/auth"
+
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldGroup, FieldLabel } from "~/src/presentation/components/shadcn/field"
 import { Input } from "~/src/presentation/components/shadcn/input"
@@ -99,7 +101,7 @@ export const AcceptInvitationForm = ({ email, token }: AcceptInvitationFormProps
                   aria-describedby="invite-name-error"
                   aria-invalid={isInvalid}
                   autoComplete="name"
-                  className="h-11 px-3 text-foreground transition-[border-color,box-shadow] duration-200 ease-exp"
+                  className={AUTH_FIELD_CLASSES.INPUT}
                   id="invite-name"
                   name={field.name}
                   onBlur={field.handleBlur}
@@ -160,11 +162,7 @@ export const AcceptInvitationForm = ({ email, token }: AcceptInvitationFormProps
         {(password) => <PasswordRequirements id="invite-password-requirements" password={password} />}
       </form.Subscribe>
 
-      <Button
-        className="h-11 w-full gap-2 px-5 text-body-sm font-semibold transition-[background-color,color,translate]"
-        isPending={accept.isPending}
-        type="submit"
-      >
+      <Button className={AUTH_FIELD_CLASSES.SUBMIT} isPending={accept.isPending} type="submit">
         {accept.isPending && <Loader2 aria-hidden className="size-4 animate-spin" strokeWidth={1.5} />}
         {t(accept.isPending ? "pages.auth.invite.form.submitting" : "pages.auth.invite.form.submit")}
       </Button>

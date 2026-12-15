@@ -16,6 +16,8 @@ import { moveCourseMutation } from "~/src/modules/course/use-cases/move-course"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
+import { ADMIN_PAGE_CLASS } from "~/src/data/admin"
+
 import { pageHead } from "~/src/lib/seo"
 
 import { LinkButton } from "~/src/presentation/components/shadcn/button"
@@ -48,7 +50,7 @@ const CoursesPage = (): JSX.Element => {
   })
 
   return (
-    <div className="flex w-full animate-in flex-col space-y-8 duration-500 fade-in-50">
+    <div className={ADMIN_PAGE_CLASS}>
       <PageHeader
         actions={
           <>

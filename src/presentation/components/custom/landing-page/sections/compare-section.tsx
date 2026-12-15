@@ -5,7 +5,7 @@ import { useFormatter, useTranslations } from "use-intl/react"
 
 import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
 
-import { AUTH_COST_PER_USER, FIRST_REVENUE_MILESTONE } from "~/src/data/marketing"
+import { AUTH_COST_PER_USER, FIRST_REVENUE_MILESTONE, SECTION_CLASSES } from "~/src/data/marketing"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
@@ -26,10 +26,10 @@ export const CompareSection = ({ children }: { readonly children?: ReactNode }):
 
   return (
     <section className="relative border-t border-border">
-      <div className="mx-auto w-full max-w-site px-6 py-section md:px-10 md:py-32">
+      <div className={SECTION_CLASSES.CONTAINER}>
         <Reveal variant="heading">
           <h2 className="max-w-[16ch] text-headline-peak text-balance text-foreground">{t("title")}</h2>
-          <p className="mt-5 max-w-2xl text-lead text-pretty text-muted-foreground">{t("description")}</p>
+          <p className={SECTION_CLASSES.LEAD}>{t("description")}</p>
         </Reveal>
 
         <Reveal className="mt-14 md:mt-20" delay={TABLE_DELAY_MS}>

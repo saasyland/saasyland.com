@@ -1,7 +1,7 @@
 import type { JSX } from "react"
 
 import type { models } from "@polar-sh/sdk/2026-10"
-import { Button, Heading, Section, Text } from "react-email"
+import { Section, Text } from "react-email"
 import { createFormatter, createTranslator } from "use-intl"
 
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
@@ -9,11 +9,12 @@ import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.con
 import type { CurrencyCode } from "~/src/modules/_core/constants/currency"
 
 import type emailMessages from "~/messages/en-US/emails.unmatched-order-alert-email.json"
+import { EmailButton } from "~/src/presentation/emails/email-button"
+import { EmailHeading } from "~/src/presentation/emails/email-heading"
 import { EMAIL_DATE_TIME_FORMAT, EmailLayout } from "~/src/presentation/emails/email-layout"
+import { EmailFooter, EmailParagraph } from "~/src/presentation/emails/email-paragraph"
 
 export const UNMATCHED_ORDER_ALERT_EMAIL_NAMESPACE = "emails.unmatched-order-alert-email"
-
-const PARAGRAPH_CLASSNAME = "m-0 mb-4 text-base text-neutral-600"
 
 const DETAILS = ["order", "date", "tier", "amount", "email", "name"] as const
 
@@ -61,21 +62,18 @@ export const UnmatchedOrderAlertEmail = ({
   return (
     <EmailLayout lang={locale} preview={t("preview", { tier: tierName })}>
       <Section>
-        <Heading className="m-0 mb-4 text-2xl font-bold">{t("heading")}</Heading>
-        <Text className={PARAGRAPH_CLASSNAME}>{t("intro", { tier: tierName })}</Text>
+        <EmailHeading>{t("heading")}</EmailHeading>
+        <EmailParagraph>{t("intro", { tier: tierName })}</EmailParagraph>
         {DETAILS.map((detail) => (
           <Text className="m-0 mb-3 text-base text-neutral-900" key={detail}>
             <span className="block text-sm text-neutral-500">{t(`details.${detail}`)}</span>
             {values[detail]}
           </Text>
         ))}
-        <Button
-          className="mt-3 box-border rounded-md bg-neutral-900 px-5 py-3 text-center text-base text-white no-underline"
-          href={polarUrl}
-        >
+        <EmailButton className="mt-3" href={polarUrl}>
           {t("open")}
-        </Button>
-        <Text className="mt-6 text-sm text-neutral-500">{t("recovery")}</Text>
+        </EmailButton>
+        <EmailFooter>{t("recovery")}</EmailFooter>
       </Section>
     </EmailLayout>
   )

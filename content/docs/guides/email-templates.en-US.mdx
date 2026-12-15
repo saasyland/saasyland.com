@@ -13,7 +13,7 @@ A template contains markup only and exports its namespace. It translates with `c
 ```tsx title="src/presentation/emails/verify-email.tsx"
 import type { JSX } from "react"
 
-import { Button, Heading, Section, Text } from "react-email"
+import { Section } from "react-email"
 import { createTranslator } from "use-intl"
 
 import { EMAIL_LINK_LIFETIME_HOURS } from "~/src/integrations/better-auth/auth.constants"
@@ -22,8 +22,11 @@ import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import type emailMessages from "~/messages/en-US/emails.verify-email.json"
 import { APP_NAME } from "~/src/presentation/branding"
 import { EmailBrandHeader } from "~/src/presentation/emails/email-brand-header"
+import { EmailButton } from "~/src/presentation/emails/email-button"
 import { EmailFallbackLink } from "~/src/presentation/emails/email-fallback-link"
+import { EmailHeading } from "~/src/presentation/emails/email-heading"
 import { EmailLayout } from "~/src/presentation/emails/email-layout"
+import { EmailFooter, EmailLead, EmailNote } from "~/src/presentation/emails/email-paragraph"
 
 export const VERIFY_EMAIL_NAMESPACE = "emails.verify-email"
 
@@ -41,19 +44,19 @@ export const VerifyEmail = ({ messages, locale, name, verifyUrl }: Readonly<Veri
     <EmailLayout lang={locale} preview={t("preview", { appName: APP_NAME })}>
       <EmailBrandHeader />
       <Section>
-        <Heading className="m-0 mb-4 text-2xl font-bold">{t("heading")}</Heading>
-        <Text className="m-0 mb-6 text-base text-neutral-600">{t("body", { name })}</Text>
-        <Button href={verifyUrl} className="box-border rounded-md bg-neutral-900 px-5 py-3 text-center text-base text-white no-underline">
-          {t("button")}
-        </Button>
-        <Text className="mt-6 mb-0 text-base text-neutral-600">{t("expiry", { hours: EMAIL_LINK_LIFETIME_HOURS })}</Text>
+        <EmailHeading>{t("heading")}</EmailHeading>
+        <EmailLead>{t("body", { name })}</EmailLead>
+        <EmailButton href={verifyUrl}>{t("button")}</EmailButton>
+        <EmailNote>{t("expiry", { hours: EMAIL_LINK_LIFETIME_HOURS })}</EmailNote>
         <EmailFallbackLink label={t("fallback")} url={verifyUrl} />
-        <Text className="mt-6 text-sm text-neutral-500">{t("footer")}</Text>
+        <EmailFooter>{t("footer")}</EmailFooter>
       </Section>
     </EmailLayout>
   )
 }
 ```
+
+The heading, the paragraphs and the button come from `email-heading.tsx`, `email-paragraph.tsx` (`EmailLead` before a button, `EmailParagraph`, `EmailNote` after it and `EmailFooter`) and `email-button.tsx`, so every email shares one set of styles.
 
 ## Messages
 

@@ -8,6 +8,8 @@ import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
+import { ADMIN_PAGE_CLASS } from "~/src/data/admin"
+
 import { blogPostsQuery } from "~/src/lib/blog-posts"
 import { pageHead } from "~/src/lib/seo"
 
@@ -22,7 +24,7 @@ const BlogPage = (): JSX.Element => {
   const t = useTranslations("pages.admin.blog")
 
   return (
-    <div className="flex w-full animate-in flex-col space-y-8 duration-500 fade-in-50">
+    <div className={ADMIN_PAGE_CLASS}>
       <PageHeader actions={<NewPostDialog />} description={t("description")} title={t("title")} />
 
       <BlogPostGrid />

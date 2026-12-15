@@ -19,6 +19,7 @@ import { localeField } from "~/src/modules/_core/utils/zod-fields"
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 import { useFormLocale } from "~/src/hooks/use-form-locale"
 
+import { ADMIN_PAGE_CLASS } from "~/src/data/admin"
 import { BLOG_AUTHOR, BLOG_TAGS, type BlogTag } from "~/src/data/blog"
 
 import { isFilled } from "~/src/lib/localized-form"
@@ -433,7 +434,7 @@ export const PostEditor = ({ data, slug, today }: PostEditorProps): JSX.Element 
 
   return (
     <form
-      className="flex w-full animate-in flex-col space-y-8 duration-500 fade-in-50"
+      className={ADMIN_PAGE_CLASS}
       noValidate
       onSubmit={(event) => {
         void submitForm(event, form, languages.showFirstInvalid)

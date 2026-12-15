@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { Button, Heading, Text } from "react-email"
+import { Text } from "react-email"
 import { createTranslator } from "use-intl"
 
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
@@ -11,7 +11,10 @@ import { NEWSLETTER_SENDING } from "~/src/data/newsletter"
 
 import type emailMessages from "~/messages/en-US/emails.newsletter-confirmation-email.json"
 import { APP_DOMAIN, CONTACT_EMAIL } from "~/src/presentation/branding"
+import { EmailButton } from "~/src/presentation/emails/email-button"
+import { EmailHeading } from "~/src/presentation/emails/email-heading"
 import { EmailLayout } from "~/src/presentation/emails/email-layout"
+import { EmailFooter, EmailLead } from "~/src/presentation/emails/email-paragraph"
 
 export const NEWSLETTER_CONFIRMATION_NAMESPACE = "emails.newsletter-confirmation-email"
 
@@ -30,12 +33,10 @@ export const NewsletterConfirmationEmail = ({ messages, confirmUrl, locale }: Re
 
   return (
     <EmailLayout lang={locale} preview={t("preview")}>
-      <Heading className="m-0 mb-4 text-2xl font-bold">{t("heading")}</Heading>
-      <Text className="m-0 mb-6 text-base text-neutral-600">{t("body", { appDomain: APP_DOMAIN, sending: NEWSLETTER_SENDING })}</Text>
-      <Button href={confirmUrl} className="box-border rounded-md bg-neutral-900 px-5 py-3 text-center text-base text-white no-underline">
-        {t("button")}
-      </Button>
-      <Text className="mt-6 text-sm text-neutral-500">{t("footer", { hours: CONFIRMATION_WINDOW_IN_HOURS })}</Text>
+      <EmailHeading>{t("heading")}</EmailHeading>
+      <EmailLead>{t("body", { appDomain: APP_DOMAIN, sending: NEWSLETTER_SENDING })}</EmailLead>
+      <EmailButton href={confirmUrl}>{t("button")}</EmailButton>
+      <EmailFooter>{t("footer", { hours: CONFIRMATION_WINDOW_IN_HOURS })}</EmailFooter>
       <Text className="m-0 text-sm text-neutral-500">
         <a className="text-neutral-500 underline" href={`mailto:${CONTACT_EMAIL}`}>
           {CONTACT_EMAIL}

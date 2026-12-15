@@ -2,6 +2,7 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
+import { SECTION_CLASSES } from "~/src/data/marketing"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
 import { ConceptLoop } from "~/src/presentation/components/custom/landing-page/components/concept-loop"
@@ -16,10 +17,10 @@ export const StudioSection = (): JSX.Element => {
 
   return (
     <section className="relative border-t border-border" id={MARKETING_SECTION_IDS.TOOLKIT}>
-      <div className="mx-auto w-full max-w-site px-6 py-section md:px-10 md:py-32">
+      <div className={SECTION_CLASSES.CONTAINER}>
         <Reveal variant="heading">
           <h2 className="max-w-[18ch] text-headline-peak text-balance text-foreground">{t("title")}</h2>
-          <p className="mt-5 max-w-2xl text-lead text-pretty text-muted-foreground">{t("description")}</p>
+          <p className={SECTION_CLASSES.LEAD}>{t("description")}</p>
         </Reveal>
 
         <Reveal className="mt-14 md:mt-20">

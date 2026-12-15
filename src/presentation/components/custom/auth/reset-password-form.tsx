@@ -19,6 +19,8 @@ import { verificationZodSchemas } from "~/src/modules/verification/verification.
 import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
+import { AUTH_FIELD_CLASSES } from "~/src/data/auth"
+
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldLabel } from "~/src/presentation/components/shadcn/field"
 
@@ -127,7 +129,7 @@ export const ResetPasswordForm = ({ token }: { readonly token: string }): JSX.El
 
       <Button
         aria-label={t("submit")}
-        className="h-11 w-full gap-2 px-5 text-body-sm font-semibold transition-[background-color,color,translate]"
+        className={AUTH_FIELD_CLASSES.SUBMIT}
         data-testid="reset-password-form-submit-button"
         isPending={resetPassword.isPending}
         type="submit"

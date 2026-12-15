@@ -7,6 +7,8 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 import type { Course } from "~/src/modules/course/course.types"
 import { currentCoursesQuery } from "~/src/modules/course/use-cases/get-current-courses"
 
+import { SECTION_CLASSES } from "~/src/data/marketing"
+
 import { Card, CardAction, CardContent, CardHeader } from "~/src/presentation/components/shadcn/card"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
@@ -51,7 +53,7 @@ const ChaptersPending = ({ compact }: { readonly compact: boolean }): JSX.Elemen
 
 export const CataloguePending = (): JSX.Element => (
   <section aria-busy="true" className="relative">
-    <div className="mx-auto w-full max-w-site px-6 py-section md:px-10 md:py-32">
+    <div className={SECTION_CLASSES.CONTAINER}>
       <Skeleton className="h-lh w-full max-w-[14ch] scale-y-75 text-headline-peak" />
       <div className="mt-6 flex max-w-2xl flex-col text-lead">
         <Skeleton className="h-lh w-full scale-y-70" />

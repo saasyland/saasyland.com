@@ -5,6 +5,8 @@ import type { UserStatus } from "~/src/modules/user/user.utils"
 
 import type { BadgeVariant } from "~/src/presentation/components/shadcn/badge"
 
+export const ADMIN_PAGE_CLASS = "flex w-full animate-in flex-col space-y-8 duration-500 fade-in-50"
+
 export const USER_STATUS_BADGES: Record<UserStatus, BadgeVariant> = {
   [USER_STATUS.ACTIVE]: "accent",
   [USER_STATUS.BANNED]: "destructive",

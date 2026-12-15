@@ -3,6 +3,11 @@ import { NONE } from "@saasyland/stack"
 import { CLI_GENERATION, CLI_TEMPLATE_SUPPORT } from "~/src/data/cli"
 import { FEATURE_STATUS, type FeatureStatus, MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
+export const SECTION_CLASSES = {
+  CONTAINER: "mx-auto w-full max-w-site px-6 py-section md:px-10 md:py-32",
+  LEAD: "mt-5 max-w-2xl text-lead text-pretty text-muted-foreground",
+} as const
+
 export const FOOTER_SECTIONS = [MARKETING_SECTION_IDS.FOUNDATION, MARKETING_SECTION_IDS.PRICING, MARKETING_SECTION_IDS.FAQ] as const
 
 export const REACTPROJECTS_ACCESS: FeatureStatus = FEATURE_STATUS.ARRIVING

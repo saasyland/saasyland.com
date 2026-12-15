@@ -18,6 +18,8 @@ import { verifyTotpMutation } from "~/src/modules/two-factor/use-cases/verify-to
 import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
+import { AUTH_FIELD_CLASSES } from "~/src/data/auth"
+
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldLabel } from "~/src/presentation/components/shadcn/field"
 import { Input } from "~/src/presentation/components/shadcn/input"
@@ -25,8 +27,6 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from "~/src/presentation/compon
 
 import { AuthError } from "~/src/presentation/components/custom/auth/auth-error"
 import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
-
-const SUBMIT_CLASS = "h-11 w-full gap-2 px-5 text-body-sm font-semibold transition-[background-color,color,translate]"
 
 const totpSchema = twoFactorZodSchemas.verifyTotp.required({ trustDevice: true })
 const backupCodeSchema = twoFactorZodSchemas.verifyBackupCode.required({ trustDevice: true })
@@ -116,7 +116,12 @@ const TotpForm = (): JSX.Element => {
 
       {failure !== undefined && <AuthError message={failure} />}
 
-      <Button className={SUBMIT_CLASS} data-testid="two-factor-form-submit-button" isPending={verifyTotp.isPending} type="submit">
+      <Button
+        className={AUTH_FIELD_CLASSES.SUBMIT}
+        data-testid="two-factor-form-submit-button"
+        isPending={verifyTotp.isPending}
+        type="submit"
+      >
         {verifyTotp.isPending && <Loader2 aria-hidden className="size-4 animate-spin" strokeWidth={1.5} />}
         {t(verifyTotp.isPending ? "submitting" : "submit")}
       </Button>
@@ -201,7 +206,12 @@ const BackupCodeForm = (): JSX.Element => {
 
       {failure !== undefined && <AuthError message={failure} />}
 
-      <Button className={SUBMIT_CLASS} data-testid="two-factor-backup-submit-button" isPending={verifyBackupCode.isPending} type="submit">
+      <Button
+        className={AUTH_FIELD_CLASSES.SUBMIT}
+        data-testid="two-factor-backup-submit-button"
+        isPending={verifyBackupCode.isPending}
+        type="submit"
+      >
         {verifyBackupCode.isPending && <Loader2 aria-hidden className="size-4 animate-spin" strokeWidth={1.5} />}
         {t(verifyBackupCode.isPending ? "submitting" : "submit")}
       </Button>

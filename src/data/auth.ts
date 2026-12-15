@@ -37,6 +37,11 @@ export const SETTINGS_TABS = [
 
 export type SettingsTab = (typeof SETTINGS_TAB)[keyof typeof SETTINGS_TAB]
 
+export const AUTH_FIELD_CLASSES = {
+  INPUT: "h-11 px-3 text-foreground transition-[border-color,box-shadow] duration-200 ease-exp",
+  SUBMIT: "h-11 w-full gap-2 px-5 text-body-sm font-semibold transition-[background-color,color,translate]",
+} as const
+
 export const SETTINGS_LAYOUT_CLASS = "grid w-full gap-6 lg:grid-cols-[13rem_minmax(0,48rem)] lg:items-start lg:gap-10"
 
 export const SETTINGS_ROW_CLASS = "gap-3 px-(--card-spacing) py-4 @md/field-group:gap-8"

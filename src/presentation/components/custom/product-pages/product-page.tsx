@@ -4,9 +4,9 @@ import { ArrowRight } from "lucide-react"
 
 import { MotionProvider } from "~/src/providers/motion-provider"
 
-import { CopyButton } from "~/src/presentation/components/custom/copy-button"
+import { SECTION_CLASSES } from "~/src/data/marketing"
 
-const CONTAINER_CLASSNAME = "mx-auto w-full max-w-site px-6 py-section md:px-10 md:py-32"
+import { CopyButton } from "~/src/presentation/components/custom/copy-button"
 
 export const ArrowGlyph = (): JSX.Element => (
   <ArrowRight
@@ -55,9 +55,9 @@ interface ProductSectionProps {
 
 export const ProductSection = ({ children, id, lead, title }: ProductSectionProps): JSX.Element => (
   <section className="relative border-t border-border" id={id}>
-    <div className={CONTAINER_CLASSNAME}>
+    <div className={SECTION_CLASSES.CONTAINER}>
       <h2 className="max-w-[22ch] text-headline-peak text-balance text-foreground">{title}</h2>
-      {lead !== undefined && <p className="mt-5 max-w-2xl text-lead text-pretty text-muted-foreground">{lead}</p>}
+      {lead !== undefined && <p className={SECTION_CLASSES.LEAD}>{lead}</p>}
       {children !== undefined && <div className="mt-12 md:mt-16">{children}</div>}
     </div>
   </section>
@@ -105,9 +105,9 @@ interface ProductCallToActionProps {
 
 export const ProductCallToAction = ({ children, lead, title }: ProductCallToActionProps): JSX.Element => (
   <section className="relative border-t border-border">
-    <div className={CONTAINER_CLASSNAME}>
+    <div className={SECTION_CLASSES.CONTAINER}>
       <h2 className="max-w-[20ch] text-headline-peak text-balance text-foreground">{title}</h2>
-      <p className="mt-5 max-w-2xl text-lead text-pretty text-muted-foreground">{lead}</p>
+      <p className={SECTION_CLASSES.LEAD}>{lead}</p>
       <ProductActions>{children}</ProductActions>
     </div>
   </section>

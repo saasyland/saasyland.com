@@ -1,15 +1,15 @@
 import type { JSX } from "react"
 
-import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
+import { SECTION_CLASSES } from "~/src/data/marketing"
 
-const CONTAINER_CLASSNAME = "mx-auto w-full max-w-site px-6 py-section md:px-10 md:py-32"
+import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
 const ITEMS = ["first", "second", "third", "fourth"] as const
 
 export const ProductPagePending = (): JSX.Element => (
   <div aria-busy="true">
     <section className="relative">
-      <div className={CONTAINER_CLASSNAME}>
+      <div className={SECTION_CLASSES.CONTAINER}>
         <Skeleton className="h-lh w-full max-w-[14ch] scale-y-75 text-headline-peak" />
         <div className="mt-5 flex max-w-2xl flex-col text-lead">
           <Skeleton className="h-lh w-full scale-y-70" />
@@ -23,7 +23,7 @@ export const ProductPagePending = (): JSX.Element => (
       </div>
     </section>
     <section className="relative border-t border-border">
-      <div className={CONTAINER_CLASSNAME}>
+      <div className={SECTION_CLASSES.CONTAINER}>
         <Skeleton className="h-lh w-full max-w-[16ch] scale-y-75 text-headline-peak" />
         <div className="mt-5 flex max-w-2xl flex-col text-lead">
           <Skeleton className="h-lh w-full scale-y-70" />

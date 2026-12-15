@@ -43,7 +43,7 @@ export const confirmNewsletterSubscription = createServerFn({ method: "POST" })
         unsubscribedAt: sql`null`,
       })
       .where(and(eq(newsletterSubscriber.confirmationToken, token), gt(newsletterSubscriber.confirmationExpiresAt, now)))
-      .returning({ email: newsletterSubscriber.email, locale: newsletterSubscriber.locale })
+      .returning({ email: newsletterSubscriber.email, id: newsletterSubscriber.id, locale: newsletterSubscriber.locale })
 
     if (!confirmed) {
       return { confirmed: false }
@@ -66,7 +66,7 @@ export const confirmNewsletterSubscription = createServerFn({ method: "POST" })
         to: CONTACT_EMAIL,
       })
     } catch (error) {
-      console.error(`[newsletter] owner notification failed for ${confirmed.email}`, error)
+      console.error(`[newsletter] owner notification failed for subscriber ${confirmed.id}`, error)
     }
 
     return { confirmed: true }

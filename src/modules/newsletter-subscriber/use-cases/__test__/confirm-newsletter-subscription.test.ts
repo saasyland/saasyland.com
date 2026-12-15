@@ -27,10 +27,11 @@ const HEADERS = new Headers()
 
 const TOKEN = "d".repeat(NEWSLETTER_TOKEN_LENGTH)
 const ADDRESS = "ada@example.com"
+const SUBSCRIBER_ID = "01900000-0000-7000-8000-0000000000e1"
 const POLISH: SupportedLocale = "pl-PL"
 
 const dbMocks = vi.hoisted(() => {
-  const returning = vi.fn<() => Promise<{ email: string; locale: string }[]>>()
+  const returning = vi.fn<() => Promise<{ email: string; id: string; locale: string }[]>>()
   const where = vi.fn<() => { returning: typeof returning }>().mockReturnValue({ returning })
   const set = vi.fn<(update: Record<string, unknown>) => { where: typeof where }>().mockReturnValue({ where })
   const updateMock = vi.fn<() => { set: typeof set }>().mockReturnValue({ set })
@@ -55,7 +56,7 @@ afterEach(() => {
 
 const mockMatchingToken = (): void => {
   dbMocks.updateMock.mockClear()
-  dbMocks.returning.mockResolvedValue([{ email: ADDRESS, locale: "en-US" }])
+  dbMocks.returning.mockResolvedValue([{ email: ADDRESS, id: SUBSCRIBER_ID, locale: "en-US" }])
 }
 
 describe("confirm-newsletter-subscription", () => {
@@ -78,7 +79,7 @@ describe("confirm-newsletter-subscription", () => {
   it("writes the owner notification in the default language and names the language the subscriber chose", async () => {
     expect.hasAssertions()
     mockMatchingToken()
-    dbMocks.returning.mockResolvedValue([{ email: ADDRESS, locale: POLISH }])
+    dbMocks.returning.mockResolvedValue([{ email: ADDRESS, id: SUBSCRIBER_ID, locale: POLISH }])
 
     await confirmNewsletterSubscription({ data: { token: TOKEN } })
 
@@ -120,7 +121,11 @@ describe("confirm-newsletter-subscription", () => {
 
     await expect(confirmNewsletterSubscription({ data: { token: TOKEN } })).resolves.toMatchObject({ confirmed: true })
 
-    expect(consoleError).toHaveBeenCalledOnce()
+    expect(consoleError).toHaveBeenCalledExactlyOnceWith(
+      `[newsletter] owner notification failed for subscriber ${SUBSCRIBER_ID}`,
+      expect.any(Error),
+    )
+    expect(JSON.stringify(consoleError.mock.calls)).not.toContain(ADDRESS)
     consoleError.mockRestore()
   })
 

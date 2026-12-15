@@ -390,10 +390,6 @@ export const mdxProblems = (translation: Translation): string[] => {
     problems.push(`Unresolved translation marker in ${label}`)
   }
 
-  if (label.startsWith(BLOG_PREFIX)) {
-    problems.push(...postMdxProblems(frontmatter(target).content).map((problem) => `${label}, ${problem}`))
-  }
-
   if (textOutsideJsxTags(proseWithoutCode(target).replaceAll(ESCAPED_BRACE_PATTERN, "")).some((text) => BRACE_PATTERN.test(text))) {
     problems.push(`A brace outside code in ${label} is an MDX expression, which fails when the page renders`)
   }
@@ -415,6 +411,14 @@ export const mdxProblems = (translation: Translation): string[] => {
 
   return isChangelogEntry ? problems : [...problems, ...untranslatedFieldProblems(translation), ...dateProblems(translation)]
 }
+
+export const postCodeProblems = ({ label, target }: Pick<Translation, "label" | "target">): string[] =>
+  postMdxProblems(frontmatter(target).content).map((problem) => `${label}, ${problem}`)
+
+const postProblems = (): string[] =>
+  listFiles(join(CONTENT_DIR, BLOG_PREFIX))
+    .filter((path) => path.endsWith(".mdx"))
+    .flatMap((path) => postCodeProblems({ label: relative(CONTENT_DIR, path), target: readFileSync(path, "utf8") }))
 
 const metaProblems = ({ label, source, target }: Translation): string[] => {
   const sourcePages = metaSchema.parse(JSON.parse(source)).pages
@@ -481,6 +485,7 @@ export const pullRequestEntryProblems = (ref: string): string[] => {
 if (import.meta.main) {
   const problems = [
     ...sourcePages().flatMap((page) => pageProblems(page)),
+    ...postProblems(),
     ...duplicateSnippetProblems(docsTranslations()),
     ...pullRequestEntryProblems(process.env["GITHUB_REF"] ?? ""),
   ]

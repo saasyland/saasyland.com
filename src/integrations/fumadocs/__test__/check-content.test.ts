@@ -3,7 +3,14 @@ import { describe, expect, it } from "vite-plus/test"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { duplicateSnippetProblems, mdxProblems, pageProblems, pullRequestEntryProblems, sourcePages } from "~/scripts/check-content"
+import {
+  duplicateSnippetProblems,
+  mdxProblems,
+  pageProblems,
+  postCodeProblems,
+  pullRequestEntryProblems,
+  sourcePages,
+} from "~/scripts/check-content"
 
 const API_SURFACE = "content/docs/features/api-surface"
 const API_SURFACE_LABEL = "docs/features/api-surface.pl-PL.mdx"
@@ -241,19 +248,13 @@ describe("check-content MDX expressions", () => {
 })
 
 describe("check-content blog posts", () => {
-  it("fails a post whose MDX imports a module or runs an expression, and leaves the same MDX in the docs to the docs' own checks", () => {
-    const code = 'import { env } from "cloudflare:workers"\n\n<Callout title={env.AUTH_SECRET} />'
-    const source = page(code)
+  it("fails a post whose MDX imports a module or runs an expression, and names the post and the line", () => {
+    const target = page('import { env } from "cloudflare:workers"\n\n<Callout title={env.AUTH_SECRET} />')
 
-    expect(mdxProblems({ label: POST_LABEL, locale: "de-DE", source, target: source })).toStrictEqual(
-      expect.arrayContaining([
-        `${POST_LABEL}, line 2: an import or export statement runs code`,
-        `${POST_LABEL}, line 4: <Callout> has an attribute that is code rather than text, a literal or a frontmatter field`,
-      ]),
-    )
-    expect(mdxProblems({ label: EXAMPLE_LABEL, locale: "de-DE", source, target: source })).not.toContainEqual(
-      expect.stringContaining("runs code"),
-    )
+    expect(postCodeProblems({ label: POST_LABEL, target })).toStrictEqual([
+      `${POST_LABEL}, line 2: an import or export statement runs code`,
+      `${POST_LABEL}, line 4: <Callout> has an attribute that is code rather than text, a literal or a frontmatter field`,
+    ])
   })
 })
 

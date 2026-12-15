@@ -66,7 +66,7 @@ export const getUserActivations = createServerFn({ method: "GET" })
 
 export const userActivationsQuery = (input: License["getUserActivations"]) =>
   queryOptions({
-    queryFn: () => getUserActivations({ data: input }),
+    queryFn: ({ signal }) => getUserActivations({ data: input, signal }),
     queryKey: [...LICENSE_QUERY_KEYS.USER_ACTIVATIONS, input],
     staleTime: LICENSE_ACTIVATIONS_STALE_MS,
   })

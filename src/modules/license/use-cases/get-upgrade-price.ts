@@ -40,4 +40,7 @@ export const getUpgradePrice = createServerFn({ method: "GET" })
   })
 
 export const upgradePriceQuery = (input: License["getUpgradePrice"]) =>
-  queryOptions({ queryFn: () => getUpgradePrice({ data: input }), queryKey: [...LICENSE_QUERY_KEYS.UPGRADE_PRICE, input.tier] })
+  queryOptions({
+    queryFn: ({ signal }) => getUpgradePrice({ data: input, signal }),
+    queryKey: [...LICENSE_QUERY_KEYS.UPGRADE_PRICE, input.tier],
+  })

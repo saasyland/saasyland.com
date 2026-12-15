@@ -21,7 +21,10 @@ export const getCurrentLicense = createServerFn({ method: "GET" })
     return { license: omit(row, ["key"]) }
   })
 
-export const currentLicenseQuery = queryOptions({ queryFn: () => getCurrentLicense(), queryKey: LICENSE_QUERY_KEYS.CURRENT })
+export const currentLicenseQuery = queryOptions({
+  queryFn: ({ signal }) => getCurrentLicense({ signal }),
+  queryKey: LICENSE_QUERY_KEYS.CURRENT,
+})
 
 const setupPollInterval = (
   license: Pick<License["select"], "activatedAt" | "deliveredAt" | "polarLicenseKeyId" | "status"> | undefined,

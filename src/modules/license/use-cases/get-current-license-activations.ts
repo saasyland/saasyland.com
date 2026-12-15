@@ -42,6 +42,6 @@ interface IssuedLicenseKey {
 
 export const licenseActivationsQuery = ({ polarLicenseKeyId, tier }: IssuedLicenseKey) =>
   queryOptions({
-    queryFn: () => getCurrentLicenseActivations(),
+    queryFn: ({ signal }) => getCurrentLicenseActivations({ signal }),
     queryKey: [...LICENSE_QUERY_KEYS.ACTIVATIONS, polarLicenseKeyId, tier],
   })

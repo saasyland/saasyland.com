@@ -44,4 +44,7 @@ export const getUnlicensedOrders = createServerFn({ method: "GET" })
     }
   })
 
-export const unlicensedOrdersQuery = queryOptions({ queryFn: () => getUnlicensedOrders(), queryKey: LICENSE_QUERY_KEYS.UNLICENSED_ORDERS })
+export const unlicensedOrdersQuery = queryOptions({
+  queryFn: ({ signal }) => getUnlicensedOrders({ signal }),
+  queryKey: LICENSE_QUERY_KEYS.UNLICENSED_ORDERS,
+})

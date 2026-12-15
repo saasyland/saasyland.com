@@ -32,4 +32,7 @@ export const getLicenseCounts = createServerFn({ method: "GET" })
     }
   })
 
-export const licenseCountsQuery = queryOptions({ queryFn: () => getLicenseCounts(), queryKey: LICENSE_QUERY_KEYS.COUNTS })
+export const licenseCountsQuery = queryOptions({
+  queryFn: ({ signal }) => getLicenseCounts({ signal }),
+  queryKey: LICENSE_QUERY_KEYS.COUNTS,
+})

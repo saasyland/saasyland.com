@@ -38,6 +38,6 @@ export const getUserLicense = createServerFn({ method: "GET" })
 
 export const userLicenseQuery = (input: License["getUserLicense"]) =>
   queryOptions({
-    queryFn: () => getUserLicense({ data: input }),
+    queryFn: ({ signal }) => getUserLicense({ data: input, signal }),
     queryKey: [...LICENSE_QUERY_KEYS.USER, input],
   })

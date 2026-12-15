@@ -18,7 +18,10 @@ export const getCurrentLicenseKey = createServerFn({ method: "GET" })
     return { key: license?.key }
   })
 
-export const currentLicenseKeyQuery = queryOptions({ queryFn: () => getCurrentLicenseKey(), queryKey: LICENSE_QUERY_KEYS.KEY })
+export const currentLicenseKeyQuery = queryOptions({
+  queryFn: ({ signal }) => getCurrentLicenseKey({ signal }),
+  queryKey: LICENSE_QUERY_KEYS.KEY,
+})
 
 export const licenseKeySetupQuery = queryOptions({
   ...currentLicenseKeyQuery,

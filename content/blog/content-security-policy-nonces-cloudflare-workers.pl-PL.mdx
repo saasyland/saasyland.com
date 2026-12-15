@@ -355,9 +355,9 @@ Jeśli Twój HTML musi być trzymany w cache na CDN, uczciwe opcje to skróty be
 
 ### Przykład z praktyki: private, bez walidatorów
 
-`src/server.ts` oznacza każdą odpowiedź HTML jako prywatną i usuwa walidatory, które plik statyczny by zachował:
+`src/lib/response-headers.ts` oznacza każdą odpowiedź HTML jako prywatną i usuwa walidatory, które plik statyczny by zachował:
 
-```ts title="src/server.ts"
+```ts title="src/lib/response-headers.ts"
 const DOCUMENT_CACHE_CONTROL = "private, no-cache"
 
 const STALE_DOCUMENT_HEADERS = ["Content-Length", "ETag", "Last-Modified"]

@@ -355,9 +355,9 @@ Nonce має бути новим щоразу, коли надсилається
 
 ### Приклад: private і без валідаторів
 
-`src/server.ts` робить кожну HTML-відповідь приватною й прибирає валідатори, які інакше зберіг би статичний файл:
+`src/lib/response-headers.ts` робить кожну HTML-відповідь приватною й прибирає валідатори, які інакше зберіг би статичний файл:
 
-```ts title="src/server.ts"
+```ts title="src/lib/response-headers.ts"
 const DOCUMENT_CACHE_CONTROL = "private, no-cache"
 
 const STALE_DOCUMENT_HEADERS = ["Content-Length", "ETag", "Last-Modified"]

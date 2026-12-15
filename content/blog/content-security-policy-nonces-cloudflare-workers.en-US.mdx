@@ -352,9 +352,9 @@ If your HTML must be cached at a CDN, the honest options are hashes with no edge
 
 ### Worked example: private, no validators
 
-`src/server.ts` makes every HTML response private and strips the validators a static file would otherwise keep:
+`src/lib/response-headers.ts` makes every HTML response private and strips the validators a static file would otherwise keep:
 
-```ts title="src/server.ts"
+```ts title="src/lib/response-headers.ts"
 const DOCUMENT_CACHE_CONTROL = "private, no-cache"
 
 const STALE_DOCUMENT_HEADERS = ["Content-Length", "ETag", "Last-Modified"]

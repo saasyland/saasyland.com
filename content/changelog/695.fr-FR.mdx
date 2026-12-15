@@ -1,0 +1,2 @@
+- Modifié : une seule correspondance des erreurs de Polar, `rethrowPolarError` et `isPolarStatus` dans `src/integrations/polar/polar.errors.ts`, remplace trois copies et six vérifications de statut écrites à la main.
+- Corrigé : l’échec de la lecture d’une commande ou de ses litiges chez Polar, et du nombre d’étoiles chez GitHub, est désormais journalisé au lieu d’être ignoré, et un remboursement lit la commande et son remboursement précédent en même temps. Voir [Commandes et clients](/docs/features/orders).

@@ -10,15 +10,15 @@ import {
   createAuthSessionFixture,
   createMissingAuthSessionResult,
 } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { ROLE_CODES, ROLE_VALUES } from "~/src/integrations/better-auth/auth.roles"
 import type { auth } from "~/src/integrations/better-auth/auth.server"
 import * as authServer from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { FLAG_FILTER } from "~/src/modules/_core/utils/pagination"
+import { FLAG_FILTER, MAX_PAGE_SIZE } from "~/src/modules/_core/utils/pagination"
 import { getUsersPageQuery, getUsersQuery } from "~/src/modules/user/use-cases/get-users"
-import { USER_STATUS } from "~/src/modules/user/user.constants"
+import { TIMEZONE_CODES, USER_STATUS, USER_STATUSES } from "~/src/modules/user/user.constants"
 import { user } from "~/src/modules/user/user.schema"
 import type { User } from "~/src/modules/user/user.types"
 import { getUserStatus } from "~/src/modules/user/user.utils"
@@ -173,6 +173,14 @@ describe("list-users", () => {
 
     expect(filtered.total).toBe(6)
     expect(filtered.pendingVerification).toBe(5)
+  })
+
+  it("filters by every role, status and time zone at once, within D1's bound-parameter limit", async () => {
+    const everyone = await idsOf({ pageSize: MAX_PAGE_SIZE })
+
+    await expect(
+      idsOf({ filters: { role: [...ROLE_VALUES], status: [...USER_STATUSES], timezone: [...TIMEZONE_CODES] }, pageSize: MAX_PAGE_SIZE }),
+    ).resolves.toStrictEqual(everyone)
   })
 
   it("rejects unsupported sort columns from table state", () => {

@@ -51,6 +51,12 @@ return { rows, total: totals.reduce((sum, row) => sum + row.total, 0) }
 
 O rate limiter em `src/modules/rate-limit/rate-limit.limiter.ts` lê os contadores que recusam uma requisição, remove uma quantidade limitada de contadores expirados e conta a requisição com um upsert atômico por limite, tudo em um único batch, para que as instâncias do Worker compartilhem os mesmos limites e uma requisição recusada não grave nada. `rateLimitBatch` devolve essas instruções para que quem o chama adicione a própria consulta ao mesmo batch; a API de licenças da CLI adiciona a consulta da licença.
 
+## Limites de uma consulta
+
+O D1 recusa uma instrução que vincula mais parâmetros do que permite ([limites do D1](https://developers.cloudflare.com/d1/platform/limits/)), e o banco de dados de teste também. Por isso, um filtro que corresponde a qualquer um de vários valores, `oneOf` em `drizzle.search.ts`, vincula a lista inteira como um único parâmetro JSON e a lê com `json_each`: uma tabela de administração filtrada por todos os países ou todos os fusos horários envia um parâmetro, e o SQLite continua encontrando as linhas pelo índice da coluna. Os testes de pedidos e de usuários filtram por todos os valores que suas tabelas oferecem.
+
+`src/integrations/drizzle-orm/__test__/d1.query-plans.test.ts` lê a primeira página das listas paginadas com `pagePlan` de `src/platform/testing/lib/d1.ts`, que executa `EXPLAIN QUERY PLAN` na instrução que lê a página, no banco de dados que as migrações constroem. O log de auditoria, as categorias, as edições da newsletter, os produtos e os usuários leem sua página na ordem de um índice e nunca ordenam a tabela inteira, como pede o guia de índices do D1 ([Use indexes](https://developers.cloudflare.com/d1/best-practices/use-indexes/)). Os clientes são a única exceção, e o teste escreve o plano deles passo a passo: um cliente é o agregado dos seus pedidos, então uma página de clientes lê todos os pedidos por `order_customer_id_idx`.
+
 ## Migrações
 
 As migrações são arquivos SQL em `src/integrations/drizzle-orm/migrations/`, geradas com `bun run db:generate` e aplicadas com `cf d1 migrations apply`. O Vitest as executa em um banco SQLite em memória. Veja [Banco de dados](/docs/tooling/database) para os comandos.

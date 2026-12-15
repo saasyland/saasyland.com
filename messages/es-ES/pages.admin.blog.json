@@ -41,7 +41,7 @@
     "saved": "Borrador guardado en su rama",
     "unchanged": "No ha cambiado nada desde el último guardado",
     "conflict": "El borrador ha cambiado en otro sitio desde que se cargó esta página. Recarga la página para editar la última versión.",
-    "invalid": "Estos idiomas aún no forman una entrada válida: {languages}. Revisa los detalles y corrige la entrada en la vista de código.",
+    "invalid": "Estos idiomas aún no forman una entrada válida: {languages}. Una entrada lleva texto y los componentes del blog, pero ni importaciones ni expresiones entre llaves. Revisa los detalles y corrige la entrada en la vista de código.",
     "incomplete": "Cada idioma necesita un archivo guardado antes de publicar la entrada. Faltan: {languages}.",
     "published": "La pull request #{number} está abierta",
     "unconfigured": {

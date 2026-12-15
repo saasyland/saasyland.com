@@ -41,7 +41,7 @@
     "saved": "Draft saved on its branch",
     "unchanged": "Nothing changed since the last save",
     "conflict": "The draft changed somewhere else since this page loaded. Reload the page to edit the latest version.",
-    "invalid": "These languages are not a valid post yet: {languages}. Check the details and open the source view to fix the post.",
+    "invalid": "These languages are not a valid post yet: {languages}. A post takes text and the blog's components, but no imports and no expressions in braces. Check the details and open the source view to fix the post.",
     "incomplete": "Every language needs a saved file before the post is published. Missing: {languages}.",
     "published": "Pull request #{number} is open",
     "unconfigured": {

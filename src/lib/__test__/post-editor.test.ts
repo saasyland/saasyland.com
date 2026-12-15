@@ -84,6 +84,13 @@ describe("isValidPostSource", () => {
     expect(isValidPostSource("---\ntitle: [unclosed\n---\n\nText\n")).toBe(false)
     expect(isValidPostSource(post("Broken", "<Callout>\nnever closed\n"))).toBe(false)
   })
+
+  it("refuses a post whose MDX runs code, imports a module or uses a component posts may not use", () => {
+    expect(isValidPostSource(post("Import", 'import { env } from "cloudflare:workers"\n'))).toBe(false)
+    expect(isValidPostSource(post("Expression", "Hello {globalThis.location.href}.\n"))).toBe(false)
+    expect(isValidPostSource(post("Attribute", '<Callout title={fetch("https://example.test")} />\n'))).toBe(false)
+    expect(isValidPostSource(post("Element", "<script>alert(1)</script>\n"))).toBe(false)
+  })
 })
 
 describe("getPostEditor", () => {
@@ -116,10 +123,21 @@ describe("getPostEditor", () => {
     })
   })
 
-  it("is for staff only", async () => {
+  it("opens to an editor, whose role holds the blog statements", async () => {
+    signInAs(ROLE_CODES.EDITOR)
+
+    await expect(executeQuery(postEditorQuery({ slug: SLUG }))).resolves.toMatchObject({ configured: true })
+  })
+
+  it("refuses a customer the editor, saving, publishing and the publishing status", async () => {
     signInAs(ROLE_CODES.CUSTOMER)
 
     await expect(executeQuery(postEditorQuery({ slug: SLUG }))).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
+    await expect(save({ "en-US": post("Customer") })).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
+    await expect(executeMutation(publishPostMutation, { head: "0".repeat(40), slug: SLUG })).rejects.toMatchObject({
+      code: ERROR_CODES.FORBIDDEN,
+    })
+    await expect(executeQuery(publishStatusQuery({ slug: SLUG }))).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
   })
 })
 
@@ -150,8 +168,14 @@ describe("savePostDraft", () => {
   })
 
   it("names the languages whose file is not a valid post and commits nothing", async () => {
-    await expect(save({ "en-US": post("Fine"), "pl-PL": "---\ndate: 2026-12-05\n---\n\nBez tytułu\n" })).resolves.toStrictEqual({
-      locales: ["pl-PL"],
+    await expect(
+      save({
+        "de-DE": post("Code", "export const leak = 1\n"),
+        "en-US": post("Fine"),
+        "pl-PL": "---\ndate: 2026-12-05\n---\n\nBez tytułu\n",
+      }),
+    ).resolves.toStrictEqual({
+      locales: ["de-DE", "pl-PL"],
       outcome: POST_SAVE.INVALID,
     })
     expect(gitHubBranches().has(draftBranch(SLUG))).toBe(false)

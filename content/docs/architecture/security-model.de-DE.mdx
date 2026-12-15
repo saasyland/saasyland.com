@@ -59,6 +59,7 @@ Auch die Vorlagen-Bundles der CLI bleiben in einem privaten R2-Bucket. Die CLI-L
 - Polar-Webhooks werden mit `POLAR_WEBHOOK_SECRET` verifiziert, bevor sich irgendeine Lizenz ändert.
 - Secrets werden aus `cloudflare:workers` nur von Servercode gelesen: von Server-only-Modulen, Handlern von Serverfunktionen und Hilfsfunktionen, die nur diese importieren. `scripts/verify-build.ts` lässt den Build fehlschlagen, wenn ein Client-Asset `cloudflare:workers` importiert.
 - Private Bereiche (`/admin`, `/app`, `/auth`, `/newsletter`) werden nie vorgerendert, ebenso wenig die Kursseiten, die für jeden Betrachter Sperren und Fortschritt zeigen, und die Landingpage-Vorschau unter `/preview`.
+- Ein Blogbeitrag nimmt nur Text und die Komponenten des Blogs: `postMdxProblems` lehnt `import`, `export`, Ausdrücke in geschweiften Klammern und andere Komponenten in `savePostDraft` des Editors und in `check:content` ab, denn der Build kompiliert einen Beitrag und die Browser der Leser führen ihn aus, und die Serverfunktionen des Editors verlangen die `blog`-Statements ([Blog](/docs/features/blog#checks)).
 
 ## Verwandte Seiten
 

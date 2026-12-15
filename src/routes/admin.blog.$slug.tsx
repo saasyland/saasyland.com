@@ -4,6 +4,8 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
+import type { Permission } from "~/src/integrations/better-auth/auth.access"
+import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
 import { preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
@@ -41,7 +43,10 @@ const PostEditorPage = (): JSX.Element => {
 
 const NAMESPACES = ["pages.admin.blog", "pages.blog"] as const
 
+const PERMISSION: Permission = { blog: ["update"] }
+
 export const Route = createFileRoute("/admin/blog/$slug")({
+  beforeLoad: requirePermission(PERMISSION),
   component: PostEditorPage,
   loader: async ({ context, params }) => {
     const locale = getCurrentLocale()
@@ -54,5 +59,5 @@ export const Route = createFileRoute("/admin/blog/$slug")({
   head: recordHead(ROUTES.ADMIN.BLOG),
   pendingComponent: AdminPostEditorPending,
   ssr: "data-only",
-  staticData: { namespaces: NAMESPACES },
+  staticData: { namespaces: NAMESPACES, permission: PERMISSION },
 })

@@ -38,7 +38,7 @@ Le plugin écrit chaque valeur dans le code de ces modules avec `toScriptJson` d
 
 ## Règles de contenu
 
-Chaque page existe une fois par langue sous la forme `<slug>.<locale>.mdx`, et chaque dossier possède un `meta.<locale>.json` avec le même tableau `pages` dans toutes les langues. Dans un fichier meta, `icon` accepte le nom d’une icône de `DOCS_ICONS` ; importez-y toute nouvelle icône, et `fumadocs.icons.test.ts` échoue lorsqu’un fichier meta en nomme une qui n’est pas importée ou qu’une icône importée n’est plus nommée. `scripts/check-content.ts`, qui fait partie de `bun run check:content`, échoue lorsqu’une traduction manque, que ses blocs de code, son code en ligne, ses composants, ses liens, ses tableaux ou sa navigation diffèrent de l’anglais, ou qu’un paragraphe en anglais subsiste dans une autre langue.
+Chaque page existe une fois par langue sous la forme `<slug>.<locale>.mdx`, et chaque dossier possède un `meta.<locale>.json` avec le même tableau `pages` dans toutes les langues. Dans un fichier meta, `icon` accepte le nom d’une icône de `DOCS_ICONS` ; importez-y toute nouvelle icône, et `fumadocs.icons.test.ts` échoue lorsqu’un fichier meta en nomme une qui n’est pas importée ou qu’une icône importée n’est plus nommée. `scripts/check-content.ts`, qui fait partie de `bun run check:content`, échoue lorsqu’une traduction manque, que ses blocs de code, son code en ligne, ses composants, ses liens, ses tableaux ou sa navigation diffèrent de l’anglais, ou qu’un paragraphe en anglais subsiste dans une autre langue. Pour un article du blog, il échoue aussi sur du MDX qui exécuterait du code ([Blog](/docs/features/blog#checks)).
 
 ## Guides associés
 

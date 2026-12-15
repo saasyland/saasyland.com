@@ -240,6 +240,23 @@ describe("check-content MDX expressions", () => {
   })
 })
 
+describe("check-content blog posts", () => {
+  it("fails a post whose MDX imports a module or runs an expression, and leaves the same MDX in the docs to the docs' own checks", () => {
+    const code = 'import { env } from "cloudflare:workers"\n\n<Callout title={env.AUTH_SECRET} />'
+    const source = page(code)
+
+    expect(mdxProblems({ label: POST_LABEL, locale: "de-DE", source, target: source })).toStrictEqual(
+      expect.arrayContaining([
+        `${POST_LABEL}, line 1: an import or export statement runs code`,
+        `${POST_LABEL}, line 3: <Callout> has an attribute that is code rather than text, a literal or a frontmatter field`,
+      ]),
+    )
+    expect(mdxProblems({ label: EXAMPLE_LABEL, locale: "de-DE", source, target: source })).not.toContainEqual(
+      expect.stringContaining("runs code"),
+    )
+  })
+})
+
 describe("pullRequestEntryProblems", () => {
   it("passes a pull request that adds its changelog entry, and a run that is not for a pull request", () => {
     expect(pullRequestEntryProblems(`refs/pull/${MERGED_PULL_REQUEST}/merge`)).toEqual([])

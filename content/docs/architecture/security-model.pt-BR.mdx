@@ -59,6 +59,7 @@ Os pacotes de templates da CLI também ficam em um bucket R2 privado. A API de l
 - Os webhooks da Polar são verificados com `POLAR_WEBHOOK_SECRET` antes de qualquer alteração de licença.
 - Os secrets são lidos de `cloudflare:workers` apenas por código de servidor: módulos exclusivos do servidor, handlers de funções de servidor e helpers que só eles importam. `scripts/verify-build.ts` faz o build falhar quando um asset do cliente importa `cloudflare:workers`.
 - As áreas privadas (`/admin`, `/app`, `/auth`, `/newsletter`) nunca são pré-renderizadas, nem as páginas de cursos, que mostram os bloqueios e o progresso de cada espectador, nem a prévia da landing page em `/preview`.
+- Um post do blog aceita só texto e os componentes do blog: `postMdxProblems` recusa `import`, `export`, expressões entre chaves e outros componentes no `savePostDraft` do editor e no `check:content`, porque o build compila um post e os navegadores dos leitores o executam, e as funções de servidor do editor exigem as declarações de `blog` ([Blog](/docs/features/blog#checks)).
 
 ## Páginas relacionadas
 

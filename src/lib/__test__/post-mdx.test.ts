@@ -4,11 +4,11 @@ import { describe, expect, it } from "vite-plus/test"
 import {
   changelogFilePath,
   formatPost,
-  isValidMdx,
   isoDate,
   joinPost,
   mergeEditedBody,
   postFilePath,
+  postMdxProblems,
   postUrl,
   splitPost,
   writeFrontmatter,
@@ -78,10 +78,53 @@ describe("mergeEditedBody", () => {
     expect(mergeEditedBody({ edited: "<Broken>\n", normalized: NORMALIZED, original: ORIGINAL })).toBe("<Broken>\n")
     expect(mergeEditedBody({ edited: "One.\n", normalized: "One.\n\nTwo.\n", original: ORIGINAL })).toBe("One.\n")
   })
+})
 
-  it("tells MDX that parses from MDX that does not", () => {
-    expect(isValidMdx(ORIGINAL)).toBe(true)
-    expect(isValidMdx("<Callout>\nnever closed\n")).toBe(false)
+describe("postMdxProblems", () => {
+  it.each(POSTS)("accepts %s", (file) => {
+    const { body } = splitPost(readFileSync(file, "utf8"))
+
+    expect(postMdxProblems(body)).toStrictEqual([])
+  })
+
+  it("accepts the post components with text, literal and frontmatter attributes", () => {
+    expect(
+      postMdxProblems(
+        '<Callout title={"Plain"} type="warn">\nText with <RepositoryFact name="languages" /> facts.\n</Callout>\n\n<PostFaq entries={frontmatter.faq} />\n\n<Card href="/docs" external />\n',
+      ),
+    ).toStrictEqual([])
+  })
+
+  it.each([
+    ['import { readFile } from "node:fs"\n', "line 1: an import or export statement runs code"],
+    ["export const leak = 1\n", "line 1: an import or export statement runs code"],
+    ["Text {globalThis.location.href} here.\n", "line 1: an expression in braces runs code"],
+    ['{fetch("https://example.test")}\n', "line 1: an expression in braces runs code"],
+    ["<script>alert(1)</script>\n", "line 1: <script> is not one of the components a post may use"],
+    ["<>fragment</>\n", "line 1: <> is not one of the components a post may use"],
+    ['Inline <img src="x" /> image.\n', "line 1: <img> is not one of the components a post may use"],
+    [
+      '<Callout title={fetch("x")} />\n',
+      "line 1: <Callout> has an attribute that is code rather than text, a literal or a frontmatter field",
+    ],
+    ["<Card {...props} />\n", "line 1: <Card> has an attribute that is code rather than text, a literal or a frontmatter field"],
+    [
+      "<PostFaq entries={frontmatter[key]} />\n",
+      "line 1: <PostFaq> has an attribute that is code rather than text, a literal or a frontmatter field",
+    ],
+    [
+      "<PostFaq entries={window.faq} />\n",
+      "line 1: <PostFaq> has an attribute that is code rather than text, a literal or a frontmatter field",
+    ],
+  ])("refuses %j", (markdown, problem) => {
+    expect(postMdxProblems(markdown)).toStrictEqual([problem])
+  })
+
+  it("names the line of each problem, nested ones included, and refuses MDX that does not parse", () => {
+    expect(postMdxProblems("Intro.\n\n<Steps>\n<Step>\n{1 + 1}\n</Step>\n</Steps>\n")).toStrictEqual([
+      "line 5: an expression in braces runs code",
+    ])
+    expect(postMdxProblems("<Callout>\nnever closed\n")).toStrictEqual(["the MDX does not parse"])
   })
 })
 

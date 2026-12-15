@@ -41,7 +41,7 @@
     "saved": "Szkic zapisany w jego gałęzi",
     "unchanged": "Od ostatniego zapisu nic się nie zmieniło",
     "conflict": "Od załadowania tej strony szkic zmienił się w innym miejscu. Odśwież stronę, żeby edytować najnowszą wersję.",
-    "invalid": "Te języki nie tworzą jeszcze poprawnego wpisu: {languages}. Sprawdź szczegóły i popraw wpis w widoku źródła.",
+    "invalid": "Te języki nie tworzą jeszcze poprawnego wpisu: {languages}. Wpis może zawierać tekst i komponenty bloga, ale nie importy ani wyrażenia w nawiasach klamrowych. Sprawdź szczegóły i popraw wpis w widoku źródła.",
     "incomplete": "Przed publikacją każdy język musi mieć zapisany plik. Brakuje: {languages}.",
     "published": "Pull request #{number} jest otwarty",
     "unconfigured": {

@@ -2,6 +2,8 @@ import { getRequest } from "@tanstack/react-start/server"
 import { render, screen } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { POST_COMPONENTS } from "~/src/lib/post-mdx"
+
 import { mdxComponents } from "~/src/presentation/components/custom/mdx"
 
 beforeEach(() => {
@@ -11,6 +13,10 @@ beforeEach(() => {
 const { a: Anchor, Card, code: Code, li: ListItem, pre: Pre } = mdxComponents
 
 describe("MDX components", () => {
+  it("renders every component a blog post may use", () => {
+    expect(Object.keys(mdxComponents)).toStrictEqual(expect.arrayContaining([...POST_COMPONENTS]))
+  })
+
   it.each([
     ["/docs/architecture", "/pl-PL/docs/architecture"],
     ["/blog/first-post#faq", "/pl-PL/blog/first-post#faq"],

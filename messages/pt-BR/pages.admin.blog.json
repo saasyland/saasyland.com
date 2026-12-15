@@ -41,7 +41,7 @@
     "saved": "Rascunho salvo no branch dele",
     "unchanged": "Nada mudou desde o último salvamento",
     "conflict": "O rascunho mudou em outro lugar depois que esta página foi carregada. Recarregue a página para editar a versão mais recente.",
-    "invalid": "Estes idiomas ainda não formam um post válido: {languages}. Confira os detalhes e corrija o post na visualização de código.",
+    "invalid": "Estes idiomas ainda não formam um post válido: {languages}. Um post leva texto e os componentes do blog, mas nem imports nem expressões entre chaves. Confira os detalhes e corrija o post na visualização de código.",
     "incomplete": "Cada idioma precisa de um arquivo salvo antes de o post ser publicado. Faltam: {languages}.",
     "published": "O pull request #{number} está aberto",
     "unconfigured": {

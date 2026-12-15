@@ -30,7 +30,7 @@ import { localeField, slugField } from "~/src/modules/_core/utils/zod-fields"
 
 import { GITHUB_MAIN_BRANCH } from "~/src/data/github"
 
-import { changelogFilePath, isValidMdx, postFilePath, postUrl } from "~/src/lib/post-mdx"
+import { changelogFilePath, postFilePath, postMdxProblems, postUrl } from "~/src/lib/post-mdx"
 import { formatPostText } from "~/src/lib/post-text"
 
 import type changelogMessages from "~/messages/en-US/post-editor.changelog.json"
@@ -97,7 +97,7 @@ const readPostFiles = async (credentials: GitHubAppCredentials, { ref, slug }: {
 export const isValidPostSource = (source: string): boolean => {
   try {
     const { content, data } = frontmatter(source)
-    return blogSchema.safeParse(data).success && isValidMdx(content)
+    return blogSchema.safeParse(data).success && postMdxProblems(content).length === 0
   } catch {
     return false
   }
@@ -120,7 +120,7 @@ const readPostEditor = async (slug: string) => {
 }
 
 export const getPostEditor = createServerFn({ method: "GET" })
-  .middleware([authorized({ admin: ["access"] })])
+  .middleware([authorized({ blog: ["read"] })])
   .validator((input: PostEditorInput) => slugInputSchema.parse(input))
   .handler(({ data }) => readPostEditor(data.slug))
 
@@ -168,7 +168,7 @@ const savePost = async ({ files, head, slug }: zod.output<typeof saveInputSchema
 }
 
 export const savePostDraft = createServerFn({ method: "POST" })
-  .middleware([authorized({ admin: ["access"] })])
+  .middleware([authorized({ blog: ["update"] })])
   .validator((input: SavePostDraftInput) => saveInputSchema.parse(input))
   .handler(({ data }) => savePost(data))
 
@@ -258,7 +258,7 @@ const publish = async ({ head, slug }: zod.output<typeof publishInputSchema>) =>
 }
 
 export const publishPost = createServerFn({ method: "POST" })
-  .middleware([authorized({ admin: ["access"] })])
+  .middleware([authorized({ blog: ["publish"] })])
   .validator((input: PublishPostInput) => publishInputSchema.parse(input))
   .handler(({ data }) => publish(data))
 
@@ -292,7 +292,7 @@ const readPublishStatus = async (slug: string) => {
 }
 
 export const getPublishStatus = createServerFn({ method: "GET" })
-  .middleware([authorized({ admin: ["access"] })])
+  .middleware([authorized({ blog: ["read"] })])
   .validator((input: PostEditorInput) => slugInputSchema.parse(input))
   .handler(({ data }) => readPublishStatus(data.slug))
 

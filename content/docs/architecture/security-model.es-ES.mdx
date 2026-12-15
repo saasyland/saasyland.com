@@ -59,6 +59,7 @@ Los bundles de plantillas de la CLI también se quedan en un bucket privado de R
 - Los webhooks de Polar se verifican con `POLAR_WEBHOOK_SECRET` antes de cualquier cambio en las licencias.
 - Los secretos se leen de `cloudflare:workers` solo desde código de servidor: módulos solo de servidor, handlers de funciones de servidor y funciones auxiliares que solo importan ellos. `scripts/verify-build.ts` hace fallar la compilación cuando un recurso del cliente importa `cloudflare:workers`.
 - Las áreas privadas (`/admin`, `/app`, `/auth`, `/newsletter`) nunca se prerenderizan, ni tampoco las páginas de cursos, que muestran los bloqueos y el progreso de cada espectador, ni la vista previa de la página de inicio bajo `/preview`.
+- Una entrada del blog solo admite texto y los componentes del blog: `postMdxProblems` rechaza `import`, `export`, las expresiones entre llaves y otros componentes en `savePostDraft` del editor y en `check:content`, porque la compilación procesa una entrada y los navegadores de los lectores la ejecutan, y las funciones de servidor del editor exigen las declaraciones de `blog` ([Blog](/docs/features/blog#checks)).
 
 ## Páginas relacionadas
 

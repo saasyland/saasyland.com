@@ -41,7 +41,7 @@
     "saved": "Bozza salvata nel suo branch",
     "unchanged": "Non è cambiato nulla dall’ultimo salvataggio",
     "conflict": "La bozza è cambiata altrove da quando questa pagina è stata caricata. Ricarica la pagina per modificare l’ultima versione.",
-    "invalid": "Queste lingue non sono ancora un articolo valido: {languages}. Controlla i dettagli e correggi l’articolo nella vista sorgente.",
+    "invalid": "Queste lingue non sono ancora un articolo valido: {languages}. Un articolo contiene testo e i componenti del blog, ma né import né espressioni tra parentesi graffe. Controlla i dettagli e correggi l’articolo nella vista sorgente.",
     "incomplete": "Ogni lingua deve avere un file salvato prima di pubblicare l’articolo. Mancano: {languages}.",
     "published": "La pull request #{number} è aperta",
     "unconfigured": {

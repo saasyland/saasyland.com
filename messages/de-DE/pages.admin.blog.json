@@ -41,7 +41,7 @@
     "saved": "Entwurf in seinem Branch gespeichert",
     "unchanged": "Seit dem letzten Speichern hat sich nichts geändert",
     "conflict": "Der Entwurf wurde woanders geändert, seit diese Seite geladen wurde. Lade die Seite neu, um die neueste Fassung zu bearbeiten.",
-    "invalid": "Diese Sprachen sind noch kein gültiger Beitrag: {languages}. Prüfe die Angaben und korrigiere den Beitrag in der Quelltextansicht.",
+    "invalid": "Diese Sprachen sind noch kein gültiger Beitrag: {languages}. Ein Beitrag enthält Text und die Komponenten des Blogs, aber keine Importe und keine Ausdrücke in geschweiften Klammern. Prüfe die Angaben und korrigiere den Beitrag in der Quelltextansicht.",
     "incomplete": "Jede Sprache braucht eine gespeicherte Datei, bevor der Beitrag veröffentlicht wird. Es fehlen: {languages}.",
     "published": "Pull-Request #{number} ist offen",
     "unconfigured": {

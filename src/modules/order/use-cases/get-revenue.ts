@@ -99,7 +99,7 @@ export const getRevenue = createServerFn({ method: "GET" })
   })
 
 export const revenueQuery = (input: Order["getRevenue"] = {}) =>
-  queryOptions<Awaited<ReturnType<typeof getRevenue>>>({
+  queryOptions({
     queryFn: ({ signal }) => getRevenue({ data: input, signal }),
     queryKey: [...ORDER_QUERY_KEYS.REVENUE, orderZodSchemas.getRevenue.parse(input)],
   })

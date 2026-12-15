@@ -58,7 +58,7 @@ Queries export query options whose key contains the parsed input, so each page o
 
 ```ts
 export const getCategoriesPageQuery = (input: Category["getCategories"] = {}) =>
-  queryOptions<Awaited<ReturnType<typeof getCategories>>>({
+  queryOptions({
     queryFn: ({ signal }) => getCategories({ data: input, signal }),
     queryKey: [...CATEGORY_QUERY_KEYS.LIST, categoryZodSchemas.getCategories.parse(input)],
   })

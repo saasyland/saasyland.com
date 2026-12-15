@@ -99,6 +99,8 @@ interface DataGridRequest {
 
 `filters` enthält die ID jeder gefilterten Spalte mit ihrem Wert. Die Route validiert die Anfrage mit dem Zod-Schema des Moduls, bevor sie die Serverfunktion erreicht, wie es `/admin/orders` mit `orderZodSchemas.getOrders.parse(request)` tut. Bis die erste Seite ankommt, zeigt das Raster Skeleton-Zeilen; während eine spätere Seite lädt, behält es die bisherigen Zeilen abgeblendet, markiert die Tabelle als beschäftigt und deaktiviert das Blättern. Query-Fehler gelangen bis zur Error Boundary der Route.
 
+`DataGridQuery` nimmt den Typ des Abfrageschlüssels als Parameter, und das Raster übergibt der Abfragefunktion den Kontext von Query mit diesem Schlüssel, sodass ein Use-Case einfache `queryOptions` ohne Typargumente zurückgibt, wie `getOrdersPageQuery`.
+
 ## Layout
 
 Der Admin stellt das Raster um, und der Browser speichert es unter der `id` des Rasters in `localStorage` (`src/hooks/use-data-grid-preferences.ts`): welche Spalten sichtbar sind, ihre Reihenfolge, welche angeheftet sind, ihre Breiten, die Zeilendichte und die Seitengröße. Suche, Filter, Sortierung und Auswahl werden nicht gespeichert. Layout zurücksetzen stellt die Standardwerte wieder her. Verweigert der Browser den Speicher, bleibt das Layout nur für den Besuch erhalten.

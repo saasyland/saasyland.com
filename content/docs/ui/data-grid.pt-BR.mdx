@@ -99,6 +99,8 @@ interface DataGridRequest {
 
 `filters` guarda o id de cada coluna filtrada com o seu valor. A rota valida a requisição com o schema Zod do módulo antes que ela chegue à função de servidor, como `/admin/orders` faz com `orderZodSchemas.getOrders.parse(request)`. Até a primeira página chegar, a grade mostra linhas de esqueleto; enquanto uma página seguinte carrega, ela mantém as linhas anteriores esmaecidas, marca a tabela como ocupada e desativa a paginação. Erros da query chegam ao error boundary da rota.
 
+`DataGridQuery` recebe o tipo da chave da consulta como parâmetro, e a grade passa para a função de consulta o contexto do Query com essa chave, então um caso de uso retorna `queryOptions` simples, sem argumentos de tipo, como faz `getOrdersPageQuery`.
+
 ## Layout
 
 O administrador reorganiza a grade, e o navegador guarda isso sob o `id` da grade em `localStorage` (`src/hooks/use-data-grid-preferences.ts`): quais colunas aparecem, a ordem delas, quais estão fixadas, as larguras, a densidade das linhas e o tamanho da página. Busca, filtros, ordenação e seleção não são guardados. Restaurar layout traz de volta os padrões. Quando o navegador recusa o armazenamento, o layout dura só a visita.

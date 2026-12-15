@@ -99,6 +99,8 @@ interface DataGridRequest {
 
 `filters` zawiera id każdej filtrowanej kolumny z jej wartością. Trasa sprawdza żądanie schematem Zod modułu, zanim dotrze ono do funkcji serwerowej, tak jak `/admin/orders` robi to przez `orderZodSchemas.getOrders.parse(request)`. Dopóki nie dotrze pierwsza strona, siatka pokazuje szkielety wierszy; gdy ładuje się kolejna strona, zostawia poprzednie wiersze przygaszone, oznacza tabelę jako zajętą i wyłącza przechodzenie między stronami. Błędy zapytania trafiają do error boundary trasy.
 
+`DataGridQuery` przyjmuje typ klucza zapytania jako parametr, a siatka przekazuje funkcji zapytania kontekst Query z tym kluczem, więc przypadek użycia zwraca zwykłe `queryOptions` bez argumentów typu, tak jak `getOrdersPageQuery`.
+
 ## Układ
 
 Administrator zmienia układ siatki, a przeglądarka zapisuje go pod `id` siatki w `localStorage` (`src/hooks/use-data-grid-preferences.ts`): które kolumny są widoczne, ich kolejność, które są przypięte, ich szerokości, gęstość wierszy i rozmiar strony. Wyszukiwanie, filtry, sortowanie i zaznaczenie nie są zapisywane. Przywróć układ przywraca wartości domyślne. Gdy przeglądarka odmawia dostępu do pamięci, układ zostaje zachowany tylko do końca wizyty.

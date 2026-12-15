@@ -30,7 +30,7 @@ export const getVideos = createServerFn({ method: "GET" })
   })
 
 export const getVideosPageQuery = (input: Video["getVideos"] = {}) =>
-  queryOptions<Awaited<ReturnType<typeof getVideos>>>({
+  queryOptions({
     queryFn: ({ signal }) => getVideos({ data: input, signal }),
     queryKey: [...VIDEO_QUERY_KEYS.LIST, videoZodSchemas.getVideos.parse(input)],
   })

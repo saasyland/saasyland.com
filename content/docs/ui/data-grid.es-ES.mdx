@@ -99,6 +99,8 @@ interface DataGridRequest {
 
 `filters` contiene el id de cada columna filtrada con su valor. La ruta valida la petición con el esquema Zod del módulo antes de que llegue a la función de servidor, como hace `/admin/orders` con `orderZodSchemas.getOrders.parse(request)`. Hasta que llega la primera página, la cuadrícula muestra filas esqueleto; mientras carga una página posterior, mantiene atenuadas las filas anteriores, marca la tabla como ocupada y desactiva la paginación. Los errores de la query llegan al error boundary de la ruta.
 
+`DataGridQuery` recibe el tipo de la clave de la consulta como parámetro, y la cuadrícula pasa a la función de consulta el contexto de Query con esa clave, así que un caso de uso devuelve `queryOptions` sin argumentos de tipo, como hace `getOrdersPageQuery`.
+
 ## Diseño
 
 El administrador reorganiza la cuadrícula, y el navegador lo guarda bajo el `id` de la cuadrícula en `localStorage` (`src/hooks/use-data-grid-preferences.ts`): qué columnas se muestran, su orden, cuáles están fijadas, sus anchos, la densidad de filas y el tamaño de página. La búsqueda, los filtros, la ordenación y la selección no se guardan. Restablecer diseño vuelve a los valores por defecto. Cuando el navegador rechaza el almacenamiento, el diseño dura lo que dura la visita.

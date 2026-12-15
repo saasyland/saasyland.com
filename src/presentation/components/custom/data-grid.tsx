@@ -1,6 +1,16 @@
 import { type ComponentType, type JSX, type ReactNode, useMemo, useRef, useState } from "react"
 
-import { type QueryClient, type UseQueryOptions, keepPreviousData, skipToken, useQuery, useQueryClient } from "@tanstack/react-query"
+import {
+  type QueryClient,
+  type QueryFunction,
+  type QueryKey,
+  type SkipToken,
+  type UseQueryOptions,
+  keepPreviousData,
+  skipToken,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query"
 import {
   type CellContext,
   type ColumnDef,
@@ -74,16 +84,21 @@ export interface DataGridRequest {
   readonly sorting: SortingState
 }
 
-export type DataGridQuery<TData extends DataGridRow> = (
+type DataGridQueryOptions<TData extends DataGridRow, TQueryKey extends QueryKey> = Pick<
+  UseQueryOptions<DataGridPage<TData>, Error, DataGridPage<TData>, TQueryKey>,
+  "queryFn" | "queryKey"
+>
+
+export type DataGridQuery<TData extends DataGridRow, TQueryKey extends QueryKey = QueryKey> = (
   request: DataGridRequest,
-) => Pick<UseQueryOptions<DataGridPage<TData>>, "queryFn" | "queryKey">
+) => DataGridQueryOptions<TData, TQueryKey>
 
 export interface DataGridMove<TData> {
   readonly offset: number
   readonly row: TData
 }
 
-export interface DataGridProps<TData extends DataGridRow> {
+export interface DataGridProps<TData extends DataGridRow, TQueryKey extends QueryKey = QueryKey> {
   readonly bulkActions?: (rows: readonly TData[]) => ReactNode
   readonly columns: readonly DataGridColumn<TData>[]
   readonly data?: readonly TData[]
@@ -93,7 +108,7 @@ export interface DataGridProps<TData extends DataGridRow> {
   readonly isCompact?: boolean
   readonly label: string
   readonly onReorder?: (move: DataGridMove<TData>) => Promise<unknown>
-  readonly query?: DataGridQuery<TData>
+  readonly query?: DataGridQuery<TData, TQueryKey>
   readonly rowActions?: ComponentType<{ readonly row: TData }>
   readonly search?: string
   readonly selectable?: boolean
@@ -302,16 +317,26 @@ const requestOf = ({ columnFilters, globalFilter, pageIndex, sorting }: QuerySta
   sorting,
 })
 
-const useGridPage = <TData extends DataGridRow>(
-  query: DataGridQuery<TData> | undefined,
+const pageQueryFn = <TData extends DataGridRow, TQueryKey extends QueryKey>(
+  options: DataGridQueryOptions<TData, TQueryKey> | undefined,
+): QueryFunction<DataGridPage<TData>> | SkipToken => {
+  const queryFn = options?.queryFn
+  if (!options || typeof queryFn !== "function") {
+    return skipToken
+  }
+
+  return (context) => queryFn({ ...context, queryKey: options.queryKey })
+}
+
+const useGridPage = <TData extends DataGridRow, TQueryKey extends QueryKey>(
+  query: DataGridQuery<TData, TQueryKey> | undefined,
   request: DataGridRequest,
   data: readonly TData[],
 ) => {
   const options = query?.(request)
   const page = useQuery({
-    ...options,
     placeholderData: keepPreviousData,
-    queryFn: options?.queryFn ?? skipToken,
+    queryFn: pageQueryFn(options),
     queryKey: options?.queryKey ?? CLIENT_QUERY_KEY,
     throwOnError: true,
   })
@@ -324,15 +349,15 @@ const useGridPage = <TData extends DataGridRow>(
   }
 }
 
-interface PagesRequest<TData extends DataGridRow> {
+interface PagesRequest<TData extends DataGridRow, TQueryKey extends QueryKey> {
   readonly collected: readonly TData[]
-  readonly query: DataGridQuery<TData>
+  readonly query: DataGridQuery<TData, TQueryKey>
   readonly request: DataGridRequest
 }
 
-const fetchEveryPage = async <TData extends DataGridRow>(
+const fetchEveryPage = async <TData extends DataGridRow, TQueryKey extends QueryKey>(
   queryClient: QueryClient,
-  { collected, query, request }: PagesRequest<TData>,
+  { collected, query, request }: PagesRequest<TData, TQueryKey>,
 ): Promise<readonly TData[]> => {
   const page = await queryClient.query({ ...query({ ...request, pageSize: MAX_PAGE_SIZE }) })
   const rows = [...collected, ...page.rows]
@@ -506,8 +531,8 @@ const useRowDrag = <TData extends DataGridRow>({
   }
 }
 
-const useDataGrid = <TData extends DataGridRow>(
-  { columns, data = NO_ROWS, id, onReorder, query, rowActions, selectable = false }: DataGridProps<TData>,
+const useDataGrid = <TData extends DataGridRow, TQueryKey extends QueryKey>(
+  { columns, data = NO_ROWS, id, onReorder, query, rowActions, selectable = false }: DataGridProps<TData, TQueryKey>,
   announce: (message: string) => void,
   width: number,
 ) => {
@@ -573,7 +598,9 @@ const useDataGrid = <TData extends DataGridRow>(
 
 export type DataGridTableInstance<TData extends DataGridRow> = ReactTable<DataGridFeatures, TData>
 
-export const DataGrid = <TData extends DataGridRow>(props: DataGridProps<TData>): JSX.Element => {
+export const DataGrid = <TData extends DataGridRow, TQueryKey extends QueryKey = QueryKey>(
+  props: DataGridProps<TData, TQueryKey>,
+): JSX.Element => {
   const { bulkActions, empty, emptyDescription, id, isCompact = false, label, search } = props
   const [announcement, setAnnouncement] = useState("")
   const [width, setWidth] = useState(0)

@@ -99,6 +99,8 @@ interface DataGridRequest {
 
 `filters` contient l’identifiant de chaque colonne filtrée avec sa valeur. La route valide la demande avec le schéma Zod du module avant qu’elle n’atteigne la fonction serveur, comme le fait `/admin/orders` avec `orderZodSchemas.getOrders.parse(request)`. Jusqu’à l’arrivée de la première page, la grille affiche des lignes squelettes ; pendant le chargement d’une page suivante, elle garde les lignes précédentes estompées, marque le tableau comme occupé et désactive la pagination. Les erreurs de query remontent jusqu’à l’error boundary de la route.
 
+`DataGridQuery` prend le type de la clé de requête en paramètre, et la grille transmet à la fonction de requête le contexte de Query avec cette clé : un cas d’usage renvoie donc de simples `queryOptions`, sans arguments de type, comme `getOrdersPageQuery`.
+
 ## Disposition
 
 L’administrateur réorganise la grille, et le navigateur la conserve sous l’`id` de la grille dans `localStorage` (`src/hooks/use-data-grid-preferences.ts`) : les colonnes affichées, leur ordre, celles qui sont épinglées, leurs largeurs, la densité des lignes et la taille de page. La recherche, les filtres, le tri et la sélection ne sont pas conservés. Réinitialiser la disposition rétablit les valeurs par défaut. Lorsque le navigateur refuse le stockage, la disposition dure le temps de la visite.

@@ -67,7 +67,7 @@ export const listNewsletterSubscribers = createServerFn({ method: "GET" })
   })
 
 export const listNewsletterSubscribersPageQuery = (input: NewsletterSubscriber["listNewsletterSubscribers"] = {}) =>
-  queryOptions<Awaited<ReturnType<typeof listNewsletterSubscribers>>>({
+  queryOptions({
     queryFn: ({ signal }) => listNewsletterSubscribers({ data: input, signal }),
     queryKey: [...NEWSLETTER_SUBSCRIBER_QUERY_KEYS.LIST, newsletterSubscriberZodSchemas.listNewsletterSubscribers.parse(input)],
   })

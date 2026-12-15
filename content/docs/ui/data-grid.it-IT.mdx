@@ -99,6 +99,8 @@ interface DataGridRequest {
 
 `filters` contiene l’id di ogni colonna filtrata con il suo valore. La route valida la richiesta con lo schema Zod del modulo prima che arrivi alla funzione server, come fa `/admin/orders` con `orderZodSchemas.getOrders.parse(request)`. Finché non arriva la prima pagina la griglia mostra righe scheletro; mentre si carica una pagina successiva mantiene attenuate le righe precedenti, segna la tabella come occupata e disattiva la paginazione. Gli errori della query arrivano all’error boundary della route.
 
+`DataGridQuery` prende il tipo della chiave della query come parametro, e la griglia passa alla funzione di query il contesto di Query con quella chiave, così un caso d’uso restituisce semplici `queryOptions`, senza argomenti di tipo, come fa `getOrdersPageQuery`.
+
 ## Layout
 
 L’amministratore riorganizza la griglia e il browser la conserva sotto l’`id` della griglia in `localStorage` (`src/hooks/use-data-grid-preferences.ts`): quali colonne sono visibili, il loro ordine, quali sono fissate, le loro larghezze, la densità delle righe e la dimensione della pagina. Ricerca, filtri, ordinamento e selezione non vengono conservati. Ripristina layout rimette i valori predefiniti. Quando il browser rifiuta l’archiviazione, il layout resta solo per la durata della visita.

@@ -58,7 +58,7 @@ Zapytania eksportują opcje zapytania, których klucz zawiera sparsowane dane we
 
 ```ts
 export const getCategoriesPageQuery = (input: Category["getCategories"] = {}) =>
-  queryOptions<Awaited<ReturnType<typeof getCategories>>>({
+  queryOptions({
     queryFn: ({ signal }) => getCategories({ data: input, signal }),
     queryKey: [...CATEGORY_QUERY_KEYS.LIST, categoryZodSchemas.getCategories.parse(input)],
   })

@@ -8,7 +8,7 @@ import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { SIGNED_DOWNLOAD_PATH, verifyDownload } from "~/src/modules/lesson-attachment/lesson-attachment.download"
 import { attachmentContentType, attachmentObjectKey } from "~/src/modules/lesson-attachment/lesson-attachment.files"
 
-import { emptyResponse, isReadRequest, methodNotAllowed } from "~/src/lib/media-response"
+import { emptyResponse, isReadRequest, methodNotAllowed, objectHeaders, serveObject } from "~/src/lib/media-response"
 
 const CACHE_CONTROL = "private, no-store"
 
@@ -25,31 +25,11 @@ interface Download {
   readonly key: string
 }
 
-const downloadHeaders = ({ contentType, fileName }: Download, object: R2Object): Headers =>
-  new Headers({
-    "Cache-Control": CACHE_CONTROL,
-    "Content-Disposition": `attachment; filename="${fileName}"`,
-    "Content-Length": String(object.size),
-    "Content-Type": contentType,
-    ETag: object.httpEtag,
-  })
+const downloadHeaders = ({ contentType, fileName }: Download, object: R2Object): Headers => {
+  const headers = objectHeaders({ cacheControl: CACHE_CONTROL, contentType }, object)
+  headers.set("Content-Disposition", `attachment; filename="${fileName}"`)
 
-const serveHead = async (download: Download): Promise<Response> => {
-  const head = await env.MEDIA.head(download.key)
-  if (head === null) {
-    return emptyResponse(HTTP_STATUS.NOT_FOUND)
-  }
-
-  return emptyResponse(HTTP_STATUS.OK, downloadHeaders(download, head))
-}
-
-const serveBody = async (download: Download): Promise<Response> => {
-  const object = await env.MEDIA.get(download.key)
-  if (object === null) {
-    return emptyResponse(HTTP_STATUS.NOT_FOUND)
-  }
-
-  return new Response(object.body, { headers: downloadHeaders(download, object) })
+  return headers
 }
 
 export const serveAttachment = async (request: Request): Promise<Response> => {
@@ -74,5 +54,10 @@ export const serveAttachment = async (request: Request): Promise<Response> => {
 
   const download = { contentType, fileName, key: attachmentObjectKey({ attachmentId, fileName }) }
 
-  return request.method === "HEAD" ? serveHead(download) : serveBody(download)
+  return serveObject({
+    bucket: env.MEDIA,
+    headers: (object) => downloadHeaders(download, object),
+    key: download.key,
+    method: request.method,
+  })
 }

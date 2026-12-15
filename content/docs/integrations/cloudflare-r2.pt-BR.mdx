@@ -42,6 +42,8 @@ As capas dos cursos são públicas e sem assinatura, em `/media/covers/<courseId
 
 O logo da empresa também é público e sem assinatura, em `/media/logos/<file>`: a chave no R2 é `logos/<logoId>.<extension>`, montada por `logoObjectKey` em `src/modules/business-profile/business-profile.logo.ts`, e `logoContentType` dá o tipo de mídia, WebP ou PNG. `serveBusinessLogo` o serve com as mesmas regras e guarda uma cópia no cache do Workers `logos`; `src/server.ts` coloca o handler dele antes dos handlers dos cursos, então `/media/logos/` nunca chega a eles. Veja [Configurações](/docs/features/settings#business-profile).
 
+Cada handler, inclusive o `serveBundle` dos pacotes de templates, lê seu objeto com `serveObject` (`src/lib/media-response.ts`): `HEAD` responde com os cabeçalhos do objeto, `GET` com seu conteúdo, e ambos com `404` quando o bucket não tem esse objeto. `objectHeaders` grava os cabeçalhos `Cache-Control`, `Content-Length`, `Content-Type` e `ETag` que eles compartilham, então um handler só acrescenta a própria verificação, os próprios cabeçalhos, como `Content-Disposition`, e, nos vídeos, os intervalos de bytes.
+
 ## Envios
 
 O Worker não aceita envios de vídeos. `scripts/publish-video.ts` grava cada arquivo no bucket com `cf r2 objects put`, usando o seu `vp exec cf auth login`; veja [Vídeos](/docs/features/videos). Excluir um vídeo pela administração lista o prefixo e apaga os objetos página por página por meio do binding.

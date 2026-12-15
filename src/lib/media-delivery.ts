@@ -6,12 +6,13 @@ import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
 import { IMMUTABLE_CACHE_CONTROL } from "~/src/data/static-files"
 
-import { MEDIA_PATH_PREFIX, emptyResponse, isReadRequest, methodNotAllowed } from "~/src/lib/media-response"
+import { MEDIA_PATH_PREFIX, emptyResponse, isReadRequest, methodNotAllowed, objectHeaders, serveObject } from "~/src/lib/media-response"
 
 interface StoredImage {
   readonly cacheName: string
   readonly contentType: string
   readonly key: string
+  readonly method: string
 }
 
 export interface StoredImageRoute {
@@ -20,38 +21,26 @@ export interface StoredImageRoute {
   readonly pattern: URLPattern
 }
 
-const imageHeaders = ({ contentType, object }: { readonly contentType: string; readonly object: R2Object }): Headers =>
-  new Headers({
-    "Cache-Control": IMMUTABLE_CACHE_CONTROL,
-    "Content-Length": String(object.size),
-    "Content-Type": contentType,
-    ETag: object.httpEtag,
+const serveImage = ({ contentType, key, method }: StoredImage): Promise<Response> =>
+  serveObject({
+    bucket: env.MEDIA,
+    headers: (object) => objectHeaders({ cacheControl: IMMUTABLE_CACHE_CONTROL, contentType }, object),
+    key,
+    method,
   })
 
-const serveHead = async ({ contentType, key }: StoredImage): Promise<Response> => {
-  const head = await env.MEDIA.head(key)
-  if (head === null) {
-    return emptyResponse(HTTP_STATUS.NOT_FOUND)
-  }
-
-  return emptyResponse(HTTP_STATUS.OK, imageHeaders({ contentType, object: head }))
-}
-
-const serveBody = async ({ cacheName, contentType, key }: StoredImage, url: URL): Promise<Response> => {
-  const cache = await caches.open(cacheName)
+const serveCachedImage = async (image: StoredImage, url: URL): Promise<Response> => {
+  const cache = await caches.open(image.cacheName)
   const cacheKey = new Request(url)
   const cached = await cache.match(cacheKey)
   if (cached !== undefined) {
     return cached
   }
 
-  const object = await env.MEDIA.get(key)
-  if (object === null) {
-    return emptyResponse(HTTP_STATUS.NOT_FOUND)
+  const response = await serveImage(image)
+  if (response.ok) {
+    waitUntil(cache.put(cacheKey, response.clone()))
   }
-
-  const response = new Response(object.body, { headers: imageHeaders({ contentType, object }) })
-  waitUntil(cache.put(cacheKey, response.clone()))
 
   return response
 }
@@ -71,7 +60,7 @@ export const serveStoredImage = (
     return Promise.resolve(emptyResponse(HTTP_STATUS.NOT_FOUND))
   }
 
-  const image = { cacheName, contentType, key }
+  const image = { cacheName, contentType, key, method: request.method }
 
-  return request.method === "HEAD" ? serveHead(image) : serveBody(image, url)
+  return request.method === "HEAD" ? serveImage(image) : serveCachedImage(image, url)
 }

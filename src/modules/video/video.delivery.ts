@@ -10,7 +10,7 @@ import { verifyPlayback } from "~/src/modules/video/video.playback"
 
 import { IMMUTABLE_CACHE_CONTROL } from "~/src/data/static-files"
 
-import { emptyResponse, isReadRequest, methodNotAllowed } from "~/src/lib/media-response"
+import { emptyResponse, isReadRequest, methodNotAllowed, objectHeaders, serveObject } from "~/src/lib/media-response"
 
 const MEDIA_REQUEST = /^\/media\/(?<expires>[\da-z]{1,10})\.(?<signature>[\da-f]{64})\/(?<videoId>[\da-f-]{36})\/(?<file>[\w./-]+)$/u
 const BYTE_RANGE = /^bytes=(?<start>\d*)-(?<end>\d*)$/u
@@ -34,14 +34,15 @@ interface ByteRange {
   readonly offset: number
 }
 
-const mediaHeaders = ({ contentType, object }: { readonly contentType: string; readonly object: R2Object }): Headers =>
-  new Headers({
-    "Accept-Ranges": "bytes",
-    "Cache-Control": CLIENT_CACHE_CONTROL,
-    "Content-Length": String(object.size),
-    "Content-Type": contentType,
-    ETag: object.httpEtag,
-  })
+const mediaHeaders = ({ contentType, object }: { readonly contentType: string; readonly object: R2Object }): Headers => {
+  const headers = objectHeaders({ cacheControl: CLIENT_CACHE_CONTROL, contentType }, object)
+  headers.set("Accept-Ranges", "bytes")
+
+  return headers
+}
+
+const serveObjectOf = ({ contentType, key, method }: { readonly contentType: string; readonly key: string; readonly method: string }) =>
+  serveObject({ bucket: env.MEDIA, headers: (object) => mediaHeaders({ contentType, object }), key, method })
 
 const satisfiableRanges = ({ header, size }: { readonly header: string; readonly size: number }): ByteRange[] => {
   const parsed = rangeSchema.safeParse(BYTE_RANGE.exec(header)?.groups)
@@ -63,15 +64,6 @@ const satisfiableRanges = ({ header, size }: { readonly header: string; readonly
   }
 
   return [{ length: last - offset + INCLUSIVE_END, offset }]
-}
-
-const serveHead = async ({ contentType, key }: { readonly contentType: string; readonly key: string }): Promise<Response> => {
-  const head = await env.MEDIA.head(key)
-  if (head === null) {
-    return emptyResponse(HTTP_STATUS.NOT_FOUND)
-  }
-
-  return emptyResponse(HTTP_STATUS.OK, mediaHeaders({ contentType, object: head }))
 }
 
 const servePartial = async ({
@@ -112,10 +104,12 @@ const serveWhole = async ({
   cacheKey,
   contentType,
   key,
+  method,
 }: {
   readonly cacheKey: Request
   readonly contentType: string
   readonly key: string
+  readonly method: string
 }) => {
   const cache = await caches.open(EDGE_CACHE_NAME)
   const cached = await cache.match(cacheKey)
@@ -125,15 +119,12 @@ const serveWhole = async ({
     return response
   }
 
-  const object = await env.MEDIA.get(key)
-  if (object === null) {
-    return emptyResponse(HTTP_STATUS.NOT_FOUND)
+  const response = await serveObjectOf({ contentType, key, method })
+  if (response.ok) {
+    const edgeCopy = response.clone()
+    edgeCopy.headers.set("Cache-Control", IMMUTABLE_CACHE_CONTROL)
+    waitUntil(cache.put(cacheKey, edgeCopy))
   }
-
-  const response = new Response(object.body, { headers: mediaHeaders({ contentType, object }) })
-  const edgeCopy = response.clone()
-  edgeCopy.headers.set("Cache-Control", IMMUTABLE_CACHE_CONTROL)
-  waitUntil(cache.put(cacheKey, edgeCopy))
 
   return response
 }
@@ -162,7 +153,7 @@ export const serveMedia = async (request: Request): Promise<Response> => {
   const key = videoObjectKey({ file, videoId })
 
   if (request.method === "HEAD") {
-    return serveHead({ contentType, key })
+    return serveObjectOf({ contentType, key, method: request.method })
   }
 
   const range = request.headers.get("Range")
@@ -170,5 +161,10 @@ export const serveMedia = async (request: Request): Promise<Response> => {
     return servePartial({ contentType, header: range, key })
   }
 
-  return serveWhole({ cacheKey: new Request(new URL(`${EDGE_CACHE_PATH}/${videoId}/${file}`, url)), contentType, key })
+  return serveWhole({
+    cacheKey: new Request(new URL(`${EDGE_CACHE_PATH}/${videoId}/${file}`, url)),
+    contentType,
+    key,
+    method: request.method,
+  })
 }

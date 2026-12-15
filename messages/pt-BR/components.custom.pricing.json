@@ -38,8 +38,7 @@
         "reactprojects": "Acesso vitalício e gratuito ao {reactprojects}",
         "angularprojects": "Acesso vitalício e gratuito ao {angularprojects}",
         "support": "Suporte prioritário, com resposta em até {supportResponseDays, plural, =1 {um dia útil} other {# dias úteis}}",
-        "course": "O curso em vídeo: da pasta vazia à produção",
-        "walkthrough": "Explicação completa do código, módulo por módulo"
+        "courses": "Todos os cursos do catálogo, {publishedCourses, number} até agora, com cada aula assim que for publicada"
       }
     },
     "agency": {

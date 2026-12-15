@@ -26,8 +26,7 @@ export const TIER_FEATURES = {
     { id: "reactprojects", status: REACTPROJECTS_ACCESS },
     { id: "angularprojects", status: ANGULARPROJECTS_ACCESS },
     { id: "support", status: FEATURE_STATUS.AVAILABLE },
-    { id: "course", status: FEATURE_STATUS.ARRIVING },
-    { id: "walkthrough", status: FEATURE_STATUS.ARRIVING },
+    { id: "courses", status: FEATURE_STATUS.ARRIVING },
   ],
   [LICENSE_TIER.CORE]: [
     { id: "cli", status: FEATURE_STATUS.AVAILABLE },

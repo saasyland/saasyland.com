@@ -9,10 +9,12 @@ import { lessonPageTitle } from "~/src/modules/course/course.utils"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
 import { LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
 
+import { COURSE_CURRICULUM_FILE } from "~/src/data/courses"
+
 import { buildTitle } from "~/src/lib/seo"
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
-const CURRICULUM = readFileSync("content/courses/saasy-land-courses.json", "utf8")
+const CURRICULUM = readFileSync(COURSE_CURRICULUM_FILE, "utf8")
 
 const parsed = courseZodSchemas.courseDocument.parse(JSON.parse(CURRICULUM))
 

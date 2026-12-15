@@ -6,7 +6,7 @@ metaDescription: "SaaSy Land: a SaaS starter whose CLI writes plain code in the 
 excerpt: "The parts every SaaS rebuilds, from authentication to the marketing site, with a test suite and a coverage gate already enforcing them. Here is what works today, what is arriving, and how to check every number before you pay."
 author: piotr-borowiecki
 date: 2026-08-15
-updated: 2026-12-12
+updated: 2026-12-15
 image: /images/blog/saasy-land-release.webp
 imageAlt: "Grey and white squares lined up along a cyan baseline on a fine grid."
 tags:
@@ -34,8 +34,7 @@ faq:
       {coverageThreshold, number}% gate and unlimited projects today, and billing wired in with the
       provider you choose as it arrives.}} Complete,
       at <completePrice></completePrice>, adds priority support and {completeMachines, number} machines today, and
-      free lifetime access to reactprojects.com and angularprojects.com, the video course from an
-      empty folder to production and a module-by-module code walkthrough as they arrive. Agency, at <agencyPrice></agencyPrice>,
+      free lifetime access to reactprojects.com and angularprojects.com as they arrive, and every paid lesson in the course catalogue as it is published. Agency, at <agencyPrice></agencyPrice>,
       adds a {callMinutes, number}-minute architecture call, {agencyMachines, number} machines and unlimited white-label
       client projects today, and team seats for the course, reactprojects.com and angularprojects.com, a private Discord channel with
       the author and Figma files for the page designer as they arrive. There is no subscription, no
@@ -180,9 +179,10 @@ Plenty of starters ship auth and billing. These are the parts that are hard to c
     with no second subscription. There is no admin screen for it yet.
   </Card>
   <Card title="The engineer, on video">
-    Two courses are arriving in the Complete tier. One will walk the codebase you receive, subsystem by subsystem. The other will build the
-    whole product again from an empty folder. Three more are listed in the [course catalogue](/courses): building with AI coding agents,
-    building a feedback board and selling software in the EU. Their lessons publish as they are recorded.
+    Complete opens every paid lesson of the [course catalogue](/courses), <RepositoryFact name="publishedCourses" /> courses so far. One
+    walks the codebase you receive, subsystem by subsystem, and another builds the whole product again from an empty folder; the others
+    cover building with AI coding agents, building a feedback board and selling software in the EU. Their lessons publish as they are
+    recorded.
   </Card>
 </Cards>
 
@@ -217,7 +217,7 @@ At <RepositoryFact name="illustrativeHourlyRate" unit="currency" /> an hour, <Ti
 | Tier         | Price                                  | For                                                       | Includes                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | ------------ | -------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Core**     | <TierPrice tier="core" /> one-time     | The founder who ships alone and reads every line          | Available now: the CLI and your licence key (init, activate, whoami and deactivate) on <ActivationLimit tier="core" /> machines at a time, lifetime core updates, the generated app source with only the modules you choose, Better Auth and Resend wired in, billing wired in with the provider you choose, the complete test suite and its <RepositoryFact name="coverageThreshold" />% gate, and unlimited projects under a commercial licence |
-| **Complete** | <TierPrice tier="complete" /> one-time | The engineer who wants the reasoning, not just the result | Available now: everything in Core, priority support answered within <RepositoryFact name="supportResponseDays" /> business day, and the CLI on <ActivationLimit tier="complete" /> machines. Arriving: free lifetime access to reactprojects.com and angularprojects.com, the video course from an empty folder to production and a module-by-module code walkthrough                                                                             |
+| **Complete** | <TierPrice tier="complete" /> one-time | The engineer who wants the reasoning, not just the result | Available now: everything in Core, priority support answered within <RepositoryFact name="supportResponseDays" /> business day, and the CLI on <ActivationLimit tier="complete" /> machines. Arriving: free lifetime access to reactprojects.com and angularprojects.com, and every paid lesson of the <RepositoryFact name="publishedCourses" /> courses in the catalogue as it is published                                                     |
 | **Agency**   | <TierPrice tier="agency" /> one-time   | The shop that bills clients for what it builds            | Available now: everything in Complete, one <RepositoryFact name="callMinutes" />-minute architecture call, the CLI on <ActivationLimit tier="agency" /> machines and unlimited white-label client projects. Arriving: team seats for the course, reactprojects.com and angularprojects.com, a private Discord channel with direct access to the author, and Figma files for the page designer                                                     |
 
 One-time payment in USD, with no subscription, no per-seat price and no monthly active user meter. Each tier card shows how many machines its key activates on at a time: <ActivationLimit tier="core" /> on Core, <ActivationLimit tier="complete" /> on Complete and <ActivationLimit tier="agency" /> on Agency. A CI repository counts as one machine.

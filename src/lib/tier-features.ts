@@ -8,6 +8,7 @@ import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 
 export const TIER_FEATURE_VALUES = {
   coverageThreshold: REPOSITORY_FACTS.coverageThreshold,
+  publishedCourses: REPOSITORY_FACTS.publishedCourses,
   ...COURSE_PLATFORM_VALUES,
   ...TIER_SUPPORT_VALUES,
 }

@@ -1,7 +1,14 @@
 import { API_BASE_PATH, API_HEADER, API_LIMIT, RATE_LIMIT } from "@saasyland/stack/api"
 import { existsSync, globSync, readFileSync } from "node:fs"
+import { join } from "node:path"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
+
+import { COURSE_STATUS } from "~/src/modules/course/course.constants"
+import { courseZodSchemas } from "~/src/modules/course/course.zod"
+
+import { COURSE_CURRICULUM_FILE } from "~/src/data/courses"
 import { SONAR_TYPE_AWARE_RULES } from "~/src/data/sonar"
 
 import { createNonce } from "~/src/lib/content-security-policy"
@@ -21,6 +28,7 @@ import {
   collectRepositoryFacts,
   collectSeededAccounts,
   collectSonarTypeAwareRules,
+  readPublishedCourses,
   repositoryFacts,
 } from "~/scripts/repository-facts"
 import { WORKER_MAX_FILES, WORKER_MAX_MEBIBYTES } from "~/scripts/worker-limits"
@@ -118,6 +126,15 @@ describe("collectRepositoryFacts", () => {
       agentsFileLines: source.match(/\n/gu)?.length,
       agentsFileWords: source.match(/\S+/gu)?.length,
     })
+  })
+
+  it("counts the courses of the course curriculum, which publishes every course it holds", () => {
+    const curriculum = createContentDirectory({ "courses.json": JSON.stringify({ courses: [{}, {}] }) })
+    const { courses } = courseZodSchemas.courseDocument.parse(JSON.parse(readFileSync(COURSE_CURRICULUM_FILE, "utf8")))
+
+    expect(readPublishedCourses(join(curriculum, "courses.json"))).toBe(2)
+    expect(courses.every(({ status }) => status === COURSE_STATUS.PUBLISHED)).toBe(true)
+    expect(collectRepositoryFacts(configWith())([]).publishedCourses).toBe(courses.length)
   })
 
   it("counts the browser tests that Playwright lists", () => {

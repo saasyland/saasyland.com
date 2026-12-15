@@ -11,6 +11,7 @@ import { TEST_COURSE_LICENSE, TEST_LICENSE, TEST_LICENSED_ACCOUNT } from "../e2e
 import { FOOTER_PHONE_WIDTHS, MENU_WINDOW_WIDTH, TEXT_LAYOUT_VIEWPORTS } from "../e2e/data/viewports.ts"
 import { VISUAL_LOCALES, VISUAL_MAX_DIFF_PIXEL_RATIO, VISUAL_VIEWPORTS } from "../e2e/data/visual.ts"
 import playwrightConfig, { CI_RETRIES, CI_WORKERS, DEV_RETRIES, LOCAL_WORKERS } from "../playwright.config.ts"
+import { COURSE_CURRICULUM_FILE } from "../src/data/courses.ts"
 import { GERMAN_NAMES, GERMAN_PHRASES, GERMAN_TERMS } from "../src/data/german-glossary.ts"
 import { POLISH_NAMES, POLISH_PHRASES, POLISH_TERMS } from "../src/data/polish-glossary.ts"
 import { SONAR_COVERAGE, SONAR_LINTED_RULES, SONAR_PLUGIN, SONAR_TYPE_AWARE_RULES, type SonarCoverage } from "../src/data/sonar.ts"
@@ -392,6 +393,11 @@ export const collectModuleTables = (root = MODULES_PATH, serverFunctionSources: 
 
 export type ModuleTables = ReturnType<typeof collectModuleTables>
 
+const curriculumSchema = zod.object({ courses: zod.array(zod.unknown()) })
+
+export const readPublishedCourses = (path = COURSE_CURRICULUM_FILE): number =>
+  curriculumSchema.parse(JSON.parse(readFileSync(path, "utf8"))).courses.length
+
 export const collectRepositoryFacts = (config: unknown) => {
   const { fmt, lint, test } = configSchema.parse(config)
   const e2eSpecsPath = posix.normalize(playwrightSchema.parse(playwrightConfig).testDir)
@@ -451,6 +457,7 @@ export const collectRepositoryFacts = (config: unknown) => {
     playwrightLocalRetries: DEV_RETRIES,
     playwrightLocalWorkers: LOCAL_WORKERS,
     printWidth: fmt.printWidth,
+    publishedCourses: readPublishedCourses(),
     radiusLgPixels: radius.lg,
     radiusMdPixels: radius.md,
     radiusSmPixels: radius.sm,

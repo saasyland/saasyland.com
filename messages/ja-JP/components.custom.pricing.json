@@ -38,8 +38,7 @@
         "reactprojects": "{reactprojects}に無料で無期限アクセス",
         "angularprojects": "{angularprojects}に無料で無期限アクセス",
         "support": "優先サポート：{supportResponseDays, plural, other {#営業日}}以内に回答",
-        "course": "動画コース：空のフォルダから本番運用まで",
-        "walkthrough": "コード全体をモジュールごとに解説"
+        "courses": "カタログのすべてのコース（現在 {publishedCourses, number} 件）。各レッスンは公開されしだい視聴可能"
       }
     },
     "agency": {

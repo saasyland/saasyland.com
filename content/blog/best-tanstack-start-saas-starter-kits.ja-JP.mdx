@@ -6,7 +6,7 @@ metaDescription: "MakerKit、supastarter、TanStarter、Cove Stack、Open SaaS�
 excerpt: "2026年に TanStack Start のボイラープレートを探すと、有料のキット、無料のテンプレート、TanStack Start ではまったく作られていない人気のキット、そして今では 2 つの別々の製品を指すようになった名前が 1 つ見つかります。ここでは、それらを選び分ける決め手となる事実を、SaaSy Land が適さないケースも含めて、それぞれのプロジェクト自身のページで 1 つずつ確認しました。"
 author: piotr-borowiecki
 date: 2026-11-17
-updated: 2026-12-12
+updated: 2026-12-15
 image: /images/blog/best-tanstack-start-saas-starter-kits.webp
 imageAlt: "高さの異なる正方形の列が 6 本並び、横並びで比較されています。少し離れた最後の列は白で、シアンの正方形が 1 つあります。"
 tags:
@@ -99,18 +99,18 @@ SaaS スターターキットが担うのは、その後に続くレイヤーで
 
 ## スタックとデプロイ先
 
-| キット      | フレームワーク                                                      | データ                                                                                 | 認証                                       | 実行環境                                                                                          |
-| ----------- | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------- |
-| MakerKit    | TanStack Start、React 19、Vite、Nitro。同じライセンスで Next.js も  | Drizzle、Prisma 7、または Supabase を使う PostgreSQL                                   | Better Auth、Supabase 版では Supabase Auth | Node ホスト（Railway と Docker のガイドあり）。Supabase 版には Vercel、Cloudflare、VPS のガイドも |
-| supastarter | Turborepo のモノレポ内の TanStack Start と、Hono と oRPC による API | Drizzle を使う PostgreSQL。MySQL と SQLite も選択可能                                  | Better Auth                                | Node ホスト：Vercel、Netlify、Railway、Render、Fly.io、Docker、Coolify のガイド                   |
-| TanStarter  | TanStack Start                                                      | Drizzle を使う Cloudflare D1、R2、KV                                                   | Better Auth                                | Cloudflare Workers                                                                                |
-| Cove Stack  | TanStack Start、React 19、Vite+                                     | Drizzle を使う PostgreSQL                                                              | Better Auth                                | Netlify、Vercel、Node などの Nitro プリセット                                                     |
-| Open SaaS   | Wasp：React、React Router、Node.js。TanStack Start は不使用         | Prisma を使う PostgreSQL                                                               | Wasp 独自の認証                            | `wasp deploy` による Fly.io か Railway、または手動デプロイ                                        |
-| SaaSy Land  | TanStack Start、React <RepositoryFact name="reactMajor" />、Vite+   | KV と R2 を伴う D1、または SQLite ファイル。Drizzle か Prisma ORM。Postgres は提供予定 | Better Auth                                | Cloudflare Workers、または Docker による自前のサーバー。Vercel は提供予定                         |
+| キット      | フレームワーク                                                      | データ                                                                | 認証                                       | 実行環境                                                                                          |
+| ----------- | ------------------------------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| MakerKit    | TanStack Start、React 19、Vite、Nitro。同じライセンスで Next.js も  | Drizzle、Prisma 7、または Supabase を使う PostgreSQL                  | Better Auth、Supabase 版では Supabase Auth | Node ホスト（Railway と Docker のガイドあり）。Supabase 版には Vercel、Cloudflare、VPS のガイドも |
+| supastarter | Turborepo のモノレポ内の TanStack Start と、Hono と oRPC による API | Drizzle を使う PostgreSQL。MySQL と SQLite も選択可能                 | Better Auth                                | Node ホスト：Vercel、Netlify、Railway、Render、Fly.io、Docker、Coolify のガイド                   |
+| TanStarter  | TanStack Start                                                      | Drizzle を使う Cloudflare D1、R2、KV                                  | Better Auth                                | Cloudflare Workers                                                                                |
+| Cove Stack  | TanStack Start、React 19、Vite+                                     | Drizzle を使う PostgreSQL                                             | Better Auth                                | Netlify、Vercel、Node などの Nitro プリセット                                                     |
+| Open SaaS   | Wasp：React、React Router、Node.js。TanStack Start は不使用         | Prisma を使う PostgreSQL                                              | Wasp 独自の認証                            | `wasp deploy` による Fly.io か Railway、または手動デプロイ                                        |
+| SaaSy Land  | TanStack Start、React <RepositoryFact name="reactMajor" />、Vite+   | D1 または SQLite ファイル。Drizzle か Prisma ORM。Postgres は提供予定 | Better Auth                                | Cloudflare Workers、または Docker による自前のサーバー。Vercel は提供予定                         |
 
 重要な分かれ目は**アプリがどこで動くか**です。MakerKit と supastarter の TanStack Start キットは Nitro で Node サーバーをビルドし、Node ホストをドキュメントに記載しています。MakerKit の Drizzle 版と Prisma 版では Railway と Docker、supastarter では 7 つのホストです。MakerKit の Supabase 版には Vercel、Cloudflare、VPS のガイドが加わり、MakerKit は 2026年11月24日に、Drizzle キットとは別に販売する Cloudflare キットを公開しました。TanStack Start ではなく Void で作られ、D1 ではなく Hyperdrive 経由で Postgres に接続します。
 
-TanStarter と SaaSy Land は最初から Cloudflare Workers 向けに作られており、データベースに D1、その隣に KV と R2 を使います。これはデプロイのプリセット以上の意味を持ちます。用意したりパッチを当てたりするサーバーがなく、D1 は SQLite なので、データモデルは後から Postgres から移植されるのではなく、最初のマイグレーションから SQLite 向けに書かれます。SaaSy Land の CLI は、同じプロジェクトを自前のサーバー向けにも書き出せます。Docker イメージで動く Node.js サーバーと、ボリューム上の SQLite ファイルに置くデータベースです。このサイトでの使い方は、SaaSy Land の [Cloudflare Workers のドキュメント](/docs/integrations/cloudflare-workers)で説明しています。
+TanStarter と SaaSy Land は最初から Cloudflare Workers 向けに作られており、データベースに D1 を使います。これはデプロイのプリセット以上の意味を持ちます。用意したりパッチを当てたりするサーバーがなく、D1 は SQLite なので、データモデルは後から Postgres から移植されるのではなく、最初のマイグレーションから SQLite 向けに書かれます。SaaSy Land の CLI は、同じプロジェクトを自前のサーバー向けにも書き出せます。Docker イメージで動く Node.js サーバーと、ボリューム上の SQLite ファイルに置くデータベースです。このサイトでの使い方は、SaaSy Land の [Cloudflare Workers のドキュメント](/docs/integrations/cloudflare-workers)で説明しています。
 
 **認証ライブラリは 1 つに収束しています。** ここで取り上げる TanStack Start キットはすべて Better Auth を使っており、例外は行レベルセキュリティ付きの Supabase Auth を使う MakerKit の Supabase 版だけです。購入者にとっては良い知らせです。ユーザーとセッションは自分のデータベースに保存され、アクティブユーザー単位で課金してくる認証ベンダーはいません。
 
@@ -149,7 +149,7 @@ TanStarter と SaaSy Land は最初から Cloudflare Workers 向けに作られ�
 
 **購入する CLI。** ライセンスで購入するのはプロプライエタリな `saasyland` CLI で、npm の <RepositoryFact name="cliReleaseChannel" /> タグから実行します。キーを使う端末の有効化、表示、解放ができ、`init` は[コンフィギュレーター](/#cli)で選択できるオプションからプロジェクトを書き出します。現時点では、モノリス構成か、1 つのワークスペースに収めた Web アプリと Hono API の構成で React を使う TanStack Start、Cloudflare Workers か Docker による自前のサーバー、Drizzle か Prisma ORM を使う SQLite、Better Auth または認証なし、Polar、Stripe または課金なし、Resend または Plunk、MDX のコンテンツ、そしてリアルタイムの追加機能です。それ以外のオプションや、まだ生成されない組み合わせは、ライセンスが確認される前にコード <RepositoryFact name="cliExitNotAvailable" /> で終了します。Postgres、マルチテナンシー、ほかのフレームワーク、Vercel は提供予定です。現在動作するものは [CLI のドキュメント](/docs/cli)に記載しており、書き出されるプロジェクトは [TanStack Start スターターキットのページ](/tanstack-start)で確認できます。
 
-**プラン。** <TierPrice tier="core" /> の Core は、コアの無期限アップデートが付いた CLI です。<TierPrice tier="complete" /> の Complete では、いま優先サポートが加わり、reactprojects.com と angularprojects.com への無期限の無料アクセス、収録中の動画コース、モジュールごとのコード解説は提供され次第加わります。<TierPrice tier="agency" /> の Agency では、いま <RepositoryFact name="callMinutes" /> 分のアーキテクチャ相談とクライアント案件が加わり、チーム用シート、プライベートな Discord チャンネル、Figma ファイルは提供され次第加わります。各料金カードには、今すぐ使えるものと提供予定のものが示されています。購入後に使っていなければ、<RepositoryFact name="refundWithdrawalDays" unit="day" />以内に全額返金を受けられます。何が使用にあたるかは[返金条件](/refunds)に記載しています。
+**プラン。** <TierPrice tier="core" /> の Core は、コアの無期限アップデートが付いた CLI です。<TierPrice tier="complete" /> の Complete では、いま優先サポートが加わり、reactprojects.com と angularprojects.com への無期限の無料アクセスは提供され次第、コースカタログの有料レッスンは公開され次第加わります。<TierPrice tier="agency" /> の Agency では、いま <RepositoryFact name="callMinutes" /> 分のアーキテクチャ相談とクライアント案件が加わり、チーム用シート、プライベートな Discord チャンネル、Figma ファイルは提供され次第加わります。各料金カードには、今すぐ使えるものと提供予定のものが示されています。購入後にプロジェクトを生成しておらず有料レッスンも開いていなければ、<RepositoryFact name="refundWithdrawalDays" unit="day" />以内に全額返金を受けられます。何が使用にあたるかは[返金条件](/refunds)に記載しています。
 
 ## どの TanStack Start スターターキットを選ぶべきか
 

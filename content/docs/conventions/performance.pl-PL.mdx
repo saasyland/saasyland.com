@@ -94,6 +94,28 @@ Rozmiary pochodzą z Workera z `bun run build:production`. Pierwsze odpowiedzi p
 
 Oba buildy odpowiadały w około 300 ms albo, gdy żądanie trafiło na nowy isolate, w 0,9–1,8 sekundy, a wolne odpowiedzi były równie częste i równie wolne przy kodzie mniejszym o jedną trzecią: przy tym rozmiarze czas nowego isolate nie zależy od rozmiaru Workera. Cięcie zwraca pamięć w każdym isolate.
 
+## Worker ładuje komunikaty danego języka jako jeden moduł [#the-worker-loads-a-locales-messages-as-one-module]
+
+`MESSAGE_LOADERS` w `src/integrations/use-intl/i18n.loaders.ts` daje każdemu plikowi komunikatów osobny `import()`, żeby przeglądarka pobierała tylko te przestrzenie nazw, które czyta strona (zobacz [Komunikaty ładowane wtedy, gdy strona ich potrzebuje](#load-messages-when-a-page-needs-them)). Rolldown umieszcza każdy moduł ładowany przez `import()` w osobnym pliku, więc w Workerze powstawał jeden plik na język i przestrzeń nazw: 1611 z 2435 plików produkcyjnego Workera, z czego 1091 mniejszych niż 1 KiB. To te pliki, a nie kod Workera, doprowadziły go do limitu plików.
+
+`src/integrations/use-intl/i18n.vite.ts` daje obu buildom Workera inne loadery pod tymi samymi kluczami. Każdy importuje `virtual:locale-messages/<locale>`, moduł, który importuje wszystkie pliki komunikatów danego języka, i zwraca z niego swoją przestrzeń nazw, więc Worker ma jeden plik komunikatów na język. `loadNamespace` się nie zmienia, a przeglądarka i serwer deweloperski zachowują jeden plik na przestrzeń nazw. `i18n.vite.test.ts` nie przechodzi, gdy loadery Workera i przeglądarki ładują różne pliki, a limit plików spadł z 2450 do <RepositoryFact name="workerMaxFiles" />, więc build, który znów podzieli komunikaty, zostanie przerwany.
+
+Grupa `codeSplitting` na język w opcjach Rolldowna dla Workera daje te same pliki komunikatów, ale po pomiarze została odrzucona. W `rolldown` 1.4.0, dołączonym do `vite-plus` 1.10.0, dowolna grupa sprawia, że Rolldown dzieli resztę Workera tak jak przy wyłączonym `avoidRedundantChunkLoads`: drzewo tras urosło z 74 do 179 plików, a Worker buildu testowego o 336 610 bajtów, ponad `WORKER_MAX_MEBIBYTES`. `rolldown` 1.5.0 zmienił sposób, w jaki ten krok traktuje grupy ([rolldown#11917](https://github.com/rolldown/rolldown/pull/11917)).
+
+Pierwsza przestrzeń nazw, którą isolate ładuje w danym języku, wykonuje teraz wszystkie przestrzenie nazw tego języka, od 217 do 349 KiB kodu, a nie tylko te, które czyta żądanie. Żadna trasa ani funkcja serwerowa się nie przeniosła: statyczne importy `src/server.ts` i drzewo tras mają te same bajty co wcześniej. W Node 25, który uruchamia ten sam V8 co `workerd`, import 83 angielskich przestrzeni nazw czytanych przez `/auth/sign-in` trwał 7,1 ms i zostawił 781 KiB na stercie, a import angielskiego modułu trwał 3,0 ms i zostawił 1326 KiB (mediany z 15 uruchomień, każde w nowym procesie).
+
+Rozmiary pochodzą z Workera z `bun run build:production`. Żądania trafiały do Workera z `bun run build:test` każdej wersji uruchomionego przez `vp preview`, startowanego od nowa przed każdą z 20 przeplatanych par; każda komórka podaje medianę i, w nawiasie, zakres czasu do nadejścia nagłówków odpowiedzi:
+
+| Miara                                               | Przed             | Po                |
+| --------------------------------------------------- | ----------------- | ----------------- |
+| Pliki we wdrażanym Workerze                         | 2435              | 842               |
+| Pliki mniejsze niż 1 KiB                            | 1275              | 193               |
+| JavaScript we wdrażanym Workerze                    | 24 791 787 bajtów | 24 760 274 bajtów |
+| Statyczne importy `src/server.ts`                   | 48 592 bajtów     | 48 592 bajtów     |
+| Pierwsze żądanie do nowego Workera, `/auth/sign-in` | 137 ms (129–317)  | 135 ms (130–217)  |
+| Drugie żądanie, `/uk-UA/auth/sign-in`               | 14 ms (13–28)     | 15 ms (14–30)     |
+| Pamięć `workerd` po czterech żądaniach              | 316,1 MiB         | 316,0 MiB         |
+
 ## Wolna nawigacja od razu pokazuje szkielet [#a-slow-navigation-shows-its-skeleton-at-once]
 
 `src/router.tsx` ustawia `defaultPendingMs` na <RepositoryFact name="navigationPendingMs" unit="millisecond" />, a `defaultPendingMinMs` na <RepositoryFact name="navigationPendingMinMs" unit="millisecond" />, z `src/data/navigation.constants.ts`. Przy domyślnych wartościach TanStack Router, jednej sekundzie i pół sekundy, wolna nawigacja przez całą sekundę nie pokazywała niczego poza nowym adresem: pierwsze kliknięcie **Dokumentacja** na nowym izolacie trwało około 1,6 sekundy i pokazywało szkielet dokumentacji dopiero po sekundzie albo wcale, a kliknięcie z jednej strony dokumentacji na drugą, których trasy miały `pendingMs: Number.POSITIVE_INFINITY`, zostawiało poprzednią stronę przez cały czas oczekiwania.

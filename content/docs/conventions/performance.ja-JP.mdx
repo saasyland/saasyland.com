@@ -94,6 +94,28 @@ changelog のページはまだ残っていました。`/docs/project/changelog`
 
 どちらのビルドも約 300 ms、またはリクエストが新しいアイソレートに当たったときは 0.9〜1.8 秒で応答し、コードが 3 分の 1 少なくても遅い応答の頻度と遅さは変わりませんでした。このサイズでは、新しいアイソレートにかかる時間は Worker のサイズに比例しません。この削減で取り戻せるのは、各アイソレートのメモリです。
 
+## Worker はロケールのメッセージを 1 つのモジュールとして読み込む [#the-worker-loads-a-locales-messages-as-one-module]
+
+`src/integrations/use-intl/i18n.loaders.ts` の `MESSAGE_LOADERS` は、ブラウザーがページの読む名前空間だけをダウンロードできるように、メッセージファイルごとに専用の `import()` を持たせています（[メッセージはページが必要とするときに読み込む](#load-messages-when-a-page-needs-them)を参照）。Rolldown は `import()` が読み込むモジュールをそれぞれ専用のファイルにするため、Worker ではロケールと名前空間の組み合わせごとに 1 ファイルになっていました。本番用 Worker の 2,435 ファイルのうち 1,611 ファイルがそれで、そのうち 1,091 ファイルは 1 KiB 未満です。Worker をファイル数の上限まで押し上げていたのは、Worker のコードではなくこれらのファイルでした。
+
+`src/integrations/use-intl/i18n.vite.ts` は、Worker の 2 つのビルドに、同じキーを持つ別のローダーを与えます。各ローダーは、そのロケールのすべてのメッセージファイルをインポートするモジュール `virtual:locale-messages/<locale>` をインポートし、そこから自分の名前空間を返します。そのため Worker のメッセージファイルはロケールごとに 1 つです。`loadNamespace` は変わらず、ブラウザーと開発サーバーは名前空間ごとに 1 ファイルのままです。`i18n.vite.test.ts` は、Worker のローダーとブラウザーのローダーが異なるファイルを読み込むと失敗します。ファイル数の上限は 2,450 から <RepositoryFact name="workerMaxFiles" /> に下がったため、メッセージを再び分割するビルドは失敗します。
+
+Worker の Rolldown オプションでロケールごとに `codeSplitting` のグループを作っても同じメッセージファイルになりますが、計測したうえで採用しませんでした。`vite-plus` 1.10.0 に含まれる `rolldown` 1.4.0 では、グループが 1 つでもあると、Rolldown は Worker の残りを `avoidRedundantChunkLoads` を無効にしたときと同じように分割します。ルートツリーは 74 ファイルから 179 ファイルになり、テストビルドの Worker は 336,610 バイト増えて `WORKER_MAX_MEBIBYTES` を超えました。`rolldown` 1.5.0 では、この処理がグループを扱う方法が変わっています（[rolldown#11917](https://github.com/rolldown/rolldown/pull/11917)）。
+
+isolate があるロケールで最初の名前空間を読み込むと、リクエストが読む名前空間だけでなく、そのロケールのすべての名前空間、217〜349 KiB のコードを評価するようになりました。ルートやサーバー関数は移動していません。`src/server.ts` の静的インポートとルートツリーは以前と同じバイト数です。`workerd` と同じ V8 で動く Node 25 では、`/auth/sign-in` が読む 83 個の英語の名前空間のインポートに 7.1 ms かかってヒープが 781 KiB 残り、英語のモジュールのインポートには 3.0 ms かかって 1,326 KiB 残りました（新しいプロセスで 15 回ずつ実行した中央値）。
+
+サイズは `bun run build:production` の Worker のものです。リクエストは、各バージョンの `bun run build:test` の Worker を `vp preview` で動かし、交互に計測した 20 組のたびに起動し直して送りました。各セルは、応答のヘッダーが届くまでの時間の中央値と、括弧内にその範囲を示します。
+
+| 項目                                                | 変更前            | 変更後            |
+| --------------------------------------------------- | ----------------- | ----------------- |
+| デプロイする Worker のファイル数                    | 2,435             | 842               |
+| 1 KiB 未満のファイル数                              | 1,275             | 193               |
+| デプロイする Worker の JavaScript                   | 24,791,787 バイト | 24,760,274 バイト |
+| `src/server.ts` の静的インポート                    | 48,592 バイト     | 48,592 バイト     |
+| 新しい Worker への最初のリクエスト、`/auth/sign-in` | 137 ms (129–317)  | 135 ms (130–217)  |
+| 2 番目のリクエスト、`/uk-UA/auth/sign-in`           | 14 ms (13–28)     | 15 ms (14–30)     |
+| 4 つのリクエスト後の `workerd` のメモリ             | 316.1 MiB         | 316.0 MiB         |
+
 ## 遅いナビゲーションはすぐにスケルトンを表示する [#a-slow-navigation-shows-its-skeleton-at-once]
 
 `src/router.tsx` は、`src/data/navigation.constants.ts` の値を使って、`defaultPendingMs` を <RepositoryFact name="navigationPendingMs" unit="millisecond" /> に、`defaultPendingMinMs` を <RepositoryFact name="navigationPendingMinMs" unit="millisecond" /> に設定します。TanStack Router のデフォルトである 1 秒と 0.5 秒のままでは、遅いナビゲーションは丸 1 秒間、新しいアドレス以外に何も表示しませんでした。新しいアイソレートで **ドキュメント** を最初にクリックすると約 1.6 秒かかり、ドキュメントのスケルトンは 1 秒後にようやく表示されるか、まったく表示されませんでした。また、ルートに `pendingMs: Number.POSITIVE_INFINITY` が設定されていたドキュメントページ間のクリックでは、待っている間ずっと前のページが表示されたままでした。

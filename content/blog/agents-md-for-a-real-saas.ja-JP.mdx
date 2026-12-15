@@ -165,10 +165,10 @@ Anthropic の Claude Code のドキュメントも、2 種類の制御のあい�
 
 ### 実例：1 つのルールの 3 つの版
 
-私たちのファイルの最初のルールは、ルールがどう成熟していくかを示しています。2026年11月13日に #122 がファイルを復活させたとき、このルールは絶対的でした。「コメントはどこにも書かない。コード、テスト、スクリプト、設定、CSS のいずれにも」。翌日、#133 は、ルールが想定していなかった最初の例外に出会いました。ツールが独自のコメント付きで書き出す生成ファイルです。そこでルールに一文が加わりました。「生成ファイル（`src/routeTree.gen.ts`、`src/types/worker-configuration.d.ts`）だけは対象外とする」。11月25日には、本当に必要で、ほかの場所を指すコメントなら認めるようにルールが緩められ、#396 がルール、リントルール、コンテンツチェックを 1 つのプルリクエストで変更しました。その後、Worker の型が Git の無視する `.cloudflare/types/` に生成されるようになったため、例外はルートツリーだけになりました。
+私たちのファイルの最初のルールは、ルールがどう成熟していくかを示しています。2026年11月13日に #122 がファイルを復活させたとき、このルールは絶対的でした。「コメントはどこにも書かない。コード、テスト、スクリプト、設定、CSS のいずれにも」。翌日、#133 は、ルールが想定していなかった最初の例外に出会いました。ツールが独自のコメント付きで書き出す生成ファイルです。そこでルールに一文が加わりました。「生成ファイル（`src/routeTree.gen.ts`、`src/types/worker-configuration.d.ts`）だけは対象外とする」。11月25日には、本当に必要で、ほかの場所を指すコメントなら認めるようにルールが緩められ、#396 がルール、リントルール、コンテンツチェックを 1 つのプルリクエストで変更しました。現在のファイルはこのルールを 1 行で述べ、受け付けるリンクの形はコメントのチェックが受け持っています。
 
 ```md title="AGENTS.md"
-1. No comment unless it is really needed, and then only one line that links to where the reason lives (an `https://` docs page, README, roadmap or upstream issue, or a `/docs/` path) after a few words, or the `# v4` version tag after an action pinned to a commit SHA; explanations, banners, TODOs and commented-out code go into the docs, the commit message or the pull request. The generated `src/routeTree.gen.ts` is exempt.
+1. No comment unless it is really needed, and then one line that links to where the reason lives (a docs page, README, roadmap or upstream issue) after a few words.
 ```
 
 文面とチェックが一緒に変わったので、チェックが拒否するものをファイルが許していた日は一日もありません。チェックはリンクの前に最大 <RepositoryFact name="linkCommentWords" /> 語までを許し、ファイルは数値ではなく「数語」と書いています。数値はコードの中にあるからです。
@@ -190,7 +190,7 @@ Anthropic のドキュメントは、フックが強制している場合でも�
 #122 がファイルを復活させたとき、完了とは、「プッシュしようとしているブランチで、すべて終了コード 0 を返す」4 つのコマンドのことでした。`check`、`test:coverage`、`build:test`、そしてブラウザーテストのスイート全体です。#204 は変更履歴のエントリを加えました。コンテンツチェックが、エントリのないプルリクエストを失敗させるようになったからです。その後、ルールの前提となるリポジトリの状況が変わりました。複数のエージェントが同時に作業し、それぞれが同じマシンでブラウザーテストのスイート全体を実行したため、テストサーバーが共有のポートで衝突したのです。その経緯は[このシリーズの 2 本目の記事](/blog/running-ai-coding-agents-in-parallel)で詳しく述べています。11月21日、#277 はスイート全体を CI とマージキューに移し、完了の定義もそれに合わせて変わりました。
 
 ```md title="AGENTS.md"
-`bun run check`, `bun run test:coverage` and `bun run build:test`, in that order, exit 0 on the branch you are about to push, then so do the browser specs your change touches (`bunx playwright test e2e/specs/<spec>.spec.ts --project=chromium`, with `PLAYWRIGHT_BASE_URL` on a free port of 3020 to 3029), and the pull request carries its changelog entry (rule 10). CI runs the full browser suite on the pull request and again in the merge queue, and the pull request is done only when it is green there and `bun scripts/enqueue-pr.ts <number>` has put it in the queue; never merge by hand. `bun run test:e2e:pr` runs the full suite locally. A documentation-only change may skip the browser specs, not the build. Nothing else counts as done, including a summary that says it is.
+`bun run check`, `bun run test:coverage` and `bun run build:test` exit 0, in that order, on the branch you push; then so do the browser specs your change touches, and the pull request carries its changelog entry (rule 10). A documentation-only change may skip the specs, not the build. CI runs every browser spec on the pull request and in the merge queue; the change is done when both are green and `bun scripts/enqueue-pr.ts <number>` has queued it. Never merge by hand. Nothing else counts as done, including a summary that says it is.
 ```
 
 この段落の 4 つの細部は意図的なもので、どれもほかのプロジェクトに当てはまります。
@@ -204,10 +204,10 @@ Anthropic のドキュメントは、フックが強制している場合でも�
 
 変更の中には、すべてのテストに合格するような形で誤っているものがあります。本番でデータを失うマイグレーション、返金が届くまでは正しく動く Webhook のハンドラー、ロールが変わるまでは正しい権限、自分ではデプロイしないクライアントが依存しているコントラクトなどです。そうしたパスは、誰が変更を書いたかにかかわらず、変更する前に人の承認が必要です。それがどのパスなのかをエージェントが知る場所が、指示ファイルです。リストがエージェントの行儀の良さだけに頼らないよう、コードオーナーと別の ID でリストを裏付ける方法は、[最初の記事](/blog/ai-coding-agent-guardrails)で扱っています。
 
-GitHub の分析は、「常に行う」（Always）、「先に確認する」（Ask first）、「決して行わない」（Never）という 3 段階の境界を勧めており、実際のファイルには 3 つとも必要です。私たちのファイルでは、例外のないルールが 1 段目、人間によるレビューのリストが 2 段目、そしてリストの後の一文が 3 段目です。
+GitHub の分析は、「常に行う」（Always）、「先に確認する」（Ask first）、「決して行わない」（Never）という 3 段階の境界を勧めており、実際のファイルには 3 つとも必要です。私たちのファイルでは、例外のないルールが 1 段目、人間によるレビューのリストが 2 段目、そしてリストの後の 2 文が 3 段目です。
 
 ```md title="AGENTS.md"
-Never deploy, upload a version, apply remote migrations or change secrets (`cf deploy`, `cf workers versions create`, `cf d1 migrations apply` without `--local`, `cf workers secrets`, `--secrets-file`); those are human steps.
+Never run a deploy, a version upload, a remote migration or a secret change yourself (`cf deploy`, `cf workers versions create`, `cf d1 migrations apply` without `--local`, `cf workers secrets`, `--secrets-file`). CI deploys every commit merged to `main` to preview and production and applies its migrations, so a change to a path above needs the go-ahead before it is written, not before it ships.
 ```
 
 リストをうまく書くには、4 つの実践が必要です。
@@ -270,7 +270,7 @@ describe("the source layout", () => {
 私たちのコマンドのセクションが最も大きくなったのは、この最後の点です。11月21日、並行して動くエージェントのテストの実行が衝突した後、#269 は、コードを読むだけでは誰も導き出せなかった段落を加えました。
 
 ```md title="AGENTS.md"
-Run tests with `bun run test`, never `bun test`. `bun run db:reset:test` recreates and seeds the local test database that the browser suite uses. Other worktrees run browser suites on this machine too, so run yours on a free port from 3020 to 3029, the range the test build trusts: `lsof -nP -iTCP:3027 -sTCP:LISTEN` prints nothing for a free port, then `PLAYWRIGHT_BASE_URL=http://127.0.0.1:3027 bun run test:e2e:pr`. Never stop or reuse a server you did not start; the run stops before the first test when the server on its port belongs to another worktree. Format and lint only the files you changed with `bunx vp fmt <files>` and `bunx vp lint --fix <files>`; never run `bun run check:fix` or `vp check --fix` over the repository. The formatter keeps `package.json` scripts sorted by name, and `vp check` fails when one is out of order.
+Run unit tests with `bun run test`, never `bun test`. Other worktrees share this machine, so run browser tests with `PLAYWRIGHT_BASE_URL` on a free port from 3020 to 3029 ([how](content/docs/tooling/playwright.en-US.mdx#running-beside-other-worktrees)), and never stop or reuse a server you did not start. Format and lint only the files you changed, with `bunx vp fmt <files>` and `bunx vp lint --fix <files>`, never `bun run check:fix`.
 ```
 
 ファイルが挙げるコマンドはすべて存在しなければならず、これは簡単に確認できます。SaaSy Land CLI は、生成するプロジェクトについて自らこのルールを守っています。`saasyland` 0.1.0-beta.2 の公開[リリースノート](/docs/cli/releases)には、「README と AGENTS.md は選んだスタックを説明するので、--no-auth で作ったプロジェクトにはサインインの説明がなく、そこに書かれたコマンドはどれもプロジェクト自身のスクリプト」とあります。私たちのウェブサイト自身の `AGENTS.md` には、まだそのようなテストがありません。スクリプトを説明するドキュメントのページにはあります。`bun run check:content` がその表を `package.json` と比較するからです。ところが、どのエージェントも最初に読むファイルにはありません。最後のテンプレートには、この穴を塞ぐテストが含まれています。

@@ -42,9 +42,7 @@ const LINK = /\bhttps?:\/\/[^\s<>)]+/gu
 const ENGLISH_QUOTATION = /“(?:[^“”\n]|\n(?![^\S\n]*\n))*”/gu
 const GUILLEMETS = /»[^«»\n]*«/gu
 
-const escape = (text: string): string => text.replaceAll(/[.*+?^${}()|[\]\\]/gu, String.raw`\$&`)
-
-const englishNotePattern = (note: string): RegExp => new RegExp(String.raw`\(${escape(note)}\s[^)]*\)`, "gu")
+const englishNotePattern = (note: string): RegExp => new RegExp(String.raw`\(${RegExp.escape(note)}\s[^)]*\)`, "gu")
 
 const quotationPattern = ([open, close]: readonly [string, string]): RegExp =>
   new RegExp(String.raw`${open}(?:[^${open}${close}\n]|\n(?![^\S\n]*\n))*${close}`, "gu")

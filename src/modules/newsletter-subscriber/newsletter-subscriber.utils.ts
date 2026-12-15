@@ -3,11 +3,10 @@ import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
 import { CONFIRMATION_WINDOW_IN_HOURS, NEWSLETTER_TOKEN_LENGTH } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 
+import { MILLISECONDS_PER_HOUR } from "~/src/lib/duration"
 import { randomHex } from "~/src/lib/hex"
 
 import { ROUTES } from "~/src/routes"
-
-const MILLISECONDS_PER_HOUR = 3_600_000
 
 export const createToken = (): string => randomHex(NEWSLETTER_TOKEN_LENGTH)
 

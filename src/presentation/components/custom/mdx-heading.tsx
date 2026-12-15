@@ -1,7 +1,9 @@
-import { type ComponentProps, type JSX, useEffect, useState } from "react"
+import type { ComponentProps, JSX } from "react"
 
 import { CopyCheck, Link } from "lucide-react"
 import { useTranslations } from "use-intl/react"
+
+import { useTransientFlag } from "~/src/hooks/use-transient-flag"
 
 import { cn } from "~/src/lib/cn"
 
@@ -12,19 +14,7 @@ type HeadingLevel = "h1" | "h2" | "h3" | "h4" | "h5" | "h6"
 
 const HeadingLink = ({ id }: { readonly id: string }): JSX.Element => {
   const t = useTranslations("fumadocs")
-  const [hasCopied, setHasCopied] = useState(false)
-
-  useEffect(() => {
-    if (!hasCopied) {
-      return
-    }
-    const timeoutId = globalThis.setTimeout(() => {
-      setHasCopied(false)
-    }, CONFIRMATION_MS)
-    return () => {
-      globalThis.clearTimeout(timeoutId)
-    }
-  }, [hasCopied])
+  const [hasCopied, showCopied] = useTransientFlag(CONFIRMATION_MS)
 
   return (
     <a
@@ -36,7 +26,7 @@ const HeadingLink = ({ id }: { readonly id: string }): JSX.Element => {
         const url = new URL(globalThis.location.href)
         url.hash = id
         void navigator.clipboard.writeText(url.href).then(() => {
-          setHasCopied(true)
+          showCopied()
         })
       }}
     >

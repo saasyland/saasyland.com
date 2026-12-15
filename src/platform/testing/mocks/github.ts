@@ -16,13 +16,14 @@ import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
 import { GITHUB_API_ORIGIN, GITHUB_MAIN_BRANCH } from "~/src/data/github"
 
+import { MILLISECONDS_PER_SECOND } from "~/src/lib/duration"
+
 import { APP_GITHUB_URL } from "~/src/presentation/branding"
 
 const SHA_LENGTH = 40
 const TOKEN_LIFETIME_MS = 3_600_000
 const REPOSITORY = `/repos/${GITHUB_REPOSITORY.OWNER}/${GITHUB_REPOSITORY.NAME}`
 const RAW_CONTENT = "application/vnd.github.raw+json"
-const MILLISECONDS_PER_SECOND = 1000
 const BEARER = /^Bearer (?<credential>\S+)$/u
 const ROUTE = {
   BRANCH: new RegExp(`^${REPOSITORY}/git/ref(?:s)?/heads/(?<branch>.+)$`, "u"),

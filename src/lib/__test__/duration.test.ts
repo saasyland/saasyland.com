@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 
-import { formatClock, parseClock, wholeMinutes } from "~/src/lib/duration"
+import { formatClock, parseClock, wait, wholeMinutes } from "~/src/lib/duration"
 
 describe("formatClock", () => {
   it.each([
@@ -46,5 +46,20 @@ describe("wholeMinutes", () => {
     [375_000, 7],
   ])("rounds %d ms up to %d minutes", (milliseconds, minutes) => {
     expect(wholeMinutes(milliseconds)).toBe(minutes)
+  })
+})
+
+describe("wait", () => {
+  it("resolves after the given time and not before", async () => {
+    vi.useFakeTimers()
+    const settled = vi.fn<() => void>()
+    const waiting = wait(1000).then(settled)
+
+    await vi.advanceTimersByTimeAsync(999)
+    expect(settled).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(1)
+    await waiting
+    expect(settled).toHaveBeenCalledOnce()
+    vi.useRealTimers()
   })
 })

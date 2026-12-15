@@ -1,5 +1,7 @@
 import { isModuleNotFoundError } from "@tanstack/router-core"
 
+import { WEB_STORAGE, withWebStorage } from "~/src/lib/web-storage"
+
 const PRELOAD_ERROR_EVENT = "vite:preloadError"
 
 const LEAVE_EVENT = "beforeunload"
@@ -82,14 +84,16 @@ export const claimReload = (destination: string): boolean => {
   const key = `${RELOAD_KEY_PREFIX}${destination}`
   const build = runningBuild()
 
-  try {
-    if (sessionStorage.getItem(key) === build) {
-      return false
-    }
+  return withWebStorage(
+    WEB_STORAGE.SESSION,
+    (area) => {
+      if (area.getItem(key) === build) {
+        return false
+      }
 
-    sessionStorage.setItem(key, build)
-    return true
-  } catch {
-    return false
-  }
+      area.setItem(key, build)
+      return true
+    },
+    false,
+  )
 }

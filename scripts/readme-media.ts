@@ -12,7 +12,9 @@ import { GITHUB_API_HEADERS, GITHUB_REPOSITORY_API_URL } from "~/src/data/github
 import { LOCAL_SERVER_ORIGIN } from "~/src/data/local-server"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
+import { MILLISECONDS_PER_SECOND } from "~/src/lib/duration"
 import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/executables"
+import { BYTES_PER_MEBIBYTE } from "~/src/lib/file-size"
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
 import { TEST_ACCOUNTS, TEST_PASSWORD, TEST_TWO_FACTOR_SECRET } from "~/e2e/data/accounts"
@@ -27,8 +29,6 @@ const ASSETS = ".github/assets"
 const WORK_PREFIX = "saasyland-readme-media-"
 const THEME = "dark"
 const WARM_UP = { RENDERED_FRAMES: 2, STEP_PX: 700 } as const
-const BYTES_PER_MEBIBYTE = 1_048_576
-const MILLISECONDS_PER_SECOND = 1000
 const FRAME_NAME_DIGITS = 5
 const SIZE_DECIMALS = 2
 const HALF = 0.5

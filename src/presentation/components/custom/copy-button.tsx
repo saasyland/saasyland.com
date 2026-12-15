@@ -1,10 +1,12 @@
-import { type JSX, useEffect, useState } from "react"
+import type { JSX } from "react"
 
 import { Copy } from "lucide-react"
 import { AnimatePresence } from "motion/react"
 import * as m from "motion/react-m"
 
 import { DRAW, PRESS, SWAP } from "~/src/integrations/motion/motion.tokens"
+
+import { useTransientFlag } from "~/src/hooks/use-transient-flag"
 
 import { cn } from "~/src/lib/cn"
 
@@ -42,28 +44,16 @@ interface CopyButtonProps {
 }
 
 export const CopyButton = ({ copiedLabel, copyLabel, onCopy, value }: CopyButtonProps): JSX.Element => {
-  const [hasCopied, setHasCopied] = useState(false)
-
-  useEffect(() => {
-    if (!hasCopied) {
-      return
-    }
-    const timeoutId = globalThis.setTimeout(() => {
-      setHasCopied(false)
-    }, CONFIRMATION_MS)
-    return () => {
-      globalThis.clearTimeout(timeoutId)
-    }
-  }, [hasCopied])
+  const [hasCopied, showCopied, hideCopied] = useTransientFlag(CONFIRMATION_MS)
 
   const copy = (): void => {
     navigator.clipboard.writeText(value).then(
       () => {
-        setHasCopied(true)
+        showCopied()
         onCopy?.()
       },
       () => {
-        setHasCopied(false)
+        hideCopied()
       },
     )
   }

@@ -1,6 +1,7 @@
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { toScriptJson } from "~/src/lib/script-json"
+import { WEB_STORAGE, withWebStorage } from "~/src/lib/web-storage"
 
 export const LOCALE_SUGGESTION_STORAGE = { KEY: "locale-suggestion", SETTLED: "settled" } as const
 
@@ -46,9 +47,15 @@ export const suggestLocale = ({ attribute, key, locales }: LocaleSuggestionOptio
 
 export const localeSuggestionScript = (): string => `(${suggestLocale.toString()})(${toScriptJson(LOCALE_SUGGESTION)})`
 
-export const settleLocaleSuggestion = (): void => {
-  localStorage.setItem(LOCALE_SUGGESTION_STORAGE.KEY, LOCALE_SUGGESTION_STORAGE.SETTLED)
-}
+export const settleLocaleSuggestion = (): boolean =>
+  withWebStorage(
+    WEB_STORAGE.LOCAL,
+    (area) => {
+      area.setItem(LOCALE_SUGGESTION_STORAGE.KEY, LOCALE_SUGGESTION_STORAGE.SETTLED)
+      return true
+    },
+    false,
+  )
 
 export const dismissLocaleSuggestion = (): void => {
   settleLocaleSuggestion()

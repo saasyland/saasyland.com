@@ -15,6 +15,7 @@ import navigationMessages from "~/messages/en-US/components.custom.navigation.js
 import navigationAuthMessages from "~/messages/en-US/navigation.auth.json" with { type: "json" }
 import polishNavigationMessages from "~/messages/pl-PL/components.custom.navigation.json" with { type: "json" }
 import polishNavigationAuthMessages from "~/messages/pl-PL/navigation.auth.json" with { type: "json" }
+import { MILLISECONDS_PER_SECOND } from "~/src/lib/duration"
 
 const [, customer] = TEST_ACCOUNTS
 const PASSWORD = "StrongPassword123!"
@@ -22,8 +23,7 @@ const NEW_PASSWORD = "AnotherPassword456!"
 const POLISH_PREFIX = "/pl-PL"
 const DESKTOP_VIEWPORT = { height: 800, width: 1280 }
 const PHONE_VIEWPORT = { height: 844, width: 390 }
-const MS_PER_SECOND = 1000
-const PAST_THE_COOLDOWN_MS = (RESEND_COOLDOWN_SECONDS + 1) * MS_PER_SECOND
+const PAST_THE_COOLDOWN_MS = (RESEND_COOLDOWN_SECONDS + 1) * MILLISECONDS_PER_SECOND
 
 const newAddress = async (page: Page): Promise<string> => {
   const id = crypto.randomUUID()
@@ -32,8 +32,8 @@ const newAddress = async (page: Page): Promise<string> => {
 }
 
 const nextSecond = async (): Promise<void> => {
-  const second = Math.floor(Date.now() / MS_PER_SECOND)
-  await expect.poll(() => Math.floor(Date.now() / MS_PER_SECOND), { message: "Two links signed in one second share a token" }).toBeGreaterThan(second)
+  const second = Math.floor(Date.now() / MILLISECONDS_PER_SECOND)
+  await expect.poll(() => Math.floor(Date.now() / MILLISECONDS_PER_SECOND), { message: "Two links signed in one second share a token" }).toBeGreaterThan(second)
 }
 
 const signUpAndConfirm = async ({ page, request, signUp }: { page: Page; request: APIRequestContext; signUp: () => Promise<void> }, email: string) => {

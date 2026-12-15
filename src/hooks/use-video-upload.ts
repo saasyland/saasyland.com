@@ -14,6 +14,8 @@ import {
 } from "~/src/modules/video-upload/video-upload.constants"
 import { partFormData, uploadPartCount, uploadPartLength } from "~/src/modules/video-upload/video-upload.files"
 
+import { wait } from "~/src/lib/duration"
+
 const PART_NUMBER_BASE = 1
 
 export const LOCAL_UPLOAD_PHASE = {
@@ -74,11 +76,6 @@ const subscribe = (listener: () => void): (() => void) => {
 
 const run = <TData, TVariables>(queryClient: QueryClient, options: MutationOptions<TData, Error, TVariables>, variables: TVariables) =>
   new MutationObserver(queryClient, options).mutate(variables)
-
-const wait = (milliseconds: number): Promise<void> =>
-  new Promise((resolve) => {
-    setTimeout(resolve, milliseconds)
-  })
 
 const sendPart = async (plan: PartPlan, partNumber: number, attempt = PART_NUMBER_BASE): Promise<void> => {
   plan.signal.throwIfAborted()

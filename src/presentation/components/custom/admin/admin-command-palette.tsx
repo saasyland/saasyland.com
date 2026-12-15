@@ -32,6 +32,8 @@ import { useCanOpen } from "~/src/hooks/use-permissions"
 
 import { ADMIN_COMMAND_ACTIONS, ADMIN_NAVIGATION } from "~/src/data/navigation"
 
+import { WEB_STORAGE, withWebStorage } from "~/src/lib/web-storage"
+
 import {
   CommandDialog,
   CommandEmpty,
@@ -101,31 +103,34 @@ const iconOf = ({ group, to }: { readonly group: string; readonly to: string }):
   COMMAND_SEARCHES.find((search) => search.label === group)?.icon ??
   History
 
-const readRecent = (): readonly PaletteItem[] => {
-  try {
-    const stored = recentSchema.safeParse(JSON.parse(globalThis.localStorage.getItem(RECENT_STORAGE_KEY) ?? "[]"))
-    return (stored.data ?? []).map((item) => ({
-      detail: item.detail,
-      group: item.group,
-      icon: iconOf(item),
-      title: item.title,
-      to: item.to,
-    }))
-  } catch {
-    return []
-  }
-}
+const readRecent = (): readonly PaletteItem[] =>
+  withWebStorage(
+    WEB_STORAGE.LOCAL,
+    (area) => {
+      const stored = recentSchema.safeParse(JSON.parse(area.getItem(RECENT_STORAGE_KEY) ?? "[]"))
+      return (stored.data ?? []).map((item) => ({
+        detail: item.detail,
+        group: item.group,
+        icon: iconOf(item),
+        title: item.title,
+        to: item.to,
+      }))
+    },
+    [],
+  )
 
 const rememberRecent = ({ detail, group, title, to }: PaletteItem): boolean => {
   const kept = readRecent()
     .filter((item) => item.to !== to)
     .map((item) => ({ detail: item.detail, group: item.group, title: item.title, to: item.to }))
-  try {
-    globalThis.localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify([{ detail, group, title, to }, ...kept].slice(0, RECENT_LIMIT)))
-    return true
-  } catch {
-    return false
-  }
+  return withWebStorage(
+    WEB_STORAGE.LOCAL,
+    (area) => {
+      area.setItem(RECENT_STORAGE_KEY, JSON.stringify([{ detail, group, title, to }, ...kept].slice(0, RECENT_LIMIT)))
+      return true
+    },
+    false,
+  )
 }
 
 interface PaletteSession {

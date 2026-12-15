@@ -11,17 +11,14 @@ import { requestCurrentOrderInvoiceMutation } from "~/src/modules/order/use-case
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
+import { wait } from "~/src/lib/duration"
+
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Spinner } from "~/src/presentation/components/shadcn/spinner"
 
 type InvoiceOrder = Pick<Order["currentOrder"], "id" | "invoiceNumber">
 
 type CurrentInvoice = Awaited<ReturnType<typeof getCurrentOrderInvoice>>
-
-const pause = (milliseconds: number): Promise<void> =>
-  new Promise((resolve) => {
-    globalThis.setTimeout(resolve, milliseconds)
-  })
 
 export const InvoiceButton = ({ order }: { readonly order: InvoiceOrder }): JSX.Element => {
   const t = useTranslations("pages.billing.orders")
@@ -33,7 +30,7 @@ export const InvoiceButton = ({ order }: { readonly order: InvoiceOrder }): JSX.
   const { isPending, mutateAsync } = useMutation(requestCurrentOrderInvoiceMutation)
 
   const readUntilIssued = async (attemptsLeft: number): Promise<CurrentInvoice> => {
-    await pause(ORDER_INVOICE_POLL_MS)
+    await wait(ORDER_INVOICE_POLL_MS)
     const invoice = await queryClient.query(currentOrderInvoiceQuery({ orderId: order.id }))
 
     return invoice.status === ORDER_INVOICE_STATUS.ISSUED || attemptsLeft === 1 ? invoice : readUntilIssued(attemptsLeft - 1)

@@ -23,6 +23,7 @@ import { approveGoogle } from "~/e2e/fixtures/google"
 import { expect, expireCookieCache, test } from "~/e2e/fixtures/auth"
 import { AuthPage } from "~/e2e/pages"
 import { RENDERED_LOCATION_KEY, recordRenderedLocations } from "~/e2e/pages/base-page"
+import { MILLISECONDS_PER_SECOND } from "~/src/lib/duration"
 
 const SIGN_UP_PASSWORD = "StrongPassword123!"
 const NEW_PASSWORD = "RenewedPassword456!"
@@ -30,10 +31,9 @@ const REFUSED_PASSWORD = "UnusedLinkPassword789!"
 const POLISH_LOCALE = "pl-PL"
 const POLISH_PREFIX = `/${POLISH_LOCALE}`
 const SERVER_FUNCTION_PATH = "/_serverFn/"
-const MS_PER_SECOND = 1000
 const MIN_TARGET_SIZE = 44
 
-const secondOf = (milliseconds: number): number => Math.floor(milliseconds / MS_PER_SECOND)
+const secondOf = (milliseconds: number): number => Math.floor(milliseconds / MILLISECONDS_PER_SECOND)
 
 const completeSignUp = async (authPage: AuthPage, email: string): Promise<void> => {
   await authPage.gotoSignUp()

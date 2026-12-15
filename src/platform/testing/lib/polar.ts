@@ -8,7 +8,8 @@ import {
   POLAR_REFUND_STATUS,
 } from "~/src/integrations/polar/polar.constants"
 
-const MS_PER_SECOND = 1000
+import { MILLISECONDS_PER_SECOND } from "~/src/lib/duration"
+
 export const POLAR_API_VERSION = "2026-10"
 export const POLAR_CUSTOMER_PORTAL_PATH = `/${POLAR_ORGANIZATION_SLUG}/portal`
 export const DISPLAYED_KEY_CHARACTERS = 6
@@ -469,7 +470,7 @@ export const signedPolarWebhook = ({
 }): { body: string; headers: Record<string, string> } => {
   const body = JSON.stringify({ api_version: POLAR_API_VERSION, data, timestamp: sentAt.toISOString(), type })
   const id = `msg_${crypto.randomUUID()}`
-  const timestamp = String(Math.floor(sentAt.getTime() / MS_PER_SECOND))
+  const timestamp = String(Math.floor(sentAt.getTime() / MILLISECONDS_PER_SECOND))
   const signature = createHmac("sha256", secret).update(`${id}.${timestamp}.${body}`).digest("base64")
 
   return {

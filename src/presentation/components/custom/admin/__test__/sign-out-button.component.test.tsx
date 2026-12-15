@@ -23,6 +23,7 @@ beforeEach(() => {
   signOut.mockReset()
   vi.spyOn(toast, "success").mockReturnValue(0)
   vi.spyOn(toast, "error").mockReturnValue(0)
+  vi.spyOn(toast, "dismiss").mockReturnValue(0)
 })
 
 afterEach(() => vi.restoreAllMocks())
@@ -44,7 +45,7 @@ const renderSignOut = () => {
 }
 
 describe("sign out", () => {
-  it("disables repeat requests, clears private caches and replaces history with sign in", async () => {
+  it("disables repeat requests, dismisses the workspace's toasts, clears private caches and replaces history with sign in", async () => {
     const pending = Promise.withResolvers<{ success: boolean }>()
     signOut.mockReturnValueOnce(pending.promise)
     const { clearCache, navigate, queryClient } = renderSignOut()
@@ -62,7 +63,9 @@ describe("sign out", () => {
     })
     expect(queryClient.getQueryCache().getAll()).toHaveLength(0)
     expect(clearCache).toHaveBeenCalledOnce()
+    expect(toast.dismiss).toHaveBeenCalledOnce()
     expect(toast.success).toHaveBeenCalledWith(labels.signedOut)
+    expect(vi.mocked(toast.dismiss).mock.invocationCallOrder[0]).toBeLessThan(vi.mocked(toast.success).mock.invocationCallOrder[0] ?? 0)
   })
 
   it("keeps the current page and cache intact when sign out fails", async () => {
@@ -75,6 +78,7 @@ describe("sign out", () => {
     expect(screen.getByRole("menuitem", { name: labels.signOut })).not.toHaveAttribute("aria-disabled", "true")
     expect(navigate).not.toHaveBeenCalled()
     expect(clearCache).not.toHaveBeenCalled()
+    expect(toast.dismiss).not.toHaveBeenCalled()
     expect(queryClient.getQueryData(["private-data"])).toEqual({ secret: "cached" })
   })
 })

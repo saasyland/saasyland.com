@@ -6,6 +6,7 @@ import { ROUTES } from "~/src/routes"
 import type { APIRequestContext, Page } from "@playwright/test"
 import authErrorMessages from "~/messages/en-US/auth.errors.json" with { type: "json" }
 import authLayoutMessages from "~/messages/en-US/auth.layout.json" with { type: "json" }
+import authSessionMessages from "~/messages/en-US/auth.session.json" with { type: "json" }
 import authFormMessages from "~/messages/en-US/auth.form.json" with { type: "json" }
 import globalErrorMessages from "~/messages/en-US/errors.global.json" with { type: "json" }
 import resetPasswordMessages from "~/messages/en-US/pages.auth.reset-password.json" with { type: "json" }
@@ -36,7 +37,7 @@ const POLISH_PREFIX = `/${POLISH_LOCALE}`
 const SERVER_FUNCTION_PATH = "/_serverFn/"
 const MIN_TARGET_SIZE = 44
 const ADMIN_GITHUB_ID = 4_242_001
-const [admin] = TEST_ACCOUNTS
+const [admin, customer] = TEST_ACCOUNTS
 
 const secondOf = (milliseconds: number): number => Math.floor(milliseconds / MILLISECONDS_PER_SECOND)
 
@@ -114,6 +115,20 @@ test.describe("auth", () => {
     expect(button?.height).toBeGreaterThanOrEqual(MIN_TARGET_SIZE)
     expect(button?.width).toBeGreaterThanOrEqual(MIN_TARGET_SIZE)
     expect((link?.y ?? 0) + (link?.height ?? 0)).toBeLessThanOrEqual(button?.y ?? 0)
+  })
+
+  test("signing out dismisses the workspace's toasts, so the sign-in page shows only its own", async ({
+    appPage,
+    authPage,
+    page,
+  }) => {
+    await authPage.signIn(customer.email)
+    await expect(page).toHaveURL(ROUTES.APP.INDEX)
+    await appPage.waitForAppReady()
+    await page.getByRole("button", { exact: true, name: authSessionMessages.signOut }).click()
+    await expect(page).toHaveURL(ROUTES.AUTH.SIGN_IN)
+
+    await expect(page.locator("[data-sonner-toast]")).toHaveText([authSessionMessages.signedOut])
   })
 
   test("/auth/sign-in renders its heading before JavaScript runs", async ({ pageWithoutJavaScript }) => {

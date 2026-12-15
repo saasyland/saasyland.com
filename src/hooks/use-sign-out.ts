@@ -21,6 +21,7 @@ export const useSignOut = () => {
     ...signOutUserMutation,
     onError: (error) => toast.error(errorMessage(error)),
     onSuccess: async () => {
+      toast.dismiss()
       removeUserData(queryClient)
       await router.navigate({ replace: true, to: ROUTES.AUTH.SIGN_IN })
       router.clearCache()

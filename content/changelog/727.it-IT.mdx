@@ -1,0 +1,1 @@
+- Corretto: in sviluppo, `DocumentHead` rimuove dopo l’idratazione il link al foglio di stile del server di sviluppo aggiunto dal rendering lato server, come fa la build di sviluppo di `HeadContent` di TanStack Router, così la copia del server non copre più il CSS che Vite aggiorna. L’head di produzione non cambia. Vedi [Prestazioni](/docs/conventions/performance).

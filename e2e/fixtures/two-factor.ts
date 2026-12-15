@@ -2,7 +2,8 @@ import type { APIRequestContext } from "@playwright/test"
 import * as zod from "zod"
 
 import { ROUTES } from "~/src/routes"
-import { TEST_TWO_FACTOR_SECRET } from "~/e2e/data/accounts"
+import { TEST_PASSWORD, TEST_TWO_FACTOR_SECRET, TWO_FACTOR_TEST_EMAILS } from "~/e2e/data/accounts"
+import { ownAddress } from "~/e2e/fixtures/address"
 import { expect } from "~/e2e/fixtures/test"
 import { totpCode } from "~/e2e/fixtures/totp"
 
@@ -22,4 +23,15 @@ export const completeTwoFactorThroughTheApi = async (request: APIRequestContext,
     headers: { "CF-Connecting-IP": `2001:db8:${crypto.randomUUID().slice(0, 4)}::`, Origin: origin },
   })
   expect(verified.ok()).toBe(true)
+}
+
+export const signInThroughTheApi = async (request: APIRequestContext, origin: string, email: string): Promise<void> => {
+  const signedIn = await request.post(`${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_IN_EMAIL}`, {
+    data: { email, password: TEST_PASSWORD },
+    headers: { "CF-Connecting-IP": ownAddress(), Origin: origin },
+  })
+  expect(signedIn.ok()).toBe(true)
+  if (TWO_FACTOR_TEST_EMAILS.includes(email)) {
+    await completeTwoFactorThroughTheApi(request, origin)
+  }
 }

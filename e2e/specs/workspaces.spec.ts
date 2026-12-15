@@ -5,8 +5,8 @@ import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { APP_NAME } from "~/src/presentation/branding"
 import { THEME } from "~/src/presentation/theme"
 import { ROUTES } from "~/src/routes"
-import { TEST_ACCOUNTS, TEST_PASSWORD, TWO_FACTOR_TEST_EMAILS } from "~/e2e/data/accounts"
-import { completeTwoFactorThroughTheApi } from "~/e2e/fixtures/two-factor"
+import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
+import { signInThroughTheApi } from "~/e2e/fixtures/two-factor"
 import { workspacePages } from "~/e2e/data/pages"
 import { COLOR_SCHEMES, accessibilityViolations } from "~/e2e/fixtures/accessibility"
 import { expect, test } from "~/e2e/fixtures/auth"
@@ -50,15 +50,7 @@ for (const preference of PREFERENCES) {
     await page.route("**/*", (route) =>
       route.request().resourceType() === "script" ? route.fulfill({ body: "", contentType: "text/javascript" }) : route.continue(),
     )
-    const account = TEST_ACCOUNTS[0]
-    const signedIn = await page.request.post("/api/auth/sign-in/email", {
-      data: { email: account.email, password: TEST_PASSWORD },
-      headers: { "CF-Connecting-IP": `2001:db8:${crypto.randomUUID().slice(0, 4)}::`, Origin: baseURL ?? LOCAL_SERVER_ORIGIN },
-    })
-    expect(signedIn.ok()).toBe(true)
-    if (TWO_FACTOR_TEST_EMAILS.includes(account.email)) {
-      await completeTwoFactorThroughTheApi(page.request, baseURL ?? LOCAL_SERVER_ORIGIN)
-    }
+    await signInThroughTheApi(page.request, baseURL ?? LOCAL_SERVER_ORIGIN, TEST_ACCOUNTS[0].email)
     for (const path of ["/app", "/admin"]) {
       await page.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
       await expect(page).toHaveURL(new RegExp(`${path}/?$`, "u"))
@@ -117,14 +109,6 @@ for (const account of TEST_ACCOUNTS) {
       await expect(navigation.getByRole("link", { name: "Overview", exact: true })).toHaveAttribute("aria-current", "page")
     }
 
-    for (const { heading, path } of workspacePages(account.role)) {
-      const { tab } = await openInNewTab(context, path)
-      await expect(tab.getByRole("heading").first()).toBeVisible()
-      await expect(tab.getByRole("alert").filter({ hasText: "Something went wrong" })).toHaveCount(0)
-      await expect(tab.getByText("Page not found", { exact: true })).toHaveCount(0)
-      if (heading !== undefined) await expect(tab.getByRole("heading", { level: 1 })).toHaveText(heading)
-      await tab.close()
-    }
     if (account.role === ROLE_CODES.CUSTOMER) {
       const { tab: polish } = await openInNewTab(context, "/pl-PL/app")
       await expect(polish.getByRole("heading").first()).toBeVisible()
@@ -143,6 +127,22 @@ for (const account of TEST_ACCOUNTS) {
     }
     expect(errors).toEqual([])
   })
+
+  for (const { heading, path } of workspacePages(account.role)) {
+    test(`${account.role} opens ${path} without an error`, async ({ appPage, baseURL, context, page }) => {
+      const errors: string[] = []
+      context.on("weberror", (webError) => errors.push(webError.error().message))
+      await signInThroughTheApi(page.request, baseURL ?? LOCAL_SERVER_ORIGIN, account.email)
+
+      await page.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+      await appPage.waitForAppReady()
+      await expect(page.getByRole("heading").first()).toBeVisible()
+      await expect(page.getByRole("alert").filter({ hasText: "Something went wrong" })).toHaveCount(0)
+      await expect(page.getByText("Page not found", { exact: true })).toHaveCount(0)
+      if (heading) await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading)
+      expect(errors).toEqual([])
+    })
+  }
 }
 
 for (const account of TEST_ACCOUNTS) {

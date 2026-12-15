@@ -13,7 +13,7 @@ export const PRODUCTS_FLOWS = [
         title:
           "the product list shows the Polar catalogue with each product's prices, licence key and status, and its sales and what buyers paid from the copies of the orders",
       },
-      { spec: "workspaces.spec.ts", title: "admin can sign in and load the permitted workspace" },
+      { spec: "workspaces.spec.ts", title: "admin opens /admin/products without an error" },
     ],
   },
   {

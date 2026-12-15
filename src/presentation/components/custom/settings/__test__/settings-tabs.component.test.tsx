@@ -47,7 +47,9 @@ beforeEach(() => {
     "matchMedia",
     vi.fn((media: string) => ({
       addEventListener: (_: string, listener: () => void) => viewport.listeners.add(listener),
-      matches: viewport.matches,
+      get matches() {
+        return viewport.matches
+      },
       media,
       removeEventListener: (_: string, listener: () => void) => viewport.listeners.delete(listener),
     })),

@@ -7,12 +7,13 @@ import { APP_SLUG } from "./src/presentation/branding/index.ts"
 const COMPATIBILITY_DATE = "2026-12-01"
 const SERVER_ENTRYPOINT = "./src/server.ts"
 const TEST_ENTRYPOINT = "./src/platform/testing/worker.ts"
+const TRACES_HEAD_SAMPLING_RATE = 0.1
 
 const settings = () =>
   ({
     assets: { htmlHandling: "none", runWorkerFirst: ["/*.html"] },
     compatibilityDate: COMPATIBILITY_DATE,
-    observability: { enabled: true },
+    observability: { enabled: true, issues: { enabled: true }, traces: { enabled: true, headSamplingRate: TRACES_HEAD_SAMPLING_RATE } },
   }) satisfies Partial<WorkerConfig>
 
 const applicationSecrets = () => ({

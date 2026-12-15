@@ -69,7 +69,7 @@ IP アドレス、ユーザーエージェント、Cookie、識別子はいず�
 
 トークンが設定されるまでは、トラフィックの各セクションがその旨を表示してこのページにリンクし、ファネルは数えられないステップに印を付けます。リテンションとチャーンはその間も表示されます。`test` モードは両方のシークレットを宣言しており、`.env.test` にはダミーの値が入っています。その値は `src/platform/testing/mocks/analytics-engine.ts` にあるプロバイダーのテストダブルが確認するため、Cloudflare に届くテストはありません。
 
-`cloudflare.config.ts` では Workers の `observability` も有効になっているため、失敗したサーバー関数や失敗した Analytics Engine のクエリの `console.error` 出力を含む Worker のログを Cloudflare ダッシュボードで確認できます。
+`cloudflare.config.ts` では Workers の `observability` も有効になっているため、失敗したサーバー関数や失敗した Analytics Engine のクエリの `console.error` 出力を含む Worker のログを Cloudflare ダッシュボードで確認できます。また、リクエスト内の D1、KV、R2、`fetch` の呼び出しをコードなしで計測する Workers のトレースを `TRACES_HEAD_SAMPLING_RATE` で決まる割合のリクエストで有効にし、捕捉されなかった例外、失敗した呼び出し、`5xx` のレスポンス、ログに出したエラーを Issue にまとめる Workers Issues も有効にしています（[Traces](https://developers.cloudflare.com/workers/observability/traces/)、[Issues](https://developers.cloudflare.com/workers/observability/issues/)）。
 
 ## 関連ページ
 

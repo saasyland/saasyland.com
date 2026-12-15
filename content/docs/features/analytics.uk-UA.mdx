@@ -69,7 +69,7 @@ metaTitle: "Аналітика без cookie: перегляди та ворон
 
 Доки токен не задано, розділи з трафіком повідомляють про це й посилаються сюди, а воронка позначає кроки, яких не може порахувати; утримання та відтік показуються й далі. Режим `test` оголошує обидва секрети, а `.env.test` містить фіктивні значення, які перевіряє дублер постачальника в `src/platform/testing/mocks/analytics-engine.ts`, тож жоден тест не звертається до Cloudflare.
 
-`cloudflare.config.ts` також вмикає `observability` для Workers, тож журнали Worker, зокрема вивід `console.error` невдалих серверних функцій і невдалого запиту до Analytics Engine, доступні на панелі Cloudflare.
+`cloudflare.config.ts` також вмикає `observability` для Workers, тож журнали Worker, зокрема вивід `console.error` невдалих серверних функцій і невдалого запиту до Analytics Engine, доступні на панелі Cloudflare. Він також вмикає трейси Workers, які без коду вимірюють кожен виклик D1, KV, R2 і `fetch` у запиті, для частки запитів, яку задає `TRACES_HEAD_SAMPLING_RATE`, і Workers Issues, що групує в проблеми неперехоплені винятки, невдалі виклики, відповіді `5xx` і зафіксовані помилки ([Traces](https://developers.cloudflare.com/workers/observability/traces/), [Issues](https://developers.cloudflare.com/workers/observability/issues/)).
 
 ## Пов’язані сторінки
 

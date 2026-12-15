@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { insertEach } from "~/src/platform/testing/lib/d1"
 import { executeQuery } from "~/src/platform/testing/lib/query"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
@@ -44,7 +45,7 @@ const valueOn = (points: readonly { readonly start: Date; readonly value: number
 beforeEach(async () => {
   vi.useFakeTimers({ now: NOW, toFake: ["Date"] })
   await db.delete(order)
-  await db.insert(order).values(ORDERS)
+  await insertEach(order, ORDERS)
   vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN, userId: ADMIN_ID }))
 })
 

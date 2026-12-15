@@ -16,11 +16,22 @@ for (const file of readdirSync(migrations)
   database.exec(readFileSync(resolve(migrations, file), "utf8"))
 }
 
+// https://developers.cloudflare.com/d1/platform/limits/
+const D1_MAX_BOUND_PARAMETERS = 100
+
+const bindWithinD1Limit = (query: string, parameters: SQLInputValue[]) => {
+  if (parameters.length > D1_MAX_BOUND_PARAMETERS) {
+    throw new Error(`D1_ERROR: too many SQL variables: ${String(parameters.length)} bound, D1 allows ${String(D1_MAX_BOUND_PARAMETERS)}`)
+  }
+
+  return prepare(query, parameters)
+}
+
 const prepare = (query: string, values: SQLInputValue[] = []) => ({
   all() {
     return Promise.resolve(this.execute())
   },
-  bind: (...parameters: SQLInputValue[]) => prepare(query, parameters),
+  bind: (...parameters: SQLInputValue[]) => bindWithinD1Limit(query, parameters),
   execute() {
     return { meta: {}, results: database.prepare(query).all(...values), success: true }
   },

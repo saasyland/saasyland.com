@@ -3,6 +3,7 @@ import { env } from "cloudflare:workers"
 import { inArray } from "drizzle-orm"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { insertEach } from "~/src/platform/testing/lib/d1"
 import { executeQuery } from "~/src/platform/testing/lib/query"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
@@ -68,7 +69,7 @@ beforeEach(async () => {
     { email: "buyer@example.test", id: BUYER_ID, name: "Buyer", role: ROLE_CODES.CUSTOMER },
     { email: "linked@example.test", id: LINKED_BUYER_ID, name: "Linked buyer", role: ROLE_CODES.CUSTOMER },
   ])
-  await db.insert(order).values([UNMATCHED, LATER_UNMATCHED, LICENSED, REVOKED, REFUNDED, PARTIALLY_REFUNDED, PENDING, OTHER_PRODUCT])
+  await insertEach(order, [UNMATCHED, LATER_UNMATCHED, LICENSED, REVOKED, REFUNDED, PARTIALLY_REFUNDED, PENDING, OTHER_PRODUCT])
   await db.insert(license).values({
     id: "buyer-license",
     polarCustomerId: LICENSED.customerId,

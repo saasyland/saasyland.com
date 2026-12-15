@@ -3,21 +3,21 @@ title: "Aggiungere una pagina di amministrazione"
 description: "Registra la route, la voce della barra laterale, i messaggi e i widget di una nuova pagina di amministrazione."
 ---
 
-Le pagine di amministrazione sono file di route piatti sotto il layout `/admin` (`src/routes/admin.tsx`), che esegue `requireAdmin` in `beforeLoad` e mostra la barra laterale, le breadcrumb e la palette dei comandi. I passaggi seguenti aggiungono una pagina in `/admin/reports`; `src/routes/admin.orders.index.tsx` è un esempio reale completo.
+Le pagine di amministrazione sono file di route piatti sotto il layout `/admin` (`src/routes/admin.tsx`), che esegue `requireAdmin` in `beforeLoad` e mostra la barra laterale, le breadcrumb e la palette dei comandi. I passaggi seguenti aggiungono una pagina, con la pagina delle statistiche in `/admin/analytics` come esempio: ogni blocco di codice mostra una versione abbreviata del suo file, e una pagina nuova ripete ogni passaggio con il proprio nome. `src/routes/admin.analytics.tsx` è la route completa, e `src/routes/admin.orders.index.tsx` una pagina completa con una tabella.
 
 ## 1. Aggiungi il percorso
 
 Aggiungi il percorso a `ROUTES.ADMIN` in `src/routes.ts`, al suo posto in ordine alfabetico:
 
 ```ts
-REPORTS: "/admin/reports",
+ANALYTICS: "/admin/analytics",
 ```
 
 Quando la pagina appartiene a una funzionalità che un progetto può escludere, aggiungi anche il nome ai `names` di quella funzionalità in `scripts/features.ts`, così che `bun run check:features` rimuova il percorso e ogni voce che lo nomina insieme alla funzionalità.
 
 ## 2. Crea il file della route
 
-Crea `src/routes/admin.reports.tsx`. La route definisce solo il componente della pagina, `NAMESPACE`, `PERMISSION`, il loader, `head` e `pendingComponent`; il generatore del router registra il file in `src/routeTree.gen.ts`.
+Crea `src/routes/admin.analytics.tsx`. La route definisce solo il componente della pagina, `NAMESPACE`, `PERMISSION`, il loader, `head` e `pendingComponent`; il generatore del router registra il file in `src/routeTree.gen.ts`.
 
 ```tsx
 import type { JSX } from "react"
@@ -32,31 +32,31 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { pageHead } from "~/src/lib/seo"
 
+import { AdminAnalyticsPending } from "~/src/presentation/components/custom/admin/analytics-pending"
+import { BuyerRetention } from "~/src/presentation/components/custom/admin/analytics/buyer-retention"
 import { PageHeader } from "~/src/presentation/components/custom/page-header"
-import { AdminReportsPending } from "~/src/presentation/components/custom/admin/reports-pending"
-import { ReportStats } from "~/src/presentation/components/custom/admin/reports/report-stats"
 
 import { ROUTES } from "~/src/routes"
 
-const ReportsPage = (): JSX.Element => {
-  const t = useTranslations("pages.admin.reports")
+const AnalyticsPage = (): JSX.Element => {
+  const t = useTranslations("pages.admin.analytics")
 
   return (
     <div className="flex w-full flex-col space-y-8">
       <PageHeader description={t("metadata.description")} title={t("metadata.title")} />
 
-      <ReportStats />
+      <BuyerRetention />
     </div>
   )
 }
 
-const NAMESPACE = "pages.admin.reports"
+const NAMESPACE = "pages.admin.analytics"
 
-const PERMISSION: Permission = { report: ["read"] }
+const PERMISSION: Permission = { order: ["read"] }
 
-export const Route = createFileRoute("/admin/reports")({
+export const Route = createFileRoute("/admin/analytics")({
   beforeLoad: requirePermission(PERMISSION),
-  component: ReportsPage,
+  component: AnalyticsPage,
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
     const [metadata] = await Promise.all([
@@ -65,15 +65,15 @@ export const Route = createFileRoute("/admin/reports")({
     ])
     return { locale, metadata }
   },
-  head: pageHead(ROUTES.ADMIN.REPORTS),
-  pendingComponent: AdminReportsPending,
+  head: pageHead(ROUTES.ADMIN.ANALYTICS),
+  pendingComponent: AdminAnalyticsPending,
   staticData: { namespaces: [NAMESPACE], permission: PERMISSION },
 })
 ```
 
 `PERMISSION` è la dichiarazione di cui hanno bisogno le query della pagina. `requirePermission` rimanda a `/admin` un membro dello staff che non ce l’ha, e `staticData.permission` gli nasconde le voci della pagina nella barra laterale, nella palette e nella dashboard ([Ruoli e permessi](/docs/guides/roles-and-permissions#pages-and-menus)). Una pagina che ogni membro dello staff può aprire li omette entrambi.
 
-Le query che servono alla prima parte della risposta della pagina vanno nello stesso `Promise.all`, ad esempio `context.queryClient.query({ ...getUsersQuery, staleTime: "static" })` in `src/routes/admin.users.all.tsx`; una sezione che può aspettare, come una statistica o un pannello, arriva invece in streaming nel suo scheletro ([Sezioni in streaming](/docs/conventions/routes#streamed-sections)). `pageHead` costruisce titolo, descrizione, URL canonico e link alle altre lingue a partire da `metadata` del loader. `AdminReportsPending` è lo scheletro proprio della pagina, mostrato solo quando una navigazione richiede più di <RepositoryFact name="navigationPendingMs" unit="millisecond" />. Scrivilo nel file degli scheletri della sua parte del sito, qui un nuovo `custom/admin/reports-pending.tsx`, usando `PageHeaderPending` di `page-header.tsx` per l’intestazione e i blocchi di `pending-blocks.tsx`, così che riproduca la struttura della pagina. Lo scheletro del layout di amministrazione lo legge dalla route, quindi viene mostrato anche quando qualcuno entra in `/admin/reports` da fuori dell’area di amministrazione.
+Le query che servono alla prima parte della risposta della pagina vanno nello stesso `Promise.all`, ad esempio `context.queryClient.query({ ...getUsersQuery, staleTime: "static" })` in `src/routes/admin.users.all.tsx`; una sezione che può aspettare, come una statistica o un pannello, arriva invece in streaming nel suo scheletro ([Sezioni in streaming](/docs/conventions/routes#streamed-sections)). `pageHead` costruisce titolo, descrizione, URL canonico e link alle altre lingue a partire da `metadata` del loader. `AdminAnalyticsPending` è lo scheletro proprio della pagina, mostrato solo quando una navigazione richiede più di <RepositoryFact name="navigationPendingMs" unit="millisecond" />. Scrivilo nel file degli scheletri della sua parte del sito, qui `custom/admin/analytics-pending.tsx`, usando `PageHeaderPending` di `page-header.tsx` per l’intestazione e i blocchi di `pending-blocks.tsx`, così che riproduca la struttura della pagina. Lo scheletro del layout di amministrazione lo legge dalla route, quindi viene mostrato anche quando qualcuno entra in `/admin/analytics` da fuori dell’area di amministrazione.
 
 Vedi [Scheletri di caricamento](/docs/architecture/delivery-layer#scheletri-di-caricamento).
 
@@ -82,27 +82,27 @@ Vedi [Scheletri di caricamento](/docs/architecture/delivery-layer#scheletri-di-c
 Aggiungi una voce agli `items` del suo gruppo della barra laterale in `ADMIN_NAVIGATION` (`src/data/navigation.ts`), nel punto in cui deve comparire: ad esempio dopo Dashboard nel gruppo della panoramica. La voce indica la sua icona di `lucide-react`, la chiave completa della sua etichetta e il suo percorso:
 
 ```ts
-{ icon: FileText, label: "navigation.reports.admin.reports", to: ROUTES.ADMIN.REPORTS },
+{ icon: ChartLine, label: "navigation.analytics.admin.analytics", to: ROUTES.ADMIN.ANALYTICS },
 ```
 
-Aggiungi l’etichetta come `admin.reports` a `messages/<locale>/navigation.reports.json`, in tutte le lingue. Un nuovo gruppo richiede anche un valore in `ADMIN_NAVIGATION_GROUP`, un posto tra i gruppi di `ADMIN_NAVIGATION` e `groups.<group>` in `pages.admin.sidebar`. La barra laterale, le breadcrumb e la palette dei comandi ⌘K leggono tutte `ADMIN_NAVIGATION` (`src/data/navigation.ts`), quindi la pagina compare in tutti e tre i punti. La landing page la conta tra le sezioni dell’admin. Il video `app-tour` della landing page non la mostra, perché mostra solo la console di amministrazione che scrive la CLI (vedi `remotion/README.md`). Un terzo segmento dell’URL, come `/admin/reports/create`, mostra una breadcrumb quando il `breadcrumbs` della voce indica un’etichetta per esso, come `breadcrumbs: { create: "navigation.reports.breadcrumbs.create" }`, e nessun terzo elemento quando non la indica.
+Aggiungi l’etichetta come `admin.analytics` a `messages/<locale>/navigation.analytics.json`, in tutte le lingue. Un nuovo gruppo richiede anche un valore in `ADMIN_NAVIGATION_GROUP`, un posto tra i gruppi di `ADMIN_NAVIGATION` e `groups.<group>` in `pages.admin.sidebar`. La barra laterale, le breadcrumb e la palette dei comandi ⌘K leggono tutte `ADMIN_NAVIGATION` (`src/data/navigation.ts`), quindi la pagina compare in tutti e tre i punti. La landing page la conta tra le sezioni dell’admin. Il video `app-tour` della landing page non la mostra, perché mostra solo la console di amministrazione che scrive la CLI (vedi `remotion/README.md`). Un terzo segmento dell’URL, come `/admin/courses/create`, mostra una breadcrumb quando il `breadcrumbs` della voce indica un’etichetta per esso, come `breadcrumbs: { create: "navigation.courses.breadcrumbs.create" }`, e nessun terzo elemento quando non la indica.
 
 ## 4. Aggiungi i messaggi della pagina
 
-Crea `messages/<locale>/pages.admin.reports.json` in tutte le lingue. `metadata` è obbligatorio perché il loader lo legge per l’intestazione del documento:
+Crea `messages/<locale>/pages.admin.analytics.json` in tutte le lingue. `metadata` è obbligatorio perché il loader lo legge per l’intestazione del documento:
 
 ```json
 {
   "metadata": {
-    "title": "Reports",
-    "description": "Revenue and usage reports."
+    "title": "Analytics",
+    "description": "Page views and visits counted without cookies, the sign-up and checkout funnel, and how buyers keep and use their licences."
   }
 }
 ```
 
 ## 5. Aggiungi i widget
 
-Metti ogni widget, finestra di dialogo, modulo e insieme di colonne di tabella in un file a sé in `src/presentation/components/custom/admin/reports/`, ad esempio `report-stats.tsx` o `report-columns.tsx`. I widget chiamano `useTranslations("pages.admin.reports")` e leggono i propri dati con `useSuspenseQuery`; la pagina non passa loro né etichette né dati. Le tabelle usano il `DataGrid`; vedi [Aggiungere una griglia dati](/docs/guides/add-a-data-table).
+Metti ogni widget, finestra di dialogo, modulo e insieme di colonne di tabella in un file a sé in `src/presentation/components/custom/admin/analytics/`, ad esempio `buyer-retention.tsx` o `page-columns.tsx`. I widget chiamano `useTranslations("pages.admin.analytics")` e leggono i propri dati con `useSuspenseQuery`; la pagina non passa loro né etichette né dati. Le tabelle usano il `DataGrid`; vedi [Aggiungere una griglia dati](/docs/guides/add-a-data-table).
 
 ## 6. Proteggi e testa
 

@@ -58,7 +58,7 @@ Il sito non scrive mai nel bucket <RepositoryFact name="cliBundleBinding" />. Il
 - Il content type è <RepositoryFact name="cliBundleContentType" />, senza content encoding: l’oggetto è l’archivio stesso, e un `Content-Encoding` permetterebbe ai client HTTP di decomprimerlo prima che la CLI lo verifichi.
 - L’oggetto è l’archivio scritto da `serializeBundle`. Lo SHA-256 del suo contenuto è il digest che la release fissa, quindi una CLI che ha quel digest fissato rifiuta qualsiasi altro byte, e un archivio pubblicato non cambia mai.
 - L’oggetto porta quello SHA-256, in esadecimale minuscolo, come metadato personalizzato <RepositoryFact name="cliBundleDigestMetadata" />: `customMetadata` nell’API di Workers, l’header `x-amz-meta-<name>` nell’API S3 di R2. Il Worker risponde con esso e non legge mai l’archivio per calcolarlo, quindi un oggetto che non lo ha non viene servito.
-- `bun run bundle:upload <version>`, nel repository della CLI, scrive l’archivio, il suo content type e il suo digest tramite l’API S3 di R2, con un token API che può scrivere in entrambi i bucket, e li rilegge. `cf r2 objects put` non imposta metadati personalizzati, quindi non può pubblicare un bundle.
+- Lo script `bundle:upload` del repository della CLI scrive l’archivio, il suo content type e il suo digest tramite l’API S3 di R2, con un token API che può scrivere in entrambi i bucket, e li rilegge. `cf r2 objects put` non imposta metadati personalizzati, quindi non può pubblicare un bundle.
 
 ## Errori
 

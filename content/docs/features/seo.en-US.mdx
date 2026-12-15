@@ -5,7 +5,7 @@ description: "Page metadata, structured data, robots.txt, the sitemaps and the s
 
 Every page describes itself to search engines and link previews through its route's `head`. The build turns those descriptions into the sitemap of the prerendered pages and a social card for each of them, so both are static files in `.cloudflare/output/v1/workers/default/assets` and nothing about them runs in the Worker. The course pages are read from D1 for each request, so the Worker lists them in a sitemap of its own and writes the sitemap index that names and dates both sitemaps (see [Course sitemap](#course-sitemap) and [Sitemap index](#sitemap-index)).
 
-## Page metadata
+## Page metadata [#page-metadata]
 
 `buildPageHead` in `src/lib/seo.ts` builds the head of every page. Most routes call it through `pageHead(ROUTES.X)`; docs pages, blog posts and course pages call it directly. It emits:
 

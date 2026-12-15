@@ -57,7 +57,7 @@ O site nunca grava no bucket <RepositoryFact name="cliBundleBinding" />. O workf
 - O tipo de conteúdo é <RepositoryFact name="cliBundleContentType" />, sem codificação de conteúdo: o próprio arquivo compactado é o objeto, e um `Content-Encoding` permitiria que clientes HTTP o descompactassem antes de a CLI verificá-lo.
 - O objeto é o arquivo compactado que `serializeBundle` gravou. O SHA-256 do conteúdo dele é o digest que a release fixa, então uma CLI que tem esse digest fixado recusa quaisquer outros bytes, e um arquivo compactado publicado nunca muda.
 - O objeto leva esse SHA-256, em hexadecimal minúsculo, como metadado personalizado <RepositoryFact name="cliBundleDigestMetadata" />: `customMetadata` na API de Workers e o header `x-amz-meta-<name>` na API S3 do R2. O Worker responde com ele e nunca lê o arquivo compactado para calculá-lo, então um objeto sem ele não é servido.
-- O `bun run bundle:upload <version>` do repositório da CLI grava o arquivo compactado, o tipo de conteúdo e o digest dele pela API S3 do R2, com um token de API que pode gravar nos dois buckets, e lê tudo de volta. O `cf r2 objects put` não define metadados personalizados, então não consegue publicar um bundle.
+- O script `bundle:upload` do repositório da CLI grava o arquivo compactado, o tipo de conteúdo e o digest dele pela API S3 do R2, com um token de API que pode gravar nos dois buckets, e lê tudo de volta. O `cf r2 objects put` não define metadados personalizados, então não consegue publicar um bundle.
 
 ## Erros
 

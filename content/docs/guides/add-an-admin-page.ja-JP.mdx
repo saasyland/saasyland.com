@@ -3,21 +3,21 @@ title: "管理画面のページを追加する"
 description: "/admin に新しいページを追加する手順。ROUTES のパス、ルートファイル、サイドバーの項目、メッセージ、ウィジェットを登録し、権限とテストでページを守ります。"
 ---
 
-管理画面のページは、`/admin` レイアウト（`src/routes/admin.tsx`）の下にあるフラットなルートファイルです。このレイアウトは `beforeLoad` で `requireAdmin` を実行し、サイドバー、パンくずリスト、コマンドパレットをレンダリングします。以下の手順では `/admin/reports` にページを追加します。完全な実例は `src/routes/admin.orders.index.tsx` です。
+管理画面のページは、`/admin` レイアウト（`src/routes/admin.tsx`）の下にあるフラットなルートファイルです。このレイアウトは `beforeLoad` で `requireAdmin` を実行し、サイドバー、パンくずリスト、コマンドパレットをレンダリングします。以下の手順では、`/admin/analytics` のアナリティクスページを例にページを追加します。各コードブロックはそのファイルを短くしたもので、新しいページは同じ手順を自分の名前で繰り返します。完全なルートは `src/routes/admin.analytics.tsx`、テーブルのある完全なページは `src/routes/admin.orders.index.tsx` です。
 
 ## 1. パスを追加する
 
 パスを `src/routes.ts` の `ROUTES.ADMIN` に、アルファベット順の位置で追加します。
 
 ```ts
-REPORTS: "/admin/reports",
+ANALYTICS: "/admin/analytics",
 ```
 
 プロジェクトが外せる機能に属するページなら、`scripts/features.ts` のその機能の `names` にもその名前を追加します。こうすると `bun run check:features` が、機能と一緒に、そのパスとそれを名指しするすべての項目を削除します。
 
 ## 2. ルートファイルを作成する
 
-`src/routes/admin.reports.tsx` を作成します。ルートが定義するのは、ページコンポーネント、`NAMESPACE`、`PERMISSION`、ローダー、`head`、`pendingComponent` だけです。ルータージェネレーターがこのファイルを `src/routeTree.gen.ts` に登録します。
+`src/routes/admin.analytics.tsx` を作成します。ルートが定義するのは、ページコンポーネント、`NAMESPACE`、`PERMISSION`、ローダー、`head`、`pendingComponent` だけです。ルータージェネレーターがこのファイルを `src/routeTree.gen.ts` に登録します。
 
 ```tsx
 import type { JSX } from "react"
@@ -32,31 +32,31 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { pageHead } from "~/src/lib/seo"
 
+import { AdminAnalyticsPending } from "~/src/presentation/components/custom/admin/analytics-pending"
+import { BuyerRetention } from "~/src/presentation/components/custom/admin/analytics/buyer-retention"
 import { PageHeader } from "~/src/presentation/components/custom/page-header"
-import { AdminReportsPending } from "~/src/presentation/components/custom/admin/reports-pending"
-import { ReportStats } from "~/src/presentation/components/custom/admin/reports/report-stats"
 
 import { ROUTES } from "~/src/routes"
 
-const ReportsPage = (): JSX.Element => {
-  const t = useTranslations("pages.admin.reports")
+const AnalyticsPage = (): JSX.Element => {
+  const t = useTranslations("pages.admin.analytics")
 
   return (
     <div className="flex w-full flex-col space-y-8">
       <PageHeader description={t("metadata.description")} title={t("metadata.title")} />
 
-      <ReportStats />
+      <BuyerRetention />
     </div>
   )
 }
 
-const NAMESPACE = "pages.admin.reports"
+const NAMESPACE = "pages.admin.analytics"
 
-const PERMISSION: Permission = { report: ["read"] }
+const PERMISSION: Permission = { order: ["read"] }
 
-export const Route = createFileRoute("/admin/reports")({
+export const Route = createFileRoute("/admin/analytics")({
   beforeLoad: requirePermission(PERMISSION),
-  component: ReportsPage,
+  component: AnalyticsPage,
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
     const [metadata] = await Promise.all([
@@ -65,15 +65,15 @@ export const Route = createFileRoute("/admin/reports")({
     ])
     return { locale, metadata }
   },
-  head: pageHead(ROUTES.ADMIN.REPORTS),
-  pendingComponent: AdminReportsPending,
+  head: pageHead(ROUTES.ADMIN.ANALYTICS),
+  pendingComponent: AdminAnalyticsPending,
   staticData: { namespaces: [NAMESPACE], permission: PERMISSION },
 })
 ```
 
 `PERMISSION` は、ページのクエリが必要とするステートメントです。`requirePermission` はそれを持たないスタッフを `/admin` に戻し、`staticData.permission` はサイドバー、コマンドパレット、ダッシュボードにあるそのページの項目をそのスタッフから隠します（[ロールと権限](/docs/guides/roles-and-permissions#pages-and-menus)）。どのスタッフでも開けるページでは、どちらも省きます。
 
-ページのレスポンスの最初の送信に必要なクエリは、同じ `Promise.all` に入れます。例えば `src/routes/admin.users.all.tsx` では `context.queryClient.query({ ...getUsersQuery, staleTime: "static" })` を使っています。統計やパネルのように待てるセクションは、代わりにスケルトンへストリーミングします（[ストリーミングされるセクション](/docs/conventions/routes#streamed-sections)）。`pageHead` は、ローダーの `metadata` からタイトル、説明、正規 URL、代替ロケールへのリンクを組み立てます。`AdminReportsPending` はこのページ専用のスケルトンで、ナビゲーションに <RepositoryFact name="navigationPendingMs" unit="millisecond" /> より長くかかった場合にだけ表示されます。このスケルトンは、そのページが属する部分のスケルトンファイル（ここでは新しい `custom/admin/reports-pending.tsx`）に、ヘッダーには `page-header.tsx` の `PageHeaderPending` を、それ以外には `pending-blocks.tsx` のブロックを組み合わせて、ページのレイアウトを再現するように書きます。管理画面レイアウトのスケルトンはルートからこのスケルトンを読み取るので、管理エリアの外から `/admin/reports` に入ったときにも表示されます。
+ページのレスポンスの最初の送信に必要なクエリは、同じ `Promise.all` に入れます。例えば `src/routes/admin.users.all.tsx` では `context.queryClient.query({ ...getUsersQuery, staleTime: "static" })` を使っています。統計やパネルのように待てるセクションは、代わりにスケルトンへストリーミングします（[ストリーミングされるセクション](/docs/conventions/routes#streamed-sections)）。`pageHead` は、ローダーの `metadata` からタイトル、説明、正規 URL、代替ロケールへのリンクを組み立てます。`AdminAnalyticsPending` はこのページ専用のスケルトンで、ナビゲーションに <RepositoryFact name="navigationPendingMs" unit="millisecond" /> より長くかかった場合にだけ表示されます。このスケルトンは、そのページが属する部分のスケルトンファイル（ここでは `custom/admin/analytics-pending.tsx`）に、ヘッダーには `page-header.tsx` の `PageHeaderPending` を、それ以外には `pending-blocks.tsx` のブロックを組み合わせて、ページのレイアウトを再現するように書きます。管理画面レイアウトのスケルトンはルートからこのスケルトンを読み取るので、管理エリアの外から `/admin/analytics` に入ったときにも表示されます。
 
 [読み込み中のスケルトン](/docs/architecture/delivery-layer#loading-skeletons) を参照してください。
 
@@ -82,27 +82,27 @@ export const Route = createFileRoute("/admin/reports")({
 `ADMIN_NAVIGATION`（`src/data/navigation.ts`）で、項目を表示したい位置、たとえば概要のグループのダッシュボードの後に、そのサイドバーのグループの `items` へ項目を追加します。項目には、`lucide-react` のアイコン、ラベルの完全なキー、パスを指定します。
 
 ```ts
-{ icon: FileText, label: "navigation.reports.admin.reports", to: ROUTES.ADMIN.REPORTS },
+{ icon: ChartLine, label: "navigation.analytics.admin.analytics", to: ROUTES.ADMIN.ANALYTICS },
 ```
 
-すべてのロケールで、`messages/<locale>/navigation.reports.json` に `admin.reports` としてラベルを追加します。新しいグループには、`ADMIN_NAVIGATION_GROUP` の値、`ADMIN_NAVIGATION` のグループの中での位置、`pages.admin.sidebar` の `groups.<group>` も必要です。サイドバー、パンくずリスト、⌘K コマンドパレットはいずれも `ADMIN_NAVIGATION`（`src/data/navigation.ts`）を読み取るため、ページはこの 3 つすべてに表示されます。ランディングページはこのページを管理画面のセクションの 1 つとして数えます。ランディングページの動画 `app-tour` には表示されません。この動画は CLI が生成する管理画面だけを見せるためです（`remotion/README.md` を参照）。`/admin/reports/create` のような 3 番目の URL セグメントには、`breadcrumbs: { create: "navigation.reports.breadcrumbs.create" }` のように項目の `breadcrumbs` がラベルを指定していればパンくずが表示され、指定していなければ 3 番目のパンくずは表示されません。
+すべてのロケールで、`messages/<locale>/navigation.analytics.json` に `admin.analytics` としてラベルを追加します。新しいグループには、`ADMIN_NAVIGATION_GROUP` の値、`ADMIN_NAVIGATION` のグループの中での位置、`pages.admin.sidebar` の `groups.<group>` も必要です。サイドバー、パンくずリスト、⌘K コマンドパレットはいずれも `ADMIN_NAVIGATION`（`src/data/navigation.ts`）を読み取るため、ページはこの 3 つすべてに表示されます。ランディングページはこのページを管理画面のセクションの 1 つとして数えます。ランディングページの動画 `app-tour` には表示されません。この動画は CLI が生成する管理画面だけを見せるためです（`remotion/README.md` を参照）。`/admin/courses/create` のような 3 番目の URL セグメントには、`breadcrumbs: { create: "navigation.courses.breadcrumbs.create" }` のように項目の `breadcrumbs` がラベルを指定していればパンくずが表示され、指定していなければ 3 番目のパンくずは表示されません。
 
 ## 4. ページのメッセージを追加する
 
-すべてのロケールに `messages/<locale>/pages.admin.reports.json` を作成します。ローダーがドキュメントの head のために読み取るため、`metadata` は必須です。
+すべてのロケールに `messages/<locale>/pages.admin.analytics.json` を作成します。ローダーがドキュメントの head のために読み取るため、`metadata` は必須です。
 
 ```json
 {
   "metadata": {
-    "title": "Reports",
-    "description": "Revenue and usage reports."
+    "title": "Analytics",
+    "description": "Page views and visits counted without cookies, the sign-up and checkout funnel, and how buyers keep and use their licences."
   }
 }
 ```
 
 ## 5. ウィジェットを追加する
 
-ウィジェット、ダイアログ、フォーム、テーブルのカラム定義は、それぞれ `src/presentation/components/custom/admin/reports/` 配下の個別のファイルに置きます。例えば `report-stats.tsx` や `report-columns.tsx` です。ウィジェットは `useTranslations("pages.admin.reports")` を呼び出し、自分のデータを `useSuspenseQuery` で読み取ります。ページはラベルもデータも渡しません。テーブルには `DataGrid` を使います。[データグリッドを追加する](/docs/guides/add-a-data-table) を参照してください。
+ウィジェット、ダイアログ、フォーム、テーブルのカラム定義は、それぞれ `src/presentation/components/custom/admin/analytics/` 配下の個別のファイルに置きます。例えば `buyer-retention.tsx` や `page-columns.tsx` です。ウィジェットは `useTranslations("pages.admin.analytics")` を呼び出し、自分のデータを `useSuspenseQuery` で読み取ります。ページはラベルもデータも渡しません。テーブルには `DataGrid` を使います。[データグリッドを追加する](/docs/guides/add-a-data-table) を参照してください。
 
 ## 6. 保護とテスト
 

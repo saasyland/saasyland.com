@@ -54,7 +54,7 @@ bunx playwright test e2e/specs/<spec>.spec.ts --project=chromium
 
 Uruchamiaj je w tej kolejności; każde musi zakończyć się kodem 0.
 
-- `check` generuje ponownie tablice scalania klas i uruchamia kontrole komentarzy, tłumaczeń, treści, glosariuszy, przepływów i umiejętności, a potem `vp check` (formatowanie, lint i typy) oraz `check:types`.
+- `check` generuje ponownie tablice scalania klas i uruchamia kontrole komentarzy, tłumaczeń, treści, odwołań i kotwic w dokumentacji, glosariuszy, przepływów i umiejętności, a potem `vp check` (formatowanie, lint i typy) oraz `check:types`.
 - `test:coverage` uruchamia wszystkie projekty Vitest i kończy się błędem, gdy pokrycie linii, instrukcji, funkcji lub gałęzi kodu spadnie poniżej <RepositoryFact name="coverageThreshold" unit="percent" />; podsumowanie trafia do <RepositoryFact name="coverageSummaryPath" />.
 - `build:test` buduje Workera dla środowiska `test`, prerenderuje strony publiczne i sprawdza wynik skryptem `scripts/verify-build.ts`.
 - `playwright test` uruchamia podane specyfikacje w Chromium. Lokalnie Playwright odtwarza testową bazę danych poleceniem `db:reset:test`, buduje testowego Workera i uruchamia go pod adresem z `PLAYWRIGHT_BASE_URL` (<RepositoryFact name="localServerOrigin" />, gdy zmienna nie jest ustawiona), chyba że pod tym adresem odpowiada już serwer. Każdy worktree bierze własny port z zakresu, któremu ufa build testowy, a przebieg zatrzymuje się, gdy serwer na jego porcie należy do innego worktree: zobacz [Uruchamianie obok innych worktree](/docs/tooling/playwright#running-beside-other-worktrees).

@@ -71,7 +71,7 @@ bun run test:journey
 
 `.github/workflows/ci.yml` runs on pull requests and on the merge queue's groups, and `.github/workflows/deploy.yml` runs it for a push to `main` whose commit the queue did not test:
 
-1. `bun run check`: `generate:cn`, `check:comments`, `check:i18n`, `check:content`, `check:glossary`, `check:flows` and `check:skills`, then formatting, lint and type checks
+1. `bun run check`: `generate:cn`, `check:comments`, `check:i18n`, `check:content`, `check:docs-references`, `check:docs-anchors`, `check:glossary`, `check:flows` and `check:skills`, then formatting, lint and type checks
 2. `bun run test:coverage` on <RepositoryFact name="vitestShards" /> shards in parallel, whose coverage one last job merges and holds to the thresholds
 3. `bun run check:features` once for each scenario of `scripts/features.ts`, in parallel
 4. One test build per browser, then the Playwright suite in Chromium and in WebKit, each on <RepositoryFact name="e2eShards" /> shards in parallel

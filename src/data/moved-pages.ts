@@ -35,6 +35,7 @@ export const MOVED_PAGES: readonly MovedPage[] = [
   { from: "/docs/reference/file-naming", to: `${ROUTES.DOCS.INDEX}/conventions/files-and-naming` },
   { from: "/docs/roadmap", to: ROUTES.DOCS.PROJECT.ROADMAP },
   { from: "/docs/tooling/env-validation", to: `${ROUTES.DOCS.INDEX}/tooling/environment` },
+  { from: "/docs/tooling/graphify", to: `${ROUTES.DOCS.INDEX}/tooling/agent-skills` },
   { from: "/docs/tooling/opensrc", to: `${ROUTES.DOCS.INDEX}/tooling/agent-skills` },
   { from: "/docs/ui/data-table", to: `${ROUTES.DOCS.INDEX}/ui/data-grid` },
   { from: "/faq", hash: MARKETING_SECTION_IDS.FAQ, to: ROUTES.HOME },

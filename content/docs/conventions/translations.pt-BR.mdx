@@ -133,6 +133,20 @@ O `scripts/check-content.ts` falha numa página da documentação, num post do b
 
 A verificação lê o texto fora dos blocos de código, do código inline, dos destinos dos links e do frontmatter, e um número que o locale agrupa com pontos, como `1.000.000` em alemão, não é uma versão.
 
+## Nomes do repositório [#names-from-the-repository]
+
+As páginas da documentação, o README, o `AGENTS.md` e qualquer outro arquivo Markdown descrevem o repositório como ele é, então cada caminho, script e constante que citam precisa existir na branch. `scripts/check-docs-references.ts`, que `bun run check:docs-references` roda como uma etapa de `bun run check`, lê cada página da documentação, cada post do blog e cada arquivo Markdown que o Git rastreia, em todos os idiomas, e falha, indicando o arquivo e a linha, em:
+
+- um caminho que o repositório não tem: código inline que começa em uma pasta do nível superior e cita algo dentro de uma pasta que existe, como `src/lib/seo.ts`; um caminho escrito a partir de uma pasta mais funda cujas duas primeiras pastas são o final de uma pasta do repositório, como `custom/admin/admin-users-pending.tsx`; uma importação de `~/`; o `title` de um bloco de código; um link relativo em um arquivo Markdown; ou um link para um arquivo do repositório no GitHub. Um caminho com um marcador, como `e2e/specs/<spec>.spec.ts` ou `messages/*/pages.landing.json`, precisa de pelo menos um caminho rastreado que corresponda a ele;
+- um comando `bun run` cujo script o `package.json` não define. Um script escrito como padrão, como `deploy:<environment>`, precisa de um script que comece pela parte antes do marcador;
+- uma constante em UPPER_SNAKE_CASE sozinha no seu código inline, como `PAGE_HTML_MAX_KILOBYTES`, que nenhum arquivo de código cita e nenhum pacote publicado no escopo npm do projeto declara.
+
+A verificação lê todo o código inline fora dos blocos de código. Em um bloco de shell, lê os caminhos e os comandos, e em um bloco de qualquer outra linguagem, só as importações de `~/` e os comandos `bun run`, porque o resto de um bloco assim é um exemplo. Um caminho que o Git ignora, como a saída do build em `.cloudflare/`, é gerado, e a verificação o deixa de fora. Os posts do blog têm data e comparam o repositório com outros projetos, e a seção da CLI descreve os projetos que a CLI gera, então nessas páginas a verificação lê só os nomes que não podem apontar para outro lugar além deste repositório: os títulos dos blocos de código, as importações de `~/` e os links para os arquivos dele. Um nome apontado se corrige no texto, ou o código dele volta; nenhuma lista isenta um nome.
+
+## Links para títulos [#links-to-headings]
+
+Um link para uma página da documentação com uma âncora, como `/docs/conventions/routes#streamed-sections`, abre essa página no idioma de quem lê, então a âncora também precisa nomear um título da página traduzida. Um título traduzido mantém a âncora em inglês com um id explícito, como em `## Gestreamte Abschnitte [#streamed-sections]`. `scripts/check-docs-anchors.ts`, que `bun run check:docs-anchors` roda como uma etapa de `bun run check`, lê cada link com âncora nas páginas da documentação, nos posts do blog e nas entradas do changelog, nos arquivos Markdown e nas mensagens de todos os idiomas: um link para uma página da documentação, um link para um título da mesma página e um link de um arquivo Markdown para o código-fonte de uma página da documentação. Falha, indicando o arquivo e a linha, quando a página do link não tem nesse idioma nenhum título com esse id. Obtém os ids como o Fumadocs: o `[#id]` explícito de um título ou, se não houver, o slug do seu texto, sem o número de passo de um título numerado em uma página da documentação e com um sufixo para um título repetido.
+
 ## Documentação e blog
 
 Toda página em `content/docs`, todo post em `content/blog` e toda entrada do changelog em `content/changelog` existem como `<slug>.<locale>.mdx` em todos os locales, e a navegação de toda pasta como `meta.<locale>.json`. `scripts/check-content.ts`, executado por `bun run check:content`, falha quando:

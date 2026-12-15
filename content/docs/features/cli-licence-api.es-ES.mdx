@@ -58,7 +58,7 @@ El sitio web nunca escribe en el bucket <RepositoryFact name="cliBundleBinding" 
 - El tipo de contenido es <RepositoryFact name="cliBundleContentType" />, sin codificación de contenido: el propio archivo comprimido es el objeto, y un `Content-Encoding` permitiría a los clientes HTTP descomprimirlo antes de que la CLI lo compruebe.
 - El objeto es el archivo comprimido que escribió `serializeBundle`. El SHA-256 de su contenido es el hash que fija la versión, así que una CLI que tenga ese hash fijado rechaza cualquier otro contenido, y un archivo comprimido publicado nunca cambia.
 - El objeto lleva ese SHA-256, en hexadecimal en minúsculas, como metadato personalizado <RepositoryFact name="cliBundleDigestMetadata" />: `customMetadata` en la API de Workers y la cabecera `x-amz-meta-<name>` en la API S3 de R2. El Worker responde con él y nunca lee el archivo comprimido para calcularlo, así que un objeto sin él no se sirve.
-- `bun run bundle:upload <version>`, del repositorio de la CLI, escribe el archivo comprimido, su tipo de contenido y su hash mediante la API S3 de R2, con un token de API que puede escribir en ambos buckets, y los vuelve a leer para comprobarlos. `cf r2 objects put` no establece metadatos personalizados, así que no puede publicar un bundle.
+- El script `bundle:upload` del repositorio de la CLI escribe el archivo comprimido, su tipo de contenido y su hash mediante la API S3 de R2, con un token de API que puede escribir en ambos buckets, y los vuelve a leer para comprobarlos. `cf r2 objects put` no establece metadatos personalizados, así que no puede publicar un bundle.
 
 ## Errores
 

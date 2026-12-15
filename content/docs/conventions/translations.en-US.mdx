@@ -125,6 +125,20 @@ Changelog entries, docs pages and blog posts name a library next to a version in
 
 The check reads the text outside code blocks, inline code, link targets and frontmatter, and a number that the locale groups with dots, such as `1.000.000` in German, is not a version.
 
+## Names from the repository [#names-from-the-repository]
+
+Docs pages, the README, `AGENTS.md` and every other Markdown file describe the repository as it is, so every path, script and constant they name must exist on the branch. `scripts/check-docs-references.ts`, which `bun run check:docs-references` runs as a step of `bun run check`, reads every docs page, blog post and Markdown file that Git tracks, in every locale, and fails, with the file and line, on:
+
+- a path the repository does not have: inline code that starts at a top-level folder and names something inside a folder the repository has, such as `src/lib/seo.ts`; a path written from a deeper folder whose first two folders end one of the repository's, such as `custom/admin/admin-users-pending.tsx`; an import from `~/`; the `title` of a code block; a relative link in a Markdown file; or a link to a file of the repository on GitHub. A path with a placeholder, such as `e2e/specs/<spec>.spec.ts` or `messages/*/pages.landing.json`, needs at least one tracked path that matches it;
+- a `bun run` command whose script `package.json` does not define. A script written as a pattern, such as `deploy:<environment>`, needs a script that starts with the part before the placeholder;
+- a constant in UPPER_SNAKE_CASE alone in its inline code, such as `PAGE_HTML_MAX_KILOBYTES`, that no code file names and no package published under the project's npm scope declares.
+
+The check reads all inline code outside code blocks. In a shell code block it reads the paths and the commands, and in a code block of any other language only the `~/` imports and the `bun run` commands, because the rest of such a block is an example. A path that Git ignores, such as the build output in `.cloudflare/`, is generated, and the check leaves it out. Blog posts are dated and compare the repository with other projects, and the CLI section describes the projects the CLI generates, so in those pages the check reads only the names that can point nowhere but into this repository: the titles of code blocks, the `~/` imports and the links to its files. A name the check reports is fixed in the text, or its code comes back; no list exempts a name.
+
+## Links to headings [#links-to-headings]
+
+A link to a docs page with an anchor, such as `/docs/conventions/routes#streamed-sections`, opens that page in the reader's locale, so the anchor must name a heading of the translated page too. A translated heading keeps the English anchor with an explicit id, as in `## Gestreamte Abschnitte [#streamed-sections]`. `scripts/check-docs-anchors.ts`, which `bun run check:docs-anchors` runs as a step of `bun run check`, reads every link with an anchor in the docs pages, blog posts and changelog entries, in the Markdown files and in the messages of every locale: a link to a docs page, a link to a heading of the same page, and a link from a Markdown file to the source of a docs page. It fails, with the file and line, when the linked page has no heading with that id in that locale. It derives the ids as Fumadocs does: a heading's explicit `[#id]`, or else the slug of its text, without the step number of a numbered heading on a docs page and with a suffix for a repeated heading.
+
 ## Docs and blog
 
 Every page under `content/docs`, every post under `content/blog` and every changelog entry under `content/changelog` exists as `<slug>.<locale>.mdx` in every locale, and every folder's navigation as `meta.<locale>.json`. `scripts/check-content.ts`, run by `bun run check:content`, fails when:

@@ -5,7 +5,7 @@ description: "Metadane stron, dane strukturalne, robots.txt, mapy witryny i kart
 
 Każda strona opisuje się wyszukiwarkom i podglądom linków przez `head` swojej trasy. Build zamienia te opisy w mapę witryny prerenderowanych stron i kartę podglądu dla każdej z nich, więc jedno i drugie to pliki statyczne w `.cloudflare/output/v1/workers/default/assets`, a w Workerze nie działa nic, co ich dotyczy. Strony kursów są odczytywane z D1 przy każdym żądaniu, więc Worker wymienia je we własnej mapie witryny i zapisuje indeks map witryny, który wskazuje obie mapy i podaje ich daty (zobacz [Mapa witryny kursów](#course-sitemap) i [Indeks map witryny](#sitemap-index)).
 
-## Metadane strony
+## Metadane strony [#page-metadata]
 
 `buildPageHead` z `src/lib/seo.ts` buduje sekcję head każdej strony. Większość tras wywołuje go przez `pageHead(ROUTES.X)`; strony dokumentacji, wpisy na blogu i strony kursów wywołują go bezpośrednio. Generuje:
 

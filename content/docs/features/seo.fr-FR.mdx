@@ -5,7 +5,7 @@ description: "Les métadonnées des pages, les données structurées, robots.txt
 
 Chaque page se décrit aux moteurs de recherche et aux aperçus de liens par le `head` de sa route. Le build transforme ces descriptions en sitemap des pages prérendues et en une carte de partage pour chacune d’elles : les deux sont donc des fichiers statiques dans `.cloudflare/output/v1/workers/default/assets`, et rien de tout cela ne s’exécute dans le Worker. Les pages de cours sont lues dans D1 à chaque requête : le Worker les liste donc dans un sitemap qui leur est propre et écrit l’index des sitemaps, qui nomme et date l’un et l’autre (voir [Sitemap des cours](#course-sitemap) et [Index des sitemaps](#sitemap-index)).
 
-## Métadonnées des pages
+## Métadonnées des pages [#page-metadata]
 
 `buildPageHead` dans `src/lib/seo.ts` construit le head de chaque page. La plupart des routes l’appellent via `pageHead(ROUTES.X)` ; les pages de la documentation, les articles de blog et les pages de cours l’appellent directement. Il émet :
 

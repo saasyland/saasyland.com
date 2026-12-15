@@ -3,21 +3,21 @@ title: "Admin-Seite hinzufügen"
 description: "Route, Sidebar-Eintrag, Messages und Widgets einer neuen Admin-Seite registrieren."
 ---
 
-Admin-Seiten sind flache Route-Dateien unter dem `/admin`-Layout (`src/routes/admin.tsx`), das in `beforeLoad` `requireAdmin` ausführt und Sidebar, Breadcrumbs und Befehlspalette rendert. Die folgenden Schritte fügen eine Seite unter `/admin/reports` hinzu; `src/routes/admin.orders.index.tsx` ist ein vollständiges reales Beispiel.
+Admin-Seiten sind flache Route-Dateien unter dem `/admin`-Layout (`src/routes/admin.tsx`), das in `beforeLoad` `requireAdmin` ausführt und Sidebar, Breadcrumbs und Befehlspalette rendert. Die folgenden Schritte fügen eine Seite hinzu, am Beispiel der Analytics-Seite unter `/admin/analytics`: Jeder Codeblock zeigt eine gekürzte Fassung ihrer Datei, und eine neue Seite wiederholt jeden Schritt unter ihrem eigenen Namen. `src/routes/admin.analytics.tsx` ist die vollständige Route, `src/routes/admin.orders.index.tsx` eine vollständige Seite mit Tabelle.
 
 ## 1. Pfad hinzufügen
 
 Den Pfad in `src/routes.ts` an seiner alphabetischen Stelle in `ROUTES.ADMIN` eintragen:
 
 ```ts
-REPORTS: "/admin/reports",
+ANALYTICS: "/admin/analytics",
 ```
 
 Gehört die Seite zu einem Feature, das ein Projekt weglassen kann, den Namen außerdem in die `names` dieses Features in `scripts/features.ts` eintragen, damit `bun run check:features` den Pfad und jeden Eintrag, der ihn nennt, zusammen mit dem Feature entfernt.
 
 ## 2. Route-Datei anlegen
 
-`src/routes/admin.reports.tsx` anlegen. Die Route definiert nur die Seitenkomponente, `NAMESPACE`, `PERMISSION`, den Loader, `head` und `pendingComponent`; der Router-Generator registriert die Datei in `src/routeTree.gen.ts`.
+`src/routes/admin.analytics.tsx` anlegen. Die Route definiert nur die Seitenkomponente, `NAMESPACE`, `PERMISSION`, den Loader, `head` und `pendingComponent`; der Router-Generator registriert die Datei in `src/routeTree.gen.ts`.
 
 ```tsx
 import type { JSX } from "react"
@@ -32,31 +32,31 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { pageHead } from "~/src/lib/seo"
 
+import { AdminAnalyticsPending } from "~/src/presentation/components/custom/admin/analytics-pending"
+import { BuyerRetention } from "~/src/presentation/components/custom/admin/analytics/buyer-retention"
 import { PageHeader } from "~/src/presentation/components/custom/page-header"
-import { AdminReportsPending } from "~/src/presentation/components/custom/admin/reports-pending"
-import { ReportStats } from "~/src/presentation/components/custom/admin/reports/report-stats"
 
 import { ROUTES } from "~/src/routes"
 
-const ReportsPage = (): JSX.Element => {
-  const t = useTranslations("pages.admin.reports")
+const AnalyticsPage = (): JSX.Element => {
+  const t = useTranslations("pages.admin.analytics")
 
   return (
     <div className="flex w-full flex-col space-y-8">
       <PageHeader description={t("metadata.description")} title={t("metadata.title")} />
 
-      <ReportStats />
+      <BuyerRetention />
     </div>
   )
 }
 
-const NAMESPACE = "pages.admin.reports"
+const NAMESPACE = "pages.admin.analytics"
 
-const PERMISSION: Permission = { report: ["read"] }
+const PERMISSION: Permission = { order: ["read"] }
 
-export const Route = createFileRoute("/admin/reports")({
+export const Route = createFileRoute("/admin/analytics")({
   beforeLoad: requirePermission(PERMISSION),
-  component: ReportsPage,
+  component: AnalyticsPage,
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
     const [metadata] = await Promise.all([
@@ -65,15 +65,15 @@ export const Route = createFileRoute("/admin/reports")({
     ])
     return { locale, metadata }
   },
-  head: pageHead(ROUTES.ADMIN.REPORTS),
-  pendingComponent: AdminReportsPending,
+  head: pageHead(ROUTES.ADMIN.ANALYTICS),
+  pendingComponent: AdminAnalyticsPending,
   staticData: { namespaces: [NAMESPACE], permission: PERMISSION },
 })
 ```
 
 `PERMISSION` ist das Statement, das die Queries der Seite brauchen. `requirePermission` schickt einen Mitarbeiter ohne dieses Statement zurück nach `/admin`, und `staticData.permission` blendet die Einträge der Seite in Seitenleiste, Befehlspalette und Dashboard für ihn aus ([Rollen und Berechtigungen](/docs/guides/roles-and-permissions#pages-and-menus)). Eine Seite, die jeder Mitarbeiter öffnen darf, lässt beides weg.
 
-Queries, die der erste Teil der Antwort der Seite benötigt, kommen in dasselbe `Promise.all`, zum Beispiel `context.queryClient.query({ ...getUsersQuery, staleTime: "static" })` in `src/routes/admin.users.all.tsx`; ein Abschnitt, der warten kann, etwa eine Statistik oder ein Panel, wird stattdessen in sein Skeleton gestreamt ([Gestreamte Abschnitte](/docs/conventions/routes#streamed-sections)). `pageHead` erzeugt Titel, Beschreibung, kanonische URL und Links zu den anderen Locales aus den `metadata` des Loaders. `AdminReportsPending` ist das eigene Skeleton der Seite und erscheint nur, wenn eine Navigation länger als <RepositoryFact name="navigationPendingMs" unit="millisecond" /> dauert. Das Skeleton in der Pending-Datei seines Teils der Website, hier einer neuen `custom/admin/reports-pending.tsx`, aus `PageHeaderPending` in `page-header.tsx` für den Kopfbereich und den Bausteinen in `pending-blocks.tsx` aufbauen, sodass es das Layout der Seite nachbildet. Das Skeleton des Admin-Layouts liest es aus der Route und zeigt es daher auch, wenn jemand `/admin/reports` von außerhalb des Adminbereichs aufruft.
+Queries, die der erste Teil der Antwort der Seite benötigt, kommen in dasselbe `Promise.all`, zum Beispiel `context.queryClient.query({ ...getUsersQuery, staleTime: "static" })` in `src/routes/admin.users.all.tsx`; ein Abschnitt, der warten kann, etwa eine Statistik oder ein Panel, wird stattdessen in sein Skeleton gestreamt ([Gestreamte Abschnitte](/docs/conventions/routes#streamed-sections)). `pageHead` erzeugt Titel, Beschreibung, kanonische URL und Links zu den anderen Locales aus den `metadata` des Loaders. `AdminAnalyticsPending` ist das eigene Skeleton der Seite und erscheint nur, wenn eine Navigation länger als <RepositoryFact name="navigationPendingMs" unit="millisecond" /> dauert. Das Skeleton in der Pending-Datei seines Teils der Website, hier `custom/admin/analytics-pending.tsx`, aus `PageHeaderPending` in `page-header.tsx` für den Kopfbereich und den Bausteinen in `pending-blocks.tsx` aufbauen, sodass es das Layout der Seite nachbildet. Das Skeleton des Admin-Layouts liest es aus der Route und zeigt es daher auch, wenn jemand `/admin/analytics` von außerhalb des Adminbereichs aufruft.
 
 Siehe [Lade-Skeletons](/docs/architecture/delivery-layer#lade-skeletons).
 
@@ -82,27 +82,27 @@ Siehe [Lade-Skeletons](/docs/architecture/delivery-layer#lade-skeletons).
 Einen Eintrag zu den `items` seiner Sidebar-Gruppe in `ADMIN_NAVIGATION` (`src/data/navigation.ts`) hinzufügen, an der Stelle, an der er erscheinen soll, etwa hinter Dashboard in der Gruppe Überblick. Der Eintrag nennt sein `lucide-react`-Icon, den vollständigen Schlüssel seiner Beschriftung und seinen Pfad:
 
 ```ts
-{ icon: FileText, label: "navigation.reports.admin.reports", to: ROUTES.ADMIN.REPORTS },
+{ icon: ChartLine, label: "navigation.analytics.admin.analytics", to: ROUTES.ADMIN.ANALYTICS },
 ```
 
-Die Beschriftung in jeder Locale als `admin.reports` in `messages/<locale>/navigation.reports.json` eintragen. Eine neue Gruppe benötigt zusätzlich einen Wert in `ADMIN_NAVIGATION_GROUP`, einen Platz unter den Gruppen von `ADMIN_NAVIGATION` und `groups.<group>` in `pages.admin.sidebar`. Sidebar, Breadcrumbs und die ⌘K-Befehlspalette lesen alle `ADMIN_NAVIGATION` (`src/data/navigation.ts`), sodass die Seite an allen drei Stellen erscheint. Die Landingpage zählt sie zu den Adminbereichen. Das Landingpage-Video `app-tour` zeigt sie nicht, weil es nur den Adminbereich zeigt, den die CLI schreibt (siehe `remotion/README.md`). Ein drittes URL-Segment wie `/admin/reports/create` zeigt einen Breadcrumb, wenn die `breadcrumbs` des Eintrags eine Beschriftung dafür nennen, etwa `breadcrumbs: { create: "navigation.reports.breadcrumbs.create" }`, und keinen dritten Breadcrumb, wenn nicht.
+Die Beschriftung in jeder Locale als `admin.analytics` in `messages/<locale>/navigation.analytics.json` eintragen. Eine neue Gruppe benötigt zusätzlich einen Wert in `ADMIN_NAVIGATION_GROUP`, einen Platz unter den Gruppen von `ADMIN_NAVIGATION` und `groups.<group>` in `pages.admin.sidebar`. Sidebar, Breadcrumbs und die ⌘K-Befehlspalette lesen alle `ADMIN_NAVIGATION` (`src/data/navigation.ts`), sodass die Seite an allen drei Stellen erscheint. Die Landingpage zählt sie zu den Adminbereichen. Das Landingpage-Video `app-tour` zeigt sie nicht, weil es nur den Adminbereich zeigt, den die CLI schreibt (siehe `remotion/README.md`). Ein drittes URL-Segment wie `/admin/courses/create` zeigt einen Breadcrumb, wenn die `breadcrumbs` des Eintrags eine Beschriftung dafür nennen, etwa `breadcrumbs: { create: "navigation.courses.breadcrumbs.create" }`, und keinen dritten Breadcrumb, wenn nicht.
 
 ## 4. Seiten-Messages hinzufügen
 
-`messages/<locale>/pages.admin.reports.json` in jeder Locale anlegen. `metadata` ist erforderlich, weil der Loader es für den Dokument-Head liest:
+`messages/<locale>/pages.admin.analytics.json` in jeder Locale anlegen. `metadata` ist erforderlich, weil der Loader es für den Dokument-Head liest:
 
 ```json
 {
   "metadata": {
-    "title": "Reports",
-    "description": "Revenue and usage reports."
+    "title": "Analytics",
+    "description": "Page views and visits counted without cookies, the sign-up and checkout funnel, and how buyers keep and use their licences."
   }
 }
 ```
 
 ## 5. Widgets hinzufügen
 
-Jedes Widget, jeden Dialog, jedes Formular und jeden Satz Tabellenspalten in eine eigene Datei unter `src/presentation/components/custom/admin/reports/` legen, zum Beispiel `report-stats.tsx` oder `report-columns.tsx`. Widgets rufen `useTranslations("pages.admin.reports")` auf und lesen ihre eigenen Daten mit `useSuspenseQuery`; die Seite übergibt ihnen weder Beschriftungen noch Daten. Tabellen verwenden das `DataGrid`; siehe [Datenraster hinzufügen](/docs/guides/add-a-data-table).
+Jedes Widget, jeden Dialog, jedes Formular und jeden Satz Tabellenspalten in eine eigene Datei unter `src/presentation/components/custom/admin/analytics/` legen, zum Beispiel `buyer-retention.tsx` oder `page-columns.tsx`. Widgets rufen `useTranslations("pages.admin.analytics")` auf und lesen ihre eigenen Daten mit `useSuspenseQuery`; die Seite übergibt ihnen weder Beschriftungen noch Daten. Tabellen verwenden das `DataGrid`; siehe [Datenraster hinzufügen](/docs/guides/add-a-data-table).
 
 ## 6. Schützen und testen
 

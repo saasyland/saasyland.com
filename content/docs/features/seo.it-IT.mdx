@@ -5,7 +5,7 @@ description: "I metadati delle pagine, i dati strutturati, robots.txt, le sitema
 
 Ogni pagina si descrive ai motori di ricerca e alle anteprime dei link tramite l’`head` della sua route. La build trasforma queste descrizioni nella sitemap delle pagine prerenderizzate e in una social card per ciascuna di esse, quindi entrambi sono file statici in `.cloudflare/output/v1/workers/default/assets` e niente di tutto questo viene eseguito nel Worker. Le pagine dei corsi vengono lette da D1 a ogni richiesta, quindi il Worker le elenca in una sitemap propria e scrive l’indice delle sitemap, che le indica e le data entrambe (vedi [Sitemap dei corsi](#course-sitemap) e [Indice delle sitemap](#sitemap-index)).
 
-## Metadati delle pagine
+## Metadati delle pagine [#page-metadata]
 
 `buildPageHead` in `src/lib/seo.ts` costruisce l’head di ogni pagina. La maggior parte delle route lo chiama tramite `pageHead(ROUTES.X)`; le pagine della documentazione, gli articoli del blog e le pagine dei corsi lo chiamano direttamente. Genera:
 

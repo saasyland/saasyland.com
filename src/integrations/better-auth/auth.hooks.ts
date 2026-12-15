@@ -1,5 +1,6 @@
 import "@tanstack/react-start/server-only"
 
+import type { HookEndpointContext } from "better-auth"
 import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api"
 import { deleteSessionCookie } from "better-auth/cookies"
 import { generateRandomString } from "better-auth/crypto"
@@ -8,6 +9,8 @@ import * as zod from "zod"
 import { STAFF_PERMISSION, hasPermission, lacksStaffTwoFactor } from "~/src/integrations/better-auth/auth.access"
 import { pageCallbackURL } from "~/src/integrations/better-auth/auth.callbacks"
 import { AUTH_PROVIDER, TWO_FACTOR_CHALLENGE } from "~/src/integrations/better-auth/auth.constants"
+import { OWN_ROLE_CHANGE } from "~/src/integrations/better-auth/auth.errors"
+import { ROLE_VALUES } from "~/src/integrations/better-auth/auth.roles"
 import { emailSchema, imageUrlSchema, nameSchema, strictPasswordSchema } from "~/src/integrations/better-auth/auth.zod"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { extractLocaleFromPath, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
@@ -21,11 +24,26 @@ import { ROUTES } from "~/src/routes"
 
 const passwordChange = zod.object({ newPassword: strictPasswordSchema })
 
+const roleSchema = zod.enum(ROLE_VALUES)
+
 const INPUT_POLICY: Readonly<Record<string, zod.ZodType>> = {
-  [ROUTES.API.AUTH.ADMIN_CREATE_USER]: zod.object({ email: emailSchema, name: nameSchema, password: strictPasswordSchema }),
+  [ROUTES.API.AUTH.ADMIN_CREATE_USER]: zod.object({
+    data: zod.object({ role: roleSchema.optional() }).optional(),
+    email: emailSchema,
+    name: nameSchema,
+    password: strictPasswordSchema,
+    role: roleSchema.optional(),
+  }),
+  [ROUTES.API.AUTH.ADMIN_SET_ROLE]: zod.object({ role: roleSchema, userId: zod.string() }),
   [ROUTES.API.AUTH.ADMIN_SET_USER_PASSWORD]: passwordChange,
   [ROUTES.API.AUTH.ADMIN_UPDATE_USER]: zod.object({
-    data: zod.object({ email: emailSchema.optional(), image: imageUrlSchema.nullish(), name: nameSchema.optional() }),
+    data: zod.object({
+      email: emailSchema.optional(),
+      image: imageUrlSchema.nullish(),
+      name: nameSchema.optional(),
+      role: roleSchema.optional(),
+    }),
+    userId: zod.string(),
   }),
   [ROUTES.API.AUTH.CHANGE_EMAIL]: zod.object({ newEmail: emailSchema }),
   [ROUTES.API.AUTH.CHANGE_PASSWORD]: passwordChange,
@@ -62,6 +80,10 @@ const redirectSchema = zod.string()
 const CHALLENGE_ID_LENGTH = 20
 
 const adminPasswordResetResponseSchema = zod.object({ status: zod.literal(true) })
+
+const roleTargetSchema = zod.object({ userId: zod.string() })
+
+const updatedRoleSchema = zod.object({ data: zod.object({ role: roleSchema }) })
 
 export const enforceInputPolicy = createAuthMiddleware(async ({ body, path }) => {
   const result = await INPUT_POLICY[path]?.safeParseAsync(body)
@@ -148,6 +170,17 @@ export const requireStaffTwoFactor = createAuthMiddleware(async (ctx) => {
       code: ERROR_CODES.TWO_FACTOR_REQUIRED,
       message: "Turn on two-factor authentication before you use the admin console",
     })
+  }
+})
+
+export const changesRole = ({ body, path }: HookEndpointContext): boolean =>
+  path === ROUTES.API.AUTH.ADMIN_SET_ROLE || (path === ROUTES.API.AUTH.ADMIN_UPDATE_USER && updatedRoleSchema.safeParse(body).success)
+
+export const refuseOwnRoleChange = createAuthMiddleware(async (ctx) => {
+  const session = await getSessionFromCtx(ctx)
+
+  if (session?.user.id === roleTargetSchema.parse(ctx.body).userId) {
+    throw APIError.from("BAD_REQUEST", OWN_ROLE_CHANGE)
   }
 })
 

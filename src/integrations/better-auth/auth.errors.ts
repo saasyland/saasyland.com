@@ -2,6 +2,8 @@ import * as zod from "zod"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
+export const OWN_ROLE_CHANGE = { code: "YOU_CANNOT_CHANGE_YOUR_OWN_ROLE", message: "You cannot change your own role" } as const
+
 export const AUTH_ERRORS = {
   ACCESS_DENIED: "signInCancelled",
   ACCOUNT_NOT_LINKED: "accountNotLinked",
@@ -84,6 +86,7 @@ export const AUTH_ERRORS = {
   YOU_ARE_NOT_ALLOWED_TO_SET_USERS_PASSWORD: "forbidden",
   YOU_ARE_NOT_ALLOWED_TO_UPDATE_USERS: "forbidden",
   YOU_CANNOT_BAN_YOURSELF: "cannotChangeOwnAccount",
+  [OWN_ROLE_CHANGE.code]: "cannotChangeOwnAccount",
   YOU_CANNOT_IMPERSONATE_ADMINS: "cannotImpersonateAdmins",
   YOU_CANNOT_REMOVE_YOURSELF: "cannotChangeOwnAccount",
 } as const

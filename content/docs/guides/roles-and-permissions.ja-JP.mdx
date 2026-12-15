@@ -45,7 +45,7 @@ export const ROLES = {
 - Better Auth の `defaultStatements` は、`user` と `session` のリソースを追加します（`user: ["list", "set-role", "ban", "impersonate", "delete"]` や `session: ["list", "revoke"]` など）。
 - `admin` には、すべてのステートメントと Better Auth の管理者ステートメントが付与されます。`editor` には `admin`、`blog`、`category`、`course`、`newsletter`、`page`、`video` が付与されます。編集者は管理画面でブログ、コース、ニュースレターを扱い、ランディングページのプレビューを開き、ユーザー、注文、製品、事業者プロフィールには到達しません。新規ユーザーのデフォルトロールである `customer` には、何も付与されません。
 - プロジェクトが外す機能は、そのステートメントも一緒に持っていきます。`scripts/features.ts` が `APP_STATEMENTS.course` のようにそれらを名指しし、刈り込みのルールがオブジェクトからそれらを削除します（[テスト](/docs/conventions/testing#tests-follow-the-features)）。
-- `ROLE_VALUES` は、`user.role` カラムと `user.zod.ts` のロールのスキーマに型を与えます。
+- `ROLE_VALUES` は、`user.role` カラムと `user.zod.ts` のロールのスキーマに型を与えます。`enforceInputPolicy`（`auth.hooks.ts`）は、Better Auth の `/admin/create-user`、`/admin/set-role`、`/admin/update-user` でこれらのロールのうち 1 つだけを受け付けるため、`/api/auth` に直接送られたリクエストでも、ほかのロールや複数のロールを保存することはできません。
 - `authorized` と `hasPermission` が受け取る型 `Permission` は `APP_STATEMENTS` から組み立てられます。そのため、そこで宣言されていないステートメントやアクションはコンパイルを通りません。
 
 ## 権限をチェックする場所

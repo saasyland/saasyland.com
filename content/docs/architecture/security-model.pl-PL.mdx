@@ -60,7 +60,7 @@ Paczki szablonów CLI również pozostają w prywatnym buckecie R2. API licencji
 ## Błędy i dane wejściowe
 
 - Funkcje serwerowe przyjmujące dane wejściowe parsują je schematem Zod, zanim uruchomi się handler.
-- Własne endpointy Better Auth podlegają tym samym regułom co formularze: `enforceInputPolicy` w `auth.hooks.ts` działa przed każdym endpointem, który przyjmuje hasło, imię, adres e-mail lub obraz, i odpowiada `400` z `VALIDATION_ERROR`, gdy treść żądania nie przechodzi walidacji schematem.
+- Własne endpointy Better Auth podlegają tym samym regułom co formularze: `enforceInputPolicy` w `auth.hooks.ts` działa przed każdym endpointem, który ustawia hasło, imię, adres e-mail, obraz lub rolę, i odpowiada `400` z `VALIDATION_ERROR`, gdy treść żądania nie przechodzi walidacji schematem.
 - `withRequest`, który każda funkcja serwerowa uruchamia bezpośrednio albo przez `authorized` lub `withRateLimit` (inaczej `src/__test__/server-function-middleware.test.ts` zgłasza błąd), zamienia nieoczekiwane błędy na `INTERNAL_ERROR` i loguje oryginał na serwerze, dzięki czemu szczegóły wewnętrzne nigdy nie trafiają do klienta.
 - `callbackPathSchema` (`auth.zod.ts`) przyjmuje adres powrotu tylko wtedy, gdy zaczyna się od pojedynczego `/` i nie zawiera ani znaku sterującego, ani ukośnika wstecznego, ponieważ parser adresów URL usuwa tabulator i znak nowej linii, więc `/`, tabulator i `/evil.example` odczytałby jako `//evil.example`, czyli inną witrynę.
 - Webhooki Polara są weryfikowane za pomocą `POLAR_WEBHOOK_SECRET` przed jakąkolwiek zmianą licencji.

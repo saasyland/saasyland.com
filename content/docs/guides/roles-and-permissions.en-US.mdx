@@ -44,7 +44,7 @@ export const ROLES = {
 - `defaultStatements` from Better Auth add the `user` and `session` resources (such as `user: ["list", "set-role", "ban", "impersonate", "delete"]` and `session: ["list", "revoke"]`).
 - `admin` is granted every statement and Better Auth's admin statements. `editor` is granted `admin`, `blog`, `category`, `course`, `newsletter`, `page` and `video`: an editor works on the blog, the courses and the newsletter in the admin console, opens the landing preview and never reaches the users, the orders, the products or the business profile. `customer`, the default role for new users, is granted none.
 - A feature that a project leaves out takes its statements with it: `scripts/features.ts` names them, such as `APP_STATEMENTS.course`, and the pruning rule deletes them from the object ([Testing](/docs/conventions/testing#tests-follow-the-features)).
-- `ROLE_VALUES` types the `user.role` column and the role schemas in `user.zod.ts`.
+- `ROLE_VALUES` types the `user.role` column and the role schemas in `user.zod.ts`, and `enforceInputPolicy` (`auth.hooks.ts`) accepts only one of these roles on Better Auth's `/admin/create-user`, `/admin/set-role` and `/admin/update-user`, so a request sent straight to `/api/auth` cannot store another role or several at once.
 - `Permission`, the type `authorized` and `hasPermission` take, is built from `APP_STATEMENTS`, so a statement or action that it does not declare does not compile.
 
 ## Where permissions are checked

@@ -54,7 +54,7 @@ metaDescription: "Gestion des utilisateurs sous /admin/users : grille filtrée 
 
 L’en-tête affiche le nom et l’e-mail de l’utilisateur ainsi que le même menu d’actions que la ligne du tableau.
 
-## Actions
+## Actions [#actions]
 
 `UserActions` (`row-actions.tsx`) est le menu d’un utilisateur, dans la dernière colonne du tableau (`UserRowActions`) et sur le profil :
 
@@ -68,7 +68,7 @@ L’en-tête affiche le nom et l’e-mail de l’utilisateur ainsi que le même 
 | **Débloquer l’utilisateur**       | Rien                               | `unbanUser` (`user: ["ban"]`)                                         |
 | **Supprimer l’utilisateur**       | `DeleteUserDialog`                 | `deleteUser` (`user: ["delete"]`)                                     |
 
-- La ligne de l’administrateur connecté n’a ni **Changer le rôle**, ni **Bloquer l’utilisateur**, ni **Supprimer l’utilisateur**, pour qu’un administrateur ne puisse pas s’exclure lui-même ; Better Auth refuse de toute façon de bloquer ou de supprimer l’appelant.
+- La ligne de l’administrateur connecté n’a ni **Changer le rôle**, ni **Bloquer l’utilisateur**, ni **Supprimer l’utilisateur**, et le serveur refuse aussi ces actions sur le propre compte de l’appelant, pour qu’un administrateur ne puisse pas s’exclure lui-même : Better Auth refuse de bloquer ou de supprimer l’appelant, et `refuseOwnRoleChange` dans `auth.hooks.ts`, un hook exécuté avant `/admin/set-role` et avant `/admin/update-user` avec `role`, répond à un changement du propre rôle de l’appelant par `400` et `YOU_CANNOT_CHANGE_YOUR_OWN_ROLE`, que la demande vienne du menu ou d’une requête envoyée directement à `/api/auth`. Seul un administrateur peut changer un rôle, donc le dernier administrateur garde le sien.
 - **Emprunter l’identité** n’apparaît que pour un utilisateur qui n’est ni administrateur ni bloqué : Better Auth refuse d’emprunter l’identité d’un administrateur sans `user: ["impersonate-admins"]`, qu’aucun rôle ne détient, et refuse une session à un utilisateur bloqué. Voir [Emprunt d’identité](/docs/features/impersonation).
 - Supprimer l’utilisateur dont le profil est ouvert ramène à `/admin/users/all`.
 - **Réinitialiser le mot de passe** déconnecte l’utilisateur sur tous ses appareils et lui envoie `PasswordChangedEmail` dans la langue par défaut, puisqu’un compte n’enregistre pas de langue propre : `endSessionsAfterAdminPasswordReset`, dans le plugin `password-change-notice`, s’exécute après `/admin/set-user-password` de Better Auth (`ROUTES.API.AUTH.ADMIN_SET_USER_PASSWORD`), quelle que soit la façon dont il est appelé. Un envoi en échec est journalisé, et les sessions prennent fin quand même.

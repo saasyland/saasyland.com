@@ -18,6 +18,7 @@ Cała logika języków znajduje się w `src/integrations/use-intl/`:
 | `i18n.messages.ts`   | `loadNamespace`, `loadPageMetadata`, `messagesQueryOptions`, `preloadNamespaces` i `ROOT_NAMESPACES`                                                      |
 | `i18n.middleware.ts` | `resolveLocale` i `parseLocaleCookie`: przekierowania kanoniczne i synchronizacja pliku cookie języka dla żądań dokumentów, używane przez `src/server.ts` |
 | `i18n.paths.ts`      | `localizePathname`, `deLocalizePathname`, `canonicalizePathname`, `localeLinks` i powiązane funkcje pomocnicze ścieżek                                    |
+| `i18n.tree.ts`       | `toNamespace`, `buildMessageTree` i `overlayMessages`                                                                                                     |
 | `i18n.utils.ts`      | `getCurrentLocale`, `localizeUrl` i `deLocalizeUrl`                                                                                                       |
 
 ## Przestrzenie nazw

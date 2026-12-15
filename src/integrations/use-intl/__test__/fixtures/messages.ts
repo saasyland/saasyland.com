@@ -1,7 +1,7 @@
 import { type AbstractIntlMessages, type Messages, type TranslationValues, createTranslator } from "use-intl"
 
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
-import { type NamespaceEntry, buildMessageTree, toNamespace } from "~/src/integrations/use-intl/i18n.messages"
+import { type NamespaceEntry, buildMessageTree, toNamespace } from "~/src/integrations/use-intl/i18n.tree"
 
 import type { SiteEntry } from "~/src/data/navigation.constants"
 

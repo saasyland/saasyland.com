@@ -2,6 +2,8 @@ import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import type { AbstractIntlMessages } from "use-intl"
 
+import { type NamespaceEntry, buildMessageTree, toNamespace } from "~/src/integrations/use-intl/i18n.tree"
+
 type MessageTree = Record<string, unknown>
 
 const MESSAGES_DIR = join(import.meta.dirname, "../messages")
@@ -11,65 +13,22 @@ const isPlainObject = (value: unknown): value is MessageTree => value !== null &
 const isIntlMessages = (value: MessageTree): value is AbstractIntlMessages =>
   Object.values(value).every((entry) => typeof entry === "string" || (isPlainObject(entry) && isIntlMessages(entry)))
 
-const parseMessageTree = (parsed: unknown, sourceLabel: string): MessageTree => {
-  if (!isPlainObject(parsed)) {
-    throw new Error(`Invalid message file: ${sourceLabel}`)
+const parseMessageFile = (filePath: string): AbstractIntlMessages => {
+  const parsed: unknown = JSON.parse(readFileSync(filePath, "utf8"))
+
+  if (!isPlainObject(parsed) || !isIntlMessages(parsed)) {
+    throw new Error(`Invalid message file: ${filePath}`)
   }
 
   return parsed
 }
 
-const deepMergeMessages = (target: MessageTree, source: MessageTree): MessageTree => {
-  const merged: MessageTree = { ...target }
-
-  for (const [key, value] of Object.entries(source)) {
-    const existing = merged[key]
-    merged[key] = isPlainObject(existing) && isPlainObject(value) ? deepMergeMessages(existing, value) : value
-  }
-
-  return merged
-}
-
-const insertMessageFile = (tree: MessageTree, filename: string, content: MessageTree): void => {
-  const segments = filename
-    .replace(/\.json$/u, "")
-    .split(".")
-    .filter((segment) => segment.length > 0)
-  let node = tree
-  for (const [index, segment] of segments.entries()) {
-    const existing = node[segment]
-
-    if (index === segments.length - 1) {
-      node[segment] = isPlainObject(existing) ? deepMergeMessages(existing, content) : content
-      return
-    }
-
-    if (isPlainObject(existing)) {
-      node = existing
-    } else {
-      const branch: MessageTree = {}
-      node[segment] = branch
-      node = branch
-    }
-  }
-}
-
 export const loadLocaleMessages = (locale: string): AbstractIntlMessages => {
   const localeDir = join(MESSAGES_DIR, locale)
-  const files = readdirSync(localeDir)
+  const entries = readdirSync(localeDir)
     .filter((file) => file.endsWith(".json"))
     .toSorted((left, right) => left.localeCompare(right))
+    .map((file): NamespaceEntry => [toNamespace(file), parseMessageFile(join(localeDir, file))])
 
-  const messages: MessageTree = {}
-
-  for (const file of files) {
-    const filePath = join(localeDir, file)
-    const parsed: unknown = JSON.parse(readFileSync(filePath, "utf8"))
-    insertMessageFile(messages, file, parseMessageTree(parsed, filePath))
-  }
-
-  if (!isIntlMessages(messages)) {
-    throw new Error(`Invalid merged messages for locale "${locale}"`)
-  }
-  return messages
+  return buildMessageTree(entries)
 }

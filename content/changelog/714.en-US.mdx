@@ -1,0 +1,1 @@
+- Changed: `check:content` checks blog posts for code in a pass of its own (`postCodeProblems`) instead of inside each translation drift check, so the unit tests parse each post once and the slowest drift test drops from 1.6 s to 0.2 s under coverage.

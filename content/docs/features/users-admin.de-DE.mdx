@@ -9,13 +9,13 @@ metaDescription: "Benutzerverwaltung unter /admin/users: ein serverseitig gefilt
 
 `src/routes/admin.users.tsx` ist ein Layout, dessen Link-Tabs `USER_TABS` in `custom/admin/admin-users-pending.tsx` sind, in der Reihenfolge, in der sie erscheinen, und `UserTabs` rendert sie. Ein Tab nennt seinen Pfad und den vollständigen Schlüssel seiner Beschriftung, die Route seiner Seite setzt das Skeleton, das `AdminUsersPending` unter den Tabs zeichnet, und seine Beschriftung benennt die Seite auch in den Breadcrumbs. **Alle Benutzer** und **Audit-Log** gehören zum [Auth-Feature](/docs/conventions/testing#tests-follow-the-features), **Kunden** zum Zahlungs-Feature (siehe [Bestellungen und Kunden](/docs/features/orders#customers)) und **Einladungen** zum Team-Feature, und jeder Tab ist in der `navigation.<feature>.json` seines Features beschriftet, sodass eine Website, die ohne eines dieser Features gebaut ist, keinen Tab dafür hat. `/admin/users` leitet zu `/admin/users/all` weiter. Jeder Tab nimmt seinen Seitentitel aus `pages.admin.users`.
 
-| Route                      | Inhalt                                                                                                                  |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `/admin/users/all`         | Jedes Konto im Datenraster, auf dem Server durchsucht und gefiltert                                                     |
-| `/admin/users/customers`   | Jeder Polar-Kunde mit Konto, Bestellungen und dem, was er nach Erstattungen bezahlt hat                                 |
-| `/admin/users/invitations` | Die offenen Einladungen, mit **Benutzer einladen**, **Erneut senden** und **Widerrufen**                                |
-| `/admin/users/audit-log`   | Wer ein Konto gesperrt, freigeschaltet oder gelöscht, seine Rolle geändert oder sich als dieser Benutzer angemeldet hat |
-| `/admin/users/$userId`     | Profil eines Benutzers: Kontodaten, Sitzungen und die Karten, die andere Features hinzufügen                            |
+| Route                      | Inhalt                                                                                                                                                                                                     |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/admin/users/all`         | Jedes Konto im Datenraster, auf dem Server durchsucht und gefiltert                                                                                                                                        |
+| `/admin/users/customers`   | Jeder Polar-Kunde mit Konto, Bestellungen und dem, was er nach Erstattungen bezahlt hat                                                                                                                    |
+| `/admin/users/invitations` | Die offenen Einladungen, mit **Benutzer einladen**, **Erneut senden** und **Widerrufen**                                                                                                                   |
+| `/admin/users/audit-log`   | Wer ein Konto gesperrt, freigeschaltet oder gelöscht, seine Rolle geändert oder sich als dieser Benutzer angemeldet, eine Bestellung erstattet, einen Newsletter versendet oder eine Lizenz bearbeitet hat |
+| `/admin/users/$userId`     | Profil eines Benutzers: Kontodaten, Sitzungen und die Karten, die andere Features hinzufügen                                                                                                               |
 
 ## Alle Benutzer
 

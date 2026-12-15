@@ -205,7 +205,7 @@ export const documentPolicy = (nonce: string, frameSources: readonly string[]): 
   ].join("; ")
 ```
 
-Antworten, die kein HTML sind, Weiterleitungen und die Dateien, die der Worker aus R2 streamt, erhalten eine Basis-Richtlinie mit nur `base-uri`, `frame-ancestors` und `object-src`. Über die Skripte hinaus schränkt die Richtlinie nur Frames ein, und zwar auf den Checkout von Polar, den der unter den Skripten von Drittanbietern beschriebene eingebettete Checkout braucht: Sie hat kein `style-src`, `img-src`, `font-src` oder `connect-src`, keine Trusted Types und keinen Endpunkt für Berichte, und die Seite [Sicherheit](/docs/features/security) der Website führt diese Punkte als nicht implementiert auf.
+Antworten, die kein HTML sind, Weiterleitungen und die Dateien, die der Worker aus R2 streamt, erhalten eine Basis-Richtlinie mit `base-uri`, `frame-ancestors` und `object-src`. Über die Skripte hinaus beschränkt die Richtlinie Frames auf den Checkout von Polar, den der unter den Skripten von Drittanbietern beschriebene eingebettete Checkout braucht.
 
 ## Nonces richtig erzeugen und ausliefern
 
@@ -543,10 +543,6 @@ Ersetze `{RANDOM}` für jede Antwort durch einen neuen Wert aus mindestens 128 z
 - Ein Test prüft, dass zwei Antworten im Header und auf jedem Skript verschiedene Nonces tragen.
 - Ein Test fügt ein Skript ohne Nonce ein und stellt sicher, dass es blockiert wird.
 - Die Suite läuft gegen einen Produktions-Build, in mehr als einer Browser-Engine.
-
-## Was die Richtlinie von saasyland.com noch nicht tut
-
-Die Richtlinie handelt von Skripten. Sie schränkt keine Styles, Bilder, Schriften oder Verbindungen ein, sie hat keine Trusted Types, und sie sammelt keine Berichte über Verstöße aus den Browsern der Besucher, sodass ein Verstoß, den die Testsuite nicht erreicht, unbemerkt bliebe. Ein Endpunkt für Berichte ist der nützlichste nächste Schritt, danach Trusted Types; beides wird auf der Seite [Sicherheit](/docs/features/security) als nicht implementiert geführt.
 
 Die CLI von SaaSy Land erscheint auf npm unter dem Tag <RepositoryFact name="cliReleaseChannel" />. Sie aktiviert deine Lizenz und schreibt den Stack, den ihr Konfigurator heute freischaltet, React mit TanStack Start auf Cloudflare Workers oder auf deinem eigenen Server, und die [Roadmap](/docs/project/roadmap) nennt die anderen Frameworks; der [Konfigurator](/#cli) zeigt, welche Optionen sie heute schreibt und welche noch kommen. Die Richtlinie, der Rewriter und die hier beschriebenen Tests sind unter der MIT-Lizenz öffentlich.
 

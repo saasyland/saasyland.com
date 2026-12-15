@@ -9,13 +9,13 @@ metaDescription: "Gerenciamento de usuários em /admin/users: grade filtrada no 
 
 `src/routes/admin.users.tsx` é um layout cujas abas em forma de link são `USER_TABS` em `custom/admin/admin-users-pending.tsx`, na ordem em que aparecem, renderizadas por `UserTabs`. Uma aba informa seu caminho e a chave completa do seu rótulo, a rota da sua página define o esqueleto que `AdminUsersPending` desenha abaixo das abas, e seu rótulo também dá nome à página na trilha de navegação. As abas **Todos os usuários** e **Registro de auditoria** pertencem à [funcionalidade](/docs/conventions/testing#tests-follow-the-features) de autenticação, **Clientes** à de pagamentos (veja [Pedidos e clientes](/docs/features/orders#customers)) e **Convites** à de equipe, e cada uma tem o seu rótulo no `navigation.<feature>.json` da sua funcionalidade, então um site construído sem uma dessas funcionalidades não tem a aba dela. `/admin/users` redireciona para `/admin/users/all`. Cada aba usa o título de página de `pages.admin.users`.
 
-| Rota                       | Conteúdo                                                                                         |
-| -------------------------- | ------------------------------------------------------------------------------------------------ |
-| `/admin/users/all`         | Todas as contas na grade de dados, com busca e filtros no servidor                               |
-| `/admin/users/customers`   | Cada cliente da Polar com a conta, os pedidos e o que pagou após os reembolsos                   |
-| `/admin/users/invitations` | Os convites em aberto, com **Convidar usuário**, **Reenviar** e **Revogar**                      |
-| `/admin/users/audit-log`   | Quem bloqueou, desbloqueou ou excluiu uma conta, alterou sua função ou acessou como esse usuário |
-| `/admin/users/$userId`     | Perfil de um usuário: dados da conta, sessões e os cards que outras funcionalidades adicionam    |
+| Rota                       | Conteúdo                                                                                                                                                              |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/admin/users/all`         | Todas as contas na grade de dados, com busca e filtros no servidor                                                                                                    |
+| `/admin/users/customers`   | Cada cliente da Polar com a conta, os pedidos e o que pagou após os reembolsos                                                                                        |
+| `/admin/users/invitations` | Os convites em aberto, com **Convidar usuário**, **Reenviar** e **Revogar**                                                                                           |
+| `/admin/users/audit-log`   | Quem bloqueou, desbloqueou ou excluiu uma conta, alterou sua função, acessou como esse usuário, reembolsou um pedido, enviou uma newsletter ou agiu sobre uma licença |
+| `/admin/users/$userId`     | Perfil de um usuário: dados da conta, sessões e os cards que outras funcionalidades adicionam                                                                         |
 
 ## Todos os usuários
 

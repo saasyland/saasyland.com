@@ -203,7 +203,7 @@ export const documentPolicy = (nonce: string, frameSources: readonly string[]): 
   ].join("; ")
 ```
 
-Le risposte che non sono HTML, i reindirizzamenti e i file che il Worker trasmette in streaming da R2 ricevono una policy di base con solo `base-uri`, `frame-ancestors` e `object-src`. Oltre agli script, la policy limita solo i frame, e li restringe al checkout di Polar, come richiede il checkout incorporato descritto nella sezione sugli script di terze parti: non ha `style-src`, `img-src`, `font-src` né `connect-src`, né Trusted Types né un endpoint per i report, e la pagina [Sicurezza](/docs/features/security) del sito li elenca come non implementati.
+Le risposte che non sono HTML, i reindirizzamenti e i file che il Worker trasmette in streaming da R2 ricevono una policy di base con `base-uri`, `frame-ancestors` e `object-src`. Oltre agli script, la policy limita i frame al checkout di Polar, come richiede il checkout incorporato descritto nella sezione sugli script di terze parti.
 
 ## Genera e consegna correttamente i nonce
 
@@ -541,10 +541,6 @@ Sostituisci `{RANDOM}` con un valore nuovo di almeno 128 bit casuali per ogni ri
 - Un test verifica che due risposte portino nonce diversi nell’header e su ogni script.
 - Un test inietta uno script senza il nonce e verifica che venga bloccato.
 - La suite gira su una build di produzione, in più di un motore di browser.
-
-## Cosa la policy di saasyland.com non fa ancora
-
-La policy riguarda gli script. Non limita stili, immagini, font o connessioni, non ha Trusted Types e non raccoglie report delle violazioni dai browser dei visitatori, quindi una violazione che la suite di test non raggiunge passerebbe inosservata. Un endpoint per i report è il passo successivo più utile, poi i Trusted Types; entrambi sono indicati come non implementati nella pagina [Sicurezza](/docs/features/security).
 
 La CLI di SaaSy Land è pubblicata su npm con il tag <RepositoryFact name="cliReleaseChannel" />. Attiva la tua licenza e scrive lo stack che il suo configuratore abilita oggi, React con TanStack Start su Cloudflare Workers o sul tuo server, e la [roadmap](/docs/project/roadmap) elenca gli altri framework; il [configuratore](/#cli) mostra quali opzioni scrive oggi e quali sono in arrivo. La policy, il rewriter e i test descritti qui sono pubblici con licenza MIT.
 

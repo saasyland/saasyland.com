@@ -29,7 +29,7 @@
     "products": "Twórz, edytuj, archiwizuj i przywracaj produkty w Polarze z panelu administracyjnego.",
     "refunds": "Zwracaj całość lub część zamówienia w Polarze z jego strony, z powodem i notatką.",
     "roles": "Każdy członek zespołu widzi tylko te strony, pozycje menu i dane, do których ma dostęp jego rola.",
-    "auditLog": "Blokady, zmiany ról, logowania jako użytkownik i usunięcia kont, z informacją, kto i kiedy to zrobił.",
+    "auditLog": "Blokady, zmiany ról, logowania jako użytkownik, usunięcia kont, zwroty pieniędzy, wysyłki newslettera i działania na licencjach, z informacją, kto i kiedy to zrobił.",
     "live": "Z flagą „--with realtime”: zobacz, kto ma otwarty panel, śledź rejestracje i zamówienia na żywo i wyślij wiadomość do wszystkich otwartych sesji.",
     "billing": "Zamówienia, subskrypcje i faktury oraz link do portalu klienta operatora płatności.",
     "settings": "Zmiana adresu e-mail z linkiem potwierdzającym, hasła, uwierzytelniania dwuskładnikowego i połączonych kont.",

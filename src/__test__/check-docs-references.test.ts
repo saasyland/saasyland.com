@@ -1,5 +1,6 @@
 import { spawnSync } from "node:child_process"
-import { readFileSync } from "node:fs"
+import { mkdirSync, readFileSync, symlinkSync } from "node:fs"
+import { dirname, join } from "node:path"
 import process from "node:process"
 import { describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
@@ -258,9 +259,13 @@ describe("ignore probes", () => {
   })
 })
 
-const fixtureRepository = (files: Readonly<Record<string, string>>): string => {
+const fixtureRepository = (files: Readonly<Record<string, string>>, links: Readonly<Record<string, string>> = {}): string => {
   const root = createContentDirectory(files)
   const git = systemExecutable(SYSTEM_EXECUTABLE.GIT)
+  for (const [path, target] of Object.entries(links)) {
+    mkdirSync(dirname(join(root, path)), { recursive: true })
+    symlinkSync(target, join(root, path))
+  }
 
   spawnSync(git, ["init", "--quiet"], { cwd: root })
   spawnSync(git, ["add", "--all"], { cwd: root })
@@ -288,6 +293,19 @@ describe("docsReferenceProblems", () => {
       `${PAGE}:1 names the script lint, which package.json does not define`,
       `${PAGE}:1 names the constant GONE_CONSTANT, which the code does not define`,
     ])
+  })
+
+  it("reads a tracked link to a folder, such as a skill's link in .claude/skills, as no code", () => {
+    const root = fixtureRepository(
+      {
+        ".agents/skills/fix-bug/SKILL.md": "Run `bun run check`.\n",
+        "package.json": JSON.stringify({ scripts: { check: "bun run lint" } }),
+      },
+      { ".claude/skills/fix-bug": "../../.agents/skills/fix-bug" },
+    )
+
+    expect(trackedFiles(root)).toContain(".claude/skills/fix-bug")
+    expect(docsReferenceProblems(root)).toStrictEqual([])
   })
 
   it("reads no package declarations when the project has none installed", () => {

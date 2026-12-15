@@ -4,13 +4,13 @@ description: "Vendor skills for coding agents, pinned in skills-lock.json, updat
 metaTitle: "Agent skills: vendor docs for coding agents"
 ---
 
-`skills-lock.json` pins the agent skills used with this repository, only for the libraries its code uses. The installed skills are not committed: Git ignores `.agents/` and everything in `.claude/` but the [agent settings](/docs/conventions/git-workflow#agent-settings), `.claude/settings.json`. The `skills` CLI that installs them is a development dependency, so `bun.lock` pins its version.
+`skills-lock.json` pins the agent skills used with this repository, only for the libraries its code uses. The installed skills are not committed: `skills:sync` writes a `.gitignore` in `.agents/skills` and `.claude/skills` that names each of them, beside the repository's [own skills](/docs/agents/skills), which are committed. The `skills` CLI that installs them is a development dependency, so `bun.lock` pins its version.
 
 ```sh
 bun run skills:sync
 ```
 
-`scripts/sync-skills.ts` deletes `.agents/skills` and `.claude/skills`, reinstalls every locked skill with `bunx skills install` at `.agents/skills/<name>/SKILL.md`, one folder deep, and links each one at `.claude/skills/<name>`. Claude Code finds a skill only at `.claude/skills/<name>/SKILL.md`, and GitHub Copilot and Gemini CLI only one folder below `.agents/skills`, so they list no skill in a deeper folder. Codex and Cursor read `.agents/skills` too.
+`scripts/sync-skills.ts` deletes `.agents/skills` and `.claude/skills`, reinstalls every locked skill with `bunx skills install` at `.agents/skills/<name>/SKILL.md`, one folder deep, and links each one at `.claude/skills/<name>`. Claude Code finds a skill only one folder deep, at `.claude/skills/<name>`, and GitHub Copilot and Gemini CLI only one folder below `.agents/skills`, so they list no skill in a deeper folder. Codex and Cursor read `.agents/skills` too.
 
 Each entry records the Git `commit` its skill came from and a `computedHash` of its files, so `skills:sync` restores the same files on every machine. To move every skill to the latest commit of its source:
 
@@ -37,12 +37,13 @@ TanStack Start, Router and Table also ship skills inside their npm packages, in 
 - a source in `skills-lock.json` is missing from `SKILL_SOURCES`, or a source in `SKILL_SOURCES` has no locked skill;
 - a package in `SKILL_SOURCES` matches no dependency in `package.json`;
 - a documented package resolves in `bun.lock` to a version other than the one in `skills-packages.json`, so a change that moves `resend`, `better-auth` or `cf` without `bun run skills:update` fails, in CI as well as locally;
-- `.agents/skills` exists and a locked skill is missing, its files no longer match its `computedHash`, `.agents/skills` holds a file or directory that is not in the lock, a skill sits a folder deeper than `.agents/skills/<name>/SKILL.md`, or `.claude/skills/<name>` is missing or links elsewhere. A local edit, an interrupted sync or a layout from an older sync fails this way, and `bun run skills:sync` repairs it. Without `.agents/skills`, as in CI, there is nothing installed to compare;
-- an installed skill has no description, or the descriptions of the installed skills take more than <RepositoryFact name="skillDescriptionBudget" /> characters together. That is the listing an agent loads in every session, and past its budget Claude Code drops descriptions, starting with the skills used least.
+- the `.gitignore` of `.agents/skills` or `.claude/skills` does not name exactly the locked skills;
+- a vendor skill is installed and a locked skill is missing, its files no longer match its `computedHash`, `.agents/skills` holds a file or directory that is neither in the lock nor an own skill, a skill sits a folder deeper than `.agents/skills/<name>/SKILL.md`, or `.claude/skills/<name>` is missing or links elsewhere. A local edit, an interrupted sync or a layout from an older sync fails this way, and `bun run skills:sync` repairs it. Without an installed vendor skill, as in CI, there is nothing installed to compare;
+- an installed or own skill has no description, or the descriptions an agent lists, those of the installed and own skills without `disable-model-invocation: true`, take more than <RepositoryFact name="skillDescriptionBudget" /> characters together. That is the listing an agent loads in every session, and past its budget Claude Code drops descriptions, starting with the skills used least.
 
 The hash is the one the skills CLI writes: SHA-256 over the path and contents of every file, sorted by path, without `metadata.json`, `.git`, `__pycache__` and `__pypackages__`, with Windows line endings normalised and links followed only inside the skill.
 
-The sync replaces both directories, so keep custom skills elsewhere.
+The sync replaces every vendor skill and its link and keeps the own skills, which Git tracks.
 
 ## Rule
 

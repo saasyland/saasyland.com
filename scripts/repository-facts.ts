@@ -11,7 +11,13 @@ import { TEST_COURSE_LICENSE, TEST_LICENSE, TEST_LICENSED_ACCOUNT } from "../e2e
 import { FOOTER_PHONE_WIDTHS, MENU_WINDOW_WIDTH, TEXT_LAYOUT_VIEWPORTS } from "../e2e/data/viewports.ts"
 import { VISUAL_LOCALES, VISUAL_MAX_DIFF_PIXEL_RATIO, VISUAL_VIEWPORTS } from "../e2e/data/visual.ts"
 import playwrightConfig, { CI_RETRIES, CI_WORKERS, DEV_RETRIES, LOCAL_WORKERS } from "../playwright.config.ts"
-import { AGENTS_FILE, AGENTS_FILE_MAX_WORDS, AGENTS_FILE_RULES_HEADING } from "../src/data/agent-files.ts"
+import {
+  AGENTS_FILE,
+  AGENTS_FILE_MAX_WORDS,
+  AGENTS_FILE_RULES_HEADING,
+  SKILL_DESCRIPTION_MAX_LENGTH,
+  SKILL_MAX_LINES,
+} from "../src/data/agent-files.ts"
 import { GERMAN_NAMES, GERMAN_PHRASES, GERMAN_TERMS } from "../src/data/german-glossary.ts"
 import { POLISH_NAMES, POLISH_PHRASES, POLISH_TERMS } from "../src/data/polish-glossary.ts"
 import { SKILL_DESCRIPTION_BUDGET } from "../src/data/skills.ts"
@@ -34,14 +40,16 @@ import { LOCAL_ADMIN } from "./local-admin.ts"
 import { PAGE_HTML_MAX_KILOBYTES } from "./page-limits.ts"
 import { PLAYWRIGHT_DISTRIBUTION, playwrightImage } from "./playwright-image.ts"
 import { ISSUE_TITLE } from "./report-updates.ts"
+import { readSkillsLock } from "./skills-lock.ts"
 import { WORKER_MAX_FILES, WORKER_MAX_MEBIBYTES } from "./worker-limits.ts"
 
 const FACTS_MODULE_ID = "virtual:repository-facts"
 const TABLES_MODULE_ID = "virtual:repository-tables"
 const GLOSSARY_TABLES_MODULE_ID = "virtual:repository-tables/glossary"
 const FLOW_TABLES_MODULE_ID = "virtual:repository-tables/flows"
+const SKILL_FILES_MODULE_ID = "virtual:repository-tables/skills"
 const RESOLVED = "\0"
-const VIRTUAL_MODULES = [FACTS_MODULE_ID, TABLES_MODULE_ID, GLOSSARY_TABLES_MODULE_ID, FLOW_TABLES_MODULE_ID]
+const VIRTUAL_MODULES = [FACTS_MODULE_ID, TABLES_MODULE_ID, GLOSSARY_TABLES_MODULE_ID, FLOW_TABLES_MODULE_ID, SKILL_FILES_MODULE_ID]
 const MODULE_IDS = VIRTUAL_MODULES.map((id) => exactRegex(id))
 const RESOLVED_MODULE_IDS = VIRTUAL_MODULES.map((id) => exactRegex(`${RESOLVED}${id}`))
 const E2E_FULL_WORKFLOW = ".github/workflows/e2e-full.yml"
@@ -463,6 +471,8 @@ export const collectRepositoryFacts = (config: unknown) => {
     radiusSmPixels: radius.sm,
     reactMajor: majorVersionOf("react"),
     skillDescriptionBudget: SKILL_DESCRIPTION_BUDGET,
+    skillDescriptionMaxLength: SKILL_DESCRIPTION_MAX_LENGTH,
+    skillMaxLines: SKILL_MAX_LINES,
     sonarLintedRules: SONAR_LINTED_RULES.length,
     sonarTypeAwareRules: Object.keys(SONAR_TYPE_AWARE_RULES).length,
     sonarUncoveredRules: sonarRulesCoveredBy(SONAR_COVERAGE.NONE),
@@ -532,6 +542,22 @@ export const collectGlossaryTables = async () => {
 
 export type GlossaryTables = Awaited<ReturnType<typeof collectGlossaryTables>>["glossaryTables"]
 
+const OWN_SKILL_FILE = /^\.agents\/skills\/(?<name>[^/]+)\/SKILL\.md$/u
+
+const collectSkillFiles = (): Readonly<Record<string, string>> => {
+  const locked = readSkillsLock(".")
+
+  return Object.fromEntries(
+    globSync(".agents/skills/*/SKILL.md")
+      .flatMap((path) => {
+        const name = OWN_SKILL_FILE.exec(path)?.groups?.["name"] ?? ""
+
+        return Object.hasOwn(locked, name) ? [] : [[name, readFileSync(path, "utf8")] as const]
+      })
+      .toSorted(([left], [right]) => left.localeCompare(right)),
+  )
+}
+
 const parsedExport = (name: string, value: unknown): string => `export const ${name} = JSON.parse(${toScriptJson(JSON.stringify(value))})`
 
 const glossaryTablesModule = async (): Promise<string> => {
@@ -562,6 +588,7 @@ export const repositoryFacts = (): Plugin => {
         sources.set(`${RESOLVED}${TABLES_MODULE_ID}`, () => Promise.resolve(tables))
         sources.set(`${RESOLVED}${GLOSSARY_TABLES_MODULE_ID}`, glossaryTablesModule)
         sources.set(`${RESOLVED}${FLOW_TABLES_MODULE_ID}`, () => Promise.resolve(parsedExport("flowTables", collectFlowTables())))
+        sources.set(`${RESOLVED}${SKILL_FILES_MODULE_ID}`, () => Promise.resolve(parsedExport("skillFiles", collectSkillFiles())))
       },
       order: "pre",
     },

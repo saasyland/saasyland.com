@@ -44,7 +44,7 @@ describe("skillProblems", () => {
     const source = `skill \`${RESEND}\`, skill \`${MISSING}\`, skills \`${MISSING}\` and \`${RESEND}\``
 
     expect(skillProblems(source, new Set([RESEND]))).toStrictEqual([
-      `${AGENTS_FILE} names the skill ${MISSING}, which ${SKILLS_LOCK} does not lock`,
+      `${AGENTS_FILE} names the skill ${MISSING}, which neither ${SKILLS_LOCK} nor .agents/skills holds`,
     ])
   })
 })
@@ -91,7 +91,7 @@ describe("agentFileProblems", () => {
     })
 
     expect(agentFileProblems(root)).toStrictEqual([
-      `${AGENTS_FILE} names the skill ${MISSING}, which ${SKILLS_LOCK} does not lock`,
+      `${AGENTS_FILE} names the skill ${MISSING}, which neither ${SKILLS_LOCK} nor .agents/skills holds`,
       `${CLAUDE_FILE} must hold only the line ${CLAUDE_FILE_SOURCE.trim()}, so Claude Code loads ${AGENTS_FILE} and nothing else`,
     ])
   })

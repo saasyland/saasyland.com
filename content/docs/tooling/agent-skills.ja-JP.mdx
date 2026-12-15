@@ -4,13 +4,13 @@ description: "skills-lock.json で固定し、説明対象のパッケージと�
 metaTitle: "エージェントスキル：エージェント向けベンダー文書"
 ---
 
-`skills-lock.json` は、このリポジトリで使うエージェントスキルのバージョンを、コードが使うライブラリの分だけ固定します。インストールされたスキルはコミットしません。`.agents/` と、[エージェントの設定](/docs/conventions/git-workflow#agent-settings)である `.claude/settings.json` 以外の `.claude/` は Git の管理対象外です。スキルをインストールする `skills` CLI は開発依存関係なので、そのバージョンも `bun.lock` が固定します。
+`skills-lock.json` は、このリポジトリで使うエージェントスキルのバージョンを、コードが使うライブラリの分だけ固定します。インストールされたスキルはコミットしません。`skills:sync` が `.agents/skills` と `.claude/skills` に、それらを 1 つずつ挙げた `.gitignore` を書き込みます。その隣にあるリポジトリ[独自のスキル](/docs/agents/skills)はコミットされています。スキルをインストールする `skills` CLI は開発依存関係なので、そのバージョンも `bun.lock` が固定します。
 
 ```sh
 bun run skills:sync
 ```
 
-`scripts/sync-skills.ts` は `.agents/skills` と `.claude/skills` を削除し、ロックされているすべてのスキルを `bunx skills install` で 1 階層の `.agents/skills/<name>/SKILL.md` に再インストールし、それぞれを `.claude/skills/<name>` にリンクします。Claude Code がスキルを見つけるのは `.claude/skills/<name>/SKILL.md` だけで、GitHub Copilot と Gemini CLI は `.agents/skills` の 1 階層下だけを読むため、それより深いフォルダーのスキルは一覧に出ません。Codex と Cursor も `.agents/skills` を読みます。
+`scripts/sync-skills.ts` は `.agents/skills` と `.claude/skills` を削除し、ロックされているすべてのスキルを `bunx skills install` で 1 階層の `.agents/skills/<name>/SKILL.md` に再インストールし、それぞれを `.claude/skills/<name>` にリンクします。Claude Code がスキルを見つけるのは 1 階層の `.claude/skills/<name>` だけで、GitHub Copilot と Gemini CLI は `.agents/skills` の 1 階層下だけを読むため、それより深いフォルダーのスキルは一覧に出ません。Codex と Cursor も `.agents/skills` を読みます。
 
 各エントリーには、スキルの取得元である Git の `commit` と、そのファイルの `computedHash` が記録されるため、`skills:sync` はどのマシンでも同じファイルを復元します。すべてのスキルを取得元の最新コミットに更新するには、次を実行します。
 
@@ -37,12 +37,13 @@ TanStack Start、Router、Table は npm パッケージの中にもスキルを�
 - `skills-lock.json` のソースが `SKILL_SOURCES` にない、または `SKILL_SOURCES` のソースにロックされたスキルがない。
 - `SKILL_SOURCES` のパッケージが `package.json` のどの依存関係とも一致しない。
 - 説明対象のパッケージを `bun.lock` が `skills-packages.json` と異なるバージョンに解決している。そのため `resend`、`better-auth`、`cf` を `bun run skills:update` なしで動かす変更は、CI でもローカルでも失敗します。
-- `.agents/skills` があり、ロックされたスキルが欠けている、ファイルが `computedHash` と一致しない、`.agents/skills` にロックにないファイルやディレクトリがある、スキルが `.agents/skills/<name>/SKILL.md` より 1 階層深い、または `.claude/skills/<name>` がないか別の場所にリンクしている。ローカルでの編集、中断された同期、古い同期の配置はこれで失敗し、`bun run skills:sync` で直ります。CI のように `.agents/skills` がない場合は、比較するインストール済みのスキルがありません。
-- インストール済みのスキルに説明がない、またはインストール済みのスキルの説明が合わせて <RepositoryFact name="skillDescriptionBudget" /> 文字を超える。これはエージェントがセッションごとに読み込む一覧で、その予算を超えると Claude Code は使用頻度の低いスキルから説明を省きます。
+- `.agents/skills` または `.claude/skills` の `.gitignore` が、ロックされたスキルを過不足なく挙げていない。
+- ベンダーのスキルがインストールされていて、ロックされたスキルが欠けている、ファイルが `computedHash` と一致しない、`.agents/skills` にロックにも独自のスキルにもないファイルやディレクトリがある、スキルが `.agents/skills/<name>/SKILL.md` より 1 階層深い、または `.claude/skills/<name>` がないか別の場所にリンクしている。ローカルでの編集、中断された同期、古い同期の配置はこれで失敗し、`bun run skills:sync` で直ります。CI のようにベンダーのスキルがインストールされていない場合は、比較するインストール済みのスキルがありません。
+- インストール済みまたは独自のスキルに説明がない、またはエージェントが一覧にする説明、つまり `disable-model-invocation: true` のないインストール済みと独自のスキルの説明が合わせて <RepositoryFact name="skillDescriptionBudget" /> 文字を超える。これはエージェントがセッションごとに読み込む一覧で、その予算を超えると Claude Code は使用頻度の低いスキルから説明を省きます。
 
 ハッシュは skills CLI が書き込むものと同じです。すべてのファイルのパスと内容をパス順に並べた SHA-256 で、`metadata.json`、`.git`、`__pycache__`、`__pypackages__` を除き、Windows の改行を正規化し、リンクはスキルの内側にあるものだけをたどります。
 
-同期は両方のディレクトリを置き換えるため、独自のスキルは別の場所に置いてください。
+同期はベンダーのスキルとそのリンクをすべて置き換え、Git が追跡する独自のスキルはそのまま残します。
 
 ## ルール
 

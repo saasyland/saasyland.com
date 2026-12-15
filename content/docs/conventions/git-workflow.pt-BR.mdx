@@ -109,7 +109,7 @@ Um pull request que muda um caminho de `src/data/human-review.ts`, a lista do `A
 
 `.claude/settings.json` guarda essas regras para o Claude Code. Ele recusa um force push que não seja `--force-with-lease`, `--no-verify`, `-c core.hooksPath`, `gh pr merge`, deploys, envios de versões, migrações remotas, comandos de secrets e a leitura de `.env*` exceto `.env.test`, e pergunta antes de editar um caminho sob revisão humana, que `src/data/human-review.ts` lista. Os hooks dele formatam e passam o linter em cada arquivo que o Claude Code edita e indicam uma porta livre para os testes no navegador no início de uma sessão. Uma regra de permissão compara o texto de um comando, não o programa que ele executa, então a CI e a fila de merge continuam sendo as verificações que nenhum agente pode pular.
 
-## Verificações
+## Verificações [#checks]
 
 A CI executa `bun run check` e `bun run test:coverage`, verifica o site sem cada funcionalidade opcional com `bun run check:features`, em um job por cenário de `scripts/features.ts`, compila o Worker de teste e executa a suíte de navegador no Chromium e no WebKit, e envia o Worker de preview ao Cloudflare como uma nova versão. Esse upload é a verificação de que o Cloudflare aceita o Worker: os limites de upload do Cloudflare já fizeram falhar um deploy que tinha passado em todas as outras verificações. A versão de um pull request abre na sua própria URL de prévia `pr-<number>`, que a CI coloca no topo da descrição do pull request, e a CI gera um SBOM CycloneDX das dependências de produção. A fila de mesclagem executa de novo as mesmas verificações no pull request junto com a `main` e os pull requests à frente dele. Veja [CI/CD](/docs/tooling/ci-cd).
 

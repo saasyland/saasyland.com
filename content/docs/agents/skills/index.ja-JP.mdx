@@ -1,0 +1,26 @@
+---
+title: "スキル"
+description: "リポジトリ独自のエージェントスキル、すべてのスキルが守る形式、各スキルを説明対象のコードと一致させるチェックについて説明します。"
+metaTitle: "リポジトリ独自のエージェントスキルとそのチェック"
+metaDescription: "SaaSy Land 独自のエージェントスキル、すべてのスキルが守る形式、各スキルを説明対象のコードと一致させるチェックについて説明します。"
+---
+
+スキルは `SKILL.md` を含むフォルダーで、ある種類の作業のためのチェックリストです。作業がスキルの説明に合うと、エージェントがそのスキルを読み込みます。リポジトリ独自のスキルは `.agents/skills/<name>/SKILL.md` にコミットされ、`.claude/skills/<name>` にリンクされています。どちらも 1 階層の深さで、Claude Code、Codex、Cursor、GitHub Copilot、Gemini CLI はここでスキルを見つけます。ベンダーのスキルはその隣にあり、`bun run skills:sync` がインストールし、このコマンドが両方のフォルダーに書き込む `.gitignore` ファイルによって Git の管理対象外になります。ベンダーのスキルについては[エージェントスキル](/docs/tooling/agent-skills)で説明しています。
+
+## スキルの形式 [#shape]
+
+- **フロントマター**：`name` はフォルダー名と同じで、小文字の単語とハイフンからなり、ベンダーのスキルの名前とは重なりません。`description` は、スキルが何をし、いつ使うかを三人称で、<RepositoryFact name="skillDescriptionMaxLength" /> 文字以内で述べます。`disable-model-invocation: true` は人だけが起動するスキルを示し、その説明をエージェントが読み込む一覧から外します。
+- **本文**：<RepositoryFact name="skillMaxLines" /> 行以内です。冒頭の 1 行で、作業の明示的な指示がスキルより優先されることを述べます。続いて「Read first」（任意）、「Steps」、「Done when」、「Not covered by checks」、「References」（任意）の各セクションをこの順に置きます。「Steps」は作業の順に並べたチェックリスト、「Done when」は終了コード 0 で終わらなければならないコマンドの一覧、「Not covered by checks」はレビュアーにしか気づけない点の一覧です。
+- **参照ファイル**：作業の種類ごとの詳細はスキル自身の `references` フォルダーに 1 階層の深さで置き、`SKILL.md` の「References」でそのすべてのファイルを挙げます。
+
+## チェックが守ること [#checks]
+
+`bun run check:agent-files` は、独自のスキルが上記の形式から外れているとき、リントの設定にないリントルールやどのワークフローも実行しないチェックを挙げているとき、持っていない参照ファイルにリンクしているとき、`.claude/skills` のリンクやいずれかのロケールのドキュメントページがないとき、または `AGENTS.md` に名前がないときに失敗します。スキルが最初に読むドキュメントページには、どれもそのスキルのページへのリンクがあります。`bun run check:docs-references` は、リポジトリにないパス、スクリプト、定数があると、スキルでもほかの Markdown ファイルでも失敗します。`bun run check:skills` は、独自のスキルとインストール済みのベンダーのスキルの説明を合わせて <RepositoryFact name="skillDescriptionBudget" /> 文字以内に保ちます。
+
+## スキルを書く [#writing]
+
+新しいスキルを作るときや既存のスキルを変えるときのチェックリストが [write-skill](/docs/agents/skills/write-skill) スキルです。スキルは作業の結果を変えてこそ追加する価値があります。追加する前に、過去の作業を 2〜3 件選び、スキルありとスキルなしの両方で実行してみてください。
+
+## このセクションの内容
+
+<SectionPages />

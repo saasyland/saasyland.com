@@ -24,3 +24,7 @@ declare module "virtual:repository-tables/flows" {
   export type FlowTables = import("~/scripts/repository-facts").FlowTables
   export const flowTables: FlowTables
 }
+
+declare module "virtual:repository-tables/skills" {
+  export const skillFiles: Readonly<Record<string, string>>
+}

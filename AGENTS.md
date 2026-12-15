@@ -26,7 +26,7 @@ Never special-case a test, weaken an assertion, skip a check or edit a test only
 
 ## Read first, by task
 
-Vendor skills are in `.claude/skills/` after `bun run skills:sync`; read `node_modules/vite-plus/docs` before you change the toolchain.
+Skills are in `.claude/skills/`, the vendors' after `bun run skills:sync`; read `node_modules/vite-plus/docs` before you change the toolchain.
 
 - Table, schema or migration: [add a module](content/docs/guides/add-a-module.en-US.mdx), [migrations](content/docs/guides/database-migrations.en-US.mdx).
 - Server function or API route: skill `start-core`; [server functions](content/docs/conventions/server-functions.en-US.mdx), [API routes](content/docs/guides/add-an-api-route.en-US.mdx).
@@ -42,6 +42,7 @@ Vendor skills are in `.claude/skills/` after `bun run skills:sync`; read `node_m
 - Optional feature: [add a feature](content/docs/guides/add-a-feature.en-US.mdx).
 - Dependencies: [dependencies](content/docs/conventions/dependencies.en-US.mdx).
 - Bug: [local debugging](content/docs/guides/local-debugging.en-US.mdx).
+- Agent skill: skill `write-skill`; [skills](content/docs/agents/skills/index.en-US.mdx).
 
 ## Where code goes
 

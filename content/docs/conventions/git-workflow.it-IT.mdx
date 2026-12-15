@@ -109,7 +109,7 @@ Una pull request che modifica un percorso di `src/data/human-review.ts`, l’ele
 
 `.claude/settings.json` raccoglie queste regole per Claude Code. Rifiuta un force push diverso da `--force-with-lease`, `--no-verify`, `-c core.hooksPath`, `gh pr merge`, i deploy, i caricamenti di versioni, le migrazioni remote, i comandi dei secret e la lettura di `.env*` tranne `.env.test`, e chiede conferma prima di modificare un percorso sotto revisione umana, che `src/data/human-review.ts` elenca. I suoi hook formattano e passano il linter su ogni file che Claude Code modifica e indicano una porta libera per i test nel browser all’avvio di una sessione. Una regola di permesso confronta il testo di un comando, non il programma che avvia, quindi la CI e la coda di merge restano i controlli che nessun agente può saltare.
 
-## Controlli
+## Controlli [#checks]
 
 La CI esegue `bun run check` e `bun run test:coverage`, controlla il sito senza ciascuna funzionalità opzionale con `bun run check:features`, in un job per ogni scenario di `scripts/features.ts`, compila il Worker di test ed esegue la suite nel browser in Chromium e in WebKit, e carica il Worker di preview su Cloudflare come nuova versione. Quel caricamento è il controllo che Cloudflare accetta il Worker: i suoi limiti di caricamento hanno fatto fallire un deploy che aveva superato tutti gli altri controlli. La versione di una pull request si apre al proprio URL di preview `pr-<number>`, che la CI mette in cima alla descrizione della pull request, e la CI scrive uno SBOM CycloneDX delle dipendenze di produzione. La coda di merge esegue di nuovo gli stessi controlli sulla pull request insieme a `main` e alle pull request che la precedono. Vedi [CI/CD](/docs/tooling/ci-cd).
 

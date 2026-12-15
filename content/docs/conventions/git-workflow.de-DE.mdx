@@ -109,7 +109,7 @@ Ein Pull-Request, der einen Pfad aus `src/data/human-review.ts` ändert, der Lis
 
 `.claude/settings.json` hält diese Regeln für Claude Code fest. Es verweigert einen Force-Push außer `--force-with-lease`, `--no-verify`, `-c core.hooksPath`, `gh pr merge`, Deploys, Uploads von Versionen, Remote-Migrationen, Befehle für Secrets und das Lesen von `.env*` außer `.env.test`, und es fragt nach, bevor eine Datei unter menschlichem Review geändert wird, die `src/data/human-review.ts` aufführt. Seine Hooks formatieren und linten jede Datei, die Claude Code bearbeitet, und nennen beim Start einer Sitzung einen freien Port für Browsertests. Eine Berechtigungsregel vergleicht den Text eines Befehls, nicht das Programm, das er startet; deshalb bleiben CI und die Merge-Queue die Prüfungen, die kein Agent überspringen kann.
 
-## Prüfungen
+## Prüfungen [#checks]
 
 Die CI führt `bun run check` und `bun run test:coverage` aus, prüft mit `bun run check:features` die Website ohne jedes optionale Feature, in einem Job pro Szenario aus `scripts/features.ts`, baut den Test-Worker, führt die Browser-Suite in Chromium und in WebKit aus und lädt den Preview-Worker als neue Version zu Cloudflare hoch. Dieser Upload ist die Prüfung, dass Cloudflare den Worker annimmt: Die Upload-Limits von Cloudflare haben schon ein Deployment scheitern lassen, das jede andere Prüfung bestanden hatte. Die Version eines Pull-Requests öffnet sich unter ihrer eigenen Preview-URL `pr-<number>`, die die CI oben in der Beschreibung des Pull-Requests verlinkt, und die CI schreibt eine CycloneDX-SBOM der Produktionsabhängigkeiten. Die Merge-Queue führt dieselben Prüfungen erneut für den Pull-Request zusammen mit `main` und den Pull-Requests vor ihm aus. Siehe [CI/CD](/docs/tooling/ci-cd).
 

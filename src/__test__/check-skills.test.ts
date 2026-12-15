@@ -13,6 +13,7 @@ import { codeUnitOrder } from "~/src/lib/sort-order"
 
 import {
   descriptionProblems,
+  ignoreFileProblems,
   installProblems,
   packageProblems,
   skillFolderHash,
@@ -21,13 +22,14 @@ import {
 } from "~/scripts/check-skills"
 import { BUN_LOCK, type Dependency, PACKAGE_JSON } from "~/scripts/dependencies"
 import { type LockedSkill, SKILLS_LOCK, SKILLS_SYNC_COMMAND, SKILLS_UPDATE_COMMAND, SKILL_PACKAGES } from "~/scripts/skills-lock"
-import { AGENTS_SKILLS, CLAUDE_SKILLS, linkTarget } from "~/scripts/sync-skills"
+import { AGENTS_SKILLS, CLAUDE_SKILLS, IGNORE_FILE, linkTarget, vendorIgnore } from "~/scripts/sync-skills"
 
 const RESEND_SOURCE = "resend/resend-skills"
 const ROUTER_SOURCE = "TanStack/router"
 const UNKNOWN_SOURCE = "someone/skills"
 const RESEND = "resend"
 const START = "react-start"
+const OWN = "fix-bug"
 const SKILL_FILE = "SKILL.md"
 const SKILL_TEXT = "---\nname: skill\ndescription: Use it.\n---\n\n# Skill\n"
 const FIXTURE_HASH = "6e8f9b3187efc3e4322afeed75b3afb76d895ff3bcb709b043af3a4e95aa5370"
@@ -217,12 +219,60 @@ describe("installProblems", () => {
   })
 })
 
+describe("installProblems with own skills", () => {
+  it("checks only the own skills' descriptions while no vendor skill is installed, as in CI", () => {
+    const root = createContentDirectory({})
+    installSkill(root, OWN, "# No frontmatter\n")
+
+    expect(installProblems(root, { [RESEND]: locked(RESEND_SOURCE, SKILL_FILE) }, [OWN])).toStrictEqual([
+      `${AGENTS_SKILLS}/${OWN}/${SKILL_FILE} has no description, so agents cannot tell when to use it`,
+    ])
+  })
+
+  it("leaves an own skill, its link and the ignore files alone beside the installed vendor skills", () => {
+    const { root, skills } = installedRepository()
+    installSkill(root, OWN)
+    linkSkill(root, OWN)
+    writeFileSync(join(root, AGENTS_SKILLS, IGNORE_FILE), vendorIgnore(skills))
+    writeFileSync(join(root, CLAUDE_SKILLS, IGNORE_FILE), vendorIgnore(skills))
+
+    expect(installProblems(root, skills, [OWN])).toStrictEqual([])
+  })
+})
+
+describe("ignoreFileProblems", () => {
+  it("accepts ignore files that name exactly the locked skills and names a missing or stale one", () => {
+    const { root, skills } = installedRepository()
+    writeFileSync(join(root, AGENTS_SKILLS, IGNORE_FILE), vendorIgnore(skills))
+    writeFileSync(join(root, CLAUDE_SKILLS, IGNORE_FILE), `/${RESEND}\n`)
+
+    expect(ignoreFileProblems(root, skills)).toStrictEqual([
+      `${CLAUDE_SKILLS}/${IGNORE_FILE} must ignore exactly the skills in ${SKILLS_LOCK}: run ${SKILLS_SYNC_COMMAND}`,
+    ])
+
+    rmSync(join(root, AGENTS_SKILLS, IGNORE_FILE))
+    writeFileSync(join(root, CLAUDE_SKILLS, IGNORE_FILE), vendorIgnore(skills))
+
+    expect(ignoreFileProblems(root, skills)).toStrictEqual([
+      `${AGENTS_SKILLS}/${IGNORE_FILE} must ignore exactly the skills in ${SKILLS_LOCK}: run ${SKILLS_SYNC_COMMAND}`,
+    ])
+  })
+})
+
 describe("descriptionProblems", () => {
   it("accepts descriptions that fit the listing budget together", () => {
     const root = createContentDirectory({})
     installSkill(root, RESEND, `---\ndescription: ${"a".repeat(SKILL_DESCRIPTION_BUDGET)}\n---\n`)
 
     expect(descriptionProblems(join(root, AGENTS_SKILLS), [RESEND, START])).toStrictEqual([])
+  })
+
+  it("leaves out the description of a skill that only a person starts", () => {
+    const root = createContentDirectory({})
+    installSkill(root, RESEND, `---\ndescription: ${"a".repeat(SKILL_DESCRIPTION_BUDGET)}\n---\n`)
+    installSkill(root, OWN, "---\ndescription: b\ndisable-model-invocation: true\n---\n")
+
+    expect(descriptionProblems(join(root, AGENTS_SKILLS), [RESEND, OWN])).toStrictEqual([])
   })
 
   it("names a skill without a description and descriptions that pass the budget together", () => {

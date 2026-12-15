@@ -23,9 +23,11 @@
 *-debug.log*
 .DS_Store
 ._*
-.agents/
+.agents/*
+!.agents/skills/
 .claude/*
 !.claude/settings.json
+!.claude/skills/
 .codex/
 .cursor/
 /.impeccable/

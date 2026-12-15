@@ -21,7 +21,7 @@ import {
   readSkillsLock,
   skillPackageVersions,
 } from "~/scripts/skills-lock"
-import { AGENTS_SKILLS, CLAUDE_SKILLS, linkTarget } from "~/scripts/sync-skills"
+import { AGENTS_SKILLS, CLAUDE_SKILLS, IGNORE_FILE, linkTarget, ownSkills, vendorIgnore } from "~/scripts/sync-skills"
 
 const SKILL_FILE = "SKILL.md"
 const PATH_SEPARATOR = "/"
@@ -32,7 +32,10 @@ const NUL_BYTE = 0
 const EXCLUDED_FILES = new Set(["metadata.json"])
 const EXCLUDED_DIRECTORIES = new Set([".git", "__pycache__", "__pypackages__"])
 
-const skillFrontmatterSchema = zod.object({ description: zod.string().min(1) })
+const skillFrontmatterSchema = zod.object({
+  description: zod.string().min(1),
+  "disable-model-invocation": zod.boolean().default(false),
+})
 
 interface SkillFile {
   readonly content: Buffer
@@ -164,7 +167,9 @@ const unexpectedEntry = (directory: string, name: string): string => {
 const linksToSkill = (directory: string, name: string): boolean =>
   lstatSync(join(directory, name)).isSymbolicLink() && readlinkSync(join(directory, name)) === linkTarget(name)
 
-const linkProblems = (root: string, names: readonly string[]): string[] => {
+const isVendorEntry = (name: string, own: readonly string[]): boolean => name !== IGNORE_FILE && !own.includes(name)
+
+const linkProblems = (root: string, names: readonly string[], own: readonly string[]): string[] => {
   const directory = join(root, CLAUDE_SKILLS)
 
   if (!existsSync(directory)) {
@@ -178,7 +183,7 @@ const linkProblems = (root: string, names: readonly string[]): string[] => {
       .filter((name) => !present.includes(name) || !linksToSkill(directory, name))
       .map((name) => `${CLAUDE_SKILLS}/${name} does not link to ${AGENTS_SKILLS}/${name}: run ${SKILLS_SYNC_COMMAND}`),
     ...present
-      .filter((name) => !names.includes(name))
+      .filter((name) => !names.includes(name) && isVendorEntry(name, own))
       .map((name) => `${CLAUDE_SKILLS}/${name} is not a locked skill: run ${SKILLS_SYNC_COMMAND}`),
   ]
 }
@@ -207,7 +212,7 @@ const skillDescription = (directory: string, name: string): Description => {
   const parsed = skillFrontmatterSchema.safeParse(frontmatter(source).data)
 
   if (parsed.success) {
-    return { length: parsed.data.description.length, problems: [] }
+    return { length: parsed.data["disable-model-invocation"] ? 0 : parsed.data.description.length, problems: [] }
   }
 
   return { length: 0, problems: [`${AGENTS_SKILLS}/${name}/${SKILL_FILE} has no description, so agents cannot tell when to use it`] }
@@ -230,22 +235,30 @@ export const descriptionProblems = (directory: string, names: readonly string[])
   ]
 }
 
-export const installProblems = (root: string, skills: SkillsLock): string[] => {
+export const ignoreFileProblems = (root: string, skills: SkillsLock): string[] =>
+  [AGENTS_SKILLS, CLAUDE_SKILLS]
+    .filter((directory) => {
+      const path = join(root, directory, IGNORE_FILE)
+
+      return !existsSync(path) || readFileSync(path, "utf8") !== vendorIgnore(skills)
+    })
+    .map((directory) => `${directory}/${IGNORE_FILE} must ignore exactly the skills in ${SKILLS_LOCK}: run ${SKILLS_SYNC_COMMAND}`)
+
+export const installProblems = (root: string, skills: SkillsLock, own: readonly string[] = []): string[] => {
   const directory = join(root, AGENTS_SKILLS)
-
-  if (!existsSync(directory)) {
-    return []
-  }
-
   const names = Object.keys(skills).toSorted((left, right) => left.localeCompare(right))
+
+  if (!names.some((name) => existsSync(join(directory, name)))) {
+    return descriptionProblems(directory, own)
+  }
 
   return [
     ...Object.entries(skills).flatMap(([name, { computedHash }]) => installedSkillProblem(directory, name, computedHash)),
     ...readdirSync(directory)
-      .filter((name) => !names.includes(name))
+      .filter((name) => !names.includes(name) && isVendorEntry(name, own))
       .map((name) => unexpectedEntry(directory, name)),
-    ...linkProblems(root, names),
-    ...descriptionProblems(directory, names),
+    ...linkProblems(root, names, own),
+    ...descriptionProblems(directory, [...names, ...own]),
   ]
 }
 
@@ -255,7 +268,8 @@ export const skillProblems = (root: string): string[] => {
   return [
     ...sourceProblems(skills),
     ...packageProblems(readDependencies(root), readRecordedVersions(root)),
-    ...installProblems(root, skills),
+    ...ignoreFileProblems(root, skills),
+    ...installProblems(root, skills, ownSkills(root)),
   ]
 }
 

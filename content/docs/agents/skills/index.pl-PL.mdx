@@ -1,0 +1,26 @@
+---
+title: "Umiejętności"
+description: "Własne umiejętności agentów w repozytorium, budowa, której trzyma się każda z nich, i kontrole, które pilnują jej zgodności z opisywanym kodem."
+metaTitle: "Własne umiejętności agentów AI i ich kontrole"
+metaDescription: "Własne umiejętności agentów AI w SaaSy Land, budowa, której trzyma się każda z nich, i kontrole, które pilnują jej zgodności z opisywanym kodem."
+---
+
+Umiejętność to folder z plikiem `SKILL.md`, czyli listą kontrolną dla jednego rodzaju zadań; agent wczytuje ją, gdy zadanie pasuje do jej opisu. Własne umiejętności repozytorium trafiają do niego w `.agents/skills/<name>/SKILL.md` i mają dowiązania w `.claude/skills/<name>`, jeden folder w głąb, gdzie znajdują je Claude Code, Codex, Cursor, GitHub Copilot i Gemini CLI. Obok nich leżą umiejętności dostawców: instaluje je `bun run skills:sync`, a Git je ignoruje dzięki plikowi `.gitignore`, który to polecenie zapisuje w obu folderach. Opisuje je strona [Umiejętności agentów](/docs/tooling/agent-skills).
+
+## Budowa umiejętności [#shape]
+
+- **Frontmatter.** `name` jest równe nazwie folderu: słowa pisane małymi literami i łączniki, inne niż nazwa umiejętności dostawcy. `description` mówi w trzeciej osobie, w najwyżej <RepositoryFact name="skillDescriptionMaxLength" /> znakach, co robi umiejętność i kiedy jej używać. `disable-model-invocation: true` oznacza umiejętność, którą uruchamia tylko człowiek, i usuwa jej opis z listy, którą wczytuje agent.
+- **Treść.** Najwyżej <RepositoryFact name="skillMaxLines" /> wierszy. Zaczyna się od jednego wiersza, który mówi, że jawne instrukcje zadania mają pierwszeństwo. Potem następują sekcje „Read first” (opcjonalna), „Steps”, „Done when”, „Not covered by checks” i „References” (opcjonalna), w tej kolejności. „Steps” to lista kontrolna w kolejności, w jakiej przebiega praca; „Done when” wymienia polecenia, które muszą zakończyć się kodem 0; „Not covered by checks” mówi, co wychwyci tylko recenzent.
+- **Pliki referencyjne.** Szczegóły każdego rodzaju pracy leżą bezpośrednio w folderze `references` danej umiejętności, a `SKILL.md` wymienia każdy z tych plików w sekcji „References”.
+
+## Czego pilnują kontrole [#checks]
+
+`bun run check:agent-files` kończy się błędem, gdy własna umiejętność odbiega od powyższej budowy, wymienia regułę lintera, której nie ma w konfiguracji lintera, albo kontrolę, której nie uruchamia żaden workflow, linkuje do pliku referencyjnego, którego nie zawiera, nie ma dowiązania w `.claude/skills` lub strony dokumentacji w którymś języku albo nie jest wymieniona w `AGENTS.md`. Każda strona dokumentacji, którą umiejętność czyta najpierw, linkuje z powrotem do strony tej umiejętności. `bun run check:docs-references` kończy się błędem, gdy natrafi na ścieżkę, skrypt lub stałą, których repozytorium nie ma, w umiejętności tak samo jak w każdym pliku Markdown. `bun run check:skills` utrzymuje opisy własnych i zainstalowanych umiejętności dostawców łącznie w limicie <RepositoryFact name="skillDescriptionBudget" /> znaków.
+
+## Pisanie umiejętności [#writing]
+
+Umiejętność [write-skill](/docs/agents/skills/write-skill) to lista kontrolna dla nowej umiejętności albo zmiany istniejącej. Umiejętność zasługuje na swoje miejsce, jeśli zmienia wynik zadania: zanim ją dodasz, uruchom ją na dwóch lub trzech wcześniejszych zadaniach, z nią i bez niej.
+
+## W tej sekcji
+
+<SectionPages />

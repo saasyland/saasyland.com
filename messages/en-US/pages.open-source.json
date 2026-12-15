@@ -99,7 +99,7 @@
   },
   "licence": {
     "title": "What the MIT licence covers.",
-    "body": "The source code and its technical documentation are MIT licensed: use them, change them and ship them, commercially too, as long as you keep the licence notice. The blog posts, the marketing copy of the landing page and its pricing, the course texts and the site’s illustrations and videos are outside the MIT grant, with all rights reserved, and neither the SaaSy Land name nor its logo is licensed. Write your own. <licensing>LICENSING.md</licensing> lists every path."
+    "body": "The source code, its technical documentation and the code blocks in the blog posts are MIT licensed: use them, change them and ship them, commercially too, as long as you keep the licence notice. The text and images of the blog posts, the marketing copy of the landing page and its pricing, the course texts and the site’s illustrations and videos are outside the MIT grant, with all rights reserved, and neither the SaaSy Land name nor its logo is licensed. Write your own. <licensing>LICENSING.md</licensing> lists every path."
   },
   "faq": {
     "title": "Questions about the open-source code.",

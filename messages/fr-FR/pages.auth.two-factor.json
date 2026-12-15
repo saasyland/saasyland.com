@@ -12,6 +12,8 @@
     "submitting": "Vérification…",
     "success": "Connexion réussie !",
     "useBackupCode": "Utiliser plutôt un code de secours",
-    "useAuthenticator": "Utiliser plutôt l’application d’authentification"
+    "useAuthenticator": "Utiliser plutôt l’application d’authentification",
+    "trustDevice": "Faire confiance à cet appareil pendant {days, plural, one {# jour} other {# jours}}",
+    "trustDeviceDescription": "D’ici là, votre mot de passe suffit pour vous connecter sur cet appareil. Les comptes qui ont accès à la console d’administration saisissent toujours un code."
   }
 }

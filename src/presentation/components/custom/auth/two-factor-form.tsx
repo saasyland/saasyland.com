@@ -6,6 +6,7 @@ import { Loader2 } from "lucide-react"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
+import { TRUSTED_DEVICE } from "~/src/integrations/better-auth/auth.constants"
 import { AUTH_VALIDATION_PARAMS, TWO_FACTOR_CODE_LENGTH } from "~/src/integrations/better-auth/auth.constraints"
 import { fieldErrorMessage, isFieldInvalid, validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
@@ -21,7 +22,8 @@ import { useErrorMessage } from "~/src/hooks/use-error-message"
 import { AUTH_FIELD_CLASSES } from "~/src/data/auth"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
-import { Field, FieldLabel } from "~/src/presentation/components/shadcn/field"
+import { Checkbox } from "~/src/presentation/components/shadcn/checkbox"
+import { Field, FieldContent, FieldDescription, FieldLabel, FieldTitle } from "~/src/presentation/components/shadcn/field"
 import { Input } from "~/src/presentation/components/shadcn/input"
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "~/src/presentation/components/shadcn/input-otp"
 
@@ -30,6 +32,28 @@ import { ValidationFieldError } from "~/src/presentation/components/custom/valid
 
 const totpSchema = twoFactorZodSchemas.verifyTotp.required({ trustDevice: true })
 const backupCodeSchema = twoFactorZodSchemas.verifyBackupCode.required({ trustDevice: true })
+
+interface TrustDeviceFieldProps {
+  readonly id: string
+  readonly isSelected: boolean
+  readonly onChange: (isSelected: boolean) => void
+}
+
+const TrustDeviceField = ({ id, isSelected, onChange }: TrustDeviceFieldProps): JSX.Element => {
+  const t = useTranslations("pages.auth.two-factor.form")
+
+  return (
+    <Field orientation="horizontal">
+      <Checkbox aria-describedby={`${id}-hint`} aria-labelledby={`${id}-label`} isSelected={isSelected} onChange={onChange} />
+      <FieldContent>
+        <FieldTitle id={`${id}-label`}>{t("trustDevice", { days: TRUSTED_DEVICE.DAYS })}</FieldTitle>
+        <FieldDescription className="text-pretty" id={`${id}-hint`}>
+          {t("trustDeviceDescription")}
+        </FieldDescription>
+      </FieldContent>
+    </Field>
+  )
+}
 
 const TotpForm = (): JSX.Element => {
   const t = useTranslations("pages.auth.two-factor.form")
@@ -54,7 +78,7 @@ const TotpForm = (): JSX.Element => {
   })
 
   const form = useForm({
-    defaultValues: { code: "", trustDevice: true },
+    defaultValues: { code: "", trustDevice: false },
     listeners: { onBlur: validateOnBlur },
     onSubmit: ({ value }) => {
       verifyTotp.mutate(value)
@@ -114,6 +138,10 @@ const TotpForm = (): JSX.Element => {
         }}
       </form.Field>
 
+      <form.Field name="trustDevice">
+        {(field) => <TrustDeviceField id="two-factor-trust-device" isSelected={field.state.value} onChange={field.handleChange} />}
+      </form.Field>
+
       {failure !== undefined && <AuthError message={failure} />}
 
       <Button
@@ -152,7 +180,7 @@ const BackupCodeForm = (): JSX.Element => {
   })
 
   const form = useForm({
-    defaultValues: { code: "", trustDevice: true },
+    defaultValues: { code: "", trustDevice: false },
     listeners: { onBlur: validateOnBlur },
     onSubmit: ({ value }) => {
       verifyBackupCode.mutate(value)
@@ -202,6 +230,10 @@ const BackupCodeForm = (): JSX.Element => {
             </Field>
           )
         }}
+      </form.Field>
+
+      <form.Field name="trustDevice">
+        {(field) => <TrustDeviceField id="two-factor-backup-trust-device" isSelected={field.state.value} onChange={field.handleChange} />}
       </form.Field>
 
       {failure !== undefined && <AuthError message={failure} />}

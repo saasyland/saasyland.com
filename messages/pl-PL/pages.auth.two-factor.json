@@ -12,6 +12,8 @@
     "submitting": "Weryfikowanie…",
     "success": "Zalogowano.",
     "useBackupCode": "Użyj kodu zapasowego",
-    "useAuthenticator": "Użyj aplikacji uwierzytelniającej"
+    "useAuthenticator": "Użyj aplikacji uwierzytelniającej",
+    "trustDevice": "Ufaj temu urządzeniu przez {days, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}}",
+    "trustDeviceDescription": "Do tego czasu na tym urządzeniu zalogujesz się samym hasłem. Konta z dostępem do panelu administracyjnego zawsze wymagają kodu."
   }
 }

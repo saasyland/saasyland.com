@@ -1,4 +1,4 @@
-import { SECONDS_PER_HOUR } from "~/src/lib/duration"
+import { SECONDS_PER_DAY, SECONDS_PER_HOUR } from "~/src/lib/duration"
 
 import { APP_SLUG } from "~/src/presentation/branding"
 
@@ -17,6 +17,14 @@ export const TWO_FACTOR_CHALLENGE = {
   PREFIX: "2fa-",
   SECONDS: 600,
 } as const
+
+export const TRUSTED_DEVICE = {
+  COOKIE: "trust_device",
+  DAYS: 30,
+  SEPARATOR: "!",
+} as const
+
+export const TRUSTED_DEVICE_SECONDS = TRUSTED_DEVICE.DAYS * SECONDS_PER_DAY
 
 export const EMAIL_LINK_LIFETIME_HOURS = 1
 export const EMAIL_LINK_LIFETIME_SECONDS = EMAIL_LINK_LIFETIME_HOURS * SECONDS_PER_HOUR

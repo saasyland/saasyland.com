@@ -12,6 +12,8 @@
     "submitting": "Verificando...",
     "success": "Login realizado com sucesso!",
     "useBackupCode": "Usar um código de backup",
-    "useAuthenticator": "Usar o aplicativo autenticador"
+    "useAuthenticator": "Usar o aplicativo autenticador",
+    "trustDevice": "Confiar neste dispositivo por {days, plural, one {# dia} other {# dias}}",
+    "trustDeviceDescription": "Até lá, sua senha basta para entrar neste dispositivo. Contas com acesso ao painel administrativo sempre pedem um código."
   }
 }

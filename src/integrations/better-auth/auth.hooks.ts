@@ -8,7 +8,7 @@ import * as zod from "zod"
 
 import { STAFF_PERMISSION, hasPermission, lacksStaffTwoFactor } from "~/src/integrations/better-auth/auth.access"
 import { pageCallbackURL } from "~/src/integrations/better-auth/auth.callbacks"
-import { AUTH_PROVIDER, TWO_FACTOR_CHALLENGE } from "~/src/integrations/better-auth/auth.constants"
+import { AUTH_PROVIDER, TRUSTED_DEVICE, TWO_FACTOR_CHALLENGE } from "~/src/integrations/better-auth/auth.constants"
 import { OWN_ROLE_CHANGE } from "~/src/integrations/better-auth/auth.errors"
 import { ROLE_VALUES } from "~/src/integrations/better-auth/auth.roles"
 import { emailSchema, imageUrlSchema, nameSchema, strictPasswordSchema } from "~/src/integrations/better-auth/auth.zod"
@@ -77,6 +77,15 @@ const twoFactorSignInSchema = zod.object({
 })
 
 const redirectSchema = zod.string()
+
+const emailSignInSchema = zod.object({ email: zod.string() })
+
+const accountRoleSchema = zod.object({ user: zod.object({ role: zod.string().nullish() }) })
+
+const trustedDeviceSchema = zod
+  .string()
+  .includes(TRUSTED_DEVICE.SEPARATOR)
+  .transform((cookie) => cookie.slice(cookie.indexOf(TRUSTED_DEVICE.SEPARATOR) + TRUSTED_DEVICE.SEPARATOR.length))
 
 const CHALLENGE_ID_LENGTH = 20
 
@@ -190,6 +199,27 @@ export const endOtherSessionsOnTwoFactor = createAuthMiddleware(async (ctx) => {
   const { session, user } = turnedOn.data.newSession
   const sessions = await ctx.context.internalAdapter.listSessions(user.id)
   await ctx.context.internalAdapter.deleteSessions(sessions.map(({ token }) => token).filter((token) => token !== session.token))
+})
+
+export const forgetStaffTrustedDevice = createAuthMiddleware(async (ctx) => {
+  const signIn = emailSignInSchema.safeParse(ctx.body)
+
+  if (!signIn.success) {
+    return
+  }
+
+  const account = accountRoleSchema.safeParse(await ctx.context.internalAdapter.findUserByEmail(signIn.data.email))
+
+  if (!account.success || !hasPermission({ permission: STAFF_PERMISSION, role: account.data.user.role })) {
+    return
+  }
+
+  const { name } = ctx.context.createAuthCookie(TRUSTED_DEVICE.COOKIE)
+  const trusted = trustedDeviceSchema.safeParse(await ctx.getSignedCookie(name, ctx.context.secret))
+
+  if (trusted.success) {
+    await ctx.context.internalAdapter.deleteVerificationByIdentifier(trusted.data)
+  }
 })
 
 export const changesRole = ({ body, path }: HookEndpointContext): boolean =>

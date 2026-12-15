@@ -12,6 +12,8 @@
     "submitting": "確認中…",
     "success": "ログインしました。",
     "useBackupCode": "バックアップコードを使う",
-    "useAuthenticator": "認証アプリを使う"
+    "useAuthenticator": "認証アプリを使う",
+    "trustDevice": "このデバイスを{days, plural, other {#日間}}信頼する",
+    "trustDeviceDescription": "それまでは、このデバイスではパスワードだけでログインできます。管理画面にアクセスできるアカウントでは、常にコードの入力が必要です。"
   }
 }

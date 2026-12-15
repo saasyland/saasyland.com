@@ -12,6 +12,8 @@
     "submitting": "Verifica in corso…",
     "success": "Accesso effettuato correttamente!",
     "useBackupCode": "Usa invece un codice di backup",
-    "useAuthenticator": "Usa invece l’app di autenticazione"
+    "useAuthenticator": "Usa invece l’app di autenticazione",
+    "trustDevice": "Considera attendibile questo dispositivo per {days, plural, one {# giorno} other {# giorni}}",
+    "trustDeviceDescription": "Fino ad allora, su questo dispositivo basta la password per accedere. Gli account con accesso alla console di amministrazione inseriscono sempre un codice."
   }
 }

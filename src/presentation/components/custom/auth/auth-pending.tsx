@@ -163,6 +163,14 @@ export const TwoFactorPending = (): JSX.Element => (
           ))}
         </div>
       </div>
+      <div className="flex gap-3">
+        <Skeleton className="size-4 rounded-sm" />
+        <div className="flex flex-1 flex-col gap-0.5 text-sm">
+          <Skeleton className="h-lh w-48 scale-y-70" />
+          <Skeleton className="h-lh w-full scale-y-70" />
+          <Skeleton className="h-lh w-2/3 scale-y-70" />
+        </div>
+      </div>
       <Skeleton className="h-11 w-full rounded-md" />
       <Skeleton className="h-11 w-full rounded-md" />
     </div>

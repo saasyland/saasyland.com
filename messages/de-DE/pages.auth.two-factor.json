@@ -12,6 +12,8 @@
     "submitting": "Überprüfen…",
     "success": "Anmeldung erfolgreich!",
     "useBackupCode": "Stattdessen einen Backup-Code verwenden",
-    "useAuthenticator": "Stattdessen eine Authenticator-App verwenden"
+    "useAuthenticator": "Stattdessen eine Authenticator-App verwenden",
+    "trustDevice": "Diesem Gerät {days, plural, one {# Tag} other {# Tage}} lang vertrauen",
+    "trustDeviceDescription": "Bis dahin meldet dich auf diesem Gerät dein Passwort allein an. Konten mit Zugang zum Adminbereich geben immer einen Code ein."
   }
 }

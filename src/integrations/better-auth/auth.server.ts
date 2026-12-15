@@ -21,6 +21,7 @@ import {
   EMAIL_LINK_LIFETIME_SECONDS,
   LAST_LOGIN_METHOD_COOKIE,
   SESSION_COOKIE_CACHE_SECONDS,
+  TRUSTED_DEVICE_SECONDS,
   TWO_FACTOR_CHALLENGE,
 } from "~/src/integrations/better-auth/auth.constants"
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "~/src/integrations/better-auth/auth.constraints"
@@ -30,6 +31,7 @@ import {
   endOtherSessionsOnTwoFactor,
   endSessionsAfterAdminPasswordReset,
   enforceInputPolicy,
+  forgetStaffTrustedDevice,
   ignoreCookieCacheOnWrites,
   isWriteRequest,
   notifyPasswordChange,
@@ -166,7 +168,7 @@ export const auth = betterAuth({
   plugins: [
     { hooks: { before: [{ handler: ignoreCookieCacheOnWrites, matcher: isWriteRequest }] }, id: "write-session" },
     admin({ ac, adminRoles: [ROLE_CODES.ADMIN], defaultRole: DEFAULT_ROLE_CODE, roles: ROLES }),
-    twoFactor({ issuer: APP_NAME, twoFactorCookieMaxAge: TWO_FACTOR_CHALLENGE.SECONDS }),
+    twoFactor({ issuer: APP_NAME, trustDeviceMaxAge: TRUSTED_DEVICE_SECONDS, twoFactorCookieMaxAge: TWO_FACTOR_CHALLENGE.SECONDS }),
     lastLoginMethod({ cookieName: LAST_LOGIN_METHOD_COOKIE }),
     {
       hooks: {
@@ -190,6 +192,7 @@ export const auth = betterAuth({
             matcher: ({ path }) =>
               path?.startsWith(ROUTES.API.AUTH.ADMIN_BASE) === true && path !== ROUTES.API.AUTH.ADMIN_STOP_IMPERSONATING,
           },
+          { handler: forgetStaffTrustedDevice, matcher: ({ path }) => path === ROUTES.API.AUTH.SIGN_IN_EMAIL },
         ],
       },
       id: "staff-two-factor",

@@ -21,7 +21,12 @@ import type { GlossaryTables } from "virtual:repository-tables/glossary"
 
 import { AFFONSO } from "~/src/integrations/affonso/affonso.constants"
 import { APP_STATEMENTS, ROLES } from "~/src/integrations/better-auth/auth.access"
-import { AUTH_PROVIDER, EMAIL_LINK_LIFETIME_HOURS, SESSION_COOKIE_CACHE_SECONDS } from "~/src/integrations/better-auth/auth.constants"
+import {
+  AUTH_PROVIDER,
+  EMAIL_LINK_LIFETIME_HOURS,
+  SESSION_COOKIE_CACHE_SECONDS,
+  TRUSTED_DEVICE,
+} from "~/src/integrations/better-auth/auth.constants"
 import {
   BACKUP_CODE_MAX_LENGTH,
   BACKUP_CODE_MIN_LENGTH,
@@ -448,6 +453,7 @@ const FACTS = {
   testServerFirstPort: String(TEST_SERVER_PORTS.FIRST),
   testServerLastPort: String(TEST_SERVER_PORTS.LAST),
   tokenRateLimit: RATE_LIMITS.TOKEN.max,
+  trustedDeviceDays: TRUSTED_DEVICE.DAYS,
   twoFactorCodeLength: TWO_FACTOR_CODE_LENGTH,
   uncheckedStatements: Object.entries(APP_STATEMENTS).flatMap(([resource, actions]) =>
     actions

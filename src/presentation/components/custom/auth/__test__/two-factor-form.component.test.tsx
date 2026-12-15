@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
 
+import { TRUSTED_DEVICE } from "~/src/integrations/better-auth/auth.constants"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { TWO_FACTOR_MUTATION_KEYS } from "~/src/modules/two-factor/two-factor.constants"
@@ -30,6 +31,7 @@ const messages = getTestMessages("en-US")
 const labels = pagesAuthTwoFactorMessages.form
 const code = "123456"
 const backupCode = "recover123"
+const TRUST_DEVICE_LABEL = `Trust this device for ${String(TRUSTED_DEVICE.DAYS)}\u00A0days`
 
 const setup = () => {
   const router = createTestRouter(ROUTES.AUTH.TWO_FACTOR)
@@ -95,7 +97,7 @@ describe("two-factor verification", () => {
       await user.click(screen.getByRole("button", { name: labels.submit }))
       expect(screen.getByRole("button", { name: labels.submitting })).toHaveAttribute("aria-disabled", "true")
       expect(mutation).toHaveBeenCalledExactlyOnceWith(
-        { code: mode === "backup" ? backupCode : code, trustDevice: true },
+        { code: mode === "backup" ? backupCode : code, trustDevice: false },
         expect.anything(),
       )
       expect(navigate).not.toHaveBeenCalled()
@@ -109,6 +111,30 @@ describe("two-factor verification", () => {
       expect(queryClient.getQueryData(["private-session"])).toBeUndefined()
       expect(clearCache).toHaveBeenCalledOnce()
       expect(toast.success).toHaveBeenCalledWith(labels.success)
+    },
+  )
+
+  it.each(["totp", "backup"] as const)(
+    "trusts the device after a %s code only when the box, unticked at first, is ticked",
+    async (mode) => {
+      const mutation = mode === "backup" ? verifyBackupCode : verifyTotp
+      mutation.mockResolvedValueOnce(undefined)
+      const { user } = setup()
+      if (mode === "backup") {
+        await user.click(screen.getByRole("button", { name: labels.useBackupCode }))
+      }
+      const trustDevice = screen.getByRole("checkbox", { name: TRUST_DEVICE_LABEL })
+      expect(trustDevice).not.toBeChecked()
+      expect(trustDevice).toHaveAccessibleDescription(labels.trustDeviceDescription)
+
+      await user.type(screen.getByLabelText(mode === "backup" ? labels.backupCode : labels.code), mode === "backup" ? backupCode : code)
+      await user.click(trustDevice)
+      await user.click(screen.getByRole("button", { name: labels.submit }))
+
+      expect(mutation).toHaveBeenCalledExactlyOnceWith(
+        { code: mode === "backup" ? backupCode : code, trustDevice: true },
+        expect.anything(),
+      )
     },
   )
 

@@ -12,6 +12,8 @@
     "submitting": "Verificando…",
     "success": "Has iniciado sesión.",
     "useBackupCode": "Usar un código de respaldo",
-    "useAuthenticator": "Usar la aplicación de autenticación"
+    "useAuthenticator": "Usar la aplicación de autenticación",
+    "trustDevice": "Confiar en este dispositivo durante {days, plural, one {# día} other {# días}}",
+    "trustDeviceDescription": "Hasta entonces, tu contraseña basta para iniciar sesión en este dispositivo. Las cuentas con acceso a la consola de administración siempre introducen un código."
   }
 }

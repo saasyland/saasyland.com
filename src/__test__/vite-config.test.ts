@@ -75,6 +75,7 @@ describe("the Vite plugins", () => {
       "tanstack-start",
       "react",
       "saasyland:zod-config-chunk",
+      "saasyland:worker-locale-messages",
       "saasyland:deployed-worker",
       "saasyland:polar-sdk-optional-peers",
     ])

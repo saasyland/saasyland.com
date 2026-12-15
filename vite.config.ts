@@ -7,6 +7,7 @@ import { SONAR_LINTED_RULES, SONAR_PLUGIN, SONAR_STAND_IN_RULES } from "./src/da
 import { BUILD_FILES_DIRECTORY } from "./src/data/static-files.ts"
 import { fumadocsVitePlugins } from "./src/integrations/fumadocs/fumadocs.vite.ts"
 import { polarVitePlugins } from "./src/integrations/polar/polar.vite.ts"
+import { i18nVitePlugins } from "./src/integrations/use-intl/i18n.vite.ts"
 import { zodVitePlugins } from "./src/integrations/zod/zod.vite.ts"
 import { shouldPrerender } from "./src/lib/prerender.ts"
 import { isWorkspaceRoute } from "./src/lib/workspace-routes.ts"
@@ -119,6 +120,7 @@ export const VITE_PLUGINS: readonly VitePlugins[] = [
     vitest: true,
   },
   { load: zodVitePlugins, vitest: false },
+  { load: i18nVitePlugins, vitest: false },
   {
     load: async () => {
       const { deployedWorker } = await import("./scripts/deployed-worker.ts")

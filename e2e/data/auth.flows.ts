@@ -884,12 +884,16 @@ export const AUTH_FLOWS = [
     feature: FLOW_FEATURE.ADMIN_USERS,
     id: "admin-users-refused",
     outcome:
-      "A customer and a signed-out visitor are refused by every user-management server function (list, read, create, update, role, ban, unban, password, impersonate, sessions, delete), and nothing changes",
+      "A customer and a signed-out visitor are refused by every user-management server function (list, search, sign-ups, read, create, update, role, ban, unban, password, impersonate, sessions, delete) and by every read the users pages send, and nothing changes",
     status: FLOW_STATUS.COVERED,
     tests: [
       {
         spec: "admin-users.spec.ts",
-        title: "a customer and a signed-out visitor are refused by every user-management server function, and nothing changes",
+        title: "a customer and a signed-out visitor are refused by every server function of user management, and nothing changes",
+      },
+      {
+        spec: "admin-users.spec.ts",
+        title: "a customer and a signed-out visitor are refused every read the users pages send, with the admin's own requests",
       },
     ],
   },

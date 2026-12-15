@@ -19,7 +19,7 @@ export const impersonateUser = createServerFn({ method: "POST" })
 
 **Impersonate** in the actions menu of a user ([Users (admin)](/docs/features/users-admin)), on `/admin/users/all` or on the user's profile, calls `impersonateUser`. Better Auth creates a session for the user marked with `impersonatedBy`, keeps the admin's session token in a signed `admin_session` cookie and switches the session cookie to the new session; `tanstackStartCookies()` carries both cookies on the server function's response. The menu then removes the admin's data from the query cache with `removeUserData`, clears the router cache and opens `/app`.
 
-The item appears only for a user who is neither an admin nor banned. Better Auth refuses to impersonate a user with an admin role unless the caller holds `user: ["impersonate-admins"]`, which no role in `auth.access.ts` grants, and its session hook refuses a session to a banned user. `auth.server.ts` sets no `impersonationSessionDuration`, so the session lasts as long as Better Auth's default allows.
+The item appears only for a user who is neither staff nor banned. `auth.server.ts` passes every role that holds `admin: ["access"]`, `admin` and `editor`, to Better Auth as `adminRoles`, and Better Auth refuses to impersonate a user with one of those roles unless the caller holds `user: ["impersonate-admins"]`, which no role in `auth.access.ts` grants; its session hook refuses a session to a banned user. `auth.server.ts` sets no `impersonationSessionDuration`, so the session lasts as long as Better Auth's default allows.
 
 ## Banner and stop
 

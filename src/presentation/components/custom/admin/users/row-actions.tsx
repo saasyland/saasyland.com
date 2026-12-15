@@ -6,7 +6,8 @@ import { Ban, KeyRound, Pencil, ShieldCheck, Trash2, UserCog, VenetianMask } fro
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
-import { ROLE_CODES, ROLE_VALUES } from "~/src/integrations/better-auth/auth.roles"
+import { STAFF_PERMISSION, hasPermission } from "~/src/integrations/better-auth/auth.access"
+import { ROLE_VALUES } from "~/src/integrations/better-auth/auth.roles"
 import { removeUserData } from "~/src/integrations/better-auth/auth.session"
 
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
@@ -44,7 +45,7 @@ export const UserActions = ({ user }: { readonly user: User["select"] }): JSX.El
   const errorMessage = useErrorMessage()
   const [dialog, setDialog] = useState<UserDialog>()
   const isSelf = useSuspenseQuery(getCurrentSessionQuery).data?.user.id === user.id
-  const canImpersonate = !isSelf && !user.banned && user.role !== ROLE_CODES.ADMIN
+  const canImpersonate = !isSelf && !user.banned && !hasPermission({ permission: STAFF_PERMISSION, role: user.role })
 
   const onError = (error: Error): void => {
     toast.error(errorMessage(error))

@@ -22,7 +22,8 @@ import { expect, expireCookieCache, test } from "~/e2e/fixtures/auth"
 import { expectPasswordChangedEmail, expectVerificationEmail } from "~/e2e/fixtures/emails"
 import { CLI_ACTIVATION, machineConnection, sendToApi } from "~/e2e/fixtures/cli-api"
 import { buyLicense, deliverPaidOrder } from "~/e2e/fixtures/license"
-import { turnOnTestTwoFactor } from "~/e2e/fixtures/two-factor"
+import { builtServerFunctions, callServerFunction } from "~/e2e/fixtures/server-functions"
+import { completeTwoFactorThroughTheApi, turnOnTestTwoFactor } from "~/e2e/fixtures/two-factor"
 import { AuthPage } from "~/e2e/pages"
 import { APP_NAVIGATION_WAIT_UNTIL, BasePage, RENDERED_LOCATION_KEY, recordRenderedLocations } from "~/e2e/pages/base-page"
 import authErrors from "~/messages/en-US/auth.errors.json" with { type: "json" }
@@ -78,9 +79,11 @@ const clientHeaders = (): Record<string, string> => ({ "CF-Connecting-IP": `2001
 
 const createdUserSchema = zod.object({ user: zod.object({ id: zod.string() }) })
 
-const createUserAsAdmin = async (page: Page, origin: string, name: string): Promise<{ email: string; id: string }> => {
+const managedUserSchema = zod.object({ banned: zod.boolean().nullable(), role: zod.string() })
+
+const createUserAsAdmin = async (requester: APIRequestContext, origin: string, name: string): Promise<{ email: string; id: string }> => {
   const email = `managed.${crypto.randomUUID()}@example.test`
-  const response = await page.request.post("/api/auth/admin/create-user", {
+  const response = await requester.post("/api/auth/admin/create-user", {
     data: { email, name, password: TEST_PASSWORD, role: ROLE_CODES.CUSTOMER },
     headers: { ...clientHeaders(), Origin: origin },
   })
@@ -127,6 +130,34 @@ const expectSignedOut = async (page: Page): Promise<void> => {
 
 const SERVER_FUNCTION = "**/_serverFn/**"
 const SERVER_FUNCTION_PATH = "/_serverFn/"
+const USER_MANAGEMENT_USE_CASES = ["src/modules/user/use-cases/", "src/modules/session/use-cases/"]
+const OWN_ACCOUNT_FUNCTIONS: readonly string[] = [
+  "confirmAccountDeletion",
+  "getActiveSessions",
+  "getCurrentSession",
+  "requestAccountDeletion",
+  "revokeOtherSessions",
+  "revokeSession",
+  "stopImpersonatingUser",
+  "updatePreferences",
+]
+const USER_MANAGEMENT_FUNCTIONS = [
+  "banUser",
+  "createUser",
+  "deleteUser",
+  "getUser",
+  "getUserSignups",
+  "getUsers",
+  "impersonateUser",
+  "listUserSessions",
+  "revokeUserSession",
+  "revokeUserSessions",
+  "searchUsers",
+  "setUserPassword",
+  "setUserRole",
+  "unbanUser",
+  "updateUser",
+]
 
 interface ServerCall {
   readonly body: Buffer | null
@@ -163,27 +194,31 @@ const recordReads = async (page: Page, marker: string, act: () => Promise<void>)
   return calls
 }
 
-const interceptMutation = async (page: Page, marker: string, act: () => Promise<void>): Promise<ServerCall> => {
-  const intercepted = Promise.withResolvers<ServerCall>()
-  await page.route(SERVER_FUNCTION, async (route) => {
-    if (route.request().method() !== "POST" || !carries(route.request(), marker)) {
-      await route.fallback()
-      return
-    }
-    intercepted.resolve(serverCallOf(route.request()))
-    await route.abort()
-  })
-  await act()
-  const call = await intercepted.promise
-  await page.unroute(SERVER_FUNCTION)
-  await expect(page.getByRole("dialog").or(page.getByRole("alertdialog"))).toHaveCount(0)
-  return call
-}
-
 const refusalOf = async (requester: APIRequestContext, origin: string, { body, headers, method, url }: ServerCall): Promise<string | undefined> => {
   const response = await requester.fetch(url, { headers: { ...headers, origin }, method, ...(body === null ? {} : { data: body }) })
   expect(response.ok()).toBe(true)
   return serverErrorSchema.safeParse(await response.json()).data?.p.v[0].s.message.s
+}
+
+const signedInAdmin = async ({
+  baseURL,
+  playwright,
+}: {
+  baseURL: string | undefined
+  playwright: PlaywrightWorkerArgs["playwright"]
+}): Promise<APIRequestContext> => {
+  const origin = baseURL ?? LOCAL_SERVER_ORIGIN
+  const context = await playwright.request.newContext({ baseURL: origin, extraHTTPHeaders: { ...clientHeaders(), Origin: origin } })
+  const signedIn = await context.post("/api/auth/sign-in/email", { data: { email: admin.email, password: TEST_PASSWORD } })
+  expect(signedIn.ok()).toBe(true)
+  await completeTwoFactorThroughTheApi(context, origin)
+  return context
+}
+
+const accountOf = async (requester: APIRequestContext, id: string) => {
+  const response = await requester.get("/api/auth/admin/get-user", { params: { id } })
+  expect(response.ok()).toBe(true)
+  return managedUserSchema.parse(await response.json())
 }
 
 const verifiedRequest = async (
@@ -595,24 +630,58 @@ test("deleting a user removes them from the table, and their address can no long
   await device.context.close()
 })
 
-test("a customer and a signed-out visitor are refused by every user-management server function, and nothing changes", async ({
+test("a customer and a signed-out visitor are refused by every server function of user management, and nothing changes", async ({
+  baseURL,
+  playwright,
+  request,
+}) => {
+  const origin = baseURL ?? LOCAL_SERVER_ORIGIN
+  const functions = (await builtServerFunctions()).filter(
+    ({ file, name }) => USER_MANAGEMENT_USE_CASES.some((useCases) => file.startsWith(useCases)) && !OWN_ACCOUNT_FUNCTIONS.includes(name),
+  )
+  expect(functions.map(({ name }) => name).toSorted()).toStrictEqual(USER_MANAGEMENT_FUNCTIONS)
+  const staff = await signedInAdmin({ baseURL, playwright })
+  const banned = await createUserAsAdmin(staff, origin, "Refused Banned Customer")
+  expect((await staff.post("/api/auth/admin/ban-user", { data: { userId: banned.id } })).ok()).toBe(true)
+  const attacker = await createUserAsAdmin(staff, origin, "Refused Customer")
+  const probe = await createUserAsAdmin(staff, origin, "Refused Probe")
+  const probeSession = await verifiedRequest({ baseURL, playwright }, request, probe.email)
+  const customerSession = await verifiedRequest({ baseURL, playwright }, request, attacker.email)
+  const visitor = await playwright.request.newContext({ baseURL: origin })
+
+  for (const serverFunction of functions) {
+    expect(await callServerFunction(customerSession, serverFunction, { origin }), `${serverFunction.name} as a customer`).toContain(
+      `"${ERROR_CODES.FORBIDDEN}"`,
+    )
+    expect(await callServerFunction(visitor, serverFunction, { origin }), `${serverFunction.name} signed out`).toContain(
+      `"${ERROR_CODES.UNAUTHORIZED}"`,
+    )
+  }
+
+  await expect(accountOf(staff, probe.id)).resolves.toStrictEqual({ banned: false, role: ROLE_CODES.CUSTOMER })
+  await expect(accountOf(staff, banned.id)).resolves.toStrictEqual({ banned: true, role: ROLE_CODES.CUSTOMER })
+  expect(await (await probeSession.get("/api/auth/get-session")).json()).toMatchObject({ user: { email: probe.email } })
+  expect(await (await customerSession.get("/api/auth/get-session")).json()).toMatchObject({ user: { email: attacker.email } })
+  await Promise.all([staff.dispose(), probeSession.dispose(), customerSession.dispose(), visitor.dispose()])
+})
+
+test("a customer and a signed-out visitor are refused every read the users pages send, with the admin's own requests", async ({
   appPage,
-  authPage,
   baseURL,
   page,
   playwright,
   request,
 }) => {
   const origin = baseURL ?? LOCAL_SERVER_ORIGIN
-  const refusedEmail = `refused.${crypto.randomUUID()}@example.test`
-  await signInAsAdmin({ appPage, authPage, page })
-  const banned = await createUserAsAdmin(page, origin, "Refused Banned Customer")
-  const banning = await page.request.post("/api/auth/admin/ban-user", { data: { userId: banned.id }, headers: { ...clientHeaders(), Origin: origin } })
-  expect(banning.ok()).toBe(true)
-  const attacker = await createUserAsAdmin(page, origin, "Refused Customer")
-  const probe = await createUserAsAdmin(page, origin, "Refused Probe")
-  const probeSession = await verifiedRequest({ baseURL, playwright }, request, probe.email)
-  const customer = await verifiedRequest({ baseURL, playwright }, request, attacker.email)
+  const signedIn = await page.request.post("/api/auth/sign-in/email", {
+    data: { email: admin.email, password: TEST_PASSWORD },
+    headers: { ...clientHeaders(), Origin: origin },
+  })
+  expect(signedIn.ok()).toBe(true)
+  await completeTwoFactorThroughTheApi(page.request, origin)
+  const attacker = await createUserAsAdmin(page.request, origin, "Reading Customer")
+  const probe = await createUserAsAdmin(page.request, origin, "Read Probe")
+  const customerSession = await verifiedRequest({ baseURL, playwright }, request, attacker.email)
   const visitor = await playwright.request.newContext({ baseURL: origin })
 
   await gotoUsers({ appPage, page })
@@ -620,87 +689,18 @@ test("a customer and a signed-out visitor are refused by every user-management s
     await page.getByRole("searchbox", { name: usersMessages.table.search }).fill(probe.email)
     await expect(usersTable(page).locator("tbody tr")).toHaveCount(1)
   })
-  const create = await interceptMutation(page, refusedEmail, async () => {
-    await page.getByRole("button", { name: "Add user", exact: true }).click()
-    const dialog = page.getByRole("dialog", { name: "Add user" })
-    await dialog.getByRole("textbox", { name: "Name" }).fill("Refused Newcomer")
-    await dialog.getByRole("textbox", { name: "Email" }).fill(refusedEmail)
-    await dialog.getByLabel("Password").fill(TEST_PASSWORD)
-    await dialog.getByRole("button", { name: "Add user", exact: true }).click()
-    await page.keyboard.press("Escape")
-  })
   const read = await recordReads(page, probe.id, async () => {
-    await usersTable(page).getByRole("link", { name: "Refused Probe" }).click()
+    await usersTable(page).getByRole("link", { name: "Read Probe" }).click()
     await expect(page).toHaveURL(new RegExp(`/admin/users/${probe.id}$`, "u"))
     await appPage.waitForAppReady()
-    await expect(card(page, "Sessions").getByRole("listitem")).toHaveCount(1)
-  })
-  const update = await interceptMutation(page, probe.id, async () => {
-    await chooseUserAction(page, "Refused Probe", "Edit user")
-    const edit = page.getByRole("dialog", { name: "Edit user" })
-    await edit.getByRole("textbox", { name: "Name" }).fill("Renamed Probe")
-    await edit.getByRole("button", { name: "Save", exact: true }).click()
-    await page.keyboard.press("Escape")
-  })
-  const role = await interceptMutation(page, probe.id, async () => {
-    await userActions(page, "Refused Probe").click()
-    await page.getByRole("menuitem", { name: "Change role" }).click()
-    await page.getByRole("menuitemradio", { name: "Admin" }).click()
-  })
-  const ban = await interceptMutation(page, probe.id, async () => {
-    await chooseUserAction(page, "Refused Probe", "Ban user")
-    await page.getByRole("alertdialog", { name: "Ban user?" }).getByRole("button", { name: "Ban user" }).click()
-  })
-  const password = await interceptMutation(page, probe.id, async () => {
-    await chooseUserAction(page, "Refused Probe", "Reset password")
-    const dialog = page.getByRole("dialog", { name: "Reset password" })
-    await dialog.getByLabel("New password").fill(NEW_PASSWORD)
-    await dialog.getByRole("button", { name: "Reset password" }).click()
-    await page.keyboard.press("Escape")
-  })
-  const impersonate = await interceptMutation(page, probe.id, async () => {
-    await chooseUserAction(page, "Refused Probe", "Impersonate")
-  })
-  const sessions = card(page, "Sessions")
-  const revokeSession = await interceptMutation(page, "sessionId", async () => {
-    await sessions.getByRole("button", { exact: true, name: "Revoke" }).click()
-  })
-  const revokeSessions = await interceptMutation(page, probe.id, async () => {
-    await sessions.getByRole("button", { name: "Revoke all" }).click()
-    await page.getByRole("alertdialog").getByRole("button", { name: "Revoke all" }).click()
-  })
-  const remove = await interceptMutation(page, probe.id, async () => {
-    await chooseUserAction(page, "Refused Probe", "Delete user")
-    await page.getByRole("alertdialog", { name: "Delete user?" }).getByRole("button", { name: "Delete user" }).click()
-  })
-  await page.goto(`/admin/users/${banned.id}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
-  const unban = await interceptMutation(page, banned.id, async () => {
-    await chooseUserAction(page, "Refused Banned Customer", "Unban user")
+    await expect(page.getByRole("heading", { level: 2, name: "Read Probe" })).toBeVisible()
   })
 
-  for (const call of [...list, ...read, create, update, role, ban, unban, password, impersonate, revokeSession, revokeSessions, remove]) {
-    expect(await refusalOf(customer, origin, call), `${call.method} ${call.url} as a customer`).toBe(ERROR_CODES.FORBIDDEN)
-    expect(await refusalOf(visitor, origin, call), `${call.method} ${call.url} signed out`).toBe(ERROR_CODES.UNAUTHORIZED)
+  for (const call of [...list, ...read]) {
+    expect(await refusalOf(customerSession, origin, call), `${call.url} as a customer`).toBe(ERROR_CODES.FORBIDDEN)
+    expect(await refusalOf(visitor, origin, call), `${call.url} signed out`).toBe(ERROR_CODES.UNAUTHORIZED)
   }
-
-  await expect(accountDetail(page, "Status")).toHaveText("Banned")
-  await page.goto(`/admin/users/${probe.id}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
-  await expect(page.getByRole("heading", { level: 2, name: "Refused Probe" })).toBeVisible()
-  await expect(accountDetail(page, "Role")).toHaveText("Customer")
-  await expect(accountDetail(page, "Status")).toHaveText("Active")
-  await expect(card(page, "Sessions").getByRole("listitem")).toHaveCount(1)
-  expect(await (await probeSession.get("/api/auth/get-session")).json()).toMatchObject({ user: { email: probe.email } })
-  expect(await (await customer.get("/api/auth/get-session")).json()).toMatchObject({ user: { email: attacker.email } })
-  const signIn = await visitor.post("/api/auth/sign-in/email", { data: { email: probe.email, password: TEST_PASSWORD }, headers: { ...clientHeaders(), Origin: origin } })
-  expect(signIn.ok()).toBe(true)
-  await gotoUsers({ appPage, page })
-  await page.getByRole("searchbox", { name: usersMessages.table.search }).fill(refusedEmail)
-  await expect(page.getByRole("status").filter({ hasText: gridMessages.empty.filteredTitle })).toBeVisible()
-  await probeSession.dispose()
-  await customer.dispose()
-  await visitor.dispose()
+  await Promise.all([customerSession.dispose(), visitor.dispose()])
 })
 
 test("admin reads a buyer's licence, consent, first uses and refund terms on the profile", async ({

@@ -94,6 +94,37 @@ Die Größen stammen aus dem Worker von `bun run build:production`. Die ersten A
 
 Beide Builds antworteten in etwa 300 ms oder, wenn die Anfrage auf ein neues Isolate traf, in 0,9 bis 1,8 Sekunden, und die langsamen Antworten waren mit einem Drittel weniger Code genauso häufig und genauso langsam: Bei dieser Größe folgt die Zeit, die ein neues Isolate braucht, nicht der Größe des Workers. Was der Schnitt zurückgibt, ist Speicher in jedem Isolate.
 
+## Der Worker lädt die Nachrichten einer Locale als ein Modul [#the-worker-loads-a-locales-messages-as-one-module]
+
+`MESSAGE_LOADERS` in `src/integrations/use-intl/i18n.loaders.ts` gibt jeder Nachrichtendatei ein eigenes `import()`, damit der Browser nur die Namespaces herunterlädt, die eine Seite liest (siehe [Nachrichten laden, wenn eine Seite sie braucht](#load-messages-when-a-page-needs-them)). Rolldown legt jedes Modul, das ein `import()` lädt, in eine eigene Datei, und im Worker ergab das eine Datei pro Locale und Namespace: 1.611 der 2.435 Dateien des Produktions-Workers, 1.091 davon unter 1 KiB. Diese Dateien, nicht der Code des Workers, hatten ihn an seine Dateigrenze gebracht.
+
+`src/integrations/use-intl/i18n.vite.ts` gibt beiden Worker-Builds andere Loader unter denselben Schlüsseln. Jeder importiert `virtual:locale-messages/<locale>`, ein Modul, das jede Nachrichtendatei der Locale importiert, und gibt daraus seinen Namespace zurück, sodass der Worker eine Nachrichtendatei pro Locale hat. `loadNamespace` ändert sich nicht, und der Browser und der Entwicklungsserver behalten eine Datei pro Namespace. `i18n.vite.test.ts` schlägt fehl, wenn die Loader des Workers und die des Browsers verschiedene Dateien laden, und die Dateigrenze sank von 2.450 auf <RepositoryFact name="workerMaxFiles" />, sodass ein Build, der die Nachrichten wieder aufteilt, scheitert.
+
+Eine `codeSplitting`-Gruppe pro Locale in den Rolldown-Optionen des Workers ergibt dieselben Nachrichtendateien und wurde gemessen und verworfen. In `rolldown` 1.4.0, das `vite-plus` 1.10.0 mitbringt, teilt Rolldown mit jeder Gruppe den übrigen Worker so auf wie mit ausgeschaltetem `avoidRedundantChunkLoads`: Der Routenbaum wuchs von 74 auf 179 Dateien und der Worker des Test-Builds um 336.610 Bytes, über `WORKER_MAX_MEBIBYTES` hinaus. `rolldown` 1.5.0 hat geändert, wie dieser Schritt Gruppen behandelt ([rolldown#11917](https://github.com/rolldown/rolldown/pull/11917)).
+
+Der erste Namespace, den ein Isolate in einer Locale lädt, wertet jetzt jeden Namespace dieser Locale aus, 217 bis 349 KiB Code, statt nur die, die die Anfrage liest. Keine Route und keine Serverfunktion ist umgezogen: Die statischen Importe von `src/server.ts` und der Routenbaum sind dieselben Bytes wie vorher. In Node 25, das dasselbe V8 wie `workerd` ausführt, dauerte der Import der 83 englischen Namespaces, die `/auth/sign-in` liest, 7,1 ms und belegte 781 KiB Heap, der Import des englischen Moduls 3,0 ms und 1.326 KiB (Mediane aus 15 Läufen, jeder in einem neuen Prozess).
+
+Die Größen stammen aus dem Worker von `bun run build:production`. Die Anfragen gingen an den Worker von `bun run build:test` beider Stände unter `vp preview`, für jedes von 20 abwechselnden Paaren neu gestartet; jede Zelle nennt den Median und in Klammern die Spanne der Zeit, bis die Header der Antwort ankamen:
+
+| Messgröße                                          | Vorher           | Nachher          |
+| -------------------------------------------------- | ---------------- | ---------------- |
+| Dateien im deployten Worker                        | 2.435            | 842              |
+| Dateien unter 1 KiB                                | 1.275            | 193              |
+| JavaScript im deployten Worker                     | 24.791.787 Bytes | 24.760.274 Bytes |
+| Statische Importe von `src/server.ts`              | 48.592 Bytes     | 48.592 Bytes     |
+| Erste Anfrage eines neuen Workers, `/auth/sign-in` | 137 ms (129–317) | 135 ms (130–217) |
+| Zweite Anfrage, `/uk-UA/auth/sign-in`              | 14 ms (13–28)    | 15 ms (14–30)    |
+| Speicher von `workerd` nach vier Anfragen          | 316,1 MiB        | 316,0 MiB        |
+
+Auf den Preview-Workern zweier Pull-Requests, einer ohne und einer mit der Änderung, aus Warschau in 10 abwechselnden Paaren pro Seite angefragt, jede Anfrage nach einer Pause von 50 Sekunden:
+
+| Erste Antwort nach einer Pause | Vorher             | Nachher            |
+| ------------------------------ | ------------------ | ------------------ |
+| `/auth/sign-in`                | 923 ms (356–1.125) | 641 ms (350–1.136) |
+| `/pl-PL/auth/sign-in`          | 603 ms (336–995)   | 859 ms (366–1.233) |
+
+Auf den Previews dauerte eine Anfrage, die auf ein neues Isolate traf, mit beiden Builds 0,75 bis 1,2 Sekunden und jede andere 0,34 bis 0,46 Sekunden, daher folgt jeder Median der Zahl seiner zehn Anfragen, die ein neues Isolate trafen. Lokal haben sich weder die erste Anfrage noch der Speicher von `workerd` über die Streuung zwischen den Läufen hinaus verändert.
+
 ## Eine langsame Navigation zeigt ihr Skeleton sofort [#a-slow-navigation-shows-its-skeleton-at-once]
 
 `src/router.tsx` setzt `defaultPendingMs` auf <RepositoryFact name="navigationPendingMs" unit="millisecond" /> und `defaultPendingMinMs` auf <RepositoryFact name="navigationPendingMinMs" unit="millisecond" />, aus `src/data/navigation.constants.ts`. Mit den Standardwerten von TanStack Router, einer Sekunde und einer halben Sekunde, zeigte eine langsame Navigation eine volle Sekunde lang nichts außer einer neuen Adresse: Ein erster Klick auf **Dokumentation** auf einem neuen Isolate dauerte etwa 1,6 Sekunden und zeigte das Skeleton der Dokumentation erst nach einer Sekunde oder gar nicht, und ein Klick von einer Docs-Seite zu einer anderen, deren Routen `pendingMs: Number.POSITIVE_INFINITY` hatten, behielt die vorherige Seite während der gesamten Wartezeit.

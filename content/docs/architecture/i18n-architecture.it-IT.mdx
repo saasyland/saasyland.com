@@ -20,6 +20,7 @@ Le traduzioni si trovano in `messages/<locale>/<namespace>.json`. Il nome del fi
 - **Le route di layout** dichiarano `const NAMESPACES = [...] as const` e fanno lo stesso.
 - **`TranslationsProvider`** avvolge il body del documento nella shell radice. Combina i namespace radice con gli `staticData.namespaces` delle route corrispondenti e passa il risultato a `IntlProvider`, così ogni schermata, comprese quelle di errore, risulta tradotta.
 - **Nel browser**, la prima pagina legge i suoi messaggi dalla cache delle query che il server invia con l’HTML. `loadNamespace` importa `i18n.loaders.ts`, i loader di tutti i file di messaggi, solo quando una navigazione richiede un namespace che la cache non contiene ancora (vedi [Prestazioni](/docs/conventions/performance#load-messages-when-a-page-needs-them)).
+- **Nel Worker**, `i18n.vite.ts` sostituisce quei loader con un modulo per locale, così il Worker destinato al deploy contiene un file di messaggi per locale invece di uno per namespace (vedi [Prestazioni](/docs/conventions/performance#the-worker-loads-a-locales-messages-as-one-module)).
 - **Le email** caricano il proprio namespace sul server con `loadNamespace` nel caso d’uso che le invia.
 
 ## `src/integrations/use-intl`
@@ -33,6 +34,7 @@ Le traduzioni si trovano in `messages/<locale>/<namespace>.json`. Il nome del fi
 | `i18n.paths.ts`      | `localizePathname`, `localizeHref`, `deLocalizePathname`, `canonicalizePathname`, `localeLinks`     |
 | `i18n.tree.ts`       | `toNamespace`, `buildMessageTree`, `overlayMessages`                                                |
 | `i18n.utils.ts`      | `getCurrentLocale`, `localizeUrl`, `deLocalizeUrl`                                                  |
+| `i18n.vite.ts`       | `i18nVitePlugins`, con cui le build del Worker caricano i messaggi di ogni locale da un solo modulo |
 
 ## Link
 

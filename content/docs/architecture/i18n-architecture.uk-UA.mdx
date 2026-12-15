@@ -20,6 +20,7 @@ description: "Як локалі відображаються в URL-адреса
 - **Маршрути макетів** оголошують `const NAMESPACES = [...] as const` і роблять те саме.
 - **`TranslationsProvider`** обгортає тіло документа в кореневій оболонці. Він поєднує кореневі простори імен зі `staticData.namespaces` зіставлених маршрутів і передає результат в `IntlProvider`, тож перекладено кожен екран, включно з екранами помилок.
 - **У браузері** перша сторінка читає свої повідомлення з кешу запитів, який сервер надсилає разом з HTML. `loadNamespace` імпортує `i18n.loaders.ts`, loader-функції всіх файлів повідомлень, лише тоді, коли навігації потрібен простір імен, якого в кеші ще немає (див. [Продуктивність](/docs/conventions/performance#load-messages-when-a-page-needs-them)).
+- **У Worker** `i18n.vite.ts` замінює ці loader-функції одним модулем на локаль, тож Worker для розгортання має один файл повідомлень на локаль замість одного на простір імен (див. [Продуктивність](/docs/conventions/performance#the-worker-loads-a-locales-messages-as-one-module)).
 - **Листи** завантажують свій простір імен на сервері через `loadNamespace` у сценарії використання, який їх надсилає.
 
 ## `src/integrations/use-intl`
@@ -33,6 +34,7 @@ description: "Як локалі відображаються в URL-адреса
 | `i18n.paths.ts`      | `localizePathname`, `localizeHref`, `deLocalizePathname`, `canonicalizePathname`, `localeLinks`     |
 | `i18n.tree.ts`       | `toNamespace`, `buildMessageTree`, `overlayMessages`                                                |
 | `i18n.utils.ts`      | `getCurrentLocale`, `localizeUrl`, `deLocalizeUrl`                                                  |
+| `i18n.vite.ts`       | `i18nVitePlugins`, з яким збірки Worker завантажують повідомлення кожної локалі з одного модуля     |
 
 ## Посилання
 

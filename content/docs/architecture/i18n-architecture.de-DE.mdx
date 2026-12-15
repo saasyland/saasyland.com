@@ -20,6 +20,7 @@ SaaSy Land liefert <RepositoryFact name="languages" /> Locales aus: <RepositoryF
 - **Layout-Routen** deklarieren `const NAMESPACES = [...] as const` und gehen genauso vor.
 - **`TranslationsProvider`** umschließt den Body des Dokuments in der Root-Shell. Er kombiniert die Root-Namespaces mit den `staticData.namespaces` der passenden Routen und übergibt das Ergebnis an `IntlProvider`, sodass jeder Bildschirm übersetzt ist, auch Fehlerbildschirme.
 - **Im Browser** liest die erste Seite ihre Nachrichten aus dem Query-Cache, den der Server mit dem HTML schickt. `loadNamespace` importiert `i18n.loaders.ts`, die Loader aller Nachrichtendateien, erst wenn eine Navigation einen Namespace braucht, den der Cache noch nicht enthält (siehe [Performance](/docs/conventions/performance#load-messages-when-a-page-needs-them)).
+- **Im Worker** ersetzt `i18n.vite.ts` diese Loader durch ein Modul pro Locale, sodass der deployte Worker eine Nachrichtendatei pro Locale enthält statt einer pro Namespace (siehe [Performance](/docs/conventions/performance#the-worker-loads-a-locales-messages-as-one-module)).
 - **E-Mails** laden ihren Namespace auf dem Server mit `loadNamespace`, und zwar in dem Use-Case, der sie versendet.
 
 ## `src/integrations/use-intl`
@@ -33,6 +34,7 @@ SaaSy Land liefert <RepositoryFact name="languages" /> Locales aus: <RepositoryF
 | `i18n.paths.ts`      | `localizePathname`, `localizeHref`, `deLocalizePathname`, `canonicalizePathname`, `localeLinks`     |
 | `i18n.tree.ts`       | `toNamespace`, `buildMessageTree`, `overlayMessages`                                                |
 | `i18n.utils.ts`      | `getCurrentLocale`, `localizeUrl`, `deLocalizeUrl`                                                  |
+| `i18n.vite.ts`       | `i18nVitePlugins`, mit dem die Worker-Builds die Nachrichten jeder Locale aus einem Modul laden     |
 
 ## Links
 

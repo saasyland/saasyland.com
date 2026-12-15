@@ -1,0 +1,1 @@
+- Changed: the deployed Worker loads each locale's messages from one module instead of one file per namespace, which takes it from 2,435 to 842 files, and `WORKER_MAX_FILES` falls from 2,450 to 1,000. The browser still loads only the namespaces a page reads. See [Performance](/docs/conventions/performance#the-worker-loads-a-locales-messages-as-one-module).

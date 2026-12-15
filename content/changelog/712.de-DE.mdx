@@ -1,0 +1,1 @@
+- Geändert: Der deployte Worker lädt die Nachrichten jeder Locale aus einem Modul statt aus einer Datei pro Namespace, was ihn von 2.435 auf 842 Dateien bringt, und `WORKER_MAX_FILES` sinkt von 2.450 auf 1.000. Der Browser lädt weiterhin nur die Namespaces, die eine Seite liest. Siehe [Performance](/docs/conventions/performance#the-worker-loads-a-locales-messages-as-one-module).

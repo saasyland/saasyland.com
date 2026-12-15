@@ -1,7 +1,6 @@
 import { createMiddleware, createServerOnlyFn } from "@tanstack/react-start"
 import { getRequest } from "@tanstack/react-start/server"
 import { getIP, isAPIError } from "better-auth/api"
-import * as zod from "zod"
 
 import { type Permission, hasPermission, lacksStaffTwoFactor } from "~/src/integrations/better-auth/auth.access"
 import { authErrorKey } from "~/src/integrations/better-auth/auth.errors"
@@ -11,31 +10,26 @@ import { getRequestSession } from "~/src/integrations/better-auth/auth.session"
 import { AppError, ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { withinRateLimit } from "~/src/modules/rate-limit/rate-limit.limiter"
 
+import { withRequest } from "~/src/lib/with-request"
+
 const UNKNOWN_CLIENT = "unknown"
 
 export const clientAddress = createServerOnlyFn((headers: Headers): string => getIP(headers, auth.options) ?? UNKNOWN_CLIENT)
 
-const handleRequestError = (error: unknown): never => {
-  if (error instanceof AppError) {
-    throw new AppError(error.code)
-  }
+const translateAuthApiError = (error: unknown): never => {
   if (isAPIError(error)) {
     throw new AppError(ERROR_CODES.AUTH_API_ERROR, authErrorKey(error))
   }
-  if (error instanceof zod.ZodError) {
-    throw new AppError(ERROR_CODES.VALIDATION)
-  }
-  console.error("Server function failed", error)
-  throw new AppError(ERROR_CODES.INTERNAL_ERROR)
+  throw error
 }
 
-export const withRequest = createMiddleware({ type: "function" }).server(({ next }) =>
-  next({ context: { requestHeaders: getRequest().headers } }).catch(handleRequestError),
-)
+const withAuthErrors = createMiddleware({ type: "function" })
+  .middleware([withRequest])
+  .server(({ next }) => next().catch(translateAuthApiError))
 
 export const authorized = (permission?: Permission) =>
   createMiddleware({ type: "function" })
-    .middleware([withRequest])
+    .middleware([withAuthErrors])
     .server(async ({ next }) => {
       const session = await getRequestSession(getRequest())
       if (!session) {
@@ -52,7 +46,7 @@ export const authorized = (permission?: Permission) =>
 
 export const withRateLimit = (kind: string, { max, window }: { readonly max: number; readonly window: number }) =>
   createMiddleware({ type: "function" })
-    .middleware([withRequest])
+    .middleware([withAuthErrors])
     .server(async ({ context, next }) => {
       if (!(await withinRateLimit({ key: `${kind}:${clientAddress(context.requestHeaders)}`, limit: max, windowSeconds: window }))) {
         throw new AppError(ERROR_CODES.TOO_MANY_REQUESTS)

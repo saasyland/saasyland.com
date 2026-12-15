@@ -5,8 +5,7 @@ import { useRouter } from "@tanstack/react-router"
 import { ChevronsUpDown, Keyboard, LayoutDashboard, Settings } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
-
+import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import { getUserInitials } from "~/src/modules/user/user.utils"
 
 import { DropdownMenu, DropdownMenuItem, DropdownMenuTrigger } from "~/src/presentation/components/shadcn/dropdown-menu"

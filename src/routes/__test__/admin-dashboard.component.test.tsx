@@ -18,7 +18,6 @@ import { rangeLabel } from "~/src/platform/testing/lib/time-range-labels"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
-import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { LOCALE_REWRITE } from "~/src/integrations/use-intl/i18n.utils"
 
@@ -35,6 +34,7 @@ import { newLearnersQuery } from "~/src/modules/lesson-progress/use-cases/get-ne
 import { licenseCountsQuery } from "~/src/modules/license/use-cases/get-license-counts"
 import { newSubscribersQuery } from "~/src/modules/newsletter-subscriber/use-cases/get-new-subscribers"
 import { revenueQuery } from "~/src/modules/order/use-cases/get-revenue"
+import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import { userSignupsQuery } from "~/src/modules/user/use-cases/get-user-signups"
 
 import { Route as DashboardRoute } from "~/src/routes/admin.index"

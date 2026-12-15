@@ -87,7 +87,7 @@ const triggerConfettiMock = vi.hoisted(() => vi.fn<() => void>())
 const overlayMock = vi.hoisted(() => vi.fn<typeof openCheckoutOverlay>())
 const withdrawalContractMock = vi.hoisted(() => vi.fn<() => ReturnType<typeof getWithdrawalContract>>())
 
-vi.mock(import("~/src/integrations/better-auth/auth.session"), async (importOriginal) => {
+vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (importOriginal) => {
   const actual = await importOriginal()
   return { ...actual, getCurrentSessionQuery: { ...actual.getCurrentSessionQuery, queryFn: sessionRequest } }
 })

@@ -2,7 +2,6 @@ import { queryOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
 import { and, asc, eq, inArray } from "drizzle-orm"
 
-import { withRequest } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { localize } from "~/src/modules/_core/utils/localized-text"
@@ -17,6 +16,8 @@ import { isBeingRecorded, playableVideo } from "~/src/modules/lesson/lesson.play
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 import { resolveViewer } from "~/src/modules/lesson/lesson.viewer"
 import { video } from "~/src/modules/video/video.schema"
+
+import { withRequest } from "~/src/lib/with-request"
 
 const readCourses = () =>
   db

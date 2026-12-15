@@ -8,12 +8,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { AppError, ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { SESSION_QUERY_KEYS } from "~/src/modules/session/session.constants"
+import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import type { updatePreferencesMutation } from "~/src/modules/user/use-cases/update-preferences"
 import { USER_MUTATION_KEYS } from "~/src/modules/user/user.constants"
 
@@ -33,7 +33,7 @@ const sessionRequest = vi.hoisted(() => vi.fn())
 vi.mock(import("~/src/modules/user/use-cases/update-preferences"), () => ({
   updatePreferencesMutation: { mutationFn: save, mutationKey: USER_MUTATION_KEYS.UPDATE_PREFERENCES },
 }))
-vi.mock(import("~/src/integrations/better-auth/auth.session"), async (importOriginal) => {
+vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (importOriginal) => {
   const actual = await importOriginal()
   return { ...actual, getCurrentSessionQuery: { ...actual.getCurrentSessionQuery, queryFn: sessionRequest } }
 })

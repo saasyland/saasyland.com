@@ -281,7 +281,7 @@ a każda funkcja serwerowa, która potrzebuje zalogowanego użytkownika, urucham
 ```ts title="src/integrations/better-auth/auth.middleware.ts"
 export const authorized = (permission?: Permission) =>
   createMiddleware({ type: "function" })
-    .middleware([withRequest])
+    .middleware([withAuthErrors])
     .server(async ({ next }) => {
       const session = await getRequestSession(getRequest())
       if (!session) {

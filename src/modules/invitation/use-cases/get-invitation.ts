@@ -2,7 +2,6 @@ import { queryOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
 import { eq } from "drizzle-orm"
 
-import { withRequest } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { INVITATION_QUERY_KEYS } from "~/src/modules/invitation/invitation.constants"
@@ -12,6 +11,7 @@ import { invitationStatus } from "~/src/modules/invitation/invitation.utils"
 import { invitationZodSchemas } from "~/src/modules/invitation/invitation.zod"
 
 import { sha256Hex } from "~/src/lib/hex"
+import { withRequest } from "~/src/lib/with-request"
 
 export const getInvitation = createServerFn({ method: "GET" })
   .middleware([withRequest])

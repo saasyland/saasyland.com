@@ -51,7 +51,7 @@ const network = vi.hoisted(() => {
   return answer
 })
 
-vi.mock(import("~/src/integrations/better-auth/auth.session"), async (importOriginal) => {
+vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (importOriginal) => {
   const actual = await importOriginal()
   return { ...actual, getCurrentSessionQuery: { ...actual.getCurrentSessionQuery, queryFn: sessionRequest } }
 })

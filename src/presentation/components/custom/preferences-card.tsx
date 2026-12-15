@@ -6,12 +6,12 @@ import { LocateFixed } from "lucide-react"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
-import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
 import { validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { SESSION_QUERY_KEYS } from "~/src/modules/session/session.constants"
+import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import { updatePreferencesMutation } from "~/src/modules/user/use-cases/update-preferences"
 import { TIMEZONE_CODES } from "~/src/modules/user/user.constants"
 import { userZodSchemas } from "~/src/modules/user/user.zod"

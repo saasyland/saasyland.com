@@ -27,11 +27,11 @@ Better-Auth-Statements, die Admins gewährt werden (`adminAc.statements`):
 
 ## Wo Berechtigungen geprüft werden
 
-Jeder Use-Case in `src/modules/*/use-cases/` nach dem `authorized`-Aufruf, den er ausführt; `authorized()` verlangt eine Session und keine Berechtigung:
+Jeder Use-Case in `src/modules/*/use-cases/` unter seinem Dateinamen und jede andere Serverfunktion in `src/lib` und `src/integrations` unter ihrem exportierten Namen, nach dem `authorized`-Aufruf, den sie ausführen; `authorized()` verlangt eine Session und keine Berechtigung:
 
 <RepositoryTable name="permissionChecks" columns={["Middleware", "Use Cases"]} />
 
-Die Serverfunktionen ohne `authorized` führen `withRequest` oder `withRateLimit` aus und brauchen keine Session: <RepositoryFact name="publicUseCases" />. Außerhalb der Use-Cases prüfen `requireAdmin` im `/admin`-Layout und die Weiterleitung nach der Anmeldung `admin: ["access"]` mit `hasPermission`, und `resolveViewer` (`lesson.viewer.ts`) lässt die Inhaber von `course: ["read"]` jede Lektion ansehen und ihre Materialien herunterladen, unabhängig von der Zugriffsstufe der Lektion.
+Die Serverfunktionen ohne `authorized` führen `withRequest` oder `withRateLimit` aus und brauchen keine Session: <RepositoryFact name="publicUseCases" />. Außerhalb der Serverfunktionen prüfen `requireAdmin` im `/admin`-Layout und die Weiterleitung nach der Anmeldung `admin: ["access"]` mit `hasPermission`, und `resolveViewer` (`lesson.viewer.ts`) lässt die Inhaber von `course: ["read"]` jede Lektion ansehen und ihre Materialien herunterladen, unabhängig von der Zugriffsstufe der Lektion.
 
 <RepositoryFact name="uncheckedStatements" /> sind deklariert, werden aber noch von keiner Serverfunktion geprüft.
 

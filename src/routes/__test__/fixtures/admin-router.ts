@@ -5,7 +5,8 @@ import { expect, vi } from "vite-plus/test"
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { auth } from "~/src/integrations/better-auth/auth.server"
-import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
+
+import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { getRouter } from "~/src/router"
 

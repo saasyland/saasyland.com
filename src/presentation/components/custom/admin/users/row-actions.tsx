@@ -7,8 +7,9 @@ import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
 import { ROLE_CODES, ROLE_VALUES } from "~/src/integrations/better-auth/auth.roles"
-import { getCurrentSessionQuery, removeUserData } from "~/src/integrations/better-auth/auth.session"
+import { removeUserData } from "~/src/integrations/better-auth/auth.session"
 
+import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import { impersonateUserMutation } from "~/src/modules/user/use-cases/impersonate-user"
 import { setUserRoleMutation } from "~/src/modules/user/use-cases/set-user-role"
 import { unbanUserMutation } from "~/src/modules/user/use-cases/unban-user"

@@ -2,11 +2,11 @@ import { env } from "cloudflare:workers"
 
 import { QueryClient } from "@tanstack/react-query"
 import { afterEach, expect, it, vi } from "vite-plus/test"
-import * as zod from "zod"
 
 import { flushWaitUntil } from "~/src/platform/testing/mocks/cloudflare"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 
 import { GITHUB_API_HEADERS, GITHUB_REPOSITORY_API_URL } from "~/src/data/github"
 import { STAR_COUNT_REFRESH_AFTER_MS } from "~/src/data/repository-stars"
@@ -84,17 +84,22 @@ it.each([null, 10, {}, { stargazers_count: "wrong" }, { stargazers_count: -1 }, 
     vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json(payload))
     const put = vi.spyOn(env.CACHE, "put")
 
-    await expect(getStarCount()).rejects.toThrow(zod.ZodError)
+    await expect(getStarCount()).rejects.toMatchObject({ code: ERROR_CODES.VALIDATION })
     expect(put).not.toHaveBeenCalled()
   },
 )
 
-it("allows the query to retry a cold-cache request after GitHub recovers", async () => {
+it("allows the query to retry a cold-cache request after GitHub recovers, and keeps GitHub's error out of the answer", async () => {
   const fetch = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(new Response(undefined, { status: 503 }))
   fetch.mockResolvedValue(Response.json({ stargazers_count: 456 }))
+  const logged = vi.spyOn(console, "error").mockImplementation(() => {})
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 
-  await expect(client.query(starCountQuery)).rejects.toThrow("GitHub repository request failed (503)")
+  await expect(client.query(starCountQuery)).rejects.toMatchObject({ code: ERROR_CODES.INTERNAL_ERROR })
+  expect(logged).toHaveBeenCalledWith(
+    "Server function failed",
+    expect.objectContaining({ message: "GitHub repository request failed (503)" }),
+  )
   expect(client.getQueryData(starCountQuery.queryKey)).toBeUndefined()
   expect(await client.query(starCountQuery)).toBe(456)
 })

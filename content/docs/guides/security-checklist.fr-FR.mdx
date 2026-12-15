@@ -31,7 +31,7 @@ Parcourez la liste pour chaque changement qui ajoute une page, une opération, u
 ## Erreurs
 
 - [ ] Les échecs attendus lèvent un `AppError` avec un code de `ERROR_CODES`.
-- [ ] Rien d’autre n’atteint le client : `withRequest` journalise les erreurs inconnues et les remplace par `INTERNAL_ERROR`.
+- [ ] Rien d’autre n’atteint le client : toutes les fonctions serveur exécutent `withRequest`, qui journalise les erreurs inconnues et les remplace par `INTERNAL_ERROR`.
 - [ ] Les composants affichent les erreurs via `useErrorMessage`, jamais via le `error.message` brut.
 
 ## Secrets et code réservé au serveur

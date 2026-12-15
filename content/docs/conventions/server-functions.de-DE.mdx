@@ -42,7 +42,7 @@ Dieselbe Datei exportiert die Optionen, die Aufrufer verwenden: `<name>Mutation`
 
 ## Middleware
 
-Alle drei stammen aus `src/integrations/better-auth/auth.middleware.ts`, `RATE_LIMITS` aus `src/modules/rate-limit/rate-limit.constants.ts`.
+`authorized` und `withRateLimit` stammen aus `src/integrations/better-auth/auth.middleware.ts`, `withRequest` aus `src/lib/with-request.ts`, damit auch Code außerhalb des Auth-Features es ausführt, etwa die Sternzahl von GitHub. `RATE_LIMITS` stammt aus `src/modules/rate-limit/rate-limit.constants.ts`.
 
 | Middleware                                   | Verwenden für                                                                    | Ergänzt in `context`        |
 | -------------------------------------------- | -------------------------------------------------------------------------------- | --------------------------- |
@@ -54,7 +54,7 @@ Alle drei stammen aus `src/integrations/better-auth/auth.middleware.ts`, `RATE_L
 
 Eine sensible Operation eines angemeldeten Nutzers kombiniert beides: `change-password.ts` verwendet `[withRateLimit("change-password", RATE_LIMITS.SENSITIVE), authorized()]`. `kind` benennt die Operation in kebab-case und dient als Schlüssel ihres Zählers.
 
-`authorized` und `withRateLimit` führen zuerst `withRequest` aus, sodass jede Serverfunktion dieselbe Fehlerbehandlung erhält.
+`authorized` und `withRateLimit` führen zuerst `withRequest` aus, sodass jede Serverfunktion dieselbe Fehlerbehandlung erhält. `src/__test__/server-function-middleware.test.ts` schlägt bei einer `createServerFn`-Kette in `src` fehl, die vor `.handler(` keine der drei ausführt.
 
 Vor jeder Middleware durchläuft jeder Request an eine Serverfunktion die Same-Origin-Prüfung, die `src/start.ts` als Request-Middleware von TanStack Start registriert (`createCsrfMiddleware`): Ein Request, den der Browser nicht als Request von diesem Origin kennzeichnet, erhält `403 Forbidden` und erreicht weder Middleware noch Handler.
 
@@ -104,7 +104,7 @@ Servercode wirft `AppError` mit einem Code aus `ERROR_CODES` in `src/modules/_co
 - Ein Fehler, der in jedem Feature auftreten kann, bekommt seinen Code in `ERROR_CODES` und eine Meldung unter `errors.codes` in jeder Locale. Der Code ist alles, was der Browser erhält. Eine Ablehnung, die nur ein Feature erklärt, gehört dagegen zum Ergebnis seiner Serverfunktion: `startCheckout` gibt für ein Konto, das bereits eine aktive Lizenz hat, `{ alreadyActive: true }` zurück, und die Checkout-Schaltfläche zeigt `buy.alreadyActive` aus `pages.license`.
 - Erkenne eine fehlende Zeile am Ergebnis (`const [row] = await ... .returning(...)`, dann `if (row === undefined)`), nicht mit einer zweiten Abfrage.
 - Mache aus einer Unique-Verletzung mit `.catch(rethrowAsConflict)` aus `src/integrations/drizzle-orm/drizzle.errors.ts` ein `CONFLICT`, wie es `create-course.ts` und `update-course.ts` tun.
-- `withRequest` wirft einen `AppError` nur mit seinem Code erneut, bildet Fehler von Better Auth und Zod ab und loggt alles andere, bevor es mit `INTERNAL_ERROR` antwortet, sodass weder Stacktrace noch SQL den Browser erreicht.
+- `withRequest` wirft einen `AppError` nur mit seinem Code erneut, bei `AUTH_API_ERROR` mit seinem Auth-Fehlerschlüssel, macht Zod-Fehler zu `VALIDATION` und loggt alles andere, bevor es mit `INTERNAL_ERROR` antwortet, sodass weder Stacktrace noch SQL den Browser erreicht. `authorized` und `withRateLimit` machen vorher aus einem Better-Auth-API-Fehler `AUTH_API_ERROR`; hinter `withRequest` allein wird ein solcher Fehler geloggt und mit `INTERNAL_ERROR` beantwortet.
 - Im Browser macht `useErrorMessage()` aus `src/hooks/use-error-message.ts` aus jedem Fehler den übersetzten Text `errors.codes.<CODE>` oder `auth.errors.<key>`. Formulare zeigen ihn mit `toast.error(errorMessage(error))` an.
 - In einem Routen-Loader macht `.catch(rethrowAsNotFound)` aus `src/lib/not-found.ts` aus `NOT_FOUND` die Not-found-Seite des Routers.
 - Eine Serverfunktion meldet einen fehlenden Datensatz oder eine Ablehnung mit einem Code von `AppError`, nie mit `redirect()` oder `notFound()` des Routers, und der Loader, der auf sie wartet, entscheidet, was die Seite tut. Heute wirft keine Serverfunktion eines von beiden, deshalb ruft nichts `useServerFn` auf. Eine, die umleiten muss, wird über eine Query oder Mutation erreicht, deren Umleitungen `setupRouterSsrQueryIntegration` folgt, oder über `useServerFn`; ein `notFound()` nur über eine Query, auf die ein Loader wartet. `src/__test__/server-function-control-flow.test.ts` schlägt fehl, wenn eine Serverfunktion, die eines davon wirft, auf anderem Weg erreicht wird.

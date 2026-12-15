@@ -42,7 +42,7 @@ export const updateCourseMutation = mutationOptions({
 
 ## Middleware
 
-Усі три надходять із `src/integrations/better-auth/auth.middleware.ts`, а `RATE_LIMITS` — із `src/modules/rate-limit/rate-limit.constants.ts`.
+`authorized` і `withRateLimit` надходять із `src/integrations/better-auth/auth.middleware.ts`, а `withRequest` — із `src/lib/with-request.ts`, щоб його виконував і код поза можливістю автентифікації, як-от кількість зірок на GitHub. `RATE_LIMITS` надходить із `src/modules/rate-limit/rate-limit.constants.ts`.
 
 | Middleware                                   | Для чого                                                                   | Додає до `context`        |
 | -------------------------------------------- | -------------------------------------------------------------------------- | ------------------------- |
@@ -54,7 +54,7 @@ export const updateCourseMutation = mutationOptions({
 
 Чутлива операція користувача, який увійшов, поєднує обидва види: `change-password.ts` використовує `[withRateLimit("change-password", RATE_LIMITS.SENSITIVE), authorized()]`. `kind` називає операцію в kebab-case і є ключем її лічильника.
 
-`authorized` і `withRateLimit` спершу запускають `withRequest`, тож кожна серверна функція отримує однакову обробку помилок.
+`authorized` і `withRateLimit` спершу запускають `withRequest`, тож кожна серверна функція отримує однакову обробку помилок. `src/__test__/server-function-middleware.test.ts` падає на ланцюжку `createServerFn` у `src`, який не виконує жодного з трьох перед `.handler(`.
 
 Ще до будь-якого з них кожен запит до серверної функції проходить перевірку того самого джерела, яку `src/start.ts` реєструє як middleware запитів TanStack Start (`createCsrfMiddleware`): запит, який браузер не позначив як запит із цього самого джерела, отримує `403 Forbidden` і не доходить до жодного middleware чи handler.
 
@@ -104,7 +104,7 @@ export const ROLES = {
 - Збій, який може статися в будь-якій можливості, отримує свій код в `ERROR_CODES` і повідомлення в `errors.codes` у кожній локалі. Браузер отримує лише код. Відмова, яку пояснює лише одна можливість, натомість входить до результату його серверної функції: `startCheckout` повертає `{ alreadyActive: true }` для облікового запису, який уже має активну ліцензію, а кнопка оплати показує `buy.alreadyActive` з `pages.license`.
 - Визначайте відсутність рядка за результатом (`const [row] = await ... .returning(...)`, потім `if (row === undefined)`), а не другим запитом.
 - Перетворюйте порушення унікальності на `CONFLICT` через `.catch(rethrowAsConflict)` з `src/integrations/drizzle-orm/drizzle.errors.ts`, як це роблять `create-course.ts` і `update-course.ts`.
-- `withRequest` повторно викидає `AppError` лише з його кодом, перетворює помилки Better Auth і Zod, а все інше логує, перш ніж відповісти `INTERNAL_ERROR`, тож жоден стек викликів чи SQL не потрапляє в браузер.
+- `withRequest` повторно викидає `AppError` лише з його кодом, а для `AUTH_API_ERROR` — ще й із ключем помилки автентифікації, перетворює помилки Zod на `VALIDATION`, а все інше логує, перш ніж відповісти `INTERNAL_ERROR`, тож жоден стек викликів чи SQL не потрапляє в браузер. `authorized` і `withRateLimit` перед цим перетворюють помилку API Better Auth на `AUTH_API_ERROR`; якщо працює лише `withRequest`, така помилка логується й повертається як `INTERNAL_ERROR`.
 - У браузері `useErrorMessage()` з `src/hooks/use-error-message.ts` перетворює будь-яку помилку на перекладений текст `errors.codes.<CODE>` або `auth.errors.<key>`. Форми показують його через `toast.error(errorMessage(error))`.
 - У loader маршруту `.catch(rethrowAsNotFound)` з `src/lib/not-found.ts` перетворює `NOT_FOUND` на сторінку «не знайдено» роутера.
 - Серверна функція повідомляє про відсутній запис або відмову кодом `AppError`, ніколи через `redirect()` чи `notFound()` роутера, а що робитиме сторінка, вирішує loader, який на неї чекає. Сьогодні жодна серверна функція не кидає ні того, ні іншого, тому ніщо не викликає `useServerFn`. Функцію, що має перенаправити, викликають через запит або мутацію, чиї перенаправлення обробляє `setupRouterSsrQueryIntegration`, або через `useServerFn`; `notFound()` — лише через запит, на який чекає loader. `src/__test__/server-function-control-flow.test.ts` не проходить, коли серверну функцію, що кидає одне з них, викликають інакше.

@@ -4,7 +4,6 @@ import { type QueryClient, queryOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
 import { and, asc, eq } from "drizzle-orm"
 
-import { withRequest } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
@@ -30,6 +29,8 @@ import { lessonZodSchemas } from "~/src/modules/lesson/lesson.zod"
 import { createPlayback } from "~/src/modules/video/video.playback"
 import { video } from "~/src/modules/video/video.schema"
 import type { Video } from "~/src/modules/video/video.types"
+
+import { withRequest } from "~/src/lib/with-request"
 
 const readDetails = ({ courseId, lessonSlug }: { readonly courseId: string; readonly lessonSlug: string }) =>
   db

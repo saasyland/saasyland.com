@@ -2,4 +2,8 @@ import { env } from "cloudflare:workers"
 
 import { createServerFn } from "@tanstack/react-start"
 
-export const getAffonsoProgramId = createServerFn({ method: "GET" }).handler(() => env.AFFONSO_PROGRAM_ID)
+import { withRequest } from "~/src/lib/with-request"
+
+export const getAffonsoProgramId = createServerFn({ method: "GET" })
+  .middleware([withRequest])
+  .handler(() => env.AFFONSO_PROGRAM_ID)

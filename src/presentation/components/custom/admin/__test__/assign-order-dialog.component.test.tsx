@@ -8,7 +8,6 @@ import { fill } from "~/src/platform/testing/lib/fill"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
-import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
 import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { AppError, ERROR_CODES } from "~/src/modules/_core/constants/errors"
@@ -17,6 +16,7 @@ import { LICENSE_ASSIGNMENT_REFUSAL, LICENSE_MUTATION_KEYS, LICENSE_QUERY_KEYS }
 import type { License } from "~/src/modules/license/license.types"
 import type { assignUnlicensedOrderMutation } from "~/src/modules/license/use-cases/assign-unlicensed-order"
 import { unlicensedOrdersQuery } from "~/src/modules/license/use-cases/get-unlicensed-orders"
+import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import { USER_QUERY_KEYS } from "~/src/modules/user/user.constants"
 
 import { adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"

@@ -60,7 +60,7 @@ export class AppError extends Error {
 }
 ```
 
-Les fonctions serveur lèvent des `AppError`. Le middleware `withRequest` normalise tout le reste : les erreurs de l’API Better Auth deviennent `AUTH_API_ERROR` avec la clé d’erreur Better Auth comme message, les erreurs Zod deviennent `VALIDATION`, et les erreurs inconnues sont journalisées puis deviennent `INTERNAL_ERROR`. Dans le navigateur, `useErrorMessage()` de `src/hooks/use-error-message.ts` fait correspondre le message aux traductions `auth.errors.*` ou `errors.codes.*`.
+Les fonctions serveur lèvent des `AppError`. Le middleware `withRequest` (`src/lib/with-request.ts`) normalise tout le reste : les erreurs Zod deviennent `VALIDATION`, et les erreurs inconnues sont journalisées puis deviennent `INTERNAL_ERROR`. Avant lui, `authorized` et `withRateLimit` transforment les erreurs de l’API Better Auth en `AUTH_API_ERROR` avec la clé d’erreur Better Auth comme message, que `withRequest` conserve. Dans le navigateur, `useErrorMessage()` de `src/hooks/use-error-message.ts` fait correspondre le message aux traductions `auth.errors.*` ou `errors.codes.*`.
 
 ## Pages associées
 

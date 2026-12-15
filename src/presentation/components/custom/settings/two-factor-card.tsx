@@ -6,9 +6,9 @@ import { useTranslations } from "use-intl/react"
 
 import { lacksStaffTwoFactor } from "~/src/integrations/better-auth/auth.access"
 import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
-import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
 
 import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts"
+import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import { TWO_FACTOR_MUTATION_KEYS } from "~/src/modules/two-factor/two-factor.constants"
 
 import { SETTINGS_ACTIONS_CLASS, SETTINGS_ROW_CLASS, TWO_FACTOR_INTENT, type TwoFactorIntent } from "~/src/data/auth"

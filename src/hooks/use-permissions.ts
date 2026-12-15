@@ -5,7 +5,8 @@ import { useRouter } from "@tanstack/react-router"
 
 import { type Permission, hasPermission } from "~/src/integrations/better-auth/auth.access"
 import { opensPage } from "~/src/integrations/better-auth/auth.routes"
-import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
+
+import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 const useRole = (): string | null | undefined => useQuery(getCurrentSessionQuery).data?.user.role
 

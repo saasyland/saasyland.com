@@ -61,7 +61,7 @@ The CLI's template bundles stay in a private R2 bucket too. The CLI licence API 
 
 - Server functions that take input parse it with a Zod schema before the handler runs.
 - Better Auth's own endpoints follow the same rules as the forms: `enforceInputPolicy` in `auth.hooks.ts` runs before every endpoint that accepts a password, name, email or image and answers `400` with `VALIDATION_ERROR` when the body fails its schema.
-- `withRequest` turns unexpected errors into `INTERNAL_ERROR` and logs the original on the server, so internal details never reach the client.
+- `withRequest`, which every server function runs, directly or through `authorized` or `withRateLimit` (`src/__test__/server-function-middleware.test.ts` fails one that does not), turns unexpected errors into `INTERNAL_ERROR` and logs the original on the server, so internal details never reach the client.
 - `callbackPathSchema` (`auth.zod.ts`) accepts a return path only when it starts with a single `/` and holds no control character and no backslash, because a URL parser drops a tab or a line break and would read `/`, a tab and `/evil.example` as `//evil.example`, another site.
 - Polar webhooks are verified with `POLAR_WEBHOOK_SECRET` before any licence changes.
 - Secrets are read from `cloudflare:workers` only by server code: server-only modules, server function handlers and helpers that only they import. `scripts/verify-build.ts` fails the build when a client asset imports `cloudflare:workers`.

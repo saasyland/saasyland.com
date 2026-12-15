@@ -5,12 +5,13 @@ import { Link } from "@tanstack/react-router"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
-import { getCurrentSessionQuery, refreshUserData } from "~/src/integrations/better-auth/auth.session"
+import { refreshUserData } from "~/src/integrations/better-auth/auth.session"
 
 import { signOutUserMutation } from "~/src/modules/account/use-cases/sign-out-user"
 import { INVITATION_QUERY_KEYS, INVITATION_STATUS, type InvitationStatus } from "~/src/modules/invitation/invitation.constants"
 import { claimInvitationMutation } from "~/src/modules/invitation/use-cases/claim-invitation"
 import { invitationQuery } from "~/src/modules/invitation/use-cases/get-invitation"
+import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
 import { useErrorMessage } from "~/src/hooks/use-error-message"

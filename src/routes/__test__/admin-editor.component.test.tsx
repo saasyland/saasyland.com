@@ -10,10 +10,10 @@ import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/r
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
-import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { DEFAULT_PERIOD } from "~/src/modules/_core/utils/time-series"
+import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { Route as AdminRoute } from "~/src/routes/admin"
 import { Route as DashboardRoute } from "~/src/routes/admin.index"

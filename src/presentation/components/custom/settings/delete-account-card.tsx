@@ -8,12 +8,12 @@ import { useTranslations } from "use-intl/react"
 
 import { AUTH_PROVIDER, EMAIL_LINK_LIFETIME_HOURS } from "~/src/integrations/better-auth/auth.constants"
 import { AUTH_VALIDATION_PARAMS } from "~/src/integrations/better-auth/auth.constraints"
-import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
 import { fieldErrorMessage, isFieldInvalid, validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 
 import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts"
 import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
+import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import { requestAccountDeletionMutation } from "~/src/modules/user/use-cases/request-account-deletion"
 import { userZodSchemas } from "~/src/modules/user/user.zod"
 

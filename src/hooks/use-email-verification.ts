@@ -1,7 +1,6 @@
 import { type Query, useQuery } from "@tanstack/react-query"
 
-import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
-
+import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import { VERIFICATION_POLL_MS } from "~/src/modules/verification/verification.constants"
 
 type SessionQuery = Query<Awaited<ReturnType<NonNullable<typeof getCurrentSessionQuery.queryFn>>>>

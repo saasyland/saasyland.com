@@ -708,15 +708,15 @@ Better Auth's configuration, roles, permissions and page guards live in [`src/in
 
 Authentication entry points are in [`src/integrations/better-auth/`](src/integrations/better-auth):
 
-| File                 | Responsibility                                                                                                                                |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `auth.server.ts`     | Better Auth, providers, every plugin in `plugins`, the auth emails, which the verification, account and user modules send, and allowed hosts. |
-| `auth.access.ts`     | Roles, every permission statement (`APP_STATEMENTS`), and permission checks.                                                                  |
-| `auth.roles.ts`      | Role codes and the default role.                                                                                                              |
-| `auth.hooks.ts`      | Input policy run before Better Auth's own endpoints: the password, name, email and image rules.                                               |
-| `auth.routes.ts`     | Sign-in, console and per-permission page guards, the return path after sign-in, and role-based redirects.                                     |
-| `auth.middleware.ts` | Server-function authorization, error handling, rate limiting, and the client address Better Auth's limiter uses.                              |
-| `auth.session.ts`    | Request-scoped session lookup and UI query options.                                                                                           |
+| File                 | Responsibility                                                                                                                                                                                                       |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `auth.server.ts`     | Better Auth, providers, every plugin in `plugins`, the auth emails, which the verification, account and user modules send, and allowed hosts.                                                                        |
+| `auth.access.ts`     | Roles, every permission statement (`APP_STATEMENTS`), and permission checks.                                                                                                                                         |
+| `auth.roles.ts`      | Role codes and the default role.                                                                                                                                                                                     |
+| `auth.hooks.ts`      | Input policy run before Better Auth's own endpoints: the password, name, email and image rules.                                                                                                                      |
+| `auth.routes.ts`     | Sign-in, console and per-permission page guards, the return path after sign-in, and role-based redirects.                                                                                                            |
+| `auth.middleware.ts` | Server-function authorization and rate limiting, which turn Better Auth API errors into `AUTH_API_ERROR` and run the error handling of `src/lib/with-request.ts`, and the client address Better Auth's limiter uses. |
+| `auth.session.ts`    | Request-scoped session lookup, the session cookie check and the clearing of cached user data; the session query lives in the session module.                                                                         |
 
 **Sessions, rate limits and email links**
 

@@ -5,7 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
-import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
 import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { AppError, ERROR_CODES } from "~/src/modules/_core/constants/errors"
@@ -22,6 +21,7 @@ import { userActivationsQuery } from "~/src/modules/license/use-cases/get-user-a
 import { userLicenseQuery } from "~/src/modules/license/use-cases/get-user-license"
 import type { resendPurchaseConfirmationMutation } from "~/src/modules/license/use-cases/resend-purchase-confirmation"
 import type { revokeUserLicenseMutation } from "~/src/modules/license/use-cases/revoke-user-license"
+import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { UserLicense } from "~/src/presentation/components/custom/admin/users/user-license"

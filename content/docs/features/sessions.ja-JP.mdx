@@ -5,7 +5,7 @@ metaTitle: "セッション：デバイス、国、無効化"
 metaDescription: "ログインした国を記録する D1 上の Better Auth のセッション、設定での自分のセッションの失効、管理画面からの任意のユーザーのセッションの失効。"
 ---
 
-セッションは D1 の `session` テーブル（`src/modules/session/session.schema.ts`）に保存されます。`auth.session.ts` はリクエスト単位でメモ化される `getRequestSession` で読み取り、ルートとコンポーネントに `getCurrentSessionQuery` を提供します。クライアント側のコピーにセッショントークンが含まれることはありません。
+セッションは D1 の `session` テーブル（`src/modules/session/session.schema.ts`）に保存されます。`auth.session.ts` はリクエスト単位でメモ化される `getRequestSession` で読み取り、`src/modules/session/use-cases/get-current-session.ts` の `getCurrentSessionQuery` がそれをルートとコンポーネントに提供します。クライアント側のコピーにセッショントークンが含まれることはありません。
 
 Better Auth はセッションの署名付きコピーを `session_data` クッキー（有効期間は <RepositoryFact name="sessionCookieCacheSeconds" unit="second" />、`SESSION_COOKIE_CACHE_SECONDS`）にも書き込みます。このコピーを使うのは読み取りだけです。`getRequestSession` は `GET` リクエストではコピーが有効な間それを受け入れ、それ以外のリクエスト、つまりすべての書き込みではセッションを D1 から読みます。`write-session` フックは Better Auth 自身のエンドポイントでも同じことをします。そのため、セッションの取り消し、アカウントの利用停止、ロールの変更は書き込みを即座に止めますが、すでにクッキーを持っているブラウザーでの読み取りに反映されるまでは最大 <RepositoryFact name="sessionCookieCacheSeconds" unit="second" /> かかります。変更を行ったブラウザーはすぐに新しいクッキーを受け取ります。取り消されたブラウザーを確認するブラウザーテストは、ブラウザー自身が <RepositoryFact name="sessionCookieCacheSeconds" unit="second" /> 後に行うのと同じように、先に `expireCookieCache`（`e2e/fixtures/auth.ts`）でそのブラウザーの `session_data` クッキーを削除します。
 

@@ -1,4 +1,3 @@
-import { getRequest } from "@tanstack/react-start/server"
 import { globSync, readFileSync } from "node:fs"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
@@ -6,12 +5,11 @@ import { executeQuery } from "~/src/platform/testing/lib/query"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { auth } from "~/src/integrations/better-auth/auth.server"
-import { getCurrentSessionQuery, getRequestSession, recheckSessionQuery } from "~/src/integrations/better-auth/auth.session"
+import { getRequestSession } from "~/src/integrations/better-auth/auth.session"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { messagesQueryOptions } from "~/src/integrations/use-intl/i18n.messages"
 
 import { starCountQuery } from "~/src/lib/github"
-import { omit } from "~/src/lib/omit"
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
 import { comparedPostsQuery } from "~/src/presentation/components/custom/blog/compared-posts"
@@ -30,36 +28,6 @@ const PUBLIC_QUERIES: Readonly<Record<string, () => Promise<unknown>>> = {
 }
 
 afterEach(() => vi.restoreAllMocks())
-
-describe("current session query", () => {
-  it("validates the incoming request's session through Better Auth", async () => {
-    const request = new Request("http://localhost/app", { headers: { Cookie: "session-token" } })
-    vi.mocked(getRequest).mockReturnValue(request)
-    const session = createAuthSessionFixture()
-    const getSession = vi.spyOn(auth.api, "getSession").mockResolvedValue(session)
-
-    const clientSession = omit(session.session, ["token"])
-
-    await expect(executeQuery(getCurrentSessionQuery)).resolves.toStrictEqual({ session: clientSession, user: session.user })
-    expect(getSession).toHaveBeenCalledExactlyOnceWith({ headers: request.headers, query: { disableCookieCache: false } })
-  })
-
-  it("returns null for a signed-out visitor", async () => {
-    vi.mocked(getRequest).mockReturnValue(new Request("http://localhost/app"))
-    vi.spyOn(auth.api, "getSession").mockResolvedValue(null)
-
-    await expect(executeQuery(getCurrentSessionQuery)).resolves.toBeNull()
-  })
-
-  it("rechecks through the same server function into an entry of its own that it keeps for no one", async () => {
-    vi.mocked(getRequest).mockReturnValue(new Request("http://localhost/app"))
-    vi.spyOn(auth.api, "getSession").mockResolvedValue(null)
-
-    await expect(executeQuery(recheckSessionQuery)).resolves.toBeNull()
-    expect(recheckSessionQuery.queryKey).not.toStrictEqual(getCurrentSessionQuery.queryKey)
-    expect(recheckSessionQuery).toMatchObject({ gcTime: 0, staleTime: 0 })
-  })
-})
 
 describe("request session lookup", () => {
   it("shares concurrent and sequential reads in one request", async () => {

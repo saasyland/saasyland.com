@@ -8,12 +8,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
-import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { LOCALE_REWRITE } from "~/src/integrations/use-intl/i18n.utils"
 
 import { AppError, ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { SESSION_MUTATION_KEYS, SESSION_QUERY_KEYS } from "~/src/modules/session/session.constants"
+import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import { listUserSessionsQuery } from "~/src/modules/session/use-cases/list-user-sessions"
 import type { revokeUserSessionMutation } from "~/src/modules/session/use-cases/revoke-user-session"
 import type { revokeUserSessionsMutation } from "~/src/modules/session/use-cases/revoke-user-sessions"

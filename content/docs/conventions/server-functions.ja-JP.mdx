@@ -41,7 +41,7 @@ export const updateCourseMutation = mutationOptions({
 
 ## ミドルウェア
 
-3 つとも `src/integrations/better-auth/auth.middleware.ts` で提供され、`RATE_LIMITS` は `src/modules/rate-limit/rate-limit.constants.ts` にあります。
+`authorized` と `withRateLimit` は `src/integrations/better-auth/auth.middleware.ts` で、`withRequest` は `src/lib/with-request.ts` で提供されています。そのため、GitHub のスター数のように認証機能の外にあるコードも `withRequest` を実行できます。`RATE_LIMITS` は `src/modules/rate-limit/rate-limit.constants.ts` にあります。
 
 | ミドルウェア                                 | 用途                                                             | `context` に追加されるもの |
 | -------------------------------------------- | ---------------------------------------------------------------- | -------------------------- |
@@ -53,7 +53,7 @@ export const updateCourseMutation = mutationOptions({
 
 サインイン済みユーザーの機密性の高い操作では、両方を組み合わせます。`change-password.ts` は `[withRateLimit("change-password", RATE_LIMITS.SENSITIVE), authorized()]` を使います。`kind` は操作をケバブケースで表した名前で、そのカウンターのキーになります。
 
-`authorized` と `withRateLimit` は最初に `withRequest` を実行するため、すべてのサーバー関数で同じエラー処理が行われます。
+`authorized` と `withRateLimit` は最初に `withRequest` を実行するため、すべてのサーバー関数で同じエラー処理が行われます。`src/__test__/server-function-middleware.test.ts` は、`.handler(` の前に 3 つのどれも実行しない `src` 内の `createServerFn` チェーンがあると失敗します。
 
 これらより前に、すべてのサーバー関数へのリクエストは、`src/start.ts` が TanStack Start のリクエストミドルウェアとして登録する同一オリジンの確認（`createCsrfMiddleware`）を通ります。ブラウザーが同じオリジンからのものと示さないリクエストは `403 Forbidden` を受け取り、ミドルウェアにもハンドラーにも届きません。
 
@@ -103,7 +103,7 @@ export const ROLES = {
 - どの機能でも起こりうる失敗には、`ERROR_CODES` にコードを、すべてのロケールの `errors.codes` の下にメッセージを用意します。ブラウザーが受け取るのはコードだけです。1 つの機能だけが説明する拒否は、エラーではなくそのサーバー関数の結果に含めます。`startCheckout` はすでに有効なライセンスを持つアカウントに対して `{ alreadyActive: true }` を返し、購入ボタンは `pages.license` の `buy.alreadyActive` を表示します。
 - 行がないことは、2 回目のクエリではなく結果から検出します（`const [row] = await ... .returning(...)` の後に `if (row === undefined)`）。
 - 一意制約違反は、`create-course.ts` や `update-course.ts` と同じように、`src/integrations/drizzle-orm/drizzle.errors.ts` の関数を使う `.catch(rethrowAsConflict)` で `CONFLICT` に変換します。
-- `withRequest` は `AppError` をそのコードだけを付けて再スローし、Better Auth と Zod のエラーを変換し、それ以外はすべてログに記録してから `INTERNAL_ERROR` を返します。そのため、スタックトレースや SQL がブラウザーに届くことはありません。
+- `withRequest` は `AppError` をそのコードだけを付けて（`AUTH_API_ERROR` では認証エラーキーも付けて）再スローし、Zod のエラーを `VALIDATION` に変換し、それ以外はすべてログに記録してから `INTERNAL_ERROR` を返します。そのため、スタックトレースや SQL がブラウザーに届くことはありません。Better Auth の API エラーは、その前に `authorized` と `withRateLimit` が `AUTH_API_ERROR` に変換します。`withRequest` だけを通る場合、そのエラーはログに記録され、`INTERNAL_ERROR` として返されます。
 - ブラウザーでは、`src/hooks/use-error-message.ts` の `useErrorMessage()` があらゆるエラーを、翻訳された `errors.codes.<CODE>` または `auth.errors.<key>` のテキストに変換します。フォームはそれを `toast.error(errorMessage(error))` で表示します。
 - ルートのローダーでは、`src/lib/not-found.ts` の関数を使う `.catch(rethrowAsNotFound)` が、`NOT_FOUND` をルーターの not-found ページに変換します。
 - サーバー関数は、レコードがないことや拒否を `AppError` のコードで伝え、ルーターの `redirect()` や `notFound()` は使いません。ページがどうするかは、その関数を待つ loader が決めます。現在どちらかを投げるサーバー関数はなく、そのため `useServerFn` を呼ぶ箇所もありません。リダイレクトが必要な関数は、`setupRouterSsrQueryIntegration` がリダイレクトを処理するクエリかミューテーション、または `useServerFn` を通して呼びます。`notFound()` は loader が待つクエリを通してだけです。どちらかを投げるサーバー関数がそれ以外の経路で呼ばれると、`src/__test__/server-function-control-flow.test.ts` が失敗します。

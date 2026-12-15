@@ -27,11 +27,11 @@ Better Auth statements granted to admins (`adminAc.statements`):
 
 ## Where permissions are checked
 
-Every use case in `src/modules/*/use-cases/` by the `authorized` call it runs; `authorized()` asks for a session and no permission:
+Every use case in `src/modules/*/use-cases/`, by its file name, and every other server function in `src/lib` and `src/integrations`, by its exported name, under the `authorized` call it runs; `authorized()` asks for a session and no permission:
 
 <RepositoryTable name="permissionChecks" columns={["Middleware", "Use cases"]} />
 
-The server functions without `authorized` run `withRequest` or `withRateLimit` and need no session: <RepositoryFact name="publicUseCases" />. Outside the use cases, `requireAdmin` on the `/admin` layout and the redirect after sign-in check `admin: ["access"]` with `hasPermission`, and `resolveViewer` (`lesson.viewer.ts`) lets the holders of `course: ["read"]` watch every lesson and download its materials, whatever the lesson's access level.
+The server functions without `authorized` run `withRequest` or `withRateLimit` and need no session: <RepositoryFact name="publicUseCases" />. Outside the server functions, `requireAdmin` on the `/admin` layout and the redirect after sign-in check `admin: ["access"]` with `hasPermission`, and `resolveViewer` (`lesson.viewer.ts`) lets the holders of `course: ["read"]` watch every lesson and download its materials, whatever the lesson's access level.
 
 <RepositoryFact name="uncheckedStatements" /> are declared but not yet checked by any server function.
 

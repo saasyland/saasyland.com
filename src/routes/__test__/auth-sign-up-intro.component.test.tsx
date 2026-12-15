@@ -24,7 +24,7 @@ const SIGN_UP_SEGMENT = ROUTES.AUTH.SIGN_UP.slice(ROUTES.AUTH.BASE.length)
 
 const sessionRequest = vi.hoisted(() => vi.fn())
 
-vi.mock(import("~/src/integrations/better-auth/auth.session"), async (importOriginal) => {
+vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (importOriginal) => {
   const actual = await importOriginal()
   return { ...actual, getCurrentSessionQuery: { ...actual.getCurrentSessionQuery, queryFn: sessionRequest } }
 })

@@ -4,17 +4,12 @@ import * as zod from "zod"
 
 import { type Permission, hasPermission, lacksStaffTwoFactor } from "~/src/integrations/better-auth/auth.access"
 import { SESSION_EXPIRED_CODE } from "~/src/integrations/better-auth/auth.errors"
-import {
-  type getCurrentSession,
-  getCurrentSessionQuery,
-  hasSessionCookie,
-  recheckSessionQuery,
-  removeUserData,
-} from "~/src/integrations/better-auth/auth.session"
+import { hasSessionCookie, removeUserData } from "~/src/integrations/better-auth/auth.session"
 import type { AuthSearch } from "~/src/integrations/better-auth/auth.zod"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { SESSION_STALE_TIME_MS } from "~/src/modules/session/session.constants"
+import { type getCurrentSession, getCurrentSessionQuery, recheckSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import type { RouterContext } from "~/src/router"
 import { ROUTES } from "~/src/routes"

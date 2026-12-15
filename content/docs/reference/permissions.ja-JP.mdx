@@ -29,11 +29,11 @@ metaDescription: "ロールごとの権限ステートメントと、それら�
 
 ## 権限がチェックされる場所
 
-`src/modules/*/use-cases/` のすべてのユースケースを、実行する `authorized` 呼び出しごとに示します。`authorized()` はセッションだけを求め、権限は求めません。
+`src/modules/*/use-cases/` のすべてのユースケースをファイル名で、`src/lib` と `src/integrations` にあるそれ以外のすべてのサーバー関数をエクスポート名で、実行する `authorized` 呼び出しごとに示します。`authorized()` はセッションだけを求め、権限は求めません。
 
 <RepositoryTable name="permissionChecks" columns={["ミドルウェア", "ユースケース"]} />
 
-`authorized` を使わないサーバー関数は `withRequest` または `withRateLimit` を実行し、セッションを必要としません: <RepositoryFact name="publicUseCases" />。ユースケースの外では、`/admin` レイアウトの `requireAdmin` とサインイン後のリダイレクトが `hasPermission` で `admin: ["access"]` を確認し、`resolveViewer`（`lesson.viewer.ts`）は `course: ["read"]` を持つユーザーに、レッスンのアクセスレベルにかかわらずすべてのレッスンの視聴と教材のダウンロードを許可します。
+`authorized` を使わないサーバー関数は `withRequest` または `withRateLimit` を実行し、セッションを必要としません: <RepositoryFact name="publicUseCases" />。サーバー関数の外では、`/admin` レイアウトの `requireAdmin` とサインイン後のリダイレクトが `hasPermission` で `admin: ["access"]` を確認し、`resolveViewer`（`lesson.viewer.ts`）は `course: ["read"]` を持つユーザーに、レッスンのアクセスレベルにかかわらずすべてのレッスンの視聴と教材のダウンロードを許可します。
 
 <RepositoryFact name="uncheckedStatements" /> は宣言されていますが、まだどのサーバー関数でもチェックされていません。
 

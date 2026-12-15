@@ -31,7 +31,7 @@ Percorra a lista em toda mudança que adicione uma página, uma operação, um e
 ## Erros
 
 - [ ] Falhas esperadas lançam `AppError` com um código de `ERROR_CODES`.
-- [ ] Nada mais chega ao cliente: `withRequest` registra erros desconhecidos e os substitui por `INTERNAL_ERROR`.
+- [ ] Nada mais chega ao cliente: toda função de servidor executa `withRequest`, que registra erros desconhecidos e os substitui por `INTERNAL_ERROR`.
 - [ ] Os componentes mostram erros com `useErrorMessage`, nunca com o `error.message` bruto.
 
 ## Segredos e código exclusivo do servidor

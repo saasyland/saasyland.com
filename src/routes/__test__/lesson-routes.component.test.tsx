@@ -4,7 +4,6 @@ import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
 import { matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { COURSE_QUERY_KEYS } from "~/src/modules/course/course.constants"
@@ -15,6 +14,7 @@ import { LESSON_ACCESS, LESSON_FORMAT, LESSON_QUERY_KEYS } from "~/src/modules/l
 import type { Lesson } from "~/src/modules/lesson/lesson.types"
 import { lessonQuery } from "~/src/modules/lesson/use-cases/get-lesson"
 import { lessonPlaybackQuery } from "~/src/modules/lesson/use-cases/get-lesson-playback"
+import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import { VERIFICATION_MUTATION_KEYS } from "~/src/modules/verification/verification.constants"
 
 import {

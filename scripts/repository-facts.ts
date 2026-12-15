@@ -61,7 +61,10 @@ const PIXELS_PER_REM = 16
 const PERCENT = 100
 const VISUAL_SCREENSHOTS = "e2e/specs/__screenshots__/**/*.png"
 const MODULES_PATH = "src/modules"
+const SERVER_FUNCTION_SOURCES = ["src/lib/*.ts", "src/integrations/*/*.ts"]
 const SERVER_FUNCTION = "createServerFn"
+const EXPORTED_SERVER_FUNCTION = /export const (?<name>\w+) = createServerFn\(/gu
+const HANDLER_CALL = ".handler("
 
 const BUN_PACKAGE_MANAGER = /^bun@(?<version>\S+)$/u
 const WHITESPACE = /\s+/u
@@ -333,6 +336,17 @@ const readUseCase = (module: string, path: string): UseCase => {
   }
 }
 
+const readServerFunctions = (path: string): UseCase[] => {
+  const source = readFileSync(path, "utf8")
+
+  return [...source.matchAll(EXPORTED_SERVER_FUNCTION)].map(({ groups, index }) => ({
+    check: AUTHORIZED_CALL.exec(source.slice(index, source.indexOf(HANDLER_CALL, index)))?.[0],
+    module: posix.dirname(path),
+    name: groups?.["name"] ?? "",
+    serverFunction: true,
+  }))
+}
+
 const permissionsOf = (check: string): string[] =>
   [...check.matchAll(PERMISSION_ENTRY)].flatMap(({ groups }) =>
     [...(groups?.["actions"] ?? "").matchAll(QUOTED_ACTION)].map(
@@ -342,7 +356,7 @@ const permissionsOf = (check: string): string[] =>
 
 const compareText = (first: string, second: string): number => first.localeCompare(second)
 
-export const collectModuleTables = (root = MODULES_PATH) => {
+export const collectModuleTables = (root = MODULES_PATH, serverFunctionSources: readonly string[] = SERVER_FUNCTION_SOURCES) => {
   const modules = readdirSync(root)
     .filter((module) => existsSync(posix.join(root, module, `${module}.schema.ts`)))
     .toSorted(compareText)
@@ -351,7 +365,11 @@ export const collectModuleTables = (root = MODULES_PATH) => {
       .toSorted(compareText)
       .map((path) => readUseCase(module, path)),
   )
-  const checks = [...new Set(useCases.flatMap(({ check }) => check ?? []))].toSorted(compareText)
+  const serverFunctions = globSync([...serverFunctionSources])
+    .toSorted(compareText)
+    .flatMap((path) => readServerFunctions(path))
+  const callable = [...useCases, ...serverFunctions]
+  const checks = [...new Set(callable.flatMap(({ check }) => check ?? []))].toSorted(compareText)
 
   return {
     checkedPermissions: [...new Set(checks.flatMap((check) => permissionsOf(check)))].toSorted(compareText),
@@ -365,9 +383,10 @@ export const collectModuleTables = (root = MODULES_PATH) => {
           useCases.filter((useCase) => useCase.module === module).map(({ name }) => name),
         ] as const,
     ),
-    permissions: checks.map((check) => [check, useCases.filter((useCase) => useCase.check === check).map(({ name }) => name)] as const),
+    permissions: checks.map((check) => [check, callable.filter((useCase) => useCase.check === check).map(({ name }) => name)] as const),
     plainUseCases: useCases.filter(({ serverFunction }) => !serverFunction).map(({ name }) => name),
-    publicUseCases: useCases.filter(({ check, serverFunction }) => serverFunction && check === undefined).map(({ name }) => name),
+    publicUseCases: callable.filter(({ check, serverFunction }) => serverFunction && check === undefined).map(({ name }) => name),
+    serverFunctions: serverFunctions.map(({ name }) => name),
   }
 }
 

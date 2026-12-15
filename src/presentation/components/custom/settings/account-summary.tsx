@@ -6,9 +6,9 @@ import { useFormatter, useTranslations } from "use-intl/react"
 import { ROLES } from "~/src/integrations/better-auth/auth.access"
 import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
 import { DEFAULT_ROLE_CODE, isRole } from "~/src/integrations/better-auth/auth.roles"
-import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
 
 import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts"
+import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { OAUTH_PROVIDERS, SETTINGS_ROW_CLASS, SETTINGS_TAB } from "~/src/data/auth"
 

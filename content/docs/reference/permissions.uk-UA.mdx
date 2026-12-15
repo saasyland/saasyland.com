@@ -29,11 +29,11 @@ metaDescription: "Ролі, декларації дозволів, які їм �
 
 ## Де перевіряються дозволи
 
-Кожен сценарій використання з `src/modules/*/use-cases/` за викликом `authorized`, який він виконує; `authorized()` вимагає сесії й жодного дозволу:
+Кожен сценарій використання з `src/modules/*/use-cases/` за назвою свого файлу й кожна інша серверна функція з `src/lib` і `src/integrations` за назвою, яку вона експортує, за викликом `authorized`, який вони виконують; `authorized()` вимагає сесії й жодного дозволу:
 
 <RepositoryTable name="permissionChecks" columns={["Middleware", "Сценарії використання"]} />
 
-Серверні функції без `authorized` виконують `withRequest` або `withRateLimit` і не потребують сесії: <RepositoryFact name="publicUseCases" />. Поза сценаріями використання `requireAdmin` у layout-і `/admin` і перенаправлення після входу перевіряють `admin: ["access"]` через `hasPermission`, а `resolveViewer` (`lesson.viewer.ts`) дозволяє власникам `course: ["read"]` дивитися кожен урок і завантажувати його матеріали незалежно від рівня доступу уроку.
+Серверні функції без `authorized` виконують `withRequest` або `withRateLimit` і не потребують сесії: <RepositoryFact name="publicUseCases" />. Поза серверними функціями `requireAdmin` у layout-і `/admin` і перенаправлення після входу перевіряють `admin: ["access"]` через `hasPermission`, а `resolveViewer` (`lesson.viewer.ts`) дозволяє власникам `course: ["read"]` дивитися кожен урок і завантажувати його матеріали незалежно від рівня доступу уроку.
 
 <RepositoryFact name="uncheckedStatements" /> оголошено, але поки що жодна серверна функція їх не перевіряє.
 

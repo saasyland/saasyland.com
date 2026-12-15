@@ -4,7 +4,6 @@ import { queryOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
 import { and, eq } from "drizzle-orm"
 
-import { withRequest } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { AppError, ERROR_CODES } from "~/src/modules/_core/constants/errors"
@@ -19,6 +18,8 @@ import { recordPaidLessonOpened, resolveViewer } from "~/src/modules/lesson/less
 import { lessonZodSchemas } from "~/src/modules/lesson/lesson.zod"
 import { createPlayback } from "~/src/modules/video/video.playback"
 import { video } from "~/src/modules/video/video.schema"
+
+import { withRequest } from "~/src/lib/with-request"
 
 export const getLessonPlayback = createServerFn({ method: "GET" })
   .middleware([withRequest])

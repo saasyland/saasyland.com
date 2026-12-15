@@ -5,9 +5,9 @@ import { useHydrated } from "@tanstack/react-router"
 import { createClientOnlyFn } from "@tanstack/react-start"
 
 import { hasPermission } from "~/src/integrations/better-auth/auth.access"
-import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
 
 import { SESSION_ATTRIBUTE } from "~/src/modules/session/session.constants"
+import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { ROUTES } from "~/src/routes"
 

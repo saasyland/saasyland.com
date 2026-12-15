@@ -29,12 +29,14 @@ import { bundleObjectKey, signBundle } from "~/src/modules/license/license.bundl
 import {
   BUNDLE_METADATA,
   LICENSE_ACTIVATION_LIMITS,
+  LICENSE_ACTIVATION_LOCK,
   LICENSE_API_RETRY_AFTER_SECONDS,
   LICENSE_STATUS,
   type LicenseTier,
 } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
 import type { License } from "~/src/modules/license/license.types"
+import { holdLicenseLock } from "~/src/modules/license/use-cases/hold-license-lock"
 import { type RateLimitDecision, type RateLimitInput, countRequest, rateLimitBatch } from "~/src/modules/rate-limit/rate-limit.limiter"
 
 import { sha256Hex } from "~/src/lib/hex"
@@ -237,45 +239,58 @@ const serve = async <Schema extends zod.ZodType>(
   }
 }
 
+const activateMachine = async ({
+  credentials,
+  input: { body },
+  licenseKey,
+  records,
+  tier,
+}: Licence<Api["activateRequest"]>): Promise<Response> => {
+  const machines = machinesOf(licenseKey, credentials.machine)
+  const current = machines.find((machine) => machine.current)
+
+  if (current !== undefined) {
+    await recordFirstUse("activatedAt", { credentials, records })
+    return apiResponse(API_ENDPOINT.ACTIVATE, HTTP_STATUS.OK, { activationId: current.id, license: summary(tier, machines.length) })
+  }
+
+  const { label, ...details } = body
+
+  try {
+    const { id } = await polar.licenseKeys.activate({
+      conditions: { machine: credentials.machine },
+      key: credentials.key,
+      label,
+      meta: { ...details, machine: credentials.machine },
+      organization_id: env.POLAR_ORGANIZATION_ID,
+    })
+    await recordFirstUse("activatedAt", { credentials, records })
+
+    return apiResponse(API_ENDPOINT.ACTIVATE, HTTP_STATUS.CREATED, {
+      activationId: id,
+      license: summary(tier, machines.length + ONE_SLOT),
+    })
+  } catch (error) {
+    if (error instanceof errors.NotPermitted) {
+      return apiErrorResponse(API_ENDPOINT.ACTIVATE, {
+        code: API_ERROR.ACTIVATION_LIMIT_REACHED,
+        license: summary(tier, machines.length),
+        machines,
+      })
+    }
+
+    throw error
+  }
+}
+
 export const licenseApiHandlers = {
   activate: (call: ApiCall): Promise<Response> =>
-    serve(API_ENDPOINT.ACTIVATE, call, async ({ credentials, input: { body }, licenseKey, records, tier }) => {
-      const machines = machinesOf(licenseKey, credentials.machine)
-      const current = machines.find((machine) => machine.current)
-
-      if (current !== undefined) {
-        await recordFirstUse("activatedAt", { credentials, records })
-        return apiResponse(API_ENDPOINT.ACTIVATE, HTTP_STATUS.OK, { activationId: current.id, license: summary(tier, machines.length) })
-      }
-
-      const { label, ...details } = body
-
-      try {
-        const { id } = await polar.licenseKeys.activate({
-          conditions: { machine: credentials.machine },
-          key: credentials.key,
-          label,
-          meta: { ...details, machine: credentials.machine },
-          organization_id: env.POLAR_ORGANIZATION_ID,
-        })
-        await recordFirstUse("activatedAt", { credentials, records })
-
-        return apiResponse(API_ENDPOINT.ACTIVATE, HTTP_STATUS.CREATED, {
-          activationId: id,
-          license: summary(tier, machines.length + ONE_SLOT),
-        })
-      } catch (error) {
-        if (error instanceof errors.NotPermitted) {
-          return apiErrorResponse(API_ENDPOINT.ACTIVATE, {
-            code: API_ERROR.ACTIVATION_LIMIT_REACHED,
-            license: summary(tier, machines.length),
-            machines,
-          })
-        }
-
-        throw error
-      }
-    }),
+    serve(API_ENDPOINT.ACTIVATE, call, (licence) =>
+      holdLicenseLock(LICENSE_ACTIVATION_LOCK, licence.licenseKey.id, {
+        busy: () => apiErrorResponse(API_ENDPOINT.ACTIVATE, SERVICE_UNAVAILABLE),
+        run: async () => activateMachine({ ...licence, licenseKey: await polar.licenseKeys.get(licence.licenseKey.id) }),
+      }),
+    ),
 
   bundle: (call: ApiCall): Promise<Response> =>
     serve(API_ENDPOINT.BUNDLE, call, async ({ credentials, input: { body, params }, licenseKey, records }) => {

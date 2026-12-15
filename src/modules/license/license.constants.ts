@@ -86,6 +86,8 @@ export const LICENSE_CHECKOUT_METADATA = {
 
 export const LICENSE_API_RETRY_AFTER_SECONDS = 30
 
+export const LICENSE_ACTIVATION_LOCK = { ATTEMPTS: 40, KIND: "cli-activation", POLL_MS: 250, SECONDS: 10 } as const
+
 export const LICENSE_POLL_MS = {
   KEY: 2000,
   SETUP: 5000,

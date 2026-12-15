@@ -20,6 +20,7 @@ import { eq, getTableName, sql } from "drizzle-orm"
 import { afterEach, assert, describe, expect, it, onTestFinished, vi } from "vite-plus/test"
 
 import {
+  POLAR_API,
   activatePolarLicenseKey,
   polarActivationConditions,
   polarLicenseKeyOf,
@@ -71,6 +72,7 @@ import { license } from "~/src/modules/license/license.schema"
 import { licenseWebhookHandlers } from "~/src/modules/license/license.webhooks"
 
 import { MILLISECONDS_PER_SECOND } from "~/src/lib/duration"
+import { codeUnitOrder } from "~/src/lib/sort-order"
 
 const KEY_LIMIT_ADDRESSES = 3
 const REFUSED_BY_ADDRESS = 10
@@ -107,6 +109,24 @@ const failingPolar = (method: string, answer: (request: Request) => Promise<Resp
   vi.stubGlobal("fetch", (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
     const request = new Request(input, init)
     return request.method === method ? answer(request) : fetchFromProviders(request)
+  })
+}
+
+const LICENSE_KEY_READ = new URLPattern({ pathname: POLAR_API.LICENSE_KEY })
+
+const holdKeyReadsUntil = (readers: number): void => {
+  const { promise, resolve } = Promise.withResolvers<void>()
+  let reads = 0
+  vi.stubGlobal("fetch", async (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
+    const request = new Request(input, init)
+    if (request.method === "GET" && LICENSE_KEY_READ.test(request.url)) {
+      reads += 1
+      if (reads === readers) {
+        resolve()
+      }
+      await promise
+    }
+    return fetchFromProviders(request)
   })
 }
 
@@ -236,6 +256,44 @@ describe("POST /activations", () => {
       success: false,
     })
     expect(polarLicenseKeyOf(buyer.grant).activations).toHaveLength(limit)
+  })
+
+  it("takes one slot when the same machine sends two activations at once", async () => {
+    const buyer = await buy()
+    holdKeyReadsUntil(2)
+
+    const answers = await Promise.all([activate({ key: buyer.key, machine: STUDIO }), activate({ key: buyer.key, machine: STUDIO })])
+
+    const [activation, ...others] = polarLicenseKeyOf(buyer.grant).activations
+    assert(activation)
+    expect(others).toStrictEqual([])
+    const reused = { activationId: activation.id, license: summary(LICENSE_TIER.CORE, 1) }
+    expect(answers.map(({ result }) => result)).toStrictEqual(
+      expect.arrayContaining([
+        { data: reused, status: HTTP_STATUS.CREATED, success: true },
+        { data: reused, status: HTTP_STATUS.OK, success: true },
+      ]),
+    )
+  })
+
+  it("gives the last slot to one of two machines that ask at once and answers the other activationLimitReached", async () => {
+    const buyer = await buy()
+    const limit = LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE]
+    for (let slot = 1; slot < limit; slot++) {
+      activatePolarLicenseKey(buyer.grant, `Portal machine ${String(slot)}`)
+    }
+    holdKeyReadsUntil(2)
+
+    const answers = await Promise.all([
+      activate({ key: buyer.key, machine: STUDIO }),
+      activate({ key: buyer.key, machine: LAPTOP }, LAPTOP_ACTIVATION),
+    ])
+
+    const outcomes = answers.map(({ result }) => (result.success ? String(result.status) : result.failure.code))
+    expect(polarLicenseKeyOf(buyer.grant).activations).toHaveLength(limit)
+    expect(outcomes.toSorted(codeUnitOrder)).toStrictEqual(
+      [String(HTTP_STATUS.CREATED), API_ERROR.ACTIVATION_LIMIT_REACHED].toSorted(codeUnitOrder),
+    )
   })
 
   it("lets a machine that holds a slot activate again when every slot is taken", async () => {

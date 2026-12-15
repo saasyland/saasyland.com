@@ -1,3 +1,4 @@
+import { ADMIN_ERROR_CODES } from "better-auth/client/plugins"
 import { asc, eq } from "drizzle-orm"
 import { describe, expect, it } from "vite-plus/test"
 
@@ -68,7 +69,9 @@ describe("the audit log plugin", () => {
   it("records nothing when Better Auth refuses the action", async () => {
     const admin = await signedInAdmin()
 
-    await expect(auth.api.banUser({ body: { userId: admin.userId }, headers: admin.headers })).rejects.toThrow()
+    await expect(auth.api.banUser({ body: { userId: admin.userId }, headers: admin.headers })).rejects.toThrow(
+      ADMIN_ERROR_CODES.YOU_CANNOT_BAN_YOURSELF.message,
+    )
 
     await expect(entriesAbout(admin.userId)).resolves.toStrictEqual([])
   })

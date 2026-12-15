@@ -69,14 +69,14 @@ const maskKey = (key: string): string => key.replaceAll(MASKED_KEY_CHARACTER, KE
 
 const KeyField = ({ value }: { readonly value: string }): JSX.Element => {
   const t = useTranslations("pages.license")
-  const [isRevealed, setRevealed] = useState(false)
+  const [isRevealed, setIsRevealed] = useState(false)
 
   return (
     <div className="flex min-w-0 items-center gap-1 rounded-md border border-border bg-muted/40 py-1.5 pr-1.5 pl-3">
       <code aria-label={t("issued")} className="min-w-0 flex-1 overflow-x-auto font-mono text-sm whitespace-nowrap text-foreground">
         {isRevealed ? value : maskKey(value)}
       </code>
-      <Toggle aria-label={t("reveal")} isSelected={isRevealed} onChange={setRevealed} size="sm">
+      <Toggle aria-label={t("reveal")} isSelected={isRevealed} onChange={setIsRevealed} size="sm">
         {isRevealed && <EyeOff aria-hidden />}
         {!isRevealed && <Eye aria-hidden />}
       </Toggle>

@@ -200,7 +200,7 @@ const useLogoActions = () => {
   const t = useTranslations("pages.admin.settings.logo")
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
-  const [isEncoding, setEncoding] = useState(false)
+  const [isEncoding, setIsEncoding] = useState(false)
 
   const onError = (error: Error): void => {
     toast.error(errorMessage(error))
@@ -217,9 +217,9 @@ const useLogoActions = () => {
     listeners: { onBlur: validateOnBlur },
     onSubmit: async ({ formApi, value }) => {
       const { file } = businessProfileZodSchemas.businessLogoSource.parse(value)
-      setEncoding(true)
+      setIsEncoding(true)
       const image = await encodeLogo(file).catch(() => {})
-      setEncoding(false)
+      setIsEncoding(false)
       if (!image) {
         toast.error(t("unreadable"))
         return

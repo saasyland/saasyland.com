@@ -20,13 +20,9 @@ export const devSiteIcons = (): Plugin => ({
   apply: "serve",
   configureServer: (server) => {
     const directory = resolve(server.config.root, DEV_SITE_ICONS.DIRECTORY)
-    const written = new Promise<void>((settle) => {
-      spawn(packageManagerExecutable(), [DEV_SITE_ICONS.SCRIPT, directory], { cwd: server.config.root, stdio: "inherit" }).on(
-        "close",
-        () => {
-          settle()
-        },
-      )
+    const { promise: written, resolve: markWritten } = Promise.withResolvers<void>()
+    spawn(packageManagerExecutable(), [DEV_SITE_ICONS.SCRIPT, directory], { cwd: server.config.root, stdio: "inherit" }).on("close", () => {
+      markWritten()
     })
 
     server.middlewares.use((request, response, next) => {
@@ -38,8 +34,9 @@ export const devSiteIcons = (): Plugin => ({
         return
       }
 
-      void written
-        .then(async () => {
+      const serve = async (): Promise<void> => {
+        try {
+          await written
           const file = join(directory, pathname)
 
           if (!existsSync(file)) {
@@ -49,8 +46,12 @@ export const devSiteIcons = (): Plugin => ({
 
           response.setHeader("Content-Type", type)
           response.end(await readFile(file))
-        })
-        .catch(next)
+        } catch (error: unknown) {
+          next(error)
+        }
+      }
+
+      void serve()
     })
   },
   name: "saasyland:dev-site-icons",

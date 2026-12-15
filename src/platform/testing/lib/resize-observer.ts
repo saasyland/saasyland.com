@@ -12,11 +12,16 @@ export const reportElementSize = (contentRect: ElementSize): void => {
   vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(contentRect.height)
   vi.stubGlobal(
     "ResizeObserver",
-    vi.fn(function resizeObserver(this: Pick<ResizeObserver, "disconnect" | "observe">, report: ResizeReport) {
-      this.disconnect = vi.fn<() => void>()
-      this.observe = vi.fn<(target: Element) => void>(() => {
-        report([{ contentRect }])
+    class SizedResizeObserver {
+      readonly disconnect = vi.fn<() => void>()
+      readonly observe = vi.fn<(target: Element) => void>(() => {
+        this.#report([{ contentRect }])
       })
-    }),
+      readonly #report: ResizeReport
+
+      constructor(report: ResizeReport) {
+        this.#report = report
+      }
+    },
   )
 }

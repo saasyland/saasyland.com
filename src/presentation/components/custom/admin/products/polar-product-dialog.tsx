@@ -331,24 +331,24 @@ export const EditPolarProductDialog = ({ isOpen, onOpenChange, product }: PolarP
 
 export const NewPolarProductButton = (): JSX.Element => {
   const t = useTranslations("pages.admin.products.actions")
-  const [isOpen, setOpen] = useState(false)
+  const [isOpen, setIsOpen] = useState(false)
 
   return (
     <>
       <Button
         className="h-10 gap-2 whitespace-nowrap"
         onPress={() => {
-          setOpen(true)
+          setIsOpen(true)
         }}
         size="sm"
       >
         <Plus aria-hidden className="size-4" />
         {t("new")}
       </Button>
-      <Dialog className="sm:max-w-lg" isOpen={isOpen} onOpenChange={setOpen}>
+      <Dialog className="sm:max-w-lg" isOpen={isOpen} onOpenChange={setIsOpen}>
         <CreateProductForm
           onCreated={() => {
-            setOpen(false)
+            setIsOpen(false)
           }}
         />
       </Dialog>

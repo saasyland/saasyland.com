@@ -75,7 +75,7 @@ describe("list-products", () => {
     ])
     expect(result.total).toBe(12)
 
-    expect(getSessionMock).toHaveBeenCalledTimes(1)
+    expect(getSessionMock).toHaveBeenCalledOnce()
   })
 
   it("rejects when the caller is not an admin", async () => {
@@ -133,7 +133,7 @@ describe("list-products", () => {
   it("refuses to list a product whose currency is not an ISO 4217 code", async () => {
     await db.insert(product).values({ currency: "XYZ", id: "unknown-currency", name: "Unknown", type: PRODUCT_TYPE.ONE_TIME })
 
-    await expect(executeQuery(getProductsQuery)).rejects.toThrow()
+    await expect(executeQuery(getProductsQuery)).rejects.toThrow(ERROR_CODES.VALIDATION)
   })
 
   it("filters before paging and counts only matching products", async () => {

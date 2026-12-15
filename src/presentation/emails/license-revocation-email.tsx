@@ -19,13 +19,15 @@ import { EmailLead, EmailNote, EmailParagraph } from "~/src/presentation/emails/
 
 export const LICENSE_REVOCATION_EMAIL_NAMESPACE = "emails.license-revocation-email"
 
-const linkTo =
-  (href: string) =>
-  (chunks: ReactNode): JSX.Element => (
+const linkTo = (href: string): ((chunks: ReactNode) => JSX.Element) => {
+  const link = (chunks: ReactNode): JSX.Element => (
     <Link className="text-neutral-900 underline" href={href}>
       {chunks}
     </Link>
   )
+
+  return link
+}
 
 export interface LicenseRevocationLinks {
   readonly account: string

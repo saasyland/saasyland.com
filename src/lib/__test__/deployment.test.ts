@@ -114,10 +114,10 @@ const productionRefusal = (...problems: readonly string[]): Error =>
   new Error([`The production Worker at ${PRODUCTION_ORIGIN} is deployed but does not answer as expected:`, ...problems].join("\n"))
 
 const expectProductionRefusal = async (expected: Error | string): Promise<void> => {
-  const failure = expect(verifyDeployment(ENVIRONMENT.PRODUCTION, CHECKS)).rejects.toThrow(expected)
-  await vi.advanceTimersByTimeAsync(EVERY_RETRY_MS)
-
-  await failure
+  await Promise.all([
+    expect(verifyDeployment(ENVIRONMENT.PRODUCTION, CHECKS)).rejects.toThrow(expected),
+    vi.advanceTimersByTimeAsync(EVERY_RETRY_MS),
+  ])
 }
 
 beforeEach(() => {
@@ -228,17 +228,17 @@ describe("verifyDeployment on a site that answers wrongly", () => {
   it("refuses a home page that redirects, naming the status alone when there is no content type", async () => {
     serve({ "/": untyped(302) })
 
-    const failure = expect(verifyDeployment(ENVIRONMENT.PREVIEW, CHECKS)).rejects.toThrow(
-      new Error(
-        [
-          `The preview Worker at ${PREVIEW_ORIGIN} is deployed but does not answer as expected:`,
-          `GET ${PREVIEW_ORIGIN}/ answered 302 instead of 200 text/html.`,
-        ].join("\n"),
-      ),
+    const refusal = new Error(
+      [
+        `The preview Worker at ${PREVIEW_ORIGIN} is deployed but does not answer as expected:`,
+        `GET ${PREVIEW_ORIGIN}/ answered 302 instead of 200 text/html.`,
+      ].join("\n"),
     )
-    await vi.advanceTimersByTimeAsync(EVERY_RETRY_MS)
 
-    await failure
+    await Promise.all([
+      expect(verifyDeployment(ENVIRONMENT.PREVIEW, CHECKS)).rejects.toThrow(refusal),
+      vi.advanceTimersByTimeAsync(EVERY_RETRY_MS),
+    ])
   })
 
   it("refuses a page that answers 200 with no content type", async () => {

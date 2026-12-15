@@ -240,7 +240,7 @@ class TestObserver {
   disconnect = vi.fn()
 }
 
-export const useBlogTestEnvironment = (): void => {
+export const prepareBlogTestEnvironment = (): void => {
   beforeEach(() => {
     vi.clearAllMocks()
     vi.stubGlobal("IntersectionObserver", TestObserver)

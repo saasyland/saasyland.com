@@ -61,7 +61,11 @@ const preloadEntry = (router: ReturnType<typeof useRouter>, { to }: SiteEntry): 
 
   const [routes] = router.getMatchedRoutes(to)
 
-  return Promise.all(routes.map((route) => Promise.resolve(router.loadRouteChunk(route))))
+  return Promise.all(
+    routes.map(async (route) => {
+      await router.loadRouteChunk(route)
+    }),
+  )
 }
 
 const HeaderLink = ({ entry }: { readonly entry: SiteEntry }): JSX.Element => (
@@ -93,7 +97,7 @@ export const Navigation = (): JSX.Element => {
   useEffect(
     () =>
       preloadAfterInteraction(() => {
-        for (const entry of header) {
+        for (const entry of header.filter(({ to }) => to !== shownPath)) {
           void preloadEntry(router, entry).catch(noop)
         }
       }),

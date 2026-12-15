@@ -13,10 +13,12 @@ import { useSessionTimeZone } from "~/src/hooks/use-session-time-zone"
 
 const TIME_ZONE_HOOKS: readonly (() => string)[] = [useSessionTimeZone]
 
+const [useTimeZone = (): string => I18N.DEFAULT_TIMEZONE] = TIME_ZONE_HOOKS
+
 export const TranslationsProvider = ({ children }: Readonly<{ children: ReactNode }>): JSX.Element => {
   const locale = getCurrentLocale()
   const matches = useMatches()
-  const [timeZone = I18N.DEFAULT_TIMEZONE] = TIME_ZONE_HOOKS.map((useTimeZone) => useTimeZone())
+  const timeZone = useTimeZone()
 
   const namespaces = useMemo(
     () => [...new Set([...ROOT_NAMESPACES, ...matches.flatMap((match) => match.staticData.namespaces ?? [])])],

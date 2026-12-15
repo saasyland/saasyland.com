@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vite-plus/test"
+import * as zod from "zod"
 
 import { ADVISORY_SEVERITY, AUDIT_EXCEPTION_MAX_DAYS, type AuditException } from "~/src/data/dependency-audit"
 
@@ -63,8 +64,8 @@ describe("readAdvisories", () => {
   })
 
   it("refuses output that is not a report", () => {
-    expect(() => readAdvisories("")).toThrow()
-    expect(() => readAdvisories(JSON.stringify({ [PARSER]: [{ severity: "severe", title: "", url: HIGH.url }] }))).toThrow()
+    expect(() => readAdvisories("")).toThrow(SyntaxError)
+    expect(() => readAdvisories(JSON.stringify({ [PARSER]: [{ severity: "severe", title: "", url: HIGH.url }] }))).toThrow(zod.ZodError)
   })
 })
 

@@ -142,7 +142,7 @@ const useIssueSending = () => {
 
 export const NewsletterIssueForm = (): JSX.Element => {
   const t = useTranslations("pages.admin.newsletter.compose")
-  const [isConfirming, setConfirming] = useState(false)
+  const [isConfirming, setIsConfirming] = useState(false)
 
   const recipients = useSuspenseQuery(newsletterSubscribersQuery).data.total
   const { isPending, send } = useIssueSending()
@@ -151,7 +151,7 @@ export const NewsletterIssueForm = (): JSX.Element => {
     defaultValues: NEW_ISSUE,
     listeners: { onBlur: validateOnBlur },
     onSubmit: () => {
-      setConfirming(true)
+      setIsConfirming(true)
     },
     validators: { onChange: newsletterIssueZodSchemas.issueTexts },
   })
@@ -195,7 +195,7 @@ export const NewsletterIssueForm = (): JSX.Element => {
         </Card>
       </form>
       <NewsletterIssuePreview locale={locale} texts={texts} />
-      <AlertDialog isOpen={isConfirming} onOpenChange={setConfirming}>
+      <AlertDialog isOpen={isConfirming} onOpenChange={setIsConfirming}>
         <AlertDialogHeader>
           <AlertDialogTitle>{t("confirm.title")}</AlertDialogTitle>
           <AlertDialogDescription>{t("confirm.description", { count: recipients })}</AlertDialogDescription>

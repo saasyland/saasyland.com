@@ -125,7 +125,7 @@ describe("syncIssue", () => {
     const gh = fakeGh([])
 
     expect(syncIssue(gh, NOTHING)).toBe(ISSUE_ACTION.NONE)
-    expect(gh).toHaveBeenCalledTimes(1)
+    expect(gh).toHaveBeenCalledOnce()
   })
 
   it("fails when gh fails", () => {

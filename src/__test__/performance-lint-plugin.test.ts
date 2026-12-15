@@ -1,8 +1,8 @@
-import { RuleTester } from "vite-plus/lint/plugins-dev"
+import { createRuleTester } from "~/src/platform/testing/lib/rule-tester"
 
 import { noInert, startingEndValue, transitionNamesProperty } from "~/scripts/performance-lint-plugin"
 
-const tester = new RuleTester({ languageOptions: { parserOptions: { lang: "tsx" } } })
+const tester = createRuleTester()
 
 const transform = { messageId: "transform" }
 const end = { messageId: "end" }

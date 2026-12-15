@@ -62,7 +62,7 @@ const RevokeLicenseButton = ({ tier, userId }: { readonly tier: LicenseTier; rea
   const t = useTranslations()
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
-  const [isOpen, setOpen] = useState(false)
+  const [isOpen, setIsOpen] = useState(false)
 
   const revoke = useMutation({
     ...revokeUserLicenseMutation,
@@ -81,7 +81,7 @@ const RevokeLicenseButton = ({ tier, userId }: { readonly tier: LicenseTier; rea
         className="h-auto min-h-8 gap-2 text-balance whitespace-normal"
         isPending={revoke.isPending}
         onPress={() => {
-          setOpen(true)
+          setIsOpen(true)
         }}
         size="sm"
         variant="destructive"
@@ -89,7 +89,7 @@ const RevokeLicenseButton = ({ tier, userId }: { readonly tier: LicenseTier; rea
         <Ban aria-hidden className="size-4" />
         {t("pages.admin.users.license.actions.revoke")}
       </Button>
-      <AlertDialog isOpen={isOpen} onOpenChange={setOpen}>
+      <AlertDialog isOpen={isOpen} onOpenChange={setIsOpen}>
         <AlertDialogHeader>
           <AlertDialogTitle>{t("pages.admin.users.license.actions.revokeDialog.title")}</AlertDialogTitle>
           <AlertDialogDescription>

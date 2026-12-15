@@ -1,7 +1,5 @@
-import { createElement } from "react"
 import { renderToString } from "react-dom/server"
 
-import { useQueryClient } from "@tanstack/react-query"
 import { RouterProvider, createMemoryHistory } from "@tanstack/react-router"
 import { getGlobalStartContext } from "@tanstack/react-start"
 import { getGlobalStartContext as readStartContext } from "@tanstack/start-client-core"
@@ -32,10 +30,13 @@ vi.mock(import("@tanstack/react-start/server"), async (importOriginal) => ({
 
 vi.mock("~/src/routeTree.gen", async () => {
   const { createRootRoute } = await import("@tanstack/react-router")
+  const { useQueryClient } = await import("@tanstack/react-query")
+  const { createElement } = await import("react")
+  const RouterData = () => createElement("p", undefined, useQueryClient().getQueryData<string>(["router-data"]))
   return {
     routeTree: createRootRoute({
       beforeLoad,
-      component: () => createElement("p", undefined, useQueryClient().getQueryData<string>(["router-data"])),
+      component: RouterData,
     }),
   }
 })

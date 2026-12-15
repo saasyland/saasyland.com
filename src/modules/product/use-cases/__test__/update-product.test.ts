@@ -80,8 +80,8 @@ describe("update-product", () => {
       }),
     ).resolves.toMatchObject(dbMocks.dbRow)
 
-    expect(dbMocks.updateMock).toHaveBeenCalledTimes(1)
-    expect(getSessionMock).toHaveBeenCalledTimes(1)
+    expect(dbMocks.updateMock).toHaveBeenCalledOnce()
+    expect(getSessionMock).toHaveBeenCalledOnce()
   })
 
   it("returns not found when the product does not exist", async () => {

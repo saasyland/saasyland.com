@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process"
 import { existsSync, readFileSync } from "node:fs"
 import process from "node:process"
-import postcss from "postcss"
+import { parse as parseStylesheet } from "postcss"
 import { parseSync } from "vite/rolldown/utils"
 import { Parser } from "yaml"
 import * as zod from "zod"
@@ -54,7 +54,7 @@ const codeComments = (path: string, source: string): SourceComment[] => {
 const styleComments = (path: string, source: string): SourceComment[] => {
   const comments: SourceComment[] = []
 
-  postcss.parse(source, { from: path }).walkComments((comment) => {
+  parseStylesheet(source, { from: path }).walkComments((comment) => {
     const { end, start } = comment.rangeBy({})
 
     comments.push({ column: start.column, endLine: end.line, line: start.line, text: comment.text })

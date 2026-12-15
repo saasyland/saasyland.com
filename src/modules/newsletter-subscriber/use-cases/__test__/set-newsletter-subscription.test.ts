@@ -61,7 +61,7 @@ describe("set-newsletter-subscription", () => {
       isSubscribed: true,
     })
 
-    expect(dbMocks.insertMock).toHaveBeenCalledTimes(1)
+    expect(dbMocks.insertMock).toHaveBeenCalledOnce()
     expect(dbMocks.values).toHaveBeenCalledWith(expect.objectContaining({ source: NEWSLETTER_SOURCE.APP }))
   })
 
@@ -73,7 +73,7 @@ describe("set-newsletter-subscription", () => {
       isSubscribed: false,
     })
 
-    expect(dbMocks.updateMock).toHaveBeenCalledTimes(1)
+    expect(dbMocks.updateMock).toHaveBeenCalledOnce()
     expect(dbMocks.insertMock).not.toHaveBeenCalled()
     expect(dbMocks.set).toHaveBeenCalledWith(expect.objectContaining({ status: NEWSLETTER_STATUS.UNSUBSCRIBED }))
   })
@@ -98,7 +98,7 @@ describe("set-newsletter-subscription", () => {
       isSubscribed: false,
     })
 
-    expect(dbMocks.updateMock).toHaveBeenCalledTimes(1)
+    expect(dbMocks.updateMock).toHaveBeenCalledOnce()
   })
 
   it("refuses a caller with no session", async () => {

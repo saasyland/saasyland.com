@@ -33,7 +33,7 @@ describe("withdrawal page", () => {
   it("explains when the right applies and offers the online withdrawal statement, signed out", () => {
     renderPage("en-US")
 
-    expect(screen.getByRole("heading", { level: 1, name: pageMessages.title })).toBeTruthy()
+    expect(screen.getByRole("heading", { level: 1, name: pageMessages.title })).toBeInTheDocument()
     const refunds = screen.getByRole("link", { name: "Refund Policy" })
     expect(refunds).toHaveAttribute("href", ROUTES.REFUNDS)
     expect(refunds.closest("p")?.textContent).toBe(t.markup("rights", { days: REFUND_TERMS.WITHDRAWAL_DAYS, refunds: (chunks) => chunks }))
@@ -42,7 +42,7 @@ describe("withdrawal page", () => {
     if (statement === null) {
       throw new Error("The statement is outside a card")
     }
-    expect(within(statement).getByRole("button", { name: pageMessages.form.confirm })).toBeTruthy()
+    expect(within(statement).getByRole("button", { name: pageMessages.form.confirm })).toBeInTheDocument()
   })
 
   it.each(I18N.SUPPORTED_LOCALES)("renders completely in %s", (locale) => {

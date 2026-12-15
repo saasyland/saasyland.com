@@ -24,7 +24,7 @@ import { ROUTES } from "~/src/routes"
 const PendingConfirmation = ({ email }: { readonly email: string }): JSX.Element => {
   const t = useTranslations("components.custom.email-verification-banner")
   const headingId = useId()
-  const [isChanging, setChanging] = useState(false)
+  const [isChanging, setIsChanging] = useState(false)
 
   const { hrefWithRedirect } = useAuthRedirect()
   const resend = useEmailLinkResend(sendVerificationEmailMutation)
@@ -52,7 +52,7 @@ const PendingConfirmation = ({ email }: { readonly email: string }): JSX.Element
         {isChanging && (
           <ChangeEmailForm
             onDone={() => {
-              setChanging(false)
+              setIsChanging(false)
             }}
           />
         )}
@@ -72,7 +72,7 @@ const PendingConfirmation = ({ email }: { readonly email: string }): JSX.Element
               <Button
                 className="h-11 px-4 text-body-sm"
                 onPress={() => {
-                  setChanging(true)
+                  setIsChanging(true)
                 }}
                 variant="ghost"
               >

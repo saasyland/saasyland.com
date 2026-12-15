@@ -25,21 +25,29 @@ describe("message namespace loading", () => {
     const files = readdirSync(resolve(MESSAGES_DIRECTORY, locale))
     expect(files).toStrictEqual(readdirSync(resolve(MESSAGES_DIRECTORY, I18N.DEFAULT_LOCALE)))
 
-    for (const file of files) {
-      const namespace = toNamespace(file)
+    const pages = files.map((file) => {
       const stored = readStoredMessages(locale, file)
+      return { metadata: PAGE_METADATA_SCHEMA.safeParse(stored["metadata"]), namespace: toNamespace(file), stored }
+    })
+
+    for (const { namespace, stored } of pages) {
       await expect(loadNamespace({ locale, namespace })).resolves.toStrictEqual(stored)
-      const metadata = PAGE_METADATA_SCHEMA.safeParse(stored["metadata"])
-      const loaded = loadPageMetadata({ locale, namespace, values: { price: PRICE } })
-      if (metadata.success) {
-        const t = createTranslator({ locale, messages: metadata.data })
-        await expect(loaded).resolves.toStrictEqual({
-          description: t("description", { appName: APP_NAME, price: PRICE }),
-          title: t("title", { appName: APP_NAME, price: PRICE }),
-        })
-      } else {
-        await expect(loaded).rejects.toThrow(`messages/${locale}/${namespace}.json has no page metadata`)
-      }
+    }
+
+    for (const { messages, namespace } of pages.flatMap((page) =>
+      page.metadata.success ? [{ ...page, messages: page.metadata.data }] : [],
+    )) {
+      const t = createTranslator({ locale, messages })
+      await expect(loadPageMetadata({ locale, namespace, values: { price: PRICE } })).resolves.toStrictEqual({
+        description: t("description", { appName: APP_NAME, price: PRICE }),
+        title: t("title", { appName: APP_NAME, price: PRICE }),
+      })
+    }
+
+    for (const { namespace } of pages.filter((page) => !page.metadata.success)) {
+      await expect(loadPageMetadata({ locale, namespace, values: { price: PRICE } })).rejects.toThrow(
+        `messages/${locale}/${namespace}.json has no page metadata`,
+      )
     }
   })
 

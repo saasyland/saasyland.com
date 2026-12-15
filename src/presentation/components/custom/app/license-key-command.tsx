@@ -18,16 +18,23 @@ export const LicenseKeyCommand = ({ onClose }: { readonly onClose: () => void })
     return
   }
 
+  const copyKey = async (): Promise<void> => {
+    try {
+      await navigator.clipboard.writeText(key)
+    } catch {
+      toast.error(t("copyFailed"))
+      return
+    }
+    toast.success(t("keyCopied"))
+  }
+
   return (
     <PaletteItem
       entry={{ detail: t("copyKeyDetail"), icon: KeyRound, title: t("copyKey") }}
       id="copy-licence-key"
       onAction={() => {
         onClose()
-        navigator.clipboard.writeText(key).then(
-          () => toast.success(t("keyCopied")),
-          () => toast.error(t("copyFailed")),
-        )
+        void copyKey()
       }}
       onPreload={noop}
     />

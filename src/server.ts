@@ -118,11 +118,11 @@ const DOCUMENT_REWRITES: readonly DocumentRewrite[] = [
   },
   markSession,
   (document, context) => {
-    waitUntil(
-      import("~/src/lib/page-view-counter").then(({ countPageView }) => {
-        countPageView(context)
-      }),
-    )
+    const countPageView = async (): Promise<void> => {
+      const { countPageView: count } = await import("~/src/lib/page-view-counter")
+      count(context)
+    }
+    waitUntil(countPageView())
 
     return document
   },

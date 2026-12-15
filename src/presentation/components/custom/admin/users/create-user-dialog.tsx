@@ -40,7 +40,7 @@ export const CreateUserDialog = (): JSX.Element => {
   const router = useRouter()
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
-  const [isOpen, setOpen] = useState(false)
+  const [isOpen, setIsOpen] = useState(false)
 
   const create = useMutation({
     ...createUserMutation,
@@ -50,7 +50,7 @@ export const CreateUserDialog = (): JSX.Element => {
     onSuccess: async ({ user }) => {
       await queryClient.invalidateQueries({ queryKey: USER_QUERY_KEYS.ALL })
       toast.success(t("actions.feedback.createSuccess", { name: user.name }))
-      setOpen(false)
+      setIsOpen(false)
       await router.navigate({ params: { userId: user.id }, to: "/admin/users/$userId" })
     },
   })
@@ -65,7 +65,7 @@ export const CreateUserDialog = (): JSX.Element => {
   })
 
   return (
-    <DialogTrigger isOpen={isOpen} onOpenChange={setOpen}>
+    <DialogTrigger isOpen={isOpen} onOpenChange={setIsOpen}>
       <Button className="h-10 gap-2 whitespace-nowrap" size="sm">
         <UserPlus aria-hidden className="size-4" />
         {t("actions.addUser")}
@@ -130,7 +130,7 @@ export const CreateUserDialog = (): JSX.Element => {
             <DialogFooter>
               <Button
                 onPress={() => {
-                  setOpen(false)
+                  setIsOpen(false)
                 }}
                 type="button"
                 variant="outline"

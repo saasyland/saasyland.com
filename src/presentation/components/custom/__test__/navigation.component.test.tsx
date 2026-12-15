@@ -451,7 +451,7 @@ describe("header preloading", () => {
     expect(loadRouteChunk.mock.calls.map(([route]) => route)).toStrictEqual(router.getMatchedRoutes(ROUTES.ADMIN.INDEX)[0])
   })
 
-  it("loads them again once a visitor interacts with the next page", async () => {
+  it("loads them again, all but the page on screen, once a visitor interacts with the next page", async () => {
     const router = createTestRouter(ROUTES.LICENCE)
     const preloadRoute = vi.spyOn(router, "preloadRoute").mockResolvedValue(undefined)
     renderNavigation(<Navigation />, { router })
@@ -462,7 +462,9 @@ describe("header preloading", () => {
     interact()
     becomeIdle()
 
-    expect(preloadedPaths(preloadRoute)).toStrictEqual([...HEADER_NAVIGATION, ...HEADER_NAVIGATION].map(({ to }) => ({ to })))
+    expect(preloadedPaths(preloadRoute)).toStrictEqual(
+      [...HEADER_NAVIGATION, ...HEADER_NAVIGATION.filter(({ to }) => to !== ROUTES.BLOG.INDEX)].map(({ to }) => ({ to })),
+    )
   })
 
   it("loads nothing when the header goes away before the browser is idle", () => {

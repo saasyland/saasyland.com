@@ -72,8 +72,8 @@ describe("update-category", () => {
       }),
     ).resolves.toMatchObject(dbMocks.dbRow)
 
-    expect(dbMocks.updateMock).toHaveBeenCalledTimes(1)
-    expect(getSessionMock).toHaveBeenCalledTimes(1)
+    expect(dbMocks.updateMock).toHaveBeenCalledOnce()
+    expect(getSessionMock).toHaveBeenCalledOnce()
   })
 
   it("returns not found when the category does not exist", async () => {

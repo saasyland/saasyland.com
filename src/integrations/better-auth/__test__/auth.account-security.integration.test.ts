@@ -1,4 +1,5 @@
 import { getRequest } from "@tanstack/react-start/server"
+import { BASE_ERROR_CODES } from "better-auth"
 import { eq } from "drizzle-orm"
 import { describe, expect, it, vi } from "vite-plus/test"
 
@@ -93,7 +94,7 @@ describe("set password", () => {
 
     await expect(
       auth.api.setPassword({ body: { newPassword: BREACHED_PASSWORD.padEnd(NEW_PASSWORD.length, "1") }, headers }),
-    ).rejects.toThrow()
+    ).rejects.toThrow(BASE_ERROR_CODES.PASSWORD_ALREADY_SET.message)
   })
 })
 
@@ -130,7 +131,7 @@ describe("account deletion", () => {
     const link = emailLink(account.email, ROUTES.APP.SETTINGS.DELETE_ACCOUNT)
     expect(link.pathname).toBe(`/pl-PL${ROUTES.APP.SETTINGS.DELETE_ACCOUNT}`)
 
-    await expect(auth.api.deleteUser({ body: { token: "not-the-token" }, headers })).rejects.toThrow()
+    await expect(auth.api.deleteUser({ body: { token: "not-the-token" }, headers })).rejects.toThrow(BASE_ERROR_CODES.INVALID_TOKEN.message)
     await expect(findUser(account.email)).resolves.toMatchObject({ email: account.email })
 
     await auth.api.deleteUser({ body: { token: link.searchParams.get("token") ?? "" }, headers })

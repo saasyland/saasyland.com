@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { usePagePending } from "~/src/hooks/use-page-pending"
+import { usePendingRoute } from "~/src/hooks/use-pending-route"
 
 import { COURSE_COLUMN_SIZES } from "~/src/data/admin-courses"
 import { DATA_GRID_ACTIONS_SIZE } from "~/src/data/data-grid"
@@ -152,7 +152,7 @@ export const AdminLessonEditorPending = (): JSX.Element => (
 )
 
 export const AdminCourseSectionPending = (): JSX.Element | undefined => {
-  const Page = usePagePending("/admin/courses")
+  const Page = usePendingRoute("/admin/courses")?.options.pendingComponent
 
   return Page && <Page />
 }

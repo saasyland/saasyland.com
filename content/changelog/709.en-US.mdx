@@ -1,0 +1,3 @@
+- Added: `vp lint`, and with it `bun run check` and the pre-commit hook, runs oxlint's `react`, `jsx-a11y`, `import` and `promise` plugins on every file and `vitest` on the unit tests, so React's rules of hooks, the React Compiler's checks and the accessibility rules fail the check; Vitest's `expect.requireAssertions` fails a test that makes no assertion. See [Lint and format](/docs/tooling/lint-format#plugins).
+- Changed: each figure of the admin dashboard declares a `Value` component in `DASHBOARD_STATS` instead of a `useValue` hook, and a layout skeleton reads its page's skeleton from `usePendingRoute`. See [Route files](/docs/conventions/routes).
+- Changed: the header no longer preloads the page that is already on screen.

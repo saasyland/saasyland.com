@@ -1,4 +1,5 @@
 import type { JSX, ReactNode } from "react"
+import { renderToString } from "react-dom/server"
 
 import { act, render, screen } from "@testing-library/react"
 import { IntlProvider } from "use-intl/react"
@@ -34,6 +35,18 @@ describe("offline banner component", () => {
     expect(screen.queryByRole("status")).not.toBeInTheDocument()
   })
 
+  it("renders nothing on the server, which cannot know the visitor's connection", () => {
+    setNavigatorOnline(false)
+
+    const html = renderToString(
+      <IntlProvider locale="en-US" messages={getTestMessages("en-US")}>
+        <OfflineBanner />
+      </IntlProvider>,
+    )
+
+    expect(html).toBe("")
+  })
+
   it("explains the wait once the connection drops", () => {
     expect.hasAssertions()
     setNavigatorOnline(false)
@@ -43,7 +56,7 @@ describe("offline banner component", () => {
     expect(screen.getByRole("status")).toHaveTextContent(/offline/iu)
   })
 
-  it("follows the browser's offline and online events after mount", () => {
+  it("follows the browser's connection state when it fires its offline and online events after mount", () => {
     expect.hasAssertions()
     setNavigatorOnline(true)
 
@@ -51,11 +64,13 @@ describe("offline banner component", () => {
     expect(screen.queryByRole("status")).not.toBeInTheDocument()
 
     act(() => {
+      setNavigatorOnline(false)
       globalThis.dispatchEvent(new Event("offline"))
     })
     expect(screen.getByRole("status")).toHaveTextContent(/offline/iu)
 
     act(() => {
+      setNavigatorOnline(true)
       globalThis.dispatchEvent(new Event("online"))
     })
     expect(screen.queryByRole("status")).not.toBeInTheDocument()

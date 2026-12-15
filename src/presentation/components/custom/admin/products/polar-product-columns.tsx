@@ -85,8 +85,8 @@ const NameCell = ({ row }: CellContext<DataGridFeatures, PolarProductRow, string
 
 export const PolarProductActions = ({ row }: { readonly row: PolarProductRow }): JSX.Element => {
   const t = useTranslations("pages.admin.products.actions")
-  const [isEditing, setEditing] = useState(false)
-  const [isArchiving, setArchiving] = useState(false)
+  const [isEditing, setIsEditing] = useState(false)
+  const [isArchiving, setIsArchiving] = useState(false)
   const isArchived = row.status === POLAR_PRODUCT_STATUS.ARCHIVED
 
   return (
@@ -94,7 +94,7 @@ export const PolarProductActions = ({ row }: { readonly row: PolarProductRow }):
       <RowMenu label={t("menu", { product: row.name })}>
         <DropdownMenuItem
           onAction={() => {
-            setEditing(true)
+            setIsEditing(true)
           }}
           textValue={t("edit")}
         >
@@ -106,7 +106,7 @@ export const PolarProductActions = ({ row }: { readonly row: PolarProductRow }):
             <DropdownMenuSeparator />
             <DropdownMenuItem
               onAction={() => {
-                setArchiving(true)
+                setIsArchiving(true)
               }}
               textValue={t(isArchived ? "restore" : "archive")}
               variant={isArchived ? "default" : "destructive"}
@@ -118,8 +118,8 @@ export const PolarProductActions = ({ row }: { readonly row: PolarProductRow }):
           </>
         )}
       </RowMenu>
-      <EditPolarProductDialog isOpen={isEditing} onOpenChange={setEditing} product={row} />
-      <ArchivePolarProductDialog isOpen={isArchiving} onOpenChange={setArchiving} product={row} />
+      <EditPolarProductDialog isOpen={isEditing} onOpenChange={setIsEditing} product={row} />
+      <ArchivePolarProductDialog isOpen={isArchiving} onOpenChange={setIsArchiving} product={row} />
     </div>
   )
 }

@@ -364,7 +364,7 @@ const DiscountFormFields = ({
 
 export const NewPolarDiscountButton = (): JSX.Element => {
   const t = useTranslations("pages.admin.discounts.actions")
-  const [isOpen, setOpen] = useState(false)
+  const [isOpen, setIsOpen] = useState(false)
   const { discounts } = useSuspenseQuery(polarDiscountsQuery).data
   const takenCodes = useMemo(() => new Set(discounts.map(({ code }) => code.toLowerCase())), [discounts])
 
@@ -373,17 +373,17 @@ export const NewPolarDiscountButton = (): JSX.Element => {
       <Button
         className="h-10 gap-2 whitespace-nowrap"
         onPress={() => {
-          setOpen(true)
+          setIsOpen(true)
         }}
         size="sm"
       >
         <Plus aria-hidden className="size-4" />
         {t("new")}
       </Button>
-      <Dialog className="sm:max-w-lg" isOpen={isOpen} onOpenChange={setOpen}>
+      <Dialog className="sm:max-w-lg" isOpen={isOpen} onOpenChange={setIsOpen}>
         <DiscountFormFields
           onCreated={() => {
-            setOpen(false)
+            setIsOpen(false)
           }}
           takenCodes={takenCodes}
         />

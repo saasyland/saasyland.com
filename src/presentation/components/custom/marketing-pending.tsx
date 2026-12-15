@@ -2,7 +2,7 @@ import type { JSX } from "react"
 
 import { useMatches } from "@tanstack/react-router"
 
-import { usePagePending } from "~/src/hooks/use-page-pending"
+import { usePendingRoute } from "~/src/hooks/use-pending-route"
 
 import { SITE_CONTENT_ID } from "~/src/data/navigation.constants"
 
@@ -12,7 +12,7 @@ import { PageFrame } from "~/src/presentation/components/custom/page-frame"
 
 export const MarketingPending = (): JSX.Element => {
   const isUnderHeader = useMatches({ select: (matches) => matches.some(({ staticData }) => staticData.underHeader === true) })
-  const Page = usePagePending("/_site/_marketing")
+  const Page = usePendingRoute("/_site/_marketing")?.options.pendingComponent
 
   return (
     <>

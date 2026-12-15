@@ -21,7 +21,7 @@ export const UserWidget = (): JSX.Element | undefined => {
   const session = useSuspenseQuery(getCurrentSessionQuery).data
   const router = useRouter()
   const t = useTranslations()
-  const [isShortcutsOpen, setShortcutsOpen] = useState(false)
+  const [isShortcutsOpen, setIsShortcutsOpen] = useState(false)
 
   if (session === null) {
     return
@@ -70,7 +70,7 @@ export const UserWidget = (): JSX.Element | undefined => {
               </DropdownMenuItem>
               <DropdownMenuItem
                 onAction={() => {
-                  setShortcutsOpen(true)
+                  setIsShortcutsOpen(true)
                 }}
               >
                 <Keyboard className="size-4" />
@@ -81,7 +81,7 @@ export const UserWidget = (): JSX.Element | undefined => {
           </DropdownMenuTrigger>
         </SidebarMenuItem>
       </SidebarMenu>
-      <KeyboardShortcutsDialog isOpen={isShortcutsOpen} onOpenChange={setShortcutsOpen} />
+      <KeyboardShortcutsDialog isOpen={isShortcutsOpen} onOpenChange={setIsShortcutsOpen} />
     </>
   )
 }

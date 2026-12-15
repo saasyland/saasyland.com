@@ -28,13 +28,14 @@ const TranscriptCues = ({ caption }: { readonly caption: Caption }): JSX.Element
   useCreateTextTrack({ ...TRANSCRIPT_TRACK, language: caption.locale, src: caption.src })
   const cues = useTextCues(TRANSCRIPT_TRACK)
   const [active] = useActiveTextCues(TRANSCRIPT_TRACK)
+  const activeIndex = cues.findIndex((cue) => cue.id === active?.id)
 
   useEffect(() => {
-    const item = list.current?.querySelector<HTMLElement>("[aria-current=true]")
-    if (list.current && item) {
+    const item = list.current?.children.item(activeIndex)
+    if (list.current && item instanceof HTMLElement) {
       list.current.scrollTop = item.offsetTop - list.current.clientHeight / FOLLOW_OFFSET_RATIO
     }
-  }, [active?.id])
+  }, [activeIndex])
 
   if (cues.length === 0) {
     return

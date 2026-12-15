@@ -190,7 +190,7 @@ describe("admin licence card", () => {
     const shown = screen.getByRole("region", { name: labels.activations.title })
 
     const inUse = matchedText(t("activations.count", { limit: 5, used: 2 }))
-    expect(within(shown).getByText(inUse)).toBeTruthy()
+    expect(within(shown).getByText(inUse)).toBeInTheDocument()
     expect(
       within(shown)
         .getAllByRole("listitem")
@@ -205,7 +205,7 @@ describe("admin licence card", () => {
     renderCard(licence(), [machines])
     await card()
 
-    expect(within(screen.getByRole("region", { name: labels.activations.title })).getByText(shown)).toBeTruthy()
+    expect(within(screen.getByRole("region", { name: labels.activations.title })).getByText(shown)).toBeInTheDocument()
   })
 
   it("leaves the machines out when the read has no entry for the account", async () => {
@@ -218,7 +218,7 @@ describe("admin licence card", () => {
   it("says so when the account has no licence", async () => {
     renderCard(undefined)
 
-    expect(within(await card()).getByText(labels.none)).toBeTruthy()
+    expect(within(await card()).getByText(labels.none)).toBeInTheDocument()
     expect(screen.queryByText(labels.details.tier)).toBeNull()
   })
 

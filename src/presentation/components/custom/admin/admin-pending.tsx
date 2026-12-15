@@ -5,7 +5,7 @@ import { useRouterState } from "@tanstack/react-router"
 import { deLocalizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
 import { useAdminNavigation } from "~/src/hooks/use-admin-navigation"
-import { usePagePending } from "~/src/hooks/use-page-pending"
+import { usePendingRoute } from "~/src/hooks/use-pending-route"
 
 import { ADMIN_NAVIGATION } from "~/src/data/navigation"
 import { WORKSPACE_CONTENT_CLASS, WORKSPACE_SCROLLER_CLASS } from "~/src/data/workspace"
@@ -69,7 +69,7 @@ const BreadcrumbDivider = (): JSX.Element => (
 
 export const AdminPending = (): JSX.Element => {
   const pathname = useRouterState({ select: (state) => deLocalizePathname(state.location.pathname) })
-  const Page = usePagePending("/admin")
+  const Page = usePendingRoute("/admin")?.options.pendingComponent
   const [, section, action] = pathname.split("/").filter(Boolean)
   const hasSection = ADMIN_SIDEBAR_URLS.has(section === undefined ? ROUTES.ADMIN.INDEX : `${ROUTES.ADMIN.INDEX}/${section}`)
 

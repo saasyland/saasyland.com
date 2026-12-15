@@ -46,16 +46,15 @@ interface CopyButtonProps {
 export const CopyButton = ({ copiedLabel, copyLabel, onCopy, value }: CopyButtonProps): JSX.Element => {
   const [hasCopied, showCopied, hideCopied] = useTransientFlag(CONFIRMATION_MS)
 
-  const copy = (): void => {
-    navigator.clipboard.writeText(value).then(
-      () => {
-        showCopied()
-        onCopy?.()
-      },
-      () => {
-        hideCopied()
-      },
-    )
+  const copy = async (): Promise<void> => {
+    try {
+      await navigator.clipboard.writeText(value)
+    } catch {
+      hideCopied()
+      return
+    }
+    showCopied()
+    onCopy?.()
   }
 
   return (
@@ -63,7 +62,9 @@ export const CopyButton = ({ copiedLabel, copyLabel, onCopy, value }: CopyButton
       aria-label={hasCopied ? copiedLabel : copyLabel}
       className="inline-flex h-7 shrink-0 cursor-pointer items-center justify-center rounded-md px-1.5 text-muted-foreground transition-colors duration-200 ease-exp hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       layout
-      onClick={copy}
+      onClick={() => {
+        void copy()
+      }}
       transition={PRESS}
       type="button"
     >

@@ -85,22 +85,21 @@ export const PostShare = (): JSX.Element => {
   const url = new URL(post.url, APP_URL).toString()
   const shared = { title: post.title, url }
 
-  const copyLink = (): void => {
-    navigator.clipboard.writeText(url).then(
-      () => {
-        showCopied()
-        toast.success(t("copied"))
-      },
-      () => {
-        toast.error(t("copyFailed"))
-      },
-    )
+  const copyLink = async (): Promise<void> => {
+    try {
+      await navigator.clipboard.writeText(url)
+    } catch {
+      toast.error(t("copyFailed"))
+      return
+    }
+    showCopied()
+    toast.success(t("copied"))
   }
 
   const shareNatively = (): void => {
     navigator.share(shared).catch((error: unknown) => {
       if (!isCancelled(error)) {
-        copyLink()
+        void copyLink()
       }
     })
   }
@@ -112,7 +111,13 @@ export const PostShare = (): JSX.Element => {
       </span>
       <ul aria-labelledby={labelId} className="flex flex-wrap items-center gap-1">
         <li>
-          <Button aria-label={t("copy")} className={cn(BUTTON_CLASSNAME, { "text-ring": hasCopied })} onPress={copyLink}>
+          <Button
+            aria-label={t("copy")}
+            className={cn(BUTTON_CLASSNAME, { "text-ring": hasCopied })}
+            onPress={() => {
+              void copyLink()
+            }}
+          >
             {hasCopied && <Check aria-hidden className="size-4" strokeWidth={ICON_STROKE} />}
             {!hasCopied && <Link2 aria-hidden className="size-4" strokeWidth={ICON_STROKE} />}
           </Button>

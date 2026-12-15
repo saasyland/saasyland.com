@@ -218,7 +218,7 @@ const MaterialList = ({ lesson }: { readonly lesson: Course["editorLesson"] }): 
 
 export const LessonMaterials = ({ lesson }: { readonly lesson: Course["editorLesson"] }): JSX.Element => {
   const t = useTranslations("pages.admin.courses.materials")
-  const [isAddingLink, setAddingLink] = useState(false)
+  const [isAddingLink, setIsAddingLink] = useState(false)
 
   return (
     <Card>
@@ -244,7 +244,7 @@ export const LessonMaterials = ({ lesson }: { readonly lesson: Course["editorLes
           />
           <Button
             onPress={() => {
-              setAddingLink(true)
+              setIsAddingLink(true)
             }}
             size="sm"
             variant="outline"
@@ -252,7 +252,7 @@ export const LessonMaterials = ({ lesson }: { readonly lesson: Course["editorLes
             <Plus aria-hidden className="size-4" />
             {t("addLink")}
           </Button>
-          <LinkAttachmentDialog isOpen={isAddingLink} lessonId={lesson.id} onOpenChange={setAddingLink} />
+          <LinkAttachmentDialog isOpen={isAddingLink} lessonId={lesson.id} onOpenChange={setIsAddingLink} />
         </div>
       </CardContent>
     </Card>

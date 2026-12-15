@@ -42,7 +42,7 @@ export const InviteUserDialog = (): JSX.Element => {
   const locale = useLocale()
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
-  const [isOpen, setOpen] = useState(false)
+  const [isOpen, setIsOpen] = useState(false)
 
   const invite = useMutation({
     ...createInvitationMutation,
@@ -52,7 +52,7 @@ export const InviteUserDialog = (): JSX.Element => {
     onSuccess: async ({ email }) => {
       await queryClient.invalidateQueries({ queryKey: INVITATION_QUERY_KEYS.ALL })
       toast.success(t("invitations.feedback.sent", { email }))
-      setOpen(false)
+      setIsOpen(false)
     },
   })
 
@@ -68,7 +68,7 @@ export const InviteUserDialog = (): JSX.Element => {
   })
 
   return (
-    <DialogTrigger isOpen={isOpen} onOpenChange={setOpen}>
+    <DialogTrigger isOpen={isOpen} onOpenChange={setIsOpen}>
       <Button className="h-10 gap-2 whitespace-nowrap" size="sm" variant="outline">
         <Send aria-hidden className="size-4" />
         {t("invitations.invite")}
@@ -144,7 +144,7 @@ export const InviteUserDialog = (): JSX.Element => {
             <DialogFooter>
               <Button
                 onPress={() => {
-                  setOpen(false)
+                  setIsOpen(false)
                 }}
                 type="button"
                 variant="outline"

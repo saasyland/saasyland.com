@@ -86,7 +86,7 @@ describe("repository stars", () => {
     const { container } = renderStars(<OpenSourceLink />)
 
     await vi.waitFor(() => {
-      expect(fetchStarsMock).toHaveBeenCalledTimes(1)
+      expect(fetchStarsMock).toHaveBeenCalledOnce()
     })
     expect(slotOf(container)).toBeEmptyDOMElement()
   })

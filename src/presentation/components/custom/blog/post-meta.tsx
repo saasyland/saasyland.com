@@ -7,13 +7,15 @@ import { BLOG_AUTHORS } from "~/src/data/blog"
 
 const route = getRouteApi("/_site/_marketing/blog/$")
 
-const timeTag =
-  (value: Date) =>
-  (chunks: ReactNode): JSX.Element => (
+const timeTag = (value: Date): ((chunks: ReactNode) => JSX.Element) => {
+  const time = (chunks: ReactNode): JSX.Element => (
     <time className="tabular-nums" dateTime={value.toISOString()}>
       {chunks}
     </time>
   )
+
+  return time
+}
 
 const META_ITEM = "flex items-center gap-3 after:text-border after:content-['·'_/_''] last:after:hidden"
 

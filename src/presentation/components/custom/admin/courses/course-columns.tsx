@@ -64,20 +64,19 @@ const PositionCell = ({ getValue }: CellContext<DataGridFeatures, CourseRow, num
 
 export const CourseActions = ({ row }: { readonly row: CourseRow }): JSX.Element => {
   const t = useTranslations("pages.admin.courses.actions")
-  const [isDeleting, setDeleting] = useState(false)
+  const [isDeleting, setIsDeleting] = useState(false)
   const title = localize(row.title, getCurrentLocale())
   const path = `${ROUTES.COURSES}/${row.slug}`
 
-  const copyLink = (): void => {
+  const copyLink = async (): Promise<void> => {
     const link = new URL(localizeHref({ href: path, locale: getCurrentLocale() }), globalThis.location.origin)
-    navigator.clipboard.writeText(link.href).then(
-      () => {
-        toast.success(t("copied"))
-      },
-      () => {
-        toast.error(t("copyFailed"))
-      },
-    )
+    try {
+      await navigator.clipboard.writeText(link.href)
+    } catch {
+      toast.error(t("copyFailed"))
+      return
+    }
+    toast.success(t("copied"))
   }
 
   return (
@@ -93,14 +92,19 @@ export const CourseActions = ({ row }: { readonly row: CourseRow }): JSX.Element
             {t("view")}
           </DropdownMenuItem>
         )}
-        <DropdownMenuItem onAction={copyLink} textValue={t("copyLink")}>
+        <DropdownMenuItem
+          onAction={() => {
+            void copyLink()
+          }}
+          textValue={t("copyLink")}
+        >
           <Link2 aria-hidden />
           {t("copyLink")}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
           onAction={() => {
-            setDeleting(true)
+            setIsDeleting(true)
           }}
           variant="destructive"
           textValue={t("delete")}
@@ -109,7 +113,7 @@ export const CourseActions = ({ row }: { readonly row: CourseRow }): JSX.Element
           {t("delete")}
         </DropdownMenuItem>
       </RowMenu>
-      <DeleteCoursesDialog courses={[row]} isOpen={isDeleting} onOpenChange={setDeleting} />
+      <DeleteCoursesDialog courses={[row]} isOpen={isDeleting} onOpenChange={setIsDeleting} />
     </div>
   )
 }

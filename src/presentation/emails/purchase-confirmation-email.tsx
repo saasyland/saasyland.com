@@ -21,13 +21,15 @@ import { EmailParagraph } from "~/src/presentation/emails/email-paragraph"
 
 export const PURCHASE_CONFIRMATION_EMAIL_NAMESPACE = "emails.purchase-confirmation-email"
 
-const linkTo =
-  (href: string) =>
-  (chunks: ReactNode): JSX.Element => (
+const linkTo = (href: string): ((chunks: ReactNode) => JSX.Element) => {
+  const link = (chunks: ReactNode): JSX.Element => (
     <Link className="text-neutral-900 underline" href={href}>
       {chunks}
     </Link>
   )
+
+  return link
+}
 
 const MAIL_TAGS = { mail: linkTo(`mailto:${CONTACT_EMAIL}`) }
 

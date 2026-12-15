@@ -93,17 +93,17 @@ export const FileAttachmentDialog = ({ lessonId, trigger }: FileAttachmentDialog
   const t = useTranslations("pages.admin.courses.materials")
   const format = useFormatter()
   const fileSize = useFileSize()
-  const [isOpen, setOpen] = useState(false)
+  const [isOpen, setIsOpen] = useState(false)
 
   const { form, isPending, languages } = useFileAttachmentForm({
     lessonId,
     onSaved: () => {
-      setOpen(false)
+      setIsOpen(false)
     },
   })
 
   return (
-    <DialogTrigger isOpen={isOpen} onOpenChange={setOpen}>
+    <DialogTrigger isOpen={isOpen} onOpenChange={setIsOpen}>
       {trigger}
       <Dialog className="sm:max-w-lg">
         <form

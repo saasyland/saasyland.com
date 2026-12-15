@@ -76,8 +76,8 @@ describe("get-product", () => {
 
     await expect(getProduct({ data: { productId: PRODUCT_ID } })).resolves.toStrictEqual(dbMocks.dbRow)
 
-    expect(dbMocks.selectMock).toHaveBeenCalledTimes(1)
-    expect(getSessionMock).toHaveBeenCalledTimes(1)
+    expect(dbMocks.selectMock).toHaveBeenCalledOnce()
+    expect(getSessionMock).toHaveBeenCalledOnce()
   })
 
   it("rejects with not-found when the product does not exist", async () => {

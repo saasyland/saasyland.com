@@ -86,6 +86,6 @@ describe("updateDependencies", () => {
     await expect(updateDependencies({ latestOf, releaseOf, root: repository(), run })).rejects.toThrow(
       `bun update --latest ${RESEND} failed`,
     )
-    expect(run).toHaveBeenCalledTimes(1)
+    expect(run).toHaveBeenCalledOnce()
   })
 })

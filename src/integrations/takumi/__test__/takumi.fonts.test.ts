@@ -1,6 +1,7 @@
 import type { FontLoader } from "@takumi-rs/core"
 import { readFile } from "node:fs/promises"
 import { describe, expect, it } from "vite-plus/test"
+import * as zod from "zod"
 
 import { FONT_FAMILY, SOCIAL_CARD_FONTS, loadFontFaces, parseUnicodeRange, readFontFaces } from "~/src/integrations/takumi/takumi.fonts"
 
@@ -57,7 +58,7 @@ describe("parseUnicodeRange", () => {
   })
 
   it("refuses text that is not a unicode range", () => {
-    expect(() => parseUnicodeRange("latin")).toThrow()
+    expect(() => parseUnicodeRange("latin")).toThrow(zod.ZodError)
   })
 })
 
@@ -76,7 +77,7 @@ describe("readFontFaces", () => {
   })
 
   it("refuses a face without a family", () => {
-    expect(() => readFontFaces('@font-face { src: url("/fonts/a.woff2"); }', "public")).toThrow()
+    expect(() => readFontFaces('@font-face { src: url("/fonts/a.woff2"); }', "public")).toThrow(zod.ZodError)
   })
 })
 

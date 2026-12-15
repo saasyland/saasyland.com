@@ -142,7 +142,7 @@ describe("syncSkills", () => {
       summary: "",
       warnings: [],
     })
-    expect(run).toHaveBeenCalledTimes(1)
+    expect(run).toHaveBeenCalledOnce()
     expect(existsSync(join(root, SKILL_PACKAGES))).toBe(false)
   })
 })

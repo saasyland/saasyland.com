@@ -8,7 +8,7 @@ const SORT_POSITION_KEY = "order"
 
 const QUERY_HOOKS = new Set(["useQuery", "useSuspenseQuery"])
 
-const STATISTIC_KEY = "useValue"
+const STATISTIC_KEY = "Value"
 
 const DEMO_NAME = /demo|dummy|fake|lorem|mock|sample/iu
 

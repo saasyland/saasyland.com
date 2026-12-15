@@ -1,8 +1,8 @@
-import { RuleTester } from "vite-plus/lint/plugins-dev"
+import { createRuleTester } from "~/src/platform/testing/lib/rule-tester"
 
 import { noLiteralData } from "~/scripts/admin-data-lint-plugin"
 
-const tester = new RuleTester({ languageOptions: { parserOptions: { lang: "tsx" } } })
+const tester = createRuleTester()
 
 const series = { messageId: "series" }
 const records = { messageId: "records" }
@@ -26,8 +26,8 @@ tester.run("no-literal-data", noLiteralData, {
     { code: "const DUMMY_POSTS = []", errors: [name] },
     { code: "const sampleRows = []", errors: [name] },
     { code: "const ITEMS_PLACEHOLDER = '0'", errors: [name] },
-    { code: "const STATS = [{ key: 'mrr', order: 10, useValue: () => 12_450 }]", errors: [statistic] },
-    { code: "const STATS = [{ key: 'mrr', order: 10, useValue() { return useState(1)[0] } }]", errors: [statistic] },
+    { code: "const STATS = [{ Value: () => <StatFigures trend={12_450} />, key: 'mrr', order: 10 }]", errors: [statistic] },
+    { code: "const STATS = [{ Value() { return <StatFigures trend={useState(1)[0]} /> }, key: 'mrr', order: 10 }]", errors: [statistic] },
   ],
   valid: [
     "const Stat = ({ value }) => <dd>{format.number(value)}</dd>",
@@ -39,8 +39,8 @@ tester.run("no-literal-data", noLiteralData, {
     "const Margin = () => <div className='m-4 -mt-2 p-0' />",
     "const VideoPlaceholderSwitch = ({ placeholder }) => placeholder",
     "const Field = () => <Input placeholder={t('search')} />",
-    "const STATS = [{ key: 'users', order: 10, useValue: () => useSuspenseQuery(getUsersQuery).data.total }]",
-    "const STATS = [{ key: 'orders', order: 20, useValue() { return useQuery(ordersQuery).data?.total } }]",
+    "const STATS = [{ Value: () => <StatFigures trend={useSuspenseQuery(getUsersQuery).data.total} />, key: 'users', order: 10 }]",
+    "const STATS = [{ Value() { return <StatFigures trend={useQuery(ordersQuery).data?.total} /> }, key: 'orders', order: 20 }]",
     "const settings = { [key]: 1, 'order': 2 }",
   ],
 })

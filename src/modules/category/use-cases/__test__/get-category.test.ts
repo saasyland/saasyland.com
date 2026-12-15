@@ -68,8 +68,8 @@ describe("get-category", () => {
 
     await expect(getCategory({ data: { categoryId: CATEGORY_ID } })).resolves.toStrictEqual(dbMocks.dbRow)
 
-    expect(dbMocks.selectMock).toHaveBeenCalledTimes(1)
-    expect(getSessionMock).toHaveBeenCalledTimes(1)
+    expect(dbMocks.selectMock).toHaveBeenCalledOnce()
+    expect(getSessionMock).toHaveBeenCalledOnce()
   })
 
   it("rejects with not-found when the category does not exist", async () => {

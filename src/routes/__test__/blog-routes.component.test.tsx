@@ -18,9 +18,9 @@ import {
   RELATED,
   SHARED_TITLE,
   metaTimes,
+  prepareBlogTestEnvironment,
   renderBlog,
   section,
-  useBlogTestEnvironment,
 } from "~/src/routes/__test__/fixtures/blog-router"
 
 import { BLOG_AUTHOR, BLOG_AUTHORS, BLOG_COVER, BLOG_TAG } from "~/src/data/blog"
@@ -40,7 +40,7 @@ vi.mock("~/src/presentation/components/custom/blog-content", () => ({
   blogContent: { useContent: vi.fn(() => <p>Article content</p>) },
 }))
 
-useBlogTestEnvironment()
+prepareBlogTestEnvironment()
 
 const COMPLETE: BlogPost = {
   ...noteSummary("Complete guide", "complete"),
@@ -404,7 +404,7 @@ describe("the posts beside a post", () => {
     const rail = within(screen.getByRole("navigation", { name: pagesBlogMessages.post.rail }))
     expect(rail.getByRole("link", { name: SHARED_TITLE })).toHaveAttribute("aria-current", "page")
     expect(rail.getByRole("link", { name: "Related guide" })).not.toHaveAttribute("aria-current")
-    expect(offsetTop).toHaveBeenCalled()
+    expect(offsetTop).toHaveBeenCalledWith()
     expect(scrollTop).toHaveBeenCalledWith(100)
   })
 

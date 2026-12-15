@@ -66,7 +66,7 @@ describe("search-users", () => {
 
     expect(searchUsersQuery({ text: " a " }).enabled).toBe(false)
     expect(searchUsersQuery({ text: "ad" }).enabled).toBe(true)
-    await expect(executeQuery(searchUsersQuery({ text: "a" }))).rejects.toThrow()
+    await expect(executeQuery(searchUsersQuery({ text: "a" }))).rejects.toThrow(ERROR_CODES.VALIDATION)
   })
 
   it("refuses a caller who may not list users", async () => {

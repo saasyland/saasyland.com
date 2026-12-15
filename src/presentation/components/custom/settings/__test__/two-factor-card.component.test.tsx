@@ -122,10 +122,6 @@ beforeAll(() => {
   Object.defineProperty(document, "elementFromPoint", { configurable: true, value: () => null })
 })
 
-afterAll(() => {
-  Reflect.deleteProperty(document, "elementFromPoint")
-})
-
 beforeEach(() => {
   finishSignIn.mockReset().mockResolvedValue()
   enableMock.mockReset().mockResolvedValue(ENABLED)
@@ -134,6 +130,10 @@ beforeEach(() => {
   verifyMock.mockReset().mockResolvedValue(VERIFIED)
   vi.spyOn(toast, "success").mockReturnValue(0)
   vi.spyOn(toast, "error").mockReturnValue(0)
+})
+
+afterAll(() => {
+  Reflect.deleteProperty(document, "elementFromPoint")
 })
 
 describe("two-factor card", () => {
@@ -399,24 +399,33 @@ describe("turning two-factor off and replacing backup codes", () => {
   })
 })
 
-describe("two-factor requests that outlive their dialog", () => {
-  it.each([false, true])("drops a setup that finishes after the dialog closed (reopened: %s)", async (reopen) => {
-    const pending = Promise.withResolvers<Enabled>()
-    enableMock.mockReturnValueOnce(pending.promise)
-    const { user } = renderCard()
-    await confirmPassword(user, labels.enable, labels.confirm.enable)
-    await expectLockedUntil(user, [labels.enable], async () => {
-      pending.resolve(ENABLED)
-      await pending.promise
-    })
+const expectSetupDroppedAfterClose = async (): Promise<ReturnType<typeof renderCard>["user"]> => {
+  const pending = Promise.withResolvers<Enabled>()
+  enableMock.mockReturnValueOnce(pending.promise)
+  const { user } = renderCard()
+  await confirmPassword(user, labels.enable, labels.confirm.enable)
+  await expectLockedUntil(user, [labels.enable], async () => {
+    pending.resolve(ENABLED)
+    await pending.promise
+  })
 
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
-    expect(screen.queryByLabelText(CODE_LABEL)).not.toBeInTheDocument()
-    expect(enableMock).toHaveBeenCalledOnce()
-    if (reopen) {
-      await user.click(screen.getByRole("button", { name: labels.enable }))
-      expect(within(dialog()).getByLabelText(labels.password)).toHaveValue("")
-    }
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+  expect(screen.queryByLabelText(CODE_LABEL)).not.toBeInTheDocument()
+  expect(enableMock).toHaveBeenCalledOnce()
+
+  return user
+}
+
+describe("two-factor requests that outlive their dialog", () => {
+  it("drops a setup that finishes after the dialog closed", async () => {
+    await expectSetupDroppedAfterClose()
+  })
+
+  it("drops a setup that finishes after the dialog closed and opens a clean dialog again", async () => {
+    const user = await expectSetupDroppedAfterClose()
+
+    await user.click(screen.getByRole("button", { name: labels.enable }))
+    expect(within(dialog()).getByLabelText(labels.password)).toHaveValue("")
   })
 
   it("refreshes the session but shows no backup codes when the verification finishes after the dialog closed", async () => {

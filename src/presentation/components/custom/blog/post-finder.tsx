@@ -223,7 +223,7 @@ const TopicPreview = ({ finder, posts }: TopicOptionsProps): JSX.Element => {
   const t = useTranslations("pages.blog.archive")
   const labelId = useId()
   const allLabelId = useId()
-  const [isOpen, setOpen] = useState(false)
+  const [isOpen, setIsOpen] = useState(false)
 
   const topics = countBlogTags(posts)
   const chosen = topics.filter(([tag], index) => index >= BLOG_FINDER_TOPICS && tag === finder.view.tag)
@@ -240,7 +240,7 @@ const TopicPreview = ({ finder, posts }: TopicOptionsProps): JSX.Element => {
       </p>
       <TopicGroup finder={finder} labelId={labelId} onPick={pick} posts={posts} topics={shown} />
       {topics.length > BLOG_FINDER_TOPICS && (
-        <PopoverTrigger isOpen={isOpen} onOpenChange={setOpen}>
+        <PopoverTrigger isOpen={isOpen} onOpenChange={setIsOpen}>
           <Button className={OPTION_CLASSNAME} variant="ghost">
             {t("moreTopics", { count: topics.length })}
             <ChevronRight aria-hidden className="text-muted-foreground" />
@@ -255,7 +255,7 @@ const TopicPreview = ({ finder, posts }: TopicOptionsProps): JSX.Element => {
                 labelId={allLabelId}
                 onPick={(tag) => {
                   pick(tag)
-                  setOpen(false)
+                  setIsOpen(false)
                 }}
                 posts={posts}
                 topics={topics}

@@ -52,7 +52,7 @@ const useDiscountText = () => {
         .map(({ amount: value, currency }) => format.number(value, { currency, style: "currency" }))
         .join(LIST_SEPARATOR)
     },
-    [format, t],
+    [format],
   )
 
   const duration = useCallback(
@@ -168,14 +168,14 @@ const DeletePolarDiscountDialog = ({ discount, isOpen, onOpenChange }: DeletePol
 
 export const PolarDiscountActions = ({ row }: { readonly row: PolarDiscountCode }): JSX.Element => {
   const t = useTranslations("pages.admin.discounts.actions")
-  const [isDeleting, setDeleting] = useState(false)
+  const [isDeleting, setIsDeleting] = useState(false)
 
   return (
     <div className="flex justify-end">
       <RowMenu label={t("menu", { code: row.code })}>
         <DropdownMenuItem
           onAction={() => {
-            setDeleting(true)
+            setIsDeleting(true)
           }}
           textValue={t("delete")}
           variant="destructive"
@@ -184,7 +184,7 @@ export const PolarDiscountActions = ({ row }: { readonly row: PolarDiscountCode 
           {t("delete")}
         </DropdownMenuItem>
       </RowMenu>
-      <DeletePolarDiscountDialog discount={row} isOpen={isDeleting} onOpenChange={setDeleting} />
+      <DeletePolarDiscountDialog discount={row} isOpen={isDeleting} onOpenChange={setIsDeleting} />
     </div>
   )
 }

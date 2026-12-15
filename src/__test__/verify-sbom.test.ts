@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vite-plus/test"
+import * as zod from "zod"
 
 import { SBOM_FORMAT, missingDependencies, packageOf } from "~/scripts/verify-sbom"
 
@@ -22,7 +23,9 @@ describe("missingDependencies", () => {
   })
 
   it("refuses a file that is not a CycloneDX SBOM of npm packages", () => {
-    expect(() => missingDependencies({ bomFormat: "SPDX", components: [] }, [])).toThrow()
-    expect(() => missingDependencies({ bomFormat: SBOM_FORMAT, components: [component("pkg:pypi/requests@2.0.0")] }, [])).toThrow()
+    expect(() => missingDependencies({ bomFormat: "SPDX", components: [] }, [])).toThrow(zod.ZodError)
+    expect(() => missingDependencies({ bomFormat: SBOM_FORMAT, components: [component("pkg:pypi/requests@2.0.0")] }, [])).toThrow(
+      zod.ZodError,
+    )
   })
 })

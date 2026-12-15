@@ -73,13 +73,13 @@ const MISSING_STYLESHEET = new Error("Unable to preload CSS for http://localhost
 
 const RELOAD = { href: DESTINATION, ignoreBlocker: true, reloadDocument: true, replace: true }
 
-const renderStaleBuild = (error: Error) => {
+const renderStaleBuild = (loadFailure: Error) => {
   const root = createRootRoute({ component: Outlet })
   const home = createRoute({ component: () => <p>Home content</p>, getParentRoute: () => root, path: "/" })
   const blog = createRoute({
     component: () => <p>Blog content</p>,
     getParentRoute: () => root,
-    loader: () => Promise.reject(error),
+    loader: () => Promise.reject(loadFailure),
     path: DESTINATION,
   })
   const router = createRouter({
@@ -107,25 +107,24 @@ afterEach(() => {
   sessionStorage.clear()
 })
 
-it.each(["root", "loader", "render"] as const)(
-  "retries a %s failure through the router without exposing private details",
-  async (failure) => {
-    const { error, load, log } = renderFailure(failure)
-    expect(await screen.findByRole("alert")).toHaveTextContent("Something went wrong")
-    expect(screen.getByRole("heading", { level: 1, name: "Something went wrong." })).toBeVisible()
-    expect(screen.queryByRole("main")).not.toBeInTheDocument()
-    expect(screen.getByRole("alert")).not.toHaveTextContent(error.message)
-    expect(log).toHaveBeenCalledWith(error)
-    if (failure !== "root") {
-      expect(screen.getByRole("navigation", { name: "Workspace" })).toBeVisible()
-    }
+it.each([
+  ["root", 0],
+  ["loader", 1],
+  ["render", 1],
+] as const)("retries a %s failure through the router without exposing private details", async (failure, workspaceNavigations) => {
+  const { error, load, log } = renderFailure(failure)
+  expect(await screen.findByRole("alert")).toHaveTextContent("Something went wrong")
+  expect(screen.getByRole("heading", { level: 1, name: "Something went wrong." })).toBeVisible()
+  expect(screen.queryByRole("main")).not.toBeInTheDocument()
+  expect(screen.getByRole("alert")).not.toHaveTextContent(error.message)
+  expect(log).toHaveBeenCalledWith(error)
+  expect(screen.queryAllByRole("navigation", { name: "Workspace" })).toHaveLength(workspaceNavigations)
 
-    await userEvent.click(screen.getByRole("button", { name: "Reload" }))
-    expect(await screen.findByText("Recovered data")).toBeVisible()
-    expect(screen.queryByRole("alert")).not.toBeInTheDocument()
-    expect(load).toHaveBeenCalledTimes(2)
-  },
-)
+  await userEvent.click(screen.getByRole("button", { name: "Reload" }))
+  expect(await screen.findByText("Recovered data")).toBeVisible()
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument()
+  expect(load).toHaveBeenCalledTimes(2)
+})
 
 it("retries a failed query when returning through navigation without pressing reload", async () => {
   const { load } = renderFailure("render")

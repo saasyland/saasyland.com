@@ -1,8 +1,8 @@
-import { RuleTester } from "vite-plus/lint/plugins-dev"
+import { createRuleTester } from "~/src/platform/testing/lib/rule-tester"
 
 import { noOffScale } from "~/scripts/radius-lint-plugin"
 
-const tester = new RuleTester({ languageOptions: { parserOptions: { lang: "tsx" } } })
+const tester = createRuleTester()
 
 const step = { messageId: "step" }
 const property = { messageId: "property" }

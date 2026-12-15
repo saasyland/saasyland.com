@@ -52,8 +52,8 @@ describe("delete-category", () => {
 
     await expect(executeMutation(deleteCategoryMutation, { categoryId: CATEGORY_ID })).resolves.toMatchObject({ id: CATEGORY_ID })
 
-    expect(dbMocks.deleteMock).toHaveBeenCalledTimes(1)
-    expect(getSessionMock).toHaveBeenCalledTimes(1)
+    expect(dbMocks.deleteMock).toHaveBeenCalledOnce()
+    expect(getSessionMock).toHaveBeenCalledOnce()
   })
 
   it("returns not found when the category does not exist", async () => {

@@ -4,7 +4,7 @@ import { TWO_FACTOR_CODE_LENGTH } from "~/src/integrations/better-auth/auth.cons
 
 import { createOtpSlotIndices } from "~/src/modules/two-factor/two-factor.utils"
 
-import { usePagePending } from "~/src/hooks/use-page-pending"
+import { usePendingRoute } from "~/src/hooks/use-pending-route"
 
 import { AUTH_ASSURANCES, OAUTH_PROVIDERS } from "~/src/data/auth"
 
@@ -219,7 +219,7 @@ export const VerifyEmailPending = (): JSX.Element => (
 )
 
 export const AuthPending = (): JSX.Element => {
-  const Page = usePagePending("/auth")
+  const Page = usePendingRoute("/auth")?.options.pendingComponent
 
   return (
     <div className="dark grid min-h-svh grid-cols-[minmax(0,var(--form-width))] grid-rows-[auto_1fr] justify-center bg-background px-(--gutter) text-foreground [--form-width:--spacing(105)] [--gutter:--spacing(6)] md:[--gutter:--spacing(10)] lg:grid-cols-2 lg:px-0">

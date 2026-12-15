@@ -35,8 +35,10 @@ interface Section {
   readonly link: number
 }
 
-const measure = (list: HTMLElement): MeasuredLayout => {
-  const sections = [...list.querySelectorAll("a")].flatMap((anchor, link): Section[] => {
+const measure = (list: HTMLElement, items: readonly TableOfContentsItem[]): MeasuredLayout => {
+  const anchors = list.querySelectorAll("a")
+  const sections = items.flatMap((_, link): Section[] => {
+    const anchor = anchors.item(link)
     const id = decodeURIComponent(anchor.hash.slice(1))
     const heading = document.querySelector(`#${CSS.escape(id)}`)
     if (heading === null) {
@@ -70,7 +72,7 @@ const keepInView = (list: HTMLElement, entry: Span | undefined, isReduced: boole
   list.scrollTo({ behavior: isReduced ? "instant" : "smooth", top: entry.top + (entry.height - list.clientHeight) * CENTER })
 }
 
-const trackReading = (list: HTMLDivElement, onSection: (link: number) => void): (() => void) => {
+const trackReading = (list: HTMLDivElement, items: readonly TableOfContentsItem[], onSection: (link: number) => void): (() => void) => {
   const motion = globalThis.matchMedia(REDUCED_MOTION)
   const controller = new AbortController()
   const { signal } = controller
@@ -95,7 +97,7 @@ const trackReading = (list: HTMLDivElement, onSection: (link: number) => void): 
     }
   }
   const remeasure = (): void => {
-    layout = measure(list)
+    layout = measure(list, items)
     schedule()
   }
 
@@ -116,7 +118,7 @@ const trackReading = (list: HTMLDivElement, onSection: (link: number) => void): 
 export const TableOfContents = ({ className, items }: TableOfContentsProps): JSX.Element => {
   const [current, setCurrent] = useState(NO_SECTION)
 
-  const track = useCallback((list: HTMLDivElement) => trackReading(list, setCurrent), [items])
+  const track = useCallback((list: HTMLDivElement) => trackReading(list, items, setCurrent), [items])
 
   return (
     <div className={cn("custom-scrollbar relative overflow-y-auto overscroll-contain pr-3", className)} ref={track}>

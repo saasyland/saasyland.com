@@ -19,13 +19,13 @@ const TRIGGER_CLASS =
   "h-8 flex-none px-0 text-sm lg:h-auto lg:justify-start lg:py-1.5 lg:pr-2 lg:pl-3 lg:text-left lg:whitespace-normal lg:before:absolute lg:before:inset-y-1 lg:before:-left-0.5 lg:before:w-0.5 lg:before:rounded-full lg:after:hidden lg:data-selected:before:bg-primary"
 
 const useWideViewport = (): boolean => {
-  const [isWide, setWide] = useState(false)
+  const [isWide, setIsWide] = useState(false)
 
   useEffect(() => {
     const query = globalThis.matchMedia(WIDE_VIEWPORT)
 
     const syncWithViewport = (): void => {
-      setWide(query.matches)
+      setIsWide(query.matches)
     }
 
     query.addEventListener("change", syncWithViewport)

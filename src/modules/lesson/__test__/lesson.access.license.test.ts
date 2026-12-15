@@ -51,7 +51,10 @@ const VIEWERS = [
 const FIRST_OPENED_AT = new Date("2026-11-20T10:00:00.000Z")
 const LATER = new Date("2026-11-21T10:00:00.000Z")
 
-const outcome = (run: () => Promise<unknown>): Promise<string> => run().then(() => "allowed", String)
+const outcome = (run: () => Promise<unknown>): Promise<string> =>
+  run()
+    .then(() => "allowed")
+    .catch(String)
 
 const viewAs = ({ role, userId }: (typeof VIEWERS)[number]): void => {
   vi.mocked(getRequest).mockReturnValue(new Request("http://127.0.0.1:3000/"))

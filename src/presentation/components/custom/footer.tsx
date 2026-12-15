@@ -74,8 +74,8 @@ export const Footer = (): JSX.Element => {
                       </Link>
                     </li>
                   ))}
-                {column.links.map((link, position) => (
-                  <li key={position}>
+                {column.links.map((link) => (
+                  <li key={link.label}>
                     <Link {...followAttributes(link.to)} className={LINK_CLASSNAME} to={link.to}>
                       <SiteEntryLabel entry={link} />
                     </Link>

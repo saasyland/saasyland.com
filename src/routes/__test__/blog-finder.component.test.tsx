@@ -7,7 +7,7 @@ import { fill } from "~/src/platform/testing/lib/fill"
 import type { BlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
 import { nameMatching } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
-import { renderBlog, section, useBlogTestEnvironment } from "~/src/routes/__test__/fixtures/blog-router"
+import { prepareBlogTestEnvironment, renderBlog, section } from "~/src/routes/__test__/fixtures/blog-router"
 
 import { BLOG_ARCHIVE, BLOG_FINDER_TOPICS, BLOG_SORT, BLOG_TAG, BLOG_TAGS } from "~/src/data/blog"
 
@@ -18,13 +18,17 @@ vi.mock("~/src/presentation/components/custom/blog-content", () => ({
   blogContent: { useContent: vi.fn(() => <p>Article content</p>) },
 }))
 
-useBlogTestEnvironment()
+prepareBlogTestEnvironment()
 
 const HEADER_HEIGHT = "64px"
 
 beforeEach(() => {
   vi.stubGlobal("CSS", { escape: (value: string) => value, supports: () => true })
-  Element.prototype.scrollIntoView = vi.fn<(options?: boolean | ScrollIntoViewOptions) => void>()
+  Object.defineProperty(Element.prototype, "scrollIntoView", {
+    configurable: true,
+    value: vi.fn<(options?: boolean | ScrollIntoViewOptions) => void>(),
+    writable: true,
+  })
   document.documentElement.style.scrollPaddingTop = HEADER_HEIGHT
 })
 

@@ -157,7 +157,7 @@ const LessonPage = (): JSX.Element => {
   const t = useTranslations("pages.courses")
   const locale = getCurrentLocale()
   const params = Route.useParams()
-  const [isSidebarOpen, setSidebarOpen] = useState(true)
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true)
 
   const { data } = useSuspenseQuery(lessonQuery({ courseSlug: params.course, lessonSlug: params.lesson, locale }))
 
@@ -196,7 +196,7 @@ const LessonPage = (): JSX.Element => {
                 aria-expanded={isSidebarOpen}
                 className="max-lg:hidden"
                 onPress={() => {
-                  setSidebarOpen((open) => !open)
+                  setIsSidebarOpen((open) => !open)
                 }}
                 size="sm"
                 variant="ghost"

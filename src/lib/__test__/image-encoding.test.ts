@@ -32,7 +32,7 @@ describe("encodeImages", () => {
       { args: [-30, 0, 540, 270], height: 270, smoothing: "high", width: 480 },
       { args: [-100, 0, 1800, 900], height: 900, smoothing: "high", width: 1600 },
     ])
-    expect(bitmap.close).toHaveBeenCalledTimes(1)
+    expect(bitmap.close).toHaveBeenCalledOnce()
   })
 
   it("falls back to the other type in a browser that cannot encode the preferred one", async () => {
@@ -47,7 +47,7 @@ describe("encodeImages", () => {
     const { bitmap } = stubImageEncoding({ draws: false })
 
     await expect(encode()).rejects.toThrow("This browser cannot draw images.")
-    expect(bitmap.close).toHaveBeenCalledTimes(1)
+    expect(bitmap.close).toHaveBeenCalledOnce()
   })
 })
 
@@ -64,7 +64,7 @@ describe("encodeContainedImage", () => {
 
     expect(image.type).toBe(WEBP)
     expect(drawings).toStrictEqual([{ args: [0, 0, 500, 250], height: 250, smoothing: "high", width: 500 }])
-    expect(bitmap.close).toHaveBeenCalledTimes(1)
+    expect(bitmap.close).toHaveBeenCalledOnce()
   })
 
   it("keeps a smaller image at its own size", async () => {
@@ -93,6 +93,6 @@ describe("encodeContainedImage", () => {
     const { bitmap } = stubImageEncoding({ draws: false })
 
     await expect(contain(500)).rejects.toThrow("This browser cannot draw images.")
-    expect(bitmap.close).toHaveBeenCalledTimes(1)
+    expect(bitmap.close).toHaveBeenCalledOnce()
   })
 })

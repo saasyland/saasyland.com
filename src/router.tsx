@@ -35,6 +35,8 @@ interface QueryCacheEvent {
 const QUERY_CACHE_LISTENERS: readonly ((cacheEvent: QueryCacheEvent) => void)[] = [recordUserDataOwner, rerouteRevalidatedSession]
 
 export const getRouter = () => {
+  const startContext = getGlobalStartContext()
+
   const onError = (error: Error): void => {
     for (const handle of QUERY_ERROR_HANDLERS) {
       void handle({ error, queryClient, router })
@@ -66,7 +68,7 @@ export const getRouter = () => {
     routeTree,
     scrollRestoration: true,
     scrollRestorationBehavior: "instant",
-    ssr: getGlobalStartContext() ?? {},
+    ssr: startContext ? { nonce: startContext.nonce } : {},
   })
 
   queryClient.getQueryCache().subscribe(() => {

@@ -1,17 +1,17 @@
 import type { JSX, MouseEvent } from "react"
 
-import { Link, getRouteApi } from "@tanstack/react-router"
+import { getRouteApi } from "@tanstack/react-router"
 import { Button } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
 import { useBlogView } from "~/src/hooks/use-blog-view"
 
 import { BLOG_ARCHIVE, BLOG_SORT } from "~/src/data/blog"
-import { CTA_CLASSES } from "~/src/data/cta"
 
 import { cn } from "~/src/lib/cn"
 
 import { PostRow } from "~/src/presentation/components/custom/blog/post-row"
+import { CtaLink, ctaVariants } from "~/src/presentation/components/custom/cta-link"
 import { HighlightGroup } from "~/src/presentation/components/custom/highlight"
 
 const route = getRouteApi("/_site/_marketing/blog/")
@@ -26,7 +26,7 @@ const NoMatches = ({ onShowAll }: { readonly onShowAll: () => void }): JSX.Eleme
   return (
     <div className="mt-10 flex flex-col items-start gap-5 border-y border-border py-12">
       <p className="max-w-[52ch] text-body text-pretty text-muted-foreground">{t("empty")}</p>
-      <Button className={cn(CTA_CLASSES.SECONDARY, "cursor-pointer")} onPress={onShowAll}>
+      <Button className={cn(ctaVariants({ variant: "secondary" }), "cursor-pointer")} onPress={onShowAll}>
         {t("showAll")}
       </Button>
     </div>
@@ -89,9 +89,9 @@ export const PostArchive = (): JSX.Element => {
           <p className="text-spec text-muted-foreground tabular-nums">
             {t("archive.showing", { shown: shown.length, total: matches.length })}
           </p>
-          <Link className={CTA_CLASSES.SECONDARY} onClick={loadMore} params={{ page: String(loadedPages + 1) }} to="/blog/page/$page">
+          <CtaLink variant="secondary" onClick={loadMore} params={{ page: String(loadedPages + 1) }} to="/blog/page/$page">
             {t("archive.loadMore")}
-          </Link>
+          </CtaLink>
         </div>
       )}
     </section>

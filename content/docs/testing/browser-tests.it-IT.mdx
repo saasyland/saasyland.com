@@ -32,7 +32,7 @@ bun run test:journey
 
 ## Configurazione [#configuration]
 
-`playwright.config.ts` esegue le spec in `e2e/specs/`, definisce i progetti `chromium` (Desktop Chrome) e `webkit` (Desktop Safari) e usa `PLAYWRIGHT_BASE_URL` oppure <RepositoryFact name="localServerOrigin" /> (`LOCAL_SERVER_ORIGIN` da `src/data/local-server.ts`). In locale il comando del web server esegue `db:reset:test`, `build:test` e `start:test`, e riutilizza un server che risponde già a quell’URL. In CI un job prepara la build, ciascuno dei <RepositoryFact name="e2eShards" /> shard che si dividono la suite la estrae, e Playwright si limita ad avviare il server ([CI/CD](/docs/testing/ci#checks)).
+`playwright.config.ts` esegue le spec in `e2e/specs/`, definisce i progetti `chromium` (Desktop Chrome) e `webkit` (Desktop Safari) e usa `PLAYWRIGHT_BASE_URL` oppure <RepositoryFact name="localServerOrigin" /> (`LOCAL_SERVER_ORIGIN` da `src/platform/local-server.ts`). In locale il comando del web server esegue `db:reset:test`, `build:test` e `start:test`, e riutilizza un server che risponde già a quell’URL. In CI un job prepara la build, ciascuno dei <RepositoryFact name="e2eShards" /> shard che si dividono la suite la estrae, e Playwright si limita ad avviare il server ([CI/CD](/docs/testing/ci#checks)).
 
 | Impostazione                   | Locale                                           | CI                                             |
 | ------------------------------ | ------------------------------------------------ | ---------------------------------------------- |
@@ -47,7 +47,7 @@ In CI Playwright ripete un test fallito per registrarne la traccia, e `failOnFla
 
 ## Eseguire la suite accanto ad altri worktree [#running-beside-other-worktrees]
 
-La build di test accetta richieste solo dagli host di cui si fida in modalità test, perché Better Auth e i link della newsletter controllano l’host della richiesta: <RepositoryFact name="localHosts" />, e `127.0.0.1` e `localhost` sulle porte da <RepositoryFact name="testServerFirstPort" /> a <RepositoryFact name="testServerLastPort" />, fissate da `TEST_SERVER_PORTS` in `src/data/local-server.ts`. Su qualsiasi altra porta le pagine di accesso e dei corsi falliscono, quindi `playwright.config.ts` si ferma prima di compilare qualcosa quando `PLAYWRIGHT_BASE_URL` indica un altro host.
+La build di test accetta richieste solo dagli host di cui si fida in modalità test, perché Better Auth e i link della newsletter controllano l’host della richiesta: <RepositoryFact name="localHosts" />, e `127.0.0.1` e `localhost` sulle porte da <RepositoryFact name="testServerFirstPort" /> a <RepositoryFact name="testServerLastPort" />, fissate da `TEST_SERVER_PORTS` in `src/platform/local-server.ts`. Su qualsiasi altra porta le pagine di accesso e dei corsi falliscono, quindi `playwright.config.ts` si ferma prima di compilare qualcosa quando `PLAYWRIGHT_BASE_URL` indica un altro host.
 
 `PLAYWRIGHT_BASE_URL` è l’unica impostazione che sceglie la porta: Playwright apre quell’URL e avvia `start:test` sulla sua porta. Quando altri worktree eseguono le loro suite nello stesso momento, dai a ogni worktree una porta tutta sua dell’intervallo. Controlla che nulla sia in ascolto su quella porta, poi eseguici la suite:
 

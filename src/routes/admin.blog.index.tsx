@@ -8,7 +8,7 @@ import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
-import { ADMIN_PAGE_CLASS } from "~/src/data/admin"
+import { ADMIN_PAGE_CLASS } from "~/src/presentation/theme/layout"
 
 import { blogPostsQuery } from "~/src/lib/blog-posts"
 import { pageHead } from "~/src/lib/seo"

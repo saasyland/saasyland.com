@@ -23,7 +23,7 @@ import {
 
 import { DEFAULT_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 
-import { DATA_GRID_MIN_SCROLL_WIDTH } from "~/src/data/data-grid"
+import { DATA_GRID_MIN_SCROLL_WIDTH } from "~/src/presentation/theme/layout"
 
 import { cn } from "~/src/lib/cn"
 

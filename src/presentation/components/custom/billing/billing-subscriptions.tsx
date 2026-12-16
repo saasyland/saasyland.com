@@ -3,13 +3,26 @@ import type { JSX } from "react"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { useFormatter, useTranslations } from "use-intl/react"
 
+import { POLAR_SUBSCRIPTION_STATUS } from "~/src/integrations/polar/polar.constants"
+
+import type { SubscriptionStatus } from "~/src/modules/subscription/subscription.constants"
 import type { Subscription } from "~/src/modules/subscription/subscription.types"
 import { currentSubscriptionsQuery } from "~/src/modules/subscription/use-cases/get-current-subscriptions"
 
-import { SUBSCRIPTION_STATUS_BADGES } from "~/src/data/billing"
-
-import { Badge } from "~/src/presentation/components/shadcn/badge"
+import { Badge, type BadgeVariant } from "~/src/presentation/components/shadcn/badge"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
+
+const SUBSCRIPTION_STATUS_BADGES: Record<SubscriptionStatus, BadgeVariant> = {
+  [POLAR_SUBSCRIPTION_STATUS.ACTIVE]: "accent",
+  [POLAR_SUBSCRIPTION_STATUS.CANCELED]: "neutral",
+  [POLAR_SUBSCRIPTION_STATUS.INCOMPLETE]: "warning",
+  [POLAR_SUBSCRIPTION_STATUS.INCOMPLETE_EXPIRED]: "neutral",
+  [POLAR_SUBSCRIPTION_STATUS.PAST_DUE]: "destructive",
+  [POLAR_SUBSCRIPTION_STATUS.PAUSED]: "neutral",
+  [POLAR_SUBSCRIPTION_STATUS.TRIALING]: "accent",
+  [POLAR_SUBSCRIPTION_STATUS.TRIAL_ENDED]: "neutral",
+  [POLAR_SUBSCRIPTION_STATUS.UNPAID]: "destructive",
+}
 
 const SubscriptionPeriod = ({
   subscription,

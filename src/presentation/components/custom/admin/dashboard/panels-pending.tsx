@@ -13,12 +13,12 @@ import { getUsersPageQuery } from "~/src/modules/user/use-cases/get-users"
 
 import { usePermits } from "~/src/hooks/use-permissions"
 
-import { DASHBOARD_PANELS_CLASS } from "~/src/data/admin"
-
 import { CourseProgressPending } from "~/src/presentation/components/custom/admin/courses/course-progress-pending"
 import { NewestUsersPending, RecentActivityPending } from "~/src/presentation/components/custom/admin/dashboard/newest-users-pending"
 import { LicenseCountsPending } from "~/src/presentation/components/custom/admin/license/license-counts-pending"
 import { UnlicensedOrdersPending } from "~/src/presentation/components/custom/admin/license/unlicensed-orders-pending"
+
+export const DASHBOARD_PANELS_CLASS = "grid gap-6 lg:grid-cols-2 lg:[&>*:last-child:nth-child(odd)]:col-span-2"
 
 interface DashboardPanel {
   readonly key: string

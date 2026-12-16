@@ -33,7 +33,7 @@ const AppLayout = (): JSX.Element => {
 }
 ```
 
-El área de contenido se desplaza en lugar de la ventana, así que lleva `data-page-scroller`; consulta [Barras de desplazamiento](/docs/ui/theme#scrollbars). También lleva `data-scroll-restoration-id`, `WORKSPACE_SCROLL_RESTORATION_ID` de `src/data/workspace.ts`, que el router nombra en `scrollToTopSelectors`: un enlace abre la página siguiente al principio del área de contenido, como haría con la ventana, y Atrás restaura con ese id la posición en la que se dejó. Sus clases vienen de `src/data/workspace.ts`, que también leen el layout de administración y los esqueletos de ambos layouts, de modo que las dos áreas comparten un mismo marco.
+El área de contenido se desplaza en lugar de la ventana, así que lleva `data-page-scroller`; consulta [Barras de desplazamiento](/docs/ui/theme#scrollbars). También lleva `data-scroll-restoration-id`, `WORKSPACE_SCROLL_RESTORATION_ID` de `src/presentation/theme/layout.ts`, que el router nombra en `scrollToTopSelectors`: un enlace abre la página siguiente al principio del área de contenido, como haría con la ventana, y Atrás restaura con ese id la posición en la que se dejó. Sus clases vienen de `src/presentation/theme/layout.ts`, que también leen el layout de administración y los esqueletos de ambos layouts, de modo que las dos áreas comparten un mismo marco.
 
 Una función de servidor que usa una sola ruta puede definirse en ese archivo de ruta con `createServerFn`.
 

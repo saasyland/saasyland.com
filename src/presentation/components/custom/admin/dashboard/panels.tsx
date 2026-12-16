@@ -4,11 +4,13 @@ import { CatchBoundary } from "@tanstack/react-router"
 
 import { usePermits } from "~/src/hooks/use-permissions"
 
-import { DASHBOARD_PANELS_CLASS } from "~/src/data/admin"
-
 import { CourseProgress } from "~/src/presentation/components/custom/admin/courses/course-progress"
 import { NewestUsers } from "~/src/presentation/components/custom/admin/dashboard/newest-users"
-import { DASHBOARD_PANELS, type DashboardPanelKey } from "~/src/presentation/components/custom/admin/dashboard/panels-pending"
+import {
+  DASHBOARD_PANELS,
+  DASHBOARD_PANELS_CLASS,
+  type DashboardPanelKey,
+} from "~/src/presentation/components/custom/admin/dashboard/panels-pending"
 import { RecentActivity } from "~/src/presentation/components/custom/admin/dashboard/recent-activity"
 import { UnavailablePanel } from "~/src/presentation/components/custom/admin/dashboard/unavailable-panel"
 import { LicenseCounts } from "~/src/presentation/components/custom/admin/license/license-counts"

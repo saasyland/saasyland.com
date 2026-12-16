@@ -21,7 +21,7 @@ import { SECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
 
 import { useIsMobile } from "~/src/hooks/use-mobile"
 
-import { SIDEBAR_COOKIE } from "~/src/data/sidebar"
+import { SIDEBAR_COOKIE } from "~/src/presentation/theme/sidebar"
 
 import { cn } from "~/src/lib/cn"
 

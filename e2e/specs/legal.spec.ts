@@ -2,7 +2,7 @@ import type { Route } from "@playwright/test"
 import * as zod from "zod"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
-import { BUILD_FILES_PATH_PREFIX } from "~/src/data/static-files"
+import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
 import { localizedUrl } from "~/src/lib/seo"
 import { APP_NAME, APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"

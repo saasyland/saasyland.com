@@ -6,7 +6,7 @@ import { Document, Scalar, isMap, isScalar, parseDocument } from "yaml"
 
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
-import { FORMAT_OPTIONS } from "~/src/data/format"
+import { FORMAT_OPTIONS } from "~/src/modules/_core/constants/format"
 
 import { ROUTES } from "~/src/routes"
 

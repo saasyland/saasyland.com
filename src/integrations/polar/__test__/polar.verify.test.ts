@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { LOCAL_HOSTS } from "~/src/platform/local-server"
 import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 
 import {
@@ -41,7 +42,6 @@ import { WITHDRAWAL_CONSENT_FIELD } from "~/src/integrations/polar/polar.verify"
 import { ENVIRONMENT, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { LICENSE_TIER, LICENSE_TIERS, LICENSE_WEBHOOK_EVENTS } from "~/src/modules/license/license.constants"
 
-import { LOCAL_HOSTS } from "~/src/data/local-server"
 import { REFUND_TERMS } from "~/src/data/refunds"
 
 import { APP_DOMAIN, APP_PREVIEW_DOMAIN } from "~/src/presentation/branding"

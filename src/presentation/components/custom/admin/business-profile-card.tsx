@@ -30,8 +30,7 @@ import { uploadBusinessLogoMutation } from "~/src/modules/business-profile/use-c
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 import { useFileSize } from "~/src/hooks/use-file-size"
 
-import { SETTINGS_CONTROL_CLASS, SETTINGS_ROW_CLASS } from "~/src/data/auth"
-import { TEXT_SEPARATOR } from "~/src/data/typography"
+import { TEXT_SEPARATOR } from "~/src/presentation/theme/typography"
 
 import { encodeContainedImage } from "~/src/lib/image-encoding"
 
@@ -50,6 +49,7 @@ import { Field, FieldContent, FieldDescription, FieldLabel, FieldTitle } from "~
 import { Input } from "~/src/presentation/components/shadcn/input"
 import { Textarea } from "~/src/presentation/components/shadcn/textarea"
 
+import { SETTINGS_CONTROL_CLASS, SETTINGS_ROW_CLASS } from "~/src/presentation/components/custom/settings/settings-section"
 import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
 
 const VALIDATION_NAMESPACE = "business-profile.validations"

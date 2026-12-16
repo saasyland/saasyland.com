@@ -5,9 +5,10 @@ import paymentsNavigation from "~/messages/en-US/navigation.payments.json" with 
 import adminCourses from "~/messages/en-US/pages.admin.courses.json" with { type: "json" }
 import adminOrders from "~/messages/en-US/pages.admin.orders.json" with { type: "json" }
 import adminSidebar from "~/messages/en-US/pages.admin.sidebar.json" with { type: "json" }
-import { LOCAL_SERVER_ORIGIN } from "~/src/data/local-server"
-import { WORKSPACE_SCROLL_RESTORATION_ID } from "~/src/data/workspace"
-import { BUILD_FILES_PATH_PREFIX } from "~/src/data/static-files"
+import { LOCAL_SERVER_ORIGIN } from "~/src/platform/local-server"
+
+import { WORKSPACE_SCROLL_RESTORATION_ID } from "~/src/presentation/theme/layout"
+import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
 import { SESSION_EXPIRED_CODE } from "~/src/integrations/better-auth/auth.errors"
 import { ROUTES } from "~/src/routes"
 import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"

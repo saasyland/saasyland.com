@@ -9,8 +9,9 @@ import { NOFOLLOW } from "~/src/modules/_core/constants/seo"
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 
 import { TIER_SUPPORT_VALUES } from "~/src/data/license"
-import { CONSULTING_HOURLY_RATE, ILLUSTRATIVE_HOURLY_RATE, SECTION_CLASSES } from "~/src/data/marketing"
+import { CONSULTING_HOURLY_RATE, ILLUSTRATIVE_HOURLY_RATE } from "~/src/data/marketing"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+import { SECTION_CLASSES } from "~/src/presentation/theme/layout"
 
 import { cn } from "~/src/lib/cn"
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"

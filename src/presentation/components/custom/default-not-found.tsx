@@ -2,7 +2,7 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import { DOCS_CONTENT_ID } from "~/src/data/navigation.constants"
+import { DOCS_CONTENT_ID } from "~/src/presentation/theme/layout"
 
 import { BackHomeLink } from "~/src/presentation/components/custom/back-home-link"
 import { ContentPage } from "~/src/presentation/components/custom/content-page"

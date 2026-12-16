@@ -1,12 +1,16 @@
 import type { JSX } from "react"
 
-import { BLOG_POST_COLUMN_SIZES } from "~/src/data/admin-blog"
-import { DATA_GRID_ACTIONS_SIZE } from "~/src/data/data-grid"
-
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
-import { DataGridPending } from "~/src/presentation/components/custom/data-grid-pending"
+import { DATA_GRID_ACTIONS_SIZE, DataGridPending } from "~/src/presentation/components/custom/data-grid-pending"
 import { PageHeaderPending } from "~/src/presentation/components/custom/page-header"
+
+export const BLOG_POST_COLUMN_SIZES = {
+  languages: 304,
+  post: 400,
+  published: 168,
+  updated: 168,
+} as const
 
 const DatePending = (): JSX.Element => <Skeleton className="h-lh w-24 scale-y-70 text-sm" />
 

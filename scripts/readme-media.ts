@@ -8,6 +8,7 @@ import sharp from "sharp"
 import * as zod from "zod"
 
 import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
+import { LOCAL_SERVER_ORIGIN } from "~/src/platform/local-server"
 
 import { GITHUB_API_HEADERS, GITHUB_REPOSITORY_API_URL } from "~/src/integrations/github/github.constants"
 
@@ -15,7 +16,6 @@ import { BYTES_PER_MEBIBYTE } from "~/src/modules/_core/constants/file-size"
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 
 import { SETTINGS_TAB } from "~/src/data/auth"
-import { LOCAL_SERVER_ORIGIN } from "~/src/data/local-server"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
 import { foldInSequence, mapInSequence } from "~/src/lib/sequence"

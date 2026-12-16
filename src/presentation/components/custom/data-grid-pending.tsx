@@ -5,6 +5,8 @@ import { DEFAULT_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 import { Table, TableBody, TableCell, TableContainer, TableHead, TableHeader, TableRow } from "~/src/presentation/components/shadcn/table"
 
+export const DATA_GRID_ACTIONS_SIZE = 56
+
 const CONTROL_BUTTONS = ["columns", "export", "reset"] as const
 
 const PAGE_BUTTONS = ["first", "previous", "next", "last"] as const

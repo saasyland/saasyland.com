@@ -6,13 +6,17 @@ import { Trash2 } from "lucide-react"
 import { toast } from "sonner"
 import { useFormatter, useTranslations } from "use-intl/react"
 
-import { POLAR_DISCOUNTS_QUERY_KEY, POLAR_DISCOUNT_STATUSES, POLAR_DISCOUNT_TYPE } from "~/src/integrations/polar/polar.constants"
+import {
+  POLAR_DISCOUNTS_QUERY_KEY,
+  POLAR_DISCOUNT_STATUS,
+  POLAR_DISCOUNT_STATUSES,
+  POLAR_DISCOUNT_TYPE,
+  type PolarDiscountStatus,
+} from "~/src/integrations/polar/polar.constants"
 import { type PolarDiscountCode, deletePolarDiscountMutation } from "~/src/integrations/polar/polar.discounts"
 import { DATA_GRID_FILTER, DATA_GRID_PIN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
-
-import { POLAR_DISCOUNT_COLUMN_SIZES, POLAR_DISCOUNT_STATUS_BADGES } from "~/src/data/admin-products"
 
 import {
   AlertDialog,
@@ -23,11 +27,19 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "~/src/presentation/components/shadcn/alert-dialog"
-import { Badge } from "~/src/presentation/components/shadcn/badge"
+import { Badge, type BadgeVariant } from "~/src/presentation/components/shadcn/badge"
 import { DropdownMenuItem } from "~/src/presentation/components/shadcn/dropdown-menu"
 
+import { POLAR_DISCOUNT_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/products-pending"
 import type { DataGridColumn } from "~/src/presentation/components/custom/data-grid"
 import { RowMenu } from "~/src/presentation/components/custom/row-menu"
+
+const POLAR_DISCOUNT_STATUS_BADGES: Record<PolarDiscountStatus, BadgeVariant> = {
+  [POLAR_DISCOUNT_STATUS.ACTIVE]: "accent",
+  [POLAR_DISCOUNT_STATUS.EXPIRED]: "destructive",
+  [POLAR_DISCOUNT_STATUS.SCHEDULED]: "neutral",
+  [POLAR_DISCOUNT_STATUS.USED_UP]: "warning",
+}
 
 export const POLAR_DISCOUNT_GRID_ID = "polar-discounts"
 

@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test"
 
-import { LOCAL_SERVER_ORIGIN } from "~/src/data/local-server"
+import { LOCAL_SERVER_ORIGIN } from "~/src/platform/local-server"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { APP_NAME } from "~/src/presentation/branding"
 import { THEME } from "~/src/presentation/theme"
@@ -61,7 +61,6 @@ for (const preference of PREFERENCES) {
     }
   })
 }
-
 
 for (const account of TEST_ACCOUNTS) {
   test(`${account.role} can sign in and load the permitted workspace`, async ({ appPage, authPage, context, page }, testInfo) => {

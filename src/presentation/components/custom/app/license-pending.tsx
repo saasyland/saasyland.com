@@ -9,7 +9,7 @@ import { licenseSearchSchema } from "~/src/modules/license/license.zod"
 import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
 
 import { CLI_KEY_LINES, CLI_SETUP_LINES } from "~/src/data/cli"
-import { FEATURED_TIER, LICENSE_PAGE_GRID_CLASS, PRICING_TRUST_ITEMS, TIER_SUPPORT_PERKS } from "~/src/data/license"
+import { FEATURED_TIER, PRICING_TRUST_ITEMS, TIER_SUPPORT_PERKS } from "~/src/data/license"
 import { FEATURE_STATUS } from "~/src/data/navigation.constants"
 
 import { cn } from "~/src/lib/cn"
@@ -20,6 +20,8 @@ import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
 import { CourseUnlocksPending } from "~/src/presentation/components/custom/app/courses-pending"
 import { PageHeaderPending } from "~/src/presentation/components/custom/page-header"
+
+export const LICENSE_PAGE_GRID_CLASS = "grid items-start gap-6 lg:grid-cols-3"
 
 const usePendingLicenseView = () => {
   const queryClient = useQueryClient()

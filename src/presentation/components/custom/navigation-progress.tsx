@@ -2,7 +2,7 @@ import type { JSX } from "react"
 
 import { useRouterState } from "@tanstack/react-router"
 
-import { NAVIGATION_PROGRESS_DELAY_MS } from "~/src/data/navigation.constants"
+import { NAVIGATION_PROGRESS_DELAY_MS } from "~/src/presentation/theme/timing"
 
 const DELAY = { animationDelay: `${String(NAVIGATION_PROGRESS_DELAY_MS)}ms` } as const
 

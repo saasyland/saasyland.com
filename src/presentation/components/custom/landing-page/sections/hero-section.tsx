@@ -4,7 +4,6 @@ import { ArrowRight } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
 import { CLI_GENERATION_VALUES, PACKAGE_MANAGERS, SCAFFOLD_TARGET } from "~/src/data/cli"
-import { CTA_CLASSES } from "~/src/data/cta"
 import { BILLING_GENERATION } from "~/src/data/marketing"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 import { REFUND_TERMS } from "~/src/data/refunds"
@@ -12,6 +11,7 @@ import { REFUND_TERMS } from "~/src/data/refunds"
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 
 import { CopyButton } from "~/src/presentation/components/custom/copy-button"
+import { ctaVariants } from "~/src/presentation/components/custom/cta-link"
 import { Accent } from "~/src/presentation/components/custom/landing-page/components/accent"
 import { ConceptLoop } from "~/src/presentation/components/custom/landing-page/components/concept-loop"
 import { OpenSourceLink } from "~/src/presentation/components/custom/landing-page/components/repository-stars"
@@ -75,10 +75,10 @@ export const HeroSection = (): JSX.Element => {
         </p>
 
         <div className="mt-9 flex flex-wrap items-center gap-x-3 gap-y-4 sm:[--rise-delay:200ms] sm:motion-safe:animate-rise">
-          <a className={CTA_CLASSES.PRIMARY} href={`#${MARKETING_SECTION_IDS.PRICING}`}>
+          <a className={ctaVariants({ variant: "primary" })} href={`#${MARKETING_SECTION_IDS.PRICING}`}>
             {t("ctaPrimary")}
           </a>
-          <a className={CTA_CLASSES.SECONDARY} href={`#${MARKETING_SECTION_IDS.FOUNDATION}`}>
+          <a className={ctaVariants({ variant: "secondary" })} href={`#${MARKETING_SECTION_IDS.FOUNDATION}`}>
             {t("ctaSecondary")}
             <ArrowRight
               aria-hidden

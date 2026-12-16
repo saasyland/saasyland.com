@@ -18,7 +18,7 @@ import { unlinkAccountMutation } from "~/src/modules/account/use-cases/unlink-ac
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
-import { OAUTH_PROVIDERS, SETTINGS_ACTIONS_CLASS, SETTINGS_ROW_CLASS, SETTINGS_TAB } from "~/src/data/auth"
+import { OAUTH_PROVIDERS, SETTINGS_TAB } from "~/src/data/auth"
 
 import { Alert, AlertDescription } from "~/src/presentation/components/shadcn/alert"
 import {
@@ -35,6 +35,7 @@ import { Button } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldContent, FieldDescription, FieldTitle } from "~/src/presentation/components/shadcn/field"
 
 import { Github, Google } from "~/src/presentation/components/custom/icons"
+import { SETTINGS_ACTIONS_CLASS, SETTINGS_ROW_CLASS } from "~/src/presentation/components/custom/settings/settings-section"
 
 const ICONS = { [AUTH_PROVIDER.GITHUB]: Github, [AUTH_PROVIDER.GOOGLE]: Google } as const
 

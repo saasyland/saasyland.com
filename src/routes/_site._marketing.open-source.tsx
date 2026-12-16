@@ -1,6 +1,6 @@
 import type { JSX, ReactNode } from "react"
 
-import { Link, createFileRoute } from "@tanstack/react-router"
+import { createFileRoute } from "@tanstack/react-router"
 import { useFormatter, useTranslations } from "use-intl/react"
 
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
@@ -9,7 +9,6 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 import { ORGANIZATION_ID } from "~/src/modules/_core/constants/seo"
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 
-import { CTA_CLASSES } from "~/src/data/cta"
 import { ADMIN_NAVIGATION } from "~/src/data/navigation"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
@@ -20,6 +19,7 @@ import { buildWebPageStructuredDataHtml, pageHead } from "~/src/lib/seo"
 import { AnchorButton } from "~/src/presentation/components/shadcn/button"
 
 import { ContentPage } from "~/src/presentation/components/custom/content-page"
+import { CtaLink, ctaVariants } from "~/src/presentation/components/custom/cta-link"
 import { Github } from "~/src/presentation/components/custom/icons"
 import { RepositoryButtonGroup } from "~/src/presentation/components/custom/landing-page/components/repository-stars"
 import { CloneOrGenerate } from "~/src/presentation/components/custom/product-pages/clone-or-generate"
@@ -100,13 +100,19 @@ const OpenSourcePage = (): JSX.Element => {
       <script dangerouslySetInnerHTML={structuredData} type="application/ld+json" />
       <ContentPage lead={t("lead", REPOSITORY_FACTS)} title={t("title")}>
         <ProductActions>
-          <RepositoryButtonGroup starsClassName={CTA_CLASSES.PRIMARY} variant="default">
-            <AnchorButton className={CTA_CLASSES.PRIMARY} href={APP_GITHUB_URL} rel="noopener noreferrer" target="_blank" variant="default">
+          <RepositoryButtonGroup starsClassName={ctaVariants({ variant: "primary" })} variant="default">
+            <AnchorButton
+              className={ctaVariants({ variant: "primary" })}
+              href={APP_GITHUB_URL}
+              rel="noopener noreferrer"
+              target="_blank"
+              variant="default"
+            >
               <Github className="size-3.5 shrink-0" />
               {t("ctaPrimary")}
             </AnchorButton>
           </RepositoryButtonGroup>
-          <a className={CTA_CLASSES.SECONDARY} href={`#${CLI_SECTION_ID}`}>
+          <a className={ctaVariants({ variant: "secondary" })} href={`#${CLI_SECTION_ID}`}>
             {t("ctaSecondary")}
             <ArrowGlyph />
           </a>
@@ -139,13 +145,13 @@ const OpenSourcePage = (): JSX.Element => {
       </ProductSection>
 
       <ProductCallToAction lead={t.rich("cta.lead", TAGS)} title={t("cta.title")}>
-        <Link className={CTA_CLASSES.PRIMARY} hash={MARKETING_SECTION_IDS.PRICING} to={ROUTES.HOME}>
+        <CtaLink variant="primary" hash={MARKETING_SECTION_IDS.PRICING} to={ROUTES.HOME}>
           {t("cta.primary")}
-        </Link>
-        <Link className={CTA_CLASSES.SECONDARY} to={ROUTES.TANSTACK_START}>
+        </CtaLink>
+        <CtaLink variant="secondary" to={ROUTES.TANSTACK_START}>
           {t("cta.secondary")}
           <ArrowGlyph />
-        </Link>
+        </CtaLink>
       </ProductCallToAction>
     </>
   )

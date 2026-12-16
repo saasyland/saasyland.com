@@ -1,7 +1,7 @@
 import type { Locator, Page, Route } from "@playwright/test"
 
 import pricing from "~/messages/en-US/components.custom.pricing.json" with { type: "json" }
-import { BUILD_FILES_PATH_PREFIX } from "~/src/data/static-files"
+import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { ROUTES } from "~/src/routes"

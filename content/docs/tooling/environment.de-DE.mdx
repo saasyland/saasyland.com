@@ -44,7 +44,7 @@ Jeder Modus bindet seine eigene Datenbank, seinen eigenen Namespace und seine ei
 
 Die Entwicklung verwendet nur lokale Bindings, daher berührt `bun run dev` nie die Daten von Preview oder Produktion; [Datenbank](/docs/tooling/database#three-databases) erklärt, warum jedes Binding lokal ist. Solange der Dev-Server läuft, zeigt der Local Explorer unter `/cdn-cgi/local/explorer` auf <RepositoryFact name="devServerOrigin" /> die lokalen Daten in D1, KV und R2. Die Kurse sind in jeder Umgebung dieselben: `bun run db:seed:local` importiert den Lehrplan lokal, und `bun run courses:sync:preview` kopiert die veröffentlichten Kurse der Produktion nach Preview ([Kursdaten in jeder Umgebung](/docs/tooling/database#course-data-in-each-environment)).
 
-Der Typ von `env`, `Cloudflare.Env`, wird aus `cloudflare.config.ts` abgeleitet. `bun run typegen` und jedes `vp dev` und `vp build` schreiben ihn mit den Typen der Workers-Laufzeit nach `.cloudflare/types/index.d.ts`, das Git ignoriert, sodass ein geändertes Binding keinen weiteren Schritt braucht. `src/types/polar.d.ts` schränkt `POLAR_SERVER` auf seine zwei Werte ein.
+Der Typ von `env`, `Cloudflare.Env`, wird aus `cloudflare.config.ts` abgeleitet. `bun run typegen` und jedes `vp dev` und `vp build` schreiben ihn mit den Typen der Workers-Laufzeit nach `.cloudflare/types/index.d.ts`, das Git ignoriert, sodass ein geändertes Binding keinen weiteren Schritt braucht. `src/integrations/polar/polar.env.d.ts` schränkt `POLAR_SERVER` auf seine zwei Werte ein.
 
 ## Tests
 

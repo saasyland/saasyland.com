@@ -1,8 +1,8 @@
+import { MEDIA_PATH_PREFIX } from "~/src/platform/static-files"
+
 import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
 import { BYTES_PER_MEGABYTE } from "~/src/modules/_core/constants/file-size"
 import { withUtf8Charset } from "~/src/modules/_core/utils/content-type"
-
-import { MEDIA_PATH_PREFIX } from "~/src/data/static-files"
 
 export const LESSON_ATTACHMENT_KIND = {
   FILE: "file",

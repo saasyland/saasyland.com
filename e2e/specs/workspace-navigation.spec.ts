@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test"
 
 import { SETTINGS_TAB } from "~/src/data/auth"
-import { LOCAL_SERVER_ORIGIN } from "~/src/data/local-server"
+import { LOCAL_SERVER_ORIGIN } from "~/src/platform/local-server"
 import { APP_NAVIGATION } from "~/src/data/navigation"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"

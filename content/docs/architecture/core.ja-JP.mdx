@@ -24,13 +24,15 @@ metaTitle: "Core 共有カーネル：エラーコード、カタログ、Zod"
 | `constants/web-storage.ts`    | ブラウザーのローカルストレージとセッションストレージの名前 `WEB_STORAGE`                                                                                                                                         |
 | `constants/preload.ts`        | ページがエントリースクリプトをどう先読みし、残りをいつ読み込むか：`MODULE_PRELOAD`、`ENTRY_PRELOAD_PRIORITY`、`IDLE_FALLBACK_DELAY_MS`、`PRELOAD_INTERACTION_EVENTS`                                             |
 | `constants/text.ts`           | リッチテキスト内のインラインコードの印 `RICH_TEXT_CODE_MARK`                                                                                                                                                     |
-| `constants/security-txt.ts`   | `/.well-known/security.txt` のフィールド名 `SECURITY_TXT_FIELD`                                                                                                                                                  |
+| `constants/security-txt.ts`   | `/.well-known/security.txt` のフィールド名 `SECURITY_TXT_FIELD`、その有効期限と優先言語、報告の受領と評価を行う営業日数                                                                                          |
 | `constants/seo.ts`            | robots の指示、ソーシャル画像とサイトアイコンのサイズ、Web アプリマニフェスト、検索結果スニペットの幅、組織・Web サイト・パンくずリストの schema.org ノード                                                      |
 | `constants/localized-text.ts` | `LOCALIZED_TEXT_MAX_LENGTH` など、ローカライズされたテキストと一覧の長さの上限                                                                                                                                   |
 | `constants/pagination.ts`     | `DEFAULT_PAGE_SIZE` を含むページサイズ、並べ替え・検索テキスト・フィルターの上限、はい／いいえフィルターの 2 つの値                                                                                              |
 | `constants/search.ts`         | 管理画面の検索テキストの長さの上限、ヒット数、結果を新しいとみなす時間                                                                                                                                           |
 | `constants/time-series.ts`    | 期間と範囲、その既定値と日数、日ごと・月ごとの区間とその SQL 形式                                                                                                                                                |
 | `constants/zod-fields.ts`     | 共有 Zod フィールドの上限 `MIN_FIELD_LENGTH` と `SLUG_MAX_LENGTH`                                                                                                                                                |
+| `constants/email-domains.ts`  | 入力ミスに見えるアドレスに認証フォームが提案するメールプロバイダーのドメイン `EMAIL_DOMAINS`                                                                                                                     |
+| `constants/format.ts`         | `vite.config.ts` と記事エディターのフォーマッターが読む oxfmt の行幅と改行コード `FORMAT_OPTIONS`                                                                                                                |
 
 カタログがここにあるのは、土台がカタログの上に作られているからです。`countryCodeField` と `currencyCodeField`、注文・商品・サブスクリプションのスキーマ、ユーザーの定数、商品の既定の通貨がそれにあたります。ロケールカタログには既知のすべてのロケールが含まれ、アプリケーションが提供するロケールは `src/integrations/use-intl/i18n.config.ts` の `I18N.SUPPORTED_LOCALES` です。どのスキーマやユースケースの土台にもならないデータは、定数とリテラルの一覧だけを置く `src/data` に、汎用のヘルパーは定数をエクスポートしない `src/lib` に置きます。`_core` のファイルがこのページで説明されていないと `src/__test__/module-tables.test.ts` のテストが失敗するため、新しいファイルを置くことは意識的な判断になります。
 

@@ -2,6 +2,12 @@ import { env } from "cloudflare:workers"
 
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test"
 
+import {
+  IMMUTABLE_CACHE_CONTROL,
+  IMMUTABLE_FILE_PATH_PREFIXES,
+  MEDIA_PATH_PREFIX,
+  MISSING_FILE_CACHE_CONTROL,
+} from "~/src/platform/static-files"
 import { createEdgeCache } from "~/src/platform/testing/mocks/cache"
 import { flushWaitUntil, takeAnalyticsDataPoints } from "~/src/platform/testing/mocks/cloudflare"
 
@@ -29,12 +35,6 @@ import { PPP_ATTRIBUTE, TIER_PRICE_SLOT } from "~/src/modules/license/license.pr
 import { SESSION_ATTRIBUTE, SESSION_COOKIE_NAMES } from "~/src/modules/session/session.constants"
 
 import { STAR_COUNT_REFRESH_SCHEDULE } from "~/src/data/repository-stars"
-import {
-  IMMUTABLE_CACHE_CONTROL,
-  IMMUTABLE_FILE_PATH_PREFIXES,
-  MEDIA_PATH_PREFIX,
-  MISSING_FILE_CACHE_CONTROL,
-} from "~/src/data/static-files"
 
 import { documentPolicy } from "~/src/lib/content-security-policy"
 import { SITEMAP_CONTENT_TYPE } from "~/src/lib/sitemap"

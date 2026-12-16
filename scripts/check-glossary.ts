@@ -49,7 +49,7 @@ const problems = GLOSSARIES.flatMap((glossary) =>
 if (problems.length > 0) {
   console.error(problems.join("\n"))
   console.error(
-    `\n${String(problems.length)} terms that a glossary in src/data/ never allows for their locale. Write the term the glossary prefers.`,
+    `\n${String(problems.length)} terms that a glossary in scripts/ never allows for their locale. Write the term the glossary prefers.`,
   )
   process.exitCode = FAILURE_EXIT_CODE
 } else {

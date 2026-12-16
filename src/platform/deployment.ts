@@ -1,8 +1,9 @@
+import { IMMUTABLE_FILE_PATH_PREFIXES, MISSING_FILE_CACHE_CONTROL } from "~/src/platform/static-files"
+
 import { CONTENT_TYPE, DEPLOYED_HOSTS, HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { ORGANIZATION_LOGO, SITE_ICONS, SOCIAL_IMAGE, WEB_MANIFEST } from "~/src/modules/_core/constants/seo"
 
 import { OAUTH_PROVIDERS, SOCIAL_SIGN_IN_PATH } from "~/src/data/auth"
-import { IMMUTABLE_FILE_PATH_PREFIXES, MISSING_FILE_CACHE_CONTROL } from "~/src/data/static-files"
 
 import { signInPost } from "~/src/lib/auth"
 import { wait } from "~/src/lib/duration"

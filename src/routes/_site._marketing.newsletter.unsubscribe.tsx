@@ -19,8 +19,6 @@ import {
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
-import { CTA_CLASSES } from "~/src/data/cta"
-
 import { cn } from "~/src/lib/cn"
 import { searchChoice, searchParam } from "~/src/lib/search-params"
 import { pageHead } from "~/src/lib/seo"
@@ -28,6 +26,7 @@ import { pageHead } from "~/src/lib/seo"
 import { Spinner } from "~/src/presentation/components/shadcn/spinner"
 
 import { ContentPage } from "~/src/presentation/components/custom/content-page"
+import { ctaVariants } from "~/src/presentation/components/custom/cta-link"
 import { NewsletterPending } from "~/src/presentation/components/custom/newsletter-pending"
 
 import { ROUTES } from "~/src/routes"
@@ -64,7 +63,7 @@ const NewsletterUnsubscribePrompt = ({ token }: { readonly token: string }): JSX
   return (
     <ContentPage lead={t("prompt.body")} title={t("prompt.title")}>
       <Button
-        className={cn("mt-10", CTA_CLASSES.PRIMARY)}
+        className={cn("mt-10", ctaVariants({ variant: "primary" }))}
         isPending={unsubscribe.isPending}
         onPress={() => {
           unsubscribe.mutate({ token })

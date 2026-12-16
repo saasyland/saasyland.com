@@ -4,7 +4,7 @@ import { describe, expect, it } from "vite-plus/test"
 
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
 
-import { NAVIGATION_PROGRESS_DELAY_MS } from "~/src/data/navigation.constants"
+import { NAVIGATION_PROGRESS_DELAY_MS } from "~/src/presentation/theme/timing"
 
 import { NavigationProgress } from "~/src/presentation/components/custom/navigation-progress"
 

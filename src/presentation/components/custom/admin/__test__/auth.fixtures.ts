@@ -15,8 +15,6 @@ import { userSignupsQuery } from "~/src/modules/user/use-cases/get-user-signups"
 import { getUsersPageQuery, getUsersQuery } from "~/src/modules/user/use-cases/get-users"
 import type { User } from "~/src/modules/user/user.types"
 
-import { ADMIN_DASHBOARD_PREVIEW_PAGINATION } from "~/src/data/admin"
-
 import { fixtureDate } from "~/src/presentation/components/custom/admin/__test__/fixture-date"
 
 export const adminUser = (overrides: Partial<User["select"]> = {}): User["select"] => ({
@@ -47,7 +45,7 @@ export const adminBusinessProfile = (overrides: Partial<BusinessProfile["detail"
 export const seedAuthQueries = (queryClient: QueryClient): void => {
   queryClient.setQueryData(businessProfileQuery.queryKey, adminBusinessProfile())
   queryClient.setQueryData(getUsersQuery.queryKey, { pendingVerification: 0, rows: [adminUser()], total: 1 })
-  queryClient.setQueryData(getUsersPageQuery({ pageSize: ADMIN_DASHBOARD_PREVIEW_PAGINATION.pageSize }).queryKey, {
+  queryClient.setQueryData(getUsersPageQuery({ pageSize: PREVIEW_PAGE_SIZE }).queryKey, {
     pendingVerification: 0,
     rows: [adminUser()],
     total: 1,

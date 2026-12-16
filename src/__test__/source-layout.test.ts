@@ -1,4 +1,4 @@
-import { existsSync, globSync, readFileSync, readdirSync } from "node:fs"
+import { existsSync, globSync, readFileSync, readdirSync, statSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 
 import { importClosure, importSpecifiers, resolveImport } from "~/src/platform/testing/lib/import-closure"
@@ -46,6 +46,86 @@ const DATA_FILES = globSync(`${DATA_FOLDER}/*.ts`)
 const DATA_MODULES = import.meta.glob<Readonly<Record<string, unknown>>>("../data/*.ts", { eager: true })
 
 const ZOD = "zod"
+
+const DATA_SPECIFIER = /^(?:~\/|(?:\.\.?\/)+)src\/data\//u
+
+const PRESENTATION_FOLDER = "src/presentation/"
+
+const PRESENTATION_IMPORT = /^(?:~\/|(?:\.\.\/)+)src\/presentation\/|^lucide-react$/u
+
+const TOOLING_FOLDERS = ["e2e/", "scripts/"] as const
+
+const UNIT_TEST_FOLDER = "/__test__/"
+
+const TAILWIND_UTILITIES = [
+  "bg",
+  "block",
+  "border",
+  "col-span",
+  "flex",
+  "font",
+  "gap",
+  "grid",
+  "h",
+  "hidden",
+  "inline-flex",
+  "items",
+  "justify",
+  "m",
+  "max-h",
+  "max-w",
+  "mb",
+  "min-h",
+  "min-w",
+  "ml",
+  "mr",
+  "mt",
+  "mx",
+  "my",
+  "overflow",
+  "p",
+  "pb",
+  "pl",
+  "pr",
+  "pt",
+  "px",
+  "py",
+  "ring",
+  "shadow",
+  "space-x",
+  "space-y",
+  "text",
+  "w",
+] as const
+
+const READER_FILES = globSync(["{e2e,remotion/src,scripts,src}/**/*.{ts,tsx}", "*.config.ts"]).filter(
+  (file) => !file.endsWith(".d.ts") && !file.includes(UNIT_TEST_FOLDER) && statSync(file).isFile(),
+)
+
+const DATA_IMPORTS = READER_FILES.map((file) => ({
+  file,
+  imports: importSpecifiers(file)
+    .filter((specifier) => DATA_SPECIFIER.test(specifier))
+    .map((specifier) => resolveImport(file, specifier)),
+}))
+
+const readersOf = (dataFile: string): string[] =>
+  DATA_IMPORTS.filter(({ file, imports }) => file !== dataFile && imports.includes(dataFile)).map(({ file }) => file)
+
+const stringsOf = (node: object): string[] => {
+  const own = "value" in node && typeof node.value === "string" ? [node.value] : []
+  const cooked = "cooked" in node && typeof node.cooked === "string" ? [node.cooked] : []
+
+  return [...own, ...cooked, ...childNodesOf(node).flatMap((child) => stringsOf(child))]
+}
+
+const isUtility = (token: string): boolean => {
+  const utility = token.slice(token.lastIndexOf(":") + 1).replace(/^-/u, "")
+
+  return TAILWIND_UTILITIES.some((name) => utility === name || utility.startsWith(`${name}-`))
+}
+
+const isClassList = (text: string): boolean => text.split(/\s+/u).filter((token) => isUtility(token)).length > 1
 
 const COMPONENT_FILES = globSync("src/{presentation,routes}/**/*.tsx").filter((file) => !file.includes("/__test__/"))
 
@@ -189,5 +269,31 @@ describe("the source layout", () => {
     expect(Object.keys(DATA_MODULES)).toHaveLength(DATA_FILES.length)
     expect(functions).toStrictEqual([])
     expect(DATA_FILES.filter((file) => importsOf(file).includes(ZOD))).toStrictEqual([])
+  })
+
+  it(`keeps no class list in ${DATA_FOLDER}, and imports nothing from src/presentation or lucide-react but ${NAVIGATION_FILE}'s icons: how a value looks lives beside the component that renders it`, () => {
+    const classLists = DATA_FILES.flatMap((file) =>
+      stringsOf(analyzeModule(file, readFileSync(file, "utf8")).program).flatMap((text) => (isClassList(text) ? [`${file}: ${text}`] : [])),
+    )
+    const presentationImports = DATA_FILES.filter((file) => file !== NAVIGATION_FILE).flatMap((file) =>
+      importsOf(file).flatMap((specifier) => (PRESENTATION_IMPORT.test(specifier) ? [`${file}: ${specifier}`] : [])),
+    )
+
+    expect(classLists).toStrictEqual([])
+    expect(presentationImports).toStrictEqual([])
+  })
+
+  it(`keeps in ${DATA_FOLDER} only values that more than one module reads, outside src/presentation and outside the tooling`, () => {
+    const readers = DATA_FILES.map((file) => ({ file, readers: readersOf(file) }))
+
+    expect(readers.filter(({ readers: files }) => files.length < 2).map(({ file }) => file)).toStrictEqual([])
+    expect(
+      readers.filter(({ readers: files }) => files.every((reader) => reader.startsWith(PRESENTATION_FOLDER))).map(({ file }) => file),
+    ).toStrictEqual([])
+    expect(
+      readers
+        .filter(({ readers: files }) => files.every((reader) => TOOLING_FOLDERS.some((folder) => reader.startsWith(folder))))
+        .map(({ file }) => file),
+    ).toStrictEqual([])
   })
 })

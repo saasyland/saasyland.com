@@ -11,7 +11,6 @@ import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { LICENSE_TIERS } from "~/src/modules/license/license.constants"
 
 import { TIER_FEATURES } from "~/src/data/license"
-import { LINT_CRITERION, LINT_EXCEPTIONS, LINT_PRINTED_CRITERIA } from "~/src/data/lint-exceptions"
 import { COURSE_PLATFORM_VALUES } from "~/src/data/marketing"
 
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
@@ -21,6 +20,7 @@ import { RepositoryTable } from "~/src/presentation/components/custom/repository
 
 import { FLOW_FEATURE, FLOW_STATUS } from "~/e2e/data/flows"
 import { FLOWS } from "~/scripts/check-flows"
+import { LINT_CRITERION, LINT_EXCEPTIONS, LINT_PRINTED_CRITERIA } from "~/scripts/lint-exceptions"
 
 const LAZY_TABLE_MODULES = Promise.all([import("virtual:repository-tables/flows"), import("virtual:repository-tables/glossary")])
 

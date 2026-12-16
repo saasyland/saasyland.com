@@ -1,11 +1,11 @@
 import { globSync, readFileSync, statSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 
+import { DOCUMENT_FILE_NAME, IMMUTABLE_FILE_PATH_PREFIXES } from "~/src/platform/static-files"
+
 import { D1_HTTP_VARIABLES } from "~/src/integrations/drizzle-orm/drizzle.config"
 
 import { DEPLOYED_HOSTS, ENVIRONMENT, PREVIEW_WORKER } from "~/src/modules/_core/constants/api"
-
-import { DOCUMENT_FILE_NAME, IMMUTABLE_FILE_PATH_PREFIXES } from "~/src/data/static-files"
 
 import { BINDING_TYPE, readWorker, resourceIds, secretNames, textValues } from "~/scripts/cloudflare-config"
 import { ROUTES } from "~/src/routes"

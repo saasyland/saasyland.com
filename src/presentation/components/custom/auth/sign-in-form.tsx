@@ -20,7 +20,7 @@ import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
 import { useLastLoginMethod } from "~/src/hooks/use-last-login-method"
 import { usePrefilledEmail } from "~/src/hooks/use-prefilled-email"
 
-import { AUTH_FIELD_CLASSES } from "~/src/data/auth"
+import { AUTH_FIELD_CLASSES } from "~/src/presentation/theme/auth-forms"
 
 import { cn } from "~/src/lib/cn"
 import { searchText } from "~/src/lib/search-params"

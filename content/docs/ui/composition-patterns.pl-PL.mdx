@@ -33,7 +33,7 @@ const AppLayout = (): JSX.Element => {
 }
 ```
 
-Zamiast okna przewija się obszar treści, dlatego ma on `data-page-scroller`; zobacz [Paski przewijania](/docs/ui/theme#scrollbars). Ma też `data-scroll-restoration-id`, `WORKSPACE_SCROLL_RESTORATION_ID` z `src/data/workspace.ts`, który router wskazuje w `scrollToTopSelectors`: link otwiera następną stronę od góry obszaru treści, tak jak zrobiłby to z oknem, a Wstecz przywraca pod tym identyfikatorem miejsce, w którym czytelnik skończył. Jego klasy pochodzą z `src/data/workspace.ts`, z którego korzystają też layout panelu administracyjnego i szkielety obu layoutów, więc oba panele mają tę samą ramę.
+Zamiast okna przewija się obszar treści, dlatego ma on `data-page-scroller`; zobacz [Paski przewijania](/docs/ui/theme#scrollbars). Ma też `data-scroll-restoration-id`, `WORKSPACE_SCROLL_RESTORATION_ID` z `src/presentation/theme/layout.ts`, który router wskazuje w `scrollToTopSelectors`: link otwiera następną stronę od góry obszaru treści, tak jak zrobiłby to z oknem, a Wstecz przywraca pod tym identyfikatorem miejsce, w którym czytelnik skończył. Jego klasy pochodzą z `src/presentation/theme/layout.ts`, z którego korzystają też layout panelu administracyjnego i szkielety obu layoutów, więc oba panele mają tę samą ramę.
 
 Funkcję serwerową używaną tylko przez jedną trasę można zdefiniować w pliku tej trasy za pomocą `createServerFn`.
 

@@ -32,7 +32,7 @@ import { AFFILIATE_PORTAL_URL, AFFILIATE_PROGRAM, AFFILIATE_TERMS } from "~/src/
 import { CLI_GENERATION_VALUES } from "~/src/data/cli"
 import { REFUND_TERMS } from "~/src/data/refunds"
 import { STAR_COUNT_SLOT } from "~/src/data/repository-stars"
-import { SIDEBAR_COOKIE } from "~/src/data/sidebar"
+import { SIDEBAR_COOKIE } from "~/src/presentation/theme/sidebar"
 
 import { SITE_STRUCTURED_DATA_HTML } from "~/src/lib/seo"
 

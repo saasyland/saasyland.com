@@ -25,7 +25,8 @@ import {
 import type { Course } from "~/src/modules/course/course.types"
 import { courseEditorQuery } from "~/src/modules/course/use-cases/get-course-editor"
 import { reorderCurriculumMutation } from "~/src/modules/course/use-cases/reorder-curriculum"
-import { LESSON_FORMAT } from "~/src/modules/lesson/lesson.constants"
+import { LESSON_FORMAT, LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
+import type { Lesson } from "~/src/modules/lesson/lesson.types"
 import { deleteLessonMutation } from "~/src/modules/lesson/use-cases/delete-lesson"
 import { VIDEO_UPLOAD_STATUS } from "~/src/modules/video-upload/video-upload.constants"
 
@@ -33,8 +34,7 @@ import { useCourseAccessNames } from "~/src/hooks/use-course-access-names"
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 import { LOCAL_UPLOAD_PHASE, useVideoUpload } from "~/src/hooks/use-video-upload"
 
-import { LESSON_ACCESS_BADGES, LESSON_STATUS_BADGES } from "~/src/data/course-badges"
-import { TEXT_SEPARATOR } from "~/src/data/typography"
+import { TEXT_SEPARATOR } from "~/src/presentation/theme/typography"
 
 import { cn } from "~/src/lib/cn"
 import { formatClock } from "~/src/lib/duration"
@@ -48,7 +48,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "~/src/presentation/components/shadcn/alert-dialog"
-import { Badge } from "~/src/presentation/components/shadcn/badge"
+import { Badge, type BadgeVariant } from "~/src/presentation/components/shadcn/badge"
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 import { DropdownMenuItem, DropdownMenuSeparator } from "~/src/presentation/components/shadcn/dropdown-menu"
@@ -56,9 +56,15 @@ import { DropdownMenuItem, DropdownMenuSeparator } from "~/src/presentation/comp
 import { ChapterDialog } from "~/src/presentation/components/custom/admin/courses/chapter-dialog"
 import { DragHandle } from "~/src/presentation/components/custom/admin/courses/drag-handle"
 import { LessonDialog } from "~/src/presentation/components/custom/admin/courses/lesson-dialog"
+import { LESSON_ACCESS_BADGES } from "~/src/presentation/components/custom/courses/lesson-meta"
 import { RowMenu } from "~/src/presentation/components/custom/row-menu"
 
 import { ROUTES } from "~/src/routes"
+
+const LESSON_STATUS_BADGES: Record<Lesson["select"]["status"], BadgeVariant> = {
+  [LESSON_STATUS.DRAFT]: "neutral",
+  [LESSON_STATUS.PUBLISHED]: "accent",
+}
 
 const ROW_CLASSNAME =
   "outline-none data-allows-dragging:cursor-grab data-dragging:opacity-50 data-focus-visible:outline-2 data-focus-visible:-outline-offset-2 data-focus-visible:outline-ring data-focus-visible:outline-solid"

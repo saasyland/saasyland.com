@@ -11,13 +11,6 @@ import { TEST_COURSE_LICENSE, TEST_LICENSE, TEST_LICENSED_ACCOUNT } from "../e2e
 import { FOOTER_PHONE_WIDTHS, MENU_WINDOW_WIDTH, TEXT_LAYOUT_VIEWPORTS } from "../e2e/data/viewports.ts"
 import { VISUAL_LOCALES, VISUAL_MAX_DIFF_PIXEL_RATIO, VISUAL_VIEWPORTS } from "../e2e/data/visual.ts"
 import playwrightConfig, { CI_RETRIES, CI_WORKERS, DEV_RETRIES, LOCAL_WORKERS } from "../playwright.config.ts"
-import { AGENTS_FILE, AGENTS_FILE_MAX_WORDS, AGENTS_FILE_RULES_HEADING } from "../src/data/agent-files.ts"
-import { COURSE_CURRICULUM_FILE } from "../src/data/courses.ts"
-import { GERMAN_NAMES, GERMAN_PHRASES, GERMAN_TERMS } from "../src/data/german-glossary.ts"
-import { POLISH_NAMES, POLISH_PHRASES, POLISH_TERMS } from "../src/data/polish-glossary.ts"
-import { SKILL_DESCRIPTION_BUDGET } from "../src/data/skills.ts"
-import { SONAR_COVERAGE, SONAR_LINTED_RULES, SONAR_PLUGIN, SONAR_TYPE_AWARE_RULES, type SonarCoverage } from "../src/data/sonar.ts"
-import { IMMUTABLE_CACHE_SECONDS } from "../src/data/static-files.ts"
 import { toScriptJson } from "../src/lib/script-json.ts"
 import { countWords } from "../src/lib/word-count.ts"
 import { ENVIRONMENT } from "../src/modules/_core/constants/api.ts"
@@ -27,20 +20,29 @@ import { MILLISECONDS_PER_SECOND, SECONDS_PER_DAY } from "../src/modules/_core/c
 import { TIMEZONES } from "../src/modules/_core/constants/timezone.ts"
 import { BUNDLE_BINDING, LICENSE_API_ENDPOINTS } from "../src/modules/license/license.constants.ts"
 import { SYSTEM_DIRECTORIES } from "../src/platform/executables.ts"
+import { IMMUTABLE_CACHE_SECONDS } from "../src/platform/static-files.ts"
+import { AGENTS_FILE, AGENTS_FILE_MAX_WORDS, AGENTS_FILE_RULES_HEADING } from "./agent-files.ts"
 import { type BrowserTest, FLOWS, TITLE_SEPARATOR, parseBrowserTests, readBrowserTestList, testLabel } from "./check-flows.ts"
 import { BINDING_TYPE, bucketNames, readWorker, resourceIds } from "./cloudflare-config.ts"
 import { LINK_COMMENT_WORDS } from "./code-style-lint-plugin.ts"
 import { COMMIT_EMOJIS } from "./commit-msg.ts"
+import { COURSE_CURRICULUM_FILE } from "./course-curriculum.ts"
 import { readMinimumReleaseAge } from "./dependencies.ts"
+import { AUDIT_EXCEPTION_MAX_DAYS, BLOCKING_SEVERITIES } from "./dependency-audit.ts"
 import { SECRET_PLACEHOLDER_BRACKETS, SECRET_PLACEHOLDER_WORDS } from "./deploy-secrets.ts"
 import { FORMS_OF_ADDRESS } from "./forms-of-address.ts"
+import { GERMAN_NAMES, GERMAN_PHRASES, GERMAN_TERMS } from "./german-glossary.ts"
 import { CONTROL_ELEMENTS, HEADING_ELEMENTS, HEADING_STYLES, LABEL_STYLE, SENTENCE_ENDINGS, VALUE_ELEMENT } from "./heading-punctuation.ts"
+import { LINT_EXCEPTIONS, LINT_EXCEPTION_CRITERIA, LINT_PRINTED_CRITERIA } from "./lint-exceptions.ts"
 import { LOCAL_ADMIN } from "./local-admin.ts"
 import { NO_BREAK_SPACES } from "./no-break-spaces.ts"
 import { VERSION_CONNECTORS } from "./package-versions.ts"
 import { PAGE_HTML_MAX_KILOBYTES } from "./page-limits.ts"
 import { PLAYWRIGHT_DISTRIBUTION, playwrightImage } from "./playwright-image.ts"
+import { POLISH_NAMES, POLISH_PHRASES, POLISH_TERMS } from "./polish-glossary.ts"
 import { ISSUE_TITLE } from "./report-updates.ts"
+import { SKILL_DESCRIPTION_BUDGET, SKILL_SOURCES } from "./skills.ts"
+import { SONAR_COVERAGE, SONAR_LINTED_RULES, SONAR_PLUGIN, SONAR_TYPE_AWARE_RULES, type SonarCoverage } from "./sonar.ts"
 import { WORKER_MAX_FILES, WORKER_MAX_MEBIBYTES } from "./worker-limits.ts"
 
 const FACTS_MODULE_ID = "virtual:repository-facts"
@@ -523,11 +525,16 @@ export const collectCoverageScope = (config: unknown) => {
 export type CoverageScope = ReturnType<typeof collectCoverageScope>
 
 export const collectToolingTables = () => ({
+  auditBlockingSeverities: BLOCKING_SEVERITIES,
+  auditExceptionMaxDays: AUDIT_EXCEPTION_MAX_DAYS,
   controlElements: CONTROL_ELEMENTS,
   formsOfAddress: FORMS_OF_ADDRESS,
   headingElements: HEADING_ELEMENTS,
   headingStyles: HEADING_STYLES,
   labelStyle: LABEL_STYLE,
+  lintExceptionCriteria: LINT_EXCEPTION_CRITERIA,
+  lintExceptions: LINT_EXCEPTIONS,
+  lintPrintedCriteria: LINT_PRINTED_CRITERIA,
   noBreakSpaces: NO_BREAK_SPACES,
   secretPlaceholderBrackets: SECRET_PLACEHOLDER_BRACKETS,
   secretPlaceholderWords: SECRET_PLACEHOLDER_WORDS,
@@ -535,6 +542,7 @@ export const collectToolingTables = () => ({
     endings,
     locales: Object.entries(SENTENCE_ENDINGS).flatMap(([locale, localeEndings]) => (localeEndings === endings ? [locale] : [])),
   })),
+  skillSources: Object.entries(SKILL_SOURCES).map(([source, { packages }]) => [source, packages] as const),
   systemDirectories: SYSTEM_DIRECTORIES,
   valueElement: VALUE_ELEMENT,
   versionConnectors: VERSION_CONNECTORS,

@@ -5,7 +5,7 @@ import { useTranslations } from "use-intl/react"
 
 import { useSiteNavigation } from "~/src/hooks/use-site-navigation"
 
-import { FOOTER_SECTIONS } from "~/src/data/marketing"
+import { FOOTER_SECTIONS } from "~/src/data/navigation"
 import { FOOTER_COLUMN } from "~/src/data/navigation.constants"
 import { NEWSLETTER_SENDING } from "~/src/data/newsletter"
 

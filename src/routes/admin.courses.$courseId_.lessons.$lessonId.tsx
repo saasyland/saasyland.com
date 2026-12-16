@@ -13,7 +13,7 @@ import { findEditorLesson } from "~/src/modules/course/course.utils"
 import { courseEditorQuery } from "~/src/modules/course/use-cases/get-course-editor"
 import { LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
 
-import { ADMIN_PAGE_CLASS } from "~/src/data/admin"
+import { ADMIN_PAGE_CLASS } from "~/src/presentation/theme/layout"
 
 import { recordHead, rethrowAsNotFound } from "~/src/lib/not-found"
 

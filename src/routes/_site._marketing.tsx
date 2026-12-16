@@ -5,7 +5,7 @@ import { Outlet, createFileRoute, useMatches } from "@tanstack/react-router"
 import { preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
-import { SITE_CONTENT_ID } from "~/src/data/navigation.constants"
+import { SITE_CONTENT_ID } from "~/src/presentation/theme/layout"
 
 import { cn } from "~/src/lib/cn"
 

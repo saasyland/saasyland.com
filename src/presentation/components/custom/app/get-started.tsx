@@ -12,7 +12,6 @@ import { useEmailVerification } from "~/src/hooks/use-email-verification"
 import { useLicenseKey } from "~/src/hooks/use-license-key"
 
 import { CLI_COMMAND, CLI_SETUP_LINES } from "~/src/data/cli"
-import { LICENSE_SETUP_ID } from "~/src/data/license"
 import { REFUND_TERMS } from "~/src/data/refunds"
 
 import { cn } from "~/src/lib/cn"
@@ -26,6 +25,8 @@ import { CommandLine } from "~/src/presentation/components/custom/app/command-li
 import { LicenseKeyDelayed } from "~/src/presentation/components/custom/app/license-key-delayed"
 
 import { ROUTES } from "~/src/routes"
+
+export const LICENSE_SETUP_ID = "license-setup"
 
 const STEP_NUMBER_BASE = 1
 

@@ -15,7 +15,7 @@ Il plugin `twoFactor` di Better Auth usa `APP_NAME` come emittente. Le sue funzi
 
 ## Configurazione
 
-La sezione **Sicurezza** di `/app/settings` e `/admin/settings` mostra `TwoFactorCard`, che apre `TwoFactorDialog` (`src/presentation/components/custom/settings`) con uno dei valori di `TWO_FACTOR_INTENT` in `src/data/auth.ts`:
+La sezione **Sicurezza** di `/app/settings` e `/admin/settings` mostra `TwoFactorCard`, che apre `TwoFactorDialog` (`src/presentation/components/custom/settings`) con uno dei valori di `TWO_FACTOR_INTENT` in `two-factor-dialog.tsx`:
 
 1. Il passaggio della password chiama `enableTwoFactor` e riceve l’URI TOTP e i codici di backup.
 2. Il passaggio di verifica ha due fasi numerate. La prima disegna l’URI come codice QR (`TwoFactorQrCode`, che lo codifica con `uqr` e disegna i moduli come un unico tracciato SVG, nero su bianco in entrambi i temi) e mostra la chiave di configurazione estratta dall’URI (`extractTotpSecret`) in blocchi di quattro caratteri, con un pulsante che copia la chiave senza spazi e conferma la copia. La seconda chiede il codice di <RepositoryFact name="twoFactorCodeLength" /> cifre, riceve il focus all’apertura della fase, così nessun anello di focus compare su un controllo che l’utente non ha toccato, e lo conferma con `verifyTotp`; il campo del codice e il pulsante hanno la stessa larghezza. Better Auth attiva la 2FA solo dopo quel codice, e un codice rifiutato resta segnalato in un avviso sopra il pulsante.

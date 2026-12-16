@@ -10,7 +10,6 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 
 import { CLI_COMMAND, CLI_DRY_RUN_FLAG, CLI_INIT_COMMAND, SCAFFOLD_DIR } from "~/src/data/cli"
-import { CTA_CLASSES } from "~/src/data/cta"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 import { REFUND_TERMS } from "~/src/data/refunds"
 
@@ -20,6 +19,7 @@ import { buildWebPageStructuredDataHtml, pageHead } from "~/src/lib/seo"
 
 import { CliRoadmapLater, CliRoadmapNotes, CliRoadmapToday } from "~/src/presentation/components/custom/cli-roadmap"
 import { ContentPage } from "~/src/presentation/components/custom/content-page"
+import { CtaLink, ctaVariants } from "~/src/presentation/components/custom/cta-link"
 import { GeneratedTree } from "~/src/presentation/components/custom/product-pages/generated-tree"
 import { CHECKED_DATE_FORMAT, KITS_CHECKED_ON, KitComparison } from "~/src/presentation/components/custom/product-pages/kit-comparison"
 import {
@@ -93,10 +93,10 @@ const TanstackStartPage = (): JSX.Element => {
       <script dangerouslySetInnerHTML={structuredData} type="application/ld+json" />
       <ContentPage lead={t("lead", VALUES)} title={t("title")}>
         <ProductActions>
-          <Link className={CTA_CLASSES.PRIMARY} hash={MARKETING_SECTION_IDS.PRICING} to={ROUTES.HOME}>
+          <CtaLink variant="primary" hash={MARKETING_SECTION_IDS.PRICING} to={ROUTES.HOME}>
             {t("ctaPrimary")}
-          </Link>
-          <RouterLink className={CTA_CLASSES.SECONDARY} {...docsPageLink(ROUTES.DOCS.CLI)}>
+          </CtaLink>
+          <RouterLink className={ctaVariants({ variant: "secondary" })} {...docsPageLink(ROUTES.DOCS.CLI)}>
             {t("ctaSecondary")}
             <ArrowGlyph />
           </RouterLink>
@@ -154,13 +154,13 @@ const TanstackStartPage = (): JSX.Element => {
       </ProductSection>
 
       <ProductCallToAction lead={t.rich("cta.lead", TAGS)} title={t("cta.title")}>
-        <Link className={CTA_CLASSES.PRIMARY} hash={MARKETING_SECTION_IDS.PRICING} to={ROUTES.HOME}>
+        <CtaLink variant="primary" hash={MARKETING_SECTION_IDS.PRICING} to={ROUTES.HOME}>
           {t("cta.primary")}
-        </Link>
-        <Link className={CTA_CLASSES.SECONDARY} to={ROUTES.OPEN_SOURCE}>
+        </CtaLink>
+        <CtaLink variant="secondary" to={ROUTES.OPEN_SOURCE}>
           {t("cta.secondary")}
           <ArrowGlyph />
-        </Link>
+        </CtaLink>
       </ProductCallToAction>
     </>
   )

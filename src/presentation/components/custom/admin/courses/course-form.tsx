@@ -30,8 +30,6 @@ import { updateCourseMutation } from "~/src/modules/course/use-cases/update-cour
 import { useFormLocale } from "~/src/hooks/use-form-locale"
 import { useSlugConflict } from "~/src/hooks/use-slug-conflict"
 
-import { COURSE_ICON_COMPONENTS } from "~/src/data/course-icons"
-
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 import { FieldGroup } from "~/src/presentation/components/shadcn/field"
@@ -45,6 +43,7 @@ import {
   RemoveItemButton,
 } from "~/src/presentation/components/custom/admin/courses/course-fields"
 import { FormLanguages, TranslationsSheet } from "~/src/presentation/components/custom/admin/form-languages"
+import { COURSE_ICON_COMPONENTS } from "~/src/presentation/components/custom/courses/course-cover"
 
 const LIST_NUMBER_BASE = 1
 

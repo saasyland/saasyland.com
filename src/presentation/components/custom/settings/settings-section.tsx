@@ -8,6 +8,12 @@ import { Card, CardDescription, CardHeader, CardTitle } from "~/src/presentation
 import { FieldGroup } from "~/src/presentation/components/shadcn/field"
 import { TabsContent } from "~/src/presentation/components/shadcn/tabs"
 
+export const SETTINGS_ROW_CLASS = "gap-3 px-(--card-spacing) py-4 @md/field-group:gap-8"
+
+export const SETTINGS_CONTROL_CLASS = "flex flex-col gap-3 @md/field-group:shrink-0 @md/field-group:basis-64"
+
+export const SETTINGS_ACTIONS_CLASS = "flex flex-wrap justify-end gap-2 @md/field-group:shrink-0"
+
 interface SettingsSectionProps {
   readonly children: ReactNode
   readonly id: SettingsTab

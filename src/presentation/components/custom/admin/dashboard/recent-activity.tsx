@@ -10,13 +10,13 @@ import { AUDIT_LOG_ACTION_TARGETS, AUDIT_LOG_TARGET } from "~/src/modules/audit-
 import type { AuditLog } from "~/src/modules/audit-log/audit-log.types"
 import { getAuditLogPageQuery } from "~/src/modules/audit-log/use-cases/get-audit-log"
 
-import { AUDIT_LOG_ACTION_BADGES, DASHBOARD_LIST_CLASS } from "~/src/data/admin"
-
 import { Badge } from "~/src/presentation/components/shadcn/badge"
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "~/src/presentation/components/shadcn/empty"
 
+import { DASHBOARD_LIST_CLASS } from "~/src/presentation/components/custom/admin/dashboard/panel-card-pending"
 import { ViewAllLink } from "~/src/presentation/components/custom/admin/dashboard/view-all-link"
+import { AUDIT_LOG_ACTION_BADGES } from "~/src/presentation/components/custom/admin/users/audit-log-columns"
 import { RelativeTime } from "~/src/presentation/components/custom/relative-time"
 
 import { ROUTES } from "~/src/routes"

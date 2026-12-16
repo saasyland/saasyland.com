@@ -175,7 +175,7 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
 - `header` es la etiqueta traducida como cadena; la cuadrícula la necesita como texto para sus menús, sus chips, sus anuncios y el CSV.
 - `meta.filter` declara el tipo de filtro y, para una elección, sus opciones; `meta.hidden` y `meta.pinned` fijan el diseño por defecto; `meta.export` escribe el texto del CSV.
 - Cada celda es un pequeño componente del mismo archivo que lee sus propias traducciones (`StatusCell`, `CountryCell`) y, en el caso de las acciones, sus propias mutaciones.
-- Los anchos iniciales viven en una constante en `src/data` (`ORDER_COLUMN_SIZES`) que leen tanto las columnas como el esqueleto de la ruta.
+- Los anchos iniciales viven en una constante del esqueleto de la ruta (`ORDER_COLUMN_SIZES` en `payments-pending.tsx`), que importan las columnas, así que el esqueleto los dibuja sin cargar las columnas.
 
 ## Páginas relacionadas
 

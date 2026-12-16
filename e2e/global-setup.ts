@@ -3,7 +3,7 @@ import { realpathSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 
 import { SERVER_PORT } from "~/playwright.config"
-import { LOCAL_SERVER } from "~/src/data/local-server"
+import { LOCAL_SERVER } from "~/src/platform/local-server"
 import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
 
 const WORKTREE = realpathSync(fileURLToPath(new URL("..", import.meta.url)))

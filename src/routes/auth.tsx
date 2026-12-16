@@ -9,12 +9,11 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
 
-import { AUTH_ASSURANCES } from "~/src/data/auth"
 import { AUTH_COST_PER_USER } from "~/src/data/marketing"
 
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 
-import { AuthPending } from "~/src/presentation/components/custom/auth/auth-pending"
+import { AUTH_ASSURANCES, AuthPending } from "~/src/presentation/components/custom/auth/auth-pending"
 import { WithdrawalLink } from "~/src/presentation/components/custom/withdrawal-link"
 import { Wordmark } from "~/src/presentation/components/custom/wordmark"
 

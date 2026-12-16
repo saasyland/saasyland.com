@@ -2,9 +2,9 @@ import { existsSync, globSync, readFileSync, statSync } from "node:fs"
 import { dirname, join, normalize } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
 
-import { LINT_SCOPE, LINT_SCOPE_FILES } from "~/src/data/lint-exceptions"
-
 import { codeUnitOrder } from "~/src/lib/sort-order"
+
+import { LINT_SCOPE, LINT_SCOPE_FILES } from "~/scripts/lint-exceptions"
 
 const RELATIVE_IMPORT_ROOTS = [
   "vite.config.ts",

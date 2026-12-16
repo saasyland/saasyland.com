@@ -7,10 +7,14 @@ import { useTranslations } from "use-intl/react"
 
 import { DATA_GRID_PIN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 
-import { DATA_GRID_ACTIONS_SIZE } from "~/src/data/data-grid"
-import { LICENSE_MACHINE_COLUMN_SIZES } from "~/src/data/license"
-
 import type { DataGridColumn } from "~/src/presentation/components/custom/data-grid"
+import { DATA_GRID_ACTIONS_SIZE } from "~/src/presentation/components/custom/data-grid-pending"
+
+const LICENSE_MACHINE_COLUMN_SIZES = {
+  activated: 220,
+  machine: 240,
+  platform: 200,
+} as const
 
 export type Activation = models.LicenseKeyActivationBase
 

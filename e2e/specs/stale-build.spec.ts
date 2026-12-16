@@ -2,7 +2,7 @@ import type { Locator, Page, Request, Route } from "@playwright/test"
 
 import errors from "~/messages/en-US/errors.global.json" with { type: "json" }
 import blog from "~/messages/en-US/pages.blog.json" with { type: "json" }
-import { BUILD_FILES_PATH_PREFIX } from "~/src/data/static-files"
+import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { ROUTES } from "~/src/routes"
 import { TEST_COURSE, TEST_LESSONS } from "~/e2e/data/courses"

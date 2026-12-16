@@ -5,10 +5,9 @@ import { useTranslations } from "use-intl/react"
 
 import { DATA_GRID_ALIGN, DATA_GRID_PIN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 
-import { DASHBOARD_COLUMN_SIZES } from "~/src/data/admin"
-
 import type { TrafficSource } from "~/src/lib/analytics"
 
+import { DASHBOARD_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/analytics-pending"
 import { CountCell } from "~/src/presentation/components/custom/admin/analytics/page-columns"
 import type { DataGridColumn } from "~/src/presentation/components/custom/data-grid"
 

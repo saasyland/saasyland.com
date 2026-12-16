@@ -1,7 +1,7 @@
 import type { JSX } from "react"
 
 import { useMutation } from "@tanstack/react-query"
-import { Link, createFileRoute, stripSearchParams } from "@tanstack/react-router"
+import { createFileRoute, stripSearchParams } from "@tanstack/react-router"
 import { Button } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 import * as zod from "zod"
@@ -15,7 +15,6 @@ import { confirmNewsletterSubscriptionMutation } from "~/src/modules/newsletter-
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
-import { CTA_CLASSES } from "~/src/data/cta"
 import { NEWSLETTER_SENDING } from "~/src/data/newsletter"
 
 import { cn } from "~/src/lib/cn"
@@ -26,6 +25,7 @@ import { Spinner } from "~/src/presentation/components/shadcn/spinner"
 
 import { BackHomeLink } from "~/src/presentation/components/custom/back-home-link"
 import { ContentPage } from "~/src/presentation/components/custom/content-page"
+import { CtaLink, ctaVariants } from "~/src/presentation/components/custom/cta-link"
 import { NewsletterPending } from "~/src/presentation/components/custom/newsletter-pending"
 
 import { ROUTES } from "~/src/routes"
@@ -45,9 +45,9 @@ const NewsletterConfirmResult = ({ status }: { readonly status: ConfirmationStat
       <p className="mt-6 max-w-2xl text-body-sm text-pretty text-muted-foreground">{t(`${status}.note`)}</p>
       <div className="mt-10">
         {status === CONFIRMATION_STATUS.CONFIRMED && (
-          <Link className={CTA_CLASSES.PRIMARY} to={ROUTES.HOME}>
+          <CtaLink variant="primary" to={ROUTES.HOME}>
             {t("confirmed.action")}
-          </Link>
+          </CtaLink>
         )}
         {status !== CONFIRMATION_STATUS.CONFIRMED && <BackHomeLink />}
       </div>
@@ -69,7 +69,7 @@ const NewsletterConfirmPrompt = ({ token }: { readonly token: string }): JSX.Ele
   return (
     <ContentPage lead={t("prompt.body", { sending: NEWSLETTER_SENDING })} title={t("prompt.title")}>
       <Button
-        className={cn("mt-10", CTA_CLASSES.PRIMARY)}
+        className={cn("mt-10", ctaVariants({ variant: "primary" }))}
         isPending={confirm.isPending}
         onPress={() => {
           confirm.mutate({ token })

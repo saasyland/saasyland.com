@@ -2,8 +2,7 @@ import { useMemo } from "react"
 
 import { useCanOpen } from "~/src/hooks/use-permissions"
 
-import { ADMIN_NAVIGATION } from "~/src/data/navigation"
-import type { AdminNavigationGroup } from "~/src/data/navigation.constants"
+import { ADMIN_NAVIGATION, type AdminNavigationGroup } from "~/src/data/navigation"
 
 export const useAdminNavigation = (): readonly AdminNavigationGroup[] => {
   const canOpen = useCanOpen()

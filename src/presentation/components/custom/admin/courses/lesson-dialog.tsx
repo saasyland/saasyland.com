@@ -29,7 +29,7 @@ import { useFormLocale } from "~/src/hooks/use-form-locale"
 import { useSlugConflict } from "~/src/hooks/use-slug-conflict"
 import { uploadLessonVideo } from "~/src/hooks/use-video-upload"
 
-import { TEXT_SEPARATOR } from "~/src/data/typography"
+import { TEXT_SEPARATOR } from "~/src/presentation/theme/typography"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Dialog, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "~/src/presentation/components/shadcn/dialog"

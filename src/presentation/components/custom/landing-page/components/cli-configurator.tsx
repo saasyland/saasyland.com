@@ -31,7 +31,7 @@ import {
   SCAFFOLD_DEV_URL,
   SCAFFOLD_TARGET,
 } from "~/src/data/cli"
-import { TEXT_SEPARATOR } from "~/src/data/typography"
+import { TEXT_SEPARATOR } from "~/src/presentation/theme/typography"
 
 import { cliArrivingWith, resolveCliAnswers } from "~/src/lib/cli"
 import { cn } from "~/src/lib/cn"

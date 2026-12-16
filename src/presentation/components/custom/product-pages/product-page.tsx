@@ -4,7 +4,7 @@ import { ArrowRight } from "lucide-react"
 
 import { MotionProvider } from "~/src/providers/motion-provider"
 
-import { SECTION_CLASSES } from "~/src/data/marketing"
+import { SECTION_CLASSES } from "~/src/presentation/theme/layout"
 
 import { CopyButton } from "~/src/presentation/components/custom/copy-button"
 

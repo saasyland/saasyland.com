@@ -1,15 +1,14 @@
 import type { JSX, ReactNode } from "react"
 
-import { Link } from "@tanstack/react-router"
 import { ArrowRight } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 
 import { CLI_GENERATION_VALUES } from "~/src/data/cli"
-import { CTA_CLASSES } from "~/src/data/cta"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
+import { CtaLink, ctaVariants } from "~/src/presentation/components/custom/cta-link"
 import { INIT_COMMAND_TAGS } from "~/src/presentation/components/custom/landing-page/components/init-command"
 import { Reveal } from "~/src/presentation/components/custom/landing-page/components/reveal"
 import { Price } from "~/src/presentation/components/custom/pricing"
@@ -38,17 +37,17 @@ export const GateSection = (): JSX.Element => {
         </Reveal>
 
         <Reveal className="mt-10 flex flex-wrap items-center justify-center gap-x-3 gap-y-4" delay={DETAIL_DELAY_MS}>
-          <a className={CTA_CLASSES.PRIMARY} href={`#${MARKETING_SECTION_IDS.PRICING}`}>
+          <a className={ctaVariants({ variant: "primary" })} href={`#${MARKETING_SECTION_IDS.PRICING}`}>
             {t("ctaPrimary")}
           </a>
-          <Link className={CTA_CLASSES.SECONDARY} to={ROUTES.DOCS.INDEX}>
+          <CtaLink variant="secondary" to={ROUTES.DOCS.INDEX}>
             {t("content.ctaSecondary")}
             <ArrowRight
               aria-hidden
               className="size-3.5 text-muted-foreground transition-transform duration-200 ease-exp group-hover:translate-x-0.5 motion-reduce:transition-none"
               strokeWidth={2}
             />
-          </Link>
+          </CtaLink>
         </Reveal>
 
         <Reveal className="mt-12 w-full" delay={TERMS_DELAY_MS} variant="quiet">

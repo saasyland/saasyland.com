@@ -106,7 +106,7 @@ Dependabot のアラートは `remotion/package-lock.json` を対象にします
 
 ### 例外 [#audit-exceptions]
 
-まだ修正がないアドバイザリー（多くは推移的なパッケージのもの）には、例外の唯一のリストである `AUDIT_EXCEPTIONS`（`src/data/dependency-audit.ts`）に例外を追加します。追加は専用のプルリクエストで行い、ほかの変更と同じようにレビューします。各エントリには GitHub のアドバイザリー（`advisory`）とパッケージ（`package`）、修正が出るまでそのアドバイザリーを受け入れる理由（`reason`）、レビューした日（`reviewedOn`）、例外が終わる日（`expiresOn`）、修正を追跡するアップストリームの Issue またはプルリクエストへのリンク（`tracking`）を記載します。次の例外があるとスキャンは失敗します。
+まだ修正がないアドバイザリー（多くは推移的なパッケージのもの）には、例外の唯一のリストである `AUDIT_EXCEPTIONS`（`scripts/dependency-audit.ts`）に例外を追加します。追加は専用のプルリクエストで行い、ほかの変更と同じようにレビューします。各エントリには GitHub のアドバイザリー（`advisory`）とパッケージ（`package`）、修正が出るまでそのアドバイザリーを受け入れる理由（`reason`）、レビューした日（`reviewedOn`）、例外が終わる日（`expiresOn`）、修正を追跡するアップストリームの Issue またはプルリクエストへのリンク（`tracking`）を記載します。次の例外があるとスキャンは失敗します。
 
 - 期限が切れた例外。新しい日付で再レビューするか、削除してください。
 - レビューから <RepositoryFact name="auditExceptionMaxDays" unit="day" /> を超えて続く例外、またはレビュー日が未来の例外。
@@ -128,7 +128,7 @@ Dependabot のアラートは `remotion/package-lock.json` を対象にします
 
 ## 依存関係を追加する
 
-1 つの関心事に使うライブラリを 1 つに保つため、まず `package.json` にすでにあるパッケージでその役割を果たせないかを確認します。ランタイムの依存関係は `bun add` で、ツールは `bun add --dev` で追加し、ベンダーのエージェントスキルが `skills-lock.json` にあればそれを使います（[エージェントスキル](/docs/tooling/agent-skills)を参照）。 ベンダーのスキルが新しいパッケージを説明している場合は、`SKILL_SOURCES`（`src/data/skills.ts`）のそのソースにパッケージを追加し、`bun run skills:update` を実行します。
+1 つの関心事に使うライブラリを 1 つに保つため、まず `package.json` にすでにあるパッケージでその役割を果たせないかを確認します。ランタイムの依存関係は `bun add` で、ツールは `bun add --dev` で追加し、ベンダーのエージェントスキルが `skills-lock.json` にあればそれを使います（[エージェントスキル](/docs/tooling/agent-skills)を参照）。 ベンダーのスキルが新しいパッケージを説明している場合は、`SKILL_SOURCES`（`scripts/skills.ts`）のそのソースにパッケージを追加し、`bun run skills:update` を実行します。
 
 ## 関連ページ
 

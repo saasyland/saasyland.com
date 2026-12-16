@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vite-plus/test"
 
+import { IMAGES_PATH_PREFIX, IMMUTABLE_CACHE_CONTROL, IMMUTABLE_FILE_PATH_PREFIXES } from "~/src/platform/static-files"
+
 import { DOCS_MARKDOWN_EXTENSION } from "~/src/integrations/fumadocs/fumadocs.constants"
 
 import { HTTPS_SECURITY_HEADERS, SECURITY_HEADERS } from "~/src/modules/_core/constants/api"
 import { ROBOTS, SITE_ICONS, WEB_MANIFEST } from "~/src/modules/_core/constants/seo"
-
-import { IMAGES_PATH_PREFIX, IMMUTABLE_CACHE_CONTROL, IMMUTABLE_FILE_PATH_PREFIXES } from "~/src/data/static-files"
 
 import { SITEMAP_CONTENT_TYPE } from "~/src/lib/sitemap"
 import { STATIC_HEADER_RULES, staticHeadersFile } from "~/src/lib/static-headers"

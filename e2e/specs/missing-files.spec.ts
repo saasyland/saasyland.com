@@ -3,7 +3,7 @@ import { readdir } from "node:fs/promises"
 import type { APIRequestContext, Page, Request, Route } from "@playwright/test"
 import * as zod from "zod"
 
-import { BUILD_FILES_PATH_PREFIX, FONTS_PATH_PREFIX, IMMUTABLE_FILE_PATH_PREFIXES, MISSING_FILE_CACHE_CONTROL } from "~/src/data/static-files"
+import { BUILD_FILES_PATH_PREFIX, FONTS_PATH_PREFIX, IMMUTABLE_FILE_PATH_PREFIXES, MISSING_FILE_CACHE_CONTROL } from "~/src/platform/static-files"
 import { ENTRY_SCRIPT, MISSING_FILE_NAME } from "~/src/platform/deployment"
 import { MISSING_FILE_RECOVERY } from "~/src/platform/missing-file-recovery"
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"

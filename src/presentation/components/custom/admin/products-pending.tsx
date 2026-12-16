@@ -1,12 +1,28 @@
 import type { JSX } from "react"
 
-import { POLAR_DISCOUNT_COLUMN_SIZES, POLAR_PRODUCT_COLUMN_SIZES } from "~/src/data/admin-products"
-import { DATA_GRID_ACTIONS_SIZE } from "~/src/data/data-grid"
-
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
-import { DataGridPending } from "~/src/presentation/components/custom/data-grid-pending"
+import { DATA_GRID_ACTIONS_SIZE, DataGridPending } from "~/src/presentation/components/custom/data-grid-pending"
 import { PageHeaderPending } from "~/src/presentation/components/custom/page-header"
+
+export const POLAR_PRODUCT_COLUMN_SIZES = {
+  licenseKeys: 168,
+  polar: 232,
+  prices: 216,
+  product: 288,
+  revenue: 240,
+  sales: 160,
+  status: 144,
+} as const
+
+export const POLAR_DISCOUNT_COLUMN_SIZES = {
+  amount: 168,
+  code: 264,
+  duration: 176,
+  endsAt: 176,
+  redemptions: 160,
+  status: 144,
+} as const
 
 const POLAR_PRODUCT_PENDING_COLUMNS = [
   {

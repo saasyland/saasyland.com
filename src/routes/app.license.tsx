@@ -14,8 +14,6 @@ import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current
 import { currentLicenseKeyQuery } from "~/src/modules/license/use-cases/get-current-license-key"
 import { withdrawalContractQuery } from "~/src/modules/withdrawal/use-cases/get-withdrawal-contract"
 
-import { LICENSE_PAGE_GRID_CLASS } from "~/src/data/license"
-
 import { onlyDeclaredSearch } from "~/src/lib/search-params"
 import { pageHead } from "~/src/lib/seo"
 
@@ -25,7 +23,7 @@ import { GetStarted } from "~/src/presentation/components/custom/app/get-started
 import { LicenseActivations } from "~/src/presentation/components/custom/app/license-activations"
 import { LicenseCard, LicenseCommands, LicenseDetails } from "~/src/presentation/components/custom/app/license-card"
 import { LicenseOffer } from "~/src/presentation/components/custom/app/license-offer"
-import { AppLicensePending } from "~/src/presentation/components/custom/app/license-pending"
+import { AppLicensePending, LICENSE_PAGE_GRID_CLASS } from "~/src/presentation/components/custom/app/license-pending"
 import { hasIssuedKey, loadLicenseSummary } from "~/src/presentation/components/custom/app/license-summary"
 import { UpgradeOffer } from "~/src/presentation/components/custom/app/upgrade-offer"
 import { WithdrawalCard } from "~/src/presentation/components/custom/app/withdrawal-card"

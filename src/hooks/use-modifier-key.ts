@@ -1,6 +1,9 @@
 import { useHydrated } from "@tanstack/react-router"
 
-import { MODIFIER_KEYS } from "~/src/data/navigation.constants"
+const MODIFIER_KEYS = {
+  APPLE: "⌘",
+  OTHER: "Ctrl",
+} as const
 
 const APPLE_PLATFORM = /Mac|iPhone|iPad/u
 

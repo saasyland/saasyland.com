@@ -7,6 +7,8 @@ import process from "node:process"
 import { pathToFileURL } from "node:url"
 import * as zod from "zod"
 
+import { BUILD_FILES_DIRECTORY } from "~/src/platform/static-files"
+
 import { BLOG_DIRECTORY, DOCS_DIRECTORY } from "~/src/integrations/fumadocs/fumadocs.indexes"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { localeLinks, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
@@ -14,8 +16,6 @@ import { localeLinks, localizePathname } from "~/src/integrations/use-intl/i18n.
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 import { BYTES_PER_KILOBYTE, BYTES_PER_MEBIBYTE } from "~/src/modules/_core/constants/file-size"
 import { ENTRY_PRELOAD_PRIORITY, MODULE_PRELOAD } from "~/src/modules/_core/constants/preload"
-
-import { BUILD_FILES_DIRECTORY } from "~/src/data/static-files"
 
 import { codeUnitOrder } from "~/src/lib/sort-order"
 

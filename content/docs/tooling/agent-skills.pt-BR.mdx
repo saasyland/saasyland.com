@@ -23,7 +23,7 @@ A atualização restaura as skills travadas e executa `bunx skills update --proj
 
 ## Origens e seus pacotes [#sources]
 
-`SKILL_SOURCES` em `src/data/skills.ts` é a única lista de origens de skills e dos pacotes que as skills delas documentam. `@polar-sh/*` representa todos os pacotes desse escopo em `package.json`. `remotion-dev/skills` não documenta nenhum pacote do `package.json` da raiz: a skill dele atende ao projeto dos vídeos da landing page em `remotion/`, que tem o seu próprio.
+`SKILL_SOURCES` em `scripts/skills.ts` é a única lista de origens de skills e dos pacotes que as skills delas documentam. `@polar-sh/*` representa todos os pacotes desse escopo em `package.json`. `remotion-dev/skills` não documenta nenhum pacote do `package.json` da raiz: a skill dele atende ao projeto dos vídeos da landing page em `remotion/`, que tem o seu próprio.
 
 Um agente lista a descrição de cada skill instalada em toda sessão, então o lock guarda só as skills das bibliotecas que o código usa. Pacotes de uso geral, como skills de marketing, de processo ou de design, ficam nas suas próprias skills de usuário.
 

@@ -20,13 +20,14 @@ import { SESSION_QUERY_KEYS } from "~/src/modules/session/session.constants"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
-import { OAUTH_PROVIDERS, SETTINGS_CONTROL_CLASS, SETTINGS_ROW_CLASS } from "~/src/data/auth"
+import { OAUTH_PROVIDERS } from "~/src/data/auth"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldContent, FieldDescription, FieldLabel, FieldTitle } from "~/src/presentation/components/shadcn/field"
 
 import { PasswordInput } from "~/src/presentation/components/custom/auth/password-input"
 import { PasswordRequirements } from "~/src/presentation/components/custom/auth/password-requirements"
+import { SETTINGS_CONTROL_CLASS, SETTINGS_ROW_CLASS } from "~/src/presentation/components/custom/settings/settings-section"
 import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
 
 const REQUIREMENTS_ID = "settings-password-requirements"

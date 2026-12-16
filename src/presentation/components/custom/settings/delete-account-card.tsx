@@ -19,8 +19,6 @@ import { userZodSchemas } from "~/src/modules/user/user.zod"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
-import { SETTINGS_ACTIONS_CLASS, SETTINGS_ROW_CLASS } from "~/src/data/auth"
-
 import { Button } from "~/src/presentation/components/shadcn/button"
 import {
   Dialog,
@@ -35,6 +33,7 @@ import { Field, FieldContent, FieldDescription, FieldLabel, FieldTitle } from "~
 import { AccountDeletionRecords } from "~/src/presentation/components/custom/account-deletion-records"
 import { LicenseDeletionNotice } from "~/src/presentation/components/custom/app/license-deletion-notice"
 import { PasswordInput } from "~/src/presentation/components/custom/auth/password-input"
+import { SETTINGS_ACTIONS_CLASS, SETTINGS_ROW_CLASS } from "~/src/presentation/components/custom/settings/settings-section"
 import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
 
 import { ROUTES } from "~/src/routes"

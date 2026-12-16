@@ -7,11 +7,10 @@ import { POLAR_READ } from "~/src/modules/order/order.constants"
 import type { Order } from "~/src/modules/order/order.types"
 import { orderPolarQuery } from "~/src/modules/order/use-cases/get-order-polar"
 
-import { ORDER_POLAR_AMOUNTS, ORDER_POLAR_DETAILS } from "~/src/data/payments"
-
 import { AnchorButton } from "~/src/presentation/components/shadcn/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 
+import { ORDER_POLAR_AMOUNTS, ORDER_POLAR_DETAILS } from "~/src/presentation/components/custom/admin/payments-pending"
 import { OrderStatusBadge } from "~/src/presentation/components/custom/admin/payments/order-status-badge"
 import { MoneyAmount } from "~/src/presentation/components/custom/billing/money-amount"
 

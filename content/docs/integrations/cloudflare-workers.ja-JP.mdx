@@ -32,7 +32,7 @@ metaDescription: "Worker のエントリー、ロケールミドルウェア、W
 
 ## 静的ファイルとデプロイ [#static-files-and-deploys]
 
-Vite は、ビルドしたスクリプト、スタイルシート、画像を `/_build/` に書き出します（`src/data/static-files.ts` の `BUILD_FILES_DIRECTORY` で、`vite.config.ts` が `build.assetsDir` に渡します）。フォントは `/fonts/` にあります。ビルドされたファイルには内容に基づく名前が付き、フォントは変わることがないため、`_headers` は、ブラウザーがどちらも <RepositoryFact name="assetCacheDays" unit="day" />間、問い合わせ直さずに保持できるようにしています。
+Vite は、ビルドしたスクリプト、スタイルシート、画像を `/_build/` に書き出します（`src/platform/static-files.ts` の `BUILD_FILES_DIRECTORY` で、`vite.config.ts` が `build.assetsDir` に渡します）。フォントは `/fonts/` にあります。ビルドされたファイルには内容に基づく名前が付き、フォントは変わることがないため、`_headers` は、ブラウザーがどちらも <RepositoryFact name="assetCacheDays" unit="day" />間、問い合わせ直さずに保持できるようにしています。
 
 デプロイが Cloudflare のすべてのロケーションに行き渡るまでには数秒かかり、各リクエストには、そのロケーションで動いているバージョンが応答します。ブラウザーは、新しいバージョンからページを受け取ったあと、まだ古いバージョンが動いているロケーションに、そのページの新しいエントリースクリプトを要求することがあります。古いバージョンにそのファイルはありません。そのため `cloudflare.config.ts` は、`runWorkerFirst` に静的ファイルを 1 つも指定していません。Cloudflare は、バージョンにあるファイルは配信し、ないファイルへのリクエストは Worker に渡します。`!/_build/*` のような否定ルールの下では、存在しないファイルにも Cloudflare 自身が、`_headers` がそのパスに付けるヘッダーとともに応答し、ブラウザーはその `404` を、ファイルを保持するはずだった期間と同じだけ保持します。`src/server.ts` は、`IMMUTABLE_FILE_PATH_PREFIXES` 配下の存在しないファイルに `404` と `Cache-Control: no-store` で応答し、この応答はどのブラウザーもどのキャッシュも保持できません。
 

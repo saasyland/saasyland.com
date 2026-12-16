@@ -11,14 +11,13 @@ import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import { TWO_FACTOR_MUTATION_KEYS } from "~/src/modules/two-factor/two-factor.constants"
 
-import { SETTINGS_ACTIONS_CLASS, SETTINGS_ROW_CLASS, TWO_FACTOR_INTENT, type TwoFactorIntent } from "~/src/data/auth"
-
 import { Alert, AlertDescription } from "~/src/presentation/components/shadcn/alert"
 import { Badge } from "~/src/presentation/components/shadcn/badge"
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldContent, FieldDescription, FieldTitle } from "~/src/presentation/components/shadcn/field"
 
-import { TwoFactorDialog } from "~/src/presentation/components/custom/settings/two-factor-dialog"
+import { SETTINGS_ACTIONS_CLASS, SETTINGS_ROW_CLASS } from "~/src/presentation/components/custom/settings/settings-section"
+import { TWO_FACTOR_INTENT, TwoFactorDialog, type TwoFactorIntent } from "~/src/presentation/components/custom/settings/two-factor-dialog"
 
 export const TwoFactorCard = (): JSX.Element => {
   const t = useTranslations("auth.security.twoFactor")

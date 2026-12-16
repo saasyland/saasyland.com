@@ -5,8 +5,9 @@ import { uiTranslations } from "@fumadocs/base-ui/i18n"
 import type { Locator, Page } from "@playwright/test"
 import * as zod from "zod"
 
-import { BUILD_FILES_PATH_PREFIX } from "~/src/data/static-files"
-import { DOCS_CONTENT_ID, SITE_CONTENT_ID } from "~/src/data/navigation.constants"
+import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
+
+import { DOCS_CONTENT_ID, SITE_CONTENT_ID } from "~/src/presentation/theme/layout"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 import { APP_NAME } from "~/src/presentation/branding"

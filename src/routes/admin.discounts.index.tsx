@@ -10,7 +10,7 @@ import { polarDiscountsQuery } from "~/src/integrations/polar/polar.discounts"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
-import { ADMIN_PAGE_CLASS } from "~/src/data/admin"
+import { ADMIN_PAGE_CLASS } from "~/src/presentation/theme/layout"
 
 import { pageHead } from "~/src/lib/seo"
 

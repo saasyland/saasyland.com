@@ -2,9 +2,9 @@ import { createHash, createHmac } from "node:crypto"
 import { existsSync } from "node:fs"
 import { join } from "node:path"
 
-import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { LOCAL_STATE, LOCAL_STATE_VERSION } from "~/src/platform/local-server"
 
-import { LOCAL_STATE, LOCAL_STATE_VERSION } from "~/src/data/local-server"
+import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
 import { databaseId } from "~/scripts/cloudflare-config"
 

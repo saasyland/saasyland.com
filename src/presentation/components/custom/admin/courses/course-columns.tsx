@@ -13,17 +13,20 @@ import { localize } from "~/src/modules/_core/utils/localized-text"
 import { COURSE_KINDS, COURSE_STATUS, COURSE_STATUSES } from "~/src/modules/course/course.constants"
 import type { Course } from "~/src/modules/course/course.types"
 
-import { COURSE_COLUMN_SIZES } from "~/src/data/admin-courses"
-import { COURSE_STATUS_BADGES } from "~/src/data/course-badges"
-
-import { Badge } from "~/src/presentation/components/shadcn/badge"
+import { Badge, type BadgeVariant } from "~/src/presentation/components/shadcn/badge"
 import { DropdownMenuItem, DropdownMenuSeparator } from "~/src/presentation/components/shadcn/dropdown-menu"
 
+import { COURSE_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/courses-pending"
 import { DeleteCoursesDialog } from "~/src/presentation/components/custom/admin/courses/delete-courses-dialog"
 import type { DataGridColumn } from "~/src/presentation/components/custom/data-grid"
 import { RowMenu } from "~/src/presentation/components/custom/row-menu"
 
 import { ROUTES } from "~/src/routes"
+
+const COURSE_STATUS_BADGES: Record<Course["select"]["status"], BadgeVariant> = {
+  [COURSE_STATUS.DRAFT]: "neutral",
+  [COURSE_STATUS.PUBLISHED]: "accent",
+}
 
 type CourseRow = Course["listRow"]
 

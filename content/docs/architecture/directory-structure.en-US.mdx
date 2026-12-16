@@ -53,18 +53,18 @@ src/
 │   │       └── settings/
 │   ├── emails/                      React Email templates
 │   ├── styles/                      globals.css, docs.css, fonts.css, typeset.css, post-body-editor.css
-│   ├── theme/                       Theme constants and cn.config.ts, the class-merging configuration
+│   ├── theme/                       Theme constants, shared classes, ids, typography and timings, cn.config.ts
 │   ├── branding/
 │   ├── assets/
 │   ├── document-assets.ts
 │   └── social-card.tsx              Social cards the build renders
-├── data/                            Shared constants and literal lists, every menu
+├── data/                            Product content: menus, licence tiers and prices, terms, the feature catalogue
 ├── lib/                             Functions and server functions that own no table; no exported constant
 ├── hooks/                           Shared React hooks
 ├── providers/                       aria, motion, theme, translations
-├── platform/                        Hosts per build mode, the programs scripts start, deployment checks, missing-file recovery
+├── platform/                        Hosts per build mode, local servers, static files, the programs scripts start, deployment checks, missing-file recovery
 │   └── testing/                     Test setup, binding mocks, RPC bridge
-└── types/                           Router, use-intl, virtual module and feature declarations
+└── types/                           Router, virtual module and import.meta.env declarations
 ```
 
 ## Placement rules
@@ -77,7 +77,7 @@ src/
 - **One widget, dialog, form or column set per file.** Do not split a component into a wrapper and a `-content` file.
 - **No nested helper folders.** Component folders never contain `components/`, `constants/`, `hooks/`, `lib/` or `types/` subfolders, and no `.ts` helper file sits next to a component. A constant used by one component stays in that component's file.
 - **Values and functions live apart.** A hand-written constant goes in a constants file (`<table>.constants.ts`, `<vendor>.constants.ts` or `src/modules/_core/constants/`), and a function in the matching `utils` file or in `src/lib`, which exports no constant. Everything about one vendor sits in its folder of `src/integrations`; see [Files and naming](/docs/conventions/files-and-naming).
-- **Shared constants go in `src/data`.** It holds constants and literal lists, with no function, no schema and no Zod import; `src/__test__/source-layout.test.ts` fails when a file there exports a function or imports Zod. Examples: `MARKETING_SECTION_IDS` and the CLI choices. What the platform runs is listed where it runs: the Worker's request handlers and document rewrites in `src/server.ts`, the Vite plugins in `vite.config.ts` (see [What the Worker and the build run](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)).
+- **Product content goes in `src/data`.** It holds the product's shared facts that more than one layer reads: the menus, the licence tiers and prices, the feature catalogue, the terms, the blog's tags and authors, the moved pages and the CLI's commands, as constants and literal lists with no function, no schema, no Zod import and no class list. It also holds `LANDING_NAMESPACES`, which the landing route puts in its `staticData`: the route tree is part of every entry script, so in `landing-sections.tsx` the constant would bring every landing section into every page. And it holds `LANDING_PREVIEW_MESSAGE`, the message protocol between the landing preview and the page designer that frames it, which the preview route and the browser spec standing in for the designer both read. How a value looks lives beside the component that renders it, or in its `*-pending.tsx` when the skeleton draws it too, and what several components share about their look lives in `src/presentation/theme/`. `src/__test__/source-layout.test.ts` fails when a file in `src/data` exports a function, imports Zod, holds a class list or imports from `src/presentation` or `lucide-react` (only `navigation.ts` may, for its icons), and when fewer than two files read it, only files of `src/presentation` or only files of `e2e` and `scripts`. Examples: `MARKETING_SECTION_IDS` and the CLI choices. What the platform runs is listed where it runs: the Worker's request handlers and document rewrites in `src/server.ts`, the Vite plugins in `vite.config.ts` (see [What the Worker and the build run](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)).
 - **Every path goes in `src/routes.ts`.** Every runtime loads that file: the browser, the Worker, Bun scripts, Playwright, `vite.config.ts` and the Remotion project. It therefore declares the paths and imports nothing (see [Paths and navigation](/docs/conventions/routes#paths-and-navigation)).
 - **Every menu goes in `src/data/navigation.ts`.** The menus are literal lists there, and the file imports only `lucide-react`, `~/src/routes` and `~/src/data/navigation.constants`, because the Remotion project reads the admin menu with only Remotion's own packages installed.
 - **Live site checks go in `src/platform/deployment.ts`**, as `LIVE_SITE_CHECKS`, beside `verifyDeployment`, which requests them.

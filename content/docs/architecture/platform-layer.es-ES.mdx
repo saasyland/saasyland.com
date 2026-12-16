@@ -64,7 +64,7 @@ Los bindings de una funcionalidad también son entradas propias. Los buckets de 
 ## Tipos
 
 - `.cloudflare/types/index.d.ts`, que Git ignora, lo generan `bun run typegen` (`vp exec cf workers types --mode development`) y cada `vp dev` y `vp build`. Deduce `Cloudflare.Env` de `cloudflare.config.ts`: todos los bindings, `ASSETS` incluido, todos los secretos y todas las variables, y un binding que solo declaran algunos modos, como `AFFONSO_PROGRAM_ID`, es opcional.
-- Una funcionalidad declara en `src/types/<feature>.d.ts` solo lo que `cloudflare.config.ts` no puede expresar: `polar.d.ts`, los dos valores de `POLAR_SERVER`; `repository-facts.d.ts`, los módulos `virtual:repository-facts` y `virtual:repository-tables`, y `content-indexes.d.ts`, los módulos `virtual:content-indexes`, `virtual:docs-search` y `virtual:changelog-pages`. `use-intl.d.ts` registra los tipos de mensajes y de formatos de use-intl, y `src/types/vite-env.d.ts` declara los valores de `import.meta.env` que lee la compilación, `VITE_GITHUB_TEST_STAR_COUNT`.
+- `src/types/` declara lo que no pertenece a la carpeta de ningún proveedor: `repository-facts.d.ts` los módulos `virtual:repository-facts` y `virtual:repository-tables`, `content-indexes.d.ts` los módulos `virtual:content-indexes`, `virtual:docs-search` y `virtual:changelog-pages`, y `vite-env.d.ts` los valores de `import.meta.env` que lee el build, `VITE_GITHUB_TEST_STAR_COUNT`. Las declaraciones de un proveedor viven en su carpeta de `src/integrations`: `polar/polar.env.d.ts` restringe `POLAR_SERVER` a sus dos valores, algo que `cloudflare.config.ts` no puede expresar, y `use-intl/use-intl.d.ts` registra los tipos de mensajes y formatos de use-intl.
 - `src/types/router.d.ts` tipa el contexto de petición de TanStack Start, que lleva el nonce, y la opción de ruta `staticData.namespaces`. El tipo del router lo registra una sola vez el `src/routeTree.gen.ts` que genera TanStack Router.
 
 ## La carpeta platform
@@ -75,6 +75,8 @@ Los bindings de una funcionalidad también son entradas propias. Los buckets de 
 - `executables.ts`: los programas que inician los scripts, como rutas absolutas a los binarios de un paquete o a un directorio del sistema
 - `deployment.ts`: `LIVE_SITE_CHECKS` y `verifyDeployment`, que las solicita después de un despliegue
 - `missing-file-recovery.ts`: el script en línea que recarga una página una vez cuando falta uno de sus archivos de build porque un despliegue aún no ha llegado a todas las ubicaciones de Cloudflare
+- `local-server.ts`: el host y el puerto del servidor local, los puertos de los servidores de prueba, la carpeta y la versión del estado local, y los hosts a los que responden el servidor local y los de prueba
+- `static-files.ts`: las rutas de los archivos de build, las fuentes, las imágenes y los medios, cuáles puede guardar un navegador durante un año, y cuántas veces y con qué intervalo una página reintenta un archivo de build que falta
 - `testing/`: el runtime de pruebas que se describe a continuación
 
 ## Infraestructura del runtime de pruebas

@@ -1,3 +1,0 @@
-export const DATA_GRID_ACTIONS_SIZE = 56
-
-export const DATA_GRID_MIN_SCROLL_WIDTH = 240

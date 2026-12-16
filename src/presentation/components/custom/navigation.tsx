@@ -7,7 +7,8 @@ import { useTranslations } from "use-intl/react"
 import { useSiteNavigation } from "~/src/hooks/use-site-navigation"
 
 import { HEADER_NAVIGATION } from "~/src/data/navigation"
-import { MARKETING_SECTION_IDS, SITE_CONTENT_ID, SITE_HEADER_ID, type SiteEntry } from "~/src/data/navigation.constants"
+import { MARKETING_SECTION_IDS, type SiteEntry } from "~/src/data/navigation.constants"
+import { SITE_CONTENT_ID, SITE_HEADER_ID } from "~/src/presentation/theme/layout"
 
 import { preloadAfterInteraction } from "~/src/lib/interaction-preload"
 import { followAttributes } from "~/src/lib/seo"

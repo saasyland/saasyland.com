@@ -7,12 +7,12 @@ import { useTranslations } from "use-intl/react"
 
 import { GITHUB_PULL_REQUEST_STATE } from "~/src/integrations/github/github.constants"
 
-import { PUBLISH_STATUS_POLL_MS } from "~/src/data/admin-blog"
-
 import { cn } from "~/src/lib/cn"
 import { type PublishStatus, branchUrl, publishStatusQuery } from "~/src/lib/post-editor"
 
 import { Card, CardContent, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
+
+const PUBLISH_STATUS_POLL_MS = 30_000
 
 const STEP_STATE = {
   DONE: "done",

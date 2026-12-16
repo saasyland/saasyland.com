@@ -16,8 +16,8 @@ import { licenseSearchSchema } from "~/src/modules/license/license.zod"
 import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
 
 import { CLI_SETUP_LINES } from "~/src/data/cli"
-import { LICENSE_SETUP_ID } from "~/src/data/license"
 
+import { LICENSE_SETUP_ID } from "~/src/presentation/components/custom/app/get-started"
 import { QuickStart } from "~/src/presentation/components/custom/app/quick-start"
 
 import licenseMessages from "~/messages/en-US/pages.license.json"

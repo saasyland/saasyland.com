@@ -8,10 +8,6 @@ import { createContentDirectory } from "~/src/platform/testing/lib/content-direc
 import { COURSE_STATUS } from "~/src/modules/course/course.constants"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
 
-import { AGENTS_FILE_MAX_WORDS } from "~/src/data/agent-files"
-import { COURSE_CURRICULUM_FILE } from "~/src/data/courses"
-import { SONAR_TYPE_AWARE_RULES } from "~/src/data/sonar"
-
 import { createNonce } from "~/src/lib/content-security-policy"
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 import { codeUnitOrder } from "~/src/lib/sort-order"
@@ -20,8 +16,10 @@ import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
 import { FLOW_FEATURE, FLOW_STATUS } from "~/e2e/data/flows"
 import { TEST_COURSE_LICENSE, TEST_LICENSE, TEST_LICENSED_ACCOUNT } from "~/e2e/data/licenses"
 import packageJson from "~/package.json"
+import { AGENTS_FILE_MAX_WORDS } from "~/scripts/agent-files"
 import { FLOWS } from "~/scripts/check-flows"
 import { LINK_COMMENT_WORDS } from "~/scripts/code-style-lint-plugin"
+import { COURSE_CURRICULUM_FILE } from "~/scripts/course-curriculum"
 import { PAGE_HTML_MAX_KILOBYTES } from "~/scripts/page-limits"
 import {
   collectCoverageScope,
@@ -33,6 +31,7 @@ import {
   readPublishedCourses,
   repositoryFacts,
 } from "~/scripts/repository-facts"
+import { SONAR_TYPE_AWARE_RULES } from "~/scripts/sonar"
 import { WORKER_MAX_FILES, WORKER_MAX_MEBIBYTES } from "~/scripts/worker-limits"
 
 const configWith = ({

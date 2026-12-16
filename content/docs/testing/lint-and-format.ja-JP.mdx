@@ -103,7 +103,7 @@ oxlint は、`eslint-plugin-sonarjs` が提供する JavaScript と TypeScript �
 
 `eslint-plugin-sonarjs` はサイトの開発用依存関係で、`bun install` がほかの依存関係と一緒に、同じ[リリースの最低経過期間](/docs/conventions/dependencies#release-age)でインストールします。プラグインは `ts-api-utils` を通じて TypeScript のコンパイラー API を読みますが、サイトが使う TypeScript 7 にはこの API がもうないため、プラグインは自前の TypeScript 6 に依存しています。Bun の isolated リンカーは各パッケージに、そのパッケージが宣言したバージョンを渡すので、サイトが TypeScript 7 を使い続けたまま、プラグインはその TypeScript 6 を読み込みます（[依存関係](/docs/conventions/dependencies#upgrading)）。
 
-`src/data/sonar.ts` には実行するルールが並んでいます。型情報を必要としない推奨ルールの `SONAR_RULES` と、型情報を必要とする推奨ルールのそれぞれを何がカバーするかを示す `SONAR_TYPE_AWARE_RULES` です。`vite.config.ts` はこれらのリストからルールを有効にし、oxlint 用にプラグインを読み込む `scripts/sonar-lint-plugin.ts` は、プラグインの推奨セットがリストと食い違うと読み込みを拒否します。そのため、ルールを追加または削除する新しいリリースが出ると、リストを追従させるまでリントの実行が失敗します。
+`scripts/sonar.ts` には実行するルールが並んでいます。型情報を必要としない推奨ルールの `SONAR_RULES` と、型情報を必要とする推奨ルールのそれぞれを何がカバーするかを示す `SONAR_TYPE_AWARE_RULES` です。`vite.config.ts` はこれらのリストからルールを有効にし、oxlint 用にプラグインを読み込む `scripts/sonar-lint-plugin.ts` は、プラグインの推奨セットがリストと食い違うと読み込みを拒否します。そのため、ルールを追加または削除する新しいリリースが出ると、リストを追従させるまでリントの実行が失敗します。
 
 ### 型情報が必要なルール [#rules-that-need-type-information]
 

@@ -106,7 +106,7 @@ O GitHub retirou o aviso de `deepmerge` 4.3.1 (GHSA-gcqx-w48m-w2h4), que vinha p
 
 ### Exceções [#audit-exceptions]
 
-Um aviso que ainda não tem correção, em geral num pacote transitivo, recebe uma exceção em `AUDIT_EXCEPTIONS` (`src/data/dependency-audit.ts`), a única lista de exceções, adicionada num pull request próprio e revisada como qualquer outra mudança. Cada entrada indica o aviso do GitHub (`advisory`) e o pacote (`package`), explica por que o aviso é aceito até sair uma correção (`reason`) e traz a data da revisão (`reviewedOn`), a data em que a exceção termina (`expiresOn`) e um link para a issue ou o pull request upstream que acompanha a correção (`tracking`). A varredura falha com uma exceção:
+Um aviso que ainda não tem correção, em geral num pacote transitivo, recebe uma exceção em `AUDIT_EXCEPTIONS` (`scripts/dependency-audit.ts`), a única lista de exceções, adicionada num pull request próprio e revisada como qualquer outra mudança. Cada entrada indica o aviso do GitHub (`advisory`) e o pacote (`package`), explica por que o aviso é aceito até sair uma correção (`reason`) e traz a data da revisão (`reviewedOn`), a data em que a exceção termina (`expiresOn`) e um link para a issue ou o pull request upstream que acompanha a correção (`tracking`). A varredura falha com uma exceção:
 
 - que expirou: revise-a de novo com datas novas ou remova-a;
 - que dura mais de <RepositoryFact name="auditExceptionMaxDays" unit="day" /> após a revisão, ou cuja data de revisão está no futuro;
@@ -128,7 +128,7 @@ Estas linhas, e o mesmo alias `vite` e a mesma versão de `vitest` em `overrides
 
 ## Adicionar uma dependência
 
-Verifique primeiro se um pacote que já está em `package.json` resolve o problema, para que cada aspecto continue com uma única biblioteca. Adicione uma dependência de runtime com `bun add`, uma ferramenta com `bun add --dev`, e use a skill para agentes do fornecedor listada em `skills-lock.json` quando houver uma (veja [Skills para agentes](/docs/tooling/agent-skills)). Quando uma skill de um fornecedor documenta o novo pacote, adicione o pacote à origem dela em `SKILL_SOURCES` (`src/data/skills.ts`) e execute `bun run skills:update`.
+Verifique primeiro se um pacote que já está em `package.json` resolve o problema, para que cada aspecto continue com uma única biblioteca. Adicione uma dependência de runtime com `bun add`, uma ferramenta com `bun add --dev`, e use a skill para agentes do fornecedor listada em `skills-lock.json` quando houver uma (veja [Skills para agentes](/docs/tooling/agent-skills)). Quando uma skill de um fornecedor documenta o novo pacote, adicione o pacote à origem dela em `SKILL_SOURCES` (`scripts/skills.ts`) e execute `bun run skills:update`.
 
 ## Páginas relacionadas
 

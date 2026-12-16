@@ -23,7 +23,7 @@ L’aggiornamento ripristina le skill bloccate ed esegue `bunx skills update --p
 
 ## Sorgenti e i loro pacchetti [#sources]
 
-`SKILL_SOURCES` in `src/data/skills.ts` è l’unico elenco delle sorgenti di skill e dei pacchetti che le loro skill documentano. `@polar-sh/*` indica ogni pacchetto di quello scope in `package.json`. `remotion-dev/skills` non documenta nessun pacchetto del `package.json` alla radice: la sua skill serve il progetto dei video della landing page in `remotion/`, che ha il proprio.
+`SKILL_SOURCES` in `scripts/skills.ts` è l’unico elenco delle sorgenti di skill e dei pacchetti che le loro skill documentano. `@polar-sh/*` indica ogni pacchetto di quello scope in `package.json`. `remotion-dev/skills` non documenta nessun pacchetto del `package.json` alla radice: la sua skill serve il progetto dei video della landing page in `remotion/`, che ha il proprio.
 
 Un agente elenca la descrizione di ogni skill installata in ogni sessione, quindi il lock tiene solo le skill delle librerie che il codice usa. I pacchetti generici, come le skill di marketing, di processo o di design, vanno tra le tue skill a livello utente.
 

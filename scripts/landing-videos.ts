@@ -17,7 +17,6 @@ import { localeField } from "~/src/modules/_core/utils/zod-fields"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
 import { OFFERED_COURSE_TIER } from "~/src/modules/license/license.constants"
 
-import { COURSE_CURRICULUM_FILE } from "~/src/data/courses"
 import {
   LANDING_TOUR_COURSE,
   LANDING_VIDEO_DIRECTORY,
@@ -31,6 +30,7 @@ import { AUTH_COST_PER_USER } from "~/src/data/marketing"
 import { mapInSequence } from "~/src/lib/sequence"
 
 import { listBrowserTests } from "~/scripts/check-flows"
+import { COURSE_CURRICULUM_FILE } from "~/scripts/course-curriculum"
 import { loadLocaleMessages } from "~/scripts/i18n-messages"
 import { collectRepositoryFacts } from "~/scripts/repository-facts"
 import { FAILURE_EXIT_CODE, runCommand, scriptArguments } from "~/scripts/run-command"

@@ -106,7 +106,7 @@ GitHub withdrew the `deepmerge` 4.3.1 advisory (GHSA-gcqx-w48m-w2h4), which `sha
 
 ### Exceptions [#audit-exceptions]
 
-An advisory with no fix to take yet, usually in a transitive package, gets an exception in `AUDIT_EXCEPTIONS` (`src/data/dependency-audit.ts`), the one list of them, added in a pull request of its own and reviewed like any other change. Each entry names the GitHub advisory (`advisory`) and the package (`package`), says why the advisory is accepted until a fix ships (`reason`), and carries the date of the review (`reviewedOn`), the date the exception ends (`expiresOn`) and a link to the upstream issue or pull request that tracks the fix (`tracking`). The scan fails on an exception:
+An advisory with no fix to take yet, usually in a transitive package, gets an exception in `AUDIT_EXCEPTIONS` (`scripts/dependency-audit.ts`), the one list of them, added in a pull request of its own and reviewed like any other change. Each entry names the GitHub advisory (`advisory`) and the package (`package`), says why the advisory is accepted until a fix ships (`reason`), and carries the date of the review (`reviewedOn`), the date the exception ends (`expiresOn`) and a link to the upstream issue or pull request that tracks the fix (`tracking`). The scan fails on an exception:
 
 - that has expired: review it again with new dates, or remove it;
 - that lasts more than <RepositoryFact name="auditExceptionMaxDays" unit="day" /> after its review, or whose review date lies in the future;
@@ -128,7 +128,7 @@ These lines, and the same `vite` alias and `vitest` version under `overrides`, a
 
 ## Adding a dependency
 
-Check first whether a package already in `package.json` does the job, so each concern keeps one library. Add a runtime dependency with `bun add`, a tool with `bun add --dev`, and use the vendor's agent skill from `skills-lock.json` when there is one (see [Agent skills](/docs/tooling/agent-skills)). When a vendor skill documents the new package, add the package to its source in `SKILL_SOURCES` (`src/data/skills.ts`) and run `bun run skills:update`.
+Check first whether a package already in `package.json` does the job, so each concern keeps one library. Add a runtime dependency with `bun add`, a tool with `bun add --dev`, and use the vendor's agent skill from `skills-lock.json` when there is one (see [Agent skills](/docs/tooling/agent-skills)). When a vendor skill documents the new package, add the package to its source in `SKILL_SOURCES` (`scripts/skills.ts`) and run `bun run skills:update`.
 
 ## Related pages
 

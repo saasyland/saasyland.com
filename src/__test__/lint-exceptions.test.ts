@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { LINT_CRITERION, LINT_EXCEPTIONS, LINT_EXCEPTION_CRITERIA, LINT_PRINTED_CRITERIA, LINT_SCOPE } from "~/src/data/lint-exceptions"
-
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
 import messages from "~/messages/en-US/lint-exceptions.json"
+import { LINT_CRITERION, LINT_EXCEPTIONS, LINT_EXCEPTION_CRITERIA, LINT_PRINTED_CRITERIA, LINT_SCOPE } from "~/scripts/lint-exceptions"
 
 describe("the lint exceptions", () => {
   it("gives every entry a reason the docs can print, and keeps no reason that no entry uses", () => {

@@ -11,11 +11,10 @@ import { unlicensedOrdersQuery } from "~/src/modules/license/use-cases/get-unlic
 
 import { usePermits } from "~/src/hooks/use-permissions"
 
-import { DASHBOARD_LIST_CLASS } from "~/src/data/admin"
-
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from "~/src/presentation/components/shadcn/empty"
 
+import { DASHBOARD_LIST_CLASS } from "~/src/presentation/components/custom/admin/dashboard/panel-card-pending"
 import { UnlicensedOrderActions } from "~/src/presentation/components/custom/admin/license/assign-order-dialog"
 
 const ASSIGN_PERMISSION: Permission = { license: ["assign"], user: ["list"] }

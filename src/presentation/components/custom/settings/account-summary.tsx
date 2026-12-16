@@ -10,11 +10,13 @@ import { DEFAULT_ROLE_CODE, isRole } from "~/src/integrations/better-auth/auth.r
 import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts"
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
-import { OAUTH_PROVIDERS, SETTINGS_ROW_CLASS, SETTINGS_TAB } from "~/src/data/auth"
+import { OAUTH_PROVIDERS, SETTINGS_TAB } from "~/src/data/auth"
 
 import { Badge } from "~/src/presentation/components/shadcn/badge"
 import { LinkButton } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldContent, FieldDescription, FieldTitle } from "~/src/presentation/components/shadcn/field"
+
+import { SETTINGS_ROW_CLASS } from "~/src/presentation/components/custom/settings/settings-section"
 
 import type { ROUTES } from "~/src/routes"
 

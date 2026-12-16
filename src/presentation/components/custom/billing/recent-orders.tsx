@@ -8,7 +8,6 @@ import { useFormatter, useTranslations } from "use-intl/react"
 import { RECENT_ORDERS_LIMIT } from "~/src/modules/order/order.constants"
 import { recentOrdersQuery } from "~/src/modules/order/use-cases/get-current-orders"
 
-import { ORDER_STATUS_BADGES } from "~/src/data/billing"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
 import { Badge } from "~/src/presentation/components/shadcn/badge"
@@ -16,6 +15,7 @@ import { LinkButton } from "~/src/presentation/components/shadcn/button"
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "~/src/presentation/components/shadcn/empty"
 
+import { ORDER_STATUS_BADGES } from "~/src/presentation/components/custom/billing/billing-orders"
 import { RecentOrdersPending } from "~/src/presentation/components/custom/billing/billing-pending"
 import { MoneyAmount } from "~/src/presentation/components/custom/billing/money-amount"
 

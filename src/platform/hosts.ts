@@ -1,6 +1,6 @@
-import { DEPLOYED_HOSTS, ENVIRONMENT, PREVIEW_ALIAS_HOST_PATTERN } from "~/src/modules/_core/constants/api"
+import { LOCAL_HOSTS, TEST_HOSTS } from "~/src/platform/local-server"
 
-import { LOCAL_HOSTS, TEST_HOSTS } from "~/src/data/local-server"
+import { DEPLOYED_HOSTS, ENVIRONMENT, PREVIEW_ALIAS_HOST_PATTERN } from "~/src/modules/_core/constants/api"
 
 const LOCAL_MODES = new Set<string>([ENVIRONMENT.DEVELOPMENT, ENVIRONMENT.TEST])
 

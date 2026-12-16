@@ -1,7 +1,7 @@
+import { MEDIA_PATH_PREFIX } from "~/src/platform/static-files"
+
 import { VIDEO_FILES } from "~/src/modules/video/video.constants"
 import type { Video } from "~/src/modules/video/video.types"
-
-import { MEDIA_PATH_PREFIX } from "~/src/data/static-files"
 
 import { signHmac, verifyHmac } from "~/src/lib/hmac"
 import { isUnexpired, signedExpiry } from "~/src/lib/signed-expiry"

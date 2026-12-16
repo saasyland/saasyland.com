@@ -3,9 +3,9 @@ import { globSync } from "node:fs"
 import { join, relative } from "node:path"
 import { type Plugin, runnerImport } from "vite-plus"
 
-import { BUILD_FILES_DIRECTORY } from "../src/data/static-files.ts"
 import type * as Builder from "../src/integrations/fumadocs/fumadocs.indexes.ts"
 import { toScriptJson } from "../src/lib/script-json.ts"
+import { BUILD_FILES_DIRECTORY } from "../src/platform/static-files.ts"
 
 type ContentIndexes = Awaited<ReturnType<typeof Builder.createContentIndexes>>
 

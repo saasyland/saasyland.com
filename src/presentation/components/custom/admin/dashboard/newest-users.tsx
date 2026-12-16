@@ -10,14 +10,14 @@ import { getUsersPageQuery } from "~/src/modules/user/use-cases/get-users"
 import { USER_STATUS } from "~/src/modules/user/user.constants"
 import { getUserInitials, getUserStatus } from "~/src/modules/user/user.utils"
 
-import { DASHBOARD_LIST_CLASS, USER_STATUS_BADGES } from "~/src/data/admin"
-
 import { Avatar, AvatarFallback, AvatarImage } from "~/src/presentation/components/shadcn/avatar"
 import { Badge } from "~/src/presentation/components/shadcn/badge"
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "~/src/presentation/components/shadcn/empty"
 
+import { DASHBOARD_LIST_CLASS } from "~/src/presentation/components/custom/admin/dashboard/panel-card-pending"
 import { ViewAllLink } from "~/src/presentation/components/custom/admin/dashboard/view-all-link"
+import { USER_STATUS_BADGES } from "~/src/presentation/components/custom/admin/users/user-status-badge"
 import { RelativeTime } from "~/src/presentation/components/custom/relative-time"
 
 import { ROUTES } from "~/src/routes"

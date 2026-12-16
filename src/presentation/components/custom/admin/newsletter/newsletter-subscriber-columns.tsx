@@ -6,14 +6,23 @@ import { useFormatter, useTranslations } from "use-intl/react"
 import { DATA_GRID_FILTER, DATA_GRID_PIN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { NEWSLETTER_SOURCES, NEWSLETTER_STATUSES } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
+import {
+  NEWSLETTER_SOURCES,
+  NEWSLETTER_STATUS,
+  NEWSLETTER_STATUSES,
+} from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 import type { NewsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.types"
 
-import { NEWSLETTER_SUBSCRIBER_COLUMN_SIZES, NEWSLETTER_SUBSCRIBER_STATUS_BADGES } from "~/src/data/newsletter-admin"
+import { Badge, type BadgeVariant } from "~/src/presentation/components/shadcn/badge"
 
-import { Badge } from "~/src/presentation/components/shadcn/badge"
-
+import { NEWSLETTER_SUBSCRIBER_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/newsletter-pending"
 import type { DataGridColumn } from "~/src/presentation/components/custom/data-grid"
+
+const NEWSLETTER_SUBSCRIBER_STATUS_BADGES: Record<(typeof NEWSLETTER_STATUSES)[number], BadgeVariant> = {
+  [NEWSLETTER_STATUS.PENDING]: "warning",
+  [NEWSLETTER_STATUS.SUBSCRIBED]: "accent",
+  [NEWSLETTER_STATUS.UNSUBSCRIBED]: "neutral",
+}
 
 type SubscriberRow = NewsletterSubscriber["listRow"]
 

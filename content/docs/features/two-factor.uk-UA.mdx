@@ -15,7 +15,7 @@ description: "Двофакторна автентифікація TOTP із QR-�
 
 ## Увімкнення
 
-Розділ **Безпека** в `/app/settings` і `/admin/settings` показує `TwoFactorCard`, який відкриває `TwoFactorDialog` (`src/presentation/components/custom/settings`) з одним зі значень `TWO_FACTOR_INTENT` з `src/data/auth.ts`:
+Розділ **Безпека** в `/app/settings` і `/admin/settings` показує `TwoFactorCard`, який відкриває `TwoFactorDialog` (`src/presentation/components/custom/settings`) з одним зі значень `TWO_FACTOR_INTENT` з `two-factor-dialog.tsx`:
 
 1. Крок із паролем викликає `enableTwoFactor` і отримує URI TOTP та резервні коди.
 2. Крок перевірки складається з двох пронумерованих етапів. Перший малює URI як QR-код (`TwoFactorQrCode`, який кодує його через `uqr` і малює модулі одним контуром SVG, чорним на білому в обох темах) і показує ключ налаштування з URI (`extractTotpSecret`) блоками по чотири символи, з кнопкою, яка копіює ключ без пробілів і підтверджує копіювання. Другий запитує <RepositoryFact name="twoFactorCodeLength" />-значний код, отримує фокус, щойно етап відкривається, щоб кільце фокуса не з’являлося на елементі керування, якого користувач не торкався, і підтверджує код через `verifyTotp`; поле коду й кнопка мають однакову ширину. Better Auth вмикає 2FA лише після цього коду, а відхилений код залишається в попередженні над кнопкою.

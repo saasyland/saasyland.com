@@ -2,7 +2,7 @@ import type { JSX } from "react"
 
 import { Outlet, createFileRoute, useMatches } from "@tanstack/react-router"
 
-import { SITE_HEADER_ID } from "~/src/data/navigation.constants"
+import { SITE_HEADER_ID } from "~/src/presentation/theme/layout"
 
 import { cn } from "~/src/lib/cn"
 

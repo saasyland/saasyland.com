@@ -6,7 +6,7 @@ import { v7 } from "uuid"
 import { COURSE_COVER_STORED_TYPES, COURSE_COVER_WIDTHS, coverObjectKey, coverVariantKey } from "~/src/modules/course/course.cover"
 import { course } from "~/src/modules/course/course.schema"
 
-import { COURSE_CURRICULUM_FILE } from "~/src/data/courses"
+import { COURSE_CURRICULUM_FILE } from "~/scripts/course-curriculum"
 
 const COVERS = "content/courses/covers"
 const COVER_EXTENSION = "webp"

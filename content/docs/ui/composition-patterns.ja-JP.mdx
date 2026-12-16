@@ -32,7 +32,7 @@ const AppLayout = (): JSX.Element => {
 }
 ```
 
-ウィンドウの代わりにコンテンツ領域がスクロールするため、この要素に `data-page-scroller` を付けます（[スクロールバー](/docs/ui/theme#scrollbars)）。さらに `src/data/workspace.ts` の `WORKSPACE_SCROLL_RESTORATION_ID` を `data-scroll-restoration-id` として持ち、ルーターはこれを `scrollToTopSelectors` に指定しています。そのため、リンクはウィンドウの場合と同じように次のページをコンテンツ領域の先頭から開き、「戻る」ではこの ID でスクロール位置を元に戻します。クラスは `src/data/workspace.ts` から読み込みます。管理コンソールのレイアウトと両方のレイアウトのスケルトンも同じファイルを読むので、2 つの画面が 1 つの枠を共有します。
+ウィンドウの代わりにコンテンツ領域がスクロールするため、この要素に `data-page-scroller` を付けます（[スクロールバー](/docs/ui/theme#scrollbars)）。さらに `src/presentation/theme/layout.ts` の `WORKSPACE_SCROLL_RESTORATION_ID` を `data-scroll-restoration-id` として持ち、ルーターはこれを `scrollToTopSelectors` に指定しています。そのため、リンクはウィンドウの場合と同じように次のページをコンテンツ領域の先頭から開き、「戻る」ではこの ID でスクロール位置を元に戻します。クラスは `src/presentation/theme/layout.ts` から読み込みます。管理コンソールのレイアウトと両方のレイアウトのスケルトンも同じファイルを読むので、2 つの画面が 1 つの枠を共有します。
 
 1 つのルートだけが使うサーバー関数は、そのルートファイル内で `createServerFn` を使って定義できます。
 

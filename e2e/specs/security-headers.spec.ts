@@ -5,7 +5,7 @@ import * as zod from "zod"
 
 import { CLIENT_DIR } from "~/scripts/build-output"
 
-import { BUILD_FILES_DIRECTORY, BUILD_FILES_PATH_PREFIX } from "~/src/data/static-files"
+import { BUILD_FILES_DIRECTORY, BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
 import { HTTPS_SECURITY_HEADERS, HTTP_STATUS, SECURITY_HEADER, SECURITY_HEADERS } from "~/src/modules/_core/constants/api"
 import { ROUTES } from "~/src/routes"
 import { ownAddress } from "~/e2e/fixtures/address"

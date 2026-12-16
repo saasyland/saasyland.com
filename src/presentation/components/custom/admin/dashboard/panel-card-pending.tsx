@@ -1,9 +1,10 @@
 import type { JSX } from "react"
 
-import { DASHBOARD_LIST_CLASS } from "~/src/data/admin"
-
 import { Card, CardAction, CardContent, CardDescription, CardHeader } from "~/src/presentation/components/shadcn/card"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
+
+export const DASHBOARD_LIST_CLASS =
+  "flex flex-col divide-y divide-border empty:hidden [&>li]:flex [&>li]:min-w-0 [&>li]:gap-3 [&>li]:py-3 [&>li]:first:pt-0 [&>li]:last:pb-0"
 
 interface PanelCardPendingProps {
   readonly hasAction?: boolean

@@ -22,7 +22,7 @@ bun run skills:update
 
 ## ソースと対応するパッケージ [#sources]
 
-`src/data/skills.ts` の `SKILL_SOURCES` が、スキルのソースの唯一の一覧です。各ソースのスキルが説明するパッケージも定めます。`@polar-sh/*` は `package.json` にあるそのスコープのすべてのパッケージを表します。`remotion-dev/skills` はルートの `package.json` のパッケージを説明しません。そのスキルは、独自の `package.json` を持つ `remotion/` のランディングページ動画プロジェクトのためのものです。
+`scripts/skills.ts` の `SKILL_SOURCES` が、スキルのソースの唯一の一覧です。各ソースのスキルが説明するパッケージも定めます。`@polar-sh/*` は `package.json` にあるそのスコープのすべてのパッケージを表します。`remotion-dev/skills` はルートの `package.json` のパッケージを説明しません。そのスキルは、独自の `package.json` を持つ `remotion/` のランディングページ動画プロジェクトのためのものです。
 
 エージェントはセッションごとにインストール済みのすべてのスキルの説明を一覧にするため、ロックにはコードが使うライブラリのスキルだけを置きます。マーケティング、進め方、デザインのスキルのような汎用のパックは、各自のユーザーレベルのスキルに入れてください。
 

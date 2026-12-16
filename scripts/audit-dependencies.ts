@@ -11,13 +11,12 @@ import {
   type AdvisorySeverity,
   type AuditException,
   BLOCKING_SEVERITIES,
-} from "~/src/data/dependency-audit"
-
+} from "~/scripts/dependency-audit"
 import { FAILURE_EXIT_CODE, runCommand } from "~/scripts/run-command"
 
 export const AUDIT_ARGUMENTS: readonly string[] = ["audit", "--production", "--json"]
 
-export const AUDIT_EXCEPTIONS_FILE = "src/data/dependency-audit.ts"
+export const AUDIT_EXCEPTIONS_FILE = "scripts/dependency-audit.ts"
 
 export const AUDIT_VERDICT = {
   FAILED: "The dependency scan failed.",

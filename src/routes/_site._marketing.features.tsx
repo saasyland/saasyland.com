@@ -1,13 +1,12 @@
 import type { JSX } from "react"
 
-import { Link, createFileRoute } from "@tanstack/react-router"
+import { createFileRoute } from "@tanstack/react-router"
 import { ArrowRight } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
-import { CTA_CLASSES } from "~/src/data/cta"
 import { FEATURE_CATALOGUE, FEATURE_GROUP_ANCHOR_PREFIX } from "~/src/data/feature-catalogue"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
@@ -16,6 +15,7 @@ import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 import { buildWebPageStructuredDataHtml, pageHead } from "~/src/lib/seo"
 
 import { ContentPage } from "~/src/presentation/components/custom/content-page"
+import { CtaLink, ctaVariants } from "~/src/presentation/components/custom/cta-link"
 import { FeatureCheck, FeatureLegend, FeatureNotOpen } from "~/src/presentation/components/custom/feature-check"
 import { FeaturesPending } from "~/src/presentation/components/custom/features-pending"
 import { RouterLink } from "~/src/presentation/components/custom/router-link"
@@ -85,10 +85,10 @@ const FeaturesPage = (): JSX.Element => {
           <h2 className="max-w-[24ch] text-headline-support text-balance text-foreground">{t("cta.title")}</h2>
           <p className="mt-4 max-w-2xl text-body text-pretty text-muted-foreground">{t("cta.body")}</p>
           <div className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-4">
-            <Link className={CTA_CLASSES.PRIMARY} hash={MARKETING_SECTION_IDS.PRICING} to={ROUTES.HOME}>
+            <CtaLink variant="primary" hash={MARKETING_SECTION_IDS.PRICING} to={ROUTES.HOME}>
               {t("cta.pricing")}
-            </Link>
-            <RouterLink className={CTA_CLASSES.SECONDARY} {...docsPageLink(ROUTES.DOCS.PROJECT.ROADMAP)}>
+            </CtaLink>
+            <RouterLink className={ctaVariants({ variant: "secondary" })} {...docsPageLink(ROUTES.DOCS.PROJECT.ROADMAP)}>
               {t("cta.roadmap")}
               <ArrowRight
                 aria-hidden

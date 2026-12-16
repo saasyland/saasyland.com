@@ -106,7 +106,7 @@ GitHub ha ritirato l’avviso su `deepmerge` 4.3.1 (GHSA-gcqx-w48m-w2h4), portat
 
 ### Eccezioni [#audit-exceptions]
 
-Un avviso che non ha ancora una correzione, di solito in un pacchetto transitivo, riceve un’eccezione in `AUDIT_EXCEPTIONS` (`src/data/dependency-audit.ts`), l’unica lista delle eccezioni, aggiunta in una pull request dedicata e revisionata come qualsiasi altra modifica. Ogni voce indica l’avviso GitHub (`advisory`) e il pacchetto (`package`), spiega perché l’avviso è accettato finché non arriva una correzione (`reason`) e riporta la data della revisione (`reviewedOn`), la data in cui l’eccezione scade (`expiresOn`) e un link alla issue o alla pull request upstream che segue la correzione (`tracking`). La scansione fallisce per un’eccezione:
+Un avviso che non ha ancora una correzione, di solito in un pacchetto transitivo, riceve un’eccezione in `AUDIT_EXCEPTIONS` (`scripts/dependency-audit.ts`), l’unica lista delle eccezioni, aggiunta in una pull request dedicata e revisionata come qualsiasi altra modifica. Ogni voce indica l’avviso GitHub (`advisory`) e il pacchetto (`package`), spiega perché l’avviso è accettato finché non arriva una correzione (`reason`) e riporta la data della revisione (`reviewedOn`), la data in cui l’eccezione scade (`expiresOn`) e un link alla issue o alla pull request upstream che segue la correzione (`tracking`). La scansione fallisce per un’eccezione:
 
 - scaduta: rivedila con nuove date o rimuovila;
 - che dura più di <RepositoryFact name="auditExceptionMaxDays" unit="day" /> dalla revisione, o la cui data di revisione è nel futuro;
@@ -128,7 +128,7 @@ Queste righe, e lo stesso alias `vite` e la stessa versione di `vitest` sotto `o
 
 ## Aggiungere una dipendenza
 
-Verifica prima se un pacchetto già presente in `package.json` fa il lavoro, così per ogni esigenza resta una sola libreria. Aggiungi una dipendenza di runtime con `bun add`, uno strumento con `bun add --dev`, e usa la skill per agenti del fornitore da `skills-lock.json` quando esiste (vedi [Skill per agenti](/docs/tooling/agent-skills)). Quando una skill di un fornitore documenta il nuovo pacchetto, aggiungi il pacchetto alla sua sorgente in `SKILL_SOURCES` (`src/data/skills.ts`) ed esegui `bun run skills:update`.
+Verifica prima se un pacchetto già presente in `package.json` fa il lavoro, così per ogni esigenza resta una sola libreria. Aggiungi una dipendenza di runtime con `bun add`, uno strumento con `bun add --dev`, e usa la skill per agenti del fornitore da `skills-lock.json` quando esiste (vedi [Skill per agenti](/docs/tooling/agent-skills)). Quando una skill di un fornitore documenta il nuovo pacchetto, aggiungi il pacchetto alla sua sorgente in `SKILL_SOURCES` (`scripts/skills.ts`) ed esegui `bun run skills:update`.
 
 ## Pagine correlate
 

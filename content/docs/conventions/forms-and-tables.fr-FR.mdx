@@ -175,7 +175,7 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
 - `header` est le libellé traduit, sous forme de chaîne ; la grille en a besoin comme texte pour ses menus, ses puces, ses annonces et le CSV.
 - `meta.filter` déclare le type de filtre et, pour un choix, ses options ; `meta.hidden` et `meta.pinned` définissent la disposition par défaut ; `meta.export` écrit le texte CSV.
 - Chaque cellule est un petit composant du même fichier qui lit ses propres traductions (`StatusCell`, `CountryCell`) et, pour les actions, ses propres mutations.
-- Les largeurs de départ se trouvent dans une constante de `src/data` (`ORDER_COLUMN_SIZES`) que lisent à la fois les colonnes et le squelette de la route.
+- Les largeurs de départ se trouvent dans une constante du squelette de la route (`ORDER_COLUMN_SIZES` dans `payments-pending.tsx`), que les colonnes importent, si bien que le squelette les dessine sans charger les colonnes.
 
 ## Pages associées
 

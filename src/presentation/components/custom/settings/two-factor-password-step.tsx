@@ -18,12 +18,11 @@ import { generateBackupCodesMutation } from "~/src/modules/two-factor/use-cases/
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
-import { TWO_FACTOR_INTENT, type TwoFactorIntent } from "~/src/data/auth"
-
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldGroup, FieldLabel } from "~/src/presentation/components/shadcn/field"
 
 import { PasswordInput } from "~/src/presentation/components/custom/auth/password-input"
+import { TWO_FACTOR_INTENT, type TwoFactorIntent } from "~/src/presentation/components/custom/settings/two-factor-dialog"
 import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
 
 const passwordSchema = twoFactorZodSchemas.enableTwoFactor

@@ -175,7 +175,7 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
 - `header` ist die übersetzte Beschriftung als String; das Raster braucht sie als Text für seine Menüs, Chips, Ansagen und die CSV.
 - `meta.filter` deklariert die Filterart und bei einer Auswahl ihre Optionen; `meta.hidden` und `meta.pinned` legen das Standardlayout fest; `meta.export` schreibt den CSV-Text.
 - Jede Zelle ist eine kleine Komponente in derselben Datei, die ihre eigenen Übersetzungen liest (`StatusCell`, `CountryCell`) und bei Aktionen ihre eigenen Mutationen.
-- Anfangsbreiten liegen in einer Konstante in `src/data` (`ORDER_COLUMN_SIZES`), die sowohl die Spalten als auch das Skeleton der Route lesen.
+- Anfangsbreiten liegen in einer Konstante im Skeleton der Route (`ORDER_COLUMN_SIZES` in `payments-pending.tsx`), die die Spalten importieren, sodass das Skeleton sie zeichnet, ohne die Spalten zu laden.
 
 ## Verwandte Seiten
 

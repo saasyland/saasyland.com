@@ -72,7 +72,7 @@ PLAYWRIGHT_BASE_URL=http://127.0.0.1:3027 bun run test:e2e:pr
 - `e2e/global-setup.ts`: スイートのポートで動いているサーバーが別のワークツリーのものであれば実行を止める、グローバルセットアップ。
 - `e2e/journey/`: 独自の設定を持つ[ジャーニースイート](#journey-suite)。`published-cli.spec.ts` は `e2e/journey/cli.ts` の `runCli` で公開済みの CLI をテスト用 Worker に対して実行するため、ブラウザースイートには npm レジストリが必要です。
 
-テスト用 Worker は、各機能が `e2e/data/<feature>.worker.ts` で宣言し、`src/platform/testing/worker.ts` の `ENTRIES` がインポートしたものを実行します。ライセンス機能は Polar のモックにテスト用のライセンスキーを登録し、Resend はキャプチャしたメールを読み取る `/__test/emails` を、ニュースレター機能は購読者の状態を読み取る `/__test/newsletter` を公開します。
+テスト用 Worker は、各機能が `e2e/data/<feature>.worker.ts` で宣言し、`src/platform/testing/worker.ts` の `ENTRIES` がインポートしたものを実行します。ライセンス機能は Polar のモックにテスト用のライセンスキーを登録し、Resend はキャプチャしたメールを読み取る `/__test/emails` を、ニュースレター機能は購読者の状態を読み取る `/__test/newsletter` を公開します。`src/platform/testing/worker.ts` から起動するのは `test` ビルドの Worker だけです。`scripts/verify-build.ts` は、Worker に `e2e/` か `src/platform/testing/` のモジュールを含む `preview` または `production` のビルドを失敗させるので、モックも `/__test/` のエンドポイントもデプロイされる Worker には入りません。また、それらを一つも含まない `test` ビルドも失敗させます。そのときはチェックがそれらを見分けられなくなっているからです。
 
 ## アクセシビリティ
 
@@ -116,6 +116,7 @@ bun run test:visual:update
 - レイアウトが変わらなくても変わる値はマスクで隠します。リポジトリのファイル数と GitHub のスター数を数える数字、そしてフッターの著作権表示の年です。
 - リポジトリから数えた数値が変わると、その文の折り返しが変わり、セクションより上にあるページの高さも変わります。そのため、ランディングページのスクリーンショットの前に、`e2e/fixtures/visual.ts` の `fixCounts` が、数えた数値と、`e2e/data/visual.ts` の `VISUAL_COUNTS` のいずれかを表示するランディングページの文を `0000` に置き換えます。文は各言語のメッセージから見つけます。これで、スクリーンショットが数値に左右されなくなります。
 - データは初期データを投入したテスト用データベースから来ます。スイートの URL ですでにサーバーが応答していると `scripts/visual-tests.ts` は最初のテストの前に止まるので、Playwright 自身がデータベースをリセットし、ビルドしてサーバーを起動します。CI ではジョブが初期データ付きのビルドを自分用に展開します。
+- `/admin` は今日で終わる期間の注文を数えます。表示する初期データの注文は投入の決まった日数前に置き、テスト用ライセンスの注文はどの期間よりも前に置くので、数値と棒はどの日でも同じです。スクリーンショットの前に、テストはテスト用 Worker の `/__test/orders/date-from-now` に、Worker 自身の時計でそれらの注文の日付を付け直させます。そのため、投入とテストの間に UTC の午前 0 時をまたいでも棒は動きません。売上グラフの下の日付ラベルは毎日変わるので、`toHaveScreenshot` の `stylePath` オプションでそのラベルだけを隠します。
 
 ### どのマシンでも同じブラウザー [#the-same-browser-on-every-machine]
 

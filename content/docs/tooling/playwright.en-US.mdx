@@ -72,7 +72,7 @@ Locally Playwright reuses a server that already answers at the URL and then skip
 - `e2e/global-setup.ts`: the global setup, which stops the run when the server on the suite's port runs from another worktree.
 - `e2e/journey/`: the [journey suite](#journey-suite), with its own configuration. `published-cli.spec.ts` runs the published CLI with `runCli` from `e2e/journey/cli.ts` against the test Worker, so the browser suite needs the npm registry.
 
-The test Worker runs what the features declare in `e2e/data/<feature>.worker.ts`, each list imported by `ENTRIES` in `src/platform/testing/worker.ts`: the licence feature seeds the test licence keys in the Polar double, Resend exposes `/__test/emails` to read the captured emails and the newsletter feature `/__test/newsletter` to read a subscriber's state.
+The test Worker runs what the features declare in `e2e/data/<feature>.worker.ts`, each list imported by `ENTRIES` in `src/platform/testing/worker.ts`: the licence feature seeds the test licence keys in the Polar double, Resend exposes `/__test/emails` to read the captured emails and the newsletter feature `/__test/newsletter` to read a subscriber's state. Only the `test` build's Worker starts from `src/platform/testing/worker.ts`: `scripts/verify-build.ts` fails a `preview` or `production` build whose Worker holds a module from `e2e/` or `src/platform/testing/`, so no double and no `/__test/` endpoint reaches a deployed Worker, and fails a `test` build that holds none, because then it no longer recognises them.
 
 ## Accessibility
 
@@ -116,6 +116,7 @@ The locales are <RepositoryFact name="visualLocales" /> and the widths <Reposito
 - Masks cover what changes without any change to the layout: the facts that count files of the repository and GitHub stars, and the copyright years in the footer.
 - A count of the repository changes how its sentence wraps, and with it the height of the page above a section. So before the landing page's screenshots, `fixCounts` in `e2e/fixtures/visual.ts` replaces with `0000` every counted fact and every landing sentence that prints one of `VISUAL_COUNTS` from `e2e/data/visual.ts`, which it finds by the sentence's message in each language, and the screenshots no longer depend on the counts.
 - The data comes from the seeded test database. `scripts/visual-tests.ts` stops before the first test when a server already answers at the suite's URL, so Playwright resets the database, builds and starts the server itself; in CI the job unpacks its own copy of the seeded build.
+- `/admin` counts orders in a period that ends today. The seeded orders it shows are placed a set number of days before the seed runs, and the orders of the licence fixtures lie before every period, so its figures and bars are the same on any day. Before its screenshots, the test asks the test Worker's `/__test/orders/date-from-now` to place those orders again by the Worker's own clock, so a midnight in UTC between the seed and the test moves no bar. The day labels under the revenue chart change every day, so the `stylePath` option of `toHaveScreenshot` hides them, and only them.
 
 ### The same browser on every machine
 

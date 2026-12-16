@@ -121,6 +121,6 @@ export const expectRegion = async (page: Page, region: Locator, name: string, ma
   await expect.soft(page).toHaveScreenshot(name, { clip, fullPage: true, mask: [...mask] })
 }
 
-export const expectScreen = async (page: Page, name: string, mask: readonly Locator[] = []): Promise<void> => {
-  await expect.soft(page).toHaveScreenshot(name, { mask: [...mask] })
+export const expectScreen = async (page: Page, name: string, stylePath: readonly string[] = []): Promise<void> => {
+  await expect.soft(page).toHaveScreenshot(name, { stylePath: [...stylePath] })
 }

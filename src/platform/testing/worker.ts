@@ -24,6 +24,8 @@ const ENTRIES: readonly TestWorkerEntry[] = [
   ...RESEND_TEST_WORKER,
 ]
 
+const SLOW_REQUEST_MS = 2000
+
 let installation: Promise<void> | null = null
 let applicationModule: Promise<typeof applicationModuleType> | null = null
 
@@ -68,7 +70,13 @@ export default {
 
     applicationModule ??= import("~/src/server")
     const { default: application } = await applicationModule
-    return application.fetch(request, env)
+    const started = Date.now()
+    const response = await application.fetch(request, env)
+    const duration = Date.now() - started
+    if (duration > SLOW_REQUEST_MS) {
+      console.error(`[slow request] ${request.method} ${url.pathname} ${String(response.status)} ${String(duration)} ms`)
+    }
+    return response
   },
   async scheduled(controller) {
     installation ??= installProviderDoubles()

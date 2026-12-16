@@ -46,6 +46,9 @@ test("the admin creates a discount code in Polar, sees it with its uses, end and
   await expect(row).toContainText(table.statusLabels.active)
 
   await chooseRowAction(row, actions.menu.replace("{code}", code), actions.delete)
-  await page.getByRole("alertdialog").getByRole("button", { exact: true, name: removal.confirm }).click()
+  await page
+    .getByRole("alertdialog", { name: removal.title.replace("{code}", code) })
+    .getByRole("button", { exact: true, name: removal.confirm })
+    .click()
   await expect(row).toHaveCount(0)
 })

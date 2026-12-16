@@ -146,7 +146,10 @@ test("revoking an invitation takes it off the list and its link says it was with
 
   await rowOf(page, email).getByRole("button", { name: `Actions for the invitation to ${email}` }).click()
   await page.getByRole("menuitem", { name: `Revoke the invitation to ${email}` }).click()
-  await page.getByRole("alertdialog").getByRole("button", { exact: true, name: "Revoke invitation" }).click()
+  await page
+    .getByRole("alertdialog", { name: invitationsMessages.revokeDialog.title })
+    .getByRole("button", { exact: true, name: "Revoke invitation" })
+    .click()
   await expect(page.getByText(`The invitation to ${email} was revoked.`)).toBeVisible()
   await expect(rowOf(page, email)).toHaveCount(0)
 

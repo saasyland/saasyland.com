@@ -170,6 +170,11 @@ export const PAYMENTS_FLOWS = [
         title:
           "the admin refunds an order from its page in Polar, the audit log names the admin and the order, and once Polar reports the full refund the buyer's licence is marked refunded",
       },
+      {
+        spec: "closing-overlays.spec.ts",
+        title:
+          "a press on Refund while the reason list is still closing reaches Refund and keeps the chosen reason",
+      },
     ],
   },
   {

@@ -291,7 +291,7 @@ test("the admin menu and the command palette list only working screens", async (
   expect(sections.filter((section) => REMOVED_LABELS.test(section))).toStrictEqual([])
 
   await page.keyboard.press("ControlOrMeta+k")
-  const pages = page.getByRole("dialog").getByRole("group", { name: paletteMessages.groups.pages })
+  const pages = page.getByRole("dialog", { name: paletteMessages.admin.title }).getByRole("group", { name: paletteMessages.groups.pages })
   await expect(pages.getByRole("menuitem")).toHaveCount(sections.length)
   for (const [index, section] of sections.entries()) {
     await expect(pages.getByRole("menuitem").nth(index)).toHaveAccessibleName(new RegExp(`^${section}`, "u"))

@@ -73,14 +73,14 @@ test("an administrator builds a course whose free lesson visitors can watch", as
     await expect(page.getByRole("heading", { level: 1, name: "Shipping the first release" })).toBeVisible()
 
     await page.getByRole("button", { name: "Add chapter" }).click()
-    const chapterDialog = page.getByRole("dialog")
+    const chapterDialog = page.getByRole("dialog", { name: coursesMessages.chapter.add })
     await chapterDialog.getByLabel("Chapter title").fill("Getting started")
     await chapterDialog.getByRole("button", { name: "Save chapter" }).click()
     await expect(chapterDialog).toBeHidden()
     await expect(page.getByRole("heading", { level: 3, name: "Getting started" })).toBeVisible()
 
     await page.getByRole("button", { name: "Add lesson" }).click()
-    const lessonDialog = page.getByRole("dialog")
+    const lessonDialog = page.getByRole("dialog", { name: coursesMessages.lesson.add })
     await lessonDialog.getByLabel("Lesson title").fill("A first look")
     await lessonDialog.getByLabel("Summary", { exact: true }).fill("What you are about to build.")
     await lessonDialog.getByLabel("URL slug").fill("first-look")
@@ -114,7 +114,7 @@ test("an administrator builds a course whose free lesson visitors can watch", as
     await expect(page.getByRole("heading", { level: 1, name: "Shipping the first release" })).toBeVisible()
 
     await chooseRowAction(await findCourse(page, appPage, slug), menu, coursesMessages.actions.delete)
-    await page.getByRole("alertdialog").getByRole("button", { name: "Delete course" }).click()
+    await page.getByRole("alertdialog", { name: "Delete this course?" }).getByRole("button", { name: "Delete course" }).click()
     await expect(page.getByText("“Shipping the first release” was deleted")).toBeVisible()
     await expect(row).toHaveCount(0)
   } finally {
@@ -183,14 +183,14 @@ test("an administrator writes a lesson, swaps its video and adds materials that 
     await expect(page).toHaveURL(/\/admin\/courses\/[\da-f-]{36}$/u)
 
     await page.getByRole("button", { name: "Add chapter" }).click()
-    const chapterDialog = page.getByRole("dialog")
+    const chapterDialog = page.getByRole("dialog", { name: coursesMessages.chapter.add })
     await chapterDialog.getByLabel("Chapter title").fill("Getting started")
     await chapterDialog.getByLabel("Summary", { exact: true }).fill("What the course covers.")
     await chapterDialog.getByRole("button", { name: "Save chapter" }).click()
     await expect(page.getByText("What the course covers.")).toBeVisible()
 
     await page.getByRole("button", { name: "Add lesson" }).click()
-    const lessonDialog = page.getByRole("dialog")
+    const lessonDialog = page.getByRole("dialog", { name: coursesMessages.lesson.add })
     await lessonDialog.getByLabel("Lesson title").fill("A first look")
     await lessonDialog.getByLabel("Summary", { exact: true }).fill("What you are about to build.")
     await lessonDialog.getByLabel("URL slug").fill("first-look")
@@ -210,7 +210,7 @@ test("an administrator writes a lesson, swaps its video and adds materials that 
     await expect(page.getByText("Lesson saved")).toBeVisible()
 
     await page.getByRole("button", { name: "Upload a file" }).click()
-    const uploadDialog = page.getByRole("dialog")
+    const uploadDialog = page.getByRole("dialog", { name: coursesMessages.materials.uploadFile })
     await uploadDialog.getByLabel("Title", { exact: true }).fill("Workbook")
     await uploadDialog.locator("input[type=file]").setInputFiles(TEST_MATERIALS[0].file)
     await uploadDialog.getByRole("button", { name: "Save material" }).click()
@@ -218,7 +218,7 @@ test("an administrator writes a lesson, swaps its video and adds materials that 
     await expect(page.getByText("workbook.pdf ·")).toBeVisible()
 
     await page.getByRole("button", { name: "Add a link" }).click()
-    const linkDialog = page.getByRole("dialog")
+    const linkDialog = page.getByRole("dialog", { name: coursesMessages.materials.addLink })
     await linkDialog.getByLabel("Title", { exact: true }).fill("Course docs")
     await linkDialog.getByLabel("Link", { exact: true }).fill("/docs/features/courses")
     await linkDialog.getByRole("button", { name: "Save material" }).click()
@@ -255,7 +255,7 @@ test("an administrator writes a lesson, swaps its video and adds materials that 
 
     const row = await findCourse(page, appPage, slug)
     await chooseRowAction(row, "Actions for Materials and recordings", "Delete")
-    await page.getByRole("alertdialog").getByRole("button", { name: "Delete course" }).click()
+    await page.getByRole("alertdialog", { name: "Delete this course?" }).getByRole("button", { name: "Delete course" }).click()
     await expect(row).toHaveCount(0)
     expect((await page.request.get(download ?? "")).status()).toBe(404)
   } finally {

@@ -23,6 +23,7 @@ import { COLOR_SCHEMES, accessibilityViolations } from "~/e2e/fixtures/accessibi
 import { expect, expireCookieCache, test } from "~/e2e/fixtures/auth"
 import { expectPasswordChangedEmail, expectVerificationEmail } from "~/e2e/fixtures/emails"
 import { CLI_ACTIVATION, machineConnection, sendToApi } from "~/e2e/fixtures/cli-api"
+import { filterDialog } from "~/e2e/fixtures/data-grid"
 import { buyLicense, deliverPaidOrder } from "~/e2e/fixtures/license"
 import { turnOnTestTwoFactor } from "~/e2e/fixtures/two-factor"
 import { AuthPage } from "~/e2e/pages"
@@ -178,7 +179,6 @@ const interceptMutation = async (page: Page, marker: string, act: () => Promise<
   await act()
   const call = await intercepted.promise
   await page.unroute(SERVER_FUNCTION)
-  await expect(page.getByRole("dialog").or(page.getByRole("alertdialog"))).toHaveCount(0)
   return call
 }
 
@@ -227,11 +227,11 @@ const gotoUsers = async ({ appPage, page }: { appPage: BasePage; page: Page }): 
 
 const filterBy = async (page: Page, column: string, option: string): Promise<void> => {
   await page.getByRole("button", { name: new RegExp(`^${gridMessages.filters.filter}`, "u") }).click()
-  const dialog = page.getByRole("dialog")
+  const dialog = filterDialog(page)
   await dialog.getByRole("option", { name: new RegExp(`^${column}`, "u") }).click()
   await dialog.getByRole("option", { exact: true, name: option }).click()
   await page.keyboard.press("Escape")
-  await expect(page.getByRole("dialog")).toHaveCount(0)
+  await expect(dialog).toHaveCount(0)
 }
 
 test("admin sorts the user table by name, selects a range of rows with Shift and then every row", async ({ appPage, authPage, page }) => {
@@ -468,7 +468,10 @@ test("a user the admin adds verifies their email, signs in and is signed out whe
   const sessions = page.locator("[data-slot=card]").filter({ has: page.getByRole("heading", { name: "Sessions" }) })
   await expect(sessions.getByRole("listitem")).toHaveCount(1)
   await sessions.getByRole("button", { name: "Revoke all" }).click()
-  await page.getByRole("alertdialog").getByRole("button", { name: "Revoke all" }).click()
+  await page
+    .getByRole("alertdialog", { name: usersMessages.profile.sessions.revokeAllDialog.title })
+    .getByRole("button", { name: "Revoke all" })
+    .click()
   await expect(sessions.getByText("No active sessions.")).toBeVisible()
 
   await expireCookieCache(customerContext)
@@ -630,6 +633,7 @@ test("a customer and a signed-out visitor are refused by every user-management s
     await dialog.getByLabel("Password").fill(TEST_PASSWORD)
     await dialog.getByRole("button", { name: "Add user", exact: true }).click()
     await page.keyboard.press("Escape")
+    await expect(dialog).toHaveCount(0)
   })
   const read = await recordReads(page, probe.id, async () => {
     await usersTable(page).getByRole("link", { name: "Refused Probe" }).click()
@@ -643,6 +647,7 @@ test("a customer and a signed-out visitor are refused by every user-management s
     await edit.getByRole("textbox", { name: "Name" }).fill("Renamed Probe")
     await edit.getByRole("button", { name: "Save", exact: true }).click()
     await page.keyboard.press("Escape")
+    await expect(edit).toHaveCount(0)
   })
   const role = await interceptMutation(page, probe.id, async () => {
     await userActions(page, "Refused Probe").click()
@@ -651,7 +656,9 @@ test("a customer and a signed-out visitor are refused by every user-management s
   })
   const ban = await interceptMutation(page, probe.id, async () => {
     await chooseUserAction(page, "Refused Probe", "Ban user")
-    await page.getByRole("alertdialog", { name: "Ban user?" }).getByRole("button", { name: "Ban user" }).click()
+    const confirm = page.getByRole("alertdialog", { name: "Ban user?" })
+    await confirm.getByRole("button", { name: "Ban user" }).click()
+    await expect(confirm).toHaveCount(0)
   })
   const password = await interceptMutation(page, probe.id, async () => {
     await chooseUserAction(page, "Refused Probe", "Reset password")
@@ -659,6 +666,7 @@ test("a customer and a signed-out visitor are refused by every user-management s
     await dialog.getByLabel("New password").fill(NEW_PASSWORD)
     await dialog.getByRole("button", { name: "Reset password" }).click()
     await page.keyboard.press("Escape")
+    await expect(dialog).toHaveCount(0)
   })
   const impersonate = await interceptMutation(page, probe.id, async () => {
     await chooseUserAction(page, "Refused Probe", "Impersonate")
@@ -669,11 +677,15 @@ test("a customer and a signed-out visitor are refused by every user-management s
   })
   const revokeSessions = await interceptMutation(page, probe.id, async () => {
     await sessions.getByRole("button", { name: "Revoke all" }).click()
-    await page.getByRole("alertdialog").getByRole("button", { name: "Revoke all" }).click()
+    const confirm = page.getByRole("alertdialog", { name: usersMessages.profile.sessions.revokeAllDialog.title })
+    await confirm.getByRole("button", { name: "Revoke all" }).click()
+    await expect(confirm).toHaveCount(0)
   })
   const remove = await interceptMutation(page, probe.id, async () => {
     await chooseUserAction(page, "Refused Probe", "Delete user")
-    await page.getByRole("alertdialog", { name: "Delete user?" }).getByRole("button", { name: "Delete user" }).click()
+    const confirm = page.getByRole("alertdialog", { name: "Delete user?" })
+    await confirm.getByRole("button", { name: "Delete user" }).click()
+    await expect(confirm).toHaveCount(0)
   })
   await page.goto(`/admin/users/${banned.id}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await appPage.waitForAppReady()

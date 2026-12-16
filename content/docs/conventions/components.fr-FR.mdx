@@ -104,6 +104,10 @@ Les composants React Aria stylent leur anneau de focus avec des variantes `data-
 
 Après un changement de page, `src/lib/navigation-focus.ts` déplace le focus du lien pressé vers le `<main>` de la nouvelle page, que `globals.css` laisse sans anneau. Une touche pressée ensuite ne dessine donc aucun anneau autour d’un lien de l’en-tête, et un lecteur d’écran commence au nouveau contenu.
 
+## Une superposition qui se ferme laisse passer les appuis
+
+React Aria garde un popover, un menu, une infobulle ou une boîte de dialogue dans la page jusqu’à la fin de son animation de sortie, et jusque-là la couche qui se ferme reçoit encore les appuis, bien qu’on ne la voie plus. Un appui fait à ce moment tombe sur la couche au lieu du contrôle situé dessous : dans la boîte de dialogue de remboursement d’une commande, appuyer sur Rembourser juste après avoir choisi un motif choisissait Autre, la dernière option de la liste, qui recouvrait le bouton. Chaque superposition de `src/presentation/components/shadcn/` ajoute donc `data-exiting:pointer-events-none` à côté de son animation de sortie, et une nouvelle superposition fait de même. `e2e/specs/closing-overlays.spec.ts` fige la liste des motifs de la boîte de remboursement pendant sa fermeture, appuie sur Rembourser à travers elle et vérifie que le motif choisi reste et que le remboursement est envoyé. `src/__test__/closing-overlays.test.ts` fait échouer `bun run test` sur toute chaîne de classes qui stylise une sortie sans elle. Une boîte de dialogue qui se ferme ne retient plus la suivante, si bien les deux peuvent être dans la page en même temps : un test du navigateur trouve donc une boîte de dialogue par son nom accessible, `getByRole("dialog", { name })`, et `src/__test__/dialog-locators.test.ts` fait échouer `bun run test` sur tout localisateur de boîte de dialogue de `e2e/` sans nom.
+
 ## Fournisseurs
 
 Un fournisseur dont la valeur change après l’hydratation n’enveloppe jamais un `<Outlet />` de route. Il est monté à côté des composants qui le consomment :

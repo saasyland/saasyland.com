@@ -193,7 +193,7 @@ export const openCatalogueOrder = async (page: Page, appPage: BasePage): Promise
 
 const deleteRow = async (row: Locator): Promise<void> => {
   await chooseRowAction(row, /^Actions for /u, coursesMessages.actions.delete)
-  await row.page().getByRole("alertdialog").getByRole("button", { name: "Delete course" }).click()
+  await row.page().getByRole("alertdialog", { name: "Delete this course?" }).getByRole("button", { name: "Delete course" }).click()
   await expect(row).toHaveCount(0)
 }
 

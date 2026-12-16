@@ -97,7 +97,7 @@ test("an administrator orders the catalogue by dragging a course and with the ke
     }
     const bar = page.getByRole("region", { name: gridMessages.selection.region })
     await bar.getByRole("button", { name: "Delete 2 courses" }).click()
-    const confirm = page.getByRole("alertdialog")
+    const confirm = page.getByRole("alertdialog", { name: "Delete 2 courses?" })
     await expect(confirm.getByRole("heading", { name: "Delete 2 courses?" })).toBeVisible()
     await confirm.getByRole("button", { name: "Delete 2 courses" }).click()
     await expect(page.getByText("2 courses were deleted")).toBeVisible()
@@ -200,7 +200,7 @@ test("an administrator uploads a course cover that the catalogue, the landing pa
     await page.goto(editor, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await appPage.waitForAppReady()
     await card.getByRole("button", { name: "Remove cover" }).click()
-    await page.getByRole("alertdialog").getByRole("button", { name: "Remove cover" }).click()
+    await page.getByRole("alertdialog", { name: coursesMessages.cover.removeDialog.title }).getByRole("button", { name: "Remove cover" }).click()
     await expect(page.getByText("Cover removed").last()).toBeVisible()
     await expect(card.locator("[data-slot=course-cover]")).toHaveAttribute("aria-hidden", "true")
 

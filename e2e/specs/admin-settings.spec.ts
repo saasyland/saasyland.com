@@ -237,7 +237,10 @@ test.describe("admin security settings", () => {
     const sessions = section(page, "Sessions")
     await expect(sessions.getByRole("listitem")).toHaveCount(3)
     await sessions.getByRole("button", { name: "Sign out Firefox on Windows" }).click()
-    await page.getByRole("alertdialog").getByRole("button", { name: "Sign out", exact: true }).click()
+    await page
+      .getByRole("alertdialog", { name: authSecurityMessages.sessions.revokeDialog.title.replace("{device}", "Firefox on Windows") })
+      .getByRole("button", { name: "Sign out", exact: true })
+      .click()
     await expect(page.getByText("That device is signed out.")).toBeVisible()
     await expect(sessions.getByRole("listitem")).toHaveCount(2)
     await expectSignedOut(firefox.page)
@@ -245,7 +248,10 @@ test.describe("admin security settings", () => {
     await expect(iphone.page).toHaveURL(ADMIN_HOME)
 
     await sessions.getByRole("button", { name: "Sign out other devices" }).click()
-    await page.getByRole("alertdialog").getByRole("button", { name: "Sign out other devices" }).click()
+    await page
+      .getByRole("alertdialog", { name: authSecurityMessages.sessions.revokeOthersDialog.title })
+      .getByRole("button", { name: "Sign out other devices" })
+      .click()
     await expect(page.getByText("Every other device is signed out.")).toBeVisible()
     await expect(sessions.getByText("No other device is signed in.")).toBeVisible()
     await expectSignedOut(iphone.page)
@@ -300,7 +306,7 @@ test.describe("admin business settings", () => {
     expect((await page.request.get(second)).status()).toBe(HTTP_STATUS.OK)
 
     await page.getByRole("button", { name: logo.remove }).click()
-    await page.getByRole("alertdialog").getByRole("button", { name: logo.removeDialog.confirm }).click()
+    await page.getByRole("alertdialog", { name: logo.removeDialog.title }).getByRole("button", { name: logo.removeDialog.confirm }).click()
     await expect(page.getByText(logo.removed)).toBeVisible()
     await expect(preview).toHaveCount(0)
     await expect(page.getByRole("button", { name: logo.upload })).toBeVisible()

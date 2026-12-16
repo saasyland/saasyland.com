@@ -104,6 +104,10 @@ Komponenty React Aria stylują obwódkę fokusu wariantami `data-focus-visible:`
 
 Po zmianie strony `src/lib/navigation-focus.ts` przenosi fokus z naciśniętego linku na `<main>` nowej strony, które `globals.css` zostawia bez obramowania, więc klawisz naciśnięty potem nie rysuje obramowania wokół linku w nagłówku, a czytnik ekranu zaczyna od nowej treści.
 
+## Zamykająca się nakładka przepuszcza naciśnięcia
+
+React Aria trzyma popover, menu, podpowiedź albo okno dialogowe na stronie, aż skończy się jego animacja zamykania, i do tego czasu zamykająca się warstwa wciąż przyjmuje naciśnięcia, choć już jej nie widać. Naciśnięcie w tej chwili trafia w warstwę zamiast w kontrolkę pod nią: w oknie zwrotu zamówienia naciśnięcie „Zwróć pieniądze” zaraz po wyborze powodu wybierało „Inny”, ostatnią opcję listy, która leżała nad przyciskiem. Dlatego każda nakładka w `src/presentation/components/shadcn/` ma obok animacji zamykania klasę `data-exiting:pointer-events-none`, a nowa nakładka robi to samo. `e2e/specs/closing-overlays.spec.ts` zatrzymuje listę powodów okna zwrotu w trakcie zamykania, naciska przez nią „Zwróć pieniądze” i sprawdza, że wybrany powód się nie zmienia i że zwrot zostaje wysłany. `src/__test__/closing-overlays.test.ts` przerywa `bun run test` na każdym ciągu klas, który styluje zamykanie bez tej klasy. Zamykające się okno dialogowe nie wstrzymuje już następnego, więc oba mogą być na stronie jednocześnie. Dlatego test przeglądarkowy szuka okna dialogowego po jego dostępnej nazwie, `getByRole("dialog", { name })`, a `src/__test__/dialog-locators.test.ts` przerywa `bun run test` na każdym lokatorze okna dialogowego w `e2e/` bez nazwy.
+
 ## Providery
 
 Provider, którego wartość zmienia się po hydratacji, nigdy nie otacza `<Outlet />` trasy. Montuje się go obok komponentów, które z niego korzystają:

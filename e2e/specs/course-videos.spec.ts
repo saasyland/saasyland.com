@@ -153,7 +153,7 @@ test.describe("lesson videos", () => {
       expect((await visitorPlaylist).status()).toBe(HTTP_STATUS.OK)
 
       await card.getByRole("button", { name: "Delete video" }).click()
-      await page.getByRole("alertdialog").getByRole("button", { name: "Delete video" }).click()
+      await page.getByRole("alertdialog", { name: "Delete this video?" }).getByRole("button", { name: "Delete video" }).click()
       await expect(page.getByText("Video deleted")).toBeVisible()
       await expect(card.locator("[data-slot=video-drop-zone]")).toBeVisible()
       await visitor.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })

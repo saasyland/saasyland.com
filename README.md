@@ -417,7 +417,7 @@ What saasyland.com does for privacy, consumer law and security today. See [Secur
 - The newsletter uses double opt-in and one-click unsubscribe.
 - Two-factor authentication; new passwords are checked against known breaches without sending the password (k-anonymity); sign-in tokens from Google and GitHub are encrypted at rest.
 - Strict security headers: a nonce-based Content Security Policy, HSTS, and no framing.
-- A published vulnerability disclosure policy ([`SECURITY.md`](SECURITY.md)) and `/.well-known/security.txt`.
+- A published vulnerability disclosure policy ([`.github/SECURITY.md`](.github/SECURITY.md)) and `/.well-known/security.txt`.
 - axe checks every public page against the WCAG 2.0, 2.1 and 2.2 A and AA rules, in the light and dark themes, on every pull request.
 - Terms, privacy and refund pages in 9 languages.
 
@@ -1101,7 +1101,7 @@ bun run readme:media --base-url http://127.0.0.1:3021
 
 ## Contributing
 
-Read [`CONTRIBUTING.md`](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md) before contributing, and [`SUPPORT.md`](SUPPORT.md) for where to get help. Report vulnerabilities privately as [`SECURITY.md`](SECURITY.md) describes, not in a public issue.
+Read [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md) and the [Code of Conduct](.github/CODE_OF_CONDUCT.md) before contributing, and [`.github/SUPPORT.md`](.github/SUPPORT.md) for where to get help. Report vulnerabilities privately as [`.github/SECURITY.md`](.github/SECURITY.md) describes, not in a public issue.
 
 <details>
 <summary>Details</summary>

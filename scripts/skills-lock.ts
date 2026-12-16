@@ -1,12 +1,12 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs"
-import { join } from "node:path"
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
+import { dirname, join } from "node:path"
 import * as zod from "zod"
 
 import type { Dependency } from "./dependencies.ts"
 import { SKILL_SOURCES } from "./skills.ts"
 
 export const SKILLS_LOCK = "skills-lock.json"
-export const SKILL_PACKAGES = "skills-packages.json"
+export const SKILL_PACKAGES = "scripts/skills-packages.json"
 export const SKILLS_UPDATE_COMMAND = "bun run skills:update"
 export const SKILLS_SYNC_COMMAND = "bun run skills:sync"
 
@@ -53,5 +53,8 @@ export const readRecordedVersions = (root: string): PackageVersions => {
 }
 
 export const writeRecordedVersions = (root: string, versions: PackageVersions): void => {
-  writeFileSync(join(root, SKILL_PACKAGES), `${JSON.stringify(versions, undefined, JSON_INDENT)}\n`)
+  const path = join(root, SKILL_PACKAGES)
+
+  mkdirSync(dirname(path), { recursive: true })
+  writeFileSync(path, `${JSON.stringify(versions, undefined, JSON_INDENT)}\n`)
 }

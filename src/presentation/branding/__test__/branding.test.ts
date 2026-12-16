@@ -3,8 +3,13 @@ import { expect, it } from "vite-plus/test"
 
 import { APP_DOMAIN, APP_GITHUB_URL, APP_URL, CONTACT_EMAIL } from "~/src/presentation/branding"
 
-const FILES_WITH_CONTACT = ["CODE_OF_CONDUCT.md", "SECURITY.md", "SUPPORT.md", ".github/ISSUE_TEMPLATE/config.yml"]
-const FILES_WITH_REPOSITORY_LINKS = ["CONTRIBUTING.md", "SECURITY.md", "SUPPORT.md", ".github/ISSUE_TEMPLATE/config.yml"]
+const FILES_WITH_CONTACT = [".github/CODE_OF_CONDUCT.md", ".github/SECURITY.md", ".github/SUPPORT.md", ".github/ISSUE_TEMPLATE/config.yml"]
+const FILES_WITH_REPOSITORY_LINKS = [
+  ".github/CONTRIBUTING.md",
+  ".github/SECURITY.md",
+  ".github/SUPPORT.md",
+  ".github/ISSUE_TEMPLATE/config.yml",
+]
 
 const EMAIL_ADDRESS = /(?<![\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)+/gu
 const GITHUB_URL = /https:\/\/github\.com\/[^\s)]+/gu

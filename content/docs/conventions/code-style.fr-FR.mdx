@@ -28,6 +28,7 @@ oxlint traite les catégories `correctness`, `nursery`, `pedantic`, `perf`, `sty
 | `code-style/no-undefined-branch`        | `error`                                                       | Aucun ternaire avec une branche `undefined` ou `null`, aucun `return undefined`          |
 | `code-style/no-undefined-fallback`      | `error`                                                       | Aucun `?? undefined`                                                                     |
 | `code-style/route-option-order`         | `error` dans `src/routes`                                     | Les options de route par lesquelles passent les types suivent l’ordre de TanStack Router |
+| `code-style/statement-spacing`          | `error`                                                       | Une ligne vide sépare les étapes d’une fonction                                          |
 | `code-style/zod-namespace-import`       | `error`                                                       | Zod s’importe comme `* as zod` depuis `zod`                                              |
 | `performance/no-inert`                  | `error`                                                       | Rien ne rend la page `inert`                                                             |
 | `performance/starting-end-value`        | `error`                                                       | Un mouvement `starting:` définit aussi la valeur sur laquelle il se termine              |
@@ -156,15 +157,56 @@ Le tuple dont une colonne ou un schéma d’enum a besoin est construit à parti
 - Une constante utilisée par un seul fichier reste dans ce fichier, sous les imports. Une constante utilisée par plusieurs fichiers va dans son module, dans `src/data` (voir [Fichiers et nommage](/docs/conventions/files-and-naming)) ou dans `src/modules/_core/constants`. Ne donnez jamais à une constante un fichier pour elle seule.
 - Les noms de champs d’API typés comme `license_key_id` sont des propriétés, pas des valeurs, et restent des accès de propriété.
 
+## Lignes vides [#blank-lines]
+
+Une ligne vide sépare les étapes d’une fonction. `code-style/statement-spacing` l’exige après un bloc qui s’étend sur plusieurs lignes, avant un `return` précédé d’autres instructions, avant une déclaration que vérifie le `if` qui la suit directement, et entre les membres d’un objet ou d’une classe quand l’un d’eux est une méthode ou une fonction sur plusieurs lignes. `vp lint --fix` les ajoute. `src/server.ts` :
+
+```ts title="src/server.ts"
+export default {
+  async fetch(request: Request, env: Cloudflare.Env): Promise<Response> {
+    const url = new URL(request.url)
+    const { pathname, protocol } = url
+
+    const handler = REQUEST_HANDLERS.find(({ pathPrefix }) => pathname.startsWith(pathPrefix))
+    if (handler) {
+      return withSecurityHeaders(await handler.fetch(request), { policy: BASE_CONTENT_SECURITY_POLICY, protocol })
+    }
+
+    if (isImmutableFile(pathname)) {
+      return withSecurityHeaders(await serveImmutableFile(request, env), { policy: BASE_CONTENT_SECURITY_POLICY, protocol })
+    }
+
+    const moved = findMovedPage(pathname)
+    if (moved) {
+      return withSecurityHeaders(redirectToMovedPage(url, moved), { policy: BASE_CONTENT_SECURITY_POLICY, protocol })
+    }
+
+    const { policy, response } = await appResponse(request, env)
+    if (isSelfFramed(pathname)) {
+      return withSelfFraming(response, { policy, protocol })
+    }
+
+    return withSecurityHeaders(response, { policy, protocol })
+  },
+
+  async scheduled(controller: ScheduledController): Promise<void> {
+    await Promise.all(SCHEDULED_TASKS.filter(({ schedule }) => schedule === controller.cron).map(({ run }) => run()))
+  },
+} satisfies ExportedHandler<Cloudflare.Env>
+```
+
+La seule séparation que la règle ne place pas est celle entre les hooks. Voir la section suivante.
+
 ## Hooks dans les composants
 
 Les appels de hooks qui renvoient une seule valeur viennent d’abord, puis une ligne vide, puis chaque résultat de hook déstructuré, de sorte que les valeurs qu’un composant décompose se lisent comme un groupe à part. `src/presentation/components/custom/auth/sign-in-form.tsx` :
 
 ```tsx
 const t = useTranslations()
-const router = useRouter()
+const prefilledEmail = usePrefilledEmail()
 
-const { finishSignIn, redirect } = useAuthRedirect()
+const { isLastUsed } = useLastLoginMethod()
+const { failure, request: signInRequest } = useSignInRequest()
 ```
 
 Un composant appelle `useTranslations` une seule fois et nomme le résultat `t` ; voir [Traductions et contenu](/docs/conventions/translations) pour savoir pourquoi.

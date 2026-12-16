@@ -229,6 +229,7 @@ describe("regional pricing", () => {
       const text = t.markup(item, { days: REFUND_TERMS.WITHDRAWAL_DAYS, refunds: (chunks: string) => chunks })
       expect(screen.getByText((_, element) => element?.tagName === "SPAN" && element.textContent === text)).toBeVisible()
     }
+
     expect(screen.getByRole("link", { name: "Refund Policy" })).toHaveAttribute("href", ROUTES.REFUNDS)
     expect(screen.getAllByText(pricing.recommended)).toHaveLength(1)
     expect(screen.queryByText("Most popular")).toBeNull()
@@ -393,6 +394,7 @@ describe("machine limits", () => {
       if (!card) {
         throw new Error(`The ${tier} card is missing`)
       }
+
       const machines = matchedText(translate("machines", { limit: LICENSE_ACTIVATION_LIMITS[tier] }))
       expect(within(card).getByText(machines)).toBeVisible()
     }
@@ -406,6 +408,7 @@ describe("machine limits", () => {
       if (!card) {
         throw new Error(`The ${tier} card is missing`)
       }
+
       const declared: readonly { readonly id: string; readonly status: string }[] = TIER_FEATURES[tier]
       const texts: Readonly<Record<string, string>> = pricing.tiers[tier].features
       const listed = (status: string): string[] =>
@@ -425,6 +428,7 @@ describe("machine limits", () => {
             .map((item) => item.textContent),
         ).toStrictEqual(expected[status])
       }
+
       expect(within(card).queryAllByRole("list")).toHaveLength(FEATURE_STATUSES.filter((status) => expected[status].length > 0).length)
     }
   })
@@ -449,6 +453,7 @@ describe("marketing content and purchase links", () => {
       expect(screen.getByRole("radio", { name: runner })).toBeChecked()
       expect(screen.getByText(`${command} ${SCAFFOLD_TARGET}`, { selector: ".truncate" })).toBeVisible()
     }
+
     await user.click(screen.getByRole("button", { name: english.hero.surface.copy }))
     expect(await navigator.clipboard.readText()).toBe(`${PACKAGE_MANAGER.YARN.exec} ${SCAFFOLD_TARGET}`)
   })
@@ -461,11 +466,13 @@ describe("marketing content and purchase links", () => {
       for (const link of screen.getAllByRole("link", { name: tier.cta })) {
         expect(link).toHaveAttribute("href", `${ROUTES.AUTH.SIGN_UP}?redirect=${encodeURIComponent(returnPath)}`)
       }
+
       const items = screen.getAllByRole("listitem").map((item) => matchedText(item.textContent))
       for (const feature of Object.values(tier.features)) {
         expect(items).toContain(factText(feature))
       }
     }
+
     expect(screen.getAllByText(pricing.recommended)).toHaveLength(1)
     expect(screen.getByRole("link", { name: pricingLicense.product })).toHaveAttribute("href", ROUTES.TANSTACK_START)
     expect(screen.getByRole("link", { name: pricingLicense.consulting.cta })).toHaveAttribute(
@@ -485,11 +492,13 @@ describe("marketing content and purchase links", () => {
       if (trigger.getAttribute("aria-expanded") !== "true") {
         await user.click(trigger)
       }
+
       expect(trigger).toHaveAttribute("aria-expanded", "true")
       const panel = document.querySelector(`[id="${trigger.getAttribute("aria-controls") ?? ""}"]`)
       expect(panel).toBeVisible()
       expect(panel).toHaveTextContent(factText(item.answer))
     }
+
     expect(screen.getByRole("link", { name: english.faq.contact })).toHaveAttribute("href", "mailto:hello@saasyland.com")
     expect(screen.getByText(english.faq.contactNote.replace("{email}", CONTACT_EMAIL))).toBeVisible()
   })
@@ -508,7 +517,9 @@ describe("marketing content and purchase links", () => {
     expect(screen.getByRole("link", { name: "TanStack\u00A0Start on React" })).toHaveAttribute("href", ROUTES.TANSTACK_START)
     expect(screen.getByRole("link", { name: "roadmap" })).toHaveAttribute("href", ROUTES.DOCS.PROJECT.ROADMAP)
   })
+})
 
+describe("claims, comparisons and the foundation cards", () => {
   it("preserves the evidence behind each claim", () => {
     renderSection(
       <>
@@ -520,6 +531,7 @@ describe("marketing content and purchase links", () => {
       expect(screen.getByText(factText(item.claim), { selector: "dt" })).toBeVisible()
       expect(screen.getByText(factText(item.evidence))).toBeVisible()
     }
+
     expect(screen.getByText(REPOSITORY_FACTS.coverageCommand)).toBeInTheDocument()
     expect(
       screen.getByText(`Test Files ${String(REPOSITORY_FACTS.testFiles)} passed (${String(REPOSITORY_FACTS.testFiles)})`),
@@ -535,9 +547,11 @@ describe("marketing content and purchase links", () => {
       expect(screen.getByText(item.title)).toBeVisible()
       expect(screen.getByText(factText(item.body))).toBeVisible()
     }
+
     for (const item of Object.values(english.compare.dimensions)) {
       expect(screen.getByText(item.label)).toBeVisible()
     }
+
     expect(screen.getByRole("link", { name: english.compare.cta })).toHaveAttribute("href", "#pricing")
   })
 
@@ -552,10 +566,12 @@ describe("marketing content and purchase links", () => {
   it("highlights only the hovered foundation card and resets the highlight on exit", async () => {
     const { container } = renderSection(<LineSection />)
     const title = screen.getByRole("heading", { name: lineFacts.stations.auth.title })
+
     const card = title.parentElement?.parentElement
     if (!card) {
       throw new Error("Foundation card is missing")
     }
+
     fireEvent.mouseEnter(card)
     expect(card).toHaveClass("group")
     expect(glowOf(card)).toBeInTheDocument()
@@ -563,10 +579,12 @@ describe("marketing content and purchase links", () => {
       "text-muted-foreground",
       "group-hover:text-foreground",
     )
+
     const grid = container.querySelector(".grid.gap-px")
     if (!grid) {
       throw new Error("Foundation grid is missing")
     }
+
     fireEvent.mouseLeave(grid)
     await waitFor(() => {
       expect(glowOf(card)).toBeNull()
@@ -644,10 +662,12 @@ describe("customer cases", () => {
       expect(link).toHaveAttribute("target", "_blank")
       expect(link).toHaveAttribute("rel", "noreferrer")
     }
+
     expect(unlinked.length).toBeGreaterThan(0)
     for (const product of unlinked) {
       expect(within(caseCard(product.name)).queryByRole("link")).not.toBeInTheDocument()
     }
+
     expect(screen.getByRole("link", { name: english.cases.inviteCta })).toHaveAttribute(
       "href",
       "mailto:hello@saasyland.com?subject=Built%20on%20SaaSy%20Land",
@@ -656,10 +676,12 @@ describe("customer cases", () => {
 
   it("lays the products out in three columns from the large breakpoint and highlights only the hovered one", async () => {
     const { container } = renderSection(<CasesSection />)
+
     const grid = container.querySelector(".grid.gap-px")
     if (!grid) {
       throw new Error("Cases grid is missing")
     }
+
     const [first, second] = PRODUCT_CASES.map(({ name }) => caseCard(name).parentElement)
     if (!first || !second) {
       throw new Error("Case cards are missing")
@@ -723,6 +745,7 @@ describe("positioning in the CLI section and beside the tiers", () => {
     if (!others) {
       throw new Error("Other options are missing")
     }
+
     expect(within(others).getAllByRole("listitem")).toHaveLength(2)
     expect(within(others).getByRole("heading", { name: pricingFacts.free.title })).toBeVisible()
     expect(within(others).getByText(factText(pricingFacts.free.body))).toBeVisible()

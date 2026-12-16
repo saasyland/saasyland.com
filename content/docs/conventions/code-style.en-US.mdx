@@ -28,6 +28,7 @@ oxlint runs the `correctness`, `nursery`, `pedantic`, `perf`, `style` and `suspi
 | `code-style/no-undefined-branch`        | `error`                                                       | No ternary with an `undefined` or `null` branch, no `return undefined` |
 | `code-style/no-undefined-fallback`      | `error`                                                       | No `?? undefined`                                                      |
 | `code-style/route-option-order`         | `error` in `src/routes`                                       | Route options that types flow through follow TanStack Router's order   |
+| `code-style/statement-spacing`          | `error`                                                       | A blank line separates the steps of a function                         |
 | `code-style/zod-namespace-import`       | `error`                                                       | Zod is imported as `* as zod` from `zod`                               |
 | `performance/no-inert`                  | `error`                                                       | Nothing makes the page `inert`                                         |
 | `performance/starting-end-value`        | `error`                                                       | A `starting:` movement also sets the value it ends on                  |
@@ -156,15 +157,56 @@ The tuple a column or an enum schema needs is built from the object, not retyped
 - A constant used by one file stays in that file, below the imports. A constant used by several files goes to its module, to `src/data` (see [Files and naming](/docs/conventions/files-and-naming)) or to `src/modules/_core/constants`. Never give one constant a file of its own.
 - Typed API field names such as `license_key_id` are properties, not values, and stay as property access.
 
+## Blank lines
+
+A blank line separates the steps of a function. `code-style/statement-spacing` asks for one after a block that spans lines, before a `return` that follows other statements, before a declaration that the `if` right after it checks, and between the members of an object or class when one of them is a multi-line method or function. `vp lint --fix` adds them. `src/server.ts`:
+
+```ts title="src/server.ts"
+export default {
+  async fetch(request: Request, env: Cloudflare.Env): Promise<Response> {
+    const url = new URL(request.url)
+    const { pathname, protocol } = url
+
+    const handler = REQUEST_HANDLERS.find(({ pathPrefix }) => pathname.startsWith(pathPrefix))
+    if (handler) {
+      return withSecurityHeaders(await handler.fetch(request), { policy: BASE_CONTENT_SECURITY_POLICY, protocol })
+    }
+
+    if (isImmutableFile(pathname)) {
+      return withSecurityHeaders(await serveImmutableFile(request, env), { policy: BASE_CONTENT_SECURITY_POLICY, protocol })
+    }
+
+    const moved = findMovedPage(pathname)
+    if (moved) {
+      return withSecurityHeaders(redirectToMovedPage(url, moved), { policy: BASE_CONTENT_SECURITY_POLICY, protocol })
+    }
+
+    const { policy, response } = await appResponse(request, env)
+    if (isSelfFramed(pathname)) {
+      return withSelfFraming(response, { policy, protocol })
+    }
+
+    return withSecurityHeaders(response, { policy, protocol })
+  },
+
+  async scheduled(controller: ScheduledController): Promise<void> {
+    await Promise.all(SCHEDULED_TASKS.filter(({ schedule }) => schedule === controller.cron).map(({ run }) => run()))
+  },
+} satisfies ExportedHandler<Cloudflare.Env>
+```
+
+The one break the rule does not place is the one between hooks; see the next section.
+
 ## Hooks in components
 
 Single-value hook calls come first, then a blank line, then each destructured hook result, so the values a component pulls apart read as their own group. `src/presentation/components/custom/auth/sign-in-form.tsx`:
 
 ```tsx
 const t = useTranslations()
-const router = useRouter()
+const prefilledEmail = usePrefilledEmail()
 
-const { finishSignIn, redirect } = useAuthRedirect()
+const { isLastUsed } = useLastLoginMethod()
+const { failure, request: signInRequest } = useSignInRequest()
 ```
 
 A component calls `useTranslations` once and names the result `t`; see [Translations and content](/docs/conventions/translations) for why.

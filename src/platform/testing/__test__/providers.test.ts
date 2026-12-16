@@ -6,14 +6,8 @@ import { beforeEach, describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
 import { POLAR_CUSTOMER_PORTAL_PATH, type PolarProduct } from "~/src/platform/testing/lib/polar"
-import {
-  POLAR_API,
-  createPolarOrder,
-  polarApi,
-  polarCheckouts,
-  revokePolarScope,
-  seedPolarCatalogue,
-} from "~/src/platform/testing/mocks/polar"
+import { POLAR_API, createPolarOrder, polarApi, revokePolarScope, seedPolarCatalogue } from "~/src/platform/testing/mocks/polar"
+import { polarCheckouts } from "~/src/platform/testing/mocks/polar-checkouts"
 import { takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
 import { getSentEmails, resendApi } from "~/src/platform/testing/mocks/resend"
 

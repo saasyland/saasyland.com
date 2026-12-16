@@ -158,7 +158,7 @@ test.describe("course editing", () => {
     const course = { slug: newSlug(), title: "Course before its edit" }
     try {
       await buildCourse(page, appPage, course)
-      const edited = { ...course, title: "Course after its edit" }
+      const edited = { ...course, title: `Course after its edit ${course.slug}` }
 
       await page.getByLabel("Title", { exact: true }).fill(edited.title)
       await page.getByLabel("Summary", { exact: true }).fill("A summary written after the course was created.")

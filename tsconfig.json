@@ -38,7 +38,6 @@
     "src/**/*.tsx",
     "src/**/*.d.ts",
     "vite.config.ts",
-    "playwright.config.ts",
     "e2e/data/seed.ts",
     "e2e/data/*.seed.ts",
     "e2e/data/worker.ts",

@@ -32,7 +32,7 @@ Uma mudança está pronta quando estes comandos terminam com código 0 na branch
 bun run check
 bun run test:coverage
 bun run build:test
-bunx playwright test e2e/specs/<spec>.spec.ts --project=chromium
+bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium
 ```
 
 `build:test` executa o build completo da Cloudflare, que os testes unitários não exercitam, e o último comando executa no Chromium as specs que você indicar: as que você escreveu ou alterou e as que cobrem o código que você mudou. `bun run test:e2e:pr` executa todas as specs no Chromium, e `bun run test:e2e` no Chromium e no WebKit, como faz a CI.

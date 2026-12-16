@@ -8,7 +8,7 @@ import { useTranslations } from "use-intl/react"
 import { validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 
-import { updateUserMutation } from "~/src/modules/user/use-cases/update-user"
+import { renameUserMutation } from "~/src/modules/user/use-cases/rename-user"
 import { USER_QUERY_KEYS } from "~/src/modules/user/user.constants"
 import type { User } from "~/src/modules/user/user.types"
 import { userZodSchemas } from "~/src/modules/user/user.zod"
@@ -34,7 +34,7 @@ export const EditUserDialog = ({ isOpen, onOpenChange, user }: EditUserDialogPro
   const errorMessage = useErrorMessage()
 
   const update = useMutation({
-    ...updateUserMutation,
+    ...renameUserMutation,
     onError: (error) => {
       toast.error(errorMessage(error))
     },
@@ -45,7 +45,7 @@ export const EditUserDialog = ({ isOpen, onOpenChange, user }: EditUserDialogPro
     },
   })
 
-  const defaultValues: User["updateUser"] = { name: user.name, userId: user.id }
+  const defaultValues: User["renameUser"] = { name: user.name, userId: user.id }
 
   const form = useForm({
     defaultValues,
@@ -53,7 +53,7 @@ export const EditUserDialog = ({ isOpen, onOpenChange, user }: EditUserDialogPro
     onSubmit: ({ value }) => {
       update.mutate(value)
     },
-    validators: { onChange: userZodSchemas.updateUser },
+    validators: { onChange: userZodSchemas.renameUser },
   })
 
   return (

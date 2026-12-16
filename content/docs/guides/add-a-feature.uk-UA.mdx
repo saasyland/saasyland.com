@@ -58,7 +58,7 @@ metaTitle: "Додавання можливості: від таблиці до 
 bun run check
 bun run test:coverage
 bun run build:test
-bunx playwright test e2e/specs/<spec>.spec.ts --project=chromium
+bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium
 ```
 
 Коли pull request отримає номер, додайте його запис журналу змін, `content/changelog/<number>.<locale>.mdx` для кожної мови ([Записи журналу змін](/docs/conventions/git-workflow#changelog-entries)).

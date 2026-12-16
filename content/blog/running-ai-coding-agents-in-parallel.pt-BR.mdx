@@ -157,7 +157,7 @@ Foi aqui que perdemos a maior parte das horas, porque um servidor que responde n
 
 **Nosso incidente.** Um agente rodou a suíte de navegador da sua branch, e os resultados descreviam um código que não estava nessa branch. A nossa configuração do Playwright faz o build e inicia a aplicação antes dos testes, a menos que um servidor já responda na URL:
 
-```ts title="playwright.config.ts"
+```ts title="e2e/playwright.config.ts"
   webServer: {
     command: isCI ? startCommand : `bun run db:reset:test && bun run build:test && ${startCommand}`,
     reuseExistingServer: !isCI,
@@ -292,7 +292,7 @@ O lease é uma proteção real com uma falha conhecida. A documentação do Git 
 
 O resumo de um agente é escrito pelo mesmo processo que fez o trabalho, no momento em que ele mais quer ter terminado. Trate-o como uma afirmação. Verifique-o com coisas que o agente não consegue escrever: códigos de saída, o commit para o qual um pull request aponta e as execuções de CI nesse commit.
 
-A nossa definição de pronto são três comandos e as specs de navegador que a mudança toca, em ordem, todos saindo com código 0 na branch prestes a ser enviada: `bun run check`, `bun run test:coverage`, `bun run build:test` e depois `bunx playwright test e2e/specs/<spec>.spec.ts --project=chromium` para cada spec que a mudança toca, em uma porta livre só sua. A CI roda a suíte de navegador inteira no pull request e de novo na fila de merge, e um pull request só está pronto quando está verde ali e `bun scripts/enqueue-pr.ts <number>` o colocou na fila. Até 21 de novembro, a lista local terminava com a suíte inteira, `bun run test:e2e:pr`; a atualização mais abaixo diz por que isso mudou. O AGENTS.md termina o parágrafo com a frase que mais importa: “Nada mais conta como pronto, inclusive um resumo que diga que está.”
+A nossa definição de pronto são três comandos e as specs de navegador que a mudança toca, em ordem, todos saindo com código 0 na branch prestes a ser enviada: `bun run check`, `bun run test:coverage`, `bun run build:test` e depois `bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium` para cada spec que a mudança toca, em uma porta livre só sua. A CI roda a suíte de navegador inteira no pull request e de novo na fila de merge, e um pull request só está pronto quando está verde ali e `bun scripts/enqueue-pr.ts <number>` o colocou na fila. Até 21 de novembro, a lista local terminava com a suíte inteira, `bun run test:e2e:pr`; a atualização mais abaixo diz por que isso mudou. O AGENTS.md termina o parágrafo com a frase que mais importa: “Nada mais conta como pronto, inclusive um resumo que diga que está.”
 
 **Nosso incidente: pronto, mas ainda rodando.** Um agente relatou a tarefa como pronta, com `check`, `test:coverage` e `build:test` verdes e a suíte de navegador iniciada em segundo plano. A suíte não tinha terminado; ainda não tinha código de saída.
 

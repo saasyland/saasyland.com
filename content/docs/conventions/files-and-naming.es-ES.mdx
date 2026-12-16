@@ -46,7 +46,7 @@ Una constante o un helper que usa un solo archivo se queda en ese archivo. Solo 
 - Una página de administración con varios widgets tiene una carpeta propia: `custom/admin/courses/course-form.tsx`, `custom/admin/users/delete-user-dialog.tsx`.
 - `custom/landing-page/` mantiene dos carpetas, `components/` y `sections/`.
 
-Un widget, diálogo, formulario o conjunto de columnas por archivo. Las columnas de tabla van en `<entity>-columns.tsx` (`course-columns.tsx`); los esqueletos se agrupan en `<feature>-pending.tsx`, en la carpeta del layout que los muestra (`admin/products-pending.tsx`, `app/license-pending.tsx`, `legal-pending.tsx` para el layout público, `courses/courses-pending.tsx`).
+Un widget, diálogo, formulario o conjunto de columnas por archivo. Las columnas de tabla van en `<entity>-columns.tsx` (`course-columns.tsx`). Los esqueletos están en la carpeta del layout que los muestra, en un archivo con el nombre de lo que dibujan: el propio layout (`admin/admin-pending.tsx`), las páginas de una funcionalidad de `scripts/features.ts` (`admin/products-pending.tsx`, y `admin/auth-pending.tsx` y `app/auth-pending.tsx` para las páginas de la consola y del espacio de trabajo de la funcionalidad `auth`), una página o sección (`home-pending.tsx`, `admin/blog-pending.tsx`) o un bloque, junto a él (`data-grid-pending.tsx`).
 
 No se permite:
 

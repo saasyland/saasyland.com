@@ -15,7 +15,7 @@ bun run test:e2e:headed
 bun run test:e2e:ui
 bun run test:visual
 bun run test:visual:update
-bun run test:journey
+bun run test:e2e:deployed
 ```
 
 | スクリプト           | 実行内容                                                                                   |
@@ -28,11 +28,11 @@ bun run test:journey
 | `test:e2e:ui`        | Playwright の UI モード                                                                    |
 | `test:visual`        | Playwright の Docker イメージの Chromium で[ビジュアルテスト](#visual-tests)を実行します   |
 | `test:visual:update` | ビジュアルテストを実行し、一致しなくなったスクリーンショットを書き直します                 |
-| `test:journey`       | プレビューに対する[ジャーニースイート](/docs/testing/journey-suite)                        |
+| `test:e2e:deployed`  | プレビューに対する[ジャーニースイート](/docs/testing/journey-suite)                        |
 
 ## 設定 [#configuration]
 
-`playwright.config.ts` は `e2e/specs/` のスペックを実行し、`chromium`（Desktop Chrome）と `webkit`（Desktop Safari）のプロジェクトを定義し、`PLAYWRIGHT_BASE_URL` または <RepositoryFact name="localServerOrigin" />（`src/platform/local-server.ts` の `LOCAL_SERVER_ORIGIN`） を使います。ローカルでは、Web サーバーのコマンドが `db:reset:test`、`build:test`、`start:test` を実行し、その URL ですでに応答しているサーバーがあれば再利用します。CI では 1 つのジョブがビルドを準備し、スイートを分担する <RepositoryFact name="e2eShards" /> 個のシャードがそれぞれそのビルドを展開し、Playwright はサーバーを起動するだけです（[CI/CD](/docs/testing/ci#checks)）。
+`e2e/playwright.config.ts` は `e2e/specs/` のスペックを実行し、`chromium`（Desktop Chrome）と `webkit`（Desktop Safari）のプロジェクトを定義し、`PLAYWRIGHT_BASE_URL` または <RepositoryFact name="localServerOrigin" />（`src/platform/local-server.ts` の `LOCAL_SERVER_ORIGIN`） を使います。`PLAYWRIGHT_DEPLOYED` が `true` のときは、代わりに[ジャーニースイート](/docs/testing/journey-suite)の `deployed` プロジェクトだけを、Web サーバーなしで定義します。ローカルでは、Web サーバーのコマンドが `db:reset:test`、`build:test`、`start:test` を実行し、その URL ですでに応答しているサーバーがあれば再利用します。CI では 1 つのジョブがビルドを準備し、スイートを分担する <RepositoryFact name="e2eShards" /> 個のシャードがそれぞれそのビルドを展開し、Playwright はサーバーを起動するだけです（[CI/CD](/docs/testing/ci#checks)）。
 
 | 設定                         | ローカル                                         | CI                                            |
 | ---------------------------- | ------------------------------------------------ | --------------------------------------------- |
@@ -47,7 +47,7 @@ CI では、Playwright は失敗したテストをリトライしてトレース
 
 ## 他のワークツリーと並行して実行する [#running-beside-other-worktrees]
 
-Better Auth とニュースレターのリンクがリクエストのホストを確認するため、テストビルドはテストモードで信頼するホストからのリクエストだけを受け付けます。対象は <RepositoryFact name="localHosts" />、およびポート <RepositoryFact name="testServerFirstPort" /> から <RepositoryFact name="testServerLastPort" /> までの `127.0.0.1` と `localhost` で、この範囲は `src/platform/local-server.ts` の `TEST_SERVER_PORTS` が決めます。それ以外のポートではサインインとコースのページが失敗するため、`PLAYWRIGHT_BASE_URL` が別のホストを指していると、`playwright.config.ts` は何かをビルドする前に停止します。
+Better Auth とニュースレターのリンクがリクエストのホストを確認するため、テストビルドはテストモードで信頼するホストからのリクエストだけを受け付けます。対象は <RepositoryFact name="localHosts" />、およびポート <RepositoryFact name="testServerFirstPort" /> から <RepositoryFact name="testServerLastPort" /> までの `127.0.0.1` と `localhost` で、この範囲は `src/platform/local-server.ts` の `TEST_SERVER_PORTS` が決めます。それ以外のポートではサインインとコースのページが失敗するため、`PLAYWRIGHT_BASE_URL` が別のホストを指していると、`e2e/playwright.config.ts` は何かをビルドする前に停止します。
 
 ポートを選ぶ設定は `PLAYWRIGHT_BASE_URL` だけです。Playwright はその URL を開き、そのポートで `start:test` を起動します。他のワークツリーが同時にスイートを実行するときは、ワークツリーごとに範囲内の専用ポートを割り当てます。そのポートで何も待ち受けていないことを確認してから、そこでスイートを実行します。
 
@@ -70,7 +70,7 @@ PLAYWRIGHT_BASE_URL=http://127.0.0.1:3027 bun run test:e2e:pr
 - `e2e/data/<feature>.pages.ts` と `e2e/data/<feature>.seed.ts`: 各機能のページ（`accessibility.spec.ts` と `workspaces.spec.ts` が訪れます）と、テスト用データベースに入るその機能の行とメディア。各リストは `e2e/data/pages.ts` の `ENTRIES` と `scripts/seed-test.ts` がインポートします。
 - `e2e/data/<feature>.flows.ts`: 各機能のフロー。それぞれに、そのフローをエンドツーエンドで証明するテスト、またはテストがない理由を記載し、`scripts/check-flows.ts` の `FLOWS` がインポートします。[テストカバレッジ](/docs/testing/coverage)を参照してください。
 - `e2e/global-setup.ts`: スイートのポートで動いているサーバーが別のワークツリーのものであれば実行を止める、グローバルセットアップ。
-- `e2e/journey/`: 独自の設定を持つ[ジャーニースイート](#journey-suite)。`published-cli.spec.ts` は `e2e/journey/cli.ts` の `runCli` で公開済みの CLI をテスト用 Worker に対して実行するため、ブラウザースイートには npm レジストリが必要です。
+- `e2e/deployed/`: 同じ設定の `deployed` プロジェクトである[ジャーニースイート](#journey-suite)。`published-cli.spec.ts` は `e2e/deployed/cli.ts` の `runCli` で公開済みの CLI をテスト用 Worker に対して実行するため、ブラウザースイートには npm レジストリが必要です。
 
 テスト用 Worker は、各機能が `e2e/data/<feature>.worker.ts` で宣言し、`src/platform/testing/worker.ts` の `ENTRIES` がインポートしたものを実行します。ライセンス機能は Polar のモックにテスト用のライセンスキーを登録し、Resend はキャプチャしたメールを読み取る `/__test/emails` を、ニュースレター機能は購読者の状態を読み取る `/__test/newsletter` を公開します。`src/platform/testing/worker.ts` から起動するのは `test` ビルドの Worker だけです。`scripts/verify-build.ts` は、Worker に `e2e/` か `src/platform/testing/` のモジュールを含む `preview` または `production` のビルドを失敗させるので、モックも `/__test/` のエンドポイントもデプロイされる Worker には入りません。また、それらを一つも含まない `test` ビルドも失敗させます。そのときはチェックがそれらを見分けられなくなっているからです。
 
@@ -90,7 +90,7 @@ axe はキーボードの操作の流れもレイアウトも確認できない�
 
 ## ビジュアルテスト [#visual-tests]
 
-`e2e/specs/visual-*.spec.ts` は、訪問者が見る画面を `e2e/specs/__screenshots__/` にある承認済みのスクリーンショットと比べます。見出しが 1 行増えて折り返す、カードが増える、セクションがずれるといった変更は、ほかのテストがすべて通ってもプルリクエストを失敗させます。これらのスペックは専用の Playwright プロジェクト `visual` で動きます。`playwright.config.ts` は `PLAYWRIGHT_VISUAL_BROWSER` がブラウザーサーバーを指すときだけこのプロジェクトを定義し、`chromium` と `webkit` のプロジェクトはこれらのスペックを実行しません。
+`e2e/specs/visual-*.spec.ts` は、訪問者が見る画面を `e2e/specs/__screenshots__/` にある承認済みのスクリーンショットと比べます。見出しが 1 行増えて折り返す、カードが増える、セクションがずれるといった変更は、ほかのテストがすべて通ってもプルリクエストを失敗させます。これらのスペックは専用の Playwright プロジェクト `visual` で動きます。`e2e/playwright.config.ts` は `PLAYWRIGHT_VISUAL_BROWSER` がブラウザーサーバーを指すときだけこのプロジェクトを定義し、`chromium` と `webkit` のプロジェクトはこれらのスペックを実行しません。
 
 ```sh
 bun run test:visual
@@ -120,7 +120,7 @@ bun run test:visual:update
 
 ### どのマシンでも同じブラウザー [#the-same-browser-on-every-machine]
 
-フォントの描画は macOS と Linux で違い、Linux のイメージ同士でも違うため、ビジュアルテストは実行するマシンのブラウザーを使いません。`scripts/visual-tests.ts` は Playwright のブラウザーサーバーを `linux/amd64` 向けの Docker イメージ `<RepositoryFact name="visualBrowserImage" />` で起動し（Apple シリコンの Docker Desktop はこれをエミュレートします）、そのアドレスを `PLAYWRIGHT_VISUAL_BROWSER` で渡して `playwright test --project=visual` を実行します。テストは `connectOptions` で接続し、その `exposeNetwork: "<loopback>"` によってブラウザーはマシンのループバック上のテストサーバーに届きます。イメージのタグは `scripts/playwright-image.ts` を通じてインストール済みの `@playwright/test` に合わせます。このスクリプトは [E2E のシャードとジャーニースイートが動くイメージ](/docs/testing/ci)の名前も決めるので、`bun run deps:update` はブラウザーとテストランナーを一緒に更新します。ノートパソコンと CI は同じピクセルを描くので、ローカルで撮った基準画像は CI でも通ります。`test:visual` には起動中の Docker が必要です。
+フォントの描画は macOS と Linux で違い、Linux のイメージ同士でも違うため、ビジュアルテストは実行するマシンのブラウザーを使いません。`scripts/visual-tests.ts` は Playwright のブラウザーサーバーを `linux/amd64` 向けの Docker イメージ `<RepositoryFact name="visualBrowserImage" />` で起動し（Apple シリコンの Docker Desktop はこれをエミュレートします）、そのアドレスを `PLAYWRIGHT_VISUAL_BROWSER` で渡して `playwright test --config e2e --project=visual` を実行します。テストは `connectOptions` で接続し、その `exposeNetwork: "<loopback>"` によってブラウザーはマシンのループバック上のテストサーバーに届きます。イメージのタグは `scripts/playwright-image.ts` を通じてインストール済みの `@playwright/test` に合わせます。このスクリプトは [E2E のシャードとジャーニースイートが動くイメージ](/docs/testing/ci)の名前も決めるので、`bun run deps:update` はブラウザーとテストランナーを一緒に更新します。ノートパソコンと CI は同じピクセルを描くので、ローカルで撮った基準画像は CI でも通ります。`test:visual` には起動中の Docker が必要です。
 
 ### しきい値 [#threshold]
 

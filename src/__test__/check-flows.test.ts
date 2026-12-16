@@ -94,7 +94,7 @@ describe("flowProblems", () => {
     expect(problemsOf([flow])).toStrictEqual([])
     expect(problemsOf([{ ...flow, journey: "pay with cash", tests: [{ spec: SPEC, title: "pays" }] }])).toStrictEqual([
       `buy: ${SPEC} has no test "pays"`,
-      'buy: e2e/journey/journey.spec.ts has no step "pay with cash"',
+      'buy: e2e/deployed/journey.spec.ts has no step "pay with cash"',
     ])
   })
 })

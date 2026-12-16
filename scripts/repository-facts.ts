@@ -10,7 +10,13 @@ import { FLOW_FEATURE, FLOW_STATUS, type Flow } from "../e2e/data/flows.ts"
 import { TEST_COURSE_LICENSE, TEST_LICENSE, TEST_LICENSED_ACCOUNT } from "../e2e/data/licenses.ts"
 import { FOOTER_PHONE_WIDTHS, MENU_WINDOW_WIDTH, TEXT_LAYOUT_VIEWPORTS } from "../e2e/data/viewports.ts"
 import { VISUAL_LOCALES, VISUAL_MAX_DIFF_PIXEL_RATIO, VISUAL_VIEWPORTS } from "../e2e/data/visual.ts"
-import playwrightConfig, { CI_RETRIES, CI_WORKERS, DEV_RETRIES, LOCAL_WORKERS } from "../playwright.config.ts"
+import playwrightConfig, {
+  CI_RETRIES,
+  CI_WORKERS,
+  DEV_RETRIES,
+  LOCAL_WORKERS,
+  PLAYWRIGHT_CONFIG_DIRECTORY,
+} from "../e2e/playwright.config.ts"
 import { toScriptJson } from "../src/lib/script-json.ts"
 import { countWords } from "../src/lib/word-count.ts"
 import { ENVIRONMENT } from "../src/modules/_core/constants/api.ts"
@@ -424,7 +430,7 @@ export const readPublishedCourses = (path = COURSE_CURRICULUM_FILE): number =>
 
 export const collectRepositoryFacts = (config: unknown) => {
   const { fmt, lint, test } = configSchema.parse(config)
-  const e2eSpecsPath = posix.normalize(playwrightSchema.parse(playwrightConfig).testDir)
+  const e2eSpecsPath = posix.join(PLAYWRIGHT_CONFIG_DIRECTORY, playwrightSchema.parse(playwrightConfig).testDir)
   const [, maxLines] = lint.rules["max-lines"]
   const [, maxLinesPerFunction] = lint.rules["max-lines-per-function"]
   const [, maxStatements] = lint.rules["max-statements"]

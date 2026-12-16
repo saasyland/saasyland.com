@@ -32,8 +32,8 @@ describe("user zod schemas", () => {
 
   it("renames a user and refuses an empty name", () => {
     expect.hasAssertions()
-    expect(userZodSchemas.updateUser.safeParse({ name: "Grace", userId: USER_ID }).success).toBe(true)
-    expect(userZodSchemas.updateUser.safeParse({ name: "", userId: USER_ID }).success).toBe(false)
+    expect(userZodSchemas.renameUser.safeParse({ name: "Grace", userId: USER_ID }).success).toBe(true)
+    expect(userZodSchemas.renameUser.safeParse({ name: "", userId: USER_ID }).success).toBe(false)
   })
 
   it("accepts a catalogued time zone as a preference and refuses any other", () => {

@@ -18,18 +18,20 @@ describe("drizzle kit config", () => {
     expect(drizzleConfig).toMatchObject({ driver: "d1-http" })
   })
 
-  it("opens the local D1 file it is given, with the same schema and migrations", async () => {
+  it("opens the local D1 file it is given, with the same schema and migrations and no D1 HTTP credentials", async () => {
     vi.stubEnv(LOCAL_DATABASE_FILE_VARIABLE, LOCAL_FILE)
 
-    const { default: localConfig } = await import("~/src/integrations/drizzle-orm/drizzle.local.config")
+    const { default: localConfig } = await import("~/src/integrations/drizzle-orm/drizzle.config")
 
     expect(localConfig).toStrictEqual({ ...DRIZZLE_PROJECT, dbCredentials: { url: LOCAL_FILE } })
   })
 
-  it("refuses to open Studio without the local D1 file", async () => {
-    vi.stubEnv(LOCAL_DATABASE_FILE_VARIABLE, undefined)
+  it("uses the D1 HTTP driver when the local D1 file is empty", async () => {
+    vi.stubEnv(LOCAL_DATABASE_FILE_VARIABLE, "")
 
-    await expect(import("~/src/integrations/drizzle-orm/drizzle.local.config")).rejects.toThrow("bun run db:studio:local")
+    const { default: config } = await import("~/src/integrations/drizzle-orm/drizzle.config")
+
+    expect(config).toMatchObject({ driver: "d1-http" })
   })
 })
 

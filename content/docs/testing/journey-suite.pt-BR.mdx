@@ -4,7 +4,7 @@ description: "Uma compra real de cada pacote no sandbox da Polar e a CLI publica
 metaTitle: "Jornada do cliente: compras reais contra o preview"
 ---
 
-`bun run test:journey` compra uma licença e usa a CLI como um cliente, no deploy de preview em `https://preview.saasyland.com`, que recebe os pagamentos no sandbox da Polar. `e2e/journey/playwright.config.ts` é uma configuração própria, com um projeto Chromium só dela e sem servidor web, então nem `test:e2e` nem as verificações dos pull requests a executam; `journey.yml` a executa toda noite e manualmente ([CI/CD](#in-ci)). Cada pacote é um teste próprio, com a tag `@core`, `@complete` ou `@agency`, os testes rodam um depois do outro, e cada um segue estes passos:
+`bun run test:e2e:deployed` compra uma licença e usa a CLI como um cliente, no deploy de preview em `https://preview.saasyland.com`, que recebe os pagamentos no sandbox da Polar. A suíte é o projeto `deployed` de `e2e/playwright.config.ts`, um projeto Chromium sem servidor web que só existe quando `PLAYWRIGHT_DEPLOYED` vale `true`, então nem `test:e2e` nem as verificações dos pull requests a executam; `journey.yml` a executa toda noite e manualmente ([CI/CD](#in-ci)). Cada pacote é um teste próprio, com a tag `@core`, `@complete` ou `@agency`, os testes rodam um depois do outro, e cada um segue estes passos:
 
 1. **Conta.** O teste se cadastra com um endereço novo da caixa de testes do Resend, `delivered+journey-<run>-<tier>@resend.dev`, ou `upgrade` no lugar do pacote no teste de upgrade, encontra o e-mail de verificação pela API do Resend e abre o link dele.
 2. **Preço.** `/app/license` precisa oferecer o pacote pelo preço do país em que a Cloudflare situa o runner, conforme `/cdn-cgi/trace` informa: o preço regional em um país de `PPP_TIERS`, o preço cheio em qualquer outro.
@@ -29,7 +29,7 @@ Uma execução só passa enquanto estas configurações estiverem em vigor:
 
 ## Na CI [#in-ci]
 
-`journey.yml` executa `bun run test:journey`, a suíte da jornada do cliente, contra `https://preview.saasyland.com` no agendamento <RepositoryFact name="journeySchedule" /> em UTC e quando alguém o inicia manualmente:
+`journey.yml` executa `bun run test:e2e:deployed`, a suíte da jornada do cliente, contra `https://preview.saasyland.com` no agendamento <RepositoryFact name="journeySchedule" /> em UTC e quando alguém o inicia manualmente:
 
 ```sh
 gh workflow run journey.yml --ref <branch> -f journey=all
@@ -55,10 +55,10 @@ O preview precisa rodar um build com a [API de licenças da CLI](/docs/features/
 ```sh
 bun run test:e2e:install
 bun run polar:verify:preview
-bun run test:journey
+bun run test:e2e:deployed
 ```
 
-`bun run test:journey --grep @core` executa só o teste com essa tag. O relatório HTML é gravado em `playwright-report/journey/` e um relatório JSON em `playwright-report/journey.json`, e os traces, vídeos e diretórios das máquinas dos testes com falha em `test-results/journey/`.
+`bun run test:e2e:deployed --grep @core` executa só o teste com essa tag. O relatório HTML é gravado em `playwright-report/journey/` e um relatório JSON em `playwright-report/journey.json`, e os traces, vídeos e diretórios das máquinas dos testes com falha em `test-results/journey/`.
 
 ## Páginas relacionadas
 

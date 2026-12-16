@@ -7,17 +7,16 @@ metaTitle: "Cloudflare-D1-Datenbank mit Drizzle ORM"
 
 Cloudflare D1 (SQLite) ist die Datenbank der Anwendung und als `DB` gebunden. `src/integrations/drizzle-orm/` verbindet sie mit Drizzle:
 
-| Datei                     | Zweck                                                                                                                                      |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `drizzle.database.ts`     | Serverseitiges `db`, erstellt mit `drizzle(env.DB, { schema })`                                                                            |
-| `drizzle.schemas.ts`      | Exportiert jedes Tabellenschema und seine Relationen erneut                                                                                |
-| `drizzle.config.ts`       | drizzle-kit: SQLite-Dialekt, `d1-http`-Treiber, Migrationen mit Zeitstempel-Präfix in `migrations/`                                        |
-| `drizzle.errors.ts`       | `rethrowAsConflict`, das einen Unique-Constraint-Fehler in `AppError(ERROR_CODES.CONFLICT)` umwandelt und jeden anderen Fehler weiterwirft |
-| `drizzle.columns.ts`      | `timestamps()`, die Spalten `createdAt` und `updatedAt`, die jede Tabelle mit Zeitstempeln in ihr Schema einfügt                           |
-| `drizzle.local.config.ts` | drizzle-kit mit der lokalen D1-Datei, für `bun run db:studio:local`                                                                        |
-| `drizzle.time-series.ts`  | `bucketOf`, das eine Zeitstempel-Spalte für eine Zeitreihe nach Tag oder Monat gruppiert                                                   |
-| `drizzle.search.ts`       | Die Such- und Filterbedingungen der Admin-Tabellen, etwa `anyContains`, `oneOf` und `withinDates`                                          |
-| `drizzle.aggregates.ts`   | `countWhere`, das die Zeilen zählt, die eine Bedingung erfüllen                                                                            |
+| Datei                    | Zweck                                                                                                                                                                                               |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `drizzle.database.ts`    | Serverseitiges `db`, erstellt mit `drizzle(env.DB, { schema })`                                                                                                                                     |
+| `drizzle.schemas.ts`     | Exportiert jedes Tabellenschema und seine Relationen erneut                                                                                                                                         |
+| `drizzle.config.ts`      | drizzle-kit: SQLite-Dialekt, Migrationen mit Zeitstempel-Präfix in `migrations/` und der `d1-http`-Treiber oder die lokale D1-Datei, die `LOCAL_DATABASE_FILE` nennt, für `bun run db:studio:local` |
+| `drizzle.errors.ts`      | `rethrowAsConflict`, das einen Unique-Constraint-Fehler in `AppError(ERROR_CODES.CONFLICT)` umwandelt und jeden anderen Fehler weiterwirft                                                          |
+| `drizzle.columns.ts`     | `timestamps()`, die Spalten `createdAt` und `updatedAt`, die jede Tabelle mit Zeitstempeln in ihr Schema einfügt                                                                                    |
+| `drizzle.time-series.ts` | `bucketOf`, das eine Zeitstempel-Spalte für eine Zeitreihe nach Tag oder Monat gruppiert                                                                                                            |
+| `drizzle.search.ts`      | Die Such- und Filterbedingungen der Admin-Tabellen, etwa `anyContains`, `oneOf` und `withinDates`                                                                                                   |
+| `drizzle.aggregates.ts`  | `countWhere`, das die Zeilen zählt, die eine Bedingung erfüllen                                                                                                                                     |
 
 ## Tabellen
 

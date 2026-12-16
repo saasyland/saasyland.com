@@ -7,12 +7,12 @@ import { LOCAL_DATABASE_FILE_VARIABLE } from "~/src/integrations/drizzle-orm/dri
 
 import { localDatabaseFile } from "~/scripts/local-database"
 
-const LOCAL_CONFIG = "src/integrations/drizzle-orm/drizzle.local.config.ts"
+const DRIZZLE_CONFIG = "src/integrations/drizzle-orm/drizzle.config.ts"
 
 const file = localDatabaseFile()
 process.stdout.write(`Opening Drizzle Studio on the local database ${file}\n`)
 
-const studio = spawn([packageExecutable(PACKAGE_EXECUTABLE.VP), "exec", "drizzle-kit", "studio", "--config", LOCAL_CONFIG], {
+const studio = spawn([packageExecutable(PACKAGE_EXECUTABLE.VP), "exec", "drizzle-kit", "studio", "--config", DRIZZLE_CONFIG], {
   env: { ...process.env, [LOCAL_DATABASE_FILE_VARIABLE]: file },
   stderr: "inherit",
   stdin: "inherit",

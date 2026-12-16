@@ -5,12 +5,12 @@ export const ACCOUNT_QUERY_KEYS = {
 
 export const ACCOUNT_MUTATION_KEYS = {
   CHANGE_EMAIL: ["account", "changeEmail"],
+  CHANGE_NAME: ["account", "changeName"],
   CHANGE_PASSWORD: ["account", "changePassword"],
   SET_PASSWORD: ["account", "setPassword"],
   SIGN_OUT: ["account", "signOutUser"],
   SIGN_UP_WITH_PASSWORD: ["account", "signUpWithPassword"],
   UNLINK: ["account", "unlinkAccount"],
-  UPDATE_USER: ["account", "updateUser"],
 } as const
 
 export const ACCOUNT_EMAIL_PURPOSE = {

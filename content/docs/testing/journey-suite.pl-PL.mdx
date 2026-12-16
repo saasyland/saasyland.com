@@ -4,7 +4,7 @@ description: "Prawdziwy zakup każdego pakietu w sandboksie Polara i opublikowan
 metaTitle: "Testy ścieżki klienta: prawdziwe zakupy na preview"
 ---
 
-`bun run test:journey` kupuje licencję i używa CLI tak jak klient, na wdrożeniu preview pod adresem `https://preview.saasyland.com`, które przyjmuje płatności w sandboksie Polara. `e2e/journey/playwright.config.ts` to osobna konfiguracja z własnym projektem Chromium i bez serwera WWW, więc nie uruchamia jej ani `test:e2e`, ani kontrole pull requestów; `journey.yml` uruchamia ją co noc i ręcznie ([CI/CD](#in-ci)). Każdy pakiet ma osobny test z tagiem `@core`, `@complete` lub `@agency`, testy działają jeden po drugim, a każdy przechodzi przez te kroki:
+`bun run test:e2e:deployed` kupuje licencję i używa CLI tak jak klient, na wdrożeniu preview pod adresem `https://preview.saasyland.com`, które przyjmuje płatności w sandboksie Polara. Zestaw to projekt `deployed` w `e2e/playwright.config.ts`, projekt Chromium bez serwera WWW, który istnieje tylko wtedy, gdy `PLAYWRIGHT_DEPLOYED` ma wartość `true`, więc nie uruchamia go ani `test:e2e`, ani kontrole pull requestów; `journey.yml` uruchamia go co noc i ręcznie ([CI/CD](#in-ci)). Każdy pakiet ma osobny test z tagiem `@core`, `@complete` lub `@agency`, testy działają jeden po drugim, a każdy przechodzi przez te kroki:
 
 1. **Konto.** Test zakłada konto z nowym adresem testowej skrzynki Resend, `delivered+journey-<run>-<tier>@resend.dev`, a w teście przejścia na wyższy pakiet z `upgrade` w miejscu pakietu, znajduje e-mail weryfikacyjny przez API Resend i otwiera link z tej wiadomości.
 2. **Cena.** `/app/license` musi oferować pakiet w cenie dla kraju, w którym Cloudflare umieszcza runnera, tak jak podaje `/cdn-cgi/trace`: w cenie regionalnej w kraju z `PPP_TIERS`, a w pełnej cenie w każdym innym.
@@ -29,7 +29,7 @@ Uruchomienie przejdzie wyłącznie wtedy, gdy są gotowe te ustawienia:
 
 ## W CI [#in-ci]
 
-`journey.yml` uruchamia `bun run test:journey`, czyli zestaw testów ścieżki klienta, na `https://preview.saasyland.com` według harmonogramu <RepositoryFact name="journeySchedule" /> w UTC i po ręcznym uruchomieniu:
+`journey.yml` uruchamia `bun run test:e2e:deployed`, czyli zestaw testów ścieżki klienta, na `https://preview.saasyland.com` według harmonogramu <RepositoryFact name="journeySchedule" /> w UTC i po ręcznym uruchomieniu:
 
 ```sh
 gh workflow run journey.yml --ref <branch> -f journey=all
@@ -55,10 +55,10 @@ Na preview musi działać build z [API licencji CLI](/docs/features/cli-licence-
 ```sh
 bun run test:e2e:install
 bun run polar:verify:preview
-bun run test:journey
+bun run test:e2e:deployed
 ```
 
-`bun run test:journey --grep @core` uruchamia tylko test z tym tagiem. Raport HTML trafia do `playwright-report/journey/`, raport JSON do `playwright-report/journey.json`, a ślady, nagrania i katalogi urządzeń z nieudanych testów do `test-results/journey/`.
+`bun run test:e2e:deployed --grep @core` uruchamia tylko test z tym tagiem. Raport HTML trafia do `playwright-report/journey/`, raport JSON do `playwright-report/journey.json`, a ślady, nagrania i katalogi urządzeń z nieudanych testów do `test-results/journey/`.
 
 ## Powiązane strony
 

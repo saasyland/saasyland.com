@@ -58,7 +58,7 @@ Cover the use cases, components and route, list each flow the feature adds in `e
 bun run check
 bun run test:coverage
 bun run build:test
-bunx playwright test e2e/specs/<spec>.spec.ts --project=chromium
+bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium
 ```
 
 Once the pull request has its number, add its changelog entry, `content/changelog/<number>.<locale>.mdx` in every locale ([Changelog entries](/docs/conventions/git-workflow#changelog-entries)).

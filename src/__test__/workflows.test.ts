@@ -27,7 +27,7 @@ const MAIN_WORKFLOW = ".github/workflows/deploy.yml"
 const PREVIEW_WORKFLOW = ".github/workflows/preview.yml"
 const JOURNEY_WORKFLOW = ".github/workflows/journey.yml"
 const UPDATES_WORKFLOW = ".github/workflows/updates.yml"
-const JOURNEY_SETTINGS_FILE = "e2e/journey/settings.ts"
+const JOURNEY_SETTINGS_FILE = "e2e/deployed/settings.ts"
 const SETUP_ACTION = ".github/actions/setup/action.yml"
 const REMOTION = readFileSync(REMOTION_WORKFLOW, "utf8")
 const DEPLOY = readFileSync(DEPLOY_WORKFLOW, "utf8")
@@ -39,7 +39,7 @@ const PREVIEW = readFileSync(PREVIEW_WORKFLOW, "utf8")
 const JOURNEY = readFileSync(JOURNEY_WORKFLOW, "utf8")
 const UPDATES = readFileSync(UPDATES_WORKFLOW, "utf8")
 const JOURNEY_SETTINGS = readFileSync(JOURNEY_SETTINGS_FILE, "utf8")
-const JOURNEY_SPEC = readFileSync("e2e/journey/journey.spec.ts", "utf8")
+const JOURNEY_SPEC = readFileSync("e2e/deployed/journey.spec.ts", "utf8")
 const SETUP = readFileSync(SETUP_ACTION, "utf8")
 const E2E_SHARDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 const TEST_SHARDS = [1, 2, 3, 4]
@@ -60,7 +60,7 @@ const TEST_WORKER_ARCHIVE = `test-worker-${BROWSER}.tar.zst`
 const TEST_WORKER_ARTIFACT = `path: ${TEST_WORKER_ARCHIVE}\n          archive: false\n`
 const BLOB_REPORT_ARTIFACT = `name: blob-report-${BROWSER}-${expression("matrix.shard")}`
 const AGGREGATE_CHECK = `name: Build and E2E (${BROWSER})`
-const SHARD_COMMAND = `bunx playwright test e2e/specs --project=${BROWSER} --shard=${expression("matrix.shard")}/${expression("strategy.job-total")}`
+const SHARD_COMMAND = `bunx playwright test -c e2e --project=${BROWSER} --shard=${expression("matrix.shard")}/${expression("strategy.job-total")}`
 const REQUIRED_CHECK = "name: Format, lint, types, i18n, tests"
 const UNPACK_BUILD = `tar --zstd --extract --file ${TEST_WORKER_ARCHIVE}`
 const AFTER_BUILD = "\n    needs: build\n"

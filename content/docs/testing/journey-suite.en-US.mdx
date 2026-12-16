@@ -4,7 +4,7 @@ description: "A real purchase of each tier in the Polar sandbox and the publishe
 metaTitle: "Journey suite: real purchases against preview"
 ---
 
-`bun run test:journey` buys a licence and uses the CLI the way a customer does, on the preview deployment at `https://preview.saasyland.com`, which takes payments in the Polar sandbox. `e2e/journey/playwright.config.ts` is a configuration of its own, with a Chromium project and no web server, so `test:e2e` and the pull request checks never run it; `journey.yml` runs it every night and by hand ([CI/CD](#in-ci)). Each tier is a test of its own, tagged `@core`, `@complete` or `@agency`, the tests run one after another, and each one goes through these steps:
+`bun run test:e2e:deployed` buys a licence and uses the CLI the way a customer does, on the preview deployment at `https://preview.saasyland.com`, which takes payments in the Polar sandbox. The suite is the `deployed` project of `e2e/playwright.config.ts`, a Chromium project with no web server that exists only when `PLAYWRIGHT_DEPLOYED` is `true`, so `test:e2e` and the pull request checks never run it; `journey.yml` runs it every night and by hand ([CI/CD](#in-ci)). Each tier is a test of its own, tagged `@core`, `@complete` or `@agency`, the tests run one after another, and each one goes through these steps:
 
 1. **Account.** The test signs up with a new address of Resend's test inbox, `delivered+journey-<run>-<tier>@resend.dev`, or `upgrade` in place of the tier for the upgrade test, finds the verification email through the Resend API and opens its link.
 2. **Price.** `/app/license` must offer the tier at the price for the country that Cloudflare places the runner in, as `/cdn-cgi/trace` reports it: the regional price in a country of `PPP_TIERS`, the full price anywhere else.
@@ -29,7 +29,7 @@ A run passes only while these settings are in place:
 
 ## In CI [#in-ci]
 
-`journey.yml` runs `bun run test:journey`, the journey suite, against `https://preview.saasyland.com` on the schedule <RepositoryFact name="journeySchedule" /> in UTC and when started by hand:
+`journey.yml` runs `bun run test:e2e:deployed`, the journey suite, against `https://preview.saasyland.com` on the schedule <RepositoryFact name="journeySchedule" /> in UTC and when started by hand:
 
 ```sh
 gh workflow run journey.yml --ref <branch> -f journey=all
@@ -55,10 +55,10 @@ Preview must run a build with the [CLI licence API](/docs/features/cli-licence-a
 ```sh
 bun run test:e2e:install
 bun run polar:verify:preview
-bun run test:journey
+bun run test:e2e:deployed
 ```
 
-`bun run test:journey --grep @core` runs only the test with that tag. The HTML report is written to `playwright-report/journey/` and a JSON report to `playwright-report/journey.json`, and the traces, videos and machine directories of failed tests to `test-results/journey/`.
+`bun run test:e2e:deployed --grep @core` runs only the test with that tag. The HTML report is written to `playwright-report/journey/` and a JSON report to `playwright-report/journey.json`, and the traces, videos and machine directories of failed tests to `test-results/journey/`.
 
 ## Related pages
 

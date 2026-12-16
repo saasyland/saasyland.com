@@ -150,7 +150,7 @@ This is where most of our lost hours went, because a server that answers on the 
 
 **Our incident.** An agent ran the browser suite for its branch, and the results described code that was not on that branch. Our Playwright configuration builds and starts the app before the tests, unless a server already answers at the URL:
 
-```ts title="playwright.config.ts"
+```ts title="e2e/playwright.config.ts"
   webServer: {
     command: isCI ? startCommand : `bun run db:reset:test && bun run build:test && ${startCommand}`,
     reuseExistingServer: !isCI,
@@ -285,7 +285,7 @@ The lease is a real protection with a known hole. Git’s documentation says the
 
 An agent’s summary is written by the same process that did the work, at the moment it most wants to be finished. Treat it as a claim. Verify it with things the agent cannot write: exit codes, the commit a pull request points at, and CI runs on that commit.
 
-Our definition of done is three commands and the browser specs the change touches, in order, all exiting 0 on the branch about to be pushed: `bun run check`, `bun run test:coverage`, `bun run build:test`, then `bunx playwright test e2e/specs/<spec>.spec.ts --project=chromium` for each spec the change touches, on a free port of its own. CI runs the whole browser suite on the pull request and again in the merge queue, and a pull request is done only when it is green there and `bun scripts/enqueue-pr.ts <number>` has put it in the queue. Until 21 November the local list ended with the whole suite, `bun run test:e2e:pr`; the update below says why that changed. AGENTS.md ends the paragraph with the sentence that matters most: “Nothing else counts as done, including a summary that says it is.”
+Our definition of done is three commands and the browser specs the change touches, in order, all exiting 0 on the branch about to be pushed: `bun run check`, `bun run test:coverage`, `bun run build:test`, then `bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium` for each spec the change touches, on a free port of its own. CI runs the whole browser suite on the pull request and again in the merge queue, and a pull request is done only when it is green there and `bun scripts/enqueue-pr.ts <number>` has put it in the queue. Until 21 November the local list ended with the whole suite, `bun run test:e2e:pr`; the update below says why that changed. AGENTS.md ends the paragraph with the sentence that matters most: “Nothing else counts as done, including a summary that says it is.”
 
 **Our incident: done while still running.** An agent reported its task done, with `check`, `test:coverage` and `build:test` green and the browser suite started in the background. The suite had not finished; it had no exit code yet.
 

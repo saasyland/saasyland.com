@@ -12,7 +12,7 @@ import { POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
 import { POLAR_SERVER } from "~/src/integrations/polar/polar.boot"
 
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
-import { JOURNEY_SETTINGS } from "~/e2e/journey/settings"
+import { JOURNEY_SETTINGS } from "~/e2e/deployed/settings"
 
 const REFUND_REASON: models.RefundCreate["reason"] = "customer_request"
 const RATE_LIMIT_PAUSE_SECONDS = 1

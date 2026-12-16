@@ -6,7 +6,7 @@ import * as zod from "zod"
 import { PACKAGE_EXECUTABLE, SYSTEM_EXECUTABLE, packageExecutable, systemExecutable } from "~/src/platform/executables"
 
 import { VISUAL_BROWSER_VARIABLE, VISUAL_PROJECT } from "~/e2e/data/visual"
-import { SERVER_URL } from "~/playwright.config"
+import { PLAYWRIGHT_CONFIG_DIRECTORY, SERVER_URL } from "~/e2e/playwright.config"
 import { PLAYWRIGHT_DISTRIBUTION, PLAYWRIGHT_IMAGE, playwrightImage } from "~/scripts/playwright-image"
 import { FAILURE_EXIT_CODE, runCommand, scriptArguments } from "~/scripts/run-command"
 
@@ -98,9 +98,13 @@ const runVisualTests = async (): Promise<number> => {
     const address = addressSchema.parse(docker(["port", container, `${String(VISUAL_BROWSER.PORT)}/tcp`]).split("\n")[0])
     const env = { ...process.env, [VISUAL_BROWSER_VARIABLE]: `ws://${address}/` }
 
-    return runCommand(packageExecutable(PACKAGE_EXECUTABLE.PLAYWRIGHT), ["test", `--project=${VISUAL_PROJECT}`, ...scriptArguments()], {
-      env,
-    }).status
+    return runCommand(
+      packageExecutable(PACKAGE_EXECUTABLE.PLAYWRIGHT),
+      ["test", "--config", PLAYWRIGHT_CONFIG_DIRECTORY, `--project=${VISUAL_PROJECT}`, ...scriptArguments()],
+      {
+        env,
+      },
+    ).status
   } finally {
     docker(["stop", container])
   }

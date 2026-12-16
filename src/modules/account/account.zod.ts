@@ -29,15 +29,15 @@ const unlinkAccount = zod.object({
   accountId: idField,
 })
 
-const updateUser = zod.object({
+const changeName = zod.object({
   name: nameSchema,
 })
 
 export const accountZodSchemas = {
   changeEmail,
+  changeName,
   changePassword,
   setPassword,
   signUpWithPassword: signUpWithPasswordSchema,
   unlinkAccount,
-  updateUser,
 }

@@ -4,7 +4,7 @@ description: "Una compra real de cada nivel en el sandbox de Polar y la CLI publ
 metaTitle: "Recorrido del cliente: compras reales contra preview"
 ---
 
-`bun run test:journey` compra una licencia y usa la CLI como lo hace un cliente, en el despliegue de preview en `https://preview.saasyland.com`, que cobra en el sandbox de Polar. `e2e/journey/playwright.config.ts` es una configuración propia, con su propio proyecto de Chromium y sin servidor web, así que ni `test:e2e` ni las comprobaciones de las pull requests la ejecutan; `journey.yml` la ejecuta cada noche y a mano ([CI/CD](#in-ci)). Cada nivel es una prueba propia, con la etiqueta `@core`, `@complete` o `@agency`, las pruebas se ejecutan una tras otra y cada una sigue estos pasos:
+`bun run test:e2e:deployed` compra una licencia y usa la CLI como lo hace un cliente, en el despliegue de preview en `https://preview.saasyland.com`, que cobra en el sandbox de Polar. La suite es el proyecto `deployed` de `e2e/playwright.config.ts`, un proyecto de Chromium sin servidor web que solo existe cuando `PLAYWRIGHT_DEPLOYED` vale `true`, así que ni `test:e2e` ni las comprobaciones de las pull requests la ejecutan; `journey.yml` la ejecuta cada noche y a mano ([CI/CD](#in-ci)). Cada nivel es una prueba propia, con la etiqueta `@core`, `@complete` o `@agency`, las pruebas se ejecutan una tras otra y cada una sigue estos pasos:
 
 1. **Cuenta.** La prueba se registra con una dirección nueva de la bandeja de pruebas de Resend, `delivered+journey-<run>-<tier>@resend.dev`, o `upgrade` en lugar del nivel en la prueba de la subida de nivel, encuentra el correo de verificación a través de la API de Resend y abre su enlace.
 2. **Precio.** `/app/license` debe ofrecer el nivel al precio del país en el que Cloudflare sitúa al runner, según indica `/cdn-cgi/trace`: el precio regional en un país de `PPP_TIERS` y el precio completo en cualquier otro.
@@ -29,7 +29,7 @@ Una ejecución solo sale bien mientras estos ajustes sigan en su sitio:
 
 ## En la CI [#in-ci]
 
-`journey.yml` ejecuta `bun run test:journey`, la suite del recorrido del cliente, contra `https://preview.saasyland.com` según la programación <RepositoryFact name="journeySchedule" /> en UTC y cuando alguien lo lanza a mano:
+`journey.yml` ejecuta `bun run test:e2e:deployed`, la suite del recorrido del cliente, contra `https://preview.saasyland.com` según la programación <RepositoryFact name="journeySchedule" /> en UTC y cuando alguien lo lanza a mano:
 
 ```sh
 gh workflow run journey.yml --ref <branch> -f journey=all
@@ -55,10 +55,10 @@ Preview debe ejecutar un build con la [API de licencias de la CLI](/docs/feature
 ```sh
 bun run test:e2e:install
 bun run polar:verify:preview
-bun run test:journey
+bun run test:e2e:deployed
 ```
 
-`bun run test:journey --grep @core` ejecuta solo la prueba con esa etiqueta. El informe HTML se escribe en `playwright-report/journey/` y un informe JSON en `playwright-report/journey.json`, y las trazas, los vídeos y los directorios de dispositivos de las pruebas fallidas en `test-results/journey/`.
+`bun run test:e2e:deployed --grep @core` ejecuta solo la prueba con esa etiqueta. El informe HTML se escribe en `playwright-report/journey/` y un informe JSON en `playwright-report/journey.json`, y las trazas, los vídeos y los directorios de dispositivos de las pruebas fallidas en `test-results/journey/`.
 
 ## Páginas relacionadas
 

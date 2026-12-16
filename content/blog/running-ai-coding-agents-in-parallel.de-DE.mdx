@@ -161,7 +161,7 @@ Hier haben wir die meisten Stunden verloren, denn ein Server, der auf dem falsch
 
 **Unser Vorfall.** Ein Agent führte die Browser-Suite für seinen Branch aus, und die Ergebnisse beschrieben Code, der nicht auf diesem Branch war. Unsere Playwright-Konfiguration baut und startet die App vor den Tests, es sei denn, unter der URL antwortet bereits ein Server:
 
-```ts title="playwright.config.ts"
+```ts title="e2e/playwright.config.ts"
   webServer: {
     command: isCI ? startCommand : `bun run db:reset:test && bun run build:test && ${startCommand}`,
     reuseExistingServer: !isCI,
@@ -296,7 +296,7 @@ Das Lease-Verfahren ist ein echter Schutz mit einer bekannten Lücke. Laut der D
 
 Die Zusammenfassung eines Agenten schreibt derselbe Prozess, der die Arbeit gemacht hat, und zwar in dem Moment, in dem er am dringendsten fertig sein will. Behandle sie als Behauptung. Prüfe sie mit Dingen, die der Agent nicht schreiben kann: Exit-Codes, dem Commit, auf den ein Pull-Request zeigt, und CI-Läufen auf diesem Commit.
 
-Unsere Definition of Done besteht aus drei Befehlen und den Browser-Specs, die die Änderung berührt, in dieser Reihenfolge, die alle auf dem Branch, der gleich gepusht wird, mit 0 enden müssen: `bun run check`, `bun run test:coverage`, `bun run build:test`, dann `bunx playwright test e2e/specs/<spec>.spec.ts --project=chromium` für jede Spec, die die Änderung berührt, auf einem eigenen freien Port. Die CI führt die ganze Browser-Suite im Pull-Request und noch einmal in der Merge-Queue aus, und ein Pull-Request ist erst fertig, wenn er dort grün ist und `bun scripts/enqueue-pr.ts <number>` ihn in die Queue gestellt hat. Bis zum 21. November endete die lokale Liste mit der ganzen Suite, `bun run test:e2e:pr`; das Update weiter unten sagt, warum sich das geändert hat. AGENTS.md schließt den Absatz mit dem Satz, auf den es am meisten ankommt: Nichts anderes zählt als fertig, auch keine Zusammenfassung, die das behauptet („Nothing else counts as done, including a summary that says it is.“).
+Unsere Definition of Done besteht aus drei Befehlen und den Browser-Specs, die die Änderung berührt, in dieser Reihenfolge, die alle auf dem Branch, der gleich gepusht wird, mit 0 enden müssen: `bun run check`, `bun run test:coverage`, `bun run build:test`, dann `bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium` für jede Spec, die die Änderung berührt, auf einem eigenen freien Port. Die CI führt die ganze Browser-Suite im Pull-Request und noch einmal in der Merge-Queue aus, und ein Pull-Request ist erst fertig, wenn er dort grün ist und `bun scripts/enqueue-pr.ts <number>` ihn in die Queue gestellt hat. Bis zum 21. November endete die lokale Liste mit der ganzen Suite, `bun run test:e2e:pr`; das Update weiter unten sagt, warum sich das geändert hat. AGENTS.md schließt den Absatz mit dem Satz, auf den es am meisten ankommt: Nichts anderes zählt als fertig, auch keine Zusammenfassung, die das behauptet („Nothing else counts as done, including a summary that says it is.“).
 
 **Unser Vorfall: fertig, während noch etwas lief.** Ein Agent meldete seine Aufgabe als erledigt, nachdem `check`, `test:coverage` und `build:test` grün waren und er die Browser-Suite im Hintergrund gestartet hatte. Die Suite war nicht fertig; sie hatte noch keinen Exit-Code.
 

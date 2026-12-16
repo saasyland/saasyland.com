@@ -18,7 +18,7 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 import { LANDING_NAMESPACES } from "~/src/data/landing"
 import { LANDING_PREVIEW_MESSAGE } from "~/src/data/page-builder"
 
-import { HomePending } from "~/src/presentation/components/custom/core-pending"
+import { HomePending } from "~/src/presentation/components/custom/home-pending"
 import { LandingSections, preloadLandingSections } from "~/src/presentation/components/custom/landing-page/sections/landing-sections"
 
 const messageTreeSchema: zod.ZodType<AbstractIntlMessages> = zod.record(

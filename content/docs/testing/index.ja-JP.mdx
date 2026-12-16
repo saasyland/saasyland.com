@@ -32,7 +32,7 @@ metaTitle: "テストと CI：すべての変更をチェックする仕組み"
 bun run check
 bun run test:coverage
 bun run build:test
-bunx playwright test e2e/specs/<spec>.spec.ts --project=chromium
+bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium
 ```
 
 `build:test` はユニットテストでは検証されない Cloudflare の完全なビルドを実行し、最後のコマンドは指定したスペックを Chromium で実行します。対象は、書いたり変更したりしたスペックと、触れたコードをカバーするスペックです。CI と同じく、`bun run test:e2e:pr` はすべてのスペックを Chromium で、`bun run test:e2e` は Chromium と WebKit で実行します。

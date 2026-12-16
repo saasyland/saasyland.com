@@ -8,7 +8,7 @@ import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/r
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
-import { SignOutButton } from "~/src/presentation/components/custom/admin/sign-out-button"
+import { SignOutMenuItem } from "~/src/presentation/components/custom/admin/sign-out-menu-item"
 
 import authSessionMessages from "~/messages/en-US/auth.session.json"
 import { ROUTES } from "~/src/routes"
@@ -35,7 +35,7 @@ const renderSignOut = () => {
   const result = renderWithRouter(
     <IntlProvider locale="en-US" messages={messages}>
       <Menu aria-label="Account">
-        <SignOutButton />
+        <SignOutMenuItem />
       </Menu>
     </IntlProvider>,
     { router },

@@ -30,11 +30,11 @@ import { TIER_PRICES } from "~/src/data/license"
 
 import { checkoutOverlay } from "~/e2e/fixtures/polar-checkout"
 import purchaseEmailMessages from "~/messages/en-US/emails.purchase-confirmation-email.json" with { type: "json" }
-import { CLI_ERROR, CLI_RESULT, type Machine, createMachine, runCli, storedCredentials } from "~/e2e/journey/cli"
-import { deliveredEmailHtml, inboxAddress, verificationLink } from "~/e2e/journey/inbox"
-import { POLAR_SANDBOX_CHECKOUT, PolarCheckoutPage } from "~/e2e/journey/polar-checkout-page"
-import { accountOrders, orderLicenseKey, refundOrder, refundPaidOrders } from "~/e2e/journey/sandbox"
-import { PRODUCT_IDS } from "~/e2e/journey/settings"
+import { CLI_ERROR, CLI_RESULT, type Machine, createMachine, runCli, storedCredentials } from "~/e2e/deployed/cli"
+import { deliveredEmailHtml, inboxAddress, verificationLink } from "~/e2e/deployed/inbox"
+import { POLAR_SANDBOX_CHECKOUT, PolarCheckoutPage } from "~/e2e/deployed/polar-checkout-page"
+import { accountOrders, orderLicenseKey, refundOrder, refundPaidOrders } from "~/e2e/deployed/sandbox"
+import { PRODUCT_IDS } from "~/e2e/deployed/settings"
 
 interface Buyer {
   readonly email: string

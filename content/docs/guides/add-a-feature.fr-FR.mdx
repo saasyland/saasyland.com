@@ -58,7 +58,7 @@ Couvrez les cas d’usage, les composants et la route, listez chaque parcours qu
 bun run check
 bun run test:coverage
 bun run build:test
-bunx playwright test e2e/specs/<spec>.spec.ts --project=chromium
+bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium
 ```
 
 Une fois que la pull request a son numéro, ajoutez son entrée du journal des modifications, `content/changelog/<number>.<locale>.mdx` dans chaque locale ([Entrées du journal des modifications](/docs/conventions/git-workflow#changelog-entries)).

@@ -369,7 +369,7 @@ bun run check
 bun run test:coverage
 bun run build:test
 bun run test:e2e:pr
-bunx playwright test e2e/specs/<spec>.spec.ts --project=chromium
+bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium
 bun scripts/enqueue-pr.ts <number>
 ```
 

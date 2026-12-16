@@ -3,7 +3,7 @@ import { toast } from "sonner"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { ACCOUNT_MUTATION_KEYS } from "~/src/modules/account/account.constants"
-import type { updateUserMutation } from "~/src/modules/account/use-cases/update-user"
+import type { changeNameMutation } from "~/src/modules/account/use-cases/change-name"
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { renderSettings, settingsSession } from "~/src/presentation/components/custom/settings/__test__/fixtures"
@@ -13,16 +13,16 @@ import authSecurityMessages from "~/messages/en-US/auth.security.json"
 import authValidationMessages from "~/messages/en-US/auth.validations.json"
 import errorsMessages from "~/messages/en-US/errors.json"
 
-const updateUserMock = vi.hoisted(() => vi.fn<NonNullable<typeof updateUserMutation.mutationFn>>())
+const changeNameMock = vi.hoisted(() => vi.fn<NonNullable<typeof changeNameMutation.mutationFn>>())
 
-vi.mock(import("~/src/modules/account/use-cases/update-user"), () => ({
-  updateUserMutation: { mutationFn: updateUserMock, mutationKey: ACCOUNT_MUTATION_KEYS.UPDATE_USER },
+vi.mock(import("~/src/modules/account/use-cases/change-name"), () => ({
+  changeNameMutation: { mutationFn: changeNameMock, mutationKey: ACCOUNT_MUTATION_KEYS.CHANGE_NAME },
 }))
 
 const labels = authSecurityMessages.name
 
 beforeEach(() => {
-  updateUserMock.mockReset().mockResolvedValue({ status: true })
+  changeNameMock.mockReset().mockResolvedValue({ status: true })
   vi.spyOn(toast, "success").mockReturnValue(0)
   vi.spyOn(toast, "error").mockReturnValue(0)
 })
@@ -46,7 +46,7 @@ describe("name card", () => {
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledExactlyOnceWith(labels.saved)
     })
-    expect(updateUserMock).toHaveBeenCalledExactlyOnceWith({ name: "Ada Lovelace" }, expect.anything())
+    expect(changeNameMock).toHaveBeenCalledExactlyOnceWith({ name: "Ada Lovelace" }, expect.anything())
     expect(invalidate).toHaveBeenCalledExactlyOnceWith({ queryKey: getCurrentSessionQuery.queryKey })
   })
 
@@ -58,11 +58,11 @@ describe("name card", () => {
     await user.click(screen.getByRole("button", { name: labels.save }))
 
     expect(await screen.findByText(authValidationMessages.nameRequired)).toBeVisible()
-    expect(updateUserMock).not.toHaveBeenCalled()
+    expect(changeNameMock).not.toHaveBeenCalled()
   })
 
   it("reports a name that could not be saved", async () => {
-    updateUserMock.mockRejectedValueOnce(new Error("Network unavailable"))
+    changeNameMock.mockRejectedValueOnce(new Error("Network unavailable"))
     const { invalidate, user } = renderSettings(<NameCard />)
     await user.click(screen.getByRole("button", { name: labels.save }))
 

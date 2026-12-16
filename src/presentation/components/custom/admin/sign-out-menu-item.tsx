@@ -7,7 +7,7 @@ import { useSignOut } from "~/src/hooks/use-sign-out"
 
 import { DropdownMenuItem } from "~/src/presentation/components/shadcn/dropdown-menu"
 
-export const SignOutButton = (): JSX.Element => {
+export const SignOutMenuItem = (): JSX.Element => {
   const t = useTranslations("auth.session")
 
   const { isPending, mutate } = useSignOut()

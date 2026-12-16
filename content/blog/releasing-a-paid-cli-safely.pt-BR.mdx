@@ -421,7 +421,7 @@ O workflow de release, a configuração do Changesets e os campos dos pacotes qu
 
 A verificação não termina na release. A suíte da jornada do cliente do site roda no agendamento <RepositoryFact name="journeySchedule" /> em UTC: ela compra uma licença de cada pacote no sandbox da Polar no deploy de preview e depois conduz a CLI publicada, direto do npm, pela ativação, pelos limites de máquinas, pela desativação e pelo reembolso que encerra a licença:
 
-```ts title="e2e/journey/cli.ts"
+```ts title="e2e/deployed/cli.ts"
 const child = spawn(ENV, ["-i", ...variables, PACKAGE_MANAGER.NPM.exec, "--yes", CLI_PACKAGE_SPEC, ...inputs, "--json"], { cwd: home })
 ```
 

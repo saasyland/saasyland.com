@@ -13,11 +13,11 @@ import { WORKSPACE_CONTENT_CLASS, WORKSPACE_SCROLLER_CLASS, WORKSPACE_SCROLL_RES
 import { SidebarInset, SidebarProvider } from "~/src/presentation/components/shadcn/sidebar"
 
 import { AppPending } from "~/src/presentation/components/custom/app/app-pending"
+import { AppSidebar } from "~/src/presentation/components/custom/app/app-sidebar"
 import { AppBottomNavigation } from "~/src/presentation/components/custom/app/bottom-navigation"
 import { EmailVerificationBanner } from "~/src/presentation/components/custom/app/email-verification-banner"
 import { AppHeader } from "~/src/presentation/components/custom/app/header"
 import { ImpersonationBanner } from "~/src/presentation/components/custom/app/impersonation-banner"
-import { AppSidebar } from "~/src/presentation/components/custom/app/sidebar"
 import { Background } from "~/src/presentation/components/custom/background"
 import { WithdrawalLink } from "~/src/presentation/components/custom/withdrawal-link"
 

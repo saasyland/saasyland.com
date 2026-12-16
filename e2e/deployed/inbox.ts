@@ -4,7 +4,7 @@ import { type ErrorResponse, Resend } from "resend"
 import * as zod from "zod"
 
 import { expect } from "~/e2e/fixtures/test"
-import { JOURNEY_SETTINGS } from "~/e2e/journey/settings"
+import { JOURNEY_SETTINGS } from "~/e2e/deployed/settings"
 
 const VERIFICATION_SUBJECT = "Verify your email address"
 const RECENT_EMAILS = 100

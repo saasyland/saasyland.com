@@ -4,7 +4,7 @@ description: "Ein echter Kauf jedes Pakets in der Polar-Sandbox und die veröffe
 metaTitle: "Journey-Suite: echte Käufe gegen Preview"
 ---
 
-`bun run test:journey` kauft eine Lizenz und nutzt die CLI so wie ein Kunde, auf dem Preview-Deployment unter `https://preview.saasyland.com`, das Zahlungen in der Polar-Sandbox abwickelt. `e2e/journey/playwright.config.ts` ist eine eigene Konfiguration mit einem eigenen Chromium-Projekt und ohne Webserver, deshalb führen `test:e2e` und die Prüfungen von Pull-Requests sie nie aus; `journey.yml` führt sie jede Nacht und von Hand aus ([CI/CD](#in-ci)). Jedes Paket ist ein eigener Test mit dem Tag `@core`, `@complete` oder `@agency`, die Tests laufen nacheinander, und jeder durchläuft diese Schritte:
+`bun run test:e2e:deployed` kauft eine Lizenz und nutzt die CLI so wie ein Kunde, auf dem Preview-Deployment unter `https://preview.saasyland.com`, das Zahlungen in der Polar-Sandbox abwickelt. Die Suite ist das Projekt `deployed` in `e2e/playwright.config.ts`, ein Chromium-Projekt ohne Webserver, das es nur gibt, wenn `PLAYWRIGHT_DEPLOYED` auf `true` steht, deshalb führen `test:e2e` und die Prüfungen von Pull-Requests sie nie aus; `journey.yml` führt sie jede Nacht und von Hand aus ([CI/CD](#in-ci)). Jedes Paket ist ein eigener Test mit dem Tag `@core`, `@complete` oder `@agency`, die Tests laufen nacheinander, und jeder durchläuft diese Schritte:
 
 1. **Konto.** Der Test registriert sich mit einer neuen Adresse des Test-Postfachs von Resend, `delivered+journey-<run>-<tier>@resend.dev`, beim Upgrade-Test mit `upgrade` statt des Pakets, findet die Verifizierungs-E-Mail über die Resend-API und öffnet ihren Link.
 2. **Preis.** `/app/license` muss das Paket zu dem Preis anbieten, der für das Land gilt, in dem Cloudflare den Runner verortet, wie es `/cdn-cgi/trace` meldet: zum regionalen Preis in einem Land aus `PPP_TIERS`, sonst zum vollen Preis.
@@ -29,7 +29,7 @@ Ein Lauf kann nur bestehen, solange diese Einstellungen gesetzt sind:
 
 ## In CI [#in-ci]
 
-`journey.yml` führt `bun run test:journey` aus, die Journey-Suite, gegen `https://preview.saasyland.com`, nach dem Zeitplan <RepositoryFact name="journeySchedule" /> in UTC und wenn jemand ihn von Hand startet:
+`journey.yml` führt `bun run test:e2e:deployed` aus, die Journey-Suite, gegen `https://preview.saasyland.com`, nach dem Zeitplan <RepositoryFact name="journeySchedule" /> in UTC und wenn jemand ihn von Hand startet:
 
 ```sh
 gh workflow run journey.yml --ref <branch> -f journey=all
@@ -55,10 +55,10 @@ Auf Preview muss ein Build mit der [CLI-Lizenz-API](/docs/features/cli-licence-a
 ```sh
 bun run test:e2e:install
 bun run polar:verify:preview
-bun run test:journey
+bun run test:e2e:deployed
 ```
 
-`bun run test:journey --grep @core` führt nur den Test mit diesem Tag aus. Der HTML-Bericht landet in `playwright-report/journey/` und ein JSON-Bericht in `playwright-report/journey.json`, die Traces, Videos und Geräteverzeichnisse fehlgeschlagener Tests in `test-results/journey/`.
+`bun run test:e2e:deployed --grep @core` führt nur den Test mit diesem Tag aus. Der HTML-Bericht landet in `playwright-report/journey/` und ein JSON-Bericht in `playwright-report/journey.json`, die Traces, Videos und Geräteverzeichnisse fehlgeschlagener Tests in `test-results/journey/`.
 
 ## Verwandte Seiten
 

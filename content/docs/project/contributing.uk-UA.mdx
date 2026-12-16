@@ -19,7 +19,7 @@ bun run check
 bun run test:coverage
 bun run build:test
 bun run test:e2e:install
-bunx playwright test e2e/specs/<spec>.spec.ts --project=chromium
+bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium
 ```
 
 `build:test` запускає повну збірку Cloudflare, яку не перевіряють ні `check`, ні модульні тести. Остання команда збирає й запускає тестовий Worker, якщо сервер ще не працює, і виконує в Chromium названі вами специфікації: запускайте ті, що покривають змінене. Коли інший сервер займає <RepositoryFact name="localServerOrigin" /> або кілька робочих дерев запускають свої набори тестів одночасно, дайте кожному запуску власний вільний порт від <RepositoryFact name="testServerFirstPort" /> до <RepositoryFact name="testServerLastPort" /> через `PLAYWRIGHT_BASE_URL` і ніколи не зупиняйте сервер, який запустили не ви, як пояснює [Playwright](/docs/testing/browser-tests#running-beside-other-worktrees). CI запускає всі специфікації в Chromium і у WebKit на pull request і ще раз у черзі злиття, а pull request зливається лише тоді, коли обидва браузери зелені; `bun run test:e2e:pr` запускає весь набір локально в Chromium. Для змін, які можуть поводитися інакше у WebKit, запускайте його і там (`bun run test:e2e`). Коли змінюєте конфігурацію реальних інтеграцій із провайдерами, перевіряйте їх окремо.

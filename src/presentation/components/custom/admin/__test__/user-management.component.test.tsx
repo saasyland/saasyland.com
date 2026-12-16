@@ -24,10 +24,10 @@ import type { createUserMutation } from "~/src/modules/user/use-cases/create-use
 import type { deleteUserMutation } from "~/src/modules/user/use-cases/delete-user"
 import { getUsersPageQuery, getUsersQuery } from "~/src/modules/user/use-cases/get-users"
 import type { impersonateUserMutation } from "~/src/modules/user/use-cases/impersonate-user"
+import type { renameUserMutation } from "~/src/modules/user/use-cases/rename-user"
 import type { setUserPasswordMutation } from "~/src/modules/user/use-cases/set-user-password"
 import type { setUserRoleMutation } from "~/src/modules/user/use-cases/set-user-role"
 import type { unbanUserMutation } from "~/src/modules/user/use-cases/unban-user"
-import type { updateUserMutation } from "~/src/modules/user/use-cases/update-user"
 import { USER_MUTATION_KEYS, USER_QUERY_KEYS } from "~/src/modules/user/user.constants"
 import type { User } from "~/src/modules/user/user.types"
 
@@ -47,7 +47,7 @@ const unban = vi.hoisted(() => vi.fn<NonNullable<typeof unbanUserMutation.mutati
 const remove = vi.hoisted(() => vi.fn<NonNullable<typeof deleteUserMutation.mutationFn>>())
 const resetPassword = vi.hoisted(() => vi.fn<NonNullable<typeof setUserPasswordMutation.mutationFn>>())
 const create = vi.hoisted(() => vi.fn<NonNullable<typeof createUserMutation.mutationFn>>())
-const update = vi.hoisted(() => vi.fn<NonNullable<typeof updateUserMutation.mutationFn>>())
+const update = vi.hoisted(() => vi.fn<NonNullable<typeof renameUserMutation.mutationFn>>())
 const setRole = vi.hoisted(() => vi.fn<NonNullable<typeof setUserRoleMutation.mutationFn>>())
 const impersonate = vi.hoisted(() => vi.fn<NonNullable<typeof impersonateUserMutation.mutationFn>>())
 const removeUserData = vi.hoisted(() => vi.fn<typeof AuthSession.removeUserData>())
@@ -68,8 +68,8 @@ vi.mock(import("~/src/modules/user/use-cases/set-user-password"), () => ({
 vi.mock(import("~/src/modules/user/use-cases/create-user"), () => ({
   createUserMutation: { mutationFn: create, mutationKey: USER_MUTATION_KEYS.CREATE },
 }))
-vi.mock(import("~/src/modules/user/use-cases/update-user"), () => ({
-  updateUserMutation: { mutationFn: update, mutationKey: USER_MUTATION_KEYS.UPDATE },
+vi.mock(import("~/src/modules/user/use-cases/rename-user"), () => ({
+  renameUserMutation: { mutationFn: update, mutationKey: USER_MUTATION_KEYS.RENAME },
 }))
 vi.mock(import("~/src/modules/user/use-cases/set-user-role"), () => ({
   setUserRoleMutation: { mutationFn: setRole, mutationKey: USER_MUTATION_KEYS.SET_ROLE },

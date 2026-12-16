@@ -423,7 +423,7 @@ Der Release-Workflow, die Changesets-Konfiguration und die Paketfelder, die ents
 
 Die Verifikation endet nicht mit dem Release. Die Journey-Suite der Website läuft nach dem Zeitplan <RepositoryFact name="journeySchedule" /> in UTC: Sie kauft jedes Paket in der Sandbox von Polar auf dem Preview-Deployment und steuert dann die veröffentlichte CLI, direkt von npm, durch die Aktivierung, die Gerätelimits, die Deaktivierung und die Erstattung, die die Lizenz beendet:
 
-```ts title="e2e/journey/cli.ts"
+```ts title="e2e/deployed/cli.ts"
 const child = spawn(ENV, ["-i", ...variables, PACKAGE_MANAGER.NPM.exec, "--yes", CLI_PACKAGE_SPEC, ...inputs, "--json"], { cwd: home })
 ```
 

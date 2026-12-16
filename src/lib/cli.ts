@@ -22,6 +22,7 @@ const keepLegalAnswers = (selection: Stack["selection"]): Stack["selection"] => 
       kept[choice.id] = answer.id
     }
   }
+
   return kept
 }
 

@@ -47,6 +47,7 @@ const renderForm = () => {
     </IntlProvider>,
     { queryClient },
   )
+
   return { queryClient, user: userEvent.setup({ delay: null }) }
 }
 

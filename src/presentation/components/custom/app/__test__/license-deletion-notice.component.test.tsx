@@ -50,6 +50,7 @@ const license = (fields: Partial<CurrentLicense> = {}): CurrentLicense => ({
 const renderNotice = (owned: CurrentLicense | undefined) => {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } })
   queryClient.setQueryData(currentLicenseQuery.queryKey, { license: owned })
+
   return renderWithRouter(
     <IntlProvider locale="en-US" messages={messages} timeZone="UTC">
       <ul>

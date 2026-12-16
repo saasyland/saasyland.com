@@ -47,6 +47,7 @@ const NAMESPACE = "pages.admin.users"
 
 export const Route = createFileRoute("/admin/users/all")({
   component: UsersAllPage,
+
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
     const [metadata] = await Promise.all([
@@ -54,8 +55,10 @@ export const Route = createFileRoute("/admin/users/all")({
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
       context.queryClient.query({ ...getUsersQuery, staleTime: "static" }),
     ])
+
     return { locale, metadata }
   },
+
   head: pageHead(ROUTES.ADMIN.USERS.ALL),
   pendingComponent: AdminUsersAllPending,
   staticData: { namespaces: [NAMESPACE] },

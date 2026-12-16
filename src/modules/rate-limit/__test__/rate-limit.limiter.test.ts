@@ -33,6 +33,7 @@ const countersOf = ({ key }: RateLimitInput) => db.select({ attempts: rateLimit.
 
 const countAll = async (limits: readonly [RateLimitInput, ...RateLimitInput[]]): Promise<RateLimitDecision> => {
   const { decision, statements } = rateLimitBatch(limits)
+
   return decision(await db.batch(statements))
 }
 
@@ -215,6 +216,7 @@ describe("recipient email limits", () => {
       expect(await recipientAllowance(recipient)).toStrictEqual({ allowed: true, retryAfter: 0 })
       await withinRecipientRateLimit(recipient)
     }
+
     vi.setSystemTime(Date.now() + HOUR_MS / 4)
 
     expect(await recipientAllowance({ ...recipient, recipient: " ada@example.test " })).toStrictEqual({ allowed: false, retryAfter: 2700 })

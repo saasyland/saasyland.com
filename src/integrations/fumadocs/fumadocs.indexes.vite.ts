@@ -78,6 +78,7 @@ export const contentIndexes = (): Plugin => {
 
   const localeOf = async (candidate: string | undefined): Promise<Locale> => {
     const { locales } = await contentIndexesOf()
+
     const locale = locales.find((supported) => supported === candidate)
     if (locale === undefined) {
       throw new Error(`No content index for the locale ${String(candidate)}`)
@@ -103,8 +104,10 @@ export const contentIndexes = (): Plugin => {
   const localeIndexOf = async ({ kind, locale }: { kind: zod.infer<typeof localeIndexKindSchema>; locale: Locale }): Promise<unknown> => {
     if (kind === BLOG_INDEX) {
       const { blog } = await contentIndexesOf()
+
       return blog(locale)
     }
+
     const { pages, tree } = await docsIndexOf(locale)
     if (kind === DOCS_PAGES) {
       return pages
@@ -120,9 +123,11 @@ export const contentIndexes = (): Plugin => {
         await Promise.all(locales.map((locale) => searchIndexOf(locale)))
       }
     },
+
     configResolved({ base, command, root }) {
       Object.assign(config, { base, root, serving: command === "serve" })
     },
+
     configureServer(server) {
       server.middlewares.use(SEARCH_INDEX_ROUTE, (request, response, next) => {
         const respond = async (): Promise<void> => {
@@ -139,8 +144,10 @@ export const contentIndexes = (): Plugin => {
         void respond()
       })
     },
+
     load: {
       filter: { id: RESOLVED_MODULE_IDS },
+
       async handler(id) {
         const module = id.slice(RESOLVED.length)
         if (config.serving) {
@@ -148,6 +155,7 @@ export const contentIndexes = (): Plugin => {
             this.addWatchFile(join(config.root, file))
           }
         }
+
         const { locales } = await contentIndexesOf()
 
         if (module === MODULE_ID) {
@@ -160,6 +168,7 @@ export const contentIndexes = (): Plugin => {
               if (config.serving) {
                 return [locale, `${SEARCH_INDEX_ROUTE}${SEARCH_INDEX}${locale}${SEARCH_INDEX_EXTENSION}`] as const
               }
+
               const json = await searchIndexOf(locale)
               const fileName = `${ASSETS_DIRECTORY}${SEARCH_INDEX}${locale}-${hashOf(json)}${SEARCH_INDEX_EXTENSION}`
               if (this.environment.config.consumer === CLIENT) {
@@ -184,6 +193,7 @@ export const contentIndexes = (): Plugin => {
       filter: { id: MODULE_IDS },
       handler: (id) => `${RESOLVED}${id}`,
     },
+
     watchChange(id) {
       if (!relative(join(config.root, CONTENT_DIRECTORY), id).startsWith("..")) {
         builds.clear()

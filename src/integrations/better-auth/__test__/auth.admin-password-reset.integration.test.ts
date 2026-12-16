@@ -19,6 +19,7 @@ const NEW_PASSWORD = "AdminChosenSecret1!"
 const signedInAdmin = async () => {
   const admin = await signUpAndVerify()
   await promoteToAdmin(admin.userId)
+
   return admin
 }
 

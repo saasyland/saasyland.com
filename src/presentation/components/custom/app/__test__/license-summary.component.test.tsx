@@ -26,6 +26,7 @@ const activationsMock = vi.hoisted(() => vi.fn<() => ReturnType<typeof getCurren
 
 vi.mock(import("~/src/modules/license/use-cases/get-current-license-activations"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return { ...actual, licenseActivationsQuery: (input) => ({ ...actual.licenseActivationsQuery(input), queryFn: activationsMock }) }
 })
 
@@ -63,6 +64,7 @@ const licenseOf = (overrides: Partial<Pick<License["select"], "polarLicenseKeyId
 const renderSummary = (license: ReturnType<typeof licenseOf> | undefined) => {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   queryClient.setQueryData(currentLicenseQuery.queryKey, { license })
+
   return renderWithRouter(
     <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")} timeZone={I18N.DEFAULT_TIMEZONE}>
       <LicenseSummary />

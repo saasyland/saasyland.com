@@ -106,14 +106,17 @@ const NAMESPACES = ["auth.validations", "flow-features", "fumadocs", "stack", "s
 
 export const Route = createFileRoute("/_site/docs")({
   component: DocumentationLayout,
+
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
     const [{ tree }] = await Promise.all([
       loadDocsIndex(locale),
       preloadNamespaces({ locale, namespaces: NAMESPACES, queryClient: context.queryClient }),
     ])
+
     return { tree }
   },
+
   head: () => ({ links: [{ href: docsCss, rel: "stylesheet" }] }),
   pendingComponent: DocsPending,
   staticData: { contentId: DOCS_CONTENT_ID, namespaces: NAMESPACES },

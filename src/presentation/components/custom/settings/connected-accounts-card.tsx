@@ -72,9 +72,11 @@ export const ConnectedAccountsCard = (): JSX.Element => {
 
   const disconnect = useMutation({
     ...unlinkAccountMutation,
+
     onError: (error) => {
       toast.error(errorMessage(error))
     },
+
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ACCOUNT_QUERY_KEYS.ALL }),
   })
 

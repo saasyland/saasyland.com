@@ -50,6 +50,7 @@ const GeneratedStack = (): JSX.Element => {
     <p className="mt-4 max-w-2xl text-lead text-pretty text-muted-foreground">
       {t.rich("stack", {
         ...values,
+
         roadmap: (chunks: ReactNode) => (
           <RouterLink
             className="rounded-sm text-foreground underline underline-offset-4 outline-none hover:text-muted-foreground data-focus-visible:outline-2 data-focus-visible:outline-offset-4 data-focus-visible:outline-ring data-focus-visible:outline-solid"

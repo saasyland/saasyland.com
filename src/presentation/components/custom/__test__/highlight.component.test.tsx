@@ -27,10 +27,12 @@ describe("group highlights", () => {
       </MotionProvider>,
     )
     const first = screen.getByText("First").closest(".first")
+
     const second = screen.getByText("Second").closest(".second")
     if (!first || !second) {
       throw new Error("Highlight items missing")
     }
+
     expect(container.querySelector(`${element}.group`)).toHaveClass("isolate")
     expect(first.tagName).toBe(item)
     expect(glowOf(first)).toBeNull()
@@ -60,10 +62,12 @@ describe("group highlights", () => {
       </MotionProvider>,
     )
     const first = screen.getByText("First").closest(".first")
+
     const second = screen.getByText("Second").closest(".second")
     if (!first || !second) {
       throw new Error("Highlight items missing")
     }
+
     expect(first.parentElement).toHaveStyle({ marginTop: "4px" })
     act(() => {
       screen.getByRole("link", { name: "First" }).focus()
@@ -114,10 +118,12 @@ describe("group highlights", () => {
       </MotionProvider>,
     )
     const open = screen.getByText("Open").closest(".open")
+
     const recording = screen.getByText("Recording").closest(".recording")
     if (!open || !recording) {
       throw new Error("Highlight items missing")
     }
+
     fireEvent.mouseEnter(open)
     expect(glowOf(open)).toHaveClass("z-10")
     fireEvent.mouseEnter(recording)

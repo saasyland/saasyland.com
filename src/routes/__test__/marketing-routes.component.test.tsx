@@ -90,6 +90,7 @@ const sectionOf = (heading: HTMLElement): HTMLElement => {
   if (!container) {
     throw new Error("Missing section")
   }
+
   return container
 }
 
@@ -143,6 +144,7 @@ const createMarketingRouter = (path: string, seeds: readonly QuerySeed[]) => {
   for (const seed of [...QUERY_SEEDS, ...seeds]) {
     seed(queryClient)
   }
+
   const root = createRootRouteWithContext<RouterContext>()({ component: Outlet })
   Object.assign(SiteRoute.options, { getParentRoute: () => root, id: "_site" })
   Object.assign(MarketingRoute.options, { getParentRoute: () => SiteRoute, id: "_marketing" })
@@ -155,6 +157,7 @@ const createMarketingRouter = (path: string, seeds: readonly QuerySeed[]) => {
   for (const { path: routePath, route } of DOCUMENT_ROUTES) {
     Object.assign(route.options, { getParentRoute: () => MarketingRoute, id: routePath, path: routePath })
   }
+
   Object.assign(NotFoundRoute.options, { getParentRoute: () => MarketingRoute, id: "/$", path: "/$" })
   const marketing = MarketingRoute.addChildren([
     AffiliatesRoute,
@@ -165,6 +168,7 @@ const createMarketingRouter = (path: string, seeds: readonly QuerySeed[]) => {
     RefundsRoute,
     TermsRoute,
   ])
+
   return createRouter({
     context: { queryClient },
     defaultNotFoundComponent: DefaultNotFound,
@@ -185,6 +189,7 @@ const renderRoute = async (path: string, seeds: readonly QuerySeed[] = []) => {
     </QueryClientProvider>,
   )
   await act(() => router.load())
+
   return router
 }
 
@@ -211,6 +216,7 @@ afterEach(() => {
   for (const router of routers) {
     router.options.context.queryClient.clear()
   }
+
   routers.length = 0
   vi.unstubAllGlobals()
 })
@@ -231,6 +237,7 @@ describe("public route content", () => {
       expect(heading).toBeVisible()
       expect(heading.nextElementSibling?.textContent).toBe(legalText(section.body))
     }
+
     expect(router.state.matches.at(-1)?.loaderData).toMatchObject({ locale: "en-US", metadata: copy.metadata })
     expect(router.state.matches.at(-1)?.status).toBe("success")
   })

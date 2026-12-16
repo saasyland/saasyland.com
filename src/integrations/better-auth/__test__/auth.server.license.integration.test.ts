@@ -47,11 +47,13 @@ const licensedAccount = async (status: LicenseStatus) => {
     reference: `order-${licenseId}`,
     userId: buyer.userId,
   })
+
   return { ...buyer, licenseId, withdrawalId }
 }
 
 const keptLicense = async (licenseId: string) => {
   const [row] = await db.select().from(license).where(eq(license.id, licenseId))
+
   return row
 }
 
@@ -60,6 +62,7 @@ const keptWithdrawal = async (withdrawalId: string) => {
     .select({ licenseId: withdrawal.licenseId, userId: withdrawal.userId })
     .from(withdrawal)
     .where(eq(withdrawal.id, withdrawalId))
+
   return row
 }
 

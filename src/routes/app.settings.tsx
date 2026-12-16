@@ -74,6 +74,7 @@ const NAMESPACE = "pages.app.settings"
 export const Route = createFileRoute("/app/settings")({
   validateSearch: settingsSearchSchema,
   component: SettingsPage,
+
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
     const [metadata] = await Promise.all([
@@ -84,8 +85,10 @@ export const Route = createFileRoute("/app/settings")({
       context.queryClient.query({ ...getNewsletterSubscriptionQuery, staleTime: "static" }),
       ...ACCOUNT_DELETION_NOTICES.map(({ load }) => load({ queryClient: context.queryClient })),
     ])
+
     return { locale, metadata }
   },
+
   head: pageHead(ROUTES.APP.SETTINGS.INDEX),
   pendingComponent: AppSettingsPending,
   search: { middlewares: [onlyDeclaredSearch(settingsSearchSchema), stripSearchParams({ tab: SETTINGS_TAB.PROFILE })] },

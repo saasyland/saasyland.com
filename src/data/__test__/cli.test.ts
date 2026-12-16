@@ -49,6 +49,7 @@ it("labels every question, option and extra of the stack in the configurator's m
   for (const choice of STACK_CHOICES) {
     expect(sorted(Object.keys(stackMessages[choice.id].options))).toStrictEqual(sorted(choice.options.map((option) => option.id)))
   }
+
   expect(sorted(Object.keys(stackMessages.extras.options))).toStrictEqual(sorted(STACK_EXTRAS.map((extra) => extra.id)))
 })
 
@@ -57,6 +58,7 @@ it("counts a CLI module as optional only when its question can be answered with 
   for (const choiceId of optionalChoices) {
     expect(STACK_CHOICES.find((choice) => choice.id === choiceId)?.options.map((option) => option.id)).toContain(NONE)
   }
+
   expect(REPOSITORY_FACTS).toMatchObject({
     cliExtras: STACK_EXTRAS.length,
     cliModules: STACK_MODULES.length,
@@ -78,12 +80,15 @@ it("rules an option out only by answers to earlier questions, and explains every
     for (const choiceId of ruled(choice.options)) {
       expect(asked).toContain(choiceId)
     }
+
     expect("note" in stackMessages[choice.id]).toBe(ruled(choice.options).length > 0)
     asked.push(choice.id)
   }
+
   for (const choiceId of ruled(STACK_EXTRAS)) {
     expect(asked).toContain(choiceId)
   }
+
   expect(stackMessages.extras.note).not.toBe("")
 })
 

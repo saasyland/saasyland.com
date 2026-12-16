@@ -35,6 +35,7 @@ const RANGE = TIME_RANGE.LAST_30_DAYS
 const withTraffic = (traffic: Traffic) => {
   const queryClient = adminQueryClient()
   queryClient.setQueryData(trafficQuery({ range: RANGE }).queryKey, traffic)
+
   return queryClient
 }
 

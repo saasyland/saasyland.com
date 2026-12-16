@@ -44,11 +44,13 @@ const addLink = (lessonId: string, url = "/docs/features/courses") =>
 
 const attachmentRow = async (attachmentId: string) => {
   const [row] = await db.select().from(lessonAttachment).where(eq(lessonAttachment.id, attachmentId))
+
   return row
 }
 
 const storedText = async (key: string): Promise<string | null> => {
   const object = await env.MEDIA.get(key)
+
   return object && new Response(object.body).text()
 }
 
@@ -58,6 +60,7 @@ const attachmentOrder = async (lessonId: string): Promise<string[]> => {
     .from(lessonAttachment)
     .where(eq(lessonAttachment.lessonId, lessonId))
     .orderBy(asc(lessonAttachment.position))
+
   return rows.map(({ id }) => id)
 }
 

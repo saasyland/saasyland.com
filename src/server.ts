@@ -12,6 +12,7 @@ export default {
   async fetch(request: Request, env: Cloudflare.Env): Promise<Response> {
     const url = new URL(request.url)
     const { pathname, protocol } = url
+
     const handler = REQUEST_HANDLERS.find(({ pathPrefix }) => pathname.startsWith(pathPrefix))
     if (handler) {
       return withSecurityHeaders(await handler.fetch(request), { policy: BASE_CONTENT_SECURITY_POLICY, protocol })
@@ -30,8 +31,10 @@ export default {
     if (isSelfFramed(pathname)) {
       return withSelfFraming(response, { policy, protocol })
     }
+
     return withSecurityHeaders(response, { policy, protocol })
   },
+
   async scheduled(controller: ScheduledController): Promise<void> {
     await Promise.all(SCHEDULED_TASKS.filter(({ schedule }) => schedule === controller.cron).map(({ run }) => run()))
   },

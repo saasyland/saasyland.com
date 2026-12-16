@@ -100,6 +100,7 @@ export const Route = createFileRoute("/_site/_marketing/blog/")({
     tag: searchParam(TOPIC),
   }),
   component: BlogIndexPage,
+
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
     const [metadata, messages, index] = await Promise.all([
@@ -127,6 +128,7 @@ export const Route = createFileRoute("/_site/_marketing/blog/")({
       updated: summarize(updated),
     }
   },
+
   head: ({ loaderData }) =>
     buildPageHead({
       description: loaderData?.metadata.description,
@@ -135,6 +137,7 @@ export const Route = createFileRoute("/_site/_marketing/blog/")({
       sequence: blogArchiveSequence({ page: BLOG_ARCHIVE.FIRST_PAGE, pages: loaderData?.pages ?? BLOG_ARCHIVE.FIRST_PAGE }),
       title: loaderData?.metaTitle,
     }),
+
   pendingComponent: BlogIndexPending,
   search: { middlewares: [stripSearchParams(SEARCH_DEFAULTS)] },
   staticData: { namespaces: [NAMESPACE] },

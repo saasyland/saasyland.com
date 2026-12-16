@@ -29,6 +29,7 @@ const pathOf = ({ fullPath }: { readonly fullPath: string }): string => fullPath
 
 const AdminWorkspace = (): null => {
   useWorkspacePreload(ROUTES.ADMIN.INDEX)
+
   return null
 }
 
@@ -49,6 +50,7 @@ const renderWorkspace = () => {
   const router = createTestRouter(ROUTES.ADMIN.INDEX, routeTree)
   const loadRouteChunk = vi.spyOn(router, "loadRouteChunk").mockResolvedValue(undefined)
   const view = renderWithRouter(<AdminWorkspace />, { router })
+
   return { loadRouteChunk, view }
 }
 
@@ -59,6 +61,7 @@ beforeEach(() => {
   vi.stubGlobal("requestIdleCallback", (callback: IdleRequestCallback) => {
     lastHandle += 1
     idleCallbacks.set(lastHandle, callback)
+
     return lastHandle
   })
   vi.stubGlobal("cancelIdleCallback", (handle: number) => {

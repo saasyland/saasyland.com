@@ -25,6 +25,7 @@ vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
 
 vi.mock(import("~/src/integrations/drizzle-orm/drizzle.database"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return { ...actual, db: Object.assign(actual.db, { update: dbMocks.updateMock }) }
 })
 

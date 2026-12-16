@@ -33,10 +33,12 @@ const licenseKeyMock = vi.hoisted(() => vi.fn<() => Promise<{ key: string | null
 
 vi.mock(import("~/src/modules/license/use-cases/get-current-license"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return { ...actual, licenseSetupQuery: { ...actual.licenseSetupQuery, queryFn: currentLicenseMock } }
 })
 vi.mock(import("~/src/modules/license/use-cases/get-current-license-key"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return { ...actual, licenseKeySetupQuery: { ...actual.licenseKeySetupQuery, queryFn: licenseKeyMock } }
 })
 
@@ -48,6 +50,7 @@ const renderCard = (
   queryClient.setQueryData(currentLicenseQuery.queryKey, { license })
   queryClient.setQueryData(LICENSE_QUERY_KEYS.KEY, { key })
   queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture())
+
   return renderWithRouter(
     <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
       {ui}

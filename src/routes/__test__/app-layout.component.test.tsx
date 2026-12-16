@@ -77,6 +77,7 @@ const { account, navigation } = pagesAppSidebarMessages
 
 vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return { ...actual, getCurrentSessionQuery: { ...actual.getCurrentSessionQuery, queryFn: sessionRequest } }
 })
 vi.mock("~/src/presentation/components/custom/courses/course-progress-badge", () => ({
@@ -84,6 +85,7 @@ vi.mock("~/src/presentation/components/custom/courses/course-progress-badge", ()
 }))
 vi.mock("~/src/presentation/components/custom/app/license-overview", () => ({
   LicenseOverview: () => <section aria-label={SUMMARY_SECTION} />,
+
   loadLicenseOverview: ({ queryClient }: { readonly queryClient: QueryClient }) =>
     queryClient.query({ queryFn: summaryRequest, queryKey: SUMMARY_QUERY_KEY, staleTime: "static" }),
 }))
@@ -146,6 +148,7 @@ const renderApp = async (path: string, locale: SupportedLocale = "en-US") => {
     </QueryClientProvider>,
   )
   await act(() => router.load())
+
   return { queryClient, router, user: userEvent.setup({ delay: null }) }
 }
 
@@ -161,6 +164,7 @@ beforeEach(() => {
     vi.spyOn(notice, "load").mockResolvedValue(undefined)
     vi.spyOn(notice, "Notice").mockImplementation(() => <li>{noticeText(notice.key)}</li>)
   }
+
   confirmDeletionMock.mockReset().mockResolvedValue({ message: "User deleted", success: true })
   vi.spyOn(toast, "success").mockReturnValue(0)
   vi.spyOn(toast, "error").mockReturnValue(0)
@@ -209,6 +213,7 @@ describe("customer workspace routes", () => {
     for (const section of [LICENSE_SECTION, COURSES_SECTION, QUICK_START_SECTION, ORDERS_SECTION, SUPPORT_SECTION]) {
       expect(screen.getByRole("region", { name: section })).toBeInTheDocument()
     }
+
     expect(loadSectionMock).toHaveBeenCalledTimes(2)
     expect(queryClient.getQueryData(messagesQueryOptions({ locale: "en-US", namespace: "pages.app.sidebar" }).queryKey)).toBeDefined()
     expect(summaryRequest).toHaveBeenCalledOnce()
@@ -241,6 +246,7 @@ describe("customer workspace routes", () => {
     for (const { load } of ACCOUNT_DELETION_NOTICES) {
       expect(load).toHaveBeenCalledOnce()
     }
+
     expect(summaryRequest).not.toHaveBeenCalled()
     expect(router.state.matches.at(-1)?.meta).toEqual(
       expect.arrayContaining([expect.objectContaining({ content: pagesAppSettingsMessages.metadata.description, name: "description" })]),
@@ -329,6 +335,7 @@ describe("account deletion page", () => {
       expect(screen.getByText(noticeText(key))).toBeVisible()
       expect(load).toHaveBeenCalledOnce()
     }
+
     expect(screen.getByRole("link", { name: confirm.keep })).toHaveAttribute("href", ROUTES.APP.SETTINGS.INDEX)
     expect(confirmDeletionMock).not.toHaveBeenCalled()
 

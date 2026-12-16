@@ -68,6 +68,7 @@ export const blogHighlights = (posts: BlogIndex) => {
   for (const { url } of latest) {
     shown.add(url)
   }
+
   const updated = posts
     .filter((post) => !shown.has(post.url) && isRevised(post))
     .toSorted((first, second) => lastChange(second) - lastChange(first))

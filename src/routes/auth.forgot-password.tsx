@@ -40,14 +40,17 @@ export const Route = createFileRoute("/auth/forgot-password")({
     email: searchText(),
   }),
   component: ForgotPasswordPage,
+
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
     const [metadata] = await Promise.all([
       loadPageMetadata({ locale, namespace: NAMESPACE }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
     ])
+
     return { locale, metadata }
   },
+
   head: pageHead(ROUTES.AUTH.FORGOT_PASSWORD),
   pendingComponent: ForgotPasswordPending,
   staticData: { namespaces: [NAMESPACE] },

@@ -30,6 +30,7 @@ const changeEmailMock = vi.hoisted(() => vi.fn<NonNullable<typeof ChangeEmailUse
 
 vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return { ...actual, getCurrentSessionQuery: { ...actual.getCurrentSessionQuery, queryFn: sessionRequest } }
 })
 vi.mock(import("~/src/modules/account/use-cases/change-email"), () => ({
@@ -43,6 +44,7 @@ const SETTINGS_PAGE = `${ROUTES.APP.SETTINGS.INDEX}?tab=${SETTINGS_TAB.PROFILE}`
 
 const sessionWith = ({ email = createAuthSessionFixture().user.email, emailVerified = true } = {}): Session => {
   const session = createAuthSessionFixture()
+
   return { ...session, user: { ...session.user, email, emailVerified } }
 }
 
@@ -56,6 +58,7 @@ const renderForm = (session: Session | null, path = SETTINGS_PAGE) => {
     </IntlProvider>,
     { queryClient, router: createTestRouter(path) },
   )
+
   return { onDone, user: userEvent.setup({ delay: null }) }
 }
 

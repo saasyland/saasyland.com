@@ -30,15 +30,19 @@ export const useEmailLinkResend = <Input extends { readonly email: string }>(lin
 
   const resend = useMutation({
     ...link,
+
     onError: (error) => {
       toast.error(errorMessage(error))
     },
+
     onSuccess: (result, { email }) => {
       if (result.sent) {
         setOutcome({ email, sent: true })
         start(RESEND_COOLDOWN_SECONDS)
+
         return
       }
+
       setOutcome({ retryAt: new Date(Date.now() + result.retryAfterSeconds * MILLISECONDS_PER_SECOND), sent: false })
       start(result.retryAfterSeconds)
     },
@@ -48,10 +52,12 @@ export const useEmailLinkResend = <Input extends { readonly email: string }>(lin
     cooldownSeconds: remainingSeconds,
     isPending: resend.isPending,
     outcome,
+
     send: (input) => {
       if (resend.isPending || remainingSeconds > 0) {
         return
       }
+
       resend.mutate(input)
     },
   }

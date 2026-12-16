@@ -147,9 +147,11 @@ const DeletePolarDiscountDialog = ({ discount, isOpen, onOpenChange }: DeletePol
 
   const remove = useMutation({
     ...deletePolarDiscountMutation,
+
     onError: (error) => {
       toast.error(errorMessage(error))
     },
+
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: POLAR_DISCOUNTS_QUERY_KEY })
       toast.success(t("success", { code: discount.code }))
@@ -250,6 +252,7 @@ export const usePolarDiscountColumns = (): DataGridColumn<PolarDiscountCode>[] =
           header: t("headers.status"),
           meta: {
             export: ({ status }) => t(`statusLabels.${status}`),
+
             filter: {
               kind: DATA_GRID_FILTER.MULTI_SELECT,
               options: POLAR_DISCOUNT_STATUSES.map((value) => ({ label: t(`statusLabels.${value}`), value })),

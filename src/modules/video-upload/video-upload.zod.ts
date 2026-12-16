@@ -23,6 +23,7 @@ const videoFileName = zod
     const extension = videoUploadExtension(name)
     if (extension === undefined) {
       context.addIssue({ code: "custom", input: name, message: "videoTypeUnsupported" })
+
       return zod.NEVER
     }
 

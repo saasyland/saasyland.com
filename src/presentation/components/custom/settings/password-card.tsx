@@ -91,6 +91,7 @@ const ChangePasswordForm = (): JSX.Element => {
 
   const changePassword = useMutation({
     ...changePasswordMutation,
+
     onSuccess: async () => {
       await refreshAfterPasswordSaved()
       toast.success(t("updated"))
@@ -100,20 +101,25 @@ const ChangePasswordForm = (): JSX.Element => {
   const form = useForm({
     defaultValues: { currentPassword: "", newPassword: "" },
     listeners: { onBlur: validateOnBlur },
+
     onSubmit: ({ formApi, value }) => {
       changePassword.mutate(value, {
         onError: (error) => {
           if (error.message === AUTH_ERRORS.PASSWORD_COMPROMISED) {
             showFieldError(formApi, { controlId: "newPassword", field: "newPassword", message: error.message })
+
             return
           }
+
           toast.error(errorMessage(error))
         },
+
         onSuccess: () => {
           formApi.reset()
         },
       })
     },
+
     validators: { onChange: changePasswordSchema },
   })
 
@@ -144,6 +150,7 @@ const SetPasswordForm = (): JSX.Element => {
 
   const setPassword = useMutation({
     ...setPasswordMutation,
+
     onSuccess: async () => {
       await refreshAfterPasswordSaved()
       toast.success(t("added"))
@@ -153,20 +160,25 @@ const SetPasswordForm = (): JSX.Element => {
   const form = useForm({
     defaultValues: { newPassword: "" },
     listeners: { onBlur: validateOnBlur },
+
     onSubmit: ({ formApi, value }) => {
       setPassword.mutate(value, {
         onError: (error) => {
           if (error.message === AUTH_ERRORS.PASSWORD_COMPROMISED) {
             showFieldError(formApi, { controlId: "newPassword", field: "newPassword", message: error.message })
+
             return
           }
+
           toast.error(errorMessage(error))
         },
+
         onSuccess: () => {
           formApi.reset()
         },
       })
     },
+
     validators: { onChange: setPasswordSchema },
   })
 

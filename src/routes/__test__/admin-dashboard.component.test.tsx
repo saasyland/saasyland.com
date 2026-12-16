@@ -84,10 +84,12 @@ const renderDashboard = async (queryClient: QueryClient, path: string = ROUTES.A
   Object.assign(DashboardRoute.options, {
     getParentRoute: () => admin,
     id: "/admin/",
+
     loader: () => ({
       locale: I18N.DEFAULT_LOCALE,
       metadata: { description: pagesAdminDashboardMessages.metadata.description, title: pagesAdminDashboardMessages.metadata.title },
     }),
+
     path: "/",
   })
   const router = createRouter({
@@ -105,6 +107,7 @@ const renderDashboard = async (queryClient: QueryClient, path: string = ROUTES.A
     </QueryClientProvider>,
   )
   await act(() => router.load())
+
   return router
 }
 
@@ -172,10 +175,12 @@ describe("admin dashboard", () => {
     vi.spyOn(DashboardRoute, "useSearch").mockReturnValue({ period: DEFAULT_PERIOD })
     const pending = Promise.withResolvers<null>()
     const queryClient = adminQueryClient()
+
     const Page = DashboardRoute.options.component
     if (!Page) {
       throw new Error("Missing dashboard page")
     }
+
     const root = createRootRoute({
       component: () => (
         <QueryClientProvider client={queryClient}>

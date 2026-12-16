@@ -27,6 +27,7 @@ export const sendExistingAccountEmail = async ({
 }): Promise<void> => {
   if (!(await withinRecipientRateLimit({ kind: ACCOUNT_EMAIL_PURPOSE.EXISTING_ACCOUNT, recipient: user.email }))) {
     console.warn("[email] existing account email not sent: the recipient reached the hourly limit")
+
     return
   }
 

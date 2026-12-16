@@ -29,6 +29,7 @@ const deactivateMock = vi.hoisted(() => vi.fn<NonNullable<typeof deactivateLicen
 
 vi.mock(import("~/src/modules/license/use-cases/get-current-license-activations"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return { ...actual, licenseActivationsQuery: (input) => ({ ...actual.licenseActivationsQuery(input), queryFn: activationsMock }) }
 })
 vi.mock(import("~/src/modules/license/use-cases/deactivate-license"), () => ({
@@ -65,6 +66,7 @@ const renderActivations = () => {
     </IntlProvider>,
     { queryClient },
   )
+
   return { ...view, user: userEvent.setup({ delay: null }) }
 }
 
@@ -74,6 +76,7 @@ const freeSlotOf = (label: string): HTMLElement => {
   if (row === undefined) {
     throw new Error(`No machine row shows ${label}`)
   }
+
   return within(row).getByRole("button", { name: copy.deactivateLabel.replace("{machine}", label) })
 }
 

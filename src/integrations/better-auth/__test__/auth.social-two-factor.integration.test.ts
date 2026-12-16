@@ -40,6 +40,7 @@ const cookieJar = (headers: Headers, jar = new Map<string, string>()): Map<strin
   for (const cookie of headers.getSetCookie()) {
     const [pair = "", ...attributes] = cookie.split(";")
     const [name = "", value = ""] = pair.split("=", 2)
+
     const expired = value === "" || attributes.some((attribute) => attribute.trim().toLowerCase() === "max-age=0")
     if (expired) {
       jar.delete(name)
@@ -47,6 +48,7 @@ const cookieJar = (headers: Headers, jar = new Map<string, string>()): Map<strin
       jar.set(name, value)
     }
   }
+
   return jar
 }
 
@@ -70,6 +72,7 @@ const signInWithGitHub = async (email: string, callbackURL = CALLBACK_URL) => {
   const headers = browserHeaders({ cookie: cookieHeader(jar) })
   const callback = await auth.handler(browserRequest(`${oauthCallbackPath(AUTH_PROVIDER.GITHUB)}?${query}`, { headers }))
   await flushWaitUntil()
+
   return { callback, jar: cookieJar(callback.headers, jar) }
 }
 

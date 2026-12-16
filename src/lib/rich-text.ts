@@ -26,6 +26,7 @@ export const locateParts = (source: string, parts: readonly string[]): TextPart[
     located.push({ offset, text })
     cursor = offset + text.length
   }
+
   return located
 }
 

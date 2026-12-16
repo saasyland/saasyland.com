@@ -105,6 +105,7 @@ const polarMachines = ({ grant }: Buyer, details: Api["activateRequest"]["body"]
 const failingPolar = (method: string, answer: (request: Request) => Promise<Response>): void => {
   vi.stubGlobal("fetch", (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
     const request = new Request(input, init)
+
     return request.method === method ? answer(request) : fetchFromProviders(request)
   })
 }
@@ -599,6 +600,7 @@ describe("rate limits", () => {
       for (let request = 0; request < requests; request++) {
         await getLicense({ address: sentFrom(request), key, machine: STUDIO })
       }
+
       const refused = activationFrom(key, refusedFrom)
 
       const { result } = await exchange(API_ENDPOINT.ACTIVATE, licenseApiHandlers.activate, refused)

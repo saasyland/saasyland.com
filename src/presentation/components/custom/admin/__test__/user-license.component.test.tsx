@@ -76,6 +76,7 @@ const renderCard = (license: License["userLicense"], machines: readonly License[
     title: { course: { "en-US": "The walkthrough" }, lesson: { "en-US": "Billing" } },
   })
   queryClient.setQueryData(lessonTitleQuery({ lessonId: "lesson-gone" }).queryKey, { title: undefined })
+
   return renderAdmin(<UserLicense userId={USER_ID} />, { queryClient })
 }
 
@@ -83,10 +84,12 @@ const detail = (label: string): string | null => screen.getByText(label, { selec
 
 const card = async (): Promise<HTMLElement> => {
   const heading = await screen.findByRole("heading", { level: 2, name: labels.title })
+
   const container = heading.closest<HTMLElement>("[data-slot=card]")
   if (container === null) {
     throw new Error("The licence heading is outside a card")
   }
+
   return container
 }
 

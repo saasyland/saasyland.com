@@ -88,6 +88,7 @@ const readPostFiles = async (credentials: GitHubAppCredentials, { ref, slug }: {
 export const isValidPostSource = (source: string): boolean => {
   try {
     const { content, data } = frontmatter(source)
+
     return blogSchema.safeParse(data).success && postMdxProblems(content).length === 0
   } catch {
     return false
@@ -99,6 +100,7 @@ const readPostEditor = async (slug: string) => {
   if (credentials === undefined) {
     return { configured: false } as const
   }
+
   const branch = draftBranch(slug)
   const [head, pullRequest, published] = await Promise.all([
     branchHead(credentials, branch),
@@ -128,19 +130,25 @@ const savePost = async ({ files, head, slug }: zod.output<typeof saveInputSchema
   if (credentials === undefined) {
     return { outcome: POST_SAVE.UNCONFIGURED } as const
   }
+
   const entries = I18N.SUPPORTED_LOCALES.flatMap((locale) => {
     const source = files[locale]
+
     return source === undefined ? [] : [{ locale, source }]
   })
+
   const invalid = entries.filter(({ source }) => !isValidPostSource(source)).map(({ locale }) => locale)
   if (invalid.length > 0) {
     return { locales: invalid, outcome: POST_SAVE.INVALID } as const
   }
+
   const branch = draftBranch(slug)
+
   const current = await branchHead(credentials, branch)
   if (current !== head) {
     return { outcome: POST_SAVE.CONFLICT } as const
   }
+
   const sha = await commitFiles(credentials, {
     files: entries.map(({ locale, source }) => ({ content: source, path: postFilePath({ locale, slug }) })),
     message: `docs(blog): save the draft of ${slug}`,
@@ -152,6 +160,7 @@ const savePost = async ({ files, head, slug }: zod.output<typeof saveInputSchema
     if (isRefused(error)) {
       return { outcome: POST_SAVE.CONFLICT } as const
     }
+
     throw error
   }
 
@@ -211,27 +220,34 @@ const publish = async ({ head, slug }: zod.output<typeof publishInputSchema>) =>
   if (credentials === undefined) {
     return { outcome: POST_PUBLISH.UNCONFIGURED } as const
   }
+
   const branch = draftBranch(slug)
   if ((await branchHead(credentials, branch)) !== head) {
     return { outcome: POST_PUBLISH.CONFLICT } as const
   }
+
   const files = await readPostFiles(credentials, { ref: head, slug })
+
   const sources = I18N.SUPPORTED_LOCALES.flatMap((locale) => {
     const source = files[locale]
+
     return source === undefined ? [] : [{ locale, source }]
   })
   if (sources.length < I18N.SUPPORTED_LOCALES.length) {
     return { locales: I18N.SUPPORTED_LOCALES.filter((locale) => files[locale] === undefined), outcome: POST_PUBLISH.INCOMPLETE } as const
   }
+
   const [existing, published] = await Promise.all([
     findPullRequest(credentials, branch),
     readRepositoryFile(credentials, { path: postFilePath({ locale: I18N.DEFAULT_LOCALE, slug }), ref: GITHUB_MAIN_BRANCH }),
   ])
   const pullRequest = await openPullRequest(credentials, { existing, slug })
+
   const changelogPath = changelogFilePath({ locale: I18N.DEFAULT_LOCALE, number: pullRequest.number })
   if ((await readRepositoryFile(credentials, { path: changelogPath, ref: head })) !== undefined) {
     return { outcome: POST_PUBLISH.PUBLISHED, pullRequest } as const
   }
+
   const changelog = await Promise.all(
     sources.map(async ({ locale, source }) => ({
       content: await changelogEntry({ isNew: published === undefined, locale, slug, source }),
@@ -263,10 +279,12 @@ const readPublishStatus = async (slug: string) => {
   if (credentials === undefined) {
     return { pullRequest: credentials }
   }
+
   const pullRequest = await findPullRequest(credentials, draftBranch(slug))
   if (pullRequest === undefined) {
     return { pullRequest }
   }
+
   const runs = await checkRuns(credentials, pullRequest.head)
   const failed = runs.filter(({ conclusion }) => conclusion !== null && !GITHUB_PASSING_CONCLUSIONS.includes(conclusion))
 

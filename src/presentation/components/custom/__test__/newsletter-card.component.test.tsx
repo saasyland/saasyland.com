@@ -33,6 +33,7 @@ vi.mock(import("~/src/modules/newsletter-subscriber/use-cases/set-newsletter-sub
 
 const unconfirmedSession = () => {
   const session = createAuthSessionFixture()
+
   return { ...session, user: { ...session.user, emailVerified: false } }
 }
 
@@ -48,6 +49,7 @@ const renderCard = ({ isSubscribed = false, session = createAuthSessionFixture()
     </IntlProvider>,
     { queryClient },
   )
+
   return { queryClient, subscriptionRequest, user: userEvent.setup({ delay: null }) }
 }
 

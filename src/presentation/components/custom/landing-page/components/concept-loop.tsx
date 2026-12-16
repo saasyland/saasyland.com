@@ -32,6 +32,7 @@ const play = (video: HTMLVideoElement, offsetSeconds: number): void => {
   if (offsetSeconds > 0 && video.currentTime === 0) {
     video.currentTime = offsetSeconds
   }
+
   video.play().catch(noop)
 }
 
@@ -83,6 +84,7 @@ export const ConceptLoop = ({
         ([entry]) => {
           if (entry?.isIntersecting !== true) {
             video.pause()
+
             return
           }
 

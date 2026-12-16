@@ -33,6 +33,7 @@ const navigation = (url: string, headers: Record<string, string> = {}): Request 
 const signUpWithTier = (tier: string): URL => {
   const url = new URL(ROUTES.AUTH.SIGN_UP, ORIGIN)
   url.searchParams.set("redirect", `${ROUTES.APP.INDEX}?tier=${tier}`)
+
   return url
 }
 

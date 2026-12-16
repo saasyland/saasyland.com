@@ -38,6 +38,7 @@ vi.mock(import("@tanstack/react-start/server"), (): Partial<typeof StartServerMo
 
 const idsOf = async (input: User["getUsers"]): Promise<string[]> => {
   const { rows } = await executeQuery(getUsersPageQuery(input))
+
   return rows.map(({ id }) => id)
 }
 

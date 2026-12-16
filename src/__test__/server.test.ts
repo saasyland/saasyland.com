@@ -53,6 +53,7 @@ const starCountRefresh = vi.hoisted(() => vi.fn<() => Promise<void>>())
 class TestHTMLRewriter {
   on(selector: string, handlers: HTMLRewriterElementContentHandlers): this {
     rewriteHandlers(selector, handlers)
+
     return this
   }
 
@@ -165,7 +166,9 @@ const nonceOnScripts = async (): Promise<unknown[][]> => {
   if (!handlers?.element) {
     throw new Error("The Worker registered no script handler")
   }
+
   await Reflect.apply(handlers.element.bind(handlers), handlers, [{ setAttribute }])
+
   return setAttribute.mock.calls
 }
 
@@ -496,6 +499,7 @@ it.each([
       asset.headers.set(name, value)
     }
   }
+
   vi.spyOn(env.ASSETS, "fetch").mockResolvedValueOnce(asset)
   const request = new Request("http://localhost/docs", { headers: { [COUNTRY_HEADER]: "PL" } })
 
@@ -512,6 +516,7 @@ const runElementHandler = async (selector: string, element: object): Promise<voi
   if (!handlers?.element) {
     throw new Error(`The Worker registered no ${selector} element handler`)
   }
+
   await Reflect.apply(handlers.element.bind(handlers), handlers, [element])
 }
 
@@ -527,6 +532,7 @@ it.each([
   } else {
     fetchHandler.mockResolvedValueOnce(html)
   }
+
   transformPage.mockImplementationOnce(() => new Response("regional page"))
 
   const response = await worker.fetch(new Request(`http://localhost${pathname}`, { headers: { [COUNTRY_HEADER]: "PL" } }), env)
@@ -563,6 +569,7 @@ it.each(["prerendered", "rendered"])(
     } else {
       fetchHandler.mockResolvedValueOnce(html)
     }
+
     transformPage.mockImplementationOnce((page) => new Response("marked page", page))
     const [sessionCookie] = SESSION_COOKIE_NAMES
 
@@ -692,6 +699,7 @@ it.each(["prerendered", "rendered"])(
     } else {
       fetchHandler.mockResolvedValueOnce(html)
     }
+
     const navigation = { [FETCH_METADATA.DEST]: "document", [FETCH_METADATA.MODE]: "navigate", [FETCH_METADATA.SITE]: FETCH_SITE.NONE }
 
     const response = await worker.fetch(new Request("http://localhost/pl-PL/auth/sign-in", { headers: navigation }), env)

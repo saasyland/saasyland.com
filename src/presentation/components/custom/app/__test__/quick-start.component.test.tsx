@@ -58,6 +58,7 @@ const renderQuickStart = async (license: ReturnType<typeof licenseOf> | undefine
         <QuickStart />
       </IntlProvider>
     ),
+
     getParentRoute: () => app,
     path: ROUTES.HOME,
     validateSearch: licenseSearchSchema,
@@ -69,6 +70,7 @@ const renderQuickStart = async (license: ReturnType<typeof licenseOf> | undefine
     </QueryClientProvider>,
   )
   await act(() => router.load())
+
   return view
 }
 

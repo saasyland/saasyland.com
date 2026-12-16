@@ -34,9 +34,11 @@ export const NewPostDialog = (): JSX.Element => {
   const form = useForm({
     defaultValues: { slug: "" },
     listeners: { onBlur: validateOnBlur },
+
     onSubmit: async ({ value }) => {
       await router.navigate({ params: { slug: value.slug }, to: "/admin/blog/$slug" })
     },
+
     validators: { onChange: newPostSchema },
   })
 

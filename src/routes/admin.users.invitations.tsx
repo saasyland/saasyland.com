@@ -30,6 +30,7 @@ const NAMESPACES = [NAMESPACE, "pages.admin.users.invitations"] as const
 
 export const Route = createFileRoute("/admin/users/invitations")({
   component: InvitationsPage,
+
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
     const [metadata] = await Promise.all([
@@ -37,8 +38,10 @@ export const Route = createFileRoute("/admin/users/invitations")({
       preloadNamespaces({ locale, namespaces: NAMESPACES, queryClient: context.queryClient }),
       context.queryClient.query({ ...listInvitationsQuery, staleTime: "static" }),
     ])
+
     return { locale, metadata }
   },
+
   head: pageHead(ROUTES.ADMIN.USERS.INVITATIONS),
   pendingComponent: AdminUsersInvitationsPending,
   staticData: { namespaces: NAMESPACES },

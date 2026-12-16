@@ -103,6 +103,7 @@ const prerender = (element: JSX.Element): HTMLDivElement => {
   const container = document.createElement("div")
   document.body.replaceChildren(container)
   container.innerHTML = renderToString(element)
+
   return container
 }
 

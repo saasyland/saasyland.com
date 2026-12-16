@@ -41,6 +41,7 @@ afterEach(() => {
 })
 const readSubscriber = async () => {
   const rows = await db.select().from(newsletterSubscriber).limit(1)
+
   return rows[0]
 }
 

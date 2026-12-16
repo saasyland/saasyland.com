@@ -138,8 +138,10 @@ export const useCustomerColumns = (): DataGridColumn<CustomerRow>[] => {
             if (user === null) {
               return ""
             }
+
             return t(user.emailVerified ? "pages.admin.customers.table.yes" : "pages.admin.customers.table.no")
           },
+
           filter: { kind: DATA_GRID_FILTER.SELECT, options: flagOptions },
           hidden: true,
         },

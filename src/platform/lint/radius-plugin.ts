@@ -35,6 +35,7 @@ const utilityOf = (token: string): string => {
       start = index + 1
     }
   }
+
   return token.slice(start).replaceAll(IMPORTANT, "")
 }
 
@@ -46,9 +47,11 @@ const calleeRoot = (callee: ESTree.Node): string => {
   if (callee.type === "CallExpression") {
     return calleeRoot(callee.callee)
   }
+
   if (callee.type === "MemberExpression") {
     return calleeRoot(callee.object)
   }
+
   return callee.type === "Identifier" ? callee.name : ""
 }
 
@@ -65,6 +68,7 @@ export const classTextVisitor = (check: (node: ESTree.Node, utilities: readonly 
       check(node, utilitiesOf(node.value))
     }
   },
+
   TemplateElement: (node) => {
     if (!isTestTitle(node)) {
       check(node, utilitiesOf(node.value.cooked ?? node.value.raw))
@@ -82,11 +86,13 @@ export const styleKeyVisitor = (context: Context, key: string): Visitor => ({
 
 const arbitraryProperty = (utility: string): { property: string; value: string } => {
   const { property = "", value = "" } = ARBITRARY_PROPERTY.exec(utility)?.groups ?? {}
+
   return { property, value }
 }
 
 const isOffScaleStep = (utility: string): boolean => {
   const match = RADIUS_UTILITY.exec(utility)
+
   return match !== null && !SCALE.has(match.groups?.["step"] ?? "")
 }
 
@@ -94,6 +100,7 @@ const isRadiusProperty = (utility: string): boolean => RADIUS_PROPERTY.test(arbi
 
 const isOffScaleCustomRadius = (utility: string): boolean => {
   const { property, value } = arbitraryProperty(utility)
+
   return CUSTOM_RADIUS_PROPERTY.test(property) && !SCALE_VARIABLE.test(value)
 }
 
@@ -115,6 +122,7 @@ export const noOffScale = defineRule({
     }),
     ...styleKeyVisitor(context, STYLE_KEY),
   }),
+
   meta: {
     docs: {
       description:

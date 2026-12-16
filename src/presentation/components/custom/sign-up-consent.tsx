@@ -15,6 +15,7 @@ const LEGAL_TAGS = {
       {chunks}
     </Link>
   ),
+
   terms: (chunks: ReactNode) => (
     <Link className={LEGAL_LINK_CLASS} to={ROUTES.TERMS}>
       {chunks}

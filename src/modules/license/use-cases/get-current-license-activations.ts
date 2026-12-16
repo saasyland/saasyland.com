@@ -24,13 +24,16 @@ export const getCurrentLicenseActivations = createServerFn({ method: "GET" })
     if (typeof license?.polarLicenseKeyId !== "string" || license.polarLicenseKeyId.length === 0) {
       return { activations: [], limitActivations: 0 }
     }
+
     try {
       const { activations, limit_activations: limitActivations } = await polar.licenseKeys.get(license.polarLicenseKeyId, {
         timeout: LICENSE_ACTIVATIONS_TIMEOUT_SECONDS,
       })
+
       return { activations, limitActivations }
     } catch (error) {
       console.error(`[license] Polar did not return the machines of licence key ${license.polarLicenseKeyId}`, error)
+
       return { activations: [], limitActivations: LICENSE_ACTIVATION_LIMITS[license.tier], unavailable: true }
     }
   })

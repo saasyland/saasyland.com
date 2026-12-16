@@ -260,9 +260,11 @@ const DiscountFormFields = ({
 
   const create = useMutation({
     ...createPolarDiscountMutation,
+
     onError: (error) => {
       toast.error(errorMessage(error))
     },
+
     onSuccess: async (_, { code }) => {
       await queryClient.invalidateQueries({ queryKey: POLAR_DISCOUNTS_QUERY_KEY })
       toast.success(t("created", { code: code.trim() }))
@@ -273,9 +275,11 @@ const DiscountFormFields = ({
   const form = useForm({
     defaultValues: EMPTY_DISCOUNT,
     listeners: { onBlur: validateOnBlur },
+
     onSubmit: ({ value }) => {
       create.mutate(discountTerms(value, timeZone))
     },
+
     validators: { onChange: ({ value }) => ({ fields: discountErrors(value, timeZone, takenCodes) }) },
   })
 

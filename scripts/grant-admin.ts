@@ -26,6 +26,7 @@ type Account = zod.infer<typeof accountSchema>
 
 const [environmentArgument, emailArgument = ""] = scriptArguments()
 const environment = environmentSchema.safeParse(environmentArgument)
+
 const email = emailSchema.safeParse(emailArgument.trim().toLowerCase())
 if (!environment.success || !email.success) {
   throw new Error(USAGE)
@@ -33,6 +34,7 @@ if (!environment.success || !email.success) {
 
 const execute = async (statement: string): Promise<unknown[]> => {
   const results = await executeD1({ environment: environment.data, statements: [statement] })
+
   return results.flat()
 }
 
@@ -54,9 +56,11 @@ const refuseUnless = (account: Account | undefined): Account => {
   if (account === undefined) {
     throw new Error(`No account in ${environment.data} uses ${email.data}. Sign up on the site and verify the address first.`)
   }
+
   if (account.email_verified !== SQLITE_TRUE) {
     throw new Error(`${email.data} has not verified its email address. Open the link in the verification email, then run this again.`)
   }
+
   if (account.banned === SQLITE_TRUE) {
     throw new Error(`${email.data} is banned. Lift the ban before granting the ${ROLE_CODES.ADMIN} role.`)
   }
@@ -71,9 +75,11 @@ const grantAdmin = async (): Promise<void> => {
   if (found !== undefined) {
     process.stdout.write(`Before: ${describeAccount(found)}\n`)
   }
+
   const before = refuseUnless(found)
   if (before.role === ROLE_CODES.ADMIN) {
     process.stdout.write(`Nothing to change: ${email.data} is already an ${ROLE_CODES.ADMIN}.\n`)
+
     return
   }
 
@@ -84,6 +90,7 @@ const grantAdmin = async (): Promise<void> => {
   if (after?.role !== ROLE_CODES.ADMIN) {
     throw new Error(`The role of ${email.data} did not change. Check the account and run this again.`)
   }
+
   process.stdout.write(`After: ${describeAccount(after)}\n`)
 }
 

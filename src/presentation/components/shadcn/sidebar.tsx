@@ -115,6 +115,7 @@ const SidebarProvider = ({
   const toggleSidebar = useCallback(() => {
     if (isMobile) {
       setOpenMobile((isOpenMobile) => !isOpenMobile)
+
       return
     }
 
@@ -130,6 +131,7 @@ const SidebarProvider = ({
     }
 
     globalThis.addEventListener("keydown", handleKeyDown)
+
     return () => {
       globalThis.removeEventListener("keydown", handleKeyDown)
     }

@@ -94,6 +94,7 @@ const renderCourseEditor = async () => {
     </QueryClientProvider>,
   )
   await act(() => router.load())
+
   return {
     refresh: (editor: Course["editor"]) => queryClient.setQueryData(queryKey, editor),
     user: userEvent.setup({ delay: null }),
@@ -110,6 +111,7 @@ afterEach(() => {
   for (const queryClient of queryClients) {
     queryClient.clear()
   }
+
   queryClients.length = 0
   vi.restoreAllMocks()
 })

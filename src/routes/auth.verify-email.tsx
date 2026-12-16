@@ -36,11 +36,13 @@ export const Route = createFileRoute("/auth/verify-email")({
     unverified: searchFlag(),
     verified: searchFlag(),
   }),
+
   beforeLoad: async (context) => {
     const { buildLocation, preload, search } = context
     if (preload) {
       return
     }
+
     if (search.token !== undefined) {
       const email = readUnverifiedJwtPayload(search.token, tokenPayloadSchema)?.email
       const { publicHref: callbackURL } = buildLocation({
@@ -50,17 +52,22 @@ export const Route = createFileRoute("/auth/verify-email")({
       const query = new URLSearchParams({ callbackURL, token: search.token })
       throw redirect({ href: `${ROUTES.API.AUTH.VERIFY_EMAIL}?${query}`, reloadDocument: true, replace: true })
     }
+
     await redirectIfVerified(context)
   },
+
   component: VerifyEmailPage,
+
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
     const [metadata] = await Promise.all([
       loadPageMetadata({ locale, namespace: NAMESPACE }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
     ])
+
     return { locale, metadata }
   },
+
   head: pageHead(ROUTES.AUTH.VERIFY_EMAIL),
   pendingComponent: VerifyEmailPending,
   staticData: { namespaces: [NAMESPACE] },

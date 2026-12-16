@@ -17,14 +17,18 @@ export const useErrorMessage = (): ((error: unknown) => string) => {
     if (!(error instanceof Error)) {
       return t("errors.codes.INTERNAL_ERROR")
     }
+
     const { message, name } = error
+
     const namespace = ERROR_NAMESPACES.get(message)
     if (namespace !== undefined) {
       return t(`${namespace}.${message}`)
     }
+
     if (VALIDATION_ERROR_NAMES.has(name)) {
       return t("errors.codes.VALIDATION")
     }
+
     return t("errors.codes.INTERNAL_ERROR")
   }
 }

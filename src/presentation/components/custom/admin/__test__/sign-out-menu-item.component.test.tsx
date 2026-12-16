@@ -41,6 +41,7 @@ const renderSignOut = () => {
     { router },
   )
   result.queryClient.setQueryData(["private-data"], { secret: "cached" })
+
   return { ...result, clearCache, navigate }
 }
 

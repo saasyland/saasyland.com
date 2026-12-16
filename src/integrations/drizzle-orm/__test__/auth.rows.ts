@@ -17,6 +17,7 @@ export const AUTH_ROWS = [
       db.insert(twoFactor).values({ backupCodes: "[]", id: "schema-two-factor", secret: "secret", userId }).returning(),
       db.insert(verification).values({ expiresAt, id: "schema-verification", identifier: "schema-identifier", value: "value" }).returning(),
     ],
+
     owned: (userId) => db.select().from(session).where(eq(session.userId, userId)),
   },
 ] as const satisfies readonly TableRows[]

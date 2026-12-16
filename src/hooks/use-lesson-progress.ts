@@ -19,6 +19,7 @@ export const useLessonProgress = ({ enabled, lessonId }: LessonProgressOptions) 
 
   const { mutate } = useMutation({
     ...saveLessonProgressMutation,
+
     onSuccess: async ({ completed }) => {
       await queryClient.invalidateQueries({ queryKey: COURSE_QUERY_KEYS.CURRENT })
       if (completed) {

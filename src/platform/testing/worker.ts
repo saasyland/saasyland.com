@@ -37,6 +37,7 @@ const installProviderDoubles = async (): Promise<void> => {
       await entry.setup()
     }
   }
+
   const nativeFetch = globalThis.fetch
   globalThis.fetch = Object.assign(
     async (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
@@ -44,10 +45,12 @@ const installProviderDoubles = async (): Promise<void> => {
       if (!providers.servesProvider(request)) {
         return nativeFetch(request)
       }
+
       const response = await providers.fetchFromProviders(request)
       for (const refusal of providers.takeProviderRefusals()) {
         console.error(`[provider double] refused ${refusal}`)
       }
+
       return response
     },
     { preconnect: nativeFetch.preconnect },
@@ -72,12 +75,15 @@ export default {
     const { default: application } = await applicationModule
     const started = Date.now()
     const response = await application.fetch(request, env)
+
     const duration = Date.now() - started
     if (duration > SLOW_REQUEST_MS) {
       console.error(`[slow request] ${request.method} ${url.pathname} ${String(response.status)} ${String(duration)} ms`)
     }
+
     return response
   },
+
   async scheduled(controller) {
     installation ??= installProviderDoubles()
     await installation

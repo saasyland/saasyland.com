@@ -37,6 +37,7 @@ const MISSING_DISCOUNT_ID = "00000000-0000-4000-8000-0000000000fe"
 const seeded = (overrides: Partial<models.DiscountPercentageOnceForeverDuration>, request: Parameters<typeof polarDiscountFrom>[1]) => {
   const discount = { ...polarDiscountFrom(env.POLAR_ORGANIZATION_ID, request), ...overrides }
   seedPolarDiscount(discount)
+
   return discount
 }
 

@@ -45,6 +45,7 @@ export const usePaletteNavigation = (onClose: () => void): PaletteNavigation => 
       onClose()
       void router.navigate({ href })
     },
+
     preload: (to: string): void => {
       void router.preloadRoute({ to })
     },
@@ -168,6 +169,7 @@ export const CommandPalette = ({ children, description, title }: CommandPaletteP
       }
     }
     document.addEventListener("keydown", handleKeyDown)
+
     return () => {
       document.removeEventListener("keydown", handleKeyDown)
     }

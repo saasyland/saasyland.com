@@ -113,9 +113,11 @@ const coverVariants = zod
   .array(zod.object({ image: coverImage, width: zod.literal(COURSE_COVER_WIDTHS) }))
   .transform((variants, context) => {
     const extensions = new Set(variants.map(({ image }) => coverExtension(image.type)))
+
     const [extension] = extensions
     if (extensions.size !== 1 || extension === undefined) {
       context.addIssue({ code: "custom", input: variants, message: "coverTypeUnsupported" })
+
       return zod.NEVER
     }
 

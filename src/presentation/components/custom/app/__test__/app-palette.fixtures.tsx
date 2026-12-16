@@ -33,6 +33,7 @@ export const renderAppPalette = (seed: PaletteSeed = noop) => {
   for (const empty of EMPTY_WORKSPACE) {
     empty(queryClient)
   }
+
   seed(queryClient)
   const { router } = renderWithRouter(
     <IntlProvider
@@ -51,10 +52,13 @@ export const renderAppPalette = (seed: PaletteSeed = noop) => {
 
   return {
     navigate,
+
     open: async (): Promise<HTMLElement> => {
       await user.click(screen.getByRole("button", { name: paletteMessages.app.title }))
+
       return screen.findByRole("dialog")
     },
+
     preloadRoute,
     queryClient,
     user,

@@ -71,10 +71,12 @@ const ClaimInvitation = ({
 
   const claim = useMutation({
     ...claimInvitationMutation,
+
     onError: async (error) => {
       toast.error(errorMessage(error))
       await queryClient.invalidateQueries({ queryKey: INVITATION_QUERY_KEYS.DETAIL })
     },
+
     onSuccess: async () => {
       await finishSignIn()
       toast.success(t("welcome", { appName: APP_NAME }))
@@ -104,9 +106,11 @@ const InvitationMismatch = ({ current, invited }: { readonly current: string; re
 
   const signOut = useMutation({
     ...signOutUserMutation,
+
     onError: (error) => {
       toast.error(errorMessage(error))
     },
+
     onSuccess: () => refreshUserData(queryClient),
   })
 
@@ -136,6 +140,7 @@ export const AcceptInvitation = ({ token }: { readonly token: string }): JSX.Ele
   if (invitation === undefined) {
     return <InvitationUnavailable />
   }
+
   if (invitation.status !== INVITATION_STATUS.PENDING) {
     return <InvitationUnavailable status={invitation.status} />
   }
@@ -145,6 +150,7 @@ export const AcceptInvitation = ({ token }: { readonly token: string }): JSX.Ele
   if (session !== null && session.user.email.toLowerCase() === invitation.email) {
     return <ClaimInvitation email={invitation.email} role={role} token={token} />
   }
+
   if (session !== null) {
     return <InvitationMismatch current={session.user.email} invited={invitation.email} />
   }

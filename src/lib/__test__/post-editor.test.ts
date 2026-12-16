@@ -199,6 +199,7 @@ describe("savePostDraft", () => {
 
 const draftHead = async (sources: Partial<Record<SupportedLocale, string>>): Promise<string> => {
   const saved = await save(sources)
+
   return saved.outcome === POST_SAVE.SAVED ? saved.head : ""
 }
 

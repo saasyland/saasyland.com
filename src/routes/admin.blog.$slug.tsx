@@ -48,14 +48,17 @@ const PERMISSION: Permission = { blog: ["update"] }
 export const Route = createFileRoute("/admin/blog/$slug")({
   beforeLoad: requirePermission(PERMISSION),
   component: PostEditorPage,
+
   loader: async ({ context, params }) => {
     const locale = getCurrentLocale()
     await Promise.all([
       preloadNamespaces({ locale, namespaces: NAMESPACES, queryClient: context.queryClient }),
       context.queryClient.query({ ...postEditorQuery({ slug: params.slug }), staleTime: "static" }),
     ])
+
     return { locale, pathname: `${ROUTES.ADMIN.BLOG}/${params.slug}`, title: params.slug }
   },
+
   head: recordHead(ROUTES.ADMIN.BLOG),
   pendingComponent: AdminPostEditorPending,
   ssr: "data-only",

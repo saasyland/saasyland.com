@@ -37,6 +37,7 @@ export const InvitationActions = ({ invitation }: { readonly invitation: Invitat
   const resend = useMutation({
     ...resendInvitationMutation,
     onError,
+
     onSuccess: async ({ email }) => {
       await queryClient.invalidateQueries({ queryKey: INVITATION_QUERY_KEYS.ALL })
       toast.success(t("feedback.resent", { email }))
@@ -45,6 +46,7 @@ export const InvitationActions = ({ invitation }: { readonly invitation: Invitat
   const revoke = useMutation({
     ...revokeInvitationMutation,
     onError,
+
     onSuccess: async ({ email }) => {
       await queryClient.invalidateQueries({ queryKey: INVITATION_QUERY_KEYS.ALL })
       toast.success(t("feedback.revoked", { email }))

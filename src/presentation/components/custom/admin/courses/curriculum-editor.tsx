@@ -395,16 +395,19 @@ const CurriculumList = ({ editor }: { readonly editor: Course["editor"] }): JSX.
   const { dragAndDropHooks } = useDragAndDrop<CurriculumRow>({
     getDropOperation: (target: DropTarget, types: DragTypes) =>
       canDropInCurriculum(rows, draggedKind(types), target) ? DROP_MOVE : DROP_CANCEL,
+
     getItems: (keys) =>
       rows
         .filter((row) => keys.has(row.id))
         .map((row) => ({ [CURRICULUM_DRAG_TYPES[row.kind]]: row.id, [CONTENT_TYPE.PLAIN_TEXT]: rowTitle(row) })),
+
     onReorder: ({ keys, target }) => {
       const [moved] = keys
       reorder(
         moveInCurriculum(editor.chapters, { drop: { dropPosition: target.dropPosition, id: String(target.key) }, moved: String(moved) }),
       )
     },
+
     renderDropIndicator: (target) => (
       <DropIndicator className={({ isDropTarget }) => cn("h-0.5 rounded-full", { "bg-ring": isDropTarget })} target={target} />
     ),

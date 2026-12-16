@@ -17,6 +17,7 @@ const createMatchMedia = (query: string) => ({
       }
     }
   },
+
   dispatchEvent: () => false,
   matches: globalThis.innerWidth < MOBILE_BREAKPOINT,
   media: query,

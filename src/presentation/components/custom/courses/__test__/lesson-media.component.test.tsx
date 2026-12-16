@@ -33,8 +33,10 @@ const createTrack = vi.hoisted(() => vi.fn<(init: unknown) => undefined>())
 vi.mock("@videojs/react/video", () => ({
   VideoPlayer: ({ children, poster, title }: { readonly children: ReactNode; readonly poster: unknown; readonly title: unknown }) => {
     playerProps.set("props", { poster, title })
+
     return children
   },
+
   usePlayer: () => player,
 }))
 

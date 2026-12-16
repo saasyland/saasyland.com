@@ -21,6 +21,7 @@ export const RichText = ({ className, lang, text }: RichTextProps): JSX.Element 
               </code>
             )
           }
+
           return <span key={segment.offset}>{segment.text}</span>
         })}
       </p>

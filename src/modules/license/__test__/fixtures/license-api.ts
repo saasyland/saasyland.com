@@ -96,6 +96,7 @@ export const buy = async (tier: LicenseTier = LICENSE_TIER.CORE): Promise<Buyer>
   await licenseWebhookHandlers.onOrderPaid({ data: order })
   const grant = grantPolarLicenseKey(order)
   await licenseWebhookHandlers.onBenefitGrantCreated({ data: grant })
+
   return { grant, key: polarLicenseKeyOf(grant).key, order }
 }
 
@@ -103,6 +104,7 @@ const connect = ({ address = ADDRESS, key, machine }: Credentials, build: (conne
   const request = build({ credentials: { key, machine }, origin: TEST_APP_URL })
   const headers = new Headers(request.headers)
   headers.set(IP_ADDRESS_HEADER, address)
+
   return new Request(request, { headers })
 }
 
@@ -118,6 +120,7 @@ export const exchange = async <Schema extends zod.ZodType>(
 ) => {
   const params = new URLPattern({ pathname: `${API_BASE_PATH}${endpoint.route}` }).exec(request.url)?.pathname.groups
   const response = await handler({ params, request })
+
   return { headers: response.headers, result: await readApiResponse(endpoint, response) }
 }
 
@@ -159,6 +162,7 @@ export const deactivate = (credentials: Credentials, activationId: string) =>
 export const activated = async (credentials: Credentials, input: Api["activateRequest"] = STUDIO_ACTIVATION): Promise<string> => {
   const { result } = await activate(credentials, input)
   assert(result.success)
+
   return result.data.activationId
 }
 
@@ -227,11 +231,13 @@ export const licenseRecords = async (key: string) => {
     .from(license)
     .where(eq(license.key, key))
   assert(records)
+
   return records
 }
 
 export const watchLicenseUpdates = (): (() => string[]) => {
   const prepared = vi.spyOn(env.DB, "prepare")
+
   return () => prepared.mock.calls.map(([query]) => query).filter((query) => LICENSE_UPDATE.test(query))
 }
 
@@ -246,5 +252,6 @@ export const refuseRecordWrites = async (column: AnySQLiteColumn): Promise<() =>
     ),
   )
   onTestFinished(restore)
+
   return restore
 }

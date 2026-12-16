@@ -51,8 +51,10 @@ export const CopyButton = ({ copiedLabel, copyLabel, onCopy, value }: CopyButton
       await navigator.clipboard.writeText(value)
     } catch {
       hideCopied()
+
       return
     }
+
     showCopied()
     onCopy?.()
   }

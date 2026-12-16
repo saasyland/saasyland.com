@@ -47,6 +47,7 @@ const LAUNCH: BlogPostRow = {
 const renderBlog = (posts: readonly BlogPostRow[] = [PRICING, LAUNCH]) => {
   const queryClient = adminQueryClient()
   queryClient.setQueryData(blogPostsQuery.queryKey, [...posts])
+
   return renderAdminPage(BlogRoute.options.component, { path: "/admin/blog", queryClient })
 }
 
@@ -55,11 +56,13 @@ const rowOf = (title: string): HTMLElement => {
   if (row === null) {
     throw new Error(`No row shows ${title}`)
   }
+
   return row
 }
 
 const openMenu = async (user: ReturnType<typeof userEvent.setup>, title: string): Promise<HTMLElement> => {
   await user.click(screen.getByRole("button", { name: labels.actions.menu.replace("{title}", title) }))
+
   return screen.findByRole("menu")
 }
 

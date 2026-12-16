@@ -73,6 +73,7 @@ const onlyEmailTo = (recipient: string) => {
   if (email === undefined) {
     throw new Error(`No email was sent to ${recipient}`)
   }
+
   return { ...email, text: spaced(email.html) }
 }
 
@@ -89,6 +90,7 @@ const failResendRequest = (failing: number): void => {
         )
       }
     }
+
     return providerFetch(request)
   })
 }
@@ -167,6 +169,7 @@ describe("submit-withdrawal", () => {
     for (const value of ["Active Complete licence", notificationMessages.channel.public, "BUYER@example.test", "Sent by email on"]) {
       expect(notification.text).toContain(value)
     }
+
     expect(notification.text).toContain("The full refund before first use applies")
   })
 

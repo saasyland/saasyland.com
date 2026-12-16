@@ -69,6 +69,7 @@ const RECENT_STORAGE_KEY = "admin-command-palette-recent"
 const editorQueryClient = () => {
   const queryClient = adminQueryClient()
   queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture({ role: ROLE_CODES.EDITOR }))
+
   return queryClient
 }
 
@@ -84,6 +85,7 @@ const pageOf = (Page: ComponentType | undefined): ReactElement => {
   if (Page === undefined) {
     throw new Error("The route must provide a page")
   }
+
   return <Page />
 }
 
@@ -140,9 +142,11 @@ describe("the admin console of an editor", () => {
     for (const label of [dashboardCoursesMessages.newLearners, dashboardNewsletterMessages.newSubscribers]) {
       expect(screen.getByRole("link", { name: label })).toBeVisible()
     }
+
     for (const label of [dashboardPaymentsMessages.netRevenue, dashboardPaymentsMessages.paidOrders, dashboardAuthMessages.signups.title]) {
       expect(screen.queryByRole("link", { name: label })).toBeNull()
     }
+
     expect(screen.getByRole("heading", { level: 2, name: dashboardCoursesMessages.progress.title })).toBeVisible()
     for (const title of [
       dashboardPaymentsMessages.revenue.title,
@@ -152,6 +156,7 @@ describe("the admin console of an editor", () => {
     ]) {
       expect(screen.queryByRole("heading", { name: title })).toBeNull()
     }
+
     expect(screen.queryByRole("link", { name: navigationPaymentsMessages.dashboard.orders })).toBeNull()
 
     const { container } = renderAsEditor(<AdminDashboardPending />)

@@ -54,6 +54,7 @@ const isolate = (frame: HTMLIFrameElement): (() => void) => {
   for (const element of background) {
     element.setAttribute("aria-hidden", "true")
   }
+
   document.addEventListener("focusin", keepFocus)
 
   return () => {
@@ -75,6 +76,7 @@ const follow = (checkout: PolarEmbedCheckout, frame: HTMLIFrameElement, { onClos
 
     if (isPaid) {
       onPaid()
+
       return
     }
 

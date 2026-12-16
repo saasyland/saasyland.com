@@ -26,11 +26,13 @@ export const attachLicenseKey = async ({ polarLicenseKeyId, polarOrderId, userId
     if (current.status !== LICENSE_STATUS.ACTIVE) {
       return
     }
+
     const { key } = await polar.licenseKeys.get(polarLicenseKeyId)
     await db
       .update(license)
       .set({ key, polarLicenseKeyId })
       .where(and(eq(license.userId, userId), eq(license.polarOrderId, polarOrderId), eq(license.status, LICENSE_STATUS.ACTIVE)))
+
     return
   }
 
@@ -48,6 +50,7 @@ export const attachLicenseKey = async ({ polarLicenseKeyId, polarOrderId, userId
 
   if (origin !== undefined && origin.order === current?.polarOrderId) {
     await polar.licenseKeys.update(polarLicenseKeyId, { status: POLAR_LICENSE_KEY_STATUS.DISABLED })
+
     return
   }
 

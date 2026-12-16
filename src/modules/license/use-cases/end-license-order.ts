@@ -22,6 +22,7 @@ export const endLicenseOrder = async ({ polarOrderId, recipient, status }: EndLi
 
   if (current?.polarOrderId === polarOrderId) {
     await sendLicenseRevocationEmail({ polarOrderId, recipient, status })
+
     return
   }
 

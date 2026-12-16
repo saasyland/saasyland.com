@@ -79,19 +79,23 @@ const LessonEditorPage = (): JSX.Element => {
 
 export const Route = createFileRoute("/admin/courses/$courseId_/lessons/$lessonId")({
   component: LessonEditorPage,
+
   loader: async ({ context, params }) => {
     const locale = getCurrentLocale()
     const data = await context.queryClient.query(courseEditorQuery({ courseId: params.courseId })).catch(rethrowAsNotFound)
+
     const lesson = findEditorLesson(data, params.lessonId)
     if (lesson === undefined) {
       throw notFound()
     }
+
     return {
       locale,
       pathname: `${ROUTES.ADMIN.COURSES.INDEX}/${data.course.id}/lessons/${lesson.id}`,
       title: `${localize(lesson.title, locale)} · ${localize(data.course.title, locale)}`,
     }
   },
+
   head: recordHead(ROUTES.ADMIN.COURSES.INDEX),
   pendingComponent: AdminLessonEditorPending,
 })

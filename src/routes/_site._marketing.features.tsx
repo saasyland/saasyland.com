@@ -109,14 +109,17 @@ const NAMESPACES = [NAMESPACE, "feature-catalogue"] as const
 
 export const Route = createFileRoute("/_site/_marketing/features")({
   component: FeaturesPage,
+
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
     const [metadata] = await Promise.all([
       loadPageMetadata({ locale, namespace: NAMESPACE, values: { languages: REPOSITORY_FACTS.languages } }),
       preloadNamespaces({ locale, namespaces: NAMESPACES, queryClient: context.queryClient }),
     ])
+
     return { locale, metadata }
   },
+
   head: pageHead(ROUTES.FEATURES),
   pendingComponent: FeaturesPending,
   staticData: { namespaces: NAMESPACES },

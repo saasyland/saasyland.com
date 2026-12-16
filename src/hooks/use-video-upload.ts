@@ -101,6 +101,7 @@ const sendParts = async (plan: PartPlan & { readonly lessonId: string; readonly 
   }
 
   await sendPart(plan, partNumber)
+
   const current = uploads.get(plan.lessonId)
   if (current !== undefined) {
     const length = uploadPartLength({ partBytes: plan.partBytes, partNumber, sizeBytes: plan.file.size })

@@ -20,6 +20,7 @@ beforeEach(async () => {
   for (const lessonId of [...PUBLISHED_LESSONS, LESSON_IDS.DRAFT]) {
     await recordProgress({ completedAt: COMPLETED_AT, lessonId, positionMs: 0, userId: USERS.ENTITLED })
   }
+
   await recordProgress({ lessonId: LESSON_IDS.PREVIEW, positionMs: 30_000, userId: USERS.VISITOR })
   await recordProgress({ completedAt: COMPLETED_AT, lessonId: LESSON_IDS.ACCOUNT, positionMs: 0, userId: USERS.VISITOR })
   vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN }))

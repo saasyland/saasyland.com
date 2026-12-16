@@ -220,6 +220,7 @@ const CLAIMS: readonly Claim[] = [
   {
     name: "the dashboard periods",
     pattern: /over the last (?<ranges>\d+ \w+, \d+ \w+ or \d+ \w+) in UTC/gu,
+
     value: ({ ranges }) =>
       ranges ===
       PERIODS.map((range) => `${range.slice(0, -1)} ${RANGE_UNITS[range.slice(-1)] ?? ""}`)
@@ -268,6 +269,7 @@ const CLAIMS: readonly Claim[] = [
   {
     name: "the full checkout",
     pattern: /\(`(?<depth>fetch-depth: 0)`, in one request/gu,
+
     value: ({ depth = "" }) =>
       WORKFLOWS.some((workflow) => workflow.includes(depth)) && !WORKFLOWS.some((workflow) => workflow.includes("filter: tree:0")),
   },
@@ -347,6 +349,7 @@ const isKeyPath = (script: string, name: string): boolean => script === name || 
 const isIgnored = (path: string): boolean => {
   try {
     execFileSync(systemExecutable(SYSTEM_EXECUTABLE.GIT), ["check-ignore", "--quiet", path])
+
     return true
   } catch {
     return false

@@ -214,6 +214,7 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
           header: t("pages.admin.orders.table.headers.discount"),
           meta: {
             export: ({ discount }) => (discount === undefined ? "" : discountLabel(discount)),
+
             filter: {
               kind: DATA_GRID_FILTER.SELECT,
               options: [
@@ -240,6 +241,7 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
           header: t("pages.admin.orders.table.headers.status"),
           meta: {
             export: ({ status }) => t(`pages.admin.orders.status.${status}`),
+
             filter: {
               kind: DATA_GRID_FILTER.MULTI_SELECT,
               options: ORDER_STATUSES.map((value) => ({ label: t(`pages.admin.orders.status.${value}`), value })),

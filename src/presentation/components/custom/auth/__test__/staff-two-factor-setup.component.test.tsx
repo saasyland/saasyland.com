@@ -25,6 +25,7 @@ const lastDialog = () => {
   if (props === undefined) {
     throw new Error("The two-factor dialog was not rendered")
   }
+
   return props
 }
 

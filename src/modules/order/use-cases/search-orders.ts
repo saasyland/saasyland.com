@@ -36,6 +36,7 @@ export const searchOrders = createServerFn({ method: "GET" })
       )
       .orderBy(desc(order.placedAt), desc(order.id))
       .limit(SEARCH_HITS_LIMIT)
+
     return rows.map(({ customerId, description, email, id, name }) => ({
       detail: [id, description].join(DETAIL_SEPARATOR),
       id,

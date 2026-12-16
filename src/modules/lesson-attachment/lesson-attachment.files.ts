@@ -69,6 +69,7 @@ export const uploadEntries = (form: FormData, locales: readonly SupportedLocale[
   title: Object.fromEntries(
     locales.flatMap((locale) => {
       const text = form.get(`${UPLOAD_FIELDS.TITLE}.${locale}`)
+
       return text === null ? [] : [[locale, text]]
     }),
   ),

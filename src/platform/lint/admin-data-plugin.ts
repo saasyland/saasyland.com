@@ -48,6 +48,7 @@ export const noLiteralData = defineRule({
           context.report({ messageId: "records", node })
         }
       },
+
       CallExpression: (node) => {
         if (node.callee.type === "Identifier" && QUERY_HOOKS.has(node.callee.name)) {
           for (let ancestor: ESTree.Node | null = node.parent; ancestor !== null; ancestor = ancestor.parent) {
@@ -57,21 +58,25 @@ export const noLiteralData = defineRule({
           }
         }
       },
+
       Literal: (node) => {
         const { value } = node
         if (typeof value !== "string") {
           return
         }
+
         const problem = STRING_PROBLEMS.find(({ pattern }) => pattern.test(value))
         if (problem !== undefined) {
           context.report({ messageId: problem.messageId, node })
         }
       },
+
       "Property:exit": (node) => {
         if (isStatistic(node) && !queriedStatistics.has(node)) {
           context.report({ messageId: "statistic", node })
         }
       },
+
       VariableDeclarator: (node) => {
         if (node.id.type === "Identifier" && (DEMO_NAME.test(node.id.name) || PLACEHOLDER_CONSTANT.test(node.id.name))) {
           context.report({ messageId: "name", node: node.id })
@@ -79,6 +84,7 @@ export const noLiteralData = defineRule({
       },
     }
   },
+
   meta: {
     docs: {
       description: "Admin screens show what the database holds, so their code declares no data of its own.",

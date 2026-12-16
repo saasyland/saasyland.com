@@ -26,6 +26,7 @@ export const getVideos = createServerFn({ method: "GET" })
         .offset(data.pageIndex * data.pageSize),
       db.select({ total: count() }).from(video),
     ])
+
     return { rows, total: totals.reduce((sum, row) => sum + row.total, 0) }
   })
 

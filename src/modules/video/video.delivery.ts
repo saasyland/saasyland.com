@@ -54,11 +54,13 @@ const satisfiableRanges = ({ header, size }: { readonly header: string; readonly
   const { end, start } = parsed.data
   if (start === "") {
     const suffix = Math.min(Number(end), size)
+
     return [{ length: suffix, offset: size - suffix }]
   }
 
   const offset = Number(start)
   const lastByte = size - INCLUSIVE_END
+
   const last = end === "" ? lastByte : Math.min(Number(end), lastByte)
   if (offset > last) {
     return []
@@ -113,10 +115,12 @@ const serveWhole = async ({
   readonly method: string
 }) => {
   const cache = await caches.open(EDGE_CACHE_NAME)
+
   const cached = await cache.match(cacheKey)
   if (cached !== undefined) {
     const response = new Response(cached.body, cached)
     response.headers.set("Cache-Control", CLIENT_CACHE_CONTROL)
+
     return response
   }
 
@@ -136,12 +140,14 @@ export const serveMedia = async (request: Request): Promise<Response> => {
   }
 
   const url = new URL(request.url)
+
   const parsed = mediaRequestSchema.safeParse(MEDIA_REQUEST.exec(url.pathname)?.groups)
   if (!parsed.success) {
     return emptyResponse(HTTP_STATUS.NOT_FOUND)
   }
 
   const { expires, file, signature, videoId } = parsed.data
+
   const contentType = mediaContentType(file)
   if (contentType === undefined) {
     return emptyResponse(HTTP_STATUS.NOT_FOUND)

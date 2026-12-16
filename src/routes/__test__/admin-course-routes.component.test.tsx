@@ -231,6 +231,7 @@ const createAdminCourseRouter = (path: string, editor: Course["editor"]) => {
     loader: () => ({ locale: "en-US", pathname: path, title: "" }),
     path: "/$courseId",
   })
+
   return createRouter({
     context: { queryClient },
     defaultPendingMinMs: 0,
@@ -256,6 +257,7 @@ const renderAdminCourses = async (path: string, editor: Course["editor"] = EDITO
     </QueryClientProvider>,
   )
   await act(() => router.load())
+
   return { invalidateQueries, router, user: userEvent.setup({ delay: null }) }
 }
 
@@ -264,6 +266,7 @@ const chapterSection = (title: string): HTMLElement => {
   if (!section) {
     throw new Error(`Missing chapter ${title}`)
   }
+
   return section
 }
 
@@ -272,6 +275,7 @@ const lessonRow = (title: string): HTMLElement => {
   if (!row) {
     throw new Error(`Missing lesson ${title}`)
   }
+
   return row
 }
 
@@ -291,6 +295,7 @@ const fillPolishInPanel = async (
     await user.click(within(panel).getByLabelText(locales["pl-PL"]))
     await user.paste(text)
   }
+
   await user.click(within(panel).getByRole("button", { name: adminLabels.components.formLanguages.panel.done }))
 }
 
@@ -319,6 +324,7 @@ afterEach(() => {
   for (const router of routers) {
     router.options.context.queryClient.clear()
   }
+
   routers.length = 0
   vi.restoreAllMocks()
 })
@@ -328,11 +334,13 @@ const courseRow = (title: string): HTMLElement => {
   if (!row) {
     throw new Error(`Missing course ${title}`)
   }
+
   return row
 }
 
 const openCourseMenu = async (user: ReturnType<typeof userEvent.setup>, title: string): Promise<HTMLElement> => {
   await user.click(screen.getByRole("button", { name: `Actions for ${title}` }))
+
   return screen.findByRole("menu")
 }
 

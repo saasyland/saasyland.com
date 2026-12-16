@@ -38,6 +38,7 @@ export const useSessionDeviceName = (): ((session: { readonly userAgent?: string
     if (browser !== undefined && os !== undefined) {
       return t("device", { browser, os })
     }
+
     return browser ?? os ?? t("unknownDevice")
   }
 }
@@ -59,9 +60,11 @@ export const SessionRow = ({ isCurrent, session }: SessionRowProps): JSX.Element
 
   const revokeSession = useMutation({
     ...revokeSessionMutation,
+
     onError: (error) => {
       toast.error(errorMessage(error))
     },
+
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: SESSION_QUERY_KEYS.ALL })
       toast.success(t("auth.security.sessions.revoked"))

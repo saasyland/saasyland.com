@@ -9,6 +9,7 @@ const rewriteHandlers = vi.fn<(selector: string, handlers: HTMLRewriterElementCo
 class TestHTMLRewriter {
   on(selector: string, handlers: HTMLRewriterElementContentHandlers): this {
     rewriteHandlers(selector, handlers)
+
     return this
   }
 
@@ -22,8 +23,10 @@ const runElementHandler = async (selector: string): Promise<unknown[][]> => {
   if (!handlers?.element) {
     throw new Error(`The nonce rewriter registered no ${selector} element handler`)
   }
+
   const setAttribute = vi.fn()
   await Reflect.apply(handlers.element.bind(handlers), handlers, [{ setAttribute }])
+
   return setAttribute.mock.calls
 }
 

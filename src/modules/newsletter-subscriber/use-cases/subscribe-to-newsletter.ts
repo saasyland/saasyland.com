@@ -50,6 +50,7 @@ export const subscribeToNewsletter = createServerFn({ method: "POST" })
 
     if (!(await withinRecipientRateLimit({ kind: NEWSLETTER_EMAIL_PURPOSE.NEWSLETTER_CONFIRMATION, recipient: address }))) {
       console.warn("[newsletter] confirmation email not sent: the recipient reached the hourly limit")
+
       return { status: SUBSCRIPTION_RESULT.CONFIRMATION_SENT }
     }
 

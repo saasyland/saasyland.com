@@ -29,6 +29,7 @@ const rowOf = (title: string): HTMLElement => {
   if (row === null) {
     throw new Error(`No row is titled ${title}`)
   }
+
   return row
 }
 
@@ -70,6 +71,7 @@ describe("account summary", () => {
       const item = within(permissions).getByText(resource, { selector: "li > code:first-child" }).closest("li")
       expect([...(item?.querySelectorAll("code") ?? [])].map((code) => code.textContent)).toStrictEqual([resource, ...actions])
     }
+
     expect(within(permissions).queryByText(labels.permissions.none)).not.toBeInTheDocument()
   })
 

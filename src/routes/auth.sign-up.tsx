@@ -45,14 +45,17 @@ export const Route = createFileRoute("/auth/sign-up")({
   validateSearch: authSearchSchema,
   beforeLoad: redirectIfSignedIn,
   component: SignUpPage,
+
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
     const [metadata] = await Promise.all([
       loadPageMetadata({ locale, namespace: NAMESPACE }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
     ])
+
     return { locale, metadata }
   },
+
   head: pageHead(ROUTES.AUTH.SIGN_UP),
   pendingComponent: SignUpPending,
   staticData: { namespaces: [NAMESPACE] },

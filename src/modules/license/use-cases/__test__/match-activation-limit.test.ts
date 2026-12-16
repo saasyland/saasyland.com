@@ -17,6 +17,7 @@ vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
 
 const coreKey = () => {
   const order = createPolarOrder({ externalCustomerId: USER_ID, productId: env.POLAR_PRODUCT_ID_CORE })
+
   return { grant: grantPolarLicenseKey(order), order }
 }
 

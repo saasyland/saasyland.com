@@ -44,6 +44,7 @@ const PERMISSION: Permission = { order: ["read"], product: ["read"] }
 export const Route = createFileRoute("/admin/products/")({
   beforeLoad: requirePermission(PERMISSION),
   component: ProductsPage,
+
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
     void context.queryClient.query({ ...polarProductsQuery, staleTime: "static" }).catch(noop)
@@ -52,8 +53,10 @@ export const Route = createFileRoute("/admin/products/")({
       loadPageMetadata({ locale, namespace: NAMESPACE }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
     ])
+
     return { locale, metadata }
   },
+
   head: pageHead(ROUTES.ADMIN.PRODUCTS),
   pendingComponent: AdminProductsPending,
   staticData: { namespaces: [NAMESPACE], permission: PERMISSION },

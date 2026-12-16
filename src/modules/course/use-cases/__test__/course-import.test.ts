@@ -45,6 +45,7 @@ const required = <Value>(value: Value | undefined): Value => {
   if (value === undefined) {
     throw new Error("The document lacks an entry the test edits")
   }
+
   return value
 }
 
@@ -55,6 +56,7 @@ const importText = async (document: string, { dryRun = false, removeMissing = fa
   if ("problems" in result) {
     throw new Error(`The file has problems: ${JSON.stringify(result.problems)}`)
   }
+
   return result
 }
 
@@ -76,6 +78,7 @@ const chapterLessons = async (chapterId: string) => {
     .from(lesson)
     .where(eq(lesson.chapterId, chapterId))
     .orderBy(asc(lesson.position))
+
   return rows.map(({ position, slug }) => `${String(position)}:${slug}`)
 }
 

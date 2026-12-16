@@ -130,12 +130,14 @@ const useFilterSummary = (): (<TData extends DataGridRow>(column: FilterColumn<T
 
     if (filter.kind === DATA_GRID_FILTER.NUMBER_RANGE) {
       const { max, min } = numberRangeOf(column)
+
       return t(`range.${boundsOf(min, max)}`, { max: shown(max, format.number), min: shown(min, format.number) })
     }
 
     if (filter.kind === DATA_GRID_FILTER.DATE_RANGE) {
       const { from, to } = dateRangeOf(column)
       const day = (moment: number): string => format.dateTime(moment, "date")
+
       return t(`date.${boundsOf(from, to)}`, { from: shown(from, day), to: shown(to, day) })
     }
 
@@ -200,8 +202,10 @@ const OptionsList = <TData extends DataGridRow>({
         const values = keys === "all" ? filter.options.map(({ value }) => value) : [...keys].map(String)
         if (isMultiple) {
           column.setFilterValue(values)
+
           return
         }
+
         column.setFilterValue(values[0])
       }}
       renderEmptyState={() => <p className="px-1.5 py-2 text-sm text-muted-foreground">{t("none")}</p>}
@@ -436,6 +440,7 @@ interface FilterableColumn<TData extends DataGridRow> {
 const filterableColumns = <TData extends DataGridRow>(table: DataGridTableInstance<TData>): FilterableColumn<TData>[] =>
   table.getAllLeafColumns().flatMap((column) => {
     const filter = column.columnDef.meta?.filter
+
     return filter === undefined ? [] : [{ column, filter }]
   })
 

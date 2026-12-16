@@ -65,6 +65,7 @@ const COURSE: Course["select"] = {
 const renderCard = (course: Course["select"] = COURSE) => {
   const queryClient = adminQueryClient()
   const invalidateQueries = vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
+
   return {
     ...renderAdmin(<CourseCoverCard course={course} />, { path: `/admin/courses/${COURSE_ID}`, queryClient }),
     invalidateQueries,
@@ -77,6 +78,7 @@ const fileInput = (): HTMLInputElement => {
   if (input === null) {
     throw new Error("Missing file input")
   }
+
   return input
 }
 
@@ -120,10 +122,12 @@ describe("course cover card", () => {
       expect(toast.success).toHaveBeenCalledWith(messages.uploaded)
     })
     expect(createImageBitmap).toHaveBeenCalledWith(PHOTO)
+
     const [form] = mocks.upload.mock.calls[0] ?? []
     if (!(form instanceof FormData)) {
       throw new TypeError("The upload sent no form")
     }
+
     const entries = coverEntries(form)
     expect(entries.courseId).toBe(COURSE_ID)
     expect(entries.variants.map(({ image, width }) => [width, image instanceof File && image.type])).toStrictEqual([

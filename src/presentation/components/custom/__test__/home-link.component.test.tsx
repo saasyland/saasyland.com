@@ -25,6 +25,7 @@ const clickPrevented = (init: MouseEventInit = {}): boolean => {
   }
   document.addEventListener("click", record, { once: true })
   fireEvent.click(logo(), init)
+
   return prevented
 }
 

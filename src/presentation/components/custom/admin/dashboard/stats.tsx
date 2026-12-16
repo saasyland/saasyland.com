@@ -135,6 +135,7 @@ export const DASHBOARD_STATS: readonly DashboardStat[] = [
 
       return <StatFigures period={period} trend={{ current: total, previous: previous.total }} />
     },
+
     icon: UserPlus,
     label: "dashboard.auth.signups.title",
     permission: { user: ["list"] },

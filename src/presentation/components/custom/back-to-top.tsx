@@ -30,6 +30,7 @@ const watchScrollDirection = (onFlip: (isScrollingUp: boolean) => void): (() => 
 
     if (travelled < 0) {
       turn = top
+
       return
     }
 

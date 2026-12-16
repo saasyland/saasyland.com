@@ -54,6 +54,7 @@ const sentinelObserver = (): TestObserver => {
   if (!observer) {
     throw new Error("The back-to-top sentinel observer is missing")
   }
+
   return observer
 }
 
@@ -185,6 +186,7 @@ describe("back to top label", () => {
       renderBackToTop({ locale })
       const label = screen.getByRole("button").getAttribute("aria-label")
       cleanup()
+
       return label
     })
 

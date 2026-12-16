@@ -25,6 +25,7 @@ const settingsSchema = zod.object({ POLAR_ACCESS_TOKEN: zod.string().trim().none
 const pendingSchema = zod.object({ id: zod.string() })
 
 const [environmentArgument] = scriptArguments()
+
 const environment = environmentSchema.safeParse(environmentArgument)
 if (!environment.success) {
   throw new Error(USAGE)
@@ -36,6 +37,7 @@ const orders = createOrdersService(createPolarCore({ accessToken: settings.POLAR
 
 const execute = async (statements: readonly string[]): Promise<unknown[]> => {
   const results = await executeD1({ environment: environment.data, statements })
+
   return results.flat()
 }
 
@@ -57,6 +59,7 @@ const readOrder = async (orderId: string): Promise<models.Order> => {
     const seconds = error.retryAfter ?? DEFAULT_RETRY_AFTER_SECONDS
     process.stdout.write(`Polar asks to wait ${String(seconds)} s before the next request\n`)
     await sleep(seconds * MILLISECONDS_PER_SECOND)
+
     return readOrder(orderId)
   }
 }
@@ -72,6 +75,7 @@ const termsStatements = async (orderId: string): Promise<string[]> => {
     return [`${inline(update.toSQL())};`]
   } catch (error) {
     process.stdout.write(`Polar did not return order ${orderId}: ${String(error)}\n`)
+
     return []
   }
 }
@@ -88,10 +92,12 @@ const backfill = async (): Promise<void> => {
   const pending = await pendingOrders()
   if (pending.length === 0) {
     process.stdout.write("Nothing to copy: every order already has its discount and billing country.\n")
+
     return
   }
 
   const statementsPerOrder = await Array.fromAsync(pending, termsStatements)
+
   const statements = statementsPerOrder.flat()
   if (statements.length > 0) {
     await applyStatements(statements)

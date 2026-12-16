@@ -104,6 +104,7 @@ const DeleteVideoButton = ({ lesson, video }: { readonly lesson: EditorLesson; r
   const remove = useMutation({
     ...removeLessonVideoMutation,
     onError,
+
     onSuccess: async ({ deleted }) => {
       await refresh()
       toast.success(t(deleted ? "removed" : "detached"))
@@ -214,8 +215,10 @@ const CancelButton = ({ lessonId, uploadId }: { readonly lessonId: string; reado
       await cancel(uploadId)
     } catch (error: unknown) {
       toast.error(errorMessage(error))
+
       return
     }
+
     toast.success(t("cancelled"))
   }
 

@@ -24,9 +24,11 @@ const ImpersonatedUser = ({ user }: { readonly user: Pick<User["select"], "email
 
   const stopImpersonating = useMutation({
     ...stopImpersonatingUserMutation,
+
     onError: (error) => {
       toast.error(errorMessage(error))
     },
+
     onSuccess: async () => {
       removeUserData(queryClient)
       router.clearCache()

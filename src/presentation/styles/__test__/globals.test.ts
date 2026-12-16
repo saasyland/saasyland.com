@@ -97,8 +97,10 @@ describe("unused shadcn primitives", () => {
       name: "capture",
       transform: {
         filter: { id: CSS_FILE },
+
         handler: (code) => {
           transformed.push(code)
+
           return CAPTURED
         },
       },

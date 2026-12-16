@@ -52,6 +52,7 @@ export const UserActions = ({ user }: { readonly user: User["select"] }): JSX.El
   const setRole = useMutation({
     ...setUserRoleMutation,
     onError,
+
     onSuccess: async (_result, { role }) => {
       await queryClient.invalidateQueries({ queryKey: USER_QUERY_KEYS.ALL })
       toast.success(t("actions.feedback.roleSuccess", { name: user.name, role: t(`filters.role.options.${role}`) }))
@@ -60,6 +61,7 @@ export const UserActions = ({ user }: { readonly user: User["select"] }): JSX.El
   const unbanUser = useMutation({
     ...unbanUserMutation,
     onError,
+
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: USER_QUERY_KEYS.ALL })
       toast.success(t("actions.feedback.unbanSuccess"))
@@ -68,6 +70,7 @@ export const UserActions = ({ user }: { readonly user: User["select"] }): JSX.El
   const impersonate = useMutation({
     ...impersonateUserMutation,
     onError,
+
     onSuccess: async () => {
       removeUserData(queryClient)
       router.clearCache()

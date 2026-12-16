@@ -34,6 +34,7 @@ const uploadBusinessLogo = zod
     const extension = logoExtension(image.type)
     if (extension === undefined) {
       context.addIssue({ code: "custom", input: image, message: "logoTypeUnsupported" })
+
       return zod.NEVER
     }
 

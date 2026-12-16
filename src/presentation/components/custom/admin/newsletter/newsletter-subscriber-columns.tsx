@@ -88,6 +88,7 @@ export const useNewsletterSubscriberColumns = (): DataGridColumn<SubscriberRow>[
           header: t("pages.admin.newsletter.subscribers.table.status"),
           meta: {
             export: ({ status }) => t(`pages.admin.newsletter.subscribers.status.${status}`),
+
             filter: {
               kind: DATA_GRID_FILTER.MULTI_SELECT,
               options: NEWSLETTER_STATUSES.map((value) => ({ label: t(`pages.admin.newsletter.subscribers.status.${value}`), value })),
@@ -124,6 +125,7 @@ export const useNewsletterSubscriberColumns = (): DataGridColumn<SubscriberRow>[
           header: t("pages.admin.newsletter.subscribers.table.source"),
           meta: {
             export: ({ source }) => t(`pages.admin.newsletter.subscribers.source.${source}`),
+
             filter: {
               kind: DATA_GRID_FILTER.MULTI_SELECT,
               options: NEWSLETTER_SOURCES.map((value) => ({ label: t(`pages.admin.newsletter.subscribers.source.${value}`), value })),

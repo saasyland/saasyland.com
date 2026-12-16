@@ -70,11 +70,13 @@ const renderCard = (license: License["userLicense"], role: string = ROLE_CODES.A
   })
   const invalidateQueries = vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
   renderAdmin(<UserLicense userId={USER_ID} />, { queryClient })
+
   return { invalidateQueries, user: userEvent.setup({ delay: null }) }
 }
 
 const openRevoke = async (user: ReturnType<typeof userEvent.setup>): Promise<HTMLElement> => {
   await user.click(await screen.findByRole("button", { name: copy.revoke }))
+
   return screen.findByRole("alertdialog", { name: copy.revokeDialog.title })
 }
 

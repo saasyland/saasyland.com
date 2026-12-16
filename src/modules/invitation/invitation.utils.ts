@@ -19,12 +19,15 @@ export const invitationStatus = (
   if (acceptedAt !== null) {
     return INVITATION_STATUS.ACCEPTED
   }
+
   if (revokedAt !== null) {
     return INVITATION_STATUS.REVOKED
   }
+
   if (expiresAt <= now) {
     return INVITATION_STATUS.EXPIRED
   }
+
   return INVITATION_STATUS.PENDING
 }
 

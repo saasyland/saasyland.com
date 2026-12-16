@@ -20,6 +20,7 @@ const header = (name: string): HTMLElement => screen.getByRole("columnheader", {
 
 const openColumnMenu = async (user: ReturnType<typeof userEvent.setup>, name: string): Promise<HTMLElement> => {
   await user.click(screen.getByRole("button", { name: `${name} column options` }))
+
   return screen.getByRole("menu")
 }
 
@@ -27,12 +28,15 @@ const announced = (): string | null => document.querySelector("[aria-live=polite
 
 const dataTransfer = () => {
   const store = new Map<string, string>()
+
   return {
     effectAllowed: "all",
     getData: (type: string) => store.get(type) ?? "",
+
     setData: (type: string, value: string) => {
       store.set(type, value)
     },
+
     types: [COLUMN_DRAG_TYPE],
   }
 }

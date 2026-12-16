@@ -23,8 +23,10 @@ export const LicenseKeyCommand = ({ onClose }: { readonly onClose: () => void })
       await navigator.clipboard.writeText(key)
     } catch {
       toast.error(t("copyFailed"))
+
       return
     }
+
     toast.success(t("keyCopied"))
   }
 

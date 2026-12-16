@@ -36,6 +36,7 @@ const post = async (path: string, body: Record<string, unknown>): Promise<Respon
     }),
   )
   await flushWaitUntil()
+
   return response
 }
 

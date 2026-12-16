@@ -238,6 +238,7 @@ const schedule = (preload: () => void, signal: AbortSignal): void => {
   if (dataSaverSchema.safeParse(navigator).success) {
     return
   }
+
   afterInteraction(() => {
     afterLoad(() => {
       whenIdle(preload, signal)

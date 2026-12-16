@@ -148,6 +148,7 @@ describe("the live sign-in check on a site whose providers are configured", () =
     for (const { name } of OAUTH_PROVIDERS) {
       expect(report).toContain(`${SOCIAL_SIGN_IN_PATH} (${name} sign-in)`)
     }
+
     const requests = signInRequests()
     const bodies: unknown[] = await Promise.all(requests.map((request) => request.json()))
     expect(bodies).toStrictEqual(

@@ -21,6 +21,7 @@ const affiliateProgram = vi.hoisted(() => vi.fn<() => FeatureStatus>())
 
 vi.mock(import("~/src/data/affiliates"), async (importOriginal) => ({
   ...(await importOriginal()),
+
   get AFFILIATE_PROGRAM() {
     return affiliateProgram()
   },

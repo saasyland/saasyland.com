@@ -39,6 +39,7 @@ const PERMISSION: Permission = { blog: ["read"] }
 export const Route = createFileRoute("/admin/blog/")({
   beforeLoad: requirePermission(PERMISSION),
   component: BlogPage,
+
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
     const [metadata] = await Promise.all([
@@ -46,8 +47,10 @@ export const Route = createFileRoute("/admin/blog/")({
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
       context.queryClient.query({ ...blogPostsQuery, staleTime: "static" }),
     ])
+
     return { locale, metadata }
   },
+
   head: pageHead(ROUTES.ADMIN.BLOG),
   pendingComponent: AdminBlogPending,
   staticData: { namespaces: [NAMESPACE], permission: PERMISSION },

@@ -62,28 +62,34 @@ export const TwoFactorVerifyStep = ({ announcesEnabled, onVerified, totpUri }: T
 
   const verifyTotp = useMutation({
     ...verifyTotpMutation,
+
     onError: (error) => {
       setFailure(errorMessage(error))
     },
+
     onMutate: () => {
       setFailure(undefined)
     },
+
     onSuccess: () => queryClient.invalidateQueries({ queryKey: SESSION_QUERY_KEYS.ALL }),
   })
 
   const form = useForm({
     defaultValues: { code: "" },
     listeners: { onBlur: validateOnBlur },
+
     onSubmit: ({ value }) => {
       verifyTotp.mutate(value, {
         onSuccess: () => {
           if (announcesEnabled) {
             toast.success(t("enabled"))
           }
+
           onVerified()
         },
       })
     },
+
     validators: { onChange: codeSchema },
   })
 

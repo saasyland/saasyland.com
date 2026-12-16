@@ -22,6 +22,7 @@ const transformPage = vi.fn<(page: Response) => Response>()
 class TestHTMLRewriter {
   on(selector: string, handlers: Handlers): this {
     rewriteHandlers.set(selector, handlers)
+
     return this
   }
 
@@ -43,12 +44,15 @@ const fakeElement = (attributes: Readonly<Record<string, string>> = {}) => {
     content,
     element: {
       getAttribute: (name: string) => attributes[name] ?? null,
+
       removeAttribute: (name: string) => {
         removed.push(name)
       },
+
       setAttribute: (name: string, value: string) => {
         set.push([name, value])
       },
+
       setInnerContent: (text: string) => {
         content.push(text)
       },
@@ -63,12 +67,14 @@ const runElement = async (selector: string, element: object): Promise<void> => {
   if (handlers?.element === undefined) {
     throw new Error(`The price rewrite registered no ${selector} element handler`)
   }
+
   await Reflect.apply(handlers.element.bind(handlers), handlers, [element])
 }
 
 const fill = async (attribute: string, attributes: Readonly<Record<string, string>>): Promise<string[]> => {
   const { content, element } = fakeElement(attributes)
   await runElement(`[${attribute}]`, element)
+
   return content.map((text) => spaced(text))
 }
 
@@ -77,15 +83,18 @@ const rewrite = ({ cookie, country, locale = "en-US" }: { cookie?: string; count
   if (country !== undefined) {
     headers.set(COUNTRY_HEADER, country)
   }
+
   if (cookie !== undefined) {
     headers.set("Cookie", cookie)
   }
+
   return rewriteTierPrices(new Response("<html><body></body></html>"), { locale, request: new Request("https://localhost/", { headers }) })
 }
 
 const stampOf = async () => {
   const { element, set } = fakeElement()
   await runElement("body", element)
+
   return set
 }
 
@@ -94,6 +103,7 @@ const runOffers = async (json: string): Promise<{ removed: number; replaced: str
   if (handlers?.text === undefined) {
     throw new Error("The price rewrite registered no structured data handler")
   }
+
   const replaced: string[] = []
   const removed: string[] = []
   const half = Math.floor(json.length / 2)
@@ -104,22 +114,27 @@ const runOffers = async (json: string): Promise<{ removed: number; replaced: str
   ] as const
   const chunkOf = ([text, lastInTextNode]: (typeof chunks)[number]) => ({
     lastInTextNode,
+
     remove: () => {
       removed.push(text)
     },
+
     replace: (content: string) => {
       replaced.push(content)
     },
+
     text,
   })
   for (const chunk of chunks) {
     await Reflect.apply(handlers.text.bind(handlers), handlers, [chunkOf(chunk)])
   }
+
   return { removed: removed.length, replaced }
 }
 
 const offersFrom = async (json: string): Promise<string[]> => {
   const { replaced } = await runOffers(json)
+
   return replaced
 }
 

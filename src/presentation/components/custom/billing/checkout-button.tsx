@@ -50,6 +50,7 @@ export const PolarCheckoutButton = <Answer, Variables>({
 
   const { isPending, mutate } = useMutation({
     ...checkout,
+
     onSettled: async (answer, error) => {
       const started = startedCheckoutSchema.safeParse(answer)
 
@@ -62,12 +63,15 @@ export const PolarCheckoutButton = <Answer, Variables>({
           onClose: () => {
             buttonRef.current?.focus()
           },
+
           onPaid: () => {
             onPaid(started.data.checkoutId)
           },
+
           onUnavailable: () => {
             globalThis.location.href = started.data.url
           },
+
           title: t("overlay"),
           url: started.data.url,
         })

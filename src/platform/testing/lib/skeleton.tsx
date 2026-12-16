@@ -6,6 +6,7 @@ export const markupOf = (ui: ReactElement): string => {
   const { container, unmount } = render(ui)
   const markup = container.innerHTML
   unmount()
+
   return markup
 }
 

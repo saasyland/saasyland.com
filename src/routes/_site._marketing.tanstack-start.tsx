@@ -59,12 +59,15 @@ const METADATA_VALUES = { coverageThreshold: REPOSITORY_FACTS.coverageThreshold,
 
 const TAGS = {
   ...CODE_TAGS,
+
   link: (chunks: ReactNode) => (
     <Link className={TEXT_LINK_CLASSNAME} to={ROUTES.OPEN_SOURCE}>
       {chunks}
     </Link>
   ),
+
   price: () => <TierPrice tier={LICENSE_TIER.CORE} />,
+
   roadmap: (chunks: ReactNode) => (
     <RouterLink className={TEXT_LINK_CLASSNAME} {...docsPageLink(ROUTES.DOCS.PROJECT.ROADMAP)}>
       {chunks}
@@ -171,14 +174,17 @@ const NAMESPACES = [NAMESPACE, "stack", "stack.repository-facts"] as const
 
 export const Route = createFileRoute("/_site/_marketing/tanstack-start")({
   component: TanstackStartPage,
+
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
     const [metadata] = await Promise.all([
       loadPageMetadata({ locale, namespace: NAMESPACE, values: METADATA_VALUES }),
       preloadNamespaces({ locale, namespaces: NAMESPACES, queryClient: context.queryClient }),
     ])
+
     return { locale, metadata }
   },
+
   head: pageHead(ROUTES.TANSTACK_START),
   pendingComponent: ProductPagePending,
   staticData: { namespaces: NAMESPACES },

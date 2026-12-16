@@ -34,14 +34,17 @@ const PERMISSION: Permission = { course: ["create"] }
 export const Route = createFileRoute("/admin/courses/create")({
   beforeLoad: requirePermission(PERMISSION),
   component: CourseCreatePage,
+
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
     const [metadata] = await Promise.all([
       loadPageMetadata({ locale, namespace: NAMESPACE }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
     ])
+
     return { locale, metadata }
   },
+
   head: pageHead(ROUTES.ADMIN.COURSES.CREATE),
   pendingComponent: AdminCourseCreatePending,
   staticData: { namespaces: [NAMESPACE], permission: PERMISSION },

@@ -41,6 +41,7 @@ const holdLicense = (fields: Partial<typeof license.$inferInsert> = {}) =>
 
 const heldStatus = async () => {
   const [row] = await db.select({ status: license.status }).from(license).where(eq(license.userId, HOLDER_ID))
+
   return row?.status
 }
 

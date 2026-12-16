@@ -44,9 +44,11 @@ export const ResetPasswordForm = ({ token }: { readonly token: string }): JSX.El
 
   const resetPassword = useMutation({
     ...resetPasswordMutation,
+
     onMutate: () => {
       setFailure(undefined)
     },
+
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: SESSION_QUERY_KEYS.ALL })
       toast.success(t("success"), { position: "top-center" })
@@ -57,6 +59,7 @@ export const ResetPasswordForm = ({ token }: { readonly token: string }): JSX.El
   const form = useForm({
     defaultValues: { password: "" },
     listeners: { onBlur: validateOnBlur },
+
     onSubmit: ({ formApi, value }) => {
       resetPassword.mutate(
         { ...value, token },
@@ -64,17 +67,22 @@ export const ResetPasswordForm = ({ token }: { readonly token: string }): JSX.El
           onError: (error) => {
             if (error.message === AUTH_ERRORS.INVALID_TOKEN) {
               void router.navigate({ replace: true, search: { error: INVALID_LINK_CODE, redirect }, to: ROUTES.AUTH.RESET_PASSWORD })
+
               return
             }
+
             if (error.message === AUTH_ERRORS.PASSWORD_COMPROMISED) {
               showFieldError(formApi, { controlId: "reset-password-password", field: "password", message: error.message })
+
               return
             }
+
             setFailure(errorMessage(error))
           },
         },
       )
     },
+
     validators: { onChange: verificationZodSchemas.resetPasswordForm },
   })
 

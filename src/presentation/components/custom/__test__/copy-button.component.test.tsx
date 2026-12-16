@@ -17,6 +17,7 @@ afterEach(() => {
 
 const renderButton = (onCopy?: () => void) => {
   vi.stubGlobal("navigator", { clipboard: { writeText } })
+
   return render(
     <MotionProvider>
       <CopyButton copiedLabel="Copied" copyLabel="Copy command" value="bunx saasyland init" {...(onCopy === undefined ? {} : { onCopy })} />

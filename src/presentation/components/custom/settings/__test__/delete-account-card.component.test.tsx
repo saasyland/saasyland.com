@@ -46,6 +46,7 @@ const sentMessage = (email: string): string => matchedText(t("sent", { email, ho
 
 const openDialog = async (user: ReturnType<typeof userEvent.setup>): Promise<HTMLElement> => {
   await user.click(screen.getByRole("button", { name: labels.start }))
+
   return screen.getByRole("dialog")
 }
 
@@ -54,6 +55,7 @@ const sendWithPassword = async (user: ReturnType<typeof userEvent.setup>): Promi
   await user.click(within(dialog).getByLabelText(labels.password))
   await user.paste(PASSWORD)
   await user.click(within(dialog).getByRole("button", { name: labels.send }))
+
   return dialog
 }
 

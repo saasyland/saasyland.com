@@ -11,6 +11,7 @@ const [FIRST_INTERACTION, SECOND_INTERACTION] = PRELOAD_INTERACTION_EVENTS
 const idleCallbacks: IdleRequestCallback[] = []
 const requestIdle = vi.fn<(callback: IdleRequestCallback) => number>((callback) => {
   idleCallbacks.push(callback)
+
   return IDLE_HANDLE
 })
 const cancelIdle = vi.fn<(handle: number) => void>()
@@ -19,6 +20,7 @@ const stops: (() => void)[] = []
 const schedule = (preload: () => void): (() => void) => {
   const stop = preloadAfterInteraction(preload)
   stops.push(stop)
+
   return stop
 }
 
@@ -52,6 +54,7 @@ afterEach(() => {
   for (const stop of stops.splice(0)) {
     stop()
   }
+
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
   vi.useRealTimers()

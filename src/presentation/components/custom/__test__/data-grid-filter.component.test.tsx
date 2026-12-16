@@ -34,6 +34,7 @@ const TEAM_CHOICES = helper.columns([
 const openFilter = async (user: ReturnType<typeof userEvent.setup>, column: string): Promise<HTMLElement> => {
   await user.click(screen.getByRole("button", { name: new RegExp(`^${filters.filter}`, "u") }))
   await user.click(screen.getByRole("option", { name: new RegExp(`^${column}`, "u") }))
+
   return screen.getByRole("dialog")
 }
 

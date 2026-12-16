@@ -84,6 +84,7 @@ export const Route = createFileRoute("/_site/_marketing/preview/landing")({
     await requireAdmin(context)
     requirePermission(PERMISSION)(context)
   },
+
   component: LandingPreviewPage,
   loader: ({ context }) => preloadLandingSections({ locale: getCurrentLocale(), queryClient: context.queryClient }),
   pendingComponent: HomePending,

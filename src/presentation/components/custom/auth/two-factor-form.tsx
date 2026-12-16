@@ -41,12 +41,15 @@ const TotpForm = (): JSX.Element => {
 
   const verifyTotp = useMutation({
     ...verifyTotpMutation,
+
     onError: (error) => {
       setFailure(errorMessage(error))
     },
+
     onMutate: () => {
       setFailure(undefined)
     },
+
     onSuccess: async () => {
       toast.success(t("success"))
       await finishSignIn()
@@ -56,9 +59,11 @@ const TotpForm = (): JSX.Element => {
   const form = useForm({
     defaultValues: { code: "", trustDevice: true },
     listeners: { onBlur: validateOnBlur },
+
     onSubmit: ({ value }) => {
       verifyTotp.mutate(value)
     },
+
     validators: { onChange: totpSchema },
   })
 
@@ -140,12 +145,15 @@ const BackupCodeForm = (): JSX.Element => {
 
   const verifyBackupCode = useMutation({
     ...verifyBackupCodeMutation,
+
     onError: (error) => {
       setFailure(errorMessage(error))
     },
+
     onMutate: () => {
       setFailure(undefined)
     },
+
     onSuccess: async () => {
       toast.success(t("success"))
       await finishSignIn()
@@ -155,9 +163,11 @@ const BackupCodeForm = (): JSX.Element => {
   const form = useForm({
     defaultValues: { code: "", trustDevice: true },
     listeners: { onBlur: validateOnBlur },
+
     onSubmit: ({ value }) => {
       verifyBackupCode.mutate(value)
     },
+
     validators: { onChange: backupCodeSchema },
   })
 

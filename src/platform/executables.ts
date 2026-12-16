@@ -29,6 +29,7 @@ export const PACKAGE_EXECUTABLE = {
 export const isExecutable = (path: string): boolean => {
   try {
     accessSync(path, constants.X_OK)
+
     return statSync(path).isFile()
   } catch {
     return false

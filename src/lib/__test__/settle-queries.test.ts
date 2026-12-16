@@ -12,6 +12,7 @@ const createClient = (): QueryClient => new QueryClient({ defaultOptions: { quer
 const pendingFetch = (queryClient: QueryClient, queryKey: string[]) => {
   const response = Promise.withResolvers<string>()
   const fetching = queryClient.query({ queryFn: () => response.promise, queryKey }).catch(() => queryKey)
+
   return { fetching, response }
 }
 

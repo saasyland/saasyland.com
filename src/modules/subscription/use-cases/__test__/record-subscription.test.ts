@@ -30,6 +30,7 @@ const ENDED_AT = "2026-12-16T10:00:01.000Z"
 const createAccount = async (): Promise<string> => {
   const id = crypto.randomUUID()
   await db.insert(user).values({ email: `${id}@example.test`, id, name: "Subscriber" })
+
   return id
 }
 
@@ -62,6 +63,7 @@ const ended = (started: models.Subscription): models.Subscription => ({
 
 const storedSubscription = async (id: string) => {
   const [row] = await db.select().from(subscription).where(eq(subscription.id, id))
+
   return row
 }
 

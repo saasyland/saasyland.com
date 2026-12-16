@@ -35,9 +35,11 @@ export const EditUserDialog = ({ isOpen, onOpenChange, user }: EditUserDialogPro
 
   const update = useMutation({
     ...renameUserMutation,
+
     onError: (error) => {
       toast.error(errorMessage(error))
     },
+
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: USER_QUERY_KEYS.ALL })
       toast.success(t("feedback.editSuccess"))
@@ -50,9 +52,11 @@ export const EditUserDialog = ({ isOpen, onOpenChange, user }: EditUserDialogPro
   const form = useForm({
     defaultValues,
     listeners: { onBlur: validateOnBlur },
+
     onSubmit: ({ value }) => {
       update.mutate(value)
     },
+
     validators: { onChange: userZodSchemas.renameUser },
   })
 

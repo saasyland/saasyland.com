@@ -26,6 +26,7 @@ const PortalButton = (): JSX.Element => {
 
   const { isPending, mutate } = useMutation({
     mutationFn: openCustomerPortal,
+
     onSuccess: ({ error }) => {
       if (error !== null) {
         toast.error(t(`auth.errors.${authErrorKey(error)}`))

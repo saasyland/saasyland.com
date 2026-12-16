@@ -30,6 +30,7 @@ afterEach(() => {
 vi.mock(import("@tanstack/react-start"), async (importOriginal) => {
   const actual = await importOriginal()
   const { withTestRpc } = await import("~/src/platform/testing/lib/server-function")
+
   return {
     ...actual,
     createServerFn: new Proxy(actual.createServerFn, {
@@ -41,5 +42,6 @@ vi.mock(import("@tanstack/react-start"), async (importOriginal) => {
 
 vi.mock(import("@tanstack/react-start/server"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return { ...actual, getRequest: vi.fn(() => new Request("http://127.0.0.1:3000/")) }
 })

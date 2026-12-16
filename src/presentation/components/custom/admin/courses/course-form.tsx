@@ -89,6 +89,7 @@ const useCourseForm = (course: Course["select"] | undefined) => {
 
   const create = useMutation({
     ...createCourseMutation,
+
     onSuccess: async ({ id }) => {
       await queryClient.invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL })
       toast.success(t("created"))
@@ -97,6 +98,7 @@ const useCourseForm = (course: Course["select"] | undefined) => {
   })
   const update = useMutation({
     ...updateCourseMutation,
+
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL })
       toast.success(t("saved"))
@@ -106,22 +108,27 @@ const useCourseForm = (course: Course["select"] | undefined) => {
   const form = useForm({
     defaultValues: course === undefined ? NEW_COURSE : toValues(course),
     listeners: { onBlur: validateOnBlur },
+
     onSubmit: ({ formApi, value }) => {
       const onError = refuseTakenSlug(formApi)
       if (course === undefined) {
         create.mutate(value, { onError })
+
         return
       }
+
       update.mutate(
         { ...value, courseId: course.id },
         {
           onError,
+
           onSuccess: (saved) => {
             formApi.reset(toValues(saved), { keepDefaultValues: true })
           },
         },
       )
     },
+
     validators: { onChange: courseZodSchemas.createCourse },
   })
 

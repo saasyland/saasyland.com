@@ -37,9 +37,11 @@ const DeleteAccountPage = (): JSX.Element => {
 
   const confirmDeletion = useMutation({
     ...confirmAccountDeletionMutation,
+
     onError: (error) => {
       toast.error(errorMessage(error))
     },
+
     onSuccess: async () => {
       removeUserData(queryClient)
       await router.navigate({ replace: true, to: ROUTES.HOME })
@@ -91,6 +93,7 @@ const NAMESPACE = "pages.app.delete-account"
 export const Route = createFileRoute("/app/settings_/delete-account")({
   validateSearch: deleteAccountSearchSchema,
   component: DeleteAccountPage,
+
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
     const [metadata] = await Promise.all([
@@ -98,8 +101,10 @@ export const Route = createFileRoute("/app/settings_/delete-account")({
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
       ...ACCOUNT_DELETION_NOTICES.map(({ load }) => load({ queryClient: context.queryClient })),
     ])
+
     return { locale, metadata }
   },
+
   head: pageHead(ROUTES.APP.SETTINGS.DELETE_ACCOUNT),
   pendingComponent: AppDeleteAccountPending,
   search: { middlewares: [onlyDeclaredSearch(deleteAccountSearchSchema)] },

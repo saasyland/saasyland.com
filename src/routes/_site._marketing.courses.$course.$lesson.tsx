@@ -250,22 +250,26 @@ const NAMESPACE = "pages.courses"
 
 export const Route = createFileRoute("/_site/_marketing/courses/$course/$lesson")({
   component: LessonPage,
+
   loader: async ({ context, params, preload }) => {
     if (![params.course, params.lesson].every((slug) => slugField.safeParse(slug).success)) {
       throw notFound()
     }
+
     const locale = getCurrentLocale()
     const input = { courseSlug: params.course, lessonSlug: params.lesson, locale }
     const [data] = await Promise.all([
       loadLesson({ input, preload, queryClient: context.queryClient }).catch(rethrowAsNotFound),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
     ])
+
     const { lesson, playback } = data
     if (playback !== undefined) {
       void context.queryClient
         .query({ ...lessonPlaybackQuery({ courseSlug: params.course, lessonSlug: params.lesson }), initialData: playback })
         .catch(noop)
     }
+
     return {
       course: { cover: data.course.cover, title: data.course.title },
       locale,
@@ -275,6 +279,7 @@ export const Route = createFileRoute("/_site/_marketing/courses/$course/$lesson"
       ...(isOpenToVisitors(lesson) ? {} : { robots: ROBOTS.NOINDEX }),
     }
   },
+
   head: ({ loaderData, match }) => {
     if (isNotFound(match.error)) {
       return notFoundHead(getCurrentLocale())
@@ -289,6 +294,7 @@ export const Route = createFileRoute("/_site/_marketing/courses/$course/$lesson"
       title: loaderData?.title,
     })
   },
+
   pendingComponent: LessonPending,
   staticData: { namespaces: [NAMESPACE] },
 })

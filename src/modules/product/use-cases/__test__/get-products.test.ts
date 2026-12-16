@@ -35,6 +35,7 @@ vi.mock(import("@tanstack/react-start/server"), (): Partial<typeof StartServerMo
 
 const productIdsOf = async (input: Product["getProducts"]): Promise<string[]> => {
   const { rows } = await executeQuery(getProductsPageQuery(input))
+
   return rows.map(({ id }) => id)
 }
 

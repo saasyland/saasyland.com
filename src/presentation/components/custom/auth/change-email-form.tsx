@@ -43,21 +43,27 @@ export const ChangeEmailForm = ({ onDone }: { readonly onDone: () => void }): JS
 
   const changeEmail = useMutation({
     ...changeEmailMutation,
+
     onError: (error) => {
       toast.error(errorMessage(error))
     },
+
     onSuccess: async (_, { newEmail }) => {
       if (currentUser?.emailVerified === true) {
         toast.success(t("confirmationSent", { email: currentUser.email, newEmail }))
         onDone()
+
         return
       }
+
       const session = await queryClient.query({ ...getCurrentSessionQuery, staleTime: 0 })
       if (session?.user.email === newEmail.trim().toLowerCase()) {
         toast.success(t("changed", { email: session.user.email }))
         onDone()
+
         return
       }
+
       toast.error(t("unchanged", { email: newEmail }))
     },
   })
@@ -65,6 +71,7 @@ export const ChangeEmailForm = ({ onDone }: { readonly onDone: () => void }): JS
   const form = useForm({
     defaultValues: { newEmail: "" },
     listeners: { onBlur: validateOnBlur },
+
     onSubmit: ({ value }) => {
       const returnHere = router.buildLocation({
         search: { redirect: router.state.location.publicHref },
@@ -73,6 +80,7 @@ export const ChangeEmailForm = ({ onDone }: { readonly onDone: () => void }): JS
       const callbackURL = currentUser?.emailVerified === true ? returnHere : hrefWithRedirect(ROUTES.AUTH.CALLBACK)
       changeEmail.mutate({ callbackURL, newEmail: value.newEmail })
     },
+
     validators: { onChange: newEmailSchema },
   })
 

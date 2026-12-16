@@ -5,10 +5,12 @@ export const executeMutation = <TData, TVariables>(
   variables: TVariables,
 ): Promise<TData> => {
   const client = new QueryClient({ defaultOptions: { mutations: { retry: false } } })
+
   return new MutationObserver(client, options).mutate(variables)
 }
 
 export const executeQuery: QueryClient["query"] = (options) => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+
   return client.query(options)
 }

@@ -110,6 +110,7 @@ const useIssueSending = () => {
 
   const create = useMutation({
     ...createNewsletterIssueMutation,
+
     onError: (error) => {
       toast.error(errorMessage(error))
     },
@@ -118,6 +119,7 @@ const useIssueSending = () => {
 
   return {
     isPending: create.isPending || sending.isPending,
+
     send: (texts: NewsletterIssue["issueTexts"]) => {
       const issueId = startedIssueId ?? v7()
       setStartedIssueId(issueId)
@@ -152,9 +154,11 @@ export const NewsletterIssueForm = (): JSX.Element => {
   const form = useForm({
     defaultValues: NEW_ISSUE,
     listeners: { onBlur: validateOnBlur },
+
     onSubmit: () => {
       setIsConfirming(true)
     },
+
     validators: { onChange: newsletterIssueZodSchemas.issueTexts },
   })
 

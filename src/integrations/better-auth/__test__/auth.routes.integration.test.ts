@@ -31,6 +31,7 @@ import { ROUTES } from "~/src/routes"
 const getSession = vi.hoisted(() => vi.fn<typeof getCurrentSession>())
 vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (importOriginal) => {
   const original = await importOriginal()
+
   return {
     ...original,
     getCurrentSessionQuery: { ...original.getCurrentSessionQuery, queryFn: getSession },
@@ -42,6 +43,7 @@ const trackedQueryClient = (): QueryClient => {
   queryClient.getQueryCache().subscribe(() => {
     recordUserDataOwner({ queryClient })
   })
+
   return queryClient
 }
 const routeContext = (queryClient = trackedQueryClient()) => ({ context: { queryClient } })
@@ -375,6 +377,7 @@ const signedInContext = async (role: Role) => {
   const context = protectedPageContext("/admin/courses")
   session(role)
   await requireSignedIn(context)
+
   return context
 }
 
@@ -518,6 +521,7 @@ const thrownBy = (run: () => void): unknown => {
   } catch (error) {
     return error
   }
+
   return "nothing"
 }
 

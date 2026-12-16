@@ -53,6 +53,7 @@ const refund = (orderId: string, overrides: Partial<Order["refundOrder"]> = {}) 
 
 const refundsOf = async (orderId: string) => {
   const { items } = await polar.refunds.list({ order_id: orderId })
+
   return items
 }
 

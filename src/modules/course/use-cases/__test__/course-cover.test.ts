@@ -47,6 +47,7 @@ const upload = (courseId: string = IDS.COURSE, entries = variants()) =>
 
 const storedCover = async (courseId: string = IDS.COURSE): Promise<string | null | undefined> => {
   const [row] = await db.select({ cover: course.cover }).from(course).where(eq(course.id, courseId))
+
   return row?.cover
 }
 
@@ -54,6 +55,7 @@ const storedTexts = (cover: string): Promise<(string | null)[]> =>
   Promise.all(
     coverObjectKeys(cover).map(async (key) => {
       const object = await env.MEDIA.get(key)
+
       return object && new Response(object.body).text()
     }),
   )
@@ -151,6 +153,7 @@ describe("uploadCourseCover", () => {
     vi.spyOn(env.MEDIA, "put").mockImplementation(async (key, value, options) => {
       keys.push(key)
       await db.delete(course).where(eq(course.id, IDS.COURSE))
+
       return put(key, value, options)
     })
 
@@ -223,6 +226,7 @@ describe("cover files of removed courses", () => {
     signInAs(ROLE_CODES.ADMIN)
     const { cover } = await upload()
     const exported = await executeMutation(exportCoursesMutation, { courseId: IDS.TUTORIAL })
+
     const read = readCourseDocument(JSON.stringify(exported))
     if (!("document" in read)) {
       throw new Error("The exported file does not read back")

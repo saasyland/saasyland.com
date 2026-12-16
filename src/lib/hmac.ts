@@ -14,6 +14,7 @@ interface Signed extends Purpose {
 
 const purposeKey = ({ info, secret }: Purpose): Promise<CryptoKey> => {
   const id = JSON.stringify([info, secret])
+
   const existing = keys.get(id)
   if (existing !== undefined) {
     return existing

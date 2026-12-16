@@ -42,6 +42,7 @@ export const DeactivateActivationButton = ({ activationId, machine, ...issued }:
   const { isPending, mutate } = useMutation({
     ...deactivateLicenseMutation,
     onError: (error) => toast.error(errorMessage(error)),
+
     onSuccess: () => {
       queryClient.setQueryData(activationsQuery.queryKey, {
         ...data,

@@ -11,6 +11,7 @@ const IPV6 = "IPv6"
 export const moduleUrlsOf = (html: string): string[] =>
   [...html.matchAll(MODULE_TAG)].flatMap(([tag]) => {
     const url = MODULE_URL.exec(tag)?.groups?.["url"]
+
     return MODULE_KIND.test(tag) && url !== undefined ? [url] : []
   })
 
@@ -19,6 +20,7 @@ export const originOf = ({ address, family, port }: AddressInfo): string =>
 
 const load = async (url: URL): Promise<string> => {
   const response = await fetch(url)
+
   return response.text()
 }
 
@@ -32,17 +34,20 @@ const prepare = async (server: ViteDevServer, origin: string): Promise<void> => 
 
 export const devWarmup = (): Plugin => ({
   apply: "serve",
+
   configureServer(server) {
     server.httpServer?.once("listening", () => {
       const address = server.httpServer?.address()
       if (typeof address !== "object" || address === null) {
         return
       }
+
       prepare(server, originOf(address)).catch((error: unknown) => {
         const reason = error instanceof Error ? error.message : JSON.stringify(error)
         server.config.logger.warn(`could not prepare ${ROUTES.HOME}: ${reason}`, { timestamp: true })
       })
     })
   },
+
   name: "saasyland:dev-warmup",
 })

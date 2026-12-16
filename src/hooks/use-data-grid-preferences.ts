@@ -54,12 +54,15 @@ const storedPreferences = (area: Storage, id: string): DataGridPreferences => {
   if (raw === null) {
     return NO_PREFERENCES
   }
+
   const known = stored.get(id)
   if (known?.raw === raw) {
     return known.preferences
   }
+
   const preferences = parse(raw)
   stored.set(id, { preferences, raw })
+
   return preferences
 }
 
@@ -68,6 +71,7 @@ const preferencesOf = (id: string): DataGridPreferences => {
   if (refused !== undefined) {
     return refused
   }
+
   return withWebStorage(WEB_STORAGE.LOCAL, (area) => storedPreferences(area, id), NO_PREFERENCES)
 }
 
@@ -77,6 +81,7 @@ const store = (area: Storage, id: string, preferences: DataGridPreferences): boo
   } else {
     area.setItem(storageKey(id), JSON.stringify(preferences))
   }
+
   return true
 }
 
@@ -86,6 +91,7 @@ const save = (id: string, preferences: DataGridPreferences): void => {
   } else {
     refusedByTheBrowser.set(id, preferences)
   }
+
   for (const listener of listeners) {
     listener()
   }
@@ -93,6 +99,7 @@ const save = (id: string, preferences: DataGridPreferences): void => {
 
 const subscribe = (listener: () => void): (() => void) => {
   listeners.add(listener)
+
   return () => {
     listeners.delete(listener)
   }
@@ -111,9 +118,11 @@ export const useDataGridPreferences = (id: string): DataGridPreferencesState => 
 
   return {
     preferences,
+
     reset: () => {
       save(id, NO_PREFERENCES)
     },
+
     update: (change) => {
       save(id, { ...preferencesOf(id), ...change })
     },

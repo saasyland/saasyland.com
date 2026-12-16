@@ -29,9 +29,11 @@ export const NewsletterCard = (): JSX.Element => {
 
   const setSubscription = useMutation({
     ...setNewsletterSubscriptionMutation,
+
     onError: (error) => {
       toast.error(errorMessage(error))
     },
+
     onSuccess: async (result) => {
       await queryClient.invalidateQueries({ queryKey: NEWSLETTER_SUBSCRIBER_QUERY_KEYS.SUBSCRIPTION })
       toast.success(result.isSubscribed ? t("subscribed") : t("unsubscribed"))

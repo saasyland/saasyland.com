@@ -40,15 +40,18 @@ const statement = (overrides: Partial<Withdrawal["userRow"]> = {}): Withdrawal["
 const renderCard = (rows: Withdrawal["userRow"][]) => {
   const queryClient = adminQueryClient()
   queryClient.setQueryData(userWithdrawalsQuery({ userId: USER_ID }).queryKey, { rows })
+
   return renderAdmin(<UserWithdrawals userId={USER_ID} />, { queryClient })
 }
 
 const card = async (): Promise<HTMLElement> => {
   const heading = await screen.findByRole("heading", { level: 2, name: labels.withdrawals.title })
+
   const container = heading.closest<HTMLElement>("[data-slot=card]")
   if (container === null) {
     throw new Error("The withdrawals heading is outside a card")
   }
+
   return container
 }
 
@@ -68,10 +71,12 @@ describe("admin withdrawal statements", () => {
 
     const items = within(await card()).getAllByRole("listitem")
     expect(items).toHaveLength(2)
+
     const [first, second] = items
     if (first === undefined || second === undefined) {
       throw new Error("Two statements were expected")
     }
+
     const received = t("received", { date: dateTime(RECEIVED_AT) })
     expect(within(first).getByText(received)).toBeInTheDocument()
     expect(detailsOf(first)).toStrictEqual({

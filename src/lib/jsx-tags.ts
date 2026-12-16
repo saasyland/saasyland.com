@@ -79,15 +79,18 @@ const looseTagEnd = (text: string, index: number): number => {
     if (depth === 0 && character === TAG_END) {
       return position + 1
     }
+
     if (
       (depth === 0 && (character === TAG_START || character === BRACE_CLOSE)) ||
       (depth === MAX_BRACE_DEPTH && character === BRACE_OPEN)
     ) {
       return NOT_FOUND
     }
+
     if (character === BRACE_OPEN) {
       depth += 1
     }
+
     if (character === BRACE_CLOSE) {
       depth -= 1
     }

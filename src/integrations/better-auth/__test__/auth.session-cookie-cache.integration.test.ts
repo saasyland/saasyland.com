@@ -62,6 +62,7 @@ const signUpWithCookieCache = async () => {
   })
   await flushWaitUntil()
   const { id } = await findUser(account.email)
+
   return { headers: browserHeaders({ cookie: sessionCookie(headers, { cookieCache: true }) }), userId: id }
 }
 
@@ -69,6 +70,7 @@ const signInAsCachedAdmin = async () => {
   const { headers, userId } = await signUpAndVerify()
   await promoteToAdmin(userId)
   const { headers: cached } = await auth.api.getSession({ headers, returnHeaders: true })
+
   return { cookie: [headers.get("cookie"), sessionCookie(cached, { cookieCache: true })].join("; "), userId }
 }
 

@@ -43,11 +43,13 @@ const addDirective = (groups: Group[], { field, value }: Directive): Group[] => 
 
   if (field !== FIELD.USER_AGENT) {
     current?.rules.push({ allow: field === FIELD.ALLOW, path: value })
+
     return groups
   }
 
   if (current?.rules.length === 0) {
     current.agents.push(value)
+
     return groups
   }
 

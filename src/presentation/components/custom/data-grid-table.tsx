@@ -147,6 +147,7 @@ const ColumnResizer = <TData extends DataGridRow>({
           if (!isResizeKey(event.key)) {
             return
           }
+
           event.preventDefault()
           setSize(column.getSize() + RESIZE_KEYS[event.key])
         }}
@@ -249,6 +250,7 @@ const DataGridHead = <TData extends DataGridRow>({
         if (draggedColumn === undefined) {
           return
         }
+
         announce(t(reorderColumn(table, draggedColumn, column), { column: columnLabel(draggedColumn), target: label }))
       }}
       style={pinning.style}
@@ -327,6 +329,7 @@ const DataGridRowHandle = <TData extends DataGridRow>({
           if (step === undefined) {
             return
           }
+
           event.preventDefault()
           drag.onStep(row, step)
         }}
@@ -363,6 +366,7 @@ const DataGridBodyRow = <TData extends DataGridRow>({
       if (drag.isDragging()) {
         acceptMove(event)
       }
+
       drag.onDragOver(row.original)
     }}
     onDragOver={(event: DragEvent<HTMLTableRowElement>) => {

@@ -15,6 +15,7 @@ const load = async (path: string) => {
   router.options.context.queryClient.setDefaultOptions({ queries: { retry: false } })
   router.update({ context: router.options.context, history: createMemoryHistory({ initialEntries: [path] }) })
   await router.load()
+
   return router
 }
 

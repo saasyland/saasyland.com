@@ -46,6 +46,7 @@ const buildCourseRouter = ({ catalogue, data, locale, path }: CourseRouterOption
     queryClient.setQueryData(lessonPlaybackQuery({ courseSlug: COURSE_SLUG, lessonSlug: slug }).queryKey, PLAYBACK)
     queryClient.setQueryData(lessonQuery({ courseSlug: COURSE_SLUG, lessonSlug: slug, locale }).queryKey, lessonPageOf(data, slug))
   }
+
   const root = createRootRouteWithContext<RouterContext>()({ component: Outlet })
   const metadata = { locale, metadata: messages.metadata }
   const lessonData = { locale, pathname: path, summary: "", title: "" }
@@ -62,6 +63,7 @@ const buildCourseRouter = ({ catalogue, data, locale, path }: CourseRouterOption
   })
   const courses = CoursesRoute.addChildren([CataloguePageRoute, CourseRoute, LessonRoute])
   const site = SiteRoute.addChildren([MarketingRoute.addChildren([courses])])
+
   return createRouter({
     context: { queryClient },
     defaultNotFoundComponent: DefaultNotFound,
@@ -79,6 +81,7 @@ const routers: CourseRouter[] = []
 export const createCourseRouter = (options: CourseRouterOptions): CourseRouter => {
   const router = buildCourseRouter(options)
   routers.push(router)
+
   return router
 }
 
@@ -96,6 +99,7 @@ export const mountCourseRouter = async (router: CourseRouter, locale: SupportedL
     </QueryClientProvider>,
   )
   await act(() => router.load())
+
   return view
 }
 
@@ -108,6 +112,7 @@ export const renderCourses = async ({
   vi.mocked(getRequest).mockReturnValue(new Request(`http://127.0.0.1:3000${path}`))
   const router = createCourseRouter({ catalogue, data, locale, path })
   await mountCourseRouter(router, locale)
+
   return router
 }
 
@@ -115,6 +120,7 @@ export const clearCourseRouters = (): void => {
   for (const router of routers) {
     router.options.context.queryClient.clear()
   }
+
   routers.length = 0
 }
 

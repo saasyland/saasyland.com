@@ -89,6 +89,7 @@ describe("VideoPlayer", () => {
         </Player>
       </IntlProvider>,
     )
+
     const video = container.querySelector("video")
     if (video === null) {
       throw new Error("Missing video element")
@@ -110,6 +111,7 @@ describe("VideoPlayer", () => {
 
   it("starts from the beginning and ignores events without listeners", () => {
     const { container } = renderPlayer("en-US")
+
     const video = container.querySelector("video")
     if (video === null) {
       throw new Error("Missing video element")

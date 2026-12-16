@@ -16,6 +16,7 @@ export const useListKeys = (count: number): ListKeys => {
 
   return {
     keys: keys.slice(0, count),
+
     removeKey: (index) => {
       setKeys(keys.toSpliced(index, 1))
     },

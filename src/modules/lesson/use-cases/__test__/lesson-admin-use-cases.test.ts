@@ -66,11 +66,13 @@ const signInAs = (role: string): void => {
 
 const lessonRow = async (lessonId: string) => {
   const [row] = await db.select().from(lesson).where(eq(lesson.id, lessonId))
+
   return row
 }
 
 const lessonOrder = async (chapterId: string): Promise<string[]> => {
   const rows = await db.select({ id: lesson.id }).from(lesson).where(eq(lesson.chapterId, chapterId)).orderBy(asc(lesson.position))
+
   return rows.map(({ id }) => id)
 }
 

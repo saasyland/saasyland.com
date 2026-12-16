@@ -129,11 +129,13 @@ export const literalTextOf = (nodes: readonly MessageFormatElement[]): string =>
       if (isLiteralElement(node)) {
         return node.value
       }
+
       if (isSelectElement(node) || isPluralElement(node)) {
         return Object.values(node.options)
           .map((option) => literalTextOf(option.value))
           .join(" ")
       }
+
       if (isTagElement(node)) {
         return literalTextOf(node.children)
       }

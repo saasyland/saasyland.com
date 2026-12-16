@@ -23,6 +23,7 @@ const getMessageScrollerButtonRender = (
 
   const element = <Button size={size} variant={variant} />
   messageScrollerButtonRenderCache.set(cacheKey, element)
+
   return element
 }
 

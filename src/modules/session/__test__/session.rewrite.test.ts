@@ -16,6 +16,7 @@ const transformPage = vi.fn<(page: Response) => Response>()
 class TestHTMLRewriter {
   on(selector: string, handlers: HTMLRewriterElementContentHandlers): this {
     rewriteHandlers(selector, handlers)
+
     return this
   }
 
@@ -78,10 +79,12 @@ describe("the session mark on a page", () => {
     const setAttribute = vi.fn()
 
     const marked = markSession(page, { request: requestWith(`${secureName}=token.signature`) })
+
     const handlers = new Map(rewriteHandlers.mock.calls).get("html")
     if (!handlers?.element) {
       throw new Error("The session mark registered no html element handler")
     }
+
     await Reflect.apply(handlers.element.bind(handlers), handlers, [{ setAttribute }])
 
     expect(await marked.text()).toBe("marked page")

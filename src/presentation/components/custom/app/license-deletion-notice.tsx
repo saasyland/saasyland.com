@@ -11,6 +11,7 @@ import { ROUTES } from "~/src/routes"
 
 const NOTICE_TAGS = {
   strong: (chunks: ReactNode) => <strong className="font-medium text-foreground">{chunks}</strong>,
+
   withdrawal: (chunks: ReactNode) => (
     <Link className="text-foreground underline underline-offset-4 hover:text-muted-foreground" to={ROUTES.WITHDRAWAL}>
       {chunks}

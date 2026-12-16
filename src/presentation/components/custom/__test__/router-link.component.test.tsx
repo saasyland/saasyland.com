@@ -21,6 +21,7 @@ const docsRouter = () => {
   ])
   const router = createTestRouter(START, routeTree)
   router.update({ ...router.options, defaultPreload: "intent", defaultPreloadDelay: 0 })
+
   return router
 }
 
@@ -33,6 +34,7 @@ const renderLink = async () => {
     </RouterLink>,
     { router },
   )
+
   return router
 }
 

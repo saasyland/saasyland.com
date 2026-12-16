@@ -44,6 +44,7 @@ export const InvoiceButton = ({ order }: { readonly order: InvoiceOrder }): JSX.
 
     if (invoice.status !== ORDER_INVOICE_STATUS.ISSUED) {
       toast.info(t("invoiceGenerating"))
+
       return
     }
 
@@ -55,11 +56,13 @@ export const InvoiceButton = ({ order }: { readonly order: InvoiceOrder }): JSX.
 
     if (invoice.status === ORDER_INVOICE_STATUS.MISSING_DETAILS) {
       toast.info(t("invoiceNeedsDetails"))
+
       return
     }
 
     if (invoice.status === ORDER_INVOICE_STATUS.GENERATING) {
       await waitForInvoice()
+
       return
     }
 

@@ -45,6 +45,7 @@ export const seedPolarDispute = ({ customer, fields, order, status }: DisputeSee
     ...fields,
   } satisfies models.Dispute
   disputes.set(dispute.id, dispute)
+
   return dispute
 }
 
@@ -64,10 +65,12 @@ const listDisputes = (request: Request) => {
   if (!query.success) {
     return invalid("query", zod.prettifyError(query.error))
   }
+
   const { limit, order_id: orderId, page } = query.data
   const items = [...disputes.values()]
     .filter((dispute) => dispute.order_id === orderId)
     .toSorted((first, second) => second.created_at.localeCompare(first.created_at))
+
   return respond(HTTP_STATUS.OK, {
     items: items.slice((page - 1) * limit, page * limit),
     pagination: { max_page: Math.max(1, Math.ceil(items.length / limit)), total_count: items.length },

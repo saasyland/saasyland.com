@@ -57,11 +57,13 @@ vi.mock(import("~/src/modules/account/use-cases/change-email"), () => ({
 
 vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return { ...actual, getCurrentSessionQuery: { ...actual.getCurrentSessionQuery, queryFn: sessionRequest } }
 })
 
 const unverifiedSession = (email = TEST_EMAIL) => {
   const session = createAuthSessionFixture()
+
   return { ...session, user: { ...session.user, email, emailVerified: false } }
 }
 
@@ -87,6 +89,7 @@ const renderVerifyEmail = async ({ locale = "en-US", search = "" }: Readonly<{ l
     </QueryClientProvider>,
   )
   await act(() => router.load())
+
   return { queryClient, router, user: userEvent.setup({ delay: null }) }
 }
 

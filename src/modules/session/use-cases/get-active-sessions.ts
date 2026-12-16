@@ -12,6 +12,7 @@ export const getActiveSessions = createServerFn({ method: "GET" })
   .middleware([authorized()])
   .handler(({ context }) => {
     const now = new Date()
+
     return db
       .select({
         country: session.country,

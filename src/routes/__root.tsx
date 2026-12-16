@@ -92,7 +92,9 @@ const RootDocument = ({ children }: Readonly<{ children: ReactNode }>) => {
 export const Route = createRootRouteWithContext<RouterContext>()({
   beforeLoad: ({ context }) =>
     preloadNamespaces({ locale: getCurrentLocale(), namespaces: ROOT_NAMESPACES, queryClient: context.queryClient }),
+
   component: RootComponent,
+
   head: ({ matches }) => ({
     links: [DOCUMENT_STYLESHEET, ...fontPreloads(getCurrentLocale()), ...SITE_ICON_LINKS],
     meta: [
@@ -100,5 +102,6 @@ export const Route = createRootRouteWithContext<RouterContext>()({
       { content: documentRobots({ mode: import.meta.env.MODE, pathnames: matches.map(({ pathname }) => pathname) }), name: "robots" },
     ],
   }),
+
   shellComponent: RootDocument,
 })

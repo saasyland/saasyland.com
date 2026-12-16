@@ -387,11 +387,13 @@ const VISITORS: Readonly<Record<Exclude<Role, "skip">, (walk: Walk, node: ESTree
   binding: (walk, node, scopes) => {
     visitChildren(walk, node, { binding: true, scopes })
   },
+
   jsxName: (walk, node, scopes) => {
     if (node.type !== "JSXIdentifier" || !isIntrinsicElement(node.name)) {
       visitJsxObject(walk, node, scopes)
     }
   },
+
   visit: (walk, node, scopes) => {
     record(walk, node, scopes)
     visitChildren(walk, node, { binding: false, scopes })

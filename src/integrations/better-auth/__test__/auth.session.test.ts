@@ -21,8 +21,10 @@ const PUBLIC_QUERY = "public: true"
 
 const PUBLIC_QUERIES: Readonly<Record<string, () => Promise<unknown>>> = {
   "src/integrations/github/github.star-query.ts": () => executeQuery(starCountQuery),
+
   "src/integrations/use-intl/i18n.messages.ts": () =>
     executeQuery(messagesQueryOptions({ locale: I18N.DEFAULT_LOCALE, namespace: "common" })),
+
   "src/presentation/components/custom/blog/compared-posts.tsx": () => executeQuery(comparedPostsQuery(I18N.DEFAULT_LOCALE)),
   "src/presentation/components/custom/landing-page/sections/notes-section.tsx": () => executeQuery(landingNotesQuery(I18N.DEFAULT_LOCALE)),
 }

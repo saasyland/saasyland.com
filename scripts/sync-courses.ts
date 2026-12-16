@@ -138,11 +138,13 @@ interface Change {
 
 const changeOf = ({ existing, removed, rows }: { existing: ReadonlySet<string>; removed: number; rows: readonly Row[] }): Change => {
   const updated = idsOf(rows).filter((id) => existing.has(id)).length
+
   return { created: rows.length - updated, removed, updated }
 }
 
 const missingFrom = (existing: ReadonlySet<string>, rows: readonly Row[]): string[] => {
   const kept = new Set(idsOf(rows))
+
   return [...existing].filter((id) => !kept.has(id))
 }
 
@@ -202,6 +204,7 @@ const syncCourses = async (): Promise<void> => {
 
   process.stdout.write(`Comparing them with the ${TARGET} database\n`)
   const preview = await readPreview(catalogue)
+
   const [conflict] = preview.conflicts
   if (conflict !== undefined) {
     throw new Error(
@@ -215,19 +218,23 @@ const syncCourses = async (): Promise<void> => {
   for (const [table, change] of Object.entries(changes)) {
     process.stdout.write(summary(table, change))
   }
+
   if (catalogue.files > 0) {
     process.stdout.write(`${String(catalogue.files)} file attachments left out: their files are in the ${SOURCE} bucket\n`)
   }
+
   process.stdout.write(
     `Lessons keep the videos of the ${TARGET} database; new ones start without one: the recordings are in the ${SOURCE} bucket\n`,
   )
 
   const tables = [catalogue.courses, catalogue.chapters, catalogue.lessons, catalogue.links]
   const expected = tables.map((rows) => rows.length)
+
   const found = await countPreview(catalogue)
   if (found.some((count, index) => count !== expected[index])) {
     throw new Error(`The ${TARGET} database holds ${found.join(", ")} of these rows instead of ${expected.join(", ")}. Run this again.`)
   }
+
   process.stdout.write(`The ${TARGET} database holds the ${String(catalogue.courses.length)} published ${SOURCE} courses\n`)
 }
 

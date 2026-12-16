@@ -54,6 +54,7 @@ const guestOrder = (productId: string = env.POLAR_PRODUCT_ID_CORE) => createGues
 
 const heldLicense = async (userId = BUYER_ID) => {
   const [row] = await db.select().from(license).where(eq(license.userId, userId))
+
   return row
 }
 
@@ -75,6 +76,7 @@ const confirmations = (recipient: string) =>
 
 const linkedAccount = async (orderId: string) => {
   const { customer } = await polar.orders.get(orderId)
+
   return customer.external_id
 }
 

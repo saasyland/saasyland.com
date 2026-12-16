@@ -61,19 +61,24 @@ const FILLS: Readonly<Record<string, Fill>> = {
 
     return amounts && formatNumber(locale, priceInHours(amounts.regular), TIER_HOURS_FORMAT)
   },
+
   [TIER_PRICE_SLOT.PRICE]: (element, { locale, prices }) => {
     const amounts = tierAmounts(element, TIER_PRICE_SLOT.PRICE, prices)
 
     return amounts && formatNumber(locale, amounts.regular, tierPriceFormat(prices.currency))
   },
+
   [TIER_PRICE_SLOT.REGION]: (_element, { locale, prices }) => prices.region && regionName(locale, prices.region.country),
+
   [TIER_PRICE_SLOT.REGIONAL_DISCOUNT]: (_element, { locale, prices }) =>
     prices.region && formatNumber(locale, prices.region.discount, REGIONAL_DISCOUNT_FORMAT),
+
   [TIER_PRICE_SLOT.REGIONAL_PRICE]: (element, { locale, prices }) => {
     const amounts = tierAmounts(element, TIER_PRICE_SLOT.REGIONAL_PRICE, prices)
 
     return amounts?.regional !== undefined && formatNumber(locale, amounts.regional, tierPriceFormat(prices.currency))
   },
+
   [TIER_PRICE_SLOT.REGIONAL_TEXT]: (element, { prices }) => prices.region && (element.getAttribute(TIER_PRICE_SLOT.REGIONAL_TEXT) ?? ""),
 }
 

@@ -26,6 +26,7 @@ const replaceMock = vi.hoisted(() => vi.fn<NonNullable<typeof replaceLicenseKeyM
 
 vi.mock(import("~/src/modules/license/use-cases/get-current-license-key"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return { ...actual, currentLicenseKeyQuery: { ...actual.currentLicenseKeyQuery, queryFn: keyMock } }
 })
 vi.mock(import("~/src/modules/license/use-cases/replace-license-key"), () => ({
@@ -45,6 +46,7 @@ const renderButton = () => {
       <ReplaceLicenseKeyButton />
     </IntlProvider>,
   )
+
   return userEvent.setup({ delay: null })
 }
 

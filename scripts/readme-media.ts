@@ -264,6 +264,7 @@ const scrollTo = async (page: Page, top: number): Promise<void> => {
 const maxScroll = (page: Page): Promise<number> =>
   page.evaluate((selector) => {
     const scroller = document.querySelector(selector) ?? document.documentElement
+
     return scroller.scrollHeight - scroller.clientHeight
   }, PAGE_SCROLLER)
 
@@ -305,6 +306,7 @@ const pageClock = (page: Page): Promise<number> =>
   page.evaluate(() => {
     const { promise, resolve } = Promise.withResolvers<number>()
     requestAnimationFrame(resolve)
+
     return promise
   })
 
@@ -556,6 +558,7 @@ const signInAs = async (page: Page, baseUrl: string, { email, from, password, se
     await page.locator(TWO_FACTOR_FORM.CODE).fill(secondStep.code())
     await page.getByTestId(TWO_FACTOR_FORM.SUBMIT).click()
   }
+
   await page.waitForURL((url) => url.pathname === to)
   await page.reload()
 }

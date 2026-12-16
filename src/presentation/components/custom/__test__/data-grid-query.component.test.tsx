@@ -194,6 +194,7 @@ const renderOrderedGrid = (fetchPage: FetchPage, onReorder: Reorder) => {
     },
     { queryClient },
   )
+
   return queryClient
 }
 

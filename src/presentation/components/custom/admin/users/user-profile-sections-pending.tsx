@@ -21,6 +21,7 @@ export const USER_PROFILE_SECTIONS = [
   {
     Pending: UserLicensePending,
     key: "license",
+
     load: async ({ queryClient, userId }) => {
       const [{ license }] = await Promise.all([
         queryClient.query(userLicenseQuery({ userId })),

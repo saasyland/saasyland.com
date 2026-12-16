@@ -93,10 +93,12 @@ export const getCurrentCourses = createServerFn({ method: "GET" })
     return {
       courses: courses.flatMap((row) => {
         const outline = lessonsByCourse.get(row.id) ?? []
+
         const available = outline.filter((entry) => entry.available)
         if (available.length === 0) {
           return []
         }
+
         const next = available.find((entry) => !entry.completed)
 
         return [

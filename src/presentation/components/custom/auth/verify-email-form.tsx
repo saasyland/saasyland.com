@@ -55,9 +55,11 @@ const statusOf = ({
   if (failed) {
     return VERIFY_EMAIL_STATUS.INVALID
   }
+
   if (verified && !signedIn) {
     return VERIFY_EMAIL_STATUS.CONFIRMED
   }
+
   return VERIFY_EMAIL_STATUS.PENDING
 }
 
@@ -142,9 +144,11 @@ export const VerifyEmailForm = (): JSX.Element => {
   const form = useForm({
     defaultValues: { email: address ?? "" },
     listeners: { onBlur: validateOnBlur },
+
     onSubmit: ({ value }) => {
       resend.send({ callbackURL: hrefWithRedirect(ROUTES.AUTH.CALLBACK), email: unconfirmedEmail ?? value.email })
     },
+
     validators: { onChange: fieldSchema },
   })
 

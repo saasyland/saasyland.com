@@ -124,6 +124,7 @@ export const getTraffic = createServerFn({ method: "GET" })
 
     return readTraffic(credentials, series, scopeOf(host, series.since)).catch((error: unknown) => {
       console.error("Analytics Engine query failed", error)
+
       return { status: ANALYTICS_STATUS.UNAVAILABLE }
     })
   })

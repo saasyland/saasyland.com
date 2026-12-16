@@ -26,16 +26,19 @@ const REFUND_VALUES = { days: REFUND_TERMS.WITHDRAWAL_DAYS }
 
 const LEGAL_TAGS = {
   ...REFUND_VALUES,
+
   licence: (chunks: ReactNode) => (
     <Link className={LINK_CLASSNAME} to={ROUTES.LICENCE}>
       {chunks}
     </Link>
   ),
+
   refunds: (chunks: ReactNode) => (
     <Link className={LINK_CLASSNAME} to={ROUTES.REFUNDS}>
       {chunks}
     </Link>
   ),
+
   terms: (chunks: ReactNode) => (
     <Link className={LINK_CLASSNAME} to={ROUTES.TERMS}>
       {chunks}
@@ -63,6 +66,7 @@ export const CheckoutButton = ({ children, featured, tier }: CheckoutButtonProps
       checkout={{
         ...startCheckoutMutation,
         onError: refreshLicense,
+
         onSuccess: async (checkout) => {
           await refreshLicense()
           if ("alreadyActive" in checkout) {

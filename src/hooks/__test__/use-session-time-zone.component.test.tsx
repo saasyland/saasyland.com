@@ -34,6 +34,7 @@ const save = vi.hoisted(() => vi.fn<NonNullable<typeof updatePreferencesMutation
 
 vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return { ...actual, getCurrentSessionQuery: { ...actual.getCurrentSessionQuery, queryFn: sessionRequest } }
 })
 vi.mock(import("~/src/modules/user/use-cases/update-preferences"), () => ({
@@ -42,6 +43,7 @@ vi.mock(import("~/src/modules/user/use-cases/update-preferences"), () => ({
 
 const sessionIn = (timezone: TimezoneCode) => {
   const session = createAuthSessionFixture()
+
   return { ...session, user: { ...session.user, timezone } }
 }
 
@@ -127,6 +129,7 @@ describe("the session time zone", () => {
           <PreferencesCard />
         </>
       ),
+
       getParentRoute: () => root,
       path: "/settings",
       staticData: { namespaces: ["timezones"] },

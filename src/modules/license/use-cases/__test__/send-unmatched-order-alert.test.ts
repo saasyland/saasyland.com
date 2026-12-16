@@ -40,6 +40,7 @@ const onlyAlert = () => {
   if (email === undefined) {
     throw new Error(`No email was sent to ${CONTACT_EMAIL}`)
   }
+
   return { ...email, text: spaced(email.html) }
 }
 
@@ -66,6 +67,7 @@ describe("the unmatched order alert", () => {
     for (const value of [ORDER_ID, "Nov 16, 2026, 9:30 AM UTC", "Agency", "€719.20", "guest@example.test", "Grace Hopper"]) {
       expect(alert.text).toContain(value)
     }
+
     expect(alert.html).toContain(
       `href="https://${POLAR_DASHBOARD_HOSTS[env.POLAR_SERVER]}/dashboard/${POLAR_ORGANIZATION_SLUG}/sales/${ORDER_ID}"`,
     )

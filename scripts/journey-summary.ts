@@ -32,6 +32,7 @@ interface Suite {
 
 const suiteSchema: zod.ZodType<Suite> = zod.object({
   specs: zod.array(specSchema).default([]),
+
   get suites() {
     return zod.array(suiteSchema).default([])
   },

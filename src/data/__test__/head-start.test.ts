@@ -25,6 +25,7 @@ describe("the head start", () => {
       expect(low).toBeGreaterThan(0)
       expect(high).toBeGreaterThan(low)
     }
+
     expect(Object.keys(blogMessages.headStart.rows).toSorted(codeUnitOrder)).toStrictEqual(
       HEAD_START_ROWS.map(({ id }) => id).toSorted(codeUnitOrder),
     )

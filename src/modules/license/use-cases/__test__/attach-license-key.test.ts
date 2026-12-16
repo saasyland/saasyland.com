@@ -21,6 +21,7 @@ const createdAt = (offsetMs: number): string => new Date(Date.now() + offsetMs).
 const purchase = () => {
   const order = createPolarOrder({ externalCustomerId: USER_ID, productId: POLAR_PRODUCT_IDS[LICENSE_TIER.CORE] })
   const licenseKey = polarLicenseKeyOf(grantPolarLicenseKey(order))
+
   return {
     grant: { polarLicenseKeyId: licenseKey.id, polarOrderId: order.id, userId: USER_ID },
     licenseKey,

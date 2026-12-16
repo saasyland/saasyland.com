@@ -35,6 +35,7 @@ const changeEmailMock = vi.hoisted(() => vi.fn<NonNullable<typeof ChangeEmailUse
 
 vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return { ...actual, getCurrentSessionQuery: { ...actual.getCurrentSessionQuery, queryFn: sessionRequest } }
 })
 
@@ -63,6 +64,7 @@ const renderBanner = (session: typeof confirmedSession | null) => {
     </IntlProvider>,
     { queryClient },
   )
+
   return { queryClient, user: userEvent.setup({ delay: null }) }
 }
 

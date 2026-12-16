@@ -26,6 +26,7 @@ const licenseKeyMock = vi.hoisted(() => vi.fn<() => Promise<{ key: string | null
 
 vi.mock(import("~/src/modules/license/use-cases/get-current-license-key"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return { ...actual, licenseKeySetupQuery: { ...actual.licenseKeySetupQuery, queryFn: licenseKeyMock } }
 })
 

@@ -69,6 +69,7 @@ const shareImageSchema = zod.object({ cover: zod.string(), title: zod.string() }
   const type = coverContentType(cover)
   if (type === undefined) {
     context.addIssue({ code: "custom", input: cover, message: "coverTypeUnknown" })
+
     return zod.NEVER
   }
 

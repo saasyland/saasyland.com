@@ -32,6 +32,7 @@ const upgradedToComplete = async () => {
   await deliver(LICENSE_WEBHOOK_EVENTS.onOrderPaid, upgrade.order)
   const upgradeGrant = grantPolarLicenseKey(upgrade.order)
   await deliver(LICENSE_WEBHOOK_EVENTS.onBenefitGrantCreated, upgradeGrant)
+
   return { before, buyer, grant, order, upgrade: upgrade.order, upgradeGrant }
 }
 

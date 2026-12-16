@@ -89,6 +89,7 @@ describe("devWarmup", () => {
       "fetch",
       vi.fn((url: URL) => {
         requested.push(url.pathname)
+
         return Promise.resolve(new Response(url.pathname === ROUTES.HOME ? `<script type="module" src="${CHUNK}"></script>` : ""))
       }),
     )

@@ -35,6 +35,7 @@ const renderPanel = (rows: readonly License["unlicensedOrder"][], role: string =
   const queryClient = adminQueryClient()
   queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture({ role }))
   queryClient.setQueryData(unlicensedOrdersQuery.queryKey, { rows: [...rows] })
+
   return renderAdmin(<UnlicensedOrders />, { queryClient })
 }
 
@@ -43,10 +44,12 @@ describe("paid orders without a licence", () => {
     renderPanel([unlicensedOrder()])
 
     expect(await screen.findByRole("heading", { level: 2, name: labels.title })).toBeVisible()
+
     const [order] = within(screen.getByRole("list", { name: labels.title })).getAllByRole("listitem")
     if (!order) {
       throw new Error("The panel lists no order")
     }
+
     const link = within(order).getByRole("link", { name: "Open order ord_unmatched in Polar" })
     expect(link).toHaveAttribute("href", "https://sandbox.polar.sh/dashboard/saasyland/sales/ord_unmatched")
     expect(link).toHaveAttribute("target", "_blank")

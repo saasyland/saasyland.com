@@ -68,6 +68,7 @@ const fileInput = (): HTMLInputElement => {
   if (input === null) {
     throw new Error("Missing file input")
   }
+
   return input
 }
 
@@ -177,10 +178,12 @@ describe("business logo card", () => {
       expect(toast.success).toHaveBeenCalledWith(logoMessages.uploaded)
     })
     expect(createImageBitmap).toHaveBeenCalledWith(PHOTO)
+
     const [form] = mocks.upload.mock.calls[0] ?? []
     if (!(form instanceof FormData)) {
       throw new TypeError("The upload sent no form")
     }
+
     const { image } = logoEntries(form)
     expect(image instanceof File && image.type).toBe(BUSINESS_LOGO_STORED_TYPES.webp)
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: BUSINESS_PROFILE_QUERY_KEYS.ALL })

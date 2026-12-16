@@ -25,6 +25,7 @@ const WEBHOOKS_URL = new URL(`${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.POLAR.WEB
 
 export const postWebhook = async (body: string, headers: Record<string, string>): Promise<number> => {
   const response = await auth.handler(new Request(WEBHOOKS_URL, { body, headers, method: "POST" }))
+
   return response.status
 }
 
@@ -34,17 +35,20 @@ export const deliver = (
   signing: { secret?: string; sentAt?: Date } = {},
 ): Promise<number> => {
   const { body, headers } = signedPolarWebhook({ data, secret: env.POLAR_WEBHOOK_SECRET, type, ...signing })
+
   return postWebhook(body, headers)
 }
 
 export const paidOrder = async (buyer: Buyer, tier: LicenseTier = LICENSE_TIER.CORE, browser: BrowserState = {}): Promise<models.Order> => {
   const checkout = await startCheckout(buyer, { tier, ...browser })
+
   return payPolarCheckout(checkout.id, CONSENT)
 }
 
 export const currentLicense = async (buyer: Buyer) => {
   actAs(buyer)
   const [{ license }, { key }] = await Promise.all([executeQuery(currentLicenseQuery), executeQuery(currentLicenseKeyQuery)])
+
   return license && { ...license, key }
 }
 
@@ -59,10 +63,12 @@ export const buyLicense = async (tier: LicenseTier = LICENSE_TIER.CORE, browser:
   await deliver(LICENSE_WEBHOOK_EVENTS.onOrderPaid, order)
   const grant = grantPolarLicenseKey(order)
   await deliver(LICENSE_WEBHOOK_EVENTS.onBenefitGrantCreated, grant)
+
   return { buyer, grant, order }
 }
 
 export const upgradeTo = async (buyer: Buyer, tier: LicenseTier, browser: BrowserState = {}) => {
   const checkout = await startCheckout(buyer, { tier, ...browser })
+
   return { checkout, order: payPolarCheckout(checkout.id, CONSENT) }
 }

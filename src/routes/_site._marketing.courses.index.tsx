@@ -111,6 +111,7 @@ const NAMESPACE = "pages.courses"
 
 export const Route = createFileRoute("/_site/_marketing/courses/")({
   component: CoursesPage,
+
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
     const [metadata, catalogue] = await Promise.all([
@@ -118,10 +119,13 @@ export const Route = createFileRoute("/_site/_marketing/courses/")({
       context.queryClient.query(catalogueQuery({ locale })),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
     ])
+
     return { locale, metadata, ...(catalogue.courses.length > 0 ? {} : { robots: ROBOTS.NOINDEX }) }
   },
+
   head: ({ loaderData }) =>
     buildPageHead({ ...loaderData?.metadata, locale: loaderData?.locale, pathname: ROUTES.COURSES, robots: loaderData?.robots }),
+
   pendingComponent: CataloguePending,
   staticData: { namespaces: [NAMESPACE] },
 })

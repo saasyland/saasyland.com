@@ -19,6 +19,7 @@ const upgradePriceMock = vi.hoisted(() => vi.fn<() => ReturnType<typeof getUpgra
 
 vi.mock(import("~/src/modules/license/use-cases/get-upgrade-price"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return { ...actual, upgradePriceQuery: (input) => ({ ...actual.upgradePriceQuery(input), queryFn: upgradePriceMock }) }
 })
 

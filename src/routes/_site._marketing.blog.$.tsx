@@ -138,6 +138,7 @@ const NAMESPACE = "pages.blog"
 
 export const Route = createFileRoute("/_site/_marketing/blog/$")({
   component: BlogPostPage,
+
   loader: async ({ context, params }) => {
     const locale = getCurrentLocale()
     const [posts, blog] = await Promise.all([
@@ -145,11 +146,14 @@ export const Route = createFileRoute("/_site/_marketing/blog/$")({
       loadPageMetadata({ locale, namespace: NAMESPACE }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
     ])
+
     const post = posts.find(({ url }) => url === `${ROUTES.BLOG.INDEX}/${params._splat ?? ""}`)
     if (post === undefined) {
       throw notFound()
     }
+
     await blogContent.preload(post.path)
+
     return {
       author: pageAuthor(post.author),
       locale,
@@ -158,6 +162,7 @@ export const Route = createFileRoute("/_site/_marketing/blog/$")({
       section: blog.title,
     }
   },
+
   head: ({ loaderData, match }) => {
     if (isNotFound(match.error)) {
       return notFoundHead(getCurrentLocale())
@@ -174,6 +179,7 @@ export const Route = createFileRoute("/_site/_marketing/blog/$")({
       type: "article",
     })
   },
+
   pendingComponent: BlogPostPending,
   staticData: { namespaces: [NAMESPACE] },
 })

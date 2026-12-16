@@ -17,6 +17,7 @@ import { ROUTES } from "~/src/routes"
 const changeEmail = async (headers: Headers, newEmail: string) => {
   const result = await auth.api.changeEmail({ body: { newEmail }, headers })
   await flushWaitUntil()
+
   return result
 }
 

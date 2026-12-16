@@ -37,6 +37,7 @@ const sessionRequest = vi.hoisted(() => vi.fn())
 
 vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return { ...actual, getCurrentSessionQuery: { ...actual.getCurrentSessionQuery, queryFn: sessionRequest } }
 })
 
@@ -77,6 +78,7 @@ const hrefOf = getHeaderHref("en-US")
 const entryLinks = (container: HTMLElement): string[][] =>
   HEADER_NAVIGATION.map((entry) => {
     const link = within(container).getByRole("link", { hidden: true, name: pageLabel(entry) })
+
     return [pageLabel(entry), link.getAttribute("href") ?? ""]
   })
 
@@ -415,6 +417,7 @@ describe("header preloading", () => {
     vi.stubGlobal("requestIdleCallback", (callback: IdleRequestCallback) => {
       lastHandle += 1
       idleCallbacks.set(lastHandle, callback)
+
       return lastHandle
     })
     vi.stubGlobal("cancelIdleCallback", cancelIdle)

@@ -37,6 +37,7 @@ export const sqlLiteral = (value: unknown): string => {
 
 export const inline = ({ params, sql }: { params: unknown[]; sql: string }): string => {
   const pending = [...params]
+
   return sql.replaceAll(PARAMETER, () => sqlLiteral(pending.shift()))
 }
 

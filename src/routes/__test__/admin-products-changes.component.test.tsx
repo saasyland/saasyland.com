@@ -36,6 +36,7 @@ const mutations = vi.hoisted(() => ({
 
 vi.mock(import("~/src/integrations/polar/polar.products"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return {
     ...actual,
     archivePolarProductMutation: { ...actual.archivePolarProductMutation, mutationFn: mutations.archive },
@@ -76,16 +77,19 @@ const renderProducts = () => {
   queryClient.setQueryData(productSalesQuery.queryKey, { products: [] })
   const invalidateQueries = vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
   renderAdminPage(ProductsRoute.options.component, { path: "/admin/products", queryClient })
+
   return { invalidateQueries, user: userEvent.setup({ delay: null }) }
 }
 
 const openMenu = async (user: User, product: string): Promise<HTMLElement> => {
   await user.click(screen.getByRole("button", { name: formattedText(actions.menu, { product }) }))
+
   return screen.findByRole("menu")
 }
 
 const openEditor = async (user: User, product: string): Promise<HTMLElement> => {
   await user.click(within(await openMenu(user, product)).getByRole("menuitem", { name: actions.edit }))
+
   return screen.findByRole("dialog", { name: formattedText(form.editTitle, { product }) })
 }
 

@@ -17,16 +17,19 @@ const QUESTIONS = ["free", "nextjs"] as const
 
 const TAGS = {
   ...REPOSITORY_FACTS,
+
   open: (chunks: ReactNode) => (
     <Link className={TEXT_LINK_CLASSNAME} to={ROUTES.OPEN_SOURCE}>
       {chunks}
     </Link>
   ),
+
   product: (chunks: ReactNode) => (
     <Link className={TEXT_LINK_CLASSNAME} to={ROUTES.TANSTACK_START}>
       {chunks}
     </Link>
   ),
+
   roadmap: (chunks: ReactNode) => (
     <RouterLink className={TEXT_LINK_CLASSNAME} {...docsPageLink(ROUTES.DOCS.PROJECT.ROADMAP)}>
       {chunks}

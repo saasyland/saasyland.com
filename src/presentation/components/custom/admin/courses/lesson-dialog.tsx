@@ -110,10 +110,12 @@ export const LessonDialog = ({ chapterId, trigger }: LessonDialogProps): JSX.Ele
   }
   const onSuccess = async ({ id }: { id: string }, { format }: Lesson["createLesson"]): Promise<void> => {
     await queryClient.invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL })
+
     const uploading = format === LESSON_FORMAT.VIDEO && recording !== undefined
     if (uploading) {
       void uploadLessonVideo({ file: recording, lessonId: id, queryClient })
     }
+
     toast.success(t(uploading ? "savedUploading" : "saved"), { id: LESSON_SAVED_TOAST_ID })
     changeOpen(false)
   }
@@ -122,9 +124,11 @@ export const LessonDialog = ({ chapterId, trigger }: LessonDialogProps): JSX.Ele
   const form = useForm({
     defaultValues: NEW_LESSON,
     listeners: { onBlur: validateOnBlur },
+
     onSubmit: ({ formApi, value }) => {
       create.mutate({ ...value, chapterId }, { onError: refuseTakenSlug(formApi) })
     },
+
     validators: { onChange: lessonFormSchema },
   })
 

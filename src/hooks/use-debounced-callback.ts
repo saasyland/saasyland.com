@@ -19,6 +19,7 @@ export const useDebouncedCallback = <TValue>(callback: (value: TValue) => void, 
     cancel: () => {
       clearTimeout(timer.current)
     },
+
     schedule: (value) => {
       clearTimeout(timer.current)
       timer.current = setTimeout(() => {

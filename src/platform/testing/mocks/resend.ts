@@ -18,6 +18,7 @@ const address = zod.email()
 
 const sender = zod.string().refine((value) => {
   const groups = SENDER.exec(value)?.groups
+
   return address.safeParse(groups?.["named"] ?? groups?.["bare"]).success
 }, "from must be an email address or `Name <email address>`")
 
@@ -80,18 +81,23 @@ const deliver = async (request: Request, parse: (body: unknown) => zod.ZodSafePa
   if (idempotencyKey !== null && (idempotencyKey.length === 0 || idempotencyKey.length > IDEMPOTENCY_KEY_MAX_LENGTH)) {
     return refuse(HTTP_STATUS.BAD_REQUEST, "invalid_idempotency_key", "Key must be between 1 and 256 characters.")
   }
+
   const body = await request.text()
+
   const delivery = parse(JSON.parse(body))
   if (!delivery.success) {
     return refuse(HTTP_STATUS.UNPROCESSABLE_CONTENT, "validation_error", zod.prettifyError(delivery.error))
   }
+
   const previous = idempotentRequests.get(idempotencyKey)
   if (previous !== undefined && previous.body !== body) {
     return refuse(HTTP_STATUS.CONFLICT, "invalid_idempotent_request", "Same idempotency key used with a different request payload.")
   }
+
   if (previous !== undefined) {
     return Response.json(previous.reply)
   }
+
   sentEmails.push(
     ...delivery.data.emails.map(({ email: { reply_to: replyTo = [], ...email }, id }) => ({
       ...email,
@@ -104,16 +110,19 @@ const deliver = async (request: Request, parse: (body: unknown) => zod.ZodSafePa
   if (idempotencyKey !== null) {
     idempotentRequests.set(idempotencyKey, { body, reply: delivery.data.reply })
   }
+
   return Response.json(delivery.data.reply)
 }
 
 const singleDelivery = sendEmailSchema.transform((email): Delivery => {
   const id = crypto.randomUUID()
+
   return { emails: [{ email, id }], reply: { id } }
 })
 
 const batchDelivery = sendBatchSchema.transform((emails): Delivery => {
   const sent = emails.map((email) => ({ email, id: crypto.randomUUID() }))
+
   return { emails: sent, reply: { data: sent.map(({ id }) => ({ id })) } }
 })
 
@@ -125,6 +134,7 @@ const permissiveBatchDelivery = zod
     const checked = items.map((item, index) => ({ index, result: sendEmailSchema.safeParse(item) }))
     const sent = checked.flatMap(({ result }) => (result.success ? [{ email: result.data, id: crypto.randomUUID() }] : []))
     const errors = checked.flatMap(({ index, result }) => (result.success ? [] : [{ index, message: zod.prettifyError(result.error) }]))
+
     return { emails: sent, reply: { data: sent.map(({ id }) => ({ id })), errors } }
   })
 
@@ -138,16 +148,20 @@ const ROUTES = new Map<string, zod.ZodType<Delivery>>([
 export const resendApi = {
   origin: new URL(resendClient().baseUrl).origin,
   reset: resetResend,
+
   respond: (request: Request) => {
     if (request.headers.get("Authorization") !== `Bearer ${env.RESEND_API_KEY}`) {
       return refuse(HTTP_STATUS.UNAUTHORIZED, "missing_api_key", "Missing or invalid API key in the authorization header.")
     }
+
     const path = new URL(request.url).pathname
+
     const route =
       path === BATCH_PATH && request.headers.get("x-batch-validation") === PERMISSIVE ? permissiveBatchDelivery : ROUTES.get(path)
     if (request.method !== "POST" || route === undefined) {
       return refuse(HTTP_STATUS.NOT_FOUND, "not_found", `The test double does not serve ${request.method} ${request.url}`)
     }
+
     return deliver(request, (body) => route.safeParse(body))
   },
 }

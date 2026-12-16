@@ -38,6 +38,7 @@ vi.mock("~/src/routeTree.gen", async () => {
   const { useQueryClient } = await import("@tanstack/react-query")
   const { createElement } = await import("react")
   const RouterData = () => createElement("p", undefined, useQueryClient().getQueryData<string>(["router-data"]))
+
   return {
     routeTree: createRootRoute({
       beforeLoad,

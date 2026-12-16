@@ -18,10 +18,12 @@ export const polarInvoiceUrl = (orderId: string): string => `${polarCheckoutOrig
 export const polarInvoiceEndpoints = (orders: Map<string, models.Order>): readonly Endpoint[] => {
   const readInvoice = (_request: Request, match: URLPatternResult): Response => {
     const orderId = resourceId(match)
+
     const order = orders.get(orderId)
     if (order?.is_invoice_generated !== true) {
       return notFound()
     }
+
     return respond(HTTP_STATUS.OK, { url: polarInvoiceUrl(orderId) } satisfies models.OrderInvoice)
   }
 
@@ -33,10 +35,12 @@ export const polarInvoiceEndpoints = (orders: Map<string, models.Order>): readon
 
   const generateInvoice = (_request: Request, match: URLPatternResult) => {
     const orderId = resourceId(match)
+
     const order = orders.get(orderId)
     if (order === undefined) {
       return notFound()
     }
+
     if (!INVOICE_STATUSES.has(order.status)) {
       return refuse(
         HTTP_STATUS.CONFLICT,
@@ -47,6 +51,7 @@ export const polarInvoiceEndpoints = (orders: Map<string, models.Order>): readon
         `order ${orderId} is ${order.status}`,
       )
     }
+
     if (order.billing_name === null || order.billing_address === null) {
       return refuse(
         HTTP_STATUS.UNPROCESSABLE_CONTENT,
@@ -57,7 +62,9 @@ export const polarInvoiceEndpoints = (orders: Map<string, models.Order>): readon
         `order ${orderId} has no billing name or address`,
       )
     }
+
     orders.set(orderId, { ...order, is_invoice_generated: true })
+
     return respond(HTTP_STATUS.ACCEPTED, {})
   }
 

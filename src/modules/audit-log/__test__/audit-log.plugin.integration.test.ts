@@ -25,6 +25,7 @@ const signedInAdmin = async () => {
   await promoteToAdmin(admin.userId)
   const headers = new Headers(admin.headers)
   headers.set(COUNTRY_HEADER, COUNTRY.toLowerCase())
+
   return { ...admin, headers }
 }
 

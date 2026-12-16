@@ -55,6 +55,7 @@ const ExportButton = <TData extends DataGridRow>({
       const content = csvOfRows(table, await rows())
       downloadFile({ content, fileName: `${id}-${new Date().toISOString().slice(0, ISO_DAY_LENGTH)}.csv`, type: CSV_MEDIA_TYPE })
     },
+
     onError: (error) => {
       toast.error(errorMessage(error))
     },

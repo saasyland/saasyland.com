@@ -36,6 +36,7 @@ interface WithdrawalReceipt {
 const acknowledge = async (statement: Withdrawal["select"]): Promise<Withdrawal["select"]> => {
   if (!(await withinRecipientRateLimit({ kind: WITHDRAWAL_EMAIL_PURPOSE.WITHDRAWAL_ACKNOWLEDGEMENT, recipient: statement.email }))) {
     console.warn("[withdrawal] acknowledgement not sent: the recipient reached the hourly limit")
+
     return statement
   }
 
@@ -43,6 +44,7 @@ const acknowledge = async (statement: Withdrawal["select"]): Promise<Withdrawal[
     await sendWithdrawalAcknowledgement(statement)
   } catch (error) {
     console.error("[withdrawal] acknowledgement not sent", error)
+
     return statement
   }
 

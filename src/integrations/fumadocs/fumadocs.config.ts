@@ -13,8 +13,10 @@ const docsHeadings = new WeakSet<Nodes>()
 const collectHeadings = (node: Nodes): void => {
   if (node.type === "heading") {
     docsHeadings.add(node)
+
     return
   }
+
   if ("children" in node) {
     for (const child of node.children) {
       collectHeadings(child)
@@ -33,6 +35,7 @@ const remarkDocsHeadings: Plugin<[], Root> = function remarkDocsHeadings() {
       }
     },
   ])
+
   return (tree, file) => {
     if (file.path.includes(DOCS_PAGES)) {
       collectHeadings(tree)
@@ -51,6 +54,7 @@ export default defineConfig({
       },
       themes: { dark: "github-dark", light: "github-light" },
     },
+
     remarkPlugins: (plugins) => [remarkDocsHeadings, ...plugins, remarkDocsSteps],
   },
 })

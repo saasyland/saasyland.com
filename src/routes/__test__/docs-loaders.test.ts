@@ -19,6 +19,7 @@ const loadDocs = async (path: string) => {
   const router = getRouter()
   router.update({ context: router.options.context, history: createMemoryHistory({ initialEntries: [path] }) })
   await router.load()
+
   return router
 }
 

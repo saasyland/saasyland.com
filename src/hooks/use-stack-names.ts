@@ -30,6 +30,7 @@ export const useStackNames = (): StackNames => {
         answers.map((answer) => name(answer)),
         { type },
       ),
+
     name,
     requirement: (choiceId) => t("phrases.requirement", { choice: choiceId, question: t(`${choiceId}.label`) }),
     topic: (choiceId) => t("phrases.topic", { choice: choiceId, question: t(`${choiceId}.label`) }),

@@ -25,6 +25,7 @@ const courseRow = (overrides: Partial<LessonProgress["courseProgress"]> = {}): L
 const renderPanel = (rows: LessonProgress["courseProgress"][]) => {
   const queryClient = adminQueryClient()
   queryClient.setQueryData(courseProgressQuery.queryKey, { learners: 12, rows })
+
   return renderAdmin(<CourseProgress />, { queryClient })
 }
 

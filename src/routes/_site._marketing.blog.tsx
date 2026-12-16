@@ -19,8 +19,10 @@ export const Route = createFileRoute("/_site/_marketing/blog")({
       loadPageMetadata({ locale, namespace: BLOG_NAMESPACE }),
       preloadNamespaces({ locale, namespaces: NAMESPACES, queryClient: context.queryClient }),
     ])
+
     return { locale, title }
   },
+
   head: ({ loaderData }) => ({ links: [{ href: docsCss, rel: "stylesheet" }, ...blogFeedLinks(loaderData)] }),
   pendingComponent: BlogPending,
   staticData: { namespaces: NAMESPACES },

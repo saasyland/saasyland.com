@@ -436,6 +436,7 @@ if (serverChunks.length > WORKER_MAX_FILES || serverBytes > WORKER_MAX_MEBIBYTES
     `The deployed Worker has ${String(serverChunks.length)} files and ${String(serverBytes)} bytes, more than WORKER_MAX_FILES or WORKER_MAX_MEBIBYTES; a new isolate holds the source of every module of the Worker`,
   )
 }
+
 const routeTreeBytes = bytesOf(staticClosureOf(chunkOf(ROUTE_TREE_MODULE)))
 
 process.stdout.write(

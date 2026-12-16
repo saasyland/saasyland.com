@@ -61,6 +61,7 @@ const renderAt = (ui: ReactElement, path: string, cache?: Cache) => {
     queryClient.setQueryData(currentOrdersQuery.queryKey, { orders: cache.orders.map((id) => orderOf(id)) })
     queryClient.setQueryData(currentSubscriptionsQuery.queryKey, { subscriptions: cache.subscriptions.map((id) => subscriptionOf(id)) })
   }
+
   return renderWithRouter(ui, { queryClient, router: createTestRouter(path, routeTree) }).container
 }
 

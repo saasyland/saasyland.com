@@ -37,8 +37,10 @@ export const stubImageEncoding = ({ decodes = true, draws = true, encodes = ["im
         drawImage: (_: unknown, ...args: number[]) => {
           drawings.push({ args, height: this.height, smoothing: context.imageSmoothingQuality, width: this.width })
         },
+
         imageSmoothingQuality: "low",
       }
+
       return context
     }
 

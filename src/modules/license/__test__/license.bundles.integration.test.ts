@@ -61,6 +61,7 @@ const bundleRoute = (activationId: string): string =>
 const studioBundle = async () => {
   const buyer = await buy()
   const activationId = await activated({ key: buyer.key, machine: STUDIO })
+
   return { ...buyer, activationId }
 }
 
@@ -149,17 +150,21 @@ describe("POST /activations/:activationId/bundles", () => {
   it.each([
     {
       code: API_ERROR.LICENSE_REFUNDED,
+
       end: async ({ grant, order }: Awaited<ReturnType<typeof buy>>) => {
         await licenseWebhookHandlers.onOrderRefunded({ data: refundPolarOrder(order.id, order.net_amount) })
         await licenseWebhookHandlers.onBenefitGrantRevoked({ data: revokePolarLicenseKey(grant) })
       },
+
       state: LICENSE_STATUS.REFUNDED,
     },
     {
       code: API_ERROR.LICENSE_REVOKED,
+
       end: async ({ grant }: Awaited<ReturnType<typeof buy>>) => {
         await licenseWebhookHandlers.onBenefitGrantRevoked({ data: revokePolarLicenseKey(grant) })
       },
+
       state: LICENSE_STATUS.REVOKED,
     },
   ])("answers $code once the licence of an activated machine is $state", async ({ code, end }) => {

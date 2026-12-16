@@ -91,6 +91,7 @@ const useCoverActions = (course: Course["select"]) => {
   const form = useForm({
     defaultValues: NO_FILE,
     listeners: { onBlur: validateOnBlur },
+
     onSubmit: async ({ formApi, value }) => {
       const { file } = courseZodSchemas.courseCoverSource.parse(value)
       setIsEncoding(true)
@@ -98,14 +99,17 @@ const useCoverActions = (course: Course["select"]) => {
       setIsEncoding(false)
       if (variants === undefined) {
         toast.error(t("unreadable"))
+
         return
       }
+
       upload.mutate(coverFormData({ courseId: course.id, variants }), {
         onSuccess: () => {
           formApi.reset()
         },
       })
     },
+
     validators: { onChange: courseZodSchemas.courseCoverSource },
   })
 

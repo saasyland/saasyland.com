@@ -19,6 +19,7 @@ const transformPage = vi.fn<(page: Response) => Response>()
 class TestHTMLRewriter {
   on(selector: string, handlers: Handlers): this {
     rewriteHandlers.set(selector, handlers)
+
     return this
   }
 
@@ -37,6 +38,7 @@ const fakeElement = () => {
       setAttribute: (name: string, value: string) => {
         set.push([name, value])
       },
+
       setInnerContent: (text: string) => {
         content.push(text)
       },
@@ -50,6 +52,7 @@ const runElement = async (selector: string, element: object): Promise<void> => {
   if (handlers?.element === undefined) {
     throw new Error(`The star count rewrite registered no ${selector} element handler`)
   }
+
   await Reflect.apply(handlers.element.bind(handlers), handlers, [element])
 }
 
@@ -63,6 +66,7 @@ const rewritten = async (locale: "de-DE" | "en-US" = "en-US") => {
   const slot = fakeElement()
   await runElement("body", body.element)
   await runElement(`[${STAR_COUNT_SLOT}]`, slot.element)
+
   return { content: slot.content, stamp: body.set }
 }
 

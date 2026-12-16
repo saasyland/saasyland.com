@@ -16,10 +16,12 @@ const isFile = (path: string): boolean => statSync(path, { throwIfNoEntry: false
 export const resolveImport = (file: string, specifier: string): string => {
   const [path = specifier] = specifier.split(QUERY_SEPARATOR)
   const base = path.startsWith(ROOT_ALIAS) ? path.slice(ROOT_ALIAS.length) : posix.join(posix.dirname(file), path)
+
   const resolved = RESOLVED_SUFFIXES.map((suffix) => `${base}${suffix}`).find((candidate) => isFile(candidate))
   if (resolved === undefined) {
     throw new Error(`${file} imports ${specifier}, which resolves to no file`)
   }
+
   return resolved
 }
 
@@ -38,5 +40,6 @@ export const importClosure = (entries: readonly string[]): string[] => {
       files.add(imported)
     }
   }
+
   return [...files]
 }

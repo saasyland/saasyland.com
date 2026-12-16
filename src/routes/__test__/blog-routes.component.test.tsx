@@ -81,6 +81,7 @@ describe("blog routes", () => {
     for (const entry of HEADER_NAVIGATION) {
       expect(nav.getByRole("link", { name: pageLabel(entry) })).toHaveAttribute("href", headerHref(entry))
     }
+
     expect(nav.getByRole("link", { name: plNavigationMessages.getStarted })).toHaveAttribute("href", "/pl-PL#pricing")
     expect(screen.getByRole("link", { name: plPagesBlogMessages.post.cta.primary })).toHaveAttribute("href", "/pl-PL#pricing")
     expect(screen.getByRole("link", { name: plPagesBlogMessages.post.cta.secondary })).toHaveAttribute("href", "/pl-PL/docs")
@@ -313,12 +314,14 @@ describe("sharing a blog post", () => {
         `mailto:?subject=${encodeURIComponent(SHARED_TITLE)}&body=${encodeURIComponent(url)}`,
       )
     }
+
     for (const name of [targets.x, targets.linkedin, targets.bluesky, targets.hackerNews, targets.reddit]) {
       for (const link of screen.getAllByRole("link", { name })) {
         expect(link).toHaveAttribute("rel", "noopener noreferrer")
         expect(link).toHaveAttribute("target", "_blank")
       }
     }
+
     expect(screen.getAllByRole("link", { name: targets.email })[0]).not.toHaveAttribute("target")
   })
 
@@ -326,10 +329,12 @@ describe("sharing a blog post", () => {
     const user = userEvent.setup({ delay: null })
     const success = vi.spyOn(toast, "success")
     await renderBlog({ locale: "en-US", path: "/blog/guide" })
+
     const [copy] = screen.getAllByRole("button", { name: pagesBlogMessages.post.share.copy })
     if (!copy) {
       throw new Error("Missing copy button")
     }
+
     await user.click(copy)
     expect(await navigator.clipboard.readText()).toBe(`${APP_URL}/blog/guide`)
     expect(success).toHaveBeenCalledExactlyOnceWith(pagesBlogMessages.post.share.copied)

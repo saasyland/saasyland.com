@@ -85,6 +85,7 @@ describe("CLI configurator once the templates generate every option", () => {
       expect(option).not.toBeChecked()
       expect(option).toHaveAccessibleDescription(choices.api.note)
     }
+
     expect(answer(choices.runtime.label, choices.runtime.options.bun)).toHaveAccessibleDescription(choices.runtime.note)
     expect(answer(choices.provider.label, choices.provider.options.neon)).toHaveAccessibleDescription(choices.provider.note)
     expect(screen.getByText(choices.api.note)).toBeVisible()

@@ -44,6 +44,7 @@ export const UserSessions = ({ user }: { readonly user: User["select"] }): JSX.E
   const revokeSession = useMutation({
     ...revokeUserSessionMutation,
     onError,
+
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: SESSION_QUERY_KEYS.USER })
       toast.success(t("feedback.revokeSuccess"))
@@ -52,6 +53,7 @@ export const UserSessions = ({ user }: { readonly user: User["select"] }): JSX.E
   const revokeSessions = useMutation({
     ...revokeUserSessionsMutation,
     onError,
+
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: SESSION_QUERY_KEYS.USER })
       toast.success(t("feedback.revokeAllSuccess", { name: user.name }))

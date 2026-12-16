@@ -35,15 +35,18 @@ export const ResetPasswordDialog = ({ isOpen, onOpenChange, user }: ResetPasswor
 
   const setPassword = useMutation({
     ...setUserPasswordMutation,
+
     onError: (error) => {
       toast.error(errorMessage(error))
     },
+
     onSuccess: () => queryClient.invalidateQueries({ queryKey: USER_QUERY_KEYS.ALL }),
   })
 
   const form = useForm({
     defaultValues: { newPassword: "" },
     listeners: { onBlur: validateOnBlur },
+
     onSubmit: ({ formApi, value }) => {
       setPassword.mutate(
         { newPassword: value.newPassword, userId: user.id },
@@ -56,6 +59,7 @@ export const ResetPasswordDialog = ({ isOpen, onOpenChange, user }: ResetPasswor
         },
       )
     },
+
     validators: { onChange: userZodSchemas.setUserPasswordForm },
   })
 

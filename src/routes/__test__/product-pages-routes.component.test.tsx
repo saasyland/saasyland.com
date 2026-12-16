@@ -47,6 +47,7 @@ const pageOf = (route: typeof OpenSourceRoute | typeof TanstackStartRoute) => {
   if (Page === undefined) {
     throw new Error("The route has no page component")
   }
+
   return Page
 }
 
@@ -54,6 +55,7 @@ const renderPage = (route: typeof OpenSourceRoute | typeof TanstackStartRoute, l
   const Page = pageOf(route)
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   queryClient.setQueryData(starCountQuery.queryKey, STAR_COUNT)
+
   return renderWithRouter(
     <IntlProvider formats={I18N.FORMATS} locale={locale} messages={getTestMessages(locale)} timeZone={I18N.DEFAULT_TIMEZONE}>
       <Page />
@@ -73,6 +75,7 @@ const structuredGraph = (container: HTMLElement): GraphNode[] => {
   if (script === null) {
     throw new Error("The page has no structured data")
   }
+
   return graphSchema.parse(JSON.parse(script.innerHTML))["@graph"]
 }
 
@@ -81,6 +84,7 @@ const nodeOf = (graph: readonly GraphNode[], type: string): GraphNode => {
   if (node === undefined) {
     throw new Error(`The structured data has no ${type}`)
   }
+
   return node
 }
 
@@ -112,6 +116,7 @@ describe("the TanStack Start page", () => {
     for (const { label } of Object.values(tanstackStartMessages.modules.items)) {
       expect(screen.getByText(label, { selector: "dt" })).toBeVisible()
     }
+
     const today = screen.getByRole("heading", { level: 2, name: tanstackStartMessages.today.title }).closest("section")
     expect(within(today ?? document.body).getAllByRole("listitem").length).toBeGreaterThan(0)
     expect(within(today ?? document.body).getByRole("link", { name: "roadmap" })).toHaveAttribute("href", ROUTES.DOCS.PROJECT.ROADMAP)
@@ -146,6 +151,7 @@ describe("the TanStack Start page", () => {
     for (const { question } of questions) {
       expect(screen.getByRole("heading", { level: 3, name: question })).toBeVisible()
     }
+
     expect(screen.getByRole("link", { name: "what the open-source code includes" })).toHaveAttribute("href", ROUTES.OPEN_SOURCE)
 
     const graph = structuredGraph(container)
@@ -180,6 +186,7 @@ describe("the open-source page", () => {
     for (const { label } of Object.values(openSourceMessages.includes.items)) {
       expect(screen.getByText(label, { selector: "dt" })).toBeVisible()
     }
+
     const testFiles = new RegExp(`^${String(REPOSITORY_FACTS.testFiles)} test files`, "u")
     expect(screen.getByText(testFiles)).toBeVisible()
   })

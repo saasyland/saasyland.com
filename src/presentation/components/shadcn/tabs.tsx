@@ -59,6 +59,7 @@ const revealSelected = (tab: HTMLDivElement | null): void => {
   if (tab?.getAttribute("aria-selected") !== "true" || list === null || list === undefined) {
     return
   }
+
   list.scrollLeft += Math.max(0, tab.getBoundingClientRect().right - list.getBoundingClientRect().right)
 }
 

@@ -79,6 +79,7 @@ describe("time series", () => {
       expect(previous.since).toStrictEqual(previous.starts[0])
       expect(previous.starts.at(-1)?.getTime()).toBeLessThan(current.since.getTime())
     }
+
     expect(isoDays(previousTimeSeries(TIME_RANGE.LAST_7_DAYS, NOW).starts)).toStrictEqual([
       "2026-02-16",
       "2026-02-17",

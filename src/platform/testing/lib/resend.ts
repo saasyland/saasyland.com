@@ -11,6 +11,7 @@ export const failNextResendDelivery = (): void => {
     const request = new Request(input, init)
     if (isResendDown && new URL(request.url).origin === resendApi.origin) {
       isResendDown = false
+
       return Promise.resolve(
         Response.json(
           { message: "Provider temporarily unavailable", name: "application_error", statusCode: HTTP_STATUS.SERVICE_UNAVAILABLE },
@@ -18,6 +19,7 @@ export const failNextResendDelivery = (): void => {
         ),
       )
     }
+
     return providerFetch(request)
   })
 }

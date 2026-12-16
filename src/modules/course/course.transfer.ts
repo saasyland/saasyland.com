@@ -68,6 +68,7 @@ const rowsOf = <Row>(groups: ReadonlyMap<string, Row[]>, key: string): Row[] => 
 const linksOf = (attachments: readonly LessonAttachment["select"][]) =>
   attachments.flatMap((row) => {
     const target = attachmentTarget(row)
+
     return target.kind === LESSON_ATTACHMENT_KIND.LINK ? [{ row, url: target.url }] : []
   })
 
@@ -138,6 +139,7 @@ const courseDocumentOf = (json: unknown) => {
   }
 
   const problems = result.error.issues.flatMap((issue) => problemsOf(issue))
+
   return { problemCount: problems.length, problems: problems.slice(0, COURSE_IMPORT_PROBLEMS_MAX) }
 }
 
@@ -193,6 +195,7 @@ const canonical = (value: unknown): unknown => {
 
 const matches = (current: object, desired: object): boolean => {
   const values = new Map(Object.entries(current))
+
   return Object.entries(desired).every(([key, value]) => JSON.stringify(canonical(values.get(key))) === JSON.stringify(canonical(value)))
 }
 
@@ -204,6 +207,7 @@ interface Update {
 const planUpdate = (plan: Plan, entity: CourseDocumentEntity, { statement, unchanged }: Update): void => {
   if (unchanged) {
     count(plan, entity, "unchanged")
+
     return
   }
 
@@ -214,11 +218,13 @@ const planUpdate = (plan: Plan, entity: CourseDocumentEntity, { statement, uncha
 const planMissing = (plan: Plan, entity: CourseDocumentEntity, statement: () => BatchItem<"sqlite">): boolean => {
   if (!plan.removeMissing) {
     count(plan, entity, "keep")
+
     return false
   }
 
   plan.removals.push(statement())
   count(plan, entity, "remove")
+
   return true
 }
 
@@ -305,6 +311,7 @@ const planLesson = (plan: Plan, state: State, target: LessonTarget): void => {
     plan.writes.push(db.insert(lesson).values({ ...fields, courseId, id }))
     count(plan, "lessons", "create")
     planLinks(plan, state, { lessonId: id, links: entry.links })
+
     return
   }
 
@@ -389,6 +396,7 @@ const planChapters = (plan: Plan, state: State, { chapters, ...owner }: CourseTa
       const id = v7()
       plan.writes.push(db.insert(chapter).values({ ...fields, courseId: owner.courseId, id, position: firstPosition + index }))
       count(plan, "chapters", "create")
+
       return { id, lessons }
     }
 
@@ -396,6 +404,7 @@ const planChapters = (plan: Plan, state: State, { chapters, ...owner }: CourseTa
       statement: () => db.update(chapter).set(fields).where(eq(chapter.id, row.id)),
       unchanged: matches(row, fields),
     })
+
     return { id: row.id, lessons }
   })
 
@@ -461,6 +470,7 @@ export const planCourseImport = async ({ document, removeMissing }: { document: 
   }
 
   planCourses(plan, state, document)
+
   return plan
 }
 

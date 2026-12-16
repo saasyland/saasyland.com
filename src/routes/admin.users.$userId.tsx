@@ -63,6 +63,7 @@ const PERMISSION: Permission = { session: ["list"], user: ["get"] }
 export const Route = createFileRoute("/admin/users/$userId")({
   beforeLoad: requirePermission(PERMISSION),
   component: UserProfilePage,
+
   loader: async ({ context, params }) => {
     const locale = getCurrentLocale()
     const [user] = await Promise.all([
@@ -70,8 +71,10 @@ export const Route = createFileRoute("/admin/users/$userId")({
       context.queryClient.query(listUserSessionsQuery({ userId: params.userId })),
       ...USER_PROFILE_SECTIONS.map(({ load }: UserProfileSection) => load({ queryClient: context.queryClient, userId: params.userId })),
     ])
+
     return { locale, pathname: `${ROUTES.ADMIN.USERS.INDEX}/${user.id}`, title: user.name }
   },
+
   head: recordHead(ROUTES.ADMIN.USERS.INDEX),
   pendingComponent: AdminUserProfilePending,
   staticData: { permission: PERMISSION },

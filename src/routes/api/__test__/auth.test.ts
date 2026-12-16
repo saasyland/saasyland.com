@@ -30,19 +30,24 @@ describe("API route forwarding", () => {
     const request = new Request("https://example.com/api/auth/get-session", { method })
     const response = Response.json({ user: null }, { headers: { "set-cookie": "session=; Max-Age=0" } })
     authHandler.mockResolvedValueOnce(response)
+
     const handlers = AuthRoute.options.server?.handlers
     if (!handlers || typeof handlers === "function") {
       throw new Error("Missing auth handlers")
     }
+
     const handler = handlers[method]
     if (typeof handler !== "function") {
       throw new TypeError("Missing auth method")
     }
+
     const result = await handler({
       context: { nonce: createNonce() },
+
       next: () => {
         throw new Error("Auth must return its own response")
       },
+
       params: { _splat: "get-session" },
       pathname: "/api/auth/$",
       request,

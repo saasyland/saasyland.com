@@ -37,9 +37,11 @@ export const NameCard = (): JSX.Element => {
 
   const changeName = useMutation({
     ...changeNameMutation,
+
     onError: (error) => {
       toast.error(errorMessage(error))
     },
+
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: getCurrentSessionQuery.queryKey })
       await router.invalidate()
@@ -50,9 +52,11 @@ export const NameCard = (): JSX.Element => {
   const form = useForm({
     defaultValues: { name },
     listeners: { onBlur: validateOnBlur },
+
     onSubmit: ({ value }) => {
       changeName.mutate(value)
     },
+
     validators: { onChange: accountZodSchemas.changeName },
   })
 

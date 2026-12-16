@@ -46,6 +46,7 @@ const createSignedInUser = async (): Promise<{ cookie: string; userId: string }>
     .getSetCookie()
     .map((entry) => entry.split(";")[0])
     .join("; ")
+
   return { cookie, userId: created.id }
 }
 
@@ -54,11 +55,13 @@ const signUp = async (body: Record<string, unknown>): Promise<Record<string, unk
   await flushWaitUntil()
   expect(response.status).toBe(HTTP_STATUS.OK)
   const { user: created } = await response.json<{ user: Record<string, unknown> }>()
+
   return created
 }
 
 const readTimezone = async (userId: string): Promise<string | undefined> => {
   const [row] = await db.select({ timezone: user.timezone }).from(user).where(eq(user.id, userId))
+
   return row?.timezone
 }
 

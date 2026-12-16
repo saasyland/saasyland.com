@@ -29,6 +29,7 @@ const prerender = (): HTMLDivElement => {
   const container = document.createElement("div")
   document.body.replaceChildren(container)
   container.innerHTML = renderToString(<Buttons />)
+
   return container
 }
 

@@ -100,6 +100,7 @@ describe("getLessonPlayback", () => {
 
 const progressOf = async (lessonId: string) => {
   const rows = await db.select().from(lessonProgress)
+
   return rows.find((row) => row.lessonId === lessonId)
 }
 

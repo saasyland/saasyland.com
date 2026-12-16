@@ -53,6 +53,7 @@ const onlyEmail = () => {
   if (email === undefined) {
     throw new Error(`No email was sent to ${RECIPIENT}`)
   }
+
   return { ...email, subject: spaced(email.subject), text: spaced(email.html) }
 }
 
@@ -87,6 +88,7 @@ describe("the purchase confirmation", () => {
     for (const path of [ROUTES.APP.LICENSE, ROUTES.DOCS.CLI, ROUTES.TERMS, ROUTES.LICENCE, ROUTES.REFUNDS, ROUTES.WITHDRAWAL]) {
       expect(email.html).toContain(`href="${ORIGIN}${path}"`)
     }
+
     expect(email.html).toContain(`href="mailto:${CONTACT_EMAIL}"`)
   })
 
@@ -101,6 +103,7 @@ describe("the purchase confirmation", () => {
     for (const { command } of CLI_SETUP_LINES) {
       expect(html).toContain(command)
     }
+
     expect(text).toContain(`the refund within ${String(REFUND_TERMS.WITHDRAWAL_DAYS)} days no longer applies after it`)
     expect(text).toContain(coursesStep.text)
     expect(html).toContain(`href="${ORIGIN}${ROUTES.COURSES}"`)
@@ -179,6 +182,7 @@ describe("the purchase confirmation", () => {
     for (const action of ["Email priority support", "Book the call"]) {
       expect(text.includes(action)).toBe(actions.includes(action))
     }
+
     expect(text.includes(`write to ${CONTACT_EMAIL} from the address you sign in with`)).toBe(actions.length > 0)
     expect(html.includes(`href="mailto:${CONTACT_EMAIL}?subject=Architecture%20call%2C%20Agency%20licence"`)).toBe(actions.length > 1)
   })

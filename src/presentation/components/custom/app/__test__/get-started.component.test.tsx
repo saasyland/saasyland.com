@@ -33,6 +33,7 @@ const writeText = vi.fn<(value: string) => Promise<void>>()
 
 vi.mock(import("~/src/modules/license/use-cases/get-current-license"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return {
     ...actual,
     currentLicenseQuery: { ...actual.currentLicenseQuery, queryFn: currentLicenseMock },
@@ -41,6 +42,7 @@ vi.mock(import("~/src/modules/license/use-cases/get-current-license"), async (im
 })
 vi.mock(import("~/src/modules/license/use-cases/get-current-license-key"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return {
     ...actual,
     currentLicenseKeyQuery: { ...actual.currentLicenseKeyQuery, queryFn: licenseKeyMock },
@@ -49,6 +51,7 @@ vi.mock(import("~/src/modules/license/use-cases/get-current-license-key"), async
 })
 vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return { ...actual, getCurrentSessionQuery: { ...actual.getCurrentSessionQuery, queryFn: sessionRequest } }
 })
 
@@ -83,6 +86,7 @@ const renderChecklist = (owned: License["select"] | undefined, session = confirm
   queryClient.setQueryData(currentLicenseQuery.queryKey, { license: owned })
   queryClient.setQueryData(currentLicenseKeyQuery.queryKey, session.user.emailVerified ? { key: owned?.key } : UNCONFIRMED_KEY)
   queryClient.setQueryData(getCurrentSessionQuery.queryKey, session)
+
   return renderWithRouter(
     <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
       <GetStarted includesKey={includesKey} />
@@ -141,6 +145,7 @@ describe("the steps from a licence to a first project", () => {
       expect(screen.getByText(command)).toBeVisible()
       expect(screen.getByRole("button", { name: copy.command.replace("{command}", command) })).toBeEnabled()
     }
+
     expect(within(checklist()).getByRole("link", { name: "Refund Policy" })).toHaveAttribute("href", ROUTES.REFUNDS)
   })
 

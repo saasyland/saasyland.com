@@ -61,6 +61,7 @@ const signUp = async (body: ReturnType<typeof createSignUp>, cookie = `${I18N.CO
   vi.mocked(getRequest).mockReturnValue(request)
   const result = await executeMutation(signUpWithPasswordMutation, body)
   await flushWaitUntil()
+
   return result
 }
 
@@ -85,6 +86,7 @@ const aMinuteLater = (): void => {
 const signInStatus = async (email: string, password: string): Promise<number> => {
   const response = await auth.handler(postJson(`${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_IN_EMAIL}`, { email, password }))
   await flushWaitUntil()
+
   return response.status
 }
 
@@ -266,6 +268,7 @@ describe("repeated sign-up of an existing account", () => {
       const response = await auth.handler(request)
       await flushWaitUntil()
       const json: unknown = await response.json()
+
       return { json, setCookie: response.headers.get("set-cookie"), status: response.status }
     }
 

@@ -45,6 +45,7 @@ const NAMESPACE = "pages.billing"
 
 export const Route = createFileRoute("/app/billing")({
   component: BillingPage,
+
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
     void context.queryClient.query({ ...currentOrdersQuery, staleTime: "static" }).catch(noop)
@@ -53,8 +54,10 @@ export const Route = createFileRoute("/app/billing")({
       loadPageMetadata({ locale, namespace: NAMESPACE }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
     ])
+
     return { locale, metadata }
   },
+
   head: pageHead(ROUTES.APP.BILLING),
   pendingComponent: AppBillingPending,
   staticData: { namespaces: [NAMESPACE] },

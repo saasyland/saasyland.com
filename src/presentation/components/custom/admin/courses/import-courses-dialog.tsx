@@ -152,6 +152,7 @@ const useImportCourses = ({ onImported }: { readonly onImported: () => void }) =
   const apply = useMutation({
     ...importCoursesMutation,
     onError,
+
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL })
       toast.success(t("imported"))
@@ -162,9 +163,11 @@ const useImportCourses = ({ onImported }: { readonly onImported: () => void }) =
   const form = useForm({
     defaultValues: NEW_IMPORT,
     listeners: { onBlur: validateOnBlur },
+
     onSubmit: ({ value }) => {
       check.mutate({ ...value, dryRun: true })
     },
+
     validators: { onChange: importSchema },
   })
 

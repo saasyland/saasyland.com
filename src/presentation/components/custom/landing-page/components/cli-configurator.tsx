@@ -241,6 +241,7 @@ const RunCount = ({ value }: Readonly<{ value: number }>): JSX.Element => {
 
   useEffect(() => {
     const controls = animate(count, value, EXP)
+
     return () => {
       controls.stop()
     }

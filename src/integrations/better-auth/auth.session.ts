@@ -20,8 +20,10 @@ export const getRequestSession = createServerOnlyFn((request: Request) => {
   if (cached) {
     return cached
   }
+
   const session = auth.api.getSession({ headers: request.headers, query: { disableCookieCache: request.method !== "GET" } })
   requestSessions.set(request, session)
+
   return session
 })
 

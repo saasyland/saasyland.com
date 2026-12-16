@@ -8,9 +8,11 @@ const focusPageContent = (): void => {
   if (content === null) {
     return
   }
+
   if (!content.hasAttribute("tabindex")) {
     content.setAttribute("tabindex", UNREACHABLE_BY_TAB)
   }
+
   content.focus({ preventScroll: true })
 }
 

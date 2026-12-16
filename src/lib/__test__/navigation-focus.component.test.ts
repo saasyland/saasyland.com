@@ -10,18 +10,22 @@ const routerReporting = () => {
   const router = {
     subscribe: (_type: "onResolved", listener: (event: Resolved) => void) => {
       listeners.push(listener)
+
       return () => {
         unsubscribed = true
       }
     },
   }
+
   return {
     isUnsubscribed: () => unsubscribed,
+
     resolve: (event: Resolved) => {
       for (const listener of listeners) {
         listener(event)
       }
     },
+
     router,
   }
 }

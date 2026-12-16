@@ -60,6 +60,7 @@ export const resetCoursePages = (): void => {
 
 export const lessonPageOf = (source: Course["page"], slug: string): Lesson["page"] | undefined => {
   const { lesson: entry, next, previous } = locateLesson(courseLessons(source), slug)
+
   return (
     entry && {
       ...source,

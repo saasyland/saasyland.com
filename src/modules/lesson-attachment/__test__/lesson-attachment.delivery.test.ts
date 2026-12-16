@@ -21,6 +21,7 @@ const signedUrl = async ({ fileName = FILE_NAME, now = Date.now() }: { fileName?
     objectKey: attachmentObjectKey({ attachmentId: ATTACHMENT_ID, fileName }),
     secret: env.AUTH_SECRET,
   })
+
   return `${ORIGIN}${path}`
 }
 

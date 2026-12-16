@@ -49,6 +49,7 @@ const mutations = vi.hoisted(() => ({
 
 vi.mock(import("~/src/integrations/polar/polar.discounts"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return {
     ...actual,
     createPolarDiscountMutation: { ...actual.createPolarDiscountMutation, mutationFn: mutations.create },
@@ -103,6 +104,7 @@ const renderDiscounts = (codes: PolarDiscountCodes = LISTED) => {
   queryClient.setQueryData(polarDiscountsQuery.queryKey, codes)
   const invalidateQueries = vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
   renderAdminPage(DiscountsRoute.options.component, { path: "/admin/discounts", queryClient })
+
   return { invalidateQueries, user: userEvent.setup({ delay: null }) }
 }
 
@@ -111,11 +113,13 @@ const rowOf = (code: string): HTMLElement => {
   if (row === null) {
     throw new Error(`No row shows ${code}`)
   }
+
   return row
 }
 
 const openCreator = async (user: User): Promise<HTMLElement> => {
   await user.click(await screen.findByRole("button", { name: actions.new }))
+
   return screen.findByRole("dialog", { name: form.title })
 }
 

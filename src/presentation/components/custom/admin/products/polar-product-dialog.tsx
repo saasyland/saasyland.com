@@ -233,6 +233,7 @@ const useSavedProduct = (message: "created" | "saved", onSaved: () => void) => {
     onError: (error: Error): void => {
       toast.error(errorMessage(error))
     },
+
     onSuccess: async (_: unknown, { name }: { readonly name: string }): Promise<void> => {
       await queryClient.invalidateQueries({ queryKey: POLAR_PRODUCTS_QUERY_KEY })
       toast.success(t(message, { product: name.trim() }))
@@ -249,9 +250,11 @@ const CreateProductForm = ({ onCreated }: { readonly onCreated: () => void }): J
   const form = useForm({
     defaultValues: NEW_PRODUCT,
     listeners: { onBlur: validateOnBlur },
+
     onSubmit: ({ value }) => {
       create.mutate(value)
     },
+
     validators: { onChange: polarProductZodSchemas.createProduct },
   })
 
@@ -283,9 +286,11 @@ const EditProductForm = ({ onSaved, product }: { readonly onSaved: () => void; r
   const form = useForm({
     defaultValues: { description: product.description ?? "", name: product.name, visibility: product.visibility },
     listeners: { onBlur: validateOnBlur },
+
     onSubmit: ({ value: { visibility, ...fields } }) => {
       update.mutate({ ...fields, productId: product.id, ...(!product.statusLocked && { visibility }) })
     },
+
     validators: { onChange: editSchema },
   })
 

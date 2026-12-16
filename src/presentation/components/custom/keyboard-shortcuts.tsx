@@ -82,6 +82,7 @@ export const KeyboardShortcutsListener = (): JSX.Element => {
       }
     }
     document.addEventListener("keydown", handleKeyDown)
+
     return () => {
       document.removeEventListener("keydown", handleKeyDown)
     }

@@ -25,11 +25,13 @@ export const submitForm = async <TName extends string>(
   if (form.state.isValid) {
     return
   }
+
   const { fieldMeta } = form.state
   flushSync(() => {
     for (const name of Object.keys(fieldMeta).filter((key) => isFieldName(fieldMeta, key))) {
       form.setFieldMeta(name, (meta) => ({ ...meta, isBlurred: true }))
     }
+
     revealInvalid?.()
   })
   element.querySelector<HTMLElement>(INVALID_CONTROL_SELECTOR)?.focus()

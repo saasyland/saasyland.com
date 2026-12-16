@@ -43,6 +43,7 @@ export const adminQueryClient = () => {
   ]) {
     seed(queryClient)
   }
+
   return queryClient
 }
 
@@ -58,6 +59,7 @@ export const renderAdminPage = (Page: ComponentType | undefined, options: AdminR
   if (!Page) {
     throw new Error("The route must provide a page")
   }
+
   return renderAdmin(<Page />, options)
 }
 

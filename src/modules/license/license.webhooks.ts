@@ -95,7 +95,9 @@ const listedDisputes = async (orderId: string): Promise<readonly models.Dispute[
     if (!lacksDisputesScope(error)) {
       throw error
     }
+
     console.error(`[license] Polar refused to list the disputes of order ${orderId}: POLAR_ACCESS_TOKEN lacks the disputes:read scope`)
+
     return []
   }
 }
@@ -111,6 +113,7 @@ const disputeOutcome = async (orderId: string): Promise<models.DisputeStatus | u
 const settleDispute = async (outcome: models.DisputeStatus | undefined, polarOrderId: string, account: Account): Promise<void> => {
   if (outcome === POLAR_DISPUTE_STATUS.WON) {
     await restoreLicense({ polarOrderId, userId: account.id })
+
     return
   }
 
@@ -149,6 +152,7 @@ export const licenseWebhookHandlers = {
 
     if (account === undefined) {
       console.error(`[license] benefit grant ${data.id} does not belong to a known account`)
+
       return
     }
 
@@ -185,6 +189,7 @@ export const licenseWebhookHandlers = {
     if (account === undefined) {
       console.error(`[license] paid order ${data.id} maps to no account`)
       await sendUnmatchedOrderAlert({ order: data, tier })
+
       return
     }
 
@@ -204,6 +209,7 @@ export const licenseWebhookHandlers = {
         withdrawalConsentAt: consentAt,
       })
     }
+
     await sendPurchaseConfirmationEmail({ order: data, recipient: account, tier, withdrawalConsent: consentAt !== undefined })
   },
 

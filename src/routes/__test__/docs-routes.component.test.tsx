@@ -58,6 +58,7 @@ vi.mock("~/src/presentation/components/custom/docs-content", () => ({
 }))
 vi.mock(import("@fumadocs/base-ui/layouts/docs"), async (original) => ({
   ...(await original()),
+
   DocsLayout: ({ children, nav, sidebar, links, themeSwitch }: ComponentProps<typeof DocsLayout>) => (
     <div>
       <nav aria-label="Documentation navigation">
@@ -95,6 +96,7 @@ const createDocsRouter = ({ href, layout }: { href: string; layout: () => unknow
     path: "/project/changelog/",
   })
   const docs = DocsRoute.addChildren([DocsIndexRoute, DocsPageRoute, ChangelogDayRoute, ChangelogPageRoute, ChangelogFirstPageRoute])
+
   return createRouter({
     context: { queryClient },
     defaultPendingMs: 0,

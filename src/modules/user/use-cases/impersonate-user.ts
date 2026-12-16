@@ -18,7 +18,9 @@ export const impersonateUser = createServerFn({ method: "POST" })
 export const impersonateUserMutation = mutationOptions({
   mutationFn: async (data: User["impersonateUser"], { client }) => {
     await settleQueries(client)
+
     return impersonateUser({ data })
   },
+
   mutationKey: USER_MUTATION_KEYS.IMPERSONATE,
 })

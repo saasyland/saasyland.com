@@ -23,6 +23,7 @@ const renderLink = () => {
     </AriaProvider>,
     { router },
   )
+
   return navigate
 }
 it("gives React Aria links and calendar labels the selected app locale", () => {

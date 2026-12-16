@@ -62,6 +62,7 @@ describe("the curriculum file", () => {
     for (const text of texts) {
       expect(Object.keys(text).toSorted(codeUnitOrder)).toStrictEqual(I18N.SUPPORTED_LOCALES.toSorted(codeUnitOrder))
     }
+
     for (const course of parsed.courses) {
       for (const list of [course.outcomes, course.prerequisites]) {
         const lengths = I18N.SUPPORTED_LOCALES.map((locale) => list[locale]?.length)
@@ -74,6 +75,7 @@ describe("the curriculum file", () => {
     for (const locale of I18N.SUPPORTED_LOCALES) {
       expect(pageTitles(locale).filter((title) => title.length > BING_TITLE_LIMIT)).toStrictEqual([])
     }
+
     expect(lessonPageTitle({ course: "The code walkthrough", lesson: "Middleware: authorized, withRequest, withRateLimit" })).toBe(
       "Middleware: authorized, withRequest, withRateLimit",
     )

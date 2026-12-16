@@ -76,6 +76,7 @@ const checksState = ({ checks }: PullRequest): StepState => {
   if (checks.failed.length > 0) {
     return STEP_STATE.FAILED
   }
+
   return checks.pending > 0 ? STEP_STATE.RUNNING : STEP_STATE.DONE
 }
 

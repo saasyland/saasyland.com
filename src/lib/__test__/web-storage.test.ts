@@ -31,6 +31,7 @@ describe("withWebStorage", () => {
         WEB_STORAGE.LOCAL,
         (storage) => {
           storage.setItem(KEY, "value")
+
           return true
         },
         false,

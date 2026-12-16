@@ -93,6 +93,7 @@ let objects = 0
 
 const nextSha = (): string => {
   objects += 1
+
   return objects.toString(16).padStart(SHA_LENGTH, "0")
 }
 
@@ -101,6 +102,7 @@ const commitTree = ({ files, message, parent }: { files: ReadonlyMap<string, str
   trees.set(tree, files)
   const sha = nextSha()
   commits.set(sha, { message, parent, tree })
+
   return sha
 }
 
@@ -123,11 +125,13 @@ export const seedGitHubFiles = (files: Readonly<Record<string, string>>, branch:
   const base = trees.get(commits.get(head ?? "")?.tree ?? "") ?? new Map<string, string>()
   const sha = commitTree({ files: new Map([...base, ...Object.entries(files)]), message: `seed ${branch}`, parent: head })
   branches.set(branch, sha)
+
   return sha
 }
 
 export const gitHubFilesAt = (reference: string): ReadonlyMap<string, string> | undefined => {
   const sha = branches.get(reference) ?? reference
+
   return trees.get(commits.get(sha)?.tree ?? "")
 }
 
@@ -167,11 +171,13 @@ const base64Url = (bytes: ArrayBuffer): string =>
 const expectedSignature = async (unsigned: string): Promise<string> => {
   const algorithm = { hash: "SHA-256", name: "RSASSA-PKCS1-v1_5" }
   const key = await crypto.subtle.importKey("pkcs8", decodeBase64(appSecrets().GITHUB_APP_PRIVATE_KEY), algorithm, false, ["sign"])
+
   return base64Url(await crypto.subtle.sign(algorithm, key, new TextEncoder().encode(unsigned)))
 }
 
 const claimsOf = (payload: string) => {
   const json = new TextDecoder().decode(decodeBase64(payload.replaceAll("-", "+").replaceAll("_", "/")))
+
   return jwtSchema.safeParse(JSON.parse(json)).data
 }
 
@@ -180,6 +186,7 @@ const isValidAppJwt = async (jwt: string): Promise<boolean> => {
   const claims = claimsOf(payload)
   const now = Date.now() / MILLISECONDS_PER_SECOND
   const isSigned = signature === (await expectedSignature(`${header}.${payload}`))
+
   return isSigned && claims !== undefined && claims.iss === appSecrets().GITHUB_APP_ID && claims.iat <= now && claims.exp > now
 }
 
@@ -189,11 +196,14 @@ const issueToken = async (request: Request, installation: string) => {
   if (installation !== appSecrets().GITHUB_APP_INSTALLATION_ID || !(await isValidAppJwt(credentialOf(request)))) {
     return refuse(HTTP_STATUS.UNAUTHORIZED, "the app JWT or the installation is not valid")
   }
+
   if (!tokenRequestSchema.safeParse(await request.json()).success) {
     return refuse(HTTP_STATUS.UNPROCESSABLE_CONTENT, "an installation token is scoped to the one repository")
   }
+
   const token = `ghs_${nextSha()}`
   tokens.add(token)
+
   return Response.json({ expires_at: new Date(Date.now() + TOKEN_LIFETIME_MS).toISOString(), token }, { status: HTTP_STATUS.CREATED })
 }
 
@@ -210,42 +220,53 @@ const isAncestor = (ancestor: string, sha: string | undefined): boolean =>
 
 const readContents = (url: URL, request: Request, path: string): Response => {
   const files = gitHubFilesAt(url.searchParams.get("ref") ?? GITHUB_MAIN_BRANCH)
+
   const content = files?.get(decodeURIComponent(path))
   if (content === undefined || request.headers.get("accept") !== RAW_CONTENT) {
     return notFound()
   }
+
   return new Response(content)
 }
 
 const createTree = async (request: Request) => {
   const body = treeSchema.safeParse(await request.json())
+
   const base = trees.get(commits.get(body.data?.base_tree ?? "")?.tree ?? "") ?? trees.get(body.data?.base_tree ?? "")
   if (!body.success || base === undefined) {
     return refuse(HTTP_STATUS.UNPROCESSABLE_CONTENT, "the tree needs a known base tree and blob entries")
   }
+
   const sha = nextSha()
   trees.set(sha, new Map([...base, ...body.data.tree.map(({ content, path }) => [path, content] as const)]))
+
   return Response.json({ sha }, { status: HTTP_STATUS.CREATED })
 }
 
 const createCommit = async (request: Request) => {
   const body = commitSchema.safeParse(await request.json())
+
   const [parent = ""] = body.data?.parents ?? []
   if (!body.success || !trees.has(body.data.tree) || !commits.has(parent)) {
     return refuse(HTTP_STATUS.UNPROCESSABLE_CONTENT, "the commit needs a known tree and one known parent")
   }
+
   const sha = nextSha()
   commits.set(sha, { message: body.data.message, parent, tree: body.data.tree })
+
   return Response.json({ sha }, { status: HTTP_STATUS.CREATED })
 }
 
 const createReference = async (request: Request) => {
   const body = createReferenceSchema.safeParse(await request.json())
+
   const branch = body.data?.ref.slice("refs/heads/".length) ?? ""
   if (!body.success || branches.has(branch) || !commits.has(body.data.sha)) {
     return refuse(HTTP_STATUS.UNPROCESSABLE_CONTENT, "Reference already exists or names an unknown commit")
   }
+
   branches.set(branch, body.data.sha)
+
   return Response.json({ object: { sha: body.data.sha }, ref: body.data.ref }, { status: HTTP_STATUS.CREATED })
 }
 
@@ -254,17 +275,22 @@ const moveReference = async (request: Request, branch: string) => {
   if (failure !== undefined) {
     return refuse(failure, "the test asked the next branch move to fail")
   }
+
   const body = moveReferenceSchema.safeParse(await request.json())
+
   const head = branches.get(branch)
   if (!body.success || head === undefined || !isAncestor(head, body.data.sha)) {
     return refuse(HTTP_STATUS.UNPROCESSABLE_CONTENT, "Update is not a fast forward")
   }
+
   branches.set(branch, body.data.sha)
+
   return Response.json({ object: { sha: body.data.sha } })
 }
 
 const createPullRequest = async (request: Request) => {
   const body = pullRequestSchema.safeParse(await request.json())
+
   const branch = body.data?.head ?? ""
   if (
     !body.success ||
@@ -273,6 +299,7 @@ const createPullRequest = async (request: Request) => {
   ) {
     return refuse(HTTP_STATUS.UNPROCESSABLE_CONTENT, "A pull request needs a pushed branch with no open pull request")
   }
+
   const pullRequest: GitHubDoublePullRequest = {
     body: body.data.body,
     branch,
@@ -282,11 +309,13 @@ const createPullRequest = async (request: Request) => {
     title: body.data.title,
   }
   pulls.push(pullRequest)
+
   return Response.json(pullRequestJson(pullRequest), { status: HTTP_STATUS.CREATED })
 }
 
 const listPullRequests = (url: URL): Response => {
   const branch = url.searchParams.get("head")?.slice(`${GITHUB_REPOSITORY.OWNER}:`.length)
+
   return Response.json(
     pulls
       .filter((pull) => pull.branch === branch)
@@ -301,6 +330,7 @@ const listCheckRuns = (sha: string): Response => {
     html_url: `${APP_GITHUB_URL}/runs/${name}`,
     name,
   }))
+
   return Response.json({ check_runs: runs, total_count: runs.length })
 }
 
@@ -314,20 +344,27 @@ const respondToRead = (request: Request, url: URL) => {
   if (contents !== undefined) {
     return readContents(url, request, contents)
   }
+
   if (branch !== undefined) {
     const sha = branches.get(decodeURIComponent(branch))
+
     return sha === undefined ? notFound() : Response.json({ object: { sha } })
   }
+
   if (commit !== undefined) {
     const found = commits.get(commit)
+
     return found === undefined ? notFound() : Response.json({ sha: commit, tree: { sha: found.tree } })
   }
+
   if (runs !== undefined) {
     return listCheckRuns(runs)
   }
+
   if (pathname === ROUTE.PULLS) {
     return listPullRequests(url)
   }
+
   return refuse(HTTP_STATUS.NOT_FOUND, `the GitHub double does not serve GET ${pathname}`)
 }
 
@@ -344,12 +381,15 @@ const respondToRepository = (request: Request, url: URL) => {
   if (request.method === "GET") {
     return respondToRead(request, url)
   }
+
   if (request.method === "PATCH" && branch !== undefined) {
     return moveReference(request, decodeURIComponent(branch))
   }
+
   if (request.method === "POST" && write !== undefined) {
     return write(request)
   }
+
   return refuse(HTTP_STATUS.NOT_FOUND, `the GitHub double does not serve ${request.method} ${url.pathname}`)
 }
 
@@ -360,9 +400,11 @@ const respond = (request: Request) => {
   if (request.method === "POST" && installation !== undefined) {
     return issueToken(request, installation)
   }
+
   if (!tokens.has(credentialOf(request))) {
     return githubApi.respond(request)
   }
+
   return respondToRepository(request, url)
 }
 

@@ -51,6 +51,7 @@ const createObjectURL = vi.fn((object: Blob | MediaSource) => {
   if (object instanceof Blob) {
     blobs.push(object)
   }
+
   return "blob:course-export"
 })
 
@@ -71,6 +72,7 @@ const savedNames = (): string[] =>
 const renderTransfer = () => {
   const queryClient = adminQueryClient()
   const invalidateQueries = vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
+
   return {
     ...renderAdmin(
       <>
@@ -87,6 +89,7 @@ const renderTransfer = () => {
 
 const openImport = async (user: ReturnType<typeof userEvent.setup>) => {
   await user.click(screen.getByRole("button", { name: transfer.import }))
+
   return within(await screen.findByRole("dialog"))
 }
 
@@ -95,6 +98,7 @@ const fileInput = (): HTMLInputElement => {
   if (input === null) {
     throw new Error("Missing file input")
   }
+
   return input
 }
 

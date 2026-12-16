@@ -32,6 +32,7 @@ export const noOffScale = defineRule({
     }),
     ...styleKeyVisitor(context, STYLE_KEY),
   }),
+
   meta: {
     docs: {
       description: "Text takes its size from the type scale in globals.css, and nothing a reader must read is set below 12px.",
@@ -54,10 +55,12 @@ export const monoForCode = defineRule({
       if (!utilities.includes(MONO)) {
         return
       }
+
       for (const utility of utilities.filter((candidate) => NOT_CODE.has(candidate))) {
         context.report({ data: { utility }, messageId: "label", node })
       }
     }),
+
   meta: {
     docs: {
       description: "Geist Mono is for code, commands, keys and identifiers; labels and figures are set in the sans.",

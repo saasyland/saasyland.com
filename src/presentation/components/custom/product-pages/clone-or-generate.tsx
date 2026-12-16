@@ -18,6 +18,7 @@ const COLUMNS = ["clone", "generate"] as const
 
 const GENERATE_TAGS = {
   price: () => <TierPrice tier={LICENSE_TIER.CORE} />,
+
   today: (chunks: ReactNode) => (
     <Link className={TEXT_LINK_CLASSNAME} to={ROUTES.TANSTACK_START}>
       {chunks}

@@ -67,14 +67,17 @@ const NAMESPACE = "pages.withdrawal"
 
 export const Route = createFileRoute("/_site/_marketing/withdrawal")({
   component: WithdrawalPage,
+
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
     const [metadata] = await Promise.all([
       loadPageMetadata({ locale, namespace: NAMESPACE }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
     ])
+
     return { locale, metadata }
   },
+
   head: pageHead(ROUTES.WITHDRAWAL),
   pendingComponent: WithdrawalPending,
   staticData: { namespaces: [NAMESPACE] },

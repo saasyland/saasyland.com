@@ -49,6 +49,7 @@ const holdLicense = async ({
 
 const storedKey = async (): Promise<string | null | undefined> => {
   const [row] = await db.select({ key: license.key }).from(license).where(eq(license.userId, OWNER_ID))
+
   return row?.key
 }
 

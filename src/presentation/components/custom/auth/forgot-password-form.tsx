@@ -44,9 +44,11 @@ export const ForgotPasswordForm = (): JSX.Element => {
   const form = useForm({
     defaultValues: { email: prefilledEmail },
     listeners: { onBlur: validateOnBlur },
+
     onSubmit: ({ value }) => {
       request(value.email)
     },
+
     validators: { onChange: verificationZodSchemas.forgotPassword },
   })
 

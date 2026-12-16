@@ -15,6 +15,7 @@ const backfillPurchaseDate = async (userId: string): Promise<void> => {
   if (current?.purchaseCreatedAt.getTime() !== 0 || current.polarOrderId === null) {
     return
   }
+
   const order = await polar.orders.get(current.polarOrderId)
   await db
     .update(license)

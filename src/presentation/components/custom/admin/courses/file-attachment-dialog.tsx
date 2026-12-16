@@ -77,10 +77,12 @@ const useFileAttachmentForm = ({ lessonId, onSaved }: FileAttachmentFormOptions)
   const form = useForm({
     defaultValues: NEW_FILE,
     listeners: { onBlur: validateOnBlur },
+
     onSubmit: ({ value }) => {
       const parsed = uploadSchema.parse(value)
       upload.mutate(uploadFormData({ file: parsed.file.file, lessonId, title: parsed.title }))
     },
+
     validators: { onChange: uploadSchema },
   })
 
@@ -97,6 +99,7 @@ export const FileAttachmentDialog = ({ lessonId, trigger }: FileAttachmentDialog
 
   const { form, isPending, languages } = useFileAttachmentForm({
     lessonId,
+
     onSaved: () => {
       setIsOpen(false)
     },

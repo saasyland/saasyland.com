@@ -16,6 +16,7 @@ export const getCurrentSession = createServerFn({ method: "GET" })
   .middleware([withRequest])
   .handler(async () => {
     const session = await getRequestSession(getRequest())
+
     return session && toClientSession(session)
   })
 

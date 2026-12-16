@@ -30,6 +30,7 @@ const licenseCount = (tier: LicenseTier, counts: Partial<Pick<License["licenseCo
 const renderPanel = (rows: readonly License["licenseCount"][]) => {
   const queryClient = adminQueryClient()
   queryClient.setQueryData(licenseCountsQuery.queryKey, { rows: [...rows] })
+
   return renderAdmin(<LicenseCounts />, { queryClient })
 }
 

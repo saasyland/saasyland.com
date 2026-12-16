@@ -64,22 +64,27 @@ export const Route = createFileRoute("/admin/")({
   validateSearch: zod.object({ period: searchChoice(PERIODS, SEARCH_DEFAULTS.period) }),
   loaderDeps: ({ search: { period } }) => ({ period }),
   component: DashboardPage,
+
   loader: async ({ context, deps: { period } }) => {
     const locale = getCurrentLocale()
     const permits = (permission: Permission): boolean => hasPermission({ permission, role: context.session.user.role })
     for (const { prefetch } of [...DASHBOARD_STATS, ...DASHBOARD_CHARTS].filter(({ permission }) => permits(permission))) {
       void prefetch(context.queryClient, period).catch(noop)
     }
+
     for (const { prefetch } of DASHBOARD_PANELS.filter(({ permission }) => permits(permission))) {
       void prefetch(context.queryClient).catch(noop)
     }
+
     const [metadata] = await Promise.all([
       loadPageMetadata({ locale, namespace: NAMESPACE }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
       TimeSeriesBars.preload?.(),
     ])
+
     return { locale, metadata }
   },
+
   head: pageHead(ROUTES.ADMIN.INDEX),
   pendingComponent: AdminDashboardPending,
   search: { middlewares: [stripSearchParams(SEARCH_DEFAULTS)] },

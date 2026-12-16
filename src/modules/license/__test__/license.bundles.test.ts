@@ -17,6 +17,7 @@ const signedClaim = async (now = NOW) => {
   const signed = await signBundle({ host: HOST, now, secret: SECRET, version: VERSION })
   const groups = SIGNED_BUNDLE_PATH.exec(signed.url)?.pathname.groups
   assert(groups?.["expiry"] !== undefined && groups["signature"] !== undefined)
+
   return { expiry: groups["expiry"], signature: groups["signature"], signed }
 }
 

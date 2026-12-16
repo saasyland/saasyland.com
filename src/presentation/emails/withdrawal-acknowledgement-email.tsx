@@ -24,6 +24,7 @@ type Content = (typeof CONTENT)[number]
 
 const MAIL_TAGS = {
   email: CONTACT_EMAIL,
+
   mail: (chunks: ReactNode): JSX.Element => (
     <Link className="text-neutral-900 underline" href={`mailto:${CONTACT_EMAIL}`}>
       {chunks}

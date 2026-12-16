@@ -78,19 +78,23 @@ const DeletionRequestForm = ({ onSent }: { readonly onSent: () => void }): JSX.E
 
   const requestDeletion = useMutation({
     ...requestAccountDeletionMutation,
+
     onError: (error) => {
       toast.error(errorMessage(error))
     },
+
     onSuccess: onSent,
   })
 
   const form = useForm({
     defaultValues: { password: "" },
     listeners: { onBlur: validateOnBlur },
+
     onSubmit: ({ value }) => {
       const callbackURL = router.buildLocation({ to: ROUTES.APP.SETTINGS.DELETE_ACCOUNT }).publicHref
       requestDeletion.mutate(hasPassword ? { callbackURL, password: value.password } : { callbackURL })
     },
+
     validators: hasPassword ? { onChange: passwordSchema } : {},
   })
 

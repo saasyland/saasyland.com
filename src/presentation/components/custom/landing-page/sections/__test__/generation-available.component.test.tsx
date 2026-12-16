@@ -116,11 +116,13 @@ describe("copy once project generation is available", () => {
     ]) {
       expect(container.textContent).toContain(plain(message))
     }
+
     expect(container.textContent).toContain(CLI_INIT_COMMAND)
   })
 
   it("gives the Core card its available tagline", () => {
     renderSection(<PricingSection />)
+
     const card = screen.getByRole("heading", { name: pricing.tiers.core.name }).parentElement
     if (!card) {
       throw new Error("The Core card is missing")

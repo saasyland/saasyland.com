@@ -35,6 +35,7 @@ export const recoverMissingFiles = ({ keyPrefix, retries, retryDelay, scripts, s
     const { ok, type } = await fetch(url, { cache: "reload" }).catch(() => Response.error())
     if (type === "error" || ok || attemptsLeft === 0) {
       settle(ok)
+
       return
     }
 
@@ -50,6 +51,7 @@ export const recoverMissingFiles = ({ keyPrefix, retries, retryDelay, scripts, s
       }
 
       sessionStorage.setItem(keyPrefix + url, url)
+
       return true
     } catch {
       return false
@@ -73,9 +75,11 @@ export const recoverMissingFiles = ({ keyPrefix, retries, retryDelay, scripts, s
       if (isLeaving) {
         return
       }
+
       if (target instanceof HTMLScriptElement && target.matches(scripts)) {
         recover(target.src)
       }
+
       if (target instanceof HTMLLinkElement && target.matches(stylesheets)) {
         recover(target.href)
       }

@@ -70,11 +70,13 @@ const TAGS = {
       {chunks}
     </RouterLink>
   ),
+
   licensing: (chunks: ReactNode) => (
     <a className={TEXT_LINK_CLASSNAME} href={LICENSING_URL} rel="noopener noreferrer" target="_blank">
       {chunks}
     </a>
   ),
+
   price: () => <TierPrice tier={LICENSE_TIER.CORE} />,
 }
 
@@ -161,14 +163,17 @@ const NAMESPACE = "pages.open-source"
 
 export const Route = createFileRoute("/_site/_marketing/open-source")({
   component: OpenSourcePage,
+
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
     const [metadata] = await Promise.all([
       loadPageMetadata({ locale, namespace: NAMESPACE, values: METADATA_VALUES }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
     ])
+
     return { locale, metadata }
   },
+
   head: pageHead(ROUTES.OPEN_SOURCE),
   pendingComponent: ProductPagePending,
   staticData: { namespaces: [NAMESPACE] },

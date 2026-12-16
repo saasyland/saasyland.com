@@ -77,9 +77,11 @@ const literalsOf = (nodes: readonly MessageFormatElement[]): string[] =>
     if (isLiteralElement(node)) {
       return [node.value]
     }
+
     if (isSelectElement(node) || isPluralElement(node)) {
       return Object.values(node.options).flatMap((option) => literalsOf(option.value))
     }
+
     if (isTagElement(node)) {
       return literalsOf(node.children)
     }
@@ -93,12 +95,15 @@ const numberProbe = (nodes: readonly MessageFormatElement[], probes: string[]): 
       if (isLiteralElement(node)) {
         return node.value
       }
+
       if (isNumberElement(node) || isPoundElement(node)) {
         return NUMBER_PROBE
       }
+
       if (isTagElement(node)) {
         return numberProbe(node.children, probes)
       }
+
       if (isSelectElement(node) || isPluralElement(node)) {
         probes.push(...Object.values(node.options).map((option) => numberProbe(option.value, probes)))
       }
@@ -120,10 +125,12 @@ export const messageProblems = ({ locale, original, value }: { locale: Supported
 
   try {
     const parsed = parse(value)
+
     const parsedOriginal = parse(original)
     if (JSON.stringify(argumentsOf(parsedOriginal)) !== JSON.stringify(argumentsOf(parsed))) {
       problems.push("changed ICU arguments or tags")
     }
+
     const text = literalTextOf(parsed)
     problems.push(
       ...codeOf(literalTextOf(parsedOriginal))

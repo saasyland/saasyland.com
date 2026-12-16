@@ -29,6 +29,7 @@ const linkAccounts = async (providers: readonly string[]) => {
   for (const providerId of providers) {
     await db.insert(account).values({ accountId: `${providerId}-${id}`, id: `${providerId}-${id}`, providerId, userId: id })
   }
+
   return holder
 }
 

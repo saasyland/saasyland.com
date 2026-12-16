@@ -30,6 +30,7 @@ export const completeVideoUpload = createServerFn({ method: "POST" })
 
     const parts = Array.from({ length: uploadPartCount(upload) }, (_, index) => {
       const partNumber = index + PART_NUMBER_BASE
+
       return { etag: upload.parts[String(partNumber)], partNumber }
     })
     const uploaded = parts.flatMap(({ etag, partNumber }) => (etag === undefined ? [] : [{ etag, partNumber }]))

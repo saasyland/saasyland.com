@@ -14,6 +14,7 @@ const SECRET_NAMES = [...Object.keys(GITHUB_APP_TEST_SECRETS), "GITHUB_APP_PRIVA
 const generatePrivateKey = async (): Promise<string> => {
   const { privateKey } = await crypto.subtle.generateKey(RSA_ALGORITHM, true, ["sign", "verify"])
   const der = await crypto.subtle.exportKey("pkcs8", privateKey)
+
   return btoa(String.fromCodePoint(...new Uint8Array(der)))
 }
 

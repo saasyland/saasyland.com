@@ -39,6 +39,7 @@ const renderOrders = (orders: ReturnType<typeof orderOf>[] | undefined, ui = <Re
   if (orders !== undefined) {
     queryClient.setQueryData(recentOrdersQuery.queryKey, { orders })
   }
+
   return renderWithRouter(
     <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")} timeZone={I18N.DEFAULT_TIMEZONE}>
       {ui}
@@ -52,10 +53,12 @@ describe("recent orders", () => {
     renderOrders([orderOf(1), orderOf(2, POLAR_ORDER_STATUS.REFUNDED), orderOf(3), orderOf(4)])
 
     const items = screen.getAllByRole("listitem")
+
     const [newest, refunded] = items
     if (newest === undefined || refunded === undefined) {
       throw new Error("The recent orders did not render")
     }
+
     expect(items).toHaveLength(RECENT_ORDERS_LIMIT)
     expect(within(newest).getByText("Order 1")).toBeVisible()
     expect(within(newest).getByText("Nov 19, 2026")).toBeVisible()

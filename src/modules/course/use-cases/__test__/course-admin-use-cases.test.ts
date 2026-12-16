@@ -53,11 +53,13 @@ const NEW_COURSE = {
 
 const idsOf = async (input: Course["getCourses"]): Promise<string[]> => {
   const { rows } = await executeQuery(getCoursesPageQuery(input))
+
   return rows.map(({ id }) => id)
 }
 
 const courseOrder = async (): Promise<string[]> => {
   const rows = await db.select({ id: course.id }).from(course).orderBy(asc(course.position), asc(course.id))
+
   return rows.map(({ id }) => id)
 }
 
@@ -419,6 +421,7 @@ const pollingOf = async (status: (typeof VIDEO_UPLOAD_STATUSES)[number] | undefi
     })
     await queryClient.query(options)
   }
+
   const query = new QueryObserver(queryClient, options).getCurrentQuery()
 
   const { refetchInterval } = options

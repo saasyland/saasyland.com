@@ -36,6 +36,7 @@ export const Route = createFileRoute("/auth/invite")({
   validateSearch: inviteSearchSchema,
   component: InvitePage,
   loaderDeps: ({ search }) => search,
+
   loader: async ({ context, deps }) => {
     const locale = getCurrentLocale()
     const request = invitationZodSchemas.getInvitation.safeParse(deps)
@@ -45,8 +46,10 @@ export const Route = createFileRoute("/auth/invite")({
       context.queryClient.query({ ...getCurrentSessionQuery, staleTime: "static" }),
       ...(request.success ? [context.queryClient.query({ ...invitationQuery(request.data), staleTime: "static" })] : []),
     ])
+
     return { locale, metadata }
   },
+
   head: pageHead(ROUTES.AUTH.INVITE),
   pendingComponent: AcceptInvitationPending,
   search: { middlewares: [onlyDeclaredSearch(inviteSearchSchema)] },

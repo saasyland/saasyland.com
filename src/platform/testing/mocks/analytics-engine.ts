@@ -36,25 +36,32 @@ const refuse = (status: number, reason: string) => ({ reason, response: Response
 
 export const analyticsEngineApi = {
   origin: ANALYTICS_SQL_API_ORIGIN,
+
   reset: () => {
     isOutage.current = false
   },
+
   respond: async (request: Request) => {
     if (request.method !== "POST" || new URL(request.url).pathname !== analyticsSqlPath(env.CLOUDFLARE_ACCOUNT_ID)) {
       return refuse(HTTP_STATUS.NOT_FOUND, `The test double does not serve ${request.method} ${request.url}`)
     }
+
     if (request.headers.get("Authorization") !== `Bearer ${String(env.CLOUDFLARE_ANALYTICS_TOKEN)}`) {
       return refuse(HTTP_STATUS.UNAUTHORIZED, "The API token is missing or invalid")
     }
+
     if (isOutage.current) {
       return new Response("Service unavailable", { status: HTTP_STATUS.SERVICE_UNAVAILABLE })
     }
+
     const body = await request.text()
     const query = body.slice(0, -FORMAT_JSON.length)
+
     const grouping = GROUPINGS.find(({ pattern }) => pattern.test(query))
     if (!body.endsWith(FORMAT_JSON) || !query.includes(`FROM ${ANALYTICS_DATASET} WHERE`) || grouping === undefined) {
       return refuse(HTTP_STATUS.BAD_REQUEST, `The test double does not answer ${body}`)
     }
+
     const rows = grouping.rows(query)
 
     return Response.json({ data: rows, meta: [], rows: rows.length })

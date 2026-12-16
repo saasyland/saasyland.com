@@ -79,6 +79,7 @@ export const useInvitationColumns = (): DataGridColumn<OpenInvitation>[] => {
           header: t("invitations.table.role"),
           meta: {
             export: ({ role }) => t(`filters.role.options.${role}`),
+
             filter: {
               kind: DATA_GRID_FILTER.MULTI_SELECT,
               options: ROLE_VALUES.map((value) => ({ label: t(`filters.role.options.${value}`), value })),
@@ -91,6 +92,7 @@ export const useInvitationColumns = (): DataGridColumn<OpenInvitation>[] => {
           header: t("invitations.table.status"),
           meta: {
             export: ({ status }) => t(`invitations.status.${status === INVITATION_STATUS.EXPIRED ? "expired" : "pending"}`),
+
             filter: {
               kind: DATA_GRID_FILTER.MULTI_SELECT,
               options: OPEN_STATUSES.map((value) => ({ label: t(`invitations.status.${value}`), value })),

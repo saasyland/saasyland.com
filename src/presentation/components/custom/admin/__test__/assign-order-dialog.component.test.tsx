@@ -42,6 +42,7 @@ vi.mock(import("~/src/modules/user/use-cases/search-users"), () => ({
     queryOptions({
       queryFn: (): Promise<readonly SearchHit[]> =>
         Promise.resolve(ACCOUNTS.filter(({ title }) => title.toLowerCase().includes(text.toLowerCase()))),
+
       queryKey: [...USER_QUERY_KEYS.SEARCH, text],
     }),
 }))
@@ -63,12 +64,14 @@ const renderPanel = (role: string = ROLE_CODES.ADMIN) => {
   queryClient.setQueryData(unlicensedOrdersQuery.queryKey, { rows: [ORDER] })
   const invalidateQueries = vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
   renderAdmin(<UnlicensedOrders />, { queryClient })
+
   return { invalidateQueries, user: userEvent.setup({ delay: null }) }
 }
 
 const openAssign = async (user: ReturnType<typeof userEvent.setup>): Promise<HTMLElement> => {
   await user.click(await screen.findByRole("button", { name: formattedText(copy.menu, { order: ORDER.id }) }))
   await user.click(await screen.findByRole("menuitem", { name: copy.open }))
+
   return screen.findByRole("dialog", { name: copy.title })
 }
 

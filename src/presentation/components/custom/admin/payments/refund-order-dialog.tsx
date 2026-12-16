@@ -204,10 +204,12 @@ const RefundOrderForm = ({
 
   const refund = useMutation({
     ...refundOrderMutation,
+
     onError: (error) => {
       const refusal = REFUND_ERROR_MESSAGES[error.message]
       toast.error(refusal === undefined ? errorMessage(error) : t(refusal))
     },
+
     onSuccess: async ({ amount }) => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ORDER_QUERY_KEYS.DETAIL }),
@@ -222,9 +224,11 @@ const RefundOrderForm = ({
   const form = useForm({
     defaultValues: newRefund(refundable),
     listeners: { onBlur: validateOnBlur },
+
     onSubmit: ({ value }) => {
       refund.mutate(refundTerms(value, { idempotencyKey, orderId }))
     },
+
     validators: { onChange: ({ value }) => ({ fields: refundErrors(value, { orderId, refundable }, idempotencyKey) }) },
   })
 

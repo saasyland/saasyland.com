@@ -35,6 +35,7 @@ export const getUpgradePrice = createServerFn({ method: "GET" })
       }
     } catch (error) {
       console.error(`[license] the price of an upgrade to ${tier} could not be worked out`, error)
+
       return { unavailable: true, upgrade: undefined }
     }
   })

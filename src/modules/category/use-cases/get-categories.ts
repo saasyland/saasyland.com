@@ -45,6 +45,7 @@ export const getCategories = createServerFn({ method: "GET" })
         .offset(data.pageIndex * data.pageSize),
       db.select({ total: count() }).from(category).where(filter),
     ])
+
     return { rows, total: totals.reduce((sum, row) => sum + row.total, 0) }
   })
 

@@ -55,6 +55,7 @@ export const writeFrontmatter = (
   if (frontmatter.length > 0 && !isMap(parsed.contents)) {
     return frontmatter
   }
+
   const document: Document = isMap(parsed.contents) ? parsed : new Document({})
   for (const [key, value] of Object.entries(fields)) {
     const node = document.get(key, true)
@@ -67,6 +68,7 @@ export const writeFrontmatter = (
       if (isScalar(created) && quoted.includes(key)) {
         created.type = Scalar.QUOTE_DOUBLE
       }
+
       document.set(key, created)
     }
   }
@@ -80,6 +82,7 @@ export const joinPost = ({ body, frontmatter }: { readonly body: string; readonl
 const parseBlocks = (markdown: string): { readonly blocks: readonly string[]; readonly isValid: boolean } => {
   try {
     const { children } = unified().use(remarkParse).use(remarkMdx).parse(markdown)
+
     return { blocks: children.map(({ position }) => markdown.slice(position?.start.offset, position?.end.offset)), isValid: true }
   } catch {
     return { blocks: [], isValid: false }
@@ -112,11 +115,14 @@ export const mergeEditedBody = ({
   let next = 0
   const merged = editedBlocks.blocks.map((block) => {
     const index = pairs.findIndex((pair, position) => position >= next && pair.normalized === block)
+
     const pair = pairs[index]
     if (pair === undefined) {
       return block
     }
+
     next = index + 1
+
     return pair.source
   })
 

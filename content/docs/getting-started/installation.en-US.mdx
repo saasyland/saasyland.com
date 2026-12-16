@@ -5,7 +5,7 @@ metaDescription: "Install SaaSy Land with Bun from the committed lockfile: what 
 metaTitle: "Installation: dependencies and local files"
 ---
 
-Installation turns a fresh clone into a working copy. Bun installs the exact versions that `bun.lock` records, and the install's `prepare` script sets up the Git hooks and generates the files that the dev server, the tests and the builds read. Install the [prerequisites](/docs/getting-started/prerequisites) first.
+Installation turns a fresh clone into a working copy. Bun installs the exact versions that `bun.lock` records, and the install's `prepare` script sets up the Git hooks and generates the files that the dev server, the type check, the tests and the builds read. Install the [prerequisites](/docs/getting-started/prerequisites) first.
 
 ## Install
 
@@ -23,7 +23,7 @@ Once the packages are in place, the `prepare` lifecycle script:
 
 1. Runs `vp config --no-agent`, which installs the Git hook dispatcher for `.vite-hooks/` (pre-commit checks, the commit message hook and the `post-checkout` hook that installs the dispatcher in new worktrees).
 2. Runs `scripts/verify-git-hooks.ts`, which fails the install when Git would not run that dispatcher and prints the command that repairs it.
-3. Runs `bun run generate:cn`, which builds the class-merging tables in `.source/cn-tables.ts`.
+3. Runs `bun run typegen`: `cf workers types --mode development` generates the Worker types in `.cloudflare/types/index.d.ts` from `cloudflare.config.ts`, and `generate:cn` builds the class-merging tables in `.source/cn-tables.ts`. `bun run check` type-checks the code against the Worker types, so it passes right after the install. `cf workers types` reads the runtime types from a local `workerd`, so this step needs no network.
 
 Every Git worktree is a checkout of its own, with its own `node_modules` and dispatcher, so run the install in each new worktree too; [Git and pull requests](/docs/conventions/git-workflow#hooks-in-every-worktree) explains why.
 
@@ -38,7 +38,7 @@ The first command prints `.vite-hooks/_`. The second reports the dispatcher as i
 
 ## Without lifecycle scripts
 
-If you install with `--ignore-scripts`, as CI does, run `bun run typegen` afterwards. It runs `cf workers types --mode development`, which generates the Worker types in `.cloudflare/types/index.d.ts` from `cloudflare.config.ts`, then `generate:cn`. It does not install the Git hooks, so on your own machine keep the plain install: without the dispatcher, Git commits without running the checks of the `pre-commit` hook.
+If you install with `--ignore-scripts`, as CI does, run `bun run typegen` afterwards. It generates the same files as step 3. It does not install the Git hooks, so on your own machine keep the plain install: without the dispatcher, Git commits without running the checks of the `pre-commit` hook.
 
 ## Optional extras
 
@@ -67,7 +67,7 @@ Never point `core.hooksPath` anywhere else, and never pass `-c core.hooksPath` t
 
 **Bun reports a blocked postinstall.** Bun runs a dependency's install scripts only when `trustedDependencies` in `package.json` lists it. The list holds every dependency here whose script places a native binary, so a fresh install blocks nothing. If a new dependency brings a script, `bun pm untrusted` names it: add it to the list only if it needs that script. CI installs with `--ignore-scripts` and builds without any of them.
 
-**`.source/cn-tables.ts` is missing.** The install ran without its scripts, or `bun run clean` deleted `.source`. Run `bun run typegen`.
+**`.source/cn-tables.ts` or `.cloudflare/types/index.d.ts` is missing.** The install ran without its scripts, or `bun run clean` deleted `.source` and `.cloudflare`. Run `bun run typegen`.
 
 **`bunx vp hooks status` finds no dispatcher in a worktree.** Run `bun install --frozen-lockfile` in that worktree. Until then, Git runs no hooks there.
 

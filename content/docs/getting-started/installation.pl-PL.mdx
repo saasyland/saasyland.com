@@ -5,7 +5,7 @@ metaDescription: "Instalacja SaaSy Land przez Bun z pliku blokady zapisanego w r
 metaTitle: "Instalacja: zależności i pliki lokalne"
 ---
 
-Instalacja zamienia świeżo sklonowane repozytorium w kopię roboczą. Bun instaluje dokładnie te wersje, które zapisuje `bun.lock`, a skrypt `prepare` instalacji konfiguruje hooki Git i generuje pliki, które czytają serwer deweloperski, testy i buildy. Najpierw zainstaluj [wymagania wstępne](/docs/getting-started/prerequisites).
+Instalacja zamienia świeżo sklonowane repozytorium w kopię roboczą. Bun instaluje dokładnie te wersje, które zapisuje `bun.lock`, a skrypt `prepare` instalacji konfiguruje hooki Git i generuje pliki, które czytają serwer deweloperski, sprawdzanie typów, testy i buildy. Najpierw zainstaluj [wymagania wstępne](/docs/getting-started/prerequisites).
 
 ## Instalacja
 
@@ -23,7 +23,7 @@ Gdy pakiety są już na miejscu, skrypt cyklu życia `prepare`:
 
 1. Uruchamia `vp config --no-agent`, który instaluje dyspozytor hooków Git dla `.vite-hooks/` (kontrole pre-commit, hook komunikatu commita i hook `post-checkout`, który instaluje dyspozytor w nowych worktree).
 2. Uruchamia `scripts/verify-git-hooks.ts`, który przerywa instalację błędem, gdy Git nie uruchomiłby tego dyspozytora, i wypisuje polecenie, które to naprawia.
-3. Uruchamia `bun run generate:cn`, który buduje tablice scalania klas w `.source/cn-tables.ts`.
+3. Uruchamia `bun run typegen`: `cf workers types --mode development` generuje typy Workera w `.cloudflare/types/index.d.ts` na podstawie `cloudflare.config.ts`, a `generate:cn` buduje tablice scalania klas w `.source/cn-tables.ts`. `bun run check` sprawdza typy kodu względem typów Workera, więc przechodzi zaraz po instalacji. `cf workers types` odczytuje typy środowiska uruchomieniowego z lokalnego `workerd`, więc ten krok nie potrzebuje sieci.
 
 Każdy worktree Git to osobna kopia robocza z własnym `node_modules` i własnym dyspozytorem, więc instalację uruchom też w każdym nowym worktree; [Git i pull requesty](/docs/conventions/git-workflow#hooks-in-every-worktree) wyjaśniają dlaczego.
 
@@ -38,7 +38,7 @@ Pierwsze polecenie wypisuje `.vite-hooks/_`. Drugie zgłasza zainstalowany dyspo
 
 ## Bez skryptów cyklu życia
 
-Jeśli instalujesz z `--ignore-scripts`, tak jak CI, uruchom potem `bun run typegen`. Uruchamia ono `cf workers types --mode development`, które generuje typy Workera w `.cloudflare/types/index.d.ts` na podstawie `cloudflare.config.ts`, a potem `generate:cn`. Nie instaluje hooków Git, więc na własnym komputerze zostań przy zwykłej instalacji: bez dyspozytora Git tworzy commity bez kontroli hooka `pre-commit`.
+Jeśli instalujesz z `--ignore-scripts`, tak jak CI, uruchom potem `bun run typegen`. Generuje ono te same pliki co krok 3. Nie instaluje hooków Git, więc na własnym komputerze zostań przy zwykłej instalacji: bez dyspozytora Git tworzy commity bez kontroli hooka `pre-commit`.
 
 ## Opcjonalne dodatki
 
@@ -67,7 +67,7 @@ Nigdy nie ustawiaj `core.hooksPath` na inną wartość i nigdy nie przekazuj Git
 
 **Bun zgłasza zablokowany skrypt postinstall.** Bun uruchamia skrypty instalacyjne zależności tylko wtedy, gdy wymienia ją `trustedDependencies` w `package.json`. Lista obejmuje każdą zależność tego repozytorium, której skrypt umieszcza natywny plik binarny, więc czysta instalacja niczego nie blokuje. Jeśli nowa zależność ma własny skrypt, `bun pm untrusted` ją pokaże: dodaj ją do listy tylko wtedy, gdy potrzebuje tego skryptu. CI instaluje z `--ignore-scripts` i buduje bez żadnego z nich.
 
-**Brakuje `.source/cn-tables.ts`.** Instalacja przebiegła bez swoich skryptów albo `bun run clean` usunęło `.source`. Uruchom `bun run typegen`.
+**Brakuje `.source/cn-tables.ts` lub `.cloudflare/types/index.d.ts`.** Instalacja przebiegła bez swoich skryptów albo `bun run clean` usunęło `.source` i `.cloudflare`. Uruchom `bun run typegen`.
 
 **`bunx vp hooks status` nie znajduje dyspozytora w worktree.** Uruchom `bun install --frozen-lockfile` w tym worktree. Do tego czasu Git nie uruchamia tam żadnych hooków.
 

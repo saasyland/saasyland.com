@@ -1,0 +1,2 @@
+- Testy w przeglądarce: gdy aplikacja wolno odpowiada na żądanie, testowy Worker zapisuje w wyjściu testów wiersz `[slow request]` z jego metodą, ścieżką, statusem i czasem trwania, więc w logu CI testu, który przekroczył limit czasu, widać, na które żądania czekał. Zobacz [Testy w przeglądarce](/docs/testing/browser-tests).
+- Poprawiono: test jednostkowy, który sprawdza, że wczytanie `react-aria-components` nie tworzy obiektu `Intl`, wczytuje moduły React Aria od nowa i na obciążonej maszynie przekraczał limit czasu. Teraz ma własny, dłuższy limit.

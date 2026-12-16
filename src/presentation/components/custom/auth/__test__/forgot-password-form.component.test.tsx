@@ -11,10 +11,9 @@ import { createTestRouter, renderWithRouter as render } from "~/src/platform/tes
 
 import { getTestMessages, matchableText, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
+import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import type * as RequestPasswordResetUseCase from "~/src/modules/verification/use-cases/request-password-reset"
 import { RESEND_COOLDOWN_SECONDS, VERIFICATION_MUTATION_KEYS } from "~/src/modules/verification/verification.constants"
-
-import { MILLISECONDS_PER_SECOND } from "~/src/lib/duration"
 
 import { ForgotPasswordForm } from "~/src/presentation/components/custom/auth/forgot-password-form"
 

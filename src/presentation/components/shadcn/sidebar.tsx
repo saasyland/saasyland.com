@@ -17,12 +17,13 @@ import { PanelLeftIcon } from "lucide-react"
 import { Button as ButtonPrimitive, type ButtonProps, Link as LinkPrimitive, type LinkProps } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
+import { SECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
+
 import { useIsMobile } from "~/src/hooks/use-mobile"
 
 import { SIDEBAR_COOKIE } from "~/src/data/sidebar"
 
 import { cn } from "~/src/lib/cn"
-import { SECONDS_PER_DAY } from "~/src/lib/duration"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Input } from "~/src/presentation/components/shadcn/input"

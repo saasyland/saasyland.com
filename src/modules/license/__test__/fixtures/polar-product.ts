@@ -2,8 +2,8 @@ import type { PolarProduct } from "~/src/platform/testing/lib/polar"
 
 import { POLAR_BASIS_POINTS_PER_WHOLE } from "~/src/integrations/polar/polar.constants"
 
-import { toMinorUnits } from "~/src/modules/_core/constants/currency"
 import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
+import { toMinorUnits } from "~/src/modules/_core/utils/currency"
 import { LICENSE_CHECKOUT_FIELD, LICENSE_TIER, type LicenseTier } from "~/src/modules/license/license.constants"
 
 export const LICENSE_TEST_PRICES = {

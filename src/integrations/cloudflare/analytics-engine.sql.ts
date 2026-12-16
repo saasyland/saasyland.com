@@ -4,7 +4,8 @@ import { env } from "cloudflare:workers"
 
 import * as zod from "zod"
 
-import { ANALYTICS_SQL_API_ORIGIN, analyticsSqlPath } from "~/src/integrations/cloudflare/analytics-engine.constants"
+import { ANALYTICS_SQL_API_ORIGIN } from "~/src/integrations/cloudflare/analytics-engine.constants"
+import { analyticsSqlPath } from "~/src/integrations/cloudflare/analytics-engine.utils"
 
 import { HTTP_METHOD } from "~/src/modules/_core/constants/api"
 

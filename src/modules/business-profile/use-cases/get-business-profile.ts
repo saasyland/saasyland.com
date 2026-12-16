@@ -5,7 +5,8 @@ import { eq } from "drizzle-orm"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { AppError, ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { AppError } from "~/src/modules/_core/utils/errors"
 import { BUSINESS_PROFILE_ID, BUSINESS_PROFILE_QUERY_KEYS } from "~/src/modules/business-profile/business-profile.constants"
 import { businessProfile } from "~/src/modules/business-profile/business-profile.schema"
 

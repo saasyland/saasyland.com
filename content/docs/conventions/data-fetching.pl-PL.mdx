@@ -39,7 +39,7 @@ Klucz listy przechowuje sparsowane dane wejściowe, więc `getCoursesPageQuery()
 
 Zapytanie, którego wynik jest taki sam dla każdego odwiedzającego, niezależnie od tego, kto jest zalogowany, deklaruje `meta: { public: true }`:
 
-```ts title="src/lib/github.ts"
+```ts title="src/integrations/github/github.star-query.ts"
 export const starCountQuery = queryOptions({
   gcTime: STAR_COUNT_REFRESH_AFTER_MS,
   meta: { public: true },

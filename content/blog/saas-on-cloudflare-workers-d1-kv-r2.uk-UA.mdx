@@ -157,14 +157,14 @@ saasyland.com — продукт першого типу: скромні рел
 
 saasyland.com дотримується цієї таблиці за допомогою прив’язок, оголошених у `cloudflare.config.ts`:
 
-| Прив’язка   | Продукт                  | Що в ній зберігається                                                                                                              | Де в коді                                                                             |
-| ----------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `ASSETS`    | Статичні файли Workers   | Попередньо відрендерені сторінки, скрипти, стилі, шрифти й зображення зі збірки                                                    | `src/server.ts`                                                                       |
-| `DB`        | D1                       | Користувачі, сесії, ліцензії, копії замовлень Polar, курси, відео й лічильники обмеження частоти запитів                           | `src/integrations/drizzle-orm/` і `src/modules/`                                      |
-| `CACHE`     | KV                       | Три записи, які можна отримати знову: ціни й регіональні знижки з Polar, токен встановлення GitHub App і кількість зірок на GitHub | `src/lib/polar-prices.ts`, `src/integrations/github-app/` і `src/lib/github-stars.ts` |
-| `MEDIA`     | R2                       | Відео й обкладинки курсів і матеріали уроків                                                                                       | `src/modules/video/`, `src/modules/course/`, `src/modules/lesson-attachment/`         |
-| `BUNDLES`   | R2                       | Бандл шаблонів кожного випуску CLI                                                                                                 | `src/modules/license/`                                                                |
-| `ANALYTICS` | Workers Analytics Engine | Перегляди сторінок і розпочаті оплати, пораховані без файлів cookie                                                                | `src/lib/page-view-counter.ts` і `src/lib/checkout-counter.ts`                        |
+| Прив’язка   | Продукт                  | Що в ній зберігається                                                                                                              | Де в коді                                                                                                                |
+| ----------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `ASSETS`    | Статичні файли Workers   | Попередньо відрендерені сторінки, скрипти, стилі, шрифти й зображення зі збірки                                                    | `src/server.ts`                                                                                                          |
+| `DB`        | D1                       | Користувачі, сесії, ліцензії, копії замовлень Polar, курси, відео й лічильники обмеження частоти запитів                           | `src/integrations/drizzle-orm/` і `src/modules/`                                                                         |
+| `CACHE`     | KV                       | Три записи, які можна отримати знову: ціни й регіональні знижки з Polar, токен встановлення GitHub App і кількість зірок на GitHub | `src/integrations/polar/polar.price-snapshot.ts`, `src/integrations/github/` і `src/integrations/github/github.stars.ts` |
+| `MEDIA`     | R2                       | Відео й обкладинки курсів і матеріали уроків                                                                                       | `src/modules/video/`, `src/modules/course/`, `src/modules/lesson-attachment/`                                            |
+| `BUNDLES`   | R2                       | Бандл шаблонів кожного випуску CLI                                                                                                 | `src/modules/license/`                                                                                                   |
+| `ANALYTICS` | Workers Analytics Engine | Перегляди сторінок і розпочаті оплати, пораховані без файлів cookie                                                                | `src/lib/page-view-counter.ts` і `src/lib/checkout-counter.ts`                                                           |
 
 Durable Objects поки що немає: лічильники обмеження частоти запитів зберігаються в D1, як показує розділ про обмеження частоти запитів, а перегляди сторінок ідуть в Analytics Engine.
 
@@ -480,7 +480,7 @@ KV швидко читається всюди й повільно доходит
 
 Читач перевіряє запис через Zod, а відсутній чи пошкоджений запис отримується знову. Обробник `scheduled` у Worker викликає `refreshStarCount` за розкладом, а невдале оновлення залишає останню кількість:
 
-```ts title="src/lib/github-stars.ts"
+```ts title="src/integrations/github/github.stars.ts"
 const storeStarCount = (count: number): Promise<void> => env.CACHE.put(CACHE_KEY, JSON.stringify({ count }))
 
 export const refreshStarCount = async (): Promise<void> => {

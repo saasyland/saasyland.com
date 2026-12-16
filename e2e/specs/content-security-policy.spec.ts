@@ -4,7 +4,7 @@ import { expect, test } from "~/e2e/fixtures/auth"
 import { checkoutOverlay, payInCheckoutOverlay } from "~/e2e/fixtures/polar-checkout"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
-import { polarCheckoutOrigin } from "~/src/integrations/polar/polar.hosts"
+import { polarCheckoutOrigin } from "~/src/integrations/polar/polar.boot"
 import { documentPolicy } from "~/src/lib/content-security-policy"
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 import { ROUTES } from "~/src/routes"

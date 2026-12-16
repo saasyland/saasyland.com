@@ -24,7 +24,8 @@ import gridMessages from "~/messages/en-US/components.custom.data-grid.json" wit
 import ordersMessages from "~/messages/en-US/pages.admin.orders.json" with { type: "json" }
 import licenseMessages from "~/messages/en-US/pages.admin.users.license.json" with { type: "json" }
 import { presetLabel } from "~/src/platform/testing/lib/time-range-labels"
-import { TIME_RANGE } from "~/src/modules/_core/utils/time-series"
+
+import { TIME_RANGE } from "~/src/modules/_core/constants/time-series"
 
 const [admin] = TEST_ACCOUNTS
 const [paidOrder, refundedOrder, otherCountryOrder] = TEST_BUYER_ORDERS

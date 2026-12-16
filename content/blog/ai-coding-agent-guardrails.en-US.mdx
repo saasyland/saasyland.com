@@ -267,7 +267,7 @@ Checks are not only for code. Our site, docs and blog exist in <RepositoryFact n
 
 A consistency audit on 15 November found file paths and commands translated inside the landing page’s evidence list: `bun run テスト` in Japanese, `src/intégrations/` in French and `copertura/copertura-riepilogo.json` in Italian. The cause was code living in translatable text. Pull request #169 moved the paths and commands into values the code supplies, and made the content check fail any translation that adds, drops or changes an inline code span, a component, a link or a table row compared with the English page. A translator, human or agent, can no longer translate a command, because the check compares every code span byte for byte.
 
-The next day, #220 did the same for the form of address. Each locale addresses the reader one way, `du` in German and `vous` in French, and agents drifted between forms within a page. Before the change, the German messages used the formal `Sie`, `Ihr` and `Ihnen` 363 times and the German docs, posts and other content 1,041 times; after it, none. The rule now lives in `src/lib/forms-of-address.ts`, with the words each locale must not use, and the message and content checks fail any text that contains one. The check found its first real case within the hour, in a German troubleshooting sentence, and #222 fixed it. It also had to learn what it must not flag: French "ton" stays off the list, because it also means "tone".
+The next day, #220 did the same for the form of address. Each locale addresses the reader one way, `du` in German and `vous` in French, and agents drifted between forms within a page. Before the change, the German messages used the formal `Sie`, `Ihr` and `Ihnen` 363 times and the German docs, posts and other content 1,041 times; after it, none. The rule now lives in `scripts/forms-of-address.ts`, with the words each locale must not use, and the message and content checks fail any text that contains one. The check found its first real case within the hour, in a German troubleshooting sentence, and #222 fixed it. It also had to learn what it must not flag: French "ton" stays off the list, because it also means "tone".
 
 ### Worked example: no comments, enforced by a parser
 
@@ -415,7 +415,7 @@ if (bootPackages.size > 0) {
 
 The deploy has gates of its own. In November, a production environment file still held `AUTH_GOOGLE_CLIENT_ID="[UPDATE]"`, the deploy uploaded it because it only refused empty values, and Google sign-in failed with `invalid_client`. Pull request #223 made the deploy refuse placeholders before it builds: a value in brackets, or one of a short list of words, in any case.
 
-```ts title="src/lib/deploy-secrets.ts"
+```ts title="scripts/deploy-secrets.ts"
 export const SECRET_PLACEHOLDER_WORDS = ["changeme", "placeholder", "replaceme", "tbd", "todo", "update"] as const
 ```
 

@@ -8,7 +8,7 @@ import {
   PASSWORD_MIN_LENGTH,
 } from "~/src/integrations/better-auth/auth.constraints"
 
-import { MIN_FIELD_LENGTH } from "~/src/modules/_core/utils/zod-fields"
+import { MIN_FIELD_LENGTH } from "~/src/modules/_core/constants/zod-fields"
 
 import { SETTINGS_TAB, SETTINGS_TABS } from "~/src/data/auth"
 

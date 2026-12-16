@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { POLAR_SERVER, polarCheckoutOrigin } from "~/src/integrations/polar/polar.hosts"
+import { POLAR_SERVER, polarCheckoutOrigin } from "~/src/integrations/polar/polar.boot"
 
 import { SECURITY_HEADER, SECURITY_HEADERS } from "~/src/modules/_core/constants/api"
 

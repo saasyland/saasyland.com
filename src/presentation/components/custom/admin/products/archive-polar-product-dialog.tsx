@@ -4,11 +4,10 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
-import { POLAR_PRODUCT_STATUS } from "~/src/integrations/polar/polar.constants"
+import { POLAR_PRODUCTS_QUERY_KEY, POLAR_PRODUCT_STATUS } from "~/src/integrations/polar/polar.constants"
+import { type PolarCatalogueProduct, archivePolarProductMutation } from "~/src/integrations/polar/polar.products"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
-
-import { POLAR_PRODUCTS_QUERY_KEY, type PolarCatalogueProduct, archivePolarProductMutation } from "~/src/lib/polar-catalogue"
 
 import {
   AlertDialog,

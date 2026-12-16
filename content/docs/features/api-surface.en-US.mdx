@@ -25,7 +25,7 @@ export const Route = createFileRoute("/api/auth/$")({
 
 ## Server functions instead of REST
 
-Application operations are `createServerFn` functions in `src/modules/<table>/use-cases`. The others live in `src/lib` (`getStarCount` in `github.ts`), in an integration (`getAffonsoProgramId` in `affonso.program.ts`) or inline in the single route that uses them. TanStack Start calls them over RPC under `/_serverFn`, with middleware for sessions, permissions and rate limits. Do not add a REST endpoint for an operation that only this app calls; add an HTTP route only for external callers such as webhooks and the CLI, and verify webhook signatures in the provider integration.
+Application operations are `createServerFn` functions in `src/modules/<table>/use-cases`. The others live in `src/lib` (`getBlogPosts` in `blog-posts.ts`), in an integration (`getStarCount` in `github.star-query.ts`, `getAffonsoProgramId` in `affonso.program.ts`) or inline in the single route that uses them. TanStack Start calls them over RPC under `/_serverFn`, with middleware for sessions, permissions and rate limits. Do not add a REST endpoint for an operation that only this app calls; add an HTTP route only for external callers such as webhooks and the CLI, and verify webhook signatures in the provider integration.
 
 ## Behaviour
 

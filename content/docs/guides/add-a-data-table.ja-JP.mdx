@@ -102,7 +102,7 @@ const getOrders = paginationSchema.extend({
 })
 ```
 
-`numberRangeField`、`dateRangeField`、そして上限の `SEARCH_MAX_LENGTH`、`MAX_SORTED_COLUMNS`、`MAX_FILTER_VALUES` は `src/modules/_core/utils/` にあり、グリッドが使うのと同じ値です。そのため、検索ボックスには <RepositoryFact name="dataGridSearchMaxLength" /> 文字まで入力でき、グリッドは最大 <RepositoryFact name="dataGridMaxSortedColumns" /> カラムで並べ替えます。`getOrders` は各絞り込みを SQL に変換します。金額の範囲は、`inMinorUnits` を使って各注文をその注文自身の通貨で比較します。
+`numberRangeField`、`dateRangeField`、そして上限の `SEARCH_MAX_LENGTH`、`MAX_SORTED_COLUMNS`、`MAX_FILTER_VALUES` は `src/modules/_core/utils/` と `src/modules/_core/constants/` にあり、グリッドが使うのと同じ値です。そのため、検索ボックスには <RepositoryFact name="dataGridSearchMaxLength" /> 文字まで入力でき、グリッドは最大 <RepositoryFact name="dataGridMaxSortedColumns" /> カラムで並べ替えます。`getOrders` は各絞り込みを SQL に変換します。金額の範囲は、`inMinorUnits` を使って各注文をその注文自身の通貨で比較します。
 
 ルートのローダーで `context.queryClient.query({ ...getOrdersQuery, staleTime: "static" })` を使い、最初のページをプリフェッチします。グリッドの最初のリクエストはパースすると同じクエリキーになります。
 

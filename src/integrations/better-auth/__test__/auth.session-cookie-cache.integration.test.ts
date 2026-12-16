@@ -24,14 +24,13 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import { session } from "~/src/modules/session/session.schema"
 import { getCurrentSession } from "~/src/modules/session/use-cases/get-current-session"
 import { banUser } from "~/src/modules/user/use-cases/ban-user"
 import { getUsersQuery } from "~/src/modules/user/use-cases/get-users"
 import { updatePreferences } from "~/src/modules/user/use-cases/update-preferences"
 import { user } from "~/src/modules/user/user.schema"
-
-import { MILLISECONDS_PER_SECOND } from "~/src/lib/duration"
 
 import { ROUTES } from "~/src/routes"
 

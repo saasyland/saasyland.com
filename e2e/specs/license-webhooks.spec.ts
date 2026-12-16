@@ -5,9 +5,11 @@ import { API_ENDPOINT, API_ERROR } from "@saasyland/stack/api"
 
 import { LICENSE_TEST_PRICES } from "~/src/modules/license/__test__/fixtures/polar-product"
 import { REFUND_TERMS } from "~/src/data/refunds"
-import { POLAR_DISPUTE_STATUS, polarDashboardUrl } from "~/src/integrations/polar/polar.constants"
+import { POLAR_DISPUTE_STATUS } from "~/src/integrations/polar/polar.constants"
+import { polarDashboardUrl } from "~/src/integrations/polar/polar.utils"
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { toMinorUnits } from "~/src/modules/_core/constants/currency"
+
+import { toMinorUnits } from "~/src/modules/_core/utils/currency"
 import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
 import { LICENSE_ACTIVATION_LIMITS, LICENSE_EMAIL_PURPOSE, LICENSE_TIER, type LicenseTier } from "~/src/modules/license/license.constants"
 import { CONTACT_EMAIL } from "~/src/presentation/branding"

@@ -31,6 +31,7 @@ import { fetchFromProviders } from "~/src/platform/testing/mocks/providers"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { HTTP_STATUS, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
+import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import {
   ADDRESS,
   type Buyer,
@@ -69,8 +70,6 @@ import { licenseApiHandlers } from "~/src/modules/license/license.api"
 import { LICENSE_ACTIVATION_LIMITS, LICENSE_TIER, LICENSE_TIERS } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
 import { licenseWebhookHandlers } from "~/src/modules/license/license.webhooks"
-
-import { MILLISECONDS_PER_SECOND } from "~/src/lib/duration"
 
 const KEY_LIMIT_ADDRESSES = 3
 const REFUSED_BY_ADDRESS = 10

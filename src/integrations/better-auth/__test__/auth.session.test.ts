@@ -6,10 +6,10 @@ import { executeQuery } from "~/src/platform/testing/lib/query"
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { getRequestSession } from "~/src/integrations/better-auth/auth.session"
+import { starCountQuery } from "~/src/integrations/github/github.star-query"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { messagesQueryOptions } from "~/src/integrations/use-intl/i18n.messages"
 
-import { starCountQuery } from "~/src/lib/github"
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
 import { comparedPostsQuery } from "~/src/presentation/components/custom/blog/compared-posts"
@@ -20,9 +20,9 @@ const UNSCANNED_SOURCES = /\/__test__\/|^src\/platform\/testing\//u
 const PUBLIC_QUERY = "public: true"
 
 const PUBLIC_QUERIES: Readonly<Record<string, () => Promise<unknown>>> = {
+  "src/integrations/github/github.star-query.ts": () => executeQuery(starCountQuery),
   "src/integrations/use-intl/i18n.messages.ts": () =>
     executeQuery(messagesQueryOptions({ locale: I18N.DEFAULT_LOCALE, namespace: "common" })),
-  "src/lib/github.ts": () => executeQuery(starCountQuery),
   "src/presentation/components/custom/blog/compared-posts.tsx": () => executeQuery(comparedPostsQuery(I18N.DEFAULT_LOCALE)),
   "src/presentation/components/custom/landing-page/sections/notes-section.tsx": () => executeQuery(landingNotesQuery(I18N.DEFAULT_LOCALE)),
 }

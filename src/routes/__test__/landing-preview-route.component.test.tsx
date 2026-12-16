@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { starCountQuery } from "~/src/integrations/github/github.star-query"
 import { getTestMessages, getTestNamespace, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { messagesQueryOptions } from "~/src/integrations/use-intl/i18n.messages"
@@ -19,8 +20,6 @@ import { Route as PreviewRoute } from "~/src/routes/_site._marketing.preview.lan
 
 import { LANDING_NAMESPACES } from "~/src/data/landing"
 import { LANDING_PREVIEW_MESSAGE } from "~/src/data/page-builder"
-
-import { starCountQuery } from "~/src/lib/github"
 
 import { comparedPostsQuery } from "~/src/presentation/components/custom/blog/compared-posts"
 import { landingNotesQuery } from "~/src/presentation/components/custom/landing-page/sections/notes-section"

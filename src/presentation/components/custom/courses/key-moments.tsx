@@ -6,10 +6,11 @@ import { Play } from "lucide-react"
 import { Button } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
+import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import type { Lesson } from "~/src/modules/lesson/lesson.types"
 
 import { cn } from "~/src/lib/cn"
-import { MILLISECONDS_PER_SECOND, formatClock } from "~/src/lib/duration"
+import { formatClock } from "~/src/lib/duration"
 
 type KeyMoment = Lesson["detail"]["keyMoments"][number]
 

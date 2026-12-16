@@ -5,13 +5,13 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import process from "node:process"
 
+import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
+
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
 import { PACKAGE_MANAGER } from "~/src/data/cli"
 
-import { CLI_TEST_LICENSE_KEY_SECRET, verifyCliJourney } from "~/src/lib/cli-journey"
-import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/executables"
-
+import { CLI_TEST_LICENSE_KEY_SECRET, verifyCliJourney } from "~/scripts/cli-journey"
 import { FAILURE_EXIT_CODE, scriptArguments } from "~/scripts/run-command"
 
 const [environment] = scriptArguments()

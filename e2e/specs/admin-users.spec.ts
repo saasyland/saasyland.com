@@ -11,9 +11,11 @@ import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
-import { DEFAULT_PAGE_SIZE } from "~/src/modules/_core/utils/pagination"
+
+import { DEFAULT_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
-import { ROBOTS, buildTitle } from "~/src/lib/seo"
+import { buildTitle } from "~/src/lib/seo"
+import { ROBOTS } from "~/src/modules/_core/constants/seo"
 import { ROUTES } from "~/src/routes"
 import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
 import { TEST_BUNDLE } from "~/e2e/data/licenses"

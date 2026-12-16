@@ -9,7 +9,8 @@ import { authorized, withRateLimit } from "~/src/integrations/better-auth/auth.m
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { rethrowAsConflict } from "~/src/integrations/drizzle-orm/drizzle.errors"
 
-import { AppError, ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { AppError } from "~/src/modules/_core/utils/errors"
 import { LESSON_FORMAT } from "~/src/modules/lesson/lesson.constants"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 import { RATE_LIMIT_WINDOW_SECONDS } from "~/src/modules/rate-limit/rate-limit.constants"

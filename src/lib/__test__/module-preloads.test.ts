@@ -1,7 +1,9 @@
 import { type Manifest, type RouterManagedTag, rootRouteId } from "@tanstack/react-router"
 import { describe, expect, it } from "vite-plus/test"
 
-import { ENTRY_PRELOAD_PRIORITY, MODULE_PRELOAD, stripDependencyPreloads } from "~/src/lib/module-preloads"
+import { ENTRY_PRELOAD_PRIORITY, MODULE_PRELOAD } from "~/src/modules/_core/constants/preload"
+
+import { stripDependencyPreloads } from "~/src/lib/module-preloads"
 
 const ENTRY = "/_build/index-NYoZ0-AK.js"
 const DEPENDENCIES = ["/_build/react-DlmbjZJV.js", "/_build/courses-B1yvD2kQ.js"]

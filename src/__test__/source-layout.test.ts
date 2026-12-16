@@ -1,4 +1,4 @@
-import { existsSync, globSync, readFileSync } from "node:fs"
+import { existsSync, globSync, readFileSync, readdirSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 
 import { importClosure, importSpecifiers, resolveImport } from "~/src/platform/testing/lib/import-closure"
@@ -7,7 +7,31 @@ import { codeUnitOrder } from "~/src/lib/sort-order"
 
 import { BINDING_KIND, type ModuleBinding, analyzeModule } from "~/scripts/module-bindings"
 
+type Node = ReturnType<typeof analyzeModule>["program"]["body"][number]
+
 const AREAS_FOLDER = "src/areas"
+
+const CODE_FILES = globSync(["src/lib/**/*.{ts,tsx}", "src/modules/_core/utils/*.ts"]).filter((file) => !file.includes("/__test__/"))
+
+const CONSTANTS_FILES = globSync(["src/modules/_core/constants/*.ts", "src/**/*.constants.ts"]).filter(
+  (file) => !file.includes("/__test__/"),
+)
+
+const INTEGRATIONS_FOLDER = "src/integrations"
+
+const VENDOR_FOLDERS = readdirSync(INTEGRATIONS_FOLDER, { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map(({ name }) => name)
+
+const VENDOR_NAMED_FILES = globSync("src/{data,lib}/*.{ts,tsx}").filter((file) =>
+  VENDOR_FOLDERS.some((vendor) => new RegExp(String.raw`^${vendor}(?:[.-]|\.tsx?$)`, "u").test(file.slice(file.lastIndexOf("/") + 1))),
+)
+
+const UPPER_SNAKE = /^[A-Z][\dA-Z]*(?:_[\dA-Z]+)*$/u
+
+const COMPUTING_NODES: ReadonlySet<string> = new Set(["CallExpression", "NewExpression", "TaggedTemplateExpression"])
+
+const FUNCTION_NODES: ReadonlySet<string> = new Set(["ArrowFunctionExpression", "FunctionExpression"])
 
 const ROUTES_FILE = "src/routes.ts"
 
@@ -52,6 +76,48 @@ const lazyModulesOf = (file: string): string[] => {
 
 const BARRELS = "{e2e,remotion/src,scripts,src}/**/*.entries.ts"
 
+const childNodesOf = (node: object): object[] =>
+  Object.values(node).flatMap((value: unknown) => {
+    if (Array.isArray(value)) {
+      return value.filter((item): item is object => typeof item === "object" && item !== null && "type" in item)
+    }
+
+    return typeof value === "object" && value !== null && "type" in value ? [value] : []
+  })
+
+const computes = (node: object): boolean =>
+  ("type" in node && typeof node.type === "string" && COMPUTING_NODES.has(node.type)) || childNodesOf(node).some((child) => computes(child))
+
+interface ExportedValue {
+  readonly init: object | null
+  readonly kind: string
+  readonly name: string
+}
+
+const exportedValuesOf = (file: string): ExportedValue[] =>
+  analyzeModule(file, readFileSync(file, "utf8")).program.body.flatMap((statement: Node) => {
+    if (statement.type !== "ExportNamedDeclaration" || statement.declaration === null) {
+      return []
+    }
+    const { declaration } = statement
+    if (declaration.type === "VariableDeclaration") {
+      return declaration.declarations.flatMap((declarator) =>
+        declarator.id.type === "Identifier" ? [{ init: declarator.init, kind: declarator.init?.type ?? "", name: declarator.id.name }] : [],
+      )
+    }
+
+    if (declaration.type === "FunctionDeclaration" || declaration.type === "ClassDeclaration") {
+      return [{ init: null, kind: declaration.type, name: declaration.id?.name ?? "" }]
+    }
+
+    return []
+  })
+
+const isCodeExport = ({ kind }: ExportedValue): boolean =>
+  kind === "FunctionDeclaration" || kind === "ClassDeclaration" || FUNCTION_NODES.has(kind)
+
+const isHandWritten = ({ init, kind }: ExportedValue): boolean => init !== null && !FUNCTION_NODES.has(kind) && !computes(init)
+
 const importsOf = (file: string): string[] => {
   const { imports, program } = analyzeModule(file, readFileSync(file, "utf8"))
   const statements = program.body.flatMap((statement) => {
@@ -89,6 +155,30 @@ describe("the source layout", () => {
 
   it("has no *.entries.ts barrel, because each list imports its elements from the files that declare them", () => {
     expect(globSync(BARRELS)).toStrictEqual([])
+  })
+
+  it("exports no hand-written constant from src/lib or src/modules/_core/utils, whose files export code; a constant lives in a constants file", () => {
+    expect(
+      CODE_FILES.flatMap((file) =>
+        exportedValuesOf(file)
+          .filter((value) => UPPER_SNAKE.test(value.name) && isHandWritten(value))
+          .map(({ name }) => `${file}: ${name}`),
+      ),
+    ).toStrictEqual([])
+  })
+
+  it("exports only constants and types from a constants file; its functions live in utils", () => {
+    expect(
+      CONSTANTS_FILES.flatMap((file) =>
+        exportedValuesOf(file)
+          .filter((value) => isCodeExport(value))
+          .map(({ name }) => `${file}: ${name}`),
+      ),
+    ).toStrictEqual([])
+  })
+
+  it(`keeps a vendor's code in its folder of ${INTEGRATIONS_FOLDER}, never in src/lib or src/data under the vendor's name`, () => {
+    expect(VENDOR_NAMED_FILES).toStrictEqual([])
   })
 
   it(`keeps only data in ${DATA_FOLDER}: no exported function and no ${ZOD} import`, () => {

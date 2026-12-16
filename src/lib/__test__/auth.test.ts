@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
+import { LIVE_SITE_CHECKS, LIVE_SITE_CHECK_RETRY_DELAYS_MS, verifyDeployment } from "~/src/platform/deployment"
 import { ENTRY_SCRIPT_PATH, workingAnswer, workingEntryScript } from "~/src/platform/testing/lib/live-site"
 
 import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
@@ -10,7 +11,6 @@ import { CONTENT_TYPE, DEPLOYED_HOSTS, ENVIRONMENT, HTTP_STATUS } from "~/src/mo
 import { OAUTH_PROVIDERS, SOCIAL_SIGN_IN_PATH } from "~/src/data/auth"
 
 import { verifyAuth } from "~/src/lib/auth"
-import { LIVE_SITE_CHECKS, LIVE_SITE_CHECK_RETRY_DELAYS_MS, verifyDeployment } from "~/src/lib/deployment"
 
 import { ROUTES } from "~/src/routes"
 

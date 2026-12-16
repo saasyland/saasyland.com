@@ -2,7 +2,7 @@ import { getRequest } from "@tanstack/react-start/server"
 import { render, screen } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { POST_COMPONENTS } from "~/src/lib/blog-mdx"
+import { POST_COMPONENTS } from "~/src/integrations/fumadocs/fumadocs.constants"
 
 import { mdxComponents } from "~/src/presentation/components/custom/mdx"
 

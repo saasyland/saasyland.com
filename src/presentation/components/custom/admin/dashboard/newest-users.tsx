@@ -5,7 +5,7 @@ import { Link } from "@tanstack/react-router"
 import { UsersRound } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { PREVIEW_PAGE_SIZE } from "~/src/modules/_core/utils/pagination"
+import { PREVIEW_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 import { getUsersPageQuery } from "~/src/modules/user/use-cases/get-users"
 import { USER_STATUS } from "~/src/modules/user/user.constants"
 import { getUserInitials, getUserStatus } from "~/src/modules/user/user.utils"

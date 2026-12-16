@@ -4,9 +4,8 @@ import process from "node:process"
 import { describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
+import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
 import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
-
-import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/executables"
 
 import {
   LINKS_ONLY_PREFIXES,

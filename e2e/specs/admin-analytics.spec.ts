@@ -1,4 +1,4 @@
-import { TIME_RANGE } from "~/src/modules/_core/utils/time-series"
+import { TIME_RANGE } from "~/src/modules/_core/constants/time-series"
 import { ROUTES } from "~/src/routes"
 import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
 import { TEST_TRAFFIC } from "~/e2e/data/analytics"

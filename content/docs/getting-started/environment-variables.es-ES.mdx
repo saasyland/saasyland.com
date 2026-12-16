@@ -36,7 +36,7 @@ Solo `test` declara `CLOUDFLARE_ANALYTICS_TOKEN` y las tres claves `GITHUB_APP_`
 Algunos ajustes están en el código, no en variables de entorno:
 
 - `src/presentation/branding/index.ts`: el nombre de la aplicación, `APP_DOMAIN` (la URL canónica es `https://` seguido de ese dominio), el host de preview `APP_PREVIEW_DOMAIN`, las direcciones de contacto y el repositorio de GitHub.
-- `src/modules/_core/constants/api.ts`: los hosts de preview y de producción (`DEPLOYED_HOSTS`, tomados de `APP_PREVIEW_DOMAIN` y `APP_DOMAIN`), que aceptan Better Auth y los enlaces del boletín (`appHostsForMode`) y que los scripts de despliegue comprueban después de un despliegue.
+- `src/modules/_core/constants/api.ts`: los hosts de preview y de producción (`DEPLOYED_HOSTS`, tomados de `APP_PREVIEW_DOMAIN` y `APP_DOMAIN`), que aceptan Better Auth y los enlaces del boletín (`appHostsForMode`, `src/platform/hosts.ts`) y que los scripts de despliegue comprueban después de un despliegue.
 - `cloudflare.config.ts`: el Worker de cada modo con su nombre, sus dominios personalizados, que `src/__test__/cloudflare-config.test.ts` mantiene iguales a `DEPLOYED_HOSTS`, los ID de D1 y KV y los nombres de los buckets de R2.
 
 ## Callbacks de los proveedores

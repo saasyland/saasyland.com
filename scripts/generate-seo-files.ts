@@ -7,15 +7,16 @@ import { createSocialCardRenderer } from "~/src/integrations/takumi/takumi.rende
 import { deLocalizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { NON_PRODUCTION_ROBOTS_TXT, SOCIAL_IMAGE } from "~/src/modules/_core/constants/seo"
+import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 
 import { writeDocsMarkdown } from "~/src/lib/docs-markdown"
-import { MILLISECONDS_PER_SECOND } from "~/src/lib/duration"
 import { buildBlogFeeds } from "~/src/lib/feed"
 import { datePages } from "~/src/lib/page-dates"
 import { readPageHead } from "~/src/lib/page-head"
-import { NON_PRODUCTION_ROBOTS_TXT, PRODUCTION_ROBOTS_TXT } from "~/src/lib/robots"
+import { PRODUCTION_ROBOTS_TXT } from "~/src/lib/robots"
 import { SECURITY_TXT_CONTENT } from "~/src/lib/security-txt"
-import { SOCIAL_IMAGE, sharedSnippetProblems, snippetLengthProblems, untranslatedSnippetProblems } from "~/src/lib/seo"
+import { sharedSnippetProblems, snippetLengthProblems, untranslatedSnippetProblems } from "~/src/lib/seo"
 import { buildSitemap, listedPages } from "~/src/lib/sitemap"
 import { STATIC_HEADER_RULES, staticHeadersFile } from "~/src/lib/static-headers"
 

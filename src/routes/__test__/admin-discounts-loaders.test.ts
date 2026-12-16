@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { polarDiscountsQuery } from "~/src/integrations/polar/polar.discounts"
+
 import { POLAR_READ } from "~/src/modules/order/order.constants"
 
 import { expectLocalizedAdminPage, expectPrefetched, loadAsAdmin } from "~/src/routes/__test__/fixtures/admin-router"
-
-import { polarDiscountsQuery } from "~/src/lib/polar-discounts"
 
 afterEach(() => vi.restoreAllMocks())
 

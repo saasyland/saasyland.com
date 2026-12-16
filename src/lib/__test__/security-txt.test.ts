@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vite-plus/test"
 
+import { SECURITY_TXT_FIELD } from "~/src/modules/_core/constants/security-txt"
+import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
+
 import { SECURITY_TXT_EXPIRES, SECURITY_TXT_LANGUAGES } from "~/src/data/security"
 
-import { MILLISECONDS_PER_DAY } from "~/src/lib/duration"
-import { SECURITY_TXT_CONTENT, SECURITY_TXT_FIELD } from "~/src/lib/security-txt"
+import { SECURITY_TXT_CONTENT } from "~/src/lib/security-txt"
 
 import { APP_URL, CONTACT_EMAIL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"

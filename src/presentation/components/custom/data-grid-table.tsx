@@ -21,7 +21,7 @@ import {
   type DataGridFeatures,
 } from "~/src/integrations/tanstack-table/table.features"
 
-import { DEFAULT_PAGE_SIZE } from "~/src/modules/_core/utils/pagination"
+import { DEFAULT_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 
 import { DATA_GRID_MIN_SCROLL_WIDTH } from "~/src/data/data-grid"
 

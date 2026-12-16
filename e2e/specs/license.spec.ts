@@ -5,7 +5,8 @@ import { API_ENDPOINT, API_ERROR } from "@saasyland/stack/api"
 
 import { LOCAL_SERVER_ORIGIN } from "~/src/data/local-server"
 import { POLAR_ORGANIZATION_SLUG } from "~/src/integrations/polar/polar.constants"
-import { POLAR_DASHBOARD_HOSTS } from "~/src/integrations/polar/polar.hosts"
+import { POLAR_DASHBOARD_HOSTS } from "~/src/integrations/polar/polar.boot"
+
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { COUNTRY_HEADER } from "~/src/modules/_core/constants/api"
 import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"

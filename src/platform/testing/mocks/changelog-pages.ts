@@ -2,10 +2,11 @@ import { createElement } from "react"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
+import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
+
 import { CHANGELOG_DAYS_PER_PAGE, CHANGELOG_FIRST_PAGE } from "~/src/data/changelog"
 
 import { changelogPageCount } from "~/src/lib/changelog-page"
-import { MILLISECONDS_PER_DAY } from "~/src/lib/duration"
 
 const NEWEST_DAY = Date.parse("2026-11-30")
 const PAGES_OF_DAYS = 2

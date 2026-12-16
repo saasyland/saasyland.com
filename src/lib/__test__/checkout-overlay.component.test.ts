@@ -1,6 +1,8 @@
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { CHECKOUT_OVERLAY_GRACE_MS, openCheckoutOverlay } from "~/src/lib/checkout-overlay"
+import { CHECKOUT_OVERLAY_GRACE_MS } from "~/src/modules/order/order.constants"
+
+import { openCheckoutOverlay } from "~/src/lib/checkout-overlay"
 
 const CHECKOUT_URL = "https://sandbox.polar.sh/checkout/polar_c_overlay"
 const TITLE = "Polar checkout"

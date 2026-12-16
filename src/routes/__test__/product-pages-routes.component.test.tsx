@@ -6,6 +6,7 @@ import * as zod from "zod"
 
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
+import { starCountQuery } from "~/src/integrations/github/github.star-query"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
@@ -15,7 +16,6 @@ import { Route as TanstackStartRoute } from "~/src/routes/_site._marketing.tanst
 import { CLI_INIT_COMMAND } from "~/src/data/cli"
 import { TIER_PRICES } from "~/src/data/license"
 
-import { starCountQuery } from "~/src/lib/github"
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 
 import { expectMarketingSkeleton, stubMarketingObservers } from "~/src/presentation/components/custom/__test__/fixtures/marketing-pending"

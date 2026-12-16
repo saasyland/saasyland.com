@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 
-import { TIME_RANGE } from "~/src/modules/_core/utils/time-series"
+import { TIME_RANGE } from "~/src/modules/_core/constants/time-series"
 import { buyerRetentionQuery } from "~/src/modules/order/use-cases/get-buyer-retention"
 
 import { expectLocalizedAdminPage, expectPrefetched, loadAsAdmin } from "~/src/routes/__test__/fixtures/admin-router"

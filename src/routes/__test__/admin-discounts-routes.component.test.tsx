@@ -8,24 +8,29 @@ import { fill } from "~/src/platform/testing/lib/fill"
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
 import { busyMarkup, markupOf } from "~/src/platform/testing/lib/skeleton"
 
-import { POLAR_DISCOUNT_DURATION, POLAR_DISCOUNT_STATUS, POLAR_DISCOUNT_TYPE } from "~/src/integrations/polar/polar.constants"
-import { formattedText, getTestMessages, matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
-
-import { AppError, ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { POLAR_READ } from "~/src/modules/order/order.constants"
-
-import { Route as DiscountsRoute } from "~/src/routes/admin.discounts.index"
-
-import * as download from "~/src/lib/download"
 import {
   POLAR_DISCOUNTS_QUERY_KEY,
+  POLAR_DISCOUNT_DURATION,
+  POLAR_DISCOUNT_STATUS,
+  POLAR_DISCOUNT_TYPE,
+} from "~/src/integrations/polar/polar.constants"
+import {
   type PolarDiscountCode,
   type PolarDiscountCodes,
   type createPolarDiscountMutation,
   type deletePolarDiscountMutation,
   polarDiscountsQuery,
-} from "~/src/lib/polar-discounts"
+} from "~/src/integrations/polar/polar.discounts"
+import { formattedText, getTestMessages, matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
+
+import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { AppError } from "~/src/modules/_core/utils/errors"
+import { POLAR_READ } from "~/src/modules/order/order.constants"
+
+import { Route as DiscountsRoute } from "~/src/routes/admin.discounts.index"
+
+import * as download from "~/src/lib/download"
 
 import { adminQueryClient, renderAdminPage } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { AdminPending } from "~/src/presentation/components/custom/admin/admin-pending"
@@ -42,7 +47,7 @@ const mutations = vi.hoisted(() => ({
   delete: vi.fn<NonNullable<typeof deletePolarDiscountMutation.mutationFn>>(),
 }))
 
-vi.mock(import("~/src/lib/polar-discounts"), async (importOriginal) => {
+vi.mock(import("~/src/integrations/polar/polar.discounts"), async (importOriginal) => {
   const actual = await importOriginal()
   return {
     ...actual,

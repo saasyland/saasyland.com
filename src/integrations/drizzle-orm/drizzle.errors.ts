@@ -1,4 +1,5 @@
-import { AppError, ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { AppError } from "~/src/modules/_core/utils/errors"
 
 const UNIQUE_VIOLATION = "UNIQUE constraint failed"
 

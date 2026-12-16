@@ -51,7 +51,7 @@ metaDescription: "/admin の骨格と、D1 から読み取るダッシュボー�
 
 ## ダッシュボード [#dashboard]
 
-`/admin`（`src/routes/admin.index.tsx`）は、管理者がページヘッダーで選ぶ期間のストアの状況を表示します。期間は `src/modules/_core/utils/time-series.ts` の `PERIODS` にある <RepositoryFact name="dashboardRanges" /> のいずれかです。期間はアドレスに `?period=` として残り、`validateSearch` が `searchChoice` で読み取ります。既定の <RepositoryFact name="defaultDashboardRange" /> は `stripSearchParams` がアドレスから省くため、再読み込みしても共有したリンクを開いても同じ期間が開きます。ローダーは `loaderDeps` で期間を指定し、ログイン中のロールが読めるすべての指標、グラフ、パネルのクエリを await せずに開始します。ページのすべての指標とグラフは、この 1 つの期間を読み取ります。ページは期間の `useDeferredValue` で指標とグラフを描画するため、期間を切り替えても、次の期間を読み込み終えるまで、指標とグラフは色を落とし `aria-busy` を付けた状態で表示され続けます。
+`/admin`（`src/routes/admin.index.tsx`）は、管理者がページヘッダーで選ぶ期間のストアの状況を表示します。期間は `src/modules/_core/constants/time-series.ts` の `PERIODS` にある <RepositoryFact name="dashboardRanges" /> のいずれかです。期間はアドレスに `?period=` として残り、`validateSearch` が `searchChoice` で読み取ります。既定の <RepositoryFact name="defaultDashboardRange" /> は `stripSearchParams` がアドレスから省くため、再読み込みしても共有したリンクを開いても同じ期間が開きます。ローダーは `loaderDeps` で期間を指定し、ログイン中のロールが読めるすべての指標、グラフ、パネルのクエリを await せずに開始します。ページのすべての指標とグラフは、この 1 つの期間を読み取ります。ページは期間の `useDeferredValue` で指標とグラフを描画するため、期間を切り替えても、次の期間を読み込み終えるまで、指標とグラフは色を落とし `aria-busy` を付けた状態で表示され続けます。
 
 ページは、`src/presentation/components/custom/admin/dashboard` のウィジェットと各機能が追加する部品を、上から順に次のように組み合わせます。
 
@@ -94,7 +94,7 @@ metaDescription: "/admin の骨格と、D1 から読み取るダッシュボー�
 
 `timeSeries(period, now)` は期間を今日までの UTC の日に分け、`previousTimeSeries(period, now)` はその直前の同じ日数を返します。サーバー関数が時計を読み、両方の期間の行を 1 回のクエリで読み取り、すべての日を返すため、ブラウザーはサーバーが数えたとおりに描画します。`src/integrations/drizzle-orm/drizzle.time-series.ts` の `bucketOf` は SQLite の `strftime` で行を UTC でグループ化し、`pointsOf` は各合計をその日に入れ、行のない日を 0 で埋めます。アナリティクスページは独自の範囲である `TIME_RANGES` を使い続けます。
 
-`PeriodPicker` は `PERIODS` の期間を `RangePicker` に渡します。各期間のラベルは、`TIME_RANGE_BUCKETS`（`src/modules/_core/utils/time-series.ts`）の数と単位から `components.custom.range-picker` の複数形メッセージで作られます。分析ページも同じ選択肢を使い、データグリッドの日付のプリセットも同じ数を使うため、どの言語も日数や月数を手書きしません。
+`PeriodPicker` は `PERIODS` の期間を `RangePicker` に渡します。各期間のラベルは、`TIME_RANGE_BUCKETS`（`src/modules/_core/constants/time-series.ts`）の数と単位から `components.custom.range-picker` の複数形メッセージで作られます。分析ページも同じ選択肢を使い、データグリッドの日付のプリセットも同じ数を使うため、どの言語も日数や月数を手書きしません。
 
 `TimeSeriesChart`（`src/presentation/components/custom/admin/dashboard/time-series-chart.tsx`）は `ChartContainer` を通じて Recharts で期間を棒グラフとして描画し、軸に日と月のラベルを付け、前の期間を棒の上に破線で描き、グラフの下に両方を示す凡例を置きます。グラフは支援技術からは隠され、視覚的に隠したテーブルがすべての日について、その値と前の期間の同じ日の値を一覧にします。
 

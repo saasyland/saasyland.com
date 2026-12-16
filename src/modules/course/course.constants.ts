@@ -2,8 +2,8 @@ import {
   LOCALIZED_LIST_ITEM_MAX_LENGTH,
   LOCALIZED_LIST_MAX_ITEMS,
   LOCALIZED_TEXT_MAX_LENGTH,
-} from "~/src/modules/_core/utils/localized-text"
-import { SLUG_MAX_LENGTH } from "~/src/modules/_core/utils/zod-fields"
+} from "~/src/modules/_core/constants/localized-text"
+import { SLUG_MAX_LENGTH } from "~/src/modules/_core/constants/zod-fields"
 import { COURSE_COVER_MAX_MEGABYTES } from "~/src/modules/course/course.cover"
 import { LESSON_ATTACHMENT_MAX_MEGABYTES } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 import { LESSON_DESCRIPTION_MAX_LENGTH, LESSON_KEY_MOMENTS_MAX_ITEMS } from "~/src/modules/lesson/lesson.constants"

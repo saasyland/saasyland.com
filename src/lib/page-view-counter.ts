@@ -11,23 +11,11 @@ import {
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { deLocalizePathname, shouldIgnorePath } from "~/src/integrations/use-intl/i18n.paths"
 
-import { HTTP_METHOD } from "~/src/modules/_core/constants/api"
-import { requestCountry } from "~/src/modules/_core/constants/country"
+import { FETCH_METADATA, FETCH_SITE, HTTP_METHOD } from "~/src/modules/_core/constants/api"
+import { requestCountry } from "~/src/modules/_core/utils/country"
 import { LICENSE_TIERS } from "~/src/modules/license/license.constants"
 
 import { ROUTES } from "~/src/routes"
-
-export const FETCH_METADATA = {
-  DEST: "Sec-Fetch-Dest",
-  MODE: "Sec-Fetch-Mode",
-  SITE: "Sec-Fetch-Site",
-} as const
-
-export const FETCH_SITE = {
-  CROSS_SITE: "cross-site",
-  NONE: "none",
-  SAME_ORIGIN: "same-origin",
-} as const
 
 const PREFETCH_HEADERS = ["Sec-Purpose", "Purpose"] as const
 

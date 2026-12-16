@@ -4,7 +4,8 @@ import { join, posix } from "node:path"
 import process from "node:process"
 import * as zod from "zod"
 
-import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/executables"
+import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
+
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
 import { FAILURE_EXIT_CODE } from "~/scripts/run-command"

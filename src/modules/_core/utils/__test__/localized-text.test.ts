@@ -4,6 +4,8 @@ import {
   LOCALIZED_LIST_ITEM_MAX_LENGTH,
   LOCALIZED_LIST_MAX_ITEMS,
   LOCALIZED_TEXT_MAX_LENGTH,
+} from "~/src/modules/_core/constants/localized-text"
+import {
   localize,
   localizeList,
   localizedListSchema,

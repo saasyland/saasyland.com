@@ -4,7 +4,7 @@ import { and, eq } from "drizzle-orm"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP_METHOD, HTTP_STATUS, SITEMAP_CACHE_CONTROL } from "~/src/modules/_core/constants/api"
 import { chapter } from "~/src/modules/chapter/chapter.schema"
 import { COURSE_STATUS } from "~/src/modules/course/course.constants"
 import { COURSE_COVER_PATH_PREFIX, coverContentType } from "~/src/modules/course/course.cover"
@@ -17,14 +17,7 @@ import { video } from "~/src/modules/video/video.schema"
 
 import { serveStoredImage } from "~/src/lib/media-delivery"
 import { emptyResponse, isReadRequest, methodNotAllowed } from "~/src/lib/media-response"
-import {
-  SITEMAP_CACHE_CONTROL,
-  SITEMAP_CONTENT_TYPE,
-  type SitemapPage,
-  buildSitemap,
-  localizedSitemapPages,
-  newestModified,
-} from "~/src/lib/sitemap"
+import { SITEMAP_CONTENT_TYPE, type SitemapPage, buildSitemap, localizedSitemapPages, newestModified } from "~/src/lib/sitemap"
 
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"

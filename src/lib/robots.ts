@@ -26,8 +26,6 @@ export const PRODUCTION_ROBOTS_TXT = [
   "",
 ].join("\n")
 
-export const NON_PRODUCTION_ROBOTS_TXT = "User-agent: *\nDisallow: /*\n"
-
 const FIELD = {
   ALLOW: "allow",
   USER_AGENT: "user-agent",

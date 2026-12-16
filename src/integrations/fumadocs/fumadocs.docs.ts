@@ -1,6 +1,7 @@
 import { isNotFound, notFound } from "@tanstack/react-router"
 import { loadDocsIndex } from "virtual:content-indexes"
 
+import { CHANGELOG_DATE_FORMAT } from "~/src/integrations/fumadocs/fumadocs.constants"
 import type { DocsPage } from "~/src/integrations/fumadocs/fumadocs.indexes"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { loadPageMetadata } from "~/src/integrations/use-intl/i18n.messages"
@@ -8,11 +9,11 @@ import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
+import { HOME_BREADCRUMB, ORGANIZATION, ORGANIZATION_REFERENCE, SCHEMA_CONTEXT, WEBSITE_ID } from "~/src/modules/_core/constants/seo"
 
 import { CHANGELOG_FIRST_PAGE } from "~/src/data/changelog"
 
 import {
-  CHANGELOG_DATE_FORMAT,
   changelogDateName,
   changelogMonthOf,
   changelogPageCount,
@@ -22,17 +23,7 @@ import {
 } from "~/src/lib/changelog-page"
 import { docsMarkdownPath } from "~/src/lib/docs-markdown-path"
 import { notFoundHead } from "~/src/lib/not-found"
-import {
-  HOME_BREADCRUMB,
-  ORGANIZATION,
-  ORGANIZATION_REFERENCE,
-  SCHEMA_CONTEXT,
-  WEBSITE_ID,
-  breadcrumbList,
-  buildPageHead,
-  localizedUrl,
-  toStructuredDataHtml,
-} from "~/src/lib/seo"
+import { breadcrumbList, buildPageHead, localizedUrl, toStructuredDataHtml } from "~/src/lib/seo"
 
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"

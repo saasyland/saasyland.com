@@ -22,21 +22,13 @@ import { CONSULTING_HOURLY_RATE } from "~/src/data/marketing"
 import { MOVED_PAGES } from "~/src/data/moved-pages"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 import { readPageHead } from "~/src/lib/page-head"
-import { NON_PRODUCTION_ROBOTS_TXT, PRODUCTION_ROBOTS_TXT } from "~/src/lib/robots"
+import { PRODUCTION_ROBOTS_TXT } from "~/src/lib/robots"
 import { SECURITY_TXT_CONTENT } from "~/src/lib/security-txt"
-import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/executables"
-import {
-  NOFOLLOW,
-  ORGANIZATION_LOGO,
-  SITE_ICONS,
-  SITE_STRUCTURED_DATA_HTML,
-  SOCIAL_IMAGE,
-  WEB_MANIFEST,
-  iconSizes,
-  isNoindexRoute,
-  toOpenGraphLocale,
-} from "~/src/lib/seo"
-import { MILLISECONDS_PER_SECOND } from "~/src/lib/duration"
+import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
+import { SITE_STRUCTURED_DATA_HTML, iconSizes, isNoindexRoute, toOpenGraphLocale } from "~/src/lib/seo"
+import { NOFOLLOW, NON_PRODUCTION_ROBOTS_TXT, ORGANIZATION_LOGO, SITE_ICONS, SOCIAL_IMAGE, WEB_MANIFEST } from "~/src/modules/_core/constants/seo"
+
+import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import { SITEMAP_CONTENT_TYPE, isIndexable, listedPages } from "~/src/lib/sitemap"
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
@@ -54,7 +46,6 @@ const SHARED_PAGES = [
   `${ROUTES.DOCS.INDEX}/conventions/files-and-naming`,
   `${ROUTES.BLOG.INDEX}/${basename(globSync("content/blog/*.en-US.mdx").toSorted()[0] ?? "", ".en-US.mdx")}`,
 ].flatMap((path) => [path, `/ja-JP${path === ROUTES.HOME ? "" : path}`])
-
 
 const REGIONAL_BAND = LICENSE_TEST_REGIONAL_BANDS.find(({ countries }) => countries.some((country) => country === TEST_REGIONAL_COUNTRY))
 const PERCENT_BASIS_POINTS = 10_000

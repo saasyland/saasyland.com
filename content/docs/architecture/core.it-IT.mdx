@@ -3,30 +3,48 @@ title: "Kernel condiviso core"
 description: "I codici di errore, le costanti HTTP, i cataloghi, i campi Zod e gli input dei casi d’uso in src/modules/_core su cui si costruisce ogni modulo."
 ---
 
-`src/modules/_core` è l’unica cartella di modulo che non possiede una tabella. Contiene solo le fondamenta su cui si costruiscono gli schemi, gli schemi Zod e i casi d’uso dei moduli, così nessun modulo deve ridefinirle: i codici di errore, le costanti HTTP e di ambiente, i cataloghi di locale, fusi orari, paesi e valute con la valuta del negozio, i campi Zod e i testi localizzati condivisi, e gli input di paginazione, ordinamento, ricerca e intervallo di tempo.
+`src/modules/_core` è l’unica cartella di modulo che non possiede una tabella. Contiene solo le fondamenta su cui si costruiscono gli schemi, gli schemi Zod e i casi d’uso dei moduli, così nessun modulo deve ridefinirle: i codici di errore, le costanti HTTP e di ambiente, i cataloghi di locale, fusi orari, paesi e valute con la valuta del negozio, i campi Zod e i testi localizzati condivisi, e gli input di paginazione, ordinamento, ricerca e intervallo di tempo. `constants/` contiene i valori scritti a mano e i loro tipi, `utils/` le funzioni, le classi e gli schemi Zod costruiti su di essi.
 
 ## Costanti
 
-| File                    | Contenuto                                                                                                                                                                                            |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `constants/errors.ts`   | `ERROR_CODES`, il tipo `ErrorCode` e la classe `AppError`                                                                                                                                            |
-| `constants/api.ts`      | `HTTP_STATUS`, `HTTP_METHOD`, `CONTENT_TYPE` con `withUtf8Charset`, i nomi degli header `cf-ipcountry` e `cf-connecting-ip`, gli header di sicurezza, gli host consentiti per ogni modalità di build |
-| `constants/locale.ts`   | Il catalogo `LOCALES`, `LocaleCode`, `getLocaleName` e `getLocaleDirection`                                                                                                                          |
-| `constants/country.ts`  | Il catalogo `COUNTRIES`, `CountryCode` e `requestCountry`, che legge `cf-ipcountry` come un codice del catalogo e Tor (`T1`), sconosciuto (`XX`) o qualsiasi altro valore come nessuno               |
-| `constants/currency.ts` | Il catalogo `CURRENCIES`, `CurrencyCode`, e `toMinorUnits` e `fromMinorUnits`, che convertono un importo nell’unità minima della valuta e viceversa                                                  |
-| `constants/timezone.ts` | Il catalogo `TIMEZONES` e `TimezoneCode`                                                                                                                                                             |
-| `constants/pricing.ts`  | La valuta del negozio `DEFAULT_CURRENCY_CODE` e la formattazione delle valute `CURRENCY_FORMAT`                                                                                                      |
-| `constants/ordering.ts` | `FIRST_POSITION`, la posizione del primo elemento di un elenco ordinato                                                                                                                              |
+| File                          | Contenuto                                                                                                                                                                                                                                                 |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `constants/errors.ts`         | `ERROR_CODES` e il tipo `ErrorCode`                                                                                                                                                                                                                       |
+| `constants/api.ts`            | `HTTP_STATUS`, `HTTP_METHOD`, `CONTENT_TYPE`, i nomi degli header `cf-ipcountry` e `cf-connecting-ip`, gli header di sicurezza, gli ambienti e gli host pubblicati, la lunghezza del nonce, i valori di Fetch Metadata e la regola di cache della sitemap |
+| `constants/locale.ts`         | Il catalogo `LOCALES`, `LocaleCode`, e la chiave di archiviazione, l’attributo e gli stati del suggerimento della lingua                                                                                                                                  |
+| `constants/country.ts`        | Il catalogo `COUNTRIES` e `CountryCode`                                                                                                                                                                                                                   |
+| `constants/currency.ts`       | Il catalogo `CURRENCIES` e `CurrencyCode`                                                                                                                                                                                                                 |
+| `constants/timezone.ts`       | Il catalogo `TIMEZONES` e `TimezoneCode`                                                                                                                                                                                                                  |
+| `constants/pricing.ts`        | La valuta del negozio `DEFAULT_CURRENCY_CODE` e la formattazione delle valute `CURRENCY_FORMAT`                                                                                                                                                           |
+| `constants/ordering.ts`       | `FIRST_POSITION`, la posizione del primo elemento di un elenco ordinato                                                                                                                                                                                   |
+| `constants/time.ts`           | Le unità di tempo, come `MILLISECONDS_PER_DAY` e `SECONDS_PER_HOUR`                                                                                                                                                                                       |
+| `constants/file-size.ts`      | Le unità di dimensione dei file, `BYTES_PER_KILOBYTE`, `BYTES_PER_MEGABYTE`, `BYTES_PER_GIGABYTE` e `BYTES_PER_MEBIBYTE`                                                                                                                                  |
+| `constants/encoding.ts`       | `HEX_DIGITS_PER_BYTE`, la lunghezza di un byte scritto in esadecimale                                                                                                                                                                                     |
+| `constants/web-storage.ts`    | `WEB_STORAGE`, i nomi del local storage e del session storage del browser                                                                                                                                                                                 |
+| `constants/preload.ts`        | Come una pagina precarica il suo script di ingresso e quando carica il resto: `MODULE_PRELOAD`, `ENTRY_PRELOAD_PRIORITY`, `IDLE_FALLBACK_DELAY_MS` e `PRELOAD_INTERACTION_EVENTS`                                                                         |
+| `constants/text.ts`           | `RICH_TEXT_CODE_MARK`, il segno del codice in linea nel rich text                                                                                                                                                                                         |
+| `constants/security-txt.ts`   | `SECURITY_TXT_FIELD`, i nomi dei campi di `/.well-known/security.txt`                                                                                                                                                                                     |
+| `constants/seo.ts`            | Le direttive per i robot, le dimensioni dell’immagine social e delle icone del sito, il manifest della web app, la larghezza di uno snippet nei risultati di ricerca e i nodi schema.org dell’organizzazione, del sito e delle breadcrumb                 |
+| `constants/localized-text.ts` | I limiti di lunghezza di un testo e di un elenco localizzati, come `LOCALIZED_TEXT_MAX_LENGTH`                                                                                                                                                            |
+| `constants/pagination.ts`     | Le dimensioni di pagina con `DEFAULT_PAGE_SIZE`, i limiti di ordinamento, testo di ricerca e filtri, e i due valori di un filtro sì o no                                                                                                                  |
+| `constants/search.ts`         | I limiti di lunghezza del testo di ricerca dell’area di amministrazione, il numero di risultati e per quanto restano aggiornati                                                                                                                           |
+| `constants/time-series.ts`    | Gli intervalli e i periodi di tempo con i loro valori predefiniti e i loro giorni, e le suddivisioni per giorno e per mese con i loro formati SQL                                                                                                         |
+| `constants/zod-fields.ts`     | `MIN_FIELD_LENGTH` e `SLUG_MAX_LENGTH`, i limiti dei campi Zod condivisi                                                                                                                                                                                  |
 
-I cataloghi stanno qui perché le fondamenta si costruiscono su di essi: `countryCodeField` e `currencyCodeField`, gli schemi di ordini, prodotti e abbonamenti, le costanti dell’utente e la valuta predefinita di un prodotto. Il catalogo dei locale elenca tutti i locale conosciuti; i locale serviti dall’applicazione sono definiti da `I18N.SUPPORTED_LOCALES` in `src/integrations/use-intl/i18n.config.ts`. I dati su cui non si costruisce nessuno schema né caso d’uso vanno in `src/data`, che contiene solo costanti ed elenchi letterali, e gli helper generici in `src/lib`. Un test in `src/__test__/module-tables.test.ts` fallisce quando un file di `_core` non è descritto in questa pagina, così ogni nuovo file è una scelta consapevole.
+I cataloghi stanno qui perché le fondamenta si costruiscono su di essi: `countryCodeField` e `currencyCodeField`, gli schemi di ordini, prodotti e abbonamenti, le costanti dell’utente e la valuta predefinita di un prodotto. Il catalogo dei locale elenca tutti i locale conosciuti; i locale serviti dall’applicazione sono definiti da `I18N.SUPPORTED_LOCALES` in `src/integrations/use-intl/i18n.config.ts`. I dati su cui non si costruisce nessuno schema né caso d’uso vanno in `src/data`, che contiene solo costanti ed elenchi letterali, e gli helper generici in `src/lib`, che non esporta costanti. Un test in `src/__test__/module-tables.test.ts` fallisce quando un file di `_core` non è descritto in questa pagina, così ogni nuovo file è una scelta consapevole.
 
 ## Utility
 
+- `utils/errors.ts`: `AppError`, la classe di errore che lanciano le server function
+- `utils/content-type.ts`: `withUtf8Charset`, che aggiunge `charset=utf-8` a un content type testuale
+- `utils/locale.ts`: `isLocaleCode`, `getLocaleName` e `getLocaleDirection`
+- `utils/country.ts`: `requestCountry`, che legge `cf-ipcountry` come un codice del catalogo e Tor (`T1`), sconosciuto (`XX`) o qualsiasi altro valore come nessuno
+- `utils/currency.ts`: `toMinorUnits` e `fromMinorUnits`, che convertono un importo nell’unità minima della valuta e viceversa
 - `utils/localized-text.ts`: `LocalizedText`, un testo per locale salvato come JSON, `localizedTextSchema`, che richiede `en-US` e ammette al massimo <RepositoryFact name="localizedTextMaxLength" /> caratteri per testo, e `localize`, che ripiega su `en-US`
 - `utils/ordering.ts`: `nextPosition`, la `position` più alta più uno, e `reorder`, che sposta un elemento in una posizione tra i suoi fratelli, riporta all’estremità corrispondente una posizione oltre l’una o l’altra, numera l’elenco a partire da `FIRST_POSITION` e restituisce solo gli elementi la cui `position` cambia; i casi d’uso di corsi, capitoli, lezioni e materiali li usano per mantenere `position` senza buchi
-- `utils/pagination.ts`: `paginationSchema` (`pageIndex`, `pageSize`) e `DEFAULT_PAGE_SIZE`
-- `utils/search.ts`: `searchSchema` e `localizedSearchSchema`, l’input dei casi d’uso di ricerca dell’amministrazione, i loro limiti di lunghezza e il `SearchHit` che restituiscono
-- `utils/time-series.ts`: `PERIODS`, `PERIOD_DAYS` e `periodSchema`, i periodi della dashboard dell’admin, `TIME_RANGES` e `timeRangeSchema`, gli intervalli della pagina di analytics, `timeSeries`, le fasce giornaliere o mensili di un periodo o di un intervallo, `previousTimeSeries`, lo stesso numero di fasce subito prima, e `pointsOf`, che dà zero a una fascia senza valore
+- `utils/pagination.ts`: `paginationSchema` (`pageIndex`, `pageSize`) e i campi di ricerca, scelta, filtro sì o no e ordinamento dell’input di un elenco
+- `utils/search.ts`: `searchSchema` e `localizedSearchSchema`, l’input dei casi d’uso di ricerca dell’area di amministrazione, e il `SearchHit` che restituiscono
+- `utils/time-series.ts`: `periodSchema`, il periodo della dashboard di amministrazione, `timeRangeSchema`, l’intervallo della pagina di analytics, `timeSeries`, le suddivisioni per giorno o per mese di un periodo o intervallo, `previousTimeSeries`, lo stesso numero di suddivisioni subito prima, e `pointsOf`, che dà zero a una suddivisione senza valore
 - `utils/zod-fields.ts`: campi Zod riutilizzabili come `idField`, `localeField`, `positionField` (un numero intero a partire da `FIRST_POSITION`) e `slugField`
 
 ## Errori
@@ -46,6 +64,10 @@ export const ERROR_CODES = {
 } as const
 
 export type ErrorCode = (typeof ERROR_CODES)[keyof typeof ERROR_CODES]
+```
+
+```ts
+import type { ErrorCode } from "~/src/modules/_core/constants/errors"
 
 export class AppError extends Error {
   readonly code: ErrorCode

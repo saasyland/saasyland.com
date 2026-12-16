@@ -8,11 +8,12 @@ import { useLocale, useTranslations } from "use-intl/react"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
+import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import { lessonPlaybackQuery } from "~/src/modules/lesson/use-cases/get-lesson-playback"
 import type { Video } from "~/src/modules/video/video.types"
 
 import { cn } from "~/src/lib/cn"
-import { MILLISECONDS_PER_SECOND, formatClock } from "~/src/lib/duration"
+import { formatClock } from "~/src/lib/duration"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 

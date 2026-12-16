@@ -9,7 +9,7 @@ import { busyMarkup, markupOf } from "~/src/platform/testing/lib/skeleton"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
-import { MAX_PAGE_SIZE } from "~/src/modules/_core/utils/pagination"
+import { MAX_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 import { AUDIT_LOG_ACTION } from "~/src/modules/audit-log/audit-log.constants"
 import type { AuditLog } from "~/src/modules/audit-log/audit-log.types"
 import { getAuditLogPageQuery, getAuditLogQuery } from "~/src/modules/audit-log/use-cases/get-audit-log"

@@ -4,7 +4,8 @@ import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
-import { ROBOTS, buildTitle } from "~/src/lib/seo"
+import { buildTitle } from "~/src/lib/seo"
+import { ROBOTS } from "~/src/modules/_core/constants/seo"
 import { ROUTES } from "~/src/routes"
 import enCommon from "~/messages/en-US/common.json" with { type: "json" }
 import enNotFound from "~/messages/en-US/errors.not-found.json" with { type: "json" }

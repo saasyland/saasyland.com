@@ -9,7 +9,7 @@ import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { FLAG_FILTER, MAX_PAGE_SIZE } from "~/src/modules/_core/utils/pagination"
+import { FLAG_FILTER, MAX_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 import {
   ADMIN_ID,
   BUYER_ID,

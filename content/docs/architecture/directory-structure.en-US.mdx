@@ -22,8 +22,8 @@ src/
 ├── server.ts                        Worker entry
 ├── modules/
 │   ├── _core/
-│   │   ├── constants/               errors, api, locale, country, currency, timezone, pricing, ordering
-│   │   └── utils/                   localized-text, ordering, pagination, search, time-series, zod-fields
+│   │   ├── constants/               Hand-written values and their types, one file per topic
+│   │   └── utils/                   Functions, classes and Zod schemas built on those values
 │   └── <table>/
 │       ├── <table>.schema.ts
 │       ├── <table>.zod.ts
@@ -53,16 +53,17 @@ src/
 │   │       └── settings/
 │   ├── emails/                      React Email templates
 │   ├── styles/                      globals.css, docs.css, fonts.css, typeset.css, post-body-editor.css
-│   ├── theme/
+│   ├── theme/                       Theme constants and cn.config.ts, the class-merging configuration
 │   ├── branding/
 │   ├── assets/
 │   ├── document-assets.ts
 │   └── social-card.tsx              Social cards the build renders
 ├── data/                            Shared constants and literal lists, every menu
-├── lib/                             Utilities and server functions that own no table
+├── lib/                             Functions and server functions that own no table; no exported constant
 ├── hooks/                           Shared React hooks
 ├── providers/                       aria, motion, theme, translations
-├── platform/testing/                Test setup, binding mocks, RPC bridge
+├── platform/                        Hosts per build mode, the programs scripts start, deployment checks, missing-file recovery
+│   └── testing/                     Test setup, binding mocks, RPC bridge
 └── types/                           Router, use-intl, virtual module and feature declarations
 ```
 
@@ -70,15 +71,16 @@ src/
 
 - **Files and folders use kebab-case.** Tests live in a sibling `__test__` folder.
 - **Routes only compose.** A route file defines the page or layout component, `NAMESPACE` or `NAMESPACES`, the loader and `head`. It does not hold widgets, dialogs or column definitions.
-- **Modules are database tables.** Create `src/modules/<name>` only for a real table. A server function that does not work on a table goes in `src/lib` (for example `src/lib/github.ts`) or, if one route uses it, in that route file.
+- **Modules are database tables.** Create `src/modules/<name>` only for a real table. A server function that does not work on a table goes in `src/lib` (for example `src/lib/blog-posts.ts`) or, if one route uses it, in that route file.
 - **Shared components are flat.** A component used across the site is a single file directly in `presentation/components/custom`.
 - **A folder for each part of the site.** Components used by one part of the site live in `admin/`, `app/`, `auth/`, `billing/`, `blog/`, `courses/`, `landing-page/`, `product-pages/` or `settings/`, which holds the settings sections and rows that `/app/settings` and `/admin/settings` share. Admin pages get their own folder, such as `admin/users/`. The landing page splits into `sections/` (one file per page section) and `components/` (pieces the sections share).
 - **One widget, dialog, form or column set per file.** Do not split a component into a wrapper and a `-content` file.
 - **No nested helper folders.** Component folders never contain `components/`, `constants/`, `hooks/`, `lib/` or `types/` subfolders, and no `.ts` helper file sits next to a component. A constant used by one component stays in that component's file.
+- **Values and functions live apart.** A hand-written constant goes in a constants file (`<table>.constants.ts`, `<vendor>.constants.ts` or `src/modules/_core/constants/`), and a function in the matching `utils` file or in `src/lib`, which exports no constant. Everything about one vendor sits in its folder of `src/integrations`; see [Files and naming](/docs/conventions/files-and-naming).
 - **Shared constants go in `src/data`.** It holds constants and literal lists, with no function, no schema and no Zod import; `src/__test__/source-layout.test.ts` fails when a file there exports a function or imports Zod. Examples: `MARKETING_SECTION_IDS` and the CLI choices. What the platform runs is listed where it runs: the Worker's request handlers and document rewrites in `src/server.ts`, the Vite plugins in `vite.config.ts` (see [What the Worker and the build run](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)).
 - **Every path goes in `src/routes.ts`.** Every runtime loads that file: the browser, the Worker, Bun scripts, Playwright, `vite.config.ts` and the Remotion project. It therefore declares the paths and imports nothing (see [Paths and navigation](/docs/conventions/routes#paths-and-navigation)).
 - **Every menu goes in `src/data/navigation.ts`.** The menus are literal lists there, and the file imports only `lucide-react`, `~/src/routes` and `~/src/data/navigation.constants`, because the Remotion project reads the admin menu with only Remotion's own packages installed.
-- **Live site checks go in `src/lib/deployment.ts`**, as `LIVE_SITE_CHECKS`, beside `verifyDeployment`, which requests them.
+- **Live site checks go in `src/platform/deployment.ts`**, as `LIVE_SITE_CHECKS`, beside `verifyDeployment`, which requests them.
 - **Permission statements go in `APP_STATEMENTS` in `src/integrations/better-auth/auth.access.ts`**, so that a person reviews every change to them, as they review who may open paid lessons in `src/modules/lesson/lesson.access.ts` and which code each Polar webhook event reaches in `src/integrations/polar/polar.webhooks.ts`.
 - **Generated files are not edited by hand.** The router plugin writes `src/routeTree.gen.ts`, `bun run typegen` and every `vp dev` and `vp build` write `.cloudflare/types/index.d.ts`, which Git ignores, and `bun run generate:cn` writes `.source/`.
 

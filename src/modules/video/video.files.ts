@@ -1,4 +1,5 @@
-import { CONTENT_TYPE, withUtf8Charset } from "~/src/modules/_core/constants/api"
+import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
+import { withUtf8Charset } from "~/src/modules/_core/utils/content-type"
 import { VIDEO_KEY_PREFIX } from "~/src/modules/video/video.constants"
 
 const MEDIA_FILE_RULES = [

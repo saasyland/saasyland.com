@@ -1,4 +1,3 @@
-import { LOCAL_HOSTS, TEST_HOSTS } from "../../../data/local-server.ts"
 import { APP_DOMAIN, APP_PREVIEW_DOMAIN, APP_SLUG, APP_WORKERS_DEV_DOMAIN } from "../../../presentation/branding/index.ts"
 
 export const HTTP_STATUS = {
@@ -47,6 +46,7 @@ export const CONTENT_TYPE = {
   PDF: "application/pdf",
   PLAIN_TEXT: "text/plain",
   PNG: "image/png",
+  RSS: "application/rss+xml",
   SVG: "image/svg+xml",
   VTT: "text/vtt",
   WEBP: "image/webp",
@@ -54,8 +54,6 @@ export const CONTENT_TYPE = {
   XML: "application/xml",
   ZIP: "application/zip",
 } as const
-
-export const withUtf8Charset = (contentType: string): string => `${contentType}; charset=utf-8`
 
 export const COUNTRY_HEADER = "cf-ipcountry"
 
@@ -112,34 +110,22 @@ export const DEPLOYED_HOSTS = {
   [ENVIRONMENT.PRODUCTION]: APP_DOMAIN,
 } as const
 
-const LOCAL_MODES = new Set<string>([ENVIRONMENT.DEVELOPMENT, ENVIRONMENT.TEST])
-
-const HOSTS_BY_MODE: Readonly<Record<string, readonly string[]>> = {
-  [ENVIRONMENT.PREVIEW]: [DEPLOYED_HOSTS[ENVIRONMENT.PREVIEW]],
-  [ENVIRONMENT.PRODUCTION]: [DEPLOYED_HOSTS[ENVIRONMENT.PRODUCTION]],
-  [ENVIRONMENT.TEST]: TEST_HOSTS,
-}
-
-export const isLocalMode = (mode: string): boolean => LOCAL_MODES.has(mode)
-
-export const appHostsForMode = (mode: string): string[] => [...(HOSTS_BY_MODE[mode] ?? LOCAL_HOSTS)]
-
 export const PREVIEW_WORKER = `${APP_SLUG}-preview`
 
 export const PREVIEW_ALIAS_HOST_PATTERN = `pr-*-${PREVIEW_WORKER}.${APP_WORKERS_DEV_DOMAIN}`
 
-const HOST_WILDCARD = "*"
-const HOST_LABEL_CHARACTERS = "[a-z0-9-]+"
-const ESCAPED_DOT = String.raw`\.`
+export const NONCE_LENGTH = 32
 
-const ALIAS_HOSTS_BY_MODE: Readonly<Record<string, readonly string[]>> = {
-  [ENVIRONMENT.PREVIEW]: [PREVIEW_ALIAS_HOST_PATTERN],
-}
+export const FETCH_METADATA = {
+  DEST: "Sec-Fetch-Dest",
+  MODE: "Sec-Fetch-Mode",
+  SITE: "Sec-Fetch-Site",
+} as const
 
-export const requestHostsForMode = (mode: string): string[] => [...appHostsForMode(mode), ...(ALIAS_HOSTS_BY_MODE[mode] ?? [])]
+export const FETCH_SITE = {
+  CROSS_SITE: "cross-site",
+  NONE: "none",
+  SAME_ORIGIN: "same-origin",
+} as const
 
-const hostPattern = (pattern: string): RegExp =>
-  new RegExp(`^${pattern.replaceAll(".", ESCAPED_DOT).replaceAll(HOST_WILDCARD, HOST_LABEL_CHARACTERS)}$`, "u")
-
-export const isRequestHost = (mode: string, host: string): boolean =>
-  requestHostsForMode(mode).some((pattern) => hostPattern(pattern).test(host.toLowerCase()))
+export const SITEMAP_CACHE_CONTROL = "public, max-age=3600"

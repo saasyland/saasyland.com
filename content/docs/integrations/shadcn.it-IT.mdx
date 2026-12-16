@@ -10,7 +10,7 @@ Le primitive in `src/presentation/components/shadcn/` sono componenti shadcn/ui 
 
 ## Nomi delle classi
 
-Importa `cn` da `~/src/lib/cn`. La sua configurazione in `src/lib/cn.config.ts` registra la scala tipografica personalizzata `text-*`, così l’unione delle classi mantiene quelle classi; `bun run generate:cn` genera le tabelle di lookup in `.source/cn-tables.ts`. Le classi condizionali usano la sintassi a oggetto:
+Importa `cn` da `~/src/lib/cn`. La sua configurazione in `src/presentation/theme/cn.config.ts` registra la scala tipografica personalizzata `text-*`, così l’unione delle classi mantiene quelle classi; `bun run generate:cn` genera le tabelle di lookup in `.source/cn-tables.ts`. Le classi condizionali usano la sintassi a oggetto:
 
 ```tsx
 className={cn("flex items-center gap-4 border-b", {

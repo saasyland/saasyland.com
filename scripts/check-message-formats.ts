@@ -15,12 +15,12 @@ import process from "node:process"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { abbreviationHyphenProblems } from "~/src/lib/abbreviation-hyphens"
-import { formOfAddressProblems } from "~/src/lib/forms-of-address"
-import { literalTextOf } from "~/src/lib/glossary-copy"
-import { noBreakSpaceProblems, numberSpaceProblems, percentSpaceProblems, productNameSpaceProblems } from "~/src/lib/no-break-spaces"
 import { numberHyphenProblems } from "~/src/lib/number-hyphens"
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
+import { formOfAddressProblems } from "~/scripts/forms-of-address"
+import { literalTextOf } from "~/scripts/glossary-copy"
+import { noBreakSpaceProblems, numberSpaceProblems, percentSpaceProblems, productNameSpaceProblems } from "~/scripts/no-break-spaces"
 import { FAILURE_EXIT_CODE } from "~/scripts/run-command"
 
 const MIN_UNTRANSLATED_WORDS = 5

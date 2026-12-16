@@ -6,12 +6,12 @@ import { useTranslations } from "use-intl/react"
 
 import type { Permission } from "~/src/integrations/better-auth/auth.access"
 import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
+import { polarDiscountsQuery } from "~/src/integrations/polar/polar.discounts"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { ADMIN_PAGE_CLASS } from "~/src/data/admin"
 
-import { polarDiscountsQuery } from "~/src/lib/polar-discounts"
 import { pageHead } from "~/src/lib/seo"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"

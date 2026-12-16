@@ -10,7 +10,7 @@ import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
-import { TIME_RANGE } from "~/src/modules/_core/utils/time-series"
+import { TIME_RANGE } from "~/src/modules/_core/constants/time-series"
 import { buyerRetentionQuery } from "~/src/modules/order/use-cases/get-buyer-retention"
 import { churnQuery } from "~/src/modules/order/use-cases/get-churn"
 import { salesFunnelQuery } from "~/src/modules/order/use-cases/get-sales-funnel"

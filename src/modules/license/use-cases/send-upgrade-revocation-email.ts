@@ -9,7 +9,7 @@ import { POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
 import { sendEmail } from "~/src/integrations/resend/resend.utils"
 import { loadNamespace } from "~/src/integrations/use-intl/i18n.messages"
 
-import { fromMinorUnits } from "~/src/modules/_core/constants/currency"
+import { fromMinorUnits } from "~/src/modules/_core/utils/currency"
 import {
   LICENSE_ACTIVATION_LIMITS,
   LICENSE_EMAIL_PURPOSE,

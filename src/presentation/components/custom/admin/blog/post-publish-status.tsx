@@ -5,7 +5,7 @@ import { CircleCheck, CircleDashed, CircleX, ExternalLink, LoaderCircle } from "
 import { Link } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
-import { GITHUB_PULL_REQUEST_STATE } from "~/src/integrations/github-app/github-app.constants"
+import { GITHUB_PULL_REQUEST_STATE } from "~/src/integrations/github/github.constants"
 
 import { PUBLISH_STATUS_POLL_MS } from "~/src/data/admin-blog"
 

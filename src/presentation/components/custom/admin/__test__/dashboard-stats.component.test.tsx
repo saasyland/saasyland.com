@@ -8,7 +8,7 @@ import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/m
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
-import { type Period, TIME_BUCKET, TIME_RANGE } from "~/src/modules/_core/utils/time-series"
+import { type Period, TIME_BUCKET, TIME_RANGE } from "~/src/modules/_core/constants/time-series"
 import { newLearnersQuery } from "~/src/modules/lesson-progress/use-cases/get-new-learners"
 import { newSubscribersQuery } from "~/src/modules/newsletter-subscriber/use-cases/get-new-subscribers"
 import type { Order } from "~/src/modules/order/order.types"

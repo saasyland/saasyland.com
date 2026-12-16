@@ -3,6 +3,8 @@ import { type ReactNode, useEffect } from "react"
 import { Outlet, ScriptOnce, Scripts, createRootRouteWithContext, useRouter } from "@tanstack/react-router"
 import { ThemeScript } from "@wrksz/themes/script"
 
+import { missingFileRecoveryScript } from "~/src/platform/missing-file-recovery"
+
 import { AriaProvider } from "~/src/providers/aria-provider"
 import { ThemeProvider } from "~/src/providers/theme-provider"
 import { TranslationsProvider } from "~/src/providers/translations-provider"
@@ -12,13 +14,12 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { ROOT_NAMESPACES, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
-import { getLocaleDirection } from "~/src/modules/_core/constants/locale"
+import { getLocaleDirection } from "~/src/modules/_core/utils/locale"
 
 import { THEME } from "~/src/presentation/theme"
 
 import { localeSuggestionScript } from "~/src/lib/locale-suggestion"
 import { restoreLostPointerDowns } from "~/src/lib/lost-pointer-down"
-import { missingFileRecoveryScript } from "~/src/lib/missing-file-recovery"
 import { moveFocusAfterNavigation } from "~/src/lib/navigation-focus"
 import { SITE_ICON_LINKS, THEME_COLOR_META, documentRobots, toOpenGraphLocale } from "~/src/lib/seo"
 import { listenForStaleBuilds } from "~/src/lib/stale-build"

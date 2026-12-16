@@ -1,8 +1,7 @@
 import * as zod from "zod"
 
+import { MILLISECONDS_PER_SECOND, MINUTES_PER_HOUR, SECONDS_PER_HOUR, SECONDS_PER_MINUTE } from "~/src/modules/_core/constants/time"
 import { POSTER_SMALL_WIDTH, POSTER_WIDTH, VIDEO_FILES } from "~/src/modules/video/video.constants"
-
-import { MILLISECONDS_PER_SECOND, MINUTES_PER_HOUR, SECONDS_PER_HOUR, SECONDS_PER_MINUTE } from "~/src/lib/duration"
 
 const KILOBITS = 1000
 const EVEN = 2

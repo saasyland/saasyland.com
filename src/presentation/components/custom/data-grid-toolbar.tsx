@@ -9,7 +9,7 @@ import { useTranslations } from "use-intl/react"
 import { columnLabel, exportValueOf, isDataColumn } from "~/src/integrations/tanstack-table/table.columns"
 import { DATA_GRID_DENSITIES, DATA_GRID_DENSITY, type DataGridDensity } from "~/src/integrations/tanstack-table/table.features"
 
-import { SEARCH_MAX_LENGTH } from "~/src/modules/_core/utils/pagination"
+import { SEARCH_MAX_LENGTH } from "~/src/modules/_core/constants/pagination"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 

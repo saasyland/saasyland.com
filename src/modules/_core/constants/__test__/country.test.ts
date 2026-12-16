@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vite-plus/test"
 
 import { COUNTRY_HEADER } from "~/src/modules/_core/constants/api"
-import { COUNTRIES, type CountryCode, requestCountry } from "~/src/modules/_core/constants/country"
+import { COUNTRIES, type CountryCode } from "~/src/modules/_core/constants/country"
 import { CURRENCIES } from "~/src/modules/_core/constants/currency"
+import { requestCountry } from "~/src/modules/_core/utils/country"
 
 describe("country catalog", () => {
   it("keeps alpha-2 codes unique and uppercase", () => {

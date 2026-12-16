@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
-import { SCHEMA_CONTEXT, WEBSITE_ID, buildWebPageStructuredData, buildWebPageStructuredDataHtml } from "~/src/lib/seo"
+import { SCHEMA_CONTEXT, WEBSITE_ID } from "~/src/modules/_core/constants/seo"
+
+import { buildWebPageStructuredData, buildWebPageStructuredDataHtml } from "~/src/lib/seo"
 
 import { APP_NAME, APP_URL } from "~/src/presentation/branding"
 

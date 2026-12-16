@@ -13,7 +13,7 @@ import { matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messa
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { LOCALE_REWRITE } from "~/src/integrations/use-intl/i18n.utils"
 
-import { MAX_PAGE_SIZE } from "~/src/modules/_core/utils/pagination"
+import { MAX_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 import { POLAR_READ } from "~/src/modules/order/order.constants"
 import type { Order } from "~/src/modules/order/order.types"
 import { getCustomersPageQuery, getCustomersQuery } from "~/src/modules/order/use-cases/get-customers"

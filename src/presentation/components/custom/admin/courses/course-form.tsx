@@ -10,7 +10,7 @@ import { validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { LOCALIZED_LIST_MAX_ITEMS } from "~/src/modules/_core/utils/localized-text"
+import { LOCALIZED_LIST_MAX_ITEMS } from "~/src/modules/_core/constants/localized-text"
 import {
   COURSE_ICON,
   COURSE_ICONS,

@@ -39,7 +39,7 @@ queryKey: [...COURSE_QUERY_KEYS.LIST, courseZodSchemas.getCourses.parse(input)]
 
 サインインしているのが誰であっても、すべての訪問者に同じ結果を返すクエリは `meta: { public: true }` を宣言します。
 
-```ts title="src/lib/github.ts"
+```ts title="src/integrations/github/github.star-query.ts"
 export const starCountQuery = queryOptions({
   gcTime: STAR_COUNT_REFRESH_AFTER_MS,
   meta: { public: true },

@@ -9,7 +9,7 @@ import { fill } from "~/src/platform/testing/lib/fill"
 import { DATA_GRID_TYPING_DELAY_MS } from "~/src/integrations/tanstack-table/table.features"
 import { matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
-import { MAX_PAGE_SIZE } from "~/src/modules/_core/utils/pagination"
+import { MAX_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 
 import * as download from "~/src/lib/download"
 

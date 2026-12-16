@@ -55,6 +55,7 @@ import {
 } from "~/src/platform/testing/mocks/polar-requests"
 import type { ProviderDouble } from "~/src/platform/testing/mocks/providers"
 
+import { polarCheckoutOrigin } from "~/src/integrations/polar/polar.boot"
 import { polarCore } from "~/src/integrations/polar/polar.config"
 import {
   POLAR_CHECKOUT_ID_PLACEHOLDER,
@@ -64,7 +65,6 @@ import {
   POLAR_SCOPE,
   type PolarScope,
 } from "~/src/integrations/polar/polar.constants"
-import { polarCheckoutOrigin } from "~/src/integrations/polar/polar.hosts"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { LICENSE_POLAR_CATALOGUE } from "~/src/modules/license/__test__/fixtures/license.polar-catalogue"

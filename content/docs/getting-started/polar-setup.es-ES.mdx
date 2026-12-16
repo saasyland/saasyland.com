@@ -81,7 +81,7 @@ El comprador da su consentimiento al suministro inmediato en el pago de Polar, y
 
 - **Tipo**: casilla de verificación.
 - **Identificador (slug)**: <RepositoryFact name="licenseWithdrawalConsentField" />, `LICENSE_CHECKOUT_FIELD.WITHDRAWAL_CONSENT` en `src/modules/license/license.constants.ts`. El pedido guarda la casilla marcada con esta clave en `custom_field_data`.
-- **Etiqueta**: exactamente `WITHDRAWAL_CONSENT_FIELD.label` de `src/lib/polar.ts`, la frase en inglés construida a partir de `REFUND_TERMS.WITHDRAWAL_DAYS` que termina con un enlace en Markdown a la Política de reembolsos de producción.
+- **Etiqueta**: exactamente `WITHDRAWAL_CONSENT_FIELD.label` de `src/integrations/polar/polar.verify.ts`, la frase en inglés construida a partir de `REFUND_TERMS.WITHDRAWAL_DAYS` que termina con un enlace en Markdown a la Política de reembolsos de producción.
 - **Nombre**: el que prefieras; `WITHDRAWAL_CONSENT_FIELD.name` es el que sugiere el código, y `polar:verify` no lo comprueba.
 - **Obligatorio** en cada uno de los tres productos. Los demás campos que pidan los productos pueden quedarse.
 
@@ -95,7 +95,7 @@ Polar muestra su página de pago en el idioma que pide `createCheckout` solo mie
 
 ## Comportamiento fiscal [#tax-behaviour]
 
-Las tarjetas de precios indican que los precios están en dólares estadounidenses, que en la UE el IVA está incluido y que en Estados Unidos, Canadá e India el impuesto sobre las ventas se añade al pagar. Polar cobra los impuestos así cuando el comportamiento fiscal predeterminado de la organización se basa en la ubicación, así que configúralo de esa forma en los ajustes de la organización. La API lo devuelve como `default_tax_behavior` en la organización, y `polar:verify` falla mientras no sea `location` (`POLAR_TAX_BEHAVIOR.LOCATION` en `src/lib/polar.ts`).
+Las tarjetas de precios indican que los precios están en dólares estadounidenses, que en la UE el IVA está incluido y que en Estados Unidos, Canadá e India el impuesto sobre las ventas se añade al pagar. Polar cobra los impuestos así cuando el comportamiento fiscal predeterminado de la organización se basa en la ubicación, así que configúralo de esa forma en los ajustes de la organización. La API lo devuelve como `default_tax_behavior` en la organización, y `polar:verify` falla mientras no sea `location` (`POLAR_TAX_BEHAVIOR.LOCATION` en `src/integrations/polar/polar.constants.ts`).
 
 ## Incrustación [#embedding]
 

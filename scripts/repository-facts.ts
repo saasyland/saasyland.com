@@ -18,20 +18,26 @@ import { POLISH_NAMES, POLISH_PHRASES, POLISH_TERMS } from "../src/data/polish-g
 import { SKILL_DESCRIPTION_BUDGET } from "../src/data/skills.ts"
 import { SONAR_COVERAGE, SONAR_LINTED_RULES, SONAR_PLUGIN, SONAR_TYPE_AWARE_RULES, type SonarCoverage } from "../src/data/sonar.ts"
 import { IMMUTABLE_CACHE_SECONDS } from "../src/data/static-files.ts"
-import { MILLISECONDS_PER_SECOND, SECONDS_PER_DAY } from "../src/lib/duration.ts"
 import { toScriptJson } from "../src/lib/script-json.ts"
 import { countWords } from "../src/lib/word-count.ts"
 import { ENVIRONMENT } from "../src/modules/_core/constants/api.ts"
 import { COUNTRIES } from "../src/modules/_core/constants/country.ts"
 import { CURRENCY_CODES } from "../src/modules/_core/constants/currency.ts"
+import { MILLISECONDS_PER_SECOND, SECONDS_PER_DAY } from "../src/modules/_core/constants/time.ts"
 import { TIMEZONES } from "../src/modules/_core/constants/timezone.ts"
 import { BUNDLE_BINDING, LICENSE_API_ENDPOINTS } from "../src/modules/license/license.constants.ts"
+import { SYSTEM_DIRECTORIES } from "../src/platform/executables.ts"
 import { type BrowserTest, FLOWS, TITLE_SEPARATOR, parseBrowserTests, readBrowserTestList, testLabel } from "./check-flows.ts"
 import { BINDING_TYPE, bucketNames, readWorker, resourceIds } from "./cloudflare-config.ts"
 import { LINK_COMMENT_WORDS } from "./code-style-lint-plugin.ts"
 import { COMMIT_EMOJIS } from "./commit-msg.ts"
 import { readMinimumReleaseAge } from "./dependencies.ts"
+import { SECRET_PLACEHOLDER_BRACKETS, SECRET_PLACEHOLDER_WORDS } from "./deploy-secrets.ts"
+import { FORMS_OF_ADDRESS } from "./forms-of-address.ts"
+import { CONTROL_ELEMENTS, HEADING_ELEMENTS, HEADING_STYLES, LABEL_STYLE, SENTENCE_ENDINGS, VALUE_ELEMENT } from "./heading-punctuation.ts"
 import { LOCAL_ADMIN } from "./local-admin.ts"
+import { NO_BREAK_SPACES } from "./no-break-spaces.ts"
+import { VERSION_CONNECTORS } from "./package-versions.ts"
 import { PAGE_HTML_MAX_KILOBYTES } from "./page-limits.ts"
 import { PLAYWRIGHT_DISTRIBUTION, playwrightImage } from "./playwright-image.ts"
 import { ISSUE_TITLE } from "./report-updates.ts"
@@ -507,6 +513,26 @@ export const collectCoverageScope = (config: unknown) => {
 
 export type CoverageScope = ReturnType<typeof collectCoverageScope>
 
+export const collectToolingTables = () => ({
+  controlElements: CONTROL_ELEMENTS,
+  formsOfAddress: FORMS_OF_ADDRESS,
+  headingElements: HEADING_ELEMENTS,
+  headingStyles: HEADING_STYLES,
+  labelStyle: LABEL_STYLE,
+  noBreakSpaces: NO_BREAK_SPACES,
+  secretPlaceholderBrackets: SECRET_PLACEHOLDER_BRACKETS,
+  secretPlaceholderWords: SECRET_PLACEHOLDER_WORDS,
+  sentenceEndings: [...new Set(Object.values(SENTENCE_ENDINGS))].map((endings) => ({
+    endings,
+    locales: Object.entries(SENTENCE_ENDINGS).flatMap(([locale, localeEndings]) => (localeEndings === endings ? [locale] : [])),
+  })),
+  systemDirectories: SYSTEM_DIRECTORIES,
+  valueElement: VALUE_ELEMENT,
+  versionConnectors: VERSION_CONNECTORS,
+})
+
+export type ToolingTables = ReturnType<typeof collectToolingTables>
+
 export const collectTestViewports = () => ({
   footerPhoneWidths: FOOTER_PHONE_WIDTHS.map(String),
   menuWindowWidth: String(MENU_WINDOW_WIDTH),
@@ -520,7 +546,7 @@ export type TestViewports = ReturnType<typeof collectTestViewports>
 type GlossaryRow = readonly [meaning: string, preferred: readonly string[], never: readonly string[]]
 
 export const collectGlossaryTables = async () => {
-  const { POLISH_GLOSSARY, neverTermText } = await import("../src/lib/glossary-terms.ts")
+  const { POLISH_GLOSSARY, neverTermText } = await import("./glossary-terms.ts")
   const table = (rows: readonly GlossaryRow[]) =>
     rows.map(([meaning, preferred, never]) => [meaning, preferred, never.map((term) => neverTermText(term))] as const)
 
@@ -564,6 +590,7 @@ export const repositoryFacts = (): Plugin => {
           `export const coverageScope = ${JSON.stringify(collectCoverageScope(config))}`,
           `export const moduleTables = ${JSON.stringify(collectModuleTables())}`,
           `export const testViewports = ${JSON.stringify(collectTestViewports())}`,
+          `export const toolingTables = ${JSON.stringify(collectToolingTables())}`,
         ].join("\n")
         sources.set(`${RESOLVED}${FACTS_MODULE_ID}`, () => facts)
         sources.set(`${RESOLVED}${TABLES_MODULE_ID}`, () => Promise.resolve(tables))

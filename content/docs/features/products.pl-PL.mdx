@@ -9,7 +9,7 @@ Ta strona opisuje płatności samego serwisu saasyland.com. O płatnościach w w
 
 ## Katalog w Polarze
 
-Produkty przechowuje Polar: pakiety Podstawa, Komplet i Agencja oraz każdy inny produkt organizacji. `/admin/products` pobiera je przy każdym wejściu za pomocą `getPolarProducts` z `src/lib/polar-catalogue.ts`, funkcji serwerowej chronionej przez `authorized({ product: ["read"] })`. Funkcja pobiera produkty organizacji usługą produktów z SDK, `polar.products` w `src/integrations/polar/polar.config.ts`, strona po stronie i posortowane według nazwy, i wymaga zakresu `products:read` w `POLAR_ACCESS_TOKEN` (zobacz [Konfiguracja Polara](/docs/getting-started/polar-setup)).
+Produkty przechowuje Polar: pakiety Podstawa, Komplet i Agencja oraz każdy inny produkt organizacji. `/admin/products` pobiera je przy każdym wejściu za pomocą `getPolarProducts` z `src/integrations/polar/polar.products.ts`, funkcji serwerowej chronionej przez `authorized({ product: ["read"] })`. Funkcja pobiera produkty organizacji usługą produktów z SDK, `polar.products` w `src/integrations/polar/polar.config.ts`, strona po stronie i posortowane według nazwy, i wymaga zakresu `products:read` w `POLAR_ACCESS_TOKEN` (zobacz [Konfiguracja Polara](/docs/getting-started/polar-setup)).
 
 Dla każdego produktu zwraca:
 
@@ -48,7 +48,7 @@ Kolumny to produkt z opisem, ceny z okresem rozliczeniowym, liczba urządzeń, k
 
 ## Tworzenie, edycja i archiwizacja
 
-Strona zmienia produkty w Polarze trzema funkcjami serwerowymi z `src/lib/polar-catalogue.ts`, które sprawdzają dane wejściowe schematami `polarProductZodSchemas` i wymagają zakresu `products:write` w `POLAR_ACCESS_TOKEN`:
+Strona zmienia produkty w Polarze trzema funkcjami serwerowymi z `src/integrations/polar/polar.products.ts`, które sprawdzają dane wejściowe schematami `polarProductZodSchemas` i wymagają zakresu `products:write` w `POLAR_ACCESS_TOKEN`:
 
 - `createPolarProduct` (`product: ["create"]`) pod przyciskiem **Nowy produkt** w nagłówku strony tworzy produkt z nazwą, opisem i statusem (publiczny, prywatny albo szkic) oraz jedną stałą ceną w `DEFAULT_CURRENCY_CODE`, płaconą jednorazowo. Cenę poniżej minimum Polara, `POLAR_MINIMUM_PRICE_AMOUNT` w najmniejszych jednostkach waluty, strona odrzuca, zanim trafi do Polara.
 - `updatePolarProduct` (`product: ["update"]`) pod pozycją **Edytuj** w menu każdego wiersza zapisuje nazwę, opis i status.
@@ -60,7 +60,7 @@ Ceny cykliczne, inne waluty, świadczenia takie jak klucze licencyjne oraz zdję
 
 ## Kody rabatowe [#discount-codes]
 
-`/admin/discounts` (`src/routes/admin.discounts.index.tsx`) wyświetla kody rabatowe organizacji w Polarze, tworzy je i usuwa trzema funkcjami serwerowymi z `src/lib/polar-discounts.ts`, które wymagają zakresu `discounts:write` w `POLAR_ACCESS_TOKEN`:
+`/admin/discounts` (`src/routes/admin.discounts.index.tsx`) wyświetla kody rabatowe organizacji w Polarze, tworzy je i usuwa trzema funkcjami serwerowymi z `src/integrations/polar/polar.discounts.ts`, które wymagają zakresu `discounts:write` w `POLAR_ACCESS_TOKEN`:
 
 - `getPolarDiscounts` (`product: ["read"]`) pobiera rabaty organizacji i zostawia te z kodem; rabat bez kodu, który stosuje tylko API, nie jest kodem. Każdy wiersz pokazuje, ile odejmuje kod (procent albo stałą kwotę w każdej walucie), które płatności obejmuje (pierwszą, każdą albo płatności przez kilka miesięcy subskrypcji), ile razy go użyto wobec limitu, jego ostatni dzień i status: aktywny, zaplanowany przed początkiem, wykorzystany po dojściu do limitu albo wygasły po końcu, według `POLAR_DISCOUNT_STATUS` w `src/integrations/polar/polar.constants.ts`. Gdy Polar odmówi albo zawiedzie, strona to mówi i podaje zakres do sprawdzenia.
 - `createPolarDiscount` (`product: ["create"]`) pod przyciskiem **Nowy kod rabatowy** tworzy kod z nazwą, samym kodem, procentem w liczbie całkowitej albo stałą kwotą w `DEFAULT_CURRENCY_CODE`, płatnościami, które obejmuje, oraz opcjonalnie limitem użyć i ostatnim dniem, który kończy się o północy w strefie czasowej administratora. `polarDiscountZodSchemas.createDiscount` sprawdza kod według zasad Polara, od `POLAR_DISCOUNT_CODE_MIN_LENGTH` do `POLAR_DISCOUNT_CODE_MAX_LENGTH` liter i cyfr, a formularz odrzuca kod, którego używa już inny rabat.

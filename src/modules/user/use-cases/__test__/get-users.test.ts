@@ -16,7 +16,7 @@ import * as authServer from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { FLAG_FILTER } from "~/src/modules/_core/utils/pagination"
+import { FLAG_FILTER } from "~/src/modules/_core/constants/pagination"
 import { getUsersPageQuery, getUsersQuery } from "~/src/modules/user/use-cases/get-users"
 import { USER_STATUS } from "~/src/modules/user/user.constants"
 import { user } from "~/src/modules/user/user.schema"

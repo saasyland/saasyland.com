@@ -18,14 +18,13 @@ import {
   rerouteRevalidatedSession,
 } from "~/src/integrations/better-auth/auth.routes"
 import type { AuthSearch } from "~/src/integrations/better-auth/auth.zod"
+import { starCountQuery } from "~/src/integrations/github/github.star-query"
 import { resolveLocale } from "~/src/integrations/use-intl/i18n.middleware"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { ACCOUNT_MUTATION_KEYS } from "~/src/modules/account/account.constants"
 import { SESSION_QUERY_KEYS, SESSION_STALE_TIME_MS } from "~/src/modules/session/session.constants"
 import { type getCurrentSession, getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
-
-import { starCountQuery } from "~/src/lib/github"
 
 import { ROUTES } from "~/src/routes"
 

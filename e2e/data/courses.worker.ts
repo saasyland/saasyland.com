@@ -1,6 +1,6 @@
 import { drizzle } from "drizzle-orm/d1"
 
-import { MILLISECONDS_PER_SECOND, SECONDS_PER_HOUR } from "~/src/lib/duration"
+import { MILLISECONDS_PER_SECOND, SECONDS_PER_HOUR } from "~/src/modules/_core/constants/time"
 import { LESSON_ATTACHMENT_DOWNLOAD_TTL_SECONDS } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 import { signDownload } from "~/src/modules/lesson-attachment/lesson-attachment.download"
 import { attachmentObjectKey } from "~/src/modules/lesson-attachment/lesson-attachment.files"

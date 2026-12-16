@@ -4,23 +4,26 @@ import { join, relative } from "node:path"
 import process from "node:process"
 import * as zod from "zod"
 
+import { appHostsForMode } from "~/src/platform/hosts"
+
+import { CHANGELOG_DIRECTORY, ENTRY_KEY } from "~/src/integrations/fumadocs/fumadocs.constants"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { canonicalizePathname, deLocalizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
-import { ENVIRONMENT, appHostsForMode } from "~/src/modules/_core/constants/api"
+import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
 import { BLOG_TAG } from "~/src/data/blog"
 
 import { postMdxProblems } from "~/src/lib/blog-mdx"
-import { CHANGELOG_DIRECTORY, ENTRY_KEY, entryItems, pullRequestOf } from "~/src/lib/changelog"
-import { formOfAddressProblems } from "~/src/lib/forms-of-address"
+import { entryItems, pullRequestOf } from "~/src/lib/changelog"
 import { type TagGrammar, jsxTags, textOutsideJsxTags } from "~/src/lib/jsx-tags"
-import { noBreakSpaceProblems, percentSpaceProblems, productNameSpaceProblems } from "~/src/lib/no-break-spaces"
-import { packageVersionProblems } from "~/src/lib/package-versions"
 import { ROUTE_PATHS } from "~/src/lib/route-paths"
 import { buildTitle, sharedSnippetProblems, snippetLengthProblems, untranslatedSnippetProblems } from "~/src/lib/seo"
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
+import { formOfAddressProblems } from "~/scripts/forms-of-address"
+import { noBreakSpaceProblems, percentSpaceProblems, productNameSpaceProblems } from "~/scripts/no-break-spaces"
+import { packageVersionProblems } from "~/scripts/package-versions"
 import { FAILURE_EXIT_CODE } from "~/scripts/run-command"
 import { APP_DOMAIN } from "~/src/presentation/branding"
 

@@ -5,14 +5,16 @@ import { describe, expect, it, vi } from "vite-plus/test"
 
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
+import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
+import { ROBOTS } from "~/src/modules/_core/constants/seo"
+
 import { Route as AuthorRoute } from "~/src/routes/_site._marketing.authors.$author"
 import { Route as BlogPostRoute } from "~/src/routes/_site._marketing.blog.$"
 import { Route as BlogArchiveRoute } from "~/src/routes/_site._marketing.blog.page.$page"
 
 import { BLOG_ARCHIVE, BLOG_AUTHOR, BLOG_AUTHORS, BLOG_TAG } from "~/src/data/blog"
 
-import { BLOG_FEED_TYPE } from "~/src/lib/feed"
-import { ROBOTS, buildTitle } from "~/src/lib/seo"
+import { buildTitle } from "~/src/lib/seo"
 
 import { blogContent } from "~/src/presentation/components/custom/blog-content"
 import { landingNotesQuery } from "~/src/presentation/components/custom/landing-page/sections/notes-section"
@@ -297,7 +299,7 @@ describe("blog post loader", () => {
       href: `${APP_URL}/pl-PL${ROUTES.BLOG.FEED}`,
       rel: "alternate",
       title: buildTitle({ locale: "pl-PL", title: plPagesBlogMessages.metadata.title }),
-      type: BLOG_FEED_TYPE,
+      type: CONTENT_TYPE.RSS,
     })
   })
 

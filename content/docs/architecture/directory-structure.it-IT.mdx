@@ -22,8 +22,8 @@ src/
 ├── server.ts                        Worker entry
 ├── modules/
 │   ├── _core/
-│   │   ├── constants/               errors, api, locale, country, currency, timezone, pricing, ordering
-│   │   └── utils/                   localized-text, ordering, pagination, search, time-series, zod-fields
+│   │   ├── constants/               Hand-written values and their types, one file per topic
+│   │   └── utils/                   Functions, classes and Zod schemas built on those values
 │   └── <table>/
 │       ├── <table>.schema.ts
 │       ├── <table>.zod.ts
@@ -53,16 +53,17 @@ src/
 │   │       └── settings/
 │   ├── emails/                      React Email templates
 │   ├── styles/                      globals.css, docs.css, fonts.css, typeset.css, post-body-editor.css
-│   ├── theme/
+│   ├── theme/                       Theme constants and cn.config.ts, the class-merging configuration
 │   ├── branding/
 │   ├── assets/
 │   ├── document-assets.ts
 │   └── social-card.tsx              Social cards the build renders
 ├── data/                            Shared constants and literal lists, every menu
-├── lib/                             Utilities and server functions that own no table
+├── lib/                             Functions and server functions that own no table; no exported constant
 ├── hooks/                           Shared React hooks
 ├── providers/                       aria, motion, theme, translations
-├── platform/testing/                Test setup, binding mocks, RPC bridge
+├── platform/                        Hosts per build mode, the programs scripts start, deployment checks, missing-file recovery
+│   └── testing/                     Test setup, binding mocks, RPC bridge
 └── types/                           Router, use-intl, virtual module and feature declarations
 ```
 
@@ -70,15 +71,16 @@ src/
 
 - **File e cartelle usano il kebab-case.** I test si trovano in una cartella `__test__` adiacente.
 - **Le route si limitano a comporre.** Un file di route definisce il componente di pagina o di layout, `NAMESPACE` o `NAMESPACES`, il loader e `head`. Non contiene widget, dialog né definizioni di colonne.
-- **I moduli sono tabelle del database.** Crea `src/modules/<name>` solo per una tabella reale. Una server function che non lavora su una tabella va in `src/lib` (ad esempio `src/lib/github.ts`) oppure, se la usa una sola route, nel file di quella route.
+- **I moduli sono tabelle del database.** Crea `src/modules/<name>` solo per una tabella reale. Una server function che non lavora su una tabella va in `src/lib` (ad esempio `src/lib/blog-posts.ts`) oppure, se la usa una sola route, nel file di quella route.
 - **I componenti condivisi sono piatti.** Un componente usato in più parti del sito è un singolo file direttamente in `presentation/components/custom`.
 - **Una cartella per ogni parte del sito.** I componenti usati da una sola parte del sito si trovano in `admin/`, `app/`, `auth/`, `billing/`, `blog/`, `courses/`, `landing-page/`, `product-pages/` o `settings/`, che contiene le sezioni e le righe delle impostazioni condivise da `/app/settings` e `/admin/settings`. Le pagine admin hanno una propria cartella, come `admin/users/`. La landing page è suddivisa in `sections/` (un file per ogni sezione della pagina) e `components/` (le parti condivise dalle sezioni).
 - **Un widget, dialog, form o set di colonne per file.** Non dividere un componente in un wrapper e in un file `-content`.
 - **Nessuna cartella di helper annidata.** Le cartelle dei componenti non contengono mai sottocartelle `components/`, `constants/`, `hooks/`, `lib/` o `types/`, e nessun file helper `.ts` sta accanto a un componente. Una costante usata da un solo componente resta nel file di quel componente.
+- **Valori e funzioni stanno separati.** Una costante scritta a mano va in un file di costanti (`<table>.constants.ts`, `<vendor>.constants.ts` o `src/modules/_core/constants/`), e una funzione nel file `utils` corrispondente o in `src/lib`, che non esporta costanti. Tutto ciò che riguarda un fornitore sta nella sua cartella di `src/integrations`; vedi [File e nomi](/docs/conventions/files-and-naming).
 - **Le costanti condivise vanno in `src/data`.** La cartella contiene solo costanti ed elenchi letterali, senza funzioni, senza schemi e senza importare Zod; `src/__test__/source-layout.test.ts` fallisce quando un suo file esporta una funzione o importa Zod. Esempi: `MARKETING_SECTION_IDS` e le opzioni della CLI. Ciò che la piattaforma esegue è elencato dove viene eseguito: gli handler delle richieste e le riscritture dei documenti del Worker in `src/server.ts`, i plugin di Vite in `vite.config.ts` (vedi [Cosa eseguono il Worker e la build](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)).
 - **Ogni percorso va in `src/routes.ts`.** Ogni runtime carica quel file: il browser, il Worker, gli script Bun, Playwright, `vite.config.ts` e il progetto Remotion. Per questo dichiara i percorsi e non importa nulla (vedi [Percorsi e navigazione](/docs/conventions/routes#paths-and-navigation)).
 - **Ogni menu va in `src/data/navigation.ts`.** Lì i menu sono liste letterali, e il file importa solo `lucide-react`, `~/src/routes` e `~/src/data/navigation.constants`, perché il progetto Remotion legge il menu dell’admin e ha installati solo i pacchetti propri di Remotion.
-- **I controlli del sito online vanno in `src/lib/deployment.ts`**, come `LIVE_SITE_CHECKS`, accanto a `verifyDeployment`, che li richiede.
+- **I controlli del sito online vanno in `src/platform/deployment.ts`**, come `LIVE_SITE_CHECKS`, accanto a `verifyDeployment`, che li richiede.
 - **Le dichiarazioni di permesso vanno in `APP_STATEMENTS` in `src/integrations/better-auth/auth.access.ts`**, così che una persona revisioni ogni loro modifica, come revisiona chi può aprire le lezioni a pagamento in `src/modules/lesson/lesson.access.ts` e a quale codice arriva ogni evento dei webhook di Polar in `src/integrations/polar/polar.webhooks.ts`.
 - **I file generati non si modificano a mano.** Il plugin del router scrive `src/routeTree.gen.ts`, `bun run typegen` e ogni `vp dev` e `vp build` scrivono `.cloudflare/types/index.d.ts`, che Git ignora, mentre `bun run generate:cn` scrive `.source/`.
 

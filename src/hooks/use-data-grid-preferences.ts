@@ -4,9 +4,10 @@ import * as zod from "zod"
 
 import { DATA_GRID_DENSITIES, DATA_GRID_PIN } from "~/src/integrations/tanstack-table/table.features"
 
-import { PAGE_SIZES } from "~/src/modules/_core/utils/pagination"
+import { PAGE_SIZES } from "~/src/modules/_core/constants/pagination"
+import { WEB_STORAGE } from "~/src/modules/_core/constants/web-storage"
 
-import { WEB_STORAGE, withWebStorage } from "~/src/lib/web-storage"
+import { withWebStorage } from "~/src/lib/web-storage"
 
 import { APP_DOMAIN } from "~/src/presentation/branding"
 

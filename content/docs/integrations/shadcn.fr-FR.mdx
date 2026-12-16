@@ -10,7 +10,7 @@ Les primitives de `src/presentation/components/shadcn/` sont des composants shad
 
 ## Noms de classes
 
-Importez `cn` depuis `~/src/lib/cn`. Sa configuration dans `src/lib/cn.config.ts` enregistre l’échelle typographique personnalisée `text-*`, de sorte que la fusion des classes conserve ces classes ; `bun run generate:cn` construit les tables de correspondance dans `.source/cn-tables.ts`. Les classes conditionnelles utilisent la syntaxe objet :
+Importez `cn` depuis `~/src/lib/cn`. Sa configuration dans `src/presentation/theme/cn.config.ts` enregistre l’échelle typographique personnalisée `text-*`, de sorte que la fusion des classes conserve ces classes ; `bun run generate:cn` construit les tables de correspondance dans `.source/cn-tables.ts`. Les classes conditionnelles utilisent la syntaxe objet :
 
 ```tsx
 className={cn("flex items-center gap-4 border-b", {

@@ -5,7 +5,7 @@ import { Link } from "@tanstack/react-router"
 import { History } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { PREVIEW_PAGE_SIZE } from "~/src/modules/_core/utils/pagination"
+import { PREVIEW_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 import { AUDIT_LOG_ACTION_TARGETS, AUDIT_LOG_TARGET } from "~/src/modules/audit-log/audit-log.constants"
 import type { AuditLog } from "~/src/modules/audit-log/audit-log.types"
 import { getAuditLogPageQuery } from "~/src/modules/audit-log/use-cases/get-audit-log"

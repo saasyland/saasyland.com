@@ -3,7 +3,8 @@ import type { Locator, Page } from "@playwright/test"
 import germanSuggestion from "~/messages/de-DE/locale-suggestion.json" with { type: "json" }
 import navigation from "~/messages/en-US/components.custom.navigation.json" with { type: "json" }
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
-import { LOCALE_SUGGESTION_ATTRIBUTE, LOCALE_SUGGESTION_STORAGE } from "~/src/lib/locale-suggestion"
+
+import { LOCALE_SUGGESTION_ATTRIBUTE, LOCALE_SUGGESTION_STORAGE } from "~/src/modules/_core/constants/locale"
 import { ROUTES } from "~/src/routes"
 import { COLOR_SCHEMES, accessibilityViolations } from "~/e2e/fixtures/accessibility"
 import { expect, test } from "~/e2e/fixtures/test"

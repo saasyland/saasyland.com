@@ -7,10 +7,10 @@ import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test"
 import { TranslationsProvider } from "~/src/providers/translations-provider"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { ROBOTS } from "~/src/modules/_core/constants/seo"
 
 import { Route as RootRoute } from "~/src/routes/__root"
 
-import { ROBOTS } from "~/src/lib/seo"
 import { isStaleBuildError } from "~/src/lib/stale-build"
 
 import sonnerMessages from "~/messages/pl-PL/components.shadcn.sonner.json"

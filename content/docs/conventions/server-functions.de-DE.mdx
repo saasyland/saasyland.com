@@ -117,12 +117,13 @@ Servercode wirft `AppError` mit einem Code aus `ERROR_CODES` in `src/modules/_co
 
 ## Wo Serverfunktionen liegen
 
-| Serverfunktion                                              | Liegt in                                                                   |
-| ----------------------------------------------------------- | -------------------------------------------------------------------------- |
-| Liest oder schreibt eine Tabelle                            | `src/modules/<table>/use-cases/<verb>-<noun>.ts`                           |
-| Wird nur von einer Route genutzt und besitzt keine Tabelle  | Diese Routendatei                                                          |
-| Liest einen externen Dienst oder Inhalte, gemeinsam genutzt | `src/lib/<topic>.ts`, wie `getStarCount` in `src/lib/github.ts`            |
-| Nur auf dem Server, nie vom Browser aufgerufen              | Eine einfache `async`-Funktion in einer als `server-only` markierten Datei |
+| Serverfunktion                                             | Liegt in                                                                                           |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Liest oder schreibt eine Tabelle                           | `src/modules/<table>/use-cases/<verb>-<noun>.ts`                                                   |
+| Wird nur von einer Route genutzt und besitzt keine Tabelle | Diese Routendatei                                                                                  |
+| Liest Inhalte, gemeinsam genutzt                           | `src/lib/<topic>.ts`, wie `getBlogPosts` in `src/lib/blog-posts.ts`                                |
+| Ruft die API eines Anbieters auf                           | `src/integrations/<vendor>/`, wie `getStarCount` in `src/integrations/github/github.star-query.ts` |
+| Nur auf dem Server, nie vom Browser aufgerufen             | Eine einfache `async`-Funktion in einer als `server-only` markierten Datei                         |
 
 Komponenten importieren niemals `db`, `env` aus `cloudflare:workers` oder einen Anbieter-Client. Sie rufen Serverfunktionen über Query- und Mutation-Optionen auf.
 

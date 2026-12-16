@@ -11,16 +11,10 @@ import { BUILD_FILES_PATH_PREFIX } from "~/src/data/static-files"
 import { DOCS_CONTENT_ID } from "~/src/data/navigation.constants"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { CHANGELOG_DIRECTORY, ENTRY_ORIGIN, entryItems, originOf, readChangelog } from "~/src/lib/changelog"
+import { entryItems, originOf, readChangelog } from "~/src/lib/changelog"
+import { CHANGELOG_DATE_FORMAT, CHANGELOG_DIRECTORY, ENTRY_ORIGIN } from "~/src/integrations/fumadocs/fumadocs.constants"
 import ukrainianFumadocs from "~/messages/uk-UA/fumadocs.json" with { type: "json" }
-import {
-  CHANGELOG_DATE_FORMAT,
-  changelogDateName,
-  changelogPageCount,
-  changelogPageDays,
-  changelogPageOf,
-  changelogPagePath,
-} from "~/src/lib/changelog-page"
+import { changelogDateName, changelogPageCount, changelogPageDays, changelogPageOf, changelogPagePath } from "~/src/lib/changelog-page"
 import { APP_GITHUB_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 import { expect, test } from "~/e2e/fixtures/test"

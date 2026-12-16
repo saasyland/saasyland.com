@@ -103,7 +103,7 @@ const getOrders = paginationSchema.extend({
 })
 ```
 
-`numberRangeField`, `dateRangeField` e os limites `SEARCH_MAX_LENGTH`, `MAX_SORTED_COLUMNS` e `MAX_FILTER_VALUES` vêm de `src/modules/_core/utils/`, os mesmos valores que a grade usa, de modo que a caixa de busca aceita <RepositoryFact name="dataGridSearchMaxLength" /> caracteres e a grade ordena por até <RepositoryFact name="dataGridMaxSortedColumns" /> colunas. `getOrders` transforma cada filtro em SQL; um intervalo de valores em dinheiro compara cada pedido na sua própria moeda com `inMinorUnits`.
+`numberRangeField`, `dateRangeField` e os limites `SEARCH_MAX_LENGTH`, `MAX_SORTED_COLUMNS` e `MAX_FILTER_VALUES` vêm de `src/modules/_core/utils/` e `src/modules/_core/constants/`, os mesmos valores que a grade usa, de modo que a caixa de busca aceita <RepositoryFact name="dataGridSearchMaxLength" /> caracteres e a grade ordena por até <RepositoryFact name="dataGridMaxSortedColumns" /> colunas. `getOrders` transforma cada filtro em SQL; um intervalo de valores em dinheiro compara cada pedido na sua própria moeda com `inMinorUnits`.
 
 Pré-carregue a primeira página no loader da rota com `context.queryClient.query({ ...getOrdersQuery, staleTime: "static" })`; a primeira requisição da grade gera a mesma chave de query.
 

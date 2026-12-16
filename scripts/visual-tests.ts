@@ -3,7 +3,7 @@ import process from "node:process"
 import { setTimeout as sleep } from "node:timers/promises"
 import * as zod from "zod"
 
-import { PACKAGE_EXECUTABLE, SYSTEM_EXECUTABLE, packageExecutable, systemExecutable } from "~/src/lib/executables"
+import { PACKAGE_EXECUTABLE, SYSTEM_EXECUTABLE, packageExecutable, systemExecutable } from "~/src/platform/executables"
 
 import { VISUAL_BROWSER_VARIABLE, VISUAL_PROJECT } from "~/e2e/data/visual"
 import { SERVER_URL } from "~/playwright.config"

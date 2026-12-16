@@ -5,8 +5,7 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { COUNTRY_CODES } from "~/src/modules/_core/constants/country"
 import { CURRENCY_CODES } from "~/src/modules/_core/constants/currency"
 import { FIRST_POSITION } from "~/src/modules/_core/constants/ordering"
-
-export const MIN_FIELD_LENGTH = 1
+import { MIN_FIELD_LENGTH, SLUG_MAX_LENGTH } from "~/src/modules/_core/constants/zod-fields"
 
 export const idField = zod.string().min(MIN_FIELD_LENGTH)
 
@@ -17,8 +16,6 @@ export const localeField = zod.enum(I18N.SUPPORTED_LOCALES)
 export const currencyCodeField = zod.string().toUpperCase().pipe(zod.enum(CURRENCY_CODES))
 
 export const countryCodeField = zod.string().toUpperCase().pipe(zod.enum(COUNTRY_CODES))
-
-export const SLUG_MAX_LENGTH = 96
 
 export const slugField = zod
   .string()

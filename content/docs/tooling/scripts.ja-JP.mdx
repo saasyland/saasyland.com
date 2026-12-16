@@ -112,7 +112,7 @@ metaDescription: "package.json のすべてのスクリプトと、その実行�
 
 | スクリプト        | 実行内容                                                                                                                                                                                                                                                                                                       |
 | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `generate:cn`     | `src/lib/cn.config.ts` から `.source/cn-tables.ts` にクラスマージ用のテーブルを生成します                                                                                                                                                                                                                      |
+| `generate:cn`     | `src/presentation/theme/cn.config.ts` から `.source/cn-tables.ts` にクラスマージ用のテーブルを生成します                                                                                                                                                                                                       |
 | `generate:routes` | `scripts/generate-routes.ts`: 開発サーバーもビルドも使わずに Vite の設定を解決し、TanStack Start のプラグインに `src/routeTree.gen.ts` を書き出させます                                                                                                                                                        |
 | `typegen`         | `vp exec cf workers types --mode development` で `.cloudflare/types/index.d.ts`（`cloudflare.config.ts` から推論した `Env` 型と Workers ランタイムの型）を書き出し、続いて `generate:cn`                                                                                                                       |
 | `deps:audit`      | `scripts/audit-dependencies.ts`: 本番依存関係に `bun audit` を実行し、`src/data/dependency-audit.ts` に有効な例外のない high または critical のアドバイザリーがあれば失敗します。[依存関係](/docs/conventions/dependencies#security-advisories)を参照                                                          |
@@ -129,7 +129,7 @@ metaDescription: "package.json のすべてのスクリプトと、その実行�
 
 ## スクリプトがプログラムを起動する方法 [#how-scripts-start-programs]
 
-スクリプトもテストもビルドの各ステップも、`PATH` で名前を引いてプログラムを起動することはありません。`bun run` はプロジェクトとその上にあるすべてのフォルダーの `node_modules/.bin` を `PATH` の先頭に置くため、パッケージや上位のフォルダーがそこに独自の `git` を置けてしまいます。そこで `src/lib/executables.ts` が各プログラムに絶対パスを与えます。
+スクリプトもテストもビルドの各ステップも、`PATH` で名前を引いてプログラムを起動することはありません。`bun run` はプロジェクトとその上にあるすべてのフォルダーの `node_modules/.bin` を `PATH` の先頭に置くため、パッケージや上位のフォルダーがそこに独自の `git` を置けてしまいます。そこで `src/platform/executables.ts` が各プログラムに絶対パスを与えます。
 
 - Bun は実行中のプロセス自身、`process.execPath` です。開発サーバーのように `bun run` が起動した Node のプロセスでは、`bun run` が `npm_execpath` に設定する Bun を使います（`packageManagerExecutable`）。
 - `bun.lock` がインストールするパッケージ（`vp` や `playwright`、`remotion/` の `remotion` など）は、そのプロジェクト自身の `node_modules/.bin` から実行します（`packageExecutable`）。

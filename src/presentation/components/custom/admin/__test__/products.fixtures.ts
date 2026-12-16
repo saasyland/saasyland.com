@@ -1,12 +1,11 @@
 import type { QueryClient } from "@tanstack/react-query"
 
 import { POLAR_PRICE_TYPE, POLAR_PRODUCT_STATUS, POLAR_PRODUCT_VISIBILITY } from "~/src/integrations/polar/polar.constants"
+import { type PolarCatalogueProduct, polarProductsQuery } from "~/src/integrations/polar/polar.products"
 
 import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
 import { POLAR_READ } from "~/src/modules/order/order.constants"
 import { productSalesQuery } from "~/src/modules/order/use-cases/get-product-sales"
-
-import { type PolarCatalogueProduct, polarProductsQuery } from "~/src/lib/polar-catalogue"
 
 export const adminPolarProduct = (overrides: Partial<PolarCatalogueProduct> = {}): PolarCatalogueProduct => ({
   description: "The starter with every module",

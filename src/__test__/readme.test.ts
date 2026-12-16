@@ -8,10 +8,13 @@ import { seededAccounts } from "virtual:repository-tables"
 import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
+import { LIVE_SITE_CHECKS, LIVE_SITE_CHECK_RETRY_DELAYS_MS } from "~/src/platform/deployment"
+import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
+
 import { DEFAULT_ROLE_CODE, ROLE_VALUES } from "~/src/integrations/better-auth/auth.roles"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { PERIODS } from "~/src/modules/_core/utils/time-series"
+import { PERIODS } from "~/src/modules/_core/constants/time-series"
 import { COURSE_COVER_PATH_PREFIX, COURSE_COVER_SIZE, COURSE_COVER_WIDTHS } from "~/src/modules/course/course.cover"
 import { LICENSE_TIERS } from "~/src/modules/license/license.constants"
 import { RECIPIENT_EMAILS_PER_HOUR } from "~/src/modules/rate-limit/rate-limit.constants"
@@ -22,8 +25,6 @@ import { FOOTER_COLUMN } from "~/src/data/navigation.constants"
 import { REFUND_TERMS } from "~/src/data/refunds"
 import { IMMUTABLE_FILE_PATH_PREFIXES, MEDIA_PATH_PREFIX } from "~/src/data/static-files"
 
-import { LIVE_SITE_CHECKS, LIVE_SITE_CHECK_RETRY_DELAYS_MS } from "~/src/lib/deployment"
-import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/executables"
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 import { codeUnitOrder } from "~/src/lib/sort-order"
 

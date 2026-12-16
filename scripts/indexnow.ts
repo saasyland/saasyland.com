@@ -1,9 +1,9 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import process from "node:process"
 
-import { DEPLOYED_HOSTS, ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { changedPages, readSitemapPages, sitemapPagesSchema, submitToIndexNow } from "~/src/integrations/indexnow/indexnow"
 
-import { changedPages, readSitemapPages, sitemapPagesSchema, submitToIndexNow } from "~/src/lib/indexnow"
+import { DEPLOYED_HOSTS, ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
 import { scriptArguments } from "~/scripts/run-command"
 

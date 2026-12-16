@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
+import { SITE_ICONS, SOCIAL_IMAGE, SVG_ICON, WEB_MANIFEST } from "~/src/modules/_core/constants/seo"
+
 import { THEME } from "~/src/presentation/theme"
 
-import { SITE_ICONS, SITE_ICON_LINKS, SOCIAL_IMAGE, THEME_COLOR_META, WEB_MANIFEST } from "~/src/lib/seo"
-import { SVG_ICON, WEB_MANIFEST_CONTENT, icoFile } from "~/src/lib/site-icons"
+import { SITE_ICON_LINKS, THEME_COLOR_META } from "~/src/lib/seo"
+import { WEB_MANIFEST_CONTENT, icoFile } from "~/src/lib/site-icons"
 
 import { APP_LOGO_PATH, APP_NAME } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"

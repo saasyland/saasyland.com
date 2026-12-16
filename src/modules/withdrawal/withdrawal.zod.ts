@@ -2,7 +2,8 @@ import * as zod from "zod"
 
 import { emailSchema, nameSchema } from "~/src/integrations/better-auth/auth.zod"
 
-import { MIN_FIELD_LENGTH, idField, localeField } from "~/src/modules/_core/utils/zod-fields"
+import { MIN_FIELD_LENGTH } from "~/src/modules/_core/constants/zod-fields"
+import { idField, localeField } from "~/src/modules/_core/utils/zod-fields"
 import { WITHDRAWAL_REFERENCE_MAX_LENGTH } from "~/src/modules/withdrawal/withdrawal.constants"
 
 const referenceField = zod

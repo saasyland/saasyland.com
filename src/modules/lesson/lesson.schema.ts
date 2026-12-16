@@ -3,8 +3,8 @@ import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqli
 
 import { timestamps } from "~/src/integrations/drizzle-orm/drizzle.columns"
 
+import { SLUG_MAX_LENGTH } from "~/src/modules/_core/constants/zod-fields"
 import type { LocalizedText } from "~/src/modules/_core/utils/localized-text"
-import { SLUG_MAX_LENGTH } from "~/src/modules/_core/utils/zod-fields"
 import { chapter } from "~/src/modules/chapter/chapter.schema"
 import { course } from "~/src/modules/course/course.schema"
 import { lessonAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.schema"

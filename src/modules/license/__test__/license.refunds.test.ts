@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vite-plus/test"
 
+import { MILLISECONDS_PER_DAY, MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import { FIRST_USE, REFUND_ELIGIBILITY } from "~/src/modules/license/license.constants"
 import { refundDeadline, refundEligibility, refundEligibilityValues } from "~/src/modules/license/license.refunds"
 
 import { REFUND_TERMS } from "~/src/data/refunds"
-
-import { MILLISECONDS_PER_DAY, MILLISECONDS_PER_SECOND } from "~/src/lib/duration"
 
 const PURCHASED_AT = new Date("2026-11-02T15:30:00.000Z")
 const PERIOD_END = new Date(PURCHASED_AT.getTime() + REFUND_TERMS.WITHDRAWAL_DAYS * MILLISECONDS_PER_DAY)

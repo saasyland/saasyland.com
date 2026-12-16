@@ -3,30 +3,48 @@ title: "Core shared kernel"
 description: "The error codes, HTTP constants, catalogues, Zod fields and use-case inputs in src/modules/_core that every module is built from."
 ---
 
-`src/modules/_core` is the only module folder that does not own a table. It holds only the foundation that the modules' schemas, Zod schemas and use cases are built from, so no module redefines it: the error codes, the HTTP and environment constants, the locale, time zone, country and currency catalogues with the store currency, the shared Zod fields and localized text, and the pagination, ordering, search and time-range inputs.
+`src/modules/_core` is the only module folder that does not own a table. It holds only the foundation that the modules' schemas, Zod schemas and use cases are built from, so no module redefines it: the error codes, the HTTP and environment constants, the locale, time zone, country and currency catalogues with the store currency, the shared Zod fields and localized text, and the pagination, ordering, search and time-range inputs. `constants/` holds the hand-written values and their types, and `utils/` the functions, classes and Zod schemas built from them.
 
 ## Constants
 
-| File                    | Contents                                                                                                                                                                        |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `constants/errors.ts`   | `ERROR_CODES`, the `ErrorCode` type and the `AppError` class                                                                                                                    |
-| `constants/api.ts`      | `HTTP_STATUS`, `HTTP_METHOD`, `CONTENT_TYPE` with `withUtf8Charset`, the `cf-ipcountry` and `cf-connecting-ip` header names, the security headers, allowed hosts per build mode |
-| `constants/locale.ts`   | The `LOCALES` catalog, `LocaleCode`, `getLocaleName` and `getLocaleDirection`                                                                                                   |
-| `constants/country.ts`  | The `COUNTRIES` catalog, `CountryCode` and `requestCountry`, which reads `cf-ipcountry` as a catalog code and Tor (`T1`), unknown (`XX`) or any other value as none             |
-| `constants/currency.ts` | The `CURRENCIES` catalog, `CurrencyCode`, and `toMinorUnits` and `fromMinorUnits`, which convert an amount to and from the currency's minor units                               |
-| `constants/timezone.ts` | The `TIMEZONES` catalog and `TimezoneCode`                                                                                                                                      |
-| `constants/pricing.ts`  | The store currency `DEFAULT_CURRENCY_CODE` and the currency formatting `CURRENCY_FORMAT`                                                                                        |
-| `constants/ordering.ts` | `FIRST_POSITION`, the place of the first item in an ordered list                                                                                                                |
+| File                          | Contents                                                                                                                                                                                                                                    |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `constants/errors.ts`         | `ERROR_CODES` and the `ErrorCode` type                                                                                                                                                                                                      |
+| `constants/api.ts`            | `HTTP_STATUS`, `HTTP_METHOD`, `CONTENT_TYPE`, the `cf-ipcountry` and `cf-connecting-ip` header names, the security headers, the environments and deployed hosts, the nonce length, the Fetch Metadata values and the sitemap's cache policy |
+| `constants/locale.ts`         | The `LOCALES` catalog, `LocaleCode`, and the storage key, attribute and states of the language suggestion                                                                                                                                   |
+| `constants/country.ts`        | The `COUNTRIES` catalog and `CountryCode`                                                                                                                                                                                                   |
+| `constants/currency.ts`       | The `CURRENCIES` catalog and `CurrencyCode`                                                                                                                                                                                                 |
+| `constants/timezone.ts`       | The `TIMEZONES` catalog and `TimezoneCode`                                                                                                                                                                                                  |
+| `constants/pricing.ts`        | The store currency `DEFAULT_CURRENCY_CODE` and the currency formatting `CURRENCY_FORMAT`                                                                                                                                                    |
+| `constants/ordering.ts`       | `FIRST_POSITION`, the place of the first item in an ordered list                                                                                                                                                                            |
+| `constants/time.ts`           | The units of time, such as `MILLISECONDS_PER_DAY` and `SECONDS_PER_HOUR`                                                                                                                                                                    |
+| `constants/file-size.ts`      | The units of file size, `BYTES_PER_KILOBYTE`, `BYTES_PER_MEGABYTE`, `BYTES_PER_GIGABYTE` and `BYTES_PER_MEBIBYTE`                                                                                                                           |
+| `constants/encoding.ts`       | `HEX_DIGITS_PER_BYTE`, the length of a byte written in hexadecimal                                                                                                                                                                          |
+| `constants/web-storage.ts`    | `WEB_STORAGE`, the names of the browser's local and session storage                                                                                                                                                                         |
+| `constants/preload.ts`        | How a page preloads its entry script and when it loads the rest: `MODULE_PRELOAD`, `ENTRY_PRELOAD_PRIORITY`, `IDLE_FALLBACK_DELAY_MS` and `PRELOAD_INTERACTION_EVENTS`                                                                      |
+| `constants/text.ts`           | `RICH_TEXT_CODE_MARK`, the mark of inline code in rich text                                                                                                                                                                                 |
+| `constants/security-txt.ts`   | `SECURITY_TXT_FIELD`, the field names of `/.well-known/security.txt`                                                                                                                                                                        |
+| `constants/seo.ts`            | The robots directives, the sizes of the social image and the site icons, the web app manifest, the width of a search snippet, and the schema.org nodes of the organization, the website and the breadcrumbs                                 |
+| `constants/localized-text.ts` | The length limits of a localized text and list, such as `LOCALIZED_TEXT_MAX_LENGTH`                                                                                                                                                         |
+| `constants/pagination.ts`     | The page sizes with `DEFAULT_PAGE_SIZE`, the limits of sorting, search text and filters, and the two values of a yes-or-no filter                                                                                                           |
+| `constants/search.ts`         | The length limits of the admin search text, the number of hits and how long they stay fresh                                                                                                                                                 |
+| `constants/time-series.ts`    | The time ranges and periods with their defaults and days, and the day and month buckets with their SQL formats                                                                                                                              |
+| `constants/zod-fields.ts`     | `MIN_FIELD_LENGTH` and `SLUG_MAX_LENGTH`, the limits of the shared Zod fields                                                                                                                                                               |
 
-The catalogues live here because the foundation is built from them: `countryCodeField` and `currencyCodeField`, the order, product and subscription schemas, the user constants and the default currency of a product. The locale catalog lists every known locale; the locales the application serves are `I18N.SUPPORTED_LOCALES` in `src/integrations/use-intl/i18n.config.ts`. Data that no schema or use case is built from goes to `src/data`, which holds only constants and literal lists, and generic helpers go to `src/lib`. A test in `src/__test__/module-tables.test.ts` fails when a file in `_core` is not described on this page, so a new one is a decision, not a habit.
+The catalogues live here because the foundation is built from them: `countryCodeField` and `currencyCodeField`, the order, product and subscription schemas, the user constants and the default currency of a product. The locale catalog lists every known locale; the locales the application serves are `I18N.SUPPORTED_LOCALES` in `src/integrations/use-intl/i18n.config.ts`. Data that no schema or use case is built from goes to `src/data`, which holds only constants and literal lists, and generic helpers go to `src/lib`, which exports no constant. A test in `src/__test__/module-tables.test.ts` fails when a file in `_core` is not described on this page, so a new one is a decision, not a habit.
 
 ## Utilities
 
+- `utils/errors.ts`: `AppError`, the error class server functions throw
+- `utils/content-type.ts`: `withUtf8Charset`, which adds `charset=utf-8` to a text content type
+- `utils/locale.ts`: `isLocaleCode`, `getLocaleName` and `getLocaleDirection`
+- `utils/country.ts`: `requestCountry`, which reads `cf-ipcountry` as a catalog code and Tor (`T1`), unknown (`XX`) or any other value as none
+- `utils/currency.ts`: `toMinorUnits` and `fromMinorUnits`, which convert an amount to and from the currency's minor units
 - `utils/localized-text.ts`: `LocalizedText`, a text per locale stored as JSON, `localizedTextSchema`, which requires `en-US` and allows at most <RepositoryFact name="localizedTextMaxLength" /> characters per text, and `localize`, which falls back to `en-US`
 - `utils/ordering.ts`: `nextPosition`, the highest `position` plus one, and `reorder`, which moves an item to a place among its siblings, keeps a place past either end at that end, numbers the list from `FIRST_POSITION` and returns only the items whose `position` changes; the course, chapter, lesson and material use cases keep `position` dense with them
-- `utils/pagination.ts`: `paginationSchema` (`pageIndex`, `pageSize`) and `DEFAULT_PAGE_SIZE`
-- `utils/search.ts`: `searchSchema` and `localizedSearchSchema`, the input of the admin search use cases, their length limits and the `SearchHit` they return
-- `utils/time-series.ts`: `PERIODS`, `PERIOD_DAYS` and `periodSchema`, the periods of the admin dashboard, `TIME_RANGES` and `timeRangeSchema`, the ranges of the analytics page, `timeSeries`, the day or month buckets of a period or range, `previousTimeSeries`, the same number of buckets just before it, and `pointsOf`, which gives a bucket without a value zero
+- `utils/pagination.ts`: `paginationSchema` (`pageIndex`, `pageSize`) and the search, choice, yes-or-no and sorting fields of a list's input
+- `utils/search.ts`: `searchSchema` and `localizedSearchSchema`, the input of the admin search use cases, and the `SearchHit` they return
+- `utils/time-series.ts`: `periodSchema`, the period of the admin dashboard, `timeRangeSchema`, the range of the analytics page, `timeSeries`, the day or month buckets of a period or range, `previousTimeSeries`, the same number of buckets just before it, and `pointsOf`, which gives a bucket without a value zero
 - `utils/zod-fields.ts`: reusable Zod fields such as `idField`, `localeField`, `positionField` (a whole number from `FIRST_POSITION`) and `slugField`
 
 ## Errors
@@ -46,6 +64,10 @@ export const ERROR_CODES = {
 } as const
 
 export type ErrorCode = (typeof ERROR_CODES)[keyof typeof ERROR_CODES]
+```
+
+```ts
+import type { ErrorCode } from "~/src/modules/_core/constants/errors"
 
 export class AppError extends Error {
   readonly code: ErrorCode

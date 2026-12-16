@@ -10,8 +10,7 @@ import {
   VALUE_ELEMENT,
   headingEndingProblems,
   unpunctuatedEndingProblems,
-} from "~/src/lib/heading-punctuation"
-
+} from "~/scripts/heading-punctuation"
 import {
   type ComponentReference,
   KEY_SEPARATOR,

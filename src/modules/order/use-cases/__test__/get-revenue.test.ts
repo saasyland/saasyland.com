@@ -10,7 +10,7 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { TIME_BUCKET, TIME_RANGE } from "~/src/modules/_core/utils/time-series"
+import { TIME_BUCKET, TIME_RANGE } from "~/src/modules/_core/constants/time-series"
 import { orderRow } from "~/src/modules/order/__test__/fixtures/order"
 import { order } from "~/src/modules/order/order.schema"
 import { revenueQuery } from "~/src/modules/order/use-cases/get-revenue"

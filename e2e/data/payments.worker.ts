@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm"
 import { drizzle } from "drizzle-orm/d1"
 
-import { MILLISECONDS_PER_DAY } from "~/src/lib/duration"
+import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
 import { order } from "~/src/modules/order/order.schema"
 import {
   TEST_BUYER_ORDERS,

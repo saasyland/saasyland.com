@@ -11,7 +11,7 @@ import * as zod from "zod"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { CLI_PACKAGE_SPEC, PACKAGE_MANAGER } from "~/src/data/cli"
-import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/executables"
+import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
 
 const ENV = systemExecutable(SYSTEM_EXECUTABLE.ENV)
 

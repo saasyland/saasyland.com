@@ -9,8 +9,9 @@ import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
-import { AppError, ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { getLocaleName } from "~/src/modules/_core/constants/locale"
+import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { AppError } from "~/src/modules/_core/utils/errors"
+import { getLocaleName } from "~/src/modules/_core/utils/locale"
 import {
   INVITATION_LIFETIME_DAYS,
   INVITATION_MUTATION_KEYS,

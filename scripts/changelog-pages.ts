@@ -3,7 +3,7 @@ import { join, relative } from "node:path"
 import type { Plugin } from "vite-plus"
 
 import { type ChangelogPages, listChangelogEntries, listChangelogPages } from "../src/integrations/fumadocs/fumadocs.changelog.ts"
-import { CHANGELOG_DIRECTORY } from "../src/lib/changelog.ts"
+import { CHANGELOG_DIRECTORY } from "../src/integrations/fumadocs/fumadocs.constants.ts"
 import { toScriptJson } from "../src/lib/script-json.ts"
 
 const MODULE_ID = "virtual:changelog-pages"

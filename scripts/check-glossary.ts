@@ -2,6 +2,8 @@ import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import process from "node:process"
 
+import { codeUnitOrder } from "~/src/lib/sort-order"
+
 import {
   type CopyProblem,
   courseFileProblems,
@@ -9,10 +11,8 @@ import {
   mdxFileProblems,
   messageFileProblems,
   metaFileProblems,
-} from "~/src/lib/glossary-copy"
-import { GLOSSARIES, type Glossary } from "~/src/lib/glossary-terms"
-import { codeUnitOrder } from "~/src/lib/sort-order"
-
+} from "~/scripts/glossary-copy"
+import { GLOSSARIES, type Glossary } from "~/scripts/glossary-terms"
 import { FAILURE_EXIT_CODE } from "~/scripts/run-command"
 
 const REPOSITORY_DIR = join(import.meta.dirname, "..")

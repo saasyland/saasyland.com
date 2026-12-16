@@ -117,12 +117,13 @@ Le code serveur lève une `AppError` avec un code de `ERROR_CODES`, défini dans
 
 ## Où placer les fonctions serveur
 
-| Fonction serveur                                           | Se trouve dans                                                      |
-| ---------------------------------------------------------- | ------------------------------------------------------------------- |
-| Lit ou écrit une table                                     | `src/modules/<table>/use-cases/<verb>-<noun>.ts`                    |
-| Utilisée par une seule route et ne possède aucune table    | Ce fichier de route                                                 |
-| Lit un service externe ou du contenu, partagée             | `src/lib/<topic>.ts`, comme `getStarCount` dans `src/lib/github.ts` |
-| Exclusivement serveur, jamais appelée depuis le navigateur | Une simple fonction `async` dans un fichier marqué `server-only`    |
+| Fonction serveur                                           | Se trouve dans                                                                                         |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Lit ou écrit une table                                     | `src/modules/<table>/use-cases/<verb>-<noun>.ts`                                                       |
+| Utilisée par une seule route et ne possède aucune table    | Ce fichier de route                                                                                    |
+| Lit du contenu, partagée                                   | `src/lib/<topic>.ts`, comme `getBlogPosts` dans `src/lib/blog-posts.ts`                                |
+| Appelle l’API d’un service tiers                           | `src/integrations/<vendor>/`, comme `getStarCount` dans `src/integrations/github/github.star-query.ts` |
+| Exclusivement serveur, jamais appelée depuis le navigateur | Une simple fonction `async` dans un fichier marqué `server-only`                                       |
 
 Les composants n’importent jamais `db`, `env` de `cloudflare:workers` ni le client d’un fournisseur. Ils appellent les fonctions serveur via les options de query et de mutation.
 

@@ -1,9 +1,7 @@
 import type { Manifest, RouterManagedTag } from "@tanstack/react-router"
 import * as zod from "zod"
 
-export const MODULE_PRELOAD = "modulepreload"
-
-export const ENTRY_PRELOAD_PRIORITY = "low"
+import { ENTRY_PRELOAD_PRIORITY, MODULE_PRELOAD } from "~/src/modules/_core/constants/preload"
 
 const modulePreloadSchema = zod.object({ href: zod.string(), rel: zod.literal(MODULE_PRELOAD) })
 

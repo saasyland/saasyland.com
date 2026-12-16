@@ -5,8 +5,7 @@ import * as zod from "zod"
 import type { ProviderDouble } from "~/src/platform/testing/mocks/providers"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-
-import { MILLISECONDS_PER_SECOND } from "~/src/lib/duration"
+import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 
 import { BREACHED_PASSWORD_SHA1 } from "~/e2e/data/accounts"
 import { githubTestIdentity } from "~/e2e/data/github"

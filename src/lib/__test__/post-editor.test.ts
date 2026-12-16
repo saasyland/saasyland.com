@@ -19,17 +19,15 @@ import { takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { auth } from "~/src/integrations/better-auth/auth.server"
+import { GITHUB_CHECK_CONCLUSION, GITHUB_MAIN_BRANCH, POST_PUBLISH, POST_SAVE } from "~/src/integrations/github/github.constants"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 
 import { BLOG_AUTHOR } from "~/src/data/blog"
-import { GITHUB_CHECK_CONCLUSION, GITHUB_MAIN_BRANCH } from "~/src/data/github"
 
 import {
-  POST_PUBLISH,
-  POST_SAVE,
   draftBranch,
   isValidPostSource,
   postEditorQuery,

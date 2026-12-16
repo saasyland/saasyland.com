@@ -9,7 +9,7 @@ import { type Permission, hasPermission } from "~/src/integrations/better-auth/a
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
-import { DEFAULT_PERIOD, PERIODS } from "~/src/modules/_core/utils/time-series"
+import { DEFAULT_PERIOD, PERIODS } from "~/src/modules/_core/constants/time-series"
 
 import { cn } from "~/src/lib/cn"
 import { searchChoice } from "~/src/lib/search-params"

@@ -9,11 +9,10 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
 import { NEWSLETTER_ISSUE_STATUS } from "~/src/modules/newsletter-issue/newsletter-issue.constants"
 import { newsletterIssue } from "~/src/modules/newsletter-issue/newsletter-issue.schema"
 import { getNewsletterIssuesPageQuery, getNewsletterIssuesQuery } from "~/src/modules/newsletter-issue/use-cases/get-newsletter-issues"
-
-import { MILLISECONDS_PER_DAY } from "~/src/lib/duration"
 
 const POLISH = "pl-PL"
 const NOW = Date.parse("2026-11-20T10:00:00.000Z")

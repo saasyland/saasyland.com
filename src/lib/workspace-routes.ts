@@ -1,6 +1,6 @@
 import { ROUTES } from "../routes.ts"
 
-export const WORKSPACES = [ROUTES.ADMIN.INDEX, ROUTES.APP.INDEX] as const
+const WORKSPACES = [ROUTES.ADMIN.INDEX, ROUTES.APP.INDEX] as const
 
 export type Workspace = (typeof WORKSPACES)[number]
 

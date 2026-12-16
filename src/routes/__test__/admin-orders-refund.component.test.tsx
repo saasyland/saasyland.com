@@ -15,7 +15,8 @@ import { formattedText, matchableText } from "~/src/integrations/use-intl/__test
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { LOCALE_REWRITE } from "~/src/integrations/use-intl/i18n.utils"
 
-import { AppError, ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { AppError } from "~/src/modules/_core/utils/errors"
 import { ORDER_MUTATION_KEYS, ORDER_QUERY_KEYS, ORDER_REFUND_COMMENT_MAX_LENGTH, POLAR_READ } from "~/src/modules/order/order.constants"
 import type { Order } from "~/src/modules/order/order.types"
 import { getOrderQuery } from "~/src/modules/order/use-cases/get-order"

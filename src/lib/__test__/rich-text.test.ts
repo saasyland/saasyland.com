@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { RICH_TEXT_CODE_MARK, locateParts, parseRichText, textParagraphs } from "~/src/lib/rich-text"
+import { RICH_TEXT_CODE_MARK } from "~/src/modules/_core/constants/text"
+
+import { locateParts, parseRichText, textParagraphs } from "~/src/lib/rich-text"
 
 const code = (text: string): string => `${RICH_TEXT_CODE_MARK}${text}${RICH_TEXT_CODE_MARK}`
 

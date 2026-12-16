@@ -1,8 +1,8 @@
+import { ENTRY_SCRIPT, type LiveSiteCheck } from "~/src/platform/deployment"
+
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
 import { BUILD_FILES_PATH_PREFIX } from "~/src/data/static-files"
-
-import { ENTRY_SCRIPT, type LiveSiteCheck } from "~/src/lib/deployment"
 
 export const ENTRY_SCRIPT_PATH = `${BUILD_FILES_PATH_PREFIX}index-D6V8qOfL.js`
 

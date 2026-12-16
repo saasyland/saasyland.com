@@ -3,8 +3,9 @@ import * as zod from "zod"
 import { callbackPathSchema } from "~/src/integrations/better-auth/auth.zod"
 import { deLocalizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
-import { DEFAULT_PAGE_SIZE } from "~/src/modules/_core/utils/pagination"
-import { MIN_FIELD_LENGTH, idField, localeField } from "~/src/modules/_core/utils/zod-fields"
+import { DEFAULT_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
+import { MIN_FIELD_LENGTH } from "~/src/modules/_core/constants/zod-fields"
+import { idField, localeField } from "~/src/modules/_core/utils/zod-fields"
 import { LICENSE_ASSIGNMENT_VALIDATION, LICENSE_TIER, LICENSE_TIERS } from "~/src/modules/license/license.constants"
 
 import { searchParam } from "~/src/lib/search-params"

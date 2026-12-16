@@ -7,13 +7,12 @@ import * as zod from "zod"
 
 import { importClosure } from "~/src/platform/testing/lib/import-closure"
 
-import { POLAR_SERVER } from "~/src/integrations/polar/polar.hosts"
+import { POLAR_SERVER } from "~/src/integrations/polar/polar.boot"
 
 import { DEPLOYED_HOSTS, ENVIRONMENT } from "~/src/modules/_core/constants/api"
 import { LICENSE_TIERS } from "~/src/modules/license/license.constants"
 
-import { CLI_TEST_LICENSE_KEY_SECRET } from "~/src/lib/cli-journey"
-
+import { CLI_TEST_LICENSE_KEY_SECRET } from "~/scripts/cli-journey"
 import { FEATURE_SCENARIO } from "~/scripts/features"
 import { COMMIT, RELEASE_TAG, actionReferences, workflowPaths } from "~/scripts/github-actions"
 import { PLAYWRIGHT_DISTRIBUTION, PLAYWRIGHT_IMAGE_OUTPUT, declaredPlaywrightImage, playwrightImage } from "~/scripts/playwright-image"

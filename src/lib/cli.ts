@@ -10,7 +10,7 @@ import {
   stackZodSchemas,
 } from "@saasyland/stack"
 
-import { CLI_EXEC, CLI_NEXT, CLI_TEMPLATE_SUPPORT, type CliCommand } from "~/src/data/cli"
+import { CLI_EXEC, CLI_LATER_GROUP, CLI_NEXT, CLI_TEMPLATE_SUPPORT, type CliCommand } from "~/src/data/cli"
 
 export const cliCommand = (command: CliCommand): string => `${CLI_EXEC} ${command}`
 
@@ -90,15 +90,6 @@ export const cliDependencies = (): readonly CliDependency[] => {
     return { answers: subjects.filter(([choiceId]) => !questions.includes(choiceId)), needs, questions }
   })
 }
-
-export const CLI_LATER_GROUP = {
-  DATABASES: "databases",
-  FRAMEWORKS: "frameworks",
-  HOSTING: "hosting",
-  LIBRARIES: "libraries",
-  OTHER: "other",
-  RUNTIMES: "runtimes",
-} as const
 
 type CliLaterGroup = (typeof CLI_LATER_GROUP)[keyof typeof CLI_LATER_GROUP]
 

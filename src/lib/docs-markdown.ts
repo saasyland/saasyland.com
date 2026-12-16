@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises"
 import { dirname, join } from "node:path"
 import { type DefaultTreeAdapterTypes, defaultTreeAdapter, parseFragment } from "parse5"
 
+import { DOCS_MARKDOWN_EXTENSION } from "~/src/integrations/fumadocs/fumadocs.constants"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { deLocalizePathname, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
@@ -11,7 +12,7 @@ import { TIER_HOURS_FORMAT, TIER_PRICE_SLOT, priceInHours, tierPriceFormat } fro
 
 import { TIER_PRICES } from "~/src/data/license"
 
-import { DOCS_MARKDOWN_EXTENSION, docsMarkdownPath } from "~/src/lib/docs-markdown-path"
+import { docsMarkdownPath } from "~/src/lib/docs-markdown-path"
 import type { PageHead } from "~/src/lib/page-head"
 
 import { ROUTES } from "~/src/routes"

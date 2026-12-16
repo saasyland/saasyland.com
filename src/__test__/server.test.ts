@@ -5,13 +5,15 @@ import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test"
 import { createEdgeCache } from "~/src/platform/testing/mocks/cache"
 import { flushWaitUntil, takeAnalyticsDataPoints } from "~/src/platform/testing/mocks/cloudflare"
 
-import { POLAR_SERVER, polarCheckoutOrigin } from "~/src/integrations/polar/polar.hosts"
+import { POLAR_SERVER, polarCheckoutOrigin } from "~/src/integrations/polar/polar.boot"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import {
   CONTENT_SECURITY_POLICY,
   COUNTRY_HEADER,
   ENVIRONMENT,
+  FETCH_METADATA,
+  FETCH_SITE,
   HTTPS_SECURITY_HEADERS,
   HTTP_STATUS,
   SECURITY_HEADER,
@@ -34,7 +36,6 @@ import {
 } from "~/src/data/static-files"
 
 import { documentPolicy } from "~/src/lib/content-security-policy"
-import { FETCH_METADATA, FETCH_SITE } from "~/src/lib/page-view-counter"
 import { SITEMAP_CONTENT_TYPE } from "~/src/lib/sitemap"
 
 import { readWorker } from "~/scripts/cloudflare-config"
@@ -61,9 +62,12 @@ class TestHTMLRewriter {
 
 vi.mock("@tanstack/react-start/server-entry", () => ({ default: { fetch: fetchHandler } }))
 
-vi.mock(import("~/src/lib/github.rewrite"), () => ({ rewriteStarCount: starCountRewrite }))
+vi.mock(import("~/src/integrations/github/github.rewrite"), () => ({ rewriteStarCount: starCountRewrite }))
 
-vi.mock(import("~/src/lib/github-stars"), async (importOriginal) => ({ ...(await importOriginal()), refreshStarCount: starCountRefresh }))
+vi.mock(import("~/src/integrations/github/github.stars"), async (importOriginal) => ({
+  ...(await importOriginal()),
+  refreshStarCount: starCountRefresh,
+}))
 
 beforeEach(() => {
   vi.stubEnv("DEV", false)

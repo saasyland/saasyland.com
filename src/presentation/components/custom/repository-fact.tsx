@@ -14,10 +14,13 @@ import {
   seededAccounts,
   sonarTypeAwareRules,
   testViewports,
+  toolingTables,
   workerTables,
 } from "virtual:repository-tables"
 import type { FlowTables } from "virtual:repository-tables/flows"
 import type { GlossaryTables } from "virtual:repository-tables/glossary"
+
+import { LIVE_SITE_CHECKS, LIVE_SITE_CHECK_RETRY_DELAYS_MS, LIVE_SITE_CHECK_RETRY_DELAY_MS } from "~/src/platform/deployment"
 
 import { AFFONSO } from "~/src/integrations/affonso/affonso.constants"
 import { APP_STATEMENTS, ROLES } from "~/src/integrations/better-auth/auth.access"
@@ -39,15 +42,29 @@ import { QUERY_GC_TIME_MS, QUERY_STALE_TIME_MS, ROUTER_PRELOAD_STALE_TIME_MS } f
 import { DATA_GRID_DENSITIES, DATA_GRID_FILTER, DATA_GRID_TYPING_DELAY_MS } from "~/src/integrations/tanstack-table/table.features"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
 import {
   LOCALIZED_LIST_ITEM_MAX_LENGTH,
   LOCALIZED_LIST_MAX_ITEMS,
   LOCALIZED_TEXT_MAX_LENGTH,
-} from "~/src/modules/_core/utils/localized-text"
-import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE, MAX_SORTED_COLUMNS, PAGE_SIZES, SEARCH_MAX_LENGTH } from "~/src/modules/_core/utils/pagination"
-import { DEFAULT_PERIOD, MONTHS_IN_RANGE, PERIODS, TIME_RANGES } from "~/src/modules/_core/utils/time-series"
-import { SLUG_MAX_LENGTH } from "~/src/modules/_core/utils/zod-fields"
+} from "~/src/modules/_core/constants/localized-text"
+import {
+  DEFAULT_PAGE_SIZE,
+  MAX_PAGE_SIZE,
+  MAX_SORTED_COLUMNS,
+  PAGE_SIZES,
+  SEARCH_MAX_LENGTH,
+} from "~/src/modules/_core/constants/pagination"
+import { IDLE_FALLBACK_DELAY_MS, PRELOAD_INTERACTION_EVENTS } from "~/src/modules/_core/constants/preload"
+import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
+import { SEARCH_SNIPPET_COLUMNS, SITE_ICONS, SOCIAL_IMAGE } from "~/src/modules/_core/constants/seo"
+import {
+  MILLISECONDS_PER_HOUR,
+  MILLISECONDS_PER_MINUTE,
+  MILLISECONDS_PER_SECOND,
+  SECONDS_PER_HOUR,
+} from "~/src/modules/_core/constants/time"
+import { DEFAULT_PERIOD, MONTHS_IN_RANGE, PERIODS, TIME_RANGES } from "~/src/modules/_core/constants/time-series"
+import { SLUG_MAX_LENGTH } from "~/src/modules/_core/constants/zod-fields"
 import {
   COURSE_DOCUMENT,
   COURSE_DOCUMENT_MAX_LENGTH,
@@ -101,7 +118,7 @@ import {
   NEWSLETTER_ISSUE_SUBJECT_MAX_LENGTH,
 } from "~/src/modules/newsletter-issue/newsletter-issue.constants"
 import { CONFIRMATION_WINDOW_IN_HOURS } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
-import { CHECKOUT_RATE_LIMIT, REVENUE_ORDER_STATUSES } from "~/src/modules/order/order.constants"
+import { CHECKOUT_OVERLAY_GRACE_MS, CHECKOUT_RATE_LIMIT, REVENUE_ORDER_STATUSES } from "~/src/modules/order/order.constants"
 import { RATE_LIMITS, RATE_LIMIT_WINDOW_SECONDS, RECIPIENT_EMAILS_PER_HOUR } from "~/src/modules/rate-limit/rate-limit.constants"
 import { SESSION_STALE_TIME_MS } from "~/src/modules/session/session.constants"
 import { RESEND_COOLDOWN_SECONDS, VERIFICATION_POLL_MS } from "~/src/modules/verification/verification.constants"
@@ -172,33 +189,16 @@ import { STAR_COUNT_FETCH_TIMEOUT_MS, STAR_COUNT_REFRESH_HOURS } from "~/src/dat
 import { SECURITY_RESPONSE_WORKING_DAYS, SECURITY_TXT_LANGUAGES } from "~/src/data/security"
 import { SKILL_SOURCES } from "~/src/data/skills"
 import { MISSING_FILE_RECOVERY_RETRIES, MISSING_FILE_RECOVERY_RETRY_DELAY_MS } from "~/src/data/static-files"
-import { SYSTEM_DIRECTORIES } from "~/src/data/system-directories"
 
 import { oauthCallbackPath } from "~/src/lib/auth"
-import { CHECKOUT_OVERLAY_GRACE_MS } from "~/src/lib/checkout-overlay"
 import { cliCommand } from "~/src/lib/cli"
 import { cn } from "~/src/lib/cn"
-import { SECRET_PLACEHOLDER_BRACKETS, SECRET_PLACEHOLDER_WORDS } from "~/src/lib/deploy-secrets"
-import { LIVE_SITE_CHECKS, LIVE_SITE_CHECK_RETRY_DELAYS_MS, LIVE_SITE_CHECK_RETRY_DELAY_MS } from "~/src/lib/deployment"
-import { MILLISECONDS_PER_HOUR, MILLISECONDS_PER_MINUTE, MILLISECONDS_PER_SECOND, SECONDS_PER_HOUR } from "~/src/lib/duration"
-import { FORMS_OF_ADDRESS } from "~/src/lib/forms-of-address"
-import {
-  CONTROL_ELEMENTS,
-  HEADING_ELEMENTS,
-  HEADING_STYLES,
-  LABEL_STYLE,
-  SENTENCE_ENDINGS,
-  VALUE_ELEMENT,
-} from "~/src/lib/heading-punctuation"
-import { IDLE_FALLBACK_DELAY_MS, PRELOAD_INTERACTION_EVENTS } from "~/src/lib/interaction-preload"
-import { NO_BREAK_SPACES, type NoBreakSpaceMarks } from "~/src/lib/no-break-spaces"
-import { VERSION_CONNECTORS } from "~/src/lib/package-versions"
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
-import { SEARCH_SNIPPET_COLUMNS, SITE_ICONS, SOCIAL_IMAGE } from "~/src/lib/seo"
-import { TIER_FEATURE_VALUES, tierFeaturesWith } from "~/src/lib/tier-features"
+import { tierFeaturesWith } from "~/src/lib/tier-features"
 
 import { ACTIVATION_POLL_MS, ACTIVATION_TIMEOUT_MS } from "~/src/presentation/components/custom/app/checkout-activation"
 import { InlineCode } from "~/src/presentation/components/custom/inline-code"
+import { TIER_FEATURE_VALUES } from "~/src/presentation/components/custom/pricing"
 
 import { REQUEST_RENDERED_ROUTES, ROUTES } from "~/src/routes"
 
@@ -363,12 +363,12 @@ const FACTS = {
   faviconSizes: SITE_ICONS.FAVICON.SIZES.map(String),
   googleCallbackUrl: `https://<host>${oauthCallbackPath(AUTH_PROVIDER.GOOGLE)}`,
   headStartClaimMaxHours: HEAD_START_CLAIM_MAX_HOURS,
-  headingElements: HEADING_ELEMENTS,
-  headingStyles: HEADING_STYLES,
+  headingElements: toolingTables.headingElements,
+  headingStyles: toolingTables.headingStyles,
   idleFallbackDelayMs: IDLE_FALLBACK_DELAY_MS,
   illustrativeHourlyRate: ILLUSTRATIVE_HOURLY_RATE,
-  labelElements: CONTROL_ELEMENTS,
-  labelStyle: LABEL_STYLE,
+  labelElements: toolingTables.controlElements,
+  labelStyle: toolingTables.labelStyle,
   landingLoopVisiblePercent: LANDING_LOOP_VISIBLE_PERCENT,
   lessonDescriptionMaxLength: LESSON_DESCRIPTION_MAX_LENGTH,
   lessonFormats: LESSON_FORMATS,
@@ -438,8 +438,8 @@ const FACTS = {
   searchDescriptionMinColumns: SEARCH_SNIPPET_COLUMNS.MIN_DESCRIPTION,
   searchTitleColumns: SEARCH_SNIPPET_COLUMNS.TITLE,
   searchTitleMinColumns: SEARCH_SNIPPET_COLUMNS.MIN_TITLE,
-  secretPlaceholderBrackets: SECRET_PLACEHOLDER_BRACKETS.map(([open, close]) => `${open}…${close}`),
-  secretPlaceholderWords: SECRET_PLACEHOLDER_WORDS,
+  secretPlaceholderBrackets: toolingTables.secretPlaceholderBrackets.map(([open, close]) => `${open}…${close}`),
+  secretPlaceholderWords: toolingTables.secretPlaceholderWords,
   securityAcknowledgeWorkingDays: SECURITY_RESPONSE_WORKING_DAYS.ACKNOWLEDGE,
   securityAssessWorkingDays: SECURITY_RESPONSE_WORKING_DAYS.ASSESS,
   securityTxtLanguages: SECURITY_TXT_LANGUAGES,
@@ -458,7 +458,7 @@ const FACTS = {
   storyboardIntervalSeconds: STORYBOARD_MIN_INTERVAL_SECONDS,
   storyboardMaxTiles: STORYBOARD_MAX_FRAMES,
   supportedLocales: I18N.SUPPORTED_LOCALES,
-  systemDirectories: SYSTEM_DIRECTORIES,
+  systemDirectories: toolingTables.systemDirectories,
   teamSeatsAccess: TEAM_SEATS_ACCESS,
   testServerFirstPort: String(TEST_SERVER_PORTS.FIRST),
   testServerLastPort: String(TEST_SERVER_PORTS.LAST),
@@ -469,7 +469,7 @@ const FACTS = {
       .filter((action) => !moduleTables.checkedPermissions.includes(`${resource}.${action}`))
       .map((action) => `${resource}: ["${action}"]`),
   ),
-  valueElement: VALUE_ELEMENT,
+  valueElement: toolingTables.valueElement,
   verificationPollSeconds: VERIFICATION_POLL_MS / MILLISECONDS_PER_SECOND,
   videoKeyframeSeconds: KEYFRAME_SECONDS,
   videoLibraryPageSize: VIDEO_LIBRARY_PAGE_SIZE,
@@ -501,7 +501,8 @@ const TABLES = {
   cliRunners: PACKAGE_MANAGERS.map(({ exec, id }) => [id, `${exec} ${CLI_PACKAGE_SPEC} ${CLI_COMMAND.ACTIVATE}`] as const),
   commitTypes: Object.entries(commitEmojis),
   formsOfAddress: I18N.SUPPORTED_LOCALES.filter((locale) => locale !== I18N.DEFAULT_LOCALE).map((locale) => {
-    const { clauseOpeners, form, never, neverEndingSentence, neverInsideSentence, neverStartingClause } = FORMS_OF_ADDRESS[locale]
+    const { clauseOpeners, form, never, neverEndingSentence, neverInsideSentence, neverStartingClause } =
+      toolingTables.formsOfAddress[locale]
 
     return [locale, form, never, neverInsideSentence, neverEndingSentence, neverStartingClause, clauseOpeners] as const
   }),
@@ -509,16 +510,16 @@ const TABLES = {
   moduleUseCases: moduleTables.modules,
   movedPages: MOVED_PAGES.map(({ from, hash, to }) => [from, hash === undefined ? to : `${to}#${hash}`] as const),
   noBreakSpaces: I18N.SUPPORTED_LOCALES.map((locale) => {
-    const { after, before }: NoBreakSpaceMarks = NO_BREAK_SPACES[locale]
+    const { after, before } = toolingTables.noBreakSpaces[locale]
 
     return [locale, before, after] as const
   }),
   permissionChecks: moduleTables.permissions,
   seededAccounts,
-  sentenceEndings: [...new Set(Object.values(SENTENCE_ENDINGS))].map(
-    (endings) =>
+  sentenceEndings: toolingTables.sentenceEndings.map(
+    ({ endings, locales }) =>
       [
-        I18N.SUPPORTED_LOCALES.filter((locale) => SENTENCE_ENDINGS[locale] === endings),
+        I18N.SUPPORTED_LOCALES.filter((locale) => locales.includes(locale)),
         endings.statement,
         endings.question,
         endings.exclamation,
@@ -527,7 +528,7 @@ const TABLES = {
   skillSources: Object.entries(SKILL_SOURCES).map(([source, { packages }]) => [source, packages] as const),
   sonarTypeAwareRules,
   tierFeatures: LICENSE_TIERS.flatMap((tier) => tierFeatureRows(tier)),
-  versionConnectors: I18N.SUPPORTED_LOCALES.map((locale) => [locale, VERSION_CONNECTORS[locale]] as const),
+  versionConnectors: I18N.SUPPORTED_LOCALES.map((locale) => [locale, toolingTables.versionConnectors[locale]] as const),
   workerBindings: workerTables.bindings,
   workerVariables: workerTables.variables,
 } satisfies Record<string, readonly Row[]>

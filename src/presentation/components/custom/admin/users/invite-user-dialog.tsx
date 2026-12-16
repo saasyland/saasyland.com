@@ -12,7 +12,7 @@ import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { getLocaleName } from "~/src/modules/_core/constants/locale"
+import { getLocaleName } from "~/src/modules/_core/utils/locale"
 import { INVITATION_LIFETIME_DAYS, INVITATION_QUERY_KEYS } from "~/src/modules/invitation/invitation.constants"
 import type { Invitation } from "~/src/modules/invitation/invitation.types"
 import { invitationZodSchemas } from "~/src/modules/invitation/invitation.zod"

@@ -2,13 +2,13 @@ import * as zod from "zod"
 
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
-import { MIN_FIELD_LENGTH, localeField } from "~/src/modules/_core/utils/zod-fields"
-
-export const LOCALIZED_TEXT_MAX_LENGTH = 2000
-
-export const LOCALIZED_LIST_MAX_ITEMS = 12
-
-export const LOCALIZED_LIST_ITEM_MAX_LENGTH = 200
+import {
+  LOCALIZED_LIST_ITEM_MAX_LENGTH,
+  LOCALIZED_LIST_MAX_ITEMS,
+  LOCALIZED_TEXT_MAX_LENGTH,
+} from "~/src/modules/_core/constants/localized-text"
+import { MIN_FIELD_LENGTH } from "~/src/modules/_core/constants/zod-fields"
+import { localeField } from "~/src/modules/_core/utils/zod-fields"
 
 export type LocalizedText = Partial<Record<SupportedLocale, string>>
 

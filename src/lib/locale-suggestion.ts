@@ -1,11 +1,10 @@
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
+import { LOCALE_SUGGESTION_ATTRIBUTE, LOCALE_SUGGESTION_STORAGE } from "~/src/modules/_core/constants/locale"
+import { WEB_STORAGE } from "~/src/modules/_core/constants/web-storage"
+
 import { toScriptJson } from "~/src/lib/script-json"
-import { WEB_STORAGE, withWebStorage } from "~/src/lib/web-storage"
-
-export const LOCALE_SUGGESTION_STORAGE = { KEY: "locale-suggestion", SETTLED: "settled" } as const
-
-export const LOCALE_SUGGESTION_ATTRIBUTE = "data-locale-suggestion"
+import { withWebStorage } from "~/src/lib/web-storage"
 
 export interface LocaleSuggestionOptions {
   readonly attribute: string

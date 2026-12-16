@@ -9,9 +9,9 @@ Todo ambiente vincula um namespace KV como `CACHE`. Ele guarda três entradas, q
 
 ## Contagem de estrelas do GitHub
 
-A contagem de estrelas exibida no site, implementada em `src/lib/github-stars.ts`:
+A contagem de estrelas exibida no site, implementada em `src/integrations/github/github.stars.ts`:
 
-- `readStarCount` lê a entrada `github:<owner>/<repo>:stars`; a função de servidor `getStarCount` e a reescrita do documento `rewriteStarCount` (`src/lib/github.rewrite.ts`) a chamam.
+- `readStarCount` lê a entrada `github:<owner>/<repo>:stars`; a função de servidor `getStarCount` e a reescrita do documento `rewriteStarCount` (`src/integrations/github/github.rewrite.ts`) a chamam.
 - Sem entrada, busca o repositório na API do GitHub com um tempo limite de <RepositoryFact name="starCountFetchTimeoutSeconds" unit="second" />, retorna a contagem e a grava no KV com `waitUntil`.
 - A cada <RepositoryFact name="starCountRefreshHours" unit="hour" />, um Cron Trigger, `STAR_COUNT_REFRESH_SCHEDULE` em `cloudflare.config.ts`, chama o handler `scheduled` do Worker em `src/server.ts`, cujas `SCHEDULED_TASKS` executam `refreshStarCount`: ela busca a contagem e a grava no KV. Enquanto a entrada existe, nenhuma requisição chama o GitHub, então um pico de visitas não grava nada, e quando o GitHub falha a entrada mantém a última contagem.
 - `starCountQuery` mantém o resultado no cache de queries pelo mesmo tempo: `STAR_COUNT_REFRESH_AFTER_MS` também é o seu `gcTime` e, em todo build exceto o de teste, o seu `staleTime`. O Worker de teste responde à API do GitHub com uma contagem fixa, então ali `starCountStaleTime` nunca a deixa ficar desatualizada. Uma página pede a contagem só quando o HTML dela chegou sem ela ([Página inicial](/docs/features/landing-page)).
@@ -20,7 +20,7 @@ As entradas não têm expiração no KV; o agendamento as atualiza. O servidor d
 
 ## Snapshot de preços da Polar
 
-`src/lib/polar-prices.ts` guarda os preços dos pacotes e os descontos regionais lidos da Polar como um único valor JSON na chave `polar:prices`, que o Worker escreve em cada página que serve:
+`src/integrations/polar/polar.price-snapshot.ts` guarda os preços dos pacotes e os descontos regionais lidos da Polar como um único valor JSON na chave `polar:prices`, que o Worker escreve em cada página que serve:
 
 - `readPriceSnapshot` lê a entrada, com um `cacheTtl` de `PRICE_SNAPSHOT_CACHE_SECONDS`, e lê a própria Polar por meio de `refreshPriceSnapshot` quando o namespace não tem nenhuma.
 - `refreshPriceSnapshot` grava a entrada de novo sempre que a Polar envia um evento de produto ou de desconto, por meio do seu elemento de `POLAR_EVENT_HANDLERS`.

@@ -9,9 +9,9 @@ Ogni ambiente collega un namespace KV come `CACHE`. Contiene tre voci, che il Wo
 
 ## Conteggio delle stelle GitHub
 
-Il conteggio delle stelle mostrato sul sito, implementato in `src/lib/github-stars.ts`:
+Il conteggio delle stelle mostrato sul sito, implementato in `src/integrations/github/github.stars.ts`:
 
-- `readStarCount` legge la voce `github:<owner>/<repo>:stars`; la chiamano sia la funzione server `getStarCount` sia la riscrittura del documento `rewriteStarCount` (`src/lib/github.rewrite.ts`).
+- `readStarCount` legge la voce `github:<owner>/<repo>:stars`; la chiamano sia la funzione server `getStarCount` sia la riscrittura del documento `rewriteStarCount` (`src/integrations/github/github.rewrite.ts`).
 - Senza voce, recupera il repository dall’API di GitHub con un timeout di <RepositoryFact name="starCountFetchTimeoutSeconds" unit="second" />, restituisce il numero e lo scrive in KV con `waitUntil`.
 - Ogni <RepositoryFact name="starCountRefreshHours" unit="hour" /> un Cron Trigger, `STAR_COUNT_REFRESH_SCHEDULE` in `cloudflare.config.ts`, invoca l’handler `scheduled` del Worker in `src/server.ts`, le cui `SCHEDULED_TASKS` eseguono `refreshStarCount`: recupera il numero e lo scrive in KV. Finché la voce esiste nessuna richiesta chiama GitHub, così una raffica di visite non scrive nulla, e quando GitHub fallisce la voce conserva l’ultimo numero.
 - `starCountQuery` mantiene il risultato nella cache delle query per lo stesso tempo: `STAR_COUNT_REFRESH_AFTER_MS` è anche il suo `gcTime` e, in ogni build tranne quella di test, il suo `staleTime`. Il Worker di test risponde all’API di GitHub con un conteggio fisso, quindi lì `starCountStaleTime` non lo fa mai scadere. Una pagina chiede il numero solo quando il suo HTML è arrivato senza ([Landing page](/docs/features/landing-page)).
@@ -20,7 +20,7 @@ Le voci non hanno una scadenza KV; le aggiorna la pianificazione. Il server di s
 
 ## Snapshot dei prezzi di Polar
 
-`src/lib/polar-prices.ts` conserva i prezzi dei piani e gli sconti regionali letti da Polar come un unico valore JSON in `polar:prices`, che il Worker scrive in ogni pagina che serve:
+`src/integrations/polar/polar.price-snapshot.ts` conserva i prezzi dei piani e gli sconti regionali letti da Polar come un unico valore JSON in `polar:prices`, che il Worker scrive in ogni pagina che serve:
 
 - `readPriceSnapshot` legge la voce, con un `cacheTtl` di `PRICE_SNAPSHOT_CACHE_SECONDS`, e legge Polar stesso tramite `refreshPriceSnapshot` quando il namespace non ne contiene nessuna.
 - `refreshPriceSnapshot` riscrive la voce ogni volta che Polar invia un evento di prodotto o di sconto, tramite il suo elemento di `POLAR_EVENT_HANDLERS`.

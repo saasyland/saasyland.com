@@ -2,15 +2,12 @@ import { describe, expect, it } from "vite-plus/test"
 
 import { type GitRepository, createGitRepository } from "~/src/platform/testing/lib/git-repository"
 
+import { CHANGELOG_DIRECTORY, ENTRY_KEY, ENTRY_ORIGIN } from "~/src/integrations/fumadocs/fumadocs.constants"
+import { GITHUB_MAIN_BRANCH } from "~/src/integrations/github/github.constants"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { GITHUB_MAIN_BRANCH } from "~/src/data/github"
-
 import {
-  CHANGELOG_DIRECTORY,
   type Changelog,
-  ENTRY_KEY,
-  ENTRY_ORIGIN,
   joinEntries,
   originOf,
   pullRequestOf,

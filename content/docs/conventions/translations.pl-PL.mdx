@@ -54,7 +54,7 @@ Dlatego słowo użyte tylko gdzie indziej, np. termin ze słownika albo ciąg zn
 
 ## Jedna forma zwracania się [#one-form-of-address]
 
-Każdy język zwraca się do czytelnika w jeden sposób, w każdym komunikacie, e-mailu, stronie prawnej, stronie dokumentacji, wpisie na blogu i wpisie na liście zmian: w formie, której w tym języku używają narzędzia dla programistów. `FORMS_OF_ADDRESS` w `src/lib/forms-of-address.ts` podaje formę każdego języka i wymienia formy, które jej przeczą, a `scripts/check-message-formats.ts` i `scripts/check-content.ts` kończą się błędem, gdy tłumaczenie użyje którejś z nich poza kodem, celami linków i japońskimi cytatami w 「」.
+Każdy język zwraca się do czytelnika w jeden sposób, w każdym komunikacie, e-mailu, stronie prawnej, stronie dokumentacji, wpisie na blogu i wpisie na liście zmian: w formie, której w tym języku używają narzędzia dla programistów. `FORMS_OF_ADDRESS` w `scripts/forms-of-address.ts` podaje formę każdego języka i wymienia formy, które jej przeczą, a `scripts/check-message-formats.ts` i `scripts/check-content.ts` kończą się błędem, gdy tłumaczenie użyje którejś z nich poza kodem, celami linków i japońskimi cytatami w 「」.
 
 <RepositoryTable
   name="formsOfAddress"
@@ -78,7 +78,7 @@ Niemiecki zwraca się przez du, małą literą, jak zaleca Duden, także na stro
 
 ## Spacje nierozdzielające [#no-break-spaces]
 
-Separator ani myślnik nigdy nie zaczyna wiersza, a francuski stawia spację przed niektórymi znakami interpunkcyjnymi i wewnątrz swoich cudzysłowów. Spacja przed takim znakiem musi być nierozdzielająca, U+00A0, bo inaczej znak może trafić sam na początek następnego wiersza. `NO_BREAK_SPACES` w `src/lib/no-break-spaces.ts` wymienia dla każdego języka znaki, przed którymi lub po których ona stoi: w każdym języku separator `·` oraz myślniki `–` i `—`, we francuskim także jego interpunkcję, a w niemieckim, hiszpańskim i francuskim znak procentu. `scripts/check-message-formats.ts` odrzuca komunikat, który stawia tam zwykłą spację albo wąską spację nierozdzielającą, U+202F, dla której Geist, krój pisma strony, nie ma glifu.
+Separator ani myślnik nigdy nie zaczyna wiersza, a francuski stawia spację przed niektórymi znakami interpunkcyjnymi i wewnątrz swoich cudzysłowów. Spacja przed takim znakiem musi być nierozdzielająca, U+00A0, bo inaczej znak może trafić sam na początek następnego wiersza. `NO_BREAK_SPACES` w `scripts/no-break-spaces.ts` wymienia dla każdego języka znaki, przed którymi lub po których ona stoi: w każdym języku separator `·` oraz myślniki `–` i `—`, we francuskim także jego interpunkcję, a w niemieckim, hiszpańskim i francuskim znak procentu. `scripts/check-message-formats.ts` odrzuca komunikat, który stawia tam zwykłą spację albo wąską spację nierozdzielającą, U+202F, dla której Geist, krój pisma strony, nie ma glifu.
 
 <RepositoryTable name="noBreakSpaces" columns={["Język", "Przed", "Po"]} />
 
@@ -94,7 +94,7 @@ Liczba połączona ze swoim wyrazem dywizem, na przykład angielskie `60-minute`
 
 Dwa skróty połączone dywizem, na przykład niemiecki `USt-IdNr.` albo hiszpański `NIF-IVA`, mogą z tego samego powodu złamać się na dywizie, więc komunikat używa dłuższej formy terminu, która łamie się dopiero po całym wyrazie (`Umsatzsteuer-ID`, `NIF intracomunitario`), a `scripts/check-message-formats.ts` odrzuca zwykły dywiz między dwoma skrótami, czyli wyrazami z co najmniej dwiema wielkimi literami i bez dwóch małych liter z rzędu.
 
-Nazwa produktu złożona z kilku słów, taka jak SaaSy Land czy TanStack Start, także zostaje w jednym wierszu. Tekst łączy jej słowa spacją nierozdzielającą: `PRODUCT_NAMES` w `src/lib/product-names.ts` wymienia te nazwy, a `scripts/check-message-formats.ts` odrzuca komunikat, `scripts/check-content.ts` zaś `title` lub `metaTitle` strony dokumentacji albo wpisu na blogu, który zapisuje którąś z nich inną spacją. W tekście strony nazwa może się złamać jak każde inne słowa. Cloudflare Workers nie ma na liście, bo w całości byłoby na telefonie szersze niż wiersz tytułu wpisu, a nazwa łączona dywizami, taka jak Better-T-Stack, z podanego wyżej powodu nadal może się złamać po dywizie.
+Nazwa produktu złożona z kilku słów, taka jak SaaSy Land czy TanStack Start, także zostaje w jednym wierszu. Tekst łączy jej słowa spacją nierozdzielającą: `PRODUCT_NAMES` w `scripts/product-names.ts` wymienia te nazwy, a `scripts/check-message-formats.ts` odrzuca komunikat, `scripts/check-content.ts` zaś `title` lub `metaTitle` strony dokumentacji albo wpisu na blogu, który zapisuje którąś z nich inną spacją. W tekście strony nazwa może się złamać jak każde inne słowa. Cloudflare Workers nie ma na liście, bo w całości byłoby na telefonie szersze niż wiersz tytułu wpisu, a nazwa łączona dywizami, taka jak Better-T-Stack, z podanego wyżej powodu nadal może się złamać po dywizie.
 
 ## Nagłówki [#headings]
 

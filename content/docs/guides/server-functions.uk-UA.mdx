@@ -64,7 +64,8 @@ export const deleteCategory = createServerFn({ method: "POST" })
 
 - Операція над таблицею: сценарій використання в `src/modules/<table>/use-cases/`. Див. [Додавання сценарію використання](/docs/guides/add-a-use-case).
 - Використовується лише одним маршрутом: прямо в файлі цього маршруту через `createServerFn`.
-- Спільна, але не пов'язана з таблицею: `src/lib`, як `getStarCount` у `src/lib/github.ts`.
+- Спільна, але не пов'язана з таблицею: `src/lib`, як `getBlogPosts` у `src/lib/blog-posts.ts`.
+- Викликає API постачальника: інтеграція цього постачальника, як `getStarCount` у `src/integrations/github/github.star-query.ts`.
 
 ## Виклик серверної функції
 

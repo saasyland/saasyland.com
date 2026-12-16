@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs"
 import process from "node:process"
 import * as zod from "zod"
 
-import { SYSTEM_EXECUTABLE, systemExecutable } from "../src/lib/executables.ts"
+import { SYSTEM_EXECUTABLE, systemExecutable } from "../src/platform/executables.ts"
 import {
   type LatestVersion,
   type OutdatedDependency,

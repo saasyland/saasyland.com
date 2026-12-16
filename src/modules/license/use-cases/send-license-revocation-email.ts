@@ -12,7 +12,7 @@ import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { loadNamespace } from "~/src/integrations/use-intl/i18n.messages"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
-import { fromMinorUnits } from "~/src/modules/_core/constants/currency"
+import { fromMinorUnits } from "~/src/modules/_core/utils/currency"
 import { LICENSE_EMAIL_PURPOSE, LICENSE_STATUS, type RevokedLicenseStatus } from "~/src/modules/license/license.constants"
 import { localizedTierName, orderCurrencySchema } from "~/src/modules/license/license.utils"
 import { getLicense } from "~/src/modules/license/use-cases/get-license"

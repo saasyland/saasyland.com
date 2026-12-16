@@ -8,11 +8,12 @@ import { failAnalyticsEngine } from "~/src/platform/testing/mocks/analytics-engi
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { auth } from "~/src/integrations/better-auth/auth.server"
+import { ANALYTICS_STATUS } from "~/src/integrations/cloudflare/analytics-engine.constants"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { TIME_BUCKET, TIME_RANGE } from "~/src/modules/_core/utils/time-series"
+import { TIME_BUCKET, TIME_RANGE } from "~/src/modules/_core/constants/time-series"
 
-import { ANALYTICS_STATUS, trafficQuery } from "~/src/lib/analytics"
+import { trafficQuery } from "~/src/lib/analytics"
 
 import { TEST_TRAFFIC } from "~/e2e/data/analytics"
 

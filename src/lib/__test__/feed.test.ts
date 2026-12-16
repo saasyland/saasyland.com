@@ -3,8 +3,10 @@ import { describe, expect, it } from "vite-plus/test"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
+import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
+
 import { blogArchivePath } from "~/src/lib/blog-archive"
-import { BLOG_FEED_TYPE, blogFeedLinks, blogFeedPath, buildBlogFeeds } from "~/src/lib/feed"
+import { blogFeedLinks, blogFeedPath, buildBlogFeeds } from "~/src/lib/feed"
 import type { PageHead } from "~/src/lib/page-head"
 
 import { APP_NAME, APP_URL } from "~/src/presentation/branding"
@@ -60,7 +62,7 @@ describe("blog feeds", () => {
     expect(xml).toContain(`<link>${APP_URL}/pl-PL${ROUTES.BLOG.INDEX}</link>`)
     expect(xml).toContain("<description>Notes</description>")
     expect(xml).toContain("<language>pl-PL</language>")
-    expect(xml).toContain(`<atom:link href="${APP_URL}/pl-PL${ROUTES.BLOG.FEED}" rel="self" type="${BLOG_FEED_TYPE}"/>`)
+    expect(xml).toContain(`<atom:link href="${APP_URL}/pl-PL${ROUTES.BLOG.FEED}" rel="self" type="${CONTENT_TYPE.RSS}"/>`)
     expect(xml).not.toContain("<item>")
     expect(xml).not.toContain("<lastBuildDate>")
   })
@@ -114,7 +116,7 @@ describe("blog feeds", () => {
 describe("blog feed links", () => {
   it("names the feed of the page's locale under the blog's title", () => {
     expect(blogFeedLinks({ locale: "ja-JP", title: "ブログ" })).toStrictEqual([
-      { href: `${APP_URL}/ja-JP${ROUTES.BLOG.FEED}`, rel: "alternate", title: `ブログ｜${APP_NAME}`, type: BLOG_FEED_TYPE },
+      { href: `${APP_URL}/ja-JP${ROUTES.BLOG.FEED}`, rel: "alternate", title: `ブログ｜${APP_NAME}`, type: CONTENT_TYPE.RSS },
     ])
   })
 

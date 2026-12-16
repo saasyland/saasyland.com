@@ -1,9 +1,11 @@
 import * as zod from "zod"
 
+import { MAX_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
+import { MIN_FIELD_LENGTH } from "~/src/modules/_core/constants/zod-fields"
 import { localizedListSchema, localizedTextSchema } from "~/src/modules/_core/utils/localized-text"
-import { MAX_PAGE_SIZE, choiceOf, paginationSchema, searchTextField, sortingOf } from "~/src/modules/_core/utils/pagination"
+import { choiceOf, paginationSchema, searchTextField, sortingOf } from "~/src/modules/_core/utils/pagination"
 import { localizedSearchSchema } from "~/src/modules/_core/utils/search"
-import { MIN_FIELD_LENGTH, dateRangeField, idField, localeField, numberRangeField, slugField } from "~/src/modules/_core/utils/zod-fields"
+import { dateRangeField, idField, localeField, numberRangeField, slugField } from "~/src/modules/_core/utils/zod-fields"
 import { chapterZodSchemas } from "~/src/modules/chapter/chapter.zod"
 import {
   COURSE_DOCUMENT,

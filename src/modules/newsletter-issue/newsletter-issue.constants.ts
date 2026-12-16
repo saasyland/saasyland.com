@@ -1,4 +1,4 @@
-import { SECONDS_PER_MINUTE } from "~/src/lib/duration"
+import { SECONDS_PER_MINUTE } from "~/src/modules/_core/constants/time"
 
 export const NEWSLETTER_ISSUE_SUBJECT_MAX_LENGTH = 150
 

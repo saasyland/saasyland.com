@@ -1,6 +1,6 @@
 import { waitUntil } from "cloudflare:workers"
 
-import { polarCheckoutOrigin } from "~/src/integrations/polar/polar.hosts"
+import { polarCheckoutOrigin } from "~/src/integrations/polar/polar.boot"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { resolveLocale } from "~/src/integrations/use-intl/i18n.middleware"
 import { extractLocaleFromPath, shouldIgnorePath } from "~/src/integrations/use-intl/i18n.paths"
@@ -80,7 +80,7 @@ const REQUEST_HANDLERS: readonly RequestHandler[] = [
 
 const SCHEDULED_TASKS: readonly ScheduledTask[] = [
   {
-    run: () => import("~/src/lib/github-stars").then(({ refreshStarCount }) => refreshStarCount()),
+    run: () => import("~/src/integrations/github/github.stars").then(({ refreshStarCount }) => refreshStarCount()),
     schedule: STAR_COUNT_REFRESH_SCHEDULE,
   },
 ]
@@ -88,7 +88,8 @@ const SCHEDULED_TASKS: readonly ScheduledTask[] = [
 const DOCUMENT_REWRITES: readonly DocumentRewrite[] = [
   (document, context) =>
     import("~/src/modules/license/license.rewrite").then(({ rewriteTierPrices }) => rewriteTierPrices(document, context)),
-  (document, context) => import("~/src/lib/github.rewrite").then(({ rewriteStarCount }) => rewriteStarCount(document, context)),
+  (document, context) =>
+    import("~/src/integrations/github/github.rewrite").then(({ rewriteStarCount }) => rewriteStarCount(document, context)),
   markSession,
   (document, context) => {
     const countPageView = async (): Promise<void> => {

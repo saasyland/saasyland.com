@@ -20,7 +20,7 @@ import { PAYMENTS_FLOWS } from "../e2e/data/payments.flows.ts"
 import { POST_EDITOR_FLOWS } from "../e2e/data/post-editor.flows.ts"
 import { PRODUCTS_FLOWS } from "../e2e/data/products.flows.ts"
 import { TEAM_FLOWS } from "../e2e/data/team.flows.ts"
-import { PACKAGE_EXECUTABLE, packageExecutable } from "../src/lib/executables.ts"
+import { PACKAGE_EXECUTABLE, packageExecutable } from "../src/platform/executables.ts"
 import { FAILURE_EXIT_CODE } from "./run-command.ts"
 
 const PULL_REQUEST_PROJECT = "chromium"

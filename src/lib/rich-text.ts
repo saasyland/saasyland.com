@@ -1,4 +1,4 @@
-export const RICH_TEXT_CODE_MARK = "`"
+import { RICH_TEXT_CODE_MARK } from "~/src/modules/_core/constants/text"
 
 const PARAGRAPH_BREAK = /\n\s*\n/u
 const CODE_SPAN = new RegExp(`${RICH_TEXT_CODE_MARK}([^${RICH_TEXT_CODE_MARK}]+)${RICH_TEXT_CODE_MARK}`, "u")

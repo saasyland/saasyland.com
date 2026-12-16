@@ -12,6 +12,7 @@ import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
 import { FIRST_USE, LICENSE_TIER, REFUND_ELIGIBILITY } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
 import { order } from "~/src/modules/order/order.schema"
@@ -27,8 +28,6 @@ import { WITHDRAWAL_CHANNEL, WITHDRAWAL_ELIGIBILITY } from "~/src/modules/withdr
 import { withdrawal } from "~/src/modules/withdrawal/withdrawal.schema"
 
 import { REFUND_TERMS } from "~/src/data/refunds"
-
-import { MILLISECONDS_PER_DAY } from "~/src/lib/duration"
 
 const SERVER_NOW = new Date("2026-11-12T12:00:00.000Z")
 const PERIOD_END = new Date(PURCHASED_AT.getTime() + REFUND_TERMS.WITHDRAWAL_DAYS * MILLISECONDS_PER_DAY)

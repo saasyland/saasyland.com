@@ -22,8 +22,8 @@ src/
 ├── server.ts                        Worker entry
 ├── modules/
 │   ├── _core/
-│   │   ├── constants/               errors, api, locale, country, currency, timezone, pricing, ordering
-│   │   └── utils/                   localized-text, ordering, pagination, search, time-series, zod-fields
+│   │   ├── constants/               Hand-written values and their types, one file per topic
+│   │   └── utils/                   Functions, classes and Zod schemas built on those values
 │   └── <table>/
 │       ├── <table>.schema.ts
 │       ├── <table>.zod.ts
@@ -53,16 +53,17 @@ src/
 │   │       └── settings/
 │   ├── emails/                      React Email templates
 │   ├── styles/                      globals.css, docs.css, fonts.css, typeset.css, post-body-editor.css
-│   ├── theme/
+│   ├── theme/                       Theme constants and cn.config.ts, the class-merging configuration
 │   ├── branding/
 │   ├── assets/
 │   ├── document-assets.ts
 │   └── social-card.tsx              Social cards the build renders
 ├── data/                            Shared constants and literal lists, every menu
-├── lib/                             Utilities and server functions that own no table
+├── lib/                             Functions and server functions that own no table; no exported constant
 ├── hooks/                           Shared React hooks
 ├── providers/                       aria, motion, theme, translations
-├── platform/testing/                Test setup, binding mocks, RPC bridge
+├── platform/                        Hosts per build mode, the programs scripts start, deployment checks, missing-file recovery
+│   └── testing/                     Test setup, binding mocks, RPC bridge
 └── types/                           Router, use-intl, virtual module and feature declarations
 ```
 
@@ -70,15 +71,16 @@ src/
 
 - **Les fichiers et dossiers sont en kebab-case.** Les tests se trouvent dans un dossier `__test__` voisin.
 - **Les routes ne font que composer.** Un fichier de route définit le composant de page ou de layout, `NAMESPACE` ou `NAMESPACES`, le loader et `head`. Il ne contient ni widgets, ni boîtes de dialogue, ni définitions de colonnes.
-- **Les modules sont des tables de base de données.** Ne créez `src/modules/<name>` que pour une vraie table. Une fonction serveur qui ne travaille pas sur une table va dans `src/lib` (par exemple `src/lib/github.ts`) ou, si une seule route l’utilise, dans le fichier de cette route.
+- **Les modules sont des tables de base de données.** Ne créez `src/modules/<name>` que pour une vraie table. Une fonction serveur qui ne travaille pas sur une table va dans `src/lib` (par exemple `src/lib/blog-posts.ts`) ou, si une seule route l’utilise, dans le fichier de cette route.
 - **Les composants partagés sont à plat.** Un composant utilisé dans plusieurs parties du site est un fichier unique placé directement dans `presentation/components/custom`.
 - **Un dossier par partie du site.** Les composants utilisés par une seule partie du site se trouvent dans `admin/`, `app/`, `auth/`, `billing/`, `blog/`, `courses/`, `landing-page/`, `product-pages/` ou `settings/`, qui contient les sections et les lignes de paramètres que partagent `/app/settings` et `/admin/settings`. Les pages d’administration ont leur propre dossier, comme `admin/users/`. La landing page se divise en `sections/` (un fichier par section de la page) et `components/` (les éléments que les sections partagent).
 - **Un widget, une boîte de dialogue, un formulaire ou un ensemble de colonnes par fichier.** Ne scindez pas un composant en un wrapper et un fichier `-content`.
 - **Pas de dossiers utilitaires imbriqués.** Les dossiers de composants ne contiennent jamais de sous-dossiers `components/`, `constants/`, `hooks/`, `lib/` ou `types/`, et aucun fichier utilitaire `.ts` ne se trouve à côté d’un composant. Une constante utilisée par un seul composant reste dans le fichier de ce composant.
+- **Les valeurs et les fonctions sont séparées.** Une constante écrite à la main va dans un fichier de constantes (`<table>.constants.ts`, `<vendor>.constants.ts` ou `src/modules/_core/constants/`), et une fonction dans le fichier `utils` correspondant ou dans `src/lib`, qui n’exporte aucune constante. Tout ce qui concerne un service tiers se trouve dans son dossier de `src/integrations` ; voir [Fichiers et nommage](/docs/conventions/files-and-naming).
 - **Les constantes partagées vont dans `src/data`.** Le dossier ne contient que des constantes et des listes littérales, sans fonction, sans schéma et sans import de Zod ; `src/__test__/source-layout.test.ts` échoue quand l’un de ses fichiers exporte une fonction ou importe Zod. Exemples : `MARKETING_SECTION_IDS` et les choix de la CLI. Ce que la plateforme exécute figure là où elle l’exécute : les handlers de requêtes et les réécritures de documents du Worker dans `src/server.ts`, les plugins Vite dans `vite.config.ts` (voir [Ce que le Worker et le build exécutent](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)).
 - **Chaque chemin va dans `src/routes.ts`.** Tous les environnements d’exécution chargent ce fichier : le navigateur, le Worker, les scripts Bun, Playwright, `vite.config.ts` et le projet Remotion. Il déclare donc les chemins et n’importe rien (voir [Chemins et navigation](/docs/conventions/routes#paths-and-navigation)).
 - **Chaque menu va dans `src/data/navigation.ts`.** Les menus y figurent sous forme de listes littérales, et le fichier n’importe que `lucide-react`, `~/src/routes` et `~/src/data/navigation.constants`, car le projet Remotion lit le menu d’administration alors que seuls les paquets propres à Remotion sont installés.
-- **Les vérifications du site en ligne vont dans `src/lib/deployment.ts`**, sous le nom `LIVE_SITE_CHECKS`, à côté de `verifyDeployment`, qui les interroge.
+- **Les vérifications du site en ligne vont dans `src/platform/deployment.ts`**, sous le nom `LIVE_SITE_CHECKS`, à côté de `verifyDeployment`, qui les interroge.
 - **Les déclarations de permissions vont dans `APP_STATEMENTS`, dans `src/integrations/better-auth/auth.access.ts`**, pour qu’une personne relise chacune de leurs modifications, comme elle relit qui peut ouvrir les leçons payantes dans `src/modules/lesson/lesson.access.ts` et quel code atteint chaque événement de webhook Polar dans `src/integrations/polar/polar.webhooks.ts`.
 - **Les fichiers générés ne se modifient pas à la main.** Le plugin du routeur écrit `src/routeTree.gen.ts`, `bun run typegen` ainsi que chaque `vp dev` et `vp build` écrivent `.cloudflare/types/index.d.ts`, que Git ignore, et `bun run generate:cn` écrit `.source/`.
 

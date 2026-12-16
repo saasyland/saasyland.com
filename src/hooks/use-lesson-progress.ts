@@ -2,12 +2,11 @@ import { useCallback, useRef } from "react"
 
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 
+import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import { COURSE_QUERY_KEYS } from "~/src/modules/course/course.constants"
 import { LESSON_PROGRESS_QUERY_KEYS, LESSON_PROGRESS_SAVE_INTERVAL_MS } from "~/src/modules/lesson-progress/lesson-progress.constants"
 import { saveLessonProgressMutation } from "~/src/modules/lesson-progress/use-cases/save-lesson-progress"
 import { LESSON_QUERY_KEYS } from "~/src/modules/lesson/lesson.constants"
-
-import { MILLISECONDS_PER_SECOND } from "~/src/lib/duration"
 
 interface LessonProgressOptions {
   readonly enabled: boolean

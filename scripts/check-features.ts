@@ -5,7 +5,8 @@ import { join, posix, resolve } from "node:path"
 import process from "node:process"
 import * as zod from "zod"
 
-import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/executables"
+import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
+
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
 import { FEATURE, FEATURES, FEATURE_SCENARIO, FEATURE_SCENARIOS, type Feature, type FeatureScenario } from "~/scripts/features"

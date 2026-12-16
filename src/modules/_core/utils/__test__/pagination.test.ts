@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { DEFAULT_PAGE_SIZE, paginationSchema } from "~/src/modules/_core/utils/pagination"
+import { DEFAULT_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
+import { paginationSchema } from "~/src/modules/_core/utils/pagination"
 
 describe("list pagination boundary", () => {
   it("defaults to a bounded first page", () => {

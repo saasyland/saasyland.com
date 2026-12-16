@@ -8,6 +8,7 @@ import { useTranslations } from "use-intl/react"
 import { preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
+import { ROBOTS } from "~/src/modules/_core/constants/seo"
 import { slugField } from "~/src/modules/_core/utils/zod-fields"
 import type { Course } from "~/src/modules/course/course.types"
 import {
@@ -29,7 +30,7 @@ import { useLessonProgress } from "~/src/hooks/use-lesson-progress"
 
 import { cn } from "~/src/lib/cn"
 import { notFoundHead, rethrowAsNotFound } from "~/src/lib/not-found"
-import { ROBOTS, buildPageHead } from "~/src/lib/seo"
+import { buildPageHead } from "~/src/lib/seo"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 

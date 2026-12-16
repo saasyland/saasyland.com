@@ -9,7 +9,7 @@ import { useFormatter, useTranslations } from "use-intl/react"
 import type { Permission } from "~/src/integrations/better-auth/auth.access"
 
 import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
-import { PERIOD_DAYS, type Period } from "~/src/modules/_core/utils/time-series"
+import { PERIOD_DAYS, type Period } from "~/src/modules/_core/constants/time-series"
 import { newLearnersQuery } from "~/src/modules/lesson-progress/use-cases/get-new-learners"
 import { newSubscribersQuery } from "~/src/modules/newsletter-subscriber/use-cases/get-new-subscribers"
 import type { Order } from "~/src/modules/order/order.types"

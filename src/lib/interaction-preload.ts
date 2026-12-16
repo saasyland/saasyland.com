@@ -1,8 +1,6 @@
 import * as zod from "zod"
 
-export const IDLE_FALLBACK_DELAY_MS = 1000
-
-export const PRELOAD_INTERACTION_EVENTS = ["focusin", "keydown", "pointerdown", "pointermove"] as const
+import { IDLE_FALLBACK_DELAY_MS, PRELOAD_INTERACTION_EVENTS } from "~/src/modules/_core/constants/preload"
 
 const dataSaverSchema = zod.object({ connection: zod.object({ saveData: zod.literal(true) }) })
 

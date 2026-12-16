@@ -13,7 +13,7 @@ import { DEV_STYLES_ATTR } from "@tanstack/router-core"
 import { render } from "@testing-library/react"
 import { afterEach, expect, it, vi } from "vite-plus/test"
 
-import { MODULE_PRELOAD } from "~/src/lib/module-preloads"
+import { MODULE_PRELOAD } from "~/src/modules/_core/constants/preload"
 
 import { DocumentHead } from "~/src/presentation/components/custom/document-head"
 

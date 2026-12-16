@@ -103,7 +103,7 @@ const getOrders = paginationSchema.extend({
 })
 ```
 
-`numberRangeField`, `dateRangeField` e i limiti `SEARCH_MAX_LENGTH`, `MAX_SORTED_COLUMNS` e `MAX_FILTER_VALUES` vengono da `src/modules/_core/utils/`, gli stessi valori che usa la griglia, così la casella di ricerca accetta <RepositoryFact name="dataGridSearchMaxLength" /> caratteri e la griglia ordina per al massimo <RepositoryFact name="dataGridMaxSortedColumns" /> colonne. `getOrders` trasforma ogni filtro in SQL; un intervallo di importi confronta ogni ordine nella sua valuta con `inMinorUnits`.
+`numberRangeField`, `dateRangeField` e i limiti `SEARCH_MAX_LENGTH`, `MAX_SORTED_COLUMNS` e `MAX_FILTER_VALUES` vengono da `src/modules/_core/utils/` e `src/modules/_core/constants/`, gli stessi valori che usa la griglia, così la casella di ricerca accetta <RepositoryFact name="dataGridSearchMaxLength" /> caratteri e la griglia ordina per al massimo <RepositoryFact name="dataGridMaxSortedColumns" /> colonne. `getOrders` trasforma ogni filtro in SQL; un intervallo di importi confronta ogni ordine nella sua valuta con `inMinorUnits`.
 
 Precarica la prima pagina nel loader della route con `context.queryClient.query({ ...getOrdersQuery, staleTime: "static" })`; la prima richiesta della griglia si traduce nella stessa chiave di query.
 

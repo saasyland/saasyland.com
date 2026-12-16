@@ -5,7 +5,7 @@ metaTitle: "管理画面のブログエディター用 GitHub App"
 metaDescription: "ブログエディターがコミットに使う GitHub App を作成します。権限、PKCS #8 の鍵、Worker のシークレット、下書きがプルリクエストになる流れを説明します。"
 ---
 
-`/admin/blog/<slug>` のブログエディターは、Git を記事の唯一の置き場所として保ちます。リポジトリから記事のファイルを読み込み、管理者の変更を GitHub App を通じてコミットするため、どの編集もプルリクエストを経て、ほかの変更と同じチェックを通ってからサイトに届きます。クライアントは `src/integrations/github-app/` にあります。`github-app.config.ts` が認証情報を読み込み、`github-app.auth.ts` が WebCrypto でアプリの JWT に署名してインストールトークンと交換し、期限の少し前まで KV に保持します。`github-app.api.ts` が REST 呼び出しを送ります。
+`/admin/blog/<slug>` のブログエディターは、Git を記事の唯一の置き場所として保ちます。リポジトリから記事のファイルを読み込み、管理者の変更を GitHub App を通じてコミットするため、どの編集もプルリクエストを経て、ほかの変更と同じチェックを通ってからサイトに届きます。クライアントは `src/integrations/github/` にあります。`github.config.ts` が認証情報を読み込み、`github.auth.ts` が WebCrypto でアプリの JWT に署名してインストールトークンと交換し、期限の少し前まで KV に保持します。`github.api.ts` が REST 呼び出しを送ります。
 
 ## アプリを作成する [#create-the-app]
 
@@ -59,4 +59,4 @@ vp exec cf workers secrets update GITHUB_APP_PRIVATE_KEY --worker saasyland --ty
 
 ## テスト [#tests]
 
-`github-app.test.ts`、`post-editor.test.ts`、`post-mdx.test.ts` は、クライアントとサーバー関数を GitHub ダブルに対して実行します。`post-mdx.test.ts` はさらに、`content/blog` のすべての記事を Prettier の Markdown と YAML のプリンターで整形し、ファイルが変わらないことを確認します。これにより、エディターの出力はリポジトリのフォーマッターと同一に保たれます。Vite+ のフォーマッターである oxfmt は、同梱しているこれらと同じ Prettier のプリンターで Markdown、MDX、YAML を整形します。エディターは、oxfmt のネイティブバイナリーが動かないブラウザーでそれらを読み込み、`src/data/format.ts` のオプションで使います。ブラウザーでは、`admin-blog-editor.spec.ts` がテスト用 Worker のダブルに対して全言語の記事を書き、受け取った内容を `/__test/github/repository` から読み取ります。`blog-mdx.test.ts` はすべての記事を `postMdxProblems` でも確認し、あらゆる種類のコードを拒否することを確かめます。`admin-blog-editor.spec.ts` は、モジュールを import する記事をエディターが拒否し、何もコミットしないことを確かめます。
+`github.app.test.ts`、`post-editor.test.ts`、`post-mdx.test.ts` は、クライアントとサーバー関数を GitHub ダブルに対して実行します。`post-mdx.test.ts` はさらに、`content/blog` のすべての記事を Prettier の Markdown と YAML のプリンターで整形し、ファイルが変わらないことを確認します。これにより、エディターの出力はリポジトリのフォーマッターと同一に保たれます。Vite+ のフォーマッターである oxfmt は、同梱しているこれらと同じ Prettier のプリンターで Markdown、MDX、YAML を整形します。エディターは、oxfmt のネイティブバイナリーが動かないブラウザーでそれらを読み込み、`src/data/format.ts` のオプションで使います。ブラウザーでは、`admin-blog-editor.spec.ts` がテスト用 Worker のダブルに対して全言語の記事を書き、受け取った内容を `/__test/github/repository` から読み取ります。`blog-mdx.test.ts` はすべての記事を `postMdxProblems` でも確認し、あらゆる種類のコードを拒否することを確かめます。`admin-blog-editor.spec.ts` は、モジュールを import する記事をエディターが拒否し、何もコミットしないことを確かめます。

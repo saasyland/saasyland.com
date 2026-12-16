@@ -7,6 +7,8 @@ import sharp from "sharp"
 import { createFormatter } from "use-intl"
 import * as zod from "zod"
 
+import { PACKAGE_EXECUTABLE, SYSTEM_EXECUTABLE, packageExecutable, systemExecutable } from "~/src/platform/executables"
+
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
@@ -26,7 +28,6 @@ import {
 } from "~/src/data/landing-videos"
 import { AUTH_COST_PER_USER } from "~/src/data/marketing"
 
-import { PACKAGE_EXECUTABLE, SYSTEM_EXECUTABLE, packageExecutable, systemExecutable } from "~/src/lib/executables"
 import { mapInSequence } from "~/src/lib/sequence"
 
 import { listBrowserTests } from "~/scripts/check-flows"

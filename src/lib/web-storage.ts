@@ -1,4 +1,4 @@
-export const WEB_STORAGE = { LOCAL: "localStorage", SESSION: "sessionStorage" } as const
+import type { WEB_STORAGE } from "~/src/modules/_core/constants/web-storage"
 
 type WebStorage = (typeof WEB_STORAGE)[keyof typeof WEB_STORAGE]
 

@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { ENVIRONMENT, appHostsForMode } from "~/src/modules/_core/constants/api"
+import { appHostsForMode } from "~/src/platform/hosts"
+
+import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
 import { LOCAL_SERVER, LOCAL_SERVER_ORIGIN, TEST_SERVER_PORTS } from "~/src/data/local-server"
 

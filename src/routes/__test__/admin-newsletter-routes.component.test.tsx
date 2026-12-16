@@ -12,7 +12,7 @@ import { formattedText, matchedText } from "~/src/integrations/use-intl/__test__
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { MAX_PAGE_SIZE } from "~/src/modules/_core/utils/pagination"
+import { MAX_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 import { NEWSLETTER_ISSUE_MUTATION_KEYS, NEWSLETTER_ISSUE_STATUS } from "~/src/modules/newsletter-issue/newsletter-issue.constants"
 import type { NewsletterIssue } from "~/src/modules/newsletter-issue/newsletter-issue.types"
 import type { createNewsletterIssueMutation } from "~/src/modules/newsletter-issue/use-cases/create-newsletter-issue"

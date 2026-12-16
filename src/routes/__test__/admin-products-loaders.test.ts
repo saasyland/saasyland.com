@@ -2,13 +2,12 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { polarProductsQuery } from "~/src/integrations/polar/polar.products"
 
 import { POLAR_READ } from "~/src/modules/order/order.constants"
 import { productSalesQuery } from "~/src/modules/order/use-cases/get-product-sales"
 
 import { expectLocalizedAdminPage, expectPrefetched, loadAsAdmin } from "~/src/routes/__test__/fixtures/admin-router"
-
-import { polarProductsQuery } from "~/src/lib/polar-catalogue"
 
 import { ROUTES } from "~/src/routes"
 

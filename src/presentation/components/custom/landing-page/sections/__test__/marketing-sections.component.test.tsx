@@ -14,6 +14,14 @@ import { getNavigationLabel, getTestMessages, matchedText } from "~/src/integrat
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
+import {
+  ORGANIZATION_ID,
+  SCHEMA_APPLICATION_CATEGORY,
+  SCHEMA_AVAILABILITY,
+  SCHEMA_ITEM_CONDITION,
+  SCHEMA_RETURN_POLICY,
+  SOCIAL_IMAGE,
+} from "~/src/modules/_core/constants/seo"
 import { LICENSE_TEST_PRICES } from "~/src/modules/license/__test__/fixtures/polar-product"
 import { TEST_REGIONAL_TIER_PRICES, stampTierPrices } from "~/src/modules/license/__test__/fixtures/tier-prices"
 import { LICENSE_ACTIVATION_LIMITS, LICENSE_TIERS } from "~/src/modules/license/license.constants"
@@ -46,15 +54,7 @@ import { FEATURE_STATUS, FEATURE_STATUSES, MARKETING_SECTION_IDS } from "~/src/d
 import { REFUND_TERMS } from "~/src/data/refunds"
 
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
-import {
-  ORGANIZATION_ID,
-  SCHEMA_APPLICATION_CATEGORY,
-  SCHEMA_AVAILABILITY,
-  SCHEMA_ITEM_CONDITION,
-  SCHEMA_RETURN_POLICY,
-  SOCIAL_IMAGE,
-  localizedUrl,
-} from "~/src/lib/seo"
+import { localizedUrl } from "~/src/lib/seo"
 
 import { CasesSection } from "~/src/presentation/components/custom/landing-page/sections/cases-section"
 import { CliSection } from "~/src/presentation/components/custom/landing-page/sections/cli-section"

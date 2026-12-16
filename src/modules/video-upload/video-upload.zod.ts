@@ -1,6 +1,7 @@
 import * as zod from "zod"
 
-import { MIN_FIELD_LENGTH, idField } from "~/src/modules/_core/utils/zod-fields"
+import { MIN_FIELD_LENGTH } from "~/src/modules/_core/constants/zod-fields"
+import { idField } from "~/src/modules/_core/utils/zod-fields"
 import { attachmentFileName } from "~/src/modules/lesson-attachment/lesson-attachment.files"
 import {
   VIDEO_UPLOAD_FILE_TYPES,

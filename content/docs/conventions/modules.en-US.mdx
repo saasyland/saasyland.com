@@ -116,7 +116,7 @@ export const COURSE_MUTATION_KEYS = {
 - Mutation keys are the module name and the server function name.
 - Column and input lengths are named here and shared by the schema and the Zod schema, such as `VIDEO_TITLE_MAX_LENGTH` in `video.constants.ts`.
 - `<MODULE>_VALIDATION_PARAMS` holds the numbers that validation messages interpolate, such as `{ slugTooLong: { max: SLUG_MAX_LENGTH } }`.
-- `scripts/repository-facts.ts` reads some constants files, such as `license.constants.ts`, while Vite loads its configuration, when the `~` alias does not resolve yet. Such a file imports other source files by relative path, as `license.constants.ts` imports `POLAR_WEBHOOK_EVENT` from `../../integrations/polar/polar.constants.ts`; type-only imports are erased and may keep the alias.
+- `scripts/repository-facts.ts` reads some constants files, such as `license.constants.ts`, while Vite loads its configuration, when the `~` alias does not resolve yet. Such a file imports other source files by relative path, as `license.constants.ts` imports `POLAR_WEBHOOK_EVENT` from `../../integrations/polar/polar.boot.ts`; type-only imports are erased and may keep the alias.
 
 ## Zod schemas
 

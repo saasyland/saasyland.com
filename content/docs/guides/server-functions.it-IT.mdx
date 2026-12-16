@@ -64,7 +64,8 @@ export const deleteCategory = createServerFn({ method: "POST" })
 
 - Un’operazione su una tabella: un caso d’uso in `src/modules/<table>/use-cases/`. Vedi [Aggiungere un caso d’uso](/docs/guides/add-a-use-case).
 - Usata da una sola route: direttamente in quel file di route con `createServerFn`.
-- Condivisa ma non legata a una tabella: `src/lib`, come `getStarCount` in `src/lib/github.ts`.
+- Condivisa ma non legata a una tabella: `src/lib`, come `getBlogPosts` in `src/lib/blog-posts.ts`.
+- Chiama l’API di un fornitore: l’integrazione di quel fornitore, come `getStarCount` in `src/integrations/github/github.star-query.ts`.
 
 ## Chiamare una funzione server
 

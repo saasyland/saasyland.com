@@ -20,7 +20,7 @@ metaTitle: "Fehlerbehebung: häufige Fehler und Lösungen"
 
 **In den Worker-Typen fehlt ein Binding oder Secret.** Führe nach Änderungen an `cloudflare.config.ts` den Befehl `bun run typegen` aus: `cf workers types` schreibt `Env` mit jedem Binding, jedem Secret und jeder Variable, die die Modi deklarieren, nach `.cloudflare/types/index.d.ts`, und ein Wert, den nur manche Modi deklarieren, etwa eine Variable, die nur `test` setzt, ist darin optional. `vp dev` und `vp build` erzeugen die Datei ebenfalls neu.
 
-**Eigene `text-*`-Klassen verschwinden beim Zusammenführen.** `cn` hängt von Tabellen ab, die aus `src/lib/cn.config.ts` generiert werden. `bun run dev`, `bun run check` und die Builds erzeugen sie neu; führe `bun run generate:cn` aus, wenn `.source/cn-tables.ts` fehlt.
+**Eigene `text-*`-Klassen verschwinden beim Zusammenführen.** `cn` hängt von Tabellen ab, die aus `src/presentation/theme/cn.config.ts` generiert werden. `bun run dev`, `bun run check` und die Builds erzeugen sie neu; führe `bun run generate:cn` aus, wenn `.source/cn-tables.ts` fehlt.
 
 ## Übersetzungen
 

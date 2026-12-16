@@ -3,7 +3,7 @@ import { type JSX, Suspense } from "react"
 import { lazyRouteComponent } from "@tanstack/react-router"
 import { useFormatter, useTranslations } from "use-intl/react"
 
-import { type SeriesRange, TIME_BUCKET, TIME_RANGE_BUCKETS, type TimeBucket } from "~/src/modules/_core/utils/time-series"
+import { type SeriesRange, TIME_BUCKET, TIME_RANGE_BUCKETS, type TimeBucket } from "~/src/modules/_core/constants/time-series"
 
 import { ToggleGroup, ToggleGroupItem } from "~/src/presentation/components/shadcn/toggle-group"
 

@@ -2,7 +2,7 @@ import * as zod from "zod"
 
 import { emailSchema } from "~/src/integrations/better-auth/auth.zod"
 
-import { MIN_FIELD_LENGTH } from "~/src/modules/_core/utils/zod-fields"
+import { MIN_FIELD_LENGTH } from "~/src/modules/_core/constants/zod-fields"
 import { BUSINESS_ADDRESS_MAX_LENGTH, BUSINESS_NAME_MAX_LENGTH } from "~/src/modules/business-profile/business-profile.constants"
 import {
   BUSINESS_LOGO_MAX_BYTES,

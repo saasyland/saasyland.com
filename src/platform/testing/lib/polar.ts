@@ -8,7 +8,7 @@ import {
   POLAR_REFUND_STATUS,
 } from "~/src/integrations/polar/polar.constants"
 
-import { MILLISECONDS_PER_SECOND } from "~/src/lib/duration"
+import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 
 export const POLAR_API_VERSION = "2026-10"
 export const POLAR_CUSTOMER_PORTAL_PATH = `/${POLAR_ORGANIZATION_SLUG}/portal`

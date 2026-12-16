@@ -81,7 +81,7 @@ Der Käufer gibt die Zustimmung zur sofortigen Bereitstellung im Checkout von Po
 
 - **Typ**: Checkbox.
 - **Slug**: <RepositoryFact name="licenseWithdrawalConsentField" />, `LICENSE_CHECKOUT_FIELD.WITHDRAWAL_CONSENT` in `src/modules/license/license.constants.ts`. Die Bestellung speichert die angekreuzte Checkbox unter diesem Schlüssel in `custom_field_data`.
-- **Beschriftung**: genau `WITHDRAWAL_CONSENT_FIELD.label` aus `src/lib/polar.ts`, der englische Satz, der aus `REFUND_TERMS.WITHDRAWAL_DAYS` gebildet wird und mit einem Markdown-Link auf die Rückerstattungsrichtlinie der Produktion endet.
+- **Beschriftung**: genau `WITHDRAWAL_CONSENT_FIELD.label` aus `src/integrations/polar/polar.verify.ts`, der englische Satz, der aus `REFUND_TERMS.WITHDRAWAL_DAYS` gebildet wird und mit einem Markdown-Link auf die Rückerstattungsrichtlinie der Produktion endet.
 - **Name**: nach Belieben; `WITHDRAWAL_CONSENT_FIELD.name` ist der, den der Code vorschlägt, und `polar:verify` prüft ihn nicht.
 - **Erforderlich** bei jedem der drei Produkte. Andere Felder, die die Produkte abfragen, dürfen bleiben.
 
@@ -95,7 +95,7 @@ Polar zeigt seinen Checkout nur dann in der Sprache, die `createCheckout` anford
 
 ## Steuerverhalten [#tax-behaviour]
 
-Die Preiskarten sagen, dass die Preise in US-Dollar angegeben sind, dass die Umsatzsteuer in der EU enthalten ist und dass in den USA, Kanada und Indien beim Checkout Sales Tax hinzukommt. So berechnet Polar die Steuer, wenn das voreingestellte Steuerverhalten der Organisation standortbasiert ist; stelle es daher in den Einstellungen der Organisation darauf ein. Die API liefert es als `default_tax_behavior` an der Organisation, und `polar:verify` schlägt fehl, solange es nicht `location` ist (`POLAR_TAX_BEHAVIOR.LOCATION` in `src/lib/polar.ts`).
+Die Preiskarten sagen, dass die Preise in US-Dollar angegeben sind, dass die Umsatzsteuer in der EU enthalten ist und dass in den USA, Kanada und Indien beim Checkout Sales Tax hinzukommt. So berechnet Polar die Steuer, wenn das voreingestellte Steuerverhalten der Organisation standortbasiert ist; stelle es daher in den Einstellungen der Organisation darauf ein. Die API liefert es als `default_tax_behavior` an der Organisation, und `polar:verify` schlägt fehl, solange es nicht `location` ist (`POLAR_TAX_BEHAVIOR.LOCATION` in `src/integrations/polar/polar.constants.ts`).
 
 ## Einbettung [#embedding]
 

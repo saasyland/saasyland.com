@@ -7,7 +7,9 @@ import type * as zod from "zod"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { AppError, ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
+import { AppError } from "~/src/modules/_core/utils/errors"
 import { nextPosition } from "~/src/modules/_core/utils/ordering"
 import { chapter } from "~/src/modules/chapter/chapter.schema"
 import { COURSE_DOCUMENT, COURSE_IMPORT_PROBLEMS_MAX, type CourseDocumentEntity } from "~/src/modules/course/course.constants"
@@ -28,7 +30,7 @@ import { videoUpload } from "~/src/modules/video-upload/video-upload.schema"
 import type { VideoUpload } from "~/src/modules/video-upload/video-upload.types"
 import { video } from "~/src/modules/video/video.schema"
 
-import { MILLISECONDS_PER_SECOND, formatClock } from "~/src/lib/duration"
+import { formatClock } from "~/src/lib/duration"
 
 type DocumentCourse = Course["document"]["courses"][number]
 

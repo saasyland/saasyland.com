@@ -14,6 +14,8 @@ import { tanstackStartCookies } from "better-auth/tanstack-start"
 import { v7 as uuidv7 } from "uuid"
 import * as zod from "zod"
 
+import { isLocalMode, requestHostsForMode } from "~/src/platform/hosts"
+
 import { ROLES, ac } from "~/src/integrations/better-auth/auth.access"
 import { pageCallbackURL } from "~/src/integrations/better-auth/auth.callbacks"
 import {
@@ -45,8 +47,8 @@ import { updatePolarCustomerEmail } from "~/src/integrations/polar/polar.custome
 import { handlePolarEvent } from "~/src/integrations/polar/polar.webhooks"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { IP_ADDRESS_HEADER, isLocalMode, requestHostsForMode } from "~/src/modules/_core/constants/api"
-import { requestCountry } from "~/src/modules/_core/constants/country"
+import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
+import { requestCountry } from "~/src/modules/_core/utils/country"
 import { sendChangeEmailConfirmationEmail } from "~/src/modules/account/use-cases/send-change-email-confirmation-email"
 import { sendExistingAccountEmail } from "~/src/modules/account/use-cases/send-existing-account-email"
 import { sendPasswordChangedEmail } from "~/src/modules/account/use-cases/send-password-changed-email"

@@ -1,12 +1,7 @@
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { isSupportedLocale } from "~/src/integrations/use-intl/i18n.paths"
 
-export const LOCALE_STATE = {
-  COMPLETE: "complete",
-  INVALID: "invalid",
-  MISSING: "missing",
-  PARTIAL: "partial",
-} as const
+import { LOCALE_STATE } from "~/src/modules/_core/constants/locale"
 
 export type LocaleState = (typeof LOCALE_STATE)[keyof typeof LOCALE_STATE]
 

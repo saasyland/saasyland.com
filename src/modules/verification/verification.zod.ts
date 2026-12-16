@@ -2,7 +2,7 @@ import * as zod from "zod"
 
 import { emailSchema, strictPasswordSchema } from "~/src/integrations/better-auth/auth.zod"
 
-import { MIN_FIELD_LENGTH } from "~/src/modules/_core/utils/zod-fields"
+import { MIN_FIELD_LENGTH } from "~/src/modules/_core/constants/zod-fields"
 
 const forgotPassword = zod.object({
   email: emailSchema,

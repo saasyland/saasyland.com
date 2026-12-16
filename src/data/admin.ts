@@ -1,4 +1,4 @@
-import { PREVIEW_PAGE_SIZE } from "~/src/modules/_core/utils/pagination"
+import { PREVIEW_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 import { AUDIT_LOG_ACTION, type AuditLogAction } from "~/src/modules/audit-log/audit-log.constants"
 import { USER_STATUS } from "~/src/modules/user/user.constants"
 import type { UserStatus } from "~/src/modules/user/user.utils"

@@ -2,12 +2,12 @@ import { execFileSync } from "node:child_process"
 import { readFile, readdir } from "node:fs/promises"
 import { join } from "node:path"
 
-import { GITHUB_MAIN_BRANCH } from "../data/github.ts"
+import { CHANGELOG_DIRECTORY, ENTRY_ORIGIN } from "../integrations/fumadocs/fumadocs.constants.ts"
+import { GITHUB_MAIN_BRANCH, RELEASE_TAG } from "../integrations/github/github.constants"
+import { MILLISECONDS_PER_SECOND } from "../modules/_core/constants/time"
+import { SYSTEM_EXECUTABLE, systemExecutable } from "../platform/executables"
 import { APP_URL } from "../presentation/branding"
 import { ROUTES } from "../routes.ts"
-import { MILLISECONDS_PER_SECOND } from "./duration"
-import { SYSTEM_EXECUTABLE, systemExecutable } from "./executables"
-import { RELEASE_TAG } from "./release"
 
 export interface ChangelogEntry {
   readonly key: string
@@ -32,12 +32,6 @@ export interface ChangelogRun {
   readonly baseRef: string
   readonly ref: string
 }
-
-export const CHANGELOG_DIRECTORY = "content/changelog"
-
-export const ENTRY_KEY = /^(?:[1-9]\d*|[\da-f]{40})$/u
-
-export const ENTRY_ORIGIN = { COMMIT: "commit", PULL_REQUEST: "pullRequest" } as const
 
 export type EntryOrigin = (typeof ENTRY_ORIGIN)[keyof typeof ENTRY_ORIGIN]
 

@@ -1,4 +1,4 @@
-import { SECONDS_PER_HOUR } from "~/src/lib/duration"
+import { SECONDS_PER_HOUR } from "~/src/modules/_core/constants/time"
 
 import { APP_SLUG } from "~/src/presentation/branding"
 

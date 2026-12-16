@@ -4,7 +4,8 @@ import { describe, expect, it } from "vite-plus/test"
 import { isPolarStatus, rethrowPolarError } from "~/src/integrations/polar/polar.errors"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { AppError, ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { AppError } from "~/src/modules/_core/utils/errors"
 
 const refused = (status: number): PolarClientError => new PolarClientError(status, { detail: "Refused" })
 

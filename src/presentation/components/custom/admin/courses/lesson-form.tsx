@@ -9,6 +9,8 @@ import { validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
+import { RICH_TEXT_CODE_MARK } from "~/src/modules/_core/constants/text"
+import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import { COURSE_QUERY_KEYS } from "~/src/modules/course/course.constants"
 import type { Course } from "~/src/modules/course/course.types"
 import { LESSON_ACCESS_LEVELS, LESSON_FORMAT, LESSON_KEY_MOMENTS_MAX_ITEMS, LESSON_STATUSES } from "~/src/modules/lesson/lesson.constants"
@@ -21,8 +23,7 @@ import { type FormLocale, useFormLocale } from "~/src/hooks/use-form-locale"
 import { useListKeys } from "~/src/hooks/use-list-keys"
 import { useSlugConflict } from "~/src/hooks/use-slug-conflict"
 
-import { MILLISECONDS_PER_SECOND, formatClock } from "~/src/lib/duration"
-import { RICH_TEXT_CODE_MARK } from "~/src/lib/rich-text"
+import { formatClock } from "~/src/lib/duration"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"

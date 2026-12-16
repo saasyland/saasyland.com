@@ -6,17 +6,16 @@ import { githubApi } from "~/src/platform/testing/mocks/auth.providers"
 import type { ProviderDouble } from "~/src/platform/testing/mocks/providers"
 
 import {
+  GITHUB_API_ORIGIN,
   type GITHUB_CHECK_CONCLUSIONS,
   GITHUB_FILE_MODE,
+  GITHUB_MAIN_BRANCH,
   GITHUB_PULL_REQUEST_STATE,
   GITHUB_REPOSITORY,
-} from "~/src/integrations/github-app/github-app.constants"
+} from "~/src/integrations/github/github.constants"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-
-import { GITHUB_API_ORIGIN, GITHUB_MAIN_BRANCH } from "~/src/data/github"
-
-import { MILLISECONDS_PER_SECOND } from "~/src/lib/duration"
+import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 
 import { APP_GITHUB_URL } from "~/src/presentation/branding"
 

@@ -4,7 +4,7 @@ import type { QueryClient } from "@tanstack/react-query"
 
 import type { Permission } from "~/src/integrations/better-auth/auth.access"
 
-import { PREVIEW_PAGE_SIZE } from "~/src/modules/_core/utils/pagination"
+import { PREVIEW_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 import { getAuditLogPageQuery } from "~/src/modules/audit-log/use-cases/get-audit-log"
 import { courseProgressQuery } from "~/src/modules/lesson-progress/use-cases/get-course-progress"
 import { licenseCountsQuery } from "~/src/modules/license/use-cases/get-license-counts"

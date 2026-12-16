@@ -4,7 +4,7 @@ import { posix } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
-import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/executables"
+import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
 
 const TYPESCRIPT_FILES = ["*.cts", "*.mts", "*.ts", "*.tsx"]
 const REMOTION = "remotion"

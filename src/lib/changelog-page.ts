@@ -11,14 +11,6 @@ export const changelogPageDays = <Day>(days: readonly Day[], page: number): Day[
 
 export const changelogPageOf = (dayIndex: number): number => CHANGELOG_FIRST_PAGE + Math.floor(dayIndex / CHANGELOG_DAYS_PER_PAGE)
 
-const UTC = "UTC"
-
-export const CHANGELOG_DATE_FORMAT = {
-  DAY: { day: "numeric", month: "long", timeZone: UTC, weekday: "long", year: "numeric" },
-  DAY_OF_MONTH: { day: "numeric", month: "long", timeZone: UTC, weekday: "long" },
-  MONTH: { month: "long", timeZone: UTC, year: "numeric" },
-} as const satisfies Record<string, Intl.DateTimeFormatOptions>
-
 export const changelogDateName = ({
   date,
   format,

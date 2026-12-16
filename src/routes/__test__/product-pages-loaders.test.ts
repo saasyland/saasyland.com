@@ -3,7 +3,8 @@ import { getRequest } from "@tanstack/react-start/server"
 import { createTranslator } from "use-intl"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { starCountQuery } from "~/src/lib/github"
+import { starCountQuery } from "~/src/integrations/github/github.star-query"
+
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 import { buildTitle } from "~/src/lib/seo"
 
@@ -18,7 +19,7 @@ const STAR_COUNT = 4321
 
 const fetchStarsMock = vi.hoisted(() => vi.fn<() => Promise<number>>())
 
-vi.mock(import("~/src/lib/github"), async (importOriginal) => {
+vi.mock(import("~/src/integrations/github/github.star-query"), async (importOriginal) => {
   const actual = await importOriginal()
   return { ...actual, starCountQuery: { ...actual.starCountQuery, queryFn: fetchStarsMock } }
 })

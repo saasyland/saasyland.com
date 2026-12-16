@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { packageManagerExecutable } from "~/src/platform/executables"
 import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 import {
   POLAR_API_VERSION,
@@ -13,8 +14,9 @@ import {
 } from "~/src/platform/testing/lib/polar"
 import { seedPolarCatalogue, setPolarProductPrice } from "~/src/platform/testing/mocks/polar"
 
+import { POLAR_WEBHOOK_EVENT } from "~/src/integrations/polar/polar.boot"
 import { POLAR_ORDER_STATUS, POLAR_RECURRING_INTERVAL, POLAR_SUBSCRIPTION_STATUS } from "~/src/integrations/polar/polar.constants"
-import { POLAR_WEBHOOK_EVENT } from "~/src/integrations/polar/polar.events"
+import { readPriceSnapshot } from "~/src/integrations/polar/polar.price-snapshot"
 import { POLAR_EVENTS, POLAR_EVENT_HANDLERS, type PolarEventHandler, handlePolarEvent } from "~/src/integrations/polar/polar.webhooks"
 
 import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
@@ -23,8 +25,6 @@ import type { recordOrder } from "~/src/modules/order/use-cases/record-order"
 import { SUBSCRIPTION_WEBHOOK_EVENTS } from "~/src/modules/subscription/subscription.constants"
 import type { recordSubscription } from "~/src/modules/subscription/use-cases/record-subscription"
 
-import { packageManagerExecutable } from "~/src/lib/executables"
-import { readPriceSnapshot } from "~/src/lib/polar-prices"
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
 const recorders = vi.hoisted(() => ({

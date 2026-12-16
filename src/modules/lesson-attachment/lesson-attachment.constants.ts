@@ -1,8 +1,8 @@
-import { CONTENT_TYPE, withUtf8Charset } from "~/src/modules/_core/constants/api"
+import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
+import { BYTES_PER_MEGABYTE } from "~/src/modules/_core/constants/file-size"
+import { withUtf8Charset } from "~/src/modules/_core/utils/content-type"
 
 import { MEDIA_PATH_PREFIX } from "~/src/data/static-files"
-
-import { BYTES_PER_MEGABYTE } from "~/src/lib/file-size"
 
 export const LESSON_ATTACHMENT_KIND = {
   FILE: "file",

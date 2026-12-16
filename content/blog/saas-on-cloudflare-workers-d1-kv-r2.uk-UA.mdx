@@ -242,8 +242,8 @@ Worker виконується в ізоляті, який, за словами C
 
 `src/server.ts` і модулі, які він імпортує статично, містять лише константи й невеликі допоміжні функції, а решту завантажують, коли вона потрібна запиту, як-от обробники запитів для `/media/` і `/bundles/`:
 
-```ts title="src/server.ts"
-const REQUEST_HANDLERS: readonly RequestHandler[] = [
+```ts title="src/platform/worker/request-handlers.ts"
+export const REQUEST_HANDLERS: readonly RequestHandler[] = [
   {
     fetch: (request) =>
       import("~/src/modules/business-profile/business-profile.delivery").then(({ serveBusinessLogo }) => serveBusinessLogo(request)),

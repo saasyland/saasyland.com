@@ -57,11 +57,11 @@ Te strony znajdują się w layoucie `_site`, który renderuje nagłówek witryny
 
 `/.well-known/security.txt` również nie ma pliku trasy: ten sam skrypt zapisuje go na podstawie `src/lib/security-txt.ts` (zobacz [Polityka bezpieczeństwa](/docs/project/security-policy#report)).
 
-`/sitemap-pages.xml` również nie ma pliku trasy: zapisuje go ten sam skrypt. Na `/sitemap.xml`, czyli indeks, który wskazuje tę mapę witryny i `/sitemap-courses.xml`, odpowiada handler żądań w `src/server.ts`, podając dzień ostatniej zmiany każdej mapy witryny (zobacz [Indeks map witryny](/docs/features/seo#sitemap-index)).
+`/sitemap-pages.xml` również nie ma pliku trasy: zapisuje go ten sam skrypt. Na `/sitemap.xml`, czyli indeks, który wskazuje tę mapę witryny i `/sitemap-courses.xml`, odpowiada handler żądań w `src/platform/worker/request-handlers.ts`, podając dzień ostatniej zmiany każdej mapy witryny (zobacz [Indeks map witryny](/docs/features/seo#sitemap-index)).
 
 ## Kursy
 
-Layout `/courses` (`_site._marketing.courses.tsx`) znajduje się, tak jak blog, w layoutach `_site` i `_marketing` i nie ma guarda: poziom dostępu każdej lekcji sprawdza serwer (zobacz [Kursy](/docs/features/courses)). Te strony czytają D1 przy każdym żądaniu i nie są prerenderowane. `/sitemap-courses.xml` nie ma pliku trasy: odpowiada na nie z D1 handler żądań w `src/server.ts` (zobacz [Mapa witryny kursów](/docs/features/seo#course-sitemap)).
+Layout `/courses` (`_site._marketing.courses.tsx`) znajduje się, tak jak blog, w layoutach `_site` i `_marketing` i nie ma guarda: poziom dostępu każdej lekcji sprawdza serwer (zobacz [Kursy](/docs/features/courses)). Te strony czytają D1 przy każdym żądaniu i nie są prerenderowane. `/sitemap-courses.xml` nie ma pliku trasy: odpowiada na nie z D1 handler żądań w `src/platform/worker/request-handlers.ts` (zobacz [Mapa witryny kursów](/docs/features/seo#course-sitemap)).
 
 | Ścieżka                      | Stała              | Plik trasy                                                           |
 | ---------------------------- | ------------------ | -------------------------------------------------------------------- |

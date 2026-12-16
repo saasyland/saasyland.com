@@ -248,8 +248,8 @@ Die Regeln, die daraus folgen:
 
 `src/server.ts` und die Module, die es statisch importiert, enthalten nur Konstanten und kleine Hilfsfunktionen und laden den Rest, wenn ein Request ihn braucht, wie die Request-Handler für `/media/` und `/bundles/`:
 
-```ts title="src/server.ts"
-const REQUEST_HANDLERS: readonly RequestHandler[] = [
+```ts title="src/platform/worker/request-handlers.ts"
+export const REQUEST_HANDLERS: readonly RequestHandler[] = [
   {
     fetch: (request) =>
       import("~/src/modules/business-profile/business-profile.delivery").then(({ serveBusinessLogo }) => serveBusinessLogo(request)),

@@ -244,8 +244,8 @@ Zasady, które z tego wynikają:
 
 `src/server.ts` i moduły, które importuje statycznie, zawierają tylko stałe i małe funkcje pomocnicze, a resztę ładują wtedy, gdy potrzebuje jej żądanie, tak jak handlery żądań dla `/media/` i `/bundles/`:
 
-```ts title="src/server.ts"
-const REQUEST_HANDLERS: readonly RequestHandler[] = [
+```ts title="src/platform/worker/request-handlers.ts"
+export const REQUEST_HANDLERS: readonly RequestHandler[] = [
   {
     fetch: (request) =>
       import("~/src/modules/business-profile/business-profile.delivery").then(({ serveBusinessLogo }) => serveBusinessLogo(request)),

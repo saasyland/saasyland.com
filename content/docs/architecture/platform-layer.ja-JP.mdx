@@ -20,15 +20,16 @@ description: "Cloudflare のランタイム：Worker のエントリー、バイ
 
 ## Worker とビルドが実行するもの [#what-the-worker-and-the-build-run]
 
-Worker と Vite のビルドは、それぞれ自分のリストを、それを実行するファイルの中に持ちます。機能は、その機能自身の識別子を指す 1 つの要素としてリストに加わるため、機能を外すと、その要素も機能のファイルと一緒に消えます。ルートルート、タイムゾーン、公開サイトのチェックは、パスやメニューと同じように、使うものを直接名指しします（[パスとナビゲーション](/docs/conventions/routes#paths-and-navigation)を参照）。
+Worker と Vite のビルドは、それぞれ自分のリストを持ちます。Worker のリストは `src/platform/worker/` に、ビルドのリストは `vite.config.ts` にあります。機能は、その機能自身の識別子を指す 1 つの要素としてリストに加わるため、機能を外すと、その要素も機能のファイルと一緒に消えます。ルートルート、タイムゾーン、公開サイトのチェックは、パスやメニューと同じように、使うものを直接名指しします（[パスとナビゲーション](/docs/conventions/routes#paths-and-navigation)を参照）。
 
-| リスト              | ファイル         | 実行                                                                                   |
-| ------------------- | ---------------- | -------------------------------------------------------------------------------------- |
-| `REQUEST_HANDLERS`  | `src/server.ts`  | Worker が、ロケールのミドルウェア、静的アセット、TanStack Start より前に実行します     |
-| `DOCUMENT_REWRITES` | `src/server.ts`  | Worker が、返すすべての HTML ページに対して実行します                                  |
-| `VITE_PLUGINS`      | `vite.config.ts` | `vp dev` と `vp build` が実行し、`vitest` が指定されたエントリーは Vitest も実行します |
+| リスト              | ファイル                                   | 実行                                                                                   |
+| ------------------- | ------------------------------------------ | -------------------------------------------------------------------------------------- |
+| `REQUEST_HANDLERS`  | `src/platform/worker/request-handlers.ts`  | Worker が、ロケールのミドルウェア、静的アセット、TanStack Start より前に実行します     |
+| `DOCUMENT_REWRITES` | `src/platform/worker/document-rewrites.ts` | Worker が、返すすべての HTML ページに対して実行します                                  |
+| `SCHEDULED_TASKS`   | `src/platform/worker/scheduled-tasks.ts`   | Worker の `scheduled` ハンドラーが、そのスケジュールの Cron Trigger で実行します       |
+| `VITE_PLUGINS`      | `vite.config.ts`                           | `vp dev` と `vp build` が実行し、`vitest` が指定されたエントリーは Vitest も実行します |
 
-リクエストハンドラーは `pathPrefix` を受け持ち、その配下のすべてのリクエストに応答します。`/media/covers/` のコースのカバー画像は `serveCover`、`/sitemap-courses.xml` のコースのサイトマップは `serveCourseSitemap`、`/sitemap.xml` のサイトマップインデックスは `serveSitemapIndex`、`/media/downloads/` のレッスンの資料は `serveAttachment`、それ以外の `/media/` は `serveMedia`、`/bundles/` のテンプレートバンドルは `serveBundle` が返します。Worker は、パスがそのプレフィックスで始まる最初のハンドラーを使うため、狭いプレフィックスは、それを含むプレフィックスより前に置きます。ドキュメントの書き換えは、Worker が返すすべての HTML ページをそのロケールとリクエストとともに受け取り、送信するページを返します。プランの価格に対して `src/modules/license/license.rewrite.ts` の `rewriteTierPrices` が、ヘッダーのアカウントリンクに対して `src/modules/session/session.rewrite.ts` の `markSession` が行っているのがこれです。書き換えは Promise を返してもかまいません。アナリティクスのエントリーはページを変更せずに返し、応答の後で数えるために `src/lib/page-view-counter.ts` の `countPageView` を `waitUntil` で読み込みます。そのため、このコードはコールドスタートに含まれません（[アナリティクス](/docs/features/analytics)）。`src/server.ts` はプレフィックスと `markSession` を静的にインポートするため、これらはコールドスタートのたびに評価されます。そのため `src/server.ts` がインポートするのは定数と純粋なヘルパーだけで、各ハンドラーは価格の書き換えと同じく、自分のモジュールを動的 `import()` で読み込みます（[パフォーマンス](/docs/conventions/performance)を参照）。
+リクエストハンドラーは `pathPrefix` を受け持ち、その配下のすべてのリクエストに応答します。`/media/covers/` のコースのカバー画像は `serveCover`、`/sitemap-courses.xml` のコースのサイトマップは `serveCourseSitemap`、`/sitemap.xml` のサイトマップインデックスは `serveSitemapIndex`、`/media/downloads/` のレッスンの資料は `serveAttachment`、それ以外の `/media/` は `serveMedia`、`/bundles/` のテンプレートバンドルは `serveBundle` が返します。Worker は、パスがそのプレフィックスで始まる最初のハンドラーを使うため、狭いプレフィックスは、それを含むプレフィックスより前に置きます。ドキュメントの書き換えは、Worker が返すすべての HTML ページをそのロケールとリクエストとともに受け取り、送信するページを返します。プランの価格に対して `src/modules/license/license.rewrite.ts` の `rewriteTierPrices` が、ヘッダーのアカウントリンクに対して `src/modules/session/session.rewrite.ts` の `markSession` が行っているのがこれです。書き換えは Promise を返してもかまいません。アナリティクスのエントリーはページを変更せずに返し、応答の後で数えるために `src/lib/page-view-counter.ts` の `countPageView` を `waitUntil` で読み込みます。そのため、このコードはコールドスタートに含まれません（[アナリティクス](/docs/features/analytics)）。`src/server.ts` は 3 つのリストを静的にインポートし、それとともにプレフィックスと `markSession` もインポートするため、これらはコールドスタートのたびに評価されます。そのためリストのファイルがインポートするのは定数と純粋なヘルパーだけで、各ハンドラーは価格の書き換えと同じく、自分のモジュールを動的 `import()` で読み込みます。リクエストハンドラーは `lazyHandler` を通してこれを行います。`lazyHandler` はモジュールの `import()` と呼び出すエクスポートの名前を受け取り、モジュールがエクスポートしない名前を型チェックで拒否します（[パフォーマンス](/docs/conventions/performance)を参照）。
 
 `serveBusinessLogo`（`src/modules/business-profile/business-profile.delivery.ts`）は `/media/logos/` 配下の事業者のロゴに応答し、コースの `/media/` ハンドラーより前に置かれます。
 
@@ -77,6 +78,7 @@ Vite プラグインのエントリーには、プラグインのパッケージ
 - `missing-file-recovery.ts`：デプロイがまだすべての Cloudflare の拠点に届いておらず、ページのビルドファイルが見つからないときに、ページを一度だけ再読み込みするインラインスクリプト
 - `local-server.ts`：ローカルサーバーのホストとポート、テストサーバーのポート、ローカル状態のフォルダーとバージョン、ローカルサーバーとテストサーバーが応答するホスト
 - `static-files.ts`：ビルドファイル、フォント、画像、メディアのパス、ブラウザーが 1 年間保持してよいファイル、ページが欠けたビルドファイルを再試行する回数と間隔
+- `worker/`：`src/server.ts` が実行するリスト。`request-handlers.ts` の `REQUEST_HANDLERS`、`document-rewrites.ts` の `DOCUMENT_REWRITES`、`scheduled-tasks.ts` の `SCHEDULED_TASKS` です（[Worker とビルドが実行するもの](#what-the-worker-and-the-build-run)を参照）
 - `testing/`：後述するテストランタイム
 
 ## テストランタイムの配線

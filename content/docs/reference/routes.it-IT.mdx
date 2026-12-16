@@ -57,11 +57,11 @@ Queste pagine si trovano nel layout `_site`, che mostra l’intestazione del sit
 
 Nemmeno `/.well-known/security.txt` ha un file di route: lo stesso script lo scrive a partire da `src/lib/security-txt.ts` (vedi [Politica di sicurezza](/docs/project/security-policy#report)).
 
-Nemmeno `/sitemap-pages.xml` ha un file di route: lo scrive lo stesso script. A `/sitemap.xml`, l’indice che elenca questa sitemap e `/sitemap-courses.xml`, risponde un handler delle richieste in `src/server.ts` con il giorno dell’ultima modifica di ciascuna sitemap (vedi [Indice delle sitemap](/docs/features/seo#sitemap-index)).
+Nemmeno `/sitemap-pages.xml` ha un file di route: lo scrive lo stesso script. A `/sitemap.xml`, l’indice che elenca questa sitemap e `/sitemap-courses.xml`, risponde un handler delle richieste in `src/platform/worker/request-handlers.ts` con il giorno dell’ultima modifica di ciascuna sitemap (vedi [Indice delle sitemap](/docs/features/seo#sitemap-index)).
 
 ## Corsi
 
-Il layout `/courses` (`_site._marketing.courses.tsx`) si trova nei layout `_site` e `_marketing`, come il blog, e non ha guard: il server controlla il livello di accesso di ogni lezione (vedi [Corsi](/docs/features/courses)). Queste pagine leggono D1 a ogni richiesta e non vengono prerenderizzate. `/sitemap-courses.xml` non ha un file di rotta: risponde un handler delle richieste in `src/server.ts`, a partire da D1 (vedi [Sitemap dei corsi](/docs/features/seo#course-sitemap)).
+Il layout `/courses` (`_site._marketing.courses.tsx`) si trova nei layout `_site` e `_marketing`, come il blog, e non ha guard: il server controlla il livello di accesso di ogni lezione (vedi [Corsi](/docs/features/courses)). Queste pagine leggono D1 a ogni richiesta e non vengono prerenderizzate. `/sitemap-courses.xml` non ha un file di rotta: risponde un handler delle richieste in `src/platform/worker/request-handlers.ts`, a partire da D1 (vedi [Sitemap dei corsi](/docs/features/seo#course-sitemap)).
 
 | Percorso                     | Costante           | File di route                                                        |
 | ---------------------------- | ------------------ | -------------------------------------------------------------------- |

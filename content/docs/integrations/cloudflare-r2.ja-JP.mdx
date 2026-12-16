@@ -27,7 +27,7 @@ metaDescription: "MEDIA と BUNDLES のバケット：動画、レッスンの�
 - `signature` は、`AUTH_SECRET` から HKDF で導出した鍵による `<videoId>.<expiry>` の HMAC-SHA-256 です。そのため追加のシークレットは不要で、この鍵はほかの用途には使われません。
 - プレイリストはレンディション、セグメント、字幕を相対パスで参照するため、署名済みの 1 つのプレフィックスでストリーム全体をカバーできます。
 
-`src/server.ts` は、すべての `/media/` リクエストを、ロケールミドルウェアと TanStack Start より前に `REQUEST_HANDLERS` にあるコースのエントリーのいずれかへ渡し、通常のセキュリティヘッダーを付けます。これらのエントリーは `/media/covers/` には `serveCover` を、`/media/downloads/` には `serveAttachment` を、それ以外のパスには `serveMedia`（`src/modules/video/video.delivery.ts`）を、それぞれ動的な `import()` で読み込みます。`serveMedia` の動作は次のとおりです。
+`src/server.ts` は、すべての `/media/` リクエストを、ロケールミドルウェアと TanStack Start より前に `REQUEST_HANDLERS`（`src/platform/worker/request-handlers.ts`）にあるコースのエントリーのいずれかへ渡し、通常のセキュリティヘッダーを付けます。これらのエントリーは `/media/covers/` には `serveCover` を、`/media/downloads/` には `serveAttachment` を、それ以外のパスには `serveMedia`（`src/modules/video/video.delivery.ts`）を、それぞれ動的な `import()` で読み込みます。`serveMedia` の動作は次のとおりです。
 
 - `GET` と `HEAD` だけを受け付けます（それ以外は `405`）。
 - 一覧にあるメディアファイル以外のパスには `404` を、期限切れまたは不正な署名には `403` を返します。
@@ -40,7 +40,7 @@ metaDescription: "MEDIA と BUNDLES のバケット：動画、レッスンの�
 
 コースのカバー画像は公開されており、署名なしで `/media/covers/<courseId>/<file>` に置かれます。カタログ、コースのページ、ランディングページがすべての訪問者に表示するためです。`serveCover`（`src/modules/course/course.delivery.ts`）は `GET` と `HEAD` だけを受け付け（それ以外は `405`）、カバー画像を指さないパスと存在しないファイルには `404` を返し、カバー画像を `Cache-Control: public, max-age=31536000, immutable` で配信して、Workers キャッシュ `covers` にコピーを保持します。新しいカバー画像には毎回新しい ID が付くため、キャッシュされたコピーが古くなることはありません。[コースのカバー画像](/docs/features/courses#course-covers)を参照してください。
 
-事業者のロゴも公開で署名なしです。パスは `/media/logos/<file>`、R2 キーは `logos/<logoId>.<extension>` で、`src/modules/business-profile/business-profile.logo.ts` の `logoObjectKey` が組み立て、`logoContentType` がメディアタイプ（WebP または PNG）を返します。`serveBusinessLogo` は同じルールで配信し、Workers キャッシュ `logos` にコピーを保持します。`src/server.ts` はこのハンドラーをコースのハンドラーより前に並べるため、`/media/logos/` がコース側に届くことはありません。[設定](/docs/features/settings#business-profile)を参照してください。
+事業者のロゴも公開で署名なしです。パスは `/media/logos/<file>`、R2 キーは `logos/<logoId>.<extension>` で、`src/modules/business-profile/business-profile.logo.ts` の `logoObjectKey` が組み立て、`logoContentType` がメディアタイプ（WebP または PNG）を返します。`serveBusinessLogo` は同じルールで配信し、Workers キャッシュ `logos` にコピーを保持します。`REQUEST_HANDLERS` はこのハンドラーをコースのハンドラーより前に並べるため、`/media/logos/` がコース側に届くことはありません。[設定](/docs/features/settings#business-profile)を参照してください。
 
 テンプレートバンドルの `serveBundle` を含むすべてのハンドラーは、`serveObject`（`src/lib/media-response.ts`）でオブジェクトを読み取ります。`HEAD` はオブジェクトのヘッダーで、`GET` は本文で応答し、バケットにそのオブジェクトがない場合はどちらも `404` を返します。共通の `Cache-Control`、`Content-Length`、`Content-Type`、`ETag` は `objectHeaders` が書くため、各ハンドラーが加えるのは、自身の検証、`Content-Disposition` などの自身のヘッダー、動画の場合はバイト範囲だけです。
 

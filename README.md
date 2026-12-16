@@ -657,7 +657,7 @@ src/
   routes/                        TanStack file routes, loaders, guards, and HTTP handlers
   routes.ts                      ROUTES: every path and the paths kept out of prerendering, with no import so every runtime loads it
   router.tsx                     Per-request QueryClient and SSR integration
-  server.ts                      Cloudflare Worker entry: request handlers, document rewrites, locale middleware, and security headers
+  server.ts                      Cloudflare Worker entry: runs the request handlers, document rewrites and Cron tasks, the locale middleware, and the security headers
   integrations/{vendor}/         Everything about one vendor: configuration, constants, utils and adapters ({prefix}.{concern}.ts, e.g. auth.server.ts)
   modules/{table}/               One folder per database table: schema, zod, constants, types, use-cases/*.ts
   modules/_core/                 Error codes, HTTP constants, units, catalogues, Zod fields and use-case inputs: values in constants/, functions in utils/
@@ -675,6 +675,7 @@ src/
   hooks/                         Shared React hooks
   lib/                           Functions: utilities and server functions that own no table, and no exported constant
   platform/                      Hosts per build mode, local servers, static files, the programs scripts start, deployment checks and missing-file recovery
+    worker/                      The Worker's request handlers, document rewrites and Cron tasks, which server.ts runs
     testing/                     Test Worker, mocks, RPC helpers, and render helpers
 ```
 

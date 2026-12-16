@@ -57,11 +57,11 @@ Estas páginas están dentro del layout `_site`, que muestra la cabecera del sit
 
 `/.well-known/security.txt` tampoco tiene archivo de ruta: el mismo script lo escribe a partir de `src/lib/security-txt.ts` (consulta [Política de seguridad](/docs/project/security-policy#report)).
 
-`/sitemap-pages.xml` tampoco tiene archivo de ruta: el mismo script lo escribe. A `/sitemap.xml`, el índice que nombra este sitemap y `/sitemap-courses.xml`, responde un handler de peticiones de `src/server.ts` con el día en que cambió por última vez cada sitemap (consulta [Índice de sitemaps](/docs/features/seo#sitemap-index)).
+`/sitemap-pages.xml` tampoco tiene archivo de ruta: el mismo script lo escribe. A `/sitemap.xml`, el índice que nombra este sitemap y `/sitemap-courses.xml`, responde un handler de peticiones de `src/platform/worker/request-handlers.ts` con el día en que cambió por última vez cada sitemap (consulta [Índice de sitemaps](/docs/features/seo#sitemap-index)).
 
 ## Cursos
 
-El layout de `/courses` (`_site._marketing.courses.tsx`) está dentro de los layouts `_site` y `_marketing`, como el blog, y no tiene guard: el servidor comprueba el nivel de acceso de cada lección (consulta [Cursos](/docs/features/courses)). Estas páginas leen D1 en cada solicitud y no se prerenderizan. `/sitemap-courses.xml` no tiene archivo de ruta: lo responde desde D1 un handler de peticiones de `src/server.ts` (consulta [Sitemap de los cursos](/docs/features/seo#course-sitemap)).
+El layout de `/courses` (`_site._marketing.courses.tsx`) está dentro de los layouts `_site` y `_marketing`, como el blog, y no tiene guard: el servidor comprueba el nivel de acceso de cada lección (consulta [Cursos](/docs/features/courses)). Estas páginas leen D1 en cada solicitud y no se prerenderizan. `/sitemap-courses.xml` no tiene archivo de ruta: lo responde desde D1 un handler de peticiones de `src/platform/worker/request-handlers.ts` (consulta [Sitemap de los cursos](/docs/features/seo#course-sitemap)).
 
 | Ruta                         | Constante          | Archivo de ruta                                                      |
 | ---------------------------- | ------------------ | -------------------------------------------------------------------- |

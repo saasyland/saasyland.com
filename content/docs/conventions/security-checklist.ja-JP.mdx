@@ -23,8 +23,8 @@ description: "ルート、サーバー関数、データ、シークレットに
 
 ## 悪用への対策
 
-- [ ] メールを送信する、コードを確認する、またはトークンを消費する公開操作は、`RATE_LIMITS.SENSITIVE` または `RATE_LIMITS.TOKEN` を指定した `withRateLimit` を使っています。
-- [ ] アカウントなしで訪問者が送信させられるメール（確認、パスワードリセット、ニュースレターの確認）は、送信前に `withinRecipientRateLimit` を確認します。上限は種類ごと、アドレスごとに 1 時間あたり <RepositoryFact name="recipientEmailsPerHour" /> 通で、アドレスのハッシュで数えます。上限を超えた場合も通常どおり応答し、メールは送信しません。
+- [ ] メールを送信する、コードを確認する、またはトークンを消費する操作は、名前の付いた上限を指定した `withRateLimit` を使っています。上限は `RATE_LIMITS.SENSITIVE`、`RATE_LIMITS.TOKEN`、または独自の上限を持つ操作ではモジュール自身の定数（`INVITATION_RATE_LIMIT` など）です。
+- [ ] サイトが依頼に応じてアドレスに送るメール（確認リンク、パスワードリセット、ニュースレターの確認、招待など）は、送信前に `rate-limit.limiter.ts` の受信者ごとの上限を通ります。上限は種類ごと、アドレスごとに 1 時間あたり <RepositoryFact name="recipientEmailsPerHour" /> 通で、アドレスのハッシュで数えます。再送信フォームとリセットフォームは `recipientAllowance` で残りの枠を読み、いつ再試行できるかを表示します。それ以外の送信は `withinRecipientRateLimit` を確認し、上限を超えた場合も通常どおり応答して、メールは送信しません。
 - [ ] レートリミッターは、操作とクライアント IP（`cf-connecting-ip`）ごとのカウンターを D1 に保存し、ストレージが利用できない場合はリクエストを拒否します。Better Auth 自身のエンドポイントも同じストレージを使います。
 - [ ] メールは、べき等性キー付きで送信されています。
 
@@ -53,13 +53,13 @@ description: "ルート、サーバー関数、データ、シークレットに
 
 - [ ] Webhook は、ペイロードを処理する前に署名を検証しています。Polar は `POLAR_WEBHOOK_SECRET` を使います。
 - [ ] 非公開のページとトークンを消費するページは、プリレンダリングの対象外です。<RepositoryFact name="requestRenderedRoutes" /> は除外されています。
-- [ ] トークン付きリンクはローダーではなく、明示的な操作があったときにだけ処理します。ニュースレターの確認ページと配信停止ページは、処理の前に確認を求めます。
+- [ ] 何かを変更または削除するトークン付きリンクは、ローダーではなく、明示的な操作があったときにだけ処理します。ニュースレターの確認ページと配信停止ページは処理の前に確認を求め、招待とアカウント削除はそれぞれのページで確定します。メールアドレスの確認リンクは、送信先のアドレスを確認するだけなので、ページの読み込み時に処理します。
 - [ ] R2 バケットは非公開のままで、パブリックアクセスも `r2.dev` の URL もありません。動画ファイルは、署名済みの `/media/` パスを通じてのみブラウザーに届き、CLI のテンプレートバンドルは、署名済みの `/bundles/` URL を通じてのみ CLI に届きます。
 - [ ] レスポンスがセキュリティヘッダーを維持しています。`src/server.ts` は Worker のすべてのレスポンスに `SECURITY_HEADERS` と、HTTPS では `HTTPS_SECURITY_HEADERS` を設定し、ビルドが同じ定数から書き出す `_headers` の `/*` ルールは、Worker を経由せずに配信されるファイルに同じヘッダーを付けます。ヘッダーは `src/modules/_core/constants/api.ts` だけで変更してください。
 - [ ] ページは自身のスクリプトだけを実行します。ブラウザーテストのスイートのどのスペックも、Content Security Policy の違反を報告しません。サードパーティのスクリプトは、`AffiliateReferral` が Affonso のピクセルを読み込むようにアプリのコードから読み込み、`'strict-dynamic'` によって実行が許可されるようにしてください。ページに書き込んだ `<script>` にはレスポンスの nonce が付くため、そのコードを自分で実行してもよい場所にだけ追加してください。
 
-## 関連ガイド
+## 関連ページ
 
 - [サインインとサインアップ](/docs/features/authentication)
 - [ロールと権限](/docs/guides/roles-and-permissions)
-- [サーバー関数](/docs/guides/server-functions)
+- [サーバー関数](/docs/conventions/server-functions)

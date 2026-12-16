@@ -32,7 +32,7 @@ bun run test:watch
 
 ## Перед комітом
 
-Хук `pre-commit` запускає `bun run check:pre-commit`, який виправляє форматування та lint файлів, доданих до коміту, і виконує частину перевірок `bun run check`. Хук `prepare-commit-msg` перевіряє, що повідомлення є [conventional commit](/docs/tooling/conventional-commits), і додає до нього емодзі, а хук `commit-msg` відхиляє атрибуцію ШІ. Щоб відформатувати й перевірити lint власні файли, перш ніж додати їх до коміту:
+Хук `pre-commit` запускає `bun run check:pre-commit`, який виправляє форматування та lint файлів, доданих до коміту, і виконує частину перевірок `bun run check`. Хук `prepare-commit-msg` перевіряє, що повідомлення є [conventional commit](/docs/conventions/git-workflow), і додає до нього емодзі, а хук `commit-msg` відхиляє атрибуцію ШІ. Щоб відформатувати й перевірити lint власні файли, перш ніж додати їх до коміту:
 
 ```sh
 bunx vp fmt <files>

@@ -21,7 +21,7 @@ export const CONTENT_PAGES = [
   { path: "/docs/conventions/translations" },
   { path: "/docs/features/email" },
   { path: "/docs/getting-started/prerequisites" },
-  { path: "/docs/guides/security-checklist" },
+  { path: "/docs/conventions/security-checklist" },
   { path: "/docs/integrations/tanstack-table" },
   { path: "/docs/project/changelog" },
   { path: "/docs/project/changelog/page/2" },

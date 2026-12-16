@@ -23,8 +23,8 @@ Go through the list for every change that adds a page, an operation, an endpoint
 
 ## Abuse
 
-- [ ] Public operations that send email, check a code or consume a token use `withRateLimit` with `RATE_LIMITS.SENSITIVE` or `RATE_LIMITS.TOKEN`.
-- [ ] Emails a visitor can trigger without an account (verification, password reset, newsletter confirmation) check `withinRecipientRateLimit` before sending: at most <RepositoryFact name="recipientEmailsPerHour" /> of a kind per address per hour, counted under a hash of the address. Over the limit the request gets its normal answer and nothing is sent.
+- [ ] Operations that send email, check a code or consume a token use `withRateLimit` with a named limit: `RATE_LIMITS.SENSITIVE`, `RATE_LIMITS.TOKEN`, or the module's own constant for an operation with a limit of its own, such as `INVITATION_RATE_LIMIT`.
+- [ ] Every email the site sends to an address on request, such as a verification link, a password reset, a newsletter confirmation or an invitation, passes the recipient limit in `rate-limit.limiter.ts` first: at most <RepositoryFact name="recipientEmailsPerHour" /> of a kind per address per hour, counted under a hash of the address. The resend and reset forms read the allowance with `recipientAllowance` and say when to try again; every other sender checks `withinRecipientRateLimit` and, over the limit, gives its normal answer and sends nothing.
 - [ ] The rate limiter stores counters in D1 per operation and client IP (`cf-connecting-ip`) and rejects the request when its storage is unavailable. Better Auth's own endpoints use the same storage.
 - [ ] Emails are sent with an idempotency key.
 
@@ -53,13 +53,13 @@ These are set in `auth.server.ts`; keep them when you change the configuration:
 
 - [ ] Webhooks verify their signature before handling the payload; Polar uses `POLAR_WEBHOOK_SECRET`.
 - [ ] Private and token-consuming pages stay out of prerendering: <RepositoryFact name="requestRenderedRoutes" /> are excluded.
-- [ ] Token links act only on an explicit action, never in a loader: the newsletter confirmation and unsubscribe pages ask before they act.
+- [ ] Token links that change or remove something act only on an explicit action, never in a loader: the newsletter confirmation and unsubscribe pages ask before they act, and an invitation or an account deletion is confirmed on its page. The email verification link, which only confirms the address it was sent to, is resolved as the page loads.
 - [ ] R2 buckets stay private, with no public access or `r2.dev` URL; video files reach the browser only through signed `/media/` paths, and the CLI's template bundles reach the CLI only through signed `/bundles/` URLs.
 - [ ] Responses keep the security headers: `src/server.ts` sets `SECURITY_HEADERS`, and `HTTPS_SECURITY_HEADERS` over HTTPS, on every Worker response, and the `/*` rule in `_headers`, which the build writes from the same constants, gives the files served without the Worker the same headers. Change a header in `src/modules/_core/constants/api.ts` only.
 - [ ] Pages run only their own scripts: no spec of the browser suite reports a Content Security Policy violation. Load a third-party script from the app's code, as `AffiliateReferral` loads the Affonso pixel, so that `'strict-dynamic'` lets it run; a `<script>` written into a page gets the response's nonce, so add one only where you would run its code yourself.
 
-## Related guides
+## Related pages
 
 - [Sign-in and sign-up](/docs/features/authentication)
 - [Roles and permissions](/docs/guides/roles-and-permissions)
-- [Server functions](/docs/guides/server-functions)
+- [Server functions](/docs/conventions/server-functions)

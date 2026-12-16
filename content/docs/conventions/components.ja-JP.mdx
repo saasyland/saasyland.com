@@ -5,6 +5,37 @@ description: "最小限の抽象化、データと翻訳を自分で読み込む
 
 コンポーネントは、誰も求めていないレイヤーが最も増えやすい場所です。以下のルールに従えば、各画面を 1 つのファイルから読み取れる状態が保たれます。コンポーネントを開けば、それが読み込むデータ、表示するテキスト、適用するクラスがわかります。
 
+## ルートがページを組み立てる
+
+ルートファイルは `<Name>Page` または `<Name>Layout` コンポーネント、`NAMESPACE` または `NAMESPACES`、ローダー、`head` を定義します。ページはウィジェットを配置するだけで、ウィジェットは `src/presentation/components/custom/<feature>/` にあります。レイアウトは次のようになります（`src/routes/app.tsx`）。
+
+```tsx title="src/routes/app.tsx"
+const AppLayout = (): JSX.Element => {
+  useWorkspacePreload(ROUTES.APP.INDEX)
+
+  return (
+    <SidebarProvider className="h-svh overflow-hidden">
+      <AppSidebar />
+      <SidebarInset className="relative min-h-0 min-w-0 overflow-hidden">
+        <Background className="z-[-1]" glow={false} />
+        <ImpersonationBanner />
+        <AppHeader />
+        <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller data-scroll-restoration-id={WORKSPACE_SCROLL_RESTORATION_ID}>
+          <div className={WORKSPACE_CONTENT_CLASS}>
+            <EmailVerificationBanner />
+            <Outlet />
+          </div>
+          <WithdrawalLink className="mt-auto w-full max-w-7xl pt-10" />
+        </div>
+        <AppBottomNavigation />
+      </SidebarInset>
+    </SidebarProvider>
+  )
+}
+```
+
+ウィンドウの代わりにコンテンツ領域がスクロールするため、この要素に `data-page-scroller` を付けます（[スクロールバー](/docs/ui/theme#scrollbars)）。さらに `src/presentation/theme/layout.ts` の `WORKSPACE_SCROLL_RESTORATION_ID` を `data-scroll-restoration-id` として持ち、ルーターはこれを `scrollToTopSelectors` に指定しています。そのため、リンクはウィンドウの場合と同じように次のページをコンテンツ領域の先頭から開き、「戻る」ではこの ID でスクロール位置を元に戻します。クラスは `src/presentation/theme/layout.ts` から読み込みます。管理コンソールのレイアウトと両方のレイアウトのスケルトンも同じファイルを読むので、2 つの画面が 1 つの枠を共有します。
+
 ## 最小限の抽象化
 
 - **1 つの関心事に、明白な仕組みを 1 つ。** ライブラリを直接呼び出します。`sonner` の `toast.error(...)`、`auth.access.ts` の `hasPermission(...)`、shadcn の `Button` などです。props を転送したり名前を変えたりするだけのファサード、ファクトリー、プロバイダー、ラッパーコンポーネントを追加してはいけません。
@@ -119,6 +150,5 @@ React Aria は、ポップオーバー、メニュー、ツールチップ、ダ
 
 ## 関連ページ
 
-- [コンポジションパターン](/docs/ui/composition-patterns)
 - [フォームとテーブル](/docs/conventions/forms-and-tables)
 - [アクセシビリティ](/docs/conventions/accessibility)

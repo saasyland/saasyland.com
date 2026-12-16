@@ -32,7 +32,7 @@ Un chemin après `test` ne lance que les fichiers de test dont le chemin le cont
 
 ## Avant de committer
 
-Le hook `pre-commit` lance `bun run check:pre-commit`, qui corrige le format et le lint des fichiers indexés et lance une partie des contrôles de `bun run check`. Le hook `prepare-commit-msg` vérifie que le message est un [commit conventionnel](/docs/tooling/conventional-commits) et y ajoute son emoji, et le hook `commit-msg` refuse toute attribution à une IA. Pour formater et linter vos propres fichiers avant de les indexer :
+Le hook `pre-commit` lance `bun run check:pre-commit`, qui corrige le format et le lint des fichiers indexés et lance une partie des contrôles de `bun run check`. Le hook `prepare-commit-msg` vérifie que le message est un [commit conventionnel](/docs/conventions/git-workflow) et y ajoute son emoji, et le hook `commit-msg` refuse toute attribution à une IA. Pour formater et linter vos propres fichiers avant de les indexer :
 
 ```sh
 bunx vp fmt <files>

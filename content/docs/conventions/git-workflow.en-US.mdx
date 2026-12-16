@@ -8,22 +8,27 @@ The history of `main` is part of the product: every squash-merged pull request i
 
 ## Commits
 
-Commit messages follow Conventional Commits, written without an emoji; the `prepare-commit-msg` hook adds the emoji of the type (see [Conventional commits](/docs/tooling/conventional-commits) for the table):
+Commit subjects follow `<type>(<scope>): <description>`. The scope is optional and `!` marks a breaking change. Write the subject without an emoji:
 
 ```sh
 git commit -m "fix(auth): keep the locale in verification links"
 ```
 
+The `prepare-commit-msg` hook in `.vite-hooks/` runs `bun scripts/commit-msg.ts`, which validates the subject and prefixes the emoji for its type, so the commit above becomes `🐛 fix(auth): keep the locale in verification links`.
+
+<RepositoryTable name="commitTypes" columns={["Type", "Emoji"]} />
+
+Any other type, or a subject without the conventional format, aborts the commit with the list of allowed types. The hook leaves subjects alone when they already start with an emoji, when Git generated them (`Merge`, `Revert "`, `fixup!`, `squash!`) and for merge, squash and template messages.
+
 - The subject is lowercase, in the imperative, and says what the change does for its users: `feat(course): reorder the catalogue from the course list`, not `update course files`.
 - The scope is the module or feature: `course`, `auth`, `a11y`, `deps`, `readme`.
-- The type is one of `feat` ✨, `fix` 🐛, `docs` 📚, `refactor` 📦, `chore` ♻️, `test` 🚨, `perf` 🚀, `build` 🛠️, `ci` ⚙️, `style` 💎 and `revert` 🗑️; the hook rejects any other. Never type the emoji yourself: the hook does not check a subject that already starts with one.
 - Split a pull request into logical commits: the feature, its documentation as `docs(<scope>)`, and fixes found on the way.
 - Never commit with `--no-verify`. The `pre-commit` hook runs `bun run check:pre-commit`; when it fails, fix the cause.
 - Format and lint only the files you changed, with `bunx vp fmt <files>` and `bunx vp lint --fix <files>`. Do not run `bun run check:fix` or `vp check --fix` over the whole repository: they rewrite files you did not touch, including the shared editor settings in `.vscode/settings.json`. If `.vscode/` appears in `git status`, restore it from `HEAD`.
 
 ## No AI attribution
 
-Commits and pull request descriptions carry no `Co-Authored-By` trailer for an AI tool, no "Generated with" line and no other AI attribution, even when a tool adds one by default. GitHub resolves such a trailer's address to an unrelated account, which then shows up as a contributor to the repository. The `commit-msg` hook rejects a commit message that carries one and names the line to remove (see [Conventional commits](/docs/tooling/conventional-commits)). The same applies to fixes contributed upstream (see [Dependencies](/docs/conventions/dependencies)).
+Commits and pull request descriptions carry no `Co-Authored-By` trailer for an AI tool, no "Generated with" line and no other AI attribution, even when a tool adds one by default. GitHub resolves such a trailer's address to an unrelated account, which then shows up as a contributor to the repository. The `commit-msg` hook rejects a commit message that carries one and names the line to remove (see [Git hooks](/docs/testing/checks#git-hooks)). The same applies to fixes contributed upstream (see [Dependencies](/docs/conventions/dependencies)).
 
 ## What commits and pull requests say
 
@@ -107,6 +112,5 @@ CI runs `bun run check` and `bun run test:coverage`, checks the site without eac
 
 ## Related pages
 
-- [Conventional commits](/docs/tooling/conventional-commits)
 - [Contributing](/docs/project/contributing)
 - [CI/CD](/docs/testing/ci)

@@ -5,6 +5,37 @@ description: "Мінімум абстракцій, компоненти, що с
 
 Саме в компонентах найлегше наростають шари, яких ніхто не просив. Наведені нижче правила зберігають кожен екран зрозумілим з одного файлу: ви відкриваєте компонент і бачите дані, які він читає, текст, який він показує, і класи, які він застосовує.
 
+## Маршрути складають сторінки
+
+Файл маршруту визначає компонент `<Name>Page` або `<Name>Layout`, `NAMESPACE` або `NAMESPACES`, loader і `head`. Сторінка лише розміщує віджети; віджети розташовані в `src/presentation/components/custom/<feature>/`. Так виглядає макет (`src/routes/app.tsx`):
+
+```tsx title="src/routes/app.tsx"
+const AppLayout = (): JSX.Element => {
+  useWorkspacePreload(ROUTES.APP.INDEX)
+
+  return (
+    <SidebarProvider className="h-svh overflow-hidden">
+      <AppSidebar />
+      <SidebarInset className="relative min-h-0 min-w-0 overflow-hidden">
+        <Background className="z-[-1]" glow={false} />
+        <ImpersonationBanner />
+        <AppHeader />
+        <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller data-scroll-restoration-id={WORKSPACE_SCROLL_RESTORATION_ID}>
+          <div className={WORKSPACE_CONTENT_CLASS}>
+            <EmailVerificationBanner />
+            <Outlet />
+          </div>
+          <WithdrawalLink className="mt-auto w-full max-w-7xl pt-10" />
+        </div>
+        <AppBottomNavigation />
+      </SidebarInset>
+    </SidebarProvider>
+  )
+}
+```
+
+Замість вікна прокручується область вмісту, тому вона має `data-page-scroller`; див. Вона також має `data-scroll-restoration-id`, `WORKSPACE_SCROLL_RESTORATION_ID` з `src/presentation/theme/layout.ts`, який маршрутизатор указує в `scrollToTopSelectors`: посилання відкриває наступну сторінку з верху області вмісту, як це було б із вікном, а «Назад» відновлює за цим ідентифікатором позицію, на якій читач зупинився. [Смуги прокручування](/docs/ui/theme#scrollbars). Її класи походять із `src/presentation/theme/layout.ts`, який читають також макет адмінпанелі й скелетони обох макетів, тож адмінпанель і кабінет клієнта мають одну рамку.
+
 ## Мінімум абстракцій
 
 - **Один очевидний механізм на завдання.** Викликайте бібліотеку напряму: `toast.error(...)` із `sonner`, `hasPermission(...)` з `auth.access.ts`, `Button` із shadcn. Не додавайте фасад, фабрику, провайдер чи компонент-обгортку, які лише передають або перейменовують властивості.
@@ -119,6 +150,5 @@ React Aria тримає поповер, меню, підказку чи діал
 
 ## Пов’язані сторінки
 
-- [Шаблони композиції](/docs/ui/composition-patterns)
 - [Форми та таблиці](/docs/conventions/forms-and-tables)
 - [Доступність](/docs/conventions/accessibility)

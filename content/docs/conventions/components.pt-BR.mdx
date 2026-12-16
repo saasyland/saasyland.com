@@ -6,6 +6,37 @@ metaDescription: "Abstrações mínimas, componentes que leem seus dados e tradu
 
 Os componentes são onde o código mais facilmente ganha camadas que ninguém pediu. As regras abaixo mantêm cada tela legível a partir de um único arquivo: você abre o componente e vê os dados que ele lê, o texto que ele mostra e as classes que ele aplica.
 
+## Rotas compõem páginas
+
+Um arquivo de rota define o componente `<Name>Page` ou `<Name>Layout`, `NAMESPACE` ou `NAMESPACES`, o loader e `head`. A página apenas posiciona widgets; os widgets ficam em `src/presentation/components/custom/<feature>/`. Um layout fica assim (`src/routes/app.tsx`):
+
+```tsx title="src/routes/app.tsx"
+const AppLayout = (): JSX.Element => {
+  useWorkspacePreload(ROUTES.APP.INDEX)
+
+  return (
+    <SidebarProvider className="h-svh overflow-hidden">
+      <AppSidebar />
+      <SidebarInset className="relative min-h-0 min-w-0 overflow-hidden">
+        <Background className="z-[-1]" glow={false} />
+        <ImpersonationBanner />
+        <AppHeader />
+        <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller data-scroll-restoration-id={WORKSPACE_SCROLL_RESTORATION_ID}>
+          <div className={WORKSPACE_CONTENT_CLASS}>
+            <EmailVerificationBanner />
+            <Outlet />
+          </div>
+          <WithdrawalLink className="mt-auto w-full max-w-7xl pt-10" />
+        </div>
+        <AppBottomNavigation />
+      </SidebarInset>
+    </SidebarProvider>
+  )
+}
+```
+
+A área de conteúdo rola no lugar da janela, por isso recebe `data-page-scroller`; veja [Barras de rolagem](/docs/ui/theme#scrollbars). Ela também tem `data-scroll-restoration-id`, `WORKSPACE_SCROLL_RESTORATION_ID` de `src/presentation/theme/layout.ts`, que o router indica em `scrollToTopSelectors`: um link abre a página seguinte no topo da área de conteúdo, como faria com a janela, e Voltar restaura por esse id a posição que o leitor deixou. As suas classes vêm de `src/presentation/theme/layout.ts`, que o layout administrativo e os esqueletos dos dois layouts também leem, de modo que as duas áreas compartilham a mesma moldura.
+
 ## Abstrações mínimas
 
 - **Um mecanismo óbvio por aspecto.** Chame a biblioteca diretamente: `toast.error(...)` de `sonner`, `hasPermission(...)` de `auth.access.ts`, o `Button` do shadcn. Não adicione uma fachada, uma factory, um provider ou um componente wrapper que apenas repassa props ou as renomeia.
@@ -120,6 +151,5 @@ O motivo, medido, está em [Desempenho](/docs/conventions/performance).
 
 ## Páginas relacionadas
 
-- [Padrões de composição](/docs/ui/composition-patterns)
 - [Formulários e tabelas](/docs/conventions/forms-and-tables)
 - [Acessibilidade](/docs/conventions/accessibility)

@@ -45,4 +45,4 @@ The [security policy](https://saasyland.com/docs/project/security-policy) in the
 ## Security in the code
 
 - [Security and hardening](https://saasyland.com/docs/features/security): the controls the app implements, and how routes and server functions enforce access.
-- [Security checklist](https://saasyland.com/docs/guides/security-checklist): what to verify before merging a change.
+- [Security checklist](https://saasyland.com/docs/conventions/security-checklist): what to verify before merging a change.

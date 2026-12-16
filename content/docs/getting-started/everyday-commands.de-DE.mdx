@@ -32,7 +32,7 @@ Ein Pfad nach `test` führt nur die Testdateien aus, deren Pfad ihn enthält. `t
 
 ## Vor dem Commit
 
-Der Hook `pre-commit` führt `bun run check:pre-commit` aus, das Format und Linting der vorgemerkten Dateien korrigiert und einen Teil der Prüfungen von `bun run check` ausführt. Der Hook `prepare-commit-msg` prüft, dass die Nachricht ein [Conventional Commit](/docs/tooling/conventional-commits) ist, und ergänzt ihr Emoji; der Hook `commit-msg` lehnt KI-Attribution ab. So formatierst und lintest du deine eigenen Dateien, bevor du sie vormerkst:
+Der Hook `pre-commit` führt `bun run check:pre-commit` aus, das Format und Linting der vorgemerkten Dateien korrigiert und einen Teil der Prüfungen von `bun run check` ausführt. Der Hook `prepare-commit-msg` prüft, dass die Nachricht ein [Conventional Commit](/docs/conventions/git-workflow) ist, und ergänzt ihr Emoji; der Hook `commit-msg` lehnt KI-Attribution ab. So formatierst und lintest du deine eigenen Dateien, bevor du sie vormerkst:
 
 ```sh
 bunx vp fmt <files>

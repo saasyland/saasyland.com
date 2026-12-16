@@ -23,8 +23,8 @@ Recorre la lista en cada cambio que añada una página, una operación, un endpo
 
 ## Abuso
 
-- [ ] Las operaciones públicas que envían correos, comprueban un código o consumen un token usan `withRateLimit` con `RATE_LIMITS.SENSITIVE` o `RATE_LIMITS.TOKEN`.
-- [ ] Los correos que un visitante puede provocar sin cuenta (verificación, restablecimiento de contraseña, confirmación del boletín) comprueban `withinRecipientRateLimit` antes de enviarse: como máximo <RepositoryFact name="recipientEmailsPerHour" /> de cada tipo por dirección y hora, contados con un hash de la dirección. Por encima del límite la solicitud recibe su respuesta normal y no se envía nada.
+- [ ] Las operaciones que envían correos, comprueban un código o consumen un token usan `withRateLimit` con un límite con nombre: `RATE_LIMITS.SENSITIVE`, `RATE_LIMITS.TOKEN` o la constante propia del módulo para una operación con su propio límite, como `INVITATION_RATE_LIMIT`.
+- [ ] Cada correo que el sitio envía a una dirección a petición, como un enlace de verificación, un restablecimiento de contraseña, una confirmación del boletín o una invitación, pasa antes por el límite por destinatario de `rate-limit.limiter.ts`: como máximo <RepositoryFact name="recipientEmailsPerHour" /> de cada tipo por dirección y hora, contados con un hash de la dirección. Los formularios de reenvío y de restablecimiento leen el margen restante con `recipientAllowance` y dicen cuándo volver a intentarlo; cualquier otro envío comprueba `withinRecipientRateLimit` y, por encima del límite, da su respuesta normal sin enviar nada.
 - [ ] El limitador guarda los contadores en D1 por operación e IP del cliente (`cf-connecting-ip`) y rechaza la petición cuando su almacenamiento no está disponible. Los endpoints propios de Better Auth usan el mismo almacenamiento.
 - [ ] Los correos se envían con una clave de idempotencia.
 
@@ -53,13 +53,13 @@ Estos ajustes están en `auth.server.ts`; mantenlos cuando cambies la configurac
 
 - [ ] Los webhooks verifican su firma antes de procesar el contenido; Polar usa `POLAR_WEBHOOK_SECRET`.
 - [ ] Las páginas privadas y las que consumen tokens quedan fuera del prerenderizado: <RepositoryFact name="requestRenderedRoutes" /> están excluidas.
-- [ ] Los enlaces con token solo actúan tras una acción explícita, nunca en un loader: las páginas de confirmación y de baja del boletín preguntan antes de actuar.
+- [ ] Los enlaces con token que cambian o eliminan algo solo actúan tras una acción explícita, nunca en un loader: las páginas de confirmación y de baja del boletín preguntan antes de actuar, y una invitación o la eliminación de una cuenta se confirma en su página. El enlace de verificación del correo, que solo confirma la dirección a la que se envió, se resuelve al cargar la página.
 - [ ] Los buckets de R2 siguen siendo privados, sin acceso público ni URL `r2.dev`; los archivos de vídeo solo llegan al navegador mediante rutas `/media/` firmadas, y los bundles de plantillas de la CLI solo llegan a la CLI mediante URL `/bundles/` firmadas.
 - [ ] Las respuestas conservan las cabeceras de seguridad: `src/server.ts` establece `SECURITY_HEADERS`, y `HTTPS_SECURITY_HEADERS` por HTTPS, en cada respuesta del Worker, y la regla `/*` de `_headers`, que el build escribe a partir de las mismas constantes, da las mismas cabeceras a los archivos que se sirven sin el Worker. Cambia una cabecera solo en `src/modules/_core/constants/api.ts`.
 - [ ] Las páginas solo ejecutan sus propios scripts: ninguna spec de la suite del navegador notifica una infracción de la Content Security Policy. Carga un script de terceros desde el código de la aplicación, como `AffiliateReferral` carga el píxel de Affonso, para que `'strict-dynamic'` le permita ejecutarse; un `<script>` escrito en una página recibe el nonce de la respuesta, así que añade uno solo donde ejecutarías su código tú mismo.
 
-## Guías relacionadas
+## Páginas relacionadas
 
 - [Inicio de sesión y registro](/docs/features/authentication)
 - [Roles y permisos](/docs/guides/roles-and-permissions)
-- [Funciones de servidor](/docs/guides/server-functions)
+- [Funciones de servidor](/docs/conventions/server-functions)

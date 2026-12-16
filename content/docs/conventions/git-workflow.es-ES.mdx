@@ -8,22 +8,27 @@ El historial de `main` forma parte del producto: cada pull request fusionada con
 
 ## Commits
 
-Los mensajes de commit siguen Conventional Commits y se escriben sin emoji; el hook `prepare-commit-msg` añade el emoji del tipo (consulta la tabla en [Commits convencionales](/docs/tooling/conventional-commits)):
+Los asuntos de los commits siguen el formato `<type>(<scope>): <description>`. El ámbito es opcional y `!` indica un cambio incompatible. Escribe el asunto sin emoji:
 
 ```sh
 git commit -m "fix(auth): keep the locale in verification links"
 ```
 
+El hook `prepare-commit-msg` de `.vite-hooks/` ejecuta `bun scripts/commit-msg.ts`, que valida el asunto y le antepone el emoji correspondiente a su tipo, de modo que el commit anterior pasa a ser `🐛 fix(auth): keep the locale in verification links`.
+
+<RepositoryTable name="commitTypes" columns={["Tipo", "Emoji"]} />
+
+Cualquier otro tipo, o un asunto que no siga el formato convencional, cancela el commit y muestra la lista de tipos permitidos. El hook no modifica los asuntos que ya empiezan por un emoji ni los que ha generado Git (`Merge`, `Revert "`, `fixup!`, `squash!`), y tampoco los mensajes de merge, de squash ni de plantilla.
+
 - El asunto va en minúsculas, en imperativo, y dice lo que el cambio hace por sus usuarios: `feat(course): reorder the catalogue from the course list`, no `update course files`.
 - El ámbito es el módulo o la funcionalidad: `course`, `auth`, `a11y`, `deps`, `readme`.
-- El tipo es uno de `feat` ✨, `fix` 🐛, `docs` 📚, `refactor` 📦, `chore` ♻️, `test` 🚨, `perf` 🚀, `build` 🛠️, `ci` ⚙️, `style` 💎 y `revert` 🗑️; el hook rechaza cualquier otro. Nunca escribas tú el emoji: el hook no comprueba un asunto que ya empiece por uno.
 - Divide una pull request en commits lógicos: la funcionalidad, su documentación como `docs(<scope>)` y las correcciones que surjan por el camino.
 - Nunca hagas commit con `--no-verify`. El hook `pre-commit` ejecuta `bun run check:pre-commit`; cuando falle, corrige la causa.
 - Formatea y analiza solo los archivos que has cambiado, con `bunx vp fmt <files>` y `bunx vp lint --fix <files>`. No ejecutes `bun run check:fix` ni `vp check --fix` sobre todo el repositorio: reescriben archivos que no has tocado, incluida la configuración compartida del editor en `.vscode/settings.json`. Si `.vscode/` aparece en `git status`, restáuralo desde `HEAD`.
 
 ## Sin atribución a la IA
 
-Los commits y las descripciones de las pull requests no llevan el trailer `Co-Authored-By` de una herramienta de IA, ni una línea «Generated with», ni ninguna otra atribución a la IA, aunque una herramienta la añada por defecto. GitHub asocia la dirección de ese trailer a una cuenta ajena, que entonces aparece como colaboradora del repositorio. El hook `commit-msg` rechaza un mensaje de commit que lleve una atribución así e indica la línea que hay que quitar (consulta [Commits convencionales](/docs/tooling/conventional-commits)). Lo mismo se aplica a las correcciones que se aportan a los proyectos originales (consulta [Dependencias](/docs/conventions/dependencies)).
+Los commits y las descripciones de las pull requests no llevan el trailer `Co-Authored-By` de una herramienta de IA, ni una línea «Generated with», ni ninguna otra atribución a la IA, aunque una herramienta la añada por defecto. GitHub asocia la dirección de ese trailer a una cuenta ajena, que entonces aparece como colaboradora del repositorio. El hook `commit-msg` rechaza un mensaje de commit que lleve una atribución así e indica la línea que hay que quitar (consulta [Hooks de Git](/docs/testing/checks#git-hooks)). Lo mismo se aplica a las correcciones que se aportan a los proyectos originales (consulta [Dependencias](/docs/conventions/dependencies)).
 
 ## Qué dicen los commits y las pull requests [#what-commits-and-pull-requests-say]
 
@@ -107,6 +112,5 @@ CI ejecuta `bun run check` y `bun run test:coverage`, comprueba el sitio sin cad
 
 ## Páginas relacionadas
 
-- [Commits convencionales](/docs/tooling/conventional-commits)
 - [Contribuir](/docs/project/contributing)
 - [CI/CD](/docs/testing/ci)

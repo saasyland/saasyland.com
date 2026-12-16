@@ -5,6 +5,37 @@ description: "Astrazioni minime, componenti che leggono da sé dati e traduzioni
 
 I componenti sono il punto in cui il codice accumula più facilmente livelli che nessuno ha chiesto. Le regole seguenti mantengono ogni schermata leggibile da un solo file: apri il componente e vedi i dati che legge, il testo che mostra e le classi che applica.
 
+## Le rotte compongono le pagine
+
+Un file di rotta definisce il suo componente `<Name>Page` o `<Name>Layout`, `NAMESPACE` o `NAMESPACES`, il loader e `head`. La pagina si limita a posizionare i widget; i widget si trovano in `src/presentation/components/custom/<feature>/`. Un layout ha questo aspetto (`src/routes/app.tsx`):
+
+```tsx title="src/routes/app.tsx"
+const AppLayout = (): JSX.Element => {
+  useWorkspacePreload(ROUTES.APP.INDEX)
+
+  return (
+    <SidebarProvider className="h-svh overflow-hidden">
+      <AppSidebar />
+      <SidebarInset className="relative min-h-0 min-w-0 overflow-hidden">
+        <Background className="z-[-1]" glow={false} />
+        <ImpersonationBanner />
+        <AppHeader />
+        <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller data-scroll-restoration-id={WORKSPACE_SCROLL_RESTORATION_ID}>
+          <div className={WORKSPACE_CONTENT_CLASS}>
+            <EmailVerificationBanner />
+            <Outlet />
+          </div>
+          <WithdrawalLink className="mt-auto w-full max-w-7xl pt-10" />
+        </div>
+        <AppBottomNavigation />
+      </SidebarInset>
+    </SidebarProvider>
+  )
+}
+```
+
+L’area dei contenuti scorre al posto della finestra, quindi porta `data-page-scroller`; vedi [Barre di scorrimento](/docs/ui/theme#scrollbars). Porta anche `data-scroll-restoration-id`, `WORKSPACE_SCROLL_RESTORATION_ID` di `src/presentation/theme/layout.ts`, che il router indica in `scrollToTopSelectors`: un link apre la pagina successiva in cima all’area dei contenuti, come farebbe con la finestra, e Indietro ripristina con quell’id la posizione che il lettore aveva lasciato. Le sue classi vengono da `src/presentation/theme/layout.ts`, che leggono anche il layout di amministrazione e gli scheletri di entrambi i layout, così le due aree condividono un’unica cornice.
+
 ## Astrazioni minime
 
 - **Un solo meccanismo evidente per ogni aspetto.** Chiama direttamente la libreria: `toast.error(...)` da `sonner`, `hasPermission(...)` da `auth.access.ts`, il `Button` di shadcn. Non aggiungere una facciata, una factory, un provider o un componente wrapper che si limita a inoltrare le props o a rinominarle.
@@ -119,6 +150,5 @@ Il motivo, misurato, è descritto in [Prestazioni](/docs/conventions/performance
 
 ## Pagine correlate
 
-- [Pattern di composizione](/docs/ui/composition-patterns)
 - [Form e tabelle](/docs/conventions/forms-and-tables)
 - [Accessibilità](/docs/conventions/accessibility)

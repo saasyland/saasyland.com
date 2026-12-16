@@ -6,6 +6,37 @@ metaDescription: "Minimalne abstrakcje, komponenty czytające własne dane i tł
 
 To w komponentach najłatwiej narastają warstwy, o które nikt nie prosił. Poniższe reguły sprawiają, że każdy ekran da się zrozumieć z jednego pliku: otwierasz komponent i widzisz dane, które odczytuje, tekst, który pokazuje, i klasy, które stosuje.
 
+## Trasy składają strony
+
+Plik trasy definiuje komponent `<Name>Page` lub `<Name>Layout`, `NAMESPACE` lub `NAMESPACES`, loader i `head`. Strona jedynie rozmieszcza widżety; widżety znajdują się w `src/presentation/components/custom/<feature>/`. Tak wygląda layout (`src/routes/app.tsx`):
+
+```tsx title="src/routes/app.tsx"
+const AppLayout = (): JSX.Element => {
+  useWorkspacePreload(ROUTES.APP.INDEX)
+
+  return (
+    <SidebarProvider className="h-svh overflow-hidden">
+      <AppSidebar />
+      <SidebarInset className="relative min-h-0 min-w-0 overflow-hidden">
+        <Background className="z-[-1]" glow={false} />
+        <ImpersonationBanner />
+        <AppHeader />
+        <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller data-scroll-restoration-id={WORKSPACE_SCROLL_RESTORATION_ID}>
+          <div className={WORKSPACE_CONTENT_CLASS}>
+            <EmailVerificationBanner />
+            <Outlet />
+          </div>
+          <WithdrawalLink className="mt-auto w-full max-w-7xl pt-10" />
+        </div>
+        <AppBottomNavigation />
+      </SidebarInset>
+    </SidebarProvider>
+  )
+}
+```
+
+Zamiast okna przewija się obszar treści, dlatego ma on `data-page-scroller`; zobacz [Paski przewijania](/docs/ui/theme#scrollbars). Ma też `data-scroll-restoration-id`, `WORKSPACE_SCROLL_RESTORATION_ID` z `src/presentation/theme/layout.ts`, który router wskazuje w `scrollToTopSelectors`: link otwiera następną stronę od góry obszaru treści, tak jak zrobiłby to z oknem, a Wstecz przywraca pod tym identyfikatorem miejsce, w którym czytelnik skończył. Jego klasy pochodzą z `src/presentation/theme/layout.ts`, z którego korzystają też layout panelu administracyjnego i szkielety obu layoutów, więc oba panele mają tę samą ramę.
+
 ## Minimalne abstrakcje
 
 - **Jeden oczywisty mechanizm na zagadnienie.** Wywołuj bibliotekę bezpośrednio: `toast.error(...)` z `sonner`, `hasPermission(...)` z `auth.access.ts`, `Button` z shadcn. Nie dodawaj fasady, fabryki, providera ani komponentu opakowującego, który tylko przekazuje właściwości dalej lub zmienia ich nazwy.
@@ -120,6 +151,5 @@ Zmierzone uzasadnienie znajduje się na stronie [Wydajność](/docs/conventions/
 
 ## Powiązane strony
 
-- [Wzorce kompozycji](/docs/ui/composition-patterns)
 - [Formularze i tabele](/docs/conventions/forms-and-tables)
 - [Dostępność](/docs/conventions/accessibility)

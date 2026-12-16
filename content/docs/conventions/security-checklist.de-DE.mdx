@@ -23,8 +23,8 @@ Die Liste bei jeder Änderung durchgehen, die eine Seite, eine Operation, einen 
 
 ## Missbrauch
 
-- [ ] Öffentliche Operationen, die E-Mails versenden, einen Code prüfen oder ein Token verbrauchen, verwenden `withRateLimit` mit `RATE_LIMITS.SENSITIVE` oder `RATE_LIMITS.TOKEN`.
-- [ ] E-Mails, die ein Besucher ohne Konto auslösen kann (Bestätigung, Passwort-Zurücksetzung, Newsletter-Bestätigung), prüfen vor dem Versand `withinRecipientRateLimit`: höchstens <RepositoryFact name="recipientEmailsPerHour" /> pro Art, Adresse und Stunde, gezählt unter einem Hash der Adresse. Über dem Limit erhält die Anfrage ihre normale Antwort, und es wird nichts versendet.
+- [ ] Operationen, die E-Mails versenden, einen Code prüfen oder ein Token verbrauchen, verwenden `withRateLimit` mit einem benannten Limit: `RATE_LIMITS.SENSITIVE`, `RATE_LIMITS.TOKEN` oder der eigenen Konstante des Moduls für eine Operation mit eigenem Limit, etwa `INVITATION_RATE_LIMIT`.
+- [ ] Jede E-Mail, die die Website auf Anfrage an eine Adresse sendet, etwa ein Bestätigungslink, eine Passwort-Zurücksetzung, eine Newsletter-Bestätigung oder eine Einladung, durchläuft zuerst das Empfängerlimit in `rate-limit.limiter.ts`: höchstens <RepositoryFact name="recipientEmailsPerHour" /> pro Art, Adresse und Stunde, gezählt unter einem Hash der Adresse. Die Formulare zum erneuten Senden und Zurücksetzen lesen das verbleibende Kontingent mit `recipientAllowance` und sagen, wann du es wieder versuchen kannst; jeder andere Versand prüft `withinRecipientRateLimit` und gibt über dem Limit seine normale Antwort, ohne etwas zu senden.
 - [ ] Der Rate-Limiter speichert Zähler in D1 pro Operation und Client-IP (`cf-connecting-ip`) und lehnt die Anfrage ab, wenn sein Speicher nicht verfügbar ist. Die eigenen Endpunkte von Better Auth nutzen denselben Speicher.
 - [ ] E-Mails werden mit einem Idempotenzschlüssel versendet.
 
@@ -53,13 +53,13 @@ Diese Einstellungen stehen in `auth.server.ts`; bei Änderungen an der Konfigura
 
 - [ ] Webhooks prüfen ihre Signatur, bevor sie den Payload verarbeiten; Polar verwendet `POLAR_WEBHOOK_SECRET`.
 - [ ] Private und tokenverbrauchende Seiten bleiben vom Prerendering ausgeschlossen: <RepositoryFact name="requestRenderedRoutes" /> sind ausgenommen.
-- [ ] Token-Links handeln nur nach einer ausdrücklichen Aktion, nie in einem Loader: Die Seiten zur Newsletter-Bestätigung und -Abmeldung fragen nach, bevor sie handeln.
+- [ ] Token-Links, die etwas ändern oder entfernen, handeln nur nach einer ausdrücklichen Aktion, nie in einem Loader: Die Seiten zur Newsletter-Bestätigung und -Abmeldung fragen nach, bevor sie handeln, und eine Einladung oder eine Kontolöschung wird auf ihrer Seite bestätigt. Der Link zur E-Mail-Bestätigung, der nur die Adresse bestätigt, an die er ging, wird beim Laden der Seite eingelöst.
 - [ ] R2-Buckets bleiben privat, ohne öffentlichen Zugriff und ohne `r2.dev`-URL; Videodateien erreichen den Browser nur über signierte `/media/`-Pfade, und die Vorlagen-Bundles der CLI erreichen die CLI nur über signierte `/bundles/`-URLs.
 - [ ] Antworten behalten die Sicherheits-Header: `src/server.ts` setzt `SECURITY_HEADERS` und über HTTPS `HTTPS_SECURITY_HEADERS` bei jeder Antwort des Workers, und die Regel `/*` in `_headers`, die der Build aus denselben Konstanten schreibt, gibt den Dateien, die ohne den Worker ausgeliefert werden, dieselben Header. Ändere einen Header nur in `src/modules/_core/constants/api.ts`.
 - [ ] Seiten führen nur ihre eigenen Skripte aus: Keine Spec der Browser-Suite meldet einen Verstoß gegen die Content Security Policy. Lade ein Drittanbieter-Skript aus dem Code der App, so wie `AffiliateReferral` das Empfehlungspixel von Affonso lädt, damit `'strict-dynamic'` es ausführen lässt; ein `<script>`, das in eine Seite geschrieben wird, erhält die Nonce der Antwort, füge daher nur dort eines hinzu, wo du seinen Code selbst ausführen würdest.
 
-## Verwandte Anleitungen
+## Verwandte Seiten
 
 - [Anmeldung und Registrierung](/docs/features/authentication)
 - [Rollen und Berechtigungen](/docs/guides/roles-and-permissions)
-- [Server-Funktionen](/docs/guides/server-functions)
+- [Server-Funktionen](/docs/conventions/server-functions)

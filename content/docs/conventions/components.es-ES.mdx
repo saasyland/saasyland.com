@@ -6,6 +6,37 @@ metaDescription: "Abstracciones mínimas, componentes que leen sus propios datos
 
 Los componentes son el lugar donde al código le crecen con más facilidad capas que nadie ha pedido. Las reglas siguientes mantienen cada pantalla legible desde un solo archivo: abres el componente y ves los datos que lee, el texto que muestra y las clases que aplica.
 
+## Las rutas componen páginas
+
+Un archivo de ruta define su componente `<Name>Page` o `<Name>Layout`, `NAMESPACE` o `NAMESPACES`, el loader y `head`. La página solo coloca widgets; los widgets viven en `src/presentation/components/custom/<feature>/`. Un layout tiene este aspecto (`src/routes/app.tsx`):
+
+```tsx title="src/routes/app.tsx"
+const AppLayout = (): JSX.Element => {
+  useWorkspacePreload(ROUTES.APP.INDEX)
+
+  return (
+    <SidebarProvider className="h-svh overflow-hidden">
+      <AppSidebar />
+      <SidebarInset className="relative min-h-0 min-w-0 overflow-hidden">
+        <Background className="z-[-1]" glow={false} />
+        <ImpersonationBanner />
+        <AppHeader />
+        <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller data-scroll-restoration-id={WORKSPACE_SCROLL_RESTORATION_ID}>
+          <div className={WORKSPACE_CONTENT_CLASS}>
+            <EmailVerificationBanner />
+            <Outlet />
+          </div>
+          <WithdrawalLink className="mt-auto w-full max-w-7xl pt-10" />
+        </div>
+        <AppBottomNavigation />
+      </SidebarInset>
+    </SidebarProvider>
+  )
+}
+```
+
+El área de contenido se desplaza en lugar de la ventana, así que lleva `data-page-scroller`; consulta [Barras de desplazamiento](/docs/ui/theme#scrollbars). También lleva `data-scroll-restoration-id`, `WORKSPACE_SCROLL_RESTORATION_ID` de `src/presentation/theme/layout.ts`, que el router nombra en `scrollToTopSelectors`: un enlace abre la página siguiente al principio del área de contenido, como haría con la ventana, y Atrás restaura con ese id la posición en la que se dejó. Sus clases vienen de `src/presentation/theme/layout.ts`, que también leen el layout de administración y los esqueletos de ambos layouts, de modo que las dos áreas comparten un mismo marco.
+
 ## Abstracciones mínimas
 
 - **Un único mecanismo evidente por responsabilidad.** Llama directamente a la biblioteca: `toast.error(...)` de `sonner`, `hasPermission(...)` de `auth.access.ts`, el `Button` de shadcn. No añadas una fachada, una factoría, un proveedor ni un componente envoltorio que solo reenvíe props o les cambie el nombre.
@@ -120,6 +151,5 @@ El motivo, con mediciones, está en [Rendimiento](/docs/conventions/performance)
 
 ## Páginas relacionadas
 
-- [Patrones de composición](/docs/ui/composition-patterns)
 - [Formularios y tablas](/docs/conventions/forms-and-tables)
 - [Accesibilidad](/docs/conventions/accessibility)

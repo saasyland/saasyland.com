@@ -274,7 +274,7 @@ export const authorized = (permission?: Permission) =>
     })
 ```
 
-ログアウトした訪問者をリダイレクトするルートガードは、訪問者のための便宜にすぎません。データを守るのは、サーバー関数の中のチェックです。この仕組みは[サーバー関数のガイド](/docs/guides/server-functions)で、権限の宣言方法は[ロールと権限のガイド](/docs/guides/roles-and-permissions)で説明しています。
+ログアウトした訪問者をリダイレクトするルートガードは、訪問者のための便宜にすぎません。データを守るのは、サーバー関数の中のチェックです。この仕組みは[サーバー関数のガイド](/docs/conventions/server-functions)で、権限の宣言方法は[ロールと権限のガイド](/docs/guides/roles-and-permissions)で説明しています。
 
 **Cookie。** Better Auth はフレームワークを通じて Cookie を設定し、TanStack Start ではそのために `tanstackStartCookies()` プラグインが必要です。Better Auth の TanStack Start ガイドは「これが配列の最後のプラグインになるようにしてください」と述べており、saasyland.com の設定もこのプラグインで終わっています。Next.js では、対応するプラグインは `nextCookies()` です。
 

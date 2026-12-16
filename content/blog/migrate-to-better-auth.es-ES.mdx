@@ -302,7 +302,7 @@ export const authorized = (permission?: Permission) =>
     })
 ```
 
-Una protección de ruta que redirige a los visitantes sin sesión es una comodidad para ellos; lo que protege los datos es la comprobación de la función de servidor. Nuestra [guía de funciones de servidor](/docs/guides/server-functions) explica el patrón, y la [guía de roles y permisos](/docs/guides/roles-and-permissions), cómo se declaran los permisos.
+Una protección de ruta que redirige a los visitantes sin sesión es una comodidad para ellos; lo que protege los datos es la comprobación de la función de servidor. Nuestra [guía de funciones de servidor](/docs/conventions/server-functions) explica el patrón, y la [guía de roles y permisos](/docs/guides/roles-and-permissions), cómo se declaran los permisos.
 
 **Cookies.** Better Auth establece las cookies a través de tu framework, y para eso TanStack Start necesita su plugin `tanstackStartCookies()`. La guía de TanStack Start de Better Auth pide que te «asegures de que sea el último plugin del array», y la configuración de saasyland.com termina con él. En Next.js, el plugin equivalente es `nextCookies()`.
 

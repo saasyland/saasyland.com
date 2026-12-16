@@ -40,6 +40,14 @@ La chaîne suit toujours cet ordre :
 
 Le même fichier exporte les options qu’utilisent les appelants : `<name>Mutation`, construit avec `mutationOptions`, ou une query construite avec `queryOptions` (voir [Récupération des données et cache](/docs/conventions/data-fetching)). Les composants, les loaders et les tests importent ces options, jamais la fonction serveur seule.
 
+## Le trajet d’un appel
+
+- Sur le serveur (loaders de route pendant le SSR, autre code serveur), appeler `deleteCategory({ data })` exécute directement la fonction.
+- Dans le navigateur, le build remplace le handler par un stub RPC. L’appel devient une requête HTTP vers le endpoint des fonctions serveur sous `/_serverFn`, et le résultat ou l’erreur est désérialisé au retour.
+- Le Worker de `src/server.ts` ignore la recherche des ressources statiques et les redirections de langue pour les chemins `/_serverFn` et `/api`.
+- Le middleware s’exécute d’abord, puis le validateur, puis le handler : une session absente est donc rejetée avant l’analyse de l’entrée.
+- `getCurrentLocale()` lit la langue dans l’URL de la requête ; l’URL d’une fonction serveur n’en contient pas, il y renvoie donc la langue par défaut. Les fonctions qui renvoient du contenu localisé reçoivent la langue en entrée, comme `getCatalogue` dans `src/modules/course/use-cases/get-catalogue.ts`.
+
 ## Middleware
 
 `authorized` et `withRateLimit` proviennent de `src/integrations/better-auth/auth.middleware.ts`, et `withRequest` de `src/lib/with-request.ts`, afin que le code extérieur à la fonctionnalité d’authentification, comme le nombre d’étoiles GitHub, l’exécute aussi. `RATE_LIMITS` provient de `src/modules/rate-limit/rate-limit.constants.ts`.
@@ -90,16 +98,17 @@ Une opération sur les propres données de l’appelant lit l’utilisateur dans
 
 Le code serveur lève une `AppError` avec un code de `ERROR_CODES`, défini dans `src/modules/_core/constants/errors.ts` :
 
-| Code                | Quand                                                                                             |
-| ------------------- | ------------------------------------------------------------------------------------------------- |
-| `NOT_FOUND`         | La ligne n’existe pas, y compris pour une mise à jour ou une suppression qui ne correspond à rien |
-| `CONFLICT`          | Une contrainte d’unicité a échoué                                                                 |
-| `UNAUTHORIZED`      | Pas de session (levée par `authorized`)                                                           |
-| `FORBIDDEN`         | Permission ou accès manquant                                                                      |
-| `VALIDATION`        | L’entrée n’a pas passé son schéma (correspond à `ZodError`)                                       |
-| `TOO_MANY_REQUESTS` | Une limite de débit a été atteinte                                                                |
-| `AUTH_API_ERROR`    | Better Auth a rejeté l’appel, avec la clé de message de l’erreur                                  |
-| `INTERNAL_ERROR`    | Tout le reste ; la cause est journalisée, jamais envoyée                                          |
+| Code                  | Quand                                                                                                           |
+| --------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `NOT_FOUND`           | La ligne n’existe pas, y compris pour une mise à jour ou une suppression qui ne correspond à rien               |
+| `CONFLICT`            | Une contrainte d’unicité a échoué                                                                               |
+| `UNAUTHORIZED`        | Pas de session (levée par `authorized`)                                                                         |
+| `FORBIDDEN`           | Permission ou accès manquant                                                                                    |
+| `VALIDATION`          | L’entrée n’a pas passé son schéma (correspond à `ZodError`)                                                     |
+| `TOO_MANY_REQUESTS`   | Une limite de débit a été atteinte                                                                              |
+| `TWO_FACTOR_REQUIRED` | L’appel demande une permission et le compte n’a pas l’authentification à deux facteurs (levée par `authorized`) |
+| `AUTH_API_ERROR`      | Better Auth a rejeté l’appel, avec la clé de message de l’erreur                                                |
+| `INTERNAL_ERROR`      | Tout le reste ; la cause est journalisée, jamais envoyée                                                        |
 
 - Un échec que toute fonctionnalité peut rencontrer reçoit son code dans `ERROR_CODES` et un message sous `errors.codes` dans chaque locale. Le code est tout ce que reçoit le navigateur. Un refus qu’une seule fonctionnalité explique fait plutôt partie du résultat de sa fonction serveur : `startCheckout` renvoie `{ alreadyActive: true }` pour un compte qui a déjà une licence active, et le bouton de paiement affiche `buy.alreadyActive` de `pages.license`.
 - Détectez une ligne manquante à partir du résultat (`const [row] = await ... .returning(...)`, puis `if (row === undefined)`), et non par une seconde requête.
@@ -115,6 +124,12 @@ Le code serveur lève une `AppError` avec un code de `ERROR_CODES`, défini dans
 - Envoyez plusieurs instructions en un seul aller-retour avec `db.batch([...])`. D1 exécute un batch comme une seule transaction : c’est ainsi que `moveCourse` renumérote toutes les positions d’un coup et que `getCourses` lit une page et son total ensemble.
 - Résolvez la langue d’affichage sur le serveur lorsque la forme est localisée : `getCourse` renvoie des titres déjà passés par `localize(text, locale)`.
 
+## Code réservé au serveur
+
+- Les modules qui ne doivent jamais atteindre le navigateur commencent par `import "@tanstack/react-start/server-only"` : le client D1, le serveur Better Auth, le client Resend et le limiteur de requêtes. Les fonctions serveur peuvent les importer, car leurs handlers sont retirés du bundle client.
+- `createServerOnlyFn`, `createClientOnlyFn` et `createIsomorphicFn` marquent les utilitaires exécutés d’un seul côté ou différemment de chaque côté (`getRequestSession`, les appels au client Better Auth dans le formulaire de connexion, `getCurrentLocale`).
+- Les secrets proviennent de `env` dans `cloudflare:workers` et ne sont lus que par du code serveur : modules réservés au serveur, handlers de fonctions serveur et utilitaires importés uniquement par eux. `scripts/verify-build.ts` fait échouer le build lorsqu’une ressource client importe `cloudflare:workers`.
+
 ## Où placer les fonctions serveur
 
 | Fonction serveur                                           | Se trouve dans                                                                                         |
@@ -126,6 +141,26 @@ Le code serveur lève une `AppError` avec un code de `ERROR_CODES`, défini dans
 | Exclusivement serveur, jamais appelée depuis le navigateur | Une simple fonction `async` dans un fichier marqué `server-only`                                       |
 
 Les composants n’importent jamais `db`, `env` de `cloudflare:workers` ni le client d’un fournisseur. Ils appellent les fonctions serveur via les options de query et de mutation.
+
+## Appeler une fonction serveur
+
+Les composants déploient les options exportées dans `useQuery`, `useSuspenseQuery` ou `useMutation`, traduisent les erreurs avec `useErrorMessage()` de `src/hooks/use-error-message.ts` et invalident les clés de requête du module après une mutation réussie :
+
+```tsx
+const deleteUser = useMutation({
+  ...deleteUserMutation,
+  onError: (error) => {
+    toast.error(errorMessage(error))
+  },
+  onSuccess: async () => {
+    await queryClient.invalidateQueries({ queryKey: USER_QUERY_KEYS.ALL })
+    toast.success(t("feedback.deleteSuccess"))
+  },
+})
+```
+
+- Les loaders préchargent avec `context.queryClient.query(...)` pour que la page s’affiche depuis le cache.
+- Les tests appellent les options avec `executeMutation` ou `executeQuery` ; la configuration des tests conserve le vrai middleware et le vrai validateur dans l’appel. Voir [Écrire des tests](/docs/testing/writing-tests).
 
 ## Pages associées
 

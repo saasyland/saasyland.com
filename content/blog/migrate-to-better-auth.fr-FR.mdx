@@ -303,7 +303,7 @@ export const authorized = (permission?: Permission) =>
     })
 ```
 
-Une garde de route qui redirige les visiteurs déconnectés leur rend service ; c’est la vérification dans la fonction serveur qui protège les données. Notre [guide des fonctions serveur](/docs/guides/server-functions) explique ce modèle, et le [guide des rôles et permissions](/docs/guides/roles-and-permissions) la façon dont les permissions sont déclarées.
+Une garde de route qui redirige les visiteurs déconnectés leur rend service ; c’est la vérification dans la fonction serveur qui protège les données. Notre [guide des fonctions serveur](/docs/conventions/server-functions) explique ce modèle, et le [guide des rôles et permissions](/docs/guides/roles-and-permissions) la façon dont les permissions sont déclarées.
 
 **Les cookies.** Better Auth définit les cookies par l’intermédiaire de votre framework, et TanStack Start a besoin pour cela de son plugin `tanstackStartCookies()`. Le guide TanStack Start de Better Auth demande de « veiller à ce que ce soit le dernier plugin du tableau », et la configuration de saasyland.com se termine bien par lui. Sur Next.js, le plugin équivalent est `nextCookies()`.
 

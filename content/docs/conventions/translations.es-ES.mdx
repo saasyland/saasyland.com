@@ -23,7 +23,7 @@ Los mensajes viven en `messages/<locale>/<namespace>.json`, un archivo por espac
 | `countries`, `currencies`, `flow-features`, `locales`, `timezones` | Catálogos                                                                                                                                                       | Por los layouts que los necesitan                       |
 | `stack`                                                            | Las etiquetas de las preguntas, las opciones y los extras de la CLI de `@saasyland/stack`, con la nota de cada pregunta                                         | Por la página de inicio y el layout de la documentación |
 
-Los espacios de nombres raíz se localizan por el nombre de archivo (`common.json`, `components.*.json`, `errors*.json`) en `src/integrations/use-intl/i18n.messages.ts`. Los textos de un componente compartido viven en su propio espacio de nombres `components.custom.<file>`, nunca dentro del espacio de nombres de una página, para que muestre el mismo texto dondequiera que aparezca. Cada espacio de nombres que declara una ruta debe existir como archivo en todos los idiomas; `loadNamespace` lanza un error si no existe.
+Los espacios de nombres raíz se localizan por el nombre de archivo (`common.json`, `components.*.json`, `dashboard.*.json`, `errors*.json`, `navigation.*.json`) en `src/integrations/use-intl/i18n.messages.ts`. Los textos de un componente compartido viven en su propio espacio de nombres `components.custom.<file>`, nunca dentro del espacio de nombres de una página, para que muestre el mismo texto dondequiera que aparezca. Cada espacio de nombres que declara una ruta debe existir como archivo en todos los idiomas; `loadNamespace` lanza un error si no existe.
 
 ## Un traductor por componente
 
@@ -124,7 +124,7 @@ Las páginas de la documentación tampoco escriben a mano los valores que define
 
 Las entradas del registro de cambios, las páginas de la documentación y los artículos del blog nombran una biblioteca junto a una versión de una de dos maneras:
 
-- Una versión exacta, escrita como x.y.z, siempre va después del nombre del paquete como código en línea, tal como lo escriben `package.json`, el workflow o npm: `@tanstack/react-router` 1.171.0, `fumadocs-core` 16.20.4, `@playwright/test` 1.66.0, `actions/setup-node` v6.
+- Una versión exacta, escrita como x.y.z, siempre va después del nombre del paquete como código en línea, tal como lo escriben `package.json`, el workflow o npm: `@tanstack/react-router` 1.171.0, `fumadocs-core` 16.20.4, `@playwright/test` 1.66.0, `actions/setup-node` v7.2.0.
 - Todo lo demás nombra el producto como lo escribe quien lo crea, en texto normal: TanStack Router, Resend, Fumadocs, Node 24, WCAG 2.2 o React 19 como generación de la plataforma. Una familia de paquetes sin versión también es un nombre de producto, como en «los parches para los paquetes de TanStack, React Aria y Fumadocs».
 
 `scripts/check-content.ts` falla con una página de la documentación, un artículo del blog o una entrada del registro de cambios, en cualquier idioma, que escribe una versión x.y.z en otro lugar que justo después de código en línea. Entre ambos puede ir como mucho una de las palabras con las que el idioma expresa «to», «from» o «at», como en `resend` a 6.44.0:
@@ -173,6 +173,6 @@ Escribe las traducciones como lo haría un hablante nativo, con la terminología
 
 ## Páginas relacionadas
 
-- [Internacionalización y locales](/docs/architecture/i18n-architecture)
+- [Arquitectura de la internacionalización](/docs/architecture/i18n-architecture)
 - [Mensajes de traducción](/docs/guides/i18n-messages)
 - [use-intl](/docs/integrations/use-intl)

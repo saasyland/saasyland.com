@@ -23,7 +23,7 @@ Messages live in `messages/<locale>/<namespace>.json`, one file per namespace, a
 | `countries`, `currencies`, `flow-features`, `locales`, `timezones` | Catalogues                                                                                                                 | By the layouts that need them                     |
 | `stack`                                                            | The labels of the CLI's questions, options and extras from `@saasyland/stack`, with each question's note                   | By the landing page and the docs layout           |
 
-The root namespaces are found by file name (`common.json`, `components.*.json`, `errors*.json`) in `src/integrations/use-intl/i18n.messages.ts`. A shared component's copy lives in its own `components.custom.<file>` namespace, never inside a page namespace, so it renders the same text wherever it appears. Every namespace a route declares must exist as a file in every locale; `loadNamespace` throws for one that does not.
+The root namespaces are found by file name (`common.json`, `components.*.json`, `dashboard.*.json`, `errors*.json`, `navigation.*.json`) in `src/integrations/use-intl/i18n.messages.ts`. A shared component's copy lives in its own `components.custom.<file>` namespace, never inside a page namespace, so it renders the same text wherever it appears. Every namespace a route declares must exist as a file in every locale; `loadNamespace` throws for one that does not.
 
 ## One translator per component
 
@@ -116,7 +116,7 @@ Docs pages do not type the values the code defines either. `<RepositoryFact name
 
 Changelog entries, docs pages and blog posts name a library next to a version in one of two ways:
 
-- An exact version, written as x.y.z, always follows the package's name in a code span, as `package.json`, the workflow or npm spells it: `@tanstack/react-router` 1.171.0, `fumadocs-core` 16.20.4, `@playwright/test` 1.66.0, `actions/setup-node` v6.
+- An exact version, written as x.y.z, always follows the package's name in a code span, as `package.json`, the workflow or npm spells it: `@tanstack/react-router` 1.171.0, `fumadocs-core` 16.20.4, `@playwright/test` 1.66.0, `actions/setup-node` v7.2.0.
 - Everything else names the product as its maker spells it, in plain text: TanStack Router, Resend, Fumadocs, Node 24, WCAG 2.2, or React 19 as a platform generation. A family of packages without a version is a product name too, as in “the patches to the TanStack, React Aria and Fumadocs packages”.
 
 `scripts/check-content.ts` fails a docs page, blog post or changelog entry, in any locale, that writes an x.y.z version anywhere but right after a code span. At most one of the locale's words for “to”, “from” or “at” may stand between them, as in `resend` to 6.44.0:
@@ -165,6 +165,6 @@ Write translations as a native speaker would, with the terminology the locale al
 
 ## Related pages
 
-- [Internationalization and locales](/docs/architecture/i18n-architecture)
+- [Internationalization architecture](/docs/architecture/i18n-architecture)
 - [Translation messages](/docs/guides/i18n-messages)
 - [use-intl](/docs/integrations/use-intl)

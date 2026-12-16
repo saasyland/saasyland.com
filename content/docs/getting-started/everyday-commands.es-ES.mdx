@@ -32,7 +32,7 @@ Una ruta después de `test` ejecuta solo los archivos de prueba cuya ruta la con
 
 ## Antes de hacer commit
 
-El hook `pre-commit` ejecuta `bun run check:pre-commit`, que corrige el formato y el lint de los archivos preparados y ejecuta parte de las comprobaciones de `bun run check`. El hook `prepare-commit-msg` comprueba que el mensaje sea un [commit convencional](/docs/tooling/conventional-commits) y le añade su emoji, y el hook `commit-msg` rechaza la atribución a una IA. Para formatear y pasar el lint a tus propios archivos antes de prepararlos:
+El hook `pre-commit` ejecuta `bun run check:pre-commit`, que corrige el formato y el lint de los archivos preparados y ejecuta parte de las comprobaciones de `bun run check`. El hook `prepare-commit-msg` comprueba que el mensaje sea un [commit convencional](/docs/conventions/git-workflow) y le añade su emoji, y el hook `commit-msg` rechaza la atribución a una IA. Para formatear y pasar el lint a tus propios archivos antes de prepararlos:
 
 ```sh
 bunx vp fmt <files>

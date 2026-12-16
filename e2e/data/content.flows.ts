@@ -139,6 +139,7 @@ export const CONTENT_FLOWS = [
     status: FLOW_STATUS.COVERED,
     tests: [
       { spec: "blog-index.spec.ts", title: "searches every post as the reader types and keeps the search in the address" },
+      { spec: "blog-index.spec.ts", title: "a search typed before the blog has loaded filters the posts once it has" },
       { spec: "blog-index.spec.ts", title: "filters the posts by topic" },
       { spec: "blog-index.spec.ts", title: "sorts the posts by their latest update and shows that date" },
       { spec: "blog-index.spec.ts", title: "hydrates a filtered address onto the prerendered blog without a browser error" },

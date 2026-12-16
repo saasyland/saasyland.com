@@ -4,12 +4,14 @@ import type { Locator, Page } from "@playwright/test"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { BLOG_ARCHIVE, BLOG_FINDER_TOPICS, BLOG_SORT, FEATURED_BLOG_POSTS } from "~/src/data/blog"
+import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
 import { readPageHead } from "~/src/lib/page-head"
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 import pagesBlog from "~/messages/en-US/pages.blog.json" with { type: "json" }
 import landingNotes from "~/messages/en-US/pages.landing.notes.json" with { type: "json" }
 import { expect, test } from "~/e2e/fixtures/test"
+import { APP_NAVIGATION_WAIT_UNTIL, BasePage } from "~/e2e/pages/base-page"
 
 const { archive, index } = pagesBlog
 const POSTS = globSync("content/blog/*.en-US.mdx").length
@@ -35,6 +37,7 @@ const [LEAD] = FEATURED_BLOG_POSTS
 const HYDRATION_ERROR = /hydrat/iu
 const [UPDATED_LABEL = ""] = pagesBlog.post.updated.split("<")
 const PAGE_NUMBER = "{page, number}"
+const BLOG_INDEX_CHUNK = new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}_site\._marketing\.blog\.index-[\w-]+\.js$`, "u")
 
 const archiveSection = (page: Page): Locator => page.getByRole("region", { exact: true, name: archive.title })
 
@@ -76,7 +79,7 @@ const scrollToFraction = (page: Page, fraction: number): Promise<void> =>
 
 const openBlog = async (page: Page, path: string = ROUTES.BLOG.INDEX): Promise<void> => {
   await page.goto(path)
-  await expect(page.getByRole("searchbox", { name: archive.search })).not.toHaveAttribute("readonly")
+  await new BasePage(page).waitForHydration(finder(page))
 }
 
 test("leads the blog with the featured posts, then the latest and the recently updated posts", async ({ page }) => {
@@ -104,6 +107,25 @@ test("searches every post as the reader types and keeps the search in the addres
 
   await expect.poll(() => archiveTitles(page)).toHaveLength(BLOG_ARCHIVE.PAGE_SIZE)
   await expect(page).toHaveURL(ROUTES.BLOG.INDEX)
+})
+
+test("a search typed before the blog has loaded filters the posts once it has", async ({ page }) => {
+  const blog = Promise.withResolvers<void>()
+  await page.route(BLOG_INDEX_CHUNK, async (route) => {
+    await blog.promise
+    await route.continue()
+  })
+  const blogRequested = page.waitForRequest(BLOG_INDEX_CHUNK)
+  await page.goto(ROUTES.BLOG.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  await blogRequested
+  const [title = ""] = await archiveTitles(page)
+
+  await finder(page).getByRole("searchbox", { name: archive.search }).pressSequentially(title)
+  blog.resolve()
+
+  await expect.poll(() => archiveTitles(page)).toContain(title)
+  expect((await archiveTitles(page)).length).toBeLessThan(POSTS)
+  await expect(page).toHaveURL((url) => url.searchParams.get("q") === title)
 })
 
 test("filters the posts by topic", async ({ page }) => {
@@ -329,7 +351,7 @@ test("searches every post from an archive page and opens the blog at the matchin
   await page.goto(SECOND_PAGE)
   const panel = finder(page)
   const search = panel.getByRole("searchbox", { name: archive.search })
-  await expect(search).not.toHaveAttribute("readonly")
+  await new BasePage(page).waitForHydration(panel)
   const title = (await panel.getByRole("navigation", { name: pagesBlog.post.rail }).getByRole("link").last().textContent()) ?? ""
 
   await search.fill(title)

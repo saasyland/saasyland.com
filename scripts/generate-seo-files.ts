@@ -5,6 +5,7 @@ import * as zod from "zod"
 
 import { CLIENT_DIR, listPrerenderedPages } from "~/src/platform/build-output"
 import { scriptArguments } from "~/src/platform/executables"
+import { siteIconFiles, writeSiteFiles } from "~/src/platform/site-files"
 
 import { createSocialCardRenderer } from "~/src/integrations/takumi/takumi.render"
 import { deLocalizePathname } from "~/src/integrations/use-intl/i18n.paths"
@@ -23,7 +24,6 @@ import { sharedSnippetProblems, snippetLengthProblems, untranslatedSnippetProble
 import { buildSitemap, listedPages } from "~/src/lib/sitemap"
 import { staticHeadersFile } from "~/src/lib/static-headers"
 
-import { siteIconFiles, writeSiteFiles } from "~/scripts/site-icon-files"
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 

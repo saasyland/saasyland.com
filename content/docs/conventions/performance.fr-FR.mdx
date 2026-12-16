@@ -865,6 +865,8 @@ Une page prérendue s’affiche avant qu’aucun script ne s’exécute : une s
 
 La documentation réserve de la même façon la colonne de sa table des matières. La table des matières suit l’article dans le HTML, donc un élément vide placé avant l’article, `#nd-toc-column`, réserve sa colonne, et l’article a sa largeur et sa place définitives dans chaque image que dessine le navigateur, avant même l’arrivée de la table des matières (voir [Site de documentation](/docs/features/docs-site)).
 
+La colonne de la barre latérale est fixée par la mise en page de la documentation elle-même, `#nd-docs-layout` dans `globals.css`, et non par une règle qui attend que la barre latérale soit dans le document. Fumadocs anime cette colonne, donc quand le navigateur dessinait la mise en page avant l’arrivée de la barre latérale, la colonne s’ouvrait à partir de rien pendant que l’article arrivait, et l’article glissait vers la droite et recoupait ses lignes sous les yeux du visiteur. `navigation.spec.ts` sert une page de la documentation coupée avant sa barre latérale et vérifie que la colonne de la barre latérale a déjà sa largeur définitive.
+
 ## L’interface masquée ne travaille pas [#hidden-ui-does-no-work]
 
 Une interface que le visiteur ne peut pas voir à la largeur actuelle ou dans l’état actuel, comme un menu fermé, un tiroir, une boîte de dialogue ou la barre latérale des grands écrans sur un téléphone, ne coûte rien tant qu’elle reste masquée : elle n’est ni mise en page, ni mesurée, ni amenée à l’écran par défilement, ni animée.

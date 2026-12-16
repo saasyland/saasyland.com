@@ -865,6 +865,8 @@ A prerendered page paints before any script runs, so a section that fills in aft
 
 The docs keep the column of their table of contents the same way. The table of contents comes after the article in the HTML, so an empty element ahead of the article, `#nd-toc-column`, reserves its column, and the article has its final width and place in every frame the browser draws, before the table of contents has arrived (see [Docs site](/docs/features/docs-site)).
 
+The sidebar's column is set on the docs layout itself, `#nd-docs-layout` in `globals.css`, and not by a rule that waits for the sidebar to be in the document. Fumadocs animates that column, so when the browser drew the layout before the sidebar had arrived, the column opened from nothing while the article came in, and the article slid to the right and wrapped its lines again in front of the visitor. `navigation.spec.ts` serves a docs page cut off before its sidebar and checks that the sidebar's column already has its final width.
+
 ## Hidden UI does no work
 
 UI that the visitor cannot see at the current width or in the current state, such as a closed menu, a drawer, a dialog or the sidebar of wide screens on a phone, costs nothing while it stays hidden: it is not laid out, measured, scrolled into view or animated.

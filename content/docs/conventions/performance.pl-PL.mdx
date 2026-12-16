@@ -865,6 +865,8 @@ Prerenderowana strona rysuje się, zanim uruchomi się jakikolwiek skrypt, więc
 
 Dokumentacja tak samo rezerwuje kolumnę spisu treści. W HTML spis treści przychodzi po artykule, więc jego kolumnę rezerwuje pusty element przed artykułem, `#nd-toc-column`, a artykuł ma ostateczną szerokość i położenie w każdej klatce, którą rysuje przeglądarka, jeszcze zanim spis treści dotrze (zobacz [Serwis dokumentacji](/docs/features/docs-site)).
 
+Kolumnę paska bocznego ustawia sam układ dokumentacji, `#nd-docs-layout` w `globals.css`, a nie reguła, która czeka, aż pasek boczny znajdzie się w dokumencie. Fumadocs animuje tę kolumnę, więc gdy przeglądarka rysowała układ, zanim dotarł pasek boczny, kolumna otwierała się od zera w trakcie wczytywania artykułu, a artykuł na oczach czytelnika przesuwał się w prawo i na nowo łamał wiersze. `navigation.spec.ts` zwraca stronę dokumentacji uciętą przed paskiem bocznym i sprawdza, że kolumna paska bocznego ma już ostateczną szerokość.
+
 ## Ukryty interfejs nie pracuje [#hidden-ui-does-no-work]
 
 Interfejs, którego odwiedzający nie widzi przy bieżącej szerokości lub w bieżącym stanie, taki jak zamknięte menu, szuflada, okno dialogowe albo panel boczny szerokich ekranów na telefonie, nic nie kosztuje, dopóki pozostaje ukryty: przeglądarka nie oblicza jego układu, nie mierzy go, nie przewija do niego i go nie animuje.

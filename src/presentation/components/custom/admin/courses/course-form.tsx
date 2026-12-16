@@ -227,6 +227,7 @@ export const CourseForm = ({ course }: { readonly course?: Course["select"] }): 
 
   return (
     <form
+      method="post"
       noValidate
       onSubmit={(event) => {
         void submitForm(event, form, languages.showFirstInvalid)

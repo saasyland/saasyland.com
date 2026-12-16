@@ -15,6 +15,7 @@ import {
   FETCH_METADATA,
   FETCH_SITE,
   HTTPS_SECURITY_HEADERS,
+  HTTP_METHOD,
   HTTP_STATUS,
   SECURITY_HEADER,
   SECURITY_HEADERS,
@@ -453,6 +454,21 @@ it.each([HTTP_STATUS.NOT_FOUND, HTTP_STATUS.INTERNAL_SERVER_ERROR])(
     expect(response.headers.get("link")).toBeNull()
   },
 )
+
+it("sends a form posted to a prerendered page before it hydrated back to the page, so the post reaches no renderer", async () => {
+  const assets = vi.spyOn(env.ASSETS, "fetch").mockResolvedValueOnce(prerenderedPage())
+  const request = new Request("http://localhost/pl-PL/newsletter?source=footer", {
+    body: new URLSearchParams({ email: "reader@example.test" }),
+    method: HTTP_METHOD.POST,
+  })
+
+  const response = await worker.fetch(request, env)
+
+  expect(response.status).toBe(HTTP_STATUS.SEE_OTHER)
+  expect(response.headers.get("location")).toBe(request.url)
+  expect(assets.mock.calls[0]?.[0]).toMatchObject({ method: HTTP_METHOD.GET })
+  expect(fetchHandler).not.toHaveBeenCalled()
+})
 
 it.each(["HEAD", "POST"])("preserves %s requests when no prerendered document applies", async (method) => {
   const response = await worker.fetch(new Request("http://localhost/docs", { method }), env)

@@ -92,6 +92,7 @@ export const TwoFactorPasswordStep = ({ intent, onBackupCodes, onDisabled, onEna
 
   return (
     <form
+      method="post"
       noValidate
       onSubmit={(event) => {
         void submitForm(event, form)

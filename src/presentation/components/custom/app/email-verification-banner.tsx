@@ -59,6 +59,7 @@ const PendingConfirmation = ({ email }: { readonly email: string }): JSX.Element
         {!isChanging && (
           <form
             className="flex flex-col gap-3"
+            method="post"
             noValidate
             onSubmit={(event) => {
               event.preventDefault()

@@ -76,6 +76,7 @@ export const AcceptInvitationForm = ({ email, token }: AcceptInvitationFormProps
   return (
     <form
       className="flex flex-col gap-6"
+      method="post"
       noValidate
       onSubmit={(event) => {
         void submitForm(event, form)

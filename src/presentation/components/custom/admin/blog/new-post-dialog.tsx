@@ -52,6 +52,7 @@ export const NewPostDialog = (): JSX.Element => {
           <DialogDescription>{t("description")}</DialogDescription>
         </DialogHeader>
         <form
+          method="post"
           noValidate
           onSubmit={(event) => {
             void submitForm(event, form)

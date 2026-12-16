@@ -121,6 +121,7 @@ export const CourseCoverCard = ({ course }: { readonly course: Course["select"] 
 
   return (
     <form
+      method="post"
       noValidate
       onSubmit={(event) => {
         void submitForm(event, form)

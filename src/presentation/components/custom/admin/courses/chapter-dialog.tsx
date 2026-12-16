@@ -69,6 +69,7 @@ export const ChapterDialog = ({ chapter, courseId, isOpen, onOpenChange }: Chapt
     <Dialog isOpen={isOpen} onOpenChange={onOpenChange} className="sm:max-w-lg">
       <form
         className="flex flex-col gap-4"
+        method="post"
         noValidate
         onSubmit={(event) => {
           void submitForm(event, form, languages.showFirstInvalid)

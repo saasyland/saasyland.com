@@ -119,6 +119,7 @@ const ChangePasswordForm = (): JSX.Element => {
   return (
     <form
       className={SETTINGS_CONTROL_CLASS}
+      method="post"
       noValidate
       onSubmit={(event) => {
         void submitForm(event, form)
@@ -171,6 +172,7 @@ const SetPasswordForm = (): JSX.Element => {
   return (
     <form
       className={SETTINGS_CONTROL_CLASS}
+      method="post"
       noValidate
       onSubmit={(event) => {
         void submitForm(event, form)

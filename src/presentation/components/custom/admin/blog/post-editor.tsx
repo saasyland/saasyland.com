@@ -429,6 +429,7 @@ export const PostEditor = ({ data, slug, today }: PostEditorProps): JSX.Element 
   return (
     <form
       className={ADMIN_PAGE_CLASS}
+      method="post"
       noValidate
       onSubmit={(event) => {
         void submitForm(event, form, languages.showFirstInvalid)

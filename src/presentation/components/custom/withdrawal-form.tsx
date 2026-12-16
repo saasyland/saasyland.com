@@ -145,6 +145,7 @@ export const WithdrawalForm = ({ defaultValues = EMPTY_STATEMENT, onSubmitted }:
   return (
     <form
       className="flex flex-col gap-6"
+      method="post"
       noValidate
       onSubmit={(event) => {
         void submitForm(event, form)

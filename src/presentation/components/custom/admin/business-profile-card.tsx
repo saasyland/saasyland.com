@@ -142,6 +142,7 @@ export const BusinessProfileCard = (): JSX.Element => {
   return (
     <form
       className="divide-y divide-border"
+      method="post"
       noValidate
       onSubmit={(event) => {
         void submitForm(event, form)
@@ -246,6 +247,7 @@ export const BusinessLogoCard = (): JSX.Element => {
 
   return (
     <form
+      method="post"
       noValidate
       onSubmit={(event) => {
         void submitForm(event, form)

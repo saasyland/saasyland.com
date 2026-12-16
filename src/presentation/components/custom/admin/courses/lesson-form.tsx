@@ -244,6 +244,7 @@ export const LessonForm = ({ lesson }: { readonly lesson: Course["editorLesson"]
 
   return (
     <form
+      method="post"
       noValidate
       onSubmit={(event) => {
         void submitForm(event, form, languages.showFirstInvalid)

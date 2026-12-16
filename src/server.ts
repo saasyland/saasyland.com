@@ -116,16 +116,21 @@ const serveImmutableFile = async (request: Request, env: Cloudflare.Env): Promis
   return new Response("", { headers: { "Cache-Control": MISSING_FILE_CACHE_CONTROL }, status: HTTP_STATUS.NOT_FOUND })
 }
 
+const isRead = (request: Request): boolean => request.method === HTTP_METHOD.GET || request.method === HTTP_METHOD.HEAD
+
 const prerenderedDocument = (request: Request): Request => {
   const url = new URL(request.url)
   url.pathname = `${url.pathname === ROUTES.HOME ? "" : url.pathname}/${DOCUMENT_FILE_NAME}`
 
-  return new Request(url, request)
+  return new Request(url, { headers: request.headers, method: isRead(request) ? request.method : HTTP_METHOD.GET })
 }
 
 const render = async (request: Request, env: Cloudflare.Env): Promise<Rendered> => {
-  if ((request.method === HTTP_METHOD.GET || request.method === HTTP_METHOD.HEAD) && !shouldIgnorePath(new URL(request.url).pathname)) {
+  if (!shouldIgnorePath(new URL(request.url).pathname)) {
     const asset = await env.ASSETS.fetch(prerenderedDocument(request))
+    if (isDocument(asset) && !isRead(request)) {
+      return { policy: BASE_POLICY, response: Response.redirect(request.url, HTTP_STATUS.SEE_OTHER) }
+    }
     if (isDocument(asset)) {
       const nonce = createNonce()
       return { policy: documentPolicy(nonce, [polarCheckoutOrigin(env.POLAR_SERVER)]), response: withNonce(asset, nonce) }

@@ -54,6 +54,7 @@ export const ForgotPasswordForm = (): JSX.Element => {
     return (
       <form
         className="flex flex-col gap-4"
+        method="post"
         noValidate
         onSubmit={(event) => {
           event.preventDefault()
@@ -88,6 +89,7 @@ export const ForgotPasswordForm = (): JSX.Element => {
     <form
       className="flex flex-col gap-6"
       id="forgot-password-form"
+      method="post"
       noValidate
       onSubmit={(event) => {
         void submitForm(event, form)

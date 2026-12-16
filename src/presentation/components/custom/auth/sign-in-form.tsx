@@ -108,6 +108,7 @@ export const SignInForm = (): JSX.Element => {
     <form
       className="flex flex-col gap-6"
       id="sign-in-form"
+      method="post"
       noValidate
       onSubmit={(event) => {
         void submitForm(event, form)

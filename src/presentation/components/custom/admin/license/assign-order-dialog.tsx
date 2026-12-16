@@ -86,6 +86,7 @@ const AssignOrderForm = ({ onAssigned, order }: { readonly onAssigned: () => voi
   return (
     <form
       className="flex flex-col gap-4"
+      method="post"
       noValidate
       onSubmit={(event) => {
         void submitForm(event, form)

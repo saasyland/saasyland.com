@@ -61,6 +61,7 @@ export const AttachmentTitleDialog = ({ attachment, isOpen, onOpenChange }: Atta
     <Dialog isOpen={isOpen} onOpenChange={onOpenChange} className="sm:max-w-lg">
       <form
         className="flex flex-col gap-4"
+        method="post"
         noValidate
         onSubmit={(event) => {
           void submitForm(event, form, languages.showFirstInvalid)

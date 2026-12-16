@@ -170,6 +170,7 @@ export const VerifyEmailForm = (): JSX.Element => {
       {!(signedIn && isChanging) && (
         <form
           className="flex flex-col gap-3"
+          method="post"
           noValidate
           onSubmit={(event) => {
             void submitForm(event, form)

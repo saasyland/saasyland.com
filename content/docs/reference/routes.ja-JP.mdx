@@ -55,7 +55,7 @@ metaTitle: "ルート一覧：ページ、API パス、ガード"
 
 `/blog/rss.xml` にはルートファイルがありません。`scripts/generate-seo-files.ts` がビルドの後に各言語のフィードを書き出します（[フィード](/docs/features/blog#feed)を参照）。
 
-`/.well-known/security.txt` にもルートファイルはありません。同じスクリプトが `src/lib/security-txt.ts` から書き出します（[セキュリティポリシー](/docs/project/security-policy#report)を参照）。
+`/.well-known/security.txt` にもルートファイルはありません。同じスクリプトが `src/modules/_core/constants/security-txt.ts` から書き出します（[セキュリティポリシー](/docs/project/security-policy#report)を参照）。
 
 `/sitemap-pages.xml` にもルートファイルはありません。同じスクリプトが書き出します。それと `/sitemap-courses.xml` を指定するインデックスである `/sitemap.xml` には、`src/platform/worker/request-handlers.ts` のリクエストハンドラーが、各サイトマップが最後に変わった日付を付けて応答します（[サイトマップインデックス](/docs/features/seo#sitemap-index)を参照）。
 

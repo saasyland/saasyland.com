@@ -15,7 +15,7 @@ import { starCountQuery } from "~/src/integrations/github/github.star-query"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { ROBOTS } from "~/src/modules/_core/constants/seo"
+import { ROBOTS, SITE_STRUCTURED_DATA } from "~/src/modules/_core/constants/seo"
 
 import { COMPARED, type LandingNotes, NOTES, landingNotes, noteSummary } from "~/src/routes/__test__/fixtures/blog-notes"
 import { Route as SiteRoute } from "~/src/routes/_site"
@@ -34,7 +34,7 @@ import { REFUND_TERMS } from "~/src/data/refunds"
 import { STAR_COUNT_SLOT } from "~/src/data/repository-stars"
 import { SIDEBAR_COOKIE } from "~/src/presentation/theme/sidebar"
 
-import { SITE_STRUCTURED_DATA_HTML } from "~/src/lib/seo"
+import { toStructuredDataHtml } from "~/src/lib/seo"
 
 import { comparedPostsQuery } from "~/src/presentation/components/custom/blog/compared-posts"
 import { DefaultNotFound } from "~/src/presentation/components/custom/default-not-found"
@@ -272,7 +272,7 @@ describe("public route content", () => {
   })
 
   it("describes the organisation in the landing page's structured data", async () => {
-    const { __html: html } = SITE_STRUCTURED_DATA_HTML
+    const { __html: html } = toStructuredDataHtml(SITE_STRUCTURED_DATA)
     await renderRoute("/")
     expect(document.querySelector('script[type="application/ld+json"]')?.innerHTML).toBe(html)
   })

@@ -8,9 +8,9 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import { starCountQuery } from "~/src/integrations/github/github.star-query"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
-import { STAR_COUNT_SLOT } from "~/src/data/repository-stars"
+import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 
-import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
+import { STAR_COUNT_SLOT } from "~/src/data/repository-stars"
 
 import { comparedPostsQuery } from "~/src/presentation/components/custom/blog/compared-posts"
 import { landingNotesQuery } from "~/src/presentation/components/custom/landing-page/sections/notes-section"

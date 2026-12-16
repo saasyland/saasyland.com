@@ -1,11 +1,10 @@
 import { existsSync, globSync, readFileSync, readdirSync, statSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 
+import { BINDING_KIND, type ModuleBinding, analyzeModule } from "~/src/platform/features/module-bindings"
 import { importClosure, importSpecifiers, resolveImport } from "~/src/platform/testing/lib/import-closure"
 
 import { codeUnitOrder } from "~/src/lib/sort-order"
-
-import { BINDING_KIND, type ModuleBinding, analyzeModule } from "~/scripts/module-bindings"
 
 type Node = ReturnType<typeof analyzeModule>["program"]["body"][number]
 
@@ -28,8 +27,6 @@ const VENDOR_NAMED_FILES = globSync("src/{data,lib}/*.{ts,tsx}").filter((file) =
 )
 
 const UPPER_SNAKE = /^[A-Z][\dA-Z]*(?:_[\dA-Z]+)*$/u
-
-const COMPUTING_NODES: ReadonlySet<string> = new Set(["CallExpression", "NewExpression", "TaggedTemplateExpression"])
 
 const FUNCTION_NODES: ReadonlySet<string> = new Set(["ArrowFunctionExpression", "FunctionExpression"])
 
@@ -165,11 +162,7 @@ const childNodesOf = (node: object): object[] =>
     return typeof value === "object" && value !== null && "type" in value ? [value] : []
   })
 
-const computes = (node: object): boolean =>
-  ("type" in node && typeof node.type === "string" && COMPUTING_NODES.has(node.type)) || childNodesOf(node).some((child) => computes(child))
-
 interface ExportedValue {
-  readonly init: object | null
   readonly kind: string
   readonly name: string
 }
@@ -182,12 +175,12 @@ const exportedValuesOf = (file: string): ExportedValue[] =>
     const { declaration } = statement
     if (declaration.type === "VariableDeclaration") {
       return declaration.declarations.flatMap((declarator) =>
-        declarator.id.type === "Identifier" ? [{ init: declarator.init, kind: declarator.init?.type ?? "", name: declarator.id.name }] : [],
+        declarator.id.type === "Identifier" ? [{ kind: declarator.init?.type ?? "", name: declarator.id.name }] : [],
       )
     }
 
     if (declaration.type === "FunctionDeclaration" || declaration.type === "ClassDeclaration") {
-      return [{ init: null, kind: declaration.type, name: declaration.id?.name ?? "" }]
+      return [{ kind: declaration.type, name: declaration.id?.name ?? "" }]
     }
 
     return []
@@ -195,8 +188,6 @@ const exportedValuesOf = (file: string): ExportedValue[] =>
 
 const isCodeExport = ({ kind }: ExportedValue): boolean =>
   kind === "FunctionDeclaration" || kind === "ClassDeclaration" || FUNCTION_NODES.has(kind)
-
-const isHandWritten = ({ init, kind }: ExportedValue): boolean => init !== null && !FUNCTION_NODES.has(kind) && !computes(init)
 
 const importsOf = (file: string): string[] => {
   const { imports, program } = analyzeModule(file, readFileSync(file, "utf8"))
@@ -237,11 +228,11 @@ describe("the source layout", () => {
     expect(globSync(BARRELS)).toStrictEqual([])
   })
 
-  it("exports no hand-written constant from src/lib or src/modules/_core/utils, whose files export code; a constant lives in a constants file", () => {
+  it("exports no constant from src/lib or src/modules/_core/utils, whose files export code; a constant, written or computed, lives in a constants file", () => {
     expect(
       CODE_FILES.flatMap((file) =>
         exportedValuesOf(file)
-          .filter((value) => UPPER_SNAKE.test(value.name) && isHandWritten(value))
+          .filter((value) => UPPER_SNAKE.test(value.name) && !isCodeExport(value))
           .map(({ name }) => `${file}: ${name}`),
       ),
     ).toStrictEqual([])

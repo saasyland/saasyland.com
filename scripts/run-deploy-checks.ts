@@ -2,9 +2,9 @@ import { readFileSync } from "node:fs"
 import process from "node:process"
 import * as zod from "zod"
 
-import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { runCommand, scriptArguments } from "~/src/platform/executables"
 
-import { runCommand, scriptArguments } from "~/scripts/run-command"
+import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
 const VERIFY_SCRIPT_INFIX = ":verify:"
 

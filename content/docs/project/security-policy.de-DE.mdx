@@ -16,7 +16,7 @@ Melde eine Sicherheitslücke nie in einem öffentlichen Issue, Pull-Request oder
 
 Nenne, was betroffen ist (eine URL, Route, Serverfunktion, Datei oder ein CLI-Befehl), die Schritte zum Nachstellen oder einen Proof of Concept, die Auswirkung (was ein Angreifer lesen, ändern oder tun kann) und den Commit oder das Release, das du getestet hast. Schreib auf Englisch oder Polnisch.
 
-Die Website veröffentlicht denselben Kontakt unter <RepositoryFact name="securityTxtPath" /> im Format von RFC 9116, mit den Sprachen <RepositoryFact name="securityTxtLanguages" /> und einem Link auf diese Seite. Der Build schreibt die Datei aus `src/lib/security-txt.ts`, und `security-txt.test.ts` schlägt fehl, sobald ihr `Expires`-Datum vorbei ist oder mehr als ein Jahr in der Zukunft liegt, sodass sie erneuert wird, bevor sie veraltet.
+Die Website veröffentlicht denselben Kontakt unter <RepositoryFact name="securityTxtPath" /> im Format von RFC 9116, mit den Sprachen <RepositoryFact name="securityTxtLanguages" /> und einem Link auf diese Seite. Der Build schreibt die Datei aus `src/modules/_core/constants/security-txt.ts`, und `security-txt.test.ts` schlägt fehl, sobald ihr `Expires`-Datum vorbei ist oder mehr als ein Jahr in der Zukunft liegt, sodass sie erneuert wird, bevor sie veraltet.
 
 ## Was nach deiner Meldung geschieht [#after-you-report]
 

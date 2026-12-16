@@ -6,10 +6,8 @@ import { parseSync } from "vite/rolldown/utils"
 import { Parser } from "yaml"
 import * as zod from "zod"
 
-import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
+import { FAILURE_EXIT_CODE, SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
 import { COMMENT_MESSAGES, type CommentSpan, commentMessageId, isLinkComment } from "~/src/platform/lint/code-style-plugin"
-
-import { FAILURE_EXIT_CODE } from "~/scripts/run-command"
 
 const STYLE_EXTENSION = ".css"
 const YAML_EXTENSION = /\.ya?ml$/u

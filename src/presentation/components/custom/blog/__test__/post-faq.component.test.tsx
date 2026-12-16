@@ -7,11 +7,10 @@ import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/m
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
+import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 import { LICENSE_TEST_PRICES } from "~/src/modules/license/__test__/fixtures/polar-product"
 import { stampTierPrices } from "~/src/modules/license/__test__/fixtures/tier-prices"
 import { LICENSE_ACTIVATION_LIMITS, LICENSE_TIER } from "~/src/modules/license/license.constants"
-
-import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 
 import { PostFaq } from "~/src/presentation/components/custom/blog/post-faq"
 

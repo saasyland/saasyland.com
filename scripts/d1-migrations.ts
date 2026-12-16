@@ -4,14 +4,12 @@ import process from "node:process"
 import * as zod from "zod"
 
 import { databaseId, localStateArguments } from "~/src/platform/cloudflare-config"
-import { PACKAGE_EXECUTABLE, packageExecutable } from "~/src/platform/executables"
+import { PACKAGE_EXECUTABLE, packageExecutable, runCommand, scriptArguments } from "~/src/platform/executables"
+import { databaseFile } from "~/src/platform/local-database"
 
 import { DRIZZLE_PROJECT } from "~/src/integrations/drizzle-orm/drizzle.config"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
-
-import { databaseFile } from "~/scripts/local-database"
-import { runCommand, scriptArguments } from "~/scripts/run-command"
 
 export const MIGRATIONS_COMMAND = {
   APPLY: "apply",

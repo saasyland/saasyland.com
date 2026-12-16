@@ -9,6 +9,8 @@ import { MotionProvider } from "~/src/providers/motion-provider"
 import { getTestMessages, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
+import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
+
 import {
   FEATURE_CATALOGUE,
   FEATURE_GROUP_ANCHOR_PREFIX,
@@ -17,8 +19,6 @@ import {
   type FeatureSource,
 } from "~/src/data/feature-catalogue"
 import { FEATURE_STATUS, MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
-
-import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 
 import { FeaturesSection } from "~/src/presentation/components/custom/landing-page/sections/features-section"
 

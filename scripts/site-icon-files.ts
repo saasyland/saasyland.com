@@ -2,13 +2,11 @@ import { mkdir, writeFile } from "node:fs/promises"
 import { dirname, join } from "node:path"
 import * as zod from "zod"
 
+import { scriptArguments } from "~/src/platform/executables"
+
 import { createSocialCardRenderer } from "~/src/integrations/takumi/takumi.render"
 
-import { SITE_ICONS, SVG_ICON, WEB_MANIFEST } from "~/src/modules/_core/constants/seo"
-
-import { WEB_MANIFEST_CONTENT } from "~/src/lib/site-icons"
-
-import { scriptArguments } from "~/scripts/run-command"
+import { SITE_ICONS, SVG_ICON, WEB_MANIFEST, WEB_MANIFEST_CONTENT } from "~/src/modules/_core/constants/seo"
 
 type SocialCardRenderer = Awaited<ReturnType<typeof createSocialCardRenderer>>
 

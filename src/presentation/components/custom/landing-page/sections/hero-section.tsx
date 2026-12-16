@@ -3,12 +3,12 @@ import { type JSX, type ReactNode, useState } from "react"
 import { ArrowRight } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
+import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
+
 import { CLI_GENERATION_VALUES, PACKAGE_MANAGERS, SCAFFOLD_TARGET } from "~/src/data/cli"
 import { BILLING_GENERATION } from "~/src/data/marketing"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 import { REFUND_TERMS } from "~/src/data/refunds"
-
-import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 
 import { CopyButton } from "~/src/presentation/components/custom/copy-button"
 import { ctaVariants } from "~/src/presentation/components/custom/cta-link"

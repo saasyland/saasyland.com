@@ -13,7 +13,7 @@ Dodaj ścieżkę do `ROUTES.ADMIN` w `src/routes.ts`, w jej miejscu w porządku 
 ANALYTICS: "/admin/analytics",
 ```
 
-Jeśli strona należy do funkcji, którą projekt może pominąć, dodaj plik trasy, jej komponenty, komunikaty, testy i dane e2e do `files` tej funkcji w `scripts/features.ts`, a ścieżkę, np. `ROUTES.ADMIN.ANALYTICS`, do jej `names`, aby `bun run check:features` usuwało je razem z funkcją, tak jak każdą pozycję, która wskazuje tę ścieżkę.
+Jeśli strona należy do funkcji, którą projekt może pominąć, dodaj plik trasy, jej komponenty, komunikaty, testy i dane e2e do `files` tej funkcji w `src/platform/features/features.ts`, a ścieżkę, np. `ROUTES.ADMIN.ANALYTICS`, do jej `names`, aby `bun run check:features` usuwało je razem z funkcją, tak jak każdą pozycję, która wskazuje tę ścieżkę.
 
 ## 2. Utwórz plik trasy
 

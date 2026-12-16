@@ -52,7 +52,7 @@ Witryna nigdy nie zapisuje niczego w buckecie <RepositoryFact name="cliBundleBin
 
 <RepositoryTable columns={["Tryb", "Bucket"]} name="cliBundleBuckets" />
 
-- Każde wydanie trafia do obu wdrożonych bucketów: bucket preview obsługuje testy ścieżek użytkownika na wdrożeniu podglądowym, a bucket produkcyjny obsługuje klientów. Buckety `development` i `test` są lokalne: `bun run db:seed:local` i `bun run db:reset:test` wgrywają do nich archiwum z `e2e/fixtures/bundle` i jego skrót za pomocą Miniflare, które uruchamia `scripts/local-platform.ts`.
+- Każde wydanie trafia do obu wdrożonych bucketów: bucket preview obsługuje testy ścieżek użytkownika na wdrożeniu podglądowym, a bucket produkcyjny obsługuje klientów. Buckety `development` i `test` są lokalne: `bun run db:seed:local` i `bun run db:reset:test` wgrywają do nich archiwum z `e2e/fixtures/bundle` i jego skrót za pomocą Miniflare, które uruchamia `src/platform/local-platform.ts`.
 - Kluczem obiektu jest <RepositoryFact name="cliBundleKey" />, z wersją dokładnie taką, jaką CLI wysyła w `version`.
 - Typ zawartości to <RepositoryFact name="cliBundleContentType" />, bez kodowania zawartości: obiektem jest samo archiwum, a `Content-Encoding` pozwoliłby klientom HTTP rozpakować je, zanim sprawdzi je CLI.
 - Obiekt to archiwum zapisane przez `serializeBundle`. SHA-256 jego zawartości to skrót przypięty w wydaniu, więc CLI z przypiętym skrótem odrzuca każde inne bajty, a opublikowane archiwum nigdy się nie zmienia.

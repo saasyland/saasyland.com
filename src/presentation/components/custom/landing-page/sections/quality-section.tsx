@@ -3,10 +3,11 @@ import type { JSX } from "react"
 import { ArrowRight, Check } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
+import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
+
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
 import { docsPageLink } from "~/src/lib/docs-link"
-import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 
 import { ConceptLoop } from "~/src/presentation/components/custom/landing-page/components/concept-loop"
 import { Reveal } from "~/src/presentation/components/custom/landing-page/components/reveal"

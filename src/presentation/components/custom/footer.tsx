@@ -3,6 +3,8 @@ import type { JSX } from "react"
 import { Link } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
+import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
+
 import { useSiteNavigation } from "~/src/hooks/use-site-navigation"
 
 import { FOOTER_SECTIONS } from "~/src/data/navigation"
@@ -10,7 +12,6 @@ import { FOOTER_COLUMN } from "~/src/data/navigation.constants"
 import { NEWSLETTER_SENDING } from "~/src/data/newsletter"
 
 import { cn } from "~/src/lib/cn"
-import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 import { followAttributes } from "~/src/lib/seo"
 
 import { LocaleSwitcher } from "~/src/presentation/components/custom/locale-switcher"

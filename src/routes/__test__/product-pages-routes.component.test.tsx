@@ -10,13 +10,13 @@ import { starCountQuery } from "~/src/integrations/github/github.star-query"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
+import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
+
 import { Route as OpenSourceRoute } from "~/src/routes/_site._marketing.open-source"
 import { Route as TanstackStartRoute } from "~/src/routes/_site._marketing.tanstack-start"
 
 import { CLI_INIT_COMMAND } from "~/src/data/cli"
 import { TIER_PRICES } from "~/src/data/license"
-
-import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 
 import { expectMarketingSkeleton, stubMarketingObservers } from "~/src/presentation/components/custom/__test__/fixtures/marketing-pending"
 import { LIST_PRICES } from "~/src/presentation/components/custom/product-pages/kit-comparison"

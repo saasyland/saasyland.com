@@ -14,12 +14,13 @@ import { describe, expect, it } from "vite-plus/test"
 
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
+import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
+
 import { AFFILIATE_PORTAL_URL } from "~/src/data/affiliates"
 import { CLI_GENERATION_VALUES, CLI_INIT_COMMAND } from "~/src/data/cli"
 import { BILLING_GENERATION } from "~/src/data/marketing"
 import { FEATURE_STATUS } from "~/src/data/navigation.constants"
 
-import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
 import { CONTACT_EMAIL } from "~/src/presentation/branding"

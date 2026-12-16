@@ -3,10 +3,10 @@ import type { JSX } from "react"
 import { Link } from "@tanstack/react-router"
 import { useFormatter, useTranslations } from "use-intl/react"
 
+import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 
 import { cn } from "~/src/lib/cn"
-import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 
 import { COMPARISON_FAQ_POSTS } from "~/src/presentation/components/custom/blog/comparisons-faq-item"
 import { ArrowGlyph } from "~/src/presentation/components/custom/product-pages/product-page"

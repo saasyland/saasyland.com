@@ -10,9 +10,9 @@ import { type BlogPostSummary, blogNotes, toBlogPostSummary } from "~/src/integr
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
-import { SECTION_CLASSES } from "~/src/presentation/theme/layout"
+import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 
-import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
+import { SECTION_CLASSES } from "~/src/presentation/theme/layout"
 
 import { PostCover } from "~/src/presentation/components/custom/blog/post-cover"
 import { HighlightGroup, HighlightItem } from "~/src/presentation/components/custom/highlight"

@@ -5,6 +5,7 @@ import { ArrowRight, Check } from "lucide-react"
 import { useFormatter, useTranslations } from "use-intl/react"
 
 import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
+import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 import { NOFOLLOW } from "~/src/modules/_core/constants/seo"
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 
@@ -14,7 +15,6 @@ import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 import { SECTION_CLASSES } from "~/src/presentation/theme/layout"
 
 import { cn } from "~/src/lib/cn"
-import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 
 import { AnchorButton } from "~/src/presentation/components/shadcn/button"
 

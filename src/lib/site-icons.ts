@@ -1,12 +1,3 @@
-import { SITE_ICONS, SOCIAL_IMAGE } from "~/src/modules/_core/constants/seo"
-
-import { THEME } from "~/src/presentation/theme"
-
-import { iconSizes } from "~/src/lib/seo"
-
-import { APP_NAME } from "~/src/presentation/branding"
-import { ROUTES } from "~/src/routes"
-
 export interface IconImage {
   readonly png: Uint8Array
   readonly size: number
@@ -24,24 +15,6 @@ const ICO = {
 const ICO_HEADER_OFFSETS = { COUNT: 4, TYPE: 2 } as const
 
 const ICO_ENTRY_OFFSETS = { BITS_PER_PIXEL: 6, BYTES: 8, COLOR_PLANES: 4, HEIGHT: 1, OFFSET: 12, WIDTH: 0 } as const
-
-const MANIFEST_DISPLAY = "browser"
-
-const JSON_INDENT = 2
-
-export const WEB_MANIFEST_CONTENT = `${JSON.stringify(
-  {
-    background_color: THEME.COLORS.light.background,
-    display: MANIFEST_DISPLAY,
-    icons: SITE_ICONS.MANIFEST.map(({ PATH, SIZE }) => ({ sizes: iconSizes(SIZE), src: PATH, type: SOCIAL_IMAGE.TYPE })),
-    name: APP_NAME,
-    short_name: APP_NAME,
-    start_url: ROUTES.HOME,
-    theme_color: THEME.COLORS.light.background,
-  },
-  undefined,
-  JSON_INDENT,
-)}\n`
 
 const icoEntry = ({ offset, png, size }: IconImage & { readonly offset: number }): Buffer => {
   const entry = Buffer.alloc(ICO.ENTRY_BYTES)

@@ -7,20 +7,20 @@ import { LINK_COMMENT_WORDS } from "~/src/platform/lint/code-style-plugin"
 import { SONAR_TYPE_AWARE_RULES } from "~/src/platform/lint/sonar"
 import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
 
+import { AGENTS_FILE_MAX_WORDS } from "~/src/modules/_core/constants/agent-files"
+import { PAGE_HTML_MAX_KILOBYTES, WORKER_MAX_FILES, WORKER_MAX_MEBIBYTES } from "~/src/modules/_core/constants/performance"
+import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 import { COURSE_CURRICULUM_FILE, COURSE_STATUS } from "~/src/modules/course/course.constants"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
 
 import { createNonce } from "~/src/lib/content-security-policy"
-import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
 import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
 import { FLOW_FEATURE, FLOW_STATUS } from "~/e2e/data/flows"
 import { TEST_COURSE_LICENSE, TEST_LICENSE, TEST_LICENSED_ACCOUNT } from "~/e2e/data/licenses"
 import packageJson from "~/package.json"
-import { AGENTS_FILE_MAX_WORDS } from "~/scripts/agent-files"
 import { FLOWS } from "~/scripts/check-flows"
-import { PAGE_HTML_MAX_KILOBYTES } from "~/scripts/page-limits"
 import {
   collectCoverageScope,
   collectFlowTables,
@@ -30,7 +30,6 @@ import {
   readCheckSteps,
   readPublishedCourses,
 } from "~/scripts/repository-facts"
-import { WORKER_MAX_FILES, WORKER_MAX_MEBIBYTES } from "~/scripts/worker-limits"
 
 const configWith = ({
   exclude = ["src/generated/**"],

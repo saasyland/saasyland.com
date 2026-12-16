@@ -77,7 +77,7 @@ describe("getCourses", () => {
 
 ## Тести йдуть за можливостями [#tests-follow-the-features]
 
-Можливості, чиї файли й шляхи називає `scripts/features.ts` (див. [Шляхи та навігація](/docs/conventions/routes#paths-and-navigation)), мають і власні тести, тож CLI `saasyland` може пропустити можливість у згенерованому проєкті разом із її тестами, а всі інші тести й далі проходять.
+Можливості, чиї файли й шляхи називає `src/platform/features/features.ts` (див. [Шляхи та навігація](/docs/conventions/routes#paths-and-navigation)), мають і власні тести, тож CLI `saasyland` може пропустити можливість у згенерованому проєкті разом із її тестами, а всі інші тести й далі проходять.
 
 Один файл тестів покриває одну можливість або один файл коду. Сторінки адмінки можливості разом зі скелетонами й хлібними крихтами тестують у `src/routes/__test__/admin-<feature>-routes.component.test.tsx`, а їхні loader-и — в `admin-<feature>-loaders.test.ts`. Тест скелетона макета рендерить його через `createTestRouter(path, routeTree)` із `src/platform/testing/lib/render.tsx`, тобто маршрутизатор на справжньому дереві маршрутів, а скелетони курсів тестують в `admin/__test__/courses-pending.component.test.tsx`, бо `admin-course-routes` перебудовує маршрути курсів для власного маршрутизатора; `admin-layout`, `admin-dashboard` і `admin-loaders` тестують саму адмінку й не називають жодної можливості. Не пов’язані між собою файли мають кожен свій файл тестів, як-от `background.component.test.tsx` і `wordmark.component.test.tsx`, а кожен обробник API — свій: `src/routes/api/__test__/auth.test.ts` і `index.test.ts`. `cli.v1.test.ts` охоплює файли маршрутів API ліцензій для CLI, а поведінку цього API перевіряє `src/modules/license/__test__/license.api.integration.test.ts`.
 

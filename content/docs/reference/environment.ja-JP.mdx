@@ -37,6 +37,7 @@ description: "cloudflare.config.ts の development、test、preview、production
 | `CLOUDFLARE_DATABASE_ID`、`CLOUDFLARE_ACCESS_TOKEN` | Drizzle Kit の D1 HTTP ドライバーが、`CLOUDFLARE_ACCOUNT_ID` とともに `.env.preview` または `.env.production` から読み取り、`db:studio:*` と `db:introspect:*` に使います。Worker のシークレットにはなりません |
 | `LOCAL_ADMIN_PASSWORD`                              | `bun run db:seed:local` が作成するローカルの管理者のパスワード（任意）。Worker のシークレットにはなりません                                                                                                    |
 | `FFMPEG`、`FFPROBE`                                 | `scripts/publish-video.ts` で使う FFmpeg と ffprobe のバイナリ（任意）。デフォルトは `ffmpeg` と `ffprobe`                                                                                                     |
+| `VP`                                                | `src/platform/d1-execute.ts` と `src/platform/video-pipeline.ts` が `cf` を実行する Vite+ のバイナリ（任意）。デフォルトは `node_modules/.bin/vp`                                                              |
 | `VITE_GITHUB_TEST_STAR_COUNT`                       | `test` Worker の GitHub のテストダブルが固定のスター数の代わりに返すスター数（任意）。`build:test` のビルド時に読み取ります。README のメディアを録画する前に、GitHub 上のリポジトリのスター数を設定します      |
 
 `VITE_` 変数は `VITE_GITHUB_TEST_STAR_COUNT` だけで、リポジトリのルートにある `src/types/vite-env.d.ts` で宣言しています。公開 URL とドメインは `src/presentation/branding` の定数です。

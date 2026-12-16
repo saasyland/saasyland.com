@@ -96,7 +96,7 @@ Browser tests use `worker.ts`, which installs the same provider doubles in the t
 
 Playwright runs the built application through `vp preview`. `build:test` builds with `--mode test`, for which the root `cloudflare.config.ts` returns the test Worker: its entry point and local D1, KV and R2 bindings. The Build Output records the mode, so `vp preview --mode test` serves that Worker and reads the secrets it declares from `.env.test`. No custom `E2E` flag, dotenv parser, or shell sourcing is needed.
 
-Local D1 migrations (`cf d1 migrations apply --local`), seeding (`scripts/local-platform.ts`), and the preview server all use `.cloudflare/test-state`; `db:reset:test` deletes it, then migrates and seeds it again. No mode connects a remote binding during development or tests.
+Local D1 migrations (`cf d1 migrations apply --local`), seeding (`src/platform/local-platform.ts`), and the preview server all use `.cloudflare/test-state`; `db:reset:test` deletes it, then migrates and seeds it again. No mode connects a remote binding during development or tests.
 
 ```sh
 bun run db:reset:test

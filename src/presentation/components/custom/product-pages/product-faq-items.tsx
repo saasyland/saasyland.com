@@ -3,8 +3,9 @@ import type { JSX, ReactNode } from "react"
 import { Link } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
+import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
+
 import { docsPageLink } from "~/src/lib/docs-link"
-import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 
 import { FaqItem } from "~/src/presentation/components/custom/landing-page/components/faq-item"
 import { TEXT_LINK_CLASSNAME } from "~/src/presentation/components/custom/product-pages/product-page"

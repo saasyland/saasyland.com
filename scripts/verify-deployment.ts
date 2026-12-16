@@ -1,10 +1,9 @@
 import process from "node:process"
 
 import { verifyDeployment } from "~/src/platform/deployment"
+import { scriptArguments } from "~/src/platform/executables"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
-
-import { scriptArguments } from "~/scripts/run-command"
 
 const [environment] = scriptArguments()
 

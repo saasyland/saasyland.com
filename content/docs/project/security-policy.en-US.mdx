@@ -15,7 +15,7 @@ Never report a vulnerability in a public issue, pull request or comment. Report 
 
 Include what is affected (a URL, route, server function, file or CLI command), the steps to reproduce it or a proof of concept, the impact (what an attacker can read, change or do), and the commit or release you tested. Write in English or Polish.
 
-The site publishes the same contact at <RepositoryFact name="securityTxtPath" />, in the format of RFC 9116, with the languages <RepositoryFact name="securityTxtLanguages" /> and a link to this page. The build writes the file from `src/lib/security-txt.ts`, and `security-txt.test.ts` fails once its `Expires` date has passed or lies more than a year ahead, so it is renewed before it goes stale.
+The site publishes the same contact at <RepositoryFact name="securityTxtPath" />, in the format of RFC 9116, with the languages <RepositoryFact name="securityTxtLanguages" /> and a link to this page. The build writes the file from `src/modules/_core/constants/security-txt.ts`, and `security-txt.test.ts` fails once its `Expires` date has passed or lies more than a year ahead, so it is renewed before it goes stale.
 
 ## What happens after you report [#after-you-report]
 

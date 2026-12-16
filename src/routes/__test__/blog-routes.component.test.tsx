@@ -9,6 +9,8 @@ import { getHeaderHref } from "~/src/platform/testing/lib/navigation"
 import type { BlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
 import { getNavigationLabel, matchedText, nameMatching } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
+import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
+
 import { NOTES, noteSummary } from "~/src/routes/__test__/fixtures/blog-notes"
 import {
   type BlogPost,
@@ -26,8 +28,6 @@ import {
 import { BLOG_AUTHOR, BLOG_AUTHORS, BLOG_COVER, BLOG_TAG } from "~/src/data/blog"
 import { CLI_GENERATION_VALUES } from "~/src/data/cli"
 import { HEADER_NAVIGATION } from "~/src/data/navigation"
-
-import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 
 import pagesBlogMessages from "~/messages/en-US/pages.blog.json"
 import plNavigationMessages from "~/messages/pl-PL/components.custom.navigation.json"

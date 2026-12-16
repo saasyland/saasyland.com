@@ -16,7 +16,7 @@ Ne signalez jamais une vulnérabilité dans une issue, une pull request ou un co
 
 Indiquez ce qui est touché (une URL, une route, une fonction serveur, un fichier ou une commande de la CLI), les étapes pour reproduire le problème ou une preuve de concept, l’impact (ce qu’un attaquant peut lire, modifier ou faire) et le commit ou la version que vous avez testés. Écrivez en anglais ou en polonais.
 
-Le site publie le même contact à l’adresse <RepositoryFact name="securityTxtPath" />, au format de la RFC 9116, avec les langues <RepositoryFact name="securityTxtLanguages" /> et un lien vers cette page. Le build écrit le fichier à partir de `src/lib/security-txt.ts`, et `security-txt.test.ts` échoue dès que sa date `Expires` est passée ou se situe à plus d’un an, si bien qu’il est renouvelé avant de devenir obsolète.
+Le site publie le même contact à l’adresse <RepositoryFact name="securityTxtPath" />, au format de la RFC 9116, avec les langues <RepositoryFact name="securityTxtLanguages" /> et un lien vers cette page. Le build écrit le fichier à partir de `src/modules/_core/constants/security-txt.ts`, et `security-txt.test.ts` échoue dès que sa date `Expires` est passée ou se situe à plus d’un an, si bien qu’il est renouvelé avant de devenir obsolète.
 
 ## Après votre signalement [#after-you-report]
 

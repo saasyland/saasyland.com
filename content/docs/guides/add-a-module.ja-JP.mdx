@@ -147,7 +147,7 @@ export interface Category {
 
 - 操作に権限が必要な場合は、`src/integrations/better-auth/auth.access.ts` の `APP_STATEMENTS` にテーブルのアクションを追加し、`ROLES` でロールに付与します。[ロールと権限](/docs/guides/roles-and-permissions) を参照してください。
 - `use-cases/` の下に、操作ごとに 1 つのファイルを追加します。[ユースケースを追加する](/docs/guides/add-a-use-case) を参照してください。
-- プロジェクトが外せる機能にテーブルが属する場合は、`src/modules/<table>/**` とそのメッセージを、`scripts/features.ts` にあるその機能の `files` に追加します。商品の機能が `src/modules/{category,product}/**` で行っているのと同じです。
+- プロジェクトが外せる機能にテーブルが属する場合は、`src/modules/<table>/**` とそのメッセージを、`src/platform/features/features.ts` にあるその機能の `files` に追加します。商品の機能が `src/modules/{category,product}/**` で行っているのと同じです。
 
 ## 7. テストする
 

@@ -1,5 +1,6 @@
 import process from "node:process"
 
+import { runCommand } from "~/src/platform/executables"
 import {
   type Dependency,
   type LatestVersion,
@@ -11,9 +12,9 @@ import {
   outdatedDependencies,
   readDependencies,
   readMinimumReleaseAge,
-} from "~/scripts/dependencies"
-import { type ActionChange, type LatestRelease, latestRelease, updateActions } from "~/scripts/github-actions"
-import { runCommand } from "~/scripts/run-command"
+} from "~/src/platform/toolchain/dependencies"
+import { type ActionChange, type LatestRelease, latestRelease, updateActions } from "~/src/platform/toolchain/github-actions"
+
 import { SKILLS_UPDATE_SCRIPT } from "~/scripts/sync-skills"
 
 const SUCCESS_EXIT_CODE = 0

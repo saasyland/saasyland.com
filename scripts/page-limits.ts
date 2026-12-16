@@ -1,1 +1,0 @@
-export const PAGE_HTML_MAX_KILOBYTES = 800

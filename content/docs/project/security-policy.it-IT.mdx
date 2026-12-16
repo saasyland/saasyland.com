@@ -16,7 +16,7 @@ Non segnalare mai una vulnerabilità in una issue, una pull request o un comment
 
 Indica cosa è coinvolto (un URL, una route, una funzione server, un file o un comando della CLI), i passaggi per riprodurre il problema o un proof of concept, l’impatto (cosa può leggere, modificare o fare un attaccante) e il commit o la release che hai provato. Scrivi in inglese o in polacco.
 
-Il sito pubblica lo stesso contatto in <RepositoryFact name="securityTxtPath" />, nel formato della RFC 9116, con le lingue <RepositoryFact name="securityTxtLanguages" /> e un link a questa pagina. La build scrive il file a partire da `src/lib/security-txt.ts`, e `security-txt.test.ts` fallisce quando la sua data `Expires` è passata o cade a più di un anno, così il file viene rinnovato prima che diventi obsoleto.
+Il sito pubblica lo stesso contatto in <RepositoryFact name="securityTxtPath" />, nel formato della RFC 9116, con le lingue <RepositoryFact name="securityTxtLanguages" /> e un link a questa pagina. La build scrive il file a partire da `src/modules/_core/constants/security-txt.ts`, e `security-txt.test.ts` fallisce quando la sua data `Expires` è passata o cade a più di un anno, così il file viene rinnovato prima che diventi obsoleto.
 
 ## Cosa succede dopo la segnalazione [#after-you-report]
 

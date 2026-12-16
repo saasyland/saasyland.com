@@ -28,6 +28,7 @@ import {
   SECURITY_HEADERS,
   SELF_FRAMING,
 } from "~/src/modules/_core/constants/api"
+import { SITEMAP_CONTENT_TYPE } from "~/src/modules/_core/constants/seo"
 import { BUSINESS_LOGO_PATH_PREFIX } from "~/src/modules/business-profile/business-profile.logo"
 import { COURSE_COVER_PATH_PREFIX } from "~/src/modules/course/course.cover"
 import { bundleObjectKey, signBundle } from "~/src/modules/license/license.bundles"
@@ -38,7 +39,6 @@ import { SESSION_ATTRIBUTE, SESSION_COOKIE_NAMES } from "~/src/modules/session/s
 import { STAR_COUNT_REFRESH_SCHEDULE } from "~/src/data/repository-stars"
 
 import { documentPolicy } from "~/src/lib/content-security-policy"
-import { SITEMAP_CONTENT_TYPE } from "~/src/lib/sitemap"
 
 import { ROUTES } from "~/src/routes"
 import worker from "~/src/server"

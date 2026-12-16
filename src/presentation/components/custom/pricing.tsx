@@ -7,6 +7,7 @@ import { useFormatter, useLocale, useTranslations } from "use-intl/react"
 
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
+import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 import {
   ORGANIZATION_ID,
   SCHEMA_APPLICATION_CATEGORY,
@@ -29,7 +30,6 @@ import { REFUND_TERMS } from "~/src/data/refunds"
 
 import { cn } from "~/src/lib/cn"
 import { readCookie, serializeCookie } from "~/src/lib/cookie"
-import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 import { absoluteUrl, localizedUrl, toStructuredDataHtml } from "~/src/lib/seo"
 import { tierFeatureStatuses, tierFeaturesWith } from "~/src/lib/tier-features"
 

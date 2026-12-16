@@ -99,7 +99,7 @@ bun run video:publish:production lesson-01.mp4 --title "Lesson 01" --poster cove
 
 `--poster` et `--captions` sont facultatifs. Utilisez `video:publish:preview` pour l’environnement de préversion. Choisissez ensuite la vidéo dans **Utiliser une vidéo existante** de la leçon.
 
-`scripts/publish-video.ts` lit le nom du bucket dans le binding `MEDIA` de l’environnement dans `cloudflare.config.ts`, encode dans un répertoire temporaire, téléverse les fichiers un par un avec `cf r2 objects put`, chacun avec son type de contenu, puis insère la ligne `video` avec `cf d1 raw`. En cas d’échec, il supprime les objets téléversés avec `cf r2 objects delete`. `publish-video.ts` et `encode-videos.ts` partagent les étapes d’encodage de `scripts/video-pipeline.ts` ; la planification (rendus, arguments FFmpeg, storyboard, noms de fichiers) se trouve dans `src/modules/video/video.encoding.ts` et `video.files.ts`, que le Worker utilise aussi.
+`scripts/publish-video.ts` lit le nom du bucket dans le binding `MEDIA` de l’environnement dans `cloudflare.config.ts`, encode dans un répertoire temporaire, téléverse les fichiers un par un avec `cf r2 objects put`, chacun avec son type de contenu, puis insère la ligne `video` avec `cf d1 raw`. En cas d’échec, il supprime les objets téléversés avec `cf r2 objects delete`. `publish-video.ts` et `encode-videos.ts` partagent les étapes d’encodage de `src/platform/video-pipeline.ts` ; la planification (rendus, arguments FFmpeg, storyboard, noms de fichiers) se trouve dans `src/modules/video/video.encoding.ts` et `video.files.ts`, que le Worker utilise aussi.
 
 ## Coût
 

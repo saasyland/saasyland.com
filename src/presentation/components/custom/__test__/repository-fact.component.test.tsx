@@ -16,6 +16,10 @@ import { appHostsForMode } from "~/src/platform/hosts"
 import { LOCAL_SERVER, TEST_SERVER_PORTS } from "~/src/platform/local-server"
 import { MISSING_FILE_RECOVERY } from "~/src/platform/missing-file-recovery"
 import { IMMUTABLE_FILE_PATH_PREFIXES } from "~/src/platform/static-files"
+import { FORMS_OF_ADDRESS } from "~/src/platform/translations/forms-of-address"
+import { POLISH_GLOSSARY } from "~/src/platform/translations/glossary-terms"
+import { NO_BREAK_SPACES } from "~/src/platform/translations/no-break-spaces"
+import { VERSION_CONNECTORS } from "~/src/platform/translations/package-versions"
 
 import { AFFONSO } from "~/src/integrations/affonso/affonso.constants"
 import { APP_STATEMENTS } from "~/src/integrations/better-auth/auth.access"
@@ -25,6 +29,7 @@ import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.con
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 import { IDLE_FALLBACK_DELAY_MS, PRELOAD_INTERACTION_EVENTS } from "~/src/modules/_core/constants/preload"
+import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 import { MILLISECONDS_PER_MINUTE, MILLISECONDS_PER_SECOND, SECONDS_PER_HOUR } from "~/src/modules/_core/constants/time"
 import {
   BUNDLE_ARCHIVE_EXTENSION,
@@ -47,8 +52,6 @@ import { REFUND_TERMS } from "~/src/data/refunds"
 import { STAR_COUNT_FETCH_TIMEOUT_MS, STAR_COUNT_REFRESH_HOURS } from "~/src/data/repository-stars"
 import { NAVIGATION_PENDING_MIN_MS, NAVIGATION_PENDING_MS } from "~/src/presentation/theme/timing"
 
-import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
-
 import { tableRows } from "~/src/presentation/components/custom/__test__/fixtures/repository-table"
 import { RepositoryFact, RepositoryTable } from "~/src/presentation/components/custom/repository-fact"
 
@@ -56,10 +59,6 @@ import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
 import { TEST_COURSE_LICENSE, TEST_LICENSE, TEST_LICENSED_ACCOUNT } from "~/e2e/data/licenses"
 import { COMMIT_EMOJIS } from "~/scripts/commit-msg"
 import { SECRET_PLACEHOLDER_WORDS } from "~/scripts/deploy-secrets"
-import { FORMS_OF_ADDRESS } from "~/scripts/forms-of-address"
-import { POLISH_GLOSSARY } from "~/scripts/glossary-terms"
-import { NO_BREAK_SPACES } from "~/scripts/no-break-spaces"
-import { VERSION_CONNECTORS } from "~/scripts/package-versions"
 import { ROUTES } from "~/src/routes"
 
 const renderInLocale = (locale: SupportedLocale, children: ReactNode) =>

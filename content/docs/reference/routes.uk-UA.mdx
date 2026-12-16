@@ -55,7 +55,7 @@ metaTitle: "Довідник маршрутів: сторінки, шляхи AP
 
 `/blog/rss.xml` не має файлу маршруту: `scripts/generate-seo-files.ts` записує стрічку кожної мови після збірки (див. [Стрічка](/docs/features/blog#feed)).
 
-`/.well-known/security.txt` теж не має файлу маршруту: той самий скрипт записує його з `src/lib/security-txt.ts` (див. [Політика безпеки](/docs/project/security-policy#report)).
+`/.well-known/security.txt` теж не має файлу маршруту: той самий скрипт записує його з `src/modules/_core/constants/security-txt.ts` (див. [Політика безпеки](/docs/project/security-policy#report)).
 
 `/sitemap-pages.xml` теж не має файлу маршруту: його записує той самий скрипт. На `/sitemap.xml`, індекс, який називає цю карту сайту й `/sitemap-courses.xml`, відповідає обробник запитів у `src/platform/worker/request-handlers.ts`, вказуючи день останньої зміни кожної карти сайту (див. [Індекс карт сайту](/docs/features/seo#sitemap-index)).
 

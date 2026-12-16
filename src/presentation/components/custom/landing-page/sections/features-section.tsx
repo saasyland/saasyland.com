@@ -19,12 +19,13 @@ import {
 } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
+import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
+
 import { FEATURE_CATALOGUE, FEATURE_GROUP, FEATURE_GROUP_ANCHOR_PREFIX, type FeatureGroup } from "~/src/data/feature-catalogue"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 import { SECTION_CLASSES } from "~/src/presentation/theme/layout"
 
 import { cn } from "~/src/lib/cn"
-import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 
 import { FeatureCheck, FeatureLegend, FeatureNotOpen } from "~/src/presentation/components/custom/feature-check"
 import { HighlightGroup, HighlightItem } from "~/src/presentation/components/custom/highlight"

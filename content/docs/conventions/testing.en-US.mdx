@@ -77,7 +77,7 @@ describe("getCourses", () => {
 
 ## Tests follow the features
 
-The features whose files and paths `scripts/features.ts` names (see [Paths and navigation](/docs/conventions/routes#paths-and-navigation)) own their tests as well, so the `saasyland` CLI can leave a feature out of a generated project together with its tests while every remaining test still passes.
+The features whose files and paths `src/platform/features/features.ts` names (see [Paths and navigation](/docs/conventions/routes#paths-and-navigation)) own their tests as well, so the `saasyland` CLI can leave a feature out of a generated project together with its tests while every remaining test still passes.
 
 A test file covers one feature or one source file. A feature's admin pages are tested with their skeletons and breadcrumbs in `src/routes/__test__/admin-<feature>-routes.component.test.tsx` and their loaders in `admin-<feature>-loaders.test.ts`. A layout skeleton test renders the layout skeleton with `createTestRouter(path, routeTree)` from `src/platform/testing/lib/render.tsx`, a router on the real route tree, and the course skeletons are tested in `admin/__test__/courses-pending.component.test.tsx`, because `admin-course-routes` rebuilds the course routes for its own router; `admin-layout`, `admin-dashboard` and `admin-loaders` test the admin shell itself and name no feature. Unrelated files get one test file each, such as `background.component.test.tsx` and `wordmark.component.test.tsx`, and each API handler has its own: `src/routes/api/__test__/auth.test.ts` and `index.test.ts`. `cli.v1.test.ts` covers the route files of the CLI licence API, whose behaviour is tested in `src/modules/license/__test__/license.api.integration.test.ts`.
 

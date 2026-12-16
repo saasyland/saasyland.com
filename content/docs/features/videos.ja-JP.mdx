@@ -99,7 +99,7 @@ bun run video:publish:production lesson-01.mp4 --title "Lesson 01" --poster cove
 
 `--poster` と `--captions` は省略できます。プレビュー環境には `video:publish:preview` を使います。その後、レッスンの **既存の動画を使う** でその動画を選びます。
 
-`scripts/publish-video.ts` は、`cloudflare.config.ts` にある環境の `MEDIA` バインディングからバケット名を読み取り、一時ディレクトリにエンコードし、`cf r2 objects put` でファイルを一つずつコンテンツタイプを付けてアップロードしてから、`cf d1 raw` で `video` の行を挿入します。これに失敗した場合は、アップロードしたオブジェクトを `cf r2 objects delete` で削除します。`publish-video.ts` と `encode-videos.ts` は `scripts/video-pipeline.ts` のエンコード手順を共有します。エンコードの計画（レンディション、FFmpeg の引数、ストーリーボード、ファイル名）は `src/modules/video/video.encoding.ts` と `video.files.ts` にあり、Worker もこれらを使います。
+`scripts/publish-video.ts` は、`cloudflare.config.ts` にある環境の `MEDIA` バインディングからバケット名を読み取り、一時ディレクトリにエンコードし、`cf r2 objects put` でファイルを一つずつコンテンツタイプを付けてアップロードしてから、`cf d1 raw` で `video` の行を挿入します。これに失敗した場合は、アップロードしたオブジェクトを `cf r2 objects delete` で削除します。`publish-video.ts` と `encode-videos.ts` は `src/platform/video-pipeline.ts` のエンコード手順を共有します。エンコードの計画（レンディション、FFmpeg の引数、ストーリーボード、ファイル名）は `src/modules/video/video.encoding.ts` と `video.files.ts` にあり、Worker もこれらを使います。
 
 ## 費用
 

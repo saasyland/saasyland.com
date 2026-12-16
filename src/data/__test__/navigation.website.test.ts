@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vite-plus/test"
 
+import { loadLocaleMessages } from "~/src/platform/translations/i18n-messages"
+
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
+
+import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
+import { ROUTE_PATHS } from "~/src/modules/_core/constants/route-paths"
 
 import {
   ADMIN_COMMAND_ACTIONS,
@@ -15,8 +20,6 @@ import {
 } from "~/src/data/navigation"
 import { ADMIN_NAVIGATION_GROUP, FOOTER_COLUMN, MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
-import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
-import { ROUTE_PATHS } from "~/src/lib/route-paths"
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
 import { COMMAND_SEARCHES } from "~/src/presentation/components/custom/admin/admin-command-palette"
@@ -24,7 +27,6 @@ import { USER_TABS } from "~/src/presentation/components/custom/admin/admin-user
 import { NEWSLETTER_TABS } from "~/src/presentation/components/custom/admin/newsletter-pending"
 
 import sidebarMessages from "~/messages/en-US/pages.admin.sidebar.json"
-import { loadLocaleMessages } from "~/scripts/i18n-messages"
 import { ROUTES } from "~/src/routes"
 
 const NAVIGATION = "navigation"

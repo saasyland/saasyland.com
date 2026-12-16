@@ -2,15 +2,16 @@ import { plugin } from "bun"
 import { readFile } from "node:fs/promises"
 import process from "node:process"
 
+import { localPlatform } from "~/src/platform/local-platform"
+import { seedLocalAdmin } from "~/src/platform/seed-local-admin"
+import { seedLocalCovers, seedLocalCurriculum } from "~/src/platform/seed-local-courses"
+
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
 import { mapInSequence } from "~/src/lib/sequence"
 
 import { licenseSeed } from "~/e2e/data/license.seed"
 import type { TestSeed } from "~/e2e/data/seed"
-import { localPlatform } from "~/scripts/local-platform"
-import { seedLocalAdmin } from "~/scripts/seed-local-admin"
-import { seedLocalCovers, seedLocalCurriculum } from "~/scripts/seed-local-courses"
 
 type LocalSeed = (env: Cloudflare.Env) => Promise<string>
 
@@ -36,7 +37,7 @@ const writeSeed = async (env: Cloudflare.Env, { objects, statements }: TestSeed)
 
 const LOCAL_SEEDS: readonly LocalSeed[] = [
   seedLocalAdmin,
-  seedLocalCurriculum,
+  () => seedLocalCurriculum(),
   seedLocalCovers,
   async (env) =>
     `Licences, an order without a licence and a CLI template bundle: ${String(await writeSeed(env, await licenseSeed()))} statements`,

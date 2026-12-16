@@ -13,7 +13,7 @@ Add the path to `ROUTES.ADMIN` in `src/routes.ts`, in its alphabetical place:
 ANALYTICS: "/admin/analytics",
 ```
 
-When the page belongs to a feature that a project can leave out, add the route file, its components, messages, tests and e2e data to that feature's `files` in `scripts/features.ts`, and the path, such as `ROUTES.ADMIN.ANALYTICS`, to its `names`, so that `bun run check:features` removes them, and every entry that names the path, together with the feature.
+When the page belongs to a feature that a project can leave out, add the route file, its components, messages, tests and e2e data to that feature's `files` in `src/platform/features/features.ts`, and the path, such as `ROUTES.ADMIN.ANALYTICS`, to its `names`, so that `bun run check:features` removes them, and every entry that names the path, together with the feature.
 
 ## 2. Create the route file
 

@@ -4,6 +4,19 @@ import { extname, join } from "node:path"
 import * as zod from "zod"
 
 import { bucketName } from "~/src/platform/cloudflare-config"
+import { D1_ENVIRONMENTS, executeD1, inline, sqlBuilder } from "~/src/platform/d1-execute"
+import { scriptArguments } from "~/src/platform/executables"
+import {
+  type EncodingPlan,
+  UnreadableVideoError,
+  deleteObject,
+  downloadObject,
+  encodeRecording,
+  encodingSummary,
+  planEncoding,
+  removeVideoFiles,
+  uploadVideoFiles,
+} from "~/src/platform/video-pipeline"
 
 import { VIDEO_UPLOAD_FAILURE, VIDEO_UPLOAD_STATUS } from "~/src/modules/video-upload/video-upload.constants"
 import {
@@ -19,17 +32,6 @@ import { videoZodSchemas } from "~/src/modules/video/video.zod"
 
 import { mapInSequence } from "~/src/lib/sequence"
 
-import { D1_ENVIRONMENTS, executeD1, inline, sqlBuilder } from "~/scripts/d1-execute"
-import { scriptArguments } from "~/scripts/run-command"
-import {
-  UnreadableVideoError,
-  deleteObject,
-  downloadObject,
-  encodeRecording,
-  removeVideoFiles,
-  uploadVideoFiles,
-} from "~/scripts/video-pipeline"
-
 const environmentSchema = zod.enum(D1_ENVIRONMENTS)
 
 const uploadSchema = zod.object({ file_name: zod.string(), id: zod.string(), lesson_id: zod.string(), object_key: zod.string() })
@@ -43,6 +45,13 @@ const bucket = bucketName(environment, MEDIA_BINDING)
 const execute = (query: { toSQL: () => { params: unknown[]; sql: string } }): Promise<unknown[][]> =>
   executeD1({ environment, statements: [inline(query.toSQL())] })
 
+const plannedEncoding = async (input: string): Promise<EncodingPlan> => {
+  const plan = await planEncoding(input)
+  console.log(encodingSummary(plan))
+
+  return plan
+}
+
 const isStillWanted = async (uploadId: string): Promise<boolean> => {
   const [rows = []] = await execute(encodingStatusQuery(sqlBuilder, uploadId))
   return statusSchema.safeParse(rows[0]).success
@@ -55,7 +64,13 @@ const encode = async (upload: zod.output<typeof uploadSchema>): Promise<void> =>
 
   try {
     await downloadObject({ bucket, environment, file: input, key: upload.object_key })
-    const { files, media, sizeBytes, source } = await encodeRecording({ captions: [], input, output, poster: undefined })
+    const { files, media, sizeBytes, source } = await encodeRecording({
+      captions: [],
+      input,
+      output,
+      plan: await plannedEncoding(input),
+      poster: undefined,
+    })
     await uploadVideoFiles({ bucket, environment, files, media, videoId: upload.id })
 
     if (!(await isStillWanted(upload.id))) {

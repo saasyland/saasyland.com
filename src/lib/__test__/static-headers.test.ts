@@ -5,10 +5,10 @@ import { IMAGES_PATH_PREFIX, IMMUTABLE_CACHE_CONTROL, IMMUTABLE_FILE_PATH_PREFIX
 import { DOCS_MARKDOWN_EXTENSION } from "~/src/integrations/fumadocs/fumadocs.constants"
 
 import { HTTPS_SECURITY_HEADERS, SECURITY_HEADERS } from "~/src/modules/_core/constants/api"
-import { ROBOTS, SITE_ICONS, WEB_MANIFEST } from "~/src/modules/_core/constants/seo"
+import { ROBOTS, SITEMAP_CONTENT_TYPE, SITE_ICONS, WEB_MANIFEST } from "~/src/modules/_core/constants/seo"
+import { STATIC_HEADER_RULES } from "~/src/modules/_core/constants/static-headers"
 
-import { SITEMAP_CONTENT_TYPE } from "~/src/lib/sitemap"
-import { STATIC_HEADER_RULES, staticHeadersFile } from "~/src/lib/static-headers"
+import { staticHeadersFile } from "~/src/lib/static-headers"
 
 import { ROUTES } from "~/src/routes"
 

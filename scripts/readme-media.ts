@@ -7,7 +7,7 @@ import { parseArgs } from "node:util"
 import sharp from "sharp"
 import * as zod from "zod"
 
-import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
+import { FAILURE_EXIT_CODE, SYSTEM_EXECUTABLE, runCommand, scriptArguments, systemExecutable } from "~/src/platform/executables"
 import { LOCAL_SERVER_ORIGIN } from "~/src/platform/local-server"
 
 import { GITHUB_API_HEADERS, GITHUB_REPOSITORY_API_URL } from "~/src/integrations/github/github.constants"
@@ -25,7 +25,6 @@ import { TEST_ACCOUNTS, TEST_PASSWORD, TEST_TWO_FACTOR_SECRET } from "~/e2e/data
 import { TEST_COURSE_LEARNER } from "~/e2e/data/licenses"
 import { TEST_BUYER_ORDERS } from "~/e2e/data/payments"
 import { totpCode } from "~/e2e/fixtures/totp"
-import { FAILURE_EXIT_CODE, runCommand, scriptArguments } from "~/scripts/run-command"
 import { APP_GITHUB_STARGAZERS_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 

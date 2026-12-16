@@ -4,7 +4,7 @@ description: "How the Polish copy is written: the form of address, the register,
 metaDescription: "How the Polish copy is written: the form of address, the register, the calques to avoid, Polish typography and the glossary every Polish text uses."
 ---
 
-Polish is the language of the person who builds SaaSy Land, and its readers are Polish engineers and Polish buyers who notice a sentence translated word for word at once. Every Polish message in `messages/pl-PL/`, docs page, blog post and changelog entry follows this page. The glossary at the end is the single source of the Polish terms: `POLISH_TERMS`, `POLISH_NAMES` and `POLISH_PHRASES` in `scripts/polish-glossary.ts`, which this page prints. A term that the glossary does not decide yet is added there first, in the same pull request that uses it.
+Polish is the language of the person who builds SaaSy Land, and its readers are Polish engineers and Polish buyers who notice a sentence translated word for word at once. Every Polish message in `messages/pl-PL/`, docs page, blog post and changelog entry follows this page. The glossary at the end is the single source of the Polish terms: `POLISH_TERMS`, `POLISH_NAMES` and `POLISH_PHRASES` in `src/platform/translations/polish-glossary.ts`, which this page prints. A term that the glossary does not decide yet is added there first, in the same pull request that uses it.
 
 ## Write the meaning, not the sentence
 
@@ -42,7 +42,7 @@ A sentence is either Polish or code. English appears in Polish text only as a pr
 
 `bun run check` runs `check:glossary`, which fails whenever Polish copy uses a term from a never column below: the messages in `messages/pl-PL/`, the emails among them, every Polish docs page, blog post and changelog entry with its title, description and questions, the navigation titles in `meta.pl-PL.json` and the Polish text of `content/courses/saasy-land-courses.json`. It prints the file, the line, the word it found and the term the glossary prefers.
 
-- A term fails in each of its inflected forms. In `scripts/polish-glossary.ts` a bar marks where the ending of a word starts, so `wspier|ać` fails `wspierane`, `wspieranej` and `wspieramy` but not `wsparcie`; the tables below print the term without the bar. A word without a bar fails only as written, so `admin` does not fail `administracyjny`.
+- A term fails in each of its inflected forms. In `src/platform/translations/polish-glossary.ts` a bar marks where the ending of a word starts, so `wspier|ać` fails `wspierane`, `wspieranej` and `wspieramy` but not `wsparcie`; the tables below print the term without the bar. A word without a bar fails only as written, so `admin` does not fail `administracyjny`.
 - Code, links, paths, quotations in „…” and an English term given in parentheses after `ang.` are not Polish prose, so the check skips them.
 - A capitalised word fails only where a sentence, a heading, a list item, a table cell or a link text starts, so names such as Better Auth and Stripe Billing do not fail `auth` and `billing`.
 - A term that the glossary also prefers for another meaning, such as `karta`, which is right for a browser tab and wrong for a tab on a page, depends on its sentence, so the check leaves it to the reader: <RepositoryFact name="polishContextTerms" />.

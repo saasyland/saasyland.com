@@ -2,7 +2,7 @@ import { globSync, readFileSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 import type { ESTree } from "vite/rolldown/utils"
 
-import { BINDING_KIND, type ModuleBinding, type SourceModule, analyzeModule } from "~/scripts/module-bindings"
+import { BINDING_KIND, type ModuleBinding, type SourceModule, analyzeModule } from "~/src/platform/features/module-bindings"
 
 const ROUTER_PACKAGES = new Set(["@tanstack/react-router", "@tanstack/router-core"])
 const SERVER_FUNCTION_FACTORY = "createServerFn("

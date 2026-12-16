@@ -5,9 +5,9 @@ import { join, sep } from "node:path"
 import process from "node:process"
 import * as zod from "zod"
 
-import { BUN_LOCK, type Dependency, PACKAGE_JSON, readDependencies } from "~/scripts/dependencies"
-import { FAILURE_EXIT_CODE } from "~/scripts/run-command"
-import { SKILL_DESCRIPTION_BUDGET, SKILL_SOURCES } from "~/scripts/skills"
+import { FAILURE_EXIT_CODE } from "~/src/platform/executables"
+import { BUN_LOCK, type Dependency, PACKAGE_JSON, readDependencies } from "~/src/platform/toolchain/dependencies"
+import { SKILL_DESCRIPTION_BUDGET, SKILL_SOURCES } from "~/src/platform/toolchain/skills"
 import {
   type PackageVersions,
   SKILLS_LOCK,
@@ -19,7 +19,8 @@ import {
   readRecordedVersions,
   readSkillsLock,
   skillPackageVersions,
-} from "~/scripts/skills-lock"
+} from "~/src/platform/toolchain/skills-lock"
+
 import { AGENTS_SKILLS, CLAUDE_SKILLS, linkTarget } from "~/scripts/sync-skills"
 
 const SKILL_FILE = "SKILL.md"
@@ -109,7 +110,10 @@ export const sourceProblems = (skills: SkillsLock): string[] => {
   return [
     ...[...locked]
       .filter((source) => !isSkillSource(source))
-      .map((source) => `${source} is in ${SKILLS_LOCK} but not in SKILL_SOURCES (scripts/skills.ts): add the packages its skills document`),
+      .map(
+        (source) =>
+          `${source} is in ${SKILLS_LOCK} but not in SKILL_SOURCES (src/platform/toolchain/skills.ts): add the packages its skills document`,
+      ),
     ...Object.keys(SKILL_SOURCES)
       .filter((source) => !locked.has(source))
       .map((source) => `${source} is in SKILL_SOURCES but no skill in ${SKILLS_LOCK} comes from it: remove it`),

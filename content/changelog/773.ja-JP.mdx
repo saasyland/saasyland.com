@@ -1,0 +1,2 @@
+- 変更: `scripts/` と `src/lib` にあった定数を、`src/modules/_core/constants/`、`src/modules/user/user.constants.ts`、それぞれのトピックのファイルに移し、`src/lib` は定数をエクスポートしなくなりました。機能の刈り込みは `src/platform/features/` に、翻訳チェックの共通コードは `src/platform/translations/` に、依存関係とスキルのコードは `src/platform/toolchain/` に、ローカルデータベース、ローカルシード、動画パイプラインは `src/platform/` に移り、テストで網羅されるようになりました。[Core 共有カーネル](/docs/architecture/core)を参照してください。
+- 追加: `VP` で、D1 と動画のスクリプトが使う Vite+ のバイナリを切り替えられます。`FFMPEG` と `FFPROBE` が FFmpeg に対して行うのと同じです。[環境ファイルと環境変数](/docs/reference/environment)を参照してください。

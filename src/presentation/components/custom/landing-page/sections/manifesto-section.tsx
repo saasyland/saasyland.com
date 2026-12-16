@@ -3,9 +3,9 @@ import type { JSX, ReactNode } from "react"
 import { ArrowRight } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 
-import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
+import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
 import { Accent } from "~/src/presentation/components/custom/landing-page/components/accent"
 import { Reveal } from "~/src/presentation/components/custom/landing-page/components/reveal"

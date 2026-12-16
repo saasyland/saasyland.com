@@ -3,8 +3,8 @@ import { env } from "cloudflare:workers"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { HTTP_STATUS, SITEMAP_CACHE_CONTROL } from "~/src/modules/_core/constants/api"
+import { SITEMAP_CONTENT_TYPE } from "~/src/modules/_core/constants/seo"
 
-import { SITEMAP_CONTENT_TYPE } from "~/src/lib/sitemap"
 import { serveSitemapIndex } from "~/src/lib/sitemap-index"
 
 import { APP_URL } from "~/src/presentation/branding"

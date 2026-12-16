@@ -2,11 +2,9 @@ import { execFileSync } from "node:child_process"
 import process from "node:process"
 import * as zod from "zod"
 
-import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
+import { SYSTEM_EXECUTABLE, scriptArguments, systemExecutable } from "~/src/platform/executables"
 
 import { GITHUB_CHECK_CONCLUSION, GITHUB_MAIN_BRANCH } from "~/src/integrations/github/github.constants"
-
-import { scriptArguments } from "~/scripts/run-command"
 
 export const RULE_TYPE = { REQUIRED_STATUS_CHECKS: "required_status_checks" } as const
 

@@ -3,9 +3,9 @@ import process from "node:process"
 import { stripVTControlCharacters } from "node:util"
 import * as zod from "zod"
 
-import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
+import { scriptArguments } from "~/src/platform/executables"
 
-import { scriptArguments } from "~/scripts/run-command"
+import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 
 const ERROR_LINES = 20
 

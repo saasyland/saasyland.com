@@ -1,11 +1,9 @@
 import * as zod from "zod"
 
+import { ROBOTS_ANY_AGENT } from "~/src/modules/_core/constants/seo"
+
 import { firstDifference } from "~/src/lib/sort-order"
 
-import { APP_URL } from "~/src/presentation/branding"
-import { ROUTES } from "~/src/routes"
-
-const ANY_AGENT = "*"
 const END_ANCHOR = "$"
 const WILDCARD = "*"
 const LAST_GROUP_INDEX = -1
@@ -14,17 +12,6 @@ const LINE_BREAK = /\r?\n/u
 const COMMENT = /#.*/u
 const DIRECTIVE = /^\s*(?<field>allow|disallow|user-agent)\s*:\s*(?<value>\S*)/iu
 const REGEXP_SYNTAX = /[$()*+.?[\\\]^{|}]/gu
-
-const LAYOUT_ROUTE_IDS = ["/_landing", "/_site"] as const
-
-export const PRODUCTION_ROBOTS_TXT = [
-  `User-agent: ${ANY_AGENT}`,
-  "Allow: /",
-  ...LAYOUT_ROUTE_IDS.map((routeId) => `Disallow: ${routeId}`),
-  "",
-  `Sitemap: ${APP_URL}${ROUTES.SITEMAPS.INDEX}`,
-  "",
-].join("\n")
 
 const FIELD = {
   ALLOW: "allow",
@@ -79,7 +66,7 @@ const groupsOf = (directives: readonly Directive[]): Group[] => {
 
 export const parseRobotsRules = (robotsTxt: string): RobotsRule[] =>
   groupsOf(robotsTxt.split(LINE_BREAK).flatMap((line) => readDirective(line)))
-    .filter(({ agents }) => agents.includes(ANY_AGENT))
+    .filter(({ agents }) => agents.includes(ROBOTS_ANY_AGENT))
     .flatMap(({ rules }) => rules)
     .filter(({ path }) => path.length > 0)
 

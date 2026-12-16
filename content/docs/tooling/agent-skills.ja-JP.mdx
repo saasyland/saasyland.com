@@ -18,11 +18,11 @@ bun run skills:sync
 bun run skills:update
 ```
 
-更新では、ロックされたスキルを復元し、上流でファイルが変わったスキルの `commit` と `computedHash` を進める `bunx skills update --project --yes` を実行します。続いて `skills:sync` と同じようにスキルをリンクし、スキルのソースが説明する各パッケージについて `bun.lock` が解決したバージョンを `scripts/skills-packages.json` に書き込みます。上流で削除されたスキルはエントリーが残り、削除済みとして報告されます。そのエントリーは `skills-lock.json` から削除してください。依存関係とスキルを一度に更新するには `bun run deps:update` を実行します（[依存関係](/docs/conventions/dependencies#upgrading)を参照）。
+更新では、ロックされたスキルを復元し、上流でファイルが変わったスキルの `commit` と `computedHash` を進める `bunx skills update --project --yes` を実行します。続いて `skills:sync` と同じようにスキルをリンクし、スキルのソースが説明する各パッケージについて `bun.lock` が解決したバージョンを `src/platform/toolchain/skills-packages.json` に書き込みます。上流で削除されたスキルはエントリーが残り、削除済みとして報告されます。そのエントリーは `skills-lock.json` から削除してください。依存関係とスキルを一度に更新するには `bun run deps:update` を実行します（[依存関係](/docs/conventions/dependencies#upgrading)を参照）。
 
 ## ソースと対応するパッケージ [#sources]
 
-`scripts/skills.ts` の `SKILL_SOURCES` が、スキルのソースの唯一の一覧です。各ソースのスキルが説明するパッケージも定めます。`@polar-sh/*` は `package.json` にあるそのスコープのすべてのパッケージを表します。`remotion-dev/skills` はルートの `package.json` のパッケージを説明しません。そのスキルは、独自の `package.json` を持つ `remotion/` のランディングページ動画プロジェクトのためのものです。
+`src/platform/toolchain/skills.ts` の `SKILL_SOURCES` が、スキルのソースの唯一の一覧です。各ソースのスキルが説明するパッケージも定めます。`@polar-sh/*` は `package.json` にあるそのスコープのすべてのパッケージを表します。`remotion-dev/skills` はルートの `package.json` のパッケージを説明しません。そのスキルは、独自の `package.json` を持つ `remotion/` のランディングページ動画プロジェクトのためのものです。
 
 エージェントはセッションごとにインストール済みのすべてのスキルの説明を一覧にするため、ロックにはコードが使うライブラリのスキルだけを置きます。マーケティング、進め方、デザインのスキルのような汎用のパックは、各自のユーザーレベルのスキルに入れてください。
 
@@ -36,7 +36,7 @@ TanStack Start、Router、Table は npm パッケージの中にもスキルを�
 
 - `skills-lock.json` のソースが `SKILL_SOURCES` にない、または `SKILL_SOURCES` のソースにロックされたスキルがない。
 - `SKILL_SOURCES` のパッケージが `package.json` のどの依存関係とも一致しない。
-- 説明対象のパッケージを `bun.lock` が `scripts/skills-packages.json` と異なるバージョンに解決している。そのため `resend`、`better-auth`、`cf` を `bun run skills:update` なしで動かす変更は、CI でもローカルでも失敗します。
+- 説明対象のパッケージを `bun.lock` が `src/platform/toolchain/skills-packages.json` と異なるバージョンに解決している。そのため `resend`、`better-auth`、`cf` を `bun run skills:update` なしで動かす変更は、CI でもローカルでも失敗します。
 - `.agents/skills` があり、ロックされたスキルが欠けている、ファイルが `computedHash` と一致しない、`.agents/skills` にロックにないファイルやディレクトリがある、スキルが `.agents/skills/<name>/SKILL.md` より 1 階層深い、または `.claude/skills/<name>` がないか別の場所にリンクしている。ローカルでの編集、中断された同期、古い同期の配置はこれで失敗し、`bun run skills:sync` で直ります。CI のように `.agents/skills` がない場合は、比較するインストール済みのスキルがありません。
 - インストール済みのスキルに説明がない、またはインストール済みのスキルの説明が合わせて <RepositoryFact name="skillDescriptionBudget" /> 文字を超える。これはエージェントがセッションごとに読み込む一覧で、その予算を超えると Claude Code は使用頻度の低いスキルから説明を省きます。
 

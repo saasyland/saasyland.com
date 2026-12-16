@@ -47,6 +47,7 @@ import {
 } from "~/src/modules/_core/constants/pagination"
 import { IDLE_FALLBACK_DELAY_MS, PRELOAD_INTERACTION_EVENTS } from "~/src/modules/_core/constants/preload"
 import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
+import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 import { SECURITY_RESPONSE_WORKING_DAYS, SECURITY_TXT_LANGUAGES } from "~/src/modules/_core/constants/security-txt"
 import { SEARCH_SNIPPET_COLUMNS, SITE_ICONS, SOCIAL_IMAGE } from "~/src/modules/_core/constants/seo"
 import {
@@ -177,7 +178,6 @@ import {
 import { oauthCallbackPath } from "~/src/lib/auth"
 import { cliCommand } from "~/src/lib/cli"
 import { cn } from "~/src/lib/cn"
-import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 import { tierFeaturesWith } from "~/src/lib/tier-features"
 
 import { ACTIVATION_POLL_MS, ACTIVATION_TIMEOUT_MS } from "~/src/presentation/components/custom/app/checkout-activation"

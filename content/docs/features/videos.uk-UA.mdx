@@ -99,7 +99,7 @@ bun run video:publish:production lesson-01.mp4 --title "Lesson 01" --poster cove
 
 `--poster` і `--captions` необов’язкові. Для середовища preview використовуйте `video:publish:preview`. Потім виберіть відео в **Використати наявне відео** уроку.
 
-`scripts/publish-video.ts` бере назву бакета з прив’язки `MEDIA` відповідного середовища у `cloudflare.config.ts`, кодує запис у тимчасовий каталог, завантажує файли по одному командою `cf r2 objects put`, кожен зі своїм типом вмісту, і вставляє рядок `video` командою `cf d1 raw`. Якщо це не вдається, скрипт видаляє завантажені об’єкти командою `cf r2 objects delete`. `publish-video.ts` і `encode-videos.ts` спільно використовують кроки кодування з `scripts/video-pipeline.ts`; планування (варіанти якості, аргументи FFmpeg, розкадровка, назви файлів) розміщено в `src/modules/video/video.encoding.ts` і `video.files.ts`, які використовує й Worker.
+`scripts/publish-video.ts` бере назву бакета з прив’язки `MEDIA` відповідного середовища у `cloudflare.config.ts`, кодує запис у тимчасовий каталог, завантажує файли по одному командою `cf r2 objects put`, кожен зі своїм типом вмісту, і вставляє рядок `video` командою `cf d1 raw`. Якщо це не вдається, скрипт видаляє завантажені об’єкти командою `cf r2 objects delete`. `publish-video.ts` і `encode-videos.ts` спільно використовують кроки кодування з `src/platform/video-pipeline.ts`; планування (варіанти якості, аргументи FFmpeg, розкадровка, назви файлів) розміщено в `src/modules/video/video.encoding.ts` і `video.files.ts`, які використовує й Worker.
 
 ## Вартість
 

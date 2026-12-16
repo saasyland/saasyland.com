@@ -78,14 +78,14 @@ bun run db:seed:local
 bun run dev
 ```
 
-Both commands apply pending migrations to the local database first. For an empty database, run `bun run db:reset:local` before the seed; stop the dev server before `db:reset:local`. `db:seed:local` (`scripts/seed-local.ts`) starts the D1, KV and R2 bindings of the `development` mode with `scripts/local-platform.ts`, which runs them in Miniflare from `cloudflare.config.ts` on the dev server's local state, writes the following and can run again at any time; it changes only what differs:
+Both commands apply pending migrations to the local database first. For an empty database, run `bun run db:reset:local` before the seed; stop the dev server before `db:reset:local`. `db:seed:local` (`scripts/seed-local.ts`) starts the D1, KV and R2 bindings of the `development` mode with `src/platform/local-platform.ts`, which runs them in Miniflare from `cloudflare.config.ts` on the dev server's local state, writes the following and can run again at any time; it changes only what differs:
 
 - An admin, <RepositoryFact name="localAdminEmail" />, with a verified email address. Its password is `LOCAL_ADMIN_PASSWORD` from `.env.development`, or <RepositoryFact name="localAdminPassword" /> when that is not set, and it must meet the sign-up rules. Each run sets the password again. Use a password that exists only on your machine, never a production one: the seed writes only the local database.
 - The curriculum from `content/courses/saasy-land-courses.json`, imported with `planCourseImport` and `applyCourseImport` from `src/modules/course/course.transfer.ts`, the same code as **Import** in the admin. Its lessons have no video yet, so they show as [being recorded](/docs/features/courses#being-recorded).
 - The covers in `content/courses/covers/`, named by slug, for the courses that have none: each size goes to the local `MEDIA` bucket and the course gets its key, so the local catalogue looks like production's.
 - The licences, the order without a licence and the CLI template bundle of the test seed (`e2e/data/license.seed.ts`), so the admin dashboard and the licence pages have real-shaped data. Their customer accounts use the password <RepositoryFact name="testPassword" />.
 
-Each of these is one element of `LOCAL_SEEDS` in `scripts/seed-local.ts`, written in its feature's own file: the admin in `scripts/seed-local-admin.ts`, the curriculum and the covers in `scripts/seed-local-courses.ts`, and the licences in `e2e/data/license.seed.ts`. A site built without a feature has no element for it and seeds the rest.
+Each of these is one element of `LOCAL_SEEDS` in `scripts/seed-local.ts`, written in its feature's own file: the admin in `src/platform/seed-local-admin.ts`, the curriculum and the covers in `src/platform/seed-local-courses.ts`, and the licences in `e2e/data/license.seed.ts`. A site built without a feature has no element for it and seeds the rest.
 
 Sign in at `/auth/sign-in` on <RepositoryFact name="devServerOrigin" /> with the admin and open `/admin/courses` to see the courses.
 
@@ -102,7 +102,7 @@ vp exec cf auth login
 bun run courses:sync:preview
 ```
 
-`scripts/sync-courses.ts` reaches D1 the way `admin:grant:*` does, through `cf d1 raw` and the shared `scripts/d1-execute.ts`, which passes `cf` the database ID of the mode and the statements with `--batch`, in batches no larger than `BATCH_MAX_BYTES`. It sends production `SELECT` statements only, and writes preview with the same `cf d1 raw --batch`. It copies, row for row with their ids and timestamps:
+`scripts/sync-courses.ts` reaches D1 the way `admin:grant:*` does, through `cf d1 raw` and the shared `src/platform/d1-execute.ts`, which passes `cf` the database ID of the mode and the statements with `--batch`, in batches no larger than `BATCH_MAX_BYTES`. It sends production `SELECT` statements only, and writes preview with the same `cf d1 raw --batch`. It copies, row for row with their ids and timestamps:
 
 - every published course, with its chapters, its lessons and their link attachments; a row preview already has is updated by its id, so a second run changes nothing that production has not changed.
 

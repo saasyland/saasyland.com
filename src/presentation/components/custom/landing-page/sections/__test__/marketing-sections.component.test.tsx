@@ -14,6 +14,7 @@ import { getNavigationLabel, getTestMessages, matchedText } from "~/src/integrat
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
+import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 import {
   ORGANIZATION_ID,
   SCHEMA_APPLICATION_CATEGORY,
@@ -53,7 +54,6 @@ import { ADMIN_NAVIGATION } from "~/src/data/navigation"
 import { FEATURE_STATUS, FEATURE_STATUSES, MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 import { REFUND_TERMS } from "~/src/data/refunds"
 
-import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 import { localizedUrl } from "~/src/lib/seo"
 
 import { CasesSection } from "~/src/presentation/components/custom/landing-page/sections/cases-section"

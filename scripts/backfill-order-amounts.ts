@@ -8,14 +8,14 @@ import { setTimeout as sleep } from "node:timers/promises"
 import { parseEnv } from "node:util"
 import * as zod from "zod"
 
+import { D1_ENVIRONMENTS, executeD1, inline, sqlBuilder } from "~/src/platform/d1-execute"
+import { scriptArguments } from "~/src/platform/executables"
+
 import { POLAR_SERVER } from "~/src/integrations/polar/polar.boot"
 
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import { polarOrderAmounts } from "~/src/modules/order/order.polar"
 import { order } from "~/src/modules/order/order.schema"
-
-import { D1_ENVIRONMENTS, executeD1, inline, sqlBuilder } from "~/scripts/d1-execute"
-import { scriptArguments } from "~/scripts/run-command"
 
 const APPLY_FLAG = "--apply"
 const DEFAULT_RETRY_AFTER_SECONDS = 60

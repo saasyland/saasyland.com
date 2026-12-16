@@ -7,8 +7,9 @@ import process from "node:process"
 import { pathToFileURL } from "node:url"
 import * as zod from "zod"
 
-import { CLIENT_DIR, SERVER_DIR } from "~/src/platform/build-output"
+import { CLIENT_DIR, SERVER_DIR, listPrerenderedPages } from "~/src/platform/build-output"
 import { readWorker } from "~/src/platform/cloudflare-config"
+import { scriptArguments } from "~/src/platform/executables"
 import { BUILD_FILES_DIRECTORY } from "~/src/platform/static-files"
 
 import { listChangelogPages } from "~/src/integrations/fumadocs/fumadocs.changelog"
@@ -19,15 +20,12 @@ import { localeLinks, localizePathname } from "~/src/integrations/use-intl/i18n.
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 import { BYTES_PER_KILOBYTE, BYTES_PER_MEBIBYTE } from "~/src/modules/_core/constants/file-size"
+import { PAGE_HTML_MAX_KILOBYTES, WORKER_MAX_FILES, WORKER_MAX_MEBIBYTES } from "~/src/modules/_core/constants/performance"
 import { ENTRY_PRELOAD_PRIORITY, MODULE_PRELOAD } from "~/src/modules/_core/constants/preload"
 
 import { changelogPagePath } from "~/src/lib/changelog-page"
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
-import { PAGE_HTML_MAX_KILOBYTES } from "~/scripts/page-limits"
-import { listPrerenderedPages } from "~/scripts/prerendered-pages"
-import { scriptArguments } from "~/scripts/run-command"
-import { WORKER_MAX_FILES, WORKER_MAX_MEBIBYTES } from "~/scripts/worker-limits"
 import { REQUEST_RENDERED_ROUTES, ROUTES } from "~/src/routes"
 
 const ASSETS_DIR = join(CLIENT_DIR, BUILD_FILES_DIRECTORY)

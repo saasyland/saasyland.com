@@ -1,9 +1,7 @@
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { X_DEFAULT_HREFLANG, localeLinks, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
-import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
 import { ROBOTS } from "~/src/modules/_core/constants/seo"
-import { withUtf8Charset } from "~/src/modules/_core/utils/content-type"
 
 import type { PageHead } from "~/src/lib/page-head"
 import { isAllowedByRobots, parseRobotsRules } from "~/src/lib/robots"
@@ -16,8 +14,6 @@ const NOINDEX = /\b(?:noindex|none)\b/iu
 const W3C_DATE_LENGTH = "YYYY-MM-DD".length
 const NEWEST = -1
 const XML_DECLARATION = '<?xml version="1.0" encoding="UTF-8"?>'
-
-export const SITEMAP_CONTENT_TYPE = withUtf8Charset(CONTENT_TYPE.XML)
 
 export type SitemapPage = Pick<PageHead, "alternates" | "canonical"> & { readonly modified: string }
 

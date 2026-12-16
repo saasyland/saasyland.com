@@ -13,7 +13,7 @@ Adicione o caminho a `ROUTES.ADMIN` em `src/routes.ts`, no seu lugar em ordem al
 ANALYTICS: "/admin/analytics",
 ```
 
-Quando a página pertence a uma funcionalidade que um projeto pode deixar de fora, adicione o arquivo da rota, os componentes, as mensagens, os testes e os dados e2e dela aos `files` dessa funcionalidade em `scripts/features.ts`, e o caminho, como `ROUTES.ADMIN.ANALYTICS`, aos `names` dela, para que `bun run check:features` remova tudo isso, e todo item que nomeia o caminho, junto com a funcionalidade.
+Quando a página pertence a uma funcionalidade que um projeto pode deixar de fora, adicione o arquivo da rota, os componentes, as mensagens, os testes e os dados e2e dela aos `files` dessa funcionalidade em `src/platform/features/features.ts`, e o caminho, como `ROUTES.ADMIN.ANALYTICS`, aos `names` dela, para que `bun run check:features` remova tudo isso, e todo item que nomeia o caminho, junto com a funcionalidade.
 
 ## 2. Crie o arquivo da rota
 

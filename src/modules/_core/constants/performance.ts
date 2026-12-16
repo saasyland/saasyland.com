@@ -1,0 +1,5 @@
+export const PAGE_HTML_MAX_KILOBYTES = 800
+
+export const WORKER_MAX_FILES = 1000
+
+export const WORKER_MAX_MEBIBYTES = 24

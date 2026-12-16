@@ -55,7 +55,7 @@ These pages sit in the `_site` layout, which renders the site header. All but th
 
 `/blog/rss.xml` has no route file: `scripts/generate-seo-files.ts` writes the feed of each locale after the build (see [Feed](/docs/features/blog#feed)).
 
-`/.well-known/security.txt` has no route file either: the same script writes it from `src/lib/security-txt.ts` (see [Security policy](/docs/project/security-policy#report)).
+`/.well-known/security.txt` has no route file either: the same script writes it from `src/modules/_core/constants/security-txt.ts` (see [Security policy](/docs/project/security-policy#report)).
 
 `/sitemap-pages.xml` has no route file either: the same script writes it. `/sitemap.xml`, the index that names it and `/sitemap-courses.xml`, is answered by a request handler in `src/platform/worker/request-handlers.ts` with the day each sitemap last changed (see [Sitemap index](/docs/features/seo#sitemap-index)).
 

@@ -1,8 +1,8 @@
 import process from "node:process"
 
-import { readTags, releaseTag } from "~/src/lib/release"
+import { scriptArguments } from "~/src/platform/executables"
 
-import { scriptArguments } from "~/scripts/run-command"
+import { readTags, releaseTag } from "~/src/lib/release"
 
 const [commit] = scriptArguments()
 

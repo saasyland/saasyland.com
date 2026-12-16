@@ -4,6 +4,7 @@ import { join, relative } from "node:path"
 import process from "node:process"
 import * as zod from "zod"
 
+import { FAILURE_EXIT_CODE } from "~/src/platform/executables"
 import { appHostsForMode } from "~/src/platform/hosts"
 
 import { CHANGELOG_DIRECTORY, ENTRY_KEY } from "~/src/integrations/fumadocs/fumadocs.constants"
@@ -24,7 +25,6 @@ import { codeUnitOrder } from "~/src/lib/sort-order"
 import { formOfAddressProblems } from "~/scripts/forms-of-address"
 import { noBreakSpaceProblems, percentSpaceProblems, productNameSpaceProblems } from "~/scripts/no-break-spaces"
 import { packageVersionProblems } from "~/scripts/package-versions"
-import { FAILURE_EXIT_CODE } from "~/scripts/run-command"
 import { APP_DOMAIN } from "~/src/presentation/branding"
 
 const MIN_ENGLISH_PROSE_WORDS = 7

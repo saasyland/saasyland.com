@@ -2,11 +2,9 @@ import { execFileSync } from "node:child_process"
 import process from "node:process"
 import * as zod from "zod"
 
-import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
+import { SYSTEM_EXECUTABLE, scriptArguments, systemExecutable } from "~/src/platform/executables"
 
 import { HTTP_METHOD, PREVIEW_ALIAS_HOST_PATTERN } from "~/src/modules/_core/constants/api"
-
-import { scriptArguments } from "~/scripts/run-command"
 
 export const PREVIEW_LINK_START = "<!-- saasyland:preview -->"
 export const PREVIEW_LINK_END = "<!-- /saasyland:preview -->"

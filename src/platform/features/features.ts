@@ -304,6 +304,8 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
       "e2e/fixtures/{buyer,cli-api,license,license-emails,polar-checkout,stack-answers}.ts",
       "e2e/fixtures/bundle/**",
       "e2e/deployed/**",
+      "scripts/verify-cli-journey.ts",
+      "src/__test__/cli-journey.test.ts",
       "e2e/specs/{admin-licence-machines,admin-licence-tools,admin-refunds,affiliate-checkout,checkout-funnel,cli-licence-api,course-licences,license,license-webhooks,product-pages,published-cli,regional-pricing,sign-up-order-summary,withdrawal}.spec.ts",
       "messages/*/{pages.open-source,pages.tanstack-start,pages.withdrawal,purchase-email.courses,withdrawal.validations}.json",
       "messages/*/components.custom.{license-key-command,pricing,sign-up-order-summary}.json",

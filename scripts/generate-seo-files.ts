@@ -3,7 +3,8 @@ import { dirname, join } from "node:path"
 import process from "node:process"
 import * as zod from "zod"
 
-import { CLIENT_DIR } from "~/src/platform/build-output"
+import { CLIENT_DIR, listPrerenderedPages } from "~/src/platform/build-output"
+import { scriptArguments } from "~/src/platform/executables"
 
 import { createSocialCardRenderer } from "~/src/integrations/takumi/takumi.render"
 import { deLocalizePathname } from "~/src/integrations/use-intl/i18n.paths"
@@ -22,8 +23,6 @@ import { sharedSnippetProblems, snippetLengthProblems, untranslatedSnippetProble
 import { buildSitemap, listedPages } from "~/src/lib/sitemap"
 import { staticHeadersFile } from "~/src/lib/static-headers"
 
-import { listPrerenderedPages } from "~/scripts/prerendered-pages"
-import { scriptArguments } from "~/scripts/run-command"
 import { siteIconFiles, writeSiteFiles } from "~/scripts/site-icon-files"
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"

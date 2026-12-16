@@ -13,7 +13,7 @@ import { POLAR_SERVER } from "~/src/integrations/polar/polar.boot"
 import { DEPLOYED_HOSTS, ENVIRONMENT } from "~/src/modules/_core/constants/api"
 import { LICENSE_TIERS } from "~/src/modules/license/license.constants"
 
-import { CLI_TEST_LICENSE_KEY_SECRET } from "~/scripts/cli-journey"
+import { CLI_TEST_LICENSE_KEY_SECRET } from "~/e2e/deployed/cli-journey"
 import { COMMIT, RELEASE_TAG, actionReferences, workflowPaths } from "~/scripts/github-actions"
 import { PLAYWRIGHT_DISTRIBUTION, PLAYWRIGHT_IMAGE_OUTPUT, declaredPlaywrightImage, playwrightImage } from "~/scripts/playwright-image"
 import { REPORT_MODE } from "~/scripts/report-updates"

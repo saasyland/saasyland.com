@@ -2,10 +2,9 @@ import { globSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import * as zod from "zod"
 
-import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
+import { SYSTEM_EXECUTABLE, runCommand, systemExecutable } from "~/src/platform/executables"
 
 import { isNewer } from "~/scripts/dependencies"
-import { runCommand } from "~/scripts/run-command"
 
 export const WORKFLOW_FILES: readonly string[] = [".github/workflows/*.yml", ".github/actions/**/action.yml"]
 export const COMMIT = /^[\da-f]{40}$/u

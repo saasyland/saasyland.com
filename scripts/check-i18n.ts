@@ -8,11 +8,12 @@ import { join, posix } from "node:path"
 import process from "node:process"
 import type { AbstractIntlMessages } from "use-intl"
 
+import { FAILURE_EXIT_CODE } from "~/src/platform/executables"
+
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { loadLocaleMessages } from "~/scripts/i18n-messages"
 import { type RenderedKey, headingPunctuationProblems, renderedKeys } from "~/scripts/rendered-headings"
-import { FAILURE_EXIT_CODE } from "~/scripts/run-command"
 import {
   KEY_SEPARATOR,
   type KeyRead,

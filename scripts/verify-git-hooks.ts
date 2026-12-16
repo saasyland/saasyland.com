@@ -3,11 +3,9 @@ import { readdirSync } from "node:fs"
 import { join } from "node:path"
 import process from "node:process"
 
-import { SYSTEM_EXECUTABLE, isExecutable, systemExecutable } from "~/src/platform/executables"
+import { FAILURE_EXIT_CODE, SYSTEM_EXECUTABLE, isExecutable, systemExecutable } from "~/src/platform/executables"
 
 import { codeUnitOrder } from "~/src/lib/sort-order"
-
-import { FAILURE_EXIT_CODE } from "~/scripts/run-command"
 
 export const HOOKS_DIRECTORY = ".vite-hooks"
 export const DISPATCHER_DIRECTORY = `${HOOKS_DIRECTORY}/_`

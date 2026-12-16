@@ -4,11 +4,10 @@ import { join, posix } from "node:path"
 import process from "node:process"
 import * as zod from "zod"
 
-import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
+import { FAILURE_EXIT_CODE, SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
 
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
-import { FAILURE_EXIT_CODE } from "~/scripts/run-command"
 import { APP_GITHUB_OWNER, APP_GITHUB_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 

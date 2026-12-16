@@ -2,10 +2,9 @@ import { existsSync, mkdirSync, rmSync, symlinkSync } from "node:fs"
 import { delimiter, join } from "node:path"
 import process from "node:process"
 
-import { SYSTEM_DIRECTORIES } from "~/src/platform/executables"
+import { FAILURE_EXIT_CODE, SYSTEM_DIRECTORIES, runCommand } from "~/src/platform/executables"
 
 import { readDependencies } from "~/scripts/dependencies"
-import { FAILURE_EXIT_CODE, runCommand } from "~/scripts/run-command"
 import { type SkillsLock, readSkillsLock, skillPackageVersions, writeRecordedVersions } from "~/scripts/skills-lock"
 
 export const AGENTS_SKILLS = ".agents/skills"

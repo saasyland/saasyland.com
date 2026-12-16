@@ -12,6 +12,8 @@ import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import process from "node:process"
 
+import { FAILURE_EXIT_CODE } from "~/src/platform/executables"
+
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { abbreviationHyphenProblems } from "~/src/lib/abbreviation-hyphens"
@@ -21,7 +23,6 @@ import { codeUnitOrder } from "~/src/lib/sort-order"
 import { formOfAddressProblems } from "~/scripts/forms-of-address"
 import { literalTextOf } from "~/scripts/glossary-copy"
 import { noBreakSpaceProblems, numberSpaceProblems, percentSpaceProblems, productNameSpaceProblems } from "~/scripts/no-break-spaces"
-import { FAILURE_EXIT_CODE } from "~/scripts/run-command"
 
 const MIN_UNTRANSLATED_WORDS = 5
 const NUMBER_PROBE = "0"

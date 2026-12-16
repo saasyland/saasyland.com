@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs"
 import process from "node:process"
 import * as zod from "zod"
 
-import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
+import { SYSTEM_EXECUTABLE, runCommand, scriptArguments, systemExecutable } from "~/src/platform/executables"
 
 import {
   type LatestVersion,
@@ -14,7 +14,6 @@ import {
   readMinimumReleaseAge,
 } from "~/scripts/dependencies"
 import { type ActionChange, type LatestRelease, latestRelease, outdatedActions } from "~/scripts/github-actions"
-import { runCommand, scriptArguments } from "~/scripts/run-command"
 import { type SkillsLock, readSkillsLock } from "~/scripts/skills-lock"
 import { SKILLS_UPDATE_SCRIPT } from "~/scripts/sync-skills"
 

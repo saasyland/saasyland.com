@@ -7,8 +7,9 @@ import process from "node:process"
 import { pathToFileURL } from "node:url"
 import * as zod from "zod"
 
-import { CLIENT_DIR, SERVER_DIR } from "~/src/platform/build-output"
+import { CLIENT_DIR, SERVER_DIR, listPrerenderedPages } from "~/src/platform/build-output"
 import { readWorker } from "~/src/platform/cloudflare-config"
+import { scriptArguments } from "~/src/platform/executables"
 import { BUILD_FILES_DIRECTORY } from "~/src/platform/static-files"
 
 import { listChangelogPages } from "~/src/integrations/fumadocs/fumadocs.changelog"
@@ -25,8 +26,6 @@ import { ENTRY_PRELOAD_PRIORITY, MODULE_PRELOAD } from "~/src/modules/_core/cons
 import { changelogPagePath } from "~/src/lib/changelog-page"
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
-import { listPrerenderedPages } from "~/scripts/prerendered-pages"
-import { scriptArguments } from "~/scripts/run-command"
 import { REQUEST_RENDERED_ROUTES, ROUTES } from "~/src/routes"
 
 const ASSETS_DIR = join(CLIENT_DIR, BUILD_FILES_DIRECTORY)

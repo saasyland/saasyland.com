@@ -2,6 +2,8 @@ import { basename } from "node:path"
 import process from "node:process"
 import * as zod from "zod"
 
+import { FAILURE_EXIT_CODE, runCommand } from "~/src/platform/executables"
+
 import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
 
 import {
@@ -12,7 +14,6 @@ import {
   type AuditException,
   BLOCKING_SEVERITIES,
 } from "~/scripts/dependency-audit"
-import { FAILURE_EXIT_CODE, runCommand } from "~/scripts/run-command"
 
 export const AUDIT_ARGUMENTS: readonly string[] = ["audit", "--production", "--json"]
 

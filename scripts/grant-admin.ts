@@ -2,13 +2,14 @@ import { and, eq } from "drizzle-orm"
 import process from "node:process"
 import * as zod from "zod"
 
+import { scriptArguments } from "~/src/platform/executables"
+
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { emailSchema } from "~/src/integrations/better-auth/auth.zod"
 
 import { user } from "~/src/modules/user/user.schema"
 
 import { D1_ENVIRONMENTS, executeD1, inline, sqlBuilder } from "~/scripts/d1-execute"
-import { scriptArguments } from "~/scripts/run-command"
 
 const SQLITE_TRUE = 1
 const USAGE = "Usage: bun run admin:grant:<local|preview|production> <email>"

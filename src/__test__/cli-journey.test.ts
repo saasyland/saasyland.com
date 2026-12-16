@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vite-plus/test"
 
 import { CLI_COMMAND, CLI_PACKAGE_SPEC } from "~/src/data/cli"
 
-import { CLI_JOURNEY_COMMANDS, CLI_JOURNEY_RESULT, type CliRun, type CliRunner, verifyCliJourney } from "~/scripts/cli-journey"
+import { CLI_JOURNEY_COMMANDS, CLI_JOURNEY_RESULT, type CliRun, type CliRunner, verifyCliJourney } from "~/e2e/deployed/cli-journey"
 
 const RELEASE = "0.1.0-beta.6"
 const FAILED = 1

@@ -4,7 +4,7 @@ import process from "node:process"
 import { describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
-import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
+import { FAILURE_EXIT_CODE, SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
 import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
 
 import {
@@ -32,7 +32,6 @@ import {
   trackedFiles,
   wordsOf,
 } from "~/scripts/check-docs-references"
-import { FAILURE_EXIT_CODE } from "~/scripts/run-command"
 import { APP_GITHUB_OWNER, APP_GITHUB_URL } from "~/src/presentation/branding"
 
 const ROOT = process.cwd()

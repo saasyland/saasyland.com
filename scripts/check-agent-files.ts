@@ -2,11 +2,12 @@ import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import process from "node:process"
 
+import { FAILURE_EXIT_CODE } from "~/src/platform/executables"
+
 import { AGENTS_FILE, AGENTS_FILE_MAX_WORDS, CLAUDE_FILE, CLAUDE_FILE_SOURCE } from "~/src/modules/_core/constants/agent-files"
 
 import { countWords } from "~/src/lib/word-count"
 
-import { FAILURE_EXIT_CODE } from "~/scripts/run-command"
 import { SKILLS_LOCK, readSkillsLock } from "~/scripts/skills-lock"
 
 const SKILL_NAMES = /\bskills? (?<names>`[\w-]+`(?:(?:, | and )`[\w-]+`)*)/gu

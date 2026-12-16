@@ -2,11 +2,11 @@ import { readFile } from "node:fs/promises"
 import process from "node:process"
 import { parseEnv } from "node:util"
 
+import { scriptArguments } from "~/src/platform/executables"
+
 import { verifyPolar } from "~/src/integrations/polar/polar.verify"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
-
-import { scriptArguments } from "~/scripts/run-command"
 
 const [environment] = scriptArguments()
 

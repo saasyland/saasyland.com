@@ -7,7 +7,15 @@ import sharp from "sharp"
 import { createFormatter } from "use-intl"
 import * as zod from "zod"
 
-import { PACKAGE_EXECUTABLE, SYSTEM_EXECUTABLE, packageExecutable, systemExecutable } from "~/src/platform/executables"
+import {
+  FAILURE_EXIT_CODE,
+  PACKAGE_EXECUTABLE,
+  SYSTEM_EXECUTABLE,
+  packageExecutable,
+  runCommand,
+  scriptArguments,
+  systemExecutable,
+} from "~/src/platform/executables"
 
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
@@ -33,7 +41,6 @@ import { mapInSequence } from "~/src/lib/sequence"
 import { listBrowserTests } from "~/scripts/check-flows"
 import { loadLocaleMessages } from "~/scripts/i18n-messages"
 import { collectRepositoryFacts } from "~/scripts/repository-facts"
-import { FAILURE_EXIT_CODE, runCommand, scriptArguments } from "~/scripts/run-command"
 import viteConfig from "~/vite.config"
 
 const REMOTION = "remotion"

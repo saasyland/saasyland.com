@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs"
 import process from "node:process"
 
-import { FAILURE_EXIT_CODE, scriptArguments } from "~/scripts/run-command"
+import { FAILURE_EXIT_CODE, scriptArguments } from "~/src/platform/executables"
 
 export const COMMIT_EMOJIS = {
   build: "🛠️",

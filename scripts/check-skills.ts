@@ -5,8 +5,9 @@ import { join, sep } from "node:path"
 import process from "node:process"
 import * as zod from "zod"
 
+import { FAILURE_EXIT_CODE } from "~/src/platform/executables"
+
 import { BUN_LOCK, type Dependency, PACKAGE_JSON, readDependencies } from "~/scripts/dependencies"
-import { FAILURE_EXIT_CODE } from "~/scripts/run-command"
 import { SKILL_DESCRIPTION_BUDGET, SKILL_SOURCES } from "~/scripts/skills"
 import {
   type PackageVersions,

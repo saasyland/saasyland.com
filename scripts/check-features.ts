@@ -5,7 +5,7 @@ import { join, posix, resolve } from "node:path"
 import process from "node:process"
 import * as zod from "zod"
 
-import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
+import { FAILURE_EXIT_CODE, SYSTEM_EXECUTABLE, runCommand, scriptArguments, systemExecutable } from "~/src/platform/executables"
 import {
   FEATURE,
   FEATURES,
@@ -18,8 +18,6 @@ import { type PruneProblem, pruneProject } from "~/src/platform/features/prune-r
 import { PACKAGE_FILE, type ScriptReferences, referencesOf, scriptsOf, stepsOf } from "~/src/platform/features/prune-scripts"
 
 import { codeUnitOrder } from "~/src/lib/sort-order"
-
-import { FAILURE_EXIT_CODE, runCommand, scriptArguments } from "~/scripts/run-command"
 
 const MESSAGES = "messages"
 const MESSAGE_EXTENSION = ".json"

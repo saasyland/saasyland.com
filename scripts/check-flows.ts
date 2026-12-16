@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs"
 import process from "node:process"
 import * as zod from "zod"
 
-import { PACKAGE_EXECUTABLE, packageExecutable } from "~/src/platform/executables"
+import { FAILURE_EXIT_CODE, PACKAGE_EXECUTABLE, packageExecutable } from "~/src/platform/executables"
 
 import { AFFILIATES_FLOWS } from "~/e2e/data/affiliates.flows"
 import { ANALYTICS_FLOWS } from "~/e2e/data/analytics.flows"
@@ -23,7 +23,6 @@ import { POST_EDITOR_FLOWS } from "~/e2e/data/post-editor.flows"
 import { PRODUCTS_FLOWS } from "~/e2e/data/products.flows"
 import { TEAM_FLOWS } from "~/e2e/data/team.flows"
 import { PLAYWRIGHT_CONFIG_DIRECTORY } from "~/e2e/playwright.config"
-import { FAILURE_EXIT_CODE } from "~/scripts/run-command"
 
 const PULL_REQUEST_PROJECT = "chromium"
 const JOURNEY_SPEC = "e2e/deployed/journey.spec.ts"

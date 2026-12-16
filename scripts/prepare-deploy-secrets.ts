@@ -4,11 +4,11 @@ import process from "node:process"
 import { parseEnv } from "node:util"
 
 import { secretNames } from "~/src/platform/cloudflare-config"
+import { scriptArguments } from "~/src/platform/executables"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
 import { readDeploySecrets } from "~/scripts/deploy-secrets"
-import { scriptArguments } from "~/scripts/run-command"
 
 const OWNER_ONLY = 0o600
 

@@ -88,7 +88,7 @@ Schemat Zod modułu przyjmuje żądanie w takiej postaci, w jakiej przychodzi. `
 ```ts
 const orderFilters = zod.object({
   country: zod.array(countryCodeField).max(COUNTRY_CODES.length).optional(),
-  customer: searchField.optional(),
+  customer: searchTextField.optional(),
   discount: idField.optional(),
   placedAt: dateRangeField.optional(),
   product: zod.array(idField).max(MAX_FILTER_VALUES).optional(),
@@ -98,12 +98,12 @@ const orderFilters = zod.object({
 
 const getOrders = paginationSchema.extend({
   filters: orderFilters.default({}),
-  search: searchField.default(""),
+  search: searchTextField.default(""),
   sorting: sortingOf(ORDER_SORT_COLUMNS),
 })
 ```
 
-`numberRangeField`, `dateRangeField` oraz limity `SEARCH_MAX_LENGTH`, `MAX_SORTED_COLUMNS` i `MAX_FILTER_VALUES` pochodzą z `src/modules/_core/utils/` i `src/modules/_core/constants/`; to te same wartości, których używa siatka, więc pole wyszukiwania przyjmuje <RepositoryFact name="dataGridSearchMaxLength" /> znaków, a siatka sortuje według maksymalnie <RepositoryFact name="dataGridMaxSortedColumns" /> kolumn. `getOrders` zamienia każdy filtr na SQL; zakres kwot porównuje każde zamówienie w jego własnej walucie przez `inMinorUnits`.
+`paginationSchema`, `searchTextField`, `choiceOf` i `sortingOf` pochodzą z `src/modules/_core/utils/pagination.ts`, limity `SEARCH_MAX_LENGTH`, `MAX_SORTED_COLUMNS` i `MAX_FILTER_VALUES` z `src/modules/_core/constants/pagination.ts`, a `idField`, `countryCodeField`, `numberRangeField` i `dateRangeField` z `src/modules/_core/utils/zod-fields.ts`. Siatka używa tych samych limitów, więc pole wyszukiwania przyjmuje <RepositoryFact name="dataGridSearchMaxLength" /> znaków, a siatka sortuje według maksymalnie <RepositoryFact name="dataGridMaxSortedColumns" /> kolumn. `getOrders` zamienia każdy filtr na SQL; zakres kwot porównuje każde zamówienie w jego własnej walucie przez `inMinorUnits`.
 
 Pierwszą stronę wczytaj z wyprzedzeniem w loaderze trasy przez `context.queryClient.query({ ...getOrdersQuery, staleTime: "static" })`; pierwsze żądanie siatki po sparsowaniu daje ten sam klucz zapytania.
 

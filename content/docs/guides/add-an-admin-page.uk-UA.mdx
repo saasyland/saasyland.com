@@ -13,7 +13,7 @@ description: "Зареєструйте маршрут, пункт бічної �
 ANALYTICS: "/admin/analytics",
 ```
 
-Якщо сторінка належить можливості, яку проєкт може пропустити, додайте ще й це ім’я до `names` цієї можливості в `scripts/features.ts`, щоб `bun run check:features` разом із можливістю прибирав шлях і кожен пункт, що його називає.
+Якщо сторінка належить можливості, яку проєкт може пропустити, додайте файл маршруту, його компоненти, повідомлення, тести й дані e2e до `files` цієї можливості в `scripts/features.ts`, а шлях, як-от `ROUTES.ADMIN.ANALYTICS`, до її `names`, щоб `bun run check:features` разом із можливістю прибирав їх і кожен пункт, що називає цей шлях.
 
 ## 2. Створіть файл маршруту
 
@@ -85,7 +85,7 @@ export const Route = createFileRoute("/admin/analytics")({
 { icon: ChartLine, label: "navigation.analytics.admin.analytics", to: ROUTES.ADMIN.ANALYTICS },
 ```
 
-Додайте підпис як `admin.analytics` до `messages/<locale>/navigation.analytics.json` для кожної мови. Нова група також потребує значення в `ADMIN_NAVIGATION_GROUP`, місця серед груп `ADMIN_NAVIGATION` і `groups.<group>` у `pages.admin.sidebar`. Бічна панель, хлібні крихти й палітра команд ⌘K читають `ADMIN_NAVIGATION` (`src/data/navigation.ts`), тож сторінка з'являється в усіх трьох місцях. Головна сторінка зараховує її до розділів адмін-панелі. Відео `app-tour` на головній сторінці її не показує, бо показує лише адмін-панель, яку генерує CLI (див. `remotion/README.md`). Третій сегмент URL, наприклад `/admin/courses/create`, показує хлібну крихту, коли `breadcrumbs` пункту називає для нього підпис, як-от `breadcrumbs: { create: "navigation.courses.breadcrumbs.create" }`, а якщо ні, третьої крихти немає.
+Додайте підпис як `admin.analytics` до `messages/<locale>/navigation.analytics.json` для кожної мови. Нова група також потребує значення в `ADMIN_NAVIGATION_GROUP`, місця серед груп `ADMIN_NAVIGATION` і `groups.<group>` у `pages.admin.sidebar`. Бічна панель, хлібні крихти й палітра команд ⌘K читають `ADMIN_NAVIGATION` (`src/data/navigation.ts`), тож сторінка з'являється в усіх трьох місцях. Додайте шлях до очікуваного меню в `src/data/__test__/navigation.website.test.ts`, а підпис до рядка адмін-панелі в `README.md`, який перевіряє `src/__test__/readme.test.ts`. Головна сторінка й сторінка open source рахують розділи адмін-панелі, тож запишіть медіа README заново командою `bun run readme:media`. Відео `app-tour` на головній сторінці її не показує, бо показує лише адмін-панель, яку генерує CLI (див. `remotion/README.md`). Третій сегмент URL, наприклад `/admin/courses/create`, показує хлібну крихту, коли `breadcrumbs` пункту називає для нього підпис, як-от `breadcrumbs: { create: "navigation.courses.breadcrumbs.create" }`, а якщо ні, третьої крихти немає.
 
 ## 4. Додайте повідомлення сторінки
 
@@ -108,4 +108,4 @@ export const Route = createFileRoute("/admin/analytics")({
 
 - Guard layout контролює доступ до сторінки. Кожна серверна функція, яку викликає сторінка, однаково потребує `authorized(permission)`; див. [Ролі та дозволи](/docs/guides/roles-and-permissions).
 - `/admin` виключено з попереднього рендерингу.
-- Додайте тести маршрутів можливості в `src/routes/__test__/admin-<feature>-routes.component.test.tsx` і `admin-<feature>-loaders.test.ts`, тести віджетів у `src/presentation/components/custom/admin/__test__/` і сторінку в `e2e/data/<feature>.pages.ts`, а потім запустіть `bun run check:i18n`, `bun run test:coverage` і `bun run check:features`.
+- Додайте тести маршрутів можливості в `src/routes/__test__/admin-<feature>-routes.component.test.tsx` і `admin-<feature>-loaders.test.ts`, тести віджетів у `src/presentation/components/custom/admin/__test__/` і сторінку в `e2e/data/<feature>.pages.ts`. Внесіть кожен потік, який додає сторінка, до `e2e/data/<feature>.flows.ts` разом із тестом, що його виконує (це перевіряє `bun run check:flows`), а потім запустіть `bun run check:i18n`, `bun run test:coverage` і `bun run check:features`.

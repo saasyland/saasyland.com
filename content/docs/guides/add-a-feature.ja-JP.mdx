@@ -6,12 +6,14 @@ metaTitle: "テーブルからテスト済みのページまで機能を追加"
 
 機能は通常、すべてのレイヤーに関わります。テーブルのモジュール、そのユースケース、ルート、プレゼンテーションのコンポーネント、メッセージ、テストです。コースの実装が、この一連の流れをすべて示しています。`src/modules/course`、`src/routes/admin.courses.index.tsx`、`src/presentation/components/custom/admin/courses/course-columns.tsx` です。
 
+プロジェクトが外せる機能は、さらに `scripts/features.ts` の `FEATURE` にキーを、`FEATURES` に `files`、`names`、`requires` を持つ項目を持ち、`FEATURE_SCENARIOS` のいずれかのシナリオに加わります。これにより `bun run check:features` が、その機能がなくてもサイトをビルドできることを証明します（[オプションの機能](/docs/testing/checks#optional-features)）。
+
 ## 1. データをモデル化する
 
 機能が新しいデータを保存する場合は、そのテーブルのモジュールを追加し、マイグレーションを生成します。
 
 - [モジュールを追加する](/docs/guides/add-a-module)
-- [データベースマイグレーション](/docs/guides/database-migrations)
+- [データベーススキーマを変更する](/docs/guides/database-migrations)
 
 ## 2. 誰が何をできるかを決める
 
@@ -32,23 +34,24 @@ metaTitle: "テーブルからテスト済みのページまで機能を追加"
 2. ページのフラットなルートファイルを作成します。管理画面のレイアウトの下なら `src/routes/admin.<feature>.tsx`、サインイン済みの顧客向けレイアウトの下なら `src/routes/app.<feature>.tsx`、公開ページなら `src/routes/_site._marketing.<page>.tsx` です。
 3. ルートの規約に従います。`const NAMESPACE`、`staticData: { namespaces: [NAMESPACE] }`、`head: pageHead(ROUTES.X)`、メタデータ、メッセージ、レスポンスの最初の送信に必要なデータを 1 つの `Promise.all` で await し、残りをページのスケルトンへストリーミングするローダー、そしてページ専用のスケルトンを `pendingComponent` として用意します。別の場所からレイアウトに入ったときは、レイアウトスケルトンもこのスケルトンを表示します（[読み込み中のスケルトン](/docs/architecture/delivery-layer#loading-skeletons)を参照）。
 4. レイアウトの `beforeLoad` ガード（`/admin` では `requireAdmin`、`/app` では `requireSignedIn`）がページを保護します。それでも、サーバー関数はすべての呼び出しを自ら認可します。
+5. 公開ページは、ソースファイルを `src/lib/page-dates.ts` の `PAGE_SOURCES` に追加します。サイトマップの日付はそれらのコミットから決まるため、記載してコミットするまで `bun run build:test` は失敗します。ページのパスを `e2e/data/<feature>.pages.ts` に追加し、`e2e/specs/small-phone.spec.ts` に挙がっているページに同じレイアウトのものがなければ、そこにも追加します。
 
 - [管理画面のページを追加する](/docs/guides/add-an-admin-page)
-- [URL の状態](/docs/guides/url-state)
+- [ページの状態を URL に保持する](/docs/guides/url-state)
 
 ## 5. UI を構築する
 
 ウィジェット、ダイアログ、フォーム、テーブルのカラムは、それが属するサイトの部分のフラットなフォルダー（`src/presentation/components/custom/app/` など）、管理画面の機能なら `src/presentation/components/custom/admin/<feature>/` に、1 ファイルに 1 つずつ置きます。各コンポーネントは自分の翻訳とデータを自ら読み込み、ルートはそれらを組み合わせるだけです。
 
 - [データグリッドを追加する](/docs/guides/add-a-data-table)
-- [フォームとバリデーション](/docs/guides/forms-and-validation)
+- [フォームを追加する](/docs/guides/forms-and-validation)
 
 ## 6. メッセージを追加する
 
 ページの名前空間と、必要であればバリデーション用の名前空間を、すべてのロケールに作成します。ページの名前空間には `metadata.title` と `metadata.description` が必要です。
 
-- [国際化とロケール](/docs/guides/i18n-messages)
-- [メールテンプレート](/docs/guides/email-templates)（機能がメールを送信する場合）
+- [翻訳メッセージを追加する](/docs/guides/i18n-messages)
+- [メールを送信する](/docs/guides/email-templates)（機能がメールを送信する場合）
 
 ## 7. テストと検証
 

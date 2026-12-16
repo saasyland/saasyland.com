@@ -32,6 +32,7 @@ Open <RepositoryFact name="localServerOrigin" /> and sign in with one of the see
 <Steps>
   <Step>[Prerequisites](/docs/getting-started/prerequisites): Bun, Node.js and Git, and the accounts each way of running needs.</Step>
   <Step>[Installation](/docs/getting-started/installation): install the dependencies, the Git hooks and the generated files.</Step>
+  <Step>[First run](/docs/getting-started/first-run): start the test preview or the development server.</Step>
   <Step>
     [Environment variables](/docs/getting-started/environment-variables): fill in the environment file of the development server or of a
     deploy.
@@ -39,23 +40,25 @@ Open <RepositoryFact name="localServerOrigin" /> and sign in with one of the see
   <Step>
     [Polar setup](/docs/getting-started/polar-setup): create the products, licence keys, consent checkbox and webhooks, and check them.
   </Step>
-  <Step>[First run](/docs/getting-started/first-run): start the test preview or the development server.</Step>
-  <Step>[Everyday commands](/docs/getting-started/project-scripts): the dev server, the tests and the checks before a pull request.</Step>
-  <Step>[Deploy a preview](/docs/getting-started/deploy-preview): provision the Cloudflare resources and deploy.</Step>
+  <Step>[Everyday commands](/docs/getting-started/everyday-commands): the dev server, the tests and the checks before a pull request.</Step>
+  <Step>[Rebrand your copy](/docs/getting-started/rebrand): the name, the domains and the slug that the deploy uses.</Step>
+  <Step>
+    [Deploy a preview](/docs/getting-started/deploy-preview): provision the Cloudflare resources, deploy and create the first admin.
+  </Step>
 </Steps>
 
-The test preview needs only the prerequisites, the installation and the first run. The development server also needs the environment variables and the Polar sandbox, and a deploy adds the Cloudflare resources.
+The test preview needs only the prerequisites, the installation and the first run. The development server also needs the environment variables and the Polar sandbox, and a deploy adds your branding and the Cloudflare resources.
 
 ## How you know it works
 
 - **Test preview:** `bun run start:test` serves the site at <RepositoryFact name="localServerOrigin" />, and a seeded admin can open `/admin`.
 - **Development server:** `bun run dev` starts with hot reload, and you can sign in as <RepositoryFact name="localAdminEmail" />, the admin that `bun run db:seed:local` creates.
 - **Preview deployment:** `bun run deploy:preview` ends with `scripts/verify-deployment.ts`, which requests the live pages and starts the sign-in with each provider, and exits without an error.
-- **A change of your own:** `bun run check`, `bun run test:coverage` and `bun run build:test` exit with code 0, as [Everyday commands](/docs/getting-started/project-scripts) describes.
+- **A change of your own:** `bun run check`, `bun run test:coverage` and `bun run build:test` exit with code 0, as [Everyday commands](/docs/getting-started/everyday-commands) describes.
 
 ## When a step fails
 
-[Installation](/docs/getting-started/installation#common-problems), [Prerequisites](/docs/getting-started/prerequisites#common-problems) and [Everyday commands](/docs/getting-started/project-scripts#common-problems) list the errors of their steps and how to fix them. [Troubleshooting](/docs/reference/troubleshooting) collects the errors of development, tests and deploys, among them every check that can stop `deploy:preview`.
+[Installation](/docs/getting-started/installation#common-problems), [Prerequisites](/docs/getting-started/prerequisites#common-problems) and [Everyday commands](/docs/getting-started/everyday-commands#common-problems) list the errors of their steps and how to fix them. [Troubleshooting](/docs/reference/troubleshooting) collects the errors of development, tests and deploys, among them every check that can stop `deploy:preview`.
 
 ## After the setup
 

@@ -140,16 +140,7 @@ Per preview valgono gli stessi due comandi con `preview`. `scripts/backfill-orde
 
 ## Il primo amministratore [#the-first-admin]
 
-Nessun endpoint, variabile o seed eseguito su preview o in produzione assegna il ruolo `admin`. Su preview e in produzione, il primo amministratore viene creato con uno script, e questo è l’unico modo:
-
-```sh
-vp exec cf auth login
-bun run admin:grant:production you@example.com
-```
-
-1. Registrati sul sito con l’indirizzo e apri il link nell’email di verifica.
-2. Accedi con `vp exec cf auth login` a un account Cloudflare che può scrivere nel database D1 dell’ambiente.
-3. Esegui `bun run admin:grant:preview <email>` o `bun run admin:grant:production <email>`.
+Nessun endpoint, variabile o seed eseguito su preview o in produzione assegna il ruolo `admin`. Su preview e in produzione, il primo amministratore viene creato con `bun run admin:grant:preview <email>` o `bun run admin:grant:production <email>`, e questo è l’unico modo; [Creare il primo amministratore](/docs/getting-started/deploy-preview#create-the-first-admin) ne descrive i passaggi.
 
 `scripts/grant-admin.ts` legge l’account con `cf d1 raw`, lo stampa e rifiuta un indirizzo senza account, un account la cui email non è verificata e un account bloccato. Poi imposta `role` su `admin` in quell’unica riga, legge di nuovo l’account e lo stampa. Un account che è già amministratore resta com’è.
 
@@ -164,5 +155,5 @@ Gli amministratori successivi li nomina un amministratore esistente in **Admin �
 ## Guide correlate
 
 - [D1 e Drizzle](/docs/integrations/cloudflare-d1)
-- [Guida alle migrazioni del database](/docs/guides/database-migrations)
+- [Modificare lo schema del database](/docs/guides/database-migrations)
 - [Ambiente e binding](/docs/tooling/environment)

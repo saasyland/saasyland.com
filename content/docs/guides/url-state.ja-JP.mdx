@@ -1,7 +1,7 @@
 ---
-title: "URL の状態"
+title: "ページの状態を URL に保持する"
 description: "タブ、ビュー、ワンタイムトークンを、バリデーション済みの検索パラメーターに保持します。"
-metaTitle: "検索パラメーターで URL の状態を管理"
+metaTitle: "バリデーション済みの検索パラメーターでページの状態を保持"
 metaDescription: "タブ、ビュー、ワンタイムトークンをバリデーション済みの検索パラメーターに保持し、再読み込みや共有リンクでも同じ画面を開けるようにします。"
 ---
 
@@ -18,7 +18,7 @@ export const settingsSearchSchema = zod.object({
 })
 ```
 
-`src/routes/app.settings.tsx` はこのスキーマを `validateSearch` に渡し、`stripSearchParams({ tab: SETTINGS_TAB.PROFILE })` で URL からデフォルトのセクションを取り除くため、`/app/settings` が **プロフィール** セクションの正規アドレスのまま保たれます。
+`src/routes/app.settings.tsx` はこのスキーマを `validateSearch` に渡します。その検索ミドルウェアは、`src/lib/search-params.ts` の `onlyDeclaredSearch(settingsSearchSchema)` でスキーマが宣言していないパラメーターをすべて取り除き、続いて `stripSearchParams({ tab: SETTINGS_TAB.PROFILE })` で URL からデフォルトのセクションを取り除くため、`/app/settings` が **プロフィール** セクションの正規アドレスのまま保たれます。
 
 ## 読み取る
 

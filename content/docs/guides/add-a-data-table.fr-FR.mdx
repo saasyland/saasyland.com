@@ -88,7 +88,7 @@ Le schéma Zod du module prend la demande telle quelle. `filters` contient les c
 ```ts
 const orderFilters = zod.object({
   country: zod.array(countryCodeField).max(COUNTRY_CODES.length).optional(),
-  customer: searchField.optional(),
+  customer: searchTextField.optional(),
   discount: idField.optional(),
   placedAt: dateRangeField.optional(),
   product: zod.array(idField).max(MAX_FILTER_VALUES).optional(),
@@ -98,12 +98,12 @@ const orderFilters = zod.object({
 
 const getOrders = paginationSchema.extend({
   filters: orderFilters.default({}),
-  search: searchField.default(""),
+  search: searchTextField.default(""),
   sorting: sortingOf(ORDER_SORT_COLUMNS),
 })
 ```
 
-`numberRangeField`, `dateRangeField` et les limites `SEARCH_MAX_LENGTH`, `MAX_SORTED_COLUMNS` et `MAX_FILTER_VALUES` viennent de `src/modules/_core/utils/` et `src/modules/_core/constants/`, les mêmes valeurs que celles de la grille, si bien que le champ de recherche accepte <RepositoryFact name="dataGridSearchMaxLength" /> caractères et que la grille trie selon <RepositoryFact name="dataGridMaxSortedColumns" /> colonnes au plus. `getOrders` transforme chaque filtre en SQL ; une plage de montants compare chaque commande dans sa propre devise avec `inMinorUnits`.
+`paginationSchema`, `searchTextField`, `choiceOf` et `sortingOf` viennent de `src/modules/_core/utils/pagination.ts`, les limites `SEARCH_MAX_LENGTH`, `MAX_SORTED_COLUMNS` et `MAX_FILTER_VALUES` de `src/modules/_core/constants/pagination.ts`, et `idField`, `countryCodeField`, `numberRangeField` et `dateRangeField` de `src/modules/_core/utils/zod-fields.ts`. La grille utilise les mêmes limites, si bien que le champ de recherche accepte <RepositoryFact name="dataGridSearchMaxLength" /> caractères et que la grille trie selon <RepositoryFact name="dataGridMaxSortedColumns" /> colonnes au plus. `getOrders` transforme chaque filtre en SQL ; une plage de montants compare chaque commande dans sa propre devise avec `inMinorUnits`.
 
 Préchargez la première page dans le loader de la route avec `context.queryClient.query({ ...getOrdersQuery, staleTime: "static" })` ; la première demande de la grille se ramène à la même clé de query.
 

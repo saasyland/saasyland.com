@@ -10,7 +10,7 @@ metaTitle: "Тема: світла, темна й системна на токе
 
 - `ThemeScript` у `head` кореневого документа (`src/routes/__root.tsx`) читає cookie й встановлює клас теми до першого малювання, тож мерехтіння немає.
 - `ThemeProvider` (`src/providers/theme-provider.tsx`) стартує зі значення з cookie (`getStoredTheme`), зберігає в ньому зміни й синхронізує всі `ThemeProvider` в одному документі (`enableSameDocumentSync`). Інші вкладки він не синхронізує.
-- `ThemeProvider` обгортає лише віджети, які читають або змінюють тему: кореневий `Toaster` і `ThemeSwitch` у бічній панелі документації. Він ніколи не обгортає `Outlet` маршруту, бо провайдер, що оновлюється після гідратації, перерендерив би всю сторінку.
+- `ThemeProvider` обгортає лише віджети, які читають або змінюють тему: кореневий `Toaster` і `ThemeSwitch` (`src/presentation/components/custom/theme-switch.tsx`) у бічній панелі документації, який змінює тему. Він ніколи не обгортає `Outlet` маршруту, бо провайдер, що оновлюється після гідратації, перерендерив би всю сторінку.
 
 ```tsx
 const RootComponent = () => (
@@ -29,7 +29,7 @@ const RootComponent = () => (
 
 ## Токени [#tokens]
 
-`src/presentation/styles/globals.css` визначає токени shadcn як змінні OKLCH у `:root` (світла) і `.dark`: `background`, `foreground`, `card`, `popover`, `primary`, `secondary`, `muted`, `accent`, `destructive`, `border`, `input`, `ring`, від `chart-1` до `chart-5`, набір `sidebar-*` і `radius`. Акцент бренду — `ring`: він забарвлює рамки фокуса, активні стани й виділення та збігається з `chart-1`. `THEME.COLORS` у `src/presentation/theme/index.ts` повторює `background` і `foreground` обох тем для того, що не вміє читати CSS: тегів `theme-color`, SVG-іконки та маніфесту вебзастосунку, а `theme.test.ts` завершується помилкою, якщо вони відрізняються від `globals.css`. Утиліти `dark:` залежать від класу:
+`src/presentation/styles/globals.css` визначає токени shadcn як змінні OKLCH у `:root` (світла) і `.dark`: `background`, `foreground`, `card`, `popover`, `primary`, `secondary`, `muted`, `accent`, `destructive`, `border`, `input`, `ring`, від `chart-1` до `chart-5`, набір `sidebar-*` і `radius`. Акцент бренду — `ring`: він забарвлює рамки фокуса, активні стани й виділення та збігається з `chart-1`. Компоненти фарбуються семантичними класами, як-от `bg-background`, `text-muted-foreground` і `border-border`, тож обидві теми слідують за токенами; виняток — акценти статусу, як-от бурштиновий колір попередження. `THEME.COLORS` у `src/presentation/theme/index.ts` повторює `background` і `foreground` обох тем для того, що не вміє читати CSS: тегів `theme-color`, SVG-іконки та маніфесту вебзастосунку, а `theme.test.ts` завершується помилкою, якщо вони відрізняються від `globals.css`. Утиліти `dark:` залежать від класу:
 
 ```css
 @custom-variant dark (&:is(.dark *));
@@ -63,7 +63,7 @@ html:has([data-page-scroller]) {
 
 ## Типографічна шкала [#type-scale]
 
-Використовуйте іменовані текстові утиліти замість довільних розмірів: `text-display-hero`, `text-display-gate`, `text-display-blast`, `text-headline-peak`, `text-headline-support`, `text-price`, `text-title-lg`, `text-title`, `text-statement`, `text-lead`, `text-body`, `text-body-sm`, `text-spec`, `text-label` і `text-code`. Кожна задає розмір, міжрядковий інтервал, міжлітерний інтервал, а для заголовків — і товщину. `src/presentation/theme/cn.config.ts` реєструє їх, щоб `cn` зберігав їх під час об’єднання класів; `bun run generate:cn` перебудовує таблиці пошуку.
+Використовуйте іменовані текстові утиліти замість довільних розмірів: `text-display-hero`, `text-display-gate`, `text-display-blast`, `text-headline-peak`, `text-headline-support`, `text-price`, `text-title-lg`, `text-title`, `text-statement`, `text-lead`, `text-body`, `text-body-sm`, `text-spec`, `text-label` і `text-code`. Кожна задає розмір, міжрядковий інтервал, міжлітерний інтервал, а для заголовків — і товщину. `src/presentation/theme/cn.config.ts` реєструє їх, щоб `cn` зберігав їх під час об’єднання класів; новий токен `text-*` також потребує там своєї назви, інакше `cn` його відкине. `bun run generate:cn` перебудовує таблиці пошуку, а `dev`, збірки й `check` спершу запускають його.
 
 Малий кінець шкали має нижню межу: ніщо, що треба прочитати, не буває меншим за `text-label`.
 
@@ -127,4 +127,4 @@ html:has([data-page-scroller]) {
 
 ## Пов’язані посібники
 
-- [Теми та брендинг](/docs/guides/theming-and-branding)
+- [Ребрендинг вашої копії](/docs/getting-started/rebrand)

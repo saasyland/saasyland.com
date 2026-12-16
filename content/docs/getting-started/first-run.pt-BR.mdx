@@ -35,7 +35,7 @@ bun run dev
 2. Popule o banco de dados local com `db:seed:local`: um administrador, o conteúdo programático do curso, licenças e um pedido. Ele aplica antes as migrações pendentes, então na primeira execução cria o banco de dados.
 3. Inicie o servidor e faça login como <RepositoryFact name="localAdminEmail" /> com `LOCAL_ADMIN_PASSWORD` de `.env.development`, ou <RepositoryFact name="localAdminPassword" /> quando ela não estiver definida. O painel administrativo então pede ao administrador que ative primeiro a autenticação de dois fatores ([Autenticação de dois fatores](/docs/features/two-factor#staff)).
 
-`bun run db:studio:local` abre os dados locais no Drizzle Studio. O cadastro por e-mail precisa de uma configuração do Resend funcionando, porque uma conta nova só entra pelo link do e-mail de confirmação. [Banco de dados](/docs/tooling/database) descreve os três bancos de dados, o seed e como criar o primeiro administrador no preview e na produção.
+`bun run db:studio:local` abre os dados locais no Drizzle Studio. O cadastro por e-mail precisa de uma configuração do Resend funcionando, porque uma conta nova só entra pelo link do e-mail de confirmação. [Banco de dados](/docs/tooling/database) descreve os três bancos de dados e o seed, e [Criar o primeiro administrador](/docs/getting-started/deploy-preview#create-the-first-admin) cria o primeiro administrador no preview e na produção.
 
 ## Guias relacionados
 

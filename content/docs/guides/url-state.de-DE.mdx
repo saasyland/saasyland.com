@@ -1,8 +1,8 @@
 ---
-title: "URL-Zustand"
+title: "Seitenzustand in der URL halten"
 description: "Tabs, Ansichten und Einmal-Tokens in validierten Suchparametern halten."
 metaDescription: "Tabs, Ansichten und Einmal-Tokens in validierten Suchparametern halten, damit ein Neuladen oder ein geteilter Link dieselbe Ansicht öffnet."
-metaTitle: "URL-Zustand in validierten Suchparametern"
+metaTitle: "Seitenzustand in validierten Suchparametern halten"
 ---
 
 Suchparameter halten Zustand, der ein Neuladen oder einen geteilten Link überstehen soll: den ausgewählten Tab oder die Ansicht, eine zwischen Auth-Seiten übergebene E-Mail-Adresse, ein Verifizierungstoken. Alles andere bleibt im React-State. `DataGrid` hält Paginierung, Sortierung, Auswahl, Suche und Filter im Komponenten-State und sein Layout im Speicher des Browsers.
@@ -18,7 +18,7 @@ export const settingsSearchSchema = zod.object({
 })
 ```
 
-`src/routes/app.settings.tsx` übergibt dieses Schema an `validateSearch` und entfernt den Standard-Tab mit `stripSearchParams({ tab: SETTINGS_TAB.PROFILE })` aus der URL, sodass `/app/settings` die kanonische Adresse des Bereichs **Profil** bleibt.
+`src/routes/app.settings.tsx` übergibt dieses Schema an `validateSearch`, und seine Middlewares für die Suchparameter entfernen mit `onlyDeclaredSearch(settingsSearchSchema)` aus `src/lib/search-params.ts` jeden Parameter, den das Schema nicht deklariert, und danach mit `stripSearchParams({ tab: SETTINGS_TAB.PROFILE })` den Standard-Tab, sodass `/app/settings` die kanonische Adresse des Bereichs **Profil** bleibt.
 
 ## Parameter lesen
 

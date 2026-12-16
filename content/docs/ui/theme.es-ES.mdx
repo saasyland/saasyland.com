@@ -10,7 +10,7 @@ metaTitle: "Tema claro, oscuro y del sistema con tokens CSS"
 
 - `ThemeScript` en el `head` del documento raíz (`src/routes/__root.tsx`) lee la cookie y aplica la clase del tema antes del primer pintado, así que no hay parpadeo.
 - `ThemeProvider` (`src/providers/theme-provider.tsx`) parte de la cookie (`getStoredTheme`), guarda los cambios en la cookie y mantiene sincronizados todos los `ThemeProvider` del mismo documento (`enableSameDocumentSync`). No sincroniza otras pestañas.
-- `ThemeProvider` envuelve solo los widgets que leen o cambian el tema: el `Toaster` raíz y el `ThemeSwitch` de la barra lateral de la documentación. Nunca envuelve un `Outlet` de ruta, porque un proveedor que se actualiza después de la hidratación volvería a renderizar toda la página.
+- `ThemeProvider` envuelve solo los widgets que leen o cambian el tema: el `Toaster` raíz y el `ThemeSwitch` (`src/presentation/components/custom/theme-switch.tsx`) de la barra lateral de la documentación, que cambia el tema. Nunca envuelve un `Outlet` de ruta, porque un proveedor que se actualiza después de la hidratación volvería a renderizar toda la página.
 
 ```tsx
 const RootComponent = () => (
@@ -29,7 +29,7 @@ const RootComponent = () => (
 
 ## Tokens [#tokens]
 
-`src/presentation/styles/globals.css` define los tokens de shadcn como variables OKLCH en `:root` (claro) y `.dark`: `background`, `foreground`, `card`, `popover`, `primary`, `secondary`, `muted`, `accent`, `destructive`, `border`, `input`, `ring`, de `chart-1` a `chart-5`, el conjunto `sidebar-*` y `radius`. El acento de marca es `ring`: colorea los anillos de foco, los estados activos y los resaltados, y coincide con `chart-1`. `THEME.COLORS`, en `src/presentation/theme/index.ts`, repite el `background` y el `foreground` de ambos temas para lo que no puede leer CSS: las etiquetas `theme-color`, el icono SVG y el manifiesto de aplicación web; `theme.test.ts` falla cuando difieren de `globals.css`. Las utilidades `dark:` siguen la clase:
+`src/presentation/styles/globals.css` define los tokens de shadcn como variables OKLCH en `:root` (claro) y `.dark`: `background`, `foreground`, `card`, `popover`, `primary`, `secondary`, `muted`, `accent`, `destructive`, `border`, `input`, `ring`, de `chart-1` a `chart-5`, el conjunto `sidebar-*` y `radius`. El acento de marca es `ring`: colorea los anillos de foco, los estados activos y los resaltados, y coincide con `chart-1`. Los componentes se colorean con las clases semánticas, como `bg-background`, `text-muted-foreground` y `border-border`, de modo que ambos temas siguen los tokens; los acentos de estado, como el ámbar de un aviso, son la excepción. `THEME.COLORS`, en `src/presentation/theme/index.ts`, repite el `background` y el `foreground` de ambos temas para lo que no puede leer CSS: las etiquetas `theme-color`, el icono SVG y el manifiesto de aplicación web; `theme.test.ts` falla cuando difieren de `globals.css`. Las utilidades `dark:` siguen la clase:
 
 ```css
 @custom-variant dark (&:is(.dark *));
@@ -63,7 +63,7 @@ html:has([data-page-scroller]) {
 
 ## Escala tipográfica [#type-scale]
 
-Usa las utilidades de texto con nombre en lugar de tamaños sueltos: `text-display-hero`, `text-display-gate`, `text-display-blast`, `text-headline-peak`, `text-headline-support`, `text-price`, `text-title-lg`, `text-title`, `text-statement`, `text-lead`, `text-body`, `text-body-sm`, `text-spec`, `text-label` y `text-code`. Cada una define tamaño, interlineado, espaciado entre letras y, en los titulares, el peso. `src/presentation/theme/cn.config.ts` las registra para que `cn` las conserve al combinar clases; `bun run generate:cn` regenera las tablas de consulta.
+Usa las utilidades de texto con nombre en lugar de tamaños sueltos: `text-display-hero`, `text-display-gate`, `text-display-blast`, `text-headline-peak`, `text-headline-support`, `text-price`, `text-title-lg`, `text-title`, `text-statement`, `text-lead`, `text-body`, `text-body-sm`, `text-spec`, `text-label` y `text-code`. Cada una define tamaño, interlineado, espaciado entre letras y, en los titulares, el peso. `src/presentation/theme/cn.config.ts` las registra para que `cn` las conserve al combinar clases; un token `text-*` nuevo también necesita su nombre ahí, o `cn` lo descarta. `bun run generate:cn` regenera las tablas de consulta, y `dev`, los builds y `check` lo ejecutan antes que nada.
 
 El extremo pequeño de la escala tiene un mínimo: nada que haya que leer va más pequeño que `text-label`.
 
@@ -127,4 +127,4 @@ Las páginas de contenido (el índice del blog, el catálogo de cursos, las pág
 
 ## Guías relacionadas
 
-- [Temas y marca](/docs/guides/theming-and-branding)
+- [Aplicar tu propia marca](/docs/getting-started/rebrand)

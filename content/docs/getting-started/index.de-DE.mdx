@@ -34,29 +34,35 @@ bun run start:test
   <Step>
     [Installation](/docs/getting-started/installation): die Abhängigkeiten, die Git-Hooks und die generierten Dateien installieren.
   </Step>
+  <Step>[Erster Start](/docs/getting-started/first-run): die Test-Preview oder den Dev-Server starten.</Step>
   <Step>
     [Umgebungsvariablen](/docs/getting-started/environment-variables): die Umgebungsdatei des Dev-Servers oder eines Deployments ausfüllen.
   </Step>
   <Step>
     [Polar-Einrichtung](/docs/getting-started/polar-setup): Produkte, Lizenzschlüssel, Zustimmungs-Checkbox und Webhooks anlegen und prüfen.
   </Step>
-  <Step>[Erster Start](/docs/getting-started/first-run): die Test-Preview oder den Dev-Server starten.</Step>
-  <Step>[Befehle für den Alltag](/docs/getting-started/project-scripts): Dev-Server, Tests und die Prüfungen vor einem Pull-Request.</Step>
-  <Step>[Eine Preview deployen](/docs/getting-started/deploy-preview): die Cloudflare-Ressourcen anlegen und deployen.</Step>
+  <Step>
+    [Befehle für den Alltag](/docs/getting-started/everyday-commands): Dev-Server, Tests und die Prüfungen vor einem Pull-Request.
+  </Step>
+  <Step>[Eigene Marke einrichten](/docs/getting-started/rebrand): Name, Domains und Slug, die das Deployment verwendet.</Step>
+  <Step>
+    [Eine Preview deployen](/docs/getting-started/deploy-preview): die Cloudflare-Ressourcen anlegen, deployen und den ersten Admin
+    einrichten.
+  </Step>
 </Steps>
 
-Die Test-Preview braucht nur die Voraussetzungen, die Installation und den ersten Start. Der Dev-Server braucht zusätzlich die Umgebungsvariablen und die Polar-Sandbox, ein Deployment außerdem die Cloudflare-Ressourcen.
+Die Test-Preview braucht nur die Voraussetzungen, die Installation und den ersten Start. Der Dev-Server braucht zusätzlich die Umgebungsvariablen und die Polar-Sandbox, ein Deployment außerdem deine Marke und die Cloudflare-Ressourcen.
 
 ## Woran du erkennst, dass es läuft
 
 - **Test-Preview:** `bun run start:test` liefert die Website unter <RepositoryFact name="localServerOrigin" /> aus, und ein Admin aus dem Seed kann `/admin` öffnen.
 - **Dev-Server:** `bun run dev` startet mit Hot Reload, und du kannst dich als <RepositoryFact name="localAdminEmail" /> anmelden, den Admin, den `bun run db:seed:local` anlegt.
 - **Preview-Deployment:** `bun run deploy:preview` endet mit `scripts/verify-deployment.ts`, das die Live-Seiten abruft und die Anmeldung bei jedem Anbieter startet, und beendet sich ohne Fehler.
-- **Eine eigene Änderung:** `bun run check`, `bun run test:coverage` und `bun run build:test` enden mit dem Exit-Code 0, wie [Befehle für den Alltag](/docs/getting-started/project-scripts) beschreibt.
+- **Eine eigene Änderung:** `bun run check`, `bun run test:coverage` und `bun run build:test` enden mit dem Exit-Code 0, wie [Befehle für den Alltag](/docs/getting-started/everyday-commands) beschreibt.
 
 ## Wenn ein Schritt scheitert
 
-[Installation](/docs/getting-started/installation#common-problems), [Voraussetzungen](/docs/getting-started/prerequisites#common-problems) und [Befehle für den Alltag](/docs/getting-started/project-scripts#common-problems) listen die Fehler ihrer Schritte und ihre Lösungen auf. [Fehlerbehebung](/docs/reference/troubleshooting) sammelt die Fehler aus Entwicklung, Tests und Deployments, darunter jede Prüfung, die `deploy:preview` stoppen kann.
+[Installation](/docs/getting-started/installation#common-problems), [Voraussetzungen](/docs/getting-started/prerequisites#common-problems) und [Befehle für den Alltag](/docs/getting-started/everyday-commands#common-problems) listen die Fehler ihrer Schritte und ihre Lösungen auf. [Fehlerbehebung](/docs/reference/troubleshooting) sammelt die Fehler aus Entwicklung, Tests und Deployments, darunter jede Prüfung, die `deploy:preview` stoppen kann.
 
 ## Nach der Einrichtung
 

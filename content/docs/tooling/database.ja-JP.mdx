@@ -140,16 +140,7 @@ bun run orders:backfill-amounts:production --apply
 
 ## 最初の管理者 [#the-first-admin]
 
-プレビューと本番で動くエンドポイント、変数、シードに、`admin` ロールを付与するものはありません。プレビューと本番では、最初の管理者をスクリプトで作成します。これが唯一の方法です。
-
-```sh
-vp exec cf auth login
-bun run admin:grant:production you@example.com
-```
-
-1. そのメールアドレスでサイトにサインアップし、確認メールのリンクを開きます。
-2. その環境の D1 データベースに書き込める Cloudflare アカウントで、`vp exec cf auth login` を使ってサインインします。
-3. `bun run admin:grant:preview <email>` または `bun run admin:grant:production <email>` を実行します。
+プレビューと本番で動くエンドポイント、変数、シードに、`admin` ロールを付与するものはありません。プレビューと本番では、最初の管理者を `bun run admin:grant:preview <email>` または `bun run admin:grant:production <email>` で作成します。これが唯一の方法で、手順は[最初の管理者を作成する](/docs/getting-started/deploy-preview#create-the-first-admin)にあります。
 
 `scripts/grant-admin.ts` は `cf d1 raw` でアカウントを読み取って表示し、アカウントのないアドレス、メールアドレスが確認されていないアカウント、利用停止中のアカウントを拒否します。続いて、その 1 行の `role` を `admin` に設定し、アカウントをもう一度読み取って表示します。すでに管理者のアカウントはそのままにします。
 
@@ -164,5 +155,5 @@ bun run admin:grant:production you@example.com
 ## 関連ガイド
 
 - [D1 と Drizzle](/docs/integrations/cloudflare-d1)
-- [データベースのマイグレーションガイド](/docs/guides/database-migrations)
+- [データベーススキーマを変更する](/docs/guides/database-migrations)
 - [環境とバインディング](/docs/tooling/environment)

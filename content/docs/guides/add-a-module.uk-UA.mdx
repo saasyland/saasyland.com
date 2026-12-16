@@ -4,7 +4,7 @@ description: "Додайте таблицю бази даних зі схемо�
 metaTitle: "Додавання модуля: таблиця, схема й типи"
 ---
 
-Модуль — це одна таблиця бази даних. `src/modules/<table>/` існує лише для справжніх таблиць; серверні функції, що не належать жодній таблиці, розміщуються в `src/lib` або в маршруті, який їх використовує. Найменший повний приклад — `src/modules/category`.
+Модуль — це одна таблиця бази даних. `src/modules/<table>/` існує лише для справжніх таблиць; серверні функції, що не належать жодній таблиці, розміщуються в `src/lib` або в маршруті, який їх використовує. Скопіюйте `src/modules/course`, де є весь шлях від таблиці до маршруту, форми й сітки даних. Приклади нижче використовують `src/modules/category`, у якому мінімальний набір файлів.
 
 ## Файли
 
@@ -18,6 +18,8 @@ metaTitle: "Додавання модуля: таблиця, схема й ти�
 | `<table>.<concern>.ts`     | Необов'язковий код, який не є однією операцією, як-от `license.webhooks.ts` або `video.playback.ts` ([Каталог модулів](/docs/reference/modules)) |
 | `use-cases/<operation>.ts` | Одна серверна функція на файл разом із параметрами запиту чи мутації                                                                             |
 | `__test__/`                | Тести, названі за вихідним файлом, наприклад `category.schema.test.ts` і `category.zod.test.ts`                                                  |
+
+Кожен файл, крім констант, схеми, типів, утиліт і Zod, внесіть до розділу «Файли поза стандартним набором» на сторінці [Каталог модулів](/docs/reference/modules) кожною мовою: інакше `src/__test__/module-tables.test.ts` завершується помилкою.
 
 ## 1. Визначте таблицю
 
@@ -78,7 +80,7 @@ bun run db:generate
 bun run db:migrate:local
 ```
 
-Перегляньте згенерований SQL у `src/integrations/drizzle-orm/migrations/` і закомітьте його разом зі схемою. Віддалені середовища описано в посібнику [Міграції бази даних](/docs/guides/database-migrations).
+Перегляньте згенерований SQL у `src/integrations/drizzle-orm/migrations/` і закомітьте його разом зі схемою, як показує [Зміна схеми бази даних](/docs/guides/database-migrations).
 
 ## 4. Додайте схеми Zod
 
@@ -106,7 +108,7 @@ export const categoryZodSchemas = {
 
 Форми валідують дані цими схемами в браузері, тому файл бере кортежі й ліміти з `category.constants.ts` і нічого не імпортує ні з Drizzle, ні з `category.schema.ts`. Збірка, у якій `drizzle-orm` потрапляє в браузер, завершується помилкою; див. [Тримайте ORM поза браузером](/docs/conventions/performance#keep-the-orm-out-of-the-browser).
 
-Додайте `messages/<locale>/<table>.validations.json` для кожної мови з усіма ключами, які використовують схеми. Форма показує ці ключі, лише коли її маршрут попередньо завантажує простір імен і передає його в `ValidationFieldError`; форми курсів в адмінпанелі використовують `course.validations`, форма відмови від договору — `withdrawal.validations`, форма випуску розсилки — `newsletter-issue.validations`, а інші форми — `auth.validations`.
+Додайте `messages/<locale>/<table>.validations.json` для кожної мови з усіма ключами, які використовують схеми. Форма, яка валідує дані цими схемами, передає простір імен `<table>.validations` у `ValidationFieldError`, а layout або маршрут, що рендерить форму, перелічує цей простір імен у `NAMESPACES`.
 
 ## 5. Додайте константи й типи
 
@@ -145,6 +147,7 @@ export interface Category {
 
 - Додайте дії таблиці до `APP_STATEMENTS` у `src/integrations/better-auth/auth.access.ts`, якщо операціям потрібні дозволи, і надайте їх ролям у `ROLES`. Див. [Ролі та дозволи](/docs/guides/roles-and-permissions).
 - Додайте по одному файлу на операцію в `use-cases/`. Див. [Додавання сценарію використання](/docs/guides/add-a-use-case).
+- Якщо таблиця належить до можливості, яку проєкт може пропустити, додайте `src/modules/<table>/**` і її повідомлення до `files` цієї можливості в `scripts/features.ts`, як це робить можливість продуктів із `src/modules/{category,product}/**`.
 
 ## 7. Протестуйте
 

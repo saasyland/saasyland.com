@@ -42,7 +42,7 @@ bun run dev
 
 ## Generierte Dateien reparieren
 
-- Typen für Worker-Bindings, Klassennamen-Tabellen oder Docs-Inhalte sind veraltet: `bun run typegen`.
+- Typen für Worker-Bindings oder Klassennamen-Tabellen sind veraltet: `bun run typegen`. Docs-Inhalte werden bei jedem `vp dev` und `vp build` kompiliert.
 - Übersetzungen werden nicht aufgelöst: `bun run check:i18n` listet fehlende Schlüssel pro Locale sowie Schlüssel auf, die in ihrem `useTranslations`-Scope nicht aufgelöst werden.
 - `bun run clean` entfernt Build-Ausgaben, Caches und `.cloudflare`, einschließlich der lokalen Datenbanken und der generierten Worker-Typen; danach `db:reset:test` ausführen.
 
@@ -50,10 +50,10 @@ bun run dev
 
 - Ein einzelnes Projekt oder nur betroffene Tests ausführen: `bun run test:unit`, `bun run test:component`, `bun run test:changed`, `bun run test:watch`.
 - Playwright: `bun run test:e2e:headed` zeigt den Browser, und `bun run test:e2e:ui` öffnet den UI-Modus. Lokale Läufe behalten Traces fehlgeschlagener Tests und öffnen bei einem Fehlschlag den HTML-Bericht.
-- Die Browser-Suite auf einem freien Port aus dem Bereich des Test-Builds ausführen, wenn ein anderer Server <RepositoryFact name="localServerOrigin" /> belegt oder ein anderer Worktree seine Suite ausführt: `PLAYWRIGHT_BASE_URL=http://127.0.0.1:3027 bun run test:e2e:pr`. Wie du den Port wählst, erklärt [Playwright](/docs/testing/browser-tests#running-beside-other-worktrees).
+- Die Browser-Suite auf einem freien Port aus dem Bereich des Test-Builds ausführen, wenn ein anderer Server <RepositoryFact name="localServerOrigin" /> belegt oder ein anderer Worktree seine Suite ausführt: `PLAYWRIGHT_BASE_URL=http://127.0.0.1:3027 bun run test:e2e:pr`. Wie du den Port wählst, erklärt [Browsertests](/docs/testing/browser-tests#running-beside-other-worktrees).
 
 ## Verwandte Anleitungen
 
 - [Tests schreiben](/docs/testing/writing-tests)
-- [Datenbankmigrationen](/docs/guides/database-migrations)
+- [Datenbankschema ändern](/docs/guides/database-migrations)
 - [Erster Start](/docs/getting-started/first-run)

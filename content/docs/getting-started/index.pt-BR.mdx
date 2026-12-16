@@ -32,6 +32,7 @@ Abra <RepositoryFact name="localServerOrigin" /> e entre com uma das contas de t
 <Steps>
   <Step>[Pré-requisitos](/docs/getting-started/prerequisites): Bun, Node.js e Git, e as contas de que cada forma de rodar precisa.</Step>
   <Step>[Instalação](/docs/getting-started/installation): instale as dependências, os hooks do Git e os arquivos gerados.</Step>
+  <Step>[Primeira execução](/docs/getting-started/first-run): inicie o preview de testes ou o servidor de desenvolvimento.</Step>
   <Step>
     [Variáveis de ambiente](/docs/getting-started/environment-variables): preencha o arquivo de ambiente do servidor de desenvolvimento ou
     de um deploy.
@@ -40,26 +41,29 @@ Abra <RepositoryFact name="localServerOrigin" /> e entre com uma das contas de t
     [Configuração da Polar](/docs/getting-started/polar-setup): crie os produtos, as chaves de licença, a caixa de consentimento e os
     webhooks, e verifique-os.
   </Step>
-  <Step>[Primeira execução](/docs/getting-started/first-run): inicie o preview de testes ou o servidor de desenvolvimento.</Step>
   <Step>
-    [Comandos do dia a dia](/docs/getting-started/project-scripts): o servidor de desenvolvimento, os testes e as verificações antes de um
+    [Comandos do dia a dia](/docs/getting-started/everyday-commands): o servidor de desenvolvimento, os testes e as verificações antes de um
     pull request.
   </Step>
-  <Step>[Deploy de um preview](/docs/getting-started/deploy-preview): provisione os recursos da Cloudflare e faça o deploy.</Step>
+  <Step>[Aplicar a sua marca](/docs/getting-started/rebrand): o nome, os domínios e o slug que o deploy usa.</Step>
+  <Step>
+    [Deploy de um preview](/docs/getting-started/deploy-preview): provisione os recursos da Cloudflare, faça o deploy e crie o primeiro
+    administrador.
+  </Step>
 </Steps>
 
-O preview de testes precisa só dos pré-requisitos, da instalação e da primeira execução. O servidor de desenvolvimento precisa também das variáveis de ambiente e do sandbox da Polar, e um deploy, ainda dos recursos da Cloudflare.
+O preview de testes precisa só dos pré-requisitos, da instalação e da primeira execução. O servidor de desenvolvimento precisa também das variáveis de ambiente e do sandbox da Polar, e um deploy, ainda da sua marca e dos recursos da Cloudflare.
 
 ## Como saber que funciona
 
 - **Preview de testes:** `bun run start:test` serve o site em <RepositoryFact name="localServerOrigin" /> e um administrador de teste consegue abrir `/admin`.
 - **Servidor de desenvolvimento:** `bun run dev` inicia com hot reload e você consegue entrar como <RepositoryFact name="localAdminEmail" />, o administrador que `bun run db:seed:local` cria.
 - **Deploy de preview:** `bun run deploy:preview` termina com `scripts/verify-deployment.ts`, que acessa as páginas publicadas e inicia o login com cada provedor, e encerra sem erro.
-- **Uma mudança sua:** `bun run check`, `bun run test:coverage` e `bun run build:test` terminam com o código 0, como descreve [Comandos do dia a dia](/docs/getting-started/project-scripts).
+- **Uma mudança sua:** `bun run check`, `bun run test:coverage` e `bun run build:test` terminam com o código 0, como descreve [Comandos do dia a dia](/docs/getting-started/everyday-commands).
 
 ## Quando uma etapa falha
 
-[Instalação](/docs/getting-started/installation#common-problems), [Pré-requisitos](/docs/getting-started/prerequisites#common-problems) e [Comandos do dia a dia](/docs/getting-started/project-scripts#common-problems) listam os erros de cada etapa e como corrigi-los. [Solução de problemas](/docs/reference/troubleshooting) reúne os erros de desenvolvimento, testes e deploys, entre eles cada verificação que pode interromper `deploy:preview`.
+[Instalação](/docs/getting-started/installation#common-problems), [Pré-requisitos](/docs/getting-started/prerequisites#common-problems) e [Comandos do dia a dia](/docs/getting-started/everyday-commands#common-problems) listam os erros de cada etapa e como corrigi-los. [Solução de problemas](/docs/reference/troubleshooting) reúne os erros de desenvolvimento, testes e deploys, entre eles cada verificação que pode interromper `deploy:preview`.
 
 ## Depois da configuração
 

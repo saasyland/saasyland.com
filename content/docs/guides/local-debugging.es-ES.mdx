@@ -42,7 +42,7 @@ bun run dev
 
 ## Arregla los archivos generados
 
-- Tipos de bindings del Worker, tablas de nombres de clase o contenido de la documentación desactualizados: `bun run typegen`.
+- Tipos de bindings del Worker o tablas de nombres de clase desactualizados: `bun run typegen`. El contenido de la documentación se compila en cada `vp dev` y cada `vp build`.
 - Las traducciones no se resuelven: `bun run check:i18n` enumera las claves que faltan en cada idioma y las que no se resuelven en su ámbito de `useTranslations`.
 - `bun run clean` elimina la salida de compilación, las cachés y `.cloudflare`, incluidas las bases de datos locales y los tipos generados del Worker; después ejecuta `db:reset:test`.
 
@@ -50,10 +50,10 @@ bun run dev
 
 - Ejecuta un solo proyecto o solo los tests afectados: `bun run test:unit`, `bun run test:component`, `bun run test:changed`, `bun run test:watch`.
 - Playwright: `bun run test:e2e:headed` muestra el navegador y `bun run test:e2e:ui` abre el modo UI. Las ejecuciones locales conservan las trazas de los tests fallidos y abren el informe HTML cuando hay fallos.
-- Ejecuta la suite del navegador en un puerto libre del rango de la build de pruebas cuando otro servidor ocupa <RepositoryFact name="localServerOrigin" /> u otro worktree ejecuta su suite: `PLAYWRIGHT_BASE_URL=http://127.0.0.1:3027 bun run test:e2e:pr`. [Playwright](/docs/testing/browser-tests#running-beside-other-worktrees) explica cómo elegir el puerto.
+- Ejecuta la suite del navegador en un puerto libre del rango de la build de pruebas cuando otro servidor ocupa <RepositoryFact name="localServerOrigin" /> u otro worktree ejecuta su suite: `PLAYWRIGHT_BASE_URL=http://127.0.0.1:3027 bun run test:e2e:pr`. [Pruebas en el navegador](/docs/testing/browser-tests#running-beside-other-worktrees) explica cómo elegir el puerto.
 
 ## Guías relacionadas
 
 - [Escribir tests](/docs/testing/writing-tests)
-- [Migraciones de base de datos](/docs/guides/database-migrations)
+- [Cambiar el esquema de la base de datos](/docs/guides/database-migrations)
 - [Primera ejecución](/docs/getting-started/first-run)

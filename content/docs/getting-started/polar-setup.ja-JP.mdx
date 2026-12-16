@@ -62,7 +62,7 @@ Polar は 2 つの独立したサービスを運営しています。本番（`p
 | Complete | `POLAR_PRODUCT_ID_COMPLETE` | <TierPrice tier="complete" /> | <ActivationLimit tier="complete" /> |
 | Agency   | `POLAR_PRODUCT_ID_AGENCY`   | <TierPrice tier="agency" />   | <ActivationLimit tier="agency" />   |
 
-Polar は価格を通貨の補助単位（米ドルではセント）で保存します。サイトは、アーカイブされていない各製品の最初の固定価格を表示します。ライセンスの決済も Polar から価格を読み取るようになるまでは、`src/data/license.ts` の `TIER_PRICES` が決済のために同じ価格を持ち、`polar:verify` はそれを補助単位に変換して、Polar の価格と異なる間は失敗します。アーカイブ済みの価格は無視します。
+Polar は価格を通貨の補助単位（米ドルではセント）で保存します。サイトは、アーカイブされていない各製品の最初の固定価格を表示します。ライセンスの決済は `TIER_PRICES`（`src/data/license.ts`）の価格で課金するため、`polar:verify` はそれを補助単位に変換して、Polar の価格と異なる間は失敗します。アーカイブ済みの価格は無視します。
 
 ## ライセンスキー
 
@@ -113,7 +113,7 @@ Polar が `createCheckout` の指定した言語で決済画面を表示する�
 
 地域の区分は、それぞれが Polar の割引です。区分ごとに、コードなしで、すべてのプランの製品に適用されるパーセント割引を 1 つ作成し、メタデータのキー `regional_pricing_countries`（`src/integrations/polar/polar.constants.ts` の `POLAR_DISCOUNT_METADATA.REGIONAL_COUNTRIES`）に、その区分の ISO 3166-1 の国コードを `PL, CZ, BR` のようにカンマ区切りで設定します。1 つの国が属せる区分は 1 つまでです。このキーのない割引は対象になりません。
 
-サイトは価格と一緒に区分を読み取ります。区分の国の購入者には、各プランの価格から区分の割合を差し引き、ドル未満を切り捨てた価格が、**地域価格** のラベルとともに表示されます（[価格と地域別価格](/docs/features/pricing-models)）。Polar 自身が割引を適用することはありません。価格を送るのはライセンスの `startCheckout` です。決済セッションはこの価格を `prices` に、そのセッションでだけ有効なプランの製品の固定価格として持つため、製品自体の価格は変わりません。[アップグレード](/docs/features/licences#upgrades)も同じ方法で価格を送ります。ライセンスの決済が Polar から区分を読み取るようになるまでは、決済は `PPP_TIERS`（`src/modules/license/license.pricing.ts`）の区分で課金し、そこにある区分と国も割合も同じ割引が Polar にない間は `polar:verify` が失敗します。
+サイトは価格と一緒に区分を読み取ります。区分の国の購入者には、各プランの価格から区分の割合を差し引き、ドル未満を切り捨てた価格が、**地域価格** のラベルとともに表示されます（[価格と地域別価格](/docs/features/pricing-models)）。Polar 自身が割引を適用することはありません。価格を送るのはライセンスの `startCheckout` です。決済セッションはこの価格を `prices` に、そのセッションでだけ有効なプランの製品の固定価格として持つため、製品自体の価格は変わりません。[アップグレード](/docs/features/licences#upgrades)も同じ方法で価格を送ります。ライセンスの決済は `PPP_TIERS`（`src/modules/license/license.pricing.ts`）の区分で課金し、そこにある区分と国も割合も同じ割引が Polar にない間は `polar:verify` が失敗します。
 
 ## Webhook
 
@@ -162,7 +162,7 @@ bun run polar:verify:production
 
 - 環境ファイルにすべての Polar のキーが設定されており、開発とプレビューでは `POLAR_SERVER=sandbox`、本番では `POLAR_SERVER=production` になっていること。
 - 組織で決済画面のローカライズがオンになっており、デフォルトの税の扱いが所在地に基づく設定になっていて、環境のすべてのホストに決済画面の埋め込みを許可していること。
-- 各 `POLAR_PRODUCT_ID_*` が、アーカイブ済みでもサブスクリプションでもない組織の製品を指し、その価格が固定価格で、`DEFAULT_CURRENCY_CODE` 建てで、ライセンスの決済がまだ課金に使う `TIER_PRICES` と等しいこと。
+- 各 `POLAR_PRODUCT_ID_*` が、アーカイブ済みでもサブスクリプションでもない組織の製品を指し、その価格が固定価格で、`DEFAULT_CURRENCY_CODE` 建てで、ライセンスの決済が課金に使う `TIER_PRICES` と等しいこと。
 - 各製品にライセンスキーの特典がちょうど 1 つあり、その特典が `LICENSE_ACTIVATION_LIMITS` にあるプランの上限を持ち、有効期限も使用回数の上限もないこと。
 - 各製品が、`WITHDRAWAL_CONSENT_FIELD` のラベルを持つチェックボックスのフィールド <RepositoryFact name="licenseWithdrawalConsentField" /> を必須にしていること。
 - 各地域割引がすべてのプランの製品からパーセントを差し引き、ISO の国コードだけを挙げ、ほかの割引と国が重ならないこと。また、`PPP_TIERS` の各区分に、その国と割合を持つ地域割引があること。

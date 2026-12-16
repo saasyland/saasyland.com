@@ -1,6 +1,7 @@
 ---
-title: "Formularios y validación"
+title: "Añadir un formulario"
 description: "Crea formularios con TanStack Form, campos de shadcn y el esquema Zod del módulo que también aplica el servidor."
+metaTitle: "Añadir un formulario con TanStack Form y Zod"
 ---
 
 Los formularios siguen el patrón de shadcn para TanStack Form: `useForm` con el esquema Zod del módulo, render props de `form.Field`, componentes `Field` de shadcn y una mutation para el envío. La función de servidor vuelve a validar el mismo esquema, así que la comprobación en el cliente solo sirve para dar feedback.
@@ -106,9 +107,9 @@ export const NewsletterForm = (): JSX.Element => {
 - Un campo muestra su error en cuanto el visitante lo ha abandonado o ha intentado enviar, nunca mientras sigue escribiendo: `isFieldInvalid(field)` de `src/integrations/tanstack-form/form.fields.ts`, que es `field.state.meta.isBlurred && !field.state.meta.isValid`. Ese valor establece `data-invalid` en `Field`, `aria-invalid` en el input y si el error se renderiza, así que los tres cambian a la vez.
 - Una vez que aparece el error, cada cambio vuelve a validar el campo, así que el error desaparece con la pulsación que corrige el valor. No uses `isTouched`: TanStack Form lo establece con la primera pulsación.
 - La información en vivo que premia el progreso, como `PasswordRequirements`, lee los valores directamente y se actualiza desde la primera pulsación.
-- El input siempre apunta `aria-describedby` al id de su error, `<input id>-error`, y `ValidationFieldError` renderiza ese elemento con ese id solo mientras el campo no es válido. Los navegadores ignoran una referencia a un elemento que no existe, así que el campo no tiene descripción mientras es válido.
+- El input siempre apunta `aria-describedby` al id de su error, `<input id>-error`. Un campo pasa ese id a `ValidationFieldError`, que solo se renderiza mientras el campo no es válido, como hace `UserTextField` en `src/presentation/components/custom/admin/users/user-text-field.tsx`. Los navegadores ignoran una referencia a un elemento que no existe, así que el campo no tiene descripción mientras es válido. El formulario del boletín de arriba, en cambio, mantiene un elemento vacío con ese id bajo su campo de una sola línea, para que la fila conserve su altura cuando aparece un error.
 - Los mensajes de Zod son claves de traducción, como `emailInvalid`. `fieldErrorMessage` toma el primero y `ValidationFieldError` renderiza `<namespace>.<key>` con la entrada correspondiente de `params`, por ejemplo `max` (<RepositoryFact name="emailMaxLength" />) para `emailMaxLength`. Una clave inexistente recurre a `errors.codes.VALIDATION`.
-- Los formularios pasan `auth.validations`, que precargan los layouts `auth` y `admin` y que la funcionalidad del boletín añade al layout `_marketing` para su formulario, salvo los formularios de cursos de la administración, que pasan `course.validations` desde el layout `admin.courses.tsx`, el formulario de desistimiento, que pasa `withdrawal.validations` desde los layouts `_marketing` y `app`, y el formulario de los números del boletín, que pasa `newsletter-issue.validations` desde la ruta `admin.newsletter_.compose.tsx`. La ruta debe cargar el espacio de nombres que usa un formulario.
+- Un formulario pasa a `ValidationFieldError` el espacio de nombres que contiene los mensajes de su esquema, como `course.validations` para los esquemas de cursos o `auth.validations` para los de `auth.zod.ts`. El layout o la ruta que renderiza el formulario incluye ese espacio de nombres en `NAMESPACES`, así que los mensajes ya están cargados antes de que aparezca el primer error.
 - Los errores del servidor pasan por `useErrorMessage()` en el `onError` de la mutation.
 
 ## Envío

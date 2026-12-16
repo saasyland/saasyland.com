@@ -1,7 +1,7 @@
 ---
-title: "Стан в URL"
+title: "Збереження стану сторінки в URL"
 description: "Зберігайте вкладки, режими перегляду й одноразові токени у валідованих параметрах пошуку."
-metaTitle: "Стан в URL у валідованих параметрах пошуку"
+metaTitle: "Стан сторінки у валідованих параметрах пошуку"
 metaDescription: "Зберігайте вкладки, режими перегляду й одноразові токени у валідованих параметрах пошуку, щоб перезавантаження чи посилання відкривали той самий екран."
 ---
 
@@ -18,7 +18,7 @@ export const settingsSearchSchema = zod.object({
 })
 ```
 
-`src/routes/app.settings.tsx` передає цю схему у `validateSearch` і прибирає типову вкладку з URL за допомогою `stripSearchParams({ tab: SETTINGS_TAB.PROFILE })`, тож `/app/settings` лишається канонічною адресою розділу **Профіль**.
+`src/routes/app.settings.tsx` передає цю схему у `validateSearch`, а його middleware параметрів пошуку спершу прибирають через `onlyDeclaredSearch(settingsSearchSchema)` з `src/lib/search-params.ts` кожен параметр, який схема не оголошує, а потім через `stripSearchParams({ tab: SETTINGS_TAB.PROFILE })` типову вкладку, тож `/app/settings` лишається канонічною адресою розділу **Профіль**.
 
 ## Читайте їх
 

@@ -4,7 +4,7 @@ description: "Ajoutez une opération : une fonction serveur avec ses options de
 metaTitle: "Ajouter un cas d’usage et sa fonction serveur"
 ---
 
-Un cas d’usage est une opération sur une table. Il se trouve dans `src/modules/<table>/use-cases/<operation>.ts` et exporte la fonction serveur ainsi que les options utilisées par les composants. [Fonctions serveur](/docs/guides/server-functions) présente les briques de base.
+Un cas d’usage est une opération sur une table. Il se trouve dans `src/modules/<table>/use-cases/<operation>.ts` et exporte la fonction serveur ainsi que les options utilisées par les composants. [Fonctions serveur et erreurs](/docs/conventions/server-functions) présente les briques de base.
 
 ## Écrire une mutation
 
@@ -48,7 +48,7 @@ export const createCategoryMutation = mutationOptions({
 ```
 
 - Les écritures utilisent `method: "POST"`, les lectures `method: "GET"`.
-- Le middleware protège l’appel : `authorized(permission)` pour les utilisateurs connectés disposant d’une permission, `authorized()` pour tout utilisateur connecté, `withRateLimit(kind, RATE_LIMITS.SENSITIVE)` pour les opérations publiques.
+- Le middleware protège l’appel : ici `authorized({ category: ["create"] })`, si bien que seul un rôle disposant de cette permission crée une catégorie. Le tableau des middlewares de [Fonctions serveur et erreurs](/docs/conventions/server-functions) indique quel middleware prend chaque type d’opération.
 - Le validateur analyse le schéma du module ; le handler reçoit les `data` validées.
 - Le handler renvoie directement le résultat. Les opérations sur les données de l’appelant lisent l’utilisateur dans `context.auth.user.id`, jamais dans l’entrée.
 
@@ -78,7 +78,7 @@ if (row === undefined) {
 }
 ```
 
-Les codes sont `AUTH_API_ERROR`, `CONFLICT`, `FORBIDDEN`, `INTERNAL_ERROR`, `NOT_FOUND`, `TOO_MANY_REQUESTS`, `UNAUTHORIZED` et `VALIDATION`. `authorized` et `withRateLimit` transforment les erreurs de l’API Better Auth en `AUTH_API_ERROR` avec la clé d’erreur d’authentification. Le middleware `withRequest`, que les deux incluent, ne transmet que le code d’un `AppError`, plus la clé d’erreur d’authentification pour `AUTH_API_ERROR`, transforme les erreurs Zod en `VALIDATION` et journalise toute autre erreur avant de la remplacer par `INTERNAL_ERROR`.
+Le tableau des erreurs de [Fonctions serveur et erreurs](/docs/conventions/server-functions) liste chaque code avec le cas où le lever, et indique ce que le middleware envoie au navigateur.
 
 ## L’utiliser dans un composant
 

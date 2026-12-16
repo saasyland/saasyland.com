@@ -62,7 +62,7 @@ Utwórz po jednym produkcie dla każdego pakietu: zakup jednorazowy, a nie subsk
 | Komplet  | `POLAR_PRODUCT_ID_COMPLETE` | <TierPrice tier="complete" /> | <ActivationLimit tier="complete" /> |
 | Agencja  | `POLAR_PRODUCT_ID_AGENCY`   | <TierPrice tier="agency" />   | <ActivationLimit tier="agency" />   |
 
-Polar przechowuje cenę w najmniejszych jednostkach waluty, w przypadku dolarów amerykańskich w centach. Strona pokazuje pierwszą stałą cenę każdego produktu, który nie jest zarchiwizowany. Dopóki płatność za licencję nie odczytuje cen również z Polara, `TIER_PRICES` w `src/data/license.ts` przechowuje dla niej te same ceny, a `polar:verify` przelicza je na najmniejsze jednostki i zgłasza błąd, dopóki różnią się od cen w Polarze. Zarchiwizowane ceny pomija.
+Polar przechowuje cenę w najmniejszych jednostkach waluty, w przypadku dolarów amerykańskich w centach. Strona pokazuje pierwszą stałą cenę każdego produktu, który nie jest zarchiwizowany. Płatność za licencję nalicza ceny z `TIER_PRICES` (`src/data/license.ts`), więc `polar:verify` przelicza je na najmniejsze jednostki i zgłasza błąd, dopóki różnią się od cen w Polarze. Zarchiwizowane ceny pomija.
 
 ## Klucze licencyjne
 
@@ -113,7 +113,7 @@ Wpis `*.saasyland.com` obejmuje `preview.saasyland.com`, ale nie `saasyland.com`
 
 Każdy przedział regionalny to rabat w Polarze. Utwórz po jednym rabacie procentowym na przedział, bez kodu, obejmujący wszystkie produkty pakietów, i nadaj mu klucz metadanych `regional_pricing_countries` (`POLAR_DISCOUNT_METADATA.REGIONAL_COUNTRIES` w `src/integrations/polar/polar.constants.ts`) z kodami krajów przedziału według ISO 3166-1, rozdzielonymi przecinkami, na przykład `PL, CZ, BR`. Kraj należy co najwyżej do jednego przedziału. Rabaty bez tego klucza pozostają nietknięte.
 
-Strona odczytuje przedziały razem z cenami: kupujący z kraju objętego przedziałem widzi cenę każdego pakietu pomniejszoną o procent przedziału i zaokrągloną w dół do pełnych dolarów, obok etykiety **Cena regionalna** ([Ceny i ceny regionalne](/docs/features/pricing-models)). Polar nigdy sam nie stosuje tego rabatu. `startCheckout` licencji wysyła gotową cenę: płatność przekazuje ją w `prices` jako stałą cenę produktu pakietu obowiązującą tylko w tej płatności, więc produkt zachowuje własną cenę. [Przejście na wyższy pakiet](/docs/features/licences#upgrades) wysyła swoją cenę w ten sam sposób. Dopóki płatność za licencję nie odczytuje przedziałów z Polara, nalicza ceny według przedziałów z `PPP_TIERS` (`src/modules/license/license.pricing.ts`), a `polar:verify` zgłasza błąd, dopóki któryś z tych przedziałów nie ma w Polarze rabatu z tymi samymi krajami i tym samym procentem.
+Strona odczytuje przedziały razem z cenami: kupujący z kraju objętego przedziałem widzi cenę każdego pakietu pomniejszoną o procent przedziału i zaokrągloną w dół do pełnych dolarów, obok etykiety **Cena regionalna** ([Ceny i ceny regionalne](/docs/features/pricing-models)). Polar nigdy sam nie stosuje tego rabatu. `startCheckout` licencji wysyła gotową cenę: płatność przekazuje ją w `prices` jako stałą cenę produktu pakietu obowiązującą tylko w tej płatności, więc produkt zachowuje własną cenę. [Przejście na wyższy pakiet](/docs/features/licences#upgrades) wysyła swoją cenę w ten sam sposób. Płatność za licencję nalicza ceny według przedziałów z `PPP_TIERS` (`src/modules/license/license.pricing.ts`), a `polar:verify` zgłasza błąd, dopóki któryś z tych przedziałów nie ma w Polarze rabatu z tymi samymi krajami i tym samym procentem.
 
 ## Webhook
 
@@ -162,7 +162,7 @@ Każdy skrypt odczytuje klucze Polara z `.env.<environment>` i wysyła wyłączn
 
 - plik środowiskowy ustawia każdy klucz Polara, z `POLAR_SERVER=sandbox` dla trybu deweloperskiego i preview oraz `POLAR_SERVER=production` dla produkcji;
 - lokalizacja płatności jest włączona dla organizacji, jej domyślny sposób naliczania podatku zależy od lokalizacji, a organizacja pozwala każdemu hostowi środowiska osadzać swoją płatność;
-- każdy `POLAR_PRODUCT_ID_*` wskazuje produkt organizacji, który nie jest zarchiwizowany ani nie jest subskrypcją, a jego ceny są stałe, w `DEFAULT_CURRENCY_CODE` i równe `TIER_PRICES`, według których płatność za licencję wciąż nalicza cenę;
+- każdy `POLAR_PRODUCT_ID_*` wskazuje produkt organizacji, który nie jest zarchiwizowany ani nie jest subskrypcją, a jego ceny są stałe, w `DEFAULT_CURRENCY_CODE` i równe `TIER_PRICES`, według których płatność za licencję nalicza cenę;
 - każdy produkt ma dokładnie jeden benefit kluczy licencyjnych z limitem pakietu z `LICENSE_ACTIVATION_LIMITS`, bez wygaśnięcia i bez limitu użycia;
 - każdy produkt wymaga pola wyboru <RepositoryFact name="licenseWithdrawalConsentField" /> z etykietą z `WITHDRAWAL_CONSENT_FIELD`;
 - każdy rabat regionalny odejmuje procent od wszystkich produktów pakietów, wymienia wyłącznie kody krajów ISO i nie dzieli żadnego kraju z innym rabatem, a każdy przedział z `PPP_TIERS` ma rabat regionalny ze swoimi krajami i swoim procentem;

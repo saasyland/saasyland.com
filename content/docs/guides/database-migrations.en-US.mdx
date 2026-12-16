@@ -1,5 +1,5 @@
 ---
-title: "Database migrations"
+title: "Change the database schema"
 description: "Change a Drizzle schema, generate the SQL migration and apply it to each D1 database."
 ---
 
@@ -14,21 +14,8 @@ Cloudflare D1 (SQLite) is the application database. Module schemas use `drizzle-
 bun run db:generate
 ```
 
-3. Review the generated file and commit it together with the schema change.
-4. Apply it to the database you work against. `bun run dev` applies it to the local development database when it starts; `deploy:preview`, `deploy:production` and CI apply it to the preview or production database before deploying.
-
-## Commands
-
-| Command                         | Database                                                                                                  |
-| ------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `bun run db:migrate:local`      | Local development database in `.cloudflare/state`; `bun run dev` and `bun run db:seed:local` run it first |
-| `bun run db:reset:local`        | Deletes the local development database, then migrates it again                                            |
-| `bun run db:migrate:test`       | Local test database in `.cloudflare/test-state`, used by Playwright and the isolated preview              |
-| `bun run db:reset:test`         | Deletes `.cloudflare/test-state`, then migrates and seeds the local test database again                   |
-| `bun run db:migrate:preview`    | Remote preview database                                                                                   |
-| `bun run db:migrate:production` | Remote production database                                                                                |
-
-`bun run db:migrations:local`, `db:migrations:preview` and `db:migrations:production` list the migrations a database has not applied yet. `bun run db:studio:local` opens Drizzle Studio on the local database file. `db:studio:preview` and `db:studio:production` open it on a remote database, and the `db:introspect:*` scripts introspect it, both over the D1 HTTP API with `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_DATABASE_ID` and `CLOUDFLARE_ACCESS_TOKEN` from the matching environment file. See [Database](/docs/tooling/database).
+3. Review the generated file and commit it together with the schema change. A migration that creates a table `__new_<table>` rebuilds the table `<table>`: drizzle-kit creates a new one, copies every row into it and drops the old one, so check that the rebuild is the change you meant. A person reviews every file in `src/integrations/drizzle-orm/migrations/`, because CI applies it to the production database once the pull request merges, and it cannot be undone.
+4. Apply it to the database you work against. `bun run dev` applies it to the local development database when it starts; `deploy:preview`, `deploy:production` and CI apply it to the preview or production database before deploying. [Database](/docs/tooling/database) lists the commands that apply and list the migrations of each database.
 
 ## Schema conventions
 
@@ -39,8 +26,4 @@ bun run db:generate
 
 ## Tests
 
-The test D1 binding applies every SQL file in the migrations folder to an in-memory SQLite database, so D1-backed tests run against the migrated schema. `src/integrations/drizzle-orm/__test__/` checks that the schema, its indexes and its foreign keys materialize. Its `migrations.test.ts` holds the migration that adds the `order` and `subscription` tables to `CREATE` statements for those tables and their indexes, and checks, on a database migrated up to the migration before it, that every earlier table and index stays as it was. It holds the migration that adds the licence records to three `ALTER TABLE … ADD` statements of nullable columns, and checks that every other table, every index and an existing licence stay as they were, with the new columns empty. It holds the migration that adds the course content to one `CREATE TABLE` and one `CREATE INDEX` for `lesson_attachment` followed only by `ALTER TABLE … ADD` statements of columns with defaults, checks that every other table and index and an existing course, chapter, lesson and video stay as they were with the new columns at their defaults, and that deleting a lesson deletes its materials. It holds the migration that records the first paid lesson to two `ALTER TABLE … ADD` statements of nullable columns on `license`, and checks that every other table, every index and an existing licence stay as they were, with the new columns empty. See [Writing tests](/docs/testing/writing-tests).
-
-## Existing PostgreSQL data
-
-These migrations create the SQLite schema only. Moving data from an earlier PostgreSQL installation needs a separate, reviewed export and import.
+The test D1 binding applies every SQL file in the migrations folder to an in-memory SQLite database, so D1-backed tests run against the migrated schema. `src/integrations/drizzle-orm/__test__/migrations.test.ts` checks, for each migration that changed tables holding data, that every other table, index and row stays as it was. See [Writing tests](/docs/testing/writing-tests).

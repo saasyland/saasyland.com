@@ -25,7 +25,7 @@ Sobald die Pakete installiert sind, führt das Lifecycle-Skript `prepare` Folgen
 2. `scripts/verify-git-hooks.ts`, das die Installation scheitern lässt, wenn Git diesen Dispatcher nicht ausführen würde, und den Befehl ausgibt, der das behebt.
 3. `bun run typegen`: `cf workers types --mode development` erzeugt die Worker-Typen in `.cloudflare/types/index.d.ts` aus `cloudflare.config.ts`, und `generate:cn` erzeugt die Tabellen für das Zusammenführen von Klassen in `.source/cn-tables.ts`. `bun run check` prüft die Typen des Codes gegen die Worker-Typen und läuft daher direkt nach der Installation durch. `cf workers types` liest die Typen der Laufzeit aus einem lokalen `workerd`, dieser Schritt braucht also kein Netzwerk.
 
-Jeder Git-Worktree ist ein eigener Checkout mit eigenem `node_modules` und eigenem Dispatcher, führe die Installation also auch in jedem neuen Worktree aus; [Git und Pull-Requests](/docs/conventions/git-workflow#hooks-in-every-worktree) erklärt, warum.
+Jeder Git-Worktree ist ein eigener Checkout mit eigenem `node_modules` und eigenem Dispatcher. `git worktree add` führt den Hook `post-checkout` aus, der beides im neuen Worktree installiert; [Git und Pull-Requests](/docs/conventions/git-workflow#hooks-in-every-worktree) erklärt, warum.
 
 ## Das Ergebnis prüfen
 
@@ -73,4 +73,4 @@ Setze `core.hooksPath` nie auf einen anderen Wert und übergib Git nie `-c core.
 
 ## Weiter
 
-Konfiguriere deine [Umgebungsvariablen](/docs/getting-started/environment-variables) oder geh direkt zur isolierten Preview unter [Erster Start](/docs/getting-started/first-run).
+Weiter geht es mit [Erster Start](/docs/getting-started/first-run).

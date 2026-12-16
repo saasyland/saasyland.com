@@ -34,6 +34,7 @@ Ouvrez <RepositoryFact name="localServerOrigin" /> et connectez-vous avec l’un
     [Prérequis](/docs/getting-started/prerequisites) : Bun, Node.js et Git, et les comptes que demande chaque façon de lancer l’application.
   </Step>
   <Step>[Installation](/docs/getting-started/installation) : installez les dépendances, les hooks Git et les fichiers générés.</Step>
+  <Step>[Premier lancement](/docs/getting-started/first-run) : démarrez la préversion de test ou le serveur de développement.</Step>
   <Step>
     [Variables d’environnement](/docs/getting-started/environment-variables) : remplissez le fichier d’environnement du serveur de
     développement ou d’un déploiement.
@@ -42,26 +43,29 @@ Ouvrez <RepositoryFact name="localServerOrigin" /> et connectez-vous avec l’un
     [Configurer Polar](/docs/getting-started/polar-setup) : créez les produits, les clés de licence, la case de consentement et les
     webhooks, puis vérifiez-les.
   </Step>
-  <Step>[Premier lancement](/docs/getting-started/first-run) : démarrez la préversion de test ou le serveur de développement.</Step>
   <Step>
-    [Commandes du quotidien](/docs/getting-started/project-scripts) : le serveur de développement, les tests et les contrôles avant une pull
-    request.
+    [Commandes du quotidien](/docs/getting-started/everyday-commands) : le serveur de développement, les tests et les contrôles avant une
+    pull request.
   </Step>
-  <Step>[Déployer une préversion](/docs/getting-started/deploy-preview) : provisionnez les ressources Cloudflare et déployez.</Step>
+  <Step>[Appliquer votre marque](/docs/getting-started/rebrand) : le nom, les domaines et le slug qu’utilise le déploiement.</Step>
+  <Step>
+    [Déployer une préversion](/docs/getting-started/deploy-preview) : provisionnez les ressources Cloudflare, déployez et créez le premier
+    administrateur.
+  </Step>
 </Steps>
 
-La préversion de test ne demande que les prérequis, l’installation et le premier lancement. Le serveur de développement demande en plus les variables d’environnement et le sandbox de Polar, et un déploiement, les ressources Cloudflare.
+La préversion de test ne demande que les prérequis, l’installation et le premier lancement. Le serveur de développement demande en plus les variables d’environnement et le sandbox de Polar, et un déploiement, votre marque et les ressources Cloudflare.
 
 ## Comment savoir que tout fonctionne
 
 - **Préversion de test :** `bun run start:test` sert le site sur <RepositoryFact name="localServerOrigin" />, et un administrateur de test peut ouvrir `/admin`.
 - **Serveur de développement :** `bun run dev` démarre avec le rechargement à chaud, et vous pouvez vous connecter en tant que <RepositoryFact name="localAdminEmail" />, l’administrateur que crée `bun run db:seed:local`.
 - **Déploiement de préversion :** `bun run deploy:preview` se termine par `scripts/verify-deployment.ts`, qui demande les pages en ligne et lance la connexion avec chaque fournisseur, et s’achève sans erreur.
-- **Une modification de votre part :** `bun run check`, `bun run test:coverage` et `bun run build:test` se terminent avec le code 0, comme le décrit [Commandes du quotidien](/docs/getting-started/project-scripts).
+- **Une modification de votre part :** `bun run check`, `bun run test:coverage` et `bun run build:test` se terminent avec le code 0, comme le décrit [Commandes du quotidien](/docs/getting-started/everyday-commands).
 
 ## Quand une étape échoue
 
-[Installation](/docs/getting-started/installation#common-problems), [Prérequis](/docs/getting-started/prerequisites#common-problems) et [Commandes du quotidien](/docs/getting-started/project-scripts#common-problems) listent les erreurs de leur étape et la façon de les corriger. [Dépannage](/docs/reference/troubleshooting) rassemble les erreurs du développement, des tests et des déploiements, dont chaque contrôle qui peut arrêter `deploy:preview`.
+[Installation](/docs/getting-started/installation#common-problems), [Prérequis](/docs/getting-started/prerequisites#common-problems) et [Commandes du quotidien](/docs/getting-started/everyday-commands#common-problems) listent les erreurs de leur étape et la façon de les corriger. [Dépannage](/docs/reference/troubleshooting) rassemble les erreurs du développement, des tests et des déploiements, dont chaque contrôle qui peut arrêter `deploy:preview`.
 
 ## Après la mise en place
 

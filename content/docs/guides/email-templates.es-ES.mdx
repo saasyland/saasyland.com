@@ -1,10 +1,10 @@
 ---
-title: "Plantillas de correo"
+title: "Enviar un correo"
 description: "Escribe plantillas de React Email con mensajes traducidos y envíalas desde casos de uso a través de Resend."
-metaTitle: "Plantillas de correo con React Email y Resend"
+metaTitle: "Enviar un correo con React Email y Resend"
 ---
 
-Un correo tiene tres partes: una plantilla en `src/presentation/emails/`, un espacio de nombres de mensajes en `messages/<locale>/emails.<name>.json` y el caso de uso que carga los mensajes, renderiza la plantilla y la envía. La página [Resend](/docs/integrations/resend) enumera cada plantilla con el caso de uso que la envía.
+Un correo tiene tres partes: una plantilla en `src/presentation/emails/`, un espacio de nombres de mensajes en `messages/<locale>/emails.<name>.json` y el caso de uso que carga los mensajes, renderiza la plantilla y la envía. [Correo transaccional](/docs/features/email) enumera cada plantilla con el caso de uso que la envía, el idioma en que se envía cada una y los correos a los que se aplica el límite por destinatario.
 
 ## Plantilla
 
@@ -117,22 +117,12 @@ export const sendVerifyEmail = async ({
 
 El correo de verificación usa una clave nueva en cada envío, `crypto.randomUUID()`, igual que los correos de cuenta existente y de contraseña cambiada: Better Auth firma sus tokens de verificación con marcas de tiempo de segundos enteros, así que un registro y un inicio de sesión en el mismo segundo llevan el mismo token, y Resend trataría el segundo correo como un reintento del primero.
 
-## Quién envía qué
-
-- Los hooks de Better Auth en `src/integrations/better-auth/auth.server.ts` llaman directamente a los casos de uso: `sendVerifyEmail` para `emailVerification.sendVerificationEmail` y para los registros repetidos de cuentas sin verificar, `sendExistingAccountEmail` para los registros repetidos de cuentas verificadas, `sendResetPasswordEmail` para `emailAndPassword.sendResetPassword`, `sendPasswordChangedEmail` para `emailAndPassword.onPasswordReset`, `sendChangeEmailConfirmationEmail` para `user.changeEmail` y `sendDeleteAccountEmail` para `user.deleteUser.sendDeleteAccountVerification`.
-- Las peticiones de Better Auth llegan a `/api/auth` sin prefijo de idioma, así que los hooks toman el idioma del correo del `callbackURL` del flujo, una ruta de página localizada, con `extractLocaleFromCallbackURL` o `extractLocaleFromPath` de `src/integrations/use-intl/i18n.paths.ts`. El inglés es el idioma de reserva.
-- Los casos de uso del boletín envían ellos mismos los correos de confirmación y de notificación, por ejemplo `subscribeToNewsletter`.
-- El handler de webhook `onOrderPaid` de la funcionalidad de licencias llama a `sendPurchaseConfirmationEmail` después de conceder la licencia. El correo toma su idioma de `metadata.locale` del pedido, sus enlaces del host que recibió el webhook y su token de idempotencia del ID del pedido de Polar, y un envío fallido hace fallar el handler para que Polar lo reintente.
-- Si un pedido de licencia pagado no corresponde a ninguna cuenta, `onOrderPaid` no concede nada y llama a `sendUnmatchedOrderAlert`, que avisa al propietario del sitio en inglés.
-- `recordWithdrawal`, al que llama `submitWithdrawal`, envía el acuse de recibo de una declaración de desistimiento en el idioma de la página desde la que se envió, y la notificación del desistimiento al propietario del sitio en inglés. Un envío fallido queda registrado y no hace fallar la declaración.
-- `createInvitation` y `resendInvitation` llaman a `sendInvitationEmail` con el idioma que eligió el administrador, guardado en la invitación. Su token de idempotencia es el token del enlace, de modo que cada enlace nuevo es un correo nuevo, y por encima del límite por destinatario falla con `TOO_MANY_REQUESTS` en lugar de omitir el correo.
-- `sendVerifyEmail`, `sendResetPasswordEmail`, `sendExistingAccountEmail` y `subscribeToNewsletter` llaman a `withinRecipientRateLimit` (`src/modules/rate-limit/rate-limit.limiter.ts`) antes de enviar: como máximo <RepositoryFact name="recipientEmailsPerHour" /> correos de cada tipo por dirección y hora, con un hash SHA-256 de la dirección como clave. Por encima del límite registran un aviso y no envían nada. Añade la misma comprobación a cualquier correo que un visitante pueda provocar sin una cuenta.
-
 ## Añade un correo
 
 1. Añade la plantilla en `src/presentation/emails/<name>.tsx` con su `<NAME>_NAMESPACE` exportado.
 2. Añade `messages/<locale>/emails.<name>.json` en todos los idiomas.
 3. Da nombre a su propósito en el objeto `<MODULE>_EMAIL_PURPOSE` del `<module>.constants.ts` del módulo remitente, que `email-purposes.test.ts` compara con los propósitos de todos los demás módulos, y envíalo desde el caso de uso al que pertenece la acción, pasando `idempotency: { purpose, token }` con el token o el id del registro que lo desencadena.
-4. Prueba la plantilla en `src/presentation/emails/__test__/` y el caso de uso con `sendEmail` simulado.
+4. Cuando un visitante pueda provocar el correo sin tener una cuenta, llama a `withinRecipientRateLimit` (`src/modules/rate-limit/rate-limit.limiter.ts`) antes de enviarlo, como hace `sendVerifyEmail` más arriba, y no envíes nada por encima del límite.
+5. Prueba la plantilla en `src/presentation/emails/__test__/`, y prueba el caso de uso contra el doble de prueba de Resend: lee lo que ha enviado con `getSentEmails(address)` de `~/src/platform/testing/mocks/resend`.
 
 Credenciales de Resend: `RESEND_API_KEY` y `RESEND_EMAIL_FROM`. Los tests nunca contactan con Resend.

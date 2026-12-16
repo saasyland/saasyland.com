@@ -13,7 +13,7 @@ Añade la ruta a `ROUTES.ADMIN` en `src/routes.ts`, en su lugar alfabético:
 ANALYTICS: "/admin/analytics",
 ```
 
-Cuando la página pertenece a una funcionalidad que un proyecto puede dejar fuera, añade también el nombre a los `names` de esa funcionalidad en `scripts/features.ts`, para que `bun run check:features` elimine la ruta y todas las entradas que la nombran junto con la funcionalidad.
+Cuando la página pertenece a una funcionalidad que un proyecto puede dejar fuera, añade el archivo de ruta, sus componentes, mensajes, tests y datos e2e a los `files` de esa funcionalidad en `scripts/features.ts`, y la ruta, como `ROUTES.ADMIN.ANALYTICS`, a sus `names`, para que `bun run check:features` los elimine junto con la funcionalidad, igual que todas las entradas que nombran la ruta.
 
 ## 2. Crea el archivo de ruta
 
@@ -85,7 +85,7 @@ Añade una entrada a los `items` de su grupo de la barra lateral en `ADMIN_NAVIG
 { icon: ChartLine, label: "navigation.analytics.admin.analytics", to: ROUTES.ADMIN.ANALYTICS },
 ```
 
-Añade la etiqueta como `admin.analytics` a `messages/<locale>/navigation.analytics.json`, en todos los idiomas. Un grupo nuevo también necesita un valor en `ADMIN_NAVIGATION_GROUP`, un lugar entre los grupos de `ADMIN_NAVIGATION` y `groups.<group>` en `pages.admin.sidebar`. La barra lateral, las migas de pan y la paleta de comandos ⌘K leen `ADMIN_NAVIGATION` (`src/data/navigation.ts`), así que la página aparece en los tres sitios. La página de inicio la cuenta entre las secciones de administración. El vídeo `app-tour` de la página de inicio no la muestra, porque solo muestra la consola de administración que escribe la CLI (consulta `remotion/README.md`). Un tercer segmento de la URL, como `/admin/courses/create`, muestra una miga de pan cuando el `breadcrumbs` de la entrada nombra una etiqueta para él, como `breadcrumbs: { create: "navigation.courses.breadcrumbs.create" }`, y ninguna tercera miga cuando no la nombra.
+Añade la etiqueta como `admin.analytics` a `messages/<locale>/navigation.analytics.json`, en todos los idiomas. Un grupo nuevo también necesita un valor en `ADMIN_NAVIGATION_GROUP`, un lugar entre los grupos de `ADMIN_NAVIGATION` y `groups.<group>` en `pages.admin.sidebar`. La barra lateral, las migas de pan y la paleta de comandos ⌘K leen `ADMIN_NAVIGATION` (`src/data/navigation.ts`), así que la página aparece en los tres sitios. Añade la ruta al menú esperado en `src/data/__test__/navigation.website.test.ts`, y la etiqueta a la fila de la consola de administración de `README.md`, que comprueba `src/__test__/readme.test.ts`. La página de inicio y la página de código abierto cuentan las secciones de administración, así que vuelve a grabar los medios del README con `bun run readme:media`. El vídeo `app-tour` de la página de inicio no la muestra, porque solo muestra la consola de administración que escribe la CLI (consulta `remotion/README.md`). Un tercer segmento de la URL, como `/admin/courses/create`, muestra una miga de pan cuando el `breadcrumbs` de la entrada nombra una etiqueta para él, como `breadcrumbs: { create: "navigation.courses.breadcrumbs.create" }`, y ninguna tercera miga cuando no la nombra.
 
 ## 4. Añade los mensajes de la página
 
@@ -108,4 +108,4 @@ Coloca cada widget, diálogo, formulario y conjunto de columnas de tabla en su p
 
 - El guard del layout controla el acceso a la página. Cada función de servidor que llama la página sigue necesitando `authorized(permission)`; consulta [Roles y permisos](/docs/guides/roles-and-permissions).
 - `/admin` queda fuera del prerenderizado.
-- Añade los tests de ruta de la funcionalidad en `src/routes/__test__/admin-<feature>-routes.component.test.tsx` y `admin-<feature>-loaders.test.ts`, los tests de widgets en `src/presentation/components/custom/admin/__test__/` y la página en `e2e/data/<feature>.pages.ts`, y ejecuta después `bun run check:i18n`, `bun run test:coverage` y `bun run check:features`.
+- Añade los tests de ruta de la funcionalidad en `src/routes/__test__/admin-<feature>-routes.component.test.tsx` y `admin-<feature>-loaders.test.ts`, los tests de widgets en `src/presentation/components/custom/admin/__test__/` y la página en `e2e/data/<feature>.pages.ts`. Enumera cada flujo que añade la página en `e2e/data/<feature>.flows.ts` con la prueba que lo realiza, algo que comprueba `bun run check:flows`, y ejecuta después `bun run check:i18n`, `bun run test:coverage` y `bun run check:features`.

@@ -42,7 +42,7 @@ bun run dev
 
 ## Fix generated files
 
-- Types for Worker bindings, class-name tables or docs content are stale: `bun run typegen`.
+- Types for Worker bindings or class-name tables are stale: `bun run typegen`. Docs content compiles in every `vp dev` and `vp build`.
 - Translations do not resolve: `bun run check:i18n` lists missing keys per locale and keys that do not resolve in their `useTranslations` scope.
 - `bun run clean` removes build output, caches and `.cloudflare`, including the local databases and the generated Worker types; run `db:reset:test` afterwards.
 
@@ -50,10 +50,10 @@ bun run dev
 
 - Run one project or only affected tests: `bun run test:unit`, `bun run test:component`, `bun run test:changed`, `bun run test:watch`.
 - Playwright: `bun run test:e2e:headed` shows the browser and `bun run test:e2e:ui` opens the UI mode. Local runs keep traces of failed tests and open the HTML report on failure.
-- Run the browser suite on a free port of the test build's range when another server holds <RepositoryFact name="localServerOrigin" /> or another worktree runs its suite: `PLAYWRIGHT_BASE_URL=http://127.0.0.1:3027 bun run test:e2e:pr`. [Playwright](/docs/testing/browser-tests#running-beside-other-worktrees) explains how to choose the port.
+- Run the browser suite on a free port of the test build's range when another server holds <RepositoryFact name="localServerOrigin" /> or another worktree runs its suite: `PLAYWRIGHT_BASE_URL=http://127.0.0.1:3027 bun run test:e2e:pr`. [Browser tests](/docs/testing/browser-tests#running-beside-other-worktrees) explains how to choose the port.
 
 ## Related guides
 
 - [Writing tests](/docs/testing/writing-tests)
-- [Database migrations](/docs/guides/database-migrations)
+- [Change the database schema](/docs/guides/database-migrations)
 - [First run](/docs/getting-started/first-run)

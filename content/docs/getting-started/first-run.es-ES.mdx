@@ -35,7 +35,7 @@ bun run dev
 2. Precarga la base de datos local con `db:seed:local`: un administrador, el temario del curso, licencias y un pedido. Antes aplica las migraciones pendientes, así que en la primera ejecución crea la base de datos.
 3. Inicia el servidor e inicia sesión como <RepositoryFact name="localAdminEmail" /> con `LOCAL_ADMIN_PASSWORD` de `.env.development`, o con <RepositoryFact name="localAdminPassword" /> si no está definida. La consola le pide entonces al administrador que active primero la autenticación de dos factores ([Autenticación de dos factores](/docs/features/two-factor#staff)).
 
-`bun run db:studio:local` abre los datos locales en Drizzle Studio. El registro por correo electrónico necesita una configuración de Resend que funcione, porque una cuenta nueva solo inicia sesión con el enlace de su correo de confirmación. [Base de datos](/docs/tooling/database) describe las tres bases de datos, el seed y cómo crear el primer administrador en preview y en producción.
+`bun run db:studio:local` abre los datos locales en Drizzle Studio. El registro por correo electrónico necesita una configuración de Resend que funcione, porque una cuenta nueva solo inicia sesión con el enlace de su correo de confirmación. [Base de datos](/docs/tooling/database) describe las tres bases de datos y el seed, y [Crear el primer administrador](/docs/getting-started/deploy-preview#create-the-first-admin) muestra cómo crearlo en preview y en producción.
 
 ## Guías relacionadas
 

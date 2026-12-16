@@ -13,7 +13,7 @@ Den Pfad in `src/routes.ts` an seiner alphabetischen Stelle in `ROUTES.ADMIN` ei
 ANALYTICS: "/admin/analytics",
 ```
 
-Gehört die Seite zu einem Feature, das ein Projekt weglassen kann, den Namen außerdem in die `names` dieses Features in `scripts/features.ts` eintragen, damit `bun run check:features` den Pfad und jeden Eintrag, der ihn nennt, zusammen mit dem Feature entfernt.
+Gehört die Seite zu einem Feature, das ein Projekt weglassen kann, die Route-Datei, ihre Komponenten, Messages, Tests und E2E-Daten in die `files` dieses Features in `scripts/features.ts` eintragen und den Pfad, etwa `ROUTES.ADMIN.ANALYTICS`, in seine `names`, damit `bun run check:features` sie und jeden Eintrag, der den Pfad nennt, zusammen mit dem Feature entfernt.
 
 ## 2. Route-Datei anlegen
 
@@ -85,7 +85,7 @@ Einen Eintrag zu den `items` seiner Sidebar-Gruppe in `ADMIN_NAVIGATION` (`src/d
 { icon: ChartLine, label: "navigation.analytics.admin.analytics", to: ROUTES.ADMIN.ANALYTICS },
 ```
 
-Die Beschriftung in jeder Locale als `admin.analytics` in `messages/<locale>/navigation.analytics.json` eintragen. Eine neue Gruppe benötigt zusätzlich einen Wert in `ADMIN_NAVIGATION_GROUP`, einen Platz unter den Gruppen von `ADMIN_NAVIGATION` und `groups.<group>` in `pages.admin.sidebar`. Sidebar, Breadcrumbs und die ⌘K-Befehlspalette lesen alle `ADMIN_NAVIGATION` (`src/data/navigation.ts`), sodass die Seite an allen drei Stellen erscheint. Die Landingpage zählt sie zu den Adminbereichen. Das Landingpage-Video `app-tour` zeigt sie nicht, weil es nur den Adminbereich zeigt, den die CLI schreibt (siehe `remotion/README.md`). Ein drittes URL-Segment wie `/admin/courses/create` zeigt einen Breadcrumb, wenn die `breadcrumbs` des Eintrags eine Beschriftung dafür nennen, etwa `breadcrumbs: { create: "navigation.courses.breadcrumbs.create" }`, und keinen dritten Breadcrumb, wenn nicht.
+Die Beschriftung in jeder Locale als `admin.analytics` in `messages/<locale>/navigation.analytics.json` eintragen. Eine neue Gruppe benötigt zusätzlich einen Wert in `ADMIN_NAVIGATION_GROUP`, einen Platz unter den Gruppen von `ADMIN_NAVIGATION` und `groups.<group>` in `pages.admin.sidebar`. Sidebar, Breadcrumbs und die ⌘K-Befehlspalette lesen alle `ADMIN_NAVIGATION` (`src/data/navigation.ts`), sodass die Seite an allen drei Stellen erscheint. Den Pfad in das erwartete Menü in `src/data/__test__/navigation.website.test.ts` eintragen und die Beschriftung in die Zeile des Adminbereichs in `README.md`, die `src/__test__/readme.test.ts` prüft. Die Landingpage und die Open-Source-Seite zählen die Abschnitte des Adminbereichs, deshalb die README-Medien mit `bun run readme:media` neu aufnehmen. Das Landingpage-Video `app-tour` zeigt sie nicht, weil es nur den Adminbereich zeigt, den die CLI schreibt (siehe `remotion/README.md`). Ein drittes URL-Segment wie `/admin/courses/create` zeigt einen Breadcrumb, wenn die `breadcrumbs` des Eintrags eine Beschriftung dafür nennen, etwa `breadcrumbs: { create: "navigation.courses.breadcrumbs.create" }`, und keinen dritten Breadcrumb, wenn nicht.
 
 ## 4. Seiten-Messages hinzufügen
 
@@ -108,4 +108,4 @@ Jedes Widget, jeden Dialog, jedes Formular und jeden Satz Tabellenspalten in ein
 
 - Der Layout-Guard regelt den Seitenzugriff. Jede Server-Funktion, die die Seite aufruft, benötigt trotzdem `authorized(permission)`; siehe [Rollen und Berechtigungen](/docs/guides/roles-and-permissions).
 - `/admin` ist vom Prerendering ausgeschlossen.
-- Route-Tests des Features in `src/routes/__test__/admin-<feature>-routes.component.test.tsx` und `admin-<feature>-loaders.test.ts`, Widget-Tests in `src/presentation/components/custom/admin/__test__/` und die Seite in `e2e/data/<feature>.pages.ts` hinzufügen, danach `bun run check:i18n`, `bun run test:coverage` und `bun run check:features` ausführen.
+- Route-Tests des Features in `src/routes/__test__/admin-<feature>-routes.component.test.tsx` und `admin-<feature>-loaders.test.ts`, Widget-Tests in `src/presentation/components/custom/admin/__test__/` und die Seite in `e2e/data/<feature>.pages.ts` hinzufügen. Jeden Flow, den die Seite hinzufügt, mit dem Test, der ihn durchspielt, in `e2e/data/<feature>.flows.ts` eintragen, was `bun run check:flows` prüft, danach `bun run check:i18n`, `bun run test:coverage` und `bun run check:features` ausführen.

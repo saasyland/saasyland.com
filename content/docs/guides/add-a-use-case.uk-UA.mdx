@@ -4,7 +4,7 @@ description: "Додайте одну операцію: серверну фун�
 metaTitle: "Сценарій використання із серверною функцією"
 ---
 
-Сценарій використання — це одна операція над однією таблицею. Він розміщується в `src/modules/<table>/use-cases/<operation>.ts` і експортує серверну функцію разом із параметрами, які використовують компоненти. Будівельні блоки описано в посібнику [Серверні функції](/docs/guides/server-functions).
+Сценарій використання — це одна операція над однією таблицею. Він розміщується в `src/modules/<table>/use-cases/<operation>.ts` і експортує серверну функцію разом із параметрами, які використовують компоненти. Будівельні блоки описано на сторінці [Серверні функції та помилки](/docs/conventions/server-functions).
 
 ## Напишіть мутацію
 
@@ -48,7 +48,7 @@ export const createCategoryMutation = mutationOptions({
 ```
 
 - Записи використовують `method: "POST"`, читання — `method: "GET"`.
-- Middleware захищає виклик: `authorized(permission)` для користувачів, що увійшли й мають дозвіл, `authorized()` для будь-якого користувача, що увійшов, `withRateLimit(kind, RATE_LIMITS.SENSITIVE)` для публічних операцій.
+- Middleware захищає виклик: тут `authorized({ category: ["create"] })`, тож категорію створює лише роль із цим дозволом. Який middleware потрібен кожному виду операцій, показує таблиця middleware на сторінці [Серверні функції та помилки](/docs/conventions/server-functions).
 - Валідатор розбирає схему модуля, а handler отримує вже провалідовані `data`.
 - Handler повертає результат напряму. Операції з власними даними того, хто викликає, беруть користувача з `context.auth.user.id`, а не з вхідних даних.
 
@@ -78,7 +78,7 @@ if (row === undefined) {
 }
 ```
 
-Коди: `AUTH_API_ERROR`, `CONFLICT`, `FORBIDDEN`, `INTERNAL_ERROR`, `NOT_FOUND`, `TOO_MANY_REQUESTS`, `UNAUTHORIZED` і `VALIDATION`. `authorized` і `withRateLimit` перетворюють помилки API Better Auth на `AUTH_API_ERROR` із ключем помилки автентифікації. Middleware `withRequest`, який входить до обох, передає далі лише код `AppError`, а для `AUTH_API_ERROR` — ще й ключ помилки автентифікації, помилки Zod перетворює на `VALIDATION`, а будь-яку іншу помилку записує в лог і замінює на `INTERNAL_ERROR`.
+Таблиця помилок на сторінці [Серверні функції та помилки](/docs/conventions/server-functions) перелічує всі коди з тим, коли кожен із них кидати, і пояснює, що middleware надсилає в браузер.
 
 ## Використайте його в компоненті
 

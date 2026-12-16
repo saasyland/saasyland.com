@@ -140,16 +140,7 @@ Na preview służą do tego te same dwa polecenia z `preview`. `scripts/backfill
 
 ## Pierwszy administrator [#the-first-admin]
 
-Żaden endpoint, zmienna ani skrypt danych początkowych działający na preview lub produkcji nie nadaje roli `admin`. Na preview i produkcji pierwszego administratora można utworzyć wyłącznie skryptem:
-
-```sh
-vp exec cf auth login
-bun run admin:grant:production you@example.com
-```
-
-1. Zarejestruj się na stronie tym adresem i otwórz link z e-maila weryfikacyjnego.
-2. Zaloguj się przez `vp exec cf auth login` kontem Cloudflare, które może zapisywać do bazy D1 danego środowiska.
-3. Uruchom `bun run admin:grant:preview <email>` lub `bun run admin:grant:production <email>`.
+Żaden endpoint, zmienna ani skrypt danych początkowych działający na preview lub produkcji nie nadaje roli `admin`. Na preview i produkcji pierwszego administratora można utworzyć wyłącznie poleceniem `bun run admin:grant:preview <email>` lub `bun run admin:grant:production <email>`; kolejne kroki opisuje sekcja [Utworzenie pierwszego administratora](/docs/getting-started/deploy-preview#create-the-first-admin).
 
 `scripts/grant-admin.ts` odczytuje konto przez `cf d1 raw`, wypisuje je i odrzuca adres bez konta, konto z niezweryfikowanym adresem e-mail oraz zablokowane konto. Następnie ustawia `role` na `admin` w tym jednym wierszu, ponownie odczytuje konto i je wypisuje. Konto, które już jest administratorem, pozostaje bez zmian.
 
@@ -164,5 +155,5 @@ Kolejnych administratorów wyznacza istniejący administrator w **Administracja 
 ## Powiązane przewodniki
 
 - [D1 i Drizzle](/docs/integrations/cloudflare-d1)
-- [Przewodnik po migracjach bazy danych](/docs/guides/database-migrations)
+- [Zmiana schematu bazy danych](/docs/guides/database-migrations)
 - [Środowisko i bindingi](/docs/tooling/environment)

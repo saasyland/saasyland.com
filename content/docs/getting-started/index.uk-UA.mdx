@@ -34,6 +34,7 @@ bun run start:test
     [Передумови](/docs/getting-started/prerequisites): Bun, Node.js і Git, а також облікові записи, потрібні для кожного способу запуску.
   </Step>
   <Step>[Встановлення](/docs/getting-started/installation): встановлення залежностей, Git-хуків і згенерованих файлів.</Step>
+  <Step>[Перший запуск](/docs/getting-started/first-run): запуск тестового preview або dev-сервера.</Step>
   <Step>
     [Змінні середовища](/docs/getting-started/environment-variables): заповнення файлу середовища для dev-сервера або розгортання.
   </Step>
@@ -41,23 +42,26 @@ bun run start:test
     [Налаштування Polar](/docs/getting-started/polar-setup): створення й перевірка продуктів, ліцензійних ключів, прапорця згоди та
     вебхуків.
   </Step>
-  <Step>[Перший запуск](/docs/getting-started/first-run): запуск тестового preview або dev-сервера.</Step>
-  <Step>[Щоденні команди](/docs/getting-started/project-scripts): dev-сервер, тести й перевірки перед pull request.</Step>
-  <Step>[Розгортання preview](/docs/getting-started/deploy-preview): створення ресурсів Cloudflare і розгортання.</Step>
+  <Step>[Щоденні команди](/docs/getting-started/everyday-commands): dev-сервер, тести й перевірки перед pull request.</Step>
+  <Step>[Ребрендинг вашої копії](/docs/getting-started/rebrand): назва, домени й slug, які використовує розгортання.</Step>
+  <Step>
+    [Розгортання preview](/docs/getting-started/deploy-preview): створення ресурсів Cloudflare, розгортання й створення першого
+    адміністратора.
+  </Step>
 </Steps>
 
-Тестовому preview потрібні лише передумови, встановлення й перший запуск. Dev-серверу потрібні ще змінні середовища та sandbox Polar, а розгортанню також ресурси Cloudflare.
+Тестовому preview потрібні лише передумови, встановлення й перший запуск. Dev-серверу потрібні ще змінні середовища та sandbox Polar, а розгортанню також ваш брендинг і ресурси Cloudflare.
 
 ## Як зрозуміти, що все працює
 
 - **Тестовий preview:** `bun run start:test` віддає сайт на <RepositoryFact name="localServerOrigin" />, і тестовий адміністратор може відкрити `/admin`.
 - **Dev-сервер:** `bun run dev` запускається з гарячим перезавантаженням, і ви можете увійти як <RepositoryFact name="localAdminEmail" />, адміністратор, якого створює `bun run db:seed:local`.
 - **Розгортання preview:** `bun run deploy:preview` завершується скриптом `scripts/verify-deployment.ts`, який запитує живі сторінки й починає вхід через кожного провайдера, і закінчує роботу без помилок.
-- **Ваша власна зміна:** `bun run check`, `bun run test:coverage` і `bun run build:test` завершуються з кодом 0, як описують [Щоденні команди](/docs/getting-started/project-scripts).
+- **Ваша власна зміна:** `bun run check`, `bun run test:coverage` і `bun run build:test` завершуються з кодом 0, як описують [Щоденні команди](/docs/getting-started/everyday-commands).
 
 ## Коли крок не вдається
 
-[Встановлення](/docs/getting-started/installation#common-problems), [Передумови](/docs/getting-started/prerequisites#common-problems) і [Щоденні команди](/docs/getting-started/project-scripts#common-problems) перелічують помилки своїх кроків і способи їх виправити. [Розв'язання проблем](/docs/reference/troubleshooting) збирає помилки розробки, тестів і розгортань, зокрема кожну перевірку, що може зупинити `deploy:preview`.
+[Встановлення](/docs/getting-started/installation#common-problems), [Передумови](/docs/getting-started/prerequisites#common-problems) і [Щоденні команди](/docs/getting-started/everyday-commands#common-problems) перелічують помилки своїх кроків і способи їх виправити. [Розв'язання проблем](/docs/reference/troubleshooting) збирає помилки розробки, тестів і розгортань, зокрема кожну перевірку, що може зупинити `deploy:preview`.
 
 ## Після налаштування
 

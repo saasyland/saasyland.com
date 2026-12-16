@@ -4,7 +4,7 @@ description: "Eine Operation hinzufügen: eine Server-Funktion mit Query- oder M
 metaTitle: "Use-Case mit einer Serverfunktion hinzufügen"
 ---
 
-Ein Use-Case ist eine Operation auf einer Tabelle. Er liegt in `src/modules/<table>/use-cases/<operation>.ts` und exportiert die Server-Funktion zusammen mit den Optionen, die Komponenten verwenden. [Server-Funktionen](/docs/guides/server-functions) erklärt die Bausteine.
+Ein Use-Case ist eine Operation auf einer Tabelle. Er liegt in `src/modules/<table>/use-cases/<operation>.ts` und exportiert die Server-Funktion zusammen mit den Optionen, die Komponenten verwenden. [Serverfunktionen und Fehler](/docs/conventions/server-functions) erklärt die Bausteine.
 
 ## Mutation schreiben
 
@@ -48,7 +48,7 @@ export const createCategoryMutation = mutationOptions({
 ```
 
 - Schreibzugriffe verwenden `method: "POST"`, Lesezugriffe `method: "GET"`.
-- Die Middleware schützt den Aufruf: `authorized(permission)` für angemeldete Benutzer mit einer Berechtigung, `authorized()` für jeden angemeldeten Benutzer, `withRateLimit(kind, RATE_LIMITS.SENSITIVE)` für öffentliche Operationen.
+- Die Middleware schützt den Aufruf: hier `authorized({ category: ["create"] })`, sodass nur eine Rolle mit dieser Berechtigung eine Kategorie anlegt. Welche Middleware jede Art von Operation bekommt, steht in der Middleware-Tabelle von [Serverfunktionen und Fehler](/docs/conventions/server-functions).
 - Der Validator parst das Modulschema; der Handler erhält die geparsten `data`.
 - Der Handler gibt das Ergebnis direkt zurück. Operationen auf den eigenen Daten des Aufrufers lesen den Benutzer aus `context.auth.user.id`, niemals aus der Eingabe.
 
@@ -78,7 +78,7 @@ if (row === undefined) {
 }
 ```
 
-Die Codes sind `AUTH_API_ERROR`, `CONFLICT`, `FORBIDDEN`, `INTERNAL_ERROR`, `NOT_FOUND`, `TOO_MANY_REQUESTS`, `UNAUTHORIZED` und `VALIDATION`. `authorized` und `withRateLimit` wandeln Better-Auth-API-Fehler in `AUTH_API_ERROR` mit dem Auth-Fehlerschlüssel um. Die Middleware `withRequest`, die in beiden enthalten ist, leitet von einem `AppError` nur den Code weiter, bei `AUTH_API_ERROR` auch den Auth-Fehlerschlüssel, wandelt Zod-Fehler in `VALIDATION` um und protokolliert jeden anderen Fehler, bevor sie ihn durch `INTERNAL_ERROR` ersetzt.
+Die Fehlertabelle von [Serverfunktionen und Fehler](/docs/conventions/server-functions) listet jeden Code mit dem Fall auf, in dem du ihn wirfst, und sagt, was die Middleware an den Browser sendet.
 
 ## In einer Komponente verwenden
 

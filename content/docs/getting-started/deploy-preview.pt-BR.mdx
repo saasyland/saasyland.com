@@ -17,9 +17,7 @@ vp exec cf r2 buckets create --name saasyland-preview
 vp exec cf r2 buckets create --name saasyland-bundles-preview
 ```
 
-Em `cloudflare.config.ts`, coloque os novos IDs e nomes no Worker `preview`: o `id` e o `name` de `DB`, o `id` de `CACHE` e o `name` de `MEDIA` e de `BUNDLES`; o Worker `development` nomeia recursos locais e não precisa de alteração. `ANALYTICS` não precisa de nenhum dos comandos acima, porque o Analytics Engine cria o dataset `saasyland_page_views` na primeira gravação. Mantenha os nomes de binding `DB`, `CACHE`, `MEDIA` e `BUNDLES`. Os nomes dos Workers vêm de `APP_SLUG` e `PREVIEW_WORKER`, e os domínios personalizados, de `DEPLOYED_HOSTS`. Para produção, crie recursos separados, incluindo os buckets `saasyland` e `saasyland-bundles`, e atualize o Worker `production`. `BUNDLES` guarda os bundles de templates das versões da CLI, que a release do repositório da CLI envia para o bucket de preview e para o de produção; veja [Publicação dos bundles](/docs/features/cli-licence-api#publishing-bundles). Defina `APP_DOMAIN` em `src/presentation/branding/index.ts`. `DEPLOYED_HOSTS`, em `src/modules/_core/constants/api.ts`, deriva dele os hosts de deploy, `APP_DOMAIN` para produção e `preview.<APP_DOMAIN>` para preview, e é o único lugar em que o código os nomeia: `appHostsForMode` o lê para obter os hosts que o Better Auth e os links da newsletter aceitam, e `scripts/verify-deployment.ts` faz requisições a eles depois de um deploy. Localmente, `appHostsForMode` aceita <RepositoryFact name="localHosts" /> em desenvolvimento e, em teste, esses mais `localhost` e `127.0.0.1` nas portas <RepositoryFact name="testServerFirstPort" /> a <RepositoryFact name="testServerLastPort" />. Edite `DEPLOYED_HOSTS` apenas se o seu host de preview tiver outro nome. As URLs de ambiente em `.github/workflows/deploy-reusable.yml` nomeiam os mesmos hosts, então mantenha-as em sincronia.
-
-Defina `APP_WORKERS_DEV_DOMAIN` em `src/presentation/branding/index.ts` como o subdomínio `workers.dev` da sua conta, para que o build de preview confie no endereço de preview de cada pull request ([CI/CD](/docs/testing/ci)).
+Em `cloudflare.config.ts`, coloque os novos IDs e nomes no Worker `preview`: o `id` e o `name` de `DB`, o `id` de `CACHE` e o `name` de `MEDIA` e de `BUNDLES`; o Worker `development` nomeia recursos locais e não precisa de alteração. `ANALYTICS` não precisa de nenhum dos comandos acima, porque o Analytics Engine cria o dataset `saasyland_page_views` na primeira gravação. Mantenha os nomes de binding `DB`, `CACHE`, `MEDIA` e `BUNDLES`. Os nomes dos Workers vêm de `APP_SLUG` e `PREVIEW_WORKER`, e os domínios personalizados, de `DEPLOYED_HOSTS`; [Aplicar a sua marca](/docs/getting-started/rebrand) define os dois. Para produção, crie recursos separados, incluindo os buckets `saasyland` e `saasyland-bundles`, e atualize o Worker `production`. `BUNDLES` guarda os bundles de templates das versões da CLI, que a release do repositório da CLI envia para o bucket de preview e para o de produção; veja [Publicação dos bundles](/docs/features/cli-licence-api#publishing-bundles).
 
 ## Deploy
 
@@ -33,9 +31,22 @@ bun run deploy:preview
 
 Registre os callbacks de OAuth para o host de preview, conforme listado em [Variáveis de ambiente](/docs/getting-started/environment-variables).
 
+## Criar o primeiro administrador [#create-the-first-admin]
+
+Depois do primeiro deploy nenhuma conta é administradora, então ninguém consegue abrir `/admin`, e no preview e na produção só um script cria o primeiro administrador. Torne a sua própria conta o primeiro administrador:
+
+1. Cadastre-se no preview com o seu endereço e abra o link do e-mail de verificação.
+2. Execute o script, com o login feito por `vp exec cf auth login` como acima:
+
+```sh
+bun run admin:grant:preview you@example.com
+```
+
+`scripts/grant-admin.ts` define o `role` dessa única conta como `admin` no banco de dados de preview e recusa um endereço sem conta, uma conta que não verificou o e-mail e uma conta bloqueada. `bun run admin:grant:production <email>` faz o mesmo na produção. [O primeiro administrador](/docs/tooling/database#the-first-admin) descreve o script por completo e como os administradores seguintes são criados.
+
 ## Deploys automáticos
 
-A CI faz o deploy de todo push para `main` no preview compartilhado e depois em produção, quando as verificações e os testes no navegador já passaram na fila de merge ou nessa mesma execução. O workflow `Preview` faz o deploy manual de uma branch no preview compartilhado. A CI não envia secrets e mantém os que o Worker já tem, então faça primeiro o deploy de um Worker novo uma vez com `bun run deploy:preview`. Os secrets do GitHub necessários estão em [CI/CD](/docs/testing/ci).
+A CI faz o deploy de todo push para `main` no preview compartilhado e depois em produção, quando as verificações e os testes no navegador já passaram na fila de merge ou nessa mesma execução. O workflow `Preview` faz o deploy manual de uma branch no preview compartilhado. A CI não envia secrets e mantém os que o Worker já tem, então faça primeiro o deploy de um Worker novo uma vez com `bun run deploy:preview`. Veja em [A CI e a fila de mesclagem](/docs/testing/ci) os secrets do GitHub necessários.
 
 ## Guias relacionados
 

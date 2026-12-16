@@ -34,25 +34,26 @@ bun run start:test
 <Steps>
   <Step>[前提条件](/docs/getting-started/prerequisites)：Bun、Node.js、Git と、それぞれの動かし方に必要なアカウント。</Step>
   <Step>[インストール](/docs/getting-started/installation)：依存関係、Git フック、生成ファイルのインストール。</Step>
+  <Step>[初回起動](/docs/getting-started/first-run)：テストプレビューまたは開発サーバーの起動。</Step>
   <Step>[環境変数](/docs/getting-started/environment-variables)：開発サーバーまたはデプロイ用の環境ファイルの記入。</Step>
   <Step>[Polar の設定](/docs/getting-started/polar-setup)：商品、ライセンスキー、同意チェックボックス、Webhook の作成と確認。</Step>
-  <Step>[初回起動](/docs/getting-started/first-run)：テストプレビューまたは開発サーバーの起動。</Step>
-  <Step>[よく使うコマンド](/docs/getting-started/project-scripts)：開発サーバー、テスト、プルリクエスト前のチェック。</Step>
-  <Step>[プレビューをデプロイする](/docs/getting-started/deploy-preview)：Cloudflare のリソースの準備とデプロイ。</Step>
+  <Step>[よく使うコマンド](/docs/getting-started/everyday-commands)：開発サーバー、テスト、プルリクエスト前のチェック。</Step>
+  <Step>[自分のブランドに変更する](/docs/getting-started/rebrand)：デプロイが使う名前、ドメイン、スラッグ。</Step>
+  <Step>[プレビューをデプロイする](/docs/getting-started/deploy-preview)：Cloudflare のリソースの準備、デプロイ、最初の管理者の作成。</Step>
 </Steps>
 
-テストプレビューに必要なのは、前提条件、インストール、初回起動だけです。開発サーバーにはさらに環境変数と Polar のサンドボックスが、デプロイには Cloudflare のリソースも必要です。
+テストプレビューに必要なのは、前提条件、インストール、初回起動だけです。開発サーバーにはさらに環境変数と Polar のサンドボックスが、デプロイには自分のブランドと Cloudflare のリソースも必要です。
 
 ## 動作の確認
 
 - **テストプレビュー：**`bun run start:test` が <RepositoryFact name="localServerOrigin" /> でサイトを配信し、シード済みの管理者が `/admin` を開けます。
 - **開発サーバー：**`bun run dev` がホットリロード付きで起動し、`bun run db:seed:local` が作成する管理者 <RepositoryFact name="localAdminEmail" /> でサインインできます。
 - **プレビューのデプロイ：**`bun run deploy:preview` の最後に `scripts/verify-deployment.ts` が公開中のページを取得し、各プロバイダーでのサインインを開始して、エラーなく終了します。
-- **自分の変更：**`bun run check`、`bun run test:coverage`、`bun run build:test` が終了コード 0 で終わります。詳しくは[よく使うコマンド](/docs/getting-started/project-scripts)を参照してください。
+- **自分の変更：**`bun run check`、`bun run test:coverage`、`bun run build:test` が終了コード 0 で終わります。詳しくは[よく使うコマンド](/docs/getting-started/everyday-commands)を参照してください。
 
 ## ステップが失敗したとき
 
-[インストール](/docs/getting-started/installation#common-problems)、[前提条件](/docs/getting-started/prerequisites#common-problems)、[よく使うコマンド](/docs/getting-started/project-scripts#common-problems)に、それぞれのステップで起こるエラーと対処法をまとめています。開発、テスト、デプロイのエラーは、`deploy:preview` を止める可能性のあるすべてのチェックを含めて[トラブルシューティング](/docs/reference/troubleshooting)に集めています。
+[インストール](/docs/getting-started/installation#common-problems)、[前提条件](/docs/getting-started/prerequisites#common-problems)、[よく使うコマンド](/docs/getting-started/everyday-commands#common-problems)に、それぞれのステップで起こるエラーと対処法をまとめています。開発、テスト、デプロイのエラーは、`deploy:preview` を止める可能性のあるすべてのチェックを含めて[トラブルシューティング](/docs/reference/troubleshooting)に集めています。
 
 ## セットアップのあと
 

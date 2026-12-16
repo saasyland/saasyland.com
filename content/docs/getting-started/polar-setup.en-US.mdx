@@ -62,7 +62,7 @@ Create one product per tier: a one-time purchase, not a subscription, with a fix
 | Complete | `POLAR_PRODUCT_ID_COMPLETE` | <TierPrice tier="complete" /> | <ActivationLimit tier="complete" /> |
 | Agency   | `POLAR_PRODUCT_ID_AGENCY`   | <TierPrice tier="agency" />   | <ActivationLimit tier="agency" />   |
 
-Polar stores a price in the currency's minor units, cents for US dollars. The site shows the first fixed price of each product that is not archived. Until the licence checkout reads its prices from Polar too, `TIER_PRICES` in `src/data/license.ts` holds the same prices for it, and `polar:verify` converts them to minor units and fails while they differ from Polar's. It ignores archived prices.
+Polar stores a price in the currency's minor units, cents for US dollars. The site shows the first fixed price of each product that is not archived. The licence checkout charges the prices in `TIER_PRICES` (`src/data/license.ts`), so `polar:verify` converts them to minor units and fails while they differ from Polar's. It ignores archived prices.
 
 ## Licence keys
 
@@ -113,7 +113,7 @@ An entry `*.saasyland.com` covers `preview.saasyland.com` but not `saasyland.com
 
 Each regional band is a discount in Polar. Create one percentage discount per band, without a code, that applies to every tier product, and give it the metadata key `regional_pricing_countries` (`POLAR_DISCOUNT_METADATA.REGIONAL_COUNTRIES` in `src/integrations/polar/polar.constants.ts`) with the band's ISO 3166-1 country codes separated by commas, such as `PL, CZ, BR`. A country belongs to one band at most. Discounts without the key are left alone.
 
-The site reads the bands with the prices: a buyer in a band's country sees each tier's price less the band's percentage, rounded down to whole dollars, beside a **Regional pricing** label ([Prices and regional pricing](/docs/features/pricing-models)). Polar never applies the discount itself. The licence's `startCheckout` sends the price: the checkout carries it in `prices` as a fixed price for the tier's product that holds for that checkout only, so the product keeps its own price. An [upgrade](/docs/features/licences#upgrades) sends its price the same way. Until the licence checkout reads the bands from Polar, it charges the bands in `PPP_TIERS` (`src/modules/license/license.pricing.ts`), and `polar:verify` fails while a band there has no discount in Polar with the same countries and percentage.
+The site reads the bands with the prices: a buyer in a band's country sees each tier's price less the band's percentage, rounded down to whole dollars, beside a **Regional pricing** label ([Prices and regional pricing](/docs/features/pricing-models)). Polar never applies the discount itself. The licence's `startCheckout` sends the price: the checkout carries it in `prices` as a fixed price for the tier's product that holds for that checkout only, so the product keeps its own price. An [upgrade](/docs/features/licences#upgrades) sends its price the same way. The licence checkout charges the bands in `PPP_TIERS` (`src/modules/license/license.pricing.ts`), and `polar:verify` fails while a band there has no discount in Polar with the same countries and percentage.
 
 ## Webhook
 
@@ -162,7 +162,7 @@ Each script reads the Polar keys from `.env.<environment>` and sends only GET re
 
 - the environment file sets every Polar key, with `POLAR_SERVER=sandbox` for development and preview and `POLAR_SERVER=production` for production;
 - checkout localization is on for the organisation, its default tax behaviour is location-based, and it lets every host of the environment embed its checkout;
-- each `POLAR_PRODUCT_ID_*` names a product of the organisation that is neither archived nor a subscription, whose prices are fixed, in `DEFAULT_CURRENCY_CODE` and equal to `TIER_PRICES`, which the licence checkout still charges;
+- each `POLAR_PRODUCT_ID_*` names a product of the organisation that is neither archived nor a subscription, whose prices are fixed, in `DEFAULT_CURRENCY_CODE` and equal to `TIER_PRICES`, which the licence checkout charges;
 - each product has exactly one licence-key benefit with the tier's limit from `LICENSE_ACTIVATION_LIMITS`, no expiration and no usage limit;
 - each product requires the checkbox field <RepositoryFact name="licenseWithdrawalConsentField" /> with the label in `WITHDRAWAL_CONSENT_FIELD`;
 - each regional discount takes a percentage off every tier product, lists only ISO country codes and shares no country with another, and each band of `PPP_TIERS` has a regional discount with its countries and percentage;

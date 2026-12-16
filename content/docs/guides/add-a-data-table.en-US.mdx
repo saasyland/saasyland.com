@@ -87,7 +87,7 @@ The module's Zod schema takes the request as it is. `filters` holds the filtered
 ```ts
 const orderFilters = zod.object({
   country: zod.array(countryCodeField).max(COUNTRY_CODES.length).optional(),
-  customer: searchField.optional(),
+  customer: searchTextField.optional(),
   discount: idField.optional(),
   placedAt: dateRangeField.optional(),
   product: zod.array(idField).max(MAX_FILTER_VALUES).optional(),
@@ -97,12 +97,12 @@ const orderFilters = zod.object({
 
 const getOrders = paginationSchema.extend({
   filters: orderFilters.default({}),
-  search: searchField.default(""),
+  search: searchTextField.default(""),
   sorting: sortingOf(ORDER_SORT_COLUMNS),
 })
 ```
 
-`numberRangeField`, `dateRangeField` and the limits `SEARCH_MAX_LENGTH`, `MAX_SORTED_COLUMNS` and `MAX_FILTER_VALUES` come from `src/modules/_core/utils/` and `src/modules/_core/constants/`, the same values the grid uses, so the search box allows <RepositoryFact name="dataGridSearchMaxLength" /> characters and the grid sorts by up to <RepositoryFact name="dataGridMaxSortedColumns" /> columns. `getOrders` turns each filter into SQL; a range in money compares each order in its own currency with `inMinorUnits`.
+`paginationSchema`, `searchTextField`, `choiceOf` and `sortingOf` come from `src/modules/_core/utils/pagination.ts`, the limits `SEARCH_MAX_LENGTH`, `MAX_SORTED_COLUMNS` and `MAX_FILTER_VALUES` from `src/modules/_core/constants/pagination.ts`, and `idField`, `countryCodeField`, `numberRangeField` and `dateRangeField` from `src/modules/_core/utils/zod-fields.ts`. The grid uses the same limits, so the search box allows <RepositoryFact name="dataGridSearchMaxLength" /> characters and the grid sorts by up to <RepositoryFact name="dataGridMaxSortedColumns" /> columns. `getOrders` turns each filter into SQL; a range in money compares each order in its own currency with `inMinorUnits`.
 
 Prefetch the first page in the route loader with `context.queryClient.query({ ...getOrdersQuery, staleTime: "static" })`; the grid's first request parses to the same query key.
 

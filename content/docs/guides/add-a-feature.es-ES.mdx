@@ -6,12 +6,14 @@ metaTitle: "Nueva funcionalidad: de la tabla a la página"
 
 Una funcionalidad suele tocar todas las capas: un módulo de tabla, sus casos de uso, una ruta, componentes de presentación, mensajes y tests. Los cursos muestran el camino completo: `src/modules/course`, `src/routes/admin.courses.index.tsx` y `src/presentation/components/custom/admin/courses/course-columns.tsx`.
 
+Una funcionalidad que un proyecto puede omitir recibe además una clave en `FEATURE` y una entrada en `FEATURES` en `scripts/features.ts`, con sus `files`, `names` y `requires`, y se suma a un escenario de `FEATURE_SCENARIOS`; después, `bun run check:features` demuestra que el sitio sigue compilando sin ella ([Funcionalidades opcionales](/docs/testing/checks#optional-features)).
+
 ## 1. Modela los datos
 
 Si la funcionalidad guarda datos nuevos, añade un módulo para su tabla y genera la migración.
 
 - [Añadir un módulo](/docs/guides/add-a-module)
-- [Migraciones de base de datos](/docs/guides/database-migrations)
+- [Cambiar el esquema de la base de datos](/docs/guides/database-migrations)
 
 ## 2. Decide quién puede hacer qué
 
@@ -32,23 +34,24 @@ Añade un caso de uso por operación con su middleware, su validador, su handler
 2. Crea un archivo de ruta plano para la página: `src/routes/admin.<feature>.tsx` bajo el layout de administración, `src/routes/app.<feature>.tsx` bajo el layout del cliente con sesión iniciada o `src/routes/_site._marketing.<page>.tsx` para una página pública.
 3. Sigue la convención de rutas: `const NAMESPACE`, `staticData: { namespaces: [NAMESPACE] }`, `head: pageHead(ROUTES.X)`, un loader que espera metadatos, mensajes y los datos de la primera parte de su respuesta en un único `Promise.all` y envía el resto en streaming a los esqueletos de la página, y el esqueleto propio de la página como `pendingComponent`, que el esqueleto del layout también muestra cuando alguien entra en el layout desde otra parte (consulta [Esqueletos de carga](/docs/architecture/delivery-layer#esqueletos-de-carga)).
 4. El guard `beforeLoad` del layout (`requireAdmin` para `/admin`, `requireSignedIn` para `/app`) protege la página. Aun así, las funciones de servidor autorizan cada llamada por su cuenta.
+5. Una página pública añade sus archivos fuente a `PAGE_SOURCES` en `src/lib/page-dates.ts`, que fecha el sitemap a partir de sus commits, así que `bun run build:test` falla mientras no figuren en la lista y no se haya hecho commit de ellos. Añade su ruta a `e2e/data/<feature>.pages.ts`, y a `e2e/specs/small-phone.spec.ts` cuando ninguna página de esa lista tenga el mismo diseño.
 
 - [Añadir una página de administración](/docs/guides/add-an-admin-page)
-- [Estado en la URL](/docs/guides/url-state)
+- [Guardar el estado de la página en la URL](/docs/guides/url-state)
 
 ## 5. Construye la interfaz
 
 Coloca widgets, diálogos, formularios y columnas de tabla en la carpeta plana de la parte del sitio a la que pertenecen, como `src/presentation/components/custom/app/`, o en `src/presentation/components/custom/admin/<feature>/` si es una funcionalidad de la administración, uno por archivo. Cada componente lee sus propias traducciones y datos; la ruta solo los compone.
 
 - [Añadir una cuadrícula de datos](/docs/guides/add-a-data-table)
-- [Formularios y validación](/docs/guides/forms-and-validation)
+- [Añadir un formulario](/docs/guides/forms-and-validation)
 
 ## 6. Añade los mensajes
 
 Crea el espacio de nombres de la página, y si hace falta uno de validación, en todos los idiomas. Los espacios de nombres de página necesitan `metadata.title` y `metadata.description`.
 
-- [Internacionalización e idiomas](/docs/guides/i18n-messages)
-- [Plantillas de correo](/docs/guides/email-templates), si la funcionalidad envía correos
+- [Añadir mensajes traducidos](/docs/guides/i18n-messages)
+- [Enviar un correo](/docs/guides/email-templates), si la funcionalidad envía correos
 
 ## 7. Prueba y verifica
 

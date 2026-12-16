@@ -140,16 +140,7 @@ Für Preview gelten dieselben zwei Befehle mit `preview`. `scripts/backfill-orde
 
 ## Der erste Admin [#the-first-admin]
 
-Kein Endpunkt, keine Variable und kein Seed, der auf Preview oder Produktion läuft, vergibt die Rolle `admin`. Auf Preview und Produktion wird der erste Admin mit einem Skript angelegt, und das ist der einzige Weg:
-
-```sh
-vp exec cf auth login
-bun run admin:grant:production you@example.com
-```
-
-1. Registriere dich auf der Website mit der Adresse und öffne den Link in der Bestätigungs-E-Mail.
-2. Melde dich mit `vp exec cf auth login` bei einem Cloudflare-Konto an, das in die D1-Datenbank der Umgebung schreiben darf.
-3. Führe `bun run admin:grant:preview <email>` oder `bun run admin:grant:production <email>` aus.
+Kein Endpunkt, keine Variable und kein Seed, der auf Preview oder Produktion läuft, vergibt die Rolle `admin`. Auf Preview und Produktion wird der erste Admin mit `bun run admin:grant:preview <email>` oder `bun run admin:grant:production <email>` angelegt, und das ist der einzige Weg; die Schritte stehen unter [Den ersten Admin anlegen](/docs/getting-started/deploy-preview#create-the-first-admin).
 
 `scripts/grant-admin.ts` liest das Konto mit `cf d1 raw`, gibt es aus und lehnt eine Adresse ohne Konto, ein Konto mit unbestätigter E-Mail-Adresse und ein gesperrtes Konto ab. Danach setzt es `role` in dieser einen Zeile auf `admin`, liest das Konto erneut und gibt es aus. Ein Konto, das bereits Admin ist, bleibt unverändert.
 
@@ -164,5 +155,5 @@ Weitere Admins legt ein bestehender Admin unter **Admin → Benutzerverwaltung**
 ## Verwandte Anleitungen
 
 - [D1 und Drizzle](/docs/integrations/cloudflare-d1)
-- [Anleitung zu Datenbankmigrationen](/docs/guides/database-migrations)
+- [Datenbankschema ändern](/docs/guides/database-migrations)
 - [Umgebung und Bindings](/docs/tooling/environment)

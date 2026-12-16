@@ -13,7 +13,7 @@ Ajoutez le chemin à `ROUTES.ADMIN` dans `src/routes.ts`, à sa place dans l’o
 ANALYTICS: "/admin/analytics",
 ```
 
-Quand la page appartient à une fonctionnalité qu’un projet peut retirer, ajoutez aussi le nom aux `names` de cette fonctionnalité dans `scripts/features.ts`, pour que `bun run check:features` retire le chemin et chaque entrée qui le nomme en même temps que la fonctionnalité.
+Quand la page appartient à une fonctionnalité qu’un projet peut retirer, ajoutez le fichier de route, ses composants, ses messages, ses tests et ses données e2e aux `files` de cette fonctionnalité dans `scripts/features.ts`, et le chemin, comme `ROUTES.ADMIN.ANALYTICS`, à ses `names`, pour que `bun run check:features` les retire en même temps que la fonctionnalité, ainsi que chaque entrée qui nomme le chemin.
 
 ## 2. Créer le fichier de route
 
@@ -85,7 +85,7 @@ Ajoutez une entrée aux `items` de son groupe de barre latérale dans `ADMIN_NAV
 { icon: ChartLine, label: "navigation.analytics.admin.analytics", to: ROUTES.ADMIN.ANALYTICS },
 ```
 
-Ajoutez le libellé `admin.analytics` à `messages/<locale>/navigation.analytics.json`, dans toutes les langues. Un nouveau groupe nécessite aussi une valeur dans `ADMIN_NAVIGATION_GROUP`, une place parmi les groupes de `ADMIN_NAVIGATION` et `groups.<group>` dans `pages.admin.sidebar`. La barre latérale, le fil d’Ariane et la palette de commandes ⌘K lisent tous `ADMIN_NAVIGATION` (`src/data/navigation.ts`) : la page apparaît donc aux trois endroits. La page d’accueil la compte parmi les sections de l’administration. La vidéo `app-tour` de la page d’accueil ne l’affiche pas, car elle ne montre que l’administration qu’écrit la CLI (voir `remotion/README.md`). Un troisième segment d’URL, comme `/admin/courses/create`, affiche un élément dans le fil d’Ariane quand les `breadcrumbs` de l’entrée lui donnent un libellé, comme `breadcrumbs: { create: "navigation.courses.breadcrumbs.create" }`, et aucun troisième élément quand ils n’en donnent pas.
+Ajoutez le libellé `admin.analytics` à `messages/<locale>/navigation.analytics.json`, dans toutes les langues. Un nouveau groupe nécessite aussi une valeur dans `ADMIN_NAVIGATION_GROUP`, une place parmi les groupes de `ADMIN_NAVIGATION` et `groups.<group>` dans `pages.admin.sidebar`. La barre latérale, le fil d’Ariane et la palette de commandes ⌘K lisent tous `ADMIN_NAVIGATION` (`src/data/navigation.ts`) : la page apparaît donc aux trois endroits. Ajoutez le chemin au menu attendu dans `src/data/__test__/navigation.website.test.ts`, et le libellé à la ligne de l’administration dans `README.md`, que vérifie `src/__test__/readme.test.ts`. La page d’accueil et la page open source comptent les sections de l’administration : enregistrez donc de nouveau les médias du README avec `bun run readme:media`. La vidéo `app-tour` de la page d’accueil ne l’affiche pas, car elle ne montre que l’administration qu’écrit la CLI (voir `remotion/README.md`). Un troisième segment d’URL, comme `/admin/courses/create`, affiche un élément dans le fil d’Ariane quand les `breadcrumbs` de l’entrée lui donnent un libellé, comme `breadcrumbs: { create: "navigation.courses.breadcrumbs.create" }`, et aucun troisième élément quand ils n’en donnent pas.
 
 ## 4. Ajouter les messages de la page
 
@@ -108,4 +108,4 @@ Placez chaque widget, boîte de dialogue, formulaire et jeu de colonnes de table
 
 - Le garde du layout contrôle l’accès à la page. Chaque fonction serveur appelée par la page a quand même besoin de `authorized(permission)` ; voir [Rôles et permissions](/docs/guides/roles-and-permissions).
 - `/admin` est exclu du prérendu.
-- Ajoutez les tests de route de la fonctionnalité dans `src/routes/__test__/admin-<feature>-routes.component.test.tsx` et `admin-<feature>-loaders.test.ts`, les tests de widgets dans `src/presentation/components/custom/admin/__test__/` et la page dans `e2e/data/<feature>.pages.ts`, puis lancez `bun run check:i18n`, `bun run test:coverage` et `bun run check:features`.
+- Ajoutez les tests de route de la fonctionnalité dans `src/routes/__test__/admin-<feature>-routes.component.test.tsx` et `admin-<feature>-loaders.test.ts`, les tests de widgets dans `src/presentation/components/custom/admin/__test__/` et la page dans `e2e/data/<feature>.pages.ts`. Listez chaque parcours que la page ajoute dans `e2e/data/<feature>.flows.ts` avec le test qui l’exécute, ce que vérifie `bun run check:flows`, puis lancez `bun run check:i18n`, `bun run test:coverage` et `bun run check:features`.

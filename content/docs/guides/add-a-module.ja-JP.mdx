@@ -4,7 +4,7 @@ description: "Drizzle スキーマ、Zod スキーマ、定数、型、ユース
 metaTitle: "モジュールを追加：テーブル、スキーマ、型"
 ---
 
-モジュールは 1 つのデータベーステーブルに対応します。`src/modules/<table>/` は実在するテーブルのためだけに存在し、テーブルを所有しないサーバー関数は `src/lib` か、それを使うルートに置きます。最小の完全な例は `src/modules/category` です。
+モジュールは 1 つのデータベーステーブルに対応します。`src/modules/<table>/` は実在するテーブルのためだけに存在し、テーブルを所有しないサーバー関数は `src/lib` か、それを使うルートに置きます。`src/modules/course` をコピーしてください。テーブルからルート、フォーム、データグリッドまでの流れがすべてそろっています。以下の例では、最小限のファイルだけを持つ `src/modules/category` を使います。
 
 ## ファイル
 
@@ -18,6 +18,8 @@ metaTitle: "モジュールを追加：テーブル、スキーマ、型"
 | `<table>.<concern>.ts`     | 1 つの操作に当たらない任意のコード。`license.webhooks.ts` や `video.playback.ts` など（[モジュールカタログ](/docs/reference/modules)）     |
 | `use-cases/<operation>.ts` | 1 ファイルにつき 1 つのサーバー関数と、そのクエリオプションまたはミューテーションオプション                                                |
 | `__test__/`                | ソースファイル名に合わせたテスト。例：`category.schema.test.ts`、`category.zod.test.ts`                                                    |
+
+定数、スキーマ、型、ユーティリティ、Zod 以外のファイルは、すべてのロケールで[モジュールカタログ](/docs/reference/modules)の「標準セット以外のファイル」に記載してください。記載がないと `src/__test__/module-tables.test.ts` が失敗します。
 
 ## 1. テーブルを定義する
 
@@ -78,7 +80,7 @@ bun run db:generate
 bun run db:migrate:local
 ```
 
-`src/integrations/drizzle-orm/migrations/` に生成された SQL を確認し、スキーマと一緒にコミットします。リモート環境については [データベースマイグレーション](/docs/guides/database-migrations) で説明しています。
+`src/integrations/drizzle-orm/migrations/` に生成された SQL を確認し、[データベーススキーマを変更する](/docs/guides/database-migrations)の手順どおりにスキーマと一緒にコミットします。
 
 ## 4. Zod スキーマを追加する
 
@@ -106,7 +108,7 @@ export const categoryZodSchemas = {
 
 フォームはブラウザーでこれらのスキーマを使って検証するため、このファイルはタプルと上限値を `category.constants.ts` から取り、Drizzle からも `category.schema.ts` からも何もインポートしません。`drizzle-orm` がブラウザーに届くビルドは失敗します。[ORM をブラウザーに入れない](/docs/conventions/performance#keep-the-orm-out-of-the-browser)を参照してください。
 
-すべてのロケールに `messages/<locale>/<table>.validations.json` を追加し、スキーマが使うすべてのキーを含めます。フォームがこれらのキーを表示するのは、そのルートが名前空間をプリロードし、それを `ValidationFieldError` に渡す場合だけです。管理画面のコースのフォームは `course.validations` を、撤回フォームは `withdrawal.validations` を、ニュースレターの号の作成フォームは `newsletter-issue.validations` を、それ以外のフォームは `auth.validations` を使います。
+すべてのロケールに `messages/<locale>/<table>.validations.json` を追加し、スキーマが使うすべてのキーを含めます。これらのスキーマで検証するフォームは `<table>.validations` 名前空間を `ValidationFieldError` に渡し、そのフォームを描画するレイアウトまたはルートは、その名前空間を `NAMESPACES` に列挙します。
 
 ## 5. 定数と型を追加する
 
@@ -145,6 +147,7 @@ export interface Category {
 
 - 操作に権限が必要な場合は、`src/integrations/better-auth/auth.access.ts` の `APP_STATEMENTS` にテーブルのアクションを追加し、`ROLES` でロールに付与します。[ロールと権限](/docs/guides/roles-and-permissions) を参照してください。
 - `use-cases/` の下に、操作ごとに 1 つのファイルを追加します。[ユースケースを追加する](/docs/guides/add-a-use-case) を参照してください。
+- プロジェクトが外せる機能にテーブルが属する場合は、`src/modules/<table>/**` とそのメッセージを、`scripts/features.ts` にあるその機能の `files` に追加します。商品の機能が `src/modules/{category,product}/**` で行っているのと同じです。
 
 ## 7. テストする
 

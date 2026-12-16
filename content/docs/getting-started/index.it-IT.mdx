@@ -32,6 +32,7 @@ Apri <RepositoryFact name="localServerOrigin" /> e accedi con uno degli account 
 <Steps>
   <Step>[Prerequisiti](/docs/getting-started/prerequisites): Bun, Node.js e Git, e gli account che servono per ciascuna modalità.</Step>
   <Step>[Installazione](/docs/getting-started/installation): installa le dipendenze, gli hook Git e i file generati.</Step>
+  <Step>[Primo avvio](/docs/getting-started/first-run): avvia la preview di test o il server di sviluppo.</Step>
   <Step>
     [Variabili d’ambiente](/docs/getting-started/environment-variables): compila il file di ambiente del server di sviluppo o di un deploy.
   </Step>
@@ -39,26 +40,28 @@ Apri <RepositoryFact name="localServerOrigin" /> e accedi con uno degli account 
     [Configurazione di Polar](/docs/getting-started/polar-setup): crea i prodotti, le chiavi di licenza, la casella di consenso e i webhook,
     e verificali.
   </Step>
-  <Step>[Primo avvio](/docs/getting-started/first-run): avvia la preview di test o il server di sviluppo.</Step>
   <Step>
-    [Comandi di uso quotidiano](/docs/getting-started/project-scripts): il server di sviluppo, i test e i controlli prima di una pull
+    [Comandi di uso quotidiano](/docs/getting-started/everyday-commands): il server di sviluppo, i test e i controlli prima di una pull
     request.
   </Step>
-  <Step>[Deploy di una preview](/docs/getting-started/deploy-preview): crea le risorse Cloudflare e fai il deploy.</Step>
+  <Step>[Applicare il tuo marchio](/docs/getting-started/rebrand): il nome, i domini e lo slug che il deploy usa.</Step>
+  <Step>
+    [Deploy di una preview](/docs/getting-started/deploy-preview): crea le risorse Cloudflare, fai il deploy e crea il primo amministratore.
+  </Step>
 </Steps>
 
-La preview di test richiede solo i prerequisiti, l’installazione e il primo avvio. Il server di sviluppo richiede in più le variabili d’ambiente e la sandbox di Polar, e un deploy anche le risorse Cloudflare.
+La preview di test richiede solo i prerequisiti, l’installazione e il primo avvio. Il server di sviluppo richiede in più le variabili d’ambiente e la sandbox di Polar, e un deploy anche il tuo marchio e le risorse Cloudflare.
 
 ## Come capire che funziona
 
 - **Preview di test:** `bun run start:test` serve il sito su <RepositoryFact name="localServerOrigin" /> e un amministratore di test può aprire `/admin`.
 - **Server di sviluppo:** `bun run dev` parte con l’hot reload e puoi accedere come <RepositoryFact name="localAdminEmail" />, l’amministratore che crea `bun run db:seed:local`.
 - **Deploy di preview:** `bun run deploy:preview` termina con `scripts/verify-deployment.ts`, che richiede le pagine online e avvia l’accesso con ogni provider, e si chiude senza errori.
-- **Una tua modifica:** `bun run check`, `bun run test:coverage` e `bun run build:test` terminano con il codice 0, come descrive [Comandi di uso quotidiano](/docs/getting-started/project-scripts).
+- **Una tua modifica:** `bun run check`, `bun run test:coverage` e `bun run build:test` terminano con il codice 0, come descrive [Comandi di uso quotidiano](/docs/getting-started/everyday-commands).
 
 ## Quando un passaggio fallisce
 
-[Installazione](/docs/getting-started/installation#common-problems), [Prerequisiti](/docs/getting-started/prerequisites#common-problems) e [Comandi di uso quotidiano](/docs/getting-started/project-scripts#common-problems) elencano gli errori dei loro passaggi e come correggerli. [Risoluzione dei problemi](/docs/reference/troubleshooting) raccoglie gli errori di sviluppo, test e deploy, tra cui ogni controllo che può fermare `deploy:preview`.
+[Installazione](/docs/getting-started/installation#common-problems), [Prerequisiti](/docs/getting-started/prerequisites#common-problems) e [Comandi di uso quotidiano](/docs/getting-started/everyday-commands#common-problems) elencano gli errori dei loro passaggi e come correggerli. [Risoluzione dei problemi](/docs/reference/troubleshooting) raccoglie gli errori di sviluppo, test e deploy, tra cui ogni controllo che può fermare `deploy:preview`.
 
 ## Dopo la configurazione
 

@@ -4,7 +4,7 @@ description: "Añade una tabla de base de datos con su esquema Drizzle, esquemas
 metaTitle: "Añadir un módulo: tabla, esquema y tipos"
 ---
 
-Un módulo es una tabla de la base de datos. `src/modules/<table>/` existe solo para tablas reales; las funciones de servidor que no pertenecen a ninguna tabla van en `src/lib` o en la ruta que las usa. `src/modules/category` es el ejemplo completo más pequeño.
+Un módulo es una tabla de la base de datos. `src/modules/<table>/` existe solo para tablas reales; las funciones de servidor que no pertenecen a ninguna tabla van en `src/lib` o en la ruta que las usa. Copia `src/modules/course`, que tiene el camino completo desde la tabla hasta la ruta, el formulario y la cuadrícula de datos. Los ejemplos de abajo usan `src/modules/category`, que tiene el conjunto mínimo de archivos.
 
 ## Archivos
 
@@ -18,6 +18,8 @@ Un módulo es una tabla de la base de datos. `src/modules/<table>/` existe solo 
 | `<table>.<concern>.ts`     | Código opcional que no es una operación, como `license.webhooks.ts` o `video.playback.ts` ([Catálogo de módulos](/docs/reference/modules))                                    |
 | `use-cases/<operation>.ts` | Una función de servidor por archivo con sus opciones de query o mutation                                                                                                      |
 | `__test__/`                | Tests nombrados según el archivo fuente, como `category.schema.test.ts` y `category.zod.test.ts`                                                                              |
+
+Enumera cada archivo que vaya más allá de constantes, esquema, tipos, utilidades y Zod en «Archivos además del conjunto estándar» del [Catálogo de módulos](/docs/reference/modules), en todos los idiomas: si no, `src/__test__/module-tables.test.ts` falla.
 
 ## 1. Define la tabla
 
@@ -78,7 +80,7 @@ bun run db:generate
 bun run db:migrate:local
 ```
 
-Revisa el SQL generado en `src/integrations/drizzle-orm/migrations/` y haz commit junto con el esquema. [Migraciones de base de datos](/docs/guides/database-migrations) explica los entornos remotos.
+Revisa el SQL generado en `src/integrations/drizzle-orm/migrations/` y haz commit junto con el esquema, como muestra [Cambiar el esquema de la base de datos](/docs/guides/database-migrations).
 
 ## 4. Añade los esquemas Zod
 
@@ -106,7 +108,7 @@ export const categoryZodSchemas = {
 
 Los formularios validan con estos esquemas en el navegador, así que el archivo toma sus tuplas y sus límites de `category.constants.ts` y no importa nada de Drizzle ni de `category.schema.ts`. Un build en el que `drizzle-orm` llega al navegador falla; consulta [Mantén el ORM fuera del navegador](/docs/conventions/performance#keep-the-orm-out-of-the-browser).
 
-Añade `messages/<locale>/<table>.validations.json` en todos los idiomas con todas las claves que usan los esquemas. Un formulario solo muestra esas claves cuando su ruta precarga el espacio de nombres y lo pasa a `ValidationFieldError`; los formularios de cursos de la administración usan `course.validations`, el formulario de desistimiento `withdrawal.validations`, el de los números del boletín `newsletter-issue.validations`, y los demás formularios usan `auth.validations`.
+Añade `messages/<locale>/<table>.validations.json` en todos los idiomas con todas las claves que usan los esquemas. Un formulario que valida con estos esquemas pasa el espacio de nombres `<table>.validations` a `ValidationFieldError`, y el layout o la ruta que renderiza el formulario incluye ese espacio de nombres en `NAMESPACES`.
 
 ## 5. Añade constantes y tipos
 
@@ -145,6 +147,7 @@ Todas las claves empiezan por el nombre del módulo, así que invalidar `ALL` re
 
 - Añade las acciones de la tabla a `APP_STATEMENTS`, en `src/integrations/better-auth/auth.access.ts`, cuando las operaciones necesiten permisos, y concédelas a los roles en `ROLES`. Consulta [Roles y permisos](/docs/guides/roles-and-permissions).
 - Añade un archivo por operación en `use-cases/`. Consulta [Añadir un caso de uso](/docs/guides/add-a-use-case).
+- Cuando la tabla pertenezca a una funcionalidad que un proyecto puede omitir, añade `src/modules/<table>/**` y sus mensajes a los `files` de esa funcionalidad en `scripts/features.ts`, como hace la funcionalidad de productos con `src/modules/{category,product}/**`.
 
 ## 7. Prueba
 

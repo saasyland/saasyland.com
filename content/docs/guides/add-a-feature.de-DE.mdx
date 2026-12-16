@@ -6,12 +6,14 @@ metaTitle: "Feature hinzufügen: von der Tabelle zum Test"
 
 Ein Feature berührt meist jede Schicht: ein Tabellenmodul, seine Use-Cases, eine Route, Präsentationskomponenten, Messages und Tests. Die Kurse zeigen den vollständigen Weg: `src/modules/course`, `src/routes/admin.courses.index.tsx` und `src/presentation/components/custom/admin/courses/course-columns.tsx`.
 
+Ein Feature, das ein Projekt weglassen kann, bekommt außerdem einen Schlüssel in `FEATURE` und einen Eintrag in `FEATURES` in `scripts/features.ts`, mit seinen `files`, `names` und `requires`, und wird in ein Szenario in `FEATURE_SCENARIOS` aufgenommen; `bun run check:features` belegt dann, dass sich die Website auch ohne das Feature bauen lässt ([Optionale Features](/docs/testing/checks#optional-features)).
+
 ## 1. Daten modellieren
 
 Wenn das Feature neue Daten speichert, ein Modul für seine Tabelle hinzufügen und die Migration generieren.
 
 - [Modul hinzufügen](/docs/guides/add-a-module)
-- [Datenbankmigrationen](/docs/guides/database-migrations)
+- [Datenbankschema ändern](/docs/guides/database-migrations)
 
 ## 2. Festlegen, wer was darf
 
@@ -32,23 +34,24 @@ Pro Operation einen Use-Case mit Middleware, Validator, Handler und Query- oder 
 2. Eine flache Route-Datei für die Seite anlegen: `src/routes/admin.<feature>.tsx` unter dem Admin-Layout, `src/routes/app.<feature>.tsx` unter dem Layout für angemeldete Kunden oder `src/routes/_site._marketing.<page>.tsx` für eine öffentliche Seite.
 3. Der Route-Konvention folgen: `const NAMESPACE`, `staticData: { namespaces: [NAMESPACE] }`, `head: pageHead(ROUTES.X)`, ein Loader, der in einem einzigen `Promise.all` auf Metadaten, Messages und die Daten des ersten Teils seiner Antwort wartet und den Rest in die Skeletons der Seite streamt, sowie das eigene Skeleton der Seite als `pendingComponent`, das das Layout-Skeleton auch zeigt, wenn jemand von woanders in das Layout wechselt (siehe [Lade-Skeletons](/docs/architecture/delivery-layer#lade-skeletons)).
 4. Der `beforeLoad`-Guard des Layouts (`requireAdmin` für `/admin`, `requireSignedIn` für `/app`) schützt die Seite. Die Server-Funktionen autorisieren trotzdem jeden Aufruf selbst.
+5. Eine öffentliche Seite trägt ihre Quelldateien in `PAGE_SOURCES` in `src/lib/page-dates.ts` ein, das die Sitemap nach deren Commits datiert; `bun run build:test` schlägt deshalb fehl, bis sie eingetragen und committet sind. Ihren Pfad in `e2e/data/<feature>.pages.ts` eintragen und in `e2e/specs/small-phone.spec.ts`, wenn keine dort aufgeführte Seite dasselbe Layout hat.
 
 - [Admin-Seite hinzufügen](/docs/guides/add-an-admin-page)
-- [URL-Zustand](/docs/guides/url-state)
+- [Seitenzustand in der URL halten](/docs/guides/url-state)
 
 ## 5. UI bauen
 
 Widgets, Dialoge, Formulare und Tabellenspalten im flachen Ordner des Teils der Website ablegen, zu dem sie gehören, etwa `src/presentation/components/custom/app/`, bei einem Feature des Adminbereichs in `src/presentation/components/custom/admin/<feature>/`, jeweils eine Komponente pro Datei. Jede Komponente liest ihre eigenen Übersetzungen und Daten; die Route setzt sie nur zusammen.
 
 - [Datenraster hinzufügen](/docs/guides/add-a-data-table)
-- [Formulare und Validierung](/docs/guides/forms-and-validation)
+- [Formular hinzufügen](/docs/guides/forms-and-validation)
 
 ## 6. Messages hinzufügen
 
 Den Seiten-Namespace und gegebenenfalls einen Validierungs-Namespace in jeder Locale anlegen. Seiten-Namespaces benötigen `metadata.title` und `metadata.description`.
 
-- [Internationalisierung und Locales](/docs/guides/i18n-messages)
-- [E-Mail-Vorlagen](/docs/guides/email-templates), wenn das Feature E-Mails versendet
+- [Übersetzte Nachrichten hinzufügen](/docs/guides/i18n-messages)
+- [E-Mail senden](/docs/guides/email-templates), wenn das Feature E-Mails versendet
 
 ## 7. Testen und prüfen
 

@@ -13,7 +13,7 @@ Add the path to `ROUTES.ADMIN` in `src/routes.ts`, in its alphabetical place:
 ANALYTICS: "/admin/analytics",
 ```
 
-When the page belongs to a feature that a project can leave out, also add the name to that feature's `names` in `scripts/features.ts`, so that `bun run check:features` removes the path and every entry that names it together with the feature.
+When the page belongs to a feature that a project can leave out, add the route file, its components, messages, tests and e2e data to that feature's `files` in `scripts/features.ts`, and the path, such as `ROUTES.ADMIN.ANALYTICS`, to its `names`, so that `bun run check:features` removes them, and every entry that names the path, together with the feature.
 
 ## 2. Create the route file
 
@@ -85,7 +85,7 @@ Add an entry to the `items` of its sidebar group in `ADMIN_NAVIGATION` (`src/dat
 { icon: ChartLine, label: "navigation.analytics.admin.analytics", to: ROUTES.ADMIN.ANALYTICS },
 ```
 
-Add the label as `admin.analytics` to `messages/<locale>/navigation.analytics.json`, in every locale. A new group also needs a value in `ADMIN_NAVIGATION_GROUP`, a place among the groups of `ADMIN_NAVIGATION` and `groups.<group>` in `pages.admin.sidebar`. The sidebar, the breadcrumbs and the ⌘K command palette all read `ADMIN_NAVIGATION` (`src/data/navigation.ts`), so the page appears in all three. The landing page counts it among the admin sections. The `app-tour` landing video does not show it, because it shows only the admin console the CLI writes (see `remotion/README.md`). A third URL segment, such as `/admin/courses/create`, shows a breadcrumb when the entry's `breadcrumbs` names a label for it, such as `breadcrumbs: { create: "navigation.courses.breadcrumbs.create" }`, and no third crumb when it does not.
+Add the label as `admin.analytics` to `messages/<locale>/navigation.analytics.json`, in every locale. A new group also needs a value in `ADMIN_NAVIGATION_GROUP`, a place among the groups of `ADMIN_NAVIGATION` and `groups.<group>` in `pages.admin.sidebar`. The sidebar, the breadcrumbs and the ⌘K command palette all read `ADMIN_NAVIGATION` (`src/data/navigation.ts`), so the page appears in all three. Add the path to the expected menu in `src/data/__test__/navigation.website.test.ts`, and the label to the admin console row of `README.md`, which `src/__test__/readme.test.ts` checks. The landing page and the open-source page count the admin sections, so record the README media again with `bun run readme:media`. The `app-tour` landing video does not show it, because it shows only the admin console the CLI writes (see `remotion/README.md`). A third URL segment, such as `/admin/courses/create`, shows a breadcrumb when the entry's `breadcrumbs` names a label for it, such as `breadcrumbs: { create: "navigation.courses.breadcrumbs.create" }`, and no third crumb when it does not.
 
 ## 4. Add the page messages
 
@@ -108,4 +108,4 @@ Put each widget, dialog, form and table column set in its own file under `src/pr
 
 - The layout guard covers page access. Every server function the page calls still needs `authorized(permission)`; see [Roles and permissions](/docs/guides/roles-and-permissions).
 - `/admin` is excluded from prerendering.
-- Add the feature's route tests in `src/routes/__test__/admin-<feature>-routes.component.test.tsx` and `admin-<feature>-loaders.test.ts`, widget tests in `src/presentation/components/custom/admin/__test__/` and the page to `e2e/data/<feature>.pages.ts`, then run `bun run check:i18n`, `bun run test:coverage` and `bun run check:features`.
+- Add the feature's route tests in `src/routes/__test__/admin-<feature>-routes.component.test.tsx` and `admin-<feature>-loaders.test.ts`, widget tests in `src/presentation/components/custom/admin/__test__/` and the page to `e2e/data/<feature>.pages.ts`. List each flow the page adds in `e2e/data/<feature>.flows.ts` with the test that performs it, which `bun run check:flows` checks, then run `bun run check:i18n`, `bun run test:coverage` and `bun run check:features`.

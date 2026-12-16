@@ -4,7 +4,7 @@ description: "Aggiungi un’operazione: una funzione server con le sue opzioni d
 metaTitle: "Aggiungere un caso d’uso e la funzione server"
 ---
 
-Un caso d’uso è un’operazione su una tabella. Si trova in `src/modules/<table>/use-cases/<operation>.ts` ed esporta la funzione server insieme alle opzioni usate dai componenti. [Funzioni server](/docs/guides/server-functions) spiega i mattoni di base.
+Un caso d’uso è un’operazione su una tabella. Si trova in `src/modules/<table>/use-cases/<operation>.ts` ed esporta la funzione server insieme alle opzioni usate dai componenti. [Server function ed errori](/docs/conventions/server-functions) spiega i mattoni di base.
 
 ## Scrivi una mutation
 
@@ -48,7 +48,7 @@ export const createCategoryMutation = mutationOptions({
 ```
 
 - Le scritture usano `method: "POST"`, le letture `method: "GET"`.
-- Il middleware protegge la chiamata: `authorized(permission)` per gli utenti autenticati con un permesso, `authorized()` per qualsiasi utente autenticato, `withRateLimit(kind, RATE_LIMITS.SENSITIVE)` per le operazioni pubbliche.
+- Il middleware protegge la chiamata: qui `authorized({ category: ["create"] })`, quindi solo un ruolo con quel permesso crea una categoria. La tabella dei middleware di [Server function ed errori](/docs/conventions/server-functions) indica quale middleware richiede ogni tipo di operazione.
 - Il validatore analizza lo schema del modulo; l’handler riceve i `data` già validati.
 - L’handler restituisce direttamente il risultato. Le operazioni sui dati del chiamante leggono l’utente da `context.auth.user.id`, mai dall’input.
 
@@ -78,7 +78,7 @@ if (row === undefined) {
 }
 ```
 
-I codici sono `AUTH_API_ERROR`, `CONFLICT`, `FORBIDDEN`, `INTERNAL_ERROR`, `NOT_FOUND`, `TOO_MANY_REQUESTS`, `UNAUTHORIZED` e `VALIDATION`. `authorized` e `withRateLimit` trasformano gli errori dell’API di Better Auth in `AUTH_API_ERROR` con la chiave di errore di autenticazione. Il middleware `withRequest`, incluso in entrambi, inoltra solo il codice di un `AppError`, più la chiave di errore di autenticazione per `AUTH_API_ERROR`, trasforma gli errori Zod in `VALIDATION` e registra ogni altro errore prima di sostituirlo con `INTERNAL_ERROR`.
+La tabella degli errori di [Server function ed errori](/docs/conventions/server-functions) elenca ogni codice con il caso in cui lanciarlo e spiega cosa invia il middleware al browser.
 
 ## Usalo in un componente
 

@@ -32,6 +32,7 @@ Otwórz <RepositoryFact name="localServerOrigin" /> i zaloguj się na jedno z ko
 <Steps>
   <Step>[Wymagania wstępne](/docs/getting-started/prerequisites): Bun, Node.js i Git oraz konta potrzebne w każdym z trybów.</Step>
   <Step>[Instalacja](/docs/getting-started/installation): instalacja zależności, hooków Git i generowanych plików.</Step>
+  <Step>[Pierwsze uruchomienie](/docs/getting-started/first-run): uruchomienie podglądu testowego lub serwera deweloperskiego.</Step>
   <Step>
     [Zmienne środowiskowe](/docs/getting-started/environment-variables): uzupełnienie pliku środowiskowego serwera deweloperskiego albo
     wdrożenia.
@@ -40,23 +41,26 @@ Otwórz <RepositoryFact name="localServerOrigin" /> i zaloguj się na jedno z ko
     [Konfiguracja Polara](/docs/getting-started/polar-setup): utworzenie i sprawdzenie produktów, kluczy licencyjnych, pola wyboru zgody i
     webhooków.
   </Step>
-  <Step>[Pierwsze uruchomienie](/docs/getting-started/first-run): uruchomienie podglądu testowego lub serwera deweloperskiego.</Step>
-  <Step>[Polecenia na co dzień](/docs/getting-started/project-scripts): serwer deweloperski, testy i kontrole przed pull requestem.</Step>
-  <Step>[Wdrożenie środowiska podglądowego](/docs/getting-started/deploy-preview): przygotowanie zasobów Cloudflare i wdrożenie.</Step>
+  <Step>[Polecenia na co dzień](/docs/getting-started/everyday-commands): serwer deweloperski, testy i kontrole przed pull requestem.</Step>
+  <Step>[Zmiana marki na własną](/docs/getting-started/rebrand): nazwa, domeny i slug, których używa wdrożenie.</Step>
+  <Step>
+    [Wdrożenie środowiska podglądowego](/docs/getting-started/deploy-preview): przygotowanie zasobów Cloudflare, wdrożenie i utworzenie
+    pierwszego administratora.
+  </Step>
 </Steps>
 
-Podgląd testowy wymaga tylko wymagań wstępnych, instalacji i pierwszego uruchomienia. Serwer deweloperski potrzebuje dodatkowo zmiennych środowiskowych i sandboksa Polara, a wdrożenie także zasobów Cloudflare.
+Podgląd testowy wymaga tylko wymagań wstępnych, instalacji i pierwszego uruchomienia. Serwer deweloperski potrzebuje dodatkowo zmiennych środowiskowych i sandboksa Polara, a wdrożenie także Twojej marki i zasobów Cloudflare.
 
 ## Jak sprawdzić, że działa
 
 - **Podgląd testowy:** `bun run start:test` serwuje stronę pod <RepositoryFact name="localServerOrigin" />, a administrator z danych początkowych może otworzyć `/admin`.
 - **Serwer deweloperski:** `bun run dev` startuje z hot reloadem i możesz się zalogować jako <RepositoryFact name="localAdminEmail" />, czyli administrator tworzony przez `bun run db:seed:local`.
 - **Wdrożenie podglądowe:** `bun run deploy:preview` kończy się skryptem `scripts/verify-deployment.ts`, który pobiera działające strony i rozpoczyna logowanie u każdego dostawcy, i kończy działanie bez błędu.
-- **Twoja własna zmiana:** `bun run check`, `bun run test:coverage` i `bun run build:test` kończą się kodem 0, jak opisuje strona [Polecenia na co dzień](/docs/getting-started/project-scripts).
+- **Twoja własna zmiana:** `bun run check`, `bun run test:coverage` i `bun run build:test` kończą się kodem 0, jak opisuje strona [Polecenia na co dzień](/docs/getting-started/everyday-commands).
 
 ## Gdy krok się nie powiedzie
 
-[Instalacja](/docs/getting-started/installation#common-problems), [Wymagania wstępne](/docs/getting-started/prerequisites#common-problems) i [Polecenia na co dzień](/docs/getting-started/project-scripts#common-problems) wymieniają błędy swoich kroków i sposoby ich naprawy. [Rozwiązywanie problemów](/docs/reference/troubleshooting) zbiera błędy z pracy deweloperskiej, testów i wdrożeń, w tym każdą kontrolę, która może zatrzymać `deploy:preview`.
+[Instalacja](/docs/getting-started/installation#common-problems), [Wymagania wstępne](/docs/getting-started/prerequisites#common-problems) i [Polecenia na co dzień](/docs/getting-started/everyday-commands#common-problems) wymieniają błędy swoich kroków i sposoby ich naprawy. [Rozwiązywanie problemów](/docs/reference/troubleshooting) zbiera błędy z pracy deweloperskiej, testów i wdrożeń, w tym każdą kontrolę, która może zatrzymać `deploy:preview`.
 
 ## Po konfiguracji
 

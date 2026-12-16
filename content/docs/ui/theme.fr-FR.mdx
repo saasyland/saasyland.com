@@ -10,7 +10,7 @@ metaTitle: "Thème clair, sombre ou système avec tokens CSS"
 
 - `ThemeScript` dans le `head` du document racine (`src/routes/__root.tsx`) lit le cookie et applique la classe du thème avant le premier affichage : aucun flash.
 - `ThemeProvider` (`src/providers/theme-provider.tsx`) part du cookie (`getStoredTheme`), enregistre les changements dans le cookie et garde synchronisés tous les `ThemeProvider` d’un même document (`enableSameDocumentSync`). Il ne synchronise pas les autres onglets.
-- `ThemeProvider` n’enveloppe que les widgets qui lisent ou changent le thème : le `Toaster` racine et le `ThemeSwitch` de la barre latérale de la documentation. Il n’enveloppe jamais un `Outlet` de route, car un fournisseur mis à jour après l’hydratation provoquerait un nouveau rendu de toute la page.
+- `ThemeProvider` n’enveloppe que les widgets qui lisent ou changent le thème : le `Toaster` racine et le `ThemeSwitch` (`src/presentation/components/custom/theme-switch.tsx`) de la barre latérale de la documentation, qui change le thème. Il n’enveloppe jamais un `Outlet` de route, car un fournisseur mis à jour après l’hydratation provoquerait un nouveau rendu de toute la page.
 
 ```tsx
 const RootComponent = () => (
@@ -29,7 +29,7 @@ const RootComponent = () => (
 
 ## Jetons [#tokens]
 
-`src/presentation/styles/globals.css` définit les jetons shadcn comme variables OKLCH dans `:root` (clair) et `.dark` : `background`, `foreground`, `card`, `popover`, `primary`, `secondary`, `muted`, `accent`, `destructive`, `border`, `input`, `ring`, de `chart-1` à `chart-5`, l’ensemble `sidebar-*` et `radius`. L’accent de la marque est `ring` : il colore les anneaux de focus, les états actifs et les mises en évidence, et correspond à `chart-1`. `THEME.COLORS`, dans `src/presentation/theme/index.ts`, reprend le `background` et le `foreground` des deux thèmes pour ce qui ne peut pas lire le CSS : les balises `theme-color`, l’icône SVG et le manifeste d’application web ; `theme.test.ts` échoue lorsqu’ils diffèrent de `globals.css`. Les utilitaires `dark:` suivent la classe :
+`src/presentation/styles/globals.css` définit les jetons shadcn comme variables OKLCH dans `:root` (clair) et `.dark` : `background`, `foreground`, `card`, `popover`, `primary`, `secondary`, `muted`, `accent`, `destructive`, `border`, `input`, `ring`, de `chart-1` à `chart-5`, l’ensemble `sidebar-*` et `radius`. L’accent de la marque est `ring` : il colore les anneaux de focus, les états actifs et les mises en évidence, et correspond à `chart-1`. Les composants se colorent avec les classes sémantiques, comme `bg-background`, `text-muted-foreground` et `border-border`, si bien que les deux thèmes suivent les jetons ; les accents d’état, comme l’ambre d’un avertissement, font exception. `THEME.COLORS`, dans `src/presentation/theme/index.ts`, reprend le `background` et le `foreground` des deux thèmes pour ce qui ne peut pas lire le CSS : les balises `theme-color`, l’icône SVG et le manifeste d’application web ; `theme.test.ts` échoue lorsqu’ils diffèrent de `globals.css`. Les utilitaires `dark:` suivent la classe :
 
 ```css
 @custom-variant dark (&:is(.dark *));
@@ -63,7 +63,7 @@ html:has([data-page-scroller]) {
 
 ## Échelle typographique [#type-scale]
 
-Utilisez les utilitaires de texte nommés plutôt que des tailles brutes : `text-display-hero`, `text-display-gate`, `text-display-blast`, `text-headline-peak`, `text-headline-support`, `text-price`, `text-title-lg`, `text-title`, `text-statement`, `text-lead`, `text-body`, `text-body-sm`, `text-spec`, `text-label` et `text-code`. Chacun définit la taille, l’interlignage, l’espacement des lettres et, pour les titres, la graisse. `src/presentation/theme/cn.config.ts` les enregistre pour que `cn` les conserve lors de la fusion des classes ; `bun run generate:cn` régénère les tables de correspondance.
+Utilisez les utilitaires de texte nommés plutôt que des tailles brutes : `text-display-hero`, `text-display-gate`, `text-display-blast`, `text-headline-peak`, `text-headline-support`, `text-price`, `text-title-lg`, `text-title`, `text-statement`, `text-lead`, `text-body`, `text-body-sm`, `text-spec`, `text-label` et `text-code`. Chacun définit la taille, l’interlignage, l’espacement des lettres et, pour les titres, la graisse. `src/presentation/theme/cn.config.ts` les enregistre pour que `cn` les conserve lors de la fusion des classes ; un nouveau jeton `text-*` doit aussi y figurer, sinon `cn` le supprime. `bun run generate:cn` régénère les tables de correspondance, et `dev`, les builds et `check` le lancent en premier.
 
 Le bas de l’échelle a un plancher : rien de ce qu’on doit lire n’est plus petit que `text-label`.
 
@@ -127,4 +127,4 @@ Les pages de contenu (l’index du blog, le catalogue des cours, les pages de ne
 
 ## Guides associés
 
-- [Thèmes et identité visuelle](/docs/guides/theming-and-branding)
+- [Appliquer votre marque](/docs/getting-started/rebrand)

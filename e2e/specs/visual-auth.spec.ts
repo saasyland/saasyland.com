@@ -43,7 +43,7 @@ for (const target of APP_MATRIX) {
     await expect(page).not.toHaveURL(SIGN_IN_PAGE)
     const dated = await request.get("/__test/orders/date-from-now")
     expect(dated.ok()).toBe(true)
-    expect(datedSchema.parse(await dated.json())).toEqual({ dated: TEST_REVENUE_ORDERS.length + TEST_BUYER_ORDERS.length })
+    expect(datedSchema.parse(await dated.json())).toStrictEqual({ dated: TEST_REVENUE_ORDERS.length + TEST_BUYER_ORDERS.length })
 
     for (const { name, path, stylePath } of ADMIN_SCREENS) {
       await openForScreenshots(page, { locale, path, viewport })

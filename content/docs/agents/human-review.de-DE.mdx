@@ -1,0 +1,42 @@
+---
+title: "Berechtigungen und menschliches Review"
+description: "Was ein Coding-Agent nie allein tun darf, die Pfade, die nur ein Mensch freigeben darf, die Label-Prüfung, die das durchsetzt, und die Agent-Einstellungen, die riskante Befehle verweigern."
+metaTitle: "Berechtigungen und menschliches Review für Coding-Agenten"
+metaDescription: "Was ein Coding-Agent in SaaSy Land nie allein tun darf: die Pfade, die nur ein Mensch freigibt, die Label-Prüfung dafür und die verweigerten Befehle."
+---
+
+Manche Änderungen kosten Geld, sperren Menschen aus oder erreichen die Produktion in dem Moment, in dem sie gemergt werden. Ein Agent bereitet solche Änderungen vor; ein Mensch entscheidet, ob sie ausgeliefert werden. Diese Seite listet auf, was unter diese Regel fällt und was sie durchsetzt.
+
+## Pfade unter menschlichem Review [#paths]
+
+Eine Änderung an einem dieser Pfade braucht die ausdrückliche Freigabe eines Menschen, bevor sie geschrieben wird:
+
+<RepositoryFact name="humanReviewPaths" />
+
+Sie enthalten die Datenbankmigrationen, die die Produktion anwendet und nicht rückgängig machen kann; Zahlungen, Lizenzen und Empfehlungen im Partnerprogramm; Sitzungen, Tokens und Berechtigungen; wer eine kostenpflichtige Lektion öffnen darf; die Lizenz-API der CLI; die Konfiguration des Workers, die Umgebungsdateien und die Workflows, die deployen; und die Dateien, die die Prüfungen selbst definieren, damit keine Änderung eine Prüfung lockern und sie im selben Pull-Request bestehen kann. `src/data/human-review.ts` ist die einzige Liste: `AGENTS.md` wiederholt sie, und `bun run check:agent-files` schlägt fehl, wenn die beiden voneinander abweichen.
+
+## Warum die Freigabe zuerst kommt [#go-ahead-first]
+
+Die CI deployt jeden Commit, der `main` erreicht, in die Preview und in die Produktion und wendet seine Migrationen an. Ein Merge ist deshalb ein Release, und ein Review, nachdem der Code geschrieben ist, kommt zu spät, um den Ansatz zu ändern. Ein Agent, der einen Pfad aus der Liste braucht, hält an und schreibt auf, was er ändern würde und warum; ein Mensch antwortet, bevor der Code existiert.
+
+## Die Label-Prüfung [#label-check]
+
+Ein Pull-Request, der einen Pfad aus der Liste ändert, schlägt in der Prüfung `Human review label` von `.github/workflows/human-review.yml` fehl, bis eine Person das Label `human-review-approved` setzt, das die Prüfung erneut startet. Ein Agent setzt das Label nie.
+
+Der Workflow läuft auf `pull_request_target`, deshalb nimmt GitHub ihn aus dem Basis-Branch, und er checkt den Basis-Commit aus und prüft mit dessen `scripts/check-human-review.ts` die Dateien, die der Pull-Request ändert. Ein Pull-Request kann die Prüfung nicht bestehen, indem er die Liste, das Skript oder den Workflow ändert, denn keines davon stammt aus dem Pull-Request, und kein Code des Pull-Requests läuft.
+
+## Agent-Einstellungen [#agent-settings]
+
+`.claude/settings.json` hält diese Regeln für Claude Code fest:
+
+- **Verweigert:** ein Force-Push außer `--force-with-lease`, `--no-verify`, `-c core.hooksPath`, `gh pr merge`, Deployments, Uploads von Versionen, Remote-Migrationen, Befehle für Secrets, `check:fix`, `bun test` und das Lesen von `.env*` außer `.env.test`, von `.dev.vars*` und der Secrets-Datei von Cloudflare.
+- **Erst nach Rückfrage:** jede Bearbeitung eines Pfads aus der Liste oben.
+- **Hooks:** Nach jeder Bearbeitung wird die bearbeitete Datei formatiert und gelintet, und das Ergebnis geht an den Agenten zurück; beim Start einer Sitzung erfährt der Agent einen freien Port für Browsertests.
+
+Eine Berechtigungsregel vergleicht den Text eines Befehls, nicht das Programm, das er startet, deshalb kann ein Skript trotzdem tun, was eine Regel verweigert. Die Einstellungen halten einen Agenten auf dem richtigen Weg; für jede Änderung gelten die Prüfungen in CI und Merge-Queue, die kein Agent überspringen kann.
+
+## Verwandte Seiten
+
+- [Arbeiten mit KI-Agenten](/docs/agents)
+- [Deinen Agenten einrichten](/docs/agents/setup)
+- [Leitplanken statt Prompts: Wie wir KI-geschriebenen Code auslieferbar halten](/blog/ai-coding-agent-guardrails)

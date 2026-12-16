@@ -103,11 +103,7 @@ Todo pull request adiciona a sua própria entrada ao [changelog](/docs/project/c
 
 ## Revisão humana [#human-review]
 
-Um pull request que muda um caminho de `src/data/human-review.ts`, a lista do `AGENTS.md`, falha na verificação `Human review label` de `.github/workflows/human-review.yml` até que uma pessoa adicione o rótulo `human-review-approved`, que roda a verificação de novo; um agente nunca o adiciona. O workflow roda em `pull_request_target`, então o GitHub o pega da branch base, e ele faz checkout do commit base e roda o `scripts/check-human-review.ts` desse commit sobre os arquivos que o pull request muda. Um pull request não consegue passar na verificação editando a lista, o script ou o workflow, porque nenhum deles vem do pull request, e nenhum código do pull request roda.
-
-## Configurações dos agentes [#agent-settings]
-
-`.claude/settings.json` guarda essas regras para o Claude Code. Ele recusa um force push que não seja `--force-with-lease`, `--no-verify`, `-c core.hooksPath`, `gh pr merge`, deploys, envios de versões, migrações remotas, comandos de secrets e a leitura de `.env*` exceto `.env.test`, e pergunta antes de editar um caminho sob revisão humana, que `src/data/human-review.ts` lista. Os hooks dele formatam e passam o linter em cada arquivo que o Claude Code edita e indicam uma porta livre para os testes no navegador no início de uma sessão. Uma regra de permissão compara o texto de um comando, não o programa que ele executa, então a CI e a fila de merge continuam sendo as verificações que nenhum agente pode pular.
+Uma mudança em um caminho sob revisão humana precisa da aprovação de uma pessoa antes de ser escrita, e o pull request dela falha na verificação `Human review label` até que uma pessoa adicione o rótulo `human-review-approved`. [Permissões e revisão humana](/docs/agents/human-review) lista os caminhos e mostra como a verificação e as configurações dos agentes os protegem.
 
 ## Verificações [#checks]
 

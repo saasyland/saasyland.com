@@ -19,7 +19,7 @@ bun run deps:update
 
 1. `vp migrate` dell’ultima release di Vite+ abbastanza vecchia quando è più recente del `vite-plus` in `package.json`, che aggiorna insieme `vite-plus`, l’alias `vite` e `vitest`;
 2. `bun update --latest` per ogni dipendenza dichiarata con un intervallo `^` o `~`, che la porta all’ultima release abbastanza vecchia, anche a una nuova major, e mantiene l’intervallo;
-3. `bun run skills:update`, che porta le [skill per agenti](/docs/tooling/agent-skills) agli ultimi commit delle loro sorgenti e registra le versioni dei pacchetti che documentano;
+3. `bun run skills:update`, che porta le [skill per agenti](/docs/agents/skills#vendor-skills) agli ultimi commit delle loro sorgenti e registra le versioni dei pacchetti che documentano;
 4. `scripts/github-actions.ts`, che legge con `git ls-remote` i tag di release del repository di ogni action in `.github/workflows/` e `.github/actions/`, prende l’ultima release stabile, segue un tag annotato fino al suo commit e riscrive ogni `uses:` con quel commit e quel tag ([CI/CD](/docs/tooling/ci-cd)).
 
 Lascia invariate le versioni fissate in modo esatto, perché il motivo di ciascuna è spiegato in questa pagina, e alla fine elenca ogni pacchetto con versione fissata per cui esiste una release più recente. `bun run check` fallisce se un pacchetto documentato da una skill è stato aggiornato dopo l’ultimo `skills:update`, così dipendenze e skill non possono disallinearsi. Ogni settimana il workflow `updates.yml` elenca gli aggiornamenti disponibili in una sola issue GitHub; vedi [CI/CD](/docs/tooling/ci-cd#updates).
@@ -128,7 +128,7 @@ Queste righe, e lo stesso alias `vite` e la stessa versione di `vitest` sotto `o
 
 ## Aggiungere una dipendenza
 
-Verifica prima se un pacchetto già presente in `package.json` fa il lavoro, così per ogni esigenza resta una sola libreria. Aggiungi una dipendenza di runtime con `bun add`, uno strumento con `bun add --dev`, e usa la skill per agenti del fornitore da `skills-lock.json` quando esiste (vedi [Skill per agenti](/docs/tooling/agent-skills)). Quando una skill di un fornitore documenta il nuovo pacchetto, aggiungi il pacchetto alla sua sorgente in `SKILL_SOURCES` (`src/data/skills.ts`) ed esegui `bun run skills:update`.
+Verifica prima se un pacchetto già presente in `package.json` fa il lavoro, così per ogni esigenza resta una sola libreria. Aggiungi una dipendenza di runtime con `bun add`, uno strumento con `bun add --dev`, e usa la skill per agenti del fornitore da `skills-lock.json` quando esiste (vedi [Skill per agenti](/docs/agents/skills#vendor-skills)). Quando una skill di un fornitore documenta il nuovo pacchetto, aggiungi il pacchetto alla sua sorgente in `SKILL_SOURCES` (`src/data/skills.ts`) ed esegui `bun run skills:update`.
 
 ## Pagine correlate
 

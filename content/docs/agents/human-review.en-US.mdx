@@ -1,0 +1,42 @@
+---
+title: "Permissions and human review"
+description: "What a coding agent may never do alone, the paths only a person may approve, the label check that enforces it, and the agent settings that refuse risky commands."
+metaTitle: "Permissions and human review for coding agents"
+metaDescription: "What a coding agent may never do alone in SaaSy Land: the paths only a person approves, the label check that enforces it and the commands it refuses."
+---
+
+Some changes cost money, lock people out or reach production the moment they merge. An agent prepares those changes; a person decides whether they ship. This page lists what falls under that rule and what enforces it.
+
+## Paths under human review [#paths]
+
+A change to one of these paths needs a person's explicit go-ahead before it is written:
+
+<RepositoryFact name="humanReviewPaths" />
+
+They hold the database migrations, which production applies and cannot undo; payments, licences and affiliate referrals; sessions, tokens and permissions; who may open a paid lesson; the CLI's licence API; the Worker's configuration, the environment files and the workflows that deploy; and the files that define the checks themselves, so that no change can loosen a check and pass it in the same pull request. `src/data/human-review.ts` is the one list: `AGENTS.md` repeats it, and `bun run check:agent-files` fails when the two differ.
+
+## Why the go-ahead comes first [#go-ahead-first]
+
+CI deploys every commit that reaches `main` to the preview and to production, and applies its migrations. A merge is therefore a release, and a review after the code is written comes too late to change the approach. An agent that needs a path on the list stops and writes down what it would change and why; a person answers before the code exists.
+
+## The label check [#label-check]
+
+A pull request that changes a path on the list fails the `Human review label` check of `.github/workflows/human-review.yml` until a person adds the `human-review-approved` label, which runs the check again. An agent never adds the label.
+
+The workflow runs on `pull_request_target`, so GitHub takes it from the base branch, and it checks out the base commit and runs that commit's `scripts/check-human-review.ts` against the files the pull request changes. A pull request cannot pass the check by editing the list, the script or the workflow, because none of them comes from the pull request, and no code of the pull request runs.
+
+## Agent settings [#agent-settings]
+
+`.claude/settings.json` holds these rules for Claude Code:
+
+- **Refused:** a force push other than `--force-with-lease`, `--no-verify`, `-c core.hooksPath`, `gh pr merge`, deploys, version uploads, remote migrations, secret commands, `check:fix`, `bun test` and reads of `.env*` other than `.env.test`, of `.dev.vars*` and of the Cloudflare secrets file.
+- **Asked first:** an edit to any path on the list above.
+- **Hooks:** after each edit, the edited file is formatted and linted, and the result goes back to the agent; when a session starts, the agent is told a free browser test port.
+
+A permission rule matches the text of a command, not the program it runs, so a script can still do what a rule refuses. The settings keep an agent on the path; the checks in CI and the merge queue, which no agent can skip, hold every change.
+
+## Related pages
+
+- [Working with AI agents](/docs/agents)
+- [Set up your agent](/docs/agents/setup)
+- [Guardrails, Not Prompts: How We Keep AI-Written Code Shippable](/blog/ai-coding-agent-guardrails)

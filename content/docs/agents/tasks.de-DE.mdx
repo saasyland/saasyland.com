@@ -1,0 +1,40 @@
+---
+title: "Features, Bugs und Untersuchungen"
+description: "Welchen Skill ein Coding-Agent für welche Art von Aufgabe nutzt, wo jede Art von Aufgabe endet und wie ein Bug in einer Bibliothek behandelt wird."
+metaTitle: "Features, Bugs und Untersuchungen mit einem Coding-Agenten"
+metaDescription: "Welchen Skill ein Coding-Agent in SaaSy Land für ein Feature, einen Bug, eine Untersuchung oder ein Upgrade nutzt und wo jede Art von Aufgabe endet."
+---
+
+Jede Art von Aufgabe hat einen Skill mit seinen Schritten und seiner eigenen Vorstellung davon, wann sie fertig ist. Wähle den Skill danach, was zu Beginn der Aufgabe bekannt ist, nicht danach, wie groß die Änderung wird.
+
+## Ein Feature hinzufügen [#feature]
+
+[implement-feature](/docs/agents/skills/implement-feature) baut ein Feature in der Reihenfolge, in der die Teile des Codes voneinander abhängen: die Tabelle und ihr Modul, die Use-Cases, die Serverfunktionen, die Route, das Formular oder das DataGrid, die E-Mails und die Übersetzungen. Seine Referenzen enthalten eine Checkliste für jede dieser Schichten, und jede Referenz verlinkt die Anleitung, der ein Mensch folgen würde, angefangen bei [Feature hinzufügen](/docs/guides/add-a-feature).
+
+Ein Feature endet als Pull-Request mit seinen Tests, seinen Abläufen in `e2e/data/<feature>.flows.ts`, seiner Dokumentation in jeder Sprache und seinem Changelog-Eintrag. Ein optionales Feature bekommt außerdem seinen Eintrag in `scripts/features.ts`, damit `bun run check:features` belegt, dass die Website auch ohne es gebaut wird.
+
+## Einen Bug beheben [#bug]
+
+[fix-bug](/docs/agents/skills/fix-bug) ist für einen Bug, dessen Ursache bekannt ist oder sich schnell finden lässt. Der Skill beginnt mit einem Test, der aus demselben Grund fehlschlägt, aus dem es den Bug gibt, auf der niedrigsten Ebene, die ihn zeigt, behebt dann die Ursache und behält den Test als Regressionstest. Eine Korrektur, die das Symptom verdeckt, etwa ein erneuter Versuch, ein längeres Timeout, ein Ersatzwert oder ein übersprungener Test, ist keine Korrektur.
+
+Liegt die Ursache in einer Bibliothek, ist die Korrektur ein `bun patch` dieser Bibliothek mit einer Meldung upstream, nie ein Workaround im Code dieses Repositorys oder eine fixierte ältere Version: [Abhängigkeiten](/docs/conventions/dependencies).
+
+## Ein Problem untersuchen [#investigation]
+
+[investigate-issue](/docs/agents/skills/investigate-issue) ist für eine Meldung, deren Ursache unbekannt ist: eine Seite, die bei einer einzelnen Person nicht funktioniert, eine langsame Anfrage, ein Test, der nur in der CI fehlschlägt. Der Skill ändert keinen Code. Er stellt den Zustand nach, den die meldende Person hatte, einschließlich dessen, was ihr Browser zwischengespeichert hatte, sammelt die Belege und endet mit einem Bericht, der die Ursache nennt oder sagt, was ausgeschlossen wurde und was als Nächstes zu versuchen ist. Eine bekannte Ursache wird dann zu einer Aufgabe für `fix-bug`. [Lokales Debugging](/docs/guides/local-debugging) beschreibt die Werkzeuge dafür.
+
+Glaube der Meldung. „Bei mir funktioniert es“ ist der Punkt, an dem eine Untersuchung beginnt, nicht der, an dem sie endet.
+
+## Weitere Aufgaben [#other]
+
+- **Ein Ablauf und sein Browsertest**: [test-flow](/docs/agents/skills/test-flow) schreibt den Playwright-Test eines Ablaufs von Anfang bis Ende, mit Daten aus dem Seed, einem geprüften Ergebnis und dem Eintrag in der Ablaufliste, die `bun run check:flows` liest.
+- **Aktualisierung der Abhängigkeiten**: [upgrade-dependencies](/docs/agents/skills/upgrade-dependencies) führt `bun run deps:update` aus und prüft das Ergebnis mit dem Build und den Browser-Specs, denn die Unit-Tests waren schon grün, während der Produktions-Build kaputt war.
+- **Docs, Beiträge und Texte der Website**: [write-content](/docs/agents/skills/write-content), in jeder Sprache und mit jeder Zahl aus dem Code.
+- **Ein Review**: [review-change](/docs/agents/skills/review-change) liest eine Änderung in einer neuen Sitzung.
+- **Das Ende jeder Aufgabe**: [ship-change](/docs/agents/skills/ship-change), von den Prüfungen der Definition of Done bis zur Merge-Queue.
+
+## Verwandte Seiten
+
+- [Skills](/docs/agents/skills)
+- [Änderung planen und beauftragen](/docs/agents/plan)
+- [Änderung abschließen](/docs/agents/finish)

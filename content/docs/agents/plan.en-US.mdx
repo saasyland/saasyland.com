@@ -1,0 +1,56 @@
+---
+title: "Plan and prompt a change"
+description: "How to hand a task to a coding agent so the result is what you meant: the outcome, the checks that prove it, the flows, the paths under human review and a plan before code."
+metaTitle: "Plan and prompt a change for a coding agent"
+metaDescription: "How to hand SaaSy Land a task for a coding agent: the outcome, the checks that prove it, the flows, the human-review paths and a plan before any code."
+---
+
+An agent does what the task says and fills every gap with a guess. A good task leaves no gap that matters: it says what must be true afterwards, how to check it, and where the agent must stop.
+
+## Write the task [#task]
+
+A task names five things:
+
+- **The outcome**, as a person using the product would see it, not as a list of files to change.
+- **How to check it**, as commands and flows: the browser spec, the unit test, or the flow by its name in `e2e/data/<feature>.flows.ts`.
+- **Paths under human review** it may touch, and whether a person has given the go-ahead for them. Without one, the agent prepares the change and stops ([Permissions and human review](/docs/agents/human-review)).
+- **What not to touch**: files another branch is changing, behaviour that must stay.
+- **What done means**, when it differs from the [definition of done](/docs/testing#definition-of-done), for example an investigation that ends in a report rather than a pull request.
+
+```md
+Customers who change their email address must confirm the new address before
+it replaces the old one.
+
+Check: a new flow "change email" in e2e/data/auth.flows.ts with its spec,
+and the use case's integration test for an unconfirmed address.
+Human review: none expected. If src/integrations/better-auth/ needs a change,
+stop and list it.
+Do not touch: the sign-up form, which another branch is changing.
+```
+
+## A plan before code [#plan]
+
+Ask for the plan first: the files it will change, the flows and tests it will add, the docs pages and copy it will update, and the paths under human review it expects to touch. Read it before the agent writes code. A wrong file or a missing flow costs one line to correct in a plan and a review round once it is code.
+
+## Name the skill [#skill]
+
+The task index in `AGENTS.md` names a skill and a docs page for each kind of task, and an agent loads a skill when the task matches its description. Naming the skill in the task makes that certain: "use `fix-bug`" or "use `implement-feature`, reference `form`". [Features, bugs and investigations](/docs/agents/tasks) shows which skill fits which task.
+
+## One agent, a fresh session, state in files [#session]
+
+- **One agent per task.** Several agents pay off only for tasks that touch different files: [Several agents at once](/docs/agents/parallel).
+- **A fresh session per task.** A long session carries earlier tasks' assumptions into the next one, and an agent that summarises its own history drops details without saying which.
+- **State in files.** A plan, a list of findings or a hand-off goes into a file in the worktree or the pull request, not only into the conversation, so the next session reads it instead of reconstructing it.
+
+## What backfires [#backfires]
+
+- **A long rulebook in the prompt.** The rules are in `AGENTS.md` and the conventions; repeating them in a task dilutes the part that is new.
+- **Capitals and threats.** They raise the weight of one rule against all the others without saying why it matters.
+- **A number as the goal.** "Reach full coverage" invites tests that execute code without checking it. Ask for the behaviour, and let coverage follow.
+- **"Make the tests pass".** The tests decide whether the change is right; an agent told to make them pass may change the test. Say what must work.
+
+## Related pages
+
+- [Working with AI agents](/docs/agents)
+- [Reference implementation](/docs/conventions#reference-implementation)
+- [How to Review AI-Generated Code: What Tests Cannot Catch](/blog/reviewing-ai-generated-code)

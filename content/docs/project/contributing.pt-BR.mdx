@@ -7,7 +7,7 @@ metaTitle: "Como contribuir: propor uma alteração"
 
 1. Discuta alterações grandes primeiro em uma issue, aberta pelo formulário de relatório de bug ou de solicitação de funcionalidade.
 2. Crie uma branch a partir de `main`.
-3. Siga as [convenções](/docs/conventions) e a [arquitetura](/docs/architecture), e leia a [skill para agentes](/docs/tooling/agent-skills) correspondente antes de alterar a integração com um fornecedor. Os agentes de código começam por `AGENTS.md`, na raiz do repositório, e o Claude Code o lê por meio de `CLAUDE.md`, que contém só `@AGENTS.md`. Todo agente carrega `AGENTS.md` em cada sessão, então `bun run check:agent-files` o mantém em até <RepositoryFact name="agentsFileMaxWords" /> palavras e falha quando ele cita uma skill que `skills-lock.json` não fixa.
+3. Siga as [convenções](/docs/conventions) e a [arquitetura](/docs/architecture), e leia a [skill para agentes](/docs/agents/skills#vendor-skills) correspondente antes de alterar a integração com um fornecedor. Os agentes de código começam por `AGENTS.md`, na raiz do repositório, e o Claude Code o lê por meio de `CLAUDE.md`, que contém só `@AGENTS.md`. Todo agente carrega `AGENTS.md` em cada sessão, então `bun run check:agent-files` o mantém em até <RepositoryFact name="agentsFileMaxWords" /> palavras e falha quando ele cita uma skill que `skills-lock.json` não fixa.
 4. Mantenha os testes ao lado do código a que pertencem e preserve a exigência de <RepositoryFact name="coverageThreshold" unit="percent" /> de cobertura.
 5. Execute as verificações abaixo.
 6. Faça o commit com uma mensagem no formato de [conventional commit](/docs/tooling/conventional-commits), abra um pull request com um título no formato convencional e preencha o template dele.

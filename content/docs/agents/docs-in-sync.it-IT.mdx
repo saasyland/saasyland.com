@@ -1,0 +1,46 @@
+---
+title: "Mantenere esatti documentazione, README e articoli"
+description: "Quali testi una modifica deve aggiornare insieme al suo codice, come i numeri arrivano sulle pagine senza essere scritti a mano, i controlli che colgono la deriva e le affermazioni che solo un lettore coglie."
+metaTitle: "Documentazione, README e articoli del blog fedeli al codice"
+metaDescription: "Quali testi aggiorna una modifica di SaaSy Land, come i numeri arrivano dal codice, i controlli che colgono la deriva e ciò che nota solo un lettore."
+---
+
+Una documentazione in disaccordo con il codice è peggio di nessuna documentazione: un lettore, o un agente, la segue e costruisce la cosa sbagliata. Per questo i testi cambiano nella stessa pull request del codice, e la maggior parte possibile di essi viene dal codice.
+
+## Cosa aggiorna una modifica [#what-changes]
+
+Una pull request aggiorna tutto ciò che rende inesatto: il README, le pagine della documentazione in ogni lingua, i testi del sito e le affermazioni della landing page che tocca, e ogni articolo del blog che cita il codice che modifica. Aggiunge la sua voce del changelog, e una modifica a ciò che mostrano la landing page o la pagina delle funzionalità registra di nuovo il tour e le immagini del README:
+
+```sh
+bun run readme:media
+```
+
+Un’inesattezza trovata in codice che la pull request non ha modificato riceve una pull request a parte, così ogni modifica resta revisionabile.
+
+## I numeri vengono dal codice [#numbers]
+
+Nessuna pagina scrive a mano un valore che il codice definisce. `<RepositoryFact>` stampa un conteggio, un limite, una versione o una costante, e `<RepositoryTable>` una tabella, entrambi letti dal codice quando il sito viene compilato, così un limite cambiato cambia ogni pagina che lo riporta: [Traduzioni e contenuti](/docs/conventions/translations). Il README non può eseguire codice, quindi `src/__test__/readme.test.ts` confronta ogni numero che riporta con il valore nel codice.
+
+## Cosa coglie la deriva [#checks]
+
+`bun run check` fallisce quando:
+
+- una pagina della documentazione, un articolo del blog o un file Markdown nomina un percorso, uno script `bun run` o una costante che il branch non ha (`check:docs-references`);
+- un link punta a un titolo che non esiste (`check:docs-anchors`);
+- la struttura di una traduzione differisce da quella della pagina inglese, o una pagina manca in una lingua (`check:content`);
+- un testo tedesco o polacco usa un termine che il suo glossario esclude (`check:glossary`);
+- `AGENTS.md`, `CLAUDE.md` o una skill propria si allontana dalle sue regole (`check:agent-files`).
+
+`src/__test__/llms-txt.test.ts` fallisce quando `public/llms.txt` collega una pagina che il sito non serve, tralascia una sezione della documentazione o un articolo di confronto, o non riporta un’opzione che la CLI genera. [Cosa impone ogni controllo](/docs/testing/checks) contiene l’elenco completo.
+
+## Cosa coglie solo un lettore [#reader]
+
+I controlli dimostrano che un nome esiste, non che una frase è vera. Un articolo può attribuire al prodotto una funzionalità che non ha, o definire generoso un limite che un lettore definirebbe piccolo, e superare ogni controllo. Prima del merge, leggi ogni pagina della documentazione, articolo e testo che un agente ha scritto, e verifica sul codice ogni affermazione sul prodotto. Un’affermazione che il codice non sostiene si corregge nel codice o si toglie dal testo, e non si rimanda mai a dopo.
+
+[write-content](/docs/agents/skills/write-content) è la checklist che un agente segue per documentazione, articoli, testi e traduzioni.
+
+## Pagine correlate
+
+- [Lavorare con gli agenti AI](/docs/agents)
+- [Traduzioni e contenuti](/docs/conventions/translations)
+- [Deriva della documentazione: ogni numero arriva dal codice](/blog/documentation-drift-numbers-from-code)

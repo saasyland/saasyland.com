@@ -1,0 +1,56 @@
+---
+title: "Planejar uma mudança e escrever o prompt"
+description: "Como passar uma tarefa a um agente de código e receber o que você tinha em mente: o resultado, as verificações que o comprovam, os fluxos, os caminhos sob revisão humana e um plano antes do código."
+metaTitle: "Planejar uma mudança e escrever o prompt para um agente"
+metaDescription: "Como passar uma tarefa do SaaSy Land a um agente: o resultado, as verificações que o comprovam, os fluxos, os caminhos sob revisão humana e um plano."
+---
+
+Um agente faz o que a tarefa diz e preenche cada lacuna com um palpite. Uma boa tarefa não deixa nenhuma lacuna que importe: diz o que precisa ser verdade no final, como verificar isso e onde o agente precisa parar.
+
+## Escrever a tarefa [#task]
+
+Uma tarefa diz cinco coisas:
+
+- **O resultado**, como uma pessoa que usa o produto o veria, e não como uma lista de arquivos a mudar.
+- **Como verificá-lo**, em comandos e fluxos: a spec de navegador, o teste unitário ou o fluxo pelo nome em `e2e/data/<feature>.flows.ts`.
+- **Os caminhos sob revisão humana** que ela pode tocar, e se uma pessoa deu aprovação para eles. Sem aprovação, o agente prepara a mudança e para ([Permissões e revisão humana](/docs/agents/human-review)).
+- **O que não tocar**: arquivos que outra branch está mudando, comportamentos que precisam continuar iguais.
+- **O que significa pronto**, quando difere da [definição de pronto](/docs/testing#definition-of-done), por exemplo uma investigação que termina em um relatório em vez de um pull request.
+
+```md
+Customers who change their email address must confirm the new address before
+it replaces the old one.
+
+Check: a new flow "change email" in e2e/data/auth.flows.ts with its spec,
+and the use case's integration test for an unconfirmed address.
+Human review: none expected. If src/integrations/better-auth/ needs a change,
+stop and list it.
+Do not touch: the sign-up form, which another branch is changing.
+```
+
+## Um plano antes do código [#plan]
+
+Peça o plano primeiro: os arquivos que o agente vai mudar, os fluxos e testes que vai adicionar, as páginas da documentação e os textos que vai atualizar, e os caminhos sob revisão humana que espera tocar. Leia o plano antes de o agente escrever código. Um arquivo errado ou um fluxo que falta custa uma linha para corrigir enquanto é plano, e uma rodada de revisão depois que vira código.
+
+## Indicar a skill [#skill]
+
+O índice de tarefas do `AGENTS.md` indica uma skill e uma página da documentação para cada tipo de tarefa, e um agente carrega uma skill quando a tarefa corresponde à descrição dela. Indicar a skill na tarefa elimina a dúvida: “use `fix-bug`” ou “use `implement-feature`, referência `form`”. [Funcionalidades, bugs e investigações](/docs/agents/tasks) mostra qual skill serve para qual tarefa.
+
+## Um agente, uma sessão nova, o estado em arquivos [#session]
+
+- **Um agente por tarefa.** Vários agentes só compensam em tarefas que tocam arquivos diferentes: [Vários agentes ao mesmo tempo](/docs/agents/parallel).
+- **Uma sessão nova por tarefa.** Uma sessão longa carrega as suposições das tarefas anteriores para a próxima, e um agente que resume o próprio histórico perde detalhes sem dizer quais.
+- **O estado em arquivos.** Um plano, uma lista de achados ou uma passagem de bastão vai para um arquivo na worktree ou no pull request, e não só para a conversa, para que a próxima sessão o leia em vez de reconstruí-lo.
+
+## O que sai pela culatra [#backfires]
+
+- **Um regulamento longo no prompt.** As regras estão no `AGENTS.md` e nas convenções; repeti-las em uma tarefa dilui a parte que é nova.
+- **Maiúsculas e ameaças.** Aumentam o peso de uma regra em relação a todas as outras sem dizer por que ela importa.
+- **Um número como meta.** “Chegue à cobertura total” convida a testes que executam o código sem verificá-lo. Peça o comportamento e deixe a cobertura vir como consequência.
+- **“Faça os testes passarem”.** São os testes que decidem se a mudança está certa; um agente instruído a fazê-los passar pode mudar o teste. Diga o que precisa funcionar.
+
+## Páginas relacionadas
+
+- [Trabalhando com agentes de IA](/docs/agents)
+- [Implementação de referência](/docs/conventions#reference-implementation)
+- [Como revisar código gerado por IA: o que os testes não pegam](/blog/reviewing-ai-generated-code)

@@ -1,0 +1,52 @@
+---
+title: "Deinen Agenten einrichten"
+description: "Was du vor der ersten Aufgabe eines Coding-Agenten in diesem Repository installierst und konfigurierst: Anweisungsdateien, Skills, Einstellungen, Secrets und ein eigener Worktree."
+metaTitle: "Einen Coding-Agenten für SaaSy Land einrichten"
+metaDescription: "Was du vor der ersten Aufgabe eines Coding-Agenten in SaaSy Land einrichtest: Anweisungsdateien, Skills, Einstellungen, Secrets und ein eigener Worktree."
+---
+
+Ein Agent braucht vor seiner ersten Aufgabe vier Dinge: die Anweisungsdateien, die Skills, die Einstellungen, die ihn von der Produktion und von Secrets fernhalten, und einen eigenen Worktree.
+
+## Anweisungsdateien [#instruction-files]
+
+Das Repository hat eine einzige `AGENTS.md` im Stammverzeichnis und eine `CLAUDE.md`, die sie importiert. Verschachtelte Anweisungsdateien gibt es nicht: Eine Regel, die nur in einem Ordner gilt, gehört auf die Konventionsseite dieses Ordners, die `AGENTS.md` in ihrem Aufgabenindex nennt.
+
+`AGENTS.md` wird in jeder Sitzung vollständig gelesen, deshalb enthält sie nur, was ein Agent bei jeder Aufgabe braucht: die Befehle, die Definition of Done, wo er für jede Art von Aufgabe zuerst nachliest, wohin Code gehört, die Regeln ohne Ausnahmen und die Pfade unter menschlichem Review. Sie hat <RepositoryFact name="agentsFileWords" /> Wörter, und `bun run check:agent-files` schlägt oberhalb von <RepositoryFact name="agentsFileMaxWords" /> fehl. Rundgänge durch den Code, wiederholte Regeln und Betonung in Großbuchstaben gehören nicht hinein: Jedes davon kostet bei jeder Aufgabe Aufmerksamkeit und sagt nichts, was nicht schon eine Prüfung oder eine Docs-Seite festhält.
+
+## Skills [#skills]
+
+```sh
+bun run skills:sync
+```
+
+Der Befehl installiert die Anbieter-Skills, die `skills-lock.json` fixiert, neben den eigenen Skills des Repositorys, die eingecheckt sind. Agenten finden beide unter `.claude/skills/<name>` und `.agents/skills/<name>`. [Skills](/docs/agents/skills) listet sie auf, zusammen mit den Prüfungen, die dafür sorgen, dass sie stimmen.
+
+## Agent-Einstellungen [#settings]
+
+Claude Code liest `.claude/settings.json` aus dem Repository, sobald du dem Ordner vertraust, und braucht deshalb keine eigene Einrichtung. Es verweigert Force-Pushes, `--no-verify`, Merges von Hand, Deployments, Uploads von Versionen, Remote-Migrationen und Befehle für Secrets; es fragt nach, bevor ein Pfad unter menschlichem Review bearbeitet wird; und seine Hooks formatieren und linten jede bearbeitete Datei und nennen beim Start einer Sitzung einen freien Testport. [Berechtigungen und menschliches Review](/docs/agents/human-review) listet jede Regel auf. Einem anderen Agenten gibst du dieselben Regeln im Einstellungsformat dieses Agenten.
+
+## Secrets und die Sandbox [#secrets]
+
+Die Einstellungen verbieten das Lesen von `.env*` außer `.env.test`, von `.dev.vars*` und der Secrets-Datei von Cloudflare, sodass ein Agent nur mit der Testumgebung arbeitet. Schalte außerdem die Sandbox deines Agenten ein, die begrenzt, was seine Befehle außerhalb des Repositorys erreichen: Eine Berechtigungsregel vergleicht den Text eines Befehls, und ein Skript kann eine Datei, die die Regel nennt, trotzdem lesen.
+
+## Codesuche [#code-search]
+
+Agenten durchsuchen den Code mit `grep` oder `rg`, die für dieses Repository schnell genug und immer aktuell sind. Es ist kein Codeindex, kein Graph und kein MCP-Server eingecheckt: Jeder davon wäre eine weitere Kopie des Codes, die hinter ihm zurückbleiben kann.
+
+## Ein eigener Worktree [#worktree]
+
+Jeder Agent arbeitet in seinem eigenen Git-Worktree, einem pro Branch, und nie in einem Checkout, den ein Mensch oder ein anderer Agent geöffnet hat:
+
+```sh
+git worktree add ../saasyland-fix-locale -b fix/locale-links main
+cd ../saasyland-fix-locale
+bun install --frozen-lockfile
+```
+
+`git worktree add` installiert die Git-Hooks des neuen Worktrees, und `bun install` installiert seine Abhängigkeiten und prüft die Hooks: [Hooks in jedem Worktree](/docs/conventions/git-workflow#hooks-in-every-worktree). Browsertests laufen auf einem eigenen Port des Worktrees, wie [Mehrere Agenten gleichzeitig](/docs/agents/parallel) beschreibt. Entferne den Worktree, sobald sein Pull-Request gemergt ist.
+
+## Verwandte Seiten
+
+- [Arbeiten mit KI-Agenten](/docs/agents)
+- [Git und Pull-Requests](/docs/conventions/git-workflow)
+- [Eine kommentierte AGENTS.md-Vorlage für ein SaaS, aus einer Codebasis im Produktivbetrieb](/blog/agents-md-for-a-real-saas)

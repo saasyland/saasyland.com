@@ -1,0 +1,52 @@
+---
+title: "Configurar o seu agente"
+description: "O que instalar e configurar antes da primeira tarefa de um agente de código neste repositório: arquivos de instruções, skills, configurações, secrets e uma worktree só dele."
+metaTitle: "Configurar um agente de código para o SaaSy Land"
+metaDescription: "O que preparar antes da primeira tarefa de um agente de código no SaaSy Land: arquivos de instruções, skills, configurações, secrets e a worktree dele."
+---
+
+Um agente precisa de quatro coisas antes da primeira tarefa: os arquivos de instruções, as skills, as configurações que o mantêm longe da produção e dos secrets, e uma worktree só dele.
+
+## Arquivos de instruções [#instruction-files]
+
+O repositório tem um único `AGENTS.md`, na raiz, e um `CLAUDE.md` que o importa. Não há arquivos de instruções aninhados: uma regra que vale só em uma pasta fica na página de convenções dessa pasta, que o `AGENTS.md` indica no índice de tarefas.
+
+O `AGENTS.md` é lido inteiro em toda sessão, então contém só o que um agente precisa em qualquer tarefa: os comandos, a definição de pronto, o que ler primeiro para cada tipo de tarefa, onde fica cada tipo de código, as regras sem exceção e os caminhos sob revisão humana. Ele tem <RepositoryFact name="agentsFileWords" /> palavras, e `bun run check:agent-files` falha acima de <RepositoryFact name="agentsFileMaxWords" />. Tours pelo código, regras repetidas e ênfase em maiúsculas ficam de fora: cada um custa atenção em toda tarefa e não diz nada que uma verificação ou uma página da documentação já não diga.
+
+## Skills [#skills]
+
+```sh
+bun run skills:sync
+```
+
+O comando instala as skills de fornecedores que `skills-lock.json` fixa, ao lado das skills próprias do repositório, que são versionadas. Os agentes encontram umas e outras em `.claude/skills/<name>` e `.agents/skills/<name>`. [Skills](/docs/agents/skills) lista todas elas e as verificações que as mantêm corretas.
+
+## Configurações do agente [#settings]
+
+O Claude Code lê `.claude/settings.json` do repositório assim que você marca a pasta como confiável, então ele não precisa de nenhuma configuração própria. Ele recusa force pushes, `--no-verify`, mesclagens manuais, deploys, envios de versões, migrações remotas e comandos de secrets; pergunta antes de editar um caminho sob revisão humana; e os hooks dele formatam e passam o linter em cada arquivo editado e indicam uma porta de teste livre quando uma sessão começa. [Permissões e revisão humana](/docs/agents/human-review) lista cada regra. Para outro agente, passe as mesmas regras no formato de configuração dele.
+
+## Secrets e sandbox [#secrets]
+
+As configurações negam a leitura de `.env*` exceto `.env.test`, de `.dev.vars*` e do arquivo de secrets da Cloudflare, então um agente trabalha só com o ambiente de teste. Ative também o sandbox do seu agente, que limita o que os comandos dele alcançam fora do repositório: uma regra de permissão compara o texto de um comando, e um script ainda pode ler um arquivo que a regra cita.
+
+## Busca no código [#code-search]
+
+Os agentes buscam no código com `grep` ou `rg`, que são rápidos o bastante para este repositório e estão sempre atualizados. Nenhum índice de código, grafo ou servidor MCP é versionado: cada um seria mais uma cópia do código, que pode ficar para trás em relação a ele.
+
+## Uma worktree só dele [#worktree]
+
+Cada agente trabalha na própria worktree do Git, uma por branch, nunca em um checkout que uma pessoa ou outro agente tem aberto:
+
+```sh
+git worktree add ../saasyland-fix-locale -b fix/locale-links main
+cd ../saasyland-fix-locale
+bun install --frozen-lockfile
+```
+
+`git worktree add` instala os hooks do Git da nova worktree, e `bun install` instala as dependências dela e confere os hooks: [Hooks em cada worktree](/docs/conventions/git-workflow#hooks-in-every-worktree). Os testes de navegador rodam em uma porta exclusiva da worktree, como descreve [Vários agentes ao mesmo tempo](/docs/agents/parallel). Remova a worktree assim que o pull request dela for mesclado.
+
+## Páginas relacionadas
+
+- [Trabalhando com agentes de IA](/docs/agents)
+- [Git e pull requests](/docs/conventions/git-workflow)
+- [Um modelo de AGENTS.md para um SaaS, comentado a partir de um código em produção](/blog/agents-md-for-a-real-saas)

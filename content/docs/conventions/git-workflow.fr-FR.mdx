@@ -103,11 +103,7 @@ Chaque pull request ajoute sa propre entrée au [journal des modifications](/doc
 
 ## Revue humaine [#human-review]
 
-Une pull request qui modifie un chemin de `src/data/human-review.ts`, la liste de `AGENTS.md`, échoue à la vérification `Human review label` de `.github/workflows/human-review.yml` jusqu’à ce qu’une personne ajoute le label `human-review-approved`, qui relance la vérification ; un agent ne l’ajoute jamais. Le workflow s’exécute sur `pull_request_target`, donc GitHub le prend dans la branche de base, et il extrait le commit de base et lance le `scripts/check-human-review.ts` de ce commit sur les fichiers que la pull request modifie. Une pull request ne peut pas passer la vérification en modifiant la liste, le script ou le workflow, car aucun ne vient de la pull request, et aucun code de la pull request ne s’exécute.
-
-## Réglages des agents [#agent-settings]
-
-`.claude/settings.json` porte ces règles pour Claude Code. Il refuse un force push autre que `--force-with-lease`, `--no-verify`, `-c core.hooksPath`, `gh pr merge`, les déploiements, les envois de versions, les migrations distantes, les commandes de secrets et la lecture de `.env*` hors `.env.test`, et il demande avant de modifier un chemin sous revue humaine, que liste `src/data/human-review.ts`. Ses hooks formatent et lintent chaque fichier que Claude Code modifie et indiquent un port libre pour les tests dans le navigateur au début d’une session. Une règle de permission compare le texte d’une commande, pas le programme qu’elle lance : la CI et la file de fusion restent donc les vérifications qu’aucun agent ne peut contourner.
+Une modification d’un chemin sous revue humaine exige le feu vert d’une personne avant d’être écrite, et sa pull request échoue à la vérification `Human review label` jusqu’à ce qu’une personne ajoute le label `human-review-approved`. [Permissions et revue humaine](/docs/agents/human-review) liste ces chemins et explique comment la vérification et les réglages des agents les protègent.
 
 ## Vérifications [#checks]
 

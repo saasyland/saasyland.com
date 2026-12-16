@@ -1,0 +1,40 @@
+---
+title: "Funzionalità, bug e indagini"
+description: "Quale skill usa un agente di programmazione per ogni tipo di attività, dove si conclude ciascun tipo di attività e come si gestisce un bug in una libreria."
+metaTitle: "Funzionalità, bug e indagini con un agente di programmazione"
+metaDescription: "Quale skill usa un agente di programmazione in SaaSy Land per una funzionalità, un bug, un’indagine o un aggiornamento, e dove finisce ogni attività."
+---
+
+Ogni tipo di attività ha una skill con i suoi passi e una sua idea di finito. Scegli la skill in base a ciò che si sa quando l’attività comincia, non a quanto sarà grande la modifica.
+
+## Aggiungere una funzionalità [#feature]
+
+[implement-feature](/docs/agents/skills/implement-feature) costruisce una funzionalità nell’ordine in cui il codice ne dipende: la tabella e il suo modulo, i casi d’uso, le server function, la route, il form o la griglia dati, le email e le traduzioni. I suoi riferimenti contengono una checklist per ciascuno di questi livelli, e ogni riferimento rimanda alla guida che seguirebbe una persona, a partire da [Aggiungere una funzionalità](/docs/guides/add-a-feature).
+
+Una funzionalità si conclude con una pull request che porta i suoi test, i suoi flussi in `e2e/data/<feature>.flows.ts`, la sua documentazione in ogni lingua e la sua voce del changelog. Una funzionalità opzionale riceve anche la sua voce in `scripts/features.ts`, così `bun run check:features` dimostra che il sito si compila ancora senza di essa.
+
+## Correggere un bug [#bug]
+
+[fix-bug](/docs/agents/skills/fix-bug) serve per un bug la cui causa è nota o si trova in fretta. Comincia con un test che fallisce per il motivo per cui il bug esiste, al livello più basso che lo mostra, poi corregge la causa e mantiene il test come test di regressione. Una correzione che nasconde il sintomo, come un nuovo tentativo, un timeout più lungo, un valore di ripiego o un test saltato, non è una correzione.
+
+Quando la causa è in una libreria, la correzione è un `bun patch` di quella libreria con una segnalazione upstream, mai un aggiramento nel codice di questo repository né una versione precedente fissata: [Dipendenze](/docs/conventions/dependencies).
+
+## Indagare su un problema [#investigation]
+
+[investigate-issue](/docs/agents/skills/investigate-issue) serve per una segnalazione la cui causa non è nota: una pagina che si rompe per una sola persona, una richiesta lenta, un test che fallisce solo in CI. Non modifica codice. Riproduce lo stato in cui si trovava chi ha segnalato il problema, compreso ciò che il suo browser aveva in cache, raccoglie le prove e si chiude con un resoconto che indica la causa, oppure cosa è stato escluso e cosa provare dopo. Una causa nota diventa poi un’attività `fix-bug`. [Debug in locale](/docs/guides/local-debugging) raccoglie gli strumenti.
+
+Credi alla segnalazione. «Da me funziona» è il punto in cui un’indagine comincia, non quello in cui finisce.
+
+## Altre attività [#other]
+
+- **Un flusso e il suo test nel browser**: [test-flow](/docs/agents/skills/test-flow) scrive il test Playwright di un flusso dall’inizio alla fine, con dati dal seed, un esito verificato e la sua voce nell’elenco dei flussi che `bun run check:flows` legge.
+- **Aggiornamenti delle dipendenze**: [upgrade-dependencies](/docs/agents/skills/upgrade-dependencies) esegue `bun run deps:update` e verifica il risultato con la build e le spec del browser, perché i test unitari sono già passati mentre la build di produzione era rotta.
+- **Documentazione, articoli e testi del sito**: [write-content](/docs/agents/skills/write-content), in ogni lingua, con ogni numero stampato dal codice.
+- **Una revisione**: [review-change](/docs/agents/skills/review-change) legge una modifica in una sessione nuova.
+- **La fine di ogni attività**: [ship-change](/docs/agents/skills/ship-change), dai controlli di completamento alla coda di merge.
+
+## Pagine correlate
+
+- [Skill](/docs/agents/skills)
+- [Pianificare una modifica e scrivere il prompt](/docs/agents/plan)
+- [Concludere una modifica](/docs/agents/finish)

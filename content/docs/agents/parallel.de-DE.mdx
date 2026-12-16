@@ -1,0 +1,41 @@
+---
+title: "Mehrere Agenten gleichzeitig"
+description: "Wann sich Coding-Agenten nebeneinander lohnen und wie sie sich ein Repository teilen, ohne sich in die Quere zu kommen: Worktrees, Ports, schwere Läufe, Zuständigkeiten und veraltete Merges."
+metaTitle: "Mehrere Coding-Agenten in einem Repository"
+metaDescription: "Wann sich Coding-Agenten nebeneinander in SaaSy Land lohnen und wie sie sich ein Repository teilen: Worktrees, Ports, schwere Läufe und Zuständigkeiten."
+---
+
+Ein Agent pro Aufgabe ist der Normalfall. Mehrere Agenten lohnen sich nur, wenn ihre Aufgaben verschiedene Dateien und verschiedene Arten von Arbeit berühren; sonst verbringen sie ihre Zeit mit den Konflikten der anderen, und das Ergebnis liest sich, als hätten es mehrere Autoren geschrieben.
+
+## Ein Worktree pro Branch [#worktrees]
+
+Jeder Agent arbeitet in einem eigenen Git-Worktree, angelegt wie in [Deinen Agenten einrichten](/docs/agents/setup#worktree) gezeigt, und wechselt nie den Branch eines Checkouts, den jemand anderes geöffnet hat. Jeder Worktree hat sein eigenes `node_modules`, deshalb entferne ihn, sobald sein Pull-Request gemergt ist:
+
+```sh
+git worktree remove ../saasyland-fix-locale
+git branch -d fix/locale-links
+```
+
+GitHub löscht den Branch auf dem Remote, sobald sein Pull-Request gemergt ist.
+
+## Ports und Server [#ports]
+
+Browsertests in einem Worktree laufen gegen einen Server dieses Worktrees, auf einem freien eigenen Port, wie [Neben anderen Worktrees ausführen](/docs/testing/browser-tests#running-beside-other-worktrees) beschreibt. Beim Start einer Sitzung von Claude Code nennt ihr Hook einen freien Port. Bevor die Tests laufen, lehnt `e2e/global-setup.ts` einen Server auf dem gewählten Port ab, den ein anderer Worktree gestartet hat, sodass ein Test nie gegen fremden Code besteht. Stoppe oder verwende nie einen Server, den du nicht selbst gestartet hast.
+
+## Schwere Läufe [#heavy-runs]
+
+Ein Build, der Coverage-Lauf und die Browser-Suite belegen jeweils jeden Kern des Rechners. Zwei davon gleichzeitig machen beide langsam, und ein Browsertest, der auf einen langsamen Server wartet, kann ohne eigenes Zutun fehlschlagen. Führe auf einem gemeinsam genutzten Rechner immer nur einen schweren Befehl aus und lass die anderen warten, bis sie an der Reihe sind.
+
+## Eine Zuständigkeit pro Art von Arbeit [#owners]
+
+Gib jeder Art von Arbeit einen einzigen Agenten: die Texte und Übersetzungen, die Abhängigkeiten, die CI-Konfiguration, die Agent-Dateien. Zwei Agenten, die Texte schreiben, schreiben sie mit zwei Stimmen, und zwei Agenten, die dieselbe Konfiguration ändern, überschreiben sich gegenseitig. Gib jedem Agenten denselben Auftrag, Wort für Wort, statt jedem eine eigene Zusammenfassung, damit kein Agent nach einer Umschreibung arbeitet, in der eine Regel fehlt.
+
+## Veraltete Merges [#stale-merges]
+
+Die Merge-Queue testet jeden Pull-Request auf dem Stand von `main` und der Pull-Requests vor ihm, sodass Code, der erst zusammen kaputtgeht, dort fehlschlägt. Was sie nicht sieht, ist ein Pull-Request, der noch konsistent, aber nicht mehr richtig ist: eine Seite, die eine Funktion, die ein anderer Pull-Request umbenannt hat, nur im Fließtext beschreibt, oder zwei Pull-Requests, die dasselbe Problem auf zwei Arten lösen. Bevor ein Pull-Request in die Queue kommt, vergleiche ihn mit dem, was seit seiner Abzweigung in `main` gelandet ist, und rebase ihn, wenn sich `main` unter ihm bewegt hat. Rebasen, nie mergen, und mit `--force-with-lease` pushen: [Lineare Historie](/docs/conventions/git-workflow#linear-history).
+
+## Verwandte Seiten
+
+- [Arbeiten mit KI-Agenten](/docs/agents)
+- [Änderung abschließen](/docs/agents/finish)
+- [Lehren aus dem Einsatz eines Teams von KI-Coding-Agenten auf einer einzigen Codebasis](/blog/running-ai-coding-agents-in-parallel)

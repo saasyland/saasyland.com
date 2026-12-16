@@ -1,0 +1,42 @@
+---
+title: "Permissões e revisão humana"
+description: "O que um agente de código nunca pode fazer sozinho, os caminhos que só uma pessoa pode aprovar, a verificação de rótulo que garante isso e as configurações dos agentes que recusam comandos arriscados."
+metaTitle: "Permissões e revisão humana para agentes de código"
+metaDescription: "O que um agente de código nunca pode fazer sozinho no SaaSy Land: os caminhos que só uma pessoa aprova, a verificação de rótulo e os comandos recusados."
+---
+
+Algumas mudanças custam dinheiro, deixam pessoas sem acesso ou chegam à produção no momento em que são mescladas. Um agente prepara essas mudanças; uma pessoa decide se elas são lançadas. Esta página lista o que se enquadra nessa regra e o que a faz valer.
+
+## Caminhos sob revisão humana [#paths]
+
+Uma mudança em um destes caminhos precisa da aprovação explícita de uma pessoa antes de ser escrita:
+
+<RepositoryFact name="humanReviewPaths" />
+
+Eles guardam as migrações do banco de dados, que a produção aplica e não consegue desfazer; pagamentos, licenças e indicações de afiliados; sessões, tokens e permissões; quem pode abrir uma aula paga; a API de licenças da CLI; a configuração do Worker, os arquivos de ambiente e os workflows que fazem o deploy; e os arquivos que definem as próprias verificações, para que nenhuma mudança consiga afrouxar uma verificação e passar nela no mesmo pull request. `src/data/human-review.ts` é a única lista: o `AGENTS.md` a repete, e `bun run check:agent-files` falha quando as duas diferem.
+
+## Por que a aprovação vem primeiro [#go-ahead-first]
+
+A CI faz o deploy de cada commit que chega à `main` no preview e em produção, e aplica as migrações dele. Uma mesclagem é, portanto, um lançamento, e uma revisão depois que o código foi escrito chega tarde demais para mudar a abordagem. Um agente que precisa de um caminho da lista para e escreve o que mudaria e por quê; uma pessoa responde antes de o código existir.
+
+## A verificação de rótulo [#label-check]
+
+Um pull request que muda um caminho da lista falha na verificação `Human review label` de `.github/workflows/human-review.yml` até que uma pessoa adicione o rótulo `human-review-approved`, que roda a verificação de novo. Um agente nunca adiciona o rótulo.
+
+O workflow roda em `pull_request_target`, então o GitHub o pega da branch base, e ele faz checkout do commit base e roda o `scripts/check-human-review.ts` desse commit sobre os arquivos que o pull request muda. Um pull request não consegue passar na verificação editando a lista, o script ou o workflow, porque nenhum deles vem do pull request, e nenhum código do pull request roda.
+
+## Configurações dos agentes [#agent-settings]
+
+`.claude/settings.json` guarda estas regras para o Claude Code:
+
+- **Recusado:** um force push que não seja `--force-with-lease`, `--no-verify`, `-c core.hooksPath`, `gh pr merge`, deploys, envios de versões, migrações remotas, comandos de secrets, `check:fix`, `bun test` e a leitura de `.env*` exceto `.env.test`, de `.dev.vars*` e do arquivo de secrets da Cloudflare.
+- **Com confirmação prévia:** uma edição em qualquer caminho da lista acima.
+- **Hooks:** depois de cada edição, o arquivo editado é formatado e passa pelo linter, e o resultado volta para o agente; quando uma sessão começa, o agente recebe uma porta livre para os testes de navegador.
+
+Uma regra de permissão compara o texto de um comando, e não o programa que ele executa, então um script ainda pode fazer o que uma regra recusa. As configurações mantêm um agente no caminho certo; o que segura cada mudança são as verificações da CI e da fila de mesclagem, que nenhum agente pode pular.
+
+## Páginas relacionadas
+
+- [Trabalhando com agentes de IA](/docs/agents)
+- [Configurar o seu agente](/docs/agents/setup)
+- [Guardrails, não prompts: como mantemos o código escrito por IA pronto para produção](/blog/ai-coding-agent-guardrails)

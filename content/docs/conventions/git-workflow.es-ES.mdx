@@ -103,11 +103,7 @@ Cada pull request añade su propia entrada al [registro de cambios](/docs/projec
 
 ## Revisión humana [#human-review]
 
-Un pull request que cambia una ruta de `src/data/human-review.ts`, la lista de `AGENTS.md`, falla la comprobación `Human review label` de `.github/workflows/human-review.yml` hasta que una persona añade la etiqueta `human-review-approved`, que vuelve a lanzar la comprobación; un agente nunca la añade. El workflow se ejecuta con `pull_request_target`, así que GitHub lo toma de la rama base, y hace checkout del commit base y ejecuta el `scripts/check-human-review.ts` de ese commit sobre los archivos que cambia el pull request. Un pull request no puede pasar la comprobación editando la lista, el script o el workflow, porque ninguno viene del pull request, y no se ejecuta ningún código del pull request.
-
-## Ajustes de los agentes [#agent-settings]
-
-`.claude/settings.json` recoge estas reglas para Claude Code. Rechaza un force push que no sea `--force-with-lease`, `--no-verify`, `-c core.hooksPath`, `gh pr merge`, los despliegues, las subidas de versiones, las migraciones remotas, los comandos de secretos y la lectura de `.env*` salvo `.env.test`, y pregunta antes de editar una ruta en revisión humana, que enumera `src/data/human-review.ts`. Sus hooks formatean y pasan el linter a cada archivo que edita Claude Code e indican un puerto libre para las pruebas en el navegador al empezar una sesión. Una regla de permisos compara el texto de un comando, no el programa que ejecuta, así que la CI y la cola de fusión siguen siendo las comprobaciones que ningún agente puede saltarse.
+Un cambio en una ruta en revisión humana necesita el visto bueno de una persona antes de escribirse, y su pull request falla la comprobación `Human review label` hasta que una persona añade la etiqueta `human-review-approved`. [Permisos y revisión humana](/docs/agents/human-review) enumera esas rutas y explica cómo las protegen la comprobación y los ajustes de los agentes.
 
 ## Comprobaciones [#checks]
 

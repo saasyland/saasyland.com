@@ -5,7 +5,7 @@ metaTitle: "Agent skills: the repository's own and their checks"
 metaDescription: "SaaSy Land's own agent skills, the shape every skill keeps, and the checks that hold each one to the code it describes."
 ---
 
-A skill is a folder with a `SKILL.md`: a checklist for one kind of task, which an agent loads when the task matches its description. The repository's own skills are committed at `.agents/skills/<name>/SKILL.md` and linked at `.claude/skills/<name>`, one folder deep, where Claude Code, Codex, Cursor, GitHub Copilot and Gemini CLI find them. The vendors' skills sit beside them, installed by `bun run skills:sync` and ignored by Git through the `.gitignore` file it writes in both folders; [Agent skills](/docs/tooling/agent-skills) describes them.
+A skill is a folder with a `SKILL.md`: a checklist for one kind of task, which an agent loads when the task matches its description. The repository's own skills are committed at `.agents/skills/<name>/SKILL.md` and linked at `.claude/skills/<name>`, one folder deep, where Claude Code, Codex, Cursor, GitHub Copilot and Gemini CLI find them. The vendors' skills sit beside them, installed by `bun run skills:sync` and ignored by Git through the `.gitignore` file it writes in both folders; [Vendor skills](#vendor-skills) describes them.
 
 ## The shape of a skill [#shape]
 
@@ -20,6 +20,47 @@ A skill is a folder with a `SKILL.md`: a checklist for one kind of task, which a
 ## Writing a skill [#writing]
 
 The [write-skill](/docs/agents/skills/write-skill) skill is the checklist for a new skill or a change to one. A skill earns its place by changing the result of a task: run it on two or three past tasks, with and without the skill, before adding it.
+
+## Vendor skills [#vendor-skills]
+
+`skills-lock.json` pins the vendors' skills, only for the libraries the code uses: an agent lists the description of every installed skill in each session, so general-purpose packs, such as marketing, process or design skills, belong in your own user-level skills. The installed skills are not committed: `skills:sync` writes a `.gitignore` in `.agents/skills` and `.claude/skills` that names each of them. The `skills` CLI that installs them is a development dependency, so `bun.lock` pins its version.
+
+```sh
+bun run skills:sync
+```
+
+`scripts/sync-skills.ts` deletes the vendor skills, reinstalls every locked skill with `bunx skills install` at `.agents/skills/<name>/SKILL.md`, one folder deep, and links each one at `.claude/skills/<name>`. Claude Code finds a skill only one folder deep, at `.claude/skills/<name>`, and GitHub Copilot and Gemini CLI only one folder below `.agents/skills`, so they list no skill in a deeper folder. Codex and Cursor read `.agents/skills` too. The sync keeps the own skills, which Git tracks.
+
+Each entry records the Git `commit` its skill came from and a `computedHash` of its files, so `skills:sync` restores the same files on every machine. To move every skill to the latest commit of its source:
+
+```sh
+bun run skills:update
+```
+
+The update restores the locked skills and runs `bunx skills update --project --yes`, which moves the `commit` and `computedHash` of each skill whose files changed upstream. It then links the skills like `skills:sync` and writes to `skills-packages.json` the version that `bun.lock` resolves for each package a skill source documents. A skill deleted upstream keeps its entry and is reported as deleted; remove that entry from `skills-lock.json`. `bun run deps:update` updates the dependencies and the skills in one go ([Dependencies](/docs/conventions/dependencies#upgrading)).
+
+Before changing code that touches TanStack Start, Router or Table, Better Auth, Cloudflare, Polar, Resend or the Remotion project, an agent reads the matching skill. Skills describe the vendors' current APIs; the conventions of this repository are in [Architecture](/docs/architecture) and [Conventions](/docs/conventions), and they win where the two differ.
+
+### Sources and their packages [#sources]
+
+`SKILL_SOURCES` in `src/data/skills.ts` is the one list of skill sources and the packages their skills document. `@polar-sh/*` stands for every package of that scope in `package.json`. `remotion-dev/skills` documents no package of the root `package.json`: its skill serves the landing videos' project in `remotion/`, which has its own.
+
+<RepositoryTable columns={["Source", "Packages"]} name="skillSources" />
+
+TanStack Start, Router and Table also ship skills inside their npm packages, in `node_modules/@tanstack/<package>/skills`; those always match the installed version.
+
+### Drift checks [#drift-checks]
+
+`bun run check` runs `bun run check:skills` (`scripts/check-skills.ts`). It fails when:
+
+- a source in `skills-lock.json` is missing from `SKILL_SOURCES`, or a source in `SKILL_SOURCES` has no locked skill;
+- a package in `SKILL_SOURCES` matches no dependency in `package.json`;
+- a documented package resolves in `bun.lock` to a version other than the one in `skills-packages.json`, so a change that moves `resend`, `better-auth` or `cf` without `bun run skills:update` fails, in CI as well as locally;
+- the `.gitignore` of `.agents/skills` or `.claude/skills` does not name exactly the locked skills;
+- a vendor skill is installed and a locked skill is missing, its files no longer match its `computedHash`, `.agents/skills` holds a file or directory that is neither in the lock nor an own skill, a skill sits a folder deeper than `.agents/skills/<name>/SKILL.md`, or `.claude/skills/<name>` is missing or links elsewhere. A local edit, an interrupted sync or a layout from an older sync fails this way, and `bun run skills:sync` repairs it. Without an installed vendor skill, as in CI, there is nothing installed to compare;
+- an installed or own skill has no description, or the descriptions an agent lists, those of the installed and own skills without `disable-model-invocation: true`, take more than <RepositoryFact name="skillDescriptionBudget" /> characters together. That is the listing an agent loads in every session, and past its budget Claude Code drops descriptions, starting with the skills used least.
+
+The hash is the one the skills CLI writes: SHA-256 over the path and contents of every file, sorted by path, without `metadata.json`, `.git`, `__pycache__` and `__pypackages__`, with Windows line endings normalised and links followed only inside the skill.
 
 ## In this section
 

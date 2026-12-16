@@ -1,0 +1,56 @@
+---
+title: "Finish a change"
+description: "The tests a change carries, why an agent never edits a test to pass, the report it ends with, and how a green branch reaches main through review and the merge queue."
+metaTitle: "Finish a change: tests, review and the merge queue"
+metaDescription: "The tests a SaaSy Land change carries, why an agent never edits a test to pass, the report it ends with, and how a green branch reaches main."
+---
+
+A change is finished when the [definition of done](/docs/testing#definition-of-done) passes on the branch you push and the merge queue has tested it on top of `main`. Nothing else counts as done, a summary that says so included. This page covers what an agent adds to that: the tests it writes, the tests it must not change, the report it ends with, and the review before the queue.
+
+## The tests a change carries [#tests]
+
+- **Behaviour in the lowest layer that shows it.** A use case gets an integration test against the D1 double, a component a component test, a pure function a unit test: [Unit, integration and component tests](/docs/testing/unit-tests).
+- **Every user and admin flow** has its entry in `e2e/data/<feature>.flows.ts`, with its browser test or the reason it has none. `bun run check:flows` fails a flow that is neither tested nor explained: [Code and flow coverage](/docs/testing/coverage#flow-coverage).
+- **Coverage stays at <RepositoryFact name="coverageThreshold" unit="percent" />** by testing behaviour. A branch no test can reach is deleted, not stubbed.
+- **The browser specs** of the pages and flows the change touches run on a port of the worktree's own: [Running beside other worktrees](/docs/testing/browser-tests#running-beside-other-worktrees).
+
+[Writing tests](/docs/testing/writing-tests) has the patterns and the rules that keep a test honest.
+
+## Expectations belong to people [#expectations]
+
+An agent adds tests. It never special-cases a test, weakens an assertion, skips a check, updates a visual baseline or edits a test only to make it pass. The flows, the visual baselines and the asserted outcomes are what a person decided the product must do; when an agent changes one to match its code, the check stops checking anything.
+
+When a test or a check looks wrong, the agent stops and says why. A person decides whether the test or the code changes, and a test that changes says so in the pull request with the reason.
+
+## The final report [#report]
+
+Every task ends with a report, in the pull request or the reply:
+
+- the tests it changed, and why each change was needed;
+- the checks it skipped, or saw fail, with the output;
+- anything special-cased, left undone or found but not fixed.
+
+The report is what a reviewer reads first. A report that leaves a failure out is worse than a failure: the failure would have been caught.
+
+## Review [#review]
+
+- **Read your own diff** before you commit: comments, string literals that should be named constants, copy and docs that the change made wrong, and anything that only exists to get past a check.
+- **A fresh session reviews.** [review-change](/docs/agents/skills/review-change) reads the diff from a session or subagent that did not write it, so the review is not anchored on the author's reasoning. Its findings are advice for the author; a review by an agent approves nothing.
+- **A person reads the pull request** when it touches a path under human review, public copy or a published post, and checks every claim about the product against the code.
+
+## Into the queue [#queue]
+
+[ship-change](/docs/agents/skills/ship-change) is the checklist: the commit, the pull request text, its [changelog entry](/docs/conventions/git-workflow#changelog-entries) in every locale, green CI and the queue. Commits and pull requests describe the change and its technical reasons, never the conversation that led to it, and carry no AI attribution: [What commits and pull requests say](/docs/conventions/git-workflow#what-commits-and-pull-requests-say).
+
+```sh
+bun scripts/enqueue-pr.ts <number>
+```
+
+The merge queue tests the pull request again on top of `main` and of the pull requests ahead of it, and only its run reaches `main`: [Merging](/docs/conventions/git-workflow#merging). Never merge by hand.
+
+## Related pages
+
+- [How the code is checked](/docs/testing)
+- [What each check enforces](/docs/testing/checks)
+- [Full Code Coverage Without Gaming It When AI Agents Write the Tests](/blog/code-coverage-without-gaming-it)
+- [How to Review AI-Generated Code: What Tests Cannot Catch](/blog/reviewing-ai-generated-code)

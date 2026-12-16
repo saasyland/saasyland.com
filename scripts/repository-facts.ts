@@ -19,6 +19,7 @@ import {
   SKILL_MAX_LINES,
 } from "../src/data/agent-files.ts"
 import { GERMAN_NAMES, GERMAN_PHRASES, GERMAN_TERMS } from "../src/data/german-glossary.ts"
+import { HUMAN_REVIEW_PATHS } from "../src/data/human-review.ts"
 import { POLISH_NAMES, POLISH_PHRASES, POLISH_TERMS } from "../src/data/polish-glossary.ts"
 import { SKILL_DESCRIPTION_BUDGET } from "../src/data/skills.ts"
 import { SONAR_COVERAGE, SONAR_LINTED_RULES, SONAR_PLUGIN, SONAR_TYPE_AWARE_RULES, type SonarCoverage } from "../src/data/sonar.ts"
@@ -447,6 +448,7 @@ export const collectRepositoryFacts = (config: unknown) => {
     flowsCovered: flowsWith(FLOW_STATUS.COVERED),
     flowsMissing: flowsWith(FLOW_STATUS.MISSING),
     flowsToBuild: flowsWith(FLOW_STATUS.TO_BUILD),
+    humanReviewPaths: HUMAN_REVIEW_PATHS,
     i18nCheckCommand: I18N_CHECK_COMMAND,
     integrationTestTimeoutSeconds: findTimedProject(test.projects).test.testTimeout / MILLISECONDS_PER_SECOND,
     journeySchedule: readSchedule(JOURNEY_WORKFLOW),

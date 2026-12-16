@@ -103,11 +103,7 @@ Jeder Pull-Request fügt dem [Changelog](/docs/project/changelog) einen eigenen 
 
 ## Menschliches Review [#human-review]
 
-Ein Pull-Request, der einen Pfad aus `src/data/human-review.ts` ändert, der Liste in `AGENTS.md`, schlägt in der Prüfung `Human review label` von `.github/workflows/human-review.yml` fehl, bis eine Person das Label `human-review-approved` setzt, das die Prüfung erneut startet; ein Agent setzt es nie. Der Workflow läuft auf `pull_request_target`, deshalb nimmt GitHub ihn aus dem Basis-Branch, und er checkt den Basis-Commit aus und prüft mit dessen `scripts/check-human-review.ts` die Dateien, die der Pull-Request ändert. Ein Pull-Request kann die Prüfung nicht bestehen, indem er die Liste, das Skript oder den Workflow ändert, denn keines davon stammt aus dem Pull-Request, und kein Code des Pull-Requests läuft.
-
-## Agent-Einstellungen [#agent-settings]
-
-`.claude/settings.json` hält diese Regeln für Claude Code fest. Es verweigert einen Force-Push außer `--force-with-lease`, `--no-verify`, `-c core.hooksPath`, `gh pr merge`, Deploys, Uploads von Versionen, Remote-Migrationen, Befehle für Secrets und das Lesen von `.env*` außer `.env.test`, und es fragt nach, bevor eine Datei unter menschlichem Review geändert wird, die `src/data/human-review.ts` aufführt. Seine Hooks formatieren und linten jede Datei, die Claude Code bearbeitet, und nennen beim Start einer Sitzung einen freien Port für Browsertests. Eine Berechtigungsregel vergleicht den Text eines Befehls, nicht das Programm, das er startet; deshalb bleiben CI und die Merge-Queue die Prüfungen, die kein Agent überspringen kann.
+Eine Änderung an einem Pfad unter menschlichem Review braucht die Freigabe einer Person, bevor sie geschrieben wird, und ihr Pull-Request schlägt in der Prüfung `Human review label` fehl, bis eine Person das Label `human-review-approved` setzt. [Berechtigungen und menschliches Review](/docs/agents/human-review) listet die Pfade auf und beschreibt, wie die Prüfung und die Agent-Einstellungen sie durchsetzen.
 
 ## Prüfungen [#checks]
 

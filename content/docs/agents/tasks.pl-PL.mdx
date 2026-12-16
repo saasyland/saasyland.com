@@ -1,0 +1,40 @@
+---
+title: "Funkcje, błędy i diagnozowanie problemów"
+description: "Której umiejętności agent AI do programowania używa przy każdym rodzaju zadania, gdzie kończy się każdy rodzaj zadania i jak postępować z błędem w bibliotece."
+metaTitle: "Funkcje, błędy i diagnozowanie problemów z agentem AI"
+metaDescription: "Której umiejętności agent AI używa w SaaSy Land przy funkcji, błędzie, diagnozie problemu lub aktualizacji i gdzie kończy się każdy rodzaj zadania."
+---
+
+Każdy rodzaj zadania ma umiejętność ze swoimi krokami i własnym rozumieniem tego, kiedy praca jest skończona. Umiejętność wybiera się według tego, co wiadomo na początku zadania, a nie według tego, jak duża będzie zmiana.
+
+## Dodawanie funkcji [#feature]
+
+[implement-feature](/docs/agents/skills/implement-feature) buduje funkcję w kolejności, w jakiej części kodu zależą od siebie: tabela i jej moduł, przypadki użycia, funkcje serwerowe, trasa, formularz lub siatka danych, e-maile i tłumaczenia. Jej pliki referencyjne zawierają listę kontrolną dla każdej z tych warstw, a każdy z nich linkuje do przewodnika, z którego skorzystałby człowiek, zaczynając od strony [Dodawanie funkcji](/docs/guides/add-a-feature).
+
+Funkcja kończy się pull requestem z testami, przepływami w `e2e/data/<feature>.flows.ts`, dokumentacją we wszystkich językach i wpisem na liście zmian. Opcjonalna funkcja dostaje też wpis w `scripts/features.ts`, dzięki czemu `bun run check:features` dowodzi, że strona nadal się buduje bez niej.
+
+## Naprawianie błędu [#bug]
+
+[fix-bug](/docs/agents/skills/fix-bug) służy do błędu, którego przyczyna jest znana albo łatwa do znalezienia. Zaczyna od testu, który nie przechodzi z tego samego powodu, z którego istnieje błąd, na najniższym poziomie, na którym błąd widać, potem naprawia przyczynę i zostawia test jako test regresyjny. Poprawka, która ukrywa objaw, na przykład ponowna próba, dłuższy limit czasu, wartość awaryjna albo pominięty test, nie jest poprawką.
+
+Gdy przyczyna leży w bibliotece, poprawką jest łatka `bun patch` tej biblioteki ze zgłoszeniem w projekcie źródłowym, nigdy obejście w kodzie tego repozytorium ani przypięta starsza wersja: [Zależności](/docs/conventions/dependencies).
+
+## Diagnozowanie problemu [#investigation]
+
+[investigate-issue](/docs/agents/skills/investigate-issue) służy do zgłoszenia, którego przyczyna nie jest znana: strony, która psuje się jednej osobie, wolnego żądania, testu, który nie przechodzi tylko w CI. Nie zmienia kodu. Odtwarza stan, jaki miała osoba zgłaszająca, łącznie z tym, co jej przeglądarka trzymała w pamięci podręcznej, zbiera dowody i kończy się raportem, który wskazuje przyczynę albo mówi, co wykluczono i co sprawdzić dalej. Znana przyczyna staje się wtedy zadaniem dla `fix-bug`. Narzędzia opisuje strona [Debugowanie lokalne](/docs/guides/local-debugging).
+
+Zgłoszeniu trzeba wierzyć. „U mnie działa” to punkt, w którym diagnoza się zaczyna, a nie ten, w którym się kończy.
+
+## Inne zadania [#other]
+
+- **Przepływ i jego test w przeglądarce**: [test-flow](/docs/agents/skills/test-flow) pisze test Playwright jednego przepływu od początku do końca, z danymi początkowymi, sprawdzonym wynikiem i wpisem w spisie przepływów, który czyta `bun run check:flows`.
+- **Aktualizacje zależności**: [upgrade-dependencies](/docs/agents/skills/upgrade-dependencies) uruchamia `bun run deps:update` i sprawdza wynik buildem i specyfikacjami testów w przeglądarce, bo zdarzało się już, że testy jednostkowe przechodziły, a build dla produkcji był zepsuty.
+- **Dokumentacja, wpisy i teksty strony**: [write-content](/docs/agents/skills/write-content), we wszystkich językach, z każdą liczbą wypisaną z kodu.
+- **Przegląd**: [review-change](/docs/agents/skills/review-change) czyta zmianę w nowej sesji.
+- **Koniec każdego zadania**: [ship-change](/docs/agents/skills/ship-change), od kontroli z definicji ukończenia po kolejkę scalania.
+
+## Powiązane strony
+
+- [Umiejętności](/docs/agents/skills)
+- [Planowanie zmiany i pisanie zadania](/docs/agents/plan)
+- [Kończenie zmiany](/docs/agents/finish)

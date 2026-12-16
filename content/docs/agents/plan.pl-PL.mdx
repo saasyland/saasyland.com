@@ -1,0 +1,56 @@
+---
+title: "Planowanie zmiany i pisanie zadania"
+description: "Jak przekazać zadanie agentowi AI do programowania, żeby wynik był tym, o co chodziło: oczekiwany efekt, kontrole, które go potwierdzają, przepływy, ścieżki objęte przeglądem przez człowieka i plan przed kodem."
+metaTitle: "Planowanie zmiany i zadanie dla agenta AI do programowania"
+metaDescription: "Jak w SaaSy Land przekazać zadanie agentowi AI do programowania: oczekiwany efekt, kontrole, przepływy, ścieżki do przeglądu i plan przed kodem."
+---
+
+Agent robi to, co mówi zadanie, a każdą lukę wypełnia domysłem. Dobre zadanie nie zostawia żadnej luki, która ma znaczenie: mówi, co ma być prawdą po zmianie, jak to sprawdzić i gdzie agent musi się zatrzymać.
+
+## Treść zadania [#task]
+
+Zadanie określa pięć rzeczy:
+
+- **Oczekiwany efekt** widziany oczami osoby, która korzysta z produktu, a nie listę plików do zmiany.
+- **Sposób sprawdzenia** w postaci poleceń i przepływów: specyfikację testów w przeglądarce, test jednostkowy albo przepływ o danej nazwie w `e2e/data/<feature>.flows.ts`.
+- **Ścieżki objęte przeglądem przez człowieka**, których zmiana może dotknąć, i to, czy człowiek się na to zgodził. Bez zgody agent przygotowuje zmianę i się zatrzymuje ([Uprawnienia i przegląd przez człowieka](/docs/agents/human-review)).
+- **Czego nie ruszać**: plików, które zmienia inna gałąź, i zachowania, które musi pozostać takie samo.
+- **Co znaczy „gotowe”**, gdy różni się to od [definicji ukończenia](/docs/testing#definition-of-done), na przykład przy diagnozie, która kończy się raportem, a nie pull requestem.
+
+```md
+Customers who change their email address must confirm the new address before
+it replaces the old one.
+
+Check: a new flow "change email" in e2e/data/auth.flows.ts with its spec,
+and the use case's integration test for an unconfirmed address.
+Human review: none expected. If src/integrations/better-auth/ needs a change,
+stop and list it.
+Do not touch: the sign-up form, which another branch is changing.
+```
+
+## Plan przed kodem [#plan]
+
+Najpierw poproś o plan: pliki, które agent zmieni, przepływy i testy, które doda, strony dokumentacji i teksty, które zaktualizuje, oraz ścieżki objęte przeglądem przez człowieka, których spodziewa się dotknąć. Przeczytaj go, zanim agent zacznie pisać kod. Zły plik albo brakujący przepływ w planie poprawia się jednym wierszem, a w kodzie kosztuje to całą rundę przeglądu.
+
+## Wskazanie umiejętności [#skill]
+
+Indeks zadań w `AGENTS.md` wskazuje umiejętność i stronę dokumentacji dla każdego rodzaju zadania, a agent wczytuje umiejętność, gdy zadanie pasuje do jej opisu. Nazwa umiejętności w treści zadania daje pewność: „użyj `fix-bug`” albo „użyj `implement-feature`, plik referencyjny `form`”. Strona [Funkcje, błędy i diagnozowanie problemów](/docs/agents/tasks) pokazuje, która umiejętność pasuje do którego zadania.
+
+## Jeden agent, nowa sesja, stan w plikach [#session]
+
+- **Jeden agent na zadanie.** Kilku agentów opłaca się tylko przy zadaniach, które dotyczą różnych plików: [Kilku agentów jednocześnie](/docs/agents/parallel).
+- **Nowa sesja na każde zadanie.** Długa sesja przenosi założenia z wcześniejszych zadań do następnego, a agent, który streszcza własną historię, gubi szczegóły i nie mówi, które.
+- **Stan w plikach.** Plan, lista ustaleń albo notatka do przekazania pracy trafia do pliku w worktree lub do pull requestu, a nie tylko do rozmowy, żeby następna sesja ją przeczytała, zamiast odtwarzać ją od nowa.
+
+## Co przynosi odwrotny skutek [#backfires]
+
+- **Długi regulamin w prompcie.** Reguły są w `AGENTS.md` i w konwencjach; powtarzanie ich w zadaniu rozmywa to, co w nim nowe.
+- **Wielkie litery i groźby.** Podnoszą wagę jednej reguły względem wszystkich innych, nie mówiąc, dlaczego jest ważna.
+- **Liczba jako cel.** „Osiągnij pełne pokrycie” zachęca do testów, które wykonują kod, ale go nie sprawdzają. Proś o zachowanie, a pokrycie przyjdzie samo.
+- **„Spraw, żeby testy przechodziły”.** To testy rozstrzygają, czy zmiana jest poprawna; agent, któremu każe się sprawić, by przechodziły, może zmienić test. Napisz, co ma działać.
+
+## Powiązane strony
+
+- [Praca z agentami AI](/docs/agents)
+- [Implementacja wzorcowa](/docs/conventions#reference-implementation)
+- [Jak przeglądać kod wygenerowany przez AI: czego nie wyłapią testy](/blog/reviewing-ai-generated-code)

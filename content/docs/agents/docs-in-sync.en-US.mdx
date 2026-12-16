@@ -1,0 +1,46 @@
+---
+title: "Keep docs, README and posts true"
+description: "Which prose a change must update with its code, how numbers get onto pages without being typed, the checks that catch drift and the claims only a reader catches."
+metaTitle: "Keep docs, README and blog posts true to the code"
+metaDescription: "The prose a SaaSy Land change updates with its code, how numbers reach the pages from the code, the checks that catch drift and what only a reader catches."
+---
+
+Documentation that disagrees with the code is worse than none: a reader, or an agent, follows it and builds the wrong thing. So the prose changes in the same pull request as the code, and as much of it as possible comes from the code.
+
+## What a change updates [#what-changes]
+
+A pull request updates everything it makes inaccurate: the README, the docs pages in every locale, the site copy and landing page claims it touches, and any blog post that quotes the code it changes. It adds its changelog entry, and a change to what the landing or features page shows records the README's tour and pictures again:
+
+```sh
+bun run readme:media
+```
+
+An inaccuracy found in code the pull request did not change gets a pull request of its own, so each change stays reviewable.
+
+## Numbers come from the code [#numbers]
+
+No page types a value the code defines. `<RepositoryFact>` prints a count, a limit, a version or a constant, and `<RepositoryTable>` a table, both read from the code when the site builds, so a changed limit changes every page that states it: [Translations and content](/docs/conventions/translations). The README cannot run code, so `src/__test__/readme.test.ts` compares each number it states with the value in the code.
+
+## What catches drift [#checks]
+
+`bun run check` fails when:
+
+- a docs page, blog post or Markdown file names a path, a `bun run` script or a constant the branch does not have (`check:docs-references`);
+- a link points to a heading that does not exist (`check:docs-anchors`);
+- a translation's structure differs from the English page, or a page is missing in a locale (`check:content`);
+- a German or Polish text uses a term its glossary rules out (`check:glossary`);
+- `AGENTS.md`, `CLAUDE.md` or an own skill drifts from its rules (`check:agent-files`).
+
+`src/__test__/llms-txt.test.ts` fails when `public/llms.txt` links a page the site does not serve, leaves out a docs section or a comparison post, or misses an option the CLI generates. [What each check enforces](/docs/testing/checks) has the full list.
+
+## What only a reader catches [#reader]
+
+The checks prove that a name exists, not that a sentence is true. A post can claim a feature the product does not have, or call a limit generous that a reader would call small, and pass every check. Read every docs page, post and piece of copy an agent wrote before it merges, and check each claim about the product against the code. A claim the code does not back is fixed in the code or removed from the prose, never left for later.
+
+[write-content](/docs/agents/skills/write-content) is the checklist an agent follows for docs, posts, copy and translations.
+
+## Related pages
+
+- [Working with AI agents](/docs/agents)
+- [Translations and content](/docs/conventions/translations)
+- [Documentation Drift: Every Number on Our Site Comes From Code](/blog/documentation-drift-numbers-from-code)

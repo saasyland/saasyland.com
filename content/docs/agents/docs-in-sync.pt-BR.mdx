@@ -1,0 +1,46 @@
+---
+title: "Manter documentação, README e posts corretos"
+description: "Quais textos uma mudança precisa atualizar junto com o código, como os números chegam às páginas sem ser digitados, as verificações que pegam desvios e as afirmações que só um leitor percebe."
+metaTitle: "Documentação, README e posts do blog fiéis ao código"
+metaDescription: "Quais textos uma mudança no SaaSy Land atualiza com o código, de onde vêm os números, as verificações que pegam desvios e o que só um leitor percebe."
+---
+
+Uma documentação que contradiz o código é pior do que nenhuma: um leitor, ou um agente, segue o que ela diz e constrói a coisa errada. Por isso o texto muda no mesmo pull request que o código, e o máximo possível dele vem do código.
+
+## O que uma mudança atualiza [#what-changes]
+
+Um pull request atualiza tudo o que ele torna impreciso: o README, as páginas da documentação em cada idioma, os textos do site e as afirmações da landing page que ele afeta, e qualquer post do blog que cite o código que ele muda. Ele adiciona a sua entrada no changelog, e uma mudança no que a landing page ou a página de recursos mostra grava de novo o tour e as imagens do README:
+
+```sh
+bun run readme:media
+```
+
+Uma imprecisão encontrada em código que o pull request não mudou ganha um pull request próprio, para que cada mudança continue fácil de revisar.
+
+## Os números vêm do código [#numbers]
+
+Nenhuma página digita um valor que o código define. `<RepositoryFact>` imprime uma contagem, um limite, uma versão ou uma constante, e `<RepositoryTable>` imprime uma tabela, os dois lidos do código quando o site faz o build, então um limite alterado muda todas as páginas que o informam: [Traduções e conteúdo](/docs/conventions/translations). O README não pode executar código, então `src/__test__/readme.test.ts` compara cada número que ele informa com o valor no código.
+
+## O que pega desvios [#checks]
+
+`bun run check` falha quando:
+
+- uma página da documentação, um post do blog ou um arquivo Markdown cita um caminho, um script de `bun run` ou uma constante que a branch não tem (`check:docs-references`);
+- um link aponta para um título que não existe (`check:docs-anchors`);
+- a estrutura de uma tradução difere da página em inglês, ou falta uma página em algum idioma (`check:content`);
+- um texto em alemão ou polonês usa um termo que o glossário dele exclui (`check:glossary`);
+- o `AGENTS.md`, o `CLAUDE.md` ou uma skill própria se afasta das suas regras (`check:agent-files`).
+
+`src/__test__/llms-txt.test.ts` falha quando `public/llms.txt` aponta para uma página que o site não serve, deixa de fora uma seção da documentação ou um post de comparação, ou omite uma opção que a CLI gera. [O que cada verificação garante](/docs/testing/checks) tem a lista completa.
+
+## O que só um leitor percebe [#reader]
+
+As verificações provam que um nome existe, e não que uma frase é verdadeira. Um post pode atribuir ao produto uma funcionalidade que ele não tem, ou chamar de generoso um limite que um leitor chamaria de pequeno, e passar em todas as verificações. Antes da mesclagem, leia cada página da documentação, post e texto que um agente escreveu, e confira no código cada afirmação sobre o produto. Uma afirmação que o código não sustenta é corrigida no código ou retirada do texto, e nunca deixada para depois.
+
+[write-content](/docs/agents/skills/write-content) é o checklist que um agente segue para documentação, posts, textos e traduções.
+
+## Páginas relacionadas
+
+- [Trabalhando com agentes de IA](/docs/agents)
+- [Traduções e conteúdo](/docs/conventions/translations)
+- [Documentação desatualizada: cada número do site vem do código](/blog/documentation-drift-numbers-from-code)

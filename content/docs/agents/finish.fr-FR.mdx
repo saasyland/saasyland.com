@@ -1,0 +1,56 @@
+---
+title: "Terminer une modification"
+description: "Les tests qu’apporte une modification, pourquoi un agent ne modifie jamais un test pour le faire passer, le compte rendu qui conclut son travail et comment une branche au vert arrive sur main par la revue et la file de fusion."
+metaTitle: "Terminer une modification : tests, revue et file de fusion"
+metaDescription: "Les tests d’une modification de SaaSy Land, pourquoi un agent ne retouche jamais un test pour le faire passer, son compte rendu et le chemin vers main."
+---
+
+Une modification est terminée quand la [définition de « terminé »](/docs/testing#definition-of-done) passe sur la branche que vous poussez et que la file de fusion l’a testée au-dessus de `main`. Rien d’autre ne compte comme terminé, pas même un résumé qui l’affirme. Cette page couvre ce qu’un agent y ajoute : les tests qu’il écrit, les tests qu’il ne doit pas modifier, le compte rendu qui conclut son travail et la revue avant la file.
+
+## Les tests qu’apporte une modification [#tests]
+
+- **Le comportement, dans la couche la plus basse qui le montre.** Un cas d’usage reçoit un test d’intégration contre la doublure de D1, un composant un test de composant, une fonction pure un test unitaire : [Tests unitaires, d’intégration et de composants](/docs/testing/unit-tests).
+- **Chaque parcours utilisateur et d’administration** a son entrée dans `e2e/data/<feature>.flows.ts`, avec son test dans le navigateur ou la raison pour laquelle il n’en a pas. `bun run check:flows` fait échouer un parcours qui n’est ni testé ni expliqué : [Couverture du code et des parcours](/docs/testing/coverage#flow-coverage).
+- **La couverture reste à <RepositoryFact name="coverageThreshold" unit="percent" />** parce qu’on teste le comportement. Une branche qu’aucun test ne peut atteindre est supprimée, pas remplacée par un bouchon.
+- **Les specs de navigateur** des pages et des parcours que touche la modification tournent sur un port propre au worktree : [Lancer la suite à côté d’autres worktrees](/docs/testing/browser-tests#running-beside-other-worktrees).
+
+[Écrire des tests](/docs/testing/writing-tests) présente les modèles et les règles qui gardent un test honnête.
+
+## Les attentes appartiennent aux personnes [#expectations]
+
+Un agent ajoute des tests. Il ne prévoit jamais de cas particulier pour un test, n’affaiblit jamais une assertion, ne saute jamais une vérification, ne met jamais à jour une référence visuelle et ne modifie jamais un test dans le seul but de le faire passer. Les parcours, les références visuelles et les résultats vérifiés sont ce qu’une personne a décidé que le produit doit faire ; quand un agent en modifie un pour l’accorder à son code, la vérification ne vérifie plus rien.
+
+Quand un test ou une vérification semble faux, l’agent s’arrête et dit pourquoi. Une personne décide si c’est le test ou le code qui change, et un test qui change le dit dans la pull request, avec la raison.
+
+## Le compte rendu final [#report]
+
+Chaque tâche se termine par un compte rendu, dans la pull request ou dans la réponse :
+
+- les tests modifiés, et pourquoi chaque modification était nécessaire ;
+- les vérifications sautées ou vues en échec, avec leur sortie ;
+- tout cas particulier, tout ce qui reste inachevé, et ce qui a été trouvé sans être corrigé.
+
+Le compte rendu est ce qu’un relecteur lit en premier. Un compte rendu qui passe un échec sous silence est pire que l’échec : l’échec, lui, aurait été repéré.
+
+## Revue [#review]
+
+- **Relisez votre propre diff** avant de committer : les commentaires, les chaînes littérales qui devraient être des constantes nommées, les textes et la documentation que la modification a rendus faux, et tout ce qui n’existe que pour passer une vérification.
+- **Une nouvelle session fait la revue.** [review-change](/docs/agents/skills/review-change) lit le diff depuis une session ou un sous-agent qui ne l’a pas écrit, pour que la revue ne s’ancre pas dans le raisonnement de l’auteur. Ses constats sont des conseils pour l’auteur ; une revue faite par un agent n’approuve rien.
+- **Une personne lit la pull request** quand elle touche un chemin sous revue humaine, un texte public ou un article publié, et vérifie dans le code chaque affirmation sur le produit.
+
+## Vers la file [#queue]
+
+[ship-change](/docs/agents/skills/ship-change) est la liste de contrôle : le commit, le texte de la pull request, son [entrée du journal des modifications](/docs/conventions/git-workflow#changelog-entries) dans chaque langue, une CI au vert et la file. Les commits et les pull requests décrivent la modification et ses raisons techniques, jamais la conversation qui y a mené, et ne portent aucune attribution à une IA : [Ce que disent les commits et les pull requests](/docs/conventions/git-workflow#what-commits-and-pull-requests-say).
+
+```sh
+bun scripts/enqueue-pr.ts <number>
+```
+
+La file de fusion teste de nouveau la pull request au-dessus de `main` et des pull requests qui la précèdent, et seul ce que son exécution a testé arrive sur `main` : [Fusion](/docs/conventions/git-workflow#merging). Ne fusionnez jamais à la main.
+
+## Pages associées
+
+- [Comment le code est vérifié](/docs/testing)
+- [Ce qu’impose chaque vérification](/docs/testing/checks)
+- [Une couverture de code complète sans tricher quand des agents IA écrivent les tests](/blog/code-coverage-without-gaming-it)
+- [Relire du code généré par l’IA : ce que les tests ne voient pas](/blog/reviewing-ai-generated-code)

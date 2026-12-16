@@ -1,0 +1,40 @@
+---
+title: "Funcionalidades, bugs e investigaciones"
+description: "Qué skill usa un agente de programación para cada tipo de tarea, dónde termina cada tipo de tarea y cómo se trata un bug en una biblioteca."
+metaTitle: "Funcionalidades, bugs e investigaciones con un agente de IA"
+metaDescription: "Qué skill usa un agente de programación en SaaSy Land para una funcionalidad, un bug, una investigación o una actualización, y dónde termina cada tarea."
+---
+
+Cada tipo de tarea tiene una skill con sus pasos y su propia idea de terminado. Elige la skill por lo que se sabe cuando empieza la tarea, no por lo grande que vaya a ser el cambio.
+
+## Añadir una funcionalidad [#feature]
+
+[implement-feature](/docs/agents/skills/implement-feature) construye una funcionalidad en el orden en que el código depende de ella: la tabla y su módulo, los casos de uso, las funciones de servidor, la ruta, el formulario o la cuadrícula de datos, los correos electrónicos y las traducciones. Sus referencias contienen una lista de comprobación para cada una de esas capas, y cada referencia enlaza la guía que seguiría una persona, empezando por [Añadir una funcionalidad](/docs/guides/add-a-feature).
+
+Una funcionalidad termina en una pull request con sus pruebas, sus flujos en `e2e/data/<feature>.flows.ts`, su documentación en todos los idiomas y su entrada del registro de cambios. Una funcionalidad opcional recibe además su entrada en `scripts/features.ts`, para que `bun run check:features` demuestre que el sitio sigue compilando sin ella.
+
+## Corregir un bug [#bug]
+
+[fix-bug](/docs/agents/skills/fix-bug) es para un bug cuya causa se conoce o se encuentra rápido. Empieza con una prueba que falla por la misma razón por la que existe el bug, en el nivel más bajo que lo muestra; después corrige la causa y conserva la prueba como prueba de regresión. Un arreglo que oculta el síntoma, como un reintento, un tiempo de espera más largo, un valor de reserva o una prueba omitida, no es un arreglo.
+
+Cuando la causa está en una biblioteca, el arreglo es un `bun patch` de esa biblioteca con un aviso en el proyecto original, nunca un apaño en el código de este repositorio ni una versión anterior fijada: [Dependencias](/docs/conventions/dependencies).
+
+## Investigar un problema [#investigation]
+
+[investigate-issue](/docs/agents/skills/investigate-issue) es para un informe cuya causa no se conoce: una página que falla para una sola persona, una petición lenta, una prueba que solo falla en la CI. No cambia código. Reproduce el estado en que estaba quien lo notificó, incluido lo que su navegador tenía en caché, reúne las evidencias y termina con un informe que nombra la causa, o lo que se descartó y qué probar a continuación. Una causa conocida pasa entonces a ser una tarea de `fix-bug`. [Depuración local](/docs/guides/local-debugging) reúne las herramientas.
+
+Confía en el informe. «En mi máquina funciona» es donde empieza una investigación, no donde termina.
+
+## Otras tareas [#other]
+
+- **Un flujo y su prueba en el navegador**: [test-flow](/docs/agents/skills/test-flow) escribe la prueba de Playwright de un flujo de principio a fin, con datos del seed, un resultado comprobado y su entrada en la lista de flujos que lee `bun run check:flows`.
+- **Actualizaciones de dependencias**: [upgrade-dependencies](/docs/agents/skills/upgrade-dependencies) ejecuta `bun run deps:update` y verifica el resultado con el build y las specs de navegador, porque las pruebas unitarias han llegado a pasar con el build de producción roto.
+- **Documentación, artículos y textos del sitio**: [write-content](/docs/agents/skills/write-content), en todos los idiomas, con cada número tomado del código.
+- **Una revisión**: [review-change](/docs/agents/skills/review-change) lee un cambio en una sesión nueva.
+- **El final de cada tarea**: [ship-change](/docs/agents/skills/ship-change), desde las comprobaciones de terminado hasta la cola de fusión.
+
+## Páginas relacionadas
+
+- [Skills](/docs/agents/skills)
+- [Planificar y pedir un cambio](/docs/agents/plan)
+- [Terminar un cambio](/docs/agents/finish)

@@ -1,25 +1,45 @@
 ---
 title: "Arbeiten mit KI-Agenten"
-description: "Was ein Coding-Agent in diesem Repository liest, welche Skills er nutzt, was er nie allein tun darf und welche Prüfungen entscheiden, ob seine Arbeit fertig ist."
+description: "Wie eine Änderung von der Aufgabe nach main gelangt, wenn ein Coding-Agent sie schreibt: was der Agent liest, was ihn anleitet, was entscheidet und was er nie allein tun darf."
 metaTitle: "Mit KI-Coding-Agenten an SaaSy Land arbeiten"
-metaDescription: "Was ein Coding-Agent in SaaSy Land liest, welche Skills er nutzt, was er nie allein tun darf und welche Prüfungen über seine fertige Arbeit entscheiden."
+metaDescription: "Wie in SaaSy Land die Änderung eines Coding-Agenten von der Aufgabe nach main gelangt: was er liest, was ihn anleitet und welche Prüfungen entscheiden."
 ---
 
 Coding-Agenten arbeiten in diesem Repository wie ein Mensch: Sie lesen die Konventionen, schreiben die Änderung samt Tests, führen dieselben Prüfungen aus und öffnen einen Pull-Request, den die Merge-Queue noch einmal testet. Was sie anleitet, ist kurz und wird selbst geprüft; was entscheidet, ist der CI-Lauf, den kein Agent überspringen kann.
 
-## Was ein Agent liest
+## Der Weg einer Änderung [#loop]
 
-- **`AGENTS.md`** im Stammverzeichnis des Repositorys: die Befehle, die Definition of Done, ein Aufgabenindex, der für jede Art von Aufgabe den Skill und die Docs-Seite nennt, wohin Code gehört, die Regeln ohne Ausnahmen und die Pfade unter menschlichem Review. Codex, Cursor, GitHub Copilot und Claude Code lesen die Datei in jeder Sitzung, deshalb hält `bun run check:agent-files` sie bei höchstens <RepositoryFact name="agentsFileMaxWords" /> Wörtern.
+Jede Änderung nimmt denselben Weg nach `main`, egal wer sie schreibt:
+
+1. **Aufgabe.** Ein Mensch beschreibt das Ziel, wie es sich prüfen lässt und was unangetastet bleibt: [Änderung planen und beauftragen](/docs/agents/plan).
+2. **Plan.** Bevor der Agent Code schreibt, nennt er die Dateien, Abläufe, Tests und Pfade unter menschlichem Review, die er anfassen wird.
+3. **Skill.** Der Aufgabenindex in `AGENTS.md` nennt den [Skill](/docs/agents/skills) und die Docs-Seite für die Art der Aufgabe: [Features, Bugs und Untersuchungen](/docs/agents/tasks).
+4. **Code und Tests.** Die Änderung bringt ihre Tests mit, ihre Dokumentation in jeder Sprache und ihren Changelog-Eintrag.
+5. **Prüfungen.** Die Prüfungen der [Definition of Done](/docs/testing#definition-of-done) laufen auf dem Branch, der Reihe nach.
+6. **Review und Queue.** Der Agent liest seinen eigenen Diff, ein Mensch liest den Pull-Request, und die Merge-Queue testet ihn auf dem Stand von `main`: [Änderung abschließen](/docs/agents/finish).
+7. **Deployment.** Die CI deployt jeden Commit, der `main` erreicht, in die Preview und in die Produktion und wendet seine Migrationen an. Deshalb braucht eine Änderung an einem Pfad unter [menschlichem Review](/docs/agents/human-review) die Freigabe eines Menschen, bevor sie geschrieben wird.
+
+## Was entscheidet und was anleitet [#what-decides]
+
+Von der stärksten zur schwächsten Instanz:
+
+- **Die erforderlichen Prüfungen von CI und Merge-Queue.** Formatierung, Lint, Typen, Übersetzungen und Inhalte, eine Testabdeckung von <RepositoryFact name="coverageThreshold" unit="percent" />, der Build, der Upload des Workers und jede Browser-Spec. Ein Pull-Request erreicht `main` nur, wenn sie bestehen, und niemand kann an ihnen vorbei mergen. [Was jede Prüfung durchsetzt](/docs/testing/checks) listet sie auf.
+- **Die Prüfung für menschliches Review.** Sie lässt eine Änderung an einem Pfad unter menschlichem Review fehlschlagen, bis eine Person ein Label setzt.
+- **Git-Hooks.** Der Hook für die Commit-Nachricht und die Pre-Commit-Prüfungen laufen in jedem Worktree.
+- **Agent-Einstellungen und Hooks.** `.claude/settings.json` verweigert die Befehle, die eine Regel verbietet, fragt nach, bevor ein Pfad unter menschlichem Review bearbeitet wird, und formatiert und lintet jede Datei, die ein Agent bearbeitet. Eine Berechtigungsregel vergleicht den Text eines Befehls; sie lenkt einen Agenten also, bindet ihn aber nicht. Das tun die Prüfungen weiter oben.
+- **`AGENTS.md` und die Skills.** Kurze Anweisungen, die auf die Dokumentation verweisen.
+- **Die Dokumentation.** Die [Konventionen](/docs/conventions) und die Anleitungen, mit ihren Begründungen.
+
+Eine Regel, auf die es ankommt, steht so weit oben in dieser Liste wie möglich. Bricht ein Agent eine Regel, die nur in der Dokumentation steht, ist die Lösung eine Prüfung, keine längere Anweisung.
+
+## Was ein Agent liest [#files]
+
+- **`AGENTS.md`** im Stammverzeichnis des Repositorys: die Befehle, die Definition of Done, ein Aufgabenindex, der für jede Art von Aufgabe den Skill und die Docs-Seite nennt, wohin Code gehört, die Regeln ohne Ausnahmen und die Pfade unter menschlichem Review. Codex, Cursor und GitHub Copilot lesen die Datei in jeder Sitzung, Claude Code über `CLAUDE.md`; deshalb hält `bun run check:agent-files` sie bei höchstens <RepositoryFact name="agentsFileMaxWords" /> Wörtern.
 - **`CLAUDE.md`**, das nur `@AGENTS.md` enthält, damit Claude Code dieselbe Datei lädt.
 - **[Skills](/docs/agents/skills)**: die eigenen des Repositorys, eingecheckt in `.agents/skills`, und die Skills der Anbieter, die `skills-lock.json` fixiert.
+- **Die Dokumentation in den Paketen**: `node_modules/vite-plus/docs` für die Toolchain und die Skills, die TanStack in seinen Paketen mitliefert und die immer zur installierten Version passen.
 
-## Was entscheidet
-
-- Die erforderlichen Prüfungen von CI und Merge-Queue: Formatierung, Lint, Typen, Übersetzungen und Inhalte, eine Testabdeckung von <RepositoryFact name="coverageThreshold" unit="percent" />, der Build, der Upload des Workers und jede Browser-Spec. Siehe [Git und Pull-Requests](/docs/conventions/git-workflow#checks).
-- Die [Agent-Einstellungen](/docs/conventions/git-workflow#agent-settings) in `.claude/settings.json`, die die Befehle verweigern, die eine Regel aus `AGENTS.md` verbietet, und nachfragen, bevor ein Pfad unter menschlichem Review geändert wird.
-- Die Prüfung für [menschliches Review](/docs/conventions/git-workflow#human-review), die eine Änderung an einem solchen Pfad fehlschlagen lässt, bis eine Person das Label `human-review-approved` setzt.
-
-Eine Berechtigungsregel vergleicht den Text eines Befehls, deshalb geben die Einstellungen einem Agenten nur die Richtung vor; jede Änderung muss die Prüfungen in CI bestehen.
+Die eigenen Anweisungen der Aufgabe haben Vorrang vor `AGENTS.md`, und `AGENTS.md` hat Vorrang vor einem Skill.
 
 ## In diesem Abschnitt
 

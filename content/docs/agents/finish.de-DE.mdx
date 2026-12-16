@@ -1,0 +1,56 @@
+---
+title: "Änderung abschließen"
+description: "Welche Tests eine Änderung mitbringt, warum ein Agent nie einen Test ändert, nur damit er besteht, mit welchem Bericht er endet und wie ein grüner Branch über Review und Merge-Queue nach main gelangt."
+metaTitle: "Änderung abschließen: Tests, Review und die Merge-Queue"
+metaDescription: "Welche Tests eine Änderung in SaaSy Land mitbringt, warum ein Agent nie einen Test passend macht, sein Abschlussbericht und wie ein Branch main erreicht."
+---
+
+Eine Änderung ist fertig, wenn die [Definition of Done](/docs/testing#definition-of-done) auf dem Branch besteht, den du pushst, und die Merge-Queue sie auf dem Stand von `main` getestet hat. Nichts anderes gilt als fertig, auch keine Zusammenfassung, die das behauptet. Diese Seite beschreibt, was ein Agent dazu beiträgt: die Tests, die er schreibt, die Tests, die er nicht ändern darf, den Bericht, mit dem er endet, und das Review vor der Queue.
+
+## Die Tests einer Änderung [#tests]
+
+- **Verhalten auf der niedrigsten Ebene, die es zeigt.** Ein Use-Case bekommt einen Integrationstest gegen das D1-Test-Double, eine Komponente einen Komponententest, eine reine Funktion einen Unit-Test: [Unit-, Integrations- und Komponententests](/docs/testing/unit-tests).
+- **Jeder Ablauf von Nutzern und Admins** hat seinen Eintrag in `e2e/data/<feature>.flows.ts`, mit seinem Browsertest oder dem Grund, warum er keinen hat. `bun run check:flows` schlägt bei einem Ablauf fehl, der weder getestet noch begründet ist: [Code- und Ablaufabdeckung](/docs/testing/coverage#flow-coverage).
+- **Die Testabdeckung bleibt bei <RepositoryFact name="coverageThreshold" unit="percent" />**, weil Verhalten getestet wird. Ein Zweig, den kein Test erreichen kann, wird gelöscht, nicht mit einem Stub überbrückt.
+- **Die Browser-Specs** der Seiten und Abläufe, die die Änderung berührt, laufen auf einem eigenen Port des Worktrees: [Neben anderen Worktrees ausführen](/docs/testing/browser-tests#running-beside-other-worktrees).
+
+[Tests schreiben](/docs/testing/writing-tests) enthält die Muster und die Regeln, die einen Test ehrlich halten.
+
+## Erwartungen legen Menschen fest [#expectations]
+
+Ein Agent fügt Tests hinzu. Er baut nie einen Sonderfall für einen Test ein, schwächt keine Assertion ab, überspringt keine Prüfung, aktualisiert keine visuellen Referenzbilder und ändert keinen Test nur, damit er besteht. Die Abläufe, die visuellen Referenzbilder und die geprüften Ergebnisse halten fest, was das Produkt nach der Entscheidung eines Menschen tun muss; passt ein Agent eines davon an seinen Code an, prüft die Prüfung nichts mehr.
+
+Wenn ein Test oder eine Prüfung falsch aussieht, hält der Agent an und sagt, warum. Ein Mensch entscheidet, ob sich der Test oder der Code ändert, und ein geänderter Test wird im Pull-Request mit seinem Grund genannt.
+
+## Der Abschlussbericht [#report]
+
+Jede Aufgabe endet mit einem Bericht, im Pull-Request oder in der Antwort:
+
+- die Tests, die der Agent geändert hat, und warum jede Änderung nötig war;
+- die Prüfungen, die er übersprungen hat oder fehlschlagen sah, mit ihrer Ausgabe;
+- alles, wofür er einen Sonderfall eingebaut hat, was er nicht erledigt hat oder was er gefunden, aber nicht behoben hat.
+
+Den Bericht liest ein Reviewer zuerst. Ein Bericht, der einen Fehlschlag verschweigt, ist schlimmer als der Fehlschlag selbst: Den Fehlschlag hätte jemand bemerkt.
+
+## Review [#review]
+
+- **Lies deinen eigenen Diff**, bevor du committest: Kommentare, String-Literale, die benannte Konstanten sein sollten, Texte und Dokumentation, die durch die Änderung falsch geworden sind, und alles, was nur existiert, um an einer Prüfung vorbeizukommen.
+- **Eine neue Sitzung macht das Review.** [review-change](/docs/agents/skills/review-change) liest den Diff aus einer Sitzung oder einem Subagenten, der ihn nicht geschrieben hat, damit das Review nicht an den Überlegungen des Autors hängt. Seine Befunde sind Ratschläge für den Autor; ein Review durch einen Agenten genehmigt nichts.
+- **Ein Mensch liest den Pull-Request**, wenn er einen Pfad unter menschlichem Review, öffentliche Texte oder einen veröffentlichten Beitrag berührt, und prüft jede Aussage über das Produkt am Code.
+
+## In die Queue [#queue]
+
+[ship-change](/docs/agents/skills/ship-change) ist die Checkliste: der Commit, der Text des Pull-Requests, sein [Changelog-Eintrag](/docs/conventions/git-workflow#changelog-entries) in jeder Sprache, eine grüne CI und die Queue. Commits und Pull-Requests beschreiben die Änderung und ihre technischen Gründe, nie das Gespräch, das zu ihr geführt hat, und tragen keine KI-Attribution: [Was Commits und Pull-Requests sagen](/docs/conventions/git-workflow#what-commits-and-pull-requests-say).
+
+```sh
+bun scripts/enqueue-pr.ts <number>
+```
+
+Die Merge-Queue testet den Pull-Request erneut auf dem Stand von `main` und der Pull-Requests vor ihm, und nur ihr Lauf erreicht `main`: [Mergen](/docs/conventions/git-workflow#merging). Merge nie von Hand.
+
+## Verwandte Seiten
+
+- [Wie der Code geprüft wird](/docs/testing)
+- [Was jede Prüfung durchsetzt](/docs/testing/checks)
+- [Volle Codeabdeckung ohne Tricks, wenn KI-Agenten die Tests schreiben](/blog/code-coverage-without-gaming-it)
+- [KI-generierten Code reviewen: Was Tests nicht abfangen können](/blog/reviewing-ai-generated-code)

@@ -1,0 +1,40 @@
+---
+title: "Funcionalidades, bugs e investigações"
+description: "Qual skill um agente de código usa para cada tipo de tarefa, onde cada tipo de tarefa termina e como se lida com um bug em uma biblioteca."
+metaTitle: "Funcionalidades, bugs e investigações com agentes de código"
+metaDescription: "Qual skill um agente de código usa no SaaSy Land para uma funcionalidade, um bug, uma investigação ou uma atualização, e onde cada tipo de tarefa termina."
+---
+
+Cada tipo de tarefa tem uma skill com os seus passos e a sua própria ideia de pronto. Escolha a skill pelo que se sabe quando a tarefa começa, e não pelo tamanho que a mudança vai ter.
+
+## Adicionar uma funcionalidade [#feature]
+
+[implement-feature](/docs/agents/skills/implement-feature) constrói uma funcionalidade na ordem em que o código depende dela: a tabela e o seu módulo, os casos de uso, as server functions, a rota, o formulário ou a grade de dados, os e-mails e as traduções. As referências dela têm um checklist para cada uma dessas camadas, e cada referência aponta para o guia que uma pessoa seguiria, a começar por [Adicionar uma funcionalidade](/docs/guides/add-a-feature).
+
+Uma funcionalidade termina como um pull request com os seus testes, os seus fluxos em `e2e/data/<feature>.flows.ts`, a sua documentação em cada idioma e a sua entrada no changelog. Uma funcionalidade opcional também ganha a sua entrada em `scripts/features.ts`, para que `bun run check:features` comprove que o site ainda faz o build sem ela.
+
+## Corrigir um bug [#bug]
+
+[fix-bug](/docs/agents/skills/fix-bug) serve para um bug cuja causa é conhecida ou fácil de encontrar. Ela começa com um teste que falha pelo motivo de o bug existir, no nível mais baixo que o mostra, depois corrige a causa e mantém o teste como teste de regressão. Uma correção que esconde o sintoma, como uma nova tentativa, um timeout maior, um valor de fallback ou um teste pulado, não é uma correção.
+
+Quando a causa está em uma biblioteca, a correção é um `bun patch` dessa biblioteca com um relato upstream, nunca um contorno no código deste repositório nem uma versão antiga fixada: [Dependências](/docs/conventions/dependencies).
+
+## Investigar um problema [#investigation]
+
+[investigate-issue](/docs/agents/skills/investigate-issue) serve para um relato cuja causa não é conhecida: uma página que quebra para uma pessoa, uma requisição lenta, um teste que falha só na CI. Ela não muda código. Reproduz o estado em que estava quem relatou o problema, incluindo o que o navegador dessa pessoa tinha em cache, reúne as evidências e termina com um relatório que aponta a causa, ou o que foi descartado e o que tentar em seguida. Uma causa conhecida vira então uma tarefa de `fix-bug`. [Depuração local](/docs/guides/local-debugging) tem as ferramentas.
+
+Acredite no relato. “Na minha máquina funciona” é onde uma investigação começa, e não onde ela termina.
+
+## Outras tarefas [#other]
+
+- **Um fluxo e o seu teste de navegador**: [test-flow](/docs/agents/skills/test-flow) escreve o teste Playwright de um fluxo de ponta a ponta, com dados do seed, um resultado verificado e a entrada dele na lista de fluxos que `bun run check:flows` lê.
+- **Atualizações de dependências**: [upgrade-dependencies](/docs/agents/skills/upgrade-dependencies) roda `bun run deps:update` e verifica o resultado com o build e as specs de navegador, porque os testes unitários já passaram enquanto o build de produção estava quebrado.
+- **Documentação, posts e textos do site**: [write-content](/docs/agents/skills/write-content), em cada idioma, com cada número impresso a partir do código.
+- **Uma revisão**: [review-change](/docs/agents/skills/review-change) lê uma mudança em uma sessão nova.
+- **O fim de toda tarefa**: [ship-change](/docs/agents/skills/ship-change), das verificações de pronto até a fila de mesclagem.
+
+## Páginas relacionadas
+
+- [Skills](/docs/agents/skills)
+- [Planejar uma mudança e escrever o prompt](/docs/agents/plan)
+- [Concluir uma mudança](/docs/agents/finish)

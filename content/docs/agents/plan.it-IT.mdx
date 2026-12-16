@@ -1,0 +1,56 @@
+---
+title: "Pianificare una modifica e scrivere il prompt"
+description: "Come affidare un’attività a un agente di programmazione e ottenere ciò che intendevi: l’esito, i controlli che lo dimostrano, i flussi, i percorsi sotto revisione umana e un piano prima del codice."
+metaTitle: "Pianificare una modifica e scrivere il prompt per un agente"
+metaDescription: "Come affidare un’attività di SaaSy Land a un agente: l’esito, i controlli che lo dimostrano, i flussi, i percorsi sotto revisione umana e un piano."
+---
+
+Un agente fa ciò che dice l’attività e riempie ogni lacuna con un’ipotesi. Una buona attività non lascia lacune che contino: dice cosa deve essere vero alla fine, come verificarlo e dove l’agente deve fermarsi.
+
+## Scrivere l’attività [#task]
+
+Un’attività indica cinque cose:
+
+- **L’esito**, come lo vedrebbe una persona che usa il prodotto, non come un elenco di file da modificare.
+- **Come verificarlo**, con comandi e flussi: la spec del browser, il test unitario, o il flusso con il suo nome in `e2e/data/<feature>.flows.ts`.
+- **I percorsi sotto revisione umana** che può toccare, e se una persona ha dato il via libera per quei percorsi. Senza via libera, l’agente prepara la modifica e si ferma ([Permessi e revisione umana](/docs/agents/human-review)).
+- **Cosa non toccare**: i file che un altro branch sta modificando, il comportamento che deve restare com’è.
+- **Cosa significa finito**, quando si discosta dai [criteri di completamento](/docs/testing#definition-of-done), per esempio un’indagine che si chiude con un resoconto invece che con una pull request.
+
+```md
+Customers who change their email address must confirm the new address before
+it replaces the old one.
+
+Check: a new flow "change email" in e2e/data/auth.flows.ts with its spec,
+and the use case's integration test for an unconfirmed address.
+Human review: none expected. If src/integrations/better-auth/ needs a change,
+stop and list it.
+Do not touch: the sign-up form, which another branch is changing.
+```
+
+## Un piano prima del codice [#plan]
+
+Chiedi prima il piano: i file che l’agente modificherà, i flussi e i test che aggiungerà, le pagine della documentazione e i testi che aggiornerà, e i percorsi sotto revisione umana che prevede di toccare. Leggilo prima che l’agente scriva codice. Un file sbagliato o un flusso mancante si corregge con una riga quando è ancora un piano, e costa un giro di revisione quando è già codice.
+
+## Indicare la skill [#skill]
+
+L’indice delle attività in `AGENTS.md` indica una skill e una pagina della documentazione per ogni tipo di attività, e un agente carica una skill quando l’attività corrisponde alla sua descrizione. Indicare la skill nell’attività toglie ogni dubbio: «usa `fix-bug`» oppure «usa `implement-feature`, riferimento `form`». [Funzionalità, bug e indagini](/docs/agents/tasks) mostra quale skill si adatta a quale attività.
+
+## Un agente, una sessione nuova, lo stato nei file [#session]
+
+- **Un agente per attività.** Più agenti convengono solo per attività che toccano file diversi: [Più agenti contemporaneamente](/docs/agents/parallel).
+- **Una sessione nuova per attività.** Una sessione lunga si porta dietro le ipotesi delle attività precedenti, e un agente che riassume la propria cronologia perde dettagli senza dire quali.
+- **Lo stato nei file.** Un piano, un elenco di rilievi o un passaggio di consegne va in un file del worktree o nella pull request, non solo nella conversazione, così la sessione successiva lo legge invece di ricostruirlo.
+
+## Cosa è controproducente [#backfires]
+
+- **Un lungo regolamento nel prompt.** Le regole sono in `AGENTS.md` e nelle convenzioni; ripeterle in un’attività diluisce la parte nuova.
+- **Maiuscole e minacce.** Aumentano il peso di una regola rispetto a tutte le altre senza dire perché conta.
+- **Un numero come obiettivo.** «Raggiungi la copertura completa» invita a scrivere test che eseguono il codice senza verificarlo. Chiedi il comportamento, e la copertura seguirà.
+- **«Fai passare i test».** Sono i test a decidere se la modifica è corretta; un agente a cui si chiede di farli passare può modificare il test. Di’ cosa deve funzionare.
+
+## Pagine correlate
+
+- [Lavorare con gli agenti AI](/docs/agents)
+- [Implementazione di riferimento](/docs/conventions#reference-implementation)
+- [Revisionare il codice generato dall’AI: cosa sfugge ai test](/blog/reviewing-ai-generated-code)

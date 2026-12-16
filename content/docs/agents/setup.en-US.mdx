@@ -1,0 +1,52 @@
+---
+title: "Set up your agent"
+description: "What to install and configure before a coding agent's first task in this repository: instruction files, skills, settings, secrets and a worktree of its own."
+metaTitle: "Set up a coding agent for SaaSy Land"
+metaDescription: "What to install and configure before a coding agent's first task in SaaSy Land: instruction files, skills, settings, secrets and its own worktree."
+---
+
+An agent needs four things before its first task: the instruction files, the skills, the settings that keep it away from production and secrets, and a worktree of its own.
+
+## Instruction files [#instruction-files]
+
+The repository has one `AGENTS.md`, at the root, and a `CLAUDE.md` that imports it. There are no nested instruction files: a rule that holds in one folder only belongs in that folder's convention page, which `AGENTS.md` names in its task index.
+
+`AGENTS.md` is read in full in every session, so it holds only what an agent needs on every task: the commands, the definition of done, where to read first for each kind of task, where code goes, the rules without exceptions and the paths under human review. It has <RepositoryFact name="agentsFileWords" /> words, and `bun run check:agent-files` fails above <RepositoryFact name="agentsFileMaxWords" />. Tours of the code, repeated rules and emphasis in capitals do not go in: each costs attention on every task and states nothing a check or a docs page does not already hold.
+
+## Skills [#skills]
+
+```sh
+bun run skills:sync
+```
+
+This installs the vendor skills that `skills-lock.json` pins beside the repository's own skills, which are committed. Agents find both at `.claude/skills/<name>` and `.agents/skills/<name>`. [Skills](/docs/agents/skills) lists them and the checks that keep them true.
+
+## Agent settings [#settings]
+
+Claude Code reads `.claude/settings.json` from the repository once you trust the folder, so it needs no setup of its own. It refuses force pushes, `--no-verify`, merges by hand, deploys, version uploads, remote migrations and secret commands; it asks before an edit to a path under human review; and its hooks format and lint every edited file and name a free test port when a session starts. [Permissions and human review](/docs/agents/human-review) lists each rule. For another agent, give it the same rules in its own settings format.
+
+## Secrets and the sandbox [#secrets]
+
+The settings deny reads of `.env*` other than `.env.test`, of `.dev.vars*` and of the Cloudflare secrets file, so an agent works with the test environment only. Turn on your agent's sandbox as well, which limits what its commands can reach beyond the repository: a permission rule matches the text of a command, and a script can still read a file the rule names.
+
+## Code search [#code-search]
+
+Agents search the code with `grep` or `rg`, which are fast enough for this repository and always current. No code index, graph or MCP server is committed: each would be one more copy of the code that can fall behind it.
+
+## A worktree of its own [#worktree]
+
+Each agent works in its own Git worktree, one per branch, never in a checkout that a person or another agent has open:
+
+```sh
+git worktree add ../saasyland-fix-locale -b fix/locale-links main
+cd ../saasyland-fix-locale
+bun install --frozen-lockfile
+```
+
+`git worktree add` installs the Git hooks of the new worktree, and `bun install` installs its dependencies and checks the hooks: [Hooks in every worktree](/docs/conventions/git-workflow#hooks-in-every-worktree). Browser tests run on a port of the worktree's own, as [Several agents at once](/docs/agents/parallel) describes. Remove the worktree once its pull request merges.
+
+## Related pages
+
+- [Working with AI agents](/docs/agents)
+- [Git and pull requests](/docs/conventions/git-workflow)
+- [An AGENTS.md Template for a SaaS, Annotated From a Production Codebase](/blog/agents-md-for-a-real-saas)

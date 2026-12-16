@@ -1,0 +1,42 @@
+---
+title: "Permissions et revue humaine"
+description: "Ce qu’un agent de code ne fait jamais seul, les chemins que seule une personne peut approuver, la vérification par label qui l’impose et les réglages d’agent qui refusent les commandes risquées."
+metaTitle: "Permissions et revue humaine pour les agents de code"
+metaDescription: "Ce qu’un agent de code ne fait jamais seul dans SaaSy Land : les chemins que seule une personne approuve, le label requis et les commandes refusées."
+---
+
+Certaines modifications coûtent de l’argent, privent des personnes de leur accès ou arrivent en production dès leur fusion. Un agent prépare ces modifications ; une personne décide si elles sont livrées. Cette page liste ce qui relève de cette règle et ce qui la fait respecter.
+
+## Chemins sous revue humaine [#paths]
+
+Une modification de l’un de ces chemins exige le feu vert explicite d’une personne avant d’être écrite :
+
+<RepositoryFact name="humanReviewPaths" />
+
+Ils contiennent les migrations de la base de données, que la production applique et ne peut pas annuler ; les paiements, les licences et les recommandations d’affiliation ; les sessions, les jetons et les permissions ; ce qui décide qui peut ouvrir une leçon payante ; l’API de licence de la CLI ; la configuration du Worker, les fichiers d’environnement et les workflows qui déploient ; et les fichiers qui définissent les vérifications elles-mêmes, pour qu’aucune modification ne puisse assouplir une vérification et la passer dans la même pull request. `src/data/human-review.ts` est l’unique liste : `AGENTS.md` la reprend, et `bun run check:agent-files` échoue quand les deux diffèrent.
+
+## Pourquoi le feu vert vient d’abord [#go-ahead-first]
+
+La CI déploie chaque commit qui arrive sur `main` en préversion et en production, et applique ses migrations. Une fusion est donc une mise en production, et une revue faite une fois le code écrit arrive trop tard pour changer d’approche. Un agent qui a besoin d’un chemin de la liste s’arrête et écrit ce qu’il changerait et pourquoi ; une personne répond avant que le code existe.
+
+## La vérification par label [#label-check]
+
+Une pull request qui modifie un chemin de la liste échoue à la vérification `Human review label` de `.github/workflows/human-review.yml` jusqu’à ce qu’une personne ajoute le label `human-review-approved`, qui relance la vérification. Un agent n’ajoute jamais ce label.
+
+Le workflow s’exécute sur `pull_request_target`, donc GitHub le prend dans la branche de base, et il extrait le commit de base et lance le `scripts/check-human-review.ts` de ce commit sur les fichiers que la pull request modifie. Une pull request ne peut pas passer la vérification en modifiant la liste, le script ou le workflow, car aucun ne vient de la pull request, et aucun code de la pull request ne s’exécute.
+
+## Réglages des agents [#agent-settings]
+
+`.claude/settings.json` porte ces règles pour Claude Code :
+
+- **Refusé :** un force push autre que `--force-with-lease`, `--no-verify`, `-c core.hooksPath`, `gh pr merge`, les déploiements, les envois de versions, les migrations distantes, les commandes de secrets, `check:fix`, `bun test` et la lecture des `.env*` autres que `.env.test`, des `.dev.vars*` et du fichier de secrets Cloudflare.
+- **Soumis à confirmation :** une modification de n’importe quel chemin de la liste ci-dessus.
+- **Hooks :** après chaque modification, le fichier modifié est formaté et linté, et le résultat revient à l’agent ; au début d’une session, l’agent reçoit un port libre pour les tests dans le navigateur.
+
+Une règle de permission compare le texte d’une commande, pas le programme qu’elle lance : un script peut donc toujours faire ce qu’une règle refuse. Les réglages gardent un agent sur le bon chemin ; ce sont les vérifications de la CI et de la file de fusion, qu’aucun agent ne peut sauter, qui tiennent chaque modification.
+
+## Pages associées
+
+- [Travailler avec des agents IA](/docs/agents)
+- [Configurer votre agent](/docs/agents/setup)
+- [Des garde-fous, pas des prompts : comment nous gardons livrable le code écrit par l’IA](/blog/ai-coding-agent-guardrails)

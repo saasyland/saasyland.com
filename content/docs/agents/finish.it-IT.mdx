@@ -1,0 +1,56 @@
+---
+title: "Concludere una modifica"
+description: "I test che una modifica porta con sé, perché un agente non modifica mai un test per farlo passare, il resoconto con cui chiude e come un branch verde arriva su main attraverso la revisione e la coda di merge."
+metaTitle: "Concludere una modifica: test, revisione e coda di merge"
+metaDescription: "I test di una modifica in SaaSy Land, perché un agente non cambia mai un test per farlo passare, il resoconto finale e come un branch verde arriva su main."
+---
+
+Una modifica è conclusa quando i [criteri di completamento](/docs/testing#definition-of-done) passano sul branch che pubblichi e la coda di merge l’ha testata sopra `main`. Nient’altro conta come finito, nemmeno un riepilogo che lo afferma. Questa pagina tratta ciò che un agente aggiunge a tutto questo: i test che scrive, i test che non deve toccare, il resoconto con cui chiude e la revisione prima della coda.
+
+## I test che una modifica porta con sé [#tests]
+
+- **Il comportamento al livello più basso che lo mostra.** Un caso d’uso riceve un test di integrazione sul test double di D1, un componente un test di componente, una funzione pura un test unitario: [Test unitari, di integrazione e di componente](/docs/testing/unit-tests).
+- **Ogni flusso utente e di amministrazione** ha la sua voce in `e2e/data/<feature>.flows.ts`, con il suo test nel browser o il motivo per cui non ne ha uno. `bun run check:flows` fa fallire un flusso né testato né motivato: [Copertura del codice e dei flussi](/docs/testing/coverage#flow-coverage).
+- **La copertura resta al <RepositoryFact name="coverageThreshold" unit="percent" />** perché si testa il comportamento. Un ramo che nessun test può raggiungere si elimina, non si aggira con uno stub.
+- **Le spec del browser** delle pagine e dei flussi che la modifica tocca girano su una porta riservata al worktree: [Eseguire i test accanto ad altri worktree](/docs/testing/browser-tests#running-beside-other-worktrees).
+
+[Scrivere i test](/docs/testing/writing-tests) raccoglie gli schemi e le regole che mantengono onesto un test.
+
+## Le aspettative spettano alle persone [#expectations]
+
+Un agente aggiunge test. Non scrive mai codice su misura per un test, non indebolisce un’asserzione, non salta un controllo, non aggiorna uno screenshot di riferimento e non modifica un test solo per farlo passare. I flussi, gli screenshot di riferimento e gli esiti verificati sono ciò che una persona ha deciso che il prodotto deve fare; quando un agente ne modifica uno per adattarlo al proprio codice, il controllo smette di controllare alcunché.
+
+Quando un test o un controllo sembra sbagliato, l’agente si ferma e spiega perché. Una persona decide se cambia il test o il codice, e un test che cambia lo dichiara nella pull request, con il motivo.
+
+## Il resoconto finale [#report]
+
+Ogni attività si chiude con un resoconto, nella pull request o nella risposta:
+
+- i test che ha modificato, e perché ogni modifica era necessaria;
+- i controlli che ha saltato, o che ha visto fallire, con il loro output;
+- tutto ciò che ha gestito come caso speciale, lasciato da fare o trovato senza correggerlo.
+
+Il resoconto è la prima cosa che legge chi fa la revisione. Un resoconto che tace un fallimento è peggio del fallimento stesso: il fallimento sarebbe stato scoperto.
+
+## Revisione [#review]
+
+- **Leggi il tuo diff** prima del commit: commenti, stringhe letterali che dovrebbero essere costanti con nome, testi e documentazione che la modifica ha reso sbagliati, e tutto ciò che esiste solo per superare un controllo.
+- **La revisione la fa una sessione nuova.** [review-change](/docs/agents/skills/review-change) legge il diff da una sessione o da un subagente che non l’ha scritto, così la revisione non resta ancorata al ragionamento dell’autore. I suoi rilievi sono consigli per l’autore; una revisione fatta da un agente non approva nulla.
+- **Una persona legge la pull request** quando tocca un percorso sotto revisione umana, testi pubblici o un articolo già pubblicato, e verifica sul codice ogni affermazione sul prodotto.
+
+## Verso la coda [#queue]
+
+[ship-change](/docs/agents/skills/ship-change) è la checklist: il commit, il testo della pull request, la sua [voce del changelog](/docs/conventions/git-workflow#changelog-entries) in ogni lingua, la CI verde e la coda. I commit e le pull request descrivono la modifica e le sue ragioni tecniche, mai la conversazione da cui è nata, e non riportano alcuna attribuzione all’AI: [Che cosa dicono i commit e le pull request](/docs/conventions/git-workflow#what-commits-and-pull-requests-say).
+
+```sh
+bun scripts/enqueue-pr.ts <number>
+```
+
+La coda di merge testa di nuovo la pull request sopra `main` e sopra le pull request che la precedono, e su `main` arriva solo ciò che ha testato la sua esecuzione: [Merge](/docs/conventions/git-workflow#merging). Non fare mai il merge a mano.
+
+## Pagine correlate
+
+- [Come viene verificato il codice](/docs/testing)
+- [Cosa impone ogni controllo](/docs/testing/checks)
+- [Copertura completa del codice senza barare quando i test li scrivono gli agenti AI](/blog/code-coverage-without-gaming-it)
+- [Revisionare il codice generato dall’AI: cosa sfugge ai test](/blog/reviewing-ai-generated-code)

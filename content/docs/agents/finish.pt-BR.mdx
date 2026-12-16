@@ -1,0 +1,56 @@
+---
+title: "Concluir uma mudança"
+description: "Os testes que uma mudança traz, por que um agente nunca edita um teste para fazê-lo passar, o relatório com que ele termina e como uma branch verde chega à main pela revisão e pela fila de mesclagem."
+metaTitle: "Concluir uma mudança: testes, revisão e fila de mesclagem"
+metaDescription: "Os testes de uma mudança no SaaSy Land, por que um agente nunca edita um teste para fazê-lo passar, o relatório final e como uma branch verde chega à main."
+---
+
+Uma mudança está concluída quando a [definição de pronto](/docs/testing#definition-of-done) passa na branch que você envia e a fila de mesclagem já a testou sobre a `main`. Nada mais conta como pronto, nem mesmo um resumo que diga isso. Esta página trata do que um agente acrescenta a isso: os testes que escreve, os testes que não pode mudar, o relatório com que termina e a revisão antes da fila.
+
+## Os testes que uma mudança traz [#tests]
+
+- **O comportamento na camada mais baixa que o mostra.** Um caso de uso ganha um teste de integração contra o dublê do D1, um componente ganha um teste de componente, uma função pura ganha um teste unitário: [Testes unitários, de integração e de componentes](/docs/testing/unit-tests).
+- **Todo fluxo de usuário e de administração** tem a sua entrada em `e2e/data/<feature>.flows.ts`, com o seu teste de navegador ou o motivo de não ter um. `bun run check:flows` falha com um fluxo que não está nem testado nem justificado: [Cobertura de código e de fluxos](/docs/testing/coverage#flow-coverage).
+- **A cobertura continua em <RepositoryFact name="coverageThreshold" unit="percent" />** porque se testa o comportamento. Um ramo que nenhum teste alcança é apagado, e não contornado com um stub.
+- **As specs de navegador** das páginas e dos fluxos que a mudança toca rodam em uma porta exclusiva da worktree: [Rodar ao lado de outras worktrees](/docs/testing/browser-tests#running-beside-other-worktrees).
+
+[Escrever testes](/docs/testing/writing-tests) tem os padrões e as regras que mantêm um teste honesto.
+
+## As expectativas pertencem às pessoas [#expectations]
+
+Um agente adiciona testes. Ele nunca cria um caso especial para um teste, nunca enfraquece uma asserção, nunca pula uma verificação, nunca atualiza uma captura de referência e nunca edita um teste só para fazê-lo passar. Os fluxos, as capturas de referência e os resultados verificados são o que uma pessoa decidiu que o produto precisa fazer; quando um agente muda um deles para combinar com o próprio código, a verificação deixa de verificar qualquer coisa.
+
+Quando um teste ou uma verificação parece errado, o agente para e diz por quê. Uma pessoa decide se muda o teste ou o código, e um teste que muda diz isso no pull request, com o motivo.
+
+## O relatório final [#report]
+
+Toda tarefa termina com um relatório, no pull request ou na resposta:
+
+- os testes que mudou, e por que cada mudança foi necessária;
+- as verificações que pulou, ou que viu falhar, com a saída delas;
+- tudo o que tratou como caso especial, deixou por fazer ou encontrou mas não corrigiu.
+
+O relatório é a primeira coisa que quem revisa lê. Um relatório que omite uma falha é pior do que a própria falha: a falha teria sido pega.
+
+## Revisão [#review]
+
+- **Leia o seu próprio diff** antes de fazer o commit: comentários, strings literais que deveriam ser constantes nomeadas, textos e documentação que a mudança tornou errados, e tudo o que só existe para passar por uma verificação.
+- **Uma sessão nova revisa.** [review-change](/docs/agents/skills/review-change) lê o diff a partir de uma sessão ou de um subagente que não o escreveu, para que a revisão não fique ancorada no raciocínio do autor. Os achados dela são conselhos para o autor; uma revisão feita por um agente não aprova nada.
+- **Uma pessoa lê o pull request** quando ele toca um caminho sob revisão humana, textos públicos ou um post já publicado, e confere no código cada afirmação sobre o produto.
+
+## Rumo à fila [#queue]
+
+[ship-change](/docs/agents/skills/ship-change) é o checklist: o commit, o texto do pull request, a sua [entrada do changelog](/docs/conventions/git-workflow#changelog-entries) em cada idioma, a CI verde e a fila. Commits e pull requests descrevem a mudança e os motivos técnicos dela, nunca a conversa que levou a ela, e não levam nenhuma atribuição a IA: [O que os commits e os pull requests dizem](/docs/conventions/git-workflow#what-commits-and-pull-requests-say).
+
+```sh
+bun scripts/enqueue-pr.ts <number>
+```
+
+A fila de mesclagem testa o pull request de novo sobre a `main` e sobre os pull requests à frente dele, e só o que a execução dela testou chega à `main`: [Mesclagem](/docs/conventions/git-workflow#merging). Nunca mescle manualmente.
+
+## Páginas relacionadas
+
+- [Como o código é verificado](/docs/testing)
+- [O que cada verificação garante](/docs/testing/checks)
+- [Cobertura de código total sem burlar a métrica quando agentes de IA escrevem os testes](/blog/code-coverage-without-gaming-it)
+- [Como revisar código gerado por IA: o que os testes não pegam](/blog/reviewing-ai-generated-code)

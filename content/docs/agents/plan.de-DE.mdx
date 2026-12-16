@@ -1,0 +1,56 @@
+---
+title: "Änderung planen und beauftragen"
+description: "Wie du einem Coding-Agenten eine Aufgabe so übergibst, dass herauskommt, was du gemeint hast: das Ziel, die Prüfungen, die es belegen, die Abläufe, die Pfade unter menschlichem Review und ein Plan vor dem Code."
+metaTitle: "Änderungen für Coding-Agenten planen und beauftragen"
+metaDescription: "Wie du einem Coding-Agenten in SaaSy Land eine Aufgabe gibst: Ziel, Prüfungen, Abläufe, Pfade unter menschlichem Review und ein Plan vor dem Code."
+---
+
+Ein Agent tut, was die Aufgabe sagt, und füllt jede Lücke mit einer Vermutung. Eine gute Aufgabe lässt keine Lücke, auf die es ankommt: Sie sagt, was danach gelten muss, wie man es prüft und wo der Agent anhalten muss.
+
+## Die Aufgabe schreiben [#task]
+
+Eine Aufgabe nennt fünf Dinge:
+
+- **Das Ziel**, so wie es ein Mensch sieht, der das Produkt benutzt, nicht als Liste der Dateien, die sich ändern sollen.
+- **Wie es sich prüfen lässt**, als Befehle und Abläufe: die Browser-Spec, der Unit-Test oder der Ablauf mit seinem Namen in `e2e/data/<feature>.flows.ts`.
+- **Pfade unter menschlichem Review**, die sie berühren darf, und ob eine Person dafür die Freigabe gegeben hat. Ohne Freigabe bereitet der Agent die Änderung vor und hält an ([Berechtigungen und menschliches Review](/docs/agents/human-review)).
+- **Was unangetastet bleibt**: Dateien, die ein anderer Branch gerade ändert, und Verhalten, das bleiben muss.
+- **Was fertig bedeutet**, wenn es von der [Definition of Done](/docs/testing#definition-of-done) abweicht, etwa bei einer Untersuchung, die mit einem Bericht statt mit einem Pull-Request endet.
+
+```md
+Customers who change their email address must confirm the new address before
+it replaces the old one.
+
+Check: a new flow "change email" in e2e/data/auth.flows.ts with its spec,
+and the use case's integration test for an unconfirmed address.
+Human review: none expected. If src/integrations/better-auth/ needs a change,
+stop and list it.
+Do not touch: the sign-up form, which another branch is changing.
+```
+
+## Ein Plan vor dem Code [#plan]
+
+Lass dir zuerst den Plan geben: die Dateien, die der Agent ändern wird, die Abläufe und Tests, die er hinzufügt, die Docs-Seiten und Texte, die er aktualisiert, und die Pfade unter menschlichem Review, die er voraussichtlich berührt. Lies ihn, bevor der Agent Code schreibt. Eine falsche Datei oder ein fehlender Ablauf kostet im Plan eine Zeile Korrektur, als Code eine ganze Review-Runde.
+
+## Den Skill nennen [#skill]
+
+Der Aufgabenindex in `AGENTS.md` nennt für jede Art von Aufgabe einen Skill und eine Docs-Seite, und ein Agent lädt einen Skill, wenn die Aufgabe zu dessen Beschreibung passt. Nennst du den Skill in der Aufgabe, ist das sicher: „nutze `fix-bug`“ oder „nutze `implement-feature`, Referenz `form`“. [Features, Bugs und Untersuchungen](/docs/agents/tasks) zeigt, welcher Skill zu welcher Aufgabe passt.
+
+## Ein Agent, eine neue Sitzung, Zustand in Dateien [#session]
+
+- **Ein Agent pro Aufgabe.** Mehrere Agenten lohnen sich nur bei Aufgaben, die verschiedene Dateien berühren: [Mehrere Agenten gleichzeitig](/docs/agents/parallel).
+- **Eine neue Sitzung pro Aufgabe.** Eine lange Sitzung trägt die Annahmen früherer Aufgaben in die nächste, und ein Agent, der seinen eigenen Verlauf zusammenfasst, lässt Details weg, ohne zu sagen, welche.
+- **Zustand in Dateien.** Ein Plan, eine Liste von Befunden oder eine Übergabe kommt in eine Datei im Worktree oder in den Pull-Request, nicht nur ins Gespräch, damit die nächste Sitzung sie liest, statt sie zu rekonstruieren.
+
+## Was nach hinten losgeht [#backfires]
+
+- **Ein langes Regelwerk im Prompt.** Die Regeln stehen in `AGENTS.md` und in den Konventionen; sie in einer Aufgabe zu wiederholen, verwässert den Teil, der neu ist.
+- **Großbuchstaben und Drohungen.** Sie heben das Gewicht einer Regel gegenüber allen anderen an, ohne zu sagen, warum sie zählt.
+- **Eine Zahl als Ziel.** „Erreiche volle Abdeckung“ lädt zu Tests ein, die Code ausführen, ohne ihn zu prüfen. Verlange das Verhalten und lass die Abdeckung folgen.
+- **„Bring die Tests zum Bestehen“.** Die Tests entscheiden, ob die Änderung stimmt; ein Agent, der die Tests zum Bestehen bringen soll, ändert womöglich den Test. Sag, was funktionieren muss.
+
+## Verwandte Seiten
+
+- [Arbeiten mit KI-Agenten](/docs/agents)
+- [Referenzimplementierung](/docs/conventions#reference-implementation)
+- [KI-generierten Code reviewen: Was Tests nicht abfangen können](/blog/reviewing-ai-generated-code)

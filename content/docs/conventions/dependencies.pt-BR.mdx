@@ -19,7 +19,7 @@ bun run deps:update
 
 1. `vp migrate` da versão mais recente do Vite+ com idade suficiente quando ela é mais nova que o `vite-plus` de `package.json`, o que move juntos `vite-plus`, o alias `vite` e `vitest`;
 2. `bun update --latest` para cada dependência declarada com um intervalo `^` ou `~`, o que a leva à versão mais recente com idade suficiente, inclusive uma nova versão major, e mantém o intervalo;
-3. `bun run skills:update`, que leva as [skills para agentes](/docs/tooling/agent-skills) aos commits mais recentes das suas origens e registra as versões dos pacotes que elas documentam;
+3. `bun run skills:update`, que leva as [skills para agentes](/docs/agents/skills#vendor-skills) aos commits mais recentes das suas origens e registra as versões dos pacotes que elas documentam;
 4. `scripts/github-actions.ts`, que lê com `git ls-remote` as tags de versão do repositório de cada action em `.github/workflows/` e `.github/actions/`, pega a versão estável mais recente, segue uma tag anotada até o seu commit e reescreve cada `uses:` com esse commit e essa tag ([CI/CD](/docs/tooling/ci-cd)).
 
 Ele não mexe nas versões fixadas exatas, porque cada uma tem um motivo nesta página, e termina listando cada pacote fixado que tem uma versão mais nova. `bun run check` falha enquanto um pacote documentado por uma skill tiver mudado desde o último `skills:update`, então as dependências e as skills não podem se desencontrar. Toda semana, o workflow `updates.yml` lista as atualizações disponíveis em uma única issue do GitHub; veja [CI/CD](/docs/tooling/ci-cd#updates).
@@ -128,7 +128,7 @@ Estas linhas, e o mesmo alias `vite` e a mesma versão de `vitest` em `overrides
 
 ## Adicionar uma dependência
 
-Verifique primeiro se um pacote que já está em `package.json` resolve o problema, para que cada aspecto continue com uma única biblioteca. Adicione uma dependência de runtime com `bun add`, uma ferramenta com `bun add --dev`, e use a skill para agentes do fornecedor listada em `skills-lock.json` quando houver uma (veja [Skills para agentes](/docs/tooling/agent-skills)). Quando uma skill de um fornecedor documenta o novo pacote, adicione o pacote à origem dela em `SKILL_SOURCES` (`src/data/skills.ts`) e execute `bun run skills:update`.
+Verifique primeiro se um pacote que já está em `package.json` resolve o problema, para que cada aspecto continue com uma única biblioteca. Adicione uma dependência de runtime com `bun add`, uma ferramenta com `bun add --dev`, e use a skill para agentes do fornecedor listada em `skills-lock.json` quando houver uma (veja [Skills para agentes](/docs/agents/skills#vendor-skills)). Quando uma skill de um fornecedor documenta o novo pacote, adicione o pacote à origem dela em `SKILL_SOURCES` (`src/data/skills.ts`) e execute `bun run skills:update`.
 
 ## Páginas relacionadas
 

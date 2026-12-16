@@ -1,0 +1,46 @@
+---
+title: "Docs, README und Beiträge korrekt halten"
+description: "Welchen Text eine Änderung mit ihrem Code aktualisieren muss, wie Zahlen auf die Seiten kommen, ohne abgetippt zu werden, welche Prüfungen Drift finden und welche Aussagen nur ein Leser bemerkt."
+metaTitle: "Docs, README und Blogbeiträge passend zum Code halten"
+metaDescription: "Welchen Text eine Änderung in SaaSy Land mitändert, wie Zahlen aus dem Code auf die Seiten kommen, was Drift findet und was nur ein Leser bemerkt."
+---
+
+Dokumentation, die dem Code widerspricht, ist schlimmer als keine: Ein Leser oder ein Agent folgt ihr und baut das Falsche. Deshalb ändert sich der Text im selben Pull-Request wie der Code, und so viel davon wie möglich kommt aus dem Code.
+
+## Was eine Änderung aktualisiert [#what-changes]
+
+Ein Pull-Request aktualisiert alles, was er ungenau macht: die README, die Docs-Seiten in jeder Sprache, die Texte der Website und die Aussagen der Landingpage, die er berührt, und jeden Blogbeitrag, der den Code zitiert, den er ändert. Er fügt seinen Changelog-Eintrag hinzu, und eine Änderung an dem, was die Landingpage oder die Funktionsseite zeigt, nimmt die Tour und die Bilder der README neu auf:
+
+```sh
+bun run readme:media
+```
+
+Eine Ungenauigkeit in Code, den der Pull-Request nicht geändert hat, bekommt einen eigenen Pull-Request, damit jede Änderung für sich reviewbar bleibt.
+
+## Zahlen kommen aus dem Code [#numbers]
+
+Keine Seite tippt einen Wert ab, den der Code definiert. `<RepositoryFact>` gibt eine Anzahl, ein Limit, eine Version oder eine Konstante aus und `<RepositoryTable>` eine Tabelle, beide beim Build der Website aus dem Code gelesen, sodass ein geändertes Limit jede Seite ändert, die es nennt: [Übersetzungen und Inhalte](/docs/conventions/translations). Die README kann keinen Code ausführen, deshalb vergleicht `src/__test__/readme.test.ts` jede Zahl darin mit dem Wert im Code.
+
+## Was Drift findet [#checks]
+
+`bun run check` schlägt fehl, wenn:
+
+- eine Docs-Seite, ein Blogbeitrag oder eine Markdown-Datei einen Pfad, ein `bun run`-Skript oder eine Konstante nennt, die es auf dem Branch nicht gibt (`check:docs-references`);
+- ein Link auf eine Überschrift zeigt, die es nicht gibt (`check:docs-anchors`);
+- die Struktur einer Übersetzung von der englischen Seite abweicht oder einer Sprache eine Seite fehlt (`check:content`);
+- ein deutscher oder polnischer Text einen Begriff verwendet, den sein Glossar ausschließt (`check:glossary`);
+- `AGENTS.md`, `CLAUDE.md` oder ein eigener Skill von seinen Regeln abweicht (`check:agent-files`).
+
+`src/__test__/llms-txt.test.ts` schlägt fehl, wenn `public/llms.txt` eine Seite verlinkt, die die Website nicht ausliefert, einen Docs-Abschnitt oder einen Vergleichsbeitrag auslässt oder eine Option nicht nennt, die die CLI generiert. [Was jede Prüfung durchsetzt](/docs/testing/checks) enthält die vollständige Liste.
+
+## Was nur ein Leser bemerkt [#reader]
+
+Die Prüfungen belegen, dass ein Name existiert, nicht, dass ein Satz stimmt. Ein Beitrag kann dem Produkt ein Feature zuschreiben, das es nicht hat, oder ein Limit großzügig nennen, das ein Leser klein nennen würde, und trotzdem jede Prüfung bestehen. Lies jede Docs-Seite, jeden Beitrag und jeden Text, den ein Agent geschrieben hat, bevor er gemergt wird, und prüfe jede Aussage über das Produkt am Code. Eine Aussage, die der Code nicht belegt, wird im Code eingelöst oder aus dem Text entfernt, nie auf später verschoben.
+
+[write-content](/docs/agents/skills/write-content) ist die Checkliste, der ein Agent für Docs, Beiträge, Texte und Übersetzungen folgt.
+
+## Verwandte Seiten
+
+- [Arbeiten mit KI-Agenten](/docs/agents)
+- [Übersetzungen und Inhalte](/docs/conventions/translations)
+- [Dokumentation ohne Drift: Jede Zahl kommt aus dem Code](/blog/documentation-drift-numbers-from-code)

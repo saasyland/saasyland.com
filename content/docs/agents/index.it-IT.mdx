@@ -1,25 +1,45 @@
 ---
 title: "Lavorare con gli agenti AI"
-description: "Cosa legge un agente di programmazione in questo repository, quali skill usa, cosa non può mai fare da solo e quali controlli decidono se il suo lavoro è finito."
+description: "Come una modifica arriva da un’attività a main quando la scrive un agente di programmazione: cosa legge l’agente, cosa lo guida, cosa decide e cosa non può mai fare da solo."
 metaTitle: "Lavorare su SaaSy Land con agenti AI di programmazione"
-metaDescription: "Cosa legge un agente di programmazione in SaaSy Land, quali skill usa, cosa non può mai fare da solo e quali controlli decidono se il lavoro è finito."
+metaDescription: "Come una modifica arriva da un’attività a main in SaaSy Land quando la scrive un agente: cosa legge, cosa lo guida e quali controlli decidono."
 ---
 
-Gli agenti di programmazione lavorano in questo repository come farebbe una persona: leggono le convenzioni, scrivono la modifica con i suoi test, eseguono gli stessi controlli e aprono una pull request che la coda di merge testa di nuovo. Ciò che li guida è breve e verificato; ciò che decide è l’esecuzione della CI, che nessun agente può saltare.
+Gli agenti di programmazione lavorano in questo repository come farebbe una persona. Leggono le convenzioni, scrivono la modifica con i suoi test, eseguono gli stessi controlli e aprono una pull request che la coda di merge testa di nuovo. Ciò che li guida è breve e verificato; ciò che decide è l’esecuzione della CI, che nessun agente può saltare.
 
-## Cosa legge un agente
+## Il ciclo [#loop]
 
-- **`AGENTS.md`** nella radice del repository: i comandi, i criteri di completamento, un indice delle attività che indica la skill e la pagina della documentazione per ogni tipo di attività, dove va il codice, le regole senza eccezioni e i percorsi sotto revisione umana. Codex, Cursor, GitHub Copilot e Claude Code lo leggono in ogni sessione, quindi `bun run check:agent-files` lo tiene entro <RepositoryFact name="agentsFileMaxWords" /> parole.
+Ogni modifica, chiunque la scriva, segue lo stesso percorso fino a `main`:
+
+1. **Attività.** Una persona scrive il risultato atteso, come verificarlo e cosa non toccare: [Pianificare una modifica e scrivere il prompt](/docs/agents/plan).
+2. **Piano.** Prima di scrivere codice, l’agente indica i file, i flussi, i test e i percorsi sotto revisione umana che toccherà.
+3. **Skill.** L’indice delle attività in `AGENTS.md` indica la [skill](/docs/agents/skills) e la pagina della documentazione per quel tipo di attività: [Funzionalità, bug e indagini](/docs/agents/tasks).
+4. **Codice e test.** La modifica porta con sé i suoi test, la sua documentazione in ogni lingua e la sua voce del changelog.
+5. **Controlli.** I [criteri di completamento](/docs/testing#definition-of-done) girano sul branch, nell’ordine previsto.
+6. **Revisione e coda.** L’agente legge il proprio diff, una persona legge la pull request e la coda di merge la testa sopra `main`: [Concludere una modifica](/docs/agents/finish).
+7. **Deploy.** La CI distribuisce ogni commit che arriva su `main` sulla preview e in produzione e ne applica le migrazioni; per questo una modifica a un percorso sotto [revisione umana](/docs/agents/human-review) ha bisogno del via libera di una persona prima di essere scritta.
+
+## Cosa decide e cosa guida [#what-decides]
+
+Dal più forte al più debole:
+
+- **I controlli obbligatori della CI e della coda di merge.** Formattazione, lint, tipi, traduzioni e contenuti, copertura al <RepositoryFact name="coverageThreshold" unit="percent" />, la build, il caricamento del Worker e ogni spec del browser. Una pull request arriva su `main` solo quando li supera, e nessuno può fare il merge scavalcandoli. [Cosa impone ogni controllo](/docs/testing/checks) li elenca.
+- **Il controllo di revisione umana.** Fa fallire una modifica a un percorso sotto revisione umana finché una persona non aggiunge un’etichetta.
+- **Gli hook Git.** L’hook del messaggio di commit e i controlli di pre-commit girano in ogni worktree.
+- **Impostazioni e hook degli agenti.** `.claude/settings.json` rifiuta i comandi che una regola vieta, chiede conferma prima di modificare un percorso sotto revisione umana, e formatta e passa il linter su ogni file che un agente modifica. Una regola di permesso confronta il testo di un comando, quindi guida un agente ma non lo vincola: a vincolarlo sono i controlli qui sopra.
+- **`AGENTS.md` e le skill.** Istruzioni brevi che rimandano alla documentazione.
+- **La documentazione.** Le [convenzioni](/docs/conventions) e le guide, con le loro ragioni.
+
+Una regola che conta sta il più in alto possibile in questo elenco. Quando un agente viola una regola che solo la documentazione enuncia, la correzione è un controllo, non un’istruzione più lunga.
+
+## Cosa legge un agente [#files]
+
+- **`AGENTS.md`** nella radice del repository: i comandi, i criteri di completamento, un indice delle attività che indica la skill e la pagina della documentazione per ogni tipo di attività, dove va il codice, le regole senza eccezioni e i percorsi sotto revisione umana. Codex, Cursor e GitHub Copilot lo leggono in ogni sessione, e Claude Code tramite `CLAUDE.md`, quindi `bun run check:agent-files` lo tiene entro <RepositoryFact name="agentsFileMaxWords" /> parole.
 - **`CLAUDE.md`**, che contiene solo `@AGENTS.md`, così Claude Code carica lo stesso file.
-- **[Skill](/docs/agents/skills)**: quelle proprie del repository, versionate in `.agents/skills`, e le skill dei fornitori che `skills-lock.json` blocca.
+- **[Skill](/docs/agents/skills)**: quelle proprie del repository, versionate in `.agents/skills`, e le skill dei fornitori che `skills-lock.json` fissa.
+- **La documentazione dentro i pacchetti**: `node_modules/vite-plus/docs` per la toolchain, e le skill che TanStack distribuisce nei suoi pacchetti, che corrispondono sempre alla versione installata.
 
-## Cosa decide
-
-- I controlli obbligatori della CI e della coda di merge: formattazione, lint, tipi, traduzioni e contenuti, copertura al <RepositoryFact name="coverageThreshold" unit="percent" />, la build, il caricamento del Worker e ogni spec del browser. Vedi [Git e pull request](/docs/conventions/git-workflow#checks).
-- Le [impostazioni degli agenti](/docs/conventions/git-workflow#agent-settings) in `.claude/settings.json`, che rifiutano i comandi vietati da una regola di `AGENTS.md` e chiedono conferma prima di modificare un percorso sotto revisione umana.
-- Il controllo di [revisione umana](/docs/conventions/git-workflow#human-review), che fa fallire una modifica a uno di quei percorsi finché una persona non aggiunge l’etichetta `human-review-approved`.
-
-Una regola di permesso confronta il testo di un comando, quindi le impostazioni guidano un agente, ma ogni modifica deve superare i controlli della CI.
+Le istruzioni dell’attività stessa hanno la precedenza su `AGENTS.md`, e `AGENTS.md` ha la precedenza su una skill.
 
 ## In questa sezione
 

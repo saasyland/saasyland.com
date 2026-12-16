@@ -1,0 +1,42 @@
+---
+title: "Uprawnienia i przegląd przez człowieka"
+description: "Czego agent AI do programowania nigdy nie robi sam, ścieżki, które może zatwierdzić tylko człowiek, kontrola etykiety, która tego pilnuje, i ustawienia agenta, które odrzucają ryzykowne polecenia."
+metaTitle: "Uprawnienia i przegląd przez człowieka dla agentów AI"
+metaDescription: "Czego agent AI do programowania nie może zrobić sam w SaaSy Land: ścieżki, które zatwierdza tylko człowiek, kontrola etykiety i odrzucane polecenia."
+---
+
+Niektóre zmiany kosztują pieniądze, odcinają ludziom dostęp albo trafiają na produkcję w chwili scalenia. Agent takie zmiany przygotowuje; człowiek decyduje, czy zostaną wdrożone. Ta strona wymienia, czego dotyczy ta zasada i co jej pilnuje.
+
+## Ścieżki objęte przeglądem przez człowieka [#paths]
+
+Zmiana jednej z tych ścieżek wymaga wyraźnej zgody człowieka, zanim powstanie:
+
+<RepositoryFact name="humanReviewPaths" />
+
+Zawierają migracje bazy danych, które produkcja stosuje i których nie da się cofnąć; płatności, licencje i polecenia partnerskie; sesje, tokeny i uprawnienia; to, kto może otworzyć płatną lekcję; API licencji CLI; konfigurację Workera, pliki środowiskowe i workflowy, które wdrażają; a także pliki, które definiują same kontrole, żeby żadna zmiana nie mogła poluzować kontroli i przejść jej w tym samym pull requeście. `src/data/human-review.ts` to jedyna lista: `AGENTS.md` ją powtarza, a `bun run check:agent-files` kończy się błędem, gdy obie się różnią.
+
+## Najpierw zgoda [#go-ahead-first]
+
+CI wdraża każdy commit, który trafia do `main`, na środowisko podglądowe i na produkcję oraz stosuje jego migracje. Scalenie jest więc wydaniem, a przegląd po napisaniu kodu przychodzi za późno, żeby zmienić podejście. Agent, który potrzebuje ścieżki z listy, zatrzymuje się i zapisuje, co by zmienił i dlaczego; człowiek odpowiada, zanim kod powstanie.
+
+## Kontrola etykiety [#label-check]
+
+Pull request, który zmienia ścieżkę z listy, nie przechodzi kontroli `Human review label` z `.github/workflows/human-review.yml`, dopóki człowiek nie doda etykiety `human-review-approved`, która uruchamia kontrolę ponownie. Agent nigdy nie dodaje tej etykiety.
+
+Workflow działa na `pull_request_target`, więc GitHub bierze go z gałęzi bazowej, a on pobiera commit bazowy i uruchamia jego `scripts/check-human-review.ts` na plikach, które zmienia pull request. Pull request nie przejdzie kontroli, zmieniając listę, skrypt ani workflow, bo żadne z nich nie pochodzi z pull requestu i żaden kod pull requestu nie jest uruchamiany.
+
+## Ustawienia agenta [#agent-settings]
+
+`.claude/settings.json` zapisuje te reguły dla Claude Code:
+
+- **Odrzucane:** force-push inny niż `--force-with-lease`, `--no-verify`, `-c core.hooksPath`, `gh pr merge`, wdrożenia, przesyłanie wersji, zdalne migracje, polecenia do zarządzania sekretami, `check:fix`, `bun test` oraz odczyt plików `.env*` innych niż `.env.test`, plików `.dev.vars*` i pliku sekretów Cloudflare.
+- **Wymagające zgody:** edycja dowolnej ścieżki z powyższej listy.
+- **Hooki:** po każdej edycji edytowany plik jest formatowany i lintowany, a wynik wraca do agenta; na początku sesji agent dostaje wolny port do testów w przeglądarce.
+
+Reguła uprawnień porównuje tekst polecenia, a nie program, który ono uruchamia, więc skrypt nadal może zrobić to, co reguła odrzuca. Ustawienia trzymają agenta na właściwej drodze; każdej zmiany pilnują kontrole w CI i w kolejce scalania, których żaden agent nie może pominąć.
+
+## Powiązane strony
+
+- [Praca z agentami AI](/docs/agents)
+- [Konfiguracja agenta](/docs/agents/setup)
+- [Bariery ochronne, nie prompty: jak dbamy o to, żeby kod pisany przez AI nadawał się do wdrożenia](/blog/ai-coding-agent-guardrails)

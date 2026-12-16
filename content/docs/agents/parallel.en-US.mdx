@@ -1,0 +1,41 @@
+---
+title: "Several agents at once"
+description: "When running coding agents side by side pays off, and how they share one repository without colliding: worktrees, ports, heavy runs, ownership and stale merges."
+metaTitle: "Running several coding agents on one repository"
+metaDescription: "When running coding agents side by side pays off in SaaSy Land, and how they share one repository: worktrees, ports, heavy runs and ownership."
+---
+
+One agent per task is the default. Several agents pay off only when their tasks touch different files and different kinds of work; otherwise they spend their time on each other's conflicts, and the result reads as if several authors wrote it.
+
+## One worktree per branch [#worktrees]
+
+Each agent works in a Git worktree of its own, created as [Set up your agent](/docs/agents/setup#worktree) shows, and never switches the branch of a checkout that someone else has open. Each worktree holds its own `node_modules`, so remove it as soon as its pull request merges:
+
+```sh
+git worktree remove ../saasyland-fix-locale
+git branch -d fix/locale-links
+```
+
+GitHub deletes the branch on the remote when its pull request merges.
+
+## Ports and servers [#ports]
+
+Browser tests in a worktree run against a server of that worktree, on a free port of its own, as [Running beside other worktrees](/docs/testing/browser-tests#running-beside-other-worktrees) describes. When a Claude Code session starts, its hook names a free port. Before the tests run, `e2e/global-setup.ts` refuses a server on the chosen port that another worktree started, so a test never passes against someone else's code. Never stop or reuse a server you did not start.
+
+## Heavy runs [#heavy-runs]
+
+A build, the coverage run and the browser suite each use every core of the machine. Two at once make both slow, and a browser test that waits on a slow server can fail for no reason of its own. Run one heavy command at a time on a shared machine, and let the others wait their turn.
+
+## One owner per kind of work [#owners]
+
+Give each kind of work one agent: the copy and translations, the dependencies, the CI configuration, the agent files. Two agents writing copy write it in two voices, and two agents changing one configuration overwrite each other. Give every agent the same brief, word for word, rather than a summary each, so that no agent works from a paraphrase that dropped a rule.
+
+## Stale merges [#stale-merges]
+
+The merge queue tests each pull request on top of `main` and of the pull requests ahead of it, so code that breaks together fails there. What it cannot see is a pull request that is still consistent but no longer right: a page that describes a function another pull request renamed in prose only, or two pull requests that solve the same problem in two ways. Before a pull request is queued, compare it with what reached `main` since it branched, and rebase it when `main` moved under it. Rebase, never merge, and push with `--force-with-lease`: [Linear history](/docs/conventions/git-workflow#linear-history).
+
+## Related pages
+
+- [Working with AI agents](/docs/agents)
+- [Finish a change](/docs/agents/finish)
+- [Lessons From Running a Team of AI Coding Agents on One Codebase](/blog/running-ai-coding-agents-in-parallel)

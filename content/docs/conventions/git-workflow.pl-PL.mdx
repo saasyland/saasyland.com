@@ -103,11 +103,7 @@ Każdy pull request dodaje własny wpis do [listy zmian](/docs/project/changelog
 
 ## Przegląd przez człowieka [#human-review]
 
-Pull request, który zmienia ścieżkę z `src/data/human-review.ts`, czyli z listy w `AGENTS.md`, nie przechodzi kontroli `Human review label` z `.github/workflows/human-review.yml`, dopóki człowiek nie doda etykiety `human-review-approved`, która uruchamia kontrolę ponownie; agent nigdy jej nie dodaje. Workflow działa na `pull_request_target`, więc GitHub bierze go z gałęzi bazowej, a on pobiera commit bazowy i uruchamia jego `scripts/check-human-review.ts` na plikach, które zmienia pull request. Pull request nie przejdzie kontroli, zmieniając listę, skrypt ani workflow, bo żadne z nich nie pochodzi z pull requesta i żaden kod pull requesta nie jest uruchamiany.
-
-## Ustawienia agentów [#agent-settings]
-
-`.claude/settings.json` zapisuje te reguły dla Claude Code. Odrzuca force-push inny niż `--force-with-lease`, `--no-verify`, `-c core.hooksPath`, `gh pr merge`, wdrożenia, wysyłanie wersji, zdalne migracje, polecenia sekretów i odczyt `.env*` poza `.env.test`, a przed edycją ścieżki objętej przeglądem przez człowieka, wymienionej w `src/data/human-review.ts`, pyta o zgodę. Jego hooki formatują i lintują każdy plik, który edytuje Claude Code, a na początku sesji podają wolny port do testów w przeglądarce. Reguła uprawnień porównuje tekst polecenia, a nie program, który ono uruchamia, więc kontrolami, których żaden agent nie pominie, pozostają CI i kolejka scalania.
+Zmiana ścieżki objętej przeglądem przez człowieka wymaga zgody człowieka, zanim powstanie, a jej pull request nie przechodzi kontroli `Human review label`, dopóki człowiek nie doda etykiety `human-review-approved`. Strona [Uprawnienia i przegląd przez człowieka](/docs/agents/human-review) wymienia te ścieżki i opisuje, jak kontrola i ustawienia agenta ich pilnują.
 
 ## Kontrole [#checks]
 

@@ -1,25 +1,45 @@
 ---
 title: "Working with AI agents"
-description: "What a coding agent reads in this repository, the skills it uses, what it may never do alone, and the checks that decide whether its work is done."
+description: "How a change moves from a task to main when a coding agent writes it: what the agent reads, what guides it, what decides, and what it may never do alone."
 metaTitle: "Working with AI coding agents in SaaSy Land"
-metaDescription: "What a coding agent reads in SaaSy Land, the skills it uses, what it may never do alone, and the checks that decide whether its work is done."
+metaDescription: "How a change moves from a task to main in SaaSy Land when a coding agent writes it: what the agent reads, what guides it and which checks decide."
 ---
 
-Coding agents work in this repository as a person does: they read the conventions, write the change with its tests, run the same checks and open a pull request that the merge queue tests again. What guides them is short and checked; what decides is the CI run that no agent can skip.
+Coding agents work in this repository as a person does. They read the conventions, write the change with its tests, run the same checks and open a pull request that the merge queue tests again. What guides them is short and checked; what decides is the CI run that no agent can skip.
 
-## What an agent reads
+## The loop [#loop]
 
-- **`AGENTS.md`** at the repository root: the commands, the definition of done, a task index that names the skill and the docs page for each kind of task, where code goes, the rules without exceptions and the paths under human review. Codex, Cursor, GitHub Copilot and Claude Code read it in every session, so `bun run check:agent-files` keeps it within <RepositoryFact name="agentsFileMaxWords" /> words.
+Every change, whoever writes it, takes the same path to `main`:
+
+1. **Task.** A person writes the outcome, how to check it and what not to touch: [Plan and prompt a change](/docs/agents/plan).
+2. **Plan.** The agent names the files, flows, tests and human-review paths it will touch before it writes code.
+3. **Skill.** The task index in `AGENTS.md` names the [skill](/docs/agents/skills) and the docs page for the kind of task: [Features, bugs and investigations](/docs/agents/tasks).
+4. **Code and tests.** The change carries its tests, its docs in every locale and its changelog entry.
+5. **Checks.** The [definition of done](/docs/testing#definition-of-done) runs on the branch, in order.
+6. **Review and queue.** The agent reads its own diff, a person reads the pull request, and the merge queue tests it on top of `main`: [Finish a change](/docs/agents/finish).
+7. **Deploy.** CI deploys every commit that reaches `main` to the preview and to production and applies its migrations, which is why a change to a path under [human review](/docs/agents/human-review) needs a person's go-ahead before it is written.
+
+## What decides and what guides [#what-decides]
+
+From the strongest to the weakest:
+
+- **The required checks of CI and the merge queue.** Formatting, lint, types, translations and content, coverage at <RepositoryFact name="coverageThreshold" unit="percent" />, the build, the Worker upload and every browser spec. A pull request reaches `main` only when they pass, and nobody can merge past them. [What each check enforces](/docs/testing/checks) lists them.
+- **The human review check.** It fails a change to a path under human review until a person adds a label.
+- **Git hooks.** The commit message hook and the pre-commit checks run in every worktree.
+- **Agent settings and hooks.** `.claude/settings.json` refuses the commands a rule forbids, asks before an edit to a path under human review, and formats and lints every file an agent edits. A permission rule matches the text of a command, so it guides an agent but does not bind one: the checks above do.
+- **`AGENTS.md` and the skills.** Short instructions that point to the docs.
+- **The docs.** The [conventions](/docs/conventions) and the guides, with the reasons.
+
+A rule that matters is held as high on this list as it can be. When an agent breaks a rule that only the docs state, the fix is a check, not a longer instruction.
+
+## What an agent reads [#files]
+
+- **`AGENTS.md`** at the repository root: the commands, the definition of done, a task index that names the skill and the docs page for each kind of task, where code goes, the rules without exceptions and the paths under human review. Codex, Cursor and GitHub Copilot read it in every session, and Claude Code through `CLAUDE.md`, so `bun run check:agent-files` keeps it within <RepositoryFact name="agentsFileMaxWords" /> words.
 - **`CLAUDE.md`**, which holds only `@AGENTS.md`, so Claude Code loads the same file.
 - **[Skills](/docs/agents/skills)**: the repository's own, committed in `.agents/skills`, and the vendors' skills that `skills-lock.json` pins.
+- **The documentation inside packages**: `node_modules/vite-plus/docs` for the toolchain, and the skills that TanStack ships in its packages, which always match the installed version.
 
-## What decides
-
-- The required checks of CI and the merge queue: formatting, lint, types, translations and content, coverage at <RepositoryFact name="coverageThreshold" unit="percent" />, the build, the Worker upload and every browser spec. See [Git and pull requests](/docs/conventions/git-workflow#checks).
-- The [agent settings](/docs/conventions/git-workflow#agent-settings) in `.claude/settings.json`, which refuse the commands that a rule of `AGENTS.md` forbids and ask before an edit to a path under human review.
-- The [human review](/docs/conventions/git-workflow#human-review) check, which fails a change to such a path until a person adds the `human-review-approved` label.
-
-A permission rule matches the text of a command, so the settings guide an agent; the checks in CI hold every change.
+The task's own instructions take precedence over `AGENTS.md`, and `AGENTS.md` over a skill.
 
 ## In this section
 

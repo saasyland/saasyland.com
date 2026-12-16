@@ -1,0 +1,41 @@
+---
+title: "Vários agentes ao mesmo tempo"
+description: "Quando vale a pena rodar agentes de código lado a lado e como eles dividem um repositório sem colidir: worktrees, portas, execuções pesadas, responsáveis e mesclagens desatualizadas."
+metaTitle: "Vários agentes de código em um único repositório"
+metaDescription: "Quando vale rodar agentes de código lado a lado no SaaSy Land e como eles dividem um repositório: worktrees, portas, execuções pesadas e responsáveis."
+---
+
+Um agente por tarefa é o padrão. Vários agentes só compensam quando as tarefas deles tocam arquivos diferentes e tipos de trabalho diferentes; caso contrário, eles passam o tempo resolvendo os conflitos uns dos outros, e o resultado parece escrito por vários autores.
+
+## Uma worktree por branch [#worktrees]
+
+Cada agente trabalha em uma worktree do Git só dele, criada como mostra [Configurar o seu agente](/docs/agents/setup#worktree), e nunca troca a branch de um checkout que outra pessoa tem aberto. Cada worktree tem o seu próprio `node_modules`, então remova-a assim que o pull request dela for mesclado:
+
+```sh
+git worktree remove ../saasyland-fix-locale
+git branch -d fix/locale-links
+```
+
+O GitHub apaga a branch no remoto quando o pull request dela é mesclado.
+
+## Portas e servidores [#ports]
+
+Os testes de navegador de uma worktree rodam contra um servidor dessa worktree, em uma porta livre só dela, como descreve [Rodar ao lado de outras worktrees](/docs/testing/browser-tests#running-beside-other-worktrees). Quando uma sessão do Claude Code começa, o hook dela indica uma porta livre. Antes de os testes rodarem, `e2e/global-setup.ts` recusa um servidor na porta escolhida que outra worktree iniciou, para que um teste nunca passe contra o código de outra pessoa. Nunca pare nem reutilize um servidor que você não iniciou.
+
+## Execuções pesadas [#heavy-runs]
+
+Um build, a execução de cobertura e a suíte de navegador usam, cada um, todos os núcleos da máquina. Dois ao mesmo tempo deixam os dois lentos, e um teste de navegador que espera um servidor lento pode falhar sem ter culpa nenhuma. Em uma máquina compartilhada, rode um comando pesado de cada vez e deixe os outros esperarem a vez deles.
+
+## Um responsável por tipo de trabalho [#owners]
+
+Dê cada tipo de trabalho a um único agente: os textos e as traduções, as dependências, a configuração da CI, os arquivos dos agentes. Dois agentes escrevendo textos escrevem com duas vozes, e dois agentes mudando a mesma configuração sobrescrevem um ao outro. Dê a cada agente as mesmas instruções, palavra por palavra, em vez de um resumo para cada um, para que nenhum agente trabalhe a partir de uma paráfrase que perdeu uma regra pelo caminho.
+
+## Mesclagens desatualizadas [#stale-merges]
+
+A fila de mesclagem testa cada pull request sobre a `main` e sobre os pull requests à frente dele, então o código que quebra quando combinado falha ali. O que ela não consegue ver é um pull request que continua consistente, mas já não está certo: uma página que cita só no texto uma função que outro pull request renomeou, ou dois pull requests que resolvem o mesmo problema de dois jeitos. Antes de colocar um pull request na fila, compare-o com o que chegou à `main` desde que a branch dele foi criada, e faça rebase quando a `main` tiver mudado por baixo dele. Rebase, nunca merge, e push com `--force-with-lease`: [Histórico linear](/docs/conventions/git-workflow#linear-history).
+
+## Páginas relacionadas
+
+- [Trabalhando com agentes de IA](/docs/agents)
+- [Concluir uma mudança](/docs/agents/finish)
+- [Lições aprendidas ao rodar uma equipe de agentes de programação com IA em uma única base de código](/blog/running-ai-coding-agents-in-parallel)

@@ -3,6 +3,7 @@ import { existsSync, globSync, readFileSync } from "node:fs"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { AGENTS_FILE_MAX_WORDS } from "~/src/data/agent-files"
+import { HUMAN_REVIEW_PATHS } from "~/src/data/human-review"
 import { SONAR_TYPE_AWARE_RULES } from "~/src/data/sonar"
 
 import { createNonce } from "~/src/lib/content-security-policy"
@@ -123,6 +124,10 @@ describe("collectRepositoryFacts", () => {
 
   it("states the word budget of AGENTS.md and counts the rules it numbers", () => {
     expect(collectRepositoryFacts(configWith())([])).toMatchObject({ agentsFileMaxWords: AGENTS_FILE_MAX_WORDS, agentsFileRules: 12 })
+  })
+
+  it("lists the paths under human review from the one list the label check reads", () => {
+    expect(collectRepositoryFacts(configWith())([])).toMatchObject({ humanReviewPaths: HUMAN_REVIEW_PATHS })
   })
 
   it("counts the browser tests that Playwright lists", () => {

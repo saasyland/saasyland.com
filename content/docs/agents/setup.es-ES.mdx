@@ -1,0 +1,52 @@
+---
+title: "Configurar tu agente"
+description: "Qué instalar y configurar antes de la primera tarea de un agente de programación en este repositorio: los archivos de instrucciones, las skills, los ajustes, los secretos y un worktree propio."
+metaTitle: "Configurar un agente de programación para SaaSy Land"
+metaDescription: "Qué instalar y configurar antes de la primera tarea de un agente de programación en SaaSy Land: instrucciones, skills, ajustes, secretos y un worktree."
+---
+
+Un agente necesita cuatro cosas antes de su primera tarea: los archivos de instrucciones, las skills, los ajustes que lo mantienen lejos de producción y de los secretos, y un worktree propio.
+
+## Archivos de instrucciones [#instruction-files]
+
+El repositorio tiene un solo `AGENTS.md`, en la raíz, y un `CLAUDE.md` que lo importa. No hay archivos de instrucciones anidados: una regla que solo vale en una carpeta va en la página de convenciones de esa carpeta, que `AGENTS.md` nombra en su índice de tareas.
+
+`AGENTS.md` se lee entero en cada sesión, así que solo contiene lo que un agente necesita en cualquier tarea: los comandos, la definición de terminado, qué leer primero para cada tipo de tarea, dónde va el código, las reglas sin excepciones y las rutas en revisión humana. Tiene <RepositoryFact name="agentsFileWords" /> palabras, y `bun run check:agent-files` falla si pasa de <RepositoryFact name="agentsFileMaxWords" />. Los recorridos por el código, las reglas repetidas y el énfasis en mayúsculas se quedan fuera: cada uno cuesta atención en cada tarea y no dice nada que no recojan ya una comprobación o una página de la documentación.
+
+## Skills [#skills]
+
+```sh
+bun run skills:sync
+```
+
+Este comando instala las skills de proveedores que fija `skills-lock.json` junto a las skills propias del repositorio, que están versionadas. Los agentes encuentran unas y otras en `.claude/skills/<name>` y `.agents/skills/<name>`. [Skills](/docs/agents/skills) las enumera junto con las comprobaciones que las mantienen fieles al código.
+
+## Ajustes del agente [#settings]
+
+Claude Code lee el `.claude/settings.json` del repositorio en cuanto confías en la carpeta, así que no necesita una configuración propia. Rechaza los force push, `--no-verify`, las fusiones a mano, los despliegues, las subidas de versiones, las migraciones remotas y los comandos de secretos; pregunta antes de editar una ruta en revisión humana; y sus hooks formatean y pasan el linter a cada archivo editado e indican un puerto de pruebas libre al empezar una sesión. [Permisos y revisión humana](/docs/agents/human-review) enumera cada regla. Si usas otro agente, dale las mismas reglas en su propio formato de ajustes.
+
+## Secretos y sandbox [#secrets]
+
+Los ajustes impiden leer los `.env*` salvo `.env.test`, los `.dev.vars*` y el archivo de secretos de Cloudflare, así que un agente solo trabaja con el entorno de pruebas. Activa también el sandbox de tu agente, que limita lo que sus comandos pueden alcanzar fuera del repositorio: una regla de permisos compara el texto de un comando, y un script todavía puede leer un archivo que la regla nombra.
+
+## Búsqueda en el código [#code-search]
+
+Los agentes buscan en el código con `grep` o `rg`, que son lo bastante rápidos para este repositorio y siempre están al día. No hay ningún índice de código, grafo ni servidor MCP versionado: cada uno sería una copia más del código que puede quedarse desfasada.
+
+## Un worktree propio [#worktree]
+
+Cada agente trabaja en su propio worktree de Git, uno por rama, nunca en una copia de trabajo que tenga abierta una persona u otro agente:
+
+```sh
+git worktree add ../saasyland-fix-locale -b fix/locale-links main
+cd ../saasyland-fix-locale
+bun install --frozen-lockfile
+```
+
+`git worktree add` instala los hooks de Git del nuevo worktree, y `bun install` instala sus dependencias y comprueba los hooks: [Hooks en cada worktree](/docs/conventions/git-workflow#hooks-in-every-worktree). Las pruebas en el navegador se ejecutan en un puerto propio del worktree, como describe [Varios agentes a la vez](/docs/agents/parallel). Elimina el worktree cuando se fusione su pull request.
+
+## Páginas relacionadas
+
+- [Trabajar con agentes de IA](/docs/agents)
+- [Git y pull requests](/docs/conventions/git-workflow)
+- [Una plantilla de AGENTS.md para un SaaS, comentada a partir de un código en producción](/blog/agents-md-for-a-real-saas)

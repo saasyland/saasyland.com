@@ -1,0 +1,46 @@
+---
+title: "Dokumentacja, README i wpisy zgodne z kodem"
+description: "Które teksty zmiana musi zaktualizować razem z kodem, jak liczby trafiają na strony bez wpisywania ich ręcznie, kontrole, które wychwytują rozbieżności, i twierdzenia, które wychwyci tylko czytelnik."
+metaTitle: "Dokumentacja, README i wpisy na blogu zgodne z kodem"
+metaDescription: "Które teksty zmiana w SaaSy Land aktualizuje razem z kodem, jak liczby trafiają z kodu na strony, co wychwytują kontrole i co zauważy tylko czytelnik."
+---
+
+Dokumentacja niezgodna z kodem jest gorsza niż jej brak: czytelnik albo agent idzie za nią i buduje coś innego, niż trzeba. Dlatego tekst zmienia się w tym samym pull requeście co kod, a jak najwięcej z niego pochodzi z kodu.
+
+## Co aktualizuje zmiana [#what-changes]
+
+Pull request aktualizuje wszystko, co przez niego przestaje być prawdą: README, strony dokumentacji we wszystkich językach, teksty serwisu i deklaracje na stronie głównej, których dotyczy, oraz każdy wpis na blogu, który cytuje zmieniany kod. Dodaje własny wpis na liście zmian, a zmiana tego, co pokazuje strona główna lub strona funkcji, nagrywa od nowa animację i obrazy w README:
+
+```sh
+bun run readme:media
+```
+
+Nieścisłość znaleziona w kodzie, którego pull request nie zmienia, dostaje własny pull request, żeby każdą zmianę dało się przejrzeć osobno.
+
+## Liczby pochodzą z kodu [#numbers]
+
+Żadna strona nie wpisuje ręcznie wartości, którą definiuje kod. `<RepositoryFact>` wypisuje liczbę, limit, wersję albo stałą, a `<RepositoryTable>` tabelę; oba odczytują je z kodu podczas budowania strony, więc zmieniony limit zmienia każdą stronę, która go podaje: [Tłumaczenia i treści](/docs/conventions/translations). README nie może uruchamiać kodu, więc `src/__test__/readme.test.ts` porównuje każdą podaną w nim liczbę z wartością w kodzie.
+
+## Co wychwytuje rozbieżności [#checks]
+
+`bun run check` kończy się błędem, gdy:
+
+- strona dokumentacji, wpis na blogu albo plik Markdown wymienia ścieżkę, skrypt `bun run` lub stałą, których nie ma na gałęzi (`check:docs-references`);
+- link prowadzi do nagłówka, który nie istnieje (`check:docs-anchors`);
+- struktura tłumaczenia różni się od strony angielskiej albo w którymś języku brakuje strony (`check:content`);
+- tekst niemiecki lub polski używa terminu, który wyklucza jego słownik (`check:glossary`);
+- `AGENTS.md`, `CLAUDE.md` albo własna umiejętność odbiega od swoich reguł (`check:agent-files`).
+
+`src/__test__/llms-txt.test.ts` kończy się błędem, gdy `public/llms.txt` linkuje do strony, której serwis nie udostępnia, pomija sekcję dokumentacji lub wpis z porównaniem albo nie wymienia opcji, którą generuje CLI. Pełną listę zawiera strona [Co sprawdza każda kontrola](/docs/testing/checks).
+
+## Co zauważy tylko czytelnik [#reader]
+
+Kontrole dowodzą, że nazwa istnieje, a nie że zdanie jest prawdziwe. Wpis może przypisywać produktowi funkcję, której on nie ma, albo nazywać hojnym limit, który czytelnik uznałby za mały, i przejść wszystkie kontrole. Przeczytaj każdą stronę dokumentacji, wpis i tekst napisany przez agenta, zanim zostanie scalony, i sprawdź w kodzie każde twierdzenie o produkcie. Twierdzenie, którego kod nie potwierdza, poprawia się w kodzie albo usuwa z tekstu, nigdy nie odkłada się go na później.
+
+[write-content](/docs/agents/skills/write-content) to lista kontrolna, którą agent stosuje do dokumentacji, wpisów, tekstów i tłumaczeń.
+
+## Powiązane strony
+
+- [Praca z agentami AI](/docs/agents)
+- [Tłumaczenia i treści](/docs/conventions/translations)
+- [Dryf dokumentacji: każda liczba w naszym serwisie pochodzi z kodu](/blog/documentation-drift-numbers-from-code)

@@ -1,0 +1,56 @@
+---
+title: "Kończenie zmiany"
+description: "Testy, które zawiera zmiana, dlaczego agent nigdy nie poprawia testu tylko po to, żeby przeszedł, raport, którym kończy pracę, i jak zielona gałąź trafia do main przez przegląd i kolejkę scalania."
+metaTitle: "Kończenie zmiany: testy, przegląd i kolejka scalania"
+metaDescription: "Testy, które zawiera zmiana w SaaSy Land, dlaczego agent nie poprawia testu, żeby przeszedł, raport na koniec pracy i jak zielona gałąź trafia do main."
+---
+
+Zmiana jest skończona, gdy [definicja ukończenia](/docs/testing#definition-of-done) przechodzi na gałęzi, którą wypychasz, a kolejka scalania przetestowała ją na aktualnym `main`. Nic innego nie oznacza ukończenia, także podsumowanie, które tak twierdzi. Ta strona opisuje, co dokłada do tego agent: testy, które pisze, testy, których nie wolno mu zmieniać, raport, którym kończy pracę, i przegląd przed kolejką.
+
+## Testy, które zawiera zmiana [#tests]
+
+- **Zachowanie na najniższym poziomie, na którym je widać.** Przypadek użycia dostaje test integracyjny z atrapą D1, komponent test komponentu, a czysta funkcja test jednostkowy: [Testy jednostkowe, integracyjne i komponentów](/docs/testing/unit-tests).
+- **Każdy przepływ użytkownika i administratora** ma wpis w `e2e/data/<feature>.flows.ts`, z testem w przeglądarce albo powodem, dla którego go nie ma. `bun run check:flows` kończy się błędem przy przepływie, który nie jest ani przetestowany, ani wyjaśniony: [Pokrycie kodu i przepływów](/docs/testing/coverage#flow-coverage).
+- **Pokrycie kodu testami pozostaje równe <RepositoryFact name="coverageThreshold" unit="percent" />**, bo testy sprawdzają zachowanie. Rozgałęzienie, do którego nie dociera żaden test, usuwa się, a nie zastępuje zaślepką.
+- **Specyfikacje testów w przeglądarce** dla stron i przepływów, których dotyczy zmiana, działają na własnym porcie worktree: [Uruchamianie obok innych worktree](/docs/testing/browser-tests#running-beside-other-worktrees).
+
+Strona [Pisanie testów](/docs/testing/writing-tests) zawiera wzorce i reguły, dzięki którym test pozostaje uczciwy.
+
+## Oczekiwania należą do ludzi [#expectations]
+
+Agent dodaje testy. Nigdy nie wprowadza wyjątku dla konkretnego testu, nie osłabia asercji, nie pomija kontroli, nie aktualizuje wzorców testów wizualnych i nie zmienia testu tylko po to, żeby przeszedł. Przepływy, wzorce testów wizualnych i sprawdzane wyniki zapisują decyzję człowieka o tym, co ma robić produkt; gdy agent dopasowuje któreś z nich do swojego kodu, kontrola przestaje cokolwiek sprawdzać.
+
+Gdy test albo kontrola wyglądają na niepoprawne, agent się zatrzymuje i mówi, dlaczego. Człowiek decyduje, czy zmienia się test, czy kod, a zmiana testu jest opisana w pull requeście razem z powodem.
+
+## Raport końcowy [#report]
+
+Każde zadanie kończy się raportem, w pull requeście albo w odpowiedzi:
+
+- testy, które agent zmienił, i dlaczego każda zmiana była potrzebna;
+- kontrole, które pominął albo które nie przeszły, razem z ich wynikiem;
+- wszystko, co potraktował jako wyjątek, czego nie dokończył albo co znalazł, ale nie naprawił.
+
+Raport to pierwsza rzecz, którą czyta recenzent. Raport, który przemilcza porażkę, jest gorszy niż sama porażka: porażkę ktoś by zauważył.
+
+## Przegląd [#review]
+
+- **Przeczytaj własny diff**, zanim utworzysz commit: komentarze, literały tekstowe, które powinny być nazwanymi stałymi, teksty i dokumentację, które przez zmianę przestały być prawdziwe, oraz wszystko, co istnieje tylko po to, żeby obejść kontrolę.
+- **Przegląd robi nowa sesja.** [review-change](/docs/agents/skills/review-change) czyta diff w sesji lub subagencie, który go nie pisał, żeby przegląd nie był zakotwiczony w rozumowaniu autora. Jego ustalenia to rady dla autora; przegląd wykonany przez agenta niczego nie zatwierdza.
+- **Człowiek czyta pull request**, gdy dotyczy on ścieżki objętej przeglądem przez człowieka, publicznych tekstów albo opublikowanego wpisu, i sprawdza w kodzie każde twierdzenie o produkcie.
+
+## Do kolejki [#queue]
+
+[ship-change](/docs/agents/skills/ship-change) to lista kontrolna: commit, opis pull requestu, jego [wpis na liście zmian](/docs/conventions/git-workflow#changelog-entries) we wszystkich językach, zielone CI i kolejka. Commity i pull requesty opisują zmianę i jej techniczne powody, nigdy rozmowę, która do niej doprowadziła, i nie zawierają wzmianek o udziale AI: [Co mówią commity i pull requesty](/docs/conventions/git-workflow#what-commits-and-pull-requests-say).
+
+```sh
+bun scripts/enqueue-pr.ts <number>
+```
+
+Kolejka scalania testuje pull request ponownie na aktualnym `main` razem z pull requestami, które są przed nim w kolejce, i tylko jej przebieg trafia do `main`: [Scalanie](/docs/conventions/git-workflow#merging). Nigdy nie scalaj ręcznie.
+
+## Powiązane strony
+
+- [Jak sprawdzany jest kod](/docs/testing)
+- [Co sprawdza każda kontrola](/docs/testing/checks)
+- [Pełne pokrycie kodu testami bez oszukiwania, gdy testy piszą agenci AI](/blog/code-coverage-without-gaming-it)
+- [Jak przeglądać kod wygenerowany przez AI: czego nie wyłapią testy](/blog/reviewing-ai-generated-code)

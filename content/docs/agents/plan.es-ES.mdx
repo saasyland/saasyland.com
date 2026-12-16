@@ -1,0 +1,56 @@
+---
+title: "Planificar y pedir un cambio"
+description: "Cómo encargar una tarea a un agente de programación para que el resultado sea el que querías: el resultado, las comprobaciones que lo demuestran, los flujos, las rutas en revisión humana y un plan antes del código."
+metaTitle: "Planificar y pedir un cambio a un agente de programación"
+metaDescription: "Cómo encargar una tarea a un agente de programación en SaaSy Land: el resultado, cómo comprobarlo, los flujos, la revisión humana y un plan previo."
+---
+
+Un agente hace lo que dice la tarea y rellena cada hueco con una suposición. Una buena tarea no deja ningún hueco que importe: dice qué debe ser cierto al terminar, cómo comprobarlo y dónde debe detenerse el agente.
+
+## Escribir la tarea [#task]
+
+Una tarea nombra cinco cosas:
+
+- **El resultado**, tal como lo vería una persona que usa el producto, no como una lista de archivos que cambiar.
+- **Cómo comprobarlo**, con comandos y flujos: la spec de navegador, la prueba unitaria o el flujo por su nombre en `e2e/data/<feature>.flows.ts`.
+- **Las rutas en revisión humana** que puede tocar, y si una persona ha dado el visto bueno para ellas. Sin ese visto bueno, el agente prepara el cambio y se detiene ([Permisos y revisión humana](/docs/agents/human-review)).
+- **Qué no tocar**: los archivos que está cambiando otra rama, el comportamiento que debe mantenerse.
+- **Qué significa terminado**, cuando difiere de la [definición de terminado](/docs/testing#definition-of-done), por ejemplo en una investigación que acaba en un informe y no en una pull request.
+
+```md
+Customers who change their email address must confirm the new address before
+it replaces the old one.
+
+Check: a new flow "change email" in e2e/data/auth.flows.ts with its spec,
+and the use case's integration test for an unconfirmed address.
+Human review: none expected. If src/integrations/better-auth/ needs a change,
+stop and list it.
+Do not touch: the sign-up form, which another branch is changing.
+```
+
+## Un plan antes del código [#plan]
+
+Pide primero el plan: los archivos que va a cambiar, los flujos y las pruebas que va a añadir, las páginas de la documentación y los textos que va a actualizar, y las rutas en revisión humana que espera tocar. Léelo antes de que el agente escriba código. Corregir un archivo equivocado o un flujo que falta cuesta una línea en un plan, y una ronda de revisión cuando ya es código.
+
+## Nombrar la skill [#skill]
+
+El índice de tareas de `AGENTS.md` indica una skill y una página de la documentación para cada tipo de tarea, y un agente carga una skill cuando la tarea coincide con su descripción. Nombrar la skill en la tarea lo garantiza: «usa `fix-bug`» o «usa `implement-feature`, referencia `form`». [Funcionalidades, bugs e investigaciones](/docs/agents/tasks) muestra qué skill encaja con cada tarea.
+
+## Un agente, una sesión nueva, el estado en archivos [#session]
+
+- **Un agente por tarea.** Varios agentes solo compensan en tareas que tocan archivos distintos: [Varios agentes a la vez](/docs/agents/parallel).
+- **Una sesión nueva por tarea.** Una sesión larga arrastra a la siguiente tarea las suposiciones de las anteriores, y un agente que resume su propio historial pierde detalles sin decir cuáles.
+- **El estado en archivos.** Un plan, una lista de hallazgos o un traspaso van en un archivo del worktree o en la pull request, no solo en la conversación, para que la siguiente sesión los lea en lugar de reconstruirlos.
+
+## Lo que resulta contraproducente [#backfires]
+
+- **Un reglamento largo en el prompt.** Las reglas están en `AGENTS.md` y en las convenciones; repetirlas en una tarea diluye la parte nueva.
+- **Mayúsculas y amenazas.** Aumentan el peso de una regla frente a todas las demás sin decir por qué importa.
+- **Un número como objetivo.** «Alcanza una cobertura completa» invita a escribir pruebas que ejecutan código sin comprobarlo. Pide el comportamiento y deja que la cobertura llegue sola.
+- **«Haz que pasen las pruebas».** Las pruebas deciden si el cambio es correcto; un agente al que se le pide que las haga pasar puede cambiar la prueba. Di qué tiene que funcionar.
+
+## Páginas relacionadas
+
+- [Trabajar con agentes de IA](/docs/agents)
+- [Implementación de referencia](/docs/conventions#reference-implementation)
+- [Revisar código generado por IA: lo que las pruebas no detectan](/blog/reviewing-ai-generated-code)

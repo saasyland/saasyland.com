@@ -1,0 +1,56 @@
+---
+title: "Terminar un cambio"
+description: "Las pruebas que incluye un cambio, por qué un agente nunca edita una prueba para que pase, el informe con el que termina y cómo llega a main una rama en verde a través de la revisión y la cola de fusión."
+metaTitle: "Terminar un cambio: pruebas, revisión y cola de fusión"
+metaDescription: "Las pruebas de un cambio en SaaSy Land, por qué un agente nunca edita una prueba para que pase, su informe final y cómo llega a main una rama en verde."
+---
+
+Un cambio está terminado cuando la [definición de terminado](/docs/testing#definition-of-done) pasa en la rama que subes y la cola de fusión lo ha probado sobre `main`. Nada más cuenta como terminado, tampoco un resumen que lo afirme. Esta página cubre lo que un agente añade a eso: las pruebas que escribe, las pruebas que no debe cambiar, el informe con el que termina y la revisión antes de la cola.
+
+## Las pruebas que incluye un cambio [#tests]
+
+- **El comportamiento, en la capa más baja que lo muestra.** Un caso de uso recibe una prueba de integración contra el doble de D1, un componente una prueba de componente y una función pura una prueba unitaria: [Pruebas unitarias, de integración y de componentes](/docs/testing/unit-tests).
+- **Cada flujo de usuario y de administración** tiene su entrada en `e2e/data/<feature>.flows.ts`, con su prueba de navegador o el motivo por el que no la tiene. `bun run check:flows` hace fallar un flujo que no está ni probado ni explicado: [Cobertura de código y de flujos](/docs/testing/coverage#flow-coverage).
+- **La cobertura se mantiene en el <RepositoryFact name="coverageThreshold" unit="percent" />** porque se prueba el comportamiento. Una rama a la que ninguna prueba puede llegar se elimina, no se sustituye por un stub.
+- **Las specs de navegador** de las páginas y los flujos que toca el cambio se ejecutan en un puerto propio del worktree: [Ejecutar junto a otros worktrees](/docs/testing/browser-tests#running-beside-other-worktrees).
+
+[Escribir tests](/docs/testing/writing-tests) recoge los patrones y las reglas que mantienen honesta una prueba.
+
+## Las expectativas son de las personas [#expectations]
+
+Un agente añade pruebas. Nunca crea casos especiales para una prueba, ni debilita una aserción, ni se salta una comprobación, ni actualiza una referencia visual, ni edita una prueba solo para que pase. Los flujos, las referencias visuales y los resultados comprobados son lo que una persona decidió que debe hacer el producto; cuando un agente cambia uno para que coincida con su código, la comprobación deja de comprobar nada.
+
+Cuando una prueba o una comprobación parece incorrecta, el agente se detiene y explica por qué. Una persona decide si cambia la prueba o el código, y una prueba que cambia lo dice en la pull request, con el motivo.
+
+## El informe final [#report]
+
+Cada tarea termina con un informe, en la pull request o en la respuesta:
+
+- las pruebas que cambió, y por qué era necesario cada cambio;
+- las comprobaciones que omitió o que vio fallar, con su salida;
+- cualquier caso especial, lo que quedó sin hacer y lo que encontró sin corregirlo.
+
+El informe es lo primero que lee quien revisa. Un informe que omite un fallo es peor que el fallo: el fallo se habría detectado.
+
+## Revisión [#review]
+
+- **Lee tu propio diff** antes de hacer commit: comentarios, literales de cadena que deberían ser constantes con nombre, textos y documentación que el cambio ha dejado incorrectos, y cualquier cosa que solo exista para pasar una comprobación.
+- **La revisión la hace una sesión nueva.** [review-change](/docs/agents/skills/review-change) lee el diff desde una sesión o un subagente que no lo escribió, para que la revisión no se ancle en el razonamiento del autor. Sus hallazgos son consejos para el autor; una revisión hecha por un agente no aprueba nada.
+- **Una persona lee la pull request** cuando toca una ruta en revisión humana, textos públicos o un artículo publicado, y contrasta con el código cada afirmación sobre el producto.
+
+## A la cola [#queue]
+
+[ship-change](/docs/agents/skills/ship-change) es la lista de comprobación: el commit, el texto de la pull request, su [entrada del registro de cambios](/docs/conventions/git-workflow#changelog-entries) en todos los idiomas, la CI en verde y la cola. Los commits y las pull requests describen el cambio y sus razones técnicas, nunca la conversación que llevó a él, y no llevan ninguna atribución a la IA: [Qué dicen los commits y las pull requests](/docs/conventions/git-workflow#what-commits-and-pull-requests-say).
+
+```sh
+bun scripts/enqueue-pr.ts <number>
+```
+
+La cola de fusión vuelve a probar la pull request sobre `main` y sobre las pull requests que van por delante, y solo lo que ha probado su ejecución llega a `main`: [Fusionar](/docs/conventions/git-workflow#merging). No fusiones nunca a mano.
+
+## Páginas relacionadas
+
+- [Cómo se comprueba el código](/docs/testing)
+- [Qué impone cada comprobación](/docs/testing/checks)
+- [Cobertura de código completa sin hacer trampas cuando los agentes de IA escriben las pruebas](/blog/code-coverage-without-gaming-it)
+- [Revisar código generado por IA: lo que las pruebas no detectan](/blog/reviewing-ai-generated-code)

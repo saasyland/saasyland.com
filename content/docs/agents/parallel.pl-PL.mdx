@@ -1,0 +1,41 @@
+---
+title: "Kilku agentów jednocześnie"
+description: "Kiedy opłaca się uruchamiać agentów AI do programowania obok siebie i jak dzielą jedno repozytorium bez kolizji: worktree, porty, ciężkie przebiegi, odpowiedzialność i nieaktualne scalenia."
+metaTitle: "Kilku agentów AI do programowania w jednym repozytorium"
+metaDescription: "Kiedy w SaaSy Land opłaca się uruchamiać agentów AI obok siebie i jak dzielą jedno repozytorium: worktree, porty, ciężkie przebiegi i odpowiedzialność."
+---
+
+Domyślnie jedno zadanie prowadzi jeden agent. Kilku agentów opłaca się tylko wtedy, gdy ich zadania dotyczą różnych plików i różnych rodzajów pracy; w przeciwnym razie tracą czas na wzajemne konflikty, a wynik brzmi, jakby pisało go kilku autorów.
+
+## Jeden worktree na gałąź [#worktrees]
+
+Każdy agent pracuje we własnym worktree Gita, utworzonym tak, jak pokazuje strona [Konfiguracja agenta](/docs/agents/setup#worktree), i nigdy nie przełącza gałęzi w kopii roboczej, którą ma otwartą ktoś inny. Każdy worktree ma własny katalog `node_modules`, więc usuń go, gdy tylko jego pull request zostanie scalony:
+
+```sh
+git worktree remove ../saasyland-fix-locale
+git branch -d fix/locale-links
+```
+
+GitHub usuwa gałąź ze zdalnego repozytorium, gdy jej pull request zostanie scalony.
+
+## Porty i serwery [#ports]
+
+Testy w przeglądarce w danym worktree działają na serwerze tego worktree, na jego własnym wolnym porcie, jak opisuje strona [Uruchamianie obok innych worktree](/docs/testing/browser-tests#running-beside-other-worktrees). Gdy startuje sesja Claude Code, jej hook podaje wolny port. Zanim testy się uruchomią, `e2e/global-setup.ts` odrzuca serwer na wybranym porcie, jeśli uruchomił go inny worktree, więc test nigdy nie przechodzi na cudzym kodzie. Nigdy nie zatrzymuj ani nie używaj serwera uruchomionego przez kogoś innego.
+
+## Ciężkie przebiegi [#heavy-runs]
+
+Build, przebieg z pokryciem kodu i zestaw testów w przeglądarce zajmują każdy wszystkie rdzenie komputera. Dwa naraz spowalniają oba, a test w przeglądarce, który czeka na powolny serwer, może nie przejść bez własnej winy. Na współdzielonym komputerze uruchamiaj jedno ciężkie polecenie naraz, a pozostałe niech czekają na swoją kolej.
+
+## Jeden właściciel na rodzaj pracy [#owners]
+
+Każdemu rodzajowi pracy przydziel jednego agenta: teksty i tłumaczenia, zależności, konfiguracja CI, pliki agentów. Dwóch agentów piszących teksty pisze je dwoma głosami, a dwóch agentów zmieniających tę samą konfigurację nadpisuje sobie nawzajem zmiany. Każdemu agentowi daj ten sam opis zadania, słowo w słowo, a nie osobne streszczenie, żeby żaden agent nie pracował na parafrazie, z której wypadła jakaś reguła.
+
+## Nieaktualne scalenia [#stale-merges]
+
+Kolejka scalania testuje każdy pull request na aktualnym `main` razem z pull requestami przed nim, więc tam wychodzi na jaw kod, który psuje się dopiero w połączeniu z innym. Nie widzi natomiast pull requestu, który jest nadal spójny, ale już nie jest poprawny: strony, która tylko w zwykłym tekście opisuje funkcję przemianowaną przez inny pull request, albo dwóch pull requestów, które rozwiązują ten sam problem na dwa sposoby. Zanim pull request trafi do kolejki, porównaj go z tym, co trafiło do `main` od chwili jego odgałęzienia, i zrób rebase, gdy `main` zmienił się pod nim. Rób rebase, nigdy nie scalaj i wypychaj z `--force-with-lease`: [Liniowa historia](/docs/conventions/git-workflow#linear-history).
+
+## Powiązane strony
+
+- [Praca z agentami AI](/docs/agents)
+- [Kończenie zmiany](/docs/agents/finish)
+- [Wnioski z pracy zespołu agentów AI nad jedną bazą kodu](/blog/running-ai-coding-agents-in-parallel)

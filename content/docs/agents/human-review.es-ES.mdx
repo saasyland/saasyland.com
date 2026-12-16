@@ -1,0 +1,42 @@
+---
+title: "Permisos y revisión humana"
+description: "Lo que un agente de programación no puede hacer nunca por su cuenta, las rutas que solo puede aprobar una persona, la comprobación de etiqueta que lo impone y los ajustes del agente que rechazan los comandos arriesgados."
+metaTitle: "Permisos y revisión humana para agentes de programación"
+metaDescription: "Lo que un agente de programación nunca hace solo en SaaSy Land: las rutas que solo aprueba una persona, la etiqueta requerida y los comandos que rechaza."
+---
+
+Algunos cambios cuestan dinero, dejan a personas sin acceso o llegan a producción en cuanto se fusionan. Un agente prepara esos cambios; una persona decide si se publican. Esta página enumera lo que cae bajo esa regla y lo que la hace cumplir.
+
+## Rutas en revisión humana [#paths]
+
+Un cambio en una de estas rutas necesita el visto bueno explícito de una persona antes de escribirse:
+
+<RepositoryFact name="humanReviewPaths" />
+
+Contienen las migraciones de la base de datos, que producción aplica y no puede deshacer; los pagos, las licencias y los referidos de afiliados; las sesiones, los tokens y los permisos; quién puede abrir una lección de pago; la API de licencias de la CLI; la configuración del Worker, los archivos de entorno y los workflows que despliegan; y los archivos que definen las propias comprobaciones, para que ningún cambio pueda relajar una comprobación y pasarla en la misma pull request. `src/data/human-review.ts` es la única lista: `AGENTS.md` la repite, y `bun run check:agent-files` falla cuando las dos difieren.
+
+## Por qué el visto bueno va primero [#go-ahead-first]
+
+La CI despliega en la vista previa y en producción cada commit que llega a `main`, y aplica sus migraciones. Fusionar equivale, por tanto, a publicar, y una revisión hecha con el código ya escrito llega demasiado tarde para cambiar el enfoque. Un agente que necesita una ruta de la lista se detiene y deja por escrito qué cambiaría y por qué; una persona responde antes de que exista el código.
+
+## La comprobación de etiqueta [#label-check]
+
+Una pull request que cambia una ruta de la lista falla la comprobación `Human review label` de `.github/workflows/human-review.yml` hasta que una persona añade la etiqueta `human-review-approved`, que vuelve a lanzar la comprobación. Un agente nunca añade la etiqueta.
+
+El workflow se ejecuta con `pull_request_target`, así que GitHub lo toma de la rama base, y hace checkout del commit base y ejecuta el `scripts/check-human-review.ts` de ese commit sobre los archivos que cambia la pull request. Una pull request no puede pasar la comprobación editando la lista, el script o el workflow, porque ninguno viene de la pull request, y no se ejecuta ningún código de la pull request.
+
+## Ajustes de los agentes [#agent-settings]
+
+`.claude/settings.json` recoge estas reglas para Claude Code:
+
+- **Rechazado:** un force push que no sea `--force-with-lease`, `--no-verify`, `-c core.hooksPath`, `gh pr merge`, los despliegues, las subidas de versiones, las migraciones remotas, los comandos de secretos, `check:fix`, `bun test` y la lectura de los `.env*` salvo `.env.test`, de los `.dev.vars*` y del archivo de secretos de Cloudflare.
+- **Con confirmación previa:** la edición de cualquier ruta de la lista anterior.
+- **Hooks:** tras cada edición, el archivo editado se formatea y pasa por el linter, y el resultado vuelve al agente; al empezar una sesión, el agente recibe un puerto libre para las pruebas en el navegador.
+
+Una regla de permisos compara el texto de un comando, no el programa que ejecuta, así que un script todavía puede hacer lo que una regla rechaza. Los ajustes mantienen a un agente en el buen camino; lo que sostiene cada cambio son las comprobaciones de la CI y de la cola de fusión, que ningún agente puede saltarse.
+
+## Páginas relacionadas
+
+- [Trabajar con agentes de IA](/docs/agents)
+- [Configurar tu agente](/docs/agents/setup)
+- [Barreras de protección, no prompts: cómo mantenemos listo para producción el código escrito por IA](/blog/ai-coding-agent-guardrails)

@@ -1,0 +1,40 @@
+---
+title: "Fonctionnalités, bugs et investigations"
+description: "La skill qu’un agent de code utilise pour chaque type de tâche, l’endroit où se termine chaque type de tâche, et la façon de traiter un bug dans une bibliothèque."
+metaTitle: "Fonctionnalités, bugs et investigations avec un agent IA"
+metaDescription: "La skill qu’un agent de code utilise dans SaaSy Land pour une fonctionnalité, un bug, une investigation ou une mise à jour, et où se termine chaque tâche."
+---
+
+Chaque type de tâche a une skill, avec ses étapes et sa propre idée de « terminé ». Choisissez la skill d’après ce que l’on sait au début de la tâche, et non d’après la taille qu’aura la modification.
+
+## Ajouter une fonctionnalité [#feature]
+
+[implement-feature](/docs/agents/skills/implement-feature) construit une fonctionnalité dans l’ordre où le code en dépend : la table et son module, les cas d’usage, les fonctions serveur, la route, le formulaire ou la grille de données, les e-mails et les traductions. Ses références contiennent une liste de contrôle pour chacune de ces couches, et chaque référence renvoie au guide que suivrait une personne, à commencer par [Ajouter une fonctionnalité](/docs/guides/add-a-feature).
+
+Une fonctionnalité aboutit à une pull request avec ses tests, ses parcours dans `e2e/data/<feature>.flows.ts`, sa documentation dans chaque langue et son entrée du journal des modifications. Une fonctionnalité optionnelle reçoit aussi son entrée dans `scripts/features.ts`, pour que `bun run check:features` prouve que le site se construit encore sans elle.
+
+## Corriger un bug [#bug]
+
+[fix-bug](/docs/agents/skills/fix-bug) sert pour un bug dont la cause est connue ou vite trouvée. Elle commence par un test qui échoue pour la raison même du bug, au niveau le plus bas qui le montre, puis corrige la cause et garde le test comme test de régression. Une correction qui masque le symptôme, comme une nouvelle tentative, un délai plus long, une valeur de repli ou un test sauté, n’est pas une correction.
+
+Quand la cause se trouve dans une bibliothèque, la correction est un `bun patch` de cette bibliothèque, signalé en amont, jamais un contournement dans le code de ce dépôt ni une version antérieure épinglée : [Dépendances](/docs/conventions/dependencies).
+
+## Investiguer un problème [#investigation]
+
+[investigate-issue](/docs/agents/skills/investigate-issue) sert pour un signalement dont la cause est inconnue : une page qui casse pour une seule personne, une requête lente, un test qui n’échoue qu’en CI. Elle ne modifie aucun code. Elle reproduit l’état dans lequel se trouvait la personne qui a signalé le problème, y compris ce que son navigateur avait en cache, rassemble les preuves et se termine par un compte rendu qui nomme la cause, ou bien ce qui a été écarté et ce qu’il faut essayer ensuite. Une cause connue devient alors une tâche `fix-bug`. [Débogage local](/docs/guides/local-debugging) présente les outils.
+
+Croyez le signalement. « Ça marche sur ma machine » est le point de départ d’une investigation, pas sa conclusion.
+
+## Autres tâches [#other]
+
+- **Un parcours et son test dans le navigateur** : [test-flow](/docs/agents/skills/test-flow) écrit le test Playwright d’un parcours de bout en bout, avec des données du seed, un résultat vérifié et son entrée dans la liste des parcours que lit `bun run check:flows`.
+- **Les mises à jour des dépendances** : [upgrade-dependencies](/docs/agents/skills/upgrade-dependencies) lance `bun run deps:update` et vérifie le résultat avec le build et les specs de navigateur, car les tests unitaires ont déjà réussi alors que le build de production était cassé.
+- **La documentation, les articles et les textes du site** : [write-content](/docs/agents/skills/write-content), dans chaque langue, avec chaque nombre tiré du code.
+- **Une revue** : [review-change](/docs/agents/skills/review-change) relit une modification dans une nouvelle session.
+- **La fin de chaque tâche** : [ship-change](/docs/agents/skills/ship-change), des vérifications de « terminé » jusqu’à la file de fusion.
+
+## Pages associées
+
+- [Skills](/docs/agents/skills)
+- [Planifier et demander une modification](/docs/agents/plan)
+- [Terminer une modification](/docs/agents/finish)

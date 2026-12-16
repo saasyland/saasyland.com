@@ -1,5 +1,5 @@
 {
   "title": "Trabalhando com agentes de IA",
-  "pages": ["index", "skills"],
+  "pages": ["index", "setup", "skills", "plan", "tasks", "finish", "human-review", "parallel", "docs-in-sync"],
   "icon": "Bot"
 }

@@ -8,7 +8,6 @@
     "lint-format",
     "vite-plus",
     "playwright",
-    "agent-skills",
     "ci-cd",
     "scripts",
     "conventional-commits"

@@ -1,0 +1,52 @@
+---
+title: "Konfiguracja agenta"
+description: "Co zainstalować i skonfigurować przed pierwszym zadaniem agenta AI do programowania w tym repozytorium: pliki instrukcji, umiejętności, ustawienia, sekrety i własny worktree."
+metaTitle: "Konfiguracja agenta AI do programowania dla SaaSy Land"
+metaDescription: "Co zainstalować i skonfigurować przed pierwszym zadaniem agenta AI w SaaSy Land: pliki instrukcji, umiejętności, ustawienia, sekrety i własny worktree."
+---
+
+Przed pierwszym zadaniem agent potrzebuje czterech rzeczy: plików instrukcji, umiejętności, ustawień, które trzymają go z dala od produkcji i sekretów, oraz własnego worktree.
+
+## Pliki instrukcji [#instruction-files]
+
+Repozytorium ma jeden plik `AGENTS.md`, w katalogu głównym, i plik `CLAUDE.md`, który go importuje. Nie ma zagnieżdżonych plików instrukcji: reguła, która obowiązuje tylko w jednym folderze, należy do strony konwencji tego folderu, a tę stronę wskazuje indeks zadań w `AGENTS.md`.
+
+`AGENTS.md` jest czytany w całości w każdej sesji, więc zawiera tylko to, czego agent potrzebuje przy każdym zadaniu: polecenia, definicję ukończenia, od czego zacząć lekturę przy każdym rodzaju zadania, miejsce na każdy rodzaj kodu, zasady bez wyjątków i ścieżki objęte przeglądem przez człowieka. Liczba jego słów wynosi <RepositoryFact name="agentsFileWords" />, a `bun run check:agent-files` kończy się błędem, gdy przekroczy ona <RepositoryFact name="agentsFileMaxWords" />. Nie ma w nim omówień kodu, powtórzonych reguł ani nacisku wielkimi literami: każde z nich zabiera uwagę przy każdym zadaniu i nie mówi niczego, czego nie zawiera już kontrola lub strona dokumentacji.
+
+## Umiejętności [#skills]
+
+```sh
+bun run skills:sync
+```
+
+To polecenie instaluje umiejętności dostawców przypięte w `skills-lock.json` obok własnych umiejętności repozytorium, które do niego trafiają. Agenci znajdują jedne i drugie w `.claude/skills/<name>` i `.agents/skills/<name>`. Strona [Umiejętności](/docs/agents/skills) je wymienia i opisuje kontrole, które pilnują ich zgodności z kodem.
+
+## Ustawienia agenta [#settings]
+
+Claude Code czyta `.claude/settings.json` z repozytorium, gdy tylko oznaczysz folder jako zaufany, więc nie wymaga osobnej konfiguracji. Odrzuca force-push, `--no-verify`, ręczne scalanie, wdrożenia, przesyłanie wersji, zdalne migracje i polecenia do zarządzania sekretami; pyta o zgodę przed edycją ścieżki objętej przeglądem przez człowieka; a jego hooki formatują i lintują każdy edytowany plik i na początku sesji podają wolny port testowy. Każdą regułę wymienia strona [Uprawnienia i przegląd przez człowieka](/docs/agents/human-review). Innemu agentowi przekaż te same reguły w formacie jego własnych ustawień.
+
+## Sekrety i piaskownica [#secrets]
+
+Ustawienia blokują odczyt plików `.env*` innych niż `.env.test`, plików `.dev.vars*` i pliku sekretów Cloudflare, więc agent pracuje tylko ze środowiskiem testowym. Włącz też piaskownicę agenta, która ogranicza, do czego jego polecenia mają dostęp poza repozytorium: reguła uprawnień porównuje tekst polecenia, a skrypt nadal może odczytać plik, który ta reguła wymienia.
+
+## Przeszukiwanie kodu [#code-search]
+
+Agenci przeszukują kod za pomocą `grep` lub `rg`, które w tym repozytorium są wystarczająco szybkie i zawsze aktualne. W repozytorium nie ma indeksu kodu, grafu ani serwera MCP: każdy z nich byłby kolejną kopią kodu, która może za nim nie nadążać.
+
+## Własny worktree [#worktree]
+
+Każdy agent pracuje we własnym worktree Gita, jednym na gałąź, i nigdy w kopii roboczej, którą ma otwartą człowiek lub inny agent:
+
+```sh
+git worktree add ../saasyland-fix-locale -b fix/locale-links main
+cd ../saasyland-fix-locale
+bun install --frozen-lockfile
+```
+
+`git worktree add` instaluje hooki Gita w nowym worktree, a `bun install` instaluje jego zależności i sprawdza hooki: [Hooki w każdym worktree](/docs/conventions/git-workflow#hooks-in-every-worktree). Testy w przeglądarce działają na własnym porcie worktree, jak opisuje strona [Kilku agentów jednocześnie](/docs/agents/parallel). Usuń worktree, gdy jego pull request zostanie scalony.
+
+## Powiązane strony
+
+- [Praca z agentami AI](/docs/agents)
+- [Git i pull requesty](/docs/conventions/git-workflow)
+- [Szablon AGENTS.md dla aplikacji SaaS z objaśnieniami, z kodu działającego na produkcji](/blog/agents-md-for-a-real-saas)

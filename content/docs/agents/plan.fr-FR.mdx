@@ -1,0 +1,56 @@
+---
+title: "Planifier et demander une modification"
+description: "Comment confier une tâche à un agent de code pour obtenir ce que vous vouliez : le résultat, les vérifications qui le prouvent, les parcours, les chemins sous revue humaine et un plan avant le code."
+metaTitle: "Planifier et demander une modification à un agent de code"
+metaDescription: "Confier une tâche à un agent de code dans SaaSy Land : le résultat, les vérifications qui le prouvent, les parcours, la revue humaine et un plan d’abord."
+---
+
+Un agent fait ce que dit la tâche et comble chaque lacune par une supposition. Une bonne tâche ne laisse aucune lacune qui compte : elle dit ce qui doit être vrai ensuite, comment le vérifier et où l’agent doit s’arrêter.
+
+## Écrire la tâche [#task]
+
+Une tâche nomme cinq choses :
+
+- **Le résultat**, tel que le verrait une personne qui utilise le produit, et non une liste de fichiers à modifier.
+- **La façon de le vérifier**, sous forme de commandes et de parcours : la spec de navigateur, le test unitaire ou le parcours désigné par son nom dans `e2e/data/<feature>.flows.ts`.
+- **Les chemins sous revue humaine** qu’elle peut toucher, et si une personne a donné son feu vert pour eux. Sans ce feu vert, l’agent prépare la modification et s’arrête ([Permissions et revue humaine](/docs/agents/human-review)).
+- **Ce qu’il ne faut pas toucher** : les fichiers qu’une autre branche modifie, le comportement qui doit rester.
+- **Ce que veut dire « terminé »**, quand cela diffère de la [définition de « terminé »](/docs/testing#definition-of-done), par exemple pour une investigation qui aboutit à un compte rendu plutôt qu’à une pull request.
+
+```md
+Customers who change their email address must confirm the new address before
+it replaces the old one.
+
+Check: a new flow "change email" in e2e/data/auth.flows.ts with its spec,
+and the use case's integration test for an unconfirmed address.
+Human review: none expected. If src/integrations/better-auth/ needs a change,
+stop and list it.
+Do not touch: the sign-up form, which another branch is changing.
+```
+
+## Un plan avant le code [#plan]
+
+Demandez d’abord le plan : les fichiers que l’agent va modifier, les parcours et les tests qu’il va ajouter, les pages de documentation et les textes qu’il va mettre à jour, et les chemins sous revue humaine qu’il s’attend à toucher. Lisez-le avant que l’agent écrive du code. Un mauvais fichier ou un parcours manquant se corrige en une ligne dans un plan, et coûte un tour de revue une fois devenu du code.
+
+## Nommer la skill [#skill]
+
+L’index des tâches d’`AGENTS.md` nomme une skill et une page de documentation pour chaque type de tâche, et un agent charge une skill quand la tâche correspond à sa description. Nommer la skill dans la tâche rend ce chargement certain : « utilisez `fix-bug` » ou « utilisez `implement-feature`, référence `form` ». [Fonctionnalités, bugs et investigations](/docs/agents/tasks) montre quelle skill convient à quelle tâche.
+
+## Un agent, une nouvelle session, l’état dans des fichiers [#session]
+
+- **Un agent par tâche.** Plusieurs agents ne sont rentables que pour des tâches qui touchent des fichiers différents : [Plusieurs agents à la fois](/docs/agents/parallel).
+- **Une nouvelle session par tâche.** Une longue session reporte les hypothèses des tâches précédentes sur la suivante, et un agent qui résume son propre historique en perd des détails sans dire lesquels.
+- **L’état dans des fichiers.** Un plan, une liste de constats ou une passation va dans un fichier du worktree ou dans la pull request, et pas seulement dans la conversation, pour que la session suivante le lise au lieu de le reconstituer.
+
+## Ce qui se retourne contre vous [#backfires]
+
+- **Un long règlement dans le prompt.** Les règles sont dans `AGENTS.md` et les conventions ; les répéter dans une tâche dilue ce qui est nouveau.
+- **Les majuscules et les menaces.** Elles donnent plus de poids à une règle face à toutes les autres, sans dire pourquoi elle compte.
+- **Un chiffre comme objectif.** « Atteignez une couverture complète » invite à écrire des tests qui exécutent le code sans le vérifier. Demandez le comportement, et laissez la couverture suivre.
+- **« Faites passer les tests ».** Les tests décident si la modification est juste ; un agent à qui l’on demande de les faire passer peut modifier le test. Dites ce qui doit fonctionner.
+
+## Pages associées
+
+- [Travailler avec des agents IA](/docs/agents)
+- [Implémentation de référence](/docs/conventions#reference-implementation)
+- [Relire du code généré par l’IA : ce que les tests ne voient pas](/blog/reviewing-ai-generated-code)

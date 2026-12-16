@@ -1,0 +1,40 @@
+---
+title: "Features, bugs and investigations"
+description: "Which skill a coding agent uses for each kind of task, where each kind of task ends, and how a bug in a library is handled."
+metaTitle: "Features, bugs and investigations with a coding agent"
+metaDescription: "Which skill a coding agent uses in SaaSy Land for a feature, a bug, an investigation or an upgrade, and where each kind of task ends."
+---
+
+Each kind of task has a skill with its steps and its own idea of done. Pick the skill by what is known when the task starts, not by how large the change will be.
+
+## Add a feature [#feature]
+
+[implement-feature](/docs/agents/skills/implement-feature) builds a feature in the order the code depends on it: the table and its module, the use cases, the server functions, the route, the form or data grid, the emails and the translations. Its references hold one checklist for each of those layers, and each reference links the guide a person would follow, starting from [Add a feature](/docs/guides/add-a-feature).
+
+A feature ends as a pull request with its tests, its flows in `e2e/data/<feature>.flows.ts`, its docs in every locale and its changelog entry. An optional feature also gets its entry in `scripts/features.ts`, so `bun run check:features` proves the site still builds without it.
+
+## Fix a bug [#bug]
+
+[fix-bug](/docs/agents/skills/fix-bug) is for a bug whose cause is known or quick to find. It starts with a test that fails for the reason the bug exists, at the lowest level that shows it, then fixes the cause and keeps the test as the regression test. A fix that hides the symptom, such as a retry, a longer timeout, a fallback value or a skipped test, is not a fix.
+
+When the cause is in a library, the fix is a `bun patch` of that library with a report upstream, never a workaround in this repository's code or a pinned older version: [Dependencies](/docs/conventions/dependencies).
+
+## Investigate an issue [#investigation]
+
+[investigate-issue](/docs/agents/skills/investigate-issue) is for a report whose cause is not known: a page that breaks for one person, a slow request, a test that fails only in CI. It changes no code. It reproduces the state the reporter had, including what their browser had cached, collects the evidence and ends with a report that names the cause, or what was ruled out and what to try next. A known cause then becomes a `fix-bug` task. [Local debugging](/docs/guides/local-debugging) has the tools.
+
+Believe the report. "It works on my machine" is where an investigation starts, not where it ends.
+
+## Other tasks [#other]
+
+- **A flow and its browser test**: [test-flow](/docs/agents/skills/test-flow) writes the Playwright test of one flow end to end, with seeded data, an asserted outcome and its entry in the flow list that `bun run check:flows` reads.
+- **Dependency updates**: [upgrade-dependencies](/docs/agents/skills/upgrade-dependencies) runs `bun run deps:update` and verifies the result with the build and the browser specs, because the unit tests have passed while the production build was broken.
+- **Docs, posts and site copy**: [write-content](/docs/agents/skills/write-content), in every locale, with every number printed from the code.
+- **A review**: [review-change](/docs/agents/skills/review-change) reads a change in a fresh session.
+- **The end of every task**: [ship-change](/docs/agents/skills/ship-change), from the done checks to the merge queue.
+
+## Related pages
+
+- [Skills](/docs/agents/skills)
+- [Plan and prompt a change](/docs/agents/plan)
+- [Finish a change](/docs/agents/finish)

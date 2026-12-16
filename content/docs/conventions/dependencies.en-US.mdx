@@ -19,7 +19,7 @@ bun run deps:update
 
 1. `vp migrate` from the newest Vite+ release old enough when it is newer than the `vite-plus` in `package.json`, which moves `vite-plus`, the `vite` alias and `vitest` together;
 2. `bun update --latest` for every dependency declared with a `^` or `~` range, which moves it to its newest release old enough, a new major included, and keeps the range;
-3. `bun run skills:update`, which moves the [agent skills](/docs/tooling/agent-skills) to the newest commits of their sources and records the versions of the packages they document;
+3. `bun run skills:update`, which moves the [agent skills](/docs/agents/skills#vendor-skills) to the newest commits of their sources and records the versions of the packages they document;
 4. `scripts/github-actions.ts`, which reads the release tags of every action's repository in `.github/workflows/` and `.github/actions/` with `git ls-remote`, takes the newest stable release, follows an annotated tag to its commit and rewrites each `uses:` to that commit and tag ([CI/CD](/docs/tooling/ci-cd)).
 
 It leaves the exact pins alone, because each one has a reason on this page, and ends by naming every pinned package that has a newer release. `bun run check` fails while a package that a skill documents has moved since the last `skills:update`, so the dependencies and the skills cannot drift apart. Every week the `updates.yml` workflow lists the available updates in one GitHub issue; see [CI/CD](/docs/tooling/ci-cd#updates).
@@ -128,7 +128,7 @@ These lines, and the same `vite` alias and `vitest` version under `overrides`, a
 
 ## Adding a dependency
 
-Check first whether a package already in `package.json` does the job, so each concern keeps one library. Add a runtime dependency with `bun add`, a tool with `bun add --dev`, and use the vendor's agent skill from `skills-lock.json` when there is one (see [Agent skills](/docs/tooling/agent-skills)). When a vendor skill documents the new package, add the package to its source in `SKILL_SOURCES` (`src/data/skills.ts`) and run `bun run skills:update`.
+Check first whether a package already in `package.json` does the job, so each concern keeps one library. Add a runtime dependency with `bun add`, a tool with `bun add --dev`, and use the vendor's agent skill from `skills-lock.json` when there is one (see [Agent skills](/docs/agents/skills#vendor-skills)). When a vendor skill documents the new package, add the package to its source in `SKILL_SOURCES` (`src/data/skills.ts`) and run `bun run skills:update`.
 
 ## Related pages
 

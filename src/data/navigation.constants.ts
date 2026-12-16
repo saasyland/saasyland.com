@@ -12,6 +12,8 @@ export type FeatureStatus = (typeof FEATURE_STATUSES)[number]
 
 export const SITE_CONTENT_ID = "content"
 
+export const SITE_HEADER_ID = "site-header"
+
 export const DOCS_CONTENT_ID = "nd-page"
 
 export const SITE_MENU_ID = "site-menu"

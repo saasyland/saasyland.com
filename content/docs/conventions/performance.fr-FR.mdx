@@ -469,6 +469,30 @@ Un navigateur dont la session a pris fin ailleurs voit désormais **Votre compte
 
 `e2e/specs/header-session.spec.ts` vérifie, dans Chromium et WebKit, qu’une page affiche le bon libellé avant l’exécution de tout script, qu’aucun lien de l’en-tête ne bouge pendant le chargement d’une page déconnectée ou connectée et que le lien du compte se tient à la même distance de ses voisins que les autres liens, en anglais et en polonais, qu’un navigateur déconnecté ne demande aucune session, qu’une session terminée ramène le libellé à **Se connecter**, disposé comme sur toute page déconnectée, et ne demande plus rien, et qu’un appui sur **Votre compte** mène à l’espace client, avant l’exécution des scripts ou pendant le chargement de la session.
 
+## La première image montre l’en-tête entier
+
+Les liens de l’en-tête, le menu des langues, **Se connecter** et **Commencer à créer** forment un groupe aligné à droite. Chromium dessine sa première image dès que les feuilles de style sont chargées, quel que soit l’endroit où en est l’analyseur HTML, et sur un processeur lent c’était parfois au milieu de l’en-tête. L’image montrait alors les liens sans **Se connecter** ni **Commencer à créer**, plus à droite, et ils se décalaient vers la gauche à l’arrivée du reste de l’en-tête. En CI, cela faisait échouer de temps en temps le test de décalages de la documentation dans `navigation.spec.ts`.
+
+`_site.tsx` place `<link rel="expect" href="#site-header" blocking="render">` dans l’en-tête HTML de chaque page du site, si bien que Chromium ne dessine rien avant que l’analyseur ait fermé l’en-tête, dont l’id est `SITE_HEADER_ID`. Les autres navigateurs ignorent le lien. Seules les pages du site le portent. Sur une page sans cet élément, le navigateur attendrait tout le HTML, et l’espace de travail envoie ses pages en flux.
+
+Lighthouse 13 sur des builds `bun run build:test` derrière un proxy HTTP/2 avec Brotli, cinq exécutions alternées par page, preset et build, médianes en millisecondes, avant → après. Le preset mobile simule son bridage, les trois dernières lignes l’appliquent au navigateur (`--throttling-method=devtools`), si bien que le temps jusqu’à la première image est mesuré et non modélisé.
+
+| Page et preset                                                    | First Contentful Paint | Largest Contentful Paint | Total Blocking Time | Cumulative Layout Shift |
+| ----------------------------------------------------------------- | ---------------------- | ------------------------ | ------------------- | ----------------------- |
+| `/`, mobile                                                       | 1 386 → 1 388          | 1 386 → 1 388            | 3 → 2               | 0 → 0                   |
+| `/docs/conventions/components`, mobile                            | 1 375 → 1 378          | 1 375 → 1 378            | 6 → 6               | 0 → 0                   |
+| `/blog`, mobile                                                   | 1 228 → 1 228          | 1 378 → 1 378            | 6 → 3               | 0 → 0                   |
+| `/`, bureau, processeur ralenti 7 fois                            | 512 → 510              | 512 → 510                | 114 → 106           | 0 → 0                   |
+| `/docs/conventions/components`, bureau, processeur ralenti 7 fois | 426 → 428              | 426 → 428                | 113 → 109           | 0 → 0                   |
+| `/blog`, bureau, processeur ralenti 7 fois                        | 349 → 349              | 369 → 367                | 84 → 82             | 0 → 0                   |
+| `/`, mobile, bridage appliqué                                     | 2 463 → 2 473          | 2 534 → 2 473            | 31 → 30             | 0 → 0                   |
+| `/docs/conventions/components`, mobile, bridage appliqué          | 2 326 → 2 285          | 2 340 → 2 350            | 2 → 6               | 0 → 0                   |
+| `/blog`, mobile, bridage appliqué                                 | 2 409 → 2 372          | 2 409 → 2 429            | 0 → 0               | 0 → 0                   |
+
+Sur cette machine, Lighthouse n’a jamais dessiné l’en-tête à moitié analysé, donc le décalage vaut 0 dans les deux builds. Dans l’image Playwright du dépôt, sur quatre processeurs x86 émulés, Chromium l’a dessiné ainsi dans 19 chargements sur 20 d’une page de la documentation avant le changement, et dans aucun après.
+
+`navigation.spec.ts` vérifie que la page d’accueil, le blog et la documentation portent le lien et que leur bannière a cet id, que la page de connexion ne porte aucun lien de ce type, et que rien ne bouge dans l’en-tête ni dans l’article pendant le chargement d’une page de la documentation.
+
 ## Le Worker écrit les prix dans la page [#the-worker-writes-the-prices-into-the-page]
 
 Les prix vivent dans Polar : une page prérendue ne peut donc pas les contenir, et elle ne peut pas non plus connaître le pays du visiteur. Les récupérer dans le navigateur coûterait à chaque page de tarifs une requête et un second rendu, et rendre la page d’accueil à chaque requête ferait perdre le temps jusqu’au premier octet que le prérendu fait gagner. `rewriteTierPrices` les écrit donc au moment où le HTML quitte le Worker : il lit dans KV l’instantané des prix Polar, que chaque site Cloudflare met en cache pendant `PRICE_SNAPSHOT_CACHE_SECONDS`, remplit chaque emplacement de prix et marque `<body>` avec les prix de la page. Les composants lisent cette marque pendant l’hydratation, si bien que React affiche le texte écrit par le Worker sans refaire aucun rendu, et la page d’accueil ne charge ni requête ni script pour ses prix (voir [Page d’accueil](/docs/features/landing-page#pricing-and-regional-pricing)).

@@ -469,6 +469,30 @@ Un browser la cui sessione è terminata altrove ora vede **Il tuo account** finc
 
 `e2e/specs/header-session.spec.ts` verifica, in Chromium e WebKit, che una pagina mostri l’etichetta giusta prima che venga eseguito qualsiasi script, che nessun link dell’intestazione si sposti mentre si carica una pagina senza sessione o con l’accesso effettuato e che il link dell’account stia alla stessa distanza dai vicini degli altri link, in inglese e in polacco, che un browser senza sessione non chieda alcuna sessione, che una sessione terminata riporti l’etichetta ad **Accedi**, disposta come in ogni pagina senza sessione, e non chieda più nulla, e che una pressione su **Il tuo account** arrivi all’area di lavoro, prima che gli script vengano eseguiti o mentre la sessione si carica.
 
+## Il primo fotogramma mostra l’intestazione intera
+
+I link dell’intestazione, il menu della lingua, **Accedi** e **Inizia a creare** stanno in un gruppo allineato a destra. Chromium disegna il suo primo fotogramma appena i fogli di stile sono caricati, ovunque sia arrivato il parser HTML, e su una CPU lenta a volte era dentro l’intestazione: il fotogramma mostrava i link senza **Accedi** e **Inizia a creare**, più a destra, e questi si spostavano a sinistra quando arrivava il resto dell’intestazione. In CI questo faceva fallire ogni tanto il test degli spostamenti della documentazione in `navigation.spec.ts`.
+
+`_site.tsx` mette `<link rel="expect" href="#site-header" blocking="render">` nell’head di ogni pagina del sito, così Chromium non disegna nulla finché il parser non ha chiuso l’intestazione, il cui id è `SITE_HEADER_ID`. Gli altri browser ignorano il link. Lo portano solo le pagine del sito: su una pagina senza quell’elemento il browser aspetterebbe tutto l’HTML, e l’area di lavoro invia le sue pagine in streaming.
+
+Lighthouse 13 su build di `bun run build:test` dietro un proxy HTTP/2 con Brotli, cinque esecuzioni alternate per pagina, preset e build, mediane in millisecondi, prima → dopo. Il preset mobile simula la sua limitazione; le ultime tre righe la applicano al browser (`--throttling-method=devtools`), così il tempo fino al primo fotogramma è misurato e non modellato:
+
+| Pagina e preset                                                    | First Contentful Paint | Largest Contentful Paint | Total Blocking Time | Cumulative Layout Shift |
+| ------------------------------------------------------------------ | ---------------------- | ------------------------ | ------------------- | ----------------------- |
+| `/`, mobile                                                        | 1386 → 1388            | 1386 → 1388              | 3 → 2               | 0 → 0                   |
+| `/docs/conventions/components`, mobile                             | 1375 → 1378            | 1375 → 1378              | 6 → 6               | 0 → 0                   |
+| `/blog`, mobile                                                    | 1228 → 1228            | 1378 → 1378              | 6 → 3               | 0 → 0                   |
+| `/`, desktop con CPU rallentata 7 volte                            | 512 → 510              | 512 → 510                | 114 → 106           | 0 → 0                   |
+| `/docs/conventions/components`, desktop con CPU rallentata 7 volte | 426 → 428              | 426 → 428                | 113 → 109           | 0 → 0                   |
+| `/blog`, desktop con CPU rallentata 7 volte                        | 349 → 349              | 369 → 367                | 84 → 82             | 0 → 0                   |
+| `/`, mobile, limitazione applicata                                 | 2463 → 2473            | 2534 → 2473              | 31 → 30             | 0 → 0                   |
+| `/docs/conventions/components`, mobile, limitazione applicata      | 2326 → 2285            | 2340 → 2350              | 2 → 6               | 0 → 0                   |
+| `/blog`, mobile, limitazione applicata                             | 2409 → 2372            | 2409 → 2429              | 0 → 0               | 0 → 0                   |
+
+Su questa macchina Lighthouse non ha mai disegnato l’intestazione analizzata a metà, quindi lo spostamento è 0 in entrambe le build. Nell’immagine Playwright del repository, su quattro CPU x86 emulate, Chromium l’ha disegnata così in 19 caricamenti su 20 di una pagina della documentazione prima della modifica e in nessuno dopo.
+
+`navigation.spec.ts` controlla che la pagina iniziale, il blog e la documentazione portino il link e che il loro banner abbia quell’id, che la pagina di accesso non porti un link del genere e che nulla nell’intestazione o nell’articolo si muova mentre una pagina della documentazione si carica.
+
 ## Il Worker scrive i prezzi nella pagina [#the-worker-writes-the-prices-into-the-page]
 
 I prezzi stanno in Polar, quindi una pagina prerenderizzata non può contenerli, e non può nemmeno conoscere il paese del visitatore. Recuperarli nel browser costerebbe a ogni pagina con i prezzi una richiesta e un secondo rendering, e renderizzare la landing page a ogni richiesta vanificherebbe il tempo al primo byte che il prerendering fa risparmiare. `rewriteTierPrices` li scrive invece mentre l’HTML lascia il Worker: legge da KV lo snapshot dei prezzi di Polar, che ogni location di Cloudflare tiene in cache per `PRICE_SNAPSHOT_CACHE_SECONDS`, riempie ogni slot di prezzo e marca `<body>` con i prezzi della pagina. I componenti leggono quel marcatore mentre si idratano, così React renderizza il testo scritto dal Worker e non renderizza nulla una seconda volta, e la landing page non carica alcuna richiesta né alcuno script per i suoi prezzi (vedi [Landing page](/docs/features/landing-page#pricing-and-regional-pricing)).

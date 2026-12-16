@@ -2,10 +2,14 @@ import type { JSX } from "react"
 
 import { Outlet, createFileRoute, useMatches } from "@tanstack/react-router"
 
+import { SITE_HEADER_ID } from "~/src/data/navigation.constants"
+
 import { cn } from "~/src/lib/cn"
 
 import { BackToTop } from "~/src/presentation/components/custom/back-to-top"
 import { Navigation } from "~/src/presentation/components/custom/navigation"
+
+const PAINT_AFTER_HEADER = { blocking: "render", href: `#${SITE_HEADER_ID}`, rel: "expect" } as const
 
 const SiteLayout = (): JSX.Element => {
   const isDark = useMatches({ select: (matches) => matches.some(({ staticData }) => staticData.dark === true) })
@@ -21,4 +25,5 @@ const SiteLayout = (): JSX.Element => {
 
 export const Route = createFileRoute("/_site")({
   component: SiteLayout,
+  head: () => ({ links: [PAINT_AFTER_HEADER] }),
 })

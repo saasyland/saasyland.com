@@ -469,6 +469,30 @@ Um navegador cuja sessão foi encerrada em outro lugar agora vê **Sua conta** a
 
 `e2e/specs/header-session.spec.ts` verifica, no Chromium e no WebKit, que uma página mostra o rótulo certo antes de qualquer script rodar, que nenhum link do cabeçalho se move enquanto uma página deslogada ou logada carrega e que o link da conta fica à mesma distância dos vizinhos que os outros links, em inglês e em polonês, que um navegador deslogado não pede nenhuma sessão, que uma sessão encerrada volta o rótulo para **Entrar**, disposto como em qualquer página deslogada, e não pergunta mais, e que um toque em **Sua conta** chega ao espaço de trabalho, antes de os scripts rodarem ou enquanto a sessão carrega.
 
+## O primeiro quadro mostra o cabeçalho inteiro
+
+Os links do cabeçalho, o menu de idioma, **Entrar** e **Começar a criar** ficam num grupo alinhado à direita. O Chromium desenha o primeiro quadro assim que as folhas de estilo carregam, onde quer que o parser de HTML esteja, e numa CPU lenta isso às vezes caía no meio do cabeçalho: o quadro mostrava os links sem **Entrar** e **Começar a criar**, mais à direita, e eles se deslocavam para a esquerda quando o resto do cabeçalho chegava. Na CI isso fazia falhar de vez em quando o teste de deslocamentos da documentação em `navigation.spec.ts`.
+
+`_site.tsx` coloca `<link rel="expect" href="#site-header" blocking="render">` no head de cada página do site, então o Chromium não desenha nada até o parser fechar o cabeçalho, cujo id é `SITE_HEADER_ID`. Os outros navegadores ignoram o link. Só as páginas do site o têm: numa página sem esse elemento o navegador esperaria o HTML inteiro, e a área de trabalho transmite suas páginas em streaming.
+
+Lighthouse 13 em builds de `bun run build:test` atrás de um proxy HTTP/2 com Brotli, cinco execuções intercaladas por página, preset e build, medianas em milissegundos, antes → depois. O preset móvel simula a limitação; as três últimas linhas a aplicam no navegador (`--throttling-method=devtools`), então o tempo até o primeiro quadro é medido, não modelado:
+
+| Página e preset                                                      | First Contentful Paint | Largest Contentful Paint | Total Blocking Time | Cumulative Layout Shift |
+| -------------------------------------------------------------------- | ---------------------- | ------------------------ | ------------------- | ----------------------- |
+| `/`, móvel                                                           | 1.386 → 1.388          | 1.386 → 1.388            | 3 → 2               | 0 → 0                   |
+| `/docs/conventions/components`, móvel                                | 1.375 → 1.378          | 1.375 → 1.378            | 6 → 6               | 0 → 0                   |
+| `/blog`, móvel                                                       | 1.228 → 1.228          | 1.378 → 1.378            | 6 → 3               | 0 → 0                   |
+| `/`, desktop com a CPU 7 vezes mais lenta                            | 512 → 510              | 512 → 510                | 114 → 106           | 0 → 0                   |
+| `/docs/conventions/components`, desktop com a CPU 7 vezes mais lenta | 426 → 428              | 426 → 428                | 113 → 109           | 0 → 0                   |
+| `/blog`, desktop com a CPU 7 vezes mais lenta                        | 349 → 349              | 369 → 367                | 84 → 82             | 0 → 0                   |
+| `/`, móvel, limitação aplicada                                       | 2.463 → 2.473          | 2.534 → 2.473            | 31 → 30             | 0 → 0                   |
+| `/docs/conventions/components`, móvel, limitação aplicada            | 2.326 → 2.285          | 2.340 → 2.350            | 2 → 6               | 0 → 0                   |
+| `/blog`, móvel, limitação aplicada                                   | 2.409 → 2.372          | 2.409 → 2.429            | 0 → 0               | 0 → 0                   |
+
+Nesta máquina o Lighthouse nunca desenhou o cabeçalho analisado pela metade, então o deslocamento é 0 nos dois builds. Na imagem do Playwright do repositório, em quatro CPUs x86 emuladas, o Chromium o desenhou assim em 19 de 20 carregamentos de uma página da documentação antes da mudança e em nenhum depois.
+
+`navigation.spec.ts` verifica que a página inicial, o blog e a documentação têm o link e que o banner deles tem esse id, que a página de login não tem esse link e que nada no cabeçalho nem no artigo se move enquanto uma página da documentação carrega.
+
 ## O Worker escreve os preços na página [#the-worker-writes-the-prices-into-the-page]
 
 Os preços ficam na Polar, então uma página pré-renderizada não pode contê-los, e também não pode saber o país do visitante. Buscá-los no navegador custaria a toda página com preços uma requisição e uma segunda renderização, e renderizar a landing page a cada requisição jogaria fora o ganho de tempo até o primeiro byte que a pré-renderização traz. Em vez disso, `rewriteTierPrices` os escreve quando o HTML sai do Worker: lê do KV o snapshot de preços da Polar, que cada localização da Cloudflare mantém em cache por `PRICE_SNAPSHOT_CACHE_SECONDS`, preenche cada espaço de preço e marca o `<body>` com os preços da página. Os componentes leem essa marca durante a hidratação, então o React renderiza o texto que o Worker escreveu e não renderiza nada uma segunda vez, e a landing page não faz nenhuma requisição nem carrega nenhum script para os preços (veja [Página inicial](/docs/features/landing-page#pricing-and-regional-pricing)).

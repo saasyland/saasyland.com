@@ -469,6 +469,30 @@ A browser whose session ended elsewhere now sees **Your account** until the chec
 
 `e2e/specs/header-session.spec.ts` checks, in Chromium and WebKit, that a page shows the right label before any script runs, that no header link moves while a signed-out or a signed-in page loads and that the account link sits as far from its neighbours as the other links, in English and in Polish, that a signed-out browser asks for no session, that an ended session turns the label back to **Sign in**, laid out as on any signed-out page, and asks no more, and that a press on **Your account** lands on the workspace, before the scripts run or while the session loads.
 
+## The first frame shows the whole header
+
+The header's links, language menu, **Sign in** and **Start building** sit in one group aligned to the right. Chromium draws its first frame as soon as the stylesheets have loaded, wherever the HTML parser has got to, and on a slow CPU that was sometimes inside the header: the frame showed the links without **Sign in** and **Start building**, further to the right, and they moved to the left when the rest of the header arrived. In CI that failed the docs layout-shift test of `navigation.spec.ts` now and then.
+
+`_site.tsx` puts `<link rel="expect" href="#site-header" blocking="render">` in the head of every page of the site, so Chromium draws nothing until the parser has closed the header, whose id is `SITE_HEADER_ID`. Other browsers ignore the link. Only the site's pages carry it: on a page without that element the browser would wait for the whole HTML, and the workspace streams its pages.
+
+Lighthouse 13 on `bun run build:test` builds behind an HTTP/2 proxy with Brotli, five interleaved runs per page, preset and build, medians in milliseconds, before → after. The mobile preset simulates its throttling; the last three rows apply it to the browser instead (`--throttling-method=devtools`), so the time to the first frame is measured, not modelled:
+
+| Page and preset                                                 | First Contentful Paint | Largest Contentful Paint | Total Blocking Time | Cumulative Layout Shift |
+| --------------------------------------------------------------- | ---------------------- | ------------------------ | ------------------- | ----------------------- |
+| `/`, mobile                                                     | 1,386 → 1,388          | 1,386 → 1,388            | 3 → 2               | 0 → 0                   |
+| `/docs/conventions/components`, mobile                          | 1,375 → 1,378          | 1,375 → 1,378            | 6 → 6               | 0 → 0                   |
+| `/blog`, mobile                                                 | 1,228 → 1,228          | 1,378 → 1,378            | 6 → 3               | 0 → 0                   |
+| `/`, desktop at 7 times CPU slowdown                            | 512 → 510              | 512 → 510                | 114 → 106           | 0 → 0                   |
+| `/docs/conventions/components`, desktop at 7 times CPU slowdown | 426 → 428              | 426 → 428                | 113 → 109           | 0 → 0                   |
+| `/blog`, desktop at 7 times CPU slowdown                        | 349 → 349              | 369 → 367                | 84 → 82             | 0 → 0                   |
+| `/`, mobile, applied throttling                                 | 2,463 → 2,473          | 2,534 → 2,473            | 31 → 30             | 0 → 0                   |
+| `/docs/conventions/components`, mobile, applied throttling      | 2,326 → 2,285          | 2,340 → 2,350            | 2 → 6               | 0 → 0                   |
+| `/blog`, mobile, applied throttling                             | 2,409 → 2,372          | 2,409 → 2,429            | 0 → 0               | 0 → 0                   |
+
+Lighthouse on this machine never drew the header half parsed, so the layout shift is 0 in both builds. In the repository's Playwright image on four emulated x86 CPUs, Chromium drew it so in 19 of 20 loads of a docs page before the change and in none after.
+
+`navigation.spec.ts` checks that the landing page, the blog and the docs carry the link and that their banner has that id, that the sign-in page carries no such link, and that nothing in the header or the article moves while a docs page loads.
+
 ## The Worker writes the prices into the page
 
 Prices live in Polar, so a prerendered page cannot hold them, and neither can it know the visitor's country. Fetching them in the browser would cost every pricing page a request and a second render, and rendering the landing page on every request would give back the time to first byte that prerendering saves. `rewriteTierPrices` writes them as the HTML leaves the Worker instead: it reads the Polar price snapshot from KV, which each Cloudflare location caches for `PRICE_SNAPSHOT_CACHE_SECONDS`, fills every price slot, and stamps `<body>` with the page's prices. The components read that stamp as they hydrate, so React renders the text the Worker wrote and renders nothing a second time, and the landing page loads no request and no script for its prices (see [Landing page](/docs/features/landing-page#pricing-and-regional-pricing)).

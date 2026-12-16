@@ -11,7 +11,7 @@ import { LINK_COMMENT_WORDS } from "~/src/platform/lint/code-style-plugin"
 import { LINT_EXCEPTIONS, LINT_EXCEPTION_CRITERIA, LINT_PRINTED_CRITERIA } from "~/src/platform/lint/exceptions"
 import { SONAR_COVERAGE, SONAR_LINTED_RULES, SONAR_PLUGIN, SONAR_TYPE_AWARE_RULES, type SonarCoverage } from "~/src/platform/lint/sonar"
 import { IMMUTABLE_CACHE_SECONDS } from "~/src/platform/static-files"
-import { readMinimumReleaseAge } from "~/src/platform/toolchain/dependencies"
+import { UPDATES_ISSUE_TITLE, readMinimumReleaseAge } from "~/src/platform/toolchain/dependencies"
 import { AUDIT_EXCEPTION_MAX_DAYS, BLOCKING_SEVERITIES } from "~/src/platform/toolchain/dependency-audit"
 import { SKILL_DESCRIPTION_BUDGET, SKILL_SOURCES } from "~/src/platform/toolchain/skills"
 import { FORMS_OF_ADDRESS } from "~/src/platform/translations/forms-of-address"
@@ -49,7 +49,6 @@ import { VISUAL_LOCALES, VISUAL_MAX_DIFF_PIXEL_RATIO, VISUAL_VIEWPORTS } from "~
 import playwrightConfig, { CI_RETRIES, CI_WORKERS, DEV_RETRIES, LOCAL_WORKERS, PLAYWRIGHT_CONFIG_DIRECTORY } from "~/e2e/playwright.config"
 import { type BrowserTest, FLOWS, TITLE_SEPARATOR, parseBrowserTests, readBrowserTestList, testLabel } from "~/scripts/check-flows"
 import { PLAYWRIGHT_DISTRIBUTION, playwrightImage } from "~/scripts/playwright-image"
-import { ISSUE_TITLE } from "~/scripts/report-updates"
 
 const E2E_FULL_WORKFLOW = ".github/workflows/e2e-full.yml"
 const E2E_WORKFLOW = ".github/workflows/e2e-reusable.yml"
@@ -497,7 +496,7 @@ export const collectRepositoryFacts = (config: unknown) => {
     textSpecPixels: smallText.spec,
     timezones: TIMEZONES.length,
     uiComponents: countFiles("src/presentation/components/shadcn/*.tsx"),
-    updatesIssueTitle: ISSUE_TITLE,
+    updatesIssueTitle: UPDATES_ISSUE_TITLE,
     updatesSchedule: readSchedule(UPDATES_WORKFLOW),
     visualBrowserImage: playwrightImage(versionOf("@playwright/test"), PLAYWRIGHT_DISTRIBUTION.VISUAL),
     visualMaxDiffPercent: VISUAL_MAX_DIFF_PIXEL_RATIO * PERCENT,

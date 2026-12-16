@@ -2,19 +2,12 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, readlinkSync, writeFi
 import { join } from "node:path"
 import { describe, expect, it, vi } from "vite-plus/test"
 
+import { AGENTS_SKILLS, CLAUDE_SKILLS, linkTarget } from "~/src/platform/toolchain/skills"
 import { type LockedSkill, SKILL_PACKAGES } from "~/src/platform/toolchain/skills-lock"
 
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
-import {
-  AGENTS_SKILLS,
-  CLAUDE_SKILLS,
-  SKILLS_INSTALL,
-  SKILLS_UPDATE,
-  linkSkillsByName,
-  linkTarget,
-  syncSkills,
-} from "~/scripts/sync-skills"
+import { SKILLS_INSTALL, SKILLS_UPDATE, linkSkillsByName, syncSkills } from "~/scripts/sync-skills"
 import { createSkillsRepository } from "~/src/__test__/fixtures/skills-repository"
 
 const RESEND_SOURCE = "resend/resend-skills"

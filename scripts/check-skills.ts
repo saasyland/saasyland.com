@@ -7,7 +7,7 @@ import * as zod from "zod"
 
 import { FAILURE_EXIT_CODE } from "~/src/platform/executables"
 import { BUN_LOCK, type Dependency, PACKAGE_JSON, readDependencies } from "~/src/platform/toolchain/dependencies"
-import { SKILL_DESCRIPTION_BUDGET, SKILL_SOURCES } from "~/src/platform/toolchain/skills"
+import { AGENTS_SKILLS, CLAUDE_SKILLS, SKILL_DESCRIPTION_BUDGET, SKILL_SOURCES, linkTarget } from "~/src/platform/toolchain/skills"
 import {
   type PackageVersions,
   SKILLS_LOCK,
@@ -20,8 +20,6 @@ import {
   readSkillsLock,
   skillPackageVersions,
 } from "~/src/platform/toolchain/skills-lock"
-
-import { AGENTS_SKILLS, CLAUDE_SKILLS, linkTarget } from "~/scripts/sync-skills"
 
 const SKILL_FILE = "SKILL.md"
 const PATH_SEPARATOR = "/"

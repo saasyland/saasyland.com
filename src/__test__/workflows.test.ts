@@ -7,6 +7,7 @@ import * as zod from "zod"
 
 import { FEATURE_SCENARIO } from "~/src/platform/features/features"
 import { importClosure, importSpecifiers } from "~/src/platform/testing/lib/import-closure"
+import { UPDATES_REPORT_MODE } from "~/src/platform/toolchain/dependencies"
 import { COMMIT, RELEASE_TAG, actionReferences, workflowPaths } from "~/src/platform/toolchain/github-actions"
 
 import { POLAR_SERVER } from "~/src/integrations/polar/polar.boot"
@@ -16,7 +17,6 @@ import { LICENSE_TIERS } from "~/src/modules/license/license.constants"
 
 import { CLI_TEST_LICENSE_KEY_SECRET } from "~/e2e/deployed/cli-journey"
 import { PLAYWRIGHT_DISTRIBUTION, PLAYWRIGHT_IMAGE_OUTPUT, declaredPlaywrightImage, playwrightImage } from "~/scripts/playwright-image"
-import { REPORT_MODE } from "~/scripts/report-updates"
 
 const REMOTION_WORKFLOW = ".github/workflows/remotion.yml"
 const DEPLOY_WORKFLOW = ".github/workflows/deploy-reusable.yml"
@@ -596,8 +596,8 @@ describe(UPDATES_WORKFLOW, () => {
 
   it("finds the updates in a step without a token and hands the token only to the step that writes the issue", () => {
     const job = jobOf(UPDATES, "report")
-    const find = job.indexOf(`run: bun scripts/report-updates.ts ${REPORT_MODE.FIND} ${UPDATES_FILE}`)
-    const issue = job.indexOf(`run: bun scripts/report-updates.ts ${REPORT_MODE.ISSUE} ${UPDATES_FILE}`)
+    const find = job.indexOf(`run: bun scripts/report-updates.ts ${UPDATES_REPORT_MODE.FIND} ${UPDATES_FILE}`)
+    const issue = job.indexOf(`run: bun scripts/report-updates.ts ${UPDATES_REPORT_MODE.ISSUE} ${UPDATES_FILE}`)
 
     expect(find).toBeGreaterThan(0)
     expect(issue).toBeGreaterThan(find)

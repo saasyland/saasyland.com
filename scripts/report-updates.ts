@@ -6,6 +6,8 @@ import { SYSTEM_EXECUTABLE, runCommand, scriptArguments, systemExecutable } from
 import {
   type LatestVersion,
   type OutdatedDependency,
+  UPDATES_ISSUE_TITLE,
+  UPDATES_REPORT_MODE,
   isUpdatedByCommand,
   latestVersion,
   outdatedDependencies,
@@ -13,11 +15,9 @@ import {
   readMinimumReleaseAge,
 } from "~/src/platform/toolchain/dependencies"
 import { type ActionChange, type LatestRelease, latestRelease, outdatedActions } from "~/src/platform/toolchain/github-actions"
+import { SKILLS_UPDATE_SCRIPT } from "~/src/platform/toolchain/skills"
 import { type SkillsLock, readSkillsLock } from "~/src/platform/toolchain/skills-lock"
 
-import { SKILLS_UPDATE_SCRIPT } from "~/scripts/sync-skills"
-
-export const ISSUE_TITLE = "Dependency and skills updates available"
 export const UPDATE_COMMAND = "bun run deps:update"
 export const UP_TO_DATE_COMMENT = "Every dependency, agent skill and GitHub Action is on its latest version."
 
@@ -25,10 +25,8 @@ const SUCCESS_EXIT_CODE = 0
 const SHORT_COMMIT_LENGTH = 7
 const UNKNOWN_COMMIT = "unknown"
 
-export const REPORT_MODE = { FIND: "find", ISSUE: "issue" } as const
-
 const issuesSchema = zod.array(zod.object({ number: zod.int(), title: zod.string() }))
-const argumentsSchema = zod.tuple([zod.enum(REPORT_MODE), zod.string().min(1)])
+const argumentsSchema = zod.tuple([zod.enum(UPDATES_REPORT_MODE), zod.string().min(1)])
 const outdatedSchema = zod.object({
   latest: zod.string(),
   name: zod.string(),
@@ -143,8 +141,12 @@ const ghOutput = (gh: Gh, args: readonly string[]): string => {
 
 export const syncIssue = (gh: Gh, updates: Updates): IssueAction => {
   const open = issuesSchema
-    .parse(JSON.parse(ghOutput(gh, ["issue", "list", "--state", "open", "--search", `${ISSUE_TITLE} in:title`, "--json", "number,title"])))
-    .find(({ title }) => title === ISSUE_TITLE)
+    .parse(
+      JSON.parse(
+        ghOutput(gh, ["issue", "list", "--state", "open", "--search", `${UPDATES_ISSUE_TITLE} in:title`, "--json", "number,title"]),
+      ),
+    )
+    .find(({ title }) => title === UPDATES_ISSUE_TITLE)
   const pending = updates.actions.length > 0 || updates.packages.length > 0 || updates.skills.length > 0
 
   if (!pending) {
@@ -160,7 +162,7 @@ export const syncIssue = (gh: Gh, updates: Updates): IssueAction => {
   const body = issueBody(updates)
 
   if (open === undefined) {
-    ghOutput(gh, ["issue", "create", "--title", ISSUE_TITLE, "--body", body])
+    ghOutput(gh, ["issue", "create", "--title", UPDATES_ISSUE_TITLE, "--body", body])
 
     return ISSUE_ACTION.CREATED
   }
@@ -201,7 +203,7 @@ export const readUpdates = (path: string): Updates => updatesSchema.parse(JSON.p
 if (import.meta.main) {
   const [mode, path] = argumentsSchema.parse(scriptArguments())
 
-  if (mode === REPORT_MODE.FIND) {
+  if (mode === UPDATES_REPORT_MODE.FIND) {
     const root = process.cwd()
     const updates = await findUpdates({
       latestOf: latestVersion(readMinimumReleaseAge(root)),
@@ -215,7 +217,7 @@ if (import.meta.main) {
     )
   } else {
     console.log(
-      `Issue "${ISSUE_TITLE}": ${syncIssue((args) => runCommand(systemExecutable(SYSTEM_EXECUTABLE.GH), args, { capture: true }), readUpdates(path))}.`,
+      `Issue "${UPDATES_ISSUE_TITLE}": ${syncIssue((args) => runCommand(systemExecutable(SYSTEM_EXECUTABLE.GH), args, { capture: true }), readUpdates(path))}.`,
     )
   }
 }

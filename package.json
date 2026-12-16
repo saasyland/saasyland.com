@@ -62,6 +62,7 @@
     "db:migrations:local": "bun scripts/d1-migrations.ts list development",
     "db:migrations:preview": "bun scripts/d1-migrations.ts list preview",
     "db:migrations:production": "bun scripts/d1-migrations.ts list production",
+    "db:move-local-state": "bun scripts/move-local-state.ts",
     "db:reset:local": "rm -rf .cloudflare/state/v3/d1 && bun run db:migrate:local",
     "db:reset:test": "rm -rf .cloudflare/test-state && bun run db:migrate:test && bun run db:seed:test",
     "db:seed:local": "bun run db:migrate:local && bun --env-file=.env.development scripts/seed-local.ts",

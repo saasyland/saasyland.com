@@ -1,4 +1,4 @@
-import type { QueryClient } from "@tanstack/react-query"
+import type { QueryClient, QueryKey } from "@tanstack/react-query"
 import { CatchBoundary } from "@tanstack/react-router"
 import { screen, within } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
@@ -78,8 +78,7 @@ const tile = (label: string): HTMLElement => {
   return element
 }
 
-const failLearners = (queryClient: QueryClient, error: Error): void => {
-  const { queryKey } = newLearnersQuery({ period: TIME_RANGE.LAST_90_DAYS })
+const failFigure = (queryClient: QueryClient, { queryKey }: { readonly queryKey: QueryKey }, error: Error): void => {
   queryClient.removeQueries({ queryKey })
   queryClient.getQueryCache().build(queryClient, { queryKey }).setState({ error, fetchStatus: "idle", status: "error" })
 }
@@ -127,7 +126,7 @@ describe("the dashboard's figures", () => {
     const queryClient = adminQueryClient()
     queryClient.setDefaultOptions({ queries: { ...queryClient.getDefaultOptions().queries, retryOnMount: false } })
     seed(queryClient, TIME_RANGE.LAST_90_DAYS, { learners: [1, 1], orders: [], signups: [1, 1], subscribers: [1, 1] })
-    failLearners(queryClient, new Error("D1 unavailable"))
+    failFigure(queryClient, newLearnersQuery({ period: TIME_RANGE.LAST_90_DAYS }), new Error("D1 unavailable"))
     vi.spyOn(console, "error").mockImplementation(() => {})
     renderAdmin(<DashboardStats period={TIME_RANGE.LAST_90_DAYS} />, { queryClient })
 
@@ -139,8 +138,7 @@ describe("the dashboard's figures", () => {
     startPageLeaving()
     const queryClient = adminQueryClient()
     queryClient.setDefaultOptions({ queries: { ...queryClient.getDefaultOptions().queries, retryOnMount: false } })
-    seed(queryClient, TIME_RANGE.LAST_90_DAYS, { learners: [1, 1], orders: [], signups: [1, 1], subscribers: [1, 1] })
-    failLearners(queryClient, MISSING_CHUNK)
+    failFigure(queryClient, userSignupsQuery({ period: TIME_RANGE.LAST_90_DAYS }), MISSING_CHUNK)
     vi.spyOn(console, "error").mockImplementation(() => {})
     const { container } = renderAdmin(
       <CatchBoundary errorComponent={DefaultError} getResetKey={() => "page"}>

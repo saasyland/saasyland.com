@@ -9,7 +9,7 @@ A public page is one a signed-out visitor can open: the landing page, the market
 ## One address per page [#one-address]
 
 - Every page answers at one address. `resolveLocale` in `src/integrations/use-intl/i18n.middleware.ts` answers a `GET` or `HEAD` request for an address with a trailing slash, with the default locale's prefix or with a language alias such as `/pl/` with a `308` to the canonical address (`canonicalizePathname` in `src/integrations/use-intl/i18n.paths.ts`), keeping the query string, before anything renders. `i18n.middleware.test.ts` and `e2e/specs/seo.spec.ts` check the redirect, and `scripts/verify-build.ts` fails the build when a language alias was prerendered.
-- A prerendered page's file is never a second address. `cloudflare.config.ts` turns off Cloudflare's HTML handling and runs the Worker first for every `.html` path, so `/docs/index.html` answers `404`. `src/__test__/cloudflare-config.test.ts` checks the configuration and `e2e/specs/missing-files.spec.ts` the response.
+- A prerendered page's file is never a second address. `cloudflare.config.ts` turns off Cloudflare's HTML handling and runs the Worker first for every `.html` path, so `/docs/index.html` answers `404`. `src/platform/__test__/cloudflare-config.test.ts` checks the configuration and `e2e/specs/missing-files.spec.ts` the response.
 - Every link takes its path from `ROUTES` in `src/routes.ts`. The router checks the type of every `to` against the route tree, so `bun run check` fails a link to a path no route declares, and `src/data/__test__/navigation.test.ts` fails a menu entry that leads to no page ([Route files](/docs/conventions/routes#paths-and-navigation)).
 
 ## Titles and descriptions [#titles-and-descriptions]

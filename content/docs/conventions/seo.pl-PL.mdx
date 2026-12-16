@@ -9,7 +9,7 @@ Strona publiczna to taka, którą może otworzyć niezalogowany odwiedzający: s
 ## Jeden adres na stronę [#one-address]
 
 - Każda strona odpowiada pod jednym adresem. `resolveLocale` w `src/integrations/use-intl/i18n.middleware.ts` odpowiada na żądanie `GET` lub `HEAD` adresu z końcowym ukośnikiem, z prefiksem języka domyślnego albo z aliasem języka, takim jak `/pl/`, przekierowaniem `308` na adres kanoniczny (`canonicalizePathname` w `src/integrations/use-intl/i18n.paths.ts`) z zachowaniem query stringa, zanim cokolwiek się wyrenderuje. `i18n.middleware.test.ts` i `e2e/specs/seo.spec.ts` sprawdzają przekierowanie, a `scripts/verify-build.ts` przerywa build, gdy alias języka został prerenderowany.
-- Plik prerenderowanej strony nigdy nie jest drugim adresem. `cloudflare.config.ts` wyłącza obsługę HTML w Cloudflare i dla każdej ścieżki `.html` najpierw uruchamia Workera, więc `/docs/index.html` odpowiada `404`. `src/__test__/cloudflare-config.test.ts` sprawdza konfigurację, a `e2e/specs/missing-files.spec.ts` odpowiedź.
+- Plik prerenderowanej strony nigdy nie jest drugim adresem. `cloudflare.config.ts` wyłącza obsługę HTML w Cloudflare i dla każdej ścieżki `.html` najpierw uruchamia Workera, więc `/docs/index.html` odpowiada `404`. `src/platform/__test__/cloudflare-config.test.ts` sprawdza konfigurację, a `e2e/specs/missing-files.spec.ts` odpowiedź.
 - Każdy link bierze ścieżkę z `ROUTES` w `src/routes.ts`. Router sprawdza typ każdego `to` względem drzewa tras, więc `bun run check` kończy się błędem na linku do ścieżki, której nie deklaruje żadna trasa, a `src/data/__test__/navigation.test.ts` na pozycji menu, która nie prowadzi do żadnej strony ([Pliki tras](/docs/conventions/routes#paths-and-navigation)).
 
 ## Tytuły i opisy [#titles-and-descriptions]

@@ -9,7 +9,7 @@ metaTitle: "SEO の規約：アドレス、タイトル、サイトマップ"
 ## 1 ページに 1 つのアドレス [#one-address]
 
 - どのページも 1 つのアドレスで応答します。`src/integrations/use-intl/i18n.middleware.ts` の `resolveLocale` は、末尾にスラッシュがあるアドレス、デフォルトロケールのプレフィックスが付いたアドレス、`/pl/` のような言語エイリアスが付いたアドレスへの `GET` または `HEAD` リクエストに、何かを描画するより前に、クエリ文字列を保ったまま正規アドレスへの `308` で応答します（`src/integrations/use-intl/i18n.paths.ts` の `canonicalizePathname`）。`i18n.middleware.test.ts` と `e2e/specs/seo.spec.ts` がこのリダイレクトを確認し、言語エイリアスのアドレスがプリレンダリングされていると `scripts/verify-build.ts` がビルドを失敗させます。
-- プリレンダリングされたページのファイルが 2 つ目のアドレスになることはありません。`cloudflare.config.ts` は Cloudflare の HTML 処理を無効にし、すべての `.html` のパスでまず Worker を実行するため、`/docs/index.html` は `404` を返します。設定は `src/__test__/cloudflare-config.test.ts` が、レスポンスは `e2e/specs/missing-files.spec.ts` が確認します。
+- プリレンダリングされたページのファイルが 2 つ目のアドレスになることはありません。`cloudflare.config.ts` は Cloudflare の HTML 処理を無効にし、すべての `.html` のパスでまず Worker を実行するため、`/docs/index.html` は `404` を返します。設定は `src/platform/__test__/cloudflare-config.test.ts` が、レスポンスは `e2e/specs/missing-files.spec.ts` が確認します。
 - すべてのリンクは、パスを `src/routes.ts` の `ROUTES` から取ります。ルーターはすべての `to` の型をルートツリーと照合するため、どのルートも宣言していないパスへのリンクは `bun run check` で失敗し、どのページにもつながらないメニューの項目は `src/data/__test__/navigation.test.ts` で失敗します（[ルートファイル](/docs/conventions/routes#paths-and-navigation)）。
 
 ## タイトルと説明 [#titles-and-descriptions]

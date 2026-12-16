@@ -25,7 +25,7 @@ Las entradas no tienen caducidad en KV; el cron las actualiza. El servidor de de
 - `readPriceSnapshot` lee la entrada, con un `cacheTtl` de `PRICE_SNAPSHOT_CACHE_SECONDS`, y lee el propio Polar mediante `refreshPriceSnapshot` cuando el espacio de nombres no tiene ninguna.
 - `refreshPriceSnapshot` vuelve a escribir la entrada cada vez que Polar envía un evento de producto o de descuento, mediante su elemento de `POLAR_EVENT_HANDLERS`.
 
-[Modelos de precios](/docs/features/pricing-models#where-prices-come-from) describe qué contiene la instantánea y cómo la usan las páginas.
+[Precios y precios regionales](/docs/features/pricing-models#where-prices-come-from) describe qué contiene la instantánea y cómo la usan las páginas.
 
 ## Token de la GitHub App
 

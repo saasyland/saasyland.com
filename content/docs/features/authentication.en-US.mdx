@@ -1,8 +1,10 @@
 ---
-title: "Authentication"
-description: "Better Auth with email and password, GitHub and Google, D1 sessions and route guards."
-metaTitle: "Authentication: email, GitHub and Google"
+title: "Sign-in and sign-up"
+description: "Better Auth with email, GitHub and Google: route guards, sign-up, password reset, two-factor sign-in, the return path and sign-out."
+metaTitle: "Sign-in and sign-up: email, GitHub and Google"
 ---
+
+Better Auth (`src/integrations/better-auth/auth.server.ts`) stores users, sessions and verification tokens in D1 and serves its endpoints under `/api/auth`. The auth pages live under the `/auth` layout; their forms are in `src/presentation/components/custom/auth/`.
 
 ## Configuration
 
@@ -10,12 +12,12 @@ metaTitle: "Authentication: email, GitHub and Google"
 
 - Drizzle adapter on D1, UUID v7 ids, cookie prefix `saasyland`, secure cookies outside the `development` and `test` modes, and allowed hosts per mode from `requestHostsForMode`.
 - Email and password, with no session before the address is confirmed: the emailed link confirms it and signs the account in ([Email verification](/docs/features/email-verification)), passwords of <RepositoryFact name="passwordMinLength" /> to <RepositoryFact name="passwordMaxLength" /> characters with no composition rules (`auth.constraints.ts`), as OWASP and NIST SP 800-63B ask, session revocation on password reset and change, and a "your password was changed" email after a reset (`onPasswordReset`), a change (`notifyPasswordChange` in `auth.hooks.ts`, which the auth [feature](/docs/conventions/testing#tests-follow-the-features) adds as the `password-change-notice` plugin), an admin's reset (`endSessionsAfterAdminPasswordReset` in the same plugin, which also ends every session of the user) and a new password (`setPassword`). Verification and reset links work for `EMAIL_LINK_LIFETIME_HOURS` (`auth.constants.ts`), which sets both `emailVerification.expiresIn` and `resetPasswordTokenExpiresIn` and which the emails state.
-- `haveIBeenPwned`, one of the `plugins` in `src/integrations/better-auth/auth.server.ts`, refuses a new password found in the Have I Been Pwned corpus at sign-up, password reset, change and set, and when an admin creates a user or sets a password (`NEW_PASSWORD_PATHS`). Only the first five characters of the password's SHA-1 hash leave the Worker. The sign-up, reset and settings forms show `passwordCompromised` under the password field and move focus to it; the admin dialogs show it as a toast. Browser and integration tests answer the check with the provider double in `src/platform/testing/mocks/auth.providers.ts`, which reports `BREACHED_PASSWORD` from `e2e/data/accounts.ts` as breached.
+- `haveIBeenPwned`, one of the `plugins` in `src/integrations/better-auth/auth.server.ts`, refuses a new password found in the Have I Been Pwned corpus at sign-up, password reset, change and set, and when an admin creates a user or sets a password, and when an invitation is accepted (`NEW_PASSWORD_PATHS`). Only the first five characters of the password's SHA-1 hash leave the Worker. The sign-up, reset and settings forms show `passwordCompromised` under the password field and move focus to it; the admin dialogs show it as a toast. Browser and integration tests answer the check with the provider double in `src/platform/testing/mocks/auth.providers.ts`, which reports `BREACHED_PASSWORD` from `e2e/data/accounts.ts` as breached.
 - `enforceInputPolicy` (`auth.hooks.ts`), a `hooks.before` middleware, applies the form schemas to Better Auth's own endpoints: sign-up, password reset, change and set, profile and email updates, and the admin endpoints that create or edit users or set a role or password. A request posted straight to `/api/auth` gets `400 VALIDATION_ERROR` instead of skipping the rules.
 - GitHub and Google social providers with encrypted OAuth tokens and account linking, also to a provider address that differs from the account's (`allowDifferentEmails`), since only the signed-in owner can start a link. Browser tests sign in with GitHub through the provider doubles `githubLogin` and `githubApi` in `src/platform/testing/mocks/auth.providers.ts`, which serve the identity encoded in the code that `approveGitHub` (`e2e/fixtures/github.ts`) returns from GitHub's authorization page. That page sends the browser on to the test Worker's `/__test/github/authorize` (`e2e/data/auth.worker.ts`), which checks the `client_id` and the `redirect_uri` as GitHub does and answers with a real HTTP redirect to the callback, so the sign-in runs the same way in every browser the suite covers. Google sign-in runs through the same steps: `approveGoogle` (`e2e/fixtures/google.ts`) sends the browser from Google's authorization page to the test Worker's `/__test/google/authorize`, which checks the `client_id`, the `redirect_uri`, the scopes and the PKCE challenge as Google does and redirects to the callback with a code, and the provider double `googleOAuth` exchanges that code for an ID token only for the app's client secret and the matching code verifier.
-- Plugins, in the order of `plugins`: `write-session`, which drops the `session_data` cookie from every request to Better Auth whose method is not `GET`, so that writes read the session from D1 ([Sessions](/docs/features/sessions)), `admin` with the access control and roles from `auth.access.ts`, `twoFactor`, `lastLoginMethod`, which remembers the last way the browser signed in, `social-two-factor`, which asks for the second factor after a GitHub or Google sign-in ([Two-factor authentication](/docs/features/two-factor#sign-in-challenge)), `staff-two-factor`, which refuses Better Auth's `/admin/*` endpoints to staff without two-factor authentication ([Two-factor authentication](/docs/features/two-factor#staff)), `admin-lockout`, which refuses a change to the caller's own role ([Users (admin)](/docs/features/users-admin#actions)), `invitationPlugin`, which accepts an invitation and creates the invited account ([Users (admin)](/docs/features/users-admin#invitations)), `auditLogPlugin`, which records bans, role changes, impersonations and account deletions ([Users (admin)](/docs/features/users-admin#audit-log)), `haveIBeenPwned`, `unconfirmed-sign-up`, which starts an unconfirmed registration over when its address signs up again ([Signing up with a known address](#signing-up-with-a-known-address)), `password-change-notice`, `license-retention`, which revokes the account's licence before the account is deleted ([Settings](/docs/features/settings#delete-account)), `polar-customer-email`, which sends a changed address to the account's Polar customer ([Settings](/docs/features/settings#email-address)), Polar (`portal`, `webhooks`) with `polar-verified-customer`, which requires a confirmed address before the customer portal, and `tanstackStartCookies`.
+- Plugins, in the order of `plugins`: `write-session`, which drops the `session_data` cookie from every request to Better Auth whose method is not `GET`, so that writes read the session from D1 ([Sessions](/docs/features/sessions)), `admin` with the access control and roles from `auth.access.ts`, `twoFactor`, `lastLoginMethod`, which remembers the last way the browser signed in, `social-two-factor`, which asks for the second factor after a GitHub or Google sign-in ([Two-factor authentication](/docs/features/two-factor#sign-in-challenge)), `staff-two-factor`, which refuses Better Auth's `/admin/*` endpoints to staff without two-factor authentication ([Two-factor authentication](/docs/features/two-factor#staff)), `admin-lockout`, which refuses a change to the caller's own role ([Users (admin)](/docs/features/users-admin#actions)), `invitationPlugin`, which accepts an invitation and creates the invited account ([Users (admin)](/docs/features/users-admin#invitations)), `auditLogPlugin`, which records bans, role changes, impersonations and account deletions ([Users (admin)](/docs/features/users-admin#audit-log)), `haveIBeenPwned`, `unconfirmed-sign-up`, which starts an unconfirmed registration over when its address signs up again ([Signing up with a known address](#signing-up-with-a-known-address)), `password-change-notice`, `license-retention`, which revokes the account's licence before the account is deleted ([Account settings](/docs/features/settings#delete-account)), `polar-customer-email`, which sends a changed address to the account's Polar customer ([Account settings](/docs/features/settings#email-address)), Polar (`portal`, `webhooks`) with `polar-verified-customer`, which requires a confirmed address before the customer portal, and `tanstackStartCookies`.
 - Rate limiting stored in the D1 `rate_limit` table; `/get-session`, `/sign-out` and the Polar webhook are exempt.
-- An extra `timezone` user field, a `country` session field filled from `cf-ipcountry` ([Sessions](/docs/features/sessions)), email change with a confirmation email, and account deletion confirmed from an emailed link (`user.deleteUser`, see [Settings](/docs/features/settings#delete-account)).
+- An extra `timezone` user field, a `country` session field filled from `cf-ipcountry` ([Sessions](/docs/features/sessions)), email change with a confirmation email, and account deletion confirmed from an emailed link (`user.deleteUser`, see [Account settings](/docs/features/settings#delete-account)).
 
 `src/routes/api/auth.$.ts` passes every GET and POST under `/api/auth` to `auth.handler`.
 
@@ -29,7 +31,7 @@ The `/auth` layout preloads the `auth.*` namespaces and places every auth page o
 | `/auth/sign-up`                                 | `OAuthButtons`, `SignUpForm`              | Calls the `signUpWithPassword` server function and moves to `/auth/verify-email` with the address and `redirect`; see [Signing up with a known address](#signing-up-with-a-known-address).                                                                                                                                                                |
 | `/auth/callback`                                | none                                      | `redirectAfterAuth` sends the visitor to `redirect`, or an account with `admin: ["access"]`, an admin or an editor, to `/admin` and everyone else to `/app`.                                                                                                                                                                                              |
 | `/auth/verify-email`                            | `VerifyEmailForm`                         | See [Email verification](/docs/features/email-verification).                                                                                                                                                                                                                                                                                              |
-| `/auth/forgot-password`, `/auth/reset-password` | `ForgotPasswordForm`, `ResetPasswordForm` | See [Password reset](/docs/features/password-reset).                                                                                                                                                                                                                                                                                                      |
+| `/auth/forgot-password`, `/auth/reset-password` | `ForgotPasswordForm`, `ResetPasswordForm` | See [Password reset](#password-reset).                                                                                                                                                                                                                                                                                                                    |
 | `/auth/two-factor`                              | `TwoFactorForm`                           | See [Two-factor authentication](/docs/features/two-factor).                                                                                                                                                                                                                                                                                               |
 | `/auth/two-factor-setup`                        | `StaffTwoFactorSetup`                     | The step that staff without 2FA reach from the console; see [Two-factor authentication](/docs/features/two-factor#staff).                                                                                                                                                                                                                                 |
 | `/auth/invite`                                  | `AcceptInvitation`                        | Opens an invitation's link; see [Users (admin)](/docs/features/users-admin#invitations).                                                                                                                                                                                                                                                                  |
@@ -42,7 +44,39 @@ Every form and Better Auth endpoint that takes an email address accepts up to <R
 
 Above its form, `/auth/sign-up` renders `SignUpIntro` (`custom/auth/sign-up-intro.tsx`), which shows the first of its intros that applies to `redirect` in place of the page's description, and `SignUpPending` draws that intro's skeleton with `SignUpIntroPending`. `SIGN_UP_INTROS`, beside `SignUpIntroPending` in `custom/auth/sign-up-intro-pending.tsx`, names each intro's `key`, its skeleton and the redirects it applies to, and `sign-up-intro.tsx` gives each key its intro. The only intro is the licence feature's order summary of a tier picked on the landing page ([Licences](/docs/features/licences)); a site built without the licence feature keeps the description.
 
-After a successful sign-in, `finishSignIn` from `useAuthRedirect` removes the previous user's data from the query cache, clears the router cache and navigates to `/auth/callback`, keeping `redirect`. Better Auth errors returned as `?error=` on `/auth/sign-in` render the matching `auth.errors` message.
+## Route guards
+
+`src/integrations/better-auth/auth.routes.ts` exports the guards used in `beforeLoad`:
+
+| Guard                        | Used on                             | Effect                                                                                                                                       |
+| ---------------------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `requireSignedIn`            | `/app` layout                       | Redirects to `/auth/sign-in` without a session, with the page as `redirect`                                                                  |
+| `requireAdmin`               | `/admin` layout, `/preview/landing` | Also redirects to `/app` without the `admin: ["access"]` permission, and staff without two-factor authentication to `/auth/two-factor-setup` |
+| `requirePermission`          | Each admin page, `/preview/landing` | Also redirects to `/admin` without the page's own statement                                                                                  |
+| `requireStaffTwoFactorSetup` | `/auth/two-factor-setup`            | Requires a session, and sends a user who needs no two-factor setup to `redirect`, or to `/admin` or `/app` by role                           |
+| `redirectIfSignedIn`         | `/auth/sign-in`, `/auth/sign-up`    | Sends a signed-in user to `redirect`, or to `/admin` or `/app`                                                                               |
+| `redirectIfVerified`         | `/auth/verify-email`                | Sends a session with a confirmed address to `redirect`, or to `/admin` or `/app` by role                                                     |
+| `redirectAfterAuth`          | `/auth/callback`                    | Sends the new session to `redirect`, or to `/admin` or `/app` by role                                                                        |
+
+`requireSignedIn` and `requireAdmin` reuse the session while it is fresh and check it again once it is stale or a server function refuses it, `redirectAfterAuth` always checks it again, `redirectIfSignedIn` uses the cached session, and every guard removes the previous user's data from the query cache when the signed-in user changes, keeping the [public queries](/docs/conventions/data-fetching#public-queries).
+
+## Sign-in
+
+1. `SignInForm` calls the Better Auth client's `signIn.email`.
+2. A refusal stays above the button as a short alert until the next attempt. For a wrong email or password, **Forgot password?** beside the password label, which links to `/auth/forgot-password` with the typed address and `redirect`, stands out. An account whose address is not confirmed gets `EMAIL_NOT_VERIFIED`, Better Auth sends a fresh verification link (`sendOnSignIn`) in the sign-in page's locale and with its `redirect`, and the form opens `/auth/verify-email` with the email address, `redirect` and `unverified`.
+3. An account with two-factor authentication receives `twoFactorRedirect`; `SignInForm` opens `/auth/two-factor`, keeping `redirect`.
+4. On success, `finishSignIn` from `useAuthRedirect` removes the previous user's data from the query cache, clears the router cache and navigates to `/auth/callback`, which continues to `redirect` or to the workspace for the role.
+
+Errors that Better Auth reports by redirect arrive as `?error=` on `/auth/sign-in` and are shown from `auth.errors`.
+
+## Sign-up and email verification
+
+1. `SignUpForm` validates `signUpWithPasswordSchema` and calls `signUpWithPasswordMutation`, a rate-limited server function that calls `auth.api.signUpEmail`.
+2. Better Auth creates the user and calls `sendVerifyEmail` with the form's `callbackURL`, the localized `/auth/callback` with `redirect`. The email links to `/auth/verify-email` on this site, in the callback's locale and with its `redirect`, plus the `token`. Signing up again with an unverified address starts that registration over with the new name and password (`restartUnconfirmedSignUp`) and sends a fresh link, and with a verified address the existing-account email. At most <RepositoryFact name="recipientEmailsPerHour" /> verification emails go to one address per hour; further requests send nothing.
+3. No sign-up gets a session: the form goes to `/auth/verify-email?email=…` with `redirect`, the same screen whether the address is new, confirmed or not. While the visitor waits there signed out, the page checks the session every <RepositoryFact name="verificationPollSeconds" unit="second" /> and continues by itself once the link, opened in another tab, has signed the browser in.
+4. Opening the link: the route's `beforeLoad` hands the token to `/api/auth/verify-email`. Better Auth verifies it, signs the user in and returns to `/auth/verify-email?verified=true`, which continues to `redirect`. An invalid or expired link returns with `error` and the page offers a new one to the address it carried.
+
+Signing in with a password requires a confirmed address (`requireEmailVerification: true`). A GitHub or Google session whose address is not confirmed waits for it before the licence key, the Polar customer portal and paid lessons. See [Email verification](/docs/features/email-verification).
 
 ## Signing up with a known address
 
@@ -60,33 +94,49 @@ An unconfirmed account carries no proof that its password, its GitHub or Google 
 
 Signing in to an unverified account returns `EMAIL_NOT_VERIFIED`, and `emailVerification.sendOnSignIn` sends a fresh link in the locale, and with the `redirect`, of the sign-in page that the request came from. `SignInForm` moves to `/auth/verify-email?unverified=true`, which says that a new link went to the address and offers **Resend link**. A wrong password gets the usual `INVALID_EMAIL_OR_PASSWORD` and sends nothing.
 
-## Route guards
+## Password reset [#password-reset]
 
-`src/integrations/better-auth/auth.routes.ts` exports the guards used in `beforeLoad`:
+### Requesting a link
 
-- `requireSignedIn` protects `/app` and redirects to `/auth/sign-in`, with the page as `redirect`. When the browser had a session, it adds `error=SESSION_EXPIRED`, and the sign-in page says the session ended and names the page it returns to.
-- `requireAdmin` protects `/admin`; a signed-in user without the `admin: ["access"]` permission goes to `/app`.
-- `redirectIfSignedIn` sends signed-in users from sign-in and sign-up to `redirect`, or to their workspace.
-- `redirectAfterAuth` powers `/auth/callback`.
+`/auth/forgot-password` renders `ForgotPasswordForm`, with the address filled in from `?email=`, which **Forgot password?** beside the sign-in page's password label sets. It calls `requestPasswordReset` (`src/modules/verification/use-cases/request-password-reset.ts`, rate limited with `RATE_LIMITS.SENSITIVE`) with `redirectTo` set to `/auth/reset-password` in the current locale, keeping `redirect`. Better Auth then calls `sendResetPasswordEmail`, which sends the `ResetPasswordEmail` template; the link works for <RepositoryFact name="emailLinkHours" unit="hour" /> (`resetPasswordTokenExpiresIn`), and the email says so. It sends at most <RepositoryFact name="recipientEmailsPerHour" /> reset emails per address per hour (`withinRecipientRateLimit`); when the address has had them, the server function sends nothing and says when to try again. After a request, the form gives way to a confirmation that names the address without saying whether it has an account, with **Resend link** after a <RepositoryFact name="resendCooldownSeconds" unit="second" /> countdown and **Use a different email**.
 
-The guards read the session through `getCurrentSessionQuery` and, when the signed-in user changes, remove the previous user's data from the query cache and keep the [public queries](/docs/conventions/data-fetching#public-queries). [Auth flows](/docs/guides/auth-flows#return-path) describes how `redirect` travels through sign-in, sign-up, OAuth and two-factor verification.
+### Setting a new password
 
-## Server functions
+The emailed link opens `/auth/reset-password?token=…`. Without a token, or with `?error=`, the page shows the invalid-link message and a link back to `/auth/forgot-password`. With a token, `ResetPasswordForm` calls `resetPassword` (rate limited with `RATE_LIMITS.TOKEN`) and navigates to `/auth/sign-in`, keeping `redirect`, so a buyer who forgot their password mid-purchase comes back to the checkout. A link that was used or has expired by the time the form is sent replaces the form with the same invalid-link message and the link to a new one (`?error=INVALID_TOKEN`), and changes no password. Because `revokeSessionsOnPasswordReset` is enabled, every existing session of that user ends. `onPasswordReset` then sends `PasswordChangedEmail` in the background, in the locale of the reset page: it says the password changed and every session ended, links to sign-in, and tells someone who did not change it to reset the password and write to `CONTACT_EMAIL` (OWASP's Forgot Password cheat sheet). A failed send is logged and the new password stays.
 
-Server functions use the middleware from `auth.middleware.ts`: `authorized()` requires a session, `authorized({ user: ["list"] })` also checks a permission, and `withRateLimit(kind, RATE_LIMITS.SENSITIVE)` limits calls per client IP.
+### Other password changes
 
-```ts
-export const signOutUser = createServerFn({ method: "POST" })
-  .middleware([authorized()])
-  .handler(({ context }) => auth.api.signOut({ headers: context.requestHeaders }))
-```
+- Signed-in users change their password in **Settings → Security** ([Account settings](/docs/features/settings)).
+- Admins set a password for another user from the users table ([Users (admin)](/docs/features/users-admin)).
 
-The roles are `admin`, `editor` and `customer`, the default for new users. An editor works on the courses, the newsletter and the blog in the admin console.
+## Return path
+
+A visitor who opens a protected page while signed out should end up on that page after signing in. Every auth page accepts a `redirect` search parameter for this, declared once as `authSearchSchema` in `auth.zod.ts`. It must be an internal path (`callbackPathSchema`); anything else is dropped. A path with a control character or a backslash anywhere in it is dropped too, because a URL parser removes or rereads those characters.
+
+- `requireSignedIn` sends the visitor to `/auth/sign-in?redirect=` with the page they opened.
+- The auth pages keep `redirect` on the links between sign-in and sign-up, on the way to `/auth/two-factor`, `/auth/verify-email` and `/auth/forgot-password`, in the reset and verification emails, back to sign-in after a reset, and in the OAuth callbacks.
+- When the session of a signed-in visitor ends, `requireSignedIn` adds `error=SESSION_EXPIRED`, and the sign-in page says **Your session ended** and names the page in `redirect` from the customer or admin menu.
+- `/auth/callback` continues to `redirect`, or to the workspace for the role when there is none. A signed-in visitor who opens sign-in or sign-up goes the same way.
+
+The auth components get it from `useAuthRedirect` in `src/hooks/use-auth-redirect.ts`:
+
+| Member                   | Use                                                                                                                                                                               |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `redirect`               | The page to land on after signing in, for links and navigation between auth pages                                                                                                 |
+| `hrefWithRedirect(page)` | A localized URL to `/auth/callback`, `/auth/sign-in` or `/auth/reset-password` that keeps `redirect`, passed to Better Auth as `callbackURL`, `errorCallbackURL` and `redirectTo` |
+| `finishSignIn()`         | Removes the previous user's data from the query cache, clears the router cache and continues to `/auth/callback` after sign-in or two-factor verification                         |
+
+## Sign-out
+
+`useSignOut` (`src/hooks/use-sign-out.ts`) runs `signOutUserMutation`, dismisses the open toasts, removes the account's data from the query cache, navigates to `/auth/sign-in`, clears the router cache and shows a toast that says the account signed out. The admin user widget and the `/app` sidebar each render a `SignOutButton` that uses it.
 
 ## Related guides
 
-- [Auth flows](/docs/guides/auth-flows)
+- [Two-factor authentication](/docs/features/two-factor)
+- [GitHub and Google sign-in](/docs/features/oauth)
 - [Roles and permissions](/docs/guides/roles-and-permissions)
 - [Better Auth](/docs/integrations/better-auth)
+- [Security checklist](/docs/guides/security-checklist)
+- [Email templates](/docs/guides/email-templates)
 - [Better Auth vs Clerk vs Auth.js in 2026](/blog/better-auth-vs-clerk-vs-authjs)
 - [Migrate to Better Auth From Clerk or Auth.js](/blog/migrate-to-better-auth)

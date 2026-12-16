@@ -1,7 +1,7 @@
 ---
-title: "Preismodelle"
-description: "Wie die Pakete bepreist werden: die Polar-Produkte, die regionalen Rabatte, der Preis-Snapshot, den der Worker in jede Seite schreibt, und die Shop-Währung. Der Adminbereich hat noch keine Preisansicht."
-metaTitle: "Preismodelle: Pakete, Preise und Rabatte"
+title: "Preise und regionale Preise"
+description: "Wie die Pakete bepreist werden: die Polar-Produkte, die regionalen Rabatte, der Preis-Snapshot, den der Worker in jede Seite schreibt, und die Shop-Währung."
+metaTitle: "Preise und regionale Preise: Pakete und Rabatte"
 metaDescription: "Wie die Pakete bepreist werden: die Polar-Produkte, die regionalen Rabatte, der Preis-Snapshot und die Shop-Währung."
 ---
 
@@ -20,7 +20,7 @@ Die Pakete werden in Polar bepreist, und die Website liest ihre Preise von dort.
 ## Währung und Preise
 
 - **Shop-Währung**: `DEFAULT_CURRENCY_CODE` in `src/modules/_core/constants/pricing.ts`. Um in einer anderen Währung abzurechnen, ändere sie dort; sie ist nirgendwo sonst definiert. Sie liegt neben den Preiskonstanten statt in `currency.ts`, damit die Landingpage den Katalog `CURRENCIES` nicht lädt.
-- **Was sie ändert**: `CURRENCY_FORMAT` und damit den Stundensatz der Beratung und jeden Betrag, den die Website ausgibt und den Polar nicht bepreist; die Währung, die `polar:verify` von jedem Paketpreis erwartet; die Bestellungen, deren Zahlung ein Upgrade anrechnet; und die voreingestellte `currency` der D1-Tabelle `product`, die keine Ansicht nutzt (`product.schema.ts`, `createProduct`; siehe [Produkte](/docs/features/products)). Das Admin-Dashboard zeigt den Umsatz in der Währung, in der jede Bestellung bezahlt wurde, unabhängig von der Shop-Währung.
+- **Was sie ändert**: `CURRENCY_FORMAT` und damit den Stundensatz der Beratung und jeden Betrag, den die Website ausgibt und den Polar nicht bepreist; die Währung, die `polar:verify` von jedem Paketpreis erwartet; die Bestellungen, deren Zahlung ein Upgrade anrechnet; und die voreingestellte `currency` der D1-Tabelle `product`, die keine Ansicht nutzt (`product.schema.ts`, `createProduct`). Das Admin-Dashboard zeigt den Umsatz in der Währung, in der jede Bestellung bezahlt wurde, unabhängig von der Shop-Währung.
 - **Was sie nicht ändert**: Ein Paketpreis erscheint in der Währung seines Polar-Preises (`tierPriceFormat` in `license.pricing.ts`), stelle die Polar-Preise daher in der Shop-Währung ein. `Intl.NumberFormat` rundet Preise auf die kleinste Einheit der Währung, da es die Nachkommastellen jeder ISO-4217-Währung kennt; regionale Preise sind bereits ganze Einheiten, weil `regionalAmount` sie abrundet. Auszahlungen an Partner bleiben in `AFFILIATE_TERMS.PAYOUT_CURRENCY`, dem US-Dollar, in dem Affonso auszahlt.
 
 ## Verwandte Seiten

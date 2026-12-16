@@ -1,8 +1,10 @@
 ---
-title: "Uwierzytelnianie"
-description: "Better Auth z e-mailem i hasłem, GitHubem i Google, sesjami w D1 i guardami tras."
-metaTitle: "Uwierzytelnianie: e-mail, GitHub i Google"
+title: "Logowanie i rejestracja"
+description: "Better Auth z e-mailem, GitHubem i Google: guardy tras, rejestracja, reset hasła, drugi składnik przy logowaniu, ścieżka powrotu i wylogowanie."
+metaTitle: "Logowanie i rejestracja: e-mail, GitHub i Google"
 ---
+
+Better Auth (`src/integrations/better-auth/auth.server.ts`) przechowuje użytkowników, sesje i tokeny weryfikacyjne w D1 i obsługuje swoje endpointy pod `/api/auth`. Strony uwierzytelniania znajdują się pod layoutem `/auth`, a ich formularze w `src/presentation/components/custom/auth/`.
 
 ## Konfiguracja
 
@@ -10,12 +12,12 @@ metaTitle: "Uwierzytelnianie: e-mail, GitHub i Google"
 
 - Adapter Drizzle na D1, identyfikatory UUID v7, prefiks plików cookie `saasyland`, pliki cookie z flagą Secure poza trybami `development` i `test` oraz dozwolone hosty dla każdego trybu z `requestHostsForMode`.
 - E-mail i hasło bez sesji przed potwierdzeniem adresu: link z e-maila potwierdza adres i od razu loguje konto ([Weryfikacja e-maila](/docs/features/email-verification)), wymaganiami dla hasła (długość w znakach od <RepositoryFact name="passwordMinLength" /> do <RepositoryFact name="passwordMaxLength" />, bez reguł co do rodzaju znaków, zgodnie z zaleceniami OWASP i NIST SP 800-63B; `auth.constraints.ts`), unieważnianiem sesji po zresetowaniu i zmianie hasła oraz e-mailem „Twoje hasło zostało zmienione” po resecie (`onPasswordReset`), po zmianie (`notifyPasswordChange` w `auth.hooks.ts`, które [funkcja](/docs/conventions/testing#tests-follow-the-features) uwierzytelniania dodaje jako wtyczkę `password-change-notice`), po resecie wykonanym przez administratora (`endSessionsAfterAdminPasswordReset` w tej samej wtyczce, który kończy też wszystkie sesje użytkownika) i po ustawieniu nowego hasła (`setPassword`). Linki weryfikacyjne i linki resetu działają przez `EMAIL_LINK_LIFETIME_HOURS` (`auth.constants.ts`), czyli wartość, która ustawia zarówno `emailVerification.expiresIn`, jak i `resetPasswordTokenExpiresIn`, i którą podają e-maile.
-- Wtyczka `haveIBeenPwned`, jedna z wtyczek listy `plugins` w `src/integrations/better-auth/auth.server.ts`, odrzuca nowe hasło znalezione w zbiorze Have I Been Pwned przy rejestracji, resetowaniu, zmianie i ustawianiu hasła oraz wtedy, gdy administrator tworzy użytkownika lub ustawia hasło (`NEW_PASSWORD_PATHS`). Workera opuszcza tylko pierwszych pięć znaków skrótu SHA-1 hasła. Formularze rejestracji, resetowania hasła i ustawień pokazują `passwordCompromised` pod polem hasła i przenoszą na nie fokus; okna dialogowe panelu administracyjnego pokazują go jako komunikat toast. Testy przeglądarkowe i integracyjne odpowiadają na to sprawdzenie atrapą dostawcy z `src/platform/testing/mocks/auth.providers.ts`, który zgłasza `BREACHED_PASSWORD` z `e2e/data/accounts.ts` jako hasło z wycieku.
+- Wtyczka `haveIBeenPwned`, jedna z wtyczek listy `plugins` w `src/integrations/better-auth/auth.server.ts`, odrzuca nowe hasło znalezione w zbiorze Have I Been Pwned przy rejestracji, resetowaniu, zmianie i ustawianiu hasła oraz wtedy, gdy administrator tworzy użytkownika lub ustawia hasło, a także przy przyjęciu zaproszenia (`NEW_PASSWORD_PATHS`). Workera opuszcza tylko pierwszych pięć znaków skrótu SHA-1 hasła. Formularze rejestracji, resetowania hasła i ustawień pokazują `passwordCompromised` pod polem hasła i przenoszą na nie fokus; okna dialogowe panelu administracyjnego pokazują go jako komunikat toast. Testy przeglądarkowe i integracyjne odpowiadają na to sprawdzenie atrapą dostawcy z `src/platform/testing/mocks/auth.providers.ts`, który zgłasza `BREACHED_PASSWORD` z `e2e/data/accounts.ts` jako hasło z wycieku.
 - `enforceInputPolicy` (`auth.hooks.ts`), middleware `hooks.before`, stosuje schematy formularzy do własnych endpointów Better Auth: rejestracji, resetu, zmiany i ustawienia hasła, zmian profilu i adresu e-mail oraz endpointów administracyjnych, które tworzą lub edytują użytkowników albo ustawiają role i hasła. Żądanie wysłane bezpośrednio do `/api/auth` dostaje `400 VALIDATION_ERROR` zamiast ominąć reguły.
 - Dostawcy społecznościowi GitHub i Google z szyfrowanymi tokenami OAuth i łączeniem kont, także z adresem u dostawcy innym niż adres konta (`allowDifferentEmails`), bo połączenie może rozpocząć tylko zalogowany właściciel. Testy przeglądarkowe logują się przez GitHuba za pomocą atrap dostawcy `githubLogin` i `githubApi` z `src/platform/testing/mocks/auth.providers.ts`, które zwracają tożsamość zakodowaną w kodzie, który `approveGitHub` (`e2e/fixtures/github.ts`) zwraca ze strony autoryzacji GitHuba. Ta strona przekierowuje przeglądarkę do `/__test/github/authorize` testowego Workera (`e2e/data/auth.worker.ts`), który sprawdza `client_id` i `redirect_uri` tak jak GitHub i odpowiada prawdziwym przekierowaniem HTTP do callbacku, więc logowanie przebiega tak samo w każdej przeglądarce, którą obejmuje zestaw testów. Logowanie przez Google przebiega tymi samymi krokami: `approveGoogle` (`e2e/fixtures/google.ts`) przekierowuje przeglądarkę ze strony autoryzacji Google do `/__test/google/authorize` testowego Workera, który sprawdza `client_id`, `redirect_uri`, zakresy i wyzwanie PKCE tak jak Google i przekierowuje do callbacku z kodem, a atrapa dostawcy `googleOAuth` wymienia ten kod na token ID tylko przy sekrecie klienta aplikacji i pasującym weryfikatorze kodu.
-- Wtyczki, w kolejności z `plugins`: `write-session`, który usuwa plik cookie `session_data` z każdego żądania do Better Auth, którego metoda nie jest `GET`, żeby operacje zapisu czytały sesję z D1 ([Sesje](/docs/features/sessions)), `admin` z kontrolą dostępu i rolami z `auth.access.ts`, `twoFactor`, `lastLoginMethod`, która zapamiętuje ostatni sposób logowania w przeglądarce, `social-two-factor`, która po logowaniu przez GitHuba lub Google wymaga drugiego składnika ([Uwierzytelnianie dwuskładnikowe](/docs/features/two-factor#sign-in-challenge)), `staff-two-factor`, która odmawia pracownikom bez uwierzytelniania dwuskładnikowego dostępu do endpointów `/admin/*` z Better Auth ([Uwierzytelnianie dwuskładnikowe](/docs/features/two-factor#staff)), `admin-lockout`, która nie pozwala zmienić roli własnego konta ([Użytkownicy (panel administracyjny)](/docs/features/users-admin#actions)), `invitationPlugin`, która przyjmuje zaproszenie i zakłada zaproszone konto ([Użytkownicy (panel administracyjny)](/docs/features/users-admin#invitations)), `auditLogPlugin`, która zapisuje blokady kont, zmiany ról, logowanie jako użytkownik i usunięcia kont ([Użytkownicy (panel administracyjny)](/docs/features/users-admin#audit-log)), `haveIBeenPwned`, `unconfirmed-sign-up`, która zaczyna niepotwierdzoną rejestrację od nowa, gdy jej adres zostanie zarejestrowany ponownie ([Rejestracja ze znanym adresem](#signing-up-with-a-known-address)), `password-change-notice`, `license-retention`, która unieważnia licencję konta przed jego usunięciem ([Ustawienia](/docs/features/settings#delete-account)), `polar-customer-email`, która wysyła zmieniony adres do klienta Polara powiązanego z kontem ([Ustawienia](/docs/features/settings#email-address)), Polar (`portal`, `webhooks`) z `polar-verified-customer`, która przed otwarciem portalu klienta wymaga potwierdzonego adresu, i `tanstackStartCookies`.
+- Wtyczki, w kolejności z `plugins`: `write-session`, który usuwa plik cookie `session_data` z każdego żądania do Better Auth, którego metoda nie jest `GET`, żeby operacje zapisu czytały sesję z D1 ([Sesje](/docs/features/sessions)), `admin` z kontrolą dostępu i rolami z `auth.access.ts`, `twoFactor`, `lastLoginMethod`, która zapamiętuje ostatni sposób logowania w przeglądarce, `social-two-factor`, która po logowaniu przez GitHuba lub Google wymaga drugiego składnika ([Uwierzytelnianie dwuskładnikowe](/docs/features/two-factor#sign-in-challenge)), `staff-two-factor`, która odmawia pracownikom bez uwierzytelniania dwuskładnikowego dostępu do endpointów `/admin/*` z Better Auth ([Uwierzytelnianie dwuskładnikowe](/docs/features/two-factor#staff)), `admin-lockout`, która nie pozwala zmienić roli własnego konta ([Użytkownicy (panel administracyjny)](/docs/features/users-admin#actions)), `invitationPlugin`, która przyjmuje zaproszenie i zakłada zaproszone konto ([Użytkownicy (panel administracyjny)](/docs/features/users-admin#invitations)), `auditLogPlugin`, która zapisuje blokady kont, zmiany ról, logowanie jako użytkownik i usunięcia kont ([Użytkownicy (panel administracyjny)](/docs/features/users-admin#audit-log)), `haveIBeenPwned`, `unconfirmed-sign-up`, która zaczyna niepotwierdzoną rejestrację od nowa, gdy jej adres zostanie zarejestrowany ponownie ([Rejestracja ze znanym adresem](#signing-up-with-a-known-address)), `password-change-notice`, `license-retention`, która unieważnia licencję konta przed jego usunięciem ([Ustawienia konta](/docs/features/settings#delete-account)), `polar-customer-email`, która wysyła zmieniony adres do klienta Polara powiązanego z kontem ([Ustawienia konta](/docs/features/settings#email-address)), Polar (`portal`, `webhooks`) z `polar-verified-customer`, która przed otwarciem portalu klienta wymaga potwierdzonego adresu, i `tanstackStartCookies`.
 - Ograniczanie liczby żądań z licznikami w tabeli `rate_limit` w D1; `/get-session`, `/sign-out` i webhook Polara są z niego wyłączone.
-- Dodatkowe pole użytkownika `timezone`, pole sesji `country` wypełniane z `cf-ipcountry` ([Sesje](/docs/features/sessions)), zmiana adresu e-mail z e-mailem potwierdzającym oraz usuwanie konta potwierdzane linkiem wysłanym e-mailem (`user.deleteUser`, zobacz [Ustawienia](/docs/features/settings#delete-account)).
+- Dodatkowe pole użytkownika `timezone`, pole sesji `country` wypełniane z `cf-ipcountry` ([Sesje](/docs/features/sessions)), zmiana adresu e-mail z e-mailem potwierdzającym oraz usuwanie konta potwierdzane linkiem wysłanym e-mailem (`user.deleteUser`, zobacz [Ustawienia konta](/docs/features/settings#delete-account)).
 
 `src/routes/api/auth.$.ts` przekazuje każde żądanie GET i POST pod `/api/auth` do `auth.handler`.
 
@@ -29,7 +31,7 @@ Layout `/auth` wczytuje z wyprzedzeniem przestrzenie nazw `auth.*` i układa wsz
 | `/auth/sign-up`                                 | `OAuthButtons`, `SignUpForm`              | Wywołuje funkcję serwerową `signUpWithPassword` i przechodzi do `/auth/verify-email` z adresem i `redirect`; zobacz [Rejestracja ze znanym adresem](#signing-up-with-a-known-address).                                                                                                                                                                         |
 | `/auth/callback`                                | brak                                      | `redirectAfterAuth` kieruje odwiedzającego do `redirect`; bez niego konto z `admin: ["access"]`, czyli administratora lub redaktora, do `/admin`, a pozostałych do `/app`.                                                                                                                                                                                     |
 | `/auth/verify-email`                            | `VerifyEmailForm`                         | Zobacz [Weryfikacja e-maila](/docs/features/email-verification).                                                                                                                                                                                                                                                                                               |
-| `/auth/forgot-password`, `/auth/reset-password` | `ForgotPasswordForm`, `ResetPasswordForm` | Zobacz [Resetowanie hasła](/docs/features/password-reset).                                                                                                                                                                                                                                                                                                     |
+| `/auth/forgot-password`, `/auth/reset-password` | `ForgotPasswordForm`, `ResetPasswordForm` | Zobacz [Resetowanie hasła](#password-reset).                                                                                                                                                                                                                                                                                                                   |
 | `/auth/two-factor`                              | `TwoFactorForm`                           | Zobacz [Uwierzytelnianie dwuskładnikowe](/docs/features/two-factor).                                                                                                                                                                                                                                                                                           |
 | `/auth/two-factor-setup`                        | `StaffTwoFactorSetup`                     | Krok, na który pracownik bez 2FA trafia z panelu administracyjnego; zobacz [Uwierzytelnianie dwuskładnikowe](/docs/features/two-factor#staff).                                                                                                                                                                                                                 |
 | `/auth/invite`                                  | `AcceptInvitation`                        | Otwiera link z zaproszenia; zobacz [Użytkownicy (panel administracyjny)](/docs/features/users-admin#invitations).                                                                                                                                                                                                                                              |
@@ -42,7 +44,39 @@ Każdy formularz i każdy endpoint Better Auth, który przyjmuje adres e-mail, a
 
 `/auth/sign-up` renderuje nad formularzem `SignUpIntro` (`custom/auth/sign-up-intro.tsx`), który zamiast opisu strony pokazuje pierwszy ze swoich wstępów pasujący do `redirect`, a `SignUpPending` rysuje szkielet tego wstępu przez `SignUpIntroPending`. `SIGN_UP_INTROS`, obok `SignUpIntroPending` w `custom/auth/sign-up-intro-pending.tsx`, wskazuje `key`, szkielet i przekierowania, do których pasuje każdy wstęp, a `sign-up-intro.tsx` przypisuje każdemu kluczowi jego wstęp. Jedynym wstępem jest podsumowanie zamówienia pakietu wybranego na stronie głównej, które dodaje funkcja licencji ([Licencje](/docs/features/licences)); w witrynie zbudowanej bez funkcji licencji strona zachowuje opis.
 
-Po udanym logowaniu `finishSignIn` z `useAuthRedirect` usuwa dane poprzedniego użytkownika z pamięci podręcznej zapytań, czyści pamięć podręczną routera, a następnie przechodzi do `/auth/callback`, zachowując `redirect`. Błędy Better Auth zwracane jako `?error=` na `/auth/sign-in` wyświetlają odpowiedni komunikat z `auth.errors`.
+## Guardy tras [#route-guards]
+
+`src/integrations/better-auth/auth.routes.ts` eksportuje guardy używane w `beforeLoad`:
+
+| Guard                        | Używany w                               | Działanie                                                                                                                                             |
+| ---------------------------- | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `requireSignedIn`            | layout `/app`                           | Bez sesji przekierowuje na `/auth/sign-in`, ze stroną jako `redirect`                                                                                 |
+| `requireAdmin`               | layout `/admin`, `/preview/landing`     | Dodatkowo przekierowuje na `/app` bez uprawnienia `admin: ["access"]`, a pracownika bez uwierzytelniania dwuskładnikowego na `/auth/two-factor-setup` |
+| `requirePermission`          | każda strona panelu, `/preview/landing` | Dodatkowo przekierowuje na `/admin` bez własnego uprawnienia strony                                                                                   |
+| `requireStaffTwoFactorSetup` | `/auth/two-factor-setup`                | Wymaga sesji i kieruje użytkownika, który nie musi konfigurować drugiego składnika, na `redirect` albo, zależnie od roli, na `/admin` lub `/app`      |
+| `redirectIfSignedIn`         | `/auth/sign-in`, `/auth/sign-up`        | Kieruje zalogowanego użytkownika na `redirect` albo na `/admin` lub `/app`                                                                            |
+| `redirectIfVerified`         | `/auth/verify-email`                    | Kieruje sesję z potwierdzonym adresem na `redirect` albo, zależnie od roli, na `/admin` lub `/app`                                                    |
+| `redirectAfterAuth`          | `/auth/callback`                        | Kieruje nową sesję na `redirect` albo, zależnie od roli, na `/admin` lub `/app`                                                                       |
+
+`requireSignedIn` i `requireAdmin` używają sesji, dopóki jest świeża, i sprawdzają ją ponownie, gdy się zestarzeje albo funkcja serwerowa ją odrzuci, `redirectAfterAuth` zawsze sprawdza ją ponownie, `redirectIfSignedIn` korzysta z sesji z cache, a każdy guard, gdy zmienia się zalogowany użytkownik, usuwa dane poprzedniego użytkownika z cache zapytań i zachowuje [publiczne zapytania](/docs/conventions/data-fetching#public-queries).
+
+## Logowanie
+
+1. `SignInForm` wywołuje `signIn.email` z klienta Better Auth.
+2. Odmowa zostaje nad przyciskiem jako krótki alert do następnej próby. Przy błędnym adresie e-mail lub haśle wyróżniony zostaje link **Nie pamiętasz hasła?** obok etykiety pola hasła, który prowadzi do `/auth/forgot-password` z wpisanym adresem i `redirect`. Konto z niepotwierdzonym adresem dostaje `EMAIL_NOT_VERIFIED`, Better Auth wysyła nowy link weryfikacyjny (`sendOnSignIn`) w języku strony logowania i z jej `redirect`, a formularz otwiera `/auth/verify-email` z adresem e-mail, `redirect` i `unverified`.
+3. Konto z uwierzytelnianiem dwuskładnikowym dostaje `twoFactorRedirect`; `SignInForm` otwiera `/auth/two-factor`, zachowując `redirect`.
+4. Po sukcesie `finishSignIn` z `useAuthRedirect` usuwa dane poprzedniego użytkownika z cache zapytań, czyści cache routera, a następnie przechodzi na `/auth/callback`, które kieruje dalej na `redirect` albo do panelu właściwego dla roli.
+
+Błędy, które Better Auth zgłasza przez przekierowanie, trafiają jako `?error=` na `/auth/sign-in` i są wyświetlane z `auth.errors`.
+
+## Rejestracja i weryfikacja adresu e-mail
+
+1. `SignUpForm` waliduje `signUpWithPasswordSchema` i wywołuje `signUpWithPasswordMutation`, funkcję serwerową z limitem żądań, która wywołuje `auth.api.signUpEmail`.
+2. Better Auth tworzy użytkownika i wywołuje `sendVerifyEmail` z `callbackURL` formularza, czyli zlokalizowaną ścieżką `/auth/callback` z `redirect`. E-mail zawiera link do `/auth/verify-email` w tym serwisie, w języku adresu zwrotnego i z jego `redirect`, a także z `token`. Ponowna rejestracja z niezweryfikowanym adresem zaczyna tę rejestrację od nowa z nowym imieniem i hasłem (`restartUnconfirmedSignUp`) i wysyła nowy link, a ze zweryfikowanym – e-mail o istniejącym koncie. Limit e-maili weryfikacyjnych na jeden adres na godzinę wynosi <RepositoryFact name="recipientEmailsPerHour" />; kolejne żądania niczego nie wysyłają.
+3. Żadna rejestracja nie dostaje sesji: formularz przechodzi na `/auth/verify-email?email=…` z `redirect`, ten sam ekran bez względu na to, czy adres jest nowy, potwierdzony, czy nie. Dopóki odwiedzający czeka tam niezalogowany, strona sprawdza sesję co <RepositoryFact name="verificationPollSeconds" unit="second" /> i sama przechodzi dalej, gdy link otwarty w innej karcie zaloguje przeglądarkę.
+4. Otwarcie linku: `beforeLoad` trasy przekazuje token do `/api/auth/verify-email`. Better Auth go weryfikuje, loguje użytkownika i wraca na `/auth/verify-email?verified=true`, które prowadzi dalej do `redirect`. Niepoprawny lub wygasły link wraca z `error`, a strona proponuje wysłanie nowego na adres zapisany w linku.
+
+Logowanie hasłem wymaga potwierdzonego adresu (`requireEmailVerification: true`). Sesja z GitHuba lub Google z niepotwierdzonym adresem czeka na niego, zanim dostanie klucz licencyjny, portal klienta Polara i płatne lekcje. Zobacz [Weryfikacja e-maila](/docs/features/email-verification).
 
 ## Rejestracja ze znanym adresem [#signing-up-with-a-known-address]
 
@@ -60,33 +94,49 @@ Niepotwierdzone konto nie dowodzi, że jego hasło, powiązanie z GitHubem lub G
 
 Logowanie do niezweryfikowanego konta zwraca `EMAIL_NOT_VERIFIED`, a `emailVerification.sendOnSignIn` wysyła nowy link w języku strony logowania, z której przyszło żądanie, i z jej `redirect`. `SignInForm` przechodzi do `/auth/verify-email?unverified=true`, gdzie strona informuje, że nowy link został wysłany na ten adres, i oferuje przycisk **Wyślij link ponownie**. Przy błędnym haśle wraca zwykły błąd `INVALID_EMAIL_OR_PASSWORD` i nic nie jest wysyłane.
 
-## Guardy tras
+## Reset hasła [#password-reset]
 
-`src/integrations/better-auth/auth.routes.ts` eksportuje guardy używane w `beforeLoad`:
+### Prośba o link
 
-- `requireSignedIn` chroni `/app` i przekierowuje do `/auth/sign-in`, przekazując stronę jako `redirect`. Jeśli przeglądarka miała sesję, dodaje `error=SESSION_EXPIRED`, a strona logowania informuje, że sesja wygasła, i podaje stronę, na którą wróci.
-- `requireAdmin` chroni `/admin`; zalogowany użytkownik bez uprawnienia `admin: ["access"]` trafia do `/app`.
-- `redirectIfSignedIn` kieruje zalogowanych użytkowników ze stron logowania i rejestracji do `redirect` albo do ich panelu.
-- `redirectAfterAuth` obsługuje `/auth/callback`.
+`/auth/forgot-password` wyświetla `ForgotPasswordForm` z adresem wypełnionym na podstawie `?email=`, ustawianego przez link **Nie pamiętasz hasła?** obok etykiety pola hasła na stronie logowania. Formularz wywołuje `requestPasswordReset` (`src/modules/verification/use-cases/request-password-reset.ts`, z limitem `RATE_LIMITS.SENSITIVE`) z `redirectTo` ustawionym na `/auth/reset-password` w bieżącym języku, zachowując `redirect`. Następnie Better Auth wywołuje `sendResetPasswordEmail`, który wysyła szablon `ResetPasswordEmail`; link działa przez <RepositoryFact name="emailLinkHours" unit="hour" /> (`resetPasswordTokenExpiresIn`), o czym informuje e-mail. Limit e-maili resetu hasła wynosi <RepositoryFact name="recipientEmailsPerHour" /> na adres na godzinę (`withinRecipientRateLimit`); gdy adres go wyczerpie, funkcja serwerowa niczego nie wysyła i podaje, kiedy spróbować ponownie. Po wysłaniu żądania formularz ustępuje miejsca potwierdzeniu, które podaje adres, nie zdradzając, czy jest z nim powiązane konto, z przyciskiem **Wyślij link ponownie** dostępnym po odliczeniu <RepositoryFact name="resendCooldownSeconds" unit="second" /> i przyciskiem **Użyj innego adresu e-mail**.
 
-Guardy odczytują sesję przez `getCurrentSessionQuery`, a gdy zmienia się zalogowany użytkownik, usuwają dane poprzedniego użytkownika z pamięci podręcznej zapytań i zachowują [publiczne zapytania](/docs/conventions/data-fetching#public-queries). Strona [Przepływy uwierzytelniania](/docs/guides/auth-flows#return-path) opisuje, jak `redirect` przechodzi przez logowanie, rejestrację, OAuth i weryfikację dwuskładnikową.
+### Ustawienie nowego hasła
 
-## Funkcje serwerowe
+Link z e-maila otwiera `/auth/reset-password?token=…`. Bez tokenu albo z `?error=` strona pokazuje komunikat o nieprawidłowym linku i odnośnik z powrotem do `/auth/forgot-password`. Z tokenem `ResetPasswordForm` wywołuje `resetPassword` (z limitem `RATE_LIMITS.TOKEN`) i przechodzi do `/auth/sign-in`, zachowując `redirect`, więc kupujący, który zapomniał hasła w trakcie zakupu, wraca do płatności. Jeśli w chwili wysłania formularza link został już użyty albo wygasł, strona zastępuje formularz tym samym komunikatem o nieważnym linku i linkiem do nowego (`?error=INVALID_TOKEN`) i nie zmienia hasła. Ponieważ `revokeSessionsOnPasswordReset` jest włączone, wszystkie istniejące sesje tego użytkownika zostają zakończone. Następnie `onPasswordReset` wysyła w tle `PasswordChangedEmail` w języku strony resetu: informuje, że hasło zostało zmienione, a wszystkie sesje zakończone, zawiera link do logowania i prosi osobę, która tej zmiany nie wprowadziła, o zresetowanie hasła i napisanie na `CONTACT_EMAIL` (zgodnie z OWASP Forgot Password Cheat Sheet). Nieudana wysyłka trafia do logów, a nowe hasło zostaje zachowane.
 
-Funkcje serwerowe korzystają z middleware z `auth.middleware.ts`: `authorized()` wymaga sesji, `authorized({ user: ["list"] })` dodatkowo sprawdza uprawnienie, a `withRateLimit(kind, RATE_LIMITS.SENSITIVE)` ogranicza liczbę wywołań na adres IP klienta.
+### Inne zmiany hasła
 
-```ts
-export const signOutUser = createServerFn({ method: "POST" })
-  .middleware([authorized()])
-  .handler(({ context }) => auth.api.signOut({ headers: context.requestHeaders }))
-```
+- Zalogowani użytkownicy zmieniają hasło w sekcji **Ustawienia → Bezpieczeństwo** ([Ustawienia konta](/docs/features/settings)).
+- Administratorzy ustawiają hasło innego użytkownika z tabeli użytkowników ([Użytkownicy (panel administracyjny)](/docs/features/users-admin)).
 
-Role to `admin`, `editor` i `customer` (domyślna dla nowych użytkowników). Redaktor zajmuje się w panelu administracyjnym kursami, newsletterem i blogiem.
+## Ścieżka powrotu [#return-path]
+
+Odwiedzający, który otwiera chronioną stronę bez zalogowania, powinien po zalogowaniu trafić właśnie na tę stronę. Dlatego każda strona uwierzytelniania przyjmuje parametr URL `redirect`, zadeklarowany raz jako `authSearchSchema` w `auth.zod.ts`. Musi to być ścieżka wewnętrzna (`callbackPathSchema`); wszystko inne jest odrzucane. Ścieżka ze znakiem sterującym lub ukośnikiem wstecznym w dowolnym miejscu też jest odrzucana, ponieważ parser adresów URL usuwa te znaki albo odczytuje je inaczej.
+
+- `requireSignedIn` kieruje odwiedzającego na `/auth/sign-in?redirect=` z otwartą przez niego stroną.
+- Strony uwierzytelniania zachowują `redirect` w linkach między logowaniem a rejestracją, w drodze na `/auth/two-factor`, `/auth/verify-email` i `/auth/forgot-password`, w e-mailach resetu hasła i weryfikacji, przy powrocie do logowania po resecie i w adresach zwrotnych OAuth.
+- Gdy sesja zalogowanego odwiedzającego się kończy, `requireSignedIn` dodaje `error=SESSION_EXPIRED`, a strona logowania pokazuje **Sesja wygasła** i podaje stronę z `redirect` pod nazwą z menu klienta lub administratora.
+- `/auth/callback` kieruje dalej na `redirect`, a gdy go brak, do panelu właściwego dla roli. Zalogowany odwiedzający, który otworzy logowanie lub rejestrację, trafia tam tą samą drogą.
+
+Komponenty uwierzytelniania pobierają go z `useAuthRedirect` w `src/hooks/use-auth-redirect.ts`:
+
+| Składowa                 | Zastosowanie                                                                                                                                                                                |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `redirect`               | Strona, na którą trafia się po zalogowaniu, dla linków i nawigacji między stronami uwierzytelniania                                                                                         |
+| `hrefWithRedirect(page)` | Zlokalizowany URL do `/auth/callback`, `/auth/sign-in` lub `/auth/reset-password` zachowujący `redirect`, przekazywany do Better Auth jako `callbackURL`, `errorCallbackURL` i `redirectTo` |
+| `finishSignIn()`         | Usuwa dane poprzedniego użytkownika z cache zapytań, czyści cache routera i przechodzi na `/auth/callback` po zalogowaniu lub weryfikacji dwuskładnikowej                                   |
+
+## Wylogowanie
+
+`useSignOut` (`src/hooks/use-sign-out.ts`) uruchamia `signOutUserMutation`, zamyka otwarte komunikaty, usuwa dane konta z cache zapytań, przechodzi do `/auth/sign-in`, czyści cache routera i wyświetla komunikat, że wylogowano. Widżet użytkownika w panelu administracyjnym oraz pasek boczny `/app` wyświetlają własny `SignOutButton`, który z niego korzysta.
 
 ## Powiązane przewodniki
 
-- [Przepływy uwierzytelniania](/docs/guides/auth-flows)
+- [Uwierzytelnianie dwuskładnikowe](/docs/features/two-factor)
+- [Logowanie przez GitHuba i Google](/docs/features/oauth)
 - [Role i uprawnienia](/docs/guides/roles-and-permissions)
 - [Better Auth](/docs/integrations/better-auth)
+- [Lista kontrolna bezpieczeństwa](/docs/guides/security-checklist)
+- [Szablony e-maili](/docs/guides/email-templates)
 - [Better Auth kontra Clerk kontra Auth.js w 2026](/blog/better-auth-vs-clerk-vs-authjs)
 - [Migracja na Better Auth z Clerk lub Auth.js](/blog/migrate-to-better-auth)

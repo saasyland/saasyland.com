@@ -1,7 +1,7 @@
 ---
-title: "Modèles de tarification"
-description: "Comment les forfaits sont tarifés : les produits Polar, les remises régionales, l’instantané des prix que le Worker écrit dans chaque page et la devise de la boutique. L’administration n’a pas encore d’écran de tarification."
-metaTitle: "Tarification : forfaits, prix et remises"
+title: "Prix et tarifs régionaux"
+description: "Comment les forfaits sont tarifés : les produits Polar, les remises régionales, l’instantané des prix que le Worker écrit dans chaque page et la devise de la boutique."
+metaTitle: "Prix et tarifs régionaux : forfaits et remises"
 metaDescription: "Tarification des forfaits : produits Polar, remises régionales, instantané des prix et devise de la boutique, sans écran de tarification pour l’instant."
 ---
 
@@ -20,7 +20,7 @@ Les forfaits sont tarifés dans Polar, et le site y lit ses prix. L’administra
 ## Devise et prix
 
 - **Devise de la boutique** : `DEFAULT_CURRENCY_CODE` dans `src/modules/_core/constants/pricing.ts`. Pour facturer dans une autre devise, modifiez-la à cet endroit ; elle n’est définie nulle part ailleurs. Elle se trouve à côté des constantes de tarification plutôt que dans `currency.ts`, afin que la page d’accueil ne charge pas le catalogue `CURRENCIES`.
-- **Ce qu’elle change** : `CURRENCY_FORMAT`, et avec lui le tarif horaire du conseil et tout montant affiché par le site dont Polar ne fixe pas le prix ; la devise que `polar:verify` attend de chaque prix de forfait ; les commandes dont le paiement est déduit du prix d’une mise à niveau ; et la `currency` par défaut de la table D1 `product`, qu’aucun écran n’utilise (`product.schema.ts`, `createProduct` ; voir [Produits](/docs/features/products)). Le tableau de bord d’administration affiche les revenus dans la devise dans laquelle chaque commande a été payée, quelle que soit la devise de la boutique.
+- **Ce qu’elle change** : `CURRENCY_FORMAT`, et avec lui le tarif horaire du conseil et tout montant affiché par le site dont Polar ne fixe pas le prix ; la devise que `polar:verify` attend de chaque prix de forfait ; les commandes dont le paiement est déduit du prix d’une mise à niveau ; et la `currency` par défaut de la table D1 `product`, qu’aucun écran n’utilise (`product.schema.ts`, `createProduct`). Le tableau de bord d’administration affiche les revenus dans la devise dans laquelle chaque commande a été payée, quelle que soit la devise de la boutique.
 - **Ce qu’elle ne change pas** : un prix de forfait s’affiche dans la devise de son prix Polar (`tierPriceFormat` dans `license.pricing.ts`) ; réglez donc les prix Polar dans la devise de la boutique. `Intl.NumberFormat` arrondit les prix à l’unité mineure de la devise, car il connaît le nombre de décimales de chaque devise ISO 4217 ; les prix régionaux sont déjà des unités entières, car `regionalAmount` les arrondit à l’inférieur. Les versements aux affiliés restent en `AFFILIATE_TERMS.PAYOUT_CURRENCY`, les dollars américains dans lesquels Affonso effectue ses versements.
 
 ## Pages associées

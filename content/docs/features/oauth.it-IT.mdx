@@ -1,5 +1,5 @@
 ---
-title: "Provider OAuth"
+title: "Accesso con GitHub e Google"
 description: "Accesso con GitHub e Google tramite i provider social di Better Auth."
 metaTitle: "Accesso OAuth con GitHub e Google"
 metaDescription: "Accesso con GitHub e Google tramite i provider social di Better Auth: come funziona il flusso e come configurare le credenziali di ogni provider."
@@ -24,7 +24,7 @@ socialProviders: {
 
 Quando il callback apre una sessione per un account con l’autenticazione a due fattori, il plugin `social-two-factor` la trasforma nella verifica a due fattori di Better Auth e porta prima il browser su `/auth/two-factor`, conservando `redirect` ([Autenticazione a due fattori](/docs/features/two-factor#sign-in-challenge)). `disableIdTokenSignIn` disattiva l’accesso con un ID token di Google, che aprirebbe una sessione senza passare dal callback.
 
-`accountLinking` è attivo, quindi un accesso social si collega a un utente esistente con la stessa email. I token del provider sono salvati cifrati nella tabella `account`.
+`accountLinking` è attivo: un accesso con GitHub o Google si collega a un account esistente con lo stesso indirizzo solo quando il provider conferma l’indirizzo e anche l’account lo ha confermato; altrimenti la pagina di accesso mostra il messaggio `accountNotLinked`. I token del provider sono salvati cifrati nella tabella `account`.
 
 ## Configurazione dei provider
 
@@ -37,4 +37,4 @@ Le credenziali GitHub autenticano anche la richiesta del numero di stelle del re
 ## Guide correlate
 
 - [Variabili d’ambiente](/docs/getting-started/environment-variables)
-- [Autenticazione](/docs/features/authentication)
+- [Accesso e registrazione](/docs/features/authentication)

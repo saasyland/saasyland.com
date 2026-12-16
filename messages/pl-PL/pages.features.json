@@ -86,7 +86,8 @@
     "rowReorder": "Wiersze, na przykład w katalogu kursów, przesuwa się przeciąganiem albo klawiszami strzałek, a nowa kolejność jest widoczna od razu.",
     "newsletterEditor": "Napisz każdy numer w każdym języku, sprawdź podgląd i wyślij go przez Resend w partiach, których ani ponowna próba, ani drugie kliknięcie nie wyślą dwa razy.",
     "catalogue": "Strona kursów pokazuje wszystkie opublikowane kursy w kolejności ustalonej w panelu administracyjnym.",
-    "changelog": "Każdy pull request dodaje swój wpis we wszystkich językach, z datą commita, który wprowadza go do gałęzi main."
+    "changelog": "Każdy pull request dodaje swój wpis we wszystkich językach, z datą commita, który wprowadza go do gałęzi main.",
+    "landingPage": "Strona pod / wyświetla sekcje wymienione w jednym pliku JSON, w jego kolejności, więc przeniesienie albo usunięcie sekcji zmienia tylko ten plik, a sama strona jest prerenderowana jako statyczna."
   },
   "cta": {
     "title": "Zacznij od części, które już działają.",

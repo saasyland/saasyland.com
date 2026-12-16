@@ -193,7 +193,7 @@ Si vous vendez à des entreprises, le modèle d’organisation compte plus que l
 
 **Comment vérifier.** Trouvez une requête qui liste les données d’un locataire et cherchez le filtre par locataire dans la requête elle-même, pas dans le composant qui affiche le résultat. Cherchez un test qui se connecte en tant que membre d’une organisation et tente de lire les données d’une autre. Si le kit utilise la sécurité au niveau des lignes de la base de données, lisez les politiques.
 
-**Ce que nous faisons.** saasyland.com est mono-locataire : il vend à des particuliers et n’a pas d’organisations, et la [page Organisations](/docs/features/organizations) le dit. Le multi-locataire est prévu dans le configurateur, mais n’est pas encore disponible. Si vous avez besoin d’équipes aujourd’hui, un kit qui les livre devrait l’emporter sur ce point.
+**Ce que nous faisons.** saasyland.com est mono-locataire : il vend à des particuliers et n’a pas d’organisations, et la [page Rôles et permissions](/docs/guides/roles-and-permissions#roles-are-global) le dit. Le multi-locataire est prévu dans le configurateur, mais n’est pas encore disponible. Si vous avez besoin d’équipes aujourd’hui, un kit qui les livre devrait l’emporter sur ce point.
 
 ## 8. Les langues, les e-mails et le reste de la production
 
@@ -338,6 +338,6 @@ Lisez le code source de l’application de référence, puis choisissez vos opti
 - Le format agents.md : [agents.md](https://agents.md)
 - Les types et les agents de codage : Evil Martians, [Type errors cost our coding agents under 1% of their time](https://evilmartians.com/chronicles/type-errors-cost-our-coding-agents-under-one-percent-of-their-time), 24 novembre 2026, lu le 12 décembre 2026
 - Les prix, les licences et les modèles de mise à jour des autres kits : notre [comparatif des kits de démarrage TanStack Start](/blog/best-tanstack-start-saas-starter-kits), vérifié le 17 novembre 2026, et nos comparatifs de [ShipFast](/blog/shipfast-alternative-for-engineers), [MakerKit](/blog/makerkit-alternative-for-engineers), [supastarter](/blog/supastarter-alternative) et [Open SaaS](/blog/saasy-land-vs-open-saas), chacun avec ses propres sources et sa date
-- SaaSy Land : les pages [Documentation de la CLI](/docs/cli), [Notes de version](/docs/cli/releases), [Licence](/licence), [Conditions de remboursement](/refunds), [Paiements](/docs/features/payments) et [Organisations](/docs/features/organizations), la [feuille de route](/docs/project/roadmap), et `src/modules/order/use-cases/record-order.ts` dans [le dépôt public](https://github.com/saasyland/saasyland.com)
+- SaaSy Land : les pages [Documentation de la CLI](/docs/cli), [Notes de version](/docs/cli/releases), [Licence](/licence), [Conditions de remboursement](/refunds), [Paiements](/docs/features/payments) et [Rôles et permissions](/docs/guides/roles-and-permissions#roles-are-global), la [feuille de route](/docs/project/roadmap), et `src/modules/order/use-cases/record-order.ts` dans [le dépôt public](https://github.com/saasyland/saasyland.com)
 
 _Écrit par Piotr J. Borowiecki, qui construit SaaSy Land. L’état de SaaSy Land est celui du 4 décembre 2026, et la feuille de route bouge ; les cartes tarifaires et le configurateur montrent toujours l’état actuel. Si quelque chose ici est périmé ou faux, dites-le-moi et je le corrigerai._

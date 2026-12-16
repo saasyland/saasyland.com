@@ -397,7 +397,7 @@ saasyland.com uruchamia Better Auth na Workerze Cloudflare z D1, więc oto, co d
 - **Czas CPU.** Haszowanie to najdroższa część uwierzytelniania w Workers. Uwagi o bcrypt powyżej obowiązują i to samo dotyczy domyślnego algorytmu Better Auth: zmierz logowanie w swoim planie przed przełączeniem, a nie po nim.
 - **Limity żądań.** Limiter Better Auth potrzebuje magazynu. Przewodnik Better Auth dla Cloudflare odradza Workers KV jako `secondaryStorage`, bo KV „cannot meet the `secondaryStorage` contract”; saasyland.com trzyma swoje liczniki w D1. Spodziewaj się, że pierwsza godzina po przełączeniu będzie wyglądać jak zalew logowań wszystkich użytkowników naraz, i upewnij się, że Twoje limity to wytrzymają.
 
-[Strona o integracji z Better Auth](/docs/integrations/better-auth) omawia całą konfigurację krok po kroku, a strony [Uwierzytelnianie](/docs/features/authentication), [Dostawcy OAuth](/docs/features/oauth) i [Sesje](/docs/features/sessions) opisują poszczególne części. Jeśli w tym samym czasie przenosisz na Workers resztę stacku, nasz przewodnik [SaaS na Cloudflare Workers z D1, KV i R2 na produkcji](/blog/saas-on-cloudflare-workers-d1-kv-r2) omawia wszystko poza uwierzytelnianiem.
+[Strona o integracji z Better Auth](/docs/integrations/better-auth) omawia całą konfigurację krok po kroku, a strony [Logowanie i rejestracja](/docs/features/authentication), [Logowanie przez GitHuba i Google](/docs/features/oauth) i [Sesje](/docs/features/sessions) opisują poszczególne części. Jeśli w tym samym czasie przenosisz na Workers resztę stacku, nasz przewodnik [SaaS na Cloudflare Workers z D1, KV i R2 na produkcji](/blog/saas-on-cloudflare-workers-d1-kv-r2) omawia wszystko poza uwierzytelnianiem.
 
 ## Co bierzesz na siebie po przenosinach
 

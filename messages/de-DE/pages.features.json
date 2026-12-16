@@ -86,7 +86,8 @@
     "rowReorder": "Zeilen, etwa im Kurskatalog, lassen sich per Drag-and-Drop oder mit den Pfeiltasten verschieben, und die neue Reihenfolge erscheint sofort.",
     "newsletterEditor": "Schreibe jede Ausgabe in jeder Sprache, sieh sie dir in der Vorschau an und verschicke sie über Resend in Stapeln, die weder ein erneuter Versuch noch ein zweiter Klick doppelt verschickt.",
     "catalogue": "Die Kursseite listet jeden veröffentlichten Kurs in der Reihenfolge auf, die im Adminbereich festgelegt ist.",
-    "changelog": "Jeder Pull-Request bringt seinen Eintrag in jeder Sprache mit, datiert nach dem Commit, mit dem er in main landet."
+    "changelog": "Jeder Pull-Request bringt seinen Eintrag in jeder Sprache mit, datiert nach dem Commit, mit dem er in main landet.",
+    "landingPage": "Die Seite unter / rendert die Abschnitte, die eine JSON-Datei auflistet, in deren Reihenfolge, sodass das Verschieben oder Entfernen eines Abschnitts nur diese Datei ändert, und sie wird als statische Seite vorgerendert."
   },
   "cta": {
     "title": "Fang mit den Teilen an, die schon funktionieren.",

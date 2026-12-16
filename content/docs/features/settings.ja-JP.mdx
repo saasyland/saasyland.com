@@ -1,5 +1,5 @@
 ---
-title: "設定"
+title: "アカウント設定"
 description: "/app/settings と /admin/settings の画面です。環境設定、ニュースレター、メールアドレス、パスワード、二段階認証、連携アカウント、セッション、アカウントの削除を扱います。"
 metaTitle: "顧客と管理者のアカウント設定"
 metaDescription: "/app/settings と /admin/settings の画面で、環境設定、ニュースレター、メール、パスワード、二段階認証、連携アカウント、セッション、アカウント削除を扱います。"
@@ -30,7 +30,7 @@ metaDescription: "/app/settings と /admin/settings の画面で、環境設定�
 - `business_profile` テーブル（`src/modules/business-profile`）は `BUSINESS_PROFILE_ID` の 1 行だけを持ち、この行はテーブルを作るマイグレーションが挿入します。名称とサポート用メールアドレスの初期値は `APP_NAME` と `CONTACT_EMAIL` で、所在地は空、ロゴはありません。
 - **プロフィールを保存** は `updateBusinessProfile` を呼びます。3 つの項目の前後の空白を取り除き、`businessProfileZodSchemas.updateBusinessProfile` で検証します。名称は `BUSINESS_NAME_MAX_LENGTH` 文字以内、メールアドレスは有効な形式、所在地は `BUSINESS_ADDRESS_MAX_LENGTH` 文字以内で、入力した行のまま保存されます。
 - **ロゴをアップロード** は、選んだ画像をブラウザーで `encodeContainedImage`（`src/lib/image-encoding.ts`）により長辺が `BUSINESS_LOGO_MAX_SIDE` に収まるまで縮小し、縦横比と透明部分を保ったまま WebP、WebP をエンコードできないブラウザーでは PNG にします。`uploadBusinessLogo`（レート制限あり）はそれを R2 の `logos/<logoId>.<extension>` に保存してキーを記録し、置き換えた古いロゴを削除します。**ロゴを削除** は `removeBusinessLogo` を呼びます。ロゴは `serveBusinessLogo` が `/media/logos/` 配下で配信します。[Cloudflare R2](/docs/integrations/cloudflare-r2) を参照してください。**ロゴを削除** は、削除する前に確認を求めます。
-- これらのカード以外で、まだプロフィールを読む箇所はありません。フッター、メール、法務ページ、構造化データは引き続き `src/presentation/branding` の定数を表示します。
+- サイトが送るメールの返信先は、プロフィールのサポート用メールアドレス（`getSupportEmail`）です。ただし、注文や撤回についてサイトが事業者に送る通知は、購入者に返信します。フッター、法務ページ、構造化データは `src/presentation/branding` の定数を表示します。
 
 ## 環境設定
 
@@ -77,6 +77,24 @@ metaDescription: "/app/settings と /admin/settings の画面で、環境設定�
 **アカウントを削除** は現在のパスワードを求めるダイアログを開き（パスワードのないアカウントでは何も求めません）、`requestAccountDeletion`（ログイン必須、レート制限）を呼び出します。Better Auth がパスワードを確認して `sendDeleteAccountVerification` を呼び出し、`sendDeleteAccountEmail` が `/app/settings/delete-account?token=…` へのリンクをページの言語でメール送信します。リンクは `EMAIL_LINK_LIFETIME_HOURS` の間有効です。そのページ（`src/routes/app.settings_.delete-account.tsx`）はログインが必要な `/app` の配下にあり、削除の影響をもう一度示して、**アカウントを削除する** が押されたときにだけアカウントを削除します。`confirmAccountDeletion`（ログイン必須、トークンとしてレート制限）がトークンを Better Auth の `deleteUser` に渡し、`deleteUser` がユーザーとそのセッションを削除して Cookie を失効させます。その後ページはクエリキャッシュからアカウントのデータを削除し、ホームページへ移動して削除したことを伝えます。別の場所で開いたリンクは先にログインを求め、トークンのないページは設定へ戻る道を示します。リンクを開いただけでは何も起こらないため、リンクをたどるメールスキャナーがアカウントを削除することはありません。
 
 ユーザーを削除すると、そのセッション、ログイン方法、二段階認証の行、コースの進捗も連鎖して削除されます。ライセンス、Polar の注文とサブスクリプションのコピー、および撤回の意思表示は、[プライバシーポリシー](/privacy)のとおり、ユーザーを外したまま行が残り、有効なライセンスは先に取り消されます（[ライセンス](/docs/features/licences#records-and-refunds)）。
+
+## ユースケース
+
+`src/modules/account` は Better Auth の `account` テーブル（`account.schema.ts`）を所有します。ユーザーに紐づく認証情報または OAuth プロバイダーごとに 1 行あり、その中の OAuth トークンは暗号化されています。
+
+| ユースケース                       | ミドルウェア             | 利用箇所                                                                                        |
+| ---------------------------------- | ------------------------ | ----------------------------------------------------------------------------------------------- |
+| `signUpWithPassword`               | レート制限               | `SignUpForm`                                                                                    |
+| `signOutUser`                      | ログイン必須             | `useSignOut`                                                                                    |
+| `changePassword`                   | ログイン必須、レート制限 | `PasswordCard`                                                                                  |
+| `setPassword`                      | ログイン必須、レート制限 | `PasswordCard`                                                                                  |
+| `changeEmail`                      | ログイン必須、レート制限 | `ChangeEmailForm`                                                                               |
+| `listAccounts`                     | ログイン必須             | `PasswordCard`、`TwoFactorCard`、`ConnectedAccountsCard`、`DeleteAccountCard`、`AccountSummary` |
+| `unlinkAccount`                    | ログイン必須、レート制限 | `ConnectedAccountsCard`                                                                         |
+| `updateUser`                       | ログイン必須             | 設定の **名前** の行                                                                            |
+| `sendChangeEmailConfirmationEmail` | Better Auth のフック     | `auth.server.ts` の `user.changeEmail`                                                          |
+
+`sendChangeEmailConfirmationEmail` は、Better Auth が発行した確認リンクを含む `ChangeEmailConfirmationEmail` を現在のアドレスへ送信します。`listAccounts` は、`authorized` がセッションを読んだあとに、各ログイン方法の行 ID、プロバイダー、作成日を `account` テーブルから古い順にトークンなしで読み取ります（Better Auth の `listUserAccounts` はセッションをもう一度読んでいました）。`unlinkAccount` は行 ID を Better Auth の `unlinkAccount` に渡します。Better Auth は最後の 1 つの連携解除を拒否します。
 
 ## スケルトン
 

@@ -6,23 +6,26 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import {
   duplicateSnippetProblems,
   mdxProblems,
+  metaProblems,
   pageProblems,
   postCodeProblems,
   pullRequestEntryProblems,
   sourcePages,
 } from "~/scripts/check-content"
 
-const API_SURFACE = "content/docs/features/api-surface"
-const API_SURFACE_LABEL = "docs/features/api-surface.pl-PL.mdx"
+const API_LAYER = "content/docs/architecture/api-layer"
+const API_LAYER_LABEL = "docs/architecture/api-layer.pl-PL.mdx"
 const CLI_API_ROW = 'name="cliApiBasePath"'
 const EXAMPLE_LABEL = "docs/example.de-DE.mdx"
+const META_LABEL = "docs/example/meta.de-DE.json"
+const META_SLUGS_CHANGED = `Changed navigation slugs in ${META_LABEL}`
 const JAPANESE_LABEL = "docs/example.ja-JP.mdx"
 const MERGED_PULL_REQUEST = "201"
 const ENTRY_LABEL = "changelog/202.de-DE.mdx"
 const POST_LABEL = "blog/example.de-DE.mdx"
 const ENGLISH_ENTRY = "- Fixed: the checkout keeps the buyer's email address when they return from Polar.\n"
 
-const readApiSurface = (locale: string): string => readFileSync(`${API_SURFACE}.${locale}.mdx`, "utf8")
+const readApiLayer = (locale: string): string => readFileSync(`${API_LAYER}.${locale}.mdx`, "utf8")
 
 const page = (body: string): string =>
   `---\ntitle: "Pagina di prova nei risultati"\ndescription: "Descrizione di prova della pagina, abbastanza lunga da superare il minimo dei risultati di ricerca."\n---\n\n${body}\n`
@@ -55,18 +58,17 @@ describe("check-content", () => {
   })
 
   it("fails a translation that lost the CLI licence API row, as pl-PL and pt-BR had", () => {
-    const target = readApiSurface("pl-PL")
+    const target = readApiLayer("pl-PL")
       .split("\n")
       .filter((line) => !line.includes(CLI_API_ROW))
       .join("\n")
 
-    expect(mdxProblems({ label: API_SURFACE_LABEL, locale: "pl-PL", source: readApiSurface("en-US"), target })).toEqual([
-      `${API_SURFACE_LABEL} leaves out \`/*\` from the English page`,
-      `${API_SURFACE_LABEL} leaves out \`licenseApiHandlers\` from the English page`,
-      `${API_SURFACE_LABEL} leaves out \`license.api.ts\` from the English page`,
-      `${API_SURFACE_LABEL} leaves out \`saasyland\` from the English page`,
-      `${API_SURFACE_LABEL} leaves out <RepositoryFact name="cliApiBasePath"> from the English page`,
-      `${API_SURFACE_LABEL} has 4 table rows where the English page has 5`,
+    expect(mdxProblems({ label: API_LAYER_LABEL, locale: "pl-PL", source: readApiLayer("en-US"), target })).toEqual([
+      `${API_LAYER_LABEL} leaves out \`src/routes/api/cli.v1.*.ts\` from the English page`,
+      `${API_LAYER_LABEL} leaves out \`/*\` from the English page`,
+      `${API_LAYER_LABEL} leaves out \`licenseApiHandlers\` from the English page`,
+      `${API_LAYER_LABEL} leaves out <RepositoryFact name="cliApiBasePath"> from the English page`,
+      `${API_LAYER_LABEL} has 4 table rows where the English page has 5`,
     ])
   })
 
@@ -183,6 +185,22 @@ describe("check-content", () => {
 
   it("lets a translation translate the heading of the changes not on main yet", () => {
     expect(problemsOf({ source: ENGLISH_CHANGELOG_ENTRIES, target: GERMAN_CHANGELOG_ENTRIES })).toEqual([])
+  })
+})
+
+const navigation = (pages: readonly string[]): string => JSON.stringify({ pages })
+
+const ENGLISH_NAVIGATION = navigation(["---Payments---", "payments", "orders", "---Accounts---", "authentication"])
+
+const navigationProblemsOf = (pages: readonly string[]): string[] =>
+  metaProblems({ label: META_LABEL, locale: "de-DE", source: ENGLISH_NAVIGATION, target: navigation(pages) })
+
+describe("check-content navigation", () => {
+  it("accepts a navigation file that translates its separators, and fails one that moves a separator or a page", () => {
+    expect(navigationProblemsOf(["---Zahlungen---", "payments", "orders", "---Konten---", "authentication"])).toEqual([])
+    expect(navigationProblemsOf(["---Zahlungen---", "payments", "---Konten---", "orders", "authentication"])).toEqual([META_SLUGS_CHANGED])
+    expect(navigationProblemsOf(["---Zahlungen---", "orders", "payments", "---Konten---", "authentication"])).toEqual([META_SLUGS_CHANGED])
+    expect(navigationProblemsOf(["---Zahlungen---", "payments", "orders", "authentication"])).toEqual([META_SLUGS_CHANGED])
   })
 })
 

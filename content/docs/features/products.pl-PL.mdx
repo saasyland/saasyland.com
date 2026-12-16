@@ -1,5 +1,5 @@
 ---
-title: "Produkty"
+title: "Produkty i kody rabatowe"
 description: "Produkty w panelu administracyjnym: wszystkie produkty organizacji w Polarze, pobierane z Polara i przez niego tworzone, edytowane i archiwizowane, z cenami, kluczem licencyjnym i statusem oraz ze sprzedażą i przychodami z kopii zamówień."
 metaTitle: "Produkty: lista produktów z Polara w panelu"
 metaDescription: "Produkty z Polara w panelu administracyjnym: tworzenie, edycja i archiwizacja oraz ceny, klucze licencyjne, status, sprzedaż i przychody."
@@ -67,10 +67,6 @@ Ceny cykliczne, inne waluty, świadczenia takie jak klucze licencyjne oraz zdję
 - `deletePolarDiscount` (`product: ["delete"]`) pod pozycją **Usuń** w menu każdego wiersza usuwa kod po potwierdzeniu; zamówienia, w których go użyto, zachowują rabat.
 
 Kod obejmuje każdy produkt, którego strona płatności przyjmuje kody. `createCheckout` pozwala kupującemu wpisać kod, chyba że wywołujący wyłączy kody. Płatność licencji przyjmuje kody tylko przy pełnej cenie pakietu i wyłącza je przy cenie regionalnej albo cenie przejścia na wyższy pakiet, bo ta już obniża kwotę ([Licencje](/docs/features/licences#checkout)). Produkty, do których kod jest ograniczony, i datę początku ustawia się w panelu Polara.
-
-## Tabela produktów w D1
-
-`src/modules/product` nadal definiuje tabelę `product` z jej przypadkami użycia, a `src/modules/category` tabelę `category` (zobacz [Kategorie](/docs/features/categories)), ale żaden ekran ich nie odczytuje ani nie zapisuje, a płatność nigdy z nich nie korzystała: kupujący kupuje produkt w Polarze (zobacz [Licencje](/docs/features/licences)).
 
 ## Powiązane strony
 

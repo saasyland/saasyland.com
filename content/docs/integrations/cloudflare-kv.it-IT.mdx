@@ -25,7 +25,7 @@ Le voci non hanno una scadenza KV; le aggiorna la pianificazione. Il server di s
 - `readPriceSnapshot` legge la voce, con un `cacheTtl` di `PRICE_SNAPSHOT_CACHE_SECONDS`, e legge Polar stesso tramite `refreshPriceSnapshot` quando il namespace non ne contiene nessuna.
 - `refreshPriceSnapshot` riscrive la voce ogni volta che Polar invia un evento di prodotto o di sconto, tramite il suo elemento di `POLAR_EVENT_HANDLERS`.
 
-[Modelli di prezzo](/docs/features/pricing-models#where-prices-come-from) descrive cosa contiene lo snapshot e come lo usano le pagine.
+[Prezzi e prezzi regionali](/docs/features/pricing-models#where-prices-come-from) descrive cosa contiene lo snapshot e come lo usano le pagine.
 
 ## Token della GitHub App
 

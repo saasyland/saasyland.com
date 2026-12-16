@@ -41,12 +41,22 @@ export const ROLES = {
 }
 ```
 
-- `APP_STATEMENTS` liste une déclaration par ressource, triées par ressource : `admin` et `settings` pour la console d’administration et ses paramètres, `auditLog` pour son [journal d’audit](/docs/features/users-admin#audit-log), `blog` pour les articles du blog (`read` pour la liste et l’éditeur, `update` pour enregistrer un brouillon et `publish` pour ouvrir sa pull request), `newsletter` pour les abonnés et les numéros, `page` pour l’aperçu de la page d’accueil qu’intégrera le concepteur de pages une fois livré, `product` pour la page des produits, qui liste le catalogue Polar, et pour le module des produits, `category` pour les cas d’usage du module des catégories, qu’aucun écran n’utilise, `course` et `video` pour les cours, et `order` pour les commandes. `license` couvre les [outils de licence](/docs/features/licences#licence-tools-in-the-admin) de l’administration : attribuer une commande à un compte, renvoyer une confirmation d’achat et révoquer une licence.
+- `APP_STATEMENTS` liste une déclaration par ressource, triées par ressource : `admin` et `settings` pour la console d’administration et ses paramètres, `auditLog` pour son [journal d’audit](/docs/features/users-admin#audit-log), `blog` pour les articles du blog (`read` pour la liste et l’éditeur, `update` pour enregistrer un brouillon et `publish` pour ouvrir sa pull request), `newsletter` pour les abonnés et les numéros, `page` pour l’aperçu de la page d’accueil sous `/preview`, `product` pour la page des produits, qui liste le catalogue Polar, et pour le module des produits, `category` pour les cas d’usage du module des catégories, qu’aucun écran n’utilise, `course` et `video` pour les cours, et `order` pour les commandes. `license` couvre les [outils de licence](/docs/features/licences#licence-tools-in-the-admin) de l’administration : attribuer une commande à un compte, renvoyer une confirmation d’achat et révoquer une licence.
 - Les `defaultStatements` de Better Auth ajoutent les ressources `user` et `session` (par exemple `user: ["list", "set-role", "ban", "impersonate", "delete"]` et `session: ["list", "revoke"]`).
 - `admin` reçoit toutes les déclarations ainsi que les déclarations d’administration de Better Auth. `editor` reçoit `admin`, `blog`, `category`, `course`, `newsletter`, `page` et `video` : un éditeur travaille sur le blog, les cours et la newsletter dans la console d’administration, ouvre l’aperçu de la page d’accueil et n’accède jamais aux utilisateurs, aux commandes, aux produits ni au profil de l’entreprise. `customer`, le rôle par défaut des nouveaux utilisateurs, n’en reçoit aucune.
 - Une fonctionnalité qu’un projet omet emporte ses déclarations avec elle : `scripts/features.ts` les nomme, comme `APP_STATEMENTS.course`, et la règle d’élagage les supprime de l’objet ([Tests](/docs/conventions/testing#tests-follow-the-features)).
 - `ROLE_VALUES` type la colonne `user.role` et les schémas de rôle de `user.zod.ts`, et `enforceInputPolicy` (`auth.hooks.ts`) n’accepte que l’un de ces rôles sur `/admin/create-user`, `/admin/set-role` et `/admin/update-user` de Better Auth, si bien qu’une requête envoyée directement à `/api/auth` ne peut enregistrer ni un autre rôle ni plusieurs à la fois.
 - `Permission`, le type qu’acceptent `authorized` et `hasPermission`, est construit à partir de `APP_STATEMENTS` : une déclaration ou une action qu’il ne déclare pas ne compile pas.
+
+## Les rôles sont globaux [#roles-are-global]
+
+Les rôles `admin`, `editor` et `customer` de `auth.roles.ts` valent pour tout le site : chaque utilisateur en a un, qui lui accorde les mêmes permissions sur chaque page. L’application n’a ni modèle d’organisations, d’équipes ou d’adhésions, ni cloisonnement par tenant :
+
+- Le plugin d’organisations de Better Auth n’est pas installé.
+- Aucun module ni aucune table ne stocke d’organisations ou d’adhésions.
+- Les requêtes se limitent à l’utilisateur connecté ou sont protégées par des permissions d’administration.
+
+Pour ajouter des organisations, partez du plugin d’organisations de Better Auth. Les nouvelles tables appartiennent à leur propre module sous `src/modules` ([Ajouter un module](/docs/guides/add-a-module)).
 
 ## Où les permissions sont vérifiées
 
@@ -93,7 +103,7 @@ export const Route = createFileRoute("/admin/courses")({
 
 1. Ajoutez le code à `ROLE_CODES` et `ROLE_VALUES` dans `auth.roles.ts`.
 2. Ajoutez-le à `ROLES` dans `auth.access.ts` avec les déclarations qu’il peut utiliser.
-3. Ajoutez le libellé du rôle dans toutes les langues : `filters.role.options` dans `pages.admin.users.json` et `roles` dans `emails.invitation-email.json` et `pages.auth.invite.json`, qui nomment le rôle au sein d’une phrase.
+3. Ajoutez le libellé du rôle dans toutes les langues : `filters.role.options` dans `pages.admin.users.json`, `account.roles` dans `components.custom.settings.json` et `roles` dans `emails.invitation-email.json` et `pages.auth.invite.json`, qui nomment le rôle au sein d’une phrase.
 
 Le client d’authentification (`auth.client.ts`) reçoit `ac` et `ROLES` : les actions d’administration dans le navigateur utilisent donc les mêmes définitions.
 

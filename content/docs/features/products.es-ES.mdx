@@ -1,5 +1,5 @@
 ---
-title: "Productos"
+title: "Productos y códigos de descuento"
 description: "Los productos del panel de administración: todos los productos de la organización de Polar, leídos de Polar y creados, editados y archivados a través de él, con sus precios, su clave de licencia y su estado, y sus ventas e ingresos según las copias de los pedidos."
 metaTitle: "Productos: el catálogo de Polar en el admin"
 metaDescription: "Productos del panel de administración, leídos de Polar: créalos, edítalos y archívalos, con precios, claves de licencia, estado, ventas e ingresos."
@@ -67,10 +67,6 @@ Los precios recurrentes, otras monedas, los beneficios como las claves de licenc
 - `deletePolarDiscount` (`product: ["delete"]`), detrás de **Eliminar** en el menú de cada fila, elimina un código tras una confirmación; los pedidos que lo usaron conservan su descuento.
 
 Un código se aplica a todos los productos cuyo pago acepta códigos. `createCheckout` deja que el comprador introduzca uno salvo que quien lo llama desactive los códigos. El pago de la licencia acepta códigos solo al precio completo del paquete y los desactiva con un precio regional o un precio de paso a un paquete superior, que ya rebaja lo que paga el comprador ([Licencias](/docs/features/licences#checkout)). Los productos a los que se limita un código y una fecha de inicio se configuran en el panel de Polar.
-
-## La tabla de productos en D1
-
-`src/modules/product` sigue definiendo una tabla `product` con sus casos de uso, y `src/modules/category` una tabla `category` (consulta [Categorías](/docs/features/categories)), pero ninguna pantalla las lee ni las escribe, y el pago nunca las usó: lo que se compra es un producto de Polar (consulta [Licencias](/docs/features/licences)).
 
 ## Páginas relacionadas
 

@@ -54,7 +54,7 @@ Jede E-Mail endet mit einer Zeile, die sagt, warum der Leser sie erhält, und ei
 
 ## Im Kundenbereich [#in-the-workspace]
 
-Angemeldete Kunden schalten das Entwicklungsjournal im Bereich Präferenzen von `/app/settings` ein und aus, wo `NewsletterCard` (`src/presentation/components/custom/newsletter-card.tsx`) auf die Zeitzone folgt ([Einstellungen](/docs/features/settings#newsletter)). Der Loader der Seite lädt `getNewsletterSubscriptionQuery` vorab, die angibt, ob die Adresse des Kontos abonniert ist, und der Schalter ruft `setNewsletterSubscription` mit der Sprache der Seite auf. Beide laufen mit `authorized()` und nehmen die Adresse aus der Sitzung, ein Konto ändert also nur sein eigenes Abonnement.
+Angemeldete Kunden schalten das Entwicklungsjournal im Bereich Präferenzen von `/app/settings` ein und aus, wo `NewsletterCard` (`src/presentation/components/custom/newsletter-card.tsx`) auf die Zeitzone folgt ([Kontoeinstellungen](/docs/features/settings#newsletter)). Der Loader der Seite lädt `getNewsletterSubscriptionQuery` vorab, die angibt, ob die Adresse des Kontos abonniert ist, und der Schalter ruft `setNewsletterSubscription` mit der Sprache der Seite auf. Beide laufen mit `authorized()` und nehmen die Adresse aus der Sitzung, ein Konto ändert also nur sein eigenes Abonnement.
 
 - Einschalten abonniert die Adresse sofort mit der Quelle `app` und ohne Bestätigungs-E-Mail, weil das Konto die Adresse bereits bestätigt hat. Solange sie nicht bestätigt ist, kann der Schalter das Entwicklungsjournal nicht einschalten und bittet darum, zuerst die Adresse zu bestätigen, und `setNewsletterSubscription` lehnt mit `FORBIDDEN` ab.
 - Ausschalten meldet die Adresse ab und hält wie der Abmeldelink fest, wann, ob die Adresse bestätigt ist oder nicht.

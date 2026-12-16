@@ -1,7 +1,7 @@
 ---
-title: "顧客アプリ"
+title: "顧客ワークスペース"
 description: "ログイン済みユーザー向けの /app 領域です。概要、ライセンスページ、お支払いページ、サイドバー、コマンドパレット、スマートフォンのナビゲーションを扱います。"
-metaTitle: "顧客アプリ：概要、ライセンス、支払い"
+metaTitle: "顧客ワークスペース：概要、ライセンス、支払い"
 ---
 
 ## レイアウト
@@ -44,7 +44,7 @@ export const Route = createFileRoute("/app")({
 | `/app`          | ダッシュボードです。`LicenseSummary` はプランとそのステータス、上限に対する使用中の端末数を示し、ライセンスページにリンクします。ライセンスがなければ、料金へ案内するバナーになります。`ContinueLearning` は最後に開いたコースを最初の未完了レッスンから再開し、`QuickStart` は次にコピーする CLI コマンドを示し、`RecentOrders` は最近の注文をお支払いページへのリンクとともに一覧表示します。Complete と Agency では、`SupportPerks` がプランに含まれるサポートの受け方を示します（`TIER_SUPPORT_PERKS`）。                      |
 | `/app/license`  | 有効なライセンスがなければ `LicenseOffer`、あれば `LicenseCard`（**ライセンスキーを表示** を押すまで隠れているキーと、コピー、**キーを置き換える**）、`LicenseDetails`（プラン、端末の上限、請求書へのリンク、上位の各プランへのアップグレードのリンク）、Polar がキーを発行した後は `LicenseActivations`（共通の `DataGrid` に並ぶ端末と **この有効化枠を解放**）、キーのステップを除いた `GetStarted`、`LicenseCommands`、撤回のカード。返金済みまたは取り消されたライセンスには、キーを表示せずにその旨を示すカードが残ります。 |
 | `/app/billing`  | `BillingSubscriptions` と `BillingOrders`。D1 のコピーにあるアカウントのサブスクリプションと注文を、支払い済みの各注文の **請求書** ボタンと、Polar のカスタマーポータルを開く **お支払いの管理** とともに表示します。[決済](/docs/features/payments#billing-page)を参照してください。                                                                                                                                                                                                                                             |
-| `/app/settings` | **プロフィール**: `NameCard`、`EmailCard`。**環境設定**: `PreferencesCard`（ワークスペース内のすべての日付に使うタイムゾーン）、`NewsletterCard`。**セキュリティ**: `PasswordCard`、`TwoFactorCard`。**セッション**、**連携アカウント**、**アカウント**: `AccountSummary`、続いて `DeleteAccountCard`。[設定](/docs/features/settings)を参照してください。                                                                                                                                                                         |
+| `/app/settings` | **プロフィール**: `NameCard`、`EmailCard`。**環境設定**: `PreferencesCard`（ワークスペース内のすべての日付に使うタイムゾーン）、`NewsletterCard`。**セキュリティ**: `PasswordCard`、`TwoFactorCard`。**セッション**、**連携アカウント**、**アカウント**: `AccountSummary`、続いて `DeleteAccountCard`。[アカウント設定](/docs/features/settings)を参照してください。                                                                                                                                                               |
 
 顧客アプリがメールでのサポートを案内する場所（返金または取り消されたライセンスの横）では、ブラウザーからメールアプリを開けない読者のために、サポートのアドレス（`CONTACT_EMAIL`）とそれをコピーするボタン（`support-address.tsx`）も表示します。
 
@@ -57,7 +57,7 @@ export const Route = createFileRoute("/app")({
 | `tier`       | `LICENSE_TIER` の値 | 有効なライセンスがなければ、購入案内の上に `ChosenTier` を表示します。プラン、その価格、**決済に進む** ボタンが含まれます。より下位のプランの有効なライセンスがあれば、`UpgradeOffer` で[アップグレード](/docs/features/licences#upgrades)の価格を表示します。                                  |
 | `checkoutId` | Polar の UUID       | ライセンスが有効になるまで購入案内の代わりに `CheckoutActivation` を表示し、有効になるとお礼を表示します。`tier`（その決済で購入したプラン）があるときはライセンスがそのプランになるまで待ち、ページは `UpgradeOffer` を表示しません。[ライセンス](/docs/features/licences)を参照してください。 |
 
-概要ページは、アカウントのコースを `currentCoursesQuery`（`src/modules/course/use-cases/get-current-courses.ts`）から読み取ります。このクエリは、アカウントが開ける公開済みの各コースを、そのレッスン、完了したレッスン、レッスンの進捗の最新の `updatedAt`、開ける最初の未完了レッスンとともに返し、`useLessonProgress` は保存のたびにこのクエリを古いものとしてマークします。`/app/license` はライセンスとコースのカタログに加えて、ライセンスにキーがあればそのキーとプランの `licenseActivationsQuery` もプリロードします。このクエリはページが待たずに開始するので、端末のカードはスケルトンの後ろでストリーミング表示され、Polar がキーについて応答しなくても、ページの他の部分は変わりません。そのため、ポーリングで届いたキーやアップグレードでは、端末数の上限をあらためて読み込みます。`/app/settings` はセッション一覧、ログイン方法、アカウント削除の案内をプリロードし、レイアウトの `NAMESPACES` には、設定のカードのための `auth.security`、セッションの国のための `countries`、タイムゾーン名のための `timezones` が含まれます。`/app/settings/delete-account` は、メールで届いたリンクからアカウントの削除を確定します（[設定](/docs/features/settings#delete-account)）。決済、Webhook、ライセンスの状態は[ライセンス](/docs/features/licences)で説明しています。
+概要ページは、アカウントのコースを `currentCoursesQuery`（`src/modules/course/use-cases/get-current-courses.ts`）から読み取ります。このクエリは、アカウントが開ける公開済みの各コースを、そのレッスン、完了したレッスン、レッスンの進捗の最新の `updatedAt`、開ける最初の未完了レッスンとともに返し、`useLessonProgress` は保存のたびにこのクエリを古いものとしてマークします。`/app/license` はライセンスとコースのカタログに加えて、ライセンスにキーがあればそのキーとプランの `licenseActivationsQuery` もプリロードします。このクエリはページが待たずに開始するので、端末のカードはスケルトンの後ろでストリーミング表示され、Polar がキーについて応答しなくても、ページの他の部分は変わりません。そのため、ポーリングで届いたキーやアップグレードでは、端末数の上限をあらためて読み込みます。`/app/settings` はセッション一覧、ログイン方法、アカウント削除の案内をプリロードし、レイアウトの `NAMESPACES` には、設定のカードのための `auth.security`、セッションの国のための `countries`、タイムゾーン名のための `timezones` が含まれます。`/app/settings/delete-account` は、メールで届いたリンクからアカウントの削除を確定します（[アカウント設定](/docs/features/settings#delete-account)）。決済、Webhook、ライセンスの状態は[ライセンス](/docs/features/licences)で説明しています。
 
 ## CLI の手順 [#cli-instructions]
 

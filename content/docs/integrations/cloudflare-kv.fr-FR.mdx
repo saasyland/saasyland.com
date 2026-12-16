@@ -25,7 +25,7 @@ Les entrées n’ont pas d’expiration KV ; le planning les actualise. Le serv
 - `readPriceSnapshot` lit l’entrée, avec un `cacheTtl` de `PRICE_SNAPSHOT_CACHE_SECONDS`, et lit Polar lui-même au moyen de `refreshPriceSnapshot` quand l’espace de noms n’en contient aucune.
 - `refreshPriceSnapshot` réécrit l’entrée chaque fois que Polar envoie un événement de produit ou de remise, au moyen de son élément de `POLAR_EVENT_HANDLERS`.
 
-[Modèles de tarification](/docs/features/pricing-models#where-prices-come-from) décrit ce que contient l’instantané et comment les pages l’utilisent.
+[Prix et tarifs régionaux](/docs/features/pricing-models#where-prices-come-from) décrit ce que contient l’instantané et comment les pages l’utilisent.
 
 ## Jeton de la GitHub App
 

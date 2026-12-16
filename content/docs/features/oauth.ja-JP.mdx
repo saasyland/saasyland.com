@@ -1,5 +1,5 @@
 ---
-title: "OAuth プロバイダー"
+title: "GitHub と Google でのサインイン"
 description: "Better Auth のソーシャルプロバイダーを使った GitHub と Google でのログインです。"
 metaTitle: "GitHub と Google での OAuth ログイン"
 metaDescription: "Better Auth のソーシャルプロバイダーによる GitHub と Google でのログイン。ログインフローの仕組みと、各プロバイダーの認証情報の設定方法。"
@@ -24,7 +24,7 @@ socialProviders: {
 
 コールバックが二段階認証を有効にしたアカウントのセッションを開くと、`social-two-factor` プラグインがそれを Better Auth の二段階認証の確認に置き換え、`redirect` を保持したまま、まずブラウザーを `/auth/two-factor` へ送ります（[二段階認証](/docs/features/two-factor#sign-in-challenge)）。`disableIdTokenSignIn` は、コールバックを通らずにセッションを開いてしまう Google の ID トークンによるログインを無効にします。
 
-`accountLinking` が有効なため、ソーシャルログインは同じメールアドレスを持つ既存ユーザーに連携されます。プロバイダーのトークンは `account` テーブルに暗号化して保存されます。
+`accountLinking` は有効ですが、GitHub や Google でのサインインが同じアドレスの既存アカウントに連携されるのは、プロバイダーがアドレスを確認済みで、アカウント側もそのアドレスを確認済みの場合だけです。それ以外の場合、サインインページには `accountNotLinked` のメッセージが表示されます。プロバイダーのトークンは `account` テーブルに暗号化して保存されます。
 
 ## プロバイダーの設定
 
@@ -37,4 +37,4 @@ GitHub の認証情報は、`src/integrations/github/github.stars.ts` でリポ�
 ## 関連ガイド
 
 - [環境変数](/docs/getting-started/environment-variables)
-- [認証](/docs/features/authentication)
+- [サインインとサインアップ](/docs/features/authentication)

@@ -1,8 +1,8 @@
 ---
-title: "Pricing models"
-description: "How the tiers are priced: the Polar products, the regional discounts, the price snapshot the Worker writes into every page, and the store currency. The admin has no pricing screen yet."
+title: "Prices and regional pricing"
+description: "How the tiers are priced: the Polar products, the regional discounts, the price snapshot the Worker writes into every page, and the store currency."
 metaDescription: "How the tiers are priced: the Polar products, the regional discounts, the price snapshot the Worker writes into pages, and the store currency."
-metaTitle: "Pricing models: tiers, prices and discounts"
+metaTitle: "Prices and regional pricing: tiers and discounts"
 ---
 
 This page describes saasyland.com's own billing. Billing in a generated project is `BILLING_GENERATION` in `src/data/marketing.ts`, <RepositoryFact name="billingGeneration" /> today.
@@ -20,7 +20,7 @@ The tiers are priced in Polar, and the site reads its prices from there. The adm
 ## Currency and prices
 
 - **Store currency**: `DEFAULT_CURRENCY_CODE` in `src/modules/_core/constants/pricing.ts`. To charge in another currency, change it there; it is defined nowhere else. It lives beside the pricing constants rather than in `currency.ts`, so the landing page does not load the `CURRENCIES` catalogue.
-- **What it changes**: `CURRENCY_FORMAT`, and with it the consulting rate and every amount the site prints that Polar does not price; the currency `polar:verify` expects of every tier price; the orders whose payment an upgrade credits; and the default `currency` of the D1 `product` table, which no screen uses (`product.schema.ts`, `createProduct`; see [Products](/docs/features/products)). The admin dashboard shows revenue in the currency each order was paid in, whatever the store currency.
+- **What it changes**: `CURRENCY_FORMAT`, and with it the consulting rate and every amount the site prints that Polar does not price; the currency `polar:verify` expects of every tier price; the orders whose payment an upgrade credits; and the default `currency` of the D1 `product` table, which no screen uses (`product.schema.ts`, `createProduct`). The admin dashboard shows revenue in the currency each order was paid in, whatever the store currency.
 - **What it does not change**: a tier price shows in the currency of its Polar price (`tierPriceFormat` in `license.pricing.ts`), so set the Polar prices in the store currency. Prices are rounded to the currency's minor unit by `Intl.NumberFormat`, which knows each ISO 4217 currency's decimals; regional prices are whole units already, because `regionalAmount` rounds them down. Affiliate payouts stay in `AFFILIATE_TERMS.PAYOUT_CURRENCY`, the US dollars Affonso pays out in.
 
 ## Related pages

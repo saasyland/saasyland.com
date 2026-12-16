@@ -1,5 +1,5 @@
 ---
-title: "Dostawcy OAuth"
+title: "Logowanie przez GitHuba i Google"
 description: "Logowanie przez GitHuba i Google za pomocą dostawców logowania społecznościowego w Better Auth."
 metaDescription: "Logowanie przez GitHuba i Google za pomocą dostawców społecznościowych Better Auth: jak działa logowanie i jak skonfigurować dane dostępowe."
 metaTitle: "Logowanie OAuth przez GitHuba i Google"
@@ -24,7 +24,7 @@ socialProviders: {
 
 Gdy callback otwiera sesję konta z uwierzytelnianiem dwuskładnikowym, wtyczka `social-two-factor` zamienia ją na weryfikację dwuskładnikową Better Auth i najpierw kieruje przeglądarkę do `/auth/two-factor`, zachowując `redirect` ([Uwierzytelnianie dwuskładnikowe](/docs/features/two-factor#sign-in-challenge)). `disableIdTokenSignIn` wyłącza logowanie tokenem identyfikacyjnym Google, które otworzyłoby sesję z pominięciem callbacku.
 
-`accountLinking` jest włączone, więc logowanie społecznościowe łączy się z istniejącym użytkownikiem o tym samym adresie e-mail. Tokeny dostawcy są przechowywane w postaci zaszyfrowanej w tabeli `account`.
+`accountLinking` jest włączone: logowanie przez GitHuba lub Google łączy się z istniejącym kontem o tym samym adresie tylko wtedy, gdy dostawca potwierdza adres, a konto też go potwierdziło; w przeciwnym razie strona logowania pokazuje komunikat `accountNotLinked`. Tokeny dostawcy są przechowywane w postaci zaszyfrowanej w tabeli `account`.
 
 ## Konfiguracja dostawcy
 
@@ -37,4 +37,4 @@ Dane uwierzytelniające GitHuba służą też do pobierania liczby gwiazdek repo
 ## Powiązane przewodniki
 
 - [Zmienne środowiskowe](/docs/getting-started/environment-variables)
-- [Uwierzytelnianie](/docs/features/authentication)
+- [Logowanie i rejestracja](/docs/features/authentication)

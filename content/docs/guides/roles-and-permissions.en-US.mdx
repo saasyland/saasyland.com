@@ -40,12 +40,22 @@ export const ROLES = {
 }
 ```
 
-- `APP_STATEMENTS` lists one statement per resource, sorted by resource: `admin` and `settings` for the admin console and its settings, `auditLog` for its [audit log](/docs/features/users-admin#audit-log), `blog` for the blog posts (`read` for the list and the editor, `update` to save a draft and `publish` to open its pull request), `newsletter` for the subscribers and the issues, `page` for the landing preview that the page designer will frame once it ships, `product` for the products page, which lists the Polar catalogue, and for the product module, `category` for the category module's use cases, which no screen uses, `course` and `video` for the courses, and `order` for the orders. `license` covers the admin's [licence tools](/docs/features/licences#licence-tools-in-the-admin): assigning an order to an account, resending a purchase confirmation and revoking a licence.
+- `APP_STATEMENTS` lists one statement per resource, sorted by resource: `admin` and `settings` for the admin console and its settings, `auditLog` for its [audit log](/docs/features/users-admin#audit-log), `blog` for the blog posts (`read` for the list and the editor, `update` to save a draft and `publish` to open its pull request), `newsletter` for the subscribers and the issues, `page` for the landing preview under `/preview`, `product` for the products page, which lists the Polar catalogue, and for the product module, `category` for the category module's use cases, which no screen uses, `course` and `video` for the courses, and `order` for the orders. `license` covers the admin's [licence tools](/docs/features/licences#licence-tools-in-the-admin): assigning an order to an account, resending a purchase confirmation and revoking a licence.
 - `defaultStatements` from Better Auth add the `user` and `session` resources (such as `user: ["list", "set-role", "ban", "impersonate", "delete"]` and `session: ["list", "revoke"]`).
 - `admin` is granted every statement and Better Auth's admin statements. `editor` is granted `admin`, `blog`, `category`, `course`, `newsletter`, `page` and `video`: an editor works on the blog, the courses and the newsletter in the admin console, opens the landing preview and never reaches the users, the orders, the products or the business profile. `customer`, the default role for new users, is granted none.
 - A feature that a project leaves out takes its statements with it: `scripts/features.ts` names them, such as `APP_STATEMENTS.course`, and the pruning rule deletes them from the object ([Testing](/docs/conventions/testing#tests-follow-the-features)).
 - `ROLE_VALUES` types the `user.role` column and the role schemas in `user.zod.ts`, and `enforceInputPolicy` (`auth.hooks.ts`) accepts only one of these roles on Better Auth's `/admin/create-user`, `/admin/set-role` and `/admin/update-user`, so a request sent straight to `/api/auth` cannot store another role or several at once.
 - `Permission`, the type `authorized` and `hasPermission` take, is built from `APP_STATEMENTS`, so a statement or action that it does not declare does not compile.
+
+## Roles are global [#roles-are-global]
+
+The roles `admin`, `editor` and `customer` in `auth.roles.ts` hold for the whole site: each user has one, and it grants the same statements on every page. The app has no organization, team or membership model and no tenant scoping:
+
+- The Better Auth organization plugin is not installed.
+- No module or table stores organizations or memberships.
+- Queries are scoped to the signed-in user or guarded by admin permissions.
+
+To add organizations, start from the Better Auth organization plugin. New tables belong in their own module under `src/modules` ([Add a module](/docs/guides/add-a-module)).
 
 ## Where permissions are checked
 
@@ -92,7 +102,7 @@ export const Route = createFileRoute("/admin/courses")({
 
 1. Add the code to `ROLE_CODES` and `ROLE_VALUES` in `auth.roles.ts`.
 2. Add it to `ROLES` in `auth.access.ts` with the statements it may use.
-3. Add the role label in every locale: `filters.role.options` in `pages.admin.users.json` and `roles` in `emails.invitation-email.json` and `pages.auth.invite.json`, which name the role inside a sentence.
+3. Add the role label in every locale: `filters.role.options` in `pages.admin.users.json`, `account.roles` in `components.custom.settings.json` and `roles` in `emails.invitation-email.json` and `pages.auth.invite.json`, which name the role inside a sentence.
 
 The auth client (`auth.client.ts`) receives `ac` and `ROLES`, so admin actions in the browser use the same definitions.
 

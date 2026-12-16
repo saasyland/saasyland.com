@@ -25,7 +25,7 @@ Entries have no KV expiration; the schedule refreshes them. The dev server and a
 - `readPriceSnapshot` reads the entry, with a `cacheTtl` of `PRICE_SNAPSHOT_CACHE_SECONDS`, and reads Polar itself through `refreshPriceSnapshot` when the namespace holds none.
 - `refreshPriceSnapshot` writes the entry again whenever Polar sends a product or discount event, through its element of `POLAR_EVENT_HANDLERS`.
 
-[Pricing models](/docs/features/pricing-models#where-prices-come-from) describes what the snapshot holds and how the pages use it.
+[Prices and regional pricing](/docs/features/pricing-models#where-prices-come-from) describes what the snapshot holds and how the pages use it.
 
 ## GitHub App token
 

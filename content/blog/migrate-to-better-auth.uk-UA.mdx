@@ -397,7 +397,7 @@ saasyland.com запускає Better Auth у Cloudflare Worker із D1, тож 
 - **Час CPU.** На Workers найбільше в автентифікації коштує хешування. Тут діє все сказане вище про bcrypt, і те саме стосується алгоритму Better Auth за замовчуванням: заміряйте вхід на своєму тарифі до перемикання, а не після.
 - **Обмеження частоти запитів.** Обмежувачу частоти запитів Better Auth потрібне сховище. Посібник Better Auth для Cloudflare застерігає від використання Workers KV як `secondaryStorage`, бо KV «не може виконати контракт `secondaryStorage`»; saasyland.com тримає свої лічильники в D1. Будьте готові, що перша година після перемикання виглядатиме як потоп входів від усіх користувачів одночасно, і переконайтеся, що ваші ліміти це дозволяють.
 
-[Сторінка інтеграції Better Auth](/docs/integrations/better-auth) докладно розбирає всю конфігурацію, а сторінки [Автентифікація](/docs/features/authentication), [OAuth](/docs/features/oauth) і [Сесії](/docs/features/sessions) документують кожну її частину. Якщо ви водночас переносите на Workers і решту стеку, наш посібник про [SaaS на Cloudflare Workers із D1, KV і R2 у продакшні](/blog/saas-on-cloudflare-workers-d1-kv-r2) охоплює все, що виходить за межі автентифікації.
+[Сторінка інтеграції Better Auth](/docs/integrations/better-auth) докладно розбирає всю конфігурацію, а сторінки [Вхід і реєстрація](/docs/features/authentication), [OAuth](/docs/features/oauth) і [Сесії](/docs/features/sessions) документують кожну її частину. Якщо ви водночас переносите на Workers і решту стеку, наш посібник про [SaaS на Cloudflare Workers із D1, KV і R2 у продакшні](/blog/saas-on-cloudflare-workers-d1-kv-r2) охоплює все, що виходить за межі автентифікації.
 
 ## Що ви берете на себе після переходу
 

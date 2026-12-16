@@ -397,7 +397,7 @@ O saasyland.com roda o Better Auth em um Cloudflare Worker com D1, então veja o
 - **Tempo de CPU.** O hash é a parte cara da autenticação no Workers. As notas sobre o bcrypt acima se aplicam, e o padrão do Better Auth também: meça um login no seu plano antes da virada, e não depois.
 - **Rate limits.** O rate limiter do Better Auth precisa de armazenamento. O guia de Cloudflare do Better Auth desaconselha o Workers KV como `secondaryStorage`, porque o KV “não consegue cumprir o contrato de `secondaryStorage`”; o saasyland.com guarda os contadores no D1. Espere que a primeira hora depois da virada pareça uma enxurrada de logins de todos os usuários ao mesmo tempo, e garanta que os seus limites comportem isso.
 
-A [página da integração com o Better Auth](/docs/integrations/better-auth) percorre a configuração inteira, e as páginas [Autenticação](/docs/features/authentication), [OAuth](/docs/features/oauth) e [Sessões](/docs/features/sessions) documentam cada parte. Se você está levando o resto do stack para o Workers ao mesmo tempo, o nosso guia de [um SaaS no Cloudflare Workers com D1, KV e R2 em produção](/blog/saas-on-cloudflare-workers-d1-kv-r2) cobre as partes além da autenticação.
+A [página da integração com o Better Auth](/docs/integrations/better-auth) percorre a configuração inteira, e as páginas [Login e cadastro](/docs/features/authentication), [OAuth](/docs/features/oauth) e [Sessões](/docs/features/sessions) documentam cada parte. Se você está levando o resto do stack para o Workers ao mesmo tempo, o nosso guia de [um SaaS no Cloudflare Workers com D1, KV e R2 em produção](/blog/saas-on-cloudflare-workers-d1-kv-r2) cobre as partes além da autenticação.
 
 ## O que passa a ser seu depois da migração
 

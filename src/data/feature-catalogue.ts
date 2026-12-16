@@ -59,7 +59,7 @@ export const FEATURE_CATALOGUE: readonly CatalogueGroup[] = [
       { docs: `${FEATURES_DOCS}/payments`, highlight: true, id: "checkout", sources: SITE_AND_CLI },
       { docs: `${FEATURES_DOCS}/licences`, highlight: true, id: "merchantOfRecord", sources: SITE_AND_CLI },
       { docs: `${FEATURES_DOCS}/payments`, highlight: true, id: "portal", sources: SITE_ONLY },
-      { docs: `${FEATURES_DOCS}/landing-page`, highlight: true, id: "regionalPricing", sources: SITE_ONLY },
+      { docs: `${FEATURES_DOCS}/pricing-models`, highlight: true, id: "regionalPricing", sources: SITE_ONLY },
       { docs: `${FEATURES_DOCS}/products`, highlight: true, id: "discounts", sources: SITE_ONLY },
       { docs: `${FEATURES_DOCS}/licences`, highlight: true, id: "upgrades", sources: SITE_ONLY },
       { docs: `${FEATURES_DOCS}/orders`, highlight: true, id: "refunds", sources: SITE_ONLY },
@@ -81,7 +81,7 @@ export const FEATURE_CATALOGUE: readonly CatalogueGroup[] = [
       { docs: `${FEATURES_DOCS}/email-verification`, highlight: true, id: "password", sources: SITE_AND_CLI },
       { docs: `${FEATURES_DOCS}/oauth`, highlight: true, id: "oauth", sources: SITE_AND_CLI },
       { docs: `${FEATURES_DOCS}/two-factor`, highlight: true, id: "twoFactor", sources: SITE_AND_CLI },
-      { docs: `${FEATURES_DOCS}/password-reset`, highlight: true, id: "breachedPasswords", sources: SITE_AND_CLI },
+      { docs: `${FEATURES_DOCS}/authentication`, highlight: true, id: "breachedPasswords", sources: SITE_AND_CLI },
     ],
     id: FEATURE_GROUP.ACCOUNTS,
   },
@@ -115,10 +115,10 @@ export const FEATURE_CATALOGUE: readonly CatalogueGroup[] = [
   },
   {
     features: [
-      { docs: `${FEATURES_DOCS}/payments`, highlight: true, id: "billing", sources: SITE_AND_CLI },
-      { docs: `${FEATURES_DOCS}/account`, highlight: true, id: "settings", sources: SITE_AND_CLI },
+      { docs: `${FEATURES_DOCS}/customer-app`, highlight: true, id: "billing", sources: SITE_AND_CLI },
+      { docs: `${FEATURES_DOCS}/settings`, highlight: true, id: "settings", sources: SITE_AND_CLI },
       { docs: `${FEATURES_DOCS}/sessions`, highlight: true, id: "sessions", sources: SITE_AND_CLI },
-      { docs: `${FEATURES_DOCS}/account`, highlight: true, id: "deleteAccount", sources: SITE_AND_CLI },
+      { docs: `${FEATURES_DOCS}/settings`, highlight: true, id: "deleteAccount", sources: SITE_AND_CLI },
       { docs: `${FEATURES_DOCS}/settings`, id: "timeZone", sources: SITE_AND_CLI },
     ],
     id: FEATURE_GROUP.WORKSPACE,
@@ -138,6 +138,7 @@ export const FEATURE_CATALOGUE: readonly CatalogueGroup[] = [
       { docs: `${FEATURES_DOCS}/blog`, highlight: true, id: "blog", sources: SITE_AND_CLI },
       { docs: `${FEATURES_DOCS}/newsletter`, highlight: true, id: "newsletter", sources: SITE_ONLY },
       { docs: ROUTES.DOCS.PROJECT.CHANGELOG.INDEX, highlight: true, id: "changelog", sources: SITE_ONLY },
+      { docs: `${FEATURES_DOCS}/landing-page`, id: "landingPage", sources: SITE_ONLY },
     ],
     id: FEATURE_GROUP.CONTENT,
   },
@@ -154,7 +155,7 @@ export const FEATURE_CATALOGUE: readonly CatalogueGroup[] = [
   {
     features: [
       { docs: `${FEATURES_DOCS}/courses`, highlight: true, id: "catalogue", sources: SITE_ONLY },
-      { docs: `${FEATURES_DOCS}/courses`, highlight: true, id: "courses", sources: SITE_ONLY },
+      { docs: `${FEATURES_DOCS}/content-access`, highlight: true, id: "courses", sources: SITE_ONLY },
       { docs: `${FEATURES_DOCS}/courses`, highlight: true, id: "progress", sources: SITE_ONLY },
       { docs: `${FEATURES_DOCS}/courses`, highlight: true, id: "materials", sources: SITE_ONLY },
       { docs: `${FEATURES_DOCS}/videos`, highlight: true, id: "videoUploads", sources: SITE_ONLY },

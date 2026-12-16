@@ -52,7 +52,7 @@ export const deleteCategory = createServerFn({ method: "POST" })
 .middleware([withRateLimit("enable-two-factor", RATE_LIMITS.SENSITIVE), authorized()])
 ```
 
-`authorized` は `getRequestSession` でセッションを読み取ります。これは 1 回の検索結果をリクエスト内で再利用します。書き込むサーバー関数は `POST` で、そのセッションは呼び出しのたびに D1 で確認されます。Better Auth の署名付きクッキーキャッシュ（最大 <RepositoryFact name="sessionCookieCacheSeconds" unit="second" /> 前のもの）を受け入れるのは `GET` の読み取りだけです。そのため、セッションの取り消し、利用停止、ロールの変更は書き込みを即座に止め、読み取りにはその時間内に届きます（[セキュリティモデル](/docs/architecture/security-model)）。
+`authorized` は `getRequestSession` でセッションを読み取ります。これは 1 回の検索結果をリクエスト内で再利用します。書き込むサーバー関数は `POST` で、そのセッションは呼び出しのたびに D1 で確認されます。Better Auth の署名付きクッキーキャッシュ（最大 <RepositoryFact name="sessionCookieCacheSeconds" unit="second" /> 前のもの）を受け入れるのは `GET` の読み取りだけです。そのため、セッションの取り消し、利用停止、ロールの変更は書き込みを即座に止め、読み取りにはその時間内に届きます（[セキュリティと堅牢化](/docs/features/security)）。
 
 ## サーバー専用のコード
 

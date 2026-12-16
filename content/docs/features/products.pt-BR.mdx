@@ -1,5 +1,5 @@
 ---
-title: "Produtos"
+title: "Produtos e cupons de desconto"
 description: "Os produtos do admin: todos os produtos da organização na Polar, lidos dela e criados, editados e arquivados por meio dela, com preços, chave de licença e status, e com vendas e receita a partir das cópias dos pedidos."
 metaTitle: "Produtos: a lista da Polar no painel admin"
 metaDescription: "Os produtos do admin, lidos da Polar e alterados por meio dela: crie, edite e arquive produtos, com preços, chaves de licença, status, vendas e receita."
@@ -67,10 +67,6 @@ Preços recorrentes, outras moedas, benefícios como chaves de licença e imagen
 - `deletePolarDiscount` (`product: ["delete"]`), atrás de **Excluir** no menu de cada linha, exclui um cupom depois de uma confirmação; os pedidos que o usaram mantêm o desconto.
 
 Um cupom vale para todo produto cujo checkout aceita cupons. `createCheckout` deixa o comprador digitar um, a menos que quem o chama desative os cupons. O checkout da licença aceita cupons só pelo preço cheio do pacote e os desativa num preço regional ou num preço de passagem para um pacote superior, que já reduz o que o comprador paga ([Licenças](/docs/features/licences#checkout)). Os produtos a que um cupom se limita e uma data de início são configurados no painel da Polar.
-
-## A tabela de produtos no D1
-
-`src/modules/product` ainda define uma tabela `product` com seus casos de uso, e `src/modules/category` uma tabela `category` (veja [Categorias](/docs/features/categories)), mas nenhuma tela as lê ou grava, e o checkout nunca as usou: o que um comprador compra é um produto da Polar (veja [Licenças](/docs/features/licences)).
 
 ## Páginas relacionadas
 

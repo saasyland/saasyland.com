@@ -13,7 +13,6 @@
     "database-migrations",
     "email-templates",
     "theming-and-branding",
-    "auth-flows",
     "roles-and-permissions",
     "add-an-api-route",
     "security-checklist",

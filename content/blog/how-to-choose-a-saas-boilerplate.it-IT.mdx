@@ -189,7 +189,7 @@ Se vendi ad aziende, il modello delle organizzazioni conta più del modulo di ac
 
 **Come verificarlo.** Trova una query che elenca i dati di un tenant e cerca il filtro per tenant nella query stessa, non nel componente che mostra il risultato. Cerca un test che accede come membro di un’organizzazione e prova a leggere i dati di un’altra. Se il kit usa la row-level security nel database, leggi le policy.
 
-**Cosa facciamo noi.** saasyland.com è single tenant: vende a privati e non ha organizzazioni, e la [pagina Organizzazioni](/docs/features/organizations) lo dice. La multi-tenancy è pianificata per il configuratore, ma non è ancora disponibile. Se ti servono i team oggi, questa verifica dovrebbe vincerla un kit che li offre.
+**Cosa facciamo noi.** saasyland.com è single tenant: vende a privati e non ha organizzazioni, e la [pagina Ruoli e permessi](/docs/guides/roles-and-permissions#roles-are-global) lo dice. La multi-tenancy è pianificata per il configuratore, ma non è ancora disponibile. Se ti servono i team oggi, questa verifica dovrebbe vincerla un kit che li offre.
 
 ## 8. Lingue, email e il resto della produzione
 
@@ -334,6 +334,6 @@ Leggi il sorgente dell’app di riferimento, poi scegli le tue opzioni nel [conf
 - Il formato agents.md: [agents.md](https://agents.md)
 - I tipi e gli agenti di programmazione: Evil Martians, [Type errors cost our coding agents under 1% of their time](https://evilmartians.com/chronicles/type-errors-cost-our-coding-agents-under-one-percent-of-their-time), 24 novembre 2026, letto il 12 dicembre 2026
 - Prezzi, licenze e modelli di aggiornamento degli altri kit: il nostro [confronto tra starter kit per TanStack Start](/blog/best-tanstack-start-saas-starter-kits), verificato il 17 novembre 2026, e i nostri confronti con [ShipFast](/blog/shipfast-alternative-for-engineers), [MakerKit](/blog/makerkit-alternative-for-engineers), [supastarter](/blog/supastarter-alternative) e [Open SaaS](/blog/saasy-land-vs-open-saas), ciascuno con le sue fonti e la sua data
-- SaaSy Land: le pagine [documentazione della CLI](/docs/cli), [note di rilascio](/docs/cli/releases), [licenza](/licence), [condizioni di rimborso](/refunds), [pagamenti](/docs/features/payments) e [organizzazioni](/docs/features/organizations), la [roadmap](/docs/project/roadmap), e `src/modules/order/use-cases/record-order.ts` nel [repository pubblico](https://github.com/saasyland/saasyland.com)
+- SaaSy Land: le pagine [documentazione della CLI](/docs/cli), [note di rilascio](/docs/cli/releases), [licenza](/licence), [condizioni di rimborso](/refunds), [pagamenti](/docs/features/payments) e [ruoli e permessi](/docs/guides/roles-and-permissions#roles-are-global), la [roadmap](/docs/project/roadmap), e `src/modules/order/use-cases/record-order.ts` nel [repository pubblico](https://github.com/saasyland/saasyland.com)
 
 _Scritto da Piotr J. Borowiecki, che sviluppa SaaSy Land. Lo stato di SaaSy Land è aggiornato al 4 dicembre 2026, e la roadmap si muove; le schede prezzi e il configuratore mostrano sempre lo stato attuale. Se qualcosa qui è obsoleto o sbagliato, dimmelo e lo correggerò._

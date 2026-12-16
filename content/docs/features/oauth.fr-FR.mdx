@@ -1,5 +1,5 @@
 ---
-title: "Fournisseurs OAuth"
+title: "Connexion avec GitHub et Google"
 description: "Connexion avec GitHub et Google via les fournisseurs de connexion de Better Auth."
 metaTitle: "Connexion OAuth avec GitHub et Google"
 metaDescription: "Connexion avec GitHub et Google via les fournisseurs sociaux de Better Auth : le fonctionnement du parcours et la configuration des identifiants de chacun."
@@ -24,7 +24,7 @@ socialProviders: {
 
 Quand le callback ouvre une session pour un compte avec l’authentification à deux facteurs, le plugin `social-two-factor` la remplace par la vérification à deux facteurs de Better Auth et envoie d’abord le navigateur vers `/auth/two-factor`, en conservant `redirect` ([Authentification à deux facteurs](/docs/features/two-factor#sign-in-challenge)). `disableIdTokenSignIn` désactive la connexion par jeton d’identité Google, qui ouvrirait une session sans passer par le callback.
 
-`accountLinking` est activé : une connexion avec un fournisseur est rattachée à l’utilisateur existant qui a la même adresse e-mail. Les jetons du fournisseur sont stockés chiffrés dans la table `account`.
+`accountLinking` est activé : une connexion avec GitHub ou Google ne se lie à un compte existant de même adresse que si le fournisseur confirme l’adresse et que le compte l’a confirmée lui aussi ; sinon, la page de connexion affiche le message `accountNotLinked`. Les jetons du fournisseur sont stockés chiffrés dans la table `account`.
 
 ## Configuration du fournisseur
 
@@ -37,4 +37,4 @@ Les identifiants GitHub authentifient aussi la requête du nombre d’étoiles d
 ## Guides associés
 
 - [Variables d’environnement](/docs/getting-started/environment-variables)
-- [Authentification](/docs/features/authentication)
+- [Connexion et inscription](/docs/features/authentication)

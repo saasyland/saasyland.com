@@ -1,5 +1,5 @@
 ---
-title: "OAuth-Anbieter"
+title: "Anmeldung mit GitHub und Google"
 description: "Anmeldung mit GitHub und Google über die Social-Provider von Better Auth."
 metaDescription: "Anmeldung mit GitHub und Google über die Social-Provider von Better Auth: der Anmeldeablauf und die Einrichtung der Zugangsdaten je Anbieter."
 metaTitle: "OAuth-Anmeldung mit GitHub und Google"
@@ -24,7 +24,7 @@ socialProviders: {
 
 Öffnet der Callback eine Sitzung für ein Konto mit Zwei-Faktor-Authentifizierung, macht das Plugin `social-two-factor` daraus die Zwei-Faktor-Abfrage von Better Auth und schickt den Browser zuerst zu `/auth/two-factor`, wobei `redirect` erhalten bleibt ([Zwei-Faktor-Authentifizierung](/docs/features/two-factor#sign-in-challenge)). `disableIdTokenSignIn` schaltet die Anmeldung mit einem ID-Token von Google aus, die eine Sitzung ohne den Callback öffnen würde.
 
-`accountLinking` ist aktiviert, sodass eine Social-Anmeldung mit einem bestehenden Benutzer mit derselben E-Mail-Adresse verknüpft wird. Anbieter-Tokens werden verschlüsselt in der Tabelle `account` gespeichert.
+`accountLinking` ist aktiviert: Eine Anmeldung mit GitHub oder Google wird nur dann mit einem bestehenden Konto derselben Adresse verknüpft, wenn der Anbieter die Adresse bestätigt und das Konto sie ebenfalls bestätigt hat; sonst zeigt die Anmeldeseite die Meldung `accountNotLinked`. Anbieter-Tokens werden verschlüsselt in der Tabelle `account` gespeichert.
 
 ## Einrichtung der Anbieter
 
@@ -37,4 +37,4 @@ Die GitHub-Zugangsdaten authentifizieren außerdem die Abfrage der Repository-St
 ## Verwandte Anleitungen
 
 - [Umgebungsvariablen](/docs/getting-started/environment-variables)
-- [Authentifizierung](/docs/features/authentication)
+- [Anmeldung und Registrierung](/docs/features/authentication)

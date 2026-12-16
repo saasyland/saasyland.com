@@ -371,7 +371,7 @@ saasyland.com は D1 を使って Cloudflare Worker 上で Better Auth を動か
 - **CPU 時間。** Workers 上の認証で重いのはハッシュ化です。前述の bcrypt についての注意が当てはまり、Better Auth のデフォルトのハッシュ化にも同じことが言えます。切り替えの後ではなく前に、自分のプランでログインを計測してください。
 - **レート制限。** Better Auth のレートリミッターにはストレージが必要です。Better Auth の Cloudflare ガイドは、KV が「`secondaryStorage` の契約を満たせない」ため、Workers KV を `secondaryStorage` として使わないよう警告しています。saasyland.com はカウンターを D1 に保存しています。切り替え後の最初の 1 時間は、全ユーザーが一斉にログインしてくる洪水のように見えるはずなので、制限がそれを受け止められるようにしておいてください。
 
-[Better Auth のインテグレーションのページ](/docs/integrations/better-auth)で設定全体を順に説明しており、[認証](/docs/features/authentication)、[OAuth](/docs/features/oauth)、[セッション](/docs/features/sessions)のページで各部分を説明しています。スタックの残りも同時に Workers に移すなら、[D1、KV、R2 を使って Cloudflare Workers で本番の SaaS を動かす](/blog/saas-on-cloudflare-workers-d1-kv-r2)ためのガイドで、認証以外の部分を扱っています。
+[Better Auth のインテグレーションのページ](/docs/integrations/better-auth)で設定全体を順に説明しており、[サインインとサインアップ](/docs/features/authentication)、[OAuth](/docs/features/oauth)、[セッション](/docs/features/sessions)のページで各部分を説明しています。スタックの残りも同時に Workers に移すなら、[D1、KV、R2 を使って Cloudflare Workers で本番の SaaS を動かす](/blog/saas-on-cloudflare-workers-d1-kv-r2)ためのガイドで、認証以外の部分を扱っています。
 
 ## 移行後に引き受けること
 

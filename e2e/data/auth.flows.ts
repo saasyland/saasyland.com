@@ -902,7 +902,16 @@ export const AUTH_FLOWS = [
     tests: [
       {
         spec: "admin-users.spec.ts",
-        title: "a customer and a signed-out visitor are refused by every user-management server function, and nothing changes",
+        title: "a customer and a signed-out visitor are refused the user list, a user's profile and adding a user, and nothing changes",
+      },
+      {
+        spec: "admin-users.spec.ts",
+        title:
+          "a customer and a signed-out visitor are refused editing a user, changing their role, banning, unbanning and resetting their password, and nothing changes",
+      },
+      {
+        spec: "admin-users.spec.ts",
+        title: "a customer and a signed-out visitor are refused impersonating a user, revoking their sessions and deleting them, and nothing changes",
       },
     ],
   },

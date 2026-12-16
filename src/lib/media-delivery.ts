@@ -6,7 +6,8 @@ import { IMMUTABLE_CACHE_CONTROL, MEDIA_PATH_PREFIX } from "~/src/platform/stati
 
 import { HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
-import { emptyResponse, isReadRequest, methodNotAllowed, objectHeaders, serveObject } from "~/src/lib/media-response"
+import { isReadRequest } from "~/src/lib/http"
+import { emptyResponse, methodNotAllowed, objectHeaders, serveObject } from "~/src/lib/media-response"
 
 interface StoredImage {
   readonly cacheName: string

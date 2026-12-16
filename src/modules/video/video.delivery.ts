@@ -10,7 +10,8 @@ import { HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { mediaContentType, videoObjectKey } from "~/src/modules/video/video.files"
 import { verifyPlayback } from "~/src/modules/video/video.playback"
 
-import { emptyResponse, isReadRequest, methodNotAllowed, objectHeaders, serveObject } from "~/src/lib/media-response"
+import { isReadRequest } from "~/src/lib/http"
+import { emptyResponse, methodNotAllowed, objectHeaders, serveObject } from "~/src/lib/media-response"
 
 const MEDIA_REQUEST = /^\/media\/(?<expires>[\da-z]{1,10})\.(?<signature>[\da-f]{64})\/(?<videoId>[\da-f-]{36})\/(?<file>[\w./-]+)$/u
 const BYTE_RANGE = /^bytes=(?<start>\d*)-(?<end>\d*)$/u

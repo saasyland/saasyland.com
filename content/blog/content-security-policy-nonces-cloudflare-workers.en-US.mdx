@@ -233,16 +233,16 @@ Two rules apply to all of them. **Find every script you render yourself**, such 
 
 ### Worked example: TanStack Start on a Worker
 
-`src/server.ts` is the Worker’s entry. For a page that TanStack Start renders, it creates the nonce and hands it to the Start handler as request context; for a prerendered page found in the asset store, it does something else, explained in the next section:
+`src/server.ts` is the Worker’s entry, and it passes every page request to `src/platform/app-response.ts`. For a page that TanStack Start renders, that module creates the nonce and hands it to the Start handler as request context; for a prerendered page found in the asset store, it does something else, explained in the next section:
 
-```ts title="src/server.ts"
-const render = async (request: Request, env: Cloudflare.Env): Promise<Rendered> => {
+```ts title="src/platform/app-response.ts"
+const render = async (request: Request, env: Cloudflare.Env): Promise<AppResponse> => {
   if (!shouldIgnorePath(new URL(request.url).pathname)) {
     const asset = await env.ASSETS.fetch(prerenderedDocument(request))
-    if (isDocument(asset) && !isRead(request)) {
-      return { policy: BASE_POLICY, response: Response.redirect(request.url, HTTP_STATUS.SEE_OTHER) }
+    if (isHtmlDocument(asset) && !isReadRequest(request)) {
+      return { policy: BASE_CONTENT_SECURITY_POLICY, response: Response.redirect(request.url, HTTP_STATUS.SEE_OTHER) }
     }
-    if (isDocument(asset)) {
+    if (isHtmlDocument(asset)) {
       const nonce = createNonce()
       return { policy: documentPolicy(nonce, [polarCheckoutOrigin(env.POLAR_SERVER)]), response: withNonce(asset, nonce) }
     }
@@ -252,7 +252,7 @@ const render = async (request: Request, env: Cloudflare.Env): Promise<Rendered> 
   const response = await handler.fetch(request, { context: { nonce } })
 
   if (import.meta.env.DEV) {
-    return { policy: BASE_POLICY, response }
+    return { policy: BASE_CONTENT_SECURITY_POLICY, response }
   }
 
   return { policy: documentPolicy(nonce, [polarCheckoutOrigin(env.POLAR_SERVER)]), response }

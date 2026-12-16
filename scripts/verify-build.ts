@@ -91,6 +91,7 @@ const docsPageSchema = zod.object({ pathname: zod.string() })
 const docsPagesSchema = zod.object({ default: zod.record(zod.string(), docsPageSchema) })
 const publicationSchema = zod.object({ published: zod.boolean().default(true) })
 const titleSchema = zod.object({ title: zod.string() })
+const workerManifestSchema = zod.object({ mainModule: zod.string() })
 const PAGE_RESULT = "page"
 const ALL_RESULTS = { limit: Number.MAX_SAFE_INTEGER }
 
@@ -351,7 +352,10 @@ const chunkOf = (module: string): string => {
 
 const bytesOf = (files: string[]): number => files.reduce((total, file) => total + statSync(file).size, 0)
 
-const bootClosure = staticClosureOf(chunkOf(WORKER_ENTRY_MODULE))
+const { mainModule } = workerManifestSchema.parse(workers.default.config.manifest)
+const applicationEntry = environment === ENVIRONMENT.TEST ? chunkOf(WORKER_ENTRY_MODULE) : resolve(SERVER_DIR, mainModule)
+
+const bootClosure = staticClosureOf(applicationEntry)
 
 const bootBytes = bytesOf(bootClosure)
 const bootPackages = new Set(

@@ -3,9 +3,10 @@ import "@tanstack/react-start/server-only"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { canonicalizePathname, extractLocaleFromPath, shouldIgnorePath } from "~/src/integrations/use-intl/i18n.paths"
 
-import { HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
 import { readCookie } from "~/src/lib/cookie"
+import { isReadRequest } from "~/src/lib/http"
 
 const HTML_ACCEPT_PATTERN = /(?:^|,)\s*(?:text\/html|application\/xhtml\+xml)(?:\s*;|,|$)/iu
 const DOCUMENT_DESTINATIONS = new Set(["document", "frame", "iframe"])
@@ -32,7 +33,7 @@ export const resolveLocale = (request: Request): { redirect?: Response; setCooki
   const url = new URL(request.url)
   const { pathname } = url
 
-  if ((request.method !== HTTP_METHOD.GET && request.method !== HTTP_METHOD.HEAD) || shouldIgnorePath(pathname)) {
+  if (!isReadRequest(request) || shouldIgnorePath(pathname)) {
     return {}
   }
 

@@ -238,16 +238,16 @@ Due regole valgono per tutti. **Trova ogni script che renderizzi con il tuo codi
 
 ### Esempio concreto: TanStack Start su un Worker
 
-`src/server.ts` è l’entry point del Worker. Per una pagina che renderizza TanStack Start, crea il nonce e lo passa all’handler di Start come contesto della richiesta; per una pagina prerenderizzata trovata nell’archivio dei file statici fa qualcos’altro, spiegato nella sezione successiva:
+`src/server.ts` è l’entry point del Worker e passa ogni richiesta di pagina a `src/platform/app-response.ts`. Per una pagina che renderizza TanStack Start, questo modulo crea il nonce e lo passa all’handler di Start come contesto della richiesta; per una pagina prerenderizzata trovata nell’archivio dei file statici fa qualcos’altro, spiegato nella sezione successiva:
 
-```ts title="src/server.ts"
-const render = async (request: Request, env: Cloudflare.Env): Promise<Rendered> => {
+```ts title="src/platform/app-response.ts"
+const render = async (request: Request, env: Cloudflare.Env): Promise<AppResponse> => {
   if (!shouldIgnorePath(new URL(request.url).pathname)) {
     const asset = await env.ASSETS.fetch(prerenderedDocument(request))
-    if (isDocument(asset) && !isRead(request)) {
-      return { policy: BASE_POLICY, response: Response.redirect(request.url, HTTP_STATUS.SEE_OTHER) }
+    if (isHtmlDocument(asset) && !isReadRequest(request)) {
+      return { policy: BASE_CONTENT_SECURITY_POLICY, response: Response.redirect(request.url, HTTP_STATUS.SEE_OTHER) }
     }
-    if (isDocument(asset)) {
+    if (isHtmlDocument(asset)) {
       const nonce = createNonce()
       return { policy: documentPolicy(nonce, [polarCheckoutOrigin(env.POLAR_SERVER)]), response: withNonce(asset, nonce) }
     }
@@ -257,7 +257,7 @@ const render = async (request: Request, env: Cloudflare.Env): Promise<Rendered> 
   const response = await handler.fetch(request, { context: { nonce } })
 
   if (import.meta.env.DEV) {
-    return { policy: BASE_POLICY, response }
+    return { policy: BASE_CONTENT_SECURITY_POLICY, response }
   }
 
   return { policy: documentPolicy(nonce, [polarCheckoutOrigin(env.POLAR_SERVER)]), response }

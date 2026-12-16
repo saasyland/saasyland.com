@@ -15,8 +15,9 @@ import { isBeingRecorded, playableVideo } from "~/src/modules/lesson/lesson.play
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 import { video } from "~/src/modules/video/video.schema"
 
+import { isReadRequest } from "~/src/lib/http"
 import { serveStoredImage } from "~/src/lib/media-delivery"
-import { emptyResponse, isReadRequest, methodNotAllowed } from "~/src/lib/media-response"
+import { emptyResponse, methodNotAllowed } from "~/src/lib/media-response"
 import { SITEMAP_CONTENT_TYPE, type SitemapPage, buildSitemap, localizedSitemapPages, newestModified } from "~/src/lib/sitemap"
 
 import { APP_URL } from "~/src/presentation/branding"

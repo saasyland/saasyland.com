@@ -4,7 +4,8 @@ import { env } from "cloudflare:workers"
 
 import { HTTP_METHOD, HTTP_STATUS, SITEMAP_CACHE_CONTROL } from "~/src/modules/_core/constants/api"
 
-import { emptyResponse, isReadRequest, methodNotAllowed } from "~/src/lib/media-response"
+import { isReadRequest } from "~/src/lib/http"
+import { emptyResponse, methodNotAllowed } from "~/src/lib/media-response"
 import { SITEMAP_CONTENT_TYPE, buildSitemapIndex, newestModified } from "~/src/lib/sitemap"
 
 import { APP_URL } from "~/src/presentation/branding"

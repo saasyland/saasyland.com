@@ -9,7 +9,8 @@ import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { SIGNED_BUNDLE_PATH, bundleObjectKey, verifyBundle } from "~/src/modules/license/license.bundles"
 import { BUNDLE_CONTENT_TYPE } from "~/src/modules/license/license.constants"
 
-import { emptyResponse, isReadRequest, methodNotAllowed, objectHeaders, serveObject } from "~/src/lib/media-response"
+import { isReadRequest } from "~/src/lib/http"
+import { emptyResponse, methodNotAllowed, objectHeaders, serveObject } from "~/src/lib/media-response"
 
 const CACHE_CONTROL = "private, no-store"
 

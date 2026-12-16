@@ -8,7 +8,8 @@ import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { SIGNED_DOWNLOAD_PATH, verifyDownload } from "~/src/modules/lesson-attachment/lesson-attachment.download"
 import { attachmentContentType, attachmentObjectKey } from "~/src/modules/lesson-attachment/lesson-attachment.files"
 
-import { emptyResponse, isReadRequest, methodNotAllowed, objectHeaders, serveObject } from "~/src/lib/media-response"
+import { isReadRequest } from "~/src/lib/http"
+import { emptyResponse, methodNotAllowed, objectHeaders, serveObject } from "~/src/lib/media-response"
 
 const CACHE_CONTROL = "private, no-store"
 

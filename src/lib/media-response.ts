@@ -1,12 +1,8 @@
-import { HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
-
-const READ_METHODS = new Set<string>([HTTP_METHOD.GET, HTTP_METHOD.HEAD])
+import { HTTP_METHOD, HTTP_STATUS, READ_METHODS } from "~/src/modules/_core/constants/api"
 
 export const emptyResponse = (status: number, headers: HeadersInit = {}): Response => new Response(undefined, { headers, status })
 
-export const isReadRequest = ({ method }: Request): boolean => READ_METHODS.has(method)
-
-export const methodNotAllowed = (): Response => emptyResponse(HTTP_STATUS.METHOD_NOT_ALLOWED, { Allow: [...READ_METHODS].join(", ") })
+export const methodNotAllowed = (): Response => emptyResponse(HTTP_STATUS.METHOD_NOT_ALLOWED, { Allow: READ_METHODS.join(", ") })
 
 interface ObjectHeaders {
   readonly cacheControl: string

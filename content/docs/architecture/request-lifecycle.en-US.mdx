@@ -25,13 +25,14 @@ description: "The steps a page request and a server function call go through, fr
 
 ```text
 GET /pl-PL/admin/users/all
-  src/server.ts        resolveLocale, ASSETS lookup, TanStack Start handler
+  app-response.ts      resolveLocale, ASSETS lookup, TanStack Start handler
   router rewrite       /admin/users/all
   __root beforeLoad    root namespaces
   /admin beforeLoad    requireAdmin
   loaders              metadata, namespaces, queries
   SSR                  HTML with serialized query cache
-  src/server.ts        Link header, locale cookie, tier prices, security headers
+  app-response.ts      Link header, locale cookie, tier prices
+  src/server.ts        security headers
 
 POST /_serverFn/…
   src/start.ts         same-origin check

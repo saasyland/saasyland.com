@@ -5,6 +5,7 @@ import process from "node:process"
 import sharp from "sharp"
 import * as zod from "zod"
 
+import { localStateArguments } from "~/src/platform/cloudflare-config"
 import { PACKAGE_EXECUTABLE, SYSTEM_EXECUTABLE, packageExecutable, systemExecutable } from "~/src/platform/executables"
 
 import { MIN_FIELD_LENGTH } from "~/src/modules/_core/constants/zod-fields"
@@ -27,7 +28,6 @@ import { mediaContentType, videoObjectKey } from "~/src/modules/video/video.file
 
 import { mapInSequence } from "~/src/lib/sequence"
 
-import { localStateArguments } from "~/scripts/cloudflare-config"
 import type { D1Environment } from "~/scripts/d1-execute"
 
 const WEBVTT_SIGNATURE = "WEBVTT"

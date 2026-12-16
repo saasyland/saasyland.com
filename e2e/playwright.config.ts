@@ -1,8 +1,8 @@
 import { type PlaywrightTestConfig, defineConfig, devices } from "@playwright/test"
 import * as zod from "zod"
 
-import { DEPLOYED_HOSTS, ENVIRONMENT } from "../src/modules/_core/constants/api.ts"
-import { LOCAL_SERVER, LOCAL_SERVER_ORIGIN, TEST_HOSTS, TEST_SERVER_PORTS } from "../src/platform/local-server.ts"
+import { DEPLOYED_HOSTS, ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { LOCAL_SERVER, LOCAL_SERVER_ORIGIN, TEST_HOSTS, TEST_SERVER_PORTS } from "~/src/platform/local-server"
 import {
   VISUAL_BROWSER_VARIABLE,
   VISUAL_COLOR_SCHEME,
@@ -11,8 +11,8 @@ import {
   VISUAL_SNAPSHOT_PATH,
   VISUAL_SPECS,
   VISUAL_TIMEZONE,
-} from "./data/visual.ts"
-import type { AppOptions } from "./fixtures/test.ts"
+} from "~/e2e/data/visual"
+import type { AppOptions } from "~/e2e/fixtures/test"
 
 export const PLAYWRIGHT_CONFIG_DIRECTORY = "e2e"
 export const DEPLOYED_PROJECT = "deployed"

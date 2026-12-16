@@ -138,7 +138,7 @@ La tarjeta enumera las <RepositoryFact name="adminPreviewPageSize" /> últimas c
 
 ## Solo datos reales [#real-data-only]
 
-Cada cifra y cada fila que muestra la consola de administración las lee una función de servidor protegida por `authorized(...)`: de D1 mediante el caso de uso de un módulo, de Polar para los productos y de los índices del blog del build para la lista del blog. La regla de lint `admin-data/no-literal-data` de `scripts/admin-data-lint-plugin.ts` lo mantiene así: `bun run check` falla cuando un archivo de `src/routes/admin*.tsx`, `src/presentation/components/custom/admin/` o `src/data/admin*.ts` declara
+Cada cifra y cada fila que muestra la consola de administración las lee una función de servidor protegida por `authorized(...)`: de D1 mediante el caso de uso de un módulo, de Polar para los productos y de los índices del blog del build para la lista del blog. La regla de lint `admin-data/no-literal-data` de `src/platform/lint/admin-data-plugin.ts` lo mantiene así: `bun run check` falla cuando un archivo de `src/routes/admin*.tsx`, `src/presentation/components/custom/admin/` o `src/data/admin*.ts` declara
 
 - una lista de dos o más números, que es una serie escrita a mano;
 - una lista de dos o más registros que llevan un número, aparte de su posición de orden (`order`);
@@ -146,7 +146,7 @@ Cada cifra y cada fila que muestra la consola de administración las lee una fun
 - una constante cuyo nombre alude a datos de demostración, de relleno, falsos, lorem, simulados o de muestra (demo, dummy, fake, lorem, mock o sample), o una constante en mayúsculas que nombra un marcador de posición;
 - una estadística del panel de control cuyo `Value` no lee ninguna consulta con `useSuspenseQuery` ni `useQuery`.
 
-Las pruebas construyen sus propias filas, así que la regla está desactivada para ellas. `src/__test__/admin-data-lint-plugin.test.ts` enumera lo que acepta y lo que rechaza. Una pantalla cuyos datos aún no tienen origen no se construye hasta que ese origen existe.
+Las pruebas construyen sus propias filas, así que la regla está desactivada para ellas. `src/platform/lint/__test__/admin-data-plugin.test.ts` enumera lo que acepta y lo que rechaza. Una pantalla cuyos datos aún no tienen origen no se construye hasta que ese origen existe.
 
 ## Guías relacionadas [#related-guides]
 

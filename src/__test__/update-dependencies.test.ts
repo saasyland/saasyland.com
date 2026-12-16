@@ -2,12 +2,11 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { createSkillsRepository } from "~/src/platform/testing/lib/skills-repository"
-
 import { type Dependency, VITE_PLUS } from "~/scripts/dependencies"
 import type { LatestRelease } from "~/scripts/github-actions"
 import { SKILLS_UPDATE_SCRIPT } from "~/scripts/sync-skills"
 import { MIGRATE_OPTIONS, pinnedReport, updateCommands, updateDependencies } from "~/scripts/update-dependencies"
+import { createSkillsRepository } from "~/src/__test__/fixtures/skills-repository"
 
 const RESEND = "resend"
 const BETTER_AUTH = "better-auth"

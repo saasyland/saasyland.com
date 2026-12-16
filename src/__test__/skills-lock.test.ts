@@ -2,8 +2,6 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
 
-import { createSkillsRepository } from "~/src/platform/testing/lib/skills-repository"
-
 import type { Dependency } from "~/scripts/dependencies"
 import {
   SKILL_PACKAGES,
@@ -13,6 +11,7 @@ import {
   skillPackageVersions,
   writeRecordedVersions,
 } from "~/scripts/skills-lock"
+import { createSkillsRepository } from "~/src/__test__/fixtures/skills-repository"
 
 const RESEND = "resend"
 const SDK = "@polar-sh/sdk"

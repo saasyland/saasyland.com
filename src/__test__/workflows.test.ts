@@ -5,7 +5,7 @@ import { describe, expect, it } from "vite-plus/test"
 import { parse } from "yaml"
 import * as zod from "zod"
 
-import { importClosure } from "~/src/platform/testing/lib/import-closure"
+import { importClosure, importSpecifiers } from "~/src/platform/testing/lib/import-closure"
 
 import { POLAR_SERVER } from "~/src/integrations/polar/polar.boot"
 
@@ -336,7 +336,9 @@ describe("the jobs that drive a browser", () => {
 
     expect(image).toContain(NAME_IMAGE)
     expect(image).toContain(IMAGE_OUTPUT)
-    expect(image).toContain("sparse-checkout: |\n            package.json\n            scripts/playwright-image.ts\n")
+    expect(image).toContain(
+      "sparse-checkout: |\n            package.json\n            scripts/playwright-image.ts\n            tsconfig.json\n",
+    )
     expect(job).toContain(needs)
     expect(job).toContain(IMAGE_CONTAINER)
   })
@@ -697,5 +699,60 @@ describe("the reusable workflows", () => {
 
     expect(calls.map(({ call }) => call)).toContain(`${MAIN_WORKFLOW} checks -> ${CI_WORKFLOW}`)
     expect(calls.filter(({ missing }) => missing.length > 0)).toStrictEqual([])
+  })
+})
+
+const SPARSE_CHECKOUT = "sparse-checkout"
+const TSCONFIG = "tsconfig.json"
+const ROOT_IMPORT = "~/"
+const BUN_SCRIPT = /\bbun (?<script>[\w./-]+\.ts)\b/gu
+
+const stepSchema = zod.looseObject({ run: zod.string().optional(), with: zod.record(zod.string(), zod.unknown()).optional() })
+const stepsSchema = zod.looseObject({ steps: zod.array(stepSchema).default([]) })
+const scriptSchema = zod.object({ script: zod.string() })
+
+type Step = zod.infer<typeof stepSchema>
+
+const sparseCheckoutOf = (steps: readonly Step[]): string[] =>
+  steps.flatMap((step) => {
+    const listed = zod.string().safeParse(step.with?.[SPARSE_CHECKOUT])
+    if (!listed.success) {
+      return []
+    }
+
+    return listed.data
+      .split("\n")
+      .map((path) => path.trim())
+      .filter((path) => path.length > 0)
+  })
+
+const scriptsRunBy = (steps: readonly Step[]): string[] =>
+  steps.flatMap(({ run = "" }) => [...run.matchAll(BUN_SCRIPT)].map((match) => scriptSchema.parse(match.groups).script))
+
+const filesNeededBy = (scripts: readonly string[]): string[] => {
+  const closure = importClosure(scripts)
+  const importsFromRoot = closure.some((file) => importSpecifiers(file).some((specifier) => specifier.startsWith(ROOT_IMPORT)))
+
+  return importsFromRoot ? [...closure, TSCONFIG] : closure
+}
+
+const SPARSE_JOBS = workflowPaths(".")
+  .filter((file) => file.startsWith(".github/workflows/"))
+  .flatMap((file) =>
+    Object.entries(workflowJobsOf(file).jobs).flatMap(([id, job]) => {
+      const { steps } = stepsSchema.parse(job)
+      const listed = sparseCheckoutOf(steps)
+      if (listed.length === 0) {
+        return []
+      }
+
+      return [{ job: `${file} ${id}`, missing: filesNeededBy(scriptsRunBy(steps)).filter((path) => !listed.includes(path)) }]
+    }),
+  )
+
+describe("the jobs that check out only some files", () => {
+  it("check out every file their scripts import, and tsconfig.json when one of them imports through ~/, or Bun cannot run them", () => {
+    expect(SPARSE_JOBS.map(({ job }) => job)).toEqual(expect.arrayContaining([`${E2E_WORKFLOW} image`, `${JOURNEY_WORKFLOW} image`]))
+    expect(SPARSE_JOBS.filter(({ missing }) => missing.length > 0)).toStrictEqual([])
   })
 })

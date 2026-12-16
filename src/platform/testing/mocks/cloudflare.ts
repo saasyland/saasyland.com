@@ -2,11 +2,11 @@ import { readFileSync, readdirSync } from "node:fs"
 import { resolve } from "node:path"
 import { DatabaseSync, type SQLInputValue } from "node:sqlite"
 
+import { BINDING_TYPE, readWorker } from "~/src/platform/cloudflare-config"
+
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
 import { codeUnitOrder } from "~/src/lib/sort-order"
-
-import { BINDING_TYPE, readWorker } from "~/scripts/cloudflare-config"
 
 const database = new DatabaseSync(":memory:")
 const migrations = resolve("src/integrations/drizzle-orm/migrations")

@@ -1,4 +1,4 @@
-import type { SupportedLocale } from "../../src/integrations/use-intl/i18n.config"
+import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 export const VISUAL_PROJECT = "visual"
 

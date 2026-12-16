@@ -7,8 +7,8 @@ import { Parser } from "yaml"
 import * as zod from "zod"
 
 import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
+import { COMMENT_MESSAGES, type CommentSpan, commentMessageId, isLinkComment } from "~/src/platform/lint/code-style-plugin"
 
-import { COMMENT_MESSAGES, type CommentSpan, commentMessageId, isLinkComment } from "~/scripts/code-style-lint-plugin"
 import { FAILURE_EXIT_CODE } from "~/scripts/run-command"
 
 const STYLE_EXTENSION = ".css"

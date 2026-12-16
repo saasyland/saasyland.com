@@ -263,12 +263,12 @@ export const pullRequestEntryProblems = (ref: string): string[] => {
 
 React renderizza una pagina due volte, una sul server e una nel browser, e i due rendering devono stampare lo stesso testo. Qualsiasi componente che legge l’orologio o il locale del browser durante il rendering stampa qualcosa di diverso nei due posti, e React segnala l’errore #418 e renderizza di nuovo la pagina. La pull request #198 ha corretto uno di questi bug: una pagina di amministrazione stampava «attivo 48 secondi fa» sul server e «attivo 49 secondi fa» nel browser. Un audit ne ha trovati altri tre dello stesso tipo. Il footer stampava `new Date().getFullYear()`, che avrebbe rotto ogni pagina con il footer dal 1° gennaio fino al deploy successivo. Un pannello di checkout confrontava l’orologio del server con quello del browser. Un grafico formattava i numeri con `toLocaleString()`.
 
-Correggere quattro bug avrebbe lasciato il quinto al prossimo agente. La pull request #201 ha corretto i tre e ha aggiunto una regola, `hydration/no-clock-or-locale-in-render`, come piccolo plugin di oxlint in `scripts/hydration-lint-plugin.ts`. Segnala `new Date()` senza argomenti, `Date.now` e i metodi `toLocale…String` ovunque vengano eseguiti durante il rendering, e li consente solo all’interno di funzioni che vengono eseguite dopo: gestori di eventi, funzioni di query e di mutation, effect e timer. Ogni passo del metodo descritto sopra vi si vede:
+Correggere quattro bug avrebbe lasciato il quinto al prossimo agente. La pull request #201 ha corretto i tre e ha aggiunto una regola, `hydration/no-clock-or-locale-in-render`, come piccolo plugin di oxlint in `src/platform/lint/hydration-plugin.ts`. Segnala `new Date()` senza argomenti, `Date.now` e i metodi `toLocale…String` ovunque vengano eseguiti durante il rendering, e li consente solo all’interno di funzioni che vengono eseguite dopo: gestori di eventi, funzioni di query e di mutation, effect e timer. Ogni passo del metodo descritto sopra vi si vede:
 
 - **La domanda è esatta:** il codice di rendering legge l’orologio o il locale dell’ambiente di esecuzione? Il bug originale stava dentro una callback di `.map`, che un semplice pattern avrebbe scambiato per una funzione differita.
 - **I messaggi sono istruzioni:** «Usa un istante che entrambi condividono, come il dataUpdatedAt di una query o un valore fissato in fase di build, oppure leggi l’orologio in un gestore di eventi, in un effect o in una funzione di query.»
 - **È stata messa alla prova su casi noti:** su `main` ha segnalato esattamente i cinque punti trovati dall’audit, i tre che ha corretto e i due della #198.
-- **Le sue eccezioni sono codice:** le chiamate differite sono tre liste con un nome nel plugin, e la documentazione dice che una nuova voce arriva «con un caso in `src/__test__/hydration-lint-plugin.test.ts`, mai con un commento di disattivazione». Quando la #201 è arrivata al merge, la suite di test della regola stessa aveva 28 casi validi e non validi.
+- **Le sue eccezioni sono codice:** le chiamate differite sono tre liste con un nome nel plugin, e la documentazione dice che una nuova voce arriva «con un caso in `src/platform/lint/__test__/hydration-plugin.test.ts`, mai con un commento di disattivazione». Quando la #201 è arrivata al merge, la suite di test della regola stessa aveva 28 casi validi e non validi.
 
 ### Esempio concreto: un risultato dell’audit diventa un controllo dei contenuti
 
@@ -280,9 +280,9 @@ Il giorno dopo, la #220 ha fatto lo stesso per il modo di rivolgersi al lettore.
 
 ### Esempio concreto: niente commenti, imposto da un parser
 
-L’audit visto sopra ha mostrato che la nostra regola contro i commenti era imposta solo per caso. Questa è la regola che ha chiuso il buco, scritta con l’API delle regole di ESLint, che anche Oxlint carica («l’API dei plugin di Oxlint è compatibile con ESLint v9+»); la nostra è `code-style/no-comments` in `scripts/code-style-lint-plugin.ts`, mostrata com’è oggi, con l’unica eccezione che ha acquisito in seguito: per il raro commento che serve davvero, una sola riga con un link al punto in cui si trova la motivazione:
+L’audit visto sopra ha mostrato che la nostra regola contro i commenti era imposta solo per caso. Questa è la regola che ha chiuso il buco, scritta con l’API delle regole di ESLint, che anche Oxlint carica («l’API dei plugin di Oxlint è compatibile con ESLint v9+»); la nostra è `code-style/no-comments` in `src/platform/lint/code-style-plugin.ts`, mostrata com’è oggi, con l’unica eccezione che ha acquisito in seguito: per il raro commento che serve davvero, una sola riga con un link al punto in cui si trova la motivazione:
 
-```ts title="scripts/code-style-lint-plugin.ts"
+```ts title="src/platform/lint/code-style-plugin.ts"
 export const isLinkComment = (comment: CommentSpan, comments: readonly CommentSpan[]): boolean =>
   comment.line === comment.endLine &&
   commentMessageId(comment.text) === "comment" &&

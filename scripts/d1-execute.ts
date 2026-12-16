@@ -2,13 +2,12 @@ import { spawn } from "bun"
 import { drizzle } from "drizzle-orm/sqlite-proxy"
 import * as zod from "zod"
 
+import { databaseId, localStateArguments } from "~/src/platform/cloudflare-config"
 import { PACKAGE_EXECUTABLE, packageExecutable } from "~/src/platform/executables"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
 import { foldInSequence } from "~/src/lib/sequence"
-
-import { databaseId, localStateArguments } from "~/scripts/cloudflare-config"
 
 export const D1_ENVIRONMENTS = [ENVIRONMENT.DEVELOPMENT, ENVIRONMENT.TEST, ENVIRONMENT.PREVIEW, ENVIRONMENT.PRODUCTION] as const
 

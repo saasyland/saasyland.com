@@ -2,8 +2,6 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, readlinkSync, writeFi
 import { join } from "node:path"
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { createSkillsRepository } from "~/src/platform/testing/lib/skills-repository"
-
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
 import { type LockedSkill, SKILL_PACKAGES } from "~/scripts/skills-lock"
@@ -16,6 +14,7 @@ import {
   linkTarget,
   syncSkills,
 } from "~/scripts/sync-skills"
+import { createSkillsRepository } from "~/src/__test__/fixtures/skills-repository"
 
 const RESEND_SOURCE = "resend/resend-skills"
 const ROUTER_SOURCE = "TanStack/router"

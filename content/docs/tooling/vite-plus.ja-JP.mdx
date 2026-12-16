@@ -24,25 +24,26 @@ Vite+ が開発サーバーを動かしてサイトをビルドし、Cloudflare 
 
 ## 設定
 
-`vite.config.ts` はプラグインを `VITE_PLUGINS` に並べて遅延読み込みし、各エントリーはそのパッケージを `load` の中でインポートします。ベンダーのプラグインは `src/integrations/<vendor>/<vendor>.vite.ts` から読み込みます（[Worker とビルドが実行するもの](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)を参照）。Vitest の実行中は `vitest` が指定されたエントリー、つまり `contentIndexes()`、`repositoryFacts()`、`@vitejs/plugin-react` だけが読み込まれ、それ以外のときは次の構成になります。
+`vite.config.ts` はプラグインを `VITE_PLUGINS` に並べて遅延読み込みし、各エントリーはそのパッケージを `load` の中でインポートします。ベンダーのプラグインは `src/integrations/<vendor>/<vendor>.vite.ts` または `<vendor>.<topic>.vite.ts` から、Worker のビルドと開発サーバーのプラグインは `src/platform/*.vite.ts` から読み込みます（[Worker とビルドが実行するもの](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)を参照）。Vitest の実行中は `vitest` が指定されたエントリー、つまり `contentIndexes()` と `@vitejs/plugin-react` だけが読み込まれ、それ以外のときは次の構成になります。
 
 - `@cloudflare/vite-plugin`: `cloudflare.config.ts` がモードごとに宣言する Worker を SSR 環境で実行し、そこから `.cloudflare/types/index.d.ts` を生成し、ビルドを `.cloudflare/output/v1/` の Build Output に書き出し、ローカルの状態を永続化します（`test` モードでは `.cloudflare/test-state` 内、それ以外では `.cloudflare/state` 内）。`remoteBindings: false` で動作するため、どのモードの開発サーバーやビルドもリモートのバインディングに接続しません。
 - `fumadocs-mdx`: ドキュメント、ブログ、変更履歴の古いページの MDX をコンパイルします。
 - `saasyland:fumadocs-bundled`: `fumadocs-core` と `@fumadocs/base-ui` をサーバーバンドルに含めます（`resolve.noExternal`）。このプラグインと `fumadocs-mdx` は `fumadocsVitePlugins`（`src/integrations/fumadocs/fumadocs.vite.ts`）が返します。
-- `contentIndexes`（`scripts/content-indexes.ts`）: `fumadocs.indexes.ts` が `content/docs` と `content/blog` から作るドキュメント、ブログ、検索のインデックスを、`virtual:content-indexes` と `virtual:docs-search` として提供します。[Fumadocs](/docs/integrations/fumadocs#content-indexes) を参照してください。
-- `changelogPages`（`scripts/changelog-pages.ts`）: `content/changelog` のエントリーを、プルリクエストが `main` に入った日ごとにまとめ、`virtual:changelog-pages` と変更履歴のページごとのモジュールとして提供します。日付は Git の履歴から読みます。[変更履歴](/docs/project/changelog) を参照してください。
-- `devWarmup`（`scripts/dev-warmup.ts`）: 開発サーバーでだけ動き、サーバーが待ち受けを始めるとすぐに `/` を要求し、続けてそのページが参照するモジュールスクリプトとモジュールのプリロードをすべて要求します。これで、ブラウザーが要求する前に Vite がトップページのモジュールを変換し、Worker がそれを読み込みます。準備ができると `prepared / in <ms> ms` をログに出します。
-- `devSiteIcons`（`scripts/dev-site-icons.ts`）: 開発サーバーでだけ動き、起動時にバックグラウンドで Bun により `scripts/site-icon-files.ts` を実行します。これは `scripts/generate-seo-files.ts` がビルドに書き出すファビコン、アイコン、Web アプリマニフェストを `.source/site-icons` に書き出し、開発サーバーはそれらを配信するため、開発中のページも head がリンクするファイルを見つけられます。
-- `repositoryFacts`（`scripts/repository-facts.ts`）: ランディングページとドキュメントが表示する数値、バージョン、ツールの設定を `virtual:repository-facts` モジュールとして、ドキュメントだけが表示する表を `virtual:repository-tables` モジュールとして提供します。用語集の表とユーザーフローは `virtual:repository-tables/glossary` と `virtual:repository-tables/flows` に分かれており、`repository-fact.tsx` はそれらを表示するページでだけ読み込みます。どちらもビルド時にリポジトリから読み取ります。[翻訳とコンテンツ](/docs/conventions/translations)と[パフォーマンス](/docs/conventions/performance#repository-tables-load-with-the-docs)を参照してください。
-- `unused-primitives`（`scripts/unused-primitives.ts`）: Tailwind の前に実行され、アプリケーションのソースがどこからもインポートしない shadcn のプリミティブのクラスを除外します。[shadcn コンポーネント](/docs/ui/shadcn-components)を参照してください。
-- `@tailwindcss/vite`: Tailwind CSS 4。
+- `contentIndexes`（`src/integrations/fumadocs/fumadocs.indexes.vite.ts`）: `fumadocs.indexes.ts` が `content/docs` と `content/blog` から作るドキュメント、ブログ、検索のインデックスを、`virtual:content-indexes` と `virtual:docs-search` として提供します。[Fumadocs](/docs/integrations/fumadocs#content-indexes) を参照してください。
+- `changelogPages`（`src/integrations/fumadocs/fumadocs.changelog.vite.ts`）: `content/changelog` のエントリーを、プルリクエストが `main` に入った日ごとにまとめ、`virtual:changelog-pages` と変更履歴のページごとのモジュールとして提供します。日付は Git の履歴から読みます。[変更履歴](/docs/project/changelog) を参照してください。
+- `devWarmup`（`src/platform/dev-warmup.vite.ts`）: 開発サーバーでだけ動き、サーバーが待ち受けを始めるとすぐに `/` を要求し、続けてそのページが参照するモジュールスクリプトとモジュールのプリロードをすべて要求します。これで、ブラウザーが要求する前に Vite がトップページのモジュールを変換し、Worker がそれを読み込みます。準備ができると `prepared / in <ms> ms` をログに出します。
+- `devSiteIcons`（`src/platform/dev-site-icons.vite.ts`）: 開発サーバーでだけ動き、起動時にバックグラウンドで Bun により `scripts/site-icon-files.ts` を実行します。これは `scripts/generate-seo-files.ts` がビルドに書き出すファビコン、アイコン、Web アプリマニフェストを `.source/site-icons` に書き出し、開発サーバーはそれらを配信するため、開発中のページも head がリンクするファイルを見つけられます。
+- `unused-primitives`（`src/integrations/tailwindcss/tailwindcss.vite.ts`）: Tailwind の前に実行され、アプリケーションのソースがどこからもインポートしない shadcn のプリミティブのクラスを除外します。[shadcn コンポーネント](/docs/ui/shadcn-components)を参照してください。
+- `@tailwindcss/vite`: Tailwind CSS 4。このプラグインと `unused-primitives` は `tailwindcssVitePlugins`（`src/integrations/tailwindcss/tailwindcss.vite.ts`）から読み込みます。
 - `tanstackStart`: ルーティング、コード分割、公開ページのプリレンダリング。プリレンダリングするページは `shouldPrerender`（`src/lib/prerender.ts`）が絞り込みます。
 - `@vitejs/plugin-react`。
 - `saasyland:zod-config-chunk`（`src/integrations/zod/zod.vite.ts`）: クライアントのビルドで `src/integrations/zod/zod.config.ts` を zod 自身のチャンクに入れます。これにより、どのチャンクがスキーマを作るよりも前に zod が `jitless` モードになり、Content Security Policy の下で `eval` の有無を確かめることがありません。[セキュリティと堅牢化](/docs/features/security)を参照してください。
-- `deployedWorker`（`scripts/deployed-worker.ts`）: プリレンダリングの後、コンパイル済みのドキュメント、changelog、ブログのページと、ランディングと法務の各ページの翻訳を除いて Worker を再ビルドします。[Cloudflare Workers](/docs/integrations/cloudflare-workers) を参照してください。
+- `deployedWorker`（`src/platform/deployed-worker.vite.ts`）: プリレンダリングの後、コンパイル済みのドキュメント、changelog、ブログのページと、ランディングと法務の各ページの翻訳を除いて Worker を再ビルドします。[Cloudflare Workers](/docs/integrations/cloudflare-workers) を参照してください。
 - `saasyland:polar-sdk-optional-peers`: インストールされていない `@polar-sh/sdk` の任意のピア依存関係を外部扱いにします（`build.rolldownOptions.external`）。[依存関係](/docs/conventions/dependencies)を参照してください。
 
-開発サーバーは <RepositoryFact name="devServerHost" /> で待ち受け、そのポートが使用中の場合は起動に失敗します。`resolve.tsconfigPaths` が `~/` のインポートエイリアスを提供します。同じファイルに `fmt`、`lint`、`staged`、`test` のセクションもあります。[リントとフォーマット](/docs/testing/lint-and-format)と[テスト](/docs/testing/unit-tests)を参照してください。
+ランディングページとドキュメントが表示する数値、バージョン、ツールの設定、表は、プラグインが提供するものではありません。`vp dev`、`vp build`、テストが始まる前に、`scripts/generate-repository-facts.ts` が `.source/repository-facts/` に書き出します。[翻訳とコンテンツ](/docs/conventions/translations)と[パフォーマンス](/docs/conventions/performance#repository-tables-load-with-the-docs)を参照してください。
+
+開発サーバーは <RepositoryFact name="devServerHost" /> で待ち受け、そのポートが使用中の場合は起動に失敗します。`resolve.tsconfigPaths` が `~/` のインポートエイリアスを提供します。同じファイルに `fmt`、`lint`、`staged`、`test` のセクションもあり、`lint` セクションはプラグイン、例外、Sonar のルールを `src/platform/lint/` から読み込みます。[リントとフォーマット](/docs/testing/lint-and-format)と[テスト](/docs/testing/unit-tests)を参照してください。
 
 `start`、`start:test`、プリレンダリングが実行する `vp preview` は、`src/platform/local-server.ts` の `LOCAL_SERVER` のアドレスである <RepositoryFact name="localServerHost" /> で待ち受け、Playwright もこのアドレスを開きます。プリレンダリングは同じアドレスの空いているポートを使います。`localhost` にすると、サーバーは Node がこの名前を解決した最初のアドレスである `::1` だけで待ち受け、クライアントはまず `::1`、次に `127.0.0.1` を試し、それぞれに短い応答時間しか与えません。負荷の高いマシンではクライアントが接続を確認する前にその時間が切れ、クライアントは `::1` をあきらめ、`127.0.0.1` では何も見つけられず、プリレンダリングは `ETIMEDOUT ::1` と `ECONNREFUSED 127.0.0.1` で止まります。
 

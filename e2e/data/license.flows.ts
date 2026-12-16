@@ -1,5 +1,5 @@
-import { LICENSE_TIER, type LicenseTier } from "../../src/modules/license/license.constants"
-import { FLOW_FEATURE, FLOW_STATUS, type Flow } from "./flows"
+import { LICENSE_TIER, type LicenseTier } from "~/src/modules/license/license.constants"
+import { FLOW_FEATURE, FLOW_STATUS, type Flow } from "~/e2e/data/flows"
 
 const BUY_COMPLETE = {
   spec: "checkout-funnel.spec.ts",

@@ -5,7 +5,7 @@ metaTitle: "Стиль коду: правила лінтера й перевір
 metaDescription: "Що забезпечують форматер, лінтер і компілятор: коментарі лише як посилання, жодних обхідних шляхів, однорядкові тернарні оператори та іменовані константи."
 ---
 
-`bun run check` запускає `bun run generate:cn`, `bun run check:comments`, `bun run check:i18n`, `bun run check:content`, `bun run check:docs-references`, `bun run check:docs-anchors`, `bun run check:glossary`, `bun run check:flows` і `bun run check:skills`, потім `vp check`, який за один прохід форматує код через oxfmt, лінтить через oxlint і перевіряє типи через TypeScript з конфігурацією з `vite.config.ts` і `tsconfig.json`, а наостанок `bun run check:types`. CI запускає ту саму команду. `vp check` перевіряє типи лише у файлах, які читає його лінтер, і браузерні тести в `e2e` до них не входять, тому `check:types` запускає `tsc --noEmit` для кожного файлу, який охоплює `tsconfig.json`. Також він запускає `tsc --noEmit -p e2e`: `e2e/tsconfig.json` перевіряє браузерні тести лише з типами DOM, бо типи `HTMLRewriter` з Worker замінили б в `Element` методи DOM `append`, `before` і `prepend`. Проєкт Remotion у `remotion/` встановлює власні пакети й сам перевіряє свої типи в `remotion.yml`. Ніщо тут не є справою смаку: якщо інструменти пропускають код, що порушує правило з цієї сторінки, його відхиляють на рев’ю.
+`bun run check` запускає `bun run generate:cn`, `bun run generate:repository-facts`, `bun run check:comments`, `bun run check:i18n`, `bun run check:content`, `bun run check:docs-references`, `bun run check:docs-anchors`, `bun run check:glossary`, `bun run check:flows` і `bun run check:skills`, потім `vp check`, який за один прохід форматує код через oxfmt, лінтить через oxlint і перевіряє типи через TypeScript з конфігурацією з `vite.config.ts` і `tsconfig.json`, а наостанок `bun run check:types`. CI запускає ту саму команду. `vp check` перевіряє типи лише у файлах, які читає його лінтер, і браузерні тести в `e2e` до них не входять, тому `check:types` запускає `tsc --noEmit` для кожного файлу, який охоплює `tsconfig.json`. Також він запускає `tsc --noEmit -p e2e`: `e2e/tsconfig.json` перевіряє браузерні тести лише з типами DOM, бо типи `HTMLRewriter` з Worker замінили б в `Element` методи DOM `append`, `before` і `prepend`. Проєкт Remotion у `remotion/` встановлює власні пакети й сам перевіряє свої типи в `remotion.yml`. Ніщо тут не є справою смаку: якщо інструменти пропускають код, що порушує правило з цієї сторінки, його відхиляють на рев’ю.
 
 ## Що забезпечують інструменти
 
@@ -51,7 +51,7 @@ oxlint запускає категорії `correctness`, `nursery`, `pedantic`,
 - числа й дати проходять через `useFormatter` з use-intl, мовою сторінки та в часовому поясі користувача;
 - очікування в браузері, як-от тайм-аут активації в `CheckoutActivation`, — це таймер, запущений у `useEffect`, тож перший рендер збігається із серверним.
 
-`hydration/no-clock-or-locale-in-render`, правило власного oxlint-плагіна репозиторію в `scripts/hydration-lint-plugin.ts`, забезпечує це в `src/hooks`, `src/presentation`, `src/providers` і `src/routes/*.tsx`. Усе там вважається кодом рендерингу, крім функції, яка виконується пізніше: обробника подій `on…` як JSX-пропа, властивості об’єкта чи змінної; `queryFn` або `mutationFn`; і колбека, переданого в `useEffect`, `useLayoutEffect`, `useCallback`, `setTimeout`, `setInterval`, `requestAnimationFrame` або `addEventListener`. Ці списки в плагіні й є списком дозволених: новий вид відкладеного колбека додають туди з випадком у `src/__test__/hydration-lint-plugin.test.ts`, а не коментарем, що вимикає правило.
+`hydration/no-clock-or-locale-in-render`, правило власного oxlint-плагіна репозиторію в `src/platform/lint/hydration-plugin.ts`, забезпечує це в `src/hooks`, `src/presentation`, `src/providers` і `src/routes/*.tsx`. Усе там вважається кодом рендерингу, крім функції, яка виконується пізніше: обробника подій `on…` як JSX-пропа, властивості об’єкта чи змінної; `queryFn` або `mutationFn`; і колбека, переданого в `useEffect`, `useLayoutEffect`, `useCallback`, `setTimeout`, `setInterval`, `requestAnimationFrame` або `addEventListener`. Ці списки в плагіні й є списком дозволених: новий вид відкладеного колбека додають туди з випадком у `src/platform/lint/__test__/hydration-plugin.test.ts`, а не коментарем, що вимикає правило.
 
 ## Коментарі [#comments]
 
@@ -74,7 +74,7 @@ const UNINSTALLED_POLAR_SDK_OPTIONAL_PEERS = [/^@opentelemetry\//u, "ioredis"]
 
 Правило забезпечують дві перевірки, і обидві називають файл, рядок і спосіб виправлення:
 
-- `code-style/no-comments`, правило власного oxlint-плагіна репозиторію в `scripts/code-style-lint-plugin.ts`, повідомляє про кожен коментар, крім коментаря-посилання, у файлах, які читає лінтер, у редакторі та у `vp check`.
+- `code-style/no-comments`, правило власного oxlint-плагіна репозиторію в `src/platform/lint/code-style-plugin.ts`, повідомляє про кожен коментар, крім коментаря-посилання, у файлах, які читає лінтер, у редакторі та у `vp check`.
 - `bun run check:comments` запускає `scripts/check-comments.ts` перед лінтером, у `bun run check` і в pre-commit-хуку. Він розбирає кожен файл TypeScript, JavaScript, CSS і YAML, який Git відстежує або додав би, через oxc для коду, PostCSS для стилів і пакет `yaml` для YAML, тож `//` в URL чи регулярному виразі, `/*` у CSS-glob і `#` у рядку YAML не є коментарями. Він читає те, чого не може лінтер: `e2e`, `remotion`, файли оголошень, таблиці стилів, workflow і коментар `/* oxlint-disable */`, якому лінтер підкоряється раніше, ніж його побачить будь-яке правило.
 
 Винятками є файли, які `.gitattributes` позначає як `linguist-generated`, з яких кодом є `src/routeTree.gen.ts`, а також рядок `#!` скрипта, який граматика JavaScript не вважає коментарем. Тип, потрібний компілятору всюди, додають у `types` у `tsconfig.json`, як глобальні змінні Vitest, і ніколи не в коментар `/// <reference>`.
@@ -126,12 +126,14 @@ export const hasLessonAccess = (access: Lesson["select"]["access"], viewer: View
 }
 ```
 
-Жодна гілка не виписує й відсутнього значення: `code-style/no-undefined-branch` відхиляє тернарний оператор із гілкою `undefined` чи `null` і кожне `return undefined`. Натомість пишіть те, що робить код: виходьте раніше з охоронної умови, читайте значення, якого може не бути, через `?.` або через `??` зі справжнім значенням за замовчуванням, повертайте те, що знаходить таблиця відповідностей або `find`, рендерте JSX через `&&` і давайте хуку плагіна Vite фільтр з ідентифікаторами, які він обробляє, щоб Rolldown не викликав його для жодного іншого. Саме так `scripts/repository-facts.ts` віддає свої віртуальні модулі:
+Жодна гілка не виписує й відсутнього значення: `code-style/no-undefined-branch` відхиляє тернарний оператор із гілкою `undefined` чи `null` і кожне `return undefined`. Натомість пишіть те, що робить код: виходьте раніше з охоронної умови, читайте значення, якого може не бути, через `?.` або через `??` зі справжнім значенням за замовчуванням, повертайте те, що знаходить таблиця відповідностей або `find`, рендерте JSX через `&&` і давайте хуку плагіна Vite фільтр з ідентифікаторами, які він обробляє, щоб Rolldown не викликав його для жодного іншого. Саме так `src/integrations/fumadocs/fumadocs.changelog.vite.ts` віддає модуль `virtual:changelog-pages`:
 
-```ts title="scripts/repository-facts.ts"
-    load: { filter: { id: RESOLVED_MODULE_IDS }, handler: (id) => sources.get(id)?.() },
-    name: "saasyland:repository-facts",
-    resolveId: { filter: { id: MODULE_IDS }, handler: (id) => `${RESOLVED}${id}` },
+```ts title="src/integrations/fumadocs/fumadocs.changelog.vite.ts"
+    name: "saasyland:changelog-pages",
+    resolveId: {
+      filter: { id: MODULE_IDS },
+      handler: (id) => `${RESOLVED}${id}`,
+    },
 ```
 
 ## Іменовані константи
@@ -170,7 +172,7 @@ const { finishSignIn, redirect } = useAuthRedirect()
 ## Назви та імпорти
 
 - Файли й папки — у kebab-case; компоненти — у PascalCase; константи — у SCREAMING_SNAKE_CASE; функції починаються з дієслова (`resolveViewer`, `rethrowAsConflict`); булеві значення читаються як запитання (`isPending`, `hasLessonAccess`).
-- Імпорти використовують псевдонім `~/src/...` і беруться з файлу, який визначає символ, зокрема шляхи: `import { ROUTES } from "~/src/routes"`. Кожен файл імпортує через `~/`, крім `vite.config.ts`, `cloudflare.config.ts`, плагінів лінтера (`scripts/*-lint-plugin.ts`), `scripts/generate-routes.ts` і модулів, які вони завантажують: вони імпортують відносними шляхами, бо Vite пакує свою конфігурацію з вимкненими шляхами tsconfig, а Node й oxlint їх не читають; `src/__test__/import-paths.test.ts` падає на будь-якому іншому відносному імпорті. Немає barrel-файлів: жоден файл не реекспортує папку й не збирає списки з кількох файлів, а `src/routes.ts` сам оголошує шляхи. Окрім примітивів shadcn у `src/presentation/components/shadcn/`, деякі з яких реекспортують частини, що їх обгортають, реекспортують лише ці файли: `src/integrations/drizzle-orm/drizzle.schemas.ts`, бо Drizzle потребує всіх таблиць в одному об’єкті схеми; `src/modules/license/license.utils.ts`, який реекспортує `orderCurrencySchema` і `polarOrderUrl` для коду ліцензій; і `src/integrations/motion/motion.features.ts`, який реекспортує `domMax` як набір можливостей, що його завантажує `LazyMotion`.
+- Імпорти використовують псевдонім `~/src/...` і беруться з файлу, який визначає символ, зокрема шляхи: `import { ROUTES } from "~/src/routes"`. Кожен файл імпортує через `~/`, крім `vite.config.ts`, `cloudflare.config.ts`, плагінів лінтера (`src/platform/lint/*-plugin.ts`), `scripts/generate-routes.ts` і модулів, які вони завантажують: вони імпортують відносними шляхами, бо Vite пакує свою конфігурацію з вимкненими шляхами tsconfig, а Node й oxlint їх не читають; `src/__test__/import-paths.test.ts` падає на будь-якому іншому відносному імпорті. Немає barrel-файлів: жоден файл не реекспортує папку й не збирає списки з кількох файлів, а `src/routes.ts` сам оголошує шляхи. Окрім примітивів shadcn у `src/presentation/components/shadcn/`, деякі з яких реекспортують частини, що їх обгортають, реекспортують лише ці файли: `src/integrations/drizzle-orm/drizzle.schemas.ts`, бо Drizzle потребує всіх таблиць в одному об’єкті схеми; `src/modules/license/license.utils.ts`, який реекспортує `orderCurrencySchema` і `polarOrderUrl` для коду ліцензій; і `src/integrations/motion/motion.features.ts`, який реекспортує `domMax` як набір можливостей, що його завантажує `LazyMotion`.
 - Zod імпортують в один спосіб, `import * as zod from "zod"` (або `import type * as zod from "zod"` лише для типів), як показує документація Zod 4; `code-style/zod-namespace-import` відхиляє імпорт за замовчуванням, іменований імпорт і підшлях на зразок `zod/v4`.
 - Зсув індексу на одиницю пишуть літералом: `lessons[index + 1]` у `course.utils.ts`. Будь-який інший зсув, зокрема `-1`, отримує назву: `groups.at(LAST_GROUP_INDEX)` у `robots.ts`, а не `slice(index, -5)`.
 

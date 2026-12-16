@@ -47,7 +47,7 @@ Every mode binds D1 as `DB`, KV as `CACHE` and R2 as `MEDIA` and `BUNDLES`, to t
 
 <RepositoryTable columns={["Binding", "development", "test", "preview", "production"]} name="workerBindings" />
 
-Every mode also binds `ASSETS` to the build's static files and `ANALYTICS` to an Analytics Engine dataset, which drops its writes in `development` and `test`. `src/__test__/cloudflare-config.test.ts`, part of every test run, fails when a mode binds other D1, KV or R2 names than `development`, when `preview` or `production` leaves a resource without its ID or name, so that `cf deploy --no-provision` never creates one, when the two share a resource with each other or with `development` and `test`, and when `development` or `test` reaches a remote resource. R2 buckets are bound by name and must exist before a deploy; the `development` and `test` buckets are local and need no setup.
+Every mode also binds `ASSETS` to the build's static files and `ANALYTICS` to an Analytics Engine dataset, which drops its writes in `development` and `test`. `src/platform/__test__/cloudflare-config.test.ts`, part of every test run, fails when a mode binds other D1, KV or R2 names than `development`, when `preview` or `production` leaves a resource without its ID or name, so that `cf deploy --no-provision` never creates one, when the two share a resource with each other or with `development` and `test`, and when `development` or `test` reaches a remote resource. R2 buckets are bound by name and must exist before a deploy; the `development` and `test` buckets are local and need no setup.
 
 ## Related pages
 

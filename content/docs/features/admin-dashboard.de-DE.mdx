@@ -138,7 +138,7 @@ Die Karte listet die <RepositoryFact name="adminPreviewPageSize" /> zuletzt erst
 
 ## Nur echte Daten [#real-data-only]
 
-Jede Zahl und jede Zeile, die der Adminbereich zeigt, liest eine Serverfunktion hinter `authorized(...)`: aus D1 über einen Anwendungsfall eines Moduls, für die Produkte aus Polar und für die Blogliste aus den Blog-Indizes des Builds. Die Lint-Regel `admin-data/no-literal-data` in `scripts/admin-data-lint-plugin.ts` sorgt dafür, dass das so bleibt: `bun run check` schlägt fehl, wenn eine Datei unter `src/routes/admin*.tsx`, `src/presentation/components/custom/admin/` oder `src/data/admin*.ts` Folgendes deklariert:
+Jede Zahl und jede Zeile, die der Adminbereich zeigt, liest eine Serverfunktion hinter `authorized(...)`: aus D1 über einen Anwendungsfall eines Moduls, für die Produkte aus Polar und für die Blogliste aus den Blog-Indizes des Builds. Die Lint-Regel `admin-data/no-literal-data` in `src/platform/lint/admin-data-plugin.ts` sorgt dafür, dass das so bleibt: `bun run check` schlägt fehl, wenn eine Datei unter `src/routes/admin*.tsx`, `src/presentation/components/custom/admin/` oder `src/data/admin*.ts` Folgendes deklariert:
 
 - eine Liste aus zwei oder mehr Zahlen, also eine fest codierte Reihe;
 - eine Liste aus zwei oder mehr Datensätzen, die eine Zahl enthalten, außer ihrer Sortierposition (`order`);
@@ -146,7 +146,7 @@ Jede Zahl und jede Zeile, die der Adminbereich zeigt, liest eine Serverfunktion 
 - eine Konstante, die nach Demo-, Dummy-, Fake-, Lorem-, Mock- oder Beispieldaten benannt ist, oder eine Konstante in Großbuchstaben, die einen Platzhalter benennt;
 - eine Dashboard-Statistik, deren `Value` keine Query mit `useSuspenseQuery` oder `useQuery` liest.
 
-Tests bauen ihre eigenen Zeilen, daher ist die Regel für sie abgeschaltet. `src/__test__/admin-data-lint-plugin.test.ts` listet auf, was sie akzeptiert und was sie ablehnt. Eine Ansicht, deren Daten noch keine Quelle haben, wird erst gebaut, wenn die Quelle existiert.
+Tests bauen ihre eigenen Zeilen, daher ist die Regel für sie abgeschaltet. `src/platform/lint/__test__/admin-data-plugin.test.ts` listet auf, was sie akzeptiert und was sie ablehnt. Eine Ansicht, deren Daten noch keine Quelle haben, wird erst gebaut, wenn die Quelle existiert.
 
 ## Verwandte Anleitungen [#related-guides]
 

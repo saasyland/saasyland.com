@@ -159,7 +159,7 @@ Toda ferramenta de cobertura deixa um comentário tirar código do relatório. O
 
 O nosso repositório proíbe comentários, exceto uma única linha com um link para onde está o motivo, e a verificação de comentários já apontava qualquer diretiva `oxlint-disable`, `eslint-disable` ou `@ts-`, mesmo quando ela terminava em um link. Enquanto escrevíamos este post, tentamos o jeito óbvio de contornar isso, e funcionou: `// v8 ignore next https://vitest.dev/guide/coverage` são três palavras e um link, então passou tanto pela regra de lint quanto por `bun run check:comments`, e o Vitest obedeceu. Em um arquivo de sondagem, o `if` logo depois dele sumiu do relatório, enquanto um fallback com `??` sem comentário de ignore, mais abaixo no mesmo arquivo, continuou aparecendo como ramificação descoberta. Nenhum agente tinha usado esse caminho ainda. O pull request que publica este post o fecha: o padrão que reconhece as diretivas agora encontra os comentários de ignore da cobertura em qualquer lugar de um comentário.
 
-```ts title="scripts/code-style-lint-plugin.ts"
+```ts title="src/platform/lint/code-style-plugin.ts"
 const DIRECTIVE =
   /(?:^[\s*]*(?:@ts-(?:expect-error|ignore|nocheck)|(?:eslint|oxlint)-disable))|\b(?:istanbul|[cv]8|node:coverage)\s+ignore\b/u
 ```

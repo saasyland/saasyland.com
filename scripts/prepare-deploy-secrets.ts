@@ -3,9 +3,10 @@ import { dirname } from "node:path"
 import process from "node:process"
 import { parseEnv } from "node:util"
 
+import { secretNames } from "~/src/platform/cloudflare-config"
+
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
-import { secretNames } from "~/scripts/cloudflare-config"
 import { readDeploySecrets } from "~/scripts/deploy-secrets"
 import { scriptArguments } from "~/scripts/run-command"
 

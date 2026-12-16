@@ -265,12 +265,12 @@ export const pullRequestEntryProblems = (ref: string): string[] => {
 
 React rendert eine Seite zweimal, einmal auf dem Server und einmal im Browser, und beide Renderings müssen denselben Text ausgeben. Jede Komponente, die beim Rendern die Uhr oder die Locale des Browsers liest, gibt an beiden Orten etwas anderes aus, und React meldet Fehler #418 und rendert die Seite neu. Pull-Request #198 hat einen solchen Bug behoben: Eine Admin-Seite gab auf dem Server „vor 48 Sekunden aktiv“ aus und im Browser „vor 49 Sekunden aktiv“. Ein Audit fand drei weitere derselben Art. Der Footer gab `new Date().getFullYear()` aus, was ab dem 1. Januar bis zum nächsten Deploy jede Seite mit dem Footer kaputt gemacht hätte. Ein Checkout-Panel verglich die Uhr des Servers mit der des Browsers. Ein Diagramm formatierte Zahlen mit `toLocaleString()`.
 
-Vier Bugs zu beheben hätte den fünften dem nächsten Agenten überlassen. Pull-Request #201 behob die drei und fügte eine Regel hinzu, `hydration/no-clock-or-locale-in-render`, als kleines oxlint-Plugin in `scripts/hydration-lint-plugin.ts`. Sie meldet `new Date()` ohne Argument, `Date.now` und die Methoden `toLocale…String` überall, wo sie während des Renderns laufen, und erlaubt sie nur in Funktionen, die später laufen: Event-Handlern, Query- und Mutation-Funktionen, Effects und Timern. Jeder Schritt der Methode oben ist darin sichtbar:
+Vier Bugs zu beheben hätte den fünften dem nächsten Agenten überlassen. Pull-Request #201 behob die drei und fügte eine Regel hinzu, `hydration/no-clock-or-locale-in-render`, als kleines oxlint-Plugin in `src/platform/lint/hydration-plugin.ts`. Sie meldet `new Date()` ohne Argument, `Date.now` und die Methoden `toLocale…String` überall, wo sie während des Renderns laufen, und erlaubt sie nur in Funktionen, die später laufen: Event-Handlern, Query- und Mutation-Funktionen, Effects und Timern. Jeder Schritt der Methode oben ist darin sichtbar:
 
 - **Die Frage ist exakt:** Liest Render-Code die Uhr oder die Locale der Laufzeitumgebung? Der ursprüngliche Bug steckte in einem `.map`-Callback, den ein einfaches Muster für eine verzögerte Funktion gehalten hätte.
 - **Die Meldungen sind Anweisungen:** „Verwende einen Zeitpunkt, den beide teilen, etwa das dataUpdatedAt einer Query oder einen Wert aus dem Build, oder lies die Uhr in einem Event-Handler, einem Effect oder einer Query-Funktion“ („Use an instant both share, such as a query’s dataUpdatedAt or a build-time value, or read the clock in an event handler, an effect or a query function.“).
 - **Sie wurde an bekannten Fällen bewiesen:** Auf `main` meldete sie genau die fünf Stellen, die das Audit gefunden hatte, die drei, die sie behob, und die zwei aus #198.
-- **Ihre Ausnahmen sind Code:** Die verzögerten Aufrufe sind drei benannte Listen im Plugin, und die Dokumentation sagt, ein neuer Eintrag komme „mit einem Fall in `src/__test__/hydration-lint-plugin.test.ts`, niemals mit einem Disable-Kommentar“. Als #201 gemergt wurde, hatte die eigene Testsuite der Regel 28 gültige und ungültige Fälle.
+- **Ihre Ausnahmen sind Code:** Die verzögerten Aufrufe sind drei benannte Listen im Plugin, und die Dokumentation sagt, ein neuer Eintrag komme „mit einem Fall in `src/platform/lint/__test__/hydration-plugin.test.ts`, niemals mit einem Disable-Kommentar“. Als #201 gemergt wurde, hatte die eigene Testsuite der Regel 28 gültige und ungültige Fälle.
 
 ### Praxisbeispiel: Aus einem Audit-Befund wird eine Inhaltsprüfung
 
@@ -282,9 +282,9 @@ Am nächsten Tag tat #220 dasselbe für die Anrede. Jede Locale spricht den Lese
 
 ### Praxisbeispiel: keine Kommentare, durchgesetzt von einem Parser
 
-Das Audit oben hat gezeigt, dass unsere Regel gegen Kommentare nur zufällig durchgesetzt wurde. Das hier ist die Regel, die die Lücke geschlossen hat, geschrieben gegen die Regel-API von ESLint, die auch Oxlint lädt (laut Oxlint ist seine Plugin-API mit ESLint ab v9 kompatibel, „Oxlint’s plugin API is compatible with ESLint v9+“); unsere ist `code-style/no-comments` in `scripts/code-style-lint-plugin.ts`, hier in ihrer heutigen Form, mit der einen Ausnahme, die sie später bekommen hat: Für den seltenen Kommentar, der wirklich nötig ist, darf eine einzelne Zeile auf die Stelle verlinken, an der die Begründung steht:
+Das Audit oben hat gezeigt, dass unsere Regel gegen Kommentare nur zufällig durchgesetzt wurde. Das hier ist die Regel, die die Lücke geschlossen hat, geschrieben gegen die Regel-API von ESLint, die auch Oxlint lädt (laut Oxlint ist seine Plugin-API mit ESLint ab v9 kompatibel, „Oxlint’s plugin API is compatible with ESLint v9+“); unsere ist `code-style/no-comments` in `src/platform/lint/code-style-plugin.ts`, hier in ihrer heutigen Form, mit der einen Ausnahme, die sie später bekommen hat: Für den seltenen Kommentar, der wirklich nötig ist, darf eine einzelne Zeile auf die Stelle verlinken, an der die Begründung steht:
 
-```ts title="scripts/code-style-lint-plugin.ts"
+```ts title="src/platform/lint/code-style-plugin.ts"
 export const isLinkComment = (comment: CommentSpan, comments: readonly CommentSpan[]): boolean =>
   comment.line === comment.endLine &&
   commentMessageId(comment.text) === "comment" &&

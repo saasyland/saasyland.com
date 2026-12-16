@@ -24,7 +24,7 @@ openssl rand -base64 48
 - `CLOUDFLARE_ACCOUNT_ID` と任意の `CLOUDFLARE_ANALYTICS_TOKEN` があると、管理画面のアナリティクス画面が Analytics Engine からページビュー数を読み取れます。
 - 3 つの `GITHUB_APP_` キーは、ブログエディターがコミットに使う GitHub App です。[GitHub App](/docs/integrations/github-app) を参照してください。
 
-`development`、`preview`、`production` は、`CLOUDFLARE_ANALYTICS_TOKEN` と 3 つの `GITHUB_APP_` キーを除く上記のシークレットをすべて宣言します。`bun run dev` はこれらを `.env.development` から読み取り、`deploy:preview` と `deploy:production` は `.env.preview` と `.env.production` からアップロードします。サーバーのコードは `import { env } from "cloudflare:workers"` で読み取ります。`VITE_` 接頭辞の付いたものはありません。Vite はそうした値をブラウザーに公開するからです。`.env.example` は同じキーをモジュールごとのブロックで列挙し、さらに `CLOUDFLARE_DATABASE_ID` と `CLOUDFLARE_ACCESS_TOKEN` も含みます。この 2 つは Worker のシークレットではありません。Drizzle Studio とイントロスペクションのために、Drizzle Kit の D1 HTTP ドライバーだけが `CLOUDFLARE_ACCOUNT_ID` とともに `.env.preview` または `.env.production` から読み取り、アプリケーションは `DB` バインディングを使います。`.env.example` と宣言されたシークレットが食い違うと、`src/__test__/cloudflare-config.test.ts` が失敗します。
+`development`、`preview`、`production` は、`CLOUDFLARE_ANALYTICS_TOKEN` と 3 つの `GITHUB_APP_` キーを除く上記のシークレットをすべて宣言します。`bun run dev` はこれらを `.env.development` から読み取り、`deploy:preview` と `deploy:production` は `.env.preview` と `.env.production` からアップロードします。サーバーのコードは `import { env } from "cloudflare:workers"` で読み取ります。`VITE_` 接頭辞の付いたものはありません。Vite はそうした値をブラウザーに公開するからです。`.env.example` は同じキーをモジュールごとのブロックで列挙し、さらに `CLOUDFLARE_DATABASE_ID` と `CLOUDFLARE_ACCESS_TOKEN` も含みます。この 2 つは Worker のシークレットではありません。Drizzle Studio とイントロスペクションのために、Drizzle Kit の D1 HTTP ドライバーだけが `CLOUDFLARE_ACCOUNT_ID` とともに `.env.preview` または `.env.production` から読み取り、アプリケーションは `DB` バインディングを使います。`.env.example` と宣言されたシークレットが食い違うと、`src/platform/__test__/cloudflare-config.test.ts` が失敗します。
 
 `CLOUDFLARE_ANALYTICS_TOKEN` と 3 つの `GITHUB_APP_` キーを宣言するのは `test` だけで、`.env.test` にダミー値とテスト専用の鍵を置いています。デプロイ済みの Worker はこれらがなくても動きます。トークンがなければアナリティクス画面はページビュー数が設定されていないと表示し（[アナリティクス](/docs/features/analytics#setting-it-up)を参照）、GitHub App のキーがなければブログエディターは失敗せずにセットアップの案内を表示します。デプロイ済みの Worker には `vp exec cf workers secrets update` で追加します。以降のデプロイでもそのまま残ります。
 
@@ -38,7 +38,7 @@ openssl rand -base64 48
 
 - `src/presentation/branding/index.ts`: アプリケーション名、`APP_DOMAIN`（正規 URL は `https://` にこのドメインを付けたもの）、プレビューのホスト `APP_PREVIEW_DOMAIN`、連絡先アドレス、GitHub リポジトリ。
 - `src/modules/_core/constants/api.ts`: プレビューと本番のホスト（`DEPLOYED_HOSTS`。`APP_PREVIEW_DOMAIN` と `APP_DOMAIN` から読み取り）。Better Auth とニュースレターのリンクがこれらのホストを受け付け（`appHostsForMode`、`src/platform/hosts.ts`）、デプロイスクリプトがデプロイ後に確認します。
-- `cloudflare.config.ts`: 各モードの Worker とその名前、カスタムドメイン（`src/__test__/cloudflare-config.test.ts` が `DEPLOYED_HOSTS` と一致することを確認）、D1 と KV の ID、R2 のバケット名。
+- `cloudflare.config.ts`: 各モードの Worker とその名前、カスタムドメイン（`src/platform/__test__/cloudflare-config.test.ts` が `DEPLOYED_HOSTS` と一致することを確認）、D1 と KV の ID、R2 のバケット名。
 
 ## プロバイダーのコールバック
 

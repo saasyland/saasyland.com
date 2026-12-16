@@ -13,7 +13,7 @@ content/
 └── pages/landing.json               The landing page's sections, in order
 messages/<locale>/<namespace>.json   One file per translation namespace
 e2e/                                 Playwright specs, page objects, fixtures
-scripts/                             Checks, build, deploy, seed, video and Git hook scripts
+scripts/                             Programs (checks, generators, build, deploy, seed, video, Git hooks) and the code only they use
 public/                              Fonts and other static files
 src/
 ├── routes/                          Flat TanStack file routes
@@ -63,7 +63,7 @@ src/
 ├── lib/                             Functions and server functions that own no table; no exported constant
 ├── hooks/                           Shared React hooks
 ├── providers/                       aria, motion, theme, translations
-├── platform/                        Hosts per build mode, local servers, static files, the programs scripts start, deployment checks, missing-file recovery
+├── platform/                        Hosts per build mode, local servers, static files, Worker bindings and build output, Worker build and dev server plugins, lint plugins, exceptions and Sonar rules in lint/, the programs scripts start, deployment checks, missing-file recovery
 │   ├── worker/                      Request handlers, document rewrites and Cron tasks that server.ts runs
 │   └── testing/                     Test setup, binding mocks, RPC bridge
 └── types/                           Router, virtual module and import.meta.env declarations
@@ -79,12 +79,14 @@ src/
 - **1 ファイルにつきウィジェット、ダイアログ、フォーム、カラムセットは 1 つ。** コンポーネントをラッパーと `-content` ファイルに分割しないでください。
 - **ヘルパー用のフォルダーを入れ子にしない。** コンポーネントのフォルダーには `components/`、`constants/`、`hooks/`、`lib/`、`types/` のサブフォルダーを作らず、コンポーネントの隣に `.ts` のヘルパーファイルも置きません。1 つのコンポーネントだけが使う定数は、そのコンポーネントのファイル内に置きます。
 - **値と関数は分けて置く。** 手書きの定数は定数ファイル（`<table>.constants.ts`、`<vendor>.constants.ts`、または `src/modules/_core/constants/`）に、関数は対応する `utils` ファイルか、定数をエクスポートしない `src/lib` に置きます。1 つのベンダーに関するものはすべて `src/integrations` のそのベンダーのフォルダーに置きます。[ファイルと命名](/docs/conventions/files-and-naming) を参照してください。
+- **プログラムは `scripts/`、lint の設定は `src/platform/lint/` に置く。** `scripts/` には `package.json`、Git フック、ワークフローが実行するものと、それらのプログラムだけが使うコードを置きます。`scripts/` の外からそこをインポートできるのはそのテストだけで、`src/__test__/scripts-imports.test.ts` がこれを確認します。`src/platform/lint/` には `vite.config.ts` が読み込む oxlint のプラグイン、lint の例外、Sonar のルールを置きます。
+- **Cloudflare のコードは 2 つのフォルダーに分ける。** `src/platform/` はアプリが Worker 上でどう動くか（バインディング、ビルド出力、デプロイ、ローカルと開発のサーバー）を扱います。`src/integrations/cloudflare/` はアプリが機能として使う Cloudflare の製品（現在は Analytics Engine）を扱います。
 - **製品の内容は `src/data` に置く。** ここには複数の層が読む製品の共有事実を置きます。メニュー、ライセンスの階層と価格、機能カタログ、規約、ブログのタグと著者、移動したページ、CLI のコマンドで、関数、スキーマ、Zod の import、クラスリストを持たない定数とリテラルの一覧です。ランディングページのルートが `staticData` に入れる `LANDING_NAMESPACES` もここに置きます。ルートツリーはすべてのエントリースクリプトに含まれるため、`landing-sections.tsx` に置くと、この定数がランディングページのすべてのセクションをすべてのページに持ち込みます。ランディングページのプレビューと、それを埋め込むページデザイナーとのメッセージのプロトコルである `LANDING_PREVIEW_MESSAGE` もここに置きます。プレビューのルートと、デザイナーの代わりを務めるブラウザーのスペックの両方がこれを読みます。値の見た目は、それを描画するコンポーネントの隣に置き、スケルトンも描く場合はその `*-pending.tsx` に置きます。複数のコンポーネントが共有する見た目は `src/presentation/theme/` に置きます。`src/data` のファイルが関数を export する、Zod を import する、クラスリストを持つ、`src/presentation` か `lucide-react` から import する（アイコンのために許されるのは `navigation.ts` だけ）とき、また、それを読むファイルが 2 つ未満のとき、`src/presentation` のファイルだけのとき、`e2e` と `scripts` のファイルだけのときに、`src/__test__/source-layout.test.ts` は失敗します。例：`MARKETING_SECTION_IDS`、CLI の選択肢。プラットフォームが実行するものは、1 か所に並べます。Worker のリクエストハンドラー、ドキュメントの書き換え、Cron のタスクは `src/server.ts` が実行する `src/platform/worker/` に、Vite プラグインは `vite.config.ts` にあります（[Worker とビルドが実行するもの](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)を参照）。
 - **すべてのパスは `src/routes.ts` に置く。** このファイルはブラウザー、Worker、Bun のスクリプト、Playwright、`vite.config.ts`、Remotion プロジェクトのすべての実行環境が読み込みます。そのためパスを宣言するだけで、何もインポートしません（[パスとナビゲーション](/docs/conventions/routes#paths-and-navigation)を参照）。
 - **すべてのメニューは `src/data/navigation.ts` に置く。** メニューはここにリテラルのリストとして並び、このファイルがインポートするのは `lucide-react`、`~/src/routes`、`~/src/data/navigation.constants` だけです。Remotion プロジェクトは、Remotion 自身のパッケージだけがインストールされた状態で管理画面のメニューを読み込むからです。
 - **公開サイトのチェックは `src/platform/deployment.ts` に置く。** `LIVE_SITE_CHECKS` として、それをリクエストする `verifyDeployment` の隣に置きます。
 - **権限ステートメントは `src/integrations/better-auth/auth.access.ts` の `APP_STATEMENTS` に置く。** 有料レッスンを開けるユーザーを決める `src/modules/lesson/lesson.access.ts` や、Polar の各 Webhook イベントが届くコードを決める `src/integrations/polar/polar.webhooks.ts` と同じく、変更のたびに人がレビューします。
-- **生成ファイルは手で編集しない。** ルータープラグインが `src/routeTree.gen.ts` を、`bun run typegen` と毎回の `vp dev`・`vp build` が Git の管理対象外の `.cloudflare/types/index.d.ts` を、`bun run generate:cn` が `.source/` を書き出します。
+- **生成ファイルは手で編集しない。** ルータープラグインが `src/routeTree.gen.ts` を、`bun run typegen` と毎回の `vp dev`・`vp build` が Git の管理対象外の `.cloudflare/types/index.d.ts` を、`bun run generate:cn` と `bun run generate:repository-facts` が `.source/` を書き出します。
 
 ## ルートのファイル [#root-files]
 

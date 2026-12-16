@@ -58,7 +58,7 @@ Worker は、プリレンダリング済みのページでも静的ファイル�
 
 上の変更の後も、Worker はドキュメントとブログをバンドルしていました。1,305 ページ分のコンパイル済み MDX で、27.5 MiB のアップロードのうち約 14.6 MiB を占めていました。これは `/api/search` のため、そしてブログ記事の目次と読了時間のために残されており、ドキュメント、ブログ、ランディングページのサーバー関数が読むフロントマターと一緒に置かれていました。新しいアイソレートでのリクエストは、コードが実行され始めるまでに 1〜2 秒待たされ、saasyland.com でのドキュメント内のクライアント側のナビゲーションは、新しいアイソレートで 1.3〜2.0 秒、ウォームなアイソレートで約 270 ms かかり、ドキュメントの検索には 9〜18 秒かかっていました。
 
-現在は、ビルドのたびにコンテンツを、アプリが静的ファイルとしてインポートするデータに変換します。Vite プラグインである `scripts/content-indexes.ts` が、Vite のモジュールランナーで `fumadocs.indexes.ts` を読み込みます。`fumadocs.indexes.ts` は、コレクションのスキーマと Fumadocs の `loader` を使って `content/docs` と `content/blog` を読み、ロケールごとに次のものを作ります。
+現在は、ビルドのたびにコンテンツを、アプリが静的ファイルとしてインポートするデータに変換します。Vite プラグインである `src/integrations/fumadocs/fumadocs.indexes.vite.ts` が、Vite のモジュールランナーで `fumadocs.indexes.ts` を読み込みます。`fumadocs.indexes.ts` は、コレクションのスキーマと Fumadocs の `loader` を使って `content/docs` と `content/blog` を読み、ロケールごとに次のものを作ります。
 
 - ドキュメントのインデックス: ページツリー。
 - ドキュメントのページデータ: スラッグごとのページ。各ページはタイトル、説明、セクション、MDX ファイルを持ちます。
@@ -67,7 +67,7 @@ Worker は、プリレンダリング済みのページでも静的ファイル�
 
 `virtual:content-indexes` の `loadDocsIndex`、`loadDocsPages`、`loadBlogIndex` は、ロケールのドキュメントのインデックス、ドキュメントのページデータ、ブログのインデックスをインポートします。それぞれ `/_build/` 配下にある専用のチャンクです。ドキュメントのレイアウトとページ、ブログとその記事、ランディングページはローダーでこれを読みます。ローダーは、クライアント側のナビゲーションではブラウザーで、プリレンダリング中はサーバーで実行されます。ページのコンパイル済み MDX は、これまでどおりブラウザー用のチャンクから読み込まれます。Cloudflare は `/_build/` 配下のファイルを、Worker を実行せずに静的アセットとして配信するため、ドキュメントやブログの中でのクライアント側のナビゲーションは Worker に一切リクエストしません。ドキュメントの検索は、最初のクエリでそのロケールのインデックスをダウンロードし、ブラウザーで検索します（[ドキュメントサイト](/docs/features/docs-site#search) を参照）。`/api/search` はなくなりました。
 
-デプロイされた Worker は、すべてのドキュメントページとブログ記事をプリレンダリング済みのものとして配信します。そのため、`scripts/deployed-worker.ts` はコンパイル済みページのインポートをすべて、例外を投げる 1 つのモジュールに解決し、ビルドはそれらを 1 つもコンパイルしません。`scripts/verify-build.ts` は、デプロイされた Worker のいずれかのファイルがドキュメントやブログのモジュールを含む場合、検索インデックスのないロケールがある場合、またはあるロケールのインデックスがそのロケールのドキュメントページをそのタイトルで過不足なく含んでいない場合に、ビルドを失敗させます。
+デプロイされた Worker は、すべてのドキュメントページとブログ記事をプリレンダリング済みのものとして配信します。そのため、`src/platform/deployed-worker.vite.ts` はコンパイル済みページのインポートをすべて、例外を投げる 1 つのモジュールに解決し、ビルドはそれらを 1 つもコンパイルしません。`scripts/verify-build.ts` は、デプロイされた Worker のいずれかのファイルがドキュメントやブログのモジュールを含む場合、検索インデックスのないロケールがある場合、またはあるロケールのインデックスがそのロケールのドキュメントページをそのタイトルで過不足なく含んでいない場合に、ビルドを失敗させます。
 
 サイズは `bun run build:test` の Worker から、時間はプレビューデプロイから取ったものです。時間はヘッドレス Chromium で計測し、各サンプルは新しいアイソレートで取得して、その `cf-ray` で Worker のログと照合しました。
 
@@ -82,7 +82,7 @@ Worker は、プリレンダリング済みのページでも静的ファイル�
 
 `e2e/specs/content.spec.ts` は、ドキュメントとブログの中でのクライアント側のナビゲーションが静的ファイル以外に何もリクエストしないこと、そしてドキュメントの検索が、誰かが検索したときに初めてページのロケールのインデックスをダウンロードすることを確認します。
 
-changelog のページはまだ残っていました。`/docs/project/changelog` とその続きのページは `virtual:changelog-pages` からコンパイル済みの MDX を描画します。これは `scripts/changelog-pages.ts` が Fumadocs のコレクションではなく `content/changelog` から作るため、`scripts/deployed-worker.ts` はすべてプリレンダーされているにもかかわらず、それらをデプロイする Worker に残していました。72 個のモジュール、JavaScript 35.3 MB のうち 11.4 MB です。現在はエラーを投げる同じモジュールに解決されます。`scripts/verify-build.ts` は、デプロイする Worker のファイルが changelog のページを含むとき、また Worker のファイルが <RepositoryFact name="workerMaxFiles" /> 個を超えるか、コードが <RepositoryFact name="workerMaxMebibytes" /> MiB を超えるとき（`scripts/worker-limits.ts` の `WORKER_MAX_FILES` と `WORKER_MAX_MEBIBYTES`）にビルドを失敗させます。新しいアイソレートは、実行するかどうかにかかわらず Worker のすべてのモジュールのソースを読み込み、アイソレートのメモリは 128 MB です。
+changelog のページはまだ残っていました。`/docs/project/changelog` とその続きのページは `virtual:changelog-pages` からコンパイル済みの MDX を描画します。これは `src/integrations/fumadocs/fumadocs.changelog.vite.ts` が Fumadocs のコレクションではなく `content/changelog` から作るため、`src/platform/deployed-worker.vite.ts` はすべてプリレンダーされているにもかかわらず、それらをデプロイする Worker に残していました。72 個のモジュール、JavaScript 35.3 MB のうち 11.4 MB です。現在はエラーを投げる同じモジュールに解決されます。`scripts/verify-build.ts` は、デプロイする Worker のファイルが changelog のページを含むとき、また Worker のファイルが <RepositoryFact name="workerMaxFiles" /> 個を超えるか、コードが <RepositoryFact name="workerMaxMebibytes" /> MiB を超えるとき（`scripts/worker-limits.ts` の `WORKER_MAX_FILES` と `WORKER_MAX_MEBIBYTES`）にビルドを失敗させます。新しいアイソレートは、実行するかどうかにかかわらず Worker のすべてのモジュールのソースを読み込み、アイソレートのメモリは 128 MB です。
 
 サイズは `bun run build:production` の Worker のものです。最初の応答は、この変更がある Pull Request とない Pull Request のプレビュー Worker に対し、ワルシャワからページごとに交互に 10 組、各リクエストの前に 50 秒の間隔を置いて計測したものです。各セルは、応答のヘッダーが届くまでの時間の中央値と、括弧内にその範囲を示します。
 
@@ -95,7 +95,7 @@ changelog のページはまだ残っていました。`/docs/project/changelog`
 
 どちらのビルドも約 300 ms、またはリクエストが新しいアイソレートに当たったときは 0.9〜1.8 秒で応答し、コードが 3 分の 1 少なくても遅い応答の頻度と遅さは変わりませんでした。このサイズでは、新しいアイソレートにかかる時間は Worker のサイズに比例しません。この削減で取り戻せるのは、各アイソレートのメモリです。
 
-ドキュメントのページデータはまだ残っていました。ドキュメントのレイアウトはサイドバーのためにサーバーでロケールのドキュメントのインデックスを読みます。このインデックスには、ドキュメントページだけが読む各ページのタイトル、説明、パンくずリスト、パス、日付も入っていました。しかしデプロイする Worker がドキュメントのルートをレンダリングするのは、プリレンダリング済みのページがないパスだけです。ロケールのドキュメントのインデックスにはいまページツリーだけが入り、ページデータは専用のチャンク `docs-pages-<locale>` になりました。これを読むのは `loadDocsPage` と `loadChangelogPage` です。`scripts/deployed-worker.ts` はこのチャンクを空のモジュールに解決するため、デプロイする Worker はドキュメントのどのルートにも、ドキュメントのレイアウトの中でドキュメントの 404 を返します。デプロイする Worker のファイルがページデータを含む場合と、ページデータにあるページや changelog のページがプリレンダリングされていない場合は `scripts/verify-build.ts` がビルドを失敗させるため、ドキュメントのページがこの 404 に届くことはありません。ブラウザーとプリレンダリングでは、ドキュメントページがロケールのページデータを読み、同時にレイアウトがインデックスを読むため、タイトル、パンくずリスト、構造化データは変わりません。サイズは `bun run build:test` の Worker のものです。
+ドキュメントのページデータはまだ残っていました。ドキュメントのレイアウトはサイドバーのためにサーバーでロケールのドキュメントのインデックスを読みます。このインデックスには、ドキュメントページだけが読む各ページのタイトル、説明、パンくずリスト、パス、日付も入っていました。しかしデプロイする Worker がドキュメントのルートをレンダリングするのは、プリレンダリング済みのページがないパスだけです。ロケールのドキュメントのインデックスにはいまページツリーだけが入り、ページデータは専用のチャンク `docs-pages-<locale>` になりました。これを読むのは `loadDocsPage` と `loadChangelogPage` です。`src/platform/deployed-worker.vite.ts` はこのチャンクを空のモジュールに解決するため、デプロイする Worker はドキュメントのどのルートにも、ドキュメントのレイアウトの中でドキュメントの 404 を返します。デプロイする Worker のファイルがページデータを含む場合と、ページデータにあるページや changelog のページがプリレンダリングされていない場合は `scripts/verify-build.ts` がビルドを失敗させるため、ドキュメントのページがこの 404 に届くことはありません。ブラウザーとプリレンダリングでは、ドキュメントページがロケールのページデータを読み、同時にレイアウトがインデックスを読むため、タイトル、パンくずリスト、構造化データは変わりません。サイズは `bun run build:test` の Worker のものです。
 
 | 指標                                                          | 変更前   | 変更後  |
 | ------------------------------------------------------------- | -------- | ------- |
@@ -314,7 +314,7 @@ TanStack Router 自体のデフォルトの遅延は 50 ms です。40 ms の遅
 
 開いてもページを `inert` にすることはありません。ページに `inert` を設定すると、ページのすべての要素のスタイルが計算し直されます。CPU を 4 倍に減速した `/` では、設定に 73 ms、解除に 58 ms かかりました。支援技術をオーバーレイの中にとどめるには、オーバーレイの外側のすべてに `aria-hidden` を設定します。こちらは 3〜5 ms で済みました。Chromium は、`aria-modal="true"` だけではページの残りの部分をアクセシビリティツリーから外しません（[アクセシビリティ](/docs/conventions/accessibility)）。
 
-`scripts/performance-lint-plugin.ts` の `performance/no-inert` は、JSX の `inert` 属性、`inert` への代入、`inert` を指定した `setAttribute` や `toggleAttribute` があると、`src` のどこでも `bun run check` を失敗させます。チェックアウトのオーバーレイ `src/lib/checkout-overlay.ts` はスマートフォン用メニューにならい、Polar の決済画面のフレームが開いている間、ページのほかの部分に `aria-hidden` を設定し、フォーカスが背後のページに移るたびにフレームへ戻します。決済画面は別のオリジンのフレームなので、ページは `FocusScope` のように Tab をその中で循環させられません。最後のコントロールから Tab を押すと、背後のページではなくブラウザーへフォーカスが移ります（[ライセンスの販売](/docs/features/licences)）。
+`src/platform/lint/performance-plugin.ts` の `performance/no-inert` は、JSX の `inert` 属性、`inert` への代入、`inert` を指定した `setAttribute` や `toggleAttribute` があると、`src` のどこでも `bun run check` を失敗させます。チェックアウトのオーバーレイ `src/lib/checkout-overlay.ts` はスマートフォン用メニューにならい、Polar の決済画面のフレームが開いている間、ページのほかの部分に `aria-hidden` を設定し、フォーカスが背後のページに移るたびにフレームへ戻します。決済画面は別のオリジンのフレームなので、ページは `FocusScope` のように Tab をその中で循環させられません。最後のコントロールから Tab を押すと、背後のページではなくブラウザーへフォーカスが移ります（[ライセンスの販売](/docs/features/licences)）。
 
 テキストフィールドは、スクリプトがなくてもハイドレーション前から動作します。訪問者は入力でき、ブラウザーは自動入力できます。React 19 はフィールドをハイドレートするときにそのテキストを残しますが、変更としては通知しません。そのため、フォームは空の既定値のままになり、次のレンダリングでフィールドが空になってしまいます。React 側の修正 [facebook/react#33129](https://github.com/facebook/react/pull/33129) は実験版ビルドにしか入っていません。そこで shadcn の `Input` と `Textarea` は、ハイドレート時に自身の要素を `src/lib/typed-before-hydration.ts` の `keepValueTypedBeforeHydration` に渡します。フィールドにサーバーがレンダリングしたものと異なるテキストが入っていれば、この関数はそのテキストを変更として React に伝え、訪問者がすでにそのフィールドを離れていれば `blur` としても伝えます。これにより TanStack のフォームは値を受け取り、訪問者がたったいまフィールドを離れたかのように検証します。フォーカスのあるフィールドは、いつもどおり訪問者が離れたときに検証されます。
 
@@ -557,7 +557,7 @@ Drizzle は Worker の中だけで動きます。ブラウザーには、フォ�
 `vite.config.ts` は、TanStack Start のインポート保護によって、クライアント環境での `drizzle-orm` のインポートを禁止しています。
 
 ```ts title="vite.config.ts"
-const SERVER_ONLY_PACKAGES = [/^drizzle-orm(?:\/|$)/u]
+importProtection: { client: { specifiers: [/^drizzle-orm(?:\/|$)/u] } },
 ```
 
 そのインポートがツリーシェイキング後も残るビルドは失敗し、ルートから Drizzle に到達したファイルまでのインポートの連鎖を出力します。連鎖はその起点で断ち切ってください。タプルはモジュールの定数からインポートするか、コードをサーバー関数に移します。型のみのインポートは消去されるため、対象になりません。
@@ -586,9 +586,9 @@ const { MESSAGE_LOADERS } = await import("~/src/integrations/use-intl/i18n.loade
 
 ## リポジトリの表はドキュメントと一緒に読み込む [#repository-tables-load-with-the-docs]
 
-ランディングページがその数値を表示するため、`REPOSITORY_FACTS`（`src/lib/repository-facts.ts`）はすべてのページのエントリースクリプトに含まれます。`repositoryFacts` プラグインは以前、これらの数値と、ドキュメントが `<RepositoryTable>` で表示するすべての表（CLI ライセンス API のエンドポイント、シードで作るアカウント、ユーザーフローなど）を、1 つのモジュール `virtual:repository-facts` として提供していました。Rolldown はモジュールを丸ごと 1 つの chunk に入れるため、どのページも表まで読み込んでいました。現在のプラグインは数値を `virtual:repository-facts`、表を `virtual:repository-tables` として提供し、後者をインポートするのはドキュメントの MDX コンポーネントである `repository-fact.tsx` だけです。ブラウザーのエントリースクリプトの静的インポートが表に届くと、`scripts/verify-build.ts` がビルドを失敗させます。これでエントリースクリプトは gzip で 26.0 KiB 小さくなりましたが、当時のヘッダーはページがアイドルになるとドキュメントのコードを先読みしていたため（[ヘッダーのページはクリックの前に読み込む](#the-headers-pages-load-before-a-click)を参照）、Lighthouse では `/` に違いが出ませんでした。
+ランディングページがその数値を表示するため、`REPOSITORY_FACTS`（`src/lib/repository-facts.ts`）はすべてのページのエントリースクリプトに含まれます。`repositoryFacts` プラグインは以前、これらの数値と、ドキュメントが `<RepositoryTable>` で表示するすべての表（CLI ライセンス API のエンドポイント、シードで作るアカウント、ユーザーフローなど）を、1 つのモジュール `virtual:repository-facts` として提供していました。Rolldown はモジュールを丸ごと 1 つの chunk に入れるため、どのページも表まで読み込んでいました。現在、数値と表は `scripts/generate-repository-facts.ts` が書き出す 2 つのモジュール `.source/repository-facts/facts.ts` と `.source/repository-facts/tables.ts` に分かれ、表をインポートするのはドキュメントの MDX コンポーネントである `repository-fact.tsx` だけです。ブラウザーのエントリースクリプトの静的インポートが表に届くと、`scripts/verify-build.ts` がビルドを失敗させます。これでエントリースクリプトは gzip で 26.0 KiB 小さくなりましたが、当時のヘッダーはページがアイドルになるとドキュメントのコードを先読みしていたため（[ヘッダーのページはクリックの前に読み込む](#the-headers-pages-load-before-a-click)を参照）、Lighthouse では `/` に違いが出ませんでした。
 
-コストの正体はこの先読みでした。`repository-fact.tsx` は、用語集のチェックが読み手に任せるポーランド語の用語を `scripts/glossary-terms.ts` の `POLISH_GLOSSARY` から表示していました。このモジュールは読み込み時に両方の用語集のすべての用語のパターンをコンパイルし、それぞれで推奨用語をすべて検索します。ヘッダーがドキュメントを先読みするたびにどのページもこの処理を実行し、Lighthouse のモバイルのスロットリングでは、ページの読み込み直後に約 2 秒のタスクが 1 つ発生していました。現在のプラグインは、ビルドが初めて `virtual:repository-tables` をインポートしたときに用語集の表とこれらの用語を組み立てるため、`glossary-terms.ts` を読み込むブラウザーはありません。プラグインは Vite が `~` エイリアスを解決する前に動くため、`src/lib/prerender.ts` が `src/routes.ts` をインポートするのと同じく、`glossary-terms.ts` は用語集を相対パスでインポートします。
+コストの正体はこの先読みでした。`repository-fact.tsx` は、用語集のチェックが読み手に任せるポーランド語の用語を `scripts/glossary-terms.ts` の `POLISH_GLOSSARY` から表示していました。このモジュールは読み込み時に両方の用語集のすべての用語のパターンをコンパイルし、それぞれで推奨用語をすべて検索します。ヘッダーがドキュメントを先読みするたびにどのページもこの処理を実行し、Lighthouse のモバイルのスロットリングでは、ページの読み込み直後に約 2 秒のタスクが 1 つ発生していました。現在は `scripts/generate-repository-facts.ts` がビルドの開始前に用語集の表とこれらの用語を組み立てるため、`glossary-terms.ts` を読み込むブラウザーはありません。
 
 以下は、`bun run build:test` の出力から求めたエントリースクリプトと静的インポート、および同じビルドを圧縮付きの HTTP/2 プロキシ越しに `/` で測った Lighthouse のモバイルプリセット（CPU を 4 倍に減速、低速 4G をシミュレート）の値で、交互に実行した 5 回の中央値です。
 
@@ -609,7 +609,7 @@ const { MESSAGE_LOADERS } = await import("~/src/integrations/use-intl/i18n.loade
 - **SVG スプライト。** HTML に埋め込まれた 122 個のアイコンは 52 KB を占めますが、繰り返しが多いため Brotli では 1.8 KB にすぎません。スプライトにしても節約できるのは最大でその分で、リクエストが 1 つ増えます。
 - **HTML 内のメッセージを減らす。** TanStack Start はクエリキャッシュを 94 KB（Brotli で 14.3 KB）のスクリプトでブラウザーに渡します。中身はページのロケールだけで、ハイドレーションに必要な、ルートルートとランディングページが読み込む名前空間です。ランディングページはルートの名前空間をすべて描画するわけではありませんが、どのコンポーネントもどのページでも自分の名前空間を読むため（[翻訳とコンテンツ](/docs/conventions/translations)を参照）、読み込みを減らすとこの規約が変わります。
 
-ドキュメントの中では、ドイツ語とポーランド語の用語集の表とユーザーフローの一覧が、2 つのスタイルガイド、テストカバレッジのページ、ロードマップでしか表示されないのに、ドキュメントの全ページとヘッダーのアイドル時のプリロードがダウンロードする MDX コンポーネントと一緒に届いていました。今は `virtual:repository-tables/glossary` と `virtual:repository-tables/flows` になり、`repository-fact.tsx` はページがその表を指定したときに `import()` で読み込み、`use()` で読み取ります。サーバーレンダリングはそれを待ち、ハイドレーションは届くまでサーバーの HTML を保ちます。クライアントのアセットがどちらかを静的にインポートすると、`scripts/verify-build.ts` がビルドを失敗させます。`bun run build:test` のビルドでの結果：
+ドキュメントの中では、ドイツ語とポーランド語の用語集の表とユーザーフローの一覧が、2 つのスタイルガイド、テストカバレッジのページ、ロードマップでしか表示されないのに、ドキュメントの全ページとヘッダーのアイドル時のプリロードがダウンロードする MDX コンポーネントと一緒に届いていました。今は `.source/repository-facts/glossary.ts` と `.source/repository-facts/flows.ts` になり、`repository-fact.tsx` はページがその表を指定したときに `import()` で読み込み、`use()` で読み取ります。サーバーレンダリングはそれを待ち、ハイドレーションは届くまでサーバーの HTML を保ちます。クライアントのアセットがどちらかを静的にインポートすると、`scripts/verify-build.ts` がビルドを失敗させます。`bun run build:test` のビルドでの結果：
 
 | スクリプト（Brotli 圧縮後）                                  | 変更前   | 変更後   |
 | ------------------------------------------------------------ | -------- | -------- |
@@ -896,7 +896,7 @@ Tailwind を実行するのは `src/presentation/styles/globals.css` だけで�
 
 `navigation.spec.ts` はスマートフォン用メニューを開き、始まったトランジションを `getAnimations()` から読み取って、`opacity` と `translate` だけであること、動きを減らす設定では何もないことを確認します。ページの読み込み中や、ページを開くときに動くアニメーションにも同じ確認を用意します。
 
-`scripts/performance-lint-plugin.ts` の `performance/transition-names-property` と `performance/starting-end-value` は、`src` のクラスリストで `transition-[…]` が `transform` を挙げているのにそれを設定する `transform-[…]` ユーティリティがない場合と、translate、scale、rotate の `starting:` の値に終わりの値がない場合に、`bun run check` を失敗させます。最初のルールは 19 個のクラスリストを見つけました。shadcn のボタン、CTA、料金セクションのリンクの押下フィードバック `active:translate-y-px` は `transform` を挙げるトランジションの下にあったため、押すとボタンはなめらかに動かず 1 フレームで 1 ピクセル動いていました。また、FAQ とコースのカリキュラムのプラス記号は `transition-[opacity,transform]` の下で `scale-y-0` によって畳まれていました。現在はそれぞれ `translate` と `scale` を挙げています。
+`src/platform/lint/performance-plugin.ts` の `performance/transition-names-property` と `performance/starting-end-value` は、`src` のクラスリストで `transition-[…]` が `transform` を挙げているのにそれを設定する `transform-[…]` ユーティリティがない場合と、translate、scale、rotate の `starting:` の値に終わりの値がない場合に、`bun run check` を失敗させます。最初のルールは 19 個のクラスリストを見つけました。shadcn のボタン、CTA、料金セクションのリンクの押下フィードバック `active:translate-y-px` は `transform` を挙げるトランジションの下にあったため、押すとボタンはなめらかに動かず 1 フレームで 1 ピクセル動いていました。また、FAQ とコースのカリキュラムのプラス記号は `transition-[opacity,transform]` の下で `scale-y-0` によって畳まれていました。現在はそれぞれ `translate` と `scale` を挙げています。
 
 ## 後から届く内容は大きさを保つ
 

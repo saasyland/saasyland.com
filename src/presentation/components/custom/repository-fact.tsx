@@ -6,22 +6,9 @@ import { CLI_VARIABLE, CREDENTIALS_STORE, EXIT_CODE, TESTED_STACKS } from "@saas
 import { adminAc } from "better-auth/plugins/admin/access"
 import type { TranslationValues } from "use-intl"
 import { useFormatter, useTranslations } from "use-intl/react"
-import {
-  checkSteps,
-  cliApiTables,
-  commitEmojis,
-  coverageScope,
-  moduleTables,
-  seededAccounts,
-  sonarTypeAwareRules,
-  testViewports,
-  toolingTables,
-  workerTables,
-} from "virtual:repository-tables"
-import type { FlowTables } from "virtual:repository-tables/flows"
-import type { GlossaryTables } from "virtual:repository-tables/glossary"
 
 import { LIVE_SITE_CHECKS, LIVE_SITE_CHECK_RETRY_DELAYS_MS, LIVE_SITE_CHECK_RETRY_DELAY_MS } from "~/src/platform/deployment"
+import type { LintException } from "~/src/platform/lint/exceptions"
 import { DEV_SERVER_ORIGIN, LOCAL_HOSTS, LOCAL_SERVER_ORIGIN, TEST_SERVER_PORTS } from "~/src/platform/local-server"
 import { MISSING_FILE_RECOVERY_RETRIES, MISSING_FILE_RECOVERY_RETRY_DELAY_MS } from "~/src/platform/static-files"
 
@@ -198,6 +185,20 @@ import { DATA_GRID_ACTIONS_SIZE } from "~/src/presentation/components/custom/dat
 import { InlineCode } from "~/src/presentation/components/custom/inline-code"
 import { TIER_FEATURE_VALUES } from "~/src/presentation/components/custom/pricing"
 
+import type { FlowTables } from "~/.source/repository-facts/flows"
+import type { GlossaryTables } from "~/.source/repository-facts/glossary"
+import {
+  checkSteps,
+  cliApiTables,
+  commitEmojis,
+  coverageScope,
+  moduleTables,
+  seededAccounts,
+  sonarTypeAwareRules,
+  testViewports,
+  toolingTables,
+  workerTables,
+} from "~/.source/repository-facts/tables"
 import { REQUEST_RENDERED_ROUTES, ROUTES } from "~/src/routes"
 
 type Value = number | string | readonly string[]
@@ -240,7 +241,7 @@ const tierFeatureRows = (tier: LicenseTier) =>
     ),
   )
 
-const lintExceptionRow = ({ criterion, options, reason, rule, scope }: (typeof toolingTables.lintExceptions)[number]) =>
+const lintExceptionRow = ({ criterion, options, reason, rule, scope }: LintException) =>
   [
     { label: `lint-exceptions.criteria.${criterion}` },
     rule,
@@ -380,8 +381,9 @@ const FACTS = {
   licenseKeyWaitSeconds: LICENSE_KEY_WAIT_MS / MILLISECONDS_PER_SECOND,
   licenseSetupPollSeconds: LICENSE_POLL_MS.SETUP / MILLISECONDS_PER_SECOND,
   licenseWithdrawalConsentField: LICENSE_CHECKOUT_FIELD.WITHDRAWAL_CONSENT,
-  lintExceptionCount: toolingTables.lintExceptions.filter(({ criterion }) => toolingTables.lintExceptionCriteria.includes(criterion))
-    .length,
+  lintExceptionCount: toolingTables.lintExceptions.filter(({ criterion }) =>
+    toolingTables.lintExceptionCriteria.some((included) => included === criterion),
+  ).length,
   liveSiteCheckPaths: [...new Set(LIVE_SITE_CHECKS.filter(({ status }) => status === undefined).map(({ path }) => path))],
   liveSiteCheckRetries: LIVE_SITE_CHECK_RETRY_DELAYS_MS.length,
   liveSiteCheckRetrySeconds: LIVE_SITE_CHECK_RETRY_DELAY_MS / MILLISECONDS_PER_SECOND,
@@ -466,7 +468,7 @@ const FACTS = {
   twoFactorCodeLength: TWO_FACTOR_CODE_LENGTH,
   uncheckedStatements: Object.entries(APP_STATEMENTS).flatMap(([resource, actions]) =>
     actions
-      .filter((action) => !moduleTables.checkedPermissions.includes(`${resource}.${action}`))
+      .filter((action) => !moduleTables.checkedPermissions.some((permission) => permission === `${resource}.${action}`))
       .map((action) => `${resource}: ["${action}"]`),
   ),
   valueElement: toolingTables.valueElement,
@@ -519,7 +521,7 @@ const TABLES = {
   sentenceEndings: toolingTables.sentenceEndings.map(
     ({ endings, locales }) =>
       [
-        I18N.SUPPORTED_LOCALES.filter((locale) => locales.includes(locale)),
+        I18N.SUPPORTED_LOCALES.filter((locale) => locales.some((included) => included === locale)),
         endings.statement,
         endings.question,
         endings.exclamation,
@@ -536,13 +538,13 @@ const TABLES = {
 const flowRows =
   <TRow extends Row>(rows: (tables: FlowTables) => readonly TRow[]) =>
   async (): Promise<readonly TRow[]> => {
-    const { flowTables } = await import("virtual:repository-tables/flows")
+    const { flowTables } = await import("~/.source/repository-facts/flows")
 
     return rows(flowTables)
   }
 
 const glossaryRows = (table: keyof GlossaryTables) => async (): Promise<readonly Row[]> => {
-  const { glossaryTables } = await import("virtual:repository-tables/glossary")
+  const { glossaryTables } = await import("~/.source/repository-facts/glossary")
 
   return glossaryTables[table]
 }
@@ -581,7 +583,7 @@ const LAZY_TABLES = {
 
 const LAZY_FACTS = {
   polishContextTerms: async (): Promise<Value> => {
-    const { polishContextTerms } = await import("virtual:repository-tables/glossary")
+    const { polishContextTerms } = await import("~/.source/repository-facts/glossary")
 
     return polishContextTerms
   },

@@ -1,0 +1,59 @@
+import { mkdirSync, writeFileSync } from "node:fs"
+import { join } from "node:path"
+
+import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+
+import { toScriptJson } from "~/src/lib/script-json"
+
+import { collectRepositoryModules } from "~/scripts/repository-facts"
+import viteConfig from "~/vite.config"
+
+export const REPOSITORY_FACTS_DIRECTORY = ".source/repository-facts"
+
+const PARSED_MODULES: ReadonlySet<string> = new Set(["flows", "glossary"])
+
+export const literalType = (value: unknown): string => {
+  if (Array.isArray(value)) {
+    return `readonly [${value.map((item) => literalType(item)).join(", ")}]`
+  }
+
+  if (typeof value === "object" && value !== null) {
+    return `{ ${Object.entries(value)
+      .map(([key, item]) => `readonly ${JSON.stringify(key)}: ${literalType(item)}`)
+      .join("; ")} }`
+  }
+
+  return JSON.stringify(value)
+}
+
+const valueSource = ({ json, parsed }: { json: string; parsed: boolean }): string => {
+  if (parsed) {
+    return `JSON.parse(${toScriptJson(json)})`
+  }
+
+  return json
+}
+
+export const repositoryFactsSources = (
+  modules: Readonly<Record<string, Readonly<Record<string, unknown>>>>,
+): [file: string, source: string][] =>
+  Object.entries(modules).map(([name, exports]) => [
+    join(REPOSITORY_FACTS_DIRECTORY, `${name}.ts`),
+    Object.entries(exports)
+      .map(([exportName, value]) => {
+        const json = JSON.stringify(value)
+        const typeName = `${exportName.charAt(0).toUpperCase()}${exportName.slice(1)}`
+
+        return `export type ${typeName} = ${literalType(JSON.parse(json))}\nexport const ${exportName}: ${typeName} = ${valueSource({ json, parsed: PARSED_MODULES.has(name) })}\n`
+      })
+      .join(""),
+  ])
+
+if (import.meta.main) {
+  const modules = await collectRepositoryModules(viteConfig({ command: "build", mode: ENVIRONMENT.DEVELOPMENT }))
+
+  mkdirSync(REPOSITORY_FACTS_DIRECTORY, { recursive: true })
+  for (const [file, source] of repositoryFactsSources(modules)) {
+    writeFileSync(file, source)
+  }
+}

@@ -2,11 +2,10 @@ import { createHash, createHmac } from "node:crypto"
 import { existsSync } from "node:fs"
 import { join } from "node:path"
 
+import { databaseId } from "~/src/platform/cloudflare-config"
 import { LOCAL_STATE, LOCAL_STATE_VERSION } from "~/src/platform/local-server"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
-
-import { databaseId } from "~/scripts/cloudflare-config"
 
 const D1_OBJECT_CLASS = "miniflare-D1DatabaseObject"
 const LOCAL_D1_DIRECTORY = join(LOCAL_STATE.DEVELOPMENT, LOCAL_STATE_VERSION, "d1", D1_OBJECT_CLASS)

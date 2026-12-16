@@ -9,6 +9,8 @@ import { LESSON_ATTACHMENT_MAX_MEGABYTES } from "~/src/modules/lesson-attachment
 import { LESSON_DESCRIPTION_MAX_LENGTH, LESSON_KEY_MOMENTS_MAX_ITEMS } from "~/src/modules/lesson/lesson.constants"
 import { VIDEO_UPLOAD_MAX_GIGABYTES } from "~/src/modules/video-upload/video-upload.constants"
 
+export const COURSE_CURRICULUM_FILE = "content/courses/saasy-land-courses.json"
+
 export const COURSE_KIND = {
   COURSE: "course",
   PROJECT: "project",

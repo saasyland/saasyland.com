@@ -117,7 +117,7 @@ export const COURSE_MUTATION_KEYS = {
 - ミューテーションキーは、モジュール名とサーバー関数名で構成します。
 - カラムと入力の長さはここで名前を付け、`video.constants.ts` の `VIDEO_TITLE_MAX_LENGTH` のように、スキーマと Zod スキーマで共有します。
 - `<MODULE>_VALIDATION_PARAMS` は、`{ slugTooLong: { max: SLUG_MAX_LENGTH } }` のように、バリデーションメッセージに埋め込む数値を保持します。
-- `scripts/repository-facts.ts` は、Vite が設定を読み込んでいる間、つまり `~` エイリアスがまだ解決されないうちに、`license.constants.ts` などいくつかの定数ファイルを読み込みます。そうしたファイルはほかのソースファイルを相対パスでインポートします。たとえば `license.constants.ts` は `POLAR_WEBHOOK_EVENT` を `../../integrations/polar/polar.boot.ts` からインポートします。型だけのインポートは消去されるため、エイリアスのままでかまいません。
+- `vite.config.ts` は、Vite が設定を読み込んでいる間、つまり `~` エイリアスがまだ解決されないうちに、`src/modules/_core/constants/api.ts` などいくつかの定数ファイルを読み込みます。そうしたファイルはほかのソースファイルを相対パスでインポートします。たとえば `api.ts` は `APP_DOMAIN` を `../../../presentation/branding/index.ts` からインポートします。型だけのインポートは消去されるため、エイリアスのままでかまいません。
 
 ## Zod スキーマ
 
@@ -184,7 +184,7 @@ export interface Lesson {
 
 ## ユースケース
 
-`use-cases/` の各ファイルは 1 つの操作を持ち、そのサーバー関数の名前をケバブケースにして命名します。`get-course-editor.ts` は `getCourseEditor` と `courseEditorQuery` を、`update-course.ts` は `updateCourse` と `updateCourseMutation` をエクスポートします。パターン、ミドルウェア、エラーについては[サーバー関数とエラー](/docs/conventions/server-functions)を参照してください。 [モジュールカタログ](/docs/reference/modules)と[権限マトリクス](/docs/reference/permissions)は、各モジュールのテーブル、ユースケース、各ユースケースが実行する `authorized` 呼び出しを表示します。これらはビルド時に `scripts/repository-facts.ts` の `collectModuleTables` がコードから読み取るため、新しいユースケースは編集なしでそこに現れ、標準のファイル以外のモジュールファイルをカタログが載せていないと `src/__test__/module-tables.test.ts` が失敗します。
+`use-cases/` の各ファイルは 1 つの操作を持ち、そのサーバー関数の名前をケバブケースにして命名します。`get-course-editor.ts` は `getCourseEditor` と `courseEditorQuery` を、`update-course.ts` は `updateCourse` と `updateCourseMutation` をエクスポートします。パターン、ミドルウェア、エラーについては[サーバー関数とエラー](/docs/conventions/server-functions)を参照してください。 [モジュールカタログ](/docs/reference/modules)と[権限マトリクス](/docs/reference/permissions)は、各モジュールのテーブル、ユースケース、各ユースケースが実行する `authorized` 呼び出しを表示します。これらは毎回のビルドの前に `scripts/repository-facts.ts` の `collectModuleTables` がコードから読み取るため、新しいユースケースは編集なしでそこに現れ、標準のファイル以外のモジュールファイルをカタログが載せていないと `src/__test__/module-tables.test.ts` が失敗します。
 
 ブラウザーからではなく Better Auth のフックや Polar の Webhook から呼び出され、サーバー上でのみ実行されるユースケースは、`import "@tanstack/react-start/server-only"` で始まるファイル内の通常の `async` 関数です。`license/use-cases/grant-license.ts` と、メール送信を担う `send-verify-email.ts`、`send-reset-password-email.ts`、`send-change-email-confirmation-email.ts` がその例です。
 

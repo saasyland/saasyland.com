@@ -2,14 +2,14 @@ import type { PluginOption } from "vite-plus"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
+import { LINT_EXCEPTIONS, LINT_SCOPE, LINT_SCOPE_FILES, type LintScope } from "~/src/platform/lint/exceptions"
+import { SONAR_COVERAGE, SONAR_LINTED_RULES, SONAR_PLUGIN, SONAR_STAND_IN_RULES, SONAR_TYPE_AWARE_RULES } from "~/src/platform/lint/sonar"
 import { LOCAL_STATE } from "~/src/platform/local-server"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
 import { shouldPrerender } from "~/src/lib/prerender"
 
-import { LINT_EXCEPTIONS, LINT_SCOPE, LINT_SCOPE_FILES, type LintScope } from "~/scripts/lint-exceptions"
-import { SONAR_COVERAGE, SONAR_LINTED_RULES, SONAR_PLUGIN, SONAR_STAND_IN_RULES, SONAR_TYPE_AWARE_RULES } from "~/scripts/sonar"
 import { ROUTES } from "~/src/routes"
 import viteConfig, { VITE_PLUGINS } from "~/vite.config"
 
@@ -70,7 +70,6 @@ describe("the Vite plugins", () => {
       "saasyland:changelog-pages",
       "saasyland:dev-warmup",
       "saasyland:dev-site-icons",
-      "saasyland:repository-facts",
       "unused-primitives",
       "tailwindcss",
       "tanstack-start",
@@ -82,9 +81,9 @@ describe("the Vite plugins", () => {
     ])
   })
 
-  it("loads only the content indexes, the repository facts and React under Vitest", async () => {
-    expect(await loadedPlugins(ENVIRONMENT.TEST)).toStrictEqual(["saasyland:content-indexes", "saasyland:repository-facts", "react"])
-    expect(VITE_PLUGINS.filter(({ vitest }) => vitest)).toHaveLength(3)
+  it("loads only the content indexes and React under Vitest", async () => {
+    expect(await loadedPlugins(ENVIRONMENT.TEST)).toStrictEqual(["saasyland:content-indexes", "react"])
+    expect(VITE_PLUGINS.filter(({ vitest }) => vitest)).toHaveLength(2)
   })
 
   it("runs the test build on its own local state and no remote binding", async () => {
@@ -145,8 +144,8 @@ describe("the Vite plugins", () => {
 describe("the Sonar rules", () => {
   const { lint } = lintSchema.parse(viteConfig({ command: "build", mode: ENVIRONMENT.TEST }))
 
-  it("loads SonarSource's plugin through the adapter that refuses to run when scripts/sonar.ts drifts from its recommended set", () => {
-    expect(lint.jsPlugins).toContain("./scripts/sonar-lint-plugin.ts")
+  it("loads SonarSource's plugin through the adapter that refuses to run when src/platform/lint/sonar.ts drifts from its recommended set", () => {
+    expect(lint.jsPlugins).toContain("./src/platform/lint/sonar-plugin.ts")
   })
 
   it("turns on each recommended Sonar rule that runs without types, and each type-aware one that still checks what it can see", () => {
@@ -207,7 +206,7 @@ describe("the lint exceptions", () => {
     expect(lint.categories).toStrictEqual(Object.fromEntries(OXLINT_CATEGORIES.map((category) => [category, "error"])))
   })
 
-  it("turns a rule off or gives it options only through scripts/lint-exceptions.ts", () => {
+  it("turns a rule off or gives it options only through src/platform/lint/exceptions.ts", () => {
     const listed = settings.filter(({ setting }) => setting !== "error")
     const expected = LINT_EXCEPTIONS.map(({ options, rule, scope }) => ({
       rule,

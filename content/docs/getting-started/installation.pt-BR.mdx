@@ -23,7 +23,7 @@ Com os pacotes no lugar, o script de ciclo de vida `prepare`:
 
 1. Executa `vp config --no-agent`, que instala o dispatcher de hooks do Git para `.vite-hooks/` (verificações de pre-commit, o hook de mensagem de commit e o hook `post-checkout`, que instala o dispatcher nas worktrees novas).
 2. Executa `scripts/verify-git-hooks.ts`, que faz a instalação falhar quando o Git não executaria esse dispatcher e mostra o comando que corrige o problema.
-3. Executa `bun run typegen`: `cf workers types --mode development` gera os tipos do Worker em `.cloudflare/types/index.d.ts` a partir de `cloudflare.config.ts`, e `generate:cn` gera as tabelas de mesclagem de classes em `.source/cn-tables.ts`. `bun run check` checa os tipos do código com os tipos do Worker, então passa logo depois da instalação. `cf workers types` lê os tipos do runtime de um `workerd` local, então este passo não precisa de rede.
+3. Executa `bun run typegen`: `cf workers types --mode development` gera os tipos do Worker em `.cloudflare/types/index.d.ts` a partir de `cloudflare.config.ts`, `generate:cn` gera as tabelas de mesclagem de classes em `.source/cn-tables.ts` e `generate:repository-facts` grava em `.source/repository-facts/` os números e as tabelas que a documentação mostra. `bun run check` checa os tipos do código com os tipos do Worker, então passa logo depois da instalação. `cf workers types` lê os tipos do runtime de um `workerd` local, então este passo não precisa de rede.
 
 Cada worktree do Git é uma cópia de trabalho própria, com o seu `node_modules` e o seu dispatcher. `git worktree add` executa o hook `post-checkout`, que instala os dois na worktree nova; [Git e pull requests](/docs/conventions/git-workflow#hooks-in-every-worktree) explica por quê.
 
@@ -67,7 +67,7 @@ Nunca aponte `core.hooksPath` para outro lugar e nunca passe `-c core.hooksPath`
 
 **O Bun avisa sobre um script postinstall bloqueado.** O Bun só executa os scripts de instalação de uma dependência quando `trustedDependencies` no `package.json` a lista. A lista contém cada dependência deste repositório cujo script coloca um binário nativo, então uma instalação limpa não bloqueia nada. Se uma dependência nova trouxer um script, `bun pm untrusted` a mostra: adicione-a à lista só se ela precisar desse script. A CI instala com `--ignore-scripts` e faz o build sem nenhum deles.
 
-**Falta `.source/cn-tables.ts` ou `.cloudflare/types/index.d.ts`.** A instalação rodou sem os seus scripts, ou `bun run clean` apagou `.source` e `.cloudflare`. Execute `bun run typegen`.
+**Falta `.source/cn-tables.ts`, `.source/repository-facts/` ou `.cloudflare/types/index.d.ts`.** A instalação rodou sem os seus scripts, ou `bun run clean` apagou `.source` e `.cloudflare`. Execute `bun run typegen`.
 
 **`bunx vp hooks status` não encontra o dispatcher em uma worktree.** Execute `bun install --frozen-lockfile` nessa worktree. Até lá, o Git não executa nenhum hook nela.
 

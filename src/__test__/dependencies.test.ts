@@ -2,7 +2,6 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
 import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
-import { createSkillsRepository } from "~/src/platform/testing/lib/skills-repository"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
@@ -23,6 +22,7 @@ import {
   readScriptTools,
   settledVersion,
 } from "~/scripts/dependencies"
+import { createSkillsRepository } from "~/src/__test__/fixtures/skills-repository"
 
 const RESEND = "resend"
 const SDK = "@polar-sh/sdk"

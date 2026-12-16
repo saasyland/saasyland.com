@@ -4,15 +4,13 @@ import * as zod from "zod"
 
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
-import { COURSE_DOCUMENT_MAX_LENGTH, COURSE_STATUS } from "~/src/modules/course/course.constants"
+import { COURSE_CURRICULUM_FILE, COURSE_DOCUMENT_MAX_LENGTH, COURSE_STATUS } from "~/src/modules/course/course.constants"
 import { lessonPageTitle } from "~/src/modules/course/course.utils"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
 import { LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
 
 import { buildTitle } from "~/src/lib/seo"
 import { codeUnitOrder } from "~/src/lib/sort-order"
-
-import { COURSE_CURRICULUM_FILE } from "~/scripts/course-curriculum"
 
 const CURRICULUM = readFileSync(COURSE_CURRICULUM_FILE, "utf8")
 

@@ -4,7 +4,7 @@ import { join } from "node:path"
 import type { APIRequestContext } from "@playwright/test"
 import * as zod from "zod"
 
-import { SERVER_DIR } from "~/scripts/build-output"
+import { SERVER_DIR } from "~/src/platform/build-output"
 import { BUILD_FILES_DIRECTORY } from "~/src/platform/static-files"
 import { ownAddress } from "~/e2e/fixtures/address"
 

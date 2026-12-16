@@ -5,7 +5,7 @@ import type { Page } from "@playwright/test"
 import { frontmatter } from "fumadocs-core/content/md/frontmatter"
 import * as zod from "zod"
 
-import { CLIENT_DIR } from "~/scripts/build-output"
+import { CLIENT_DIR } from "~/src/platform/build-output"
 
 import { BLOG_ARCHIVE, BLOG_TAG } from "~/src/data/blog"
 

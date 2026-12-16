@@ -1,7 +1,7 @@
 import type { models } from "@polar-sh/sdk/2026-10"
 import type { API_ENDPOINT, Api } from "@saasyland/stack/api"
 
-import { POLAR_WEBHOOK_EVENT } from "../../integrations/polar/polar.boot.ts"
+import { POLAR_WEBHOOK_EVENT } from "~/src/integrations/polar/polar.boot"
 
 export const LICENSE_TIER = {
   AGENCY: "agency",

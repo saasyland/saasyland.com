@@ -5,6 +5,8 @@ import { parseArgs } from "node:util"
 import { v7 } from "uuid"
 import * as zod from "zod"
 
+import { bucketName } from "~/src/platform/cloudflare-config"
+
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
@@ -15,7 +17,6 @@ import { MEDIA_BINDING, VIDEO_SIZE_FORMAT } from "~/src/modules/video/video.cons
 import { video } from "~/src/modules/video/video.schema"
 import { videoZodSchemas } from "~/src/modules/video/video.zod"
 
-import { bucketName } from "~/scripts/cloudflare-config"
 import { executeD1, inline, sqlBuilder } from "~/scripts/d1-execute"
 import { scriptArguments } from "~/scripts/run-command"
 import { encodeRecording, removeVideoFiles, uploadVideoFiles } from "~/scripts/video-pipeline"

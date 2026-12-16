@@ -47,7 +47,7 @@ Każdy tryb wiąże D1 jako `DB`, KV jako `CACHE`, a R2 jako `MEDIA` i `BUNDLES`
 
 <RepositoryTable columns={["Binding", "development", "test", "preview", "production"]} name="workerBindings" />
 
-Każdy tryb wiąże też `ASSETS` z plikami statycznymi buildu, a `ANALYTICS` z zestawem danych Analytics Engine, który w `development` i `test` odrzuca zapisy. `src/__test__/cloudflare-config.test.ts`, część każdego uruchomienia testów, kończy się błędem, gdy tryb wiąże inne nazwy D1, KV lub R2 niż `development`, gdy `preview` albo `production` zostawia zasób bez identyfikatora lub nazwy, żeby `cf deploy --no-provision` nigdy żadnego nie tworzył, gdy oba współdzielą zasób ze sobą albo z `development` i `test` oraz gdy `development` albo `test` sięga do zdalnego zasobu. Buckety R2 są wiązane po nazwie i muszą istnieć przed wdrożeniem; buckety `development` i `test` są lokalne i nie wymagają konfiguracji.
+Każdy tryb wiąże też `ASSETS` z plikami statycznymi buildu, a `ANALYTICS` z zestawem danych Analytics Engine, który w `development` i `test` odrzuca zapisy. `src/platform/__test__/cloudflare-config.test.ts`, część każdego uruchomienia testów, kończy się błędem, gdy tryb wiąże inne nazwy D1, KV lub R2 niż `development`, gdy `preview` albo `production` zostawia zasób bez identyfikatora lub nazwy, żeby `cf deploy --no-provision` nigdy żadnego nie tworzył, gdy oba współdzielą zasób ze sobą albo z `development` i `test` oraz gdy `development` albo `test` sięga do zdalnego zasobu. Buckety R2 są wiązane po nazwie i muszą istnieć przed wdrożeniem; buckety `development` i `test` są lokalne i nie wymagają konfiguracji.
 
 ## Powiązane strony
 

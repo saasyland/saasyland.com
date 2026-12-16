@@ -5,7 +5,7 @@ metaTitle: "Code style rules the linter and checks enforce"
 metaDescription: "What the formatter, linter, compiler and comment check enforce: comments only as links, no escape hatches, one-line ternaries and named constants."
 ---
 
-`bun run check` runs `bun run generate:cn`, `bun run check:comments`, `bun run check:i18n`, `bun run check:content`, `bun run check:docs-references`, `bun run check:docs-anchors`, `bun run check:glossary`, `bun run check:flows` and `bun run check:skills`, then `vp check`, which formats with oxfmt, lints with oxlint and type-checks with TypeScript in one pass, with the configuration in `vite.config.ts` and `tsconfig.json`, and last `bun run check:types`. CI runs the same command. `vp check` type-checks only the files its linter reads, which leaves out the browser suite in `e2e`, so `check:types` runs `tsc --noEmit` over every file that `tsconfig.json` includes. It also runs `tsc --noEmit -p e2e`: `e2e/tsconfig.json` checks the browser suite with the DOM's types only, because the Worker's `HTMLRewriter` types would replace the DOM's `append`, `before` and `prepend` on `Element`. The Remotion project in `remotion/` installs its own packages and checks its own types in `remotion.yml`. Nothing here is a matter of taste: if the tools accept code that breaks a rule on this page, review rejects it.
+`bun run check` runs `bun run generate:cn`, `bun run generate:repository-facts`, `bun run check:comments`, `bun run check:i18n`, `bun run check:content`, `bun run check:docs-references`, `bun run check:docs-anchors`, `bun run check:glossary`, `bun run check:flows` and `bun run check:skills`, then `vp check`, which formats with oxfmt, lints with oxlint and type-checks with TypeScript in one pass, with the configuration in `vite.config.ts` and `tsconfig.json`, and last `bun run check:types`. CI runs the same command. `vp check` type-checks only the files its linter reads, which leaves out the browser suite in `e2e`, so `check:types` runs `tsc --noEmit` over every file that `tsconfig.json` includes. It also runs `tsc --noEmit -p e2e`: `e2e/tsconfig.json` checks the browser suite with the DOM's types only, because the Worker's `HTMLRewriter` types would replace the DOM's `append`, `before` and `prepend` on `Element`. The Remotion project in `remotion/` installs its own packages and checks its own types in `remotion.yml`. Nothing here is a matter of taste: if the tools accept code that breaks a rule on this page, review rejects it.
 
 ## What the tools enforce
 
@@ -51,7 +51,7 @@ A page renders twice: on the server, and again in the browser when React hydrate
 - numbers and dates go through `useFormatter` from use-intl, in the page's locale and the user's time zone;
 - a wait in the browser, such as the activation timeout of `CheckoutActivation`, is a timer started in `useEffect`, so the first render is the server's.
 
-`hydration/no-clock-or-locale-in-render`, the rule of the repository's own oxlint plugin in `scripts/hydration-lint-plugin.ts`, enforces this in `src/hooks`, `src/presentation`, `src/providers` and `src/routes/*.tsx`. Everything there counts as render code except a function that runs later: an `on…` event handler, as a JSX prop, an object property or a variable; a `queryFn` or a `mutationFn`; and a callback passed to `useEffect`, `useLayoutEffect`, `useCallback`, `setTimeout`, `setInterval`, `requestAnimationFrame` or `addEventListener`. Those lists in the plugin are the allow-list: another kind of deferred callback is added there, with a case in `src/__test__/hydration-lint-plugin.test.ts`, never with a disable comment.
+`hydration/no-clock-or-locale-in-render`, the rule of the repository's own oxlint plugin in `src/platform/lint/hydration-plugin.ts`, enforces this in `src/hooks`, `src/presentation`, `src/providers` and `src/routes/*.tsx`. Everything there counts as render code except a function that runs later: an `on…` event handler, as a JSX prop, an object property or a variable; a `queryFn` or a `mutationFn`; and a callback passed to `useEffect`, `useLayoutEffect`, `useCallback`, `setTimeout`, `setInterval`, `requestAnimationFrame` or `addEventListener`. Those lists in the plugin are the allow-list: another kind of deferred callback is added there, with a case in `src/platform/lint/__test__/hydration-plugin.test.ts`, never with a disable comment.
 
 ## Comments
 
@@ -74,7 +74,7 @@ Everything else fails: an explanation, a banner, a `TODO`, commented-out code, a
 
 Two checks enforce the rule, and both name the file, the line and the fix:
 
-- `code-style/no-comments`, a rule of the repository's oxlint plugin in `scripts/code-style-lint-plugin.ts`, reports every comment but a link comment in the files the linter reads, in the editor and in `vp check`.
+- `code-style/no-comments`, a rule of the repository's oxlint plugin in `src/platform/lint/code-style-plugin.ts`, reports every comment but a link comment in the files the linter reads, in the editor and in `vp check`.
 - `bun run check:comments` runs `scripts/check-comments.ts` before the linter, in `bun run check` and in the pre-commit hook. It parses every TypeScript, JavaScript, CSS and YAML file that Git tracks or would add, with oxc for code, PostCSS for styles and the `yaml` package for YAML, so a `//` in a URL or a regular expression, a `/*` in a CSS glob and a `#` in a YAML string are not comments. It reads what the linter cannot: `e2e`, `remotion`, declaration files, the stylesheets, the workflows, and a `/* oxlint-disable */` comment, which the linter obeys before any rule sees it.
 
 The exemptions are the files that `.gitattributes` marks `linguist-generated`, of which `src/routeTree.gen.ts` is code, and the `#!` line of a script, which JavaScript's grammar does not count as a comment. A type the compiler needs everywhere goes into `types` in `tsconfig.json`, as the Vitest globals do, never into a `/// <reference>` comment.
@@ -126,12 +126,14 @@ export const hasLessonAccess = (access: Lesson["select"]["access"], viewer: View
 }
 ```
 
-No branch spells out the absent value either: `code-style/no-undefined-branch` fails a ternary with an `undefined` or `null` branch and every `return undefined`. Write what the code does instead: return early from a guard clause, read a value that may be missing with `?.` or with `??` and a real default, return what a lookup or `find` matches, render JSX with `&&`, and give a Vite plugin hook a filter that names the ids it handles, so Rolldown never calls it for any other id. `scripts/repository-facts.ts` serves its virtual modules that way:
+No branch spells out the absent value either: `code-style/no-undefined-branch` fails a ternary with an `undefined` or `null` branch and every `return undefined`. Write what the code does instead: return early from a guard clause, read a value that may be missing with `?.` or with `??` and a real default, return what a lookup or `find` matches, render JSX with `&&`, and give a Vite plugin hook a filter that names the ids it handles, so Rolldown never calls it for any other id. `src/integrations/fumadocs/fumadocs.changelog.vite.ts` serves `virtual:changelog-pages` that way:
 
-```ts title="scripts/repository-facts.ts"
-    load: { filter: { id: RESOLVED_MODULE_IDS }, handler: (id) => sources.get(id)?.() },
-    name: "saasyland:repository-facts",
-    resolveId: { filter: { id: MODULE_IDS }, handler: (id) => `${RESOLVED}${id}` },
+```ts title="src/integrations/fumadocs/fumadocs.changelog.vite.ts"
+    name: "saasyland:changelog-pages",
+    resolveId: {
+      filter: { id: MODULE_IDS },
+      handler: (id) => `${RESOLVED}${id}`,
+    },
 ```
 
 ## Named constants
@@ -170,7 +172,7 @@ A component calls `useTranslations` once and names the result `t`; see [Translat
 ## Names and imports
 
 - Files and folders are kebab-case; components are PascalCase; constants are SCREAMING_SNAKE_CASE; functions start with a verb (`resolveViewer`, `rethrowAsConflict`); booleans read as questions (`isPending`, `hasLessonAccess`).
-- Imports use the `~/src/...` alias and come from the file that defines the symbol, the paths included: `import { ROUTES } from "~/src/routes"`. Every file imports from `~/`, except `vite.config.ts`, `cloudflare.config.ts`, the lint plugins (`scripts/*-lint-plugin.ts`), `scripts/generate-routes.ts` and the modules they load, which import by relative path because Vite bundles its config with tsconfig paths turned off and Node and oxlint do not read them; `src/__test__/import-paths.test.ts` fails on any other relative import. There are no barrel files: no file re-exports a folder or joins the lists of several files, and `src/routes.ts` declares the paths itself. Apart from the shadcn primitives in `src/presentation/components/shadcn/`, some of which re-export the parts they wrap, only these files re-export: `src/integrations/drizzle-orm/drizzle.schemas.ts`, because Drizzle needs every table in one schema object; `src/modules/license/license.utils.ts`, which re-exports `orderCurrencySchema` and `polarOrderUrl` for the licence code; and `src/integrations/motion/motion.features.ts`, which re-exports `domMax` as the feature bundle that `LazyMotion` loads.
+- Imports use the `~/src/...` alias and come from the file that defines the symbol, the paths included: `import { ROUTES } from "~/src/routes"`. Every file imports from `~/`, except `vite.config.ts`, `cloudflare.config.ts`, the lint plugins (`src/platform/lint/*-plugin.ts`), `scripts/generate-routes.ts` and the modules they load, which import by relative path because Vite bundles its config with tsconfig paths turned off and Node and oxlint do not read them; `src/__test__/import-paths.test.ts` fails on any other relative import. There are no barrel files: no file re-exports a folder or joins the lists of several files, and `src/routes.ts` declares the paths itself. Apart from the shadcn primitives in `src/presentation/components/shadcn/`, some of which re-export the parts they wrap, only these files re-export: `src/integrations/drizzle-orm/drizzle.schemas.ts`, because Drizzle needs every table in one schema object; `src/modules/license/license.utils.ts`, which re-exports `orderCurrencySchema` and `polarOrderUrl` for the licence code; and `src/integrations/motion/motion.features.ts`, which re-exports `domMax` as the feature bundle that `LazyMotion` loads.
 - Zod comes in one way, `import * as zod from "zod"` (or `import type * as zod from "zod"` for types only), the form Zod 4's documentation shows; `code-style/zod-namespace-import` fails a default import, a named import and a subpath such as `zod/v4`.
 - Stepping an index by one uses the literal: `lessons[index + 1]` in `course.utils.ts`. Any other offset, `-1` included, gets a name: `groups.at(LAST_GROUP_INDEX)` in `robots.ts`, never `slice(index, -5)`.
 

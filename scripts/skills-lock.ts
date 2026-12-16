@@ -2,8 +2,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import * as zod from "zod"
 
-import type { Dependency } from "./dependencies.ts"
-import { SKILL_SOURCES } from "./skills.ts"
+import type { Dependency } from "~/scripts/dependencies"
+import { SKILL_SOURCES } from "~/scripts/skills"
 
 export const SKILLS_LOCK = "skills-lock.json"
 export const SKILL_PACKAGES = "scripts/skills-packages.json"

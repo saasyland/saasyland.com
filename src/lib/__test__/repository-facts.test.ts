@@ -3,9 +3,11 @@ import { existsSync, globSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { LINK_COMMENT_WORDS } from "~/src/platform/lint/code-style-plugin"
+import { SONAR_TYPE_AWARE_RULES } from "~/src/platform/lint/sonar"
 import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
 
-import { COURSE_STATUS } from "~/src/modules/course/course.constants"
+import { COURSE_CURRICULUM_FILE, COURSE_STATUS } from "~/src/modules/course/course.constants"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
 
 import { createNonce } from "~/src/lib/content-security-policy"
@@ -18,8 +20,6 @@ import { TEST_COURSE_LICENSE, TEST_LICENSE, TEST_LICENSED_ACCOUNT } from "~/e2e/
 import packageJson from "~/package.json"
 import { AGENTS_FILE_MAX_WORDS } from "~/scripts/agent-files"
 import { FLOWS } from "~/scripts/check-flows"
-import { LINK_COMMENT_WORDS } from "~/scripts/code-style-lint-plugin"
-import { COURSE_CURRICULUM_FILE } from "~/scripts/course-curriculum"
 import { PAGE_HTML_MAX_KILOBYTES } from "~/scripts/page-limits"
 import {
   collectCoverageScope,
@@ -29,9 +29,7 @@ import {
   collectSonarTypeAwareRules,
   readCheckSteps,
   readPublishedCourses,
-  repositoryFacts,
 } from "~/scripts/repository-facts"
-import { SONAR_TYPE_AWARE_RULES } from "~/scripts/sonar"
 import { WORKER_MAX_FILES, WORKER_MAX_MEBIBYTES } from "~/scripts/worker-limits"
 
 const configWith = ({
@@ -323,13 +321,6 @@ describe("REPOSITORY_FACTS", () => {
     const shards = Array.from({ length: REPOSITORY_FACTS.e2eShards }, (_, index) => index + 1)
 
     expect(readFileSync(".github/workflows/e2e-reusable.yml", "utf8")).toContain(`shard: [${shards.join(", ")}]`)
-  })
-
-  it("reads vite.config.ts before Vitest applies a run's command-line options, which the CI shards use to skip the thresholds", () => {
-    const plugin = repositoryFacts()
-
-    expect(plugin.enforce).toBe("pre")
-    expect(plugin.config).toMatchObject({ order: "pre" })
   })
 
   it("counts the shards the unit, integration and component tests run on from the CI workflow's matrix", () => {

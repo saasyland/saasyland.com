@@ -1,4 +1,4 @@
-import { FLOW_FEATURE, FLOW_STATUS, type Flow } from "./flows"
+import { FLOW_FEATURE, FLOW_STATUS, type Flow } from "~/e2e/data/flows"
 
 export const AUTH_FLOWS = [
   {

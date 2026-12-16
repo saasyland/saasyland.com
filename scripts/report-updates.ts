@@ -2,7 +2,8 @@ import { readFileSync, writeFileSync } from "node:fs"
 import process from "node:process"
 import * as zod from "zod"
 
-import { SYSTEM_EXECUTABLE, systemExecutable } from "../src/platform/executables.ts"
+import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
+
 import {
   type LatestVersion,
   type OutdatedDependency,
@@ -11,11 +12,11 @@ import {
   outdatedDependencies,
   readDependencies,
   readMinimumReleaseAge,
-} from "./dependencies.ts"
-import { type ActionChange, type LatestRelease, latestRelease, outdatedActions } from "./github-actions.ts"
-import { runCommand, scriptArguments } from "./run-command.ts"
-import { type SkillsLock, readSkillsLock } from "./skills-lock.ts"
-import { SKILLS_UPDATE_SCRIPT } from "./sync-skills.ts"
+} from "~/scripts/dependencies"
+import { type ActionChange, type LatestRelease, latestRelease, outdatedActions } from "~/scripts/github-actions"
+import { runCommand, scriptArguments } from "~/scripts/run-command"
+import { type SkillsLock, readSkillsLock } from "~/scripts/skills-lock"
+import { SKILLS_UPDATE_SCRIPT } from "~/scripts/sync-skills"
 
 export const ISSUE_TITLE = "Dependency and skills updates available"
 export const UPDATE_COMMAND = "bun run deps:update"

@@ -85,7 +85,7 @@ describe("RepositoryFact of a table loaded on demand", () => {
           <RepositoryFact name="polishContextTerms" />
         </Suspense>,
       )
-      await import("virtual:repository-tables/glossary")
+      await import("~/.source/repository-facts/glossary")
     })
 
     expect(screen.getByTestId("fact")).toHaveTextContent(englishList(POLISH_GLOSSARY.contextTerms))
@@ -401,7 +401,7 @@ describe("CLI template bundles", () => {
   })
 
   it("prints the BUNDLES bucket of every environment from cloudflare.config.ts", async () => {
-    const { bucketName } = await import("~/scripts/cloudflare-config")
+    const { bucketName } = await import("~/src/platform/cloudflare-config")
     renderInLocale("en-US", <RepositoryTable columns={["Environment", "Bucket"]} name="cliBundleBuckets" />)
 
     const rows = tableRows().slice(1)

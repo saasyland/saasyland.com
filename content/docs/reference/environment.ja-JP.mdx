@@ -47,7 +47,7 @@ description: "cloudflare.config.ts の development、test、preview、production
 
 <RepositoryTable columns={["バインディング", "development", "test", "preview", "production"]} name="workerBindings" />
 
-どのモードも、さらに `ASSETS` をビルドの静的ファイルに、`ANALYTICS` を Analytics Engine のデータセットにバインドします。このデータセットは `development` と `test` では書き込みを破棄します。すべてのテスト実行に含まれる `src/__test__/cloudflare-config.test.ts` は、あるモードが `development` と異なる D1、KV、R2 の名前をバインドしている場合、`cf deploy --no-provision` が決してリソースを作成しないよう `preview` か `production` が ID や名前のないリソースを残している場合、この 2 つが互いに、または `development` や `test` とリソースを共有している場合、そして `development` か `test` がリモートのリソースに接続する場合に失敗します。R2 バケットは名前でバインドされ、デプロイの前に存在している必要があります。`development` と `test` のバケットはローカルにあり、準備は必要ありません。
+どのモードも、さらに `ASSETS` をビルドの静的ファイルに、`ANALYTICS` を Analytics Engine のデータセットにバインドします。このデータセットは `development` と `test` では書き込みを破棄します。すべてのテスト実行に含まれる `src/platform/__test__/cloudflare-config.test.ts` は、あるモードが `development` と異なる D1、KV、R2 の名前をバインドしている場合、`cf deploy --no-provision` が決してリソースを作成しないよう `preview` か `production` が ID や名前のないリソースを残している場合、この 2 つが互いに、または `development` や `test` とリソースを共有している場合、そして `development` か `test` がリモートのリソースに接続する場合に失敗します。R2 バケットは名前でバインドされ、デプロイの前に存在している必要があります。`development` と `test` のバケットはローカルにあり、準備は必要ありません。
 
 ## 関連ページ
 

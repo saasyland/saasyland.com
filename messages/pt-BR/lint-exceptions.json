@@ -9,7 +9,7 @@
   },
   "scopes": {
     "all": "Todos os arquivos",
-    "class-tooling-tests": "Os testes das regras de classes e do <code>cn</code>",
+    "class-tooling": "As regras de classes, os testes delas e os testes do <code>cn</code>",
     "components-and-hooks": "<code>src/presentation</code> e <code>src/hooks</code>",
     "node": "Scripts, configuração e testes",
     "relative-imports": "Os módulos que as ferramentas de configuração carregam",
@@ -29,7 +29,7 @@
     "callback-names": "Aponta todo parâmetro chamado <code>callback</code> e todo primeiro parâmetro chamado <code>error</code>: handlers de <code>.catch</code>, dublês de observers nos testes e linhas de <code>it.each</code>. Nada aqui usa callbacks do Node.js.",
     "called-once": "<code>vitest/prefer-called-once</code> pede <code>toHaveBeenCalledOnce()</code>.",
     "children-contracts": "O <code>TooltipTrigger</code> do React Aria recebe o gatilho e o tooltip como dois filhos, e o texto dos preços regionais envolve os trechos de texto de uma mensagem rich text do use-intl; os dois precisam de <code>Children</code> para separar as partes.",
-    "class-tooling-tests": "Esses testes contêm como entrada justamente as classes que as regras devem apontar.",
+    "class-tooling": "Esses arquivos contêm justamente as classes que as regras devem apontar: como mensagens e dados das próprias regras ou como entrada dos testes delas.",
     "classname-props": "Os componentes aceitam <code>className</code>, como os do shadcn, e valores de execução como a largura das colunas só chegam ao CSS por <code>style</code>.",
     "companion-components": "Um arquivo de componente também exporta os companheiros que só fazem sentido ao lado dele, e um arquivo de rota mantém as partes pequenas da sua página.",
     "constant-titles": "Os títulos de <code>describe</code> são constantes nomeadas, e o <code>it</code> que <code>createRuleTester</code> dá ao RuleTester recebe o título como argumento.",

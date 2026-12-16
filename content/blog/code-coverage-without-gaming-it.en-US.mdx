@@ -154,7 +154,7 @@ Every coverage tool lets a comment take code out of the report. Vitest documents
 
 Our repository bans comments, except a single line that links to where the reason lives, and the comment check already reported any `oxlint-disable`, `eslint-disable` or `@ts-` directive even when it ends in a link. While writing this post we tried the obvious way around it, and it worked: `// v8 ignore next https://vitest.dev/guide/coverage` is three words and a link, so it passed both the lint rule and `bun run check:comments`, and Vitest obeyed it. In a probe file, the `if` after it dropped out of the report, while a `??` fallback without a hint, further down the same file, was still reported as an uncovered branch. No agent had used the route yet. The pull request that publishes this post closes it: the pattern that recognises directives now matches coverage hints anywhere in a comment.
 
-```ts title="scripts/code-style-lint-plugin.ts"
+```ts title="src/platform/lint/code-style-plugin.ts"
 const DIRECTIVE =
   /(?:^[\s*]*(?:@ts-(?:expect-error|ignore|nocheck)|(?:eslint|oxlint)-disable))|\b(?:istanbul|[cv]8|node:coverage)\s+ignore\b/u
 ```

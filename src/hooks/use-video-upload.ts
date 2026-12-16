@@ -142,10 +142,13 @@ const transfer = async ({
   publish(lessonId, { file, phase: LOCAL_UPLOAD_PHASE.UPLOADING, uploadId: started.uploadId, uploadedBytes })
 
   const pending = { ...plan, lessonId, queue: queue.filter((partNumber) => !done.has(partNumber)) }
-  await Promise.all(Array.from({ length: VIDEO_UPLOAD_CONCURRENCY }, () => sendParts(pending))).catch((error: unknown) => {
-    controller.abort(error)
-    throw error
-  })
+  await Promise.all(
+    Array.from({ length: VIDEO_UPLOAD_CONCURRENCY }, () =>
+      sendParts(pending).catch((error: unknown) => {
+        controller.abort(error)
+      }),
+    ),
+  )
   controller.signal.throwIfAborted()
   await run(queryClient, completeVideoUploadMutation, { uploadId: started.uploadId })
 }

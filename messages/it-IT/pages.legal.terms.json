@@ -5,7 +5,7 @@
     "description": "Condizioni per l’uso di saasyland.com, l’acquisto della CLI proprietaria di SaaSy Land e la gestione del tuo account e della tua chiave di licenza."
   },
   "title": "Condizioni di servizio.",
-  "lastUpdated": "Ultimo aggiornamento: 22 novembre 2026",
+  "lastUpdated": "Ultimo aggiornamento: 16 dicembre 2026",
   "description": "Condizioni per l’uso di saasyland.com, l’acquisto della CLI proprietaria di SaaSy Land e la gestione del tuo account e della tua chiave di licenza.",
   "sections": {
     "operator": {
@@ -26,7 +26,7 @@
     },
     "licence": {
       "title": "Sito web pubblico e CLI proprietaria.",
-      "body": "Il sito pubblico e le precedenti versioni MIT restano regolati dalla licenza MIT in LICENSE, nell’ambito definito in LICENSING.md. La CLI e i modelli privati forniti separatamente sono proprietari e soggetti alla Licenza commerciale pubblicata nella pagina Licenza. npm consente a chiunque di installare la CLI; per usarla sono necessari un acquisto e una chiave valida. Puoi modificare e usare commercialmente le applicazioni generate nell’ambito del tuo pacchetto; non puoi modificare o ridistribuire la CLI proprietaria né rivendere i modelli privati come starter kit, salvo le eccezioni inderogabili di legge. L’acquisto non trasferisce la proprietà della CLI e non dà accesso al repository privato."
+      "body": "Il sito pubblico e le precedenti versioni MIT restano regolati dalla licenza MIT in LICENSE, nell’ambito definito nella sezione «Licensing» di README.md. La CLI e i modelli privati forniti separatamente sono proprietari e soggetti alla Licenza commerciale pubblicata nella pagina Licenza. npm consente a chiunque di installare la CLI; per usarla sono necessari un acquisto e una chiave valida. Puoi modificare e usare commercialmente le applicazioni generate nell’ambito del tuo pacchetto; non puoi modificare o ridistribuire la CLI proprietaria né rivendere i modelli privati come starter kit, salvo le eccezioni inderogabili di legge. L’acquisto non trasferisce la proprietà della CLI e non dà accesso al repository privato."
     },
     "conduct": {
       "title": "Utilizzo consentito.",

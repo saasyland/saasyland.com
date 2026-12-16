@@ -48,7 +48,7 @@ const CLI_SECTION_ID = "cli"
 
 const CLONE_COMMAND = `git clone ${APP_GITHUB_URL}.git`
 
-const LICENSING_URL = `${APP_GITHUB_URL}/blob/main/LICENSING.md`
+const LICENSING_URL = `${APP_GITHUB_URL}#licensing`
 
 const MIT_LICENSE_URL = "https://opensource.org/license/mit"
 

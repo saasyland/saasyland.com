@@ -5,7 +5,7 @@
     "description": "Condiciones para el uso de saasyland.com, la compra de la CLI propietaria de SaaSy Land y la gestión de tu cuenta y tu clave de licencia."
   },
   "title": "Condiciones de servicio.",
-  "lastUpdated": "Última actualización: 22 de noviembre de 2026",
+  "lastUpdated": "Última actualización: 16 de diciembre de 2026",
   "description": "Condiciones para el uso de saasyland.com, la compra de la CLI propietaria de SaaSy Land y la gestión de tu cuenta y tu clave de licencia.",
   "sections": {
     "operator": {
@@ -26,7 +26,7 @@
     },
     "licence": {
       "title": "Sitio web público y CLI (interfaz de línea de comandos) propietaria.",
-      "body": "El sitio web público y las versiones MIT anteriores siguen regidos por la licencia MIT de LICENSE, con el alcance definido en LICENSING.md. La CLI y las plantillas privadas suministradas por separado son propietarias y se rigen por la Licencia Comercial de la página Licencia. npm permite que cualquiera instale la CLI; para utilizarla se requieren una compra y una clave válida. Puedes modificar y utilizar comercialmente las aplicaciones generadas dentro de tu paquete; no puedes modificar ni redistribuir la CLI propietaria ni revender las plantillas privadas como kit de inicio, salvo las excepciones legales obligatorias. La compra no transfiere la propiedad de la CLI ni da acceso al repositorio privado."
+      "body": "El sitio web público y las versiones MIT anteriores siguen regidos por la licencia MIT de LICENSE, con el alcance definido en la sección «Licensing» de README.md. La CLI y las plantillas privadas suministradas por separado son propietarias y se rigen por la Licencia Comercial de la página Licencia. npm permite que cualquiera instale la CLI; para utilizarla se requieren una compra y una clave válida. Puedes modificar y utilizar comercialmente las aplicaciones generadas dentro de tu paquete; no puedes modificar ni redistribuir la CLI propietaria ni revender las plantillas privadas como kit de inicio, salvo las excepciones legales obligatorias. La compra no transfiere la propiedad de la CLI ni da acceso al repositorio privado."
     },
     "conduct": {
       "title": "Uso aceptable.",

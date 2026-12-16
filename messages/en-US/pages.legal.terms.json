@@ -5,7 +5,7 @@
     "description": "Terms for using saasyland.com, purchasing the proprietary SaaSy Land CLI, and managing your account and licence key."
   },
   "title": "Terms of Service.",
-  "lastUpdated": "Last updated 22 November 2026",
+  "lastUpdated": "Last updated 16 December 2026",
   "description": "Terms for using saasyland.com, purchasing the proprietary SaaSy Land CLI, and managing your account and licence key.",
   "sections": {
     "operator": {
@@ -26,7 +26,7 @@
     },
     "licence": {
       "title": "Public website and proprietary CLI.",
-      "body": "The public website and previous MIT releases remain governed by the MIT licence in LICENSE, as scoped in LICENSING.md. The separately supplied CLI and private templates are proprietary, governed by the Commercial Licence on the Licence page. npm lets anyone install the CLI; a purchase and valid key are required to use it. You may modify and commercially use generated applications within your package; you may not modify or redistribute the proprietary CLI or resell private templates as a starter kit, subject to mandatory legal exceptions. Purchasing does not transfer ownership of the CLI or provide private-repository access."
+      "body": "The public website and previous MIT releases remain governed by the MIT licence in LICENSE, as scoped in the Licensing section of README.md. The separately supplied CLI and private templates are proprietary, governed by the Commercial Licence on the Licence page. npm lets anyone install the CLI; a purchase and valid key are required to use it. You may modify and commercially use generated applications within your package; you may not modify or redistribute the proprietary CLI or resell private templates as a starter kit, subject to mandatory legal exceptions. Purchasing does not transfer ownership of the CLI or provide private-repository access."
     },
     "conduct": {
       "title": "Acceptable use.",

@@ -1,0 +1,198 @@
+import { type JSX, type RefObject, StrictMode, createRef, useState } from "react"
+import { hydrateRoot } from "react-dom/client"
+import { renderToString } from "react-dom/server"
+
+import { useForm } from "@tanstack/react-form"
+import { act, screen } from "@testing-library/react"
+import { afterEach, expect, it, vi } from "vite-plus/test"
+import * as zod from "zod"
+
+import { isFieldInvalid, validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
+
+import { Input } from "~/src/presentation/components/shadcn/input"
+import { Textarea } from "~/src/presentation/components/shadcn/textarea"
+
+const TYPED = "ada@gmial.com"
+
+const NOTE = "Asked by email within the refund window"
+
+const INVALID_EMAIL = "Enter a valid email address"
+
+interface Handlers {
+  readonly onBlur: () => void
+  readonly onChange: (value: string) => void
+}
+
+const EmailField = ({
+  forwardedRef,
+  onBlur,
+  onChange,
+}: Handlers & { readonly forwardedRef?: RefObject<HTMLInputElement | null> }): JSX.Element => {
+  const [value, setValue] = useState("")
+
+  return (
+    <Input
+      aria-label="Email"
+      onBlur={onBlur}
+      onChange={(event) => {
+        setValue(event.target.value)
+        onChange(event.target.value)
+      }}
+      ref={forwardedRef}
+      value={value}
+    />
+  )
+}
+
+const UncontrolledEmailField = ({ onBlur, onChange }: Handlers): JSX.Element => (
+  <Input
+    aria-label="Email"
+    onBlur={onBlur}
+    onChange={(event) => {
+      onChange(event.target.value)
+    }}
+  />
+)
+
+const NoteField = ({ onBlur, onChange }: Handlers): JSX.Element => {
+  const [value, setValue] = useState("")
+
+  return (
+    <Textarea
+      aria-label="Note"
+      onBlur={onBlur}
+      onChange={(event) => {
+        setValue(event.target.value)
+        onChange(event.target.value)
+      }}
+      value={value}
+    />
+  )
+}
+
+const EmailForm = (): JSX.Element => {
+  const form = useForm({
+    defaultValues: { email: "" },
+    listeners: { onBlur: validateOnBlur },
+    validators: { onChange: zod.object({ email: zod.email(INVALID_EMAIL) }) },
+  })
+
+  return (
+    <form.Field name="email">
+      {(field) => (
+        <>
+          <Input
+            aria-label="Email"
+            onBlur={field.handleBlur}
+            onChange={(event) => {
+              field.handleChange(event.target.value)
+            }}
+            value={field.state.value}
+          />
+          <output aria-label="Form value">{field.state.value}</output>
+          {isFieldInvalid(field) && <p role="alert">{INVALID_EMAIL}</p>}
+        </>
+      )}
+    </form.Field>
+  )
+}
+
+const handlers = () => ({ onBlur: vi.fn<() => void>(), onChange: vi.fn<(value: string) => void>() })
+
+const prerender = (element: JSX.Element): HTMLDivElement => {
+  const container = document.createElement("div")
+  document.body.replaceChildren(container)
+  container.innerHTML = renderToString(element)
+  return container
+}
+
+const hydrate = (container: HTMLDivElement, element: JSX.Element): void => {
+  act(() => {
+    hydrateRoot(container, element)
+  })
+}
+
+afterEach(() => {
+  document.body.replaceChildren()
+})
+
+it("keeps an email typed before the page hydrated, reports it as a change and gives the field the blur it missed", () => {
+  const before = handlers()
+  const forwardedRef = createRef<HTMLInputElement>()
+  const container = prerender(<EmailField {...before} />)
+  const field = screen.getByRole("textbox", { name: "Email" })
+  Reflect.set(field, "value", TYPED)
+
+  hydrate(container, <EmailField {...before} forwardedRef={forwardedRef} />)
+
+  expect(field).toHaveValue(TYPED)
+  expect(before.onChange).toHaveBeenCalledExactlyOnceWith(TYPED)
+  expect(before.onBlur).toHaveBeenCalledOnce()
+  expect(forwardedRef.current).toBe(field)
+})
+
+it("reports an email typed before the page hydrated once, even when React attaches an uncontrolled field twice", () => {
+  const before = handlers()
+  const container = prerender(<Input aria-label="Email" />)
+  Reflect.set(screen.getByRole("textbox", { name: "Email" }), "value", TYPED)
+
+  hydrate(
+    container,
+    <StrictMode>
+      <UncontrolledEmailField {...before} />
+    </StrictMode>,
+  )
+
+  expect(before.onChange).toHaveBeenCalledExactlyOnceWith(TYPED)
+  expect(before.onBlur).toHaveBeenCalledOnce()
+})
+
+it("leaves the blur to an email field the visitor is still typing in", () => {
+  const before = handlers()
+  const container = prerender(<EmailField {...before} />)
+  const field = screen.getByRole("textbox", { name: "Email" })
+  field.focus()
+  Reflect.set(field, "value", TYPED)
+
+  hydrate(container, <EmailField {...before} />)
+
+  expect(field).toHaveValue(TYPED)
+  expect(field).toHaveFocus()
+  expect(before.onChange).toHaveBeenCalledExactlyOnceWith(TYPED)
+  expect(before.onBlur).not.toHaveBeenCalled()
+})
+
+it("keeps a note typed before the page hydrated", () => {
+  const before = handlers()
+  const container = prerender(<NoteField {...before} />)
+  const field = screen.getByRole("textbox", { name: "Note" })
+  Reflect.set(field, "value", NOTE)
+
+  hydrate(container, <NoteField {...before} />)
+
+  expect(field).toHaveValue(NOTE)
+  expect(before.onChange).toHaveBeenCalledExactlyOnceWith(NOTE)
+})
+
+it("reports nothing for a field nobody typed in before the page hydrated", () => {
+  const before = handlers()
+  const container = prerender(<EmailField {...before} />)
+
+  hydrate(container, <EmailField {...before} />)
+
+  expect(screen.getByRole("textbox", { name: "Email" })).toHaveValue("")
+  expect(before.onChange).not.toHaveBeenCalled()
+  expect(before.onBlur).not.toHaveBeenCalled()
+})
+
+it("puts an email typed before the page hydrated into the form's state and validates the field the visitor left", () => {
+  const container = prerender(<EmailForm />)
+  const field = screen.getByRole("textbox", { name: "Email" })
+  Reflect.set(field, "value", "ada")
+
+  hydrate(container, <EmailForm />)
+
+  expect(field).toHaveValue("ada")
+  expect(screen.getByRole("status", { name: "Form value" })).toHaveTextContent("ada")
+  expect(screen.getByRole("alert")).toHaveTextContent(INVALID_EMAIL)
+})

@@ -51,6 +51,7 @@ Los errores siguen la regla de premiar pronto y penalizar tarde:
 - Mientras el visitante escribe en un campo, el campo no muestra ningún error ni tiene `aria-invalid`, aunque el valor todavía no sea válido.
 - Cuando el visitante abandona el campo, o intenta enviar el formulario, el campo muestra su error.
 - A partir de ese momento el campo se vuelve a validar en cada cambio, así que el error desaparece con la pulsación que corrige el valor.
+- El texto que el visitante escribe, o que el navegador rellena, antes de que la página se hidrate cuenta como cualquier otro: el formulario lo toma al hidratarse la página, y un campo del que el visitante ya ha salido muestra su error como si acabara de salir de él ([Rendimiento](/docs/conventions/performance#controls-work-before-the-page-hydrates)).
 - La información que premia el progreso, como la lista de requisitos de la contraseña, se actualiza desde la primera pulsación: no es un error.
 - Los errores del servidor, como un correo que ya está registrado, se muestran como una notificación.
 
@@ -99,7 +100,7 @@ Cada campo es un `Field` de shadcn cuyo estado no válido viene de `isFieldInval
 
 ### Los botones de envío siguen activos
 
-El botón de envío nunca se desactiva porque el formulario esté incompleto: ni `isDisabled`, ni `disabled`, ni `aria-disabled` mientras falten valores o no sean válidos. Un botón atenuado no dice qué está mal, y GOV.UK, NN/g y Adrian Roselli lo desaconsejan. Pulsarlo con errores es un intento de envío normal: `submitForm` muestra todos los errores y mueve el foco al primer campo no válido. Solo `isPending` desactiva el botón, mientras se ejecuta la petición.
+El botón de envío nunca se desactiva porque el formulario esté incompleto: ni `isDisabled`, ni `disabled`, ni `aria-disabled` mientras falten valores o no sean válidos. Un botón atenuado no dice qué está mal, y GOV.UK, NN/g y Adrian Roselli lo desaconsejan. Pulsarlo con errores es un intento de envío normal: `submitForm` muestra todos los errores y mueve el foco al primer campo no válido. Solo `isPending` desactiva el botón, mientras se ejecuta la petición; antes de que el formulario se hidrate, el `Button` de shadcn lo mantiene desactivado con su aspecto completo, porque el formulario no hace nada sin JavaScript ([Rendimiento](/docs/conventions/performance#controls-work-before-the-page-hydrates)).
 
 El `Button` de shadcn activa `preventFocusOnPress` en un botón con `type="submit"`, así que al pulsarlo con el ratón o el dedo el foco se queda en el campo que se está editando. Si no, el error que aparece al salir de ese campo movería el botón antes de que terminara la pulsación, y la pulsación no enviaría nada.
 

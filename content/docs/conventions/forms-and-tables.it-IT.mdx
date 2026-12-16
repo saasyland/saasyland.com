@@ -50,6 +50,7 @@ Gli errori seguono la regola di premiare presto e punire tardi:
 - Mentre il visitatore scrive in un campo, il campo non mostra alcun errore e non ha `aria-invalid`, anche se il valore non è ancora valido.
 - Quando il visitatore lascia il campo, o prova a inviare il form, il campo mostra il suo errore.
 - Da quel momento il campo viene validato di nuovo a ogni modifica, quindi l’errore scompare al tasto che corregge il valore.
+- Il testo che il visitatore scrive, o che il browser compila, prima che la pagina si idrati conta come qualsiasi altro: il form lo prende mentre la pagina si idrata, e un campo che il visitatore ha già lasciato mostra il suo errore come se fosse appena stato lasciato ([Prestazioni](/docs/conventions/performance#controls-work-before-the-page-hydrates)).
 - Il feedback che premia i progressi, come l’elenco dei requisiti della password, si aggiorna fin dal primo tasto premuto: non è un errore.
 - Gli errori del server, come un’email già registrata, compaiono come notifica.
 
@@ -98,7 +99,7 @@ Ogni campo è un `Field` di shadcn il cui stato non valido proviene da `isFieldI
 
 ### I pulsanti di invio restano attivi
 
-Il pulsante di invio non viene mai disattivato perché il form è incompleto: niente `isDisabled`, niente `disabled` e niente `aria-disabled` mentre i valori mancano o non sono validi. Un pulsante attenuato non dice che cosa non va, e GOV.UK, NN/g e Adrian Roselli lo sconsigliano. Premerlo con degli errori è un normale tentativo di invio: `submitForm` mostra tutti gli errori e sposta il focus sul primo campo non valido. Solo `isPending` disattiva il pulsante, mentre la richiesta è in corso.
+Il pulsante di invio non viene mai disattivato perché il form è incompleto: niente `isDisabled`, niente `disabled` e niente `aria-disabled` mentre i valori mancano o non sono validi. Un pulsante attenuato non dice che cosa non va, e GOV.UK, NN/g e Adrian Roselli lo sconsigliano. Premerlo con degli errori è un normale tentativo di invio: `submitForm` mostra tutti gli errori e sposta il focus sul primo campo non valido. Solo `isPending` disattiva il pulsante, mentre la richiesta è in corso; prima che il form sia idratato, il `Button` di shadcn lo tiene disattivato con il suo aspetto pieno, perché senza JavaScript il form non fa nulla ([Prestazioni](/docs/conventions/performance#controls-work-before-the-page-hydrates)).
 
 Il `Button` di shadcn imposta `preventFocusOnPress` su un pulsante con `type="submit"`, così premerlo con il mouse o il dito lascia il focus nel campo che si sta modificando. Altrimenti l’errore che compare quando si lascia quel campo sposterebbe il pulsante prima della fine della pressione, e la pressione non invierebbe nulla.
 

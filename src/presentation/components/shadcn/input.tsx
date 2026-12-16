@@ -1,16 +1,18 @@
-import type { ComponentProps } from "react"
+import { type ComponentProps, useMemo } from "react"
 
-import { useHydrated } from "@tanstack/react-router"
+import { mergeRefs } from "react-aria"
 import { Input as InputPrimitive, composeRenderProps } from "react-aria-components"
 
 import { cn } from "~/src/lib/cn"
+import { keepValueTypedBeforeHydration } from "~/src/lib/typed-before-hydration"
 
-const Input = ({ className, type, readOnly = false, ...props }: ComponentProps<typeof InputPrimitive>) => {
-  const hydrated = useHydrated()
+const Input = ({ className, ref, type, ...props }: ComponentProps<typeof InputPrimitive>) => {
+  const inputRef = useMemo(() => mergeRefs<HTMLInputElement>(ref, keepValueTypedBeforeHydration), [ref])
+
   return (
     <InputPrimitive
+      ref={inputRef}
       type={type}
-      readOnly={readOnly || !hydrated}
       data-slot="input"
       className={composeRenderProps(className, (resolvedClassName) =>
         cn(

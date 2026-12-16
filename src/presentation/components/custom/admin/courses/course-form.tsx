@@ -112,7 +112,15 @@ const useCourseForm = (course: Course["select"] | undefined) => {
         create.mutate(value, { onError })
         return
       }
-      update.mutate({ ...value, courseId: course.id }, { onError })
+      update.mutate(
+        { ...value, courseId: course.id },
+        {
+          onError,
+          onSuccess: (saved) => {
+            formApi.reset(toValues(saved), { keepDefaultValues: true })
+          },
+        },
+      )
     },
     validators: { onChange: courseZodSchemas.createCourse },
   })

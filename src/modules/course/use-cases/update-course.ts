@@ -18,7 +18,7 @@ export const updateCourse = createServerFn({ method: "POST" })
   .validator((input: Course["updateCourse"]) => courseZodSchemas.updateCourse.parse(input))
   .handler(async ({ data }) => {
     const { courseId, ...fields } = data
-    const [row] = await db.update(course).set(fields).where(eq(course.id, courseId)).returning({ id: course.id }).catch(rethrowAsConflict)
+    const [row] = await db.update(course).set(fields).where(eq(course.id, courseId)).returning().catch(rethrowAsConflict)
 
     if (row === undefined) {
       throw new AppError(ERROR_CODES.NOT_FOUND)

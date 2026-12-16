@@ -59,7 +59,7 @@ const CourseEditorPage = (): JSX.Element => {
       />
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,28rem)_1fr]">
         <div className="flex flex-col gap-6">
-          <CourseForm course={data.course} key={data.course.updatedAt.getTime()} />
+          <CourseForm course={data.course} />
           <CourseCoverCard course={data.course} />
         </div>
         <CurriculumEditor editor={data} />

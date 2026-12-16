@@ -865,6 +865,8 @@ Uma página pré-renderizada é desenhada antes de qualquer script rodar, então
 
 A documentação reserva do mesmo jeito a coluna do seu sumário. O sumário vem depois do artigo no HTML, então um elemento vazio antes do artigo, `#nd-toc-column`, reserva a coluna dele, e o artigo tem a largura e a posição finais em cada quadro que o navegador desenha, antes mesmo de o sumário chegar (veja [Site de documentação](/docs/features/docs-site)).
 
+A coluna da barra lateral é definida pelo próprio layout da documentação, `#nd-docs-layout` em `globals.css`, e não por uma regra que espera a barra lateral estar no documento. O Fumadocs anima essa coluna, então, quando o navegador desenhava o layout antes de a barra lateral chegar, a coluna se abria do zero enquanto o artigo chegava, e o artigo deslizava para a direita e quebrava as linhas de novo diante do visitante. `navigation.spec.ts` serve uma página da documentação cortada antes da barra lateral e verifica que a coluna da barra lateral já tem a largura final.
+
 ## A interface oculta não trabalha [#hidden-ui-does-no-work]
 
 Uma interface que o visitante não consegue ver na largura atual ou no estado atual, como um menu fechado, uma gaveta, uma caixa de diálogo ou a barra lateral das telas largas em um celular, não custa nada enquanto continua oculta: não entra no layout, não é medida, não é rolada até ficar à vista nem é animada.

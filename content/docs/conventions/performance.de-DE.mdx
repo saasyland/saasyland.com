@@ -865,6 +865,8 @@ Eine vorgerenderte Seite wird gezeichnet, bevor ein Skript läuft, also muss ein
 
 Die Docs halten die Spalte ihres Inhaltsverzeichnisses auf dieselbe Weise frei. Das Inhaltsverzeichnis folgt im HTML auf den Artikel, daher reserviert ein leeres Element vor dem Artikel, `#nd-toc-column`, seine Spalte, und der Artikel hat in jedem Bild, das der Browser zeichnet, seine endgültige Breite und Position, auch bevor das Inhaltsverzeichnis angekommen ist (siehe [Dokumentationsseite](/docs/features/docs-site)).
 
+Die Spalte der Seitenleiste setzt das Docs-Layout selbst, `#nd-docs-layout` in `globals.css`, und keine Regel, die darauf wartet, dass die Seitenleiste im Dokument steht. Fumadocs animiert diese Spalte: Zeichnete der Browser das Layout, bevor die Seitenleiste angekommen war, öffnete sich die Spalte aus dem Nichts, während der Artikel eintraf, und der Artikel rutschte vor den Augen der Besucher nach rechts und brach seine Zeilen neu um. `navigation.spec.ts` liefert eine Docs-Seite aus, die vor ihrer Seitenleiste abgeschnitten ist, und prüft, dass die Spalte der Seitenleiste schon ihre endgültige Breite hat.
+
 ## Verborgene Oberflächen tun nichts [#hidden-ui-does-no-work]
 
 Oberflächen, die der Besucher bei der aktuellen Breite oder im aktuellen Zustand nicht sehen kann, etwa ein geschlossenes Menü, ein Drawer, ein Dialog oder auf einem Smartphone die Seitenleiste breiter Bildschirme, kosten nichts, solange sie verborgen bleiben: Der Browser berechnet für sie kein Layout, misst sie nicht, scrollt sie nicht ins Bild und animiert sie nicht.

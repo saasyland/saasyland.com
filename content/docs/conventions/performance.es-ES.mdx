@@ -865,6 +865,8 @@ Una página prerenderizada se pinta antes de que se ejecute ningún script, así
 
 La documentación reserva igual la columna de su índice. El índice llega después del artículo en el HTML, así que un elemento vacío antes del artículo, `#nd-toc-column`, reserva su columna, y el artículo tiene su ancho y su posición definitivos en cada fotograma que dibuja el navegador, antes de que llegue el índice (consulta [Sitio de documentación](/docs/features/docs-site)).
 
+La columna de la barra lateral la fija el propio diseño de la documentación, `#nd-docs-layout` en `globals.css`, y no una regla que espera a que la barra lateral esté en el documento. Fumadocs anima esa columna, así que, cuando el navegador dibujaba el diseño antes de que llegara la barra lateral, la columna se abría desde cero mientras llegaba el artículo, y el artículo se desplazaba a la derecha y volvía a partir sus líneas ante el visitante. `navigation.spec.ts` sirve una página de la documentación cortada antes de su barra lateral y comprueba que la columna de la barra lateral ya tiene su ancho definitivo.
+
 ## La interfaz oculta no trabaja [#hidden-ui-does-no-work]
 
 La interfaz que el visitante no puede ver con el ancho actual o en el estado actual, como un menú cerrado, un panel deslizante, un diálogo o, en un móvil, la barra lateral de las pantallas anchas, no cuesta nada mientras sigue oculta: no se calcula su diseño, no se mide, no se desplaza hasta la vista ni se anima.

@@ -557,7 +557,7 @@
   display: none;
 }
 
-#nd-docs-layout:has(> [data-sidebar-placeholder]) {
+#nd-docs-layout {
   @variant md {
     --fd-sidebar-width: var(--container-docs-sidebar);
   }

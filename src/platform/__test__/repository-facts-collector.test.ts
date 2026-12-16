@@ -7,6 +7,20 @@ import { BINDING_TYPE, bucketName, bucketNames } from "~/src/platform/cloudflare
 import { FLOWS, TITLE_SEPARATOR } from "~/src/platform/flow-inventory"
 import { LINK_COMMENT_WORDS } from "~/src/platform/lint/code-style-plugin"
 import { SONAR_TYPE_AWARE_RULES } from "~/src/platform/lint/sonar"
+import {
+  collectCliApiTables,
+  collectCoverageScope,
+  collectFlowTables,
+  collectGlossaryTables,
+  collectRepositoryFacts,
+  collectSeededAccounts,
+  collectSonarTypeAwareRules,
+  collectTestViewports,
+  collectToolingTables,
+  collectWorkerTables,
+  readCheckSteps,
+  readPublishedCourses,
+} from "~/src/platform/repository-facts-collector"
 import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
 import { SKILL_SOURCES } from "~/src/platform/toolchain/skills"
 import { POLISH_GLOSSARY, neverTermText } from "~/src/platform/translations/glossary-terms"
@@ -28,20 +42,6 @@ import { FLOW_FEATURE, FLOW_STATUS } from "~/e2e/data/flows"
 import { TEST_COURSE_LICENSE, TEST_LICENSE, TEST_LICENSED_ACCOUNT } from "~/e2e/data/licenses"
 import { VISUAL_LOCALES } from "~/e2e/data/visual"
 import packageJson from "~/package.json"
-import {
-  collectCliApiTables,
-  collectCoverageScope,
-  collectFlowTables,
-  collectGlossaryTables,
-  collectRepositoryFacts,
-  collectSeededAccounts,
-  collectSonarTypeAwareRules,
-  collectTestViewports,
-  collectToolingTables,
-  collectWorkerTables,
-  readCheckSteps,
-  readPublishedCourses,
-} from "~/scripts/repository-facts"
 
 const configWith = ({
   exclude = ["src/generated/**"],

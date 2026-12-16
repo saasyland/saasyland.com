@@ -141,9 +141,9 @@ Two rules follow from the table. First, every kind except the last can be made t
 
 A count about your repository should be computed by the build that publishes the page, from the same files the count is about. Most bundlers have a place for this. Vite’s plugin API calls it a virtual module: "Virtual modules allow you to pass build time information to the source files using normal ESM import syntax." A plugin computes the values when the build starts, and any page imports them like a normal module.
 
-Ours does the same one step earlier: `scripts/generate-repository-facts.ts` runs before `bun run dev`, every build, the check and the tests, writes the facts to `.source/repository-facts/`, and pages import them like any other module. Its collectors in `scripts/repository-facts.ts` count test files, Playwright specs and UI components with globs, list the browser tests by asking Playwright, and read settings out of the tooling files themselves: the coverage threshold, the lint limits and the formatter widths from `vite.config.ts`, the Node version from `.nvmrc`, the Bun version from `package.json`, the number of CI shards from the workflow files. A few of their lines show how direct the measurements are:
+Ours does the same one step earlier: `scripts/generate-repository-facts.ts` runs before `bun run dev`, every build, the check and the tests, writes the facts to `.source/repository-facts/`, and pages import them like any other module. Its collectors in `src/platform/repository-facts-collector.ts` count test files, Playwright specs and UI components with globs, list the browser tests by asking Playwright, and read settings out of the tooling files themselves: the coverage threshold, the lint limits and the formatter widths from `vite.config.ts`, the Node version from `.nvmrc`, the Bun version from `package.json`, the number of CI shards from the workflow files. A few of their lines show how direct the measurements are:
 
-```ts title="scripts/repository-facts.ts"
+```ts title="src/platform/repository-facts-collector.ts"
     e2eShards: readShards(E2E_WORKFLOW),
     e2eSpecs: countFiles(`${e2eSpecsPath}/*.spec.ts`),
     e2eSpecsPath,
@@ -174,7 +174,7 @@ Three design choices make it trustworthy.
 
 **Refuse a configuration the docs cannot describe.** A page that says "coverage is held at 100%" assumes one threshold. If someone sets branches to 95 and lines to 100, the sentence becomes ambiguous. Our generator validates the configuration it reads with a schema, and the schema refuses four different thresholds:
 
-```ts title="scripts/repository-facts.ts"
+```ts title="src/platform/repository-facts-collector.ts"
 const thresholdsSchema = zod
   .object({ branches: zod.number(), functions: zod.number(), lines: zod.number(), statements: zod.number() })
   .refine(

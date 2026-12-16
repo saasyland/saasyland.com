@@ -17,6 +17,7 @@ import {
   systemExecutable,
 } from "~/src/platform/executables"
 import { listBrowserTests } from "~/src/platform/flow-inventory"
+import { collectRepositoryFacts } from "~/src/platform/repository-facts-collector"
 import { loadLocaleMessages } from "~/src/platform/translations/i18n-messages"
 
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
@@ -40,7 +41,6 @@ import { AUTH_COST_PER_USER } from "~/src/data/marketing"
 
 import { mapInSequence } from "~/src/lib/sequence"
 
-import { collectRepositoryFacts } from "~/scripts/repository-facts"
 import viteConfig from "~/vite.config"
 
 const REMOTION = "remotion"

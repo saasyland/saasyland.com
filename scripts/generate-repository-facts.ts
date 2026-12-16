@@ -3,11 +3,6 @@ import { join } from "node:path"
 
 import { COMMIT_EMOJIS } from "~/src/platform/commit-message"
 import { parseBrowserTests, readBrowserTestList } from "~/src/platform/flow-inventory"
-
-import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
-
-import { toScriptJson } from "~/src/lib/script-json"
-
 import {
   collectCliApiTables,
   collectCoverageScope,
@@ -21,7 +16,12 @@ import {
   collectToolingTables,
   collectWorkerTables,
   readCheckSteps,
-} from "~/scripts/repository-facts"
+} from "~/src/platform/repository-facts-collector"
+
+import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+
+import { toScriptJson } from "~/src/lib/script-json"
+
 import viteConfig from "~/vite.config"
 
 export const REPOSITORY_FACTS_DIRECTORY = ".source/repository-facts"

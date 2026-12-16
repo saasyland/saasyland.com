@@ -10,6 +10,7 @@ import * as zod from "zod"
 import { LIVE_SITE_CHECKS, LIVE_SITE_CHECK_RETRY_DELAYS_MS } from "~/src/platform/deployment"
 import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
 import { LOCAL_SERVER, TEST_SERVER_PORTS } from "~/src/platform/local-server"
+import { collectSeededAccounts } from "~/src/platform/repository-facts-collector"
 import { IMMUTABLE_FILE_PATH_PREFIXES, MEDIA_PATH_PREFIX } from "~/src/platform/static-files"
 import { loadLocaleMessages } from "~/src/platform/translations/i18n-messages"
 
@@ -30,7 +31,6 @@ import { REFUND_TERMS } from "~/src/data/refunds"
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
 import { TEST_TWO_FACTOR_SECRET, TWO_FACTOR_TEST_EMAILS } from "~/e2e/data/accounts"
-import { collectSeededAccounts } from "~/scripts/repository-facts"
 import { ROUTES } from "~/src/routes"
 
 const readJson = (path: string): unknown => JSON.parse(readFileSync(path, "utf8"))

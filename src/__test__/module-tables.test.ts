@@ -4,13 +4,12 @@ import { globSync, readFileSync, readdirSync } from "node:fs"
 import { basename, dirname, relative } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
 
+import { collectModuleTables } from "~/src/platform/repository-facts-collector"
 import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
 
 import * as SCHEMAS from "~/src/integrations/drizzle-orm/drizzle.schemas"
 
 import { codeUnitOrder } from "~/src/lib/sort-order"
-
-import { collectModuleTables } from "~/scripts/repository-facts"
 
 const STANDARD_FILES = ["constants", "schema", "types", "utils", "zod"]
 const LISTED_FILE = /^- `(?<path>[\w-]+\/[\w.-]+\.ts)`/gmu

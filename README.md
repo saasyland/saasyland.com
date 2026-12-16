@@ -651,7 +651,7 @@ content/
   pages/                         landing.json: the landing page's sections in their order
 messages/{locale}/               JSON catalogues split into dotted namespaces
 e2e/                             Playwright specs, the journey suite, and the seeded test accounts, video, and course
-scripts/                         Programs (checks, generators, build, deploy, seed, video, Git hooks) and the code only they use
+scripts/                         Programs (checks, generators, build, deploy, seed, video, Git hooks), each imported only by its own test
 remotion/                        Video authoring source and isolated npm toolchain
 src/
   routes/                        TanStack file routes, loaders, guards, and HTTP handlers

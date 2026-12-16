@@ -2,6 +2,8 @@ import { CatchBoundary } from "@tanstack/react-router"
 import { screen } from "@testing-library/react"
 import { afterEach, expect, it, vi } from "vite-plus/test"
 
+import { startPageLeaving } from "~/src/platform/__test__/fixtures/page-leaving"
+
 import { MISSING_CHUNK } from "~/src/lib/__test__/fixtures/stale-build"
 
 import { renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
@@ -39,6 +41,7 @@ it("says the panel could not load when its source fails", () => {
 })
 
 it("hands code that a newer deploy removed to DefaultError, which loads the page again", () => {
+  startPageLeaving()
   const { container } = renderFailedPanel(MISSING_CHUNK)
 
   expect(container.querySelector("[data-slot=default-error]")).toHaveAttribute("aria-busy", "true")

@@ -8,6 +8,8 @@ import userEvent from "@testing-library/user-event"
 import { IntlProvider } from "use-intl/react"
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vite-plus/test"
 
+import { startPageLeaving } from "~/src/platform/__test__/fixtures/page-leaving"
+
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { deLocalizeUrl, localizeUrl } from "~/src/integrations/use-intl/i18n.utils"
 
@@ -290,6 +292,7 @@ describe("newsletter pages that cannot load", () => {
     { heading: confirmMessages.error.title, path: `${ROUTES.NEWSLETTER.CONFIRM}?token=${TOKEN}` },
     { heading: unsubscribeMessages.error.title, path: `${ROUTES.NEWSLETTER.UNSUBSCRIBE}?token=${TOKEN}` },
   ])("hand code that a newer deploy removed to DefaultError, which claims a reload of the page: $path", async ({ heading, path }) => {
+    startPageLeaving()
     vi.spyOn(console, "error").mockImplementation(vi.fn<() => void>())
     vi.spyOn(console, "warn").mockImplementation(vi.fn<() => void>())
     onTestFinished(() => {

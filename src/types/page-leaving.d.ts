@@ -1,5 +1,5 @@
 declare global {
-  var pageIsLeaving: boolean | undefined
+  var pageIsLeaving: boolean
 }
 
 export {}

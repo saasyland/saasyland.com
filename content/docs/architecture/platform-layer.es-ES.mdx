@@ -76,7 +76,7 @@ Los bindings de una funcionalidad también son entradas propias. Los buckets de 
 - `executables.ts`: los programas que inician los scripts, como rutas absolutas a los binarios de un paquete o a un directorio del sistema
 - `deployment.ts`: `LIVE_SITE_CHECKS` y `verifyDeployment`, que las solicita después de un despliegue
 - `missing-file-recovery.ts`: el script en línea que recarga una página una vez cuando falta uno de sus archivos de build porque un despliegue aún no ha llegado a todas las ubicaciones de Cloudflare
-- `page-leaving.ts`: la parte de ese script en línea que anota cuándo el visitante empieza a salir de una página y cuándo se queda, e `isPageLeaving`, con la que el código de la aplicación lo lee
+- `page-leaving.ts`: el script en línea que va justo antes de ese, que anota cuándo el visitante empieza a salir de una página y cuándo se queda, e `isPageLeaving`, con la que el código de la aplicación lo lee
 - `local-server.ts`: el host y el puerto del servidor local, los puertos de los servidores de prueba, la carpeta y la versión del estado local, y los hosts a los que responden el servidor local y los de prueba
 - `static-files.ts`: las rutas de los archivos de build, las fuentes, las imágenes y los medios, cuáles puede guardar un navegador durante un año, y cuántas veces y con qué intervalo una página reintenta un archivo de build que falta
 - `worker/`: las listas que ejecuta `src/server.ts`, `REQUEST_HANDLERS` en `request-handlers.ts`, `DOCUMENT_REWRITES` en `document-rewrites.ts` y `SCHEDULED_TASKS` en `scheduled-tasks.ts` (consulta [Lo que ejecutan el Worker y el build](#what-the-worker-and-the-build-run))

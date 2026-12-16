@@ -4,6 +4,7 @@ import { Outlet, ScriptOnce, Scripts, createRootRouteWithContext, useRouter } fr
 import { ThemeScript } from "@wrksz/themes/script"
 
 import { missingFileRecoveryScript } from "~/src/platform/missing-file-recovery"
+import { pageLeavingScript } from "~/src/platform/page-leaving"
 
 import { AriaProvider } from "~/src/providers/aria-provider"
 import { ThemeProvider } from "~/src/providers/theme-provider"
@@ -68,6 +69,7 @@ const RootDocument = ({ children }: Readonly<{ children: ReactNode }>) => {
     >
       <head>
         <meta charSet="utf-8" />
+        <ScriptOnce>{import.meta.env.SSR ? pageLeavingScript() : ""}</ScriptOnce>
         <ScriptOnce>{import.meta.env.SSR ? missingFileRecoveryScript() : ""}</ScriptOnce>
         <ScriptOnce>{import.meta.env.SSR ? localeSuggestionScript() : ""}</ScriptOnce>
         <ThemeScript {...ssr} defaultTheme={THEME.DEFAULT_THEME} storage="cookie" storageKey={THEME.COOKIE_NAME} />

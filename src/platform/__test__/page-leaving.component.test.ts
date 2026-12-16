@@ -11,10 +11,6 @@ const pressKey = (): void => {
   globalThis.dispatchEvent(new Event("keydown"))
 }
 
-it("knows that no visitor is leaving a page whose head script has not run", () => {
-  expect(isPageLeaving()).toBe(false)
-})
-
 it("knows from the page's beforeunload that the visitor is leaving it", () => {
   startPageLeaving()
   expect(isPageLeaving()).toBe(false)

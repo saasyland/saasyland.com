@@ -32,4 +32,4 @@ export const trackPageLeaving = ({ leaveEvent, stayEvents }: PageLeaving): void 
 
 export const pageLeavingScript = (): string => `(${trackPageLeaving.toString()})(${toScriptJson(PAGE_LEAVING)})`
 
-export const isPageLeaving = (): boolean => globalThis.pageIsLeaving ?? false
+export const isPageLeaving = (): boolean => globalThis.pageIsLeaving

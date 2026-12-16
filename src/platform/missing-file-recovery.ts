@@ -1,4 +1,3 @@
-import { pageLeavingScript } from "~/src/platform/page-leaving"
 import { BUILD_FILES_PATH_PREFIX, MISSING_FILE_RECOVERY_RETRIES, MISSING_FILE_RECOVERY_RETRY_DELAY_MS } from "~/src/platform/static-files"
 
 import { toScriptJson } from "~/src/lib/script-json"
@@ -26,7 +25,7 @@ export const recoverMissingFiles = ({ keyPrefix, retries, retryDelay, scripts, s
   const settle = (found: boolean): void => {
     pending -= 1
     recovered ||= found
-    if (pending === 0 && recovered && globalThis.pageIsLeaving !== true) {
+    if (pending === 0 && recovered && !globalThis.pageIsLeaving) {
       location.reload()
     }
   }
@@ -68,7 +67,7 @@ export const recoverMissingFiles = ({ keyPrefix, retries, retryDelay, scripts, s
   addEventListener(
     "error",
     ({ target }) => {
-      if (globalThis.pageIsLeaving === true) {
+      if (globalThis.pageIsLeaving) {
         return
       }
 
@@ -90,5 +89,4 @@ export const recoverMissingFiles = ({ keyPrefix, retries, retryDelay, scripts, s
   }
 }
 
-export const missingFileRecoveryScript = (): string =>
-  `${pageLeavingScript()};(${recoverMissingFiles.toString()})(${toScriptJson(MISSING_FILE_RECOVERY)})`
+export const missingFileRecoveryScript = (): string => `(${recoverMissingFiles.toString()})(${toScriptJson(MISSING_FILE_RECOVERY)})`

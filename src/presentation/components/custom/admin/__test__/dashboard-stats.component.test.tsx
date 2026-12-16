@@ -3,6 +3,8 @@ import { CatchBoundary } from "@tanstack/react-router"
 import { screen, within } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { startPageLeaving } from "~/src/platform/__test__/fixtures/page-leaving"
+
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -134,6 +136,7 @@ describe("the dashboard's figures", () => {
   })
 
   it("hands a figure whose code a newer deploy removed to DefaultError, which loads the page again", () => {
+    startPageLeaving()
     const queryClient = adminQueryClient()
     queryClient.setDefaultOptions({ queries: { ...queryClient.getDefaultOptions().queries, retryOnMount: false } })
     seed(queryClient, TIME_RANGE.LAST_90_DAYS, { learners: [1, 1], orders: [], signups: [1, 1], subscribers: [1, 1] })

@@ -89,6 +89,7 @@ const MISSING_STYLESHEET = new Error("Unable to preload CSS for http://localhost
 const RELOAD = { href: DESTINATION, ignoreBlocker: true, reloadDocument: true, replace: true }
 
 const renderStaleBuild = (loadFailure: Error, failing: "component" | "loader" = "loader") => {
+  startPageLeaving()
   const root = createRootRoute({ component: Outlet })
   const home = createRoute({ component: () => <p>Home content</p>, getParentRoute: () => root, path: "/" })
   const blog = createRoute({
@@ -175,7 +176,6 @@ it.each([
 })
 
 it("leaves a visitor who is going to another page alone and loads the page again only when they stay", async () => {
-  startPageLeaving()
   onTestFinished(listenForStaleBuilds())
   failPreload(MISSING_STYLESHEET)
   const { navigate, router } = renderStaleBuild(MISSING_STYLESHEET)

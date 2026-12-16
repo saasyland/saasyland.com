@@ -16,6 +16,7 @@ import {
   TEST_REVENUE_ORDERS,
 } from "~/e2e/data/payments"
 import { expect, test } from "~/e2e/fixtures/auth"
+import { filterDialog } from "~/e2e/fixtures/data-grid"
 import type { AuthPage } from "~/e2e/pages"
 import type { BasePage } from "~/e2e/pages/base-page"
 import navigationMessages from "~/messages/en-US/navigation.payments.json" with { type: "json" }
@@ -50,14 +51,14 @@ const searchForBuyer = async (page: Page): Promise<void> => {
 
 const openFilter = async (page: Page, column: string): Promise<Locator> => {
   await page.getByRole("button", { name: new RegExp(`^${gridFilters.filter}`, "u") }).click()
-  const dialog = page.getByRole("dialog")
+  const dialog = filterDialog(page)
   await dialog.getByRole("option", { name: new RegExp(`^${column}`, "u") }).click()
   return dialog
 }
 
 const closeFilter = async (page: Page): Promise<void> => {
   await page.keyboard.press("Escape")
-  await expect(page.getByRole("dialog")).toHaveCount(0)
+  await expect(filterDialog(page)).toHaveCount(0)
 }
 
 const chooseFilter = async (page: Page, column: string, option: string): Promise<void> => {
@@ -272,10 +273,10 @@ test("the admin filters, hides a column, resizes one and selects a row from the 
 
   await page.getByRole("button", { name: gridFilters.filter }).focus()
   await page.keyboard.press("Enter")
-  await expect(page.getByRole("dialog").getByRole("option").first()).toBeFocused()
+  await expect(filterDialog(page).getByRole("option").first()).toBeFocused()
   await page.keyboard.type(headers.status)
   await page.keyboard.press("Enter")
-  await expect(page.getByRole("dialog").getByRole("heading", { name: gridFilters.title.replace("{column}", headers.status) })).toBeVisible()
+  await expect(filterDialog(page).getByRole("heading", { name: gridFilters.title.replace("{column}", headers.status) })).toBeVisible()
   await page.keyboard.press("ArrowDown")
   await page.keyboard.press("ArrowDown")
   await page.keyboard.press("Space")
@@ -421,6 +422,6 @@ test("the admin ticks two statuses and sees each one as a chip and in the result
     `${ordersMessages.status[POLAR_ORDER_STATUS.PAID]} or ${ordersMessages.status[POLAR_ORDER_STATUS.REFUNDED]}`,
   )
   await expect(rows.filter({ hasText: refundedOrder.id })).toHaveCount(1)
-  await expect(page.getByRole("dialog")).toBeVisible()
+  await expect(filterDialog(page)).toBeVisible()
   await closeFilter(page)
 })

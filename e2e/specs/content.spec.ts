@@ -532,7 +532,7 @@ test.describe("content without the Worker", () => {
       page.on("request", (request) => requests.push(new URL(request.url()).pathname))
 
       const trigger = page.getByRole("button", { name: new RegExp(`^${label}`, "u") }).first()
-      const dialog = page.getByRole("dialog")
+      const dialog = page.getByRole("dialog", { name: label })
       await expect(async () => {
         if (!(await dialog.isVisible())) {
           await trigger.click({ timeout: SEARCH_OPEN_TIMEOUT_MS })

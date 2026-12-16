@@ -102,7 +102,7 @@ test("the window keeps the scrollbar's room on a page that fits", async ({ appPa
 
 test("opening the docs search leaves the docs page in place", async ({ appPage, page }) => {
   await openScrollingPage({ appPage, page }, ROUTES.DOCS.INDEX)
-  await expectPageToStayWhileOpen(page, page.getByRole("button", { name: /^Search/u }), page.getByRole("dialog"))
+  await expectPageToStayWhileOpen(page, page.getByRole("button", { name: /^Search/u }), page.getByRole("dialog", { name: "Search" }))
 })
 
 test("opening the language select leaves the docs page in place", async ({ appPage, page }) => {

@@ -31,7 +31,7 @@ const checkCurriculum = async (page: Page, appPage: BasePage) => {
   await page.goto("/admin/courses", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await appPage.waitForAppReady()
   await page.getByRole("button", { name: "Import", exact: true }).click()
-  const dialog = page.getByRole("dialog")
+  const dialog = page.getByRole("dialog", { name: "Import courses" })
   await expect(dialog.getByText("Uploaded materials do not travel in it", { exact: false })).toBeVisible()
   await dialog.locator("input[type=file]").setInputFiles(COURSE_CURRICULUM_FILE)
   await expect(dialog.getByText("saasy-land-courses.json")).toBeVisible()

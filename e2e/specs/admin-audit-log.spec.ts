@@ -6,6 +6,7 @@ import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
 import { expect, test } from "~/e2e/fixtures/auth"
+import { filterDialog } from "~/e2e/fixtures/data-grid"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 import gridMessages from "~/messages/en-US/components.custom.data-grid.json" with { type: "json" }
 import auditLogMessages from "~/messages/en-US/pages.admin.users.audit-log.json" with { type: "json" }
@@ -94,7 +95,7 @@ test("the audit log names the admin who banned, unbanned, impersonated, promoted
   await expect(rows.nth(1).locator("td:nth-child(6)")).toHaveText("New role: Admin")
 
   await page.getByRole("button", { name: new RegExp(`^${gridMessages.filters.filter}`, "u") }).click()
-  const filters = page.getByRole("dialog")
+  const filters = filterDialog(page)
   await filters.getByRole("option", { name: new RegExp(`^${table.headers.action}`, "u") }).click()
   await filters.getByRole("option", { exact: true, name: actions.ban }).click()
   await page.keyboard.press("Escape")

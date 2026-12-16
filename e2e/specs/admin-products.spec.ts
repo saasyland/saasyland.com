@@ -144,10 +144,16 @@ test("the admin creates a product in Polar, edits its name, description and stat
   await expect(edited).toContainText(statusLabels.private)
 
   await chooseRowAction(edited, named(actions.menu, renamed), actions.archive)
-  await page.getByRole("alertdialog").getByRole("button", { exact: true, name: archive.archive.confirm }).click()
+  await page
+    .getByRole("alertdialog", { name: named(archive.archive.title, renamed) })
+    .getByRole("button", { exact: true, name: archive.archive.confirm })
+    .click()
   await expect(edited).toContainText(statusLabels.archived)
 
   await chooseRowAction(edited, named(actions.menu, renamed), actions.restore)
-  await page.getByRole("alertdialog").getByRole("button", { exact: true, name: archive.restore.confirm }).click()
+  await page
+    .getByRole("alertdialog", { name: named(archive.restore.title, renamed) })
+    .getByRole("button", { exact: true, name: archive.restore.confirm })
+    .click()
   await expect(edited).toContainText(statusLabels.private)
 })

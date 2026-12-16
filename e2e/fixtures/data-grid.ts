@@ -9,13 +9,15 @@ export { gridMessages }
 
 const startsWith = (text: string): RegExp => new RegExp(`^${text}`, "u")
 
+export const filterDialog = (page: Page): Locator => page.getByRole("dialog", { exact: true, name: gridMessages.filters.filter })
+
 export const gridOf = (page: Page, label: string): Locator =>
   page.locator("[data-slot=data-grid]").filter({ has: page.getByRole("table", { name: label }) })
 
 export const filterByOption = async (grid: Locator, column: string, option: string): Promise<void> => {
   const page = grid.page()
   await grid.getByRole("button", { name: startsWith(gridMessages.filters.filter) }).click()
-  const dialog = page.getByRole("dialog")
+  const dialog = filterDialog(page)
   await dialog.getByRole("option", { name: startsWith(column) }).click()
   await dialog.getByRole("option", { exact: true, name: option }).click()
   await page.keyboard.press("Escape")

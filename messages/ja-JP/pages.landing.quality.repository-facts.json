@@ -1,5 +1,5 @@
 {
-  "body": "アプリケーションコードのすべての文、分岐、関数、行を、マージ前にユニットテスト、統合テスト、コンポーネントテストでカバーします。{testFiles, number}個のテストファイルと、実際のブラウザで動く{e2eTests, plural, other {#件のE2Eテスト}}に加え、カバレッジゲートが各プルリクエストで実行され、mainへのマージ前にはマージキューでも再び実行されます。",
+  "body": "計測対象の{coverageFiles, number}個のソースファイルのすべての文、分岐、関数、行を、マージ前にユニットテスト、統合テスト、コンポーネントテストでカバーします。{testFiles, number}個のテストファイルと、実際のブラウザで動く{e2eTests, plural, other {#件のE2Eテスト}}に加え、カバレッジゲートが各プルリクエストで実行され、mainへのマージ前にはマージキューでも再び実行されます。",
   "specs": {
     "vitest": "Vitest: しきい値{coverageThreshold, number}%をCIで強制",
     "playwright": "Playwright: {e2eTests, plural, other {#件のE2Eテスト}}、ChromiumとWebKit",

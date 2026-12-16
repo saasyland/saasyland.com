@@ -1,7 +1,7 @@
 {
   "metadata": {
     "title": "Zestaw startowy SaaS open source, licencja MIT",
-    "description": "saasyland.com działa na kodzie na licencji MIT: logowanie, płatności Polar, panel administracyjny, dokumentacja, blog, {languages, number} języków i {coverageThreshold, number}% pokrycia testami."
+    "description": "saasyland.com działa na kodzie na licencji MIT: logowanie, płatności Polar, panel administracyjny, dokumentacja, blog, {languages, number} języków i {coverageThreshold, number}% pokrycia kodu."
   },
   "breadcrumb": "Open source",
   "title": "Kod tej strony jest open source.",

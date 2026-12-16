@@ -1,7 +1,7 @@
 {
   "metadata": {
     "title": "Стартовий набір SaaS з відкритим кодом (MIT)",
-    "description": "saasyland.com — робочий SaaS, код якого відкритий за MIT: вхід, платежі Polar, адмінпанель, документація, блог, {languages, number} мов і {coverageThreshold, number}% покриття тестами."
+    "description": "saasyland.com — робочий SaaS, код якого відкритий за MIT: вхід, платежі Polar, адмінпанель, документація, блог, {languages, number} мов і {coverageThreshold, number}% покриття коду."
   },
   "breadcrumb": "Відкритий код",
   "title": "Код цього сайту відкритий.",

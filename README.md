@@ -4,7 +4,7 @@
 
 **The code behind [saasyland.com](https://saasyland.com), free under the MIT licence.**
 
-Sign-in, Polar checkout and licence keys, an admin console, a customer workspace, docs, a blog and video courses, in 9 languages on Cloudflare Workers, with 100% test coverage.
+Sign-in, Polar checkout and licence keys, an admin console, a customer workspace, docs, a blog and video courses, in 9 languages on Cloudflare Workers, with 100% code coverage.
 
 [![Deploy](https://github.com/saasyland/saasyland.com/actions/workflows/deploy.yml/badge.svg)](https://github.com/saasyland/saasyland.com/actions/workflows/deploy.yml) [![E2E (full)](https://github.com/saasyland/saasyland.com/actions/workflows/e2e-full.yml/badge.svg)](https://github.com/saasyland/saasyland.com/actions/workflows/e2e-full.yml) [![Test coverage](https://img.shields.io/badge/coverage-100%25-brightgreen)](content/docs/testing/coverage.en-US.mdx) [![Languages](https://img.shields.io/badge/languages-9-blue)](#localization-and-content) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
@@ -40,7 +40,7 @@ The admin console in December 2026, signed in as the test administrator. [More s
 | **Admin console**           | **Overview**: Dashboard, Analytics · **Catalog**: Products, Discount codes · **Sales**: Orders · **Content**: Courses, Newsletter, Blog · **Administration**: User management, Settings. Admin and editor roles, an audit log and a command palette. [More](#admin-console)                                 |
 | **Customer workspace**      | The licence key with the CLI commands to copy, orders, subscriptions and invoices, the Polar customer portal, course progress and the account's security settings. [More](#customer-workspace)                                                                                                              |
 | **Content**                 | Fumadocs docs with a static search index, an MDX blog with RSS feeds, author pages and a visual editor in the admin, video courses streamed as HLS, a double opt-in newsletter, and a changelog entry for every pull request. [More](#documentation-and-blog)                                               |
-| **Quality**                 | 100% test coverage, every user and admin flow listed with the Playwright test that performs it, axe and visual tests, Chromium and WebKit on every pull request, a merge queue, lint rules for the conventions, SonarSource's recommended rules and an `AGENTS.md` for coding agents. [More](#tests-and-ci) |
+| **Quality**                 | 100% code coverage, every user and admin flow listed with the Playwright test that performs it, axe and visual tests, Chromium and WebKit on every pull request, a merge queue, lint rules for the conventions, SonarSource's recommended rules and an `AGENTS.md` for coding agents. [More](#tests-and-ci) |
 | **Languages and SEO**       | 9 languages with localized paths, prerendered public pages, sitemaps with `hreflang` alternates, structured data and a social card for every page. [More](#localization-and-content)                                                                                                                        |
 | **Compliance and security** | On saasyland.com: no advertising trackers and no third-party analytics, no tracking or advertising cookies, withdrawal online from any page, a nonce-based Content Security Policy with HSTS, and a published vulnerability disclosure policy. [More](#privacy-compliance-and-security)                     |
 

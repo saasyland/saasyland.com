@@ -7,7 +7,7 @@
       "question": "Perché Better Auth invece di Clerk o Auth0?"
     },
     "q3": {
-      "question": "La copertura dei test è davvero del {coverageThreshold, number}%?"
+      "question": "La copertura del codice è davvero del {coverageThreshold, number}%?"
     },
     "q4": {
       "question": "Posso avere un rimborso?"

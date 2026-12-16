@@ -7,7 +7,7 @@
       "question": "ClerkやAuth0ではなく、なぜBetter Authなのですか？"
     },
     "q3": {
-      "question": "本当にテストカバレッジ{coverageThreshold, number}%なのですか？"
+      "question": "本当にコードカバレッジ{coverageThreshold, number}%なのですか？"
     },
     "q4": {
       "question": "返金してもらえますか？"

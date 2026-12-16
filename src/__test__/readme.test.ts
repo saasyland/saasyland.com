@@ -276,7 +276,7 @@ const CLAIMS: readonly Claim[] = [
   { name: "the languages badge", pattern: /badge\/languages-(?<count>\d+)-/gu, value: equals({ count: REPOSITORY_FACTS.languages }) },
   {
     name: "the coverage in the summary",
-    pattern: /(?<!\d)(?<threshold>\d+)% test coverage/gu,
+    pattern: /(?<!\d)(?<threshold>\d+)% code coverage/gu,
     value: equals({ threshold: REPOSITORY_FACTS.coverageThreshold }),
   },
   {

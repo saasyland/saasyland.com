@@ -13,6 +13,8 @@ export const BUN_LOCK = "bun.lock"
 export const NPM_REGISTRY = "https://registry.npmjs.org"
 export const VITE_PLUS = "vite-plus"
 export const VITE_PLUS_BUNDLED: readonly string[] = ["vite", "vitest"]
+export const UPDATES_ISSUE_TITLE = "Dependency and skills updates available"
+export const UPDATES_REPORT_MODE = { FIND: "find", ISSUE: "issue" } as const
 
 const RANGE_SPEC = /^[\^~]/u
 const SCRIPT_TOOL = /\bbunx (?:--bun )?(?<name>@?[\w.-]+(?:\/[\w.-]+)?)@(?<version>\d+\.\d+\.\d+[\w.-]*)/gu

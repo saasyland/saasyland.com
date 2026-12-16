@@ -6,6 +6,8 @@ import { adminAc } from "better-auth/plugins/admin/access"
 import { IntlProvider } from "use-intl/react"
 import { describe, expect, it } from "vite-plus/test"
 
+import { COMMIT_EMOJIS } from "~/src/platform/commit-message"
+import { SECRET_PLACEHOLDER_WORDS } from "~/src/platform/deploy-secrets"
 import {
   LIVE_SITE_CHECKS,
   LIVE_SITE_CHECK_RETRY_DELAYS_MS,
@@ -57,8 +59,6 @@ import { RepositoryFact, RepositoryTable } from "~/src/presentation/components/c
 
 import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
 import { TEST_COURSE_LICENSE, TEST_LICENSE, TEST_LICENSED_ACCOUNT } from "~/e2e/data/licenses"
-import { COMMIT_EMOJIS } from "~/scripts/commit-msg"
-import { SECRET_PLACEHOLDER_WORDS } from "~/scripts/deploy-secrets"
 import { ROUTES } from "~/src/routes"
 
 const renderInLocale = (locale: SupportedLocale, children: ReactNode) =>

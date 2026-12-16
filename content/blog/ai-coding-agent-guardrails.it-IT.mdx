@@ -424,7 +424,7 @@ if (bootPackages.size > 0) {
 
 Anche il deploy ha i suoi controlli bloccanti. A novembre, un file d’ambiente di produzione conteneva ancora `AUTH_GOOGLE_CLIENT_ID="[UPDATE]"`, il deploy l’ha caricato perché rifiutava solo i valori vuoti, e l’accesso con Google falliva con `invalid_client`. La pull request #223 ha fatto rifiutare al deploy i segnaposto prima della build: un valore tra parentesi quadre, o una parola di un breve elenco, con qualsiasi combinazione di maiuscole e minuscole.
 
-```ts title="scripts/deploy-secrets.ts"
+```ts title="src/platform/deploy-secrets.ts"
 export const SECRET_PLACEHOLDER_WORDS = ["changeme", "placeholder", "replaceme", "tbd", "todo", "update"] as const
 ```
 

@@ -3,11 +3,12 @@ import { readFileSync } from "node:fs"
 import { join, posix } from "node:path"
 import process from "node:process"
 
+import { codeBlocksOf, reportedStatus, trackedFiles } from "~/src/platform/docs-checks"
+
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
-import { codeBlocksOf, reportedStatus, trackedFiles } from "~/scripts/check-docs-references"
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 

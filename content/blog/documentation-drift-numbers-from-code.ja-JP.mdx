@@ -112,9 +112,9 @@ saasyland.com のランディングページは、かつて、そこにあるす
 
 リポジトリについての件数は、ページを公開するビルドが、その件数の対象となるのと同じファイルから計算すべきです。たいていのバンドラーには、そのための場所があります。Vite のプラグイン API はそれを仮想モジュールと呼んでいます。「仮想モジュールを使うと、通常の ESM の import 構文で、ビルド時の情報をソースファイルに渡せる」。プラグインはビルドの開始時に値を計算し、どのページも通常のモジュールのようにそれをインポートします。
 
-私たちは同じことを一段階早く行います。`scripts/generate-repository-facts.ts` が `bun run dev`、毎回のビルド、チェック、テストの前に実行されてファクトを `.source/repository-facts/` に書き出し、ページはほかのモジュールと同じようにそれをインポートします。`scripts/repository-facts.ts` にある収集関数は、テストファイル、Playwright のスペック、UI コンポーネントを glob で数え、Playwright に問い合わせてブラウザーテストを一覧にし、ツールの設定ファイルそのものから設定を読み取ります。`vite.config.ts` からはカバレッジのしきい値、リントの上限、フォーマッターの幅を、`.nvmrc` からは Node のバージョンを、`package.json` からは Bun のバージョンを、ワークフローのファイルからは CI のシャードの数を読みます。数行を見るだけでも、計測がいかに直接的かがわかります。
+私たちは同じことを一段階早く行います。`scripts/generate-repository-facts.ts` が `bun run dev`、毎回のビルド、チェック、テストの前に実行されてファクトを `.source/repository-facts/` に書き出し、ページはほかのモジュールと同じようにそれをインポートします。`src/platform/repository-facts-collector.ts` にある収集関数は、テストファイル、Playwright のスペック、UI コンポーネントを glob で数え、Playwright に問い合わせてブラウザーテストを一覧にし、ツールの設定ファイルそのものから設定を読み取ります。`vite.config.ts` からはカバレッジのしきい値、リントの上限、フォーマッターの幅を、`.nvmrc` からは Node のバージョンを、`package.json` からは Bun のバージョンを、ワークフローのファイルからは CI のシャードの数を読みます。数行を見るだけでも、計測がいかに直接的かがわかります。
 
-```ts title="scripts/repository-facts.ts"
+```ts title="src/platform/repository-facts-collector.ts"
     e2eShards: readShards(E2E_WORKFLOW),
     e2eSpecs: countFiles(`${e2eSpecsPath}/*.spec.ts`),
     e2eSpecsPath,
@@ -145,7 +145,7 @@ export const literalType = (value: unknown): string => {
 
 **ドキュメントが説明できない設定を拒否する。** 「カバレッジは 100% に保たれている」と述べるページは、しきい値が 1 つであることを前提にしています。誰かが branches を 95 に、lines を 100 に設定すれば、その文は曖昧になります。私たちの生成スクリプトは読み取った設定をスキーマで検証し、そのスキーマは 4 つの異なるしきい値を拒否します。
 
-```ts title="scripts/repository-facts.ts"
+```ts title="src/platform/repository-facts-collector.ts"
 const thresholdsSchema = zod
   .object({ branches: zod.number(), functions: zod.number(), lines: zod.number(), statements: zod.number() })
   .refine(

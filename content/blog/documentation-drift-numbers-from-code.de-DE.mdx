@@ -148,9 +148,9 @@ Aus der Tabelle folgen zwei Regeln. Erstens lässt sich jede Art außer der letz
 
 Eine Anzahl über dein Repository sollte der Build berechnen, der die Seite veröffentlicht, aus denselben Dateien, um die es bei der Anzahl geht. Die meisten Bundler haben dafür einen Ort. Die Plugin-API von Vite nennt ihn ein virtuelles Modul: „Virtuelle Module erlauben es dir, Informationen aus der Build-Zeit mit der normalen ESM-Importsyntax an die Quelldateien zu übergeben“ („Virtual modules allow you to pass build time information to the source files using normal ESM import syntax.“). Ein Plugin berechnet die Werte, wenn der Build startet, und jede Seite importiert sie wie ein normales Modul.
 
-Wir machen dasselbe einen Schritt früher: `scripts/generate-repository-facts.ts` läuft vor `bun run dev`, jedem Build, der Prüfung und den Tests, schreibt die Fakten nach `.source/repository-facts/`, und Seiten importieren sie wie jedes andere Modul. Die Sammelfunktionen des Generators in `scripts/repository-facts.ts` zählen Testdateien, Playwright-Specs und UI-Komponenten mit Globs, listen die Browsertests auf, indem sie Playwright fragen, und lesen Einstellungen direkt aus den Dateien der Werkzeuge: die Coverage-Schwelle, die Lint-Limits und die Zeilenbreiten des Formatters aus `vite.config.ts`, die Node-Version aus `.nvmrc`, die Bun-Version aus `package.json`, die Anzahl der CI-Shards aus den Workflow-Dateien. Ein paar ihrer Zeilen zeigen, wie direkt die Messungen sind:
+Wir machen dasselbe einen Schritt früher: `scripts/generate-repository-facts.ts` läuft vor `bun run dev`, jedem Build, der Prüfung und den Tests, schreibt die Fakten nach `.source/repository-facts/`, und Seiten importieren sie wie jedes andere Modul. Die Sammelfunktionen des Generators in `src/platform/repository-facts-collector.ts` zählen Testdateien, Playwright-Specs und UI-Komponenten mit Globs, listen die Browsertests auf, indem sie Playwright fragen, und lesen Einstellungen direkt aus den Dateien der Werkzeuge: die Coverage-Schwelle, die Lint-Limits und die Zeilenbreiten des Formatters aus `vite.config.ts`, die Node-Version aus `.nvmrc`, die Bun-Version aus `package.json`, die Anzahl der CI-Shards aus den Workflow-Dateien. Ein paar ihrer Zeilen zeigen, wie direkt die Messungen sind:
 
-```ts title="scripts/repository-facts.ts"
+```ts title="src/platform/repository-facts-collector.ts"
     e2eShards: readShards(E2E_WORKFLOW),
     e2eSpecs: countFiles(`${e2eSpecsPath}/*.spec.ts`),
     e2eSpecsPath,
@@ -181,7 +181,7 @@ Drei Designentscheidungen machen es vertrauenswürdig.
 
 **Lehne eine Konfiguration ab, die die Dokumentation nicht beschreiben kann.** Eine Seite, die sagt, die Coverage werde bei 100 % gehalten, setzt eine einzige Schwelle voraus. Wenn jemand die Schwelle für Verzweigungen auf 95 und die für Zeilen auf 100 setzt, wird der Satz mehrdeutig. Unser Generator validiert die Konfiguration, die er liest, mit einem Schema, und das Schema lehnt vier verschiedene Schwellen ab:
 
-```ts title="scripts/repository-facts.ts"
+```ts title="src/platform/repository-facts-collector.ts"
 const thresholdsSchema = zod
   .object({ branches: zod.number(), functions: zod.number(), lines: zod.number(), statements: zod.number() })
   .refine(

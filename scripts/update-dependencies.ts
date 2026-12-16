@@ -14,8 +14,7 @@ import {
   readMinimumReleaseAge,
 } from "~/src/platform/toolchain/dependencies"
 import { type ActionChange, type LatestRelease, latestRelease, updateActions } from "~/src/platform/toolchain/github-actions"
-
-import { SKILLS_UPDATE_SCRIPT } from "~/scripts/sync-skills"
+import { SKILLS_UPDATE_SCRIPT } from "~/src/platform/toolchain/skills"
 
 const SUCCESS_EXIT_CODE = 0
 

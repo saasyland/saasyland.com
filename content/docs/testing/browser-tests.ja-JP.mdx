@@ -68,7 +68,7 @@ PLAYWRIGHT_BASE_URL=http://127.0.0.1:3027 bun run test:e2e:pr
 - `e2e/data/accounts.ts`: シードされるアカウント（管理者と顧客）とそのパスワード。ライセンスを持つ顧客とそのライセンス、および CLI ライセンス API のスペックが端末をアクティベートする、並列ワーカーごとのライセンスは `e2e/data/licenses.ts` にあります。
 - `e2e/data/videos.ts` と `e2e/data/courses.ts`: シードされるテスト動画（ファイルは `e2e/fixtures/video/`）と、シードされるコース。コースは 2 つのチャプターを持ち、1 つ目には無料プレビュー、アカウント用レッスン、有料レッスン 1 つが、2 つ目には動画を収録中の有料レッスン 3 つがあります。
 - `e2e/data/<feature>.pages.ts` と `e2e/data/<feature>.seed.ts`: 各機能のページ（`accessibility.spec.ts` と `workspaces.spec.ts` が訪れます）と、テスト用データベースに入るその機能の行とメディア。各リストは `e2e/data/pages.ts` の `ENTRIES` と `scripts/seed-test.ts` がインポートします。
-- `e2e/data/<feature>.flows.ts`: 各機能のフロー。それぞれに、そのフローをエンドツーエンドで証明するテスト、またはテストがない理由を記載し、`scripts/check-flows.ts` の `FLOWS` がインポートします。[テストカバレッジ](/docs/testing/coverage)を参照してください。
+- `e2e/data/<feature>.flows.ts`: 各機能のフロー。それぞれに、そのフローをエンドツーエンドで証明するテスト、またはテストがない理由を記載し、`src/platform/flow-inventory.ts` の `FLOWS` がインポートします。[テストカバレッジ](/docs/testing/coverage)を参照してください。
 - `e2e/global-setup.ts`: スイートのポートで動いているサーバーが別のワークツリーのものであれば実行を止める、グローバルセットアップ。
 - `e2e/deployed/`: 同じ設定の `deployed` プロジェクトである[ジャーニースイート](#journey-suite)。`published-cli.spec.ts` は `e2e/deployed/cli.ts` の `runCli` で公開済みの CLI をテスト用 Worker に対して実行するため、ブラウザースイートには npm レジストリが必要です。
 
@@ -122,7 +122,7 @@ bun run test:visual:update
 
 ### どのマシンでも同じブラウザー [#the-same-browser-on-every-machine]
 
-フォントの描画は macOS と Linux で違い、Linux のイメージ同士でも違うため、ビジュアルテストは実行するマシンのブラウザーを使いません。`scripts/visual-tests.ts` は Playwright のブラウザーサーバーを `linux/amd64` 向けの Docker イメージ `<RepositoryFact name="visualBrowserImage" />` で起動し（Apple シリコンの Docker Desktop はこれをエミュレートします）、そのアドレスを `PLAYWRIGHT_VISUAL_BROWSER` で渡して `playwright test --config e2e --project=visual` を実行します。テストは `connectOptions` で接続し、その `exposeNetwork: "<loopback>"` によってブラウザーはマシンのループバック上のテストサーバーに届きます。イメージのタグは `scripts/playwright-image.ts` を通じてインストール済みの `@playwright/test` に合わせます。このスクリプトは [E2E のシャードとジャーニースイートが動くイメージ](/docs/testing/ci)の名前も決めるので、`bun run deps:update` はブラウザーとテストランナーを一緒に更新します。ノートパソコンと CI は同じピクセルを描くので、ローカルで撮った基準画像は CI でも通ります。`test:visual` には起動中の Docker が必要です。
+フォントの描画は macOS と Linux で違い、Linux のイメージ同士でも違うため、ビジュアルテストは実行するマシンのブラウザーを使いません。`scripts/visual-tests.ts` は Playwright のブラウザーサーバーを `linux/amd64` 向けの Docker イメージ `<RepositoryFact name="visualBrowserImage" />` で起動し（Apple シリコンの Docker Desktop はこれをエミュレートします）、そのアドレスを `PLAYWRIGHT_VISUAL_BROWSER` で渡して `playwright test --config e2e --project=visual` を実行します。テストは `connectOptions` で接続し、その `exposeNetwork: "<loopback>"` によってブラウザーはマシンのループバック上のテストサーバーに届きます。イメージのタグは `src/platform/toolchain/playwright-image.ts` を通じてインストール済みの `@playwright/test` に合わせます。このスクリプトは [E2E のシャードとジャーニースイートが動くイメージ](/docs/testing/ci)の名前も決めるので、`bun run deps:update` はブラウザーとテストランナーを一緒に更新します。ノートパソコンと CI は同じピクセルを描くので、ローカルで撮った基準画像は CI でも通ります。`test:visual` には起動中の Docker が必要です。
 
 ### しきい値 [#threshold]
 

@@ -4,8 +4,8 @@ import { describe, expect, it, vi } from "vite-plus/test"
 
 import { type Dependency, VITE_PLUS } from "~/src/platform/toolchain/dependencies"
 import type { LatestRelease } from "~/src/platform/toolchain/github-actions"
+import { SKILLS_UPDATE_SCRIPT } from "~/src/platform/toolchain/skills"
 
-import { SKILLS_UPDATE_SCRIPT } from "~/scripts/sync-skills"
 import { MIGRATE_OPTIONS, pinnedReport, updateCommands, updateDependencies } from "~/scripts/update-dependencies"
 import { createSkillsRepository } from "~/src/__test__/fixtures/skills-repository"
 

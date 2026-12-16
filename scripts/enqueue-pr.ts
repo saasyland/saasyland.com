@@ -2,9 +2,8 @@ import { execFileSync } from "node:child_process"
 import process from "node:process"
 import * as zod from "zod"
 
+import { decoratedSubject, subjectProblems } from "~/src/platform/commit-message"
 import { FAILURE_EXIT_CODE, SYSTEM_EXECUTABLE, scriptArguments, systemExecutable } from "~/src/platform/executables"
-
-import { decoratedSubject, subjectProblems } from "~/scripts/commit-msg"
 
 const argumentsSchema = zod.tuple([zod.string().regex(/^[1-9]\d*$/u)])
 const pullRequestSchema = zod.object({ title: zod.string() })

@@ -65,7 +65,7 @@ Vite プラグインのエントリーには、プラグインのパッケージ
 ## 型
 
 - Git が無視する `.cloudflare/types/index.d.ts` は、`bun run typegen`（`vp exec cf workers types --mode development`）と、すべての `vp dev` と `vp build` が生成します。このファイルは `cloudflare.config.ts` から `Cloudflare.Env` を推論します。`ASSETS` を含むすべてのバインディング、すべてのシークレットと変数が含まれ、`AFFONSO_PROGRAM_ID` のように一部のモードだけが宣言するバインディングは省略可能になります。
-- `src/types/` は、どのベンダーのフォルダーにも属さないものを宣言します。`content-indexes.d.ts` は `virtual:content-indexes`、`virtual:docs-search`、`virtual:changelog-pages` モジュール、`vite-env.d.ts` はビルドが読む `import.meta.env` の値 `VITE_GITHUB_TEST_STAR_COUNT` を宣言します。ベンダーの宣言は `src/integrations` のそのベンダーのフォルダーに置きます。`polar/polar.env.d.ts` は `cloudflare.config.ts` では表現できない `POLAR_SERVER` の 2 つの値への絞り込みを、`use-intl/use-intl.d.ts` は use-intl のメッセージとフォーマットの型の登録を行います。
+- `src/types/` は手書きの宣言ファイルをすべて置く場所で、ほかの場所に置くと `source-layout.test.ts` が失敗します。`content-indexes.d.ts` は `virtual:content-indexes`、`virtual:docs-search`、`virtual:changelog-pages` モジュールを、`vite-env.d.ts` はビルドが読む `import.meta.env` の値 `VITE_GITHUB_TEST_STAR_COUNT` を宣言します。`polar-env.d.ts` は `cloudflare.config.ts` では表現できない `POLAR_SERVER` の 2 つの値への絞り込みを、`use-intl.d.ts` は日付フォーマットの名前の use-intl への登録を、`vitest.d.ts` は Vitest の `expect` への jest-dom のマッチャーの追加を行います。
 - `src/types/router.d.ts` は、nonce を運ぶ TanStack Start のリクエストコンテキストと、`staticData.namespaces` ルートオプションに型を付けます。ルーターの型は、TanStack Router が生成する `src/routeTree.gen.ts` が一度だけ登録します。
 
 ## platform フォルダー

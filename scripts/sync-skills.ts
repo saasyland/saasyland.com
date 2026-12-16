@@ -4,14 +4,11 @@ import process from "node:process"
 
 import { FAILURE_EXIT_CODE, SYSTEM_DIRECTORIES, runCommand } from "~/src/platform/executables"
 import { readDependencies } from "~/src/platform/toolchain/dependencies"
+import { AGENTS_SKILLS, CLAUDE_SKILLS, UPDATE_ARGUMENT, linkTarget } from "~/src/platform/toolchain/skills"
 import { type SkillsLock, readSkillsLock, skillPackageVersions, writeRecordedVersions } from "~/src/platform/toolchain/skills-lock"
 
-export const AGENTS_SKILLS = ".agents/skills"
-export const CLAUDE_SKILLS = ".claude/skills"
-export const UPDATE_ARGUMENT = "update"
 export const SKILLS_INSTALL: readonly string[] = ["install"]
 export const SKILLS_UPDATE: readonly string[] = ["update", "--project", "--yes"]
-export const SKILLS_UPDATE_SCRIPT: readonly string[] = ["scripts/sync-skills.ts", UPDATE_ARGUMENT]
 
 const SUCCESS_EXIT_CODE = 0
 const LEGACY_AGENT_DIRECTORY = "agent"
@@ -25,8 +22,6 @@ export interface SyncResult {
   readonly summary: string
   readonly warnings: readonly string[]
 }
-
-export const linkTarget = (name: string): string => `../../${AGENTS_SKILLS}/${name}`
 
 const linkSkills = (root: string, names: readonly string[]): void => {
   const directory = join(root, CLAUDE_SKILLS)

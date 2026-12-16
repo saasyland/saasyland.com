@@ -143,9 +143,9 @@ Dalla tabella seguono due regole. Primo, ogni tipo tranne l’ultimo può far fa
 
 Un conteggio sul tuo repository dovrebbe essere calcolato dalla build che pubblica la pagina, a partire dagli stessi file a cui si riferisce. La maggior parte dei bundler ha un posto per farlo. L’API dei plugin di Vite lo chiama modulo virtuale: «I moduli virtuali ti permettono di passare informazioni del momento della build ai file sorgente usando la normale sintassi di import ESM.» Un plugin calcola i valori quando parte la build, e qualsiasi pagina li importa come un normale modulo.
 
-Noi facciamo lo stesso un passo prima: `scripts/generate-repository-facts.ts` viene eseguito prima di `bun run dev`, di ogni build, del controllo e dei test, scrive i dati in `.source/repository-facts/`, e le pagine li importano come qualsiasi altro modulo. Le sue funzioni di raccolta, in `scripts/repository-facts.ts`, contano file di test, spec di Playwright e componenti UI con dei glob, elencano i test nel browser chiedendoli a Playwright, e leggono le impostazioni dagli stessi file degli strumenti: la soglia di copertura, i limiti del lint e le larghezze del formatter da `vite.config.ts`, la versione di Node da `.nvmrc`, la versione di Bun da `package.json`, il numero di shard della CI dai file dei workflow. Alcune delle loro righe mostrano quanto sono dirette le misure:
+Noi facciamo lo stesso un passo prima: `scripts/generate-repository-facts.ts` viene eseguito prima di `bun run dev`, di ogni build, del controllo e dei test, scrive i dati in `.source/repository-facts/`, e le pagine li importano come qualsiasi altro modulo. Le sue funzioni di raccolta, in `src/platform/repository-facts-collector.ts`, contano file di test, spec di Playwright e componenti UI con dei glob, elencano i test nel browser chiedendoli a Playwright, e leggono le impostazioni dagli stessi file degli strumenti: la soglia di copertura, i limiti del lint e le larghezze del formatter da `vite.config.ts`, la versione di Node da `.nvmrc`, la versione di Bun da `package.json`, il numero di shard della CI dai file dei workflow. Alcune delle loro righe mostrano quanto sono dirette le misure:
 
-```ts title="scripts/repository-facts.ts"
+```ts title="src/platform/repository-facts-collector.ts"
     e2eShards: readShards(E2E_WORKFLOW),
     e2eSpecs: countFiles(`${e2eSpecsPath}/*.spec.ts`),
     e2eSpecsPath,
@@ -176,7 +176,7 @@ Tre scelte di design lo rendono affidabile.
 
 **Rifiuta una configurazione che la documentazione non sa descrivere.** Una pagina che dice «la copertura è mantenuta al 100%» presuppone un’unica soglia. Se qualcuno imposta i branch a 95 e le righe a 100, la frase diventa ambigua. Il nostro generatore valida con uno schema la configurazione che legge, e lo schema rifiuta quattro soglie diverse:
 
-```ts title="scripts/repository-facts.ts"
+```ts title="src/platform/repository-facts-collector.ts"
 const thresholdsSchema = zod
   .object({ branches: zod.number(), functions: zod.number(), lines: zod.number(), statements: zod.number() })
   .refine(

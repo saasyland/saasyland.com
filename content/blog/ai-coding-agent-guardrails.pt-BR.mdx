@@ -422,7 +422,7 @@ if (bootPackages.size > 0) {
 
 O deploy tem os seus próprios gates. Em novembro, um arquivo de ambiente de produção ainda guardava `AUTH_GOOGLE_CLIENT_ID="[UPDATE]"`, o deploy o enviou porque só recusava valores vazios, e o login com o Google falhou com `invalid_client`. O pull request #223 fez o deploy recusar placeholders antes do build: um valor entre colchetes, ou uma palavra de uma pequena lista, em maiúsculas ou minúsculas.
 
-```ts title="scripts/deploy-secrets.ts"
+```ts title="src/platform/deploy-secrets.ts"
 export const SECRET_PLACEHOLDER_WORDS = ["changeme", "placeholder", "replaceme", "tbd", "todo", "update"] as const
 ```
 

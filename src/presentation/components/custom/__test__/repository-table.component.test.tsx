@@ -5,6 +5,7 @@ import { type Messages, createTranslator } from "use-intl"
 import { IntlProvider } from "use-intl/react"
 import { describe, expect, it } from "vite-plus/test"
 
+import { FLOWS } from "~/src/platform/flow-inventory"
 import { LINT_CRITERION, LINT_EXCEPTIONS, LINT_PRINTED_CRITERIA } from "~/src/platform/lint/exceptions"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -20,7 +21,6 @@ import { tableRows } from "~/src/presentation/components/custom/__test__/fixture
 import { RepositoryTable } from "~/src/presentation/components/custom/repository-fact"
 
 import { FLOW_FEATURE, FLOW_STATUS } from "~/e2e/data/flows"
-import { FLOWS } from "~/scripts/check-flows"
 
 const LAZY_TABLE_MODULES = Promise.all([import("~/.source/repository-facts/flows"), import("~/.source/repository-facts/glossary")])
 

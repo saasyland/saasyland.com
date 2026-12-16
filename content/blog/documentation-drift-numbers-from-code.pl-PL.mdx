@@ -142,9 +142,9 @@ Z tabeli wynikają dwie zasady. Po pierwsze, każdy rodzaj poza ostatnim można 
 
 Liczbę opisującą Twoje repozytorium powinien obliczać build, który publikuje stronę, z tych samych plików, których ta liczba dotyczy. Większość bundlerów ma na to miejsce. API wtyczek Vite nazywa je modułem wirtualnym: „Moduły wirtualne pozwalają przekazywać do plików źródłowych informacje z czasu budowania przy użyciu zwykłej składni importu ESM”. Wtyczka oblicza wartości, gdy startuje build, a każda strona importuje je jak zwykły moduł.
 
-Robimy to samo o krok wcześniej: `scripts/generate-repository-facts.ts` działa przed `bun run dev`, każdym buildem, sprawdzeniem i testami, zapisuje fakty w `.source/repository-facts/`, a strony importują je jak każdy inny moduł. Jego funkcje zbierające w `scripts/repository-facts.ts` liczą globami pliki testowe, specyfikacje Playwrighta i komponenty interfejsu, wypisują testy przeglądarkowe, pytając o nie Playwrighta, i odczytują ustawienia z samych plików narzędzi: próg pokrycia, limity lintera i szerokości formatera z `vite.config.ts`, wersję Node z `.nvmrc`, wersję Buna z `package.json`, liczbę shardów CI z plików workflowów. Kilka ich wierszy pokazuje, jak bezpośrednio działają te pomiary:
+Robimy to samo o krok wcześniej: `scripts/generate-repository-facts.ts` działa przed `bun run dev`, każdym buildem, sprawdzeniem i testami, zapisuje fakty w `.source/repository-facts/`, a strony importują je jak każdy inny moduł. Jego funkcje zbierające w `src/platform/repository-facts-collector.ts` liczą globami pliki testowe, specyfikacje Playwrighta i komponenty interfejsu, wypisują testy przeglądarkowe, pytając o nie Playwrighta, i odczytują ustawienia z samych plików narzędzi: próg pokrycia, limity lintera i szerokości formatera z `vite.config.ts`, wersję Node z `.nvmrc`, wersję Buna z `package.json`, liczbę shardów CI z plików workflowów. Kilka ich wierszy pokazuje, jak bezpośrednio działają te pomiary:
 
-```ts title="scripts/repository-facts.ts"
+```ts title="src/platform/repository-facts-collector.ts"
     e2eShards: readShards(E2E_WORKFLOW),
     e2eSpecs: countFiles(`${e2eSpecsPath}/*.spec.ts`),
     e2eSpecsPath,
@@ -175,7 +175,7 @@ O tym, że można jej ufać, decydują trzy wybory projektowe.
 
 **Odrzucaj konfigurację, której dokumentacja nie potrafi opisać.** Strona, która mówi „pokrycie jest utrzymywane na poziomie 100%”, zakłada jeden próg. Jeśli ktoś ustawi gałęzie na 95, a linie na 100, zdanie staje się niejednoznaczne. Nasz generator waliduje odczytaną konfigurację schematem, a schemat odrzuca cztery różne progi:
 
-```ts title="scripts/repository-facts.ts"
+```ts title="src/platform/repository-facts-collector.ts"
 const thresholdsSchema = zod
   .object({ branches: zod.number(), functions: zod.number(), lines: zod.number(), statements: zod.number() })
   .refine(

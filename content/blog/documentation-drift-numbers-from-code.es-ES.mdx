@@ -143,9 +143,9 @@ De la tabla se desprenden dos reglas. Primera: todos los tipos salvo el último 
 
 Un recuento sobre tu repositorio debería calcularlo el build que publica la página, a partir de los mismos archivos de los que trata el recuento. La mayoría de los bundlers tienen un sitio para esto. La API de plugins de Vite lo llama módulo virtual: «Los módulos virtuales te permiten pasar información del momento del build a los archivos fuente con la sintaxis normal de importación de ESM». Un plugin calcula los valores cuando empieza el build, y cualquier página los importa como un módulo normal.
 
-Nosotros hacemos lo mismo un paso antes: `scripts/generate-repository-facts.ts` se ejecuta antes de `bun run dev`, de cada build, de la comprobación y de las pruebas, escribe los datos en `.source/repository-facts/`, y las páginas los importan como cualquier otro módulo. Sus funciones de recopilación, en `scripts/repository-facts.ts`, cuentan los archivos de prueba, las specs de Playwright y los componentes de interfaz con globs, enumeran las pruebas del navegador preguntándole a Playwright, y leen ajustes de los propios archivos de las herramientas: el umbral de cobertura, los límites del lint y los anchos del formateador de `vite.config.ts`, la versión de Node de `.nvmrc`, la versión de Bun de `package.json` y el número de shards de CI de los archivos de flujo de trabajo. Unas pocas de sus líneas muestran lo directas que son las mediciones:
+Nosotros hacemos lo mismo un paso antes: `scripts/generate-repository-facts.ts` se ejecuta antes de `bun run dev`, de cada build, de la comprobación y de las pruebas, escribe los datos en `.source/repository-facts/`, y las páginas los importan como cualquier otro módulo. Sus funciones de recopilación, en `src/platform/repository-facts-collector.ts`, cuentan los archivos de prueba, las specs de Playwright y los componentes de interfaz con globs, enumeran las pruebas del navegador preguntándole a Playwright, y leen ajustes de los propios archivos de las herramientas: el umbral de cobertura, los límites del lint y los anchos del formateador de `vite.config.ts`, la versión de Node de `.nvmrc`, la versión de Bun de `package.json` y el número de shards de CI de los archivos de flujo de trabajo. Unas pocas de sus líneas muestran lo directas que son las mediciones:
 
-```ts title="scripts/repository-facts.ts"
+```ts title="src/platform/repository-facts-collector.ts"
     e2eShards: readShards(E2E_WORKFLOW),
     e2eSpecs: countFiles(`${e2eSpecsPath}/*.spec.ts`),
     e2eSpecsPath,
@@ -176,7 +176,7 @@ Tres decisiones de diseño lo hacen fiable.
 
 **Rechaza una configuración que la documentación no puede describir.** Una página que dice «la cobertura se mantiene al 100 %» da por hecho un único umbral. Si alguien fija las ramas en 95 y las líneas en 100, la frase se vuelve ambigua. Nuestro generador valida con un esquema la configuración que lee, y el esquema rechaza cuatro umbrales que no coincidan:
 
-```ts title="scripts/repository-facts.ts"
+```ts title="src/platform/repository-facts-collector.ts"
 const thresholdsSchema = zod
   .object({ branches: zod.number(), functions: zod.number(), lines: zod.number(), statements: zod.number() })
   .refine(

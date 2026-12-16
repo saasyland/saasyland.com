@@ -6,7 +6,7 @@ import { describe, expect, it } from "vite-plus/test"
 import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
 import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
 import { BUN_LOCK, type Dependency, PACKAGE_JSON } from "~/src/platform/toolchain/dependencies"
-import { SKILL_DESCRIPTION_BUDGET, SKILL_SOURCES } from "~/src/platform/toolchain/skills"
+import { AGENTS_SKILLS, CLAUDE_SKILLS, SKILL_DESCRIPTION_BUDGET, SKILL_SOURCES, linkTarget } from "~/src/platform/toolchain/skills"
 import {
   type LockedSkill,
   SKILLS_LOCK,
@@ -25,7 +25,6 @@ import {
   skillProblems,
   sourceProblems,
 } from "~/scripts/check-skills"
-import { AGENTS_SKILLS, CLAUDE_SKILLS, linkTarget } from "~/scripts/sync-skills"
 import { createSkillsRepository } from "~/src/__test__/fixtures/skills-repository"
 
 const RESEND_SOURCE = "resend/resend-skills"

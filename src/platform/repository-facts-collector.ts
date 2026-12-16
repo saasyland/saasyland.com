@@ -4,13 +4,16 @@ import { posix } from "node:path"
 import * as zod from "zod"
 
 import { BINDING_TYPE, bucketNames, readWorker, resourceIds } from "~/src/platform/cloudflare-config"
+import { SECRET_PLACEHOLDER_BRACKETS, SECRET_PLACEHOLDER_WORDS } from "~/src/platform/deploy-secrets"
 import { SYSTEM_DIRECTORIES } from "~/src/platform/executables"
+import { type BrowserTest, FLOWS, TITLE_SEPARATOR, testLabel } from "~/src/platform/flow-inventory"
 import { LINK_COMMENT_WORDS } from "~/src/platform/lint/code-style-plugin"
 import { LINT_EXCEPTIONS, LINT_EXCEPTION_CRITERIA, LINT_PRINTED_CRITERIA } from "~/src/platform/lint/exceptions"
 import { SONAR_COVERAGE, SONAR_LINTED_RULES, SONAR_PLUGIN, SONAR_TYPE_AWARE_RULES, type SonarCoverage } from "~/src/platform/lint/sonar"
 import { IMMUTABLE_CACHE_SECONDS } from "~/src/platform/static-files"
-import { readMinimumReleaseAge } from "~/src/platform/toolchain/dependencies"
+import { UPDATES_ISSUE_TITLE, readMinimumReleaseAge } from "~/src/platform/toolchain/dependencies"
 import { AUDIT_EXCEPTION_MAX_DAYS, BLOCKING_SEVERITIES } from "~/src/platform/toolchain/dependency-audit"
+import { PLAYWRIGHT_DISTRIBUTION, playwrightImage } from "~/src/platform/toolchain/playwright-image"
 import { SKILL_DESCRIPTION_BUDGET, SKILL_SOURCES } from "~/src/platform/toolchain/skills"
 import { FORMS_OF_ADDRESS } from "~/src/platform/translations/forms-of-address"
 import { GERMAN_NAMES, GERMAN_PHRASES, GERMAN_TERMS } from "~/src/platform/translations/german-glossary"
@@ -45,11 +48,6 @@ import { TEST_COURSE_LICENSE, TEST_LICENSE, TEST_LICENSED_ACCOUNT } from "~/e2e/
 import { FOOTER_PHONE_WIDTHS, MENU_WINDOW_WIDTH, TEXT_LAYOUT_VIEWPORTS } from "~/e2e/data/viewports"
 import { VISUAL_LOCALES, VISUAL_MAX_DIFF_PIXEL_RATIO, VISUAL_VIEWPORTS } from "~/e2e/data/visual"
 import playwrightConfig, { CI_RETRIES, CI_WORKERS, DEV_RETRIES, LOCAL_WORKERS, PLAYWRIGHT_CONFIG_DIRECTORY } from "~/e2e/playwright.config"
-import { type BrowserTest, FLOWS, TITLE_SEPARATOR, parseBrowserTests, readBrowserTestList, testLabel } from "~/scripts/check-flows"
-import { COMMIT_EMOJIS } from "~/scripts/commit-msg"
-import { SECRET_PLACEHOLDER_BRACKETS, SECRET_PLACEHOLDER_WORDS } from "~/scripts/deploy-secrets"
-import { PLAYWRIGHT_DISTRIBUTION, playwrightImage } from "~/scripts/playwright-image"
-import { ISSUE_TITLE } from "~/scripts/report-updates"
 
 const E2E_FULL_WORKFLOW = ".github/workflows/e2e-full.yml"
 const E2E_WORKFLOW = ".github/workflows/e2e-reusable.yml"
@@ -102,6 +100,10 @@ const baseRadiusSchema = zod.object({ rem: zod.coerce.number() })
 const radiusStepSchema = zod.object({ factor: zod.coerce.number().default(1), step: zod.enum(["sm", "md", "lg"]) })
 const radiusScaleSchema = zod.object({ lg: zod.number(), md: zod.number(), sm: zod.number() })
 const smallTextSchema = zod.object({ "body-sm": zod.number(), label: zod.number(), spec: zod.number() })
+const nameMatchSchema = zod.object({ name: zod.string() })
+const tableMatchSchema = zod.object({ table: zod.string() })
+const permissionEntrySchema = zod.object({ actions: zod.string(), resource: zod.string() })
+const quotedActionSchema = zod.object({ action: zod.string() })
 
 const maxRuleSchema = zod.tuple([zod.string(), zod.object({ max: zod.number() })])
 
@@ -227,33 +229,28 @@ export type CliApiTables = ReturnType<typeof collectCliApiTables>
 const WORKER_VARIABLE_TYPES = new Set<string>([BINDING_TYPE.SECRET, BINDING_TYPE.TEXT])
 const WORKER_MODES = Object.values(ENVIRONMENT)
 
-const resourcesIn = (mode: string): Map<string, string> =>
-  new Map(resourceIds(mode).map(({ binding, resource }) => [binding, resource ?? ""]))
+type WorkerReader = (mode: string) => { readonly env: Readonly<Record<string, { readonly type: string }>> }
 
-export const collectWorkerTables = () => {
-  const declarations = WORKER_MODES.flatMap((mode) =>
-    Object.entries(readWorker(mode).env).map(([name, { type }]) => ({ mode, name, type })),
+type ResourceReader = (mode: string) => readonly { readonly binding: string; readonly resource?: string | undefined }[]
+
+export const collectWorkerTables = (read: WorkerReader = readWorker, readResources: ResourceReader = resourceIds) => {
+  const variables = WORKER_MODES.flatMap((mode) =>
+    Object.entries(read(mode).env).flatMap(([name, { type }]) => (WORKER_VARIABLE_TYPES.has(type) ? [{ mode, name, type }] : [])),
   )
-  const variables = [
-    ...Map.groupBy(
-      declarations.filter(({ type }) => WORKER_VARIABLE_TYPES.has(type)),
-      ({ name }) => name,
-    ),
-  ]
+  const resourcesIn = (mode: string): Map<string, string> =>
+    new Map(readResources(mode).map(({ binding, resource }) => [binding, resource ?? ""]))
   const development = resourcesIn(ENVIRONMENT.DEVELOPMENT)
   const test = resourcesIn(ENVIRONMENT.TEST)
   const preview = resourcesIn(ENVIRONMENT.PREVIEW)
   const production = resourcesIn(ENVIRONMENT.PRODUCTION)
 
   return {
-    bindings: [...development.keys()]
-      .toSorted((left, right) => left.localeCompare(right))
-      .map(
-        (name) => [name, development.get(name) ?? "", test.get(name) ?? "", preview.get(name) ?? "", production.get(name) ?? ""] as const,
-      ),
-    variables: variables
+    bindings: [...development]
       .toSorted(([left], [right]) => left.localeCompare(right))
-      .map(([name, entries]) => [name, entries[0]?.type ?? "", entries.map(({ mode }) => mode)] as const),
+      .map(([name, resource]) => [name, resource, test.get(name) ?? "", preview.get(name) ?? "", production.get(name) ?? ""] as const),
+    variables: Object.entries(Object.fromEntries(variables.map(({ name, type }) => [name, type])))
+      .toSorted(([left], [right]) => left.localeCompare(right))
+      .map(([name, type]) => [name, type, variables.filter((variable) => variable.name === name).map(({ mode }) => mode)] as const),
   }
 }
 
@@ -297,8 +294,6 @@ const FLOW_FEATURES = Object.values(FLOW_FEATURE)
 
 const byFeature = (first: Flow, second: Flow): number => FLOW_FEATURES.indexOf(first.feature) - FLOW_FEATURES.indexOf(second.feature)
 
-const SORTED_FLOWS = FLOWS.toSorted(byFeature)
-
 const coveredRow = (flow: Flow) => {
   if (flow.status !== FLOW_STATUS.COVERED) {
     return []
@@ -327,22 +322,26 @@ const toBuildRow = (flow: Flow) => {
   return [[flow.id, flow.feature, flow.outcome, flow.reason] as const]
 }
 
-export const collectFlowTables = () => ({
-  covered: SORTED_FLOWS.flatMap((flow) => coveredRow(flow)),
-  features: FLOW_FEATURES.map((feature) => {
-    const flows = FLOWS.filter((flow) => flow.feature === feature)
-    const count = (status: Flow["status"]): number => flows.filter((flow) => flow.status === status).length
+export const collectFlowTables = (flows: readonly Flow[] = FLOWS) => {
+  const sorted = flows.toSorted(byFeature)
 
-    return [feature, flows.length, count(FLOW_STATUS.COVERED), count(FLOW_STATUS.MISSING), count(FLOW_STATUS.TO_BUILD)] as const
-  }),
-  missing: SORTED_FLOWS.flatMap((flow) => missingRow(flow)),
-  toBuild: SORTED_FLOWS.flatMap((flow) => toBuildRow(flow)),
-})
+  return {
+    covered: sorted.flatMap((flow) => coveredRow(flow)),
+    features: FLOW_FEATURES.map((feature) => {
+      const ofFeature = flows.filter((flow) => flow.feature === feature)
+      const count = (status: Flow["status"]): number => ofFeature.filter((flow) => flow.status === status).length
+
+      return [feature, ofFeature.length, count(FLOW_STATUS.COVERED), count(FLOW_STATUS.MISSING), count(FLOW_STATUS.TO_BUILD)] as const
+    }),
+    missing: sorted.flatMap((flow) => missingRow(flow)),
+    toBuild: sorted.flatMap((flow) => toBuildRow(flow)),
+  }
+}
 
 export type FlowTables = ReturnType<typeof collectFlowTables>
 
 interface UseCase {
-  readonly check: string | undefined
+  readonly checks: readonly string[]
   readonly module: string
   readonly name: string
   readonly serverFunction: boolean
@@ -352,7 +351,7 @@ const readUseCase = (module: string, path: string): UseCase => {
   const source = readFileSync(path, "utf8")
 
   return {
-    check: AUTHORIZED_CALL.exec(source)?.[0],
+    checks: [...(AUTHORIZED_CALL.exec(source) ?? [])],
     module,
     name: posix.basename(path, ".ts"),
     serverFunction: source.includes(SERVER_FUNCTION),
@@ -363,19 +362,19 @@ const readServerFunctions = (path: string): UseCase[] => {
   const source = readFileSync(path, "utf8")
 
   return [...source.matchAll(EXPORTED_SERVER_FUNCTION)].map(({ groups, index }) => ({
-    check: AUTHORIZED_CALL.exec(source.slice(index, source.indexOf(HANDLER_CALL, index)))?.[0],
+    checks: [...(AUTHORIZED_CALL.exec(source.slice(index, source.indexOf(HANDLER_CALL, index))) ?? [])],
     module: posix.dirname(path),
-    name: groups?.["name"] ?? "",
+    name: nameMatchSchema.parse(groups).name,
     serverFunction: true,
   }))
 }
 
 const permissionsOf = (check: string): string[] =>
-  [...check.matchAll(PERMISSION_ENTRY)].flatMap(({ groups }) =>
-    [...(groups?.["actions"] ?? "").matchAll(QUOTED_ACTION)].map(
-      (action) => `${groups?.["resource"] ?? ""}.${action.groups?.["action"] ?? ""}`,
-    ),
-  )
+  [...check.matchAll(PERMISSION_ENTRY)].flatMap(({ groups }) => {
+    const { actions, resource } = permissionEntrySchema.parse(groups)
+
+    return [...actions.matchAll(QUOTED_ACTION)].map((action) => `${resource}.${quotedActionSchema.parse(action.groups).action}`)
+  })
 
 const compareText = (first: string, second: string): number => first.localeCompare(second)
 
@@ -392,7 +391,7 @@ export const collectModuleTables = (root = MODULES_PATH, serverFunctionSources: 
     .toSorted(compareText)
     .flatMap((path) => readServerFunctions(path))
   const callable = [...useCases, ...serverFunctions]
-  const checks = [...new Set(callable.flatMap(({ check }) => check ?? []))].toSorted(compareText)
+  const checks = [...new Set(callable.flatMap((useCase) => useCase.checks))].toSorted(compareText)
 
   return {
     checkedPermissions: [...new Set(checks.flatMap((check) => permissionsOf(check)))].toSorted(compareText),
@@ -401,14 +400,16 @@ export const collectModuleTables = (root = MODULES_PATH, serverFunctionSources: 
         [
           module,
           [...readFileSync(posix.join(root, module, `${module}.schema.ts`), "utf8").matchAll(TABLE_DECLARATION)].map(
-            ({ groups }) => groups?.["table"] ?? "",
+            ({ groups }) => tableMatchSchema.parse(groups).table,
           ),
           useCases.filter((useCase) => useCase.module === module).map(({ name }) => name),
         ] as const,
     ),
-    permissions: checks.map((check) => [check, callable.filter((useCase) => useCase.check === check).map(({ name }) => name)] as const),
+    permissions: checks.map(
+      (check) => [check, callable.filter((useCase) => useCase.checks.includes(check)).map(({ name }) => name)] as const,
+    ),
     plainUseCases: useCases.filter(({ serverFunction }) => !serverFunction).map(({ name }) => name),
-    publicUseCases: callable.filter(({ check, serverFunction }) => serverFunction && check === undefined).map(({ name }) => name),
+    publicUseCases: callable.filter((useCase) => useCase.serverFunction && useCase.checks.length === 0).map(({ name }) => name),
     serverFunctions: serverFunctions.map(({ name }) => name),
   }
 }
@@ -497,7 +498,7 @@ export const collectRepositoryFacts = (config: unknown) => {
     textSpecPixels: smallText.spec,
     timezones: TIMEZONES.length,
     uiComponents: countFiles("src/presentation/components/shadcn/*.tsx"),
-    updatesIssueTitle: ISSUE_TITLE,
+    updatesIssueTitle: UPDATES_ISSUE_TITLE,
     updatesSchedule: readSchedule(UPDATES_WORKFLOW),
     visualBrowserImage: playwrightImage(versionOf("@playwright/test"), PLAYWRIGHT_DISTRIBUTION.VISUAL),
     visualMaxDiffPercent: VISUAL_MAX_DIFF_PIXEL_RATIO * PERCENT,
@@ -579,28 +580,3 @@ export const collectGlossaryTables = async () => {
 }
 
 export type GlossaryTables = Awaited<ReturnType<typeof collectGlossaryTables>>["glossaryTables"]
-
-export const collectRepositoryModules = async (config: unknown) => {
-  const factsOf = collectRepositoryFacts(config)
-  const [browserTests, glossary] = await Promise.all([readBrowserTestList(), collectGlossaryTables()])
-
-  return {
-    facts: { facts: factsOf(parseBrowserTests(browserTests)) },
-    flows: { flowTables: collectFlowTables() },
-    glossary,
-    tables: {
-      checkSteps: readCheckSteps(),
-      cliApiTables: collectCliApiTables(),
-      commitEmojis: COMMIT_EMOJIS,
-      coverageScope: collectCoverageScope(config),
-      moduleTables: collectModuleTables(),
-      seededAccounts: collectSeededAccounts(),
-      sonarTypeAwareRules: collectSonarTypeAwareRules(),
-      testViewports: collectTestViewports(),
-      toolingTables: collectToolingTables(),
-      workerTables: collectWorkerTables(),
-    },
-  }
-}
-
-export type RepositoryModules = Awaited<ReturnType<typeof collectRepositoryModules>>

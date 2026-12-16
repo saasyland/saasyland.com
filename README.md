@@ -651,7 +651,7 @@ content/
   pages/                         landing.json: the landing page's sections in their order
 messages/{locale}/               JSON catalogues split into dotted namespaces
 e2e/                             Playwright specs, the journey suite, and the seeded test accounts, video, and course
-scripts/                         Programs (checks, generators, build, deploy, seed, video, Git hooks) and the code only they use
+scripts/                         Programs (checks, generators, build, deploy, seed, video, Git hooks), each imported only by its own test
 remotion/                        Video authoring source and isolated npm toolchain
 src/
   routes/                        TanStack file routes, loaders, guards, and HTTP handlers
@@ -819,7 +819,7 @@ Unit and integration tests run in Node; component tests run in jsdom. Tests are 
 
 Coverage includes TypeScript application code under `src`, including routes, custom components, providers, and integrations. Exclusions cover tests/fixtures, test infrastructure, generated router/declaration files, and shadcn primitives. The configured gate requires **100% statements, branches, functions, and lines** for the included code. This is a test requirement, not a claim that every product workflow is complete. Read measured results in `coverage/index.html` and `coverage/coverage-summary.json`; Playwright does not contribute to this report.
 
-Flow coverage is reported on its own. Each feature lists its user and admin flows in `e2e/data/<feature>.flows.ts`, and `FLOWS` in [`scripts/check-flows.ts`](scripts/check-flows.ts) imports each of those lists: a flow is covered when it names the Playwright test that performs it end to end and asserts its outcome, missing when the feature exists without such a test, and to build when the feature does not exist yet; the last two say why. `bun run check` runs [`scripts/check-flows.ts`](scripts/check-flows.ts), which lists the browser suite and fails when a flow names a test that is gone or skipped, so renaming a test without its flow fails CI. The [Test coverage](content/docs/testing/coverage.en-US.mdx) docs page prints how many flows are covered, every flow with its test, and the gaps.
+Flow coverage is reported on its own. Each feature lists its user and admin flows in `e2e/data/<feature>.flows.ts`, and `FLOWS` in [`src/platform/flow-inventory.ts`](src/platform/flow-inventory.ts) imports each of those lists: a flow is covered when it names the Playwright test that performs it end to end and asserts its outcome, missing when the feature exists without such a test, and to build when the feature does not exist yet; the last two say why. `bun run check` runs [`src/platform/flow-inventory.ts`](src/platform/flow-inventory.ts), which lists the browser suite and fails when a flow names a test that is gone or skipped, so renaming a test without its flow fails CI. The [Test coverage](content/docs/testing/coverage.en-US.mdx) docs page prints how many flows are covered, every flow with its test, and the gaps.
 
 </details>
 

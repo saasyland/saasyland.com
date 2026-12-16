@@ -28,7 +28,6 @@ Form / API validation schemas keep their own names (e.g. `auth.zod.test.ts` besi
 
 ### What belongs in `platform/testing/`
 
-- `vitest-env.d.ts` — Vitest globals and jest-dom matcher types for Vitest 5
 - `setup.ts` — registers jest-dom matchers and shared test hooks, and gives every test a `ResizeObserver` that never reports, which jsdom lacks and the data grid needs, so a component that is never resized keeps its first layout; a suite that needs a size reports it with `reportElementSize` from `lib/resize-observer.ts`, as the data grid's and the charts' suites do; loaded by `test.setupFiles` in root `vite.config.ts`
 - `.env.test` supplies the dummy test credentials. Vite+ loads them through `test.env`; Cloudflare loads them for its named `test` environment.
 - `mocks/cloudflare.ts` and `mocks/wrksz-themes.ts` — local binding and theme adapters used across suites

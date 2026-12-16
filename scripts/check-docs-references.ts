@@ -1,10 +1,9 @@
-import { spawnSync } from "node:child_process"
 import { existsSync, readFileSync, readdirSync } from "node:fs"
 import { join, posix } from "node:path"
 import process from "node:process"
 import * as zod from "zod"
 
-import { FAILURE_EXIT_CODE, SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
+import { type CodeBlock, type ProseLine, codeBlocksOf, gitOutput, reportedStatus, trackedFiles } from "~/src/platform/docs-checks"
 
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
@@ -41,17 +40,6 @@ export interface ProseFile {
   readonly source: string
 }
 
-interface CodeBlock {
-  readonly info: string
-  readonly line: number
-  readonly lines: readonly string[]
-}
-
-interface ProseLine {
-  readonly line: number
-  readonly text: string
-}
-
 const CONTENT = "content"
 const MARKDOWN = ".md"
 const SEPARATOR = "/"
@@ -63,9 +51,6 @@ const PARENT_PREFIX = "../"
 const TEMPLATE = "${"
 const IGNORE_PROBE = "probe"
 const FOLDER_PREFIX_SEGMENTS = 2
-const NOT_OPEN = -1
-const NOTHING_IGNORED_STATUS = 1
-const GIT_OUTPUT_BYTES = 268_435_456
 
 export const LINKS_ONLY_PREFIXES: readonly string[] = [`${CONTENT}${ROUTES.BLOG.INDEX}/`, `${CONTENT}${ROUTES.DOCS.CLI}/`]
 
@@ -73,7 +58,6 @@ const PROSE_FILE = new RegExp(String.raw`^${CONTENT}\/(?:docs|blog)\/.+\.mdx$|\.
 const NOT_CODE_FOLDER = new RegExp(String.raw`^(?:${CONTENT}|messages|public)\/`, "u")
 const NOT_CODE_EXTENSION = /\.(?:avif|gif|ico|jpe?g|lock|mdx?|mp4|pdf|png|svg|ttf|webm|webp|woff2?)$/u
 const DECLARATION = /\.d\.[cm]?ts$/u
-const FENCE = /^(?:`{3,}|~{3,})/u
 const INLINE_CODE = /(?<!`)`[^`\n]+`(?!`)/gu
 const TITLE = /(?<=\btitle=")[^"]+/u
 const RELATIVE_LINK = /(?<=\]\()[^)\s#?]+/gu
@@ -285,42 +269,6 @@ const constantReferences = ({ line, text }: ProseLine): Reference[] => {
   return [...(CONSTANT.exec(code) ?? [])].map((name) => ({ context: PATH_CONTEXT.TEXT, kind: REFERENCE_KIND.CONSTANT, line, name }))
 }
 
-const closes = (fence: string, text: string): boolean => {
-  const marker = text.trim()
-
-  return marker.startsWith(fence) && marker.replaceAll(fence.charAt(0), "").length === 0
-}
-
-interface OpenBlock {
-  readonly fence: string
-  readonly info: string
-  readonly start: number
-}
-
-const CLOSED: OpenBlock = { fence: "", info: "", start: NOT_OPEN }
-
-export const codeBlocksOf = (source: string): { blocks: CodeBlock[]; prose: ProseLine[] } => {
-  const lines = source.split("\n")
-  const blocks: CodeBlock[] = []
-  const prose: ProseLine[] = []
-  let open = CLOSED
-
-  for (const [index, text] of lines.entries()) {
-    const [marker = ""] = FENCE.exec(text.trimStart()) ?? []
-
-    if (open === CLOSED && marker.length === 0) {
-      prose.push({ line: index + 1, text })
-    } else if (open === CLOSED) {
-      open = { fence: marker, info: text.trimStart().slice(marker.length).trim(), start: index }
-    } else if (closes(open.fence, text)) {
-      blocks.push({ info: open.info, line: open.start + 1, lines: lines.slice(open.start + 1, index) })
-      open = CLOSED
-    }
-  }
-
-  return { blocks, prose }
-}
-
 const bodyReferences = (bodyLine: ProseLine, shell: boolean): Reference[] => {
   const paths = pathReferences(bodyLine).filter((reference) => shell || reference.context === PATH_CONTEXT.IMPORT)
 
@@ -413,30 +361,10 @@ export const isCodeFile = (file: string): boolean => !NOT_CODE_FOLDER.test(file)
 
 export const isProseFile = (file: string): boolean => PROSE_FILE.test(file)
 
-const git = ({ args, input = "", root }: { args: readonly string[]; input?: string; root: string }): string => {
-  const { status, stderr, stdout } = spawnSync(systemExecutable(SYSTEM_EXECUTABLE.GIT), args, {
-    cwd: root,
-    encoding: "utf8",
-    input,
-    maxBuffer: GIT_OUTPUT_BYTES,
-  })
-
-  if (status !== 0 && status !== NOTHING_IGNORED_STATUS) {
-    throw new Error(`git ${args.join(" ")} failed: ${stderr}`)
-  }
-
-  return stdout
-}
-
 const textOf = (path: string): string => readFileSync(path, "utf8")
 
-export const trackedFiles = (root: string): string[] =>
-  git({ args: ["ls-files", "-z"], root })
-    .split("\0")
-    .filter((file) => file.length > 0)
-
 export const gitIgnored = (root: string, probes: readonly string[]): Set<string> =>
-  ignoredPaths(git({ args: ["check-ignore", "--no-index", "--stdin"], input: probes.join("\n"), root }))
+  ignoredPaths(gitOutput({ args: ["check-ignore", "--no-index", "--stdin"], input: probes.join("\n"), root }))
 
 const declarationsIn = (folder: string): string[] =>
   readdirSync(folder, { recursive: true, withFileTypes: true })
@@ -482,18 +410,6 @@ export const docsReferenceProblems = (root: string): string[] => {
 }
 
 export const PASSED = "✅ Docs pages, blog posts and Markdown files name only paths, scripts and constants that the repository has."
-
-export const reportedStatus = ({ passed, problems }: { passed: string; problems: readonly string[] }): number => {
-  if (problems.length > 0) {
-    console.error(problems.join("\n"))
-
-    return FAILURE_EXIT_CODE
-  }
-
-  console.log(passed)
-
-  return 0
-}
 
 if (import.meta.main) {
   process.exitCode = reportedStatus({ passed: PASSED, problems: docsReferenceProblems(process.cwd()) })

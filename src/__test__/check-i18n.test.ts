@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vite-plus/test"
 
+import { PAGE_KIND } from "~/src/platform/translations/rendered-headings"
 import { analyzeTranslations } from "~/src/platform/translations/translation-usage"
 
-import { isUsedKey, missingKeys, recordContractNames } from "~/scripts/check-i18n"
+import { codeUnitOrder } from "~/src/lib/sort-order"
+
+import { isUsedKey, missingKeys, recordContractNames, renderedMessageKeys } from "~/scripts/check-i18n"
 
 const usageOf = (sources: Readonly<Record<string, string>>, contract: readonly unknown[] = []) => {
   const usage = analyzeTranslations(Object.keys(sources), (file) => sources[file] ?? "")
@@ -15,6 +18,21 @@ const usageOf = (sources: Readonly<Record<string, string>>, contract: readonly u
 const PLACEHOLDER = "$"
 
 const USE_TRANSLATIONS = 'import { useTranslations } from "use-intl/react"'
+
+const rolesOf = (sources: Readonly<Record<string, string>>, keys: readonly string[]) =>
+  renderedMessageKeys(usageOf(sources), keys).map(({ key, kind, role }) => `${kind} ${role} ${key}`)
+
+const LANDING = "src/routes/_site._marketing.index.tsx"
+const BLOG = "src/routes/_site._marketing.blog.index.tsx"
+const PAGE = "src/presentation/components/custom/content-page.tsx"
+const SECTION = "src/presentation/components/custom/landing-page/sections/offer-section.tsx"
+
+const CONTENT_PAGE = `export const ContentPage = ({ lead, title }: { lead: string; title: string }) => (
+  <section>
+    <h1 className="text-headline-peak">{title}</h1>
+    <p className="text-lead">{lead}</p>
+  </section>
+)`
 
 describe("isUsedKey", () => {
   it("counts the key a call spells, and the keys below it only for t.raw", () => {
@@ -163,5 +181,107 @@ export const Page = () => {
     })
 
     expect(missingKeys(usage, { pages: { title: "Title" } })).toEqual(["  src/page.tsx:6: pages.missing"])
+  })
+})
+
+describe("renderedMessageKeys", () => {
+  it("follows a message through a component's props, a variable and a conditional to the element that renders it", () => {
+    const roles = rolesOf(
+      {
+        [LANDING]: `${USE_TRANSLATIONS}
+import { ContentPage } from "~/src/presentation/components/custom/content-page"
+import { OfferSection } from "~/src/presentation/components/custom/landing-page/sections/offer-section"
+const LandingPage = () => {
+  const t = useTranslations("pages.landing")
+  const title = t("title")
+  return (
+    <ContentPage lead={t("lead")} title={title}>
+      <OfferSection />
+    </ContentPage>
+  )
+}`,
+        [PAGE]: CONTENT_PAGE,
+        [SECTION]: `${USE_TRANSLATIONS}
+import { cn } from "~/src/lib/cn"
+const OPTIONS = ["free", "paid"] as const
+const TITLE = "text-title"
+export const OfferSection = ({ open }: { open: boolean }) => {
+  const t = useTranslations("pages.landing.offer")
+  return (
+    <section aria-label={t("aria")}>
+      <p className={cn("text-label uppercase", { "text-ring": open })}>{t("eyebrow")}</p>
+      {OPTIONS.map((id) => (
+        <dl key={id}>
+          <dt className={TITLE}>{t(\`options.${PLACEHOLDER}{id}.title\`)}</dt>
+          <dd className="text-headline-support">{t(\`options.${PLACEHOLDER}{id}.price\`)}</dd>
+        </dl>
+      ))}
+      <h3>{open ? t("open") : t("closed")}</h3>
+      <a href="#pricing">{t("cta")}</a>
+    </section>
+  )
+}`,
+      },
+      [
+        "pages.landing.aria",
+        "pages.landing.closed",
+        "pages.landing.cta",
+        "pages.landing.lead",
+        "pages.landing.metadata.title",
+        "pages.landing.offer.aria",
+        "pages.landing.offer.closed",
+        "pages.landing.offer.cta",
+        "pages.landing.offer.eyebrow",
+        "pages.landing.offer.open",
+        "pages.landing.offer.options.free.price",
+        "pages.landing.offer.options.free.title",
+        "pages.landing.offer.options.paid.title",
+        "pages.landing.title",
+      ],
+    )
+
+    expect(roles.toSorted(codeUnitOrder)).toEqual([
+      "marketing heading pages.landing.offer.closed",
+      "marketing heading pages.landing.offer.open",
+      "marketing heading pages.landing.offer.options.free.title",
+      "marketing heading pages.landing.offer.options.paid.title",
+      "marketing heading pages.landing.title",
+      "marketing label pages.landing.offer.cta",
+      "marketing label pages.landing.offer.eyebrow",
+    ])
+  })
+
+  it("follows children into the component that wraps them and scopes each component by the routes that render it", () => {
+    const shared = "src/presentation/components/custom/courses/locked-lesson.tsx"
+    const roles = rolesOf(
+      {
+        [BLOG]: `import { LockedLesson } from "~/src/presentation/components/custom/courses/locked-lesson"
+const BlogPage = () => <LockedLesson />`,
+        [LANDING]: `import { UnlockLink } from "~/src/presentation/components/custom/courses/locked-lesson"
+const LandingPage = () => <UnlockLink />`,
+        [shared]: `${USE_TRANSLATIONS}
+import { Link } from "@tanstack/react-router"
+const Panel = ({ children }: { children: string }) => <h2 className="text-title">{children}</h2>
+export const UnlockLink = () => {
+  const t = useTranslations("pages.courses")
+  return <Link to="/">{t("unlock")}</Link>
+}
+export const LockedLesson = () => {
+  const t = useTranslations("pages.courses")
+  return <Panel>{t("locked")}</Panel>
+}`,
+        "src/routes/admin.index.tsx": `${USE_TRANSLATIONS}
+const AdminPage = () => {
+  const t = useTranslations("pages.admin")
+  return <h1>{t("title")}</h1>
+}`,
+      },
+      ["pages.admin.title", "pages.courses.locked", "pages.courses.unlock"],
+    )
+
+    expect(roles.toSorted(codeUnitOrder)).toEqual([
+      `${PAGE_KIND.MARKETING} label pages.courses.unlock`,
+      `${PAGE_KIND.REFERENCE} heading pages.courses.locked`,
+    ])
   })
 })

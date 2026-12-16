@@ -1,17 +1,38 @@
-import { API_BASE_PATH, API_HEADER, API_LIMIT, RATE_LIMIT } from "@saasyland/stack/api"
+import { API_BASE_PATH, API_ERROR_STATUS, API_HEADER, API_LIMIT, RATE_LIMIT } from "@saasyland/stack/api"
 import { existsSync, globSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { BINDING_TYPE, bucketName, bucketNames } from "~/src/platform/cloudflare-config"
+import { FLOWS, TITLE_SEPARATOR } from "~/src/platform/flow-inventory"
 import { LINK_COMMENT_WORDS } from "~/src/platform/lint/code-style-plugin"
 import { SONAR_TYPE_AWARE_RULES } from "~/src/platform/lint/sonar"
+import {
+  collectCliApiTables,
+  collectCoverageScope,
+  collectFlowTables,
+  collectGlossaryTables,
+  collectRepositoryFacts,
+  collectSeededAccounts,
+  collectSonarTypeAwareRules,
+  collectTestViewports,
+  collectToolingTables,
+  collectWorkerTables,
+  readCheckSteps,
+  readPublishedCourses,
+} from "~/src/platform/repository-facts-collector"
 import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
+import { SKILL_SOURCES } from "~/src/platform/toolchain/skills"
+import { POLISH_GLOSSARY, neverTermText } from "~/src/platform/translations/glossary-terms"
+import { POLISH_TERMS } from "~/src/platform/translations/polish-glossary"
 
 import { AGENTS_FILE_MAX_WORDS } from "~/src/modules/_core/constants/agent-files"
+import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 import { PAGE_HTML_MAX_KILOBYTES, WORKER_MAX_FILES, WORKER_MAX_MEBIBYTES } from "~/src/modules/_core/constants/performance"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 import { COURSE_CURRICULUM_FILE, COURSE_STATUS } from "~/src/modules/course/course.constants"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
+import { BUNDLE_BINDING, LICENSE_API_ENDPOINTS } from "~/src/modules/license/license.constants"
 
 import { createNonce } from "~/src/lib/content-security-policy"
 import { codeUnitOrder } from "~/src/lib/sort-order"
@@ -19,17 +40,8 @@ import { codeUnitOrder } from "~/src/lib/sort-order"
 import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
 import { FLOW_FEATURE, FLOW_STATUS } from "~/e2e/data/flows"
 import { TEST_COURSE_LICENSE, TEST_LICENSE, TEST_LICENSED_ACCOUNT } from "~/e2e/data/licenses"
+import { VISUAL_LOCALES } from "~/e2e/data/visual"
 import packageJson from "~/package.json"
-import { FLOWS } from "~/scripts/check-flows"
-import {
-  collectCoverageScope,
-  collectFlowTables,
-  collectRepositoryFacts,
-  collectSeededAccounts,
-  collectSonarTypeAwareRules,
-  readCheckSteps,
-  readPublishedCourses,
-} from "~/scripts/repository-facts"
 
 const configWith = ({
   exclude = ["src/generated/**"],
@@ -339,5 +351,126 @@ describe("collectSonarTypeAwareRules", () => {
     expect(rows.get("sonarjs/assertions-in-tests")).toStrictEqual(["expect.requireAssertions"])
     expect(rows.get("sonarjs/function-return-type")).toStrictEqual([])
     expect(rows.size).toBe(Object.keys(SONAR_TYPE_AWARE_RULES).length)
+  })
+})
+
+const FIXTURE_ENV = { AUTH_SECRET: { type: BINDING_TYPE.SECRET }, DB: { type: BINDING_TYPE.D1 } }
+
+const FIXTURE_TEST_ENV = { ...FIXTURE_ENV, PROGRAM_ID: { type: BINDING_TYPE.TEXT } }
+
+const FIXTURE_RESOURCES: Readonly<Record<string, readonly { binding: string; resource?: string }[]>> = {
+  [ENVIRONMENT.DEVELOPMENT]: [
+    { binding: "MEDIA", resource: "development-media" },
+    { binding: "DB", resource: "development-db" },
+  ],
+  [ENVIRONMENT.PRODUCTION]: [{ binding: "DB" }],
+  [ENVIRONMENT.TEST]: [{ binding: "DB", resource: "test-db" }],
+}
+
+const readFixtureWorker = (mode: string) => ({ env: mode === ENVIRONMENT.TEST ? FIXTURE_TEST_ENV : FIXTURE_ENV })
+
+const readFixtureResources = (mode: string) => FIXTURE_RESOURCES[mode] ?? []
+
+describe("collectCliApiTables", () => {
+  it("lists each endpoint the site serves with its full path, statuses and errors, each error once with its status, and the bundle bucket of every mode", () => {
+    const { bundleBuckets, endpoints, errors } = collectCliApiTables()
+
+    expect(endpoints).toHaveLength(LICENSE_API_ENDPOINTS.length)
+    expect(endpoints).toContainEqual([
+      `POST ${API_BASE_PATH}/activations`,
+      ["201", "200"],
+      expect.arrayContaining(["activationLimitReached"]),
+    ])
+    expect(errors.map(([code]) => code)).toStrictEqual([...new Set(endpoints.flatMap((endpoint) => endpoint[2]))])
+    expect(errors).toContainEqual(["activationLimitReached", API_ERROR_STATUS.activationLimitReached])
+    expect(bundleBuckets).toStrictEqual(bucketNames(BUNDLE_BINDING))
+  })
+})
+
+describe("collectWorkerTables", () => {
+  it("lists the resource of every binding in each mode and the modes that declare each secret and text variable, by name", () => {
+    const { bindings, variables } = collectWorkerTables()
+
+    expect(bindings.map(([name]) => name)).toStrictEqual(
+      bindings.map(([name]) => name).toSorted((left, right) => left.localeCompare(right)),
+    )
+    expect(bindings).toContainEqual([
+      BUNDLE_BINDING,
+      ...[ENVIRONMENT.DEVELOPMENT, ENVIRONMENT.TEST, ENVIRONMENT.PREVIEW, ENVIRONMENT.PRODUCTION].map((mode) =>
+        bucketName(mode, BUNDLE_BINDING),
+      ),
+    ])
+    expect(variables.every(([, type]) => type === BINDING_TYPE.SECRET || type === BINDING_TYPE.TEXT)).toBe(true)
+  })
+
+  it("leaves a cell empty for a mode without the binding or its resource, and keeps the type of each variable", () => {
+    expect(collectWorkerTables(readFixtureWorker, readFixtureResources)).toStrictEqual({
+      bindings: [
+        ["DB", "development-db", "test-db", "", ""],
+        ["MEDIA", "development-media", "", "", ""],
+      ],
+      variables: [
+        ["AUTH_SECRET", BINDING_TYPE.SECRET, Object.values(ENVIRONMENT)],
+        ["PROGRAM_ID", BINDING_TYPE.TEXT, [ENVIRONMENT.TEST]],
+      ],
+    })
+  })
+})
+
+describe("collectFlowTables with given flows", () => {
+  it("counts a missing flow's partial tests and its journey step as its evidence", () => {
+    const { missing } = collectFlowTables([
+      {
+        feature: FLOW_FEATURE.ACCOUNT,
+        id: "sign-in",
+        journey: "signs in",
+        outcome: "An account signs in.",
+        reason: "Waits on the journey.",
+        status: FLOW_STATUS.MISSING,
+        tests: [{ spec: "auth.spec.ts", title: "auth › signs in" }],
+      },
+    ])
+
+    expect(missing).toStrictEqual([
+      [
+        "sign-in",
+        FLOW_FEATURE.ACCOUNT,
+        "An account signs in.",
+        "Waits on the journey.",
+        [`auth.spec.ts${TITLE_SEPARATOR}auth › signs in`, `journey.spec.ts${TITLE_SEPARATOR}signs in`],
+      ],
+    ])
+  })
+})
+
+describe("collectToolingTables", () => {
+  it("groups the locales that end sentences with the same marks, and names the packages of each skill source", () => {
+    const { sentenceEndings, skillSources } = collectToolingTables()
+
+    expect(sentenceEndings.map(({ locales }) => locales)).toStrictEqual([
+      ["de-DE", "en-US", "es-ES", "fr-FR", "it-IT", "pl-PL", "pt-BR", "uk-UA"],
+      ["ja-JP"],
+    ])
+    expect(skillSources).toStrictEqual(Object.entries(SKILL_SOURCES).map(([source, { packages }]) => [source, packages]))
+  })
+})
+
+describe("collectTestViewports", () => {
+  it("prints the widths the browser tests use as text and lists the locales of the visual tests", () => {
+    const { footerPhoneWidths, menuWindowWidth, textLayoutWidths, visualLocales, visualWidths } = collectTestViewports()
+
+    expect([...footerPhoneWidths, menuWindowWidth, ...textLayoutWidths, ...visualWidths].every((width) => /^\d+$/u.test(width))).toBe(true)
+    expect(visualLocales).toStrictEqual([...VISUAL_LOCALES])
+  })
+})
+
+describe("collectGlossaryTables", () => {
+  it("prints each term a glossary never allows without its stem mark, and the Polish terms preferred elsewhere", async () => {
+    const { glossaryTables, polishContextTerms } = await collectGlossaryTables()
+
+    expect(glossaryTables.polishTerms).toStrictEqual(
+      POLISH_TERMS.map(([meaning, preferred, never]) => [meaning, preferred, never.map((term) => neverTermText(term))]),
+    )
+    expect(polishContextTerms).toStrictEqual(POLISH_GLOSSARY.contextTerms)
   })
 })

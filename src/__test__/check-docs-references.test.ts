@@ -4,6 +4,7 @@ import process from "node:process"
 import { describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
+import { codeBlocksOf, reportedStatus, trackedFiles } from "~/src/platform/docs-checks"
 import { FAILURE_EXIT_CODE, SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
 import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
 
@@ -13,7 +14,6 @@ import {
   PATH_CONTEXT,
   REFERENCE_KIND,
   type Repository,
-  codeBlocksOf,
   docsReferenceProblems,
   gitIgnored,
   ignoreProbes,
@@ -26,10 +26,8 @@ import {
   proseFiles,
   referenceProblems,
   referencesOf,
-  reportedStatus,
   repositoryOf,
   topFoldersOf,
-  trackedFiles,
   wordsOf,
 } from "~/scripts/check-docs-references"
 import { APP_GITHUB_OWNER, APP_GITHUB_URL } from "~/src/presentation/branding"
@@ -339,11 +337,11 @@ describe("repository", () => {
 
   it("prints the problems and fails, or prints that it passed", () => {
     const failure = vi.spyOn(console, "error").mockReturnValue()
-    const success = vi.spyOn(console, "log").mockReturnValue()
+    const success = vi.spyOn(process.stdout, "write").mockReturnValue(true)
 
     expect(reportedStatus({ passed: PASSED, problems: ["a", "b"] })).toBe(FAILURE_EXIT_CODE)
     expect(failure).toHaveBeenCalledWith("a\nb")
     expect(reportedStatus({ passed: PASSED, problems: [] })).toBe(0)
-    expect(success).toHaveBeenCalledWith(PASSED)
+    expect(success).toHaveBeenCalledWith(`${PASSED}\n`)
   })
 })

@@ -1,7 +1,7 @@
 import type { ESTree } from "vite/rolldown/utils"
 
-import type { SourceModule } from "~/scripts/module-bindings"
-import { TEST_KIND, type TestCall, type TestKind } from "~/scripts/test-cases"
+import type { SourceModule } from "~/src/platform/features/module-bindings"
+import { TEST_KIND, type TestCall, type TestKind } from "~/src/platform/features/test-cases"
 
 export interface UnitScope {
   readonly callbacks: ReadonlyMap<ESTree.Node, TestCall>

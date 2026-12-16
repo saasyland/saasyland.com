@@ -1,6 +1,6 @@
 import type { ESTree } from "vite/rolldown/utils"
 
-import { isNode } from "~/scripts/module-bindings"
+import { isNode } from "~/src/platform/features/module-bindings"
 
 export interface EditScope {
   readonly source: string

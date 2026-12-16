@@ -4,11 +4,10 @@ import { Check } from "lucide-react"
 import { useFormatter, useTranslations } from "use-intl/react"
 
 import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
+import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 
 import { AUTH_COST_PER_USER } from "~/src/data/marketing"
 import { SECTION_CLASSES } from "~/src/presentation/theme/layout"
-
-import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 
 import { HighlightGroup, HighlightItem } from "~/src/presentation/components/custom/highlight"
 import { ConceptLoop } from "~/src/presentation/components/custom/landing-page/components/concept-loop"

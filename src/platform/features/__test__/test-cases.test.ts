@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { analyzeModule } from "~/scripts/module-bindings"
-import { isTestFile, moduleMocksOf, testCallsOf } from "~/scripts/test-cases"
+import { analyzeModule } from "~/src/platform/features/module-bindings"
+import { isTestFile, moduleMocksOf, testCallsOf } from "~/src/platform/features/test-cases"
 
 const FILE = "src/probe.test.tsx"
 const VITEST = 'import { afterAll, afterEach, beforeAll, beforeEach, describe, it, vi } from "vite-plus/test"\n'

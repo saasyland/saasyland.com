@@ -51,7 +51,7 @@ Le code Cloudflare se répartit en deux dossiers selon son rôle : `src/platfor
 - Une page d’administration comportant plusieurs widgets reçoit un dossier pour cette page : `custom/admin/courses/course-form.tsx`, `custom/admin/users/delete-user-dialog.tsx`.
 - `custom/landing-page/` conserve deux dossiers, `components/` et `sections/`.
 
-Un widget, une boîte de dialogue, un formulaire ou un jeu de colonnes par fichier. Les colonnes de tableau sont dans `<entity>-columns.tsx` (`course-columns.tsx`). Les squelettes se trouvent dans le dossier du layout qui les affiche, dans un fichier nommé d’après ce qu’ils dessinent : le layout lui-même (`admin/admin-pending.tsx`), les pages d’une fonctionnalité de `scripts/features.ts` (`admin/products-pending.tsx`, ainsi que `admin/auth-pending.tsx` et `app/auth-pending.tsx` pour les pages de la console et de l’espace de travail de la fonctionnalité `auth`), une page ou une section (`home-pending.tsx`, `admin/blog-pending.tsx`) ou un bloc, à côté de celui-ci (`data-grid-pending.tsx`).
+Un widget, une boîte de dialogue, un formulaire ou un jeu de colonnes par fichier. Les colonnes de tableau sont dans `<entity>-columns.tsx` (`course-columns.tsx`). Les squelettes se trouvent dans le dossier du layout qui les affiche, dans un fichier nommé d’après ce qu’ils dessinent : le layout lui-même (`admin/admin-pending.tsx`), les pages d’une fonctionnalité de `src/platform/features/features.ts` (`admin/products-pending.tsx`, ainsi que `admin/auth-pending.tsx` et `app/auth-pending.tsx` pour les pages de la console et de l’espace de travail de la fonctionnalité `auth`), une page ou une section (`home-pending.tsx`, `admin/blog-pending.tsx`) ou un bloc, à côté de celui-ci (`data-grid-pending.tsx`).
 
 Non autorisé :
 

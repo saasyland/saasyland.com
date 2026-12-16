@@ -1,6 +1,8 @@
 import { IMAGES_PATH_PREFIX } from "~/src/platform/static-files"
 
 import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
+import { withUtf8Charset } from "~/src/modules/_core/utils/content-type"
+import { iconSizes } from "~/src/modules/_core/utils/seo"
 
 import { THEME } from "~/src/presentation/theme"
 
@@ -105,6 +107,16 @@ export const HOME_BREADCRUMB: BreadcrumbItem = { name: APP_NAME, pathname: ROUTE
 
 export const WEBSITE_ID = `${APP_URL}/#website`
 
+const WEBSITE: StructuredDataNode = {
+  "@id": WEBSITE_ID,
+  "@type": "WebSite",
+  name: APP_NAME,
+  publisher: { "@id": ORGANIZATION_ID },
+  url: new URL(ROUTES.HOME, APP_URL).toString(),
+}
+
+export const SITE_STRUCTURED_DATA: StructuredDataNode = { "@context": SCHEMA_CONTEXT, "@graph": [ORGANIZATION, WEBSITE] }
+
 export const WEB_PAGE_TYPE = {
   COLLECTION: "CollectionPage",
   WEB_PAGE: "WebPage",
@@ -112,6 +124,52 @@ export const WEB_PAGE_TYPE = {
 
 export type WebPageType = (typeof WEB_PAGE_TYPE)[keyof typeof WEB_PAGE_TYPE]
 
+export const ROBOTS_ANY_AGENT = "*"
+
+const LAYOUT_ROUTE_IDS = ["/_landing", "/_site"] as const
+
+export const PRODUCTION_ROBOTS_TXT = [
+  `User-agent: ${ROBOTS_ANY_AGENT}`,
+  "Allow: /",
+  ...LAYOUT_ROUTE_IDS.map((routeId) => `Disallow: ${routeId}`),
+  "",
+  `Sitemap: ${APP_URL}${ROUTES.SITEMAPS.INDEX}`,
+  "",
+].join("\n")
+
 export const NON_PRODUCTION_ROBOTS_TXT = "User-agent: *\nDisallow: /*\n"
 
+export const SITEMAP_CONTENT_TYPE = withUtf8Charset(CONTENT_TYPE.XML)
+
 export const SVG_ICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><style>path{fill:${THEME.COLORS.light.foreground}}@media (prefers-color-scheme:dark){path{fill:${THEME.COLORS.dark.foreground}}}</style><path d="${APP_LOGO_PATH}"/></svg>\n`
+
+export const SITE_ICON_LINKS = [
+  { href: SITE_ICONS.FAVICON.PATH, rel: "icon", sizes: iconSizes(Math.max(...SITE_ICONS.FAVICON.SIZES)) },
+  { href: SITE_ICONS.SVG.PATH, rel: "icon", type: SITE_ICONS.SVG.TYPE },
+  { href: SITE_ICONS.APPLE_TOUCH.PATH, rel: "apple-touch-icon" },
+  { href: WEB_MANIFEST.PATH, rel: "manifest" },
+]
+
+export const THEME_COLOR_META = Object.entries(THEME.COLORS).map(([scheme, { background }]) => ({
+  content: background,
+  media: `(prefers-color-scheme: ${scheme})`,
+  name: "theme-color",
+}))
+
+const MANIFEST_DISPLAY = "browser"
+
+const MANIFEST_JSON_INDENT = 2
+
+export const WEB_MANIFEST_CONTENT = `${JSON.stringify(
+  {
+    background_color: THEME.COLORS.light.background,
+    display: MANIFEST_DISPLAY,
+    icons: SITE_ICONS.MANIFEST.map(({ PATH, SIZE }) => ({ sizes: iconSizes(SIZE), src: PATH, type: SOCIAL_IMAGE.TYPE })),
+    name: APP_NAME,
+    short_name: APP_NAME,
+    start_url: ROUTES.HOME,
+    theme_color: THEME.COLORS.light.background,
+  },
+  undefined,
+  MANIFEST_JSON_INDENT,
+)}\n`

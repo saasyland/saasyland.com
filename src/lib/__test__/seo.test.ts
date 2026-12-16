@@ -1,10 +1,16 @@
 import { describe, expect, it } from "vite-plus/test"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
-import { NOFOLLOW, ORGANIZATION_LOGO, ROBOTS, SEARCH_SNIPPET_COLUMNS, SOCIAL_IMAGE } from "~/src/modules/_core/constants/seo"
+import {
+  NOFOLLOW,
+  ORGANIZATION_LOGO,
+  ROBOTS,
+  SEARCH_SNIPPET_COLUMNS,
+  SITE_STRUCTURED_DATA,
+  SOCIAL_IMAGE,
+} from "~/src/modules/_core/constants/seo"
 
 import {
-  SITE_STRUCTURED_DATA_HTML,
   buildPageHead,
   buildTitle,
   documentRobots,
@@ -16,6 +22,7 @@ import {
   snippetColumns,
   snippetLengthProblems,
   socialImagePath,
+  toStructuredDataHtml,
   untranslatedSnippetProblems,
 } from "~/src/lib/seo"
 
@@ -53,7 +60,7 @@ describe("page sequences", () => {
 })
 
 it("describes the organisation with its logo and its profiles on other sites, and the website it publishes", () => {
-  const { __html: html } = SITE_STRUCTURED_DATA_HTML
+  const { __html: html } = toStructuredDataHtml(SITE_STRUCTURED_DATA)
   expect(JSON.parse(html)).toStrictEqual({
     "@context": "https://schema.org",
     "@graph": [

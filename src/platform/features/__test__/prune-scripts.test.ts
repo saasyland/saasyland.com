@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { pruneProject } from "~/scripts/prune-references"
-import { PACKAGE_FILE, pruneScripts, referencesOf, scriptsOf } from "~/scripts/prune-scripts"
+import { pruneProject } from "~/src/platform/features/prune-references"
+import { PACKAGE_FILE, pruneScripts, referencesOf, scriptsOf } from "~/src/platform/features/prune-scripts"
 
 const CONFIG = "src/integrations/fumadocs/fumadocs.config.ts"
 const CHECK = "scripts/check-content.ts"

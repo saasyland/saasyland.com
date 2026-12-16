@@ -38,7 +38,7 @@ describe("scripts imports", () => {
     ["e2e/playwright.config.ts", 'command: "bun scripts/seed-test.ts"'],
     ["src/platform/lint/radius-plugin.ts", 'import { nameOf } from "./hydration-plugin.ts"'],
     ["src/routes/index.tsx", 'import { ROUTES } from "~/src/routes"'],
-    ["src/lib/repository-facts.ts", 'import { facts } from "~/.source/repository-facts/facts"'],
+    ["src/modules/_core/constants/repository-facts.ts", 'import { facts } from "~/.source/repository-facts/facts"'],
   ])("passes a program run by its path and an import from outside scripts/ in %s: %s", (file, source) => {
     expect(scriptsImportsOf({ file, source })).toStrictEqual([])
   })

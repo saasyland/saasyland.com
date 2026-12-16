@@ -13,7 +13,7 @@ Añade la ruta a `ROUTES.ADMIN` en `src/routes.ts`, en su lugar alfabético:
 ANALYTICS: "/admin/analytics",
 ```
 
-Cuando la página pertenece a una funcionalidad que un proyecto puede dejar fuera, añade el archivo de ruta, sus componentes, mensajes, tests y datos e2e a los `files` de esa funcionalidad en `scripts/features.ts`, y la ruta, como `ROUTES.ADMIN.ANALYTICS`, a sus `names`, para que `bun run check:features` los elimine junto con la funcionalidad, igual que todas las entradas que nombran la ruta.
+Cuando la página pertenece a una funcionalidad que un proyecto puede dejar fuera, añade el archivo de ruta, sus componentes, mensajes, tests y datos e2e a los `files` de esa funcionalidad en `src/platform/features/features.ts`, y la ruta, como `ROUTES.ADMIN.ANALYTICS`, a sus `names`, para que `bun run check:features` los elimine junto con la funcionalidad, igual que todas las entradas que nombran la ruta.
 
 ## 2. Crea el archivo de ruta
 

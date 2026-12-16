@@ -147,7 +147,7 @@ Todas las claves empiezan por el nombre del módulo, así que invalidar `ALL` re
 
 - Añade las acciones de la tabla a `APP_STATEMENTS`, en `src/integrations/better-auth/auth.access.ts`, cuando las operaciones necesiten permisos, y concédelas a los roles en `ROLES`. Consulta [Roles y permisos](/docs/guides/roles-and-permissions).
 - Añade un archivo por operación en `use-cases/`. Consulta [Añadir un caso de uso](/docs/guides/add-a-use-case).
-- Cuando la tabla pertenezca a una funcionalidad que un proyecto puede omitir, añade `src/modules/<table>/**` y sus mensajes a los `files` de esa funcionalidad en `scripts/features.ts`, como hace la funcionalidad de productos con `src/modules/{category,product}/**`.
+- Cuando la tabla pertenezca a una funcionalidad que un proyecto puede omitir, añade `src/modules/<table>/**` y sus mensajes a los `files` de esa funcionalidad en `src/platform/features/features.ts`, como hace la funcionalidad de productos con `src/modules/{category,product}/**`.
 
 ## 7. Prueba
 

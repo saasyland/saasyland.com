@@ -77,7 +77,7 @@ describe("getCourses", () => {
 
 ## テストは機能に従う [#tests-follow-the-features]
 
-`scripts/features.ts` がファイルとパスを挙げる機能は（[パスとナビゲーション](/docs/conventions/routes#paths-and-navigation)を参照）、テストも自分で持ちます。そのため `saasyland` CLI は、生成するプロジェクトから機能をそのテストごと外せて、残るテストはすべて通り続けます。
+`src/platform/features/features.ts` がファイルとパスを挙げる機能は（[パスとナビゲーション](/docs/conventions/routes#paths-and-navigation)を参照）、テストも自分で持ちます。そのため `saasyland` CLI は、生成するプロジェクトから機能をそのテストごと外せて、残るテストはすべて通り続けます。
 
 1 つのテストファイルが扱うのは 1 つの機能か 1 つのソースファイルです。機能の管理画面のページは、スケルトンとパンくずリストも含めて `src/routes/__test__/admin-<feature>-routes.component.test.tsx` でテストし、ローダーは `admin-<feature>-loaders.test.ts` でテストします。レイアウトのスケルトンのテストでは、実際のルートツリーを使うルーターである `src/platform/testing/lib/render.tsx` の `createTestRouter(path, routeTree)` でレイアウトのスケルトンを描画します。コースのスケルトンは、`admin-course-routes` が独自のルーター用にコースのルートを組み直すため、`admin/__test__/courses-pending.component.test.tsx` でテストします。`admin-layout`、`admin-dashboard`、`admin-loaders` は管理画面そのものをテストし、どの機能の名前も出しません。互いに関係のないファイルにはそれぞれテストファイルを用意し（`background.component.test.tsx` や `wordmark.component.test.tsx` など）、API ハンドラーにもそれぞれ 1 つずつ用意します（`src/routes/api/__test__/auth.test.ts`、`index.test.ts`）。`cli.v1.test.ts` は CLI ライセンス API のルートファイルを対象とし、その動作は `src/modules/license/__test__/license.api.integration.test.ts` でテストします。
 

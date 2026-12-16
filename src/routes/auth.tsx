@@ -8,10 +8,9 @@ import { preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
+import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 
 import { AUTH_COST_PER_USER } from "~/src/data/marketing"
-
-import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 
 import { AUTH_ASSURANCES, AuthPending } from "~/src/presentation/components/custom/auth/auth-pending"
 import { WithdrawalLink } from "~/src/presentation/components/custom/withdrawal-link"

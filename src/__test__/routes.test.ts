@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { ROUTE_PATHS } from "~/src/lib/route-paths"
+import { ROUTE_PATHS } from "~/src/modules/_core/constants/route-paths"
 
 import { REQUEST_RENDERED_ROUTES, ROUTES, isRequestRenderedRoute } from "~/src/routes"
 

@@ -6,23 +6,17 @@ import {
   type BreadcrumbItem,
   HOME_BREADCRUMB,
   NOFOLLOW,
-  ORGANIZATION,
-  ORGANIZATION_ID,
   ROBOTS,
   SCHEMA_CONTEXT,
   SEARCH_SNIPPET_COLUMNS,
-  SITE_ICONS,
   SOCIAL_IMAGE,
   SOCIAL_IMAGE_DIRECTORY,
   SOCIAL_IMAGE_FORMAT,
   type StructuredDataNode,
   WEBSITE_ID,
-  WEB_MANIFEST,
   WEB_PAGE_TYPE,
   type WebPageType,
 } from "~/src/modules/_core/constants/seo"
-
-import { THEME } from "~/src/presentation/theme"
 
 import { toScriptJson } from "~/src/lib/script-json"
 
@@ -30,21 +24,6 @@ import { APP_NAME, APP_URL } from "~/src/presentation/branding"
 import { ROUTES, isRequestRenderedRoute } from "~/src/routes"
 
 const HOME_IMAGE_NAME = "/index"
-
-export const iconSizes = (size: number): string => `${String(size)}x${String(size)}`
-
-export const SITE_ICON_LINKS = [
-  { href: SITE_ICONS.FAVICON.PATH, rel: "icon", sizes: iconSizes(Math.max(...SITE_ICONS.FAVICON.SIZES)) },
-  { href: SITE_ICONS.SVG.PATH, rel: "icon", type: SITE_ICONS.SVG.TYPE },
-  { href: SITE_ICONS.APPLE_TOUCH.PATH, rel: "apple-touch-icon" },
-  { href: WEB_MANIFEST.PATH, rel: "manifest" },
-]
-
-export const THEME_COLOR_META = Object.entries(THEME.COLORS).map(([scheme, { background }]) => ({
-  content: background,
-  media: `(prefers-color-scheme: ${scheme})`,
-  name: "theme-color",
-}))
 
 const NOINDEX_ROUTES: readonly string[] = [ROUTES.ADMIN.INDEX, ROUTES.APP.INDEX, ROUTES.AUTH.BASE, ROUTES.NEWSLETTER.BASE]
 
@@ -356,16 +335,6 @@ export const breadcrumbList = ({
 export const toStructuredDataHtml = (data: StructuredDataNode): { __html: string } => ({
   __html: toScriptJson(data),
 })
-
-const WEBSITE: StructuredDataNode = {
-  "@id": WEBSITE_ID,
-  "@type": "WebSite",
-  name: APP_NAME,
-  publisher: { "@id": ORGANIZATION_ID },
-  url: absoluteUrl(APP_URL, ROUTES.HOME),
-}
-
-export const SITE_STRUCTURED_DATA_HTML = toStructuredDataHtml({ "@context": SCHEMA_CONTEXT, "@graph": [ORGANIZATION, WEBSITE] })
 
 interface WebPageStructuredDataInput {
   readonly about?: readonly StructuredDataNode[]

@@ -6,12 +6,19 @@ import process from "node:process"
 import * as zod from "zod"
 
 import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
+import {
+  FEATURE,
+  FEATURES,
+  FEATURE_SCENARIO,
+  FEATURE_SCENARIOS,
+  type Feature,
+  type FeatureScenario,
+} from "~/src/platform/features/features"
+import { type PruneProblem, pruneProject } from "~/src/platform/features/prune-references"
+import { PACKAGE_FILE, type ScriptReferences, referencesOf, scriptsOf, stepsOf } from "~/src/platform/features/prune-scripts"
 
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
-import { FEATURE, FEATURES, FEATURE_SCENARIO, FEATURE_SCENARIOS, type Feature, type FeatureScenario } from "~/scripts/features"
-import { type PruneProblem, pruneProject } from "~/scripts/prune-references"
-import { PACKAGE_FILE, type ScriptReferences, referencesOf, scriptsOf, stepsOf } from "~/scripts/prune-scripts"
 import { FAILURE_EXIT_CODE, runCommand, scriptArguments } from "~/scripts/run-command"
 
 const MESSAGES = "messages"

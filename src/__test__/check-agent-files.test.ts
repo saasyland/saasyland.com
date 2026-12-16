@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { AGENTS_FILE, AGENTS_FILE_MAX_WORDS, CLAUDE_FILE, CLAUDE_FILE_SOURCE } from "~/scripts/agent-files"
+import { AGENTS_FILE, AGENTS_FILE_MAX_WORDS, CLAUDE_FILE, CLAUDE_FILE_SOURCE } from "~/src/modules/_core/constants/agent-files"
+
 import { agentFileProblems, budgetProblems, claudeFileProblems, namedSkills, skillProblems } from "~/scripts/check-agent-files"
 import { type LockedSkill, SKILLS_LOCK } from "~/scripts/skills-lock"
 import { createSkillsRepository } from "~/src/__test__/fixtures/skills-repository"

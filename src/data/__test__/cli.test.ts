@@ -3,6 +3,8 @@ import stack from "@saasyland/stack/package.json" with { type: "json" }
 import { posix } from "node:path"
 import { expect, it } from "vite-plus/test"
 
+import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
+
 import {
   CLI_COMMAND,
   CLI_GENERATION,
@@ -19,7 +21,6 @@ import {
   SCAFFOLD_DIR,
 } from "~/src/data/cli"
 
-import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
 import stackMessages from "~/messages/en-US/stack.json"

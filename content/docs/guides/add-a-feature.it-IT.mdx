@@ -6,7 +6,7 @@ metaTitle: "Aggiungere una funzionalità end-to-end"
 
 Una funzionalità di solito tocca ogni livello: un modulo di tabella, i suoi casi d’uso, una route, i componenti di presentazione, i messaggi e i test. I corsi mostrano il percorso completo: `src/modules/course`, `src/routes/admin.courses.index.tsx` e `src/presentation/components/custom/admin/courses/course-columns.tsx`.
 
-Una funzionalità che un progetto può escludere riceve anche una chiave in `FEATURE` e una voce in `FEATURES` in `scripts/features.ts`, con i suoi `files`, `names` e `requires`, ed entra in uno scenario di `FEATURE_SCENARIOS`; `bun run check:features` dimostra poi che il sito si compila ancora senza di essa ([Funzionalità opzionali](/docs/testing/checks#optional-features)).
+Una funzionalità che un progetto può escludere riceve anche una chiave in `FEATURE` e una voce in `FEATURES` in `src/platform/features/features.ts`, con i suoi `files`, `names` e `requires`, ed entra in uno scenario di `FEATURE_SCENARIOS`; `bun run check:features` dimostra poi che il sito si compila ancora senza di essa ([Funzionalità opzionali](/docs/testing/checks#optional-features)).
 
 ## 1. Modella i dati
 
@@ -17,7 +17,7 @@ Se la funzionalità salva nuovi dati, aggiungi un modulo per la sua tabella e ge
 
 ## 2. Stabilisci chi può fare cosa
 
-Aggiungi le nuove azioni alla dichiarazione della risorsa in `APP_STATEMENTS` (`src/integrations/better-auth/auth.access.ts`) e assegnale ai ruoli in `ROLES`; una funzionalità che si può escludere nomina una nuova risorsa nei propri `names` in `scripts/features.ts`.
+Aggiungi le nuove azioni alla dichiarazione della risorsa in `APP_STATEMENTS` (`src/integrations/better-auth/auth.access.ts`) e assegnale ai ruoli in `ROLES`; una funzionalità che si può escludere nomina una nuova risorsa nei propri `names` in `src/platform/features/features.ts`.
 
 - [Ruoli e permessi](/docs/guides/roles-and-permissions)
 
@@ -30,7 +30,7 @@ Aggiungi un caso d’uso per ogni operazione, con middleware, validatore, handle
 
 ## 4. Aggiungi la route
 
-1. Dichiara il percorso in `src/routes.ts` e le voci di menu nelle liste di `src/data/navigation.ts`, ciascuna con la chiave completa della sua etichetta, e indica i percorsi di una funzionalità opzionale nei suoi `names` in `scripts/features.ts` (vedi [Percorsi e navigazione](/docs/conventions/routes#paths-and-navigation)).
+1. Dichiara il percorso in `src/routes.ts` e le voci di menu nelle liste di `src/data/navigation.ts`, ciascuna con la chiave completa della sua etichetta, e indica i percorsi di una funzionalità opzionale nei suoi `names` in `src/platform/features/features.ts` (vedi [Percorsi e navigazione](/docs/conventions/routes#paths-and-navigation)).
 2. Crea un file di route piatto per la pagina: `src/routes/admin.<feature>.tsx` sotto il layout di amministrazione, `src/routes/app.<feature>.tsx` sotto il layout del cliente autenticato oppure `src/routes/_site._marketing.<page>.tsx` per una pagina pubblica.
 3. Segui la convenzione delle route: `const NAMESPACE`, `staticData: { namespaces: [NAMESPACE] }`, `head: pageHead(ROUTES.X)`, un loader che attende metadati, messaggi e i dati della prima parte della sua risposta in un unico `Promise.all` e invia il resto in streaming negli scheletri della pagina, e lo scheletro proprio della pagina come `pendingComponent`, che lo scheletro del layout mostra anche quando qualcuno entra nel layout da un’altra parte del sito (vedi [Scheletri di caricamento](/docs/architecture/delivery-layer#scheletri-di-caricamento)).
 4. La guardia `beforeLoad` del layout (`requireAdmin` per `/admin`, `requireSignedIn` per `/app`) protegge la pagina. Le funzioni server autorizzano comunque ogni chiamata da sole.

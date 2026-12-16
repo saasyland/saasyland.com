@@ -147,7 +147,7 @@ Every key starts with the module name, so invalidating `ALL` refreshes every que
 
 - Add the table's actions to `APP_STATEMENTS` in `src/integrations/better-auth/auth.access.ts` when the operations need permissions, and grant them to roles in `ROLES`. See [Roles and permissions](/docs/guides/roles-and-permissions).
 - Add one file per operation under `use-cases/`. See [Add a use case](/docs/guides/add-a-use-case).
-- When the table belongs to a feature that a project can leave out, add `src/modules/<table>/**` and its messages to that feature's `files` in `scripts/features.ts`, as the products feature does with `src/modules/{category,product}/**`.
+- When the table belongs to a feature that a project can leave out, add `src/modules/<table>/**` and its messages to that feature's `files` in `src/platform/features/features.ts`, as the products feature does with `src/modules/{category,product}/**`.
 
 ## 7. Test
 

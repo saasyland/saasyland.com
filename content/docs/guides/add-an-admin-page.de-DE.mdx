@@ -13,7 +13,7 @@ Den Pfad in `src/routes.ts` an seiner alphabetischen Stelle in `ROUTES.ADMIN` ei
 ANALYTICS: "/admin/analytics",
 ```
 
-Gehört die Seite zu einem Feature, das ein Projekt weglassen kann, die Route-Datei, ihre Komponenten, Messages, Tests und E2E-Daten in die `files` dieses Features in `scripts/features.ts` eintragen und den Pfad, etwa `ROUTES.ADMIN.ANALYTICS`, in seine `names`, damit `bun run check:features` sie und jeden Eintrag, der den Pfad nennt, zusammen mit dem Feature entfernt.
+Gehört die Seite zu einem Feature, das ein Projekt weglassen kann, die Route-Datei, ihre Komponenten, Messages, Tests und E2E-Daten in die `files` dieses Features in `src/platform/features/features.ts` eintragen und den Pfad, etwa `ROUTES.ADMIN.ANALYTICS`, in seine `names`, damit `bun run check:features` sie und jeden Eintrag, der den Pfad nennt, zusammen mit dem Feature entfernt.
 
 ## 2. Route-Datei anlegen
 

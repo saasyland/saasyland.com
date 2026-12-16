@@ -1,6 +1,6 @@
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
-import { PRODUCT_NAMES } from "~/scripts/product-names"
+import { PRODUCT_NAMES } from "~/src/modules/_core/constants/product-names"
 
 export interface NoBreakSpaceMarks {
   readonly after: readonly string[]

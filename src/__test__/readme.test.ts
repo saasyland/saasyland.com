@@ -15,21 +15,21 @@ import { IMMUTABLE_FILE_PATH_PREFIXES, MEDIA_PATH_PREFIX } from "~/src/platform/
 import { DEFAULT_ROLE_CODE, ROLE_VALUES } from "~/src/integrations/better-auth/auth.roles"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
+import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 import { PERIODS } from "~/src/modules/_core/constants/time-series"
 import { COURSE_COVER_PATH_PREFIX, COURSE_COVER_SIZE, COURSE_COVER_WIDTHS } from "~/src/modules/course/course.cover"
 import { LICENSE_TIERS } from "~/src/modules/license/license.constants"
 import { RECIPIENT_EMAILS_PER_HOUR } from "~/src/modules/rate-limit/rate-limit.constants"
+import { LOCAL_ADMIN } from "~/src/modules/user/user.constants"
 
 import { ADMIN_NAVIGATION, FOOTER_NAVIGATION } from "~/src/data/navigation"
 import { FOOTER_COLUMN } from "~/src/data/navigation.constants"
 import { REFUND_TERMS } from "~/src/data/refunds"
 
-import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
 import { TEST_TWO_FACTOR_SECRET, TWO_FACTOR_TEST_EMAILS } from "~/e2e/data/accounts"
 import { loadLocaleMessages } from "~/scripts/i18n-messages"
-import { LOCAL_ADMIN } from "~/scripts/local-admin"
 import { collectSeededAccounts } from "~/scripts/repository-facts"
 import { ROUTES } from "~/src/routes"
 

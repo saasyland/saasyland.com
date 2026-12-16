@@ -25,6 +25,7 @@ import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.con
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 import { IDLE_FALLBACK_DELAY_MS, PRELOAD_INTERACTION_EVENTS } from "~/src/modules/_core/constants/preload"
+import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 import { MILLISECONDS_PER_MINUTE, MILLISECONDS_PER_SECOND, SECONDS_PER_HOUR } from "~/src/modules/_core/constants/time"
 import {
   BUNDLE_ARCHIVE_EXTENSION,
@@ -46,8 +47,6 @@ import { ANGULARPROJECTS_ACCESS, REACTPROJECTS_ACCESS } from "~/src/data/marketi
 import { REFUND_TERMS } from "~/src/data/refunds"
 import { STAR_COUNT_FETCH_TIMEOUT_MS, STAR_COUNT_REFRESH_HOURS } from "~/src/data/repository-stars"
 import { NAVIGATION_PENDING_MIN_MS, NAVIGATION_PENDING_MS } from "~/src/presentation/theme/timing"
-
-import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 
 import { tableRows } from "~/src/presentation/components/custom/__test__/fixtures/repository-table"
 import { RepositoryFact, RepositoryTable } from "~/src/presentation/components/custom/repository-fact"

@@ -9,12 +9,12 @@ import { renderWithRouter } from "~/src/platform/testing/lib/render"
 import { getTestMessages, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
+import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
+
 import { Route as FeaturesRoute } from "~/src/routes/_site._marketing.features"
 
 import { FEATURE_CATALOGUE, FEATURE_SOURCE, FEATURE_SOURCES, type FeatureSource } from "~/src/data/feature-catalogue"
 import { FEATURE_STATUS, MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
-
-import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 
 import { FeaturesPending } from "~/src/presentation/components/custom/features-pending"
 

@@ -51,7 +51,7 @@ O código da Cloudflare fica em duas pastas, conforme a finalidade: `src/platfor
 - Uma página de administração com vários widgets ganha uma pasta própria: `custom/admin/courses/course-form.tsx`, `custom/admin/users/delete-user-dialog.tsx`.
 - `custom/landing-page/` mantém duas pastas, `components/` e `sections/`.
 
-Um widget, diálogo, formulário ou conjunto de colunas por arquivo. As colunas de tabela ficam em `<entity>-columns.tsx` (`course-columns.tsx`). Os esqueletos ficam na pasta do layout que os exibe, num arquivo com o nome do que desenham: o próprio layout (`admin/admin-pending.tsx`), as páginas de uma funcionalidade de `scripts/features.ts` (`admin/products-pending.tsx`, e `admin/auth-pending.tsx` e `app/auth-pending.tsx` para as páginas do console e do workspace da funcionalidade `auth`), uma página ou seção (`home-pending.tsx`, `admin/blog-pending.tsx`) ou um bloco, ao lado dele (`data-grid-pending.tsx`).
+Um widget, diálogo, formulário ou conjunto de colunas por arquivo. As colunas de tabela ficam em `<entity>-columns.tsx` (`course-columns.tsx`). Os esqueletos ficam na pasta do layout que os exibe, num arquivo com o nome do que desenham: o próprio layout (`admin/admin-pending.tsx`), as páginas de uma funcionalidade de `src/platform/features/features.ts` (`admin/products-pending.tsx`, e `admin/auth-pending.tsx` e `app/auth-pending.tsx` para as páginas do console e do workspace da funcionalidade `auth`), uma página ou seção (`home-pending.tsx`, `admin/blog-pending.tsx`) ou um bloco, ao lado dele (`data-grid-pending.tsx`).
 
 Não é permitido:
 

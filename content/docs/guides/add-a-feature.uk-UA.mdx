@@ -6,7 +6,7 @@ metaTitle: "Додавання можливості: від таблиці до 
 
 Нова функціональність зазвичай зачіпає всі шари: модуль таблиці, його сценарії використання, маршрут, компоненти представлення, повідомлення й тести. Курси показують увесь шлях: `src/modules/course`, `src/routes/admin.courses.index.tsx` і `src/presentation/components/custom/admin/courses/course-columns.tsx`.
 
-Можливість, яку проєкт може пропустити, також отримує ключ у `FEATURE` і запис у `FEATURES` у `scripts/features.ts` зі своїми `files`, `names` і `requires` та входить до сценарію в `FEATURE_SCENARIOS`; тоді `bun run check:features` доводить, що сайт і далі збирається без неї ([Необов’язкові можливості](/docs/testing/checks#optional-features)).
+Можливість, яку проєкт може пропустити, також отримує ключ у `FEATURE` і запис у `FEATURES` у `src/platform/features/features.ts` зі своїми `files`, `names` і `requires` та входить до сценарію в `FEATURE_SCENARIOS`; тоді `bun run check:features` доводить, що сайт і далі збирається без неї ([Необов’язкові можливості](/docs/testing/checks#optional-features)).
 
 ## 1. Змоделюйте дані
 
@@ -17,7 +17,7 @@ metaTitle: "Додавання можливості: від таблиці до 
 
 ## 2. Визначте, хто що може робити
 
-Додайте нові дії до декларації ресурсу в `APP_STATEMENTS` (`src/integrations/better-auth/auth.access.ts`) і надайте їх ролям у `ROLES`; можливість, яку можна пропустити, називає новий ресурс у своїх `names` у `scripts/features.ts`.
+Додайте нові дії до декларації ресурсу в `APP_STATEMENTS` (`src/integrations/better-auth/auth.access.ts`) і надайте їх ролям у `ROLES`; можливість, яку можна пропустити, називає новий ресурс у своїх `names` у `src/platform/features/features.ts`.
 
 - [Ролі та дозволи](/docs/guides/roles-and-permissions)
 
@@ -30,7 +30,7 @@ metaTitle: "Додавання можливості: від таблиці до 
 
 ## 4. Додайте маршрут
 
-1. Оголосіть шлях у `src/routes.ts`, а його пункти меню — у списках `src/data/navigation.ts`, кожен із повним ключем його підпису, і назвіть шляхи необов’язкової можливості в її `names` у `scripts/features.ts` (див. [Шляхи та навігація](/docs/conventions/routes#paths-and-navigation)).
+1. Оголосіть шлях у `src/routes.ts`, а його пункти меню — у списках `src/data/navigation.ts`, кожен із повним ключем його підпису, і назвіть шляхи необов’язкової можливості в її `names` у `src/platform/features/features.ts` (див. [Шляхи та навігація](/docs/conventions/routes#paths-and-navigation)).
 2. Створіть плаский файл маршруту для сторінки: `src/routes/admin.<feature>.tsx` під layout адмін-панелі, `src/routes/app.<feature>.tsx` під layout клієнта, що увійшов, або `src/routes/_site._marketing.<page>.tsx` для публічної сторінки.
 3. Дотримуйтеся конвенції маршрутів: `const NAMESPACE`, `staticData: { namespaces: [NAMESPACE] }`, `head: pageHead(ROUTES.X)`, loader, що в одному `Promise.all` чекає на метадані, повідомлення й дані першої частини відповіді, а решту передає потоково в скелетони сторінки, і власний скелетон сторінки як `pendingComponent`, який скелетон layout також показує, коли хтось заходить у layout з іншого місця (див. [Скелетони завантаження](/docs/architecture/delivery-layer#loading-skeletons)).
 4. Guard `beforeLoad` layout (`requireAdmin` для `/admin`, `requireSignedIn` для `/app`) захищає сторінку. Серверні функції все одно самостійно авторизують кожен виклик.

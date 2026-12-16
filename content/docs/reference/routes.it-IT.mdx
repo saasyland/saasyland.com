@@ -55,7 +55,7 @@ Queste pagine si trovano nel layout `_site`, che mostra l’intestazione del sit
 
 `/blog/rss.xml` non ha un file di route: `scripts/generate-seo-files.ts` scrive il feed di ogni lingua dopo la build (vedi [Feed RSS](/docs/features/blog#feed)).
 
-Nemmeno `/.well-known/security.txt` ha un file di route: lo stesso script lo scrive a partire da `src/lib/security-txt.ts` (vedi [Politica di sicurezza](/docs/project/security-policy#report)).
+Nemmeno `/.well-known/security.txt` ha un file di route: lo stesso script lo scrive a partire da `src/modules/_core/constants/security-txt.ts` (vedi [Politica di sicurezza](/docs/project/security-policy#report)).
 
 Nemmeno `/sitemap-pages.xml` ha un file di route: lo scrive lo stesso script. A `/sitemap.xml`, l’indice che elenca questa sitemap e `/sitemap-courses.xml`, risponde un handler delle richieste in `src/platform/worker/request-handlers.ts` con il giorno dell’ultima modifica di ciascuna sitemap (vedi [Indice delle sitemap](/docs/features/seo#sitemap-index)).
 

@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vite-plus/test"
 
+import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
+
 import {
   HEAD_START_CLAIM_MAX_HOURS,
   HEAD_START_HIGH_HOURS,
@@ -10,7 +12,6 @@ import {
   HEAD_START_ROWS,
 } from "~/src/data/head-start"
 
-import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
 import blogMessages from "~/messages/en-US/pages.blog.json"

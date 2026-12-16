@@ -11,13 +11,13 @@ import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.con
 import { canonicalizePathname, deLocalizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { ROUTE_PATHS } from "~/src/modules/_core/constants/route-paths"
 
 import { BLOG_TAG } from "~/src/data/blog"
 
 import { postMdxProblems } from "~/src/lib/blog-mdx"
 import { entryItems, pullRequestOf } from "~/src/lib/changelog"
 import { type TagGrammar, jsxTags, textOutsideJsxTags } from "~/src/lib/jsx-tags"
-import { ROUTE_PATHS } from "~/src/lib/route-paths"
 import { buildTitle, sharedSnippetProblems, snippetLengthProblems, untranslatedSnippetProblems } from "~/src/lib/seo"
 import { codeUnitOrder } from "~/src/lib/sort-order"
 

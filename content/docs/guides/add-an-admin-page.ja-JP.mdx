@@ -13,7 +13,7 @@ description: "/admin に新しいページを追加する手順。ROUTES のパ�
 ANALYTICS: "/admin/analytics",
 ```
 
-プロジェクトが外せる機能に属するページなら、ルートファイル、そのコンポーネント、メッセージ、テスト、e2e のデータを `scripts/features.ts` にあるその機能の `files` に、`ROUTES.ADMIN.ANALYTICS` のようなパスをその機能の `names` に追加します。こうすると `bun run check:features` が、機能と一緒に、それらと、そのパスを名指しするすべての項目を削除します。
+プロジェクトが外せる機能に属するページなら、ルートファイル、そのコンポーネント、メッセージ、テスト、e2e のデータを `src/platform/features/features.ts` にあるその機能の `files` に、`ROUTES.ADMIN.ANALYTICS` のようなパスをその機能の `names` に追加します。こうすると `bun run check:features` が、機能と一緒に、それらと、そのパスを名指しするすべての項目を削除します。
 
 ## 2. ルートファイルを作成する
 

@@ -147,7 +147,7 @@ Każdy klucz zaczyna się od nazwy modułu, więc unieważnienie `ALL` odśwież
 
 - Dodaj akcje tabeli do `APP_STATEMENTS` w `src/integrations/better-auth/auth.access.ts`, jeśli operacje wymagają uprawnień, i przypisz je do ról w `ROLES`. Zobacz [Role i uprawnienia](/docs/guides/roles-and-permissions).
 - Dodaj po jednym pliku na operację w `use-cases/`. Zobacz [Dodawanie przypadku użycia](/docs/guides/add-a-use-case).
-- Jeśli tabela należy do funkcji, którą projekt może pominąć, dodaj `src/modules/<table>/**` i jej komunikaty do `files` tej funkcji w `scripts/features.ts`, tak jak funkcja produktów robi to z `src/modules/{category,product}/**`.
+- Jeśli tabela należy do funkcji, którą projekt może pominąć, dodaj `src/modules/<table>/**` i jej komunikaty do `files` tej funkcji w `src/platform/features/features.ts`, tak jak funkcja produktów robi to z `src/modules/{category,product}/**`.
 
 ## 7. Przetestuj
 

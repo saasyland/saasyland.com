@@ -13,7 +13,7 @@ Ajoutez le chemin à `ROUTES.ADMIN` dans `src/routes.ts`, à sa place dans l’o
 ANALYTICS: "/admin/analytics",
 ```
 
-Quand la page appartient à une fonctionnalité qu’un projet peut retirer, ajoutez le fichier de route, ses composants, ses messages, ses tests et ses données e2e aux `files` de cette fonctionnalité dans `scripts/features.ts`, et le chemin, comme `ROUTES.ADMIN.ANALYTICS`, à ses `names`, pour que `bun run check:features` les retire en même temps que la fonctionnalité, ainsi que chaque entrée qui nomme le chemin.
+Quand la page appartient à une fonctionnalité qu’un projet peut retirer, ajoutez le fichier de route, ses composants, ses messages, ses tests et ses données e2e aux `files` de cette fonctionnalité dans `src/platform/features/features.ts`, et le chemin, comme `ROUTES.ADMIN.ANALYTICS`, à ses `names`, pour que `bun run check:features` les retire en même temps que la fonctionnalité, ainsi que chaque entrée qui nomme le chemin.
 
 ## 2. Créer le fichier de route
 

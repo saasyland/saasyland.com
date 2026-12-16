@@ -8,9 +8,9 @@ import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { strictPasswordSchema } from "~/src/integrations/better-auth/auth.zod"
 
 import { account } from "~/src/modules/account/account.schema"
+import { LOCAL_ADMIN } from "~/src/modules/user/user.constants"
 import { user } from "~/src/modules/user/user.schema"
 
-import { LOCAL_ADMIN } from "~/scripts/local-admin"
 import { APP_NAME } from "~/src/presentation/branding"
 
 export const seedLocalAdmin = async (): Promise<string> => {

@@ -44,7 +44,7 @@ export const ROLES = {
 - `APP_STATEMENTS` は、リソースごとに 1 つのステートメントをリソース順に並べます。管理画面とその設定には `admin` と `settings`、その[監査ログ](/docs/features/users-admin#audit-log)には `auditLog`、ブログ記事には `blog`（一覧とエディターには `read`、下書きの保存には `update`、そのプルリクエストを開くには `publish`）、購読者と配信する号には `newsletter`、`/preview` 以下のランディングページのプレビューには `page`、Polar のカタログを一覧表示する商品ページと商品モジュールには `product`、どの画面も使っていないカテゴリーモジュールのユースケースには `category`、コースには `course` と `video`、注文には `order` です。 `license` は、管理画面の[ライセンスツール](/docs/features/licences#licence-tools-in-the-admin)、つまり注文のアカウントへの割り当て、購入確認メールの再送、ライセンスの取り消しを対象にします。
 - Better Auth の `defaultStatements` は、`user` と `session` のリソースを追加します（`user: ["list", "set-role", "ban", "impersonate", "delete"]` や `session: ["list", "revoke"]` など）。
 - `admin` には、すべてのステートメントと Better Auth の管理者ステートメントが付与されます。`editor` には `admin`、`blog`、`category`、`course`、`newsletter`、`page`、`video` が付与されます。編集者は管理画面でブログ、コース、ニュースレターを扱い、ランディングページのプレビューを開き、ユーザー、注文、製品、事業者プロフィールには到達しません。新規ユーザーのデフォルトロールである `customer` には、何も付与されません。
-- プロジェクトが外す機能は、そのステートメントも一緒に持っていきます。`scripts/features.ts` が `APP_STATEMENTS.course` のようにそれらを名指しし、刈り込みのルールがオブジェクトからそれらを削除します（[テスト](/docs/conventions/testing#tests-follow-the-features)）。
+- プロジェクトが外す機能は、そのステートメントも一緒に持っていきます。`src/platform/features/features.ts` が `APP_STATEMENTS.course` のようにそれらを名指しし、刈り込みのルールがオブジェクトからそれらを削除します（[テスト](/docs/conventions/testing#tests-follow-the-features)）。
 - `ROLE_VALUES` は、`user.role` カラムと `user.zod.ts` のロールのスキーマに型を与えます。`enforceInputPolicy`（`auth.hooks.ts`）は、Better Auth の `/admin/create-user`、`/admin/set-role`、`/admin/update-user` でこれらのロールのうち 1 つだけを受け付けるため、`/api/auth` に直接送られたリクエストでも、ほかのロールや複数のロールを保存することはできません。
 - `authorized` と `hasPermission` が受け取る型 `Permission` は `APP_STATEMENTS` から組み立てられます。そのため、そこで宣言されていないステートメントやアクションはコンパイルを通りません。
 
@@ -94,7 +94,7 @@ export const Route = createFileRoute("/admin/courses")({
 
 ## 権限を追加する
 
-1. `APP_STATEMENTS` にあるリソースのステートメントにアクションを追加するか、リソースを並び順どおりの位置に追加します。例えば `report: ["read", "export"]` です。外せる機能は、新しいリソースを `scripts/features.ts` の自分の `names` に `APP_STATEMENTS.report` のように記載します。
+1. `APP_STATEMENTS` にあるリソースのステートメントにアクションを追加するか、リソースを並び順どおりの位置に追加します。例えば `report: ["read", "export"]` です。外せる機能は、新しいリソースを `src/platform/features/features.ts` の自分の `names` に `APP_STATEMENTS.report` のように記載します。
 2. `ROLES` で付与します。`admin` は `APP_STATEMENTS` 全体を受け取り、それより少ない権限にとどめるロールにはその一部を付与します。
 3. サーバー関数でその権限を要求します：`.middleware([authorized({ report: ["export"] })])`。
 4. 許可されるケースと `FORBIDDEN` のケースの両方を、`src/integrations/better-auth/__test__/auth.access.<feature>.test.ts` とユースケースのテストでテストします。

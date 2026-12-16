@@ -2,6 +2,10 @@ import { existsSync, globSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
 
+import { FEATURE, FEATURES, FEATURE_SCENARIO, FEATURE_SCENARIOS, type FeatureScenario } from "~/src/platform/features/features"
+import { pruneProject } from "~/src/platform/features/prune-references"
+import { PACKAGE_FILE } from "~/src/platform/features/prune-scripts"
+
 import {
   type ScriptTargets,
   danglingScripts,
@@ -12,9 +16,6 @@ import {
   removedNames,
   removedNamespaces,
 } from "~/scripts/check-features"
-import { FEATURE, FEATURES, FEATURE_SCENARIO, FEATURE_SCENARIOS, type FeatureScenario } from "~/scripts/features"
-import { pruneProject } from "~/scripts/prune-references"
-import { PACKAGE_FILE } from "~/scripts/prune-scripts"
 
 const ACCESS_FILE = "src/integrations/better-auth/auth.access.ts"
 const ROUTES_FILE = "src/routes.ts"
@@ -163,7 +164,7 @@ describe("featureRemoval", () => {
   })
 })
 
-describe("the feature footprints in scripts/features.ts", () => {
+describe("the feature footprints in src/platform/features/features.ts", () => {
   it.each(Object.entries(FEATURES).flatMap(([feature, { files }]) => files.map((glob) => ({ feature, glob }))))(
     "$feature: $glob matches a file of the project",
     ({ glob }) => {

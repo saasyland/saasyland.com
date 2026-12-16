@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { BINDING_KIND, DEFAULT_EXPORT, analyzeModule } from "~/scripts/module-bindings"
+import { BINDING_KIND, DEFAULT_EXPORT, analyzeModule } from "~/src/platform/features/module-bindings"
 
 const FILE = "src/probe.tsx"
 

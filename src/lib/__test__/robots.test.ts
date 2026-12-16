@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 
-import { NON_PRODUCTION_ROBOTS_TXT } from "~/src/modules/_core/constants/seo"
+import { NON_PRODUCTION_ROBOTS_TXT, PRODUCTION_ROBOTS_TXT } from "~/src/modules/_core/constants/seo"
 
-import { PRODUCTION_ROBOTS_TXT, isAllowedByRobots, parseRobotsRules } from "~/src/lib/robots"
+import { isAllowedByRobots, parseRobotsRules } from "~/src/lib/robots"
 
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"

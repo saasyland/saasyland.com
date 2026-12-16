@@ -51,7 +51,7 @@ Cloudflare code sits in two folders by what it is for: `src/platform/` is how th
 - An admin page with several widgets gets a folder for that page: `custom/admin/courses/course-form.tsx`, `custom/admin/users/delete-user-dialog.tsx`.
 - `custom/landing-page/` keeps two folders, `components/` and `sections/`.
 
-One widget, dialog, form or column set per file. Table columns are `<entity>-columns.tsx` (`course-columns.tsx`). Skeletons live in the folder of the layout that shows them, in a file named after what they draw: the layout itself (`admin/admin-pending.tsx`), the pages of one feature from `scripts/features.ts` (`admin/products-pending.tsx`, and `admin/auth-pending.tsx` and `app/auth-pending.tsx` for the `auth` feature's console and workspace pages), one page or section (`home-pending.tsx`, `admin/blog-pending.tsx`) or one block, beside it (`data-grid-pending.tsx`).
+One widget, dialog, form or column set per file. Table columns are `<entity>-columns.tsx` (`course-columns.tsx`). Skeletons live in the folder of the layout that shows them, in a file named after what they draw: the layout itself (`admin/admin-pending.tsx`), the pages of one feature from `src/platform/features/features.ts` (`admin/products-pending.tsx`, and `admin/auth-pending.tsx` and `app/auth-pending.tsx` for the `auth` feature's console and workspace pages), one page or section (`home-pending.tsx`, `admin/blog-pending.tsx`) or one block, beside it (`data-grid-pending.tsx`).
 
 Not allowed:
 

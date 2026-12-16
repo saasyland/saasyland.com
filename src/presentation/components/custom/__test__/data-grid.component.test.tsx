@@ -10,9 +10,10 @@ import { reportElementSize } from "~/src/platform/testing/lib/resize-observer"
 import { DATA_GRID_TYPING_DELAY_MS } from "~/src/integrations/tanstack-table/table.features"
 import { matchableText, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
+import { CSV_MEDIA_TYPE } from "~/src/modules/_core/constants/csv"
+
 import { DATA_GRID_MIN_SCROLL_WIDTH } from "~/src/presentation/theme/layout"
 
-import { CSV_MEDIA_TYPE } from "~/src/lib/csv"
 import * as download from "~/src/lib/download"
 
 import {

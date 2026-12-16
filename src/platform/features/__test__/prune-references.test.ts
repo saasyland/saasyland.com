@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { type PrunedProject, pruneProject, resolveModule } from "~/scripts/prune-references"
+import { type PrunedProject, pruneProject, resolveModule } from "~/src/platform/features/prune-references"
 
 const GONE = "src/gone.ts"
 const GONE_IMPORT = 'import { gone, Gone } from "./gone"\n'

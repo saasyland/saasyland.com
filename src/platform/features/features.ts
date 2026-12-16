@@ -116,7 +116,7 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
       "messages/*/pages.{admin,app,auth}.*.json",
       "messages/*/components.custom.{change-email-form,command-palette,email-link-resend,email-verification-banner,impersonation-banner,keyboard-shortcuts,preferences-card,range-picker,settings}.json",
       "messages/*/emails.{change-email-confirmation-email,delete-account-email,existing-account-email,password-changed-email,reset-password-email,verify-email}.json",
-      "scripts/{grant-admin,local-admin,seed-local-admin,verify-auth}.ts",
+      "scripts/{grant-admin,seed-local-admin,verify-auth}.ts",
     ],
     names: {
       [ROUTES_FILE]: ["ROUTES.ADMIN", "ROUTES.API.AUTH", "ROUTES.APP", "ROUTES.AUTH"],
@@ -464,7 +464,7 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
       "src/hooks/use-star-count.ts",
       "src/integrations/github/github.{rewrite,star-query,stars}.ts",
       "src/integrations/github/__test__/github.{rewrite,stars}.test.ts",
-      "src/lib/repository-facts.ts",
+      "src/modules/_core/constants/repository-facts.ts",
       "src/lib/__test__/repository-facts.test.ts",
       "src/__test__/generate-repository-facts.test.ts",
       "scripts/{generate-repository-facts,landing-videos,repository-facts}.ts",

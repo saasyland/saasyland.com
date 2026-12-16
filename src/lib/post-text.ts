@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 
 import { createTranslator } from "use-intl"
 
+import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 import { LICENSE_ACTIVATION_LIMITS, LICENSE_TIERS } from "~/src/modules/license/license.constants"
 
 import { AFFILIATE_PROGRAM, AFFILIATE_TERMS } from "~/src/data/affiliates"
@@ -9,8 +10,6 @@ import { CLI_GENERATION_VALUES } from "~/src/data/cli"
 import { TIER_SUPPORT_VALUES } from "~/src/data/license"
 import { BILLING_GENERATION } from "~/src/data/marketing"
 import { REFUND_TERMS } from "~/src/data/refunds"
-
-import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 
 const TEXT_KEY = "text"
 

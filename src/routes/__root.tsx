@@ -14,6 +14,7 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { ROOT_NAMESPACES, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
+import { SITE_ICON_LINKS, THEME_COLOR_META } from "~/src/modules/_core/constants/seo"
 import { getLocaleDirection } from "~/src/modules/_core/utils/locale"
 
 import { THEME } from "~/src/presentation/theme"
@@ -21,7 +22,7 @@ import { THEME } from "~/src/presentation/theme"
 import { localeSuggestionScript } from "~/src/lib/locale-suggestion"
 import { restoreLostPointerDowns } from "~/src/lib/lost-pointer-down"
 import { moveFocusAfterNavigation } from "~/src/lib/navigation-focus"
-import { SITE_ICON_LINKS, THEME_COLOR_META, documentRobots, toOpenGraphLocale } from "~/src/lib/seo"
+import { documentRobots, toOpenGraphLocale } from "~/src/lib/seo"
 import { listenForStaleBuilds } from "~/src/lib/stale-build"
 
 import { Toaster } from "~/src/presentation/components/shadcn/sonner"

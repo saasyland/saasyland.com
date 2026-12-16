@@ -22,18 +22,18 @@ import { CONSULTING_HOURLY_RATE } from "~/src/data/marketing"
 import { MOVED_PAGES } from "~/src/data/moved-pages"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 import { readPageHead } from "~/src/lib/page-head"
-import { PRODUCTION_ROBOTS_TXT } from "~/src/lib/robots"
-import { SECURITY_TXT_CONTENT } from "~/src/lib/security-txt"
 import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
-import { SITE_STRUCTURED_DATA_HTML, iconSizes, isNoindexRoute, toOpenGraphLocale } from "~/src/lib/seo"
-import { NOFOLLOW, NON_PRODUCTION_ROBOTS_TXT, ORGANIZATION_LOGO, SITE_ICONS, SOCIAL_IMAGE, WEB_MANIFEST } from "~/src/modules/_core/constants/seo"
+import { isNoindexRoute, toOpenGraphLocale, toStructuredDataHtml } from "~/src/lib/seo"
+import { NOFOLLOW, NON_PRODUCTION_ROBOTS_TXT, ORGANIZATION_LOGO, PRODUCTION_ROBOTS_TXT, SITEMAP_CONTENT_TYPE, SITE_ICONS, SITE_STRUCTURED_DATA, SOCIAL_IMAGE, WEB_MANIFEST } from "~/src/modules/_core/constants/seo"
 
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
-import { SITEMAP_CONTENT_TYPE, isIndexable, listedPages } from "~/src/lib/sitemap"
+import { isIndexable, listedPages } from "~/src/lib/sitemap"
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 import { collapse, readerText } from "~/e2e/fixtures/reader-text"
 import { expect, test } from "~/e2e/fixtures/test"
+import { iconSizes } from "~/src/modules/_core/utils/seo"
+import { SECURITY_TXT_CONTENT } from "~/src/modules/_core/constants/security-txt"
 
 const LOCATION = /<loc>(?<url>[^<]+)<\/loc>/gu
 const PNG_WIDTH_OFFSET = 16
@@ -324,7 +324,7 @@ test("serves security.txt as UTF-8 plain text at its well-known path, without a 
 })
 
 test("the prerendered home page describes the organisation in structured data", async ({ request }) => {
-  const { __html: html } = SITE_STRUCTURED_DATA_HTML
+  const { __html: html } = toStructuredDataHtml(SITE_STRUCTURED_DATA)
   const response = await request.get(ROUTES.HOME)
 
   expect(response.status()).toBe(HTTP_STATUS.OK)

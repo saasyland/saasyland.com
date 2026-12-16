@@ -147,7 +147,7 @@ Jeder Key beginnt mit dem Modulnamen, sodass das Invalidieren von `ALL` jede Que
 
 - Die Aktionen der Tabelle zu `APP_STATEMENTS` in `src/integrations/better-auth/auth.access.ts` hinzufügen, wenn die Operationen Berechtigungen benötigen, und sie in `ROLES` Rollen zuweisen. Siehe [Rollen und Berechtigungen](/docs/guides/roles-and-permissions).
 - Eine Datei pro Operation unter `use-cases/` anlegen. Siehe [Use-Case hinzufügen](/docs/guides/add-a-use-case).
-- Gehört die Tabelle zu einem Feature, das ein Projekt weglassen kann, `src/modules/<table>/**` und ihre Messages zu den `files` dieses Features in `scripts/features.ts` hinzufügen, wie es das Produkte-Feature mit `src/modules/{category,product}/**` tut.
+- Gehört die Tabelle zu einem Feature, das ein Projekt weglassen kann, `src/modules/<table>/**` und ihre Messages zu den `files` dieses Features in `src/platform/features/features.ts` hinzufügen, wie es das Produkte-Feature mit `src/modules/{category,product}/**` tut.
 
 ## 7. Testen
 

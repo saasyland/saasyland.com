@@ -43,7 +43,7 @@ export const ROLES = {
 - `APP_STATEMENTS` lists one statement per resource, sorted by resource: `admin` and `settings` for the admin console and its settings, `auditLog` for its [audit log](/docs/features/users-admin#audit-log), `blog` for the blog posts (`read` for the list and the editor, `update` to save a draft and `publish` to open its pull request), `newsletter` for the subscribers and the issues, `page` for the landing preview under `/preview`, `product` for the products page, which lists the Polar catalogue, and for the product module, `category` for the category module's use cases, which no screen uses, `course` and `video` for the courses, and `order` for the orders. `license` covers the admin's [licence tools](/docs/features/licences#licence-tools-in-the-admin): assigning an order to an account, resending a purchase confirmation and revoking a licence.
 - `defaultStatements` from Better Auth add the `user` and `session` resources (such as `user: ["list", "set-role", "ban", "impersonate", "delete"]` and `session: ["list", "revoke"]`).
 - `admin` is granted every statement and Better Auth's admin statements. `editor` is granted `admin`, `blog`, `category`, `course`, `newsletter`, `page` and `video`: an editor works on the blog, the courses and the newsletter in the admin console, opens the landing preview and never reaches the users, the orders, the products or the business profile. `customer`, the default role for new users, is granted none.
-- A feature that a project leaves out takes its statements with it: `scripts/features.ts` names them, such as `APP_STATEMENTS.course`, and the pruning rule deletes them from the object ([Testing](/docs/conventions/testing#tests-follow-the-features)).
+- A feature that a project leaves out takes its statements with it: `src/platform/features/features.ts` names them, such as `APP_STATEMENTS.course`, and the pruning rule deletes them from the object ([Testing](/docs/conventions/testing#tests-follow-the-features)).
 - `ROLE_VALUES` types the `user.role` column and the role schemas in `user.zod.ts`, and `enforceInputPolicy` (`auth.hooks.ts`) accepts only one of these roles on Better Auth's `/admin/create-user`, `/admin/set-role` and `/admin/update-user`, so a request sent straight to `/api/auth` cannot store another role or several at once.
 - `Permission`, the type `authorized` and `hasPermission` take, is built from `APP_STATEMENTS`, so a statement or action that it does not declare does not compile.
 
@@ -93,7 +93,7 @@ export const Route = createFileRoute("/admin/courses")({
 
 ## Add a permission
 
-1. Add the action to the resource's statement in `APP_STATEMENTS`, or add the resource in its sorted place, for example `report: ["read", "export"]`. A feature that can be left out names a new resource in its `names` in `scripts/features.ts`, such as `APP_STATEMENTS.report`.
+1. Add the action to the resource's statement in `APP_STATEMENTS`, or add the resource in its sorted place, for example `report: ["read", "export"]`. A feature that can be left out names a new resource in its `names` in `src/platform/features/features.ts`, such as `APP_STATEMENTS.report`.
 2. Grant it in `ROLES`: `admin` receives the whole of `APP_STATEMENTS`, and a role that should get less is granted a subset.
 3. Require it in the server function: `.middleware([authorized({ report: ["export"] })])`.
 4. Test both the allowed and the `FORBIDDEN` case, in the owning feature's `src/integrations/better-auth/__test__/auth.access.<feature>.test.ts` and in the use case's tests.

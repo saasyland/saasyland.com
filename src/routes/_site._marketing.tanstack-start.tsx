@@ -7,6 +7,7 @@ import { useFormatter, useTranslations } from "use-intl/react"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
+import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 
 import { CLI_COMMAND, CLI_DRY_RUN_FLAG, CLI_INIT_COMMAND, SCAFFOLD_DIR } from "~/src/data/cli"
@@ -14,7 +15,6 @@ import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 import { REFUND_TERMS } from "~/src/data/refunds"
 
 import { docsPageLink } from "~/src/lib/docs-link"
-import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 import { buildWebPageStructuredDataHtml, pageHead } from "~/src/lib/seo"
 
 import { CliRoadmapLater, CliRoadmapNotes, CliRoadmapToday } from "~/src/presentation/components/custom/cli-roadmap"

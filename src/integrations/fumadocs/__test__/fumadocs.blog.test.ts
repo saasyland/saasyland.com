@@ -10,9 +10,9 @@ import {
 } from "~/src/integrations/fumadocs/fumadocs.blog"
 import type { BlogPost } from "~/src/integrations/fumadocs/fumadocs.indexes"
 
-import { BLOG_AUTHOR, BLOG_HIGHLIGHTS, BLOG_TAG, FEATURED_BLOG_POSTS } from "~/src/data/blog"
+import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 
-import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
+import { BLOG_AUTHOR, BLOG_HIGHLIGHTS, BLOG_TAG, FEATURED_BLOG_POSTS } from "~/src/data/blog"
 
 import { ROUTES } from "~/src/routes"
 

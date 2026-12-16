@@ -1,8 +1,6 @@
 import { posix } from "node:path"
 import type { ESTree } from "vite/rolldown/utils"
 
-import { firstDifference } from "~/src/lib/sort-order"
-
 import {
   BINDING_KIND,
   type ModuleBinding,
@@ -11,11 +9,13 @@ import {
   childNodes,
   nameOf,
   resolveSourceFile,
-} from "~/scripts/module-bindings"
-import { LINE_BREAK, applyEdits, editsOf, isRemoved } from "~/scripts/prune-edits"
-import { PACKAGE_FILE, pruneScripts } from "~/scripts/prune-scripts"
-import { FUNCTIONS, ancestorsOf, callUnit, emptiedUnit, isRemovableDeclarator, unitOf } from "~/scripts/prune-units"
-import { type ModuleMock, TEST_KIND, type TestCall, isTestFile, moduleMocksOf, testCallsOf } from "~/scripts/test-cases"
+} from "~/src/platform/features/module-bindings"
+import { LINE_BREAK, applyEdits, editsOf, isRemoved } from "~/src/platform/features/prune-edits"
+import { PACKAGE_FILE, pruneScripts } from "~/src/platform/features/prune-scripts"
+import { FUNCTIONS, ancestorsOf, callUnit, emptiedUnit, isRemovableDeclarator, unitOf } from "~/src/platform/features/prune-units"
+import { type ModuleMock, TEST_KIND, type TestCall, isTestFile, moduleMocksOf, testCallsOf } from "~/src/platform/features/test-cases"
+
+import { firstDifference } from "~/src/lib/sort-order"
 
 const CODE_FILE = /\.[cm]?[jt]sx?$/u
 const DECLARATION_FILE = ".d.ts"

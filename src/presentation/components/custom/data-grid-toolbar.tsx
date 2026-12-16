@@ -9,11 +9,12 @@ import { useTranslations } from "use-intl/react"
 import { columnLabel, exportValueOf, isDataColumn } from "~/src/integrations/tanstack-table/table.columns"
 import { DATA_GRID_DENSITIES, DATA_GRID_DENSITY, type DataGridDensity } from "~/src/integrations/tanstack-table/table.features"
 
+import { CSV_MEDIA_TYPE } from "~/src/modules/_core/constants/csv"
 import { SEARCH_MAX_LENGTH } from "~/src/modules/_core/constants/pagination"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
-import { CSV_MEDIA_TYPE, csvOf } from "~/src/lib/csv"
+import { csvOf } from "~/src/lib/csv"
 import { downloadFile } from "~/src/lib/download"
 
 import { Button, type ButtonVariantProps } from "~/src/presentation/components/shadcn/button"

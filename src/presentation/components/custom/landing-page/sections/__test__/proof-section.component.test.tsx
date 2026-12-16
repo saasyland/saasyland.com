@@ -8,11 +8,10 @@ import { redirectIfSignedIn } from "~/src/integrations/better-auth/auth.routes"
 import { starCountQuery } from "~/src/integrations/github/github.star-query"
 
 import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
+import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 import type { getCurrentSession } from "~/src/modules/session/use-cases/get-current-session"
 
 import { AUTH_COST_PER_USER } from "~/src/data/marketing"
-
-import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 
 import { ProofSection } from "~/src/presentation/components/custom/landing-page/sections/proof-section"
 

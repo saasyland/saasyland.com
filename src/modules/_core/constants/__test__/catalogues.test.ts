@@ -3,9 +3,8 @@ import { expect, it } from "vite-plus/test"
 import { COUNTRIES } from "~/src/modules/_core/constants/country"
 import { CURRENCY_CODES } from "~/src/modules/_core/constants/currency"
 import { LOCALES } from "~/src/modules/_core/constants/locale"
+import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 import { TIMEZONES } from "~/src/modules/_core/constants/timezone"
-
-import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 
 import { FLOW_FEATURE } from "~/e2e/data/flows"
 import countryNames from "~/messages/en-US/countries.json"

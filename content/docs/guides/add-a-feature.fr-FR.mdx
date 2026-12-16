@@ -6,7 +6,7 @@ metaTitle: "Ajouter une fonctionnalité de bout en bout"
 
 Une fonctionnalité touche généralement toutes les couches : un module de table, ses cas d’usage, une route, des composants de présentation, des messages et des tests. Les cours montrent le parcours complet : `src/modules/course`, `src/routes/admin.courses.index.tsx` et `src/presentation/components/custom/admin/courses/course-columns.tsx`.
 
-Une fonctionnalité qu’un projet peut omettre reçoit aussi une clé dans `FEATURE` et une entrée dans `FEATURES`, dans `scripts/features.ts`, avec ses `files`, ses `names` et ses `requires`, et rejoint un scénario de `FEATURE_SCENARIOS` ; `bun run check:features` prouve ensuite que le site se construit toujours sans elle ([Fonctionnalités optionnelles](/docs/testing/checks#optional-features)).
+Une fonctionnalité qu’un projet peut omettre reçoit aussi une clé dans `FEATURE` et une entrée dans `FEATURES`, dans `src/platform/features/features.ts`, avec ses `files`, ses `names` et ses `requires`, et rejoint un scénario de `FEATURE_SCENARIOS` ; `bun run check:features` prouve ensuite que le site se construit toujours sans elle ([Fonctionnalités optionnelles](/docs/testing/checks#optional-features)).
 
 ## 1. Modéliser les données
 
@@ -17,7 +17,7 @@ Si la fonctionnalité enregistre de nouvelles données, ajoutez un module pour s
 
 ## 2. Décider qui peut faire quoi
 
-Ajoutez les nouvelles actions à la déclaration de la ressource dans `APP_STATEMENTS` (`src/integrations/better-auth/auth.access.ts`) et attribuez-les aux rôles dans `ROLES` ; une fonctionnalité qui peut être omise nomme une nouvelle ressource dans ses `names`, dans `scripts/features.ts`.
+Ajoutez les nouvelles actions à la déclaration de la ressource dans `APP_STATEMENTS` (`src/integrations/better-auth/auth.access.ts`) et attribuez-les aux rôles dans `ROLES` ; une fonctionnalité qui peut être omise nomme une nouvelle ressource dans ses `names`, dans `src/platform/features/features.ts`.
 
 - [Rôles et permissions](/docs/guides/roles-and-permissions)
 
@@ -30,7 +30,7 @@ Ajoutez un cas d’usage par opération, avec son middleware, son validateur, so
 
 ## 4. Ajouter la route
 
-1. Déclarez le chemin dans `src/routes.ts` et ses entrées de menu dans les listes de `src/data/navigation.ts`, chacune avec la clé complète de son libellé, et nommez les chemins d’une fonctionnalité optionnelle dans ses `names` de `scripts/features.ts` (voir [Chemins et navigation](/docs/conventions/routes#paths-and-navigation)).
+1. Déclarez le chemin dans `src/routes.ts` et ses entrées de menu dans les listes de `src/data/navigation.ts`, chacune avec la clé complète de son libellé, et nommez les chemins d’une fonctionnalité optionnelle dans ses `names` de `src/platform/features/features.ts` (voir [Chemins et navigation](/docs/conventions/routes#paths-and-navigation)).
 2. Créez un fichier de route plat pour la page : `src/routes/admin.<feature>.tsx` sous le layout d’administration, `src/routes/app.<feature>.tsx` sous le layout du client connecté ou `src/routes/_site._marketing.<page>.tsx` pour une page publique.
 3. Respectez la convention des routes : `const NAMESPACE`, `staticData: { namespaces: [NAMESPACE] }`, `head: pageHead(ROUTES.X)`, un loader qui attend métadonnées, messages et données de la première partie de sa réponse dans un seul `Promise.all` et diffuse le reste en streaming dans les squelettes de la page, et le squelette propre à la page comme `pendingComponent`, que le squelette du layout affiche aussi quand on arrive dans le layout depuis une autre partie du site (voir [Squelettes de chargement](/docs/architecture/delivery-layer#squelettes-de-chargement)).
 4. Le garde `beforeLoad` du layout (`requireAdmin` pour `/admin`, `requireSignedIn` pour `/app`) protège la page. Les fonctions serveur autorisent malgré tout chaque appel elles-mêmes.

@@ -12,11 +12,11 @@ import { MotionProvider } from "~/src/providers/motion-provider"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
+import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
+
 import { CLI_GENERATION, CLI_GENERATION_VALUES, CLI_INIT_COMMAND } from "~/src/data/cli"
 import { BILLING_GENERATION } from "~/src/data/marketing"
 import { FEATURE_STATUS } from "~/src/data/navigation.constants"
-
-import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 
 import { PostCta } from "~/src/presentation/components/custom/blog/post-cta"
 import { CliSection } from "~/src/presentation/components/custom/landing-page/sections/cli-section"

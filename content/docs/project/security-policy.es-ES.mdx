@@ -15,7 +15,7 @@ Nunca informes de una vulnerabilidad en una issue, un pull request o un comentar
 
 Indica qué está afectado (una URL, una ruta, una función de servidor, un archivo o un comando de la CLI), los pasos para reproducirlo o una prueba de concepto, el impacto (qué puede leer, cambiar o hacer un atacante) y el commit o la versión que probaste. Escribe en inglés o en polaco.
 
-El sitio publica el mismo contacto en <RepositoryFact name="securityTxtPath" />, con el formato de RFC 9116, los idiomas <RepositoryFact name="securityTxtLanguages" /> y un enlace a esta página. El build escribe el archivo a partir de `src/lib/security-txt.ts`, y `security-txt.test.ts` falla cuando su fecha `Expires` ya ha pasado o queda a más de un año, así que se renueva antes de quedar obsoleto.
+El sitio publica el mismo contacto en <RepositoryFact name="securityTxtPath" />, con el formato de RFC 9116, los idiomas <RepositoryFact name="securityTxtLanguages" /> y un enlace a esta página. El build escribe el archivo a partir de `src/modules/_core/constants/security-txt.ts`, y `security-txt.test.ts` falla cuando su fecha `Expires` ya ha pasado o queda a más de un año, así que se renueva antes de quedar obsoleto.
 
 ## Qué ocurre después de informar [#after-you-report]
 

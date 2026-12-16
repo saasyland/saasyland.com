@@ -15,7 +15,7 @@ Nunca relate uma vulnerabilidade em uma issue, um pull request ou um comentário
 
 Informe o que é afetado (uma URL, rota, função de servidor, arquivo ou comando da CLI), os passos para reproduzir o problema ou uma prova de conceito, o impacto (o que um atacante pode ler, alterar ou fazer) e o commit ou a versão que você testou. Escreva em inglês ou em polonês.
 
-O site publica o mesmo contato em <RepositoryFact name="securityTxtPath" />, no formato da RFC 9116, com os idiomas <RepositoryFact name="securityTxtLanguages" /> e um link para esta página. O build grava o arquivo a partir de `src/lib/security-txt.ts`, e o `security-txt.test.ts` falha quando a data de `Expires` já passou ou fica a mais de um ano, então o arquivo é renovado antes de ficar desatualizado.
+O site publica o mesmo contato em <RepositoryFact name="securityTxtPath" />, no formato da RFC 9116, com os idiomas <RepositoryFact name="securityTxtLanguages" /> e um link para esta página. O build grava o arquivo a partir de `src/modules/_core/constants/security-txt.ts`, e o `security-txt.test.ts` falha quando a data de `Expires` já passou ou fica a mais de um ano, então o arquivo é renovado antes de ficar desatualizado.
 
 ## O que acontece depois do relato [#after-you-report]
 

@@ -4,12 +4,12 @@ import { describe, expect, it } from "vite-plus/test"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { ROUTE_PATHS } from "~/src/modules/_core/constants/route-paths"
 
 import { MOVED_PAGES } from "~/src/data/moved-pages"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
 import { findMovedPage, redirectToMovedPage } from "~/src/lib/moved-pages"
-import { ROUTE_PATHS } from "~/src/lib/route-paths"
 
 import { ROUTES } from "~/src/routes"
 

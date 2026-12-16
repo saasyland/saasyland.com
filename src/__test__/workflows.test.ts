@@ -5,6 +5,7 @@ import { describe, expect, it } from "vite-plus/test"
 import { parse } from "yaml"
 import * as zod from "zod"
 
+import { FEATURE_SCENARIO } from "~/src/platform/features/features"
 import { importClosure, importSpecifiers } from "~/src/platform/testing/lib/import-closure"
 
 import { POLAR_SERVER } from "~/src/integrations/polar/polar.boot"
@@ -13,7 +14,6 @@ import { DEPLOYED_HOSTS, ENVIRONMENT } from "~/src/modules/_core/constants/api"
 import { LICENSE_TIERS } from "~/src/modules/license/license.constants"
 
 import { CLI_TEST_LICENSE_KEY_SECRET } from "~/scripts/cli-journey"
-import { FEATURE_SCENARIO } from "~/scripts/features"
 import { COMMIT, RELEASE_TAG, actionReferences, workflowPaths } from "~/scripts/github-actions"
 import { PLAYWRIGHT_DISTRIBUTION, PLAYWRIGHT_IMAGE_OUTPUT, declaredPlaywrightImage, playwrightImage } from "~/scripts/playwright-image"
 import { REPORT_MODE } from "~/scripts/report-updates"
@@ -432,7 +432,7 @@ describe(CI_WORKFLOW, () => {
     expect(jobOf(CI, "e2e-webkit")).toContain(`uses: ./${E2E_WORKFLOW}`)
   })
 
-  it("fails the run when the site does not check without the features of a scenario in scripts/features.ts, one job per scenario", () => {
+  it("fails the run when the site does not check without the features of a scenario in src/platform/features/features.ts, one job per scenario", () => {
     const features = jobOf(CI, "features")
 
     expect(scenariosOf(features)).toStrictEqual(Object.values(FEATURE_SCENARIO))

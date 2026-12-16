@@ -15,7 +15,7 @@ metaTitle: "セキュリティポリシー：脆弱性の報告方法"
 
 影響を受ける対象（URL、ルート、サーバー関数、ファイル、CLI のコマンド）、再現手順または概念実証、影響（攻撃者が何を読み取り、変更し、実行できるか）、テストしたコミットまたはリリースを記載してください。英語またはポーランド語で書いてください。
 
-サイトは同じ連絡先を <RepositoryFact name="securityTxtPath" /> で RFC 9116 の形式で公開しており、言語 <RepositoryFact name="securityTxtLanguages" /> とこのページへのリンクを記載しています。ビルドが `src/lib/security-txt.ts` からこのファイルを書き出し、`Expires` の日付が過ぎたとき、または 1 年より先になったときは `security-txt.test.ts` が失敗するため、古くなる前に更新されます。
+サイトは同じ連絡先を <RepositoryFact name="securityTxtPath" /> で RFC 9116 の形式で公開しており、言語 <RepositoryFact name="securityTxtLanguages" /> とこのページへのリンクを記載しています。ビルドが `src/modules/_core/constants/security-txt.ts` からこのファイルを書き出し、`Expires` の日付が過ぎたとき、または 1 年より先になったときは `security-txt.test.ts` が失敗するため、古くなる前に更新されます。
 
 ## 報告後の流れ [#after-you-report]
 

@@ -5,7 +5,8 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { starCountQuery } from "~/src/integrations/github/github.star-query"
 
-import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
+import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
+
 import { buildTitle } from "~/src/lib/seo"
 
 import openSourceMessages from "~/messages/en-US/pages.open-source.json"

@@ -32,7 +32,7 @@ vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (im
   return { ...actual, getCurrentSessionQuery: { ...actual.getCurrentSessionQuery, queryFn: sessionRequest } }
 })
 
-vi.mock(import("~/src/lib/repository-facts"), async (importOriginal) => {
+vi.mock(import("~/src/modules/_core/constants/repository-facts"), async (importOriginal) => {
   const { REPOSITORY_FACTS } = await importOriginal()
   return { REPOSITORY_FACTS: Object.assign(facts, REPOSITORY_FACTS) }
 })

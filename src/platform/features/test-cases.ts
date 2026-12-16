@@ -1,6 +1,6 @@
 import type { ESTree } from "vite/rolldown/utils"
 
-import { BINDING_KIND, type SourceModule } from "~/scripts/module-bindings"
+import { BINDING_KIND, type SourceModule } from "~/src/platform/features/module-bindings"
 
 export const TEST_KIND = { CASE: "case", GROUP: "group", HOOK: "hook", STEP: "step" } as const
 

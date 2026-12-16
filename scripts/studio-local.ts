@@ -2,10 +2,9 @@ import { spawn } from "bun"
 import process from "node:process"
 
 import { PACKAGE_EXECUTABLE, packageExecutable } from "~/src/platform/executables"
+import { localDatabaseFile } from "~/src/platform/local-database"
 
 import { LOCAL_DATABASE_FILE_VARIABLE } from "~/src/integrations/drizzle-orm/drizzle.config"
-
-import { localDatabaseFile } from "~/scripts/local-database"
 
 const DRIZZLE_CONFIG = "src/integrations/drizzle-orm/drizzle.config.ts"
 

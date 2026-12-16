@@ -16,14 +16,12 @@ import { APP_NAME } from "~/src/presentation/branding"
 export const seedLocalAdmin = async (): Promise<string> => {
   const { db } = await import("~/src/integrations/drizzle-orm/drizzle.database")
   const password = strictPasswordSchema.parse(process.env[LOCAL_ADMIN.PASSWORD_VARIABLE] ?? LOCAL_ADMIN.DEFAULT_PASSWORD)
-  const [admin] = await db
+  const admin = await db
     .insert(user)
     .values({ email: LOCAL_ADMIN.EMAIL, emailVerified: true, id: v7(), name: APP_NAME, role: ROLE_CODES.ADMIN })
     .onConflictDoUpdate({ set: { emailVerified: true, role: ROLE_CODES.ADMIN }, target: user.email })
     .returning({ id: user.id })
-  if (admin === undefined) {
-    throw new Error(`Could not create ${LOCAL_ADMIN.EMAIL}`)
-  }
+    .get()
 
   const credential = and(eq(account.userId, admin.id), eq(account.providerId, AUTH_PROVIDER.CREDENTIAL))
   await db.batch([

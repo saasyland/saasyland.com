@@ -2,9 +2,6 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
 import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
-
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-
 import {
   BUNFIG,
   BUN_LOCK,
@@ -21,7 +18,10 @@ import {
   readMinimumReleaseAge,
   readScriptTools,
   settledVersion,
-} from "~/scripts/dependencies"
+} from "~/src/platform/toolchain/dependencies"
+
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+
 import { createSkillsRepository } from "~/src/__test__/fixtures/skills-repository"
 
 const RESEND = "resend"
@@ -170,6 +170,15 @@ describe("settledVersion", () => {
     const versions = { "1.2.0": SETTLED, "1.3.0": SETTLED, "1.3.1-beta.1": SETTLED, "1.4.0": FRESH, "2.0.0-rc.1": SETTLED }
 
     expect(settledVersion(SDK, packument("1.4.0", versions), RELEASED_BY)).toBe("1.3.0")
+  })
+
+  it("picks the highest version, not the one published last, when a backport follows a newer release", () => {
+    const publishedInOrder = Object.fromEntries([
+      ["1.3.0", SETTLED],
+      ["1.2.9", SETTLED],
+    ])
+
+    expect(settledVersion(SDK, packument("1.3.0", publishedInOrder), RELEASED_BY)).toBe("1.3.0")
   })
 
   it("keeps a prerelease that the latest tag points at", () => {

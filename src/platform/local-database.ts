@@ -1,6 +1,7 @@
 import { createHash, createHmac } from "node:crypto"
 import { existsSync } from "node:fs"
 import { join } from "node:path"
+import process from "node:process"
 
 import { databaseId } from "~/src/platform/cloudflare-config"
 import { LOCAL_STATE, LOCAL_STATE_VERSION } from "~/src/platform/local-server"
@@ -21,9 +22,9 @@ const durableObjectIdFromName = (uniqueKey: string, name: string): string => {
 
 export const databaseFile = (id: string): string => join(LOCAL_D1_DIRECTORY, `${durableObjectIdFromName(D1_OBJECT_CLASS, id)}.sqlite`)
 
-export const localDatabaseFile = (): string => {
+export const localDatabaseFile = (root = process.cwd()): string => {
   const file = databaseFile(databaseId(ENVIRONMENT.DEVELOPMENT))
-  if (!existsSync(file)) {
+  if (!existsSync(join(root, file))) {
     throw new Error(`The local database ${file} does not exist yet. Run bun run db:reset:local first.`)
   }
 

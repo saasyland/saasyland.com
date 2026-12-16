@@ -54,7 +54,7 @@ Por eso una palabra que solo aparece en otro sitio, como un término del glosari
 
 ## Un solo tratamiento [#one-form-of-address]
 
-Cada idioma trata al lector de una sola forma, en cada mensaje, correo, página legal, página de la documentación, entrada del blog y entrada del changelog: la forma que usan las herramientas para desarrolladores en ese idioma. `FORMS_OF_ADDRESS` en `scripts/forms-of-address.ts` nombra la forma de cada idioma y enumera las formas que la contradicen, y `scripts/check-message-formats.ts` y `scripts/check-content.ts` fallan cuando una traducción usa alguna fuera del código, de los destinos de los enlaces y de las citas japonesas entre 「」.
+Cada idioma trata al lector de una sola forma, en cada mensaje, correo, página legal, página de la documentación, entrada del blog y entrada del changelog: la forma que usan las herramientas para desarrolladores en ese idioma. `FORMS_OF_ADDRESS` en `src/platform/translations/forms-of-address.ts` nombra la forma de cada idioma y enumera las formas que la contradicen, y `scripts/check-message-formats.ts` y `scripts/check-content.ts` fallan cuando una traducción usa alguna fuera del código, de los destinos de los enlaces y de las citas japonesas entre 「」.
 
 <RepositoryTable
   name="formsOfAddress"
@@ -78,7 +78,7 @@ El alemán tutea con du, en minúscula como recomienda el Duden, también en las
 
 ## Espacios de no separación [#no-break-spaces]
 
-Un separador o una raya nunca empiezan una línea, y el francés pone un espacio delante de algunos signos de puntuación y dentro de sus comillas. El espacio delante de esos signos tiene que ser de no separación, U+00A0, o el signo puede quedarse solo al principio de la línea siguiente. `NO_BREAK_SPACES` en `scripts/no-break-spaces.ts` enumera, para cada idioma, los signos que lo llevan delante o detrás: en todos los idiomas el separador `·` y las rayas `–` y `—`, en francés su puntuación, y en alemán, español y francés el signo de porcentaje. `scripts/check-message-formats.ts` falla con un mensaje que pone ahí un espacio normal o el espacio estrecho de no separación, U+202F, que Geist, la tipografía del sitio, no tiene.
+Un separador o una raya nunca empiezan una línea, y el francés pone un espacio delante de algunos signos de puntuación y dentro de sus comillas. El espacio delante de esos signos tiene que ser de no separación, U+00A0, o el signo puede quedarse solo al principio de la línea siguiente. `NO_BREAK_SPACES` en `src/platform/translations/no-break-spaces.ts` enumera, para cada idioma, los signos que lo llevan delante o detrás: en todos los idiomas el separador `·` y las rayas `–` y `—`, en francés su puntuación, y en alemán, español y francés el signo de porcentaje. `scripts/check-message-formats.ts` falla con un mensaje que pone ahí un espacio normal o el espacio estrecho de no separación, U+202F, que Geist, la tipografía del sitio, no tiene.
 
 <RepositoryTable name="noBreakSpaces" columns={["Idioma", "Delante", "Detrás"]} />
 

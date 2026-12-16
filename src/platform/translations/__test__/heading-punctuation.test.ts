@@ -2,19 +2,19 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
 
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
-
-import { codeUnitOrder } from "~/src/lib/sort-order"
-
 import {
   HEADING_STYLES,
   LABEL_STYLE,
   SENTENCE_ENDINGS,
   headingEndingProblems,
   unpunctuatedEndingProblems,
-} from "~/scripts/heading-punctuation"
+} from "~/src/platform/translations/heading-punctuation"
 
-const STYLESHEET = readFileSync(join(import.meta.dirname, "../presentation/styles/globals.css"), "utf8")
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
+
+import { codeUnitOrder } from "~/src/lib/sort-order"
+
+const STYLESHEET = readFileSync(join(import.meta.dirname, "../../../presentation/styles/globals.css"), "utf8")
 
 const HEADING_PROBLEM = "is a heading of a marketing page, so it ends with “.”, “?”, “!” in en-US"
 

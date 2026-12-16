@@ -54,7 +54,7 @@ A word used only elsewhere, such as a glossary term or a string inside another c
 
 ## One form of address
 
-Every locale addresses the reader one way, in every message, email, legal page, docs page, blog post and changelog entry: the form that developer tools use in that language. `FORMS_OF_ADDRESS` in `scripts/forms-of-address.ts` names the form of each locale and lists the forms that contradict it, and `scripts/check-message-formats.ts` and `scripts/check-content.ts` fail when a translation uses one of them outside code, link targets and Japanese 「」 quotations.
+Every locale addresses the reader one way, in every message, email, legal page, docs page, blog post and changelog entry: the form that developer tools use in that language. `FORMS_OF_ADDRESS` in `src/platform/translations/forms-of-address.ts` names the form of each locale and lists the forms that contradict it, and `scripts/check-message-formats.ts` and `scripts/check-content.ts` fail when a translation uses one of them outside code, link targets and Japanese 「」 quotations.
 
 <RepositoryTable
   name="formsOfAddress"
@@ -70,7 +70,7 @@ German says du, in lowercase as Duden recommends, and the legal pages do too: th
 
 ## No-break spaces
 
-A separator or a dash never starts a line, and French puts a space before some punctuation marks and inside its quotation marks. The space before such a mark has to be a no-break space, U+00A0, or the mark can start the next line on its own. `NO_BREAK_SPACES` in `scripts/no-break-spaces.ts` lists the marks of each locale that take one before or after them: the separator `·` and the dashes `–` and `—` in every locale, French punctuation in French, and the percent sign in German, Spanish and French. `scripts/check-message-formats.ts` fails a message that puts an ordinary space there, or the narrow no-break space, U+202F, which Geist, the site's typeface, has no glyph for.
+A separator or a dash never starts a line, and French puts a space before some punctuation marks and inside its quotation marks. The space before such a mark has to be a no-break space, U+00A0, or the mark can start the next line on its own. `NO_BREAK_SPACES` in `src/platform/translations/no-break-spaces.ts` lists the marks of each locale that take one before or after them: the separator `·` and the dashes `–` and `—` in every locale, French punctuation in French, and the percent sign in German, Spanish and French. `scripts/check-message-formats.ts` fails a message that puts an ordinary space there, or the narrow no-break space, U+202F, which Geist, the site's typeface, has no glyph for.
 
 <RepositoryTable name="noBreakSpaces" columns={["Locale", "Before", "After"]} />
 

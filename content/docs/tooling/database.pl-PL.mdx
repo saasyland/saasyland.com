@@ -78,14 +78,14 @@ bun run db:seed:local
 bun run dev
 ```
 
-Oba polecenia najpierw stosują jeszcze niezastosowane migracje do lokalnej bazy danych. Aby zacząć od pustej bazy, przed wczytaniem danych początkowych uruchom `bun run db:reset:local`; przed `db:reset:local` zatrzymaj serwer deweloperski. `db:seed:local` (`scripts/seed-local.ts`) uruchamia bindingi D1, KV i R2 trybu `development` przez `scripts/local-platform.ts`, który uruchamia je w Miniflare na podstawie `cloudflare.config.ts`, na lokalnym stanie serwera deweloperskiego, zapisuje poniższe dane i można go uruchomić ponownie w dowolnym momencie; zmienia tylko to, co się różni:
+Oba polecenia najpierw stosują jeszcze niezastosowane migracje do lokalnej bazy danych. Aby zacząć od pustej bazy, przed wczytaniem danych początkowych uruchom `bun run db:reset:local`; przed `db:reset:local` zatrzymaj serwer deweloperski. `db:seed:local` (`scripts/seed-local.ts`) uruchamia bindingi D1, KV i R2 trybu `development` przez `src/platform/local-platform.ts`, który uruchamia je w Miniflare na podstawie `cloudflare.config.ts`, na lokalnym stanie serwera deweloperskiego, zapisuje poniższe dane i można go uruchomić ponownie w dowolnym momencie; zmienia tylko to, co się różni:
 
 - Administratora, <RepositoryFact name="localAdminEmail" />, ze zweryfikowanym adresem e-mail. Jego hasło to `LOCAL_ADMIN_PASSWORD` z `.env.development` albo <RepositoryFact name="localAdminPassword" />, gdy nie jest ustawione, i musi spełniać reguły rejestracji. Każde uruchomienie ustawia hasło ponownie. Użyj hasła, które istnieje tylko na Twoim komputerze, nigdy produkcyjnego: dane początkowe trafiają wyłącznie do lokalnej bazy danych.
 - Program kursów z `content/courses/saasy-land-courses.json`, zaimportowany przez `planCourseImport` i `applyCourseImport` z `src/modules/course/course.transfer.ts`, ten sam kod co **Importuj** w panelu administracyjnym. Jego lekcje nie mają jeszcze filmów, więc są oznaczone jako [w trakcie nagrywania](/docs/features/courses#being-recorded).
 - Okładki z `content/courses/covers/`, nazwane slugiem, dla kursów, które ich nie mają: każdy rozmiar trafia do lokalnego bucketu `MEDIA`, a kurs dostaje klucz okładki, więc lokalny katalog wygląda jak produkcyjny.
 - Licencje, zamówienie bez licencji i paczkę szablonów CLI z testowych danych początkowych (`e2e/data/license.seed.ts`), dzięki czemu pulpit administracyjny i strony licencji mają dane o realistycznym kształcie. Konta ich klientów używają hasła <RepositoryFact name="testPassword" />.
 
-Każda z tych części to jeden element `LOCAL_SEEDS` w `scripts/seed-local.ts`, zapisany w pliku swojej funkcji: administrator w `scripts/seed-local-admin.ts`, program kursów i okładki w `scripts/seed-local-courses.ts`, a licencje w `e2e/data/license.seed.ts`. Witryna zbudowana bez danej funkcji nie ma jej elementu i zapisuje resztę.
+Każda z tych części to jeden element `LOCAL_SEEDS` w `scripts/seed-local.ts`, zapisany w pliku swojej funkcji: administrator w `src/platform/seed-local-admin.ts`, program kursów i okładki w `src/platform/seed-local-courses.ts`, a licencje w `e2e/data/license.seed.ts`. Witryna zbudowana bez danej funkcji nie ma jej elementu i zapisuje resztę.
 
 Zaloguj się pod `/auth/sign-in` na <RepositoryFact name="devServerOrigin" /> jako administrator i otwórz `/admin/courses`, aby zobaczyć kursy.
 
@@ -102,7 +102,7 @@ vp exec cf auth login
 bun run courses:sync:preview
 ```
 
-`scripts/sync-courses.ts` łączy się z D1 tak jak `admin:grant:*`, przez `cf d1 raw` i wspólny `scripts/d1-execute.ts`, który przekazuje `cf` identyfikator bazy danego trybu i instrukcje przez `--batch`, w paczkach nie większych niż `BATCH_MAX_BYTES`. Do produkcji wysyła wyłącznie instrukcje `SELECT`, a na preview zapisuje tym samym `cf d1 raw --batch`. Kopiuje wiersz po wierszu, razem z ich identyfikatorami i znacznikami czasu:
+`scripts/sync-courses.ts` łączy się z D1 tak jak `admin:grant:*`, przez `cf d1 raw` i wspólny `src/platform/d1-execute.ts`, który przekazuje `cf` identyfikator bazy danego trybu i instrukcje przez `--batch`, w paczkach nie większych niż `BATCH_MAX_BYTES`. Do produkcji wysyła wyłącznie instrukcje `SELECT`, a na preview zapisuje tym samym `cf d1 raw --batch`. Kopiuje wiersz po wierszu, razem z ich identyfikatorami i znacznikami czasu:
 
 - każdy opublikowany kurs z jego rozdziałami, lekcjami i ich załącznikami w postaci linków; wiersz, który preview już ma, jest aktualizowany po identyfikatorze, więc drugie uruchomienie nie zmienia niczego, czego nie zmieniono na produkcji.
 

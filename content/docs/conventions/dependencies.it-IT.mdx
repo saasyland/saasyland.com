@@ -20,7 +20,7 @@ bun run deps:update
 1. `vp migrate` dell’ultima release di Vite+ abbastanza vecchia quando è più recente del `vite-plus` in `package.json`, che aggiorna insieme `vite-plus`, l’alias `vite` e `vitest`;
 2. `bun update --latest` per ogni dipendenza dichiarata con un intervallo `^` o `~`, che la porta all’ultima release abbastanza vecchia, anche a una nuova major, e mantiene l’intervallo;
 3. `bun run skills:update`, che porta le [skill per agenti](/docs/tooling/agent-skills) agli ultimi commit delle loro sorgenti e registra le versioni dei pacchetti che documentano;
-4. `scripts/github-actions.ts`, che legge con `git ls-remote` i tag di release del repository di ogni action in `.github/workflows/` e `.github/actions/`, prende l’ultima release stabile, segue un tag annotato fino al suo commit e riscrive ogni `uses:` con quel commit e quel tag ([CI/CD](/docs/testing/ci)).
+4. `src/platform/toolchain/github-actions.ts`, che legge con `git ls-remote` i tag di release del repository di ogni action in `.github/workflows/` e `.github/actions/`, prende l’ultima release stabile, segue un tag annotato fino al suo commit e riscrive ogni `uses:` con quel commit e quel tag ([CI/CD](/docs/testing/ci)).
 
 Lascia invariate le versioni fissate in modo esatto, perché il motivo di ciascuna è spiegato in questa pagina, e alla fine elenca ogni pacchetto con versione fissata per cui esiste una release più recente. `bun run check` fallisce se un pacchetto documentato da una skill è stato aggiornato dopo l’ultimo `skills:update`, così dipendenze e skill non possono disallinearsi. Ogni settimana il workflow `updates.yml` elenca gli aggiornamenti disponibili in una sola issue GitHub; vedi [CI/CD](/docs/testing/ci#updates).
 
@@ -35,7 +35,7 @@ Poi, per ogni pacchetto aggiornato:
 
 `bunfig.toml` imposta `minimumReleaseAge` sotto `[install]`, quindi Bun non risolve nessuna versione pubblicata da meno di <RepositoryFact name="minimumReleaseAgeDays" unit="day" />: `bun install`, `bun add`, `bun update --latest` e `bun outdated` prendono l’ultima release abbastanza vecchia, per le dipendenze dirette come per quelle transitive ([Bun](https://bun.com/docs/pm/cli/install)). Una release malevola di solito viene scoperta e ritirata in poche ore. L’11 maggio 2026 sono state pubblicate con malware 84 versioni di 42 pacchetti `@tanstack/*` tra le 19:20 e le 19:26 UTC, rimaste disponibili per circa tre ore ([Snyk](https://snyk.io/blog/tanstack-npm-packages-compromised), CVE-2026-45321); il periodo di attesa tiene una release del genere fuori da `bun.lock` finché il registro non l’ha rimossa.
 
-`scripts/dependencies.ts` legge la stessa impostazione, quindi `bun run deps:update` avvia `vp migrate` dall’ultima release di Vite+ abbastanza vecchia e segnala un pacchetto fissato solo quando una release del genere esiste, e la issue settimanale degli aggiornamenti elenca le stesse versioni. Le versioni già presenti in `bun.lock` restano invariate, quindi `bun install --frozen-lockfile` in CI non cambia. Le GitHub Actions e le skill per agenti sono fissate a commit e si spostano solo nella pull request preparata da `deps:update` o `skills:update`.
+`src/platform/toolchain/dependencies.ts` legge la stessa impostazione, quindi `bun run deps:update` avvia `vp migrate` dall’ultima release di Vite+ abbastanza vecchia e segnala un pacchetto fissato solo quando una release del genere esiste, e la issue settimanale degli aggiornamenti elenca le stesse versioni. Le versioni già presenti in `bun.lock` restano invariate, quindi `bun install --frozen-lockfile` in CI non cambia. Le GitHub Actions e le skill per agenti sono fissate a commit e si spostano solo nella pull request preparata da `deps:update` o `skills:update`.
 
 Il periodo di attesa ritarda un aggiornamento e non riporta nulla a una versione precedente. Quando una correzione di sicurezza è più recente del periodo di attesa, chiedi la sua versione esatta con `bun add <package>@<version>`, che Bun installa senza controllare l’età, e spiega il motivo nella pull request.
 
@@ -106,7 +106,7 @@ GitHub ha ritirato l’avviso su `deepmerge` 4.3.1 (GHSA-gcqx-w48m-w2h4), portat
 
 ### Eccezioni [#audit-exceptions]
 
-Un avviso che non ha ancora una correzione, di solito in un pacchetto transitivo, riceve un’eccezione in `AUDIT_EXCEPTIONS` (`scripts/dependency-audit.ts`), l’unica lista delle eccezioni, aggiunta in una pull request dedicata e revisionata come qualsiasi altra modifica. Ogni voce indica l’avviso GitHub (`advisory`) e il pacchetto (`package`), spiega perché l’avviso è accettato finché non arriva una correzione (`reason`) e riporta la data della revisione (`reviewedOn`), la data in cui l’eccezione scade (`expiresOn`) e un link alla issue o alla pull request upstream che segue la correzione (`tracking`). La scansione fallisce per un’eccezione:
+Un avviso che non ha ancora una correzione, di solito in un pacchetto transitivo, riceve un’eccezione in `AUDIT_EXCEPTIONS` (`src/platform/toolchain/dependency-audit.ts`), l’unica lista delle eccezioni, aggiunta in una pull request dedicata e revisionata come qualsiasi altra modifica. Ogni voce indica l’avviso GitHub (`advisory`) e il pacchetto (`package`), spiega perché l’avviso è accettato finché non arriva una correzione (`reason`) e riporta la data della revisione (`reviewedOn`), la data in cui l’eccezione scade (`expiresOn`) e un link alla issue o alla pull request upstream che segue la correzione (`tracking`). La scansione fallisce per un’eccezione:
 
 - scaduta: rivedila con nuove date o rimuovila;
 - che dura più di <RepositoryFact name="auditExceptionMaxDays" unit="day" /> dalla revisione, o la cui data di revisione è nel futuro;
@@ -128,7 +128,7 @@ Queste righe, e lo stesso alias `vite` e la stessa versione di `vitest` sotto `o
 
 ## Aggiungere una dipendenza
 
-Verifica prima se un pacchetto già presente in `package.json` fa il lavoro, così per ogni esigenza resta una sola libreria. Aggiungi una dipendenza di runtime con `bun add`, uno strumento con `bun add --dev`, e usa la skill per agenti del fornitore da `skills-lock.json` quando esiste (vedi [Skill per agenti](/docs/tooling/agent-skills)). Quando una skill di un fornitore documenta il nuovo pacchetto, aggiungi il pacchetto alla sua sorgente in `SKILL_SOURCES` (`scripts/skills.ts`) ed esegui `bun run skills:update`.
+Verifica prima se un pacchetto già presente in `package.json` fa il lavoro, così per ogni esigenza resta una sola libreria. Aggiungi una dipendenza di runtime con `bun add`, uno strumento con `bun add --dev`, e usa la skill per agenti del fornitore da `skills-lock.json` quando esiste (vedi [Skill per agenti](/docs/tooling/agent-skills)). Quando una skill di un fornitore documenta il nuovo pacchetto, aggiungi il pacchetto alla sua sorgente in `SKILL_SOURCES` (`src/platform/toolchain/skills.ts`) ed esegui `bun run skills:update`.
 
 ## Pagine correlate
 

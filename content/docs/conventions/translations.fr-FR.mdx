@@ -54,7 +54,7 @@ Un mot qui n’apparaît qu’ailleurs, comme un terme du glossaire ou une chaî
 
 ## Une seule forme d’adresse [#one-form-of-address]
 
-Chaque locale s’adresse au lecteur d’une seule façon, dans chaque message, e-mail, page juridique, page de documentation, article de blog et entrée du changelog : la forme qu’emploient les outils de développement dans cette langue. `FORMS_OF_ADDRESS` dans `scripts/forms-of-address.ts` nomme la forme de chaque locale et liste les formes qui la contredisent, et `scripts/check-message-formats.ts` et `scripts/check-content.ts` échouent lorsqu’une traduction en emploie une en dehors du code, des cibles de liens et des citations japonaises entre 「」.
+Chaque locale s’adresse au lecteur d’une seule façon, dans chaque message, e-mail, page juridique, page de documentation, article de blog et entrée du changelog : la forme qu’emploient les outils de développement dans cette langue. `FORMS_OF_ADDRESS` dans `src/platform/translations/forms-of-address.ts` nomme la forme de chaque locale et liste les formes qui la contredisent, et `scripts/check-message-formats.ts` et `scripts/check-content.ts` échouent lorsqu’une traduction en emploie une en dehors du code, des cibles de liens et des citations japonaises entre 「」.
 
 <RepositoryTable
   name="formsOfAddress"
@@ -78,7 +78,7 @@ L’allemand tutoie avec du, en minuscule comme le recommande le Duden, y compri
 
 ## Espaces insécables [#no-break-spaces]
 
-Un séparateur ou un tiret ne commence jamais une ligne, et le français met une espace avant certains signes de ponctuation et à l’intérieur de ses guillemets. L’espace placée avant un tel signe doit être insécable, U+00A0, sinon le signe peut se retrouver seul au début de la ligne suivante. `NO_BREAK_SPACES` dans `scripts/no-break-spaces.ts` liste, pour chaque locale, les signes qui en prennent une avant ou après eux : dans toutes les locales le séparateur `·` et les tirets `–` et `—`, en français sa ponctuation, et en allemand, en espagnol et en français le signe pour cent. `scripts/check-message-formats.ts` échoue sur un message qui y met une espace ordinaire ou l’espace fine insécable, U+202F, dont Geist, la police du site, n’a pas le glyphe.
+Un séparateur ou un tiret ne commence jamais une ligne, et le français met une espace avant certains signes de ponctuation et à l’intérieur de ses guillemets. L’espace placée avant un tel signe doit être insécable, U+00A0, sinon le signe peut se retrouver seul au début de la ligne suivante. `NO_BREAK_SPACES` dans `src/platform/translations/no-break-spaces.ts` liste, pour chaque locale, les signes qui en prennent une avant ou après eux : dans toutes les locales le séparateur `·` et les tirets `–` et `—`, en français sa ponctuation, et en allemand, en espagnol et en français le signe pour cent. `scripts/check-message-formats.ts` échoue sur un message qui y met une espace ordinaire ou l’espace fine insécable, U+202F, dont Geist, la police du site, n’a pas le glyphe.
 
 <RepositoryTable name="noBreakSpaces" columns={["Locale", "Avant", "Après"]} />
 

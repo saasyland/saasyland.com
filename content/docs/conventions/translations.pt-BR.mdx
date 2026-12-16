@@ -54,7 +54,7 @@ Por isso uma palavra que só aparece em outro lugar, como um termo do glossário
 
 ## Uma só forma de tratamento [#one-form-of-address]
 
-Cada locale se dirige ao leitor de um só jeito, em cada mensagem, e-mail, página jurídica, página da documentação, post do blog e entrada do changelog: a forma que as ferramentas para desenvolvedores usam nesse idioma. `FORMS_OF_ADDRESS` em `scripts/forms-of-address.ts` define a forma de cada locale e lista as formas que a contradizem, e `scripts/check-message-formats.ts` e `scripts/check-content.ts` falham quando uma tradução usa alguma delas fora do código, dos destinos dos links e das citações japonesas entre 「」.
+Cada locale se dirige ao leitor de um só jeito, em cada mensagem, e-mail, página jurídica, página da documentação, post do blog e entrada do changelog: a forma que as ferramentas para desenvolvedores usam nesse idioma. `FORMS_OF_ADDRESS` em `src/platform/translations/forms-of-address.ts` define a forma de cada locale e lista as formas que a contradizem, e `scripts/check-message-formats.ts` e `scripts/check-content.ts` falham quando uma tradução usa alguma delas fora do código, dos destinos dos links e das citações japonesas entre 「」.
 
 <RepositoryTable
   name="formsOfAddress"
@@ -78,7 +78,7 @@ O alemão trata o leitor por du, em minúscula como o Duden recomenda, inclusive
 
 ## Espaços inseparáveis [#no-break-spaces]
 
-Um separador ou um travessão nunca começa uma linha, e o francês coloca um espaço antes de alguns sinais de pontuação e dentro das suas aspas. O espaço antes de um sinal desses precisa ser inseparável, U+00A0, senão o sinal pode ir sozinho para o começo da linha seguinte. `NO_BREAK_SPACES` em `scripts/no-break-spaces.ts` lista, para cada locale, os sinais que levam um antes ou depois deles: em todo locale o separador `·` e os traços `–` e `—`, no francês a sua pontuação, e no alemão, no espanhol e no francês o sinal de porcentagem. `scripts/check-message-formats.ts` falha com uma mensagem que coloca ali um espaço comum ou o espaço estreito inseparável, U+202F, que a Geist, a fonte do site, não tem.
+Um separador ou um travessão nunca começa uma linha, e o francês coloca um espaço antes de alguns sinais de pontuação e dentro das suas aspas. O espaço antes de um sinal desses precisa ser inseparável, U+00A0, senão o sinal pode ir sozinho para o começo da linha seguinte. `NO_BREAK_SPACES` em `src/platform/translations/no-break-spaces.ts` lista, para cada locale, os sinais que levam um antes ou depois deles: em todo locale o separador `·` e os traços `–` e `—`, no francês a sua pontuação, e no alemão, no espanhol e no francês o sinal de porcentagem. `scripts/check-message-formats.ts` falha com uma mensagem que coloca ali um espaço comum ou o espaço estreito inseparável, U+202F, que a Geist, a fonte do site, não tem.
 
 <RepositoryTable name="noBreakSpaces" columns={["Locale", "Antes", "Depois"]} />
 

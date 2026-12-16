@@ -1,9 +1,9 @@
+import { GERMAN_NAMES, GERMAN_PHRASES, GERMAN_TERMS } from "~/src/platform/translations/german-glossary"
+import { POLISH_NAMES, POLISH_PHRASES, POLISH_TERMS } from "~/src/platform/translations/polish-glossary"
+
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { firstDifference } from "~/src/lib/sort-order"
-
-import { GERMAN_NAMES, GERMAN_PHRASES, GERMAN_TERMS } from "~/scripts/german-glossary"
-import { POLISH_NAMES, POLISH_PHRASES, POLISH_TERMS } from "~/scripts/polish-glossary"
 
 export const STEM_MARK = "|"
 

@@ -1,5 +1,7 @@
 import { readFile } from "node:fs/promises"
 
+import { localPlatform } from "~/src/platform/local-platform"
+
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
 import { authSeed } from "~/e2e/data/auth.seed"
@@ -9,7 +11,6 @@ import { newsletterSeed } from "~/e2e/data/newsletter.seed"
 import { paymentsSeed } from "~/e2e/data/payments.seed"
 import { productsSeed } from "~/e2e/data/products.seed"
 import type { TestSeed } from "~/e2e/data/seed"
-import { localPlatform } from "~/scripts/local-platform"
 
 const seeds: readonly TestSeed[] = await Promise.all([
   authSeed(),

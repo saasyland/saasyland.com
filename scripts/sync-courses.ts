@@ -3,6 +3,8 @@ import { SQLiteSyncDialect, type SQLiteTable } from "drizzle-orm/sqlite-core"
 import process from "node:process"
 import * as zod from "zod"
 
+import { type D1Environment, executeD1, inline } from "~/src/platform/d1-execute"
+
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 import { chapter } from "~/src/modules/chapter/chapter.schema"
 import { COURSE_STATUS } from "~/src/modules/course/course.constants"
@@ -10,8 +12,6 @@ import { course } from "~/src/modules/course/course.schema"
 import { LESSON_ATTACHMENT_KIND } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 import { lessonAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.schema"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
-
-import { type D1Environment, executeD1, inline } from "~/scripts/d1-execute"
 
 const SOURCE = ENVIRONMENT.PRODUCTION
 const TARGET = ENVIRONMENT.PREVIEW

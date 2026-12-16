@@ -54,7 +54,7 @@ Außerdem prüft `navigation.website.test.ts`, dass die Dateien `navigation.<fea
 
 ## Eine Anrede [#one-form-of-address]
 
-Jede Locale spricht die Leser auf eine Weise an, in jeder Nachricht, jeder E-Mail, jeder Rechtsseite, jeder Docs-Seite, jedem Blogbeitrag und jedem Changelog-Eintrag: in der Form, die Entwicklerwerkzeuge in dieser Sprache verwenden. `FORMS_OF_ADDRESS` in `scripts/forms-of-address.ts` nennt die Form jeder Locale und listet die Formen auf, die ihr widersprechen, und `scripts/check-message-formats.ts` und `scripts/check-content.ts` schlagen fehl, wenn eine Übersetzung eine davon außerhalb von Code, Linkzielen und japanischen 「」-Zitaten verwendet.
+Jede Locale spricht die Leser auf eine Weise an, in jeder Nachricht, jeder E-Mail, jeder Rechtsseite, jeder Docs-Seite, jedem Blogbeitrag und jedem Changelog-Eintrag: in der Form, die Entwicklerwerkzeuge in dieser Sprache verwenden. `FORMS_OF_ADDRESS` in `src/platform/translations/forms-of-address.ts` nennt die Form jeder Locale und listet die Formen auf, die ihr widersprechen, und `scripts/check-message-formats.ts` und `scripts/check-content.ts` schlagen fehl, wenn eine Übersetzung eine davon außerhalb von Code, Linkzielen und japanischen 「」-Zitaten verwendet.
 
 <RepositoryTable
   name="formsOfAddress"
@@ -78,7 +78,7 @@ Deutsch duzt, kleingeschrieben, wie der Duden es empfiehlt, auch auf den Rechtss
 
 ## Geschützte Leerzeichen [#no-break-spaces]
 
-Ein Trennzeichen oder ein Gedankenstrich steht nie am Zeilenanfang, und das Französische setzt vor einige Satzzeichen und innerhalb seiner Anführungszeichen ein Leerzeichen. Das Leerzeichen vor einem solchen Zeichen muss ein geschütztes sein, U+00A0, sonst kann das Zeichen allein am Anfang der nächsten Zeile stehen. `NO_BREAK_SPACES` in `scripts/no-break-spaces.ts` listet für jede Locale die Zeichen, vor oder nach denen eines steht: in jeder Locale das Trennzeichen `·` und die Striche `–` und `—`, im Französischen zusätzlich seine Satzzeichen und im Deutschen, Spanischen und Französischen das Prozentzeichen. `scripts/check-message-formats.ts` schlägt bei einer Nachricht fehl, die dort ein normales Leerzeichen setzt oder das schmale geschützte Leerzeichen U+202F, für das Geist, die Schrift der Website, keine Glyphe hat.
+Ein Trennzeichen oder ein Gedankenstrich steht nie am Zeilenanfang, und das Französische setzt vor einige Satzzeichen und innerhalb seiner Anführungszeichen ein Leerzeichen. Das Leerzeichen vor einem solchen Zeichen muss ein geschütztes sein, U+00A0, sonst kann das Zeichen allein am Anfang der nächsten Zeile stehen. `NO_BREAK_SPACES` in `src/platform/translations/no-break-spaces.ts` listet für jede Locale die Zeichen, vor oder nach denen eines steht: in jeder Locale das Trennzeichen `·` und die Striche `–` und `—`, im Französischen zusätzlich seine Satzzeichen und im Deutschen, Spanischen und Französischen das Prozentzeichen. `scripts/check-message-formats.ts` schlägt bei einer Nachricht fehl, die dort ein normales Leerzeichen setzt oder das schmale geschützte Leerzeichen U+202F, für das Geist, die Schrift der Website, keine Glyphe hat.
 
 <RepositoryTable name="noBreakSpaces" columns={["Locale", "Davor", "Danach"]} />
 

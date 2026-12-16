@@ -1,7 +1,5 @@
 import type { AbstractIntlMessages } from "use-intl"
 
-import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
-
 import {
   CONTROL_ELEMENTS,
   HEADING_ELEMENTS,
@@ -10,7 +8,7 @@ import {
   VALUE_ELEMENT,
   headingEndingProblems,
   unpunctuatedEndingProblems,
-} from "~/scripts/heading-punctuation"
+} from "~/src/platform/translations/heading-punctuation"
 import {
   type ComponentReference,
   KEY_SEPARATOR,
@@ -18,7 +16,9 @@ import {
   type RenderChain,
   type RenderedElement,
   type TranslationUsage,
-} from "~/scripts/translation-usage"
+} from "~/src/platform/translations/translation-usage"
+
+import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 export const RENDER_ROLE = { HEADING: "heading", LABEL: "label", TEXT: "text" } as const
 
@@ -112,8 +112,10 @@ export interface RenderedKey {
   readonly where: string
 }
 
+const prefixOf = (read: KeyRead): string => read.parts.slice(0, 1).join("")
+
 const isRenderedBy = (read: KeyRead, key: string, readsKey: (read: KeyRead, key: string) => boolean): boolean =>
-  key.startsWith(read.parts[0] ?? "") && (read.parts.length === 1 || !PAGE_METADATA.test(key)) && readsKey(read, key)
+  key.startsWith(prefixOf(read)) && (read.parts.length === 1 || !PAGE_METADATA.test(key)) && readsKey(read, key)
 
 export const renderedKeys = ({
   keys,
@@ -127,16 +129,18 @@ export const renderedKeys = ({
   const kindOf = pageKindOf(usage.components)
 
   return usage.reads.flatMap((read) => {
-    const [kind] = kindOf(read)
+    const kinds = kindOf(read)
     const roles = [...new Set(read.chains.map((chain) => roleOf(chain)))].filter((role) => role !== RENDER_ROLE.TEXT)
 
-    if (kind === undefined || roles.length === 0 || (read.parts[0] ?? "").length === 0) {
+    if (kinds.length === 0 || roles.length === 0 || prefixOf(read).length === 0) {
       return []
     }
 
     const where = `${read.file}:${String(read.line)}`
 
-    return keys.filter((key) => isRenderedBy(read, key, readsKey)).flatMap((key) => roles.map((role) => ({ key, kind, role, where })))
+    return kinds.flatMap((kind) =>
+      keys.filter((key) => isRenderedBy(read, key, readsKey)).flatMap((key) => roles.map((role) => ({ key, kind, role, where }))),
+    )
   })
 }
 

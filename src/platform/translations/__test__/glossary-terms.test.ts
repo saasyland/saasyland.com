@@ -8,7 +8,7 @@ import {
   STEM_MARK,
   glossaryMatches,
   neverTermText,
-} from "~/scripts/glossary-terms"
+} from "~/src/platform/translations/glossary-terms"
 
 const wordsIn =
   (glossary: Glossary) =>

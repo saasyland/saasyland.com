@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vite-plus/test"
 
+import { PAGE_KIND, RENDER_ROLE, headingPunctuationProblems, roleOf } from "~/src/platform/translations/rendered-headings"
+import { analyzeTranslations } from "~/src/platform/translations/translation-usage"
+
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
 import { renderedMessageKeys } from "~/scripts/check-i18n"
-import { PAGE_KIND, RENDER_ROLE, headingPunctuationProblems, roleOf } from "~/scripts/rendered-headings"
-import { analyzeTranslations } from "~/scripts/translation-usage"
 
 const USE_TRANSLATIONS = 'import { useTranslations } from "use-intl/react"'
 
@@ -169,6 +170,27 @@ describe("headingPunctuationProblems", () => {
       },
     ],
   ] as const)
+
+  it("reads a key that a locale lacks, that names a group or that goes below a message as an empty message, which lacks the ending", () => {
+    expect(
+      headingPunctuationProblems({
+        keys: [],
+        messages,
+        rendered: [
+          { key: "landing.missing", kind: PAGE_KIND.MARKETING, role: RENDER_ROLE.HEADING, where },
+          { key: "landing.tier", kind: PAGE_KIND.MARKETING, role: RENDER_ROLE.HEADING, where },
+          { key: "landing.title.short", kind: PAGE_KIND.MARKETING, role: RENDER_ROLE.HEADING, where },
+        ],
+      }),
+    ).toEqual(
+      ["en-US", "ja-JP"].flatMap((locale) =>
+        ["landing.missing", "landing.tier", "landing.title.short"].map(
+          (key) =>
+            `  ${locale}/${key} (${where}): is a heading of a marketing page, so it ends with ${locale === "ja-JP" ? "“。”, “？”, “！”" : "“.”, “?”, “!”"} in ${locale}`,
+        ),
+      ),
+    )
+  })
 
   it("asks a marketing heading for a sentence ending and every other title, label or reference heading for none", () => {
     expect(

@@ -20,7 +20,7 @@ bun run deps:update
 1. `vp migrate` from the newest Vite+ release old enough when it is newer than the `vite-plus` in `package.json`, which moves `vite-plus`, the `vite` alias and `vitest` together;
 2. `bun update --latest` for every dependency declared with a `^` or `~` range, which moves it to its newest release old enough, a new major included, and keeps the range;
 3. `bun run skills:update`, which moves the [agent skills](/docs/tooling/agent-skills) to the newest commits of their sources and records the versions of the packages they document;
-4. `scripts/github-actions.ts`, which reads the release tags of every action's repository in `.github/workflows/` and `.github/actions/` with `git ls-remote`, takes the newest stable release, follows an annotated tag to its commit and rewrites each `uses:` to that commit and tag ([CI/CD](/docs/testing/ci)).
+4. `src/platform/toolchain/github-actions.ts`, which reads the release tags of every action's repository in `.github/workflows/` and `.github/actions/` with `git ls-remote`, takes the newest stable release, follows an annotated tag to its commit and rewrites each `uses:` to that commit and tag ([CI/CD](/docs/testing/ci)).
 
 It leaves the exact pins alone, because each one has a reason on this page, and ends by naming every pinned package that has a newer release. `bun run check` fails while a package that a skill documents has moved since the last `skills:update`, so the dependencies and the skills cannot drift apart. Every week the `updates.yml` workflow lists the available updates in one GitHub issue; see [CI/CD](/docs/testing/ci#updates).
 
@@ -35,7 +35,7 @@ Then, for every package that moved:
 
 `bunfig.toml` sets `minimumReleaseAge` under `[install]`, so Bun resolves no version published less than <RepositoryFact name="minimumReleaseAgeDays" unit="day" /> ago: `bun install`, `bun add`, `bun update --latest` and `bun outdated` take the newest release that is old enough, for direct and transitive dependencies alike ([Bun](https://bun.com/docs/pm/cli/install)). A malicious release is usually found and unpublished within hours. On 11 May 2026, 84 versions of 42 `@tanstack/*` packages were published with malware between 19:20 and 19:26 UTC and stayed live for about three hours ([Snyk](https://snyk.io/blog/tanstack-npm-packages-compromised), CVE-2026-45321); a cooldown keeps such a release out of `bun.lock` until the registry has removed it.
 
-`scripts/dependencies.ts` reads the same setting, so `bun run deps:update` starts `vp migrate` from the newest Vite+ release that is old enough and names a pinned package only when such a release exists, and the weekly updates issue lists the same versions. Versions already in `bun.lock` stay as they are, so `bun install --frozen-lockfile` in CI is unaffected. The GitHub Actions and the agent skills are pinned to commits and move only in the pull request that `deps:update` or `skills:update` prepares.
+`src/platform/toolchain/dependencies.ts` reads the same setting, so `bun run deps:update` starts `vp migrate` from the newest Vite+ release that is old enough and names a pinned package only when such a release exists, and the weekly updates issue lists the same versions. Versions already in `bun.lock` stay as they are, so `bun install --frozen-lockfile` in CI is unaffected. The GitHub Actions and the agent skills are pinned to commits and move only in the pull request that `deps:update` or `skills:update` prepares.
 
 The cooldown delays an update and pins nothing back. When a security fix is younger than the cooldown, request its exact version with `bun add <package>@<version>`, which Bun installs without the age check, and say why in the pull request.
 
@@ -106,7 +106,7 @@ GitHub withdrew the `deepmerge` 4.3.1 advisory (GHSA-gcqx-w48m-w2h4), which `sha
 
 ### Exceptions [#audit-exceptions]
 
-An advisory with no fix to take yet, usually in a transitive package, gets an exception in `AUDIT_EXCEPTIONS` (`scripts/dependency-audit.ts`), the one list of them, added in a pull request of its own and reviewed like any other change. Each entry names the GitHub advisory (`advisory`) and the package (`package`), says why the advisory is accepted until a fix ships (`reason`), and carries the date of the review (`reviewedOn`), the date the exception ends (`expiresOn`) and a link to the upstream issue or pull request that tracks the fix (`tracking`). The scan fails on an exception:
+An advisory with no fix to take yet, usually in a transitive package, gets an exception in `AUDIT_EXCEPTIONS` (`src/platform/toolchain/dependency-audit.ts`), the one list of them, added in a pull request of its own and reviewed like any other change. Each entry names the GitHub advisory (`advisory`) and the package (`package`), says why the advisory is accepted until a fix ships (`reason`), and carries the date of the review (`reviewedOn`), the date the exception ends (`expiresOn`) and a link to the upstream issue or pull request that tracks the fix (`tracking`). The scan fails on an exception:
 
 - that has expired: review it again with new dates, or remove it;
 - that lasts more than <RepositoryFact name="auditExceptionMaxDays" unit="day" /> after its review, or whose review date lies in the future;
@@ -128,7 +128,7 @@ These lines, and the same `vite` alias and `vitest` version under `overrides`, a
 
 ## Adding a dependency
 
-Check first whether a package already in `package.json` does the job, so each concern keeps one library. Add a runtime dependency with `bun add`, a tool with `bun add --dev`, and use the vendor's agent skill from `skills-lock.json` when there is one (see [Agent skills](/docs/tooling/agent-skills)). When a vendor skill documents the new package, add the package to its source in `SKILL_SOURCES` (`scripts/skills.ts`) and run `bun run skills:update`.
+Check first whether a package already in `package.json` does the job, so each concern keeps one library. Add a runtime dependency with `bun add`, a tool with `bun add --dev`, and use the vendor's agent skill from `skills-lock.json` when there is one (see [Agent skills](/docs/tooling/agent-skills)). When a vendor skill documents the new package, add the package to its source in `SKILL_SOURCES` (`src/platform/toolchain/skills.ts`) and run `bun run skills:update`.
 
 ## Related pages
 

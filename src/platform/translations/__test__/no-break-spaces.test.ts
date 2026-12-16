@@ -1,11 +1,5 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
-
-import { PRODUCT_NAMES } from "~/src/modules/_core/constants/product-names"
-
-import { codeUnitOrder } from "~/src/lib/sort-order"
-
 import {
   NO_BREAK_SPACES,
   type NoBreakSpaceMarks,
@@ -14,7 +8,13 @@ import {
   numberSpaceProblems,
   percentSpaceProblems,
   productNameSpaceProblems,
-} from "~/scripts/no-break-spaces"
+} from "~/src/platform/translations/no-break-spaces"
+
+import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+
+import { PRODUCT_NAMES } from "~/src/modules/_core/constants/product-names"
+
+import { codeUnitOrder } from "~/src/lib/sort-order"
 
 const NO_BREAK_SPACE = "\u00A0"
 const NARROW_NO_BREAK_SPACE = "\u202F"

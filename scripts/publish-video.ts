@@ -6,7 +6,9 @@ import { v7 } from "uuid"
 import * as zod from "zod"
 
 import { bucketName } from "~/src/platform/cloudflare-config"
+import { executeD1, inline, sqlBuilder } from "~/src/platform/d1-execute"
 import { scriptArguments } from "~/src/platform/executables"
+import { encodeRecording, encodingSummary, planEncoding, removeVideoFiles, uploadVideoFiles } from "~/src/platform/video-pipeline"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
@@ -17,9 +19,6 @@ import { localeField } from "~/src/modules/_core/utils/zod-fields"
 import { MEDIA_BINDING, VIDEO_SIZE_FORMAT } from "~/src/modules/video/video.constants"
 import { video } from "~/src/modules/video/video.schema"
 import { videoZodSchemas } from "~/src/modules/video/video.zod"
-
-import { executeD1, inline, sqlBuilder } from "~/scripts/d1-execute"
-import { encodeRecording, removeVideoFiles, uploadVideoFiles } from "~/scripts/video-pipeline"
 
 const LOCALE_SEPARATOR = "="
 const SEPARATOR_LENGTH = LOCALE_SEPARATOR.length
@@ -60,7 +59,9 @@ const videoId = v7()
 const output = await mkdtemp(join(tmpdir(), "saasyland-video-"))
 
 try {
-  const { files, media, sizeBytes, source } = await encodeRecording({ captions, input, output, poster: values.poster })
+  const plan = await planEncoding(input)
+  console.log(encodingSummary(plan))
+  const { files, media, sizeBytes, source } = await encodeRecording({ captions, input, output, plan, poster: values.poster })
   await uploadVideoFiles({ bucket, environment, files, media, videoId })
 
   const row = videoZodSchemas.registerVideo.parse({

@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vite-plus/test"
 
+import { FORMS_OF_ADDRESS, formOfAddressProblems } from "~/src/platform/translations/forms-of-address"
+
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { codeUnitOrder } from "~/src/lib/sort-order"
-
-import { FORMS_OF_ADDRESS, formOfAddressProblems } from "~/scripts/forms-of-address"
 
 const problem = (locale: SupportedLocale, word: string): string =>
   `uses “${word}” where ${locale} addresses the reader as “${FORMS_OF_ADDRESS[locale].form}”`

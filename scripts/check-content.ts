@@ -6,6 +6,9 @@ import * as zod from "zod"
 
 import { FAILURE_EXIT_CODE } from "~/src/platform/executables"
 import { appHostsForMode } from "~/src/platform/hosts"
+import { formOfAddressProblems } from "~/src/platform/translations/forms-of-address"
+import { noBreakSpaceProblems, percentSpaceProblems, productNameSpaceProblems } from "~/src/platform/translations/no-break-spaces"
+import { packageVersionProblems } from "~/src/platform/translations/package-versions"
 
 import { CHANGELOG_DIRECTORY, ENTRY_KEY } from "~/src/integrations/fumadocs/fumadocs.constants"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
@@ -22,9 +25,6 @@ import { type TagGrammar, jsxTags, textOutsideJsxTags } from "~/src/lib/jsx-tags
 import { buildTitle, sharedSnippetProblems, snippetLengthProblems, untranslatedSnippetProblems } from "~/src/lib/seo"
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
-import { formOfAddressProblems } from "~/scripts/forms-of-address"
-import { noBreakSpaceProblems, percentSpaceProblems, productNameSpaceProblems } from "~/scripts/no-break-spaces"
-import { packageVersionProblems } from "~/scripts/package-versions"
 import { APP_DOMAIN } from "~/src/presentation/branding"
 
 const MIN_ENGLISH_PROSE_WORDS = 7

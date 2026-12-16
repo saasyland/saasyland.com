@@ -94,6 +94,10 @@ interface TranslatorCall {
 
 type Shape = readonly string[]
 
+type FunctionNode = ESTree.ArrowFunctionExpression | ESTree.Function
+
+type LocatedFunction = Located & { readonly node: FunctionNode }
+
 type ImportBinding = Extract<ModuleBinding, { readonly kind: typeof BINDING_KIND.IMPORT }>
 
 const FACTORY = { CREATE: "createTranslator", USE: "useTranslations" } as const
@@ -159,6 +163,8 @@ const descendants = (node: ESTree.Node, enter: (child: ESTree.Node) => boolean):
     }
   }
 }
+
+const referencesOf = ({ references }: IndexedModule, declaration: ESTree.Node): readonly ESTree.Node[] => references.get(declaration) ?? []
 
 const isType = ({ declaration }: { readonly declaration: ESTree.Node }): number => Number(TYPE_DECLARATIONS.has(declaration.type))
 
@@ -242,9 +248,14 @@ const declaredValue = (indexed: IndexedModule, declaration: ESTree.Node): Locate
   }
 
   const pattern = indexed.module.parents.get(declaration)
-  const declarator = pattern === undefined ? pattern : indexed.module.parents.get(pattern)
 
-  if (pattern?.type !== "ArrayPattern" || declarator?.type !== "VariableDeclarator" || declarator.init === null) {
+  if (pattern?.type !== "ArrayPattern") {
+    return []
+  }
+
+  const declarator = indexed.module.parents.get(pattern)
+
+  if (declarator?.type !== "VariableDeclarator" || declarator.init === null) {
     return []
   }
 
@@ -321,21 +332,26 @@ const valueOf = (project: Project, located: Located, seen: Set<ESTree.Node>): Lo
   return [{ file: located.file, node }]
 }
 
-const joined = (left: Shape, right: Shape): Shape => [...left.slice(0, LAST), `${left.at(LAST) ?? ""}${right[0] ?? ""}`, ...right.slice(1)]
+const joined = (left: Shape, right: Shape): Shape => [
+  ...left.slice(0, LAST),
+  `${left.slice(LAST).join("")}${right.slice(0, 1).join("")}`,
+  ...right.slice(1),
+]
 
-const cooked = (element: ESTree.TemplateElement | undefined): string => element?.value.cooked ?? ""
+const cooked = (element: ESTree.TemplateElement): string => element.value.cooked ?? ""
 
 const templateShapes = (project: Project, { file, node }: Located, seen: ReadonlySet<ESTree.Node>): Shape[] => {
   if (node.type !== "TemplateLiteral") {
     return [WHOLE_KEY]
   }
 
-  let shapes: Shape[] = [[cooked(node.quasis[0])]]
+  const texts = node.quasis.map((quasi) => cooked(quasi))
+  const tails = texts.slice(1)
+  let shapes: Shape[] = [texts.slice(0, 1)]
 
   for (const [index, expression] of node.expressions.entries()) {
-    shapes = shapes.flatMap((shape) =>
-      shapesOf(project, { file, node: expression }, seen).map((part) => joined(joined(shape, part), [cooked(node.quasis[index + 1])])),
-    )
+    const tail = tails.slice(index, index + 1)
+    shapes = shapes.flatMap((shape) => shapesOf(project, { file, node: expression }, seen).map((part) => joined(joined(shape, part), tail)))
   }
 
   return shapes
@@ -372,25 +388,20 @@ const stringsOf = (project: Project, located: Located): string[] => {
   return shapes.every((shape) => shape.length === 1) ? shapes.flat() : []
 }
 
-const optionsOf = (project: Project, call: Located): Located[] => {
-  const { file, node } = call
-  const options = node.type === "CallExpression" ? node.arguments.slice(0, 1) : []
+const optionsOf = (project: Project, file: string, call: ESTree.CallExpression): Located[] =>
+  call.arguments.slice(0, 1).flatMap((option) => valueOf(project, { file, node: option }, new Set()))
 
-  return options.flatMap((option) => valueOf(project, { file, node: option }, new Set()))
-}
-
-const isNamespaceLoad = ({ node }: Located): boolean =>
+const isNamespaceLoad = (node: ESTree.Node): node is ESTree.CallExpression =>
   node.type === "CallExpression" && node.callee.type === "Identifier" && node.callee.name === NAMESPACE_LOADER
 
 const loadedNamespaces = (project: Project, messages: Located): string[] =>
   valueOf(project, messages, new Set())
-    .filter((value) => isNamespaceLoad(value))
-    .flatMap((load) => optionsOf(project, load))
+    .flatMap(({ file, node }) => (isNamespaceLoad(node) ? optionsOf(project, file, node) : []))
     .flatMap((options) => propertyOf(options, OPTION.NAMESPACE))
     .flatMap((namespace) => stringsOf(project, namespace))
 
 const namespacesOf = (project: Project, file: string, { call, factory }: FactoryCall): string[] => {
-  const options = optionsOf(project, { file, node: call })
+  const options = optionsOf(project, file, call)
 
   if (factory === FACTORY.USE) {
     return call.arguments.length === 0 ? [""] : options.flatMap((option) => stringsOf(project, option))
@@ -430,8 +441,12 @@ const callAt = (indexed: IndexedModule, reference: ESTree.Node): TranslatorCall 
     return { call: parent, method: TRANSLATOR_METHOD.CALL }
   }
 
-  const method = METHODS.get(parent?.type === "MemberExpression" && parent.property.type === "Identifier" ? parent.property.name : "")
-  const call = parent === undefined ? parent : indexed.module.parents.get(parent)
+  if (parent?.type !== "MemberExpression" || parent.property.type !== "Identifier") {
+    return ESCAPED
+  }
+
+  const method = METHODS.get(parent.property.name)
+  const call = indexed.module.parents.get(parent)
 
   return method !== undefined && call?.type === "CallExpression" && call.callee === parent ? { call, method } : ESCAPED
 }
@@ -444,9 +459,9 @@ const translatorCalls = (indexed: IndexedModule, factory: ESTree.CallExpression)
     return [{ call: parent, method: TRANSLATOR_METHOD.CALL }]
   }
 
-  const references = parent?.type === "VariableDeclarator" && parent.id.type === "Identifier" ? indexed.references.get(parent) : []
+  const references = parent?.type === "VariableDeclarator" && parent.id.type === "Identifier" ? referencesOf(indexed, parent) : []
 
-  return (references ?? [])
+  return references
     .filter((reference) => indexed.module.parents.get(reference)?.type !== "ArrayExpression")
     .map((reference) => callAt(indexed, reference))
 }
@@ -482,21 +497,24 @@ const classesOf = (project: Project, file: string, opening: ESTree.JSXOpeningEle
   return texts.flatMap((text) => text.split(WHITESPACE)).filter((token) => token.length > 0)
 }
 
-const componentsOf = (project: Project, { file, node }: Located): Located[] => {
+const componentsOf = (project: Project, { file, node }: Located): LocatedFunction[] => {
   const declaration = indexOf(project, file).targets.get(node)?.declaration
   const values = declaration?.type === "FunctionDeclaration" ? [{ file, node: declaration }] : definitionOf(project, { file, node })
 
-  return values.map((value) => ({ file: value.file, node: unwrapped(value.node) })).filter((value) => isFunction(value.node))
+  return values.flatMap((value) => {
+    const component = unwrapped(value.node)
+
+    return isFunction(component) ? [{ file: value.file, node: component }] : []
+  })
 }
 
-const propReferences = (project: Project, { file, node }: Located, prop: string): Located[] => {
-  const [props] =
-    node.type === "ArrowFunctionExpression" || node.type === "FunctionDeclaration" || node.type === "FunctionExpression" ? node.params : []
-  const { references } = indexOf(project, file)
+const propReferences = (project: Project, { file, node }: LocatedFunction, prop: string): Located[] => {
+  const [props] = node.params
+  const indexed = indexOf(project, file)
 
   return (props?.type === "ObjectPattern" ? props.properties : [])
     .filter((property) => property.type === "Property" && !property.computed && propertyName(property.key) === prop)
-    .flatMap((property) => references.get(property) ?? [])
+    .flatMap((property) => referencesOf(indexed, property))
     .map((reference) => ({ file, node: reference }))
 }
 
@@ -566,7 +584,7 @@ const chainsOf = ({ project, seen }: ChainWalk, { file, node }: Located): Render
   }
 
   if (parent.type === "VariableDeclarator" && parent.init === node) {
-    return (indexed.references.get(parent) ?? []).flatMap((reference) => chainsOf(walk, { file, node: reference }))
+    return referencesOf(indexed, parent).flatMap((reference) => chainsOf(walk, { file, node: reference }))
   }
 
   return RENDERED
@@ -597,7 +615,7 @@ const readsOf = (project: Project, indexed: IndexedModule, factory: FactoryCall)
   })
 }
 
-const isFunction = (node: ESTree.Node): boolean => FUNCTIONS.has(node.type)
+const isFunction = (node: ESTree.Node): node is FunctionNode => FUNCTIONS.has(node.type)
 
 const addNames = (names: Set<string>, values: readonly string[]): void => {
   for (const value of values.filter((candidate) => NAME.test(candidate))) {
@@ -612,7 +630,10 @@ const literalNames = (node: ESTree.Node, names: Set<string>, entersFunctions: bo
     }
 
     if (child.type === "TemplateLiteral" && child.expressions.length === 0) {
-      addNames(names, [cooked(child.quasis[0])])
+      addNames(
+        names,
+        child.quasis.map((quasi) => cooked(quasi)),
+      )
     }
 
     if (child.type === "Property" && !child.computed) {

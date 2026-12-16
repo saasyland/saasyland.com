@@ -1,9 +1,8 @@
-import { spawn } from "bun"
 import { drizzle } from "drizzle-orm/sqlite-proxy"
 import * as zod from "zod"
 
 import { databaseId, localStateArguments } from "~/src/platform/cloudflare-config"
-import { PACKAGE_EXECUTABLE, packageExecutable } from "~/src/platform/executables"
+import { EXECUTABLE_VARIABLE, PROCESS_OUTPUT, configuredExecutable, runProcess } from "~/src/platform/executables"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
@@ -61,22 +60,12 @@ export const rowsOf = ({ columns, rows }: zod.infer<typeof resultSchema>): Recor
   rows.map((row) => Object.fromEntries(columns.map((column, index) => [column, row[index]])))
 
 const executeBatch = async (environment: D1Environment, statements: readonly string[]): Promise<Record<string, unknown>[][]> => {
-  const child = spawn(
-    [
-      packageExecutable(PACKAGE_EXECUTABLE.VP),
-      "exec",
-      "cf",
-      "d1",
-      "raw",
-      databaseId(environment),
-      "--batch",
-      batchJson(statements),
-      ...localStateArguments(environment),
-    ],
-    { stderr: "inherit", stdin: "inherit", stdout: "pipe" },
+  const { status, stdout: output } = await runProcess(
+    configuredExecutable(EXECUTABLE_VARIABLE.VP),
+    ["exec", "cf", "d1", "raw", databaseId(environment), "--batch", batchJson(statements), ...localStateArguments(environment)],
+    { stdin: "inherit", stdout: PROCESS_OUTPUT.CAPTURE },
   )
-  const [output, exitCode] = await Promise.all([new Response(child.stdout).text(), child.exited])
-  if (exitCode !== 0) {
+  if (status !== 0) {
     throw new Error(`cf d1 raw failed on the ${environment} database. Run cf auth login with an account that can write to it.`)
   }
 

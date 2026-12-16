@@ -20,7 +20,7 @@ bun run deps:update
 1. 十分に時間のたった Vite+ の最新リリースが `package.json` の `vite-plus` より新しい場合は、そのリリースの `vp migrate`。`vite-plus`、`vite` エイリアス、`vitest` をまとめて動かします。
 2. `^` または `~` の範囲で宣言されたすべての依存関係に対する `bun update --latest`。新しいメジャーバージョンを含め、十分に時間のたった最新リリースに移し、範囲の書き方は保ちます。
 3. `bun run skills:update`。[エージェントスキル](/docs/tooling/agent-skills)を各ソースの最新コミットに移し、スキルが説明するパッケージのバージョンを記録します。
-4. `scripts/github-actions.ts`。`.github/workflows/` と `.github/actions/` の各アクションのリポジトリのリリースタグを `git ls-remote` で読み、最新の安定版リリースを選び、注釈付きタグはコミットまでたどって、各 `uses:` をそのコミットとタグに書き換えます（[CI/CD](/docs/testing/ci)）。
+4. `src/platform/toolchain/github-actions.ts`。`.github/workflows/` と `.github/actions/` の各アクションのリポジトリのリリースタグを `git ls-remote` で読み、最新の安定版リリースを選び、注釈付きタグはコミットまでたどって、各 `uses:` をそのコミットとタグに書き換えます（[CI/CD](/docs/testing/ci)）。
 
 完全一致で固定したバージョンは、どれもこのページに理由があるため変更せず、最後に新しいリリースがある固定パッケージをすべて表示します。スキルが説明するパッケージが前回の `skills:update` 以降に動いている間は `bun run check` が失敗するため、依存関係とスキルがずれることはありません。毎週、`updates.yml` ワークフローが利用できる更新を 1 つの GitHub Issue にまとめます。[CI/CD](/docs/testing/ci#updates) を参照してください。
 
@@ -35,7 +35,7 @@ bun run deps:update
 
 `bunfig.toml` は `[install]` に `minimumReleaseAge` を設定しているため、Bun は公開から <RepositoryFact name="minimumReleaseAgeDays" unit="day" /> たっていないバージョンを解決しません。`bun install`、`bun add`、`bun update --latest`、`bun outdated` は、直接の依存関係でも推移的な依存関係でも、十分に時間のたった最新リリースを選びます（[Bun](https://bun.com/docs/pm/cli/install)）。悪意のあるリリースは、たいてい数時間以内に見つかり、取り下げられます。2026 年 5 月 11 日には、42 個の `@tanstack/*` パッケージの 84 バージョンが 19:20 から 19:26 UTC の間にマルウェア入りで公開され、約 3 時間公開されたままでした（[Snyk](https://snyk.io/blog/tanstack-npm-packages-compromised)、CVE-2026-45321）。待機期間があれば、レジストリが取り下げるまで、そうしたリリースは `bun.lock` に入りません。
 
-`scripts/dependencies.ts` も同じ設定を読みます。そのため `bun run deps:update` は十分に時間のたった Vite+ の最新リリースから `vp migrate` を始め、固定したパッケージは、そうしたリリースがあるときだけ名前を挙げます。毎週の更新 issue にも同じバージョンが載ります。すでに `bun.lock` にあるバージョンは変わらないので、CI の `bun install --frozen-lockfile` には影響しません。GitHub Actions とエージェントスキルはコミットに固定されていて、`deps:update` または `skills:update` が用意する pull request の中でだけ動きます。
+`src/platform/toolchain/dependencies.ts` も同じ設定を読みます。そのため `bun run deps:update` は十分に時間のたった Vite+ の最新リリースから `vp migrate` を始め、固定したパッケージは、そうしたリリースがあるときだけ名前を挙げます。毎週の更新 issue にも同じバージョンが載ります。すでに `bun.lock` にあるバージョンは変わらないので、CI の `bun install --frozen-lockfile` には影響しません。GitHub Actions とエージェントスキルはコミットに固定されていて、`deps:update` または `skills:update` が用意する pull request の中でだけ動きます。
 
 待機期間は更新を遅らせるだけで、何かを古いバージョンに戻すことはありません。セキュリティ修正が待機期間より新しい場合は、`bun add <package>@<version>` で正確なバージョンを指定してください。Bun は経過期間を確認せずにインストールします。理由は pull request に書きます。
 
@@ -106,7 +106,7 @@ Dependabot のアラートは `remotion/package-lock.json` を対象にします
 
 ### 例外 [#audit-exceptions]
 
-まだ修正がないアドバイザリー（多くは推移的なパッケージのもの）には、例外の唯一のリストである `AUDIT_EXCEPTIONS`（`scripts/dependency-audit.ts`）に例外を追加します。追加は専用のプルリクエストで行い、ほかの変更と同じようにレビューします。各エントリには GitHub のアドバイザリー（`advisory`）とパッケージ（`package`）、修正が出るまでそのアドバイザリーを受け入れる理由（`reason`）、レビューした日（`reviewedOn`）、例外が終わる日（`expiresOn`）、修正を追跡するアップストリームの Issue またはプルリクエストへのリンク（`tracking`）を記載します。次の例外があるとスキャンは失敗します。
+まだ修正がないアドバイザリー（多くは推移的なパッケージのもの）には、例外の唯一のリストである `AUDIT_EXCEPTIONS`（`src/platform/toolchain/dependency-audit.ts`）に例外を追加します。追加は専用のプルリクエストで行い、ほかの変更と同じようにレビューします。各エントリには GitHub のアドバイザリー（`advisory`）とパッケージ（`package`）、修正が出るまでそのアドバイザリーを受け入れる理由（`reason`）、レビューした日（`reviewedOn`）、例外が終わる日（`expiresOn`）、修正を追跡するアップストリームの Issue またはプルリクエストへのリンク（`tracking`）を記載します。次の例外があるとスキャンは失敗します。
 
 - 期限が切れた例外。新しい日付で再レビューするか、削除してください。
 - レビューから <RepositoryFact name="auditExceptionMaxDays" unit="day" /> を超えて続く例外、またはレビュー日が未来の例外。
@@ -128,7 +128,7 @@ Dependabot のアラートは `remotion/package-lock.json` を対象にします
 
 ## 依存関係を追加する
 
-1 つの関心事に使うライブラリを 1 つに保つため、まず `package.json` にすでにあるパッケージでその役割を果たせないかを確認します。ランタイムの依存関係は `bun add` で、ツールは `bun add --dev` で追加し、ベンダーのエージェントスキルが `skills-lock.json` にあればそれを使います（[エージェントスキル](/docs/tooling/agent-skills)を参照）。 ベンダーのスキルが新しいパッケージを説明している場合は、`SKILL_SOURCES`（`scripts/skills.ts`）のそのソースにパッケージを追加し、`bun run skills:update` を実行します。
+1 つの関心事に使うライブラリを 1 つに保つため、まず `package.json` にすでにあるパッケージでその役割を果たせないかを確認します。ランタイムの依存関係は `bun add` で、ツールは `bun add --dev` で追加し、ベンダーのエージェントスキルが `skills-lock.json` にあればそれを使います（[エージェントスキル](/docs/tooling/agent-skills)を参照）。 ベンダーのスキルが新しいパッケージを説明している場合は、`SKILL_SOURCES`（`src/platform/toolchain/skills.ts`）のそのソースにパッケージを追加し、`bun run skills:update` を実行します。
 
 ## 関連ページ
 

@@ -5,6 +5,15 @@ import { describe, expect, it } from "vite-plus/test"
 
 import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
 import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
+import { BUN_LOCK, type Dependency, PACKAGE_JSON } from "~/src/platform/toolchain/dependencies"
+import { SKILL_DESCRIPTION_BUDGET, SKILL_SOURCES } from "~/src/platform/toolchain/skills"
+import {
+  type LockedSkill,
+  SKILLS_LOCK,
+  SKILLS_SYNC_COMMAND,
+  SKILLS_UPDATE_COMMAND,
+  SKILL_PACKAGES,
+} from "~/src/platform/toolchain/skills-lock"
 
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
@@ -16,9 +25,6 @@ import {
   skillProblems,
   sourceProblems,
 } from "~/scripts/check-skills"
-import { BUN_LOCK, type Dependency, PACKAGE_JSON } from "~/scripts/dependencies"
-import { SKILL_DESCRIPTION_BUDGET, SKILL_SOURCES } from "~/scripts/skills"
-import { type LockedSkill, SKILLS_LOCK, SKILLS_SYNC_COMMAND, SKILLS_UPDATE_COMMAND, SKILL_PACKAGES } from "~/scripts/skills-lock"
 import { AGENTS_SKILLS, CLAUDE_SKILLS, linkTarget } from "~/scripts/sync-skills"
 import { createSkillsRepository } from "~/src/__test__/fixtures/skills-repository"
 
@@ -100,7 +106,7 @@ describe("sourceProblems", () => {
     )
 
     expect(sourceProblems({ ...skills, unknown: locked(UNKNOWN_SOURCE, SKILL_FILE) })).toStrictEqual([
-      `${UNKNOWN_SOURCE} is in ${SKILLS_LOCK} but not in SKILL_SOURCES (scripts/skills.ts): add the packages its skills document`,
+      `${UNKNOWN_SOURCE} is in ${SKILLS_LOCK} but not in SKILL_SOURCES (src/platform/toolchain/skills.ts): add the packages its skills document`,
       `${RESEND_SOURCE} is in SKILL_SOURCES but no skill in ${SKILLS_LOCK} comes from it: remove it`,
     ])
   })

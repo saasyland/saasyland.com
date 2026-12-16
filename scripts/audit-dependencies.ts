@@ -3,9 +3,6 @@ import process from "node:process"
 import * as zod from "zod"
 
 import { FAILURE_EXIT_CODE, runCommand } from "~/src/platform/executables"
-
-import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
-
 import {
   ADVISORY_SEVERITY,
   AUDIT_EXCEPTIONS,
@@ -13,11 +10,13 @@ import {
   type AdvisorySeverity,
   type AuditException,
   BLOCKING_SEVERITIES,
-} from "~/scripts/dependency-audit"
+} from "~/src/platform/toolchain/dependency-audit"
+
+import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
 
 export const AUDIT_ARGUMENTS: readonly string[] = ["audit", "--production", "--json"]
 
-export const AUDIT_EXCEPTIONS_FILE = "scripts/dependency-audit.ts"
+export const AUDIT_EXCEPTIONS_FILE = "src/platform/toolchain/dependency-audit.ts"
 
 export const AUDIT_VERDICT = {
   FAILED: "The dependency scan failed.",

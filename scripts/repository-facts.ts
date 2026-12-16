@@ -9,6 +9,22 @@ import { LINK_COMMENT_WORDS } from "~/src/platform/lint/code-style-plugin"
 import { LINT_EXCEPTIONS, LINT_EXCEPTION_CRITERIA, LINT_PRINTED_CRITERIA } from "~/src/platform/lint/exceptions"
 import { SONAR_COVERAGE, SONAR_LINTED_RULES, SONAR_PLUGIN, SONAR_TYPE_AWARE_RULES, type SonarCoverage } from "~/src/platform/lint/sonar"
 import { IMMUTABLE_CACHE_SECONDS } from "~/src/platform/static-files"
+import { readMinimumReleaseAge } from "~/src/platform/toolchain/dependencies"
+import { AUDIT_EXCEPTION_MAX_DAYS, BLOCKING_SEVERITIES } from "~/src/platform/toolchain/dependency-audit"
+import { SKILL_DESCRIPTION_BUDGET, SKILL_SOURCES } from "~/src/platform/toolchain/skills"
+import { FORMS_OF_ADDRESS } from "~/src/platform/translations/forms-of-address"
+import { GERMAN_NAMES, GERMAN_PHRASES, GERMAN_TERMS } from "~/src/platform/translations/german-glossary"
+import {
+  CONTROL_ELEMENTS,
+  HEADING_ELEMENTS,
+  HEADING_STYLES,
+  LABEL_STYLE,
+  SENTENCE_ENDINGS,
+  VALUE_ELEMENT,
+} from "~/src/platform/translations/heading-punctuation"
+import { NO_BREAK_SPACES } from "~/src/platform/translations/no-break-spaces"
+import { VERSION_CONNECTORS } from "~/src/platform/translations/package-versions"
+import { POLISH_NAMES, POLISH_PHRASES, POLISH_TERMS } from "~/src/platform/translations/polish-glossary"
 
 import { AGENTS_FILE, AGENTS_FILE_MAX_WORDS, AGENTS_FILE_RULES_HEADING } from "~/src/modules/_core/constants/agent-files"
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
@@ -31,25 +47,9 @@ import { VISUAL_LOCALES, VISUAL_MAX_DIFF_PIXEL_RATIO, VISUAL_VIEWPORTS } from "~
 import playwrightConfig, { CI_RETRIES, CI_WORKERS, DEV_RETRIES, LOCAL_WORKERS, PLAYWRIGHT_CONFIG_DIRECTORY } from "~/e2e/playwright.config"
 import { type BrowserTest, FLOWS, TITLE_SEPARATOR, parseBrowserTests, readBrowserTestList, testLabel } from "~/scripts/check-flows"
 import { COMMIT_EMOJIS } from "~/scripts/commit-msg"
-import { readMinimumReleaseAge } from "~/scripts/dependencies"
-import { AUDIT_EXCEPTION_MAX_DAYS, BLOCKING_SEVERITIES } from "~/scripts/dependency-audit"
 import { SECRET_PLACEHOLDER_BRACKETS, SECRET_PLACEHOLDER_WORDS } from "~/scripts/deploy-secrets"
-import { FORMS_OF_ADDRESS } from "~/scripts/forms-of-address"
-import { GERMAN_NAMES, GERMAN_PHRASES, GERMAN_TERMS } from "~/scripts/german-glossary"
-import {
-  CONTROL_ELEMENTS,
-  HEADING_ELEMENTS,
-  HEADING_STYLES,
-  LABEL_STYLE,
-  SENTENCE_ENDINGS,
-  VALUE_ELEMENT,
-} from "~/scripts/heading-punctuation"
-import { NO_BREAK_SPACES } from "~/scripts/no-break-spaces"
-import { VERSION_CONNECTORS } from "~/scripts/package-versions"
 import { PLAYWRIGHT_DISTRIBUTION, playwrightImage } from "~/scripts/playwright-image"
-import { POLISH_NAMES, POLISH_PHRASES, POLISH_TERMS } from "~/scripts/polish-glossary"
 import { ISSUE_TITLE } from "~/scripts/report-updates"
-import { SKILL_DESCRIPTION_BUDGET, SKILL_SOURCES } from "~/scripts/skills"
 
 const E2E_FULL_WORKFLOW = ".github/workflows/e2e-full.yml"
 const E2E_WORKFLOW = ".github/workflows/e2e-reusable.yml"
@@ -561,7 +561,7 @@ export type TestViewports = ReturnType<typeof collectTestViewports>
 type GlossaryRow = readonly [meaning: string, preferred: readonly string[], never: readonly string[]]
 
 export const collectGlossaryTables = async () => {
-  const { POLISH_GLOSSARY, neverTermText } = await import("~/scripts/glossary-terms")
+  const { POLISH_GLOSSARY, neverTermText } = await import("~/src/platform/translations/glossary-terms")
   const table = (rows: readonly GlossaryRow[]) =>
     rows.map(([meaning, preferred, never]) => [meaning, preferred, never.map((term) => neverTermText(term))] as const)
 

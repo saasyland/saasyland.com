@@ -78,14 +78,14 @@ bun run db:seed:local
 bun run dev
 ```
 
-Ambos comandos aplican primero las migraciones pendientes a la base de datos local. Para una base de datos vacía, ejecuta `bun run db:reset:local` antes del seed; detén el servidor de desarrollo antes de `db:reset:local`. `db:seed:local` (`scripts/seed-local.ts`) arranca los bindings de D1, KV y R2 del modo `development` con `scripts/local-platform.ts`, que los ejecuta en Miniflare a partir de `cloudflare.config.ts` sobre el estado local del servidor de desarrollo, escribe lo siguiente y puede volver a ejecutarse en cualquier momento; solo cambia lo que difiere:
+Ambos comandos aplican primero las migraciones pendientes a la base de datos local. Para una base de datos vacía, ejecuta `bun run db:reset:local` antes del seed; detén el servidor de desarrollo antes de `db:reset:local`. `db:seed:local` (`scripts/seed-local.ts`) arranca los bindings de D1, KV y R2 del modo `development` con `src/platform/local-platform.ts`, que los ejecuta en Miniflare a partir de `cloudflare.config.ts` sobre el estado local del servidor de desarrollo, escribe lo siguiente y puede volver a ejecutarse en cualquier momento; solo cambia lo que difiere:
 
 - Un administrador, <RepositoryFact name="localAdminEmail" />, con la dirección de correo verificada. Su contraseña es `LOCAL_ADMIN_PASSWORD` de `.env.development`, o <RepositoryFact name="localAdminPassword" /> si no está definida, y debe cumplir las reglas del registro. Cada ejecución vuelve a establecer la contraseña. Usa una contraseña que solo exista en tu ordenador, nunca una de producción: el seed solo escribe en la base de datos local.
 - El temario de `content/courses/saasy-land-courses.json`, importado con `planCourseImport` y `applyCourseImport` de `src/modules/course/course.transfer.ts`, el mismo código que **Importar** en la consola de administración. Sus lecciones aún no tienen vídeo, así que aparecen [en grabación](/docs/features/courses#being-recorded).
 - Las portadas de `content/courses/covers/`, con el slug como nombre, para los cursos que no tienen ninguna: cada tamaño va al bucket `MEDIA` local y el curso recibe su clave, así que el catálogo local se ve como el de producción.
 - Las licencias, el pedido sin licencia y el bundle de plantillas de la CLI del seed de pruebas (`e2e/data/license.seed.ts`), para que el panel de control y las páginas de licencias tengan datos con la forma de los reales. Sus cuentas de cliente usan la contraseña <RepositoryFact name="testPassword" />.
 
-Cada una de estas partes es un elemento de `LOCAL_SEEDS` en `scripts/seed-local.ts` y está escrita en un archivo de su propia funcionalidad: el administrador en `scripts/seed-local-admin.ts`, el temario y las portadas en `scripts/seed-local-courses.ts`, y las licencias en `e2e/data/license.seed.ts`. Un sitio creado sin una funcionalidad no tiene su elemento y escribe el resto.
+Cada una de estas partes es un elemento de `LOCAL_SEEDS` en `scripts/seed-local.ts` y está escrita en un archivo de su propia funcionalidad: el administrador en `src/platform/seed-local-admin.ts`, el temario y las portadas en `src/platform/seed-local-courses.ts`, y las licencias en `e2e/data/license.seed.ts`. Un sitio creado sin una funcionalidad no tiene su elemento y escribe el resto.
 
 Inicia sesión en `/auth/sign-in` de <RepositoryFact name="devServerOrigin" /> con el administrador y abre `/admin/courses` para ver los cursos.
 
@@ -102,7 +102,7 @@ vp exec cf auth login
 bun run courses:sync:preview
 ```
 
-`scripts/sync-courses.ts` accede a D1 igual que `admin:grant:*`, mediante `cf d1 raw` y el módulo compartido `scripts/d1-execute.ts`, que pasa a `cf` el ID de la base de datos del modo y las sentencias con `--batch`, en lotes que no superan `BATCH_MAX_BYTES`. A producción solo le envía sentencias `SELECT`, y escribe en preview con el mismo `cf d1 raw --batch`. Copia, fila por fila y con sus ids y marcas de tiempo:
+`scripts/sync-courses.ts` accede a D1 igual que `admin:grant:*`, mediante `cf d1 raw` y el módulo compartido `src/platform/d1-execute.ts`, que pasa a `cf` el ID de la base de datos del modo y las sentencias con `--batch`, en lotes que no superan `BATCH_MAX_BYTES`. A producción solo le envía sentencias `SELECT`, y escribe en preview con el mismo `cf d1 raw --batch`. Copia, fila por fila y con sus ids y marcas de tiempo:
 
 - cada curso publicado, con sus capítulos, sus lecciones y los adjuntos de enlace de estas; una fila que preview ya tiene se actualiza por su id, así que una segunda ejecución no cambia nada que no haya cambiado en producción.
 

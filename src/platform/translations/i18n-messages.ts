@@ -6,7 +6,7 @@ import { type NamespaceEntry, buildMessageTree, toNamespace } from "~/src/integr
 
 type MessageTree = Record<string, unknown>
 
-const MESSAGES_DIR = join(import.meta.dirname, "../messages")
+const MESSAGES_DIR = join(import.meta.dirname, "../../../messages")
 
 const isPlainObject = (value: unknown): value is MessageTree => value !== null && typeof value === "object" && !Array.isArray(value)
 
@@ -23,8 +23,8 @@ const parseMessageFile = (filePath: string): AbstractIntlMessages => {
   return parsed
 }
 
-export const loadLocaleMessages = (locale: string): AbstractIntlMessages => {
-  const localeDir = join(MESSAGES_DIR, locale)
+export const loadLocaleMessages = (locale: string, messagesDirectory = MESSAGES_DIR): AbstractIntlMessages => {
+  const localeDir = join(messagesDirectory, locale)
   const entries = readdirSync(localeDir)
     .filter((file) => file.endsWith(".json"))
     .toSorted((left, right) => left.localeCompare(right))

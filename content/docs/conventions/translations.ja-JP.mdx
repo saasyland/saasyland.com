@@ -55,7 +55,7 @@ const t = useTranslations("pages.admin.courses.form")
 
 ## 文体は 1 つ [#one-form-of-address]
 
-各ロケールは、すべてのメッセージ、メール、法的ページ、ドキュメントのページ、ブログ記事、変更履歴のエントリーで、読み手に 1 つの形で語りかけます。その言語の開発者向けツールが使う形です。`scripts/forms-of-address.ts` の `FORMS_OF_ADDRESS` が各ロケールの形を定め、それと矛盾する形を列挙しています。`scripts/check-message-formats.ts` と `scripts/check-content.ts` は、翻訳がコード、リンク先、日本語の「」による引用の外でそのいずれかを使うと失敗します。
+各ロケールは、すべてのメッセージ、メール、法的ページ、ドキュメントのページ、ブログ記事、変更履歴のエントリーで、読み手に 1 つの形で語りかけます。その言語の開発者向けツールが使う形です。`src/platform/translations/forms-of-address.ts` の `FORMS_OF_ADDRESS` が各ロケールの形を定め、それと矛盾する形を列挙しています。`scripts/check-message-formats.ts` と `scripts/check-content.ts` は、翻訳がコード、リンク先、日本語の「」による引用の外でそのいずれかを使うと失敗します。
 
 <RepositoryTable
   name="formsOfAddress"
@@ -71,7 +71,7 @@ const t = useTranslations("pages.admin.courses.form")
 
 ## ノーブレークスペース [#no-break-spaces]
 
-区切り記号やダッシュが行頭に来ることはありません。また、フランス語は一部の句読点の前と引用符の内側にスペースを入れます。こうした記号の前のスペースはノーブレークスペース（U+00A0）でなければならず、そうでないと記号だけが次の行の先頭に送られることがあります。`scripts/no-break-spaces.ts` の `NO_BREAK_SPACES` は、ロケールごとに前後へこのスペースを置く記号を列挙します。すべてのロケールで区切り記号 `·` とダッシュ `–`、`—` が対象で、フランス語ではさらにその句読点、ドイツ語、スペイン語、フランス語ではパーセント記号も対象です。`scripts/check-message-formats.ts` は、そこに通常のスペースか、サイトの書体 Geist にグリフがない狭いノーブレークスペース（U+202F）を置いたメッセージで失敗します。
+区切り記号やダッシュが行頭に来ることはありません。また、フランス語は一部の句読点の前と引用符の内側にスペースを入れます。こうした記号の前のスペースはノーブレークスペース（U+00A0）でなければならず、そうでないと記号だけが次の行の先頭に送られることがあります。`src/platform/translations/no-break-spaces.ts` の `NO_BREAK_SPACES` は、ロケールごとに前後へこのスペースを置く記号を列挙します。すべてのロケールで区切り記号 `·` とダッシュ `–`、`—` が対象で、フランス語ではさらにその句読点、ドイツ語、スペイン語、フランス語ではパーセント記号も対象です。`scripts/check-message-formats.ts` は、そこに通常のスペースか、サイトの書体 Geist にグリフがない狭いノーブレークスペース（U+202F）を置いたメッセージで失敗します。
 
 <RepositoryTable name="noBreakSpaces" columns={["ロケール", "前", "後"]} />
 

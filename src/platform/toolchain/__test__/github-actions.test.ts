@@ -1,19 +1,21 @@
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
-import { describe, expect, it, vi } from "vite-plus/test"
+import process from "node:process"
+import { describe, expect, it, onTestFinished, vi } from "vite-plus/test"
 
+import { SYSTEM_EXECUTABLE, runCommand, systemExecutable } from "~/src/platform/executables"
 import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
-
 import {
   type ActionRelease,
   type LatestRelease,
   actionReferences,
+  latestRelease,
   outdatedActions,
   pinActions,
   referencesIn,
   releaseFromTags,
   updateActions,
-} from "~/scripts/github-actions"
+} from "~/src/platform/toolchain/github-actions"
 
 const CHECKOUT = "actions/checkout"
 const SETUP_BUN = "oven-sh/setup-bun"
@@ -93,6 +95,43 @@ describe("releaseFromTags", () => {
 
   it("fails for a repository without a release tag", () => {
     expect(() => releaseFromTags(CHECKOUT, `${MAJOR_COMMIT}\trefs/tags/v7\n`)).toThrow(`${CHECKOUT} has no release tag`)
+  })
+})
+
+const GIT_ISOLATION = { GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1" } as const
+
+const git = (cwd: string, args: readonly string[]): void => {
+  const { status } = runCommand(
+    systemExecutable(SYSTEM_EXECUTABLE.GIT),
+    ["-c", "user.name=Test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", "-c", "tag.gpgsign=false", ...args],
+    { capture: true, cwd, env: { ...process.env, ...GIT_ISOLATION } },
+  )
+
+  expect(status).toBe(0)
+}
+
+describe("latestRelease", () => {
+  it("asks git for the tags of the action's GitHub repository and takes its newest release", () => {
+    const root = createContentDirectory({ "owner/action.git/README.md": "action\n" })
+    const action = join(root, "owner/action.git")
+    git(action, ["init", "--quiet"])
+    git(action, ["add", "README.md"])
+    git(action, ["commit", "--quiet", "-m", "first"])
+    git(action, ["tag", "v1.0.0"])
+    git(action, ["commit", "--quiet", "--allow-empty", "-m", "second"])
+    git(action, ["tag", "-a", "v1.1.0", "-m", "v1.1.0"])
+    vi.stubEnv("GIT_CONFIG_GLOBAL", GIT_ISOLATION.GIT_CONFIG_GLOBAL)
+    vi.stubEnv("GIT_CONFIG_NOSYSTEM", GIT_ISOLATION.GIT_CONFIG_NOSYSTEM)
+    vi.stubEnv("GIT_CONFIG_COUNT", "1")
+    vi.stubEnv("GIT_CONFIG_KEY_0", `url.${root}/.insteadOf`)
+    vi.stubEnv("GIT_CONFIG_VALUE_0", "https://github.com/")
+    onTestFinished(() => {
+      vi.unstubAllEnvs()
+    })
+    const head = runCommand(systemExecutable(SYSTEM_EXECUTABLE.GIT), ["rev-parse", "HEAD"], { capture: true, cwd: action })
+
+    expect(latestRelease("owner/action")).toStrictEqual({ commit: head.stdout.trim(), version: "v1.1.0" })
+    expect(() => latestRelease("owner/missing")).toThrow("git ls-remote --tags failed for owner/missing")
   })
 })
 

@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vite-plus/test"
 
+import { analyzeTranslations } from "~/src/platform/translations/translation-usage"
+
 import { isUsedKey, missingKeys, recordContractNames } from "~/scripts/check-i18n"
-import { analyzeTranslations } from "~/scripts/translation-usage"
 
 const usageOf = (sources: Readonly<Record<string, string>>, contract: readonly unknown[] = []) => {
   const usage = analyzeTranslations(Object.keys(sources), (file) => sources[file] ?? "")

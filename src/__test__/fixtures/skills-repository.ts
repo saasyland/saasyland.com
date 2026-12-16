@@ -1,7 +1,6 @@
 import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
-
-import { BUN_LOCK, PACKAGE_JSON } from "~/scripts/dependencies"
-import { type LockedSkill, SKILLS_LOCK, SKILL_PACKAGES } from "~/scripts/skills-lock"
+import { BUN_LOCK, PACKAGE_JSON } from "~/src/platform/toolchain/dependencies"
+import { type LockedSkill, SKILLS_LOCK, SKILL_PACKAGES } from "~/src/platform/toolchain/skills-lock"
 
 export interface RepositoryOptions {
   readonly dependencies?: Readonly<Record<string, string>>

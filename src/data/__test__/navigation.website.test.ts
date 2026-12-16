@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vite-plus/test"
 
+import { loadLocaleMessages } from "~/src/platform/translations/i18n-messages"
+
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
@@ -25,7 +27,6 @@ import { USER_TABS } from "~/src/presentation/components/custom/admin/admin-user
 import { NEWSLETTER_TABS } from "~/src/presentation/components/custom/admin/newsletter-pending"
 
 import sidebarMessages from "~/messages/en-US/pages.admin.sidebar.json"
-import { loadLocaleMessages } from "~/scripts/i18n-messages"
 import { ROUTES } from "~/src/routes"
 
 const NAVIGATION = "navigation"

@@ -1,5 +1,6 @@
 import { Miniflare } from "miniflare"
 import { join } from "node:path"
+import process from "node:process"
 
 import { BINDING_TYPE, readWorker } from "~/src/platform/cloudflare-config"
 import { LOCAL_STATE, LOCAL_STATE_VERSION } from "~/src/platform/local-server"
@@ -22,10 +23,10 @@ export interface LocalPlatform {
   readonly env: Cloudflare.Env
 }
 
-export const localPlatform = async (mode: LocalMode): Promise<LocalPlatform> => {
+export const localPlatform = async (mode: LocalMode, root = process.cwd()): Promise<LocalPlatform> => {
   const { compatibilityDate, env, name } = readWorker(mode)
   const miniflare = new Miniflare({
-    resourcePersistencePath: join(STATE_DIRECTORIES[mode], LOCAL_STATE_VERSION),
+    resourcePersistencePath: join(root, STATE_DIRECTORIES[mode], LOCAL_STATE_VERSION),
     workers: [
       {
         config: {

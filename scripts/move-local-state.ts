@@ -3,11 +3,10 @@ import { dirname } from "node:path"
 import process from "node:process"
 
 import { databaseId } from "~/src/platform/cloudflare-config"
+import { databaseFile } from "~/src/platform/local-database"
 import { LOCAL_STATE } from "~/src/platform/local-server"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
-
-import { databaseFile } from "~/scripts/local-database"
 
 const WRANGLER_STATE = ".wrangler/state"
 const WRANGLER_DATABASE_ID = "00000000-0000-0000-0000-000000000000"

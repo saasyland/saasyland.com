@@ -9,8 +9,8 @@ import {
   messageFileProblems,
   metaFileProblems,
   readableProse,
-} from "~/scripts/glossary-copy"
-import { GERMAN_GLOSSARY, POLISH_GLOSSARY } from "~/scripts/glossary-terms"
+} from "~/src/platform/translations/glossary-copy"
+import { GERMAN_GLOSSARY, POLISH_GLOSSARY } from "~/src/platform/translations/glossary-terms"
 
 const words = (problems: readonly { line: number; word: string }[]): string[] => problems.map(({ line, word }) => `${String(line)}:${word}`)
 

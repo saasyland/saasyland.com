@@ -19,11 +19,11 @@ Cada entrada registra o `commit` do Git de onde veio a skill e um `computedHash`
 bun run skills:update
 ```
 
-A atualização restaura as skills travadas e executa `bunx skills update --project --yes`, que avança o `commit` e o `computedHash` de cada skill cujos arquivos mudaram na origem. Depois vincula as skills como `skills:sync` e grava em `scripts/skills-packages.json` a versão para a qual `bun.lock` resolve cada pacote documentado por uma origem de skills. Uma skill excluída na origem mantém a entrada e é informada como excluída; remova essa entrada de `skills-lock.json`. Para atualizar as dependências e as skills de uma vez, execute `bun run deps:update` (veja [Dependências](/docs/conventions/dependencies#upgrading)).
+A atualização restaura as skills travadas e executa `bunx skills update --project --yes`, que avança o `commit` e o `computedHash` de cada skill cujos arquivos mudaram na origem. Depois vincula as skills como `skills:sync` e grava em `src/platform/toolchain/skills-packages.json` a versão para a qual `bun.lock` resolve cada pacote documentado por uma origem de skills. Uma skill excluída na origem mantém a entrada e é informada como excluída; remova essa entrada de `skills-lock.json`. Para atualizar as dependências e as skills de uma vez, execute `bun run deps:update` (veja [Dependências](/docs/conventions/dependencies#upgrading)).
 
 ## Origens e seus pacotes [#sources]
 
-`SKILL_SOURCES` em `scripts/skills.ts` é a única lista de origens de skills e dos pacotes que as skills delas documentam. `@polar-sh/*` representa todos os pacotes desse escopo em `package.json`. `remotion-dev/skills` não documenta nenhum pacote do `package.json` da raiz: a skill dele atende ao projeto dos vídeos da landing page em `remotion/`, que tem o seu próprio.
+`SKILL_SOURCES` em `src/platform/toolchain/skills.ts` é a única lista de origens de skills e dos pacotes que as skills delas documentam. `@polar-sh/*` representa todos os pacotes desse escopo em `package.json`. `remotion-dev/skills` não documenta nenhum pacote do `package.json` da raiz: a skill dele atende ao projeto dos vídeos da landing page em `remotion/`, que tem o seu próprio.
 
 Um agente lista a descrição de cada skill instalada em toda sessão, então o lock guarda só as skills das bibliotecas que o código usa. Pacotes de uso geral, como skills de marketing, de processo ou de design, ficam nas suas próprias skills de usuário.
 
@@ -37,7 +37,7 @@ TanStack Start, Router e Table também distribuem skills dentro dos pacotes npm,
 
 - uma origem de `skills-lock.json` não está em `SKILL_SOURCES`, ou uma origem de `SKILL_SOURCES` não tem nenhuma skill travada;
 - um pacote de `SKILL_SOURCES` não corresponde a nenhuma dependência de `package.json`;
-- `bun.lock` resolve um pacote documentado para uma versão diferente da que está em `scripts/skills-packages.json`, então uma mudança que move `resend`, `better-auth` ou `cf` sem `bun run skills:update` falha, no CI e localmente;
+- `bun.lock` resolve um pacote documentado para uma versão diferente da que está em `src/platform/toolchain/skills-packages.json`, então uma mudança que move `resend`, `better-auth` ou `cf` sem `bun run skills:update` falha, no CI e localmente;
 - `.agents/skills` existe e falta uma skill travada, os arquivos dela não correspondem mais ao seu `computedHash`, há em `.agents/skills` um arquivo ou diretório que não está no lock, uma skill está uma pasta abaixo de `.agents/skills/<name>/SKILL.md`, ou `.claude/skills/<name>` falta ou aponta para outro lugar. Uma edição local, uma sincronização interrompida ou a estrutura de uma sincronização mais antiga falha assim, e `bun run skills:sync` corrige. Sem `.agents/skills`, como no CI, não há nada instalado para comparar;
 - uma skill instalada não tem descrição, ou as descrições das skills instaladas somam mais de <RepositoryFact name="skillDescriptionBudget" /> caracteres. É a lista que um agente carrega em toda sessão, e acima do orçamento dela o Claude Code tira descrições, começando pelas skills menos usadas.
 

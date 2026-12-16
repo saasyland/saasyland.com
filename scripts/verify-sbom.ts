@@ -3,8 +3,7 @@ import process from "node:process"
 import * as zod from "zod"
 
 import { FAILURE_EXIT_CODE, scriptArguments } from "~/src/platform/executables"
-
-import { readManifest } from "~/scripts/dependencies"
+import { readManifest } from "~/src/platform/toolchain/dependencies"
 
 export const SBOM_FILE = "sbom.cdx.json"
 

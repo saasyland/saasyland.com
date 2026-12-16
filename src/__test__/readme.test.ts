@@ -11,6 +11,7 @@ import { LIVE_SITE_CHECKS, LIVE_SITE_CHECK_RETRY_DELAYS_MS } from "~/src/platfor
 import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
 import { LOCAL_SERVER, TEST_SERVER_PORTS } from "~/src/platform/local-server"
 import { IMMUTABLE_FILE_PATH_PREFIXES, MEDIA_PATH_PREFIX } from "~/src/platform/static-files"
+import { loadLocaleMessages } from "~/src/platform/translations/i18n-messages"
 
 import { DEFAULT_ROLE_CODE, ROLE_VALUES } from "~/src/integrations/better-auth/auth.roles"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
@@ -29,7 +30,6 @@ import { REFUND_TERMS } from "~/src/data/refunds"
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
 import { TEST_TWO_FACTOR_SECRET, TWO_FACTOR_TEST_EMAILS } from "~/e2e/data/accounts"
-import { loadLocaleMessages } from "~/scripts/i18n-messages"
 import { collectSeededAccounts } from "~/scripts/repository-facts"
 import { ROUTES } from "~/src/routes"
 

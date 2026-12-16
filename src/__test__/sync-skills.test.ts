@@ -2,9 +2,10 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, readlinkSync, writeFi
 import { join } from "node:path"
 import { describe, expect, it, vi } from "vite-plus/test"
 
+import { type LockedSkill, SKILL_PACKAGES } from "~/src/platform/toolchain/skills-lock"
+
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
-import { type LockedSkill, SKILL_PACKAGES } from "~/scripts/skills-lock"
 import {
   AGENTS_SKILLS,
   CLAUDE_SKILLS,

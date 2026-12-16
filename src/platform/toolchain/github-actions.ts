@@ -3,8 +3,7 @@ import { join } from "node:path"
 import * as zod from "zod"
 
 import { SYSTEM_EXECUTABLE, runCommand, systemExecutable } from "~/src/platform/executables"
-
-import { isNewer } from "~/scripts/dependencies"
+import { isNewer } from "~/src/platform/toolchain/dependencies"
 
 export const WORKFLOW_FILES: readonly string[] = [".github/workflows/*.yml", ".github/actions/**/action.yml"]
 export const COMMIT = /^[\da-f]{40}$/u
@@ -144,11 +143,9 @@ const changeOf = (reference: ActionReference, release: ActionRelease): ActionCha
 }
 
 const changesOf = (references: readonly ActionReference[], releases: ReadonlyMap<string, ActionRelease>): ActionChange[] => {
-  const changes = references.flatMap((reference) => {
-    const release = releases.get(reference.repository)
-
-    return release === undefined ? [] : changeOf(reference, release)
-  })
+  const changes = references.flatMap((reference) =>
+    [...releases].filter(([repository]) => repository === reference.repository).flatMap(([, release]) => changeOf(reference, release)),
+  )
 
   return changes.filter((change, index) => changes.findIndex(({ name }) => name === change.name) === index)
 }

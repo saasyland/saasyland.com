@@ -9,11 +9,8 @@ import process from "node:process"
 import type { AbstractIntlMessages } from "use-intl"
 
 import { FAILURE_EXIT_CODE } from "~/src/platform/executables"
-
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
-
-import { loadLocaleMessages } from "~/scripts/i18n-messages"
-import { type RenderedKey, headingPunctuationProblems, renderedKeys } from "~/scripts/rendered-headings"
+import { loadLocaleMessages } from "~/src/platform/translations/i18n-messages"
+import { type RenderedKey, headingPunctuationProblems, renderedKeys } from "~/src/platform/translations/rendered-headings"
 import {
   KEY_SEPARATOR,
   type KeyRead,
@@ -21,7 +18,9 @@ import {
   type TranslationUsage,
   WHOLE_KEY,
   analyzeTranslations,
-} from "~/scripts/translation-usage"
+} from "~/src/platform/translations/translation-usage"
+
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 const SOURCE_LOCALE = I18N.DEFAULT_LOCALE
 const ROOT = join(import.meta.dirname, "..")

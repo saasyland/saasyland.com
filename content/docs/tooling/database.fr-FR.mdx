@@ -78,14 +78,14 @@ bun run db:seed:local
 bun run dev
 ```
 
-Les deux commandes appliquent d’abord les migrations en attente à la base de données locale. Pour une base de données vide, exécutez `bun run db:reset:local` avant le seed ; arrêtez le serveur de développement avant `db:reset:local`. `db:seed:local` (`scripts/seed-local.ts`) démarre les bindings D1, KV et R2 du mode `development` avec `scripts/local-platform.ts`, qui les exécute dans Miniflare à partir de `cloudflare.config.ts` sur l’état local du serveur de développement, écrit ce qui suit et peut être relancé à tout moment ; il ne modifie que ce qui diffère :
+Les deux commandes appliquent d’abord les migrations en attente à la base de données locale. Pour une base de données vide, exécutez `bun run db:reset:local` avant le seed ; arrêtez le serveur de développement avant `db:reset:local`. `db:seed:local` (`scripts/seed-local.ts`) démarre les bindings D1, KV et R2 du mode `development` avec `src/platform/local-platform.ts`, qui les exécute dans Miniflare à partir de `cloudflare.config.ts` sur l’état local du serveur de développement, écrit ce qui suit et peut être relancé à tout moment ; il ne modifie que ce qui diffère :
 
 - Un administrateur, <RepositoryFact name="localAdminEmail" />, avec une adresse e-mail vérifiée. Son mot de passe est `LOCAL_ADMIN_PASSWORD` de `.env.development`, ou <RepositoryFact name="localAdminPassword" /> lorsqu’il n’est pas défini, et il doit respecter les règles de l’inscription. Chaque exécution redéfinit le mot de passe. Utilisez un mot de passe qui n’existe que sur votre machine, jamais un mot de passe de production : le seed n’écrit que dans la base de données locale.
 - Le programme des cours de `content/courses/saasy-land-courses.json`, importé avec `planCourseImport` et `applyCourseImport` de `src/modules/course/course.transfer.ts`, le même code que **Importer** dans l’administration. Ses leçons n’ont pas encore de vidéo : elles apparaissent donc [en cours d’enregistrement](/docs/features/courses#being-recorded).
 - Les couvertures de `content/courses/covers/`, nommées d’après leur slug, pour les cours qui n’en ont pas : chaque taille va dans le bucket `MEDIA` local et le cours reçoit sa clé, si bien que le catalogue local ressemble à celui de la production.
 - Les licences, la commande sans licence et le bundle de modèles de la CLI du seed de test (`e2e/data/license.seed.ts`), pour que le tableau de bord de l’administration et les pages des licences aient des données de forme réelle. Leurs comptes clients utilisent le mot de passe <RepositoryFact name="testPassword" />.
 
-Chacune de ces parties est un élément de `LOCAL_SEEDS` dans `scripts/seed-local.ts`, écrit dans un fichier de sa propre fonctionnalité : l’administrateur dans `scripts/seed-local-admin.ts`, le programme des cours et les couvertures dans `scripts/seed-local-courses.ts`, et les licences dans `e2e/data/license.seed.ts`. Un site construit sans une fonctionnalité n’a pas son élément et écrit le reste.
+Chacune de ces parties est un élément de `LOCAL_SEEDS` dans `scripts/seed-local.ts`, écrit dans un fichier de sa propre fonctionnalité : l’administrateur dans `src/platform/seed-local-admin.ts`, le programme des cours et les couvertures dans `src/platform/seed-local-courses.ts`, et les licences dans `e2e/data/license.seed.ts`. Un site construit sans une fonctionnalité n’a pas son élément et écrit le reste.
 
 Connectez-vous sur `/auth/sign-in` de <RepositoryFact name="devServerOrigin" /> avec l’administrateur et ouvrez `/admin/courses` pour voir les cours.
 
@@ -102,7 +102,7 @@ vp exec cf auth login
 bun run courses:sync:preview
 ```
 
-`scripts/sync-courses.ts` atteint D1 comme `admin:grant:*`, par `cf d1 raw` et le module partagé `scripts/d1-execute.ts`, qui transmet à `cf` l’identifiant de la base de données du mode et les requêtes avec `--batch`, par lots qui ne dépassent pas `BATCH_MAX_BYTES`. Il n’envoie à la production que des requêtes `SELECT` et écrit en préversion avec le même `cf d1 raw --batch`. Il copie, ligne par ligne, avec leurs identifiants et leurs horodatages :
+`scripts/sync-courses.ts` atteint D1 comme `admin:grant:*`, par `cf d1 raw` et le module partagé `src/platform/d1-execute.ts`, qui transmet à `cf` l’identifiant de la base de données du mode et les requêtes avec `--batch`, par lots qui ne dépassent pas `BATCH_MAX_BYTES`. Il n’envoie à la production que des requêtes `SELECT` et écrit en préversion avec le même `cf d1 raw --batch`. Il copie, ligne par ligne, avec leurs identifiants et leurs horodatages :
 
 - chaque cours publié, avec ses chapitres, ses leçons et leurs pièces jointes de type lien ; une ligne que la préversion possède déjà est mise à jour par son identifiant, si bien qu’une deuxième exécution ne change rien que la production n’ait changé.
 

@@ -1,10 +1,10 @@
 import { plugin } from "bun"
 import process from "node:process"
 
-import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { localPlatform } from "~/src/platform/local-platform"
+import { seedLocalCovers, seedLocalCurriculum } from "~/src/platform/seed-local-courses"
 
-import { localPlatform } from "~/scripts/local-platform"
-import { seedLocalCovers, seedLocalCurriculum } from "~/scripts/seed-local-courses"
+import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
 const platform = await localPlatform(ENVIRONMENT.TEST)
 

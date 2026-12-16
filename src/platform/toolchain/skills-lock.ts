@@ -2,11 +2,11 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import * as zod from "zod"
 
-import type { Dependency } from "~/scripts/dependencies"
-import { SKILL_SOURCES } from "~/scripts/skills"
+import type { Dependency } from "~/src/platform/toolchain/dependencies"
+import { SKILL_SOURCES } from "~/src/platform/toolchain/skills"
 
 export const SKILLS_LOCK = "skills-lock.json"
-export const SKILL_PACKAGES = "scripts/skills-packages.json"
+export const SKILL_PACKAGES = "src/platform/toolchain/skills-packages.json"
 export const SKILLS_UPDATE_COMMAND = "bun run skills:update"
 export const SKILLS_SYNC_COMMAND = "bun run skills:sync"
 

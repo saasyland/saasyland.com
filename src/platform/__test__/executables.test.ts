@@ -1,18 +1,22 @@
-import { chmodSync, mkdirSync, realpathSync } from "node:fs"
+import { chmodSync, mkdirSync, readFileSync, realpathSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import process from "node:process"
-import { describe, expect, it, onTestFinished } from "vite-plus/test"
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vite-plus/test"
 
 import {
+  EXECUTABLE_VARIABLE,
   FAILURE_EXIT_CODE,
   PACKAGE_EXECUTABLE,
+  PROCESS_OUTPUT,
   SYSTEM_DIRECTORIES,
   SYSTEM_EXECUTABLE,
+  configuredExecutable,
   isExecutable,
   packageExecutable,
   packageManagerExecutable,
   runCommand,
+  runProcess,
   scriptArguments,
   systemExecutable,
 } from "~/src/platform/executables"
@@ -127,5 +131,75 @@ describe("scriptArguments", () => {
     process.argv = ["/usr/local/bin/bun", "scripts/check-flows.ts", "--list", "admin"]
 
     expect(scriptArguments()).toStrictEqual(["--list", "admin"])
+  })
+})
+
+const outcome = (resolve: () => string): string => {
+  try {
+    return resolve()
+  } catch (error) {
+    return String(error)
+  }
+}
+
+describe("configuredExecutable", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
+  it("takes the path set in the program's variable", () => {
+    vi.stubEnv(EXECUTABLE_VARIABLE.FFMPEG, "/opt/ffmpeg/bin/ffmpeg")
+
+    expect(configuredExecutable(EXECUTABLE_VARIABLE.FFMPEG)).toBe("/opt/ffmpeg/bin/ffmpeg")
+  })
+
+  it("falls back to FFmpeg in the system directories and to Vite+ in the project's node_modules when the variable is unset", () => {
+    vi.stubEnv(EXECUTABLE_VARIABLE.FFMPEG, undefined)
+    vi.stubEnv(EXECUTABLE_VARIABLE.FFPROBE, undefined)
+    vi.stubEnv(EXECUTABLE_VARIABLE.VP, undefined)
+
+    expect(outcome(() => configuredExecutable(EXECUTABLE_VARIABLE.FFMPEG))).toBe(outcome(() => systemExecutable(SYSTEM_EXECUTABLE.FFMPEG)))
+    expect(outcome(() => configuredExecutable(EXECUTABLE_VARIABLE.FFPROBE))).toBe(
+      outcome(() => systemExecutable(SYSTEM_EXECUTABLE.FFPROBE)),
+    )
+    expect(configuredExecutable(EXECUTABLE_VARIABLE.VP)).toBe(packageExecutable(PACKAGE_EXECUTABLE.VP))
+  })
+
+  it("refuses an empty variable", () => {
+    vi.stubEnv(EXECUTABLE_VARIABLE.VP, "")
+
+    expect(() => configuredExecutable(EXECUTABLE_VARIABLE.VP)).toThrow("Too small")
+  })
+})
+
+describe("runProcess", () => {
+  it("returns the exit status and, when asked to capture it, the output", async () => {
+    await expect(
+      runProcess(process.execPath, ["-e", `process.stdout.write("out"); process.exit(${String(EXIT_CODE)})`], {
+        stdout: PROCESS_OUTPUT.CAPTURE,
+      }),
+    ).resolves.toStrictEqual({ status: EXIT_CODE, stdout: "out" })
+  })
+
+  it("passes the output and the input through by default or when asked", async () => {
+    await expect(runProcess(process.execPath, ["-e", ""])).resolves.toStrictEqual({ status: 0, stdout: "" })
+    await expect(runProcess(process.execPath, ["-e", ""], { stdin: "inherit" })).resolves.toStrictEqual({ status: 0, stdout: "" })
+  })
+
+  it("writes the output to the file it is given", async () => {
+    const file = join(createContentDirectory({}), "output.txt")
+
+    await expect(runProcess(process.execPath, ["-e", 'process.stdout.write("saved")'], { stdout: { file } })).resolves.toStrictEqual({
+      status: 0,
+      stdout: "",
+    })
+    expect(readFileSync(file, "utf8")).toBe("saved")
+  })
+
+  it("reports a command killed by a signal as a failure and rejects when the program does not exist", async () => {
+    await expect(
+      runProcess(process.execPath, ["-e", 'process.kill(process.pid, "SIGKILL")'], { stdout: PROCESS_OUTPUT.CAPTURE }),
+    ).resolves.toStrictEqual({ status: FAILURE_EXIT_CODE, stdout: "" })
+    await expect(runProcess("/missing/program", [])).rejects.toThrow("spawn /missing/program ENOENT")
   })
 })

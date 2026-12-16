@@ -3,9 +3,8 @@ import { delimiter, join } from "node:path"
 import process from "node:process"
 
 import { FAILURE_EXIT_CODE, SYSTEM_DIRECTORIES, runCommand } from "~/src/platform/executables"
-
-import { readDependencies } from "~/scripts/dependencies"
-import { type SkillsLock, readSkillsLock, skillPackageVersions, writeRecordedVersions } from "~/scripts/skills-lock"
+import { readDependencies } from "~/src/platform/toolchain/dependencies"
+import { type SkillsLock, readSkillsLock, skillPackageVersions, writeRecordedVersions } from "~/src/platform/toolchain/skills-lock"
 
 export const AGENTS_SKILLS = ".agents/skills"
 export const CLAUDE_SKILLS = ".claude/skills"

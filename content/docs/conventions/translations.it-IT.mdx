@@ -54,7 +54,7 @@ Una parola che compare solo altrove, come un termine del glossario o una stringa
 
 ## Una sola forma di cortesia [#one-form-of-address]
 
-Ogni locale si rivolge al lettore in un solo modo, in ogni messaggio, email, pagina legale, pagina della documentazione, articolo del blog e voce del changelog: la forma che gli strumenti per sviluppatori usano in quella lingua. `FORMS_OF_ADDRESS` in `scripts/forms-of-address.ts` indica la forma di ogni locale ed elenca le forme che la contraddicono, e `scripts/check-message-formats.ts` e `scripts/check-content.ts` falliscono quando una traduzione ne usa una fuori dal codice, dalle destinazioni dei link e dalle citazioni giapponesi tra 「」.
+Ogni locale si rivolge al lettore in un solo modo, in ogni messaggio, email, pagina legale, pagina della documentazione, articolo del blog e voce del changelog: la forma che gli strumenti per sviluppatori usano in quella lingua. `FORMS_OF_ADDRESS` in `src/platform/translations/forms-of-address.ts` indica la forma di ogni locale ed elenca le forme che la contraddicono, e `scripts/check-message-formats.ts` e `scripts/check-content.ts` falliscono quando una traduzione ne usa una fuori dal codice, dalle destinazioni dei link e dalle citazioni giapponesi tra 「」.
 
 <RepositoryTable
   name="formsOfAddress"
@@ -78,7 +78,7 @@ Il tedesco dà del du, in minuscolo come raccomanda il Duden, anche nelle pagine
 
 ## Spazi indivisibili [#no-break-spaces]
 
-Un separatore o una lineetta non inizia mai una riga, e il francese mette uno spazio prima di alcuni segni di punteggiatura e dentro le sue virgolette. Lo spazio prima di un segno del genere deve essere indivisibile, U+00A0, altrimenti il segno può finire da solo all’inizio della riga successiva. `NO_BREAK_SPACES` in `scripts/no-break-spaces.ts` elenca, per ogni locale, i segni che ne vogliono uno prima o dopo: in ogni locale il separatore `·` e le lineette `–` e `—`, in francese la sua punteggiatura, e in tedesco, spagnolo e francese il segno di percentuale. `scripts/check-message-formats.ts` fallisce su un messaggio che mette lì uno spazio normale o lo spazio stretto indivisibile, U+202F, per cui Geist, il carattere del sito, non ha un glifo.
+Un separatore o una lineetta non inizia mai una riga, e il francese mette uno spazio prima di alcuni segni di punteggiatura e dentro le sue virgolette. Lo spazio prima di un segno del genere deve essere indivisibile, U+00A0, altrimenti il segno può finire da solo all’inizio della riga successiva. `NO_BREAK_SPACES` in `src/platform/translations/no-break-spaces.ts` elenca, per ogni locale, i segni che ne vogliono uno prima o dopo: in ogni locale il separatore `·` e le lineette `–` e `—`, in francese la sua punteggiatura, e in tedesco, spagnolo e francese il segno di percentuale. `scripts/check-message-formats.ts` fallisce su un messaggio che mette lì uno spazio normale o lo spazio stretto indivisibile, U+202F, per cui Geist, il carattere del sito, non ha un glifo.
 
 <RepositoryTable name="noBreakSpaces" columns={["Locale", "Prima", "Dopo"]} />
 

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
+import { ADVISORY_SEVERITY, AUDIT_EXCEPTION_MAX_DAYS, type AuditException } from "~/src/platform/toolchain/dependency-audit"
+
 import {
   AUDIT_EXCEPTIONS_FILE,
   AUDIT_VERDICT,
@@ -11,7 +13,6 @@ import {
   readAdvisories,
   reportLines,
 } from "~/scripts/audit-dependencies"
-import { ADVISORY_SEVERITY, AUDIT_EXCEPTION_MAX_DAYS, type AuditException } from "~/scripts/dependency-audit"
 
 const NOW = new Date("2026-11-25T12:00:00.000Z")
 const ADVISORY_URL = "https://github.com/advisories/"

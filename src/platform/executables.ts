@@ -1,7 +1,11 @@
-import { spawnSync } from "node:child_process"
+import { spawn, spawnSync } from "node:child_process"
+import { once } from "node:events"
 import { accessSync, constants, statSync } from "node:fs"
+import { open } from "node:fs/promises"
 import { join, resolve } from "node:path"
 import process from "node:process"
+import { text } from "node:stream/consumers"
+import * as zod from "zod"
 
 export const SYSTEM_EXECUTABLE = {
   CWEBP: "cwebp",
@@ -81,4 +85,67 @@ export const runCommand = (
   const { status, stdout } = spawnSync(command, args, { cwd, encoding: "utf8", env, stdio: capture ? "pipe" : "inherit" })
 
   return { status: status ?? FAILURE_EXIT_CODE, stdout: capture ? stdout : "" }
+}
+
+export const EXECUTABLE_VARIABLE = {
+  FFMPEG: "FFMPEG",
+  FFPROBE: "FFPROBE",
+  VP: "VP",
+} as const
+
+export type ExecutableVariable = (typeof EXECUTABLE_VARIABLE)[keyof typeof EXECUTABLE_VARIABLE]
+
+const executablePathSchema = zod.string().nonempty().optional()
+
+const INSTALLED_EXECUTABLES: Readonly<Record<ExecutableVariable, () => string>> = {
+  [EXECUTABLE_VARIABLE.FFMPEG]: () => systemExecutable(SYSTEM_EXECUTABLE.FFMPEG),
+  [EXECUTABLE_VARIABLE.FFPROBE]: () => systemExecutable(SYSTEM_EXECUTABLE.FFPROBE),
+  [EXECUTABLE_VARIABLE.VP]: () => packageExecutable(PACKAGE_EXECUTABLE.VP),
+}
+
+export const configuredExecutable = (variable: ExecutableVariable): string =>
+  executablePathSchema.parse(process.env[variable]) ?? INSTALLED_EXECUTABLES[variable]()
+
+export const PROCESS_OUTPUT = { CAPTURE: "capture", INHERIT: "inherit" } as const
+
+export type ProcessOutput = (typeof PROCESS_OUTPUT)[keyof typeof PROCESS_OUTPUT] | { readonly file: string }
+
+export interface ProcessOptions {
+  readonly stdin?: "ignore" | "inherit"
+  readonly stdout?: ProcessOutput
+}
+
+const closeEventSchema = zod.tuple([zod.int().nullable()]).rest(zod.unknown())
+
+interface ProcessStart {
+  readonly args: readonly string[]
+  readonly command: string
+  readonly stdin: "ignore" | "inherit"
+  readonly stdout: number | "inherit" | "pipe"
+}
+
+const finished = async ({ args, command, stdin, stdout }: ProcessStart): Promise<CommandResult> => {
+  const child = spawn(command, args, { stdio: [stdin, stdout, "inherit"] })
+  const [output, closed] = await Promise.all([child.stdout === null ? "" : text(child.stdout), once(child, "close")])
+  const [code] = closeEventSchema.parse(closed)
+
+  return { status: code ?? FAILURE_EXIT_CODE, stdout: output }
+}
+
+export const runProcess = async (
+  command: string,
+  args: readonly string[],
+  { stdin = "ignore", stdout = PROCESS_OUTPUT.INHERIT }: ProcessOptions = {},
+): Promise<CommandResult> => {
+  if (typeof stdout === "string") {
+    return finished({ args, command, stdin, stdout: stdout === PROCESS_OUTPUT.CAPTURE ? "pipe" : "inherit" })
+  }
+
+  const file = await open(stdout.file, "w")
+
+  try {
+    return await finished({ args, command, stdin, stdout: file.fd })
+  } finally {
+    await file.close()
+  }
 }

@@ -78,14 +78,14 @@ bun run db:seed:local
 bun run dev
 ```
 
-どちらのコマンドも、先にまだ適用されていないマイグレーションをローカルのデータベースに適用します。空のデータベースにするには、シードの前に `bun run db:reset:local` を実行します。`db:reset:local` の前に開発サーバーを停止してください。`db:seed:local`（`scripts/seed-local.ts`）は、`cloudflare.config.ts` をもとに開発サーバーのローカルの状態の上で Miniflare を動かす `scripts/local-platform.ts` で、`development` モードの D1、KV、R2 のバインディングを起動し、次のものを書き込みます。いつでも再実行でき、変更するのは差分だけです。
+どちらのコマンドも、先にまだ適用されていないマイグレーションをローカルのデータベースに適用します。空のデータベースにするには、シードの前に `bun run db:reset:local` を実行します。`db:reset:local` の前に開発サーバーを停止してください。`db:seed:local`（`scripts/seed-local.ts`）は、`cloudflare.config.ts` をもとに開発サーバーのローカルの状態の上で Miniflare を動かす `src/platform/local-platform.ts` で、`development` モードの D1、KV、R2 のバインディングを起動し、次のものを書き込みます。いつでも再実行でき、変更するのは差分だけです。
 
 - メールアドレスを確認済みの管理者 <RepositoryFact name="localAdminEmail" />。パスワードは `.env.development` の `LOCAL_ADMIN_PASSWORD`、設定されていない場合は <RepositoryFact name="localAdminPassword" /> で、サインアップのルールを満たす必要があります。実行するたびにパスワードが設定し直されます。自分のマシンにだけ存在するパスワードを使い、本番のパスワードは決して使わないでください。シードが書き込むのはローカルのデータベースだけです。
 - `content/courses/saasy-land-courses.json` のカリキュラム。管理画面の **インポート** と同じコードである、`src/modules/course/course.transfer.ts` の `planCourseImport` と `applyCourseImport` でインポートします。レッスンにはまだ動画がないため、[収録中](/docs/features/courses#being-recorded)として表示されます。
 - `content/courses/covers/` にある slug 名のカバー画像を、カバー画像のないコースに付けます。各サイズはローカルの `MEDIA` バケットに入り、コースにはそのキーが付くので、ローカルのカタログは本番と同じ見た目になります。
 - テストのシード（`e2e/data/license.seed.ts`）にあるライセンス、ライセンスのない注文、CLI のテンプレートバンドル。これにより、管理画面のダッシュボードとライセンスのページに実際と同じ形のデータが入ります。それらの顧客アカウントのパスワードは <RepositoryFact name="testPassword" /> です。
 
-これらはそれぞれ `scripts/seed-local.ts` の `LOCAL_SEEDS` の 1 要素で、各機能のファイルに書かれています。管理者は `scripts/seed-local-admin.ts`、カリキュラムとカバー画像は `scripts/seed-local-courses.ts`、ライセンスは `e2e/data/license.seed.ts` です。機能を外してビルドしたサイトにはその要素がなく、残りだけを書き込みます。
+これらはそれぞれ `scripts/seed-local.ts` の `LOCAL_SEEDS` の 1 要素で、各機能のファイルに書かれています。管理者は `src/platform/seed-local-admin.ts`、カリキュラムとカバー画像は `src/platform/seed-local-courses.ts`、ライセンスは `e2e/data/license.seed.ts` です。機能を外してビルドしたサイトにはその要素がなく、残りだけを書き込みます。
 
 管理者として <RepositoryFact name="devServerOrigin" /> の `/auth/sign-in` からサインインし、`/admin/courses` を開くとコースが表示されます。
 
@@ -102,7 +102,7 @@ vp exec cf auth login
 bun run courses:sync:preview
 ```
 
-`scripts/sync-courses.ts` は、`admin:grant:*` と同じく `cf d1 raw` と共通の `scripts/d1-execute.ts` を通して D1 にアクセスします。`scripts/d1-execute.ts` は、モードのデータベース ID と文を `--batch` で `cf` に渡し、1 回分が `BATCH_MAX_BYTES` を超えないように分けて送ります。本番には `SELECT` 文だけを送り、プレビューには同じ `cf d1 raw --batch` で書き込みます。次のものを、ID とタイムスタンプを含めて行単位でコピーします。
+`scripts/sync-courses.ts` は、`admin:grant:*` と同じく `cf d1 raw` と共通の `src/platform/d1-execute.ts` を通して D1 にアクセスします。`src/platform/d1-execute.ts` は、モードのデータベース ID と文を `--batch` で `cf` に渡し、1 回分が `BATCH_MAX_BYTES` を超えないように分けて送ります。本番には `SELECT` 文だけを送り、プレビューには同じ `cf d1 raw --batch` で書き込みます。次のものを、ID とタイムスタンプを含めて行単位でコピーします。
 
 - 公開済みのすべてのコースと、その章、レッスン、レッスンのリンク添付ファイル。プレビューにすでにある行は ID で更新されるので、2 回目の実行では本番で変わっていないものは何も変わりません。
 

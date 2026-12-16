@@ -9,9 +9,9 @@ import {
 import { isScalar, parseDocument, visit } from "yaml"
 import * as zod from "zod"
 
-import { type TagGrammar, replaceJsxTags } from "~/src/lib/jsx-tags"
+import { type Glossary, glossaryMatches } from "~/src/platform/translations/glossary-terms"
 
-import { type Glossary, glossaryMatches } from "~/scripts/glossary-terms"
+import { type TagGrammar, replaceJsxTags } from "~/src/lib/jsx-tags"
 
 const PROSE_FIELDS = new Set(["answer", "description", "excerpt", "question", "title", "unreleased"])
 

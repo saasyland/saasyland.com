@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vite-plus/test"
 
+import { VERSION_CONNECTORS, packageVersionProblems } from "~/src/platform/translations/package-versions"
+
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { codeUnitOrder } from "~/src/lib/sort-order"
-
-import { VERSION_CONNECTORS, packageVersionProblems } from "~/scripts/package-versions"
 
 const NO_BREAK_SPACE = " "
 

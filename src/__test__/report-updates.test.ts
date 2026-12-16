@@ -3,9 +3,10 @@ import { join } from "node:path"
 import { describe, expect, it, vi } from "vite-plus/test"
 
 import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
+import type { OutdatedDependency } from "~/src/platform/toolchain/dependencies"
+import type { LatestRelease } from "~/src/platform/toolchain/github-actions"
+import { type LockedSkill, SKILLS_LOCK } from "~/src/platform/toolchain/skills-lock"
 
-import type { OutdatedDependency } from "~/scripts/dependencies"
-import type { LatestRelease } from "~/scripts/github-actions"
 import {
   type Gh,
   ISSUE_ACTION,
@@ -20,7 +21,6 @@ import {
   syncIssue,
   writeUpdates,
 } from "~/scripts/report-updates"
-import { type LockedSkill, SKILLS_LOCK } from "~/scripts/skills-lock"
 import { SKILLS_UPDATE_SCRIPT } from "~/scripts/sync-skills"
 import { createSkillsRepository } from "~/src/__test__/fixtures/skills-repository"
 

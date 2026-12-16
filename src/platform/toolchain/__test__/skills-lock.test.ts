@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
 
-import type { Dependency } from "~/scripts/dependencies"
+import type { Dependency } from "~/src/platform/toolchain/dependencies"
 import {
   SKILL_PACKAGES,
   documentedDependencies,
@@ -10,7 +10,8 @@ import {
   readSkillsLock,
   skillPackageVersions,
   writeRecordedVersions,
-} from "~/scripts/skills-lock"
+} from "~/src/platform/toolchain/skills-lock"
+
 import { createSkillsRepository } from "~/src/__test__/fixtures/skills-repository"
 
 const RESEND = "resend"

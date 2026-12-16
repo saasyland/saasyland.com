@@ -19,7 +19,7 @@ metaDescription: "ページを速く保つ計測済みのルール：小さな�
 
 ## ページごとのルール [#rules-by-page]
 
-### [Worker とサーバー](/docs/conventions/performance/worker)
+### Worker とサーバー
 
 - [Worker の起動グラフを小さく保つ](/docs/conventions/performance/worker#worker-の起動グラフを小さく保つ)
 - [ルートツリーを軽く保つ](/docs/conventions/performance/worker#keep-the-route-tree-light)
@@ -30,7 +30,7 @@ metaDescription: "ページを速く保つ計測済みのルール：小さな�
 - [ヘッダーはスクリプトより先にセッションを知る](/docs/conventions/performance/worker#the-header-knows-the-session-before-its-scripts)
 - [Worker がページに価格を書き込む](/docs/conventions/performance/worker#the-worker-writes-the-prices-into-the-page)
 
-### [ナビゲーションとプリロード](/docs/conventions/performance/navigation)
+### ナビゲーションとプリロード
 
 - [遅いナビゲーションはすぐにスケルトンを表示する](/docs/conventions/performance/navigation#a-slow-navigation-shows-its-skeleton-at-once)
 - [遅いナビゲーションはすぐに進行状況を表示する](/docs/conventions/performance/navigation#a-slow-navigation-shows-its-progress-at-once)
@@ -39,7 +39,7 @@ metaDescription: "ページを速く保つ計測済みのルール：小さな�
 - [ガードはキャッシュ済みのセッションを再利用する](/docs/conventions/performance/navigation#guards-reuse-the-cached-session)
 - [React Aria のリンクもルーターのリンクと同じようにプリロードする](/docs/conventions/performance/navigation#react-aria-links-preload-like-router-links)
 
-### [エントリースクリプトとコード分割](/docs/conventions/performance/entry-script)
+### エントリースクリプトとコード分割
 
 - [ローダーはルートのチャンクに置く](/docs/conventions/performance/entry-script#loaders-stay-in-their-routes-chunk)
 - [ORM をブラウザーに入れない](/docs/conventions/performance/entry-script#keep-the-orm-out-of-the-browser)
@@ -48,7 +48,7 @@ metaDescription: "ページを速く保つ計測済みのルール：小さな�
 - [エントリースクリプトの読み込み中に Intl オブジェクトを作らない](/docs/conventions/performance/entry-script#no-intl-object-while-the-entry-script-loads)
 - [スケルトンはエントリースクリプトに残す](/docs/conventions/performance/entry-script#skeletons-stay-in-the-entry-script)
 
-### [レンダリングとハイドレーション](/docs/conventions/performance/hydration)
+### レンダリングとハイドレーション
 
 - [最初のフレームにヘッダー全体が描かれる](/docs/conventions/performance/hydration#the-first-frame-shows-the-whole-header)
 - [コントロールはページのハイドレーション前から動作する](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates)
@@ -60,7 +60,7 @@ metaDescription: "ページを速く保つ計測済みのルール：小さな�
 - [操作できるセクションはページと一緒に読み込む](/docs/conventions/performance/hydration#a-section-with-controls-loads-with-its-page)
 - [見出しのリンクはハイドレーション前から動作する](/docs/conventions/performance/hydration#heading-links-work-before-the-page-hydrates)
 
-### [CSS、フォント、メディア](/docs/conventions/performance/css-fonts-media)
+### CSS、フォント、メディア
 
 - [ページは CSS とフォントを先に読み込む](/docs/conventions/performance/css-fonts-media#pages-load-css-and-fonts-first)
 - [Early Hints にはデプロイ後も残るファイルだけを並べる](/docs/conventions/performance/css-fonts-media#early-hints-にはデプロイ後も残るファイルだけを並べる)
@@ -68,7 +68,7 @@ metaDescription: "ページを速く保つ計測済みのルール：小さな�
 - [Tailwind のビルドは 1 つ](/docs/conventions/performance/css-fonts-media#tailwind-のビルドは-1-つ)
 - [メディア](/docs/conventions/performance/css-fonts-media#media)
 
-### [アニメーションと隠れた UI](/docs/conventions/performance/animation-and-hidden-ui)
+### アニメーションと隠れた UI
 
 - [スクロールで表示する](/docs/conventions/performance/animation-and-hidden-ui#スクロールで表示する)
 - [コンポジターが実行するものだけをアニメーションさせる](/docs/conventions/performance/animation-and-hidden-ui#animate-only-what-the-compositor-runs)
@@ -76,7 +76,7 @@ metaDescription: "ページを速く保つ計測済みのルール：小さな�
 - [隠れた UI は処理を行わない](/docs/conventions/performance/animation-and-hidden-ui#hidden-ui-does-no-work)
 - [隠れたドキュメントナビゲーションはスマートフォンで処理を行わない](/docs/conventions/performance/animation-and-hidden-ui#hidden-docs-navigation-does-no-work-on-a-phone)
 
-### [ページのサイズ](/docs/conventions/performance/page-size)
+### ページのサイズ
 
 - [繰り返すアイコンは一度だけ描く](/docs/conventions/performance/page-size#a-repeated-icon-is-drawn-once)
 - [HTML には効きうるクラスだけを載せる](/docs/conventions/performance/page-size#the-html-carries-only-the-classes-that-can-apply)

@@ -1,7 +1,7 @@
 ---
-title: "Modele cenowe"
-description: "Skąd biorą się ceny pakietów: produkty w Polarze, rabaty regionalne, migawka cen, którą Worker wpisuje w każdą stronę, i waluta sklepu. Panel administracyjny nie ma jeszcze ekranu cen."
-metaTitle: "Modele cenowe: pakiety, ceny i rabaty"
+title: "Ceny i ceny regionalne"
+description: "Skąd biorą się ceny pakietów: produkty w Polarze, rabaty regionalne, migawka cen, którą Worker wpisuje w każdą stronę, i waluta sklepu."
+metaTitle: "Ceny i ceny regionalne: pakiety i rabaty"
 metaDescription: "Skąd biorą się ceny pakietów: produkty w Polarze, rabaty regionalne, migawka cen, którą Worker wpisuje w strony, i waluta sklepu."
 ---
 
@@ -20,7 +20,7 @@ Ceny pakietów są ustalone w Polarze, a strona odczytuje je stamtąd. Panel adm
 ## Waluta i ceny
 
 - **Waluta sklepu**: `DEFAULT_CURRENCY_CODE` w `src/modules/_core/constants/pricing.ts`. Aby pobierać opłaty w innej walucie, zmień ją tutaj; nie jest zdefiniowana nigdzie indziej. Stała leży obok stałych cenowych, a nie w `currency.ts`, dzięki czemu strona główna nie ładuje katalogu `CURRENCIES`.
-- **Co zmienia**: `CURRENCY_FORMAT`, a razem z nim stawkę za konsultacje i każdą kwotę na stronie, której Polar nie wycenia; walutę, której `polar:verify` oczekuje od każdej ceny pakietu; zamówienia, których kwotę zalicza się na poczet przejścia na wyższy pakiet; a także domyślną `currency` tabeli D1 `product`, z której nie korzysta żaden ekran (`product.schema.ts`, `createProduct`; zobacz [Produkty](/docs/features/products)). Pulpit panelu administracyjnego pokazuje przychody w walucie, w której opłacono dane zamówienie, niezależnie od waluty sklepu.
+- **Co zmienia**: `CURRENCY_FORMAT`, a razem z nim stawkę za konsultacje i każdą kwotę na stronie, której Polar nie wycenia; walutę, której `polar:verify` oczekuje od każdej ceny pakietu; zamówienia, których kwotę zalicza się na poczet przejścia na wyższy pakiet; a także domyślną `currency` tabeli D1 `product`, z której nie korzysta żaden ekran (`product.schema.ts`, `createProduct`). Pulpit panelu administracyjnego pokazuje przychody w walucie, w której opłacono dane zamówienie, niezależnie od waluty sklepu.
 - **Czego nie zmienia**: cena pakietu jest wyświetlana w walucie jej ceny w Polarze (`tierPriceFormat` w `license.pricing.ts`), więc ustaw ceny w Polarze w walucie sklepu. Ceny zaokrągla do najmniejszej jednostki waluty `Intl.NumberFormat`, który zna liczbę miejsc po przecinku każdej waluty ISO 4217; ceny regionalne są już pełnymi kwotami, bo `regionalAmount` zaokrągla je w dół. Wypłaty dla partnerów pozostają w `AFFILIATE_TERMS.PAYOUT_CURRENCY`, czyli w dolarach amerykańskich, w których wypłaca je Affonso.
 
 ## Powiązane strony

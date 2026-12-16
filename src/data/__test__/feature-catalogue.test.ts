@@ -1,7 +1,9 @@
-import { existsSync } from "node:fs"
+import { existsSync, readFileSync, readdirSync } from "node:fs"
+import { join } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
+import * as zod from "zod"
 
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { FEATURE_CATALOGUE, FEATURE_GROUP, FEATURE_SOURCES } from "~/src/data/feature-catalogue"
 
@@ -18,6 +20,75 @@ const CARD_HIGHLIGHTS = [4, 8]
 const docsFile = (path: string): string => `content${path}.${I18N.DEFAULT_LOCALE}.mdx`
 
 const docsIndexFile = (path: string): string => `content${path}/index.${I18N.DEFAULT_LOCALE}.mdx`
+
+const FEATURES_DOCS = `${ROUTES.DOCS.INDEX}/features`
+
+const FEATURES_FOLDER = `content${FEATURES_DOCS}`
+
+const FEATURES_INDEX = "index"
+
+const MESSAGES_DIRECTORY = "messages"
+
+const DEFAULT_PAGE_SUFFIX = `.${I18N.DEFAULT_LOCALE}.mdx`
+
+const MENU_SEPARATOR = /^---.+---$/u
+
+const CLOSING_FULL_STOP = /[.。]$/u
+
+const menuSchema = zod.object({ pages: zod.array(zod.string()) })
+
+const groupTitleSchema = zod.object({ title: zod.string() })
+
+const groupIdSchema = zod.enum(FEATURE_GROUP)
+
+const groupTitlesSchema = zod.object({ groups: zod.record(groupIdSchema, groupTitleSchema) })
+
+interface MenuGroup {
+  readonly docs: readonly string[]
+  readonly separator: string
+}
+
+interface MenuPlacement {
+  readonly separator: string
+  readonly slug: string
+}
+
+const FEATURE_PAGES = readdirSync(FEATURES_FOLDER)
+  .filter((file) => file.endsWith(DEFAULT_PAGE_SUFFIX))
+  .map((file) => file.slice(0, -DEFAULT_PAGE_SUFFIX.length))
+  .filter((slug) => slug !== FEATURES_INDEX)
+  .toSorted(codeUnitOrder)
+
+const readJson = (path: string): unknown => JSON.parse(readFileSync(path, "utf8"))
+
+const menuEntries = (locale: SupportedLocale): string[] => menuSchema.parse(readJson(join(FEATURES_FOLDER, `meta.${locale}.json`))).pages
+
+const menuGroups = (locale: SupportedLocale): MenuGroup[] => {
+  const { groups } = groupTitlesSchema.parse(readJson(join(MESSAGES_DIRECTORY, locale, "feature-catalogue.json")))
+
+  return FEATURE_CATALOGUE.map(({ features, id }) => ({
+    docs: features.map(({ docs }) => docs),
+    separator: `---${groups[id].title.replace(CLOSING_FULL_STOP, "")}---`,
+  }))
+}
+
+const menuPlacements = (entries: readonly string[]): MenuPlacement[] => {
+  const placements: MenuPlacement[] = []
+  let separator = ""
+  for (const entry of entries) {
+    if (MENU_SEPARATOR.test(entry)) {
+      separator = entry
+    } else {
+      placements.push({ separator, slug: entry })
+    }
+  }
+  return placements
+}
+
+const isLinkedFrom =
+  (groups: readonly MenuGroup[]) =>
+  ({ separator, slug }: MenuPlacement): boolean =>
+    groups.some((group) => group.separator === separator && group.docs.includes(`${FEATURES_DOCS}/${slug}`))
 
 describe("the feature catalogue", () => {
   it("lists every group once, in the order the copy names them", () => {
@@ -54,4 +125,21 @@ describe("the feature catalogue", () => {
       expect(existsSync(docsFile(docs)) || existsSync(docsIndexFile(docs))).toBe(true)
     }
   })
+})
+
+describe("the features menu", () => {
+  it.each(I18N.SUPPORTED_LOCALES)(
+    "groups every features page under a catalogue group that links to it, in the catalogue's order, in %s",
+    (locale) => {
+      const entries = menuEntries(locale)
+      const groups = menuGroups(locale)
+      const separators = entries.filter((entry) => MENU_SEPARATOR.test(entry))
+      const placements = menuPlacements(entries)
+
+      expect(separators).toStrictEqual(groups.map(({ separator }) => separator).filter((separator) => separators.includes(separator)))
+      expect(new Set(placements.map(({ separator }) => separator)).size).toBe(separators.length)
+      expect(placements.map(({ slug }) => slug).toSorted(codeUnitOrder)).toStrictEqual(FEATURE_PAGES)
+      expect(placements.filter((placement) => !isLinkedFrom(groups)(placement))).toStrictEqual([])
+    },
+  )
 })

@@ -86,7 +86,8 @@
     "rowReorder": "Rows such as the course catalogue move by dragging or with the arrow keys, and the new order shows at once.",
     "newsletterEditor": "Write each issue in every language, preview it, and send it through Resend in batches that a retry or a second click never sends twice.",
     "catalogue": "The courses page lists every published course in the order the admin sets.",
-    "changelog": "Each pull request adds its entry in every language, dated by the commit that brings it to main."
+    "changelog": "Each pull request adds its entry in every language, dated by the commit that brings it to main.",
+    "landingPage": "The page at / renders the sections that one JSON file lists, in its order, so moving or removing a section changes that file alone, and it is prerendered as a static page."
   },
   "cta": {
     "title": "Start from the parts that already work.",

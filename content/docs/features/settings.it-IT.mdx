@@ -1,5 +1,5 @@
 ---
-title: "Impostazioni"
+title: "Impostazioni dell’account"
 description: "Le schermate /app/settings e /admin/settings: preferenze, newsletter, indirizzo email, password, autenticazione a due fattori, account collegati, sessioni ed eliminazione dell’account."
 metaTitle: "Impostazioni dell’account per clienti e admin"
 metaDescription: "Schermate /app/settings e /admin/settings: preferenze, newsletter, email, password, due fattori, account collegati, sessioni ed eliminazione dell’account."
@@ -30,7 +30,7 @@ La sezione **Azienda** di `/admin/settings` riguarda l’azienda che gestisce il
 - La tabella `business_profile` (`src/modules/business-profile`) ha una sola riga, `BUSINESS_PROFILE_ID`, che la migrazione che crea la tabella inserisce. Il nome e l’email di assistenza partono da `APP_NAME` e `CONTACT_EMAIL`, l’indirizzo postale è vuoto e non c’è un logo.
 - **Salva il profilo** chiama `updateBusinessProfile`, che toglie gli spazi ai bordi dei tre campi e li convalida con `businessProfileZodSchemas.updateBusinessProfile`: un nome di al massimo `BUSINESS_NAME_MAX_LENGTH` caratteri, un’email valida e un indirizzo di al massimo `BUSINESS_ADDRESS_MAX_LENGTH` caratteri, salvato riga per riga come è stato scritto.
 - **Carica logo** ridimensiona l’immagine scelta nel browser con `encodeContainedImage` (`src/lib/image-encoding.ts`) finché il lato più lungo sta in `BUSINESS_LOGO_MAX_SIDE`, mantenendo proporzioni e trasparenza, in WebP o, in un browser che non codifica il WebP, in PNG. `uploadBusinessLogo` (con rate limit) la salva in R2 sotto `logos/<logoId>.<extension>`, registra la chiave ed elimina il logo che sostituisce; **Rimuovi logo** chiama `removeBusinessLogo`. `serveBusinessLogo` serve il logo sotto `/media/logos/`; vedi [Cloudflare R2](/docs/integrations/cloudflare-r2). **Rimuovi logo** chiede una conferma prima di eliminare il logo.
-- Fuori da queste card nulla legge ancora il profilo: il footer, le email, le pagine legali e i dati strutturati mostrano ancora le costanti di `src/presentation/branding`.
+- Ogni email che il sito invia prende l’indirizzo di risposta dall’email di assistenza del profilo (`getSupportEmail`), tranne gli avvisi su un ordine o un recesso che il sito invia all’attività, che rispondono all’acquirente. Il footer, le pagine legali e i dati strutturati mostrano le costanti di `src/presentation/branding`.
 
 ## Preferenze
 
@@ -77,6 +77,24 @@ La sezione **Account** si apre con `AccountSummary` (`account-summary.tsx`), dat
 **Elimina l’account** apre una finestra di dialogo che chiede la password attuale, o niente per un account che non ne ha una, e chiama `requestAccountDeletion` (autenticato, con rate limit). Better Auth verifica la password e chiama `sendDeleteAccountVerification`, e `sendDeleteAccountEmail` invia via email un link a `/app/settings/delete-account?token=…` nella lingua della pagina. Il link è valido per `EMAIL_LINK_LIFETIME_HOURS`. Quella pagina (`src/routes/app.settings_.delete-account.tsx`) è protetta dall’accesso di `/app`, ripete le conseguenze ed elimina l’account solo quando si preme **Elimina il mio account**: `confirmAccountDeletion` (autenticato, con il rate limit dei token) passa il token a `deleteUser` di Better Auth, che elimina l’utente e le sue sessioni e fa scadere il cookie, poi la pagina rimuove dalla cache delle query i dati dell’account, va alla home page e lo comunica. Un link aperto altrove chiede prima di accedere, e una pagina senza token offre la via per tornare alle Impostazioni. Aprire il link, di per sé, non fa nulla, quindi uno scanner di posta che segue i link non può eliminare un account.
 
 L’eliminazione dell’utente si propaga a cascata alle sue sessioni, ai metodi di accesso, alla riga a due fattori e ai progressi nei corsi; la sua licenza, le copie degli ordini e degli abbonamenti di Polar ed eventuali dichiarazioni di recesso mantengono le loro righe senza utente, come indica l’[Informativa sulla privacy](/privacy), e una licenza attiva viene prima revocata ([Licenze](/docs/features/licences#records-and-refunds)).
+
+## Casi d’uso
+
+`src/modules/account` gestisce la tabella `account` di Better Auth (`account.schema.ts`): una riga per ogni credenziale o provider OAuth collegato a un utente. I token OAuth al suo interno sono cifrati.
+
+| Caso d’uso                         | Middleware                  | Usato da                                                                                        |
+| ---------------------------------- | --------------------------- | ----------------------------------------------------------------------------------------------- |
+| `signUpWithPassword`               | con rate limit              | `SignUpForm`                                                                                    |
+| `signOutUser`                      | autenticato                 | `useSignOut`                                                                                    |
+| `changePassword`                   | autenticato, con rate limit | `PasswordCard`                                                                                  |
+| `setPassword`                      | autenticato, con rate limit | `PasswordCard`                                                                                  |
+| `changeEmail`                      | autenticato, con rate limit | `ChangeEmailForm`                                                                               |
+| `listAccounts`                     | autenticato                 | `PasswordCard`, `TwoFactorCard`, `ConnectedAccountsCard`, `DeleteAccountCard`, `AccountSummary` |
+| `unlinkAccount`                    | autenticato, con rate limit | `ConnectedAccountsCard`                                                                         |
+| `updateUser`                       | autenticato                 | riga **Nome** delle impostazioni                                                                |
+| `sendChangeEmailConfirmationEmail` | hook di Better Auth         | `user.changeEmail` in `auth.server.ts`                                                          |
+
+`sendChangeEmailConfirmationEmail` invia `ChangeEmailConfirmationEmail` all’indirizzo attuale con il link di conferma fornito da Better Auth. `listAccounts` legge per ogni metodo di accesso l’ID della riga, il provider e la data di creazione dalla tabella `account`, dal più vecchio e senza token, dopo che `authorized` ha letto la sessione, che `listUserAccounts` di Better Auth rileggeva, e `unlinkAccount` passa l’ID di una riga a `unlinkAccount` di Better Auth, che si rifiuta di scollegare l’ultimo.
 
 ## Scheletri
 

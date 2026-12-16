@@ -1,5 +1,5 @@
 ---
-title: "Settings"
+title: "Account settings"
 description: "The /app/settings and /admin/settings screens: preferences, the newsletter, the email address, the password, two-factor authentication, connected accounts, sessions and account deletion."
 metaTitle: "Account settings for customers and admins"
 metaDescription: "The /app/settings and /admin/settings screens: preferences, newsletter, email, password, two-factor, connected accounts, sessions and account deletion."
@@ -30,7 +30,7 @@ The **Business** section of `/admin/settings` is about the business that runs th
 - The `business_profile` table (`src/modules/business-profile`) holds one row, `BUSINESS_PROFILE_ID`, which the migration that creates the table inserts. The name and the support email start as `APP_NAME` and `CONTACT_EMAIL`, the postal address is empty and there is no logo.
 - **Save profile** calls `updateBusinessProfile`, which trims the three fields and validates them with `businessProfileZodSchemas.updateBusinessProfile`: a name of at most `BUSINESS_NAME_MAX_LENGTH` characters, a valid email and an address of at most `BUSINESS_ADDRESS_MAX_LENGTH` characters, kept line by line as typed.
 - **Upload logo** scales the chosen image in the browser to fit `BUSINESS_LOGO_MAX_SIDE` on its longest side with `encodeContainedImage` (`src/lib/image-encoding.ts`), keeping its proportions and transparency, as WebP, or PNG in a browser that cannot encode WebP. `uploadBusinessLogo` (rate limited) stores it in R2 under `logos/<logoId>.<extension>`, records the key and deletes the logo it replaces; **Remove logo** calls `removeBusinessLogo`. `serveBusinessLogo` serves the logo under `/media/logos/`; see [Cloudflare R2](/docs/integrations/cloudflare-r2). **Remove logo** asks for a confirmation before it deletes the logo.
-- Nothing outside these cards reads the profile yet: the footer, the emails, the legal pages and the structured data still print the constants of `src/presentation/branding`.
+- Every email the site sends takes its reply-to address from the profile's support email (`getSupportEmail`), except the alerts the site sends to the business about an order or a withdrawal, which reply to the buyer. The footer, the legal pages and the structured data print the constants of `src/presentation/branding`.
 
 ## Preferences
 
@@ -77,6 +77,24 @@ The **Account** section opens with `AccountSummary` (`account-summary.tsx`), fac
 **Delete account** opens a dialog that asks for the current password, or nothing for an account without one, and calls `requestAccountDeletion` (signed in, rate limited). Better Auth checks the password and calls `sendDeleteAccountVerification`, and `sendDeleteAccountEmail` emails a link to `/app/settings/delete-account?token=…` in the language of the page. The link works for `EMAIL_LINK_LIFETIME_HOURS`. That page (`src/routes/app.settings_.delete-account.tsx`) is behind the `/app` sign-in, repeats the consequences and deletes the account only when **Delete my account** is pressed: `confirmAccountDeletion` (signed in, rate limited as a token) passes the token to Better Auth's `deleteUser`, which deletes the user and its sessions and expires the cookie, and the page removes the account's data from the query cache, goes to the home page and says so. A link opened elsewhere asks for sign-in first, and a page without a token offers the way back to Settings. Opening the link does nothing by itself, so a mail scanner that follows links cannot delete an account.
 
 Deleting the user cascades to its sessions, sign-in methods, two-factor row and course progress; its licence, the copies of Polar's orders and subscriptions and any withdrawal statement keep their rows with no user, as the [Privacy Policy](/privacy) says, and an active licence is revoked first ([Licences](/docs/features/licences#records-and-refunds)).
+
+## Use cases
+
+`src/modules/account` owns the Better Auth `account` table (`account.schema.ts`): one row per credential or OAuth provider linked to a user. OAuth tokens in it are encrypted.
+
+| Use case                           | Middleware              | Used by                                                                                         |
+| ---------------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------- |
+| `signUpWithPassword`               | rate limited            | `SignUpForm`                                                                                    |
+| `signOutUser`                      | signed in               | `useSignOut`                                                                                    |
+| `changePassword`                   | signed in, rate limited | `PasswordCard`                                                                                  |
+| `setPassword`                      | signed in, rate limited | `PasswordCard`                                                                                  |
+| `changeEmail`                      | signed in, rate limited | `ChangeEmailForm`                                                                               |
+| `listAccounts`                     | signed in               | `PasswordCard`, `TwoFactorCard`, `ConnectedAccountsCard`, `DeleteAccountCard`, `AccountSummary` |
+| `unlinkAccount`                    | signed in, rate limited | `ConnectedAccountsCard`                                                                         |
+| `updateUser`                       | signed in               | the **Name** row in settings                                                                    |
+| `sendChangeEmailConfirmationEmail` | Better Auth hook        | `user.changeEmail` in `auth.server.ts`                                                          |
+
+`sendChangeEmailConfirmationEmail` sends `ChangeEmailConfirmationEmail` to the current address with the confirmation link from Better Auth. `listAccounts` reads each sign-in method's row ID, provider and creation date from the `account` table, oldest first and without tokens, after `authorized` has read the session, where Better Auth's `listUserAccounts` read it a second time, and `unlinkAccount` passes a row ID to Better Auth's `unlinkAccount`, which refuses the last one.
 
 ## Skeletons
 

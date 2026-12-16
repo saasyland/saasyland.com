@@ -51,7 +51,7 @@ const JAPANESE_HEADING_PAGES = [
   `${ROUTES.BLOG.INDEX}/better-auth-vs-clerk-vs-authjs`,
   `${ROUTES.BLOG.INDEX}/ai-coding-agent-guardrails`,
   `${ROUTES.BLOG.INDEX}/ai-coding-agents-repository-readiness`,
-  `${ROUTES.DOCS.INDEX}/features/password-reset`,
+  `${ROUTES.DOCS.INDEX}/features/authentication`,
   `${ROUTES.DOCS.INDEX}/architecture/delivery-layer`,
 ] as const
 const JAPANESE_HEADINGS = ":is(.prose, .typeset) > :is(h2, h3)"

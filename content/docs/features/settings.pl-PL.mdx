@@ -1,5 +1,5 @@
 ---
-title: "Ustawienia"
+title: "Ustawienia konta"
 description: "Ekrany /app/settings i /admin/settings: preferencje, newsletter, adres e-mail, hasło, uwierzytelnianie dwuskładnikowe, połączone konta, sesje i usuwanie konta."
 metaTitle: "Ustawienia konta klienta i administratora"
 metaDescription: "Ekrany /app/settings i /admin/settings: preferencje, newsletter, e-mail, hasło, uwierzytelnianie dwuskładnikowe, połączone konta, sesje i usuwanie konta."
@@ -30,7 +30,7 @@ Sekcja **Firma** w `/admin/settings` dotyczy firmy, która prowadzi witrynę, a 
 - Tabela `business_profile` (`src/modules/business-profile`) ma jeden wiersz, `BUSINESS_PROFILE_ID`, który wstawia migracja tworząca tabelę. Nazwa i adres e-mail pomocy technicznej zaczynają się od `APP_NAME` i `CONTACT_EMAIL`, adres pocztowy jest pusty, a logo nie ma.
 - **Zapisz profil** wywołuje `updateBusinessProfile`, który obcina spacje na brzegach trzech pól i sprawdza je przez `businessProfileZodSchemas.updateBusinessProfile`: nazwa ma najwyżej `BUSINESS_NAME_MAX_LENGTH` znaków, adres e-mail musi być poprawny, a adres pocztowy ma najwyżej `BUSINESS_ADDRESS_MAX_LENGTH` znaków i zostaje zapisany wiersz po wierszu tak, jak go wpisano.
 - **Prześlij logo** pomniejsza wybrany obraz w przeglądarce przez `encodeContainedImage` (`src/lib/image-encoding.ts`), aż jego dłuższy bok zmieści się w `BUSINESS_LOGO_MAX_SIDE`, z zachowaniem proporcji i przezroczystości, jako WebP albo, w przeglądarce, która nie koduje WebP, jako PNG. `uploadBusinessLogo` (z limitem żądań) zapisuje go w R2 pod `logos/<logoId>.<extension>`, zapamiętuje klucz i usuwa zastąpione logo; **Usuń logo** wywołuje `removeBusinessLogo`. Logo serwuje `serveBusinessLogo` pod `/media/logos/`; zobacz [Cloudflare R2](/docs/integrations/cloudflare-r2). **Usuń logo** prosi o potwierdzenie, zanim usunie logo.
-- Poza tymi kartami nic jeszcze nie czyta profilu: stopka, e-maile, strony prawne i dane strukturalne nadal pokazują stałe z `src/presentation/branding`.
+- Każdy e-mail wysłany przez stronę bierze adres do odpowiedzi z adresu e-mail pomocy technicznej w profilu (`getSupportEmail`), z wyjątkiem powiadomień o zamówieniu albo odstąpieniu od umowy, które strona wysyła do firmy: odpowiedź na nie trafia do kupującego. Stopka, strony prawne i dane strukturalne pokazują stałe z `src/presentation/branding`.
 
 ## Preferencje
 
@@ -77,6 +77,24 @@ Sekcja **Konto** zaczyna się od `AccountSummary` (`account-summary.tsx`), czyli
 Przycisk **Usuń konto** otwiera okno dialogowe, które prosi o obecne hasło, a przy koncie bez hasła o nic nie prosi, i wywołuje `requestAccountDeletion` (dla zalogowanych, z limitem). Better Auth sprawdza hasło i wywołuje `sendDeleteAccountVerification`, a `sendDeleteAccountEmail` wysyła e-mailem link do `/app/settings/delete-account?token=…` w języku strony. Link działa przez `EMAIL_LINK_LIFETIME_HOURS`. Ta strona (`src/routes/app.settings_.delete-account.tsx`) wymaga logowania w `/app`, powtarza skutki usunięcia i usuwa konto dopiero po naciśnięciu **Usuń moje konto**: `confirmAccountDeletion` (dla zalogowanych, z limitem jak przy realizacji tokenu) przekazuje token do `deleteUser` z Better Auth, który usuwa użytkownika i jego sesje oraz wygasza plik cookie, a strona usuwa dane konta z pamięci podręcznej zapytań, przechodzi na stronę główną i informuje o usunięciu. Link otwarty gdzie indziej najpierw prosi o zalogowanie, a strona bez tokenu proponuje powrót do Ustawień. Samo otwarcie linku niczego nie robi, więc skaner poczty, który otwiera linki, nie może usunąć konta.
 
 Usunięcie użytkownika kaskadowo usuwa jego sesje, sposoby logowania, wiersz uwierzytelniania dwuskładnikowego i postępy w kursach; jego licencja, kopie zamówień i subskrypcji z Polara oraz ewentualne oświadczenie o odstąpieniu od umowy zachowują swoje wiersze bez użytkownika, jak podaje [Polityka prywatności](/privacy), a aktywna licencja jest najpierw cofana ([Licencje](/docs/features/licences#records-and-refunds)).
+
+## Przypadki użycia
+
+`src/modules/account` odpowiada za tabelę `account` z Better Auth (`account.schema.ts`): jeden wiersz na każde dane logowania lub dostawcę OAuth powiązanego z użytkownikiem. Przechowywane w niej tokeny OAuth są szyfrowane.
+
+| Przypadek użycia                   | Middleware            | Używany przez                                                                                   |
+| ---------------------------------- | --------------------- | ----------------------------------------------------------------------------------------------- |
+| `signUpWithPassword`               | z limitem             | `SignUpForm`                                                                                    |
+| `signOutUser`                      | zalogowany            | `useSignOut`                                                                                    |
+| `changePassword`                   | zalogowany, z limitem | `PasswordCard`                                                                                  |
+| `setPassword`                      | zalogowany, z limitem | `PasswordCard`                                                                                  |
+| `changeEmail`                      | zalogowany, z limitem | `ChangeEmailForm`                                                                               |
+| `listAccounts`                     | zalogowany            | `PasswordCard`, `TwoFactorCard`, `ConnectedAccountsCard`, `DeleteAccountCard`, `AccountSummary` |
+| `unlinkAccount`                    | zalogowany, z limitem | `ConnectedAccountsCard`                                                                         |
+| `updateUser`                       | zalogowany            | wiersz **Imię i nazwisko** w ustawieniach                                                       |
+| `sendChangeEmailConfirmationEmail` | hook Better Auth      | `user.changeEmail` w `auth.server.ts`                                                           |
+
+`sendChangeEmailConfirmationEmail` wysyła `ChangeEmailConfirmationEmail` na obecny adres z linkiem potwierdzającym od Better Auth. `listAccounts` czyta ID wiersza, dostawcę i datę utworzenia każdego sposobu logowania z tabeli `account`, od najstarszego i bez tokenów, po tym, jak `authorized` przeczytało sesję, którą `listUserAccounts` z Better Auth czytało drugi raz, a `unlinkAccount` przekazuje ID wiersza do `unlinkAccount` z Better Auth, który odmawia odłączenia ostatniego.
 
 ## Szkielety
 

@@ -52,7 +52,7 @@ export const deleteCategory = createServerFn({ method: "POST" })
 .middleware([withRateLimit("enable-two-factor", RATE_LIMITS.SENSITIVE), authorized()])
 ```
 
-`authorized` lit la session avec `getRequestSession`, qui réutilise une seule recherche par requête. Une fonction serveur qui écrit est un `POST`, et sa session est vérifiée dans D1 à chaque appel ; seule une lecture `GET` accepte le cache de cookies signé de Better Auth, vieux de <RepositoryFact name="sessionCookieCacheSeconds" unit="second" /> au plus. Une session révoquée, un bannissement ou un changement de rôle arrête donc aussitôt les écritures et atteint les lectures dans ce délai ([Modèle de sécurité](/docs/architecture/security-model)).
+`authorized` lit la session avec `getRequestSession`, qui réutilise une seule recherche par requête. Une fonction serveur qui écrit est un `POST`, et sa session est vérifiée dans D1 à chaque appel ; seule une lecture `GET` accepte le cache de cookies signé de Better Auth, vieux de <RepositoryFact name="sessionCookieCacheSeconds" unit="second" /> au plus. Une session révoquée, un bannissement ou un changement de rôle arrête donc aussitôt les écritures et atteint les lectures dans ce délai ([Sécurité et durcissement](/docs/features/security)).
 
 ## Code réservé au serveur
 

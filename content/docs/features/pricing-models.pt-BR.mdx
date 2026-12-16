@@ -1,7 +1,7 @@
 ---
-title: "Modelos de preço"
-description: "Como os pacotes são precificados: os produtos da Polar, os descontos regionais, o snapshot de preços que o Worker escreve em toda página e a moeda da loja. O painel administrativo ainda não tem tela de preços."
-metaTitle: "Modelos de preço: pacotes, preços e descontos"
+title: "Preços e preços regionais"
+description: "Como os pacotes são precificados: os produtos da Polar, os descontos regionais, o snapshot de preços que o Worker escreve em toda página e a moeda da loja."
+metaTitle: "Preços e preços regionais: pacotes e descontos"
 metaDescription: "Como os pacotes são precificados: os produtos da Polar, os descontos regionais, o snapshot de preços e a moeda da loja."
 ---
 
@@ -20,7 +20,7 @@ Os pacotes são precificados na Polar, e o site lê os preços de lá. O painel 
 ## Moeda e preços
 
 - **Moeda da loja**: `DEFAULT_CURRENCY_CODE` em `src/modules/_core/constants/pricing.ts`. Para cobrar em outra moeda, altere-a ali; ela não é definida em nenhum outro lugar. Ela fica junto às constantes de preço, e não em `currency.ts`, para que a página inicial não carregue o catálogo `CURRENCIES`.
-- **O que ela muda**: `CURRENCY_FORMAT` e, com ele, a tarifa de consultoria e todo valor que o site mostra sem preço na Polar; a moeda que `polar:verify` espera de cada preço de pacote; os pedidos cujo pagamento é abatido do preço de um upgrade; e a `currency` padrão da tabela `product` do D1, que nenhuma tela usa (`product.schema.ts`, `createProduct`; veja [Produtos](/docs/features/products)). O painel administrativo mostra a receita na moeda em que cada pedido foi pago, seja qual for a moeda da loja.
+- **O que ela muda**: `CURRENCY_FORMAT` e, com ele, a tarifa de consultoria e todo valor que o site mostra sem preço na Polar; a moeda que `polar:verify` espera de cada preço de pacote; os pedidos cujo pagamento é abatido do preço de um upgrade; e a `currency` padrão da tabela `product` do D1, que nenhuma tela usa (`product.schema.ts`, `createProduct`). O painel administrativo mostra a receita na moeda em que cada pedido foi pago, seja qual for a moeda da loja.
 - **O que ela não muda**: o preço de um pacote aparece na moeda do preço dele na Polar (`tierPriceFormat` em `license.pricing.ts`), então configure os preços da Polar na moeda da loja. Os preços são arredondados para a menor unidade da moeda por `Intl.NumberFormat`, que conhece as casas decimais de cada moeda ISO 4217; os preços regionais já são unidades inteiras, porque `regionalAmount` os arredonda para baixo. Os pagamentos de afiliados continuam em `AFFILIATE_TERMS.PAYOUT_CURRENCY`, os dólares americanos em que a Affonso paga.
 
 ## Páginas relacionadas

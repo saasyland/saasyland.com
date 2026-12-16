@@ -1,5 +1,5 @@
 ---
-title: "Products"
+title: "Products and discount codes"
 description: "The admin's products: every product of the Polar organisation, read from Polar and created, edited and archived through it, with its prices, licence key and status, and its sales and revenue from the copies of the orders."
 metaTitle: "Products: the admin's Polar product list"
 metaDescription: "The admin's products, read from Polar and changed through it: create, edit and archive them, with prices, licence keys, status, sales and revenue."
@@ -67,10 +67,6 @@ Recurring prices, other currencies, benefits such as licence keys, and images ar
 - `deletePolarDiscount` (`product: ["delete"]`), behind **Delete** in each row's menu, deletes a code after a confirmation; orders that used it keep their discount.
 
 A code applies to every product whose checkout accepts codes. `createCheckout` lets buyers enter one unless the caller turns codes off. The licence's checkout accepts codes only at the full tier price and turns them off for a regional or an upgrade price, which already lowers what the buyer pays ([Licences](/docs/features/licences#checkout)). Products a code is limited to and a start date are set in the Polar dashboard.
-
-## The product table in D1
-
-`src/modules/product` still defines a `product` table with its use cases, and `src/modules/category` a `category` table (see [Categories](/docs/features/categories)), but no screen reads or writes them, and checkout never used them: what a buyer purchases is a Polar product (see [Licences](/docs/features/licences)).
 
 ## Related pages
 

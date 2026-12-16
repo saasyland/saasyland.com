@@ -141,7 +141,7 @@ DevDojo による **Wave** は無料の選択肢で、Livewire と Filament の�
 
 SaaSy Land は私の製品なので、足りない点から説明します。
 
-**CLI が今日生成するもの。** React 上の TanStack Start プロジェクトで、Drizzle か Prisma ORM を介した D1 または SQLite ファイル、Better Auth、Polar または Stripe を使い、Cloudflare Workers か Docker による自前のサーバーで動きます。[ロードマップ](/docs/project/roadmap)には、カタログにあるほかのフレームワーク、データベース、ホストが載っており、Next.js、SvelteKit、Postgres、Vercel もそこに含まれます。アカウントはシングルテナントで、ロールはアプリケーション全体に適用されます。今月、組織、組織への招待、シートのどれかがプロダクトに必要なら、それを提供している上のキットのほうが良い選択で、[組織のページ](/docs/features/organizations)にも同じことが書かれています。
+**CLI が今日生成するもの。** React 上の TanStack Start プロジェクトで、Drizzle か Prisma ORM を介した D1 または SQLite ファイル、Better Auth、Polar または Stripe を使い、Cloudflare Workers か Docker による自前のサーバーで動きます。[ロードマップ](/docs/project/roadmap)には、カタログにあるほかのフレームワーク、データベース、ホストが載っており、Next.js、SvelteKit、Postgres、Vercel もそこに含まれます。アカウントはシングルテナントで、ロールはアプリケーション全体に適用されます。今月、組織、組織への招待、シートのどれかがプロダクトに必要なら、それを提供している上のキットのほうが良い選択で、[ロールと権限のページ](/docs/guides/roles-and-permissions#roles-are-global)にも同じことが書かれています。
 
 **現在のもの。** ライセンスで購入するのは、npm の <RepositoryFact name="cliReleaseChannel" /> タグから実行する CLI です。その `init` コマンドは、[コンフィギュレーター](/#cli)で選んだオプションから [TanStack Start の SaaS プロジェクト](/tanstack-start)を書き出します。D1 を使う Cloudflare Workers か、SQLite ファイルを使う Docker イメージとしての自前のサーバー、Drizzle か Prisma（Prisma は自前のサーバーではまだ使えません）、1 つのアプリか、Web アプリと Hono の API を 1 つのワークスペースにまとめた構成、Better Auth かログインなし、Polar、Stripe、または課金なし、Resend か Plunk、MDX のコンテンツ、そしてリアルタイムの追加機能です。プロジェクトはテスト、CI ワークフロー、`AGENTS.md` を備えたプレーンなコードで、書き出した内容を `saasyland.json` に記録するので、後のリリースと比較できます。その比較を代わりに行う `update` コマンドは計画中です。CLI の出力の手本である saasyland.com のソースは [MIT ライセンスで公開](/open-source)されており、<RepositoryFact name="coverageThreshold" unit="percent" /> のカバレッジのしきい値を満たし、<RepositoryFact name="languages" /> 言語に翻訳されているので、お金を払う前に読めます。
 

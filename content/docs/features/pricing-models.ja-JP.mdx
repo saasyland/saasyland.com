@@ -1,7 +1,7 @@
 ---
-title: "料金モデル"
-description: "プランの価格の決め方です。Polar の製品、地域割引、Worker がすべてのページに書き込む価格のスナップショット、ストアの通貨を扱います。管理画面にはまだ価格の画面がありません。"
-metaTitle: "料金モデル：プラン、価格、割引"
+title: "価格と地域別価格"
+description: "プランの価格の決め方です。Polar の製品、地域割引、Worker がすべてのページに書き込む価格のスナップショット、ストアの通貨を扱います。"
+metaTitle: "価格と地域別価格：プランと割引"
 metaDescription: "プランの価格の決め方です。Polar の製品、地域割引、価格のスナップショット、ストアの通貨を扱います。"
 ---
 
@@ -20,7 +20,7 @@ metaDescription: "プランの価格の決め方です。Polar の製品、地�
 ## 通貨と価格
 
 - **ストアの通貨**: `src/modules/_core/constants/pricing.ts` の `DEFAULT_CURRENCY_CODE`。別の通貨で課金するには、ここを変更します。ほかの場所では定義されていません。`currency.ts` ではなく価格の定数と並べて置いているのは、ランディングページが `CURRENCIES` カタログを読み込まずに済むようにするためです。
-- **変わるもの**: `CURRENCY_FORMAT` と、それに伴うコンサルティングの時間単価や、Polar が価格を持たない、サイトに表示されるすべての金額。`polar:verify` がすべてのプランの価格に求める通貨。アップグレードの際に支払い済みの額を差し引く注文。どの画面も使っていない D1 の `product` テーブルのデフォルトの `currency`（`product.schema.ts`、`createProduct`。[製品](/docs/features/products)を参照）。管理ダッシュボードは、ストアの通貨に関係なく、各注文が支払われた通貨で売上を表示します。
+- **変わるもの**: `CURRENCY_FORMAT` と、それに伴うコンサルティングの時間単価や、Polar が価格を持たない、サイトに表示されるすべての金額。`polar:verify` がすべてのプランの価格に求める通貨。アップグレードの際に支払い済みの額を差し引く注文。どの画面も使っていない D1 の `product` テーブルのデフォルトの `currency`（`product.schema.ts`、`createProduct`）。管理ダッシュボードは、ストアの通貨に関係なく、各注文が支払われた通貨で売上を表示します。
 - **変わらないもの**: プランの価格は、その Polar の価格の通貨で表示されます（`license.pricing.ts` の `tierPriceFormat`）。そのため、Polar の価格はストアの通貨で設定してください。価格は `Intl.NumberFormat` によって通貨の最小単位に丸められます。`Intl.NumberFormat` は ISO 4217 の各通貨の小数桁数を把握しています。地域価格は `regionalAmount` が切り捨てるため、もともと整数の単位になっています。アフィリエイトへの支払いは、Affonso が支払いに使う米ドル、つまり `AFFILIATE_TERMS.PAYOUT_CURRENCY` のままです。
 
 ## 関連ページ

@@ -29,7 +29,7 @@ const PAGES = [
   ROUTES.DOCS.INDEX,
   `${ROUTES.DOCS.INDEX}/conventions/performance`,
   `${ROUTES.DOCS.INDEX}/tooling/scripts`,
-  `${ROUTES.DOCS.INDEX}/guides/auth-flows`,
+  `${ROUTES.DOCS.INDEX}/features/authentication`,
   ROUTES.DOCS.PROJECT.CHANGELOG.INDEX,
   ROUTES.COURSES,
   `${ROUTES.COURSES}/${TEST_COURSE.slug}`,

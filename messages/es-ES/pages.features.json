@@ -86,7 +86,8 @@
     "rowReorder": "Las filas, como las del catálogo de cursos, se mueven arrastrándolas o con las flechas del teclado, y el nuevo orden se ve al instante.",
     "newsletterEditor": "Escribe cada número en todos los idiomas, revisa la vista previa y envíalo con Resend en lotes que ni un reintento ni un segundo clic envían dos veces.",
     "catalogue": "La página de cursos muestra todos los cursos publicados en el orden que fija el administrador.",
-    "changelog": "Cada pull request añade su entrada en todos los idiomas, con la fecha del commit que la lleva a main."
+    "changelog": "Cada pull request añade su entrada en todos los idiomas, con la fecha del commit que la lleva a main.",
+    "landingPage": "La página en / muestra las secciones que enumera un archivo JSON, en su orden, así que mover o quitar una sección solo cambia ese archivo, y se prerenderiza como página estática."
   },
   "cta": {
     "title": "Empieza por las partes que ya funcionan.",

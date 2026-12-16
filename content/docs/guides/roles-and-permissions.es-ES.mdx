@@ -42,12 +42,22 @@ export const ROLES = {
 }
 ```
 
-- `APP_STATEMENTS` enumera una declaración por recurso, por orden de recurso: `admin` y `settings` para la consola de administración y sus ajustes, `auditLog` para su [registro de auditoría](/docs/features/users-admin#audit-log), `blog` para las entradas del blog (`read` para la lista y el editor, `update` para guardar un borrador y `publish` para abrir su pull request), `newsletter` para los suscriptores y los números, `page` para la vista previa de la página de inicio que incrustará el diseñador de páginas cuando esté disponible, `product` para la página de productos, que lista el catálogo de Polar, y para el módulo de productos, `category` para los casos de uso del módulo de categorías, que ninguna pantalla usa, `course` y `video` para los cursos, y `order` para los pedidos. `license` cubre las [herramientas de licencias](/docs/features/licences#licence-tools-in-the-admin) de la consola de administración: asignar un pedido a una cuenta, reenviar una confirmación de compra y revocar una licencia.
+- `APP_STATEMENTS` enumera una declaración por recurso, por orden de recurso: `admin` y `settings` para la consola de administración y sus ajustes, `auditLog` para su [registro de auditoría](/docs/features/users-admin#audit-log), `blog` para las entradas del blog (`read` para la lista y el editor, `update` para guardar un borrador y `publish` para abrir su pull request), `newsletter` para los suscriptores y los números, `page` para la vista previa de la página de inicio en `/preview`, `product` para la página de productos, que lista el catálogo de Polar, y para el módulo de productos, `category` para los casos de uso del módulo de categorías, que ninguna pantalla usa, `course` y `video` para los cursos, y `order` para los pedidos. `license` cubre las [herramientas de licencias](/docs/features/licences#licence-tools-in-the-admin) de la consola de administración: asignar un pedido a una cuenta, reenviar una confirmación de compra y revocar una licencia.
 - `defaultStatements` de Better Auth añade los recursos `user` y `session` (como `user: ["list", "set-role", "ban", "impersonate", "delete"]` y `session: ["list", "revoke"]`).
 - A `admin` se le conceden todas las declaraciones y las declaraciones de administración de Better Auth. A `editor` se le conceden `admin`, `blog`, `category`, `course`, `newsletter`, `page` y `video`: un editor trabaja en el blog, los cursos y el boletín desde la consola de administración, abre la vista previa de la página de inicio y nunca llega a los usuarios, los pedidos, los productos ni el perfil de la empresa. A `customer`, el rol por defecto de los usuarios nuevos, no se le concede ninguna.
 - Una funcionalidad que un proyecto omite se lleva sus declaraciones: `scripts/features.ts` las nombra, como `APP_STATEMENTS.course`, y la regla de poda las borra del objeto ([Pruebas](/docs/conventions/testing#tests-follow-the-features)).
 - `ROLE_VALUES` tipa la columna `user.role` y los esquemas de rol de `user.zod.ts`, y `enforceInputPolicy` (`auth.hooks.ts`) solo acepta uno de esos roles en `/admin/create-user`, `/admin/set-role` y `/admin/update-user` de Better Auth, así que una petición enviada directamente a `/api/auth` no puede guardar otro rol ni varios a la vez.
 - `Permission`, el tipo que reciben `authorized` y `hasPermission`, se construye a partir de `APP_STATEMENTS`, así que una declaración o una acción que no declare no compila.
+
+## Los roles son globales [#roles-are-global]
+
+Los roles `admin`, `editor` y `customer` de `auth.roles.ts` valen para todo el sitio: cada usuario tiene uno, y le concede las mismas declaraciones en todas las páginas. La aplicación no tiene un modelo de organizaciones, equipos ni membresías, ni aislamiento por inquilino:
+
+- El plugin de organizaciones de Better Auth no está instalado.
+- Ningún módulo ni tabla guarda organizaciones o membresías.
+- Las consultas se limitan al usuario con sesión o se protegen con permisos de administración.
+
+Para añadir organizaciones, parte del plugin de organizaciones de Better Auth. Cada tabla nueva va en su propio módulo de `src/modules` ([Añadir un módulo](/docs/guides/add-a-module)).
 
 ## Dónde se comprueban los permisos
 
@@ -94,7 +104,7 @@ export const Route = createFileRoute("/admin/courses")({
 
 1. Añade el código a `ROLE_CODES` y `ROLE_VALUES` en `auth.roles.ts`.
 2. Añádelo a `ROLES` en `auth.access.ts` con las declaraciones que pueda usar.
-3. Añade la etiqueta del rol en todos los idiomas: `filters.role.options` en `pages.admin.users.json` y `roles` en `emails.invitation-email.json` y `pages.auth.invite.json`, que nombran el rol dentro de una frase.
+3. Añade la etiqueta del rol en todos los idiomas: `filters.role.options` en `pages.admin.users.json`, `account.roles` en `components.custom.settings.json` y `roles` en `emails.invitation-email.json` y `pages.auth.invite.json`, que nombran el rol dentro de una frase.
 
 El cliente de autenticación (`auth.client.ts`) recibe `ac` y `ROLES`, así que las acciones de administración del navegador usan las mismas definiciones.
 

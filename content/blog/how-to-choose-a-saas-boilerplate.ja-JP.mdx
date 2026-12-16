@@ -161,7 +161,7 @@ SaaS を始める方法は 4 つあり、チェックリストの当てはまり
 
 **確かめ方。** テナントのデータを一覧表示するクエリを見つけ、結果をレンダリングするコンポーネントではなく、クエリそのものの中にテナントのフィルターがあるかを探します。ある組織のメンバーとしてログインし、別の組織のデータを読もうとするテストを探します。キットがデータベースの行レベルセキュリティを使っているなら、そのポリシーを読んでください。
 
-**私たちの場合。** saasyland.com はシングルテナントです。個人に販売していて組織はなく、[組織のページ](/docs/features/organizations)にもそう書いています。マルチテナンシーはコンフィギュレーターに加える計画ですが、まだ使えません。今すぐチームが必要なら、それを提供しているキットがこのチェックで勝つべきです。
+**私たちの場合。** saasyland.com はシングルテナントです。個人に販売していて組織はなく、[ロールと権限のページ](/docs/guides/roles-and-permissions#roles-are-global)にもそう書いています。マルチテナンシーはコンフィギュレーターに加える計画ですが、まだ使えません。今すぐチームが必要なら、それを提供しているキットがこのチェックで勝つべきです。
 
 ## 8. 言語、メール、その他の本番に必要なもの
 
@@ -306,6 +306,6 @@ SaaS を始める方法は 4 つあり、チェックリストの当てはまり
 - agents.md の形式：[agents.md](https://agents.md)
 - 型とコーディングエージェント：Evil Martians「[Type errors cost our coding agents under 1% of their time](https://evilmartians.com/chronicles/type-errors-cost-our-coding-agents-under-one-percent-of-their-time)」（2026年11月24日、2026年12月12日に確認）
 - ほかのキットの価格、ライセンス、アップデートのモデル：2026年11月17日に確認した [TanStack Start スターターキットの比較](/blog/best-tanstack-start-saas-starter-kits)と、それぞれ独自の出典と日付を持つ [ShipFast](/blog/shipfast-alternative-for-engineers)、[MakerKit](/blog/makerkit-alternative-for-engineers)、[supastarter](/blog/supastarter-alternative)、[Open SaaS](/blog/saasy-land-vs-open-saas) との比較
-- SaaSy Land：[CLI のドキュメント](/docs/cli)、[リリースノート](/docs/cli/releases)、[ライセンス](/licence)、[返金条件](/refunds)、[決済](/docs/features/payments)、[組織](/docs/features/organizations)の各ページ、[ロードマップ](/docs/project/roadmap)、そして[公開リポジトリ](https://github.com/saasyland/saasyland.com)の `src/modules/order/use-cases/record-order.ts`
+- SaaSy Land：[CLI のドキュメント](/docs/cli)、[リリースノート](/docs/cli/releases)、[ライセンス](/licence)、[返金条件](/refunds)、[決済](/docs/features/payments)、[ロールと権限](/docs/guides/roles-and-permissions#roles-are-global)の各ページ、[ロードマップ](/docs/project/roadmap)、そして[公開リポジトリ](https://github.com/saasyland/saasyland.com)の `src/modules/order/use-cases/record-order.ts`
 
 _執筆者は、SaaSy Land を開発している Piotr J. Borowiecki です。SaaSy Land の状況は 2026年12月4日時点のもので、ロードマップは変わっていきます。料金カードとコンフィギュレーターには常に現在の状況が表示されます。古くなっている情報や誤りがあればお知らせください。修正します。_

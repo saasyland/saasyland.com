@@ -54,7 +54,7 @@ Every email ends with a line saying why the reader gets it and a link to `/newsl
 
 ## In the workspace
 
-A signed-in customer turns the build log on and off in the Preferences section of `/app/settings`, where `NewsletterCard` (`src/presentation/components/custom/newsletter-card.tsx`) follows the time zone ([Settings](/docs/features/settings#newsletter)). The page's loader prefetches `getNewsletterSubscriptionQuery`, which says whether the account's address is subscribed, and the switch calls `setNewsletterSubscription` with the language of the page. Both run `authorized()` and take the address from the session, so an account changes only its own subscription.
+A signed-in customer turns the build log on and off in the Preferences section of `/app/settings`, where `NewsletterCard` (`src/presentation/components/custom/newsletter-card.tsx`) follows the time zone ([Account settings](/docs/features/settings#newsletter)). The page's loader prefetches `getNewsletterSubscriptionQuery`, which says whether the account's address is subscribed, and the switch calls `setNewsletterSubscription` with the language of the page. Both run `authorized()` and take the address from the session, so an account changes only its own subscription.
 
 - Turning the switch on subscribes the address at once with the source `app`, without a confirmation email, because the account has confirmed the address already. While it is not confirmed, the switch cannot turn the build log on and says to confirm the address first, and `setNewsletterSubscription` refuses with `FORBIDDEN`.
 - Turning it off unsubscribes the address and records when, as the unsubscribe link does, whether the address is confirmed or not.

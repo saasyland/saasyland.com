@@ -88,7 +88,8 @@
         "docs": "Documentation site.",
         "blog": "MDX blog.",
         "newsletter": "Newsletter with double opt-in.",
-        "changelog": "Changelog in every language."
+        "changelog": "Changelog in every language.",
+        "landingPage": "Landing page built from a list of sections."
       }
     },
     "languages": {

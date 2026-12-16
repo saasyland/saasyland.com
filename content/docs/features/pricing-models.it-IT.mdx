@@ -1,7 +1,7 @@
 ---
-title: "Modelli di prezzo"
-description: "Come si stabiliscono i prezzi dei pacchetti: i prodotti Polar, gli sconti regionali, lo snapshot dei prezzi che il Worker scrive in ogni pagina e la valuta del negozio. La console di amministrazione non ha ancora una schermata dei prezzi."
-metaTitle: "Modelli di prezzo: pacchetti, prezzi e sconti"
+title: "Prezzi e prezzi regionali"
+description: "Come si stabiliscono i prezzi dei pacchetti: i prodotti Polar, gli sconti regionali, lo snapshot dei prezzi che il Worker scrive in ogni pagina e la valuta del negozio."
+metaTitle: "Prezzi e prezzi regionali: pacchetti e sconti"
 metaDescription: "Come si stabiliscono i prezzi dei pacchetti: i prodotti Polar, gli sconti regionali, lo snapshot dei prezzi e la valuta del negozio."
 ---
 
@@ -20,7 +20,7 @@ I prezzi dei pacchetti si impostano in Polar, e il sito li legge da lì. La cons
 ## Valuta e prezzi
 
 - **Valuta del negozio**: `DEFAULT_CURRENCY_CODE` in `src/modules/_core/constants/pricing.ts`. Per incassare in un’altra valuta, cambiala lì; non è definita da nessun’altra parte. Si trova accanto alle costanti dei prezzi invece che in `currency.ts`, così la landing page non carica il catalogo `CURRENCIES`.
-- **Cosa cambia**: `CURRENCY_FORMAT` e, con esso, la tariffa della consulenza e ogni importo mostrato dal sito che non ha un prezzo in Polar; la valuta che `polar:verify` si aspetta da ogni prezzo dei pacchetti; gli ordini il cui pagamento viene scalato dal prezzo di un upgrade; e la `currency` predefinita della tabella D1 `product`, che nessuna schermata usa (`product.schema.ts`, `createProduct`; vedi [Prodotti](/docs/features/products)). La dashboard di amministrazione mostra i ricavi nella valuta in cui è stato pagato ogni ordine, qualunque sia la valuta del negozio.
+- **Cosa cambia**: `CURRENCY_FORMAT` e, con esso, la tariffa della consulenza e ogni importo mostrato dal sito che non ha un prezzo in Polar; la valuta che `polar:verify` si aspetta da ogni prezzo dei pacchetti; gli ordini il cui pagamento viene scalato dal prezzo di un upgrade; e la `currency` predefinita della tabella D1 `product`, che nessuna schermata usa (`product.schema.ts`, `createProduct`). La dashboard di amministrazione mostra i ricavi nella valuta in cui è stato pagato ogni ordine, qualunque sia la valuta del negozio.
 - **Cosa non cambia**: il prezzo di un pacchetto compare nella valuta del suo prezzo in Polar (`tierPriceFormat` in `license.pricing.ts`), quindi imposta i prezzi Polar nella valuta del negozio. I prezzi vengono arrotondati all’unità minima della valuta da `Intl.NumberFormat`, che conosce i decimali di ogni valuta ISO 4217; i prezzi regionali sono già unità intere, perché `regionalAmount` li arrotonda per difetto. I pagamenti agli affiliati restano in `AFFILIATE_TERMS.PAYOUT_CURRENCY`, i dollari statunitensi in cui paga Affonso.
 
 ## Pagine correlate

@@ -43,7 +43,7 @@ metaDescription: "Better Auth の Polar プラグイン。決済、お支払い�
 4. `returnPath` を `return_url` として渡し、Polar がそのページへの戻るボタンを表示するようにします。また、購入者の言語にした（`localizePathname`）`successPath` を成功 URL として渡し、パス自身の検索パラメーターの前に `checkoutId={CHECKOUT_ID}` を付けます。Polar は `{CHECKOUT_ID}`（`POLAR_CHECKOUT_ID_PLACEHOLDER`）を決済セッションの ID に置き換えます。
 5. 呼び出し側の条件を適用します。購入者が Polar の割引コードを入力できるかどうかを決める `allow_discount_codes`、呼び出し側が加える `metadata`、Polar で設定した製品の価格と異なる金額を請求するときの `prices` です。最後に `{ checkoutId, url }` を返します。
 
-これを呼び出すサーバー関数はライセンスの `startCheckout` だけです。アカウントのライセンスを確認し、プランの価格を決めて、その条件を渡します（[ライセンス](/docs/features/licences#starting-the-checkout)）。`hasOwnCheckout` は `PRODUCTS_WITH_OWN_CHECKOUT` を読み取ります。その唯一の要素はライセンスの `POLAR_PRODUCT_IDS` で、製品の管理画面はこれらの製品のステータスを変えません（[製品](/docs/features/products)）。
+これを呼び出すサーバー関数はライセンスの `startCheckout` だけです。アカウントのライセンスを確認し、プランの価格を決めて、その条件を渡します（[ライセンス](/docs/features/licences#starting-the-checkout)）。`hasOwnCheckout` は `PRODUCTS_WITH_OWN_CHECKOUT` を読み取ります。その唯一の要素はライセンスの `POLAR_PRODUCT_IDS` で、製品の管理画面はこれらの製品のステータスを変えません（[製品と割引コード](/docs/features/products)）。
 
 `PolarCheckoutButton` (`src/presentation/components/custom/billing/checkout-button.tsx`) は、独自の決済を持つ機能が描画するボタンで、ライセンスもプランに対してこれを使います（[ライセンス](/docs/features/licences#checkout)）。`checkout` には機能独自のコールバックを含むミューテーションオプション、`variables` にはページの言語と `returnPath` に機能の入力を加える関数、`onPaid` には支払い後に開く先を渡します。決済の開始中は同じミューテーションのほかのボタンを無効にし、`components.custom.checkout-button` の `pending` を表示します。オーバーレイには同じ名前空間の `overlay` で名前を付け、機能のコールバックが終わったあとで失敗を `toast.error` で知らせ、開始済みの決済セッションを表す応答（`order.zod.ts` の `startedCheckoutSchema`）だけを開きます。そのため、機能は代わりに独自の拒否で応答できます。
 
@@ -64,7 +64,7 @@ export interface PolarEventHandler {
 - いずれかが失敗しても、`handlePolarEvent` は他のハンドラーの完了を待ち、どのハンドラーも書き込みの途中で止まらないようにしてから、すべての失敗をまとめた `AggregateError` で reject します。プラグインは 500 を返し、Polar は後でイベントを再送します。そのため、各ハンドラーは同じイベントで 2 回実行されても安全でなければなりません。Polar は失敗し続けるエンドポイントを無効にし、`polar:verify` は無効になったエンドポイントを報告します。
 - どの要素にも列挙されていないイベントは受領され、どこにも渡されません。
 - `POLAR_EVENTS` は、すべての要素のイベントを重複なく並べ替えてまとめたものです。Polar の Webhook エンドポイントはこれらのイベントだけを過不足なく送信する必要があり、`polar:verify` が両者を比較します。
-- 最初の 2 つの要素は、`ORDER_WEBHOOK_EVENTS`（`order.constants.ts`）と `SUBSCRIPTION_WEBHOOK_EVENTS`（`subscription.constants.ts`）のイベントで注文とサブスクリプションを D1 にコピーし（[コピーの書き込み](#writing-the-copies)を参照）、3 つ目は `LICENSE_WEBHOOK_EVENTS` のイベントでライセンスを付与し、取り消します（[ライセンス](/docs/features/licences#webhooks-and-licences)を参照）。4 つ目は、製品と割引のすべてのイベント（`product.created`、`product.updated`、`discount.created`、`discount.updated`、`discount.deleted`）で価格を読み直し、ページのために KV に保存します（[料金モデル](/docs/features/pricing-models)を参照）。`license` 機能、または注文のコピーを持つ `billing` 機能を外してビルドしたサイトでは、それらのファイルを指す要素が外れます（[テストは機能に従う](/docs/conventions/testing#tests-follow-the-features)を参照）。
+- 最初の 2 つの要素は、`ORDER_WEBHOOK_EVENTS`（`order.constants.ts`）と `SUBSCRIPTION_WEBHOOK_EVENTS`（`subscription.constants.ts`）のイベントで注文とサブスクリプションを D1 にコピーし（[コピーの書き込み](#writing-the-copies)を参照）、3 つ目は `LICENSE_WEBHOOK_EVENTS` のイベントでライセンスを付与し、取り消します（[ライセンス](/docs/features/licences#webhooks-and-licences)を参照）。4 つ目は、製品と割引のすべてのイベント（`product.created`、`product.updated`、`discount.created`、`discount.updated`、`discount.deleted`）で価格を読み直し、ページのために KV に保存します（[価格と地域別価格](/docs/features/pricing-models)を参照）。`license` 機能、または注文のコピーを持つ `billing` 機能を外してビルドしたサイトでは、それらのファイルを指す要素が外れます（[テストは機能に従う](/docs/conventions/testing#tests-follow-the-features)を参照）。
 
 `polar:verify` は Worker の外の Bun で実行され、`POLAR_EVENTS` を読み取ります。そのため、`polar.webhooks.ts` は定数だけをインポートします。ハンドラーは、イベントが届いたときに自分のコードを読み込みます。
 
@@ -131,7 +131,7 @@ const { licenseWebhookHandlers } = await import("~/src/modules/license/license.w
 
 - ライセンスの購入、ライセンスの Webhook、顧客向け画面については[ライセンス](/docs/features/licences)
 - Polar での設定と `polar:verify` については [Polar の設定](/docs/getting-started/polar-setup)
-- 決済の前後の画面については[顧客アプリ](/docs/features/customer-app)
+- 決済の前後の画面については[顧客ワークスペース](/docs/features/customer-app)
 - [環境変数](/docs/getting-started/environment-variables)
 - [Lemon Squeezy の代替：Polar vs Stripe vs Creem](/blog/polar-vs-stripe-vs-lemon-squeezy)
 - [Lemon Squeezy から Polar・Stripe への移行](/blog/migrate-from-lemon-squeezy)

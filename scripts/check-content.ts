@@ -61,10 +61,12 @@ const DOCS_PREFIX = "docs/"
 const BLOG_PREFIX = "blog/"
 const TABLE_DELIMITER_PATTERN = /^\|[ :|-]*\|[ \t]*$/gmu
 const LINE_BREAK_PATTERN = /(?<![ \t])[ \t]*\n[ \t]*/gu
+const NAVIGATION_SEPARATOR_PATTERN = /^---.+---$/u
+const NAVIGATION_SEPARATOR = "---"
 
 const frontmatterSchema = zod.record(zod.string(), zod.unknown())
 const packageSchema = zod.object({ scripts: zod.record(zod.string(), zod.string()) })
-const metaSchema = zod.object({ pages: zod.array(zod.string()).optional() })
+const metaSchema = zod.object({ pages: zod.array(zod.string()).default([]) })
 const datesSchema = zod.object({ date: zod.string().optional(), updated: zod.string().optional() })
 const snippetSchema = zod.object({
   description: zod.string().optional(),
@@ -427,12 +429,11 @@ const postProblems = (): string[] =>
     .filter((path) => path.endsWith(".mdx"))
     .flatMap((path) => postCodeProblems({ label: relative(CONTENT_DIR, path), target: readFileSync(path, "utf8") }))
 
-const metaProblems = ({ label, source, target }: Translation): string[] => {
-  const sourcePages = metaSchema.parse(JSON.parse(source)).pages
-  const targetPages = metaSchema.parse(JSON.parse(target)).pages
+const navigationSlugs = (meta: string): string[] =>
+  metaSchema.parse(JSON.parse(meta)).pages.map((page) => (NAVIGATION_SEPARATOR_PATTERN.test(page) ? NAVIGATION_SEPARATOR : page))
 
-  return JSON.stringify(sourcePages) === JSON.stringify(targetPages) ? [] : [`Changed navigation slugs in ${label}`]
-}
+export const metaProblems = ({ label, source, target }: Translation): string[] =>
+  JSON.stringify(navigationSlugs(source)) === JSON.stringify(navigationSlugs(target)) ? [] : [`Changed navigation slugs in ${label}`]
 
 const translationProblems = ({ locale, source, sourcePath }: { locale: SupportedLocale; source: string; sourcePath: string }): string[] => {
   const isMdx = sourcePath.endsWith(SOURCE_MDX_SUFFIX)

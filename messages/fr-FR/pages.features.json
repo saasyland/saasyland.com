@@ -86,7 +86,8 @@
     "rowReorder": "Les lignes, comme celles du catalogue de cours, se déplacent par glisser-déposer ou avec les flèches du clavier, et le nouvel ordre s’affiche aussitôt.",
     "newsletterEditor": "Rédigez chaque numéro dans toutes les langues, prévisualisez-le et envoyez-le via Resend par lots qu’une nouvelle tentative ou un second clic n’envoie jamais deux fois.",
     "catalogue": "La page des cours liste tous les cours publiés, dans l’ordre défini par l’administrateur.",
-    "changelog": "Chaque pull request ajoute son entrée dans toutes les langues ; sa date est celle du commit qui l’intègre à main."
+    "changelog": "Chaque pull request ajoute son entrée dans toutes les langues ; sa date est celle du commit qui l’intègre à main.",
+    "landingPage": "La page / affiche les sections qu’un fichier JSON liste, dans son ordre, si bien que déplacer ou retirer une section ne change que ce fichier, et elle est prérendue comme une page statique."
   },
   "cta": {
     "title": "Partez des briques qui fonctionnent déjà.",

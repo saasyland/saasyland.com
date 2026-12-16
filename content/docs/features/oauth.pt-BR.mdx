@@ -1,5 +1,5 @@
 ---
-title: "Provedores OAuth"
+title: "Login com GitHub e Google"
 description: "Login com GitHub e Google pelos provedores sociais do Better Auth."
 metaDescription: "Login com GitHub e Google pelos provedores sociais do Better Auth: como funciona o fluxo de login e como configurar as credenciais de cada provedor."
 metaTitle: "Login OAuth com GitHub e Google"
@@ -24,7 +24,7 @@ socialProviders: {
 
 Quando o callback abre uma sessão para uma conta com autenticação de dois fatores, o plugin `social-two-factor` a troca pelo desafio de dois fatores do Better Auth e leva primeiro o navegador a `/auth/two-factor`, mantendo `redirect` ([Autenticação de dois fatores](/docs/features/two-factor#sign-in-challenge)). `disableIdTokenSignIn` desativa o login com um token de ID do Google, que abriria uma sessão sem passar pelo callback.
 
-`accountLinking` está ativado, então um login social é vinculado a um usuário existente com o mesmo e-mail. Os tokens do provedor ficam criptografados na tabela `account`.
+`accountLinking` está ativado: um login com GitHub ou Google se vincula a uma conta existente com o mesmo endereço só quando o provedor confirma o endereço e a conta também o confirmou; caso contrário, a página de login mostra a mensagem `accountNotLinked`. Os tokens do provedor ficam criptografados na tabela `account`.
 
 ## Configuração do provedor
 
@@ -37,4 +37,4 @@ As credenciais do GitHub também autenticam a requisição da contagem de estrel
 ## Guias relacionados
 
 - [Variáveis de ambiente](/docs/getting-started/environment-variables)
-- [Autenticação](/docs/features/authentication)
+- [Login e cadastro](/docs/features/authentication)

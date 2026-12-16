@@ -1,7 +1,7 @@
 ---
-title: "Modelos de precios"
-description: "Cómo se fijan los precios de los paquetes: los productos de Polar, los descuentos regionales, la instantánea de precios que el Worker escribe en cada página y la moneda de la tienda. La consola de administración aún no tiene pantalla de precios."
-metaTitle: "Modelos de precios: paquetes y descuentos"
+title: "Precios y precios regionales"
+description: "Cómo se fijan los precios de los paquetes: los productos de Polar, los descuentos regionales, la instantánea de precios que el Worker escribe en cada página y la moneda de la tienda."
+metaTitle: "Precios y precios regionales: paquetes y descuentos"
 metaDescription: "Cómo se fijan los precios de los paquetes: los productos de Polar, los descuentos regionales, la instantánea de precios y la moneda de la tienda."
 ---
 
@@ -20,7 +20,7 @@ Los precios de los paquetes se fijan en Polar, y el sitio los lee de allí. La c
 ## Moneda y precios
 
 - **Moneda de la tienda**: `DEFAULT_CURRENCY_CODE` en `src/modules/_core/constants/pricing.ts`. Para cobrar en otra moneda, cámbiala ahí; no se define en ningún otro sitio. Está junto a las constantes de precios y no en `currency.ts`, para que la página de inicio no cargue el catálogo `CURRENCIES`.
-- **Qué cambia**: `CURRENCY_FORMAT` y, con él, la tarifa de consultoría y cualquier importe que muestre el sitio y que Polar no fije; la moneda que `polar:verify` espera de cada precio de paquete; los pedidos cuyo pago se descuenta del precio de una mejora; y la `currency` predeterminada de la tabla `product` de D1, que no usa ninguna pantalla (`product.schema.ts`, `createProduct`; consulta [Productos](/docs/features/products)). El panel de control muestra los ingresos en la moneda en la que se pagó cada pedido, sea cual sea la moneda de la tienda.
+- **Qué cambia**: `CURRENCY_FORMAT` y, con él, la tarifa de consultoría y cualquier importe que muestre el sitio y que Polar no fije; la moneda que `polar:verify` espera de cada precio de paquete; los pedidos cuyo pago se descuenta del precio de una mejora; y la `currency` predeterminada de la tabla `product` de D1, que no usa ninguna pantalla (`product.schema.ts`, `createProduct`). El panel de control muestra los ingresos en la moneda en la que se pagó cada pedido, sea cual sea la moneda de la tienda.
 - **Qué no cambia**: el precio de un paquete se muestra en la moneda de su precio en Polar (`tierPriceFormat` en `license.pricing.ts`), así que configura los precios de Polar en la moneda de la tienda. `Intl.NumberFormat` redondea los precios a la unidad mínima de la moneda, porque conoce los decimales de cada moneda ISO 4217; los precios regionales ya son unidades enteras, porque `regionalAmount` los redondea a la baja. Los pagos a afiliados siguen en `AFFILIATE_TERMS.PAYOUT_CURRENCY`, los dólares estadounidenses en los que paga Affonso.
 
 ## Páginas relacionadas

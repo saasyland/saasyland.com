@@ -188,7 +188,7 @@ Boilerplate заощаджує час лише на роботі, яку ви р
 
 **Як перевірити.** Знайдіть запит, який виводить дані тенанта, і шукайте фільтр тенанта в самому запиті, а не в компоненті, що рендерить результат. Пошукайте тест, який входить як учасник однієї організації й намагається прочитати дані іншої. Якщо набір використовує в базі даних безпеку на рівні рядків, прочитайте політики.
 
-**Що робимо ми.** saasyland.com має один тенант: він продає приватним особам і не має організацій, про що й каже [сторінка про організації](/docs/features/organizations). Багатотенантність заплановано в конфігураторі, але вона ще недоступна. Якщо команди потрібні вам уже сьогодні, цю перевірку має виграти набір, який їх постачає.
+**Що робимо ми.** saasyland.com має один тенант: він продає приватним особам і не має організацій, про що й каже [сторінка про ролі та дозволи](/docs/guides/roles-and-permissions#roles-are-global). Багатотенантність заплановано в конфігураторі, але вона ще недоступна. Якщо команди потрібні вам уже сьогодні, цю перевірку має виграти набір, який їх постачає.
 
 ## 8. Мови, листи й решта продакшну
 
@@ -333,6 +333,6 @@ Boilerplate заощаджує час лише на роботі, яку ви р
 - Формат agents.md: [agents.md](https://agents.md)
 - Типи й агенти для програмування: Evil Martians, [Type errors cost our coding agents under 1% of their time](https://evilmartians.com/chronicles/type-errors-cost-our-coding-agents-under-one-percent-of-their-time), 24 листопада 2026 року, прочитано 12 грудня 2026 року
 - Ціни, ліцензії й моделі оновлень інших наборів: наше [порівняння стартових наборів на TanStack Start](/blog/best-tanstack-start-saas-starter-kits), перевірене 17 листопада 2026 року, і наші порівняння з [ShipFast](/blog/shipfast-alternative-for-engineers), [MakerKit](/blog/makerkit-alternative-for-engineers), [supastarter](/blog/supastarter-alternative) і [Open SaaS](/blog/saasy-land-vs-open-saas), кожне з власними джерелами й датою
-- SaaSy Land: сторінки [документації CLI](/docs/cli), [приміток до випусків](/docs/cli/releases), [ліцензії](/licence), [умов повернення коштів](/refunds), [платежів](/docs/features/payments) і [організацій](/docs/features/organizations), [дорожня карта](/docs/project/roadmap), а також `src/modules/order/use-cases/record-order.ts` у [публічному репозиторії](https://github.com/saasyland/saasyland.com)
+- SaaSy Land: сторінки [документації CLI](/docs/cli), [приміток до випусків](/docs/cli/releases), [ліцензії](/licence), [умов повернення коштів](/refunds), [платежів](/docs/features/payments) і [ролей і дозволів](/docs/guides/roles-and-permissions#roles-are-global), [дорожня карта](/docs/project/roadmap), а також `src/modules/order/use-cases/record-order.ts` у [публічному репозиторії](https://github.com/saasyland/saasyland.com)
 
 _Автор — Piotr J. Borowiecki, який створює SaaSy Land. Стан SaaSy Land наведено на 4 грудня 2026 року, а дорожня карта змінюється; картки тарифів і конфігуратор завжди показують поточний стан. Якщо щось тут застаріло чи хибне, напишіть мені, і я виправлю._

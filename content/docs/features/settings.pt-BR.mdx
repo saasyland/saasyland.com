@@ -1,5 +1,5 @@
 ---
-title: "Configurações"
+title: "Configurações da conta"
 description: "As telas /app/settings e /admin/settings: preferências, a newsletter, o endereço de e-mail, a senha, a autenticação de dois fatores, as contas conectadas, as sessões e a exclusão da conta."
 metaTitle: "Configurações da conta para clientes e admins"
 metaDescription: "As telas /app/settings e /admin/settings: preferências, newsletter, e-mail, senha, dois fatores, contas conectadas, sessões e exclusão da conta."
@@ -30,7 +30,7 @@ A seção **Empresa** de `/admin/settings` trata da empresa que mantém o site, 
 - A tabela `business_profile` (`src/modules/business-profile`) tem uma única linha, `BUSINESS_PROFILE_ID`, que a migração que cria a tabela insere. O nome e o e-mail de suporte começam como `APP_NAME` e `CONTACT_EMAIL`, o endereço postal fica vazio e não há logo.
 - **Salvar perfil** chama `updateBusinessProfile`, que remove os espaços nas pontas dos três campos e os valida com `businessProfileZodSchemas.updateBusinessProfile`: um nome de no máximo `BUSINESS_NAME_MAX_LENGTH` caracteres, um e-mail válido e um endereço de no máximo `BUSINESS_ADDRESS_MAX_LENGTH` caracteres, salvo linha a linha como foi digitado.
 - **Enviar logo** reduz a imagem escolhida no navegador com `encodeContainedImage` (`src/lib/image-encoding.ts`) até que o lado maior caiba em `BUSINESS_LOGO_MAX_SIDE`, mantendo as proporções e a transparência, em WebP ou, num navegador que não codifica WebP, em PNG. `uploadBusinessLogo` (com limite de requisições) a guarda no R2 em `logos/<logoId>.<extension>`, registra a chave e apaga o logo que ela substitui; **Remover logo** chama `removeBusinessLogo`. `serveBusinessLogo` serve o logo em `/media/logos/`; veja [Cloudflare R2](/docs/integrations/cloudflare-r2). **Remover logo** pede uma confirmação antes de excluir o logo.
-- Fora desses cards, nada lê o perfil ainda: o rodapé, os e-mails, as páginas legais e os dados estruturados continuam mostrando as constantes de `src/presentation/branding`.
+- Cada e-mail que o site envia usa como endereço de resposta o e-mail de suporte do perfil (`getSupportEmail`), exceto os alertas sobre um pedido ou uma desistência que o site envia à empresa, que respondem ao comprador. O rodapé, as páginas legais e os dados estruturados mostram as constantes de `src/presentation/branding`.
 
 ## Preferências
 
@@ -77,6 +77,24 @@ A seção **Conta** começa com `AccountSummary` (`account-summary.tsx`), dados 
 **Excluir conta** abre um diálogo que pede a senha atual, ou nada no caso de uma conta sem senha, e chama `requestAccountDeletion` (com sessão e limite de requisições). O Better Auth confere a senha e chama `sendDeleteAccountVerification`, e `sendDeleteAccountEmail` envia por e-mail um link para `/app/settings/delete-account?token=…` no idioma da página. O link funciona por `EMAIL_LINK_LIFETIME_HOURS`. Essa página (`src/routes/app.settings_.delete-account.tsx`) fica atrás do login de `/app`, repete as consequências e só exclui a conta quando **Excluir minha conta** é pressionado: `confirmAccountDeletion` (com sessão e o limite de requisições de token) passa o token para o `deleteUser` do Better Auth, que exclui o usuário e as sessões dele e expira o cookie, e a página remove os dados da conta do cache de queries, vai para a página inicial e avisa. Um link aberto em outro lugar pede login primeiro, e uma página sem token oferece o caminho de volta às Configurações. Abrir o link não faz nada por si só, então um scanner de e-mail que segue links não consegue excluir uma conta.
 
 Excluir o usuário remove em cascata as sessões, os métodos de login, a linha de dois fatores e o progresso nos cursos; a licença, as cópias dos pedidos e das assinaturas da Polar e qualquer declaração de desistência mantêm suas linhas sem usuário, como diz a [Política de Privacidade](/privacy), e uma licença ativa é revogada antes ([Licenças](/docs/features/licences#records-and-refunds)).
+
+## Casos de uso
+
+`src/modules/account` é dono da tabela `account` do Better Auth (`account.schema.ts`): uma linha por credencial ou provedor OAuth vinculado a um usuário. Os tokens OAuth nela ficam criptografados.
+
+| Caso de uso                        | Middleware                            | Usado por                                                                                       |
+| ---------------------------------- | ------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `signUpWithPassword`               | com limite de requisições             | `SignUpForm`                                                                                    |
+| `signOutUser`                      | com sessão                            | `useSignOut`                                                                                    |
+| `changePassword`                   | com sessão, com limite de requisições | `PasswordCard`                                                                                  |
+| `setPassword`                      | com sessão, com limite de requisições | `PasswordCard`                                                                                  |
+| `changeEmail`                      | com sessão, com limite de requisições | `ChangeEmailForm`                                                                               |
+| `listAccounts`                     | com sessão                            | `PasswordCard`, `TwoFactorCard`, `ConnectedAccountsCard`, `DeleteAccountCard`, `AccountSummary` |
+| `unlinkAccount`                    | com sessão, com limite de requisições | `ConnectedAccountsCard`                                                                         |
+| `updateUser`                       | com sessão                            | linha **Nome** das configurações                                                                |
+| `sendChangeEmailConfirmationEmail` | hook do Better Auth                   | `user.changeEmail` em `auth.server.ts`                                                          |
+
+`sendChangeEmailConfirmationEmail` envia `ChangeEmailConfirmationEmail` para o endereço atual com o link de confirmação fornecido pelo Better Auth. `listAccounts` lê o ID da linha, o provedor e a data de criação de cada método de login da tabela `account`, do mais antigo para o mais novo e sem tokens, depois que `authorized` leu a sessão, que o `listUserAccounts` do Better Auth lia uma segunda vez, e `unlinkAccount` passa um ID de linha para o `unlinkAccount` do Better Auth, que se recusa a desvincular o último.
 
 ## Esqueletos
 

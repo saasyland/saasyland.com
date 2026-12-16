@@ -1,5 +1,5 @@
 ---
-title: "Einstellungen"
+title: "Kontoeinstellungen"
 description: "Die Ansichten /app/settings und /admin/settings: Präferenzen, Newsletter, E-Mail-Adresse, Passwort, Zwei-Faktor-Authentifizierung, verknüpfte Konten, Sitzungen und Kontolöschung."
 metaTitle: "Kontoeinstellungen für Kunden und Admins"
 metaDescription: "Einstellungen unter /app und /admin: Präferenzen, Newsletter, E-Mail, Passwort, Zwei-Faktor-Authentifizierung, verknüpfte Konten, Sitzungen, Kontolöschung."
@@ -30,7 +30,7 @@ Der Bereich **Unternehmen** von `/admin/settings` betrifft das Unternehmen hinte
 - Die Tabelle `business_profile` (`src/modules/business-profile`) hat genau eine Zeile, `BUSINESS_PROFILE_ID`, die die Migration beim Anlegen der Tabelle einfügt. Name und Support-E-Mail beginnen als `APP_NAME` und `CONTACT_EMAIL`, die Postanschrift ist leer, und es gibt kein Logo.
 - **Profil speichern** ruft `updateBusinessProfile` auf, das die drei Felder trimmt und mit `businessProfileZodSchemas.updateBusinessProfile` prüft: ein Name mit höchstens `BUSINESS_NAME_MAX_LENGTH` Zeichen, eine gültige E-Mail-Adresse und eine Anschrift mit höchstens `BUSINESS_ADDRESS_MAX_LENGTH` Zeichen, Zeile für Zeile so gespeichert, wie sie eingegeben wurde.
 - **Logo hochladen** verkleinert das gewählte Bild im Browser mit `encodeContainedImage` (`src/lib/image-encoding.ts`), bis seine längste Seite in `BUSINESS_LOGO_MAX_SIDE` passt, behält Seitenverhältnis und Transparenz und speichert es als WebP oder, in einem Browser, der kein WebP kodieren kann, als PNG. `uploadBusinessLogo` (mit Rate-Limit) legt es in R2 unter `logos/<logoId>.<extension>` ab, speichert den Schlüssel und löscht das ersetzte Logo; **Logo entfernen** ruft `removeBusinessLogo` auf. `serveBusinessLogo` liefert das Logo unter `/media/logos/` aus; siehe [Cloudflare R2](/docs/integrations/cloudflare-r2). **Logo entfernen** fragt vor dem Löschen nach einer Bestätigung.
-- Außerhalb dieser Karten liest noch nichts das Profil: Footer, E-Mails, Rechtstexte und strukturierte Daten geben weiterhin die Konstanten aus `src/presentation/branding` aus.
+- Jede E-Mail der Website nimmt ihre Antwortadresse aus der Support-E-Mail des Profils (`getSupportEmail`), außer den Hinweisen zu einer Bestellung oder einem Widerruf, die die Website an das Unternehmen schickt: Sie antworten an den Käufer. Footer, Rechtstexte und strukturierte Daten geben die Konstanten aus `src/presentation/branding` aus.
 
 ## Präferenzen
 
@@ -77,6 +77,24 @@ Der Bereich **Konto** beginnt mit `AccountSummary` (`account-summary.tsx`), Anga
 **Konto löschen** öffnet einen Dialog, der das aktuelle Passwort abfragt, bei einem Konto ohne Passwort nichts, und ruft `requestAccountDeletion` auf (angemeldet, mit Rate-Limit). Better Auth prüft das Passwort und ruft `sendDeleteAccountVerification` auf, und `sendDeleteAccountEmail` schickt einen Link zu `/app/settings/delete-account?token=…` in der Sprache der Seite. Der Link gilt so viele Stunden, wie `EMAIL_LINK_LIFETIME_HOURS` festlegt. Diese Seite (`src/routes/app.settings_.delete-account.tsx`) liegt hinter der Anmeldung von `/app`, wiederholt die Folgen und löscht das Konto erst, wenn **Mein Konto löschen** gedrückt wird: `confirmAccountDeletion` (angemeldet, mit Rate-Limit wie ein Token) übergibt das Token an `deleteUser` von Better Auth, das den Benutzer und seine Sitzungen löscht und das Cookie ablaufen lässt, und die Seite entfernt die Daten des Kontos aus dem Query-Cache, wechselt zur Startseite und meldet die Löschung. Ein anderswo geöffneter Link verlangt zuerst eine Anmeldung, und eine Seite ohne Token bietet den Weg zurück zu den Einstellungen. Das Öffnen des Links allein bewirkt nichts, sodass ein Mailscanner, der Links folgt, kein Konto löschen kann.
 
 Das Löschen des Benutzers löscht per Kaskade auch seine Sitzungen, Anmeldemethoden, die Zwei-Faktor-Zeile und den Kursfortschritt; seine Lizenz, die Kopien der Bestellungen und Abonnements von Polar und eine etwaige Widerrufserklärung behalten ihre Zeilen ohne Benutzer, wie es die [Datenschutzerklärung](/privacy) beschreibt, und eine aktive Lizenz wird vorher widerrufen ([Lizenzen](/docs/features/licences#records-and-refunds)).
+
+## Anwendungsfälle
+
+`src/modules/account` verwaltet die Better-Auth-Tabelle `account` (`account.schema.ts`): eine Zeile pro Zugangsdatum oder OAuth-Anbieter, der mit einem Benutzer verknüpft ist. Die darin gespeicherten OAuth-Tokens sind verschlüsselt.
+
+| Anwendungsfall                     | Middleware             | Verwendet von                                                                                   |
+| ---------------------------------- | ---------------------- | ----------------------------------------------------------------------------------------------- |
+| `signUpWithPassword`               | Rate-Limit             | `SignUpForm`                                                                                    |
+| `signOutUser`                      | angemeldet             | `useSignOut`                                                                                    |
+| `changePassword`                   | angemeldet, Rate-Limit | `PasswordCard`                                                                                  |
+| `setPassword`                      | angemeldet, Rate-Limit | `PasswordCard`                                                                                  |
+| `changeEmail`                      | angemeldet, Rate-Limit | `ChangeEmailForm`                                                                               |
+| `listAccounts`                     | angemeldet             | `PasswordCard`, `TwoFactorCard`, `ConnectedAccountsCard`, `DeleteAccountCard`, `AccountSummary` |
+| `unlinkAccount`                    | angemeldet, Rate-Limit | `ConnectedAccountsCard`                                                                         |
+| `updateUser`                       | angemeldet             | Zeile **Name** in den Einstellungen                                                             |
+| `sendChangeEmailConfirmationEmail` | Better-Auth-Hook       | `user.changeEmail` in `auth.server.ts`                                                          |
+
+`sendChangeEmailConfirmationEmail` sendet `ChangeEmailConfirmationEmail` mit dem Bestätigungslink von Better Auth an die aktuelle Adresse. `listAccounts` liest für jede Anmeldemethode die Zeilen-ID, den Anbieter und das Erstellungsdatum aus der Tabelle `account`, die älteste zuerst und ohne Tokens, nachdem `authorized` die Session gelesen hat, wo `listUserAccounts` von Better Auth sie ein zweites Mal las, und `unlinkAccount` übergibt eine Zeilen-ID an `unlinkAccount` von Better Auth, das die letzte verweigert.
 
 ## Skeletons
 

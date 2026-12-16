@@ -99,7 +99,7 @@
   },
   "licence": {
     "title": "O que a licença MIT cobre.",
-    "body": "O código-fonte, a documentação técnica dele e os blocos de código dos posts do blog estão sob a licença MIT: use, modifique e distribua, inclusive comercialmente, desde que mantenha o aviso de licença. O texto e as imagens dos posts do blog, os textos de marketing da página inicial e dos preços, os textos dos cursos e as ilustrações e vídeos do site ficam fora da concessão MIT, com todos os direitos reservados, e nem o nome SaaSy Land nem o logotipo são licenciados. Escreva os seus. O <licensing>LICENSING.md</licensing> lista cada caminho."
+    "body": "O código-fonte, a documentação técnica dele e os blocos de código dos posts do blog estão sob a licença MIT: use, modifique e distribua, inclusive comercialmente, desde que mantenha o aviso de licença. O texto e as imagens dos posts do blog, os textos de marketing da página inicial e dos preços, os textos dos cursos e as ilustrações e vídeos do site ficam fora da concessão MIT, com todos os direitos reservados, e nem o nome SaaSy Land nem o logotipo são licenciados. Escreva os seus. A <licensing>seção “Licensing” do README.md</licensing> lista cada caminho."
   },
   "faq": {
     "title": "Perguntas sobre o código aberto.",

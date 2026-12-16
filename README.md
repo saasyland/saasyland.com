@@ -431,13 +431,13 @@ The admin has no screens for pricing models, organizations and teams, the landin
 
 The paid CLI writes a new project in the stack you choose, with its own tests, coverage gate, CI workflow and `AGENTS.md`. It is maintained separately and is not part of this repository; customers activate their licence and generate their projects with it as the [CLI guide](content/docs/cli/index.en-US.mdx) describes, and its [release notes](content/docs/cli/releases.en-US.mdx) and the [roadmap](content/docs/project/roadmap.en-US.mdx) say what it does today and what is arriving. [The TanStack Start page](https://saasyland.com/tanstack-start?utm_source=github&utm_medium=readme&utm_campaign=cli-section) shows the command, the project its default answers write and how it compares with supastarter, MakerKit and TanStarter.
 
-|                | This repository                                                                                                                                              | The SaaSy Land CLI                                                                                                                                                                                                         |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| What it is     | The source of saasyland.com: the marketing site, docs and blog, the customer workspace and the admin console                                                 | A command-line tool that writes a new project in the stack you choose                                                                                                                                                      |
-| Licence        | MIT ([`LICENSE`](LICENSE), scoped by [`LICENSING.md`](LICENSING.md)), except the editorial content and artwork ([Licensing](#licensing)); free to start from | Proprietary, under the [SaaSy Land Commercial Licence](https://saasyland.com/licence); needs a purchase and a licence key                                                                                                  |
-| Stack          | React with TanStack Start on Cloudflare Workers                                                                                                              | Today React with TanStack Start, on Cloudflare Workers or on your own server with Docker, as one app or split into a web app and a Hono API; the other stacks are on the [roadmap](content/docs/project/roadmap.en-US.mdx) |
-| What you get   | This website's code, to fork and adapt                                                                                                                       | A project with its own tests, coverage gate, CI workflow and `AGENTS.md`; the generated application needs no licence key at runtime                                                                                        |
-| Where it lives | Here                                                                                                                                                         | A separate, private repository, installed from npm; see [the CLI](#the-saasy-land-cli)                                                                                                                                     |
+|                | This repository                                                                                                             | The SaaSy Land CLI                                                                                                                                                                                                         |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| What it is     | The source of saasyland.com: the marketing site, docs and blog, the customer workspace and the admin console                | A command-line tool that writes a new project in the stack you choose                                                                                                                                                      |
+| Licence        | MIT ([`LICENSE`](LICENSE), scoped in [Licensing](#licensing)), except the editorial content and artwork; free to start from | Proprietary, under the [SaaSy Land Commercial Licence](https://saasyland.com/licence); needs a purchase and a licence key                                                                                                  |
+| Stack          | React with TanStack Start on Cloudflare Workers                                                                             | Today React with TanStack Start, on Cloudflare Workers or on your own server with Docker, as one app or split into a web app and a Hono API; the other stacks are on the [roadmap](content/docs/project/roadmap.en-US.mdx) |
+| What you get   | This website's code, to fork and adapt                                                                                      | A project with its own tests, coverage gate, CI workflow and `AGENTS.md`; the generated application needs no licence key at runtime                                                                                        |
+| Where it lives | Here                                                                                                                        | A separate, private repository, installed from npm; see [the CLI](#the-saasy-land-cli)                                                                                                                                     |
 
 What its templates generate today, from `TEMPLATE_SUPPORT` in `@saasyland/stack/cli`. Each answer is a flag of `init`, which the [configurator](https://saasyland.com/#cli) on the landing page builds from your choices:
 
@@ -1130,10 +1130,44 @@ The last command builds the local test application when it starts its own server
 > [!IMPORTANT]
 > The website code in this repository is MIT licensed; its editorial content and artwork are not. The SaaSy Land CLI and its templates are proprietary and sold separately.
 
-The website source code and associated technical documentation, including account, checkout, and licence-management code, are covered by the [MIT licence in `LICENSE`](LICENSE) and the scope statements in [`LICENSING.md`](LICENSING.md). A commercial purchase is not required to reuse the MIT-covered website code.
+The MIT licence in [`LICENSE`](LICENSE) applies to the website source code and associated technical documentation as scoped in this section.
 
-SaaSy Land's original logos and brand artwork are excluded from that grant, and no rights to the SaaSy Land name or trademarks are granted. Generic interface components remain covered; third-party assets retain their own licences. Reuse must not imply that a fork is the official service or has its endorsement. Previously granted MIT and other third-party permissions remain in effect.
+### Website source code
 
-**Editorial content and artwork.** The MIT licence does not cover SaaSy Land's editorial content and artwork in this repository: the blog posts (text and images), the marketing copy of the landing page and its pricing section, the course texts and covers, and the illustrations and videos made for the site. They are © Piotr Borowiecki, all rights reserved. You may quote short passages with attribution and a link to the original on saasyland.com. The website source code and its technical documentation remain covered by the MIT licence. The reservation covers `content/blog/`, `public/images/blog/`, `messages/*/pages.landing.json`, `messages/*/pages.landing.*.json`, `messages/*/components.custom.pricing.json`, the course texts in `content/courses/saasy-land-courses.json`, `content/courses/covers/`, `src/presentation/assets/motion/`, `messages/*/landing-videos.json`, `messages/*/landing-videos.page-designer.json` and `remotion/public/author.jpg`; [`LICENSING.md`](LICENSING.md#editorial-content-and-artwork) says what each path holds.
+The MIT licence below applies to the source code and associated technical documentation of this public `saasyland.com` website, including its account, checkout, and licence-management implementation. It does not license the SaaSy Land product, the editorial content and artwork, or the brand assets identified below.
 
-The separately maintained CLI, private generator templates, and separately supplied paid learning/design material are proprietary. Their use is governed by the commercial product agreement, presented on `/licence`, rather than this repository's MIT grant. A purchase and valid licence key are required for the CLI; generated applications do not require a runtime licence key. The website checks licence keys and machine activations for the CLI through its licence API; the private CLI's installation and generation are not part of this repository.
+A commercial purchase is not required to reuse the MIT-covered website code.
+
+### Proprietary product
+
+The SaaSy Land CLI, private generator templates, and separately supplied paid learning and design material are proprietary. They are not covered by this repository's MIT licence. The CLI is maintained in a separate, private repository; npm lets anyone install it, and using it requires a purchase and a valid licence key under the [SaaSy Land Commercial Licence](https://saasyland.com/licence). Publishing this website's source code does not grant access to or rights in that product.
+
+A purchase and valid licence key are required for the CLI; generated applications do not require a runtime licence key. The website checks licence keys and machine activations for the CLI through its licence API; the private CLI's installation and generation are not part of this repository.
+
+### Editorial content and artwork
+
+The MIT licence does not cover SaaSy Land's editorial content and artwork in this repository: the blog posts (text and images), the marketing copy of the landing page and its pricing section, the course texts and covers, and the illustrations and videos made for the site. They are © Piotr Borowiecki, all rights reserved. You may quote short passages with attribution and a link to the original on saasyland.com. The website source code and its technical documentation remain covered by the MIT licence.
+
+Code examples are the exception. Every code block in a blog post or a docs page, in every locale, is licensed under the MIT licence in [`LICENSE`](LICENSE): you may copy, adapt and use it in your own work, including commercially, if you keep its copyright and permission notice in every copy or substantial portion, as that licence requires. The text and images of a blog post around its code blocks stay reserved.
+
+This reservation covers these paths:
+
+- Blog posts: `content/blog/`, every post in every locale, apart from its code blocks.
+- Blog images: `public/images/blog/`, the cover images and the author's portrait.
+- Marketing copy of the landing page and its pricing section: `messages/*/pages.landing.json`, `messages/*/pages.landing.*.json` and `messages/*/components.custom.pricing.json`.
+- Course texts and covers: the titles, summaries, outcomes, prerequisites and chapter and lesson titles and summaries in `content/courses/saasy-land-courses.json`, and the covers in `content/courses/covers/`. The file's slugs, statuses, levels and other fields that are not text stay MIT.
+- Illustrations and videos: `src/presentation/assets/motion/`, the rendered landing videos and their poster images in every locale; the copy only those videos show, in `messages/*/landing-videos.json` and `messages/*/landing-videos.page-designer.json`; and `remotion/public/author.jpg`, the author's portrait they show.
+
+Everything else stays under the MIT licence, including the Remotion source in `remotion/src/` that renders the videos, the section order in `content/pages/landing.json`, every other message namespace, the documentation in `content/docs/` and the changelog in `content/changelog/`.
+
+### Name and branding
+
+No trademark rights are granted in the SaaSy Land name, product names, logos, or other brand identifiers. SaaSy Land's original logos and brand artwork are excluded from the MIT copyright grant; all rights in those assets are reserved unless separately licensed. This reservation does not cover generic interface components or third-party assets. Reusing the website code does not permit you to present your product or website as SaaSy Land or imply our endorsement. Truthful references, required attribution, and uses permitted by applicable law remain unaffected.
+
+### Existing and third-party rights
+
+These scope statements do not revoke permissions already granted for material previously released under MIT or another licence. Third-party code, fonts, icons, and other assets retain their respective licences and required notices.
+
+### MIT License — website source code
+
+The full MIT licence text is in [`LICENSE`](LICENSE).

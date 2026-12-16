@@ -190,7 +190,7 @@ describe("the open-source page", () => {
     const table = screen.getByRole("table", { name: openSourceMessages.cli.label })
     expect(within(table).getAllByRole("row")).toHaveLength(Object.keys(openSourceMessages.cli.rows).length + 1)
     expect(within(table).getByRole("link", { name: "what the CLI generates today" })).toHaveAttribute("href", ROUTES.TANSTACK_START)
-    expect(screen.getByRole("link", { name: "LICENSING.md" })).toHaveAttribute("href", `${APP_GITHUB_URL}/blob/main/LICENSING.md`)
+    expect(screen.getByRole("link", { name: "The Licensing section of README.md" })).toHaveAttribute("href", `${APP_GITHUB_URL}#licensing`)
     expect(screen.getByRole("link", { name: openSourceMessages.cta.secondary })).toHaveAttribute("href", ROUTES.TANSTACK_START)
   })
 

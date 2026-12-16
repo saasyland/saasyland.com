@@ -99,7 +99,7 @@
   },
   "licence": {
     "title": "Was die MIT-Lizenz abdeckt.",
-    "body": "Der Quellcode, seine technische Dokumentation und die Codeblöcke der Blogbeiträge stehen unter der MIT-Lizenz: Du darfst sie nutzen, ändern und weitergeben, auch kommerziell, solange du den Lizenzhinweis beibehältst. Text und Bilder der Blogbeiträge, die Marketingtexte der Landingpage und ihrer Preise, die Kurstexte sowie die Illustrationen und Videos der Website fallen nicht unter die MIT-Lizenz, alle Rechte daran bleiben vorbehalten, und weder der Name SaaSy Land noch sein Logo ist lizenziert. Schreib deine eigenen. <licensing>LICENSING.md</licensing> listet jeden Pfad auf."
+    "body": "Der Quellcode, seine technische Dokumentation und die Codeblöcke der Blogbeiträge stehen unter der MIT-Lizenz: Du darfst sie nutzen, ändern und weitergeben, auch kommerziell, solange du den Lizenzhinweis beibehältst. Text und Bilder der Blogbeiträge, die Marketingtexte der Landingpage und ihrer Preise, die Kurstexte sowie die Illustrationen und Videos der Website fallen nicht unter die MIT-Lizenz, alle Rechte daran bleiben vorbehalten, und weder der Name SaaSy Land noch sein Logo ist lizenziert. Schreib deine eigenen. <licensing>Der Abschnitt „Licensing“ der README.md</licensing> listet jeden Pfad auf."
   },
   "faq": {
     "title": "Fragen zum Open-Source-Code.",

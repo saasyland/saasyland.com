@@ -86,6 +86,34 @@ src/
 - **権限ステートメントは `src/integrations/better-auth/auth.access.ts` の `APP_STATEMENTS` に置く。** 有料レッスンを開けるユーザーを決める `src/modules/lesson/lesson.access.ts` や、Polar の各 Webhook イベントが届くコードを決める `src/integrations/polar/polar.webhooks.ts` と同じく、変更のたびに人がレビューします。
 - **生成ファイルは手で編集しない。** ルータープラグインが `src/routeTree.gen.ts` を、`bun run typegen` と毎回の `vp dev`・`vp build` が Git の管理対象外の `.cloudflare/types/index.d.ts` を、`bun run generate:cn` が `.source/` を書き出します。
 
+## ルートのファイル [#root-files]
+
+ルートに置くのは、ツールがルートから読み込むファイルだけで、それ以外はフォルダーに置きます。ルートにあるファイルやドットフォルダーがこの表にない場合や、表に存在しないものが載っている場合は、`src/__test__/root-files.test.ts` が失敗します。
+
+| ファイル               | ルートに置く理由                                                                                                                                                                                                                         |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `package.json`         | Bun がスクリプトと依存関係をルートから読み込み、ほかのツールもルートでプロジェクトを見つけます                                                                                                                                           |
+| `bun.lock`             | `bun install --frozen-lockfile` が `package.json` の隣にあるこのファイルを読み込みます                                                                                                                                                   |
+| `bunfig.toml`          | Bun がインストールの設定（分離リンカーとバージョンの最低経過期間）をルートから読み込みます                                                                                                                                               |
+| `tsconfig.json`        | TypeScript とエディターがルートから探し、shadcn CLI はこのファイルで `~/` エイリアスを解決します                                                                                                                                         |
+| `vite.config.ts`       | Vite+ が開発サーバー、ビルド、テスト、リント、フォーマットのためにルートから読み込みます                                                                                                                                                 |
+| `cloudflare.config.ts` | `cf` CLI と Cloudflare の Vite プラグインがルートから読み込みます。変更はすべて人がレビューします                                                                                                                                        |
+| `components.json`      | shadcn CLI が実行したディレクトリから読み込みます                                                                                                                                                                                        |
+| `.nvmrc`               | nvm と CI の `setup-vp` が Node のバージョンをルートから読み込みます                                                                                                                                                                     |
+| `.gitignore`           | Git がルートからリポジトリ全体に適用します                                                                                                                                                                                               |
+| `.gitattributes`       | Git がルートから適用します。改行コード、バイナリファイル、GitHub が折りたたむ生成ファイルを指定しています                                                                                                                                |
+| `.env.example`         | `.env.<mode>` ファイルが設定する変数を、その隣で一覧にしています                                                                                                                                                                         |
+| `.env.test`            | Vite が `.env.<mode>` をルートから読み込み、テストビルドはここからダミーの値を読み込みます。変更はすべて人がレビューします                                                                                                               |
+| `README.md`            | GitHub がリポジトリのページに表示します                                                                                                                                                                                                  |
+| `LICENSE`              | GitHub がルートからライセンスを読み込み、サイドバーに表示します                                                                                                                                                                          |
+| `LICENSING.md`         | `LICENSE` の対象範囲をその隣で説明し、法的情報のページからリンクしています                                                                                                                                                               |
+| `AGENTS.md`            | コーディングエージェントがルートから読み込みます                                                                                                                                                                                         |
+| `CLAUDE.md`            | Claude Code がルートから読み込み、このファイルは `AGENTS.md` をインポートします                                                                                                                                                          |
+| `skills-lock.json`     | `skills` CLI がルートで読み書きします                                                                                                                                                                                                    |
+| `.github/`             | GitHub がワークフロー、Issue テンプレート、コードオーナー、コミュニティファイル（`CODE_OF_CONDUCT.md`、`CONTRIBUTING.md`、`SECURITY.md`、`SUPPORT.md`）をここから読み込みます。Community タブと Issue の選択画面には引き続き表示されます |
+| `.vite-hooks/`         | Vite+ がここから Git フックをインストールします                                                                                                                                                                                          |
+| `.vscode/`             | VS Code がワークスペースの設定と推奨拡張機能をここから読み込みます                                                                                                                                                                       |
+
 ## 関連ページ
 
 - [アーキテクチャ](/docs/architecture)

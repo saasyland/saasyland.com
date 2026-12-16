@@ -85,6 +85,34 @@ src/
 - **Permission statements go in `APP_STATEMENTS` in `src/integrations/better-auth/auth.access.ts`**, so that a person reviews every change to them, as they review who may open paid lessons in `src/modules/lesson/lesson.access.ts` and which code each Polar webhook event reaches in `src/integrations/polar/polar.webhooks.ts`.
 - **Generated files are not edited by hand.** The router plugin writes `src/routeTree.gen.ts`, `bun run typegen` and every `vp dev` and `vp build` write `.cloudflare/types/index.d.ts`, which Git ignores, and `bun run generate:cn` writes `.source/`.
 
+## Root files [#root-files]
+
+A file stays at the root only when a tool reads it from there; everything else lives in a folder. `src/__test__/root-files.test.ts` fails when a file or a dot folder at the root is missing from this table, or the table names one that is gone.
+
+| File                   | Why it stays at the root                                                                                                                                                                                                    |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `package.json`         | Bun reads the scripts and dependencies from the root, and every other tool finds the project there                                                                                                                          |
+| `bun.lock`             | `bun install --frozen-lockfile` reads it beside `package.json`                                                                                                                                                              |
+| `bunfig.toml`          | Bun reads its install settings from the root: the isolated linker and the minimum release age                                                                                                                               |
+| `tsconfig.json`        | TypeScript and editors look for it from the root, and the shadcn CLI resolves the `~/` alias through it                                                                                                                     |
+| `vite.config.ts`       | Vite+ reads it from the root for the dev server, the build, the tests, lint and format                                                                                                                                      |
+| `cloudflare.config.ts` | The `cf` CLI and the Cloudflare Vite plugin read it from the root; a person reviews every change to it                                                                                                                      |
+| `components.json`      | The shadcn CLI reads it from the directory it runs in                                                                                                                                                                       |
+| `.nvmrc`               | nvm and `setup-vp` in CI read the Node version from the root                                                                                                                                                                |
+| `.gitignore`           | Git applies it to the whole repository from the root                                                                                                                                                                        |
+| `.gitattributes`       | Git applies it from the root: line endings, binary files and the generated files GitHub folds                                                                                                                               |
+| `.env.example`         | It lists the variables that the `.env.<mode>` files set, beside them                                                                                                                                                        |
+| `.env.test`            | Vite loads `.env.<mode>` from the root, and the test build reads its dummy values from it; a person reviews every change to it                                                                                              |
+| `README.md`            | GitHub shows it on the repository page                                                                                                                                                                                      |
+| `LICENSE`              | GitHub reads the licence from the root and names it in the sidebar                                                                                                                                                          |
+| `LICENSING.md`         | It says what `LICENSE` covers, beside it, and the legal pages link it                                                                                                                                                       |
+| `AGENTS.md`            | Coding agents read it from the root                                                                                                                                                                                         |
+| `CLAUDE.md`            | Claude Code reads it from the root, and it imports `AGENTS.md`                                                                                                                                                              |
+| `skills-lock.json`     | The `skills` CLI reads and writes it at the root                                                                                                                                                                            |
+| `.github/`             | GitHub reads the workflows, issue templates, code owners and the community files from it: `CODE_OF_CONDUCT.md`, `CONTRIBUTING.md`, `SECURITY.md` and `SUPPORT.md`, which the Community tab and the issue chooser still show |
+| `.vite-hooks/`         | Vite+ installs the Git hooks from it                                                                                                                                                                                        |
+| `.vscode/`             | VS Code reads the workspace settings and the recommended extensions from it                                                                                                                                                 |
+
 ## Related pages
 
 - [Architecture](/docs/architecture)

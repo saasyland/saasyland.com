@@ -86,7 +86,9 @@ describe("anchorLinksOf", () => {
   })
 
   it("reads a link to the site from a Markdown file in the default locale", () => {
-    expect(linksOf("CONTRIBUTING.md", `[a](${APP_URL}/docs/conventions/routes#skeletons)`)).toStrictEqual([`1 ${ROUTES_PAGE}#skeletons`])
+    expect(linksOf(".github/CONTRIBUTING.md", `[a](${APP_URL}/docs/conventions/routes#skeletons)`)).toStrictEqual([
+      `1 ${ROUTES_PAGE}#skeletons`,
+    ])
   })
 
   it("reads links in messages, in the messages' locale", () => {

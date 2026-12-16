@@ -85,6 +85,34 @@ src/
 - **Berechtigungs-Statements gehören in `APP_STATEMENTS` in `src/integrations/better-auth/auth.access.ts`**, damit ein Mensch jede Änderung daran prüft, so wie er auch prüft, wer in `src/modules/lesson/lesson.access.ts` kostenpflichtige Lektionen öffnen darf und welchen Code jedes Polar-Webhook-Ereignis in `src/integrations/polar/polar.webhooks.ts` erreicht.
 - **Generierte Dateien werden nicht von Hand bearbeitet.** Das Router-Plugin schreibt `src/routeTree.gen.ts`, `bun run typegen` sowie jedes `vp dev` und `vp build` schreiben `.cloudflare/types/index.d.ts`, das Git ignoriert, und `bun run generate:cn` schreibt `.source/`.
 
+## Dateien im Stammverzeichnis [#root-files]
+
+Eine Datei bleibt nur dann im Stammverzeichnis, wenn ein Werkzeug sie dort liest; alles andere liegt in einem Ordner. `src/__test__/root-files.test.ts` schlägt fehl, wenn eine Datei oder ein Punktordner im Stammverzeichnis in dieser Tabelle fehlt oder die Tabelle einen nennt, den es nicht mehr gibt.
+
+| Datei                  | Warum sie im Stammverzeichnis bleibt                                                                                                                                                                                          |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `package.json`         | Bun liest die Skripte und Abhängigkeiten aus dem Stammverzeichnis, und jedes andere Werkzeug findet das Projekt dort                                                                                                          |
+| `bun.lock`             | `bun install --frozen-lockfile` liest sie neben `package.json`                                                                                                                                                                |
+| `bunfig.toml`          | Bun liest seine Installationseinstellungen aus dem Stammverzeichnis: den isolierten Linker und das Mindestalter einer Version                                                                                                 |
+| `tsconfig.json`        | TypeScript und Editoren suchen sie vom Stammverzeichnis aus, und die shadcn-CLI löst den Alias `~/` über sie auf                                                                                                              |
+| `vite.config.ts`       | Vite+ liest sie aus dem Stammverzeichnis für den Dev-Server, den Build, die Tests, Lint und Formatierung                                                                                                                      |
+| `cloudflare.config.ts` | Die `cf`-CLI und das Cloudflare-Vite-Plugin lesen sie aus dem Stammverzeichnis; jede Änderung prüft ein Mensch                                                                                                                |
+| `components.json`      | Die shadcn-CLI liest sie aus dem Verzeichnis, in dem sie läuft                                                                                                                                                                |
+| `.nvmrc`               | nvm und `setup-vp` in der CI lesen die Node-Version aus dem Stammverzeichnis                                                                                                                                                  |
+| `.gitignore`           | Git wendet sie vom Stammverzeichnis aus auf das ganze Repository an                                                                                                                                                           |
+| `.gitattributes`       | Git wendet sie vom Stammverzeichnis aus an: Zeilenenden, Binärdateien und die generierten Dateien, die GitHub einklappt                                                                                                       |
+| `.env.example`         | Sie listet die Variablen, die die Dateien `.env.<mode>` setzen, direkt daneben                                                                                                                                                |
+| `.env.test`            | Vite lädt `.env.<mode>` aus dem Stammverzeichnis, und der Test-Build liest seine Platzhalterwerte daraus; jede Änderung prüft ein Mensch                                                                                      |
+| `README.md`            | GitHub zeigt sie auf der Seite des Repositorys                                                                                                                                                                                |
+| `LICENSE`              | GitHub liest die Lizenz aus dem Stammverzeichnis und nennt sie in der Seitenleiste                                                                                                                                            |
+| `LICENSING.md`         | Sie sagt, wofür `LICENSE` gilt, steht direkt daneben, und die rechtlichen Seiten verlinken sie                                                                                                                                |
+| `AGENTS.md`            | Coding-Agents lesen sie aus dem Stammverzeichnis                                                                                                                                                                              |
+| `CLAUDE.md`            | Claude Code liest sie aus dem Stammverzeichnis, und sie importiert `AGENTS.md`                                                                                                                                                |
+| `skills-lock.json`     | Die `skills`-CLI liest und schreibt sie im Stammverzeichnis                                                                                                                                                                   |
+| `.github/`             | GitHub liest daraus die Workflows, Issue-Vorlagen, Code-Owner und die Community-Dateien `CODE_OF_CONDUCT.md`, `CONTRIBUTING.md`, `SECURITY.md` und `SUPPORT.md`, die der Community-Tab und die Issue-Auswahl weiterhin zeigen |
+| `.vite-hooks/`         | Vite+ installiert daraus die Git-Hooks                                                                                                                                                                                        |
+| `.vscode/`             | VS Code liest daraus die Workspace-Einstellungen und die empfohlenen Erweiterungen                                                                                                                                            |
+
 ## Verwandte Seiten
 
 - [Architektur](/docs/architecture)

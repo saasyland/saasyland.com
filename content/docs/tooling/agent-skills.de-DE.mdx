@@ -19,7 +19,7 @@ Jeder Eintrag hält den Git-`commit` fest, aus dem sein Skill stammt, und einen 
 bun run skills:update
 ```
 
-Die Aktualisierung stellt die fixierten Skills wieder her und führt `bunx skills update --project --yes` aus, das `commit` und `computedHash` jedes Skills weiterschiebt, dessen Dateien sich upstream geändert haben. Danach verlinkt sie die Skills wie `skills:sync` und schreibt in `skills-packages.json` die Version, zu der `bun.lock` jedes Paket auflöst, das eine Skill-Quelle beschreibt. Ein upstream gelöschter Skill behält seinen Eintrag und wird als gelöscht gemeldet; entferne diesen Eintrag aus `skills-lock.json`. Um Abhängigkeiten und Skills in einem Durchgang zu aktualisieren, führe `bun run deps:update` aus (siehe [Abhängigkeiten](/docs/conventions/dependencies#upgrading)).
+Die Aktualisierung stellt die fixierten Skills wieder her und führt `bunx skills update --project --yes` aus, das `commit` und `computedHash` jedes Skills weiterschiebt, dessen Dateien sich upstream geändert haben. Danach verlinkt sie die Skills wie `skills:sync` und schreibt in `scripts/skills-packages.json` die Version, zu der `bun.lock` jedes Paket auflöst, das eine Skill-Quelle beschreibt. Ein upstream gelöschter Skill behält seinen Eintrag und wird als gelöscht gemeldet; entferne diesen Eintrag aus `skills-lock.json`. Um Abhängigkeiten und Skills in einem Durchgang zu aktualisieren, führe `bun run deps:update` aus (siehe [Abhängigkeiten](/docs/conventions/dependencies#upgrading)).
 
 ## Quellen und ihre Pakete [#sources]
 
@@ -37,7 +37,7 @@ TanStack Start, Router und Table liefern außerdem Skills in ihren npm-Paketen m
 
 - eine Quelle aus `skills-lock.json` in `SKILL_SOURCES` fehlt oder eine Quelle in `SKILL_SOURCES` keinen fixierten Skill hat;
 - ein Paket in `SKILL_SOURCES` zu keiner Abhängigkeit in `package.json` passt;
-- `bun.lock` ein beschriebenes Paket zu einer anderen Version auflöst als der in `skills-packages.json`, sodass eine Änderung, die `resend`, `better-auth` oder `cf` ohne `bun run skills:update` bewegt, fehlschlägt, in CI wie lokal;
+- `bun.lock` ein beschriebenes Paket zu einer anderen Version auflöst als der in `scripts/skills-packages.json`, sodass eine Änderung, die `resend`, `better-auth` oder `cf` ohne `bun run skills:update` bewegt, fehlschlägt, in CI wie lokal;
 - `.agents/skills` existiert und ein fixierter Skill fehlt, seine Dateien nicht mehr zu seinem `computedHash` passen, in `.agents/skills` eine Datei oder ein Verzeichnis liegt, das nicht im Lock steht, ein Skill einen Ordner tiefer als `.agents/skills/<name>/SKILL.md` liegt oder `.claude/skills/<name>` fehlt oder woandershin verlinkt. Eine lokale Änderung, eine abgebrochene Synchronisierung oder die Ordnerstruktur einer älteren Synchronisierung schlägt so fehl, und `bun run skills:sync` behebt sie. Ohne `.agents/skills`, wie in CI, gibt es nichts Installiertes zu vergleichen;
 - ein installierter Skill keine Beschreibung hat oder die Beschreibungen der installierten Skills zusammen mehr als <RepositoryFact name="skillDescriptionBudget" /> Zeichen umfassen. Das ist die Liste, die ein Agent in jeder Sitzung lädt, und jenseits ihres Budgets lässt Claude Code Beschreibungen weg, zuerst die der am seltensten genutzten Skills.
 

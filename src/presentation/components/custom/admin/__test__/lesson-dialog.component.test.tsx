@@ -5,7 +5,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { fill } from "~/src/platform/testing/lib/fill"
 
-import { LESSON_ACCESS, LESSON_FORMAT, LESSON_MUTATION_KEYS, LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
+import {
+  LESSON_ACCESS,
+  LESSON_FORMAT,
+  LESSON_MUTATION_KEYS,
+  LESSON_SAVED_TOAST_ID,
+  LESSON_STATUS,
+} from "~/src/modules/lesson/lesson.constants"
 import type { createLessonMutation } from "~/src/modules/lesson/use-cases/create-lesson"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
@@ -91,7 +97,7 @@ describe("lesson dialog", () => {
     await user.click(within(dialog).getByRole("button", { name: labels.lesson.save }))
 
     await waitFor(() => {
-      expect(toast.success).toHaveBeenCalledWith(labels.lesson.savedUploading)
+      expect(toast.success).toHaveBeenCalledWith(labels.lesson.savedUploading, { id: LESSON_SAVED_TOAST_ID })
     })
     expect(mocks.createLesson).toHaveBeenCalledWith(
       {
@@ -123,7 +129,7 @@ describe("lesson dialog", () => {
     await user.click(within(dialog).getByRole("button", { name: labels.lesson.save }))
 
     await waitFor(() => {
-      expect(toast.success).toHaveBeenCalledWith(labels.lesson.saved)
+      expect(toast.success).toHaveBeenCalledWith(labels.lesson.saved, { id: LESSON_SAVED_TOAST_ID })
     })
     expect(mocks.createLesson).toHaveBeenCalledWith(expect.objectContaining({ format: LESSON_FORMAT.TEXT }), expect.anything())
     expect(mocks.uploadLessonVideo).not.toHaveBeenCalled()

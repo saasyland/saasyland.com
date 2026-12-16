@@ -26,6 +26,7 @@ import {
   deleteCourse,
   deleteLeftoverCourse,
   newSlug,
+  saveLesson,
   signInAsAdmin,
 } from "~/e2e/fixtures/course-admin"
 import { chooseRowAction } from "~/e2e/fixtures/data-grid"
@@ -127,7 +128,7 @@ test.describe("course editing", () => {
       await page.getByRole("button", { name: "Add a key moment" }).click()
       await page.getByLabel("Time of moment 2", { exact: true }).fill("1:02:15")
       await page.getByLabel("Label of moment 2", { exact: true }).fill("The last table")
-      await page.getByRole("button", { name: "Save lesson" }).click()
+      await saveLesson(page, async () => page.getByRole("button", { name: "Save lesson" }).click())
       await expect(page.getByText("Lesson saved")).toBeVisible()
       await page.getByRole("button", { name: "Use an existing video" }).click()
       await page.getByRole("dialog", { name: "Use an existing video" }).getByRole("button", { name: `Use ${TEST_VIDEO.title}` }).click()

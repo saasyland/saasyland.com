@@ -20,6 +20,7 @@ const [admin] = TEST_ACCOUNTS
 const MOVE_COURSE_FUNCTION = "moveCourse"
 const MOVE_LESSON_ATTACHMENT_FUNCTION = "moveLessonAttachment"
 const REORDER_CURRICULUM_FUNCTION = "reorderCurriculum"
+const UPDATE_LESSON_FUNCTION = "updateLesson"
 
 const FIRST_BODY_ROW = 1
 
@@ -210,18 +211,20 @@ export const deleteLeftoverCourse = async (page: Page, appPage: BasePage, { slug
   }
 }
 
-const saveMove = async (page: Page, serverFunction: string, move: () => Promise<void>): Promise<void> => {
+const saveThrough = async (page: Page, serverFunction: string, action: () => Promise<void>): Promise<void> => {
   const path = `${SERVER_FUNCTION_PATH}${(await builtServerFunction(serverFunction)).id}`
   const saved = page.waitForResponse((response) => new URL(response.url()).pathname === path)
-  await move()
+  await action()
   expect((await saved).ok()).toBe(true)
 }
 
-export const saveCourseMove = async (page: Page, move: () => Promise<void>): Promise<void> => saveMove(page, MOVE_COURSE_FUNCTION, move)
+export const saveCourseMove = async (page: Page, move: () => Promise<void>): Promise<void> => saveThrough(page, MOVE_COURSE_FUNCTION, move)
 
-export const saveCurriculumMove = async (page: Page, move: () => Promise<void>): Promise<void> => saveMove(page, REORDER_CURRICULUM_FUNCTION, move)
+export const saveCurriculumMove = async (page: Page, move: () => Promise<void>): Promise<void> => saveThrough(page, REORDER_CURRICULUM_FUNCTION, move)
 
-export const saveMaterialMove = async (page: Page, move: () => Promise<void>): Promise<void> => saveMove(page, MOVE_LESSON_ATTACHMENT_FUNCTION, move)
+export const saveMaterialMove = async (page: Page, move: () => Promise<void>): Promise<void> => saveThrough(page, MOVE_LESSON_ATTACHMENT_FUNCTION, move)
+
+export const saveLesson = async (page: Page, save: () => Promise<void>): Promise<void> => saveThrough(page, UPDATE_LESSON_FUNCTION, save)
 
 export const moveCourseToTop = async (appPage: BasePage, row: Locator): Promise<void> => {
   const handle = row.getByRole("button", { name: gridMessages.rows.handle })

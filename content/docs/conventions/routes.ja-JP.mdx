@@ -216,7 +216,7 @@ export const Route = createFileRoute("/auth/reset-password")({
 
 `src/routes.ts` はすべてのパスを 1 つのオブジェクト `ROUTES` に宣言し、何もインポートしません。ブラウザー、コールドスタートごとの Worker、Bun のスクリプト、Playwright、`vite.config.ts`、Remotion プロジェクトのすべての実行環境が読み込むからです。キーは URL に沿っており、`ROUTES.ADMIN.USERS.ALL` は `/admin/users/all` です。`INDEX` はページであると同時にほかのパスの親でもあるパス（`ROUTES.BLOG.INDEX` など）を、`BASE` はページではない親（`ROUTES.AUTH.BASE` など）を表します。どのファイルも `import { ROUTES } from "~/src/routes"` としてインポートし、オブジェクトは `as const` で宣言しているため、各パスはリテラル型を保ち、`<Link to={ROUTES.COURSES}>` は引き続きルートツリーに対して型検査されます。各値は、`/admin` のようなセグメントが繰り返されても省略せずに書いた完全なパスで、キーはアルファベット順に並べます。そのため、各パスはアドレスバーに表示されるとおりに読め、1 つを変更してもほかのパスには影響しません。
 
-Worker とビルドのリストも同じです。`src/server.ts` の `REQUEST_HANDLERS` と `DOCUMENT_REWRITES`、`vite.config.ts` の `VITE_PLUGINS` もリテラルのリストで、オプションの機能はそこに 1 つの要素として加わります。
+Worker とビルドのリストも同じです。`src/platform/worker/` の `REQUEST_HANDLERS` と `DOCUMENT_REWRITES`、`vite.config.ts` の `VITE_PLUGINS` もリテラルのリストで、オプションの機能はそこに 1 つの要素として加わります。
 
 `src/data/navigation.ts` はすべてのメニューをリテラルのリストとして持ちます。各項目は `to` にそのページを、`label` にメッセージの完全なキーを持ち、管理画面とワークスペースでは `lucide-react` のアイコンも持ちます。管理画面のメニューは項目をサイドバーのグループ（`ADMIN_NAVIGATION_GROUP` の `key`）の下にまとめ、フッターはリンクを列（`FOOTER_COLUMN` の `key`）の下にまとめます。同じファイルには、管理画面とワークスペースのキーボードショートカットである `KEYBOARD_SHORTCUTS` もあり、それぞれがキー、ラベルの完全なキー、`SHORTCUT_SCOPE` の有効範囲を持ちます（[管理ダッシュボード](/docs/features/admin-dashboard#keyboard-shortcuts)）。このファイルがインポートするのは `lucide-react`、`~/src/routes`、`~/src/data/navigation.constants` だけです。Remotion プロジェクトが管理画面のメニューを読み込み、その CI ジョブは Remotion 自身のパッケージしかインストールしないからです。ほかのものをインポートすると `src/__test__/source-layout.test.ts` が失敗します。管理画面と顧客ワークスペースはサインインがあって初めて存在するため、それらの項目は認証機能のパスを名指しし、その機能と一緒に消えます。ヘッダーとフッターの **ログイン** も同じです。
 

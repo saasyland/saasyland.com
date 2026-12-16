@@ -57,11 +57,11 @@ metaTitle: "ルート一覧：ページ、API パス、ガード"
 
 `/.well-known/security.txt` にもルートファイルはありません。同じスクリプトが `src/lib/security-txt.ts` から書き出します（[セキュリティポリシー](/docs/project/security-policy#report)を参照）。
 
-`/sitemap-pages.xml` にもルートファイルはありません。同じスクリプトが書き出します。それと `/sitemap-courses.xml` を指定するインデックスである `/sitemap.xml` には、`src/server.ts` のリクエストハンドラーが、各サイトマップが最後に変わった日付を付けて応答します（[サイトマップインデックス](/docs/features/seo#sitemap-index)を参照）。
+`/sitemap-pages.xml` にもルートファイルはありません。同じスクリプトが書き出します。それと `/sitemap-courses.xml` を指定するインデックスである `/sitemap.xml` には、`src/platform/worker/request-handlers.ts` のリクエストハンドラーが、各サイトマップが最後に変わった日付を付けて応答します（[サイトマップインデックス](/docs/features/seo#sitemap-index)を参照）。
 
 ## コース
 
-`/courses` レイアウト（`_site._marketing.courses.tsx`）はブログと同じく `_site` と `_marketing` のレイアウトの中にあり、ガードはありません。各レッスンのアクセスレベルはサーバーが確認します（[コース](/docs/features/courses)を参照）。これらのページはリクエストごとに D1 を読むため、プリレンダリングされません。`/sitemap-courses.xml` にはルートファイルがなく、`src/server.ts` のリクエストハンドラーが D1 から応答します（[コースのサイトマップ](/docs/features/seo#course-sitemap)を参照）。
+`/courses` レイアウト（`_site._marketing.courses.tsx`）はブログと同じく `_site` と `_marketing` のレイアウトの中にあり、ガードはありません。各レッスンのアクセスレベルはサーバーが確認します（[コース](/docs/features/courses)を参照）。これらのページはリクエストごとに D1 を読むため、プリレンダリングされません。`/sitemap-courses.xml` にはルートファイルがなく、`src/platform/worker/request-handlers.ts` のリクエストハンドラーが D1 から応答します（[コースのサイトマップ](/docs/features/seo#course-sitemap)を参照）。
 
 | パス                         | 定数               | ルートファイル                                                       |
 | ---------------------------- | ------------------ | -------------------------------------------------------------------- |

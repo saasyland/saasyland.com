@@ -20,7 +20,7 @@ metaTitle: "Cookie なしのアナリティクス：ファネルとチャーン"
 
 ブラウザーには何も保存せず、ページにスクリプトも追加しません。Cloudflare Workers Analytics Engine の `saasyland_page_views` データセットに届くイベントは 2 種類です。
 
-- **Worker から読み込まれたページ。** `cloudflare.config.ts` の `runWorkerFirst` により、プリレンダリング済みのページを含むすべての HTML リクエストが Worker に届きます。`src/server.ts` の `DOCUMENT_REWRITES` のエントリーがページの送信後に `waitUntil` で読み込む `src/lib/page-view-counter.ts` の `countPageView` は、ブラウザーのナビゲーションに対して Worker が返す HTML ページを数えます。対象は、`Sec-Fetch-Mode: navigate` と `Sec-Fetch-Dest: document` が付き、プリフェッチのヘッダーがない `GET` で、ユーザーエージェントがクローラーや Lighthouse を名乗らないブラウザーからのものです。他のサイトから開かれたページや直接読み込まれたページ、つまり訪問の最初のページ、再読み込み、新しいタブで開いたページがこれに当たります。サイト内のリンクは次のページを Worker に要求せずにブラウザーで描画するため、そうして開かれたページは数えず、ブラウザーもそのページについて何も送信しません。管理画面と顧客アプリは数えません。
+- **Worker から読み込まれたページ。** `cloudflare.config.ts` の `runWorkerFirst` により、プリレンダリング済みのページを含むすべての HTML リクエストが Worker に届きます。`src/platform/worker/document-rewrites.ts` の `DOCUMENT_REWRITES` のエントリーがページの送信後に `waitUntil` で読み込む `src/lib/page-view-counter.ts` の `countPageView` は、ブラウザーのナビゲーションに対して Worker が返す HTML ページを数えます。対象は、`Sec-Fetch-Mode: navigate` と `Sec-Fetch-Dest: document` が付き、プリフェッチのヘッダーがない `GET` で、ユーザーエージェントがクローラーや Lighthouse を名乗らないブラウザーからのものです。他のサイトから開かれたページや直接読み込まれたページ、つまり訪問の最初のページ、再読み込み、新しいタブで開いたページがこれに当たります。サイト内のリンクは次のページを Worker に要求せずにブラウザーで描画するため、そうして開かれたページは数えず、ブラウザーもそのページについて何も送信しません。管理画面と顧客アプリは数えません。
 - **開始された決済。** `src/modules/order/order.checkout.ts` の `createCheckout` は、Polar で開始するすべての決済を、商品のプランとともに数えます。
 
 各イベントが記録するのは次のフィールドだけです。

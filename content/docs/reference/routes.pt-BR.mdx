@@ -57,11 +57,11 @@ Estas páginas ficam dentro do layout `_site`, que renderiza o cabeçalho do sit
 
 `/.well-known/security.txt` também não tem arquivo de rota: o mesmo script o grava a partir de `src/lib/security-txt.ts` (veja [Política de segurança](/docs/project/security-policy#report)).
 
-`/sitemap-pages.xml` também não tem arquivo de rota: o mesmo script o grava. O `/sitemap.xml`, o índice que indica esse sitemap e o `/sitemap-courses.xml`, é respondido por um handler de requisições em `src/server.ts` com o dia em que cada sitemap mudou pela última vez (veja [Índice de sitemaps](/docs/features/seo#sitemap-index)).
+`/sitemap-pages.xml` também não tem arquivo de rota: o mesmo script o grava. O `/sitemap.xml`, o índice que indica esse sitemap e o `/sitemap-courses.xml`, é respondido por um handler de requisições em `src/platform/worker/request-handlers.ts` com o dia em que cada sitemap mudou pela última vez (veja [Índice de sitemaps](/docs/features/seo#sitemap-index)).
 
 ## Cursos
 
-O layout de `/courses` (`_site._marketing.courses.tsx`) fica dentro dos layouts `_site` e `_marketing`, como o blog, e não tem guard: o servidor verifica o nível de acesso de cada aula (veja [Cursos](/docs/features/courses)). Essas páginas leem o D1 a cada requisição e não são pré-renderizadas. `/sitemap-courses.xml` não tem arquivo de rota: um handler de requisições em `src/server.ts` responde a ele a partir do D1 (veja [Sitemap dos cursos](/docs/features/seo#course-sitemap)).
+O layout de `/courses` (`_site._marketing.courses.tsx`) fica dentro dos layouts `_site` e `_marketing`, como o blog, e não tem guard: o servidor verifica o nível de acesso de cada aula (veja [Cursos](/docs/features/courses)). Essas páginas leem o D1 a cada requisição e não são pré-renderizadas. `/sitemap-courses.xml` não tem arquivo de rota: um handler de requisições em `src/platform/worker/request-handlers.ts` responde a ele a partir do D1 (veja [Sitemap dos cursos](/docs/features/seo#course-sitemap)).
 
 | Caminho                      | Constante          | Arquivo de rota                                                      |
 | ---------------------------- | ------------------ | -------------------------------------------------------------------- |

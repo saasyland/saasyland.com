@@ -197,8 +197,8 @@ Worker はアイソレートの中で動きます。Cloudflare によれば、�
 
 `src/server.ts` と、それが静的にインポートするモジュールは、定数と小さなヘルパーだけを持ち、残りは、`/media/` と `/bundles/` のリクエストハンドラーのように、リクエストが必要としたときに読み込みます。
 
-```ts title="src/server.ts"
-const REQUEST_HANDLERS: readonly RequestHandler[] = [
+```ts title="src/platform/worker/request-handlers.ts"
+export const REQUEST_HANDLERS: readonly RequestHandler[] = [
   {
     fetch: (request) =>
       import("~/src/modules/business-profile/business-profile.delivery").then(({ serveBusinessLogo }) => serveBusinessLogo(request)),

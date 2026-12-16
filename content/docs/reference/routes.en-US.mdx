@@ -57,11 +57,11 @@ These pages sit in the `_site` layout, which renders the site header. All but th
 
 `/.well-known/security.txt` has no route file either: the same script writes it from `src/lib/security-txt.ts` (see [Security policy](/docs/project/security-policy#report)).
 
-`/sitemap-pages.xml` has no route file either: the same script writes it. `/sitemap.xml`, the index that names it and `/sitemap-courses.xml`, is answered by a request handler in `src/server.ts` with the day each sitemap last changed (see [Sitemap index](/docs/features/seo#sitemap-index)).
+`/sitemap-pages.xml` has no route file either: the same script writes it. `/sitemap.xml`, the index that names it and `/sitemap-courses.xml`, is answered by a request handler in `src/platform/worker/request-handlers.ts` with the day each sitemap last changed (see [Sitemap index](/docs/features/seo#sitemap-index)).
 
 ## Courses
 
-The `/courses` layout (`_site._marketing.courses.tsx`) sits in the `_site` and `_marketing` layouts like the blog and has no guard: the server checks each lesson's access level (see [Courses](/docs/features/courses)). These pages read D1 on every request and are not prerendered. `/sitemap-courses.xml` has no route file: a request handler in `src/server.ts` answers it from D1 (see [Course sitemap](/docs/features/seo#course-sitemap)).
+The `/courses` layout (`_site._marketing.courses.tsx`) sits in the `_site` and `_marketing` layouts like the blog and has no guard: the server checks each lesson's access level (see [Courses](/docs/features/courses)). These pages read D1 on every request and are not prerendered. `/sitemap-courses.xml` has no route file: a request handler in `src/platform/worker/request-handlers.ts` answers it from D1 (see [Course sitemap](/docs/features/seo#course-sitemap)).
 
 | Path                         | Constant           | Route file                                                           |
 | ---------------------------- | ------------------ | -------------------------------------------------------------------- |

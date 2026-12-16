@@ -1,0 +1,2 @@
+- Browser tests: when the application answers a request slowly, the test Worker writes a `[slow request]` line with its method, path, status and duration to the test run's output, so the CI log of a test that timed out shows which requests it waited on. See [Browser tests](/docs/testing/browser-tests).
+- Fixed: the unit test that checks that loading `react-aria-components` creates no `Intl` object loads React Aria's modules afresh and ran out of time on a busy machine. It now has a longer time limit of its own.

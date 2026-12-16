@@ -1,0 +1,2 @@
+- Browsertests: Beantwortet die Anwendung eine Anfrage langsam, schreibt der Test-Worker eine Zeile `[slow request]` mit Methode, Pfad, Status und Dauer in die Ausgabe des Testlaufs, sodass das CI-Log eines Tests mit Timeout zeigt, auf welche Anfragen er gewartet hat. Siehe [Browsertests](/docs/testing/browser-tests).
+- Behoben: Der Unit-Test, der prüft, dass das Laden von `react-aria-components` kein `Intl`-Objekt erzeugt, lädt die Module von React Aria neu und lief auf einem ausgelasteten Rechner in ein Timeout. Er hat jetzt ein eigenes, längeres Zeitlimit.

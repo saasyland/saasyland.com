@@ -1,9 +1,13 @@
 import type { Locator, Page } from "@playwright/test"
 
 import { PASSWORD_MIN_LENGTH } from "~/src/integrations/better-auth/auth.constraints"
+import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
 import { ROUTES } from "~/src/routes"
 import { BREACHED_PASSWORD } from "~/e2e/data/accounts"
+import { ownAddress } from "~/e2e/fixtures/address"
+import { SERVER_FUNCTION_PATH, builtServerFunction } from "~/e2e/fixtures/server-functions"
 import { expect, test } from "~/e2e/fixtures/auth"
+import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
 import validations from "~/messages/en-US/auth.validations.json" with { type: "json" }
 
@@ -21,6 +25,10 @@ const continueTyping = async (field: Locator, text: string): Promise<void> => {
 const requirementsList = (page: Page) => page.getByRole("list", { name: validations.requirementsListLabel, exact: true })
 
 const signUpUrl = new RegExp(`${ROUTES.AUTH.SIGN_UP}$`, "u")
+
+const SIGN_UP_CHUNK = new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}auth\.sign-up-[\w-]+\.js$`, "u")
+
+const SIGN_UP_FUNCTION = "signUpWithPassword"
 
 test.describe("form validation timing", () => {
   test("a password being typed updates the requirement live but is reported only after the visitor leaves it", async ({
@@ -112,6 +120,57 @@ test.describe("form validation timing", () => {
     await page.getByRole("button", { exact: true, name: "ada@gmail.com" }).click()
 
     await expect(email).toHaveValue("ada@gmail.com")
+  })
+
+  test("text typed before the sign-up form loads is kept, Enter sends nothing until it has loaded, a field left early is checked, and the form sends what was typed", async ({
+    authPage,
+    page,
+  }) => {
+    await page.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
+    const form = Promise.withResolvers<void>()
+    await page.route(SIGN_UP_CHUNK, async (route) => {
+      await form.promise
+      await route.continue()
+    })
+    const formRequested = page.waitForRequest(SIGN_UP_CHUNK)
+    await page.goto(ROUTES.AUTH.SIGN_UP, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await formRequested
+    const name = "Ada Lovelace"
+    const misspelt = `ada.${crypto.randomUUID()}@gmial.com`
+    const suggested = misspelt.replace("@gmial.com", "@gmail.com")
+    const password = authPage.signUpPasswordField()
+
+    await authPage.nameField().pressSequentially(name)
+    await authPage.emailField().pressSequentially(misspelt)
+    await password.pressSequentially("correct")
+    await expect(authPage.signUpSubmitButton()).toBeDisabled()
+    await expect(authPage.signUpSubmitButton()).toHaveCSS("opacity", "1")
+    await expect(authPage.signUpSubmitButton()).toHaveCSS("cursor", "progress")
+    await password.press("Enter")
+    form.resolve()
+
+    await expect(page.getByRole("button", { exact: true, name: suggested })).toBeVisible()
+    await expect(authPage.signUpSubmitButton()).toBeEnabled()
+    await expect(page).toHaveURL(signUpUrl)
+    await expect(password).toBeFocused()
+    await expect(password).toHaveAttribute("aria-invalid", "false")
+    await expect(page.getByText(PASSWORD_TOO_SHORT, { exact: true })).toHaveCount(0)
+
+    await continueTyping(password, " horse battery staple")
+    await page.getByRole("button", { exact: true, name: suggested }).click()
+
+    await expect(authPage.nameField()).toHaveValue(name)
+    await expect(authPage.emailField()).toHaveValue(suggested)
+    await expect(password).toHaveValue(VALID_PASSWORD)
+
+    const sent = page.waitForRequest(`**${SERVER_FUNCTION_PATH}${(await builtServerFunction(SIGN_UP_FUNCTION)).id}`)
+    await authPage.signUpSubmitButton().click()
+
+    const body = (await sent).postData() ?? ""
+    for (const typed of [name, suggested, VALID_PASSWORD]) {
+      expect(body).toContain(typed)
+    }
+    await expect(page).toHaveURL((url) => url.pathname === ROUTES.AUTH.VERIFY_EMAIL && url.searchParams.get("email") === suggested)
   })
 
   test("sign-in reports an invalid email only after the visitor leaves the field", async ({ authPage, page }) => {

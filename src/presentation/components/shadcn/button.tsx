@@ -1,6 +1,6 @@
 import type { RefAttributes } from "react"
 
-import { createLink } from "@tanstack/react-router"
+import { createLink, useHydrated } from "@tanstack/react-router"
 import {
   Button as ButtonPrimitive,
   type ButtonProps as ButtonPrimitiveProps,
@@ -20,16 +20,23 @@ type ButtonProps = Omit<ButtonPrimitiveProps, "className"> &
 
 const SUBMIT_PROPS = { preventFocusOnPress: true } as const
 
-const Button = ({ className, size = "default", variant = "default", ...props }: ButtonProps) => (
-  <ButtonPrimitive
-    className={cn(buttonVariants({ className, size, variant }))}
-    data-size={size}
-    data-slot="button"
-    data-variant={variant}
-    {...(props.type === "submit" ? SUBMIT_PROPS : {})}
-    {...props}
-  />
-)
+const Button = ({ className, isDisabled = false, size = "default", variant = "default", ...props }: ButtonProps) => {
+  const hydrated = useHydrated()
+  const isSubmit = props.type === "submit"
+  const waitsForHydration = isSubmit && !hydrated
+
+  return (
+    <ButtonPrimitive
+      className={cn(buttonVariants({ className, size, variant, waitsForHydration }))}
+      data-size={size}
+      data-slot="button"
+      data-variant={variant}
+      isDisabled={isDisabled || waitsForHydration}
+      {...(isSubmit ? SUBMIT_PROPS : {})}
+      {...props}
+    />
+  )
+}
 
 type AnchorButtonProps = Omit<LinkPrimitiveProps, "className"> &
   ButtonVariantProps & {

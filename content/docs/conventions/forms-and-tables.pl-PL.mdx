@@ -51,6 +51,7 @@ Błędy pojawiają się według zasady „nagradzaj wcześnie, karz późno”:
 - Gdy odwiedzający pisze w polu, pole nie pokazuje błędu i nie ma `aria-invalid`, nawet jeśli wartość nie jest jeszcze prawidłowa.
 - Gdy odwiedzający opuści pole albo spróbuje wysłać formularz, pole pokazuje swój błąd.
 - Od tej chwili pole jest walidowane ponownie przy każdej zmianie, więc błąd znika przy tym naciśnięciu klawisza, które poprawia wartość.
+- Tekst, który odwiedzający wpisze albo który przeglądarka wypełni, zanim strona się zhydratuje, liczy się jak każdy inny: formularz przejmuje go podczas hydratacji, a pole, które odwiedzający już opuścił, pokazuje swój błąd tak, jakby właśnie je opuścił ([Wydajność](/docs/conventions/performance#controls-work-before-the-page-hydrates)).
 - Informacja zwrotna nagradzająca postęp, taka jak lista wymagań hasła, aktualizuje się od pierwszego naciśnięcia klawisza: to nie jest błąd.
 - Błędy serwera, takie jak adres e-mail, który jest już zarejestrowany, pokazuje toast.
 
@@ -99,7 +100,7 @@ Każde pole to `Field` z shadcn, którego stan błędu pochodzi z `isFieldInvali
 
 ### Przyciski wysyłki pozostają aktywne
 
-Przycisk wysyłki nigdy nie jest wyłączany dlatego, że formularz jest niekompletny: żadnego `isDisabled`, `disabled` ani `aria-disabled`, gdy brakuje wartości lub są nieprawidłowe. Przygaszony przycisk nie mówi, co jest nie tak, a GOV.UK, NN/g i Adrian Roselli odradzają takie rozwiązanie. Naciśnięcie go mimo błędów to zwykła próba wysyłki: `submitForm` pokazuje wszystkie błędy i przenosi fokus na pierwsze nieprawidłowe pole. Przycisk wyłącza tylko `isPending`, dopóki trwa żądanie.
+Przycisk wysyłki nigdy nie jest wyłączany dlatego, że formularz jest niekompletny: żadnego `isDisabled`, `disabled` ani `aria-disabled`, gdy brakuje wartości lub są nieprawidłowe. Przygaszony przycisk nie mówi, co jest nie tak, a GOV.UK, NN/g i Adrian Roselli odradzają takie rozwiązanie. Naciśnięcie go mimo błędów to zwykła próba wysyłki: `submitForm` pokazuje wszystkie błędy i przenosi fokus na pierwsze nieprawidłowe pole. Przycisk wyłącza tylko `isPending`, dopóki trwa żądanie; zanim formularz się zhydratuje, `Button` z shadcn trzyma go wyłączonym w pełnym wyglądzie, bo bez JavaScriptu formularz nic nie robi ([Wydajność](/docs/conventions/performance#controls-work-before-the-page-hydrates)).
 
 Komponent `Button` z shadcn ustawia `preventFocusOnPress` na przycisku z `type="submit"`, więc naciśnięcie go myszą lub palcem zostawia fokus w edytowanym polu. Inaczej błąd, który pojawia się po opuszczeniu tego pola, przesunąłby przycisk, zanim naciśnięcie się skończy, i naciśnięcie niczego by nie wysłało.
 

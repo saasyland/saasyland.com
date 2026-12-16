@@ -51,6 +51,7 @@ Os erros seguem a regra de recompensar cedo e punir tarde:
 - Enquanto o visitante digita em um campo, o campo não mostra erro nem tem `aria-invalid`, mesmo que o valor ainda não seja válido.
 - Quando o visitante deixa o campo, ou tenta enviar, o campo mostra o seu erro.
 - A partir daí o campo é revalidado a cada alteração, então o erro desaparece na tecla que corrige o valor.
+- O texto que o visitante digita, ou que o navegador preenche, antes de a página hidratar conta como qualquer outro: o formulário o recebe ao hidratar, e um campo do qual o visitante já saiu mostra seu erro como se ele tivesse acabado de sair ([Desempenho](/docs/conventions/performance#controls-work-before-the-page-hydrates)).
 - O retorno que recompensa o progresso, como a lista de requisitos da senha, é atualizado desde a primeira tecla: não é um erro.
 - Os erros do servidor, como um e-mail que já está cadastrado, são um toast.
 
@@ -99,7 +100,7 @@ Cada campo é um `Field` do shadcn cujo estado inválido vem de `isFieldInvalid`
 
 ### Os botões de envio continuam habilitados
 
-O botão de envio nunca é desativado porque o formulário está incompleto: nada de `isDisabled`, `disabled` ou `aria-disabled` enquanto faltam valores ou eles são inválidos. Um botão esmaecido não diz o que está errado, e GOV.UK, NN/g e Adrian Roselli desaconselham isso. Pressioná-lo com erros é uma tentativa de envio comum: `submitForm` mostra todos os erros e move o foco para o primeiro campo inválido. Só `isPending` desativa o botão, enquanto a requisição está em andamento.
+O botão de envio nunca é desativado porque o formulário está incompleto: nada de `isDisabled`, `disabled` ou `aria-disabled` enquanto faltam valores ou eles são inválidos. Um botão esmaecido não diz o que está errado, e GOV.UK, NN/g e Adrian Roselli desaconselham isso. Pressioná-lo com erros é uma tentativa de envio comum: `submitForm` mostra todos os erros e move o foco para o primeiro campo inválido. Só `isPending` desativa o botão, enquanto a requisição está em andamento; antes de o formulário ser hidratado, o `Button` do shadcn o mantém desativado com a aparência normal, porque sem JavaScript o formulário não faz nada ([Desempenho](/docs/conventions/performance#controls-work-before-the-page-hydrates)).
 
 O `Button` do shadcn define `preventFocusOnPress` em um botão com `type="submit"`, então pressioná-lo com o mouse ou o dedo mantém o foco no campo que está sendo editado. Caso contrário, o erro que aparece ao sair desse campo moveria o botão antes do fim do toque, e o toque não enviaria nada.
 

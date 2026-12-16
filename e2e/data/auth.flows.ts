@@ -137,6 +137,19 @@ export const AUTH_FLOWS = [
   },
   {
     feature: FLOW_FEATURE.ACCOUNT,
+    id: "typed-before-the-form-loads",
+    outcome:
+      "Text typed into the sign-up form before its script arrives is kept and Enter sends nothing until it has loaded: a field already left is checked as if just left, the field still being typed in is not, and the form sends what was typed",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "form-validation.spec.ts",
+        title: "form validation timing › text typed before the sign-up form loads is kept, Enter sends nothing until it has loaded, a field left early is checked, and the form sends what was typed",
+      },
+    ],
+  },
+  {
+    feature: FLOW_FEATURE.ACCOUNT,
     id: "sign-up-email-suggestion",
     outcome: "After a misspelt email domain, sign-up suggests the likely address once the field is left, and one press fills it in",
     status: FLOW_STATUS.COVERED,

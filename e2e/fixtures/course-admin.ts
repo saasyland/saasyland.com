@@ -1,6 +1,12 @@
+import assert from "node:assert/strict"
+import { readFile, writeFile } from "node:fs/promises"
+
 import type { Locator, Page } from "@playwright/test"
 
 import coursesMessages from "~/messages/en-US/pages.admin.courses.json" with { type: "json" }
+import { COURSE_DOCUMENT, COURSE_STATUS } from "~/src/modules/course/course.constants"
+import { courseZodSchemas } from "~/src/modules/course/course.zod"
+import { LESSON_ACCESS, LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
 import { ROUTES } from "~/src/routes"
 import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
 import type { AuthPage, BasePage } from "~/e2e/pages"
@@ -16,6 +22,8 @@ const MOVE_LESSON_ATTACHMENT_FUNCTION = "moveLessonAttachment"
 const REORDER_CURRICULUM_FUNCTION = "reorderCurriculum"
 
 const FIRST_BODY_ROW = 1
+
+const COURSE_TEMPLATE_PATH = "content/courses/saasy-land-courses.json"
 
 export const COURSE_EDITOR_PATH = /\/admin\/courses\/(?<courseId>[\da-f-]{36})$/u
 
@@ -97,6 +105,62 @@ export const addLesson = async (
   await dialog.getByRole("button", { name: "Save lesson" }).click()
 
   return dialog
+}
+
+export interface ImportedCourse {
+  readonly chapters: readonly { readonly lessons: readonly string[]; readonly title: string }[]
+  readonly slug: string
+  readonly title: string
+}
+
+const courseDocument = async ({ chapters, slug, title }: ImportedCourse) => {
+  const [template] = courseZodSchemas.courseDocument.parse(JSON.parse(await readFile(COURSE_TEMPLATE_PATH, "utf8"))).courses
+  assert(template)
+  const [chapterTemplate] = template.chapters
+  assert(chapterTemplate)
+  const [lessonTemplate] = chapterTemplate.lessons
+  assert(lessonTemplate)
+
+  return courseZodSchemas.courseDocument.parse({
+    courses: [
+      {
+        ...template,
+        chapters: chapters.map((chapter) => ({
+          ...chapterTemplate,
+          lessons: chapter.lessons.map((lesson) => ({
+            ...lessonTemplate,
+            access: LESSON_ACCESS.PREVIEW,
+            slug: lesson.toLowerCase(),
+            status: LESSON_STATUS.PUBLISHED,
+            summary: { "en-US": `${lesson} summary.` },
+            title: { "en-US": lesson },
+          })),
+          summary: {},
+          title: { "en-US": chapter.title },
+        })),
+        slug,
+        status: COURSE_STATUS.PUBLISHED,
+        summary: { "en-US": "A course the end-to-end suite imports and removes." },
+        title: { "en-US": title },
+      },
+    ],
+    format: COURSE_DOCUMENT.FORMAT,
+    version: COURSE_DOCUMENT.VERSION,
+  })
+}
+
+export const importCourse = async (page: Page, appPage: BasePage, course: ImportedCourse, file: string): Promise<void> => {
+  await writeFile(file, JSON.stringify(await courseDocument(course)))
+  await page.goto(ROUTES.ADMIN.COURSES.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  await appPage.waitForAppReady()
+  await page.getByRole("button", { exact: true, name: coursesMessages.transfer.import }).click()
+  const dialog = page.getByRole("dialog", { name: coursesMessages.transfer.dialog.title })
+  await dialog.locator("input[type=file]").setInputFiles(file)
+  await dialog.getByRole("button", { name: coursesMessages.transfer.dialog.check }).click()
+  await expect(dialog.getByText(coursesMessages.transfer.plan.title)).toBeVisible()
+  await dialog.getByRole("button", { exact: true, name: coursesMessages.transfer.dialog.confirm }).click()
+  await expect(page.getByText(coursesMessages.transfer.dialog.imported)).toBeVisible()
+  await expect(dialog).toBeHidden()
 }
 
 export const courseGrid = (page: Page): Locator => gridOf(page, coursesMessages.title)

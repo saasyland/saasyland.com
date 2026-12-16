@@ -76,6 +76,7 @@ Anche i binding di una funzionalità sono voci a sé. I bucket R2 appartengono a
 - `executables.ts`: i programmi che avviano gli script, come percorsi assoluti ai binari di un pacchetto o a una directory di sistema
 - `deployment.ts`: `LIVE_SITE_CHECKS` e `verifyDeployment`, che li richiede dopo un deploy
 - `missing-file-recovery.ts`: lo script inline che ricarica una pagina una volta quando manca uno dei suoi file di build perché un deploy non ha ancora raggiunto tutte le sedi di Cloudflare
+- `page-leaving.ts`: la parte di quello script inline che registra quando il visitatore inizia a lasciare una pagina e quando resta, e `isPageLeaving`, con cui il codice dell’applicazione lo legge
 - `local-server.ts`: l’host e la porta del server locale, le porte dei server di test, la cartella e la versione dello stato locale, e gli host a cui rispondono il server locale e quelli di test
 - `static-files.ts`: i percorsi dei file di build, dei font, delle immagini e dei media, quali di questi un browser può tenere per un anno, e quante volte e a quale distanza una pagina riprova un file di build mancante
 - `worker/`: le liste che esegue `src/server.ts`, `REQUEST_HANDLERS` in `request-handlers.ts`, `DOCUMENT_REWRITES` in `document-rewrites.ts` e `SCHEDULED_TASKS` in `scheduled-tasks.ts` (vedi [Cosa eseguono il Worker e la build](#what-the-worker-and-the-build-run))

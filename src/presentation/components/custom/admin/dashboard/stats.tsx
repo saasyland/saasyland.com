@@ -1,7 +1,7 @@
 import { type JSX, Suspense } from "react"
 
 import { type QueryClient, useSuspenseQuery } from "@tanstack/react-query"
-import { CatchBoundary, Link } from "@tanstack/react-router"
+import { CatchBoundary, type ErrorComponentProps, Link } from "@tanstack/react-router"
 import { ArrowDownRight, ArrowUpRight, Banknote, GraduationCap, type LucideIcon, MailPlus, ReceiptText, UserPlus } from "lucide-react"
 import type { NumberFormatOptions } from "use-intl"
 import { useFormatter, useTranslations } from "use-intl/react"
@@ -19,6 +19,7 @@ import { userSignupsQuery } from "~/src/modules/user/use-cases/get-user-signups"
 import { usePermits } from "~/src/hooks/use-permissions"
 
 import { cn } from "~/src/lib/cn"
+import { isStaleBuildError } from "~/src/lib/stale-build"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
@@ -201,7 +202,16 @@ const StatUnavailable = ({ stat }: { readonly stat: DashboardStat }): JSX.Elemen
   )
 }
 
-const GUARDED_STATS = DASHBOARD_STATS.map((stat) => ({ Unavailable: () => <StatUnavailable stat={stat} />, stat }))
+const GUARDED_STATS = DASHBOARD_STATS.map((stat) => ({
+  Unavailable: ({ error }: ErrorComponentProps): JSX.Element => {
+    if (isStaleBuildError(error)) {
+      throw error
+    }
+
+    return <StatUnavailable stat={stat} />
+  },
+  stat,
+}))
 
 const DashboardStatPending = (): JSX.Element => (
   <div className={TILE_CLASS}>

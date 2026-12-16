@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test"
 
+import { leavePage, startPageLeaving } from "~/src/platform/__test__/fixtures/page-leaving"
 import { MISSING_FILE_RECOVERY, missingFileRecoveryScript, recoverMissingFiles } from "~/src/platform/missing-file-recovery"
+import { PAGE_LEAVING, trackPageLeaving } from "~/src/platform/page-leaving"
 import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
@@ -57,6 +59,7 @@ const stylesheet = (href = STYLESHEET, attributes: Readonly<Record<string, strin
 }
 
 const startRecovery = (): void => {
+  startPageLeaving()
   const listen = vi.spyOn(globalThis, "addEventListener")
   recoverMissingFiles(MISSING_FILE_RECOVERY)
   listeners.push(...listen.mock.calls)
@@ -225,15 +228,11 @@ it("reloads for the file that came back even when another one stays missing", as
   expect(reload).toHaveBeenCalledOnce()
 })
 
-const leave = (): void => {
-  globalThis.dispatchEvent(new Event("beforeunload"))
-}
-
 it("ignores a file that fails once the visitor has begun to leave the page, as Safari cancels the files a page is still loading", async () => {
   fetchMock.mockResolvedValue(served())
   startRecovery()
 
-  leave()
+  leavePage()
   failToLoad(entryScript())
   failToLoad(stylesheet())
   await settle()
@@ -249,12 +248,25 @@ it("does not load the page again for a visitor who began to leave it while the f
   startRecovery()
 
   failToLoad(entryScript())
-  leave()
+  leavePage()
   answer.resolve(served())
   await settle()
 
   expect(fetchMock).toHaveBeenCalledOnce()
   expect(reload).not.toHaveBeenCalled()
+})
+
+it("recovers a file that fails after a visitor who began to leave the page stayed on it", async () => {
+  fetchMock.mockResolvedValue(served())
+  startRecovery()
+
+  leavePage()
+  globalThis.dispatchEvent(new Event("keydown"))
+  failToLoad(entryScript())
+  await settle()
+
+  expect(fetchMock).toHaveBeenCalledExactlyOnceWith(ENTRY, { cache: "reload" })
+  expect(reload).toHaveBeenCalledOnce()
 })
 
 it("recovers a file once in a tab, so a file that stays broken after the reload cannot reload the page again", async () => {
@@ -331,11 +343,13 @@ it("does nothing in a browser that refuses session storage, where it could not t
   expect(reload).not.toHaveBeenCalled()
 })
 
-it("is written into the page as a call of the function with its settings, which name only the build's files", () => {
+it("is written into the page after the script that tracks a visitor leaving, as a call of the function with its settings, which name only the build's files", () => {
   const script = missingFileRecoveryScript()
   const { scripts, stylesheets } = MISSING_FILE_RECOVERY
 
-  expect(script).toBe(`(${recoverMissingFiles.toString()})(${JSON.stringify(MISSING_FILE_RECOVERY)})`)
+  expect(script).toBe(
+    `(${trackPageLeaving.toString()})(${JSON.stringify(PAGE_LEAVING)});(${recoverMissingFiles.toString()})(${JSON.stringify(MISSING_FILE_RECOVERY)})`,
+  )
   expect([scripts, stylesheets].every((selector) => selector.includes(`^="${BUILD_FILES_PATH_PREFIX}"]`))).toBe(true)
   expect(script).not.toMatch(/<\/script|__vite|import\(/u)
 })

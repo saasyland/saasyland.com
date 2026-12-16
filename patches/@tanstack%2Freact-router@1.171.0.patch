@@ -11,89 +11,31 @@ index 7923639a34e9b1132a6b6c75bcc6bb8633401324..c1fe94d6af7b94723522d56feb7cb671
  		});
  		if (trimPathRight(location.publicHref) !== trimPathRight(nextLocation.publicHref)) {
 diff --git a/dist/esm/lazyRouteComponent.js b/dist/esm/lazyRouteComponent.js
-index 072f54acdca387e869051e860b7c5fb18d667615..5bad8fdf9a5b73da76062bb599542276fd862127 100644
+index 072f54acdca387e869051e860b7c5fb18d667615..707bdef448249f03858a8d42b20fc133a4f041e4 100644
 --- a/dist/esm/lazyRouteComponent.js
 +++ b/dist/esm/lazyRouteComponent.js
-@@ -3,6 +3,43 @@ import { isModuleNotFoundError } from "@tanstack/router-core";
+@@ -1,5 +1,4 @@
+ import { reactUse } from "./utils.js";
+-import { isModuleNotFoundError } from "@tanstack/router-core";
  import * as React$1 from "react";
  import { isServer } from "@tanstack/router-core/isServer";
  // src/lazyRouteComponent.tsx
-+const stayEvents = [
-+	"pageshow",
-+	"pointerdown",
-+	"keydown"
-+];
-+const showsPageStayed = (event) => event.type !== "pageshow" || event.persisted === true;
-+let pageIsLeaving = false;
-+if (typeof window !== "undefined") {
-+	window.addEventListener("beforeunload", () => {
-+		pageIsLeaving = true;
-+	});
-+	for (const event of stayEvents) window.addEventListener(event, (stayed) => {
-+		if (showsPageStayed(stayed)) pageIsLeaving = false;
-+	}, true);
-+}
-+function watchPageUnload() {
-+	if (typeof window === "undefined") return () => false;
-+	let unloading = pageIsLeaving;
-+	const onBeforeUnload = () => {
-+		unloading = true;
-+	};
-+	window.addEventListener("beforeunload", onBeforeUnload);
-+	return () => {
-+		window.removeEventListener("beforeunload", onBeforeUnload);
-+		return unloading;
-+	};
-+}
-+function waitForPageToStay() {
-+	return new Promise((resolve) => {
-+		const stay = (event) => {
-+			if (!showsPageStayed(event)) return;
-+			for (const stayEvent of stayEvents) window.removeEventListener(stayEvent, stay, true);
-+			resolve();
-+		};
-+		for (const event of stayEvents) window.addEventListener(event, stay, true);
-+	});
-+}
- /**
- * Wrap a dynamic import to create a route component that supports
- * `.preload()` and friendly reload-on-module-missing behavior.
-@@ -16,10 +53,15 @@ function lazyRouteComponent(importer, exportName) {
- 	let loadPromise;
- 	let comp;
- 	let error;
-+	let cancelledByUnload = false;
-+	let staying;
- 	const load = () => {
- 		if (!loadPromise) {
- 			error = void 0;
-+			cancelledByUnload = false;
-+			const stopWatchingUnload = watchPageUnload();
- 			loadPromise = importer().then((res) => {
-+				stopWatchingUnload();
- 				if (!(isServer ?? typeof window === "undefined")) {
- 					loadPromise = void 0;
- 					lazyComp.preload = void 0;
-@@ -27,6 +69,7 @@ function lazyRouteComponent(importer, exportName) {
- 				comp = res[exportName ?? "default"];
- 			}).catch((err) => {
- 				loadPromise = void 0;
-+				cancelledByUnload = stopWatchingUnload() && isModuleNotFoundError(err);
- 				error = err;
- 			});
- 		}
-@@ -34,6 +77,14 @@ function lazyRouteComponent(importer, exportName) {
+@@ -33,17 +32,7 @@ function lazyRouteComponent(importer, exportName) {
+ 		return loadPromise;
  	};
  	const lazyComp = function Lazy(props) {
- 		if (error) {
-+			if (cancelledByUnload) {
-+				staying ??= waitForPageToStay().then(() => {
-+					staying = void 0;
-+					error = void 0;
-+					cancelledByUnload = false;
-+				});
-+				throw staying;
-+			}
- 			if (isModuleNotFoundError(error) && !(isServer ?? typeof window === "undefined") && typeof sessionStorage !== "undefined") {
- 				const storageKey = `tanstack_router_reload:${error.message}`;
- 				if (!sessionStorage.getItem(storageKey)) {
+-		if (error) {
+-			if (isModuleNotFoundError(error) && !(isServer ?? typeof window === "undefined") && typeof sessionStorage !== "undefined") {
+-				const storageKey = `tanstack_router_reload:${error.message}`;
+-				if (!sessionStorage.getItem(storageKey)) {
+-					sessionStorage.setItem(storageKey, "1");
+-					window.location.reload();
+-					throw new Promise(() => {});
+-				}
+-			}
+-			throw error;
+-		}
++		if (error) throw error;
+ 		if (!comp) {
+ 			if (reactUse) reactUse(load());
+ 			else throw load();

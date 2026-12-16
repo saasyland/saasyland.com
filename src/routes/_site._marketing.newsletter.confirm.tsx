@@ -1,7 +1,7 @@
 import type { JSX } from "react"
 
 import { useMutation } from "@tanstack/react-query"
-import { createFileRoute, stripSearchParams } from "@tanstack/react-router"
+import { type ErrorComponentProps, createFileRoute, stripSearchParams } from "@tanstack/react-router"
 import { Button } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 import * as zod from "zod"
@@ -20,6 +20,7 @@ import { NEWSLETTER_SENDING } from "~/src/data/newsletter"
 import { cn } from "~/src/lib/cn"
 import { searchChoice, searchParam } from "~/src/lib/search-params"
 import { pageHead } from "~/src/lib/seo"
+import { isStaleBuildError } from "~/src/lib/stale-build"
 
 import { Spinner } from "~/src/presentation/components/shadcn/spinner"
 
@@ -96,6 +97,14 @@ const NewsletterConfirmPage = (): JSX.Element => {
   return <NewsletterConfirmResult status={status} />
 }
 
+const NewsletterConfirmError = ({ error }: ErrorComponentProps): JSX.Element => {
+  if (isStaleBuildError(error)) {
+    throw error
+  }
+
+  return <NewsletterConfirmResult status={LOAD_ERROR} />
+}
+
 const NAMESPACE = "pages.newsletter.confirm"
 
 const SEARCH_DEFAULTS = { status: CONFIRMATION_STATUS.EXPIRED } as const
@@ -106,7 +115,7 @@ export const Route = createFileRoute("/_site/_marketing/newsletter/confirm")({
     token: searchParam(newsletterSubscriberZodSchemas.confirmNewsletterSubscription.shape.token),
   }),
   component: NewsletterConfirmPage,
-  errorComponent: () => <NewsletterConfirmResult status={LOAD_ERROR} />,
+  errorComponent: NewsletterConfirmError,
 
   loader: async ({ context }) => {
     const locale = getCurrentLocale()

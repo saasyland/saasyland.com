@@ -6,7 +6,7 @@ import { getRequest } from "@tanstack/react-start/server"
 import { act, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { IntlProvider } from "use-intl/react"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vite-plus/test"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { deLocalizeUrl, localizeUrl } from "~/src/integrations/use-intl/i18n.utils"
@@ -22,6 +22,10 @@ import type { NewsletterSubscriber } from "~/src/modules/newsletter-subscriber/n
 
 import { Route as ConfirmRoute } from "~/src/routes/_site._marketing.newsletter.confirm"
 import { Route as UnsubscribeRoute } from "~/src/routes/_site._marketing.newsletter.unsubscribe"
+
+import { MISSING_CHUNK } from "~/src/lib/__test__/fixtures/stale-build"
+
+import { DefaultError } from "~/src/presentation/components/custom/default-error"
 
 import commonMessages from "~/messages/pl-PL/common.json"
 import spinnerMessages from "~/messages/pl-PL/components.shadcn.spinner.json"
@@ -40,7 +44,9 @@ const unsubscribeMock = vi.hoisted(() =>
 const TOKEN = "a".repeat(NEWSLETTER_TOKEN_LENGTH)
 const messages = getTestMessages("pl-PL")
 
-const pageLoad = vi.hoisted(() => ({ fails: false }))
+const PAGE_LOAD_FAILURE = vi.hoisted(() => new Error("The page messages could not be loaded"))
+
+const pageLoad = vi.hoisted(() => ({ fails: false, failure: PAGE_LOAD_FAILURE }))
 
 vi.mock(import("~/src/integrations/use-intl/i18n.messages"), async (importOriginal) => {
   const actual = await importOriginal()
@@ -50,7 +56,7 @@ vi.mock(import("~/src/integrations/use-intl/i18n.messages"), async (importOrigin
 
     loadPageMetadata: (options) => {
       if (pageLoad.fails) {
-        return Promise.reject(new Error("The page messages could not be loaded"))
+        return Promise.reject(pageLoad.failure)
       }
 
       return actual.loadPageMetadata(options)
@@ -87,6 +93,7 @@ const createNewsletterRouter = (path: string) => {
   return createRouter({
     Wrap: ({ children }) => <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>,
     context: { queryClient },
+    defaultErrorComponent: DefaultError,
     defaultPendingMinMs: 0,
     history: createMemoryHistory({ initialEntries: [path] }),
     rewrite: { input: ({ url }) => deLocalizeUrl(url), output: ({ url }) => localizeUrl(url) },
@@ -112,6 +119,7 @@ beforeEach(() => {
   vi.mocked(getRequest).mockReturnValue(new Request("http://127.0.0.1:3000/pl-PL/"))
   vi.spyOn(globalThis, "scrollTo").mockImplementation(vi.fn<() => void>())
   pageLoad.fails = false
+  pageLoad.failure = PAGE_LOAD_FAILURE
   confirmMock.mockReset().mockResolvedValue({ confirmed: true })
   unsubscribeMock.mockReset().mockResolvedValue({ unsubscribed: true })
 })
@@ -276,5 +284,26 @@ describe("newsletter pages that cannot load", () => {
     expect(await screen.findByRole("heading", { level: 1, name: heading })).toBeVisible()
     expect(confirmMock).not.toHaveBeenCalled()
     expect(unsubscribeMock).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    { heading: confirmMessages.error.title, path: `${ROUTES.NEWSLETTER.CONFIRM}?token=${TOKEN}` },
+    { heading: unsubscribeMessages.error.title, path: `${ROUTES.NEWSLETTER.UNSUBSCRIBE}?token=${TOKEN}` },
+  ])("hand code that a newer deploy removed to DefaultError, which claims a reload of the page: $path", async ({ heading, path }) => {
+    vi.spyOn(console, "error").mockImplementation(vi.fn<() => void>())
+    vi.spyOn(console, "warn").mockImplementation(vi.fn<() => void>())
+    onTestFinished(() => {
+      sessionStorage.clear()
+    })
+    pageLoad.fails = true
+    pageLoad.failure = MISSING_CHUNK
+
+    const { container } = await renderNewsletter(path)
+
+    await vi.waitFor(() => {
+      expect(Object.keys(sessionStorage).filter((key) => key.startsWith("stale-build-reload:"))).toHaveLength(1)
+    })
+    expect(container.querySelector("[data-slot=default-error]")).toBeInTheDocument()
+    expect(screen.queryByRole("heading", { level: 1, name: heading })).not.toBeInTheDocument()
   })
 })

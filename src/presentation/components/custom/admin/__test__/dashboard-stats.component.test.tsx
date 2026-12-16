@@ -1,4 +1,5 @@
 import type { QueryClient } from "@tanstack/react-query"
+import { CatchBoundary } from "@tanstack/react-router"
 import { screen, within } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
@@ -16,8 +17,11 @@ import { revenueQuery } from "~/src/modules/order/use-cases/get-revenue"
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import { userSignupsQuery } from "~/src/modules/user/use-cases/get-user-signups"
 
+import { MISSING_CHUNK } from "~/src/lib/__test__/fixtures/stale-build"
+
 import { adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { DASHBOARD_STATS, DashboardStats, DashboardStatsPending } from "~/src/presentation/components/custom/admin/dashboard/stats"
+import { DefaultError } from "~/src/presentation/components/custom/default-error"
 
 import authDashboardMessages from "~/messages/en-US/dashboard.auth.json"
 import coursesDashboardMessages from "~/messages/en-US/dashboard.courses.json"
@@ -72,7 +76,16 @@ const tile = (label: string): HTMLElement => {
   return element
 }
 
-afterEach(() => vi.restoreAllMocks())
+const failLearners = (queryClient: QueryClient, error: Error): void => {
+  const { queryKey } = newLearnersQuery({ period: TIME_RANGE.LAST_90_DAYS })
+  queryClient.removeQueries({ queryKey })
+  queryClient.getQueryCache().build(queryClient, { queryKey }).setState({ error, fetchStatus: "idle", status: "error" })
+}
+
+afterEach(() => {
+  vi.restoreAllMocks()
+  sessionStorage.clear()
+})
 
 describe("the dashboard's figures", () => {
   it("shows each figure of the period with its change against the period before it, up, down, unchanged or new", () => {
@@ -112,17 +125,30 @@ describe("the dashboard's figures", () => {
     const queryClient = adminQueryClient()
     queryClient.setDefaultOptions({ queries: { ...queryClient.getDefaultOptions().queries, retryOnMount: false } })
     seed(queryClient, TIME_RANGE.LAST_90_DAYS, { learners: [1, 1], orders: [], signups: [1, 1], subscribers: [1, 1] })
-    const { queryKey } = newLearnersQuery({ period: TIME_RANGE.LAST_90_DAYS })
-    queryClient.removeQueries({ queryKey })
-    queryClient
-      .getQueryCache()
-      .build(queryClient, { queryKey })
-      .setState({ error: new Error("D1 unavailable"), fetchStatus: "idle", status: "error" })
+    failLearners(queryClient, new Error("D1 unavailable"))
     vi.spyOn(console, "error").mockImplementation(() => {})
     renderAdmin(<DashboardStats period={TIME_RANGE.LAST_90_DAYS} />, { queryClient })
 
     expect(within(tile(coursesDashboardMessages.newLearners)).getByRole("definition")).toHaveTextContent(dashboardMessages.unavailable.stat)
     expect(tile(newsletterDashboardMessages.newSubscribers)).toHaveTextContent("No change vs previous 90 days")
+  })
+
+  it("hands a figure whose code a newer deploy removed to DefaultError, which loads the page again", () => {
+    const queryClient = adminQueryClient()
+    queryClient.setDefaultOptions({ queries: { ...queryClient.getDefaultOptions().queries, retryOnMount: false } })
+    seed(queryClient, TIME_RANGE.LAST_90_DAYS, { learners: [1, 1], orders: [], signups: [1, 1], subscribers: [1, 1] })
+    failLearners(queryClient, MISSING_CHUNK)
+    vi.spyOn(console, "error").mockImplementation(() => {})
+    const { container } = renderAdmin(
+      <CatchBoundary errorComponent={DefaultError} getResetKey={() => "page"}>
+        <DashboardStats period={TIME_RANGE.LAST_90_DAYS} />
+      </CatchBoundary>,
+      { queryClient },
+    )
+
+    expect(container.querySelector("[data-slot=default-error]")).toHaveAttribute("aria-busy", "true")
+    expect(Object.keys(sessionStorage).filter((key) => key.startsWith("stale-build-reload:"))).toHaveLength(1)
+    expect(screen.queryByText(dashboardMessages.unavailable.stat)).not.toBeInTheDocument()
   })
 
   it("shows an editor only the figures their role may read, in the page and its skeleton", () => {

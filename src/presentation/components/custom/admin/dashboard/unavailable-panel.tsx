@@ -1,11 +1,18 @@
 import type { JSX } from "react"
 
+import type { ErrorComponentProps } from "@tanstack/react-router"
 import { CircleAlert } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
+import { isStaleBuildError } from "~/src/lib/stale-build"
+
 import { Card, CardContent } from "~/src/presentation/components/shadcn/card"
 
-export const UnavailablePanel = (): JSX.Element => {
+export const UnavailablePanel = ({ error }: ErrorComponentProps): JSX.Element => {
+  if (isStaleBuildError(error)) {
+    throw error
+  }
+
   const t = useTranslations("pages.admin.dashboard.unavailable")
 
   return (

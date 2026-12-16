@@ -1,16 +1,12 @@
 import { isModuleNotFoundError } from "@tanstack/router-core"
 
+import { PAGE_LEAVING, isPageLeaving } from "~/src/platform/page-leaving"
+
 import { WEB_STORAGE } from "~/src/modules/_core/constants/web-storage"
 
 import { withWebStorage } from "~/src/lib/web-storage"
 
 const PRELOAD_ERROR_EVENT = "vite:preloadError"
-
-const LEAVE_EVENT = "beforeunload"
-
-const RESTORE_EVENT = "pageshow"
-
-const STAY_EVENTS = [RESTORE_EVENT, "pointerdown", "keydown"] as const
 
 const RELOAD_KEY_PREFIX = "stale-build-reload:"
 
@@ -18,32 +14,13 @@ const ENTRY_SCRIPT = 'script[type="module"][src]'
 
 const preloadErrors = new WeakSet<Error>()
 
-let isLeaving = false
-
 const rememberPreloadError = ({ payload }: VitePreloadErrorEvent): void => {
   preloadErrors.add(payload)
 }
 
-const leave = (): void => {
-  isLeaving = true
-}
-
-const showsVisitorStayed = (event: Event): boolean => event.type !== RESTORE_EVENT || ("persisted" in event && event.persisted === true)
-
-const stay = (event: Event): void => {
-  if (showsVisitorStayed(event)) {
-    isLeaving = false
-  }
-}
-
 export const listenForStaleBuilds = (): (() => void) => {
   const listening = new AbortController()
-  const { signal } = listening
-  globalThis.addEventListener(PRELOAD_ERROR_EVENT, rememberPreloadError, { signal })
-  globalThis.addEventListener(LEAVE_EVENT, leave, { signal })
-  for (const event of STAY_EVENTS) {
-    globalThis.addEventListener(event, stay, { capture: true, signal })
-  }
+  globalThis.addEventListener(PRELOAD_ERROR_EVENT, rememberPreloadError, { signal: listening.signal })
 
   return () => {
     listening.abort()
@@ -59,17 +36,17 @@ export const whenPageStays = (run: () => void): (() => void) => {
     waiting.abort()
   }
 
-  if (!isLeaving) {
+  if (!isPageLeaving()) {
     run()
 
     return stopWaiting
   }
 
-  for (const event of STAY_EVENTS) {
+  for (const event of PAGE_LEAVING.stayEvents) {
     globalThis.addEventListener(
       event,
-      (stayed) => {
-        if (showsVisitorStayed(stayed)) {
+      () => {
+        if (!isPageLeaving()) {
           stopWaiting()
           run()
         }

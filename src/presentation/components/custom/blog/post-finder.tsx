@@ -95,40 +95,38 @@ const ActiveFilters = ({ finder }: FinderPartProps): JSX.Element | undefined => 
   }
 
   return (
-    <div
-      aria-label={t("activeFilters")}
-      className="-mx-6 mt-3 flex [scrollbar-width:none] items-center gap-2 overflow-x-auto px-6 md:-mx-10 md:px-10 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0"
-      data-active-filters
-      role="group"
-    >
-      {view.tag !== undefined && (
-        <FilterChip
-          name={label(view.tag)}
-          onRemove={() => {
-            update({ tag: undefined })
-          }}
-        />
-      )}
-      {view.sort !== BLOG_SORT.NEWEST && (
-        <FilterChip
-          name={t(`sorts.${view.sort}`)}
-          onRemove={() => {
-            update({ sort: BLOG_SORT.NEWEST })
-          }}
-        />
-      )}
-      <Button
-        className={cn(
-          "h-7 shrink-0 cursor-pointer px-2 text-body-sm font-normal text-muted-foreground hover:text-foreground",
-          FOCUS_CLASSNAME,
+    <fieldset aria-label={t("activeFilters")} className="mt-3 min-w-0" data-active-filters>
+      <div className="-mx-6 flex [scrollbar-width:none] items-center gap-2 overflow-x-auto px-6 md:-mx-10 md:px-10 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0">
+        {BLOG_TAGS.filter((tag) => tag === view.tag).map((tag) => (
+          <FilterChip
+            key={tag}
+            name={label(tag)}
+            onRemove={() => {
+              update({ tag: undefined })
+            }}
+          />
+        ))}
+        {view.sort !== BLOG_SORT.NEWEST && (
+          <FilterChip
+            name={t(`sorts.${view.sort}`)}
+            onRemove={() => {
+              update({ sort: BLOG_SORT.NEWEST })
+            }}
+          />
         )}
-        onPress={clear}
-        size="sm"
-        variant="ghost"
-      >
-        {t("clearAll")}
-      </Button>
-    </div>
+        <Button
+          className={cn(
+            "h-7 shrink-0 cursor-pointer px-2 text-body-sm font-normal text-muted-foreground hover:text-foreground",
+            FOCUS_CLASSNAME,
+          )}
+          onPress={clear}
+          size="sm"
+          variant="ghost"
+        >
+          {t("clearAll")}
+        </Button>
+      </div>
+    </fieldset>
   )
 }
 

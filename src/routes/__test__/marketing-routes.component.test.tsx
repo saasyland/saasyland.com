@@ -192,11 +192,11 @@ beforeEach(() => {
   vi.stubGlobal(
     "matchMedia",
     vi.fn(() => ({
-      matches: true,
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
       addEventListener: vi.fn(),
+      addListener: vi.fn(),
+      matches: true,
       removeEventListener: vi.fn(),
+      removeListener: vi.fn(),
     })),
   )
   vi.stubGlobal("ResizeObserver", TestObserver)

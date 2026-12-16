@@ -119,6 +119,6 @@ if (import.meta.main) {
   }
 
   if (!isPassing(report)) {
-    process.exit(FAILURE_EXIT_CODE)
+    process.exitCode = FAILURE_EXIT_CODE
   }
 }

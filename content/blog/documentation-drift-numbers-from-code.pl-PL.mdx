@@ -184,11 +184,11 @@ Build kończy się błędem z tym komunikatem, a osoba albo agent, który zmieni
 Gdy wartość istnieje w kodzie, wyświetlaj ją przez jeden komponent i nigdy nie wpisuj tego, co on wyświetla. W naszej dokumentacji i na blogu tym komponentem jest `<RepositoryFact>`. W MDX `<RepositoryFact name="testFiles" />` wyświetla <RepositoryFact name="testFiles" />, `<RepositoryFact name="e2eTests" />` wyświetla <RepositoryFact name="e2eTests" />, a `<RepositoryFact name="coverageThreshold" unit="percent" />` wyświetla <RepositoryFact name="coverageThreshold" unit="percent" />, sformatowane dla języka strony, którą czytasz. Cała reguła formatowania mieści się w kilkunastu wierszach:
 
 ```tsx title="src/presentation/components/custom/repository-fact.tsx"
-const FactValue = ({ unit, value }: { readonly unit?: keyof typeof UNIT_FORMATS | undefined; readonly value: Value }): JSX.Element => {
+const FactValue = ({ unit = "count", value }: FactValueProps): JSX.Element => {
   const format = useFormatter()
 
   if (typeof value === "number") {
-    return <span className="whitespace-nowrap">{format.number(value, unit && UNIT_FORMATS[unit])}</span>
+    return <span className="whitespace-nowrap">{format.number(value, UNIT_FORMATS[unit])}</span>
   }
 
   if (typeof value === "string") {

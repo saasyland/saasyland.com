@@ -1,4 +1,4 @@
-import { type JSX, type ReactNode, useEffect, useState } from "react"
+import { type JSX, type ReactNode, useEffect, useId, useState } from "react"
 
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { ArrowRight, CircleCheck, Clock } from "lucide-react"
@@ -36,14 +36,34 @@ const EMAIL_TAGS = {
   ),
 }
 
-const ActivationPanel = ({ children, icon }: Readonly<{ children: ReactNode; icon: ReactNode }>): JSX.Element => (
-  <section className="flex items-start gap-5 rounded-lg border border-border bg-card p-6 md:p-8" role="status">
-    <span aria-hidden className="flex size-11 shrink-0 items-center justify-center rounded-full border border-ring/40 bg-ring/10 text-ring">
-      {icon}
-    </span>
-    <div className="flex min-w-0 flex-col items-start gap-2">{children}</div>
-  </section>
-)
+interface ActivationPanelProps {
+  readonly body: ReactNode
+  readonly children?: ReactNode
+  readonly icon: ReactNode
+  readonly title: string
+}
+
+const ActivationPanel = ({ body, children, icon, title }: ActivationPanelProps): JSX.Element => {
+  const headingId = useId()
+
+  return (
+    <section aria-labelledby={headingId} className="flex items-start gap-5 rounded-lg border border-border bg-card p-6 md:p-8">
+      <span
+        aria-hidden
+        className="flex size-11 shrink-0 items-center justify-center rounded-full border border-ring/40 bg-ring/10 text-ring"
+      >
+        {icon}
+      </span>
+      <div className="flex min-w-0 flex-col items-start gap-2">
+        <h2 className="text-title text-balance text-foreground" id={headingId}>
+          {title}
+        </h2>
+        <output className="block max-w-[60ch] text-body-sm text-pretty text-muted-foreground">{body}</output>
+        {children}
+      </div>
+    </section>
+  )
+}
 
 interface CheckoutActivationProps {
   readonly checkoutId: string
@@ -82,11 +102,11 @@ export const CheckoutActivation = ({ checkoutId, tier }: CheckoutActivationProps
   if (hasReachedTier(data.license, tier)) {
     return (
       <div className="flex flex-col gap-6">
-        <ActivationPanel icon={<CircleCheck className="size-4.5" strokeWidth={2.25} />}>
-          <h2 className="text-title text-balance text-foreground">{t("pages.license.activation.active.title")}</h2>
-          <p className="max-w-[60ch] text-body-sm text-pretty text-muted-foreground">
-            {t("pages.license.activation.active.body", { tier: t(`components.custom.pricing.tiers.${data.license.tier}.name`) })}
-          </p>
+        <ActivationPanel
+          body={t("pages.license.activation.active.body", { tier: t(`components.custom.pricing.tiers.${data.license.tier}.name`) })}
+          icon={<CircleCheck className="size-4.5" strokeWidth={2.25} />}
+          title={t("pages.license.activation.active.title")}
+        >
           {redirect !== undefined && (
             <a className={cn(buttonVariants({ size: "lg" }), "mt-3 gap-2")} href={redirect}>
               {t("pages.license.activation.active.continue")}
@@ -101,11 +121,11 @@ export const CheckoutActivation = ({ checkoutId, tier }: CheckoutActivationProps
 
   if (hasTimedOut) {
     return (
-      <ActivationPanel icon={<Clock className="size-4.5" strokeWidth={2.25} />}>
-        <h2 className="text-title text-balance text-foreground">{t("pages.license.activation.delayed.title")}</h2>
-        <p className="max-w-[60ch] text-body-sm text-pretty text-muted-foreground">
-          {t.rich("pages.license.activation.delayed.body", EMAIL_TAGS)}
-        </p>
+      <ActivationPanel
+        body={t.rich("pages.license.activation.delayed.body", EMAIL_TAGS)}
+        icon={<Clock className="size-4.5" strokeWidth={2.25} />}
+        title={t("pages.license.activation.delayed.title")}
+      >
         <p className="text-body-sm text-muted-foreground">
           {t("pages.license.activation.delayed.reference")}{" "}
           <code className="font-mono text-spec break-all text-foreground select-all">{checkoutId}</code>
@@ -127,9 +147,10 @@ export const CheckoutActivation = ({ checkoutId, tier }: CheckoutActivationProps
   }
 
   return (
-    <ActivationPanel icon={<Spinner className="size-4.5" />}>
-      <h2 className="text-title text-balance text-foreground">{t("pages.license.activation.activating.title")}</h2>
-      <p className="max-w-[60ch] text-body-sm text-pretty text-muted-foreground">{t("pages.license.activation.activating.body")}</p>
-    </ActivationPanel>
+    <ActivationPanel
+      body={t("pages.license.activation.activating.body")}
+      icon={<Spinner className="size-4.5" />}
+      title={t("pages.license.activation.activating.title")}
+    />
   )
 }

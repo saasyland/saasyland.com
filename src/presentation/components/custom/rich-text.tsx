@@ -11,17 +11,17 @@ interface RichTextProps {
 
 export const RichText = ({ className, lang, text }: RichTextProps): JSX.Element => (
   <div className={cn("flex flex-col gap-3", className)} lang={lang}>
-    {parseRichText(text).map((segments, paragraph) => (
-      <p className="whitespace-pre-line" key={paragraph}>
-        {segments.map(({ code, text: segment }, index) => {
-          if (code) {
+    {parseRichText(text).map(({ offset, segments }) => (
+      <p className="whitespace-pre-line" key={offset}>
+        {segments.map((segment) => {
+          if (segment.code) {
             return (
-              <code className="rounded-sm bg-muted px-1 py-0.5 font-mono text-code text-foreground" key={index}>
-                {segment}
+              <code className="rounded-sm bg-muted px-1 py-0.5 font-mono text-code text-foreground" key={segment.offset}>
+                {segment.text}
               </code>
             )
           }
-          return <span key={index}>{segment}</span>
+          return <span key={segment.offset}>{segment.text}</span>
         })}
       </p>
     ))}

@@ -1,4 +1,5 @@
 import { QueryClient } from "@tanstack/react-query"
+import { setTimeout } from "node:timers/promises"
 import { describe, expect, it } from "vite-plus/test"
 
 import { settleQueries } from "~/src/lib/settle-queries"
@@ -17,9 +18,7 @@ const pendingFetch = (queryClient: QueryClient, queryKey: string[]) => {
 const NEXT_TASK_MS = 0
 
 const nextTask = async (): Promise<void> => {
-  await new Promise((resolve) => {
-    setTimeout(resolve, NEXT_TASK_MS)
-  })
+  await setTimeout(NEXT_TASK_MS)
 }
 
 describe("settleQueries", () => {

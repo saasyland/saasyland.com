@@ -7,6 +7,10 @@ import { Search } from "lucide-react"
 import { Button } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
+import { useModifierKey } from "~/src/hooks/use-modifier-key"
+
+import { PALETTE_KEY } from "~/src/data/navigation.constants"
+
 import { cn } from "~/src/lib/cn"
 
 const FULL_TRIGGER_CLASS =
@@ -33,8 +37,9 @@ export const DocsSearchTrigger = ({ className, size = "icon-sm" }: Pick<SearchTr
 }
 
 export const DocsFullSearchTrigger = ({ className }: Pick<FullSearchTriggerProps, "className">): JSX.Element => {
-  const { hotKey, open, setOpenSearch } = useSearchContext()
+  const { open, setOpenSearch } = useSearchContext()
   const t = useTranslations("fumadocs.search")
+  const modifier = useModifierKey()
 
   return (
     <Button
@@ -49,11 +54,8 @@ export const DocsFullSearchTrigger = ({ className }: Pick<FullSearchTriggerProps
       <Search aria-hidden className="size-4" />
       {t("label")}
       <span className="ms-auto inline-flex gap-0.5">
-        {hotKey.map(({ display }, position) => (
-          <kbd className="rounded-md border bg-fd-background px-1.5" key={position}>
-            {display}
-          </kbd>
-        ))}
+        <kbd className="rounded-md border bg-fd-background px-1.5">{modifier}</kbd>
+        <kbd className="rounded-md border bg-fd-background px-1.5">{PALETTE_KEY}</kbd>
       </span>
     </Button>
   )

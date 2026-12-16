@@ -35,7 +35,7 @@ export const ThemeSwitch = (): JSX.Element => {
     system: t("system"),
   } satisfies Record<ThemeSelection, string>
 
-  const selectedLabel = theme && themeLabels[theme]
+  const selectedLabel = isThemeSelection(theme) ? themeLabels[theme] : t("placeholder")
 
   return (
     <Select
@@ -57,7 +57,7 @@ export const ThemeSwitch = (): JSX.Element => {
               return selectedText
             }
 
-            return selectedLabel ?? t("placeholder")
+            return selectedLabel
           }}
         </SelectValue>
       </SelectTrigger>

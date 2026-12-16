@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { useForm } from "@tanstack/react-form"
+import { useForm, useSelector } from "@tanstack/react-form"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
@@ -18,6 +18,7 @@ import { updateLessonMutation } from "~/src/modules/lesson/use-cases/update-less
 
 import { useCourseAccessNames } from "~/src/hooks/use-course-access-names"
 import { type FormLocale, useFormLocale } from "~/src/hooks/use-form-locale"
+import { useListKeys } from "~/src/hooks/use-list-keys"
 import { useSlugConflict } from "~/src/hooks/use-slug-conflict"
 
 import { MILLISECONDS_PER_SECOND, formatClock } from "~/src/lib/duration"
@@ -88,6 +89,9 @@ type LessonFormApi = ReturnType<typeof useLessonForm>["form"]
 
 const KeyMomentsField = ({ form, locale }: { readonly form: LessonFormApi; readonly locale: SupportedLocale }): JSX.Element => {
   const t = useTranslations("pages.admin.courses.lessonEditor.keyMoments")
+  const count = useSelector(form.store, (state) => state.values.keyMoments.length)
+
+  const { keys, removeKey } = useListKeys(count)
 
   return (
     <form.Field mode="array" name="keyMoments">
@@ -103,8 +107,8 @@ const KeyMomentsField = ({ form, locale }: { readonly form: LessonFormApi; reado
           {field.state.value.length === 0 && <p className="text-sm text-muted-foreground">{t("empty")}</p>}
           {field.state.value.length > 0 && (
             <ol className="flex flex-col gap-2">
-              {field.state.value.map((_, index) => (
-                <li className="flex items-start gap-2" key={index}>
+              {keys.map((key, index) => (
+                <li className="flex items-start gap-2" key={key}>
                   <div className="w-24 shrink-0">
                     <form.Field name={`keyMoments[${index}].at`}>
                       {(at) => (
@@ -130,6 +134,7 @@ const KeyMomentsField = ({ form, locale }: { readonly form: LessonFormApi; reado
                   <RemoveItemButton
                     label={t("remove", { number: index + MOMENT_NUMBER_BASE })}
                     onRemove={() => {
+                      removeKey(index)
                       field.removeValue(index)
                     }}
                   />

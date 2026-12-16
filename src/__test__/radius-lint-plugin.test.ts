@@ -30,6 +30,8 @@ tester.run("no-off-scale", noOffScale, {
     { code: 'const Media = () => <div className="[--media-border-radius:var(--radius-xl)]" />', errors: [custom] },
     { code: "const Frame = () => <div style={{ borderRadius: 12 }} />", errors: [style] },
     { code: "const frame = { 'borderRadius': 4 }", errors: [style] },
+    { code: 'it("renders a card", () => render(<div className="rounded-xl" />))', errors: [step] },
+    { code: 'expect(classes("rounded")).toBe(true)', errors: [step] },
   ],
   valid: [
     'const Card = () => <div className="overflow-hidden rounded-lg border bg-card" />',
@@ -47,5 +49,9 @@ tester.run("no-off-scale", noOffScale, {
     'const label = "roundedness and rounding"',
     "const { borderRadius } = getComputedStyle(element)",
     "const Frame = () => <div style={{ borderWidth: 1 }} />",
+    'it("charges the price rounded down", () => {})',
+    'it.each([1])("rounded to %s cents", () => {})',
+    `describe(\`prices rounded to \${unit}\`, () => {})`,
+    'test.skip("rounded", () => {})',
   ],
 })

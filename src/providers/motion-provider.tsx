@@ -4,7 +4,7 @@ import { type FeatureBundle, LazyMotion, MotionConfig } from "motion/react"
 
 const loadFeatures = async (): Promise<FeatureBundle> => {
   const features = await import("~/src/integrations/motion/motion.features")
-  return features.default
+  return features.domMax
 }
 
 interface MotionProviderProps {

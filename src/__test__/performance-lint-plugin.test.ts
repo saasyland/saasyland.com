@@ -17,6 +17,7 @@ tester.run("transition-names-property", transitionNamesProperty, {
     { code: `const Item = ({ tone }) => <li className={\`\${tone} transition-[opacity,transform]\`} />`, errors: [transform] },
   ],
   valid: [
+    'it("keeps transition-[transform] off the buttons", () => {})',
     'const Press = () => <a className="transition-[background-color,translate] active:translate-y-px" />',
     'const Line = () => <span className="transition-[opacity,scale] group-aria-expanded:scale-y-0" />',
     'const Drawer = () => <div className="transform-[translate3d(var(--x),0,0)] transition-[transform,height,opacity]" />',
@@ -38,6 +39,7 @@ tester.run("starting-end-value", startingEndValue, {
     { code: 'const Spin = () => <div className="starting:rotate-12 starting:scale-95 scale-100" />', errors: [end] },
   ],
   valid: [
+    "it(`moves starting:-translate-y-2 into view`, () => {})",
     'const Menu = () => <div className="translate-y-0 transition-[opacity,translate] starting:-translate-y-2 starting:opacity-0" />',
     'const Pop = () => <div className="translate-x-0 starting:translate-x-4" />',
     'const Wide = () => <div className="translate-y-0 md:starting:-translate-y-2" />',

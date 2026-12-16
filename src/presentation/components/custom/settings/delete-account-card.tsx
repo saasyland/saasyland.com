@@ -165,9 +165,9 @@ export const DeleteAccountCard = (): JSX.Element => {
         </div>
         <AccountDeletionConsequences />
         {isSent && (
-          <p className="rounded-lg border border-border bg-muted/40 px-4 py-3 text-sm text-pretty text-foreground" role="status">
+          <output className="block rounded-lg border border-border bg-muted/40 px-4 py-3 text-sm text-pretty text-foreground">
             {t("sent", { email, hours: EMAIL_LINK_LIFETIME_HOURS })}
-          </p>
+          </output>
         )}
       </FieldContent>
       <div className={SETTINGS_ACTIONS_CLASS}>

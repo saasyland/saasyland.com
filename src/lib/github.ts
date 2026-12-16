@@ -3,9 +3,12 @@ import { createServerFn } from "@tanstack/react-start"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
-import { STAR_COUNT_REFRESH_AFTER_MS } from "~/src/data/repository-stars"
+import { STAR_COUNT_REFRESH_HOURS } from "~/src/data/repository-stars"
 
+import { MILLISECONDS_PER_HOUR } from "~/src/lib/duration"
 import { withRequest } from "~/src/lib/with-request"
+
+export const STAR_COUNT_REFRESH_AFTER_MS = STAR_COUNT_REFRESH_HOURS * MILLISECONDS_PER_HOUR
 
 export const getStarCount = createServerFn({ method: "GET" })
   .middleware([withRequest])

@@ -1,6 +1,7 @@
 import type { MutationOptions } from "@tanstack/react-query"
 import { getRequest } from "@tanstack/react-start/server"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import * as zod from "zod"
 
 import { executeMutation } from "~/src/platform/testing/lib/query"
 import { flushWaitUntil } from "~/src/platform/testing/mocks/cloudflare"
@@ -93,11 +94,11 @@ describe("auth emails follow the page the flow started on, not the locale cookie
     await callServerFunction(changeEmailMutation, { callbackURL: `/pl-PL${ROUTES.APP.INDEX}`, newEmail }, `${session}; ${OTHER_TAB_COOKIE}`)
 
     expect(getSentEmails(email)).toStrictEqual([expect.objectContaining({ subject: changeEmailMessages.subject, to: [email] })])
-    const confirmUrl = /href="(?<url>[^"]+\/verify-email\?[^"]+)"/u
-      .exec(getSentEmails(email)[0]?.html ?? "")
-      ?.groups?.["url"]?.replaceAll("&amp;", "&")
-    expect(confirmUrl).toBeDefined()
-    const click = request(confirmUrl!)
+    const confirmUrl = zod
+      .string()
+      .parse(/href="(?<url>[^"]+\/verify-email\?[^"]+)"/u.exec(getSentEmails(email)[0]?.html ?? "")?.groups?.["url"])
+      .replaceAll("&amp;", "&")
+    const click = request(confirmUrl)
     vi.mocked(getRequest).mockReturnValue(click)
 
     await auth.handler(click)

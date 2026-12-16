@@ -1,5 +1,6 @@
 import { type ComponentProps, type FocusEvent, type JSX, createContext, use, useMemo, useState } from "react"
 
+import { noop } from "@tanstack/react-query"
 import { AnimatePresence } from "motion/react"
 import * as m from "motion/react-m"
 
@@ -22,13 +23,11 @@ const ITEM_ELEMENTS = { div: "div", ol: "li", ul: "li" } as const
 const HIDDEN = { opacity: 0 }
 const SHOWN = { opacity: 1 }
 
-const ignoreHighlight = (): void => {}
-
 const HighlightContext = createContext<HighlightState>({
   element: "div",
   name: "",
-  setFocused: ignoreHighlight,
-  setHovered: ignoreHighlight,
+  setFocused: noop,
+  setHovered: noop,
 })
 
 type HighlightGroupProps = Pick<ComponentProps<"div">, "children" | "style"> &

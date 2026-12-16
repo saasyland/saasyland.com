@@ -8,6 +8,8 @@ import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.con
 
 import { COURSE_VALIDATION_PARAMS } from "~/src/modules/course/course.constants"
 
+import { useListKeys } from "~/src/hooks/use-list-keys"
+
 import { cn } from "~/src/lib/cn"
 import { selectedOption } from "~/src/lib/select-option"
 
@@ -160,11 +162,12 @@ export const CourseRichTextField = ({ field, hint, id, label, lang, previewLabel
 interface ListField {
   readonly state: { readonly value: readonly string[] | undefined }
   pushValue: (value: string) => void
+  removeValue: (index: number) => void
 }
 
 interface CourseListFieldProps {
   readonly addLabel: string
-  readonly children: (index: number) => ReactNode
+  readonly children: (index: number, remove: () => void) => ReactNode
   readonly field: ListField
   readonly label: string
   readonly lang: SupportedLocale
@@ -173,6 +176,8 @@ interface CourseListFieldProps {
 
 export const CourseListField = ({ addLabel, children, field, label, lang, max }: CourseListFieldProps): JSX.Element => {
   const items = field.state.value ?? []
+
+  const { keys, removeKey } = useListKeys(items.length)
 
   return (
     <FieldSet className="gap-2">
@@ -184,8 +189,13 @@ export const CourseListField = ({ addLabel, children, field, label, lang, max }:
       </div>
       {items.length > 0 && (
         <ol className="flex flex-col gap-2">
-          {items.map((_, index) => (
-            <li key={index}>{children(index)}</li>
+          {keys.map((key, index) => (
+            <li key={key}>
+              {children(index, () => {
+                removeKey(index)
+                field.removeValue(index)
+              })}
+            </li>
           ))}
         </ol>
       )}

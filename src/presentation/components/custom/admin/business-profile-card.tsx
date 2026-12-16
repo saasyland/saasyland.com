@@ -1,7 +1,7 @@
 import { type JSX, useId, useState } from "react"
 
 import { useForm } from "@tanstack/react-form"
-import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query"
+import { noop, useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query"
 import { Building2, ImageUp, Trash2 } from "lucide-react"
 import { FileTrigger } from "react-aria-components"
 import { toast } from "sonner"
@@ -218,7 +218,7 @@ const useLogoActions = () => {
     onSubmit: async ({ formApi, value }) => {
       const { file } = businessProfileZodSchemas.businessLogoSource.parse(value)
       setIsEncoding(true)
-      const image = await encodeLogo(file).catch(() => {})
+      const image = await encodeLogo(file).catch(noop)
       setIsEncoding(false)
       if (!image) {
         toast.error(t("unreadable"))

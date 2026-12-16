@@ -7,9 +7,8 @@ import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 
 import { GITHUB_API_HEADERS, GITHUB_REPOSITORY_API_URL } from "~/src/data/github"
-import { STAR_COUNT_REFRESH_AFTER_MS } from "~/src/data/repository-stars"
 
-import { getStarCount, starCountQuery, starCountStaleTime } from "~/src/lib/github"
+import { STAR_COUNT_REFRESH_AFTER_MS, getStarCount, starCountQuery, starCountStaleTime } from "~/src/lib/github"
 import { refreshStarCount } from "~/src/lib/github-stars"
 
 const CACHE_KEY = "github:saasyland/saasyland.com:stars"

@@ -44,6 +44,6 @@ if (import.meta.main) {
     process.stderr.write(
       `\n❌  The commit message credits an AI tool, and commits carry no AI attribution:\n   ${problems.join("\n   ")}\n   Remove these lines and commit again. See ${ATTRIBUTION_DOCS}\n\n`,
     )
-    process.exit(FAILURE_EXIT_CODE)
+    process.exitCode = FAILURE_EXIT_CODE
   }
 }

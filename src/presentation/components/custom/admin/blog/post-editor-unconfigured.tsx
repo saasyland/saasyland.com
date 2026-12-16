@@ -11,13 +11,13 @@ export const PostEditorUnconfigured = (): JSX.Element => {
   const t = useTranslations("pages.admin.blog.editor.unconfigured")
 
   return (
-    <div className="flex flex-col items-start gap-3 rounded-lg border border-amber-500/25 bg-amber-500/10 p-4 text-sm" role="status">
-      <p className="font-medium text-foreground">{t("title")}</p>
-      <p className="text-muted-foreground">{t("description")}</p>
+    <output className="flex flex-col items-start gap-3 rounded-lg border border-amber-500/25 bg-amber-500/10 p-4 text-sm">
+      <span className="font-medium text-foreground">{t("title")}</span>
+      <span className="text-muted-foreground">{t("description")}</span>
       <AnchorButton className="h-9 gap-2" href={ROUTES.DOCS.INTEGRATIONS.GITHUB_APP} size="sm" variant="outline">
         <BookOpen aria-hidden className="size-4" />
         {t("docs")}
       </AnchorButton>
-    </div>
+    </output>
   )
 }

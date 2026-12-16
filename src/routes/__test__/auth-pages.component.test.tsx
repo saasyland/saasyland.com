@@ -131,11 +131,11 @@ beforeEach(() => {
   vi.stubGlobal(
     "matchMedia",
     vi.fn((query: string) => ({
-      media: query,
-      matches: false,
       addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
       addListener: vi.fn(),
+      matches: false,
+      media: query,
+      removeEventListener: vi.fn(),
       removeListener: vi.fn(),
     })),
   )

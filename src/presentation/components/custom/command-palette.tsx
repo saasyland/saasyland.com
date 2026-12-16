@@ -8,7 +8,7 @@ import { useTranslations } from "use-intl/react"
 import { useModifierKey } from "~/src/hooks/use-modifier-key"
 
 import { KEYBOARD_SHORTCUTS } from "~/src/data/navigation"
-import { SHORTCUT_SCOPE } from "~/src/data/navigation.constants"
+import { PALETTE_KEY, SHORTCUT_SCOPE } from "~/src/data/navigation.constants"
 
 import { CommandDialog, CommandEmpty, CommandItem, CommandList, CommandShortcut } from "~/src/presentation/components/shadcn/command"
 import { Kbd, KbdGroup } from "~/src/presentation/components/shadcn/kbd"
@@ -162,7 +162,7 @@ export const CommandPalette = ({ children, description, title }: CommandPaletteP
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent): void => {
-      if (event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey)) {
+      if (event.key.toUpperCase() === PALETTE_KEY && (event.metaKey || event.ctrlKey)) {
         event.preventDefault()
         setSession(toggled)
       }
@@ -190,7 +190,7 @@ export const CommandPalette = ({ children, description, title }: CommandPaletteP
         <span className="sr-only lg:not-sr-only lg:flex-1 lg:text-left">{title}</span>
         <KbdGroup aria-hidden className="hidden lg:inline-flex">
           <Kbd>{modifier}</Kbd>
-          <Kbd>K</Kbd>
+          <Kbd>{PALETTE_KEY}</Kbd>
         </KbdGroup>
       </Button>
 

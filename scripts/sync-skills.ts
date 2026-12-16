@@ -87,6 +87,6 @@ if (import.meta.main) {
 
   if (failures.length > 0) {
     console.error(`\n✗ ${failures.join("\n✗ ")}`)
-    process.exit(FAILURE_EXIT_CODE)
+    process.exitCode = FAILURE_EXIT_CODE
   }
 }

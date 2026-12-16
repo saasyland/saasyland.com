@@ -190,7 +190,7 @@ afterEach(() => {
 
 describe("the billing page", () => {
   it("shows its heading at once and holds the history's place with its skeleton while the orders stream", async () => {
-    ordersMock.mockReturnValue(new Promise(() => {}))
+    ordersMock.mockReturnValue(Promise.withResolvers<never>().promise)
     await renderBilling()
 
     expect(await screen.findByRole("heading", { level: 1, name: pagesBillingMessages.metadata.title })).toBeVisible()

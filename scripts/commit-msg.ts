@@ -30,10 +30,9 @@ const SKIP_SOURCES = new Set(["squash", "merge", "template"])
 
 const isSubjectLine = (line: string): boolean => line.trim().length > 0 && !line.trim().startsWith("#")
 
-const fail = (lines: readonly string[]): never => {
+const fail = (lines: readonly string[]): void => {
   process.stderr.write(`\n❌  ${lines.join("\n   ")}\n\n`)
-
-  return process.exit(FAILURE_EXIT_CODE)
+  process.exitCode = FAILURE_EXIT_CODE
 }
 
 const isDecorated = (subject: string): boolean => LEADING_EMOJI.test(subject) || GIT_GENERATED_SUBJECT.test(subject)
@@ -86,6 +85,7 @@ const run = (): void => {
 
   if (problems.length > 0) {
     fail(problems)
+    return
   }
 
   const type = typeOf(subject)

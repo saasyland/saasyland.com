@@ -87,7 +87,7 @@ const MenuPanel = ({ children }: { readonly children: ReactNode }): JSX.Element 
   )
 
   return (
-    <div
+    <dialog
       aria-label={t("menu")}
       aria-modal
       className="fixed inset-x-0 top-locale-banner bottom-0 m-0 hidden size-auto flex-col overflow-visible border-0 bg-transparent p-0 text-foreground open:flex"
@@ -102,12 +102,11 @@ const MenuPanel = ({ children }: { readonly children: ReactNode }): JSX.Element 
         }
       }}
       popover="auto"
-      role="dialog"
     >
       <FocusScope contain={isOpen}>
         <PortalProvider getContainer={menuPanel}>{children}</PortalProvider>
       </FocusScope>
-    </div>
+    </dialog>
   )
 }
 

@@ -51,9 +51,9 @@ if (problems.length > 0) {
   console.error(
     `\n${String(problems.length)} terms that a glossary in src/data/ never allows for their locale. Write the term the glossary prefers.`,
   )
-  process.exit(FAILURE_EXIT_CODE)
+  process.exitCode = FAILURE_EXIT_CODE
+} else {
+  const languages = new Intl.ListFormat("en-US").format(GLOSSARIES.map(({ language }) => language))
+
+  console.log(`✅ ${languages} copy uses no term that its glossary never allows.`)
 }
-
-const LANGUAGES = new Intl.ListFormat("en-US").format(GLOSSARIES.map(({ language }) => language))
-
-console.log(`✅ ${LANGUAGES} copy uses no term that its glossary never allows.`)

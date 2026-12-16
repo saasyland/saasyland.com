@@ -59,7 +59,7 @@ describe("the staff two-factor step", () => {
   it("asks an account without a password to set one in its security settings first", () => {
     renderSettings(<StaffTwoFactorSetup />, { accounts: [GITHUB_ACCOUNT], session: settingsSession({ role: ROLE_CODES.EDITOR }) })
 
-    expect(screen.getByRole("status")).toHaveTextContent(messages.needsPassword)
+    expect(screen.getByRole("note")).toHaveTextContent(messages.needsPassword)
     expect(screen.queryByRole("button", { name: messages.start })).not.toBeInTheDocument()
     expect(screen.getByRole("link", { name: messages.setPassword })).toHaveAttribute(
       "href",

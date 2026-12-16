@@ -330,7 +330,7 @@ describe("lesson locks", () => {
     queryClient.removeQueries({ queryKey: LESSON_QUERY_KEYS.PLAYBACK })
     void queryClient
       .query({
-        queryFn: () => new Promise<never>(() => {}),
+        queryFn: () => Promise.withResolvers<never>().promise,
         queryKey: lessonPlaybackQuery({ courseSlug: COURSE_SLUG, lessonSlug: "boundaries" }).queryKey,
       })
       .catch(noop)
@@ -432,7 +432,7 @@ describe("lesson page while recording, and its materials", () => {
   it("locks a paid text lesson behind its offer", async () => {
     await renderCourses({
       data: page({
-        lessons: [lesson("glossary", "Glossary", { durationMs: null, format: LESSON_FORMAT.TEXT, recording: false, locked: true })],
+        lessons: [lesson("glossary", "Glossary", { durationMs: null, format: LESSON_FORMAT.TEXT, locked: true, recording: false })],
         viewer: { mustConfirmEmail: false, signedIn: false },
       }),
       path: "/courses/the-walkthrough/glossary",

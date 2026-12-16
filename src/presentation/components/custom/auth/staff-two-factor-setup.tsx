@@ -45,7 +45,7 @@ export const StaffTwoFactorSetup = (): JSX.Element => {
         </ul>
       </section>
       {!hasPassword && (
-        <Alert role="status">
+        <Alert role="note">
           <AlertDescription className="text-body-sm text-pretty text-foreground">{t("needsPassword")}</AlertDescription>
         </Alert>
       )}

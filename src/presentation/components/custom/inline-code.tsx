@@ -1,5 +1,7 @@
 import type { ComponentProps, JSX } from "react"
 
+import { locateParts } from "~/src/lib/rich-text"
+
 const SEGMENT_BOUNDARY = /(?=\s)|(?<=\s)|(?<=\/)/u
 
 const HYPHEN = "-"
@@ -8,16 +10,16 @@ type InlineCodeProps = Omit<ComponentProps<"code">, "children"> & { readonly chi
 
 export const InlineCode = ({ children, ...props }: InlineCodeProps): JSX.Element => (
   <code {...props}>
-    {children.split(SEGMENT_BOUNDARY).map((segment, index) => {
-      if (segment.includes(HYPHEN)) {
+    {locateParts(children, children.split(SEGMENT_BOUNDARY)).map(({ offset, text }) => {
+      if (text.includes(HYPHEN)) {
         return (
-          <span className="inline-block" key={index}>
-            {segment}
+          <span className="inline-block" key={offset}>
+            {text}
           </span>
         )
       }
 
-      return segment
+      return text
     })}
   </code>
 )

@@ -532,7 +532,7 @@ export const DataGridFilterChips = <TData extends DataGridRow>({
   }
 
   return (
-    <div aria-label={t("active")} className="flex flex-wrap items-center gap-2" role="group">
+    <fieldset aria-label={t("active")} className="flex min-w-0 flex-wrap items-center gap-2">
       {active.map(({ column, filter }) => (
         <FilterChip column={column} filter={filter} key={column.id} />
       ))}
@@ -544,6 +544,6 @@ export const DataGridFilterChips = <TData extends DataGridRow>({
       >
         {t("clearAll")}
       </Button>
-    </div>
+    </fieldset>
   )
 }

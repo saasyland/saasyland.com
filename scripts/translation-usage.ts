@@ -330,13 +330,15 @@ const templateShapes = (project: Project, { file, node }: Located, seen: Readonl
     return [WHOLE_KEY]
   }
 
-  return node.expressions.reduce<Shape[]>(
-    (shapes, expression, index) =>
-      shapes.flatMap((shape) =>
-        shapesOf(project, { file, node: expression }, seen).map((part) => joined(joined(shape, part), [cooked(node.quasis[index + 1])])),
-      ),
-    [[cooked(node.quasis[0])]],
-  )
+  let shapes: Shape[] = [[cooked(node.quasis[0])]]
+
+  for (const [index, expression] of node.expressions.entries()) {
+    shapes = shapes.flatMap((shape) =>
+      shapesOf(project, { file, node: expression }, seen).map((part) => joined(joined(shape, part), [cooked(node.quasis[index + 1])])),
+    )
+  }
+
+  return shapes
 }
 
 const shapesOf = (project: Project, located: Located, seen: ReadonlySet<ESTree.Node> = new Set()): Shape[] => {

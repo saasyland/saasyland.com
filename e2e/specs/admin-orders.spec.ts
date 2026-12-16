@@ -289,12 +289,12 @@ test("the admin filters, hides a column, resizes one and selects a row from the 
   await page.keyboard.press("Enter")
   await expect(page.getByRole("columnheader", { name: new RegExp(`^${headers.discount}`, "u") })).toHaveCount(0)
 
-  const resizer = page.getByRole("separator", { name: gridMessages.column.resize.replace("{column}", headers.customer) })
-  const width = Number(await resizer.getAttribute("aria-valuenow"))
+  const resizer = page.getByRole("slider", { name: gridMessages.column.resize.replace("{column}", headers.customer) })
+  const width = Number(await resizer.inputValue())
   await resizer.focus()
   await page.keyboard.press("ArrowRight")
   await page.keyboard.press("ArrowRight")
-  await expect(resizer).toHaveAttribute("aria-valuenow", String(width + 32))
+  await expect(resizer).toHaveValue(String(width + 32))
 
   await rows.first().getByRole("checkbox").focus()
   await page.keyboard.press("Space")

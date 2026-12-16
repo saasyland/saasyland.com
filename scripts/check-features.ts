@@ -185,6 +185,6 @@ if (import.meta.main) {
   if (failed.length > 0) {
     const failures = failed.map((scenario) => `in ${scenario}`).join(", ")
     console.error(`check:features: the site does not check ${failures}`)
-    process.exit(FAILURE_EXIT_CODE)
+    process.exitCode = FAILURE_EXIT_CODE
   }
 }

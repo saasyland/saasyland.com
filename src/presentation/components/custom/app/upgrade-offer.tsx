@@ -67,9 +67,7 @@ const UpgradeUnavailable = ({ tier }: Readonly<{ tier: LicenseTier }>): JSX.Elem
         <ArrowUpRight aria-hidden className="size-5 shrink-0 text-ring" strokeWidth={2} />
         {t("title", { tier: tTier(`tiers.${tier}.name`) })}
       </h2>
-      <p className="mt-2 max-w-[60ch] text-body-sm text-pretty text-muted-foreground" role="status">
-        {t("unavailable")}
-      </p>
+      <output className="mt-2 block max-w-[60ch] text-body-sm text-pretty text-muted-foreground">{t("unavailable")}</output>
     </section>
   )
 }

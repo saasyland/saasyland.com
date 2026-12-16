@@ -130,7 +130,7 @@ export const PostBodyEditor = ({ diffMarkdown, label, lang, markdown, onChange, 
   const t = useTranslations("pages.admin.blog.editor.markdown")
 
   return (
-    <div aria-label={label} className="post-body-editor overflow-hidden rounded-md border border-input" lang={lang} role="group">
+    <fieldset aria-label={label} className="post-body-editor min-w-0 overflow-hidden rounded-md border border-input" lang={lang}>
       <MDXEditor
         contentEditableClassName="post-body-editor-content px-4 py-3"
         markdown={markdown}
@@ -158,6 +158,6 @@ export const PostBodyEditor = ({ diffMarkdown, label, lang, markdown, onChange, 
         ]}
         translation={(key, defaultValue, interpolations) => (isEditorMessage(key) ? t(key, interpolations) : defaultValue)}
       />
-    </div>
+    </fieldset>
   )
 }

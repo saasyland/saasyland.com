@@ -134,6 +134,6 @@ if (import.meta.main) {
 
   if (problems.length > 0) {
     console.error(problems.join("\n"))
-    process.exit(FAILURE_EXIT_CODE)
+    process.exitCode = FAILURE_EXIT_CODE
   }
 }

@@ -121,10 +121,9 @@ const AttachmentAction = ({ className, variant, size = "icon-xs", ...props }: Co
 const AttachmentTrigger = ({
   className,
   render,
-  type,
   children,
   ...props
-}: ComponentProps<"button"> & {
+}: Omit<ComponentProps<"button">, "type"> & {
   render?: (props: HTMLAttributes<HTMLElement>) => ReactNode
 }) => {
   if (render) {
@@ -139,12 +138,7 @@ const AttachmentTrigger = ({
   }
 
   return (
-    <button
-      {...props}
-      type={type ?? "button"}
-      data-slot="attachment-trigger"
-      className={cn("absolute inset-0 z-10 outline-none", className)}
-    >
+    <button {...props} type="button" data-slot="attachment-trigger" className={cn("absolute inset-0 z-10 outline-none", className)}>
       {children}
     </button>
   )

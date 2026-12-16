@@ -118,7 +118,7 @@ describe("checkout activation", () => {
   it("polls the license until the payment webhook grants it, then celebrates once and shows the first steps", async () => {
     renderActivation()
 
-    expect(screen.getByRole("status")).toHaveTextContent(activation.activating.title)
+    expect(screen.getByRole("status")).toHaveTextContent(activation.activating.body)
     await advance(ACTIVATION_POLL_MS)
     expect(currentLicenseMock).toHaveBeenCalledOnce()
     expect(triggerConfettiMock).not.toHaveBeenCalled()
@@ -151,7 +151,7 @@ describe("checkout activation", () => {
     await advance(ACTIVATION_POLL_MS)
     await advance(ACTIVATION_POLL_MS)
 
-    expect(screen.getByRole("status")).toHaveTextContent(activation.activating.title)
+    expect(screen.getByRole("status")).toHaveTextContent(activation.activating.body)
     expect(screen.queryByText(thanks(LICENSE_TIER.CORE))).toBeNull()
     expect(triggerConfettiMock).not.toHaveBeenCalled()
 
@@ -200,9 +200,9 @@ describe("checkout activation", () => {
   it("waits the whole timeout on the browser's own timer when the server's clock runs ahead of it", async () => {
     renderActivation({ serverReadAt: Date.now() + SERVER_CLOCK_AHEAD_MS })
 
-    expect(screen.getByRole("status")).toHaveTextContent(activation.activating.title)
+    expect(screen.getByRole("status")).toHaveTextContent(activation.activating.body)
     await advance(ACTIVATION_TIMEOUT_MS - ACTIVATION_POLL_MS)
-    expect(screen.getByRole("status")).toHaveTextContent(activation.activating.title)
+    expect(screen.getByRole("status")).toHaveTextContent(activation.activating.body)
 
     await advance(ACTIVATION_POLL_MS)
     expect(screen.getByRole("heading", { name: activation.delayed.title })).toBeVisible()

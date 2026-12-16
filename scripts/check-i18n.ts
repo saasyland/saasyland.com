@@ -29,7 +29,7 @@ const SOURCE_EXTENSIONS = [".ts", ".tsx"] as const
 const TEST_DIRECTORY = "/__test__/"
 const DECLARATION_EXTENSION = ".d.ts"
 
-const CATALOGUE_NAMESPACES = ["countries", "currencies", "flow-features", "locales", "timezones"] as const
+const CATALOGUE_NAMESPACES = ["countries", "currencies", "flow-features", "lint-exceptions", "locales", "timezones"] as const
 
 const PAGE_METADATA_PATTERN = /^[\w.-]+\.metadata\.(?:description|title)$/u
 const NO_NAMES: ReadonlySet<string> = new Set()
@@ -257,5 +257,5 @@ const checkTranslationKeys = (): boolean => {
 }
 
 if (import.meta.main && (!checkLocaleParity() || !checkTranslationKeys())) {
-  process.exit(FAILURE_EXIT_CODE)
+  process.exitCode = FAILURE_EXIT_CODE
 }

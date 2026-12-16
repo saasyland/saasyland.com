@@ -21,27 +21,31 @@ export const NewsletterIssuePreview = ({ locale, texts }: NewsletterIssuePreview
   const language = t(`locales.${locale}`)
 
   return (
-    <Card aria-labelledby="newsletter-issue-preview" className="lg:sticky lg:top-6" role="region">
-      <CardHeader className="border-b">
-        <CardTitle>
-          <h2 id="newsletter-issue-preview">{t("pages.admin.newsletter.compose.preview.title")}</h2>
-        </CardTitle>
-        <CardDescription>
-          {t("pages.admin.newsletter.compose.preview.description", { language })}
-          {isFallback && ` ${t("pages.admin.newsletter.compose.preview.fallback", { language })}`}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4" lang={content.locale}>
-        <p className="text-title font-semibold text-balance text-foreground">
-          {content.subject.length > 0 ? content.subject : t("pages.admin.newsletter.compose.preview.noSubject")}
-        </p>
-        {content.paragraphs.map((paragraph, index) => (
-          <p className="text-body-sm whitespace-pre-line text-foreground" key={`${String(index)}-${paragraph}`}>
-            {paragraph}
+    <section aria-labelledby="newsletter-issue-preview" className="lg:sticky lg:top-6">
+      <Card>
+        <CardHeader className="border-b">
+          <CardTitle>
+            <h2 id="newsletter-issue-preview">{t("pages.admin.newsletter.compose.preview.title")}</h2>
+          </CardTitle>
+          <CardDescription>
+            {t("pages.admin.newsletter.compose.preview.description", { language })}
+            {isFallback && ` ${t("pages.admin.newsletter.compose.preview.fallback", { language })}`}
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-4" lang={content.locale}>
+          <p className="text-title font-semibold text-balance text-foreground">
+            {content.subject.length > 0 ? content.subject : t("pages.admin.newsletter.compose.preview.noSubject")}
           </p>
-        ))}
-        <p className="border-t border-border pt-4 text-spec text-muted-foreground">{t("pages.admin.newsletter.compose.preview.footer")}</p>
-      </CardContent>
-    </Card>
+          {content.paragraphs.map(({ offset, text }) => (
+            <p className="text-body-sm whitespace-pre-line text-foreground" key={offset}>
+              {text}
+            </p>
+          ))}
+          <p className="border-t border-border pt-4 text-spec text-muted-foreground">
+            {t("pages.admin.newsletter.compose.preview.footer")}
+          </p>
+        </CardContent>
+      </Card>
+    </section>
   )
 }

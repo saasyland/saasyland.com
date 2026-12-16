@@ -23,6 +23,7 @@ import {
 import { mediaContentType, videoObjectKey } from "~/src/modules/video/video.files"
 
 import { PACKAGE_EXECUTABLE, SYSTEM_EXECUTABLE, packageExecutable, systemExecutable } from "~/src/lib/executables"
+import { mapInSequence } from "~/src/lib/sequence"
 
 import { localStateArguments } from "~/scripts/cloudflare-config"
 import type { D1Environment } from "~/scripts/d1-execute"
@@ -54,7 +55,7 @@ export interface EncodedRecording {
 }
 
 export class UnreadableVideoError extends Error {
-  override name = "UnreadableVideoError"
+  public override name = "UnreadableVideoError"
 }
 
 export const run = async ([program = "", ...args]: readonly string[]): Promise<void> => {
@@ -181,17 +182,18 @@ interface VideoFiles {
   readonly videoId: string
 }
 
-export const uploadVideoFiles = ({ bucket, environment, files, media, videoId }: VideoFiles & { readonly media: string }): Promise<void> =>
-  files.reduce(
-    (previous, file) =>
-      previous.then(() =>
-        uploadObject({ bucket, environment, file: join(media, file), key: videoObjectKey({ file, videoId }), type: contentTypeOf(file) }),
-      ),
-    Promise.resolve(),
+export const uploadVideoFiles = async ({
+  bucket,
+  environment,
+  files,
+  media,
+  videoId,
+}: VideoFiles & { readonly media: string }): Promise<void> => {
+  await mapInSequence(files, (file) =>
+    uploadObject({ bucket, environment, file: join(media, file), key: videoObjectKey({ file, videoId }), type: contentTypeOf(file) }),
   )
+}
 
-export const removeVideoFiles = ({ bucket, environment, files, videoId }: VideoFiles): Promise<void> =>
-  files.reduce(
-    (previous, file) => previous.then(() => deleteObject({ bucket, environment, key: videoObjectKey({ file, videoId }) })),
-    Promise.resolve(),
-  )
+export const removeVideoFiles = async ({ bucket, environment, files, videoId }: VideoFiles): Promise<void> => {
+  await mapInSequence(files, (file) => deleteObject({ bucket, environment, key: videoObjectKey({ file, videoId }) }))
+}

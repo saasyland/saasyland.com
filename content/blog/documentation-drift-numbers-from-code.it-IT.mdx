@@ -185,11 +185,11 @@ La build fallisce con quel messaggio, e la persona o l’agente che ha cambiato 
 Quando un valore esiste nel codice, stampalo tramite un unico componente, e non scriverne mai a mano il risultato. Nella nostra documentazione e nel nostro blog quel componente è `<RepositoryFact>`. In MDX, `<RepositoryFact name="testFiles" />` stampa <RepositoryFact name="testFiles" />, `<RepositoryFact name="e2eTests" />` stampa <RepositoryFact name="e2eTests" />, e `<RepositoryFact name="coverageThreshold" unit="percent" />` stampa <RepositoryFact name="coverageThreshold" unit="percent" />, formattati per la lingua della pagina che stai leggendo. L’intera regola di formattazione sta in una dozzina di righe:
 
 ```tsx title="src/presentation/components/custom/repository-fact.tsx"
-const FactValue = ({ unit, value }: { readonly unit?: keyof typeof UNIT_FORMATS | undefined; readonly value: Value }): JSX.Element => {
+const FactValue = ({ unit = "count", value }: FactValueProps): JSX.Element => {
   const format = useFormatter()
 
   if (typeof value === "number") {
-    return <span className="whitespace-nowrap">{format.number(value, unit && UNIT_FORMATS[unit])}</span>
+    return <span className="whitespace-nowrap">{format.number(value, UNIT_FORMATS[unit])}</span>
   }
 
   if (typeof value === "string") {

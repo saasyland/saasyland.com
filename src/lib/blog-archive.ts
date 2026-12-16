@@ -52,7 +52,7 @@ export const searchTerms = ({ locale, query }: { locale: SupportedLocale; query:
     .filter((term) => term.length > 0)
 
 export const sortBlogPosts = <TPost extends ArchivePost>(posts: readonly TPost[], sort: BlogSort): TPost[] =>
-  posts.toSorted((first, second) => COMPARATORS[sort].reduce((order, compare) => (order === 0 ? compare(first, second) : order), 0))
+  posts.toSorted((first, second) => COMPARATORS[sort].map((compare) => compare(first, second)).find((order) => order !== 0) ?? 0)
 
 export const filterBlogPosts = <TPost extends ArchivePost>({
   label,

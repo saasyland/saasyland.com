@@ -23,7 +23,14 @@ import { EXP, EXP_FAST } from "~/src/integrations/motion/motion.tokens"
 
 import { useStackNames } from "~/src/hooks/use-stack-names"
 
-import { CLI_GENERATION_VALUES, CLI_TEMPLATE_SUPPORT, PACKAGE_MANAGERS, SCAFFOLD_DIR, SCAFFOLD_TARGET } from "~/src/data/cli"
+import {
+  CLI_GENERATION_VALUES,
+  CLI_TEMPLATE_SUPPORT,
+  PACKAGE_MANAGERS,
+  SCAFFOLD_CHANGE_DIRECTORY,
+  SCAFFOLD_DEV_URL,
+  SCAFFOLD_TARGET,
+} from "~/src/data/cli"
 import { TEXT_SEPARATOR } from "~/src/data/typography"
 
 import { cliArrivingWith, resolveCliAnswers } from "~/src/lib/cli"
@@ -91,7 +98,7 @@ const OptionGroupRow = ({ children, label, shared }: OptionGroupRowProps): JSX.E
   const labelId = useId()
 
   return (
-    <div aria-labelledby={labelId} className="grid gap-1.5 sm:col-span-2 sm:grid-cols-subgrid sm:items-baseline" role="group">
+    <fieldset aria-labelledby={labelId} className="grid min-w-0 gap-1.5 sm:contents">
       <span className="text-label text-muted-foreground" id={labelId}>
         {label}
       </span>
@@ -103,7 +110,7 @@ const OptionGroupRow = ({ children, label, shared }: OptionGroupRowProps): JSX.E
           </span>
         ))}
       </div>
-    </div>
+    </fieldset>
   )
 }
 
@@ -166,9 +173,7 @@ const ChoiceRow = ({ answers, choiceId, comingId, options, picked, supported, ..
       <dd className="grid gap-3">
         <ToggleGroup
           aria-labelledby={labelId}
-          className={cn("flex-wrap gap-1.5", {
-            "grid w-full gap-y-3 sm:grid-cols-[auto_1fr] sm:gap-x-3 sm:gap-y-1.5": parent !== undefined,
-          })}
+          className="flex-wrap gap-1.5 has-[>fieldset]:grid has-[>fieldset]:w-full has-[>fieldset]:gap-y-3 sm:has-[>fieldset]:grid-cols-[auto_1fr] sm:has-[>fieldset]:items-baseline sm:has-[>fieldset]:gap-y-1.5"
           selectedKeys={picked.map(({ id }) => id)}
           {...selection}
         >
@@ -294,7 +299,7 @@ const NextSteps = ({ dev }: Readonly<{ dev: string }>): JSX.Element => {
           <span aria-hidden className="mr-2 text-muted-foreground/50 select-none">
             $
           </span>
-          cd {SCAFFOLD_DIR}
+          {SCAFFOLD_CHANGE_DIRECTORY}
         </span>
         <span className="block">
           <span aria-hidden className="mr-2 text-muted-foreground/50 select-none">
@@ -306,7 +311,7 @@ const NextSteps = ({ dev }: Readonly<{ dev: string }>): JSX.Element => {
           <span aria-hidden className="mr-2 select-none">
             →
           </span>
-          http://localhost:3000
+          {SCAFFOLD_DEV_URL}
         </span>
       </code>
     </div>

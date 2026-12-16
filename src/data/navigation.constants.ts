@@ -56,6 +56,8 @@ export const SHORTCUT_SCOPES = [SHORTCUT_SCOPE.WORKSPACE, SHORTCUT_SCOPE.PALETTE
 
 export const MODIFIER_KEY = "mod"
 
+export const PALETTE_KEY = "K"
+
 export const MODIFIER_KEYS = {
   APPLE: "⌘",
   OTHER: "Ctrl",

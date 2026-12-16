@@ -27,7 +27,7 @@ export const UserWidget = (): JSX.Element | undefined => {
   }
 
   const { email } = session.user
-  const name = session.user.name || email
+  const name = session.user.name === "" ? email : session.user.name
 
   const handleOpenSettings = () => {
     void router.navigate({ to: ROUTES.ADMIN.SETTINGS })

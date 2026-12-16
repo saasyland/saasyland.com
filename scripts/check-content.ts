@@ -129,7 +129,11 @@ const componentsOf = (source: string): string[] =>
 const linksOf = (source: string): string[] =>
   [...proseWithoutCode(source).matchAll(LINK_PATTERN)].flatMap(({ groups }) => groups?.["href"] ?? [])
 
-const canonicalPath = (path: string): string => deLocalizePathname(canonicalizePathname(path.replace(REDIRECTED_ENDING_PATTERN, "") || "/"))
+const canonicalPath = (path: string): string => {
+  const kept = path.replace(REDIRECTED_ENDING_PATTERN, "")
+
+  return deLocalizePathname(canonicalizePathname(kept === "" ? "/" : kept))
+}
 
 const linkProblems = ({ label, target }: Translation): string[] => {
   const paths = new Set([...proseWithoutCode(target).matchAll(INTERNAL_LINK_PATTERN)].flatMap(({ groups }) => groups?.["path"] ?? []))
@@ -492,10 +496,10 @@ if (import.meta.main) {
 
   if (problems.length > 0) {
     console.error(problems.join("\n"))
-    process.exit(FAILURE_EXIT_CODE)
+    process.exitCode = FAILURE_EXIT_CODE
+  } else {
+    console.log(
+      `✅ Content files, navigation, code examples, inline code, components, links and tables match across ${I18N.SUPPORTED_LOCALES.length} locales, the docs quote the code's own values, no blog post runs code, no title or metaTitle breaks a product name, and every exact version in the docs, blog and changelog follows its package.`,
+    )
   }
-
-  console.log(
-    `✅ Content files, navigation, code examples, inline code, components, links and tables match across ${I18N.SUPPORTED_LOCALES.length} locales, the docs quote the code's own values, no blog post runs code, no title or metaTitle breaks a product name, and every exact version in the docs, blog and changelog follows its package.`,
-  )
 }

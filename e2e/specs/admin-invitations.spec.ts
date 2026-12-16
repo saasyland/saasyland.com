@@ -197,7 +197,7 @@ test("an invitee who continues with GitHub under the invited address comes back 
   await expect(invitee.getByText(`You're signed in as ${email}.`, { exact: false })).toBeVisible()
   await invitee.getByRole("button", { exact: true, name: "Accept invitation" }).click()
   await expect(invitee).toHaveURL(TWO_FACTOR_SETUP)
-  await expect(invitee.getByRole("status")).toHaveText(twoFactorSetupMessages.needsPassword)
+  await expect(invitee.getByRole("note")).toHaveText(twoFactorSetupMessages.needsPassword)
 
   await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await appPage.waitForAppReady()

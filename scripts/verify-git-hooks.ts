@@ -44,7 +44,7 @@ if (import.meta.main) {
       process.stderr.write(
         `\n❌  Git does not run the commit hooks of ${toplevel.output}:\n   ${problems.join("\n   ")}\n   Run: ${REPAIR_COMMAND}\n\n`,
       )
-      process.exit(FAILURE_EXIT_CODE)
+      process.exitCode = FAILURE_EXIT_CODE
     }
   }
 }

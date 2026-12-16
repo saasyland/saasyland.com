@@ -324,7 +324,7 @@ describe("buying a license", () => {
   })
 
   it("opens the checkout straight away, with no dialog, in the page's language and back to this page", async () => {
-    checkoutMock.mockReturnValue(new Promise(() => {}))
+    checkoutMock.mockReturnValue(Promise.withResolvers<never>().promise)
     await startPolishCheckout()
 
     expect(screen.queryByRole("dialog")).toBeNull()
@@ -397,7 +397,7 @@ describe("buying a license", () => {
 
 describe("a tier chosen on the pricing page", () => {
   it.each([ROUTES.APP.INDEX, ROUTES.APP.LICENSE])("is highlighted on %s and goes straight to checkout", async (path) => {
-    checkoutMock.mockReturnValue(new Promise(() => {}))
+    checkoutMock.mockReturnValue(Promise.withResolvers<never>().promise)
     const { user } = await renderApp(`${path}?tier=${LICENSE_TIER.COMPLETE}`)
 
     const card = await screen.findByRole("region", { name: `Continue with ${pricingMessages.tiers.complete.name}` })
@@ -414,7 +414,7 @@ describe("a tier chosen on the pricing page", () => {
   })
 
   it("carries the page the buyer came from, such as a lesson, into the checkout", async () => {
-    checkoutMock.mockReturnValue(new Promise(() => {}))
+    checkoutMock.mockReturnValue(Promise.withResolvers<never>().promise)
     const lesson = "/courses/the-walkthrough/billing"
     const path = `${ROUTES.APP.LICENSE}?tier=${LICENSE_TIER.COMPLETE}&redirect=${encodeURIComponent(lesson)}`
     const { user } = await renderApp(path)
@@ -468,7 +468,7 @@ describe("upgrading a license", () => {
   it.each([ROUTES.APP.INDEX, ROUTES.APP.LICENSE])(
     "offers a Core owner who picks Complete on %s the difference to pay, the key it keeps and a checkout for it",
     async (path) => {
-      checkoutMock.mockReturnValue(new Promise(() => {}))
+      checkoutMock.mockReturnValue(Promise.withResolvers<never>().promise)
       currentLicenseMock.mockResolvedValue({ license: coreLicense })
       upgradePriceMock.mockResolvedValue({ upgrade })
       const { user } = await renderApp(`${path}?tier=${LICENSE_TIER.COMPLETE}`)
@@ -491,7 +491,7 @@ describe("upgrading a license", () => {
   it("lets an owner who has not confirmed their email upgrade, without showing the key", async () => {
     const confirmed = createAuthSessionFixture()
     sessionRequest.mockResolvedValue({ ...confirmed, user: { ...confirmed.user, emailVerified: false } })
-    checkoutMock.mockReturnValue(new Promise(() => {}))
+    checkoutMock.mockReturnValue(Promise.withResolvers<never>().promise)
     currentLicenseMock.mockResolvedValue({ license: coreLicense })
     licenseKeyMock.mockResolvedValue({ key: undefined })
     upgradePriceMock.mockResolvedValue({ upgrade })

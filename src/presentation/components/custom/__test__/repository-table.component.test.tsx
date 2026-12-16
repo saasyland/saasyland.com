@@ -11,6 +11,7 @@ import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { LICENSE_TIERS } from "~/src/modules/license/license.constants"
 
 import { TIER_FEATURES } from "~/src/data/license"
+import { LINT_CRITERION, LINT_EXCEPTIONS, LINT_PRINTED_CRITERIA } from "~/src/data/lint-exceptions"
 import { COURSE_PLATFORM_VALUES } from "~/src/data/marketing"
 
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
@@ -201,4 +202,18 @@ describe("the roadmap tables", () => {
       }
     },
   )
+})
+
+describe("the lint exceptions table", () => {
+  it("prints only the exceptions that stay, never a rule the code does not follow yet", async () => {
+    const t = translator("en-US")
+    await renderTranslated("en-US", <RepositoryTable columns={["Rule", "Files", "Setting", "Why"]} grouped name="lintExceptions" />)
+
+    const captions = screen.getAllByRole("table").map((table) => table.querySelector("caption")?.textContent)
+    const rules = groupedRows().map(([rule]) => rule)
+
+    expect(captions).not.toContain(t("lint-exceptions.criteria.pending"))
+    expect(captions).toStrictEqual(LINT_PRINTED_CRITERIA.map((criterion) => t(`lint-exceptions.criteria.${criterion}`)))
+    expect(rules).toHaveLength(LINT_EXCEPTIONS.filter(({ criterion }) => criterion !== LINT_CRITERION.PENDING).length)
+  })
 })

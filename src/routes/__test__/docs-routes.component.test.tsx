@@ -62,7 +62,7 @@ vi.mock(import("@fumadocs/base-ui/layouts/docs"), async (original) => ({
     <div>
       <nav aria-label="Documentation navigation">
         {typeof nav?.title !== "function" && <a href={nav?.url}>{nav?.title}</a>}
-        {links?.map((link, index) => link.type === "custom" && <div key={index}>{link.children}</div>)}
+        <div>{links?.find((link) => link.type === "custom")?.children}</div>
       </nav>
       {typeof sidebar === "object" && sidebar.footer}
       <main>{children}</main>
@@ -132,10 +132,10 @@ beforeEach(() => {
       locale: "en-US" as const,
       metaDescription: undefined,
       metaTitle: undefined,
-      path: `${slug || "index"}.mdx`,
-      pathname: slug ? `/docs/${slug}` : "/docs",
+      path: `${slug === "" ? "index" : slug}.mdx`,
+      pathname: slug === "" ? "/docs" : `/docs/${slug}`,
       section: undefined,
-      title: slug || "Introduction",
+      title: slug === "" ? "Introduction" : slug,
     }),
   )
   vi.stubGlobal(
@@ -151,11 +151,11 @@ beforeEach(() => {
   vi.stubGlobal(
     "matchMedia",
     vi.fn(() => ({
-      matches: false,
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
       addEventListener: vi.fn(),
+      addListener: vi.fn(),
+      matches: false,
       removeEventListener: vi.fn(),
+      removeListener: vi.fn(),
     })),
   )
 })
@@ -200,7 +200,7 @@ it.each([
 })
 
 it("shows the docs-shaped skeleton while the documentation layout loads", async () => {
-  const { container } = renderDocs(createDocsRouter({ href: "/docs", layout: () => new Promise(() => {}) }))
+  const { container } = renderDocs(createDocsRouter({ href: "/docs", layout: () => Promise.withResolvers<never>().promise }))
   await waitFor(() => {
     expect(container.querySelector('[aria-busy="true"]')).toBeInTheDocument()
   })
@@ -212,7 +212,7 @@ it("keeps the docs layout and shows the page skeleton in place of the article wh
   const router = createDocsRouter({ href: "/docs", layout: () => LAYOUT_DATA })
   renderDocs(router)
   await act(() => router.load())
-  vi.mocked(loadDocsPage).mockReturnValueOnce(new Promise(() => {}))
+  vi.mocked(loadDocsPage).mockReturnValueOnce(Promise.withResolvers<never>().promise)
 
   act(() => {
     void router.navigate({ params: { _splat: "getting-started" }, to: "/docs/$" })

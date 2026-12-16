@@ -52,7 +52,7 @@ const NoteFacts = ({ post }: { readonly post: BlogPostSummary }): JSX.Element =>
     <p className="text-spec text-muted-foreground tabular-nums">
       <time dateTime={new Date(post.date).toISOString()}>{format.dateTime(new Date(post.date), "calendarDate")}</time>
       <span aria-hidden className="mx-2 text-border">
-        &middot;
+        ·
       </span>
       {t("readingTime", { minutes: post.readingTimeMinutes })}
     </p>

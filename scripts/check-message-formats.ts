@@ -38,7 +38,7 @@ const flatten = (node: unknown, prefix = ""): [string, string][] => {
     return [[prefix, node]]
   }
 
-  return Object.entries(node ?? {}).flatMap(([key, value]) => flatten(value, prefix ? `${prefix}.${key}` : key))
+  return Object.entries(node ?? {}).flatMap(([key, value]) => flatten(value, prefix === "" ? key : `${prefix}.${key}`))
 }
 
 const readMessages = (locale: string, file: string): [string, string][] => {
@@ -172,10 +172,10 @@ if (import.meta.main) {
 
   if (problems.length > 0) {
     console.error(problems.join("\n"))
-    process.exit(FAILURE_EXIT_CODE)
+    process.exitCode = FAILURE_EXIT_CODE
+  } else {
+    console.log(
+      "✅ Every translated message parses, preserves its ICU arguments, rich-text tags, paths and commands, puts a no-break space wherever its locale needs one, wherever a number, a separator or a dash must not start or end a line apart from its word and inside every product name, puts no space before a percent sign where its locale writes none, and joins no number to its word, and no abbreviation to another, with an ordinary hyphen.",
+    )
   }
-
-  console.log(
-    "✅ Every translated message parses, preserves its ICU arguments, rich-text tags, paths and commands, puts a no-break space wherever its locale needs one, wherever a number, a separator or a dash must not start or end a line apart from its word and inside every product name, puts no space before a percent sign where its locale writes none, and joins no number to its word, and no abbreviation to another, with an ordinary hyphen.",
-  )
 }

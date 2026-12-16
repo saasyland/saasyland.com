@@ -154,11 +154,11 @@ const thresholdsSchema = zod
 値がコードの中に存在するようになったら、それを 1 つのコンポーネントで出力し、その結果を決して手入力しないでください。私たちのドキュメントとブログでは、そのコンポーネントが `<RepositoryFact>` です。MDX では、`<RepositoryFact name="testFiles" />` は <RepositoryFact name="testFiles" /> と、`<RepositoryFact name="e2eTests" />` は <RepositoryFact name="e2eTests" /> と、`<RepositoryFact name="coverageThreshold" unit="percent" />` は <RepositoryFact name="coverageThreshold" unit="percent" /> と表示され、いずれも今読んでいるページの言語に合わせて書式が整えられます。書式のルールは、全体でも十数行に収まります。
 
 ```tsx title="src/presentation/components/custom/repository-fact.tsx"
-const FactValue = ({ unit, value }: { readonly unit?: keyof typeof UNIT_FORMATS | undefined; readonly value: Value }): JSX.Element => {
+const FactValue = ({ unit = "count", value }: FactValueProps): JSX.Element => {
   const format = useFormatter()
 
   if (typeof value === "number") {
-    return <span className="whitespace-nowrap">{format.number(value, unit && UNIT_FORMATS[unit])}</span>
+    return <span className="whitespace-nowrap">{format.number(value, UNIT_FORMATS[unit])}</span>
   }
 
   if (typeof value === "string") {

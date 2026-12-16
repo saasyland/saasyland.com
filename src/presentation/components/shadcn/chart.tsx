@@ -1,7 +1,13 @@
 import { type CSSProperties, type ComponentProps, type ComponentType, type ReactNode, createContext, use, useId, useMemo } from "react"
 
-import type { TooltipValueType } from "recharts"
-import * as RechartsPrimitive from "recharts"
+import {
+  type DefaultLegendContentProps,
+  type DefaultTooltipContentProps,
+  Legend,
+  ResponsiveContainer,
+  Tooltip,
+  type TooltipValueType,
+} from "recharts"
 import { useFormatter } from "use-intl/react"
 
 import { cn } from "~/src/lib/cn"
@@ -75,7 +81,7 @@ const ChartContainer = ({
   initialDimension = INITIAL_DIMENSION,
   ...props
 }: ComponentProps<"div"> & {
-  children: ComponentProps<typeof RechartsPrimitive.ResponsiveContainer>["children"]
+  children: ComponentProps<typeof ResponsiveContainer>["children"]
   config: ChartConfig
   initialDimension?: {
     height: number
@@ -98,7 +104,7 @@ const ChartContainer = ({
         {...props}
       >
         <ChartStyle config={config} id={chartId} />
-        <RechartsPrimitive.ResponsiveContainer initialDimension={initialDimension}>{children}</RechartsPrimitive.ResponsiveContainer>
+        <ResponsiveContainer initialDimension={initialDimension}>{children}</ResponsiveContainer>
       </div>
     </ChartContext.Provider>
   )
@@ -139,7 +145,7 @@ const ChartStyle = ({ config, id }: Readonly<{ config: ChartConfig; id: string }
   return <style dangerouslySetInnerHTML={styleContent} />
 }
 
-const ChartTooltip = RechartsPrimitive.Tooltip
+const ChartTooltip = Tooltip
 
 const ChartTooltipIndicator = ({
   indicator,
@@ -176,7 +182,7 @@ const ChartTooltipIndicator = ({
   )
 }
 
-type TooltipPayloadItem = NonNullable<RechartsPrimitive.DefaultTooltipContentProps<TooltipValueType, TooltipNameType>["payload"]>[number]
+type TooltipPayloadItem = NonNullable<DefaultTooltipContentProps<TooltipValueType, TooltipNameType>["payload"]>[number]
 
 const ChartTooltipItem = ({
   formatter,
@@ -190,7 +196,7 @@ const ChartTooltipItem = ({
   payloadColor,
   tooltipLabel,
 }: Readonly<{
-  formatter: RechartsPrimitive.DefaultTooltipContentProps<TooltipValueType, TooltipNameType>["formatter"] | undefined
+  formatter: DefaultTooltipContentProps<TooltipValueType, TooltipNameType>["formatter"] | undefined
   hideIndicator: boolean
   index: number
   indicator: "line" | "dot" | "dashed"
@@ -272,14 +278,14 @@ const ChartTooltipContent = ({
   labelKey,
   nameKey,
   payload,
-}: ComponentProps<typeof RechartsPrimitive.Tooltip> &
+}: ComponentProps<typeof Tooltip> &
   ComponentProps<"div"> & {
     hideIndicator?: boolean | undefined
     hideLabel?: boolean | undefined
     indicator?: "line" | "dot" | "dashed" | undefined
     labelKey?: string | undefined
     nameKey?: string | undefined
-  } & Omit<RechartsPrimitive.DefaultTooltipContentProps<TooltipValueType, TooltipNameType>, "accessibilityLayer">) => {
+  } & Omit<DefaultTooltipContentProps<TooltipValueType, TooltipNameType>, "accessibilityLayer">) => {
   const { config } = useChart()
 
   const tooltipLabel = useMemo(() => {
@@ -341,7 +347,7 @@ const ChartTooltipContent = ({
   )
 }
 
-const ChartLegend = RechartsPrimitive.Legend
+const ChartLegend = Legend
 
 const LegendSwatch = ({ color }: Readonly<{ color: string | undefined }>) => {
   const style = useMemo((): CSSProperties | undefined => {
@@ -373,7 +379,7 @@ const ChartLegendContent = ({
 }: ComponentProps<"div"> & {
   hideIcon?: boolean | undefined
   nameKey?: string | undefined
-  payload?: RechartsPrimitive.DefaultLegendContentProps["payload"]
+  payload?: DefaultLegendContentProps["payload"]
   position?: string | undefined
   verticalAlign?: "bottom" | "middle" | "top" | undefined
 }) => {

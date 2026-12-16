@@ -4,6 +4,7 @@ import * as zod from "zod"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
+import { LINT_EXCEPTIONS, LINT_SCOPE, LINT_SCOPE_FILES, type LintScope } from "~/src/data/lint-exceptions"
 import { LOCAL_STATE } from "~/src/data/local-server"
 import { SONAR_COVERAGE, SONAR_LINTED_RULES, SONAR_PLUGIN, SONAR_STAND_IN_RULES, SONAR_TYPE_AWARE_RULES } from "~/src/data/sonar"
 
@@ -157,7 +158,7 @@ describe("the Sonar rules", () => {
   it("turns on as an error each oxlint rule that stands in for a type-aware Sonar rule", () => {
     expect(SONAR_STAND_IN_RULES.filter((rule) => !severitySchema.safeParse(lint.rules[rule]).success)).toStrictEqual([])
     expect(lint.rules["typescript/require-array-sort-compare"]).toStrictEqual(["error", { ignoreStringArrays: false }])
-    expect(lint.rules["typescript/strict-boolean-expressions"]).toStrictEqual(["error", { allowNumber: false }])
+    expect(lint.rules["typescript/strict-boolean-expressions"]).toStrictEqual(["error", { allowNumber: false, allowString: false }])
   })
 
   it("fails a test that asserts nothing, which stands in for Sonar's assertions-in-tests", () => {
@@ -171,5 +172,56 @@ describe("the Sonar rules", () => {
       options: ["expect.requireAssertions"],
     })
     expect(test.expect.requireAssertions).toBe(true)
+  })
+})
+
+const settingSchema = zod.union([zod.string(), zod.array(zod.unknown())])
+
+const lintRulesSchema = zod.record(zod.string(), settingSchema)
+
+const lintOverrideSchema = zod.object({ files: zod.array(zod.string()), rules: lintRulesSchema.optional() })
+
+const lintExceptionsSchema = zod.object({
+  lint: zod.object({ categories: lintRulesSchema, overrides: zod.array(lintOverrideSchema), rules: lintRulesSchema }),
+})
+
+const FILES_SEPARATOR = "\n"
+
+const OXLINT_CATEGORIES = ["correctness", "nursery", "pedantic", "perf", "restriction", "style", "suspicious"]
+
+const scopeOf = (files: readonly string[]): LintScope | undefined =>
+  Object.values(LINT_SCOPE).find(
+    (scope) => scope !== LINT_SCOPE.ALL && LINT_SCOPE_FILES[scope].join(FILES_SEPARATOR) === files.join(FILES_SEPARATOR),
+  )
+
+describe("the lint exceptions", () => {
+  const { lint } = lintExceptionsSchema.parse(viteConfig({ command: "build", mode: ENVIRONMENT.TEST }))
+  const settings = [
+    ...Object.entries(lint.rules).map(([rule, setting]) => ({ rule, scope: LINT_SCOPE.ALL, setting })),
+    ...lint.overrides.flatMap(({ files, rules = {} }) =>
+      Object.entries(rules).map(([rule, setting]) => ({ rule, scope: scopeOf(files), setting })),
+    ),
+  ]
+
+  it("turns every oxlint category on as an error", () => {
+    expect(lint.categories).toStrictEqual(Object.fromEntries(OXLINT_CATEGORIES.map((category) => [category, "error"])))
+  })
+
+  it("turns a rule off or gives it options only through src/data/lint-exceptions.ts", () => {
+    const listed = settings.filter(({ setting }) => setting !== "error")
+    const expected = LINT_EXCEPTIONS.map(({ options, rule, scope }) => ({
+      rule,
+      scope,
+      setting: options ? ["error", ...options] : "off",
+    }))
+
+    expect(listed).toStrictEqual(expect.arrayContaining(expected))
+    expect(expected).toStrictEqual(expect.arrayContaining(listed))
+  })
+
+  it("lists each rule once in each scope", () => {
+    const keys = LINT_EXCEPTIONS.map(({ rule, scope }) => `${scope} ${rule}`)
+
+    expect(new Set(keys).size).toBe(keys.length)
   })
 })

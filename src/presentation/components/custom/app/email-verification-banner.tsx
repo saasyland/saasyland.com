@@ -92,8 +92,7 @@ export const EmailVerificationBanner = (): JSX.Element | undefined => {
   const queryClient = useQueryClient()
 
   const { confirmed, unconfirmedEmail } = useEmailVerification()
-  const [awaitedConfirmation] = useState(unconfirmedEmail !== undefined)
-
+  const [awaitedConfirmation, setAwaitedConfirmation] = useState(false)
   const confirmedHere = awaitedConfirmation && confirmed
 
   useEffect(() => {
@@ -103,6 +102,9 @@ export const EmailVerificationBanner = (): JSX.Element | undefined => {
   }, [confirmedHere, queryClient])
 
   if (unconfirmedEmail !== undefined) {
+    if (!awaitedConfirmation) {
+      setAwaitedConfirmation(true)
+    }
     return <PendingConfirmation email={unconfirmedEmail} />
   }
 
@@ -111,12 +113,9 @@ export const EmailVerificationBanner = (): JSX.Element | undefined => {
   }
 
   return (
-    <p
-      className="mb-6 flex items-center gap-3 rounded-lg border border-border bg-card px-5 py-4 text-body-sm text-foreground md:mb-8"
-      role="status"
-    >
+    <output className="mb-6 flex items-center gap-3 rounded-lg border border-border bg-card px-5 py-4 text-body-sm text-foreground md:mb-8">
       <CircleCheck aria-hidden className="size-4 shrink-0 text-ring" strokeWidth={2.25} />
       {t("confirmed")}
-    </p>
+    </output>
   )
 }

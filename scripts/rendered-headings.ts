@@ -145,9 +145,11 @@ const endsSentence = ({ key, kind, role }: RenderedKey): boolean =>
   kind === PAGE_KIND.MARKETING && role === RENDER_ROLE.HEADING && !key.endsWith(NAME)
 
 const messageAt = (messages: AbstractIntlMessages, key: string): string => {
-  const value = key
-    .split(KEY_SEPARATOR)
-    .reduce<AbstractIntlMessages | string>((node, segment) => (typeof node === "string" ? node : (node[segment] ?? "")), messages)
+  let value: AbstractIntlMessages | string = messages
+
+  for (const segment of key.split(KEY_SEPARATOR)) {
+    value = typeof value === "string" ? value : (value[segment] ?? "")
+  }
 
   return typeof value === "string" ? value : ""
 }

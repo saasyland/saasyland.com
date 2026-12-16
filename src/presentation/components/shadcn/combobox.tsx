@@ -127,11 +127,13 @@ const ComboboxInput = ({
   </InputGroup>
 )
 
+const CONTENT_OFFSET = 6
+
 const ComboboxContent = ({
   anchor,
   className,
   crossOffset = 0,
-  offset = 6,
+  offset = CONTENT_OFFSET,
   placement = "bottom",
   ...props
 }: Omit<PopoverProps, "className"> & {

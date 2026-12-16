@@ -1,4 +1,4 @@
-import { type JSX, useEffect, useState } from "react"
+import { type JSX, useEffect, useMemo, useState, useSyncExternalStore } from "react"
 
 import { type UseQueryOptions, useQueries, useQuery } from "@tanstack/react-query"
 import { BookOpen, GraduationCap, History, type LucideIcon, ReceiptText, UserRound } from "lucide-react"
@@ -21,6 +21,7 @@ import { useCanOpen } from "~/src/hooks/use-permissions"
 
 import { ADMIN_COMMAND_ACTIONS, ADMIN_NAVIGATION } from "~/src/data/navigation"
 
+import { decodeJson } from "~/src/lib/script-json"
 import { WEB_STORAGE, withWebStorage } from "~/src/lib/web-storage"
 
 import { CommandGroup } from "~/src/presentation/components/shadcn/command"
@@ -92,21 +93,23 @@ const iconOf = ({ group, to }: { readonly group: string; readonly to: string }):
   COMMAND_SEARCHES.find((search) => search.label === group)?.icon ??
   History
 
-const readRecent = (): readonly AdminPaletteItem[] =>
-  withWebStorage(
-    WEB_STORAGE.LOCAL,
-    (area) => {
-      const stored = recentSchema.safeParse(JSON.parse(area.getItem(RECENT_STORAGE_KEY) ?? "[]"))
-      return (stored.data ?? []).map((item) => ({
-        detail: item.detail,
-        group: item.group,
-        icon: iconOf(item),
-        title: item.title,
-        to: item.to,
-      }))
-    },
-    [],
-  )
+const NO_RECENT = "[]"
+
+const subscribeToStorage = (onChange: () => void): (() => void) => {
+  globalThis.addEventListener("storage", onChange)
+  return () => {
+    globalThis.removeEventListener("storage", onChange)
+  }
+}
+
+const storedRecent = (): string => withWebStorage(WEB_STORAGE.LOCAL, (area) => area.getItem(RECENT_STORAGE_KEY) ?? NO_RECENT, NO_RECENT)
+
+const recentFrom = (stored: string): readonly AdminPaletteItem[] =>
+  decodeJson(stored)
+    .flatMap((value) => recentSchema.safeParse(value).data ?? [])
+    .map((item) => ({ detail: item.detail, group: item.group, icon: iconOf(item), title: item.title, to: item.to }))
+
+const readRecent = (): readonly AdminPaletteItem[] => recentFrom(storedRecent())
 
 const rememberRecent = ({ detail, group, title, to }: AdminPaletteItem): boolean => {
   const kept = readRecent()
@@ -225,7 +228,8 @@ const PaletteStatus = ({
 const AdminPaletteContent = ({ onClose }: { readonly onClose: () => void }): JSX.Element => {
   const t = useTranslations("components.custom.command-palette")
   const [query, setQuery] = useState("")
-  const [recent] = useState(readRecent)
+  const stored = useSyncExternalStore(subscribeToStorage, storedRecent)
+  const recent = useMemo(() => recentFrom(stored), [stored])
 
   const { open, preload } = usePaletteNavigation(onClose)
   const { groups, isSearching } = usePaletteGroups(query, recent)

@@ -3,11 +3,11 @@ import { type JSX, Suspense } from "react"
 import { type QueryClient, useSuspenseQuery } from "@tanstack/react-query"
 import { CatchBoundary, Link } from "@tanstack/react-router"
 import { ArrowDownRight, ArrowUpRight, Banknote, GraduationCap, type LucideIcon, MailPlus, ReceiptText, UserPlus } from "lucide-react"
+import type { NumberFormatOptions } from "use-intl"
 import { useFormatter, useTranslations } from "use-intl/react"
 
 import type { Permission } from "~/src/integrations/better-auth/auth.access"
 
-import type { CurrencyCode } from "~/src/modules/_core/constants/currency"
 import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
 import { PERIOD_DAYS, type Period } from "~/src/modules/_core/utils/time-series"
 import { newLearnersQuery } from "~/src/modules/lesson-progress/use-cases/get-new-learners"
@@ -25,8 +25,8 @@ import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 import { ROUTES } from "~/src/routes"
 
 interface StatTrend {
-  readonly currency?: CurrencyCode
   readonly current: number
+  readonly format?: NumberFormatOptions
   readonly previous: number
 }
 
@@ -41,6 +41,8 @@ interface DashboardStat {
 
 const CHANGE_FORMAT = { maximumSignificantDigits: 2, signDisplay: "exceptZero", style: "percent" } as const
 
+const COUNT_FORMAT: NumberFormatOptions = {}
+
 const TILE_CLASS =
   "group/stat relative row-span-2 grid min-w-0 grid-rows-subgrid gap-4 bg-card p-4 sm:p-5 sm:last:odd:col-span-2 xl:last:odd:col-span-1"
 
@@ -49,10 +51,10 @@ const STATS_CLASS =
 
 const leadingRevenue = ({ currencies: [leading] }: Order["revenue"]): StatTrend => {
   if (!leading) {
-    return { currency: DEFAULT_CURRENCY_CODE, current: 0, previous: 0 }
+    return { current: 0, format: { currency: DEFAULT_CURRENCY_CODE, style: "currency" }, previous: 0 }
   }
 
-  return { currency: leading.currency, current: leading.net, previous: leading.previous.net }
+  return { current: leading.net, format: { currency: leading.currency, style: "currency" }, previous: leading.previous.net }
 }
 
 const paidOrders = ({ currencies }: Order["revenue"]): StatTrend => ({
@@ -99,7 +101,8 @@ const StatChange = ({ period, trend: { current, previous } }: TrendProps): JSX.E
 
 const StatFigures = ({ period, trend }: TrendProps): JSX.Element => {
   const format = useFormatter()
-  const value = format.number(trend.current, trend.currency && { currency: trend.currency, style: "currency" })
+  const { current, format: options = COUNT_FORMAT } = trend
+  const value = format.number(current, options)
 
   return (
     <dd className="flex flex-col gap-1.5">
@@ -188,9 +191,11 @@ const StatUnavailable = ({ stat }: { readonly stat: DashboardStat }): JSX.Elemen
   const t = useTranslations("pages.admin.dashboard.unavailable")
 
   return (
-    <div className={TILE_CLASS} role="status">
+    <div className={TILE_CLASS}>
       <StatLabel icon={stat.icon} label={stat.label} to={stat.to} />
-      <dd className="text-body-sm text-muted-foreground">{t("stat")}</dd>
+      <dd className="text-body-sm text-muted-foreground">
+        <output>{t("stat")}</output>
+      </dd>
     </div>
   )
 }

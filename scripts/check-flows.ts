@@ -102,25 +102,26 @@ export const parseBrowserTests = (json: string): BrowserTest[] => {
   return suites.flatMap((suite) => testsOf(suite, []))
 }
 
-export const readBrowserTestList = (): Promise<string> =>
-  new Promise((resolve) => {
-    const chunks: string[] = []
-    const listing = spawn(
-      packageExecutable(PACKAGE_EXECUTABLE.VP),
-      ["exec", "playwright", "test", "--list", "--reporter=json", `--project=${PULL_REQUEST_PROJECT}`],
-      {
-        stdio: ["ignore", "pipe", "ignore"],
-      },
-    )
-    const finish = (): void => {
-      resolve(chunks.join(""))
-    }
-    listing.stdout.setEncoding("utf8").on("data", (chunk: string) => {
-      chunks.push(chunk)
-    })
-    listing.on("error", finish)
-    listing.on("close", finish)
+export const readBrowserTestList = (): Promise<string> => {
+  const { promise, resolve } = Promise.withResolvers<string>()
+  const chunks: string[] = []
+  const listing = spawn(
+    packageExecutable(PACKAGE_EXECUTABLE.VP),
+    ["exec", "playwright", "test", "--list", "--reporter=json", `--project=${PULL_REQUEST_PROJECT}`],
+    {
+      stdio: ["ignore", "pipe", "ignore"],
+    },
+  )
+  const finish = (): void => {
+    resolve(chunks.join(""))
+  }
+  listing.stdout.setEncoding("utf8").on("data", (chunk: string) => {
+    chunks.push(chunk)
   })
+  listing.on("error", finish)
+  listing.on("close", finish)
+  return promise
+}
 
 export const listBrowserTests = async (): Promise<BrowserTest[]> => parseBrowserTests(await readBrowserTestList())
 
@@ -177,6 +178,6 @@ if (import.meta.main) {
 
   if (problems.length > 0) {
     console.error(problems.join("\n"))
-    process.exit(FAILURE_EXIT_CODE)
+    process.exitCode = FAILURE_EXIT_CODE
   }
 }

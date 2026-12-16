@@ -2,6 +2,10 @@ import { existsSync, globSync, readFileSync, statSync } from "node:fs"
 import { dirname, join, normalize } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
 
+import { LINT_SCOPE, LINT_SCOPE_FILES } from "~/src/data/lint-exceptions"
+
+import { codeUnitOrder } from "~/src/lib/sort-order"
+
 const RELATIVE_IMPORT_ROOTS = [
   "vite.config.ts",
   "cloudflare.config.ts",
@@ -18,6 +22,7 @@ const SPECIFIER_PATTERNS = [
   /\bimport\(\s*["'](?<specifier>[^"']+)["']/gu,
 ]
 const RELATIVE = /^\.{1,2}\//u
+const PARENT = "../"
 const ALIAS = "~/"
 const MODULE_EXTENSIONS = ["", ".ts", ".tsx", "/index.ts", "/index.tsx"] as const
 
@@ -64,5 +69,13 @@ describe("import paths", () => {
     )
 
     expect(violations).toStrictEqual([])
+  })
+
+  it("lets import/no-relative-parent-imports pass exactly the modules of that graph that import from a parent folder", () => {
+    const parentImporters = [...importGraphOf(RELATIVE_IMPORT_ROOTS)]
+      .filter((file) => specifiersOf(file).some((specifier) => specifier.startsWith(PARENT)))
+      .toSorted(codeUnitOrder)
+
+    expect(LINT_SCOPE_FILES[LINT_SCOPE.RELATIVE_IMPORTS]).toStrictEqual(parentImporters)
   })
 })

@@ -183,11 +183,11 @@ The build fails with that message, and the person or agent who changed the thres
 Once a value exists in code, print it through one component, and never type its result. On our docs and blog that component is `<RepositoryFact>`. In MDX, `<RepositoryFact name="testFiles" />` renders <RepositoryFact name="testFiles" />, `<RepositoryFact name="e2eTests" />` renders <RepositoryFact name="e2eTests" />, and `<RepositoryFact name="coverageThreshold" unit="percent" />` renders <RepositoryFact name="coverageThreshold" unit="percent" />, formatted for the language of the page you are reading. The whole formatting rule fits in a dozen lines:
 
 ```tsx title="src/presentation/components/custom/repository-fact.tsx"
-const FactValue = ({ unit, value }: { readonly unit?: keyof typeof UNIT_FORMATS | undefined; readonly value: Value }): JSX.Element => {
+const FactValue = ({ unit = "count", value }: FactValueProps): JSX.Element => {
   const format = useFormatter()
 
   if (typeof value === "number") {
-    return <span className="whitespace-nowrap">{format.number(value, unit && UNIT_FORMATS[unit])}</span>
+    return <span className="whitespace-nowrap">{format.number(value, UNIT_FORMATS[unit])}</span>
   }
 
   if (typeof value === "string") {

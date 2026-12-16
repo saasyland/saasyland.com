@@ -65,13 +65,13 @@ const signUp = async (body: ReturnType<typeof createSignUp>, cookie = `${I18N.CO
 }
 
 const deliveredVerificationToken = (email: string): string => {
-  const verificationLink = getSentEmails(email)
-    .at(-1)
-    ?.html.match(/href="(?<url>[^"]+\/auth\/verify-email\?token=[^"]+)"/u)?.groups?.["url"]
-  expect(verificationLink).toBeDefined()
-  const token = new URL(verificationLink!).searchParams.get("token")
-  expect(token).not.toBeNull()
-  return token!
+  const verificationLink = zod.string().parse(
+    getSentEmails(email)
+      .at(-1)
+      ?.html.match(/href="(?<url>[^"]+\/auth\/verify-email\?token=[^"]+)"/u)?.groups?.["url"],
+  )
+
+  return zod.string().parse(new URL(verificationLink).searchParams.get("token"))
 }
 
 const verifyDeliveredEmail = async (email: string) => {

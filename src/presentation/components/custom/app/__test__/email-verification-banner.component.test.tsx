@@ -173,7 +173,8 @@ describe("email verification banner", () => {
     sessionRequest.mockResolvedValue(confirmedSession)
     await act(() => queryClient.invalidateQueries({ queryKey: getCurrentSessionQuery.queryKey }))
 
-    expect(await screen.findByText(messages.confirmed)).toHaveAttribute("role", "status")
+    const confirmed = await screen.findByText(messages.confirmed)
+    expect(screen.getAllByRole("status")).toContain(confirmed)
     expect(screen.queryByRole("region", { name: messages.title })).toBeNull()
     await waitFor(() => {
       expect(queryClient.getQueryState(ACCOUNT_QUERY_KEYS.LIST)?.isInvalidated).toBe(true)

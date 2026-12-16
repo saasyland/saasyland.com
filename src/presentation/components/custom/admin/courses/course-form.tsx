@@ -142,7 +142,7 @@ const CourseList = ({ form, languages, list }: CourseFieldsProps & { readonly li
     <form.Field key={locale} mode="array" name={`${list}.${locale}`}>
       {(field) => (
         <CourseListField addLabel={t(`${list}.add`)} field={field} label={t(`${list}.label`)} lang={locale} max={LOCALIZED_LIST_MAX_ITEMS}>
-          {(index) => (
+          {(index, remove) => (
             <div className="flex items-start gap-2">
               <form.Field name={`${list}.${locale}[${index}]`}>
                 {(item) => (
@@ -154,12 +154,7 @@ const CourseList = ({ form, languages, list }: CourseFieldsProps & { readonly li
                   />
                 )}
               </form.Field>
-              <RemoveItemButton
-                label={t(`${list}.remove`, { number: index + LIST_NUMBER_BASE })}
-                onRemove={() => {
-                  field.removeValue(index)
-                }}
-              />
+              <RemoveItemButton label={t(`${list}.remove`, { number: index + LIST_NUMBER_BASE })} onRemove={remove} />
             </div>
           )}
         </CourseListField>

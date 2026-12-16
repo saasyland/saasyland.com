@@ -60,9 +60,9 @@ export interface GitHubFile {
 }
 
 export class GitHubRequestError extends Error {
-  readonly status: number
+  public readonly status: number
 
-  constructor(request: string, status: number) {
+  public constructor(request: string, status: number) {
     super(`GitHub answered ${request} with ${String(status)}`)
     this.name = "GitHubRequestError"
     this.status = status

@@ -4,6 +4,8 @@ import process from "node:process"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
+import { mapInSequence } from "~/src/lib/sequence"
+
 import { licenseSeed } from "~/e2e/data/license.seed"
 import type { TestSeed } from "~/e2e/data/seed"
 import { localPlatform } from "~/scripts/local-platform"
@@ -41,10 +43,9 @@ const LOCAL_SEEDS: readonly LocalSeed[] = [
 ]
 
 try {
-  await LOCAL_SEEDS.reduce(async (previous, seed) => {
-    await previous
+  await mapInSequence(LOCAL_SEEDS, async (seed) => {
     process.stdout.write(`${await seed(platform.env)}\n`)
-  }, Promise.resolve())
+  })
 } finally {
   await platform.dispose()
 }

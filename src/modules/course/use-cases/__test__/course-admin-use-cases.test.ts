@@ -303,13 +303,14 @@ describe("createCourse", () => {
 })
 
 describe("updateCourse", () => {
-  it("saves the details", async () => {
+  it("saves the details and returns the saved course", async () => {
     signInAs(ROLE_CODES.ADMIN)
 
-    await executeMutation(updateCourseMutation, { ...NEW_COURSE, courseId: IDS.TUTORIAL })
+    const saved = await executeMutation(updateCourseMutation, { ...NEW_COURSE, courseId: IDS.TUTORIAL })
 
     const [row] = await db.select().from(course).where(eq(course.id, IDS.TUTORIAL))
     expect(row).toMatchObject({ ...NEW_COURSE, position: 2 })
+    expect(saved).toStrictEqual(row)
   })
 
   it("refuses a slug another course uses and a missing course", async () => {

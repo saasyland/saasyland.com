@@ -304,7 +304,7 @@ beforeEach(() => {
   vi.spyOn(toast, "success").mockReturnValue(0)
   vi.spyOn(toast, "error").mockReturnValue(0)
   mutations.createCourse.mockResolvedValue({ id: CREATED_ID })
-  mutations.updateCourse.mockResolvedValue({ id: COURSE_ID })
+  mutations.updateCourse.mockResolvedValue(COURSE)
   mutations.deleteCourses.mockResolvedValue({ ids: [COURSE_ID] })
   mutations.createChapter.mockResolvedValue({ id: "chapter-three" })
   mutations.updateChapter.mockResolvedValue({ id: "chapter-one" })

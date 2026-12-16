@@ -2,8 +2,9 @@ import * as zod from "zod"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
+import { MIN_FIELD_LENGTH } from "~/src/modules/_core/constants/zod-fields"
 import { localizedTextSchema } from "~/src/modules/_core/utils/localized-text"
-import { MIN_FIELD_LENGTH, idField, positionField } from "~/src/modules/_core/utils/zod-fields"
+import { idField, positionField } from "~/src/modules/_core/utils/zod-fields"
 import { LESSON_ATTACHMENT_MAX_BYTES, LESSON_ATTACHMENT_URL_MAX_LENGTH } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 import { attachmentContentType, attachmentFileName, uploadEntries } from "~/src/modules/lesson-attachment/lesson-attachment.files"
 

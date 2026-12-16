@@ -7,7 +7,8 @@ import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test_
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
-import { AppError, ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { AppError } from "~/src/modules/_core/utils/errors"
 import {
   LICENSE_MACHINES,
   LICENSE_MUTATION_KEYS,

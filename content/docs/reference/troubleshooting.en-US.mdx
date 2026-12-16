@@ -20,7 +20,7 @@ metaTitle: "Troubleshooting common errors and fixes"
 
 **Worker types are missing a binding or secret.** Run `bun run typegen` after changing `cloudflare.config.ts`: `cf workers types` writes `Env` with every binding, secret and variable that the modes declare to `.cloudflare/types/index.d.ts`, and a value that only some modes declare, such as a variable that only `test` sets, is optional in it. `vp dev` and `vp build` regenerate the file as well.
 
-**Custom `text-*` classes disappear when merged.** `cn` depends on tables generated from `src/lib/cn.config.ts`. `bun run dev`, `bun run check` and the builds regenerate them; run `bun run generate:cn` if `.source/cn-tables.ts` is missing.
+**Custom `text-*` classes disappear when merged.** `cn` depends on tables generated from `src/presentation/theme/cn.config.ts`. `bun run dev`, `bun run check` and the builds regenerate them; run `bun run generate:cn` if `.source/cn-tables.ts` is missing.
 
 ## Translations
 

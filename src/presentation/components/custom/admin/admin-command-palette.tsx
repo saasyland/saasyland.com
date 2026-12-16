@@ -10,7 +10,9 @@ import { type Permission, hasPermission } from "~/src/integrations/better-auth/a
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
-import { SEARCH_TEXT_MIN_LENGTH, type SearchHit } from "~/src/modules/_core/utils/search"
+import { SEARCH_TEXT_MIN_LENGTH } from "~/src/modules/_core/constants/search"
+import { WEB_STORAGE } from "~/src/modules/_core/constants/web-storage"
+import { type SearchHit } from "~/src/modules/_core/utils/search"
 import { searchCoursesQuery } from "~/src/modules/course/use-cases/search-courses"
 import { searchLessonsQuery } from "~/src/modules/lesson/use-cases/search-lessons"
 import { searchOrdersQuery } from "~/src/modules/order/use-cases/search-orders"
@@ -22,7 +24,7 @@ import { useCanOpen } from "~/src/hooks/use-permissions"
 import { ADMIN_COMMAND_ACTIONS, ADMIN_NAVIGATION } from "~/src/data/navigation"
 
 import { decodeJson } from "~/src/lib/script-json"
-import { WEB_STORAGE, withWebStorage } from "~/src/lib/web-storage"
+import { withWebStorage } from "~/src/lib/web-storage"
 
 import { CommandGroup } from "~/src/presentation/components/shadcn/command"
 

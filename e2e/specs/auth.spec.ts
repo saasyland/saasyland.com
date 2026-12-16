@@ -1,6 +1,7 @@
 import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { SOCIAL_IMAGE } from "~/src/lib/seo"
+
+import { SOCIAL_IMAGE } from "~/src/modules/_core/constants/seo"
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 import type { APIRequestContext, Page } from "@playwright/test"
@@ -26,7 +27,8 @@ import { approveGoogle } from "~/e2e/fixtures/google"
 import { expect, expireCookieCache, test } from "~/e2e/fixtures/auth"
 import { AuthPage } from "~/e2e/pages"
 import { RENDERED_LOCATION_KEY, recordRenderedLocations } from "~/e2e/pages/base-page"
-import { MILLISECONDS_PER_SECOND } from "~/src/lib/duration"
+
+import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 
 const SIGN_UP_PASSWORD = "StrongPassword123!"
 const NEW_PASSWORD = "RenewedPassword456!"

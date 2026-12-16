@@ -4,7 +4,7 @@ import type { QueryClient } from "@tanstack/react-query"
 
 import type { Permission } from "~/src/integrations/better-auth/auth.access"
 
-import type { Period } from "~/src/modules/_core/utils/time-series"
+import type { Period } from "~/src/modules/_core/constants/time-series"
 import { revenueQuery } from "~/src/modules/order/use-cases/get-revenue"
 import { userSignupsQuery } from "~/src/modules/user/use-cases/get-user-signups"
 

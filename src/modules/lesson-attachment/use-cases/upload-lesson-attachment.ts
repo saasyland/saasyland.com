@@ -8,7 +8,8 @@ import { v7 } from "uuid"
 import { authorized, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { AppError, ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { AppError } from "~/src/modules/_core/utils/errors"
 import { nextPosition } from "~/src/modules/_core/utils/ordering"
 import {
   LESSON_ATTACHMENT_KIND,

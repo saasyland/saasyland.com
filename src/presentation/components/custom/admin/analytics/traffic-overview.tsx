@@ -3,11 +3,13 @@ import type { JSX } from "react"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { useFormatter, useTranslations } from "use-intl/react"
 
-import type { TimeRange } from "~/src/modules/_core/utils/time-series"
+import { ANALYTICS_STATUS } from "~/src/integrations/cloudflare/analytics-engine.constants"
+
+import type { TimeRange } from "~/src/modules/_core/constants/time-series"
 
 import { TRAFFIC_FIGURES } from "~/src/data/admin-analytics"
 
-import { ANALYTICS_STATUS, trafficQuery } from "~/src/lib/analytics"
+import { trafficQuery } from "~/src/lib/analytics"
 import { docsPageLink } from "~/src/lib/docs-link"
 
 import { Card } from "~/src/presentation/components/shadcn/card"

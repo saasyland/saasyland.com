@@ -1,7 +1,8 @@
 import type { Locator, Page, Request } from "@playwright/test"
 
 import authNavigation from "~/messages/en-US/navigation.auth.json" with { type: "json" }
-import { MILLISECONDS_PER_SECOND } from "~/src/lib/duration"
+
+import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import { ROUTES } from "~/src/routes"
 import { TEST_COURSE, TEST_LESSONS } from "~/e2e/data/courses"
 import { TEST_VIDEO } from "~/e2e/data/videos"

@@ -1,6 +1,9 @@
 import type { QueryClient } from "@tanstack/react-query"
 
-import { TIME_BUCKET, TIME_RANGE, type TimeRange, bucketKey, pointsOf, timeSeries } from "~/src/modules/_core/utils/time-series"
+import { ANALYTICS_STATUS } from "~/src/integrations/cloudflare/analytics-engine.constants"
+
+import { TIME_BUCKET, TIME_RANGE, type TimeRange } from "~/src/modules/_core/constants/time-series"
+import { bucketKey, pointsOf, timeSeries } from "~/src/modules/_core/utils/time-series"
 import type { Order } from "~/src/modules/order/order.types"
 import { buyerRetentionQuery } from "~/src/modules/order/use-cases/get-buyer-retention"
 import { churnQuery } from "~/src/modules/order/use-cases/get-churn"
@@ -8,7 +11,7 @@ import { salesFunnelQuery } from "~/src/modules/order/use-cases/get-sales-funnel
 
 import { ANALYTICS_RANGES } from "~/src/data/admin-analytics"
 
-import { ANALYTICS_STATUS, type Traffic, trafficQuery } from "~/src/lib/analytics"
+import { type Traffic, trafficQuery } from "~/src/lib/analytics"
 
 import { fixtureDate } from "~/src/presentation/components/custom/admin/__test__/fixture-date"
 

@@ -18,17 +18,21 @@ import {
   mainHead,
   moveBranch,
   readRepositoryFile,
-} from "~/src/integrations/github-app/github-app.api"
-import { type GitHubAppCredentials, githubAppCredentials } from "~/src/integrations/github-app/github-app.config"
-import { GITHUB_PASSING_CONCLUSIONS, GITHUB_PULL_REQUEST_STATE } from "~/src/integrations/github-app/github-app.constants"
+} from "~/src/integrations/github/github.api"
+import { type GitHubAppCredentials, githubAppCredentials } from "~/src/integrations/github/github.config"
+import {
+  GITHUB_MAIN_BRANCH,
+  GITHUB_PASSING_CONCLUSIONS,
+  GITHUB_PULL_REQUEST_STATE,
+  POST_PUBLISH,
+  POST_SAVE,
+} from "~/src/integrations/github/github.constants"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { loadNamespace } from "~/src/integrations/use-intl/i18n.messages"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import type { LocalizedText } from "~/src/modules/_core/utils/localized-text"
 import { localeField, slugField } from "~/src/modules/_core/utils/zod-fields"
-
-import { GITHUB_MAIN_BRANCH } from "~/src/data/github"
 
 import { postMdxProblems } from "~/src/lib/blog-mdx"
 import { changelogFilePath, postFilePath, postUrl } from "~/src/lib/post-mdx"
@@ -37,23 +41,9 @@ import { formatPostText } from "~/src/lib/post-text"
 import type changelogMessages from "~/messages/en-US/post-editor.changelog.json"
 import { APP_GITHUB_URL } from "~/src/presentation/branding"
 
-export const POST_DRAFT_BRANCH_PREFIX = "blog/"
+const POST_DRAFT_BRANCH_PREFIX = "blog/"
 
-export const POST_FILE_MAX_LENGTH = 200_000
-
-export const POST_SAVE = {
-  CONFLICT: "conflict",
-  INVALID: "invalid",
-  SAVED: "saved",
-  UNCONFIGURED: "unconfigured",
-} as const
-
-export const POST_PUBLISH = {
-  CONFLICT: "conflict",
-  INCOMPLETE: "incomplete",
-  PUBLISHED: "published",
-  UNCONFIGURED: "unconfigured",
-} as const
+const POST_FILE_MAX_LENGTH = 200_000
 
 const CHANGELOG_NAMESPACE = "post-editor.changelog"
 

@@ -12,11 +12,11 @@ import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.con
 import { localeLinks, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { BYTES_PER_KILOBYTE, BYTES_PER_MEBIBYTE } from "~/src/modules/_core/constants/file-size"
+import { ENTRY_PRELOAD_PRIORITY, MODULE_PRELOAD } from "~/src/modules/_core/constants/preload"
 
 import { BUILD_FILES_DIRECTORY } from "~/src/data/static-files"
 
-import { BYTES_PER_KILOBYTE, BYTES_PER_MEBIBYTE } from "~/src/lib/file-size"
-import { ENTRY_PRELOAD_PRIORITY, MODULE_PRELOAD } from "~/src/lib/module-preloads"
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
 import { CLIENT_DIR, SERVER_DIR } from "~/scripts/build-output"

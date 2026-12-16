@@ -63,7 +63,7 @@ html:has([data-page-scroller]) {
 
 ## Type scale
 
-Use the named text utilities instead of raw sizes: `text-display-hero`, `text-display-gate`, `text-display-blast`, `text-headline-peak`, `text-headline-support`, `text-price`, `text-title-lg`, `text-title`, `text-statement`, `text-lead`, `text-body`, `text-body-sm`, `text-spec`, `text-label` and `text-code`. Each sets size, line height, letter spacing and, for headings, weight. `src/lib/cn.config.ts` registers them so `cn` keeps them when merging classes; `bun run generate:cn` rebuilds the lookup tables.
+Use the named text utilities instead of raw sizes: `text-display-hero`, `text-display-gate`, `text-display-blast`, `text-headline-peak`, `text-headline-support`, `text-price`, `text-title-lg`, `text-title`, `text-statement`, `text-lead`, `text-body`, `text-body-sm`, `text-spec`, `text-label` and `text-code`. Each sets size, line height, letter spacing and, for headings, weight. `src/presentation/theme/cn.config.ts` registers them so `cn` keeps them when merging classes; `bun run generate:cn` rebuilds the lookup tables.
 
 The small end of the scale has a floor: nothing a reader must read is set smaller than `text-label`.
 

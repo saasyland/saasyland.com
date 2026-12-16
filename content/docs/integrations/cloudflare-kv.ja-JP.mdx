@@ -9,9 +9,9 @@ metaDescription: "すべての環境が CACHE としてバインドする KV 名
 
 ## GitHub のスター数
 
-サイトに表示する GitHub のスター数で、`src/lib/github-stars.ts` に実装されています。
+サイトに表示する GitHub のスター数で、`src/integrations/github/github.stars.ts` に実装されています。
 
-- `readStarCount` は `github:<owner>/<repo>:stars` エントリーを読み取ります。サーバー関数 `getStarCount` とドキュメントの書き換え `rewriteStarCount`（`src/lib/github.rewrite.ts`）の両方がこれを呼びます。
+- `readStarCount` は `github:<owner>/<repo>:stars` エントリーを読み取ります。サーバー関数 `getStarCount` とドキュメントの書き換え `rewriteStarCount`（`src/integrations/github/github.rewrite.ts`）の両方がこれを呼びます。
 - エントリーがない場合は、タイムアウト <RepositoryFact name="starCountFetchTimeoutSeconds" unit="second" /> で GitHub API からリポジトリを取得し、スター数を返して `waitUntil` で KV に書き込みます。
 - <RepositoryFact name="starCountRefreshHours" unit="hour" />
   ごとに、`cloudflare.config.ts` の Cron Trigger（`STAR_COUNT_REFRESH_SCHEDULE`）が `src/server.ts` にある Worker の `scheduled`
@@ -24,7 +24,7 @@ metaDescription: "すべての環境が CACHE としてバインドする KV 名
 
 ## Polar の価格スナップショット
 
-`src/lib/polar-prices.ts` は、Polar から読み取ったプランの価格と地域割引を 1 つの JSON 値として `polar:prices` に保存します。Worker は、配信するすべてのページにこの価格を書き込みます。
+`src/integrations/polar/polar.price-snapshot.ts` は、Polar から読み取ったプランの価格と地域割引を 1 つの JSON 値として `polar:prices` に保存します。Worker は、配信するすべてのページにこの価格を書き込みます。
 
 - `readPriceSnapshot` は `PRICE_SNAPSHOT_CACHE_SECONDS` の `cacheTtl` でエントリーを読み取り、名前空間にエントリーがなければ `refreshPriceSnapshot` で Polar から直接読み取ります。
 - `refreshPriceSnapshot` は、Polar が製品または割引のイベントを送るたびに、`POLAR_EVENT_HANDLERS` の自身の要素を通じてエントリーを書き直します。

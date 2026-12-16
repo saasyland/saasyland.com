@@ -1,9 +1,9 @@
 import { spawn } from "bun"
 import process from "node:process"
 
-import { LOCAL_DATABASE_FILE_VARIABLE } from "~/src/integrations/drizzle-orm/drizzle.config"
+import { PACKAGE_EXECUTABLE, packageExecutable } from "~/src/platform/executables"
 
-import { PACKAGE_EXECUTABLE, packageExecutable } from "~/src/lib/executables"
+import { LOCAL_DATABASE_FILE_VARIABLE } from "~/src/integrations/drizzle-orm/drizzle.config"
 
 import { localDatabaseFile } from "~/scripts/local-database"
 

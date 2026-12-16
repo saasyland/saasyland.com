@@ -5,10 +5,10 @@ import { takeAnalyticsDataPoints } from "~/src/platform/testing/mocks/cloudflare
 import { ANALYTICS_ENTRANCE, ANALYTICS_EVENT, ANALYTICS_FIELDS } from "~/src/integrations/cloudflare/analytics-engine.constants"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { COUNTRY_HEADER, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
+import { COUNTRY_HEADER, FETCH_METADATA, FETCH_SITE, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 
-import { FETCH_METADATA, FETCH_SITE, countPageView, isCountedPath, pageViewOf, tierOf } from "~/src/lib/page-view-counter"
+import { countPageView, isCountedPath, pageViewOf, tierOf } from "~/src/lib/page-view-counter"
 
 import { ROUTES } from "~/src/routes"
 

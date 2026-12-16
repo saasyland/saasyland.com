@@ -6,7 +6,8 @@ import { authorized, withRateLimit } from "~/src/integrations/better-auth/auth.m
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { AppError, ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { AppError } from "~/src/modules/_core/utils/errors"
 import { INVITATION_MUTATION_KEYS } from "~/src/modules/invitation/invitation.constants"
 import { invitation } from "~/src/modules/invitation/invitation.schema"
 import type { Invitation } from "~/src/modules/invitation/invitation.types"

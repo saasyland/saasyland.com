@@ -3,11 +3,13 @@ import { globSync } from "node:fs"
 import process from "node:process"
 import * as zod from "zod"
 
+import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
+
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { deLocalizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
-import { MILLISECONDS_PER_SECOND } from "~/src/lib/duration"
-import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/executables"
+import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
+
 import type { PageHead } from "~/src/lib/page-head"
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
@@ -49,7 +51,7 @@ const NEWLINE = "\n"
 const BLOG_POSTS = `content/blog/*.${LOCALE}.mdx`
 const BLOG_MESSAGES = `messages/${LOCALE}/pages.blog.json`
 
-export const PAGE_SOURCES: readonly PageSources[] = [
+const PAGE_SOURCES: readonly PageSources[] = [
   {
     pathname: ROUTES.HOME,
     sources: [

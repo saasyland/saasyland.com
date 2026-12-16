@@ -10,9 +10,10 @@ import courses from "~/messages/en-US/pages.courses.json" with { type: "json" }
 import { BUILD_FILES_PATH_PREFIX } from "~/src/data/static-files"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 import { DOCS_CONTENT_ID, MARKETING_SECTION_IDS, SITE_MENU_BUTTON_ID, SITE_MENU_ID } from "~/src/data/navigation.constants"
-import { MILLISECONDS_PER_DAY } from "~/src/lib/duration"
-import { IDLE_FALLBACK_DELAY_MS } from "~/src/lib/interaction-preload"
-import { ENTRY_PRELOAD_PRIORITY, MODULE_PRELOAD } from "~/src/lib/module-preloads"
+
+import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
+
+import { ENTRY_PRELOAD_PRIORITY, IDLE_FALLBACK_DELAY_MS, MODULE_PRELOAD } from "~/src/modules/_core/constants/preload"
 import { PRESS_STYLE } from "~/src/integrations/react-aria/react-aria.styles"
 import { ROUTES } from "~/src/routes"
 import { TEST_COURSE, TEST_LESSONS } from "~/e2e/data/courses"

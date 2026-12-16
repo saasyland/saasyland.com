@@ -1,4 +1,4 @@
-import { MILLISECONDS_PER_SECOND, SECONDS_PER_HOUR } from "~/src/lib/duration"
+import { MILLISECONDS_PER_SECOND, SECONDS_PER_HOUR } from "~/src/modules/_core/constants/time"
 
 const EXPIRY_RADIX = 36
 

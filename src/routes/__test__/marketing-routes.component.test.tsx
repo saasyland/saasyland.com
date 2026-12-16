@@ -11,8 +11,11 @@ import { act, cleanup, render, screen, within } from "@testing-library/react"
 import { IntlProvider, createTranslator } from "use-intl"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { starCountQuery } from "~/src/integrations/github/github.star-query"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
+
+import { ROBOTS } from "~/src/modules/_core/constants/seo"
 
 import { COMPARED, type LandingNotes, NOTES, landingNotes, noteSummary } from "~/src/routes/__test__/fixtures/blog-notes"
 import { Route as SiteRoute } from "~/src/routes/_site"
@@ -31,8 +34,7 @@ import { REFUND_TERMS } from "~/src/data/refunds"
 import { STAR_COUNT_SLOT } from "~/src/data/repository-stars"
 import { SIDEBAR_COOKIE } from "~/src/data/sidebar"
 
-import { starCountQuery } from "~/src/lib/github"
-import { ROBOTS, SITE_STRUCTURED_DATA_HTML } from "~/src/lib/seo"
+import { SITE_STRUCTURED_DATA_HTML } from "~/src/lib/seo"
 
 import { comparedPostsQuery } from "~/src/presentation/components/custom/blog/compared-posts"
 import { DefaultNotFound } from "~/src/presentation/components/custom/default-not-found"

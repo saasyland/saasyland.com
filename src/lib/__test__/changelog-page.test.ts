@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vite-plus/test"
 
+import { CHANGELOG_DATE_FORMAT } from "~/src/integrations/fumadocs/fumadocs.constants"
+
 import { CHANGELOG_DAYS_PER_PAGE, CHANGELOG_FIRST_PAGE } from "~/src/data/changelog"
 
 import {
-  CHANGELOG_DATE_FORMAT,
   changelogDateName,
   changelogMonthOf,
   changelogPageCount,

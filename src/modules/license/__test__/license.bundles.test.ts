@@ -1,11 +1,10 @@
 import { API_LIMIT } from "@saasyland/stack/api"
 import { assert, describe, expect, it } from "vite-plus/test"
 
+import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import { SIGNED_BUNDLE_PATH, bundleObjectKey, signBundle, verifyBundle } from "~/src/modules/license/license.bundles"
 import { BUNDLE_ARCHIVE_EXTENSION, BUNDLE_PATH_PREFIX } from "~/src/modules/license/license.constants"
 import { createPlayback } from "~/src/modules/video/video.playback"
-
-import { MILLISECONDS_PER_SECOND } from "~/src/lib/duration"
 
 const SECRET = "a-test-secret-that-is-long-enough"
 const HOST = "saasyland.test"

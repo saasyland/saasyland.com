@@ -3,12 +3,11 @@ import { useState } from "react"
 import { type UseMutationOptions, useMutation } from "@tanstack/react-query"
 import { toast } from "sonner"
 
+import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import { RESEND_COOLDOWN_SECONDS } from "~/src/modules/verification/verification.constants"
 
 import { useCountdown } from "~/src/hooks/use-countdown"
 import { useErrorMessage } from "~/src/hooks/use-error-message"
-
-import { MILLISECONDS_PER_SECOND } from "~/src/lib/duration"
 
 type LinkResult = { readonly retryAfterSeconds: number; readonly sent: false } | { readonly sent: true }
 

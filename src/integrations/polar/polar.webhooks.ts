@@ -1,6 +1,6 @@
 import type { models, webhooks } from "@polar-sh/sdk/2026-10"
 
-import { POLAR_WEBHOOK_EVENT } from "~/src/integrations/polar/polar.events"
+import { POLAR_WEBHOOK_EVENT } from "~/src/integrations/polar/polar.boot"
 
 import { LICENSE_WEBHOOK_EVENTS } from "~/src/modules/license/license.constants"
 import { ORDER_WEBHOOK_EVENTS } from "~/src/modules/order/order.constants"
@@ -78,7 +78,7 @@ export const POLAR_EVENT_HANDLERS = [
       POLAR_WEBHOOK_EVENT.PRODUCT_UPDATED,
     ],
     handle: async () => {
-      const { refreshPriceSnapshot } = await import("~/src/lib/polar-prices")
+      const { refreshPriceSnapshot } = await import("~/src/integrations/polar/polar.price-snapshot")
       await refreshPriceSnapshot()
     },
   },

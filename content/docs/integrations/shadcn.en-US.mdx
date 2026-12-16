@@ -10,7 +10,7 @@ The primitives in `src/presentation/components/shadcn/` are shadcn/ui components
 
 ## Class names
 
-Import `cn` from `~/src/lib/cn`. Its configuration in `src/lib/cn.config.ts` registers the custom `text-*` type scale, so class merging keeps those classes; `bun run generate:cn` builds the lookup tables in `.source/cn-tables.ts`. Conditional classes use the object syntax:
+Import `cn` from `~/src/lib/cn`. Its configuration in `src/presentation/theme/cn.config.ts` registers the custom `text-*` type scale, so class merging keeps those classes; `bun run generate:cn` builds the lookup tables in `.source/cn-tables.ts`. Conditional classes use the object syntax:
 
 ```tsx
 className={cn("flex items-center gap-4 border-b", {

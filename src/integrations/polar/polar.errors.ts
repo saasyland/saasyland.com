@@ -1,7 +1,8 @@
 import { PolarClientError } from "@polar-sh/sdk"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { AppError, ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { AppError } from "~/src/modules/_core/utils/errors"
 
 export const isPolarStatus = (error: unknown, ...statuses: readonly number[]): error is PolarClientError =>
   error instanceof PolarClientError && statuses.includes(error.statusCode)

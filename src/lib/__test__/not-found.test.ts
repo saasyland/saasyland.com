@@ -1,10 +1,12 @@
 import { isNotFound, notFound } from "@tanstack/react-router"
 import { describe, expect, it } from "vite-plus/test"
 
-import { AppError, ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ROBOTS } from "~/src/modules/_core/constants/seo"
+import { AppError } from "~/src/modules/_core/utils/errors"
 
 import { notFoundHead, recordHead, rethrowAsNotFound } from "~/src/lib/not-found"
-import { ROBOTS, buildPageHead, buildTitle } from "~/src/lib/seo"
+import { buildPageHead, buildTitle } from "~/src/lib/seo"
 
 import enNotFoundMessages from "~/messages/en-US/errors.not-found.json"
 import plNotFoundMessages from "~/messages/pl-PL/errors.not-found.json"

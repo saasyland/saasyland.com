@@ -12,7 +12,9 @@ import { sendBatchEmails } from "~/src/integrations/resend/resend.utils"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { loadNamespace } from "~/src/integrations/use-intl/i18n.messages"
 
-import { AppError, ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
+import { AppError } from "~/src/modules/_core/utils/errors"
 import { afterRecipient, issueAudience } from "~/src/modules/newsletter-issue/newsletter-issue.audience"
 import {
   NEWSLETTER_ISSUE_BATCHES_PER_STEP,
@@ -29,7 +31,6 @@ import { newsletterIssueZodSchemas } from "~/src/modules/newsletter-issue/newsle
 import { newsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.schema"
 import { unsubscribeUrl } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.utils"
 
-import { MILLISECONDS_PER_SECOND } from "~/src/lib/duration"
 import { trustedRequestOrigin } from "~/src/lib/request-origin"
 
 import type issueMessages from "~/messages/en-US/emails.newsletter-issue-email.json"

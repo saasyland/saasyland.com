@@ -9,14 +9,13 @@ import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
 import { FIRST_USE, LICENSE_STATUS, LICENSE_TIER, REFUND_ELIGIBILITY } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
 import { userLicenseQuery } from "~/src/modules/license/use-cases/get-user-license"
 import { user } from "~/src/modules/user/user.schema"
 
 import { REFUND_TERMS } from "~/src/data/refunds"
-
-import { MILLISECONDS_PER_DAY } from "~/src/lib/duration"
 
 const ADMIN_USER_ID = "01900000-0000-7000-8000-000000000011"
 const BUYER_ID = "01900000-0000-7000-8000-000000000012"

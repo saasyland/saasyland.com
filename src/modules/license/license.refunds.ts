@@ -1,9 +1,8 @@
+import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
 import { FIRST_USE, type FirstUse, REFUND_ELIGIBILITY } from "~/src/modules/license/license.constants"
 import type { License } from "~/src/modules/license/license.types"
 
 import { REFUND_TERMS } from "~/src/data/refunds"
-
-import { MILLISECONDS_PER_DAY } from "~/src/lib/duration"
 
 type UseRecords = Pick<License["select"], "deliveredAt" | "lessonOpenedAt">
 

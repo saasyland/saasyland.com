@@ -49,7 +49,9 @@ import { FEATURE_STATUS } from "~/src/data/navigation.constants"
 import { REFUND_TERMS } from "~/src/data/refunds"
 
 import type { openCheckoutOverlay } from "~/src/lib/checkout-overlay"
-import { TIER_FEATURE_VALUES, tierFeatureStatuses } from "~/src/lib/tier-features"
+import { tierFeatureStatuses } from "~/src/lib/tier-features"
+
+import { TIER_FEATURE_VALUES } from "~/src/presentation/components/custom/pricing"
 
 import authSessionMessages from "~/messages/en-US/auth.session.json"
 import checkoutButtonMessages from "~/messages/en-US/components.custom.checkout-button.json"

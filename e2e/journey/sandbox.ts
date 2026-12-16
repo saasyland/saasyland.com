@@ -9,8 +9,9 @@ import { createRefundsService } from "@polar-sh/sdk/2026-10/services/refunds"
 import * as zod from "zod"
 
 import { POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
-import { POLAR_SERVER } from "~/src/integrations/polar/polar.hosts"
-import { MILLISECONDS_PER_SECOND } from "~/src/lib/duration"
+import { POLAR_SERVER } from "~/src/integrations/polar/polar.boot"
+
+import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import { JOURNEY_SETTINGS } from "~/e2e/journey/settings"
 
 const REFUND_REASON: models.RefundCreate["reason"] = "customer_request"

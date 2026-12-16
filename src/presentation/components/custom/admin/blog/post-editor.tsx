@@ -9,11 +9,13 @@ import { useFormatter, useTranslations } from "use-intl/react"
 import { parse } from "yaml"
 import * as zod from "zod"
 
+import { POST_PUBLISH, POST_SAVE } from "~/src/integrations/github/github.constants"
 import { validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
-import { LOCALIZED_TEXT_MAX_LENGTH, type LocalizedText } from "~/src/modules/_core/utils/localized-text"
+import { LOCALIZED_TEXT_MAX_LENGTH } from "~/src/modules/_core/constants/localized-text"
+import { type LocalizedText } from "~/src/modules/_core/utils/localized-text"
 import { localeField } from "~/src/modules/_core/utils/zod-fields"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
@@ -23,15 +25,7 @@ import { ADMIN_PAGE_CLASS } from "~/src/data/admin"
 import { BLOG_AUTHOR, BLOG_TAGS, type BlogTag } from "~/src/data/blog"
 
 import { isFilled } from "~/src/lib/localized-form"
-import {
-  POST_PUBLISH,
-  POST_SAVE,
-  type PostEditorData,
-  postEditorQuery,
-  publishPostMutation,
-  publishStatusQuery,
-  savePostDraftMutation,
-} from "~/src/lib/post-editor"
+import { type PostEditorData, postEditorQuery, publishPostMutation, publishStatusQuery, savePostDraftMutation } from "~/src/lib/post-editor"
 import { formatPost, joinPost, mergeEditedBody, splitPost, writeFrontmatter } from "~/src/lib/post-mdx"
 
 import { Button } from "~/src/presentation/components/shadcn/button"

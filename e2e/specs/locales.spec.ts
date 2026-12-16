@@ -4,7 +4,8 @@ import * as zod from "zod"
 
 import navigationMessages from "~/messages/en-US/components.custom.navigation.json" with { type: "json" }
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
-import { getLocaleName } from "~/src/modules/_core/constants/locale"
+
+import { getLocaleName } from "~/src/modules/_core/utils/locale"
 import { expect, test } from "~/e2e/fixtures/test"
 
 const legalPages = ["privacy", "terms", "refunds", "licence"] as const

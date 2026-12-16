@@ -81,7 +81,7 @@ The buyer gives the consent to immediate supply on Polar's checkout, and this fi
 
 - **Type**: checkbox.
 - **Slug**: <RepositoryFact name="licenseWithdrawalConsentField" />, `LICENSE_CHECKOUT_FIELD.WITHDRAWAL_CONSENT` in `src/modules/license/license.constants.ts`. The order stores the ticked box under this key in `custom_field_data`.
-- **Label**: exactly `WITHDRAWAL_CONSENT_FIELD.label` from `src/lib/polar.ts`, the English sentence built from `REFUND_TERMS.WITHDRAWAL_DAYS` that ends with a Markdown link to the production Refund Policy.
+- **Label**: exactly `WITHDRAWAL_CONSENT_FIELD.label` from `src/integrations/polar/polar.verify.ts`, the English sentence built from `REFUND_TERMS.WITHDRAWAL_DAYS` that ends with a Markdown link to the production Refund Policy.
 - **Name**: your choice; `WITHDRAWAL_CONSENT_FIELD.name` is the one the code suggests, and `polar:verify` does not check it.
 - **Required** on each of the three products. Other fields the products ask for may stay.
 
@@ -95,7 +95,7 @@ Polar shows its checkout in the language `createCheckout` asks for only while ch
 
 ## Tax behaviour
 
-The pricing cards say that prices are in US dollars, that VAT is included in the EU and that sales tax is added at checkout in the US, Canada and India. Polar charges tax that way when the organisation's default tax behaviour is location-based, so set it to that in the organisation's settings. The API returns it as `default_tax_behavior` on the organisation, and `polar:verify` fails while it is not `location` (`POLAR_TAX_BEHAVIOR.LOCATION` in `src/lib/polar.ts`).
+The pricing cards say that prices are in US dollars, that VAT is included in the EU and that sales tax is added at checkout in the US, Canada and India. Polar charges tax that way when the organisation's default tax behaviour is location-based, so set it to that in the organisation's settings. The API returns it as `default_tax_behavior` on the organisation, and `polar:verify` fails while it is not `location` (`POLAR_TAX_BEHAVIOR.LOCATION` in `src/integrations/polar/polar.constants.ts`).
 
 ## Embedding
 

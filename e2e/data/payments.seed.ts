@@ -1,4 +1,4 @@
-import { MILLISECONDS_PER_DAY } from "~/src/lib/duration"
+import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
 import { userStatement } from "~/e2e/data/auth.seed"
 import {
   TEST_BUYER_ORDERS,

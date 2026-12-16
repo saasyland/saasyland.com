@@ -15,7 +15,8 @@ import navigationMessages from "~/messages/en-US/components.custom.navigation.js
 import navigationAuthMessages from "~/messages/en-US/navigation.auth.json" with { type: "json" }
 import polishNavigationMessages from "~/messages/pl-PL/components.custom.navigation.json" with { type: "json" }
 import polishNavigationAuthMessages from "~/messages/pl-PL/navigation.auth.json" with { type: "json" }
-import { MILLISECONDS_PER_SECOND } from "~/src/lib/duration"
+
+import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 
 const [, customer] = TEST_ACCOUNTS
 const PASSWORD = "StrongPassword123!"

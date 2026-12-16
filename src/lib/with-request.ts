@@ -3,7 +3,8 @@ import { createMiddleware } from "@tanstack/react-start"
 import { getRequest } from "@tanstack/react-start/server"
 import * as zod from "zod"
 
-import { AppError, ERROR_CODES, type ErrorCode } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES, type ErrorCode } from "~/src/modules/_core/constants/errors"
+import { AppError } from "~/src/modules/_core/utils/errors"
 
 const TRANSLATION_KEY_CODES: ReadonlySet<ErrorCode> = new Set([ERROR_CODES.AUTH_API_ERROR])
 

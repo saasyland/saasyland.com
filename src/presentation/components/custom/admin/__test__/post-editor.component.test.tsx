@@ -5,14 +5,12 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 
 import { fill } from "~/src/platform/testing/lib/fill"
 
-import { GITHUB_PULL_REQUEST_STATE } from "~/src/integrations/github-app/github-app.constants"
+import { GITHUB_PULL_REQUEST_STATE, POST_PUBLISH, POST_SAVE } from "~/src/integrations/github/github.constants"
 import { formattedText, matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { BLOG_AUTHOR, BLOG_TAG } from "~/src/data/blog"
 
 import {
-  POST_PUBLISH,
-  POST_SAVE,
   type PostEditorData,
   type PublishStatus,
   type publishPostMutation,

@@ -9,7 +9,7 @@ metaDescription: "Polar から読み込む管理画面の製品。作成、編�
 
 ## Polar のカタログ
 
-製品は Polar が管理しています。Core、Complete、Agency の各プランと、組織にあるそれ以外の製品です。`/admin/products` は、アクセスのたびに `src/lib/polar-catalogue.ts` の `getPolarProducts` で製品を読み込みます。これは `authorized({ product: ["read"] })` で保護されたサーバー関数です。SDK の製品サービス（`src/integrations/polar/polar.config.ts` の `polar.products`）で組織の製品をページごとに名前順で取得し、`POLAR_ACCESS_TOKEN` に `products:read` スコープが必要です（[Polar の設定](/docs/getting-started/polar-setup)を参照）。
+製品は Polar が管理しています。Core、Complete、Agency の各プランと、組織にあるそれ以外の製品です。`/admin/products` は、アクセスのたびに `src/integrations/polar/polar.products.ts` の `getPolarProducts` で製品を読み込みます。これは `authorized({ product: ["read"] })` で保護されたサーバー関数です。SDK の製品サービス（`src/integrations/polar/polar.config.ts` の `polar.products`）で組織の製品をページごとに名前順で取得し、`POLAR_ACCESS_TOKEN` に `products:read` スコープが必要です（[Polar の設定](/docs/getting-started/polar-setup)を参照）。
 
 製品ごとに、次の内容を返します。
 
@@ -48,7 +48,7 @@ Polar がリクエストを拒否するか失敗すると、`getPolarProducts` �
 
 ## 作成、編集、アーカイブ
 
-このページは `src/lib/polar-catalogue.ts` の 3 つのサーバー関数で Polar の製品を変更します。どれも入力を `polarProductZodSchemas` で検証し、`POLAR_ACCESS_TOKEN` に `products:write` スコープが必要です。
+このページは `src/integrations/polar/polar.products.ts` の 3 つのサーバー関数で Polar の製品を変更します。どれも入力を `polarProductZodSchemas` で検証し、`POLAR_ACCESS_TOKEN` に `products:write` スコープが必要です。
 
 - `createPolarProduct`（`product: ["create"]`）はページヘッダーの **新しい製品** から呼ばれ、名前、説明、ステータス（公開、非公開、下書き）と、`DEFAULT_CURRENCY_CODE` 建てで一度だけ支払う固定価格を 1 つ持つ製品を作成します。Polar の最低価格（最小通貨単位の `POLAR_MINIMUM_PRICE_AMOUNT`）を下回る価格は、Polar に届く前に拒否されます。
 - `updatePolarProduct`（`product: ["update"]`）は各行のメニューの **編集** から呼ばれ、名前、説明、ステータスを保存します。
@@ -60,7 +60,7 @@ Polar がリクエストを拒否するか失敗すると、`getPolarProducts` �
 
 ## 割引コード [#discount-codes]
 
-`/admin/discounts`（`src/routes/admin.discounts.index.tsx`）は、Polar の組織の割引コードを一覧表示し、作成と削除を行います。使うのは `src/lib/polar-discounts.ts` の 3 つのサーバー関数で、`POLAR_ACCESS_TOKEN` に `discounts:write` スコープが必要です。
+`/admin/discounts`（`src/routes/admin.discounts.index.tsx`）は、Polar の組織の割引コードを一覧表示し、作成と削除を行います。使うのは `src/integrations/polar/polar.discounts.ts` の 3 つのサーバー関数で、`POLAR_ACCESS_TOKEN` に `discounts:write` スコープが必要です。
 
 - `getPolarDiscounts`（`product: ["read"]`）は組織の割引を読み込み、コードのあるものだけを残します。API からしか適用できないコードなしの割引は、コードではありません。各行には、コードの割引内容（割合、または通貨ごとの固定額）、対象の支払い（最初の支払い、すべての支払い、またはサブスクリプションの数か月分）、上限に対する使用回数、最終日、ステータスを表示します。ステータスは `src/integrations/polar/polar.constants.ts` の `POLAR_DISCOUNT_STATUS` に従い、有効、開始前、上限到達、期限切れのいずれかです。Polar が拒否するか失敗すると、ページはその旨と確認すべきスコープを表示します。
 - `createPolarDiscount`（`product: ["create"]`）は **新しい割引コード** から呼ばれ、名前、コード、整数の割合または `DEFAULT_CURRENCY_CODE` 建ての固定額、対象の支払いを指定してコードを作成します。必要に応じて使用回数の上限と最終日も設定でき、最終日は管理者のタイムゾーンの深夜に終わります。`polarDiscountZodSchemas.createDiscount` は Polar のルールに沿ってコードを検証し（`POLAR_DISCOUNT_CODE_MIN_LENGTH` から `POLAR_DISCOUNT_CODE_MAX_LENGTH` 文字の英数字）、フォームはほかの割引が使っているコードを拒否します。

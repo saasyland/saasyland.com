@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 
-import { MILLISECONDS_PER_SECOND } from "~/src/lib/duration"
+import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 
 export const useCountdown = (): { readonly remainingSeconds: number; readonly start: (seconds: number) => void } => {
   const [countdown, setCountdown] = useState({ seconds: 0 })

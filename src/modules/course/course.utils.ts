@@ -4,21 +4,23 @@ import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { FIRST_POSITION } from "~/src/modules/_core/constants/ordering"
 import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
+import {
+  type BreadcrumbItem,
+  HOME_BREADCRUMB,
+  ORGANIZATION,
+  SCHEMA_CONTEXT,
+  type StructuredDataNode,
+  WEB_PAGE_TYPE,
+} from "~/src/modules/_core/constants/seo"
+import { MILLISECONDS_PER_MINUTE } from "~/src/modules/_core/constants/time"
 import { COURSE_MODE, COURSE_OFFER_CATEGORY } from "~/src/modules/course/course.constants"
 import { COURSE_COVER_SIZE, courseCoverImage, coverContentType } from "~/src/modules/course/course.cover"
 import type { Course } from "~/src/modules/course/course.types"
 import { COURSE_ACCESS_GRANTS, GUEST, hasLessonAccess } from "~/src/modules/lesson/lesson.access"
 import { LESSON_ACCESS, LESSON_FORMAT } from "~/src/modules/lesson/lesson.constants"
 
-import { MILLISECONDS_PER_MINUTE } from "~/src/lib/duration"
 import {
-  type BreadcrumbItem,
-  HOME_BREADCRUMB,
-  ORGANIZATION,
-  SCHEMA_CONTEXT,
   type ShareImage,
-  type StructuredDataNode,
-  WEB_PAGE_TYPE,
   absoluteUrl,
   breadcrumbList,
   buildWebPageStructuredData,

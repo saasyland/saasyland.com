@@ -5,7 +5,7 @@ import { Link, useNavigate } from "@tanstack/react-router"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
-import { isPolarCheckoutTranslated } from "~/src/integrations/polar/polar.constants"
+import { isPolarCheckoutTranslated } from "~/src/integrations/polar/polar.utils"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { LICENSE_QUERY_KEYS, type LicenseTier } from "~/src/modules/license/license.constants"

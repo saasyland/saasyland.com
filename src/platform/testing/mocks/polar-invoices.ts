@@ -4,8 +4,8 @@ import type { models } from "@polar-sh/sdk/2026-10"
 
 import { type Endpoint, notFound, refuse, resourceId, respond } from "~/src/platform/testing/mocks/polar-http"
 
+import { polarCheckoutOrigin } from "~/src/integrations/polar/polar.boot"
 import { POLAR_ORDER_STATUS, POLAR_SCOPE } from "~/src/integrations/polar/polar.constants"
-import { polarCheckoutOrigin } from "~/src/integrations/polar/polar.hosts"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 

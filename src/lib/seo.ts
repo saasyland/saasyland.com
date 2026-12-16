@@ -1,56 +1,35 @@
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { deLocalizePathname, localeLinks, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
-import { CONTENT_TYPE, ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import {
+  type BreadcrumbItem,
+  HOME_BREADCRUMB,
+  NOFOLLOW,
+  ORGANIZATION,
+  ORGANIZATION_ID,
+  ROBOTS,
+  SCHEMA_CONTEXT,
+  SEARCH_SNIPPET_COLUMNS,
+  SITE_ICONS,
+  SOCIAL_IMAGE,
+  SOCIAL_IMAGE_DIRECTORY,
+  SOCIAL_IMAGE_FORMAT,
+  type StructuredDataNode,
+  WEBSITE_ID,
+  WEB_MANIFEST,
+  WEB_PAGE_TYPE,
+  type WebPageType,
+} from "~/src/modules/_core/constants/seo"
 
-import { IMAGES_PATH_PREFIX } from "~/src/data/static-files"
 import { THEME } from "~/src/presentation/theme"
 
 import { toScriptJson } from "~/src/lib/script-json"
 
-import { APP_GITHUB_OWNER_URL, APP_INSTAGRAM_URL, APP_NAME, APP_URL, CONTACT_EMAIL } from "~/src/presentation/branding"
+import { APP_NAME, APP_URL } from "~/src/presentation/branding"
 import { ROUTES, isRequestRenderedRoute } from "~/src/routes"
 
-export const NOFOLLOW = "nofollow"
-
-export const ROBOTS = {
-  FULL_PREVIEWS: "max-image-preview:large, max-snippet:-1, max-video-preview:-1",
-  NOINDEX: "noindex",
-  NOINDEX_NOFOLLOW: "noindex, nofollow",
-} as const
-
-const SOCIAL_IMAGE_DIRECTORY = `${IMAGES_PATH_PREFIX}og`
-const SOCIAL_IMAGE_FORMAT = "png"
 const HOME_IMAGE_NAME = "/index"
-
-export const SOCIAL_IMAGE = {
-  FORMAT: SOCIAL_IMAGE_FORMAT,
-  HEIGHT: 630,
-  SITE_PATH: `${SOCIAL_IMAGE_DIRECTORY}/site.${SOCIAL_IMAGE_FORMAT}`,
-  TWITTER_CARD: "summary_large_image",
-  TYPE: `image/${SOCIAL_IMAGE_FORMAT}`,
-  WIDTH: 1200,
-} as const
-
-export const ORGANIZATION_LOGO = {
-  PATH: `${IMAGES_PATH_PREFIX}logo.${SOCIAL_IMAGE_FORMAT}`,
-  SIZE: 512,
-} as const
-
-const FAVICON_SIZE = { DESKTOP: 32, SEARCH_RESULT: 48, TAB: 16 } as const
-
-export const SITE_ICONS = {
-  APPLE_TOUCH: { PATH: `/apple-touch-icon.${SOCIAL_IMAGE_FORMAT}`, SIZE: 180 },
-  FAVICON: {
-    PATH: "/favicon.ico",
-    SIZES: [FAVICON_SIZE.TAB, FAVICON_SIZE.DESKTOP, FAVICON_SIZE.SEARCH_RESULT],
-    TYPE: CONTENT_TYPE.ICO,
-  },
-  MANIFEST: [{ PATH: `${IMAGES_PATH_PREFIX}icon-192.${SOCIAL_IMAGE_FORMAT}`, SIZE: 192 }, ORGANIZATION_LOGO],
-  SVG: { PATH: "/icon.svg", TYPE: CONTENT_TYPE.SVG },
-} as const
-
-export const WEB_MANIFEST = { PATH: "/manifest.webmanifest", TYPE: CONTENT_TYPE.WEB_MANIFEST } as const
 
 export const iconSizes = (size: number): string => `${String(size)}x${String(size)}`
 
@@ -100,13 +79,6 @@ const TITLE_SEPARATORS: Record<SupportedLocale, string> = {
   "pt-BR": " – ",
   "uk-UA": " – ",
 }
-
-export const SEARCH_SNIPPET_COLUMNS = {
-  DESCRIPTION: 155,
-  MIN_DESCRIPTION: 70,
-  MIN_TITLE: 30,
-  TITLE: 60,
-} as const
 
 const WIDE_CHARACTER = /[\p{Script=Han}\p{Script=Hangul}\u3000-\u30FF\uFF00-\uFF60]/u
 
@@ -363,54 +335,6 @@ export const pageHead =
   ({ loaderData }: { loaderData?: PageLoaderData | undefined }) =>
     buildPageHead({ ...loaderData?.metadata, locale: loaderData?.locale, pathname })
 
-export type StructuredDataNode = Record<string, unknown>
-
-export const SCHEMA_CONTEXT = "https://schema.org"
-
-export const SCHEMA_AVAILABILITY = {
-  IN_STOCK: `${SCHEMA_CONTEXT}/InStock`,
-} as const
-
-export const SCHEMA_APPLICATION_CATEGORY = {
-  DEVELOPER: "DeveloperApplication",
-} as const
-
-export const SCHEMA_ITEM_CONDITION = {
-  NEW: `${SCHEMA_CONTEXT}/NewCondition`,
-} as const
-
-export const SCHEMA_RETURN_POLICY = {
-  FINITE_RETURN_WINDOW: `${SCHEMA_CONTEXT}/MerchantReturnFiniteReturnWindow`,
-  FREE_RETURN: `${SCHEMA_CONTEXT}/FreeReturn`,
-  FULL_REFUND: `${SCHEMA_CONTEXT}/FullRefund`,
-} as const
-
-export const ORGANIZATION_ID = `${APP_URL}/#organization`
-
-export const ORGANIZATION: StructuredDataNode = {
-  "@id": ORGANIZATION_ID,
-  "@type": "Organization",
-  email: CONTACT_EMAIL,
-  logo: {
-    "@type": "ImageObject",
-    height: ORGANIZATION_LOGO.SIZE,
-    url: `${APP_URL}${ORGANIZATION_LOGO.PATH}`,
-    width: ORGANIZATION_LOGO.SIZE,
-  },
-  name: APP_NAME,
-  sameAs: [APP_GITHUB_OWNER_URL, APP_INSTAGRAM_URL],
-  url: APP_URL,
-}
-
-export const ORGANIZATION_REFERENCE: StructuredDataNode = { "@id": ORGANIZATION_ID, "@type": "Organization", name: APP_NAME, url: APP_URL }
-
-export interface BreadcrumbItem {
-  readonly name: string
-  readonly pathname: string
-}
-
-export const HOME_BREADCRUMB: BreadcrumbItem = { name: APP_NAME, pathname: ROUTES.HOME }
-
 export const breadcrumbList = ({
   baseUrl,
   items,
@@ -433,8 +357,6 @@ export const toStructuredDataHtml = (data: StructuredDataNode): { __html: string
   __html: toScriptJson(data),
 })
 
-export const WEBSITE_ID = `${APP_URL}/#website`
-
 const WEBSITE: StructuredDataNode = {
   "@id": WEBSITE_ID,
   "@type": "WebSite",
@@ -444,13 +366,6 @@ const WEBSITE: StructuredDataNode = {
 }
 
 export const SITE_STRUCTURED_DATA_HTML = toStructuredDataHtml({ "@context": SCHEMA_CONTEXT, "@graph": [ORGANIZATION, WEBSITE] })
-
-export const WEB_PAGE_TYPE = {
-  COLLECTION: "CollectionPage",
-  WEB_PAGE: "WebPage",
-} as const
-
-export type WebPageType = (typeof WEB_PAGE_TYPE)[keyof typeof WEB_PAGE_TYPE]
 
 interface WebPageStructuredDataInput {
   readonly about?: readonly StructuredDataNode[]

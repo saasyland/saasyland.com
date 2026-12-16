@@ -2,7 +2,7 @@ import type { JSX } from "react"
 
 import { useNavigate } from "@tanstack/react-router"
 
-import { PERIODS, type Period } from "~/src/modules/_core/utils/time-series"
+import { PERIODS, type Period } from "~/src/modules/_core/constants/time-series"
 
 import { RangePicker } from "~/src/presentation/components/custom/admin/dashboard/time-series-chart"
 

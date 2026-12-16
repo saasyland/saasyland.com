@@ -39,7 +39,7 @@ La chiave dell’elenco memorizza l’input già analizzato, quindi `getCoursesP
 
 Una query il cui risultato è lo stesso per ogni visitatore, chiunque abbia effettuato l’accesso, dichiara `meta: { public: true }`:
 
-```ts title="src/lib/github.ts"
+```ts title="src/integrations/github/github.star-query.ts"
 export const starCountQuery = queryOptions({
   gcTime: STAR_COUNT_REFRESH_AFTER_MS,
   meta: { public: true },

@@ -6,8 +6,8 @@ import { useTranslations } from "use-intl/react"
 
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
+import { PREVIEW_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 import { localize } from "~/src/modules/_core/utils/localized-text"
-import { PREVIEW_PAGE_SIZE } from "~/src/modules/_core/utils/pagination"
 import type { LessonProgress } from "~/src/modules/lesson-progress/lesson-progress.types"
 import { courseProgressQuery } from "~/src/modules/lesson-progress/use-cases/get-course-progress"
 

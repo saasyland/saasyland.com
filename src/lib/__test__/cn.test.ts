@@ -6,8 +6,9 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
 
+import config from "~/src/presentation/theme/cn.config"
+
 import { cn } from "~/src/lib/cn"
-import config from "~/src/lib/cn.config"
 
 import tables from "~/.source/cn-tables"
 
@@ -17,7 +18,11 @@ describe("cn helper", () => {
   it("uses current full compiled tables for every class group and stylesheet theme", async () => {
     const outputDirectory = await mkdtemp(join(tmpdir(), "cn-"))
     try {
-      const { fullConfig } = await build({ config: "src/lib/cn.config.ts", full: true, out: join(outputDirectory, "cn-tables.ts") })
+      const { fullConfig } = await build({
+        config: "src/presentation/theme/cn.config.ts",
+        full: true,
+        out: join(outputDirectory, "cn-tables.ts"),
+      })
       const { tables: expected } = compileToTables(fullConfig)
 
       expect(tables).toEqual(expected)

@@ -2,6 +2,8 @@ import { basename } from "node:path"
 import process from "node:process"
 import * as zod from "zod"
 
+import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
+
 import {
   ADVISORY_SEVERITY,
   AUDIT_EXCEPTIONS,
@@ -10,8 +12,6 @@ import {
   type AuditException,
   BLOCKING_SEVERITIES,
 } from "~/src/data/dependency-audit"
-
-import { MILLISECONDS_PER_DAY } from "~/src/lib/duration"
 
 import { FAILURE_EXIT_CODE, runCommand } from "~/scripts/run-command"
 

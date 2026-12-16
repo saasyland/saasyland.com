@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, rmSync, symlinkSync } from "node:fs"
 import { delimiter, join } from "node:path"
 import process from "node:process"
 
-import { SYSTEM_DIRECTORIES } from "../src/data/system-directories.ts"
+import { SYSTEM_DIRECTORIES } from "../src/platform/executables.ts"
 import { readDependencies } from "./dependencies.ts"
 import { FAILURE_EXIT_CODE, runCommand } from "./run-command.ts"
 import { type SkillsLock, readSkillsLock, skillPackageVersions, writeRecordedVersions } from "./skills-lock.ts"

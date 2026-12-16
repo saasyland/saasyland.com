@@ -1,6 +1,6 @@
 import type { PolarEmbedCheckout } from "@polar-sh/checkout/embed"
 
-export const CHECKOUT_OVERLAY_GRACE_MS = 10_000
+import { CHECKOUT_OVERLAY_GRACE_MS } from "~/src/modules/order/order.constants"
 
 type CheckoutTheme = NonNullable<NonNullable<Parameters<typeof PolarEmbedCheckout.create>[1]>["theme"]>
 

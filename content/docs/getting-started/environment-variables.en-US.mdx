@@ -36,7 +36,7 @@ Only `test` declares `CLOUDFLARE_ANALYTICS_TOKEN` and the three `GITHUB_APP_` ke
 Some settings are code, not environment variables:
 
 - `src/presentation/branding/index.ts`: the application name, `APP_DOMAIN` (the canonical URL is `https://` plus that domain), the preview host `APP_PREVIEW_DOMAIN`, contact addresses and the GitHub repository.
-- `src/modules/_core/constants/api.ts`: the preview and production hosts (`DEPLOYED_HOSTS`, read from `APP_PREVIEW_DOMAIN` and `APP_DOMAIN`), which Better Auth and newsletter links accept (`appHostsForMode`) and the deploy scripts check after a deploy.
+- `src/modules/_core/constants/api.ts`: the preview and production hosts (`DEPLOYED_HOSTS`, read from `APP_PREVIEW_DOMAIN` and `APP_DOMAIN`), which Better Auth and newsletter links accept (`appHostsForMode`, `src/platform/hosts.ts`) and the deploy scripts check after a deploy.
 - `cloudflare.config.ts`: the Worker of each mode with its name, its custom domains, which `src/__test__/cloudflare-config.test.ts` keeps equal to `DEPLOYED_HOSTS`, the D1 and KV IDs and the R2 bucket names.
 
 ## Provider callbacks

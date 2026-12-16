@@ -11,7 +11,7 @@ import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { loadNamespace } from "~/src/integrations/use-intl/i18n.messages"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
-import { fromMinorUnits } from "~/src/modules/_core/constants/currency"
+import { fromMinorUnits } from "~/src/modules/_core/utils/currency"
 import { holdsCourseAccess } from "~/src/modules/lesson/lesson.access"
 import { LICENSE_EMAIL_PURPOSE, type LicenseTier } from "~/src/modules/license/license.constants"
 import { refundDeadline } from "~/src/modules/license/license.refunds"

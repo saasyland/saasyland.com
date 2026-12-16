@@ -15,6 +15,7 @@ import { EMAIL_HEADER, ONE_CLICK_UNSUBSCRIBE } from "~/src/integrations/resend/r
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import { AUDIT_LOG_ACTION } from "~/src/modules/audit-log/audit-log.constants"
 import { auditLog } from "~/src/modules/audit-log/audit-log.schema"
 import {
@@ -28,8 +29,6 @@ import { sendNewsletterIssue, sendNewsletterIssueMutation } from "~/src/modules/
 import { NEWSLETTER_STATUS, NEWSLETTER_TOKEN_LENGTH } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 import { newsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.schema"
 import { rateLimit } from "~/src/modules/rate-limit/rate-limit.schema"
-
-import { MILLISECONDS_PER_SECOND } from "~/src/lib/duration"
 
 vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
 

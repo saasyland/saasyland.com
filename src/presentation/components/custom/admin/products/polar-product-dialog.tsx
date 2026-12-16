@@ -7,23 +7,21 @@ import { Plus } from "lucide-react"
 import { toast } from "sonner"
 import { useFormatter, useLocale, useTranslations } from "use-intl/react"
 
-import { POLAR_PRODUCT_NAME_MIN_LENGTH, POLAR_PRODUCT_VISIBILITY } from "~/src/integrations/polar/polar.constants"
-import { fieldErrorMessage, isFieldInvalid, validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
-import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
-
-import { CURRENCY_FORMAT, DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
-
-import { useErrorMessage } from "~/src/hooks/use-error-message"
-
+import { POLAR_PRODUCTS_QUERY_KEY, POLAR_PRODUCT_NAME_MIN_LENGTH, POLAR_PRODUCT_VISIBILITY } from "~/src/integrations/polar/polar.constants"
 import {
-  POLAR_PRODUCTS_QUERY_KEY,
   POLAR_PRODUCT_MINIMUM_PRICE,
   type PolarCatalogueProduct,
   type PolarProducts,
   createPolarProductMutation,
   polarProductZodSchemas,
   updatePolarProductMutation,
-} from "~/src/lib/polar-catalogue"
+} from "~/src/integrations/polar/polar.products"
+import { fieldErrorMessage, isFieldInvalid, validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
+import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
+
+import { CURRENCY_FORMAT, DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
+
+import { useErrorMessage } from "~/src/hooks/use-error-message"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import {

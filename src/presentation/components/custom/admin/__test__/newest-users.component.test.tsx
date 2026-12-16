@@ -1,7 +1,7 @@
 import { screen, within } from "@testing-library/react"
 import { describe, expect, it } from "vite-plus/test"
 
-import { PREVIEW_PAGE_SIZE } from "~/src/modules/_core/utils/pagination"
+import { PREVIEW_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 import { getUsersPageQuery } from "~/src/modules/user/use-cases/get-users"
 import type { User } from "~/src/modules/user/user.types"
 

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vite-plus/test"
 
 import { createSocialCardRenderer } from "~/src/integrations/takumi/takumi.render"
 
-import { ORGANIZATION_LOGO, SITE_ICONS, SOCIAL_IMAGE } from "~/src/lib/seo"
+import { ORGANIZATION_LOGO, SITE_ICONS, SOCIAL_IMAGE } from "~/src/modules/_core/constants/seo"
 
 const PNG_SIGNATURE = Buffer.from("89504E470D0A1A0A", "hex")
 const WIDTH_OFFSET = 16

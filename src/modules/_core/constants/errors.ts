@@ -11,13 +11,3 @@ export const ERROR_CODES = {
 } as const
 
 export type ErrorCode = (typeof ERROR_CODES)[keyof typeof ERROR_CODES]
-
-export class AppError extends Error {
-  public readonly code: ErrorCode
-
-  public constructor(code: ErrorCode, message: string = code) {
-    super(message)
-    this.name = "AppError"
-    this.code = code
-  }
-}

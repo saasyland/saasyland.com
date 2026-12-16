@@ -2,9 +2,9 @@ import { readFile } from "node:fs/promises"
 import process from "node:process"
 import { parseEnv } from "node:util"
 
-import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { verifyPolar } from "~/src/integrations/polar/polar.verify"
 
-import { verifyPolar } from "~/src/lib/polar"
+import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
 import { scriptArguments } from "~/scripts/run-command"
 

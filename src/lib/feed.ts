@@ -1,6 +1,8 @@
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { deLocalizePathname, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
+import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
+
 import { BLOG_ARCHIVE } from "~/src/data/blog"
 
 import type { PageHead } from "~/src/lib/page-head"
@@ -9,8 +11,6 @@ import { escapeXml } from "~/src/lib/sitemap"
 
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
-
-export const BLOG_FEED_TYPE = "application/rss+xml"
 
 const ATOM_NAMESPACE = "http://www.w3.org/2005/Atom"
 const DUBLIN_CORE_NAMESPACE = "http://purl.org/dc/elements/1.1/"
@@ -35,7 +35,7 @@ export const blogFeedLinks = (blog: { readonly locale: SupportedLocale; readonly
 
   const { locale, title } = blog
 
-  return [{ href: blogFeedUrl(locale), rel: "alternate", title: buildTitle({ locale, title }), type: BLOG_FEED_TYPE }]
+  return [{ href: blogFeedUrl(locale), rel: "alternate", title: buildTitle({ locale, title }), type: CONTENT_TYPE.RSS }]
 }
 
 const pathOf = ({ canonical }: Pick<PageHead, "canonical">): string => deLocalizePathname(new URL(canonical).pathname)
@@ -79,7 +79,7 @@ const buildFeed = ({ index, locale, posts }: { index: PageHead; locale: Supporte
     `    <link>${escapeXml(index.canonical)}</link>`,
     `    <description>${escapeXml(index.description ?? "")}</description>`,
     `    <language>${locale}</language>`,
-    `    <atom:link href="${escapeXml(blogFeedUrl(locale))}" rel="self" type="${BLOG_FEED_TYPE}"/>`,
+    `    <atom:link href="${escapeXml(blogFeedUrl(locale))}" rel="self" type="${CONTENT_TYPE.RSS}"/>`,
     ...(newest === undefined ? [] : [`    <lastBuildDate>${toRfc822(newest)}</lastBuildDate>`]),
     ...posts.toSorted((first, second) => second.published.localeCompare(first.published)).map((post) => itemXml(post)),
     "  </channel>",

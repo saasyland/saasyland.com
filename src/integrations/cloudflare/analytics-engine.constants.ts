@@ -33,6 +33,8 @@ export const ANALYTICS_TEXT_MAX_LENGTH = 64
 
 export const ANALYTICS_SQL_API_ORIGIN = "https://api.cloudflare.com"
 
-export const analyticsSqlPath = (accountId: string): string => `/client/v4/accounts/${accountId}/analytics_engine/sql`
-
-export const analyticsColumn = (field: AnalyticsField): string => `blob${String(ANALYTICS_FIELDS.indexOf(field) + 1)}`
+export const ANALYTICS_STATUS = {
+  READY: "ready",
+  UNAVAILABLE: "unavailable",
+  UNCONFIGURED: "unconfigured",
+} as const

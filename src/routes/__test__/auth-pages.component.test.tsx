@@ -15,6 +15,7 @@ import userEvent from "@testing-library/user-event"
 import { createTranslator } from "use-intl"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { MISSING_FILE_RECOVERY } from "~/src/platform/missing-file-recovery"
 import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 
 import { TranslationsProvider } from "~/src/providers/translations-provider"
@@ -26,6 +27,7 @@ import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { ROOT_NAMESPACES, messagesQueryOptions, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { ROBOTS } from "~/src/modules/_core/constants/seo"
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import type * as SendVerificationEmailUseCase from "~/src/modules/verification/use-cases/send-verification-email"
 import { VERIFICATION_MUTATION_KEYS } from "~/src/modules/verification/verification.constants"
@@ -41,8 +43,7 @@ import { Route as TwoFactorRoute } from "~/src/routes/auth.two-factor"
 import { Route as TwoFactorSetupRoute } from "~/src/routes/auth.two-factor-setup"
 import { Route as VerifyEmailRoute } from "~/src/routes/auth.verify-email"
 
-import { MISSING_FILE_RECOVERY } from "~/src/lib/missing-file-recovery"
-import { ROBOTS, THEME_COLOR_META } from "~/src/lib/seo"
+import { THEME_COLOR_META } from "~/src/lib/seo"
 
 import authGateMessages from "~/messages/en-US/auth.gate.json"
 import authLayoutMessages from "~/messages/en-US/auth.layout.json"

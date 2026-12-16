@@ -9,7 +9,7 @@ metaDescription: "Продукти з Polar в адмінпанелі: ство�
 
 ## Каталог у Polar
 
-Продукти зберігає Polar: пакети Core, Complete і Agency та будь-який інший продукт організації. `/admin/products` читає їх під час кожного відкриття сторінки за допомогою `getPolarProducts` з `src/lib/polar-catalogue.ts` — серверної функції, захищеної `authorized({ product: ["read"] })`. Вона отримує продукти організації через сервіс продуктів SDK, `polar.products` у `src/integrations/polar/polar.config.ts`, сторінку за сторінкою, упорядковані за назвою, і потребує області доступу `products:read` у `POLAR_ACCESS_TOKEN` (див. [Налаштування Polar](/docs/getting-started/polar-setup)).
+Продукти зберігає Polar: пакети Core, Complete і Agency та будь-який інший продукт організації. `/admin/products` читає їх під час кожного відкриття сторінки за допомогою `getPolarProducts` з `src/integrations/polar/polar.products.ts` — серверної функції, захищеної `authorized({ product: ["read"] })`. Вона отримує продукти організації через сервіс продуктів SDK, `polar.products` у `src/integrations/polar/polar.config.ts`, сторінку за сторінкою, упорядковані за назвою, і потребує області доступу `products:read` у `POLAR_ACCESS_TOKEN` (див. [Налаштування Polar](/docs/getting-started/polar-setup)).
 
 Для кожного продукту вона повертає:
 
@@ -48,7 +48,7 @@ metaDescription: "Продукти з Polar в адмінпанелі: ство�
 
 ## Створення, редагування й архівування
 
-Сторінка змінює продукти в Polar через три серверні функції з `src/lib/polar-catalogue.ts`, які перевіряють вхідні дані схемами `polarProductZodSchemas` і потребують області доступу `products:write` у `POLAR_ACCESS_TOKEN`:
+Сторінка змінює продукти в Polar через три серверні функції з `src/integrations/polar/polar.products.ts`, які перевіряють вхідні дані схемами `polarProductZodSchemas` і потребують області доступу `products:write` у `POLAR_ACCESS_TOKEN`:
 
 - `createPolarProduct` (`product: ["create"]`) за кнопкою **Новий продукт** у заголовку сторінки створює продукт із назвою, описом і статусом (публічний, приватний або чернетка) та однією фіксованою ціною в `DEFAULT_CURRENCY_CODE`, яку сплачують один раз. Ціну, нижчу за мінімум Polar, `POLAR_MINIMUM_PRICE_AMOUNT` у найменших одиницях валюти, сторінка відхиляє ще до Polar.
 - `updatePolarProduct` (`product: ["update"]`) за пунктом **Редагувати** в меню кожного рядка зберігає назву, опис і статус.
@@ -60,7 +60,7 @@ metaDescription: "Продукти з Polar в адмінпанелі: ство�
 
 ## Коди знижок [#discount-codes]
 
-`/admin/discounts` (`src/routes/admin.discounts.index.tsx`) показує коди знижок організації в Polar, створює та видаляє їх через три серверні функції з `src/lib/polar-discounts.ts`, яким потрібна область доступу `discounts:write` у `POLAR_ACCESS_TOKEN`:
+`/admin/discounts` (`src/routes/admin.discounts.index.tsx`) показує коди знижок організації в Polar, створює та видаляє їх через три серверні функції з `src/integrations/polar/polar.discounts.ts`, яким потрібна область доступу `discounts:write` у `POLAR_ACCESS_TOKEN`:
 
 - `getPolarDiscounts` (`product: ["read"]`) читає знижки організації й залишає ті, що мають код; знижка без коду, яку застосовує лише API, не є кодом. Кожен рядок показує, скільки знімає код (відсоток або фіксовану суму в кожній валюті), до яких платежів він застосовується (до першого, до кожного або до платежів за кілька місяців підписки), скільки разів його використали з ліміту, його останній день і статус: діє, заплановано до початку, вичерпано на ліміті або прострочено після кінця, за `POLAR_DISCOUNT_STATUS` у `src/integrations/polar/polar.constants.ts`. Коли Polar відмовляє або збоїть, сторінка про це каже й називає область доступу, яку варто перевірити.
 - `createPolarDiscount` (`product: ["create"]`) за кнопкою **Новий код знижки** створює код із назвою, самим кодом, цілим відсотком або фіксованою сумою в `DEFAULT_CURRENCY_CODE`, платежами, до яких він застосовується, і за потреби лімітом використань та останнім днем, що закінчується опівночі в часовому поясі адміністратора. `polarDiscountZodSchemas.createDiscount` перевіряє код за правилами Polar, від `POLAR_DISCOUNT_CODE_MIN_LENGTH` до `POLAR_DISCOUNT_CODE_MAX_LENGTH` літер і цифр, а форма відхиляє код, який уже використовує інша знижка.

@@ -5,11 +5,11 @@ import { createMemoryHistory } from "@tanstack/react-router"
 import { IntlProvider } from "use-intl"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { starCountQuery } from "~/src/integrations/github/github.star-query"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { STAR_COUNT_SLOT } from "~/src/data/repository-stars"
 
-import { starCountQuery } from "~/src/lib/github"
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 
 import { comparedPostsQuery } from "~/src/presentation/components/custom/blog/compared-posts"
@@ -22,7 +22,7 @@ import { getRouter } from "~/src/router"
 
 const fetchStarsMock = vi.hoisted(() => vi.fn<() => Promise<number>>())
 
-vi.mock(import("~/src/lib/github"), async (importOriginal) => {
+vi.mock(import("~/src/integrations/github/github.star-query"), async (importOriginal) => {
   const actual = await importOriginal()
   return { ...actual, starCountQuery: { ...actual.starCountQuery, queryFn: fetchStarsMock } }
 })

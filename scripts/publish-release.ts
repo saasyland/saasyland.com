@@ -2,10 +2,10 @@ import { $ } from "bun"
 import process from "node:process"
 import * as zod from "zod"
 
+import { RELEASE_TAG } from "~/src/integrations/github/github.constants"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { readChangelog, releaseNotes } from "~/src/lib/changelog"
-import { RELEASE_TAG } from "~/src/lib/release"
 
 import { scriptArguments } from "~/scripts/run-command"
 

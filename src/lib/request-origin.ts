@@ -1,7 +1,9 @@
 import "@tanstack/react-start/server-only"
 
-import { isLocalMode, isRequestHost } from "~/src/modules/_core/constants/api"
-import { AppError, ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { isLocalMode, isRequestHost } from "~/src/platform/hosts"
+
+import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { AppError } from "~/src/modules/_core/utils/errors"
 
 export const trustedRequestOrigin = (request: Request): string => {
   const url = new URL(request.url)

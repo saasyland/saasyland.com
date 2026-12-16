@@ -1,14 +1,10 @@
 import { describe, expect, it } from "vite-plus/test"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { NOFOLLOW, ORGANIZATION_LOGO, ROBOTS, SEARCH_SNIPPET_COLUMNS, SOCIAL_IMAGE } from "~/src/modules/_core/constants/seo"
 
 import {
-  NOFOLLOW,
-  ORGANIZATION_LOGO,
-  ROBOTS,
-  SEARCH_SNIPPET_COLUMNS,
   SITE_STRUCTURED_DATA_HTML,
-  SOCIAL_IMAGE,
   buildPageHead,
   buildTitle,
   documentRobots,

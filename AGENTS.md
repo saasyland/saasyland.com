@@ -50,14 +50,14 @@ Vendor skills are in `.claude/skills/` after `bun run skills:sync`; read `node_m
 - `src/modules/<table>/`: one folder per real database table, with its schema, Zod schemas, types and `use-cases/`; copy `src/modules/course`. `src/modules/_core/` holds only what modules are built from.
 - `src/routes/`: route files whose loader awaits only what the first flush needs and streams the rest; copy `src/routes/admin.courses.index.tsx`, and `src/routes/admin.index.tsx` for a page that streams.
 - `src/presentation/components/custom/`: one component per file in flat folders, reading its own translations and data, built from shadcn or React Aria controls. It fits a 360 px window in all nine locales, and its controls work before hydration ([components](content/docs/conventions/components.en-US.mdx), [performance](content/docs/conventions/performance.en-US.mdx)).
-- `src/integrations/<vendor>/` holds vendor configuration, `src/lib/` utilities and server functions that own no table, `src/data/` shared constants and literal lists, and `src/routes.ts` every path.
+- A hand-written constant lives in `<table>.constants.ts`, `<vendor>.constants.ts` or `src/modules/_core/constants/<topic>.ts`, and a function over it in the matching `utils` file or in `src/lib/`, which exports no constant. A vendor's code is in `src/integrations/<vendor>/`, the Worker platform in `src/platform/`, tooling in `scripts/`, shared literal lists in `src/data/`, and every path in `src/routes.ts`.
 - A list lives once, in the file that renders or runs it; no barrels. `scripts/features.ts` names each optional feature's files: when `bun run check:features` cannot prune a reference, move the code, never add a pruner exception.
 - Import from `~/`, except in the files that `vite.config.ts`, `cloudflare.config.ts`, `scripts/generate-routes.ts` and the lint plugins load.
 
 ## Rules without exceptions
 
 1. No comment unless it is really needed, and then one line that links to where the reason lives (a docs page, README, roadmap or upstream issue) after a few words.
-2. No disable comments, `as` casts or `any` to get past a rule, SonarSource's included: fix the cause. Start programs through `src/lib/executables.ts`.
+2. No disable comments, `as` casts or `any` to get past a rule, SonarSource's included: fix the cause. Start programs through `src/platform/executables.ts`.
 3. No multi-line ternaries; conditional classes use `cn("base", { "classes": condition })` from `~/src/lib/cn`.
 4. No `?? undefined`: validate with Zod. Outside tests, write `null` only where an API defines it.
 5. Domain values and lengths are named constants (`COURSE_STATUS.DRAFT`, `HTTP_STATUS.NOT_FOUND`), in tests, e2e data and the seed too.

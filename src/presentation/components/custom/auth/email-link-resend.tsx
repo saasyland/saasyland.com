@@ -3,12 +3,13 @@ import type { JSX, ReactNode } from "react"
 import { Loader2 } from "lucide-react"
 import { useFormatter, useTranslations } from "use-intl/react"
 
+import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import { RECIPIENT_EMAILS_PER_HOUR } from "~/src/modules/rate-limit/rate-limit.constants"
 
 import type { ResendOutcome } from "~/src/hooks/use-email-link-resend"
 
 import { cn } from "~/src/lib/cn"
-import { MILLISECONDS_PER_SECOND, formatClock } from "~/src/lib/duration"
+import { formatClock } from "~/src/lib/duration"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 

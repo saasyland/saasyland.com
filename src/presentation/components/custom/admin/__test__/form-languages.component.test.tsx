@@ -14,12 +14,8 @@ import { matchableText } from "~/src/integrations/use-intl/__test__/fixtures/mes
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { LOCALES } from "~/src/modules/_core/constants/locale"
-import {
-  LOCALIZED_TEXT_MAX_LENGTH,
-  type LocalizedText,
-  localizedTextSchema,
-  optionalLocalizedTextSchema,
-} from "~/src/modules/_core/utils/localized-text"
+import { LOCALIZED_TEXT_MAX_LENGTH } from "~/src/modules/_core/constants/localized-text"
+import { type LocalizedText, localizedTextSchema, optionalLocalizedTextSchema } from "~/src/modules/_core/utils/localized-text"
 
 import { useFormLocale } from "~/src/hooks/use-form-locale"
 

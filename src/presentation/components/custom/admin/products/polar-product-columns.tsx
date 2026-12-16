@@ -6,14 +6,13 @@ import { Link } from "react-aria-components"
 import { useFormatter, useTranslations } from "use-intl/react"
 
 import { POLAR_PRICE_TYPE, POLAR_PRODUCT_STATUS, POLAR_PRODUCT_STATUSES } from "~/src/integrations/polar/polar.constants"
+import type { PolarCataloguePrice, PolarCatalogueProduct } from "~/src/integrations/polar/polar.products"
 import { DATA_GRID_ALIGN, DATA_GRID_FILTER, DATA_GRID_PIN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 
 import { CURRENCIES } from "~/src/modules/_core/constants/currency"
 import type { Order } from "~/src/modules/order/order.types"
 
 import { POLAR_PRODUCT_COLUMN_SIZES, POLAR_PRODUCT_STATUS_BADGES } from "~/src/data/admin-products"
-
-import type { PolarCataloguePrice, PolarCatalogueProduct } from "~/src/lib/polar-catalogue"
 
 import { Badge } from "~/src/presentation/components/shadcn/badge"
 import { DropdownMenuItem, DropdownMenuSeparator } from "~/src/presentation/components/shadcn/dropdown-menu"

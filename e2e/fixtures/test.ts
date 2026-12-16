@@ -1,6 +1,6 @@
 import { type BrowserContext, type Page, type PlaywrightWorkerOptions, expect, test as base } from "@playwright/test"
 
-import { LOCALE_SUGGESTION_STORAGE } from "~/src/lib/locale-suggestion"
+import { LOCALE_SUGGESTION_STORAGE } from "~/src/modules/_core/constants/locale"
 import { BasePage, LandingPage } from "~/e2e/pages"
 import { RENDERED_LOCATION_KEY, recordRenderedLocations } from "~/e2e/pages/base-page"
 import { servePolarCheckout } from "~/e2e/fixtures/polar-checkout"

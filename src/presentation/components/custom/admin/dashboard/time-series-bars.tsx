@@ -3,7 +3,8 @@ import type { JSX } from "react"
 import { Bar, CartesianGrid, ComposedChart, Line, XAxis, YAxis } from "recharts"
 import { useFormatter } from "use-intl/react"
 
-import { TIME_BUCKET, type TimeBucket, type TimePoint } from "~/src/modules/_core/utils/time-series"
+import { TIME_BUCKET, type TimeBucket } from "~/src/modules/_core/constants/time-series"
+import { type TimePoint } from "~/src/modules/_core/utils/time-series"
 
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "~/src/presentation/components/shadcn/chart"
 

@@ -1,6 +1,5 @@
-import type { Environment, models } from "@polar-sh/sdk/2026-10"
+import type { models } from "@polar-sh/sdk/2026-10"
 
-import { polarCheckoutOrigin } from "~/src/integrations/polar/polar.hosts"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 export const POLAR_CHECKOUT_ID_PLACEHOLDER = "{CHECKOUT_ID}"
@@ -199,12 +198,6 @@ export const POLAR_LICENSE_KEY_STATUS = {
 
 export const POLAR_ORGANIZATION_SLUG = "saasyland"
 
-export const polarDashboardUrl = (server: Environment, ...path: readonly string[]): string =>
-  new URL(
-    ["", "dashboard", POLAR_ORGANIZATION_SLUG, ...path].map((segment) => encodeURIComponent(segment)).join("/"),
-    polarCheckoutOrigin(server),
-  ).toString()
-
 export const POLAR_CHECKOUT_DEFAULT_LANGUAGE = "en"
 
 export const POLAR_CHECKOUT_LANGUAGES: Readonly<Partial<Record<SupportedLocale, string>>> = {
@@ -218,7 +211,38 @@ export const POLAR_CHECKOUT_LANGUAGES: Readonly<Partial<Record<SupportedLocale, 
   "pt-BR": "pt",
 }
 
-export const polarCheckoutLanguage = (locale: SupportedLocale): string =>
-  POLAR_CHECKOUT_LANGUAGES[locale] ?? POLAR_CHECKOUT_DEFAULT_LANGUAGE
+export const POLAR_CUSTOM_FIELD_TYPE = {
+  CHECKBOX: "checkbox",
+} as const satisfies Record<string, models.CustomFieldType>
 
-export const isPolarCheckoutTranslated = (locale: SupportedLocale): boolean => locale in POLAR_CHECKOUT_LANGUAGES
+export const POLAR_WEBHOOK_FORMAT = {
+  RAW: "raw",
+  SLACK: "slack",
+} as const satisfies Record<string, models.WebhookFormat>
+
+export const POLAR_TAX_BEHAVIOR = {
+  EXCLUSIVE: "exclusive",
+  INCLUSIVE: "inclusive",
+  LOCATION: "location",
+} as const satisfies Record<string, models.TaxBehaviorOption>
+
+export const POLAR_PRODUCTS_QUERY_KEY = ["polar", "getPolarProducts"]
+
+export const POLAR_PRODUCT_VALIDATION = {
+  DESCRIPTION_REQUIRED: "descriptionRequired",
+  NAME_TOO_SHORT: "nameTooShort",
+  PRICE_TOO_LOW: "priceTooLow",
+} as const
+
+export const POLAR_DISCOUNT_PERCENT_RANGE = { MAX: 100, MIN: 1 } as const
+
+export const POLAR_DISCOUNT_VALIDATION = {
+  AMOUNT_TOO_LOW: "amountTooLow",
+  CODE_FORMAT: "codeFormat",
+  CODE_TAKEN: "codeTaken",
+  COUNT_INVALID: "countInvalid",
+  NAME_REQUIRED: "nameRequired",
+  PERCENT_RANGE: "percentRange",
+} as const
+
+export const POLAR_DISCOUNTS_QUERY_KEY = ["polar", "getPolarDiscounts"]

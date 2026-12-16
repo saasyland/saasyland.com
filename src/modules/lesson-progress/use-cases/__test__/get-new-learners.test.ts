@@ -9,7 +9,7 @@ import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { TIME_RANGE } from "~/src/modules/_core/utils/time-series"
+import { TIME_RANGE } from "~/src/modules/_core/constants/time-series"
 import { LESSON_IDS, USERS, seedCatalogue } from "~/src/modules/course/__test__/fixtures/catalogue"
 import { lessonProgress } from "~/src/modules/lesson-progress/lesson-progress.schema"
 import { newLearnersQuery } from "~/src/modules/lesson-progress/use-cases/get-new-learners"

@@ -5,15 +5,8 @@ import { beforeAll, beforeEach, describe, expect, it } from "vite-plus/test"
 import { reportElementSize } from "~/src/platform/testing/lib/resize-observer"
 
 import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
-import {
-  type Period,
-  TIME_BUCKET,
-  TIME_RANGE,
-  type TimeBucket,
-  pointsOf,
-  previousTimeSeries,
-  timeSeries,
-} from "~/src/modules/_core/utils/time-series"
+import { type Period, TIME_BUCKET, TIME_RANGE, type TimeBucket } from "~/src/modules/_core/constants/time-series"
+import { pointsOf, previousTimeSeries, timeSeries } from "~/src/modules/_core/utils/time-series"
 import type { Order } from "~/src/modules/order/order.types"
 import { revenueQuery } from "~/src/modules/order/use-cases/get-revenue"
 

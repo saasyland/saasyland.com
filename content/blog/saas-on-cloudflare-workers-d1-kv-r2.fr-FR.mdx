@@ -160,14 +160,14 @@ Les règles qui le sous-tendent : ce qui décide de l’accès est stocké dans
 
 saasyland.com suit ce tableau avec les bindings suivants, déclarés dans `cloudflare.config.ts` :
 
-| Binding     | Produit                         | Ce qu’il contient                                                                                                                                                  | Où dans le code                                                                        |
-| ----------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
-| `ASSETS`    | Ressources statiques de Workers | Les pages prérendues, les scripts, les styles, les polices et les images issus du build                                                                            | `src/server.ts`                                                                        |
-| `DB`        | D1                              | Les utilisateurs, les sessions, les licences, les copies des commandes de Polar, les cours, les vidéos et les compteurs de limite de débit                         | `src/integrations/drizzle-orm/` et `src/modules/`                                      |
-| `CACHE`     | KV                              | Trois entrées qu’il peut récupérer à nouveau : les prix et les remises régionales de Polar, le jeton d’installation de la GitHub App et le nombre d’étoiles GitHub | `src/lib/polar-prices.ts`, `src/integrations/github-app/` et `src/lib/github-stars.ts` |
-| `MEDIA`     | R2                              | Les vidéos et les couvertures des cours et les ressources des leçons                                                                                               | `src/modules/video/`, `src/modules/course/`, `src/modules/lesson-attachment/`          |
-| `BUNDLES`   | R2                              | Le bundle de modèles de chaque version de la CLI                                                                                                                   | `src/modules/license/`                                                                 |
-| `ANALYTICS` | Workers Analytics Engine        | Les pages vues et les checkouts lancés, comptés sans cookies                                                                                                       | `src/lib/page-view-counter.ts` et `src/lib/checkout-counter.ts`                        |
+| Binding     | Produit                         | Ce qu’il contient                                                                                                                                                  | Où dans le code                                                                                                           |
+| ----------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| `ASSETS`    | Ressources statiques de Workers | Les pages prérendues, les scripts, les styles, les polices et les images issus du build                                                                            | `src/server.ts`                                                                                                           |
+| `DB`        | D1                              | Les utilisateurs, les sessions, les licences, les copies des commandes de Polar, les cours, les vidéos et les compteurs de limite de débit                         | `src/integrations/drizzle-orm/` et `src/modules/`                                                                         |
+| `CACHE`     | KV                              | Trois entrées qu’il peut récupérer à nouveau : les prix et les remises régionales de Polar, le jeton d’installation de la GitHub App et le nombre d’étoiles GitHub | `src/integrations/polar/polar.price-snapshot.ts`, `src/integrations/github/` et `src/integrations/github/github.stars.ts` |
+| `MEDIA`     | R2                              | Les vidéos et les couvertures des cours et les ressources des leçons                                                                                               | `src/modules/video/`, `src/modules/course/`, `src/modules/lesson-attachment/`                                             |
+| `BUNDLES`   | R2                              | Le bundle de modèles de chaque version de la CLI                                                                                                                   | `src/modules/license/`                                                                                                    |
+| `ANALYTICS` | Workers Analytics Engine        | Les pages vues et les checkouts lancés, comptés sans cookies                                                                                                       | `src/lib/page-view-counter.ts` et `src/lib/checkout-counter.ts`                                                           |
 
 Il n’y a pas encore de Durable Object : les compteurs de limite de débit résident dans D1, comme le montre la section sur les limites de débit, et les pages vues vont dans Analytics Engine.
 
@@ -483,7 +483,7 @@ L’espace de noms `CACHE` de saasyland.com contient trois entrées, et chacune 
 
 Le lecteur valide l’entrée avec Zod, et une entrée manquante ou mal formée est récupérée de nouveau. Le handler `scheduled` du Worker appelle `refreshStarCount` selon le planning, et une actualisation qui échoue laisse le dernier nombre en place :
 
-```ts title="src/lib/github-stars.ts"
+```ts title="src/integrations/github/github.stars.ts"
 const storeStarCount = (count: number): Promise<void> => env.CACHE.put(CACHE_KEY, JSON.stringify({ count }))
 
 export const refreshStarCount = async (): Promise<void> => {

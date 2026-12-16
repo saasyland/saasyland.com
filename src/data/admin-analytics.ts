@@ -1,4 +1,4 @@
-import { TIME_RANGE } from "~/src/modules/_core/utils/time-series"
+import { TIME_RANGE } from "~/src/modules/_core/constants/time-series"
 
 export const ANALYTICS_RANGES = [TIME_RANGE.LAST_7_DAYS, TIME_RANGE.LAST_30_DAYS] as const
 

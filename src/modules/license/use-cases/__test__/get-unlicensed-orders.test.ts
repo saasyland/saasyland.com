@@ -10,8 +10,8 @@ import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test_
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
+import { POLAR_DASHBOARD_HOSTS } from "~/src/integrations/polar/polar.boot"
 import { POLAR_ORDER_STATUS, POLAR_ORGANIZATION_SLUG } from "~/src/integrations/polar/polar.constants"
-import { POLAR_DASHBOARD_HOSTS } from "~/src/integrations/polar/polar.hosts"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { LICENSE_STATUS, LICENSE_TIER } from "~/src/modules/license/license.constants"

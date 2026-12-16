@@ -3,7 +3,7 @@ import process from "node:process"
 import { stripVTControlCharacters } from "node:util"
 import * as zod from "zod"
 
-import { MILLISECONDS_PER_SECOND } from "~/src/lib/duration"
+import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 
 import { scriptArguments } from "~/scripts/run-command"
 

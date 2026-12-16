@@ -2,12 +2,13 @@ import { createMemoryHistory, rootRouteId } from "@tanstack/react-router"
 import { getRequest } from "@tanstack/react-start/server"
 import { describe, expect, it, vi } from "vite-plus/test"
 
+import { ROBOTS } from "~/src/modules/_core/constants/seo"
+
 import { Route as SiteRoute } from "~/src/routes/_site"
 import { Route as MarketingRoute } from "~/src/routes/_site._marketing"
 import { Route as NotFoundRoute } from "~/src/routes/_site._marketing.$"
 
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
-import { ROBOTS } from "~/src/lib/seo"
 
 import pagesLandingMessages from "~/messages/en-US/pages.landing.json"
 import { getRouter } from "~/src/router"

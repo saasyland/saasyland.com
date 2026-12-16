@@ -12,11 +12,10 @@ import {
   POLAR_PRODUCT_SORTING,
   POLAR_REQUEST_TIMEOUT_SECONDS,
 } from "~/src/integrations/polar/polar.constants"
-import { regionalCountries } from "~/src/integrations/polar/polar.discounts"
+import type { PriceSnapshotInput } from "~/src/integrations/polar/polar.price-snapshot"
+import { regionalCountries } from "~/src/integrations/polar/polar.utils"
 
 import { countryCodeField } from "~/src/modules/_core/utils/zod-fields"
-
-import type { PriceSnapshotInput } from "~/src/lib/polar-prices"
 
 type SnapshotProduct = PriceSnapshotInput["products"][number]
 

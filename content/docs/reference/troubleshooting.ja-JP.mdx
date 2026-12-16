@@ -21,7 +21,7 @@ metaDescription: "データベース、開発サーバー、翻訳、ドキュ�
 
 **Worker の型にバインディングやシークレットが含まれていない。** `cloudflare.config.ts` を変更した後に `bun run typegen` を実行してください。`cf workers types` が、各モードの宣言するすべてのバインディング、シークレット、変数を含む `Env` を `.cloudflare/types/index.d.ts` に書き出します。`test` だけが設定する変数のように一部のモードだけが宣言する値は、その型では省略可能になります。`vp dev` と `vp build` もこのファイルを再生成します。
 
-**カスタムの `text-*` クラスがマージ時に消える。** `cn` は、`src/lib/cn.config.ts` から生成されたテーブルに依存しています。このテーブルは `bun run dev`、`bun run check`、各ビルドで再生成されます。`.source/cn-tables.ts` が存在しない場合は、`bun run generate:cn` を実行してください。
+**カスタムの `text-*` クラスがマージ時に消える。** `cn` は、`src/presentation/theme/cn.config.ts` から生成されたテーブルに依存しています。このテーブルは `bun run dev`、`bun run check`、各ビルドで再生成されます。`.source/cn-tables.ts` が存在しない場合は、`bun run generate:cn` を実行してください。
 
 ## 翻訳
 

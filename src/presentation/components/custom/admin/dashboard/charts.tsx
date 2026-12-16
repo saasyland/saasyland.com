@@ -2,7 +2,7 @@ import { type JSX, Suspense } from "react"
 
 import { CatchBoundary } from "@tanstack/react-router"
 
-import type { Period } from "~/src/modules/_core/utils/time-series"
+import type { Period } from "~/src/modules/_core/constants/time-series"
 
 import { usePermits } from "~/src/hooks/use-permissions"
 

@@ -1,9 +1,9 @@
 import { useQuery } from "@tanstack/react-query"
 import * as zod from "zod"
 
-import { STAR_COUNT_STAMP } from "~/src/data/repository-stars"
+import { starCountQuery } from "~/src/integrations/github/github.star-query"
 
-import { starCountQuery } from "~/src/lib/github"
+import { STAR_COUNT_STAMP } from "~/src/data/repository-stars"
 
 const NO_STAMP = ""
 

@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vite-plus/test"
 
+import { ORGANIZATION_LOGO } from "~/src/modules/_core/constants/seo"
+
 import { BLOG_AUTHOR, BLOG_AUTHORS, BLOG_COVER } from "~/src/data/blog"
 
 import {
@@ -13,7 +15,6 @@ import {
   buildBlogStructuredDataHtml,
   pageAuthor,
 } from "~/src/lib/blog-seo"
-import { ORGANIZATION_LOGO } from "~/src/lib/seo"
 
 import { APP_GITHUB_OWNER_URL, APP_INSTAGRAM_URL, APP_NAME, APP_URL, CONTACT_EMAIL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"

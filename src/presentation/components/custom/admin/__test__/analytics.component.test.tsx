@@ -2,13 +2,14 @@ import { screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeAll, describe, expect, it } from "vite-plus/test"
 
+import { ANALYTICS_STATUS } from "~/src/integrations/cloudflare/analytics-engine.constants"
 import { matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
-import { TIME_RANGE } from "~/src/modules/_core/utils/time-series"
+import { TIME_RANGE } from "~/src/modules/_core/constants/time-series"
 import { churnQuery } from "~/src/modules/order/use-cases/get-churn"
 import { salesFunnelQuery } from "~/src/modules/order/use-cases/get-sales-funnel"
 
-import { ANALYTICS_STATUS, type Traffic, trafficQuery } from "~/src/lib/analytics"
+import { type Traffic, trafficQuery } from "~/src/lib/analytics"
 
 import {
   analyticsChurn,

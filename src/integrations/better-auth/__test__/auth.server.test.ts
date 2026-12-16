@@ -3,6 +3,8 @@ import { waitUntil } from "cloudflare:workers"
 import { eq } from "drizzle-orm"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { appHostsForMode } from "~/src/platform/hosts"
+
 import {
   AUTH_PROVIDER,
   EMAIL_LINK_LIFETIME_HOURS,
@@ -12,10 +14,9 @@ import {
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ENVIRONMENT, IP_ADDRESS_HEADER, appHostsForMode } from "~/src/modules/_core/constants/api"
+import { ENVIRONMENT, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
+import { SECONDS_PER_HOUR } from "~/src/modules/_core/constants/time"
 import { rateLimit } from "~/src/modules/rate-limit/rate-limit.schema"
-
-import { SECONDS_PER_HOUR } from "~/src/lib/duration"
 
 import { APP_SLUG } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"

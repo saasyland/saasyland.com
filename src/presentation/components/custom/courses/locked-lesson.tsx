@@ -8,6 +8,7 @@ import { useFormatter, useTranslations } from "use-intl/react"
 import { refreshUserData } from "~/src/integrations/better-auth/auth.session"
 
 import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
+import { NOFOLLOW } from "~/src/modules/_core/constants/seo"
 import type { Course } from "~/src/modules/course/course.types"
 import { COURSE_ACCESS_GRANTS } from "~/src/modules/lesson/lesson.access"
 import { LESSON_ACCESS } from "~/src/modules/lesson/lesson.constants"
@@ -21,7 +22,6 @@ import { useEmailVerification } from "~/src/hooks/use-email-verification"
 import { CTA_CLASSES } from "~/src/data/cta"
 
 import { cn } from "~/src/lib/cn"
-import { NOFOLLOW } from "~/src/lib/seo"
 
 import { ADDRESS_TAGS } from "~/src/presentation/components/custom/address-tags"
 import { ResendLinkButton, ResendLinkStatus } from "~/src/presentation/components/custom/auth/email-link-resend"

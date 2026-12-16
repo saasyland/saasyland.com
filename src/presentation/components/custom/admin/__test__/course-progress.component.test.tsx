@@ -1,7 +1,7 @@
 import { screen, within } from "@testing-library/react"
 import { describe, expect, it } from "vite-plus/test"
 
-import { PREVIEW_PAGE_SIZE } from "~/src/modules/_core/utils/pagination"
+import { PREVIEW_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 import type { LessonProgress } from "~/src/modules/lesson-progress/lesson-progress.types"
 import { courseProgressQuery } from "~/src/modules/lesson-progress/use-cases/get-course-progress"
 

@@ -10,7 +10,7 @@ metaDescription: "shadcn コンポーネントの土台となる React Aria の�
 
 ## クラス名
 
-`cn` は `~/src/lib/cn` からインポートします。`src/lib/cn.config.ts` の設定がカスタムの `text-*` タイプスケールを登録しているため、クラスをマージしてもこれらのクラスは保持されます。`bun run generate:cn` は `.source/cn-tables.ts` にルックアップテーブルを生成します。条件付きのクラスにはオブジェクト構文を使います。
+`cn` は `~/src/lib/cn` からインポートします。`src/presentation/theme/cn.config.ts` の設定がカスタムの `text-*` タイプスケールを登録しているため、クラスをマージしてもこれらのクラスは保持されます。`bun run generate:cn` は `.source/cn-tables.ts` にルックアップテーブルを生成します。条件付きのクラスにはオブジェクト構文を使います。
 
 ```tsx
 className={cn("flex items-center gap-4 border-b", {

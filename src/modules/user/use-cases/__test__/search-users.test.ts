@@ -8,7 +8,7 @@ import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { SEARCH_HITS_LIMIT } from "~/src/modules/_core/utils/search"
+import { SEARCH_HITS_LIMIT } from "~/src/modules/_core/constants/search"
 import { searchUsersQuery } from "~/src/modules/user/use-cases/search-users"
 import { user } from "~/src/modules/user/user.schema"
 

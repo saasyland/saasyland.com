@@ -11,9 +11,9 @@ import { BLOG_ARCHIVE, BLOG_TAG } from "~/src/data/blog"
 import { DOCS_CONTENT_ID } from "~/src/data/navigation.constants"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { deLocalizePathname, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { CONTENT_TYPE, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { docsMarkdownPath } from "~/src/lib/docs-markdown-path"
-import { BLOG_FEED_TYPE, blogFeedPath } from "~/src/lib/feed"
+import { blogFeedPath } from "~/src/lib/feed"
 import { readPageHead } from "~/src/lib/page-head"
 import { APP_GITHUB_URL, APP_NAME, APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
@@ -92,7 +92,7 @@ for (const path of [ROUTES.BLOG.INDEX, BLOG_POST, `/ja-JP${ROUTES.BLOG.INDEX}`, 
     await page.goto(path)
     const locale = path.startsWith("/ja-JP") ? "ja-JP" : I18N.DEFAULT_LOCALE
 
-    await expect(page.locator(`head > link[rel="alternate"][type="${BLOG_FEED_TYPE}"]`)).toHaveAttribute("href", `${APP_URL}${blogFeedPath(locale)}`)
+    await expect(page.locator(`head > link[rel="alternate"][type="${CONTENT_TYPE.RSS}"]`)).toHaveAttribute("href", `${APP_URL}${blogFeedPath(locale)}`)
   })
 }
 

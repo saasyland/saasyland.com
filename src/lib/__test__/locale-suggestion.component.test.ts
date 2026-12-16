@@ -3,14 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
-import {
-  LOCALE_SUGGESTION_ATTRIBUTE,
-  LOCALE_SUGGESTION_STORAGE,
-  dismissLocaleSuggestion,
-  localeSuggestionScript,
-  settleLocaleSuggestion,
-  suggestLocale,
-} from "~/src/lib/locale-suggestion"
+import { LOCALE_SUGGESTION_ATTRIBUTE, LOCALE_SUGGESTION_STORAGE } from "~/src/modules/_core/constants/locale"
+
+import { dismissLocaleSuggestion, localeSuggestionScript, settleLocaleSuggestion, suggestLocale } from "~/src/lib/locale-suggestion"
 
 const OPTIONS = { attribute: LOCALE_SUGGESTION_ATTRIBUTE, key: LOCALE_SUGGESTION_STORAGE.KEY, locales: I18N.SUPPORTED_LOCALES }
 

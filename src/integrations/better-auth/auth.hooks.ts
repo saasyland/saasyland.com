@@ -16,9 +16,8 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { extractLocaleFromPath, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import { sendPasswordChangedEmail } from "~/src/modules/account/use-cases/send-password-changed-email"
-
-import { MILLISECONDS_PER_SECOND } from "~/src/lib/duration"
 
 import { ROUTES } from "~/src/routes"
 

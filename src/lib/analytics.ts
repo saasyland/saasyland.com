@@ -8,34 +8,22 @@ import {
   ANALYTICS_DATASET,
   ANALYTICS_ENTRANCE,
   ANALYTICS_EVENT,
-  analyticsColumn,
+  ANALYTICS_STATUS,
 } from "~/src/integrations/cloudflare/analytics-engine.constants"
 import { type AnalyticsCredentials, analyticsCredentials, queryAnalyticsEngine } from "~/src/integrations/cloudflare/analytics-engine.sql"
+import { analyticsColumn } from "~/src/integrations/cloudflare/analytics-engine.utils"
 
-import {
-  BUCKET_SQL_FORMATS,
-  type TimeBucket,
-  type TimePoint,
-  type TimeSeries,
-  pointsOf,
-  timeRangeSchema,
-  timeSeries,
-} from "~/src/modules/_core/utils/time-series"
+import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
+import { BUCKET_SQL_FORMATS, type TimeBucket } from "~/src/modules/_core/constants/time-series"
+import { type TimePoint, type TimeSeries, pointsOf, timeRangeSchema, timeSeries } from "~/src/modules/_core/utils/time-series"
 
 import { ANALYTICS_TOP_ROWS } from "~/src/data/admin-analytics"
 
-import { MILLISECONDS_PER_SECOND } from "~/src/lib/duration"
 import { trustedRequestOrigin } from "~/src/lib/request-origin"
 
 import { ROUTES } from "~/src/routes"
 
-export const ANALYTICS_STATUS = {
-  READY: "ready",
-  UNAVAILABLE: "unavailable",
-  UNCONFIGURED: "unconfigured",
-} as const
-
-export const ANALYTICS_QUERY_KEYS = {
+const ANALYTICS_QUERY_KEYS = {
   ALL: ["analytics"],
   TRAFFIC: ["analytics", "traffic"],
 } as const

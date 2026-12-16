@@ -7,7 +7,8 @@ import { LOCAL_SERVER_ORIGIN } from "~/src/data/local-server"
 import { BUILD_FILES_PATH_PREFIX } from "~/src/data/static-files"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { TIME_RANGE } from "~/src/modules/_core/utils/time-series"
+
+import { TIME_RANGE } from "~/src/modules/_core/constants/time-series"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 import { ROUTES } from "~/src/routes"
 import {

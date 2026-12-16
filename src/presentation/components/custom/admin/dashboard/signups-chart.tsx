@@ -4,7 +4,7 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { UserPlus } from "lucide-react"
 import { useFormatter, useTranslations } from "use-intl/react"
 
-import { PERIOD_DAYS, type Period } from "~/src/modules/_core/utils/time-series"
+import { PERIOD_DAYS, type Period } from "~/src/modules/_core/constants/time-series"
 import { userSignupsQuery } from "~/src/modules/user/use-cases/get-user-signups"
 
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"

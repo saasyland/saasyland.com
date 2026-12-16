@@ -5,7 +5,7 @@ import { v7 } from "uuid"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { requestCountry } from "~/src/modules/_core/constants/country"
+import { requestCountry } from "~/src/modules/_core/utils/country"
 import { auditLog } from "~/src/modules/audit-log/audit-log.schema"
 import type { AuditLog } from "~/src/modules/audit-log/audit-log.types"
 

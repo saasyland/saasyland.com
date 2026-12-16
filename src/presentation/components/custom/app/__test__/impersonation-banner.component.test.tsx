@@ -12,7 +12,8 @@ import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test_
 import type * as AuthSession from "~/src/integrations/better-auth/auth.session"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
-import { AppError, ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { AppError } from "~/src/modules/_core/utils/errors"
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import type { stopImpersonatingUserMutation } from "~/src/modules/user/use-cases/stop-impersonating-user"
 import { USER_MUTATION_KEYS } from "~/src/modules/user/user.constants"

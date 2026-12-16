@@ -36,7 +36,7 @@ openssl rand -base64 48
 Деякі налаштування задано в коді, а не у змінних середовища:
 
 - `src/presentation/branding/index.ts`: назва застосунку, `APP_DOMAIN` (канонічна URL-адреса — це `https://` плюс цей домен), preview-хост `APP_PREVIEW_DOMAIN`, контактні адреси та репозиторій GitHub.
-- `src/modules/_core/constants/api.ts`: хости preview і продакшну (`DEPLOYED_HOSTS`, узяті з `APP_PREVIEW_DOMAIN` і `APP_DOMAIN`), які приймають Better Auth і посилання розсилки (`appHostsForMode`) і які скрипти розгортання перевіряють після розгортання.
+- `src/modules/_core/constants/api.ts`: хости preview і продакшну (`DEPLOYED_HOSTS`, узяті з `APP_PREVIEW_DOMAIN` і `APP_DOMAIN`), які приймають Better Auth і посилання розсилки (`appHostsForMode`, `src/platform/hosts.ts`) і які скрипти розгортання перевіряють після розгортання.
 - `cloudflare.config.ts`: Worker кожного режиму з його назвою, власними доменами, які `src/__test__/cloudflare-config.test.ts` звіряє з `DEPLOYED_HOSTS`, ідентифікаторами D1 і KV та назвами бакетів R2.
 
 ## Callback-адреси провайдерів

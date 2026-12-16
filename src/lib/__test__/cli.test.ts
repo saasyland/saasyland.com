@@ -18,10 +18,9 @@ import {
 } from "@saasyland/stack"
 import { expect, it } from "vite-plus/test"
 
-import { CLI_COMMAND, CLI_NEXT, CLI_PACKAGE_SPEC, CLI_TEMPLATE_SUPPORT, PACKAGE_MANAGER } from "~/src/data/cli"
+import { CLI_COMMAND, CLI_LATER_GROUP, CLI_NEXT, CLI_PACKAGE_SPEC, CLI_TEMPLATE_SUPPORT, PACKAGE_MANAGER } from "~/src/data/cli"
 
 import {
-  CLI_LATER_GROUP,
   cliArrivingPairs,
   cliArrivingWith,
   cliCommand,

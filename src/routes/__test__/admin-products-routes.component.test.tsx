@@ -13,6 +13,7 @@ import {
   POLAR_PRODUCT_VISIBILITY,
   POLAR_RECURRING_INTERVAL,
 } from "~/src/integrations/polar/polar.constants"
+import { type PolarCatalogue, polarProductsQuery } from "~/src/integrations/polar/polar.products"
 import { DATA_GRID_TYPING_DELAY_MS } from "~/src/integrations/tanstack-table/table.features"
 
 import { POLAR_READ } from "~/src/modules/order/order.constants"
@@ -22,7 +23,6 @@ import { productSalesQuery } from "~/src/modules/order/use-cases/get-product-sal
 import { Route as ProductsRoute } from "~/src/routes/admin.products.index"
 
 import * as download from "~/src/lib/download"
-import { type PolarCatalogue, polarProductsQuery } from "~/src/lib/polar-catalogue"
 
 import { adminQueryClient, renderAdminPage } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { adminPolarProduct } from "~/src/presentation/components/custom/admin/__test__/products.fixtures"

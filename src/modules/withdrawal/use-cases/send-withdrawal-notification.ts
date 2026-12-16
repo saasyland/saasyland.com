@@ -9,14 +9,13 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { loadNamespace } from "~/src/integrations/use-intl/i18n.messages"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
+import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
 import { localizedTierName, polarOrderUrl } from "~/src/modules/license/license.utils"
 import { WITHDRAWAL_EMAIL_PURPOSE } from "~/src/modules/withdrawal/withdrawal.constants"
 import type { MatchedContract } from "~/src/modules/withdrawal/withdrawal.contracts"
 import type { Withdrawal } from "~/src/modules/withdrawal/withdrawal.types"
 
 import { REFUND_TERMS } from "~/src/data/refunds"
-
-import { MILLISECONDS_PER_DAY } from "~/src/lib/duration"
 
 import type notificationMessages from "~/messages/en-US/emails.withdrawal-notification-email.json"
 import { CONTACT_EMAIL, NOTIFICATIONS_EMAIL } from "~/src/presentation/branding"

@@ -7,7 +7,7 @@ import { useTranslations } from "use-intl/react"
 import { ROLE_VALUES, isRole } from "~/src/integrations/better-auth/auth.roles"
 import { DATA_GRID_FILTER, DATA_GRID_PIN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 
-import { FLAG_FILTERS } from "~/src/modules/_core/utils/pagination"
+import { FLAG_FILTERS } from "~/src/modules/_core/constants/pagination"
 import { TIMEZONE_CODES, USER_STATUSES } from "~/src/modules/user/user.constants"
 import type { User } from "~/src/modules/user/user.types"
 import { type UserStatus, getUserInitials, getUserStatus } from "~/src/modules/user/user.utils"

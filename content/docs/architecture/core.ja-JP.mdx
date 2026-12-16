@@ -4,30 +4,48 @@ description: "すべてのモジュールの土台となる、src/modules/_core 
 metaTitle: "Core 共有カーネル：エラーコード、カタログ、Zod"
 ---
 
-`src/modules/_core` は、テーブルを所有しない唯一のモジュールフォルダーです。ここには、モジュールのスキーマ、Zod スキーマ、ユースケースが土台とするものだけを置き、各モジュールで再定義しないようにしています。エラーコード、HTTP と環境の定数、ロケール・タイムゾーン・国・通貨のカタログとストアの通貨、共有の Zod フィールドとローカライズされたテキスト、ページネーション・並び順・検索・期間の入力です。
+`src/modules/_core` は、テーブルを所有しない唯一のモジュールフォルダーです。ここには、モジュールのスキーマ、Zod スキーマ、ユースケースが土台とするものだけを置き、各モジュールで再定義しないようにしています。エラーコード、HTTP と環境の定数、ロケール・タイムゾーン・国・通貨のカタログとストアの通貨、共有の Zod フィールドとローカライズされたテキスト、ページネーション・並び順・検索・期間の入力です。`constants/` には手書きの値とその型を、`utils/` にはそれらを使う関数、クラス、Zod スキーマを置きます。
 
 ## 定数
 
-| ファイル                | 内容                                                                                                                                                                                  |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `constants/errors.ts`   | `ERROR_CODES`、`ErrorCode` 型、`AppError` クラス                                                                                                                                      |
-| `constants/api.ts`      | `HTTP_STATUS`、`HTTP_METHOD`、`withUtf8Charset` を含む `CONTENT_TYPE`、`cf-ipcountry` と `cf-connecting-ip` のヘッダー名、セキュリティヘッダー、ビルドモードごとの許可ホスト          |
-| `constants/locale.ts`   | `LOCALES` カタログ、`LocaleCode`、`getLocaleName`、`getLocaleDirection`                                                                                                               |
-| `constants/country.ts`  | `COUNTRIES` カタログ、`CountryCode`、`requestCountry`。`requestCountry` は `cf-ipcountry` をカタログのコードとして読み、Tor（`T1`）、不明（`XX`）などそれ以外の値はなしとして扱います |
-| `constants/currency.ts` | `CURRENCIES` カタログ、`CurrencyCode`、金額を通貨の最小単位との間で換算する `toMinorUnits` と `fromMinorUnits`                                                                        |
-| `constants/timezone.ts` | `TIMEZONES` カタログと `TimezoneCode`                                                                                                                                                 |
-| `constants/pricing.ts`  | ストアの通貨 `DEFAULT_CURRENCY_CODE` と通貨のフォーマット `CURRENCY_FORMAT`                                                                                                           |
-| `constants/ordering.ts` | 順序付きの一覧で先頭の項目が置かれる位置 `FIRST_POSITION`                                                                                                                             |
+| ファイル                      | 内容                                                                                                                                                                                                             |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `constants/errors.ts`         | `ERROR_CODES` と `ErrorCode` 型                                                                                                                                                                                  |
+| `constants/api.ts`            | `HTTP_STATUS`、`HTTP_METHOD`、`CONTENT_TYPE`、`cf-ipcountry` と `cf-connecting-ip` のヘッダー名、セキュリティヘッダー、環境とデプロイ先のホスト、nonce の長さ、Fetch Metadata の値、サイトマップのキャッシュ方針 |
+| `constants/locale.ts`         | `LOCALES` カタログ、`LocaleCode`、言語の提案で使う保存キー、属性、状態                                                                                                                                           |
+| `constants/country.ts`        | `COUNTRIES` カタログと `CountryCode`                                                                                                                                                                             |
+| `constants/currency.ts`       | `CURRENCIES` カタログと `CurrencyCode`                                                                                                                                                                           |
+| `constants/timezone.ts`       | `TIMEZONES` カタログと `TimezoneCode`                                                                                                                                                                            |
+| `constants/pricing.ts`        | ストアの通貨 `DEFAULT_CURRENCY_CODE` と通貨のフォーマット `CURRENCY_FORMAT`                                                                                                                                      |
+| `constants/ordering.ts`       | 順序付きの一覧で先頭の項目が置かれる位置 `FIRST_POSITION`                                                                                                                                                        |
+| `constants/time.ts`           | `MILLISECONDS_PER_DAY` や `SECONDS_PER_HOUR` などの時間の単位                                                                                                                                                    |
+| `constants/file-size.ts`      | ファイルサイズの単位 `BYTES_PER_KILOBYTE`、`BYTES_PER_MEGABYTE`、`BYTES_PER_GIGABYTE`、`BYTES_PER_MEBIBYTE`                                                                                                      |
+| `constants/encoding.ts`       | 1 バイトを 16 進数で書いたときの桁数 `HEX_DIGITS_PER_BYTE`                                                                                                                                                       |
+| `constants/web-storage.ts`    | ブラウザーのローカルストレージとセッションストレージの名前 `WEB_STORAGE`                                                                                                                                         |
+| `constants/preload.ts`        | ページがエントリースクリプトをどう先読みし、残りをいつ読み込むか：`MODULE_PRELOAD`、`ENTRY_PRELOAD_PRIORITY`、`IDLE_FALLBACK_DELAY_MS`、`PRELOAD_INTERACTION_EVENTS`                                             |
+| `constants/text.ts`           | リッチテキスト内のインラインコードの印 `RICH_TEXT_CODE_MARK`                                                                                                                                                     |
+| `constants/security-txt.ts`   | `/.well-known/security.txt` のフィールド名 `SECURITY_TXT_FIELD`                                                                                                                                                  |
+| `constants/seo.ts`            | robots の指示、ソーシャル画像とサイトアイコンのサイズ、Web アプリマニフェスト、検索結果スニペットの幅、組織・Web サイト・パンくずリストの schema.org ノード                                                      |
+| `constants/localized-text.ts` | `LOCALIZED_TEXT_MAX_LENGTH` など、ローカライズされたテキストと一覧の長さの上限                                                                                                                                   |
+| `constants/pagination.ts`     | `DEFAULT_PAGE_SIZE` を含むページサイズ、並べ替え・検索テキスト・フィルターの上限、はい／いいえフィルターの 2 つの値                                                                                              |
+| `constants/search.ts`         | 管理画面の検索テキストの長さの上限、ヒット数、結果を新しいとみなす時間                                                                                                                                           |
+| `constants/time-series.ts`    | 期間と範囲、その既定値と日数、日ごと・月ごとの区間とその SQL 形式                                                                                                                                                |
+| `constants/zod-fields.ts`     | 共有 Zod フィールドの上限 `MIN_FIELD_LENGTH` と `SLUG_MAX_LENGTH`                                                                                                                                                |
 
-カタログがここにあるのは、土台がカタログの上に作られているからです。`countryCodeField` と `currencyCodeField`、注文・商品・サブスクリプションのスキーマ、ユーザーの定数、商品の既定の通貨がそれにあたります。ロケールカタログには既知のすべてのロケールが含まれ、アプリケーションが提供するロケールは `src/integrations/use-intl/i18n.config.ts` の `I18N.SUPPORTED_LOCALES` です。どのスキーマやユースケースの土台にもならないデータは、定数とリテラルの一覧だけを置く `src/data` に、汎用のヘルパーは `src/lib` に置きます。`_core` のファイルがこのページで説明されていないと `src/__test__/module-tables.test.ts` のテストが失敗するため、新しいファイルを置くことは意識的な判断になります。
+カタログがここにあるのは、土台がカタログの上に作られているからです。`countryCodeField` と `currencyCodeField`、注文・商品・サブスクリプションのスキーマ、ユーザーの定数、商品の既定の通貨がそれにあたります。ロケールカタログには既知のすべてのロケールが含まれ、アプリケーションが提供するロケールは `src/integrations/use-intl/i18n.config.ts` の `I18N.SUPPORTED_LOCALES` です。どのスキーマやユースケースの土台にもならないデータは、定数とリテラルの一覧だけを置く `src/data` に、汎用のヘルパーは定数をエクスポートしない `src/lib` に置きます。`_core` のファイルがこのページで説明されていないと `src/__test__/module-tables.test.ts` のテストが失敗するため、新しいファイルを置くことは意識的な判断になります。
 
 ## ユーティリティ
 
+- `utils/errors.ts`：サーバー関数が投げるエラークラス `AppError`
+- `utils/content-type.ts`：テキストのコンテンツタイプに `charset=utf-8` を付ける `withUtf8Charset`
+- `utils/locale.ts`：`isLocaleCode`、`getLocaleName`、`getLocaleDirection`
+- `utils/country.ts`：`requestCountry`。`cf-ipcountry` をカタログのコードとして読み、Tor（`T1`）、不明（`XX`）などそれ以外の値はなしとして扱います
+- `utils/currency.ts`：金額を通貨の最小単位との間で換算する `toMinorUnits` と `fromMinorUnits`
 - `utils/localized-text.ts`：JSON として保存するロケールごとのテキスト `LocalizedText`、`en-US` を必須とし各テキストを最大 <RepositoryFact name="localizedTextMaxLength" /> 文字に制限する `localizedTextSchema`、`en-US` にフォールバックする `localize`
 - `utils/ordering.ts`：最大の `position` に 1 を足した値を返す `nextPosition` と、項目を同じ階層の項目の中の指定した位置へ移動する `reorder`。`reorder` は両端より外の位置をその端として扱い、一覧を `FIRST_POSITION` から番号付けし直し、`position` が変わる項目だけを返します。コース、チャプター、レッスン、資料のユースケースはこれらで `position` を詰めた状態に保ちます
-- `utils/pagination.ts`：`paginationSchema`（`pageIndex`、`pageSize`）、`DEFAULT_PAGE_SIZE`
-- `utils/search.ts`：`searchSchema` と `localizedSearchSchema`。管理画面の検索ユースケースの入力、その長さの上限、返す `SearchHit`
-- `utils/time-series.ts`：管理画面のダッシュボードの期間である `PERIODS`、`PERIOD_DAYS`、`periodSchema`、アナリティクスページの範囲である `TIME_RANGES` と `timeRangeSchema`、期間または範囲を日または月ごとに区切る `timeSeries`、その直前の同じ数の区間を返す `previousTimeSeries`、値のない区間を 0 にする `pointsOf`
+- `utils/pagination.ts`：`paginationSchema`（`pageIndex`、`pageSize`）と、一覧の入力で使う検索、選択、はい／いいえフィルター、並べ替えのフィールド
+- `utils/search.ts`：`searchSchema` と `localizedSearchSchema`。管理画面の検索ユースケースの入力と、返す `SearchHit`
+- `utils/time-series.ts`：管理画面のダッシュボードの期間である `periodSchema`、アナリティクスページの範囲である `timeRangeSchema`、期間または範囲を日または月ごとに区切る `timeSeries`、その直前の同じ数の区間を返す `previousTimeSeries`、値のない区間を 0 にする `pointsOf`
 - `utils/zod-fields.ts`：`idField`、`localeField`、`positionField`（`FIRST_POSITION` 以上の整数）、`slugField` などの再利用可能な Zod フィールド
 
 ## エラー
@@ -47,6 +65,10 @@ export const ERROR_CODES = {
 } as const
 
 export type ErrorCode = (typeof ERROR_CODES)[keyof typeof ERROR_CODES]
+```
+
+```ts
+import type { ErrorCode } from "~/src/modules/_core/constants/errors"
 
 export class AppError extends Error {
   readonly code: ErrorCode

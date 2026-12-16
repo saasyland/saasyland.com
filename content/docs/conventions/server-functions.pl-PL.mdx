@@ -116,12 +116,13 @@ Kod serwerowy rzuca `AppError` z kodem z `ERROR_CODES` w `src/modules/_core/cons
 
 ## Gdzie znajdują się funkcje serwerowe
 
-| Funkcja serwerowa                                                           | Znajduje się w                                                 |
-| --------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| Czyta lub zapisuje tabelę                                                   | `src/modules/<table>/use-cases/<verb>-<noun>.ts`               |
-| Używana tylko przez jedną trasę i nie obsługuje żadnej tabeli               | W pliku tej trasy                                              |
-| Czyta dane z zewnętrznej usługi lub treści i jest używana w kilku miejscach | `src/lib/<topic>.ts`, jak `getStarCount` w `src/lib/github.ts` |
-| Tylko serwerowa, nigdy niewywoływana z przeglądarki                         | Zwykła funkcja `async` w pliku oznaczonym `server-only`        |
+| Funkcja serwerowa                                             | Znajduje się w                                                                                    |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Czyta lub zapisuje tabelę                                     | `src/modules/<table>/use-cases/<verb>-<noun>.ts`                                                  |
+| Używana tylko przez jedną trasę i nie obsługuje żadnej tabeli | W pliku tej trasy                                                                                 |
+| Czyta treści i jest używana w kilku miejscach                 | `src/lib/<topic>.ts`, jak `getBlogPosts` w `src/lib/blog-posts.ts`                                |
+| Wywołuje API dostawcy                                         | `src/integrations/<vendor>/`, jak `getStarCount` w `src/integrations/github/github.star-query.ts` |
+| Tylko serwerowa, nigdy niewywoływana z przeglądarki           | Zwykła funkcja `async` w pliku oznaczonym `server-only`                                           |
 
 Komponenty nigdy nie importują `db`, `env` z `cloudflare:workers` ani klienta dostawcy. Wywołują funkcje serwerowe przez opcje zapytań i mutacji.
 

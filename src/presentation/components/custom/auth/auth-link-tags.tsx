@@ -2,9 +2,9 @@ import type { JSX, ReactNode } from "react"
 
 import { Link } from "@tanstack/react-router"
 
-import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
+import { NOFOLLOW } from "~/src/modules/_core/constants/seo"
 
-import { NOFOLLOW } from "~/src/lib/seo"
+import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
 
 import { ROUTES } from "~/src/routes"
 

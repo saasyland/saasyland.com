@@ -1,8 +1,10 @@
+import { SITE_ICONS, SOCIAL_IMAGE } from "~/src/modules/_core/constants/seo"
+
 import { THEME } from "~/src/presentation/theme"
 
-import { SITE_ICONS, SOCIAL_IMAGE, iconSizes } from "~/src/lib/seo"
+import { iconSizes } from "~/src/lib/seo"
 
-import { APP_LOGO_PATH, APP_NAME } from "~/src/presentation/branding"
+import { APP_NAME } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
 export interface IconImage {
@@ -26,8 +28,6 @@ const ICO_ENTRY_OFFSETS = { BITS_PER_PIXEL: 6, BYTES: 8, COLOR_PLANES: 4, HEIGHT
 const MANIFEST_DISPLAY = "browser"
 
 const JSON_INDENT = 2
-
-export const SVG_ICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><style>path{fill:${THEME.COLORS.light.foreground}}@media (prefers-color-scheme:dark){path{fill:${THEME.COLORS.dark.foreground}}}</style><path d="${APP_LOGO_PATH}"/></svg>\n`
 
 export const WEB_MANIFEST_CONTENT = `${JSON.stringify(
   {

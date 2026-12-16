@@ -5,13 +5,13 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { redirectIfSignedIn } from "~/src/integrations/better-auth/auth.routes"
+import { starCountQuery } from "~/src/integrations/github/github.star-query"
 
 import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
 import type { getCurrentSession } from "~/src/modules/session/use-cases/get-current-session"
 
 import { AUTH_COST_PER_USER } from "~/src/data/marketing"
 
-import { starCountQuery } from "~/src/lib/github"
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 
 import { ProofSection } from "~/src/presentation/components/custom/landing-page/sections/proof-section"
@@ -23,7 +23,7 @@ import { ROUTES } from "~/src/routes"
 const fetchStarsMock = vi.hoisted(() => vi.fn<() => Promise<number>>())
 const sessionRequest = vi.hoisted(() => vi.fn<typeof getCurrentSession>())
 
-vi.mock(import("~/src/lib/github"), async (importOriginal) => {
+vi.mock(import("~/src/integrations/github/github.star-query"), async (importOriginal) => {
   const actual = await importOriginal()
   const { ENVIRONMENT } = await import("~/src/modules/_core/constants/api")
   const staleTime = actual.starCountStaleTime(ENVIRONMENT.PRODUCTION)

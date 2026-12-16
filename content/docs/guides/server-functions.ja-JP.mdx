@@ -64,7 +64,8 @@ export const deleteCategory = createServerFn({ method: "POST" })
 
 - テーブルに対する操作：`src/modules/<table>/use-cases/` のユースケースにします。[ユースケースを追加する](/docs/guides/add-a-use-case) を参照してください。
 - 1 つのルートだけで使うもの：そのルートファイル内に `createServerFn` でインラインに記述します。
-- 共有されるがテーブルに紐付かないもの：`src/lib/github.ts` の `getStarCount` のように、`src/lib` に置きます。
+- 共有されるがテーブルに紐付かないもの：`src/lib/blog-posts.ts` の `getBlogPosts` のように、`src/lib` に置きます。
+- ベンダーの API を呼び出すもの：`src/integrations/github/github.star-query.ts` の `getStarCount` のように、そのベンダーの統合に置きます。
 
 ## サーバー関数を呼び出す
 

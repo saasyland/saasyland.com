@@ -4,7 +4,7 @@ import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { onTestFinished } from "vite-plus/test"
 
-import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/executables"
+import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
 
 const SETTINGS = [
   "-c",

@@ -117,7 +117,7 @@ export const COURSE_MUTATION_KEYS = {
 - ミューテーションキーは、モジュール名とサーバー関数名で構成します。
 - カラムと入力の長さはここで名前を付け、`video.constants.ts` の `VIDEO_TITLE_MAX_LENGTH` のように、スキーマと Zod スキーマで共有します。
 - `<MODULE>_VALIDATION_PARAMS` は、`{ slugTooLong: { max: SLUG_MAX_LENGTH } }` のように、バリデーションメッセージに埋め込む数値を保持します。
-- `scripts/repository-facts.ts` は、Vite が設定を読み込んでいる間、つまり `~` エイリアスがまだ解決されないうちに、`license.constants.ts` などいくつかの定数ファイルを読み込みます。そうしたファイルはほかのソースファイルを相対パスでインポートします。たとえば `license.constants.ts` は `POLAR_WEBHOOK_EVENT` を `../../integrations/polar/polar.constants.ts` からインポートします。型だけのインポートは消去されるため、エイリアスのままでかまいません。
+- `scripts/repository-facts.ts` は、Vite が設定を読み込んでいる間、つまり `~` エイリアスがまだ解決されないうちに、`license.constants.ts` などいくつかの定数ファイルを読み込みます。そうしたファイルはほかのソースファイルを相対パスでインポートします。たとえば `license.constants.ts` は `POLAR_WEBHOOK_EVENT` を `../../integrations/polar/polar.boot.ts` からインポートします。型だけのインポートは消去されるため、エイリアスのままでかまいません。
 
 ## Zod スキーマ
 

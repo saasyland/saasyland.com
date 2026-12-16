@@ -29,14 +29,15 @@ import { APP_NAVIGATION_WAIT_UNTIL, type BasePage, tabToLinksKey } from "~/e2e/p
 
 import { POLAR_CUSTOMER_SESSION_TOKEN_PARAM, POLAR_CHECKOUT_DEFAULT_LANGUAGE } from "~/src/integrations/polar/polar.constants"
 import { COUNTRY_HEADER, HTTP_STATUS, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
-import { toMinorUnits } from "~/src/modules/_core/constants/currency"
+
+import { toMinorUnits } from "~/src/modules/_core/utils/currency"
 import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
 import { LICENSE_TEST_PRICES, testRegionalPrice } from "~/src/modules/license/__test__/fixtures/polar-product"
 import { LICENSE_ACTIVATION_LIMITS, LICENSE_KEY_WAIT_MS, LICENSE_TIER, LICENSE_TIERS } from "~/src/modules/license/license.constants"
-import { ORDER_CHECKOUT_METADATA } from "~/src/modules/order/order.constants"
+import { CHECKOUT_OVERLAY_GRACE_MS, ORDER_CHECKOUT_METADATA } from "~/src/modules/order/order.constants"
 import { CLI_INIT_COMMAND, CLI_KEY_LINES, CLI_SETUP_LINES } from "~/src/data/cli"
 import { TEST_COURSE, TEST_LESSONS } from "~/e2e/data/courses"
-import { CHECKOUT_OVERLAY_GRACE_MS } from "~/src/lib/checkout-overlay"
+
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 import { TEST_PRODUCT_IDS } from "~/e2e/data/polar-settings"

@@ -10,7 +10,7 @@ Os primitivos em `src/presentation/components/shadcn/` são componentes do shadc
 
 ## Nomes de classes
 
-Importe `cn` de `~/src/lib/cn`. Sua configuração em `src/lib/cn.config.ts` registra a escala tipográfica personalizada `text-*`, para que a mesclagem de classes preserve essas classes; `bun run generate:cn` gera as tabelas de consulta em `.source/cn-tables.ts`. Classes condicionais usam a sintaxe de objeto:
+Importe `cn` de `~/src/lib/cn`. Sua configuração em `src/presentation/theme/cn.config.ts` registra a escala tipográfica personalizada `text-*`, para que a mesclagem de classes preserve essas classes; `bun run generate:cn` gera as tabelas de consulta em `.source/cn-tables.ts`. Classes condicionais usam a sintaxe de objeto:
 
 ```tsx
 className={cn("flex items-center gap-4 border-b", {

@@ -6,13 +6,24 @@ import { adminAc } from "better-auth/plugins/admin/access"
 import { IntlProvider } from "use-intl/react"
 import { describe, expect, it } from "vite-plus/test"
 
+import {
+  LIVE_SITE_CHECKS,
+  LIVE_SITE_CHECK_RETRY_DELAYS_MS,
+  LIVE_SITE_CHECK_RETRY_DELAY_MS,
+  MISSING_FILE_NAME,
+} from "~/src/platform/deployment"
+import { appHostsForMode } from "~/src/platform/hosts"
+import { MISSING_FILE_RECOVERY } from "~/src/platform/missing-file-recovery"
+
 import { AFFONSO } from "~/src/integrations/affonso/affonso.constants"
 import { APP_STATEMENTS } from "~/src/integrations/better-auth/auth.access"
 import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
 import { QUERY_GC_TIME_MS, QUERY_STALE_TIME_MS, ROUTER_PRELOAD_STALE_TIME_MS } from "~/src/integrations/tanstack-query/query.cache"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
-import { ENVIRONMENT, appHostsForMode } from "~/src/modules/_core/constants/api"
+import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { IDLE_FALLBACK_DELAY_MS, PRELOAD_INTERACTION_EVENTS } from "~/src/modules/_core/constants/preload"
+import { MILLISECONDS_PER_MINUTE, MILLISECONDS_PER_SECOND, SECONDS_PER_HOUR } from "~/src/modules/_core/constants/time"
 import {
   BUNDLE_ARCHIVE_EXTENSION,
   BUNDLE_BINDING,
@@ -36,15 +47,6 @@ import { REFUND_TERMS } from "~/src/data/refunds"
 import { STAR_COUNT_FETCH_TIMEOUT_MS, STAR_COUNT_REFRESH_HOURS } from "~/src/data/repository-stars"
 import { IMMUTABLE_FILE_PATH_PREFIXES } from "~/src/data/static-files"
 
-import { SECRET_PLACEHOLDER_WORDS } from "~/src/lib/deploy-secrets"
-import { LIVE_SITE_CHECKS, LIVE_SITE_CHECK_RETRY_DELAYS_MS, LIVE_SITE_CHECK_RETRY_DELAY_MS, MISSING_FILE_NAME } from "~/src/lib/deployment"
-import { MILLISECONDS_PER_MINUTE, MILLISECONDS_PER_SECOND, SECONDS_PER_HOUR } from "~/src/lib/duration"
-import { FORMS_OF_ADDRESS } from "~/src/lib/forms-of-address"
-import { POLISH_GLOSSARY } from "~/src/lib/glossary-terms"
-import { IDLE_FALLBACK_DELAY_MS, PRELOAD_INTERACTION_EVENTS } from "~/src/lib/interaction-preload"
-import { MISSING_FILE_RECOVERY } from "~/src/lib/missing-file-recovery"
-import { NO_BREAK_SPACES } from "~/src/lib/no-break-spaces"
-import { VERSION_CONNECTORS } from "~/src/lib/package-versions"
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 
 import { tableRows } from "~/src/presentation/components/custom/__test__/fixtures/repository-table"
@@ -53,6 +55,11 @@ import { RepositoryFact, RepositoryTable } from "~/src/presentation/components/c
 import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
 import { TEST_COURSE_LICENSE, TEST_LICENSE, TEST_LICENSED_ACCOUNT } from "~/e2e/data/licenses"
 import { COMMIT_EMOJIS } from "~/scripts/commit-msg"
+import { SECRET_PLACEHOLDER_WORDS } from "~/scripts/deploy-secrets"
+import { FORMS_OF_ADDRESS } from "~/scripts/forms-of-address"
+import { POLISH_GLOSSARY } from "~/scripts/glossary-terms"
+import { NO_BREAK_SPACES } from "~/scripts/no-break-spaces"
+import { VERSION_CONNECTORS } from "~/scripts/package-versions"
 import { ROUTES } from "~/src/routes"
 
 const renderInLocale = (locale: SupportedLocale, children: ReactNode) =>

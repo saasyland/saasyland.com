@@ -103,7 +103,7 @@ const getOrders = paginationSchema.extend({
 })
 ```
 
-`numberRangeField`, `dateRangeField` oraz limity `SEARCH_MAX_LENGTH`, `MAX_SORTED_COLUMNS` i `MAX_FILTER_VALUES` pochodzą z `src/modules/_core/utils/`; to te same wartości, których używa siatka, więc pole wyszukiwania przyjmuje <RepositoryFact name="dataGridSearchMaxLength" /> znaków, a siatka sortuje według maksymalnie <RepositoryFact name="dataGridMaxSortedColumns" /> kolumn. `getOrders` zamienia każdy filtr na SQL; zakres kwot porównuje każde zamówienie w jego własnej walucie przez `inMinorUnits`.
+`numberRangeField`, `dateRangeField` oraz limity `SEARCH_MAX_LENGTH`, `MAX_SORTED_COLUMNS` i `MAX_FILTER_VALUES` pochodzą z `src/modules/_core/utils/` i `src/modules/_core/constants/`; to te same wartości, których używa siatka, więc pole wyszukiwania przyjmuje <RepositoryFact name="dataGridSearchMaxLength" /> znaków, a siatka sortuje według maksymalnie <RepositoryFact name="dataGridMaxSortedColumns" /> kolumn. `getOrders` zamienia każdy filtr na SQL; zakres kwot porównuje każde zamówienie w jego własnej walucie przez `inMinorUnits`.
 
 Pierwszą stronę wczytaj z wyprzedzeniem w loaderze trasy przez `context.queryClient.query({ ...getOrdersQuery, staleTime: "static" })`; pierwsze żądanie siatki po sparsowaniu daje ten sam klucz zapytania.
 

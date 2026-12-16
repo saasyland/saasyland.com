@@ -12,7 +12,7 @@ import { rangeLabel } from "~/src/platform/testing/lib/time-range-labels"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { LOCALE_REWRITE } from "~/src/integrations/use-intl/i18n.utils"
 
-import { TIME_RANGE } from "~/src/modules/_core/utils/time-series"
+import { TIME_RANGE } from "~/src/modules/_core/constants/time-series"
 
 import { Route as AnalyticsRoute } from "~/src/routes/admin.analytics"
 

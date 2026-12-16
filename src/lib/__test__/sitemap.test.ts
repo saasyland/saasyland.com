@@ -3,7 +3,8 @@ import { describe, expect, it } from "vite-plus/test"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { X_DEFAULT_HREFLANG } from "~/src/integrations/use-intl/i18n.paths"
 
-import { ROBOTS } from "~/src/lib/seo"
+import { ROBOTS } from "~/src/modules/_core/constants/seo"
+
 import {
   type SitemapPage,
   buildSitemap,

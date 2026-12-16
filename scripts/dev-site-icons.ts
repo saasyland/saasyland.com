@@ -4,8 +4,8 @@ import { readFile } from "node:fs/promises"
 import { extname, join, resolve } from "node:path"
 import type { Plugin } from "vite-plus"
 
-import { packageManagerExecutable } from "../src/lib/executables.ts"
 import { CONTENT_TYPE } from "../src/modules/_core/constants/api.ts"
+import { packageManagerExecutable } from "../src/platform/executables.ts"
 
 const DEV_SITE_ICONS = { DIRECTORY: ".source/site-icons", SCRIPT: "scripts/site-icon-files.ts" } as const
 const SITE_ICON_TYPES: Readonly<Record<string, string>> = {

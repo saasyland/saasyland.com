@@ -1,15 +1,9 @@
+import { SECURITY_TXT_FIELD } from "~/src/modules/_core/constants/security-txt"
+
 import { SECURITY_TXT_EXPIRES, SECURITY_TXT_LANGUAGES } from "~/src/data/security"
 
 import { APP_URL, CONTACT_EMAIL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
-
-export const SECURITY_TXT_FIELD = {
-  CANONICAL: "Canonical",
-  CONTACT: "Contact",
-  EXPIRES: "Expires",
-  POLICY: "Policy",
-  PREFERRED_LANGUAGES: "Preferred-Languages",
-} as const
 
 const LANGUAGE_SEPARATOR = ", "
 

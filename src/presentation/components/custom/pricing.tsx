@@ -7,18 +7,6 @@ import { useFormatter, useLocale, useTranslations } from "use-intl/react"
 
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
-import { LICENSE_ACTIVATION_LIMITS, LICENSE_TIER, LICENSE_TIERS, type LicenseTier } from "~/src/modules/license/license.constants"
-import { PPP_COOKIE, PPP_DECLINED, REGIONAL_DISCOUNT_FORMAT, TIER_PRICE_SLOT, regionName } from "~/src/modules/license/license.pricing"
-
-import { useTierPriceText, useTierPrices } from "~/src/hooks/use-tier-prices"
-
-import { CLI_GENERATION_VALUES } from "~/src/data/cli"
-import { FEATURED_TIER, PRICING_TRUST_ITEMS } from "~/src/data/license"
-import { FEATURE_STATUS, type FeatureStatus, MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
-import { REFUND_TERMS } from "~/src/data/refunds"
-
-import { cn } from "~/src/lib/cn"
-import { readCookie, serializeCookie } from "~/src/lib/cookie"
 import {
   ORGANIZATION_ID,
   SCHEMA_APPLICATION_CATEGORY,
@@ -27,17 +15,36 @@ import {
   SCHEMA_ITEM_CONDITION,
   SCHEMA_RETURN_POLICY,
   SOCIAL_IMAGE,
-  absoluteUrl,
-  localizedUrl,
-  toStructuredDataHtml,
-} from "~/src/lib/seo"
-import { TIER_FEATURE_VALUES, tierFeatureStatuses, tierFeaturesWith } from "~/src/lib/tier-features"
+} from "~/src/modules/_core/constants/seo"
+import { LICENSE_ACTIVATION_LIMITS, LICENSE_TIER, LICENSE_TIERS, type LicenseTier } from "~/src/modules/license/license.constants"
+import { PPP_COOKIE, PPP_DECLINED, REGIONAL_DISCOUNT_FORMAT, TIER_PRICE_SLOT, regionName } from "~/src/modules/license/license.pricing"
+
+import { useTierPriceText, useTierPrices } from "~/src/hooks/use-tier-prices"
+
+import { CLI_GENERATION_VALUES } from "~/src/data/cli"
+import { FEATURED_TIER, PRICING_TRUST_ITEMS, TIER_SUPPORT_VALUES } from "~/src/data/license"
+import { COURSE_PLATFORM_VALUES } from "~/src/data/marketing"
+import { FEATURE_STATUS, type FeatureStatus, MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+import { REFUND_TERMS } from "~/src/data/refunds"
+
+import { cn } from "~/src/lib/cn"
+import { readCookie, serializeCookie } from "~/src/lib/cookie"
+import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
+import { absoluteUrl, localizedUrl, toStructuredDataHtml } from "~/src/lib/seo"
+import { tierFeatureStatuses, tierFeaturesWith } from "~/src/lib/tier-features"
 
 import { HighlightGroup, HighlightItem } from "~/src/presentation/components/custom/highlight"
 import { TierPrice } from "~/src/presentation/components/custom/tier-price"
 
 import { APP_NAME, APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
+
+export const TIER_FEATURE_VALUES = {
+  coverageThreshold: REPOSITORY_FACTS.coverageThreshold,
+  publishedCourses: REPOSITORY_FACTS.publishedCourses,
+  ...COURSE_PLATFORM_VALUES,
+  ...TIER_SUPPORT_VALUES,
+}
 
 const FEATURE_TAGS = { ...TIER_FEATURE_VALUES, code: (chunks: ReactNode) => <code className="font-mono text-foreground">{chunks}</code> }
 

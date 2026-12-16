@@ -9,6 +9,7 @@ import { TEST_APP_URL } from "~/src/platform/testing/lib/test-request"
 import { refundPolarOrder, revokePolarLicenseKey } from "~/src/platform/testing/mocks/polar"
 
 import { HTTP_STATUS, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
+import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import {
   BUNDLE_REQUEST,
   CI,
@@ -41,7 +42,6 @@ import { serveBundle } from "~/src/modules/license/license.delivery"
 import { license } from "~/src/modules/license/license.schema"
 import { licenseWebhookHandlers } from "~/src/modules/license/license.webhooks"
 
-import { MILLISECONDS_PER_SECOND } from "~/src/lib/duration"
 import { sha256Hex } from "~/src/lib/hex"
 
 const UNRELEASED_VERSION = "9.9.9"

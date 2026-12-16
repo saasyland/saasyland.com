@@ -1,15 +1,13 @@
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
+import { HOME_BREADCRUMB, ORGANIZATION, SCHEMA_CONTEXT, type StructuredDataNode } from "~/src/modules/_core/constants/seo"
+
 import { BLOG_AUTHORS, BLOG_COVER, type BlogAuthor } from "~/src/data/blog"
 
 import { blogAuthorPath } from "~/src/lib/blog-archive"
 import {
-  HOME_BREADCRUMB,
-  ORGANIZATION,
   type PageAuthor,
   type PostDates,
-  SCHEMA_CONTEXT,
-  type StructuredDataNode,
   absoluteUrl,
   breadcrumbList,
   buildTitle,

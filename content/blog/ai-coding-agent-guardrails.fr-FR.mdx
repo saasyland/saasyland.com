@@ -279,7 +279,7 @@ Les vérifications ne concernent pas que le code. Notre site, notre documentatio
 
 Un audit de cohérence mené le 15 novembre a trouvé des chemins de fichiers et des commandes traduits dans la liste de preuves de la page d’accueil : `bun run テスト` en japonais, `src/intégrations/` en français et `copertura/copertura-riepilogo.json` en italien. La cause était du code placé dans du texte traduisible. La pull request #169 a déplacé les chemins et les commandes dans des valeurs que fournit le code, et a fait échouer la vérification du contenu sur toute traduction qui ajoute, retire ou modifie un extrait de code en ligne, un composant, un lien ou une ligne de tableau par rapport à la page anglaise. Un traducteur, humain ou agent, ne peut plus traduire une commande, car la vérification compare chaque extrait de code octet par octet.
 
-Le lendemain, #220 a fait de même pour le tutoiement et le vouvoiement. Chaque locale s’adresse au lecteur d’une seule façon, `du` en allemand et `vous` en français, et les agents passaient d’une forme à l’autre au sein d’une même page. Avant la modification, les messages allemands employaient les formes de politesse `Sie`, `Ihr` et `Ihnen` 363 fois, et la documentation, les articles et les autres contenus allemands 1 041 fois ; après, plus aucune. La règle se trouve désormais dans `src/lib/forms-of-address.ts`, avec les mots que chaque locale ne doit pas employer, et les vérifications des messages et du contenu font échouer tout texte qui en contient un. La vérification a trouvé son premier vrai cas dans l’heure, dans une phrase de dépannage allemande, et #222 l’a corrigé. Elle a aussi dû apprendre ce qu’elle ne doit pas signaler : en français, « ton » reste hors de la liste, car c’est aussi un nom, comme dans « le ton d’un texte ».
+Le lendemain, #220 a fait de même pour le tutoiement et le vouvoiement. Chaque locale s’adresse au lecteur d’une seule façon, `du` en allemand et `vous` en français, et les agents passaient d’une forme à l’autre au sein d’une même page. Avant la modification, les messages allemands employaient les formes de politesse `Sie`, `Ihr` et `Ihnen` 363 fois, et la documentation, les articles et les autres contenus allemands 1 041 fois ; après, plus aucune. La règle se trouve désormais dans `scripts/forms-of-address.ts`, avec les mots que chaque locale ne doit pas employer, et les vérifications des messages et du contenu font échouer tout texte qui en contient un. La vérification a trouvé son premier vrai cas dans l’heure, dans une phrase de dépannage allemande, et #222 l’a corrigé. Elle a aussi dû apprendre ce qu’elle ne doit pas signaler : en français, « ton » reste hors de la liste, car c’est aussi un nom, comme dans « le ton d’un texte ».
 
 ### Exemple concret : pas de commentaires, imposé par un parseur
 
@@ -427,7 +427,7 @@ if (bootPackages.size > 0) {
 
 Le déploiement a ses propres contrôles. En novembre, un fichier d’environnement de production contenait encore `AUTH_GOOGLE_CLIENT_ID="[UPDATE]"`, le déploiement l’a envoyé parce qu’il ne refusait que les valeurs vides, et la connexion Google a échoué avec `invalid_client`. La pull request #223 a fait refuser par le déploiement les valeurs factices avant le build : une valeur entre crochets, ou l’un des mots d’une courte liste, quelle que soit la casse.
 
-```ts title="src/lib/deploy-secrets.ts"
+```ts title="scripts/deploy-secrets.ts"
 export const SECRET_PLACEHOLDER_WORDS = ["changeme", "placeholder", "replaceme", "tbd", "todo", "update"] as const
 ```
 

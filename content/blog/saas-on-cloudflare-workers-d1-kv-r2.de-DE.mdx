@@ -163,14 +163,14 @@ Die Regeln dahinter: Was über den Zugriff entscheidet, liegt an einem konsisten
 
 saasyland.com folgt der Tabelle mit diesen Bindings, deklariert in `cloudflare.config.ts`:
 
-| Binding     | Produkt                      | Was es enthält                                                                                                                                                             | Wo im Code                                                                              |
-| ----------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `ASSETS`    | Statische Assets von Workers | Vorgerenderte Seiten, Skripte, Styles, Schriften und Bilder aus dem Build                                                                                                  | `src/server.ts`                                                                         |
-| `DB`        | D1                           | Nutzer, Sitzungen, Lizenzen, Kopien der Bestellungen von Polar, Kurse, Videos und die Zähler des Rate-Limitings                                                            | `src/integrations/drizzle-orm/` und `src/modules/`                                      |
-| `CACHE`     | KV                           | Drei Einträge, die sich jederzeit neu abrufen lassen: die Preise und regionalen Rabatte aus Polar, das Installations-Token der GitHub-App und die Anzahl der GitHub-Sterne | `src/lib/polar-prices.ts`, `src/integrations/github-app/` und `src/lib/github-stars.ts` |
-| `MEDIA`     | R2                           | Kursvideos, Titelbilder der Kurse und Lektionsmaterialien                                                                                                                  | `src/modules/video/`, `src/modules/course/`, `src/modules/lesson-attachment/`           |
-| `BUNDLES`   | R2                           | Das Vorlagen-Bundle jedes Releases der CLI                                                                                                                                 | `src/modules/license/`                                                                  |
-| `ANALYTICS` | Workers Analytics Engine     | Seitenaufrufe und gestartete Checkouts, gezählt ohne Cookies                                                                                                               | `src/lib/page-view-counter.ts` und `src/lib/checkout-counter.ts`                        |
+| Binding     | Produkt                      | Was es enthält                                                                                                                                                             | Wo im Code                                                                                                                 |
+| ----------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `ASSETS`    | Statische Assets von Workers | Vorgerenderte Seiten, Skripte, Styles, Schriften und Bilder aus dem Build                                                                                                  | `src/server.ts`                                                                                                            |
+| `DB`        | D1                           | Nutzer, Sitzungen, Lizenzen, Kopien der Bestellungen von Polar, Kurse, Videos und die Zähler des Rate-Limitings                                                            | `src/integrations/drizzle-orm/` und `src/modules/`                                                                         |
+| `CACHE`     | KV                           | Drei Einträge, die sich jederzeit neu abrufen lassen: die Preise und regionalen Rabatte aus Polar, das Installations-Token der GitHub-App und die Anzahl der GitHub-Sterne | `src/integrations/polar/polar.price-snapshot.ts`, `src/integrations/github/` und `src/integrations/github/github.stars.ts` |
+| `MEDIA`     | R2                           | Kursvideos, Titelbilder der Kurse und Lektionsmaterialien                                                                                                                  | `src/modules/video/`, `src/modules/course/`, `src/modules/lesson-attachment/`                                              |
+| `BUNDLES`   | R2                           | Das Vorlagen-Bundle jedes Releases der CLI                                                                                                                                 | `src/modules/license/`                                                                                                     |
+| `ANALYTICS` | Workers Analytics Engine     | Seitenaufrufe und gestartete Checkouts, gezählt ohne Cookies                                                                                                               | `src/lib/page-view-counter.ts` und `src/lib/checkout-counter.ts`                                                           |
 
 Ein Durable Object gibt es noch nicht: Die Rate-Limit-Zähler liegen in D1, wie der Abschnitt über Rate-Limiting zeigt, und die Seitenaufrufe landen in Analytics Engine.
 
@@ -486,7 +486,7 @@ Der Namespace `CACHE` von saasyland.com enthält drei Einträge, und jeder davon
 
 Der Leser validiert den Eintrag mit Zod, und ein fehlender oder fehlerhafter Eintrag wird erneut abgerufen. Der `scheduled`-Handler des Workers ruft `refreshStarCount` nach dem Zeitplan auf, und eine gescheiterte Aktualisierung lässt die letzte Anzahl stehen:
 
-```ts title="src/lib/github-stars.ts"
+```ts title="src/integrations/github/github.stars.ts"
 const storeStarCount = (count: number): Promise<void> => env.CACHE.put(CACHE_KEY, JSON.stringify({ count }))
 
 export const refreshStarCount = async (): Promise<void> => {

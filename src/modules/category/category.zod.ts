@@ -1,7 +1,8 @@
 import * as zod from "zod"
 
+import { MIN_FIELD_LENGTH } from "~/src/modules/_core/constants/zod-fields"
 import { choiceOf, paginationSchema, searchTextField, sortingOf } from "~/src/modules/_core/utils/pagination"
-import { MIN_FIELD_LENGTH, dateRangeField, idField } from "~/src/modules/_core/utils/zod-fields"
+import { dateRangeField, idField } from "~/src/modules/_core/utils/zod-fields"
 import {
   CATEGORY_ICONS,
   CATEGORY_KINDS,

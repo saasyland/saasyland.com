@@ -1,8 +1,8 @@
 import * as zod from "zod"
 
-import { OAUTH_CLIENTS, OAUTH_PROVIDERS } from "~/src/data/auth"
+import type { LiveSitePost } from "~/src/platform/deployment"
 
-import type { LiveSitePost } from "~/src/lib/deployment"
+import { OAUTH_CLIENTS, OAUTH_PROVIDERS } from "~/src/data/auth"
 
 import { ROUTES } from "~/src/routes"
 

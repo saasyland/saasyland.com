@@ -2,9 +2,10 @@ import { spawn } from "bun"
 import { drizzle } from "drizzle-orm/sqlite-proxy"
 import * as zod from "zod"
 
+import { PACKAGE_EXECUTABLE, packageExecutable } from "~/src/platform/executables"
+
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
-import { PACKAGE_EXECUTABLE, packageExecutable } from "~/src/lib/executables"
 import { foldInSequence } from "~/src/lib/sequence"
 
 import { databaseId, localStateArguments } from "~/scripts/cloudflare-config"

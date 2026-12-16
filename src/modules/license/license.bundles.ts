@@ -1,8 +1,8 @@
 import { API_LIMIT } from "@saasyland/stack/api"
 
+import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import { BUNDLE_ARCHIVE_EXTENSION, BUNDLE_PATH_PREFIX } from "~/src/modules/license/license.constants"
 
-import { MILLISECONDS_PER_SECOND } from "~/src/lib/duration"
 import { signHmac, verifyHmac } from "~/src/lib/hmac"
 
 const SIGNING_INFO = "saasyland:cli-bundle"

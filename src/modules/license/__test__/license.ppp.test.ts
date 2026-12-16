@@ -4,10 +4,11 @@ import { revokePolarScope } from "~/src/platform/testing/mocks/polar"
 import { takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
 
 import { POLAR_SCOPE } from "~/src/integrations/polar/polar.constants"
+import type { PriceSnapshot } from "~/src/integrations/polar/polar.price-snapshot"
 
 import { COUNTRY_HEADER } from "~/src/modules/_core/constants/api"
-import { toMinorUnits } from "~/src/modules/_core/constants/currency"
 import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
+import { toMinorUnits } from "~/src/modules/_core/utils/currency"
 import { LICENSE_TEST_PRICES } from "~/src/modules/license/__test__/fixtures/polar-product"
 import { LICENSE_TIER, LICENSE_TIERS } from "~/src/modules/license/license.constants"
 import { buyerTierAmount, buyerTierPrice, regionalAmount, tierPricesFor } from "~/src/modules/license/license.ppp"
@@ -15,8 +16,6 @@ import { PPP_COOKIE, PPP_DECLINED } from "~/src/modules/license/license.pricing"
 import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.utils"
 
 import { TIER_PRICES } from "~/src/data/license"
-
-import type { PriceSnapshot } from "~/src/lib/polar-prices"
 
 afterEach(() => {
   vi.restoreAllMocks()

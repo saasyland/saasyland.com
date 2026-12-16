@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
 import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
+import { ORGANIZATION, WEBSITE_ID } from "~/src/modules/_core/constants/seo"
 import {
   COURSE_ICON,
   COURSE_KIND,
@@ -29,8 +30,6 @@ import {
   nextLessonToWatch,
 } from "~/src/modules/course/course.utils"
 import { LESSON_ACCESS, LESSON_FORMAT, LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
-
-import { ORGANIZATION, WEBSITE_ID } from "~/src/lib/seo"
 
 import { APP_NAME, APP_URL } from "~/src/presentation/branding"
 

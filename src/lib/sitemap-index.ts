@@ -2,10 +2,10 @@ import "@tanstack/react-start/server-only"
 
 import { env } from "cloudflare:workers"
 
-import { HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP_METHOD, HTTP_STATUS, SITEMAP_CACHE_CONTROL } from "~/src/modules/_core/constants/api"
 
 import { emptyResponse, isReadRequest, methodNotAllowed } from "~/src/lib/media-response"
-import { SITEMAP_CACHE_CONTROL, SITEMAP_CONTENT_TYPE, buildSitemapIndex, newestModified } from "~/src/lib/sitemap"
+import { SITEMAP_CONTENT_TYPE, buildSitemapIndex, newestModified } from "~/src/lib/sitemap"
 
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"

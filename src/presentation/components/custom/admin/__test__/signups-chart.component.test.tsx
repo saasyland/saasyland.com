@@ -1,7 +1,8 @@
 import { screen, within } from "@testing-library/react"
 import { beforeAll, describe, expect, it } from "vite-plus/test"
 
-import { type Period, TIME_RANGE, bucketKey, pointsOf, previousTimeSeries, timeSeries } from "~/src/modules/_core/utils/time-series"
+import { type Period, TIME_RANGE } from "~/src/modules/_core/constants/time-series"
+import { bucketKey, pointsOf, previousTimeSeries, timeSeries } from "~/src/modules/_core/utils/time-series"
 import { userSignupsQuery } from "~/src/modules/user/use-cases/get-user-signups"
 
 import { fixtureDate } from "~/src/presentation/components/custom/admin/__test__/fixture-date"

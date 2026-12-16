@@ -2,9 +2,9 @@ import { execFileSync } from "node:child_process"
 import process from "node:process"
 import * as zod from "zod"
 
-import { GITHUB_CHECK_CONCLUSION, GITHUB_MAIN_BRANCH } from "~/src/data/github"
+import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
 
-import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/executables"
+import { GITHUB_CHECK_CONCLUSION, GITHUB_MAIN_BRANCH } from "~/src/integrations/github/github.constants"
 
 import { scriptArguments } from "~/scripts/run-command"
 

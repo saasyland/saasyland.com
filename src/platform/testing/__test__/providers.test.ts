@@ -17,6 +17,7 @@ import {
 import { takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
 import { getSentEmails, resendApi } from "~/src/platform/testing/mocks/resend"
 
+import { polarCheckoutOrigin } from "~/src/integrations/polar/polar.boot"
 import { polar } from "~/src/integrations/polar/polar.config"
 import {
   POLAR_CUSTOMER_SESSION_TOKEN_PARAM,
@@ -26,7 +27,6 @@ import {
   POLAR_PRICE_CURRENCY,
   POLAR_SCOPE,
 } from "~/src/integrations/polar/polar.constants"
-import { polarCheckoutOrigin } from "~/src/integrations/polar/polar.hosts"
 import { sendEmail } from "~/src/integrations/resend/resend.utils"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"

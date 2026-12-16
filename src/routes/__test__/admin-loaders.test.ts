@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { PREVIEW_PAGE_SIZE } from "~/src/modules/_core/utils/pagination"
-import { TIME_BUCKET, TIME_RANGE } from "~/src/modules/_core/utils/time-series"
+import { PREVIEW_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
+import { TIME_BUCKET, TIME_RANGE } from "~/src/modules/_core/constants/time-series"
 import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts"
 import { getAuditLogPageQuery } from "~/src/modules/audit-log/use-cases/get-audit-log"
 import { businessProfileQuery } from "~/src/modules/business-profile/use-cases/get-business-profile"

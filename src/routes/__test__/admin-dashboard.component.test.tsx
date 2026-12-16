@@ -21,15 +21,8 @@ import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { LOCALE_REWRITE } from "~/src/integrations/use-intl/i18n.utils"
 
-import {
-  DEFAULT_PERIOD,
-  type Period,
-  TIME_BUCKET,
-  TIME_RANGE,
-  pointsOf,
-  previousTimeSeries,
-  timeSeries,
-} from "~/src/modules/_core/utils/time-series"
+import { DEFAULT_PERIOD, type Period, TIME_BUCKET, TIME_RANGE } from "~/src/modules/_core/constants/time-series"
+import { pointsOf, previousTimeSeries, timeSeries } from "~/src/modules/_core/utils/time-series"
 import { newLearnersQuery } from "~/src/modules/lesson-progress/use-cases/get-new-learners"
 import { licenseCountsQuery } from "~/src/modules/license/use-cases/get-license-counts"
 import { newSubscribersQuery } from "~/src/modules/newsletter-subscriber/use-cases/get-new-subscribers"

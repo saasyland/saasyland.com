@@ -6,6 +6,7 @@ import { useTranslations } from "use-intl/react"
 
 import type { Permission } from "~/src/integrations/better-auth/auth.access"
 import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
+import { polarProductsQuery } from "~/src/integrations/polar/polar.products"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
@@ -13,7 +14,6 @@ import { productSalesQuery } from "~/src/modules/order/use-cases/get-product-sal
 
 import { ADMIN_PAGE_CLASS } from "~/src/data/admin"
 
-import { polarProductsQuery } from "~/src/lib/polar-catalogue"
 import { pageHead } from "~/src/lib/seo"
 
 import { AdminProductsPending, PolarProductGridPending } from "~/src/presentation/components/custom/admin/products-pending"

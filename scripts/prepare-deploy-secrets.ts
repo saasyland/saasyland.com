@@ -5,9 +5,8 @@ import { parseEnv } from "node:util"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
-import { readDeploySecrets } from "~/src/lib/deploy-secrets"
-
 import { secretNames } from "~/scripts/cloudflare-config"
+import { readDeploySecrets } from "~/scripts/deploy-secrets"
 import { scriptArguments } from "~/scripts/run-command"
 
 const OWNER_ONLY = 0o600

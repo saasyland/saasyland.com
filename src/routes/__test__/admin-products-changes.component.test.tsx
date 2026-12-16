@@ -5,23 +5,22 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { fill } from "~/src/platform/testing/lib/fill"
 
-import { POLAR_PRODUCT_STATUS, POLAR_PRODUCT_VISIBILITY } from "~/src/integrations/polar/polar.constants"
-import { formattedText, matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-
-import { AppError, ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { POLAR_READ } from "~/src/modules/order/order.constants"
-import { productSalesQuery } from "~/src/modules/order/use-cases/get-product-sales"
-
-import { Route as ProductsRoute } from "~/src/routes/admin.products.index"
-
+import { POLAR_PRODUCTS_QUERY_KEY, POLAR_PRODUCT_STATUS, POLAR_PRODUCT_VISIBILITY } from "~/src/integrations/polar/polar.constants"
 import {
-  POLAR_PRODUCTS_QUERY_KEY,
   type PolarCatalogueProduct,
   type archivePolarProductMutation,
   type createPolarProductMutation,
   polarProductsQuery,
   type updatePolarProductMutation,
-} from "~/src/lib/polar-catalogue"
+} from "~/src/integrations/polar/polar.products"
+import { formattedText, matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+
+import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { AppError } from "~/src/modules/_core/utils/errors"
+import { POLAR_READ } from "~/src/modules/order/order.constants"
+import { productSalesQuery } from "~/src/modules/order/use-cases/get-product-sales"
+
+import { Route as ProductsRoute } from "~/src/routes/admin.products.index"
 
 import { adminQueryClient, renderAdminPage } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { adminPolarProduct } from "~/src/presentation/components/custom/admin/__test__/products.fixtures"
@@ -35,7 +34,7 @@ const mutations = vi.hoisted(() => ({
   update: vi.fn<NonNullable<typeof updatePolarProductMutation.mutationFn>>(),
 }))
 
-vi.mock(import("~/src/lib/polar-catalogue"), async (importOriginal) => {
+vi.mock(import("~/src/integrations/polar/polar.products"), async (importOriginal) => {
   const actual = await importOriginal()
   return {
     ...actual,

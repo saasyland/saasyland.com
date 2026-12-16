@@ -1,9 +1,11 @@
-import { CONTENT_TYPE, HTTPS_SECURITY_HEADERS, SECURITY_HEADERS, withUtf8Charset } from "~/src/modules/_core/constants/api"
+import { DOCS_MARKDOWN_EXTENSION } from "~/src/integrations/fumadocs/fumadocs.constants"
+
+import { CONTENT_TYPE, HTTPS_SECURITY_HEADERS, SECURITY_HEADERS } from "~/src/modules/_core/constants/api"
+import { ROBOTS, SITE_ICONS, WEB_MANIFEST } from "~/src/modules/_core/constants/seo"
+import { withUtf8Charset } from "~/src/modules/_core/utils/content-type"
 
 import { IMAGES_PATH_PREFIX, IMMUTABLE_CACHE_CONTROL, IMMUTABLE_FILE_PATH_PREFIXES } from "~/src/data/static-files"
 
-import { DOCS_MARKDOWN_EXTENSION } from "~/src/lib/docs-markdown-path"
-import { ROBOTS, SITE_ICONS, WEB_MANIFEST } from "~/src/lib/seo"
 import { SITEMAP_CONTENT_TYPE } from "~/src/lib/sitemap"
 
 import { ROUTES } from "~/src/routes"

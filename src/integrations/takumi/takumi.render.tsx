@@ -8,7 +8,8 @@ import sharp from "sharp"
 import { loadFontFaces } from "~/src/integrations/takumi/takumi.fonts"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
-import { SITE_ICONS, SOCIAL_IMAGE } from "~/src/lib/seo"
+import { SITE_ICONS, SOCIAL_IMAGE } from "~/src/modules/_core/constants/seo"
+
 import { icoFile } from "~/src/lib/site-icons"
 
 import { LogoCard, MarkCard, PageCard, SiteCard } from "~/src/presentation/social-card"

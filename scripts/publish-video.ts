@@ -8,13 +8,12 @@ import * as zod from "zod"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { BYTES_PER_MEGABYTE } from "~/src/modules/_core/constants/file-size"
+import { MILLISECONDS_PER_MINUTE } from "~/src/modules/_core/constants/time"
 import { localeField } from "~/src/modules/_core/utils/zod-fields"
 import { MEDIA_BINDING, VIDEO_SIZE_FORMAT } from "~/src/modules/video/video.constants"
 import { video } from "~/src/modules/video/video.schema"
 import { videoZodSchemas } from "~/src/modules/video/video.zod"
-
-import { MILLISECONDS_PER_MINUTE } from "~/src/lib/duration"
-import { BYTES_PER_MEGABYTE } from "~/src/lib/file-size"
 
 import { bucketName } from "~/scripts/cloudflare-config"
 import { executeD1, inline, sqlBuilder } from "~/scripts/d1-execute"

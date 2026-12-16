@@ -12,15 +12,9 @@ import {
   readChangelog,
   unreleasedEntryProblems,
 } from "../../lib/changelog"
-import {
-  CHANGELOG_DATE_FORMAT,
-  changelogDateName,
-  changelogMonthOf,
-  changelogPageCount,
-  changelogPageDays,
-  startsChangelogMonth,
-} from "../../lib/changelog-page"
-import { RELEASE_TAG } from "../../lib/release"
+import { changelogDateName, changelogMonthOf, changelogPageCount, changelogPageDays, startsChangelogMonth } from "../../lib/changelog-page"
+import { RELEASE_TAG } from "../github/github.constants"
+import { CHANGELOG_DATE_FORMAT } from "./fumadocs.constants"
 
 export interface ChangelogPages {
   readonly days: readonly string[]

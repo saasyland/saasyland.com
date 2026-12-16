@@ -2,10 +2,12 @@ import { env } from "cloudflare:workers"
 
 import type { ProviderDouble } from "~/src/platform/testing/mocks/providers"
 
-import { ANALYTICS_DATASET, ANALYTICS_SQL_API_ORIGIN, analyticsSqlPath } from "~/src/integrations/cloudflare/analytics-engine.constants"
+import { ANALYTICS_DATASET, ANALYTICS_SQL_API_ORIGIN } from "~/src/integrations/cloudflare/analytics-engine.constants"
+import { analyticsSqlPath } from "~/src/integrations/cloudflare/analytics-engine.utils"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { BUCKET_SQL_FORMATS, TIME_BUCKET, bucketKey } from "~/src/modules/_core/utils/time-series"
+import { BUCKET_SQL_FORMATS, TIME_BUCKET } from "~/src/modules/_core/constants/time-series"
+import { bucketKey } from "~/src/modules/_core/utils/time-series"
 
 import { TEST_TRAFFIC } from "~/e2e/data/analytics"
 

@@ -6,12 +6,13 @@ import { useFormatter, useTranslations } from "use-intl/react"
 
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
+import { LOCALE_STATE } from "~/src/modules/_core/constants/locale"
 import { localeField } from "~/src/modules/_core/utils/zod-fields"
 
 import type { FormLocale } from "~/src/hooks/use-form-locale"
 
 import { cn } from "~/src/lib/cn"
-import { LOCALE_STATE, type LocaleState, type LocaleStatus, isFilled } from "~/src/lib/localized-form"
+import { type LocaleState, type LocaleStatus, isFilled } from "~/src/lib/localized-form"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Input } from "~/src/presentation/components/shadcn/input"

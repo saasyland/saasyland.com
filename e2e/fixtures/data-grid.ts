@@ -1,7 +1,8 @@
 import type { Locator, Page } from "@playwright/test"
 
 import gridMessages from "~/messages/en-US/components.custom.data-grid.json" with { type: "json" }
-import { MAX_PAGE_SIZE } from "~/src/modules/_core/utils/pagination"
+
+import { MAX_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 import { expect } from "~/e2e/fixtures/test"
 
 export { gridMessages }

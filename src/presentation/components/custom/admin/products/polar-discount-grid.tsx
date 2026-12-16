@@ -3,9 +3,9 @@ import type { JSX } from "react"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { useTranslations } from "use-intl/react"
 
-import { POLAR_READ } from "~/src/modules/order/order.constants"
+import { polarDiscountsQuery } from "~/src/integrations/polar/polar.discounts"
 
-import { polarDiscountsQuery } from "~/src/lib/polar-discounts"
+import { POLAR_READ } from "~/src/modules/order/order.constants"
 
 import {
   POLAR_DISCOUNT_GRID_ID,

@@ -112,14 +112,14 @@ saasyland.com は最初の種類のプロダクトです。ほどほどのリレ
 
 saasyland.com は、`cloudflare.config.ts` で宣言した次のバインディングでこの表に従っています。
 
-| バインディング | プロダクト               | 保持するもの                                                                                                    | コード内の場所                                                                       |
-| -------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `ASSETS`       | Workers の静的アセット   | ビルドで生成されたプリレンダリング済みのページ、スクリプト、スタイル、フォント、画像                            | `src/server.ts`                                                                      |
-| `DB`           | D1                       | ユーザー、セッション、ライセンス、Polar の注文のコピー、コース、動画、レート制限のカウンター                    | `src/integrations/drizzle-orm/` と `src/modules/`                                    |
-| `CACHE`        | KV                       | 取得し直せる 3 件のエントリー：Polar の価格と地域別の割引、GitHub App のインストールトークン、GitHub のスター数 | `src/lib/polar-prices.ts`、`src/integrations/github-app/`、`src/lib/github-stars.ts` |
-| `MEDIA`        | R2                       | コースの動画とカバー画像、レッスンの資料                                                                        | `src/modules/video/`、`src/modules/course/`、`src/modules/lesson-attachment/`        |
-| `BUNDLES`      | R2                       | CLI の各リリースのテンプレートバンドル                                                                          | `src/modules/license/`                                                               |
-| `ANALYTICS`    | Workers Analytics Engine | Cookie を使わずに数える、ページビューと開始された決済                                                           | `src/lib/page-view-counter.ts` と `src/lib/checkout-counter.ts`                      |
+| バインディング | プロダクト               | 保持するもの                                                                                                    | コード内の場所                                                                                                          |
+| -------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `ASSETS`       | Workers の静的アセット   | ビルドで生成されたプリレンダリング済みのページ、スクリプト、スタイル、フォント、画像                            | `src/server.ts`                                                                                                         |
+| `DB`           | D1                       | ユーザー、セッション、ライセンス、Polar の注文のコピー、コース、動画、レート制限のカウンター                    | `src/integrations/drizzle-orm/` と `src/modules/`                                                                       |
+| `CACHE`        | KV                       | 取得し直せる 3 件のエントリー：Polar の価格と地域別の割引、GitHub App のインストールトークン、GitHub のスター数 | `src/integrations/polar/polar.price-snapshot.ts`、`src/integrations/github/`、`src/integrations/github/github.stars.ts` |
+| `MEDIA`        | R2                       | コースの動画とカバー画像、レッスンの資料                                                                        | `src/modules/video/`、`src/modules/course/`、`src/modules/lesson-attachment/`                                           |
+| `BUNDLES`      | R2                       | CLI の各リリースのテンプレートバンドル                                                                          | `src/modules/license/`                                                                                                  |
+| `ANALYTICS`    | Workers Analytics Engine | Cookie を使わずに数える、ページビューと開始された決済                                                           | `src/lib/page-view-counter.ts` と `src/lib/checkout-counter.ts`                                                         |
 
 Durable Object はまだありません。レート制限のセクションで示すとおり、レート制限のカウンターは D1 にあり、ページビューは Analytics Engine に送られます。
 
@@ -435,7 +435,7 @@ saasyland.com の `CACHE` 名前空間が保持するエントリーは 3 つで
 
 読み手はエントリーを Zod で検証し、エントリーがないか壊れていれば取り直します。Worker の `scheduled` ハンドラーがスケジュールどおりに `refreshStarCount` を呼び、更新に失敗しても直前のスター数はそのまま残ります。
 
-```ts title="src/lib/github-stars.ts"
+```ts title="src/integrations/github/github.stars.ts"
 const storeStarCount = (count: number): Promise<void> => env.CACHE.put(CACHE_KEY, JSON.stringify({ count }))
 
 export const refreshStarCount = async (): Promise<void> => {

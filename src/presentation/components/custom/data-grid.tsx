@@ -42,7 +42,7 @@ import {
 } from "~/src/integrations/tanstack-table/table.features"
 
 import { FIRST_POSITION } from "~/src/modules/_core/constants/ordering"
-import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE, MAX_SORTED_COLUMNS, PAGE_SIZES, type PageSize } from "~/src/modules/_core/utils/pagination"
+import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE, MAX_SORTED_COLUMNS, PAGE_SIZES, type PageSize } from "~/src/modules/_core/constants/pagination"
 
 import { useDataGridPreferences } from "~/src/hooks/use-data-grid-preferences"
 import { useDebouncedCallback } from "~/src/hooks/use-debounced-callback"

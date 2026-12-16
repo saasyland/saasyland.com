@@ -73,11 +73,13 @@ export type LocaleCode = (typeof LOCALES)[number]["code"]
 export const LOCALE_CODES: ReadonlySet<string> = new Set(LOCALES.map((locale) => locale.code))
 export const LOCALE_DIRECTIONS: ReadonlyMap<string, TextDirection> = new Map(LOCALES.map((locale) => [locale.code, locale.dir]))
 
-export const isLocaleCode = (value: string): value is LocaleCode => LOCALE_CODES.has(value)
-export const getLocaleDirection = (locale: string): TextDirection => LOCALE_DIRECTIONS.get(locale) ?? "ltr"
+export const LOCALE_SUGGESTION_STORAGE = { KEY: "locale-suggestion", SETTLED: "settled" } as const
 
-export const getLocaleName = (locale: LocaleCode): string => {
-  const name = new Intl.DisplayNames([locale], { type: "language" }).of(new Intl.Locale(locale).language) ?? locale
+export const LOCALE_SUGGESTION_ATTRIBUTE = "data-locale-suggestion"
 
-  return name.charAt(0).toLocaleUpperCase(locale) + name.slice(1)
-}
+export const LOCALE_STATE = {
+  COMPLETE: "complete",
+  INVALID: "invalid",
+  MISSING: "missing",
+  PARTIAL: "partial",
+} as const

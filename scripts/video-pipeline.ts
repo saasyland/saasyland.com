@@ -5,7 +5,10 @@ import process from "node:process"
 import sharp from "sharp"
 import * as zod from "zod"
 
-import { MIN_FIELD_LENGTH, type localeField } from "~/src/modules/_core/utils/zod-fields"
+import { PACKAGE_EXECUTABLE, SYSTEM_EXECUTABLE, packageExecutable, systemExecutable } from "~/src/platform/executables"
+
+import { MIN_FIELD_LENGTH } from "~/src/modules/_core/constants/zod-fields"
+import { type localeField } from "~/src/modules/_core/utils/zod-fields"
 import { VIDEO_FILES } from "~/src/modules/video/video.constants"
 import {
   IMAGE_QUALITY,
@@ -22,7 +25,6 @@ import {
 } from "~/src/modules/video/video.encoding"
 import { mediaContentType, videoObjectKey } from "~/src/modules/video/video.files"
 
-import { PACKAGE_EXECUTABLE, SYSTEM_EXECUTABLE, packageExecutable, systemExecutable } from "~/src/lib/executables"
 import { mapInSequence } from "~/src/lib/sequence"
 
 import { localStateArguments } from "~/scripts/cloudflare-config"

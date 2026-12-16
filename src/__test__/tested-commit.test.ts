@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { GITHUB_CHECK_CONCLUSION } from "~/src/data/github"
+import { GITHUB_CHECK_CONCLUSION } from "~/src/integrations/github/github.constants"
 
 import { RULE_TYPE, isTested, requiredChecksOf, testedReport, untestedChecks } from "~/scripts/tested-commit"
 

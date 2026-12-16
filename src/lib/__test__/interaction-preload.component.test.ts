@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { IDLE_FALLBACK_DELAY_MS, PRELOAD_INTERACTION_EVENTS, preloadAfterInteraction } from "~/src/lib/interaction-preload"
+import { IDLE_FALLBACK_DELAY_MS, PRELOAD_INTERACTION_EVENTS } from "~/src/modules/_core/constants/preload"
+
+import { preloadAfterInteraction } from "~/src/lib/interaction-preload"
 
 const IDLE_HANDLE = 7
 

@@ -8,10 +8,12 @@ import { docsHead, docsStructuredDataHtml, loadChangelog, loadChangelogPage, loa
 import type { DocsPage } from "~/src/integrations/fumadocs/fumadocs.indexes"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
+import { ORGANIZATION, ORGANIZATION_ID, ROBOTS, WEBSITE_ID } from "~/src/modules/_core/constants/seo"
+
 import { CHANGELOG_DAYS_PER_PAGE, CHANGELOG_FIRST_PAGE } from "~/src/data/changelog"
 
 import { changelogPagePath } from "~/src/lib/changelog-page"
-import { ORGANIZATION, ORGANIZATION_ID, ROBOTS, WEBSITE_ID, buildTitle } from "~/src/lib/seo"
+import { buildTitle } from "~/src/lib/seo"
 
 import notFoundMessages from "~/messages/en-US/errors.not-found.json"
 import changelogMessages from "~/messages/en-US/pages.changelog.json"

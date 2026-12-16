@@ -5,7 +5,8 @@ import { describe, expect, it, vi } from "vite-plus/test"
 import { AUTH_ERRORS } from "~/src/integrations/better-auth/auth.errors"
 import { QUERY_MAX_RETRIES, retryTransientFailures } from "~/src/integrations/tanstack-query/query.retry"
 
-import { AppError, ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { AppError } from "~/src/modules/_core/utils/errors"
 
 import { ROUTES } from "~/src/routes"
 

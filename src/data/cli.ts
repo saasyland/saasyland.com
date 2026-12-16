@@ -84,3 +84,12 @@ export const CLI_NEXT: readonly (readonly Stack["answer"][])[] = [
     [CHOICE.CONTENT, NONE],
   ],
 ]
+
+export const CLI_LATER_GROUP = {
+  DATABASES: "databases",
+  FRAMEWORKS: "frameworks",
+  HOSTING: "hosting",
+  LIBRARIES: "libraries",
+  OTHER: "other",
+  RUNTIMES: "runtimes",
+} as const

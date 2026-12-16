@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { WEB_STORAGE, withWebStorage } from "~/src/lib/web-storage"
+import { WEB_STORAGE } from "~/src/modules/_core/constants/web-storage"
+
+import { withWebStorage } from "~/src/lib/web-storage"
 
 const KEY = "web-storage-test"
 

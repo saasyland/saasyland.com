@@ -29,20 +29,19 @@ import {
   verifyEmail,
 } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
+import { POLAR_WEBHOOK_EVENT, polarCheckoutOrigin } from "~/src/integrations/polar/polar.boot"
 import {
   POLAR_CHECKOUT_DEFAULT_LANGUAGE,
   POLAR_LICENSE_KEY_STATUS,
   POLAR_MINIMUM_PRICE_AMOUNT,
   POLAR_ORDER_STATUS,
 } from "~/src/integrations/polar/polar.constants"
-import { POLAR_WEBHOOK_EVENT } from "~/src/integrations/polar/polar.events"
-import { polarCheckoutOrigin } from "~/src/integrations/polar/polar.hosts"
 import { matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { HTTP_STATUS, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
-import { fromMinorUnits, toMinorUnits } from "~/src/modules/_core/constants/currency"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
+import { fromMinorUnits, toMinorUnits } from "~/src/modules/_core/utils/currency"
 import { type BrowserState, type Buyer, RETURN_PATH, actAs, startCheckout } from "~/src/modules/license/__test__/fixtures/checkout"
 import { LICENSE_TEST_PRICES, testRegionalPrice } from "~/src/modules/license/__test__/fixtures/polar-product"
 import {

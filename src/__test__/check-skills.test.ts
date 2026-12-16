@@ -3,12 +3,12 @@ import { mkdirSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from "node:
 import { join } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
 
+import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
 import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
 import { createSkillsRepository } from "~/src/platform/testing/lib/skills-repository"
 
 import { SKILL_DESCRIPTION_BUDGET, SKILL_SOURCES } from "~/src/data/skills"
 
-import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/executables"
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
 import {

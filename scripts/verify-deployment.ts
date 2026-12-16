@@ -1,8 +1,8 @@
 import process from "node:process"
 
-import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { verifyDeployment } from "~/src/platform/deployment"
 
-import { verifyDeployment } from "~/src/lib/deployment"
+import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
 import { scriptArguments } from "~/scripts/run-command"
 

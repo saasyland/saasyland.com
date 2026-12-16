@@ -9,7 +9,7 @@ Cette page décrit la facturation de saasyland.com lui-même. Dans un projet gé
 
 ## Le catalogue dans Polar
 
-Polar détient les produits : les forfaits Core, Complete et Agency et tout autre produit de l’organisation. `/admin/products` les lit à chaque visite avec `getPolarProducts` de `src/lib/polar-catalogue.ts`, une fonction serveur protégée par `authorized({ product: ["read"] })`. Elle liste les produits de l’organisation avec le service des produits du SDK, `polar.products` dans `src/integrations/polar/polar.config.ts`, page par page et triés par nom, et a besoin du scope `products:read` sur `POLAR_ACCESS_TOKEN` (voir [Configurer Polar](/docs/getting-started/polar-setup)).
+Polar détient les produits : les forfaits Core, Complete et Agency et tout autre produit de l’organisation. `/admin/products` les lit à chaque visite avec `getPolarProducts` de `src/integrations/polar/polar.products.ts`, une fonction serveur protégée par `authorized({ product: ["read"] })`. Elle liste les produits de l’organisation avec le service des produits du SDK, `polar.products` dans `src/integrations/polar/polar.config.ts`, page par page et triés par nom, et a besoin du scope `products:read` sur `POLAR_ACCESS_TOKEN` (voir [Configurer Polar](/docs/getting-started/polar-setup)).
 
 Pour chaque produit, elle renvoie :
 
@@ -48,7 +48,7 @@ Les colonnes sont le produit avec sa description, ses prix avec la période de f
 
 ## Créer, modifier et archiver
 
-La page modifie les produits dans Polar avec trois fonctions serveur de `src/lib/polar-catalogue.ts`, qui valident leur entrée avec `polarProductZodSchemas` et ont besoin du scope `products:write` sur `POLAR_ACCESS_TOKEN` :
+La page modifie les produits dans Polar avec trois fonctions serveur de `src/integrations/polar/polar.products.ts`, qui valident leur entrée avec `polarProductZodSchemas` et ont besoin du scope `products:write` sur `POLAR_ACCESS_TOKEN` :
 
 - `createPolarProduct` (`product: ["create"]`), derrière **Nouveau produit** dans l’en-tête de la page, crée un produit avec son nom, sa description et son statut (public, privé ou brouillon) et un prix fixe en `DEFAULT_CURRENCY_CODE`, payé une seule fois. Un prix inférieur au minimum de Polar, `POLAR_MINIMUM_PRICE_AMOUNT` en unités mineures, est refusé avant d’atteindre Polar.
 - `updatePolarProduct` (`product: ["update"]`), derrière **Modifier** dans le menu de chaque ligne, enregistre le nom, la description et le statut.
@@ -60,7 +60,7 @@ Les prix récurrents, les autres devises, les avantages comme les clés de licen
 
 ## Codes de réduction [#discount-codes]
 
-`/admin/discounts` (`src/routes/admin.discounts.index.tsx`) liste les codes de réduction de l’organisation Polar, les crée et les supprime avec trois fonctions serveur de `src/lib/polar-discounts.ts`, qui ont besoin du scope `discounts:write` sur `POLAR_ACCESS_TOKEN` :
+`/admin/discounts` (`src/routes/admin.discounts.index.tsx`) liste les codes de réduction de l’organisation Polar, les crée et les supprime avec trois fonctions serveur de `src/integrations/polar/polar.discounts.ts`, qui ont besoin du scope `discounts:write` sur `POLAR_ACCESS_TOKEN` :
 
 - `getPolarDiscounts` (`product: ["read"]`) lit les réductions de l’organisation et garde celles qui ont un code ; une réduction sans code, que seule l’API applique, n’est pas un code. Chaque ligne montre ce que retire le code (un pourcentage, ou un montant fixe dans chaque devise), les paiements auxquels il s’applique (le premier, chacun, ou ceux de plusieurs mois d’un abonnement), combien de fois il a servi par rapport à sa limite, son dernier jour et son statut : actif, programmé avant son début, épuisé à sa limite ou expiré après sa fin, d’après `POLAR_DISCOUNT_STATUS` dans `src/integrations/polar/polar.constants.ts`. Quand Polar refuse ou échoue, la page le dit et nomme le scope à vérifier.
 - `createPolarDiscount` (`product: ["create"]`), derrière **Nouveau code de réduction**, crée un code avec un nom, le code lui-même, un pourcentage entier ou un montant fixe en `DEFAULT_CURRENCY_CODE`, les paiements auxquels il s’applique et, au besoin, une limite d’utilisations et un dernier jour, qui se termine à minuit dans le fuseau horaire de l’administrateur. `polarDiscountZodSchemas.createDiscount` vérifie le code selon les règles de Polar, de `POLAR_DISCOUNT_CODE_MIN_LENGTH` à `POLAR_DISCOUNT_CODE_MAX_LENGTH` lettres et chiffres, et le formulaire refuse un code qu’une autre réduction utilise déjà.

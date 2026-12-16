@@ -21,6 +21,7 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { HTTP_STATUS, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
 import { license } from "~/src/modules/license/license.schema"
 import {
   PURCHASED_AT,
@@ -32,8 +33,6 @@ import {
 import { submitWithdrawalMutation } from "~/src/modules/withdrawal/use-cases/submit-withdrawal"
 import { WITHDRAWAL_CHANNEL, WITHDRAWAL_ELIGIBILITY, WITHDRAWAL_EMAIL_PURPOSE } from "~/src/modules/withdrawal/withdrawal.constants"
 import { withdrawal } from "~/src/modules/withdrawal/withdrawal.schema"
-
-import { MILLISECONDS_PER_DAY } from "~/src/lib/duration"
 
 import acknowledgementMessages from "~/messages/en-US/emails.withdrawal-acknowledgement-email.json"
 import notificationMessages from "~/messages/en-US/emails.withdrawal-notification-email.json"

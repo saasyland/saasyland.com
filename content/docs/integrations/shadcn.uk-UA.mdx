@@ -10,7 +10,7 @@ metaDescription: "Примітиви React Aria в основі компонен
 
 ## Імена класів
 
-Імпортуйте `cn` з `~/src/lib/cn`. Його конфігурація в `src/lib/cn.config.ts` реєструє власну типографічну шкалу `text-*`, тож під час злиття класів ці класи зберігаються; `bun run generate:cn` будує таблиці пошуку в `.source/cn-tables.ts`. Умовні класи використовують об'єктний синтаксис:
+Імпортуйте `cn` з `~/src/lib/cn`. Його конфігурація в `src/presentation/theme/cn.config.ts` реєструє власну типографічну шкалу `text-*`, тож під час злиття класів ці класи зберігаються; `bun run generate:cn` будує таблиці пошуку в `.source/cn-tables.ts`. Умовні класи використовують об'єктний синтаксис:
 
 ```tsx
 className={cn("flex items-center gap-4 border-b", {

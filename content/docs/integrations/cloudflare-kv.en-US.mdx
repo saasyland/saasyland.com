@@ -9,9 +9,9 @@ Every environment binds a KV namespace as `CACHE`. It holds three entries, each 
 
 ## GitHub star count
 
-The star count shown on the site, implemented in `src/lib/github-stars.ts`:
+The star count shown on the site, implemented in `src/integrations/github/github.stars.ts`:
 
-- `readStarCount` reads the `github:<owner>/<repo>:stars` entry; the server function `getStarCount` and the document rewrite `rewriteStarCount` (`src/lib/github.rewrite.ts`) both call it.
+- `readStarCount` reads the `github:<owner>/<repo>:stars` entry; the server function `getStarCount` and the document rewrite `rewriteStarCount` (`src/integrations/github/github.rewrite.ts`) both call it.
 - Without an entry, it fetches the repository from the GitHub API with a timeout of <RepositoryFact name="starCountFetchTimeoutSeconds" unit="second" />, returns the count and writes it to KV with `waitUntil`.
 - Every <RepositoryFact name="starCountRefreshHours" unit="hour" /> a Cron Trigger, `STAR_COUNT_REFRESH_SCHEDULE` in `cloudflare.config.ts`, invokes the Worker's `scheduled` handler in `src/server.ts`, whose `SCHEDULED_TASKS` run `refreshStarCount`: it fetches the count and writes it to KV. A request never calls GitHub while the entry exists, so a burst of page views writes nothing, and when GitHub fails the entry keeps the last count.
 - `starCountQuery` keeps the result in the query cache for as long: `STAR_COUNT_REFRESH_AFTER_MS` is also its `gcTime` and, in every build but the test build, its `staleTime`. The test Worker answers the GitHub API with one fixed count, so there `starCountStaleTime` never lets the count go stale. A page asks for the count only when its HTML arrived without one ([Landing page](/docs/features/landing-page)).
@@ -20,7 +20,7 @@ Entries have no KV expiration; the schedule refreshes them. The dev server and a
 
 ## Polar price snapshot
 
-`src/lib/polar-prices.ts` keeps the tier prices and the regional discounts read from Polar as one JSON value under `polar:prices`, which the Worker writes into every page it serves:
+`src/integrations/polar/polar.price-snapshot.ts` keeps the tier prices and the regional discounts read from Polar as one JSON value under `polar:prices`, which the Worker writes into every page it serves:
 
 - `readPriceSnapshot` reads the entry, with a `cacheTtl` of `PRICE_SNAPSHOT_CACHE_SECONDS`, and reads Polar itself through `refreshPriceSnapshot` when the namespace holds none.
 - `refreshPriceSnapshot` writes the entry again whenever Polar sends a product or discount event, through its element of `POLAR_EVENT_HANDLERS`.

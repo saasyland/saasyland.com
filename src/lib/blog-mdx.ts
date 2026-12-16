@@ -3,21 +3,7 @@ import remarkParse from "remark-parse"
 import { unified } from "unified"
 import * as zod from "zod"
 
-export const POST_COMPONENTS = [
-  "ActivationLimit",
-  "Callout",
-  "Card",
-  "Cards",
-  "HeadStartTable",
-  "PostFaq",
-  "RepositoryFact",
-  "RepositoryTable",
-  "ScaffoldCommand",
-  "Step",
-  "Steps",
-  "TierPrice",
-  "TierPriceInHours",
-] as const
+import { POST_COMPONENTS } from "~/src/integrations/fumadocs/fumadocs.constants"
 
 const MDX_NODE = {
   ESM: "mdxjsEsm",

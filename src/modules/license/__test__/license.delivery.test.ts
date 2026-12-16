@@ -5,11 +5,10 @@ import { gzipSync } from "node:zlib"
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import { SIGNED_BUNDLE_PATH, bundleObjectKey, signBundle } from "~/src/modules/license/license.bundles"
 import { BUNDLE_ARCHIVE_EXTENSION, BUNDLE_CONTENT_TYPE, BUNDLE_PATH_PREFIX } from "~/src/modules/license/license.constants"
 import { serveBundle } from "~/src/modules/license/license.delivery"
-
-import { MILLISECONDS_PER_SECOND } from "~/src/lib/duration"
 
 const HOST = "saasyland.test"
 const VERSION = "0.1.0"

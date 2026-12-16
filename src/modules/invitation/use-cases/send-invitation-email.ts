@@ -11,7 +11,8 @@ import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { loadNamespace } from "~/src/integrations/use-intl/i18n.messages"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
-import { AppError, ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { AppError } from "~/src/modules/_core/utils/errors"
 import { INVITATION_EMAIL_PURPOSE } from "~/src/modules/invitation/invitation.constants"
 import { withinRecipientRateLimit } from "~/src/modules/rate-limit/rate-limit.limiter"
 

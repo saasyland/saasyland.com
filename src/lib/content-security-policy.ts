@@ -1,8 +1,6 @@
-import { CONTENT_SECURITY_POLICY } from "~/src/modules/_core/constants/api"
+import { CONTENT_SECURITY_POLICY, NONCE_LENGTH } from "~/src/modules/_core/constants/api"
 
 import { randomHex } from "~/src/lib/hex"
-
-export const NONCE_LENGTH = 32
 
 export const documentPolicy = (nonce: string, frameSources: readonly string[]): string =>
   [

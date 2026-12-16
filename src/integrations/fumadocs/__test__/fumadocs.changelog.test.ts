@@ -3,13 +3,13 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { type GitRepository, createGitRepository } from "~/src/platform/testing/lib/git-repository"
 
 import { listChangelogEntries, listChangelogPages } from "~/src/integrations/fumadocs/fumadocs.changelog"
+import { CHANGELOG_DIRECTORY } from "~/src/integrations/fumadocs/fumadocs.constants"
+import { GITHUB_MAIN_BRANCH } from "~/src/integrations/github/github.constants"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { CHANGELOG_DAYS_PER_PAGE } from "~/src/data/changelog"
-import { GITHUB_MAIN_BRANCH } from "~/src/data/github"
+import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
 
-import { CHANGELOG_DIRECTORY } from "~/src/lib/changelog"
-import { MILLISECONDS_PER_DAY } from "~/src/lib/duration"
+import { CHANGELOG_DAYS_PER_PAGE } from "~/src/data/changelog"
 
 const PAGE = `content/docs/project/changelog.${I18N.DEFAULT_LOCALE}.mdx`
 const INTRODUCTION = "Each section lists the changes that reached `main` on that day."

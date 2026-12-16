@@ -1,7 +1,7 @@
+import { POLAR_WEBHOOK_EVENT } from "~/src/integrations/polar/polar.boot"
 import { POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
-import { POLAR_WEBHOOK_EVENT } from "~/src/integrations/polar/polar.events"
 
-import { SECONDS_PER_MINUTE } from "~/src/lib/duration"
+import { SECONDS_PER_MINUTE } from "~/src/modules/_core/constants/time"
 
 export const ORDER_STATUSES = [
   POLAR_ORDER_STATUS.DRAFT,
@@ -104,3 +104,5 @@ export const ORDER_REFUND_VALIDATION = {
   AMOUNT_RANGE: "amountRange",
   COMMENT_TOO_LONG: "commentTooLong",
 } as const
+
+export const CHECKOUT_OVERLAY_GRACE_MS = 10_000

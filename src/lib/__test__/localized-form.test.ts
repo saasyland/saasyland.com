@@ -2,7 +2,9 @@ import { describe, expect, it } from "vite-plus/test"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { LOCALE_STATE, invalidLocales, isFilled, localeOfPath, localeStatuses } from "~/src/lib/localized-form"
+import { LOCALE_STATE } from "~/src/modules/_core/constants/locale"
+
+import { invalidLocales, isFilled, localeOfPath, localeStatuses } from "~/src/lib/localized-form"
 
 const stateOf = (statuses: ReturnType<typeof localeStatuses>, locale: string) => statuses.find((status) => status.id === locale)?.state
 

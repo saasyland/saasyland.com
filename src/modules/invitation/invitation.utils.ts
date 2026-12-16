@@ -1,5 +1,6 @@
 import { type SQL, and, eq, gt, isNull } from "drizzle-orm"
 
+import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
 import {
   INVITATION_LIFETIME_DAYS,
   INVITATION_STATUS,
@@ -9,7 +10,6 @@ import {
 import { invitation } from "~/src/modules/invitation/invitation.schema"
 import type { Invitation } from "~/src/modules/invitation/invitation.types"
 
-import { MILLISECONDS_PER_DAY } from "~/src/lib/duration"
 import { randomHex, sha256Hex } from "~/src/lib/hex"
 
 export const invitationStatus = (

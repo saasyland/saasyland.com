@@ -2,7 +2,8 @@ import type { BrowserContext, FrameLocator, Locator, Page, Route } from "@playwr
 import * as zod from "zod"
 
 import { POLAR_CUSTOMER_SESSION_TOKEN_PARAM } from "~/src/integrations/polar/polar.constants"
-import { polarCheckoutOrigin } from "~/src/integrations/polar/polar.hosts"
+
+import { polarCheckoutOrigin } from "~/src/integrations/polar/polar.boot"
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { TEST_POLAR } from "~/e2e/data/polar-settings"
 

@@ -1,13 +1,13 @@
 import { execFileSync } from "node:child_process"
 
-import { SYSTEM_EXECUTABLE, systemExecutable } from "./executables"
+import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
+
+import { RELEASE_TAG } from "~/src/integrations/github/github.constants"
 
 export interface GitTag {
   readonly commit: string
   readonly name: string
 }
-
-export const RELEASE_TAG = /^(?<firstTag>v(?<year>\d{4})\.(?<month>\d{2})\.(?<day>\d{2}))(?:\.(?<sequence>\d+))?$/u
 
 const UTC_TIMESTAMP = /^(?<year>\d{4})-(?<month>\d{2})-(?<day>\d{2})T.+$/u
 const FIRST_TAG = "v$<year>.$<month>.$<day>"

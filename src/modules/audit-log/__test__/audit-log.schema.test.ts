@@ -1,7 +1,7 @@
 import { getTableConfig } from "drizzle-orm/sqlite-core"
 import { describe, expect, it } from "vite-plus/test"
 
-import { DEFAULT_PAGE_SIZE } from "~/src/modules/_core/utils/pagination"
+import { DEFAULT_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 import { AUDIT_LOG_ACTION } from "~/src/modules/audit-log/audit-log.constants"
 import { auditLog } from "~/src/modules/audit-log/audit-log.schema"
 import { auditLogZodSchemas } from "~/src/modules/audit-log/audit-log.zod"

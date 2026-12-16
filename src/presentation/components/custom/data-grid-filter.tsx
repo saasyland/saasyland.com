@@ -18,8 +18,8 @@ import {
 } from "~/src/integrations/tanstack-table/table.features"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { SEARCH_MAX_LENGTH } from "~/src/modules/_core/utils/pagination"
-import { TIME_BUCKET, TIME_RANGES, TIME_RANGE_BUCKETS, type TimeBucket } from "~/src/modules/_core/utils/time-series"
+import { SEARCH_MAX_LENGTH } from "~/src/modules/_core/constants/pagination"
+import { TIME_BUCKET, TIME_RANGES, TIME_RANGE_BUCKETS, type TimeBucket } from "~/src/modules/_core/constants/time-series"
 import { dateRangeField, numberRangeField } from "~/src/modules/_core/utils/zod-fields"
 
 import { useDebouncedCallback } from "~/src/hooks/use-debounced-callback"

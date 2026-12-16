@@ -3,7 +3,8 @@ import { readdirSync } from "node:fs"
 import { join } from "node:path"
 import process from "node:process"
 
-import { SYSTEM_EXECUTABLE, isExecutable, systemExecutable } from "~/src/lib/executables"
+import { SYSTEM_EXECUTABLE, isExecutable, systemExecutable } from "~/src/platform/executables"
+
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
 import { FAILURE_EXIT_CODE } from "~/scripts/run-command"

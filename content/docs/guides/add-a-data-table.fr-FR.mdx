@@ -103,7 +103,7 @@ const getOrders = paginationSchema.extend({
 })
 ```
 
-`numberRangeField`, `dateRangeField` et les limites `SEARCH_MAX_LENGTH`, `MAX_SORTED_COLUMNS` et `MAX_FILTER_VALUES` viennent de `src/modules/_core/utils/`, les mêmes valeurs que celles de la grille, si bien que le champ de recherche accepte <RepositoryFact name="dataGridSearchMaxLength" /> caractères et que la grille trie selon <RepositoryFact name="dataGridMaxSortedColumns" /> colonnes au plus. `getOrders` transforme chaque filtre en SQL ; une plage de montants compare chaque commande dans sa propre devise avec `inMinorUnits`.
+`numberRangeField`, `dateRangeField` et les limites `SEARCH_MAX_LENGTH`, `MAX_SORTED_COLUMNS` et `MAX_FILTER_VALUES` viennent de `src/modules/_core/utils/` et `src/modules/_core/constants/`, les mêmes valeurs que celles de la grille, si bien que le champ de recherche accepte <RepositoryFact name="dataGridSearchMaxLength" /> caractères et que la grille trie selon <RepositoryFact name="dataGridMaxSortedColumns" /> colonnes au plus. `getOrders` transforme chaque filtre en SQL ; une plage de montants compare chaque commande dans sa propre devise avec `inMinorUnits`.
 
 Préchargez la première page dans le loader de la route avec `context.queryClient.query({ ...getOrdersQuery, staleTime: "static" })` ; la première demande de la grille se ramène à la même clé de query.
 

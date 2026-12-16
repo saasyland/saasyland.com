@@ -11,6 +11,7 @@ import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
+import { ROBOTS } from "~/src/modules/_core/constants/seo"
 import { IDS, LESSON_IDS, USERS, makeTextLesson, seedCatalogue } from "~/src/modules/course/__test__/fixtures/catalogue"
 import { COURSE_STATUS } from "~/src/modules/course/course.constants"
 import { course } from "~/src/modules/course/course.schema"
@@ -18,7 +19,7 @@ import { LESSON_QUERY_KEYS } from "~/src/modules/lesson/lesson.constants"
 import { lessonQuery } from "~/src/modules/lesson/use-cases/get-lesson"
 import { lessonPlaybackQuery } from "~/src/modules/lesson/use-cases/get-lesson-playback"
 
-import { ROBOTS, buildTitle } from "~/src/lib/seo"
+import { buildTitle } from "~/src/lib/seo"
 
 import notFoundMessages from "~/messages/en-US/errors.not-found.json"
 import coursesMessages from "~/messages/en-US/pages.courses.json"

@@ -1,11 +1,12 @@
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { X_DEFAULT_HREFLANG, localeLinks, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
-import { CONTENT_TYPE, withUtf8Charset } from "~/src/modules/_core/constants/api"
+import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
+import { ROBOTS } from "~/src/modules/_core/constants/seo"
+import { withUtf8Charset } from "~/src/modules/_core/utils/content-type"
 
 import type { PageHead } from "~/src/lib/page-head"
 import { isAllowedByRobots, parseRobotsRules } from "~/src/lib/robots"
-import { ROBOTS } from "~/src/lib/seo"
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
 const SITEMAP_NAMESPACE = "http://www.sitemaps.org/schemas/sitemap/0.9"
@@ -17,8 +18,6 @@ const NEWEST = -1
 const XML_DECLARATION = '<?xml version="1.0" encoding="UTF-8"?>'
 
 export const SITEMAP_CONTENT_TYPE = withUtf8Charset(CONTENT_TYPE.XML)
-
-export const SITEMAP_CACHE_CONTROL = "public, max-age=3600"
 
 export type SitemapPage = Pick<PageHead, "alternates" | "canonical"> & { readonly modified: string }
 

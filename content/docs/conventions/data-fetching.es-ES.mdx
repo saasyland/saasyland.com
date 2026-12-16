@@ -39,7 +39,7 @@ La clave de la lista guarda la entrada ya parseada, así que `getCoursesPageQuer
 
 Una consulta cuyo resultado es el mismo para cualquier visitante, sea quien sea el usuario con sesión iniciada, declara `meta: { public: true }`:
 
-```ts title="src/lib/github.ts"
+```ts title="src/integrations/github/github.star-query.ts"
 export const starCountQuery = queryOptions({
   gcTime: STAR_COUNT_REFRESH_AFTER_MS,
   meta: { public: true },

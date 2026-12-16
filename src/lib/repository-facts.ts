@@ -3,13 +3,13 @@ import facts from "virtual:repository-facts"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
+import { NONCE_LENGTH } from "~/src/modules/_core/constants/api"
+import { HEX_DIGITS_PER_BYTE } from "~/src/modules/_core/constants/encoding"
+
 import { CHANGELOG_DAYS_PER_PAGE } from "~/src/data/changelog"
 import { CLI_TEMPLATE_SUPPORT } from "~/src/data/cli"
 import { HEAD_START_HIGH_HOURS, HEAD_START_HOURS, HEAD_START_LOW_HOURS } from "~/src/data/head-start"
 import { ADMIN_NAVIGATION } from "~/src/data/navigation"
-
-import { NONCE_LENGTH } from "~/src/lib/content-security-policy"
-import { HEX_DIGITS_PER_BYTE } from "~/src/lib/hex"
 
 const BITS_PER_BYTE = 8
 

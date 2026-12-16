@@ -2,7 +2,7 @@ import { screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { MAX_PAGE_SIZE } from "~/src/modules/_core/utils/pagination"
+import { MAX_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 import { COURSE_KIND, COURSE_STATUS } from "~/src/modules/course/course.constants"
 import { getCoursesPageQuery, getCoursesQuery } from "~/src/modules/course/use-cases/get-courses"
 

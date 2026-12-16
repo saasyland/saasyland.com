@@ -1,6 +1,6 @@
 import type { JSX, ReactNode } from "react"
 
-import { DEFAULT_PAGE_SIZE } from "~/src/modules/_core/utils/pagination"
+import { DEFAULT_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 import { Table, TableBody, TableCell, TableContainer, TableHead, TableHeader, TableRow } from "~/src/presentation/components/shadcn/table"

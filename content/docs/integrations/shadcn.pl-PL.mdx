@@ -10,7 +10,7 @@ Komponenty bazowe w `src/presentation/components/shadcn/` to komponenty shadcn/u
 
 ## Nazwy klas
 
-Importuj `cn` z `~/src/lib/cn`. Jego konfiguracja w `src/lib/cn.config.ts` rejestruje własną skalę typograficzną `text-*`, dzięki czemu scalanie klas zachowuje te klasy; `bun run generate:cn` buduje tablice przeglądowe w `.source/cn-tables.ts`. Klasy warunkowe zapisuje się w składni obiektowej:
+Importuj `cn` z `~/src/lib/cn`. Jego konfiguracja w `src/presentation/theme/cn.config.ts` rejestruje własną skalę typograficzną `text-*`, dzięki czemu scalanie klas zachowuje te klasy; `bun run generate:cn` buduje tablice przeglądowe w `.source/cn-tables.ts`. Klasy warunkowe zapisuje się w składni obiektowej:
 
 ```tsx
 className={cn("flex items-center gap-4 border-b", {

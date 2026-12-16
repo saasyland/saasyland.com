@@ -13,11 +13,13 @@ import { blogHighlights, toBlogPostSummary } from "~/src/integrations/fumadocs/f
 import { loadNamespace, loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
+import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
+
 import { BLOG_ARCHIVE, BLOG_SORT, BLOG_SORTS, BLOG_TAGS } from "~/src/data/blog"
 
 import { blogArchivePage, blogArchivePageCount, blogArchiveSequence } from "~/src/lib/blog-archive"
 import { buildBlogStructuredDataHtml } from "~/src/lib/blog-seo"
-import { BLOG_FEED_TYPE, blogFeedPath } from "~/src/lib/feed"
+import { blogFeedPath } from "~/src/lib/feed"
 import { searchChoice, searchParam, searchText } from "~/src/lib/search-params"
 import { buildPageHead } from "~/src/lib/seo"
 
@@ -52,7 +54,7 @@ const BlogIndexPage = (): JSX.Element => {
       <a
         className="mt-6 inline-flex items-center gap-2 rounded-sm py-1.5 text-label text-muted-foreground uppercase transition-colors duration-200 ease-exp hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         href={blogFeedPath(locale)}
-        type={BLOG_FEED_TYPE}
+        type={CONTENT_TYPE.RSS}
       >
         <Rss aria-hidden className="size-3.5" strokeWidth={1.75} />
         {t("index.feed")}

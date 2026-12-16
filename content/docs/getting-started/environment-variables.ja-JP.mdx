@@ -37,7 +37,7 @@ openssl rand -base64 48
 一部の設定は環境変数ではなく、コードで定義されています。
 
 - `src/presentation/branding/index.ts`: アプリケーション名、`APP_DOMAIN`（正規 URL は `https://` にこのドメインを付けたもの）、プレビューのホスト `APP_PREVIEW_DOMAIN`、連絡先アドレス、GitHub リポジトリ。
-- `src/modules/_core/constants/api.ts`: プレビューと本番のホスト（`DEPLOYED_HOSTS`。`APP_PREVIEW_DOMAIN` と `APP_DOMAIN` から読み取り）。Better Auth とニュースレターのリンクがこれらのホストを受け付け（`appHostsForMode`）、デプロイスクリプトがデプロイ後に確認します。
+- `src/modules/_core/constants/api.ts`: プレビューと本番のホスト（`DEPLOYED_HOSTS`。`APP_PREVIEW_DOMAIN` と `APP_DOMAIN` から読み取り）。Better Auth とニュースレターのリンクがこれらのホストを受け付け（`appHostsForMode`、`src/platform/hosts.ts`）、デプロイスクリプトがデプロイ後に確認します。
 - `cloudflare.config.ts`: 各モードの Worker とその名前、カスタムドメイン（`src/__test__/cloudflare-config.test.ts` が `DEPLOYED_HOSTS` と一致することを確認）、D1 と KV の ID、R2 のバケット名。
 
 ## プロバイダーのコールバック

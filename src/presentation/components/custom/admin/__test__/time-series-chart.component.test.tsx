@@ -4,7 +4,8 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vite-plus/test"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { TIME_BUCKET, TIME_RANGE, bucketKey, pointsOf, timeSeries } from "~/src/modules/_core/utils/time-series"
+import { TIME_BUCKET, TIME_RANGE } from "~/src/modules/_core/constants/time-series"
+import { bucketKey, pointsOf, timeSeries } from "~/src/modules/_core/utils/time-series"
 
 import { TimeSeriesBars, TimeSeriesChart } from "~/src/presentation/components/custom/admin/dashboard/time-series-chart"
 

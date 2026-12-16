@@ -39,7 +39,7 @@ A chave da lista guarda a entrada já analisada, então `getCoursesPageQuery()` 
 
 Uma query cujo resultado é o mesmo para todo visitante, seja qual for o usuário autenticado, declara `meta: { public: true }`:
 
-```ts title="src/lib/github.ts"
+```ts title="src/integrations/github/github.star-query.ts"
 export const starCountQuery = queryOptions({
   gcTime: STAR_COUNT_REFRESH_AFTER_MS,
   meta: { public: true },

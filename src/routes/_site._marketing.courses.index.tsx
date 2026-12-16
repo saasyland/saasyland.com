@@ -9,6 +9,7 @@ import { MotionProvider } from "~/src/providers/motion-provider"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
+import { ROBOTS } from "~/src/modules/_core/constants/seo"
 import { catalogueStructuredDataHtml } from "~/src/modules/course/course.utils"
 import { catalogueQuery } from "~/src/modules/course/use-cases/get-catalogue"
 import { LESSON_ACCESS } from "~/src/modules/lesson/lesson.constants"
@@ -18,7 +19,7 @@ import { useCourseAccessNames } from "~/src/hooks/use-course-access-names"
 import { SECTION_CLASSES } from "~/src/data/marketing"
 import { NEWSLETTER_SENDING } from "~/src/data/newsletter"
 
-import { ROBOTS, buildPageHead } from "~/src/lib/seo"
+import { buildPageHead } from "~/src/lib/seo"
 
 import { CourseCard, FeaturedCourseCard } from "~/src/presentation/components/custom/courses/course-card"
 import { CataloguePending } from "~/src/presentation/components/custom/courses/courses-pending"

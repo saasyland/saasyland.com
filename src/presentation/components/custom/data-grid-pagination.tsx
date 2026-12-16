@@ -3,7 +3,7 @@ import type { JSX } from "react"
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { PAGE_SIZES } from "~/src/modules/_core/utils/pagination"
+import { PAGE_SIZES } from "~/src/modules/_core/constants/pagination"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/src/presentation/components/shadcn/select"

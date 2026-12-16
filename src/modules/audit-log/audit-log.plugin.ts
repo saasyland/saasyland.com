@@ -4,7 +4,7 @@ import type { BetterAuthPlugin, HookEndpointContext } from "better-auth"
 import { createAuthMiddleware, isAPIError } from "better-auth/api"
 import * as zod from "zod"
 
-import { requestCountry } from "~/src/modules/_core/constants/country"
+import { requestCountry } from "~/src/modules/_core/utils/country"
 import { AUDIT_LOG_ACTION, type AuditLogAction } from "~/src/modules/audit-log/audit-log.constants"
 import type { AuditLog } from "~/src/modules/audit-log/audit-log.types"
 import { recordAuditEvent } from "~/src/modules/audit-log/use-cases/record-audit-event"

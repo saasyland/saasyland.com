@@ -103,7 +103,7 @@ const getOrders = paginationSchema.extend({
 })
 ```
 
-`numberRangeField`, `dateRangeField` und die Grenzen `SEARCH_MAX_LENGTH`, `MAX_SORTED_COLUMNS` und `MAX_FILTER_VALUES` stammen aus `src/modules/_core/utils/`, dieselben Werte, die das Raster verwendet, sodass das Suchfeld <RepositoryFact name="dataGridSearchMaxLength" /> Zeichen zulässt und das Raster nach bis zu <RepositoryFact name="dataGridMaxSortedColumns" /> Spalten sortiert. `getOrders` übersetzt jeden Filter in SQL; ein Bereich von Geldbeträgen vergleicht jede Bestellung mit `inMinorUnits` in ihrer eigenen Währung.
+`numberRangeField`, `dateRangeField` und die Grenzen `SEARCH_MAX_LENGTH`, `MAX_SORTED_COLUMNS` und `MAX_FILTER_VALUES` stammen aus `src/modules/_core/utils/` und `src/modules/_core/constants/`, dieselben Werte, die das Raster verwendet, sodass das Suchfeld <RepositoryFact name="dataGridSearchMaxLength" /> Zeichen zulässt und das Raster nach bis zu <RepositoryFact name="dataGridMaxSortedColumns" /> Spalten sortiert. `getOrders` übersetzt jeden Filter in SQL; ein Bereich von Geldbeträgen vergleicht jede Bestellung mit `inMinorUnits` in ihrer eigenen Währung.
 
 Die erste Seite im Route-Loader mit `context.queryClient.query({ ...getOrdersQuery, staleTime: "static" })` vorab laden; die erste Anfrage des Rasters wird zum selben Query-Key geparst.
 

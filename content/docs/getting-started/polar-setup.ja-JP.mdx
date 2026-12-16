@@ -81,7 +81,7 @@ Polar は価格を通貨の補助単位（米ドルではセント）で保存�
 
 - **タイプ**: チェックボックス。
 - **スラッグ**: <RepositoryFact name="licenseWithdrawalConsentField" />。`src/modules/license/license.constants.ts` の `LICENSE_CHECKOUT_FIELD.WITHDRAWAL_CONSENT` です。注文は、チェックされたボックスを `custom_field_data` のこのキーに保存します。
-- **ラベル**: `src/lib/polar.ts` の `WITHDRAWAL_CONSENT_FIELD.label` と完全に同じにします。これは `REFUND_TERMS.WITHDRAWAL_DAYS` から組み立てる英語の文で、本番の返金ポリシーへの Markdown リンクで終わります。
+- **ラベル**: `src/integrations/polar/polar.verify.ts` の `WITHDRAWAL_CONSENT_FIELD.label` と完全に同じにします。これは `REFUND_TERMS.WITHDRAWAL_DAYS` から組み立てる英語の文で、本番の返金ポリシーへの Markdown リンクで終わります。
 - **名前**: 任意です。コードが提案するのは `WITHDRAWAL_CONSENT_FIELD.name` で、`polar:verify` はチェックしません。
 - **必須**: 3 つの製品のそれぞれで必須にします。製品が求めるほかのフィールドは残しておいてかまいません。
 
@@ -95,7 +95,7 @@ Polar が `createCheckout` の指定した言語で決済画面を表示する�
 
 ## 税の扱い [#tax-behaviour]
 
-プランのカードには、価格が米ドル表示であること、EU では付加価値税込みであること、米国、カナダ、インドでは決済時に売上税が加算されることが書かれています。Polar がそのとおりに税を課すのは、組織のデフォルトの税の扱いが所在地に基づく設定になっている場合なので、組織の設定でそのように設定してください。API はこれを組織の `default_tax_behavior` として返し、これが `location` でない間は `polar:verify` が失敗します（`src/lib/polar.ts` の `POLAR_TAX_BEHAVIOR.LOCATION`）。
+プランのカードには、価格が米ドル表示であること、EU では付加価値税込みであること、米国、カナダ、インドでは決済時に売上税が加算されることが書かれています。Polar がそのとおりに税を課すのは、組織のデフォルトの税の扱いが所在地に基づく設定になっている場合なので、組織の設定でそのように設定してください。API はこれを組織の `default_tax_behavior` として返し、これが `location` でない間は `polar:verify` が失敗します（`src/integrations/polar/polar.constants.ts` の `POLAR_TAX_BEHAVIOR.LOCATION`）。
 
 ## 埋め込み [#embedding]
 

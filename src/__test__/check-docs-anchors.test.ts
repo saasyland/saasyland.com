@@ -3,9 +3,8 @@ import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
+import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
 import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
-
-import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/executables"
 
 import { anchorLinksOf, anchorProblems, docsAnchorProblems, docsPageOf, headingIdsOf, isAnchorSource } from "~/scripts/check-docs-anchors"
 import { APP_URL } from "~/src/presentation/branding"

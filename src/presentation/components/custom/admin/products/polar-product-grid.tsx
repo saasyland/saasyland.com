@@ -3,10 +3,10 @@ import { type JSX, useMemo } from "react"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { useTranslations } from "use-intl/react"
 
+import { polarProductsQuery } from "~/src/integrations/polar/polar.products"
+
 import { POLAR_READ } from "~/src/modules/order/order.constants"
 import { productSalesQuery } from "~/src/modules/order/use-cases/get-product-sales"
-
-import { polarProductsQuery } from "~/src/lib/polar-catalogue"
 
 import {
   POLAR_PRODUCT_GRID_ID,

@@ -11,7 +11,7 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { polar } from "~/src/integrations/polar/polar.config"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { DEFAULT_PAGE_SIZE } from "~/src/modules/_core/utils/pagination"
+import { DEFAULT_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 import {
   LICENSE_ACTIVATIONS_STALE_MS,
   LICENSE_ACTIVATIONS_TIMEOUT_SECONDS,

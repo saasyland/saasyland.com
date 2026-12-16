@@ -4,7 +4,7 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { Banknote } from "lucide-react"
 import { useFormatter, useTranslations } from "use-intl/react"
 
-import { PERIOD_DAYS, type Period, type TimeBucket } from "~/src/modules/_core/utils/time-series"
+import { PERIOD_DAYS, type Period, type TimeBucket } from "~/src/modules/_core/constants/time-series"
 import type { Order } from "~/src/modules/order/order.types"
 import { revenueQuery } from "~/src/modules/order/use-cases/get-revenue"
 

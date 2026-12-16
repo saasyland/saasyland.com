@@ -3,14 +3,8 @@ import * as zod from "zod"
 import { POLAR_REFUND_REASON } from "~/src/integrations/polar/polar.constants"
 
 import { COUNTRY_CODES } from "~/src/modules/_core/constants/country"
-import {
-  MAX_FILTER_VALUES,
-  choiceOf,
-  flagFilterField,
-  paginationSchema,
-  searchTextField,
-  sortingOf,
-} from "~/src/modules/_core/utils/pagination"
+import { MAX_FILTER_VALUES } from "~/src/modules/_core/constants/pagination"
+import { choiceOf, flagFilterField, paginationSchema, searchTextField, sortingOf } from "~/src/modules/_core/utils/pagination"
 import { searchSchema } from "~/src/modules/_core/utils/search"
 import { periodSchema, timeRangeSchema } from "~/src/modules/_core/utils/time-series"
 import { countryCodeField, dateRangeField, idField, numberRangeField } from "~/src/modules/_core/utils/zod-fields"

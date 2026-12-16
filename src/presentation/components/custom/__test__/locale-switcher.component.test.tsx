@@ -12,9 +12,8 @@ import { selectTriggerNamed } from "~/src/platform/testing/lib/select-trigger-na
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { getLocaleName } from "~/src/modules/_core/constants/locale"
-
-import { LOCALE_SUGGESTION_STORAGE } from "~/src/lib/locale-suggestion"
+import { LOCALE_SUGGESTION_STORAGE } from "~/src/modules/_core/constants/locale"
+import { getLocaleName } from "~/src/modules/_core/utils/locale"
 
 import { LocaleGlobe, LocaleSelect, LocaleSwitcher } from "~/src/presentation/components/custom/locale-switcher"
 

@@ -5,8 +5,9 @@ import { loadPageMetadata } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ROBOTS } from "~/src/modules/_core/constants/seo"
 
-import { ROBOTS, buildPageHead, buildTitle } from "~/src/lib/seo"
+import { buildPageHead, buildTitle } from "~/src/lib/seo"
 
 const NAMESPACE = "errors.not-found"
 

@@ -5,8 +5,10 @@ import * as zod from "zod"
 
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
+import { ROBOTS, SOCIAL_IMAGE } from "~/src/modules/_core/constants/seo"
+
 import { readPageHead } from "~/src/lib/page-head"
-import { ROBOTS, SOCIAL_IMAGE, buildPageHead, buildTitle } from "~/src/lib/seo"
+import { buildPageHead, buildTitle } from "~/src/lib/seo"
 
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"

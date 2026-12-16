@@ -9,6 +9,7 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
 import {
   NEWSLETTER_SOURCE,
   NEWSLETTER_STATUS,
@@ -19,8 +20,6 @@ import {
   listNewsletterSubscribersPageQuery,
   listNewsletterSubscribersQuery,
 } from "~/src/modules/newsletter-subscriber/use-cases/list-newsletter-subscribers"
-
-import { MILLISECONDS_PER_DAY } from "~/src/lib/duration"
 
 const POLISH: SupportedLocale = "pl-PL"
 const NOW = Date.parse("2026-11-20T10:00:00.000Z")

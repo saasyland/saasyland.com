@@ -9,7 +9,7 @@
 | The newest release of `saasyland`, `create-saasyland` and `@saasyland/stack` | Yes       |
 | Earlier releases and commits                                                 | No        |
 
-Merges to `main` deploy to saasyland.com once CI passes, so fixes reach the site first. See [CI/CD](https://saasyland.com/docs/tooling/ci-cd). The CLI and its packages are released together under one version, and a fix ships as a new release on npm; see the [release notes](https://saasyland.com/docs/cli/releases).
+Merges to `main` deploy to saasyland.com once CI passes, so fixes reach the site first. See [CI/CD](https://saasyland.com/docs/testing/ci). The CLI and its packages are released together under one version, and a fix ships as a new release on npm; see the [release notes](https://saasyland.com/docs/cli/releases).
 
 ## Reporting a vulnerability
 

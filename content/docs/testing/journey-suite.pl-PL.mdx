@@ -1,0 +1,68 @@
+---
+title: "Zestaw testów ścieżki klienta"
+description: "Prawdziwy zakup każdego pakietu w sandboksie Polara i opublikowane CLI na urządzeniach pakietu, na preview, co noc i ręcznie."
+metaTitle: "Testy ścieżki klienta: prawdziwe zakupy na preview"
+---
+
+`bun run test:journey` kupuje licencję i używa CLI tak jak klient, na wdrożeniu preview pod adresem `https://preview.saasyland.com`, które przyjmuje płatności w sandboksie Polara. `e2e/journey/playwright.config.ts` to osobna konfiguracja z własnym projektem Chromium i bez serwera WWW, więc nie uruchamia jej ani `test:e2e`, ani kontrole pull requestów; `journey.yml` uruchamia ją co noc i ręcznie ([CI/CD](#in-ci)). Każdy pakiet ma osobny test z tagiem `@core`, `@complete` lub `@agency`, testy działają jeden po drugim, a każdy przechodzi przez te kroki:
+
+1. **Konto.** Test zakłada konto z nowym adresem testowej skrzynki Resend, `delivered+journey-<run>-<tier>@resend.dev`, a w teście przejścia na wyższy pakiet z `upgrade` w miejscu pakietu, znajduje e-mail weryfikacyjny przez API Resend i otwiera link z tej wiadomości.
+2. **Cena.** `/app/license` musi oferować pakiet w cenie dla kraju, w którym Cloudflare umieszcza runnera, tak jak podaje `/cdn-cgi/trace`: w cenie regionalnej w kraju z `PPP_TIERS`, a w pełnej cenie w każdym innym.
+3. **Płatność.** Strona płatności sandboksu Polara musi się otworzyć nad `/app/license`, w ramce z `sandbox.polar.sh`, która przejmuje fokus, bez opuszczania strony, z wypełnionym adresem e-mail konta i niezaznaczoną zgodą na natychmiastowe dostarczenie; test zaznacza ją w ramce. Test płaci [kartą testową Stripe](https://docs.stripe.com/testing) z adresem rozliczeniowym w Polsce, gdzie adres rozliczeniowy to tylko kraj. Strona musi odebrać komunikaty Polara `loaded`, `confirmed` i `success` w tej kolejności, zamknąć nakładkę i pokazać aktywną licencję pod `/app?checkoutId=<id>&tier=<tier>`. Gdy płatność trwa dłużej, niż strona płatności Polara na nią czeka, strona potwierdzenia Polara wysyła przed `success` kolejne `confirmed`, a test liczy powtórzony komunikat raz. Polar osadza stronę płatności w ramce tylko wtedy, gdy organizacja w sandboksie wymienia `preview.saasyland.com` w [Settings > Embedding](/docs/getting-started/polar-setup#embedding).
+4. **Zamówienie i klucz.** Polar musi mieć jedno opłacone zamówienie na produkt danego pakietu, w cenie zaoferowanej przez `/app/license`, ze zgodą i językiem kupującego, potwierdzenie zakupu musi dotrzeć do skrzynki, a `/app/license` musi pokazywać klucz wydany przez webhooki, polecenia CLI i ani jednego zajętego urządzenia.
+5. **CLI.** Opublikowane CLI, uruchamiane jako <RepositoryFact name="cliExec" /> tak jak polecenia z `/app/license`, łączy się z preview przez `SAASYLAND_API_URL`. `activate` zapisuje plik z danymi dostępowymi z uprawnieniami `0600`, ponowna aktywacja zachowuje to samo miejsce aktywacji, a `whoami` pokazuje urządzenie. Urządzenia CI, rozróżniane przez `SAASYLAND_CI_REPOSITORY`, zajmują pozostałe miejsca aktywacji, do <ActivationLimit tier="core" /> urządzeń w pakiecie Podstawa, <ActivationLimit tier="complete" /> w pakiecie Komplet i <ActivationLimit tier="agency" /> w pakiecie Agencja, a kolejne zostaje odrzucone z kodem `activationLimitReached`. Gdy na `/app/license` zostanie zwolnione miejsce aktywacji, dostaje je odrzucone urządzenie, a zwolnione otrzymuje `activationNotFound`. `deactivate` zwalnia pierwsze urządzenie i usuwa jego dane dostępowe.
+6. **Zwrot.** Test zwraca pieniądze za zamówienie przez API sandboksu Polara i czeka, aż `/app/license` pokaże licencję jako zwróconą; wtedy `whoami` musi odpowiedzieć `licenseRefunded` i usunąć dane dostępowe.
+
+Czwarty test, z tagiem `@upgrade`, przenosi licencję na wyższy pakiet. Kupuje pakiet Podstawa w ten sam sposób i wyczerpuje jego limit <ActivationLimit tier="core" /> urządzeń, a następne urządzenie zostaje odrzucone. Potem `/app/license?tier=complete` musi oferować pakiet Komplet w cenie dla kraju runnera pomniejszonej o koszt zamówienia pakietu Podstawa, a test płaci tę różnicę tak samo, na stronie płatności Polara nad stroną. Polar musi mieć zamówienie przejścia na wyższy pakiet na kwotę różnicy, z zamówieniem i pakietem Podstawa w `upgrade_from_order` i `upgrade_from_tier`; klucz z zamówienia pakietu Podstawa musi teraz mieć limit <ActivationLimit tier="complete" /> urządzeń z pakietu Komplet, klucz, który Polar przyznał za zamówienie przejścia, musi być wyłączony, a `/app/license` musi pokazywać pakiet Komplet z tym samym kluczem. Potem odrzucone urządzenie i następne zostają aktywowane, a kolejne zostaje odrzucone. Test zwraca pieniądze za zamówienie przejścia przez API sandboksu Polara: licencja musi znów być w pakiecie Podstawa, z tym samym kluczem i limitem pakietu Podstawa, aktywne już urządzenia dalej działają, a nowe zostaje odrzucone. Zwrot za zamówienie pakietu Podstawa kończy potem licencję.
+
+Testy działają jeden po drugim, bo każdy rejestruje się z adresu runnera, a limit rejestracji z jednego adresu wynosi <RepositoryFact name="sensitiveRateLimit" /> w oknie <RepositoryFact name="rateLimitWindowSeconds" unit="second" /> ([Bezpieczeństwo](/docs/features/security)). Gdy działały równolegle, test, który ruszył zaraz po porażce innego, był odrzucany przy rejestracji.
+
+Każde urządzenie CLI to katalog w folderze wyników testu, którego CLI używa jako katalogu domowego, a CLI działa w środowisku, w którym jest tylko `PATH`, ten katalog, pamięć podręczna npm i zmienne `SAASYLAND_*`, więc nie trafiają do niego żadne dane dostępowe zestawu. Zamówienie, które nieudany test zostawi opłacone, jest zwracane po zakończeniu testu. Konta zostają na preview, każde ze zwróconą licencją.
+
+## Czego potrzebuje uruchomienie [#what-a-run-needs]
+
+Uruchomienie przejdzie wyłącznie wtedy, gdy są gotowe te ustawienia:
+
+1. **Sekrety.** Środowisko `Preview` na GitHubie przechowuje zmienne z [tabeli poniżej](#running-it-locally) oprócz `POLAR_SERVER`, któremu `journey.yml` nadaje wartość `sandbox`.
+2. **Sandbox.** Organizacja w sandboksie zgadza się z kodem, co sprawdza `bun run polar:verify:preview`, a jej webhook wskazuje na preview.
+3. **Strefa.** Bot Fight Mode jest wyłączony dla strefy, bo na rejestrację z runnera odpowiadał kodem `403` ([Cloudflare Workers](/docs/integrations/cloudflare-workers#zone-settings)).
+
+## W CI [#in-ci]
+
+`journey.yml` uruchamia `bun run test:journey`, czyli zestaw testów ścieżki klienta, na `https://preview.saasyland.com` według harmonogramu <RepositoryFact name="journeySchedule" /> w UTC i po ręcznym uruchomieniu:
+
+```sh
+gh workflow run journey.yml --ref <branch> -f journey=all
+```
+
+`journey` przyjmuje wartość `all`, `core`, `complete`, `agency` albo `upgrade`; każda wartość poza `all` uruchamia tylko test z tym tagiem. Zadanie działa w tym samym obrazie Playwrighta co shardy E2E, którego nazwę podaje jego własne zadanie `image`, i tak samo instaluje Buna z npm. Zadanie odczytuje te sekrety ze środowiska `Preview` na GitHubie, nie rejestrując wdrożenia (`deployment: false`): `POLAR_ACCESS_TOKEN`, `POLAR_PRODUCT_ID_CORE`, `POLAR_PRODUCT_ID_COMPLETE`, `POLAR_PRODUCT_ID_AGENCY` i `RESEND_API_KEY`. Ustawia `POLAR_SERVER` na `sandbox`, jedyną wartość, którą przyjmuje zestaw, a zestaw tworzy klienta Polara dla sandboksa, więc workflow nie może sięgnąć do produkcyjnego Polara. Uruchomienia czekają w kolejce i nigdy się nawzajem nie anulują, bo anulowane uruchomienie zostawiłoby opłacone zamówienia. Zadanie zapisuje w podsumowaniu uruchomienia wynik i czas każdego testu oraz błąd każdego nieudanego testu, a raport HTML, `playwright-report/journey.json` oraz ślady, nagrania i katalogi urządzeń z nieudanych testów przesyła jako artefakt `journey-report`.
+
+Workflow nie uruchamia się po każdym wdrożeniu `main`. Każde uruchomienie zakłada na preview konto dla każdego testu, opłaca i zwraca jego zamówienia w sandboksie Polara oraz wysyła e-maile weryfikacyjne i potwierdzenia zakupu przez konto Resend, które preview dzieli z produkcją. W intensywny dzień `main` jest wdrażany wiele razy, więc uruchomienie po każdym wdrożeniu mnożyłoby te e-maile przy limitach wysyłki, od których zależą e-maile z produkcji, i niczego by nie zatrzymało: produkcja jest wdrażana zaraz po preview, cokolwiek wykażą testy ścieżki. Każde uruchomienie obejmuje cały zakup: rejestrację z potwierdzeniem adresu e-mail, płatność w sandboksie za każdy pakiet, klucz wydany przez Polara, opublikowane CLI na urządzeniach pakietu, przejście z pakietu Podstawa na Komplet i zwroty. Może świecić na zielono tylko wtedy, gdy sekrety środowiska `Preview` są ustawione, a Bot Fight Mode jest wyłączony dla strefy; czy ostatnie uruchomienie przeszło, widać w [jego uruchomieniach](https://github.com/saasyland/saasyland.com/actions/workflows/journey.yml). Bot Fight Mode musi pozostać wyłączony: na rejestrację z runnera odpowiadał kodem `403` z `cf-mitigated: challenge`, tak samo odpowiedziałby na sprawdzenie licencji przez CLI z maszyny CI klienta, a w planie Free nie da się go pominąć dla nazwy hosta ani ścieżki ([Cloudflare Workers](/docs/integrations/cloudflare-workers#zone-settings)). Uruchom je ręcznie po zmianie płatności, licencji albo API licencji CLI oraz po `gh workflow run preview.yml --ref <branch>`, aby przetestować gałąź przed scaleniem.
+
+## Uruchamianie lokalne [#running-it-locally]
+
+Zestaw odczytuje te wartości ze środowiska albo z `.env.preview`, jeśli ten plik istnieje, i bez nich zatrzymuje się przed pierwszym testem; wartość ze środowiska ma pierwszeństwo przed plikiem. W CI `journey.yml` odczytuje je ze środowiska `Preview` na GitHubie. Własny `POLAR_ACCESS_TOKEN` witryny w `.env.preview` ma tylko zakresy wymienione na stronie [Konfiguracja Polara](/docs/getting-started/polar-setup), bez `benefits:read`, więc przy uruchomieniu lokalnym trzeba ustawić w środowisku token sandboksa przeznaczony dla zestawu testów ścieżki klienta:
+
+| Zmienna                                                                         | Do czego służy                                                                                                                                               |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `POLAR_ACCESS_TOKEN`                                                            | Odczyt zamówień i zwroty w sandboksie oraz odczyt ich kluczy licencyjnych, z zakresami `orders:read`, `refunds:write`, `benefits:read` i `license_keys:read` |
+| `POLAR_SERVER`                                                                  | Musi mieć wartość `sandbox`                                                                                                                                  |
+| `POLAR_PRODUCT_ID_CORE`, `POLAR_PRODUCT_ID_COMPLETE`, `POLAR_PRODUCT_ID_AGENCY` | Produkty w sandboksie, których muszą dotyczyć zamówienia                                                                                                     |
+| `RESEND_API_KEY`                                                                | Odczyt e-maili weryfikacyjnych wysłanych przez preview, do czego potrzebny jest klucz z pełnym dostępem                                                      |
+
+Na preview musi działać build z [API licencji CLI](/docs/features/cli-licence-api). Działa na nim gałąź `main`, którą `deploy.yml` wdraża tam przed produkcją; aby przetestować gałąź przed jej scaleniem, wdróż ją poleceniem `gh workflow run preview.yml --ref <branch>`, gdy jej kontrole przejdą. Sandbox musi zgadzać się z kodem, co sprawdza `bun run polar:verify:preview`. Następnie:
+
+```sh
+bun run test:e2e:install
+bun run polar:verify:preview
+bun run test:journey
+```
+
+`bun run test:journey --grep @core` uruchamia tylko test z tym tagiem. Raport HTML trafia do `playwright-report/journey/`, raport JSON do `playwright-report/journey.json`, a ślady, nagrania i katalogi urządzeń z nieudanych testów do `test-results/journey/`.
+
+## Powiązane strony
+
+- [Testy w przeglądarce](/docs/testing/browser-tests)
+- [Pokrycie kodu i przepływów](/docs/testing/coverage)
+- [CI i kolejka scalania](/docs/testing/ci)
+- [Konfiguracja Polara](/docs/getting-started/polar-setup)

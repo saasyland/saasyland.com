@@ -1,0 +1,5 @@
+{
+  "title": "テストと CI",
+  "pages": ["unit-tests", "writing-tests", "browser-tests", "journey-suite", "coverage", "checks", "lint-and-format", "ci", "deployments"],
+  "icon": "FlaskConical"
+}

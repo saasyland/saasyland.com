@@ -1,0 +1,146 @@
+---
+title: "Test nel browser"
+description: "Playwright sul Worker di test compilato in Chromium e WebKit: configurazione, porte accanto ad altri worktree, struttura, accessibilità e test visivi."
+metaTitle: "Test nel browser con Playwright sul Worker di test"
+---
+
+Playwright testa l’applicazione compilata in browser reali. La suite viene eseguita sulla modalità `test` di `cloudflare.config.ts`: D1, KV e R2 locali in `.cloudflare/test-state`, credenziali fittizie da `.env.test` e l’entry point di test `src/platform/testing/worker.ts`, che installa gli stessi test double dei provider usati dai progetti Vitest.
+
+```sh
+bun run test:e2e:install
+bun run test:e2e
+bun run test:e2e:smoke
+bun run test:e2e:pr
+bun run test:e2e:headed
+bun run test:e2e:ui
+bun run test:visual
+bun run test:visual:update
+bun run test:journey
+```
+
+| Script               | Esegue                                                                                      |
+| -------------------- | ------------------------------------------------------------------------------------------- |
+| `test:e2e:install`   | Installa Chromium e WebKit con le dipendenze di sistema                                     |
+| `test:e2e`           | Tutte le spec in Chromium e WebKit                                                          |
+| `test:e2e:smoke`     | `e2e/specs/smoke.spec.ts` in Chromium                                                       |
+| `test:e2e:pr`        | Tutte le spec in Chromium, come le esegue il controllo Chromium della CI delle pull request |
+| `test:e2e:headed`    | Tutte le spec in browser visibili                                                           |
+| `test:e2e:ui`        | Modalità UI di Playwright                                                                   |
+| `test:visual`        | I [test visivi](#visual-tests) in Chromium dall’immagine Docker di Playwright               |
+| `test:visual:update` | I test visivi, riscrivendo gli screenshot che non corrispondono più                         |
+| `test:journey`       | La [suite del percorso cliente](/docs/testing/journey-suite) sulla preview                  |
+
+## Configurazione [#configuration]
+
+`playwright.config.ts` esegue le spec in `e2e/specs/`, definisce i progetti `chromium` (Desktop Chrome) e `webkit` (Desktop Safari) e usa `PLAYWRIGHT_BASE_URL` oppure <RepositoryFact name="localServerOrigin" /> (`LOCAL_SERVER_ORIGIN` da `src/data/local-server.ts`). In locale il comando del web server esegue `db:reset:test`, `build:test` e `start:test`, e riutilizza un server che risponde già a quell’URL. In CI un job prepara la build, ciascuno dei <RepositoryFact name="e2eShards" /> shard che si dividono la suite la estrae, e Playwright si limita ad avviare il server ([CI/CD](/docs/testing/ci#checks)).
+
+| Impostazione                   | Locale                                           | CI                                             |
+| ------------------------------ | ------------------------------------------------ | ---------------------------------------------- |
+| Retry                          | <RepositoryFact name="playwrightLocalRetries" /> | <RepositoryFact name="playwrightCiRetries" />  |
+| Test che passa solo a un retry | Nessun retry                                     | Fa fallire l’esecuzione                        |
+| Worker                         | <RepositoryFact name="playwrightLocalWorkers" /> | <RepositoryFact name="playwrightCiWorkers" />  |
+| Trace                          | Conservate in caso di errore                     | Al primo retry                                 |
+| Video                          | Disattivati                                      | Conservati in caso di errore                   |
+| Reporter                       | List e HTML                                      | GitHub e blob, uniti in HTML in caso di errore |
+
+In CI Playwright ripete un test fallito per registrarne la traccia, e `failOnFlakyTests` fa fallire l’esecuzione quando un test passa solo a un retry, così la merge queue non accetta alcun test instabile.
+
+## Eseguire la suite accanto ad altri worktree [#running-beside-other-worktrees]
+
+La build di test accetta richieste solo dagli host di cui si fida in modalità test, perché Better Auth e i link della newsletter controllano l’host della richiesta: <RepositoryFact name="localHosts" />, e `127.0.0.1` e `localhost` sulle porte da <RepositoryFact name="testServerFirstPort" /> a <RepositoryFact name="testServerLastPort" />, fissate da `TEST_SERVER_PORTS` in `src/data/local-server.ts`. Su qualsiasi altra porta le pagine di accesso e dei corsi falliscono, quindi `playwright.config.ts` si ferma prima di compilare qualcosa quando `PLAYWRIGHT_BASE_URL` indica un altro host.
+
+`PLAYWRIGHT_BASE_URL` è l’unica impostazione che sceglie la porta: Playwright apre quell’URL e avvia `start:test` sulla sua porta. Quando altri worktree eseguono le loro suite nello stesso momento, dai a ogni worktree una porta tutta sua dell’intervallo. Controlla che nulla sia in ascolto su quella porta, poi eseguici la suite:
+
+```sh
+lsof -nP -iTCP:3027 -sTCP:LISTEN
+PLAYWRIGHT_BASE_URL=http://127.0.0.1:3027 bun run test:e2e:pr
+```
+
+`lsof` non stampa nulla quando la porta è libera. Se stampa un processo, prendi un’altra porta e lascia stare quel server: ferma solo i server che hai avviato tu.
+
+In locale Playwright riutilizza un server che risponde già all’URL e salta allora il reset del database e la build, quindi la suite non deve mai raggiungere il server di un altro worktree. `e2e/global-setup.ts` lo garantisce: prima del primo test cerca con `lsof` i processi in ascolto sulla porta e ferma l’esecuzione quando uno di essi gira in una directory diversa da questo worktree. Un server che hai avviato da questo worktree supera il controllo e viene riutilizzato così com’è, quindi fermalo quando la suite deve testare una build nuova. In CI Playwright non riutilizza mai un server e si ferma quando la porta è occupata, quindi la configurazione esegue il setup globale solo fuori dalla CI.
+
+## Struttura
+
+- `e2e/specs/`: spec per smoke test, landing page e i suoi controlli, navigazione, locale, tema, SEO, autenticazione con i suoi reindirizzamenti e il suo routing, aree di lavoro, amministrazione degli utenti, newsletter, contenuti, pagine legali, prezzi regionali, funnel di checkout, pagina della licenza, API delle licenze della CLI, affiliati, video, corsi, accesso ai corsi, amministrazione dei corsi, copertine, importazione e materiali dei corsi, dashboard di amministrazione, ordini, prodotti e macchine delle licenze, indice del blog e condivisione degli articoli, Content Security Policy, recesso, footer, anelli di focus, barre di scorrimento, webhook delle licenze, CLI pubblicata e accessibilità (<RepositoryFact name="e2eSpecs" /> file).
+- `e2e/pages/`: page object.
+- `e2e/fixtures/`: la fixture `test` estesa, gli helper per le email intercettate, `deliverPaidOrder` in `license.ts`, che invia un webhook `order.paid` firmato per concedere una licenza, `buyLicense`, che chiede al Worker di test su `/__test/polar/purchase` un ordine con la sua chiave di licenza nel test double di Polar e invia i loro `order.paid` e `benefit_grant.created` firmati, `startedCheckouts`, che legge da `/__test/polar/checkouts` i checkout creati dal double, `payCheckout`, che paga un checkout aperto dall’app tramite `/__test/polar/pay` del Worker di test, con il consenso spuntato, e invia i `order.paid` e `benefit_grant.created` firmati del suo ordine, `accessibilityViolations` con i `COLOR_SCHEMES` chiaro e scuro in `accessibility.ts`, e la pagina di checkout di Polar in `polar-checkout.ts`. Il double di Polar assegna a ogni checkout un URL sull’origine del checkout di Polar, e `servePolarCheckout`, uno dei `BROWSER_DOUBLES` che la fixture automatica `browserDoubles` installa, risponde a quell’URL in ogni contesto del browser con una pagina del double, letta da `/__test/polar/checkout` del Worker di test: comunica all’overlay che è stata caricata, e i suoi pulsanti **Pay** e **Close** inviano `confirmed` e `success`, oppure `close`, all'`embed_origin` del checkout, come fa la pagina di Polar. `payInCheckoutOverlay` e `closeCheckoutOverlay` li premono, e `refusePolarCheckoutEmbedding` serve la pagina con `frame-ancestors 'none'`, come fa Polar per un host che la sua organizzazione non elenca. La suite del percorso cliente imposta l’opzione `browserDoublesEnabled` a `false` e paga sulla sandbox reale. `orderLicense` invia solo l’`order.paid` di un acquisto del genere e restituisce `issueKey`, che invia più tardi il suo `benefit_grant.created`. Aperto come la pagina di pagamento di Polar stessa, fuori da un frame, il pulsante **Pay** del double manda il browser all’URL di successo del checkout con un `customer_session_token`, come fa la pagina di Polar, e `payOnPolarCheckoutPage` lo preme. `refundOrder`, `revokeLicenseKey`, `deliverGuestOrder` e `cutOffPolar` chiedono al Worker di test su `/__test/polar/refund`, `/__test/polar/revoke`, `/__test/polar/guest-purchase` e `/__test/polar/cut-off` un `order.refunded` firmato di un ordine del double, un `benefit_grant.revoked` firmato della sua chiave, un `order.paid` firmato di un acquirente senza account o una chiave le cui richieste a Polar falliscono come se Polar non fosse raggiungibile. `signUpBuyer` in `buyer.ts` registra un acquirente tramite l’API, `sendToApi` in `cli-api.ts` chiama l’API delle licenze della CLI da un indirizzo tutto suo e `EVERY_STACK_ANSWER` in `stack-answers.ts` raccoglie un insieme valido di risposte per ogni opzione e ogni extra dello stack.
+- `e2e/data/accounts.ts`: gli account creati dal seed, un admin e un cliente, e la loro password. `e2e/data/licenses.ts` contiene il cliente con licenza e la sua licenza, oltre a una licenza per ogni worker parallelo su cui la spec dell’API delle licenze della CLI attiva i dispositivi.
+- `e2e/data/videos.ts` e `e2e/data/courses.ts`: il video di test creato dal seed, i cui file sono in `e2e/fixtures/video/`, e il corso creato dal seed: due capitoli, il primo con un’anteprima gratuita, una lezione per chi ha un account e una lezione a pagamento, il secondo con tre lezioni a pagamento il cui video è ancora in registrazione.
+- `e2e/data/<feature>.pages.ts` e `e2e/data/<feature>.seed.ts`: le pagine di ogni funzionalità, visitate da `accessibility.spec.ts` e `workspaces.spec.ts`, e le sue righe e i suoi media nel database di test, ogni lista importata da `ENTRIES` in `e2e/data/pages.ts` e da `scripts/seed-test.ts`.
+- `e2e/data/<feature>.flows.ts`: i flussi di ogni funzionalità, ognuno con il test che lo dimostra end-to-end o il motivo per cui manca, importati da `FLOWS` in `scripts/check-flows.ts`; vedi [Copertura dei test](/docs/testing/coverage).
+- `e2e/global-setup.ts`: il setup globale, che ferma l’esecuzione quando il server sulla porta della suite gira da un altro worktree.
+- `e2e/journey/`: la [suite del percorso cliente](#journey-suite), con la sua configurazione. `published-cli.spec.ts` esegue la CLI pubblicata con `runCli` di `e2e/journey/cli.ts` contro il Worker di test, quindi la suite del browser ha bisogno del registro npm.
+
+Il Worker di test esegue ciò che le funzionalità dichiarano in `e2e/data/<feature>.worker.ts`, ogni lista importata da `ENTRIES` in `src/platform/testing/worker.ts`: la funzionalità delle licenze inserisce le chiavi di licenza di test nel mock di Polar, Resend espone `/__test/emails` per leggere le email intercettate e la newsletter `/__test/newsletter` per leggere lo stato di un iscritto. Solo il Worker della build `test` parte da `src/platform/testing/worker.ts`: `scripts/verify-build.ts` fa fallire una build `preview` o `production` il cui Worker contiene un modulo di `e2e/` o di `src/platform/testing/`, così nessun mock e nessun endpoint `/__test/` arriva a un Worker distribuito, e una build `test` che non ne contiene nessuno, perché allora non li riconoscerebbe più.
+
+## Accessibilità
+
+`e2e/specs/accessibility.spec.ts` esegue [axe-core](https://github.com/dequelabs/axe-core) tramite `@axe-core/playwright` sulle pagine pubbliche, sulle pagine dei corsi, sulla home della documentazione, su ogni pagina di Convenzioni e su una pagina di ciascuna delle altre sezioni della documentazione, su un articolo del blog e sulle aree di lavoro di amministrazione e cliente, nei temi chiaro e scuro. Le pagine di amministrazione includono `/admin/courses`, `/admin/courses/create` e l’editor del corso di test, che visita anche `e2e/specs/workspaces.spec.ts`. Applica le regole A e AA di WCAG 2.0, 2.1 e 2.2 insieme alle best practice di axe, fallisce se una pagina non si carica con uno stato di successo, scorre la pagina perché vengano controllate anche le sezioni che compaiono durante lo scorrimento, attende la fine delle animazioni finite e fallisce a ogni violazione, riportando la regola, il suo impatto e i selettori coinvolti.
+
+axe non vede né il percorso da tastiera né il layout, quindi tre spec li verificano per l’intestazione e il footer del sito: `e2e/specs/navigation.spec.ts`, che il menu del telefono porta il focus su di sé, tiene Tab al suo interno, toglie la pagina dietro dall’albero di accessibilità senza renderla `inert`, restituisce il focus al suo pulsante e si apre e si chiude prima che gli script della pagina siano eseguiti; `e2e/specs/footer.spec.ts`, che a <RepositoryFact name="footerPhoneWidths" /> px nessun link del footer ne tocca un altro o esce dal footer, in nessuna lingua, e che un link a una sezione della landing page è corrente solo sulla propria sezione; e `e2e/specs/focus-rings.spec.ts`, che il selettore della lingua del footer e il trigger della palette dei comandi dell’amministrazione disegnano il loro anello per la tastiera.
+
+`e2e/specs/text-layout.spec.ts` controlla il modulo dei corsi e le tabelle dell’amministrazione e il generatore di comandi della landing page a <RepositoryFact name="textLayoutWidths" /> px con `textLayoutProblems` di `e2e/fixtures/text-layout.ts`: nessuna riga di testo si sovrappone a un’altra o a un’icona, nessuna viene tagliata senza puntini di sospensione, nessuna viene ridotta a poche lettere dai puntini, la pagina non scorre mai in orizzontale e ogni scheda di lingua del modulo dei corsi è visibile. Il testo che scorre sotto una colonna fissata o un’intestazione fissa ne resta coperto, quindi il controllo confronta il testo fisso solo con altro testo fisso. Un altro test apre ogni tabella dell’area di amministrazione in ogni lingua alla larghezza di un telefono, dove nessuna colonna prende lo spazio rimasto, e fallisce quando un’intestazione è più larga della sua cella o richiede una terza riga. Un altro test ancora fallisce quando una tabella dell’area di amministrazione su un telefono mantiene colonne fissate che lasciano alle altre meno di <RepositoryFact name="dataGridMinScrollWidth" /> pixel.
+
+`e2e/specs/small-phone.spec.ts` apre una pagina di ogni template pubblico in ogni lingua su un telefono largo 360 px, con `isMobile` e `hasTouch`, e fallisce quando `sidewaysOverflow` di `e2e/fixtures/sideways-overflow.ts` trova che la pagina scorre in orizzontale o che un elemento o una riga di testo supera il bordo della finestra fuori da un contenitore scorrevole ([Componenti e stili](/docs/conventions/components#every-component-fits-a-360-px-phone)).
+
+## Barre di scorrimento [#scrollbars]
+
+`e2e/specs/scrollbars.spec.ts` avvia Chromium senza l’opzione `--hide-scrollbars` di Playwright, tramite `ignoreDefaultArgs` in `launchOptions`, così Chromium disegna barre di scorrimento classiche che occupano spazio, come su Windows, su Linux e su un Mac impostato per mostrarle sempre. La spec verifica che una pagina legale, una di autenticazione e una dell’amministrazione tengano fermo il titolo quando la finestra cresce finché la pagina non scorre più (una pagina della documentazione scorre sempre, perché il footer del sito segue il suo layout alto quanto la finestra), che aprire la ricerca della documentazione, il selettore della lingua, una finestra di dialogo o un menu non sposti nulla, che `/admin` riempia la finestra e che la finestra dietro una pagina scura sia scura con il tema chiaro. WebKit su macOS disegna solo barre sovrapposte, che non occupano spazio, e nessuna opzione di avvio lo cambia, quindi il controllo dello spazio riservato gira solo in Chromium. Il menu del sito, che sostituisce i link dell’intestazione sotto `lg`, viene verificato a <RepositoryFact name="menuWindowWidth" /> px: aprirlo e chiuderlo non sposta nulla.
+
+## Test visivi [#visual-tests]
+
+`e2e/specs/visual-*.spec.ts` confrontano ciò che vede un visitatore con screenshot approvati in `e2e/specs/__screenshots__/`, quindi una modifica che manda un titolo a capo su una riga in più, aggiunge una scheda o sposta una sezione fa fallire la pull request anche quando tutti gli altri test passano. Le spec girano in un progetto Playwright a sé, `visual`, che `playwright.config.ts` definisce solo quando `PLAYWRIGHT_VISUAL_BROWSER` indica un server del browser; i progetti `chromium` e `webkit` le saltano.
+
+```sh
+bun run test:visual
+bun run test:visual:update
+```
+
+| Spec                                             | Screenshot                                                                                                                                                     | Lingue e larghezze                                        |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `visual-landing.spec.ts`, `visual-facts.spec.ts` | L’intestazione, la sezione d’apertura, la griglia dei dati, i prezzi con le altre opzioni, i casi, il manifesto, la sezione finale e il footer della home page | Ogni lingua a ogni larghezza                              |
+| `visual-content.spec.ts`                         | La scheda dell’autore e l’invito all’azione alla fine di un articolo del blog                                                                                  | Ogni lingua sullo smartphone, l’inglese sul desktop       |
+| `visual-content.spec.ts`                         | Una pagina della documentazione                                                                                                                                | L’inglese a entrambe le larghezze, il tedesco sul desktop |
+| `visual-auth.spec.ts`                            | L’intestazione di un visitatore che ha effettuato l’accesso, `/admin` e `/admin/settings`                                                                      | L’inglese a entrambe le larghezze, il tedesco sul desktop |
+| `visual-billing.spec.ts`                         | `/app/billing`                                                                                                                                                 | L’inglese a entrambe le larghezze, il tedesco sul desktop |
+
+Le lingue sono <RepositoryFact name="visualLocales" />, le larghezze <RepositoryFact name="visualWidths" /> px, e la suite conta <RepositoryFact name="visualScreenshots" /> screenshot. Sulla home page cambia soprattutto il testo, quindi le sue sezioni vengono fotografate in ogni lingua a entrambe le larghezze. Le schede sotto un articolo del blog si rompono dove le parole lunghe vanno a capo, cioè sullo smartphone, quindi vengono fotografate alla larghezza dello smartphone in ogni lingua. Le pagine dell’amministrazione e dell’area clienti prendono il layout dai componenti, non dai testi: l’inglese a entrambe le larghezze mostra il layout, e il tedesco, la lingua con le parole più lunghe, mostra le etichette che non ci stanno più.
+
+### Gli stessi pixel a ogni esecuzione [#same-pixels-on-every-run]
+
+- Il contesto del browser imposta `reducedMotion: "reduce"`, quindi l’entrata della sezione d’apertura, le sezioni che compaiono durante lo scorrimento e i video in loop restano fermi, e i video mostrano la loro immagine di anteprima. `toHaveScreenshot` ferma ogni altra animazione, come il nastro scorrevole dello stack, e nasconde il cursore di testo.
+- Il tema è scuro e il fuso orario UTC.
+- Prima del primo screenshot, `openForScreenshots` di `e2e/fixtures/visual.ts` aspetta che la pagina sia renderizzata e che React abbia idratato ogni elemento di `<main>`, carica e decodifica ogni immagine, anche quelle a caricamento differito, e aspetta `document.fonts.ready`. L’HTML inserito con `dangerouslySetInnerHTML` conta come idratato insieme al suo elemento. Poiché il test aspetta tutto `<main>`, `fixCounts` non modifica mai testo che React non ha ancora idratato, che React segnalerebbe come discrepanza e renderizzerebbe di nuovo.
+- `expectRegion` ritaglia una sezione dalla pagina intera nel punto in cui si trova, così l’intestazione fissa non la copre mai.
+- Le maschere coprono ciò che cambia senza alcun cambiamento di layout: i dati che contano file del repository e stelle su GitHub, e gli anni della nota di copyright nel footer.
+- Un conteggio del repository cambia il modo in cui la sua frase va a capo, e con esso l’altezza della pagina sopra una sezione. Per questo, prima degli screenshot della landing page, `fixCounts` in `e2e/fixtures/visual.ts` sostituisce con `0000` ogni dato contato e ogni frase della landing page che mostra uno dei `VISUAL_COUNTS` di `e2e/data/visual.ts`, che trova tramite il messaggio della frase in ogni lingua, e gli screenshot non dipendono più dai conteggi.
+- I dati vengono dal database di test con i suoi dati iniziali. `scripts/visual-tests.ts` si ferma prima del primo test quando all’URL della suite risponde già un server, quindi Playwright reimposta il database, compila e avvia il server da sé; in CI il job scompatta la propria copia della build con i suoi dati.
+- `/admin` conta gli ordini di un periodo che termina oggi. Gli ordini dei dati iniziali che mostra cadono un numero fisso di giorni prima del seed, e gli ordini delle licenze di test cadono prima di ogni periodo, quindi i suoi numeri e le sue barre sono gli stessi ogni giorno. Prima dei suoi screenshot, il test chiede a `/__test/orders/date-from-now` del Worker di test di ridatare quegli ordini con il proprio orologio, così una mezzanotte UTC tra il seed e il test non sposta nessuna barra. Le etichette dei giorni sotto il grafico dei ricavi cambiano ogni giorno, quindi l’opzione `stylePath` di `toHaveScreenshot` le nasconde, e solo quelle.
+
+### Lo stesso browser su ogni macchina [#the-same-browser-on-every-machine]
+
+I font vengono resi in modo diverso su macOS e su Linux, e perfino tra immagini Linux diverse, quindi i test visivi non usano mai un browser della macchina su cui girano. `scripts/visual-tests.ts` avvia il server del browser di Playwright nell’immagine Docker `<RepositoryFact name="visualBrowserImage" />` per `linux/amd64`, che Docker Desktop emula sui chip Apple, ne passa l’indirizzo in `PLAYWRIGHT_VISUAL_BROWSER` ed esegue `playwright test --project=visual`. I test si collegano con `connectOptions`, il cui `exposeNetwork: "<loopback>"` permette al browser di raggiungere il server di test sull’interfaccia di loopback della macchina. Il tag dell’immagine segue la versione installata di `@playwright/test` tramite `scripts/playwright-image.ts`, che dà il nome anche all’immagine [in cui girano gli shard E2E e la suite del percorso cliente](/docs/testing/ci), quindi `bun run deps:update` aggiorna insieme il browser e il runner dei test. Un portatile e la CI producono gli stessi pixel, e gli screenshot di riferimento presi in locale passano in CI. `test:visual` richiede Docker in esecuzione.
+
+### Soglia [#threshold]
+
+Uno screenshot fallisce quando differisce più del <RepositoryFact name="visualMaxDiffPercent" unit="percent" /> dei suoi pixel, e un pixel conta come diverso solo se il suo colore supera la soglia che Playwright applica a ogni singolo pixel. Il browser e i font sono ovunque gli stessi, quindi una pagina invariata non differisce in nessun pixel, e la sfumatura o due con cui un altro processore può arrotondare l’antialiasing resta sotto quella soglia. Uno screenshot che cambia dimensione, perché un titolo va a capo su una riga in più o si aggiunge una scheda, fallisce qualunque sia la soglia, e una sola parola aggiunta al paragrafo della sezione d’apertura cambia già più pixel di quanti la soglia ne consenta.
+
+### Aggiornare gli screenshot di riferimento [#updating-the-baselines]
+
+Quando una modifica al layout o al testo è voluta, `bun run test:visual:update` renderizza i nuovi screenshot sulla tua macchina, e `--update-snapshots=changed` riscrive solo quelli che non corrispondono più, così puoi aprire ogni PNG modificato in `e2e/specs/__screenshots__/` e guardarlo prima del push. Lo screenshot di riferimento di cui fai il commit è l’immagine renderizzata in CI. Quando il job `visual` fallisce in CI, carica `test-results/` come artefatto `visual-differences`, con l’immagine attesa, quella ottenuta e quella delle differenze di ogni screenshot fallito, per la prima esecuzione e per ogni nuovo tentativo. Verifica che ogni tentativo abbia scritto la stessa immagine `-actual`, guardala e fanne il commit al posto del vecchio screenshot di riferimento. Tentativi che differiscono hanno colto un frame che stava ancora cambiando, e il test deve aspettare che si fermi prima di prendere qualsiasi screenshot di riferimento ([Test](/docs/conventions/testing)).
+
+### In CI [#in-ci]
+
+Il job `visual` di `e2e-reusable.yml` gira solo per Chromium, accanto agli shard: aspetta la build di test come uno shard, la scompatta ed esegue `bun run test:visual`, e il controllo `Build and E2E (chromium)` fallisce se non è passato. Gli screenshot di riferimento sono quelli di Chromium perché WebKit disegna testo e subpixel in modo diverso: servirebbero un secondo insieme di riferimenti e una seconda revisione dello stesso layout, mentre il controllo WebKit continua a verificare come si comporta WebKit.
+
+## Suite del percorso cliente [#journey-suite]
+
+La suite del percorso cliente viene invece eseguita sul deployment di preview, con email reali, la sandbox di Polar e la CLI pubblicata: vedi [Suite del percorso cliente](/docs/testing/journey-suite).
+
+## Pagine correlate
+
+- [Suite del percorso cliente](/docs/testing/journey-suite)
+- [Scrivere i test](/docs/testing/writing-tests)
+- [Copertura del codice e dei flussi](/docs/testing/coverage)
+- [La CI e la coda di merge](/docs/testing/ci)

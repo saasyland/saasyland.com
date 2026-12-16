@@ -50,10 +50,10 @@ bun run dev
 
 - Ein einzelnes Projekt oder nur betroffene Tests ausführen: `bun run test:unit`, `bun run test:component`, `bun run test:changed`, `bun run test:watch`.
 - Playwright: `bun run test:e2e:headed` zeigt den Browser, und `bun run test:e2e:ui` öffnet den UI-Modus. Lokale Läufe behalten Traces fehlgeschlagener Tests und öffnen bei einem Fehlschlag den HTML-Bericht.
-- Die Browser-Suite auf einem freien Port aus dem Bereich des Test-Builds ausführen, wenn ein anderer Server <RepositoryFact name="localServerOrigin" /> belegt oder ein anderer Worktree seine Suite ausführt: `PLAYWRIGHT_BASE_URL=http://127.0.0.1:3027 bun run test:e2e:pr`. Wie du den Port wählst, erklärt [Playwright](/docs/tooling/playwright#running-beside-other-worktrees).
+- Die Browser-Suite auf einem freien Port aus dem Bereich des Test-Builds ausführen, wenn ein anderer Server <RepositoryFact name="localServerOrigin" /> belegt oder ein anderer Worktree seine Suite ausführt: `PLAYWRIGHT_BASE_URL=http://127.0.0.1:3027 bun run test:e2e:pr`. Wie du den Port wählst, erklärt [Playwright](/docs/testing/browser-tests#running-beside-other-worktrees).
 
 ## Verwandte Anleitungen
 
-- [Tests schreiben](/docs/guides/writing-tests)
+- [Tests schreiben](/docs/testing/writing-tests)
 - [Datenbankmigrationen](/docs/guides/database-migrations)
 - [Erster Start](/docs/getting-started/first-run)

@@ -71,4 +71,4 @@ export const deleteCategory = createServerFn({ method: "POST" })
 
 - コンポーネントは、エクスポートされたクエリオプションまたはミューテーションオプションを TanStack Query で使います。
 - ローダーは `context.queryClient.query(...)` でプリフェッチし、ページがキャッシュからレンダリングされるようにします。
-- テストは `executeMutation` または `executeQuery` でオプションを呼び出します。テストのセットアップでは、実際のミドルウェアとバリデーターが呼び出しの経路に残ります。[テストを書く](/docs/guides/writing-tests) を参照してください。
+- テストは `executeMutation` または `executeQuery` でオプションを呼び出します。テストのセットアップでは、実際のミドルウェアとバリデーターが呼び出しの経路に残ります。[テストを書く](/docs/testing/writing-tests) を参照してください。

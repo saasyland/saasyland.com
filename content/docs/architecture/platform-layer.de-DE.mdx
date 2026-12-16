@@ -90,7 +90,7 @@ Auch die Bindings eines Features sind eigene Einträge. Die R2-Buckets gehören 
 - `lib/`: die RPC-Brücke für Serverfunktionen, Render-Helfer, Helfer für Request-URLs, Query-Runner sowie Polar-Modelle mit signierten Webhooks
 - `worker.ts`: der Worker-Einstiegspunkt für Browsertests, der die Test-Doubles der Anbieter installiert und die Set-ups und Testendpunkte ausführt, die die Features in `e2e/data/<feature>.worker.ts` deklarieren, jede Liste von seinem `ENTRIES` importiert: Das Lizenz-Feature legt den Testlizenzschlüssel im Polar-Double an, Resend stellt die zugestellte E-Mail bereit und der Newsletter den Status eines Abonnenten
 
-Wie die Testsuiten diese Bausteine nutzen, beschreibt [Tests und CI](/docs/architecture/testing-architecture).
+Wie die Testsuiten diese Bausteine nutzen, beschreibt [Tests und CI](/docs/testing).
 
 ## Verwandte Seiten
 

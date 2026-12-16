@@ -647,7 +647,7 @@ it.each([
 })
 ```
 
-**CI that runs the same commands**, plus a search for suppression comments that does not depend on any linter honouring its own settings. Make the job a required status check. Each action is pinned to the commit of a release, with its tag after it, because a tag can be moved to other code and a commit cannot; saasyland.com pins every action this way, and a test fails on a tag ([CI/CD](/docs/tooling/ci-cd)):
+**CI that runs the same commands**, plus a search for suppression comments that does not depend on any linter honouring its own settings. Make the job a required status check. Each action is pinned to the commit of a release, with its tag after it, because a tag can be moved to other code and a commit cannot; saasyland.com pins every action this way, and a test fails on a tag ([CI/CD](/docs/testing/ci)):
 
 ```yaml
 name: CI

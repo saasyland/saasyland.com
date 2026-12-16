@@ -1,5 +1,5 @@
 {
-  "title": "Système d'interface",
+  "title": "Système d’interface",
   "pages": ["shadcn-components", "data-grid", "theme", "fonts-and-branding", "composition-patterns"],
   "icon": "Palette"
 }

@@ -179,15 +179,15 @@ CLI — це не шаблон, який ви завантажуєте, а по
 
 Жодних відгуків, бо цитату не перевіриш. Кожне число про кодову базу на цій сторінці вимірюється в публічному репозиторії сайту, і ось де перевірити кожне твердження.
 
-| Твердження                                                                                | Де перевірити                                                                                                                                                      |
-| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| <RepositoryFact name="coverageThreshold" />% покриття коду                                | `coverage/coverage-summary.json`, генерує `bun run test:coverage`                                                                                                  |
-| Обов’язкове, а не лише у звіті                                                            | <RepositoryFact name="ciWorkflowPath" />, на кожному pull request і ще раз у черзі злиття перед кожним злиттям у main                                              |
-| Справжні браузери, а не jsdom                                                             | `e2e/specs`, набори Playwright (<RepositoryFact name="e2eSpecs" />), Chromium і WebKit на кожному pull request і в черзі злиття                                    |
-| Наскрізні браузерні тести: <RepositoryFact name="e2eTests" />                             | [Покриття тестами](/docs/tooling/test-coverage): кожен сценарій користувача й адміністратора з його тестом або з тим, чого бракує, перевіряє `bun run check:flows` |
-| Мови (<RepositoryFact name="languages" />), валюти (<RepositoryFact name="currencies" />) | `messages/` і `src/modules/_core/constants`, перевіряє `bun run check:i18n`                                                                                        |
-| Суворі типи, нуль `any`                                                                   | `bun run check`, включно із суворою перевіркою типів                                                                                                               |
-| Компоненти у вашому репозиторії (<RepositoryFact name="uiComponents" />)                  | `src/presentation/components/shadcn`, редагований вихідний код                                                                                                     |
+| Твердження                                                                                | Де перевірити                                                                                                                                                 |
+| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| <RepositoryFact name="coverageThreshold" />% покриття коду                                | `coverage/coverage-summary.json`, генерує `bun run test:coverage`                                                                                             |
+| Обов’язкове, а не лише у звіті                                                            | <RepositoryFact name="ciWorkflowPath" />, на кожному pull request і ще раз у черзі злиття перед кожним злиттям у main                                         |
+| Справжні браузери, а не jsdom                                                             | `e2e/specs`, набори Playwright (<RepositoryFact name="e2eSpecs" />), Chromium і WebKit на кожному pull request і в черзі злиття                               |
+| Наскрізні браузерні тести: <RepositoryFact name="e2eTests" />                             | [Покриття тестами](/docs/testing/coverage): кожен сценарій користувача й адміністратора з його тестом або з тим, чого бракує, перевіряє `bun run check:flows` |
+| Мови (<RepositoryFact name="languages" />), валюти (<RepositoryFact name="currencies" />) | `messages/` і `src/modules/_core/constants`, перевіряє `bun run check:i18n`                                                                                   |
+| Суворі типи, нуль `any`                                                                   | `bun run check`, включно із суворою перевіркою типів                                                                                                          |
+| Компоненти у вашому репозиторії (<RepositoryFact name="uiComponents" />)                  | `src/presentation/components/shadcn`, редагований вихідний код                                                                                                |
 
 ## Кому це не підійде
 

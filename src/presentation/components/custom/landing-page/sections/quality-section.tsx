@@ -95,7 +95,7 @@ export const QualitySection = (): JSX.Element => {
 
           <RouterLink
             className="mt-4 flex w-fit rounded-sm text-spec text-muted-foreground underline underline-offset-4 outline-none hover:text-foreground data-focus-visible:outline-2 data-focus-visible:outline-offset-4 data-focus-visible:outline-ring data-focus-visible:outline-solid"
-            {...docsPageLink(ROUTES.DOCS.TOOLING.TEST_COVERAGE)}
+            {...docsPageLink(ROUTES.DOCS.TESTING.COVERAGE)}
           >
             {t("content.coverageLink")}
           </RouterLink>

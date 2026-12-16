@@ -1,0 +1,146 @@
+---
+title: "Testy w przeglądarce"
+description: "Playwright na zbudowanym testowym Workerze w Chromium i WebKit: konfiguracja, porty obok innych worktree, struktura, dostępność i testy wizualne."
+metaTitle: "Testy Playwright w przeglądarce na testowym Workerze"
+---
+
+Playwright testuje zbudowaną aplikację w prawdziwych przeglądarkach. Testy działają w trybie `test` zdefiniowanym w `cloudflare.config.ts`: lokalne D1, KV i R2 w `.cloudflare/test-state`, fikcyjne dane dostępowe z `.env.test` i testowy punkt wejścia `src/platform/testing/worker.ts`, który instaluje te same atrapy dostawców co projekty Vitest.
+
+```sh
+bun run test:e2e:install
+bun run test:e2e
+bun run test:e2e:smoke
+bun run test:e2e:pr
+bun run test:e2e:headed
+bun run test:e2e:ui
+bun run test:visual
+bun run test:visual:update
+bun run test:journey
+```
+
+| Skrypt               | Uruchamia                                                                                  |
+| -------------------- | ------------------------------------------------------------------------------------------ |
+| `test:e2e:install`   | Instaluje Chromium i WebKit wraz z zależnościami systemowymi                               |
+| `test:e2e`           | Wszystkie testy w Chromium i WebKit                                                        |
+| `test:e2e:smoke`     | `e2e/specs/smoke.spec.ts` w Chromium                                                       |
+| `test:e2e:pr`        | Wszystkie testy w Chromium, tak jak uruchamia je kontrola Chromium w CI dla pull requestów |
+| `test:e2e:headed`    | Wszystkie testy w widocznych oknach przeglądarek                                           |
+| `test:e2e:ui`        | Tryb UI Playwrighta                                                                        |
+| `test:visual`        | [Testy wizualne](#visual-tests) w Chromium z obrazu Dockera Playwrighta                    |
+| `test:visual:update` | Testy wizualne z nadpisaniem zrzutów, które przestały się zgadzać                          |
+| `test:journey`       | [Zestaw testów ścieżki klienta](/docs/testing/journey-suite) na preview                    |
+
+## Konfiguracja [#configuration]
+
+`playwright.config.ts` uruchamia testy z `e2e/specs/`, definiuje projekty `chromium` (Desktop Chrome) i `webkit` (Desktop Safari) i używa `PLAYWRIGHT_BASE_URL` albo <RepositoryFact name="localServerOrigin" /> (`LOCAL_SERVER_ORIGIN` z `src/data/local-server.ts`). Lokalnie polecenie serwera WWW uruchamia `db:reset:test`, `build:test` i `start:test`, a serwer, który już odpowiada pod tym adresem, wykorzystuje ponownie. W CI jedno zadanie przygotowuje build, każdy z <RepositoryFact name="e2eShards" /> shardów, na które podzielono testy, go rozpakowuje, a Playwright tylko uruchamia serwer ([CI/CD](/docs/testing/ci#checks)).
+
+| Ustawienie                                     | Lokalnie                                         | CI                                            |
+| ---------------------------------------------- | ------------------------------------------------ | --------------------------------------------- |
+| Ponowienia                                     | <RepositoryFact name="playwrightLocalRetries" /> | <RepositoryFact name="playwrightCiRetries" /> |
+| Test, który przechodzi dopiero przy ponowieniu | Bez ponowień                                     | Oblewa przebieg                               |
+| Workery                                        | <RepositoryFact name="playwrightLocalWorkers" /> | <RepositoryFact name="playwrightCiWorkers" /> |
+| Ślady                                          | Zachowywane przy błędzie                         | Przy pierwszym ponowieniu                     |
+| Nagrania wideo                                 | Wyłączone                                        | Zachowywane przy błędzie                      |
+| Raporty                                        | Lista i HTML                                     | GitHub i blob, scalane do HTML przy błędzie   |
+
+W CI Playwright ponawia nieudany test, żeby nagrać jego ślad, a `failOnFlakyTests` oblewa przebieg, gdy test przechodzi dopiero przy ponowieniu, więc kolejka scalania nie przyjmuje niestabilnego testu.
+
+## Uruchamianie obok innych worktree [#running-beside-other-worktrees]
+
+Build testowy przyjmuje żądania tylko z hostów, którym ufa w trybie testowym, bo Better Auth i linki newslettera sprawdzają host żądania: <RepositoryFact name="localHosts" /> oraz `127.0.0.1` i `localhost` na portach od <RepositoryFact name="testServerFirstPort" /> do <RepositoryFact name="testServerLastPort" />, wyznaczonych przez `TEST_SERVER_PORTS` w `src/data/local-server.ts`. Na każdym innym porcie strony logowania i kursów nie działają, więc `playwright.config.ts` zatrzymuje się, zanim cokolwiek zbuduje, gdy `PLAYWRIGHT_BASE_URL` wskazuje inny host.
+
+`PLAYWRIGHT_BASE_URL` to jedyne ustawienie, które wybiera port: Playwright otwiera ten adres i uruchamia `start:test` na jego porcie. Gdy inne worktree uruchamiają swoje testy w tym samym czasie, daj każdemu worktree własny port z zakresu. Sprawdź, czy nic na nim nie nasłuchuje, a potem uruchom na nim testy:
+
+```sh
+lsof -nP -iTCP:3027 -sTCP:LISTEN
+PLAYWRIGHT_BASE_URL=http://127.0.0.1:3027 bun run test:e2e:pr
+```
+
+`lsof` nic nie wypisuje, gdy port jest wolny. Jeśli wypisze proces, weź inny port i zostaw ten serwer w spokoju: zatrzymuj tylko serwery uruchomione przez Ciebie.
+
+Lokalnie Playwright wykorzystuje ponownie serwer, który już odpowiada pod adresem, i pomija wtedy reset bazy danych i build, więc testy nie mogą nigdy trafić na serwer innego worktree. Pilnuje tego `e2e/global-setup.ts`: przed pierwszym testem sprawdza przez `lsof` procesy nasłuchujące na porcie i przerywa przebieg, gdy któryś z nich działa w innym katalogu niż ten worktree. Serwer uruchomiony z tego worktree przechodzi sprawdzenie i jest używany taki, jaki jest, więc zatrzymaj go, gdy testy mają sprawdzić świeży build. W CI Playwright nigdy nie używa ponownie serwera i przerywa przebieg, gdy port jest zajęty, dlatego konfiguracja uruchamia globalne przygotowanie tylko poza CI.
+
+## Struktura
+
+- `e2e/specs/`: testy smoke, strony głównej i jej kontrolek, nawigacji, języków, motywu, SEO, uwierzytelniania z przekierowaniami i routingiem, paneli, administracji użytkownikami, newslettera, treści, stron prawnych, cen regionalnych, ścieżki zakupu, strony licencji, API licencji CLI, programu partnerskiego, wideo, kursów, dostępu do kursów, administracji kursami, okładek, importu i materiałów kursów, pulpitu panelu administracyjnego, zamówień, produktów i urządzeń z licencją, listy wpisów bloga i ich udostępniania, Content Security Policy, odstąpienia od umowy, stopki, obwódek fokusu, pasków przewijania, webhooków licencji, opublikowanego CLI i dostępności (liczba plików: <RepositoryFact name="e2eSpecs" />).
+- `e2e/pages/`: obiekty stron (page objects).
+- `e2e/fixtures/`: rozszerzony fixture `test`, funkcje pomocnicze do przechwyconych e-maili, `deliverPaidOrder` w `license.ts`, który wysyła podpisany webhook `order.paid`, aby przyznać licencję, `buyLicense`, który prosi testowego Workera pod `/__test/polar/purchase` o zamówienie i jego klucz licencyjny w atrapie Polara, a potem wysyła ich podpisane `order.paid` i `benefit_grant.created`, `startedCheckouts`, który odczytuje z `/__test/polar/checkouts` płatności utworzone przez atrapę, `payCheckout`, który przez `/__test/polar/pay` testowego Workera opłaca płatność otwartą przez aplikację, z zaznaczoną zgodą, i wysyła podpisane `order.paid` i `benefit_grant.created` jej zamówienia, `accessibilityViolations` z jasnym i ciemnym schematem kolorów `COLOR_SCHEMES` w `accessibility.ts` oraz stronę płatności Polara w `polar-checkout.ts`. Atrapa Polara nadaje każdej płatności adres URL w originie strony płatności Polara, a `servePolarCheckout`, jeden z `BROWSER_DOUBLES` instalowanych przez automatyczny fixture `browserDoubles`, w każdym kontekście przeglądarki odpowiada na ten adres stroną atrapy, odczytaną z `/__test/polar/checkout` testowego Workera: strona informuje nakładkę, że się załadowała, a jej przyciski **Pay** i **Close** wysyłają `confirmed` i `success` albo `close` do `embed_origin` płatności, tak jak strona Polara. `payInCheckoutOverlay` i `closeCheckoutOverlay` je naciskają, a `refusePolarCheckoutEmbedding` serwuje stronę z `frame-ancestors 'none'`, tak jak Polar robi to dla hosta, którego jego organizacja nie wymienia. Zestaw testów ścieżki klienta ustawia opcję `browserDoublesEnabled` na `false` i płaci w prawdziwym sandboksie. `orderLicense` wysyła tylko `order.paid` takiego zakupu i zwraca `issueKey`, który później wysyła jego `benefit_grant.created`. Gdy strona atrapy jest otwarta jako samodzielna strona płatności Polara, poza ramką, jej przycisk **Pay** przenosi przeglądarkę na adres sukcesu płatności z `customer_session_token`, tak jak strona Polara, a `payOnPolarCheckoutPage` go naciska. `refundOrder`, `revokeLicenseKey`, `deliverGuestOrder` i `cutOffPolar` proszą testowego Workera pod `/__test/polar/refund`, `/__test/polar/revoke`, `/__test/polar/guest-purchase` i `/__test/polar/cut-off` o podpisany `order.refunded` zamówienia z atrapy, podpisany `benefit_grant.revoked` jego klucza, podpisany `order.paid` kupującego bez konta albo o klucz, którego żądania do Polara kończą się błędem, jakby Polar był nieosiągalny. `signUpBuyer` w `buyer.ts` rejestruje kupującego przez API, `sendToApi` w `cli-api.ts` wywołuje API licencji CLI z własnego adresu, a `EVERY_STACK_ANSWER` w `stack-answers.ts` zawiera poprawny zestaw odpowiedzi dla każdej opcji i każdego dodatku stacku.
+- `e2e/data/accounts.ts`: konta z danych początkowych, administrator i klient, oraz ich hasło. `e2e/data/licenses.ts` zawiera klienta z licencją, tę licencję i po jednej licencji na każdego równoległego workera, na której spec API licencji CLI aktywuje urządzenia.
+- `e2e/data/videos.ts` i `e2e/data/courses.ts`: film testowy z danych początkowych, którego pliki są w `e2e/fixtures/video/`, i kurs z danych początkowych: dwa rozdziały, pierwszy z darmowym podglądem, lekcją dla zalogowanych i płatną lekcją, drugi z trzema płatnymi lekcjami, których film jest jeszcze nagrywany.
+- `e2e/data/<feature>.pages.ts` i `e2e/data/<feature>.seed.ts`: strony każdej funkcji, które odwiedzają `accessibility.spec.ts` i `workspaces.spec.ts`, oraz jej wiersze i media w testowej bazie danych; każdą listę importuje `ENTRIES` w `e2e/data/pages.ts` i `scripts/seed-test.ts`.
+- `e2e/data/<feature>.flows.ts`: przepływy każdej funkcji, każdy z testem, który sprawdza go od początku do końca, albo z powodem, dla którego takiego testu brakuje, importowane przez `FLOWS` w `scripts/check-flows.ts`; zobacz [Pokrycie testami](/docs/testing/coverage).
+- `e2e/global-setup.ts`: globalne przygotowanie testów, które przerywa przebieg, gdy serwer na porcie testów działa z innego worktree.
+- `e2e/journey/`: [zestaw testów ścieżki klienta](#journey-suite) z własną konfiguracją. `published-cli.spec.ts` uruchamia opublikowane CLI przez `runCli` z `e2e/journey/cli.ts` na testowym Workerze, więc zestaw testów przeglądarkowych potrzebuje rejestru npm.
+
+Testowy Worker uruchamia to, co funkcje deklarują w `e2e/data/<feature>.worker.ts`; każdą listę importuje `ENTRIES` w `src/platform/testing/worker.ts`: funkcja licencji zapisuje testowe klucze licencyjne w atrapie Polara, Resend udostępnia `/__test/emails` do odczytu przechwyconych e-maili, a newsletter `/__test/newsletter` do odczytu stanu subskrybenta. Tylko Worker buildu `test` startuje z `src/platform/testing/worker.ts`: `scripts/verify-build.ts` przerywa build `preview` lub `production`, którego Worker zawiera moduł z `e2e/` lub `src/platform/testing/`, więc żadna atrapa ani żaden endpoint `/__test/` nie trafia do wdrożonego Workera, a także build `test`, który nie zawiera żadnego, bo wtedy sprawdzenie przestało je rozpoznawać.
+
+## Dostępność
+
+`e2e/specs/accessibility.spec.ts` uruchamia [axe-core](https://github.com/dequelabs/axe-core) przez `@axe-core/playwright` na stronach publicznych, na stronach kursów, na stronie głównej dokumentacji, na każdej stronie sekcji Konwencje i na jednej stronie z każdej innej sekcji dokumentacji, we wpisie na blogu oraz w panelu administracyjnym i panelu klienta, w jasnym i ciemnym motywie. Wśród stron administracyjnych są `/admin/courses`, `/admin/courses/create` i edytor kursu z danych początkowych, które odwiedza też `e2e/specs/workspaces.spec.ts`. Test stosuje reguły WCAG 2.0, 2.1 i 2.2 na poziomach A i AA oraz dobre praktyki axe, zgłasza błąd, gdy strona nie załaduje się z kodem powodzenia, przewija stronę, aby sprawdzić też sekcje, które pojawiają się przy przewijaniu, czeka na koniec skończonych animacji i zgłasza błąd przy każdym naruszeniu, podając regułę, jej wagę i selektory elementów.
+
+axe nie widzi ani nawigacji klawiaturą, ani układu, więc trzy pliki testów sprawdzają je w nagłówku i stopce strony: `e2e/specs/navigation.spec.ts`, że menu na telefonie przenosi fokus do siebie, zatrzymuje w sobie Tab, usuwa stronę pod spodem z drzewa dostępności, nie ustawiając jej jako `inert`, oddaje fokus swojemu przyciskowi oraz otwiera się i zamyka, zanim uruchomią się skrypty strony; `e2e/specs/footer.spec.ts`, że przy <RepositoryFact name="footerPhoneWidths" /> px w żadnym języku żadne dwa linki stopki się nie stykają ani nie wychodzą poza stopkę i że link do sekcji strony głównej jest oznaczony jako bieżący tylko w swojej sekcji; a `e2e/specs/focus-rings.spec.ts`, że przełącznik języka w stopce i przycisk palety poleceń w panelu administracyjnym rysują obwódkę fokusu przy obsłudze klawiaturą.
+
+`e2e/specs/text-layout.spec.ts` sprawdza formularz kursu i tabele panelu administracyjnego oraz kreator polecenia na stronie głównej przy <RepositoryFact name="textLayoutWidths" /> px za pomocą `textLayoutProblems` z `e2e/fixtures/text-layout.ts`: żaden wiersz tekstu nie nachodzi na inny ani na ikonę, żaden nie jest ucięty bez wielokropka, żadnego wielokropek nie skraca do kilku liter, strona nigdy nie przewija się w bok, a każda karta języka w formularzu kursu jest widoczna. Tekst przewijany pod przypiętą kolumną albo pod nagłówkiem, który zostaje na miejscu, jest przez nie zasłonięty, dlatego test porównuje tekst w takich nieruchomych elementach tylko z tekstem w innych nieruchomych elementach. Osobny test otwiera każdą tabelę panelu administracyjnego w każdym języku przy szerokości telefonu, przy której żadna kolumna nie dostaje pozostałego miejsca, i kończy się błędem, gdy nagłówek nie mieści się w swojej komórce albo potrzebuje trzeciej linii. Jeszcze jeden test kończy się błędem, gdy tabela panelu administracyjnego na telefonie zachowuje przypięte kolumny, które zostawiają pozostałym mniej niż <RepositoryFact name="dataGridMinScrollWidth" /> pikseli.
+
+`e2e/specs/small-phone.spec.ts` otwiera jedną stronę każdego publicznego szablonu w każdym języku na telefonie o szerokości 360 px, z `isMobile` i `hasTouch`, i kończy się błędem, gdy `sidewaysOverflow` z `e2e/fixtures/sideways-overflow.ts` stwierdzi, że strona przewija się w poziomie albo że element lub wiersz tekstu wychodzi poza okno poza kontenerem z przewijaniem ([Komponenty i stylowanie](/docs/conventions/components#every-component-fits-a-360-px-phone)).
+
+## Paski przewijania [#scrollbars]
+
+`e2e/specs/scrollbars.spec.ts` uruchamia Chromium bez przełącznika `--hide-scrollbars`, który dodaje Playwright, przez `ignoreDefaultArgs` w `launchOptions`, więc Chromium rysuje klasyczne paski przewijania, które zajmują miejsce, jak w Windowsie, w Linuksie i na Macu z włączonym stałym wyświetlaniem pasków. Test sprawdza, że strona prawna, strona logowania i strona panelu administracyjnego nie przesuwają nagłówka, gdy okno rośnie, aż strona przestaje się przewijać (strona dokumentacji przewija się zawsze, bo pod jej układem na pełną wysokość okna jest jeszcze stopka strony), że otwarcie wyszukiwarki dokumentacji, wyboru języka, okna dialogowego albo menu niczego nie przesuwa, że `/admin` wypełnia okno i że okno za ciemną stroną jest ciemne w jasnym motywie. WebKit na macOS rysuje tylko nakładane paski przewijania, które nie zajmują miejsca, i żadna opcja uruchomienia tego nie zmienia, więc sprawdzenie zarezerwowanego miejsca działa tylko w Chromium. Menu strony, które poniżej `lg` zastępuje linki w nagłówku, jest sprawdzane przy <RepositoryFact name="menuWindowWidth" /> px: jego otwarcie i zamknięcie niczego nie przesuwa.
+
+## Testy wizualne [#visual-tests]
+
+`e2e/specs/visual-*.spec.ts` porównują to, co widzi odwiedzający, z zatwierdzonymi zrzutami ekranu w `e2e/specs/__screenshots__/`, więc zmiana, która przenosi kawałek nagłówka do nowego wiersza, dodaje kartę albo przesuwa sekcję, blokuje pull request nawet wtedy, gdy wszystkie inne testy przechodzą. Testy działają we własnym projekcie Playwrighta, `visual`, który `playwright.config.ts` definiuje tylko wtedy, gdy `PLAYWRIGHT_VISUAL_BROWSER` wskazuje serwer przeglądarki; projekty `chromium` i `webkit` je pomijają.
+
+```sh
+bun run test:visual
+bun run test:visual:update
+```
+
+| Plik testów                                      | Zrzuty ekranu                                                                                                                                | Języki i szerokości                                       |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `visual-landing.spec.ts`, `visual-facts.spec.ts` | Nagłówek, sekcja otwierająca, siatka faktów, cennik z innymi opcjami, studia przypadków, manifest, sekcja zamykająca i stopka strony głównej | Każdy język przy każdej szerokości                        |
+| `visual-content.spec.ts`                         | Karta autora i wezwanie do działania na końcu wpisu na blogu                                                                                 | Każdy język na telefonie, angielski na komputerze         |
+| `visual-content.spec.ts`                         | Strona dokumentacji                                                                                                                          | Angielski przy obu szerokościach, niemiecki na komputerze |
+| `visual-auth.spec.ts`                            | Nagłówek zalogowanego odwiedzającego, `/admin` i `/admin/settings`                                                                           | Angielski przy obu szerokościach, niemiecki na komputerze |
+| `visual-billing.spec.ts`                         | `/app/billing`                                                                                                                               | Angielski przy obu szerokościach, niemiecki na komputerze |
+
+Języki to <RepositoryFact name="visualLocales" />, szerokości to <RepositoryFact name="visualWidths" /> px, a zestaw liczy <RepositoryFact name="visualScreenshots" /> zrzutów ekranu. Na stronie głównej zmienia się przede wszystkim tekst, więc jej sekcje są fotografowane w każdym języku przy obu szerokościach. Karty pod wpisem na blogu psują się tam, gdzie zawijają się długie słowa, czyli na telefonie, więc powstają przy szerokości telefonu w każdym języku. Strony paneli zawdzięczają układ komponentom, a nie tekstom: angielski przy obu szerokościach pokazuje układ, a niemiecki, język z najdłuższymi słowami, pokazuje etykiety, które przestają się mieścić.
+
+### Te same piksele przy każdym uruchomieniu [#same-pixels-on-every-run]
+
+- Kontekst przeglądarki ustawia `reducedMotion: "reduce"`, więc animacja wejścia sekcji otwierającej, sekcje pojawiające się przy przewijaniu i zapętlone nagrania stoją w miejscu, a nagrania pokazują swoje plakaty. `toHaveScreenshot` zatrzymuje każdą inną animację, na przykład przewijany pasek stacku, i ukrywa kursor tekstowy.
+- Motyw jest ciemny, a strefa czasowa to UTC.
+- Przed pierwszym zrzutem `openForScreenshots` z `e2e/fixtures/visual.ts` czeka, aż strona się wyrenderuje, a React zhydratuje każdy element `<main>`, wczytuje i dekoduje każdy obraz, także te ładowane leniwie, i czeka na `document.fonts.ready`. HTML wstawiony przez `dangerouslySetInnerHTML` liczy się jako zhydratowany razem ze swoim elementem. Ponieważ test czeka na całe `<main>`, `fixCounts` nigdy nie zmienia tekstu, którego React jeszcze nie zhydratował, a który React zgłosiłby jako niezgodność i wyrenderował ponownie.
+- `expectRegion` wycina sekcję z całej strony w miejscu, w którym na niej stoi, więc nieruchomy nagłówek nigdy jej nie zasłania.
+- Maski zakrywają to, co zmienia się bez żadnej zmiany układu: fakty, które liczą pliki repozytorium i gwiazdki na GitHubie, oraz lata w nocie o prawach autorskich w stopce.
+- Liczba policzona w repozytorium zmienia to, jak łamie się jej zdanie, a z nim wysokość strony nad sekcją. Dlatego przed zrzutami strony głównej `fixCounts` z `e2e/fixtures/visual.ts` zastępuje tekstem `0000` każdy liczony fakt i każde zdanie strony głównej, które wypisuje jedną z `VISUAL_COUNTS` z `e2e/data/visual.ts`; zdanie znajduje po jego komunikacie w każdym języku. Dzięki temu zrzuty nie zależą już od tych liczb.
+- Dane pochodzą z testowej bazy danych z danymi początkowymi. `scripts/visual-tests.ts` zatrzymuje się przed pierwszym testem, gdy pod adresem testów odpowiada już jakiś serwer, więc Playwright sam czyści bazę, buduje aplikację i uruchamia serwer; w CI zadanie rozpakowuje własną kopię buildu z danymi początkowymi.
+- `/admin` liczy zamówienia z okresu, który kończy się dziś. Zamówienia z danych początkowych, które pokazuje, leżą stałą liczbę dni przed wczytaniem danych, a zamówienia testowych licencji leżą przed każdym okresem, więc jego liczby i słupki są takie same każdego dnia. Przed zrzutami test prosi `/__test/orders/date-from-now` testowego Workera, by nadał tym zamówieniom daty od nowa według własnego zegara, więc północ UTC między wczytaniem danych a testem nie przesuwa żadnego słupka. Etykiety dni pod wykresem przychodu zmieniają się codziennie, dlatego opcja `stylePath` w `toHaveScreenshot` ukrywa je i tylko je.
+
+### Ta sama przeglądarka na każdym komputerze [#the-same-browser-on-every-machine]
+
+Czcionki wyglądają inaczej na macOS i na Linuksie, a nawet w różnych obrazach Linuksa, dlatego testy wizualne nigdy nie używają przeglądarki z komputera, na którym działają. `scripts/visual-tests.ts` uruchamia serwer przeglądarki Playwrighta w obrazie Dockera `<RepositoryFact name="visualBrowserImage" />` dla `linux/amd64`, który Docker Desktop na Macach z procesorami Apple emuluje, przekazuje jego adres w `PLAYWRIGHT_VISUAL_BROWSER` i uruchamia `playwright test --project=visual`. Testy łączą się przez `connectOptions`, a `exposeNetwork: "<loopback>"` pozwala przeglądarce dotrzeć do serwera testowego na adresie loopback komputera. Tag obrazu wynika z zainstalowanej wersji `@playwright/test` przez `scripts/playwright-image.ts`, który podaje też nazwę obrazu, [w którym działają shardy E2E i zestaw testów ścieżki klienta](/docs/testing/ci), więc `bun run deps:update` przesuwa przeglądarkę i narzędzie uruchamiające testy razem. Laptop i CI renderują te same piksele, więc wzorce zrobione lokalnie przechodzą w CI. `test:visual` wymaga uruchomionego Dockera.
+
+### Próg [#threshold]
+
+Zrzut ekranu nie przechodzi, gdy różni się więcej niż <RepositoryFact name="visualMaxDiffPercent" unit="percent" /> jego pikseli, a piksel liczy się jako inny dopiero wtedy, gdy jego kolor przekracza próg, który Playwright stosuje do pojedynczego piksela. Przeglądarka i jej czcionki są wszędzie te same, więc niezmieniona strona nie różni się ani jednym pikselem, a odcień czy dwa, o które inny procesor może zaokrąglić wygładzanie krawędzi, mieszczą się w tym progu. Zrzut, którego rozmiar się zmienia, bo nagłówek przechodzi do nowego wiersza albo dochodzi karta, nie przechodzi niezależnie od progu, a już jedno dodatkowe słowo w akapicie sekcji otwierającej zmienia więcej pikseli, niż pozwala próg.
+
+### Aktualizacja wzorców [#updating-the-baselines]
+
+Gdy zmiana układu albo tekstu jest zamierzona, `bun run test:visual:update` renderuje nowe zrzuty na Twoim komputerze, a `--update-snapshots=changed` nadpisuje tylko te, które przestały się zgadzać, więc zanim wypchniesz gałąź, możesz otworzyć każdy zmieniony plik PNG z `e2e/specs/__screenshots__/` i go obejrzeć. Wzorcem, który trafia do commita, jest obraz wyrenderowany w CI. Gdy zadanie `visual` nie przejdzie w CI, przesyła `test-results/` jako artefakt `visual-differences` z oczekiwanym, faktycznym i różnicowym obrazem każdego zrzutu, który się nie zgodził, z pierwszego przebiegu i z każdej ponownej próby. Sprawdź, czy każda próba zapisała ten sam obraz `-actual`, obejrzyj go i dodaj do commita w miejsce starego wzorca. Próby, które się różnią, uchwyciły klatkę, która jeszcze się zmieniała, a test musi przeczekać tę zmianę, zanim powstanie jakikolwiek wzorzec ([Testy](/docs/conventions/testing)).
+
+### W CI [#in-ci]
+
+Zadanie `visual` w `e2e-reusable.yml` działa tylko dla Chromium, obok shardów: czeka na build testowy jak shard, rozpakowuje go i uruchamia `bun run test:visual`, a kontrola `Build and E2E (chromium)` nie przechodzi, jeśli to zadanie nie przeszło. Wzorce pochodzą z Chromium, bo WebKit rysuje tekst i subpiksele inaczej: potrzebowałby drugiego zestawu wzorców i drugiego przeglądu tego samego układu, a kontrola WebKit i tak dalej sprawdza, jak zachowuje się WebKit.
+
+## Zestaw testów ścieżki klienta [#journey-suite]
+
+Zestaw testów ścieżki klienta działa natomiast na wdrożeniu preview, z prawdziwymi e-mailami, sandboksem Polara i opublikowanym CLI: zobacz [Zestaw testów ścieżki klienta](/docs/testing/journey-suite).
+
+## Powiązane strony
+
+- [Zestaw testów ścieżki klienta](/docs/testing/journey-suite)
+- [Pisanie testów](/docs/testing/writing-tests)
+- [Pokrycie kodu i przepływów](/docs/testing/coverage)
+- [CI i kolejka scalania](/docs/testing/ci)

@@ -141,7 +141,7 @@ for (const locale of I18N.SUPPORTED_LOCALES) {
   })
 }
 
-const BREADCRUMB_PAGE = `${ROUTES.DOCS.INDEX}/tooling/testing`
+const BREADCRUMB_PAGE = `${ROUTES.DOCS.INDEX}/testing/unit-tests`
 const BREADCRUMB_LOCALES = [I18N.DEFAULT_LOCALE, "de-DE", "ja-JP"] as const
 
 const titleSchema = zod.object({ title: zod.string() })
@@ -163,7 +163,7 @@ for (const locale of BREADCRUMB_LOCALES) {
   }) => {
     const nodes = structuredDataNodes(await (await request.get(path)).text())
     const sitemap = await (await request.get(ROUTES.SITEMAPS.PAGES)).text()
-    const page = titleSchema.parse(frontmatter(readFileSync(`content/docs/tooling/testing.${locale}.mdx`, "utf8")).data)
+    const page = titleSchema.parse(frontmatter(readFileSync(`content/docs/testing/unit-tests.${locale}.mdx`, "utf8")).data)
     const url = (pathname: string): string => `${APP_URL}${localizePathname({ locale, pathname })}`
     const lastmod = Array.from(sitemap.matchAll(URL_ENTRY)).find(({ groups }) => groups?.["url"] === url(BREADCRUMB_PAGE))?.groups?.["lastmod"]
 
@@ -171,7 +171,7 @@ for (const locale of BREADCRUMB_LOCALES) {
       [
         { item: url(ROUTES.HOME), name: APP_NAME },
         { item: url(ROUTES.DOCS.INDEX), name: titleOf(`content/docs/meta.${locale}.json`) },
-        { item: url(`${ROUTES.DOCS.INDEX}/tooling`), name: titleOf(`content/docs/tooling/meta.${locale}.json`) },
+        { item: url(`${ROUTES.DOCS.INDEX}/testing`), name: titleOf(`content/docs/testing/meta.${locale}.json`) },
         { item: url(BREADCRUMB_PAGE), name: page.title },
       ],
     ])

@@ -90,7 +90,7 @@ Os bindings de uma funcionalidade também são entradas próprias. Os buckets do
 - `lib/`: a ponte RPC das funções de servidor, helpers de renderização, helpers de URL de requisição, executores de queries e modelos da Polar com webhooks assinados
 - `worker.ts`: o ponto de entrada do Worker para os testes de navegador, que instala os dublês dos provedores e executa as preparações e os endpoints de teste que as funcionalidades declaram em `e2e/data/<feature>.worker.ts`, cada lista importada pelo seu `ENTRIES`: a funcionalidade de licenças semeia a chave de licença de teste no dublê do Polar, o Resend expõe o e-mail entregue e a newsletter, o estado de um assinante
 
-Veja [Testes e CI](/docs/architecture/testing-architecture) para saber como as suítes usam esses recursos.
+Veja [Testes e CI](/docs/testing) para saber como as suítes usam esses recursos.
 
 ## Páginas relacionadas
 

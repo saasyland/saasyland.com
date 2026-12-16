@@ -47,7 +47,7 @@ bun run test:e2e:install
 bun run skills:sync
 ```
 
-`test:e2e:install` は、[Playwright](/docs/tooling/playwright) のブラウザテスト用に Chromium と WebKit をシステムの依存関係と一緒にインストールします。`skills:sync` は `skills-lock.json` が固定する[エージェントスキル](/docs/tooling/agent-skills)を `.agents/skills` に復元して `.claude/skills` にリンクし、このリポジトリで作業するコーディングエージェントが使えるようにします。
+`test:e2e:install` は、[Playwright](/docs/testing/browser-tests) のブラウザテスト用に Chromium と WebKit をシステムの依存関係と一緒にインストールします。`skills:sync` は `skills-lock.json` が固定する[エージェントスキル](/docs/tooling/agent-skills)を `.agents/skills` に復元して `.claude/skills` にリンクし、このリポジトリで作業するコーディングエージェントが使えるようにします。
 
 ## pull の後
 

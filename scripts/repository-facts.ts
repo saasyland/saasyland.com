@@ -91,6 +91,9 @@ const SMALL_TEXT = /--text-(?<token>body-sm|spec|label):\s*(?<rem>[\d.]+)rem;/gu
 const packageSchema = zod.object({ version: zod.string() })
 const enginesSchema = zod.object({ engines: zod.object({ node: zod.string() }) })
 const rootPackageSchema = zod.object({ packageManager: zod.string() })
+const checkScriptSchema = zod.object({ scripts: zod.object({ check: zod.string() }) })
+const SCRIPT_STEP_SEPARATOR = " && "
+const BUN_RUN_PREFIX = /^bun run /u
 const versionMatchSchema = zod.object({ version: zod.string() })
 const scheduleMatchSchema = zod.object({ schedule: zod.string() })
 const shardsMatchSchema = zod.object({ shards: zod.string() })
@@ -150,6 +153,12 @@ const majorVersionOf = (packageName: string): number => {
 }
 
 const readCliNodeEngine = (): string => enginesSchema.parse(readJson(`node_modules/${CLI_CONTRACT_PACKAGE}/package.json`)).engines.node
+
+export const readCheckSteps = (): readonly string[] =>
+  checkScriptSchema
+    .parse(readJson("package.json"))
+    .scripts.check.split(SCRIPT_STEP_SEPARATOR)
+    .map((step) => step.replace(BUN_RUN_PREFIX, ""))
 
 const readBunVersion = (): string => {
   const { packageManager } = rootPackageSchema.parse(readJson("package.json"))
@@ -582,6 +591,7 @@ export const repositoryFacts = (): Plugin => {
         const factsOf = collectRepositoryFacts(config)
         const facts = readBrowserTestList().then((list) => `export default ${JSON.stringify(factsOf(parseBrowserTests(list)))}`)
         const tables = [
+          `export const checkSteps = ${JSON.stringify(readCheckSteps())}`,
           `export const commitEmojis = ${JSON.stringify(COMMIT_EMOJIS)}`,
           `export const cliApiTables = ${JSON.stringify(collectCliApiTables())}`,
           `export const workerTables = ${JSON.stringify(collectWorkerTables())}`,

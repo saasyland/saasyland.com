@@ -1,0 +1,70 @@
+---
+title: "Testy jednostkowe, integracyjne i komponentów"
+description: "Projekty Vitest, platforma testowa z bindingami w pamięci i atrapami dostawców, zestawy testów integracyjnych i próg pokrycia."
+metaTitle: "Vitest: testy jednostkowe, integracyjne i komponentów"
+---
+
+Vite+ uruchamia Vitest z konfiguracją z `vite.config.ts`. Testy leżą w folderze `__test__` obok kodu, który sprawdzają, i importują API testowe z `vite-plus/test`.
+
+| Projekt       | Pliki                                                            | Środowisko                                                                                |
+| ------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `node`        | `*.test.ts` i `*.test.tsx` z wyjątkiem dwóch poniższych rodzajów | Node                                                                                      |
+| `integration` | `*.integration.test.ts`                                          | Node, limity czasu: <RepositoryFact name="integrationTestTimeoutSeconds" unit="second" /> |
+| `component`   | `*.component.test.ts(x)`                                         | jsdom                                                                                     |
+
+```sh
+bun run test
+bun run test:unit
+bun run test:integration
+bun run test:component
+bun run test:watch
+bun run test:changed
+bun run test:coverage
+```
+
+Używaj `bun run test`, a nie `bun test`: wbudowany w Buna runner testów pomija projekty, środowiska i plik inicjalizujący Vitest.
+
+## Platforma testowa
+
+`src/platform/testing/` zawiera wspólną infrastrukturę testów; wszystko inne leży obok kodu, do którego należy.
+
+- `setup.ts` rejestruje matchery jest-dom i wspólne hooki.
+- `mocks/cloudflare.ts` zastępuje `cloudflare:workers`: D1 to baza `node:sqlite` w pamięci, która stosuje każdą migrację z repozytorium, KV to mapa w pamięci, a każdy bucket R2, `MEDIA` i `BUNDLES`, to magazyn w pamięci, który obsługuje zakresy i listowanie ze stronicowaniem.
+- `mocks/cache.ts` eksportuje `createEdgeCache`, który w testach serwowania mediów zastępuje cache Workers zaślepką.
+- `lib/server-function.ts` wywołuje funkcje serwerowe przez prawdziwy potok middleware i walidacji TanStack. Tak jest w projektach `node` i `integration`. W projekcie `component` wywołanie funkcji serwerowej jest odrzucane, ponieważ jsdom pełni tam rolę przeglądarki.
+- `lib/render.tsx` renderuje komponenty z prawdziwym QueryClientem i routerem.
+- Każdy dostawca, którego wywołuje kod, ma ścisłe atrapy, po jednej liście na dostawcę: SQL API Analytics Engine w `mocks/analytics-engine.ts`, GitHub, Google i Have I Been Pwned w `mocks/auth.providers.ts`, API GitHub App w `mocks/github.ts`, Polar w `mocks/polar.ts` i Resend w `mocks/resend.ts`. `DOUBLES` w `mocks/providers.ts` importuje każdą z tych list i kieruje do nich `fetch`. `setup.ts` instaluje je w każdym teście i oznacza jako nieudany test, który wysłał żądanie, jakiego dostawca by nie przyjął; instaluje je też testowy Worker dla Playwrighta (`worker.ts`).
+- `lib/polar.ts` buduje modele Polara i podpisuje webhooki dla testów integracyjnych i testów w przeglądarce.
+
+Wywołania zewnętrznych usług e-mail, OAuth i płatności nigdy nie wychodzą poza proces testów.
+
+## Atrapy dostawców
+
+`setup.ts` podmienia `fetch` przed każdym testem, więc klienci SDK, z których korzysta sama aplikacja, wysyłają swoje prawdziwe żądania do atrap wymienionych w `DOUBLES` w `src/platform/testing/mocks/providers.ts`, a nigdy do sieci. Jak działają atrapy, pokazują atrapy Resend i Polara:
+
+- Sprawdzają to, co sprawdza dostawca: klucz API lub token dostępu, endpoint i metodę oraz treść żądania lub parametry zapytania, za pomocą ścisłych schematów Zod typowanych względem modeli żądań samych SDK (`EmailApiOptions`, `models.CheckoutCreate`, `models.LicenseKeyDeactivate`). Atrapa Polara odrzuca też produkt, którego organizacja nie ma, oraz cenę płatności dla innego produktu albo niższą niż najniższa cena w Polarze.
+- Odpowiadają tak, jak odpowiada dostawca: Resend przy powtórzonym `Idempotency-Key` odtwarza poprzednią odpowiedź zamiast wysyłać wiadomość ponownie i odpowiada 409, gdy klucz wraca z innym e-mailem; Polar zwraca kompletne obiekty `models.Checkout`, `models.Order` i `models.LicenseKeyWithActivations` oraz 404 dla zamówienia lub klucza, którego nie ma.
+- Atrapa Polar udostępnia produkty i korzyści z kluczem licencji, które sprzedają funkcje, każdą z `__test__/fixtures/<feature>.polar-catalogue.ts` w jej module, importowane przez `CATALOGUES` w `src/platform/testing/mocks/polar.ts`. Produkt ma ID, nazwę, cenę w najmniejszej jednostce waluty razem z tą walutą oraz okres rozliczeniowy, a przy zakupie jednorazowym nie ma go wcale. Atrapa przy każdym resecie wgrywa katalog od nowa, więc produkt dodany przez test za pomocą `seedPolarCatalogue`, na przykład plan miesięczny, w następnym teście już nie istnieje.
+- Katalog funkcji licencji: produkt dla każdego pakietu z ID z `POLAR_PRODUCT_IDS` i ceną z `LICENSE_TEST_PRICES` (`src/modules/license/__test__/fixtures/polar-product.ts`), dla każdego benefit kluczy licencyjnych z limitem aktywacji z `LICENSE_ACTIVATION_LIMITS` oraz rabat regionalny dla każdego przedziału z `LICENSE_TEST_REGIONAL_BANDS`. Strona odczytuje ceny z tego katalogu tak samo, jak odczytuje je z Polara. Sesja płatności może mieć w `prices` własną stałą cenę swojego produktu, którą zamówienie następnie pobiera.
+- Żądanie, które dostawca by odrzucił, albo wywołanie endpointu, którego aplikacja nie używa, jest zapisywane, a wspólny `afterEach` kończy test niepowodzeniem, nawet gdy aplikacja przechwyciła błąd.
+
+## Zestawy testów integracyjnych [#integration-suites]
+
+Pliki `*.integration.test.ts` sprawdzają całe przepływy po stronie serwera na D1 w pamięci i atrapach dostawców:
+
+- Zestawy Better Auth działają na prawdziwym `auth` z `auth.server.ts`, łącznie z jego wtyczkami, hookami, limitami żądań i funkcjami wysyłającymi e-maile. `__test__/fixtures/auth.harness.ts` rejestruje, weryfikuje i loguje użytkownika z nagłówkami, które wysyła przeglądarka, a każdy token odczytuje z e-maila dostarczonego przez atrapę Resend.
+- `license-purchase.integration.test.ts` obejmuje płatności i licencje: tworzenie sesji płatności (pakiet, cena regionalna w pełnych dolarach według kraju, zgoda i język, metadane polecenia partnerskiego, odmowa przy aktywnej licencji), przejście na wyższy pakiet (cena pomniejszona o to, co już zapłacono, sesja płatności na różnicę, zmiana pakietu i limitu aktywacji na tym samym kluczu, wyłączenie własnego klucza zamówienia za przejście i przywrócenie stanu sprzed przejścia po jego zwrocie), następnie podpisane webhooki `order.paid`, `benefit_grant.created`, `order.refunded` (częściowy i pełny zwrot) i `benefit_grant.revoked` przez endpoint Polara w Better Auth, dostarczane w złej kolejności, dwukrotnie i z błędnymi podpisami, e-mail z potwierdzeniem zakupu, a także listę aktywacji licencji i ich dezaktywację.
+- `license.api.integration.test.ts` obejmuje [API licencji CLI](/docs/features/cli-licence-api): każdy endpoint względem D1 i atrapy Polara, dla licencji kupionych przez prawdziwe handlery webhooków, w tym ponowne użycie aktywacji urządzenia, limit aktywacji, licencje po zwrocie pieniędzy i licencje cofnięte, limity żądań na adres i na klucz oraz awarie Polara. Każdą odpowiedź odczytuje funkcją `readApiResponse` z kontraktu, a `e2e/specs/cli-licence-api.spec.ts` wywołuje zbudowany Worker tak, jak robi to CLI.
+
+## Pokrycie
+
+`bun run test:coverage` wymusza <RepositoryFact name="coverageThreshold" unit="percent" /> pokrycia linii, instrukcji, funkcji i gałęzi dla <RepositoryFact name="coverageInclude" />. Wykluczone są <RepositoryFact name="coverageExclude" />. Raporty trafiają do `coverage/` w formie tekstowej, HTML i `coverage-summary.json`. Testuj rzeczywiste zachowanie i usuwaj gałęzie, które nigdy nie mogą się wykonać, zamiast podmieniać obiekty globalne, żeby do nich dotrzeć. CI sprawdza próg pokrycia w każdym pull requeście.
+
+Testy w przeglądarce nie wliczają się do tej liczby. [Pokrycie testami](/docs/testing/coverage) podaje ich pokrycie osobno: jako przepływy użytkownika i administratora, które test w przeglądarce przechodzi od początku do końca.
+
+## Powiązane strony
+
+- [Pisanie testów](/docs/testing/writing-tests)
+- [Testy w przeglądarce](/docs/testing/browser-tests)
+- [Pokrycie kodu i przepływów](/docs/testing/coverage)
+- [Testy](/docs/conventions/testing)

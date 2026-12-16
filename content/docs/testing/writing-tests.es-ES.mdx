@@ -1,0 +1,103 @@
+---
+title: "Escribir tests"
+description: "Cómo probar casos de uso, llamadas a proveedores, flujos de autenticación, componentes y specs del navegador, y mantener rápidas las pruebas."
+metaTitle: "Escribir tests: casos de uso, componentes y specs"
+---
+
+Esta página muestra cómo probar cada tipo de código. [Pruebas unitarias, de integración y de componentes](/docs/testing/unit-tests) describe los proyectos de Vitest y la plataforma sobre la que se ejecutan, [Pruebas en el navegador](/docs/testing/browser-tests) la suite de Playwright, y [Pruebas](/docs/conventions/testing) las reglas que sigue toda prueba.
+
+Nombra cada test según su archivo fuente: `__test__/category.zod.test.ts` cubre `category.zod.ts`.
+
+## Prueba un caso de uso
+
+Versión resumida de `src/modules/category/use-cases/__test__/create-category.test.ts`:
+
+```ts
+import { describe, expect, it, vi } from "vite-plus/test"
+
+import { executeMutation } from "~/src/platform/testing/lib/query"
+
+import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import type { auth } from "~/src/integrations/better-auth/auth.server"
+import * as authServer from "~/src/integrations/better-auth/auth.server"
+
+import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { CATEGORY_KIND } from "~/src/modules/category/category.constants"
+import { createCategoryMutation } from "~/src/modules/category/use-cases/create-category"
+
+const getSessionMock = vi.hoisted(() => vi.fn<(typeof auth.api)["getSession"]>())
+
+vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
+
+describe("create-category", () => {
+  it("returns a domain error when the caller is not an admin", async () => {
+    vi.spyOn(authServer.auth.api, "getSession").mockImplementation(getSessionMock)
+    getSessionMock.mockResolvedValue(
+      createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER, userId: "01900000-0000-7000-8000-000000000001" }),
+    )
+
+    await expect(executeMutation(createCategoryMutation, { kind: CATEGORY_KIND.CATEGORY, name: "SaaS Plans" })).rejects.toThrow(
+      ERROR_CODES.FORBIDDEN,
+    )
+  })
+})
+```
+
+Prueba cada resultado de un caso de uso: éxito, cada código de `AppError`, sesión ausente y permiso ausente. Los valores de dominio y los códigos de error salen de sus constantes (`CATEGORY_KIND`, `ERROR_CODES`), nunca de cadenas repetidas.
+
+## Prueba contra Resend y Polar
+
+No simules el SDK de Resend ni el de Polar. Llama al código que envía la petición y comprueba lo que recibió el doble. `getSentEmails(recipient)` de `mocks/resend.ts` devuelve los correos entregados con su HTML renderizado y su clave de idempotencia; `mocks/polar.ts` guarda los pagos, los pedidos y las claves de licencia, y sus funciones hacen avanzar una compra: `payPolarCheckout`, `grantPolarLicenseKey`, `refundPolarOrder`, `revokePolarLicenseKey` y `activatePolarLicenseKey`. Versión resumida de `src/modules/license/__test__/license-purchase.integration.test.ts`:
+
+```ts
+const buyer = await signUpAndVerify()
+const order = await paidOrder(buyer, LICENSE_TIER.COMPLETE)
+
+expect(await deliver(LICENSE_WEBHOOK_EVENTS.onOrderPaid, order)).toBe(HTTP_STATUS.OK)
+expect(await currentLicense(buyer)).toMatchObject({ status: LICENSE_STATUS.ACTIVE, tier: LICENSE_TIER.COMPLETE })
+```
+
+`paidOrder` inicia el pago mediante el `startCheckout` real y lo paga en el doble. `deliver` firma el evento con `signedPolarWebhook` de `lib/polar.ts`, lo envía por POST al endpoint de Polar de Better Auth y devuelve el estado de la respuesta, de modo que se ejecutan la comprobación de la firma, el plugin y los manejadores de `license.webhooks.ts`. Para probar cómo gestiona la aplicación un fallo del proveedor, responde a una sola petición con el error del proveedor, como hace `resend.utils.test.ts`: `vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(Response.json(error, { status }))`.
+
+El doble solo vende lo que las funcionalidades cargan en `__test__/fixtures/<feature>.polar-catalogue.ts`; en la funcionalidad de licencias, sus niveles y sus beneficios de clave de licencia. Una prueba de otro producto lo carga primero con `seedPolarCatalogue`, con su ID, su nombre, su precio en la unidad mínima de la moneda junto con la moneda y su intervalo de facturación, o `null` si es una compra única, y `createPolarOrder({ externalCustomerId, productId })` registra un pedido de ese producto. `createGuestPolarOrder({ email, name, productId })` registra un pedido cuyo cliente no tiene ID externo, y `setPolarCustomerExternalId(customerId, externalId)` le asigna uno a ese cliente, tal como lo conserva Polar, de modo que el pedido que sirve el doble nombra la cuenta mientras que los eventos construidos antes siguen llevando el cliente antiguo; `src/integrations/polar/__test__/polar.webhooks.integration.test.ts` recupera así un pedido que no corresponde a ninguna cuenta. El doble olvida el producto antes de la prueba siguiente. `src/platform/testing/__test__/providers.test.ts` abre así un pago de un plan mensual. El doble no sirve suscripciones: una prueba que entrega un evento de suscripción la construye con `polarSubscription({ customer, product, status })`, de `lib/polar.ts`, para un producto con intervalo recurrente, como hace `polar.webhooks.integration.test.ts`.
+
+## Prueba un flujo de autenticación
+
+Las suites de autenticación se ejecutan contra el `auth` real de `auth.server.ts`. `src/integrations/better-auth/__test__/fixtures/auth.harness.ts` crea cuentas como lo hace un visitante: `signUp`, `verifyEmail` (que sigue el token del correo entregado y devuelve la sesión que abre), `signIn` y `signUpAndVerify`. `browserHeaders()` da a cada petición su propio `CF-Connecting-IP`, de modo que los límites de peticiones de Better Auth se aplican como en producción sin que un test agote el cupo de otro. Espera a `flushWaitUntil()` antes de leer un correo que Better Auth envía en segundo plano.
+
+## Prueba un componente
+
+Los tests de componentes renderizan con mensajes reales de `messages/en-US`, simulan el módulo del caso de uso que aporta las opciones de mutation y manejan la interfaz con Testing Library y `userEvent`. Para los estados pendientes, mantén abierta la petición simulada con `Promise.withResolvers()`, comprueba la interfaz pendiente y después resuélvela dentro de `act` y comprueba la interfaz en reposo. Un componente que cambia tras un retardo se prueba con `controlTimers()` de `src/platform/testing/lib/clock.ts`, que simula los temporizadores solo durante esa prueba y devuelve un `userEvent` que los hace avanzar, y con `passTime(ms)`, que adelanta el reloj dentro de `act`, nunca esperando tiempo real. Los campos se rellenan con `fill` de `src/platform/testing/lib/fill.ts`. El `QueryClient` de un test de ruta mantiene frescos los datos que obtuvo su loader (`staleTime: Infinity`), de modo que la velocidad a la que renderiza la máquina nunca cambia cuántas veces se ejecuta una consulta. `src/presentation/components/custom/__test__/newsletter-form.component.test.tsx` es un ejemplo completo. Un test de ruta entrega a la ruta sus datos de loader, y un test `node` cubre el loader mediante `getRouter()`: `src/routes/__test__/marketing-routes.component.test.tsx` y `marketing-loaders.test.ts` son las dos mitades.
+
+## Pruebas en una máquina ocupada
+
+El límite de tiempo de Vitest y el margen de un segundo de `waitFor` y `findBy*` cuentan tiempo real, así que una prueba que hace trabajo que su comportamiento no necesita, o que espera a un temporizador, falla en una máquina ocupada aunque nada esté roto. El límite predeterminado se queda como está; una prueba lenta se cambia para que haga menos:
+
+- **Una comprobación sobre muchos archivos ejecuta una prueba por archivo.** `check-content.test.ts` ejecuta `pageProblems` para cada página en inglés con `it.each(sourcePages())`, y una desviación nombra su página.
+- **Lo que un componente espera con Suspense se carga antes de renderizarlo**, como hacen `preloadNamespaces` con las traducciones y `TimeSeriesBars.preload()` con el gráfico de carga diferida de `revenue-chart.component.test.tsx`. Cuando la prueba trata de la carga, la resuelve dentro de `act`, como hace `translations-provider.component.test.tsx`: el contenido que se reanuda fuera de `act` solo aparece después del retardo con el que React lo revela, en un temporizador real, y la prueba tiene que sondear el DOM hasta verlo.
+- **Una prueba sustituye un módulo una sola vez en lugar de volver a importar el componente.** `affiliate-referral.component.test.tsx` simula `AFFILIATE_PROGRAM` una vez y le da un valor en cada prueba. Importar un componente después de `vi.resetModules()` vuelve a evaluar todo su grafo de importaciones dentro de la prueba.
+- **Los fixtures que lee cada prueba se crean una vez por archivo**, como los mensajes de `getTestMessages`.
+- **Un formulario se rellena con `user.paste`, salvo que sus pulsaciones sean el comportamiento que se prueba.** `fill` de `src/platform/testing/lib/fill.ts` hace clic en el campo y pega; `user.type` ejecuta la validación y el renderizado del formulario una vez por carácter.
+- **Una prueba que espera un retardo de escritura o un sondeo adelanta el reloj en lugar de esperar.** `controlTimers()` de `src/platform/testing/lib/clock.ts` simula los temporizadores durante esa prueba, y siguen avanzando con el tiempo real; `passTime(ms)` adelanta el reloj dentro de `act` según la constante del propio componente, como hacen la búsqueda del `DataGrid` con `DATA_GRID_TYPING_DELAY_MS` y la página de la licencia con `LICENSE_POLL_MS.KEY`. Una prueba que espera el retardo real pasa ese tiempo inactiva, y una máquina ocupada lo alarga todavía más.
+- **Una lista larga de opciones se vuelve a renderizar con poco coste.** El combobox de zonas horarias de `preferences-card.tsx` pasa sus opciones a `ComboboxList` como `items` memoizados, así que React Aria las reutiliza cuando el formulario se vuelve a renderizar.
+
+## Tests de navegador
+
+Las specs de Playwright viven en `e2e/specs`, con page objects en `e2e/pages` y fixtures en `e2e/fixtures`. Se ejecutan contra la aplicación de pruebas compilada con D1, KV y R2 locales en `.cloudflare/test-state` y las cuentas sembradas de `e2e/data/accounts.ts`. En local, Playwright migra, siembra, compila e inicia esa aplicación por sí mismo.
+
+```sh
+bun run test:e2e:install
+bun run test:e2e
+bun run test:e2e:smoke
+bun run test:e2e:ui
+```
+
+El Worker de pruebas instala los mismos dobles de los proveedores y guarda los correos enviados, así que una spec puede leer el enlace de verificación desde `/__test/emails?to=<address>`. `deliverPaidOrder` de `e2e/fixtures/license.ts` envía un evento `order.paid` completo, firmado como los eventos de las suites de integración. [Pruebas en el navegador](/docs/testing/browser-tests) trata la configuración, los puertos, la organización de la suite y las pruebas visuales.
+
+## Páginas relacionadas
+
+- [Pruebas unitarias, de integración y de componentes](/docs/testing/unit-tests)
+- [Pruebas en el navegador](/docs/testing/browser-tests)
+- [Pruebas](/docs/conventions/testing)
+- [Cómo se comprueba el código](/docs/testing)

@@ -19,7 +19,7 @@ vp exec cf r2 buckets create --name saasyland-bundles-preview
 
 Trage in `cloudflare.config.ts` die neuen IDs und Namen in den Worker `preview` ein: `id` und `name` von `DB`, die `id` von `CACHE` und den `name` von `MEDIA` und `BUNDLES`; der Worker `development` nennt lokale Ressourcen und braucht keine Änderung. `ANALYTICS` braucht keinen der Befehle oben, weil Analytics Engine das Dataset `saasyland_page_views` beim ersten Schreiben anlegt. Behalte die Binding-Namen `DB`, `CACHE`, `MEDIA` und `BUNDLES` bei. Die Worker-Namen kommen aus `APP_SLUG` und `PREVIEW_WORKER`, die eigenen Domains aus `DEPLOYED_HOSTS`. Lege für die Produktion separate Ressourcen an, einschließlich der Buckets `saasyland` und `saasyland-bundles`, und aktualisiere den Worker `production`. `BUNDLES` enthält die Vorlagen-Bundles der Releases der CLI, die beim Release des Repositorys der CLI in den Preview- und den Produktions-Bucket hochgeladen werden; siehe [Bundles veröffentlichen](/docs/features/cli-licence-api#publishing-bundles). Setze `APP_DOMAIN` in `src/presentation/branding/index.ts`. `DEPLOYED_HOSTS` in `src/modules/_core/constants/api.ts` leitet daraus die deployten Hosts ab, `APP_DOMAIN` für Produktion und `preview.<APP_DOMAIN>` für Preview, und ist die einzige Stelle, an der der Code sie nennt: `appHostsForMode` liest daraus die Hosts, die Better Auth und Newsletter-Links akzeptieren, und `scripts/verify-deployment.ts` ruft sie nach einem Deployment auf. Lokal akzeptiert `appHostsForMode` in Entwicklung <RepositoryFact name="localHosts" /> und im Test diese sowie zusätzlich `localhost` und `127.0.0.1` auf den Ports <RepositoryFact name="testServerFirstPort" /> bis <RepositoryFact name="testServerLastPort" />. Bearbeite `DEPLOYED_HOSTS` nur, wenn dein Preview-Host anders heißt. Die Umgebungs-URLs in `.github/workflows/deploy-reusable.yml` nennen dieselben Hosts, halte sie also synchron.
 
-Setze `APP_WORKERS_DEV_DOMAIN` in `src/presentation/branding/index.ts` auf die `workers.dev`-Subdomain deines Kontos, damit der Preview-Build der Vorschauadresse jedes Pull-Requests vertraut ([CI/CD](/docs/tooling/ci-cd)).
+Setze `APP_WORKERS_DEV_DOMAIN` in `src/presentation/branding/index.ts` auf die `workers.dev`-Subdomain deines Kontos, damit der Preview-Build der Vorschauadresse jedes Pull-Requests vertraut ([CI/CD](/docs/testing/ci)).
 
 ## Deployen
 
@@ -35,7 +35,7 @@ Registriere die OAuth-Callbacks für den Preview-Host, wie unter [Umgebungsvaria
 
 ## Automatische Deployments
 
-Die CI deployt jeden Push auf `main` in die gemeinsame Preview und danach in die Produktion, sobald Prüfungen und Browsertests in der Merge-Queue oder in diesem Lauf erfolgreich waren. Der Workflow `Preview` deployt einen Branch von Hand in die gemeinsame Preview. Die CI lädt keine Secrets hoch und behält die, die der Worker schon hat; deploye einen neuen Worker deshalb zuerst einmal mit `bun run deploy:preview`. Die erforderlichen GitHub-Secrets findest du unter [CI/CD](/docs/tooling/ci-cd).
+Die CI deployt jeden Push auf `main` in die gemeinsame Preview und danach in die Produktion, sobald Prüfungen und Browsertests in der Merge-Queue oder in diesem Lauf erfolgreich waren. Der Workflow `Preview` deployt einen Branch von Hand in die gemeinsame Preview. Die CI lädt keine Secrets hoch und behält die, die der Worker schon hat; deploye einen neuen Worker deshalb zuerst einmal mit `bun run deploy:preview`. Die erforderlichen GitHub-Secrets findest du unter [CI/CD](/docs/testing/ci).
 
 ## Verwandte Anleitungen
 

@@ -454,7 +454,7 @@ ALTER TABLE `license` ADD `activated_at` integer;--> statement-breakpoint
 ALTER TABLE `license` ADD `delivered_at` integer;--> statement-breakpoint
 ```
 
-Те саме правило робить відкати безпечними. Продакшн відкочують через pull request, який скасовує зміни коду, а міграції не скасовують, тож старіший код працює з новішою схемою, з якою він і так був сумісний. [Сторінка CI/CD](/docs/tooling/ci-cd) формулює це як правило для кожної зміни: кожна зміна схеми має працювати із застосунком, розгорнутим до неї.
+Те саме правило робить відкати безпечними. Продакшн відкочують через pull request, який скасовує зміни коду, а міграції не скасовують, тож старіший код працює з новішою схемою, з якою він і так був сумісний. [Сторінка CI/CD](/docs/testing/ci) формулює це як правило для кожної зміни: кожна зміна схеми має працювати із застосунком, розгорнутим до неї.
 
 ## KV: кеш із довгою пам’яттю
 
@@ -767,6 +767,6 @@ CLI SaaSy Land публікується в npm під тегом <RepositoryFact
 - Cloudflare R2: [ціни](https://developers.cloudflare.com/r2/pricing/) і [попередньо підписані URL-адреси](https://developers.cloudflare.com/r2/api/s3/presigned-urls/)
 - Інші продукти Cloudflare: [Durable Objects](https://developers.cloudflare.com/durable-objects/), [Hyperdrive](https://developers.cloudflare.com/hyperdrive/) і [Queues](https://developers.cloudflare.com/queues/)
 - Better Auth: [посібник для Cloudflare](https://better-auth.com/docs/guides/cloudflare)
-- SaaSy Land: сторінки [Cloudflare Workers](/docs/integrations/cloudflare-workers), [D1](/docs/integrations/cloudflare-d1), [KV](/docs/integrations/cloudflare-kv), [R2](/docs/integrations/cloudflare-r2), [Відео](/docs/features/videos) і [Міграції бази даних](/docs/tooling/database), сторінки [CI/CD](/docs/tooling/ci-cd) і [Продуктивність](/docs/conventions/performance), а також pull request [#208](https://github.com/saasyland/saasyland.com/pull/208), [#236](https://github.com/saasyland/saasyland.com/pull/236) і [#239](https://github.com/saasyland/saasyland.com/pull/239), звідки взято вимірювання
+- SaaSy Land: сторінки [Cloudflare Workers](/docs/integrations/cloudflare-workers), [D1](/docs/integrations/cloudflare-d1), [KV](/docs/integrations/cloudflare-kv), [R2](/docs/integrations/cloudflare-r2), [Відео](/docs/features/videos) і [Міграції бази даних](/docs/tooling/database), сторінки [CI/CD](/docs/testing/ci) і [Продуктивність](/docs/conventions/performance), а також pull request [#208](https://github.com/saasyland/saasyland.com/pull/208), [#236](https://github.com/saasyland/saasyland.com/pull/236) і [#239](https://github.com/saasyland/saasyland.com/pull/239), звідки взято вимірювання
 
 _Автор — Piotr J. Borowiecki, у якого saasyland.com працює на Cloudflare Workers. Ліміти й ціни Cloudflare зчитано з власної документації Cloudflare 20 листопада 2026 року, і відтоді вони могли змінитися; посилання ведуть на джерело, а не на знімок екрана. Якщо щось тут застаріло чи хибне, напишіть мені, і я виправлю._

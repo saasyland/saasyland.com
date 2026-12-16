@@ -1,0 +1,49 @@
+---
+title: "Deploys and releases"
+description: "How deploy.yml takes main to preview and production, the live site and CLI journey checks, IndexNow, release tags and rolling back."
+metaTitle: "Deploys and releases with GitHub Actions"
+---
+
+`deploy.yml` takes every push to `main` to preview and then to production, and tags each production deploy as a release.
+
+## Deployments
+
+`deploy.yml` deploys every push to `main`, the shared preview first and production after it, once the commit has passed every check that `main` requires. Its first job, `tested`, runs `scripts/tested-commit.ts`, which reads those checks from the ruleset through GitHub's API and looks for a successful run of each on the pushed commit. A commit that came through the merge queue has them, because the queue tested that very commit, so `deploy.yml` deploys it without running the checks again; a commit that reached `main` any other way runs the checks of `ci.yml` first. Its `checks` job, which calls `ci.yml`, grants every permission that the jobs of `ci.yml` ask for, `pull-requests: write` included, although the upload job that uses it never runs on a push: GitHub refuses to start a run in which a called workflow asks for more than its caller grants, and `src/__test__/workflows.test.ts` fails on such a call.
+
+| Event                       | Target                       | GitHub environment           | URL                                                  |
+| --------------------------- | ---------------------------- | ---------------------------- | ---------------------------------------------------- |
+| Push to `main`              | `preview`, then `production` | `Preview`, then `Production` | https://preview.saasyland.com, https://saasyland.com |
+| Manual run of `preview.yml` | `preview`                    | `Preview`                    | https://preview.saasyland.com                        |
+
+`deploy-reusable.yml` gives each GitHub environment its URL, and `src/__test__/workflows.test.ts` fails when one differs from its host in `DEPLOYED_HOSTS` (`src/modules/_core/constants/api.ts`). The preview is shared: each deployment replaces the previous one and uses the same preview D1 database, KV namespace and R2 buckets. It runs `main`, so the [journey suite](/docs/testing/journey-suite), the Polar sandbox's webhooks and the sign-in on `preview.saasyland.com`, the only preview host Better Auth trusts, all meet the code that production is about to run, and every migration reaches the preview database before production. To try a branch there before it merges, run `gh workflow run preview.yml --ref <branch>`: it deploys the branch, migrations included, only when its commit has passed the checks that `main` requires, and the next push to `main` puts `main` back.
+
+`deploy-reusable.yml` checks for the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets, builds with the dummy values from `.env.test`, applies `db:migrate:<target>` and runs `vp exec cf deploy --prebuilt --no-provision`, which deploys the Build Output to the Worker of the mode it records and creates no resource, with `--message` and, in production, `--tag` with the release tag, or, with `upload: true`, runs `vp exec cf workers versions create --prebuilt` in place of the last two steps. The bindings are checked before, by `src/__test__/cloudflare-config.test.ts` among the tests. After the deploy it runs `scripts/verify-deployment.ts <target>`, the live site check of the `deploy:<target>` scripts, which needs no secret and fails the job when the deployed site does not answer as expected, so a failed check of the preview stops the deploy to production; with `upload: true` nothing is deployed and the check is skipped. It does not run `scripts/run-deploy-checks.ts`, so CI runs none of the deploy checks, the `<name>:verify:<environment>` scripts in `package.json`: CI has no `.env.<target>`, and the GitHub environments hold only the Cloudflare credentials, besides the [journey suite](/docs/testing/journey-suite)'s sandbox settings in `Preview`. Today these are the auth feature's `auth:verify` and the Polar feature's `polar:verify`; run `bun run auth:verify:<target>` locally after changing an OAuth client and `bun run polar:verify:<target>` after every change in Polar ([Polar setup](/docs/getting-started/polar-setup)). The job passes no `--secrets-file`, so the Worker keeps every secret already set in Cloudflare. Deployments to the same target queue instead of cancelling each other, and uploads run side by side. A new commit on a pull request cancels the run of `ci.yml` for the commit before it, which nobody will merge, while the runs of the merge queue never cancel one another and those of `deploy.yml` and `e2e-full.yml` on `main` run one at a time (`concurrency` with `cancel-in-progress: false`): a run that has started always finishes, a newer push replaces a run that is still waiting, and so the newest push to `main` is always deployed and tested.
+
+A production deploy also tells IndexNow which pages it added, changed or removed: it records the live sitemap before `cf deploy` and submits the difference after the live site check (see [IndexNow](/docs/features/seo#indexnow)). Both steps may fail without failing the job, because the deploy has already succeeded when they run.
+
+A production deploy then checks the paid CLI journey. `scripts/verify-cli-journey.ts` runs <RepositoryFact name="cliPackageSpec" /> `init` with `--yes --dry-run --json` and the key of a test licence in <RepositoryFact name="cliLicenseKeyVariable" />, so the published CLI activates the key against saasyland.com, downloads the licensed bundle of its own release, checks its digest and plans the project without writing it; `deactivate --json` then frees the machine, which GitHub Actions counts as one per repository (`verifyCliJourney` in `scripts/cli-journey.ts`). The step fails the job when either command fails, because a broken download breaks every customer's `init`. It reads the key from the `CLI_TEST_LICENSE_KEY` secret of the GitHub environment `Production`, which a person adds with the key of a licence kept for this check; until then the step only warns. After a CLI release, run it by hand with the key in <RepositoryFact name="cliLicenseKeyVariable" /> and `bun scripts/verify-cli-journey.ts production`: it keeps the CLI's credentials in a temporary home directory, so the licence activated on your own machine stays as it is.
+
+## Releases and tags
+
+The site is deployed continuously, so its versions are dates, not semantic versions. When a production deploy succeeds, the `release` job in `deploy.yml` tags the deployed commit `vYYYY.MM.DD` with the UTC date and publishes a GitHub Release for it. A second production deploy on the same day is tagged `vYYYY.MM.DD.2`, the next one `.3`, and so on. Preview deploys are never tagged. The `release` job is the only job with `contents: write`.
+
+The release notes are the [changelog](/docs/project/changelog) entries that the release shipped, the ones that reached `main` since the previous release tag, each ending with `(#<number>)`, which GitHub links to its pull request, so every change is described in one place; when a release shipped none, its notes link to the changelog. `scripts/publish-release.ts` takes the notes from `releaseNotes` in `src/lib/changelog.ts`, the one element of its `RELEASE_NOTES`, and runs `gh release create` with the tag the deploy chose, so a project without the changelog publishes its releases without notes. A re-run keeps the tag the commit already has and skips a release that already exists.
+
+The production deploy job chooses that tag before it builds: `scripts/choose-release-tag.ts` runs `releaseTag` from `src/lib/release.ts` on the tags of the checkout, the build gets the tag as `RELEASE_TAG`, and the job hands it to the `release` job as its `release-tag` output, so the deploy and its release share one tag. With it, the [changelog](/docs/project/changelog) links each entry to the first release that shipped it: the earliest release tag whose commit contains the entry's squash commit along the first-parent history of `main`, which the build reads together with the dates in one `git log`, or the deploy's own tag for the entries it brings. The `release` job reads the changelog the same way, with the tag it publishes, so a release's notes are exactly the entries the page links to that release. Entries merged before the first release tag link to no release, and so do entries that no deploy has shipped yet in local, preview and pull request builds. Two production deploys cannot choose the same tag: `deploy.yml` runs one workflow run at a time (`concurrency` with `cancel-in-progress: false`), so the `release` job of the previous run has created its tag before the next deploy checks out the repository.
+
+To roll production back to a release, revert everything after its tag in a pull request:
+
+```sh
+git fetch --tags origin
+git switch --create rollback/v2026.11.13 origin/main
+git revert --no-commit v2026.11.13..HEAD
+git commit --message "revert: roll back to v2026.11.13"
+```
+
+Merging it deploys the tagged code after the usual checks and tags it as a new release. D1 migrations are not reverted, so the older code runs against the newer schema. Every schema change must work with the application deployed before it, which makes this safe for the previous release; read the migrations in between before going further back.
+
+## Related pages
+
+- [CI and the merge queue](/docs/testing/ci)
+- [Journey suite](/docs/testing/journey-suite)
+- [Deploy a preview](/docs/getting-started/deploy-preview)

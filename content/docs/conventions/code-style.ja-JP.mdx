@@ -9,7 +9,7 @@ metaDescription: "フォーマッター、リンター、コンパイラー、�
 
 ## ツールが強制すること
 
-oxlint は `correctness`、`nursery`、`pedantic`、`perf`、`style`、`suspicious` の各カテゴリーをエラーとして実行し、型情報を使うルールと型チェックも有効にしています。カテゴリーは、プラグイン `unicorn`、`typescript`、`oxc`、`react`、`jsx-a11y`、`import`、`promise` のルールと、ユニットテストでは `vitest` のルールにも適用されます（[リントとフォーマット](/docs/tooling/lint-format#plugins)）。コードの形に最も大きく影響する制限は次のとおりです。
+oxlint は `correctness`、`nursery`、`pedantic`、`perf`、`style`、`suspicious` の各カテゴリーをエラーとして実行し、型情報を使うルールと型チェックも有効にしています。カテゴリーは、プラグイン `unicorn`、`typescript`、`oxc`、`react`、`jsx-a11y`、`import`、`promise` のルールと、ユニットテストでは `vitest` のルールにも適用されます（[リントとフォーマット](/docs/testing/lint-and-format#plugins)）。コードの形に最も大きく影響する制限は次のとおりです。
 
 | ルール                                  | 設定                                                            | 効果                                                                         |
 | --------------------------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------- |
@@ -40,7 +40,7 @@ oxlint は `correctness`、`nursery`、`pedantic`、`perf`、`style`、`suspicio
 
 `tsconfig.json` は、コードの書き方を左右する厳格なフラグを追加しています。`strict`、`exactOptionalPropertyTypes`、`noUncheckedIndexedAccess`、`noPropertyAccessFromIndexSignature`、`noImplicitReturns`、`noFallthroughCasesInSwitch`、`noUnusedLocals`、`noUnusedParameters` です。インデックスによる読み取りは `undefined` の可能性があり、省略可能なプロパティに明示的に `undefined` を設定することはできず、インデックスシグネチャは `record["key"]` の形で読み取ります。
 
-フォーマッターは、セミコロンなし、ダブルクォート、末尾カンマあり、行幅 <RepositoryFact name="printWidth" /> で出力します。また、インポートを固定のグループに並べ替え、`className` と `cn` の呼び出し内の Tailwind のクラスも並べ替え、`package.json` のスクリプトを名前順に並べ替えます（`sortPackageJson: { sortScripts: true }`）。そのため、いずれも手作業で並べないでください。1 つでも順序が乱れていると `vp check` が失敗します。コマンドについては[リントとフォーマット](/docs/tooling/lint-format)を参照してください。
+フォーマッターは、セミコロンなし、ダブルクォート、末尾カンマあり、行幅 <RepositoryFact name="printWidth" /> で出力します。また、インポートを固定のグループに並べ替え、`className` と `cn` の呼び出し内の Tailwind のクラスも並べ替え、`package.json` のスクリプトを名前順に並べ替えます（`sortPackageJson: { sortScripts: true }`）。そのため、いずれも手作業で並べないでください。1 つでも順序が乱れていると `vp check` が失敗します。コマンドについては[リントとフォーマット](/docs/testing/lint-and-format)を参照してください。
 
 ## サーバーと同じ内容をレンダリングする
 
@@ -176,6 +176,6 @@ const { finishSignIn, redirect } = useAuthRedirect()
 
 ## 関連ページ
 
-- [リントとフォーマット](/docs/tooling/lint-format)
+- [リントとフォーマット](/docs/testing/lint-and-format)
 - [コンポーネントとスタイリング](/docs/conventions/components)
 - [ファイルと命名](/docs/conventions/files-and-naming)

@@ -20,15 +20,15 @@ bun run deps:update
 1. `vp migrate` dell’ultima release di Vite+ abbastanza vecchia quando è più recente del `vite-plus` in `package.json`, che aggiorna insieme `vite-plus`, l’alias `vite` e `vitest`;
 2. `bun update --latest` per ogni dipendenza dichiarata con un intervallo `^` o `~`, che la porta all’ultima release abbastanza vecchia, anche a una nuova major, e mantiene l’intervallo;
 3. `bun run skills:update`, che porta le [skill per agenti](/docs/tooling/agent-skills) agli ultimi commit delle loro sorgenti e registra le versioni dei pacchetti che documentano;
-4. `scripts/github-actions.ts`, che legge con `git ls-remote` i tag di release del repository di ogni action in `.github/workflows/` e `.github/actions/`, prende l’ultima release stabile, segue un tag annotato fino al suo commit e riscrive ogni `uses:` con quel commit e quel tag ([CI/CD](/docs/tooling/ci-cd)).
+4. `scripts/github-actions.ts`, che legge con `git ls-remote` i tag di release del repository di ogni action in `.github/workflows/` e `.github/actions/`, prende l’ultima release stabile, segue un tag annotato fino al suo commit e riscrive ogni `uses:` con quel commit e quel tag ([CI/CD](/docs/testing/ci)).
 
-Lascia invariate le versioni fissate in modo esatto, perché il motivo di ciascuna è spiegato in questa pagina, e alla fine elenca ogni pacchetto con versione fissata per cui esiste una release più recente. `bun run check` fallisce se un pacchetto documentato da una skill è stato aggiornato dopo l’ultimo `skills:update`, così dipendenze e skill non possono disallinearsi. Ogni settimana il workflow `updates.yml` elenca gli aggiornamenti disponibili in una sola issue GitHub; vedi [CI/CD](/docs/tooling/ci-cd#updates).
+Lascia invariate le versioni fissate in modo esatto, perché il motivo di ciascuna è spiegato in questa pagina, e alla fine elenca ogni pacchetto con versione fissata per cui esiste una release più recente. `bun run check` fallisce se un pacchetto documentato da una skill è stato aggiornato dopo l’ultimo `skills:update`, così dipendenze e skill non possono disallinearsi. Ogni settimana il workflow `updates.yml` elenca gli aggiornamenti disponibili in una sola issue GitHub; vedi [CI/CD](/docs/testing/ci#updates).
 
 Poi, per ogni pacchetto aggiornato:
 
 - Bun è il gestore di pacchetti e l’esecutore degli script. `packageManager` in `package.json` (Bun <RepositoryFact name="bunVersion" />) è l’unico punto in cui è impostata la sua versione; la CI la legge da lì. `bun.lock` è versionato.
 - La versione di Node viene da `.nvmrc` (<RepositoryFact name="nodeVersion" />), e `engines.node` richiede almeno quella versione.
-- `bunfig.toml` imposta `linker = "isolated"` sotto `[install]`, così ogni pacchetto vede solo i pacchetti che dichiara, nelle versioni che dichiara, invece di ciò che un `node_modules` piatto gli metterebbe accanto. È così che `eslint-plugin-sonarjs` carica il TypeScript 6 da cui dipende mentre il sito usa TypeScript 7, che non include più l’API del compilatore letta dal plugin ([Lint e formattazione](/docs/tooling/lint-format#sonarsource-rules)). Fa anche fallire l’import di un pacchetto che `package.json` non dichiara, anche quando un altro pacchetto l’ha installato, quindi ogni pacchetto che il codice importa è una dipendenza dichiarata.
+- `bunfig.toml` imposta `linker = "isolated"` sotto `[install]`, così ogni pacchetto vede solo i pacchetti che dichiara, nelle versioni che dichiara, invece di ciò che un `node_modules` piatto gli metterebbe accanto. È così che `eslint-plugin-sonarjs` carica il TypeScript 6 da cui dipende mentre il sito usa TypeScript 7, che non include più l’API del compilatore letta dal plugin ([Lint e formattazione](/docs/testing/lint-and-format#sonarsource-rules)). Fa anche fallire l’import di un pacchetto che `package.json` non dichiara, anche quando un altro pacchetto l’ha installato, quindi ogni pacchetto che il codice importa è una dipendenza dichiarata.
 - `remotion/` è l’unica eccezione, con una propria toolchain npm, installata solo quando si modificano i video della landing page. Il suo `typescript` è la release più recente che `typescript-eslint`, che esegue le regole di lint di Remotion, accetta come dipendenza peer, perché TypeScript 7 non include l’API del compilatore che `typescript-eslint` legge. I pacchetti che condivide con il sito, `@saasyland/stack`, `lucide-react`, `react`, `react-dom` e `use-intl`, sono fissati alla versione più bassa che il `package.json` del sito accetta, perché i video renderizzano file del sito che li importano, e `src/data/__test__/cli.test.ts` fallisce quando le due versioni differiscono.
 
 ## Età minima delle release [#release-age]
@@ -92,7 +92,7 @@ Una patch modifica i file di un pacchetto, non le versioni che Bun installa per 
 
 ## Avvisi di sicurezza [#security-advisories]
 
-`bun run deps:audit` esegue `bun audit` sulle dipendenze di produzione nel job `check` di ogni pull request e di ogni gruppo di merge, e di nuovo ogni settimana in `updates.yml` ([CI/CD](/docs/tooling/ci-cd#checks)). Fallisce per un avviso di gravità <RepositoryFact name="auditBlockingSeverities" /> non coperto da un’eccezione valida e stampa quelli meno gravi senza fallire.
+`bun run deps:audit` esegue `bun audit` sulle dipendenze di produzione nel job `check` di ogni pull request e di ogni gruppo di merge, e di nuovo ogni settimana in `updates.yml` ([CI/CD](/docs/testing/ci#checks)). Fallisce per un avviso di gravità <RepositoryFact name="auditBlockingSeverities" /> non coperto da un’eccezione valida e stampa quelli meno gravi senza fallire.
 
 Gli alert di Dependabot coprono `remotion/package-lock.json`, ma GitHub non legge `bun.lock`, quindi controlla l’applicazione con `bun audit` e il progetto video con `npm audit` dentro `remotion/`. Risolvi un avviso con la release più recente del pacchetto che porta con sé quello vulnerabile. Se l’intervallo di versioni di quel pacchetto ammette già la release con la correzione, basta aggiornare il lockfile: `bun update`, oppure `npm update` in `remotion/`.
 
@@ -134,4 +134,4 @@ Verifica prima se un pacchetto già presente in `package.json` fa il lavoro, cos
 
 - [Vite+](/docs/tooling/vite-plus)
 - [Script del progetto](/docs/tooling/scripts)
-- [CI/CD](/docs/tooling/ci-cd)
+- [CI/CD](/docs/testing/ci)

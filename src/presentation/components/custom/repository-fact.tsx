@@ -7,6 +7,7 @@ import { adminAc } from "better-auth/plugins/admin/access"
 import type { TranslationValues } from "use-intl"
 import { useFormatter, useTranslations } from "use-intl/react"
 import {
+  checkSteps,
   cliApiTables,
   commitEmojis,
   coverageScope,
@@ -286,6 +287,7 @@ const FACTS = {
   backupCodeMinLength: BACKUP_CODE_MIN_LENGTH,
   billingGeneration: BILLING_GENERATION,
   buyerRetentionMonths: MONTHS_IN_RANGE,
+  checkSteps,
   checkoutOverlayGraceSeconds: CHECKOUT_OVERLAY_GRACE_MS / MILLISECONDS_PER_SECOND,
   checkoutsPerMinute: CHECKOUT_RATE_LIMIT.max,
   cliActivate: cliCommand(CLI_COMMAND.ACTIVATE),

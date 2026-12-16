@@ -457,7 +457,7 @@ ALTER TABLE `license` ADD `activated_at` integer;--> statement-breakpoint
 ALTER TABLE `license` ADD `delivered_at` integer;--> statement-breakpoint
 ```
 
-La même règle rend les retours en arrière sûrs. En production, un retour en arrière se fait en annulant le code dans une pull request, et les migrations ne sont pas annulées : l’ancien code tourne donc sur le schéma plus récent avec lequel il était déjà compatible. La [page CI/CD](/docs/tooling/ci-cd) en fait une règle pour chaque modification : chaque modification de schéma doit fonctionner avec l’application déployée avant elle.
+La même règle rend les retours en arrière sûrs. En production, un retour en arrière se fait en annulant le code dans une pull request, et les migrations ne sont pas annulées : l’ancien code tourne donc sur le schéma plus récent avec lequel il était déjà compatible. La [page CI/CD](/docs/testing/ci) en fait une règle pour chaque modification : chaque modification de schéma doit fonctionner avec l’application déployée avant elle.
 
 ## KV : un cache à la mémoire longue
 
@@ -771,6 +771,6 @@ Chaque fichier cité ici se trouve dans le code source public de saasyland.com, 
 - Cloudflare R2 : [tarifs](https://developers.cloudflare.com/r2/pricing/) et [URL présignées](https://developers.cloudflare.com/r2/api/s3/presigned-urls/)
 - Autres produits Cloudflare : [Durable Objects](https://developers.cloudflare.com/durable-objects/), [Hyperdrive](https://developers.cloudflare.com/hyperdrive/) et [Queues](https://developers.cloudflare.com/queues/)
 - Better Auth : le [guide Cloudflare](https://better-auth.com/docs/guides/cloudflare)
-- SaaSy Land : les pages [Cloudflare Workers](/docs/integrations/cloudflare-workers), [D1](/docs/integrations/cloudflare-d1), [KV](/docs/integrations/cloudflare-kv), [R2](/docs/integrations/cloudflare-r2), [Vidéos](/docs/features/videos) et [migrations de base de données](/docs/tooling/database), les pages [CI/CD](/docs/tooling/ci-cd) et [performances](/docs/conventions/performance), et les pull requests [#208](https://github.com/saasyland/saasyland.com/pull/208), [#236](https://github.com/saasyland/saasyland.com/pull/236) et [#239](https://github.com/saasyland/saasyland.com/pull/239) pour les mesures
+- SaaSy Land : les pages [Cloudflare Workers](/docs/integrations/cloudflare-workers), [D1](/docs/integrations/cloudflare-d1), [KV](/docs/integrations/cloudflare-kv), [R2](/docs/integrations/cloudflare-r2), [Vidéos](/docs/features/videos) et [migrations de base de données](/docs/tooling/database), les pages [CI/CD](/docs/testing/ci) et [performances](/docs/conventions/performance), et les pull requests [#208](https://github.com/saasyland/saasyland.com/pull/208), [#236](https://github.com/saasyland/saasyland.com/pull/236) et [#239](https://github.com/saasyland/saasyland.com/pull/239) pour les mesures
 
 _Écrit par Piotr J. Borowiecki, qui fait tourner saasyland.com sur Cloudflare Workers. Les limites et les prix de Cloudflare ont été relevés dans sa documentation le 20 novembre 2026 et peuvent avoir changé depuis ; les liens mènent à la source plutôt qu’à une capture d’écran. Si quelque chose ici est périmé ou faux, dites-le-moi et je le corrigerai._

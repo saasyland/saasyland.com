@@ -654,7 +654,7 @@ it.each([
 })
 ```
 
-**Uma CI que roda os mesmos comandos**, mais uma busca por comentários de supressão que não depende de nenhum linter respeitar as próprias configurações. Torne o job uma verificação de status obrigatória. Cada action fica fixada no commit de uma release, com a tag depois dele, porque uma tag pode ser movida para outro código e um commit não; o saasyland.com fixa assim todas as actions, e um teste falha diante de uma tag ([CI/CD](/docs/tooling/ci-cd)):
+**Uma CI que roda os mesmos comandos**, mais uma busca por comentários de supressão que não depende de nenhum linter respeitar as próprias configurações. Torne o job uma verificação de status obrigatória. Cada action fica fixada no commit de uma release, com a tag depois dele, porque uma tag pode ser movida para outro código e um commit não; o saasyland.com fixa assim todas as actions, e um teste falha diante de uma tag ([CI/CD](/docs/testing/ci)):
 
 ```yaml
 name: CI

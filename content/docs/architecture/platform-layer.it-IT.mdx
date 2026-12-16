@@ -90,7 +90,7 @@ Anche i binding di una funzionalità sono voci a sé. I bucket R2 appartengono a
 - `lib/`: il bridge RPC delle server function, helper di rendering, helper per gli URL delle richieste, runner delle query e modelli Polar con webhook firmati
 - `worker.ts`: l’entry point del Worker per i test nel browser, che installa i double dei provider ed esegue le preparazioni e gli endpoint di test che le funzionalità dichiarano in `e2e/data/<feature>.worker.ts`, ogni lista importata dal suo `ENTRIES`: la funzionalità delle licenze carica la chiave di licenza di test nel double di Polar, Resend espone l’email consegnata e la newsletter lo stato di un iscritto
 
-Consulta [Test e CI](/docs/architecture/testing-architecture) per vedere come le suite li usano.
+Consulta [Test e CI](/docs/testing) per vedere come le suite li usano.
 
 ## Pagine correlate
 

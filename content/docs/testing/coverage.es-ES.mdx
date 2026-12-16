@@ -1,0 +1,65 @@
+---
+title: "Cobertura de código y de flujos"
+description: "Qué demuestra cada capa de pruebas y cuánto se mide: la cobertura de código, los flujos probados de principio a fin y la suite de recorrido."
+metaTitle: "Cobertura de código y de flujos: qué demuestran las pruebas"
+---
+
+Una sola cifra no puede decir qué demuestran las pruebas, así que el repositorio informa de cada capa por separado, y cada cifra de esta página sale del código.
+
+| Capa                            | Qué demuestra                                                                                                                                      | Hoy                                                                                                                                                          | Control                                                                  |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| Cobertura de código             | Cada línea, sentencia, función y rama del código de la aplicación que se mide se ejecuta bajo una prueba unitaria, de integración o de componentes | <RepositoryFact name="coverageThreshold" unit="percent" />                                                                                                   | `bun run test:coverage` falla por debajo del umbral                      |
+| Cobertura de flujos             | Una prueba en el navegador realiza un flujo de usuario o de administración de principio a fin contra el Worker compilado y comprueba su resultado  | <RepositoryFact name="flowsCovered" /> de <RepositoryFact name="flows" /> flujos                                                                             | `bun run check` falla cuando un flujo nombra una prueba que ya no existe |
+| Suite del recorrido del cliente | Un pago real en el sandbox de Polar, las claves que emite Polar y la CLI publicada contra preview                                                  | Programada cada noche y ejecutable a mano; [sus ejecuciones](https://github.com/saasyland/saasyland.com/actions/workflows/journey.yml) muestran si sale bien | Ninguno: un fallo hace fallar `journey.yml`, no una fusión               |
+
+## Cobertura de código [#code-coverage]
+
+`bun run test:coverage` ejecuta los proyectos de Vitest <RepositoryFact name="vitestProjects" /> y falla cuando las líneas, las sentencias, las funciones o las ramas bajan del <RepositoryFact name="coverageThreshold" unit="percent" /> de <RepositoryFact name="coverageInclude" />. Deja fuera <RepositoryFact name="coverageExclude" />, así que mide <RepositoryFact name="coverageFiles" /> archivos de código fuente, y ningún comentario puede sacar una línea del informe ([Pruebas](/docs/conventions/testing#coverage)). La CI lo ejecuta en cada pull request y cada ejecución de la merge queue, y en un push a `main` que la cola no haya probado, repartido en <RepositoryFact name="vitestShards" /> shards paralelos cuya cobertura se fusiona antes de comprobar los umbrales ([CI/CD](/docs/testing/ci#checks)).
+
+La suite del navegador no cuenta para esta cifra: Playwright maneja el Worker de pruebas compilado, y allí no se recoge cobertura. Una cobertura de código completa significa que cada línea medida se ejecutó bajo una prueba. No significa que las piezas funcionen juntas a través del Worker, D1, el navegador y los proveedores: la spec de bundles de la API de licencias de la CLI solo envía las respuestas por defecto, así que una petición de bundle con otra respuesta podría fallar en producción aunque cada línea del handler esté cubierta. Eso es lo que mide la cobertura de flujos.
+
+## Cobertura de flujos [#flow-coverage]
+
+El inventario de flujos enumera cada flujo del sitio, del espacio de trabajo del cliente y de la consola de administración. Cada funcionalidad declara sus flujos en `e2e/data/<feature>.flows.ts`, que importa `FLOWS` en `scripts/check-flows.ts`, con los tipos y las constantes en `e2e/data/flows.ts`, igual que las funcionalidades declaran sus páginas y sus datos iniciales. Un flujo tiene un id, una funcionalidad, el resultado que una prueba debe comprobar y uno de tres estados:
+
+- **cubierto**: una prueba de Playwright realiza el flujo de principio a fin y comprueba su resultado. El flujo nombra la spec y el título completo de cada una de esas pruebas.
+- **sin cubrir**: la funcionalidad existe, pero ninguna prueba en el navegador realiza el flujo de principio a fin. El flujo dice qué falta y nombra las pruebas que hacen una parte y el paso del recorrido del cliente que lo realiza, si los hay.
+- **por construir**: la funcionalidad todavía no existe, como cambiar el precio de un nivel o configurar modelos de precios, que todavía no tienen pantalla. El flujo dice qué ocupa su lugar.
+
+`bun run check` ejecuta `bun run check:flows`, que lista la suite del navegador con `playwright test --list` en Chromium y falla cuando:
+
+- un flujo nombra una spec o un título de prueba que la suite no tiene, que es lo que ocurre al renombrar o borrar la prueba;
+- un flujo nombra una prueba que se omite;
+- dos flujos comparten un id;
+- un flujo sin cubrir o un flujo por construir no dice por qué;
+- un flujo nombra un paso que la suite del recorrido del cliente no tiene.
+
+Por tanto, un flujo cubierto solo pierde su prueba cuando la misma pull request cambia su estado y deja escrito el motivo.
+
+Hoy hay <RepositoryFact name="flowsCovered" /> flujos cubiertos, <RepositoryFact name="flowsMissing" /> sin cubrir y <RepositoryFact name="flowsToBuild" /> todavía por construir, de un total de <RepositoryFact name="flows" />. La suite del navegador tiene <RepositoryFact name="e2eTests" /> pruebas en <RepositoryFact name="e2eSpecs" /> archivos de spec.
+
+<RepositoryTable columns={["Funcionalidad", "Flujos", "Cubiertos", "Sin cubrir", "Por construir"]} name="flowFeatureTable" />
+
+Muchos flujos sin cubrir ya se prueban en el mismo proceso: las [suites de integración](/docs/testing/unit-tests#integration-suites) entregan webhooks dos veces, fuera de orden y con firmas no válidas, reembolsan y revocan licencias y alcanzan los límites de peticiones de la API de licencias de la CLI. Un flujo solo cuenta como cubierto cuando una prueba en el navegador lo realiza contra el Worker compilado, así que esos cuentan como sin cubrir hasta que alguna lo haga.
+
+Las tablas siguientes muestran el inventario tal como lo declara `e2e/data`, en inglés, el idioma de los títulos de las pruebas.
+
+### Flujos cubiertos [#covered-flows]
+
+<RepositoryTable columns={["Flujo", "Resultado", "Pruebas"]} grouped name="coveredFlowTable" />
+
+### Flujos sin cubrir [#missing-flows]
+
+<RepositoryTable columns={["Flujo", "Resultado", "Qué falta", "Hecho en parte por"]} grouped name="missingFlowTable" />
+
+### Flujos por construir [#flows-to-build]
+
+<RepositoryTable columns={["Flujo", "Resultado", "Motivo"]} grouped name="toBuildFlowTable" />
+
+## Páginas relacionadas
+
+- [Pruebas unitarias, de integración y de componentes](/docs/testing/unit-tests)
+- [Pruebas en el navegador](/docs/testing/browser-tests)
+- [Suite del recorrido del cliente](/docs/testing/journey-suite)
+- [Pruebas](/docs/conventions/testing)
+- [Cobertura de código completa sin hacer trampas](/blog/code-coverage-without-gaming-it)

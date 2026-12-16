@@ -1,0 +1,44 @@
+---
+title: "Como o código é verificado"
+description: "As camadas de testes, onde cada verificação roda, do hook de commit até a produção, e a única definição de pronto."
+metaTitle: "Testes e CI: como cada mudança é verificada"
+---
+
+Toda mudança passa pelas mesmas camadas de verificações. As verificações estáticas e os projetos do Vitest rodam antes de você abrir um pull request e de novo na CI, a suíte de navegador roda o Worker gerado pelo build no Chromium e no WebKit, e a suíte da jornada do cliente compra uma licença no preview toda noite. Esta página mostra onde cada verificação roda e quando uma mudança está pronta; as páginas desta seção explicam cada uma.
+
+## Camadas de testes [#test-layers]
+
+| Camada                                          | O que executa                                                                                                  | Página                                                                      |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Verificações estáticas                          | `bun run check`: formatação, lint, tipos, traduções, a documentação e o inventário de fluxos                   | [O que cada verificação garante](/docs/testing/checks)                      |
+| Testes unitários, de integração e de componente | Vitest no Node e no jsdom, contra bindings em memória e dublês estritos dos provedores                         | [Testes unitários, de integração e de componente](/docs/testing/unit-tests) |
+| Testes de navegador                             | Playwright contra o Worker de testes gerado pelo build, no Chromium e no WebKit                                | [Testes de navegador](/docs/testing/browser-tests)                          |
+| Suíte da jornada do cliente                     | Uma compra real no sandbox da Polar e a CLI publicada, contra o preview                                        | [Suíte da jornada do cliente](/docs/testing/journey-suite)                  |
+| Cobertura                                       | Cada linha do código medido, e cada fluxo de usuário e de administração com o teste de navegador que o executa | [Cobertura de código e de fluxos](/docs/testing/coverage)                   |
+
+## Onde cada verificação roda [#where-each-check-runs]
+
+1. **No commit.** O hook `pre-commit` executa `bun run check:pre-commit`, que gera as tabelas de nomes de classes, roda as verificações de comentários, traduções, conteúdo e glossário e formata os arquivos em stage e passa o lint neles com `vp staged`. O hook `prepare-commit-msg` verifica o formato de conventional commit e adiciona o emoji, e o hook `commit-msg` recusa qualquer atribuição a uma IA ([Hooks do Git](/docs/testing/checks#git-hooks)).
+2. **Antes de um pull request.** Você roda os comandos da [definição de pronto](#definition-of-done) abaixo.
+3. **Em um pull request e na fila de mesclagem.** O `ci.yml` executa `bun run check` com a varredura de dependências, os projetos do Vitest com cobertura em shards paralelos, `bun run check:features` para cada cenário, a suíte de navegador com os testes visuais, o upload do Worker e o SBOM ([A CI e a fila de mesclagem](/docs/testing/ci)).
+4. **Na `main`.** O `deploy.yml` faz o deploy do commit que a fila testou no preview e depois em produção, e só executa antes as verificações do `ci.yml` para um commit que a fila não testou ([Deploys e releases](/docs/testing/deployments)).
+5. **Por agendamento.** O `e2e-full.yml` roda o WebKit em todo push para `main` e os dois navegadores no agendamento <RepositoryFact name="e2eFullSchedule" />, o `journey.yml` roda a [suíte da jornada do cliente](/docs/testing/journey-suite) em <RepositoryFact name="journeySchedule" /> e o `updates.yml` informa as atualizações de dependências e roda a varredura em <RepositoryFact name="updatesSchedule" />, tudo em UTC.
+
+## Definição de pronto [#definition-of-done]
+
+Uma mudança está pronta quando estes comandos terminam com código 0 na branch que você envia, nesta ordem:
+
+```sh
+bun run check
+bun run test:coverage
+bun run build:test
+bunx playwright test e2e/specs/<spec>.spec.ts --project=chromium
+```
+
+`build:test` executa o build completo da Cloudflare, que os testes unitários não exercitam, e o último comando executa no Chromium as specs que você indicar: as que você escreveu ou alterou e as que cobrem o código que você mudou. `bun run test:e2e:pr` executa todas as specs no Chromium, e `bun run test:e2e` no Chromium e no WebKit, como faz a CI.
+
+Rode as specs de navegador em uma porta só sua quando outras worktrees rodam as delas ([Rodar ao lado de outras worktrees](/docs/testing/browser-tests#running-beside-other-worktrees)). Uma mudança só na documentação pode pular as specs de navegador, mas não o build. O pull request adiciona a sua [entrada do changelog](/docs/conventions/git-workflow#changelog-entries) e fica pronto quando a CI passa nele e de novo na fila de mesclagem, onde `bun scripts/enqueue-pr.ts <number>` o coloca; nada é mesclado manualmente.
+
+## Neste capítulo
+
+<SectionPages />

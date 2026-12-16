@@ -1,17 +1,5 @@
 {
   "title": "Herramientas",
-  "pages": [
-    "environment",
-    "database",
-    "testing",
-    "test-coverage",
-    "lint-format",
-    "vite-plus",
-    "playwright",
-    "agent-skills",
-    "ci-cd",
-    "scripts",
-    "conventional-commits"
-  ],
+  "pages": ["environment", "database", "vite-plus", "agent-skills", "scripts", "conventional-commits"],
   "icon": "Wrench"
 }

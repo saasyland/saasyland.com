@@ -28,7 +28,7 @@ bun run test:changed
 bun run test:watch
 ```
 
-A path after `test` runs only the test files whose path contains it. `test:changed` runs the tests that the files you changed affect, and `test:watch` runs them again whenever you save. Use `bun run test`, not `bun test`: Bun's own test runner ignores the Vitest projects, environments and setup file ([Vitest](/docs/tooling/testing)).
+A path after `test` runs only the test files whose path contains it. `test:changed` runs the tests that the files you changed affect, and `test:watch` runs them again whenever you save. Use `bun run test`, not `bun test`: Bun's own test runner ignores the Vitest projects, environments and setup file ([Vitest](/docs/testing/unit-tests)).
 
 ## Before you commit
 
@@ -57,7 +57,7 @@ Run them in this order; each one must exit with code 0.
 - `check` regenerates the class-merging tables and runs the comment, translation, content, docs reference, docs anchor, glossary, flow and skill checks, then `vp check` (format, lint and types) and `check:types`.
 - `test:coverage` runs every Vitest project and fails when lines, statements, functions or branches fall below <RepositoryFact name="coverageThreshold" unit="percent" />; the summary lands in <RepositoryFact name="coverageSummaryPath" />.
 - `build:test` builds the Worker for the `test` environment, prerenders the public pages and checks the output with `scripts/verify-build.ts`.
-- `playwright test` runs the specs you name in Chromium. Locally, Playwright recreates the test database with `db:reset:test`, builds the test Worker and starts it on the address that `PLAYWRIGHT_BASE_URL` names (<RepositoryFact name="localServerOrigin" /> when it is unset), unless a server already answers there. Each worktree takes its own port from the range the test build trusts, and the run stops when the server on its port belongs to another worktree: see [Running beside other worktrees](/docs/tooling/playwright#running-beside-other-worktrees).
+- `playwright test` runs the specs you name in Chromium. Locally, Playwright recreates the test database with `db:reset:test`, builds the test Worker and starts it on the address that `PLAYWRIGHT_BASE_URL` names (<RepositoryFact name="localServerOrigin" /> when it is unset), unless a server already answers there. Each worktree takes its own port from the range the test build trusts, and the run stops when the server on its port belongs to another worktree: see [Running beside other worktrees](/docs/testing/browser-tests#running-beside-other-worktrees).
 
 The pull request also adds its changelog entry in every locale; [Git and pull requests](/docs/conventions/git-workflow#changelog-entries) explains the format.
 
@@ -93,7 +93,7 @@ bun run deploy:preview
 
 **`no such table` in `bun run dev`.** A migration arrived while the dev server was running. Restart it, or run `bun run db:migrate:local`.
 
-**Playwright stops before the first test because the port is served from another worktree.** Leave that server alone and run the suite on a free port from <RepositoryFact name="testServerFirstPort" /> to <RepositoryFact name="testServerLastPort" />, as [Playwright](/docs/tooling/playwright#running-beside-other-worktrees) shows.
+**Playwright stops before the first test because the port is served from another worktree.** Leave that server alone and run the suite on a free port from <RepositoryFact name="testServerFirstPort" /> to <RepositoryFact name="testServerLastPort" />, as [Playwright](/docs/testing/browser-tests#running-beside-other-worktrees) shows.
 
 **`test:coverage` fails on the threshold.** The report in `coverage/` lists the lines and branches no test reaches. Add a test, or delete a branch that cannot run ([Testing](/docs/conventions/testing)).
 

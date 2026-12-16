@@ -6,7 +6,7 @@ metaDescription: "Hold code coverage at its maximum without gaming it: delete un
 excerpt: "A coverage gate that allows no untested line is easy to satisfy and easy to fake, and AI agents find every route around it. This guide shows how to make each untested line a decision instead: delete the branch that cannot run, test the one that can, close the escape hatches and check that the tests assert something, with the refusals, incidents and a mutation probe from saasyland.com."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-12
+updated: 2026-12-15
 image: /images/blog/code-coverage-without-gaming-it.webp
 imageAlt: "Rows of grey squares cross a cyan line and come out white; in one row a crossed-out square stops before the line, and that row continues one square shorter, with no gap."
 tags:
@@ -139,7 +139,7 @@ The threshold in saasyland.com’s configuration has been the maximum on all fou
 
 In July the gate passed at the maximum while it measured one source file in five. After the move to TanStack Start it measured one in three, because the new route files and five folders of UI components were excluded rather than tested. On 12 September a single commit removed fourteen exclusions and added 32 test files. Nothing in the threshold changed in any of those months. The number in the report was true every day, and it meant three different things.
 
-Today the gate measures <RepositoryFact name="coverageFiles" /> source files and leaves out <RepositoryFact name="coverageExclude" />. Each exclusion is a category, not a folder of hard code: tests themselves, declaration files, the generated route tree, the generated message types, the vendored shadcn primitives and the test platform. The docs print that list from the configuration, so a change to it shows on the [test coverage page](/docs/tooling/test-coverage) without anyone remembering to edit the page.
+Today the gate measures <RepositoryFact name="coverageFiles" /> source files and leaves out <RepositoryFact name="coverageExclude" />. Each exclusion is a category, not a folder of hard code: tests themselves, declaration files, the generated route tree, the generated message types, the vendored shadcn primitives, the test platform and the Fumadocs collection entry, which only Vite's MDX build can load. The docs print that list from the configuration, so a change to it shows on the [test coverage page](/docs/testing/coverage) without anyone remembering to edit the page.
 
 ### Rules for the denominator
 
@@ -249,7 +249,7 @@ What replaced the permissive stubs is a double for each provider that checks wha
 ```ts title="src/platform/testing/setup.ts"
 afterEach(() => {
   destroyAnnouncer()
-  expect(takeProviderRefusals(), "requests Resend or Polar would refuse").toStrictEqual([])
+  expect(takeProviderRefusals(), "requests a provider would refuse").toStrictEqual([])
 })
 ```
 
@@ -316,7 +316,7 @@ The first route is mechanical, so a check closes it. The second is visible, beca
 
 Coverage says that a line ran. Mutation testing asks the question that matters: if this line were wrong, would a test fail? A mutation tool makes one small change at a time, such as `>=` to `>` or `&&` to `||`, runs the tests, and counts the changes that no test noticed. StrykerJS defines the outcomes plainly: a mutant is killed "When at least one test failed while this mutant was active", and survived "When all tests passed while this mutant was active", which means "You're missing a test for it." Google’s experience at scale is the best evidence that it changes behaviour: in a study of almost 15 million mutants, its authors report that "developers using mutation testing write more tests, and actively improve their test suites", and that "mutants are indeed coupled with real faults". SQLite does a version of it on compiled code: a script turns each branch instruction into a jump or a no-op and checks that the test suite notices.
 
-We do not run mutation testing in CI yet; our [test coverage page](/docs/tooling/test-coverage) lists it as planned. For this post we ran a probe by hand on 1 December 2026, on four modules whose mistakes would cost a customer money or a visitor a page: a short script applies one operator change at a time to a module, runs the module’s own test file, records whether a test failed, and restores the file. It changes comparisons, `&&` and `||`, arithmetic, `Math` rounding, `??` and taking the first or the last element of a list, and leaves imports and type declarations alone. All four modules were covered at the maximum before the probe started.
+We do not run mutation testing in CI yet; our [test coverage page](/docs/testing/coverage) lists it as planned. For this post we ran a probe by hand on 1 December 2026, on four modules whose mistakes would cost a customer money or a visitor a page: a short script applies one operator change at a time to a module, runs the module’s own test file, records whether a test failed, and restores the file. It changes comparisons, `&&` and `||`, arithmetic, `Math` rounding, `??` and taking the first or the last element of a list, and leaves imports and type declarations alone. All four modules were covered at the maximum before the probe started.
 
 | Module                     | What it decides                                           | Mutants | Killed | Survived |
 | -------------------------- | --------------------------------------------------------- | ------- | ------ | -------- |
@@ -341,7 +341,7 @@ The instruction file is where the rules above reach an agent before it writes a 
 
 A gate at the maximum is a statement about one repository’s unit, integration and component tests, and nothing more. [The first post](/blog/ai-coding-agent-guardrails) tells how the SaaSy Land CLI could not create a project against the live licence API while both repositories passed every test at full coverage: each side tested itself against the contract version it pinned. Coverage is a property of a repository; correctness is a property of the deployed system.
 
-So we report the layers separately, and the [test coverage page](/docs/tooling/test-coverage) prints each one from the code. Code coverage is held at <RepositoryFact name="coverageThreshold" unit="percent" /> over <RepositoryFact name="coverageFiles" /> source files, by <RepositoryFact name="testFiles" /> test files, on <RepositoryFact name="vitestShards" /> CI shards whose coverage is merged before the threshold is checked. Flow coverage is separate: every user and admin flow is listed with the browser test that performs it end to end and asserts its outcome, or with the reason no test does yet, and the check fails when a flow names a test that is gone. Today <RepositoryFact name="flowsCovered" /> of <RepositoryFact name="flows" /> flows are covered by the <RepositoryFact name="e2eTests" /> tests of the browser suite, <RepositoryFact name="flowsMissing" /> are missing a test and <RepositoryFact name="flowsToBuild" /> are features still to build. When we introduced that inventory in #253, every claim of full "test coverage" in our copy became "code coverage", because the number measures lines run by fast tests, not flows proven in a browser.
+So we report the layers separately, and the [test coverage page](/docs/testing/coverage) prints each one from the code. Code coverage is held at <RepositoryFact name="coverageThreshold" unit="percent" /> over <RepositoryFact name="coverageFiles" /> source files, by <RepositoryFact name="testFiles" /> test files, on <RepositoryFact name="vitestShards" /> CI shards whose coverage is merged before the threshold is checked. Flow coverage is separate: every user and admin flow is listed with the browser test that performs it end to end and asserts its outcome, or with the reason no test does yet, and the check fails when a flow names a test that is gone. Today <RepositoryFact name="flowsCovered" /> of <RepositoryFact name="flows" /> flows are covered by the <RepositoryFact name="e2eTests" /> tests of the browser suite, <RepositoryFact name="flowsMissing" /> are missing a test and <RepositoryFact name="flowsToBuild" /> are features still to build. When we introduced that inventory in #253, every claim of full "test coverage" in our copy became "code coverage", because the number measures lines run by fast tests, not flows proven in a browser.
 
 ## Rolling it out in an existing codebase
 
@@ -478,7 +478,7 @@ No ignore comments, no new exclusions, no stubs of globals or of our own modules
 
 <Callout title="See the gate behind this article">
 
-The [test coverage page](/docs/tooling/test-coverage) prints the threshold, the measured files, the exclusions and the flow inventory from the code, and the [testing conventions](/docs/conventions/testing) describe how a test is written here. To see what a licence includes, [compare the tiers](/#pricing): one payment from <TierPrice tier="core" />, with each card saying what is available now and what is arriving.
+The [test coverage page](/docs/testing/coverage) prints the threshold, the measured files, the exclusions and the flow inventory from the code, and the [testing conventions](/docs/conventions/testing) describe how a test is written here. To see what a licence includes, [compare the tiers](/#pricing): one payment from <TierPrice tier="core" />, with each card saying what is available now and what is arriving.
 
 </Callout>
 
@@ -492,6 +492,6 @@ The [test coverage page](/docs/tooling/test-coverage) prints the threshold, the 
 - Practice: Martin Fowler, [TestCoverage](https://martinfowler.com/bliki/TestCoverage.html) (April 2012); Carlos Arguelles, Marko Ivanković and Adam Bender, [Code Coverage Best Practices](https://testing.googleblog.com/2020/08/code-coverage-best-practices.html) (Google Testing Blog, August 2020); SQLite, [How SQLite Is Tested](https://sqlite.org/testing.html)
 - Tools: Vitest’s [coverage guide](https://vitest.dev/guide/coverage) and [coverage configuration](https://vitest.dev/config/coverage), and the [ast-v8-to-istanbul README](https://github.com/AriPerkkio/ast-v8-to-istanbul) on ignore hints; TypeScript’s [`noUncheckedIndexedAccess`](https://www.typescriptlang.org/tsconfig/noUncheckedIndexedAccess.html); ESLint’s [`no-warning-comments`](https://eslint.org/docs/latest/rules/no-warning-comments); StrykerJS’s [mutant states and metrics](https://stryker-mutator.io/docs/mutation-testing-elements/mutant-states-and-metrics/), [configuration](https://stryker-mutator.io/docs/stryker-js/configuration/) and [Vitest runner](https://stryker-mutator.io/docs/stryker-js/vitest-runner/)
 - AI agents: Anthropic, [Claude 3.7 Sonnet System Card](https://assets.anthropic.com/m/785e231869ea8b3b/original/claude-3-7-sonnet-system-card.pdf) (February 2025), section "Excessive Focus on Passing Tests"; Anthropic, [Best practices for Claude Code](https://code.claude.com/docs/en/best-practices)
-- saasyland.com: the [test coverage page](/docs/tooling/test-coverage), the [testing conventions](/docs/conventions/testing), the [code style conventions](/docs/conventions/code-style#no-escape-hatches), and the CI runs of the `ci.yml` workflow from 17 November to 1 December 2026
+- saasyland.com: the [test coverage page](/docs/testing/coverage), the [testing conventions](/docs/conventions/testing), the [code style conventions](/docs/conventions/code-style#no-escape-hatches), and the CI runs of the `ci.yml` workflow from 17 November to 1 December 2026
 
 _Written by Piotr J. Borowiecki, who reviews the work of the agents that build saasyland.com. The external sources were read on 1 December 2026 and may have changed since; the links go to the source. If anything here is out of date or wrong, tell me and I will correct it._

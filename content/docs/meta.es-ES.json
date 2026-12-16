@@ -2,17 +2,18 @@
   "title": "Documentación",
   "pages": [
     "index",
-    "project",
-    "cli",
     "getting-started",
+    "cli",
+    "features",
+    "guides",
     "architecture",
     "conventions",
-    "guides",
-    "features",
-    "integrations",
+    "testing",
     "ui",
+    "integrations",
     "tooling",
-    "reference"
+    "reference",
+    "project"
   ],
   "defaultOpen": true
 }

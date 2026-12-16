@@ -20,15 +20,15 @@ bun run deps:update
 1. `vp migrate` z najnowszego wystarczająco starego wydania Vite+, gdy jest nowsze niż `vite-plus` w `package.json`, co podnosi razem wersje `vite-plus`, aliasu `vite` i `vitest`;
 2. `bun update --latest` dla każdej zależności zadeklarowanej z zakresem `^` lub `~`, co przenosi ją na najnowsze wystarczająco stare wydanie, także nową wersję główną, i zachowuje zakres;
 3. `bun run skills:update`, które przenosi [umiejętności agentów](/docs/tooling/agent-skills) na najnowsze commity ich źródeł i zapisuje wersje pakietów, które opisują;
-4. `scripts/github-actions.ts`, który przez `git ls-remote` czyta tagi wydań repozytorium każdej akcji z `.github/workflows/` i `.github/actions/`, wybiera najnowsze stabilne wydanie, przy tagu z adnotacją sięga do jego commita i przepisuje każde `uses:` na ten commit i tag ([CI/CD](/docs/tooling/ci-cd)).
+4. `scripts/github-actions.ts`, który przez `git ls-remote` czyta tagi wydań repozytorium każdej akcji z `.github/workflows/` i `.github/actions/`, wybiera najnowsze stabilne wydanie, przy tagu z adnotacją sięga do jego commita i przepisuje każde `uses:` na ten commit i tag ([CI/CD](/docs/testing/ci)).
 
-Wersji przypiętych dokładnie nie rusza, bo każda ma swój powód opisany na tej stronie, a na końcu wymienia każdy przypięty pakiet, który ma nowsze wydanie. `bun run check` kończy się błędem, jeśli pakiet opisany przez umiejętność zmienił wersję od ostatniego `skills:update`, więc zależności i umiejętności nie mogą się rozjechać. Co tydzień workflow `updates.yml` wypisuje dostępne aktualizacje w jednym zgłoszeniu na GitHubie; zobacz [CI/CD](/docs/tooling/ci-cd#updates).
+Wersji przypiętych dokładnie nie rusza, bo każda ma swój powód opisany na tej stronie, a na końcu wymienia każdy przypięty pakiet, który ma nowsze wydanie. `bun run check` kończy się błędem, jeśli pakiet opisany przez umiejętność zmienił wersję od ostatniego `skills:update`, więc zależności i umiejętności nie mogą się rozjechać. Co tydzień workflow `updates.yml` wypisuje dostępne aktualizacje w jednym zgłoszeniu na GitHubie; zobacz [CI/CD](/docs/testing/ci#updates).
 
 Następnie dla każdego pakietu, który zmienił wersję:
 
 - Bun jest menedżerem pakietów i narzędziem do uruchamiania skryptów. `packageManager` w `package.json` (Bun <RepositoryFact name="bunVersion" />) to jedyne miejsce, w którym ustawia się jego wersję; CI odczytuje ją stamtąd. `bun.lock` jest zapisany w repozytorium.
 - Node pochodzi z `.nvmrc` (<RepositoryFact name="nodeVersion" />), a `engines.node` wymaga co najmniej tej wersji.
-- `bunfig.toml` ustawia `linker = "isolated"` w `[install]`, więc każdy pakiet widzi tylko pakiety, które deklaruje, w wersjach, które deklaruje, a nie to, co płaskie `node_modules` umieściłoby obok niego. Dzięki temu `eslint-plugin-sonarjs` ładuje TypeScript 6, od którego zależy, choć strona używa TypeScriptu 7, który nie zawiera już API kompilatora czytanego przez wtyczkę ([Lint i formatowanie](/docs/tooling/lint-format#sonarsource-rules)). Import pakietu, którego `package.json` nie deklaruje, kończy się też błędem, nawet gdy zainstalował go inny pakiet, więc każdy pakiet importowany przez kod jest zadeklarowaną zależnością.
+- `bunfig.toml` ustawia `linker = "isolated"` w `[install]`, więc każdy pakiet widzi tylko pakiety, które deklaruje, w wersjach, które deklaruje, a nie to, co płaskie `node_modules` umieściłoby obok niego. Dzięki temu `eslint-plugin-sonarjs` ładuje TypeScript 6, od którego zależy, choć strona używa TypeScriptu 7, który nie zawiera już API kompilatora czytanego przez wtyczkę ([Lint i formatowanie](/docs/testing/lint-and-format#sonarsource-rules)). Import pakietu, którego `package.json` nie deklaruje, kończy się też błędem, nawet gdy zainstalował go inny pakiet, więc każdy pakiet importowany przez kod jest zadeklarowaną zależnością.
 - Jedynym wyjątkiem jest `remotion/`, z własnym zestawem narzędzi npm, instalowanym tylko przy edycji filmów strony głównej. Jego `typescript` to najnowsze wydanie, które `typescript-eslint`, uruchamiający reguły lintera Remotion, akceptuje jako zależność peer, bo TypeScript 7 nie zawiera API kompilatora, z którego korzysta `typescript-eslint`. Pakiety, które współdzieli ze stroną, `@saasyland/stack`, `lucide-react`, `react`, `react-dom` i `use-intl`, są przypięte do najniższej wersji, jaką akceptuje `package.json` strony, bo filmy renderują pliki strony, które je importują, a `src/data/__test__/cli.test.ts` zgłasza błąd, gdy te wersje się różnią.
 
 ## Minimalny wiek wydania [#release-age]
@@ -92,7 +92,7 @@ Projekty, które zapisuje `saasyland init`, mają własne kopie łatek potrzebny
 
 ## Ostrzeżenia o podatnościach [#security-advisories]
 
-`bun run deps:audit` uruchamia `bun audit` dla zależności produkcyjnych w zadaniu `check` każdego pull requesta i każdej grupy scalania, a do tego co tydzień w `updates.yml` ([CI/CD](/docs/tooling/ci-cd#checks)). Kończy się błędem przy ostrzeżeniu o wadze <RepositoryFact name="auditBlockingSeverities" />, którego nie obejmuje żaden aktualny wyjątek, a ostrzeżenia o niższej wadze tylko wypisuje.
+`bun run deps:audit` uruchamia `bun audit` dla zależności produkcyjnych w zadaniu `check` każdego pull requesta i każdej grupy scalania, a do tego co tydzień w `updates.yml` ([CI/CD](/docs/testing/ci#checks)). Kończy się błędem przy ostrzeżeniu o wadze <RepositoryFact name="auditBlockingSeverities" />, którego nie obejmuje żaden aktualny wyjątek, a ostrzeżenia o niższej wadze tylko wypisuje.
 
 Alerty Dependabota obejmują `remotion/package-lock.json`, ale GitHub nie czyta `bun.lock`, więc sprawdzaj aplikację przez `bun audit`, a projekt wideo przez `npm audit` w `remotion/`. Usuwaj podatność najnowszym wydaniem pakietu, który wciąga podatny pakiet. Jeśli zakres wersji tego pakietu już dopuszcza poprawione wydanie, wystarczy odświeżyć lockfile: `bun update` albo `npm update` w `remotion/`.
 
@@ -134,4 +134,4 @@ Najpierw sprawdź, czy zadania nie wykonuje już pakiet obecny w `package.json`,
 
 - [Vite+](/docs/tooling/vite-plus)
 - [Skrypty projektu](/docs/tooling/scripts)
-- [CI/CD](/docs/tooling/ci-cd)
+- [CI/CD](/docs/testing/ci)

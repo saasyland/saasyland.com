@@ -26,7 +26,7 @@ export const CONTENT_PAGES = [
   { path: "/docs/project/changelog/page/2" },
   { path: "/docs/project/roadmap" },
   { path: "/docs/reference/routes" },
-  { path: "/docs/tooling/playwright" },
+  { path: "/docs/testing/browser-tests" },
   { path: "/docs/ui/data-grid" },
   { path: "/blog" },
   { path: "/blog/page/2" },

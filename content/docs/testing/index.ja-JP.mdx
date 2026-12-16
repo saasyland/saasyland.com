@@ -1,0 +1,44 @@
+---
+title: "コードをチェックする仕組み"
+description: "テストの各層、コミットフックから本番までの各チェックの実行場所、そして唯一の完了の定義です。"
+metaTitle: "テストと CI：すべての変更をチェックする仕組み"
+---
+
+すべての変更は同じ層のチェックを通ります。静的チェックと Vitest のプロジェクトはプルリクエストを開く前に実行し、CI でもう一度実行されます。ブラウザーのスイートはビルドした Worker を Chromium と WebKit で動かし、ジャーニースイートは毎晩プレビューでライセンスを購入します。このページでは、各チェックが実行される場所と、何をもって完了とするかを示します。各チェックの詳細は、この章の各ページで説明します。
+
+## テストの層 [#test-layers]
+
+| 層                                               | 実行するもの                                                                                           | ページ                                                                       |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| 静的チェック                                     | `bun run check`：フォーマット、リント、型、翻訳、ドキュメント、フロー一覧                              | [各チェックが強制すること](/docs/testing/checks)                             |
+| ユニットテスト、統合テスト、コンポーネントテスト | インメモリのバインディングと厳密なプロバイダーのテストダブルを相手に、Node と jsdom で動く Vitest      | [ユニットテスト、統合テスト、コンポーネントテスト](/docs/testing/unit-tests) |
+| ブラウザーテスト                                 | ビルドしたテスト用 Worker を相手に、Chromium と WebKit で動く Playwright                               | [ブラウザーテスト](/docs/testing/browser-tests)                              |
+| ジャーニースイート                               | プレビューを相手にした、Polar のサンドボックスでの実際の購入と公開済みの CLI                           | [ジャーニースイート](/docs/testing/journey-suite)                            |
+| カバレッジ                                       | 計測対象のコードのすべての行と、ユーザーと管理者のすべてのフロー、およびそれを実行するブラウザーテスト | [コードカバレッジとフローカバレッジ](/docs/testing/coverage)                 |
+
+## 各チェックが実行される場所 [#where-each-check-runs]
+
+1. **コミット時。** `pre-commit` フックが `bun run check:pre-commit` を実行します。これはクラス名のテーブルを生成し、コメント、翻訳、コンテンツ、用語集のチェックを実行し、ステージしたファイルを `vp staged` でフォーマットしてリントします。`prepare-commit-msg` フックは Conventional Commits の形式をチェックして絵文字を付け、`commit-msg` フックは AI の帰属表示を拒否します（[Git フック](/docs/testing/checks#git-hooks)）。
+2. **プルリクエストの前。** 下の[完了の定義](#definition-of-done)を実行します。
+3. **プルリクエストとマージキュー。** `ci.yml` が、依存関係のスキャンを含む `bun run check`、並列シャードでのカバレッジ付きの Vitest のプロジェクト、シナリオごとの `bun run check:features`、ビジュアルテストを含むブラウザーのスイート、Worker のアップロード、SBOM を実行します（[CI とマージキュー](/docs/testing/ci)）。
+4. **`main` へのプッシュ時。** `deploy.yml` は、キューがテストしたコミットをプレビューに、続いて本番にデプロイします。先に `ci.yml` のチェックを実行するのは、キューがテストしていないコミットの場合だけです（[デプロイとリリース](/docs/testing/deployments)）。
+5. **スケジュール。** `e2e-full.yml` は `main` へのプッシュのたびに WebKit を、スケジュール <RepositoryFact name="e2eFullSchedule" /> で両方のブラウザーを実行します。`journey.yml` はスケジュール <RepositoryFact name="journeySchedule" /> で[ジャーニースイート](/docs/testing/journey-suite)を実行し、`updates.yml` はスケジュール <RepositoryFact name="updatesSchedule" /> で依存関係の更新を報告してスキャンを実行します。時刻はすべて UTC です。
+
+## 完了の定義 [#definition-of-done]
+
+プッシュするブランチで、次のコマンドがこの順序ですべて終了コード 0 で終われば、その変更は完了です。
+
+```sh
+bun run check
+bun run test:coverage
+bun run build:test
+bunx playwright test e2e/specs/<spec>.spec.ts --project=chromium
+```
+
+`build:test` はユニットテストでは検証されない Cloudflare の完全なビルドを実行し、最後のコマンドは指定したスペックを Chromium で実行します。対象は、書いたり変更したりしたスペックと、触れたコードをカバーするスペックです。CI と同じく、`bun run test:e2e:pr` はすべてのスペックを Chromium で、`bun run test:e2e` は Chromium と WebKit で実行します。
+
+他のワークツリーもブラウザーのスペックを実行しているときは、自分専用のポートで実行します（[他のワークツリーと並行して実行する](/docs/testing/browser-tests#running-beside-other-worktrees)）。ドキュメントだけの変更ではブラウザーのスペックを省略できますが、ビルドは省略できません。プルリクエストには[変更履歴のエントリ](/docs/conventions/git-workflow#changelog-entries)を追加します。プルリクエストが完了するのは、CI がそのプルリクエストで成功し、`bun scripts/enqueue-pr.ts <number>` で入れたマージキューでもう一度成功したときです。手作業でマージすることはありません。
+
+## この章の内容
+
+<SectionPages />

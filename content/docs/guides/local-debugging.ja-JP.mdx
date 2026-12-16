@@ -50,10 +50,10 @@ bun run dev
 
 - 1 つのプロジェクトだけ、または影響を受けたテストだけを実行するには：`bun run test:unit`、`bun run test:component`、`bun run test:changed`、`bun run test:watch`。
 - Playwright：`bun run test:e2e:headed` はブラウザを表示し、`bun run test:e2e:ui` は UI モードを開きます。ローカルでの実行では、失敗したテストのトレースが保存され、失敗時には HTML レポートが開きます。
-- 別のサーバーが <RepositoryFact name="localServerOrigin" /> を使っているときや、別のワークツリーがスイートを実行しているときは、テストビルドの範囲内の空いているポートでブラウザーテストを実行します: `PLAYWRIGHT_BASE_URL=http://127.0.0.1:3027 bun run test:e2e:pr`。ポートの選び方は [Playwright](/docs/tooling/playwright#running-beside-other-worktrees) で説明しています。
+- 別のサーバーが <RepositoryFact name="localServerOrigin" /> を使っているときや、別のワークツリーがスイートを実行しているときは、テストビルドの範囲内の空いているポートでブラウザーテストを実行します: `PLAYWRIGHT_BASE_URL=http://127.0.0.1:3027 bun run test:e2e:pr`。ポートの選び方は [Playwright](/docs/testing/browser-tests#running-beside-other-worktrees) で説明しています。
 
 ## 関連ガイド
 
-- [テストを書く](/docs/guides/writing-tests)
+- [テストを書く](/docs/testing/writing-tests)
 - [データベースマイグレーション](/docs/guides/database-migrations)
 - [初回起動](/docs/getting-started/first-run)

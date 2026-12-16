@@ -9,7 +9,7 @@ metaDescription: "Formatador, linter, compilador e checagem de comentários: com
 
 ## O que as ferramentas garantem
 
-O oxlint executa as categorias `correctness`, `nursery`, `pedantic`, `perf`, `style` e `suspicious` como erros, com as regras com reconhecimento de tipos e a checagem de tipos ativadas. As categorias cobrem as regras dos seus plugins `unicorn`, `typescript`, `oxc`, `react`, `jsx-a11y`, `import` e `promise`, e as do `vitest` nos testes unitários ([Lint e formatação](/docs/tooling/lint-format#plugins)). Os limites que mais moldam o código:
+O oxlint executa as categorias `correctness`, `nursery`, `pedantic`, `perf`, `style` e `suspicious` como erros, com as regras com reconhecimento de tipos e a checagem de tipos ativadas. As categorias cobrem as regras dos seus plugins `unicorn`, `typescript`, `oxc`, `react`, `jsx-a11y`, `import` e `promise`, e as do `vitest` nos testes unitários ([Lint e formatação](/docs/testing/lint-and-format#plugins)). Os limites que mais moldam o código:
 
 | Regra                                   | Configuração                                                 | Efeito                                                                          |
 | --------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------- |
@@ -40,7 +40,7 @@ Os overrides são restritos e valem por arquivo: os testes e os helpers de teste
 
 `tsconfig.json` adiciona as flags estritas que mudam a forma de escrever código: `strict`, `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`, `noPropertyAccessFromIndexSignature`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, `noUnusedLocals` e `noUnusedParameters`. Uma leitura indexada pode ser `undefined`, uma propriedade opcional não pode receber `undefined` explicitamente, e uma assinatura de índice é lida como `record["key"]`.
 
-O formatador imprime sem ponto e vírgula, com aspas duplas, vírgulas finais e largura de <RepositoryFact name="printWidth" />. Ele também ordena os imports em grupos fixos, as classes do Tailwind em `className` e nas chamadas a `cn`, e os scripts do `package.json` pelo nome (`sortPackageJson: { sortScripts: true }`), então nunca ordene nenhum deles à mão: `vp check` falha quando um deles está fora de ordem. Veja [Lint e formatação](/docs/tooling/lint-format) para os comandos.
+O formatador imprime sem ponto e vírgula, com aspas duplas, vírgulas finais e largura de <RepositoryFact name="printWidth" />. Ele também ordena os imports em grupos fixos, as classes do Tailwind em `className` e nas chamadas a `cn`, e os scripts do `package.json` pelo nome (`sortPackageJson: { sortScripts: true }`), então nunca ordene nenhum deles à mão: `vp check` falha quando um deles está fora de ordem. Veja [Lint e formatação](/docs/testing/lint-and-format) para os comandos.
 
 ## Renderizar o que o servidor renderizou
 
@@ -176,6 +176,6 @@ Um componente chama `useTranslations` uma vez e dá ao resultado o nome `t`; vej
 
 ## Páginas relacionadas
 
-- [Lint e formatação](/docs/tooling/lint-format)
+- [Lint e formatação](/docs/testing/lint-and-format)
 - [Componentes e estilização](/docs/conventions/components)
 - [Arquivos e nomenclatura](/docs/conventions/files-and-naming)

@@ -113,8 +113,8 @@ export const ROUTES = {
       ROADMAP: "/docs/project/roadmap",
       SECURITY_POLICY: "/docs/project/security-policy",
     },
-    TOOLING: {
-      TEST_COVERAGE: "/docs/tooling/test-coverage",
+    TESTING: {
+      COVERAGE: "/docs/testing/coverage",
     },
   },
   FEATURES: "/features",

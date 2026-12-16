@@ -14,8 +14,7 @@
     "caching-and-ssr",
     "api-layer",
     "security-model",
-    "i18n-architecture",
-    "testing-architecture"
+    "i18n-architecture"
   ],
   "icon": "Network"
 }

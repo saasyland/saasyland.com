@@ -29,6 +29,7 @@ import {
   collectRepositoryFacts,
   collectSeededAccounts,
   collectSonarTypeAwareRules,
+  readCheckSteps,
   readPublishedCourses,
   repositoryFacts,
 } from "~/scripts/repository-facts"
@@ -274,6 +275,14 @@ describe("REPOSITORY_FACTS", () => {
 
   it("counts at least one browser test in every spec file", () => {
     expect(REPOSITORY_FACTS.e2eTests).toBeGreaterThanOrEqual(REPOSITORY_FACTS.e2eSpecs)
+  })
+
+  it("lists the steps of bun run check in their order, each a script of package.json or vp check", () => {
+    expect(
+      readCheckSteps()
+        .map((step) => (step in packageJson.scripts ? `bun run ${step}` : step))
+        .join(" && "),
+    ).toBe(packageJson.scripts.check)
   })
 
   it("reads the toolchain versions from .nvmrc and packageManager", () => {

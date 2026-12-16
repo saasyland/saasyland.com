@@ -10,7 +10,6 @@
     "forms-and-validation",
     "server-functions",
     "i18n-messages",
-    "writing-tests",
     "database-migrations",
     "email-templates",
     "theming-and-branding",

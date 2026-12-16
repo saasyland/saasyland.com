@@ -1,0 +1,44 @@
+---
+title: "Wie der Code geprüft wird"
+description: "Die Testebenen, wo jede Prüfung läuft, vom Commit-Hook bis zur Produktion, und die eine Definition of Done."
+metaTitle: "Tests und CI: wie jede Änderung geprüft wird"
+---
+
+Jede Änderung durchläuft dieselben Prüfebenen. Statische Prüfungen und die Vitest-Projekte laufen, bevor du einen Pull-Request öffnest, und noch einmal in der CI, die Browser-Suite führt den gebauten Worker in Chromium und WebKit aus, und die Journey-Suite kauft jede Nacht eine Lizenz auf Preview. Diese Seite zeigt, wo jede Prüfung läuft und wann eine Änderung fertig ist; die Seiten dieses Abschnitts erklären jede einzelne.
+
+## Testebenen [#test-layers]
+
+| Ebene                                     | Was sie ausführt                                                                                           | Seite                                                                 |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Statische Prüfungen                       | `bun run check`: Formatierung, Lint, Typen, Übersetzungen, die Dokumentation und das Ablaufinventar        | [Was jede Prüfung erzwingt](/docs/testing/checks)                     |
+| Unit-, Integrations- und Komponententests | Vitest in Node und jsdom, gegen Bindings im Arbeitsspeicher und strikte Test-Doubles der Anbieter          | [Unit-, Integrations- und Komponententests](/docs/testing/unit-tests) |
+| Browsertests                              | Playwright gegen den gebauten Test-Worker, in Chromium und WebKit                                          | [Browsertests](/docs/testing/browser-tests)                           |
+| Journey-Suite                             | Ein echter Kauf in der Polar-Sandbox und die veröffentlichte CLI, gegen Preview                            | [Journey-Suite](/docs/testing/journey-suite)                          |
+| Abdeckung                                 | Jede Zeile des gemessenen Codes und jeder Nutzer- und Admin-Ablauf mit dem Browsertest, der ihn durchläuft | [Code- und Ablaufabdeckung](/docs/testing/coverage)                   |
+
+## Wo jede Prüfung läuft [#where-each-check-runs]
+
+1. **Beim Commit.** Der Hook `pre-commit` führt `bun run check:pre-commit` aus, das die Klassennamen-Tabellen erzeugt, die Prüfungen für Kommentare, Übersetzungen, Inhalte und das Glossar ausführt und die gestagten Dateien mit `vp staged` formatiert und lintet. Der Hook `prepare-commit-msg` prüft das Format der Conventional Commits und ergänzt das Emoji, und der Hook `commit-msg` weist KI-Attribution zurück ([Git-Hooks](/docs/testing/checks#git-hooks)).
+2. **Vor einem Pull-Request.** Du führst die [Definition of Done](#definition-of-done) unten aus.
+3. **Bei einem Pull-Request und in der Merge-Queue.** `ci.yml` führt aus: `bun run check` samt Audit der Abhängigkeiten, die Vitest-Projekte mit Abdeckung auf parallelen Shards, `bun run check:features` für jedes Szenario, die Browser-Suite mit den visuellen Tests, den Upload des Workers und die SBOM ([CI und die Merge-Queue](/docs/testing/ci)).
+4. **Auf `main`.** `deploy.yml` deployt den Commit, den die Queue getestet hat, zuerst auf Preview und dann in die Produktion; die Prüfungen von `ci.yml` führt es vorher nur für einen Commit aus, den die Queue nicht getestet hat ([Deployments und Releases](/docs/testing/deployments)).
+5. **Nach Zeitplan.** `e2e-full.yml` testet bei jedem Push auf `main` in WebKit und nach dem Zeitplan <RepositoryFact name="e2eFullSchedule" /> in beiden Browsern, `journey.yml` führt die [Journey-Suite](/docs/testing/journey-suite) nach dem Zeitplan <RepositoryFact name="journeySchedule" /> aus, und `updates.yml` meldet Updates der Abhängigkeiten und führt das Audit nach dem Zeitplan <RepositoryFact name="updatesSchedule" /> aus, alle Zeiten in UTC.
+
+## Definition of Done [#definition-of-done]
+
+Eine Änderung ist fertig, wenn diese Befehle auf dem Branch, den du pushst, in dieser Reihenfolge mit dem Exit-Code 0 enden:
+
+```sh
+bun run check
+bun run test:coverage
+bun run build:test
+bunx playwright test e2e/specs/<spec>.spec.ts --project=chromium
+```
+
+`build:test` führt den vollständigen Cloudflare-Build aus, den die Unit-Tests nicht abdecken, und der letzte Befehl führt die Specs, die du angibst, in Chromium aus: die, die du geschrieben oder geändert hast, und die, die den Code abdecken, den du berührt hast. `bun run test:e2e:pr` führt jede Spec in Chromium aus und `bun run test:e2e` in Chromium und WebKit, wie es die CI tut.
+
+Führe die Browser-Specs auf einem eigenen Port aus, wenn andere Worktrees gleichzeitig ihre ausführen ([Neben anderen Worktrees ausführen](/docs/testing/browser-tests#running-beside-other-worktrees)). Eine reine Dokumentationsänderung darf die Browser-Specs auslassen, den Build nicht. Der Pull-Request bringt seinen [Changelog-Eintrag](/docs/conventions/git-workflow#changelog-entries) mit und ist fertig, sobald die CI für ihn grün ist und danach auch in der Merge-Queue, in die ihn `bun scripts/enqueue-pr.ts <number>` stellt; nichts wird von Hand gemergt.
+
+## In diesem Kapitel
+
+<SectionPages />

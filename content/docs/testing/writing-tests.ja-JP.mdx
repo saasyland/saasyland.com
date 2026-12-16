@@ -1,0 +1,103 @@
+---
+title: "テストを書く"
+description: "ユースケース、プロバイダーの呼び出し、認証フロー、コンポーネント、ブラウザーのスペックをテストする方法と、負荷の高いマシンでもテストを速く保つ方法です。"
+metaTitle: "テストの書き方：ユースケース、コンポーネント、スペック"
+---
+
+このページでは、コードの種類ごとのテスト方法を示します。Vitest のプロジェクトとそれが動くプラットフォームは[ユニットテスト、統合テスト、コンポーネントテスト](/docs/testing/unit-tests)で、Playwright のスイートは[ブラウザーテスト](/docs/testing/browser-tests)で、すべてのテストが従うルールは[テスト](/docs/conventions/testing)で説明します。
+
+テストには、ソースファイルに合わせた名前を付けます。`category.zod.ts` は `__test__/category.zod.test.ts` でカバーします。
+
+## ユースケースをテストする
+
+`src/modules/category/use-cases/__test__/create-category.test.ts` から抜粋したものです。
+
+```ts
+import { describe, expect, it, vi } from "vite-plus/test"
+
+import { executeMutation } from "~/src/platform/testing/lib/query"
+
+import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import type { auth } from "~/src/integrations/better-auth/auth.server"
+import * as authServer from "~/src/integrations/better-auth/auth.server"
+
+import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { CATEGORY_KIND } from "~/src/modules/category/category.constants"
+import { createCategoryMutation } from "~/src/modules/category/use-cases/create-category"
+
+const getSessionMock = vi.hoisted(() => vi.fn<(typeof auth.api)["getSession"]>())
+
+vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
+
+describe("create-category", () => {
+  it("returns a domain error when the caller is not an admin", async () => {
+    vi.spyOn(authServer.auth.api, "getSession").mockImplementation(getSessionMock)
+    getSessionMock.mockResolvedValue(
+      createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER, userId: "01900000-0000-7000-8000-000000000001" }),
+    )
+
+    await expect(executeMutation(createCategoryMutation, { kind: CATEGORY_KIND.CATEGORY, name: "SaaS Plans" })).rejects.toThrow(
+      ERROR_CODES.FORBIDDEN,
+    )
+  })
+})
+```
+
+ユースケースのすべての結果をテストします。成功、それぞれの `AppError` コード、セッションがない場合、権限がない場合です。ドメイン値とエラーコードは、文字列を繰り返し書かず、定数（`CATEGORY_KIND`、`ERROR_CODES`）から取得します。
+
+## Resend と Polar を相手にテストする
+
+Resend や Polar の SDK はモックしないでください。リクエストを送信するコードを呼び出し、テストダブルが受け取った内容をアサートします。`mocks/resend.ts` の `getSentEmails(recipient)` は、配信されたメールを、レンダリングされた HTML と冪等性キーとともに返します。`mocks/polar.ts` は購入セッション、注文、ライセンスキーを保持し、その関数が購入を先に進めます。`payPolarCheckout`、`grantPolarLicenseKey`、`refundPolarOrder`、`revokePolarLicenseKey`、`activatePolarLicenseKey` です。`src/modules/license/__test__/license-purchase.integration.test.ts` から抜粋したものです。
+
+```ts
+const buyer = await signUpAndVerify()
+const order = await paidOrder(buyer, LICENSE_TIER.COMPLETE)
+
+expect(await deliver(LICENSE_WEBHOOK_EVENTS.onOrderPaid, order)).toBe(HTTP_STATUS.OK)
+expect(await currentLicense(buyer)).toMatchObject({ status: LICENSE_STATUS.ACTIVE, tier: LICENSE_TIER.COMPLETE })
+```
+
+`paidOrder` は本物の `startCheckout` で購入セッションを開始し、テストダブルの中で支払いを済ませます。`deliver` は `lib/polar.ts` の `signedPolarWebhook` でイベントに署名し、Better Auth の Polar エンドポイントに POST して、レスポンスのステータスを返します。そのため、署名の検証、プラグイン、`license.webhooks.ts` のハンドラーがすべて実行されます。プロバイダーの障害をアプリがどう扱うかをテストするには、`resend.utils.test.ts` と同じように、1 つのリクエストだけにプロバイダーのエラーで応答します（`vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(Response.json(error, { status }))`）。
+
+テストダブルが販売するのは、各機能が `__test__/fixtures/<feature>.polar-catalogue.ts` で投入したものだけです。ライセンス機能なら、そのプランと、プランごとのライセンスキーの特典です。別の商品をテストするときは、先に `seedPolarCatalogue` でその商品を投入します。ID、名前、通貨の最小単位で表した価格とその通貨、請求間隔（買い切りなら `null`）を指定し、`createPolarOrder({ externalCustomerId, productId })` でその商品の注文を記録します。`createGuestPolarOrder({ email, name, productId })` は外部 ID のない顧客の注文を記録し、`setPolarCustomerExternalId(customerId, externalId)` は Polar と同じようにその顧客に外部 ID を保存します。そのため、テストダブルが返す注文はアカウントを指しますが、それより前に組み立てたイベントは古い顧客のままです。`src/integrations/polar/__test__/polar.webhooks.integration.test.ts` は、この方法でアカウントに対応しない注文を復旧します。テストダブルは次のテストの前にその商品を忘れます。`src/platform/testing/__test__/providers.test.ts` は、この方法で月額プランの購入セッションを開きます。 ダブルはサブスクリプションを提供しません。サブスクリプションのイベントを配信するテストは、`polar.webhooks.integration.test.ts` のように、繰り返し間隔のある商品について `lib/polar.ts` の `polarSubscription({ customer, product, status })` でサブスクリプションを組み立てます。
+
+## 認証フローをテストする
+
+認証のスイートは、`auth.server.ts` の本物の `auth` に対して実行されます。`src/integrations/better-auth/__test__/fixtures/auth.harness.ts` は、訪問者と同じ手順でアカウントを作成します。`signUp`、`verifyEmail`（配信されたメール内のトークンをたどり、それによって開始されたセッションを返します）、`signIn`、`signUpAndVerify` です。`browserHeaders()` はリクエストごとに専用の `CF-Connecting-IP` を付けるため、あるテストが別のテストの許容回数を使い切ることなく、本番環境と同じように Better Auth のレート制限が適用されます。Better Auth がバックグラウンドで送信するメールを読む前に、`flushWaitUntil()` を await してください。
+
+## コンポーネントをテストする
+
+コンポーネントのテストは、`messages/en-US` の実際のメッセージを使ってレンダリングし、ミューテーションオプションを提供するユースケースのモジュールをモックして、Testing Library と `userEvent` で UI を操作します。処理中の状態をテストするには、`Promise.withResolvers()` でモックしたリクエストを保留したままにして処理中の UI をアサートし、その後 `act` 内で解決してアイドル状態の UI をアサートします。時間をおいて変化するコンポーネントは、実際の時間を待つのではなく、`src/platform/testing/lib/clock.ts` の `controlTimers()` でテストします。これはそのテストの間だけタイマーを模擬のものに置き換え、タイマーを進める `userEvent` を返します。時計は `passTime(ms)` で `act` の中で進めます。フィールドへの入力には `src/platform/testing/lib/fill.ts` の `fill` を使います。ルートのテストの `QueryClient` はローダーが取得したデータを新鮮な状態に保つ（`staleTime: Infinity`）ため、マシンのレンダリング速度によってクエリの実行回数が変わることはありません。完全な例は `src/presentation/components/custom/__test__/newsletter-form.component.test.tsx` です。ルートのテストではルートにローダーデータを渡し、ローダー自体は `node` テストで `getRouter()` を通して検証します。`src/routes/__test__/marketing-routes.component.test.tsx` と `marketing-loaders.test.ts` がその両側の例です。
+
+## 負荷の高いマシンでのテスト
+
+Vitest のタイムアウトと `waitFor`・`findBy*` の 1 秒の猶予は実時間で数えるため、振る舞いに必要のない処理をするテストやタイマーを待つテストは、何も壊れていなくても負荷の高いマシンで失敗します。既定のタイムアウトはそのままにし、遅いテストは処理を減らすように直します。
+
+- **多数のファイルにまたがるチェックはファイルごとに 1 つのテストにします。** `check-content.test.ts` は `it.each(sourcePages())` で英語の各ページについて `pageProblems` を実行し、差分があればそのページ名を示します。
+- **コンポーネントが Suspense で待つものは描画の前に読み込みます。** 翻訳では `preloadNamespaces` が、`revenue-chart.component.test.tsx` の遅延読み込みのグラフでは `TimeSeriesBars.preload()` がこれを行います。読み込みそのものを確かめるテストでは、`translations-provider.component.test.tsx` のように `act` の中で解決します。`act` の外で再開したコンテンツは、React が表示を遅らせたあと、実際のタイマーで初めて現れるため、テストはそれをポーリングすることになります。
+- **コンポーネントを読み込み直さず、モジュールを一度だけ置き換えます。** `affiliate-referral.component.test.tsx` は `AFFILIATE_PROGRAM` を一度だけモックし、各テストで値を設定します。`vi.resetModules()` のあとにコンポーネントを読み込み直すと、そのインポートグラフ全体がテストの中で評価し直されます。
+- **すべてのテストが読むフィクスチャはファイルごとに一度だけ作ります。** `getTestMessages` のメッセージがその例です。
+- **キー入力そのものを確かめるのでなければ、フォームには `user.paste` で入力します。** `src/platform/testing/lib/fill.ts` の `fill` はフィールドをクリックして貼り付けます。`user.type` は 1 文字ごとにフォームの検証と描画を実行します。
+- **デバウンスやポーリングを待つテストは、待つ代わりに時計を進めます。** `src/platform/testing/lib/clock.ts` の `controlTimers()` はそのテストの間だけタイマーを模擬のものに置き換え、タイマーは実時間に合わせて進み続けます。`passTime(ms)` はコンポーネント自身の定数の分だけ `act` の中で時計を進めます。`DataGrid` の検索のテストは `DATA_GRID_TYPING_DELAY_MS`、ライセンスのページのテストは `LICENSE_POLL_MS.KEY` の分だけ進めます。実際の遅延を待つテストはその時間を何もせずに過ごし、負荷の高いマシンではその時間がさらに延びます。
+- **長い選択肢のリストは安く再描画できるようにします。** `preferences-card.tsx` のタイムゾーンのコンボボックスは選択肢をメモ化した `items` として `ComboboxList` に渡すので、フォームが再描画されても React Aria はそれを再利用します。
+
+## ブラウザテスト
+
+Playwright のスペックは `e2e/specs` に、ページオブジェクトは `e2e/pages` に、フィクスチャは `e2e/fixtures` にあります。これらは、`.cloudflare/test-state` にあるローカルの D1、KV、R2、そして `e2e/data/accounts.ts` のシード済みアカウントを使い、ビルド済みのテスト用アプリケーションに対して実行されます。ローカルでは、Playwright がそのアプリケーションのマイグレーション、シード、ビルド、起動を自ら行います。
+
+```sh
+bun run test:e2e:install
+bun run test:e2e
+bun run test:e2e:smoke
+bun run test:e2e:ui
+```
+
+テスト用の Worker は同じプロバイダーのテストダブルをインストールし、送信されたメールを記録するため、スペックは `/__test/emails?to=<address>` から認証リンクを読み取れます。`e2e/fixtures/license.ts` の `deliverPaidOrder` は、統合テストのスイートのイベントと同じように署名した、完全な `order.paid` イベントを POST します。設定、ポート、スイートのファイル構成、ビジュアルテストについては[ブラウザーテスト](/docs/testing/browser-tests)を参照してください。
+
+## 関連ページ
+
+- [ユニットテスト、統合テスト、コンポーネントテスト](/docs/testing/unit-tests)
+- [ブラウザーテスト](/docs/testing/browser-tests)
+- [テスト](/docs/conventions/testing)
+- [コードをチェックする仕組み](/docs/testing)

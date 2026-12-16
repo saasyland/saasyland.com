@@ -1,0 +1,70 @@
+---
+title: "ユニットテスト、統合テスト、コンポーネントテスト"
+description: "Vitest のプロジェクト、インメモリのバインディングとプロバイダーのテストダブルを備えたテストプラットフォーム、統合テストのスイート、カバレッジのゲートです。"
+metaTitle: "Vitest のユニットテスト、統合テスト、コンポーネントテスト"
+---
+
+Vite+ は `vite.config.ts` の設定で Vitest を実行します。テストは対象のコードと同じ場所にある `__test__` フォルダーに置き、API は `vite-plus/test` からインポートします。
+
+| プロジェクト  | ファイル                                         | 環境                                                                                     |
+| ------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| `node`        | `*.test.ts` と `*.test.tsx`（下の 2 種類を除く） | Node                                                                                     |
+| `integration` | `*.integration.test.ts`                          | Node、タイムアウト <RepositoryFact name="integrationTestTimeoutSeconds" unit="second" /> |
+| `component`   | `*.component.test.ts(x)`                         | jsdom                                                                                    |
+
+```sh
+bun run test
+bun run test:unit
+bun run test:integration
+bun run test:component
+bun run test:watch
+bun run test:changed
+bun run test:coverage
+```
+
+`bun test` ではなく `bun run test` を使ってください。Bun 独自のテストランナーは、Vitest のプロジェクト、環境、セットアップファイルを無視します。
+
+## テストプラットフォーム
+
+`src/platform/testing/` には共通の配線がまとめられています。それ以外はすべて、所有するコードと同じ場所に置かれます。
+
+- `setup.ts` は jest-dom のマッチャーと共通のフックを登録します。
+- `mocks/cloudflare.ts` は `cloudflare:workers` を置き換えます。D1 はチェックイン済みのすべてのマイグレーションを適用したインメモリの `node:sqlite` データベース、KV はインメモリのマップ、R2 の各バケット（`MEDIA` と `BUNDLES`）は範囲指定とページ単位の一覧に対応したインメモリのストアです。
+- `mocks/cache.ts` は、メディア配信のテスト用に Workers のキャッシュをスタブする `createEdgeCache` をエクスポートします。
+- `lib/server-function.ts` は、TanStack の本物のミドルウェアとバリデーションのパイプラインを通してサーバー関数を呼び出します。これは `node` と `integration` プロジェクトでの動作です。`component` プロジェクトでは jsdom がブラウザにあたるため、サーバー関数は失敗します。
+- `lib/render.tsx` は、本物の QueryClient とルーターを使ってコンポーネントを描画します。
+- コードが呼び出す各プロバイダーには、プロバイダーごとのリストにまとめた厳密なテストダブルがあります。Analytics Engine の SQL API は `mocks/analytics-engine.ts`、GitHub、Google、Have I Been Pwned は `mocks/auth.providers.ts`、GitHub App の API は `mocks/github.ts`、Polar は `mocks/polar.ts`、Resend は `mocks/resend.ts` にあります。`mocks/providers.ts` の `DOUBLES` が各リストをインポートし、`fetch` をそれらに振り向けます。`setup.ts` はすべてのテストにこれらをインストールし、プロバイダーが拒否するリクエストを送ったテストを失敗させます。Playwright のテスト用 Worker（`worker.ts`）もこれらをインストールします。
+- `lib/polar.ts` は、統合テストのスイートとブラウザテストのスイートのために、Polar のモデルを生成し、Webhook に署名します。
+
+外部のメール、OAuth、決済の呼び出しがテストプロセスの外に出ることはありません。
+
+## プロバイダーのテストダブル
+
+`setup.ts` は各テストの前に `fetch` を置き換えます。そのため、アプリ自身の SDK クライアントは、本物のリクエストをネットワークではなく、`src/platform/testing/mocks/providers.ts` の `DOUBLES` が挙げるテストダブルに送信します。Resend と Polar のテストダブルを例に、その仕組みを示します。
+
+- プロバイダーと同じ項目をチェックします。API キーまたはアクセストークン、エンドポイントとメソッド、ボディまたはクエリを、SDK 自身のリクエストモデル（`EmailApiOptions`、`models.CheckoutCreate`、`models.LicenseKeyDeactivate`）に合わせて型付けした厳密な Zod スキーマで検証します。Polar のテストダブルは、組織に存在しない商品も、別の商品に付けたチェックアウト価格や Polar の最低価格を下回るチェックアウト価格も拒否します。
+- プロバイダーと同じように応答します。Resend は、同じ `Idempotency-Key` が繰り返されると二重に送信せずに最初の結果を返し、そのキーが別のメールとともに再び届くと 409 を返します。Polar は完全な `models.Checkout`、`models.Order`、`models.LicenseKeyWithActivations` オブジェクトを返し、保持していない注文やキーには 404 を返します。
+- Polar のダブルは、各機能が販売する商品とライセンスキー特典を提供します。それぞれのモジュールの `__test__/fixtures/<feature>.polar-catalogue.ts` にあり、`src/platform/testing/mocks/polar.ts` の `CATALOGUES` がインポートします。商品は ID、名前、通貨の最小単位で表した価格とその通貨、請求間隔からなり、買い切りの商品には請求間隔がありません。テストダブルはリセットのたびにカタログを投入し直すため、テストが `seedPolarCatalogue` で追加した月額プランなどの商品は、次のテストには残りません。
+- ライセンスの機能のカタログ。プランごとの商品は ID を `POLAR_PRODUCT_IDS`、価格を `LICENSE_TEST_PRICES`（`src/modules/license/__test__/fixtures/polar-product.ts`）から取り、商品ごとのライセンスキーの特典はアクティベーション数の上限を `LICENSE_ACTIVATION_LIMITS` から取り、`LICENSE_TEST_REGIONAL_BANDS` の区分ごとに地域割引が 1 つあります。サイトは Polar から読み取るのと同じように、このカタログから価格を読み取ります。チェックアウトは `prices` に商品の固定価格を独自に指定でき、注文ではその価格が請求されます。
+- プロバイダーが拒否するリクエストや、アプリが呼び出さないエンドポイントへのリクエストは記録され、アプリがそのエラーを捕捉した場合でも、共通の `afterEach` がテストを失敗させます。
+
+## 統合テストのスイート [#integration-suites]
+
+`*.integration.test.ts` ファイルは、インメモリの D1 とプロバイダーのテストダブルを相手に、サーバー側のフロー全体を検証します。
+
+- Better Auth のスイートは、`auth.server.ts` の本物の `auth` に対して実行され、そのプラグイン、フック、レート制限、メール送信処理もすべて含まれます。`__test__/fixtures/auth.harness.ts` は、ブラウザが送るのと同じヘッダーでサインアップ、メール認証、サインインを行い、各トークンを Resend のテストダブルが配信したメールから読み取ります。
+- `license-purchase.integration.test.ts` は決済とライセンスをカバーします。購入セッションの作成（プラン、国ごとの、ドル未満を切り捨てた地域価格、同意と言語、紹介情報のメタデータ、有効なライセンスがある場合の拒否）、アップグレード（支払い済みの額を差し引いた価格、差額の購入セッション、同じキーでのプランとアクティベーション数の上限の変更、アップグレードの注文自体のキーの無効化、返金されたアップグレードの巻き戻し）、続いて Better Auth の Polar エンドポイントを通る署名付きの `order.paid`、`benefit_grant.created`、`order.refunded`（一部返金と全額返金）、`benefit_grant.revoked` Webhook（順序の入れ替わり、二重配信、不正な署名を含む）、購入確認メール、そしてライセンスのアクティベーションの一覧表示と解除です。
+- `license.api.integration.test.ts` は [CLI ライセンス API](/docs/features/cli-licence-api) をカバーします。本物の Webhook ハンドラーを通じて購入したライセンスについて、D1 と Polar のテストダブルを相手にすべてのエンドポイントを検証し、端末のアクティベーションの再利用、アクティベーション数の上限、返金済みと取り消し済みのライセンス、アドレスごととキーごとのレート制限、Polar の障害を扱います。すべてのレスポンスをコントラクトの `readApiResponse` で読み取り、`e2e/specs/cli-licence-api.spec.ts` は CLI と同じ方法でビルド済みの Worker を呼び出します。
+
+## カバレッジ
+
+`bun run test:coverage` は、<RepositoryFact name="coverageInclude" /> に対して行、ステートメント、関数、分岐のすべてで <RepositoryFact name="coverageThreshold" unit="percent" /> のカバレッジを強制します。<RepositoryFact name="coverageExclude" /> は対象外です。レポートはテキスト、HTML、`coverage-summary.json` として `coverage/` に書き出されます。実際の振る舞いをカバーし、決して実行されない分岐は、グローバルをスタブして到達させるのではなく削除してください。CI はすべてのプルリクエストでカバレッジのゲートを実行します。
+
+ブラウザーのスイートはこの数値に含まれません。[テストカバレッジ](/docs/testing/coverage)は、それをブラウザーテストがエンドツーエンドで実行するユーザーと管理者のフローの数として、別に報告します。
+
+## 関連ページ
+
+- [テストを書く](/docs/testing/writing-tests)
+- [ブラウザーテスト](/docs/testing/browser-tests)
+- [コードカバレッジとフローカバレッジ](/docs/testing/coverage)
+- [テスト](/docs/conventions/testing)

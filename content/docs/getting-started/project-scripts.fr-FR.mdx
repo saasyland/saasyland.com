@@ -28,7 +28,7 @@ bun run test:changed
 bun run test:watch
 ```
 
-Un chemin après `test` ne lance que les fichiers de test dont le chemin le contient. `test:changed` lance les tests que touchent les fichiers que vous avez modifiés, et `test:watch` les relance à chaque enregistrement. Utilisez `bun run test`, pas `bun test` : le lanceur de tests propre à Bun ignore les projets, les environnements et le fichier de configuration de Vitest ([Vitest](/docs/tooling/testing)).
+Un chemin après `test` ne lance que les fichiers de test dont le chemin le contient. `test:changed` lance les tests que touchent les fichiers que vous avez modifiés, et `test:watch` les relance à chaque enregistrement. Utilisez `bun run test`, pas `bun test` : le lanceur de tests propre à Bun ignore les projets, les environnements et le fichier de configuration de Vitest ([Vitest](/docs/testing/unit-tests)).
 
 ## Avant de committer
 
@@ -57,7 +57,7 @@ Lancez-les dans cet ordre ; chacune doit se terminer avec le code 0.
 - `check` régénère les tables de fusion des classes et lance les contrôles des commentaires, des traductions, du contenu, des références et des ancres de la documentation, des glossaires, des parcours et des skills, puis `vp check` (format, lint et types) et `check:types`.
 - `test:coverage` lance tous les projets Vitest et échoue quand les lignes, les instructions, les fonctions ou les branches passent sous <RepositoryFact name="coverageThreshold" unit="percent" /> ; le résumé arrive dans <RepositoryFact name="coverageSummaryPath" />.
 - `build:test` construit le Worker pour l’environnement `test`, prérend les pages publiques et vérifie le résultat avec `scripts/verify-build.ts`.
-- `playwright test` lance dans Chromium les specs que vous nommez. En local, Playwright recrée la base de données de test avec `db:reset:test`, construit le Worker de test et le démarre à l’adresse que donne `PLAYWRIGHT_BASE_URL` (<RepositoryFact name="localServerOrigin" /> si elle n’est pas définie), sauf si un serveur y répond déjà. Chaque worktree prend son propre port dans la plage à laquelle le build de test fait confiance, et l’exécution s’arrête quand le serveur de son port appartient à un autre worktree : voir [Lancer la suite à côté d’autres worktrees](/docs/tooling/playwright#running-beside-other-worktrees).
+- `playwright test` lance dans Chromium les specs que vous nommez. En local, Playwright recrée la base de données de test avec `db:reset:test`, construit le Worker de test et le démarre à l’adresse que donne `PLAYWRIGHT_BASE_URL` (<RepositoryFact name="localServerOrigin" /> si elle n’est pas définie), sauf si un serveur y répond déjà. Chaque worktree prend son propre port dans la plage à laquelle le build de test fait confiance, et l’exécution s’arrête quand le serveur de son port appartient à un autre worktree : voir [Lancer la suite à côté d’autres worktrees](/docs/testing/browser-tests#running-beside-other-worktrees).
 
 La pull request ajoute aussi son entrée au journal des modifications dans chaque langue ; [Git et pull requests](/docs/conventions/git-workflow#changelog-entries) en explique le format.
 
@@ -93,7 +93,7 @@ bun run deploy:preview
 
 **`no such table` dans `bun run dev`.** Une migration est arrivée pendant que le serveur de développement tournait. Redémarrez-le, ou lancez `bun run db:migrate:local`.
 
-**Playwright s’arrête avant le premier test parce qu’un autre worktree sert le port.** Laissez ce serveur tranquille et lancez la suite sur un port libre de <RepositoryFact name="testServerFirstPort" /> à <RepositoryFact name="testServerLastPort" />, comme le montre [Playwright](/docs/tooling/playwright#running-beside-other-worktrees).
+**Playwright s’arrête avant le premier test parce qu’un autre worktree sert le port.** Laissez ce serveur tranquille et lancez la suite sur un port libre de <RepositoryFact name="testServerFirstPort" /> à <RepositoryFact name="testServerLastPort" />, comme le montre [Playwright](/docs/testing/browser-tests#running-beside-other-worktrees).
 
 **`test:coverage` échoue sur le seuil.** Le rapport dans `coverage/` liste les lignes et les branches qu’aucun test n’atteint. Ajoutez un test, ou supprimez une branche qui ne peut pas s’exécuter ([Tests](/docs/conventions/testing)).
 

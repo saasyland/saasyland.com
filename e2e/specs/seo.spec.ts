@@ -158,7 +158,7 @@ const ENTRY_LOCATION = /<loc>(?<url>[^<]+)<\/loc>/u
 const ALTERNATE_ENTRY = /<xhtml:link rel="alternate" hreflang="(?<hreflang>[^"]+)" href="(?<href>[^"]+)"\/>/gu
 const REDIRECT_LINK = /<a\b[^>]*\bhref="[^"]*[?&]redirect=[^"]*"[^>]*>/gu
 const INTERNAL_LINK = /<a\b[^>]*\bhref="(?<href>\/(?!\/)[^"]*)"[^>]*>/gu
-const LOCALIZED_DOCS_PAGE = "/de-DE/docs/tooling/testing"
+const LOCALIZED_DOCS_PAGE = "/de-DE/docs/testing/unit-tests"
 
 const clusters = (xml: string): Map<string, string[]> =>
   new Map(

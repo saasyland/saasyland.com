@@ -49,6 +49,8 @@ const comparisons = posts.filter(({ data }) => data.published && (data.tags ?? [
 
 const linkedPaths = SITE_LINKS.filter(({ origin }) => origin === APP_URL).map(({ pathname }) => pathname)
 
+const firstLink = (section: string): number => linkedPaths.findIndex((pathname) => pathname.startsWith(`${ROUTES.DOCS.INDEX}/${section}`))
+
 const isPage = (pathname: string): boolean => {
   if (pathname.startsWith(`${ROUTES.BLOG.INDEX}/`)) {
     return posts.some(({ data, slug }) => data.published && pathname === `${ROUTES.BLOG.INDEX}/${slug}`)
@@ -70,9 +72,11 @@ describe("llms.txt", () => {
   })
 
   it("links every section of the docs", () => {
-    expect(
-      docsSections.filter((section) => !linkedPaths.some((pathname) => pathname.startsWith(`${ROUTES.DOCS.INDEX}/${section}`))),
-    ).toStrictEqual([])
+    expect(docsSections.filter((section) => firstLink(section) < 0)).toStrictEqual([])
+  })
+
+  it("lists the docs sections in the order of the docs menu", () => {
+    expect(docsSections.toSorted((left, right) => firstLink(left) - firstLink(right))).toStrictEqual(docsSections)
   })
 
   it("links every published comparison post", () => {

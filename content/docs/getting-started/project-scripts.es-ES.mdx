@@ -28,7 +28,7 @@ bun run test:changed
 bun run test:watch
 ```
 
-Una ruta después de `test` ejecuta solo los archivos de prueba cuya ruta la contiene. `test:changed` ejecuta las pruebas afectadas por los archivos que has cambiado, y `test:watch` las vuelve a ejecutar cada vez que guardas. Usa `bun run test`, no `bun test`: el ejecutor de pruebas propio de Bun ignora los proyectos, los entornos y el archivo de configuración de Vitest ([Vitest](/docs/tooling/testing)).
+Una ruta después de `test` ejecuta solo los archivos de prueba cuya ruta la contiene. `test:changed` ejecuta las pruebas afectadas por los archivos que has cambiado, y `test:watch` las vuelve a ejecutar cada vez que guardas. Usa `bun run test`, no `bun test`: el ejecutor de pruebas propio de Bun ignora los proyectos, los entornos y el archivo de configuración de Vitest ([Vitest](/docs/testing/unit-tests)).
 
 ## Antes de hacer commit
 
@@ -57,7 +57,7 @@ Ejecútalos en este orden; cada uno debe terminar con el código 0.
 - `check` regenera las tablas de fusión de clases y ejecuta las comprobaciones de comentarios, traducciones, contenido, referencias y anclas de la documentación, glosarios, flujos y skills, y después `vp check` (formato, lint y tipos) y `check:types`.
 - `test:coverage` ejecuta todos los proyectos de Vitest y falla cuando las líneas, las sentencias, las funciones o las ramas quedan por debajo del <RepositoryFact name="coverageThreshold" unit="percent" />; el resumen se guarda en <RepositoryFact name="coverageSummaryPath" />.
 - `build:test` compila el Worker para el entorno `test`, prerrenderiza las páginas públicas y comprueba el resultado con `scripts/verify-build.ts`.
-- `playwright test` ejecuta en Chromium las specs que indiques. En local, Playwright recrea la base de datos de pruebas con `db:reset:test`, compila el Worker de pruebas y lo arranca en la dirección que indica `PLAYWRIGHT_BASE_URL` (<RepositoryFact name="localServerOrigin" /> si no está definida), salvo que ya responda un servidor en ella. Cada worktree usa su propio puerto del rango en el que confía el build de pruebas, y la ejecución se detiene cuando el servidor de su puerto pertenece a otro worktree: consulta [Ejecutar junto a otros worktrees](/docs/tooling/playwright#running-beside-other-worktrees).
+- `playwright test` ejecuta en Chromium las specs que indiques. En local, Playwright recrea la base de datos de pruebas con `db:reset:test`, compila el Worker de pruebas y lo arranca en la dirección que indica `PLAYWRIGHT_BASE_URL` (<RepositoryFact name="localServerOrigin" /> si no está definida), salvo que ya responda un servidor en ella. Cada worktree usa su propio puerto del rango en el que confía el build de pruebas, y la ejecución se detiene cuando el servidor de su puerto pertenece a otro worktree: consulta [Ejecutar junto a otros worktrees](/docs/testing/browser-tests#running-beside-other-worktrees).
 
 El pull request también añade su entrada del registro de cambios en cada idioma; [Git y pull requests](/docs/conventions/git-workflow#changelog-entries) explica el formato.
 
@@ -93,7 +93,7 @@ bun run deploy:preview
 
 **`no such table` en `bun run dev`.** Llegó una migración mientras el servidor de desarrollo estaba en marcha. Reinícialo, o ejecuta `bun run db:migrate:local`.
 
-**Playwright se detiene antes de la primera prueba porque otro worktree sirve el puerto.** Deja ese servidor en paz y ejecuta la suite en un puerto libre de <RepositoryFact name="testServerFirstPort" /> a <RepositoryFact name="testServerLastPort" />, como muestra [Playwright](/docs/tooling/playwright#running-beside-other-worktrees).
+**Playwright se detiene antes de la primera prueba porque otro worktree sirve el puerto.** Deja ese servidor en paz y ejecuta la suite en un puerto libre de <RepositoryFact name="testServerFirstPort" /> a <RepositoryFact name="testServerLastPort" />, como muestra [Playwright](/docs/testing/browser-tests#running-beside-other-worktrees).
 
 **`test:coverage` falla por el umbral.** El informe de `coverage/` enumera las líneas y ramas a las que no llega ninguna prueba. Añade una prueba, o borra una rama que no puede ejecutarse ([Pruebas](/docs/conventions/testing)).
 

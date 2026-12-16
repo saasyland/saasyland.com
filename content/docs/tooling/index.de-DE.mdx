@@ -1,8 +1,8 @@
 ---
 title: "Werkzeuge"
-description: "Toolchain, Qualitätsprüfungen, Umgebungen, Tests und CI."
-metaDescription: "Die Toolchain und die Qualitätsprüfungen: Vite+, Linting und Formatierung, Vitest, Playwright, Testabdeckung, Umgebungen, die Datenbank und CI/CD."
-metaTitle: "Werkzeuge: Toolchain, Qualitätsprüfungen und CI"
+description: "Die Toolchain: Umgebungen, die Datenbank, Vite+, Agent-Skills und die Skripte in package.json."
+metaDescription: "Die Toolchain: Umgebungsvariablen und Secrets, die lokale und die Remote-Datenbank, Vite+, die Agent-Skills und jedes Skript in package.json."
+metaTitle: "Werkzeuge: Umgebungen, Datenbank und Vite+"
 ---
 
 Das Repository verwendet Bun als Paketmanager und Skript-Runner und Vite+ (`vp`) für Dev-Server, Builds, Tests, Linting und Formatierung. Die CLI `cf` von Cloudflare, die über `vp exec cf` unter Node läuft, deployt den Worker, den `cloudflare.config.ts` für jeden Modus deklariert, und wendet die D1-Migrationen an; Playwright führt Browsertests aus.

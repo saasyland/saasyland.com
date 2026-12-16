@@ -20,15 +20,15 @@ bun run deps:update
 1. 十分に時間のたった Vite+ の最新リリースが `package.json` の `vite-plus` より新しい場合は、そのリリースの `vp migrate`。`vite-plus`、`vite` エイリアス、`vitest` をまとめて動かします。
 2. `^` または `~` の範囲で宣言されたすべての依存関係に対する `bun update --latest`。新しいメジャーバージョンを含め、十分に時間のたった最新リリースに移し、範囲の書き方は保ちます。
 3. `bun run skills:update`。[エージェントスキル](/docs/tooling/agent-skills)を各ソースの最新コミットに移し、スキルが説明するパッケージのバージョンを記録します。
-4. `scripts/github-actions.ts`。`.github/workflows/` と `.github/actions/` の各アクションのリポジトリのリリースタグを `git ls-remote` で読み、最新の安定版リリースを選び、注釈付きタグはコミットまでたどって、各 `uses:` をそのコミットとタグに書き換えます（[CI/CD](/docs/tooling/ci-cd)）。
+4. `scripts/github-actions.ts`。`.github/workflows/` と `.github/actions/` の各アクションのリポジトリのリリースタグを `git ls-remote` で読み、最新の安定版リリースを選び、注釈付きタグはコミットまでたどって、各 `uses:` をそのコミットとタグに書き換えます（[CI/CD](/docs/testing/ci)）。
 
-完全一致で固定したバージョンは、どれもこのページに理由があるため変更せず、最後に新しいリリースがある固定パッケージをすべて表示します。スキルが説明するパッケージが前回の `skills:update` 以降に動いている間は `bun run check` が失敗するため、依存関係とスキルがずれることはありません。毎週、`updates.yml` ワークフローが利用できる更新を 1 つの GitHub Issue にまとめます。[CI/CD](/docs/tooling/ci-cd#updates) を参照してください。
+完全一致で固定したバージョンは、どれもこのページに理由があるため変更せず、最後に新しいリリースがある固定パッケージをすべて表示します。スキルが説明するパッケージが前回の `skills:update` 以降に動いている間は `bun run check` が失敗するため、依存関係とスキルがずれることはありません。毎週、`updates.yml` ワークフローが利用できる更新を 1 つの GitHub Issue にまとめます。[CI/CD](/docs/testing/ci#updates) を参照してください。
 
 そのうえで、動いた各パッケージについて次を行います。
 
 - Bun はパッケージマネージャー兼スクリプトランナーです。そのバージョンを設定する場所は `package.json` の `packageManager`（Bun <RepositoryFact name="bunVersion" />）だけで、CI もそこから読み取ります。`bun.lock` はコミットします。
 - Node のバージョンは `.nvmrc`（<RepositoryFact name="nodeVersion" />）で決まり、`engines.node` はそれ以上のバージョンを要求します。
-- `bunfig.toml` は `[install]` の下で `linker = "isolated"` を設定しています。そのため各パッケージは、フラットな `node_modules` が隣に置くものではなく、自分が宣言したパッケージだけを、宣言したバージョンで参照します。これにより `eslint-plugin-sonarjs` は依存先の TypeScript 6 を読み込めます。サイトが使う TypeScript 7 には、プラグインが読むコンパイラー API がもうないからです（[リントとフォーマット](/docs/tooling/lint-format#sonarsource-rules)）。また、`package.json` が宣言していないパッケージの import は、ほかのパッケージがそれをインストールしていても失敗するので、コードが import するパッケージはすべて宣言された依存関係です。
+- `bunfig.toml` は `[install]` の下で `linker = "isolated"` を設定しています。そのため各パッケージは、フラットな `node_modules` が隣に置くものではなく、自分が宣言したパッケージだけを、宣言したバージョンで参照します。これにより `eslint-plugin-sonarjs` は依存先の TypeScript 6 を読み込めます。サイトが使う TypeScript 7 には、プラグインが読むコンパイラー API がもうないからです（[リントとフォーマット](/docs/testing/lint-and-format#sonarsource-rules)）。また、`package.json` が宣言していないパッケージの import は、ほかのパッケージがそれをインストールしていても失敗するので、コードが import するパッケージはすべて宣言された依存関係です。
 - 唯一の例外は `remotion/` で、独自の npm ツールチェーンを持ち、ランディングページの動画を編集するときにだけインストールします。 その `typescript` は、Remotion の lint ルールを実行する `typescript-eslint` が peer 依存関係として受け入れる最新のリリースです。TypeScript 7 には `typescript-eslint` が読み込むコンパイラ API が含まれていないためです。サイトと共有するパッケージ（`@saasyland/stack`、`lucide-react`、`react`、`react-dom`、`use-intl`）は、サイトの `package.json` が受け入れる最も低いバージョンに固定します。動画がそれらをインポートするサイトのファイルを描画するためで、両者が異なると `src/data/__test__/cli.test.ts` が失敗します。
 
 ## リリースの最低経過期間 [#release-age]
@@ -92,7 +92,7 @@ bun run test:e2e:pr
 
 ## セキュリティアドバイザリー [#security-advisories]
 
-`bun run deps:audit` は、すべてのプルリクエストとマージグループの `check` ジョブで、さらに毎週 `updates.yml` で、本番依存関係に `bun audit` を実行します（[CI/CD](/docs/tooling/ci-cd#checks)）。有効な例外のない <RepositoryFact name="auditBlockingSeverities" /> のアドバイザリーがあれば失敗し、それより低いものは失敗させずに表示します。
+`bun run deps:audit` は、すべてのプルリクエストとマージグループの `check` ジョブで、さらに毎週 `updates.yml` で、本番依存関係に `bun audit` を実行します（[CI/CD](/docs/testing/ci#checks)）。有効な例外のない <RepositoryFact name="auditBlockingSeverities" /> のアドバイザリーがあれば失敗し、それより低いものは失敗させずに表示します。
 
 Dependabot のアラートは `remotion/package-lock.json` を対象にしますが、GitHub は `bun.lock` を読みません。そのため、アプリケーションは `bun audit` で、動画プロジェクトは `remotion/` 内の `npm audit` で確認します。アドバイザリーは、脆弱なパッケージを取り込んでいるパッケージの最新リリースで解消します。そのパッケージのバージョン範囲がすでに修正済みのリリースを許容している場合は、ロックファイルを更新するだけで十分です（`bun update`、または `remotion/` での `npm update`）。
 
@@ -134,4 +134,4 @@ Dependabot のアラートは `remotion/package-lock.json` を対象にします
 
 - [Vite+](/docs/tooling/vite-plus)
 - [プロジェクトのスクリプト](/docs/tooling/scripts)
-- [CI/CD](/docs/tooling/ci-cd)
+- [CI/CD](/docs/testing/ci)

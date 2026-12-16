@@ -330,7 +330,7 @@ Sprawdzenia w tym repozytorium kończą się błędem, gdy udowodnione twierdzen
 
 Otwarty wiersz jest najbardziej użyteczny. Zapisuje zdanie, które pada w tekście, a którego produkt jeszcze nie spełnia, w miejscu widocznym dla każdego pull requesta, i musi zakończyć się decyzją: zbudować funkcję albo przeformułować tekst.
 
-Serwis ma własny rejestr dla jednego rodzaju twierdzeń. Każdy przepływ użytkownika i administratora jest wymieniony w `e2e/data/<feature>.flows.ts` razem z testem przeglądarkowym, który wykonuje go end-to-end, albo z powodem, dla którego żaden test jeszcze tego nie robi, a `bun run check` kończy się błędem, gdy przepływ wskazuje test, którego już nie ma (#253). Strona dokumentacji o [pokryciu testami](/docs/tooling/test-coverage) wyświetla ten spis: dziś pokryte przepływy to <RepositoryFact name="flowsCovered" /> z <RepositoryFact name="flows" />, przepływy, którym brakuje testu przeglądarkowego, to <RepositoryFact name="flowsMissing" />, a funkcje wciąż do zbudowania to <RepositoryFact name="flowsToBuild" />. Ten sam pull request uściślił twierdzenia o pokryciu: „100% pokrycia testami” stało się „100% pokrycia kodu”, bo ta liczba mierzy linie wykonane przez testy jednostkowe, integracyjne i komponentów, a nie przepływy udowodnione w przeglądarce. Jedno pytanie w FAQ mu umknęło i zostało zmienione 22 listopada.
+Serwis ma własny rejestr dla jednego rodzaju twierdzeń. Każdy przepływ użytkownika i administratora jest wymieniony w `e2e/data/<feature>.flows.ts` razem z testem przeglądarkowym, który wykonuje go end-to-end, albo z powodem, dla którego żaden test jeszcze tego nie robi, a `bun run check` kończy się błędem, gdy przepływ wskazuje test, którego już nie ma (#253). Strona dokumentacji o [pokryciu testami](/docs/testing/coverage) wyświetla ten spis: dziś pokryte przepływy to <RepositoryFact name="flowsCovered" /> z <RepositoryFact name="flows" />, przepływy, którym brakuje testu przeglądarkowego, to <RepositoryFact name="flowsMissing" />, a funkcje wciąż do zbudowania to <RepositoryFact name="flowsToBuild" />. Ten sam pull request uściślił twierdzenia o pokryciu: „100% pokrycia testami” stało się „100% pokrycia kodu”, bo ta liczba mierzy linie wykonane przez testy jednostkowe, integracyjne i komponentów, a nie przepływy udowodnione w przeglądarce. Jedno pytanie w FAQ mu umknęło i zostało zmienione 22 listopada.
 
 ### Czego rejestr nie wyłapuje
 
@@ -495,7 +495,7 @@ export const excerptProblems = (page: string, source: string): string[] =>
 
 <Callout title="Przeczytaj fakty u źródła">
 
-Konwencje [Tłumaczenia i treści](/docs/conventions/translations) opisują każdy mechanizm z tego artykułu tak, jak egzekwuje go repozytorium, [dokumentacja bloga](/docs/features/blog) wymienia wartości, które może wyświetlić wpis, a [Pokrycie testami](/docs/tooling/test-coverage) wyświetla spis przepływów. Każda liczba na [kartach cennika](/#pricing) pochodzi z tego samego kodu: jedna płatność od <TierPrice tier="core" />, a każda karta pokazuje, co jest dostępne teraz, a co jest w przygotowaniu.
+Konwencje [Tłumaczenia i treści](/docs/conventions/translations) opisują każdy mechanizm z tego artykułu tak, jak egzekwuje go repozytorium, [dokumentacja bloga](/docs/features/blog) wymienia wartości, które może wyświetlić wpis, a [Pokrycie testami](/docs/testing/coverage) wyświetla spis przepływów. Każda liczba na [kartach cennika](/#pricing) pochodzi z tego samego kodu: jedna płatność od <TierPrice tier="core" />, a każda karta pokazuje, co jest dostępne teraz, a co jest w przygotowaniu.
 
 </Callout>
 

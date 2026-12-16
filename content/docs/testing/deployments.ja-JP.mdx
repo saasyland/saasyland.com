@@ -1,0 +1,49 @@
+---
+title: "デプロイとリリース"
+description: "deploy.yml が main をプレビューと本番に届ける流れ、稼働中のサイトと CLI の流れの確認、IndexNow、リリースタグ、ロールバックです。"
+metaTitle: "GitHub Actions によるデプロイとリリース"
+---
+
+`deploy.yml` は `main` へのすべてのプッシュをプレビューに、続いて本番に届け、本番へのデプロイごとにリリースとしてタグを付けます。
+
+## デプロイ [#deployments]
+
+`deploy.yml` は、`main` へのすべてのプッシュを、そのコミットが `main` が必須とするすべてのチェックに成功した時点で、まず共有プレビューに、続いて本番にデプロイします。最初のジョブ `tested` は `scripts/tested-commit.ts` を実行します。このスクリプトは GitHub の API を通じてルールセットからそれらのチェックを読み取り、プッシュされたコミットでそれぞれが成功した実行を探します。マージキューを経由したコミットには、キューがまさにそのコミットをテストしたため、それらの実行があります。そのため `deploy.yml` はチェックを再実行せずにデプロイします。それ以外の方法で `main` に入ったコミットでは、まず `ci.yml` のチェックを実行します。`ci.yml` を呼び出す `checks` ジョブは、`ci.yml` のジョブが求める権限をすべて与えます。それを使うアップロードジョブはプッシュでは実行されませんが、`pull-requests: write` も含みます。呼び出されたワークフローが呼び出し元の与える以上の権限を求めると、GitHub は実行を開始しないためで、そのような呼び出しがあると `src/__test__/workflows.test.ts` が失敗します。
+
+| イベント                 | デプロイ先                     | GitHub の環境                  | URL                                                  |
+| ------------------------ | ------------------------------ | ------------------------------ | ---------------------------------------------------- |
+| `main` へのプッシュ      | `preview`、その後 `production` | `Preview`、その後 `Production` | https://preview.saasyland.com, https://saasyland.com |
+| `preview.yml` の手動実行 | `preview`                      | `Preview`                      | https://preview.saasyland.com                        |
+
+`deploy-reusable.yml` は GitHub の各環境に URL を設定します。`src/__test__/workflows.test.ts` は、そのいずれかが `DEPLOYED_HOSTS`（`src/modules/_core/constants/api.ts`）にあるその環境のホストと異なる場合に失敗します。プレビューは共有されており、各デプロイは前回のデプロイを置き換え、同じプレビュー用の D1 データベース、KV 名前空間、R2 の各バケットを使います。プレビューでは `main` が動いています。そのため、[ジャーニースイート](/docs/testing/journey-suite)、Polar サンドボックスの Webhook、そして Better Auth が信頼する唯一のプレビューのホストである `preview.saasyland.com` でのサインインは、いずれも本番がまもなく実行するコードに対して行われ、すべてのマイグレーションは本番より先にプレビューのデータベースに適用されます。マージ前にブランチをそこで試すには、`gh workflow run preview.yml --ref <branch>` を実行します。ブランチのコミットが `main` の必須チェックに成功している場合にのみ、マイグレーションも含めてそのブランチをデプロイします。次に `main` へのプッシュがあると、プレビューは `main` に戻ります。
+
+`deploy-reusable.yml` は `CLOUDFLARE_API_TOKEN` と `CLOUDFLARE_ACCOUNT_ID` のシークレットがあることを確認し、`.env.test` のダミー値でビルドし、`db:migrate:<target>` を適用し、`vp exec cf deploy --prebuilt --no-provision` を `--message` 付きで、本番ではさらにリリースタグを指定した `--tag` 付きで実行します。このコマンドは Build Output に記録されたモードの Worker にデプロイし、リソースは作成しません。`upload: true` の場合は、最後の 2 つのステップの代わりに `vp exec cf workers versions create --prebuilt` を実行します。バインディングは、それより前にテストの中で `src/__test__/cloudflare-config.test.ts` が確認します。デプロイの後には、`deploy:<target>` スクリプトが行う稼働中のサイトの確認 `scripts/verify-deployment.ts <target>` を実行します。シークレットは不要で、デプロイしたサイトが期待どおりに応答しなければジョブを失敗させるので、プレビューの確認が失敗すると本番環境へのデプロイは行われません。`upload: true` の場合は何もデプロイしないので、この確認は省きます。`scripts/run-deploy-checks.ts` は実行しません。そのため、デプロイ前チェック、つまり `package.json` の `<name>:verify:<environment>` スクリプトは、CI ではいずれも実行されません。CI には `.env.<target>` がなく、GitHub の環境には Cloudflare の認証情報と、`Preview` にある[ジャーニースイート](/docs/testing/journey-suite)のサンドボックス設定しかないからです。現在のチェックは認証機能の `auth:verify` と Polar 機能の `polar:verify` です。OAuth クライアントを変更したらローカルで `bun run auth:verify:<target>` を、Polar を変更するたびに `bun run polar:verify:<target>` を実行してください（[Polar の設定](/docs/getting-started/polar-setup)）。`--secrets-file` は渡さないので、Worker は Cloudflare にすでに設定されているシークレットをすべてそのまま使います。同じデプロイ先へのデプロイは、互いにキャンセルするのではなくキューに入り、アップロードは並行して実行されます。プルリクエストに新しいコミットが追加されると、誰もマージすることのない 1 つ前のコミットに対する `ci.yml` の実行はキャンセルされます。一方、マージキューの実行は互いにキャンセルすることがなく、`main` での `deploy.yml` と `e2e-full.yml` の実行は 1 つずつ走ります（`concurrency` と `cancel-in-progress: false`）。始まった実行は必ず最後まで走り、まだ待っている実行はより新しいプッシュの実行に置き換わるため、`main` への最新のプッシュは必ずデプロイされ、テストされます。
+
+本番へのデプロイでは、追加、変更、削除したページを IndexNow にも伝えます。`cf deploy` の前に稼働中のサイトのサイトマップを記録し、稼働中のサイトの確認の後に差分を送ります（[IndexNow](/docs/features/seo#indexnow) を参照）。これらのステップが動く時点でデプロイは成功しているので、どちらも失敗してもジョブは失敗しません。
+
+続いて、本番へのデプロイは有料の CLI の流れを確認します。`scripts/verify-cli-journey.ts` は、<RepositoryFact name="cliLicenseKeyVariable" /> にテスト用ライセンスのキーを入れて <RepositoryFact name="cliPackageSpec" /> `init` を `--yes --dry-run --json` で実行します。公開済みの CLI は saasyland.com でキーを有効化し、自分のリリースのライセンス付きバンドルをダウンロードしてダイジェストを確認し、プロジェクトを書き込まずに計画します。その後 `deactivate --json` が端末を解放します。GitHub Actions では端末はリポジトリごとに 1 台と数えられます（`scripts/cli-journey.ts` の `verifyCliJourney`）。ダウンロードが壊れるとすべての顧客の `init` が壊れるため、どちらかのコマンドが失敗するとこのステップはジョブを失敗させます。キーは GitHub の環境 `Production` のシークレット `CLI_TEST_LICENSE_KEY` から読みます。このシークレットは、この確認専用のライセンスのキーで人が追加します。それまでは、ステップは警告を出すだけです。CLI のリリース後は、<RepositoryFact name="cliLicenseKeyVariable" /> にキーを入れて `bun scripts/verify-cli-journey.ts production` を手動で実行してください。CLI の認証情報は一時的なホームディレクトリに置くので、自分のマシンで有効化したライセンスはそのまま残ります。
+
+## リリースとタグ [#releases-and-tags]
+
+サイトは継続的にデプロイされるため、バージョンはセマンティックバージョンではなく日付です。本番へのデプロイが成功すると、`deploy.yml` の `release` ジョブがデプロイしたコミットに UTC の日付で `vYYYY.MM.DD` のタグを付け、GitHub Release を公開します。同じ日の 2 回目の本番デプロイには `vYYYY.MM.DD.2`、その次には `.3` というようにタグが付きます。プレビューへのデプロイにはタグを付けません。`contents: write` を持つジョブは `release` ジョブだけです。
+
+リリースノートは、そのリリースが出荷した、つまり前のリリースタグ以降に `main` に入った[変更履歴](/docs/project/changelog)のエントリで、各エントリの末尾には GitHub がプルリクエストへのリンクにする `(#<number>)` が付きます。これにより、変更の説明は 1 か所にまとまります。出荷したエントリがないリリースでは、リリースノートは変更履歴へのリンクになります。 `scripts/publish-release.ts` は、自身の `RELEASE_NOTES` の唯一の要素である `src/lib/changelog.ts` の `releaseNotes` からリリースノートを取り、デプロイが選んだタグで `gh release create` を実行します。そのため、変更履歴のないプロジェクトはリリースノートなしでリリースを公開します。再実行すると、コミットにすでに付いているタグをそのまま使い、既存のリリースは作り直しません。
+
+本番デプロイのジョブは、ビルドの前にそのタグを選びます。`scripts/choose-release-tag.ts` がチェックアウトのタグに `src/lib/release.ts` の `releaseTag` を適用し、ビルドはそのタグを `RELEASE_TAG` として受け取り、ジョブは出力 `release-tag` として `release` ジョブに渡します。これで、デプロイとそのリリースは同じタグを共有します。このタグを使って、[変更履歴](/docs/project/changelog)は各エントリを、それを最初に出荷したリリースにリンクします。リンク先は、`main` の第一親の履歴をたどってエントリのスカッシュコミットを含むコミットに付いた、最も古いリリースタグです。ビルドはこれを日付と一緒に 1 回の `git log` で読みます。デプロイ自身が持ち込むエントリには、そのデプロイのタグを使います。`release` ジョブも公開するタグを使って同じ方法で変更履歴を読むため、リリースのリリースノートは、ページがそのリリースにリンクするエントリとちょうど一致します。最初のリリースタグより前にマージされたエントリはどのリリースにもリンクせず、ローカル、プレビュー、プルリクエストのビルドでは、まだどのデプロイも出荷していないエントリもリンクしません。2 つの本番デプロイが同じタグを選ぶことはありません。`deploy.yml` は一度に 1 つのワークフロー実行しか走らせない（`concurrency` と `cancel-in-progress: false`）ため、前の実行の `release` ジョブがタグを作成してから、次のデプロイがリポジトリをチェックアウトします。
+
+本番をあるリリースに戻すには、そのタグより後の変更をすべてプルリクエストで取り消します。
+
+```sh
+git fetch --tags origin
+git switch --create rollback/v2026.11.13 origin/main
+git revert --no-commit v2026.11.13..HEAD
+git commit --message "revert: roll back to v2026.11.13"
+```
+
+マージすると、通常のチェックを経てタグのコードがデプロイされ、新しいリリースとしてタグが付きます。D1 のマイグレーションは元に戻らないため、古いコードが新しいスキーマ上で動きます。スキーマの変更はすべて、その前にデプロイされていたアプリケーションで動作しなければならないので、1 つ前のリリースに戻すのは安全です。それより前に戻す場合は、間のマイグレーションを確認してください。
+
+## 関連ページ
+
+- [CI とマージキュー](/docs/testing/ci)
+- [ジャーニースイート](/docs/testing/journey-suite)
+- [プレビューをデプロイする](/docs/getting-started/deploy-preview)

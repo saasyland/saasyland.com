@@ -20,15 +20,15 @@ bun run deps:update
 1. `vp migrate` from the newest Vite+ release old enough when it is newer than the `vite-plus` in `package.json`, which moves `vite-plus`, the `vite` alias and `vitest` together;
 2. `bun update --latest` for every dependency declared with a `^` or `~` range, which moves it to its newest release old enough, a new major included, and keeps the range;
 3. `bun run skills:update`, which moves the [agent skills](/docs/tooling/agent-skills) to the newest commits of their sources and records the versions of the packages they document;
-4. `scripts/github-actions.ts`, which reads the release tags of every action's repository in `.github/workflows/` and `.github/actions/` with `git ls-remote`, takes the newest stable release, follows an annotated tag to its commit and rewrites each `uses:` to that commit and tag ([CI/CD](/docs/tooling/ci-cd)).
+4. `scripts/github-actions.ts`, which reads the release tags of every action's repository in `.github/workflows/` and `.github/actions/` with `git ls-remote`, takes the newest stable release, follows an annotated tag to its commit and rewrites each `uses:` to that commit and tag ([CI/CD](/docs/testing/ci)).
 
-It leaves the exact pins alone, because each one has a reason on this page, and ends by naming every pinned package that has a newer release. `bun run check` fails while a package that a skill documents has moved since the last `skills:update`, so the dependencies and the skills cannot drift apart. Every week the `updates.yml` workflow lists the available updates in one GitHub issue; see [CI/CD](/docs/tooling/ci-cd#updates).
+It leaves the exact pins alone, because each one has a reason on this page, and ends by naming every pinned package that has a newer release. `bun run check` fails while a package that a skill documents has moved since the last `skills:update`, so the dependencies and the skills cannot drift apart. Every week the `updates.yml` workflow lists the available updates in one GitHub issue; see [CI/CD](/docs/testing/ci#updates).
 
 Then, for every package that moved:
 
 - Bun is the package manager and script runner. `packageManager` in `package.json` (Bun <RepositoryFact name="bunVersion" />) is the one place its version is set; CI reads it from there. `bun.lock` is committed.
 - Node comes from `.nvmrc` (<RepositoryFact name="nodeVersion" />), and `engines.node` requires at least that version.
-- `bunfig.toml` sets `linker = "isolated"` under `[install]`, so each package sees only the packages it declares, at the versions it declares, instead of whatever a flat `node_modules` would place beside it. That lets `eslint-plugin-sonarjs` load the TypeScript 6 it depends on while the website uses TypeScript 7, which no longer ships the compiler API the plugin reads ([Lint and format](/docs/tooling/lint-format#sonarsource-rules)). It also fails an import of a package that `package.json` does not declare, even when another package installed it, so every package the code imports is a declared dependency.
+- `bunfig.toml` sets `linker = "isolated"` under `[install]`, so each package sees only the packages it declares, at the versions it declares, instead of whatever a flat `node_modules` would place beside it. That lets `eslint-plugin-sonarjs` load the TypeScript 6 it depends on while the website uses TypeScript 7, which no longer ships the compiler API the plugin reads ([Lint and format](/docs/testing/lint-and-format#sonarsource-rules)). It also fails an import of a package that `package.json` does not declare, even when another package installed it, so every package the code imports is a declared dependency.
 - `remotion/` is the one exception, with its own npm toolchain, installed only when editing the landing videos. Its `typescript` is the newest release that `typescript-eslint`, which runs Remotion's lint rules, accepts as a peer dependency, because TypeScript 7 does not ship the compiler API that `typescript-eslint` reads. The packages it shares with the website, `@saasyland/stack`, `lucide-react`, `react`, `react-dom` and `use-intl`, are pinned to the lowest version the website's `package.json` accepts, because the videos render website files that import them, and `src/data/__test__/cli.test.ts` fails when the two differ.
 
 ## Release age [#release-age]
@@ -92,7 +92,7 @@ A patch changes a package's files, not the versions Bun installs for it. When a 
 
 ## Security advisories [#security-advisories]
 
-`bun run deps:audit` runs `bun audit` on the production dependencies in the `check` job of every pull request and merge group, and again every week in `updates.yml` ([CI/CD](/docs/tooling/ci-cd#checks)). It fails on an advisory rated <RepositoryFact name="auditBlockingSeverities" /> that no current exception covers, and prints the lower ones without failing.
+`bun run deps:audit` runs `bun audit` on the production dependencies in the `check` job of every pull request and merge group, and again every week in `updates.yml` ([CI/CD](/docs/testing/ci#checks)). It fails on an advisory rated <RepositoryFact name="auditBlockingSeverities" /> that no current exception covers, and prints the lower ones without failing.
 
 Dependabot alerts cover `remotion/package-lock.json`, but GitHub does not read `bun.lock`, so check the application with `bun audit` and the video project with `npm audit` inside `remotion/`. Clear an advisory with the newest release of the package that pulls in the vulnerable one. When that package's version range already allows the fixed release, refreshing the lockfile is enough: `bun update`, or `npm update` in `remotion/`.
 
@@ -134,4 +134,4 @@ Check first whether a package already in `package.json` does the job, so each co
 
 - [Vite+](/docs/tooling/vite-plus)
 - [Project scripts](/docs/tooling/scripts)
-- [CI/CD](/docs/tooling/ci-cd)
+- [CI/CD](/docs/testing/ci)

@@ -1,0 +1,70 @@
+---
+title: "Unit-, Integrations- und Komponententests"
+description: "Die Vitest-Projekte, die Testplattform mit Bindings im Speicher und Test-Doubles der Anbieter, die Integrations-Suites und das Coverage-Gate."
+metaTitle: "Vitest: Unit-, Integrations- und Komponententests"
+---
+
+Vite+ führt Vitest mit der Konfiguration in `vite.config.ts` aus. Tests liegen in einem `__test__`-Ordner neben dem Code, den sie abdecken, und importieren ihre API aus `vite-plus/test`.
+
+| Projekt       | Dateien                                                        | Umgebung                                                                                 |
+| ------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `node`        | `*.test.ts` und `*.test.tsx`, außer den beiden folgenden Arten | Node                                                                                     |
+| `integration` | `*.integration.test.ts`                                        | Node, Timeouts von <RepositoryFact name="integrationTestTimeoutSeconds" unit="second" /> |
+| `component`   | `*.component.test.ts(x)`                                       | jsdom                                                                                    |
+
+```sh
+bun run test
+bun run test:unit
+bun run test:integration
+bun run test:component
+bun run test:watch
+bun run test:changed
+bun run test:coverage
+```
+
+Verwende `bun run test`, nicht `bun test`: Der eigene Test-Runner von Bun ignoriert die Vitest-Projekte, -Umgebungen und die Setup-Datei.
+
+## Testplattform
+
+`src/platform/testing/` enthält die gemeinsame Verdrahtung; alles andere liegt bei seinem Besitzer.
+
+- `setup.ts` registriert die jest-dom-Matcher und gemeinsame Hooks.
+- `mocks/cloudflare.ts` ersetzt `cloudflare:workers`: D1 ist eine `node:sqlite`-Datenbank im Arbeitsspeicher, die jede eingecheckte Migration anwendet, KV ist eine Map im Arbeitsspeicher, und jeder R2-Bucket, `MEDIA` und `BUNDLES`, ist ein Objektspeicher im Arbeitsspeicher mit Byte-Bereichen und seitenweisem Auflisten.
+- `mocks/cache.ts` exportiert `createEdgeCache`, das den Workers-Cache für die Tests der Medienauslieferung durch einen Stub ersetzt.
+- `lib/server-function.ts` ruft Serverfunktionen über die echte Middleware- und Validierungspipeline von TanStack auf. Das gilt in den Projekten `node` und `integration`. Im Projekt `component` schlägt eine Serverfunktion fehl, weil jsdom der Browser ist.
+- `lib/render.tsx` rendert Komponenten mit einem echten QueryClient und Router.
+- Jeder Anbieter, den der Code aufruft, hat strikte Test-Doubles, eine Liste pro Anbieter: die SQL-API von Analytics Engine in `mocks/analytics-engine.ts`, GitHub, Google und Have I Been Pwned in `mocks/auth.providers.ts`, die API der GitHub App in `mocks/github.ts`, Polar in `mocks/polar.ts` und Resend in `mocks/resend.ts`. `DOUBLES` in `mocks/providers.ts` importiert jede Liste und leitet `fetch` an sie weiter. `setup.ts` installiert sie für jeden Test und lässt einen Test fehlschlagen, der eine Anfrage gesendet hat, die der Anbieter ablehnen würde; der Playwright-Test-Worker (`worker.ts`) installiert sie ebenfalls.
+- `lib/polar.ts` erstellt Polar-Modelle und signiert Webhooks für die Integrations-Suites und die Browser-Suite.
+
+Externe Aufrufe für E-Mail, OAuth und Zahlungen verlassen den Testprozess nie.
+
+## Test-Doubles der Anbieter
+
+`setup.ts` ersetzt `fetch` vor jedem Test, sodass die eigenen SDK-Clients der App ihre echten Requests an die Doubles senden, die `DOUBLES` in `src/platform/testing/mocks/providers.ts` auflistet, und nie ins Netzwerk. Wie die Doubles arbeiten, zeigen die von Resend und Polar:
+
+- Die Doubles prüfen, was der Anbieter prüft: den API-Schlüssel oder das Zugriffstoken, Endpunkt und Methode sowie den Body oder die Query, mit strikten Zod-Schemas, die gegen die eigenen Request-Modelle der SDKs typisiert sind (`EmailApiOptions`, `models.CheckoutCreate`, `models.LicenseKeyDeactivate`). Das Double von Polar lehnt außerdem Produkte ab, die die Organisation nicht hat, und einen Checkout-Preis für ein anderes Produkt oder unter Polars kleinstem Preis.
+- Die Doubles antworten, wie der Anbieter antwortet: Resend wiederholt bei einem erneut gesendeten `Idempotency-Key` die erste Antwort, statt zweimal zu versenden, und antwortet mit 409, wenn der Schlüssel mit einer anderen E-Mail zurückkommt; Polar gibt vollständige Objekte vom Typ `models.Checkout`, `models.Order` und `models.LicenseKeyWithActivations` zurück und antwortet mit 404, wenn es die Bestellung oder den Schlüssel nicht hat.
+- Das Double von Polar liefert die Produkte und Lizenzschlüssel-Benefits, die die Features verkaufen, jeder aus `__test__/fixtures/<feature>.polar-catalogue.ts` in seinem Modul, importiert von `CATALOGUES` in `src/platform/testing/mocks/polar.ts`. Ein Produkt hat eine ID, einen Namen, einen Preis in der kleinsten Einheit seiner Währung samt dieser Währung und ein Abrechnungsintervall, bei einem Einmalkauf keines. Das Double spielt den Katalog bei jedem Zurücksetzen neu ein, sodass ein Produkt, das ein Test mit `seedPolarCatalogue` hinzufügt, etwa ein Monatsabo, im nächsten Test fehlt.
+- Der Katalog des Lizenz-Features: ein Produkt pro Paket mit seiner ID aus `POLAR_PRODUCT_IDS` und seinem Preis aus `LICENSE_TEST_PRICES` (`src/modules/license/__test__/fixtures/polar-product.ts`), zu jedem ein Lizenzschlüssel-Benefit mit dem Aktivierungslimit aus `LICENSE_ACTIVATION_LIMITS` und ein regionaler Rabatt für jede Zone aus `LICENSE_TEST_REGIONAL_BANDS`. Die Website liest ihre Preise aus diesem Katalog, wie sie sie aus Polar liest. Ein Checkout kann in `prices` einen eigenen Festpreis für sein Produkt mitbringen, den die Bestellung dann berechnet.
+- Ein Request, den der Anbieter ablehnen würde, oder ein Endpunkt, den die App nicht aufruft, wird festgehalten, und ein gemeinsames `afterEach` lässt den Test fehlschlagen, auch wenn die App den Fehler abgefangen hat.
+
+## Integrations-Suites [#integration-suites]
+
+`*.integration.test.ts`-Dateien durchlaufen ganze serverseitige Abläufe gegen die D1 im Arbeitsspeicher und die Test-Doubles der Anbieter:
+
+- Die Better-Auth-Suites laufen gegen das echte `auth` aus `auth.server.ts`, einschließlich seiner Plugins, Hooks, Rate-Limits und E-Mail-Versender. `__test__/fixtures/auth.harness.ts` übernimmt Registrierung, Verifizierung und Anmeldung mit den Headern, die ein Browser sendet, und liest jedes Token aus der E-Mail, die das Resend-Double zugestellt hat.
+- `license-purchase.integration.test.ts` deckt Zahlungen und Lizenzen ab: das Erstellen des Checkouts (das Paket, den regionalen Preis in ganzen Dollar nach Land, die Zustimmung und die Sprache, die Metadaten der Partnerempfehlung, die Ablehnung bei aktiver Lizenz), Upgrades (den Preis abzüglich des bereits Bezahlten, den Checkout über die Differenz, das auf demselben Schlüssel geänderte Paket samt Aktivierungslimit, den deaktivierten eigenen Schlüssel der Upgrade-Bestellung und das Zurücksetzen eines erstatteten Upgrades), dann signierte Webhooks `order.paid`, `benefit_grant.created`, `order.refunded` (Teil- und Vollerstattung) und `benefit_grant.revoked` über den Polar-Endpunkt von Better Auth, zugestellt in falscher Reihenfolge, doppelt und mit ungültigen Signaturen, die E-Mail mit der Kaufbestätigung sowie das Auflisten und Deaktivieren der Lizenzaktivierungen.
+- `license.api.integration.test.ts` deckt die [CLI-Lizenz-API](/docs/features/cli-licence-api) ab: jeden Endpunkt gegen D1 und das Polar-Double, für Lizenzen, die über die echten Webhook-Handler gekauft wurden, mit der wiederverwendeten Aktivierung eines Geräts, dem Aktivierungslimit, erstatteten und widerrufenen Lizenzen, den Rate-Limits pro Adresse und pro Schlüssel sowie Polar-Ausfällen. Die Suite liest jede Antwort mit `readApiResponse` aus dem Vertrag, und `e2e/specs/cli-licence-api.spec.ts` ruft den gebauten Worker so auf, wie es die CLI tut.
+
+## Testabdeckung
+
+`bun run test:coverage` erzwingt <RepositoryFact name="coverageThreshold" unit="percent" /> Abdeckung von Zeilen, Anweisungen, Funktionen und Verzweigungen für <RepositoryFact name="coverageInclude" />. Ausgenommen sind <RepositoryFact name="coverageExclude" />. Berichte werden als Text, HTML und `coverage-summary.json` nach `coverage/` geschrieben. Decke echtes Verhalten ab und lösche Verzweigungen, die nie ausgeführt werden können, statt globale Objekte zu stubben, um sie zu erreichen. Die CI prüft die Testabdeckung bei jedem Pull-Request.
+
+Die Browser-Suite zählt für diese Zahl nicht. [Testabdeckung](/docs/testing/coverage) weist sie eigens aus, als die Nutzer- und Admin-Abläufe, die ein Browsertest End-to-End durchläuft.
+
+## Verwandte Seiten
+
+- [Tests schreiben](/docs/testing/writing-tests)
+- [Browsertests](/docs/testing/browser-tests)
+- [Code- und Ablaufabdeckung](/docs/testing/coverage)
+- [Testen](/docs/conventions/testing)

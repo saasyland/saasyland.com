@@ -8,9 +8,10 @@ metaDescription: "Instalação, arquitetura, guias, funcionalidades e referênci
 SaaSy Land é o código-fonte do site saasyland.com, do workspace do cliente e do console de administração: uma única aplicação TanStack Start no Cloudflare Workers com D1, KV, R2, Better Auth, Polar, Resend, use-intl e Fumadocs. A CLI do SaaSy Land e seus templates de geração ficam em um repositório separado e privado.
 
 <Callout title="Como usar esta documentação">
-  Comece por **Primeiros passos** para executar a aplicação. **Arquitetura** explica onde o código fica, **Convenções** são as regras que
-  toda alteração segue, **Guias** são receitas para tarefas, **Recursos** descrevem o comportamento do produto e **Integrações** documentam
-  os adaptadores de fornecedor em `src/integrations`.
+  Comece por **Primeiros passos** para executar a aplicação. **CLI** apresenta o gerador de projetos e suas notas de versão,
+  **Funcionalidades** descrevem o comportamento do produto, **Guias** são receitas para tarefas, **Arquitetura** explica onde o código fica,
+  **Convenções** são as regras que toda alteração segue, **Testes e CI** mostram como cada alteração é verificada e **Integrações**
+  documentam os adaptadores de fornecedor em `src/integrations`.
 </Callout>
 
 ## Todas as páginas
@@ -39,4 +40,4 @@ O blog compara o SaaSy Land com os outros kits iniciais SaaS e analisa cada esco
 
 As páginas ficam em `content/docs` como `<slug>.<locale>.mdx`, um arquivo para cada locale, e cada pasta lista suas páginas em `meta.<locale>.json`. Todos os locales listam os mesmos slugs e mantêm os blocos de código idênticos byte a byte; `bun run check:content` garante isso por meio de `scripts/check-content.ts`. O plugin do Fumadocs para o Vite as compila quando o servidor de desenvolvimento ou um build pede uma página, então nada é gerado antes.
 
-Páginas MDX podem usar componentes do Fumadocs (`<Cards>`, `<Callout>`, `<Steps>`, `<Tabs>`, `<Accordions>`) e alguns primitivos do shadcn (`<Button>`, `<Badge>`, `<Alert>`, `<Table>`). Links internos como `/docs/tooling/testing` recebem automaticamente o prefixo do locale do leitor.
+Páginas MDX podem usar componentes do Fumadocs (`<Cards>`, `<Callout>`, `<Steps>`, `<Tabs>`, `<Accordions>`) e alguns primitivos do shadcn (`<Button>`, `<Badge>`, `<Alert>`, `<Table>`). Links internos como `/docs/testing/unit-tests` recebem automaticamente o prefixo do locale do leitor.

@@ -526,7 +526,7 @@ describe("marketing content and purchase links", () => {
     ).toBeInTheDocument()
     expect(screen.getByText(/% Branch\s+100/u)).toBeInTheDocument()
     expect(screen.getByRole("link", { name: english.quality.cta })).toHaveAttribute("href", "#pricing")
-    expect(screen.getByRole("link", { name: qualityContent.coverageLink })).toHaveAttribute("href", ROUTES.DOCS.TOOLING.TEST_COVERAGE)
+    expect(screen.getByRole("link", { name: qualityContent.coverageLink })).toHaveAttribute("href", ROUTES.DOCS.TESTING.COVERAGE)
   })
 
   it("keeps comparison choices, dimensions, and pricing navigation together", () => {

@@ -194,11 +194,12 @@ test.describe("a visitor leaving a page", () => {
       await route.continue()
     })
 
-    await page.getByRole("banner").getByRole("link", { exact: true, name: "Blog" }).click()
+    const leaving = page.getByRole("banner").getByRole("link", { exact: true, name: "Blog" }).click()
     await departing.promise
     await entry.continue()
     await expect(page.locator(DECIDING_ERROR)).toHaveAttribute("aria-busy", "true")
     departed.resolve()
+    await leaving
 
     await expect(page.getByRole("heading", { level: 1, name: blog.index.title })).toBeVisible()
     await expect(page).toHaveURL(ROUTES.BLOG.INDEX)

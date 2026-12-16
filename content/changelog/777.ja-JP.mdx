@@ -1,0 +1,1 @@
+- 変更: `src/server.ts` には Worker の `fetch` ハンドラーと `scheduled` ハンドラーだけが残りました。ページへの応答は `src/platform/app-response.ts` に、ビルドファイルとフォントの配信は `src/platform/immutable-files.ts` に移しました。リクエストが読み取りだけかどうかの判定は三か所に書かれていましたが、`src/lib/http.ts` の `isReadRequest` にまとめ、`isHtmlDocument` と並べました。[リクエストのライフサイクル](/docs/architecture/request-lifecycle)

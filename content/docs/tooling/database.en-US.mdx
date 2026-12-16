@@ -140,16 +140,7 @@ Preview takes the same two commands with `preview`. `scripts/backfill-order-amou
 
 ## The first admin
 
-No endpoint, variable or seed that runs on preview or production grants the `admin` role. On preview and production, the first admin is created with a script, and this is the only way:
-
-```sh
-vp exec cf auth login
-bun run admin:grant:production you@example.com
-```
-
-1. Sign up on the site with the address and open the link in the verification email.
-2. Sign in with `vp exec cf auth login` as a Cloudflare account that can write to the environment's D1 database.
-3. Run `bun run admin:grant:preview <email>` or `bun run admin:grant:production <email>`.
+No endpoint, variable or seed that runs on preview or production grants the `admin` role. On preview and production, the first admin is created with `bun run admin:grant:preview <email>` or `bun run admin:grant:production <email>`, and this is the only way; [Create the first admin](/docs/getting-started/deploy-preview#create-the-first-admin) gives the steps.
 
 `scripts/grant-admin.ts` reads the account with `cf d1 raw`, prints it, and refuses an address with no account, an account whose email is not verified and a banned account. It then sets `role` to `admin` on that one row, reads the account again and prints it. An account that is already an admin is left as it is.
 
@@ -164,5 +155,5 @@ Later admins are made by an existing admin in **Administration → User manageme
 ## Related guides
 
 - [D1 and Drizzle](/docs/integrations/cloudflare-d1)
-- [Database migrations guide](/docs/guides/database-migrations)
+- [Change the database schema](/docs/guides/database-migrations)
 - [Environment and bindings](/docs/tooling/environment)

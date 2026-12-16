@@ -1,0 +1,42 @@
+---
+title: "Rebrand your copy"
+description: "Give your copy its own name, domains, slug, logo and profiles before its first deploy."
+metaTitle: "Rebrand your copy: name, domains and slug"
+metaDescription: "Give your copy its own name, domains, logo and profiles, and set the slug that names its Workers, buckets and cookies before the first deploy."
+---
+
+`src/presentation/branding/index.ts` is the single source of the product's identity, and [Fonts & branding](/docs/ui/fonts-and-branding) prints it. Change it before you [deploy a preview](/docs/getting-started/deploy-preview): the domains and the slug name the hosts, the Workers and the buckets that the deploy uses.
+
+## The name
+
+`APP_NAME` is the name of the product. Page titles, the Better Auth app name and the two-factor issuer derive from it. Messages that name the product take it as an argument, never as text: page metadata through `loadPageMetadata`, the auth pages and the email previews receive `{appName}`, and the newsletter emails `{appDomain}`, so renaming the app changes every message.
+
+## The domains
+
+`APP_DOMAIN` is the production host. `APP_URL`, the canonical address of every page, is built from it, `CONTACT_EMAIL` and `NOTIFICATIONS_EMAIL` are addresses on it, and the theme and locale cookies are named after it. `APP_PREVIEW_DOMAIN` is the preview host, `preview.<APP_DOMAIN>`; change it only if your preview host has another name.
+
+`DEPLOYED_HOSTS` in `src/modules/_core/constants/api.ts` takes both domains and is the one place the code names the deployed hosts: `cloudflare.config.ts` gives them to the preview and production Workers as custom domains, `appHostsForMode` reads it for the hosts Better Auth and the site's forms accept, and `scripts/verify-deployment.ts` requests it after a deploy. Locally `appHostsForMode` accepts <RepositoryFact name="localHosts" /> in development, and in test those plus `localhost` and `127.0.0.1` on ports <RepositoryFact name="testServerFirstPort" /> to <RepositoryFact name="testServerLastPort" />. The environment URLs in `.github/workflows/deploy-reusable.yml` name the same hosts, so keep them in step.
+
+Set `APP_WORKERS_DEV_DOMAIN` to your account's `workers.dev` subdomain, so the preview build trusts the preview address of each pull request ([CI and the merge queue](/docs/testing/ci)).
+
+## The slug [#the-slug]
+
+`APP_SLUG` is the short name of your copy:
+
+- It prefixes the auth cookies, the session cookie among them, so changing it on a live site signs everyone out.
+- It names the Worker and the R2 buckets of each mode in `cloudflare.config.ts`, among them the production Worker and `PREVIEW_WORKER`, and the local D1 databases.
+- It names the file of backup codes that an account downloads.
+
+Set it before the first deploy. The deploy creates no resource, so after a change it fails until the renamed buckets exist: create them first, as [Deploy a preview](/docs/getting-started/deploy-preview) shows.
+
+## Logo and profiles
+
+- `APP_LOGO_PATH` is the logo, one SVG path. `Wordmark` in `src/presentation/components/custom/wordmark.tsx` draws it next to `APP_NAME`, and the build draws the favicon, the touch icon and the manifest's icons from it, so none of them needs an edit of its own ([Icons and the web app manifest](/docs/features/seo#icons-and-the-web-app-manifest)).
+- `APP_GITHUB_OWNER`, `APP_GITHUB_REPO` and `APP_INSTAGRAM_URL` are your repository and your profiles, which the footer links and the home page's structured data lists. The docs link the repository, the landing page shows its stars, and the blog editor commits to it.
+- `APP_FOUNDED_YEAR` is the year the footer's copyright starts.
+
+Rebuild after changing branding; environment files do not change the canonical URL.
+
+## Next
+
+Continue with [Deploy a preview](/docs/getting-started/deploy-preview).

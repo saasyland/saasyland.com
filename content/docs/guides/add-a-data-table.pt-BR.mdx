@@ -88,7 +88,7 @@ O schema Zod do módulo recebe a requisição como ela chega. `filters` guarda a
 ```ts
 const orderFilters = zod.object({
   country: zod.array(countryCodeField).max(COUNTRY_CODES.length).optional(),
-  customer: searchField.optional(),
+  customer: searchTextField.optional(),
   discount: idField.optional(),
   placedAt: dateRangeField.optional(),
   product: zod.array(idField).max(MAX_FILTER_VALUES).optional(),
@@ -98,12 +98,12 @@ const orderFilters = zod.object({
 
 const getOrders = paginationSchema.extend({
   filters: orderFilters.default({}),
-  search: searchField.default(""),
+  search: searchTextField.default(""),
   sorting: sortingOf(ORDER_SORT_COLUMNS),
 })
 ```
 
-`numberRangeField`, `dateRangeField` e os limites `SEARCH_MAX_LENGTH`, `MAX_SORTED_COLUMNS` e `MAX_FILTER_VALUES` vêm de `src/modules/_core/utils/` e `src/modules/_core/constants/`, os mesmos valores que a grade usa, de modo que a caixa de busca aceita <RepositoryFact name="dataGridSearchMaxLength" /> caracteres e a grade ordena por até <RepositoryFact name="dataGridMaxSortedColumns" /> colunas. `getOrders` transforma cada filtro em SQL; um intervalo de valores em dinheiro compara cada pedido na sua própria moeda com `inMinorUnits`.
+`paginationSchema`, `searchTextField`, `choiceOf` e `sortingOf` vêm de `src/modules/_core/utils/pagination.ts`; os limites `SEARCH_MAX_LENGTH`, `MAX_SORTED_COLUMNS` e `MAX_FILTER_VALUES`, de `src/modules/_core/constants/pagination.ts`, e `idField`, `countryCodeField`, `numberRangeField` e `dateRangeField`, de `src/modules/_core/utils/zod-fields.ts`. A grade usa os mesmos limites, de modo que a caixa de busca aceita <RepositoryFact name="dataGridSearchMaxLength" /> caracteres e a grade ordena por até <RepositoryFact name="dataGridMaxSortedColumns" /> colunas. `getOrders` transforma cada filtro em SQL; um intervalo de valores em dinheiro compara cada pedido na sua própria moeda com `inMinorUnits`.
 
 Pré-carregue a primeira página no loader da rota com `context.queryClient.query({ ...getOrdersQuery, staleTime: "static" })`; a primeira requisição da grade gera a mesma chave de query.
 

@@ -1,7 +1,7 @@
 ---
-title: "État dans l’URL"
+title: "Conserver l’état de la page dans l’URL"
 description: "Conservez onglets, vues et jetons à usage unique dans des paramètres de recherche validés."
-metaTitle: "État dans l’URL avec des paramètres validés"
+metaTitle: "Conserver l’état de la page dans des paramètres validés"
 metaDescription: "Conservez onglets, vues et jetons à usage unique dans des paramètres de recherche validés, pour qu’un rechargement ou un lien partagé ouvre le même écran."
 ---
 
@@ -18,7 +18,7 @@ export const settingsSearchSchema = zod.object({
 })
 ```
 
-`src/routes/app.settings.tsx` passe ce schéma à `validateSearch` et retire l’onglet par défaut de l’URL avec `stripSearchParams({ tab: SETTINGS_TAB.PROFILE })`, si bien que `/app/settings` reste l’adresse canonique de la section **Profil**.
+`src/routes/app.settings.tsx` passe ce schéma à `validateSearch`, et ses middlewares de recherche écartent tout paramètre que le schéma ne déclare pas avec `onlyDeclaredSearch(settingsSearchSchema)` de `src/lib/search-params.ts`, puis retirent l’onglet par défaut de l’URL avec `stripSearchParams({ tab: SETTINGS_TAB.PROFILE })`, si bien que `/app/settings` reste l’adresse canonique de la section **Profil**.
 
 ## Les lire
 

@@ -62,7 +62,7 @@ Crea un prodotto per ogni pacchetto: un acquisto una tantum, non un abbonamento,
 | Complete  | `POLAR_PRODUCT_ID_COMPLETE` | <TierPrice tier="complete" /> | <ActivationLimit tier="complete" /> |
 | Agency    | `POLAR_PRODUCT_ID_AGENCY`   | <TierPrice tier="agency" />   | <ActivationLimit tier="agency" />   |
 
-Polar memorizza un prezzo nell’unità minore della valuta, i centesimi per i dollari statunitensi. Il sito mostra il primo prezzo fisso di ogni prodotto non archiviato. Finché anche il checkout delle licenze non leggerà i suoi prezzi da Polar, `TIER_PRICES` in `src/data/license.ts` contiene per lui gli stessi prezzi, e `polar:verify` li converte nell’unità minore e fallisce finché differiscono da quelli di Polar. Ignora i prezzi archiviati.
+Polar memorizza un prezzo nell’unità minore della valuta, i centesimi per i dollari statunitensi. Il sito mostra il primo prezzo fisso di ogni prodotto non archiviato. Il checkout delle licenze addebita i prezzi di `TIER_PRICES` (`src/data/license.ts`), quindi `polar:verify` li converte nell’unità minore e fallisce finché differiscono da quelli di Polar. Ignora i prezzi archiviati.
 
 ## Chiavi di licenza
 
@@ -113,7 +113,7 @@ Una voce `*.saasyland.com` copre `preview.saasyland.com` ma non `saasyland.com`.
 
 Ogni fascia regionale è uno sconto in Polar. Crea uno sconto percentuale per ogni fascia, senza codice, valido per tutti i prodotti dei pacchetti, e assegnagli la chiave di metadati `regional_pricing_countries` (`POLAR_DISCOUNT_METADATA.REGIONAL_COUNTRIES` in `src/integrations/polar/polar.constants.ts`) con i codici paese ISO 3166-1 della fascia separati da virgole, per esempio `PL, CZ, BR`. Un paese appartiene al massimo a una fascia. Gli sconti senza questa chiave restano come sono.
 
-Il sito legge le fasce insieme ai prezzi: un acquirente in un paese di una fascia vede il prezzo di ogni pacchetto meno la percentuale della fascia, arrotondato per difetto ai dollari interi, accanto all’etichetta **Prezzo regionale** ([Prezzi e prezzi regionali](/docs/features/pricing-models)). Polar non applica mai lo sconto da sé. Lo `startCheckout` della licenza invia il prezzo: il checkout lo trasmette in `prices` come prezzo fisso per il prodotto del pacchetto, valido solo per quel checkout, così il prodotto mantiene il proprio prezzo. Un [upgrade](/docs/features/licences#upgrades) invia il suo prezzo allo stesso modo. Finché il checkout delle licenze non leggerà le fasce da Polar, addebita le fasce di `PPP_TIERS` (`src/modules/license/license.pricing.ts`), e `polar:verify` fallisce finché una di queste fasce non ha in Polar uno sconto con gli stessi paesi e la stessa percentuale.
+Il sito legge le fasce insieme ai prezzi: un acquirente in un paese di una fascia vede il prezzo di ogni pacchetto meno la percentuale della fascia, arrotondato per difetto ai dollari interi, accanto all’etichetta **Prezzo regionale** ([Prezzi e prezzi regionali](/docs/features/pricing-models)). Polar non applica mai lo sconto da sé. Lo `startCheckout` della licenza invia il prezzo: il checkout lo trasmette in `prices` come prezzo fisso per il prodotto del pacchetto, valido solo per quel checkout, così il prodotto mantiene il proprio prezzo. Un [upgrade](/docs/features/licences#upgrades) invia il suo prezzo allo stesso modo. Il checkout delle licenze addebita le fasce di `PPP_TIERS` (`src/modules/license/license.pricing.ts`), e `polar:verify` fallisce finché una di queste fasce non ha in Polar uno sconto con gli stessi paesi e la stessa percentuale.
 
 ## Webhook
 
@@ -162,7 +162,7 @@ Ogni script legge le chiavi Polar da `.env.<environment>` e invia solo richieste
 
 - il file di ambiente imposti ogni chiave Polar, con `POLAR_SERVER=sandbox` per sviluppo e preview e `POLAR_SERVER=production` per la produzione;
 - la localizzazione del checkout sia attiva per l’organizzazione, il suo comportamento fiscale predefinito sia basato sulla località e l’organizzazione permetta a ogni host dell’ambiente di incorporare il suo checkout;
-- ogni `POLAR_PRODUCT_ID_*` indichi un prodotto dell’organizzazione che non sia né archiviato né un abbonamento, i cui prezzi siano fissi, in `DEFAULT_CURRENCY_CODE` e pari a `TIER_PRICES`, che il checkout delle licenze addebita ancora;
+- ogni `POLAR_PRODUCT_ID_*` indichi un prodotto dell’organizzazione che non sia né archiviato né un abbonamento, i cui prezzi siano fissi, in `DEFAULT_CURRENCY_CODE` e pari a `TIER_PRICES`, che il checkout delle licenze addebita;
 - ogni prodotto abbia esattamente un benefit di chiave di licenza con il limite del pacchetto preso da `LICENSE_ACTIVATION_LIMITS`, senza scadenza e senza limite di utilizzo;
 - ogni prodotto richieda il campo di tipo casella di controllo <RepositoryFact name="licenseWithdrawalConsentField" /> con l’etichetta di `WITHDRAWAL_CONSENT_FIELD`;
 - ogni sconto regionale tolga una percentuale da tutti i prodotti dei pacchetti, elenchi solo codici paese ISO e non condivida alcun paese con un altro, e ogni fascia di `PPP_TIERS` abbia uno sconto regionale con i suoi paesi e la sua percentuale;

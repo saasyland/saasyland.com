@@ -13,7 +13,7 @@ Dodaj ścieżkę do `ROUTES.ADMIN` w `src/routes.ts`, w jej miejscu w porządku 
 ANALYTICS: "/admin/analytics",
 ```
 
-Jeśli strona należy do funkcji, którą projekt może pominąć, dodaj też tę nazwę do `names` tej funkcji w `scripts/features.ts`, aby `bun run check:features` usuwało razem z funkcją ścieżkę i każdą pozycję, która ją wskazuje.
+Jeśli strona należy do funkcji, którą projekt może pominąć, dodaj plik trasy, jej komponenty, komunikaty, testy i dane e2e do `files` tej funkcji w `scripts/features.ts`, a ścieżkę, np. `ROUTES.ADMIN.ANALYTICS`, do jej `names`, aby `bun run check:features` usuwało je razem z funkcją, tak jak każdą pozycję, która wskazuje tę ścieżkę.
 
 ## 2. Utwórz plik trasy
 
@@ -85,7 +85,7 @@ Dodaj pozycję do `items` jej grupy paska bocznego w `ADMIN_NAVIGATION` (`src/da
 { icon: ChartLine, label: "navigation.analytics.admin.analytics", to: ROUTES.ADMIN.ANALYTICS },
 ```
 
-Dodaj etykietę jako `admin.analytics` do `messages/<locale>/navigation.analytics.json`, w każdym języku. Nowa grupa wymaga też wartości w `ADMIN_NAVIGATION_GROUP`, miejsca wśród grup `ADMIN_NAVIGATION` i `groups.<group>` w `pages.admin.sidebar`. Pasek boczny, ścieżka nawigacyjna i paleta poleceń ⌘K odczytują `ADMIN_NAVIGATION` (`src/data/navigation.ts`), więc strona pojawia się we wszystkich trzech miejscach. Strona główna liczy ją wśród sekcji panelu administracyjnego. Film `app-tour` na stronie głównej jej nie pokazuje, bo pokazuje tylko panel administracyjny, który generuje CLI (zobacz `remotion/README.md`). Trzeci segment adresu, np. `/admin/courses/create`, pokazuje element ścieżki nawigacyjnej, gdy `breadcrumbs` pozycji wskazuje dla niego etykietę, np. `breadcrumbs: { create: "navigation.courses.breadcrumbs.create" }`, a jeśli nie wskazuje, trzeciego elementu nie ma.
+Dodaj etykietę jako `admin.analytics` do `messages/<locale>/navigation.analytics.json`, w każdym języku. Nowa grupa wymaga też wartości w `ADMIN_NAVIGATION_GROUP`, miejsca wśród grup `ADMIN_NAVIGATION` i `groups.<group>` w `pages.admin.sidebar`. Pasek boczny, ścieżka nawigacyjna i paleta poleceń ⌘K odczytują `ADMIN_NAVIGATION` (`src/data/navigation.ts`), więc strona pojawia się we wszystkich trzech miejscach. Dodaj ścieżkę do oczekiwanego menu w `src/data/__test__/navigation.website.test.ts`, a etykietę do wiersza panelu administracyjnego w `README.md`, który sprawdza `src/__test__/readme.test.ts`. Strona główna i strona open source liczą sekcje panelu administracyjnego, więc nagraj ponownie materiały do README poleceniem `bun run readme:media`. Film `app-tour` na stronie głównej jej nie pokazuje, bo pokazuje tylko panel administracyjny, który generuje CLI (zobacz `remotion/README.md`). Trzeci segment adresu, np. `/admin/courses/create`, pokazuje element ścieżki nawigacyjnej, gdy `breadcrumbs` pozycji wskazuje dla niego etykietę, np. `breadcrumbs: { create: "navigation.courses.breadcrumbs.create" }`, a jeśli nie wskazuje, trzeciego elementu nie ma.
 
 ## 4. Dodaj komunikaty strony
 
@@ -108,4 +108,4 @@ Umieść każdy widżet, okno dialogowe, formularz i zestaw kolumn tabeli w osob
 
 - Guard layoutu kontroluje dostęp do strony. Każda funkcja serwerowa wywoływana przez stronę nadal wymaga `authorized(permission)`; zobacz [Role i uprawnienia](/docs/guides/roles-and-permissions).
 - `/admin` jest wyłączone z prerenderingu.
-- Dodaj testy tras funkcji w `src/routes/__test__/admin-<feature>-routes.component.test.tsx` i `admin-<feature>-loaders.test.ts`, testy widżetów w `src/presentation/components/custom/admin/__test__/` i stronę w `e2e/data/<feature>.pages.ts`, a następnie uruchom `bun run check:i18n`, `bun run test:coverage` i `bun run check:features`.
+- Dodaj testy tras funkcji w `src/routes/__test__/admin-<feature>-routes.component.test.tsx` i `admin-<feature>-loaders.test.ts`, testy widżetów w `src/presentation/components/custom/admin/__test__/` i stronę w `e2e/data/<feature>.pages.ts`. Wpisz każdy przepływ, który dodaje strona, do `e2e/data/<feature>.flows.ts` razem z testem, który go wykonuje, co sprawdza `bun run check:flows`, a następnie uruchom `bun run check:i18n`, `bun run test:coverage` i `bun run check:features`.

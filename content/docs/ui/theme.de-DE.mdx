@@ -10,7 +10,7 @@ metaTitle: "Theme: hell, dunkel, System mit CSS-Tokens"
 
 - `ThemeScript` im `head` des Root-Dokuments (`src/routes/__root.tsx`) liest das Cookie und setzt die Theme-Klasse vor dem ersten Paint, sodass nichts aufflackert.
 - `ThemeProvider` (`src/providers/theme-provider.tsx`) startet mit dem Wert aus dem Cookie (`getStoredTheme`), speichert Änderungen im Cookie und hält jeden `ThemeProvider` im selben Dokument synchron (`enableSameDocumentSync`). Andere Tabs synchronisiert er nicht.
-- `ThemeProvider` umschließt nur die Widgets, die das Theme lesen oder ändern: den Root-`Toaster` und den `ThemeSwitch` in der Seitenleiste der Dokumentation. Er umschließt nie ein Routen-`Outlet`, weil ein Provider, der sich nach der Hydration aktualisiert, die gesamte Seite neu rendern würde.
+- `ThemeProvider` umschließt nur die Widgets, die das Theme lesen oder ändern: den Root-`Toaster` und den `ThemeSwitch` (`src/presentation/components/custom/theme-switch.tsx`) in der Seitenleiste der Dokumentation, der das Theme ändert. Er umschließt nie ein Routen-`Outlet`, weil ein Provider, der sich nach der Hydration aktualisiert, die gesamte Seite neu rendern würde.
 
 ```tsx
 const RootComponent = () => (
@@ -29,7 +29,7 @@ const RootComponent = () => (
 
 ## Tokens [#tokens]
 
-`src/presentation/styles/globals.css` definiert die shadcn-Tokens als OKLCH-Variablen in `:root` (hell) und `.dark`: `background`, `foreground`, `card`, `popover`, `primary`, `secondary`, `muted`, `accent`, `destructive`, `border`, `input`, `ring`, `chart-1` bis `chart-5`, den Satz `sidebar-*` und `radius`. Die Akzentfarbe der Marke ist `ring`: Sie färbt Fokusringe, aktive Zustände und Hervorhebungen und entspricht `chart-1`. `THEME.COLORS` in `src/presentation/theme/index.ts` wiederholt `background` und `foreground` beider Themes für alles, was kein CSS lesen kann: die `theme-color`-Tags, das SVG-Icon und das Web-App-Manifest; `theme.test.ts` schlägt fehl, wenn sie von `globals.css` abweichen. `dark:`-Utilities folgen der Klasse:
+`src/presentation/styles/globals.css` definiert die shadcn-Tokens als OKLCH-Variablen in `:root` (hell) und `.dark`: `background`, `foreground`, `card`, `popover`, `primary`, `secondary`, `muted`, `accent`, `destructive`, `border`, `input`, `ring`, `chart-1` bis `chart-5`, den Satz `sidebar-*` und `radius`. Die Akzentfarbe der Marke ist `ring`: Sie färbt Fokusringe, aktive Zustände und Hervorhebungen und entspricht `chart-1`. Komponenten färben sich mit den semantischen Klassen wie `bg-background`, `text-muted-foreground` und `border-border`, sodass beide Themes den Tokens folgen; Statusakzente wie das Amber einer Warnung sind die Ausnahme. `THEME.COLORS` in `src/presentation/theme/index.ts` wiederholt `background` und `foreground` beider Themes für alles, was kein CSS lesen kann: die `theme-color`-Tags, das SVG-Icon und das Web-App-Manifest; `theme.test.ts` schlägt fehl, wenn sie von `globals.css` abweichen. `dark:`-Utilities folgen der Klasse:
 
 ```css
 @custom-variant dark (&:is(.dark *));
@@ -63,7 +63,7 @@ html:has([data-page-scroller]) {
 
 ## Schriftgrößenskala [#type-scale]
 
-Verwende statt roher Größen die benannten Text-Utilities: `text-display-hero`, `text-display-gate`, `text-display-blast`, `text-headline-peak`, `text-headline-support`, `text-price`, `text-title-lg`, `text-title`, `text-statement`, `text-lead`, `text-body`, `text-body-sm`, `text-spec`, `text-label` und `text-code`. Jede legt Größe, Zeilenhöhe, Laufweite und bei Überschriften die Schriftstärke fest. `src/presentation/theme/cn.config.ts` registriert sie, damit `cn` sie beim Zusammenführen von Klassen beibehält; `bun run generate:cn` baut die Lookup-Tabellen neu.
+Verwende statt roher Größen die benannten Text-Utilities: `text-display-hero`, `text-display-gate`, `text-display-blast`, `text-headline-peak`, `text-headline-support`, `text-price`, `text-title-lg`, `text-title`, `text-statement`, `text-lead`, `text-body`, `text-body-sm`, `text-spec`, `text-label` und `text-code`. Jede legt Größe, Zeilenhöhe, Laufweite und bei Überschriften die Schriftstärke fest. `src/presentation/theme/cn.config.ts` registriert sie, damit `cn` sie beim Zusammenführen von Klassen beibehält; ein neues `text-*`-Token braucht dort ebenfalls seinen Namen, sonst verwirft `cn` es. `bun run generate:cn` baut die Lookup-Tabellen neu, und `dev`, die Builds und `check` führen es zuerst aus.
 
 Das kleine Ende der Skala hat eine Untergrenze: Nichts, was man lesen muss, ist kleiner als `text-label`.
 
@@ -127,4 +127,4 @@ Die Inhaltsseiten, also der Blog-Index, der Kurskatalog, die Newsletter-Seiten, 
 
 ## Verwandte Anleitungen
 
-- [Theming und Branding](/docs/guides/theming-and-branding)
+- [Eigene Marke einrichten](/docs/getting-started/rebrand)

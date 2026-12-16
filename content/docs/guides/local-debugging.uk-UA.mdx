@@ -42,7 +42,7 @@ bun run dev
 
 ## Виправляйте згенеровані файли
 
-- Застарілі типи прив'язок Worker, таблиці назв класів або вміст документації: `bun run typegen`.
+- Застарілі типи прив'язок Worker або таблиці назв класів: `bun run typegen`. Вміст документації компілюється під час кожного `vp dev` і `vp build`.
 - Переклади не розв'язуються: `bun run check:i18n` виводить відсутні ключі для кожної мови та ключі, які не розв'язуються у своїй області `useTranslations`.
 - `bun run clean` видаляє результати збірки, кеші й `.cloudflare`, зокрема локальні бази даних і згенеровані типи Worker; після цього запустіть `db:reset:test`.
 
@@ -50,10 +50,10 @@ bun run dev
 
 - Запускайте один проєкт або лише зачеплені зміною тести: `bun run test:unit`, `bun run test:component`, `bun run test:changed`, `bun run test:watch`.
 - Playwright: `bun run test:e2e:headed` показує браузер, а `bun run test:e2e:ui` відкриває режим UI. Локальні запуски зберігають трасування тестів, що впали, і відкривають HTML-звіт у разі збоїв.
-- Коли інший сервер займає <RepositoryFact name="localServerOrigin" /> або інший worktree запускає свій набір, запустіть браузерні тести на вільному порту з діапазону тестової збірки: `PLAYWRIGHT_BASE_URL=http://127.0.0.1:3027 bun run test:e2e:pr`. Як обрати порт, пояснює [Playwright](/docs/testing/browser-tests#running-beside-other-worktrees).
+- Коли інший сервер займає <RepositoryFact name="localServerOrigin" /> або інший worktree запускає свій набір, запустіть браузерні тести на вільному порту з діапазону тестової збірки: `PLAYWRIGHT_BASE_URL=http://127.0.0.1:3027 bun run test:e2e:pr`. Як обрати порт, пояснюють [Браузерні тести](/docs/testing/browser-tests#running-beside-other-worktrees).
 
 ## Пов'язані посібники
 
 - [Написання тестів](/docs/testing/writing-tests)
-- [Міграції бази даних](/docs/guides/database-migrations)
+- [Зміна схеми бази даних](/docs/guides/database-migrations)
 - [Перший запуск](/docs/getting-started/first-run)

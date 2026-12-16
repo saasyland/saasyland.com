@@ -59,7 +59,7 @@ export const course = sqliteTable(
 - Первинні ключі текстові. Сценарій використання, що вставляє рядок, заповнює ключ значенням UUID v7 (`v7()` з `uuid`); [таблиця-дзеркало постачальника](#tables-that-mirror-a-provider) натомість бере ідентифікатор постачальника.
 - Стовпці-переліки отримують кортеж, побудований з об’єкта констант модуля, а не список літералів. Кортеж лежить поруч з об’єктом у `<table>.constants.ts`, бо його також читають схеми Zod і браузер, а цей файл нічого не імпортує з Drizzle.
 - Текст, який відвідувач читає кількома мовами, — це JSON-стовпець `LocalizedText`, який валідує `localizedTextSchema` і читає `localize(text, locale)` з `src/modules/_core/utils/localized-text.ts`.
-- Нову таблицю реекспортують з `src/integrations/drizzle-orm/drizzle.schemas.ts`, а її міграцію генерують командою `bun run db:generate`. Див. [Міграції бази даних](/docs/guides/database-migrations).
+- Нову таблицю реекспортують з `src/integrations/drizzle-orm/drizzle.schemas.ts`, а її міграцію генерують командою `bun run db:generate`. Див. [Зміна схеми бази даних](/docs/guides/database-migrations).
 
 ## Таблиці-дзеркала постачальника [#tables-that-mirror-a-provider]
 

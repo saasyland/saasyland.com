@@ -1,5 +1,14 @@
 {
   "title": "はじめに",
-  "pages": ["prerequisites", "installation", "environment-variables", "polar-setup", "first-run", "project-scripts", "deploy-preview"],
+  "pages": [
+    "prerequisites",
+    "installation",
+    "first-run",
+    "environment-variables",
+    "polar-setup",
+    "everyday-commands",
+    "rebrand",
+    "deploy-preview"
+  ],
   "icon": "Rocket"
 }

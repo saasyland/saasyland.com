@@ -88,7 +88,7 @@ El esquema Zod del módulo toma la petición tal como llega. `filters` contiene 
 ```ts
 const orderFilters = zod.object({
   country: zod.array(countryCodeField).max(COUNTRY_CODES.length).optional(),
-  customer: searchField.optional(),
+  customer: searchTextField.optional(),
   discount: idField.optional(),
   placedAt: dateRangeField.optional(),
   product: zod.array(idField).max(MAX_FILTER_VALUES).optional(),
@@ -98,12 +98,12 @@ const orderFilters = zod.object({
 
 const getOrders = paginationSchema.extend({
   filters: orderFilters.default({}),
-  search: searchField.default(""),
+  search: searchTextField.default(""),
   sorting: sortingOf(ORDER_SORT_COLUMNS),
 })
 ```
 
-`numberRangeField`, `dateRangeField` y los límites `SEARCH_MAX_LENGTH`, `MAX_SORTED_COLUMNS` y `MAX_FILTER_VALUES` vienen de `src/modules/_core/utils/` y `src/modules/_core/constants/`, los mismos valores que usa la cuadrícula, de modo que el cuadro de búsqueda admite <RepositoryFact name="dataGridSearchMaxLength" /> caracteres y la cuadrícula ordena por hasta <RepositoryFact name="dataGridMaxSortedColumns" /> columnas. `getOrders` convierte cada filtro en SQL; un rango de importes compara cada pedido en su propia moneda con `inMinorUnits`.
+`paginationSchema`, `searchTextField`, `choiceOf` y `sortingOf` vienen de `src/modules/_core/utils/pagination.ts`; los límites `SEARCH_MAX_LENGTH`, `MAX_SORTED_COLUMNS` y `MAX_FILTER_VALUES`, de `src/modules/_core/constants/pagination.ts`, y `idField`, `countryCodeField`, `numberRangeField` y `dateRangeField`, de `src/modules/_core/utils/zod-fields.ts`. La cuadrícula usa los mismos límites, de modo que el cuadro de búsqueda admite <RepositoryFact name="dataGridSearchMaxLength" /> caracteres y la cuadrícula ordena por hasta <RepositoryFact name="dataGridMaxSortedColumns" /> columnas. `getOrders` convierte cada filtro en SQL; un rango de importes compara cada pedido en su propia moneda con `inMinorUnits`.
 
 Precarga la primera página en el loader de la ruta con `context.queryClient.query({ ...getOrdersQuery, staleTime: "static" })`; la primera petición de la cuadrícula se convierte en la misma clave de query.
 

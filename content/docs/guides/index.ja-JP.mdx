@@ -5,34 +5,33 @@ metaTitle: "ガイド：よくある作業の手順"
 metaDescription: "SaaSy Land での日常的な作業のためのタスク別レシピ。モジュール、ユースケース、データグリッド、メール、API ルートの追加とそのテスト。"
 ---
 
-各ガイドは 1 つのタスクを最初から最後まで扱い、変更するファイルを明示します。データベーステーブルから完成したページまでの一連の流れを知るには、[機能を追加する](/docs/guides/add-a-feature) から始めてください。
+各ガイドは 1 つのタスクを最初から最後まで扱い、変更するファイルを明示します。データベーステーブルから完成したページまでの一連の流れを知るには、[機能を追加する](/docs/guides/add-a-feature) から始めてください。以下のガイドは、その手順の順に並んでいます。
 
 ## 機能を構築する
 
 - [機能を追加する](/docs/guides/add-a-feature)：以下のガイドをつなぐ、エンドツーエンドのウォークスルー。
 - [モジュールを追加する](/docs/guides/add-a-module)：スキーマ、バリデーション、定数、型を備えた新しいデータベーステーブル。
+- [データベーススキーマを変更する](/docs/guides/database-migrations)：D1 マイグレーションの生成、確認、適用。
 - [ユースケースを追加する](/docs/guides/add-a-use-case)：サーバー関数、クエリオプションまたはミューテーションオプション、キャッシュの無効化を含む 1 つの操作。
 - [サーバー関数](/docs/guides/server-functions)：`createServerFn`、ミドルウェア、バリデーション、RPC 呼び出しの仕組み。
 - [管理画面のページを追加する](/docs/guides/add-an-admin-page)：ルート、サイドバーの項目、メッセージ、ウィジェット。
 - [データグリッドを追加する](/docs/guides/add-a-data-table)：カラムのフックと `DataGrid`。
-- [フォームとバリデーション](/docs/guides/forms-and-validation)：モジュールの Zod スキーマを使う TanStack Form。
-- [URL の状態](/docs/guides/url-state)：バリデーション済みの検索パラメーター。
+- [フォームを追加する](/docs/guides/forms-and-validation)：モジュールの Zod スキーマを使う TanStack Form。
+- [ページの状態を URL に保持する](/docs/guides/url-state)：バリデーション済みの検索パラメーター。
+
+## メッセージ、メール、API
+
+- [翻訳メッセージを追加する](/docs/guides/i18n-messages)：名前空間、キー、翻訳のチェック。
+- [メールを送信する](/docs/guides/email-templates)：ユースケースから送信する React Email テンプレート。
 - [API ルートを追加する](/docs/guides/add-an-api-route)：外部の呼び出し元向けの HTTP ハンドラー。
 
-## コンテンツと表示
+## アクセス権とデバッグ
 
-- [国際化とロケール](/docs/guides/i18n-messages)：名前空間、キー、翻訳のチェック。
-- [メールテンプレート](/docs/guides/email-templates)：ユースケースから送信する React Email テンプレート。
-- [テーマとブランディング](/docs/guides/theming-and-branding)：製品名、ドメイン、テーマトークン、フォント。
-
-## 認証とセキュリティ
-
-- [サインインとサインアップ](/docs/features/authentication)：サインイン、サインアップ、メール認証、パスワードリセット、二段階認証、OAuth。
 - [ロールと権限](/docs/guides/roles-and-permissions)：ステートメント、ロール、それらをチェックする場所。
 - [セキュリティチェックリスト](/docs/guides/security-checklist)：変更をリリースする前に確認すること。
-
-## 品質と運用
-
-- [テストを書く](/docs/testing/writing-tests)：Vitest のプロジェクト、<RepositoryFact name="coverageThreshold" unit="percent" /> カバレッジゲート、Playwright。
-- [データベースマイグレーション](/docs/guides/database-migrations)：D1 マイグレーションの生成と適用。
 - [ローカルでのデバッグ](/docs/guides/local-debugging)：ローカル環境、ログ、データの確認。
+
+## 関連ページ
+
+- [サインインとサインアップ](/docs/features/authentication)：サインイン、サインアップ、メール認証、パスワードリセット、二段階認証、OAuth。
+- [テストを書く](/docs/testing/writing-tests)：Vitest のプロジェクト、<RepositoryFact name="coverageThreshold" unit="percent" /> カバレッジゲート、Playwright。

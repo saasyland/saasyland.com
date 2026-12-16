@@ -62,7 +62,7 @@ Créez un produit par forfait : un achat unique, et non un abonnement, avec un 
 | Complete | `POLAR_PRODUCT_ID_COMPLETE` | <TierPrice tier="complete" /> | <ActivationLimit tier="complete" /> |
 | Agency   | `POLAR_PRODUCT_ID_AGENCY`   | <TierPrice tier="agency" />   | <ActivationLimit tier="agency" />   |
 
-Polar enregistre un prix dans la plus petite unité de la devise, les cents pour le dollar américain. Le site affiche le premier prix fixe de chaque produit non archivé. Tant que le paiement des licences ne lit pas lui aussi ses prix dans Polar, `TIER_PRICES` dans `src/data/license.ts` contient pour lui les mêmes prix, et `polar:verify` les convertit dans la plus petite unité et échoue tant qu’ils diffèrent de ceux de Polar. Il ignore les prix archivés.
+Polar enregistre un prix dans la plus petite unité de la devise, les cents pour le dollar américain. Le site affiche le premier prix fixe de chaque produit non archivé. Le paiement des licences facture les prix de `TIER_PRICES` (`src/data/license.ts`) : `polar:verify` les convertit donc dans la plus petite unité et échoue tant qu’ils diffèrent de ceux de Polar. Il ignore les prix archivés.
 
 ## Clés de licence
 
@@ -113,7 +113,7 @@ Une entrée `*.saasyland.com` couvre `preview.saasyland.com` mais pas `saasyland
 
 Chaque palier régional est une remise dans Polar. Créez une remise en pourcentage par palier, sans code, qui s’applique à tous les produits des forfaits, et donnez-lui la clé de métadonnées `regional_pricing_countries` (`POLAR_DISCOUNT_METADATA.REGIONAL_COUNTRIES` dans `src/integrations/polar/polar.constants.ts`) avec les codes pays ISO 3166-1 du palier séparés par des virgules, par exemple `PL, CZ, BR`. Un pays appartient à un palier au plus. Les remises sans cette clé ne sont pas touchées.
 
-Le site lit les paliers avec les prix : un acheteur dans un pays d’un palier voit le prix de chaque forfait diminué du pourcentage du palier, arrondi au dollar entier inférieur, à côté de la mention **Tarif régional** ([Prix et tarifs régionaux](/docs/features/pricing-models)). Polar n’applique jamais la remise lui-même. Le `startCheckout` de la licence envoie le prix : le paiement le transmet dans `prices` comme prix fixe du produit du forfait, valable pour ce seul paiement, si bien que le produit garde son propre prix. Une [mise à niveau](/docs/features/licences#upgrades) envoie son prix de la même manière. Tant que le paiement des licences ne lit pas les paliers dans Polar, il facture ceux de `PPP_TIERS` (`src/modules/license/license.pricing.ts`), et `polar:verify` échoue tant qu’un de ces paliers n’a pas dans Polar de remise avec les mêmes pays et le même pourcentage.
+Le site lit les paliers avec les prix : un acheteur dans un pays d’un palier voit le prix de chaque forfait diminué du pourcentage du palier, arrondi au dollar entier inférieur, à côté de la mention **Tarif régional** ([Prix et tarifs régionaux](/docs/features/pricing-models)). Polar n’applique jamais la remise lui-même. Le `startCheckout` de la licence envoie le prix : le paiement le transmet dans `prices` comme prix fixe du produit du forfait, valable pour ce seul paiement, si bien que le produit garde son propre prix. Une [mise à niveau](/docs/features/licences#upgrades) envoie son prix de la même manière. Le paiement des licences facture les paliers de `PPP_TIERS` (`src/modules/license/license.pricing.ts`), et `polar:verify` échoue tant qu’un de ces paliers n’a pas dans Polar de remise avec les mêmes pays et le même pourcentage.
 
 ## Webhook
 
@@ -162,7 +162,7 @@ Chaque script lit les clés Polar dans `.env.<environment>` et n’envoie que de
 
 - le fichier d’environnement définit chaque clé Polar, avec `POLAR_SERVER=sandbox` pour le développement et la préversion et `POLAR_SERVER=production` pour la production ;
 - la localisation du paiement est activée pour l’organisation, son comportement fiscal par défaut est basé sur la zone géographique, et elle permet à chaque hôte de l’environnement d’intégrer son paiement ;
-- chaque `POLAR_PRODUCT_ID_*` désigne un produit de l’organisation qui n’est ni archivé ni un abonnement, et dont les prix sont fixes, en `DEFAULT_CURRENCY_CODE` et égaux à `TIER_PRICES`, que le paiement des licences facture encore ;
+- chaque `POLAR_PRODUCT_ID_*` désigne un produit de l’organisation qui n’est ni archivé ni un abonnement, et dont les prix sont fixes, en `DEFAULT_CURRENCY_CODE` et égaux à `TIER_PRICES`, que facture le paiement des licences ;
 - chaque produit a exactement un avantage de clé de licence, avec la limite du forfait tirée de `LICENSE_ACTIVATION_LIMITS`, sans expiration ni limite d’utilisation ;
 - chaque produit exige le champ de type case à cocher <RepositoryFact name="licenseWithdrawalConsentField" /> avec le libellé de `WITHDRAWAL_CONSENT_FIELD` ;
 - chaque remise régionale retire un pourcentage de tous les produits des forfaits, ne liste que des codes pays ISO et ne partage aucun pays avec une autre, et chaque palier de `PPP_TIERS` a une remise régionale avec ses pays et son pourcentage ;

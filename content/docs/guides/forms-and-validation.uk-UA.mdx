@@ -1,6 +1,7 @@
 ---
-title: "Форми та валідація"
+title: "Додавання форми"
 description: "Будуйте форми з TanStack Form, полями shadcn і схемою Zod модуля, яку також застосовує сервер."
+metaTitle: "Додавання форми з TanStack Form і Zod"
 ---
 
 Форми дотримуються шаблону shadcn для TanStack Form: `useForm` зі схемою Zod модуля, render props `form.Field`, компоненти `Field` із shadcn і мутація для надсилання. Серверна функція ще раз валідує ту саму схему, тож перевірка на клієнті потрібна лише для зворотного зв'язку.
@@ -106,9 +107,9 @@ export const NewsletterForm = (): JSX.Element => {
 - Поле показує свою помилку, щойно відвідувач залишив його або спробував надіслати форму, і ніколи — поки він ще вводить текст: `isFieldInvalid(field)` з `src/integrations/tanstack-form/form.fields.ts`, тобто `field.state.meta.isBlurred && !field.state.meta.isValid`. Це значення встановлює `data-invalid` на `Field`, `aria-invalid` на полі введення й визначає, чи рендериться помилка, тож усі три змінюються разом.
 - Після того як помилка з'явилася, кожна зміна повторно валідує поле, тож помилка зникає з тим натисканням клавіші, яке виправляє значення. Не використовуйте `isTouched`: TanStack Form встановлює його з першим натисканням клавіші.
 - Живий зворотний зв'язок, що заохочує прогрес, як-от `PasswordRequirements`, читає значення безпосередньо й оновлюється з першого натискання клавіші.
-- Поле завжди вказує в `aria-describedby` id своєї помилки, `<input id>-error`, а `ValidationFieldError` рендерить елемент із цим id лише поки поле некоректне. Браузери ігнорують посилання на відсутній елемент, тож коректне поле не має опису.
+- Поле завжди вказує в `aria-describedby` id своєї помилки, `<input id>-error`. Компонент поля передає цей id у `ValidationFieldError`, який рендериться лише поки поле некоректне, як це робить `UserTextField` у `src/presentation/components/custom/admin/users/user-text-field.tsx`. Браузери ігнорують посилання на відсутній елемент, тож коректне поле не має опису. Форма розсилки вище натомість тримає під своїм однорядковим полем порожній елемент із цим id, щоб рядок не змінював висоту, коли з’являється помилка.
 - Повідомлення Zod — це ключі перекладу, наприклад `emailInvalid`. `fieldErrorMessage` бере перше з них, а `ValidationFieldError` рендерить `<namespace>.<key>` з відповідним записом із `params`, наприклад `max` (<RepositoryFact name="emailMaxLength" />) для `emailMaxLength`. Для неіснуючого ключа використовується `errors.codes.VALIDATION`.
-- Форми передають `auth.validations`, який заздалегідь завантажують layout `auth` і `admin` і який можливість розсилки додає до layout `_marketing` для своєї форми, крім форм курсів в адмінпанелі, які передають `course.validations` з layout `admin.courses.tsx`, форми відмови від договору, яка передає `withdrawal.validations` з layout `_marketing` і `app`, і форми випуску розсилки, яка передає `newsletter-issue.validations` з маршруту `admin.newsletter_.compose.tsx`. Маршрут має завантажити простір імен, який використовує форма.
+- Форма передає в `ValidationFieldError` простір імен із повідомленнями своєї схеми, як-от `course.validations` для схем курсів або `auth.validations` для схем з `auth.zod.ts`. Layout або маршрут, що рендерить форму, перелічує цей простір імен у `NAMESPACES`, тож повідомлення завантажено ще до появи першої помилки.
 - Помилки сервера проходять через `useErrorMessage()` в `onError` мутації.
 
 ## Надсилання

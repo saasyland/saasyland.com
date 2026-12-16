@@ -88,7 +88,7 @@ Lo schema Zod del modulo prende la richiesta così com’è. `filters` contiene 
 ```ts
 const orderFilters = zod.object({
   country: zod.array(countryCodeField).max(COUNTRY_CODES.length).optional(),
-  customer: searchField.optional(),
+  customer: searchTextField.optional(),
   discount: idField.optional(),
   placedAt: dateRangeField.optional(),
   product: zod.array(idField).max(MAX_FILTER_VALUES).optional(),
@@ -98,12 +98,12 @@ const orderFilters = zod.object({
 
 const getOrders = paginationSchema.extend({
   filters: orderFilters.default({}),
-  search: searchField.default(""),
+  search: searchTextField.default(""),
   sorting: sortingOf(ORDER_SORT_COLUMNS),
 })
 ```
 
-`numberRangeField`, `dateRangeField` e i limiti `SEARCH_MAX_LENGTH`, `MAX_SORTED_COLUMNS` e `MAX_FILTER_VALUES` vengono da `src/modules/_core/utils/` e `src/modules/_core/constants/`, gli stessi valori che usa la griglia, così la casella di ricerca accetta <RepositoryFact name="dataGridSearchMaxLength" /> caratteri e la griglia ordina per al massimo <RepositoryFact name="dataGridMaxSortedColumns" /> colonne. `getOrders` trasforma ogni filtro in SQL; un intervallo di importi confronta ogni ordine nella sua valuta con `inMinorUnits`.
+`paginationSchema`, `searchTextField`, `choiceOf` e `sortingOf` vengono da `src/modules/_core/utils/pagination.ts`, i limiti `SEARCH_MAX_LENGTH`, `MAX_SORTED_COLUMNS` e `MAX_FILTER_VALUES` da `src/modules/_core/constants/pagination.ts`, e `idField`, `countryCodeField`, `numberRangeField` e `dateRangeField` da `src/modules/_core/utils/zod-fields.ts`. La griglia usa gli stessi limiti, così la casella di ricerca accetta <RepositoryFact name="dataGridSearchMaxLength" /> caratteri e la griglia ordina per al massimo <RepositoryFact name="dataGridMaxSortedColumns" /> colonne. `getOrders` trasforma ogni filtro in SQL; un intervallo di importi confronta ogni ordine nella sua valuta con `inMinorUnits`.
 
 Precarica la prima pagina nel loader della route con `context.queryClient.query({ ...getOrdersQuery, staleTime: "static" })`; la prima richiesta della griglia si traduce nella stessa chiave di query.
 

@@ -6,12 +6,14 @@ metaTitle: "Додавання можливості: від таблиці до 
 
 Нова функціональність зазвичай зачіпає всі шари: модуль таблиці, його сценарії використання, маршрут, компоненти представлення, повідомлення й тести. Курси показують увесь шлях: `src/modules/course`, `src/routes/admin.courses.index.tsx` і `src/presentation/components/custom/admin/courses/course-columns.tsx`.
 
+Можливість, яку проєкт може пропустити, також отримує ключ у `FEATURE` і запис у `FEATURES` у `scripts/features.ts` зі своїми `files`, `names` і `requires` та входить до сценарію в `FEATURE_SCENARIOS`; тоді `bun run check:features` доводить, що сайт і далі збирається без неї ([Необов’язкові можливості](/docs/testing/checks#optional-features)).
+
 ## 1. Змоделюйте дані
 
 Якщо функціональність зберігає нові дані, додайте модуль для її таблиці та згенеруйте міграцію.
 
 - [Додавання модуля](/docs/guides/add-a-module)
-- [Міграції бази даних](/docs/guides/database-migrations)
+- [Зміна схеми бази даних](/docs/guides/database-migrations)
 
 ## 2. Визначте, хто що може робити
 
@@ -32,23 +34,24 @@ metaTitle: "Додавання можливості: від таблиці до 
 2. Створіть плаский файл маршруту для сторінки: `src/routes/admin.<feature>.tsx` під layout адмін-панелі, `src/routes/app.<feature>.tsx` під layout клієнта, що увійшов, або `src/routes/_site._marketing.<page>.tsx` для публічної сторінки.
 3. Дотримуйтеся конвенції маршрутів: `const NAMESPACE`, `staticData: { namespaces: [NAMESPACE] }`, `head: pageHead(ROUTES.X)`, loader, що в одному `Promise.all` чекає на метадані, повідомлення й дані першої частини відповіді, а решту передає потоково в скелетони сторінки, і власний скелетон сторінки як `pendingComponent`, який скелетон layout також показує, коли хтось заходить у layout з іншого місця (див. [Скелетони завантаження](/docs/architecture/delivery-layer#loading-skeletons)).
 4. Guard `beforeLoad` layout (`requireAdmin` для `/admin`, `requireSignedIn` для `/app`) захищає сторінку. Серверні функції все одно самостійно авторизують кожен виклик.
+5. Публічна сторінка додає свої вихідні файли до `PAGE_SOURCES` у `src/lib/page-dates.ts`, який датує мапу сайту за їхніми комітами, тож `bun run build:test` завершується помилкою, доки їх не внесено до списку й не закомічено. Додайте шлях сторінки до `e2e/data/<feature>.pages.ts`, а також до `e2e/specs/small-phone.spec.ts`, якщо жодна сторінка з того списку не має такого самого layout.
 
 - [Додавання сторінки адмін-панелі](/docs/guides/add-an-admin-page)
-- [Стан в URL](/docs/guides/url-state)
+- [Збереження стану сторінки в URL](/docs/guides/url-state)
 
 ## 5. Побудуйте інтерфейс
 
 Розмістіть віджети, діалоги, форми й колонки таблиць у пласкій теці тієї частини сайту, до якої вони належать, наприклад `src/presentation/components/custom/app/`, а для функції адмінпанелі — у `src/presentation/components/custom/admin/<feature>/`, по одному на файл. Кожен компонент сам читає свої переклади й дані; маршрут лише компонує їх.
 
 - [Додавання сітки даних](/docs/guides/add-a-data-table)
-- [Форми та валідація](/docs/guides/forms-and-validation)
+- [Додавання форми](/docs/guides/forms-and-validation)
 
 ## 6. Додайте повідомлення
 
 Створіть простір імен сторінки, а за потреби й простір імен валідації, для кожної мови. Простори імен сторінок потребують `metadata.title` і `metadata.description`.
 
-- [Інтернаціоналізація та мови](/docs/guides/i18n-messages)
-- [Шаблони листів](/docs/guides/email-templates), якщо функціональність надсилає листи
+- [Додавання перекладених повідомлень](/docs/guides/i18n-messages)
+- [Надсилання листа](/docs/guides/email-templates), якщо функціональність надсилає листи
 
 ## 7. Протестуйте й перевірте
 

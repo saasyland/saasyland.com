@@ -88,7 +88,7 @@ Das Zod-Schema des Moduls nimmt die Anfrage so, wie sie ist. `filters` enthält 
 ```ts
 const orderFilters = zod.object({
   country: zod.array(countryCodeField).max(COUNTRY_CODES.length).optional(),
-  customer: searchField.optional(),
+  customer: searchTextField.optional(),
   discount: idField.optional(),
   placedAt: dateRangeField.optional(),
   product: zod.array(idField).max(MAX_FILTER_VALUES).optional(),
@@ -98,12 +98,12 @@ const orderFilters = zod.object({
 
 const getOrders = paginationSchema.extend({
   filters: orderFilters.default({}),
-  search: searchField.default(""),
+  search: searchTextField.default(""),
   sorting: sortingOf(ORDER_SORT_COLUMNS),
 })
 ```
 
-`numberRangeField`, `dateRangeField` und die Grenzen `SEARCH_MAX_LENGTH`, `MAX_SORTED_COLUMNS` und `MAX_FILTER_VALUES` stammen aus `src/modules/_core/utils/` und `src/modules/_core/constants/`, dieselben Werte, die das Raster verwendet, sodass das Suchfeld <RepositoryFact name="dataGridSearchMaxLength" /> Zeichen zulässt und das Raster nach bis zu <RepositoryFact name="dataGridMaxSortedColumns" /> Spalten sortiert. `getOrders` übersetzt jeden Filter in SQL; ein Bereich von Geldbeträgen vergleicht jede Bestellung mit `inMinorUnits` in ihrer eigenen Währung.
+`paginationSchema`, `searchTextField`, `choiceOf` und `sortingOf` stammen aus `src/modules/_core/utils/pagination.ts`, die Grenzen `SEARCH_MAX_LENGTH`, `MAX_SORTED_COLUMNS` und `MAX_FILTER_VALUES` aus `src/modules/_core/constants/pagination.ts`, `idField`, `countryCodeField`, `numberRangeField` und `dateRangeField` aus `src/modules/_core/utils/zod-fields.ts`. Das Raster verwendet dieselben Grenzen, sodass das Suchfeld <RepositoryFact name="dataGridSearchMaxLength" /> Zeichen zulässt und das Raster nach bis zu <RepositoryFact name="dataGridMaxSortedColumns" /> Spalten sortiert. `getOrders` übersetzt jeden Filter in SQL; ein Bereich von Geldbeträgen vergleicht jede Bestellung mit `inMinorUnits` in ihrer eigenen Währung.
 
 Die erste Seite im Route-Loader mit `context.queryClient.query({ ...getOrdersQuery, staleTime: "static" })` vorab laden; die erste Anfrage des Rasters wird zum selben Query-Key geparst.
 

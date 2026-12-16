@@ -1,0 +1,42 @@
+---
+title: "Eigene Marke einrichten"
+description: "Gib deiner Kopie vor ihrem ersten Deployment einen eigenen Namen, eigene Domains, einen Slug, ein Logo und eigene Profile."
+metaTitle: "Eigene Marke einrichten: Name, Domains und Slug"
+metaDescription: "Gib deiner Kopie Namen, Domains, Logo und Profile und lege vor dem ersten Deployment den Slug fest, der ihre Worker, Buckets und Cookies benennt."
+---
+
+`src/presentation/branding/index.ts` ist die einzige Quelle für die Identität des Produkts, und [Schriften & Branding](/docs/ui/fonts-and-branding) zeigt die Datei. Ändere sie, bevor du [eine Preview deployst](/docs/getting-started/deploy-preview): Die Domains und der Slug benennen die Hosts, die Worker und die Buckets, die das Deployment verwendet.
+
+## Der Name
+
+`APP_NAME` ist der Name des Produkts. Seitentitel, der App-Name in Better Auth und der Issuer für die Zwei-Faktor-Authentifizierung leiten sich davon ab. Texte, die das Produkt nennen, erhalten es als Argument statt als Text: Seitenmetadaten über `loadPageMetadata`, die Auth-Seiten und die Vorschauzeilen der E-Mails bekommen `{appName}`, die Newsletter-E-Mails `{appDomain}`, sodass eine Umbenennung der App jeden Text ändert.
+
+## Die Domains
+
+`APP_DOMAIN` ist der Produktionshost. `APP_URL`, die kanonische Adresse jeder Seite, wird daraus gebildet, `CONTACT_EMAIL` und `NOTIFICATIONS_EMAIL` sind Adressen unter dieser Domain, und die Cookies für Theme und Locale sind nach ihr benannt. `APP_PREVIEW_DOMAIN` ist der Preview-Host, `preview.<APP_DOMAIN>`; ändere ihn nur, wenn dein Preview-Host anders heißt.
+
+`DEPLOYED_HOSTS` in `src/modules/_core/constants/api.ts` übernimmt beide Domains und ist die einzige Stelle, an der der Code die deployten Hosts nennt: `cloudflare.config.ts` gibt sie den Workern für Preview und Produktion als eigene Domains, `appHostsForMode` liest daraus die Hosts, die Better Auth und die Formulare der Website akzeptieren, und `scripts/verify-deployment.ts` ruft sie nach einem Deployment auf. Lokal akzeptiert `appHostsForMode` in Entwicklung <RepositoryFact name="localHosts" /> und im Test diese sowie zusätzlich `localhost` und `127.0.0.1` auf den Ports <RepositoryFact name="testServerFirstPort" /> bis <RepositoryFact name="testServerLastPort" />. Die Umgebungs-URLs in `.github/workflows/deploy-reusable.yml` nennen dieselben Hosts, halte sie also synchron.
+
+Setze `APP_WORKERS_DEV_DOMAIN` auf die `workers.dev`-Subdomain deines Kontos, damit der Preview-Build der Vorschauadresse jedes Pull-Requests vertraut ([CI und die Merge-Queue](/docs/testing/ci)).
+
+## Der Slug [#the-slug]
+
+`APP_SLUG` ist der Kurzname deiner Kopie:
+
+- Er ist das Präfix der Auth-Cookies, darunter des Sitzungs-Cookies, deshalb meldet eine Änderung auf einer Live-Website alle Nutzer ab.
+- Er benennt in `cloudflare.config.ts` den Worker und die R2-Buckets jedes Modus, darunter den Produktions-Worker und `PREVIEW_WORKER`, sowie die lokalen D1-Datenbanken.
+- Er benennt die Datei mit den Backup-Codes, die ein Konto herunterlädt.
+
+Lege ihn vor dem ersten Deployment fest. Das Deployment legt keine Ressource an und schlägt nach einer Änderung deshalb fehl, bis die umbenannten Buckets existieren: Lege sie zuerst an, wie [Eine Preview deployen](/docs/getting-started/deploy-preview) zeigt.
+
+## Logo und Profile
+
+- `APP_LOGO_PATH` ist das Logo, ein einzelner SVG-Pfad. `Wordmark` in `src/presentation/components/custom/wordmark.tsx` zeichnet es neben `APP_NAME`, und der Build zeichnet daraus das Favicon, das Touch-Icon und die Icons des Manifests, sodass keines davon eine eigene Bearbeitung braucht ([Icons und Web-App-Manifest](/docs/features/seo#icons-and-the-web-app-manifest)).
+- `APP_GITHUB_OWNER`, `APP_GITHUB_REPO` und `APP_INSTAGRAM_URL` sind dein Repository und deine Profile, die der Footer verlinkt und die strukturierten Daten der Startseite aufführen. Die Dokumentation verlinkt das Repository, die Landingpage zeigt seine Sterne, und der Blog-Editor committet in das Repository.
+- `APP_FOUNDED_YEAR` ist das Jahr, mit dem das Copyright im Footer beginnt.
+
+Nach Änderungen am Branding neu bauen; Umgebungsdateien ändern die kanonische URL nicht.
+
+## Weiter
+
+Weiter geht es mit [Eine Preview deployen](/docs/getting-started/deploy-preview).

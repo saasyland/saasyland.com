@@ -4,7 +4,7 @@ description: "Add one operation: a server function with its query or mutation op
 metaTitle: "Add a use case with a server function"
 ---
 
-A use case is one operation on one table. It lives in `src/modules/<table>/use-cases/<operation>.ts` and exports the server function together with the options that components use. [Server functions](/docs/guides/server-functions) explains the building blocks.
+A use case is one operation on one table. It lives in `src/modules/<table>/use-cases/<operation>.ts` and exports the server function together with the options that components use. [Server functions and errors](/docs/conventions/server-functions) explains the building blocks.
 
 ## Write a mutation
 
@@ -48,7 +48,7 @@ export const createCategoryMutation = mutationOptions({
 ```
 
 - Writes use `method: "POST"`, reads `method: "GET"`.
-- The middleware guards the call: `authorized(permission)` for signed-in users with a permission, `authorized()` for any signed-in user, `withRateLimit(kind, RATE_LIMITS.SENSITIVE)` for public operations.
+- The middleware guards the call: here `authorized({ category: ["create"] })`, so only a role with that permission creates a category. The middleware table of [Server functions and errors](/docs/conventions/server-functions) says which middleware each kind of operation takes.
 - The validator parses the module schema; the handler receives the parsed `data`.
 - The handler returns the result directly. Operations on the caller's own data read the user from `context.auth.user.id`, never from the input.
 
@@ -78,7 +78,7 @@ if (row === undefined) {
 }
 ```
 
-The codes are `AUTH_API_ERROR`, `CONFLICT`, `FORBIDDEN`, `INTERNAL_ERROR`, `NOT_FOUND`, `TOO_MANY_REQUESTS`, `UNAUTHORIZED` and `VALIDATION`. `authorized` and `withRateLimit` turn Better Auth API errors into `AUTH_API_ERROR` with the auth error key. The `withRequest` middleware, which they include, forwards only the code of an `AppError`, and the auth error key of `AUTH_API_ERROR`, turns Zod errors into `VALIDATION`, and logs any other error before replacing it with `INTERNAL_ERROR`.
+The errors table of [Server functions and errors](/docs/conventions/server-functions) lists every code with when to throw it, and says what the middleware sends to the browser.
 
 ## Use it in a component
 

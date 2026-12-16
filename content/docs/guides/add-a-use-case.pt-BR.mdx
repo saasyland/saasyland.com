@@ -4,7 +4,7 @@ description: "Adicione uma operação: uma função de servidor com suas opçõe
 metaTitle: "Adicionar um caso de uso com função de servidor"
 ---
 
-Um caso de uso é uma operação sobre uma tabela. Ele fica em `src/modules/<table>/use-cases/<operation>.ts` e exporta a função de servidor junto com as opções que os componentes usam. [Funções de servidor](/docs/guides/server-functions) explica as peças.
+Um caso de uso é uma operação sobre uma tabela. Ele fica em `src/modules/<table>/use-cases/<operation>.ts` e exporta a função de servidor junto com as opções que os componentes usam. [Funções de servidor e erros](/docs/conventions/server-functions) explica as peças.
 
 ## Escreva uma mutation
 
@@ -48,7 +48,7 @@ export const createCategoryMutation = mutationOptions({
 ```
 
 - Escritas usam `method: "POST"`; leituras usam `method: "GET"`.
-- O middleware protege a chamada: `authorized(permission)` para usuários logados com uma permissão, `authorized()` para qualquer usuário logado e `withRateLimit(kind, RATE_LIMITS.SENSITIVE)` para operações públicas.
+- O middleware protege a chamada: aqui `authorized({ category: ["create"] })`, então só um papel com essa permissão cria uma categoria. A tabela de middlewares de [Funções de servidor e erros](/docs/conventions/server-functions) diz qual middleware cada tipo de operação usa.
 - O validador analisa o schema do módulo; o handler recebe `data` já validado.
 - O handler retorna o resultado diretamente. Operações sobre os dados de quem chama leem o usuário de `context.auth.user.id`, nunca da entrada.
 
@@ -78,7 +78,7 @@ if (row === undefined) {
 }
 ```
 
-Os códigos são `AUTH_API_ERROR`, `CONFLICT`, `FORBIDDEN`, `INTERNAL_ERROR`, `NOT_FOUND`, `TOO_MANY_REQUESTS`, `UNAUTHORIZED` e `VALIDATION`. `authorized` e `withRateLimit` transformam erros da API do Better Auth em `AUTH_API_ERROR` com a chave de erro de autenticação. O middleware `withRequest`, incluído nos dois, repassa apenas o código de um `AppError`, mais a chave de erro de autenticação no caso de `AUTH_API_ERROR`, transforma erros do Zod em `VALIDATION` e registra qualquer outro erro antes de substituí-lo por `INTERNAL_ERROR`.
+A tabela de erros de [Funções de servidor e erros](/docs/conventions/server-functions) lista cada código com o momento de lançá-lo e diz o que o middleware envia ao navegador.
 
 ## Use em um componente
 

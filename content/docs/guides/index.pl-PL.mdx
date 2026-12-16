@@ -5,34 +5,33 @@ metaDescription: "Praktyczne instrukcje do codziennej pracy z SaaSy Land: dodawa
 metaTitle: "Poradniki krok po kroku do typowych zadań"
 ---
 
-Każdy poradnik opisuje jedno zadanie od początku do końca i wymienia pliki, które zmienia. Zacznij od poradnika [Dodawanie funkcji](/docs/guides/add-a-feature), który prowadzi od tabeli w bazie danych do gotowej strony.
+Każdy poradnik opisuje jedno zadanie od początku do końca i wymienia pliki, które zmienia. Zacznij od poradnika [Dodawanie funkcji](/docs/guides/add-a-feature), który prowadzi od tabeli w bazie danych do gotowej strony; poniższe poradniki przechodzą po kolei przez jego kroki.
 
 ## Budowanie funkcji
 
 - [Dodawanie funkcji](/docs/guides/add-a-feature): cała ścieżka krok po kroku, z odnośnikami do poniższych poradników.
 - [Dodawanie modułu](/docs/guides/add-a-module): nowa tabela bazy danych ze schematem, walidacją, stałymi i typami.
+- [Zmiana schematu bazy danych](/docs/guides/database-migrations): generowanie, przegląd i stosowanie migracji D1.
 - [Dodawanie przypadku użycia](/docs/guides/add-a-use-case): jedna operacja z funkcją serwerową, opcjami zapytania lub mutacji i unieważnianiem cache.
 - [Funkcje serwerowe](/docs/guides/server-functions): jak działają `createServerFn`, middleware, walidacja i wywołanie RPC.
 - [Dodawanie strony panelu administracyjnego](/docs/guides/add-an-admin-page): trasa, pozycja w pasku bocznym, komunikaty i widżety.
 - [Dodawanie siatki danych](/docs/guides/add-a-data-table): hook kolumn i `DataGrid`.
-- [Formularze i walidacja](/docs/guides/forms-and-validation): TanStack Form ze schematem Zod modułu.
-- [Stan w adresie URL](/docs/guides/url-state): zwalidowane parametry z adresu URL.
+- [Dodawanie formularza](/docs/guides/forms-and-validation): TanStack Form ze schematem Zod modułu.
+- [Przechowywanie stanu strony w adresie URL](/docs/guides/url-state): zwalidowane parametry z adresu URL.
+
+## Komunikaty, e-maile i API
+
+- [Dodawanie przetłumaczonych komunikatów](/docs/guides/i18n-messages): przestrzenie nazw, klucze i kontrola tłumaczeń.
+- [Wysyłanie e-maila](/docs/guides/email-templates): szablon React Email wysyłany z przypadku użycia.
 - [Dodawanie trasy API](/docs/guides/add-an-api-route): handlery HTTP dla wywołań z zewnątrz.
 
-## Treść i prezentacja
+## Dostęp i debugowanie
 
-- [Internacjonalizacja i języki](/docs/guides/i18n-messages): przestrzenie nazw, klucze i kontrola tłumaczeń.
-- [Szablony e-maili](/docs/guides/email-templates): szablony React Email wysyłane z przypadków użycia.
-- [Motywy i identyfikacja wizualna](/docs/guides/theming-and-branding): nazwa, domena, tokeny motywu i czcionki.
-
-## Uwierzytelnianie i bezpieczeństwo
-
-- [Logowanie i rejestracja](/docs/features/authentication): logowanie, rejestracja, weryfikacja, reset hasła, uwierzytelnianie dwuskładnikowe i OAuth.
 - [Role i uprawnienia](/docs/guides/roles-and-permissions): deklaracje uprawnień, role i miejsca, w których są sprawdzane.
 - [Lista kontrolna bezpieczeństwa](/docs/guides/security-checklist): co sprawdzić przed wdrożeniem zmiany.
-
-## Jakość i utrzymanie
-
-- [Pisanie testów](/docs/testing/writing-tests): projekty Vitest, próg pokrycia <RepositoryFact name="coverageThreshold" unit="percent" /> i Playwright.
-- [Migracje bazy danych](/docs/guides/database-migrations): generowanie i stosowanie migracji D1.
 - [Debugowanie lokalne](/docs/guides/local-debugging): środowiska lokalne, logi i podgląd danych.
+
+## Powiązane strony
+
+- [Logowanie i rejestracja](/docs/features/authentication): logowanie, rejestracja, weryfikacja, reset hasła, uwierzytelnianie dwuskładnikowe i OAuth.
+- [Pisanie testów](/docs/testing/writing-tests): projekty Vitest, próg pokrycia <RepositoryFact name="coverageThreshold" unit="percent" /> i Playwright.

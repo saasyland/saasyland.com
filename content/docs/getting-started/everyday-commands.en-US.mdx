@@ -1,0 +1,97 @@
+---
+title: "Everyday commands"
+description: "The commands you use every day."
+metaTitle: "Everyday commands: dev server, tests and checks"
+metaDescription: "The commands for each moment of work on SaaSy Land: the dev server, one test file, the checks before a commit and a pull request, the database and builds."
+---
+
+Run every command from the repository root. Each `bun run <script>` calls a script from `package.json`, and [Package scripts](/docs/tooling/scripts) lists every one of them with what it runs. This page groups the ones you need most by the moment you need them.
+
+## Start working
+
+```sh
+bun run dev
+```
+
+`dev` starts the dev server with hot reload at <RepositoryFact name="devServerOrigin" />. It reads `.env.development`, which [First run](/docs/getting-started/first-run) sets up. To work without provider accounts, build and serve the isolated test preview instead, and build it again after each change:
+
+```sh
+bun run build:test
+bun run start:test
+```
+
+## Run tests while you work
+
+```sh
+bun run test src/lib/__test__/seo.test.ts
+bun run test:changed
+bun run test:watch
+```
+
+A path after `test` runs only the test files whose path contains it. `test:changed` runs the tests that the files you changed affect, and `test:watch` runs them again whenever you save. Use `bun run test`, not `bun test`: Bun's own test runner ignores the Vitest projects, environments and setup file ([Unit, integration and component tests](/docs/testing/unit-tests)).
+
+## Before you commit
+
+The `pre-commit` hook runs `bun run check:pre-commit`, which fixes the format and lint of the staged files and runs part of the checks of `bun run check`. The `prepare-commit-msg` hook checks that the message is a [conventional commit](/docs/tooling/conventional-commits) and adds its emoji, and the `commit-msg` hook refuses AI attribution. To format and lint your own files before you stage them:
+
+```sh
+bunx vp fmt <files>
+bunx vp lint --fix <files>
+```
+
+Do not run `bun run check:fix` or `vp check --fix` over the repository: they rewrite files you did not touch. When a hook fails, fix what it reports, and never commit with `--no-verify`.
+
+## Before you open a pull request
+
+Run the sequence from [Contributing](/docs/project/contributing), with the specs that cover your change:
+
+```sh
+bun run check
+bun run test:coverage
+bun run build:test
+bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium
+```
+
+Run them in this order; each one must exit with code 0. [Package scripts](/docs/tooling/scripts) says what each one runs. Locally, Playwright builds and starts the test Worker on the port that `PLAYWRIGHT_BASE_URL` names, and each worktree takes its own: see [Running beside other worktrees](/docs/testing/browser-tests#running-beside-other-worktrees).
+
+The pull request also adds its changelog entry in every locale; [Git and pull requests](/docs/conventions/git-workflow#changelog-entries) explains the format.
+
+## Database
+
+```sh
+bun run db:generate
+bun run db:migrate:local
+bun run db:seed:local
+bun run db:studio:local
+bun run db:reset:local
+```
+
+`db:generate` writes the migration for a schema change, as [Change the database schema](/docs/guides/database-migrations) shows, and `db:migrate:local` applies it while `dev` keeps running. `db:seed:local` changes only what differs, so run it again whenever you like, and after `db:reset:local`, which leaves an empty database. [Database](/docs/tooling/database) describes the three databases and the seed.
+
+## Build and deploy
+
+```sh
+bun run build
+bun run start
+bun run deploy:preview
+```
+
+`build` builds the preview Worker and `start` serves it at <RepositoryFact name="localServerOrigin" />; `deploy:preview` deploys it, as [Deploy a preview](/docs/getting-started/deploy-preview) shows. Scripts that end in an environment name, such as `db:migrate:preview` or `deploy:production`, act on that environment only.
+
+## Common problems [#common-problems]
+
+**The dev server stops right after it starts.** It listens on the port of <RepositoryFact name="localServerOrigin" /> only and stops when another process holds that port. Stop the other process; `lsof -nP -iTCP -sTCP:LISTEN` lists the processes that listen.
+
+**`no such table` in `bun run dev`.** A migration arrived while the dev server was running. Restart it, or run `bun run db:migrate:local`.
+
+**Playwright stops before the first test because the port is served from another worktree.** Leave that server alone and run the suite on a free port from <RepositoryFact name="testServerFirstPort" /> to <RepositoryFact name="testServerLastPort" />, as [Browser tests](/docs/testing/browser-tests#running-beside-other-worktrees) shows.
+
+**`test:coverage` fails on the threshold.** The report in `coverage/` lists the lines and branches no test reaches. Add a test, or delete a branch that cannot run ([Testing](/docs/conventions/testing)).
+
+**`check` fails in `check:content` or `check:i18n`.** A translation differs from the English page or message. [Troubleshooting](/docs/reference/troubleshooting) explains each message.
+
+## Related pages
+
+- [Package scripts](/docs/tooling/scripts)
+- [Database](/docs/tooling/database)
+- [Local debugging](/docs/guides/local-debugging)

@@ -140,16 +140,7 @@ bun run orders:backfill-amounts:production --apply
 
 ## Перший адміністратор [#the-first-admin]
 
-Жоден ендпоінт, змінна чи скрипт початкових даних, що працює на preview або в продакшні, не надає роль `admin`. На preview і в продакшні першого адміністратора створюють скриптом, і це єдиний спосіб:
-
-```sh
-vp exec cf auth login
-bun run admin:grant:production you@example.com
-```
-
-1. Зареєструйтеся на сайті з цією адресою й відкрийте посилання з листа підтвердження.
-2. Увійдіть через `vp exec cf auth login` з обліковим записом Cloudflare, який може записувати в базу даних D1 цього середовища.
-3. Запустіть `bun run admin:grant:preview <email>` або `bun run admin:grant:production <email>`.
+Жоден ендпоінт, змінна чи скрипт початкових даних, що працює на preview або в продакшні, не надає роль `admin`. На preview і в продакшні першого адміністратора створюють командою `bun run admin:grant:preview <email>` або `bun run admin:grant:production <email>`, і це єдиний спосіб; кроки описано в розділі [Створення першого адміністратора](/docs/getting-started/deploy-preview#create-the-first-admin).
 
 `scripts/grant-admin.ts` читає обліковий запис через `cf d1 raw`, виводить його й відхиляє адресу без облікового запису, обліковий запис із непідтвердженою поштою та заблокований обліковий запис. Потім він задає `role` значення `admin` у цьому одному рядку, знову читає обліковий запис і виводить його. Обліковий запис, який уже є адміністратором, залишається без змін.
 
@@ -164,5 +155,5 @@ bun run admin:grant:production you@example.com
 ## Пов'язані посібники
 
 - [D1 і Drizzle](/docs/integrations/cloudflare-d1)
-- [Посібник із міграцій бази даних](/docs/guides/database-migrations)
+- [Зміна схеми бази даних](/docs/guides/database-migrations)
 - [Середовища та прив'язки](/docs/tooling/environment)

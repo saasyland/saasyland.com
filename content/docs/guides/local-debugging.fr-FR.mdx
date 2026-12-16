@@ -42,7 +42,7 @@ bun run dev
 
 ## Réparer les fichiers générés
 
-- Types des bindings du Worker, tables de noms de classes ou contenu de la documentation obsolètes : `bun run typegen`.
+- Types des bindings du Worker ou tables de noms de classes obsolètes : `bun run typegen`. Le contenu de la documentation est compilé à chaque `vp dev` et à chaque `vp build`.
 - Les traductions ne se résolvent pas : `bun run check:i18n` liste les clés manquantes par langue et les clés qui ne se résolvent pas dans leur portée `useTranslations`.
 - `bun run clean` supprime la sortie de build, les caches et `.cloudflare`, y compris les bases de données locales et les types générés du Worker ; exécutez ensuite `db:reset:test`.
 
@@ -50,10 +50,10 @@ bun run dev
 
 - Lancez un seul projet ou seulement les tests concernés : `bun run test:unit`, `bun run test:component`, `bun run test:changed`, `bun run test:watch`.
 - Playwright : `bun run test:e2e:headed` affiche le navigateur et `bun run test:e2e:ui` ouvre le mode UI. Les exécutions locales conservent les traces des tests en échec et ouvrent le rapport HTML en cas d’échec.
-- Lancez la suite du navigateur sur un port libre de la plage du build de test quand un autre serveur occupe <RepositoryFact name="localServerOrigin" /> ou qu’un autre worktree lance sa suite : `PLAYWRIGHT_BASE_URL=http://127.0.0.1:3027 bun run test:e2e:pr`. [Playwright](/docs/testing/browser-tests#running-beside-other-worktrees) explique comment choisir le port.
+- Lancez la suite du navigateur sur un port libre de la plage du build de test quand un autre serveur occupe <RepositoryFact name="localServerOrigin" /> ou qu’un autre worktree lance sa suite : `PLAYWRIGHT_BASE_URL=http://127.0.0.1:3027 bun run test:e2e:pr`. [Tests navigateur](/docs/testing/browser-tests#running-beside-other-worktrees) explique comment choisir le port.
 
 ## Guides associés
 
 - [Écrire des tests](/docs/testing/writing-tests)
-- [Migrations de base de données](/docs/guides/database-migrations)
+- [Modifier le schéma de la base de données](/docs/guides/database-migrations)
 - [Premier lancement](/docs/getting-started/first-run)

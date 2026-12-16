@@ -13,7 +13,7 @@ description: "/admin に新しいページを追加する手順。ROUTES のパ�
 ANALYTICS: "/admin/analytics",
 ```
 
-プロジェクトが外せる機能に属するページなら、`scripts/features.ts` のその機能の `names` にもその名前を追加します。こうすると `bun run check:features` が、機能と一緒に、そのパスとそれを名指しするすべての項目を削除します。
+プロジェクトが外せる機能に属するページなら、ルートファイル、そのコンポーネント、メッセージ、テスト、e2e のデータを `scripts/features.ts` にあるその機能の `files` に、`ROUTES.ADMIN.ANALYTICS` のようなパスをその機能の `names` に追加します。こうすると `bun run check:features` が、機能と一緒に、それらと、そのパスを名指しするすべての項目を削除します。
 
 ## 2. ルートファイルを作成する
 
@@ -85,7 +85,7 @@ export const Route = createFileRoute("/admin/analytics")({
 { icon: ChartLine, label: "navigation.analytics.admin.analytics", to: ROUTES.ADMIN.ANALYTICS },
 ```
 
-すべてのロケールで、`messages/<locale>/navigation.analytics.json` に `admin.analytics` としてラベルを追加します。新しいグループには、`ADMIN_NAVIGATION_GROUP` の値、`ADMIN_NAVIGATION` のグループの中での位置、`pages.admin.sidebar` の `groups.<group>` も必要です。サイドバー、パンくずリスト、⌘K コマンドパレットはいずれも `ADMIN_NAVIGATION`（`src/data/navigation.ts`）を読み取るため、ページはこの 3 つすべてに表示されます。ランディングページはこのページを管理画面のセクションの 1 つとして数えます。ランディングページの動画 `app-tour` には表示されません。この動画は CLI が生成する管理画面だけを見せるためです（`remotion/README.md` を参照）。`/admin/courses/create` のような 3 番目の URL セグメントには、`breadcrumbs: { create: "navigation.courses.breadcrumbs.create" }` のように項目の `breadcrumbs` がラベルを指定していればパンくずが表示され、指定していなければ 3 番目のパンくずは表示されません。
+すべてのロケールで、`messages/<locale>/navigation.analytics.json` に `admin.analytics` としてラベルを追加します。新しいグループには、`ADMIN_NAVIGATION_GROUP` の値、`ADMIN_NAVIGATION` のグループの中での位置、`pages.admin.sidebar` の `groups.<group>` も必要です。サイドバー、パンくずリスト、⌘K コマンドパレットはいずれも `ADMIN_NAVIGATION`（`src/data/navigation.ts`）を読み取るため、ページはこの 3 つすべてに表示されます。`src/data/__test__/navigation.website.test.ts` の期待するメニューにパスを、`README.md` の管理コンソールの行にラベルを追加します。この行は `src/__test__/readme.test.ts` が確認します。ランディングページとオープンソースのページは管理画面のセクションを数えるため、`bun run readme:media` で README のメディアを記録し直します。ランディングページの動画 `app-tour` には表示されません。この動画は CLI が生成する管理画面だけを見せるためです（`remotion/README.md` を参照）。`/admin/courses/create` のような 3 番目の URL セグメントには、`breadcrumbs: { create: "navigation.courses.breadcrumbs.create" }` のように項目の `breadcrumbs` がラベルを指定していればパンくずが表示され、指定していなければ 3 番目のパンくずは表示されません。
 
 ## 4. ページのメッセージを追加する
 
@@ -108,4 +108,4 @@ export const Route = createFileRoute("/admin/analytics")({
 
 - ページへのアクセスはレイアウトのガードが保護します。それでも、ページが呼び出すすべてのサーバー関数には `authorized(permission)` が必要です。[ロールと権限](/docs/guides/roles-and-permissions) を参照してください。
 - `/admin` はプリレンダリングの対象外です。
-- 機能のルートのテストは `src/routes/__test__/admin-<feature>-routes.component.test.tsx` と `admin-<feature>-loaders.test.ts` に、ウィジェットのテストは `src/presentation/components/custom/admin/__test__/` に追加し、ページを `e2e/data/<feature>.pages.ts` に加えて、`bun run check:i18n`、`bun run test:coverage`、`bun run check:features` を実行します。
+- 機能のルートのテストは `src/routes/__test__/admin-<feature>-routes.component.test.tsx` と `admin-<feature>-loaders.test.ts` に、ウィジェットのテストは `src/presentation/components/custom/admin/__test__/` に追加し、ページを `e2e/data/<feature>.pages.ts` に加えます。ページが追加する各フローを、それを実行するテストとともに `e2e/data/<feature>.flows.ts` に記載し（`bun run check:flows` が確認します）、その後 `bun run check:i18n`、`bun run test:coverage`、`bun run check:features` を実行します。

@@ -1,7 +1,7 @@
 ---
-title: "Stato nell’URL"
+title: "Mantenere lo stato della pagina nell’URL"
 description: "Conserva schede, viste e token monouso in parametri di ricerca validati."
-metaTitle: "Stato nell’URL con parametri validati"
+metaTitle: "Mantenere lo stato della pagina in parametri validati"
 metaDescription: "Conserva schede, viste e token monouso in parametri di ricerca validati, così un ricaricamento o un link condiviso apre la stessa schermata."
 ---
 
@@ -18,7 +18,7 @@ export const settingsSearchSchema = zod.object({
 })
 ```
 
-`src/routes/app.settings.tsx` passa questo schema a `validateSearch` e rimuove la scheda predefinita dall’URL con `stripSearchParams({ tab: SETTINGS_TAB.PROFILE })`, così `/app/settings` resta l’indirizzo canonico della sezione **Profilo**.
+`src/routes/app.settings.tsx` passa questo schema a `validateSearch`, e i suoi middleware di ricerca scartano ogni parametro che lo schema non dichiara con `onlyDeclaredSearch(settingsSearchSchema)` da `src/lib/search-params.ts`, poi rimuovono la scheda predefinita dall’URL con `stripSearchParams({ tab: SETTINGS_TAB.PROFILE })`, così `/app/settings` resta l’indirizzo canonico della sezione **Profilo**.
 
 ## Leggili
 

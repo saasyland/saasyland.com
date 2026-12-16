@@ -1,0 +1,42 @@
+---
+title: "Aplicar a sua marca"
+description: "Dê à sua cópia nome, domínios, slug, logotipo e perfis próprios antes do primeiro deploy."
+metaTitle: "Aplicar a sua marca: nome, domínios e slug"
+metaDescription: "Dê à sua cópia nome, domínios, logotipo e perfis próprios e defina, antes do primeiro deploy, o slug que nomeia os Workers, os buckets e os cookies dela."
+---
+
+`src/presentation/branding/index.ts` é a única fonte da identidade do produto, e [Fontes e marca](/docs/ui/fonts-and-branding) mostra o conteúdo dele. Altere-o antes de fazer o [deploy de um preview](/docs/getting-started/deploy-preview): os domínios e o slug dão nome aos hosts, aos Workers e aos buckets que o deploy usa.
+
+## O nome
+
+`APP_NAME` é o nome do produto. Os títulos de página, o nome da aplicação no Better Auth e o emissor da autenticação em dois fatores derivam dele. As mensagens que citam o produto o recebem como argumento, nunca como texto: os metadados de página via `loadPageMetadata`, as páginas de autenticação e as prévias dos e-mails recebem `{appName}`, e os e-mails da newsletter, `{appDomain}`, então renomear a aplicação muda todas as mensagens.
+
+## Os domínios
+
+`APP_DOMAIN` é o host de produção. `APP_URL`, o endereço canônico de cada página, é montado a partir dele, `CONTACT_EMAIL` e `NOTIFICATIONS_EMAIL` são endereços nesse domínio, e os cookies de tema e de idioma levam o nome dele. `APP_PREVIEW_DOMAIN` é o host de preview, `preview.<APP_DOMAIN>`; altere-o apenas se o seu host de preview tiver outro nome.
+
+`DEPLOYED_HOSTS`, em `src/modules/_core/constants/api.ts`, recebe os dois domínios e é o único lugar em que o código nomeia os hosts de deploy: `cloudflare.config.ts` os entrega aos Workers de preview e de produção como domínios personalizados, `appHostsForMode` o lê para obter os hosts que o Better Auth e os formulários do site aceitam, e `scripts/verify-deployment.ts` faz requisições a eles depois de um deploy. Localmente, `appHostsForMode` aceita <RepositoryFact name="localHosts" /> em desenvolvimento e, em teste, esses mais `localhost` e `127.0.0.1` nas portas <RepositoryFact name="testServerFirstPort" /> a <RepositoryFact name="testServerLastPort" />. As URLs de ambiente em `.github/workflows/deploy-reusable.yml` nomeiam os mesmos hosts, então mantenha-as em sincronia.
+
+Defina `APP_WORKERS_DEV_DOMAIN` como o subdomínio `workers.dev` da sua conta, para que o build de preview confie no endereço de preview de cada pull request ([A CI e a fila de mesclagem](/docs/testing/ci)).
+
+## O slug [#the-slug]
+
+`APP_SLUG` é o nome curto da sua cópia:
+
+- Ele prefixa os cookies de autenticação, entre eles o cookie de sessão, então alterá-lo em um site no ar desconecta todo mundo.
+- Ele dá nome ao Worker e aos buckets R2 de cada modo em `cloudflare.config.ts`, entre eles o Worker de produção e `PREVIEW_WORKER`, e aos bancos de dados D1 locais.
+- Ele dá nome ao arquivo de códigos de backup que uma conta baixa.
+
+Defina-o antes do primeiro deploy. O deploy não cria nenhum recurso, então, depois de uma mudança, ele falha até que os buckets com o novo nome existam: crie-os antes, como mostra [Deploy de um preview](/docs/getting-started/deploy-preview).
+
+## Logotipo e perfis
+
+- `APP_LOGO_PATH` é o logotipo, um único caminho SVG. `Wordmark`, em `src/presentation/components/custom/wordmark.tsx`, o desenha ao lado de `APP_NAME`, e o build desenha a partir dele o favicon, o ícone do iOS e os ícones do manifesto, então nenhum deles precisa de alteração própria ([Ícones e manifesto do aplicativo web](/docs/features/seo#icons-and-the-web-app-manifest)).
+- `APP_GITHUB_OWNER`, `APP_GITHUB_REPO` e `APP_INSTAGRAM_URL` são o seu repositório e os seus perfis, que o rodapé linka e os dados estruturados da página inicial listam. A documentação linka o repositório, a landing page mostra as estrelas dele e o editor do blog faz commits nele.
+- `APP_FOUNDED_YEAR` é o ano em que começa o copyright do rodapé.
+
+Compile de novo depois de mudar a marca; os arquivos de ambiente não alteram a URL canônica.
+
+## Próximo passo
+
+Siga para [Deploy de um preview](/docs/getting-started/deploy-preview).

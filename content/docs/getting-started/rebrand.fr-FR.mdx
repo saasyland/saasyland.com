@@ -1,0 +1,42 @@
+---
+title: "Appliquer votre marque"
+description: "Donnez à votre copie son propre nom, ses domaines, son slug, son logo et ses profils avant son premier déploiement."
+metaTitle: "Appliquer votre marque : nom, domaines et slug"
+metaDescription: "Donnez à votre copie nom, domaines, logo et profils propres, et fixez le slug qui nomme ses Workers, buckets et cookies avant le premier déploiement."
+---
+
+`src/presentation/branding/index.ts` est la source unique de l’identité du produit, que [Polices et identité visuelle](/docs/ui/fonts-and-branding) affiche. Modifiez ce fichier avant de [déployer une préversion](/docs/getting-started/deploy-preview) : les domaines et le slug nomment les hôtes, les Workers et les buckets qu’utilise le déploiement.
+
+## Le nom
+
+`APP_NAME` est le nom du produit. Les titres de page, le nom de l’application dans Better Auth et l’émetteur de l’authentification à deux facteurs en dérivent. Les messages qui nomment le produit le reçoivent en argument, jamais en texte : les métadonnées de page via `loadPageMetadata`, les pages d’authentification et les aperçus des e-mails reçoivent `{appName}`, et les e-mails de la newsletter `{appDomain}`, si bien que renommer l’application change chaque message.
+
+## Les domaines
+
+`APP_DOMAIN` est l’hôte de production. `APP_URL`, l’adresse canonique de chaque page, en dérive, `CONTACT_EMAIL` et `NOTIFICATIONS_EMAIL` sont des adresses de ce domaine, et les cookies de thème et de langue portent son nom. `APP_PREVIEW_DOMAIN` est l’hôte de préversion, `preview.<APP_DOMAIN>` ; ne le modifiez que si votre hôte de préversion porte un autre nom.
+
+`DEPLOYED_HOSTS`, dans `src/modules/_core/constants/api.ts`, reprend les deux domaines et c’est le seul endroit où le code nomme les hôtes déployés : `cloudflare.config.ts` les attribue comme domaines personnalisés aux Workers de préversion et de production, `appHostsForMode` le lit pour les hôtes qu’acceptent Better Auth et les formulaires du site, et `scripts/verify-deployment.ts` les interroge après un déploiement. En local, `appHostsForMode` accepte <RepositoryFact name="localHosts" /> en développement, et en test ces mêmes hôtes ainsi que `localhost` et `127.0.0.1` sur les ports <RepositoryFact name="testServerFirstPort" /> à <RepositoryFact name="testServerLastPort" />. Les URL d’environnement de `.github/workflows/deploy-reusable.yml` nomment les mêmes hôtes : gardez-les synchronisées.
+
+Mettez dans `APP_WORKERS_DEV_DOMAIN` le sous-domaine `workers.dev` de votre compte, pour que le build de préversion fasse confiance à l’adresse de préversion de chaque pull request ([La CI et la file de fusion](/docs/testing/ci)).
+
+## Le slug [#the-slug]
+
+`APP_SLUG` est le nom court de votre copie :
+
+- Il préfixe les cookies d’authentification, dont le cookie de session : le changer sur un site en ligne déconnecte donc tout le monde.
+- Il nomme le Worker et les buckets R2 de chaque mode dans `cloudflare.config.ts`, dont le Worker de production et `PREVIEW_WORKER`, ainsi que les bases de données D1 locales.
+- Il nomme le fichier de codes de secours qu’un compte télécharge.
+
+Définissez-le avant le premier déploiement. Le déploiement ne crée aucune ressource : après une modification, il échoue donc tant que les buckets renommés n’existent pas. Créez-les d’abord, comme le montre [Déployer une préversion](/docs/getting-started/deploy-preview).
+
+## Logo et profils
+
+- `APP_LOGO_PATH` est le logo, un seul tracé SVG. `Wordmark`, dans `src/presentation/components/custom/wordmark.tsx`, le dessine à côté de `APP_NAME`, et le build en tire le favicon, l’icône iOS et les icônes du manifeste, si bien qu’aucun d’eux ne demande de modification propre ([Icônes et manifeste d’application web](/docs/features/seo#icons-and-the-web-app-manifest)).
+- `APP_GITHUB_OWNER`, `APP_GITHUB_REPO` et `APP_INSTAGRAM_URL` sont votre dépôt et vos profils, vers lesquels renvoie le pied de page et que citent les données structurées de la page d’accueil. La documentation renvoie au dépôt, la page d’accueil affiche ses étoiles et l’éditeur du blog y enregistre ses commits.
+- `APP_FOUNDED_YEAR` est l’année à partir de laquelle court le copyright du pied de page.
+
+Recompilez après avoir changé la marque ; les fichiers d’environnement ne modifient pas l’URL canonique.
+
+## Étape suivante
+
+Continuez avec [Déployer une préversion](/docs/getting-started/deploy-preview).

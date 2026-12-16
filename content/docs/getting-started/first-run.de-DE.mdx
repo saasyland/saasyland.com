@@ -35,7 +35,7 @@ bun run dev
 2. Befülle die lokale Datenbank mit `db:seed:local`: ein Admin, der Lehrplan der Kurse, Lizenzen und eine Bestellung. Der Befehl wendet zuerst noch nicht angewendete Migrationen an und legt die Datenbank deshalb beim ersten Lauf an.
 3. Starte den Server und melde dich als <RepositoryFact name="localAdminEmail" /> mit `LOCAL_ADMIN_PASSWORD` aus `.env.development` an, oder mit <RepositoryFact name="localAdminPassword" />, wenn es nicht gesetzt ist. Die Konsole bittet den Admin dann zuerst, die Zwei-Faktor-Authentifizierung einzuschalten ([Zwei-Faktor-Authentifizierung](/docs/features/two-factor#staff)).
 
-`bun run db:studio:local` öffnet die lokalen Daten in Drizzle Studio. Die Registrierung per E-Mail benötigt eine funktionierende Resend-Konfiguration, denn ein neues Konto meldet sich nur über den Link in seiner Bestätigungs-E-Mail an. [Datenbank](/docs/tooling/database) beschreibt die drei Datenbanken, den Seed und wie du auf Preview und Produktion den ersten Admin anlegst.
+`bun run db:studio:local` öffnet die lokalen Daten in Drizzle Studio. Die Registrierung per E-Mail benötigt eine funktionierende Resend-Konfiguration, denn ein neues Konto meldet sich nur über den Link in seiner Bestätigungs-E-Mail an. [Datenbank](/docs/tooling/database) beschreibt die drei Datenbanken und den Seed, und wie du auf Preview und Produktion den ersten Admin anlegst, zeigt [Den ersten Admin anlegen](/docs/getting-started/deploy-preview#create-the-first-admin).
 
 ## Verwandte Anleitungen
 

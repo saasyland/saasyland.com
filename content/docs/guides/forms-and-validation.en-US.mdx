@@ -1,6 +1,7 @@
 ---
-title: "Forms and validation"
+title: "Add a form"
 description: "Build forms with TanStack Form, shadcn fields and the module Zod schema that the server also enforces."
+metaTitle: "Add a form with TanStack Form and Zod"
 ---
 
 Forms follow the shadcn TanStack Form pattern: `useForm` with the module's Zod schema, `form.Field` render props, shadcn `Field` components and a mutation for submission. The server function validates the same schema again, so the client check is for feedback only.
@@ -106,9 +107,9 @@ export const NewsletterForm = (): JSX.Element => {
 - A field shows its error once the visitor has left it or tried to submit, never while they are still typing: `isFieldInvalid(field)` from `src/integrations/tanstack-form/form.fields.ts`, which is `field.state.meta.isBlurred && !field.state.meta.isValid`. The value sets `data-invalid` on `Field`, `aria-invalid` on the input and whether the error renders, so all three change together.
 - After the error shows, every change revalidates the field, so the error clears on the keystroke that fixes the value. Do not use `isTouched`: TanStack Form sets it on the first keystroke.
 - Live feedback that rewards progress, such as `PasswordRequirements`, reads the values directly and updates from the first keystroke.
-- The input always sets `aria-describedby` to its error's id, `<input id>-error`, and `ValidationFieldError` renders that element with the id only while the field is invalid. Browsers ignore a reference to a missing element, so the field has no description while it is valid.
+- The input always sets `aria-describedby` to its error's id, `<input id>-error`. A field passes that id to `ValidationFieldError`, which renders only while the field is invalid, as `UserTextField` in `src/presentation/components/custom/admin/users/user-text-field.tsx` does. Browsers ignore a reference to a missing element, so the field has no description while it is valid. The newsletter form above keeps an empty element with that id under its one-line field instead, so that the row keeps its height when an error appears.
 - Zod messages are translation keys, such as `emailInvalid`. `fieldErrorMessage` takes the first one, and `ValidationFieldError` renders `<namespace>.<key>` with the matching entry from `params`, for example `max` (<RepositoryFact name="emailMaxLength" />) for `emailMaxLength`. A key that does not exist falls back to `errors.codes.VALIDATION`.
-- The forms pass `auth.validations`, which the `auth` and `admin` layouts preload and the newsletter feature adds to the `_marketing` layout for its form, except the admin course forms, which pass `course.validations` from the `admin.courses.tsx` layout, the withdrawal form, which passes `withdrawal.validations` from the `_marketing` and `app` layouts, and the newsletter issue form, which passes `newsletter-issue.validations` from the `admin.newsletter_.compose.tsx` route. The route must load the namespace a form uses.
+- A form passes the namespace that holds its schema's messages to `ValidationFieldError`, such as `course.validations` for the course schemas or `auth.validations` for those in `auth.zod.ts`. The layout or route that renders the form lists that namespace in `NAMESPACES`, so the messages are loaded before the first error shows.
 - Server errors go through `useErrorMessage()` in the mutation's `onError`.
 
 ## Submission

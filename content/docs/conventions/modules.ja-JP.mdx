@@ -59,7 +59,7 @@ export const course = sqliteTable(
 - 主キーはテキストです。行を挿入するユースケースは、キーに UUID v7（`uuid` の `v7()`）を設定します。[プロバイダーのミラーテーブル](#tables-that-mirror-a-provider)は、代わりにプロバイダーの ID を使います。
 - enum カラムには、リテラルを並べたリストではなく、モジュールの定数オブジェクトから組み立てたタプルを渡します。Zod スキーマとブラウザーもタプルを読むため、タプルはオブジェクトと並べて `<table>.constants.ts` に置きます。このファイルは Drizzle から何もインポートしません。
 - 訪問者が複数の言語で読むテキストは `LocalizedText` の JSON カラムにし、`localizedTextSchema` で検証して、`src/modules/_core/utils/localized-text.ts` の `localize(text, locale)` で読み取ります。
-- 新しいテーブルは `src/integrations/drizzle-orm/drizzle.schemas.ts` から再エクスポートし、そのマイグレーションは `bun run db:generate` で生成します。[データベースマイグレーション](/docs/guides/database-migrations)を参照してください。
+- 新しいテーブルは `src/integrations/drizzle-orm/drizzle.schemas.ts` から再エクスポートし、そのマイグレーションは `bun run db:generate` で生成します。[データベーススキーマを変更する](/docs/guides/database-migrations)を参照してください。
 
 ## プロバイダーのミラーテーブル [#tables-that-mirror-a-provider]
 

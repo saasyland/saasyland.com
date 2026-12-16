@@ -59,7 +59,7 @@ export const course = sqliteTable(
 - Le chiavi primarie sono testuali. Un caso d’uso che inserisce una riga riempie la chiave con un UUID v7 (`v7()` da `uuid`); una [tabella specchio di un provider](#tables-that-mirror-a-provider) prende invece l’ID del provider.
 - Le colonne enum ricevono una tupla costruita dall’oggetto costante del modulo, mai un elenco di letterali. La tupla sta accanto all’oggetto in `<table>.constants.ts`, perché la leggono anche gli schemi Zod e il browser, e quel file non importa nulla da Drizzle.
 - Il testo che un visitatore legge in più lingue è una colonna JSON `LocalizedText`, validata da `localizedTextSchema` e letta con `localize(text, locale)` da `src/modules/_core/utils/localized-text.ts`.
-- Una nuova tabella viene riesportata da `src/integrations/drizzle-orm/drizzle.schemas.ts`, e la sua migrazione viene generata con `bun run db:generate`. Vedi [Migrazioni del database](/docs/guides/database-migrations).
+- Una nuova tabella viene riesportata da `src/integrations/drizzle-orm/drizzle.schemas.ts`, e la sua migrazione viene generata con `bun run db:generate`. Vedi [Modificare lo schema del database](/docs/guides/database-migrations).
 
 ## Tabelle specchio di un provider [#tables-that-mirror-a-provider]
 

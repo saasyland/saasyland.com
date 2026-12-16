@@ -25,7 +25,7 @@ bun install --frozen-lockfile
 2. `scripts/verify-git-hooks.ts` を実行します。Git がそのディスパッチャーを実行しない状態ならインストールを失敗させ、修復するコマンドを表示します。
 3. `bun run typegen` を実行します。`cf workers types --mode development` が `cloudflare.config.ts` から Worker の型を `.cloudflare/types/index.d.ts` に生成し、`generate:cn` が `.source/cn-tables.ts` にクラスマージ用のテーブルを生成します。`bun run check` はコードの型を Worker の型と照らし合わせるため、インストール直後から通ります。`cf workers types` はローカルの `workerd` からランタイムの型を読むので、この手順にネットワークは不要です。
 
-Git のワークツリーはそれぞれ独立した作業コピーで、専用の `node_modules` とディスパッチャーを持ちます。新しいワークツリーを作るたびにインストールも実行してください。理由は [Git とプルリクエスト](/docs/conventions/git-workflow#hooks-in-every-worktree)で説明しています。
+Git のワークツリーはそれぞれ独立した作業コピーで、専用の `node_modules` とディスパッチャーを持ちます。`git worktree add` は `post-checkout` フックを実行し、このフックが新しいワークツリーにその両方をインストールします。理由は [Git とプルリクエスト](/docs/conventions/git-workflow#hooks-in-every-worktree)で説明しています。
 
 ## 結果を確認する
 
@@ -73,4 +73,4 @@ git config --local core.hooksPath .vite-hooks/_ && bunx vp hooks enable
 
 ## 次のステップ
 
-[環境変数](/docs/getting-started/environment-variables)を設定するか、[初回起動](/docs/getting-started/first-run)の分離プレビューに直接進んでください。
+[初回起動](/docs/getting-started/first-run)に進んでください。

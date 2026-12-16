@@ -6,12 +6,14 @@ metaTitle: "Nowa funkcja od tabeli do przetestowanej strony"
 
 Nowa funkcja zwykle dotyka każdej warstwy: moduł tabeli, jego przypadki użycia, trasę, komponenty prezentacji, komunikaty i testy. Kursy pokazują całą ścieżkę: `src/modules/course`, `src/routes/admin.courses.index.tsx` oraz `src/presentation/components/custom/admin/courses/course-columns.tsx`.
 
+Funkcja, którą projekt może pominąć, dostaje też klucz w `FEATURE` i wpis w `FEATURES` w `scripts/features.ts`, ze swoimi `files`, `names` i `requires`, oraz trafia do scenariusza w `FEATURE_SCENARIOS`; `bun run check:features` sprawdza wtedy, czy strona nadal się buduje bez niej ([Funkcje opcjonalne](/docs/testing/checks#optional-features)).
+
 ## 1. Zamodeluj dane
 
 Jeśli funkcja zapisuje nowe dane, dodaj moduł dla jej tabeli i wygeneruj migrację.
 
 - [Dodawanie modułu](/docs/guides/add-a-module)
-- [Migracje bazy danych](/docs/guides/database-migrations)
+- [Zmiana schematu bazy danych](/docs/guides/database-migrations)
 
 ## 2. Ustal, kto może co robić
 
@@ -32,23 +34,24 @@ Dodaj po jednym przypadku użycia na operację, z middleware, walidatorem, handl
 2. Utwórz płaski plik trasy dla strony: `src/routes/admin.<feature>.tsx` pod layoutem panelu administracyjnego, `src/routes/app.<feature>.tsx` pod layoutem zalogowanego klienta albo `src/routes/_site._marketing.<page>.tsx` dla strony publicznej.
 3. Zachowaj konwencję tras: `const NAMESPACE`, `staticData: { namespaces: [NAMESPACE] }`, `head: pageHead(ROUTES.X)`, loader, który w jednym `Promise.all` czeka na metadane, komunikaty i dane pierwszej części odpowiedzi, a resztę przesyła strumieniowo do szkieletów strony, oraz własny szkielet strony jako `pendingComponent`, który szkielet layoutu pokazuje także wtedy, gdy ktoś wchodzi do layoutu z innego miejsca (zobacz [Szkielety ładowania](/docs/architecture/delivery-layer#loading-skeletons)).
 4. Guard `beforeLoad` layoutu (`requireAdmin` dla `/admin`, `requireSignedIn` dla `/app`) chroni stronę. Funkcje serwerowe i tak same sprawdzają uprawnienia przy każdym wywołaniu.
+5. Strona publiczna dodaje swoje pliki źródłowe do `PAGE_SOURCES` w `src/lib/page-dates.ts`, który datuje mapę witryny według ich commitów, więc `bun run build:test` kończy się błędem, dopóki te pliki nie zostaną tam wpisane i nie trafią do commita. Dodaj ścieżkę strony do `e2e/data/<feature>.pages.ts`, a do `e2e/specs/small-phone.spec.ts` wtedy, gdy żadna wymieniona tam strona nie ma takiego samego layoutu.
 
 - [Dodawanie strony panelu administracyjnego](/docs/guides/add-an-admin-page)
-- [Stan w adresie URL](/docs/guides/url-state)
+- [Przechowywanie stanu strony w adresie URL](/docs/guides/url-state)
 
 ## 5. Zbuduj interfejs
 
 Umieść widżety, okna dialogowe, formularze i kolumny tabel w płaskim folderze części serwisu, do której należą, na przykład `src/presentation/components/custom/app/`, a w przypadku funkcji panelu administracyjnego w `src/presentation/components/custom/admin/<feature>/`, po jednym w pliku. Każdy komponent sam odczytuje swoje tłumaczenia i dane; trasa tylko je składa.
 
 - [Dodawanie siatki danych](/docs/guides/add-a-data-table)
-- [Formularze i walidacja](/docs/guides/forms-and-validation)
+- [Dodawanie formularza](/docs/guides/forms-and-validation)
 
 ## 6. Dodaj komunikaty
 
 Utwórz przestrzeń nazw strony, a w razie potrzeby także przestrzeń nazw walidacji, w każdym języku. Przestrzenie nazw stron wymagają `metadata.title` i `metadata.description`.
 
-- [Internacjonalizacja i języki](/docs/guides/i18n-messages)
-- [Szablony e-maili](/docs/guides/email-templates), jeśli funkcja wysyła e-maile
+- [Dodawanie przetłumaczonych komunikatów](/docs/guides/i18n-messages)
+- [Wysyłanie e-maila](/docs/guides/email-templates), jeśli funkcja wysyła e-maile
 
 ## 7. Przetestuj i sprawdź
 

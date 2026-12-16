@@ -1,0 +1,42 @@
+---
+title: "Zmiana marki na własną"
+description: "Nadaj kopii własną nazwę, domeny, slug, logo i profile, zanim po raz pierwszy ją wdrożysz."
+metaTitle: "Zmiana marki na własną: nazwa, domeny i slug"
+metaDescription: "Nadaj kopii własną nazwę, domeny, logo i profile, a przed pierwszym wdrożeniem ustaw slug, który nadaje nazwy jej Workerom, bucketom i plikom cookie."
+---
+
+`src/presentation/branding/index.ts` to jedyne źródło tożsamości produktu, a strona [Czcionki i branding](/docs/ui/fonts-and-branding) pokazuje jego zawartość. Zmień go, zanim [wdrożysz środowisko podglądowe](/docs/getting-started/deploy-preview): od domen i slugu pochodzą nazwy hostów, Workerów i bucketów, których używa wdrożenie.
+
+## Nazwa
+
+`APP_NAME` to nazwa produktu. Wynikają z niej tytuły stron, nazwa aplikacji w Better Auth i wystawca uwierzytelniania dwuskładnikowego. Komunikaty, które nazywają produkt, dostają go jako argument, nigdy jako tekst: metadane stron przez `loadPageMetadata`, strony logowania i rejestracji oraz podglądy e-maili dostają `{appName}`, a e-maile newslettera `{appDomain}`, więc zmiana nazwy aplikacji zmienia każdy komunikat.
+
+## Domeny
+
+`APP_DOMAIN` to host produkcyjny. Powstaje z niego `APP_URL`, kanoniczny adres każdej strony, `CONTACT_EMAIL` i `NOTIFICATIONS_EMAIL` to adresy w tej domenie, a od niej pochodzą nazwy plików cookie motywu i języka. `APP_PREVIEW_DOMAIN` to host środowiska podglądowego, `preview.<APP_DOMAIN>`; zmieniaj go tylko wtedy, gdy Twój host preview ma inną nazwę.
+
+`DEPLOYED_HOSTS` w `src/modules/_core/constants/api.ts` bierze obie domeny i jest jedynym miejscem, w którym kod nazywa wdrożone hosty: `cloudflare.config.ts` przekazuje je Workerom preview i produkcji jako domeny niestandardowe, `appHostsForMode` odczytuje z niego hosty akceptowane przez Better Auth i formularze strony, a `scripts/verify-deployment.ts` wysyła do nich żądanie po wdrożeniu. Lokalnie `appHostsForMode` akceptuje <RepositoryFact name="localHosts" /> w trybie deweloperskim, a w testowym te hosty oraz `localhost` i `127.0.0.1` na portach od <RepositoryFact name="testServerFirstPort" /> do <RepositoryFact name="testServerLastPort" />. Adresy URL środowisk w `.github/workflows/deploy-reusable.yml` wskazują te same hosty, więc zmieniaj je razem.
+
+Ustaw `APP_WORKERS_DEV_DOMAIN` na subdomenę `workers.dev` swojego konta, aby build preview ufał adresowi podglądu każdego pull requesta ([CI i kolejka scalania](/docs/testing/ci)).
+
+## Slug [#the-slug]
+
+`APP_SLUG` to krótka nazwa Twojej kopii:
+
+- Jest prefiksem plików cookie uwierzytelniania, w tym pliku cookie sesji, więc jego zmiana na działającej stronie wylogowuje wszystkich.
+- Od niego pochodzą nazwy Workera i bucketów R2 każdego trybu w `cloudflare.config.ts`, w tym Workera produkcyjnego i `PREVIEW_WORKER`, oraz lokalnych baz D1.
+- Od niego pochodzi nazwa pliku z kodami zapasowymi, który pobiera konto.
+
+Ustaw go przed pierwszym wdrożeniem. Wdrożenie nie tworzy żadnych zasobów, więc po zmianie slugu kończy się błędem, dopóki nie istnieją buckety o nowych nazwach: najpierw je utwórz, jak pokazuje strona [Wdrożenie środowiska podglądowego](/docs/getting-started/deploy-preview).
+
+## Logo i profile
+
+- `APP_LOGO_PATH` to logo w postaci jednej ścieżki SVG. `Wordmark` w `src/presentation/components/custom/wordmark.tsx` rysuje je obok `APP_NAME`, a build rysuje z niego favicon, ikonę ekranu początkowego i ikony manifestu, więc żadna z nich nie wymaga osobnej edycji ([Ikony i manifest aplikacji internetowej](/docs/features/seo#icons-and-the-web-app-manifest)).
+- `APP_GITHUB_OWNER`, `APP_GITHUB_REPO` i `APP_INSTAGRAM_URL` to Twoje repozytorium i profile, które linkuje stopka i wymieniają dane strukturalne strony głównej. Dokumentacja linkuje repozytorium, strona główna pokazuje jego gwiazdki, a edytor bloga zapisuje w nim commity.
+- `APP_FOUNDED_YEAR` to rok, od którego liczy się informacja o prawach autorskich w stopce.
+
+Po zmianie marki zbuduj aplikację ponownie; pliki środowiskowe nie zmieniają kanonicznego adresu.
+
+## Dalej
+
+Przejdź dalej do strony [Wdrożenie środowiska podglądowego](/docs/getting-started/deploy-preview).

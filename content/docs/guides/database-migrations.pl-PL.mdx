@@ -1,5 +1,5 @@
 ---
-title: "Migracje bazy danych"
+title: "Zmiana schematu bazy danych"
 description: "Zmień schemat Drizzle, wygeneruj migrację SQL i zastosuj ją w każdej bazie D1."
 ---
 
@@ -14,21 +14,8 @@ Bazą danych aplikacji jest Cloudflare D1 (SQLite). Schematy modułów używają
 bun run db:generate
 ```
 
-3. Przejrzyj wygenerowany plik i dodaj go do commita razem ze zmianą schematu.
-4. Zastosuj go w bazie, z którą pracujesz. `bun run dev` stosuje go w lokalnej bazie deweloperskiej przy starcie; `deploy:preview`, `deploy:production` i CI stosują go w bazie preview lub produkcyjnej przed wdrożeniem.
-
-## Polecenia
-
-| Polecenie                       | Baza danych                                                                                                      |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `bun run db:migrate:local`      | Lokalna baza deweloperska w `.cloudflare/state`; `bun run dev` i `bun run db:seed:local` uruchamiają je najpierw |
-| `bun run db:reset:local`        | Usuwa lokalną bazę deweloperską, a potem ponownie ją migruje                                                     |
-| `bun run db:migrate:test`       | Lokalna baza testowa w `.cloudflare/test-state`, używana przez Playwrighta i odizolowany podgląd                 |
-| `bun run db:reset:test`         | Usuwa `.cloudflare/test-state`, a potem od nowa migruje lokalną bazę testową i wypełnia ją danymi początkowymi   |
-| `bun run db:migrate:preview`    | Zdalna baza podglądu                                                                                             |
-| `bun run db:migrate:production` | Zdalna baza produkcyjna                                                                                          |
-
-`bun run db:migrations:local`, `db:migrations:preview` i `db:migrations:production` wyświetlają migracje, których baza danych jeszcze nie zastosowała. `bun run db:studio:local` otwiera Drizzle Studio na pliku lokalnej bazy danych. `db:studio:preview` i `db:studio:production` otwierają je na zdalnej bazie danych, a skrypty `db:introspect:*` wykonują jej introspekcję, w obu przypadkach przez API HTTP D1 z `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_DATABASE_ID` i `CLOUDFLARE_ACCESS_TOKEN` z odpowiedniego pliku środowiskowego. Zobacz [Baza danych](/docs/tooling/database).
+3. Przejrzyj wygenerowany plik i dodaj go do commita razem ze zmianą schematu. Migracja, która tworzy tabelę `__new_<table>`, przebudowuje tabelę `<table>`: drizzle-kit tworzy nową, kopiuje do niej każdy wiersz i usuwa starą, więc sprawdź, czy ta przebudowa to zmiana, o którą Ci chodziło. Każdy plik w `src/integrations/drizzle-orm/migrations/` przegląda człowiek, ponieważ CI stosuje go w produkcyjnej bazie danych, gdy tylko pull request zostanie scalony, i nie da się tego cofnąć.
+4. Zastosuj go w bazie, z którą pracujesz. `bun run dev` stosuje go w lokalnej bazie deweloperskiej przy starcie; `deploy:preview`, `deploy:production` i CI stosują go w bazie preview lub produkcyjnej przed wdrożeniem. [Baza danych](/docs/tooling/database) wymienia polecenia, które stosują i wyświetlają migracje każdej bazy danych.
 
 ## Konwencje schematu
 
@@ -39,8 +26,4 @@ bun run db:generate
 
 ## Testy
 
-Testowy binding D1 stosuje każdy plik SQL z folderu migracji w bazie SQLite w pamięci, więc testy korzystające z D1 działają na zmigrowanym schemacie. `src/integrations/drizzle-orm/__test__/` sprawdza, czy schemat, jego indeksy i klucze obce powstają poprawnie. Zawarty w nim `migrations.test.ts` pilnuje, aby migracja, która dodaje tabele `order` i `subscription`, zawierała tylko instrukcje `CREATE` dla tych tabel i ich indeksów, a na bazie zmigrowanej do poprzedniej migracji sprawdza, czy każda wcześniejsza tabela i każdy indeks pozostają bez zmian. Migracja, która dodaje zapisy licencji, może zawierać tylko trzy instrukcje `ALTER TABLE … ADD` z kolumnami dopuszczającymi NULL; test sprawdza, czy każda inna tabela, każdy indeks i istniejąca licencja pozostają bez zmian, a nowe kolumny są puste. Migracja, która dodaje treści kursów, może zawierać tylko jedną instrukcję `CREATE TABLE` i jedną `CREATE INDEX` dla `lesson_attachment`, a po nich wyłącznie instrukcje `ALTER TABLE … ADD` z kolumnami z wartościami domyślnymi; test sprawdza, czy każda inna tabela i każdy indeks oraz istniejący kurs, rozdział, lekcja i film pozostają bez zmian, czy nowe kolumny mają wartości domyślne i czy usunięcie lekcji usuwa jej materiały. Migracja, która zapisuje pierwszą płatną lekcję, może zawierać tylko dwie instrukcje `ALTER TABLE … ADD` z kolumnami dopuszczającymi NULL w `license`; test sprawdza, czy każda inna tabela, każdy indeks i istniejąca licencja pozostają bez zmian, a nowe kolumny są puste. Zobacz [Pisanie testów](/docs/testing/writing-tests).
-
-## Istniejące dane z PostgreSQL
-
-Te migracje tworzą wyłącznie schemat SQLite. Przeniesienie danych z wcześniejszej instalacji PostgreSQL wymaga osobnego, starannie przejrzanego eksportu i importu.
+Testowy binding D1 stosuje każdy plik SQL z folderu migracji w bazie SQLite w pamięci, więc testy korzystające z D1 działają na zmigrowanym schemacie. `src/integrations/drizzle-orm/__test__/migrations.test.ts` sprawdza dla każdej migracji, która zmieniła tabele z danymi, czy każda inna tabela, każdy indeks i każdy wiersz pozostają bez zmian. Zobacz [Pisanie testów](/docs/testing/writing-tests).

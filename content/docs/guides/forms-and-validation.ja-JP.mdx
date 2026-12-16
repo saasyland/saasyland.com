@@ -1,6 +1,7 @@
 ---
-title: "フォームとバリデーション"
+title: "フォームを追加する"
 description: "TanStack Form、shadcn のフィールド、そしてサーバーでも適用されるモジュールの Zod スキーマでフォームを構築します。"
+metaTitle: "TanStack Form と Zod でフォームを追加する"
 ---
 
 フォームは shadcn の TanStack Form パターンに従います。モジュールの Zod スキーマを使う `useForm`、`form.Field` の render props、shadcn の `Field` コンポーネント、そして送信用のミューテーションです。サーバー関数が同じスキーマで再度検証するため、クライアント側のチェックはフィードバックのためだけのものです。
@@ -106,9 +107,9 @@ export const NewsletterForm = (): JSX.Element => {
 - フィールドは、訪問者がそこを離れるか送信しようとした時点でエラーを表示し、まだ入力している間は表示しません。判定は `src/integrations/tanstack-form/form.fields.ts` の `isFieldInvalid(field)` で、その中身は `field.state.meta.isBlurred && !field.state.meta.isValid` です。この値が `Field` の `data-invalid`、入力要素の `aria-invalid`、そしてエラーを描画するかどうかを決めるため、3 つは常に一緒に変わります。
 - エラーが表示された後は、変更のたびにフィールドが再検証されるため、値を直したキー入力でエラーが消えます。`isTouched` は使いません。TanStack Form は最初のキー入力でこれを設定します。
 - `PasswordRequirements` のように進捗に報いるライブのフィードバックは、値を直接読み取り、最初のキー入力から更新されます。
-- 入力は常に `aria-describedby` に自身のエラーの id（`<input id>-error`）を設定し、`ValidationFieldError` はフィールドが無効な間だけその id を持つ要素を描画します。ブラウザーは存在しない要素への参照を無視するため、有効なフィールドには説明がありません。
+- 入力は常に `aria-describedby` に自身のエラーの id（`<input id>-error`）を設定します。フィールドはその id を `ValidationFieldError` に渡し、これはフィールドが無効な間だけ描画されます。`src/presentation/components/custom/admin/users/user-text-field.tsx` の `UserTextField` がこの形です。ブラウザーは存在しない要素への参照を無視するため、有効なフィールドには説明がありません。上のニュースレターのフォームは代わりに、1 行のフィールドの下にその id を持つ空の要素を置き、エラーが表示されても行の高さが変わらないようにしています。
 - Zod のメッセージは、`emailInvalid` のような翻訳キーです。`fieldErrorMessage` は最初のキーを取り出し、`ValidationFieldError` は `<namespace>.<key>` を `params` の対応するエントリとともにレンダリングします。例えば `emailMaxLength` には `max`（<RepositoryFact name="emailMaxLength" />） を使います。存在しないキーは `errors.codes.VALIDATION` にフォールバックします。
-- フォームは `auth.validations` を渡します。これは `auth` と `admin` の各レイアウトがプリロードし、ニュースレター機能が自分のフォームのために `_marketing` レイアウトに追加します。例外は 3 つあります。管理画面のコースのフォームは `admin.courses.tsx` レイアウトが読み込む `course.validations` を、撤回フォームは `_marketing` と `app` のレイアウトが読み込む `withdrawal.validations` を、ニュースレターの号の作成フォームは `admin.newsletter_.compose.tsx` ルートが読み込む `newsletter-issue.validations` を渡します。ルートはフォームが使う名前空間を読み込む必要があります。
+- フォームは、スキーマのメッセージを持つ名前空間を `ValidationFieldError` に渡します。たとえばコースのスキーマなら `course.validations`、`auth.zod.ts` のスキーマなら `auth.validations` です。フォームを描画するレイアウトまたはルートはその名前空間を `NAMESPACES` に列挙するため、最初のエラーが表示される前にメッセージが読み込まれます。
 - サーバーのエラーは、ミューテーションの `onError` で `useErrorMessage()` を通して処理します。
 
 ## 送信

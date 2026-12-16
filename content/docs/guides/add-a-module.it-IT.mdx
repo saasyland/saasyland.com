@@ -4,7 +4,7 @@ description: "Aggiungi una tabella del database con schema Drizzle, schemi Zod, 
 metaTitle: "Aggiungere un modulo: tabella, schema e tipi"
 ---
 
-Un modulo corrisponde a una tabella del database. `src/modules/<table>/` esiste solo per tabelle reali; le funzioni server che non appartengono a una tabella stanno in `src/lib` o nella route che le usa. `src/modules/category` è il più piccolo esempio completo.
+Un modulo corrisponde a una tabella del database. `src/modules/<table>/` esiste solo per tabelle reali; le funzioni server che non appartengono a una tabella stanno in `src/lib` o nella route che le usa. Copia `src/modules/course`, che ha l’intero percorso dalla tabella alla route, al form e alla griglia dati. Gli esempi qui sotto usano `src/modules/category`, che ha l’insieme minimo di file.
 
 ## File
 
@@ -18,6 +18,8 @@ Un modulo corrisponde a una tabella del database. `src/modules/<table>/` esiste 
 | `<table>.<concern>.ts`     | Codice facoltativo che non è una singola operazione, come `license.webhooks.ts` o `video.playback.ts` ([Catalogo dei moduli](/docs/reference/modules))      |
 | `use-cases/<operation>.ts` | Una funzione server per file con le sue opzioni di query o mutation                                                                                         |
 | `__test__/`                | Test con il nome del file sorgente, come `category.schema.test.ts` e `category.zod.test.ts`                                                                 |
+
+Elenca ogni file oltre a costanti, schema, tipi, utility e Zod sotto «File oltre al set standard» nel [Catalogo dei moduli](/docs/reference/modules), in tutte le lingue: altrimenti `src/__test__/module-tables.test.ts` fallisce.
 
 ## 1. Definisci la tabella
 
@@ -78,7 +80,7 @@ bun run db:generate
 bun run db:migrate:local
 ```
 
-Rivedi l’SQL generato in `src/integrations/drizzle-orm/migrations/` ed esegui il commit insieme allo schema. [Migrazioni del database](/docs/guides/database-migrations) tratta gli ambienti remoti.
+Rivedi l’SQL generato in `src/integrations/drizzle-orm/migrations/` ed esegui il commit insieme allo schema, come mostra [Modificare lo schema del database](/docs/guides/database-migrations).
 
 ## 4. Aggiungi gli schemi Zod
 
@@ -106,7 +108,7 @@ export const categoryZodSchemas = {
 
 I form validano con questi schemi nel browser, quindi il file prende tuple e limiti da `category.constants.ts` e non importa nulla da Drizzle né da `category.schema.ts`. Una build in cui `drizzle-orm` arriva nel browser fallisce; vedi [Tieni l’ORM fuori dal browser](/docs/conventions/performance#keep-the-orm-out-of-the-browser).
 
-Aggiungi `messages/<locale>/<table>.validations.json` in tutte le lingue con tutte le chiavi usate dagli schemi. Un form mostra quelle chiavi solo quando la sua route precarica il namespace e lo passa a `ValidationFieldError`; i form dei corsi dell’amministrazione usano `course.validations`, il form di recesso `withdrawal.validations`, quello dei numeri della newsletter `newsletter-issue.validations` e gli altri form usano `auth.validations`.
+Aggiungi `messages/<locale>/<table>.validations.json` in tutte le lingue con tutte le chiavi usate dagli schemi. Un form che valida con questi schemi passa il namespace `<table>.validations` a `ValidationFieldError`, e il layout o la route che renderizza il form elenca quel namespace in `NAMESPACES`.
 
 ## 5. Aggiungi costanti e tipi
 
@@ -145,6 +147,7 @@ Ogni chiave inizia con il nome del modulo, quindi invalidare `ALL` aggiorna tutt
 
 - Aggiungi le azioni della tabella ad `APP_STATEMENTS` in `src/integrations/better-auth/auth.access.ts` quando le operazioni richiedono permessi, e assegnale ai ruoli in `ROLES`. Vedi [Ruoli e permessi](/docs/guides/roles-and-permissions).
 - Aggiungi un file per operazione in `use-cases/`. Vedi [Aggiungere un caso d’uso](/docs/guides/add-a-use-case).
+- Quando la tabella appartiene a una funzionalità che un progetto può escludere, aggiungi `src/modules/<table>/**` e i suoi messaggi ai `files` di quella funzionalità in `scripts/features.ts`, come fa la funzionalità dei prodotti con `src/modules/{category,product}/**`.
 
 ## 7. Testa
 

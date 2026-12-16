@@ -87,7 +87,7 @@ const OrdersPage = (): JSX.Element => {
 ```ts
 const orderFilters = zod.object({
   country: zod.array(countryCodeField).max(COUNTRY_CODES.length).optional(),
-  customer: searchField.optional(),
+  customer: searchTextField.optional(),
   discount: idField.optional(),
   placedAt: dateRangeField.optional(),
   product: zod.array(idField).max(MAX_FILTER_VALUES).optional(),
@@ -97,12 +97,12 @@ const orderFilters = zod.object({
 
 const getOrders = paginationSchema.extend({
   filters: orderFilters.default({}),
-  search: searchField.default(""),
+  search: searchTextField.default(""),
   sorting: sortingOf(ORDER_SORT_COLUMNS),
 })
 ```
 
-`numberRangeField`、`dateRangeField`、そして上限の `SEARCH_MAX_LENGTH`、`MAX_SORTED_COLUMNS`、`MAX_FILTER_VALUES` は `src/modules/_core/utils/` と `src/modules/_core/constants/` にあり、グリッドが使うのと同じ値です。そのため、検索ボックスには <RepositoryFact name="dataGridSearchMaxLength" /> 文字まで入力でき、グリッドは最大 <RepositoryFact name="dataGridMaxSortedColumns" /> カラムで並べ替えます。`getOrders` は各絞り込みを SQL に変換します。金額の範囲は、`inMinorUnits` を使って各注文をその注文自身の通貨で比較します。
+`paginationSchema`、`searchTextField`、`choiceOf`、`sortingOf` は `src/modules/_core/utils/pagination.ts` に、上限の `SEARCH_MAX_LENGTH`、`MAX_SORTED_COLUMNS`、`MAX_FILTER_VALUES` は `src/modules/_core/constants/pagination.ts` に、`idField`、`countryCodeField`、`numberRangeField`、`dateRangeField` は `src/modules/_core/utils/zod-fields.ts` にあります。グリッドも同じ上限を使うため、検索ボックスには <RepositoryFact name="dataGridSearchMaxLength" /> 文字まで入力でき、グリッドは最大 <RepositoryFact name="dataGridMaxSortedColumns" /> カラムで並べ替えます。`getOrders` は各絞り込みを SQL に変換します。金額の範囲は、`inMinorUnits` を使って各注文をその注文自身の通貨で比較します。
 
 ルートのローダーで `context.queryClient.query({ ...getOrdersQuery, staleTime: "static" })` を使い、最初のページをプリフェッチします。グリッドの最初のリクエストはパースすると同じクエリキーになります。
 

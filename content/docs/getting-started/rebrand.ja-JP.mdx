@@ -1,0 +1,42 @@
+---
+title: "自分のブランドに変更する"
+description: "最初のデプロイの前に、手元のコピーに独自の名前、ドメイン、スラッグ、ロゴ、プロフィールを設定します。"
+metaTitle: "自分のブランドに変更する：名前、ドメイン、スラッグ"
+metaDescription: "手元のコピーに独自の名前、ドメイン、ロゴ、プロフィールを設定し、最初のデプロイの前に、Worker、バケット、Cookie の名前になるスラッグを決めます。"
+---
+
+`src/presentation/branding/index.ts` は製品のアイデンティティに関する唯一の情報源で、その内容は[フォントとブランディング](/docs/ui/fonts-and-branding)に掲載しています。[プレビューをデプロイする](/docs/getting-started/deploy-preview)前に変更してください。デプロイが使うホスト、Worker、バケットの名前は、ドメインとスラッグから決まります。
+
+## 名前
+
+`APP_NAME` は製品の名前です。ページタイトル、Better Auth のアプリ名、二段階認証の発行者名は、ここから導出されます。製品名を含むメッセージは、製品名を文字列ではなく引数として受け取ります。`loadPageMetadata` を通るページのメタデータ、認証ページ、メールのプレビューは `{appName}` を、ニュースレターのメールは `{appDomain}` を受け取るため、アプリ名を変えるとすべてのメッセージが変わります。
+
+## ドメイン
+
+`APP_DOMAIN` は本番のホストです。すべてのページの正規アドレスである `APP_URL` はここから組み立てられ、`CONTACT_EMAIL` と `NOTIFICATIONS_EMAIL` はこのドメインのアドレスで、テーマとロケールの Cookie もこのドメインから名前が付けられます。`APP_PREVIEW_DOMAIN` はプレビューのホスト `preview.<APP_DOMAIN>` です。これを変更するのは、プレビューのホスト名が異なる場合だけです。
+
+`src/modules/_core/constants/api.ts` の `DEPLOYED_HOSTS` は両方のドメインを受け取り、コードの中でデプロイ先のホストを指定しているのはここだけです。`cloudflare.config.ts` はこれらのホストをカスタムドメインとしてプレビューと本番の Worker に渡し、`appHostsForMode` は Better Auth とサイトのフォームが受け付けるホストとしてこれを読み取り、`scripts/verify-deployment.ts` はデプロイ後にこれらのホストへリクエストを送ります。ローカルでは、`appHostsForMode` は開発で <RepositoryFact name="localHosts" /> を、テストではそれらに加えて、ポート <RepositoryFact name="testServerFirstPort" /> から <RepositoryFact name="testServerLastPort" /> までの `localhost` と `127.0.0.1` を受け付けます。`.github/workflows/deploy-reusable.yml` の環境 URL も同じホストを指定しているため、合わせて更新してください。
+
+プレビュービルドが各プルリクエストのプレビューのアドレスを信頼するように、`APP_WORKERS_DEV_DOMAIN` をアカウントの `workers.dev` サブドメインに設定してください（[CI とマージキュー](/docs/testing/ci)）。
+
+## スラッグ [#the-slug]
+
+`APP_SLUG` は手元のコピーの短い名前で、次の用途に使われます。
+
+- セッション Cookie を含む認証 Cookie のプレフィックスになります。そのため、公開中のサイトで変更すると全員がサインアウトされます。
+- `cloudflare.config.ts` の各モードの Worker と R2 バケット（本番の Worker と `PREVIEW_WORKER` を含む）、そしてローカルの D1 データベースの名前になります。
+- アカウントがダウンロードするバックアップコードのファイルの名前になります。
+
+最初のデプロイの前に設定してください。デプロイはリソースを作成しないため、変更した後は、新しい名前のバケットが存在するまでデプロイが失敗します。[プレビューをデプロイする](/docs/getting-started/deploy-preview)の手順で、先にバケットを作成してください。
+
+## ロゴとプロフィール
+
+- `APP_LOGO_PATH` はロゴで、1 つの SVG パスです。`src/presentation/components/custom/wordmark.tsx` の `Wordmark` がこれを `APP_NAME` の隣に描画し、ビルドがファビコン、タッチアイコン、マニフェストのアイコンをここから描画するため、どれも個別に編集する必要はありません（[アイコンと Web アプリマニフェスト](/docs/features/seo#icons-and-the-web-app-manifest)）。
+- `APP_GITHUB_OWNER`、`APP_GITHUB_REPO`、`APP_INSTAGRAM_URL` は自分のリポジトリとプロフィールです。フッターがリンクし、ホームページの構造化データが挙げます。ドキュメントはこのリポジトリにリンクし、ランディングページはそのスター数を表示し、ブログエディターはここにコミットします。
+- `APP_FOUNDED_YEAR` は、フッターの著作権表示が始まる年です。
+
+ブランディングを変更したら再ビルドします。環境ファイルを変更しても、正規 URL は変わりません。
+
+## 次のステップ
+
+[プレビューをデプロイする](/docs/getting-started/deploy-preview)に進んでください。

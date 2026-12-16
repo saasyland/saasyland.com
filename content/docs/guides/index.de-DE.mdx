@@ -5,34 +5,33 @@ metaDescription: "Aufgabenorientierte Anleitungen für die tägliche Arbeit in S
 metaTitle: "Anleitungen Schritt für Schritt für den Alltag"
 ---
 
-Jede Anleitung behandelt eine Aufgabe von Anfang bis Ende und nennt die Dateien, die sie berührt. Für den vollständigen Weg von der Datenbanktabelle bis zur fertigen Seite mit [Feature hinzufügen](/docs/guides/add-a-feature) beginnen.
+Jede Anleitung behandelt eine Aufgabe von Anfang bis Ende und nennt die Dateien, die sie berührt. Für den vollständigen Weg von der Datenbanktabelle bis zur fertigen Seite mit [Feature hinzufügen](/docs/guides/add-a-feature) beginnen; die Anleitungen unten folgen seinen Schritten der Reihe nach.
 
-## Features entwickeln
+## Ein Feature bauen
 
 - [Feature hinzufügen](/docs/guides/add-a-feature): durchgängige Anleitung, die auf die folgenden Anleitungen verweist.
 - [Modul hinzufügen](/docs/guides/add-a-module): eine neue Datenbanktabelle mit Schema, Validierung, Konstanten und Typen.
+- [Datenbankschema ändern](/docs/guides/database-migrations): eine D1-Migration generieren, prüfen und anwenden.
 - [Use-Case hinzufügen](/docs/guides/add-a-use-case): eine Operation mit ihrer Server-Funktion, Query- oder Mutation-Optionen und Cache-Invalidierung.
 - [Server-Funktionen](/docs/guides/server-functions): wie `createServerFn`, Middleware, Validierung und der RPC-Aufruf funktionieren.
 - [Admin-Seite hinzufügen](/docs/guides/add-an-admin-page): Route, Sidebar-Eintrag, Messages und Widgets.
 - [Datenraster hinzufügen](/docs/guides/add-a-data-table): ein Spalten-Hook und das `DataGrid`.
-- [Formulare und Validierung](/docs/guides/forms-and-validation): TanStack Form mit dem Zod-Schema des Moduls.
-- [URL-Zustand](/docs/guides/url-state): validierte Suchparameter.
+- [Formular hinzufügen](/docs/guides/forms-and-validation): TanStack Form mit dem Zod-Schema des Moduls.
+- [Seitenzustand in der URL halten](/docs/guides/url-state): validierte Suchparameter.
+
+## Nachrichten, E-Mails und APIs
+
+- [Übersetzte Nachrichten hinzufügen](/docs/guides/i18n-messages): Namespaces, Schlüssel und die Übersetzungsprüfungen.
+- [E-Mail senden](/docs/guides/email-templates): eine React-Email-Vorlage, die aus einem Use-Case versendet wird.
 - [API-Route hinzufügen](/docs/guides/add-an-api-route): HTTP-Handler für externe Aufrufer.
 
-## Inhalte und Darstellung
+## Zugriff und Debugging
 
-- [Internationalisierung und Locales](/docs/guides/i18n-messages): Namespaces, Schlüssel und die Übersetzungsprüfungen.
-- [E-Mail-Vorlagen](/docs/guides/email-templates): React-Email-Vorlagen, die aus Use-Cases versendet werden.
-- [Theming und Branding](/docs/guides/theming-and-branding): Name, Domain, Theme-Tokens und Schriften.
-
-## Authentifizierung und Sicherheit
-
-- [Anmeldung und Registrierung](/docs/features/authentication): Anmeldung, Registrierung, Verifizierung, Passwort-Reset, Zwei-Faktor-Authentifizierung und OAuth.
 - [Rollen und Berechtigungen](/docs/guides/roles-and-permissions): Statements, Rollen und wo sie geprüft werden.
 - [Sicherheits-Checkliste](/docs/guides/security-checklist): was vor dem Ausliefern einer Änderung zu prüfen ist.
-
-## Qualität und Betrieb
-
-- [Tests schreiben](/docs/testing/writing-tests): Vitest-Projekte, das Coverage-Gate von <RepositoryFact name="coverageThreshold" unit="percent" /> und Playwright.
-- [Datenbankmigrationen](/docs/guides/database-migrations): D1-Migrationen generieren und anwenden.
 - [Lokales Debugging](/docs/guides/local-debugging): lokale Umgebungen, Logs und Dateninspektion.
+
+## Verwandte Seiten
+
+- [Anmeldung und Registrierung](/docs/features/authentication): Anmeldung, Registrierung, Verifizierung, Passwort-Reset, Zwei-Faktor-Authentifizierung und OAuth.
+- [Tests schreiben](/docs/testing/writing-tests): Vitest-Projekte, das Coverage-Gate von <RepositoryFact name="coverageThreshold" unit="percent" /> und Playwright.

@@ -20,7 +20,7 @@ Testy w przeglądarce nie wliczają się do tej liczby: Playwright steruje zbudo
 
 ## Pokrycie przepływów [#flow-coverage]
 
-Spis przepływów obejmuje każdy przepływ strony, panelu klienta i panelu administracyjnego. Każda funkcja deklaruje swoje przepływy w `e2e/data/<feature>.flows.ts`, które importuje `FLOWS` w `scripts/check-flows.ts`, a typy i stałe są w `e2e/data/flows.ts`, tak samo jak przy stronach i danych początkowych funkcji. Przepływ ma identyfikator, funkcję, wynik, który test musi sprawdzić, i jeden z trzech statusów:
+Spis przepływów obejmuje każdy przepływ strony, panelu klienta i panelu administracyjnego. Każda funkcja deklaruje swoje przepływy w `e2e/data/<feature>.flows.ts`, które importuje `FLOWS` w `src/platform/flow-inventory.ts`, a typy i stałe są w `e2e/data/flows.ts`, tak samo jak przy stronach i danych początkowych funkcji. Przepływ ma identyfikator, funkcję, wynik, który test musi sprawdzić, i jeden z trzech statusów:
 
 - **pokryty**: test Playwrighta przechodzi przepływ od początku do końca i sprawdza jego wynik. Przepływ wskazuje spec i pełny tytuł każdego takiego testu.
 - **brakujący**: funkcja istnieje, ale żaden test w przeglądarce nie przechodzi jej od początku do końca. Przepływ opisuje, czego brakuje, i wskazuje testy, które sprawdzają jego część, oraz krok zestawu testów ścieżki klienta, który go wykonuje, jeśli takie są.

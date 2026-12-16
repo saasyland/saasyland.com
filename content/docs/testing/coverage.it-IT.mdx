@@ -20,7 +20,7 @@ La suite nel browser non rientra in questo numero: Playwright guida il Worker di
 
 ## Copertura dei flussi [#flow-coverage]
 
-L’inventario dei flussi elenca ogni flusso del sito, dell’area clienti e della console di amministrazione. Ogni funzionalità dichiara i propri flussi in `e2e/data/<feature>.flows.ts`, che `FLOWS` in `scripts/check-flows.ts` importa, con i tipi e le costanti in `e2e/data/flows.ts`, così come le funzionalità dichiarano le proprie pagine e i propri seed. Un flusso ha un id, una funzionalità, l’esito che un test deve verificare e uno di tre stati:
+L’inventario dei flussi elenca ogni flusso del sito, dell’area clienti e della console di amministrazione. Ogni funzionalità dichiara i propri flussi in `e2e/data/<feature>.flows.ts`, che `FLOWS` in `src/platform/flow-inventory.ts` importa, con i tipi e le costanti in `e2e/data/flows.ts`, così come le funzionalità dichiarano le proprie pagine e i propri seed. Un flusso ha un id, una funzionalità, l’esito che un test deve verificare e uno di tre stati:
 
 - **coperto**: un test Playwright esegue il flusso end-to-end e ne verifica l’esito. Il flusso nomina la spec e il titolo completo di ciascuno di questi test.
 - **mancante**: la funzionalità esiste, ma nessun test nel browser la esegue end-to-end. Il flusso dice cosa manca e nomina i test che ne svolgono una parte e il passaggio della suite del percorso cliente che lo esegue, se ce ne sono.

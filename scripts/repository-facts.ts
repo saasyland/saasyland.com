@@ -7,6 +7,7 @@ import { BINDING_TYPE, bucketNames, readWorker, resourceIds } from "~/src/platfo
 import { COMMIT_EMOJIS } from "~/src/platform/commit-message"
 import { SECRET_PLACEHOLDER_BRACKETS, SECRET_PLACEHOLDER_WORDS } from "~/src/platform/deploy-secrets"
 import { SYSTEM_DIRECTORIES } from "~/src/platform/executables"
+import { type BrowserTest, FLOWS, TITLE_SEPARATOR, parseBrowserTests, readBrowserTestList, testLabel } from "~/src/platform/flow-inventory"
 import { LINK_COMMENT_WORDS } from "~/src/platform/lint/code-style-plugin"
 import { LINT_EXCEPTIONS, LINT_EXCEPTION_CRITERIA, LINT_PRINTED_CRITERIA } from "~/src/platform/lint/exceptions"
 import { SONAR_COVERAGE, SONAR_LINTED_RULES, SONAR_PLUGIN, SONAR_TYPE_AWARE_RULES, type SonarCoverage } from "~/src/platform/lint/sonar"
@@ -47,7 +48,6 @@ import { TEST_COURSE_LICENSE, TEST_LICENSE, TEST_LICENSED_ACCOUNT } from "~/e2e/
 import { FOOTER_PHONE_WIDTHS, MENU_WINDOW_WIDTH, TEXT_LAYOUT_VIEWPORTS } from "~/e2e/data/viewports"
 import { VISUAL_LOCALES, VISUAL_MAX_DIFF_PIXEL_RATIO, VISUAL_VIEWPORTS } from "~/e2e/data/visual"
 import playwrightConfig, { CI_RETRIES, CI_WORKERS, DEV_RETRIES, LOCAL_WORKERS, PLAYWRIGHT_CONFIG_DIRECTORY } from "~/e2e/playwright.config"
-import { type BrowserTest, FLOWS, TITLE_SEPARATOR, parseBrowserTests, readBrowserTestList, testLabel } from "~/scripts/check-flows"
 import { PLAYWRIGHT_DISTRIBUTION, playwrightImage } from "~/scripts/playwright-image"
 
 const E2E_FULL_WORKFLOW = ".github/workflows/e2e-full.yml"

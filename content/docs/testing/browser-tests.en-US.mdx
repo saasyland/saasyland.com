@@ -68,7 +68,7 @@ Locally Playwright reuses a server that already answers at the URL and then skip
 - `e2e/data/accounts.ts`: the seeded accounts, an admin and a customer, and their password. `e2e/data/licenses.ts` holds the customer with a licence and that licence, and a licence for each parallel worker that the CLI licence API spec activates machines on.
 - `e2e/data/videos.ts` and `e2e/data/courses.ts`: the seeded test video, whose files are in `e2e/fixtures/video/`, and the seeded course: two chapters, the first with a free preview, an account lesson and a paid lesson, the second with three paid lessons whose video is still being recorded.
 - `e2e/data/<feature>.pages.ts` and `e2e/data/<feature>.seed.ts`: each feature's pages, which `accessibility.spec.ts` and `workspaces.spec.ts` visit, and its rows and media in the test database, each list imported by `ENTRIES` in `e2e/data/pages.ts` and by `scripts/seed-test.ts`.
-- `e2e/data/<feature>.flows.ts`: each feature's flows, each with the test that proves it end to end or the reason it is missing, imported by `FLOWS` in `scripts/check-flows.ts`; see [Test coverage](/docs/testing/coverage).
+- `e2e/data/<feature>.flows.ts`: each feature's flows, each with the test that proves it end to end or the reason it is missing, imported by `FLOWS` in `src/platform/flow-inventory.ts`; see [Test coverage](/docs/testing/coverage).
 - `e2e/global-setup.ts`: the global setup, which stops the run when the server on the suite's port runs from another worktree.
 - `e2e/deployed/`: the [journey suite](#journey-suite), the `deployed` project of the same configuration. `published-cli.spec.ts` runs the published CLI with `runCli` from `e2e/deployed/cli.ts` against the test Worker, so the browser suite needs the npm registry.
 

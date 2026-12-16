@@ -3,6 +3,7 @@ import { existsSync, globSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { FLOWS } from "~/src/platform/flow-inventory"
 import { LINK_COMMENT_WORDS } from "~/src/platform/lint/code-style-plugin"
 import { SONAR_TYPE_AWARE_RULES } from "~/src/platform/lint/sonar"
 import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
@@ -20,7 +21,6 @@ import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
 import { FLOW_FEATURE, FLOW_STATUS } from "~/e2e/data/flows"
 import { TEST_COURSE_LICENSE, TEST_LICENSE, TEST_LICENSED_ACCOUNT } from "~/e2e/data/licenses"
 import packageJson from "~/package.json"
-import { FLOWS } from "~/scripts/check-flows"
 import {
   collectCoverageScope,
   collectFlowTables,

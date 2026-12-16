@@ -20,7 +20,7 @@ La suite de tests du navigateur ne compte pas dans ce chiffre : Playwright pilo
 
 ## Couverture des parcours [#flow-coverage]
 
-L’inventaire des parcours liste chaque parcours du site, de l’espace client et de la console d’administration. Chaque fonctionnalité déclare ses parcours dans `e2e/data/<feature>.flows.ts`, qu’importe `FLOWS` dans `scripts/check-flows.ts`, avec les types et les constantes dans `e2e/data/flows.ts`, comme les fonctionnalités déclarent leurs pages et leurs seeds. Un parcours a un identifiant, une fonctionnalité, le résultat qu’un test doit vérifier et l’un de trois statuts :
+L’inventaire des parcours liste chaque parcours du site, de l’espace client et de la console d’administration. Chaque fonctionnalité déclare ses parcours dans `e2e/data/<feature>.flows.ts`, qu’importe `FLOWS` dans `src/platform/flow-inventory.ts`, avec les types et les constantes dans `e2e/data/flows.ts`, comme les fonctionnalités déclarent leurs pages et leurs seeds. Un parcours a un identifiant, une fonctionnalité, le résultat qu’un test doit vérifier et l’un de trois statuts :
 
 - **couvert** : un test Playwright effectue le parcours de bout en bout et vérifie son résultat. Le parcours nomme la spec et le titre complet de chacun de ces tests.
 - **manquant** : la fonctionnalité existe, mais aucun test dans le navigateur ne l’effectue de bout en bout. Le parcours dit ce qui manque, et nomme les tests qui en font une partie ainsi que, le cas échéant, l’étape de la suite de parcours client qui l’effectue.

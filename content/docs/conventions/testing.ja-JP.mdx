@@ -90,7 +90,7 @@ describe("getCourses", () => {
 | D1 の行                    | `src/integrations/drizzle-orm/__test__/<feature>.rows.ts`                                                                     | `d1.integration.test.ts`                                                    |
 | ブラウザーテストのページ   | `e2e/data/<feature>.pages.ts`                                                                                                 | `e2e/data/pages.ts` の `ENTRIES`（ホームページはその場に書きます）          |
 | テスト用データベース       | `e2e/data/<feature>.seed.ts`                                                                                                  | `scripts/seed-test.ts`                                                      |
-| フロー一覧                 | `e2e/data/<feature>.flows.ts` の、その機能のフロー（それぞれに、それを証明するテスト、またはテストがない理由）                | `scripts/check-flows.ts` の `FLOWS`                                         |
+| フロー一覧                 | `e2e/data/<feature>.flows.ts` の、その機能のフロー（それぞれに、それを証明するテスト、またはテストがない理由）                | `src/platform/flow-inventory.ts` の `FLOWS`                                 |
 | 公開クエリ                 | 専用のソースファイルにある `public: true` のクエリ                                                                            | `auth.session.test.ts` の `PUBLIC_QUERIES`（クエリごとに 1 つのプロパティ） |
 | プロバイダーのテストダブル | `src/platform/testing/mocks/<provider>.ts` の `<PROVIDER>_PROVIDER_DOUBLES` リスト（各ダブルは `origin`、`respond`、`reset`） | `mocks/providers.ts` の `DOUBLES`                                           |
 | Polar のカタログ           | `src/modules/<module>/__test__/fixtures/<feature>.polar-catalogue.ts` の、その機能が販売する商品とライセンスキーの特典        | `mocks/polar.ts` の `CATALOGUES`                                            |

@@ -20,7 +20,7 @@ Die Browser-Suite zählt für diese Zahl nicht: Playwright steuert den gebauten 
 
 ## Ablaufabdeckung [#flow-coverage]
 
-Das Ablaufinventar listet jeden Ablauf der Website, des Kunden- und des Adminbereichs. Jedes Feature deklariert seine Abläufe in `e2e/data/<feature>.flows.ts`, die `FLOWS` in `scripts/check-flows.ts` importiert, mit den Typen und Konstanten in `e2e/data/flows.ts`, so wie die Features ihre Seiten und Seeds deklarieren. Ein Ablauf hat eine ID, ein Feature, das Ergebnis, das ein Test prüfen muss, und einen von drei Status:
+Das Ablaufinventar listet jeden Ablauf der Website, des Kunden- und des Adminbereichs. Jedes Feature deklariert seine Abläufe in `e2e/data/<feature>.flows.ts`, die `FLOWS` in `src/platform/flow-inventory.ts` importiert, mit den Typen und Konstanten in `e2e/data/flows.ts`, so wie die Features ihre Seiten und Seeds deklarieren. Ein Ablauf hat eine ID, ein Feature, das Ergebnis, das ein Test prüfen muss, und einen von drei Status:
 
 - **abgedeckt**: Ein Playwright-Test durchläuft den Ablauf End-to-End und prüft sein Ergebnis. Der Ablauf nennt die Spec und den vollständigen Titel jedes solchen Tests.
 - **fehlend**: Die Funktion existiert, aber kein Browsertest durchläuft sie End-to-End. Der Ablauf sagt, was fehlt, und nennt die Tests, die einen Teil davon erledigen, sowie, falls vorhanden, den Schritt der Journey-Suite, der ihn durchläuft.

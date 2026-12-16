@@ -1140,9 +1140,9 @@ A commercial purchase is not required to reuse the MIT-covered website code.
 
 ### Proprietary product
 
-The SaaSy Land CLI, private generator templates, and separately supplied paid learning and design material are proprietary. They are not covered by this repository's MIT licence. The CLI is maintained in a separate, private repository; npm lets anyone install it, and using it requires a purchase and a valid licence key under the [SaaSy Land Commercial Licence](https://saasyland.com/licence). Publishing this website's source code does not grant access to or rights in that product.
+The SaaSy Land CLI, private generator templates, and separately supplied paid learning and design material are proprietary. They are not covered by this repository's MIT licence. Their use is governed by the commercial product agreement, presented on [`/licence`](https://saasyland.com/licence). The CLI is maintained in a separate, private repository; npm lets anyone install it, and using it requires a purchase and a valid licence key under the [SaaSy Land Commercial Licence](https://saasyland.com/licence). Publishing this website's source code does not grant access to or rights in that product.
 
-A purchase and valid licence key are required for the CLI; generated applications do not require a runtime licence key. The website checks licence keys and machine activations for the CLI through its licence API; the private CLI's installation and generation are not part of this repository.
+Generated applications do not require a runtime licence key. The website checks licence keys and machine activations for the CLI through its licence API; the private CLI's installation and generation are not part of this repository.
 
 ### Editorial content and artwork
 

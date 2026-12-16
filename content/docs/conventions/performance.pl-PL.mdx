@@ -60,11 +60,12 @@ Po opisanej wyżej zmianie Worker nadal zawierał w bundlu dokumentację i blog:
 
 Teraz każdy build zamienia treść w dane, które aplikacja importuje jako pliki statyczne. `scripts/content-indexes.ts`, wtyczka Vite, ładuje `fumadocs.indexes.ts` przez module runner Vite, a ten czyta `content/docs` i `content/blog` za pomocą schematów kolekcji i funkcji `loader` z Fumadocs i buduje dla każdego języka:
 
-- indeks dokumentacji: drzewo stron oraz strony według sluga, z ich tytułem, opisem, sekcją i plikiem MDX;
+- indeks dokumentacji: drzewo stron;
+- dane stron dokumentacji: strony według sluga, z ich tytułem, opisem, sekcją i plikiem MDX;
 - indeks bloga: opublikowane wpisy, od najnowszego, z ich frontmatterem, spisem treści i czasem czytania;
 - indeks wyszukiwania: wyeksportowaną bazę wyszukiwania Fumadocs ze stronami dokumentacji, którą build zapisuje w `/_build/search-index-<locale>-<hash>.json`.
 
-`loadDocsIndex` i `loadBlogIndex` z `virtual:content-indexes` importują indeks dokumentacji lub bloga danego języka, osobny chunk pod `/_build/`. Layout i strony dokumentacji, blog, jego wpisy i strona główna czytają je w swoich loaderach, które działają w przeglądarce przy nawigacji po stronie klienta i na serwerze podczas prerenderingu; skompilowany MDX strony pochodzi, tak jak wcześniej, z jej chunka przeglądarkowego. Cloudflare serwuje pliki pod `/_build/` jako zasoby statyczne, bez Workera, więc nawigacja po stronie klienta w dokumentacji lub na blogu nie wysyła do Workera żadnego żądania. Wyszukiwarka dokumentacji pobiera indeks swojego języka przy pierwszym zapytaniu i przeszukuje go w przeglądarce (zobacz [Serwis dokumentacji](/docs/features/docs-site#search)); `/api/search` zniknął.
+`loadDocsIndex`, `loadDocsPages` i `loadBlogIndex` z `virtual:content-indexes` importują indeks dokumentacji, dane jej stron lub indeks bloga danego języka, każdy jako osobny chunk pod `/_build/`. Layout i strony dokumentacji, blog, jego wpisy i strona główna czytają je w swoich loaderach, które działają w przeglądarce przy nawigacji po stronie klienta i na serwerze podczas prerenderingu; skompilowany MDX strony pochodzi, tak jak wcześniej, z jej chunka przeglądarkowego. Cloudflare serwuje pliki pod `/_build/` jako zasoby statyczne, bez Workera, więc nawigacja po stronie klienta w dokumentacji lub na blogu nie wysyła do Workera żadnego żądania. Wyszukiwarka dokumentacji pobiera indeks swojego języka przy pierwszym zapytaniu i przeszukuje go w przeglądarce (zobacz [Serwis dokumentacji](/docs/features/docs-site#search)); `/api/search` zniknął.
 
 Wdrażany Worker serwuje każdą stronę dokumentacji i każdy wpis na blogu jako prerenderowane, więc `scripts/deployed-worker.ts` rozwiązuje każdy import skompilowanej strony do jednego modułu, który rzuca wyjątek, a build nie kompiluje żadnej z tych stron. `scripts/verify-build.ts` przerywa build, gdy którykolwiek plik wdrażanego Workera zawiera moduł dokumentacji lub bloga, gdy dla któregoś języka brakuje indeksu wyszukiwania albo gdy indeks danego języka nie zawiera dokładnie stron dokumentacji w tym języku pod ich tytułami.
 
@@ -93,6 +94,14 @@ Rozmiary pochodzą z Workera z `bun run build:production`. Pierwsze odpowiedzi p
 | Pierwsza odpowiedź `/` po przerwie                                  | 426 ms (301–1025) | 436 ms (312–1165) |
 
 Oba buildy odpowiadały w około 300 ms albo, gdy żądanie trafiło na nowy isolate, w 0,9–1,8 sekundy, a wolne odpowiedzi były równie częste i równie wolne przy kodzie mniejszym o jedną trzecią: przy tym rozmiarze czas nowego isolate nie zależy od rozmiaru Workera. Cięcie zwraca pamięć w każdym isolate.
+
+Dane stron dokumentacji nadal w nim były. Layout dokumentacji czyta na serwerze indeks dokumentacji danego języka dla swojego paska bocznego, a ten indeks zawierał też tytuł, opis, ścieżkę nawigacyjną, ścieżkę pliku i daty każdej strony, które czyta tylko strona dokumentacji, choć wdrażany Worker renderuje trasę dokumentacji tylko dla ścieżki bez prerenderowanej strony. Indeks dokumentacji danego języka zawiera teraz tylko drzewo stron, a dane jego stron są osobnym chunkiem, `docs-pages-<locale>`, który czytają `loadDocsPage` i `loadChangelogPage`. `scripts/deployed-worker.ts` rozwiązuje ten chunk do pustego modułu, więc wdrażany Worker odpowiada na każdą trasę dokumentacji stroną 404 dokumentacji, w jej layoucie. `scripts/verify-build.ts` przerywa build, jeśli dane stron zawiera któryś plik wdrażanego Workera i jeśli strona, którą wymieniają, albo strona listy zmian nie została prerenderowana, więc żadna strona dokumentacji nie trafia na tę 404. W przeglądarce i podczas prerenderingu strona dokumentacji czyta dane stron swojego języka, a layout w tym samym czasie czyta indeks, więc tytuły, ścieżki nawigacyjne i dane strukturalne się nie zmieniają. Rozmiary pochodzą z Workera z `bun run build:test`:
+
+| Pomiar                                                        | Przed    | Po      |
+| ------------------------------------------------------------- | -------- | ------- |
+| Indeksy dokumentacji dziewięciu języków we wdrażanym Workerze | 1,66 MB  | 0,63 MB |
+| Angielski indeks dokumentacji we wdrażanym Workerze           | 166,4 kB | 64,4 kB |
+| JavaScript we wdrażanym Workerze                              | 25,1 MB  | 24,1 MB |
 
 ## Worker ładuje komunikaty danego języka jako jeden moduł [#the-worker-loads-a-locales-messages-as-one-module]
 

@@ -5,7 +5,7 @@ metaDescription: "Instala SaaSy Land con Bun desde el lockfile del repositorio: 
 metaTitle: "Instalación: dependencias y archivos locales"
 ---
 
-La instalación convierte un clon recién hecho en una copia de trabajo. Bun instala exactamente las versiones que registra `bun.lock`, y el script `prepare` de la instalación configura los hooks de Git y genera los archivos que leen el servidor de desarrollo, las pruebas y los builds. Instala antes los [requisitos previos](/docs/getting-started/prerequisites).
+La instalación convierte un clon recién hecho en una copia de trabajo. Bun instala exactamente las versiones que registra `bun.lock`, y el script `prepare` de la instalación configura los hooks de Git y genera los archivos que leen el servidor de desarrollo, la comprobación de tipos, las pruebas y los builds. Instala antes los [requisitos previos](/docs/getting-started/prerequisites).
 
 ## Instalar
 
@@ -23,7 +23,7 @@ Cuando los paquetes ya están en su sitio, el script de ciclo de vida `prepare`:
 
 1. Ejecuta `vp config --no-agent`, que instala el despachador de hooks de Git para `.vite-hooks/` (las comprobaciones de pre-commit, el hook del mensaje de commit y el hook `post-checkout`, que instala el despachador en los worktrees nuevos).
 2. Ejecuta `scripts/verify-git-hooks.ts`, que hace fallar la instalación si Git no va a ejecutar ese despachador y muestra el comando que lo repara.
-3. Ejecuta `bun run generate:cn`, que genera las tablas de fusión de clases en `.source/cn-tables.ts`.
+3. Ejecuta `bun run typegen`: `cf workers types --mode development` genera los tipos del Worker en `.cloudflare/types/index.d.ts` a partir de `cloudflare.config.ts`, y `generate:cn` genera las tablas de fusión de clases en `.source/cn-tables.ts`. `bun run check` comprueba los tipos del código con los tipos del Worker, así que pasa justo después de la instalación. `cf workers types` lee los tipos del runtime de un `workerd` local, así que este paso no necesita red.
 
 Cada worktree de Git es una copia de trabajo propia, con su propio `node_modules` y su propio despachador, así que ejecuta la instalación también en cada worktree nuevo; [Git y pull requests](/docs/conventions/git-workflow#hooks-in-every-worktree) explica por qué.
 
@@ -38,7 +38,7 @@ El primer comando muestra `.vite-hooks/_`. El segundo indica que el despachador 
 
 ## Sin scripts de ciclo de vida
 
-Si instalas con `--ignore-scripts`, como hace la CI, ejecuta después `bun run typegen`. Ejecuta `cf workers types --mode development`, que genera los tipos del Worker en `.cloudflare/types/index.d.ts` a partir de `cloudflare.config.ts`, y luego `generate:cn`. No instala los hooks de Git, así que en tu propio equipo usa la instalación normal: sin el despachador, Git hace commits sin ejecutar las comprobaciones del hook `pre-commit`.
+Si instalas con `--ignore-scripts`, como hace la CI, ejecuta después `bun run typegen`. Genera los mismos archivos que el paso 3. No instala los hooks de Git, así que en tu propio equipo usa la instalación normal: sin el despachador, Git hace commits sin ejecutar las comprobaciones del hook `pre-commit`.
 
 ## Extras opcionales
 
@@ -67,7 +67,7 @@ Nunca apuntes `core.hooksPath` a otro sitio ni pases `-c core.hooksPath` a Git.
 
 **Bun avisa de un script postinstall bloqueado.** Bun solo ejecuta los scripts de instalación de una dependencia cuando `trustedDependencies` en `package.json` la incluye. La lista contiene cada dependencia de este repositorio cuyo script coloca un binario nativo, así que una instalación limpia no bloquea nada. Si una dependencia nueva trae un script, `bun pm untrusted` la muestra: añádela a la lista solo si necesita ese script. La CI instala con `--ignore-scripts` y compila sin ninguno de ellos.
 
-**Falta `.source/cn-tables.ts`.** La instalación se ejecutó sin sus scripts, o `bun run clean` borró `.source`. Ejecuta `bun run typegen`.
+**Falta `.source/cn-tables.ts` o `.cloudflare/types/index.d.ts`.** La instalación se ejecutó sin sus scripts, o `bun run clean` borró `.source` y `.cloudflare`. Ejecuta `bun run typegen`.
 
 **`bunx vp hooks status` no encuentra el despachador en un worktree.** Ejecuta `bun install --frozen-lockfile` en ese worktree. Hasta entonces, Git no ejecuta ningún hook en él.
 

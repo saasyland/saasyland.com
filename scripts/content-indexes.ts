@@ -2,6 +2,7 @@ import { createHash } from "node:crypto"
 import { globSync } from "node:fs"
 import { join, relative } from "node:path"
 import { type Plugin, runnerImport } from "vite-plus"
+import * as zod from "zod"
 
 import type * as Builder from "../src/integrations/fumadocs/fumadocs.indexes.ts"
 import { toScriptJson } from "../src/lib/script-json.ts"
@@ -17,8 +18,14 @@ const MODULE_IDS = /^virtual:(?:content-indexes|docs-search)(?:\/|$)/u
 const RESOLVED_MODULE_IDS = /^\0virtual:(?:content-indexes|docs-search)(?:\/|$)/u
 const RESOLVED = "\0"
 const DOCS_INDEX = "docs-index"
+const DOCS_PAGES = "docs-pages"
 const BLOG_INDEX = "blog-index"
-const LOCALE_INDEX = new RegExp(`^${MODULE_ID}/(?<kind>${DOCS_INDEX}|${BLOG_INDEX})-(?<locale>[\\w-]+)$`, "u")
+const localeIndexKindSchema = zod.enum([DOCS_INDEX, DOCS_PAGES, BLOG_INDEX])
+const LOCALE_INDEX = new RegExp(`^${MODULE_ID}/(?<kind>${DOCS_INDEX}|${DOCS_PAGES}|${BLOG_INDEX})-(?<locale>[\\w-]+)$`, "u")
+
+export const DOCS_PAGES_MODULE = new RegExp(`^${MODULE_ID}/${DOCS_PAGES}-[\\w-]+$`, "u")
+
+export const DOCS_PAGES_CHUNK = new RegExp(`^${DOCS_PAGES}-(?<locale>[a-z]{2}-[A-Z]{2})-[\\w-]+\\.js$`, "u")
 const BUILDER = "src/integrations/fumadocs/fumadocs.indexes.ts"
 const CONTENT_FILES = "content/**/*.{json,mdx}"
 const CONTENT_DIRECTORY = "content"
@@ -43,8 +50,10 @@ const importers = ({ kind, locales }: { kind: string; locales: readonly Locale[]
 const loadersModule = (locales: readonly Locale[]): string =>
   [
     `const DOCS = ${importers({ kind: DOCS_INDEX, locales })}`,
+    `const DOCS_PAGES = ${importers({ kind: DOCS_PAGES, locales })}`,
     `const BLOG = ${importers({ kind: BLOG_INDEX, locales })}`,
     "export const loadDocsIndex = (locale) => DOCS[locale]().then((module) => module.default)",
+    "export const loadDocsPages = (locale) => DOCS_PAGES[locale]().then((module) => module.default)",
     "export const loadBlogIndex = (locale) => BLOG[locale]().then((module) => module.default)",
   ].join("\n")
 
@@ -54,6 +63,7 @@ export const contentIndexes = (): Plugin => {
   const config = { base: "/", root: "", serving: false }
   const builds = new Map<string, Promise<ContentIndexes>>()
   const searchIndexes = new Map<Locale, Promise<string>>()
+  const docsIndexes = new Map<Locale, Promise<Builder.DocsIndex>>()
 
   const contentIndexesOf = (): Promise<ContentIndexes> => {
     const built =
@@ -81,6 +91,26 @@ export const contentIndexes = (): Plugin => {
     searchIndexes.set(locale, built)
 
     return built
+  }
+
+  const docsIndexOf = (locale: Locale): Promise<Builder.DocsIndex> => {
+    const built = docsIndexes.get(locale) ?? contentIndexesOf().then(({ docs }) => docs(locale))
+    docsIndexes.set(locale, built)
+
+    return built
+  }
+
+  const localeIndexOf = async ({ kind, locale }: { kind: zod.infer<typeof localeIndexKindSchema>; locale: Locale }): Promise<unknown> => {
+    if (kind === BLOG_INDEX) {
+      const { blog } = await contentIndexesOf()
+      return blog(locale)
+    }
+    const { pages, tree } = await docsIndexOf(locale)
+    if (kind === DOCS_PAGES) {
+      return pages
+    }
+
+    return { tree } satisfies Builder.DocsNavigation
   }
 
   return {
@@ -117,7 +147,7 @@ export const contentIndexes = (): Plugin => {
             this.addWatchFile(join(config.root, file))
           }
         }
-        const { blog, docs, locales } = await contentIndexesOf()
+        const { locales } = await contentIndexesOf()
 
         if (module === MODULE_ID) {
           return loadersModule(locales)
@@ -145,7 +175,7 @@ export const contentIndexes = (): Plugin => {
         const groups = LOCALE_INDEX.exec(module)?.groups
         const locale = await localeOf(groups?.["locale"])
 
-        return jsonModule(groups?.["kind"] === DOCS_INDEX ? await docs(locale) : await blog(locale))
+        return jsonModule(await localeIndexOf({ kind: localeIndexKindSchema.parse(groups?.["kind"]), locale }))
       },
     },
     name: "saasyland:content-indexes",
@@ -157,6 +187,7 @@ export const contentIndexes = (): Plugin => {
       if (!relative(join(config.root, CONTENT_DIRECTORY), id).startsWith("..")) {
         builds.clear()
         searchIndexes.clear()
+        docsIndexes.clear()
       }
     },
   }

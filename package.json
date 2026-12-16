@@ -90,7 +90,7 @@
     "polar:verify:development": "bun scripts/verify-polar.ts development",
     "polar:verify:preview": "bun scripts/verify-polar.ts preview",
     "polar:verify:production": "bun scripts/verify-polar.ts production",
-    "prepare": "vp config --no-agent && bun scripts/verify-git-hooks.ts && bun run generate:cn",
+    "prepare": "vp config --no-agent && bun scripts/verify-git-hooks.ts && bun run typegen",
     "readme:media": "bun scripts/readme-media.ts",
     "skills:sync": "bun scripts/sync-skills.ts",
     "skills:update": "bun scripts/sync-skills.ts update",

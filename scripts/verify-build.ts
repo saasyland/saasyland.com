@@ -9,6 +9,7 @@ import * as zod from "zod"
 
 import { BUILD_FILES_DIRECTORY } from "~/src/platform/static-files"
 
+import { listChangelogPages } from "~/src/integrations/fumadocs/fumadocs.changelog"
 import { BLOG_DIRECTORY, DOCS_DIRECTORY } from "~/src/integrations/fumadocs/fumadocs.indexes"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { localeLinks, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
@@ -17,10 +18,12 @@ import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 import { BYTES_PER_KILOBYTE, BYTES_PER_MEBIBYTE } from "~/src/modules/_core/constants/file-size"
 import { ENTRY_PRELOAD_PRIORITY, MODULE_PRELOAD } from "~/src/modules/_core/constants/preload"
 
+import { changelogPagePath } from "~/src/lib/changelog-page"
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
 import { CLIENT_DIR, SERVER_DIR } from "~/scripts/build-output"
 import { readWorker } from "~/scripts/cloudflare-config"
+import { DOCS_PAGES_CHUNK } from "~/scripts/content-indexes"
 import { PAGE_HTML_MAX_KILOBYTES } from "~/scripts/page-limits"
 import { listPrerenderedPages } from "~/scripts/prerendered-pages"
 import { scriptArguments } from "~/scripts/run-command"
@@ -30,7 +33,8 @@ import { REQUEST_RENDERED_ROUTES, ROUTES } from "~/src/routes"
 const ASSETS_DIR = join(CLIENT_DIR, BUILD_FILES_DIRECTORY)
 const WORKER_ENTRY_MODULE = "// src/server.ts"
 const ROUTE_TREE_MODULE = "// src/routeTree.gen.ts"
-const CONTENT_MODULE = /^\/\/ (?:content\/(?:blog|docs)\/.+\.mdx|\\0virtual:changelog-pages\/.+\.mdx)$/mu
+const CONTENT_MODULE =
+  /^\/\/ (?:content\/(?:blog|docs)\/.+\.mdx|\\0virtual:changelog-pages\/.+\.mdx|\\0virtual:content-indexes\/docs-pages-[\w-]+)$/mu
 const TEST_WORKER_MODULE = /^\/\/ (?:e2e|src\/platform\/testing)\//mu
 const SEARCH_INDEX = /^search-index-(?<locale>[a-zA-Z-]+)-[\da-f]+\.json$/u
 const BOOT_CLOSURE_MAX_BYTES = 51_200
@@ -83,6 +87,8 @@ const environmentSchema = zod.enum([ENVIRONMENT.PREVIEW, ENVIRONMENT.PRODUCTION,
 const contentPageSchema = zod.object({ locale: zod.enum(I18N.SUPPORTED_LOCALES), slug: zod.string() })
 const frontmatterSchema = zod.object({ yaml: zod.string() })
 const searchIndexSchema = zod.object({ locale: zod.enum(I18N.SUPPORTED_LOCALES) })
+const docsPageSchema = zod.object({ pathname: zod.string() })
+const docsPagesSchema = zod.object({ default: zod.record(zod.string(), docsPageSchema) })
 const publicationSchema = zod.object({ published: zod.boolean().default(true) })
 const titleSchema = zod.object({ title: zod.string() })
 const PAGE_RESULT = "page"
@@ -188,6 +194,38 @@ for (const { directory, route } of CONTENT_ROUTES) {
       throw new Error(`Content page was not prerendered, and the deployed Worker cannot render it: ${pathname}`)
     }
   }
+}
+
+const recordedPagesOf = async ({ locale, records }: { locale: SupportedLocale; records: RegExp }): Promise<string[]> => {
+  const chunks = readdirSync(ASSETS_DIR).filter((name) => records.exec(name)?.groups?.["locale"] === locale)
+  const [chunk] = zod
+    .tuple([zod.string()], {
+      error: () => `Expected one docs page records chunk for ${locale} in ${ASSETS_DIR}, found ${String(chunks.length)}`,
+    })
+    .parse(chunks)
+  const { default: pages } = docsPagesSchema.parse(await import(pathToFileURL(resolve(ASSETS_DIR, chunk)).href))
+
+  return Object.values(pages).map(({ pathname }) => localizePathname({ locale, pathname }))
+}
+
+const WORKER_RENDERED_PAGE_LISTS: readonly ((locale: SupportedLocale) => Promise<string[]>)[] = [
+  (locale) => recordedPagesOf({ locale, records: DOCS_PAGES_CHUNK }),
+  async (locale) => {
+    const { pages } = await listChangelogPages({ cwd: process.cwd(), locale })
+
+    return [...pages.keys()].map((page) => localizePathname({ locale, pathname: changelogPagePath(page) }))
+  },
+]
+
+const workerRenderedPages = await Promise.all(
+  I18N.SUPPORTED_LOCALES.flatMap((locale) => WORKER_RENDERED_PAGE_LISTS.map((list) => list(locale))),
+)
+const workerRenderedDocsPages = workerRenderedPages.flat().filter((pathname) => !existsSync(join(CLIENT_DIR, pathname, "index.html")))
+
+if (workerRenderedDocsPages.length > 0) {
+  throw new Error(
+    `Docs pages were not prerendered, and the deployed Worker, which holds no docs page records, would answer them with 404: ${workerRenderedDocsPages.join(", ")}`,
+  )
 }
 
 const clientScripts = readdirSync(ASSETS_DIR).filter((name) => name.endsWith(".js"))
@@ -334,7 +372,7 @@ const contentChunks = serverChunks.filter((file) => CONTENT_MODULE.test(readFile
 
 if (contentChunks.length > 0) {
   throw new Error(
-    `The deployed Worker holds docs, changelog or blog content in ${contentChunks.map((file) => relative(process.cwd(), file)).join(", ")}; it serves those pages prerendered and reads the content indexes`,
+    `The deployed Worker holds docs, changelog or blog content or the docs page records in ${contentChunks.map((file) => relative(process.cwd(), file)).join(", ")}; it serves those pages prerendered and reads only the docs navigation and the blog indexes`,
   )
 }
 
@@ -399,5 +437,5 @@ if (serverChunks.length > WORKER_MAX_FILES || serverBytes > WORKER_MAX_MEBIBYTES
 const routeTreeBytes = bytesOf(staticClosureOf(chunkOf(ROUTE_TREE_MODULE)))
 
 process.stdout.write(
-  `Verified the ${environment} Worker deployment config, prerendered locales and content pages, one entry script hint per prerendered page, fonts, client assets, an entry script without the page messages or the repository tables, Polar's checkout embed loaded only when a checkout starts, the ${String(bootBytes)} bytes the Worker loads on a cold start, the ${String(routeTreeBytes)} bytes of the route tree, a heaviest prerendered page of ${String(heaviestPage?.bytes)} bytes in ${String(heaviestPage?.page)}, a Worker of ${String(serverChunks.length)} files and ${String(serverBytes)} bytes without any docs or blog content, ${String(testChunks.length)} of them with test doubles or /__test/ endpoints, and one docs search index per locale with every docs page of that locale.\n`,
+  `Verified the ${environment} Worker deployment config, prerendered locales and content pages, one entry script hint per prerendered page, fonts, client assets, an entry script without the page messages or the repository tables, Polar's checkout embed loaded only when a checkout starts, the ${String(bootBytes)} bytes the Worker loads on a cold start, the ${String(routeTreeBytes)} bytes of the route tree, a heaviest prerendered page of ${String(heaviestPage?.bytes)} bytes in ${String(heaviestPage?.page)}, a Worker of ${String(serverChunks.length)} files and ${String(serverBytes)} bytes without any docs or blog content or docs page records, ${String(testChunks.length)} of them with test doubles or /__test/ endpoints, and one docs search index per locale with every docs page of that locale.\n`,
 )

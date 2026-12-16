@@ -19,7 +19,7 @@ O head de uma rota mantém uma única tag por nome ou propriedade, então uma li
 
 Uma página se mantém fora dos resultados de busca com a meta tag `robots` `ROBOTS.NOINDEX` (`noindex`), que `buildPageHead` grava quando a rota a passa como `robots`. É o que faz o catálogo de cursos enquanto nenhum curso está publicado, e também toda aula que um visitante sem login não pode assistir: a que exige uma conta ou uma licença e a que está em gravação (`isOpenToVisitors` em `src/modules/course/course.utils.ts`). Uma aula em gravação ainda não tem conteúdo próprio, apenas o título no currículo, então fica fora dos resultados de busca e do sitemap dos cursos até que a gravação seja publicada, em vez de ser rastreada como uma página rasa que não é indexada. Toda página não encontrada também faz isso: `notFoundHead` em `src/lib/not-found.ts` dá a ela o título e a descrição traduzidos de `errors.not-found` e `noindex`, sem link canônico nem card social.
 
-As páginas da documentação informam a seção que a trilha de navegação mostra: `fumadocs.indexes.ts` a lê com o `getBreadcrumbItems` do Fumadocs quando monta o índice da documentação, então `/docs` e a primeira página de cada seção não têm seção. Os posts do blog informam o blog, com o título de `pages.blog`.
+As páginas da documentação informam a seção que a trilha de navegação mostra: `fumadocs.indexes.ts` a lê com o `getBreadcrumbItems` do Fumadocs quando monta os dados das páginas da documentação, então `/docs` e a primeira página de cada seção não têm seção. Os posts do blog informam o blog, com o título de `pages.blog`.
 
 ### Títulos e descrições para a busca [#search-titles-and-descriptions]
 

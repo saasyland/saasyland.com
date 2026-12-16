@@ -19,7 +19,7 @@ A route's head keeps one tag per name or property, so a list such as the `articl
 
 A page keeps itself out of search results with the `robots` meta tag `ROBOTS.NOINDEX` (`noindex`), which `buildPageHead` writes when the route passes it as `robots`. The course catalogue does while no course is published, and so does every lesson that a signed-out visitor may not watch: one that needs an account or a licence, and one being recorded (`isOpenToVisitors` in `src/modules/course/course.utils.ts`). A lesson being recorded has no content of its own yet, only its title in the curriculum, so it stays out of search results and out of the course sitemap until its recording is published, rather than being crawled as a thin page that is not indexed. Every not-found page does too: `notFoundHead` in `src/lib/not-found.ts` gives it the localized title and description from `errors.not-found` and `noindex`, without a canonical link or social card.
 
-Docs pages name the section their breadcrumb shows: `fumadocs.indexes.ts` reads it with Fumadocs' `getBreadcrumbItems` when it builds the docs index, so `/docs` and the first page of each section have none. Blog posts name the blog, with the title from `pages.blog`.
+Docs pages name the section their breadcrumb shows: `fumadocs.indexes.ts` reads it with Fumadocs' `getBreadcrumbItems` when it builds the docs page records, so `/docs` and the first page of each section have none. Blog posts name the blog, with the title from `pages.blog`.
 
 ### Search titles and descriptions
 

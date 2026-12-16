@@ -60,11 +60,12 @@ Depois da mudança acima, o Worker ainda incluía no bundle a documentação e o
 
 Agora todo build transforma o conteúdo em dados que o app importa como arquivos estáticos. `scripts/content-indexes.ts`, um plugin do Vite, carrega `fumadocs.indexes.ts` com o module runner do Vite; esse módulo lê `content/docs` e `content/blog` com os schemas das coleções e o `loader` do Fumadocs e monta, para cada locale:
 
-- o índice da documentação: a árvore de páginas e as páginas por slug, com o título, a descrição, a seção e o arquivo MDX de cada uma;
+- o índice da documentação: a árvore de páginas;
+- os dados das páginas da documentação: as páginas por slug, com o título, a descrição, a seção e o arquivo MDX de cada uma;
 - o índice do blog: os posts publicados, do mais recente para o mais antigo, com o frontmatter, o sumário e o tempo de leitura de cada um;
 - o índice de busca: o banco de dados de busca que o Fumadocs exporta a partir das páginas da documentação, e que o build grava em `/_build/search-index-<locale>-<hash>.json`.
 
-`loadDocsIndex` e `loadBlogIndex` de `virtual:content-indexes` importam o índice da documentação ou do blog de um locale, um chunk próprio em `/_build/`. O layout e as páginas da documentação, o blog, os seus posts e a landing page os leem nos seus loaders, que rodam no navegador em uma navegação no cliente e no servidor durante a pré-renderização, e o MDX compilado de uma página vem do seu chunk do navegador, como antes. A Cloudflare serve os arquivos em `/_build/` como assets estáticos, sem o Worker, então uma navegação no cliente pela documentação ou pelo blog não faz nenhuma requisição ao Worker. A busca da documentação baixa o índice do seu locale na primeira consulta e faz a busca nele dentro do navegador (veja [Site de documentação](/docs/features/docs-site#search)); `/api/search` deixou de existir.
+`loadDocsIndex`, `loadDocsPages` e `loadBlogIndex` de `virtual:content-indexes` importam o índice da documentação, os dados das suas páginas ou o índice do blog de um locale, cada um um chunk próprio em `/_build/`. O layout e as páginas da documentação, o blog, os seus posts e a landing page os leem nos seus loaders, que rodam no navegador em uma navegação no cliente e no servidor durante a pré-renderização, e o MDX compilado de uma página vem do seu chunk do navegador, como antes. A Cloudflare serve os arquivos em `/_build/` como assets estáticos, sem o Worker, então uma navegação no cliente pela documentação ou pelo blog não faz nenhuma requisição ao Worker. A busca da documentação baixa o índice do seu locale na primeira consulta e faz a busca nele dentro do navegador (veja [Site de documentação](/docs/features/docs-site#search)); `/api/search` deixou de existir.
 
 O Worker que vai para o deploy serve pré-renderizadas todas as páginas da documentação e todos os posts do blog, então `scripts/deployed-worker.ts` resolve todo import de uma página compilada para um único módulo que lança um erro, e o build não compila nenhuma delas. `scripts/verify-build.ts` faz o build falhar quando algum arquivo do Worker que vai para o deploy contém um módulo da documentação ou do blog, quando um locale não tem índice de busca ou quando o índice de um locale não contém exatamente as páginas da documentação daquele locale com os seus títulos.
 
@@ -93,6 +94,14 @@ Os tamanhos vêm do Worker de `bun run build:production`. As primeiras respostas
 | Primeira resposta de `/` após uma pausa                                  | 426 ms (301–1.025) | 436 ms (312–1.165) |
 
 Os dois builds responderam em cerca de 300 ms ou, quando a requisição encontrou um isolate novo, em 0,9 a 1,8 segundo, e as respostas lentas foram igualmente frequentes e igualmente lentas com um terço a menos de código: nesse tamanho, o tempo de um isolate novo não acompanha o tamanho do Worker. O que o corte devolve é memória em cada isolate.
+
+Os dados das páginas da documentação ainda estavam nele. O layout da documentação lê no servidor o índice da documentação de um locale para a sua barra lateral, e esse índice também trazia o título, a descrição, a trilha de navegação, o caminho e as datas de cada página, que só uma página da documentação lê, embora o Worker implantado renderize uma rota da documentação só para um caminho sem página pré-renderizada. O índice da documentação de um locale agora traz só a árvore de páginas, e os dados das suas páginas são um chunk próprio, `docs-pages-<locale>`, que `loadDocsPage` e `loadChangelogPage` leem. `scripts/deployed-worker.ts` resolve esse chunk para um módulo vazio, então o Worker implantado responde a qualquer rota da documentação com o 404 da documentação, dentro do layout dela. `scripts/verify-build.ts` faz o build falhar quando um arquivo do Worker implantado contém os dados das páginas, e quando uma página que eles listam, ou uma página do changelog, não foi pré-renderizada, então nenhuma página da documentação chega a esse 404. No navegador e durante a pré-renderização, uma página da documentação lê os dados das páginas do seu locale enquanto o layout lê o índice, então os títulos, a trilha de navegação e os dados estruturados não mudam. Os tamanhos vêm do Worker de `bun run build:test`:
+
+| Medida                                                        | Antes    | Depois  |
+| ------------------------------------------------------------- | -------- | ------- |
+| Índices da documentação dos nove locales no Worker implantado | 1,66 MB  | 0,63 MB |
+| Índice da documentação em inglês no Worker implantado         | 166,4 kB | 64,4 kB |
+| JavaScript no Worker implantado                               | 25,1 MB  | 24,1 MB |
 
 ## O Worker carrega as mensagens de um locale como um só módulo [#the-worker-loads-a-locales-messages-as-one-module]
 

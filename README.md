@@ -161,7 +161,7 @@ Open <http://127.0.0.1:3000>. Sign in with any account below; each uses the pass
 
 This serves a built test application; rebuild it to see source changes. It uses dummy values from [`.env.test`](.env.test), the `test` mode of [`cloudflare.config.ts`](cloudflare.config.ts), and isolated state under `.cloudflare/test-state`. Provider interception is intended for local verification, not for validating real OAuth, email delivery, or payments. Keep this test configuration local.
 
-The install lifecycle configures Vite+ and generates the class-name tables and Fumadocs content. If you install with `--ignore-scripts`, run `bun run typegen` afterward to generate the Worker declarations in `.cloudflare/types/index.d.ts` and the class-name tables; every `vp dev` and `vp build` also regenerates the Worker declarations.
+The install lifecycle configures Vite+ and runs `bun run typegen`, which generates the Worker declarations in `.cloudflare/types/index.d.ts` and the class-name tables, so `bun run check` passes right after the install. If you install with `--ignore-scripts`, run `bun run typegen` afterward; every `vp dev` and `vp build` also regenerates the Worker declarations.
 
 </details>
 

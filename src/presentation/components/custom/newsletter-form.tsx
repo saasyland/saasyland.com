@@ -64,6 +64,7 @@ export const NewsletterForm = (): JSX.Element => {
   return (
     <form
       className="mt-6"
+      method="post"
       noValidate
       onSubmit={(event) => {
         void submitForm(event, form)

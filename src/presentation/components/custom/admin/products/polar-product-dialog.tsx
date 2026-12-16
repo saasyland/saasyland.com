@@ -208,7 +208,7 @@ const ProductForm = ({ children, description, isPending, onSubmit, submitLabel, 
   const t = useTranslations("pages.admin.products.form")
 
   return (
-    <form className="flex flex-col gap-4" noValidate onSubmit={onSubmit}>
+    <form className="flex flex-col gap-4" method="post" noValidate onSubmit={onSubmit}>
       <DialogHeader>
         <DialogTitle>{title}</DialogTitle>
         <DialogDescription>{description}</DialogDescription>

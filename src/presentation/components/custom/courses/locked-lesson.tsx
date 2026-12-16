@@ -169,6 +169,7 @@ const ConfirmEmailToWatch = (): JSX.Element => {
       {unconfirmedEmail !== undefined && (
         <form
           className="mt-6 flex flex-col items-center gap-3"
+          method="post"
           noValidate
           onSubmit={(event) => {
             event.preventDefault()

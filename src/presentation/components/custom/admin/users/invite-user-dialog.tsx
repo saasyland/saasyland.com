@@ -80,6 +80,7 @@ export const InviteUserDialog = (): JSX.Element => {
         </DialogHeader>
 
         <form
+          method="post"
           noValidate
           onSubmit={(event) => {
             void submitForm(event, form)

@@ -91,6 +91,7 @@ export const TwoFactorVerifyStep = ({ announcesEnabled, onVerified, totpUri }: T
 
   return (
     <form
+      method="post"
       noValidate
       onSubmit={(event) => {
         void submitForm(event, form)

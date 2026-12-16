@@ -27,6 +27,7 @@ const form = useForm({
 
 return (
   <form
+    method="post"
     noValidate
     onSubmit={(event) => {
       void submitForm(event, form)
@@ -37,8 +38,9 @@ return (
 - **Das Schema ist das Schema des Servers.** Der Validator ist dasselbe `courseZodSchemas.createCourse`, mit dem die Serverfunktion parst, oder ein `.pick(...)` davon, wie `chapter-dialog.tsx` mit `chapterZodSchemas.updateChapter.pick({ summary: true, title: true })`. Schreibe nie ein zweites Schema nur für das Formular.
 - **Ein Validator, `onChange`.** TanStack Form führt ihn bei jeder Änderung und beim Absenden noch einmal aus. Füge keine `onSubmit`-Kopie hinzu: Ein Fehler des Absende-Validators verschwindet erst, wenn sich sein eigenes Feld ändert, daher blieb ein feldübergreifender Fehler wie `passwordsMustMatch` rot, nachdem das andere Feld korrigiert war.
 - **Das Feld validieren, das der Besucher verlässt.** `listeners: { onBlur: validateOnBlur }` führt denselben Validator aus, wenn ein Feld den Fokus verliert, sodass ein Feld, das der Besucher nur durchquert hat, seinen Fehler genau in diesem Moment bekommt und nicht erst bei einem späteren Tastendruck in einem anderen Feld.
-- **Über `submitForm` absenden.** `submitForm(event, form)` aus `src/integrations/tanstack-form/form.submit.ts` unterbindet das eigene Absenden des Browsers und ruft `form.handleSubmit()` auf. Ist das Formular ungültig, markiert es jedes Feld als verlassen, sodass alle Fehler auf einmal erscheinen, und setzt den Fokus auf das erste Steuerelement mit `aria-invalid="true"`.
+- **Über `submitForm` absenden.** `submitForm(event, form)` aus `src/integrations/tanstack-form/form.submit.ts` unterbindet das eigene Absenden des Browsers und ruft `form.handleSubmit()` auf. Ist das Formular ungültig, markiert es jedes Feld als verlassen, sodass alle Fehler auf einmal erscheinen, und setzt den Fokus auf das erste Steuerelement mit `aria-invalid="true"`. Das ist der Fokusschritt, den der [Leitfaden zur Fokusverwaltung](https://tanstack.com/form/latest/docs/framework/react/guides/focus-management) von TanStack Form in `onSubmitInvalid` legt; `submitForm` führt ihn stattdessen nach `handleSubmit()` aus, für alle Formulare an einer Stelle, weil es vor dem Fokuswechsel jedes Feld als verlassen markiert und die Sprache öffnet, die den ersten Fehler enthält, und das weiß nur die Komponente des Formulars.
 - **`noValidate`.** Die eigene Validierung des Browsers ist abgeschaltet, sodass jede Meldung aus dem Schema stammt und übersetzt ist.
+- **`method="post"`.** Jedes `<form>` sendet per POST, damit ein natives Absenden, bevor die Seite hydratisiert ist, etwa mit Enter in einem Feld, das Eingegebene nie in die Adresse schreibt, wie es die Formulare im [Leitfaden zu TanStack Query](https://tanstack.com/start/latest/docs/framework/react/guide/tanstack-query) von TanStack Start tun. Eine pro Anfrage gerenderte Seite beantwortet den POST mit der Seite selbst, und der Worker beantwortet einen POST an eine vorgerenderte Seite mit `303 See Other` zu dieser Seite. `src/__test__/form-method.test.ts` schlägt bei einem Formular ohne dieses Attribut fehl.
 - **Standardwerte sind über das Modul-Interface typisiert**, etwa `NEW_COURSE: Course["createCourse"]`.
 - **Mit der Mutation absenden.** `onSubmit` ruft `mutate` aus den Mutation-Optionen auf, und der Absende-Button zeigt den Ladezustand: `<Button isPending={create.isPending || update.isPending} type="submit">`.
 

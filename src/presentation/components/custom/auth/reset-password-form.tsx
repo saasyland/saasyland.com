@@ -82,6 +82,7 @@ export const ResetPasswordForm = ({ token }: { readonly token: string }): JSX.El
     <form
       className="flex flex-col gap-6"
       id="reset-password-form"
+      method="post"
       noValidate
       onSubmit={(event) => {
         void submitForm(event, form)

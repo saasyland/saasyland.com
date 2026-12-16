@@ -26,6 +26,7 @@ const form = useForm({
 
 return (
   <form
+    method="post"
     noValidate
     onSubmit={(event) => {
       void submitForm(event, form)
@@ -36,8 +37,9 @@ return (
 - **Lo schema è quello del server.** Il validatore è lo stesso `courseZodSchemas.createCourse` con cui analizza l’input la server function, oppure un suo `.pick(...)`, come fa `chapter-dialog.tsx` con `chapterZodSchemas.updateChapter.pick({ summary: true, title: true })`. Non scrivere mai un secondo schema solo per il form.
 - **Un solo validatore, `onChange`.** TanStack Form lo esegue a ogni modifica e di nuovo all’invio. Non aggiungere una copia in `onSubmit`: un errore del validatore di invio si cancella solo quando cambia il suo stesso campo, quindi un errore tra campi come `passwordsMustMatch` restava rosso anche dopo la correzione dell’altro campo.
 - **Valida il campo che il visitatore lascia.** `listeners: { onBlur: validateOnBlur }` esegue lo stesso validatore quando un campo perde il focus, così un campo che il visitatore ha solo attraversato riceve il suo errore in quel momento, invece che a un tasto premuto più tardi in un altro campo.
-- **Invia tramite `submitForm`.** `submitForm(event, form)` da `src/integrations/tanstack-form/form.submit.ts` blocca l’invio proprio del browser e chiama `form.handleSubmit()`. Quando il form non è valido, segna ogni campo come lasciato, così tutti gli errori compaiono insieme, e sposta il focus sul primo controllo con `aria-invalid="true"`.
+- **Invia tramite `submitForm`.** `submitForm(event, form)` da `src/integrations/tanstack-form/form.submit.ts` blocca l’invio proprio del browser e chiama `form.handleSubmit()`. Quando il form non è valido, segna ogni campo come lasciato, così tutti gli errori compaiono insieme, e sposta il focus sul primo controllo con `aria-invalid="true"`. È il passo di focus che la [guida alla gestione del focus](https://tanstack.com/form/latest/docs/framework/react/guides/focus-management) di TanStack Form mette in `onSubmitInvalid`; `submitForm` lo esegue invece dopo `handleSubmit()`, per tutti i form insieme, perché prima di spostare il focus segna ogni campo come lasciato e apre la lingua che contiene il primo errore, cosa che sa solo il componente del form.
 - **`noValidate`.** La validazione propria del browser è disattivata, quindi ogni messaggio proviene dallo schema ed è tradotto.
+- **`method="post"`.** Ogni `<form>` invia in POST, così un invio nativo prima che la pagina sia idratata, come Invio in un campo, non mette mai ciò che è stato digitato nell’indirizzo, come fanno i form della [guida a TanStack Query](https://tanstack.com/start/latest/docs/framework/react/guide/tanstack-query) di TanStack Start. Una pagina renderizzata a ogni richiesta risponde all’invio con la pagina stessa, e il Worker risponde a un invio verso una pagina prerenderizzata con `303 See Other` verso quella pagina. `src/__test__/form-method.test.ts` fallisce su un form che non lo ha.
 - **I valori predefiniti sono tipizzati tramite l’interfaccia del modulo**, come `NEW_COURSE: Course["createCourse"]`.
 - **Invia con la mutation.** `onSubmit` chiama `mutate` dalle opzioni di mutation, e il pulsante di invio mostra lo stato di attesa: `<Button isPending={create.isPending || update.isPending} type="submit">`.
 

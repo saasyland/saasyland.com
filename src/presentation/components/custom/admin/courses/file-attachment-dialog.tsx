@@ -108,6 +108,7 @@ export const FileAttachmentDialog = ({ lessonId, trigger }: FileAttachmentDialog
       <Dialog className="sm:max-w-lg">
         <form
           className="flex flex-col gap-4"
+          method="post"
           noValidate
           onSubmit={(event) => {
             void submitForm(event, form, languages.showFirstInvalid)

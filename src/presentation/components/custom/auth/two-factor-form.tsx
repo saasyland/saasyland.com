@@ -66,6 +66,7 @@ const TotpForm = (): JSX.Element => {
     <form
       className="flex flex-col gap-6"
       id="two-factor-form"
+      method="post"
       noValidate
       onSubmit={(event) => {
         void submitForm(event, form)
@@ -164,6 +165,7 @@ const BackupCodeForm = (): JSX.Element => {
     <form
       className="flex flex-col gap-6"
       id="two-factor-backup-form"
+      method="post"
       noValidate
       onSubmit={(event) => {
         void submitForm(event, form)

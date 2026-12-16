@@ -64,6 +64,7 @@ export const EditUserDialog = ({ isOpen, onOpenChange, user }: EditUserDialogPro
       </DialogHeader>
 
       <form
+        method="post"
         noValidate
         onSubmit={(event) => {
           void submitForm(event, form)

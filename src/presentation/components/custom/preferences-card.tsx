@@ -65,6 +65,7 @@ export const PreferencesCard = (): JSX.Element => {
 
   return (
     <form
+      method="post"
       noValidate
       onSubmit={(event) => {
         void submitForm(event, form)

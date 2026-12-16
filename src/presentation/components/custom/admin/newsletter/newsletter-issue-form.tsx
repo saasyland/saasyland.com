@@ -164,6 +164,7 @@ export const NewsletterIssueForm = (): JSX.Element => {
   return (
     <div className="grid items-start gap-6 lg:grid-cols-2">
       <form
+        method="post"
         noValidate
         onSubmit={(event) => {
           void submitForm(event, form, languages.showFirstInvalid)

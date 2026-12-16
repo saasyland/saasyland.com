@@ -79,6 +79,7 @@ export const ChangeEmailForm = ({ onDone }: { readonly onDone: () => void }): JS
   return (
     <form
       className="flex flex-col gap-3"
+      method="post"
       noValidate
       onSubmit={(event) => {
         void submitForm(event, form)

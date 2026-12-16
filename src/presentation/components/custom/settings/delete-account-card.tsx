@@ -98,6 +98,7 @@ const DeletionRequestForm = ({ onSent }: { readonly onSent: () => void }): JSX.E
   return (
     <form
       className="flex flex-col gap-4"
+      method="post"
       noValidate
       onSubmit={(event) => {
         void submitForm(event, form)

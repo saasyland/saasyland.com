@@ -87,6 +87,7 @@ export const SignUpForm = (): JSX.Element => {
     <form
       className="flex flex-col gap-6"
       id="sign-up-form"
+      method="post"
       noValidate
       onSubmit={(event) => {
         void submitForm(event, form)

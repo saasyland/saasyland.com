@@ -1,4 +1,8 @@
+import { eq } from "drizzle-orm"
+import { drizzle } from "drizzle-orm/d1"
+
 import { MILLISECONDS_PER_DAY } from "~/src/lib/duration"
+import { order } from "~/src/modules/order/order.schema"
 import {
   TEST_BUYER_ORDERS,
   TEST_ORDER_BILLING,
@@ -6,6 +10,7 @@ import {
   TEST_ORDER_DISCOUNT,
   TEST_ORDER_DISPUTE,
   TEST_ORDER_PRODUCTS,
+  TEST_REVENUE_ORDERS,
 } from "~/e2e/data/payments"
 import { TEST_WORKER_KIND, type TestWorkerEntry } from "~/e2e/data/worker"
 
@@ -41,6 +46,21 @@ export const PAYMENTS_TEST_WORKER = [
       }
       const { daysAgo, orderId, reason, status } = TEST_ORDER_DISPUTE
       polar.createPolarDispute(orderId, status, { created_at: new Date(now - daysAgo * MILLISECONDS_PER_DAY).toISOString(), reason })
+    },
+  },
+  {
+    kind: TEST_WORKER_KIND.ENDPOINT,
+    path: "/__test/orders/date-from-now",
+    respond: async (_url, env) => {
+      const now = Date.now()
+      const database = drizzle(env.DB)
+      const dated = await Promise.all(
+        [...TEST_REVENUE_ORDERS, ...TEST_BUYER_ORDERS].map(async ({ daysAgo, id }) => {
+          const placedAt = new Date(now - daysAgo * MILLISECONDS_PER_DAY)
+          return database.update(order).set({ changedAt: placedAt, placedAt }).where(eq(order.id, id)).returning({ id: order.id })
+        }),
+      )
+      return Response.json({ dated: dated.flat().length })
     },
   },
 ] as const satisfies readonly TestWorkerEntry[]

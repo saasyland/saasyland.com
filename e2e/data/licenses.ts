@@ -68,16 +68,16 @@ export const TEST_CLI_LICENSES = Array.from({ length: PARALLEL_WORKERS }, (_, pa
 
 export const TEST_LICENSES = [TEST_LICENSE, TEST_COURSE_LICENSE, ...TEST_CLI_LICENSES]
 
-const MACHINES_ORDER_PLACED_AT = "2026-11-01T09:00:00.000Z"
+const MACHINES_ORDER_PLACED_AT = "2025-11-01T09:00:00.000Z"
 
 export const TEST_MACHINES_LICENSE = {
   activations: [
-    { createdAt: "2026-11-01T10:00:00.000Z", id: "7c1e4b2a-3d5f-4a6b-8c9d-0e1f2a3b4c50", label: "Studio Mac", platform: PLATFORM.MACOS },
-    { createdAt: "2026-11-05T10:00:00.000Z", id: "7c1e4b2a-3d5f-4a6b-8c9d-0e1f2a3b4c51", label: "Release runner", platform: PLATFORM.LINUX },
+    { createdAt: "2025-11-01T10:00:00.000Z", id: "7c1e4b2a-3d5f-4a6b-8c9d-0e1f2a3b4c50", label: "Studio Mac", platform: PLATFORM.MACOS },
+    { createdAt: "2025-11-05T10:00:00.000Z", id: "7c1e4b2a-3d5f-4a6b-8c9d-0e1f2a3b4c51", label: "Release runner", platform: PLATFORM.LINUX },
   ],
   id: "test-machines-license",
   key: "SAASY-TEST-MACHINES",
-  lessonOpenedAt: "2026-11-02T10:00:00.000Z",
+  lessonOpenedAt: "2025-11-02T10:00:00.000Z",
   order: { id: "ord_test-machines", placedAt: MACHINES_ORDER_PLACED_AT },
   polarCustomerId: "cus_test-machines",
   polarLicenseKeyId: "lk_test-machines",
@@ -115,7 +115,7 @@ export const TEST_TIER_LICENSES = [
 export const TEST_UNLICENSED_ORDER = {
   customerId: "cus_test-unlicensed",
   id: "ord_test-unlicensed",
-  placedAt: "2026-11-16T09:30:00.000Z",
+  placedAt: "2025-11-16T09:30:00.000Z",
   tier: LICENSE_TIER.AGENCY,
 } as const
 

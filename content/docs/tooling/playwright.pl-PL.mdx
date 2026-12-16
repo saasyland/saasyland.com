@@ -72,7 +72,7 @@ Lokalnie Playwright wykorzystuje ponownie serwer, który już odpowiada pod adre
 - `e2e/global-setup.ts`: globalne przygotowanie testów, które przerywa przebieg, gdy serwer na porcie testów działa z innego worktree.
 - `e2e/journey/`: [zestaw testów ścieżki klienta](#journey-suite) z własną konfiguracją. `published-cli.spec.ts` uruchamia opublikowane CLI przez `runCli` z `e2e/journey/cli.ts` na testowym Workerze, więc zestaw testów przeglądarkowych potrzebuje rejestru npm.
 
-Testowy Worker uruchamia to, co funkcje deklarują w `e2e/data/<feature>.worker.ts`; każdą listę importuje `ENTRIES` w `src/platform/testing/worker.ts`: funkcja licencji zapisuje testowe klucze licencyjne w atrapie Polara, Resend udostępnia `/__test/emails` do odczytu przechwyconych e-maili, a newsletter `/__test/newsletter` do odczytu stanu subskrybenta.
+Testowy Worker uruchamia to, co funkcje deklarują w `e2e/data/<feature>.worker.ts`; każdą listę importuje `ENTRIES` w `src/platform/testing/worker.ts`: funkcja licencji zapisuje testowe klucze licencyjne w atrapie Polara, Resend udostępnia `/__test/emails` do odczytu przechwyconych e-maili, a newsletter `/__test/newsletter` do odczytu stanu subskrybenta. Tylko Worker buildu `test` startuje z `src/platform/testing/worker.ts`: `scripts/verify-build.ts` przerywa build `preview` lub `production`, którego Worker zawiera moduł z `e2e/` lub `src/platform/testing/`, więc żadna atrapa ani żaden endpoint `/__test/` nie trafia do wdrożonego Workera, a także build `test`, który nie zawiera żadnego, bo wtedy sprawdzenie przestało je rozpoznawać.
 
 ## Dostępność
 
@@ -116,6 +116,7 @@ Języki to <RepositoryFact name="visualLocales" />, szerokości to <RepositoryFa
 - Maski zakrywają to, co zmienia się bez żadnej zmiany układu: fakty, które liczą pliki repozytorium i gwiazdki na GitHubie, oraz lata w nocie o prawach autorskich w stopce.
 - Liczba policzona w repozytorium zmienia to, jak łamie się jej zdanie, a z nim wysokość strony nad sekcją. Dlatego przed zrzutami strony głównej `fixCounts` z `e2e/fixtures/visual.ts` zastępuje tekstem `0000` każdy liczony fakt i każde zdanie strony głównej, które wypisuje jedną z `VISUAL_COUNTS` z `e2e/data/visual.ts`; zdanie znajduje po jego komunikacie w każdym języku. Dzięki temu zrzuty nie zależą już od tych liczb.
 - Dane pochodzą z testowej bazy danych z danymi początkowymi. `scripts/visual-tests.ts` zatrzymuje się przed pierwszym testem, gdy pod adresem testów odpowiada już jakiś serwer, więc Playwright sam czyści bazę, buduje aplikację i uruchamia serwer; w CI zadanie rozpakowuje własną kopię buildu z danymi początkowymi.
+- `/admin` liczy zamówienia z okresu, który kończy się dziś. Zamówienia z danych początkowych, które pokazuje, leżą stałą liczbę dni przed wczytaniem danych, a zamówienia testowych licencji leżą przed każdym okresem, więc jego liczby i słupki są takie same każdego dnia. Przed zrzutami test prosi `/__test/orders/date-from-now` testowego Workera, by nadał tym zamówieniom daty od nowa według własnego zegara, więc północ UTC między wczytaniem danych a testem nie przesuwa żadnego słupka. Etykiety dni pod wykresem przychodu zmieniają się codziennie, dlatego opcja `stylePath` w `toHaveScreenshot` ukrywa je i tylko je.
 
 ### Ta sama przeglądarka na każdym komputerze [#the-same-browser-on-every-machine]
 

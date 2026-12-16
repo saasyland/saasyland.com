@@ -31,6 +31,7 @@ const ASSETS_DIR = join(CLIENT_DIR, BUILD_FILES_DIRECTORY)
 const WORKER_ENTRY_MODULE = "// src/server.ts"
 const ROUTE_TREE_MODULE = "// src/routeTree.gen.ts"
 const CONTENT_MODULE = /^\/\/ (?:content\/(?:blog|docs)\/.+\.mdx|\\0virtual:changelog-pages\/.+\.mdx)$/mu
+const TEST_WORKER_MODULE = /^\/\/ (?:e2e|src\/platform\/testing)\//mu
 const SEARCH_INDEX = /^search-index-(?<locale>[a-zA-Z-]+)-[\da-f]+\.json$/u
 const BOOT_CLOSURE_MAX_BYTES = 51_200
 const BOOT_CLOSURE_FORBIDDEN_MODULE = /^\/\/ node_modules\/(?<name>@polar-sh\/[^/\n]+|drizzle-orm|resend)\//gmu
@@ -337,6 +338,18 @@ if (contentChunks.length > 0) {
   )
 }
 
+const testChunks = serverChunks.filter((file) => TEST_WORKER_MODULE.test(readFileSync(file, "utf8")))
+
+if (environment === ENVIRONMENT.TEST && testChunks.length === 0) {
+  throw new Error("The test Worker holds no module from e2e/ or src/platform/testing/, so this check no longer recognises one")
+}
+
+if (environment !== ENVIRONMENT.TEST && testChunks.length > 0) {
+  throw new Error(
+    `The ${environment} Worker holds test doubles or /__test/ endpoints in ${testChunks.map((file) => relative(process.cwd(), file)).join(", ")}; only the test Worker may import e2e/ or src/platform/testing/`,
+  )
+}
+
 const searchIndexes = readdirSync(ASSETS_DIR).flatMap((name) => {
   const groups = SEARCH_INDEX.exec(name)?.groups
 
@@ -386,5 +399,5 @@ if (serverChunks.length > WORKER_MAX_FILES || serverBytes > WORKER_MAX_MEBIBYTES
 const routeTreeBytes = bytesOf(staticClosureOf(chunkOf(ROUTE_TREE_MODULE)))
 
 process.stdout.write(
-  `Verified the ${environment} Worker deployment config, prerendered locales and content pages, one entry script hint per prerendered page, fonts, client assets, an entry script without the page messages or the repository tables, Polar's checkout embed loaded only when a checkout starts, the ${String(bootBytes)} bytes the Worker loads on a cold start, the ${String(routeTreeBytes)} bytes of the route tree, a heaviest prerendered page of ${String(heaviestPage?.bytes)} bytes in ${String(heaviestPage?.page)}, a Worker of ${String(serverChunks.length)} files and ${String(serverBytes)} bytes without any docs or blog content, and one docs search index per locale with every docs page of that locale.\n`,
+  `Verified the ${environment} Worker deployment config, prerendered locales and content pages, one entry script hint per prerendered page, fonts, client assets, an entry script without the page messages or the repository tables, Polar's checkout embed loaded only when a checkout starts, the ${String(bootBytes)} bytes the Worker loads on a cold start, the ${String(routeTreeBytes)} bytes of the route tree, a heaviest prerendered page of ${String(heaviestPage?.bytes)} bytes in ${String(heaviestPage?.page)}, a Worker of ${String(serverChunks.length)} files and ${String(serverBytes)} bytes without any docs or blog content, ${String(testChunks.length)} of them with test doubles or /__test/ endpoints, and one docs search index per locale with every docs page of that locale.\n`,
 )

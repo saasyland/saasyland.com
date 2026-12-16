@@ -14,6 +14,7 @@ import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.con
 import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
 import { localize } from "~/src/modules/_core/utils/localized-text"
 import { localeField } from "~/src/modules/_core/utils/zod-fields"
+import { COURSE_CURRICULUM_FILE } from "~/src/modules/course/course.constants"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
 import { OFFERED_COURSE_TIER } from "~/src/modules/license/license.constants"
 
@@ -30,7 +31,6 @@ import { AUTH_COST_PER_USER } from "~/src/data/marketing"
 import { mapInSequence } from "~/src/lib/sequence"
 
 import { listBrowserTests } from "~/scripts/check-flows"
-import { COURSE_CURRICULUM_FILE } from "~/scripts/course-curriculum"
 import { loadLocaleMessages } from "~/scripts/i18n-messages"
 import { collectRepositoryFacts } from "~/scripts/repository-facts"
 import { FAILURE_EXIT_CODE, runCommand, scriptArguments } from "~/scripts/run-command"

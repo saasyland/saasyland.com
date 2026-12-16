@@ -23,7 +23,7 @@ bun install --frozen-lockfile
 
 1. Запускає `vp config --no-agent`, що встановлює диспетчер Git-хуків для `.vite-hooks/` (перевірки pre-commit, хук повідомлення коміту і хук `post-checkout`, який встановлює диспетчер у нових робочих деревах).
 2. Запускає `scripts/verify-git-hooks.ts`, що перериває встановлення з помилкою, якщо Git не запускатиме цей диспетчер, і виводить команду, яка це виправляє.
-3. Запускає `bun run typegen`: `cf workers types --mode development` генерує типи Worker у `.cloudflare/types/index.d.ts` з `cloudflare.config.ts`, а `generate:cn` будує таблиці злиття класів у `.source/cn-tables.ts`. `bun run check` перевіряє типи коду за типами Worker, тож проходить одразу після встановлення. `cf workers types` читає типи середовища виконання з локального `workerd`, тож цей крок не потребує мережі.
+3. Запускає `bun run typegen`: `cf workers types --mode development` генерує типи Worker у `.cloudflare/types/index.d.ts` з `cloudflare.config.ts`, `generate:cn` будує таблиці злиття класів у `.source/cn-tables.ts`, а `generate:repository-facts` записує в `.source/repository-facts/` числа й таблиці, які показує документація. `bun run check` перевіряє типи коду за типами Worker, тож проходить одразу після встановлення. `cf workers types` читає типи середовища виконання з локального `workerd`, тож цей крок не потребує мережі.
 
 Кожне робоче дерево Git є окремою робочою копією з власними `node_modules` і диспетчером. `git worktree add` запускає хук `post-checkout`, який встановлює і те, і те в новому робочому дереві; [Git і pull request](/docs/conventions/git-workflow#hooks-in-every-worktree) пояснює чому.
 
@@ -67,7 +67,7 @@ git config --local core.hooksPath .vite-hooks/_ && bunx vp hooks enable
 
 **Bun повідомляє про заблокований скрипт postinstall.** Bun запускає інсталяційні скрипти залежності, лише коли її перелічує `trustedDependencies` у `package.json`. Список містить кожну залежність цього репозиторію, чий скрипт розміщує нативний бінарний файл, тож чисте встановлення нічого не блокує. Якщо нова залежність приносить скрипт, `bun pm untrusted` її покаже: додайте її до списку, лише якщо їй потрібен цей скрипт. CI встановлює з `--ignore-scripts` і збирає без жодного з них.
 
-**Бракує `.source/cn-tables.ts` або `.cloudflare/types/index.d.ts`.** Встановлення пройшло без своїх скриптів, або `bun run clean` видалив `.source` і `.cloudflare`. Запустіть `bun run typegen`.
+**Бракує `.source/cn-tables.ts`, `.source/repository-facts/` або `.cloudflare/types/index.d.ts`.** Встановлення пройшло без своїх скриптів, або `bun run clean` видалив `.source` і `.cloudflare`. Запустіть `bun run typegen`.
 
 **`bunx vp hooks status` не знаходить диспетчера в робочому дереві.** Запустіть `bun install --frozen-lockfile` у цьому робочому дереві. Доти Git не запускає там жодних хуків.
 

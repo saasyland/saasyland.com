@@ -9,7 +9,7 @@
   },
   "scopes": {
     "all": "すべてのファイル",
-    "class-tooling-tests": "クラスのルールと <code>cn</code> のテスト",
+    "class-tooling": "クラスのルール、そのテスト、<code>cn</code> のテスト",
     "components-and-hooks": "<code>src/presentation</code> と <code>src/hooks</code>",
     "node": "スクリプト、設定、テスト",
     "relative-imports": "設定ツールが読み込むモジュール",
@@ -29,7 +29,7 @@
     "callback-names": "<code>callback</code> という名前の引数と、<code>error</code> という名前の最初の引数をすべて報告します。<code>.catch</code> のハンドラー、テストのオブザーバー代役、<code>it.each</code> の行です。ここでは Node.js のコールバックを使いません。",
     "called-once": "<code>vitest/prefer-called-once</code> は <code>toHaveBeenCalledOnce()</code> を求めます。",
     "children-contracts": "React Aria の <code>TooltipTrigger</code> はトリガーとツールチップを 2 つの子として受け取り、地域価格の文言は use-intl のリッチテキストメッセージのテキスト部分を包みます。どちらも部分を見分けるのに <code>Children</code> が必要です。",
-    "class-tooling-tests": "これらのテストは、ルールが報告すべきクラスそのものを入力として持っています。",
+    "class-tooling": "これらのファイルは、ルールが報告すべきクラスそのものを、ルール自身のメッセージやデータとして、またはテストの入力として持っています。",
     "classname-props": "コンポーネントは shadcn と同じく <code>className</code> を受け取り、列の幅のような実行時の値は <code>style</code> を通してしか CSS に届きません。",
     "companion-components": "コンポーネントファイルは、その隣でしか意味をなさない仲間も一緒にエクスポートし、ルートファイルはページの小さな部品を手元に置きます。",
     "constant-titles": "describe のタイトルは名前付き定数で、<code>createRuleTester</code> が RuleTester に渡す <code>it</code> はタイトルを引数で受け取ります。",

@@ -3,7 +3,7 @@ import { basename, join } from "node:path"
 
 import * as zod from "zod"
 
-import { CLIENT_DIR } from "~/scripts/build-output"
+import { CLIENT_DIR } from "~/src/platform/build-output"
 
 import pagesBlog from "~/messages/en-US/pages.blog.json" with { type: "json" }
 import plPagesBlog from "~/messages/pl-PL/pages.blog.json" with { type: "json" }

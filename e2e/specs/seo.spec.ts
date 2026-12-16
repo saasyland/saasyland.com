@@ -5,7 +5,7 @@ import { basename, join } from "node:path"
 import { createTranslator } from "use-intl"
 import * as zod from "zod"
 
-import { CLIENT_DIR } from "~/scripts/build-output"
+import { CLIENT_DIR } from "~/src/platform/build-output"
 
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { X_DEFAULT_HREFLANG, localizePathname } from "~/src/integrations/use-intl/i18n.paths"

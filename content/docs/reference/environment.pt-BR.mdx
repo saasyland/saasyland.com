@@ -47,7 +47,7 @@ Cada modo vincula o D1 como `DB`, o KV como `CACHE` e o R2 como `MEDIA` e `BUNDL
 
 <RepositoryTable columns={["Binding", "development", "test", "preview", "production"]} name="workerBindings" />
 
-Cada modo vincula também `ASSETS` aos arquivos estáticos do build e `ANALYTICS` a um dataset do Analytics Engine, que descarta as suas gravações em `development` e em `test`. `src/__test__/cloudflare-config.test.ts`, que faz parte de toda execução de testes, falha quando um modo vincula nomes de D1, KV ou R2 diferentes dos de `development`, quando `preview` ou `production` deixa um recurso sem o seu ID ou nome, para que `cf deploy --no-provision` nunca crie nenhum, quando os dois compartilham um recurso entre si ou com `development` e `test`, e quando `development` ou `test` acessa um recurso remoto. Os buckets do R2 são vinculados pelo nome e precisam existir antes de um deploy; os buckets de `development` e de `test` são locais e não precisam de configuração.
+Cada modo vincula também `ASSETS` aos arquivos estáticos do build e `ANALYTICS` a um dataset do Analytics Engine, que descarta as suas gravações em `development` e em `test`. `src/platform/__test__/cloudflare-config.test.ts`, que faz parte de toda execução de testes, falha quando um modo vincula nomes de D1, KV ou R2 diferentes dos de `development`, quando `preview` ou `production` deixa um recurso sem o seu ID ou nome, para que `cf deploy --no-provision` nunca crie nenhum, quando os dois compartilham um recurso entre si ou com `development` e `test`, e quando `development` ou `test` acessa um recurso remoto. Os buckets do R2 são vinculados pelo nome e precisam existir antes de um deploy; os buckets de `development` e de `test` são locais e não precisam de configuração.
 
 ## Páginas relacionadas
 

@@ -1,4 +1,4 @@
-import { ROLE_CODES } from "../../src/integrations/better-auth/auth.roles"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 
 export const TEST_PASSWORD = "WorkerTestPassword123!"
 export const BREACHED_PASSWORD = "password1234"

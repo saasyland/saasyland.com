@@ -117,7 +117,7 @@ export const COURSE_MUTATION_KEYS = {
 - Mutation-Keys bestehen aus dem Modulnamen und dem Namen der Serverfunktion.
 - Spalten- und Eingabelängen werden hier benannt und vom Schema und vom Zod-Schema gemeinsam genutzt, etwa `VIDEO_TITLE_MAX_LENGTH` in `video.constants.ts`.
 - `<MODULE>_VALIDATION_PARAMS` enthält die Zahlen, die Validierungsmeldungen interpolieren, etwa `{ slugTooLong: { max: SLUG_MAX_LENGTH } }`.
-- `scripts/repository-facts.ts` liest einige Konstantendateien, etwa `license.constants.ts`, während Vite seine Konfiguration lädt, wenn der Alias `~` noch nicht aufgelöst wird. Eine solche Datei importiert andere Quelldateien über einen relativen Pfad, so wie `license.constants.ts` `POLAR_WEBHOOK_EVENT` aus `../../integrations/polar/polar.boot.ts` importiert; reine Typimporte werden entfernt und dürfen den Alias behalten.
+- `vite.config.ts` liest einige Konstantendateien, etwa `src/modules/_core/constants/api.ts`, während Vite seine Konfiguration lädt, wenn der Alias `~` noch nicht aufgelöst wird. Eine solche Datei importiert andere Quelldateien über einen relativen Pfad, so wie `api.ts` `APP_DOMAIN` aus `../../../presentation/branding/index.ts` importiert; reine Typimporte werden entfernt und dürfen den Alias behalten.
 
 ## Zod-Schemas
 
@@ -184,7 +184,7 @@ Serverfunktionen, Mutation-Optionen und Formulare typisieren ihre Eingabe als `L
 
 ## Use-Cases
 
-Jede Datei in `use-cases/` enthält eine Operation, benannt nach ihrer Serverfunktion in kebab-case: `get-course-editor.ts` exportiert `getCourseEditor` und `courseEditorQuery`, `update-course.ts` exportiert `updateCourse` und `updateCourseMutation`. Das Muster, seine Middleware und seine Fehler stehen unter [Serverfunktionen und Fehler](/docs/conventions/server-functions). Der [Modulkatalog](/docs/reference/modules) und die [Berechtigungsmatrix](/docs/reference/permissions) geben die Tabellen jedes Moduls, seine Use-Cases und den `authorized`-Aufruf jedes einzelnen aus, die `collectModuleTables` in `scripts/repository-facts.ts` beim Build aus dem Code liest. Ein neuer Use-Case erscheint dort also ohne Änderung, und `src/__test__/module-tables.test.ts` schlägt fehl, wenn der Katalog eine Moduldatei außerhalb der Standarddateien auslässt.
+Jede Datei in `use-cases/` enthält eine Operation, benannt nach ihrer Serverfunktion in kebab-case: `get-course-editor.ts` exportiert `getCourseEditor` und `courseEditorQuery`, `update-course.ts` exportiert `updateCourse` und `updateCourseMutation`. Das Muster, seine Middleware und seine Fehler stehen unter [Serverfunktionen und Fehler](/docs/conventions/server-functions). Der [Modulkatalog](/docs/reference/modules) und die [Berechtigungsmatrix](/docs/reference/permissions) geben die Tabellen jedes Moduls, seine Use-Cases und den `authorized`-Aufruf jedes einzelnen aus, die `collectModuleTables` in `scripts/repository-facts.ts` vor jedem Build aus dem Code liest. Ein neuer Use-Case erscheint dort also ohne Änderung, und `src/__test__/module-tables.test.ts` schlägt fehl, wenn der Katalog eine Moduldatei außerhalb der Standarddateien auslässt.
 
 Ein Use-Case, der nur auf dem Server läuft und von einem Better-Auth-Hook oder einem Polar-Webhook statt vom Browser aufgerufen wird, ist eine einfache `async`-Funktion in einer Datei, die mit `import "@tanstack/react-start/server-only"` beginnt, etwa `license/use-cases/grant-license.ts` und die E-Mail-Versender `send-verify-email.ts`, `send-reset-password-email.ts` und `send-change-email-confirmation-email.ts`.
 

@@ -1,5 +1,4 @@
 import { NONE, STACK_EXTRAS, STACK_MODULES } from "@saasyland/stack"
-import facts from "virtual:repository-facts"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
@@ -10,6 +9,8 @@ import { CHANGELOG_DAYS_PER_PAGE } from "~/src/data/changelog"
 import { CLI_TEMPLATE_SUPPORT } from "~/src/data/cli"
 import { HEAD_START_HIGH_HOURS, HEAD_START_HOURS, HEAD_START_LOW_HOURS } from "~/src/data/head-start"
 import { ADMIN_NAVIGATION } from "~/src/data/navigation"
+
+import { facts } from "~/.source/repository-facts/facts"
 
 const BITS_PER_BYTE = 8
 

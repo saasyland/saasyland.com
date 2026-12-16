@@ -9,7 +9,7 @@
   },
   "scopes": {
     "all": "All files",
-    "class-tooling-tests": "The tests of the class rules and of <code>cn</code>",
+    "class-tooling": "The class rules, their tests and the tests of <code>cn</code>",
     "components-and-hooks": "<code>src/presentation</code> and <code>src/hooks</code>",
     "node": "Scripts, configuration and tests",
     "relative-imports": "The modules the configuration tools load",
@@ -29,7 +29,7 @@
     "callback-names": "It reports every parameter named <code>callback</code> and every first parameter named <code>error</code>: <code>.catch</code> handlers, observer test doubles and <code>it.each</code> rows. Nothing here uses Node.js callbacks.",
     "called-once": "<code>vitest/prefer-called-once</code> asks for <code>toHaveBeenCalledOnce()</code>.",
     "children-contracts": "React Aria's <code>TooltipTrigger</code> takes its trigger and its tooltip as two children, and the regional pricing copy wraps the text chunks of a use-intl rich message; both need <code>Children</code> to tell the parts apart.",
-    "class-tooling-tests": "These tests hold, as their inputs, the classes the rules exist to report.",
+    "class-tooling": "These files hold the classes the rules exist to report: as the rules’ own messages and data, or as the inputs of their tests.",
     "classname-props": "Components take <code>className</code>, as shadcn's do, and runtime values such as column widths reach CSS only through <code>style</code>.",
     "companion-components": "A component file also exports the companions that only make sense beside it, and a route file keeps its page's small parts.",
     "constant-titles": "Describe titles are named constants, and the <code>it</code> that <code>createRuleTester</code> gives RuleTester takes its title as an argument.",

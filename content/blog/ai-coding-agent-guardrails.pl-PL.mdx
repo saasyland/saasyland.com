@@ -258,12 +258,12 @@ export const pullRequestEntryProblems = (ref: string): string[] => {
 
 React renderuje stronę dwa razy, raz na serwerze i raz w przeglądarce, a oba renderowania muszą wypisać ten sam tekst. Każdy komponent, który podczas renderowania odczytuje zegar albo ustawienia regionalne przeglądarki, wypisuje w każdym z tych miejsc coś innego, a React zgłasza błąd #418 i renderuje stronę od nowa. Pull request #198 naprawił jeden taki błąd: strona administracyjna wypisywała na serwerze „aktywny 48 sekund temu”, a w przeglądarce „aktywny 49 sekund temu”. Audyt znalazł jeszcze trzy błędy tego samego rodzaju. Stopka wypisywała `new Date().getFullYear()`, co od 1 stycznia aż do następnego wdrożenia zepsułoby każdą stronę ze stopką. Panel płatności porównywał zegar serwera z zegarem przeglądarki. Wykres formatował liczby przez `toLocaleString()`.
 
-Naprawienie czterech błędów zostawiłoby piąty kolejnemu agentowi. Pull request #201 naprawił te trzy i dodał regułę `hydration/no-clock-or-locale-in-render` jako małą wtyczkę oxlint w `scripts/hydration-lint-plugin.ts`. Zgłasza ona `new Date()` bez argumentu, `Date.now` i metody `toLocale…String` wszędzie, gdzie wykonują się podczas renderowania, i dopuszcza je tylko w funkcjach, które wykonują się później: w obsłudze zdarzeń, funkcjach zapytań i mutacji, efektach i licznikach czasu. Widać w niej każdy krok opisanej wyżej metody:
+Naprawienie czterech błędów zostawiłoby piąty kolejnemu agentowi. Pull request #201 naprawił te trzy i dodał regułę `hydration/no-clock-or-locale-in-render` jako małą wtyczkę oxlint w `src/platform/lint/hydration-plugin.ts`. Zgłasza ona `new Date()` bez argumentu, `Date.now` i metody `toLocale…String` wszędzie, gdzie wykonują się podczas renderowania, i dopuszcza je tylko w funkcjach, które wykonują się później: w obsłudze zdarzeń, funkcjach zapytań i mutacji, efektach i licznikach czasu. Widać w niej każdy krok opisanej wyżej metody:
 
 - **Pytanie jest dokładne:** czy kod renderujący odczytuje zegar albo ustawienia regionalne środowiska uruchomieniowego? Pierwotny błąd siedział w callbacku `.map`, który prosty wzorzec uznałby za funkcję odroczoną.
 - **Komunikaty są instrukcjami:** „Use an instant both share, such as a query’s dataUpdatedAt or a build-time value, or read the clock in an event handler, an effect or a query function.”
 - **Sprawdzono ją na znanych przypadkach:** na `main` zgłosiła dokładnie pięć miejsc znalezionych w audycie, trzy naprawione w tym pull requeście i dwa z #198.
-- **Jej wyjątki są kodem:** odroczone wywołania to trzy nazwane listy we wtyczce, a dokumentacja mówi, że nowy wpis dopisuje się tam „z przypadkiem w `src/__test__/hydration-lint-plugin.test.ts`, nigdy komentarzem wyłączającym regułę”. Gdy #201 został scalony, własny zestaw testów reguły miał 28 poprawnych i niepoprawnych przypadków.
+- **Jej wyjątki są kodem:** odroczone wywołania to trzy nazwane listy we wtyczce, a dokumentacja mówi, że nowy wpis dopisuje się tam „z przypadkiem w `src/platform/lint/__test__/hydration-plugin.test.ts`, nigdy komentarzem wyłączającym regułę”. Gdy #201 został scalony, własny zestaw testów reguły miał 28 poprawnych i niepoprawnych przypadków.
 
 ### Przykład z praktyki: wynik audytu staje się kontrolą treści
 
@@ -275,9 +275,9 @@ Następnego dnia #220 zrobił to samo dla formy zwracania się do czytelnika. Ka
 
 ### Przykład z praktyki: bez komentarzy, egzekwowane przez parser
 
-Audyt powyżej pokazał, że naszą regułę zakazu komentarzy egzekwuje tylko przypadek. Oto reguła, która zamknęła tę lukę, napisana pod API reguł ESLint, które ładuje też Oxlint („Oxlint’s plugin API is compatible with ESLint v9+”); nasza to `code-style/no-comments` w `scripts/code-style-lint-plugin.ts`, w obecnej postaci, z jedynym wyjątkiem, który zyskała później: na rzadki komentarz, który jest naprawdę potrzebny, pozwala jeden wiersz z linkiem do miejsca z uzasadnieniem:
+Audyt powyżej pokazał, że naszą regułę zakazu komentarzy egzekwuje tylko przypadek. Oto reguła, która zamknęła tę lukę, napisana pod API reguł ESLint, które ładuje też Oxlint („Oxlint’s plugin API is compatible with ESLint v9+”); nasza to `code-style/no-comments` w `src/platform/lint/code-style-plugin.ts`, w obecnej postaci, z jedynym wyjątkiem, który zyskała później: na rzadki komentarz, który jest naprawdę potrzebny, pozwala jeden wiersz z linkiem do miejsca z uzasadnieniem:
 
-```ts title="scripts/code-style-lint-plugin.ts"
+```ts title="src/platform/lint/code-style-plugin.ts"
 export const isLinkComment = (comment: CommentSpan, comments: readonly CommentSpan[]): boolean =>
   comment.line === comment.endLine &&
   commentMessageId(comment.text) === "comment" &&

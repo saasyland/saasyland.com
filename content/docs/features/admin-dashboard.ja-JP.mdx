@@ -138,7 +138,7 @@ metaDescription: "/admin の骨格と、D1 から読み取るダッシュボー�
 
 ## 実データのみ [#real-data-only]
 
-管理画面が表示する数値と行はすべて、`authorized(...)` の背後にあるサーバー関数が読み取ります。D1 のデータはモジュールのユースケースが、製品は Polar から、ブログ一覧はビルドのブログインデックスから読み取ります。`scripts/admin-data-lint-plugin.ts` の lint ルール `admin-data/no-literal-data` がこれを守らせます。`src/routes/admin*.tsx`、`src/presentation/components/custom/admin/`、`src/data/admin*.ts` のファイルが次のいずれかを宣言すると、`bun run check` は失敗します。
+管理画面が表示する数値と行はすべて、`authorized(...)` の背後にあるサーバー関数が読み取ります。D1 のデータはモジュールのユースケースが、製品は Polar から、ブログ一覧はビルドのブログインデックスから読み取ります。`src/platform/lint/admin-data-plugin.ts` の lint ルール `admin-data/no-literal-data` がこれを守らせます。`src/routes/admin*.tsx`、`src/presentation/components/custom/admin/`、`src/data/admin*.ts` のファイルが次のいずれかを宣言すると、`bun run check` は失敗します。
 
 - 2 つ以上の数値のリスト。これはハードコードされた系列です。
 - 並び順（`order`）以外の数値を持つ、2 つ以上のレコードのリスト。
@@ -146,7 +146,7 @@ metaDescription: "/admin の骨格と、D1 から読み取るダッシュボー�
 - デモ、ダミー、フェイク、lorem、モック、サンプルのデータにちなんだ名前の定数、またはプレースホルダーを表す大文字の定数。
 - `Value` が `useSuspenseQuery` や `useQuery` でクエリを読まないダッシュボードの統計。
 
-テストは独自の行を組み立てるため、テストではこのルールを無効にしています。`src/__test__/admin-data-lint-plugin.test.ts` に、このルールが受け入れるものと拒否するものが並んでいます。データの取得元がまだない画面は、取得元ができるまで作りません。
+テストは独自の行を組み立てるため、テストではこのルールを無効にしています。`src/platform/lint/__test__/admin-data-plugin.test.ts` に、このルールが受け入れるものと拒否するものが並んでいます。データの取得元がまだない画面は、取得元ができるまで作りません。
 
 ## 関連ガイド [#related-guides]
 

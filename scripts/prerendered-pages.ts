@@ -1,8 +1,8 @@
 import { Glob } from "bun"
 
-import { codeUnitOrder } from "~/src/lib/sort-order"
+import { CLIENT_DIR } from "~/src/platform/build-output"
 
-import { CLIENT_DIR } from "~/scripts/build-output"
+import { codeUnitOrder } from "~/src/lib/sort-order"
 
 export const listPrerenderedPages = (): string[] => {
   const pages = [...new Glob("**/index.html").scanSync(CLIENT_DIR)].toSorted(codeUnitOrder)

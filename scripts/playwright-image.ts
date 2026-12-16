@@ -1,6 +1,6 @@
 import process from "node:process"
 
-import manifest from "../package.json" with { type: "json" }
+import manifest from "~/package.json" with { type: "json" }
 
 export const PLAYWRIGHT_IMAGE = {
   PLATFORM: "linux/amd64",

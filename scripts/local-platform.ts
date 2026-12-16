@@ -1,11 +1,10 @@
 import { Miniflare } from "miniflare"
 import { join } from "node:path"
 
+import { BINDING_TYPE, readWorker } from "~/src/platform/cloudflare-config"
 import { LOCAL_STATE, LOCAL_STATE_VERSION } from "~/src/platform/local-server"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
-
-import { BINDING_TYPE, readWorker } from "~/scripts/cloudflare-config"
 
 const EMPTY_MODULE = "index.js"
 const EMPTY_WORKER = "export default {}"

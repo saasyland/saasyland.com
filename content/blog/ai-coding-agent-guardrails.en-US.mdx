@@ -254,12 +254,12 @@ export const pullRequestEntryProblems = (ref: string): string[] => {
 
 React renders a page twice, once on the server and once in the browser, and the two renders must print the same text. Any component that reads the clock or the browser’s locale while rendering prints something different in each place, and React reports error #418 and renders the page again. Pull request #198 fixed one such bug: an admin page printed "active 48 seconds ago" on the server and "active 49 seconds ago" in the browser. An audit found three more of the same kind. The footer printed `new Date().getFullYear()`, which would have broken every page with the footer from 1 January until the next deploy. A checkout panel compared the server’s clock with the browser’s. A chart formatted numbers with `toLocaleString()`.
 
-Fixing four bugs would have left the fifth to the next agent. Pull request #201 fixed the three and added a rule, `hydration/no-clock-or-locale-in-render`, as a small oxlint plugin in `scripts/hydration-lint-plugin.ts`. It reports `new Date()` with no argument, `Date.now` and the `toLocale…String` methods anywhere that runs during render, and allows them only inside functions that run later: event handlers, query and mutation functions, effects and timers. Each step of the method above is visible in it:
+Fixing four bugs would have left the fifth to the next agent. Pull request #201 fixed the three and added a rule, `hydration/no-clock-or-locale-in-render`, as a small oxlint plugin in `src/platform/lint/hydration-plugin.ts`. It reports `new Date()` with no argument, `Date.now` and the `toLocale…String` methods anywhere that runs during render, and allows them only inside functions that run later: event handlers, query and mutation functions, effects and timers. Each step of the method above is visible in it:
 
 - **The question is exact:** does render code read the clock or the runtime’s locale? The original bug sat inside a `.map` callback, which a simple pattern would have taken for a deferred function.
 - **The messages are instructions:** "Use an instant both share, such as a query’s dataUpdatedAt or a build-time value, or read the clock in an event handler, an effect or a query function."
 - **It was proved on known cases:** on `main`, it flagged exactly the five places the audit had found, the three it fixed and the two from #198.
-- **Its exceptions are code:** the deferred calls are three named lists in the plugin, and the docs say a new entry comes "with a case in `src/__test__/hydration-lint-plugin.test.ts`, never with a disable comment". When #201 merged, the rule’s own test suite had 28 valid and invalid cases.
+- **Its exceptions are code:** the deferred calls are three named lists in the plugin, and the docs say a new entry comes "with a case in `src/platform/lint/__test__/hydration-plugin.test.ts`, never with a disable comment". When #201 merged, the rule’s own test suite had 28 valid and invalid cases.
 
 ### Worked example: an audit finding becomes a content check
 
@@ -271,9 +271,9 @@ The next day, #220 did the same for the form of address. Each locale addresses t
 
 ### Worked example: no comments, enforced by a parser
 
-The audit above showed our no-comments rule enforced only by accident. This is the rule that closed the gap, written against ESLint’s rule API, which Oxlint also loads ("Oxlint’s plugin API is compatible with ESLint v9+"); ours is `code-style/no-comments` in `scripts/code-style-lint-plugin.ts`, shown as it stands today, with the one exception it gained later: for the rare comment that is really needed, a single line that links to where the reason lives:
+The audit above showed our no-comments rule enforced only by accident. This is the rule that closed the gap, written against ESLint’s rule API, which Oxlint also loads ("Oxlint’s plugin API is compatible with ESLint v9+"); ours is `code-style/no-comments` in `src/platform/lint/code-style-plugin.ts`, shown as it stands today, with the one exception it gained later: for the rare comment that is really needed, a single line that links to where the reason lives:
 
-```ts title="scripts/code-style-lint-plugin.ts"
+```ts title="src/platform/lint/code-style-plugin.ts"
 export const isLinkComment = (comment: CommentSpan, comments: readonly CommentSpan[]): boolean =>
   comment.line === comment.endLine &&
   commentMessageId(comment.text) === "comment" &&

@@ -3,8 +3,9 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import * as zod from "zod"
 
-import { firstDifference } from "../src/lib/sort-order.ts"
-import { MILLISECONDS_PER_SECOND } from "../src/modules/_core/constants/time.ts"
+import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
+
+import { firstDifference } from "~/src/lib/sort-order"
 
 export const BUNFIG = "bunfig.toml"
 export const PACKAGE_JSON = "package.json"

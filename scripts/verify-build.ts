@@ -7,10 +7,13 @@ import process from "node:process"
 import { pathToFileURL } from "node:url"
 import * as zod from "zod"
 
+import { CLIENT_DIR, SERVER_DIR } from "~/src/platform/build-output"
+import { readWorker } from "~/src/platform/cloudflare-config"
 import { BUILD_FILES_DIRECTORY } from "~/src/platform/static-files"
 
 import { listChangelogPages } from "~/src/integrations/fumadocs/fumadocs.changelog"
 import { BLOG_DIRECTORY, DOCS_DIRECTORY } from "~/src/integrations/fumadocs/fumadocs.indexes"
+import { DOCS_PAGES_CHUNK } from "~/src/integrations/fumadocs/fumadocs.indexes.vite"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { localeLinks, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
@@ -21,9 +24,6 @@ import { ENTRY_PRELOAD_PRIORITY, MODULE_PRELOAD } from "~/src/modules/_core/cons
 import { changelogPagePath } from "~/src/lib/changelog-page"
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
-import { CLIENT_DIR, SERVER_DIR } from "~/scripts/build-output"
-import { readWorker } from "~/scripts/cloudflare-config"
-import { DOCS_PAGES_CHUNK } from "~/scripts/content-indexes"
 import { PAGE_HTML_MAX_KILOBYTES } from "~/scripts/page-limits"
 import { listPrerenderedPages } from "~/scripts/prerendered-pages"
 import { scriptArguments } from "~/scripts/run-command"
@@ -49,8 +49,8 @@ const PAGE_MESSAGES_LOADER = /messages\/[^/"`]+\/pages\.[^/"`]+\.json/u
 const CHECKOUT_EMBED = /polar-loader-spinner/u
 const REPOSITORY_TABLES = /\bbundleBuckets\b/u
 const LAZY_REPOSITORY_TABLES = [
-  { marker: /\\?"germanTerms\\?":\[/u, module: "virtual:repository-tables/glossary" },
-  { marker: /\\?"toBuild\\?":\[/u, module: "virtual:repository-tables/flows" },
+  { marker: /\\?"germanTerms\\?":\[/u, module: ".source/repository-facts/glossary.ts" },
+  { marker: /\\?"toBuild\\?":\[/u, module: ".source/repository-facts/flows.ts" },
 ] as const
 const POST_EDITOR = /mdxeditor-root-contenteditable/u
 
@@ -299,7 +299,7 @@ if (!clientAssets.some((file) => importsOf(file, "dynamic-import").includes(chec
 const repositoryTables = clientAssets.filter((file) => REPOSITORY_TABLES.test(readFileSync(file, "utf8")))
 
 if (repositoryTables.length === 0) {
-  throw new Error("No client asset holds the repository tables of virtual:repository-tables")
+  throw new Error("No client asset holds the repository tables of .source/repository-facts/tables.ts")
 }
 
 const eagerTables = staticClosureOf(resolve(CLIENT_DIR, clientEntry))
@@ -308,7 +308,7 @@ const eagerTables = staticClosureOf(resolve(CLIENT_DIR, clientEntry))
 
 if (eagerTables.length > 0) {
   throw new Error(
-    `Every page loads the repository tables in ${eagerTables.join(", ")}; import virtual:repository-tables only where a table is printed`,
+    `Every page loads the repository tables in ${eagerTables.join(", ")}; import .source/repository-facts/tables.ts only where a table is printed`,
   )
 }
 

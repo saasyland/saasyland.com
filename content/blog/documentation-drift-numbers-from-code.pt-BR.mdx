@@ -142,7 +142,7 @@ Duas regras decorrem da tabela. Primeiro, todos os tipos, exceto o último, pode
 
 Uma contagem sobre o seu repositório deve ser calculada pelo build que publica a página, a partir dos mesmos arquivos de que a contagem fala. A maioria dos bundlers tem um lugar para isso. A API de plugins do Vite o chama de módulo virtual: “Os módulos virtuais permitem passar informações do momento do build para os arquivos-fonte usando a sintaxe normal de import do ESM.” Um plugin calcula os valores quando o build começa, e qualquer página os importa como um módulo normal.
 
-O nosso é `scripts/repository-facts.ts`, que serve `virtual:repository-facts`. Ele conta arquivos de teste, specs do Playwright e componentes de UI com globs, lista os testes de navegador perguntando ao próprio Playwright e lê configurações dos próprios arquivos das ferramentas: o limite de cobertura, os limites de lint e as larguras do formatador em `vite.config.ts`, a versão do Node em `.nvmrc`, a versão do Bun em `package.json`, o número de shards da CI nos arquivos de workflow. Algumas das suas linhas mostram como as medições são diretas:
+Fazemos o mesmo um passo antes: `scripts/generate-repository-facts.ts` roda antes de `bun run dev`, de cada build, da verificação e dos testes, grava os fatos em `.source/repository-facts/`, e as páginas os importam como qualquer outro módulo. As suas funções de coleta, em `scripts/repository-facts.ts`, contam arquivos de teste, specs do Playwright e componentes de UI com globs, listam os testes de navegador perguntando ao próprio Playwright e leem configurações dos próprios arquivos das ferramentas: o limite de cobertura, os limites de lint e as larguras do formatador em `vite.config.ts`, a versão do Node em `.nvmrc`, a versão do Bun em `package.json`, o número de shards da CI nos arquivos de workflow. Algumas das suas linhas mostram como as medições são diretas:
 
 ```ts title="scripts/repository-facts.ts"
     e2eShards: readShards(E2E_WORKFLOW),
@@ -151,20 +151,29 @@ O nosso é `scripts/repository-facts.ts`, que serve `virtual:repository-facts`. 
     e2eTests: browserTests.length,
 ```
 
-O plugin em si tem umas trinta linhas: ele monta o código-fonte dos seus dois módulos, os fatos e as tabelas que só a documentação mostra, no hook `config` do Vite e serve cada um com um id resolvido que começa com `\0`, como o guia de plugins do Vite mostra para os módulos virtuais.
+O gerador em si tem umas sessenta linhas. Ele grava cada grupo, os fatos e as tabelas que só a documentação mostra, como um módulo cujo tipo é o valor exato que ele contém, então uma página que lê um fato que o gerador não grava mais falha na verificação de tipos, e um módulo ausente faz o build falhar em vez de mostrar um valor padrão:
 
-```ts title="scripts/repository-facts.ts"
-    enforce: "pre",
-    load: { filter: { id: RESOLVED_MODULE_IDS }, handler: (id) => sources.get(id)?.() },
-    name: "saasyland:repository-facts",
-    resolveId: { filter: { id: MODULE_IDS }, handler: (id) => `${RESOLVED}${id}` },
+```ts title="scripts/generate-repository-facts.ts"
+export const literalType = (value: unknown): string => {
+  if (Array.isArray(value)) {
+    return `readonly [${value.map((item) => literalType(item)).join(", ")}]`
+  }
+
+  if (typeof value === "object" && value !== null) {
+    return `{ ${Object.entries(value)
+      .map(([key, item]) => `readonly ${JSON.stringify(key)}: ${literalType(item)}`)
+      .join("; ")} }`
+  }
+
+  return JSON.stringify(value)
+}
 ```
 
 Três escolhas de design o tornam confiável.
 
 **Meça aquilo de que a afirmação fala, e não um substituto.** A nossa primeira versão contava as seções do painel administrativo pelos rótulos da barra lateral, porque contar a própria barra lateral teria levado para a landing page 3,7 KB de código do painel administrativo, com gzip (#115). Um teste mantinha os rótulos iguais aos da barra lateral. Mais tarde, a contagem mudou de significado: a landing page falava em seções do painel administrativo que funcionam, e cinco das onze mostravam dados de demonstração. Então cada entrada do menu do painel administrativo ganhou um status, o fato passou a contar só as que funcionavam, e o número caiu de 11 para 6 (#177). Depois, as telas de demonstração foram apagadas de vez (#259). Hoje o fato mostra <RepositoryFact name="adminSections" />, e conta todas as entradas, porque todas são telas que funcionam.
 
-**Recuse uma configuração que a documentação não consegue descrever.** Uma página que diz “a cobertura é mantida em 100%” pressupõe um único limite. Se alguém define os branches em 95 e as linhas em 100, a frase fica ambígua. O nosso plugin valida com um schema a configuração que lê, e o schema recusa quatro limites diferentes:
+**Recuse uma configuração que a documentação não consegue descrever.** Uma página que diz “a cobertura é mantida em 100%” pressupõe um único limite. Se alguém define os branches em 95 e as linhas em 100, a frase fica ambígua. O nosso gerador valida com um schema a configuração que lê, e o schema recusa quatro limites diferentes:
 
 ```ts title="scripts/repository-facts.ts"
 const thresholdsSchema = zod

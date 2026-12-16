@@ -12,7 +12,7 @@ content/
 └── pages/landing.json               The landing page's sections, in order
 messages/<locale>/<namespace>.json   One file per translation namespace
 e2e/                                 Playwright specs, page objects, fixtures
-scripts/                             Checks, build, deploy, seed, video and Git hook scripts
+scripts/                             Programs (checks, generators, build, deploy, seed, video, Git hooks) and the code only they use
 public/                              Fonts and other static files
 src/
 ├── routes/                          Flat TanStack file routes
@@ -62,7 +62,7 @@ src/
 ├── lib/                             Functions and server functions that own no table; no exported constant
 ├── hooks/                           Shared React hooks
 ├── providers/                       aria, motion, theme, translations
-├── platform/                        Hosts per build mode, local servers, static files, the programs scripts start, deployment checks, missing-file recovery
+├── platform/                        Hosts per build mode, local servers, static files, Worker bindings and build output, Worker build and dev server plugins, lint plugins, exceptions and Sonar rules in lint/, the programs scripts start, deployment checks, missing-file recovery
 │   ├── worker/                      Request handlers, document rewrites and Cron tasks that server.ts runs
 │   └── testing/                     Test setup, binding mocks, RPC bridge
 └── types/                           Router, virtual module and import.meta.env declarations
@@ -78,12 +78,14 @@ src/
 - **Um widget, diálogo, formulário ou conjunto de colunas por arquivo.** Não divida um componente em um wrapper e um arquivo `-content`.
 - **Sem pastas auxiliares aninhadas.** Pastas de componentes nunca contêm subpastas `components/`, `constants/`, `hooks/`, `lib/` ou `types/`, e nenhum arquivo auxiliar `.ts` fica ao lado de um componente. Uma constante usada por um único componente permanece no arquivo desse componente.
 - **Valores e funções ficam separados.** Uma constante escrita à mão vai para um arquivo de constantes (`<table>.constants.ts`, `<vendor>.constants.ts` ou `src/modules/_core/constants/`), e uma função, para o arquivo `utils` correspondente ou para `src/lib`, que não exporta nenhuma constante. Tudo o que é de um fornecedor fica na pasta dele em `src/integrations`; veja [Arquivos e nomenclatura](/docs/conventions/files-and-naming).
+- **Programas vão em `scripts/`, a configuração de lint em `src/platform/lint/`.** `scripts/` reúne o que o `package.json`, os hooks do Git e os workflows executam, e o código que só esses programas usam; nada fora dessa pasta importa dela, exceto os seus testes, o que `src/__test__/scripts-imports.test.ts` verifica. `src/platform/lint/` reúne os plugins do oxlint, as exceções de lint e as regras do Sonar que o `vite.config.ts` carrega.
+- **O código da Cloudflare fica em duas pastas.** `src/platform/` é como o app roda no Worker: os seus bindings, a saída do build, o deploy e os servidores locais e de desenvolvimento. `src/integrations/cloudflare/` reúne os produtos da Cloudflare que o app usa como funcionalidades, hoje o Analytics Engine.
 - **O conteúdo do produto vai para `src/data`.** A pasta guarda os fatos compartilhados do produto que mais de uma camada lê: os menus, os níveis de licença e os preços, o catálogo de recursos, os termos, as tags e os autores do blog, as páginas movidas e os comandos da CLI, como constantes e listas literais, sem funções, sem schemas, sem importar Zod e sem listas de classes. Ela guarda também `LANDING_NAMESPACES`, que a rota da página inicial coloca no seu `staticData`: a árvore de rotas faz parte de todo script de entrada, então em `landing-sections.tsx` a constante levaria todas as seções da página inicial para todas as páginas. E guarda `LANDING_PREVIEW_MESSAGE`, o protocolo de mensagens entre a prévia da página inicial e o designer de páginas que a incorpora, lido tanto pela rota da prévia quanto pela spec de navegador que faz o papel do designer. A aparência de um valor fica ao lado do componente que o renderiza, ou no seu `*-pending.tsx` quando o esqueleto também o desenha; o que vários componentes compartilham da aparência fica em `src/presentation/theme/`. `src/__test__/source-layout.test.ts` falha quando um arquivo de `src/data` exporta uma função, importa Zod, contém uma lista de classes ou importa de `src/presentation` ou de `lucide-react` (só `navigation.ts` pode, pelos seus ícones), e quando menos de dois arquivos o leem, só arquivos de `src/presentation` ou só arquivos de `e2e` e `scripts`. Exemplos: `MARKETING_SECTION_IDS` e as opções da CLI. O que a plataforma executa fica listado em um só lugar: os handlers de requisições, as reescritas de documentos e as tarefas de Cron do Worker em `src/platform/worker/`, que `src/server.ts` executa, os plugins do Vite em `vite.config.ts` (veja [O que o Worker e o build executam](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)).
 - **Todo caminho vai para `src/routes.ts`.** Todo ambiente de execução carrega esse arquivo: o navegador, o Worker, os scripts do Bun, o Playwright, o `vite.config.ts` e o projeto do Remotion. Por isso ele declara os caminhos e não importa nada (veja [Caminhos e navegação](/docs/conventions/routes#paths-and-navigation)).
 - **Todo menu vai para `src/data/navigation.ts`.** Os menus são listas literais nesse arquivo, que importa apenas `lucide-react`, `~/src/routes` e `~/src/data/navigation.constants`, porque o projeto do Remotion lê o menu do admin tendo instalados só os pacotes do próprio Remotion.
 - **As verificações do site no ar vão para `src/platform/deployment.ts`**, como `LIVE_SITE_CHECKS`, ao lado de `verifyDeployment`, que as requisita.
 - **As declarações de permissão vão para `APP_STATEMENTS`, em `src/integrations/better-auth/auth.access.ts`**, para que uma pessoa revise cada mudança nelas, assim como revisa quem pode abrir as aulas pagas em `src/modules/lesson/lesson.access.ts` e a qual código chega cada evento de webhook da Polar em `src/integrations/polar/polar.webhooks.ts`.
-- **Arquivos gerados não são editados à mão.** O plugin do router escreve `src/routeTree.gen.ts`, `bun run typegen` e cada `vp dev` e `vp build` escrevem `.cloudflare/types/index.d.ts`, que o Git ignora, e `bun run generate:cn` escreve `.source/`.
+- **Arquivos gerados não são editados à mão.** O plugin do router escreve `src/routeTree.gen.ts`, `bun run typegen` e cada `vp dev` e `vp build` escrevem `.cloudflare/types/index.d.ts`, que o Git ignora, e `bun run generate:cn` e `bun run generate:repository-facts` escrevem `.source/`.
 
 ## Arquivos na raiz [#root-files]
 

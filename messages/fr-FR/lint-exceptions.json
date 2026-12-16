@@ -9,7 +9,7 @@
   },
   "scopes": {
     "all": "Tous les fichiers",
-    "class-tooling-tests": "Les tests des règles de classes et de <code>cn</code>",
+    "class-tooling": "Les règles de classes, leurs tests et les tests de <code>cn</code>",
     "components-and-hooks": "<code>src/presentation</code> et <code>src/hooks</code>",
     "node": "Scripts, configuration et tests",
     "relative-imports": "Les modules que chargent les outils de configuration",
@@ -29,7 +29,7 @@
     "callback-names": "Elle signale tout paramètre nommé <code>callback</code> et tout premier paramètre nommé <code>error</code> : gestionnaires de <code>.catch</code>, doublures d’observateurs dans les tests et lignes de <code>it.each</code>. Rien ici n’utilise de callbacks Node.js.",
     "called-once": "<code>vitest/prefer-called-once</code> demande <code>toHaveBeenCalledOnce()</code>.",
     "children-contracts": "Le <code>TooltipTrigger</code> de React Aria reçoit le déclencheur et l’infobulle comme deux enfants, et le texte des prix régionaux entoure les fragments de texte d’un message enrichi de use-intl ; les deux ont besoin de <code>Children</code> pour distinguer les parties.",
-    "class-tooling-tests": "Ces tests contiennent, comme entrées, justement les classes que les règles doivent signaler.",
+    "class-tooling": "Ces fichiers contiennent justement les classes que les règles doivent signaler : comme messages et données des règles elles-mêmes, ou comme entrées de leurs tests.",
     "classname-props": "Les composants acceptent <code>className</code>, comme ceux de shadcn, et des valeurs d’exécution comme la largeur des colonnes n’atteignent le CSS que par <code>style</code>.",
     "companion-components": "Un fichier de composant exporte aussi les compagnons qui n’ont de sens qu’à côté de lui, et un fichier de route garde les petites parties de sa page.",
     "constant-titles": "Les titres de <code>describe</code> sont des constantes nommées, et le <code>it</code> que <code>createRuleTester</code> donne à RuleTester reçoit son titre en argument.",

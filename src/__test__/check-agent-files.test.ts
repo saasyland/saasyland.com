@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { createSkillsRepository } from "~/src/platform/testing/lib/skills-repository"
-
 import { AGENTS_FILE, AGENTS_FILE_MAX_WORDS, CLAUDE_FILE, CLAUDE_FILE_SOURCE } from "~/scripts/agent-files"
 import { agentFileProblems, budgetProblems, claudeFileProblems, namedSkills, skillProblems } from "~/scripts/check-agent-files"
 import { type LockedSkill, SKILLS_LOCK } from "~/scripts/skills-lock"
+import { createSkillsRepository } from "~/src/__test__/fixtures/skills-repository"
 
 const RESEND = "resend"
 const REACT_EMAIL = "react-email"

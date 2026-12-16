@@ -112,7 +112,7 @@ saasyland.com のランディングページは、かつて、そこにあるす
 
 リポジトリについての件数は、ページを公開するビルドが、その件数の対象となるのと同じファイルから計算すべきです。たいていのバンドラーには、そのための場所があります。Vite のプラグイン API はそれを仮想モジュールと呼んでいます。「仮想モジュールを使うと、通常の ESM の import 構文で、ビルド時の情報をソースファイルに渡せる」。プラグインはビルドの開始時に値を計算し、どのページも通常のモジュールのようにそれをインポートします。
 
-私たちのプラグインは `scripts/repository-facts.ts` で、`virtual:repository-facts` を提供します。テストファイル、Playwright のスペック、UI コンポーネントを glob で数え、Playwright に問い合わせてブラウザーテストを一覧にし、ツールの設定ファイルそのものから設定を読み取ります。`vite.config.ts` からはカバレッジのしきい値、リントの上限、フォーマッターの幅を、`.nvmrc` からは Node のバージョンを、`package.json` からは Bun のバージョンを、ワークフローのファイルからは CI のシャードの数を読みます。数行を見るだけでも、計測がいかに直接的かがわかります。
+私たちは同じことを一段階早く行います。`scripts/generate-repository-facts.ts` が `bun run dev`、毎回のビルド、チェック、テストの前に実行されてファクトを `.source/repository-facts/` に書き出し、ページはほかのモジュールと同じようにそれをインポートします。`scripts/repository-facts.ts` にある収集関数は、テストファイル、Playwright のスペック、UI コンポーネントを glob で数え、Playwright に問い合わせてブラウザーテストを一覧にし、ツールの設定ファイルそのものから設定を読み取ります。`vite.config.ts` からはカバレッジのしきい値、リントの上限、フォーマッターの幅を、`.nvmrc` からは Node のバージョンを、`package.json` からは Bun のバージョンを、ワークフローのファイルからは CI のシャードの数を読みます。数行を見るだけでも、計測がいかに直接的かがわかります。
 
 ```ts title="scripts/repository-facts.ts"
     e2eShards: readShards(E2E_WORKFLOW),
@@ -121,20 +121,29 @@ saasyland.com のランディングページは、かつて、そこにあるす
     e2eTests: browserTests.length,
 ```
 
-プラグイン自体は 30 行ほどです。Vite の `config` フックで 2 つのモジュール、つまりファクトと、ドキュメントだけが表示する表のソースを組み立て、Vite のプラグインガイドが仮想モジュールについて示しているとおり、`\0` で始まる解決済みの ID でそれぞれを提供します。
+生成スクリプト自体は 60 行ほどです。ファクトと、ドキュメントだけが表示する表のグループごとに、保持する値そのものを型に持つモジュールを書き出します。そのため、生成スクリプトがもう書き出さないファクトを読むページは型チェックで失敗し、モジュールがなければ既定値を表示するのではなくビルドが失敗します。
 
-```ts title="scripts/repository-facts.ts"
-    enforce: "pre",
-    load: { filter: { id: RESOLVED_MODULE_IDS }, handler: (id) => sources.get(id)?.() },
-    name: "saasyland:repository-facts",
-    resolveId: { filter: { id: MODULE_IDS }, handler: (id) => `${RESOLVED}${id}` },
+```ts title="scripts/generate-repository-facts.ts"
+export const literalType = (value: unknown): string => {
+  if (Array.isArray(value)) {
+    return `readonly [${value.map((item) => literalType(item)).join(", ")}]`
+  }
+
+  if (typeof value === "object" && value !== null) {
+    return `{ ${Object.entries(value)
+      .map(([key, item]) => `readonly ${JSON.stringify(key)}: ${literalType(item)}`)
+      .join("; ")} }`
+  }
+
+  return JSON.stringify(value)
+}
 ```
 
 これを信頼できるものにしているのは、3 つの設計上の選択です。
 
 **主張の対象そのものを計測し、代わりのものを計測しない。** 最初のバージョンは、管理セクションをサイドバーのラベルから数えていました。サイドバーそのものを数えると、gzip 圧縮で 3.7 KB の管理画面のコードがランディングページに入り込むからです（#115）。ラベルがサイドバーと一致し続けることは、テストが確かめていました。その後、件数の意味が変わりました。ランディングページは動作する管理セクションの数を主張していたのに、11 個のうち 5 個はデモデータを表示していたのです。そこで管理メニューの各項目にステータスを与え、ファクトは動作するものだけを数えるようにし、数値は 11 から 6 に下がりました（#177）。その後、デモ画面はすべて削除されました（#259）。このファクトは現在 <RepositoryFact name="adminSections" /> を示しており、すべての項目が動作する画面なので、すべての項目を数えています。
 
-**ドキュメントが説明できない設定を拒否する。** 「カバレッジは 100% に保たれている」と述べるページは、しきい値が 1 つであることを前提にしています。誰かが branches を 95 に、lines を 100 に設定すれば、その文は曖昧になります。私たちのプラグインは読み取った設定をスキーマで検証し、そのスキーマは 4 つの異なるしきい値を拒否します。
+**ドキュメントが説明できない設定を拒否する。** 「カバレッジは 100% に保たれている」と述べるページは、しきい値が 1 つであることを前提にしています。誰かが branches を 95 に、lines を 100 に設定すれば、その文は曖昧になります。私たちの生成スクリプトは読み取った設定をスキーマで検証し、そのスキーマは 4 つの異なるしきい値を拒否します。
 
 ```ts title="scripts/repository-facts.ts"
 const thresholdsSchema = zod

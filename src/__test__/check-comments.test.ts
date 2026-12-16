@@ -2,8 +2,9 @@ import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
+import { COMMENT_MESSAGES } from "~/src/platform/lint/code-style-plugin"
+
 import { SOURCE_PATTERNS, YAML_COMMENT_MESSAGE, commentProblems, commentsOf, sourceFiles } from "~/scripts/check-comments"
-import { COMMENT_MESSAGES } from "~/scripts/code-style-lint-plugin"
 
 const SCRIPT = "scripts/check-comments.ts"
 const SPEC = "e2e/specs/probe.spec.ts"
@@ -187,7 +188,7 @@ describe("sourceFiles", () => {
 
   it("runs before the linter in the check and in the pre-commit hook", () => {
     expect(scripts["check:comments"]).toBe(`bun ${SCRIPT}`)
-    expect(scripts["check"]).toMatch(/^bun run generate:cn && bun run check:comments && /u)
-    expect(scripts["check:pre-commit"]).toMatch(/^bun run generate:cn && bun run check:comments && /u)
+    expect(scripts["check"]).toMatch(/^bun run generate:cn && bun run generate:repository-facts && bun run check:comments && /u)
+    expect(scripts["check:pre-commit"]).toMatch(/^bun run generate:cn && bun run generate:repository-facts && bun run check:comments && /u)
   })
 })

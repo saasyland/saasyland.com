@@ -5,6 +5,8 @@ import { type Messages, createTranslator } from "use-intl"
 import { IntlProvider } from "use-intl/react"
 import { describe, expect, it } from "vite-plus/test"
 
+import { LINT_CRITERION, LINT_EXCEPTIONS, LINT_PRINTED_CRITERIA } from "~/src/platform/lint/exceptions"
+
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
@@ -20,9 +22,8 @@ import { RepositoryTable } from "~/src/presentation/components/custom/repository
 
 import { FLOW_FEATURE, FLOW_STATUS } from "~/e2e/data/flows"
 import { FLOWS } from "~/scripts/check-flows"
-import { LINT_CRITERION, LINT_EXCEPTIONS, LINT_PRINTED_CRITERIA } from "~/scripts/lint-exceptions"
 
-const LAZY_TABLE_MODULES = Promise.all([import("virtual:repository-tables/flows"), import("virtual:repository-tables/glossary")])
+const LAZY_TABLE_MODULES = Promise.all([import("~/.source/repository-facts/flows"), import("~/.source/repository-facts/glossary")])
 
 const renderTranslated = async (locale: SupportedLocale, children: ReactNode) => {
   await act(async () => {

@@ -2,6 +2,7 @@ import { env } from "cloudflare:workers"
 
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test"
 
+import { readWorker } from "~/src/platform/cloudflare-config"
 import {
   IMMUTABLE_CACHE_CONTROL,
   IMMUTABLE_FILE_PATH_PREFIXES,
@@ -39,7 +40,6 @@ import { STAR_COUNT_REFRESH_SCHEDULE } from "~/src/data/repository-stars"
 import { documentPolicy } from "~/src/lib/content-security-policy"
 import { SITEMAP_CONTENT_TYPE } from "~/src/lib/sitemap"
 
-import { readWorker } from "~/scripts/cloudflare-config"
 import { ROUTES } from "~/src/routes"
 import worker from "~/src/server"
 

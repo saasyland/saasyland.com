@@ -1,0 +1,66 @@
+import { LOCAL_STATE } from "~/src/platform/local-server"
+
+import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+
+import { worker } from "~/cloudflare.config"
+
+export const BINDING_TYPE = {
+  D1: "d1",
+  KV: "kv",
+  R2: "r2",
+  SECRET: "secret",
+  TEXT: "text",
+} as const
+
+export const DATABASE_BINDING = "DB"
+
+const LOCAL_FLAG = "--local"
+const PERSIST_FLAG = "--persist-to"
+
+export const readWorker = (mode: string) => worker({ isPreview: false, mode })
+
+const bindingsOf = (mode: string) => Object.entries(readWorker(mode).env)
+
+export const secretNames = (mode: string): string[] =>
+  bindingsOf(mode)
+    .filter(([, binding]) => binding.type === BINDING_TYPE.SECRET)
+    .map(([name]) => name)
+
+export const textValues = (mode: string): Record<string, string> =>
+  Object.fromEntries(bindingsOf(mode).flatMap(([name, binding]) => (binding.type === BINDING_TYPE.TEXT ? [[name, binding.value]] : [])))
+
+export const resourceIds = (mode: string): { readonly binding: string; readonly resource: string | undefined }[] =>
+  bindingsOf(mode).flatMap(([binding, value]) => {
+    if (value.type === BINDING_TYPE.D1 || value.type === BINDING_TYPE.KV) {
+      return [{ binding, resource: value.id }]
+    }
+
+    if (value.type === BINDING_TYPE.R2) {
+      return [{ binding, resource: value.name }]
+    }
+
+    return []
+  })
+
+const resourceOf = ({ binding, mode }: { binding: string; mode: string }): string => {
+  const resource = resourceIds(mode).find((entry) => entry.binding === binding)?.resource
+  if (resource === undefined) {
+    throw new Error(`cloudflare.config.ts names no resource for the ${binding} binding in the ${mode} mode`)
+  }
+
+  return resource
+}
+
+export const bucketName = (mode: string, binding: string): string => resourceOf({ binding, mode })
+
+export const databaseId = (mode: string): string => resourceOf({ binding: DATABASE_BINDING, mode })
+
+export const bucketNames = (binding: string): (readonly [mode: string, bucket: string])[] =>
+  Object.values(ENVIRONMENT).map((mode) => [mode, bucketName(mode, binding)] as const)
+
+const LOCAL_STATE_ARGUMENTS: Readonly<Record<string, readonly string[]>> = {
+  [ENVIRONMENT.DEVELOPMENT]: [LOCAL_FLAG],
+  [ENVIRONMENT.TEST]: [LOCAL_FLAG, PERSIST_FLAG, LOCAL_STATE.TEST],
+}
+
+export const localStateArguments = (mode: string): readonly string[] => LOCAL_STATE_ARGUMENTS[mode] ?? []

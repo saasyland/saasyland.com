@@ -142,7 +142,7 @@ Z tabeli wynikają dwie zasady. Po pierwsze, każdy rodzaj poza ostatnim można 
 
 Liczbę opisującą Twoje repozytorium powinien obliczać build, który publikuje stronę, z tych samych plików, których ta liczba dotyczy. Większość bundlerów ma na to miejsce. API wtyczek Vite nazywa je modułem wirtualnym: „Moduły wirtualne pozwalają przekazywać do plików źródłowych informacje z czasu budowania przy użyciu zwykłej składni importu ESM”. Wtyczka oblicza wartości, gdy startuje build, a każda strona importuje je jak zwykły moduł.
 
-Nasza wtyczka to `scripts/repository-facts.ts`, która udostępnia moduł `virtual:repository-facts`. Liczy globami pliki testowe, specyfikacje Playwrighta i komponenty interfejsu, wypisuje testy przeglądarkowe, pytając o nie Playwrighta, i odczytuje ustawienia z samych plików narzędzi: próg pokrycia, limity lintera i szerokości formatera z `vite.config.ts`, wersję Node z `.nvmrc`, wersję Buna z `package.json`, liczbę shardów CI z plików workflowów. Kilka jej wierszy pokazuje, jak bezpośrednio działają te pomiary:
+Robimy to samo o krok wcześniej: `scripts/generate-repository-facts.ts` działa przed `bun run dev`, każdym buildem, sprawdzeniem i testami, zapisuje fakty w `.source/repository-facts/`, a strony importują je jak każdy inny moduł. Jego funkcje zbierające w `scripts/repository-facts.ts` liczą globami pliki testowe, specyfikacje Playwrighta i komponenty interfejsu, wypisują testy przeglądarkowe, pytając o nie Playwrighta, i odczytują ustawienia z samych plików narzędzi: próg pokrycia, limity lintera i szerokości formatera z `vite.config.ts`, wersję Node z `.nvmrc`, wersję Buna z `package.json`, liczbę shardów CI z plików workflowów. Kilka ich wierszy pokazuje, jak bezpośrednio działają te pomiary:
 
 ```ts title="scripts/repository-facts.ts"
     e2eShards: readShards(E2E_WORKFLOW),
@@ -151,20 +151,29 @@ Nasza wtyczka to `scripts/repository-facts.ts`, która udostępnia moduł `virtu
     e2eTests: browserTests.length,
 ```
 
-Sama wtyczka ma około trzydziestu wierszy: buduje w hooku `config` Vite kod źródłowy swoich dwóch modułów, faktów i tabel, które wyświetla tylko dokumentacja, i udostępnia każdy z nich pod rozwiązanym identyfikatorem zaczynającym się od `\0`, tak jak pokazuje przewodnik po wtyczkach Vite dla modułów wirtualnych.
+Sam generator ma około sześćdziesięciu wierszy. Każdą grupę, fakty i tabele, które wyświetla tylko dokumentacja, zapisuje jako moduł, którego typem jest dokładna wartość, jaką zawiera, więc strona, która czyta fakt, którego generator już nie zapisuje, nie przechodzi sprawdzania typów, a brakujący moduł przerywa build, zamiast wyświetlić wartość domyślną:
 
-```ts title="scripts/repository-facts.ts"
-    enforce: "pre",
-    load: { filter: { id: RESOLVED_MODULE_IDS }, handler: (id) => sources.get(id)?.() },
-    name: "saasyland:repository-facts",
-    resolveId: { filter: { id: MODULE_IDS }, handler: (id) => `${RESOLVED}${id}` },
+```ts title="scripts/generate-repository-facts.ts"
+export const literalType = (value: unknown): string => {
+  if (Array.isArray(value)) {
+    return `readonly [${value.map((item) => literalType(item)).join(", ")}]`
+  }
+
+  if (typeof value === "object" && value !== null) {
+    return `{ ${Object.entries(value)
+      .map(([key, item]) => `readonly ${JSON.stringify(key)}: ${literalType(item)}`)
+      .join("; ")} }`
+  }
+
+  return JSON.stringify(value)
+}
 ```
 
 O tym, że można jej ufać, decydują trzy wybory projektowe.
 
 **Mierz to, czego dotyczy twierdzenie, a nie wskaźnik zastępczy.** Nasza pierwsza wersja liczyła sekcje panelu administracyjnego na podstawie etykiet paska bocznego, bo policzenie samego paska bocznego wciągnęłoby do strony głównej 3,7 KB skompresowanego gzipem kodu panelu administracyjnego (#115). Test pilnował, żeby etykiety zgadzały się z paskiem bocznym. Później ta liczba zmieniła znaczenie: strona główna obiecywała działające sekcje panelu administracyjnego, a pięć z jedenastu pokazywało dane demonstracyjne. Każda pozycja menu panelu administracyjnego dostała więc status, wtyczka liczyła tylko działające, a liczba spadła z 11 do 6 (#177). Potem ekrany demonstracyjne całkiem usunięto (#259). Dziś ta wartość wynosi <RepositoryFact name="adminSections" /> i obejmuje każdą pozycję, bo każda pozycja jest działającym ekranem.
 
-**Odrzucaj konfigurację, której dokumentacja nie potrafi opisać.** Strona, która mówi „pokrycie jest utrzymywane na poziomie 100%”, zakłada jeden próg. Jeśli ktoś ustawi gałęzie na 95, a linie na 100, zdanie staje się niejednoznaczne. Nasza wtyczka waliduje odczytaną konfigurację schematem, a schemat odrzuca cztery różne progi:
+**Odrzucaj konfigurację, której dokumentacja nie potrafi opisać.** Strona, która mówi „pokrycie jest utrzymywane na poziomie 100%”, zakłada jeden próg. Jeśli ktoś ustawi gałęzie na 95, a linie na 100, zdanie staje się niejednoznaczne. Nasz generator waliduje odczytaną konfigurację schematem, a schemat odrzuca cztery różne progi:
 
 ```ts title="scripts/repository-facts.ts"
 const thresholdsSchema = zod

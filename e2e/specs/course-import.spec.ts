@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs"
 
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
 
-import { COURSE_CURRICULUM_FILE } from "~/scripts/course-curriculum"
+import { COURSE_CURRICULUM_FILE } from "~/src/modules/course/course.constants"
 import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
 import { expect, test } from "~/e2e/fixtures/auth"
 import type { AuthPage, BasePage } from "~/e2e/pages"

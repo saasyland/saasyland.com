@@ -143,7 +143,7 @@ Dalla tabella seguono due regole. Primo, ogni tipo tranne l’ultimo può far fa
 
 Un conteggio sul tuo repository dovrebbe essere calcolato dalla build che pubblica la pagina, a partire dagli stessi file a cui si riferisce. La maggior parte dei bundler ha un posto per farlo. L’API dei plugin di Vite lo chiama modulo virtuale: «I moduli virtuali ti permettono di passare informazioni del momento della build ai file sorgente usando la normale sintassi di import ESM.» Un plugin calcola i valori quando parte la build, e qualsiasi pagina li importa come un normale modulo.
 
-Il nostro è `scripts/repository-facts.ts`, che fornisce `virtual:repository-facts`. Conta file di test, spec di Playwright e componenti UI con dei glob, elenca i test nel browser chiedendoli a Playwright, e legge le impostazioni dagli stessi file degli strumenti: la soglia di copertura, i limiti del lint e le larghezze del formatter da `vite.config.ts`, la versione di Node da `.nvmrc`, la versione di Bun da `package.json`, il numero di shard della CI dai file dei workflow. Alcune delle sue righe mostrano quanto sono dirette le misure:
+Noi facciamo lo stesso un passo prima: `scripts/generate-repository-facts.ts` viene eseguito prima di `bun run dev`, di ogni build, del controllo e dei test, scrive i dati in `.source/repository-facts/`, e le pagine li importano come qualsiasi altro modulo. Le sue funzioni di raccolta, in `scripts/repository-facts.ts`, contano file di test, spec di Playwright e componenti UI con dei glob, elencano i test nel browser chiedendoli a Playwright, e leggono le impostazioni dagli stessi file degli strumenti: la soglia di copertura, i limiti del lint e le larghezze del formatter da `vite.config.ts`, la versione di Node da `.nvmrc`, la versione di Bun da `package.json`, il numero di shard della CI dai file dei workflow. Alcune delle loro righe mostrano quanto sono dirette le misure:
 
 ```ts title="scripts/repository-facts.ts"
     e2eShards: readShards(E2E_WORKFLOW),
@@ -152,20 +152,29 @@ Il nostro è `scripts/repository-facts.ts`, che fornisce `virtual:repository-fac
     e2eTests: browserTests.length,
 ```
 
-Il plugin in sé è una trentina di righe: costruisce il sorgente dei suoi due moduli, i dati e le tabelle che stampa solo la documentazione, nell’hook `config` di Vite e fornisce ciascuno con un id risolto che inizia con `\0`, come mostra la guida ai plugin di Vite per i moduli virtuali.
+Il generatore in sé è una sessantina di righe. Scrive ogni gruppo, i dati e le tabelle che stampa solo la documentazione, come un modulo il cui tipo è il valore esatto che contiene, così una pagina che legge un dato che il generatore non scrive più non supera il controllo dei tipi, e un modulo mancante fa fallire la build invece di stampare un valore predefinito:
 
-```ts title="scripts/repository-facts.ts"
-    enforce: "pre",
-    load: { filter: { id: RESOLVED_MODULE_IDS }, handler: (id) => sources.get(id)?.() },
-    name: "saasyland:repository-facts",
-    resolveId: { filter: { id: MODULE_IDS }, handler: (id) => `${RESOLVED}${id}` },
+```ts title="scripts/generate-repository-facts.ts"
+export const literalType = (value: unknown): string => {
+  if (Array.isArray(value)) {
+    return `readonly [${value.map((item) => literalType(item)).join(", ")}]`
+  }
+
+  if (typeof value === "object" && value !== null) {
+    return `{ ${Object.entries(value)
+      .map(([key, item]) => `readonly ${JSON.stringify(key)}: ${literalType(item)}`)
+      .join("; ")} }`
+  }
+
+  return JSON.stringify(value)
+}
 ```
 
 Tre scelte di design lo rendono affidabile.
 
 **Misura la cosa a cui si riferisce l’affermazione, non un’approssimazione.** La nostra prima versione contava le sezioni dell’admin dalle etichette della sidebar, perché contare la sidebar stessa avrebbe portato nella landing page 3,7 KB di codice dell’admin compresso con gzip (#115). Un test manteneva le etichette uguali alla sidebar. Poi il conteggio ha cambiato significato: la landing page dichiarava sezioni dell’admin funzionanti, e cinque delle undici mostravano dati demo. Così ogni voce del menu dell’admin ha ricevuto uno stato, il dato ha contato solo quelle funzionanti, e il numero è sceso da 11 a 6 (#177). Poi le schermate demo sono state eliminate del tutto (#259). Oggi il dato indica <RepositoryFact name="adminSections" />, e conta ogni voce perché ogni voce è una schermata funzionante.
 
-**Rifiuta una configurazione che la documentazione non sa descrivere.** Una pagina che dice «la copertura è mantenuta al 100%» presuppone un’unica soglia. Se qualcuno imposta i branch a 95 e le righe a 100, la frase diventa ambigua. Il nostro plugin valida con uno schema la configurazione che legge, e lo schema rifiuta quattro soglie diverse:
+**Rifiuta una configurazione che la documentazione non sa descrivere.** Una pagina che dice «la copertura è mantenuta al 100%» presuppone un’unica soglia. Se qualcuno imposta i branch a 95 e le righe a 100, la frase diventa ambigua. Il nostro generatore valida con uno schema la configurazione che legge, e lo schema rifiuta quattro soglie diverse:
 
 ```ts title="scripts/repository-facts.ts"
 const thresholdsSchema = zod

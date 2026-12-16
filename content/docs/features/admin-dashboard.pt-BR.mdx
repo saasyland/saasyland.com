@@ -138,7 +138,7 @@ O card lista as <RepositoryFact name="adminPreviewPageSize" /> contas criadas po
 
 ## Somente dados reais [#real-data-only]
 
-Todo número e toda linha que o painel administrativo mostra são lidos por uma função de servidor protegida por `authorized(...)`: do D1 por um caso de uso de módulo, do Polar para os produtos e dos índices do blog do build para a lista do blog. A regra de lint `admin-data/no-literal-data` em `scripts/admin-data-lint-plugin.ts` garante que continue assim: `bun run check` falha quando um arquivo em `src/routes/admin*.tsx`, `src/presentation/components/custom/admin/` ou `src/data/admin*.ts` declara
+Todo número e toda linha que o painel administrativo mostra são lidos por uma função de servidor protegida por `authorized(...)`: do D1 por um caso de uso de módulo, do Polar para os produtos e dos índices do blog do build para a lista do blog. A regra de lint `admin-data/no-literal-data` em `src/platform/lint/admin-data-plugin.ts` garante que continue assim: `bun run check` falha quando um arquivo em `src/routes/admin*.tsx`, `src/presentation/components/custom/admin/` ou `src/data/admin*.ts` declara
 
 - uma lista de dois ou mais números, que é uma série fixa no código;
 - uma lista de dois ou mais registros que trazem um número que não seja a sua posição de ordenação (`order`);
@@ -146,7 +146,7 @@ Todo número e toda linha que o painel administrativo mostra são lidos por uma 
 - uma constante cujo nome indica dados de demonstração, fictícios, falsos, lorem, mock ou de amostra (demo, dummy, fake, lorem, mock, sample), ou uma constante em maiúsculas que nomeia um placeholder;
 - uma estatística do painel cujo `Value` não lê nenhuma query com `useSuspenseQuery` ou `useQuery`.
 
-Os testes montam as suas próprias linhas, então a regra fica desativada para eles. `src/__test__/admin-data-lint-plugin.test.ts` lista o que ela aceita e o que ela rejeita. Uma tela cujos dados ainda não têm fonte não é construída até que a fonte exista.
+Os testes montam as suas próprias linhas, então a regra fica desativada para eles. `src/platform/lint/__test__/admin-data-plugin.test.ts` lista o que ela aceita e o que ela rejeita. Uma tela cujos dados ainda não têm fonte não é construída até que a fonte exista.
 
 ## Guias relacionados [#related-guides]
 

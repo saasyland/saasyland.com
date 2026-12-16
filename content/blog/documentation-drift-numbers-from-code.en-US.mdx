@@ -141,7 +141,7 @@ Two rules follow from the table. First, every kind except the last can be made t
 
 A count about your repository should be computed by the build that publishes the page, from the same files the count is about. Most bundlers have a place for this. Vite’s plugin API calls it a virtual module: "Virtual modules allow you to pass build time information to the source files using normal ESM import syntax." A plugin computes the values when the build starts, and any page imports them like a normal module.
 
-Ours is `scripts/repository-facts.ts`, which serves `virtual:repository-facts`. It counts test files, Playwright specs and UI components with globs, lists the browser tests by asking Playwright, and reads settings out of the tooling files themselves: the coverage threshold, the lint limits and the formatter widths from `vite.config.ts`, the Node version from `.nvmrc`, the Bun version from `package.json`, the number of CI shards from the workflow files. A few of its lines show how direct the measurements are:
+Ours does the same one step earlier: `scripts/generate-repository-facts.ts` runs before `bun run dev`, every build, the check and the tests, writes the facts to `.source/repository-facts/`, and pages import them like any other module. Its collectors in `scripts/repository-facts.ts` count test files, Playwright specs and UI components with globs, list the browser tests by asking Playwright, and read settings out of the tooling files themselves: the coverage threshold, the lint limits and the formatter widths from `vite.config.ts`, the Node version from `.nvmrc`, the Bun version from `package.json`, the number of CI shards from the workflow files. A few of their lines show how direct the measurements are:
 
 ```ts title="scripts/repository-facts.ts"
     e2eShards: readShards(E2E_WORKFLOW),
@@ -150,20 +150,29 @@ Ours is `scripts/repository-facts.ts`, which serves `virtual:repository-facts`. 
     e2eTests: browserTests.length,
 ```
 
-The plugin itself is about thirty lines: it builds the source of its two modules, the facts and the tables that only the docs print, in Vite’s `config` hook and serves each under a resolved id that starts with `\0`, as Vite’s plugin guide shows for virtual modules.
+The generator itself is about sixty lines. It writes each group, the facts and the tables that only the docs print, as a module whose type is the exact value it holds, so a page that reads a fact the generator no longer writes fails the type check, and a missing module fails the build rather than printing a default:
 
-```ts title="scripts/repository-facts.ts"
-    enforce: "pre",
-    load: { filter: { id: RESOLVED_MODULE_IDS }, handler: (id) => sources.get(id)?.() },
-    name: "saasyland:repository-facts",
-    resolveId: { filter: { id: MODULE_IDS }, handler: (id) => `${RESOLVED}${id}` },
+```ts title="scripts/generate-repository-facts.ts"
+export const literalType = (value: unknown): string => {
+  if (Array.isArray(value)) {
+    return `readonly [${value.map((item) => literalType(item)).join(", ")}]`
+  }
+
+  if (typeof value === "object" && value !== null) {
+    return `{ ${Object.entries(value)
+      .map(([key, item]) => `readonly ${JSON.stringify(key)}: ${literalType(item)}`)
+      .join("; ")} }`
+  }
+
+  return JSON.stringify(value)
+}
 ```
 
 Three design choices make it trustworthy.
 
 **Measure the thing the claim is about, not a proxy.** Our first version counted the admin sections from the sidebar’s labels, because counting the sidebar itself would have pulled 3.7 KB of gzipped admin code into the landing page (#115). A test kept the labels equal to the sidebar. Later the count changed meaning: the landing page claimed admin sections that work, and five of the eleven showed demo data. So each admin menu entry got a status, the fact counted only the working ones, and the number dropped from 11 to 6 (#177). Then the demo screens were deleted altogether (#259). The fact now reads <RepositoryFact name="adminSections" />, and it counts every entry because every entry is a working screen.
 
-**Refuse a configuration the docs cannot describe.** A page that says "coverage is held at 100%" assumes one threshold. If someone sets branches to 95 and lines to 100, the sentence becomes ambiguous. Our plugin validates the configuration it reads with a schema, and the schema refuses four different thresholds:
+**Refuse a configuration the docs cannot describe.** A page that says "coverage is held at 100%" assumes one threshold. If someone sets branches to 95 and lines to 100, the sentence becomes ambiguous. Our generator validates the configuration it reads with a schema, and the schema refuses four different thresholds:
 
 ```ts title="scripts/repository-facts.ts"
 const thresholdsSchema = zod

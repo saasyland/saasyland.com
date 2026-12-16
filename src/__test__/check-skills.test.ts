@@ -5,7 +5,6 @@ import { describe, expect, it } from "vite-plus/test"
 
 import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
 import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
-import { createSkillsRepository } from "~/src/platform/testing/lib/skills-repository"
 
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
@@ -21,6 +20,7 @@ import { BUN_LOCK, type Dependency, PACKAGE_JSON } from "~/scripts/dependencies"
 import { SKILL_DESCRIPTION_BUDGET, SKILL_SOURCES } from "~/scripts/skills"
 import { type LockedSkill, SKILLS_LOCK, SKILLS_SYNC_COMMAND, SKILLS_UPDATE_COMMAND, SKILL_PACKAGES } from "~/scripts/skills-lock"
 import { AGENTS_SKILLS, CLAUDE_SKILLS, linkTarget } from "~/scripts/sync-skills"
+import { createSkillsRepository } from "~/src/__test__/fixtures/skills-repository"
 
 const RESEND_SOURCE = "resend/resend-skills"
 const ROUTER_SOURCE = "TanStack/router"

@@ -11,7 +11,7 @@ import { CONTACT_EMAIL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 import affiliates from "~/messages/en-US/pages.legal.affiliates.json" with { type: "json" }
 import navigation from "~/messages/en-US/navigation.affiliates.json" with { type: "json" }
-import { textValues } from "~/scripts/cloudflare-config"
+import { textValues } from "~/src/platform/cloudflare-config"
 import { expect, test } from "~/e2e/fixtures/test"
 
 const REFERRAL_ID = "e2e-referral"

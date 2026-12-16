@@ -1,4 +1,4 @@
-import { CONTACT_EMAIL } from "../src/presentation/branding/index.ts"
+import { CONTACT_EMAIL } from "~/src/presentation/branding"
 
 export const LOCAL_ADMIN = {
   DEFAULT_PASSWORD: "LocalAdmin123!",

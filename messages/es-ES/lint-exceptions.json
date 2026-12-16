@@ -9,7 +9,7 @@
   },
   "scopes": {
     "all": "Todos los archivos",
-    "class-tooling-tests": "Las pruebas de las reglas de clases y de <code>cn</code>",
+    "class-tooling": "Las reglas de clases, sus pruebas y las pruebas de <code>cn</code>",
     "components-and-hooks": "<code>src/presentation</code> y <code>src/hooks</code>",
     "node": "Scripts, configuración y pruebas",
     "relative-imports": "Los módulos que cargan las herramientas de configuración",
@@ -29,7 +29,7 @@
     "callback-names": "Señala todo parámetro llamado <code>callback</code> y todo primer parámetro llamado <code>error</code>: manejadores de <code>.catch</code>, dobles de observadores en las pruebas y filas de <code>it.each</code>. Aquí nada usa callbacks de Node.js.",
     "called-once": "<code>vitest/prefer-called-once</code> pide <code>toHaveBeenCalledOnce()</code>.",
     "children-contracts": "<code>TooltipTrigger</code> de React Aria recibe el disparador y el tooltip como dos hijos, y el texto de los precios regionales envuelve los fragmentos de texto de un mensaje enriquecido de use-intl; ambos necesitan <code>Children</code> para distinguir las partes.",
-    "class-tooling-tests": "Estas pruebas contienen como entrada precisamente las clases que las reglas deben señalar.",
+    "class-tooling": "Estos archivos contienen precisamente las clases que las reglas deben señalar: como mensajes y datos de las propias reglas o como entradas de sus pruebas.",
     "classname-props": "Los componentes aceptan <code>className</code>, como los de shadcn, y valores de tiempo de ejecución como el ancho de las columnas solo llegan a CSS a través de <code>style</code>.",
     "companion-components": "Un archivo de componente exporta también los acompañantes que solo tienen sentido a su lado, y un archivo de ruta conserva las piezas pequeñas de su página.",
     "constant-titles": "Los títulos de <code>describe</code> son constantes con nombre, y el <code>it</code> que <code>createRuleTester</code> da a RuleTester recibe su título como argumento.",

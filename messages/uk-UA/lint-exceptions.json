@@ -9,7 +9,7 @@
   },
   "scopes": {
     "all": "Усі файли",
-    "class-tooling-tests": "Тести правил класів і <code>cn</code>",
+    "class-tooling": "Правила класів, їхні тести й тести <code>cn</code>",
     "components-and-hooks": "<code>src/presentation</code> і <code>src/hooks</code>",
     "node": "Скрипти, конфігурація і тести",
     "relative-imports": "Модулі, які завантажують інструменти конфігурації",
@@ -29,7 +29,7 @@
     "callback-names": "Позначає кожен параметр з назвою <code>callback</code> і кожен перший параметр з назвою <code>error</code>: обробники <code>.catch</code>, дублери спостерігачів у тестах і рядки <code>it.each</code>. Тут ніщо не використовує колбеки Node.js.",
     "called-once": "<code>vitest/prefer-called-once</code> вимагає <code>toHaveBeenCalledOnce()</code>.",
     "children-contracts": "<code>TooltipTrigger</code> з React Aria отримує тригер і підказку як двох дочірніх елементів, а текст регіональних цін обгортає текстові частини повідомлення rich text з use-intl; в обох випадках <code>Children</code> розрізняє частини.",
-    "class-tooling-tests": "Ці тести містять як вхідні дані саме ті класи, які правила мають позначати.",
+    "class-tooling": "Ці файли містять саме ті класи, які правила мають позначати: як повідомлення й дані самих правил або як вхідні дані їхніх тестів.",
     "classname-props": "Компоненти приймають <code>className</code>, як компоненти shadcn, а значення під час виконання, як-от ширина колонок, потрапляють у CSS лише через <code>style</code>.",
     "companion-components": "Файл компонента експортує й супутників, які мають сенс лише поруч із ним, а файл маршруту тримає дрібні частини своєї сторінки.",
     "constant-titles": "Заголовки <code>describe</code> є іменованими константами, а <code>it</code>, яке <code>createRuleTester</code> передає RuleTester, отримує заголовок як аргумент.",

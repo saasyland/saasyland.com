@@ -3,6 +3,8 @@ import { tmpdir } from "node:os"
 import { extname, join } from "node:path"
 import * as zod from "zod"
 
+import { bucketName } from "~/src/platform/cloudflare-config"
+
 import { VIDEO_UPLOAD_FAILURE, VIDEO_UPLOAD_STATUS } from "~/src/modules/video-upload/video-upload.constants"
 import {
   encodingStatusQuery,
@@ -17,7 +19,6 @@ import { videoZodSchemas } from "~/src/modules/video/video.zod"
 
 import { mapInSequence } from "~/src/lib/sequence"
 
-import { bucketName } from "~/scripts/cloudflare-config"
 import { D1_ENVIRONMENTS, executeD1, inline, sqlBuilder } from "~/scripts/d1-execute"
 import { scriptArguments } from "~/scripts/run-command"
 import {

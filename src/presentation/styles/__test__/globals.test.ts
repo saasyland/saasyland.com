@@ -1,13 +1,24 @@
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
-import { afterAll, describe, expect, it } from "vite-plus/test"
+import { type Plugin, createServer } from "vite-plus"
+import { afterAll, describe, expect, it, onTestFinished } from "vite-plus/test"
 
-import { excludeUnusedPrimitives, unusedPrimitives, unusedPrimitivesPlugin, writeUnusedPrimitives } from "~/scripts/unused-primitives"
+import {
+  excludeUnusedPrimitives,
+  tailwindcssVitePlugins,
+  unusedPrimitives,
+  unusedPrimitivesPlugin,
+  writeUnusedPrimitives,
+} from "~/src/integrations/tailwindcss/tailwindcss.vite"
 
 const PRIMITIVES = "src/presentation/components/shadcn"
 const EXCLUSIONS = ".source/unused-primitives.css"
 const PAGE = "src/routes/page.tsx"
+const STYLESHEET = "src/presentation/styles/globals.css"
+const OTHER_STYLESHEET = "src/presentation/styles/print.css"
+const CSS_FILE = /\.css$/u
+const CAPTURED = "/* captured */"
 const TAILWIND_IMPORT = '@import "tailwindcss" source("../../");'
 
 const importOf = (name: string): string => `import { Part } from "~/src/presentation/components/shadcn/${name}"\n`
@@ -77,5 +88,46 @@ describe("unused shadcn primitives", () => {
     expect(css).toContain(TAILWIND_IMPORT)
     expect(css).not.toContain("../components/shadcn/")
     expect(unusedPrimitivesPlugin()).toMatchObject({ enforce: "pre", name: "unused-primitives" })
+  })
+
+  it("imports the exclusions into the stylesheet when Vite transforms it, and leaves other stylesheets alone", async () => {
+    const transformed: string[] = []
+    const capture: Plugin = {
+      enforce: "pre",
+      name: "capture",
+      transform: {
+        filter: { id: CSS_FILE },
+        handler: (code) => {
+          transformed.push(code)
+          return CAPTURED
+        },
+      },
+    }
+    write(STYLESHEET, TAILWIND_IMPORT)
+    write(OTHER_STYLESHEET, TAILWIND_IMPORT)
+    const server = await createServer({
+      configFile: false,
+      logLevel: "silent",
+      plugins: [unusedPrimitivesPlugin(), capture],
+      root: project,
+      server: { middlewareMode: true, ws: false },
+    })
+    onTestFinished(async () => {
+      await server.close()
+    })
+
+    await server.environments.ssr.transformRequest(`/${STYLESHEET}`)
+    await server.environments.ssr.transformRequest(`/${OTHER_STYLESHEET}`)
+
+    expect(transformed).toStrictEqual([`${TAILWIND_IMPORT}\n@import "../../../${EXCLUSIONS}";`, TAILWIND_IMPORT])
+    expect(exclusions()).toBe(exclusionOf("calendar") + exclusionOf("tabs"))
+  })
+
+  it("runs the exclusions before Tailwind's own plugins", async () => {
+    const plugins = await tailwindcssVitePlugins()
+    const [primitives, ...tailwind] = plugins.flat()
+
+    expect(primitives).toMatchObject({ name: "unused-primitives" })
+    expect(tailwind.map(({ name }) => name)).toContain("@tailwindcss/vite:generate:build")
   })
 })

@@ -1,0 +1,191 @@
+import { globSync, readFileSync, realpathSync } from "node:fs"
+import { join } from "node:path"
+import { type Plugin, build, createServer } from "vite-plus"
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vite-plus/test"
+import * as zod from "zod"
+
+import { type GitRepository, createGitRepository } from "~/src/platform/testing/lib/git-repository"
+
+import { changelogPages } from "~/src/integrations/fumadocs/fumadocs.changelog.vite"
+import { CHANGELOG_DIRECTORY } from "~/src/integrations/fumadocs/fumadocs.constants"
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
+
+import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
+
+import { CHANGELOG_DAYS_PER_PAGE } from "~/src/data/changelog"
+
+const MODULE = "virtual:changelog-pages"
+const RESOLVED = `\0${MODULE}`
+const OLDER_PAGE = `${I18N.DEFAULT_LOCALE}/2.mdx`
+const SECOND_LOCALE = "de-DE"
+const pageOf = (locale: string): string => `content/docs/project/changelog.${locale}.mdx`
+const CHANGELOG_PAGE = '<ChangelogEntries unreleased="Unreleased" />\n'
+const FIRST_DAY = Date.parse("2026-11-01T12:00:00Z")
+const FIRST_PULL_REQUEST = 100
+const RUN_VARIABLES = ["GITHUB_BASE_REF", "GITHUB_REF", "RELEASE_TAG"]
+const CAPTURED = "export {}"
+const DAYS_EXPORT = "export const CHANGELOG_DAYS = "
+
+const ISO_DATE_LENGTH = "2026-11-01".length
+
+const dayOf = (day: number): string => new Date(FIRST_DAY + day * MILLISECONDS_PER_DAY).toISOString()
+
+const dateOf = (day: number): string => dayOf(day).slice(0, ISO_DATE_LENGTH)
+
+const addDay = (repository: GitRepository, day: number): void => {
+  const pullRequest = String(FIRST_PULL_REQUEST + day)
+
+  repository.writeFile(`${CHANGELOG_DIRECTORY}/${pullRequest}.${I18N.DEFAULT_LOCALE}.mdx`, `- Change of day ${String(day)}.\n`)
+  repository.commit(`📚 docs: day ${String(day)} (#${pullRequest})`, dayOf(day))
+}
+
+const repositoryWithDays = (count: number): GitRepository => {
+  const repository = createGitRepository()
+
+  repository.writeFile(pageOf(I18N.DEFAULT_LOCALE), CHANGELOG_PAGE)
+  repository.writeFile(pageOf(SECOND_LOCALE), CHANGELOG_PAGE)
+  repository.writeFile("content/docs/project/changelog.no locale.mdx", CHANGELOG_PAGE)
+  for (const day of Array.from({ length: count }, (_, index) => index)) {
+    addDay(repository, day)
+  }
+
+  return repository
+}
+
+const serve = async (repository: GitRepository, plugins: readonly Plugin[] = []) => {
+  const server = await createServer({
+    configFile: false,
+    logLevel: "silent",
+    plugins: [changelogPages(), ...plugins],
+    root: repository.path,
+    server: { middlewareMode: true, watch: null, ws: false },
+  })
+  onTestFinished(() => server.close())
+
+  return server
+}
+
+const containerOf = async (repository: GitRepository) => {
+  const server = await serve(repository)
+
+  return server.environments.ssr.pluginContainer
+}
+
+beforeEach(() => {
+  for (const variable of RUN_VARIABLES) {
+    vi.stubEnv(variable, "")
+  }
+})
+
+afterEach(() => {
+  vi.unstubAllEnvs()
+})
+
+describe("the changelog pages module", () => {
+  it("lists each locale's days and imports every older page lazily, under its locale and number", async () => {
+    const pluginContainer = await containerOf(repositoryWithDays(CHANGELOG_DAYS_PER_PAGE + 1))
+
+    expect(await pluginContainer.resolveId(MODULE)).toMatchObject({ id: RESOLVED })
+    const [days = "", pages] = zod
+      .string()
+      .parse(await pluginContainer.load(RESOLVED))
+      .split("\n")
+
+    expect(JSON.parse(days.slice(DAYS_EXPORT.length))).toStrictEqual({
+      [I18N.DEFAULT_LOCALE]: Array.from({ length: CHANGELOG_DAYS_PER_PAGE + 1 }, (_, day) => dateOf(CHANGELOG_DAYS_PER_PAGE - day)),
+      [SECOND_LOCALE]: [],
+    })
+    expect(days.startsWith(DAYS_EXPORT)).toBe(true)
+    expect(pages).toBe(`export const CHANGELOG_PAGES = {"${OLDER_PAGE}": () => import("${MODULE}/${OLDER_PAGE}")}`)
+  })
+
+  it("serves an older page's MDX source, and refuses a page the changelog does not have", async () => {
+    const pluginContainer = await containerOf(repositoryWithDays(CHANGELOG_DAYS_PER_PAGE + 1))
+
+    expect(await pluginContainer.resolveId(`${MODULE}/${OLDER_PAGE}`)).toMatchObject({ id: `${RESOLVED}/${OLDER_PAGE}` })
+    expect(await pluginContainer.load(`${RESOLVED}/${OLDER_PAGE}`)).toContain("<ChangelogPager page={2} pages={2} />")
+    await expect(pluginContainer.load(`${RESOLVED}/${I18N.DEFAULT_LOCALE}/3.mdx`)).rejects.toThrow(
+      `No changelog page ${I18N.DEFAULT_LOCALE}/3.mdx in ${CHANGELOG_DIRECTORY}`,
+    )
+    await expect(pluginContainer.load(`${RESOLVED}/latest`)).rejects.toThrow("No changelog page undefined")
+  })
+
+  it("leaves every other module to the other plugins", async () => {
+    const pluginContainer = await containerOf(repositoryWithDays(1))
+
+    expect(await pluginContainer.resolveId("virtual:changelog-pagesx")).toBeNull()
+  })
+})
+
+describe("the changelog page", () => {
+  it("is filled with the days of its locale's changelog before the MDX compiler reads it", async () => {
+    const pages: string[] = []
+    const repository = repositoryWithDays(1)
+    const server = await serve(repository, [
+      {
+        enforce: "pre",
+        name: "capture",
+        transform: {
+          filter: { id: /changelog\.[\w-]+\.mdx$/u },
+          handler: (code) => {
+            pages.push(code)
+
+            return CAPTURED
+          },
+        },
+      },
+    ])
+
+    await server.environments.ssr.transformRequest(`/${pageOf(I18N.DEFAULT_LOCALE)}`)
+
+    expect(pages).toHaveLength(1)
+    expect(pages[0]).toContain(`- Change of day 0. <ChangelogLinks pullRequest="${String(FIRST_PULL_REQUEST)}" />`)
+    expect(pages[0]).not.toContain("<ChangelogEntries")
+  })
+})
+
+describe("the dev server", () => {
+  it("watches every changelog entry, and builds the pages again only when one of them changes", async () => {
+    const repository = repositoryWithDays(1)
+    const server = await serve(repository)
+    const { pluginContainer } = server.environments.ssr
+    const root = realpathSync(repository.path)
+
+    expect(await pluginContainer.load(RESOLVED)).toContain(dateOf(0))
+    expect(pluginContainer.watchFiles).toContain(
+      join(root, CHANGELOG_DIRECTORY, `${String(FIRST_PULL_REQUEST)}.${I18N.DEFAULT_LOCALE}.mdx`),
+    )
+
+    addDay(repository, 1)
+    await server.pluginContainer.watchChange(join(root, "README.md"), { event: "update" })
+
+    expect(await pluginContainer.load(RESOLVED)).not.toContain(dateOf(1))
+
+    await server.pluginContainer.watchChange(
+      join(root, CHANGELOG_DIRECTORY, `${String(FIRST_PULL_REQUEST + 1)}.${I18N.DEFAULT_LOCALE}.mdx`),
+      {
+        event: "create",
+      },
+    )
+
+    expect(await pluginContainer.load(RESOLVED)).toContain(dateOf(1))
+  })
+})
+
+describe("the production build", () => {
+  it("bundles the changelog days", async () => {
+    const repository = repositoryWithDays(1)
+    repository.writeFile("entry.js", `import { CHANGELOG_DAYS } from "${MODULE}"\nconsole.log(CHANGELOG_DAYS)\n`)
+
+    await build({
+      build: { outDir: "dist", rolldownOptions: { input: join(repository.path, "entry.js") } },
+      configFile: false,
+      logLevel: "silent",
+      plugins: [changelogPages()],
+      root: repository.path,
+    })
+
+    const [bundle = ""] = globSync("dist/**/*.js", { cwd: repository.path })
+    expect(readFileSync(join(repository.path, bundle), "utf8")).toContain(dateOf(0))
+  })
+})

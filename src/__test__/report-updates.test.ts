@@ -3,7 +3,6 @@ import { join } from "node:path"
 import { describe, expect, it, vi } from "vite-plus/test"
 
 import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
-import { createSkillsRepository } from "~/src/platform/testing/lib/skills-repository"
 
 import type { OutdatedDependency } from "~/scripts/dependencies"
 import type { LatestRelease } from "~/scripts/github-actions"
@@ -23,6 +22,7 @@ import {
 } from "~/scripts/report-updates"
 import { type LockedSkill, SKILLS_LOCK } from "~/scripts/skills-lock"
 import { SKILLS_UPDATE_SCRIPT } from "~/scripts/sync-skills"
+import { createSkillsRepository } from "~/src/__test__/fixtures/skills-repository"
 
 const RESEND_SOURCE = "resend/resend-skills"
 const RESEND = "resend"

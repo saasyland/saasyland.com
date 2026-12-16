@@ -4,7 +4,6 @@ import { TEMPLATE_SUPPORT } from "@saasyland/stack/cli"
 import { execFileSync } from "node:child_process"
 import { existsSync, globSync, readFileSync } from "node:fs"
 import { basename, posix } from "node:path"
-import { seededAccounts } from "virtual:repository-tables"
 import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
@@ -31,6 +30,7 @@ import { codeUnitOrder } from "~/src/lib/sort-order"
 import { TEST_TWO_FACTOR_SECRET, TWO_FACTOR_TEST_EMAILS } from "~/e2e/data/accounts"
 import { loadLocaleMessages } from "~/scripts/i18n-messages"
 import { LOCAL_ADMIN } from "~/scripts/local-admin"
+import { collectSeededAccounts } from "~/scripts/repository-facts"
 import { ROUTES } from "~/src/routes"
 
 const readJson = (path: string): unknown => JSON.parse(readFileSync(path, "utf8"))
@@ -532,7 +532,11 @@ describe("README.md", () => {
       listedCodes(README, /^\| Role[\s\S]*?\n\n/mu)
         .filter((code) => code.includes("@"))
         .toSorted(codeUnitOrder),
-    ).toStrictEqual(seededAccounts.map(([email]) => email).toSorted(codeUnitOrder))
+    ).toStrictEqual(
+      collectSeededAccounts()
+        .map(([email]) => email)
+        .toSorted(codeUnitOrder),
+    )
     expect(listedCodes(README, /The supported locales are [^\n]+/u).slice(0, -1)).toStrictEqual([...I18N.SUPPORTED_LOCALES])
     expect(listedCodes(README, /The public legal routes are [^.]+\./u).toSorted(codeUnitOrder)).toStrictEqual(
       [...new Set(LEGAL_PATHS)].toSorted(codeUnitOrder),

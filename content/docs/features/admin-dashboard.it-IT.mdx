@@ -138,7 +138,7 @@ La card elenca gli ultimi <RepositoryFact name="adminPreviewPageSize" /> account
 
 ## Solo dati reali [#real-data-only]
 
-Ogni numero e ogni riga che la console di amministrazione mostra vengono letti da una funzione server protetta da `authorized(...)`: da D1 tramite il caso d’uso di un modulo, da Polar per i prodotti e dagli indici del blog della build per l’elenco del blog. La regola di lint `admin-data/no-literal-data` in `scripts/admin-data-lint-plugin.ts` fa sì che resti così: `bun run check` fallisce quando un file in `src/routes/admin*.tsx`, `src/presentation/components/custom/admin/` o `src/data/admin*.ts` dichiara
+Ogni numero e ogni riga che la console di amministrazione mostra vengono letti da una funzione server protetta da `authorized(...)`: da D1 tramite il caso d’uso di un modulo, da Polar per i prodotti e dagli indici del blog della build per l’elenco del blog. La regola di lint `admin-data/no-literal-data` in `src/platform/lint/admin-data-plugin.ts` fa sì che resti così: `bun run check` fallisce quando un file in `src/routes/admin*.tsx`, `src/presentation/components/custom/admin/` o `src/data/admin*.ts` dichiara
 
 - una lista di due o più numeri, cioè una serie scritta a mano;
 - una lista di due o più record che contengono un numero, oltre alla loro posizione di ordinamento (`order`);
@@ -146,7 +146,7 @@ Ogni numero e ogni riga che la console di amministrazione mostra vengono letti d
 - una costante il cui nome richiama dati dimostrativi, di riempimento, falsi, lorem, simulati o di esempio (demo, dummy, fake, lorem, mock o sample), oppure una costante in maiuscolo che nomina un segnaposto;
 - una statistica della dashboard il cui `Value` non legge alcuna query con `useSuspenseQuery` o `useQuery`.
 
-I test costruiscono le proprie righe, quindi per loro la regola è disattivata. `src/__test__/admin-data-lint-plugin.test.ts` elenca ciò che accetta e ciò che rifiuta. Una schermata i cui dati non hanno ancora una fonte non viene costruita finché la fonte non esiste.
+I test costruiscono le proprie righe, quindi per loro la regola è disattivata. `src/platform/lint/__test__/admin-data-plugin.test.ts` elenca ciò che accetta e ciò che rifiuta. Una schermata i cui dati non hanno ancora una fonte non viene costruita finché la fonte non esiste.
 
 ## Guide correlate [#related-guides]
 

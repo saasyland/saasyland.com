@@ -117,7 +117,7 @@ export const COURSE_MUTATION_KEYS = {
 - Ключі мутацій складаються з назви модуля й назви серверної функції.
 - Довжини стовпців і вхідних даних отримують назву тут і є спільними для схеми та схеми Zod, як-от `VIDEO_TITLE_MAX_LENGTH` у `video.constants.ts`.
 - `<MODULE>_VALIDATION_PARAMS` містить числа, які підставляються в повідомлення валідації, як-от `{ slugTooLong: { max: SLUG_MAX_LENGTH } }`.
-- `scripts/repository-facts.ts` читає деякі файли констант, як-от `license.constants.ts`, поки Vite завантажує свою конфігурацію, коли аліас `~` ще не розпізнається. Такий файл імпортує інші вихідні файли за відносним шляхом, як `license.constants.ts` імпортує `POLAR_WEBHOOK_EVENT` з `../../integrations/polar/polar.boot.ts`; імпорти лише типів стираються, тож у них аліас можна залишити.
+- `vite.config.ts` читає деякі файли констант, як-от `src/modules/_core/constants/api.ts`, поки Vite завантажує свою конфігурацію, коли аліас `~` ще не розпізнається. Такий файл імпортує інші вихідні файли за відносним шляхом, як `api.ts` імпортує `APP_DOMAIN` з `../../../presentation/branding/index.ts`; імпорти лише типів стираються, тож у них аліас можна залишити.
 
 ## Zod-схеми
 
@@ -184,7 +184,7 @@ export interface Lesson {
 
 ## Сценарії використання
 
-Кожен файл у `use-cases/` містить одну операцію, названу за її серверною функцією в kebab-case: `get-course-editor.ts` експортує `getCourseEditor` і `courseEditorQuery`, `update-course.ts` експортує `updateCourse` і `updateCourseMutation`. Шаблон, його middleware та помилки описано на сторінці [Серверні функції та помилки](/docs/conventions/server-functions). [Каталог модулів](/docs/reference/modules) і [матриця дозволів](/docs/reference/permissions) показують таблиці кожного модуля, його сценарії використання й виклик `authorized` кожного з них, які `collectModuleTables` у `scripts/repository-facts.ts` читає з коду під час збирання, тож новий сценарій використання з'являється там без правок, а `src/__test__/module-tables.test.ts` завершується помилкою, коли каталог пропускає файл модуля поза стандартним набором.
+Кожен файл у `use-cases/` містить одну операцію, названу за її серверною функцією в kebab-case: `get-course-editor.ts` експортує `getCourseEditor` і `courseEditorQuery`, `update-course.ts` експортує `updateCourse` і `updateCourseMutation`. Шаблон, його middleware та помилки описано на сторінці [Серверні функції та помилки](/docs/conventions/server-functions). [Каталог модулів](/docs/reference/modules) і [матриця дозволів](/docs/reference/permissions) показують таблиці кожного модуля, його сценарії використання й виклик `authorized` кожного з них, які `collectModuleTables` у `scripts/repository-facts.ts` читає з коду перед кожним збиранням, тож новий сценарій використання з'являється там без правок, а `src/__test__/module-tables.test.ts` завершується помилкою, коли каталог пропускає файл модуля поза стандартним набором.
 
 Сценарій використання, який виконується лише на сервері й викликається хуком Better Auth або вебхуком Polar, а не браузером, — це звичайна `async`-функція у файлі, що починається з `import "@tanstack/react-start/server-only"`, як-от `license/use-cases/grant-license.ts` і модулі надсилання листів `send-verify-email.ts`, `send-reset-password-email.ts` та `send-change-email-confirmation-email.ts`.
 

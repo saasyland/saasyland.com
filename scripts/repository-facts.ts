@@ -1,64 +1,57 @@
 import { API_BASE_PATH, API_ENDPOINT, API_ERROR_STATUS, API_HEADER, API_LIMIT, RATE_LIMIT } from "@saasyland/stack/api"
 import { existsSync, globSync, readFileSync, readdirSync } from "node:fs"
 import { posix } from "node:path"
-import type { Plugin } from "vite-plus"
-import { exactRegex } from "vite/rolldown/pluginutils"
 import * as zod from "zod"
 
-import { TEST_ACCOUNTS, TEST_PASSWORD } from "../e2e/data/accounts.ts"
-import { FLOW_FEATURE, FLOW_STATUS, type Flow } from "../e2e/data/flows.ts"
-import { TEST_COURSE_LICENSE, TEST_LICENSE, TEST_LICENSED_ACCOUNT } from "../e2e/data/licenses.ts"
-import { FOOTER_PHONE_WIDTHS, MENU_WINDOW_WIDTH, TEXT_LAYOUT_VIEWPORTS } from "../e2e/data/viewports.ts"
-import { VISUAL_LOCALES, VISUAL_MAX_DIFF_PIXEL_RATIO, VISUAL_VIEWPORTS } from "../e2e/data/visual.ts"
-import playwrightConfig, {
-  CI_RETRIES,
-  CI_WORKERS,
-  DEV_RETRIES,
-  LOCAL_WORKERS,
-  PLAYWRIGHT_CONFIG_DIRECTORY,
-} from "../e2e/playwright.config.ts"
-import { toScriptJson } from "../src/lib/script-json.ts"
-import { countWords } from "../src/lib/word-count.ts"
-import { ENVIRONMENT } from "../src/modules/_core/constants/api.ts"
-import { COUNTRIES } from "../src/modules/_core/constants/country.ts"
-import { CURRENCY_CODES } from "../src/modules/_core/constants/currency.ts"
-import { MILLISECONDS_PER_SECOND, SECONDS_PER_DAY } from "../src/modules/_core/constants/time.ts"
-import { TIMEZONES } from "../src/modules/_core/constants/timezone.ts"
-import { BUNDLE_BINDING, LICENSE_API_ENDPOINTS } from "../src/modules/license/license.constants.ts"
-import { SYSTEM_DIRECTORIES } from "../src/platform/executables.ts"
-import { IMMUTABLE_CACHE_SECONDS } from "../src/platform/static-files.ts"
-import { AGENTS_FILE, AGENTS_FILE_MAX_WORDS, AGENTS_FILE_RULES_HEADING } from "./agent-files.ts"
-import { type BrowserTest, FLOWS, TITLE_SEPARATOR, parseBrowserTests, readBrowserTestList, testLabel } from "./check-flows.ts"
-import { BINDING_TYPE, bucketNames, readWorker, resourceIds } from "./cloudflare-config.ts"
-import { LINK_COMMENT_WORDS } from "./code-style-lint-plugin.ts"
-import { COMMIT_EMOJIS } from "./commit-msg.ts"
-import { COURSE_CURRICULUM_FILE } from "./course-curriculum.ts"
-import { readMinimumReleaseAge } from "./dependencies.ts"
-import { AUDIT_EXCEPTION_MAX_DAYS, BLOCKING_SEVERITIES } from "./dependency-audit.ts"
-import { SECRET_PLACEHOLDER_BRACKETS, SECRET_PLACEHOLDER_WORDS } from "./deploy-secrets.ts"
-import { FORMS_OF_ADDRESS } from "./forms-of-address.ts"
-import { GERMAN_NAMES, GERMAN_PHRASES, GERMAN_TERMS } from "./german-glossary.ts"
-import { CONTROL_ELEMENTS, HEADING_ELEMENTS, HEADING_STYLES, LABEL_STYLE, SENTENCE_ENDINGS, VALUE_ELEMENT } from "./heading-punctuation.ts"
-import { LINT_EXCEPTIONS, LINT_EXCEPTION_CRITERIA, LINT_PRINTED_CRITERIA } from "./lint-exceptions.ts"
-import { LOCAL_ADMIN } from "./local-admin.ts"
-import { NO_BREAK_SPACES } from "./no-break-spaces.ts"
-import { VERSION_CONNECTORS } from "./package-versions.ts"
-import { PAGE_HTML_MAX_KILOBYTES } from "./page-limits.ts"
-import { PLAYWRIGHT_DISTRIBUTION, playwrightImage } from "./playwright-image.ts"
-import { POLISH_NAMES, POLISH_PHRASES, POLISH_TERMS } from "./polish-glossary.ts"
-import { ISSUE_TITLE } from "./report-updates.ts"
-import { SKILL_DESCRIPTION_BUDGET, SKILL_SOURCES } from "./skills.ts"
-import { SONAR_COVERAGE, SONAR_LINTED_RULES, SONAR_PLUGIN, SONAR_TYPE_AWARE_RULES, type SonarCoverage } from "./sonar.ts"
-import { WORKER_MAX_FILES, WORKER_MAX_MEBIBYTES } from "./worker-limits.ts"
+import { BINDING_TYPE, bucketNames, readWorker, resourceIds } from "~/src/platform/cloudflare-config"
+import { SYSTEM_DIRECTORIES } from "~/src/platform/executables"
+import { LINK_COMMENT_WORDS } from "~/src/platform/lint/code-style-plugin"
+import { LINT_EXCEPTIONS, LINT_EXCEPTION_CRITERIA, LINT_PRINTED_CRITERIA } from "~/src/platform/lint/exceptions"
+import { SONAR_COVERAGE, SONAR_LINTED_RULES, SONAR_PLUGIN, SONAR_TYPE_AWARE_RULES, type SonarCoverage } from "~/src/platform/lint/sonar"
+import { IMMUTABLE_CACHE_SECONDS } from "~/src/platform/static-files"
 
-const FACTS_MODULE_ID = "virtual:repository-facts"
-const TABLES_MODULE_ID = "virtual:repository-tables"
-const GLOSSARY_TABLES_MODULE_ID = "virtual:repository-tables/glossary"
-const FLOW_TABLES_MODULE_ID = "virtual:repository-tables/flows"
-const RESOLVED = "\0"
-const VIRTUAL_MODULES = [FACTS_MODULE_ID, TABLES_MODULE_ID, GLOSSARY_TABLES_MODULE_ID, FLOW_TABLES_MODULE_ID]
-const MODULE_IDS = VIRTUAL_MODULES.map((id) => exactRegex(id))
-const RESOLVED_MODULE_IDS = VIRTUAL_MODULES.map((id) => exactRegex(`${RESOLVED}${id}`))
+import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { COUNTRIES } from "~/src/modules/_core/constants/country"
+import { CURRENCY_CODES } from "~/src/modules/_core/constants/currency"
+import { MILLISECONDS_PER_SECOND, SECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
+import { TIMEZONES } from "~/src/modules/_core/constants/timezone"
+import { COURSE_CURRICULUM_FILE } from "~/src/modules/course/course.constants"
+import { BUNDLE_BINDING, LICENSE_API_ENDPOINTS } from "~/src/modules/license/license.constants"
+
+import { countWords } from "~/src/lib/word-count"
+
+import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
+import { FLOW_FEATURE, FLOW_STATUS, type Flow } from "~/e2e/data/flows"
+import { TEST_COURSE_LICENSE, TEST_LICENSE, TEST_LICENSED_ACCOUNT } from "~/e2e/data/licenses"
+import { FOOTER_PHONE_WIDTHS, MENU_WINDOW_WIDTH, TEXT_LAYOUT_VIEWPORTS } from "~/e2e/data/viewports"
+import { VISUAL_LOCALES, VISUAL_MAX_DIFF_PIXEL_RATIO, VISUAL_VIEWPORTS } from "~/e2e/data/visual"
+import playwrightConfig, { CI_RETRIES, CI_WORKERS, DEV_RETRIES, LOCAL_WORKERS, PLAYWRIGHT_CONFIG_DIRECTORY } from "~/e2e/playwright.config"
+import { AGENTS_FILE, AGENTS_FILE_MAX_WORDS, AGENTS_FILE_RULES_HEADING } from "~/scripts/agent-files"
+import { type BrowserTest, FLOWS, TITLE_SEPARATOR, parseBrowserTests, readBrowserTestList, testLabel } from "~/scripts/check-flows"
+import { COMMIT_EMOJIS } from "~/scripts/commit-msg"
+import { readMinimumReleaseAge } from "~/scripts/dependencies"
+import { AUDIT_EXCEPTION_MAX_DAYS, BLOCKING_SEVERITIES } from "~/scripts/dependency-audit"
+import { SECRET_PLACEHOLDER_BRACKETS, SECRET_PLACEHOLDER_WORDS } from "~/scripts/deploy-secrets"
+import { FORMS_OF_ADDRESS } from "~/scripts/forms-of-address"
+import { GERMAN_NAMES, GERMAN_PHRASES, GERMAN_TERMS } from "~/scripts/german-glossary"
+import {
+  CONTROL_ELEMENTS,
+  HEADING_ELEMENTS,
+  HEADING_STYLES,
+  LABEL_STYLE,
+  SENTENCE_ENDINGS,
+  VALUE_ELEMENT,
+} from "~/scripts/heading-punctuation"
+import { LOCAL_ADMIN } from "~/scripts/local-admin"
+import { NO_BREAK_SPACES } from "~/scripts/no-break-spaces"
+import { VERSION_CONNECTORS } from "~/scripts/package-versions"
+import { PAGE_HTML_MAX_KILOBYTES } from "~/scripts/page-limits"
+import { PLAYWRIGHT_DISTRIBUTION, playwrightImage } from "~/scripts/playwright-image"
+import { POLISH_NAMES, POLISH_PHRASES, POLISH_TERMS } from "~/scripts/polish-glossary"
+import { ISSUE_TITLE } from "~/scripts/report-updates"
+import { SKILL_DESCRIPTION_BUDGET, SKILL_SOURCES } from "~/scripts/skills"
+import { WORKER_MAX_FILES, WORKER_MAX_MEBIBYTES } from "~/scripts/worker-limits"
+
 const E2E_FULL_WORKFLOW = ".github/workflows/e2e-full.yml"
 const E2E_WORKFLOW = ".github/workflows/e2e-reusable.yml"
 const JOURNEY_WORKFLOW = ".github/workflows/journey.yml"
@@ -569,7 +562,7 @@ export type TestViewports = ReturnType<typeof collectTestViewports>
 type GlossaryRow = readonly [meaning: string, preferred: readonly string[], never: readonly string[]]
 
 export const collectGlossaryTables = async () => {
-  const { POLISH_GLOSSARY, neverTermText } = await import("./glossary-terms.ts")
+  const { POLISH_GLOSSARY, neverTermText } = await import("~/scripts/glossary-terms")
   const table = (rows: readonly GlossaryRow[]) =>
     rows.map(([meaning, preferred, never]) => [meaning, preferred, never.map((term) => neverTermText(term))] as const)
 
@@ -588,44 +581,27 @@ export const collectGlossaryTables = async () => {
 
 export type GlossaryTables = Awaited<ReturnType<typeof collectGlossaryTables>>["glossaryTables"]
 
-const parsedExport = (name: string, value: unknown): string => `export const ${name} = JSON.parse(${toScriptJson(JSON.stringify(value))})`
-
-const glossaryTablesModule = async (): Promise<string> => {
-  const { glossaryTables, polishContextTerms } = await collectGlossaryTables()
-
-  return [parsedExport("glossaryTables", glossaryTables), parsedExport("polishContextTerms", polishContextTerms)].join("\n")
-}
-
-export const repositoryFacts = (): Plugin => {
-  const sources = new Map<string, () => Promise<string>>()
+export const collectRepositoryModules = async (config: unknown) => {
+  const factsOf = collectRepositoryFacts(config)
+  const [browserTests, glossary] = await Promise.all([readBrowserTestList(), collectGlossaryTables()])
 
   return {
-    config: {
-      handler: (config) => {
-        const factsOf = collectRepositoryFacts(config)
-        const facts = readBrowserTestList().then((list) => `export default ${JSON.stringify(factsOf(parseBrowserTests(list)))}`)
-        const tables = [
-          `export const checkSteps = ${JSON.stringify(readCheckSteps())}`,
-          `export const commitEmojis = ${JSON.stringify(COMMIT_EMOJIS)}`,
-          `export const cliApiTables = ${JSON.stringify(collectCliApiTables())}`,
-          `export const workerTables = ${JSON.stringify(collectWorkerTables())}`,
-          `export const seededAccounts = ${JSON.stringify(collectSeededAccounts())}`,
-          `export const sonarTypeAwareRules = ${JSON.stringify(collectSonarTypeAwareRules())}`,
-          `export const coverageScope = ${JSON.stringify(collectCoverageScope(config))}`,
-          `export const moduleTables = ${JSON.stringify(collectModuleTables())}`,
-          `export const testViewports = ${JSON.stringify(collectTestViewports())}`,
-          `export const toolingTables = ${JSON.stringify(collectToolingTables())}`,
-        ].join("\n")
-        sources.set(`${RESOLVED}${FACTS_MODULE_ID}`, () => facts)
-        sources.set(`${RESOLVED}${TABLES_MODULE_ID}`, () => Promise.resolve(tables))
-        sources.set(`${RESOLVED}${GLOSSARY_TABLES_MODULE_ID}`, glossaryTablesModule)
-        sources.set(`${RESOLVED}${FLOW_TABLES_MODULE_ID}`, () => Promise.resolve(parsedExport("flowTables", collectFlowTables())))
-      },
-      order: "pre",
+    facts: { facts: factsOf(parseBrowserTests(browserTests)) },
+    flows: { flowTables: collectFlowTables() },
+    glossary,
+    tables: {
+      checkSteps: readCheckSteps(),
+      cliApiTables: collectCliApiTables(),
+      commitEmojis: COMMIT_EMOJIS,
+      coverageScope: collectCoverageScope(config),
+      moduleTables: collectModuleTables(),
+      seededAccounts: collectSeededAccounts(),
+      sonarTypeAwareRules: collectSonarTypeAwareRules(),
+      testViewports: collectTestViewports(),
+      toolingTables: collectToolingTables(),
+      workerTables: collectWorkerTables(),
     },
-    enforce: "pre",
-    load: { filter: { id: RESOLVED_MODULE_IDS }, handler: (id) => sources.get(id)?.() },
-    name: "saasyland:repository-facts",
-    resolveId: { filter: { id: MODULE_IDS }, handler: (id) => `${RESOLVED}${id}` },
   }
 }
+
+export type RepositoryModules = Awaited<ReturnType<typeof collectRepositoryModules>>

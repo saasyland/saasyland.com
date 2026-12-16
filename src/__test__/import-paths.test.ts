@@ -2,15 +2,15 @@ import { existsSync, globSync, readFileSync, statSync } from "node:fs"
 import { dirname, join, normalize } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
 
-import { codeUnitOrder } from "~/src/lib/sort-order"
+import { LINT_SCOPE, LINT_SCOPE_FILES } from "~/src/platform/lint/exceptions"
 
-import { LINT_SCOPE, LINT_SCOPE_FILES } from "~/scripts/lint-exceptions"
+import { codeUnitOrder } from "~/src/lib/sort-order"
 
 const RELATIVE_IMPORT_ROOTS = [
   "vite.config.ts",
   "cloudflare.config.ts",
   "scripts/generate-routes.ts",
-  ...globSync("scripts/*-lint-plugin.ts"),
+  ...globSync("src/platform/lint/*-plugin.ts"),
 ]
 const SOURCE_FILES = globSync(["**/*.{ts,tsx,mts}"], {
   exclude: ["**/node_modules/**", "remotion/**", ".cloudflare/**", ".source/**", "coverage/**", "src/routeTree.gen.ts"],

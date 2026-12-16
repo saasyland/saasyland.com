@@ -113,7 +113,20 @@ export const fixCounts = async (page: Page, locale: VisualLocale, elements: read
   }
 }
 
+const placeOnWholePixel = async (region: Locator): Promise<number> =>
+  region.evaluate((element) => {
+    const pageTop = (): number => element.getBoundingClientRect().top + window.scrollY
+    const fraction = pageTop() - Math.floor(pageTop())
+    element.style.marginTop = `${String(Number.parseFloat(getComputedStyle(element).marginTop) - fraction)}px`
+
+    return pageTop()
+  })
+
 export const expectRegion = async (page: Page, region: Locator, name: string, mask: readonly Locator[] = []): Promise<void> => {
+  const top = await placeOnWholePixel(region)
+  if (!Number.isInteger(top)) {
+    throw new Error(`${name} starts at ${String(top)} px, and its margin cannot move it onto a whole pixel`)
+  }
   const clip = await region.boundingBox()
   if (clip === null) {
     throw new Error(`${name} has no box on the page`)

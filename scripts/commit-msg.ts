@@ -1,29 +1,9 @@
 import { readFileSync, writeFileSync } from "node:fs"
 import process from "node:process"
 
+import { COMMIT_EMOJIS, isCommitType, subjectProblems, typeOf } from "~/src/platform/commit-message"
 import { FAILURE_EXIT_CODE, scriptArguments } from "~/src/platform/executables"
 
-export const COMMIT_EMOJIS = {
-  build: "🛠️",
-  chore: "♻️",
-  ci: "⚙️",
-  docs: "📚",
-  feat: "✨",
-  fix: "🐛",
-  perf: "🚀",
-  refactor: "📦",
-  revert: "🗑️",
-  style: "💎",
-  test: "🚨",
-} as const
-
-type CommitType = keyof typeof COMMIT_EMOJIS
-
-const ALLOWED_TYPES = Object.keys(COMMIT_EMOJIS).join(", ")
-
-const CONVENTIONAL_PATTERN = /^(?<type>[a-z]+)(?:\([^)]*\))?!?:\s/u
-const LEADING_EMOJI = /^\p{Extended_Pictographic}/u
-const GIT_GENERATED_SUBJECT = /^(?:Merge |Revert "|fixup! |squash! )/u
 const TRAILING_NEWLINE = /\n?$/u
 
 const SKIP_SOURCES = new Set(["squash", "merge", "template"])
@@ -33,36 +13,6 @@ const isSubjectLine = (line: string): boolean => line.trim().length > 0 && !line
 const fail = (lines: readonly string[]): void => {
   process.stderr.write(`\n❌  ${lines.join("\n   ")}\n\n`)
   process.exitCode = FAILURE_EXIT_CODE
-}
-
-const isDecorated = (subject: string): boolean => LEADING_EMOJI.test(subject) || GIT_GENERATED_SUBJECT.test(subject)
-
-const typeOf = (subject: string): string | undefined => CONVENTIONAL_PATTERN.exec(subject)?.groups?.["type"]
-
-const isCommitType = (type: string | undefined): type is CommitType => type !== undefined && Object.hasOwn(COMMIT_EMOJIS, type)
-
-export const subjectProblems = (subject: string): string[] => {
-  const type = typeOf(subject)
-
-  if (isDecorated(subject) || isCommitType(type)) {
-    return []
-  }
-
-  if (type === undefined) {
-    return [
-      "Commit message does not follow conventional format.",
-      "Expected: <type>(<scope>): <description>",
-      `Allowed types: ${ALLOWED_TYPES}`,
-    ]
-  }
-
-  return [`Unknown commit type: "${type}"`, `Allowed types: ${ALLOWED_TYPES}`]
-}
-
-export const decoratedSubject = (subject: string): string => {
-  const type = typeOf(subject)
-
-  return isCommitType(type) ? `${COMMIT_EMOJIS[type]} ${subject}` : subject
 }
 
 const run = (): void => {

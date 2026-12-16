@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { COMMIT_EMOJIS, decoratedSubject, subjectProblems } from "~/scripts/commit-msg"
-import { squashTitle } from "~/scripts/enqueue-pr"
+import { COMMIT_EMOJIS, decoratedSubject, subjectProblems } from "~/src/platform/commit-message"
 
 const ALLOWED_TYPES = `Allowed types: ${Object.keys(COMMIT_EMOJIS).join(", ")}`
 
@@ -37,17 +36,5 @@ describe("subjectProblems", () => {
 
   it("names a type the hook has no emoji for", () => {
     expect(subjectProblems("wip: shard the browser suite")).toStrictEqual(['Unknown commit type: "wip"', ALLOWED_TYPES])
-  })
-})
-
-describe("squashTitle", () => {
-  it("gives a pull request title the emoji the commit hook would, which the merge queue's squash commit then carries", () => {
-    expect(squashTitle("ci: test pull requests together in the merge queue ")).toBe("⚙️ ci: test pull requests together in the merge queue")
-  })
-
-  it("keeps a title that already has its emoji", () => {
-    expect(squashTitle("⚙️ ci: test pull requests together in the merge queue")).toBe(
-      "⚙️ ci: test pull requests together in the merge queue",
-    )
   })
 })

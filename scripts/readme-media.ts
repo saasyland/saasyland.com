@@ -302,7 +302,12 @@ const frameAt = async (page: Page, deadline: number): Promise<void> => {
   }, deadline)
 }
 
-const pageClock = (page: Page): Promise<number> => page.evaluate(() => performance.now())
+const pageClock = (page: Page): Promise<number> =>
+  page.evaluate(() => {
+    const { promise, resolve } = Promise.withResolvers<number>()
+    requestAnimationFrame(resolve)
+    return promise
+  })
 
 const finishedAnimations = async (page: Page): Promise<void> => {
   await page.evaluate(() =>
@@ -430,7 +435,7 @@ const recordTour = async (browser: Browser, baseUrl: string, frames: string): Pr
   await mapInSequence(range(Math.round(plan.duration * TOUR.FPS)), async (frame) => {
     const time = frame / TOUR.FPS
     await scrollTo(page, scrollAt(plan, time))
-    await frameAt(page, started + time * TOUR.SLOW_MOTION * MILLISECONDS_PER_SECOND)
+    await frameAt(page, started + time * MILLISECONDS_PER_SECOND)
     await saveFrame(await page.screenshot(), framePath(frames, frame), [])
   })
   await page.close()
@@ -487,16 +492,17 @@ const cursorOverlay = (pointer: Point, pressed: boolean, ripple: number): Buffer
 
 const film = async ({ frames, page, session }: Camera, reel: Reel, { pressed, seconds, to }: Shot): Promise<Reel> => {
   const count = Math.round(seconds * TOUR.FPS)
-  const started = await pageClock(page)
 
   await session.send("Animation.setPlaybackRate", { playbackRate: 1 / TOUR.SLOW_MOTION })
+  const started = await pageClock(page)
+
   await mapInSequence(range(count), async (index) => {
     const progress = easeInOutSine((index + 1) / count)
     const pointer = { x: between(reel.pointer.x, to.pointer.x, progress), y: between(reel.pointer.y, to.pointer.y, progress) }
     const time = index / TOUR.FPS
     await page.mouse.move(pointer.x, pointer.y)
     await scrollTo(page, between(reel.top, to.top, progress))
-    await frameAt(page, started + time * TOUR.SLOW_MOTION * MILLISECONDS_PER_SECOND)
+    await frameAt(page, started + time * MILLISECONDS_PER_SECOND)
     const ripple = (reel.clock + time - reel.clicked) / CURSOR.RIPPLE.SECONDS
     await saveFrame(await page.screenshot(), framePath(frames, reel.frame + index), [cursorOverlay(pointer, pressed, ripple)])
   })

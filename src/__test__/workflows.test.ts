@@ -9,6 +9,12 @@ import { FEATURE_SCENARIO } from "~/src/platform/features/features"
 import { importClosure, importSpecifiers } from "~/src/platform/testing/lib/import-closure"
 import { UPDATES_REPORT_MODE } from "~/src/platform/toolchain/dependencies"
 import { COMMIT, RELEASE_TAG, actionReferences, workflowPaths } from "~/src/platform/toolchain/github-actions"
+import {
+  PLAYWRIGHT_DISTRIBUTION,
+  PLAYWRIGHT_IMAGE_OUTPUT,
+  declaredPlaywrightImage,
+  playwrightImage,
+} from "~/src/platform/toolchain/playwright-image"
 
 import { POLAR_SERVER } from "~/src/integrations/polar/polar.boot"
 
@@ -16,7 +22,6 @@ import { DEPLOYED_HOSTS, ENVIRONMENT } from "~/src/modules/_core/constants/api"
 import { LICENSE_TIERS } from "~/src/modules/license/license.constants"
 
 import { CLI_TEST_LICENSE_KEY_SECRET } from "~/e2e/deployed/cli-journey"
-import { PLAYWRIGHT_DISTRIBUTION, PLAYWRIGHT_IMAGE_OUTPUT, declaredPlaywrightImage, playwrightImage } from "~/scripts/playwright-image"
 
 const REMOTION_WORKFLOW = ".github/workflows/remotion.yml"
 const DEPLOY_WORKFLOW = ".github/workflows/deploy-reusable.yml"
@@ -337,7 +342,7 @@ describe("the jobs that drive a browser", () => {
     expect(image).toContain(NAME_IMAGE)
     expect(image).toContain(IMAGE_OUTPUT)
     expect(image).toContain(
-      "sparse-checkout: |\n            package.json\n            scripts/playwright-image.ts\n            tsconfig.json\n",
+      "sparse-checkout: |\n            package.json\n            scripts/playwright-image.ts\n            src/platform/toolchain/playwright-image.ts\n            tsconfig.json\n",
     )
     expect(job).toContain(needs)
     expect(job).toContain(IMAGE_CONTAINER)

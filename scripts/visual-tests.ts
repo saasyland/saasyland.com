@@ -12,10 +12,10 @@ import {
   scriptArguments,
   systemExecutable,
 } from "~/src/platform/executables"
+import { PLAYWRIGHT_DISTRIBUTION, PLAYWRIGHT_IMAGE, playwrightImage } from "~/src/platform/toolchain/playwright-image"
 
 import { VISUAL_BROWSER_VARIABLE, VISUAL_PROJECT } from "~/e2e/data/visual"
 import { PLAYWRIGHT_CONFIG_DIRECTORY, SERVER_URL } from "~/e2e/playwright.config"
-import { PLAYWRIGHT_DISTRIBUTION, PLAYWRIGHT_IMAGE, playwrightImage } from "~/scripts/playwright-image"
 
 const VISUAL_BROWSER = {
   PORT: 3000,

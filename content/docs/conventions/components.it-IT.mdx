@@ -103,6 +103,10 @@ I componenti React Aria definiscono lo stile del loro anello di focus con le var
 
 Dopo un cambio di pagina, `src/lib/navigation-focus.ts` sposta il focus dal link premuto al `<main>` della nuova pagina, che `globals.css` lascia senza anello, così un tasto premuto dopo non disegna alcun anello attorno a un link dell’intestazione e uno screen reader parte dal nuovo contenuto.
 
+## Un overlay che si chiude lascia passare le pressioni
+
+React Aria tiene nella pagina un popover, un menu, un tooltip o una finestra di dialogo finché la sua animazione di uscita non è finita, e fino ad allora il livello che si chiude riceve ancora le pressioni, anche se non si vede più. Una pressione fatta in quel momento finisce sul livello invece che sul controllo sottostante: nella finestra di rimborso di un ordine, premere Rimborsa subito dopo aver scelto un motivo sceglieva Altro, l’ultima opzione dell’elenco, che stava sopra il pulsante. Per questo ogni overlay in `src/presentation/components/shadcn/` aggiunge `data-exiting:pointer-events-none` accanto alla sua animazione di uscita, e un nuovo overlay fa lo stesso. `e2e/specs/closing-overlays.spec.ts` ferma l’elenco dei motivi della finestra di rimborso mentre si chiude, preme Rimborsa attraverso l’elenco e verifica che il motivo scelto resti e che il rimborso venga inviato.
+
 ## Provider
 
 Un provider il cui valore cambia dopo l’idratazione non avvolge mai un `<Outlet />` di route. Viene montato accanto ai componenti che lo consumano:

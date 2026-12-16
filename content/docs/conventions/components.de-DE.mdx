@@ -104,6 +104,10 @@ React-Aria-Komponenten gestalten ihren Fokusring mit `data-focus-visible:`-Varia
 
 Nach einem Seitenwechsel verschiebt `src/lib/navigation-focus.ts` den Fokus vom gedrückten Link auf das `<main>` der neuen Seite, das `globals.css` ohne Ring lässt, sodass eine danach gedrückte Taste keinen Ring um einen Link der Kopfzeile zeichnet und ein Screenreader beim neuen Inhalt beginnt.
 
+## Ein Overlay, das sich schließt, lässt Drücke durch
+
+React Aria lässt ein Popover, ein Menü, einen Tooltip oder einen Dialog auf der Seite, bis seine Ausblendanimation beendet ist, und bis dahin nimmt die Ebene, die sich schließt, noch Drücke an, obwohl sie nicht mehr zu sehen ist. Ein Druck in diesem Moment trifft die Ebene statt des Bedienelements darunter: Im Erstattungsdialog einer Bestellung wählte ein Druck auf „Erstatten“ kurz nach der Wahl eines Grundes „Sonstiges“, die letzte Option der Liste, die über dem Button lag. Deshalb ergänzt jedes Overlay in `src/presentation/components/shadcn/` seine Ausblendanimation um `data-exiting:pointer-events-none`, und ein neues Overlay macht es genauso. `e2e/specs/closing-overlays.spec.ts` hält die Grundliste des Erstattungsdialogs beim Schließen an, drückt durch sie hindurch auf „Erstatten“ und prüft, dass der gewählte Grund bleibt und die Erstattung gesendet wird.
+
 ## Provider
 
 Ein Provider, dessen Wert sich nach der Hydration ändert, umschließt nie ein Routen-`<Outlet />`. Er wird neben den Komponenten eingebunden, die ihn nutzen:

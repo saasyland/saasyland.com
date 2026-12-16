@@ -104,6 +104,10 @@ Os componentes do React Aria estilizam o seu anel de foco com variantes `data-fo
 
 Depois de uma troca de página, `src/lib/navigation-focus.ts` move o foco do link pressionado para o `<main>` da nova página, que o `globals.css` deixa sem anel, então uma tecla pressionada depois não desenha anel em volta de um link do cabeçalho e um leitor de tela começa pelo conteúdo novo.
 
+## Uma sobreposição que está fechando deixa os toques passarem
+
+O React Aria mantém um popover, um menu, um tooltip ou uma caixa de diálogo na página até a animação de saída terminar, e até lá a camada que está fechando ainda recebe os toques, embora já não apareça. Um toque feito nesse momento cai na camada, e não no controle que está embaixo: na caixa de reembolso de um pedido, apertar Reembolsar logo depois de escolher um motivo escolhia Outro, a última opção da lista, que ficava sobre o botão. Por isso, cada sobreposição em `src/presentation/components/shadcn/` acrescenta `data-exiting:pointer-events-none` ao lado da sua animação de saída, e uma sobreposição nova faz o mesmo. `e2e/specs/closing-overlays.spec.ts` segura a lista de motivos da caixa de reembolso enquanto ela fecha, aperta Reembolsar através dela e verifica que o motivo escolhido continua e que o reembolso é enviado.
+
 ## Providers
 
 Um provider cujo valor muda depois da hidratação nunca envolve um `<Outlet />` de rota. Ele é montado ao lado dos componentes que o consomem:

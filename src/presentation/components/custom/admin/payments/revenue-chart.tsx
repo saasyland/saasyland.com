@@ -8,14 +8,13 @@ import { PERIOD_DAYS, type Period, type TimeBucket } from "~/src/modules/_core/c
 import type { Order } from "~/src/modules/order/order.types"
 import { revenueQuery } from "~/src/modules/order/use-cases/get-revenue"
 
-import { REVENUE_SUMMARY } from "~/src/data/payments"
-
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "~/src/presentation/components/shadcn/empty"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/src/presentation/components/shadcn/tabs"
 
 import { TimeSeriesChart } from "~/src/presentation/components/custom/admin/dashboard/time-series-chart"
 import { ViewAllLink } from "~/src/presentation/components/custom/admin/dashboard/view-all-link"
+import { REVENUE_SUMMARY } from "~/src/presentation/components/custom/admin/payments/revenue-chart-pending"
 
 import { ROUTES } from "~/src/routes"
 

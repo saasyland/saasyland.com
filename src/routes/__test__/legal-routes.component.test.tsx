@@ -18,7 +18,7 @@ import { Route as TermsRoute } from "~/src/routes/_site._marketing.terms"
 import { AFFILIATE_PORTAL_URL, AFFILIATE_TERMS } from "~/src/data/affiliates"
 import { CLI_GENERATION_VALUES } from "~/src/data/cli"
 import { FEATURE_STATUS, type FeatureStatus } from "~/src/data/navigation.constants"
-import { SIDEBAR_COOKIE } from "~/src/data/sidebar"
+import { SIDEBAR_COOKIE } from "~/src/presentation/theme/sidebar"
 
 import affiliates from "~/messages/en-US/pages.legal.affiliates.json"
 import licence from "~/messages/en-US/pages.legal.licence.json"

@@ -30,7 +30,7 @@ import { uploadCourseCoverMutation } from "~/src/modules/course/use-cases/upload
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 import { useFileSize } from "~/src/hooks/use-file-size"
 
-import { TEXT_SEPARATOR } from "~/src/data/typography"
+import { TEXT_SEPARATOR } from "~/src/presentation/theme/typography"
 
 import { encodeImages } from "~/src/lib/image-encoding"
 

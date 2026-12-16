@@ -103,7 +103,7 @@ oxlint also runs SonarSource's rules for JavaScript and TypeScript, from `eslint
 
 `eslint-plugin-sonarjs` is a development dependency of the website, which `bun install` installs with the others under the same [release age](/docs/conventions/dependencies#release-age). It reads the TypeScript compiler API through `ts-api-utils`, which TypeScript 7, the website's version, no longer ships, so the plugin depends on a TypeScript 6 of its own. Bun's isolated linker gives every package the versions it declares, so the plugin loads that TypeScript 6 while the website keeps TypeScript 7 ([Dependencies](/docs/conventions/dependencies#upgrading)).
 
-`src/data/sonar.ts` lists what runs: `SONAR_RULES`, the recommended rules that need no type information, and `SONAR_TYPE_AWARE_RULES`, what covers each recommended rule that needs it. `vite.config.ts` turns the rules on from those lists, and `scripts/sonar-lint-plugin.ts`, which loads the plugin for oxlint, refuses to load when the plugin's recommended set differs from them, so a new release that adds or drops a rule fails the lint run until the lists follow.
+`scripts/sonar.ts` lists what runs: `SONAR_RULES`, the recommended rules that need no type information, and `SONAR_TYPE_AWARE_RULES`, what covers each recommended rule that needs it. `vite.config.ts` turns the rules on from those lists, and `scripts/sonar-lint-plugin.ts`, which loads the plugin for oxlint, refuses to load when the plugin's recommended set differs from them, so a new release that adds or drops a rule fails the lint run until the lists follow.
 
 ### Rules that need type information [#rules-that-need-type-information]
 

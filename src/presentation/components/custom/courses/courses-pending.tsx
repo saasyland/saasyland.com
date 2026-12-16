@@ -7,7 +7,7 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 import type { Course } from "~/src/modules/course/course.types"
 import { currentCoursesQuery } from "~/src/modules/course/use-cases/get-current-courses"
 
-import { SECTION_CLASSES } from "~/src/data/marketing"
+import { SECTION_CLASSES } from "~/src/presentation/theme/layout"
 
 import { Card, CardAction, CardContent, CardHeader } from "~/src/presentation/components/shadcn/card"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"

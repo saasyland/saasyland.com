@@ -7,10 +7,9 @@ import { isRole } from "~/src/integrations/better-auth/auth.roles"
 import type { User } from "~/src/modules/user/user.types"
 import { getUserStatus } from "~/src/modules/user/user.utils"
 
-import { ADMIN_USER_DETAILS } from "~/src/data/admin"
-
 import { Card, CardContent, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 
+import { ADMIN_USER_DETAILS } from "~/src/presentation/components/custom/admin/auth-pending"
 import { UserStatusBadge } from "~/src/presentation/components/custom/admin/users/user-status-badge"
 
 type UserDetail = (typeof ADMIN_USER_DETAILS)[number]

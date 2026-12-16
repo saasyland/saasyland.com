@@ -1,7 +1,7 @@
 import { expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
-import { AUDIT_EXCEPTIONS } from "~/src/data/dependency-audit"
+import { AUDIT_EXCEPTIONS } from "~/scripts/dependency-audit"
 
 const GITHUB_ADVISORY = /^GHSA(?:-[23456789cfghjmpqrvwx]{4}){3}$/u
 

@@ -21,7 +21,7 @@ import { moveLessonAttachmentMutation } from "~/src/modules/lesson-attachment/us
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 import { useFileSize } from "~/src/hooks/use-file-size"
 
-import { TEXT_SEPARATOR } from "~/src/data/typography"
+import { TEXT_SEPARATOR } from "~/src/presentation/theme/typography"
 
 import { cn } from "~/src/lib/cn"
 

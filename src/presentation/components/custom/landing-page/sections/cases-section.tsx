@@ -3,7 +3,8 @@ import type { JSX } from "react"
 import { ArrowRight, ArrowUpRight } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { COURSE_PLATFORM_VALUES, PRODUCT_CASES, PRODUCT_CASE_STATUS, SECTION_CLASSES } from "~/src/data/marketing"
+import { COURSE_PLATFORM_VALUES, PRODUCT_CASES, PRODUCT_CASE_STATUS } from "~/src/data/marketing"
+import { SECTION_CLASSES } from "~/src/presentation/theme/layout"
 
 import { cn } from "~/src/lib/cn"
 

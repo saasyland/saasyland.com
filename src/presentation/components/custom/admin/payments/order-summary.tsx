@@ -5,10 +5,9 @@ import { useTranslations } from "use-intl/react"
 
 import type { Order } from "~/src/modules/order/order.types"
 
-import { ORDER_MIRROR_DETAILS } from "~/src/data/payments"
-
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 
+import { ORDER_MIRROR_DETAILS } from "~/src/presentation/components/custom/admin/payments-pending"
 import { useDiscountLabel } from "~/src/presentation/components/custom/admin/payments/order-columns"
 import { MoneyAmount } from "~/src/presentation/components/custom/billing/money-amount"
 

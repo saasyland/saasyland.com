@@ -1,7 +1,6 @@
 import { resolve } from "node:path"
 import { type PluginOption, type UserConfig, defineConfig, lazyPlugins, loadEnv } from "vite-plus"
 
-import { FORMAT_OPTIONS } from "./src/data/format.ts"
 import {
   LINT_EXCEPTIONS,
   LINT_SCOPE,
@@ -9,10 +8,8 @@ import {
   type LintException,
   type LintOption,
   type LintScope,
-} from "./src/data/lint-exceptions.ts"
-import { LOCAL_SERVER, LOCAL_STATE } from "./src/data/local-server.ts"
-import { SONAR_LINTED_RULES, SONAR_PLUGIN, SONAR_STAND_IN_RULES } from "./src/data/sonar.ts"
-import { BUILD_FILES_DIRECTORY } from "./src/data/static-files.ts"
+} from "./scripts/lint-exceptions.ts"
+import { SONAR_LINTED_RULES, SONAR_PLUGIN, SONAR_STAND_IN_RULES } from "./scripts/sonar.ts"
 import { fumadocsVitePlugins } from "./src/integrations/fumadocs/fumadocs.vite.ts"
 import { polarVitePlugins } from "./src/integrations/polar/polar.vite.ts"
 import { i18nVitePlugins } from "./src/integrations/use-intl/i18n.vite.ts"
@@ -20,6 +17,9 @@ import { zodVitePlugins } from "./src/integrations/zod/zod.vite.ts"
 import { shouldPrerender } from "./src/lib/prerender.ts"
 import { isWorkspaceRoute } from "./src/lib/workspace-routes.ts"
 import { ENVIRONMENT } from "./src/modules/_core/constants/api.ts"
+import { FORMAT_OPTIONS } from "./src/modules/_core/constants/format.ts"
+import { LOCAL_SERVER, LOCAL_STATE } from "./src/platform/local-server.ts"
+import { BUILD_FILES_DIRECTORY } from "./src/platform/static-files.ts"
 
 const projectRoot = import.meta.dirname
 

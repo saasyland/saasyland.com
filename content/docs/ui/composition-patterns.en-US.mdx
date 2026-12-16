@@ -32,7 +32,7 @@ const AppLayout = (): JSX.Element => {
 }
 ```
 
-The content area scrolls instead of the window, so it carries `data-page-scroller`; see [Scrollbars](/docs/ui/theme#scrollbars). It also carries `data-scroll-restoration-id`, `WORKSPACE_SCROLL_RESTORATION_ID` from `src/data/workspace.ts`, which the router names in `scrollToTopSelectors`: a link opens the next page at the top of the content area, as it would for the window, and Back restores the offset the reader left under that id. Its classes come from `src/data/workspace.ts`, which the admin layout and both layout skeletons read too, so the two workspaces share one frame.
+The content area scrolls instead of the window, so it carries `data-page-scroller`; see [Scrollbars](/docs/ui/theme#scrollbars). It also carries `data-scroll-restoration-id`, `WORKSPACE_SCROLL_RESTORATION_ID` from `src/presentation/theme/layout.ts`, which the router names in `scrollToTopSelectors`: a link opens the next page at the top of the content area, as it would for the window, and Back restores the offset the reader left under that id. Its classes come from `src/presentation/theme/layout.ts`, which the admin layout and both layout skeletons read too, so the two workspaces share one frame.
 
 A server function used by one route only may be defined in that route file with `createServerFn`.
 

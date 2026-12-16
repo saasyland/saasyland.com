@@ -1,6 +1,5 @@
 import type { JSX } from "react"
 
-import { Link } from "@tanstack/react-router"
 import { Check, Play } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
@@ -10,14 +9,13 @@ import { LESSON_ACCESS } from "~/src/modules/lesson/lesson.constants"
 
 import { useCourseAccessNames } from "~/src/hooks/use-course-access-names"
 
-import { CTA_CLASSES } from "~/src/data/cta"
-
 import { cn } from "~/src/lib/cn"
 import { wholeMinutes } from "~/src/lib/duration"
 
 import { CourseCover } from "~/src/presentation/components/custom/courses/course-cover"
 import { RecordingNow } from "~/src/presentation/components/custom/courses/course-facts"
 import { ConfirmEmailLink, SignInInstead, UnlockLink } from "~/src/presentation/components/custom/courses/locked-lesson"
+import { CtaLink } from "~/src/presentation/components/custom/cta-link"
 
 const PANEL_COVER_SIZES = "(min-width: 64rem) 23rem, calc(100vw - 3rem)"
 
@@ -75,14 +73,14 @@ const PanelActions = ({ data }: { readonly data: Course["page"] }): JSX.Element 
   return (
     <div className="mt-5 flex flex-col gap-3">
       {next !== undefined && (
-        <Link
-          className={cn({ [CTA_CLASSES.PRIMARY]: !hasLockedLessons, [CTA_CLASSES.SECONDARY]: hasLockedLessons })}
+        <CtaLink
+          variant={hasLockedLessons ? "secondary" : "primary"}
           params={{ course: data.course.slug, lesson: next.slug }}
           to="/courses/$course/$lesson"
         >
           <Play aria-hidden className="size-3.5 fill-current" strokeWidth={0} />
           {lessons.some((lesson) => lesson.completed) ? t("continue", { title: next.title }) : t("start")}
-        </Link>
+        </CtaLink>
       )}
       {hasLockedLessons && <PanelUnlock viewer={data.viewer} />}
     </div>

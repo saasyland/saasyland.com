@@ -14,8 +14,6 @@ import { revokeSessionMutation } from "~/src/modules/session/use-cases/revoke-se
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
-import { SETTINGS_ACTIONS_CLASS, SETTINGS_ROW_CLASS } from "~/src/data/auth"
-
 import {
   AlertDialog,
   AlertDialogAction,
@@ -29,6 +27,8 @@ import {
 import { Badge } from "~/src/presentation/components/shadcn/badge"
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldContent, FieldDescription, FieldTitle } from "~/src/presentation/components/shadcn/field"
+
+import { SETTINGS_ACTIONS_CLASS, SETTINGS_ROW_CLASS } from "~/src/presentation/components/custom/settings/settings-section"
 
 export const useSessionDeviceName = (): ((session: { readonly userAgent?: string | null | undefined }) => string) => {
   const t = useTranslations("auth.security.sessions")

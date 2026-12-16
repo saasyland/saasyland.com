@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test"
 
-import { LOCAL_SERVER_ORIGIN } from "~/src/data/local-server"
+import { LOCAL_SERVER_ORIGIN } from "~/src/platform/local-server"
 import { SESSION_EXPIRED_CODE } from "~/src/integrations/better-auth/auth.errors"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { SESSION_STALE_TIME_MS } from "~/src/modules/session/session.constants"

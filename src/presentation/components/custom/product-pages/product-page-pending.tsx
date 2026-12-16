@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { SECTION_CLASSES } from "~/src/data/marketing"
+import { SECTION_CLASSES } from "~/src/presentation/theme/layout"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 

@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { SECURITY_TXT_FIELD } from "~/src/modules/_core/constants/security-txt"
+import { SECURITY_TXT_EXPIRES, SECURITY_TXT_FIELD, SECURITY_TXT_LANGUAGES } from "~/src/modules/_core/constants/security-txt"
 import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
-
-import { SECURITY_TXT_EXPIRES, SECURITY_TXT_LANGUAGES } from "~/src/data/security"
 
 import { SECURITY_TXT_CONTENT } from "~/src/lib/security-txt"
 

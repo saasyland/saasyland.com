@@ -2,8 +2,6 @@ import type { JSX } from "react"
 
 import { useCanOpen, usePermits } from "~/src/hooks/use-permissions"
 
-import { ADMIN_USER_DETAILS, AUDIT_LOG_COLUMN_SIZES, INVITATION_COLUMN_SIZES, USER_COLUMN_SIZES } from "~/src/data/admin"
-import { DATA_GRID_ACTIONS_SIZE } from "~/src/data/data-grid"
 import { ADMIN_DASHBOARD_ACTIONS } from "~/src/data/navigation"
 
 import { Card, CardContent, CardHeader } from "~/src/presentation/components/shadcn/card"
@@ -15,9 +13,38 @@ import { DashboardPanelsPending } from "~/src/presentation/components/custom/adm
 import { DashboardStatsPending } from "~/src/presentation/components/custom/admin/dashboard/stats"
 import { RowActionPending } from "~/src/presentation/components/custom/admin/pending-blocks"
 import { UserProfileSectionsPending } from "~/src/presentation/components/custom/admin/users/user-profile-sections-pending"
-import { DataGridPending } from "~/src/presentation/components/custom/data-grid-pending"
+import { DATA_GRID_ACTIONS_SIZE, DataGridPending } from "~/src/presentation/components/custom/data-grid-pending"
 import { PageHeaderPending } from "~/src/presentation/components/custom/page-header"
 import { SettingsSectionsPending } from "~/src/presentation/components/custom/settings/settings-pending"
+
+export const ADMIN_USER_DETAILS = ["role", "status", "emailVerified", "twoFactorEnabled", "timezone", "createdAt", "updatedAt"] as const
+
+export const USER_COLUMN_SIZES = {
+  createdAt: 272,
+  emailVerified: 168,
+  role: 136,
+  status: 144,
+  timezone: 248,
+  twoFactorEnabled: 184,
+  updatedAt: 272,
+  user: 280,
+} as const
+
+export const AUDIT_LOG_COLUMN_SIZES = {
+  account: 240,
+  action: 200,
+  country: 152,
+  createdAt: 232,
+  details: 248,
+} as const
+
+export const INVITATION_COLUMN_SIZES = {
+  date: 192,
+  email: 264,
+  invitedBy: 192,
+  role: 128,
+  status: 144,
+} as const
 
 export const AdminDashboardPending = (): JSX.Element => {
   const canOpen = useCanOpen()

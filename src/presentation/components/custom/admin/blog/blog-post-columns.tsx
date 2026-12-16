@@ -11,12 +11,11 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { localize } from "~/src/modules/_core/utils/localized-text"
 
-import { BLOG_POST_COLUMN_SIZES } from "~/src/data/admin-blog"
-
 import type { BlogPostRow } from "~/src/lib/blog-posts"
 
 import { DropdownMenuItem } from "~/src/presentation/components/shadcn/dropdown-menu"
 
+import { BLOG_POST_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/blog-pending"
 import type { DataGridColumn } from "~/src/presentation/components/custom/data-grid"
 import { RowMenu } from "~/src/presentation/components/custom/row-menu"
 

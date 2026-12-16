@@ -64,7 +64,7 @@ Vite プラグインのエントリーには、プラグインのパッケージ
 ## 型
 
 - Git が無視する `.cloudflare/types/index.d.ts` は、`bun run typegen`（`vp exec cf workers types --mode development`）と、すべての `vp dev` と `vp build` が生成します。このファイルは `cloudflare.config.ts` から `Cloudflare.Env` を推論します。`ASSETS` を含むすべてのバインディング、すべてのシークレットと変数が含まれ、`AFFONSO_PROGRAM_ID` のように一部のモードだけが宣言するバインディングは省略可能になります。
-- 機能が `src/types/<feature>.d.ts` で宣言するのは、`cloudflare.config.ts` で表現できないものだけです。`polar.d.ts` は `POLAR_SERVER` の 2 つの値、`repository-facts.d.ts` は `virtual:repository-facts` と `virtual:repository-tables` のモジュール、`content-indexes.d.ts` は `virtual:content-indexes`、`virtual:docs-search`、`virtual:changelog-pages` モジュールを宣言します。`use-intl.d.ts` は use-intl のメッセージとフォーマットの型を登録し、`src/types/vite-env.d.ts` はビルドが読む `import.meta.env` の値 `VITE_GITHUB_TEST_STAR_COUNT` を宣言します。
+- `src/types/` は、どのベンダーのフォルダーにも属さないものを宣言します。`repository-facts.d.ts` は `virtual:repository-facts` と `virtual:repository-tables` モジュール、`content-indexes.d.ts` は `virtual:content-indexes`、`virtual:docs-search`、`virtual:changelog-pages` モジュール、`vite-env.d.ts` はビルドが読む `import.meta.env` の値 `VITE_GITHUB_TEST_STAR_COUNT` を宣言します。ベンダーの宣言は `src/integrations` のそのベンダーのフォルダーに置きます。`polar/polar.env.d.ts` は `cloudflare.config.ts` では表現できない `POLAR_SERVER` の 2 つの値への絞り込みを、`use-intl/use-intl.d.ts` は use-intl のメッセージとフォーマットの型の登録を行います。
 - `src/types/router.d.ts` は、nonce を運ぶ TanStack Start のリクエストコンテキストと、`staticData.namespaces` ルートオプションに型を付けます。ルーターの型は、TanStack Router が生成する `src/routeTree.gen.ts` が一度だけ登録します。
 
 ## platform フォルダー
@@ -75,6 +75,8 @@ Vite プラグインのエントリーには、プラグインのパッケージ
 - `executables.ts`：スクリプトが起動するプログラム。パッケージのバイナリかシステムディレクトリへの絶対パスとして解決します
 - `deployment.ts`：`LIVE_SITE_CHECKS` と、デプロイ後にそれらをリクエストする `verifyDeployment`
 - `missing-file-recovery.ts`：デプロイがまだすべての Cloudflare の拠点に届いておらず、ページのビルドファイルが見つからないときに、ページを一度だけ再読み込みするインラインスクリプト
+- `local-server.ts`：ローカルサーバーのホストとポート、テストサーバーのポート、ローカル状態のフォルダーとバージョン、ローカルサーバーとテストサーバーが応答するホスト
+- `static-files.ts`：ビルドファイル、フォント、画像、メディアのパス、ブラウザーが 1 年間保持してよいファイル、ページが欠けたビルドファイルを再試行する回数と間隔
 - `testing/`：後述するテストランタイム
 
 ## テストランタイムの配線

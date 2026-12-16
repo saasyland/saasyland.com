@@ -1,10 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { appHostsForMode } from "~/src/platform/hosts"
+import { LOCAL_SERVER, LOCAL_SERVER_ORIGIN, TEST_SERVER_PORTS } from "~/src/platform/local-server"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
-
-import { LOCAL_SERVER, LOCAL_SERVER_ORIGIN, TEST_SERVER_PORTS } from "~/src/data/local-server"
 
 import playwrightConfig from "~/playwright.config"
 import viteConfig from "~/vite.config"

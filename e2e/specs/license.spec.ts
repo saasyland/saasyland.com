@@ -3,7 +3,7 @@ import assert from "node:assert/strict"
 import type { Page } from "@playwright/test"
 import { API_ENDPOINT, API_ERROR } from "@saasyland/stack/api"
 
-import { LOCAL_SERVER_ORIGIN } from "~/src/data/local-server"
+import { LOCAL_SERVER_ORIGIN } from "~/src/platform/local-server"
 import { POLAR_ORGANIZATION_SLUG } from "~/src/integrations/polar/polar.constants"
 import { POLAR_DASHBOARD_HOSTS } from "~/src/integrations/polar/polar.boot"
 

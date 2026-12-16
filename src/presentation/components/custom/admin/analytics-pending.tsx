@@ -1,6 +1,5 @@
 import type { JSX } from "react"
 
-import { DASHBOARD_COLUMN_SIZES } from "~/src/data/admin"
 import {
   ANALYTICS_RANGES,
   CHURN_FIGURES,
@@ -17,6 +16,13 @@ import { GridPanelPending } from "~/src/presentation/components/custom/admin/das
 import { TimeSeriesChartPending } from "~/src/presentation/components/custom/admin/dashboard/time-series-chart-pending"
 import { DataGridPending } from "~/src/presentation/components/custom/data-grid-pending"
 import { PageHeaderPending } from "~/src/presentation/components/custom/page-header"
+
+export const DASHBOARD_COLUMN_SIZES = {
+  count: 184,
+  date: 176,
+  name: 256,
+  user: 280,
+} as const
 
 const CountPending = (): JSX.Element => <Skeleton className="ml-auto h-lh w-10 scale-y-70 text-sm" />
 

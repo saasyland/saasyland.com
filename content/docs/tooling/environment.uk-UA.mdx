@@ -44,7 +44,7 @@ metaDescription: "Чотири режими cloudflare.config.ts, прив’я�
 
 Під час розробки використовуються лише локальні прив'язки, тож `bun run dev` ніколи не торкається даних preview чи продакшну; [База даних](/docs/tooling/database#three-databases) пояснює, чому кожна прив'язка локальна. Поки працює dev-сервер, Local Explorer за адресою `/cdn-cgi/local/explorer` на <RepositoryFact name="devServerOrigin" /> показує локальні дані D1, KV і R2. Курси однакові в кожному середовищі: `bun run db:seed:local` імпортує програму курсів локально, а `bun run courses:sync:preview` копіює опубліковані курси production на preview ([Дані курсів у кожному середовищі](/docs/tooling/database#course-data-in-each-environment)).
 
-Тип `env`, `Cloudflare.Env`, виводиться з `cloudflare.config.ts`. `bun run typegen`, а також кожен `vp dev` і `vp build` записують його разом із типами середовища виконання Workers у `.cloudflare/types/index.d.ts`, який Git ігнорує, тож змінена прив'язка не потребує жодного додаткового кроку. `src/types/polar.d.ts` звужує `POLAR_SERVER` до двох його значень.
+Тип `env`, `Cloudflare.Env`, виводиться з `cloudflare.config.ts`. `bun run typegen`, а також кожен `vp dev` і `vp build` записують його разом із типами середовища виконання Workers у `.cloudflare/types/index.d.ts`, який Git ігнорує, тож змінена прив'язка не потребує жодного додаткового кроку. `src/integrations/polar/polar.env.d.ts` звужує `POLAR_SERVER` до двох його значень.
 
 ## Тести
 

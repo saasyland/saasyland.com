@@ -32,7 +32,7 @@ bun run test:journey
 
 ## Конфігурація [#configuration]
 
-`playwright.config.ts` запускає специфікації з `e2e/specs/`, визначає проєкти `chromium` (Desktop Chrome) і `webkit` (Desktop Safari) та використовує `PLAYWRIGHT_BASE_URL` або <RepositoryFact name="localServerOrigin" /> (`LOCAL_SERVER_ORIGIN` з `src/data/local-server.ts`). Локально команда вебсервера запускає `db:reset:test`, `build:test` і `start:test` та повторно використовує сервер, який уже відповідає за цією адресою. У CI збірку готує одне завдання, кожен із <RepositoryFact name="e2eShards" /> шардів, між якими розподілено набір тестів, розпаковує її, а Playwright лише запускає сервер ([CI/CD](/docs/testing/ci#checks)).
+`playwright.config.ts` запускає специфікації з `e2e/specs/`, визначає проєкти `chromium` (Desktop Chrome) і `webkit` (Desktop Safari) та використовує `PLAYWRIGHT_BASE_URL` або <RepositoryFact name="localServerOrigin" /> (`LOCAL_SERVER_ORIGIN` з `src/platform/local-server.ts`). Локально команда вебсервера запускає `db:reset:test`, `build:test` і `start:test` та повторно використовує сервер, який уже відповідає за цією адресою. У CI збірку готує одне завдання, кожен із <RepositoryFact name="e2eShards" /> шардів, між якими розподілено набір тестів, розпаковує її, а Playwright лише запускає сервер ([CI/CD](/docs/testing/ci#checks)).
 
 | Параметр                          | Локально                                         | CI                                               |
 | --------------------------------- | ------------------------------------------------ | ------------------------------------------------ |
@@ -47,7 +47,7 @@ bun run test:journey
 
 ## Запуск поряд з іншими worktree [#running-beside-other-worktrees]
 
-Тестова збірка приймає запити лише від хостів, яким довіряє в режимі тестування, бо Better Auth і посилання розсилки перевіряють хост запиту: <RepositoryFact name="localHosts" />, а також `127.0.0.1` і `localhost` на портах від <RepositoryFact name="testServerFirstPort" /> до <RepositoryFact name="testServerLastPort" />, які задає `TEST_SERVER_PORTS` у `src/data/local-server.ts`. На будь-якому іншому порту сторінки входу й курсів не працюють, тому `playwright.config.ts` зупиняється ще до збірки, коли `PLAYWRIGHT_BASE_URL` вказує інший хост.
+Тестова збірка приймає запити лише від хостів, яким довіряє в режимі тестування, бо Better Auth і посилання розсилки перевіряють хост запиту: <RepositoryFact name="localHosts" />, а також `127.0.0.1` і `localhost` на портах від <RepositoryFact name="testServerFirstPort" /> до <RepositoryFact name="testServerLastPort" />, які задає `TEST_SERVER_PORTS` у `src/platform/local-server.ts`. На будь-якому іншому порту сторінки входу й курсів не працюють, тому `playwright.config.ts` зупиняється ще до збірки, коли `PLAYWRIGHT_BASE_URL` вказує інший хост.
 
 `PLAYWRIGHT_BASE_URL` — єдине налаштування, що обирає порт: Playwright відкриває цю адресу й запускає `start:test` на її порту. Коли інші worktree одночасно запускають свої набори тестів, дайте кожному worktree власний порт із діапазону. Перевірте, що на ньому ніщо не слухає, і запустіть набір там:
 

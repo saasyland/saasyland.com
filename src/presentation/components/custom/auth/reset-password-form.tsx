@@ -19,7 +19,7 @@ import { verificationZodSchemas } from "~/src/modules/verification/verification.
 import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
-import { AUTH_FIELD_CLASSES } from "~/src/data/auth"
+import { AUTH_FIELD_CLASSES } from "~/src/presentation/theme/auth-forms"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldLabel } from "~/src/presentation/components/shadcn/field"

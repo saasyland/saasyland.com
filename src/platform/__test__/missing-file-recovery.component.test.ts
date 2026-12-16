@@ -1,10 +1,9 @@
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test"
 
 import { MISSING_FILE_RECOVERY, missingFileRecoveryScript, recoverMissingFiles } from "~/src/platform/missing-file-recovery"
+import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-
-import { BUILD_FILES_PATH_PREFIX } from "~/src/data/static-files"
 
 const absolute = (path: string): string => new URL(path, document.baseURI).href
 

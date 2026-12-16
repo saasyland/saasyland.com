@@ -1,9 +1,9 @@
 import { Miniflare } from "miniflare"
 import { join } from "node:path"
 
-import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { LOCAL_STATE, LOCAL_STATE_VERSION } from "~/src/platform/local-server"
 
-import { LOCAL_STATE, LOCAL_STATE_VERSION } from "~/src/data/local-server"
+import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
 import { BINDING_TYPE, readWorker } from "~/scripts/cloudflare-config"
 

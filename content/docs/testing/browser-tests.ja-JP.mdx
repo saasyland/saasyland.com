@@ -32,7 +32,7 @@ bun run test:journey
 
 ## 設定 [#configuration]
 
-`playwright.config.ts` は `e2e/specs/` のスペックを実行し、`chromium`（Desktop Chrome）と `webkit`（Desktop Safari）のプロジェクトを定義し、`PLAYWRIGHT_BASE_URL` または <RepositoryFact name="localServerOrigin" />（`src/data/local-server.ts` の `LOCAL_SERVER_ORIGIN`） を使います。ローカルでは、Web サーバーのコマンドが `db:reset:test`、`build:test`、`start:test` を実行し、その URL ですでに応答しているサーバーがあれば再利用します。CI では 1 つのジョブがビルドを準備し、スイートを分担する <RepositoryFact name="e2eShards" /> 個のシャードがそれぞれそのビルドを展開し、Playwright はサーバーを起動するだけです（[CI/CD](/docs/testing/ci#checks)）。
+`playwright.config.ts` は `e2e/specs/` のスペックを実行し、`chromium`（Desktop Chrome）と `webkit`（Desktop Safari）のプロジェクトを定義し、`PLAYWRIGHT_BASE_URL` または <RepositoryFact name="localServerOrigin" />（`src/platform/local-server.ts` の `LOCAL_SERVER_ORIGIN`） を使います。ローカルでは、Web サーバーのコマンドが `db:reset:test`、`build:test`、`start:test` を実行し、その URL ですでに応答しているサーバーがあれば再利用します。CI では 1 つのジョブがビルドを準備し、スイートを分担する <RepositoryFact name="e2eShards" /> 個のシャードがそれぞれそのビルドを展開し、Playwright はサーバーを起動するだけです（[CI/CD](/docs/testing/ci#checks)）。
 
 | 設定                         | ローカル                                         | CI                                            |
 | ---------------------------- | ------------------------------------------------ | --------------------------------------------- |
@@ -47,7 +47,7 @@ CI では、Playwright は失敗したテストをリトライしてトレース
 
 ## 他のワークツリーと並行して実行する [#running-beside-other-worktrees]
 
-Better Auth とニュースレターのリンクがリクエストのホストを確認するため、テストビルドはテストモードで信頼するホストからのリクエストだけを受け付けます。対象は <RepositoryFact name="localHosts" />、およびポート <RepositoryFact name="testServerFirstPort" /> から <RepositoryFact name="testServerLastPort" /> までの `127.0.0.1` と `localhost` で、この範囲は `src/data/local-server.ts` の `TEST_SERVER_PORTS` が決めます。それ以外のポートではサインインとコースのページが失敗するため、`PLAYWRIGHT_BASE_URL` が別のホストを指していると、`playwright.config.ts` は何かをビルドする前に停止します。
+Better Auth とニュースレターのリンクがリクエストのホストを確認するため、テストビルドはテストモードで信頼するホストからのリクエストだけを受け付けます。対象は <RepositoryFact name="localHosts" />、およびポート <RepositoryFact name="testServerFirstPort" /> から <RepositoryFact name="testServerLastPort" /> までの `127.0.0.1` と `localhost` で、この範囲は `src/platform/local-server.ts` の `TEST_SERVER_PORTS` が決めます。それ以外のポートではサインインとコースのページが失敗するため、`PLAYWRIGHT_BASE_URL` が別のホストを指していると、`playwright.config.ts` は何かをビルドする前に停止します。
 
 ポートを選ぶ設定は `PLAYWRIGHT_BASE_URL` だけです。Playwright はその URL を開き、そのポートで `start:test` を起動します。他のワークツリーが同時にスイートを実行するときは、ワークツリーごとに範囲内の専用ポートを割り当てます。そのポートで何も待ち受けていないことを確認してから、そこでスイートを実行します。
 

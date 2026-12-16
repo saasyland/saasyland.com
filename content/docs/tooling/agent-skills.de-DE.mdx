@@ -23,7 +23,7 @@ Die Aktualisierung stellt die fixierten Skills wieder her und führt `bunx skill
 
 ## Quellen und ihre Pakete [#sources]
 
-`SKILL_SOURCES` in `src/data/skills.ts` ist die einzige Liste der Skill-Quellen und der Pakete, die ihre Skills beschreiben. `@polar-sh/*` steht für jedes Paket dieses Scopes in `package.json`. `remotion-dev/skills` beschreibt kein Paket aus der `package.json` im Wurzelverzeichnis: Sein Skill dient dem Projekt der Videos der Landingpage in `remotion/`, das eine eigene hat.
+`SKILL_SOURCES` in `scripts/skills.ts` ist die einzige Liste der Skill-Quellen und der Pakete, die ihre Skills beschreiben. `@polar-sh/*` steht für jedes Paket dieses Scopes in `package.json`. `remotion-dev/skills` beschreibt kein Paket aus der `package.json` im Wurzelverzeichnis: Sein Skill dient dem Projekt der Videos der Landingpage in `remotion/`, das eine eigene hat.
 
 Ein Agent führt in jeder Sitzung die Beschreibung jedes installierten Skills auf, deshalb enthält der Lock nur die Skills für Bibliotheken, die der Code nutzt. Allgemeine Pakete, etwa Skills für Marketing, Arbeitsabläufe oder Design, gehören zu deinen eigenen Skills auf Benutzerebene.
 

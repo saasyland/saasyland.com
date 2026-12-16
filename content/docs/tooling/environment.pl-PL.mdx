@@ -44,7 +44,7 @@ Każdy tryb wiąże własną bazę danych, własną przestrzeń nazw i własne b
 
 Tryb deweloperski używa wyłącznie lokalnych bindingów, więc `bun run dev` nigdy nie dotyka danych na preview ani produkcji; [Baza danych](/docs/tooling/database#three-databases) wyjaśnia, dlaczego każdy binding jest lokalny. Gdy działa serwer deweloperski, Local Explorer pod `/cdn-cgi/local/explorer` na <RepositoryFact name="devServerOrigin" /> pokazuje lokalne dane w D1, KV i R2. Kursy są takie same w każdym środowisku: `bun run db:seed:local` importuje program kursów lokalnie, a `bun run courses:sync:preview` kopiuje opublikowane kursy produkcji na preview ([Dane kursów w każdym środowisku](/docs/tooling/database#course-data-in-each-environment)).
 
-Typ `env`, czyli `Cloudflare.Env`, jest wywiedziony z `cloudflare.config.ts`. `bun run typegen` oraz każde `vp dev` i `vp build` zapisują go razem z typami środowiska uruchomieniowego Workers w `.cloudflare/types/index.d.ts`, który Git ignoruje, więc zmieniony binding nie wymaga żadnego dodatkowego kroku. `src/types/polar.d.ts` zawęża `POLAR_SERVER` do jego dwóch wartości.
+Typ `env`, czyli `Cloudflare.Env`, jest wywiedziony z `cloudflare.config.ts`. `bun run typegen` oraz każde `vp dev` i `vp build` zapisują go razem z typami środowiska uruchomieniowego Workers w `.cloudflare/types/index.d.ts`, który Git ignoruje, więc zmieniony binding nie wymaga żadnego dodatkowego kroku. `src/integrations/polar/polar.env.d.ts` zawęża `POLAR_SERVER` do jego dwóch wartości.
 
 ## Testy
 

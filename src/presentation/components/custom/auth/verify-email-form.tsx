@@ -17,7 +17,7 @@ import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
 import { useEmailLinkResend } from "~/src/hooks/use-email-link-resend"
 import { useEmailVerification } from "~/src/hooks/use-email-verification"
 
-import { AUTH_FIELD_CLASSES } from "~/src/data/auth"
+import { AUTH_FIELD_CLASSES } from "~/src/presentation/theme/auth-forms"
 
 import { cn } from "~/src/lib/cn"
 

@@ -21,8 +21,8 @@ import { localeField } from "~/src/modules/_core/utils/zod-fields"
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 import { useFormLocale } from "~/src/hooks/use-form-locale"
 
-import { ADMIN_PAGE_CLASS } from "~/src/data/admin"
 import { BLOG_AUTHOR, BLOG_TAGS, type BlogTag } from "~/src/data/blog"
+import { ADMIN_PAGE_CLASS } from "~/src/presentation/theme/layout"
 
 import { isFilled } from "~/src/lib/localized-form"
 import { type PostEditorData, postEditorQuery, publishPostMutation, publishStatusQuery, savePostDraftMutation } from "~/src/lib/post-editor"

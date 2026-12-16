@@ -1,9 +1,11 @@
 import type { JSX } from "react"
 
-import { SETTINGS_LAYOUT_CLASS, SETTINGS_TAB, SETTINGS_TABS, type SettingsTab } from "~/src/data/auth"
+import { SETTINGS_TAB, SETTINGS_TABS, type SettingsTab } from "~/src/data/auth"
 
 import { Card, CardContent, CardFooter, CardHeader } from "~/src/presentation/components/shadcn/card"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
+
+export const SETTINGS_LAYOUT_CLASS = "grid w-full gap-6 lg:grid-cols-[13rem_minmax(0,48rem)] lg:items-start lg:gap-10"
 
 export const settingsSections = (hasBusiness: boolean): readonly SettingsTab[] =>
   SETTINGS_TABS.filter((section) => hasBusiness || section !== SETTINGS_TAB.BUSINESS)

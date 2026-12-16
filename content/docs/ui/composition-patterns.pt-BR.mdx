@@ -33,7 +33,7 @@ const AppLayout = (): JSX.Element => {
 }
 ```
 
-A área de conteúdo rola no lugar da janela, por isso recebe `data-page-scroller`; veja [Barras de rolagem](/docs/ui/theme#scrollbars). Ela também tem `data-scroll-restoration-id`, `WORKSPACE_SCROLL_RESTORATION_ID` de `src/data/workspace.ts`, que o router indica em `scrollToTopSelectors`: um link abre a página seguinte no topo da área de conteúdo, como faria com a janela, e Voltar restaura por esse id a posição que o leitor deixou. As suas classes vêm de `src/data/workspace.ts`, que o layout administrativo e os esqueletos dos dois layouts também leem, de modo que as duas áreas compartilham a mesma moldura.
+A área de conteúdo rola no lugar da janela, por isso recebe `data-page-scroller`; veja [Barras de rolagem](/docs/ui/theme#scrollbars). Ela também tem `data-scroll-restoration-id`, `WORKSPACE_SCROLL_RESTORATION_ID` de `src/presentation/theme/layout.ts`, que o router indica em `scrollToTopSelectors`: um link abre a página seguinte no topo da área de conteúdo, como faria com a janela, e Voltar restaura por esse id a posição que o leitor deixou. As suas classes vêm de `src/presentation/theme/layout.ts`, que o layout administrativo e os esqueletos dos dois layouts também leem, de modo que as duas áreas compartilham a mesma moldura.
 
 Uma função de servidor usada por uma única rota pode ser definida no próprio arquivo da rota com `createServerFn`.
 

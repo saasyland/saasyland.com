@@ -6,8 +6,7 @@ import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
-import { CTA_CLASSES } from "~/src/data/cta"
-
+import { ctaVariants } from "~/src/presentation/components/custom/cta-link"
 import { DefaultNotFound } from "~/src/presentation/components/custom/default-not-found"
 
 import commonMessages from "~/messages/pl-PL/common.json"
@@ -24,5 +23,5 @@ it("titles the page, explains it and offers the way home as the primary call to 
   expect(screen.getByText(notFoundMessages.metadata.description)).toBeVisible()
   const home = screen.getByRole("link", { name: commonMessages.backHome })
   expect(home).toHaveAttribute("href", "/")
-  expect(home).toHaveClass(CTA_CLASSES.PRIMARY)
+  expect(home).toHaveClass(ctaVariants({ variant: "primary" }))
 })

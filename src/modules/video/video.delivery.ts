@@ -4,11 +4,11 @@ import { env, waitUntil } from "cloudflare:workers"
 
 import * as zod from "zod"
 
+import { IMMUTABLE_CACHE_CONTROL } from "~/src/platform/static-files"
+
 import { HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { mediaContentType, videoObjectKey } from "~/src/modules/video/video.files"
 import { verifyPlayback } from "~/src/modules/video/video.playback"
-
-import { IMMUTABLE_CACHE_CONTROL } from "~/src/data/static-files"
 
 import { emptyResponse, isReadRequest, methodNotAllowed, objectHeaders, serveObject } from "~/src/lib/media-response"
 

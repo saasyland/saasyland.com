@@ -106,7 +106,7 @@ GitHub wycofał ostrzeżenie dla `deepmerge` 4.3.1 (GHSA-gcqx-w48m-w2h4), które
 
 ### Wyjątki [#audit-exceptions]
 
-Ostrzeżenie, dla którego nie ma jeszcze poprawki, zwykle w pakiecie przechodnim, dostaje wyjątek w `AUDIT_EXCEPTIONS` (`src/data/dependency-audit.ts`), jedynej liście wyjątków, dodany w osobnym pull requeście i przeglądany jak każda inna zmiana. Każdy wpis podaje ostrzeżenie GitHuba (`advisory`) i pakiet (`package`), wyjaśnia, dlaczego ostrzeżenie jest akceptowane do czasu poprawki (`reason`), i zawiera datę przeglądu (`reviewedOn`), datę końca wyjątku (`expiresOn`) oraz link do zgłoszenia lub pull requesta w projekcie źródłowym, który śledzi poprawkę (`tracking`). Skanowanie kończy się błędem przy wyjątku, który:
+Ostrzeżenie, dla którego nie ma jeszcze poprawki, zwykle w pakiecie przechodnim, dostaje wyjątek w `AUDIT_EXCEPTIONS` (`scripts/dependency-audit.ts`), jedynej liście wyjątków, dodany w osobnym pull requeście i przeglądany jak każda inna zmiana. Każdy wpis podaje ostrzeżenie GitHuba (`advisory`) i pakiet (`package`), wyjaśnia, dlaczego ostrzeżenie jest akceptowane do czasu poprawki (`reason`), i zawiera datę przeglądu (`reviewedOn`), datę końca wyjątku (`expiresOn`) oraz link do zgłoszenia lub pull requesta w projekcie źródłowym, który śledzi poprawkę (`tracking`). Skanowanie kończy się błędem przy wyjątku, który:
 
 - wygasł: przejrzyj go ponownie z nowymi datami albo usuń;
 - trwa dłużej niż <RepositoryFact name="auditExceptionMaxDays" unit="day" /> od przeglądu albo ma datę przeglądu w przyszłości;
@@ -128,7 +128,7 @@ Te wiersze oraz ten sam alias `vite` i wersja `vitest` w `overrides` to dokładn
 
 ## Dodawanie zależności
 
-Najpierw sprawdź, czy zadania nie wykonuje już pakiet obecny w `package.json`, aby każde zagadnienie obsługiwała jedna biblioteka. Zależność aplikacji dodawaj przez `bun add`, narzędzie przez `bun add --dev`, a jeśli istnieje umiejętność agenta danego dostawcy w `skills-lock.json`, korzystaj z niej (zobacz [Umiejętności agentów](/docs/tooling/agent-skills)). Gdy umiejętność dostawcy opisuje nowy pakiet, dodaj go do jej źródła w `SKILL_SOURCES` (`src/data/skills.ts`) i uruchom `bun run skills:update`.
+Najpierw sprawdź, czy zadania nie wykonuje już pakiet obecny w `package.json`, aby każde zagadnienie obsługiwała jedna biblioteka. Zależność aplikacji dodawaj przez `bun add`, narzędzie przez `bun add --dev`, a jeśli istnieje umiejętność agenta danego dostawcy w `skills-lock.json`, korzystaj z niej (zobacz [Umiejętności agentów](/docs/tooling/agent-skills)). Gdy umiejętność dostawcy opisuje nowy pakiet, dodaj go do jej źródła w `SKILL_SOURCES` (`scripts/skills.ts`) i uruchom `bun run skills:update`.
 
 ## Powiązane strony
 

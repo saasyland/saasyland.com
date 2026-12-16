@@ -4,8 +4,8 @@ import { CHOICE } from "@saasyland/stack"
 import { useFormatter, useTranslations } from "use-intl/react"
 
 import { CLI_GENERATION_VALUES, CLI_TEMPLATE_SUPPORT } from "~/src/data/cli"
-import { SECTION_CLASSES } from "~/src/data/marketing"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+import { SECTION_CLASSES } from "~/src/presentation/theme/layout"
 
 import { docsPageLink } from "~/src/lib/docs-link"
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"

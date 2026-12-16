@@ -10,7 +10,7 @@ import { type BlogPostSummary, blogNotes, toBlogPostSummary } from "~/src/integr
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
-import { SECTION_CLASSES } from "~/src/data/marketing"
+import { SECTION_CLASSES } from "~/src/presentation/theme/layout"
 
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 

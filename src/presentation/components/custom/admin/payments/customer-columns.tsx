@@ -9,8 +9,7 @@ import { CURRENCIES } from "~/src/modules/_core/constants/currency"
 import { FLAG_FILTERS } from "~/src/modules/_core/constants/pagination"
 import type { Order } from "~/src/modules/order/order.types"
 
-import { CUSTOMER_COLUMN_SIZES } from "~/src/data/payments"
-
+import { CUSTOMER_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/payments-pending"
 import { OrderCustomer } from "~/src/presentation/components/custom/admin/payments/order-columns"
 import { CustomerMachines } from "~/src/presentation/components/custom/admin/users/license-machines"
 import { MoneyAmount } from "~/src/presentation/components/custom/billing/money-amount"

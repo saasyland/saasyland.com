@@ -78,7 +78,10 @@ const PAGE_SOURCES: readonly PageSources[] = [
     pathname: ROUTES.OPEN_SOURCE,
     sources: [`messages/${LOCALE}/pages.open-source.json`, "src/presentation/components/custom/product-pages/clone-or-generate.tsx"],
   },
-  { pathname: ROUTES.PRIVACY, sources: [`messages/${LOCALE}/pages.legal.privacy.json`, "src/data/affiliates.ts", "src/data/sidebar.ts"] },
+  {
+    pathname: ROUTES.PRIVACY,
+    sources: [`messages/${LOCALE}/pages.legal.privacy.json`, "src/data/affiliates.ts", "src/presentation/theme/sidebar.ts"],
+  },
   { pathname: ROUTES.REFUNDS, sources: [`messages/${LOCALE}/pages.legal.refunds.json`] },
   {
     pathname: ROUTES.TANSTACK_START,

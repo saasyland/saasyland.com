@@ -9,7 +9,7 @@ import {
   VISUAL_SPECS,
   VISUAL_TIMEZONE,
 } from "./e2e/data/visual.ts"
-import { LOCAL_SERVER, LOCAL_SERVER_ORIGIN, TEST_HOSTS, TEST_SERVER_PORTS } from "./src/data/local-server.ts"
+import { LOCAL_SERVER, LOCAL_SERVER_ORIGIN, TEST_HOSTS, TEST_SERVER_PORTS } from "./src/platform/local-server.ts"
 
 const isCI = Boolean(process.env["CI"])
 const appUrl = process.env["PLAYWRIGHT_BASE_URL"] ?? LOCAL_SERVER_ORIGIN

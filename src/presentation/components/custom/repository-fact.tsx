@@ -22,6 +22,8 @@ import type { FlowTables } from "virtual:repository-tables/flows"
 import type { GlossaryTables } from "virtual:repository-tables/glossary"
 
 import { LIVE_SITE_CHECKS, LIVE_SITE_CHECK_RETRY_DELAYS_MS, LIVE_SITE_CHECK_RETRY_DELAY_MS } from "~/src/platform/deployment"
+import { DEV_SERVER_ORIGIN, LOCAL_HOSTS, LOCAL_SERVER_ORIGIN, TEST_SERVER_PORTS } from "~/src/platform/local-server"
+import { MISSING_FILE_RECOVERY_RETRIES, MISSING_FILE_RECOVERY_RETRY_DELAY_MS } from "~/src/platform/static-files"
 
 import { AFFONSO } from "~/src/integrations/affonso/affonso.constants"
 import { APP_STATEMENTS, ROLES } from "~/src/integrations/better-auth/auth.access"
@@ -53,10 +55,12 @@ import {
   MAX_PAGE_SIZE,
   MAX_SORTED_COLUMNS,
   PAGE_SIZES,
+  PREVIEW_PAGE_SIZE,
   SEARCH_MAX_LENGTH,
 } from "~/src/modules/_core/constants/pagination"
 import { IDLE_FALLBACK_DELAY_MS, PRELOAD_INTERACTION_EVENTS } from "~/src/modules/_core/constants/preload"
 import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
+import { SECURITY_RESPONSE_WORKING_DAYS, SECURITY_TXT_LANGUAGES } from "~/src/modules/_core/constants/security-txt"
 import { SEARCH_SNIPPET_COLUMNS, SITE_ICONS, SOCIAL_IMAGE } from "~/src/modules/_core/constants/seo"
 import {
   MILLISECONDS_PER_HOUR,
@@ -146,7 +150,6 @@ import {
 } from "~/src/modules/video/video.encoding"
 import { PLAYBACK_TTL_SECONDS } from "~/src/modules/video/video.playback"
 
-import { ADMIN_DASHBOARD_PREVIEW_PAGINATION } from "~/src/data/admin"
 import { ANALYTICS_RANGES, ANALYTICS_TOP_ROWS } from "~/src/data/admin-analytics"
 import { AFFILIATE_PORTAL_URL, AFFILIATE_PROGRAM, AFFILIATE_TERMS } from "~/src/data/affiliates"
 import { OAUTH_CLIENTS, OAUTH_PROVIDERS, SOCIAL_SIGN_IN_PATH } from "~/src/data/auth"
@@ -161,13 +164,9 @@ import {
   PACKAGE_MANAGERS,
   SCAFFOLD_TARGET,
 } from "~/src/data/cli"
-import { DATA_GRID_ACTIONS_SIZE, DATA_GRID_MIN_SCROLL_WIDTH } from "~/src/data/data-grid"
-import { AUDIT_EXCEPTION_MAX_DAYS, BLOCKING_SEVERITIES } from "~/src/data/dependency-audit"
 import { HEAD_START_CLAIM_MAX_HOURS } from "~/src/data/head-start"
 import { LANDING_LOOP_VISIBLE_PERCENT } from "~/src/data/landing-videos"
 import { TIER_SUPPORT_VALUES } from "~/src/data/license"
-import { LINT_EXCEPTIONS, LINT_EXCEPTION_CRITERIA, LINT_PRINTED_CRITERIA, type LintException } from "~/src/data/lint-exceptions"
-import { DEV_SERVER_ORIGIN, LOCAL_HOSTS, LOCAL_SERVER_ORIGIN, TEST_SERVER_PORTS } from "~/src/data/local-server"
 import {
   ANGULARPROJECTS_ACCESS,
   BILLING_GENERATION,
@@ -176,20 +175,17 @@ import {
   TEAM_SEATS_ACCESS,
 } from "~/src/data/marketing"
 import { MOVED_PAGES } from "~/src/data/moved-pages"
+import { FEATURE_STATUSES, type FeatureStatus } from "~/src/data/navigation.constants"
+import { NEWSLETTER_SENDING } from "~/src/data/newsletter"
+import { REFUND_TERMS } from "~/src/data/refunds"
+import { STAR_COUNT_FETCH_TIMEOUT_MS, STAR_COUNT_REFRESH_HOURS } from "~/src/data/repository-stars"
+import { DATA_GRID_MIN_SCROLL_WIDTH } from "~/src/presentation/theme/layout"
 import {
-  FEATURE_STATUSES,
-  type FeatureStatus,
   NAVIGATION_PENDING_MIN_MS,
   NAVIGATION_PENDING_MS,
   NAVIGATION_PRELOAD_DELAY_MS,
   NAVIGATION_PROGRESS_DELAY_MS,
-} from "~/src/data/navigation.constants"
-import { NEWSLETTER_SENDING } from "~/src/data/newsletter"
-import { REFUND_TERMS } from "~/src/data/refunds"
-import { STAR_COUNT_FETCH_TIMEOUT_MS, STAR_COUNT_REFRESH_HOURS } from "~/src/data/repository-stars"
-import { SECURITY_RESPONSE_WORKING_DAYS, SECURITY_TXT_LANGUAGES } from "~/src/data/security"
-import { SKILL_SOURCES } from "~/src/data/skills"
-import { MISSING_FILE_RECOVERY_RETRIES, MISSING_FILE_RECOVERY_RETRY_DELAY_MS } from "~/src/data/static-files"
+} from "~/src/presentation/theme/timing"
 
 import { oauthCallbackPath } from "~/src/lib/auth"
 import { cliCommand } from "~/src/lib/cli"
@@ -198,6 +194,7 @@ import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 import { tierFeaturesWith } from "~/src/lib/tier-features"
 
 import { ACTIVATION_POLL_MS, ACTIVATION_TIMEOUT_MS } from "~/src/presentation/components/custom/app/checkout-activation"
+import { DATA_GRID_ACTIONS_SIZE } from "~/src/presentation/components/custom/data-grid-pending"
 import { InlineCode } from "~/src/presentation/components/custom/inline-code"
 import { TIER_FEATURE_VALUES } from "~/src/presentation/components/custom/pricing"
 
@@ -243,7 +240,7 @@ const tierFeatureRows = (tier: LicenseTier) =>
     ),
   )
 
-const lintExceptionRow = ({ criterion, options, reason, rule, scope }: LintException) =>
+const lintExceptionRow = ({ criterion, options, reason, rule, scope }: (typeof toolingTables.lintExceptions)[number]) =>
   [
     { label: `lint-exceptions.criteria.${criterion}` },
     rule,
@@ -252,8 +249,8 @@ const lintExceptionRow = ({ criterion, options, reason, rule, scope }: LintExcep
     { label: `lint-exceptions.reasons.${reason}` },
   ] as const
 
-const lintExceptionRows = LINT_PRINTED_CRITERIA.flatMap((criterion) =>
-  LINT_EXCEPTIONS.filter((exception) => exception.criterion === criterion).map((exception) => lintExceptionRow(exception)),
+const lintExceptionRows = toolingTables.lintPrintedCriteria.flatMap((criterion) =>
+  toolingTables.lintExceptions.filter((exception) => exception.criterion === criterion).map((exception) => lintExceptionRow(exception)),
 )
 
 const FACTS = {
@@ -262,7 +259,7 @@ const FACTS = {
   ...testViewports,
   activationPollSeconds: ACTIVATION_POLL_MS / MILLISECONDS_PER_SECOND,
   activationTimeoutSeconds: ACTIVATION_TIMEOUT_MS / MILLISECONDS_PER_SECOND,
-  adminPreviewPageSize: ADMIN_DASHBOARD_PREVIEW_PAGINATION.pageSize,
+  adminPreviewPageSize: PREVIEW_PAGE_SIZE,
   affiliateCommissionPercent: AFFILIATE_TERMS.COMMISSION_PERCENT,
   affiliateCookieDays: AFFILIATE_TERMS.COOKIE_DAYS,
   affiliateHoldDays: AFFILIATE_TERMS.HOLD_DAYS,
@@ -281,8 +278,8 @@ const FACTS = {
   attachmentUploadsPerMinute: LESSON_ATTACHMENT_UPLOADS_PER_MINUTE,
   audioBitrate: AUDIO_BITRATE,
   audioSampleRate: AUDIO_SAMPLE_RATE,
-  auditBlockingSeverities: BLOCKING_SEVERITIES,
-  auditExceptionMaxDays: AUDIT_EXCEPTION_MAX_DAYS,
+  auditBlockingSeverities: toolingTables.auditBlockingSeverities,
+  auditExceptionMaxDays: toolingTables.auditExceptionMaxDays,
   backupCodeMaxLength: BACKUP_CODE_MAX_LENGTH,
   backupCodeMinLength: BACKUP_CODE_MIN_LENGTH,
   billingGeneration: BILLING_GENERATION,
@@ -383,7 +380,8 @@ const FACTS = {
   licenseKeyWaitSeconds: LICENSE_KEY_WAIT_MS / MILLISECONDS_PER_SECOND,
   licenseSetupPollSeconds: LICENSE_POLL_MS.SETUP / MILLISECONDS_PER_SECOND,
   licenseWithdrawalConsentField: LICENSE_CHECKOUT_FIELD.WITHDRAWAL_CONSENT,
-  lintExceptionCount: LINT_EXCEPTIONS.filter(({ criterion }) => LINT_EXCEPTION_CRITERIA.includes(criterion)).length,
+  lintExceptionCount: toolingTables.lintExceptions.filter(({ criterion }) => toolingTables.lintExceptionCriteria.includes(criterion))
+    .length,
   liveSiteCheckPaths: [...new Set(LIVE_SITE_CHECKS.filter(({ status }) => status === undefined).map(({ path }) => path))],
   liveSiteCheckRetries: LIVE_SITE_CHECK_RETRY_DELAYS_MS.length,
   liveSiteCheckRetrySeconds: LIVE_SITE_CHECK_RETRY_DELAY_MS / MILLISECONDS_PER_SECOND,
@@ -527,7 +525,7 @@ const TABLES = {
         endings.exclamation,
       ] as const,
   ),
-  skillSources: Object.entries(SKILL_SOURCES).map(([source, { packages }]) => [source, packages] as const),
+  skillSources: toolingTables.skillSources,
   sonarTypeAwareRules,
   tierFeatures: LICENSE_TIERS.flatMap((tier) => tierFeatureRows(tier)),
   versionConnectors: I18N.SUPPORTED_LOCALES.map((locale) => [locale, toolingTables.versionConnectors[locale]] as const),

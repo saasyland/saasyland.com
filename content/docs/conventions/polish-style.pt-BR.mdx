@@ -4,7 +4,7 @@ description: "Como os textos em polonês são escritos: a forma de tratamento, o
 metaDescription: "Como os textos em polonês são escritos: a forma de tratamento, o registro, os decalques a evitar, a tipografia e o glossário de todo texto em polonês."
 ---
 
-O polonês é a língua de quem constrói o SaaSy Land, e seus leitores são engenheiros e compradores poloneses que percebem na hora uma frase traduzida palavra por palavra. Toda mensagem em polonês em `messages/pl-PL/`, toda página de documentação, todo artigo do blog e toda entrada do registro de alterações segue esta página. O glossário no fim é a única fonte dos termos poloneses: `POLISH_TERMS`, `POLISH_NAMES` e `POLISH_PHRASES` em `src/data/polish-glossary.ts`, que esta página exibe. Um termo que o glossário ainda não define entra lá primeiro, no mesmo pull request que o usa.
+O polonês é a língua de quem constrói o SaaSy Land, e seus leitores são engenheiros e compradores poloneses que percebem na hora uma frase traduzida palavra por palavra. Toda mensagem em polonês em `messages/pl-PL/`, toda página de documentação, todo artigo do blog e toda entrada do registro de alterações segue esta página. O glossário no fim é a única fonte dos termos poloneses: `POLISH_TERMS`, `POLISH_NAMES` e `POLISH_PHRASES` em `scripts/polish-glossary.ts`, que esta página exibe. Um termo que o glossário ainda não define entra lá primeiro, no mesmo pull request que o usa.
 
 ## Escreva o sentido, não a frase
 
@@ -42,7 +42,7 @@ Uma frase é polonês ou é código. O inglês aparece num texto polonês só co
 
 `bun run check` executa `check:glossary`, que falha sempre que um texto em polonês usa um termo de uma coluna “Nunca” abaixo: nas mensagens de `messages/pl-PL/`, e-mails inclusive, em cada página da documentação, post do blog e entrada do changelog em polonês, com título, descrição e perguntas, nos títulos de navegação de `meta.pl-PL.json` e no texto em polonês de `content/courses/saasy-land-courses.json`. Ela mostra o arquivo, a linha, a palavra encontrada e o termo que o glossário prefere.
 
-- Um termo falha em cada uma das suas formas flexionadas. Em `src/data/polish-glossary.ts`, uma barra marca onde começa a terminação de uma palavra, então `wspier|ać` falha com `wspierane`, `wspieranej` e `wspieramy`, mas não com `wsparcie`; as tabelas abaixo mostram o termo sem a barra. Uma palavra sem barra só falha como está escrita, então `admin` não falha com `administracyjny`.
+- Um termo falha em cada uma das suas formas flexionadas. Em `scripts/polish-glossary.ts`, uma barra marca onde começa a terminação de uma palavra, então `wspier|ać` falha com `wspierane`, `wspieranej` e `wspieramy`, mas não com `wsparcie`; as tabelas abaixo mostram o termo sem a barra. Uma palavra sem barra só falha como está escrita, então `admin` não falha com `administracyjny`.
 - Código, links, caminhos, citações entre „…” e um termo em inglês dado entre parênteses depois de `ang.` não são prosa em polonês, então a verificação os ignora.
 - Uma palavra com inicial maiúscula só falha onde começa uma frase, um título, um item de lista, uma célula de tabela ou o texto de um link, então nomes como Better Auth e Stripe Billing não falham com `auth` e `billing`.
 - Um termo que o glossário também prefere para outro sentido, como `karta`, certo para uma aba do navegador e errado para uma aba dentro de uma página, depende da frase, então a verificação o deixa para o leitor: <RepositoryFact name="polishContextTerms" />.

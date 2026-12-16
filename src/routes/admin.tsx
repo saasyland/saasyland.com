@@ -8,7 +8,7 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { useWorkspacePreload } from "~/src/hooks/use-workspace-preload"
 
-import { WORKSPACE_CONTENT_CLASS, WORKSPACE_SCROLLER_CLASS, WORKSPACE_SCROLL_RESTORATION_ID } from "~/src/data/workspace"
+import { WORKSPACE_CONTENT_CLASS, WORKSPACE_SCROLLER_CLASS, WORKSPACE_SCROLL_RESTORATION_ID } from "~/src/presentation/theme/layout"
 
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "~/src/presentation/components/shadcn/sidebar"
 

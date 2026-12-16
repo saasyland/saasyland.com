@@ -5,15 +5,20 @@ import { useTranslations } from "use-intl/react"
 
 import type { Course } from "~/src/modules/course/course.types"
 import { LESSON_ACCESS, LESSON_FORMAT } from "~/src/modules/lesson/lesson.constants"
+import type { Lesson } from "~/src/modules/lesson/lesson.types"
 
 import { useCourseAccessNames } from "~/src/hooks/use-course-access-names"
-
-import { LESSON_ACCESS_BADGES } from "~/src/data/course-badges"
 
 import { cn } from "~/src/lib/cn"
 import { formatClock } from "~/src/lib/duration"
 
-import { Badge } from "~/src/presentation/components/shadcn/badge"
+import { Badge, type BadgeVariant } from "~/src/presentation/components/shadcn/badge"
+
+export const LESSON_ACCESS_BADGES: Record<Lesson["select"]["access"], BadgeVariant> = {
+  [LESSON_ACCESS.ACCOUNT]: "neutral",
+  [LESSON_ACCESS.PAID]: "neutral",
+  [LESSON_ACCESS.PREVIEW]: "accent",
+}
 
 type MetaLesson = Pick<Course["pageLesson"], "access" | "durationMs" | "format" | "locked" | "recording">
 

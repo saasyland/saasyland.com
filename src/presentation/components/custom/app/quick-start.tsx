@@ -9,12 +9,12 @@ import type { License } from "~/src/modules/license/license.types"
 import { licenseSetupQuery } from "~/src/modules/license/use-cases/get-current-license"
 
 import { CLI_SETUP_LINES } from "~/src/data/cli"
-import { LICENSE_SETUP_ID } from "~/src/data/license"
 
 import { AnchorButton, LinkButton } from "~/src/presentation/components/shadcn/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 
 import { CommandLine } from "~/src/presentation/components/custom/app/command-line"
+import { LICENSE_SETUP_ID } from "~/src/presentation/components/custom/app/get-started"
 
 import { ROUTES } from "~/src/routes"
 

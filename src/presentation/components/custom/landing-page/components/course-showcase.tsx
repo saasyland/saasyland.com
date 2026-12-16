@@ -16,7 +16,7 @@ import { courseShowcaseQuery } from "~/src/modules/course/use-cases/get-course-s
 import { LESSON_FORMAT } from "~/src/modules/lesson/lesson.constants"
 
 import { LANDING_VIDEO_POSTER_WIDTHS, LANDING_VIDEO_SIZES } from "~/src/data/landing-videos"
-import { TEXT_SEPARATOR } from "~/src/data/typography"
+import { TEXT_SEPARATOR } from "~/src/presentation/theme/typography"
 
 import { cn } from "~/src/lib/cn"
 

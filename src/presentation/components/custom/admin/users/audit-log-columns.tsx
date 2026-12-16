@@ -12,15 +12,30 @@ import {
   AUDIT_LOG_ACTIONS,
   AUDIT_LOG_ACTION_TARGETS,
   AUDIT_LOG_TARGET,
+  type AuditLogAction,
   type AuditLogTarget,
 } from "~/src/modules/audit-log/audit-log.constants"
 import type { AuditLog } from "~/src/modules/audit-log/audit-log.types"
 
-import { AUDIT_LOG_ACTION_BADGES, AUDIT_LOG_COLUMN_SIZES } from "~/src/data/admin"
+import { Badge, type BadgeVariant } from "~/src/presentation/components/shadcn/badge"
 
-import { Badge } from "~/src/presentation/components/shadcn/badge"
-
+import { AUDIT_LOG_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/auth-pending"
 import type { DataGridColumn } from "~/src/presentation/components/custom/data-grid"
+
+export const AUDIT_LOG_ACTION_BADGES: Record<AuditLogAction, BadgeVariant> = {
+  [AUDIT_LOG_ACTION.ASSIGN_LICENSE]: "accent",
+  [AUDIT_LOG_ACTION.BAN]: "destructive",
+  [AUDIT_LOG_ACTION.DELETE]: "destructive",
+  [AUDIT_LOG_ACTION.IMPERSONATE]: "warning",
+  [AUDIT_LOG_ACTION.REFUND]: "warning",
+  [AUDIT_LOG_ACTION.REPLACE_LICENSE_KEY]: "warning",
+  [AUDIT_LOG_ACTION.RESEND_PURCHASE_CONFIRMATION]: "neutral",
+  [AUDIT_LOG_ACTION.REVOKE_LICENSE]: "destructive",
+  [AUDIT_LOG_ACTION.SEND_NEWSLETTER]: "neutral",
+  [AUDIT_LOG_ACTION.SET_ROLE]: "neutral",
+  [AUDIT_LOG_ACTION.STOP_IMPERSONATING]: "neutral",
+  [AUDIT_LOG_ACTION.UNBAN]: "accent",
+}
 
 type AuditLogRow = AuditLog["listRow"]
 

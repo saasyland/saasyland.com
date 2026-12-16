@@ -7,10 +7,9 @@ import { DATA_GRID_ALIGN, DATA_GRID_PIN, type DataGridFeatures } from "~/src/int
 
 import { COUNTRY_CODES } from "~/src/modules/_core/constants/country"
 
-import { DASHBOARD_COLUMN_SIZES } from "~/src/data/admin"
-
 import type { TrafficCountry } from "~/src/lib/analytics"
 
+import { DASHBOARD_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/analytics-pending"
 import { CountCell } from "~/src/presentation/components/custom/admin/analytics/page-columns"
 import type { DataGridColumn } from "~/src/presentation/components/custom/data-grid"
 

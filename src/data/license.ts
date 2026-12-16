@@ -80,16 +80,4 @@ export const USER_LICENSE_DETAILS = [
   "firstLesson",
 ] as const
 
-export const LICENSE_OFFER_ID = "license-offer"
-
-export const LICENSE_SETUP_ID = "license-setup"
-
-export const LICENSE_MACHINE_COLUMN_SIZES = {
-  activated: 220,
-  machine: 240,
-  platform: 200,
-} as const
-
 export const PRICING_TRUST_ITEMS = ["merchant", "tax", "refund", "beta"] as const
-
-export const LICENSE_PAGE_GRID_CLASS = "grid items-start gap-6 lg:grid-cols-3"

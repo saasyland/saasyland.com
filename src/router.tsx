@@ -9,8 +9,8 @@ import { retryTransientFailures } from "~/src/integrations/tanstack-query/query.
 import { LOCALE_REWRITE } from "~/src/integrations/use-intl/i18n.utils"
 import "~/src/integrations/zod/zod.config"
 
-import { NAVIGATION_PENDING_MIN_MS, NAVIGATION_PENDING_MS, NAVIGATION_PRELOAD_DELAY_MS } from "~/src/data/navigation.constants"
-import { WORKSPACE_SCROLL_RESTORATION_ID } from "~/src/data/workspace"
+import { WORKSPACE_SCROLL_RESTORATION_ID } from "~/src/presentation/theme/layout"
+import { NAVIGATION_PENDING_MIN_MS, NAVIGATION_PENDING_MS, NAVIGATION_PRELOAD_DELAY_MS } from "~/src/presentation/theme/timing"
 
 import { DefaultError } from "~/src/presentation/components/custom/default-error"
 import { DefaultNotFound } from "~/src/presentation/components/custom/default-not-found"

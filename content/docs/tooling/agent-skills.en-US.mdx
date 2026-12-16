@@ -22,7 +22,7 @@ The update restores the locked skills and runs `bunx skills update --project --y
 
 ## Sources and their packages [#sources]
 
-`SKILL_SOURCES` in `src/data/skills.ts` is the one list of skill sources and the packages their skills document. `@polar-sh/*` stands for every package of that scope in `package.json`. `remotion-dev/skills` documents no package of the root `package.json`: its skill serves the landing videos' project in `remotion/`, which has its own.
+`SKILL_SOURCES` in `scripts/skills.ts` is the one list of skill sources and the packages their skills document. `@polar-sh/*` stands for every package of that scope in `package.json`. `remotion-dev/skills` documents no package of the root `package.json`: its skill serves the landing videos' project in `remotion/`, which has its own.
 
 An agent lists the description of every installed skill in each session, so the lock holds only the skills for libraries the code uses. General-purpose packs, such as marketing, process or design skills, belong in your own user-level skills.
 

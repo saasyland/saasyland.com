@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { SONAR_RULES, SONAR_TYPE_AWARE_RULES } from "~/src/data/sonar"
-
+import { SONAR_RULES, SONAR_TYPE_AWARE_RULES } from "~/scripts/sonar"
 import { recommendedRules, sonarRuleDrift } from "~/scripts/sonar-rules"
 
 const PLAIN = "code-eval"
@@ -26,7 +25,7 @@ describe("recommendedRules", () => {
 })
 
 describe("sonarRuleDrift", () => {
-  it("finds no drift when the lists in src/data/sonar.ts match the plugin", () => {
+  it("finds no drift when the lists in scripts/sonar.ts match the plugin", () => {
     expect(sonarRuleDrift({ plain: SONAR_RULES, typeAware: Object.keys(SONAR_TYPE_AWARE_RULES) })).toStrictEqual([])
   })
 
@@ -34,9 +33,9 @@ describe("sonarRuleDrift", () => {
     expect(
       sonarRuleDrift({ plain: [PLAIN, "new-rule"], typeAware: ["new-typed-rule"] }, { plain: [PLAIN, "gone"], typeAware: [TYPE_AWARE] }),
     ).toStrictEqual([
-      "sonarjs/new-rule is recommended and runs without types: add it to SONAR_RULES in src/data/sonar.ts",
+      "sonarjs/new-rule is recommended and runs without types: add it to SONAR_RULES in scripts/sonar.ts",
       "sonarjs/gone is in SONAR_RULES but is no longer a recommended rule that runs without types: remove it",
-      "sonarjs/new-typed-rule is recommended and needs types: add it to SONAR_TYPE_AWARE_RULES in src/data/sonar.ts with what covers it",
+      "sonarjs/new-typed-rule is recommended and needs types: add it to SONAR_TYPE_AWARE_RULES in scripts/sonar.ts with what covers it",
       `sonarjs/${TYPE_AWARE} is in SONAR_TYPE_AWARE_RULES but is no longer a recommended rule that needs types: remove it`,
     ])
   })

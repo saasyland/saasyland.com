@@ -13,8 +13,7 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { USER_STATUS } from "~/src/modules/user/user.constants"
 
-import { FOOTER_SECTIONS } from "~/src/data/marketing"
-import { ADMIN_NAVIGATION, FOOTER_NAVIGATION } from "~/src/data/navigation"
+import { ADMIN_NAVIGATION, FOOTER_NAVIGATION, FOOTER_SECTIONS } from "~/src/data/navigation"
 
 const ENUM_LABELS = [
   { keys: FOOTER_NAVIGATION.map(({ key }) => key), labels: "components.custom.footer.columns" },

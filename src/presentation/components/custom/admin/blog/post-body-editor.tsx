@@ -30,9 +30,23 @@ import { useTranslations } from "use-intl/react"
 
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
-import { POST_CODE_LANGUAGES } from "~/src/data/admin-blog"
-
 import "~/src/presentation/styles/post-body-editor.css"
+
+const POST_CODE_LANGUAGES = {
+  "": "text",
+  http: "http",
+  js: "js",
+  json: "json",
+  jsonc: "jsonc",
+  markdown: "markdown",
+  md: "md",
+  sh: "sh",
+  sql: "sql",
+  text: "text",
+  ts: "ts",
+  tsx: "tsx",
+  yaml: "yaml",
+} as const
 
 const EDITOR_MESSAGES = [
   "codeBlock.inlineLanguage",

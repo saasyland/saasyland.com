@@ -8,7 +8,7 @@ import { useAdminNavigation } from "~/src/hooks/use-admin-navigation"
 import { usePendingRoute } from "~/src/hooks/use-pending-route"
 
 import { ADMIN_NAVIGATION } from "~/src/data/navigation"
-import { WORKSPACE_CONTENT_CLASS, WORKSPACE_SCROLLER_CLASS, WORKSPACE_SCROLL_RESTORATION_ID } from "~/src/data/workspace"
+import { WORKSPACE_CONTENT_CLASS, WORKSPACE_SCROLLER_CLASS, WORKSPACE_SCROLL_RESTORATION_ID } from "~/src/presentation/theme/layout"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 

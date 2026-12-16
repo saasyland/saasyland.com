@@ -10,12 +10,12 @@ import { POLAR_READ } from "~/src/modules/order/order.constants"
 import type { Order } from "~/src/modules/order/order.types"
 import { orderPolarQuery } from "~/src/modules/order/use-cases/get-order-polar"
 
-import { ORDER_DISPUTE_DETAILS } from "~/src/data/payments"
-
 import { Badge, type BadgeVariant } from "~/src/presentation/components/shadcn/badge"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 
 import { MoneyAmount } from "~/src/presentation/components/custom/billing/money-amount"
+
+export const ORDER_DISPUTE_DETAILS = ["amount", "openedAt", "reason", "evidenceDueBy"] as const
 
 type DisputeDetail = (typeof ORDER_DISPUTE_DETAILS)[number]
 

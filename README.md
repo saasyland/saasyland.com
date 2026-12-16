@@ -485,7 +485,7 @@ The website associates purchases and issued keys with authenticated customers, e
 
 [`package.json`](package.json) and [`bun.lock`](bun.lock) define the application toolchain. The separate [Remotion project](remotion/README.md) uses its own npm lockfile. Check them for security advisories with `bun audit` at the root and `npm audit` inside `remotion/`; GitHub reads the npm lockfile but not `bun.lock`, so Dependabot alerts miss the application's transitive packages. Bun installs with its isolated linker, set in [`bunfig.toml`](bunfig.toml), so every package, the application included, imports only the packages it declares.
 
-CI runs `bun run deps:audit`, which fails on a high or critical advisory in a production dependency unless a dated, reviewed exception in [`src/data/dependency-audit.ts`](src/data/dependency-audit.ts) allows it, and `bun run deps:sbom`, which writes the CycloneDX SBOM of the production dependencies and uploads it as the `sbom` artifact of every run. An `overrides` entry lifts a vulnerable package only until a release of its parent allows the fix, as the [dependency conventions](content/docs/conventions/dependencies.en-US.mdx#security-advisories) explain.
+CI runs `bun run deps:audit`, which fails on a high or critical advisory in a production dependency unless a dated, reviewed exception in [`scripts/dependency-audit.ts`](scripts/dependency-audit.ts) allows it, and `bun run deps:sbom`, which writes the CycloneDX SBOM of the production dependencies and uploads it as the `sbom` artifact of every run. An `overrides` entry lifts a vulnerable package only until a release of its parent allows the fix, as the [dependency conventions](content/docs/conventions/dependencies.en-US.mdx#security-advisories) explain.
 
 </details>
 
@@ -669,12 +669,12 @@ src/
     emails/                      Email templates (markup and message namespace only)
     social-card.tsx              Social cards rendered at build time with Takumi
     styles/                      Theme, typography, and local font declarations
-    theme/                       Theme constants and cn.config.ts, the class-merging configuration
+    theme/                       Theme constants, shared classes, ids, typography and timings, cn.config.ts
   providers/                     Application-wide React providers
-  data/                          Constants and literal lists shared by several files, and every menu (navigation.ts)
+  data/                          Product content: menus (navigation.ts), licence tiers and prices, terms, the feature catalogue
   hooks/                         Shared React hooks
   lib/                           Functions: utilities and server functions that own no table, and no exported constant
-  platform/                      Hosts per build mode, the programs scripts start, deployment checks and missing-file recovery
+  platform/                      Hosts per build mode, local servers, static files, the programs scripts start, deployment checks and missing-file recovery
     testing/                     Test Worker, mocks, RPC helpers, and render helpers
 ```
 
@@ -781,7 +781,7 @@ Run the commands from the root [package scripts](package.json); the Remotion com
 | `bun run check:content`         | Validate the localized docs, blog and changelog content: translated fields, quoted source, links, routes, forms of address, the no-break spaces of the docs and blog, the package before each version in the docs, blog and changelog, the search titles and descriptions of the docs and the comparison posts, and that no blog post runs code. |
 | `bun run check:docs-anchors`    | Fail on a link with an anchor in a docs page, blog post, changelog entry, Markdown file or message whose docs page has no heading with that id in the link's locale, with its file and line; see [Links to headings](content/docs/conventions/translations.en-US.mdx#links-to-headings).                                                         |
 | `bun run check:docs-references` | Fail on a repository path, a `bun run` script or an UPPER_SNAKE_CASE constant that a docs page, a blog post or a Markdown file names and the branch does not have, with its file and line; see [Names from the repository](content/docs/conventions/translations.en-US.mdx#names-from-the-repository).                                           |
-| `bun run check:glossary`        | Fail on German or Polish copy that uses a term from a never column of its locale's glossary (`src/data/german-glossary.ts`, `src/data/polish-glossary.ts`), in any inflected form, with its file, line and the preferred term.                                                                                                                   |
+| `bun run check:glossary`        | Fail on German or Polish copy that uses a term from a never column of its locale's glossary (`scripts/german-glossary.ts`, `scripts/polish-glossary.ts`), in any inflected form, with its file, line and the preferred term.                                                                                                                     |
 | `bun run check:features`        | Delete the optional features of each scenario in `scripts/features.ts`, or of the scenarios named, prune every reference to them, then format, type-check and check the translations of the site that is left; fails on any reference that cannot be pruned, in CI too.                                                                          |
 
 **Every test, build and video command**
@@ -834,7 +834,7 @@ bun run test:e2e:install
 bun run test:e2e
 ```
 
-Locally, Playwright recreates the test database with `db:reset:test`, builds the test application, and starts its preview server unless an existing server already answers at the configured URL. `PLAYWRIGHT_BASE_URL` overrides the default `http://127.0.0.1:3000` and is the one place to choose the port. The test build trusts port 3000 and ports 3020 to 3029 (`TEST_SERVER_PORTS` in [`src/data/local-server.ts`](src/data/local-server.ts)), and `playwright.config.ts` refuses any other before it builds. To run the suite beside other worktrees, pick a port in that range on which `lsof -nP -iTCP:3027 -sTCP:LISTEN` prints nothing, and run it there:
+Locally, Playwright recreates the test database with `db:reset:test`, builds the test application, and starts its preview server unless an existing server already answers at the configured URL. `PLAYWRIGHT_BASE_URL` overrides the default `http://127.0.0.1:3000` and is the one place to choose the port. The test build trusts port 3000 and ports 3020 to 3029 (`TEST_SERVER_PORTS` in [`src/platform/local-server.ts`](src/platform/local-server.ts)), and `playwright.config.ts` refuses any other before it builds. To run the suite beside other worktrees, pick a port in that range on which `lsof -nP -iTCP:3027 -sTCP:LISTEN` prints nothing, and run it there:
 
 ```sh
 PLAYWRIGHT_BASE_URL=http://127.0.0.1:3027 bun run test:e2e:pr

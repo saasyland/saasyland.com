@@ -12,7 +12,7 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { productSalesQuery } from "~/src/modules/order/use-cases/get-product-sales"
 
-import { ADMIN_PAGE_CLASS } from "~/src/data/admin"
+import { ADMIN_PAGE_CLASS } from "~/src/presentation/theme/layout"
 
 import { pageHead } from "~/src/lib/seo"
 

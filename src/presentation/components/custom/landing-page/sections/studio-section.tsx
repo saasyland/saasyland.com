@@ -2,8 +2,8 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import { SECTION_CLASSES } from "~/src/data/marketing"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+import { SECTION_CLASSES } from "~/src/presentation/theme/layout"
 
 import { ConceptLoop } from "~/src/presentation/components/custom/landing-page/components/concept-loop"
 import { CourseShowcase } from "~/src/presentation/components/custom/landing-page/components/course-showcase"

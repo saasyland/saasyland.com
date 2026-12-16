@@ -1,14 +1,14 @@
 import type { JSX } from "react"
 
-import { Link } from "@tanstack/react-router"
 import { ArrowRight } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
 import { CLI_GENERATION_VALUES } from "~/src/data/cli"
-import { CTA_CLASSES } from "~/src/data/cta"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
+
+import { CtaLink } from "~/src/presentation/components/custom/cta-link"
 
 import { ROUTES } from "~/src/routes"
 
@@ -24,17 +24,17 @@ export const PostCta = (): JSX.Element => {
       </p>
 
       <div className="mt-7 flex flex-wrap items-center gap-x-3 gap-y-4">
-        <Link className={CTA_CLASSES.PRIMARY} hash={MARKETING_SECTION_IDS.PRICING} to={ROUTES.HOME}>
+        <CtaLink variant="primary" hash={MARKETING_SECTION_IDS.PRICING} to={ROUTES.HOME}>
           {t("primary")}
-        </Link>
-        <Link className={CTA_CLASSES.SECONDARY} to={ROUTES.DOCS.INDEX}>
+        </CtaLink>
+        <CtaLink variant="secondary" to={ROUTES.DOCS.INDEX}>
           {t("secondary")}
           <ArrowRight
             aria-hidden
             className="size-3.5 text-muted-foreground transition-transform duration-200 ease-exp group-hover:translate-x-0.5 motion-reduce:transition-none"
             strokeWidth={2}
           />
-        </Link>
+        </CtaLink>
       </div>
     </aside>
   )

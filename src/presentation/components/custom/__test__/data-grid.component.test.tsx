@@ -10,7 +10,7 @@ import { reportElementSize } from "~/src/platform/testing/lib/resize-observer"
 import { DATA_GRID_TYPING_DELAY_MS } from "~/src/integrations/tanstack-table/table.features"
 import { matchableText, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
-import { DATA_GRID_ACTIONS_SIZE, DATA_GRID_MIN_SCROLL_WIDTH } from "~/src/data/data-grid"
+import { DATA_GRID_MIN_SCROLL_WIDTH } from "~/src/presentation/theme/layout"
 
 import { CSV_MEDIA_TYPE } from "~/src/lib/csv"
 import * as download from "~/src/lib/download"
@@ -26,6 +26,7 @@ import {
   renderGrid,
 } from "~/src/presentation/components/custom/__test__/fixtures/data-grid"
 import type { DataGridProps } from "~/src/presentation/components/custom/data-grid"
+import { DATA_GRID_ACTIONS_SIZE } from "~/src/presentation/components/custom/data-grid-pending"
 
 const { empty, pagination, rows: rowMessages, selection, toolbar } = gridMessages
 

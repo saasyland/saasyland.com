@@ -1,5 +1,12 @@
 import { waitUntil } from "cloudflare:workers"
 
+import {
+  DOCUMENT_FILE_NAME,
+  IMMUTABLE_FILE_PATH_PREFIXES,
+  MEDIA_PATH_PREFIX,
+  MISSING_FILE_CACHE_CONTROL,
+} from "~/src/platform/static-files"
+
 import { polarCheckoutOrigin } from "~/src/integrations/polar/polar.boot"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { resolveLocale } from "~/src/integrations/use-intl/i18n.middleware"
@@ -13,7 +20,6 @@ import { BUNDLE_PATH_PREFIX } from "~/src/modules/license/license.constants"
 import { markSession } from "~/src/modules/session/session.rewrite"
 
 import { STAR_COUNT_REFRESH_SCHEDULE } from "~/src/data/repository-stars"
-import { DOCUMENT_FILE_NAME, IMMUTABLE_FILE_PATH_PREFIXES, MEDIA_PATH_PREFIX, MISSING_FILE_CACHE_CONTROL } from "~/src/data/static-files"
 
 import { createNonce, documentPolicy } from "~/src/lib/content-security-policy"
 import { withNonce } from "~/src/lib/content-security-policy.rewrite"

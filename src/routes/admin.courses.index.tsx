@@ -16,7 +16,7 @@ import { moveCourseMutation } from "~/src/modules/course/use-cases/move-course"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
-import { ADMIN_PAGE_CLASS } from "~/src/data/admin"
+import { ADMIN_PAGE_CLASS } from "~/src/presentation/theme/layout"
 
 import { pageHead } from "~/src/lib/seo"
 

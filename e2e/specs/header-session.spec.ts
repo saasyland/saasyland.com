@@ -5,7 +5,7 @@ import authNavigation from "~/messages/en-US/navigation.auth.json" with { type: 
 import polishNavigationMessages from "~/messages/pl-PL/components.custom.navigation.json" with { type: "json" }
 import polishAuthNavigation from "~/messages/pl-PL/navigation.auth.json" with { type: "json" }
 import signInPage from "~/messages/en-US/pages.auth.sign-in.json" with { type: "json" }
-import { LOCAL_SERVER_ORIGIN } from "~/src/data/local-server"
+import { LOCAL_SERVER_ORIGIN } from "~/src/platform/local-server"
 import { LAST_LOGIN_METHOD_COOKIE } from "~/src/integrations/better-auth/auth.constants"
 import { SESSION_ATTRIBUTE, SESSION_COOKIE_NAMES } from "~/src/modules/session/session.constants"
 import { ROUTES } from "~/src/routes"

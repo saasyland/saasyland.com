@@ -25,7 +25,7 @@ import { lesson } from "~/src/modules/lesson/lesson.schema"
 import { VIDEO_UPLOAD_PART_BYTES, VIDEO_UPLOAD_STATUS } from "~/src/modules/video-upload/video-upload.constants"
 import { videoUpload } from "~/src/modules/video-upload/video-upload.schema"
 
-import { COURSE_CURRICULUM_FILE } from "~/src/data/courses"
+import { COURSE_CURRICULUM_FILE } from "~/scripts/course-curriculum"
 
 const CURRICULUM = readFileSync(COURSE_CURRICULUM_FILE, "utf8")
 const MISSING_ID = "01960000-0000-7000-8000-00000000dead"

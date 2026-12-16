@@ -3,8 +3,8 @@ import { setTimeout as delay } from "node:timers/promises"
 import type { Locator, Page } from "@playwright/test"
 import * as zod from "zod"
 
-import { LOCAL_SERVER_ORIGIN } from "~/src/data/local-server"
-import { BUILD_FILES_PATH_PREFIX } from "~/src/data/static-files"
+import { LOCAL_SERVER_ORIGIN } from "~/src/platform/local-server"
+import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 

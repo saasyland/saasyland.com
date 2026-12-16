@@ -19,12 +19,11 @@ import { useCourseAccessNames } from "~/src/hooks/use-course-access-names"
 import { useEmailLinkResend } from "~/src/hooks/use-email-link-resend"
 import { useEmailVerification } from "~/src/hooks/use-email-verification"
 
-import { CTA_CLASSES } from "~/src/data/cta"
-
 import { cn } from "~/src/lib/cn"
 
 import { ADDRESS_TAGS } from "~/src/presentation/components/custom/address-tags"
 import { ResendLinkButton, ResendLinkStatus } from "~/src/presentation/components/custom/auth/email-link-resend"
+import { CtaLink } from "~/src/presentation/components/custom/cta-link"
 
 import { ROUTES } from "~/src/routes"
 
@@ -86,9 +85,9 @@ export const UnlockLink = ({ access, signedIn }: UnlockLinkProps): JSX.Element |
 
   if (access === LESSON_ACCESS.ACCOUNT) {
     return (
-      <Link className={CTA_CLASSES.PRIMARY} rel={NOFOLLOW} search={{ redirect }} to={ROUTES.AUTH.SIGN_UP}>
+      <CtaLink variant="primary" rel={NOFOLLOW} search={{ redirect }} to={ROUTES.AUTH.SIGN_UP}>
         {t("pages.courses.lesson.locked.account.cta")}
-      </Link>
+      </CtaLink>
     )
   }
 
@@ -98,22 +97,22 @@ export const UnlockLink = ({ access, signedIn }: UnlockLinkProps): JSX.Element |
 
     if (signedIn) {
       return (
-        <Link className={CTA_CLASSES.PRIMARY} key={key} {...purchase}>
+        <CtaLink variant="primary" key={key} {...purchase}>
           {label}
-        </Link>
+        </CtaLink>
       )
     }
 
     return (
-      <Link
-        className={CTA_CLASSES.PRIMARY}
+      <CtaLink
+        variant="primary"
         key={key}
         rel={NOFOLLOW}
         search={{ redirect: router.buildLocation(purchase).publicHref }}
         to={ROUTES.AUTH.SIGN_UP}
       >
         {label}
-      </Link>
+      </CtaLink>
     )
   })
 }
@@ -123,10 +122,10 @@ export const ConfirmEmailLink = (): JSX.Element => {
   const redirect = useLocation({ select: (location) => location.publicHref })
 
   return (
-    <Link className={CTA_CLASSES.PRIMARY} search={{ redirect }} to={ROUTES.AUTH.VERIFY_EMAIL}>
+    <CtaLink variant="primary" search={{ redirect }} to={ROUTES.AUTH.VERIFY_EMAIL}>
       <MailWarning aria-hidden className="size-3.5" strokeWidth={2.25} />
       {t("title")}
-    </Link>
+    </CtaLink>
   )
 }
 

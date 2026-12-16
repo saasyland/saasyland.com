@@ -1,4 +1,4 @@
-import { LOCAL_SERVER_ORIGIN } from "~/src/data/local-server"
+import { LOCAL_SERVER_ORIGIN } from "~/src/platform/local-server"
 import { THEME } from "~/src/presentation/theme"
 import { expect, test } from "~/e2e/fixtures/test"
 

@@ -17,7 +17,8 @@ import { getNavigationLabel, getTestMessages } from "~/src/integrations/use-intl
 import { SESSION_ATTRIBUTE } from "~/src/modules/session/session.constants"
 
 import { HEADER_NAVIGATION } from "~/src/data/navigation"
-import { MARKETING_SECTION_IDS, SITE_CONTENT_ID, SITE_MENU_ID } from "~/src/data/navigation.constants"
+import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+import { SITE_CONTENT_ID, SITE_MENU_ID } from "~/src/presentation/theme/layout"
 
 import { Navigation } from "~/src/presentation/components/custom/navigation"
 

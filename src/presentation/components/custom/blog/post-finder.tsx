@@ -9,7 +9,7 @@ import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { type BlogViewState, useBlogView } from "~/src/hooks/use-blog-view"
 
-import { BLOG_FINDER_CLASSES, BLOG_FINDER_TOPICS, BLOG_SORT, BLOG_SORTS, BLOG_TAGS, type BlogTag } from "~/src/data/blog"
+import { BLOG_FINDER_TOPICS, BLOG_SORT, BLOG_SORTS, BLOG_TAGS, type BlogTag } from "~/src/data/blog"
 
 import { countBlogTags } from "~/src/lib/blog-archive"
 import { cn } from "~/src/lib/cn"
@@ -20,6 +20,7 @@ import { Popover, PopoverTrigger } from "~/src/presentation/components/shadcn/po
 import { Sheet, SheetClose, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "~/src/presentation/components/shadcn/sheet"
 import { ToggleGroup, ToggleGroupItem } from "~/src/presentation/components/shadcn/toggle-group"
 
+import { BLOG_FINDER_CLASSES } from "~/src/presentation/components/custom/blog/blog-pending"
 import { PostRailList } from "~/src/presentation/components/custom/blog/post-rail"
 
 interface PostFinderProps {

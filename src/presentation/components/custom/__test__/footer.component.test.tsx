@@ -10,8 +10,7 @@ import { getNavigationLabel, getTestMessages } from "~/src/integrations/use-intl
 
 import { SESSION_ATTRIBUTE } from "~/src/modules/session/session.constants"
 
-import { FOOTER_SECTIONS } from "~/src/data/marketing"
-import { FOOTER_NAVIGATION } from "~/src/data/navigation"
+import { FOOTER_NAVIGATION, FOOTER_SECTIONS } from "~/src/data/navigation"
 import { FOOTER_COLUMN } from "~/src/data/navigation.constants"
 
 import { Footer } from "~/src/presentation/components/custom/footer"

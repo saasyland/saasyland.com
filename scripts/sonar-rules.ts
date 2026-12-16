@@ -1,9 +1,9 @@
 import * as zod from "zod"
 
-import { SONAR_PLUGIN, SONAR_RULES, SONAR_TYPE_AWARE_RULES } from "../src/data/sonar.ts"
+import { SONAR_PLUGIN, SONAR_RULES, SONAR_TYPE_AWARE_RULES } from "./sonar.ts"
 
 const RECOMMENDED = "error"
-const DATA_FILE = "src/data/sonar.ts"
+const DATA_FILE = "scripts/sonar.ts"
 
 const configSchema = zod.object({ rules: zod.record(zod.string(), zod.string()) })
 const metaSchema = zod.object({ docs: zod.object({ requiresTypeChecking: zod.boolean() }) })

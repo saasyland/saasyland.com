@@ -9,14 +9,15 @@ import { useTranslations } from "use-intl/react"
 
 import { useSiteNavigation } from "~/src/hooks/use-site-navigation"
 
-import { CTA_CLASSES } from "~/src/data/cta"
-import { MARKETING_SECTION_IDS, SITE_MENU_BUTTON_ID, SITE_MENU_ID } from "~/src/data/navigation.constants"
+import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+import { SITE_MENU_BUTTON_ID, SITE_MENU_ID } from "~/src/presentation/theme/layout"
 
 import { cn } from "~/src/lib/cn"
 import { followAttributes } from "~/src/lib/seo"
 
 import { buttonVariants } from "~/src/presentation/components/shadcn/button"
 
+import { ctaVariants } from "~/src/presentation/components/custom/cta-link"
 import { HomeLink } from "~/src/presentation/components/custom/home-link"
 import { LocaleSelect } from "~/src/presentation/components/custom/locale-switcher"
 import { SiteEntryLabel } from "~/src/presentation/components/custom/site-entry-label"
@@ -156,7 +157,7 @@ const MenuContent = (): JSX.Element => {
               ))}
             </ul>
           </nav>
-          <a {...startBuilding} aria-current={undefined} className={cn("mt-6 w-full", CTA_CLASSES.PRIMARY)}>
+          <a {...startBuilding} aria-current={undefined} className={cn("mt-6 w-full", ctaVariants({ variant: "primary" }))}>
             {t("getStarted")}
           </a>
           <div className="mt-6 flex items-center gap-3">

@@ -2,9 +2,9 @@ import { existsSync, mkdirSync, renameSync } from "node:fs"
 import { dirname } from "node:path"
 import process from "node:process"
 
-import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { LOCAL_STATE } from "~/src/platform/local-server"
 
-import { LOCAL_STATE } from "~/src/data/local-server"
+import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
 import { databaseId } from "~/scripts/cloudflare-config"
 import { databaseFile } from "~/scripts/local-database"

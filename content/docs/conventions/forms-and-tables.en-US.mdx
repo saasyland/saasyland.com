@@ -172,7 +172,7 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
 - `header` is the translated label as a string; the grid needs it as text for its menus, chips, announcements and the CSV.
 - `meta.filter` declares the filter kind and, for a choice, its options; `meta.hidden` and `meta.pinned` set the default layout; `meta.export` writes the CSV text.
 - Each cell is a small component in the same file that reads its own translations (`StatusCell`, `CountryCell`) and, for actions, its own mutations.
-- Starting widths live in one constant in `src/data` (`ORDER_COLUMN_SIZES`) that the columns and the route's skeleton both read.
+- Starting widths live in one constant in the route's skeleton (`ORDER_COLUMN_SIZES` in `payments-pending.tsx`), which the columns import, so the skeleton draws them without loading the columns.
 
 ## Related pages
 

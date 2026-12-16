@@ -6,6 +6,7 @@ import {
   GraduationCap,
   Home,
   KeyRound,
+  type LucideIcon,
   Mail,
   Newspaper,
   Package,
@@ -19,19 +20,33 @@ import {
 
 import {
   ADMIN_NAVIGATION_GROUP,
-  type AdminNavigationGroup,
   FOOTER_COLUMN,
   type FooterNavigationColumn,
-  type IconEntry,
   type KeyboardShortcut,
   MARKETING_SECTION_IDS,
   MODIFIER_KEY,
+  type NavigationEntry,
   PALETTE_KEY,
   SHORTCUT_SCOPE,
   type SiteEntry,
 } from "~/src/data/navigation.constants"
 
 import { ROUTES } from "~/src/routes"
+
+export interface IconEntry extends NavigationEntry {
+  readonly icon: LucideIcon
+}
+
+export interface AdminEntry extends IconEntry {
+  readonly breadcrumbs?: Readonly<Record<string, string>>
+}
+
+export interface AdminNavigationGroup {
+  readonly items: readonly AdminEntry[]
+  readonly key: (typeof ADMIN_NAVIGATION_GROUP)[keyof typeof ADMIN_NAVIGATION_GROUP]
+}
+
+export const FOOTER_SECTIONS = [MARKETING_SECTION_IDS.FOUNDATION, MARKETING_SECTION_IDS.PRICING, MARKETING_SECTION_IDS.FAQ] as const
 
 export const ADMIN_NAVIGATION: readonly AdminNavigationGroup[] = [
   {

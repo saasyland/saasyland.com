@@ -13,7 +13,9 @@ import {
   MISSING_FILE_NAME,
 } from "~/src/platform/deployment"
 import { appHostsForMode } from "~/src/platform/hosts"
+import { LOCAL_SERVER, TEST_SERVER_PORTS } from "~/src/platform/local-server"
 import { MISSING_FILE_RECOVERY } from "~/src/platform/missing-file-recovery"
+import { IMMUTABLE_FILE_PATH_PREFIXES } from "~/src/platform/static-files"
 
 import { AFFONSO } from "~/src/integrations/affonso/affonso.constants"
 import { APP_STATEMENTS } from "~/src/integrations/better-auth/auth.access"
@@ -40,12 +42,10 @@ import { PLAYBACK_TTL_SECONDS } from "~/src/modules/video/video.playback"
 import { AFFILIATE_PORTAL_URL, AFFILIATE_PROGRAM, AFFILIATE_TERMS } from "~/src/data/affiliates"
 import { OAUTH_PROVIDERS } from "~/src/data/auth"
 import { CLI_KEY_LINES, SCAFFOLD_TARGET } from "~/src/data/cli"
-import { LOCAL_SERVER, TEST_SERVER_PORTS } from "~/src/data/local-server"
 import { ANGULARPROJECTS_ACCESS, REACTPROJECTS_ACCESS } from "~/src/data/marketing"
-import { NAVIGATION_PENDING_MIN_MS, NAVIGATION_PENDING_MS } from "~/src/data/navigation.constants"
 import { REFUND_TERMS } from "~/src/data/refunds"
 import { STAR_COUNT_FETCH_TIMEOUT_MS, STAR_COUNT_REFRESH_HOURS } from "~/src/data/repository-stars"
-import { IMMUTABLE_FILE_PATH_PREFIXES } from "~/src/data/static-files"
+import { NAVIGATION_PENDING_MIN_MS, NAVIGATION_PENDING_MS } from "~/src/presentation/theme/timing"
 
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 

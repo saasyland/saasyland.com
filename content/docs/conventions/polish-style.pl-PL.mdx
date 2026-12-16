@@ -4,7 +4,7 @@ description: "Jak piszemy po polsku: forma zwracania się do czytelnika, rejestr
 metaDescription: "Jak piszemy po polsku: forma zwracania się do czytelnika, rejestr, kalki, których unikamy, polska typografia i słownik, z którego korzysta każdy tekst."
 ---
 
-Polski to język autora SaaSy Land, a czytają go polscy programiści i polscy klienci, którzy od razu wyczuwają zdanie przetłumaczone słowo w słowo. Ta strona obowiązuje każdy polski komunikat w `messages/pl-PL/`, każdą stronę dokumentacji, każdy wpis na blogu i każdy wpis na liście zmian. Słownik na końcu strony to jedyne źródło polskich terminów: `POLISH_TERMS`, `POLISH_NAMES` i `POLISH_PHRASES` w `src/data/polish-glossary.ts`, które ta strona wyświetla. Termin, którego słownik jeszcze nie rozstrzyga, trafia najpierw tam, w tym samym pull requeście, który go używa.
+Polski to język autora SaaSy Land, a czytają go polscy programiści i polscy klienci, którzy od razu wyczuwają zdanie przetłumaczone słowo w słowo. Ta strona obowiązuje każdy polski komunikat w `messages/pl-PL/`, każdą stronę dokumentacji, każdy wpis na blogu i każdy wpis na liście zmian. Słownik na końcu strony to jedyne źródło polskich terminów: `POLISH_TERMS`, `POLISH_NAMES` i `POLISH_PHRASES` w `scripts/polish-glossary.ts`, które ta strona wyświetla. Termin, którego słownik jeszcze nie rozstrzyga, trafia najpierw tam, w tym samym pull requeście, który go używa.
 
 ## Tłumacz sens, nie zdanie
 
@@ -42,7 +42,7 @@ Zdanie jest albo polskie, albo jest kodem. Angielski pojawia się w polskim tek�
 
 `bun run check` uruchamia `check:glossary`, który kończy się błędem za każdym razem, gdy polski tekst używa terminu z kolumny „Nigdy” poniżej: w komunikatach w `messages/pl-PL/`, także w e-mailach, na każdej polskiej stronie dokumentacji, we wpisie na blogu i we wpisie na liście zmian razem z tytułem, opisem i pytaniami, w tytułach nawigacji w `meta.pl-PL.json` i w polskim tekście `content/courses/saasy-land-courses.json`. Podaje plik, wiersz, znalezione słowo i termin, który zaleca słownik.
 
-- Termin kończy się błędem w każdej swojej odmianie. W `src/data/polish-glossary.ts` pionowa kreska oznacza, gdzie zaczyna się końcówka słowa, więc `wspier|ać` kończy się błędem przy `wspierane`, `wspieranej` i `wspieramy`, ale nie przy `wsparcie`; tabele poniżej pokazują termin bez kreski. Słowo bez kreski kończy się błędem tylko w zapisanej postaci, więc `admin` nie kończy się błędem przy `administracyjny`.
+- Termin kończy się błędem w każdej swojej odmianie. W `scripts/polish-glossary.ts` pionowa kreska oznacza, gdzie zaczyna się końcówka słowa, więc `wspier|ać` kończy się błędem przy `wspierane`, `wspieranej` i `wspieramy`, ale nie przy `wsparcie`; tabele poniżej pokazują termin bez kreski. Słowo bez kreski kończy się błędem tylko w zapisanej postaci, więc `admin` nie kończy się błędem przy `administracyjny`.
 - Kod, linki, ścieżki, cytaty w „…” i angielski termin podany w nawiasie po `ang.` nie są polską prozą, więc kontrola je pomija.
 - Słowo pisane wielką literą kończy się błędem tylko na początku zdania, nagłówka, punktu listy, komórki tabeli albo tekstu linku, więc nazwy takie jak Better Auth i Stripe Billing nie kończą się błędem przy `auth` i `billing`.
 - Termin, który słownik zaleca też w innym znaczeniu, na przykład `karta`, poprawna dla karty przeglądarki i błędna dla zakładki na stronie, zależy od zdania, więc kontrola zostawia go czytelnikowi: <RepositoryFact name="polishContextTerms" />.

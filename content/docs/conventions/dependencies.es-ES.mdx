@@ -106,7 +106,7 @@ GitHub retiró el aviso de `deepmerge` 4.3.1 (GHSA-gcqx-w48m-w2h4), que traían 
 
 ### Excepciones [#audit-exceptions]
 
-Un aviso que aún no tiene corrección, normalmente en un paquete transitivo, recibe una excepción en `AUDIT_EXCEPTIONS` (`src/data/dependency-audit.ts`), la única lista de excepciones, añadida en un pull request propio y revisada como cualquier otro cambio. Cada entrada nombra el aviso de GitHub (`advisory`) y el paquete (`package`), explica por qué se acepta el aviso hasta que haya corrección (`reason`) e incluye la fecha de la revisión (`reviewedOn`), la fecha en que termina la excepción (`expiresOn`) y un enlace a la issue o el pull request del proyecto original que sigue la corrección (`tracking`). El análisis falla ante una excepción:
+Un aviso que aún no tiene corrección, normalmente en un paquete transitivo, recibe una excepción en `AUDIT_EXCEPTIONS` (`scripts/dependency-audit.ts`), la única lista de excepciones, añadida en un pull request propio y revisada como cualquier otro cambio. Cada entrada nombra el aviso de GitHub (`advisory`) y el paquete (`package`), explica por qué se acepta el aviso hasta que haya corrección (`reason`) e incluye la fecha de la revisión (`reviewedOn`), la fecha en que termina la excepción (`expiresOn`) y un enlace a la issue o el pull request del proyecto original que sigue la corrección (`tracking`). El análisis falla ante una excepción:
 
 - que ha caducado: revísala de nuevo con fechas nuevas o elimínala;
 - que dura más de <RepositoryFact name="auditExceptionMaxDays" unit="day" /> desde su revisión, o cuya fecha de revisión está en el futuro;
@@ -128,7 +128,7 @@ Estas líneas, junto con el mismo alias `vite` y la misma versión de `vitest` e
 
 ## Añadir una dependencia
 
-Comprueba primero si algún paquete que ya está en `package.json` hace el trabajo, para que cada responsabilidad siga teniendo una sola biblioteca. Añade una dependencia de ejecución con `bun add` y una herramienta con `bun add --dev`, y usa la skill para agentes del proveedor que figura en `skills-lock.json` cuando exista (consulta [Skills para agentes](/docs/tooling/agent-skills)). Cuando una skill de un proveedor documenta el nuevo paquete, añade el paquete a su origen en `SKILL_SOURCES` (`src/data/skills.ts`) y ejecuta `bun run skills:update`.
+Comprueba primero si algún paquete que ya está en `package.json` hace el trabajo, para que cada responsabilidad siga teniendo una sola biblioteca. Añade una dependencia de ejecución con `bun add` y una herramienta con `bun add --dev`, y usa la skill para agentes del proveedor que figura en `skills-lock.json` cuando exista (consulta [Skills para agentes](/docs/tooling/agent-skills)). Cuando una skill de un proveedor documenta el nuevo paquete, añade el paquete a su origen en `SKILL_SOURCES` (`scripts/skills.ts`) y ejecuta `bun run skills:update`.
 
 ## Páginas relacionadas
 

@@ -4,12 +4,12 @@ import { useTranslations } from "use-intl/react"
 
 import { usePermits } from "~/src/hooks/use-permissions"
 
-import { SETTINGS_LAYOUT_CLASS, SETTINGS_TAB, type SettingsTab } from "~/src/data/auth"
+import { SETTINGS_TAB, type SettingsTab } from "~/src/data/auth"
 
 import { Tabs, TabsLink, TabsList } from "~/src/presentation/components/shadcn/tabs"
 
 import { BUSINESS_PROFILE_PERMISSION } from "~/src/presentation/components/custom/admin/business-profile-pending"
-import { settingsSections } from "~/src/presentation/components/custom/settings/settings-pending"
+import { SETTINGS_LAYOUT_CLASS, settingsSections } from "~/src/presentation/components/custom/settings/settings-pending"
 
 import { ROUTES } from "~/src/routes"
 

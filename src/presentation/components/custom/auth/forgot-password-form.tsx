@@ -16,7 +16,7 @@ import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
 import { useEmailLinkResend } from "~/src/hooks/use-email-link-resend"
 import { usePrefilledEmail } from "~/src/hooks/use-prefilled-email"
 
-import { AUTH_FIELD_CLASSES } from "~/src/data/auth"
+import { AUTH_FIELD_CLASSES } from "~/src/presentation/theme/auth-forms"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldGroup, FieldLabel } from "~/src/presentation/components/shadcn/field"

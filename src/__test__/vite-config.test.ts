@@ -2,14 +2,14 @@ import type { PluginOption } from "vite-plus"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
-import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { LOCAL_STATE } from "~/src/platform/local-server"
 
-import { LINT_EXCEPTIONS, LINT_SCOPE, LINT_SCOPE_FILES, type LintScope } from "~/src/data/lint-exceptions"
-import { LOCAL_STATE } from "~/src/data/local-server"
-import { SONAR_COVERAGE, SONAR_LINTED_RULES, SONAR_PLUGIN, SONAR_STAND_IN_RULES, SONAR_TYPE_AWARE_RULES } from "~/src/data/sonar"
+import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
 import { shouldPrerender } from "~/src/lib/prerender"
 
+import { LINT_EXCEPTIONS, LINT_SCOPE, LINT_SCOPE_FILES, type LintScope } from "~/scripts/lint-exceptions"
+import { SONAR_COVERAGE, SONAR_LINTED_RULES, SONAR_PLUGIN, SONAR_STAND_IN_RULES, SONAR_TYPE_AWARE_RULES } from "~/scripts/sonar"
 import { ROUTES } from "~/src/routes"
 import viteConfig, { VITE_PLUGINS } from "~/vite.config"
 
@@ -145,7 +145,7 @@ describe("the Vite plugins", () => {
 describe("the Sonar rules", () => {
   const { lint } = lintSchema.parse(viteConfig({ command: "build", mode: ENVIRONMENT.TEST }))
 
-  it("loads SonarSource's plugin through the adapter that refuses to run when src/data/sonar.ts drifts from its recommended set", () => {
+  it("loads SonarSource's plugin through the adapter that refuses to run when scripts/sonar.ts drifts from its recommended set", () => {
     expect(lint.jsPlugins).toContain("./scripts/sonar-lint-plugin.ts")
   })
 
@@ -207,7 +207,7 @@ describe("the lint exceptions", () => {
     expect(lint.categories).toStrictEqual(Object.fromEntries(OXLINT_CATEGORIES.map((category) => [category, "error"])))
   })
 
-  it("turns a rule off or gives it options only through src/data/lint-exceptions.ts", () => {
+  it("turns a rule off or gives it options only through scripts/lint-exceptions.ts", () => {
     const listed = settings.filter(({ setting }) => setting !== "error")
     const expected = LINT_EXCEPTIONS.map(({ options, rule, scope }) => ({
       rule,

@@ -64,7 +64,7 @@ Anche i binding di una funzionalità sono voci a sé. I bucket R2 appartengono a
 ## Tipi
 
 - `.cloudflare/types/index.d.ts`, che Git ignora, viene generato da `bun run typegen` (`vp exec cf workers types --mode development`) e da ogni `vp dev` e `vp build`. Ricava `Cloudflare.Env` da `cloudflare.config.ts`: ogni binding, `ASSETS` compreso, ogni secret e ogni variabile, e un binding che dichiarano solo alcune modalità, come `AFFONSO_PROGRAM_ID`, è facoltativo.
-- Una funzionalità dichiara in `src/types/<feature>.d.ts` solo ciò che `cloudflare.config.ts` non può esprimere: `polar.d.ts` i due valori di `POLAR_SERVER`, `repository-facts.d.ts` i moduli `virtual:repository-facts` e `virtual:repository-tables` e `content-indexes.d.ts` i moduli `virtual:content-indexes`, `virtual:docs-search` e `virtual:changelog-pages`. `use-intl.d.ts` registra i tipi dei messaggi e dei formati di use-intl, e `src/types/vite-env.d.ts` dichiara i valori di `import.meta.env` che la build legge, `VITE_GITHUB_TEST_STAR_COUNT`.
+- `src/types/` dichiara ciò che non appartiene alla cartella di alcun fornitore: `repository-facts.d.ts` i moduli `virtual:repository-facts` e `virtual:repository-tables`, `content-indexes.d.ts` i moduli `virtual:content-indexes`, `virtual:docs-search` e `virtual:changelog-pages`, e `vite-env.d.ts` i valori di `import.meta.env` che la build legge, `VITE_GITHUB_TEST_STAR_COUNT`. Le dichiarazioni di un fornitore vivono nella sua cartella di `src/integrations`: `polar/polar.env.d.ts` restringe `POLAR_SERVER` ai suoi due valori, cosa che `cloudflare.config.ts` non può esprimere, e `use-intl/use-intl.d.ts` registra i tipi dei messaggi e dei formati di use-intl.
 - `src/types/router.d.ts` tipizza il contesto della richiesta di TanStack Start, che porta il nonce, e l’opzione di route `staticData.namespaces`. Il tipo del router è registrato una sola volta, dal `src/routeTree.gen.ts` generato da TanStack Router.
 
 ## La cartella platform
@@ -75,6 +75,8 @@ Anche i binding di una funzionalità sono voci a sé. I bucket R2 appartengono a
 - `executables.ts`: i programmi che avviano gli script, come percorsi assoluti ai binari di un pacchetto o a una directory di sistema
 - `deployment.ts`: `LIVE_SITE_CHECKS` e `verifyDeployment`, che li richiede dopo un deploy
 - `missing-file-recovery.ts`: lo script inline che ricarica una pagina una volta quando manca uno dei suoi file di build perché un deploy non ha ancora raggiunto tutte le sedi di Cloudflare
+- `local-server.ts`: l’host e la porta del server locale, le porte dei server di test, la cartella e la versione dello stato locale, e gli host a cui rispondono il server locale e quelli di test
+- `static-files.ts`: i percorsi dei file di build, dei font, delle immagini e dei media, quali di questi un browser può tenere per un anno, e quante volte e a quale distanza una pagina riprova un file di build mancante
 - `testing/`: il runtime di test descritto qui sotto
 
 ## Configurazione del runtime di test

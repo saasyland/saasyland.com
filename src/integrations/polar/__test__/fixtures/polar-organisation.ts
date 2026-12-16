@@ -1,6 +1,7 @@
 import type { models } from "@polar-sh/sdk/2026-10"
 import { expect, vi } from "vite-plus/test"
 
+import { LOCAL_HOSTS } from "~/src/platform/local-server"
 import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 import { polarDiscount } from "~/src/platform/testing/lib/polar"
 
@@ -22,7 +23,6 @@ import { LICENSE_TEST_REGIONAL_BANDS } from "~/src/modules/license/__test__/fixt
 import { LICENSE_ACTIVATION_LIMITS, LICENSE_TIER, LICENSE_TIERS, type LicenseTier } from "~/src/modules/license/license.constants"
 
 import { TIER_PRICES } from "~/src/data/license"
-import { LOCAL_HOSTS } from "~/src/data/local-server"
 
 import { APP_DOMAIN } from "~/src/presentation/branding"
 

@@ -1,6 +1,6 @@
 import { worker } from "../cloudflare.config.ts"
-import { LOCAL_STATE } from "../src/data/local-server.ts"
 import { ENVIRONMENT } from "../src/modules/_core/constants/api.ts"
+import { LOCAL_STATE } from "../src/platform/local-server.ts"
 
 export const BINDING_TYPE = {
   D1: "d1",

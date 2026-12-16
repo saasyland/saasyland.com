@@ -18,8 +18,6 @@ import { userZodSchemas } from "~/src/modules/user/user.zod"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
-import { SETTINGS_CONTROL_CLASS, SETTINGS_ROW_CLASS } from "~/src/data/auth"
-
 import { Button } from "~/src/presentation/components/shadcn/button"
 import {
   Combobox,
@@ -30,6 +28,8 @@ import {
   ComboboxList,
 } from "~/src/presentation/components/shadcn/combobox"
 import { Field, FieldContent, FieldDescription, FieldLabel, FieldTitle } from "~/src/presentation/components/shadcn/field"
+
+import { SETTINGS_CONTROL_CLASS, SETTINGS_ROW_CLASS } from "~/src/presentation/components/custom/settings/settings-section"
 
 const preferencesSchema = userZodSchemas.updatePreferences
 

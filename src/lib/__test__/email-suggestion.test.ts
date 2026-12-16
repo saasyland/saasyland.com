@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { EMAIL_DOMAINS } from "~/src/data/email-domains"
+import { EMAIL_DOMAINS } from "~/src/modules/_core/constants/email-domains"
 
 import { suggestEmail } from "~/src/lib/email-suggestion"
 

@@ -47,11 +47,10 @@ import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE, MAX_SORTED_COLUMNS, PAGE_SIZES, type 
 import { useDataGridPreferences } from "~/src/hooks/use-data-grid-preferences"
 import { useDebouncedCallback } from "~/src/hooks/use-debounced-callback"
 
-import { DATA_GRID_ACTIONS_SIZE } from "~/src/data/data-grid"
-
 import { Checkbox } from "~/src/presentation/components/shadcn/checkbox"
 
 import { DataGridPagination } from "~/src/presentation/components/custom/data-grid-pagination"
+import { DATA_GRID_ACTIONS_SIZE } from "~/src/presentation/components/custom/data-grid-pending"
 import { DataGridTable } from "~/src/presentation/components/custom/data-grid-table"
 import { DataGridSelection, DataGridToolbar } from "~/src/presentation/components/custom/data-grid-toolbar"
 

@@ -4,9 +4,9 @@ import { useTranslations } from "use-intl/react"
 
 import type { OrderStatus } from "~/src/modules/order/order.constants"
 
-import { ORDER_STATUS_BADGES } from "~/src/data/billing"
-
 import { Badge } from "~/src/presentation/components/shadcn/badge"
+
+import { ORDER_STATUS_BADGES } from "~/src/presentation/components/custom/billing/billing-orders"
 
 export const OrderStatusBadge = ({ status }: { readonly status: OrderStatus }): JSX.Element => {
   const t = useTranslations("pages.admin.orders.status")

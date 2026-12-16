@@ -64,8 +64,6 @@ export const LINT_SCOPE_FILES = {
     "scripts/playwright-image.ts",
     "scripts/report-updates.ts",
     "scripts/repository-facts.ts",
-    "scripts/skills-lock.ts",
-    "scripts/sonar-rules.ts",
     "scripts/sync-skills.ts",
     "scripts/unused-primitives.ts",
     "src/data/repository-stars.ts",

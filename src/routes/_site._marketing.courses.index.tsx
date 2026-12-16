@@ -16,8 +16,8 @@ import { LESSON_ACCESS } from "~/src/modules/lesson/lesson.constants"
 
 import { useCourseAccessNames } from "~/src/hooks/use-course-access-names"
 
-import { SECTION_CLASSES } from "~/src/data/marketing"
 import { NEWSLETTER_SENDING } from "~/src/data/newsletter"
+import { SECTION_CLASSES } from "~/src/presentation/theme/layout"
 
 import { buildPageHead } from "~/src/lib/seo"
 

@@ -7,12 +7,13 @@ import englishFumadocs from "~/messages/en-US/fumadocs.json" with { type: "json"
 import englishChangelogPages from "~/messages/en-US/pages.changelog.json" with { type: "json" }
 import polishFumadocs from "~/messages/pl-PL/fumadocs.json" with { type: "json" }
 import { CHANGELOG_DAYS_PER_PAGE, CHANGELOG_FIRST_PAGE } from "~/src/data/changelog"
-import { BUILD_FILES_PATH_PREFIX } from "~/src/data/static-files"
-import { DOCS_CONTENT_ID } from "~/src/data/navigation.constants"
+import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
+
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { entryItems, originOf, readChangelog } from "~/src/lib/changelog"
 import { CHANGELOG_DATE_FORMAT, CHANGELOG_DIRECTORY, ENTRY_ORIGIN } from "~/src/integrations/fumadocs/fumadocs.constants"
+import { DOCS_CONTENT_ID } from "~/src/presentation/theme/layout"
 import ukrainianFumadocs from "~/messages/uk-UA/fumadocs.json" with { type: "json" }
 import { changelogDateName, changelogPageCount, changelogPageDays, changelogPageOf, changelogPagePath } from "~/src/lib/changelog-page"
 import { APP_GITHUB_URL } from "~/src/presentation/branding"

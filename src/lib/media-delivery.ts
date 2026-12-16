@@ -2,9 +2,9 @@ import "@tanstack/react-start/server-only"
 
 import { env, waitUntil } from "cloudflare:workers"
 
-import { HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { IMMUTABLE_CACHE_CONTROL, MEDIA_PATH_PREFIX } from "~/src/platform/static-files"
 
-import { IMMUTABLE_CACHE_CONTROL, MEDIA_PATH_PREFIX } from "~/src/data/static-files"
+import { HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
 import { emptyResponse, isReadRequest, methodNotAllowed, objectHeaders, serveObject } from "~/src/lib/media-response"
 

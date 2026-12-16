@@ -24,7 +24,7 @@ import { Route as ChangelogFirstPageRoute } from "~/src/routes/_site.docs.projec
 import { Route as ChangelogPageRoute } from "~/src/routes/_site.docs.project.changelog.page.$page"
 
 import { CHANGELOG_FIRST_PAGE } from "~/src/data/changelog"
-import { DOCS_CONTENT_ID } from "~/src/data/navigation.constants"
+import { DOCS_CONTENT_ID } from "~/src/presentation/theme/layout"
 
 import { changelogPageOf, changelogPagePath } from "~/src/lib/changelog-page"
 

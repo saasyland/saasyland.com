@@ -1,12 +1,12 @@
 import type { JSX } from "react"
 
-import { REVENUE_SUMMARY } from "~/src/data/payments"
-
 import { Card, CardContent } from "~/src/presentation/components/shadcn/card"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
 import { PanelHeaderPending } from "~/src/presentation/components/custom/admin/dashboard/panel-card-pending"
 import { TimeSeriesChartPending } from "~/src/presentation/components/custom/admin/dashboard/time-series-chart-pending"
+
+export const REVENUE_SUMMARY = ["net", "orders", "refunded"] as const
 
 export const RevenueChartPending = (): JSX.Element => (
   <Card>

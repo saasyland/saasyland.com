@@ -11,7 +11,7 @@ import { renderWithRouter } from "~/src/platform/testing/lib/render"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { DOCS_CONTENT_ID } from "~/src/data/navigation.constants"
+import { DOCS_CONTENT_ID } from "~/src/presentation/theme/layout"
 
 import { type DocsArticleToc, docsContent } from "~/src/presentation/components/custom/docs-content"
 

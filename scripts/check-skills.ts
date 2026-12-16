@@ -5,10 +5,9 @@ import { join, sep } from "node:path"
 import process from "node:process"
 import * as zod from "zod"
 
-import { SKILL_DESCRIPTION_BUDGET, SKILL_SOURCES } from "~/src/data/skills"
-
 import { BUN_LOCK, type Dependency, PACKAGE_JSON, readDependencies } from "~/scripts/dependencies"
 import { FAILURE_EXIT_CODE } from "~/scripts/run-command"
+import { SKILL_DESCRIPTION_BUDGET, SKILL_SOURCES } from "~/scripts/skills"
 import {
   type PackageVersions,
   SKILLS_LOCK,
@@ -110,9 +109,7 @@ export const sourceProblems = (skills: SkillsLock): string[] => {
   return [
     ...[...locked]
       .filter((source) => !isSkillSource(source))
-      .map(
-        (source) => `${source} is in ${SKILLS_LOCK} but not in SKILL_SOURCES (src/data/skills.ts): add the packages its skills document`,
-      ),
+      .map((source) => `${source} is in ${SKILLS_LOCK} but not in SKILL_SOURCES (scripts/skills.ts): add the packages its skills document`),
     ...Object.keys(SKILL_SOURCES)
       .filter((source) => !locked.has(source))
       .map((source) => `${source} is in SKILL_SOURCES but no skill in ${SKILLS_LOCK} comes from it: remove it`),

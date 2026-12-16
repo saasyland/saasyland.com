@@ -12,7 +12,7 @@ import { orderZodSchemas } from "~/src/modules/order/order.zod"
 import { orderFiltersQuery } from "~/src/modules/order/use-cases/get-order-filters"
 import { getOrdersPageQuery, getOrdersQuery } from "~/src/modules/order/use-cases/get-orders"
 
-import { ADMIN_PAGE_CLASS } from "~/src/data/admin"
+import { ADMIN_PAGE_CLASS } from "~/src/presentation/theme/layout"
 
 import { pageHead } from "~/src/lib/seo"
 

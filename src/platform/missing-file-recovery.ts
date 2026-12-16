@@ -1,4 +1,4 @@
-import { BUILD_FILES_PATH_PREFIX, MISSING_FILE_RECOVERY_RETRIES, MISSING_FILE_RECOVERY_RETRY_DELAY_MS } from "~/src/data/static-files"
+import { BUILD_FILES_PATH_PREFIX, MISSING_FILE_RECOVERY_RETRIES, MISSING_FILE_RECOVERY_RETRY_DELAY_MS } from "~/src/platform/static-files"
 
 import { toScriptJson } from "~/src/lib/script-json"
 

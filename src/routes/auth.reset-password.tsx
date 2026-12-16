@@ -7,7 +7,7 @@ import { authSearchSchema } from "~/src/integrations/better-auth/auth.zod"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
-import { AUTH_FIELD_CLASSES } from "~/src/data/auth"
+import { AUTH_FIELD_CLASSES } from "~/src/presentation/theme/auth-forms"
 
 import { cn } from "~/src/lib/cn"
 import { searchText } from "~/src/lib/search-params"

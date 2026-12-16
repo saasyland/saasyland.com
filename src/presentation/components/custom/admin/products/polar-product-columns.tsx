@@ -5,22 +5,33 @@ import { Archive, ArchiveRestore, ExternalLink, Pencil } from "lucide-react"
 import { Link } from "react-aria-components"
 import { useFormatter, useTranslations } from "use-intl/react"
 
-import { POLAR_PRICE_TYPE, POLAR_PRODUCT_STATUS, POLAR_PRODUCT_STATUSES } from "~/src/integrations/polar/polar.constants"
+import {
+  POLAR_PRICE_TYPE,
+  POLAR_PRODUCT_STATUS,
+  POLAR_PRODUCT_STATUSES,
+  type PolarProductStatus,
+} from "~/src/integrations/polar/polar.constants"
 import type { PolarCataloguePrice, PolarCatalogueProduct } from "~/src/integrations/polar/polar.products"
 import { DATA_GRID_ALIGN, DATA_GRID_FILTER, DATA_GRID_PIN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 
 import { CURRENCIES } from "~/src/modules/_core/constants/currency"
 import type { Order } from "~/src/modules/order/order.types"
 
-import { POLAR_PRODUCT_COLUMN_SIZES, POLAR_PRODUCT_STATUS_BADGES } from "~/src/data/admin-products"
-
-import { Badge } from "~/src/presentation/components/shadcn/badge"
+import { Badge, type BadgeVariant } from "~/src/presentation/components/shadcn/badge"
 import { DropdownMenuItem, DropdownMenuSeparator } from "~/src/presentation/components/shadcn/dropdown-menu"
 
+import { POLAR_PRODUCT_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/products-pending"
 import { ArchivePolarProductDialog } from "~/src/presentation/components/custom/admin/products/archive-polar-product-dialog"
 import { EditPolarProductDialog } from "~/src/presentation/components/custom/admin/products/polar-product-dialog"
 import type { DataGridColumn } from "~/src/presentation/components/custom/data-grid"
 import { RowMenu } from "~/src/presentation/components/custom/row-menu"
+
+const POLAR_PRODUCT_STATUS_BADGES: Record<PolarProductStatus, BadgeVariant> = {
+  [POLAR_PRODUCT_STATUS.ARCHIVED]: "destructive",
+  [POLAR_PRODUCT_STATUS.DRAFT]: "warning",
+  [POLAR_PRODUCT_STATUS.PRIVATE]: "neutral",
+  [POLAR_PRODUCT_STATUS.PUBLIC]: "accent",
+}
 
 export type PolarProductRow = PolarCatalogueProduct & Pick<Order["productSales"], "revenue" | "sales">
 

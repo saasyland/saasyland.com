@@ -4,7 +4,7 @@ import { useMatches } from "@tanstack/react-router"
 
 import { usePendingRoute } from "~/src/hooks/use-pending-route"
 
-import { SITE_CONTENT_ID } from "~/src/data/navigation.constants"
+import { SITE_CONTENT_ID } from "~/src/presentation/theme/layout"
 
 import { cn } from "~/src/lib/cn"
 

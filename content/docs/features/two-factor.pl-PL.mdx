@@ -15,7 +15,7 @@ Wtyczka `twoFactor` z Better Auth używa `APP_NAME` jako wystawcy. Jej funkcje s
 
 ## Konfiguracja
 
-Sekcja **Bezpieczeństwo** w `/app/settings` i `/admin/settings` wyświetla `TwoFactorCard`, który otwiera `TwoFactorDialog` (`src/presentation/components/custom/settings`) z jedną z wartości `TWO_FACTOR_INTENT` z `src/data/auth.ts`:
+Sekcja **Bezpieczeństwo** w `/app/settings` i `/admin/settings` wyświetla `TwoFactorCard`, który otwiera `TwoFactorDialog` (`src/presentation/components/custom/settings`) z jedną z wartości `TWO_FACTOR_INTENT` z `two-factor-dialog.tsx`:
 
 1. Krok hasła wywołuje `enableTwoFactor` i dostaje URI TOTP oraz kody zapasowe.
 2. Krok weryfikacji ma dwa ponumerowane etapy. Pierwszy rysuje URI jako kod QR (`TwoFactorQrCode`, który koduje go za pomocą `uqr` i rysuje moduły jako jedną ścieżkę SVG, czarną na białym tle w obu motywach) i pokazuje klucz konfiguracyjny z URI (`extractTotpSecret`) w blokach po cztery znaki, z przyciskiem, który kopiuje klucz bez spacji i potwierdza skopiowanie. Drugi prosi o kod <RepositoryFact name="twoFactorCodeLength" />-cyfrowy, otrzymuje fokus po otwarciu etapu, dzięki czemu obwódka fokusu nie pojawia się na elemencie, którego użytkownik nie dotknął, i potwierdza kod przez `verifyTotp`; pole kodu i przycisk mają tę samą szerokość. Better Auth włącza 2FA dopiero po podaniu tego kodu, a odrzucenie kodu zostaje zgłoszone w alercie nad przyciskiem.

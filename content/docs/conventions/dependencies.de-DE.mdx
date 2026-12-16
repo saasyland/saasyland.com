@@ -106,7 +106,7 @@ GitHub hat den Sicherheitshinweis zu `deepmerge` 4.3.1 (GHSA-gcqx-w48m-w2h4), da
 
 ### Ausnahmen [#audit-exceptions]
 
-Ein Sicherheitshinweis, für den es noch keine Korrektur gibt, meist in einem transitiven Paket, erhält eine Ausnahme in `AUDIT_EXCEPTIONS` (`src/data/dependency-audit.ts`), der einzigen Liste dafür, eingetragen in einem eigenen Pull-Request und geprüft wie jede andere Änderung. Jeder Eintrag nennt den GitHub-Sicherheitshinweis (`advisory`) und das Paket (`package`), begründet, warum der Hinweis bis zu einer Korrektur hingenommen wird (`reason`), und trägt das Datum der Prüfung (`reviewedOn`), das Enddatum der Ausnahme (`expiresOn`) und einen Link auf das Upstream-Issue oder den Pull-Request, der die Korrektur verfolgt (`tracking`). Der Scan schlägt bei einer Ausnahme fehl,
+Ein Sicherheitshinweis, für den es noch keine Korrektur gibt, meist in einem transitiven Paket, erhält eine Ausnahme in `AUDIT_EXCEPTIONS` (`scripts/dependency-audit.ts`), der einzigen Liste dafür, eingetragen in einem eigenen Pull-Request und geprüft wie jede andere Änderung. Jeder Eintrag nennt den GitHub-Sicherheitshinweis (`advisory`) und das Paket (`package`), begründet, warum der Hinweis bis zu einer Korrektur hingenommen wird (`reason`), und trägt das Datum der Prüfung (`reviewedOn`), das Enddatum der Ausnahme (`expiresOn`) und einen Link auf das Upstream-Issue oder den Pull-Request, der die Korrektur verfolgt (`tracking`). Der Scan schlägt bei einer Ausnahme fehl,
 
 - die abgelaufen ist: prüfe sie mit neuen Daten erneut oder entferne sie;
 - die länger als <RepositoryFact name="auditExceptionMaxDays" unit="day" /> nach ihrer Prüfung gilt oder deren Prüfdatum in der Zukunft liegt;
@@ -128,7 +128,7 @@ Diese Zeilen sowie derselbe `vite`-Alias und dieselbe `vitest`-Version unter `ov
 
 ## Eine Abhängigkeit hinzufügen
 
-Prüfe zuerst, ob ein Paket, das bereits in `package.json` steht, die Aufgabe erledigt, damit jeder Belang bei einer Bibliothek bleibt. Füge eine Laufzeitabhängigkeit mit `bun add` hinzu, ein Werkzeug mit `bun add --dev`, und verwende den Agent-Skill des Anbieters aus `skills-lock.json`, wenn es einen gibt (siehe [Agent-Skills](/docs/tooling/agent-skills)). Beschreibt ein Skill eines Anbieters das neue Paket, trage das Paket bei seiner Quelle in `SKILL_SOURCES` (`src/data/skills.ts`) ein und führe `bun run skills:update` aus.
+Prüfe zuerst, ob ein Paket, das bereits in `package.json` steht, die Aufgabe erledigt, damit jeder Belang bei einer Bibliothek bleibt. Füge eine Laufzeitabhängigkeit mit `bun add` hinzu, ein Werkzeug mit `bun add --dev`, und verwende den Agent-Skill des Anbieters aus `skills-lock.json`, wenn es einen gibt (siehe [Agent-Skills](/docs/tooling/agent-skills)). Beschreibt ein Skill eines Anbieters das neue Paket, trage das Paket bei seiner Quelle in `SKILL_SOURCES` (`scripts/skills.ts`) ein und führe `bun run skills:update` aus.
 
 ## Verwandte Seiten
 

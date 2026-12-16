@@ -54,18 +54,18 @@ src/
 │   │       └── settings/
 │   ├── emails/                      React Email templates
 │   ├── styles/                      globals.css, docs.css, fonts.css, typeset.css, post-body-editor.css
-│   ├── theme/                       Theme constants and cn.config.ts, the class-merging configuration
+│   ├── theme/                       Theme constants, shared classes, ids, typography and timings, cn.config.ts
 │   ├── branding/
 │   ├── assets/
 │   ├── document-assets.ts
 │   └── social-card.tsx              Social cards the build renders
-├── data/                            Shared constants and literal lists, every menu
+├── data/                            Product content: menus, licence tiers and prices, terms, the feature catalogue
 ├── lib/                             Functions and server functions that own no table; no exported constant
 ├── hooks/                           Shared React hooks
 ├── providers/                       aria, motion, theme, translations
-├── platform/                        Hosts per build mode, the programs scripts start, deployment checks, missing-file recovery
+├── platform/                        Hosts per build mode, local servers, static files, the programs scripts start, deployment checks, missing-file recovery
 │   └── testing/                     Test setup, binding mocks, RPC bridge
-└── types/                           Router, use-intl, virtual module and feature declarations
+└── types/                           Router, virtual module and import.meta.env declarations
 ```
 
 ## 配置のルール
@@ -78,7 +78,7 @@ src/
 - **1 ファイルにつきウィジェット、ダイアログ、フォーム、カラムセットは 1 つ。** コンポーネントをラッパーと `-content` ファイルに分割しないでください。
 - **ヘルパー用のフォルダーを入れ子にしない。** コンポーネントのフォルダーには `components/`、`constants/`、`hooks/`、`lib/`、`types/` のサブフォルダーを作らず、コンポーネントの隣に `.ts` のヘルパーファイルも置きません。1 つのコンポーネントだけが使う定数は、そのコンポーネントのファイル内に置きます。
 - **値と関数は分けて置く。** 手書きの定数は定数ファイル（`<table>.constants.ts`、`<vendor>.constants.ts`、または `src/modules/_core/constants/`）に、関数は対応する `utils` ファイルか、定数をエクスポートしない `src/lib` に置きます。1 つのベンダーに関するものはすべて `src/integrations` のそのベンダーのフォルダーに置きます。[ファイルと命名](/docs/conventions/files-and-naming) を参照してください。
-- **共有の定数は `src/data` に置く。** ここには定数とリテラルの一覧だけを置き、関数、スキーマ、Zod の import は置きません。ここにあるファイルが関数を export するか Zod を import すると、`src/__test__/source-layout.test.ts` が失敗します。例：`MARKETING_SECTION_IDS`、CLI の選択肢。プラットフォームが実行するものは、それを実行する場所に並べます。Worker のリクエストハンドラーとドキュメントの書き換えは `src/server.ts` に、Vite プラグインは `vite.config.ts` にあります（[Worker とビルドが実行するもの](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)を参照）。
+- **製品の内容は `src/data` に置く。** ここには複数の層が読む製品の共有事実を置きます。メニュー、ライセンスの階層と価格、機能カタログ、規約、ブログのタグと著者、移動したページ、CLI のコマンドで、関数、スキーマ、Zod の import、クラスリストを持たない定数とリテラルの一覧です。ランディングページのルートが `staticData` に入れる `LANDING_NAMESPACES` もここに置きます。ルートツリーはすべてのエントリースクリプトに含まれるため、`landing-sections.tsx` に置くと、この定数がランディングページのすべてのセクションをすべてのページに持ち込みます。ランディングページのプレビューと、それを埋め込むページデザイナーとのメッセージのプロトコルである `LANDING_PREVIEW_MESSAGE` もここに置きます。プレビューのルートと、デザイナーの代わりを務めるブラウザーのスペックの両方がこれを読みます。値の見た目は、それを描画するコンポーネントの隣に置き、スケルトンも描く場合はその `*-pending.tsx` に置きます。複数のコンポーネントが共有する見た目は `src/presentation/theme/` に置きます。`src/data` のファイルが関数を export する、Zod を import する、クラスリストを持つ、`src/presentation` か `lucide-react` から import する（アイコンのために許されるのは `navigation.ts` だけ）とき、また、それを読むファイルが 2 つ未満のとき、`src/presentation` のファイルだけのとき、`e2e` と `scripts` のファイルだけのときに、`src/__test__/source-layout.test.ts` は失敗します。例：`MARKETING_SECTION_IDS`、CLI の選択肢。プラットフォームが実行するものは、それを実行する場所に並べます。Worker のリクエストハンドラーとドキュメントの書き換えは `src/server.ts` に、Vite プラグインは `vite.config.ts` にあります（[Worker とビルドが実行するもの](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)を参照）。
 - **すべてのパスは `src/routes.ts` に置く。** このファイルはブラウザー、Worker、Bun のスクリプト、Playwright、`vite.config.ts`、Remotion プロジェクトのすべての実行環境が読み込みます。そのためパスを宣言するだけで、何もインポートしません（[パスとナビゲーション](/docs/conventions/routes#paths-and-navigation)を参照）。
 - **すべてのメニューは `src/data/navigation.ts` に置く。** メニューはここにリテラルのリストとして並び、このファイルがインポートするのは `lucide-react`、`~/src/routes`、`~/src/data/navigation.constants` だけです。Remotion プロジェクトは、Remotion 自身のパッケージだけがインストールされた状態で管理画面のメニューを読み込むからです。
 - **公開サイトのチェックは `src/platform/deployment.ts` に置く。** `LIVE_SITE_CHECKS` として、それをリクエストする `verifyDeployment` の隣に置きます。

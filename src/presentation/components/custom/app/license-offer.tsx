@@ -6,13 +6,13 @@ import { useTranslations } from "use-intl/react"
 
 import { MotionProvider } from "~/src/providers/motion-provider"
 
-import { LICENSE_OFFER_ID } from "~/src/data/license"
-
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "~/src/presentation/components/shadcn/collapsible"
 
 import { CheckoutButton, CheckoutNotice } from "~/src/presentation/components/custom/app/checkout"
 import { CourseUnlocks } from "~/src/presentation/components/custom/app/course-unlocks"
 import { PricingTiers, type TierAction } from "~/src/presentation/components/custom/pricing"
+
+export const LICENSE_OFFER_ID = "license-offer"
 
 const route = getRouteApi("/app/license")
 

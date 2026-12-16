@@ -106,7 +106,7 @@ GitHub a retiré l’avis sur `deepmerge` 4.3.1 (GHSA-gcqx-w48m-w2h4), qu’intr
 
 ### Exceptions [#audit-exceptions]
 
-Un avis qui n’a pas encore de correctif, le plus souvent dans un paquet transitif, reçoit une exception dans `AUDIT_EXCEPTIONS` (`src/data/dependency-audit.ts`), l’unique liste des exceptions, ajoutée dans une pull request dédiée et relue comme toute autre modification. Chaque entrée nomme l’avis GitHub (`advisory`) et le paquet (`package`), explique pourquoi l’avis est accepté en attendant un correctif (`reason`) et porte la date de la relecture (`reviewedOn`), la date de fin de l’exception (`expiresOn`) et un lien vers l’issue ou la pull request en amont qui suit le correctif (`tracking`). L’analyse échoue sur une exception :
+Un avis qui n’a pas encore de correctif, le plus souvent dans un paquet transitif, reçoit une exception dans `AUDIT_EXCEPTIONS` (`scripts/dependency-audit.ts`), l’unique liste des exceptions, ajoutée dans une pull request dédiée et relue comme toute autre modification. Chaque entrée nomme l’avis GitHub (`advisory`) et le paquet (`package`), explique pourquoi l’avis est accepté en attendant un correctif (`reason`) et porte la date de la relecture (`reviewedOn`), la date de fin de l’exception (`expiresOn`) et un lien vers l’issue ou la pull request en amont qui suit le correctif (`tracking`). L’analyse échoue sur une exception :
 
 - qui a expiré : relisez-la avec de nouvelles dates, ou supprimez-la ;
 - qui dure plus de <RepositoryFact name="auditExceptionMaxDays" unit="day" /> après sa relecture, ou dont la date de relecture est dans le futur ;
@@ -128,7 +128,7 @@ Ces lignes, ainsi que le même alias `vite` et la même version de `vitest` sous
 
 ## Ajouter une dépendance
 
-Vérifiez d’abord si un paquet déjà présent dans `package.json` fait l’affaire, pour que chaque préoccupation garde une seule bibliothèque. Ajoutez une dépendance d’exécution avec `bun add`, un outil avec `bun add --dev`, et utilisez la skill pour agents de l’éditeur listée dans `skills-lock.json` lorsqu’il en existe une (voir [Skills pour agents](/docs/tooling/agent-skills)). Lorsqu’une skill d’un fournisseur documente le nouveau paquet, ajoutez le paquet à sa source dans `SKILL_SOURCES` (`src/data/skills.ts`) et exécutez `bun run skills:update`.
+Vérifiez d’abord si un paquet déjà présent dans `package.json` fait l’affaire, pour que chaque préoccupation garde une seule bibliothèque. Ajoutez une dépendance d’exécution avec `bun add`, un outil avec `bun add --dev`, et utilisez la skill pour agents de l’éditeur listée dans `skills-lock.json` lorsqu’il en existe une (voir [Skills pour agents](/docs/tooling/agent-skills)). Lorsqu’une skill d’un fournisseur documente le nouveau paquet, ajoutez le paquet à sa source dans `SKILL_SOURCES` (`scripts/skills.ts`) et exécutez `bun run skills:update`.
 
 ## Pages associées
 

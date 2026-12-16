@@ -11,13 +11,12 @@ import { localize } from "~/src/modules/_core/utils/localized-text"
 import type { LessonProgress } from "~/src/modules/lesson-progress/lesson-progress.types"
 import { courseProgressQuery } from "~/src/modules/lesson-progress/use-cases/get-course-progress"
 
-import { DASHBOARD_LIST_CLASS } from "~/src/data/admin"
-
 import { LinkButton } from "~/src/presentation/components/shadcn/button"
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "~/src/presentation/components/shadcn/empty"
 import { Progress } from "~/src/presentation/components/shadcn/progress"
 
+import { DASHBOARD_LIST_CLASS } from "~/src/presentation/components/custom/admin/dashboard/panel-card-pending"
 import { ViewAllLink } from "~/src/presentation/components/custom/admin/dashboard/view-all-link"
 
 import { ROUTES } from "~/src/routes"

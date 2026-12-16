@@ -44,7 +44,7 @@ metaDescription: "cloudflare.config.ts の 4 つのモード、各モードの�
 
 開発環境ではローカルのバインディングだけを使うため、`bun run dev` がプレビューや本番のデータに触れることはありません。各バインディングがローカルである理由は[データベース](/docs/tooling/database#three-databases)で説明しています。開発サーバーの実行中は、<RepositoryFact name="devServerOrigin" /> の `/cdn-cgi/local/explorer` にある Local Explorer で、ローカルの D1、KV、R2 のデータを確認できます。どの環境でもコースは同じです。ローカルでは `bun run db:seed:local` がカリキュラムをインポートし、プレビューには `bun run courses:sync:preview` が本番の公開済みコースをコピーします（[各環境のコースデータ](/docs/tooling/database#course-data-in-each-environment)）。
 
-`env` の型である `Cloudflare.Env` は `cloudflare.config.ts` から推論されます。`bun run typegen` と、すべての `vp dev` と `vp build` が、Workers ランタイムの型とともにこれを Git の管理対象外の `.cloudflare/types/index.d.ts` に書き出すため、バインディングを変更しても追加の手順は必要ありません。`src/types/polar.d.ts` は `POLAR_SERVER` を 2 つの値に絞り込みます。
+`env` の型である `Cloudflare.Env` は `cloudflare.config.ts` から推論されます。`bun run typegen` と、すべての `vp dev` と `vp build` が、Workers ランタイムの型とともにこれを Git の管理対象外の `.cloudflare/types/index.d.ts` に書き出すため、バインディングを変更しても追加の手順は必要ありません。`src/integrations/polar/polar.env.d.ts` は `POLAR_SERVER` を 2 つの値に絞り込みます。
 
 ## テスト
 

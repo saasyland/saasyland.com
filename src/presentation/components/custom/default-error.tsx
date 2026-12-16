@@ -5,12 +5,11 @@ import { type ErrorComponentProps, useRouter } from "@tanstack/react-router"
 import { Button } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
-import { CTA_CLASSES } from "~/src/data/cta"
-
 import { cn } from "~/src/lib/cn"
 import { claimReload, isStaleBuildError, whenPageStays } from "~/src/lib/stale-build"
 
 import { ContentPage } from "~/src/presentation/components/custom/content-page"
+import { ctaVariants } from "~/src/presentation/components/custom/cta-link"
 
 export const DefaultError = ({ error }: ErrorComponentProps): JSX.Element => {
   const t = useTranslations("errors.global")
@@ -50,7 +49,7 @@ export const DefaultError = ({ error }: ErrorComponentProps): JSX.Element => {
       <ContentPage lead={t("description")} title={t("title")}>
         <div className="mt-10">
           <Button
-            className={cn(CTA_CLASSES.PRIMARY, "cursor-pointer")}
+            className={cn(ctaVariants({ variant: "primary" }), "cursor-pointer")}
             onPress={() => {
               void router.invalidate()
             }}

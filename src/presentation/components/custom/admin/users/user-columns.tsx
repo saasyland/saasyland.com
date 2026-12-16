@@ -12,10 +12,9 @@ import { TIMEZONE_CODES, USER_STATUSES } from "~/src/modules/user/user.constants
 import type { User } from "~/src/modules/user/user.types"
 import { type UserStatus, getUserInitials, getUserStatus } from "~/src/modules/user/user.utils"
 
-import { USER_COLUMN_SIZES } from "~/src/data/admin"
-
 import { cn } from "~/src/lib/cn"
 
+import { USER_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/auth-pending"
 import { UserStatusBadge } from "~/src/presentation/components/custom/admin/users/user-status-badge"
 import type { DataGridColumn } from "~/src/presentation/components/custom/data-grid"
 

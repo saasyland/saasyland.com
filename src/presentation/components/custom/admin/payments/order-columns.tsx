@@ -12,10 +12,9 @@ import { ORDER_DISCOUNT_FILTERS, ORDER_STATUSES } from "~/src/modules/order/orde
 import type { Order } from "~/src/modules/order/order.types"
 import { orderFiltersQuery } from "~/src/modules/order/use-cases/get-order-filters"
 
-import { ORDER_COLUMN_SIZES } from "~/src/data/payments"
-
 import { cn } from "~/src/lib/cn"
 
+import { ORDER_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/payments-pending"
 import { OrderStatusBadge } from "~/src/presentation/components/custom/admin/payments/order-status-badge"
 import { MoneyAmount } from "~/src/presentation/components/custom/billing/money-amount"
 import type { DataGridColumn } from "~/src/presentation/components/custom/data-grid"

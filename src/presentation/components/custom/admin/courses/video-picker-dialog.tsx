@@ -15,7 +15,7 @@ import type { Video } from "~/src/modules/video/video.types"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
-import { TEXT_SEPARATOR } from "~/src/data/typography"
+import { TEXT_SEPARATOR } from "~/src/presentation/theme/typography"
 
 import { formatClock } from "~/src/lib/duration"
 

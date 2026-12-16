@@ -53,18 +53,18 @@ src/
 │   │       └── settings/
 │   ├── emails/                      React Email templates
 │   ├── styles/                      globals.css, docs.css, fonts.css, typeset.css, post-body-editor.css
-│   ├── theme/                       Theme constants and cn.config.ts, the class-merging configuration
+│   ├── theme/                       Theme constants, shared classes, ids, typography and timings, cn.config.ts
 │   ├── branding/
 │   ├── assets/
 │   ├── document-assets.ts
 │   └── social-card.tsx              Social cards the build renders
-├── data/                            Shared constants and literal lists, every menu
+├── data/                            Product content: menus, licence tiers and prices, terms, the feature catalogue
 ├── lib/                             Functions and server functions that own no table; no exported constant
 ├── hooks/                           Shared React hooks
 ├── providers/                       aria, motion, theme, translations
-├── platform/                        Hosts per build mode, the programs scripts start, deployment checks, missing-file recovery
+├── platform/                        Hosts per build mode, local servers, static files, the programs scripts start, deployment checks, missing-file recovery
 │   └── testing/                     Test setup, binding mocks, RPC bridge
-└── types/                           Router, use-intl, virtual module and feature declarations
+└── types/                           Router, virtual module and import.meta.env declarations
 ```
 
 ## Règles de placement
@@ -77,7 +77,7 @@ src/
 - **Un widget, une boîte de dialogue, un formulaire ou un ensemble de colonnes par fichier.** Ne scindez pas un composant en un wrapper et un fichier `-content`.
 - **Pas de dossiers utilitaires imbriqués.** Les dossiers de composants ne contiennent jamais de sous-dossiers `components/`, `constants/`, `hooks/`, `lib/` ou `types/`, et aucun fichier utilitaire `.ts` ne se trouve à côté d’un composant. Une constante utilisée par un seul composant reste dans le fichier de ce composant.
 - **Les valeurs et les fonctions sont séparées.** Une constante écrite à la main va dans un fichier de constantes (`<table>.constants.ts`, `<vendor>.constants.ts` ou `src/modules/_core/constants/`), et une fonction dans le fichier `utils` correspondant ou dans `src/lib`, qui n’exporte aucune constante. Tout ce qui concerne un service tiers se trouve dans son dossier de `src/integrations` ; voir [Fichiers et nommage](/docs/conventions/files-and-naming).
-- **Les constantes partagées vont dans `src/data`.** Le dossier ne contient que des constantes et des listes littérales, sans fonction, sans schéma et sans import de Zod ; `src/__test__/source-layout.test.ts` échoue quand l’un de ses fichiers exporte une fonction ou importe Zod. Exemples : `MARKETING_SECTION_IDS` et les choix de la CLI. Ce que la plateforme exécute figure là où elle l’exécute : les handlers de requêtes et les réécritures de documents du Worker dans `src/server.ts`, les plugins Vite dans `vite.config.ts` (voir [Ce que le Worker et le build exécutent](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)).
+- **Le contenu du produit va dans `src/data`.** Le dossier contient les faits partagés du produit que lit plus d’une couche : les menus, les niveaux de licence et leurs prix, le catalogue des fonctionnalités, les conditions, les tags et les auteurs du blog, les pages déplacées et les commandes de la CLI, sous forme de constantes et de listes littérales, sans fonction, sans schéma, sans import de Zod et sans liste de classes. Il contient aussi `LANDING_NAMESPACES`, que la route de la page d’accueil place dans son `staticData` : l’arbre des routes fait partie de chaque script d’entrée, si bien que dans `landing-sections.tsx` la constante amènerait chaque section de la page d’accueil sur chaque page. Il contient enfin `LANDING_PREVIEW_MESSAGE`, le protocole de messages entre l’aperçu de la page d’accueil et le concepteur de pages qui l’intègre, que lisent la route de l’aperçu comme la spec du navigateur qui tient lieu de concepteur. L’apparence d’une valeur vit à côté du composant qui la rend, ou dans son `*-pending.tsx` quand le squelette la dessine aussi ; ce que plusieurs composants partagent de leur apparence vit dans `src/presentation/theme/`. `src/__test__/source-layout.test.ts` échoue quand un fichier de `src/data` exporte une fonction, importe Zod, contient une liste de classes ou importe depuis `src/presentation` ou `lucide-react` (seul `navigation.ts` le peut, pour ses icônes), et quand moins de deux fichiers le lisent, seulement des fichiers de `src/presentation` ou seulement des fichiers de `e2e` et de `scripts`. Exemples : `MARKETING_SECTION_IDS` et les choix de la CLI. Ce que la plateforme exécute figure là où elle l’exécute : les handlers de requêtes et les réécritures de documents du Worker dans `src/server.ts`, les plugins Vite dans `vite.config.ts` (voir [Ce que le Worker et le build exécutent](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)).
 - **Chaque chemin va dans `src/routes.ts`.** Tous les environnements d’exécution chargent ce fichier : le navigateur, le Worker, les scripts Bun, Playwright, `vite.config.ts` et le projet Remotion. Il déclare donc les chemins et n’importe rien (voir [Chemins et navigation](/docs/conventions/routes#paths-and-navigation)).
 - **Chaque menu va dans `src/data/navigation.ts`.** Les menus y figurent sous forme de listes littérales, et le fichier n’importe que `lucide-react`, `~/src/routes` et `~/src/data/navigation.constants`, car le projet Remotion lit le menu d’administration alors que seuls les paquets propres à Remotion sont installés.
 - **Les vérifications du site en ligne vont dans `src/platform/deployment.ts`**, sous le nom `LIVE_SITE_CHECKS`, à côté de `verifyDeployment`, qui les interroge.

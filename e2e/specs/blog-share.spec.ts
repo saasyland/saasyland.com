@@ -4,7 +4,7 @@ import { basename } from "node:path"
 import type { Page } from "@playwright/test"
 
 import pagesBlog from "~/messages/en-US/pages.blog.json" with { type: "json" }
-import { BUILD_FILES_PATH_PREFIX } from "~/src/data/static-files"
+import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 import { expect, test } from "~/e2e/fixtures/test"

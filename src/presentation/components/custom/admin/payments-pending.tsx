@@ -1,19 +1,50 @@
 import type { JSX } from "react"
 
-import {
-  CUSTOMER_COLUMN_SIZES,
-  ORDER_COLUMN_SIZES,
-  ORDER_MIRROR_DETAILS,
-  ORDER_POLAR_AMOUNTS,
-  ORDER_POLAR_DETAILS,
-} from "~/src/data/payments"
-
 import { Card, CardContent, CardHeader } from "~/src/presentation/components/shadcn/card"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
 import { CustomerMachinesPending } from "~/src/presentation/components/custom/admin/license-pending"
 import { DataGridPending } from "~/src/presentation/components/custom/data-grid-pending"
 import { PageHeaderPending } from "~/src/presentation/components/custom/page-header"
+
+export const ORDER_MIRROR_DETAILS = [
+  "placedAt",
+  "changedAt",
+  "product",
+  "total",
+  "refunded",
+  "discount",
+  "discountAmount",
+  "billingCountry",
+  "invoiceNumber",
+  "subscription",
+  "customerId",
+] as const
+
+export const ORDER_POLAR_AMOUNTS = ["subtotal", "discount", "net", "tax", "total", "refunded", "refundedTax"] as const
+
+export const ORDER_POLAR_DETAILS = ["status", "discountName", "billingName", "billingCountry", "customerName", "customerEmail"] as const
+
+export const CUSTOMER_COLUMN_SIZES = {
+  customer: 248,
+  emailVerified: 176,
+  lastOrderAt: 216,
+  machines: 168,
+  orders: 160,
+  revenue: 240,
+  signedUpAt: 200,
+} as const
+
+export const ORDER_COLUMN_SIZES = {
+  country: 136,
+  customer: 216,
+  discount: 200,
+  placedAt: 232,
+  product: 168,
+  refundedAmount: 152,
+  status: 148,
+  totalAmount: 136,
+} as const
 
 const USER_ORDER_ROWS = ["first", "second"] as const
 

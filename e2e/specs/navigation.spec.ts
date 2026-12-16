@@ -7,9 +7,10 @@ import coursesNavigation from "~/messages/en-US/navigation.courses.json" with { 
 import signIn from "~/messages/en-US/pages.auth.sign-in.json" with { type: "json" }
 import blog from "~/messages/en-US/pages.blog.json" with { type: "json" }
 import courses from "~/messages/en-US/pages.courses.json" with { type: "json" }
-import { BUILD_FILES_PATH_PREFIX } from "~/src/data/static-files"
+import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
-import { DOCS_CONTENT_ID, MARKETING_SECTION_IDS, SITE_HEADER_ID, SITE_MENU_BUTTON_ID, SITE_MENU_ID } from "~/src/data/navigation.constants"
+import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+import { DOCS_CONTENT_ID, SITE_HEADER_ID, SITE_MENU_BUTTON_ID, SITE_MENU_ID } from "~/src/presentation/theme/layout"
 
 import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
 

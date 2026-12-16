@@ -23,7 +23,7 @@ Aktualizacja przywraca przypięte umiejętności i uruchamia `bunx skills update
 
 ## Źródła i ich pakiety [#sources]
 
-`SKILL_SOURCES` w `src/data/skills.ts` to jedyna lista źródeł umiejętności i pakietów, które opisują ich umiejętności. `@polar-sh/*` oznacza każdy pakiet z tego zakresu w `package.json`. `remotion-dev/skills` nie opisuje żadnego pakietu z głównego `package.json`: jego umiejętność służy projektowi filmów strony głównej w `remotion/`, który ma własny.
+`SKILL_SOURCES` w `scripts/skills.ts` to jedyna lista źródeł umiejętności i pakietów, które opisują ich umiejętności. `@polar-sh/*` oznacza każdy pakiet z tego zakresu w `package.json`. `remotion-dev/skills` nie opisuje żadnego pakietu z głównego `package.json`: jego umiejętność służy projektowi filmów strony głównej w `remotion/`, który ma własny.
 
 Agent pokazuje w każdej sesji opis każdej zainstalowanej umiejętności, więc plik blokady zawiera tylko umiejętności dla bibliotek, których używa kod. Ogólne pakiety, na przykład umiejętności marketingowe, procesowe czy projektowe, trzymaj we własnych umiejętnościach na poziomie użytkownika.
 

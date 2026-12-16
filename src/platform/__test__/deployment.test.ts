@@ -9,11 +9,10 @@ import {
   MISSING_FILE_NAME,
   verifyDeployment,
 } from "~/src/platform/deployment"
+import { IMMUTABLE_FILE_PATH_PREFIXES, MISSING_FILE_CACHE_CONTROL } from "~/src/platform/static-files"
 import { ENTRY_SCRIPT_PATH, pageNaming, workingAnswer, workingEntryScript } from "~/src/platform/testing/lib/live-site"
 
 import { CONTENT_TYPE, DEPLOYED_HOSTS, ENVIRONMENT, HTTP_STATUS } from "~/src/modules/_core/constants/api"
-
-import { IMMUTABLE_FILE_PATH_PREFIXES, MISSING_FILE_CACHE_CONTROL } from "~/src/data/static-files"
 
 import { codeUnitOrder } from "~/src/lib/sort-order"
 

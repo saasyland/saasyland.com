@@ -1,4 +1,4 @@
-import { EMAIL_DOMAINS } from "~/src/data/email-domains"
+import { EMAIL_DOMAINS } from "~/src/modules/_core/constants/email-domains"
 
 const EMAIL_SEPARATOR = "@"
 const EMAIL_SUGGESTION_MAX_DISTANCE = 2

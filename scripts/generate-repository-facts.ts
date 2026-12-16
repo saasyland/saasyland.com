@@ -1,11 +1,27 @@
 import { mkdirSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 
+import { COMMIT_EMOJIS } from "~/src/platform/commit-message"
+import { parseBrowserTests, readBrowserTestList } from "~/src/platform/flow-inventory"
+
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
 import { toScriptJson } from "~/src/lib/script-json"
 
-import { collectRepositoryModules } from "~/scripts/repository-facts"
+import {
+  collectCliApiTables,
+  collectCoverageScope,
+  collectFlowTables,
+  collectGlossaryTables,
+  collectModuleTables,
+  collectRepositoryFacts,
+  collectSeededAccounts,
+  collectSonarTypeAwareRules,
+  collectTestViewports,
+  collectToolingTables,
+  collectWorkerTables,
+  readCheckSteps,
+} from "~/scripts/repository-facts"
 import viteConfig from "~/vite.config"
 
 export const REPOSITORY_FACTS_DIRECTORY = ".source/repository-facts"
@@ -48,6 +64,29 @@ export const repositoryFactsSources = (
       })
       .join(""),
   ])
+
+const collectRepositoryModules = async (config: unknown) => {
+  const factsOf = collectRepositoryFacts(config)
+  const [browserTests, glossary] = await Promise.all([readBrowserTestList(), collectGlossaryTables()])
+
+  return {
+    facts: { facts: factsOf(parseBrowserTests(browserTests)) },
+    flows: { flowTables: collectFlowTables() },
+    glossary,
+    tables: {
+      checkSteps: readCheckSteps(),
+      cliApiTables: collectCliApiTables(),
+      commitEmojis: COMMIT_EMOJIS,
+      coverageScope: collectCoverageScope(config),
+      moduleTables: collectModuleTables(),
+      seededAccounts: collectSeededAccounts(),
+      sonarTypeAwareRules: collectSonarTypeAwareRules(),
+      testViewports: collectTestViewports(),
+      toolingTables: collectToolingTables(),
+      workerTables: collectWorkerTables(),
+    },
+  }
+}
 
 if (import.meta.main) {
   const modules = await collectRepositoryModules(viteConfig({ command: "build", mode: ENVIRONMENT.DEVELOPMENT }))

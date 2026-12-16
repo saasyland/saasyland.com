@@ -9,7 +9,7 @@ import blog from "~/messages/en-US/pages.blog.json" with { type: "json" }
 import courses from "~/messages/en-US/pages.courses.json" with { type: "json" }
 import { BUILD_FILES_PATH_PREFIX } from "~/src/data/static-files"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
-import { DOCS_CONTENT_ID, MARKETING_SECTION_IDS, SITE_MENU_BUTTON_ID, SITE_MENU_ID } from "~/src/data/navigation.constants"
+import { DOCS_CONTENT_ID, MARKETING_SECTION_IDS, SITE_HEADER_ID, SITE_MENU_BUTTON_ID, SITE_MENU_ID } from "~/src/data/navigation.constants"
 
 import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
 
@@ -46,6 +46,7 @@ const SIDEBAR_WIDTH = "--container-docs-sidebar"
 const SIDEBAR_PLACEHOLDER = "data-sidebar-placeholder"
 const SIDEBAR_TRACK = 1
 const TABLE_OF_CONTENTS_ID = "nd-toc"
+const RENDER_BLOCKING_EXPECT = 'link[rel="expect"][blocking="render"]'
 const PIXEL_TOLERANCE = 1
 const PAGE_CORNER = { x: 1, y: 1 }
 const NEAR_PAGE_CORNER = { x: 2, y: 2 }
@@ -452,6 +453,18 @@ test.describe("one site header", () => {
 
     expect(logo?.width).toBeGreaterThanOrEqual(MINIMUM_TARGET)
     expect(logo?.height).toBeGreaterThanOrEqual(MINIMUM_TARGET)
+  })
+
+  test("holds the first frame of the landing page, the blog and the docs until their header is parsed, and never holds the sign-in page, which has no such header", async ({ page }) => {
+    for (const path of HEADER_PAGES) {
+      await visit(page, path)
+
+      await expect(page.locator(RENDER_BLOCKING_EXPECT), path).toHaveAttribute("href", `#${SITE_HEADER_ID}`)
+      await expect(page.getByRole("banner"), path).toHaveAttribute("id", SITE_HEADER_ID)
+    }
+    await visit(page, ROUTES.AUTH.SIGN_IN)
+
+    await expect(page.locator(RENDER_BLOCKING_EXPECT)).toHaveCount(0)
   })
 
   test("the docs page renders without a hydration error, and nothing in the header or the article moves", async ({ browserName, page }) => {

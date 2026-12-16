@@ -469,6 +469,30 @@ Przeglądarka, której sesja zakończyła się gdzie indziej, widzi teraz **Twoj
 
 `e2e/specs/header-session.spec.ts` sprawdza w Chromium i WebKit, że strona pokazuje właściwą etykietę, zanim uruchomi się jakikolwiek skrypt, że żaden link nagłówka nie przesuwa się podczas ładowania strony bez sesji ani strony po zalogowaniu, a link do konta stoi w takiej samej odległości od sąsiadów jak pozostałe linki, po angielsku i po polsku, że przeglądarka po wylogowaniu nie pyta o sesję, że zakończona sesja przywraca etykietę **Zaloguj się**, ułożoną tak jak na każdej stronie bez sesji, i więcej nie pyta oraz że naciśnięcie **Twoje konto** prowadzi do panelu, zanim uruchomią się skrypty albo gdy sesja się wczytuje.
 
+## Pierwsza klatka pokazuje cały nagłówek
+
+Linki nagłówka, menu języka, **Zaloguj się** i **Zacznij budować** tworzą jedną grupę wyrównaną do prawej. Chromium rysuje pierwszą klatkę, gdy tylko wczyta arkusze stylów, niezależnie od tego, dokąd doszedł parser HTML, a na wolnym procesorze bywało to w środku nagłówka: klatka pokazywała linki bez **Zaloguj się** i **Zacznij budować**, dalej na prawo, a gdy dotarła reszta nagłówka, przesuwały się w lewo. W CI od czasu do czasu wywracało to test przesunięć układu dokumentacji w `navigation.spec.ts`.
+
+`_site.tsx` umieszcza `<link rel="expect" href="#site-header" blocking="render">` w sekcji head każdej strony serwisu, więc Chromium nie rysuje niczego, dopóki parser nie zamknie nagłówka o id `SITE_HEADER_ID`. Inne przeglądarki pomijają ten link. Mają go tylko strony serwisu: na stronie bez tego elementu przeglądarka czekałaby na cały HTML, a panel strumieniuje swoje strony.
+
+Lighthouse 13 na kompilacjach `bun run build:test` za proxy HTTP/2 z Brotli, pięć naprzemiennych przebiegów na stronę, preset i kompilację, mediany w milisekundach, przed → po. Preset mobilny symuluje spowolnienie; trzy ostatnie wiersze stosują je w przeglądarce (`--throttling-method=devtools`), więc czas do pierwszej klatki jest zmierzony, a nie wymodelowany:
+
+| Strona i preset                                                      | First Contentful Paint | Largest Contentful Paint | Total Blocking Time | Cumulative Layout Shift |
+| -------------------------------------------------------------------- | ---------------------- | ------------------------ | ------------------- | ----------------------- |
+| `/`, mobilny                                                         | 1386 → 1388            | 1386 → 1388              | 3 → 2               | 0 → 0                   |
+| `/docs/conventions/components`, mobilny                              | 1375 → 1378            | 1375 → 1378              | 6 → 6               | 0 → 0                   |
+| `/blog`, mobilny                                                     | 1228 → 1228            | 1378 → 1378              | 6 → 3               | 0 → 0                   |
+| `/`, desktop, procesor spowolniony 7 razy                            | 512 → 510              | 512 → 510                | 114 → 106           | 0 → 0                   |
+| `/docs/conventions/components`, desktop, procesor spowolniony 7 razy | 426 → 428              | 426 → 428                | 113 → 109           | 0 → 0                   |
+| `/blog`, desktop, procesor spowolniony 7 razy                        | 349 → 349              | 369 → 367                | 84 → 82             | 0 → 0                   |
+| `/`, mobilny, spowolnienie zastosowane                               | 2463 → 2473            | 2534 → 2473              | 31 → 30             | 0 → 0                   |
+| `/docs/conventions/components`, mobilny, spowolnienie zastosowane    | 2326 → 2285            | 2340 → 2350              | 2 → 6               | 0 → 0                   |
+| `/blog`, mobilny, spowolnienie zastosowane                           | 2409 → 2372            | 2409 → 2429              | 0 → 0               | 0 → 0                   |
+
+Na tym komputerze Lighthouse ani razu nie narysował nagłówka sparsowanego do połowy, więc przesunięcie układu wynosi 0 w obu kompilacjach. W obrazie Playwright repozytorium, na czterech emulowanych procesorach x86, Chromium narysował go tak w 19 z 20 wczytań strony dokumentacji przed zmianą, a po niej ani razu.
+
+`navigation.spec.ts` sprawdza, że strona główna, blog i dokumentacja mają ten link, a ich baner to id, że strona logowania takiego linku nie ma i że nic w nagłówku ani w artykule nie przesuwa się podczas wczytywania strony dokumentacji.
+
 ## Worker wpisuje ceny w stronę [#the-worker-writes-the-prices-into-the-page]
 
 Ceny są w Polarze, więc prerenderowana strona nie może ich zawierać, tak jak nie może znać kraju odwiedzającego. Pobieranie ich w przeglądarce kosztowałoby każdą stronę z cenami dodatkowe żądanie i drugie renderowanie, a renderowanie strony głównej przy każdym żądaniu zaprzepaściłoby czas do pierwszego bajtu, który oszczędza prerendering. Zamiast tego `rewriteTierPrices` wpisuje je w HTML, gdy ten opuszcza Workera: odczytuje z KV migawkę cen z Polara, którą każda lokalizacja Cloudflare trzyma w pamięci podręcznej przez `PRICE_SNAPSHOT_CACHE_SECONDS`, wypełnia każde miejsce na cenę i dopisuje do `<body>` znacznik z cenami strony. Komponenty odczytują ten znacznik podczas hydratacji, więc React renderuje tekst wpisany przez Workera i niczego nie renderuje drugi raz, a strona główna nie wysyła dla swoich cen żadnego żądania ani nie ładuje żadnego skryptu (zobacz [Strona główna](/docs/features/landing-page#pricing-and-regional-pricing)).

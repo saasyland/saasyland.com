@@ -469,6 +469,30 @@ Ein Browser, dessen Session anderswo beendet wurde, sieht jetzt **Dein Konto**, 
 
 `e2e/specs/header-session.spec.ts` prüft in Chromium und WebKit, dass eine Seite die richtige Beschriftung zeigt, bevor ein Skript läuft, dass sich kein Header-Link verschiebt, während eine abgemeldete oder eine angemeldete Seite lädt, und dass der Konto-Link denselben Abstand zu seinen Nachbarn hat wie die anderen Links, auf Englisch und auf Polnisch, dass ein abgemeldeter Browser nach keiner Session fragt, dass eine beendete Session die Beschriftung zu **Anmelden** zurückwechselt, angeordnet wie auf jeder abgemeldeten Seite, und danach nicht mehr fragt und dass ein Druck auf **Dein Konto** im Kunden- oder Adminbereich landet, bevor die Skripte laufen oder während die Session lädt.
 
+## Das erste Bild zeigt den ganzen Header
+
+Die Links des Headers, das Sprachmenü, **Anmelden** und **Jetzt loslegen** stehen in einer rechtsbündigen Gruppe. Chromium zeichnet sein erstes Bild, sobald die Stylesheets geladen sind, egal wie weit der HTML-Parser gekommen ist, und auf einer langsamen CPU war das manchmal mitten im Header: Das Bild zeigte die Links ohne **Anmelden** und **Jetzt loslegen** weiter rechts, und sie rückten nach links, als der Rest des Headers ankam. In der CI ließ das den Layout-Shift-Test der Docs in `navigation.spec.ts` ab und zu scheitern.
+
+`_site.tsx` setzt `<link rel="expect" href="#site-header" blocking="render">` in den Head jeder Seite der Website, sodass Chromium nichts zeichnet, bevor der Parser den Header geschlossen hat, dessen ID `SITE_HEADER_ID` ist. Andere Browser ignorieren den Link. Nur die Seiten der Website tragen ihn: Auf einer Seite ohne dieses Element würde der Browser auf das ganze HTML warten, und der Kundenbereich streamt seine Seiten.
+
+Lighthouse 13 auf Builds von `bun run build:test` hinter einem HTTP/2-Proxy mit Brotli, fünf abwechselnde Läufe pro Seite, Preset und Build, Mediane in Millisekunden, vorher → nachher. Das mobile Preset simuliert seine Drosselung; die letzten drei Zeilen wenden sie stattdessen im Browser an (`--throttling-method=devtools`), sodass die Zeit bis zum ersten Bild gemessen und nicht modelliert wird:
+
+| Seite und Preset                                                | First Contentful Paint | Largest Contentful Paint | Total Blocking Time | Cumulative Layout Shift |
+| --------------------------------------------------------------- | ---------------------- | ------------------------ | ------------------- | ----------------------- |
+| `/`, mobil                                                      | 1.386 → 1.388          | 1.386 → 1.388            | 3 → 2               | 0 → 0                   |
+| `/docs/conventions/components`, mobil                           | 1.375 → 1.378          | 1.375 → 1.378            | 6 → 6               | 0 → 0                   |
+| `/blog`, mobil                                                  | 1.228 → 1.228          | 1.378 → 1.378            | 6 → 3               | 0 → 0                   |
+| `/`, Desktop, CPU 7-fach verlangsamt                            | 512 → 510              | 512 → 510                | 114 → 106           | 0 → 0                   |
+| `/docs/conventions/components`, Desktop, CPU 7-fach verlangsamt | 426 → 428              | 426 → 428                | 113 → 109           | 0 → 0                   |
+| `/blog`, Desktop, CPU 7-fach verlangsamt                        | 349 → 349              | 369 → 367                | 84 → 82             | 0 → 0                   |
+| `/`, mobil, angewandte Drosselung                               | 2.463 → 2.473          | 2.534 → 2.473            | 31 → 30             | 0 → 0                   |
+| `/docs/conventions/components`, mobil, angewandte Drosselung    | 2.326 → 2.285          | 2.340 → 2.350            | 2 → 6               | 0 → 0                   |
+| `/blog`, mobil, angewandte Drosselung                           | 2.409 → 2.372          | 2.409 → 2.429            | 0 → 0               | 0 → 0                   |
+
+Lighthouse zeichnete den Header auf diesem Rechner nie halb geparst, daher ist die Layoutverschiebung in beiden Builds 0. Im Playwright-Image des Repositorys auf vier emulierten x86-CPUs zeichnete Chromium ihn vor der Änderung bei 19 von 20 Ladevorgängen einer Docs-Seite so, danach bei keinem.
+
+`navigation.spec.ts` prüft, dass die Startseite, der Blog und die Docs den Link tragen und ihr Banner diese ID hat, dass die Anmeldeseite keinen solchen Link trägt und dass sich im Header und im Artikel nichts bewegt, während eine Docs-Seite lädt.
+
 ## Der Worker schreibt die Preise in die Seite [#the-worker-writes-the-prices-into-the-page]
 
 Preise liegen in Polar, deshalb kann eine vorgerenderte Seite sie nicht enthalten, und ebenso wenig kennt sie das Land des Besuchers. Sie im Browser zu laden, würde jede Seite mit Preisen eine Anfrage und ein zweites Rendern kosten, und die Landingpage bei jeder Anfrage zu rendern, würde die Zeit bis zum ersten Byte wieder verschenken, die das Prerendering spart. Stattdessen schreibt `rewriteTierPrices` sie in das HTML, während es den Worker verlässt: Es liest den Preis-Snapshot von Polar aus KV, den jeder Cloudflare-Standort `PRICE_SNAPSHOT_CACHE_SECONDS` lang zwischenspeichert, füllt jeden Preisplatzhalter und stempelt die Preise der Seite auf `<body>`. Die Komponenten lesen diesen Stempel beim Hydrieren, sodass React den Text rendert, den der Worker geschrieben hat, und nichts ein zweites Mal rendert, und die Landingpage lädt für ihre Preise weder eine Anfrage noch ein Skript (siehe [Landingpage](/docs/features/landing-page#pricing-and-regional-pricing)).

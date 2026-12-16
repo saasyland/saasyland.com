@@ -7,7 +7,7 @@ import { useTranslations } from "use-intl/react"
 import { useSiteNavigation } from "~/src/hooks/use-site-navigation"
 
 import { HEADER_NAVIGATION } from "~/src/data/navigation"
-import { MARKETING_SECTION_IDS, SITE_CONTENT_ID, type SiteEntry } from "~/src/data/navigation.constants"
+import { MARKETING_SECTION_IDS, SITE_CONTENT_ID, SITE_HEADER_ID, type SiteEntry } from "~/src/data/navigation.constants"
 
 import { preloadAfterInteraction } from "~/src/lib/interaction-preload"
 import { followAttributes } from "~/src/lib/seo"
@@ -113,7 +113,10 @@ export const Navigation = (): JSX.Element => {
         {t("components.custom.navigation.skipToContent")}
       </a>
       <LocaleSuggestion />
-      <header className="fixed inset-x-0 top-locale-banner z-40 border-b border-border bg-background/72 backdrop-blur-xl">
+      <header
+        className="fixed inset-x-0 top-locale-banner z-40 border-b border-border bg-background/72 backdrop-blur-xl"
+        id={SITE_HEADER_ID}
+      >
         <nav
           aria-label={t("components.custom.navigation.ariaLabel")}
           className="mx-auto flex h-header-bar w-full max-w-site items-center justify-between gap-6 px-6 md:px-10"

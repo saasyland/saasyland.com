@@ -469,6 +469,30 @@ Un navegador cuya sesión terminó en otro lugar ve ahora **Tu cuenta** hasta qu
 
 `e2e/specs/header-session.spec.ts` comprueba, en Chromium y WebKit, que una página muestra la etiqueta correcta antes de que se ejecute ningún script, que ningún enlace de la cabecera se mueve mientras carga una página sin sesión o con sesión y que el enlace de la cuenta queda a la misma distancia de sus vecinos que los demás enlaces, en inglés y en polaco, que un navegador sin sesión no pide ninguna sesión, que una sesión terminada devuelve la etiqueta a **Iniciar sesión**, colocada como en cualquier página sin sesión, y no vuelve a preguntar, y que una pulsación en **Tu cuenta** llega al espacio de trabajo, antes de que se ejecuten los scripts o mientras se carga la sesión.
 
+## El primer fotograma muestra la cabecera entera
+
+Los enlaces de la cabecera, el menú de idioma, **Iniciar sesión** y **Empieza a crear** forman un grupo alineado a la derecha. Chromium dibuja su primer fotograma en cuanto han cargado las hojas de estilo, llegue donde llegue el analizador de HTML, y en una CPU lenta eso a veces caía dentro de la cabecera: el fotograma mostraba los enlaces sin **Iniciar sesión** ni **Empieza a crear**, más a la derecha, y se desplazaban a la izquierda cuando llegaba el resto de la cabecera. En la CI eso hacía fallar de vez en cuando la prueba de desplazamientos de la documentación de `navigation.spec.ts`.
+
+`_site.tsx` pone `<link rel="expect" href="#site-header" blocking="render">` en la cabecera HTML de cada página del sitio, así que Chromium no dibuja nada hasta que el analizador ha cerrado la cabecera, cuyo id es `SITE_HEADER_ID`. Los demás navegadores ignoran el enlace. Solo lo llevan las páginas del sitio: en una página sin ese elemento el navegador esperaría todo el HTML, y el espacio de trabajo transmite sus páginas por partes.
+
+Lighthouse 13 sobre compilaciones de `bun run build:test` tras un proxy HTTP/2 con Brotli, cinco ejecuciones intercaladas por página, preset y compilación, medianas en milisegundos, antes → después. El preset móvil simula su limitación; las tres últimas filas la aplican en el navegador (`--throttling-method=devtools`), así que el tiempo hasta el primer fotograma se mide en lugar de modelarse:
+
+| Página y preset                                                         | First Contentful Paint | Largest Contentful Paint | Total Blocking Time | Cumulative Layout Shift |
+| ----------------------------------------------------------------------- | ---------------------- | ------------------------ | ------------------- | ----------------------- |
+| `/`, móvil                                                              | 1386 → 1388            | 1386 → 1388              | 3 → 2               | 0 → 0                   |
+| `/docs/conventions/components`, móvil                                   | 1375 → 1378            | 1375 → 1378              | 6 → 6               | 0 → 0                   |
+| `/blog`, móvil                                                          | 1228 → 1228            | 1378 → 1378              | 6 → 3               | 0 → 0                   |
+| `/`, escritorio con la CPU 7 veces más lenta                            | 512 → 510              | 512 → 510                | 114 → 106           | 0 → 0                   |
+| `/docs/conventions/components`, escritorio con la CPU 7 veces más lenta | 426 → 428              | 426 → 428                | 113 → 109           | 0 → 0                   |
+| `/blog`, escritorio con la CPU 7 veces más lenta                        | 349 → 349              | 369 → 367                | 84 → 82             | 0 → 0                   |
+| `/`, móvil, limitación aplicada                                         | 2463 → 2473            | 2534 → 2473              | 31 → 30             | 0 → 0                   |
+| `/docs/conventions/components`, móvil, limitación aplicada              | 2326 → 2285            | 2340 → 2350              | 2 → 6               | 0 → 0                   |
+| `/blog`, móvil, limitación aplicada                                     | 2409 → 2372            | 2409 → 2429              | 0 → 0               | 0 → 0                   |
+
+En esta máquina, Lighthouse nunca dibujó la cabecera a medio analizar, así que el desplazamiento es 0 en las dos compilaciones. En la imagen de Playwright del repositorio, con cuatro CPU x86 emuladas, Chromium la dibujó así en 19 de 20 cargas de una página de la documentación antes del cambio y en ninguna después.
+
+`navigation.spec.ts` comprueba que la página de inicio, el blog y la documentación llevan el enlace y que su banner tiene ese id, que la página de inicio de sesión no lleva ese enlace y que nada en la cabecera ni en el artículo se mueve mientras carga una página de la documentación.
+
 ## El Worker escribe los precios en la página [#the-worker-writes-the-prices-into-the-page]
 
 Los precios viven en Polar, así que una página prerenderizada no puede contenerlos, y tampoco puede conocer el país del visitante. Pedirlos desde el navegador costaría a cada página con precios una petición y un segundo renderizado, y renderizar la página de inicio en cada petición echaría a perder lo que el prerenderizado ahorra en el tiempo hasta el primer byte. En su lugar, `rewriteTierPrices` los escribe cuando el HTML sale del Worker: lee de KV la instantánea de precios de Polar, que cada ubicación de Cloudflare guarda en caché durante `PRICE_SNAPSHOT_CACHE_SECONDS`, rellena cada hueco de precio y marca `<body>` con los precios de la página. Los componentes leen esa marca al hidratarse, así que React renderiza el texto que escribió el Worker y no renderiza nada una segunda vez, y la página de inicio no hace ninguna petición ni carga ningún script para sus precios (consulta [Página de inicio](/docs/features/landing-page#pricing-and-regional-pricing)).

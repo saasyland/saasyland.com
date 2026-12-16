@@ -424,7 +424,7 @@ if (bootPackages.size > 0) {
 
 El despliegue tiene sus propios controles. En noviembre, un archivo de entorno de producción todavía contenía `AUTH_GOOGLE_CLIENT_ID="[UPDATE]"`, el despliegue lo subió porque solo rechazaba los valores vacíos, y el inicio de sesión con Google falló con `invalid_client`. La pull request #223 hizo que el despliegue rechazara los marcadores de posición antes de compilar: un valor entre corchetes, o una palabra de una lista corta, en mayúsculas o en minúsculas.
 
-```ts title="scripts/deploy-secrets.ts"
+```ts title="src/platform/deploy-secrets.ts"
 export const SECRET_PLACEHOLDER_WORDS = ["changeme", "placeholder", "replaceme", "tbd", "todo", "update"] as const
 ```
 

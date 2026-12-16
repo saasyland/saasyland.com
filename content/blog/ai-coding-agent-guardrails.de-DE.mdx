@@ -426,7 +426,7 @@ if (bootPackages.size > 0) {
 
 Der Deploy hat eigene Gates. Im November enthielt eine Umgebungsdatei für die Produktion noch `AUTH_GOOGLE_CLIENT_ID="[UPDATE]"`, der Deploy lud sie hoch, weil er nur leere Werte ablehnte, und die Anmeldung mit Google schlug mit `invalid_client` fehl. Pull-Request #223 ließ den Deploy Platzhalter ablehnen, bevor er baut: einen Wert in Klammern oder eines aus einer kurzen Liste von Wörtern, in beliebiger Groß- und Kleinschreibung.
 
-```ts title="scripts/deploy-secrets.ts"
+```ts title="src/platform/deploy-secrets.ts"
 export const SECRET_PLACEHOLDER_WORDS = ["changeme", "placeholder", "replaceme", "tbd", "todo", "update"] as const
 ```
 

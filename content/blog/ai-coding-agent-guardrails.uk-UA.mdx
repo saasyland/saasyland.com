@@ -417,7 +417,7 @@ if (bootPackages.size > 0) {
 
 Розгортання має власні перевірки. У листопаді продакшн-файл середовища досі містив `AUTH_GOOGLE_CLIENT_ID="[UPDATE]"`, розгортання вивантажило його, бо відхиляло лише порожні значення, і вхід через Google завершувався помилкою `invalid_client`. Pull request #223 змусив розгортання відхиляти заповнювачі ще до збирання: значення в квадратних дужках або одне зі слів короткого списку, у будь-якому регістрі.
 
-```ts title="scripts/deploy-secrets.ts"
+```ts title="src/platform/deploy-secrets.ts"
 export const SECRET_PLACEHOLDER_WORDS = ["changeme", "placeholder", "replaceme", "tbd", "todo", "update"] as const
 ```
 

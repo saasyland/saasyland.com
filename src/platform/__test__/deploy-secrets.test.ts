@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { SECRET_PLACEHOLDER_BRACKETS, SECRET_PLACEHOLDER_WORDS, readDeploySecrets } from "~/src/platform/deploy-secrets"
 
-import { SECRET_PLACEHOLDER_BRACKETS, SECRET_PLACEHOLDER_WORDS, readDeploySecrets } from "~/scripts/deploy-secrets"
+import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
 const FILE = `.env.${ENVIRONMENT.PRODUCTION}`
 

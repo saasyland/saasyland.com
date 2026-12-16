@@ -419,7 +419,7 @@ if (bootPackages.size > 0) {
 
 Wdrożenie ma własne kontrole. W listopadzie produkcyjny plik środowiskowy wciąż zawierał `AUTH_GOOGLE_CLIENT_ID="[UPDATE]"`, wdrożenie go przesłało, bo odrzucało tylko puste wartości, a logowanie przez Google kończyło się błędem `invalid_client`. Pull request #223 sprawił, że wdrożenie odrzuca wartości zastępcze, zanim zacznie budować: wartość w nawiasach kwadratowych albo jedno z krótkiej listy słów, pisane dowolną wielkością liter.
 
-```ts title="scripts/deploy-secrets.ts"
+```ts title="src/platform/deploy-secrets.ts"
 export const SECRET_PLACEHOLDER_WORDS = ["changeme", "placeholder", "replaceme", "tbd", "todo", "update"] as const
 ```
 

@@ -25,7 +25,7 @@ import { expectPasswordChangedEmail, expectVerificationEmail } from "~/e2e/fixtu
 import { CLI_ACTIVATION, machineConnection, sendToApi } from "~/e2e/fixtures/cli-api"
 import { filterDialog } from "~/e2e/fixtures/data-grid"
 import { buyLicense, deliverPaidOrder } from "~/e2e/fixtures/license"
-import { turnOnTestTwoFactor } from "~/e2e/fixtures/two-factor"
+import { signInThroughTheApi, turnOnTestTwoFactor } from "~/e2e/fixtures/two-factor"
 import { AuthPage } from "~/e2e/pages"
 import { APP_NAVIGATION_WAIT_UNTIL, BasePage, RENDERED_LOCATION_KEY, recordRenderedLocations } from "~/e2e/pages/base-page"
 import authErrors from "~/messages/en-US/auth.errors.json" with { type: "json" }
@@ -602,7 +602,6 @@ test("deleting a user removes them from the table, and their address can no long
 
 test("a customer and a signed-out visitor are refused by every user-management server function, and nothing changes", async ({
   appPage,
-  authPage,
   baseURL,
   page,
   playwright,
@@ -610,14 +609,19 @@ test("a customer and a signed-out visitor are refused by every user-management s
 }) => {
   const origin = baseURL ?? LOCAL_SERVER_ORIGIN
   const refusedEmail = `refused.${crypto.randomUUID()}@example.test`
-  await signInAsAdmin({ appPage, authPage, page })
-  const banned = await createUserAsAdmin(page, origin, "Refused Banned Customer")
+  await page.setExtraHTTPHeaders(clientHeaders())
+  await signInThroughTheApi(page.request, origin, admin.email)
+  const [banned, attacker, probe] = await Promise.all([
+    createUserAsAdmin(page, origin, "Refused Banned Customer"),
+    createUserAsAdmin(page, origin, "Refused Customer"),
+    createUserAsAdmin(page, origin, "Refused Probe"),
+  ])
   const banning = await page.request.post("/api/auth/admin/ban-user", { data: { userId: banned.id }, headers: { ...clientHeaders(), Origin: origin } })
   expect(banning.ok()).toBe(true)
-  const attacker = await createUserAsAdmin(page, origin, "Refused Customer")
-  const probe = await createUserAsAdmin(page, origin, "Refused Probe")
-  const probeSession = await verifiedRequest({ baseURL, playwright }, request, probe.email)
-  const customer = await verifiedRequest({ baseURL, playwright }, request, attacker.email)
+  const [probeSession, customer] = await Promise.all([
+    verifiedRequest({ baseURL, playwright }, request, probe.email),
+    verifiedRequest({ baseURL, playwright }, request, attacker.email),
+  ])
   const visitor = await playwright.request.newContext({ baseURL: origin })
 
   await gotoUsers({ appPage, page })

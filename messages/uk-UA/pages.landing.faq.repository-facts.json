@@ -7,7 +7,7 @@
       "question": "Чому Better Auth, а не Clerk чи Auth0?"
     },
     "q3": {
-      "question": "Покриття тестами справді {coverageThreshold, number}%?"
+      "question": "Покриття коду справді {coverageThreshold, number}%?"
     },
     "q4": {
       "question": "Чи можна повернути кошти?"

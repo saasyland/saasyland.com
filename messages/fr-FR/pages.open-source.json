@@ -1,7 +1,7 @@
 {
   "metadata": {
     "title": "Kit de démarrage SaaS open source, licence MIT",
-    "description": "saasyland.com est un vrai SaaS open source sous MIT : connexion, facturation Polar, admin, doc, blog, {languages, number} langues et {coverageThreshold, number} % de couverture de tests."
+    "description": "saasyland.com est un vrai SaaS open source sous MIT : connexion, facturation Polar, admin, doc, blog, {languages, number} langues et {coverageThreshold, number} % de couverture de code."
   },
   "breadcrumb": "Open source",
   "title": "Le code de ce site est open source.",

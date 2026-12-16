@@ -1,7 +1,7 @@
 {
   "metadata": {
     "title": "Open-Source-SaaS-Starterkit unter MIT-Lizenz",
-    "description": "saasyland.com ist ein laufendes SaaS mit offenem MIT-Quellcode: Anmeldung, Polar-Abrechnung, Adminbereich, Doku, Blog, {languages, number} Sprachen und {coverageThreshold, number} % Testabdeckung."
+    "description": "saasyland.com ist ein laufendes SaaS mit offenem MIT-Quellcode: Anmeldung, Polar-Abrechnung, Adminbereich, Doku, Blog, {languages, number} Sprachen und {coverageThreshold, number} % Codeabdeckung."
   },
   "breadcrumb": "Open Source",
   "title": "Der Code dieser Website ist Open Source.",

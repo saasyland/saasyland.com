@@ -46,7 +46,7 @@ metaTitle: "ファイルとフォルダーの命名規約"
 - 複数のウィジェットを持つ管理画面のページには、そのページ用のフォルダーを作ります（`custom/admin/courses/course-form.tsx`、`custom/admin/users/delete-user-dialog.tsx`）。
 - `custom/landing-page/` には、`components/` と `sections/` の 2 つのフォルダーがあります。
 
-1 ファイルに置くのは、ウィジェット、ダイアログ、フォーム、カラムセットのいずれか 1 つだけです。テーブルのカラムは `<entity>-columns.tsx`（`course-columns.tsx`）とし、スケルトンは、それを表示するレイアウトのフォルダーにある `<feature>-pending.tsx`（`admin/products-pending.tsx`、`app/license-pending.tsx`、公開レイアウト用の `legal-pending.tsx`、`courses/courses-pending.tsx`）にまとめます。
+1 ファイルに置くのは、ウィジェット、ダイアログ、フォーム、カラムセットのいずれか 1 つだけです。テーブルのカラムは `<entity>-columns.tsx`（`course-columns.tsx`）とします。スケルトンは、それを表示するレイアウトのフォルダーに置き、描く対象にちなんだファイル名を付けます。対象は、レイアウトそのもの（`admin/admin-pending.tsx`）、`scripts/features.ts` の 1 つの機能のページ（`admin/products-pending.tsx`。`auth` 機能のコンソールとワークスペースのページは `admin/auth-pending.tsx` と `app/auth-pending.tsx`）、1 つのページまたはセクション（`home-pending.tsx`、`admin/blog-pending.tsx`）、または 1 つのブロック（そのすぐ隣の `data-grid-pending.tsx`）です。
 
 次のものは許可されません。
 

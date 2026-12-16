@@ -87,7 +87,7 @@ const unbanUser = userIdInput
 
 const updatePreferences = zod.object({ timezone })
 
-const updateUser = zod.object({
+const renameUser = zod.object({
   name: nameSchema,
   userId: idField,
 })
@@ -103,6 +103,7 @@ export const userZodSchemas = {
   getUserSignups,
   getUsers,
   impersonateUser,
+  renameUser,
   requestAccountDeletion,
   searchUsers,
   setUserPassword,
@@ -110,5 +111,4 @@ export const userZodSchemas = {
   setUserRole,
   unbanUser,
   updatePreferences,
-  updateUser,
 }

@@ -420,7 +420,7 @@ Il workflow di rilascio, la configurazione di Changesets e i campi dei pacchetti
 
 La verifica non finisce con il rilascio. La suite del percorso cliente del sito gira con la pianificazione <RepositoryFact name="journeySchedule" /> in UTC: acquista ogni pacchetto nella sandbox di Polar sul deploy di preview, poi guida la CLI pubblicata, presa direttamente da npm, attraverso l’attivazione, i limiti di dispositivi, la disattivazione e il rimborso che chiude la licenza:
 
-```ts title="e2e/journey/cli.ts"
+```ts title="e2e/deployed/cli.ts"
 const child = spawn(ENV, ["-i", ...variables, PACKAGE_MANAGER.NPM.exec, "--yes", CLI_PACKAGE_SPEC, ...inputs, "--json"], { cwd: home })
 ```
 

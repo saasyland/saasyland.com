@@ -49,7 +49,7 @@ Ejecuta la secuencia de [Contribuir](/docs/project/contributing), con las specs 
 bun run check
 bun run test:coverage
 bun run build:test
-bunx playwright test e2e/specs/<spec>.spec.ts --project=chromium
+bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium
 ```
 
 Ejecútalos en este orden; cada uno debe terminar con el código 0.
@@ -57,7 +57,7 @@ Ejecútalos en este orden; cada uno debe terminar con el código 0.
 - `check` regenera las tablas de fusión de clases y ejecuta las comprobaciones de comentarios, traducciones, contenido, referencias y anclas de la documentación, glosarios, flujos y skills, y después `vp check` (formato, lint y tipos) y `check:types`.
 - `test:coverage` ejecuta todos los proyectos de Vitest y falla cuando las líneas, las sentencias, las funciones o las ramas quedan por debajo del <RepositoryFact name="coverageThreshold" unit="percent" />; el resumen se guarda en <RepositoryFact name="coverageSummaryPath" />.
 - `build:test` compila el Worker para el entorno `test`, prerrenderiza las páginas públicas y comprueba el resultado con `scripts/verify-build.ts`.
-- `playwright test` ejecuta en Chromium las specs que indiques. En local, Playwright recrea la base de datos de pruebas con `db:reset:test`, compila el Worker de pruebas y lo arranca en la dirección que indica `PLAYWRIGHT_BASE_URL` (<RepositoryFact name="localServerOrigin" /> si no está definida), salvo que ya responda un servidor en ella. Cada worktree usa su propio puerto del rango en el que confía el build de pruebas, y la ejecución se detiene cuando el servidor de su puerto pertenece a otro worktree: consulta [Ejecutar junto a otros worktrees](/docs/testing/browser-tests#running-beside-other-worktrees).
+- `bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium` ejecuta en Chromium las specs que indiques. En local, Playwright recrea la base de datos de pruebas con `db:reset:test`, compila el Worker de pruebas y lo arranca en la dirección que indica `PLAYWRIGHT_BASE_URL` (<RepositoryFact name="localServerOrigin" /> si no está definida), salvo que ya responda un servidor en ella. Cada worktree usa su propio puerto del rango en el que confía el build de pruebas, y la ejecución se detiene cuando el servidor de su puerto pertenece a otro worktree: consulta [Ejecutar junto a otros worktrees](/docs/testing/browser-tests#running-beside-other-worktrees).
 
 El pull request también añade su entrada del registro de cambios en cada idioma; [Git y pull requests](/docs/conventions/git-workflow#changelog-entries) explica el formato.
 

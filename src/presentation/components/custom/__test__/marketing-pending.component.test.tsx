@@ -10,7 +10,7 @@ import {
   renderMarketingPending,
   stubMarketingObservers,
 } from "~/src/presentation/components/custom/__test__/fixtures/marketing-pending"
-import { HomePending } from "~/src/presentation/components/custom/core-pending"
+import { HomePending } from "~/src/presentation/components/custom/home-pending"
 import { MarketingPending } from "~/src/presentation/components/custom/marketing-pending"
 
 stubMarketingObservers()

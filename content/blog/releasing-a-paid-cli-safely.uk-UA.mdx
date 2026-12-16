@@ -419,7 +419,7 @@ Workflow релізу, конфігурація Changesets і поля паке�
 
 Перевірка не закінчується релізом. Набір тестів шляху клієнта на вебсайті працює за розкладом <RepositoryFact name="journeySchedule" /> в UTC: він купує кожен пакет у пісочниці Polar на preview-розгортанні, а потім проводить опублікований CLI, прямо з npm, через активацію, ліміти пристроїв, деактивацію й повернення коштів, яке завершує ліцензію:
 
-```ts title="e2e/journey/cli.ts"
+```ts title="e2e/deployed/cli.ts"
 const child = spawn(ENV, ["-i", ...variables, PACKAGE_MANAGER.NPM.exec, "--yes", CLI_PACKAGE_SPEC, ...inputs, "--json"], { cwd: home })
 ```
 

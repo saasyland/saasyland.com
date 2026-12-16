@@ -4,7 +4,7 @@ description: "Справжня покупка кожного плану в пі�
 metaTitle: "Набір тестів шляху клієнта: справжні покупки на preview"
 ---
 
-`bun run test:journey` купує ліцензію та користується CLI так, як це робить клієнт, на preview-розгортанні за адресою `https://preview.saasyland.com`, яке приймає платежі в пісочниці Polar. `e2e/journey/playwright.config.ts` — окрема конфігурація з власним проєктом Chromium і без вебсервера, тому ні `test:e2e`, ні перевірки pull request її не запускають; `journey.yml` запускає її щоночі та вручну ([CI/CD](#in-ci)). Кожен план — окремий тест із тегом `@core`, `@complete` або `@agency`, тести виконуються один за одним, і кожен проходить такі кроки:
+`bun run test:e2e:deployed` купує ліцензію та користується CLI так, як це робить клієнт, на preview-розгортанні за адресою `https://preview.saasyland.com`, яке приймає платежі в пісочниці Polar. Набір — це проєкт `deployed` у `e2e/playwright.config.ts`, проєкт Chromium без вебсервера, який існує лише тоді, коли `PLAYWRIGHT_DEPLOYED` має значення `true`, тому ні `test:e2e`, ні перевірки pull request його не запускають; `journey.yml` запускає його щоночі та вручну ([CI/CD](#in-ci)). Кожен план — окремий тест із тегом `@core`, `@complete` або `@agency`, тести виконуються один за одним, і кожен проходить такі кроки:
 
 1. **Обліковий запис.** Тест реєструється з новою адресою тестової скриньки Resend, `delivered+journey-<run>-<tier>@resend.dev`, а в тесті підвищення плану — з `upgrade` замість плану, знаходить лист підтвердження через API Resend і відкриває посилання з нього.
 2. **Ціна.** `/app/license` має пропонувати план за ціною для країни, у якій Cloudflare розташовує runner, як повідомляє `/cdn-cgi/trace`: за регіональною ціною в країні з `PPP_TIERS` і за повною ціною в будь-якій іншій.
@@ -29,7 +29,7 @@ metaTitle: "Набір тестів шляху клієнта: справжні 
 
 ## У CI [#in-ci]
 
-`journey.yml` запускає `bun run test:journey`, тобто набір тестів шляху клієнта, на `https://preview.saasyland.com` за розкладом <RepositoryFact name="journeySchedule" /> в UTC і тоді, коли його запускають вручну:
+`journey.yml` запускає `bun run test:e2e:deployed`, тобто набір тестів шляху клієнта, на `https://preview.saasyland.com` за розкладом <RepositoryFact name="journeySchedule" /> в UTC і тоді, коли його запускають вручну:
 
 ```sh
 gh workflow run journey.yml --ref <branch> -f journey=all
@@ -55,10 +55,10 @@ Workflow не запускається після кожного розгорт�
 ```sh
 bun run test:e2e:install
 bun run polar:verify:preview
-bun run test:journey
+bun run test:e2e:deployed
 ```
 
-`bun run test:journey --grep @core` запускає лише тест із цим тегом. HTML-звіт записується в `playwright-report/journey/`, JSON-звіт — у `playwright-report/journey.json`, а трейси, відео й каталоги пристроїв невдалих тестів — у `test-results/journey/`.
+`bun run test:e2e:deployed --grep @core` запускає лише тест із цим тегом. HTML-звіт записується в `playwright-report/journey/`, JSON-звіт — у `playwright-report/journey.json`, а трейси, відео й каталоги пристроїв невдалих тестів — у `test-results/journey/`.
 
 ## Пов'язані сторінки
 

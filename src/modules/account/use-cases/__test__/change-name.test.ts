@@ -12,7 +12,7 @@ import type { auth } from "~/src/integrations/better-auth/auth.server"
 import * as authServer from "~/src/integrations/better-auth/auth.server"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { updateUserMutation } from "~/src/modules/account/use-cases/update-user"
+import { changeNameMutation } from "~/src/modules/account/use-cases/change-name"
 
 const HEADERS = new Headers()
 const USER_ID = "01900000-0000-7000-8000-000000000001"
@@ -28,7 +28,7 @@ vi.mock(import("@tanstack/react-start/server"), (): Partial<typeof StartServerMo
   getRequest: vi.fn(() => new Request("http://127.0.0.1:3000/", { headers: HEADERS })),
 }))
 
-describe("update-user", () => {
+describe("change-name", () => {
   it("updates the signed-in admin profile", async () => {
     expect.hasAssertions()
     getSessionMock.mockReset()
@@ -38,7 +38,7 @@ describe("update-user", () => {
     getSessionMock.mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN, userId: USER_ID }))
     updateUserMock.mockResolvedValue({ status: true })
 
-    await expect(executeMutation(updateUserMutation, { name: "Ada" })).resolves.toMatchObject({ status: true })
+    await expect(executeMutation(changeNameMutation, { name: "Ada" })).resolves.toMatchObject({ status: true })
   })
 
   it("returns a domain error when the caller is not signed in", async () => {
@@ -47,6 +47,6 @@ describe("update-user", () => {
     vi.spyOn(authServer.auth.api, "getSession").mockImplementation(getSessionMock)
     getSessionMock.mockResolvedValue(createMissingAuthSessionResult())
 
-    await expect(executeMutation(updateUserMutation, { name: "Ada" })).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
+    await expect(executeMutation(changeNameMutation, { name: "Ada" })).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
   })
 })

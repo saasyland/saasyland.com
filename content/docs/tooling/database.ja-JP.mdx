@@ -65,7 +65,7 @@ SQLite は `text(<length>)` のような列の型に含まれる長さを強制�
 
 ## Drizzle Studio
 
-`bun run db:studio:local` は `scripts/studio-local.ts` を実行します。Miniflare はローカルのデータベースを `.cloudflare/state/v3/d1/miniflare-D1DatabaseObject/` 内の 1 つの SQLite ファイルとして保持し、そのファイル名は `cloudflare.config.ts` のデータベース ID のハッシュから決まります。スクリプトは Miniflare と同じ方法でその名前を求め、ファイルがまだ存在しない場合はヒントを示して失敗し、`src/integrations/drizzle-orm/drizzle.local.config.ts` でそのファイルを対象に Drizzle Studio を開きます。この設定は `@libsql/client` を通じてファイルを読み込みます。Studio と開発サーバーは同時に実行できます。`bun run dev` の実行中は、<RepositoryFact name="devServerOrigin" /> の `/cdn-cgi/local/explorer` にある Local Explorer でも、ローカルの D1 のテーブル、KV のエントリー、R2 のオブジェクトを確認できます。
+`bun run db:studio:local` は `scripts/studio-local.ts` を実行します。Miniflare はローカルのデータベースを `.cloudflare/state/v3/d1/miniflare-D1DatabaseObject/` 内の 1 つの SQLite ファイルとして保持し、そのファイル名は `cloudflare.config.ts` のデータベース ID のハッシュから決まります。スクリプトは Miniflare と同じ方法でその名前を求め、ファイルがまだ存在しない場合はヒントを示して失敗し、`src/integrations/drizzle-orm/drizzle.config.ts` でそのファイルを対象に Drizzle Studio を開きます。この設定は、スクリプトが `LOCAL_DATABASE_FILE` でファイルを指定すると、`@libsql/client` を通じてそのファイルを読み込みます。Studio と開発サーバーは同時に実行できます。`bun run dev` の実行中は、<RepositoryFact name="devServerOrigin" /> の `/cdn-cgi/local/explorer` にある Local Explorer でも、ローカルの D1 のテーブル、KV のエントリー、R2 のオブジェクトを確認できます。
 
 Wrangler が `.wrangler/state` に置いていたローカルデータは、1 つのコマンド `bun scripts/move-local-state.ts` で移せます。フォルダーを `.cloudflare/state` に移し、データベースファイルの名前を `cloudflare.config.ts` の ID に合わせて変えます。
 

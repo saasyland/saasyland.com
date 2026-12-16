@@ -8,10 +8,10 @@ export interface Account {
   select: typeof account.$inferSelect
   insert: typeof account.$inferInsert
   changeEmail: zod.input<typeof accountZodSchemas.changeEmail>
+  changeName: zod.input<typeof accountZodSchemas.changeName>
   changePassword: zod.input<typeof accountZodSchemas.changePassword>
   linked: Awaited<ReturnType<typeof listAccounts>>[number]
   setPassword: zod.input<typeof accountZodSchemas.setPassword>
   signUpWithPassword: zod.input<typeof accountZodSchemas.signUpWithPassword>
   unlinkAccount: zod.input<typeof accountZodSchemas.unlinkAccount>
-  updateUser: zod.input<typeof accountZodSchemas.updateUser>
 }

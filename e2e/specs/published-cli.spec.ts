@@ -9,7 +9,7 @@ import { LICENSE_ACTIVATION_LIMITS, LICENSE_TIER } from "~/src/modules/license/l
 import { signUpBuyer } from "~/e2e/fixtures/buyer"
 import { CLI_ACTIVATION, machineConnection, sendToApi } from "~/e2e/fixtures/cli-api"
 import { buyLicense } from "~/e2e/fixtures/license"
-import { CLI_ERROR, CLI_RESULT, type Machine, createMachine, runCli, storedCredentials } from "~/e2e/journey/cli"
+import { CLI_ERROR, CLI_RESULT, type Machine, createMachine, runCli, storedCredentials } from "~/e2e/deployed/cli"
 
 const TIER = LICENSE_TIER.CORE
 const LIMIT = LICENSE_ACTIVATION_LIMITS[TIER]

@@ -51,6 +51,7 @@ export const LINT_SCOPE_FILES = {
     "e2e/data/license.flows.ts",
     "e2e/data/licenses.ts",
     "e2e/data/visual.ts",
+    "e2e/playwright.config.ts",
     "scripts/changelog-pages.ts",
     "scripts/check-flows.ts",
     "scripts/cloudflare-config.ts",

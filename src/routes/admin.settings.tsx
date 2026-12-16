@@ -9,6 +9,7 @@ import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts"
+import { BUSINESS_PROFILE_PERMISSION } from "~/src/modules/business-profile/business-profile.constants"
 import { businessProfileQuery } from "~/src/modules/business-profile/use-cases/get-business-profile"
 import { getActiveSessionsQuery } from "~/src/modules/session/use-cases/get-active-sessions"
 
@@ -21,7 +22,6 @@ import { pageHead } from "~/src/lib/seo"
 
 import { AdminSettingsPending } from "~/src/presentation/components/custom/admin/auth-pending"
 import { BusinessLogoCard, BusinessProfileCard } from "~/src/presentation/components/custom/admin/business-profile-card"
-import { BUSINESS_PROFILE_PERMISSION } from "~/src/presentation/components/custom/admin/business-profile-pending"
 import { PageHeader } from "~/src/presentation/components/custom/page-header"
 import { PreferencesCard } from "~/src/presentation/components/custom/preferences-card"
 import { AccountSummary } from "~/src/presentation/components/custom/settings/account-summary"

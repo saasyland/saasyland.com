@@ -32,7 +32,7 @@ Eine Änderung ist fertig, wenn diese Befehle auf dem Branch, den du pushst, in 
 bun run check
 bun run test:coverage
 bun run build:test
-bunx playwright test e2e/specs/<spec>.spec.ts --project=chromium
+bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium
 ```
 
 `build:test` führt den vollständigen Cloudflare-Build aus, den die Unit-Tests nicht abdecken, und der letzte Befehl führt die Specs, die du angibst, in Chromium aus: die, die du geschrieben oder geändert hast, und die, die den Code abdecken, den du berührt hast. `bun run test:e2e:pr` führt jede Spec in Chromium aus und `bun run test:e2e` in Chromium und WebKit, wie es die CI tut.

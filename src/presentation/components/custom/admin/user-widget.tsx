@@ -11,7 +11,7 @@ import { getUserInitials } from "~/src/modules/user/user.utils"
 import { DropdownMenu, DropdownMenuItem, DropdownMenuTrigger } from "~/src/presentation/components/shadcn/dropdown-menu"
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "~/src/presentation/components/shadcn/sidebar"
 
-import { SignOutButton } from "~/src/presentation/components/custom/admin/sign-out-button"
+import { SignOutMenuItem } from "~/src/presentation/components/custom/admin/sign-out-menu-item"
 import { KeyboardShortcutsDialog } from "~/src/presentation/components/custom/keyboard-shortcuts"
 
 import { ROUTES } from "~/src/routes"
@@ -75,7 +75,7 @@ export const UserWidget = (): JSX.Element | undefined => {
                 <Keyboard className="size-4" />
                 {t("components.custom.keyboard-shortcuts.title")}
               </DropdownMenuItem>
-              <SignOutButton />
+              <SignOutMenuItem />
             </DropdownMenu>
           </DropdownMenuTrigger>
         </SidebarMenuItem>

@@ -19,7 +19,7 @@ bun run check
 bun run test:coverage
 bun run build:test
 bun run test:e2e:install
-bunx playwright test e2e/specs/<spec>.spec.ts --project=chromium
+bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium
 ```
 
 `build:test` runs the full Cloudflare build, which `check` and the unit tests do not exercise. The last command builds and serves the test Worker when no server is running and runs the specs you name in Chromium: run those that cover what you changed. When another server holds <RepositoryFact name="localServerOrigin" />, or several worktrees run their suites at once, give each run its own free port from <RepositoryFact name="testServerFirstPort" /> to <RepositoryFact name="testServerLastPort" /> through `PLAYWRIGHT_BASE_URL`, and never stop a server you did not start, as [Playwright](/docs/testing/browser-tests#running-beside-other-worktrees) explains. CI runs every spec in Chromium and in WebKit on the pull request and again in the merge queue, and the pull request merges only when both browsers pass; `bun run test:e2e:pr` runs the whole suite locally in Chromium. Run it in WebKit too (`bun run test:e2e`) for changes that may behave differently there. Validate real provider integrations separately when you change their configuration.

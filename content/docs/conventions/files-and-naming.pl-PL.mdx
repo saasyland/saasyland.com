@@ -46,7 +46,7 @@ Stała lub funkcja pomocnicza używana przez jeden plik zostaje w tym pliku. Prz
 - Strona administracyjna z kilkoma widżetami dostaje własny folder: `custom/admin/courses/course-form.tsx`, `custom/admin/users/delete-user-dialog.tsx`.
 - `custom/landing-page/` ma dwa foldery: `components/` i `sections/`.
 
-Jeden widżet, okno dialogowe, formularz lub zestaw kolumn na plik. Kolumny tabeli to `<entity>-columns.tsx` (`course-columns.tsx`); szkielety są zgrupowane w `<feature>-pending.tsx` w folderze layoutu, który je wyświetla (`admin/products-pending.tsx`, `app/license-pending.tsx`, `legal-pending.tsx` dla layoutu publicznego, `courses/courses-pending.tsx`).
+Jeden widżet, okno dialogowe, formularz lub zestaw kolumn na plik. Kolumny tabeli to `<entity>-columns.tsx` (`course-columns.tsx`). Szkielety leżą w folderze layoutu, który je wyświetla, w pliku nazwanym od tego, co rysują: od samego layoutu (`admin/admin-pending.tsx`), od stron jednej funkcji z `scripts/features.ts` (`admin/products-pending.tsx`, a `admin/auth-pending.tsx` i `app/auth-pending.tsx` dla stron konsoli i panelu funkcji `auth`), od jednej strony lub sekcji (`home-pending.tsx`, `admin/blog-pending.tsx`) albo od jednego bloku, tuż obok niego (`data-grid-pending.tsx`).
 
 Niedozwolone:
 

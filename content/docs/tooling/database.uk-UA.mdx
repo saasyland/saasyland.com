@@ -65,7 +65,7 @@ SQLite не застосовує довжину в типі стовпця на 
 
 ## Drizzle Studio
 
-`bun run db:studio:local` запускає `scripts/studio-local.ts`. Miniflare зберігає локальну базу даних як один файл SQLite у `.cloudflare/state/v3/d1/miniflare-D1DatabaseObject/`, названий за хешем ідентифікатора бази даних у `cloudflare.config.ts`; скрипт обчислює цю назву так само, як Miniflare, завершується з підказкою, коли файлу ще немає, і відкриває на ньому Drizzle Studio з `src/integrations/drizzle-orm/drizzle.local.config.ts`, який читає файл через `@libsql/client`. Studio і dev-сервер можуть працювати одночасно. Поки працює `bun run dev`, локальні таблиці D1, записи KV і об'єкти R2 показує також Local Explorer за адресою `/cdn-cgi/local/explorer` на <RepositoryFact name="devServerOrigin" />.
+`bun run db:studio:local` запускає `scripts/studio-local.ts`. Miniflare зберігає локальну базу даних як один файл SQLite у `.cloudflare/state/v3/d1/miniflare-D1DatabaseObject/`, названий за хешем ідентифікатора бази даних у `cloudflare.config.ts`; скрипт обчислює цю назву так само, як Miniflare, завершується з підказкою, коли файлу ще немає, і відкриває на ньому Drizzle Studio з `src/integrations/drizzle-orm/drizzle.config.ts`, який читає файл через `@libsql/client`, коли скрипт вказує його в `LOCAL_DATABASE_FILE`. Studio і dev-сервер можуть працювати одночасно. Поки працює `bun run dev`, локальні таблиці D1, записи KV і об'єкти R2 показує також Local Explorer за адресою `/cdn-cgi/local/explorer` на <RepositoryFact name="devServerOrigin" />.
 
 Локальні дані, які Wrangler зберігав у `.wrangler/state`, переносить одна команда, `bun scripts/move-local-state.ts`: вона переміщує теку до `.cloudflare/state` і перейменовує файл бази даних відповідно до ID у `cloudflare.config.ts`.
 

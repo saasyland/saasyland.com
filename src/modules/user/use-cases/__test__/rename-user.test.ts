@@ -12,7 +12,7 @@ import type { auth } from "~/src/integrations/better-auth/auth.server"
 import * as authServer from "~/src/integrations/better-auth/auth.server"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { updateUserMutation } from "~/src/modules/user/use-cases/update-user"
+import { renameUserMutation } from "~/src/modules/user/use-cases/rename-user"
 
 const HEADERS = new Headers()
 const TARGET_USER_ID = "01900000-0000-7000-8000-000000000002"
@@ -37,14 +37,14 @@ const mockAdminSession = (): void => {
   getSessionMock.mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN, userId: ADMIN_USER_ID }))
 }
 
-describe("update-user", () => {
+describe("rename-user", () => {
   it("renames the user through auth.api.adminUpdateUser", async () => {
     expect.hasAssertions()
     mockAdminSession()
     const updatedUser = createAuthUserMutationResult({ userId: TARGET_USER_ID }).user
     adminUpdateUserMock.mockResolvedValue(updatedUser)
 
-    await expect(executeMutation(updateUserMutation, { name: "Updated Name", userId: TARGET_USER_ID })).resolves.toMatchObject(updatedUser)
+    await expect(executeMutation(renameUserMutation, { name: "Updated Name", userId: TARGET_USER_ID })).resolves.toMatchObject(updatedUser)
 
     expect(adminUpdateUserMock).toHaveBeenCalledExactlyOnceWith({
       body: { data: { name: "Updated Name" }, userId: TARGET_USER_ID },
@@ -56,7 +56,7 @@ describe("update-user", () => {
     expect.hasAssertions()
     mockAdminSession()
 
-    await expect(executeMutation(updateUserMutation, { name: "", userId: TARGET_USER_ID })).rejects.toThrow(ERROR_CODES.VALIDATION)
+    await expect(executeMutation(renameUserMutation, { name: "", userId: TARGET_USER_ID })).rejects.toThrow(ERROR_CODES.VALIDATION)
 
     expect(adminUpdateUserMock).not.toHaveBeenCalled()
   })
@@ -69,7 +69,7 @@ describe("update-user", () => {
     vi.spyOn(authServer.auth.api, "adminUpdateUser").mockImplementation(adminUpdateUserMock)
     getSessionMock.mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER, userId: ADMIN_USER_ID }))
 
-    await expect(executeMutation(updateUserMutation, { name: "Updated Name", userId: TARGET_USER_ID })).rejects.toThrow(
+    await expect(executeMutation(renameUserMutation, { name: "Updated Name", userId: TARGET_USER_ID })).rejects.toThrow(
       ERROR_CODES.FORBIDDEN,
     )
 

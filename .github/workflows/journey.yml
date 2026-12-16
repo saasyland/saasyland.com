@@ -83,7 +83,7 @@ jobs:
           if [[ "$JOURNEY" != "all" ]]; then
             filter=(--grep "@$JOURNEY")
           fi
-          bun run test:journey "${filter[@]}"
+          bun run test:e2e:deployed "${filter[@]}"
       - name: Summarise the journey
         if: ${{ !cancelled() }}
         run: bun scripts/journey-summary.ts playwright-report/journey.json >> "$GITHUB_STEP_SUMMARY"

@@ -11,7 +11,7 @@ import { fieldErrorMessage, isFieldInvalid, validateOnBlur } from "~/src/integra
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 
 import { accountZodSchemas } from "~/src/modules/account/account.zod"
-import { updateUserMutation } from "~/src/modules/account/use-cases/update-user"
+import { changeNameMutation } from "~/src/modules/account/use-cases/change-name"
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
@@ -35,8 +35,8 @@ export const NameCard = (): JSX.Element => {
 
   const name = useSuspenseQuery(getCurrentSessionQuery).data?.user.name ?? ""
 
-  const updateUser = useMutation({
-    ...updateUserMutation,
+  const changeName = useMutation({
+    ...changeNameMutation,
     onError: (error) => {
       toast.error(errorMessage(error))
     },
@@ -51,9 +51,9 @@ export const NameCard = (): JSX.Element => {
     defaultValues: { name },
     listeners: { onBlur: validateOnBlur },
     onSubmit: ({ value }) => {
-      updateUser.mutate(value)
+      changeName.mutate(value)
     },
-    validators: { onChange: accountZodSchemas.updateUser },
+    validators: { onChange: accountZodSchemas.changeName },
   })
 
   return (
@@ -105,7 +105,7 @@ export const NameCard = (): JSX.Element => {
               )
             }}
           </form.Field>
-          <Button className="self-end" isPending={updateUser.isPending} size="sm" type="submit">
+          <Button className="self-end" isPending={changeName.isPending} size="sm" type="submit">
             {t("save")}
           </Button>
         </div>

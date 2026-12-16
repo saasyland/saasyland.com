@@ -12,7 +12,7 @@ import { LANDING_NAMESPACE, LANDING_NAMESPACES } from "~/src/data/landing"
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 import { SITE_STRUCTURED_DATA_HTML, pageHead } from "~/src/lib/seo"
 
-import { HomePending } from "~/src/presentation/components/custom/core-pending"
+import { HomePending } from "~/src/presentation/components/custom/home-pending"
 import { LandingSections, preloadLandingSections } from "~/src/presentation/components/custom/landing-page/sections/landing-sections"
 
 import { ROUTES } from "~/src/routes"

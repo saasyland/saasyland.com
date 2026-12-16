@@ -12,7 +12,7 @@ metaDescription: "Układ /admin i pulpit z danymi z D1: wskaźniki w porównaniu
 - `AdminSidebar`, zbudowany z `ADMIN_NAVIGATION` w `src/data/navigation.ts`, który grupuje wpisy dodane przez [funkcje](/docs/conventions/testing#tests-follow-the-features), każdy z ikoną: Przegląd (Pulpit, Analityka), Katalog (Produkty, Kody rabatowe), Sprzedaż (Zamówienia), Treści (Kursy, Newsletter, Blog) i Administracja (Użytkownicy, Ustawienia). Pokazuje tylko wpisy, których stronę rola zalogowanego konta może otworzyć, więc redaktor widzi Pulpit, Kursy, Newsletter, Blog i Ustawienia. Każdy wpis otwiera działający ekran; ekran bez prawdziwego źródła danych nie ma trasy, wpisu w menu ani wpisu w palecie (zobacz [Tylko prawdziwe dane](#real-data-only)). Wpis wyświetlanej strony ma `aria-current="page"` i pasek akcentu. Przycisk obok ścieżki nawigacyjnej zwija pasek boczny do ikon, z nazwą każdej w podpowiedzi, a na telefonie otwiera go jako wysuwany panel.
 - `AdminBreadcrumbs`, przycisk wyszukiwania `AdminCommandPalette` i `KeyboardShortcutsListener` na górnym pasku.
 - `PageHeader` (`custom/page-header.tsx`) na górze każdej strony panelu administracyjnego i panelu klienta: tytuł, opis, akcje strony po prawej, opcjonalny link powrotu nad tytułem i opcjonalne zakładki pod nim, a całość zamyka linia. `PageHeaderPending` rysuje ten sam kształt w `pendingComponent` każdej strony.
-- Widżet użytkownika u dołu paska bocznego z linkiem do ustawień, pozycją **Skróty klawiszowe** i `SignOutButton`.
+- Widżet użytkownika u dołu paska bocznego z linkiem do ustawień, pozycją **Skróty klawiszowe** i `SignOutMenuItem`.
 - Logotyp na górze paska bocznego, który prowadzi do strony głównej.
 
 ### Paleta poleceń [#command-palette]

@@ -49,7 +49,7 @@ bunx vp lint --fix <files>
 bun run check
 bun run test:coverage
 bun run build:test
-bunx playwright test e2e/specs/<spec>.spec.ts --project=chromium
+bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium
 ```
 
 この順番で実行し、どれも終了コード 0 で終わる必要があります。
@@ -57,7 +57,7 @@ bunx playwright test e2e/specs/<spec>.spec.ts --project=chromium
 - `check` はクラスマージ用のテーブルを再生成し、コメント、翻訳、コンテンツ、ドキュメントの参照とアンカー、用語集、フロー、スキルのチェックを行ったあと、`vp check`（フォーマット、lint、型）と `check:types` を実行します。
 - `test:coverage` はすべての Vitest プロジェクトを実行し、行、文、関数、分岐のいずれかが <RepositoryFact name="coverageThreshold" unit="percent" /> を下回ると失敗します。サマリーは <RepositoryFact name="coverageSummaryPath" /> に出力されます。
 - `build:test` は `test` 環境向けに Worker をビルドし、公開ページを事前レンダリングして、`scripts/verify-build.ts` で出力を検証します。
-- `playwright test` は指定したスペックを Chromium で実行します。ローカルでは、Playwright が `db:reset:test` でテスト用データベースを作り直し、テスト用 Worker をビルドして、`PLAYWRIGHT_BASE_URL` のアドレス（未設定なら <RepositoryFact name="localServerOrigin" />）で起動します。ただし、そのアドレスですでにサーバーが応答していれば起動しません。ワークツリーごとにテストビルドが信頼する範囲から専用のポートを使い、そのポートのサーバーが別のワークツリーのものなら実行は止まります。[他のワークツリーと並行して実行する](/docs/testing/browser-tests#running-beside-other-worktrees)を参照してください。
+- `bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium` は指定したスペックを Chromium で実行します。ローカルでは、Playwright が `db:reset:test` でテスト用データベースを作り直し、テスト用 Worker をビルドして、`PLAYWRIGHT_BASE_URL` のアドレス（未設定なら <RepositoryFact name="localServerOrigin" />）で起動します。ただし、そのアドレスですでにサーバーが応答していれば起動しません。ワークツリーごとにテストビルドが信頼する範囲から専用のポートを使い、そのポートのサーバーが別のワークツリーのものなら実行は止まります。[他のワークツリーと並行して実行する](/docs/testing/browser-tests#running-beside-other-worktrees)を参照してください。
 
 プルリクエストには、すべてのロケールの変更履歴のエントリも追加します。形式は [Git とプルリクエスト](/docs/conventions/git-workflow#changelog-entries)で説明しています。
 

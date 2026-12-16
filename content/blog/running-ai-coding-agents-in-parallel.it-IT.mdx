@@ -158,7 +158,7 @@ I worktree isolano i file, non tutto. Condividono la cartella `.git`, quindi com
 
 **Il nostro incidente.** Un agente ha eseguito la suite nel browser per il suo branch, e i risultati descrivevano codice che non era su quel branch. La nostra configurazione di Playwright compila e avvia l’app prima dei test, a meno che all’URL non risponda già un server:
 
-```ts title="playwright.config.ts"
+```ts title="e2e/playwright.config.ts"
   webServer: {
     command: isCI ? startCommand : `bun run db:reset:test && bun run build:test && ${startCommand}`,
     reuseExistingServer: !isCI,
@@ -293,7 +293,7 @@ Il lease è una protezione reale con una falla nota. La documentazione di Git di
 
 Il riepilogo di un agente è scritto dallo stesso processo che ha fatto il lavoro, nel momento in cui più desidera aver finito. Trattalo come un’affermazione. Verificalo con cose che l’agente non può scrivere: codici di uscita, il commit a cui punta una pull request e le esecuzioni della CI su quel commit.
 
-I nostri criteri di completamento sono tre comandi e le spec del browser che la modifica tocca, in ordine, e tutti devono uscire con 0 sul branch di cui si sta per fare il push: `bun run check`, `bun run test:coverage`, `bun run build:test`, poi `bunx playwright test e2e/specs/<spec>.spec.ts --project=chromium` per ogni spec che la modifica tocca, su una porta libera tutta sua. La CI esegue l’intera suite nel browser sulla pull request e di nuovo nella coda di merge, e una pull request è completata solo quando è verde lì e `bun scripts/enqueue-pr.ts <number>` l’ha messa nella coda. Fino al 21 novembre l’elenco locale terminava con l’intera suite, `bun run test:e2e:pr`; l’aggiornamento più sotto dice perché è cambiato. AGENTS.md chiude il paragrafo con la frase che conta di più: «Nient’altro conta come fatto, nemmeno un riepilogo che dice che lo è.»
+I nostri criteri di completamento sono tre comandi e le spec del browser che la modifica tocca, in ordine, e tutti devono uscire con 0 sul branch di cui si sta per fare il push: `bun run check`, `bun run test:coverage`, `bun run build:test`, poi `bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium` per ogni spec che la modifica tocca, su una porta libera tutta sua. La CI esegue l’intera suite nel browser sulla pull request e di nuovo nella coda di merge, e una pull request è completata solo quando è verde lì e `bun scripts/enqueue-pr.ts <number>` l’ha messa nella coda. Fino al 21 novembre l’elenco locale terminava con l’intera suite, `bun run test:e2e:pr`; l’aggiornamento più sotto dice perché è cambiato. AGENTS.md chiude il paragrafo con la frase che conta di più: «Nient’altro conta come fatto, nemmeno un riepilogo che dice che lo è.»
 
 **Il nostro incidente: fatto mentre era ancora in esecuzione.** Un agente ha dichiarato conclusa la sua attività, con `check`, `test:coverage` e `build:test` verdi e la suite nel browser avviata in background. La suite non era finita; non aveva ancora un codice di uscita.
 

@@ -4,7 +4,7 @@ description: "プレビューに対して毎晩と手動で、Polar のサンド
 metaTitle: "ジャーニースイート：プレビューでの実際の購入"
 ---
 
-`bun run test:journey` は、顧客と同じ手順でライセンスを購入し、CLI を使います。対象は `https://preview.saasyland.com` のプレビューデプロイで、支払いは Polar のサンドボックスで処理されます。`e2e/journey/playwright.config.ts` は専用の Chromium プロジェクトを持ち、Web サーバーを起動しない独立した設定なので、`test:e2e` やプルリクエストのチェックでは実行されません。`journey.yml` が毎晩と手動で実行します（[CI/CD](#in-ci)）。プランごとに `@core`、`@complete`、`@agency` のタグを付けた独立したテストがあり、テストは順番に実行され、それぞれ次の手順を進みます。
+`bun run test:e2e:deployed` は、顧客と同じ手順でライセンスを購入し、CLI を使います。対象は `https://preview.saasyland.com` のプレビューデプロイで、支払いは Polar のサンドボックスで処理されます。このスイートは `e2e/playwright.config.ts` の `deployed` プロジェクトで、Web サーバーを起動しない Chromium のプロジェクトです。`PLAYWRIGHT_DEPLOYED` が `true` のときにだけ定義されるので、`test:e2e` やプルリクエストのチェックでは実行されません。`journey.yml` が毎晩と手動で実行します（[CI/CD](#in-ci)）。プランごとに `@core`、`@complete`、`@agency` のタグを付けた独立したテストがあり、テストは順番に実行され、それぞれ次の手順を進みます。
 
 1. **アカウント。** Resend のテスト用受信箱の新しいアドレス `delivered+journey-<run>-<tier>@resend.dev`（アップグレードのテストではプランの代わりに `upgrade`）で登録し、Resend API で認証メールを見つけて、そのリンクを開きます。
 2. **価格。** `/app/license` は、`/cdn-cgi/trace` が示す、Cloudflare がランナーの所在地とみなす国の価格でプランを提示しなければなりません。`PPP_TIERS` に含まれる国では地域価格、それ以外の国では通常価格です。
@@ -29,7 +29,7 @@ CLI の各端末はテストの出力フォルダー内のディレクトリで�
 
 ## CI では [#in-ci]
 
-`journey.yml` は、ジャーニースイートである `bun run test:journey` を `https://preview.saasyland.com` に対して、UTC のスケジュール <RepositoryFact name="journeySchedule" /> と手動での起動時に実行します。
+`journey.yml` は、ジャーニースイートである `bun run test:e2e:deployed` を `https://preview.saasyland.com` に対して、UTC のスケジュール <RepositoryFact name="journeySchedule" /> と手動での起動時に実行します。
 
 ```sh
 gh workflow run journey.yml --ref <branch> -f journey=all
@@ -55,10 +55,10 @@ gh workflow run journey.yml --ref <branch> -f journey=all
 ```sh
 bun run test:e2e:install
 bun run polar:verify:preview
-bun run test:journey
+bun run test:e2e:deployed
 ```
 
-`bun run test:journey --grep @core` は、そのタグを持つテストだけを実行します。HTML レポートは `playwright-report/journey/` に、JSON レポートは `playwright-report/journey.json` に、失敗したテストのトレース、動画、端末ディレクトリは `test-results/journey/` に書き出されます。
+`bun run test:e2e:deployed --grep @core` は、そのタグを持つテストだけを実行します。HTML レポートは `playwright-report/journey/` に、JSON レポートは `playwright-report/journey.json` に、失敗したテストのトレース、動画、端末ディレクトリは `test-results/journey/` に書き出されます。
 
 ## 関連ページ
 

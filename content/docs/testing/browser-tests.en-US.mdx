@@ -15,7 +15,7 @@ bun run test:e2e:headed
 bun run test:e2e:ui
 bun run test:visual
 bun run test:visual:update
-bun run test:journey
+bun run test:e2e:deployed
 ```
 
 | Script               | Runs                                                                           |
@@ -28,11 +28,11 @@ bun run test:journey
 | `test:e2e:ui`        | Playwright UI mode                                                             |
 | `test:visual`        | The [visual tests](#visual-tests) in Chromium from the Playwright Docker image |
 | `test:visual:update` | The visual tests, rewriting the screenshots that no longer match               |
-| `test:journey`       | The [journey suite](/docs/testing/journey-suite) against preview               |
+| `test:e2e:deployed`  | The [journey suite](/docs/testing/journey-suite) against preview               |
 
 ## Configuration
 
-`playwright.config.ts` runs the specs in `e2e/specs/`, defines the `chromium` (Desktop Chrome) and `webkit` (Desktop Safari) projects and uses `PLAYWRIGHT_BASE_URL` or <RepositoryFact name="localServerOrigin" /> (`LOCAL_SERVER_ORIGIN` from `src/platform/local-server.ts`). Locally the web server command runs `db:reset:test`, `build:test` and `start:test`, and reuses a server that already answers at that URL. In CI one job prepares the build, each of the <RepositoryFact name="e2eShards" /> shards that share the suite unpacks it, and Playwright only starts the server ([CI/CD](/docs/testing/ci#checks)).
+`e2e/playwright.config.ts` runs the specs in `e2e/specs/`, defines the `chromium` (Desktop Chrome) and `webkit` (Desktop Safari) projects and uses `PLAYWRIGHT_BASE_URL` or <RepositoryFact name="localServerOrigin" /> (`LOCAL_SERVER_ORIGIN` from `src/platform/local-server.ts`). When `PLAYWRIGHT_DEPLOYED` is `true`, it defines only the `deployed` project of the [journey suite](/docs/testing/journey-suite) instead, with no web server. Locally the web server command runs `db:reset:test`, `build:test` and `start:test`, and reuses a server that already answers at that URL. In CI one job prepares the build, each of the <RepositoryFact name="e2eShards" /> shards that share the suite unpacks it, and Playwright only starts the server ([CI/CD](/docs/testing/ci#checks)).
 
 | Setting                            | Local                                            | CI                                            |
 | ---------------------------------- | ------------------------------------------------ | --------------------------------------------- |
@@ -47,7 +47,7 @@ In CI, Playwright retries a failed test to record its trace, and `failOnFlakyTes
 
 ## Running beside other worktrees
 
-The test build accepts requests only from the hosts it trusts in test mode, because Better Auth and the newsletter links check the request's host: <RepositoryFact name="localHosts" />, and `127.0.0.1` and `localhost` on ports <RepositoryFact name="testServerFirstPort" /> to <RepositoryFact name="testServerLastPort" />, set by `TEST_SERVER_PORTS` in `src/platform/local-server.ts`. On any other port the sign-in and course pages fail, so `playwright.config.ts` stops before it builds anything when `PLAYWRIGHT_BASE_URL` names another host.
+The test build accepts requests only from the hosts it trusts in test mode, because Better Auth and the newsletter links check the request's host: <RepositoryFact name="localHosts" />, and `127.0.0.1` and `localhost` on ports <RepositoryFact name="testServerFirstPort" /> to <RepositoryFact name="testServerLastPort" />, set by `TEST_SERVER_PORTS` in `src/platform/local-server.ts`. On any other port the sign-in and course pages fail, so `e2e/playwright.config.ts` stops before it builds anything when `PLAYWRIGHT_BASE_URL` names another host.
 
 `PLAYWRIGHT_BASE_URL` is the one setting that chooses the port: Playwright opens that URL and starts `start:test` on its port. When other worktrees run their suites at the same time, give each worktree its own port from the range. Check that nothing listens on it, then run the suite there:
 
@@ -70,7 +70,7 @@ Locally Playwright reuses a server that already answers at the URL and then skip
 - `e2e/data/<feature>.pages.ts` and `e2e/data/<feature>.seed.ts`: each feature's pages, which `accessibility.spec.ts` and `workspaces.spec.ts` visit, and its rows and media in the test database, each list imported by `ENTRIES` in `e2e/data/pages.ts` and by `scripts/seed-test.ts`.
 - `e2e/data/<feature>.flows.ts`: each feature's flows, each with the test that proves it end to end or the reason it is missing, imported by `FLOWS` in `scripts/check-flows.ts`; see [Test coverage](/docs/testing/coverage).
 - `e2e/global-setup.ts`: the global setup, which stops the run when the server on the suite's port runs from another worktree.
-- `e2e/journey/`: the [journey suite](#journey-suite), with its own configuration. `published-cli.spec.ts` runs the published CLI with `runCli` from `e2e/journey/cli.ts` against the test Worker, so the browser suite needs the npm registry.
+- `e2e/deployed/`: the [journey suite](#journey-suite), the `deployed` project of the same configuration. `published-cli.spec.ts` runs the published CLI with `runCli` from `e2e/deployed/cli.ts` against the test Worker, so the browser suite needs the npm registry.
 
 The test Worker runs what the features declare in `e2e/data/<feature>.worker.ts`, each list imported by `ENTRIES` in `src/platform/testing/worker.ts`: the licence feature seeds the test licence keys in the Polar double, Resend exposes `/__test/emails` to read the captured emails and the newsletter feature `/__test/newsletter` to read a subscriber's state. Only the `test` build's Worker starts from `src/platform/testing/worker.ts`: `scripts/verify-build.ts` fails a `preview` or `production` build whose Worker holds a module from `e2e/` or `src/platform/testing/`, so no double and no `/__test/` endpoint reaches a deployed Worker, and fails a `test` build that holds none, because then it no longer recognises them.
 
@@ -90,7 +90,7 @@ axe cannot see keyboard flow or layout, so three specs check them for the site's
 
 ## Visual tests
 
-`e2e/specs/visual-*.spec.ts` compare what a visitor sees with approved screenshots in `e2e/specs/__screenshots__/`, so a change that wraps a heading onto another line, adds a card or moves a section fails the pull request even when every other test passes. The specs run in their own Playwright project, `visual`, which `playwright.config.ts` defines only when `PLAYWRIGHT_VISUAL_BROWSER` names a browser server; the `chromium` and `webkit` projects skip them.
+`e2e/specs/visual-*.spec.ts` compare what a visitor sees with approved screenshots in `e2e/specs/__screenshots__/`, so a change that wraps a heading onto another line, adds a card or moves a section fails the pull request even when every other test passes. The specs run in their own Playwright project, `visual`, which `e2e/playwright.config.ts` defines only when `PLAYWRIGHT_VISUAL_BROWSER` names a browser server; the `chromium` and `webkit` projects skip them.
 
 ```sh
 bun run test:visual
@@ -120,7 +120,7 @@ The locales are <RepositoryFact name="visualLocales" /> and the widths <Reposito
 
 ### The same browser on every machine
 
-Fonts render differently on macOS and on Linux, and even between Linux images, so the visual tests never use a browser on the host. `scripts/visual-tests.ts` starts Playwright's browser server in the `<RepositoryFact name="visualBrowserImage" />` Docker image for `linux/amd64`, which Docker Desktop on Apple silicon emulates, passes its address in `PLAYWRIGHT_VISUAL_BROWSER` and runs `playwright test --project=visual`. The tests connect through `connectOptions`, and its `exposeNetwork: "<loopback>"` lets the browser reach the test server on the host's loopback. The image tag follows the installed `@playwright/test` through `scripts/playwright-image.ts`, which also names the image the [E2E shards and the journey run in](/docs/testing/ci), so `bun run deps:update` moves the browser and the test runner together. A laptop and CI render the same pixels, so baselines taken locally pass in CI. `test:visual` needs Docker running.
+Fonts render differently on macOS and on Linux, and even between Linux images, so the visual tests never use a browser on the host. `scripts/visual-tests.ts` starts Playwright's browser server in the `<RepositoryFact name="visualBrowserImage" />` Docker image for `linux/amd64`, which Docker Desktop on Apple silicon emulates, passes its address in `PLAYWRIGHT_VISUAL_BROWSER` and runs `playwright test --config e2e --project=visual`. The tests connect through `connectOptions`, and its `exposeNetwork: "<loopback>"` lets the browser reach the test server on the host's loopback. The image tag follows the installed `@playwright/test` through `scripts/playwright-image.ts`, which also names the image the [E2E shards and the journey run in](/docs/testing/ci), so `bun run deps:update` moves the browser and the test runner together. A laptop and CI render the same pixels, so baselines taken locally pass in CI. `test:visual` needs Docker running.
 
 ### Threshold
 

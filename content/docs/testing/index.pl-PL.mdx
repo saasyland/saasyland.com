@@ -32,7 +32,7 @@ Zmiana jest gotowa, gdy te polecenia, uruchomione w tej kolejności na gałęzi,
 bun run check
 bun run test:coverage
 bun run build:test
-bunx playwright test e2e/specs/<spec>.spec.ts --project=chromium
+bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium
 ```
 
 `build:test` wykonuje pełny build Cloudflare, którego testy jednostkowe nie sprawdzają, a ostatnie polecenie uruchamia w Chromium wskazane pliki testów: nowe i zmienione oraz te, które obejmują zmieniony kod. `bun run test:e2e:pr` uruchamia wszystkie testy w Chromium, a `bun run test:e2e` w Chromium i WebKit, tak jak CI.

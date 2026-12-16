@@ -49,7 +49,7 @@ Esegui la sequenza di [Come contribuire](/docs/project/contributing), con le spe
 bun run check
 bun run test:coverage
 bun run build:test
-bunx playwright test e2e/specs/<spec>.spec.ts --project=chromium
+bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium
 ```
 
 Eseguili in quest’ordine; ognuno deve terminare con il codice 0.
@@ -57,7 +57,7 @@ Eseguili in quest’ordine; ognuno deve terminare con il codice 0.
 - `check` rigenera le tabelle per l’unione delle classi ed esegue i controlli su commenti, traduzioni, contenuti, riferimenti e ancore della documentazione, glossari, flussi e skill, poi `vp check` (formattazione, lint e tipi) e `check:types`.
 - `test:coverage` esegue tutti i progetti Vitest e fallisce quando righe, istruzioni, funzioni o rami scendono sotto il <RepositoryFact name="coverageThreshold" unit="percent" />; il riepilogo finisce in <RepositoryFact name="coverageSummaryPath" />.
 - `build:test` compila il Worker per l’ambiente `test`, prerenderizza le pagine pubbliche e controlla il risultato con `scripts/verify-build.ts`.
-- `playwright test` esegue in Chromium le spec che indichi. In locale Playwright ricrea il database di test con `db:reset:test`, compila il Worker di test e lo avvia all’indirizzo indicato da `PLAYWRIGHT_BASE_URL` (<RepositoryFact name="localServerOrigin" /> se non è impostata), a meno che lì non risponda già un server. Ogni worktree prende la propria porta dall’intervallo di cui si fida la build di test, e l’esecuzione si ferma quando il server sulla sua porta appartiene a un altro worktree: vedi [Eseguire la suite accanto ad altri worktree](/docs/testing/browser-tests#running-beside-other-worktrees).
+- `bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium` esegue in Chromium le spec che indichi. In locale Playwright ricrea il database di test con `db:reset:test`, compila il Worker di test e lo avvia all’indirizzo indicato da `PLAYWRIGHT_BASE_URL` (<RepositoryFact name="localServerOrigin" /> se non è impostata), a meno che lì non risponda già un server. Ogni worktree prende la propria porta dall’intervallo di cui si fida la build di test, e l’esecuzione si ferma quando il server sulla sua porta appartiene a un altro worktree: vedi [Eseguire la suite accanto ad altri worktree](/docs/testing/browser-tests#running-beside-other-worktrees).
 
 La pull request aggiunge anche la propria voce del changelog in ogni lingua; [Git e pull request](/docs/conventions/git-workflow#changelog-entries) ne spiega il formato.
 

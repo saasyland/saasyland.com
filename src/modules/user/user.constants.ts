@@ -37,12 +37,12 @@ export const USER_MUTATION_KEYS = {
   CREATE: ["user", "createUser"],
   DELETE: ["user", "deleteUser"],
   IMPERSONATE: ["user", "impersonateUser"],
+  RENAME: ["user", "renameUser"],
   REQUEST_ACCOUNT_DELETION: ["user", "requestAccountDeletion"],
   SET_PASSWORD: ["user", "setUserPassword"],
   SET_ROLE: ["user", "setUserRole"],
   STOP_IMPERSONATING: ["user", "stopImpersonatingUser"],
   UNBAN: ["user", "unbanUser"],
-  UPDATE: ["user", "updateUser"],
   UPDATE_PREFERENCES: ["user", "updatePreferences"],
 } as const
 

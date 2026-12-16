@@ -1,5 +1,7 @@
 import type { JSX } from "react"
 
+import { BUSINESS_PROFILE_PERMISSION } from "~/src/modules/business-profile/business-profile.constants"
+
 import { useCanOpen, usePermits } from "~/src/hooks/use-permissions"
 
 import { ADMIN_DASHBOARD_ACTIONS } from "~/src/data/navigation"
@@ -7,7 +9,6 @@ import { ADMIN_DASHBOARD_ACTIONS } from "~/src/data/navigation"
 import { Card, CardContent, CardHeader } from "~/src/presentation/components/shadcn/card"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
-import { BUSINESS_PROFILE_PERMISSION } from "~/src/presentation/components/custom/admin/business-profile-pending"
 import { DashboardChartsPending } from "~/src/presentation/components/custom/admin/dashboard/charts-pending"
 import { DashboardPanelsPending } from "~/src/presentation/components/custom/admin/dashboard/panels-pending"
 import { DashboardStatsPending } from "~/src/presentation/components/custom/admin/dashboard/stats"

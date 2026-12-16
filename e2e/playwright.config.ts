@@ -1,0 +1,129 @@
+import { type PlaywrightTestConfig, defineConfig, devices } from "@playwright/test"
+import * as zod from "zod"
+
+import { DEPLOYED_HOSTS, ENVIRONMENT } from "../src/modules/_core/constants/api.ts"
+import { LOCAL_SERVER, LOCAL_SERVER_ORIGIN, TEST_HOSTS, TEST_SERVER_PORTS } from "../src/platform/local-server.ts"
+import {
+  VISUAL_BROWSER_VARIABLE,
+  VISUAL_COLOR_SCHEME,
+  VISUAL_MAX_DIFF_PIXEL_RATIO,
+  VISUAL_PROJECT,
+  VISUAL_SNAPSHOT_PATH,
+  VISUAL_SPECS,
+  VISUAL_TIMEZONE,
+} from "./data/visual.ts"
+import type { AppOptions } from "./fixtures/test.ts"
+
+export const PLAYWRIGHT_CONFIG_DIRECTORY = "e2e"
+export const DEPLOYED_PROJECT = "deployed"
+export const DEPLOYED_RUN_VARIABLE = "PLAYWRIGHT_DEPLOYED"
+
+const isCI = Boolean(process.env["CI"])
+const isDeployedRun = zod.stringbool().default(false).parse(process.env[DEPLOYED_RUN_VARIABLE])
+const appUrl = process.env["PLAYWRIGHT_BASE_URL"] ?? LOCAL_SERVER_ORIGIN
+const { host, port } = new URL(appUrl)
+const startCommand = `bun run start:test --port ${port}`
+const visualBrowser = process.env[VISUAL_BROWSER_VARIABLE]
+const EXPECT_TIMEOUT_MS = 10_000
+const DEPLOYED_EXPECT_TIMEOUT_MS = 30_000
+const DEPLOYED_TIMEOUT_MS = 600_000
+const DEPLOYED_REPORT = "../playwright-report/journey"
+
+type AppConfig = PlaywrightTestConfig<AppOptions>
+type AppProject = NonNullable<AppConfig["projects"]>[number]
+
+const visualProject = (wsEndpoint: string): AppProject => ({
+  expect: { timeout: EXPECT_TIMEOUT_MS, toHaveScreenshot: { maxDiffPixelRatio: VISUAL_MAX_DIFF_PIXEL_RATIO } },
+  name: VISUAL_PROJECT,
+  snapshotPathTemplate: VISUAL_SNAPSHOT_PATH,
+  testMatch: VISUAL_SPECS,
+  use: {
+    ...devices["Desktop Chrome"],
+    colorScheme: VISUAL_COLOR_SCHEME,
+    connectOptions: { exposeNetwork: "<loopback>", wsEndpoint },
+    contextOptions: { reducedMotion: "reduce" },
+    timezoneId: VISUAL_TIMEZONE,
+  },
+})
+
+if (!isDeployedRun && !TEST_HOSTS.includes(host)) {
+  throw new Error(
+    `The test build does not trust ${host}. Set PLAYWRIGHT_BASE_URL to http://${LOCAL_SERVER.HOST}:<port>, with port ${String(LOCAL_SERVER.PORT)} or a free port from ${String(TEST_SERVER_PORTS.FIRST)} to ${String(TEST_SERVER_PORTS.LAST)}.`,
+  )
+}
+
+export const SERVER_PORT = port
+export const SERVER_URL = appUrl
+export const CI_RETRIES = 2
+export const DEV_RETRIES = 0
+export const CI_WORKERS = 2
+export const LOCAL_WORKERS = 1
+const E2E_TIMEOUT_MS = 60_000
+
+type Run = Pick<AppConfig, "globalSetup" | "projects" | "reporter" | "webServer">
+
+const localRun: Run = {
+  ...(isCI ? {} : { globalSetup: "./global-setup.ts" }),
+  projects: [
+    { name: "chromium", testIgnore: VISUAL_SPECS, use: { ...devices["Desktop Chrome"] } },
+    { name: "webkit", testIgnore: VISUAL_SPECS, use: { ...devices["Desktop Safari"] } },
+    ...(visualBrowser ? [visualProject(visualBrowser)] : []),
+  ],
+  reporter: isCI ? [["github"], ["blob"]] : [["list"], ["html", { open: "on-failure" }]],
+  webServer: {
+    command: isCI ? startCommand : `bun run db:reset:test && bun run build:test && ${startCommand}`,
+    reuseExistingServer: !isCI,
+    timeout: 600_000,
+    url: appUrl,
+  },
+}
+
+const deployedRun: Run = {
+  projects: [
+    {
+      expect: { timeout: DEPLOYED_EXPECT_TIMEOUT_MS },
+      fullyParallel: false,
+      name: DEPLOYED_PROJECT,
+      outputDir: "../test-results/journey",
+      retries: 0,
+      testDir: "./deployed",
+      timeout: DEPLOYED_TIMEOUT_MS,
+      use: {
+        ...devices["Desktop Chrome"],
+        baseURL: `https://${DEPLOYED_HOSTS[ENVIRONMENT.PREVIEW]}`,
+        browserDoublesEnabled: false,
+        navigationTimeout: E2E_TIMEOUT_MS,
+        screenshot: "only-on-failure",
+        trace: "retain-on-failure",
+        video: "retain-on-failure",
+      },
+      workers: 1,
+    },
+  ],
+  reporter: [
+    [isCI ? "github" : "list"],
+    ["html", { open: "never", outputFolder: DEPLOYED_REPORT }],
+    ["json", { outputFile: `${DEPLOYED_REPORT}.json` }],
+  ],
+}
+
+export default defineConfig<AppOptions>({
+  expect: {
+    timeout: EXPECT_TIMEOUT_MS,
+  },
+  failOnFlakyTests: isCI,
+  forbidOnly: isCI,
+  fullyParallel: true,
+  ...(isDeployedRun ? deployedRun : localRun),
+  retries: isCI ? CI_RETRIES : DEV_RETRIES,
+  testDir: "./specs",
+  timeout: E2E_TIMEOUT_MS,
+  use: {
+    baseURL: appUrl,
+    navigationTimeout: E2E_TIMEOUT_MS,
+    screenshot: "only-on-failure",
+    trace: isCI ? "on-first-retry" : "retain-on-failure",
+    video: isCI ? "retain-on-failure" : "off",
+  },
+  workers: isCI ? CI_WORKERS : LOCAL_WORKERS,
+})

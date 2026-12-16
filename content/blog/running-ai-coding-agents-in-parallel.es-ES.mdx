@@ -158,7 +158,7 @@ Aquí se fue la mayor parte de nuestras horas perdidas, porque un servidor que r
 
 **Nuestro incidente.** Un agente ejecutó la suite del navegador para su rama, y los resultados describían código que no estaba en esa rama. Nuestra configuración de Playwright compila e inicia la aplicación antes de las pruebas, salvo que ya haya un servidor respondiendo en la URL:
 
-```ts title="playwright.config.ts"
+```ts title="e2e/playwright.config.ts"
   webServer: {
     command: isCI ? startCommand : `bun run db:reset:test && bun run build:test && ${startCommand}`,
     reuseExistingServer: !isCI,
@@ -293,7 +293,7 @@ El lease es una protección real con un agujero conocido. La documentación de G
 
 El resumen de un agente lo escribe el mismo proceso que hizo el trabajo, en el momento en que más ganas tiene de haber terminado. Trátalo como una afirmación. Verifícalo con cosas que el agente no puede escribir: los códigos de salida, el commit al que apunta una pull request y las ejecuciones de CI en ese commit.
 
-Nuestra definición de terminado son tres comandos y las specs del navegador que toca el cambio, en orden, que deben terminar todos con 0 en la rama que está a punto de subirse: `bun run check`, `bun run test:coverage`, `bun run build:test` y después `bunx playwright test e2e/specs/<spec>.spec.ts --project=chromium` para cada spec que toca el cambio, en un puerto libre propio. La CI ejecuta toda la suite del navegador en la pull request y otra vez en la merge queue, y una pull request solo está terminada cuando está en verde ahí y `bun scripts/enqueue-pr.ts <number>` la ha puesto en la cola. Hasta el 21 de noviembre la lista local terminaba con la suite completa, `bun run test:e2e:pr`; la actualización de más abajo explica por qué cambió. AGENTS.md cierra el párrafo con la frase que más importa: «Nada más cuenta como terminado, tampoco un resumen que diga que lo está».
+Nuestra definición de terminado son tres comandos y las specs del navegador que toca el cambio, en orden, que deben terminar todos con 0 en la rama que está a punto de subirse: `bun run check`, `bun run test:coverage`, `bun run build:test` y después `bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium` para cada spec que toca el cambio, en un puerto libre propio. La CI ejecuta toda la suite del navegador en la pull request y otra vez en la merge queue, y una pull request solo está terminada cuando está en verde ahí y `bun scripts/enqueue-pr.ts <number>` la ha puesto en la cola. Hasta el 21 de noviembre la lista local terminaba con la suite completa, `bun run test:e2e:pr`; la actualización de más abajo explica por qué cambió. AGENTS.md cierra el párrafo con la frase que más importa: «Nada más cuenta como terminado, tampoco un resumen que diga que lo está».
 
 **Nuestro incidente: terminado mientras seguía en marcha.** Un agente dio su tarea por terminada, con `check`, `test:coverage` y `build:test` en verde y la suite del navegador lanzada en segundo plano. La suite no había acabado; todavía no tenía código de salida.
 

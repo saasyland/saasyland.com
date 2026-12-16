@@ -15,6 +15,7 @@ export interface User {
   getUsers: zod.input<typeof userZodSchemas.getUsers>
   userFilters: zod.output<typeof userZodSchemas.getUsers>["filters"]
   impersonateUser: zod.input<typeof userZodSchemas.impersonateUser>
+  renameUser: zod.input<typeof userZodSchemas.renameUser>
   requestAccountDeletion: zod.input<typeof userZodSchemas.requestAccountDeletion>
   searchUsers: zod.input<typeof userZodSchemas.searchUsers>
   setUserPassword: zod.input<typeof userZodSchemas.setUserPassword>
@@ -22,5 +23,4 @@ export interface User {
   setUserRole: zod.input<typeof userZodSchemas.setUserRole>
   unbanUser: zod.input<typeof userZodSchemas.unbanUser>
   updatePreferences: zod.input<typeof userZodSchemas.updatePreferences>
-  updateUser: zod.input<typeof userZodSchemas.updateUser>
 }

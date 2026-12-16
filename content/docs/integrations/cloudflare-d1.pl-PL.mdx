@@ -7,17 +7,16 @@ metaTitle: "Baza Cloudflare D1 z Drizzle ORM"
 
 Cloudflare D1 (SQLite) to baza danych aplikacji, dostępna przez binding `DB`. `src/integrations/drizzle-orm/` łączy ją z Drizzle:
 
-| Plik                      | Przeznaczenie                                                                                                                       |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `drizzle.database.ts`     | `db` tylko dla serwera, tworzony przez `drizzle(env.DB, { schema })`                                                                |
-| `drizzle.schemas.ts`      | Ponownie eksportuje schemat każdej tabeli i jej relacje                                                                             |
-| `drizzle.config.ts`       | drizzle-kit: dialekt SQLite, sterownik `d1-http`, migracje z prefiksem znacznika czasu w `migrations/`                              |
-| `drizzle.errors.ts`       | `rethrowAsConflict`, który zamienia błąd ograniczenia unikalności na `AppError(ERROR_CODES.CONFLICT)` i rzuca dalej każdy inny błąd |
-| `drizzle.columns.ts`      | `timestamps()`, czyli kolumny `createdAt` i `updatedAt`, które każda tabela ze znacznikami czasu wstawia do swojego schematu        |
-| `drizzle.local.config.ts` | drizzle-kit wskazujący lokalny plik D1, dla `bun run db:studio:local`                                                               |
-| `drizzle.time-series.ts`  | `bucketOf`, który grupuje kolumnę ze znacznikiem czasu według dnia lub miesiąca na potrzeby szeregu czasowego                       |
-| `drizzle.search.ts`       | Warunki wyszukiwania i filtrowania tabel panelu administracyjnego, takie jak `anyContains`, `oneOf` i `withinDates`                 |
-| `drizzle.aggregates.ts`   | `countWhere`, który liczy wiersze spełniające warunek                                                                               |
+| Plik                     | Przeznaczenie                                                                                                                                                                                |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `drizzle.database.ts`    | `db` tylko dla serwera, tworzony przez `drizzle(env.DB, { schema })`                                                                                                                         |
+| `drizzle.schemas.ts`     | Ponownie eksportuje schemat każdej tabeli i jej relacje                                                                                                                                      |
+| `drizzle.config.ts`      | drizzle-kit: dialekt SQLite, migracje z prefiksem znacznika czasu w `migrations/` i sterownik `d1-http` albo lokalny plik D1 wskazany w `LOCAL_DATABASE_FILE`, dla `bun run db:studio:local` |
+| `drizzle.errors.ts`      | `rethrowAsConflict`, który zamienia błąd ograniczenia unikalności na `AppError(ERROR_CODES.CONFLICT)` i rzuca dalej każdy inny błąd                                                          |
+| `drizzle.columns.ts`     | `timestamps()`, czyli kolumny `createdAt` i `updatedAt`, które każda tabela ze znacznikami czasu wstawia do swojego schematu                                                                 |
+| `drizzle.time-series.ts` | `bucketOf`, który grupuje kolumnę ze znacznikiem czasu według dnia lub miesiąca na potrzeby szeregu czasowego                                                                                |
+| `drizzle.search.ts`      | Warunki wyszukiwania i filtrowania tabel panelu administracyjnego, takie jak `anyContains`, `oneOf` i `withinDates`                                                                          |
+| `drizzle.aggregates.ts`  | `countWhere`, który liczy wiersze spełniające warunek                                                                                                                                        |
 
 ## Tabele
 

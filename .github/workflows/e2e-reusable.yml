@@ -92,7 +92,7 @@ jobs:
           git tag --list | LC_ALL=C sort | comm -13 test-worker.tags - | xargs --no-run-if-empty git tag --delete
           rm test-worker-${{ inputs.browser }}.tar.zst test-worker.tags
       - name: E2E suite
-        run: bunx playwright test e2e/specs --project=${{ inputs.browser }} --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+        run: bunx playwright test -c e2e --project=${{ inputs.browser }} --shard=${{ matrix.shard }}/${{ strategy.job-total }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:

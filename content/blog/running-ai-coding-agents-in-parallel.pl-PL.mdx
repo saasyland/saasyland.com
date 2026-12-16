@@ -155,7 +155,7 @@ Tu straciliśmy najwięcej godzin, bo serwer, który odpowiada na niewłaściwym
 
 **Nasz incydent.** Agent uruchomił zestaw testów przeglądarkowych dla swojej gałęzi, a wyniki opisywały kod, którego na tej gałęzi nie było. Nasza konfiguracja Playwrighta buduje i uruchamia aplikację przed testami, chyba że pod tym adresem URL już odpowiada jakiś serwer:
 
-```ts title="playwright.config.ts"
+```ts title="e2e/playwright.config.ts"
   webServer: {
     command: isCI ? startCommand : `bun run db:reset:test && bun run build:test && ${startCommand}`,
     reuseExistingServer: !isCI,
@@ -290,7 +290,7 @@ Opcja with-lease to prawdziwa ochrona, ale ze znaną luką. Dokumentacja Gita m�
 
 Podsumowanie agenta pisze ten sam proces, który wykonał pracę, w chwili, w której najbardziej chce mieć ją za sobą. Traktuj je jako twierdzenie. Weryfikuj je tym, czego agent nie może napisać: kodami wyjścia, commitem, na który wskazuje pull request, i przebiegami CI na tym commicie.
 
-Nasza definicja ukończenia to trzy polecenia i specyfikacje przeglądarkowe, których dotyka zmiana, w tej kolejności, wszystkie kończące się kodem 0 na gałęzi, która ma zostać wypchnięta: `bun run check`, `bun run test:coverage`, `bun run build:test`, a potem `bunx playwright test e2e/specs/<spec>.spec.ts --project=chromium` dla każdej specyfikacji, której dotyka zmiana, na własnym wolnym porcie. CI uruchamia cały zestaw testów przeglądarkowych w pull requeście i ponownie w kolejce scalania, a pull request jest gotowy dopiero wtedy, gdy jest tam zielony, a `bun scripts/enqueue-pr.ts <number>` wstawił go do kolejki. Do 21 listopada lista lokalna kończyła się całym zestawem, `bun run test:e2e:pr`; aktualizacja poniżej mówi, dlaczego to się zmieniło. AGENTS.md kończy ten akapit zdaniem, które znaczy najwięcej: „Nic innego nie oznacza, że zadanie jest ukończone, nawet podsumowanie, które tak twierdzi”.
+Nasza definicja ukończenia to trzy polecenia i specyfikacje przeglądarkowe, których dotyka zmiana, w tej kolejności, wszystkie kończące się kodem 0 na gałęzi, która ma zostać wypchnięta: `bun run check`, `bun run test:coverage`, `bun run build:test`, a potem `bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium` dla każdej specyfikacji, której dotyka zmiana, na własnym wolnym porcie. CI uruchamia cały zestaw testów przeglądarkowych w pull requeście i ponownie w kolejce scalania, a pull request jest gotowy dopiero wtedy, gdy jest tam zielony, a `bun scripts/enqueue-pr.ts <number>` wstawił go do kolejki. Do 21 listopada lista lokalna kończyła się całym zestawem, `bun run test:e2e:pr`; aktualizacja poniżej mówi, dlaczego to się zmieniło. AGENTS.md kończy ten akapit zdaniem, które znaczy najwięcej: „Nic innego nie oznacza, że zadanie jest ukończone, nawet podsumowanie, które tak twierdzi”.
 
 **Nasz incydent: gotowe, choć wciąż działa.** Agent zgłosił zadanie jako gotowe, mając `check`, `test:coverage` i `build:test` na zielono i zestaw testów przeglądarkowych uruchomiony w tle. Zestaw się nie skończył; nie miał jeszcze kodu wyjścia.
 

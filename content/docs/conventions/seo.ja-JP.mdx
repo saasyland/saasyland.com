@@ -75,7 +75,7 @@ metaTitle: "SEO の規約：アドレス、タイトル、サイトマップ"
 
 ## HTML の予算と増え続けるリスト [#html-budget]
 
-- プリレンダリングされたどのページも、HTML は <RepositoryFact name="pageHtmlMaxKilobytes" /> KB 以下です（`scripts/page-limits.ts` の `PAGE_HTML_MAX_KILOBYTES`）。これを超えると `scripts/verify-build.ts` がビルドを失敗させ、超えたページをそれぞれ挙げます。計測結果は[パフォーマンス](/docs/conventions/performance/page-size#every-page-stays-within-an-html-budget)にあります。
+- プリレンダリングされたどのページも、HTML は <RepositoryFact name="pageHtmlMaxKilobytes" /> KB 以下です（`src/modules/_core/constants/performance.ts` の `PAGE_HTML_MAX_KILOBYTES`）。これを超えると `scripts/verify-build.ts` がビルドを失敗させ、超えたページをそれぞれ挙げます。計測結果は[パフォーマンス](/docs/conventions/performance/page-size#every-page-stays-within-an-html-budget)にあります。
 - 変更履歴やブログのアーカイブのように増え続けるリストは、決まった数の項目ごとにページに分けます（`src/data/changelog.ts` の `CHANGELOG_DAYS_PER_PAGE`、`src/data/blog.ts` の `BLOG_ARCHIVE`）。2 ページ目以降の各ページは、ページネーションのリンクからプリレンダリングされ、自分自身を正規 URL として示し、すべての代替リンクを持ち、ページのサイトマップに含まれ、独自のタイトルと説明を持ちます。これらは上のルールが強制します。範囲外のページ番号は `404` を返し、リストが以前使っていたアドレスは、その項目を現在含むページへの `301` で応答します。
 - ブログのアーカイブのページは、`rel="prev"` と `rel="next"` でも前後のページにリンクします（`src/lib/blog-archive.ts` の `blogArchiveSequence`）。変更履歴のページが前後のページにリンクするのは、ページネーションの中だけです。`content.spec.ts` は変更履歴のページ、ある日の古いアドレスからのリダイレクト、`404` を、`blog-index.spec.ts` はアーカイブの正規アドレス、前のページ、`404` を確認し、`e2e/data/content.pages.ts` は各リストの 2 ページ目を、ほかのスペックが確認するページに加えます（[パフォーマンス](/docs/conventions/performance/page-size#a-list-that-keeps-growing-is-paginated)）。
 

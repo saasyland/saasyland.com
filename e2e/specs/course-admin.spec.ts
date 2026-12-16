@@ -18,7 +18,7 @@ import {
   removeFilter,
   resetLayout,
 } from "~/e2e/fixtures/data-grid"
-import { deleteLeftoverCourse, findCourse } from "~/e2e/fixtures/course-admin"
+import { deleteLeftoverCourse, findCourse, saveMaterialMove } from "~/e2e/fixtures/course-admin"
 import { dragOnto } from "~/e2e/fixtures/drag"
 import type { AuthPage } from "~/e2e/pages"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
@@ -225,10 +225,12 @@ test("an administrator writes a lesson, swaps its video and adds materials that 
     await expect(linkDialog).toBeHidden()
 
     const materialList = page.getByRole("grid", { name: "Materials" })
-    await dragOnto(materialList.getByRole("row", { name: "Course docs" }), materialList.getByRole("row", { name: "Workbook" }), {
-      from: { x: 16, y: 20 },
-      to: { x: 40, y: 4 },
-    })
+    await saveMaterialMove(page, async () =>
+      dragOnto(materialList.getByRole("row", { name: "Course docs" }), materialList.getByRole("row", { name: "Workbook" }), {
+        from: { x: 16, y: 20 },
+        to: { x: 40, y: 4 },
+      }),
+    )
     await expect.poll(() => materialList.getByRole("row").allTextContents()).toStrictEqual([
       expect.stringContaining("Course docs"),
       expect.stringContaining("Workbook"),

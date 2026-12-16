@@ -12,6 +12,7 @@ import { expect } from "~/e2e/fixtures/test"
 const [admin] = TEST_ACCOUNTS
 
 const MOVE_COURSE_FUNCTION = "moveCourse"
+const MOVE_LESSON_ATTACHMENT_FUNCTION = "moveLessonAttachment"
 const REORDER_CURRICULUM_FUNCTION = "reorderCurriculum"
 
 const FIRST_BODY_ROW = 1
@@ -155,6 +156,8 @@ const saveMove = async (page: Page, serverFunction: string, move: () => Promise<
 export const saveCourseMove = async (page: Page, move: () => Promise<void>): Promise<void> => saveMove(page, MOVE_COURSE_FUNCTION, move)
 
 export const saveCurriculumMove = async (page: Page, move: () => Promise<void>): Promise<void> => saveMove(page, REORDER_CURRICULUM_FUNCTION, move)
+
+export const saveMaterialMove = async (page: Page, move: () => Promise<void>): Promise<void> => saveMove(page, MOVE_LESSON_ATTACHMENT_FUNCTION, move)
 
 export const moveCourseToTop = async (appPage: BasePage, row: Locator): Promise<void> => {
   const handle = row.getByRole("button", { name: gridMessages.rows.handle })

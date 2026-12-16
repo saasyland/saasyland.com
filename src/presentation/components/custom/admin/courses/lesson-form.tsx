@@ -13,7 +13,13 @@ import { RICH_TEXT_CODE_MARK } from "~/src/modules/_core/constants/text"
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import { COURSE_QUERY_KEYS } from "~/src/modules/course/course.constants"
 import type { Course } from "~/src/modules/course/course.types"
-import { LESSON_ACCESS_LEVELS, LESSON_FORMAT, LESSON_KEY_MOMENTS_MAX_ITEMS, LESSON_STATUSES } from "~/src/modules/lesson/lesson.constants"
+import {
+  LESSON_ACCESS_LEVELS,
+  LESSON_FORMAT,
+  LESSON_KEY_MOMENTS_MAX_ITEMS,
+  LESSON_SAVED_TOAST_ID,
+  LESSON_STATUSES,
+} from "~/src/modules/lesson/lesson.constants"
 import type { Lesson } from "~/src/modules/lesson/lesson.types"
 import { lessonZodSchemas } from "~/src/modules/lesson/lesson.zod"
 import { updateLessonMutation } from "~/src/modules/lesson/use-cases/update-lesson"
@@ -65,7 +71,7 @@ const useLessonForm = (lesson: Course["editorLesson"]) => {
     ...updateLessonMutation,
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL })
-      toast.success(t("saved"))
+      toast.success(t("saved"), { id: LESSON_SAVED_TOAST_ID })
     },
   })
 

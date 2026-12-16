@@ -16,6 +16,7 @@ import {
   LESSON_ACCESS_LEVELS,
   LESSON_FORMAT,
   LESSON_FORMATS,
+  LESSON_SAVED_TOAST_ID,
   LESSON_STATUS,
   LESSON_STATUSES,
 } from "~/src/modules/lesson/lesson.constants"
@@ -113,7 +114,7 @@ export const LessonDialog = ({ chapterId, trigger }: LessonDialogProps): JSX.Ele
     if (uploading) {
       void uploadLessonVideo({ file: recording, lessonId: id, queryClient })
     }
-    toast.success(t(uploading ? "savedUploading" : "saved"))
+    toast.success(t(uploading ? "savedUploading" : "saved"), { id: LESSON_SAVED_TOAST_ID })
     changeOpen(false)
   }
   const create = useMutation({ ...createLessonMutation, onSuccess })

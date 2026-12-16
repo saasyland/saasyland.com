@@ -30,7 +30,13 @@ import type { deleteLessonAttachmentMutation } from "~/src/modules/lesson-attach
 import type { moveLessonAttachmentMutation } from "~/src/modules/lesson-attachment/use-cases/move-lesson-attachment"
 import type { updateLessonAttachmentMutation } from "~/src/modules/lesson-attachment/use-cases/update-lesson-attachment"
 import type { uploadLessonAttachmentMutation } from "~/src/modules/lesson-attachment/use-cases/upload-lesson-attachment"
-import { LESSON_ACCESS, LESSON_FORMAT, LESSON_MUTATION_KEYS, LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
+import {
+  LESSON_ACCESS,
+  LESSON_FORMAT,
+  LESSON_MUTATION_KEYS,
+  LESSON_SAVED_TOAST_ID,
+  LESSON_STATUS,
+} from "~/src/modules/lesson/lesson.constants"
 import type { updateLessonMutation } from "~/src/modules/lesson/use-cases/update-lesson"
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import { videoPlaybackQuery } from "~/src/modules/video/use-cases/get-video-playback"
@@ -330,7 +336,7 @@ describe("lesson editor", () => {
     await user.click(screen.getByRole("button", { name: labels.lesson.save }))
 
     await waitFor(() => {
-      expect(toast.success).toHaveBeenCalledWith(labels.lessonEditor.saved)
+      expect(toast.success).toHaveBeenCalledWith(labels.lessonEditor.saved, { id: LESSON_SAVED_TOAST_ID })
     })
     expect(mutations.updateLesson).toHaveBeenCalledWith(
       {

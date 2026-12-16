@@ -18,7 +18,7 @@ import {
   removeFilter,
   resetLayout,
 } from "~/e2e/fixtures/data-grid"
-import { deleteLeftoverCourse, findCourse, saveMaterialMove } from "~/e2e/fixtures/course-admin"
+import { deleteLeftoverCourse, findCourse, saveLesson, saveMaterialMove } from "~/e2e/fixtures/course-admin"
 import { dragOnto } from "~/e2e/fixtures/drag"
 import type { AuthPage } from "~/e2e/pages"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
@@ -206,7 +206,7 @@ test("an administrator writes a lesson, swaps its video and adds materials that 
     await page.getByRole("button", { name: "Add a key moment" }).click()
     await page.getByLabel("Time of moment 1", { exact: true }).fill("0:01")
     await page.getByLabel("Label of moment 1", { exact: true }).fill("The modules folder")
-    await page.getByRole("button", { name: "Save lesson" }).click()
+    await saveLesson(page, async () => page.getByRole("button", { name: "Save lesson" }).click())
     await expect(page.getByText("Lesson saved")).toBeVisible()
 
     await page.getByRole("button", { name: "Upload a file" }).click()

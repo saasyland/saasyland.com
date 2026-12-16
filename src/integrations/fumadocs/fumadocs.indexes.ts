@@ -173,7 +173,11 @@ const buildDocsIndex = async ({
 
 export type DocsIndex = Awaited<ReturnType<typeof buildDocsIndex>>
 
-export type DocsPage = DocsIndex["pages"][string]
+export type DocsPages = DocsIndex["pages"]
+
+export type DocsPage = DocsPages[string]
+
+export type DocsNavigation = Pick<DocsIndex, "tree">
 
 const buildBlogIndex = (source: BlogSource, locale: SupportedLocale) =>
   Promise.all(

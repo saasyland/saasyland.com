@@ -4,6 +4,7 @@ import type { Plugin } from "vite-plus"
 import { exactRegex } from "vite/rolldown/pluginutils"
 
 import { PAGE_MODULE } from "./changelog-pages.ts"
+import { DOCS_PAGES_MODULE } from "./content-indexes.ts"
 
 const DEPLOYED_WORKER_BUILD = "DEPLOYED_WORKER_BUILD"
 
@@ -14,6 +15,16 @@ const COMPILED_PAGE = /\/content\/(?:blog|docs)\/.+\.mdx$/u
 const PRERENDERED_PAGE = "\0saasyland:prerendered-page"
 
 const PRERENDERED_PAGE_MODULE = `throw new Error("The deployed Worker serves the docs pages, the changelog pages and the blog posts prerendered and never compiles them")`
+
+const PRERENDERED_DOCS_PAGES = "\0saasyland:prerendered-docs-pages"
+
+const PRERENDERED_DOCS_PAGES_MODULE = "export default {}"
+
+const PRERENDERED_ONLY_MODULES = [
+  { replacement: PRERENDERED_PAGE, source: COMPILED_PAGE },
+  { replacement: PRERENDERED_DOCS_PAGES, source: DOCS_PAGES_MODULE },
+  { replacement: PRERENDERED_PAGE, source: PAGE_MODULE },
+]
 
 const isDeployedWorkerBuild = (): boolean => process.env[DEPLOYED_WORKER_BUILD] === "true"
 
@@ -54,15 +65,15 @@ export const deployedWorker = (): Plugin => {
       }
     },
     load: {
-      filter: { id: exactRegex(PRERENDERED_PAGE) },
-      handler: () => PRERENDERED_PAGE_MODULE,
+      filter: { id: [exactRegex(PRERENDERED_PAGE), exactRegex(PRERENDERED_DOCS_PAGES)] },
+      handler: (id) => (id === PRERENDERED_DOCS_PAGES ? PRERENDERED_DOCS_PAGES_MODULE : PRERENDERED_PAGE_MODULE),
     },
     name: "saasyland:deployed-worker",
     resolveId: {
-      filter: { id: [COMPILED_PAGE, PAGE_MODULE] },
+      filter: { id: PRERENDERED_ONLY_MODULES.map(({ source }) => source) },
       handler(source, importer, options) {
         if (isDeployedWorkerBuild()) {
-          return PRERENDERED_PAGE
+          return PRERENDERED_ONLY_MODULES.find((module) => module.source.test(source))?.replacement
         }
 
         return this.resolve(source, importer, { ...options, skipSelf: true })

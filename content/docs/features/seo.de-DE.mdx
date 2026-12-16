@@ -19,7 +19,7 @@ Das Head einer Route behält ein Tag pro Name oder Property, daher rendert die B
 
 Eine Seite hält sich mit dem `robots`-Meta-Tag `ROBOTS.NOINDEX` (`noindex`) aus den Suchergebnissen heraus, das `buildPageHead` schreibt, wenn die Route es als `robots` übergibt. Das tut der Kurskatalog, solange kein Kurs veröffentlicht ist, und ebenso jede Lektion, die ein abgemeldeter Besucher nicht ansehen darf: eine, die ein Konto oder eine Lizenz erfordert, und eine, die gerade aufgezeichnet wird (`isOpenToVisitors` in `src/modules/course/course.utils.ts`). Eine Lektion, die gerade aufgezeichnet wird, hat noch keinen eigenen Inhalt, nur ihren Titel im Lehrplan; deshalb bleibt sie aus den Suchergebnissen und aus der Kurs-Sitemap heraus, bis ihre Aufnahme veröffentlicht ist, statt als dünne Seite gecrawlt und dann nicht indexiert zu werden. Auch jede Seite für nicht gefundene Adressen tut es: `notFoundHead` in `src/lib/not-found.ts` gibt ihr den lokalisierten Titel und die Beschreibung aus `errors.not-found` und `noindex`, ohne Canonical-Link und ohne Social Card.
 
-Dokumentationsseiten nennen den Abschnitt, den ihre Breadcrumbs zeigen: `fumadocs.indexes.ts` liest ihn beim Bau des Docs-Index mit `getBreadcrumbItems` von Fumadocs, daher haben `/docs` und die erste Seite jedes Abschnitts keinen. Blogbeiträge nennen den Blog, mit dem Titel aus `pages.blog`.
+Dokumentationsseiten nennen den Abschnitt, den ihre Breadcrumbs zeigen: `fumadocs.indexes.ts` liest ihn beim Bau der Seitendaten der Docs mit `getBreadcrumbItems` von Fumadocs, daher haben `/docs` und die erste Seite jedes Abschnitts keinen. Blogbeiträge nennen den Blog, mit dem Titel aus `pages.blog`.
 
 ### Titel und Beschreibungen für Suchergebnisse [#search-titles-and-descriptions]
 

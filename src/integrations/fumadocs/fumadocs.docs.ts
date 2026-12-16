@@ -1,5 +1,5 @@
 import { isNotFound, notFound } from "@tanstack/react-router"
-import { loadDocsIndex } from "virtual:content-indexes"
+import { loadDocsPages } from "virtual:content-indexes"
 
 import { CHANGELOG_DATE_FORMAT } from "~/src/integrations/fumadocs/fumadocs.constants"
 import type { DocsPage } from "~/src/integrations/fumadocs/fumadocs.indexes"
@@ -29,9 +29,9 @@ import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
 export const loadDocsPage = async (splat = ""): Promise<DocsPage> => {
-  const [{ docsContent }, { pages }] = await Promise.all([
+  const [{ docsContent }, pages] = await Promise.all([
     import("~/src/presentation/components/custom/docs-content"),
-    loadDocsIndex(getCurrentLocale()),
+    loadDocsPages(getCurrentLocale()),
   ])
   const page = new Map(Object.entries(pages)).get(splat)
 
@@ -100,10 +100,10 @@ export const loadChangelog = async (): Promise<ChangelogPage> => {
 
 export const loadChangelogPage = async (pageParam: string): Promise<ChangelogPage> => {
   const locale = getCurrentLocale()
-  const [{ CHANGELOG_DAYS }, { changelogPage }, { pages: docsPages }] = await Promise.all([
+  const [{ CHANGELOG_DAYS }, { changelogPage }, docsPages] = await Promise.all([
     import("virtual:changelog-pages"),
     import("~/src/presentation/components/custom/changelog-page"),
-    loadDocsIndex(locale),
+    loadDocsPages(locale),
   ])
   const page = Number(pageParam)
   const pages = changelogPageCount(CHANGELOG_DAYS[locale].length)

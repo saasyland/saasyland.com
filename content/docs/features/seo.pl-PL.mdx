@@ -19,7 +19,7 @@ Head trasy zachowuje jeden tag na każdą nazwę lub właściwość, więc list�
 
 Strona wyłącza się z wyników wyszukiwania metatagiem `robots` o wartości `ROBOTS.NOINDEX` (`noindex`), który `buildPageHead` zapisuje, gdy trasa przekaże go jako `robots`. Robi tak katalog kursów, dopóki żaden kurs nie jest opublikowany, a także każda lekcja, której niezalogowany odwiedzający nie może obejrzeć: taka, która wymaga konta albo licencji, i taka, która jest w trakcie nagrywania (`isOpenToVisitors` w `src/modules/course/course.utils.ts`). Lekcja w trakcie nagrywania nie ma jeszcze własnej treści, tylko tytuł w programie kursu, więc do publikacji nagrania nie ma jej w wynikach wyszukiwania ani w mapie witryny kursów, a roboty nie odwiedzają jej jako ubogiej strony, która i tak nie trafiłaby do indeksu. Robi tak też każda strona 404: `notFoundHead` w `src/lib/not-found.ts` nadaje jej przetłumaczony tytuł i opis z `errors.not-found` oraz `noindex`, bez linku kanonicznego i bez karty podglądu.
 
-Strony dokumentacji podają sekcję, którą pokazuje ich ścieżka nawigacyjna: `fumadocs.indexes.ts` odczytuje ją przez `getBreadcrumbItems` z Fumadocs, gdy buduje indeks dokumentacji, więc `/docs` i pierwsza strona każdej sekcji nie podają sekcji. Wpisy na blogu podają jako sekcję blog, z tytułem z `pages.blog`.
+Strony dokumentacji podają sekcję, którą pokazuje ich ścieżka nawigacyjna: `fumadocs.indexes.ts` odczytuje ją przez `getBreadcrumbItems` z Fumadocs, gdy buduje dane stron dokumentacji, więc `/docs` i pierwsza strona każdej sekcji nie podają sekcji. Wpisy na blogu podają jako sekcję blog, z tytułem z `pages.blog`.
 
 ### Tytuły i opisy w wynikach wyszukiwania [#search-titles-and-descriptions]
 

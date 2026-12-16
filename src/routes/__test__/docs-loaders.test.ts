@@ -8,11 +8,11 @@ import { getRouter } from "~/src/router"
 
 const loadDocsIndex = vi.hoisted(() =>
   vi.fn((locale: string) =>
-    Promise.resolve({ pages: {}, tree: { $fumadocs_loader: "page-tree", data: JSON.stringify({ children: [], name: `Docs ${locale}` }) } }),
+    Promise.resolve({ tree: { $fumadocs_loader: "page-tree", data: JSON.stringify({ children: [], name: `Docs ${locale}` }) } }),
   ),
 )
 
-vi.mock("virtual:content-indexes", () => ({ loadDocsIndex }))
+vi.mock("virtual:content-indexes", () => ({ loadDocsIndex, loadDocsPages: () => Promise.resolve({}) }))
 
 const loadDocs = async (path: string) => {
   vi.mocked(getRequest).mockReturnValue(new Request(`http://127.0.0.1:3000${path}`))

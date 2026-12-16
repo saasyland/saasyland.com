@@ -60,11 +60,12 @@ Nach der obigen Änderung bündelte der Worker Dokumentation und Blog weiterhin:
 
 Jeder Build macht die Inhalte jetzt zu Daten, die die App als statische Dateien importiert. `scripts/content-indexes.ts`, ein Vite-Plugin, lädt `fumadocs.indexes.ts` mit dem Module Runner von Vite; diese Datei liest `content/docs` und `content/blog` mit den Schemas der Collections und dem `loader` von Fumadocs und baut für jede Locale:
 
-- den Docs-Index: den Seitenbaum und die Seiten nach Slug, jeweils mit Titel, Beschreibung, Abschnitt und MDX-Datei;
+- den Docs-Index: den Seitenbaum;
+- die Seitendaten der Docs: die Seiten nach Slug, jeweils mit Titel, Beschreibung, Abschnitt und MDX-Datei;
 - den Blog-Index: die veröffentlichten Beiträge, die neuesten zuerst, mit Frontmatter, Inhaltsverzeichnis und Lesezeit;
 - den Suchindex: die exportierte Suchdatenbank von Fumadocs über die Docs-Seiten, die der Build nach `/_build/search-index-<locale>-<hash>.json` schreibt.
 
-`loadDocsIndex` und `loadBlogIndex` aus `virtual:content-indexes` importieren den Docs- oder Blog-Index einer Locale, jeweils einen eigenen Chunk unter `/_build/`. Das Docs-Layout und die Docs-Seiten, der Blog, seine Beiträge und die Landingpage lesen sie in ihren Loadern, die bei einer clientseitigen Navigation im Browser und beim Prerendering auf dem Server laufen, und das kompilierte MDX einer Seite kommt wie bisher aus ihrem Browser-Chunk. Cloudflare liefert die Dateien unter `/_build/` als statische Assets aus, ohne den Worker, sodass eine clientseitige Navigation durch die Dokumentation oder den Blog überhaupt keinen Worker anfragt. Die Suche der Dokumentation lädt bei der ersten Suchanfrage den Index ihrer Locale herunter und durchsucht ihn im Browser (siehe [Dokumentationsseite](/docs/features/docs-site#search)); `/api/search` gibt es nicht mehr.
+`loadDocsIndex`, `loadDocsPages` und `loadBlogIndex` aus `virtual:content-indexes` importieren den Docs-Index, die Seitendaten der Docs oder den Blog-Index einer Locale, jeweils einen eigenen Chunk unter `/_build/`. Das Docs-Layout und die Docs-Seiten, der Blog, seine Beiträge und die Landingpage lesen sie in ihren Loadern, die bei einer clientseitigen Navigation im Browser und beim Prerendering auf dem Server laufen, und das kompilierte MDX einer Seite kommt wie bisher aus ihrem Browser-Chunk. Cloudflare liefert die Dateien unter `/_build/` als statische Assets aus, ohne den Worker, sodass eine clientseitige Navigation durch die Dokumentation oder den Blog überhaupt keinen Worker anfragt. Die Suche der Dokumentation lädt bei der ersten Suchanfrage den Index ihrer Locale herunter und durchsucht ihn im Browser (siehe [Dokumentationsseite](/docs/features/docs-site#search)); `/api/search` gibt es nicht mehr.
 
 Der deployte Worker liefert jede Docs-Seite und jeden Blogbeitrag vorgerendert aus, daher löst `scripts/deployed-worker.ts` jeden Import einer kompilierten Seite in ein einziges Modul auf, das einen Fehler wirft, und der Build kompiliert keine dieser Seiten. `scripts/verify-build.ts` lässt den Build fehlschlagen, wenn eine Datei des deployten Workers ein Modul der Dokumentation oder des Blogs enthält, wenn eine Locale keinen Suchindex hat oder wenn der Index einer Locale nicht genau die Docs-Seiten dieser Locale unter ihren Titeln enthält.
 
@@ -93,6 +94,14 @@ Die Größen stammen aus dem Worker von `bun run build:production`. Die ersten A
 | Erste Antwort von `/` nach einer Pause                                  | 426 ms (301–1.025) | 436 ms (312–1.165) |
 
 Beide Builds antworteten in etwa 300 ms oder, wenn die Anfrage auf ein neues Isolate traf, in 0,9 bis 1,8 Sekunden, und die langsamen Antworten waren mit einem Drittel weniger Code genauso häufig und genauso langsam: Bei dieser Größe folgt die Zeit, die ein neues Isolate braucht, nicht der Größe des Workers. Was der Schnitt zurückgibt, ist Speicher in jedem Isolate.
+
+Die Seitendaten der Docs waren noch darin. Das Docs-Layout liest den Docs-Index einer Locale auf dem Server für seine Seitenleiste, und dieser Index enthielt auch Titel, Beschreibung, Breadcrumbs, Pfad und Daten jeder Seite, die nur eine Docs-Seite liest, obwohl der deployte Worker eine Docs-Route nur für einen Pfad ohne vorgerenderte Seite rendert. Der Docs-Index einer Locale enthält jetzt nur den Seitenbaum, und ihre Seitendaten sind ein eigener Chunk, `docs-pages-<locale>`, den `loadDocsPage` und `loadChangelogPage` lesen. `scripts/deployed-worker.ts` löst diesen Chunk in ein leeres Modul auf, daher beantwortet der deployte Worker jede Docs-Route mit der 404 der Docs, im Docs-Layout. `scripts/verify-build.ts` lässt den Build fehlschlagen, wenn eine Datei des deployten Workers die Seitendaten enthält und wenn eine Seite, die sie aufführen, oder eine Seite des Changelogs nicht vorgerendert wurde, sodass keine Seite der Docs diese 404 erreicht. Im Browser und beim Prerendering liest eine Docs-Seite die Seitendaten ihrer Locale, während das Layout den Index liest, daher bleiben Titel, Breadcrumbs und strukturierte Daten gleich. Die Größen stammen aus dem Worker von `bun run build:test`:
+
+| Messung                                           | Vorher   | Nachher |
+| ------------------------------------------------- | -------- | ------- |
+| Docs-Indizes der neun Locales im deployten Worker | 1,66 MB  | 0,63 MB |
+| Englischer Docs-Index im deployten Worker         | 166,4 kB | 64,4 kB |
+| JavaScript im deployten Worker                    | 25,1 MB  | 24,1 MB |
 
 ## Der Worker lädt die Nachrichten einer Locale als ein Modul [#the-worker-loads-a-locales-messages-as-one-module]
 

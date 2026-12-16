@@ -20,7 +20,7 @@ import changelogMessages from "~/messages/en-US/pages.changelog.json"
 import { APP_NAME, APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
-const { loadDocsIndex, preload } = vi.hoisted(() => {
+const { loadDocsPages, preload } = vi.hoisted(() => {
   const page = {
     description: "Start your project",
     path: "getting-started.en-US.mdx",
@@ -30,33 +30,30 @@ const { loadDocsIndex, preload } = vi.hoisted(() => {
   }
 
   return {
-    loadDocsIndex: vi.fn((locale: string): Promise<{ pages: Readonly<Record<string, object>>; tree: object }> =>
+    loadDocsPages: vi.fn((locale: string): Promise<Readonly<Record<string, object>>> =>
       Promise.resolve({
-        pages: {
-          "": { description: "", locale, path: `index.${locale}.mdx`, pathname: "/docs", section: undefined, title: "Docs" },
-          "getting-started": { ...page, locale },
-          "project/changelog": {
-            breadcrumbs: [
-              { name: "Docs", pathname: "/docs" },
-              { name: "Changelog", pathname: "/docs/project/changelog" },
-            ],
-            description: "Notable changes",
-            locale,
-            modified: "2026-12-01T10:00:00.000Z",
-            path: `project/changelog.${locale}.mdx`,
-            pathname: "/docs/project/changelog",
-            section: "Project",
-            title: "Changelog",
-          },
+        "": { description: "", locale, path: `index.${locale}.mdx`, pathname: "/docs", section: undefined, title: "Docs" },
+        "getting-started": { ...page, locale },
+        "project/changelog": {
+          breadcrumbs: [
+            { name: "Docs", pathname: "/docs" },
+            { name: "Changelog", pathname: "/docs/project/changelog" },
+          ],
+          description: "Notable changes",
+          locale,
+          modified: "2026-12-01T10:00:00.000Z",
+          path: `project/changelog.${locale}.mdx`,
+          pathname: "/docs/project/changelog",
+          section: "Project",
+          title: "Changelog",
         },
-        tree: { $fumadocs_loader: "page-tree", data: JSON.stringify({ children: [], name: "Docs" }) },
       }),
     ),
     preload: vi.fn<(path: string) => Promise<void>>(() => Promise.resolve()),
   }
 })
 
-vi.mock("virtual:content-indexes", () => ({ loadDocsIndex }))
+vi.mock("virtual:content-indexes", () => ({ loadDocsPages }))
 vi.mock("~/src/presentation/components/custom/docs-content", () => ({ docsContent: { preload } }))
 vi.mock("~/src/presentation/components/custom/changelog-page", () => ({ changelogPage: { preload } }))
 
@@ -65,7 +62,7 @@ afterEach(() => {
 })
 
 describe("documentation loader", () => {
-  it("finds the requested page in the locale's docs index and preloads its MDX content", async () => {
+  it("finds the requested page in the locale's docs page records and preloads its MDX content", async () => {
     await expect(loadDocsPage("getting-started")).resolves.toStrictEqual({
       description: "Start your project",
       locale: "en-US",
@@ -74,7 +71,7 @@ describe("documentation loader", () => {
       section: "Basics",
       title: "Getting started",
     })
-    expect(loadDocsIndex).toHaveBeenCalledExactlyOnceWith("en-US")
+    expect(loadDocsPages).toHaveBeenCalledExactlyOnceWith("en-US")
     expect(preload).toHaveBeenCalledExactlyOnceWith("getting-started.en-US.mdx")
   })
 
@@ -88,10 +85,17 @@ describe("documentation loader", () => {
     expect(preload).not.toHaveBeenCalled()
   })
 
-  it("loads the docs index of the page's locale", async () => {
+  it("answers not found without preloading for a page of the docs when its records are empty, as in the deployed Worker", async () => {
+    loadDocsPages.mockResolvedValueOnce({})
+
+    await expect(loadDocsPage("getting-started")).rejects.toMatchObject({ isNotFound: true })
+    expect(preload).not.toHaveBeenCalled()
+  })
+
+  it("loads the docs page records of the page's locale", async () => {
     vi.mocked(getRequest).mockReturnValueOnce(new Request("http://127.0.0.1:3000/pl-PL/docs/getting-started"))
     await expect(loadDocsPage("getting-started")).resolves.toMatchObject({ locale: "pl-PL" })
-    expect(loadDocsIndex).toHaveBeenCalledExactlyOnceWith("pl-PL")
+    expect(loadDocsPages).toHaveBeenCalledExactlyOnceWith("pl-PL")
   })
 })
 
@@ -191,13 +195,11 @@ describe("changelog page loader", () => {
     expect(preload).not.toHaveBeenCalled()
   })
 
-  it("returns not found while the docs have no changelog", async () => {
-    loadDocsIndex.mockResolvedValueOnce({
-      pages: {},
-      tree: { $fumadocs_loader: "page-tree", data: JSON.stringify({ children: [], name: "Docs" }) },
-    })
+  it("returns not found without preloading while the docs page records have no changelog, as in the deployed Worker", async () => {
+    loadDocsPages.mockResolvedValueOnce({})
 
     await expect(loadChangelogPage(String(SECOND_PAGE))).rejects.toMatchObject({ isNotFound: true })
+    expect(preload).not.toHaveBeenCalled()
   })
 })
 

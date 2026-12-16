@@ -60,11 +60,12 @@ After the change above, the Worker still bundled the docs and blog: the compiled
 
 Every build now turns the content into data the app imports as static files. `scripts/content-indexes.ts`, a Vite plugin, loads `fumadocs.indexes.ts` with Vite's module runner, which reads `content/docs` and `content/blog` with the collection schemas and Fumadocs' `loader` and builds, for each locale:
 
-- the docs index: the page tree, and the pages by slug with their title, description, section and MDX file;
+- the docs index: the page tree;
+- the docs page records: the pages by slug, with their title, description, section and MDX file;
 - the blog index: the published posts, newest first, with their frontmatter, table of contents and reading time;
 - the search index: Fumadocs' exported search database of the docs pages, which the build writes to `/_build/search-index-<locale>-<hash>.json`.
 
-`loadDocsIndex` and `loadBlogIndex` from `virtual:content-indexes` import a locale's docs or blog index, a chunk of its own under `/_build/`. The docs layout and pages, the blog, its posts and the landing page read them in their loaders, which run in the browser on a client navigation and on the server while prerendering, and a page's compiled MDX comes from its browser chunk as before. Cloudflare serves the files under `/_build/` as static assets, without the Worker, so a client navigation through the docs or the blog requests no Worker at all. The docs search downloads its locale's index on the first query and searches it in the browser (see [Docs site](/docs/features/docs-site#search)); `/api/search` is gone.
+`loadDocsIndex`, `loadDocsPages` and `loadBlogIndex` from `virtual:content-indexes` import a locale's docs index, docs page records or blog index, each a chunk of its own under `/_build/`. The docs layout and pages, the blog, its posts and the landing page read them in their loaders, which run in the browser on a client navigation and on the server while prerendering, and a page's compiled MDX comes from its browser chunk as before. Cloudflare serves the files under `/_build/` as static assets, without the Worker, so a client navigation through the docs or the blog requests no Worker at all. The docs search downloads its locale's index on the first query and searches it in the browser (see [Docs site](/docs/features/docs-site#search)); `/api/search` is gone.
 
 The deployed Worker serves every docs page and blog post prerendered, so `scripts/deployed-worker.ts` resolves every import of a compiled page to one module that throws, and the build compiles none of them. `scripts/verify-build.ts` fails the build when any file of the deployed Worker holds a docs or blog module, when a locale has no search index, or when a locale's index does not hold exactly that locale's docs pages under their titles.
 
@@ -93,6 +94,14 @@ The sizes come from the `bun run build:production` Worker. The first responses c
 | First response of `/` after a pause                                  | 426 ms (301–1,025) | 436 ms (312–1,165) |
 
 Both builds answered in about 300 ms or, when the request met a new isolate, in 0.9 to 1.8 seconds, and the slow answers were as frequent and as slow with a third less code: at this size, the time a new isolate takes does not follow the size of the Worker. What the cut gives back is memory in every isolate.
+
+The docs page records were still in it. The docs layout reads a locale's docs index on the server for its sidebar, and that index also held the title, description, breadcrumbs, path and dates of every page, which only a docs page reads, although the deployed Worker renders a docs route only for a path without a prerendered page. A locale's docs index now holds the page tree alone, and its page records are a chunk of their own, `docs-pages-<locale>`, which `loadDocsPage` and `loadChangelogPage` read. `scripts/deployed-worker.ts` resolves that chunk to an empty module, so the deployed Worker answers every docs route with the docs 404, inside the docs layout. `scripts/verify-build.ts` fails the build when a file of the deployed Worker holds the page records, and when a page that they list, or a page of the changelog, was not prerendered, so no page of the docs reaches that 404. In the browser and while prerendering, a docs page reads its locale's page records while the layout reads the index, so titles, breadcrumbs and structured data are unchanged. The sizes come from the `bun run build:test` Worker:
+
+| Measure                                                 | Before   | After   |
+| ------------------------------------------------------- | -------- | ------- |
+| Docs indexes of the nine locales in the deployed Worker | 1.66 MB  | 0.63 MB |
+| English docs index in the deployed Worker               | 166.4 kB | 64.4 kB |
+| JavaScript in the deployed Worker                       | 25.1 MB  | 24.1 MB |
 
 ## The Worker loads a locale's messages as one module
 

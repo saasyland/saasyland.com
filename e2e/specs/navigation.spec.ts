@@ -118,8 +118,8 @@ const articleBox = async (page: Page, path: string, served: (html: string) => st
   return page.locator(`#${DOCS_CONTENT_ID}`).boundingBox()
 }
 
-const sidebarColumn = async (page: Page, served: (html: string) => string): Promise<string | undefined> => {
-  await openServed(page, DOCS_PAGE, served)
+const sidebarColumn = async (page: Page, path: string, served: (html: string) => string): Promise<string | undefined> => {
+  await openServed(page, path, served)
   return page.locator(DOCS_FRAME).evaluate((frame, track) => getComputedStyle(frame).gridTemplateColumns.split(" ").at(track), SIDEBAR_TRACK)
 }
 
@@ -505,7 +505,7 @@ test.describe("one site header", () => {
   test("the docs sidebar's column has its full width before the sidebar, which follows the layout's opening in the document, has arrived", async ({ page }) => {
     for (const viewport of FRAME_VIEWPORTS) {
       await page.setViewportSize(viewport)
-      const beforeSidebar = await sidebarColumn(page, (html) => html.slice(0, html.lastIndexOf("<div", html.indexOf(SIDEBAR_PLACEHOLDER))))
+      const beforeSidebar = await sidebarColumn(page, DOCS_PAGE, (html) => html.slice(0, html.lastIndexOf("<div", html.indexOf(SIDEBAR_PLACEHOLDER))))
       await expect(page.locator(`[${SIDEBAR_PLACEHOLDER}]`)).toHaveCount(0)
 
       expect(beforeSidebar, `at ${String(viewport.width)} px`).toBe(`${String(await tokenWidth(page, SIDEBAR_WIDTH))}px`)

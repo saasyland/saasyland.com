@@ -41,7 +41,7 @@ const LOCAL_SEEDS: readonly LocalSeed[] = [
   () => seedLocalCurriculum(),
   seedLocalCovers,
   async (env) =>
-    `Licences, an order without a licence and a CLI template bundle: ${String(await writeSeed(env, await licenseSeed()))} statements`,
+    `Licences, their paid orders, an order without a licence and a CLI template bundle: ${String(await writeSeed(env, await licenseSeed()))} statements`,
 ]
 
 try {

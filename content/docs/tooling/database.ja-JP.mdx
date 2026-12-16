@@ -83,7 +83,7 @@ bun run dev
 - メールアドレスを確認済みの管理者 <RepositoryFact name="localAdminEmail" />。パスワードは `.env.development` の `LOCAL_ADMIN_PASSWORD`、設定されていない場合は <RepositoryFact name="localAdminPassword" /> で、サインアップのルールを満たす必要があります。実行するたびにパスワードが設定し直されます。自分のマシンにだけ存在するパスワードを使い、本番のパスワードは決して使わないでください。シードが書き込むのはローカルのデータベースだけです。
 - `content/courses/saasy-land-courses.json` のカリキュラム。管理画面の **インポート** と同じコードである、`src/modules/course/course.transfer.ts` の `planCourseImport` と `applyCourseImport` でインポートします。レッスンにはまだ動画がないため、[収録中](/docs/features/courses#being-recorded)として表示されます。
 - `content/courses/covers/` にある slug 名のカバー画像を、カバー画像のないコースに付けます。各サイズはローカルの `MEDIA` バケットに入り、コースにはそのキーが付くので、ローカルのカタログは本番と同じ見た目になります。
-- テストのシード（`e2e/data/license.seed.ts`）にあるライセンス、ライセンスのない注文、CLI のテンプレートバンドル。これにより、管理画面のダッシュボードとライセンスのページに実際と同じ形のデータが入ります。それらの顧客アカウントのパスワードは <RepositoryFact name="testPassword" /> です。
+- テストのシード（`e2e/data/license.seed.ts`）にあるライセンス、`licensed@example.test`、`learner@example.test`、`machines@example.test` のライセンスの元になった支払い済みの注文、ライセンスのない注文、CLI のテンプレートバンドル。これにより、管理画面のダッシュボード、顧客ワークスペース、ライセンスのページに実際と同じ形のデータが入ります。それらの顧客アカウントのパスワードは <RepositoryFact name="testPassword" /> です。
 
 これらはそれぞれ `scripts/seed-local.ts` の `LOCAL_SEEDS` の 1 要素で、各機能のファイルに書かれています。管理者は `src/platform/seed-local-admin.ts`、カリキュラムとカバー画像は `src/platform/seed-local-courses.ts`、ライセンスは `e2e/data/license.seed.ts` です。機能を外してビルドしたサイトにはその要素がなく、残りだけを書き込みます。
 

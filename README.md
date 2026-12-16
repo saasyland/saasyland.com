@@ -145,7 +145,7 @@ bun run build:test
 bun run start:test
 ```
 
-Open <http://127.0.0.1:3000>. Sign in with any account below; each uses the password `WorkerTestPassword123!` from [`e2e/data/accounts.ts`](e2e/data/accounts.ts), and the licensed accounts and their licences come from [`e2e/data/licenses.ts`](e2e/data/licenses.ts).
+Open <http://127.0.0.1:3000>. Sign in with any account below; each uses the password `WorkerTestPassword123!` from [`e2e/data/accounts.ts`](e2e/data/accounts.ts), and the licensed accounts, their licences and the paid orders behind them come from [`e2e/data/licenses.ts`](e2e/data/licenses.ts).
 
 | Role                             | Email                   | Workspace |
 | -------------------------------- | ----------------------- | --------- |

@@ -17,8 +17,8 @@ bun run start:test
 
 <RepositoryFact name="localServerOrigin" /> を開き、`e2e/data/accounts.ts`
 がシードするアカウントのいずれかでログインします。どのアカウントもパスワード <RepositoryFact name="testPassword" /> を使います。管理者は
-`/admin` に、顧客は `/app` に移動します。ライセンスを持つアカウントとそのライセンスは `e2e/data/licenses.ts` で定義しています。Complete
-のライセンスでは、サンプルコースのすべての有料レッスンを開けます。
+`/admin` に、顧客は `/app` に移動します。ライセンスを持つアカウント、そのライセンス、ライセンスの元になった支払い済みの注文は
+`e2e/data/licenses.ts` で定義しています。Complete のライセンスでは、サンプルコースのすべての有料レッスンを開けます。
 
 <RepositoryTable columns={["メールアドレス", "ロール", "ライセンス"]} name="seededAccounts" />
 

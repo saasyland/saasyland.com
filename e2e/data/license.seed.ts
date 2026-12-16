@@ -16,6 +16,8 @@ import {
   TEST_BUNDLE,
   TEST_CLI_LICENSES,
   TEST_COURSE_LEARNER,
+  TEST_COURSE_LICENSE,
+  TEST_LICENSE,
   TEST_LICENSED_ACCOUNT,
   TEST_LICENSES,
   TEST_MACHINES_LICENSE,
@@ -26,6 +28,8 @@ import { TEST_PRODUCT_IDS } from "~/e2e/data/polar-settings"
 import { type TestSeed, literal } from "~/e2e/data/seed"
 
 const [, , paidLesson] = TEST_LESSONS
+
+const PAID_LICENSES = [TEST_LICENSE, TEST_COURSE_LICENSE, TEST_MACHINES_LICENSE] as const
 
 const machinesLessonStatement = (): string => {
   const { id, lessonOpenedAt } = TEST_MACHINES_LICENSE
@@ -41,8 +45,7 @@ const unlicensedOrderStatement = (): string => {
   return `INSERT INTO "order" (id, customer_id, product_id, status, currency, total_amount, refunded_amount, description, placed_at, changed_at) VALUES (${literal(id)}, ${literal(customerId)}, ${literal(TEST_PRODUCT_IDS[tier])}, ${literal(POLAR_ORDER_STATUS.PAID)}, ${literal(DEFAULT_CURRENCY_CODE.toLowerCase())}, ${total}, 0, ${literal(tier)}, ${placed}, ${placed}) ON CONFLICT(id) DO NOTHING;`
 }
 
-const machinesOrderStatement = (): string => {
-  const { order, polarCustomerId, tier, user } = TEST_MACHINES_LICENSE
+const paidOrderStatement = ({ order, polarCustomerId, tier, user }: (typeof PAID_LICENSES)[number]): string => {
   const placed = String(Date.parse(order.placedAt))
   const total = String(toMinorUnits(LICENSE_TEST_PRICES[tier], DEFAULT_CURRENCY_CODE))
 
@@ -66,7 +69,7 @@ export const licenseSeed = async (): Promise<TestSeed> => {
           `INSERT INTO license (id, user_id, tier, status, polar_customer_id, polar_order_id, polar_license_key_id, key, purchase_created_at) VALUES (${literal(id)}, ${literal(user.id)}, ${literal(tier)}, ${literal(status)}, ${literal(polarCustomerId)}, ${literal(polarOrderId)}, ${literal(polarLicenseKeyId)}, ${literal(key)}, ${String(Date.parse(purchaseCreatedAt))}) ON CONFLICT(id) DO UPDATE SET status = excluded.status, polar_license_key_id = excluded.polar_license_key_id, key = excluded.key, purchase_created_at = excluded.purchase_created_at;`,
       ),
       unlicensedOrderStatement(),
-      machinesOrderStatement(),
+      ...PAID_LICENSES.map(paidOrderStatement),
       machinesLessonStatement(),
     ],
   }

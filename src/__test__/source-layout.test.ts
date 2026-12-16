@@ -1,6 +1,8 @@
+import { spawnSync } from "node:child_process"
 import { existsSync, globSync, readFileSync, readdirSync, statSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 
+import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
 import { BINDING_KIND, type ModuleBinding, analyzeModule } from "~/src/platform/features/module-bindings"
 import { importClosure, importSpecifiers, resolveImport } from "~/src/platform/testing/lib/import-closure"
 
@@ -153,6 +155,12 @@ const lazyModulesOf = (file: string): string[] => {
 
 const BARRELS = "{e2e,remotion/src,scripts,src}/**/*.entries.ts"
 
+const TYPES_FOLDER = "src/types"
+
+const DECLARATION_FILES = spawnSync(systemExecutable(SYSTEM_EXECUTABLE.GIT), ["ls-files", "-z", "*.d.ts"], { encoding: "utf8" })
+  .stdout.split("\0")
+  .filter((file) => file.length > 0)
+
 const childNodesOf = (node: object): object[] =>
   Object.values(node).flatMap((value: unknown) => {
     if (Array.isArray(value)) {
@@ -226,6 +234,11 @@ describe("the source layout", () => {
 
   it("has no *.entries.ts barrel, because each list imports its elements from the files that declare them", () => {
     expect(globSync(BARRELS)).toStrictEqual([])
+  })
+
+  it(`keeps every hand-written declaration file in ${TYPES_FOLDER}, so one folder holds what the code adds to global and package types`, () => {
+    expect(DECLARATION_FILES).toContain(`${TYPES_FOLDER}/vite-env.d.ts`)
+    expect(DECLARATION_FILES.filter((file) => !file.startsWith(`${TYPES_FOLDER}/`))).toStrictEqual([])
   })
 
   it("exports no constant from src/lib or src/modules/_core/utils, whose files export code; a constant, written or computed, lives in a constants file", () => {

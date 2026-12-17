@@ -210,6 +210,7 @@ const GUARDED_STATS = DASHBOARD_STATS.map((stat) => ({
 
     return <StatUnavailable stat={stat} />
   },
+
   stat,
 }))
 

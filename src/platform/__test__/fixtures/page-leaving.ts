@@ -12,6 +12,7 @@ export const startPageLeaving = (): void => {
     for (const listener of listeners) {
       globalThis.removeEventListener(...listener)
     }
+
     Reflect.deleteProperty(globalThis, "pageIsLeaving")
   })
 }

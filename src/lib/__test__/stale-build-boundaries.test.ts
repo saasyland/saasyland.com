@@ -74,6 +74,7 @@ const boundaryFallbacks = (node: ESTree.Node): Fallback[] => {
   if (node.type !== "JSXOpeningElement" || node.name.type !== "JSXIdentifier" || node.name.name !== CATCH_BOUNDARY) {
     return []
   }
+
   const value = node.attributes.find(
     (item) => item.type === "JSXAttribute" && item.name.type === "JSXIdentifier" && item.name.name === "errorComponent",
   )
@@ -108,6 +109,7 @@ const errorBinding = (fn: ESTree.ArrowFunctionExpression | ESTree.Function): str
   if (props?.type !== "ObjectPattern") {
     return ""
   }
+
   const property = props.properties.find((item) => item.type === "Property" && keyName(item.key) === ERROR_PROP)
 
   return property?.type === "Property" && property.value.type === "Identifier" ? property.value.name : ""
@@ -151,6 +153,7 @@ const declarationsOf = (module: Module, name: string): ESTree.Node[] =>
     if (node.type === "VariableDeclarator" && node.id.type === "Identifier" && node.id.name === name && node.init !== null) {
       return [node.init]
     }
+
     if (node.type === "FunctionDeclaration" && node.id?.name === name) {
       return [node]
     }
@@ -174,6 +177,7 @@ const importOf = (module: Module, name: string, modules: Modules): { readonly fi
   for (const node of module.nodes) {
     if (node.type === "ImportDeclaration") {
       const specifier = node.specifiers.find((item) => item.type === "ImportSpecifier" && item.local.name === name)
+
       const file = resolveSourceFile(module.file, node.source.value, new Set([...modules.keys(), DECISION_POINT.file]))
       if (specifier?.type === "ImportSpecifier" && file !== undefined) {
         return { file, imported: nameOf(specifier.imported) }
@@ -188,10 +192,12 @@ const passesOn = (module: Module, node: ESTree.Node, { modules, seen }: Walk): b
   if (seen.has(node)) {
     return false
   }
+
   const visited: Walk = { modules, seen: new Set([...seen, node]) }
   if (isFunctionNode(node)) {
     return passesStaleBuildsOn(module, node)
   }
+
   if (node.type !== "Identifier") {
     return false
   }

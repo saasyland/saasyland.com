@@ -68,11 +68,13 @@ vi.mock(import("~/src/modules/verification/use-cases/send-verification-email"), 
 
 vi.mock(import("~/src/modules/account/use-cases/list-accounts"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return { ...actual, listAccountsQuery: { ...actual.listAccountsQuery, queryFn: accountsRequest } }
 })
 
 vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return { ...actual, getCurrentSessionQuery: { ...actual.getCurrentSessionQuery, queryFn: sessionRequest } }
 })
 
@@ -96,6 +98,7 @@ const createAuthRouter = (path: string) => {
   for (const [routePath, route] of children) {
     Object.assign(route.options, { getParentRoute: () => AuthRoute, id: `/${routePath}`, path: `/${routePath}` })
   }
+
   const home = createRoute({ component: () => <h1>Website home</h1>, getParentRoute: () => root, path: "/" })
   const app = createRoute({ component: () => <h1>Customer workspace</h1>, getParentRoute: () => root, path: "/app" })
   const admin = createRoute({ component: () => <h1>Admin workspace</h1>, getParentRoute: () => root, path: "/admin" })
@@ -109,6 +112,7 @@ const createAuthRouter = (path: string) => {
     history: createMemoryHistory({ initialEntries: [path] }),
     routeTree,
   })
+
   return { queryClient, router }
 }
 
@@ -120,6 +124,7 @@ const renderAuth = async (path: string) => {
     </QueryClientProvider>,
   )
   await act(() => router.load())
+
   return { ...view, queryClient, router }
 }
 
@@ -152,6 +157,7 @@ it("includes a themed, accessible document shell and keeps production pages inde
   if (!RootShell) {
     throw new Error("The root route must provide an HTML document shell")
   }
+
   const html = renderToStaticMarkup(
     <QueryClientProvider client={queryClient}>
       <RouterContextProvider router={router}>
@@ -187,6 +193,7 @@ it("gives the theme script the nonce of a page the Worker renders, so the page's
   if (!RootShell) {
     throw new Error("The root route must provide an HTML document shell")
   }
+
   const html = renderToStaticMarkup(
     <QueryClientProvider client={queryClient}>
       <RouterContextProvider router={router}>
@@ -214,6 +221,7 @@ it.each([
     if (!RootShell) {
       throw new Error("The root route must provide an HTML document shell")
     }
+
     const html = renderToStaticMarkup(
       <QueryClientProvider client={queryClient}>
         <RouterContextProvider router={router}>

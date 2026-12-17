@@ -28,6 +28,8 @@ const RELOADS_BEFORE_THE_ERROR_PAGE = 1
 
 const WEBKIT = "webkit"
 
+const CANCELLED_LOAD = "cancelled"
+
 const WAITING_FOR_VISITOR_KEY = "__e2eWaitingForVisitor"
 
 const markWaitingForVisitor = (key: string): void => {
@@ -54,6 +56,29 @@ const waitUntilWaitingForVisitor = async (page: Page): Promise<void> => {
     }
     await waiting
   }, WAITING_FOR_VISITOR_KEY)
+}
+
+const WAITING_ERROR_RECORDER = "__e2eReportWaitingError"
+
+const reportWaitingError = ({ recorder, selector }: { readonly recorder: string; readonly selector: string }): void => {
+  const observer = new MutationObserver(() => {
+    const report: unknown = Reflect.get(globalThis, recorder)
+    if (typeof report === "function" && document.querySelector(`${selector}[aria-busy="true"]`) instanceof Element) {
+      observer.disconnect()
+      report()
+    }
+  })
+  observer.observe(document, { attributeFilter: ["aria-busy"], attributes: true, childList: true, subtree: true })
+}
+
+const recordWaitingError = async ({ page }: { readonly page: Page }): Promise<{ readonly waited: () => boolean }> => {
+  let waited = false
+  await page.exposeFunction(WAITING_ERROR_RECORDER, () => {
+    waited = true
+  })
+  await page.addInitScript(reportWaitingError, { recorder: WAITING_ERROR_RECORDER, selector: DECIDING_ERROR })
+
+  return { waited: () => waited }
 }
 
 const isDocument = (request: Request, pathname: string): boolean =>
@@ -183,8 +208,9 @@ test.describe("a visitor leaving a page", () => {
     expect(documents).toHaveLength(2)
   })
 
-  test("goes where they asked when they follow a link before the page's code ran", async ({ page }) => {
+  test("goes where they asked when they follow a link before the page's code ran", async ({ browserName, page }) => {
     const documents = recordDocuments(page, ROUTES.PRIVACY)
+    const { waited } = await recordWaitingError({ page })
     const entry = await openWithoutLayoutCode(page)
     const departing = Promise.withResolvers<void>()
     const departed = Promise.withResolvers<void>()
@@ -197,7 +223,11 @@ test.describe("a visitor leaving a page", () => {
     const leaving = page.getByRole("banner").getByRole("link", { exact: true, name: "Blog" }).click()
     await departing.promise
     await entry.continue()
-    await expect(page.locator(DECIDING_ERROR)).toHaveAttribute("aria-busy", "true")
+    if (browserName === WEBKIT) {
+      await expect.poll(() => entry.request().failure()?.errorText).toContain(CANCELLED_LOAD)
+    } else {
+      await expect.poll(waited).toBe(true)
+    }
     departed.resolve()
     await leaving
 

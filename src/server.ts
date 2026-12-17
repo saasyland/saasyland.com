@@ -5,7 +5,6 @@ import { SCHEDULED_TASKS } from "~/src/platform/worker/scheduled-tasks"
 
 import { BASE_CONTENT_SECURITY_POLICY } from "~/src/modules/_core/constants/api"
 
-import { findMovedPage, redirectToMovedPage } from "~/src/lib/moved-pages"
 import { isSelfFramed, withSecurityHeaders, withSelfFraming } from "~/src/lib/response-headers"
 
 export default {
@@ -21,6 +20,8 @@ export default {
     if (isImmutableFile(pathname)) {
       return withSecurityHeaders(await serveImmutableFile(request, env), { policy: BASE_CONTENT_SECURITY_POLICY, protocol })
     }
+
+    const { findMovedPage, redirectToMovedPage } = await import("~/src/lib/moved-pages")
 
     const moved = findMovedPage(pathname)
     if (moved) {

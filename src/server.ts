@@ -22,6 +22,7 @@ export default {
     }
 
     const { findMovedPage, redirectToMovedPage } = await import("~/src/lib/moved-pages")
+
     const moved = findMovedPage(pathname)
     if (moved) {
       return withSecurityHeaders(redirectToMovedPage(url, moved), { policy: BASE_CONTENT_SECURITY_POLICY, protocol })

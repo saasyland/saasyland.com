@@ -8,6 +8,7 @@ import { expect, test } from "~/e2e/fixtures/auth"
 import { BADGE_INK_TOLERANCE_PX, META_ROW_TOLERANCE_PX, TITLE_GAP_TOLERANCE_PX, badgeLayout } from "~/e2e/fixtures/badge-layout"
 import type { AuthPage } from "~/e2e/pages"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
+import { ownAddress } from "~/e2e/fixtures/address"
 
 const [, customer] = TEST_ACCOUNTS
 const [preview, account, paid, recording] = TEST_LESSONS
@@ -151,7 +152,7 @@ const VIEWERS = [
 ] as const
 
 const signIn = async (page: Page, authPage: AuthPage, email: string | undefined): Promise<void> => {
-  await page.setExtraHTTPHeaders({ "CF-Connecting-IP": `2001:db8:${crypto.randomUUID().slice(0, 4)}::` })
+  await page.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
   if (email === undefined) {
     return
   }
@@ -186,7 +187,7 @@ test.describe("lesson pages for each viewer", () => {
 
 test.describe("course and lesson pages", () => {
   test.beforeEach(async ({ page }) => {
-    await page.setExtraHTTPHeaders({ "CF-Connecting-IP": `2001:db8:${crypto.randomUUID().slice(0, 4)}::` })
+    await page.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
   })
 
   test("the course page lists each chapter as an accordion with each lesson's access and recording", async ({ appPage, page }) => {

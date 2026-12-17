@@ -18,6 +18,7 @@ import navigationPostEditorMessages from "~/messages/en-US/navigation.post-edito
 import ordersMessages from "~/messages/en-US/pages.admin.orders.json" with { type: "json" }
 import sidebarMessages from "~/messages/en-US/pages.admin.sidebar.json" with { type: "json" }
 import twoFactorSetupMessages from "~/messages/en-US/pages.auth.two-factor-setup.json" with { type: "json" }
+import { ownAddress } from "~/e2e/fixtures/address"
 
 const [admin] = TEST_ACCOUNTS
 
@@ -30,7 +31,7 @@ const serverErrorSchema = zod.object({
 })
 
 const clientHeaders = (origin: string): Record<string, string> => ({
-  "CF-Connecting-IP": `2001:db8:${crypto.randomUUID().slice(0, 4)}::`,
+  "CF-Connecting-IP": ownAddress(),
   Origin: origin,
 })
 

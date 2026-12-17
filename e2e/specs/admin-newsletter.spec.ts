@@ -19,6 +19,7 @@ import composeMessages from "~/messages/en-US/pages.admin.newsletter.compose.jso
 import navigationMessages from "~/messages/en-US/navigation.newsletter.json" with { type: "json" }
 import newsletterMessages from "~/messages/en-US/pages.admin.newsletter.json" with { type: "json" }
 import auditLogMessages from "~/messages/en-US/pages.admin.users.audit-log.json" with { type: "json" }
+import { ownAddress } from "~/e2e/fixtures/address"
 
 const [admin] = TEST_ACCOUNTS
 const [reader, formulaReader] = TEST_NEWSLETTER_READERS
@@ -52,7 +53,7 @@ const signInAsAdmin = async ({ appPage, authPage, page }: { appPage: BasePage; a
 const subscribeInPolish = async ({ appPage, page, request }: { appPage: BasePage; page: Page; request: APIRequestContext }) => {
   const id = crypto.randomUUID()
   const email = `newsletter.issue.${id}@example.test`
-  await page.setExtraHTTPHeaders({ "CF-Connecting-IP": `2001:db8:${id.slice(0, 4)}::1` })
+  await page.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
   await page.goto("/pl-PL", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await appPage.waitForAppReady()
   const footer = page.getByRole("contentinfo")

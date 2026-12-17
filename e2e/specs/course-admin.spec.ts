@@ -22,11 +22,12 @@ import { deleteLeftoverCourse, findCourse, saveLesson, saveMaterialMove } from "
 import { dragOnto } from "~/e2e/fixtures/drag"
 import type { AuthPage } from "~/e2e/pages"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
+import { ownAddress } from "~/e2e/fixtures/address"
 
 const [admin] = TEST_ACCOUNTS
 
 const signInAsAdmin = async (page: Page, authPage: AuthPage): Promise<void> => {
-  await page.setExtraHTTPHeaders({ "CF-Connecting-IP": `2001:db8:${crypto.randomUUID().slice(0, 4)}::` })
+  await page.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
   await authPage.gotoSignIn()
   await authPage.emailField().fill(admin.email)
   await authPage.passwordField().fill(TEST_PASSWORD)

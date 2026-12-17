@@ -6,6 +6,7 @@ import { ROUTES } from "~/src/routes"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 import { expectVerificationEmail } from "~/e2e/fixtures/emails"
 import { expect } from "~/e2e/fixtures/test"
+import { ownAddress } from "~/e2e/fixtures/address"
 
 export const BUYER_NAME = "Test Buyer"
 export const BUYER_PASSWORD = "StrongPassword123!"
@@ -16,8 +17,6 @@ export interface Buyer {
   readonly email: string
   readonly userId: string
 }
-
-export const ownAddress = (): string => `2001:db8:${crypto.randomUUID().slice(0, 4)}::`
 
 const signUp = async (request: APIRequestContext, baseURL: string | undefined): Promise<Buyer> => {
   const email = `buyer.${crypto.randomUUID()}@example.test`

@@ -16,6 +16,7 @@ import { signInWithUnconfirmedGitHub } from "~/e2e/fixtures/github"
 import type { AuthPage } from "~/e2e/pages"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 import billingMessages from "~/messages/en-US/pages.billing.json" with { type: "json" }
+import { ownAddress } from "~/e2e/fixtures/address"
 
 const POLAR_HOSTS: ReadonlySet<string> = new Set(Object.values(POLAR_DASHBOARD_HOSTS))
 
@@ -75,7 +76,7 @@ const signUp = async (
 ): Promise<string> => {
   const id = crypto.randomUUID()
   const email = `billing.${id}@example.test`
-  await page.setExtraHTTPHeaders({ "CF-Connecting-IP": `2001:db8:${id.slice(0, 4)}::` })
+  await page.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
   if (confirms) {
     await authPage.signUp(email, TEST_PASSWORD)
     await expect(page).toHaveURL(/\/auth\/verify-email\?email=/u)

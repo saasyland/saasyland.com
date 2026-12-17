@@ -29,6 +29,7 @@ import { CONTACT_EMAIL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 import licenseMessages from "~/messages/en-US/pages.license.json" with { type: "json" }
 import { SETTINGS_TAB } from "~/src/data/auth"
+import { ownAddress } from "~/e2e/fixtures/address"
 
 const [admin, customer] = TEST_ACCOUNTS
 const BROWSER_TIMEZONE = "Asia/Tokyo"
@@ -167,7 +168,7 @@ test.describe("cached data when the account changes", () => {
     await page.clock.install()
     const licensedSignIn = await page.request.post("/api/auth/sign-in/email", {
       data: { email: TEST_LICENSED_ACCOUNT.email, password: TEST_PASSWORD },
-      headers: { "CF-Connecting-IP": `2001:db8:${crypto.randomUUID().slice(0, 4)}::`, Origin: baseURL ?? LOCAL_SERVER_ORIGIN },
+      headers: { "CF-Connecting-IP": ownAddress(), Origin: baseURL ?? LOCAL_SERVER_ORIGIN },
     })
     expect(licensedSignIn.ok()).toBe(true)
     await page.goto("/app/license", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
@@ -180,7 +181,7 @@ test.describe("cached data when the account changes", () => {
 
     const customerSignIn = await page.request.post("/api/auth/sign-in/email", {
       data: { email: customer.email, password: TEST_PASSWORD },
-      headers: { "CF-Connecting-IP": `2001:db8:${crypto.randomUUID().slice(0, 4)}::`, Origin: baseURL ?? LOCAL_SERVER_ORIGIN },
+      headers: { "CF-Connecting-IP": ownAddress(), Origin: baseURL ?? LOCAL_SERVER_ORIGIN },
     })
     expect(customerSignIn.ok()).toBe(true)
     await page.clock.fastForward(SESSION_STALE_TIME_MS)
@@ -196,7 +197,7 @@ test.describe("cached data when the account changes", () => {
 
   test("signing out and signing in as another account leaves none of the first account's data", async ({ appPage, authPage, page }) => {
     const navigation = page.getByRole("navigation", { name: "App navigation", exact: true })
-    await page.setExtraHTTPHeaders({ "CF-Connecting-IP": `2001:db8:${crypto.randomUUID().slice(0, 4)}::` })
+    await page.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
     await authPage.gotoSignIn()
     await authPage.emailField().fill(TEST_LICENSED_ACCOUNT.email)
     await authPage.passwordField().fill(TEST_PASSWORD)
@@ -234,7 +235,7 @@ test.describe("display preferences", () => {
   test("a saved time zone moves every time in the app and names the zone", async ({ authPage, context, page }) => {
     const errors: string[] = []
     context.on("weberror", (webError) => errors.push(webError.error().message))
-    await context.setExtraHTTPHeaders({ "CF-Connecting-IP": `2001:db8:${crypto.randomUUID().slice(0, 4)}::` })
+    await context.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
     await authPage.gotoSignIn()
     await authPage.emailField().fill(TEST_LICENSED_ACCOUNT.email)
     await authPage.passwordField().fill(TEST_PASSWORD)
@@ -276,7 +277,7 @@ test.describe("display preferences", () => {
     context.on("weberror", (webError) => errors.push(webError.error().message))
     const signedIn = await context.request.post("/api/auth/sign-in/email", {
       data: { email: TEST_LICENSED_ACCOUNT.email, password: TEST_PASSWORD },
-      headers: { "CF-Connecting-IP": `2001:db8:${crypto.randomUUID().slice(0, 4)}::`, Origin: baseURL ?? LOCAL_SERVER_ORIGIN },
+      headers: { "CF-Connecting-IP": ownAddress(), Origin: baseURL ?? LOCAL_SERVER_ORIGIN },
     })
     expect(signedIn.ok()).toBe(true)
     for (const locale of I18N.SUPPORTED_LOCALES) {

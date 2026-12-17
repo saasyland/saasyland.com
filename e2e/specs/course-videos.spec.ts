@@ -14,6 +14,7 @@ import { deleteLeftoverCourse } from "~/e2e/fixtures/course-admin"
 import { chooseRowAction } from "~/e2e/fixtures/data-grid"
 import type { AuthPage, BasePage } from "~/e2e/pages"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
+import { ownAddress } from "~/e2e/fixtures/address"
 
 const [admin, customer] = TEST_ACCOUNTS
 
@@ -33,7 +34,7 @@ const partNumberOf = (request: PlaywrightRequest): number =>
   Number(PART_NUMBER_FIELD.exec(request.postDataBuffer()?.subarray(0, MULTIPART_HEAD_BYTES).toString("latin1") ?? "")?.groups?.["part"] ?? 0)
 
 const signIn = async (page: Page, authPage: AuthPage, account: (typeof TEST_ACCOUNTS)[number]): Promise<void> => {
-  await page.setExtraHTTPHeaders({ "CF-Connecting-IP": `2001:db8:${crypto.randomUUID().slice(0, 4)}::` })
+  await page.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
   await authPage.gotoSignIn()
   await authPage.emailField().fill(account.email)
   await authPage.passwordField().fill(TEST_PASSWORD)

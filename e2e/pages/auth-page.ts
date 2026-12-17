@@ -3,10 +3,11 @@ import { type Locator, expect } from "@playwright/test"
 import { TEST_PASSWORD, TEST_TWO_FACTOR_SECRET, TWO_FACTOR_TEST_EMAILS } from "~/e2e/data/accounts"
 import { totpCode } from "~/e2e/fixtures/totp"
 import { BasePage } from "~/e2e/pages/base-page"
+import { ownAddress } from "~/e2e/fixtures/address"
 
 export class AuthPage extends BasePage {
   async signIn(email: string): Promise<void> {
-    await this.page.setExtraHTTPHeaders({ "CF-Connecting-IP": `2001:db8:${crypto.randomUUID().slice(0, 4)}::` })
+    await this.page.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
     await this.gotoSignIn()
     await this.emailField().fill(email)
     await this.passwordField().fill(TEST_PASSWORD)

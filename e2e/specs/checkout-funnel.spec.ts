@@ -46,6 +46,7 @@ import pricingMessages from "~/messages/en-US/components.custom.pricing.json" wi
 import purchaseEmailMessages from "~/messages/en-US/emails.purchase-confirmation-email.json" with { type: "json" }
 import polishPurchaseEmailMessages from "~/messages/pl-PL/emails.purchase-confirmation-email.json" with { type: "json" }
 import polishPricingMessages from "~/messages/pl-PL/components.custom.pricing.json" with { type: "json" }
+import { ownAddress } from "~/e2e/fixtures/address"
 
 const [, customer] = TEST_ACCOUNTS
 const [, , paid] = TEST_LESSONS
@@ -91,13 +92,13 @@ const isFocusOffThePage = async (page: Page): Promise<boolean> =>
   checkoutOverlay(page).evaluate((frame) => document.activeElement === frame || document.activeElement === document.body)
 
 const fromOwnAddress = (request: Request): Request => {
-  request.headers.set(IP_ADDRESS_HEADER, `2001:db8:${crypto.randomUUID().slice(0, 4)}::`)
+  request.headers.set(IP_ADDRESS_HEADER, ownAddress())
   return request
 }
 
 const useOwnRateLimit = async (page: Page): Promise<string> => {
   const id = crypto.randomUUID()
-  await page.setExtraHTTPHeaders({ "CF-Connecting-IP": `2001:db8:${id.slice(0, 4)}::` })
+  await page.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
   return id
 }
 

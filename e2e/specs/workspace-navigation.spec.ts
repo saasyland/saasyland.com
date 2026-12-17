@@ -22,6 +22,7 @@ import authNavigationMessages from "~/messages/en-US/navigation.auth.json" with 
 import deSidebarMessages from "~/messages/de-DE/pages.app.sidebar.json" with { type: "json" }
 import enSidebarMessages from "~/messages/en-US/pages.app.sidebar.json" with { type: "json" }
 import plSidebarMessages from "~/messages/pl-PL/pages.app.sidebar.json" with { type: "json" }
+import { ownAddress } from "~/e2e/fixtures/address"
 
 const [admin, customer] = TEST_ACCOUNTS
 
@@ -36,7 +37,7 @@ const PHONE_ENTRIES = APP_NAVIGATION.filter(({ to }) => to !== ROUTES.APP.SETTIN
 const signInThroughApi = async (page: Page, email: string, baseURL: string | undefined): Promise<void> => {
   const response = await page.request.post("/api/auth/sign-in/email", {
     data: { email, password: TEST_PASSWORD },
-    headers: { "CF-Connecting-IP": `2001:db8:${crypto.randomUUID().slice(0, 4)}::`, Origin: baseURL ?? LOCAL_SERVER_ORIGIN },
+    headers: { "CF-Connecting-IP": ownAddress(), Origin: baseURL ?? LOCAL_SERVER_ORIGIN },
   })
   expect(response.ok()).toBe(true)
 }

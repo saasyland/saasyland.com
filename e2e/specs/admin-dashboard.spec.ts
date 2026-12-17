@@ -40,6 +40,7 @@ import pagesAdminSidebarMessages from "~/messages/en-US/pages.admin.sidebar.json
 import navigationPaymentsMessages from "~/messages/en-US/navigation.payments.json" with { type: "json" }
 import navigationProductsMessages from "~/messages/en-US/navigation.products.json" with { type: "json" }
 import sidebarMessages from "~/messages/en-US/components.shadcn.sidebar.json" with { type: "json" }
+import { ownAddress } from "~/e2e/fixtures/address"
 
 const [admin, customer] = TEST_ACCOUNTS
 
@@ -212,7 +213,7 @@ test("the dashboard's recent activity lists a ban the admin just made, with the 
 }) => {
   const name = "Recently Banned"
   await signInAsAdmin(page)
-  const headers = { "CF-Connecting-IP": `2001:db8:${crypto.randomUUID().slice(0, 4)}::`, Origin: baseURL ?? LOCAL_SERVER_ORIGIN }
+  const headers = { "CF-Connecting-IP": ownAddress(), Origin: baseURL ?? LOCAL_SERVER_ORIGIN }
   const created = await page.request.post("/api/auth/admin/create-user", {
     data: { email: `banned.${crypto.randomUUID()}@example.test`, name, password: TEST_PASSWORD, role: ROLE_CODES.CUSTOMER },
     headers,

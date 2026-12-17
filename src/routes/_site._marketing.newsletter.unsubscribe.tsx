@@ -1,7 +1,7 @@
 import type { JSX } from "react"
 
 import { useMutation } from "@tanstack/react-query"
-import { Link, createFileRoute, stripSearchParams } from "@tanstack/react-router"
+import { type ErrorComponentProps, Link, createFileRoute, stripSearchParams } from "@tanstack/react-router"
 import { Button } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 import * as zod from "zod"
@@ -22,6 +22,7 @@ import { useErrorMessage } from "~/src/hooks/use-error-message"
 import { cn } from "~/src/lib/cn"
 import { searchChoice, searchParam } from "~/src/lib/search-params"
 import { pageHead } from "~/src/lib/seo"
+import { isStaleBuildError } from "~/src/lib/stale-build"
 
 import { Spinner } from "~/src/presentation/components/shadcn/spinner"
 
@@ -90,6 +91,14 @@ const NewsletterUnsubscribePage = (): JSX.Element => {
   return <NewsletterUnsubscribeResult status={status} />
 }
 
+const NewsletterUnsubscribeError = ({ error }: ErrorComponentProps): JSX.Element => {
+  if (isStaleBuildError(error)) {
+    throw error
+  }
+
+  return <NewsletterUnsubscribeResult status={UNSUBSCRIBE_STATUS.ERROR} />
+}
+
 const NAMESPACE = "pages.newsletter.unsubscribe"
 
 const SEARCH_DEFAULTS = { status: UNSUBSCRIBE_STATUS.ERROR } as const
@@ -112,7 +121,7 @@ export const Route = createFileRoute("/_site/_marketing/newsletter/unsubscribe")
     token: searchParam(newsletterSubscriberZodSchemas.unsubscribeFromNewsletter.shape.token),
   }),
   component: NewsletterUnsubscribePage,
-  errorComponent: () => <NewsletterUnsubscribeResult status={UNSUBSCRIBE_STATUS.ERROR} />,
+  errorComponent: NewsletterUnsubscribeError,
 
   loader: async ({ context }) => {
     const locale = getCurrentLocale()

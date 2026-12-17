@@ -16,6 +16,7 @@ import { createTranslator } from "use-intl"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { MISSING_FILE_RECOVERY } from "~/src/platform/missing-file-recovery"
+import { pageLeavingScript } from "~/src/platform/page-leaving"
 import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 
 import { TranslationsProvider } from "~/src/providers/translations-provider"
@@ -208,33 +209,38 @@ it("gives the theme script the nonce of a page the Worker renders, so the page's
 it.each([
   { build: "the Worker's build", ssr: true, written: true },
   { build: "the browser's build, which never renders it", ssr: false, written: false },
-])("has the script that recovers a missing build file in $build", async ({ ssr, written }) => {
-  vi.stubEnv("SSR", ssr)
-  const { queryClient, router } = createAuthRouter(ROUTES.HOME)
-  Object.assign(router, { isServer: true })
-  Object.assign(router.options, { ssr: { nonce: "0123456789abcdef0123456789abcdef" } })
-  await router.load()
-  await preloadNamespaces({ locale: "en-US", namespaces: ROOT_NAMESPACES, queryClient })
-  if (!RootShell) {
-    throw new Error("The root route must provide an HTML document shell")
-  }
+])(
+  "starts the head with the script that tracks a visitor leaving, then the one that recovers a missing build file, in $build",
+  async ({ ssr, written }) => {
+    vi.stubEnv("SSR", ssr)
+    const { queryClient, router } = createAuthRouter(ROUTES.HOME)
+    Object.assign(router, { isServer: true })
+    Object.assign(router.options, { ssr: { nonce: "0123456789abcdef0123456789abcdef" } })
+    await router.load()
+    await preloadNamespaces({ locale: "en-US", namespaces: ROOT_NAMESPACES, queryClient })
+    if (!RootShell) {
+      throw new Error("The root route must provide an HTML document shell")
+    }
 
-  const html = renderToStaticMarkup(
-    <QueryClientProvider client={queryClient}>
-      <RouterContextProvider router={router}>
-        <RootShell>
-          <p>Application content</p>
-        </RootShell>
-      </RouterContextProvider>
-    </QueryClientProvider>,
-  )
-  const scripts = [...html.matchAll(/<script nonce="0123456789abcdef0123456789abcdef">(?<script>[^<]*)<\/script>/gu)].map(
-    (match) => match.groups?.["script"] ?? "",
-  )
+    const html = renderToStaticMarkup(
+      <QueryClientProvider client={queryClient}>
+        <RouterContextProvider router={router}>
+          <RootShell>
+            <p>Application content</p>
+          </RootShell>
+        </RouterContextProvider>
+      </QueryClientProvider>,
+    )
+    const scripts = [...html.matchAll(/<script nonce="0123456789abcdef0123456789abcdef">(?<script>[^<]*)<\/script>/gu)].map(
+      (match) => match.groups?.["script"] ?? "",
+    )
 
-  expect(scripts.filter((script) => script.includes(MISSING_FILE_RECOVERY.keyPrefix))).toHaveLength(written ? 1 : 0)
-  expect(scripts[0]?.includes(MISSING_FILE_RECOVERY.keyPrefix)).toBe(written)
-})
+    expect(scripts.filter((script) => script.includes(MISSING_FILE_RECOVERY.keyPrefix))).toHaveLength(written ? 1 : 0)
+    const [leaving, recovery] = scripts
+    expect(leaving?.startsWith(pageLeavingScript())).toBe(written)
+    expect(recovery?.includes(MISSING_FILE_RECOVERY.keyPrefix)).toBe(written)
+  },
+)
 describe("authentication routes", () => {
   it.each([
     [ROUTES.AUTH.SIGN_IN, "sign-in", pagesAuthSignInMessages.form.title],

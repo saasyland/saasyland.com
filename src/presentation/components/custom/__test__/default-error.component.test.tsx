@@ -1,10 +1,21 @@
 import { QueryClient, queryOptions, useSuspenseQuery } from "@tanstack/react-query"
-import { Link, Outlet, RouterProvider, createMemoryHistory, createRootRoute, createRoute, createRouter } from "@tanstack/react-router"
+import {
+  Link,
+  Outlet,
+  RouterProvider,
+  createMemoryHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+  lazyRouteComponent,
+} from "@tanstack/react-router"
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query"
 import { act, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { IntlProvider } from "use-intl/react"
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vite-plus/test"
+
+import { leavePage, restorePage, showPage, startPageLeaving } from "~/src/platform/__test__/fixtures/page-leaving"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
@@ -77,13 +88,17 @@ const MISSING_STYLESHEET = new Error("Unable to preload CSS for http://localhost
 
 const RELOAD = { href: DESTINATION, ignoreBlocker: true, reloadDocument: true, replace: true }
 
-const renderStaleBuild = (loadFailure: Error) => {
+const renderStaleBuild = (loadFailure: Error, failing: "component" | "loader" = "loader") => {
+  startPageLeaving()
   const root = createRootRoute({ component: Outlet })
   const home = createRoute({ component: () => <p>Home content</p>, getParentRoute: () => root, path: "/" })
   const blog = createRoute({
-    component: () => <p>Blog content</p>,
+    component: lazyRouteComponent(() =>
+      failing === "component" ? Promise.reject(loadFailure) : Promise.resolve({ default: () => <p>Blog content</p> }),
+    ),
+
     getParentRoute: () => root,
-    loader: () => Promise.reject(loadFailure),
+    loader: () => (failing === "loader" ? Promise.reject(loadFailure) : Promise.resolve()),
     path: DESTINATION,
   })
   const router = createRouter({
@@ -166,7 +181,7 @@ it("leaves a visitor who is going to another page alone and loads the page again
   failPreload(MISSING_STYLESHEET)
   const { navigate, router } = renderStaleBuild(MISSING_STYLESHEET)
   expect(await screen.findByText("Home content")).toBeVisible()
-  globalThis.dispatchEvent(new Event("beforeunload"))
+  leavePage()
 
   act(() => {
     router.history.push(DESTINATION)
@@ -176,10 +191,24 @@ it("leaves a visitor who is going to another page alone and loads the page again
     expect(document.querySelector("[data-slot=default-error]")).toHaveAttribute("aria-busy", "true")
   })
   expect(navigate).not.toHaveBeenCalled()
-  globalThis.dispatchEvent(new Event("pageshow"))
+  showPage()
   expect(navigate).not.toHaveBeenCalled()
-  globalThis.dispatchEvent(Object.assign(new Event("pageshow"), { persisted: true }))
+  restorePage()
   expect(navigate).toHaveBeenCalledWith(RELOAD)
+})
+
+it("decides itself what to do when the code of a route's component is missing, so the router no longer reloads the page on its own", async () => {
+  const { navigate, router } = renderStaleBuild(MISSING_CHUNK, "component")
+  expect(await screen.findByText("Home content")).toBeVisible()
+
+  act(() => {
+    router.history.push(DESTINATION)
+  })
+
+  await waitFor(() => {
+    expect(navigate).toHaveBeenCalledWith(RELOAD)
+  })
+  expect(Object.keys(sessionStorage).filter((key) => key.startsWith("tanstack_router_reload:"))).toStrictEqual([])
 })
 
 it("shows the error page when the destination's code is still missing after its reload", async () => {

@@ -21,12 +21,11 @@ export const MISSING_FILE_RECOVERY: MissingFileRecovery = {
 export const recoverMissingFiles = ({ keyPrefix, retries, retryDelay, scripts, stylesheets }: MissingFileRecovery): void => {
   let pending = 0
   let recovered = false
-  let isLeaving = false
 
   const settle = (found: boolean): void => {
     pending -= 1
     recovered ||= found
-    if (pending === 0 && recovered && !isLeaving) {
+    if (pending === 0 && recovered && !globalThis.pageIsLeaving) {
       location.reload()
     }
   }
@@ -65,14 +64,10 @@ export const recoverMissingFiles = ({ keyPrefix, retries, retryDelay, scripts, s
     }
   }
 
-  addEventListener("beforeunload", () => {
-    isLeaving = true
-  })
-
   addEventListener(
     "error",
     ({ target }) => {
-      if (isLeaving) {
+      if (globalThis.pageIsLeaving) {
         return
       }
 

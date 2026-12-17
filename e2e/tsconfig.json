@@ -3,6 +3,6 @@
   "compilerOptions": {
     "lib": ["ES2025", "ESNext.Array", "DOM", "DOM.Iterable"]
   },
-  "include": ["./**/*.ts"],
+  "include": ["./**/*.ts", "../src/types/page-leaving.d.ts"],
   "exclude": ["./data/seed.ts", "./data/*.seed.ts", "./data/worker.ts", "./data/*.worker.ts"]
 }

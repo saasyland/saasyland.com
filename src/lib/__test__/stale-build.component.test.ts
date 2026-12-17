@@ -1,4 +1,6 @@
-import { afterEach, expect, it, onTestFinished, vi } from "vite-plus/test"
+import { afterEach, expect, it, vi } from "vite-plus/test"
+
+import { leavePage, restorePage, showPage, startPageLeaving } from "~/src/platform/__test__/fixtures/page-leaving"
 
 import { claimReload, isStaleBuildError, listenForStaleBuilds, whenPageStays } from "~/src/lib/stale-build"
 
@@ -17,10 +19,6 @@ const failPreload = (error: Error): void => {
 
 const dispatch = (event: string): void => {
   globalThis.dispatchEvent(new Event(event))
-}
-
-const restorePage = (): void => {
-  globalThis.dispatchEvent(Object.assign(new Event("pageshow"), { persisted: true }))
 }
 
 const pressPointer = (): void => {
@@ -71,7 +69,7 @@ it("recognises a dependency Vite failed to preload while it listens for them", (
 })
 
 it("runs at once while the visitor stays on the page", () => {
-  onTestFinished(listenForStaleBuilds())
+  startPageLeaving()
   const run = vi.fn<() => void>()
 
   whenPageStays(run)
@@ -80,9 +78,9 @@ it("runs at once while the visitor stays on the page", () => {
 })
 
 it.each(STAYS)("waits while the visitor leaves the page and runs once %s", (_stay, stay) => {
-  onTestFinished(listenForStaleBuilds())
+  startPageLeaving()
   const run = vi.fn<() => void>()
-  dispatch("beforeunload")
+  leavePage()
 
   whenPageStays(run)
   expect(run).not.toHaveBeenCalled()
@@ -94,39 +92,43 @@ it.each(STAYS)("waits while the visitor leaves the page and runs once %s", (_sta
   expect(run).toHaveBeenCalledTimes(2)
 })
 
-it("keeps waiting when the page finishes loading after the visitor started to leave it", () => {
-  onTestFinished(listenForStaleBuilds())
+it("waits for a visitor who began to leave before the page's code listened for anything", () => {
+  startPageLeaving()
+  leavePage()
+  const stopListening = listenForStaleBuilds()
   const run = vi.fn<() => void>()
-  dispatch("beforeunload")
-  dispatch("pageshow")
 
   whenPageStays(run)
-  dispatch("pageshow")
   expect(run).not.toHaveBeenCalled()
-  dispatch("pointerdown")
+  pressPointer()
+
+  expect(run).toHaveBeenCalledOnce()
+  stopListening()
+})
+
+it("keeps waiting when the page finishes loading after the visitor started to leave it", () => {
+  startPageLeaving()
+  const run = vi.fn<() => void>()
+  leavePage()
+  showPage()
+
+  whenPageStays(run)
+  showPage()
+  expect(run).not.toHaveBeenCalled()
+  pressPointer()
 
   expect(run).toHaveBeenCalledOnce()
 })
 
 it("runs nothing once its wait is cancelled", () => {
-  onTestFinished(listenForStaleBuilds())
+  startPageLeaving()
   const run = vi.fn<() => void>()
-  dispatch("beforeunload")
+  leavePage()
 
   whenPageStays(run)()
   restorePage()
 
   expect(run).not.toHaveBeenCalled()
-})
-
-it("ignores the visitor leaving once it stops listening", () => {
-  listenForStaleBuilds()()
-  const run = vi.fn<() => void>()
-  dispatch("beforeunload")
-
-  whenPageStays(run)
-
-  expect(run).toHaveBeenCalledOnce()
 })
 
 it("claims one reload for each destination in each build", () => {

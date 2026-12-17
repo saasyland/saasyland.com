@@ -76,6 +76,7 @@ Bindingi funkcji też są osobnymi wpisami. Buckety R2 należą do funkcji, `MED
 - `executables.ts`: programy uruchamiane przez skrypty, jako ścieżki bezwzględne do plików binarnych pakietu albo do katalogu systemowego
 - `deployment.ts`: `LIVE_SITE_CHECKS` i `verifyDeployment`, który odpytuje je po wdrożeniu
 - `missing-file-recovery.ts`: skrypt wbudowany w stronę, który przeładowuje ją raz, gdy brakuje jednego z jej plików builda, bo wdrożenie nie dotarło jeszcze do każdej lokalizacji Cloudflare
+- `page-leaving.ts`: skrypt wbudowany w stronę tuż przed tamtym, który odnotowuje, kiedy odwiedzający zaczyna opuszczać stronę, a kiedy zostaje, oraz `isPageLeaving`, przez które kod aplikacji to odczytuje
 - `local-server.ts`: host i port serwera lokalnego, porty serwerów testowych, folder i wersja stanu lokalnego oraz hosty, na które odpowiadają serwer lokalny i serwery testowe
 - `static-files.ts`: ścieżki plików builda, fontów, obrazów i mediów, które z nich przeglądarka może trzymać przez rok, oraz ile razy i w jakich odstępach strona ponawia pobranie brakującego pliku builda
 - `worker/`: listy, które uruchamia `src/server.ts`: `REQUEST_HANDLERS` w `request-handlers.ts`, `DOCUMENT_REWRITES` w `document-rewrites.ts` i `SCHEDULED_TASKS` w `scheduled-tasks.ts` (zobacz [Co uruchamiają Worker i build](#what-the-worker-and-the-build-run))

@@ -16,6 +16,8 @@
   "i18n-ally.namespace": true,
   "i18n-ally.pathMatcher": "{locale}/{namespace}.json",
   "i18n-ally.sourceLanguage": "en-US",
+  "js/ts.experimental.useTsgo": true,
+  "js/ts.tsdk.path": "./node_modules/typescript",
   "json.schemaDownload.enable": true,
   "json.schemaDownload.trustedDomains": {
     "https://ui.shadcn.com/": true

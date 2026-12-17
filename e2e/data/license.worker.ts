@@ -71,7 +71,7 @@ export const LICENSE_TEST_WORKER = [
       if (customer === null || customer.length === 0) {
         return Response.json({ error: "A customer external ID is required" }, { status: HTTP_STATUS.BAD_REQUEST })
       }
-      const { polarCheckouts } = await import("~/src/platform/testing/mocks/polar")
+      const { polarCheckouts } = await import("~/src/platform/testing/mocks/polar-checkouts")
       return Response.json(polarCheckouts().filter(({ external_customer_id: externalId }) => externalId === customer))
     },
   },
@@ -79,7 +79,7 @@ export const LICENSE_TEST_WORKER = [
     kind: TEST_WORKER_KIND.ENDPOINT,
     path: "/__test/polar/checkout",
     respond: async (url) => {
-      const { polarCheckouts } = await import("~/src/platform/testing/mocks/polar")
+      const { polarCheckouts } = await import("~/src/platform/testing/mocks/polar-checkouts")
       const checkout = polarCheckouts().find(({ client_secret: secret }) => secret === url.searchParams.get("secret"))
       if (checkout === undefined) {
         return Response.json({ error: "No checkout has that client secret" }, { status: HTTP_STATUS.NOT_FOUND })
@@ -95,7 +95,7 @@ export const LICENSE_TEST_WORKER = [
       if (!discount.success) {
         return invalid("A checkout client secret and a discount code are required")
       }
-      const { applyPolarCheckoutDiscount } = await import("~/src/platform/testing/mocks/polar")
+      const { applyPolarCheckoutDiscount } = await import("~/src/platform/testing/mocks/polar-checkouts")
       try {
         return Response.json(applyPolarCheckoutDiscount(discount.data.secret, discount.data.code))
       } catch (error) {

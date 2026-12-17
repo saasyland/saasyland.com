@@ -13,6 +13,7 @@ const SIGNED_PATH = /^\/media\/(?<expires>[\da-z]+)\.(?<signature>[\da-f]{64})\/
 const signedParts = async (now: number, captionLocales: Video["select"]["captionLocales"] = []) => {
   const playback = await createPlayback({ now, secret: SECRET, video: { captionLocales, id: VIDEO_ID } })
   const groups = SIGNED_PATH.exec(playback.src)?.groups
+
   return { expires: groups?.["expires"] ?? "", playback, signature: groups?.["signature"] ?? "" }
 }
 

@@ -88,10 +88,12 @@ const renderUsers = (users: User["select"][] = [ada], { signedInAs = "admin" } =
   queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture({ role: ROLE_CODES.ADMIN, userId: signedInAs }))
   queryClient.setQueryData(getUsersQuery.queryKey, { pendingVerification: 0, rows: users, total: users.length })
   const invalidateQueries = vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
+
   const Page = UsersRoute.options.component
   if (!Page) {
     throw new Error("Missing users page")
   }
+
   return { ...renderAdmin(<Page />, { queryClient }), invalidateQueries, user: userEvent.setup({ delay: null }) }
 }
 
@@ -110,6 +112,7 @@ const fillNewUser = async (user: ReturnType<typeof userEvent.setup>) => {
   await fill(user, within(dialog).getByLabelText(labels.actions.createDialog.name), "Grace Hopper")
   await fill(user, within(dialog).getByLabelText(labels.actions.createDialog.email), "grace@example.com")
   await fill(user, within(dialog).getByLabelText(labels.actions.createDialog.password), "StrongerPass1!")
+
   return dialog
 }
 
@@ -141,10 +144,12 @@ describe("admin user management", () => {
   it("shows when each account was created and updated in the admin's own time zone, labelled, beside the account's zone", async () => {
     const queryClient = adminQueryClient()
     queryClient.setQueryData(getUsersQuery.queryKey, { pendingVerification: 0, rows: [ada], total: 1 })
+
     const Page = UsersRoute.options.component
     if (!Page) {
       throw new Error("Missing users page")
     }
+
     renderAdmin(
       <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={adminMessages} timeZone="America/New_York">
         <Page />
@@ -161,6 +166,7 @@ describe("admin user management", () => {
     if (!row) {
       throw new Error("Missing user row")
     }
+
     expect(within(row).getAllByText("Jan 1, 2025, 7:00 AM EST")).toHaveLength(2)
     expect(within(row).getByText(ada.timezone)).toBeVisible()
   })
@@ -175,10 +181,12 @@ describe("admin user management", () => {
     expect(screen.getAllByText("ada@example.com")[0]).toBeVisible()
     expect(screen.getByRole("link", { name: ada.name })).toHaveAttribute("href", "/admin/users/ada")
     expect(screen.getByRole("img", { name: "Grace" })).toHaveAttribute("src", "https://example.com/grace.jpg")
+
     const [first] = screen.getAllByRole("checkbox", { name: gridMessages.selection.selectRow })
     if (!first) {
       throw new Error("Missing row checkbox")
     }
+
     await userEvent.click(first)
     expect(first).toBeChecked()
     const all = screen.getByRole("checkbox", { name: gridMessages.selection.selectPage })
@@ -622,10 +630,12 @@ describe("server user pagination", () => {
         total: 11,
       })
     }
+
     const Page = UsersRoute.options.component
     if (!Page) {
       throw new Error("Missing users page")
     }
+
     renderAdmin(<Page />, { queryClient })
     await userEvent.click(screen.getByRole("button", { name: "Next page" }))
     expect(await screen.findByText("Last member")).toBeVisible()

@@ -94,6 +94,7 @@ const PERMISSION: Permission = { order: ["read"] }
 export const Route = createFileRoute("/admin/orders/$orderId")({
   beforeLoad: requirePermission(PERMISSION),
   component: OrderPage,
+
   loader: async ({ context, params }) => {
     const locale = getCurrentLocale()
     void context.queryClient.query(orderPolarQuery({ orderId: params.orderId })).catch(noop)
@@ -101,8 +102,10 @@ export const Route = createFileRoute("/admin/orders/$orderId")({
       context.queryClient.query(getOrderQuery({ orderId: params.orderId })).catch(rethrowAsNotFound),
       preloadNamespaces({ locale, namespaces: NAMESPACES, queryClient: context.queryClient }),
     ])
+
     return { locale, pathname: `${ROUTES.ADMIN.ORDERS}/${order.id}`, title: order.description }
   },
+
   head: recordHead(ROUTES.ADMIN.ORDERS),
   pendingComponent: AdminOrderPending,
   staticData: { namespaces: NAMESPACES, permission: PERMISSION },

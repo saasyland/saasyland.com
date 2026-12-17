@@ -148,6 +148,7 @@ describe("Better Auth rate-limit storage", () => {
     for (let attempt = 0; attempt < rule.max; attempt++) {
       expect(await customStorage.consume(key, rule)).toEqual({ allowed: true, retryAfter: rule.window })
     }
+
     vi.setSystemTime(new Date("2026-09-24T10:00:04Z"))
 
     expect(await customStorage.consume(key, rule)).toEqual({ allowed: false, retryAfter: 6 })

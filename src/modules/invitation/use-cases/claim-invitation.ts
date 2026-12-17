@@ -25,6 +25,7 @@ export const claimInvitation = createServerFn({ method: "POST" })
     const acceptedAt = new Date()
     const tokenHash = await sha256Hex(data.token)
     const email = context.auth.user.email.toLowerCase()
+
     const [claimed] = await db
       .update(invitation)
       .set({ acceptedAt, acceptedBy: context.auth.user.id })

@@ -106,6 +106,7 @@ export const EmailVerificationBanner = (): JSX.Element | undefined => {
     if (!awaitedConfirmation) {
       setAwaitedConfirmation(true)
     }
+
     return <PendingConfirmation email={unconfirmedEmail} />
   }
 

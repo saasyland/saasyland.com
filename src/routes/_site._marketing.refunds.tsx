@@ -58,14 +58,17 @@ const NAMESPACE = "pages.legal.refunds"
 
 export const Route = createFileRoute("/_site/_marketing/refunds")({
   component: RefundsPage,
+
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
     const [metadata] = await Promise.all([
       loadPageMetadata({ locale, namespace: NAMESPACE }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
     ])
+
     return { locale, metadata }
   },
+
   head: pageHead(ROUTES.REFUNDS),
   pendingComponent: LegalPending,
   staticData: { namespaces: [NAMESPACE] },

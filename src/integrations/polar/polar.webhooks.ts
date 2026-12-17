@@ -23,6 +23,7 @@ const isOneOf = <Events extends readonly models.WebhookEventType[]>(
 export const POLAR_EVENT_HANDLERS = [
   {
     events: ORDER_WEBHOOK_EVENTS,
+
     handle: async (event) => {
       if (isOneOf(ORDER_WEBHOOK_EVENTS, event)) {
         const { recordOrder } = await import("~/src/modules/order/use-cases/record-order")
@@ -32,6 +33,7 @@ export const POLAR_EVENT_HANDLERS = [
   },
   {
     events: SUBSCRIPTION_WEBHOOK_EVENTS,
+
     handle: async (event) => {
       if (isOneOf(SUBSCRIPTION_WEBHOOK_EVENTS, event)) {
         const { recordSubscription } = await import("~/src/modules/subscription/use-cases/record-subscription")
@@ -41,6 +43,7 @@ export const POLAR_EVENT_HANDLERS = [
   },
   {
     events: Object.values(LICENSE_WEBHOOK_EVENTS),
+
     handle: async (event) => {
       const { licenseWebhookHandlers } = await import("~/src/modules/license/license.webhooks")
 
@@ -77,6 +80,7 @@ export const POLAR_EVENT_HANDLERS = [
       POLAR_WEBHOOK_EVENT.PRODUCT_CREATED,
       POLAR_WEBHOOK_EVENT.PRODUCT_UPDATED,
     ],
+
     handle: async () => {
       const { refreshPriceSnapshot } = await import("~/src/integrations/polar/polar.price-snapshot")
       await refreshPriceSnapshot()

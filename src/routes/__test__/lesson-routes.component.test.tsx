@@ -55,19 +55,23 @@ import { ROUTES } from "~/src/routes"
 
 const unconfirmed = () => {
   const session = createAuthSessionFixture()
+
   return { ...session, user: { ...session.user, emailVerified: false } }
 }
 
 vi.mock(import("~/src/modules/verification/use-cases/send-verification-email"), async () => {
   const fixtures = await import("~/src/routes/__test__/fixtures/course-pages")
+
   return { sendVerificationEmailMutation: { mutationFn: fixtures.resendVerification, mutationKey: VERIFICATION_MUTATION_KEYS.SEND_EMAIL } }
 })
 
 vi.mock(import("~/src/presentation/components/custom/video-player"), async () => {
   const fixtures = await import("~/src/routes/__test__/fixtures/course-pages")
+
   return {
     VideoPlayer: (props: PlayerProps) => {
       fixtures.renderPlayer(props)
+
       return <div data-start={props.startAt} data-testid="video-player" />
     },
   }
@@ -76,12 +80,16 @@ vi.mock(import("~/src/presentation/components/custom/video-player"), async () =>
 vi.mock(import("~/src/modules/course/use-cases/get-course"), async (importOriginal) => {
   const actual = await importOriginal()
   const fixtures = await import("~/src/routes/__test__/fixtures/course-pages")
+
   return {
     ...actual,
+
     courseQuery: (input: Course["getCourse"]) => ({
       ...actual.courseQuery(input),
+
       queryFn: () => {
         const current = fixtures.currentCoursePage()
+
         return current === undefined ? Promise.reject(new Error("No course page")) : Promise.resolve(current)
       },
     }),
@@ -91,16 +99,21 @@ vi.mock(import("~/src/modules/course/use-cases/get-course"), async (importOrigin
 vi.mock(import("~/src/modules/lesson/use-cases/get-lesson"), async (importOriginal) => {
   const actual = await importOriginal()
   const fixtures = await import("~/src/routes/__test__/fixtures/course-pages")
+
   return {
     ...actual,
+
     lessonQuery: (input: Lesson["getLesson"]) => ({
       ...actual.lessonQuery(input),
+
       queryFn: () => {
         const source = fixtures.currentCoursePage()
         if (source === undefined) {
           return Promise.reject(new Error("No course page"))
         }
+
         const lessonPage = fixtures.lessonPageOf(source, input.lessonSlug)
+
         return lessonPage === undefined ? Promise.reject(new Error("No lesson page")) : Promise.resolve(lessonPage)
       },
     }),
@@ -115,6 +128,7 @@ vi.mock(import("~/src/modules/lesson/lesson.access"), async (importOriginal) => 
 
 vi.mock(import("~/src/modules/lesson-progress/use-cases/save-lesson-progress"), async () => {
   const fixtures = await import("~/src/routes/__test__/fixtures/course-pages")
+
   return { saveLessonProgressMutation: { mutationFn: fixtures.save, mutationKey: LESSON_PROGRESS_MUTATION_KEYS.SAVE } }
 })
 

@@ -118,8 +118,10 @@ export const polarDiscountFrom = (organizationId: string, body: PolarDiscountReq
   if (body.basis_points !== undefined) {
     return { ...common, ...months, basis_points: body.basis_points, duration: body.duration, type: "percentage" }
   }
+
   const amounts = { ...body.amounts }
   const [[currency, amount] = [FIXED_DISCOUNT_CURRENCY, 0]] = Object.entries(amounts)
+
   return { ...common, ...months, amount, amounts, currency, duration: body.duration, type: "fixed" }
 }
 
@@ -304,6 +306,7 @@ const licenseKeyActivations = (limit: number | null): models.BenefitLicenseKeyAc
   if (limit === null) {
     return null
   }
+
   return { enable_customer_admin: true, limit }
 }
 
@@ -351,6 +354,7 @@ const periodEnd = (start: Date, interval: models.RecurringInterval): Date => {
     [POLAR_RECURRING_INTERVAL.YEAR]: () => end.setUTCFullYear(end.getUTCFullYear() + RECURRING_INTERVAL_COUNT),
   } satisfies Record<models.RecurringInterval, () => number>
   advance[interval]()
+
   return end
 }
 

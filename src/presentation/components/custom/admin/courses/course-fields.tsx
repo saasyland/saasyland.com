@@ -49,6 +49,7 @@ const SourceText = ({ id, lang, source }: Omit<TextFieldProps, "field" | "label"
   if (lang === I18N.DEFAULT_LOCALE || source === undefined || source.trim().length === 0) {
     return
   }
+
   return (
     <FieldDescription className="line-clamp-3" id={`${id}-source`}>
       <span className="font-medium text-foreground/80">
@@ -63,6 +64,7 @@ const FieldMessage = ({ field, id }: { readonly field: StringField; readonly id:
   if (!isFieldInvalid(field)) {
     return
   }
+
   return (
     <ValidationFieldError
       id={`${id}-error`}

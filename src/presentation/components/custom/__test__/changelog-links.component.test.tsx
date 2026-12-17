@@ -79,6 +79,7 @@ describe("ChangelogLinks", () => {
     for (const link of screen.getAllByRole("link")) {
       expect(link.getAttributeNames().toSorted(codeUnitOrder)).toStrictEqual(["aria-label", "href"])
     }
+
     expect(screen.getByRole("list").parentElement?.className).toContain("[&_li>a[aria-label]]:text-muted-foreground")
   })
 })

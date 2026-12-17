@@ -35,8 +35,10 @@ const observeElement = (element: HTMLDivElement): (() => void) => {
       isInitial = false
       if (entry.boundingClientRect.top < (entry.rootBounds?.bottom ?? globalThis.innerHeight)) {
         unobserve()
+
         return
       }
+
       element.dataset["reveal"] = "hidden"
     } else if (entry.isIntersecting) {
       element.dataset["reveal"] = "revealed"

@@ -82,6 +82,7 @@ const NAMESPACE = "pages.admin.settings"
 export const Route = createFileRoute("/admin/settings")({
   validateSearch: settingsSearchSchema,
   component: SettingsPage,
+
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
     const [metadata] = await Promise.all([
@@ -92,8 +93,10 @@ export const Route = createFileRoute("/admin/settings")({
       context.queryClient.query({ ...getActiveSessionsQuery, staleTime: "static" }),
       context.queryClient.query({ ...listAccountsQuery, staleTime: "static" }),
     ])
+
     return { locale, metadata }
   },
+
   head: pageHead(ROUTES.ADMIN.SETTINGS),
   pendingComponent: AdminSettingsPending,
   search: { middlewares: [onlyDeclaredSearch(settingsSearchSchema), stripSearchParams({ tab: SETTINGS_TAB.PROFILE })] },

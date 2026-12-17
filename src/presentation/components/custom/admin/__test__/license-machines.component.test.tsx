@@ -34,6 +34,7 @@ const MACHINES: License["userMachines"][] = [
 const renderCell = (userId: string) => {
   const queryClient = adminQueryClient()
   queryClient.setQueryData(userActivationsQuery({ userIds: ACCOUNTS }).queryKey, { machines: [...MACHINES] })
+
   return renderAdmin(<CustomerMachines accounts={ACCOUNTS} userId={userId} />, { queryClient })
 }
 

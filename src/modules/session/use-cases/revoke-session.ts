@@ -23,6 +23,7 @@ export const revokeSession = createServerFn({ method: "POST" })
     if (row === undefined) {
       return { status: true }
     }
+
     return auth.api.revokeSession({ body: { token: row.token }, headers: context.requestHeaders })
   })
 

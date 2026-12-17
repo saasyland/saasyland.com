@@ -28,6 +28,7 @@ oxlint traktuje kategorie `correctness`, `nursery`, `pedantic`, `perf`, `style` 
 | `code-style/no-undefined-branch`        | `error`                                                     | Żadnego operatora trójargumentowego z gałęzią `undefined` lub `null` ani `return undefined` |
 | `code-style/no-undefined-fallback`      | `error`                                                     | Żadnego `?? undefined`                                                                      |
 | `code-style/route-option-order`         | `error` w `src/routes`                                      | Opcje trasy, przez które przechodzą typy, stoją w kolejności TanStack Router                |
+| `code-style/statement-spacing`          | `error`                                                     | Pusty wiersz oddziela kroki funkcji                                                         |
 | `code-style/zod-namespace-import`       | `error`                                                     | Zod jest importowany jako `* as zod` z `zod`                                                |
 | `performance/no-inert`                  | `error`                                                     | Nic nie ustawia strony jako `inert`                                                         |
 | `performance/starting-end-value`        | `error`                                                     | Ruch `starting:` ustawia też wartość, na której się kończy                                  |
@@ -156,15 +157,56 @@ Krotka potrzebna kolumnie lub schematowi enum jest budowana z obiektu, a nie prz
 - Stała używana w jednym pliku zostaje w tym pliku, pod importami. Stała używana w kilku plikach trafia do swojego modułu, do `src/data` (zobacz [Pliki i nazewnictwo](/docs/conventions/files-and-naming)) lub do `src/modules/_core/constants`. Nigdy nie dawaj jednej stałej osobnego pliku.
 - Typowane nazwy pól API, takie jak `license_key_id`, są właściwościami, a nie wartościami, więc odczytuje się je jako właściwości.
 
+## Puste wiersze [#blank-lines]
+
+Pusty wiersz oddziela kroki funkcji. `code-style/statement-spacing` wymaga go po bloku zajmującym kilka wierszy, przed `return`, który następuje po innych instrukcjach, przed deklaracją sprawdzaną przez bezpośrednio następujący po niej `if` oraz między elementami obiektu lub klasy, gdy jeden z nich jest wielowierszową metodą lub funkcją. `vp lint --fix` dodaje je sam. `src/server.ts`:
+
+```ts title="src/server.ts"
+export default {
+  async fetch(request: Request, env: Cloudflare.Env): Promise<Response> {
+    const url = new URL(request.url)
+    const { pathname, protocol } = url
+
+    const handler = REQUEST_HANDLERS.find(({ pathPrefix }) => pathname.startsWith(pathPrefix))
+    if (handler) {
+      return withSecurityHeaders(await handler.fetch(request), { policy: BASE_CONTENT_SECURITY_POLICY, protocol })
+    }
+
+    if (isImmutableFile(pathname)) {
+      return withSecurityHeaders(await serveImmutableFile(request, env), { policy: BASE_CONTENT_SECURITY_POLICY, protocol })
+    }
+
+    const moved = findMovedPage(pathname)
+    if (moved) {
+      return withSecurityHeaders(redirectToMovedPage(url, moved), { policy: BASE_CONTENT_SECURITY_POLICY, protocol })
+    }
+
+    const { policy, response } = await appResponse(request, env)
+    if (isSelfFramed(pathname)) {
+      return withSelfFraming(response, { policy, protocol })
+    }
+
+    return withSecurityHeaders(response, { policy, protocol })
+  },
+
+  async scheduled(controller: ScheduledController): Promise<void> {
+    await Promise.all(SCHEDULED_TASKS.filter(({ schedule }) => schedule === controller.cron).map(({ run }) => run()))
+  },
+} satisfies ExportedHandler<Cloudflare.Env>
+```
+
+Jedyny odstęp, którego reguła nie wstawia, to ten między hookami; zobacz następną sekcję.
+
 ## Hooki w komponentach
 
 Najpierw idą wywołania hooków zwracające pojedynczą wartość, potem pusty wiersz, a potem każdy destrukturyzowany wynik hooka, dzięki czemu wartości, które komponent rozbiera na części, czyta się jako osobną grupę. `src/presentation/components/custom/auth/sign-in-form.tsx`:
 
 ```tsx
 const t = useTranslations()
-const router = useRouter()
+const prefilledEmail = usePrefilledEmail()
 
-const { finishSignIn, redirect } = useAuthRedirect()
+const { isLastUsed } = useLastLoginMethod()
+const { failure, request: signInRequest } = useSignInRequest()
 ```
 
 Komponent wywołuje `useTranslations` raz i nazywa wynik `t`; dlaczego, wyjaśnia strona [Tłumaczenia i treści](/docs/conventions/translations).

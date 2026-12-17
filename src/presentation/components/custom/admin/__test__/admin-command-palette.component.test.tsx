@@ -42,6 +42,7 @@ const seedSearch = (
   for (const seed of seeds) {
     seed()
   }
+
   return queryClient
 }
 
@@ -49,6 +50,7 @@ const renderPalette = (queryClient = adminQueryClient()) => {
   const { router } = renderAdmin(<AdminCommandPalette />, { queryClient })
   const navigate = vi.spyOn(router, "navigate").mockResolvedValue()
   const preloadRoute = vi.spyOn(router, "preloadRoute").mockResolvedValue(undefined)
+
   return { navigate, preloadRoute, user: controlTimers() }
 }
 
@@ -59,6 +61,7 @@ const searchFor = async (user: ReturnType<typeof userEvent.setup>, text: string)
 
 const openPalette = async (user: ReturnType<typeof userEvent.setup>): Promise<HTMLElement> => {
   await user.click(screen.getByRole("button", { name: copy.admin.title }))
+
   return screen.findByRole("dialog")
 }
 

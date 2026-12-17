@@ -14,12 +14,14 @@ const DATA_URL_PREFIX = "data:text/plain;charset=utf-8,"
 
 const renderCodes = (options: Parameters<typeof renderSettings>[1] = {}) => {
   const onDone = vi.fn<() => void>()
+
   return { ...renderSettings(<BackupCodes backupCodes={BACKUP_CODES} onDone={onDone} />, options), onDone }
 }
 
 const downloadedFile = (): string => {
   const href = screen.getByRole("link", { name: labels.downloadCodes }).getAttribute("href") ?? ""
   expect(href.startsWith(DATA_URL_PREFIX)).toBe(true)
+
   return decodeURIComponent(href.slice(DATA_URL_PREFIX.length))
 }
 

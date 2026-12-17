@@ -12,10 +12,12 @@ export const keepValueTypedBeforeHydration = (control: TextControl | null): void
   if (control === null || attached.has(control)) {
     return
   }
+
   attached.add(control)
   if (control.value === control.defaultValue) {
     return
   }
+
   const typed = control.value
   control.value = control.defaultValue
   Reflect.set(prototypeOf(control), "value", typed, control)

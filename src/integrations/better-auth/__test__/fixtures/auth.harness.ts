@@ -37,6 +37,7 @@ export const createTestAccount = (): TestAccount => ({
 
 export const nextClientAddress = (): string => {
   clients += 1
+
   return `198.18.${String(Math.floor(clients / OCTET))}.${String(clients % OCTET)}`
 }
 
@@ -66,6 +67,7 @@ export const withoutCookieCache = (browser: Headers): Headers => {
       .filter((cookie) => !cookie.startsWith(`${COOKIE_CACHE}=`))
       .join("; "),
   )
+
   return next
 }
 
@@ -75,6 +77,7 @@ export const browserRequest = (pathname: string, init: RequestInit = {}): Reques
 export const postJson = (pathname: string, body: Record<string, unknown>, browser: Browser = {}): Request => {
   const headers = browserHeaders(browser)
   headers.set("content-type", "application/json")
+
   return browserRequest(pathname, { body: JSON.stringify(body), headers, method: "POST" })
 }
 
@@ -86,6 +89,7 @@ export const emailLink = (recipient: string, path: string): URL => {
   if (href === undefined) {
     throw new Error(`No email to ${recipient} links to ${path}`)
   }
+
   return new URL(href)
 }
 
@@ -95,6 +99,7 @@ export const emailToken = (recipient: string, path: string): string =>
 export const signUp = async (account: TestAccount = createTestAccount()): Promise<TestAccount> => {
   await auth.api.signUpEmail({ body: account, headers: browserHeaders() })
   await flushWaitUntil()
+
   return account
 }
 
@@ -105,11 +110,13 @@ export const verifyEmail = async (recipient: string, browser: Headers = browserH
     returnHeaders: true,
   })
   await flushWaitUntil()
+
   return browserHeaders({ cookie: sessionCookie(headers) })
 }
 
 export const signIn = async ({ email, password }: Pick<TestAccount, "email" | "password">): Promise<Headers> => {
   const { headers } = await auth.api.signInEmail({ body: { email, password }, headers: browserHeaders(), returnHeaders: true })
+
   return browserHeaders({ cookie: sessionCookie(headers) })
 }
 
@@ -118,6 +125,7 @@ export const findUser = async (email: string) => {
   if (row === undefined) {
     throw new Error(`No user has the email ${email}`)
   }
+
   return row
 }
 
@@ -125,12 +133,14 @@ export const signUpAndVerify = async (account: TestAccount = createTestAccount()
   await signUp(account)
   const headers = await verifyEmail(account.email)
   const { id } = await findUser(account.email)
+
   return { account, headers, userId: id }
 }
 
 export const signInUnconfirmed = async (account: TestAccount = createTestAccount()) => {
   const signedIn = await signUpAndVerify(account)
   await db.update(user).set({ emailVerified: false }).where(eq(user.id, signedIn.userId))
+
   return signedIn
 }
 

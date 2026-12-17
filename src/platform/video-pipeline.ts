@@ -93,6 +93,7 @@ const probe = async (videoPath: string): Promise<SourceVideo> => {
   if (status !== 0) {
     throw new UnreadableVideoError(`Could not read ${videoPath}. Install FFmpeg (brew install ffmpeg) or set FFMPEG and FFPROBE.`)
   }
+
   try {
     return parseProbe(output)
   } catch (error) {
@@ -102,6 +103,7 @@ const probe = async (videoPath: string): Promise<SourceVideo> => {
 
 const listFiles = async (directory: string): Promise<string[]> => {
   const entries = await readdir(directory, { recursive: true, withFileTypes: true })
+
   return entries.filter((entry) => entry.isFile()).map((entry) => relative(directory, join(entry.parentPath, entry.name)))
 }
 
@@ -110,6 +112,7 @@ const copyCaption = async ({ locale, output, path }: { locale: string; output: s
   if (extname(path) !== ".vtt" || !contents.startsWith(WEBVTT_SIGNATURE)) {
     throw new Error(`${path} is not a WebVTT file`)
   }
+
   await copyFile(path, join(output, "captions", `${locale}.vtt`))
 }
 
@@ -118,6 +121,7 @@ const contentTypeOf = (file: string): string => {
   if (type === undefined) {
     throw new Error(`Unexpected output file ${file}`)
   }
+
   return type
 }
 
@@ -157,6 +161,7 @@ export const encodeRecording = async ({
   if (poster === undefined) {
     await run(configuredExecutable(EXECUTABLE_VARIABLE.FFMPEG), posterFrameArguments({ frame, input, source }))
   }
+
   await Promise.all(
     POSTER_VARIANTS.map(({ file, width }) =>
       sharp(frame)

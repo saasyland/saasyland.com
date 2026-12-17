@@ -20,6 +20,7 @@ const generateInvoice = async (orderId: string) => {
     if (lacksBillingDetails(error)) {
       return { status: ORDER_INVOICE_STATUS.MISSING_DETAILS } as const
     }
+
     throw error
   }
 

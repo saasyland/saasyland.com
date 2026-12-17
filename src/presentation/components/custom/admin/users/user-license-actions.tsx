@@ -34,9 +34,11 @@ const ResendConfirmationButton = ({ userId }: { readonly userId: string }): JSX.
 
   const resend = useMutation({
     ...resendPurchaseConfirmationMutation,
+
     onError: (error) => {
       toast.error(errorMessage(error))
     },
+
     onSuccess: ({ email }) => {
       toast.success(t("resent", { email }))
     },
@@ -66,9 +68,11 @@ const RevokeLicenseButton = ({ tier, userId }: { readonly tier: LicenseTier; rea
 
   const revoke = useMutation({
     ...revokeUserLicenseMutation,
+
     onError: (error) => {
       toast.error(errorMessage(error))
     },
+
     onSuccess: async ({ email }) => {
       await queryClient.invalidateQueries({ queryKey: LICENSE_QUERY_KEYS.ALL })
       toast.success(t("pages.admin.users.license.actions.revoked", { email }))

@@ -60,6 +60,7 @@ export const restoreLicense = async (input: RestoreLicenseInput): Promise<void> 
 
   if (current.polarOrderId === input.polarOrderId) {
     await restorePurchase(current, input)
+
     return
   }
 

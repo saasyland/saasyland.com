@@ -89,10 +89,12 @@ describe("admin navigation", () => {
 
   it("uses the email address when the signed-in user has no display name", () => {
     const queryClient = adminQueryClient()
+
     const session = queryClient.getQueryData(getCurrentSessionQuery.queryKey)
     if (!session) {
       throw new Error("Missing fixture session")
     }
+
     session.user.name = ""
     queryClient.setQueryData(getCurrentSessionQuery.queryKey, session)
     renderAdmin(

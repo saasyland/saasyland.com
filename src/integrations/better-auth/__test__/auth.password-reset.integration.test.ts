@@ -29,6 +29,7 @@ const requestPasswordReset = async (email: string): Promise<void> => {
 
 const resetToken = (email: string): string => {
   const link = emailLink(email, `${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.RESET_PASSWORD}/`)
+
   return RESET_TOKEN.exec(link.pathname)?.groups?.["token"] ?? ""
 }
 

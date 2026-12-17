@@ -55,6 +55,7 @@ const revenue = (bucket: TimeBucket, currencies: Order["currencyRevenue"][]): Or
 const renderChart = (data: Order["revenue"], period: Period = TIME_RANGE.LAST_30_DAYS) => {
   const queryClient = adminQueryClient()
   queryClient.setQueryData(revenueQuery({ period }).queryKey, data)
+
   return renderAdmin(<RevenueChart period={period} />, { queryClient })
 }
 

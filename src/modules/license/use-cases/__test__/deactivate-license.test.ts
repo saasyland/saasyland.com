@@ -30,6 +30,7 @@ const seedLicenseKey = async () => {
     tier: LICENSE_TIER.CORE,
     userId: USER_ID,
   })
+
   return { activation: activatePolarLicenseKey(grant, "Laptop"), grant }
 }
 

@@ -40,6 +40,7 @@ export const PostRail = (): JSX.Element => {
 
   useEffect(() => {
     const rail = railRef.current
+
     const current = rail?.children.item(currentIndex)
     if (rail !== null && current instanceof HTMLElement) {
       rail.scrollTop = current.offsetTop - rail.clientHeight / RAIL_OFFSET_RATIO

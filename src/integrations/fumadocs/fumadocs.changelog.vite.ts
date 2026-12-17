@@ -65,9 +65,11 @@ export const changelogPages = (): Plugin => {
     configResolved({ command, root }) {
       Object.assign(config, { root, serving: command === "serve" })
     },
+
     enforce: "pre",
     load: {
       filter: { id: RESOLVED_MODULE_IDS },
+
       async handler(id) {
         const module = id.slice(RESOLVED.length)
         watchEntries(this)
@@ -78,6 +80,7 @@ export const changelogPages = (): Plugin => {
         }
 
         const groups = PAGE_MODULE.exec(module)?.groups
+
         const source = pages.get(groups?.["locale"] ?? "")?.pages.get(Number(groups?.["page"]))
         if (source === undefined) {
           throw new Error(`No changelog page ${String(groups?.["path"])} in ${CHANGELOG_DIRECTORY}`)
@@ -93,13 +96,16 @@ export const changelogPages = (): Plugin => {
     },
     transform: {
       filter: { id: CHANGELOG_PAGE_FILE },
+
       handler(source, id) {
         watchEntries(this)
 
         return listChangelogEntries({ cwd: config.root, path: id, source })
       },
+
       order: "pre",
     },
+
     watchChange(id) {
       if (!relative(join(config.root, CHANGELOG_DIRECTORY), id).startsWith("..")) {
         builds.clear()

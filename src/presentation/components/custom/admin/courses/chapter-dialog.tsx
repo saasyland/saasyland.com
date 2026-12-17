@@ -53,13 +53,17 @@ export const ChapterDialog = ({ chapter, courseId, isOpen, onOpenChange }: Chapt
   const form = useForm({
     defaultValues: { summary: chapter?.summary ?? {}, title: chapter?.title ?? { [I18N.DEFAULT_LOCALE]: "" } },
     listeners: { onBlur: validateOnBlur },
+
     onSubmit: ({ value }) => {
       if (chapter === undefined) {
         create.mutate({ ...value, courseId })
+
         return
       }
+
       update.mutate({ ...value, chapterId: chapter.id })
     },
+
     validators: { onChange: chapterSchema },
   })
 

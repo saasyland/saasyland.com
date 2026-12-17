@@ -93,6 +93,7 @@ describe("icoFile", () => {
       expect(entry(index).readUInt32LE(8)).toBe(png.byteLength)
       expect(ico.subarray(offset, offset + png.byteLength)).toStrictEqual(png)
     }
+
     expect(ico.subarray(entry(3).readUInt32LE(12)).toString()).toBe("large")
   })
 })

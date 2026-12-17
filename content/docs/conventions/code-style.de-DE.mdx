@@ -28,6 +28,7 @@ oxlint behandelt die Kategorien `correctness`, `nursery`, `pedantic`, `perf`, `s
 | `code-style/no-undefined-branch`        | `error`                                                       | Kein ternärer Ausdruck mit einem Zweig `undefined` oder `null`, kein `return undefined` |
 | `code-style/no-undefined-fallback`      | `error`                                                       | Kein `?? undefined`                                                                     |
 | `code-style/route-option-order`         | `error` in `src/routes`                                       | Routenoptionen, über die Typen fließen, folgen der Reihenfolge von TanStack Router      |
+| `code-style/statement-spacing`          | `error`                                                       | Eine Leerzeile trennt die Schritte einer Funktion                                       |
 | `code-style/zod-namespace-import`       | `error`                                                       | Zod wird als `* as zod` aus `zod` importiert                                            |
 | `performance/no-inert`                  | `error`                                                       | Nichts macht die Seite `inert`                                                          |
 | `performance/starting-end-value`        | `error`                                                       | Eine `starting:`-Bewegung setzt auch den Wert, auf dem sie endet                        |
@@ -156,15 +157,56 @@ Das Tupel, das eine Spalte oder ein Enum-Schema braucht, wird aus dem Objekt geb
 - Eine Konstante, die nur eine Datei verwendet, bleibt in dieser Datei, unterhalb der Importe. Eine Konstante, die mehrere Dateien verwenden, kommt in ihr Modul, nach `src/data` (siehe [Dateien und Benennung](/docs/conventions/files-and-naming)) oder nach `src/modules/_core/constants`. Gib einer einzelnen Konstante nie eine eigene Datei.
 - Typisierte API-Feldnamen wie `license_key_id` sind Eigenschaften, keine Werte, und bleiben Eigenschaftszugriffe.
 
+## Leerzeilen [#blank-lines]
+
+Eine Leerzeile trennt die Schritte einer Funktion. `code-style/statement-spacing` verlangt sie nach einem Block, der mehrere Zeilen umfasst, vor einem `return`, dem andere Anweisungen vorausgehen, vor einer Deklaration, die das direkt folgende `if` prüft, und zwischen den Elementen eines Objekts oder einer Klasse, wenn eines davon eine mehrzeilige Methode oder Funktion ist. `vp lint --fix` fügt sie ein. `src/server.ts`:
+
+```ts title="src/server.ts"
+export default {
+  async fetch(request: Request, env: Cloudflare.Env): Promise<Response> {
+    const url = new URL(request.url)
+    const { pathname, protocol } = url
+
+    const handler = REQUEST_HANDLERS.find(({ pathPrefix }) => pathname.startsWith(pathPrefix))
+    if (handler) {
+      return withSecurityHeaders(await handler.fetch(request), { policy: BASE_CONTENT_SECURITY_POLICY, protocol })
+    }
+
+    if (isImmutableFile(pathname)) {
+      return withSecurityHeaders(await serveImmutableFile(request, env), { policy: BASE_CONTENT_SECURITY_POLICY, protocol })
+    }
+
+    const moved = findMovedPage(pathname)
+    if (moved) {
+      return withSecurityHeaders(redirectToMovedPage(url, moved), { policy: BASE_CONTENT_SECURITY_POLICY, protocol })
+    }
+
+    const { policy, response } = await appResponse(request, env)
+    if (isSelfFramed(pathname)) {
+      return withSelfFraming(response, { policy, protocol })
+    }
+
+    return withSecurityHeaders(response, { policy, protocol })
+  },
+
+  async scheduled(controller: ScheduledController): Promise<void> {
+    await Promise.all(SCHEDULED_TASKS.filter(({ schedule }) => schedule === controller.cron).map(({ run }) => run()))
+  },
+} satisfies ExportedHandler<Cloudflare.Env>
+```
+
+Die einzige Leerzeile, die die Regel nicht setzt, ist die zwischen Hooks; siehe den nächsten Abschnitt.
+
 ## Hooks in Komponenten
 
 Hook-Aufrufe mit einem einzelnen Wert kommen zuerst, dann eine Leerzeile, dann jedes destrukturierte Hook-Ergebnis, sodass die Werte, die eine Komponente zerlegt, als eigene Gruppe lesbar sind. `src/presentation/components/custom/auth/sign-in-form.tsx`:
 
 ```tsx
 const t = useTranslations()
-const router = useRouter()
+const prefilledEmail = usePrefilledEmail()
 
-const { finishSignIn, redirect } = useAuthRedirect()
+const { isLastUsed } = useLastLoginMethod()
+const { failure, request: signInRequest } = useSignInRequest()
 ```
 
 Eine Komponente ruft `useTranslations` einmal auf und nennt das Ergebnis `t`; den Grund dafür erklärt [Übersetzungen und Inhalte](/docs/conventions/translations).

@@ -52,6 +52,7 @@ describe("subscription schema", () => {
     expect(
       foreignKeys.map((foreignKey) => {
         const reference = foreignKey.reference()
+
         return {
           columns: reference.columns.map((column) => column.name),
           foreignColumns: reference.foreignColumns.map((column) => column.name),

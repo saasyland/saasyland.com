@@ -19,6 +19,7 @@ export const resendInvitation = createServerFn({ method: "POST" })
   .validator((input: Invitation["resendInvitation"]) => invitationZodSchemas.resendInvitation.parse(input))
   .handler(async ({ context, data }) => {
     const isOpen = and(eq(invitation.id, data.id), isNull(invitation.acceptedAt), isNull(invitation.revokedAt))
+
     const [open] = await db
       .select({ email: invitation.email, locale: invitation.locale, role: invitation.role })
       .from(invitation)

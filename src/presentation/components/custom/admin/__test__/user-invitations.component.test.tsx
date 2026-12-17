@@ -68,6 +68,7 @@ const renderInvitations = (rows: Invitation["open"][] = [grace]) => {
   const queryClient = adminQueryClient()
   queryClient.setQueryData(listInvitationsQuery.queryKey, rows)
   const invalidateQueries = vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
+
   return {
     ...renderAdminPage(InvitationsRoute.options.component, { path: "/admin/users/invitations", queryClient }),
     invalidateQueries,
@@ -77,6 +78,7 @@ const renderInvitations = (rows: Invitation["open"][] = [grace]) => {
 
 const openInviteDialog = async (user: User): Promise<HTMLElement> => {
   await user.click(screen.getByRole("button", { name: labels.invite }))
+
   return screen.getByRole("dialog")
 }
 
@@ -89,12 +91,14 @@ const fillInvitation = async (user: User): Promise<HTMLElement> => {
   const dialog = await openInviteDialog(user)
   await user.click(within(dialog).getByLabelText(labels.dialog.email))
   await user.paste(INVITEE)
+
   return dialog
 }
 
 const confirmRevoke = async (user: User): Promise<HTMLElement> => {
   await user.click(screen.getByRole("button", { name: t("menu", { email: grace.email }) }))
   await user.click(screen.getByRole("menuitem", { name: t("revokeLabel", { email: grace.email }) }))
+
   return screen.getByRole("alertdialog")
 }
 
@@ -136,6 +140,7 @@ describe("open invitations", () => {
         status: INVITATION_STATUS.EXPIRED,
       }),
     ])
+
     const [header, pending, expired] = within(screen.getByRole("table")).getAllByRole("row")
     if (!header || !pending || !expired) {
       throw new Error("Missing invitation rows")
@@ -144,6 +149,7 @@ describe("open invitations", () => {
     for (const heading of Object.values(labels.table)) {
       expect(header).toHaveTextContent(heading)
     }
+
     expect(pending).toHaveTextContent(grace.email)
     expect(within(pending).getByText(roleLabels.customer)).toBeVisible()
     expect(within(pending).getByText(labels.status.pending)).toBeVisible()

@@ -38,6 +38,7 @@ const ADMIN_ID = "01900000-0000-7000-8000-000000000001"
 
 const impersonated = () => {
   const fixture = createAuthSessionFixture({ userId: CUSTOMER_ID })
+
   return { ...fixture, session: { ...fixture.session, impersonatedBy: ADMIN_ID } }
 }
 
@@ -50,6 +51,7 @@ const renderBanner = (session: ReturnType<typeof createAuthSessionFixture> | nul
     </IntlProvider>,
     { queryClient, router: createTestRouter(ROUTES.APP.INDEX) },
   )
+
   return { ...result, user: userEvent.setup({ delay: null }) }
 }
 

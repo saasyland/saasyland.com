@@ -42,6 +42,7 @@ export const Route = createFileRoute("/auth/two-factor-setup")({
   validateSearch: authSearchSchema,
   beforeLoad: requireStaffTwoFactorSetup,
   component: TwoFactorSetupPage,
+
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
     const [metadata] = await Promise.all([
@@ -49,8 +50,10 @@ export const Route = createFileRoute("/auth/two-factor-setup")({
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
       context.queryClient.query({ ...listAccountsQuery, staleTime: "static" }),
     ])
+
     return { locale, metadata }
   },
+
   head: pageHead(ROUTES.AUTH.TWO_FACTOR_SETUP),
   pendingComponent: TwoFactorSetupPending,
   staticData: { namespaces: [NAMESPACE] },

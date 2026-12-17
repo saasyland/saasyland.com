@@ -106,6 +106,7 @@ it.each(I18N.SUPPORTED_LOCALES)("renders the password change notice in %s with i
   for (const href of [signInUrl, resetPasswordUrl, `mailto:${CONTACT_EMAIL}`]) {
     expect(html).toContain(`href="${href}"`)
   }
+
   expect(html).toContain("Alex")
   expect(html).not.toMatch(/\{\w+\}|<\/?(?:reset|mail)>/u)
 })
@@ -174,6 +175,7 @@ it.each(I18N.SUPPORTED_LOCALES.flatMap((locale) => [true, false].map((withdrawal
     for (const { command } of CLI_SETUP_LINES) {
       expect(html).toContain(command)
     }
+
     expect(html).toContain("Agency")
     expect(html).not.toMatch(/\{\w+\}/u)
     for (const href of Object.values(PURCHASE_LINKS)) {
@@ -210,6 +212,7 @@ it.each(I18N.SUPPORTED_LOCALES.flatMap((locale) => REVOKED_LICENSE_STATUSES.map(
     for (const value of ["SAASYLAND-0042", "Agency", `href="${REVOCATION_LINKS.account}"`, `href="${REVOCATION_LINKS.licence}"`]) {
       expect(html).toContain(value)
     }
+
     expect(html).toContain(`href="mailto:${CONTACT_EMAIL}"`)
     expect(html).not.toMatch(/\{\w+\}|<\/?(?:licence|refunds|mail)>/u)
   },
@@ -252,6 +255,7 @@ it.each(
   ]) {
     expect(html).toContain(value)
   }
+
   expect(html).not.toMatch(/\{\w+\}|<\/?(?:licence|refunds|mail)>/u)
 })
 
@@ -279,6 +283,7 @@ it.each(I18N.SUPPORTED_LOCALES)(
     for (const value of ["ord_unmatched", "Agency", "guest@example.test", "Grace Hopper", `href="${polarUrl}"`]) {
       expect(html).toContain(value)
     }
+
     expect(html).not.toMatch(/\{\w+\}/u)
   },
 )
@@ -327,6 +332,7 @@ it.each(I18N.SUPPORTED_LOCALES)("renders the withdrawal acknowledgement in %s wi
   ]) {
     expect(html).toContain(value)
   }
+
   expect(html).toContain("UTC")
   expect(html).not.toMatch(/\{\w+\}|<\/?mail>/u)
 })
@@ -361,6 +367,7 @@ it.each(
     for (const value of [STATEMENT.email, STATEMENT.name, STATEMENT.reference, "Agency", `href="${accountUrl}"`, `href="${polarUrl}"`]) {
       expect(html).toContain(value)
     }
+
     expect(html).not.toMatch(/\{\w+\}/u)
   },
 )

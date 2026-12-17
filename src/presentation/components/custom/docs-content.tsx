@@ -90,5 +90,6 @@ export const docsContent = {
   preload: async (path: string): Promise<void> => {
     loadedPages.set(path, await docsPageAt(path).load())
   },
+
   useContent: (page: DocsContentPage, article?: DocsArticleToc): JSX.Element => <DocsContent page={page} {...article} />,
 }

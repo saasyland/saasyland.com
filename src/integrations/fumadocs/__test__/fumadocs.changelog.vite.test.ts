@@ -127,6 +127,7 @@ describe("the changelog page", () => {
         name: "capture",
         transform: {
           filter: { id: /changelog\.[\w-]+\.mdx$/u },
+
           handler: (code) => {
             pages.push(code)
 

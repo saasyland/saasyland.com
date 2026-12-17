@@ -47,6 +47,7 @@ export const AcceptInvitationForm = ({ email, token }: AcceptInvitationFormProps
   const accept = useMutation({
     ...acceptInvitationMutation,
     onError: () => queryClient.invalidateQueries({ queryKey: INVITATION_QUERY_KEYS.DETAIL }),
+
     onSuccess: async () => {
       await finishSignIn()
       toast.success(t("pages.auth.invite.welcome", { appName: APP_NAME }))
@@ -56,6 +57,7 @@ export const AcceptInvitationForm = ({ email, token }: AcceptInvitationFormProps
   const form = useForm({
     defaultValues: { name: "", password: "" },
     listeners: { onBlur: validateOnBlur },
+
     onSubmit: ({ formApi, value }) => {
       accept.mutate(
         { ...value, token },
@@ -63,13 +65,16 @@ export const AcceptInvitationForm = ({ email, token }: AcceptInvitationFormProps
           onError: (error) => {
             if (error.message === AUTH_ERRORS.PASSWORD_COMPROMISED) {
               showFieldError(formApi, { controlId: "invite-password", field: "password", message: error.message })
+
               return
             }
+
             toast.error(errorMessage(error))
           },
         },
       )
     },
+
     validators: { onChange: formSchema },
   })
 

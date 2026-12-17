@@ -43,6 +43,7 @@ const tokenOf = (token: string): ClassToken => {
       start = index + 1
     }
   }
+
   return { utility: token.slice(start).replaceAll(IMPORTANT, ""), variants }
 }
 
@@ -58,6 +59,7 @@ const classTokenVisitor = (check: (node: ESTree.Node, tokens: readonly ClassToke
       check(node, tokensOf(node.value))
     }
   },
+
   TemplateElement: (node) => {
     if (!isTestTitle(node)) {
       check(node, tokensOf(node.value.cooked ?? node.value.raw))
@@ -74,6 +76,7 @@ const isStarting = ({ variants }: ClassToken): boolean => variants.includes(STAR
 
 const endsOn = (entry: ClassToken, tokens: readonly ClassToken[]): boolean => {
   const outer = new Set(entry.variants.filter((variant) => variant !== STARTING_VARIANT))
+
   return tokens.some(
     (token) =>
       !isStarting(token) &&
@@ -92,6 +95,7 @@ export const transitionNamesProperty = defineRule({
         }
       }
     }),
+
   meta: {
     docs: {
       description:
@@ -114,6 +118,7 @@ export const startingEndValue = defineRule({
         }
       }
     }),
+
   meta: {
     docs: {
       description: "An element that enters from a starting: translate, scale or rotate value also sets the value it ends on.",
@@ -134,18 +139,21 @@ export const noInert = defineRule({
         context.report({ messageId: "inert", node })
       }
     },
+
     CallExpression: (node) => {
       const [name] = node.arguments
       if (ATTRIBUTE_METHODS.has(nameOf(node.callee)) && name !== undefined && isInertName(name)) {
         context.report({ messageId: "inert", node })
       }
     },
+
     JSXAttribute: (node) => {
       if (nameOf(node.name) === INERT) {
         context.report({ messageId: "inert", node })
       }
     },
   }),
+
   meta: {
     docs: {
       description: "Nothing sets inert on the page: it restyles every element of the page. aria-hidden hides what an overlay covers.",

@@ -29,6 +29,7 @@ const signInSocialMock = vi.hoisted(() => vi.fn<typeof AuthClient.authClient.sig
 
 vi.mock(import("~/src/integrations/better-auth/auth.client"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return {
     ...actual,
     authClient: { ...actual.authClient, signIn: { ...actual.authClient.signIn, social: signInSocialMock } },
@@ -124,6 +125,7 @@ describe("OAuth buttons", () => {
       await fetchOptions?.onError?.(
         createErrorContext(new BetterFetchError(429, "Too Many Requests", { message: "Too many requests. Please try again later." })),
       )
+
       return { data: null, error: { message: "Too many requests. Please try again later.", status: 429, statusText: "Too Many Requests" } }
     })
 

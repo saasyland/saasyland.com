@@ -35,6 +35,7 @@ const fileField = zod
     const contentType = attachmentContentType(file.name)
     if (contentType === undefined) {
       context.addIssue({ code: "custom", input: file, message: "fileTypeUnsupported" })
+
       return zod.NEVER
     }
 

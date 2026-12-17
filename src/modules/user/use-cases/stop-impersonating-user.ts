@@ -15,7 +15,9 @@ export const stopImpersonatingUser = createServerFn({ method: "POST" })
 export const stopImpersonatingUserMutation = mutationOptions({
   mutationFn: async (_variables: void, { client }) => {
     await settleQueries(client)
+
     return stopImpersonatingUser()
   },
+
   mutationKey: USER_MUTATION_KEYS.STOP_IMPERSONATING,
 })

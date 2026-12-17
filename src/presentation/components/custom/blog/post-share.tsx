@@ -90,8 +90,10 @@ export const PostShare = (): JSX.Element => {
       await navigator.clipboard.writeText(url)
     } catch {
       toast.error(t("copyFailed"))
+
       return
     }
+
     showCopied()
     toast.success(t("copied"))
   }

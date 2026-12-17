@@ -16,12 +16,15 @@ const handleRequestError = (error: unknown): never => {
   if (isRouterControlFlow(error)) {
     throw error
   }
+
   if (error instanceof AppError) {
     throw new AppError(error.code, publicMessage(error))
   }
+
   if (error instanceof zod.ZodError) {
     throw new AppError(ERROR_CODES.VALIDATION)
   }
+
   console.error("Server function failed", error)
   throw new AppError(ERROR_CODES.INTERNAL_ERROR)
 }

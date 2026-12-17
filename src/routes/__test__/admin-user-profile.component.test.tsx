@@ -104,6 +104,7 @@ const renderProfile = async ({ sessions = SESSIONS, user = adminUser() }: { sess
     </QueryClientProvider>,
   )
   await act(() => router.load())
+
   return { invalidateQueries, router, user: userEvent.setup({ delay: null }) }
 }
 
@@ -112,6 +113,7 @@ const sessionRow = (device: string): HTMLElement => {
   if (!row) {
     throw new Error(`Missing session on ${device}`)
   }
+
   return row
 }
 
@@ -135,10 +137,12 @@ describe("user profile", () => {
 
     expect(screen.getByRole("heading", { level: 2, name: "Ada Lovelace" })).toBeVisible()
     expect(screen.getByText("ada@example.com")).toBeVisible()
+
     const details = screen.getByRole("heading", { name: labels.profile.details }).closest("[data-slot=card]")
     if (!(details instanceof HTMLElement)) {
       throw new TypeError("Missing account details")
     }
+
     expect(within(details).getByText(labels.table.headers.role).nextElementSibling).toHaveTextContent(labels.filters.role.options.customer)
     expect(within(details).getByText(labels.table.headers.status).nextElementSibling).toHaveTextContent(
       labels.filters.status.options.pending,

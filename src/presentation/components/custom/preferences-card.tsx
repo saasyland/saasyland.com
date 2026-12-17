@@ -45,9 +45,11 @@ export const PreferencesCard = (): JSX.Element => {
 
   const updatePreferences = useMutation({
     ...updatePreferencesMutation,
+
     onError: (error) => {
       toast.error(errorMessage(error))
     },
+
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: SESSION_QUERY_KEYS.CURRENT })
       toast.success(t("components.custom.preferences-card.saved"))
@@ -57,9 +59,11 @@ export const PreferencesCard = (): JSX.Element => {
   const form = useForm({
     defaultValues: { timezone },
     listeners: { onBlur: validateOnBlur },
+
     onSubmit: ({ value }) => {
       updatePreferences.mutate(value)
     },
+
     validators: { onChange: preferencesSchema },
   })
 
@@ -113,11 +117,14 @@ export const PreferencesCard = (): JSX.Element => {
                 <Button
                   onPress={() => {
                     const detected = resolveTimezone()
+
                     const supported = TIMEZONE_CODES.find((code) => resolveTimezone(code) === detected)
                     if (supported === undefined) {
                       toast.error(t("components.custom.preferences-card.timezone.unsupported", { timezone: detected }))
+
                       return
                     }
+
                     field.handleChange(supported)
                   }}
                   size="sm"

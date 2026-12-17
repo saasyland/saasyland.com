@@ -47,6 +47,7 @@ const NAMESPACE = "pages.admin.newsletter"
 
 export const Route = createFileRoute("/admin/newsletter/")({
   component: NewsletterSubscribersPage,
+
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
     const [metadata] = await Promise.all([
@@ -54,8 +55,10 @@ export const Route = createFileRoute("/admin/newsletter/")({
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
       context.queryClient.query({ ...listNewsletterSubscribersQuery, staleTime: "static" }),
     ])
+
     return { locale, metadata }
   },
+
   head: pageHead(ROUTES.ADMIN.NEWSLETTER.INDEX),
   pendingComponent: AdminNewsletterSubscribersPending,
   staticData: { namespaces: [NAMESPACE] },

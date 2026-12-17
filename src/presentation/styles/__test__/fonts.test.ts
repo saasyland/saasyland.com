@@ -9,5 +9,6 @@ it("serves the original Geist font files locally with both CSS variables", () =>
   for (const match of css.matchAll(/url\("?(?<font>\/fonts\/[^")]+)"?\)/gu)) {
     expect(existsSync(resolve(`public${match.groups?.["font"]}`))).toBe(true)
   }
+
   expect(css).toContain("font-display: swap")
 })

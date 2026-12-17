@@ -28,6 +28,7 @@ const signInAs = (role: string): void => {
 
 const idsFor = async (text: string): Promise<string[]> => {
   const hits = await executeQuery(searchOrdersQuery({ text }))
+
   return hits.map(({ id }) => id)
 }
 

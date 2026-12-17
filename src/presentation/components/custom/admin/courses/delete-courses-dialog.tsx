@@ -42,9 +42,11 @@ export const DeleteCoursesDialog = ({ courses, isOpen, onOpenChange }: DeleteCou
 
   const remove = useMutation({
     ...deleteCoursesMutation,
+
     onError: (error) => {
       toast.error(errorMessage(error))
     },
+
     onSuccess: async ({ ids }) => {
       await queryClient.invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL })
       toast.success(t("success", { count: ids.length, title }))

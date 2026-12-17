@@ -92,6 +92,7 @@ const seedMaterials = async (): Promise<void> => {
 
 const hrefsOf = async (lessonSlug: string) => {
   const { lesson: detail } = await page(lessonSlug)
+
   return detail.attachments.map(({ href }) => href)
 }
 

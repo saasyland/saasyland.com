@@ -12,6 +12,7 @@ const progressMock = vi.hoisted(() => vi.fn<() => Promise<{ completed: number; t
 
 vi.mock(import("~/src/modules/lesson-progress/use-cases/get-completed-lessons"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return { ...actual, completedLessonsQuery: { ...actual.completedLessonsQuery, queryFn: progressMock } }
 })
 

@@ -28,6 +28,7 @@ oxlint trata como errores las categorías `correctness`, `nursery`, `pedantic`, 
 | `code-style/no-undefined-branch`        | `error`                                                      | Ningún ternario con una rama `undefined` o `null`, ningún `return undefined`        |
 | `code-style/no-undefined-fallback`      | `error`                                                      | Ningún `?? undefined`                                                               |
 | `code-style/route-option-order`         | `error` en `src/routes`                                      | Las opciones de ruta por las que pasan los tipos siguen el orden de TanStack Router |
+| `code-style/statement-spacing`          | `error`                                                      | Una línea en blanco separa los pasos de una función                                 |
 | `code-style/zod-namespace-import`       | `error`                                                      | Zod se importa como `* as zod` desde `zod`                                          |
 | `performance/no-inert`                  | `error`                                                      | Nada deja la página `inert`                                                         |
 | `performance/starting-end-value`        | `error`                                                      | Un movimiento `starting:` también fija el valor en el que termina                   |
@@ -156,15 +157,56 @@ La tupla que necesita una columna o un esquema enum se construye a partir del ob
 - Una constante que usa un solo archivo se queda en ese archivo, debajo de las importaciones. Una constante que usan varios archivos va a su módulo, a `src/data` (consulta [Archivos y nomenclatura](/docs/conventions/files-and-naming)) o a `src/modules/_core/constants`. Nunca des a una constante un archivo propio.
 - Los nombres de campo de una API tipada, como `license_key_id`, son propiedades, no valores, y se siguen leyendo como acceso a propiedades.
 
+## Líneas en blanco [#blank-lines]
+
+Una línea en blanco separa los pasos de una función. `code-style/statement-spacing` la exige después de un bloque que ocupa varias líneas, antes de un `return` precedido por otras sentencias, antes de una declaración que comprueba el `if` que la sigue directamente y entre los miembros de un objeto o una clase cuando uno de ellos es un método o una función de varias líneas. `vp lint --fix` las añade. `src/server.ts`:
+
+```ts title="src/server.ts"
+export default {
+  async fetch(request: Request, env: Cloudflare.Env): Promise<Response> {
+    const url = new URL(request.url)
+    const { pathname, protocol } = url
+
+    const handler = REQUEST_HANDLERS.find(({ pathPrefix }) => pathname.startsWith(pathPrefix))
+    if (handler) {
+      return withSecurityHeaders(await handler.fetch(request), { policy: BASE_CONTENT_SECURITY_POLICY, protocol })
+    }
+
+    if (isImmutableFile(pathname)) {
+      return withSecurityHeaders(await serveImmutableFile(request, env), { policy: BASE_CONTENT_SECURITY_POLICY, protocol })
+    }
+
+    const moved = findMovedPage(pathname)
+    if (moved) {
+      return withSecurityHeaders(redirectToMovedPage(url, moved), { policy: BASE_CONTENT_SECURITY_POLICY, protocol })
+    }
+
+    const { policy, response } = await appResponse(request, env)
+    if (isSelfFramed(pathname)) {
+      return withSelfFraming(response, { policy, protocol })
+    }
+
+    return withSecurityHeaders(response, { policy, protocol })
+  },
+
+  async scheduled(controller: ScheduledController): Promise<void> {
+    await Promise.all(SCHEDULED_TASKS.filter(({ schedule }) => schedule === controller.cron).map(({ run }) => run()))
+  },
+} satisfies ExportedHandler<Cloudflare.Env>
+```
+
+La única separación que la regla no coloca es la de los hooks; consulta la sección siguiente.
+
 ## Hooks en los componentes
 
 Primero van las llamadas a hooks que devuelven un solo valor, después una línea en blanco y luego cada resultado de hook desestructurado, de modo que los valores que un componente desestructura se lean como un grupo propio. `src/presentation/components/custom/auth/sign-in-form.tsx`:
 
 ```tsx
 const t = useTranslations()
-const router = useRouter()
+const prefilledEmail = usePrefilledEmail()
 
-const { finishSignIn, redirect } = useAuthRedirect()
+const { isLastUsed } = useLastLoginMethod()
+const { failure, request: signInRequest } = useSignInRequest()
 ```
 
 Un componente llama a `useTranslations` una sola vez y llama `t` al resultado; consulta [Traducciones y contenido](/docs/conventions/translations) para saber por qué.

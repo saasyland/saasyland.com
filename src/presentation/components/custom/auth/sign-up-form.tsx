@@ -47,6 +47,7 @@ const useSignUp = () => {
 
   return useMutation({
     ...signUpWithPasswordMutation,
+
     onSuccess: async (_signedUp, { email }) => {
       await router.navigate({ search: { email, redirect }, to: ROUTES.AUTH.VERIFY_EMAIL })
       toast.success(t("successCheckEmail"))
@@ -65,6 +66,7 @@ export const SignUpForm = (): JSX.Element => {
   const form = useForm({
     defaultValues: { email: "", name: "", password: "" },
     listeners: { onBlur: validateOnBlur },
+
     onSubmit: ({ formApi, value }) => {
       setFailure(undefined)
       signUp.mutate(
@@ -73,13 +75,16 @@ export const SignUpForm = (): JSX.Element => {
           onError: (error) => {
             if (error.message === AUTH_ERRORS.PASSWORD_COMPROMISED) {
               showFieldError(formApi, { controlId: "sign-up-password", field: "password", message: error.message })
+
               return
             }
+
             setFailure(errorMessage(error))
           },
         },
       )
     },
+
     validators: { onChange: signUpWithPasswordSchema },
   })
 

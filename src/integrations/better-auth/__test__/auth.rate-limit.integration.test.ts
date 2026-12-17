@@ -13,6 +13,7 @@ const signInWithWrongPassword = async (email: string, ip: string): Promise<numbe
   const response = await auth.handler(
     postJson(`${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_IN_EMAIL}`, { email, password: "WrongPassword1!" }, { ip }),
   )
+
   return response.status
 }
 
@@ -26,6 +27,7 @@ describe("auth rate limiting", () => {
     for (let attempt = 0; attempt <= SIGN_IN_ATTEMPTS_PER_WINDOW; attempt++) {
       attempts.push(await signInWithWrongPassword(account.email, attacker))
     }
+
     const fromAnotherAddress = await signInWithWrongPassword(account.email, nextClientAddress())
 
     expect(attempts).toStrictEqual([

@@ -24,6 +24,7 @@ const renderPanel = (rows: readonly User["select"][]) => {
     .getQueryCache()
     .find({ queryKey })
     ?.setState({ dataUpdatedAt: fixtureDate.getTime() + DAY_MS })
+
   return renderAdmin(<NewestUsers />, { queryClient })
 }
 

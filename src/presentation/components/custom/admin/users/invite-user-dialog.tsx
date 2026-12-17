@@ -46,9 +46,11 @@ export const InviteUserDialog = (): JSX.Element => {
 
   const invite = useMutation({
     ...createInvitationMutation,
+
     onError: (error) => {
       toast.error(error.message === ERROR_CODES.CONFLICT ? t("invitations.feedback.conflict") : errorMessage(error))
     },
+
     onSuccess: async ({ email }) => {
       await queryClient.invalidateQueries({ queryKey: INVITATION_QUERY_KEYS.ALL })
       toast.success(t("invitations.feedback.sent", { email }))
@@ -61,9 +63,11 @@ export const InviteUserDialog = (): JSX.Element => {
   const form = useForm({
     defaultValues,
     listeners: { onBlur: validateOnBlur },
+
     onSubmit: ({ value }) => {
       invite.mutate(value)
     },
+
     validators: { onChange: invitationZodSchemas.createInvitation },
   })
 

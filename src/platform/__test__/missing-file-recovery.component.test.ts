@@ -49,6 +49,7 @@ const stylesheet = (href = STYLESHEET, attributes: Readonly<Record<string, strin
   for (const [name, value] of Object.entries(attributes)) {
     link.setAttribute(name, value)
   }
+
   setSheet(link, LOADED_SHEET)
   document.head.replaceChildren(...document.head.children, link)
 
@@ -82,6 +83,7 @@ afterEach(() => {
   for (const listener of listeners.splice(0)) {
     globalThis.removeEventListener(...listener)
   }
+
   vi.useRealTimers()
   vi.unstubAllGlobals()
   vi.restoreAllMocks()

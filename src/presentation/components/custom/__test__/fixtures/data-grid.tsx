@@ -105,6 +105,7 @@ export const headerNames = (): string[] => screen.getAllByRole("columnheader", E
 
 export const columnTexts = (name: string): string[] => {
   const index = headerNames().indexOf(name)
+
   return bodyRows().map((row) => within(row).getAllByRole("cell", EVEN_BEHIND_A_POPOVER)[index]?.textContent ?? "")
 }
 

@@ -269,26 +269,34 @@ const useGridLayout = <TData extends DataGridRow>(
   return {
     density: preferences.density ?? DATA_GRID_DENSITY.COMFORTABLE,
     isChanged: Object.keys(preferences).length > 0,
+
     onColumnOrderChange: (updater: Updater<ColumnOrderState>) => {
       update({ columnOrder: functionalUpdate(updater, columnOrder) })
     },
+
     onColumnPinningChange: (updater: Updater<ColumnPinningState>) => {
       update({ columnPinning: withFixedColumnsPinned(functionalUpdate(updater, columnPinning), NO_FIXED_COLUMNS) })
     },
+
     onColumnSizingChange: (updater: Updater<ColumnSizingState>) => {
       update({ columnSizing: functionalUpdate(updater, columnSizing) })
     },
+
     onColumnVisibilityChange: (updater: Updater<ColumnVisibilityState>) => {
       update({ columnVisibility: functionalUpdate(updater, columnVisibility) })
     },
+
     pageSize: preferences.pageSize ?? DEFAULT_PAGE_SIZE,
     reset,
+
     setDensity: (density: DataGridDensity) => {
       update({ density })
     },
+
     setPageSize: (pageSize: PageSize) => {
       update({ pageSize })
     },
+
     state: { columnOrder, columnPinning, columnSizing, columnVisibility },
   }
 }
@@ -357,29 +365,38 @@ const useGridState = (pageSize: number, setPageSize: (pageSize: PageSize) => voi
       setSearch("")
       setState((previous) => ({ ...previous, ...FIRST_PAGE, columnFilters: [], globalFilter: "" }))
     },
+
     onColumnFiltersChange: (updater: Updater<ColumnFiltersState>) => {
       setState((previous) => ({ ...previous, ...FIRST_PAGE, columnFilters: functionalUpdate(updater, previous.columnFilters) }))
     },
+
     onPaginationChange: (updater: Updater<PaginationState>) => {
       const next = functionalUpdate(updater, pagination)
+
       const size = PAGE_SIZES.find((option) => option === next.pageSize)
       if (size !== undefined && size !== pageSize) {
         setPageSize(size)
         setState((previous) => ({ ...previous, ...FIRST_PAGE }))
+
         return
       }
+
       setState((previous) => ({ ...previous, pageIndex: next.pageIndex, rowSelection: {} }))
     },
+
     onRowSelectionChange: (updater: Updater<RowSelectionState>) => {
       setState((previous) => ({ ...previous, rowSelection: functionalUpdate(updater, previous.rowSelection) }))
     },
+
     onSearch: (text: string) => {
       setSearch(text)
       searching.schedule(text)
     },
+
     onSortingChange: (updater: Updater<SortingState>) => {
       setState((previous) => ({ ...previous, ...FIRST_PAGE, sorting: functionalUpdate(updater, previous.sorting) }))
     },
+
     pagination,
     search,
     state,
@@ -408,9 +425,11 @@ const useRowOrder = <TData extends DataGridRow>(rows: readonly TData[], pageInde
   return {
     dragged,
     focused,
+
     place: (moved: readonly TData[]) => {
       setOrder({ pageIndex, rows: moved, source: rows })
     },
+
     rows: isMoved ? order.rows : rows,
     setDragged,
     setFocused,
@@ -459,47 +478,58 @@ const useRowDrag = <TData extends DataGridRow>({
     focused: order.focused,
     isDragging: () => draggedRow.current !== undefined,
     isEnabled,
+
     onDragEnd: (row, from, isDropped) => {
       const rows = draggedRows.current
       draggedRow.current = undefined
       order.setDragged(undefined)
       if (!isDropped) {
         order.place(moveRow(rows, row, from + firstRow))
+
         return
       }
+
       const index = rows.indexOf(row) - firstRow
       if (index !== from) {
         persist(row, start + index + FIRST_POSITION, index - from)
       }
     },
+
     onDragOver: (row) => {
       const dragged = draggedRow.current
       if (dragged === undefined || dragged === row) {
         return
       }
+
       draggedRows.current = moveRow(draggedRows.current, dragged, order.rows.indexOf(row))
       order.place(draggedRows.current)
     },
+
     onDragStart: (row) => {
       draggedRow.current = row
       draggedRows.current = order.rows
       order.setDragged(row)
     },
+
     onFocused: () => {
       order.setFocused(undefined)
     },
+
     onStep: (row, step) => {
       const index = order.rows.indexOf(row) + step
+
       const position = start + index - firstRow + FIRST_POSITION
       if (position < FIRST_POSITION || position > total) {
         return
       }
+
       const target = Math.floor((position - FIRST_POSITION) / pageSize)
       order.setFocused(row.id)
       order.place(moveRow(order.rows, row, Math.max(index, 0)))
       if (target !== pageIndex) {
         table.setPageIndex(target)
       }
+
       persist(row, position, step)
     },
   }
@@ -560,8 +590,10 @@ const useDataGrid = <TData extends DataGridRow>(
       if (query === undefined) {
         return Promise.resolve(table.getPrePaginatedRowModel().rows.map((row) => row.original))
       }
+
       return fetchEveryPage(queryClient, { collected: [], query, request: { ...request, pageIndex: 0 } })
     },
+
     drag,
     grid,
     layout,

@@ -264,6 +264,7 @@ export const usePolarProductColumns = (): DataGridColumn<PolarProductRow>[] => {
           header: t("headers.status"),
           meta: {
             export: ({ status }) => t(`statusLabels.${status}`),
+
             filter: {
               kind: DATA_GRID_FILTER.MULTI_SELECT,
               options: POLAR_PRODUCT_STATUSES.map((value) => ({ label: t(`statusLabels.${value}`), value })),

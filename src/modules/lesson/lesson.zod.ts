@@ -22,6 +22,7 @@ const momentTime = zod.string().transform((clock, context) => {
   const seconds = parseClock(clock)
   if (seconds === undefined || seconds > LESSON_KEY_MOMENT_MAX_SECONDS) {
     context.addIssue({ code: "custom", input: clock, message: "timeInvalid" })
+
     return zod.NEVER
   }
 

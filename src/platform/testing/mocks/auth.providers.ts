@@ -22,6 +22,7 @@ const BREACHED_RANGE_LINE = `${BREACHED_PASSWORD_SHA1.slice(HASH_PREFIX_LENGTH)}
 export const haveIBeenPwnedApi = {
   origin: "https://api.pwnedpasswords.com",
   reset: () => {},
+
   respond: (request: Request) => {
     const prefix = RANGE_PATH.exec(new URL(request.url).pathname)?.groups?.["prefix"]
     if (request.method !== "GET" || prefix === undefined) {
@@ -30,7 +31,9 @@ export const haveIBeenPwnedApi = {
         response: new Response(null, { status: HTTP_STATUS.NOT_FOUND }),
       }
     }
+
     const lines = BREACHED_PASSWORD_SHA1.startsWith(prefix) ? [BREACHED_RANGE_LINE] : []
+
     return new Response([...lines, PADDING_LINE].join(LINE_BREAK))
   },
 } satisfies ProviderDouble
@@ -57,11 +60,14 @@ const refuse = (request: Request, status: number) => ({
 export const githubLogin = {
   origin: "https://github.com",
   reset: () => {},
+
   respond: async (request: Request) => {
     if (request.method !== "POST" || new URL(request.url).pathname !== GITHUB_TOKEN_PATH) {
       return refuse(request, HTTP_STATUS.NOT_FOUND)
     }
+
     const body = new URLSearchParams(await request.text())
+
     const code = body.get("code") ?? ""
     if (
       body.get("client_id") !== env.AUTH_GITHUB_CLIENT_ID ||
@@ -70,6 +76,7 @@ export const githubLogin = {
     ) {
       return Response.json({ error: "bad_verification_code" })
     }
+
     return Response.json({ access_token: code, scope: GITHUB_SCOPES, token_type: "bearer" })
   },
 } satisfies ProviderDouble
@@ -77,14 +84,17 @@ export const githubLogin = {
 export const githubApi = {
   origin: "https://api.github.com",
   reset: () => {},
+
   respond: (request: Request) => {
     if (request.method === "GET" && new URL(request.url).pathname === REPOSITORY_PATH) {
       return Response.json({ stargazers_count: GITHUB_TEST_STAR_COUNT })
     }
+
     const identity = githubTestIdentity(request.headers.get("authorization")?.replace(BEARER_PREFIX, "") ?? "")
     if (request.method !== "GET" || identity === undefined) {
       return refuse(request, HTTP_STATUS.UNAUTHORIZED)
     }
+
     const { pathname } = new URL(request.url)
     if (pathname === "/user") {
       return Response.json({
@@ -95,9 +105,11 @@ export const githubApi = {
         name: identity.name,
       })
     }
+
     if (pathname === "/user/emails") {
       return Response.json([{ email: identity.email, primary: true, verified: identity.verified, visibility: "public" }])
     }
+
     return refuse(request, HTTP_STATUS.NOT_FOUND)
   },
 } satisfies ProviderDouble
@@ -119,6 +131,7 @@ const encodeSegment = (value: object): string => base64Url(new TextEncoder().enc
 
 const codeChallengeOf = async (verifier: string): Promise<string> => {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))
+
   return base64Url(new Uint8Array(digest))
 }
 
@@ -135,6 +148,7 @@ const googleIdToken = ({ email, name, sub }: GoogleGrant): string => {
     name,
     sub,
   }
+
   return `${encodeSegment(UNSECURED_JWT_HEADER)}.${encodeSegment(claims)}.`
 }
 
@@ -149,10 +163,12 @@ const answersGrant = async (body: URLSearchParams, grant: GoogleGrant): Promise<
 export const googleOAuth = {
   origin: "https://oauth2.googleapis.com",
   reset: () => {},
+
   respond: async (request: Request) => {
     if (request.method !== "POST" || new URL(request.url).pathname !== GOOGLE_TOKEN_PATH) {
       return refuse(request, HTTP_STATUS.NOT_FOUND)
     }
+
     const body = new URLSearchParams(await request.text())
     if (!isGoogleClient(body)) {
       return {
@@ -160,6 +176,7 @@ export const googleOAuth = {
         response: Response.json({ error: "invalid_client" }, { status: HTTP_STATUS.UNAUTHORIZED }),
       }
     }
+
     const grant = googleTestGrant(body.get("code") ?? "")
     if (grant === undefined || !(await answersGrant(body, grant))) {
       return {
@@ -167,6 +184,7 @@ export const googleOAuth = {
         response: Response.json({ error: "invalid_grant" }, { status: HTTP_STATUS.BAD_REQUEST }),
       }
     }
+
     return Response.json({
       access_token: crypto.randomUUID(),
       expires_in: GOOGLE_TOKEN_LIFETIME_SECONDS,

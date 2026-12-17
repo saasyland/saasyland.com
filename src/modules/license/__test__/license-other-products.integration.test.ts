@@ -55,6 +55,7 @@ const EVERY_EVENT_ACKNOWLEDGED = [HTTP_STATUS.OK, HTTP_STATUS.OK, HTTP_STATUS.OK
 const deliver = async (type: models.WebhookEventType, data: models.BenefitGrantWebhook | models.Order): Promise<number> => {
   const { body, headers } = signedPolarWebhook({ data, secret: env.POLAR_WEBHOOK_SECRET, type })
   const response = await auth.handler(new Request(WEBHOOKS_URL, { body, headers, method: "POST" }))
+
   return response.status
 }
 
@@ -65,6 +66,7 @@ const buyLicense = async () => {
   await deliver(LICENSE_WEBHOOK_EVENTS.onOrderPaid, order)
   const grant = grantPolarLicenseKey(order)
   await deliver(LICENSE_WEBHOOK_EVENTS.onBenefitGrantCreated, grant)
+
   return { buyer, grant }
 }
 
@@ -72,6 +74,7 @@ const buyStarterKit = (buyer: Buyer): models.Order => createPolarOrder({ externa
 
 const deliverEveryEventOf = async (paid: models.Order): Promise<number[]> => {
   const grant = grantPolarLicenseKey(paid)
+
   return [
     await deliver(POLAR_WEBHOOK_EVENT.ORDER_CREATED, paid),
     await deliver(POLAR_WEBHOOK_EVENT.ORDER_PAID, paid),
@@ -86,6 +89,7 @@ const licencesOf = (buyer: Buyer) => db.select().from(license).where(eq(license.
 const copyOf = async (buyer: Buyer, orderId: string) => {
   actAs(buyer)
   const { orders } = await executeQuery(currentOrdersQuery)
+
   return orders.find(({ id }) => id === orderId)
 }
 

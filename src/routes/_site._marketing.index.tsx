@@ -30,6 +30,7 @@ const LandingPage = (): JSX.Element => (
 
 export const Route = createFileRoute("/_site/_marketing/")({
   component: LandingPage,
+
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
     const values = {
@@ -40,8 +41,10 @@ export const Route = createFileRoute("/_site/_marketing/")({
       loadPageMetadata({ locale, namespace: LANDING_NAMESPACE, values }),
       preloadLandingSections({ locale, queryClient: context.queryClient }),
     ])
+
     return { locale, metadata }
   },
+
   head: pageHead(ROUTES.HOME),
   pendingComponent: HomePending,
   staticData: { namespaces: LANDING_NAMESPACES, underHeader: true },

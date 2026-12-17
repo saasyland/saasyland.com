@@ -52,6 +52,7 @@ export const HighlightGroup = ({ children, className, element = "div", name, sty
     if (event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)) {
       return
     }
+
     setFocused(undefined)
   }
 
@@ -109,16 +110,20 @@ export const HighlightItem = ({ children, className, contentClassName, id, isDis
   const enter = (): void => {
     if (isDisabled) {
       setHovered(undefined)
+
       return
     }
+
     setHovered(id)
   }
 
   const focus = (event: FocusEvent<HTMLElement>): void => {
     if (isDisabled || event.currentTarget.querySelector(":focus-visible") === null) {
       setFocused(undefined)
+
       return
     }
+
     setFocused(id)
   }
 

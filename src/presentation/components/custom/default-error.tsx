@@ -26,6 +26,7 @@ export const DefaultError = ({ error }: ErrorComponentProps): JSX.Element => {
 
     if (!isStaleBuildError(error)) {
       showError()
+
       return
     }
 
@@ -33,6 +34,7 @@ export const DefaultError = ({ error }: ErrorComponentProps): JSX.Element => {
       const destination = router.history.location.href
       if (claimReload(destination)) {
         void router.navigate({ href: destination, ignoreBlocker: true, reloadDocument: true, replace: true })
+
         return
       }
 

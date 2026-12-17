@@ -41,6 +41,7 @@ const KEY_MASK = "•"
 
 const CHANGE_TIER_TAGS = {
   email: CONTACT_EMAIL,
+
   mail: (chunks: ReactNode) => (
     <a className={LINK_CLASSNAME} href={`mailto:${CONTACT_EMAIL}`}>
       {chunks}

@@ -7,6 +7,7 @@ export const controlTimers = (): ReturnType<typeof userEvent.setup> => {
   onTestFinished(() => {
     vi.useRealTimers()
   })
+
   return userEvent.setup({ advanceTimers: vi.advanceTimersByTime, delay: null })
 }
 

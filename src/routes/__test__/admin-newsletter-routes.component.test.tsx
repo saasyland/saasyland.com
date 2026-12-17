@@ -94,6 +94,7 @@ const exportedLines = async (user: ReturnType<typeof userEvent.setup>): Promise<
   await waitFor(() => {
     expect(download.downloadFile).toHaveBeenCalledOnce()
   })
+
   return vi.mocked(download.downloadFile).mock.calls[0]?.[0].content.replace("﻿", "").trim().split("\r\n") ?? []
 }
 
@@ -113,6 +114,7 @@ const renderSubscribers = (rows: readonly NewsletterSubscriber["listRow"][]) => 
     rows: [...rows],
     total: rows.length,
   })
+
   return renderAdminPage(SubscribersRoute.options.component, { path: ROUTES.ADMIN.NEWSLETTER.INDEX, queryClient })
 }
 
@@ -121,6 +123,7 @@ const renderIssues = (rows: readonly NewsletterIssue["listRow"][]) => {
   queryClient.setQueryData(getNewsletterIssuesQuery.queryKey, { rows: [...rows], total: rows.length })
   queryClient.setQueryData(getNewsletterIssuesPageQuery({ pageSize: MAX_PAGE_SIZE }).queryKey, { rows: [...rows], total: rows.length })
   vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
+
   return renderAdminPage(IssuesRoute.options.component, { path: ROUTES.ADMIN.NEWSLETTER.ISSUES, queryClient })
 }
 
@@ -130,6 +133,7 @@ const renderCompose = (recipients: number) => {
   vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
   const rendered = renderAdminPage(ComposeRoute.options.component, { path: ROUTES.ADMIN.NEWSLETTER.COMPOSE, queryClient })
   const navigate = vi.spyOn(rendered.router, "navigate").mockResolvedValue()
+
   return { ...rendered, navigate, user: userEvent.setup({ delay: null }) }
 }
 

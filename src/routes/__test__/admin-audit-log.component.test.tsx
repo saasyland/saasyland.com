@@ -80,6 +80,7 @@ const renderAuditLog = (rows: readonly AuditLog["listRow"][]) => {
   const queryClient = adminQueryClient()
   queryClient.setQueryData(getAuditLogQuery.queryKey, { rows: [...rows], total: rows.length })
   queryClient.setQueryData(getAuditLogPageQuery({ pageSize: MAX_PAGE_SIZE }).queryKey, { rows: [...rows], total: rows.length })
+
   return renderAdminPage(AuditLogRoute.options.component, { path: "/admin/users/audit-log", queryClient })
 }
 

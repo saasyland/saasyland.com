@@ -1,6 +1,7 @@
 export const extractTotpSecret = (totpUri: string): string => {
   try {
     const url = new URL(totpUri)
+
     return url.searchParams.get("secret") ?? totpUri
   } catch {
     return totpUri

@@ -103,9 +103,11 @@ const AttachmentRow = ({ attachment }: { readonly attachment: Attachment }): JSX
 
   const remove = useMutation({
     ...deleteLessonAttachmentMutation,
+
     onError: (error) => {
       toast.error(errorMessage(error))
     },
+
     onSuccess: () => queryClient.invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL }),
   })
 
@@ -175,10 +177,12 @@ const MaterialList = ({ lesson }: { readonly lesson: Course["editorLesson"] }): 
 
   const save = useMutation({
     ...moveLessonAttachmentMutation,
+
     onError: (error) => {
       setOrder(undefined)
       toast.error(errorMessage(error))
     },
+
     onSettled: () => queryClient.invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL }),
     scope: { id: lesson.id },
   })
@@ -190,6 +194,7 @@ const MaterialList = ({ lesson }: { readonly lesson: Course["editorLesson"] }): 
       attachments
         .filter((attachment) => keys.has(attachment.id))
         .map((attachment) => ({ [CONTENT_TYPE.PLAIN_TEXT]: localize(attachment.title, getCurrentLocale()) })),
+
     onReorder: ({ keys, target }) => {
       const moved = attachments.filter((attachment) => keys.has(attachment.id))
       const rest = attachments.filter((attachment) => !keys.has(attachment.id))
@@ -200,6 +205,7 @@ const MaterialList = ({ lesson }: { readonly lesson: Course["editorLesson"] }): 
         save.mutate({ attachmentId: attachment.id, position: rows.indexOf(attachment) + FIRST_POSITION })
       }
     },
+
     renderDropIndicator: (target) => (
       <DropIndicator className={({ isDropTarget }) => cn("h-0.5 rounded-full", { "bg-ring": isDropTarget })} target={target} />
     ),

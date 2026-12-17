@@ -36,6 +36,7 @@ vi.mock(import("~/src/modules/user/use-cases/update-preferences"), () => ({
 }))
 vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return { ...actual, getCurrentSessionQuery: { ...actual.getCurrentSessionQuery, queryFn: sessionRequest } }
 })
 
@@ -63,6 +64,7 @@ const renderCard = () => {
     </IntlProvider>,
     { queryClient },
   )
+
   return { ...result, user: userEvent.setup({ delay: null }) }
 }
 

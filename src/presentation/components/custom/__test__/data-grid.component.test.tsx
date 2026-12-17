@@ -60,6 +60,7 @@ const pinnedCells = (): string[] =>
 
 const downloaded = (): string => {
   const [call] = vi.mocked(download.downloadFile).mock.calls.at(-1) ?? []
+
   return call?.content ?? ""
 }
 
@@ -442,6 +443,7 @@ describe("data grid row order", () => {
       for (const row of [second, second, first, first]) {
         fireEvent.dragEnter(row ?? document.body, transfer("none"))
       }
+
       fireEvent.dragEnd(dragSourceOf(2), transfer("move"))
     })
 

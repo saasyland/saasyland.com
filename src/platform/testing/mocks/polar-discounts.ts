@@ -49,6 +49,7 @@ const polarDiscountAmount = (discount: models.Discount, amount: number): number 
   if ("basis_points" in discount) {
     return Math.floor((amount * discount.basis_points) / BASIS_POINTS_PER_WHOLE)
   }
+
   return Math.min(amount, discount.amounts[POLAR_PRICE_CURRENCY] ?? 0)
 }
 
@@ -56,8 +57,10 @@ export const discountedPolarCheckout = (checkout: models.Checkout, code: string)
   if (!checkout.allow_discount_codes) {
     throw new Error(`Polar refuses discount code ${code}: checkout ${checkout.id} does not allow discount codes`)
   }
+
   const discount = found(polarDiscountByCode(code), "discount with code", code)
   const discountAmount = polarDiscountAmount(discount, checkout.amount)
+
   return {
     ...checkout,
     discount_amount: discountAmount,
@@ -71,8 +74,10 @@ export const orderDiscount = (checkout: models.Checkout): Partial<models.Order> 
   if (checkout.discount_id === null) {
     return {}
   }
+
   const discount = found(polarDiscountOf(checkout.discount_id), "discount", checkout.discount_id)
   const net = checkout.amount - checkout.discount_amount
+
   return {
     discount,
     discount_amount: checkout.discount_amount,
@@ -129,8 +134,10 @@ const listDiscounts = (request: Request) => {
   if (!query.success) {
     return invalid("query", zod.prettifyError(query.error))
   }
+
   const { limit, page } = query.data
   const items = [...discounts.values()].toSorted((first, second) => first.name.localeCompare(second.name))
+
   return respond(HTTP_STATUS.OK, {
     items: items.slice((page - 1) * limit, page * limit),
     pagination: { max_page: Math.max(1, Math.ceil(items.length / limit)), total_count: items.length },
@@ -142,12 +149,15 @@ const createDiscount = async (request: Request) => {
   if (!body.success) {
     return invalid("body", zod.prettifyError(body.error))
   }
+
   const taken = [...discounts.values()].some(({ code }) => code?.toLowerCase() === body.data.code.toLowerCase())
   if (taken) {
     return invalid("body", `the code ${body.data.code} is taken`)
   }
+
   const discount = polarDiscountFrom(env.POLAR_ORGANIZATION_ID, body.data)
   discounts.set(discount.id, discount)
+
   return respond(HTTP_STATUS.CREATED, discount)
 }
 
@@ -155,6 +165,7 @@ const deleteDiscount = (_request: Request, match: URLPatternResult) => {
   if (!discounts.delete(resourceId(match))) {
     return notFound()
   }
+
   return respond(HTTP_STATUS.NO_CONTENT)
 }
 

@@ -33,8 +33,10 @@ it("prints every row of the head start with its layers and hours, then the total
     for (const layer of layers) {
       expect(row.getByText(layer)).toBeVisible()
     }
+
     expect(row.getByText(`${String(low)} to ${String(high)}`)).toBeVisible()
   }
+
   expect(
     within(rows.at(-1) ?? document.body).getByText(`${String(HEAD_START_LOW_HOURS)} to ${String(HEAD_START_HIGH_HOURS)}`),
   ).toBeVisible()

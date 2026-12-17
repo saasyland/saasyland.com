@@ -42,6 +42,7 @@ const setup = () => {
     { router },
   )
   result.queryClient.setQueryData(["private-session"], { userId: "user-1" })
+
   return { ...result, clearCache, navigate, user: userEvent.setup({ delay: null }) }
 }
 
@@ -73,6 +74,7 @@ describe("two-factor verification", () => {
     if (mode === "backup") {
       await user.click(screen.getByRole("button", { name: labels.useBackupCode }))
     }
+
     await user.click(screen.getByRole("button", { name: labels.submit }))
     expect(await screen.findByRole("alert")).toBeVisible()
     expect(screen.getByLabelText(mode === "backup" ? labels.backupCode : labels.code)).toHaveAttribute("aria-invalid", "true")
@@ -90,6 +92,7 @@ describe("two-factor verification", () => {
       if (mode === "backup") {
         await user.click(screen.getByRole("button", { name: labels.useBackupCode }))
       }
+
       await user.type(screen.getByLabelText(mode === "backup" ? labels.backupCode : labels.code), mode === "backup" ? backupCode : code)
       await user.tab()
       await user.click(screen.getByRole("button", { name: labels.submit }))
@@ -119,6 +122,7 @@ describe("two-factor verification", () => {
     if (mode === "backup") {
       await user.click(screen.getByRole("button", { name: labels.useBackupCode }))
     }
+
     await user.type(screen.getByLabelText(mode === "backup" ? labels.backupCode : labels.code), mode === "backup" ? backupCode : code)
     await user.click(screen.getByRole("button", { name: labels.submit }))
     expect(await screen.findByRole("alert")).toHaveTextContent(errorsMessages.codes.INTERNAL_ERROR)

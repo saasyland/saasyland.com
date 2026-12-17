@@ -90,6 +90,7 @@ const productUpdateSchema = zod.strictObject({
 
 const withBenefit = (product: PolarProduct): models.Product => {
   const benefit = licenseKeyBenefits.get(product.id)
+
   return polarProduct(env.POLAR_ORGANIZATION_ID, product, benefit === undefined ? [] : [benefit])
 }
 
@@ -98,11 +99,13 @@ const listProducts = (request: Request) => {
   if (!query.success) {
     return invalid("query", zod.prettifyError(query.error))
   }
+
   const { is_archived: archived, limit, page } = query.data
   const items = [...products.values()]
     .filter(({ isArchived = false }) => archived === undefined || isArchived === archived)
     .toSorted((first, second) => first.name.localeCompare(second.name))
     .map((product) => withBenefit(product))
+
   return respond(HTTP_STATUS.OK, {
     items: items.slice((page - 1) * limit, page * limit),
     pagination: { max_page: Math.max(1, Math.ceil(items.length / limit)), total_count: items.length },
@@ -116,6 +119,7 @@ const createProduct = async (request: Request) => {
   if (!body.success) {
     return invalid("body", zod.prettifyError(body.error))
   }
+
   const { description, name, prices, visibility } = body.data
   const [price] = prices
   const product: PolarProduct = {
@@ -127,19 +131,23 @@ const createProduct = async (request: Request) => {
     ...(visibility !== undefined && { visibility }),
   }
   products.set(product.id, product)
+
   return productReply(HTTP_STATUS.CREATED, product)
 }
 
 const updateProduct = async (request: Request, match: URLPatternResult) => {
   const productId = resourceId(match)
+
   const body = productUpdateSchema.safeParse(await request.json())
   if (!body.success) {
     return invalid("body", zod.prettifyError(body.error))
   }
+
   const product = products.get(productId)
   if (product === undefined) {
     return notFound()
   }
+
   const { description, is_archived: isArchived, name, visibility } = body.data
   const updated: PolarProduct = {
     ...product,
@@ -149,6 +157,7 @@ const updateProduct = async (request: Request, match: URLPatternResult) => {
     ...(visibility !== undefined && visibility !== null && { visibility }),
   }
   products.set(productId, updated)
+
   return productReply(HTTP_STATUS.OK, updated)
 }
 

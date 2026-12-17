@@ -72,6 +72,7 @@ describe("serveSitemapIndex", () => {
       expect(response.headers.get("content-type")).toBe(SITEMAP_CONTENT_TYPE)
       expect(response.headers.get("cache-control")).toBe(SITEMAP_CACHE_CONTROL)
     }
+
     expect(await head.text()).toBe("")
   })
 

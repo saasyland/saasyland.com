@@ -49,6 +49,7 @@ const renderForm = (props: { defaultValues?: WithdrawalStatementFields; onSubmit
     </IntlProvider>,
     { queryClient },
   )
+
   return userEvent.setup({ delay: null })
 }
 
@@ -99,6 +100,7 @@ describe("withdrawal form", () => {
     for (const value of Object.values(STATEMENT)) {
       expect(screen.getByText(value, { selector: "dd" })).toBeInTheDocument()
     }
+
     expect(screen.getByText(t("receipt.acknowledged", { email: STATEMENT.email }))).toBeInTheDocument()
     const next = matchedText(t("receipt.next", { days: REFUND_TERMS.REIMBURSEMENT_DAYS }))
     expect(screen.getByText(next)).toBeInTheDocument()

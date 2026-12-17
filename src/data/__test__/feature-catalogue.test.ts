@@ -82,6 +82,7 @@ const menuPlacements = (entries: readonly string[]): MenuPlacement[] => {
       placements.push({ separator, slug: entry })
     }
   }
+
   return placements
 }
 
@@ -103,6 +104,7 @@ describe("the feature catalogue", () => {
     for (const group of FEATURE_CATALOGUE) {
       expect(group.features.map(({ id }) => id)).toStrictEqual(Object.keys(catalogue.groups[group.id].features))
     }
+
     expect(FEATURES.map(({ id }) => id).toSorted(codeUnitOrder)).toStrictEqual(Object.keys(page.features).toSorted(codeUnitOrder))
   })
 

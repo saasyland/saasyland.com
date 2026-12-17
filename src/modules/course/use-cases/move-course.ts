@@ -31,6 +31,7 @@ export const moveCourse = createServerFn({ method: "POST" })
     if (first !== undefined) {
       await db.batch([first, ...rest])
     }
+
     return { courseId }
   })
 

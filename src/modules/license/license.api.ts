@@ -245,6 +245,7 @@ export const licenseApiHandlers = {
 
       if (current !== undefined) {
         await recordFirstUse("activatedAt", { credentials, records })
+
         return apiResponse(API_ENDPOINT.ACTIVATE, HTTP_STATUS.OK, { activationId: current.id, license: summary(tier, machines.length) })
       }
 

@@ -99,12 +99,14 @@ const createRouterAt = (path: string) => {
   const router = getRouter()
   router.options.context.queryClient.setDefaultOptions({ queries: { retry: false } })
   router.update({ context: router.options.context, history: createMemoryHistory({ initialEntries: [path] }) })
+
   return router
 }
 
 const load = async (path: string) => {
   const router = createRouterAt(path)
   await router.load()
+
   return router
 }
 
@@ -113,6 +115,7 @@ const captureBlogPostLoad = async (path: string) => {
   if (typeof loader !== "function") {
     throw new TypeError("Blog posts must have a loader")
   }
+
   const capture = vi.fn(loader)
   BlogPostRoute.options.loader = capture
   try {
@@ -120,15 +123,18 @@ const captureBlogPostLoad = async (path: string) => {
   } finally {
     BlogPostRoute.options.loader = loader
   }
+
   const input = capture.mock.calls[0]?.[0]
   if (!input) {
     throw new Error("Blog loader was not called")
   }
+
   return { input, loader }
 }
 
 const loadNotes = async (path: string, locale: SupportedLocale) => {
   const router = await load(path)
+
   return router.options.context.queryClient.getQueryData(landingNotesQuery(locale).queryKey)
 }
 

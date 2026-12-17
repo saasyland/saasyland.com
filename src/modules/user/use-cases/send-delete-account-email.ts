@@ -28,6 +28,7 @@ export const sendDeleteAccountEmail = async ({
 }): Promise<void> => {
   if (!(await withinRecipientRateLimit({ kind: USER_EMAIL_PURPOSE.DELETE_ACCOUNT, recipient: user.email }))) {
     console.warn("[email] account deletion email not sent: the recipient reached the hourly limit")
+
     return
   }
 

@@ -150,11 +150,13 @@ describe("course access through a licence", () => {
     for (const viewer of VIEWERS) {
       await openEveryLesson(viewer, ["boundaries", "sessions"])
     }
+
     expect(await firstLessons()).toStrictEqual([])
 
     for (const viewer of VIEWERS) {
       await openEveryLesson(viewer, ["billing"])
     }
+
     vi.setSystemTime(LATER)
     for (const viewer of VIEWERS) {
       await openEveryLesson(viewer, ["coverage", "billing"])

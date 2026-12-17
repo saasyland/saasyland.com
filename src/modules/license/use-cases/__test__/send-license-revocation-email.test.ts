@@ -50,6 +50,7 @@ const onlyEmail = () => {
   if (email === undefined) {
     throw new Error(`No email was sent to ${RECIPIENT}`)
   }
+
   return { ...email, subject: spaced(email.subject), text: spaced(email.html) }
 }
 
@@ -87,6 +88,7 @@ describe("the refund notice", () => {
     for (const href of [ROUTES.APP.LICENSE, ROUTES.LICENCE, ROUTES.REFUNDS].map((path) => `${ORIGIN}${path}`)) {
       expect(email.html).toContain(`href="${href}"`)
     }
+
     expect(email.text).toContain(`If the button does not work, open this link:<br/><a href="${ORIGIN}${ROUTES.APP.LICENSE}"`)
     expect(email.html).toContain(`href="mailto:${CONTACT_EMAIL}"`)
   })

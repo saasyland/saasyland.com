@@ -21,6 +21,7 @@ const translateAuthApiError = (error: unknown): never => {
   if (isAPIError(error)) {
     throw new AppError(ERROR_CODES.AUTH_API_ERROR, authErrorKey(error))
   }
+
   throw error
 }
 
@@ -36,12 +37,15 @@ export const authorized = (permission?: Permission) =>
       if (!session) {
         throw new AppError(ERROR_CODES.UNAUTHORIZED)
       }
+
       if (permission && !hasPermission({ permission, role: session.user.role })) {
         throw new AppError(ERROR_CODES.FORBIDDEN)
       }
+
       if (permission && lacksStaffTwoFactor(session.user)) {
         throw new AppError(ERROR_CODES.TWO_FACTOR_REQUIRED)
       }
+
       return next({ context: { auth: session } })
     })
 
@@ -52,5 +56,6 @@ export const withRateLimit = (kind: string, { max, window }: { readonly max: num
       if (!(await withinRateLimit({ key: `${kind}:${clientAddress(context.requestHeaders)}`, limit: max, windowSeconds: window }))) {
         throw new AppError(ERROR_CODES.TOO_MANY_REQUESTS)
       }
+
       return next()
     })

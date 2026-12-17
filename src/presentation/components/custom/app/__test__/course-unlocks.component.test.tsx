@@ -50,6 +50,7 @@ const render = (ui: ReactElement, courses?: Course["catalogue"]["courses"]) => {
   if (courses !== undefined) {
     queryClient.setQueryData(CATALOGUE_KEY, { courses, viewer: { mustConfirmEmail: false, signedIn: true, unlocked: false } })
   }
+
   return renderWithRouter(
     <IntlProvider
       formats={I18N.FORMATS}

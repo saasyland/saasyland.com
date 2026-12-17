@@ -122,6 +122,7 @@ export const createBlogRouter = ({
   Object.assign(BlogIndexRoute.options, {
     getParentRoute: () => BlogRoute,
     id: "/",
+
     loader: (): BlogIndexData => ({
       featured: [],
       latest: [],
@@ -133,11 +134,13 @@ export const createBlogRouter = ({
       updated: [],
       ...index,
     }),
+
     path: "/",
   })
   Object.assign(BlogArchiveRoute.options, {
     getParentRoute: () => BlogRoute,
     id: "/page/$page",
+
     loader: (): BlogArchiveData => ({
       blogTitle: pagesBlogMessages.metadata.title,
       listed: posts,
@@ -150,11 +153,13 @@ export const createBlogRouter = ({
       total: BLOG_ARCHIVE.PAGE_SIZE + posts.length,
       ...archive,
     }),
+
     path: "/page/$page",
   })
   Object.assign(BlogPostRoute.options, {
     getParentRoute: () => BlogRoute,
     id: "/$",
+
     loader: (): typeof BlogPostRoute.types.loaderData => ({
       author: pageAuthor(post.author),
       locale,
@@ -162,11 +167,13 @@ export const createBlogRouter = ({
       posts: rail,
       section: pagesBlogMessages.metadata.title,
     }),
+
     path: "/$",
   })
   Object.assign(AuthorRoute.options, {
     getParentRoute: () => MarketingRoute,
     id: "/authors/$author",
+
     loader: (): AuthorData => ({
       author: BLOG_AUTHOR.PIOTR_BOROWIECKI,
       description: pagesBlogMessages.authors[BLOG_AUTHOR.PIOTR_BOROWIECKI].description,
@@ -175,10 +182,12 @@ export const createBlogRouter = ({
       title: pagesBlogMessages.author.metaTitle,
       ...author,
     }),
+
     path: "/authors/$author",
   })
   const blog = BlogRoute.addChildren([BlogIndexRoute, BlogArchiveRoute, BlogPostRoute])
   const site = SiteRoute.addChildren([MarketingRoute.addChildren([blog, AuthorRoute])])
+
   return createRouter({
     context: { queryClient },
     defaultPendingMinMs: 0,
@@ -221,6 +230,7 @@ export const renderBlog = async ({
     </QueryClientProvider>,
   )
   await act(() => router.load())
+
   return router
 }
 
@@ -231,6 +241,7 @@ export const section = (element: HTMLElement, selector: "aside" | "section"): HT
   if (!container) {
     throw new Error(`Missing ${selector}`)
   }
+
   return container
 }
 
@@ -258,6 +269,7 @@ export const prepareBlogTestEnvironment = (): void => {
     for (const router of routers) {
       router.options.context.queryClient.clear()
     }
+
     routers.length = 0
     vi.restoreAllMocks()
     vi.unstubAllGlobals()

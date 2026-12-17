@@ -46,6 +46,7 @@ const affiliatesPageWith = async (program: FeatureStatus) => {
   vi.resetModules()
   vi.doMock(import("~/src/data/affiliates"), async (importOriginal) => ({ ...(await importOriginal()), AFFILIATE_PROGRAM: program }))
   const { Route } = await import("~/src/routes/_site._marketing.affiliates")
+
   const Page = Route.options.component
   if (Page === undefined) {
     throw new Error("The affiliates route has no page component")
@@ -90,10 +91,12 @@ const renderPrivacy = async ({ locale, program }: { locale: SupportedLocale; pro
   vi.resetModules()
   vi.doMock(import("~/src/data/affiliates"), async (importOriginal) => ({ ...(await importOriginal()), AFFILIATE_PROGRAM: program }))
   const { Route } = await import("~/src/routes/_site._marketing.privacy")
+
   const Page = Route.options.component
   if (Page === undefined) {
     throw new Error("The privacy route has no page component")
   }
+
   const t = createTranslator({ locale, messages: privacyMessagesSchema.parse(getTestMessages(locale)).pages.legal.privacy })
   const copy = t("sections.cookies.body", {
     cookieDays: AFFILIATE_TERMS.COOKIE_DAYS,
@@ -122,6 +125,7 @@ it.each(I18N.SUPPORTED_LOCALES)("renders every legal document completely in %s",
     if (Page === undefined) {
       throw new Error(`The ${document} route has no page component`)
     }
+
     const view = renderWithRouter(
       <IntlProvider locale={locale} messages={messages}>
         <Page />

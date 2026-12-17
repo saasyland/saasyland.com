@@ -77,8 +77,10 @@ export const CourseActions = ({ row }: { readonly row: CourseRow }): JSX.Element
       await navigator.clipboard.writeText(link.href)
     } catch {
       toast.error(t("copyFailed"))
+
       return
     }
+
     toast.success(t("copied"))
   }
 
@@ -155,6 +157,7 @@ export const useCourseColumns = (): DataGridColumn<CourseRow>[] => {
           header: t("table.headers.kind"),
           meta: {
             export: ({ kind }) => t(`form.kinds.${kind}`),
+
             filter: {
               kind: DATA_GRID_FILTER.MULTI_SELECT,
               options: COURSE_KINDS.map((value) => ({ label: t(`form.kinds.${value}`), value })),
@@ -167,6 +170,7 @@ export const useCourseColumns = (): DataGridColumn<CourseRow>[] => {
           header: t("table.headers.status"),
           meta: {
             export: ({ status }) => t(`form.statuses.${status}`),
+
             filter: {
               kind: DATA_GRID_FILTER.MULTI_SELECT,
               options: COURSE_STATUSES.map((value) => ({ label: t(`form.statuses.${value}`), value })),

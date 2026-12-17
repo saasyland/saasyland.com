@@ -88,14 +88,17 @@ export const Route = createFileRoute("/auth/sign-in")({
   }),
   beforeLoad: redirectIfSignedIn,
   component: SignInPage,
+
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
     const [metadata] = await Promise.all([
       loadPageMetadata({ locale, namespace: NAMESPACE }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
     ])
+
     return { locale, metadata }
   },
+
   head: pageHead(ROUTES.AUTH.SIGN_IN),
   pendingComponent: SignInPending,
   staticData: { namespaces: [NAMESPACE] },

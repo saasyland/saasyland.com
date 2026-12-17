@@ -91,6 +91,7 @@ export const useNewsletterIssueColumns = (): DataGridColumn<IssueRow>[] => {
           header: t("table.status"),
           meta: {
             export: ({ status }) => t(`status.${status}`),
+
             filter: {
               kind: DATA_GRID_FILTER.MULTI_SELECT,
               options: NEWSLETTER_ISSUE_STATUSES.map((value) => ({ label: t(`status.${value}`), value })),

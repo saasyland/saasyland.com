@@ -26,6 +26,7 @@ export const ACTIVATION_TIMEOUT_MS = 60_000
 
 const EMAIL_TAGS = {
   email: CONTACT_EMAIL,
+
   mail: (chunks: ReactNode) => (
     <a
       className="font-medium text-foreground underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
@@ -81,6 +82,7 @@ export const CheckoutActivation = ({ checkoutId, tier }: CheckoutActivationProps
     const timeoutId = globalThis.setTimeout(() => {
       setHasTimedOut(true)
     }, ACTIVATION_TIMEOUT_MS)
+
     return () => {
       globalThis.clearTimeout(timeoutId)
     }

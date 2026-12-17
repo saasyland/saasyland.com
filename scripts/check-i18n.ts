@@ -78,12 +78,14 @@ const checkLocaleParity = (): boolean => {
 
   if (problems.length === 0) {
     process.stdout.write(`✅ Translation keys are in sync across ${I18N.SUPPORTED_LOCALES.join(", ")}.\n`)
+
     return true
   }
 
   process.stderr.write("\n❌ Translation locale parity check failed.\n\n")
   process.stderr.write(`${problems.join("\n")}\n\n`)
   process.stderr.write(`Update messages/{locale}/*.json so every locale matches ${SOURCE_LOCALE} keys exactly.\n\n`)
+
   return false
 }
 
@@ -112,6 +114,7 @@ const hasMessage = (messages: AbstractIntlMessages, key: string): boolean => {
     if (node === undefined || typeof node === "string") {
       return false
     }
+
     node = node[segment]
   }
 
@@ -131,12 +134,14 @@ const checkStaticKeys = (usage: TranslationUsage): boolean => {
 
   if (missing.length === 0) {
     process.stdout.write("✅ Every static translation key resolves in the namespace of its translator.\n")
+
     return true
   }
 
   process.stderr.write("\n❌ Translation keys do not resolve in the namespace of their translator.\n\n")
   process.stderr.write(`${missing.join("\n")}\n\n`)
   process.stderr.write(`Add the key to messages/${SOURCE_LOCALE}/*.json, or read it with a translator of the namespace that holds it.\n\n`)
+
   return false
 }
 
@@ -210,6 +215,7 @@ const checkUnusedKeys = (usage: TranslationUsage): boolean => {
 
   if (unused.length === 0) {
     process.stdout.write("✅ Every translation key is rendered by the application.\n")
+
     return true
   }
 
@@ -217,6 +223,7 @@ const checkUnusedKeys = (usage: TranslationUsage): boolean => {
   const unusedList = unused.map((key) => `  ${key}`).join("\n")
   process.stderr.write(`${unusedList}\n\n`)
   process.stderr.write("Delete them from messages/{locale}/*.json in every locale, or render them.\n\n")
+
   return false
 }
 
@@ -236,12 +243,14 @@ const checkHeadingPunctuation = (usage: TranslationUsage): boolean => {
     process.stdout.write(
       "✅ Every heading of a marketing page ends a sentence, and no title, label, link, button or reference heading does.\n",
     )
+
     return true
   }
 
   process.stderr.write("\n❌ Headings and labels that break the punctuation rule.\n\n")
   process.stderr.write(`${problems.join("\n")}\n\n`)
   process.stderr.write("See https://saasyland.com/docs/conventions/translations#headings for the rule.\n\n")
+
   return false
 }
 

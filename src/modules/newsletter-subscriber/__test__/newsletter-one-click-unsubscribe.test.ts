@@ -31,11 +31,13 @@ const postTo = async (url: string) => {
     }),
   })
   assert(response instanceof Response)
+
   return response
 }
 
 const statusOf = async () => {
   const [row] = await db.select().from(newsletterSubscriber).where(eq(newsletterSubscriber.id, "one-click"))
+
   return row
 }
 

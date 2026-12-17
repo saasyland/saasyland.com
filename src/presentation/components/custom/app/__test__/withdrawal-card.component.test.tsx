@@ -29,6 +29,7 @@ const submitMock = vi.hoisted(() => vi.fn<NonNullable<typeof submitWithdrawalMut
 
 vi.mock(import("~/src/modules/withdrawal/use-cases/get-withdrawal-contract"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return { ...actual, withdrawalContractQuery: { ...actual.withdrawalContractQuery, queryFn: contractMock } }
 })
 vi.mock(import("~/src/modules/withdrawal/use-cases/submit-withdrawal"), () => ({
@@ -66,6 +67,7 @@ const renderCard = (value: Withdrawal["contract"] | undefined) => {
     </IntlProvider>,
     { queryClient },
   )
+
   return { ...view, user: userEvent.setup({ delay: null }) }
 }
 
@@ -102,10 +104,12 @@ describe("withdrawal card", () => {
     renderCard(contract({ eligibility }))
 
     const heading = screen.getByRole("heading", { level: 2, name: card.title })
+
     const shown = heading.closest<HTMLElement>("[data-slot=card]")
     if (shown === null) {
       throw new Error("The withdrawal heading is outside a card")
     }
+
     expect(within(shown).getByText(contractLine)).toBeInTheDocument()
     expect(within(shown).getByText(matchedText(text))).toBeInTheDocument()
     expect(within(shown).getByRole("button", { name: card.open })).toHaveTextContent("Withdraw from contract here")

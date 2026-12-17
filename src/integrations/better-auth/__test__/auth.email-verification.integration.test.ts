@@ -26,6 +26,7 @@ const A_MINUTE_MS = 60_000
 
 const verificationRequest = (email: string, callbackURL: string): Request => {
   const query = new URLSearchParams({ callbackURL, token: emailToken(email, ROUTES.AUTH.VERIFY_EMAIL) })
+
   return browserRequest(`${ROUTES.API.AUTH.VERIFY_EMAIL}?${query}`)
 }
 
@@ -93,9 +94,11 @@ const signInFrom = async (account: { email: string; password: string }, referer:
   if (referer !== undefined) {
     request.headers.set("referer", referer)
   }
+
   vi.mocked(getRequest).mockReturnValue(request)
   const response = await auth.handler(request)
   await flushWaitUntil()
+
   return response
 }
 

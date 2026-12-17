@@ -20,6 +20,7 @@ const renderToaster = (): void => {
 
 const toastsReading = async (text: string): Promise<HTMLElement[]> => {
   await screen.findAllByText(text)
+
   return screen.getAllByRole("listitem").filter((item) => item.textContent === text)
 }
 

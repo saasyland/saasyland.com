@@ -28,6 +28,7 @@ export const sendVerifyEmail = async ({
 }): Promise<void> => {
   if (!(await withinRecipientRateLimit({ kind: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL, recipient: user.email }))) {
     console.warn("[email] verification email not sent: the recipient reached the hourly limit")
+
     return
   }
 

@@ -76,11 +76,13 @@ const renderOrder = async (polar: Order["polarDetail"]["polar"], role: string = 
     </QueryClientProvider>,
   )
   await act(() => router.load())
+
   return { invalidateQueries, user: userEvent.setup({ delay: null }) }
 }
 
 const openRefund = async (user: ReturnType<typeof userEvent.setup>): Promise<HTMLElement> => {
   await user.click(screen.getByRole("button", { name: copy.open }))
+
   return screen.findByRole("dialog", { name: copy.title })
 }
 

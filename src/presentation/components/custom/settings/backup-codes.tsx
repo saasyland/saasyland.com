@@ -30,8 +30,10 @@ export const BackupCodes = ({ backupCodes, onDone }: BackupCodesProps): JSX.Elem
       await navigator.clipboard.writeText(backupCodes.join("\n"))
     } catch {
       toast.error(t("copyFailed"))
+
       return
     }
+
     toast.success(t("codesCopied"))
   }
 

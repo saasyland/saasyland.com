@@ -190,6 +190,7 @@ describe("uploadBusinessLogo", () => {
     vi.spyOn(env.MEDIA, "put").mockImplementation(async (key, value, options) => {
       keys.push(key)
       await removeProfile()
+
       return put(key, value, options)
     })
 

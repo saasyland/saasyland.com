@@ -39,6 +39,7 @@ const unlinkMock = vi.hoisted(() => vi.fn<NonNullable<typeof UnlinkAccountUseCas
 
 vi.mock(import("~/src/integrations/better-auth/auth.client"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return { ...actual, authClient: { ...actual.authClient, linkSocial: linkSocialMock } }
 })
 vi.mock(import("~/src/modules/account/use-cases/unlink-account"), () => ({
@@ -54,10 +55,12 @@ const UNLINKED: Unlinked = { status: true }
 const rowOf = (provider: string): HTMLElement => {
   const rows = screen.getAllByRole("listitem").filter((row) => within(row).queryByText(provider) !== null)
   expect(rows).toHaveLength(1)
+
   const [row] = rows
   if (row === undefined) {
     throw new Error(`No row shows ${provider}`)
   }
+
   return row
 }
 
@@ -69,6 +72,7 @@ const connectLabel = (provider: string): string => labels.connectLabel.replace("
 const linkErrorContext = (): ErrorContext => {
   const body = { code: LINK_ERROR_CODE, message: LINK_ERROR_CODE }
   const error = Object.assign(new BetterFetchError(HTTP_STATUS.BAD_REQUEST, "Bad Request", body), body)
+
   return {
     error,
     request: {
@@ -172,6 +176,7 @@ describe("connecting a provider", () => {
   it("reports a connection the server refuses", async () => {
     linkSocialMock.mockImplementationOnce(async ({ fetchOptions }) => {
       await fetchOptions?.onError?.(linkErrorContext())
+
       return {
         data: null,
         error: { code: LINK_ERROR_CODE, message: LINK_ERROR_CODE, status: HTTP_STATUS.BAD_REQUEST, statusText: "Bad Request" },

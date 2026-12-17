@@ -28,6 +28,7 @@ export const searchLessons = createServerFn({ method: "GET" })
       .where(or(anyTranslationContains(lesson.title, data.text), containsText(lesson.slug, data.text)))
       .orderBy(asc(course.position), asc(lesson.position), asc(lesson.id))
       .limit(SEARCH_HITS_LIMIT)
+
     return rows.map((row) => ({
       detail: localize(row.course, data.locale),
       id: row.id,

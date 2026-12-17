@@ -288,6 +288,7 @@ export const TranslationsSheet = <TText extends string>({ children, fields, lang
                 onChange={(isSelected) => {
                   if (!isSelected) {
                     setShown(undefined)
+
                     return
                   }
 

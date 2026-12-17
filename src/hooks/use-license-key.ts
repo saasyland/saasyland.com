@@ -12,6 +12,7 @@ export const useLicenseKey = () => {
     const timeoutId = globalThis.setTimeout(() => {
       setHasWaited(true)
     }, LICENSE_KEY_WAIT_MS)
+
     return () => {
       globalThis.clearTimeout(timeoutId)
     }
@@ -23,6 +24,7 @@ export const useLicenseKey = () => {
     isDelayed: hasWaited && data.key === null,
     isRefetching,
     key: data.key,
+
     retry: () => {
       void refetch()
     },

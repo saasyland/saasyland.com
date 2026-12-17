@@ -17,6 +17,7 @@ const isReadable = (path: string): Promise<boolean> =>
 
 export const seedLocalCurriculum = async (file: string = COURSE_CURRICULUM_FILE): Promise<string> => {
   const { applyCourseImport, importSummary, planCourseImport, readCourseDocument } = await import("~/src/modules/course/course.transfer")
+
   const read = readCourseDocument(await readFile(file, "utf8"))
   if (!("document" in read)) {
     throw new Error(`${file} is not a course file this version can import: ${JSON.stringify(read.problems)}`)

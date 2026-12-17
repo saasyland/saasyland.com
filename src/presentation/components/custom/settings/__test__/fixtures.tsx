@@ -84,6 +84,7 @@ const settingsQueryClient = ({
   queryClient.setQueryData(getCurrentSessionQuery.queryKey, session)
   queryClient.setQueryData(listAccountsQuery.queryKey, [...accounts])
   seed?.(queryClient)
+
   return queryClient
 }
 

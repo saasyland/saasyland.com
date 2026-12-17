@@ -55,6 +55,7 @@ const callerOf = (node: ESTree.Node, parents: ReadonlyMap<ESTree.Node, ESTree.No
   if (parent?.type === "CallExpression" && parent.callee.type === "Identifier" && parent.callee.name === CALLER.USE_SERVER_FN) {
     return CALLER.USE_SERVER_FN
   }
+
   for (let ancestor = parent; ancestor !== undefined; ancestor = parents.get(ancestor)) {
     if (ancestor.type === "Property" && ancestor.key.type === "Identifier" && QUERY_CALLERS.has(ancestor.key.name)) {
       return ancestor.key.name

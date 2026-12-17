@@ -11,9 +11,11 @@ const CLIENT_CALL_MESSAGE =
 const context = () => ({
   contextAfterGlobalMiddlewares: {},
   executedRequestMiddlewares: new Set(),
+
   getRouter: () => {
     throw new Error("This test exercises a server function, not route rendering")
   },
+
   handlerType: "serverFn" as const,
   request: getRequest(),
   startOptions: {},
@@ -26,15 +28,18 @@ export const withTestRpc = (builder: unknown): unknown => {
   if (typeof builder !== "function") {
     return builder
   }
+
   return new Proxy(builder, {
     get(target, property, receiver) {
       const value: unknown = Reflect.get(target, property, receiver)
       if (typeof value !== "function") {
         return value
       }
+
       if (property === "handler") {
         return (handler: unknown) => {
           const compiled: { serverFunction?: ServerFunction } = {}
+
           const serverFunction: unknown = Reflect.apply(value, target, [
             (options: unknown) => runWithStartContext(context(), () => compiled.serverFunction?.__executeServer(options)),
             handler,
@@ -42,13 +47,17 @@ export const withTestRpc = (builder: unknown): unknown => {
           if (!isServerFunction(serverFunction)) {
             return Object.assign(() => Promise.reject(new Error(CLIENT_CALL_MESSAGE)), serverFunction)
           }
+
           compiled.serverFunction = serverFunction
+
           return Object.assign((options: unknown) => runWithStartContext(context(), () => serverFunction(options)), serverFunction)
         }
       }
+
       if (BUILDER_METHODS.has(property)) {
         return (...args: unknown[]) => withTestRpc(Reflect.apply(value, target, args))
       }
+
       return value
     },
   })

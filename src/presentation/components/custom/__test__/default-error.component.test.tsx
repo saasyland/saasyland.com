@@ -24,6 +24,7 @@ const renderFailure = (failure: "root" | "loader" | "render") => {
         await queryClient.query(query)
       }
     },
+
     component: () => (
       <>
         <nav aria-label="Workspace">
@@ -39,11 +40,13 @@ const renderFailure = (failure: "root" | "loader" | "render") => {
   const index = createRoute({
     component: Page,
     getParentRoute: () => root,
+
     loader: async () => {
       if (failure === "loader") {
         await queryClient.query(query)
       }
     },
+
     path: "/",
   })
   const other = createRoute({ component: () => <p>Other content</p>, getParentRoute: () => root, path: "/$" })
@@ -60,6 +63,7 @@ const renderFailure = (failure: "root" | "loader" | "render") => {
       <RouterProvider router={router} />
     </IntlProvider>,
   )
+
   return { error, load, log }
 }
 
@@ -94,6 +98,7 @@ const renderStaleBuild = (loadFailure: Error) => {
       <RouterProvider router={router} />
     </IntlProvider>,
   )
+
   return { navigate, router }
 }
 

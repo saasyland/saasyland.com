@@ -52,12 +52,14 @@ export const createGitRepository = (): GitRepository => {
 
       return clone
     },
+
     cloneWithoutTrees: () => {
       git(path, ["config", "uploadpack.allowFilter", "true"])
       git(tmpdir(), ["clone", "--quiet", "--filter=tree:0", "--no-checkout", `file://${path}`, treeless])
 
       return treeless
     },
+
     commit: (subject, committedAt) => {
       git(path, ["add", "--all"])
       git(path, ["commit", "--quiet", "--allow-empty", `--message=${subject}`], {
@@ -67,13 +69,17 @@ export const createGitRepository = (): GitRepository => {
 
       return git(path, ["rev-parse", "HEAD"])
     },
+
     path,
+
     removeFile: (file) => {
       rmSync(join(path, file))
     },
+
     tag: (name) => {
       git(path, ["tag", name])
     },
+
     writeFile: (file, source) => {
       mkdirSync(dirname(join(path, file)), { recursive: true })
       writeFileSync(join(path, file), source)

@@ -107,6 +107,7 @@ const authorMessagesSchema = zod.object({
 
 export const Route = createFileRoute("/_site/_marketing/authors/$author")({
   component: AuthorPage,
+
   loader: async ({ context, params }) => {
     const locale = getCurrentLocale()
     const { data: author, success } = authorSchema.safeParse(params.author)
@@ -135,6 +136,7 @@ export const Route = createFileRoute("/_site/_marketing/authors/$author")({
       title: t("author.metaTitle", { name: BLOG_AUTHORS[author].name }),
     }
   },
+
   head: ({ loaderData, match }) => {
     if (isNotFound(match.error) || loaderData === undefined) {
       return notFoundHead(getCurrentLocale())
@@ -148,6 +150,7 @@ export const Route = createFileRoute("/_site/_marketing/authors/$author")({
       type: "profile",
     })
   },
+
   pendingComponent: AuthorPending,
   staticData: { namespaces: [NAMESPACE] },
 })

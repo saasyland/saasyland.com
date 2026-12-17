@@ -22,6 +22,7 @@ const fetchStarsMock = vi.hoisted(() => vi.fn<() => Promise<number>>())
 
 vi.mock(import("~/src/integrations/github/github.star-query"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return { ...actual, starCountQuery: { ...actual.starCountQuery, queryFn: fetchStarsMock } }
 })
 
@@ -38,6 +39,7 @@ const load = async (path: string) => {
   router.options.context.queryClient.setDefaultOptions({ queries: { retry: false } })
   router.update({ context: router.options.context, history: createMemoryHistory({ initialEntries: [path] }) })
   await router.load()
+
   return router
 }
 

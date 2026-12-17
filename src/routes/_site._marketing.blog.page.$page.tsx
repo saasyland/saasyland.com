@@ -72,6 +72,7 @@ const archiveMessagesSchema = zod.object({ archive: zod.object({ pageDescription
 
 export const Route = createFileRoute("/_site/_marketing/blog/page/$page")({
   component: BlogArchivePage,
+
   loader: async ({ context, params }) => {
     const locale = getCurrentLocale()
     const [metadata, messages, index] = await Promise.all([
@@ -110,6 +111,7 @@ export const Route = createFileRoute("/_site/_marketing/blog/page/$page")({
       total: index.length,
     }
   },
+
   head: ({ loaderData, match }) => {
     if (isNotFound(match.error) || loaderData === undefined) {
       return notFoundHead(getCurrentLocale())
@@ -122,6 +124,7 @@ export const Route = createFileRoute("/_site/_marketing/blog/page/$page")({
       sequence: blogArchiveSequence(loaderData),
     })
   },
+
   pendingComponent: BlogArchivePending,
   staticData: { namespaces: [NAMESPACE] },
 })

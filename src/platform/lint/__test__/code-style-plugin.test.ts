@@ -4,6 +4,7 @@ import {
   noUndefinedBranch,
   noUndefinedFallback,
   routeOptionOrder,
+  statementSpacing,
   zodNamespaceImport,
 } from "~/src/platform/lint/code-style-plugin"
 import { createRuleTester } from "~/src/platform/testing/lib/rule-tester"
@@ -165,5 +166,81 @@ tester.run("route-option-order", routeOptionOrder, {
     'export const Route = createFileRoute("/a")({ ...shared, loader: () => ({}), headers: () => ({}), head: () => ({}) })',
     "const options = { head: () => ({}), loader: () => ({}) }",
     'const result = configure("/a")({ head: () => ({}), loader: () => ({}) })',
+  ],
+})
+
+const afterBlock = { messageId: "afterBlock" }
+const beforeChecked = { messageId: "beforeChecked" }
+const beforeReturn = { messageId: "beforeReturn" }
+const betweenMembers = { messageId: "betweenMembers" }
+
+tester.run("statement-spacing", statementSpacing, {
+  invalid: [
+    {
+      code: "const route = (path) => {\n  if (path === '/') {\n    home()\n  }\n  other()\n}",
+      errors: [afterBlock],
+      output: "const route = (path) => {\n  if (path === '/') {\n    home()\n  }\n\n  other()\n}",
+    },
+    {
+      code: "for (const item of items) {\n  add(item)\n}\ndone()",
+      errors: [afterBlock],
+      output: "for (const item of items) {\n  add(item)\n}\n\ndone()",
+    },
+    {
+      code: "const total = (items) => {\n  const sum = items.reduce(add, 0)\n  return sum\n}",
+      errors: [beforeReturn],
+      output: "const total = (items) => {\n  const sum = items.reduce(add, 0)\n\n  return sum\n}",
+    },
+    {
+      code: "const serve = (url) => {\n  const { pathname } = url\n  const handler = find(pathname)\n  if (handler) {\n    run(handler)\n  }\n}",
+      errors: [beforeChecked],
+      output:
+        "const serve = (url) => {\n  const { pathname } = url\n\n  const handler = find(pathname)\n  if (handler) {\n    run(handler)\n  }\n}",
+    },
+    {
+      code: "const worker = {\n  fetch() {\n    return respond()\n  },\n  scheduled() {\n    return run()\n  },\n}",
+      errors: [betweenMembers],
+      output: "const worker = {\n  fetch() {\n    return respond()\n  },\n\n  scheduled() {\n    return run()\n  },\n}",
+    },
+    {
+      code: "const handlers = {\n  onOpen: () => {\n    open()\n  },\n  label: 'open',\n}",
+      errors: [betweenMembers],
+      output: "const handlers = {\n  onOpen: () => {\n    open()\n  },\n\n  label: 'open',\n}",
+    },
+    {
+      code: "class Page {\n  open() {\n    go()\n  }\n  close() {\n    leave()\n  }\n}",
+      errors: [betweenMembers],
+      output: "class Page {\n  open() {\n    go()\n  }\n\n  close() {\n    leave()\n  }\n}",
+    },
+    {
+      code: "switch (kind) {\n  case 'a':\n    log(kind)\n    return 1\n}",
+      errors: [beforeReturn],
+      output: "switch (kind) {\n  case 'a':\n    log(kind)\n\n    return 1\n}",
+    },
+    {
+      code: "class Cache {\n  static {\n    if (ready) {\n      load()\n    }\n    start()\n  }\n}",
+      errors: [afterBlock],
+      output: "class Cache {\n  static {\n    if (ready) {\n      load()\n    }\n\n    start()\n  }\n}",
+    },
+    {
+      code: "if (ready) {\n  start()\n}\n// https://example.com/why\nfinish()",
+      errors: [afterBlock],
+      output: "if (ready) {\n  start()\n}\n\n// https://example.com/why\nfinish()",
+    },
+  ],
+  valid: [
+    "const read = (value) => {\n  return value\n}",
+    "const total = (items) => {\n  const sum = items.reduce(add, 0)\n\n  return sum\n}",
+    "if (ready) start()\nfinish()",
+    "if (ready) {\n  start()\n}\n\nfinish()",
+    "const first = () => {\n  const value = read()\n  if (value) {\n    use(value)\n  }\n}",
+    "const pick = () => {\n  const a = read()\n  const b = load()\n  if (ready) {\n    use(a, b)\n  }\n}",
+    "const resolve = (request) => {\n  const url = new URL(request.url)\n  const { pathname } = url\n\n  if (ignored(pathname)) {\n    skip()\n  }\n}",
+    "const point = {\n  x: 1,\n  y: {\n    z: 2,\n  },\n}",
+    "const pair = { add: (a, b) => a + b, sub: (a, b) => a - b }",
+    "const actions = {\n  open: () => go(),\n  close: () => leave(),\n}",
+    "class Point {\n  x = 0\n  y = 0\n}",
+    "switch (kind) {\n  case 'a':\n    return 1\n}",
+    "const run = () => { step(); return done() }",
   ],
 })

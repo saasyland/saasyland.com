@@ -36,6 +36,7 @@ vi.mock(import("~/src/modules/lesson/lesson.access"), async (importOriginal) => 
 
 vi.mock(import("~/src/modules/course/use-cases/get-course-showcase"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return {
     ...actual,
     courseShowcaseQuery: (input: Course["getCourseShowcase"]) => ({ ...actual.courseShowcaseQuery(input), queryFn: loadShowcase }),

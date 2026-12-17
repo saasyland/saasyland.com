@@ -103,6 +103,7 @@ interface SlotText {
 const SLOT_TEXTS: readonly SlotText[] = [
   {
     name: TIER_PRICE_SLOT.PRICE,
+
     text: (value, locale) =>
       LICENSE_TIERS.filter((tier) => tier === value).map((tier) =>
         new Intl.NumberFormat(locale, tierPriceFormat(DEFAULT_CURRENCY_CODE)).format(TIER_PRICES[tier]),
@@ -110,6 +111,7 @@ const SLOT_TEXTS: readonly SlotText[] = [
   },
   {
     name: TIER_PRICE_SLOT.HOURS,
+
     text: (value, locale) =>
       LICENSE_TIERS.filter((tier) => tier === value).map((tier) =>
         new Intl.NumberFormat(locale, TIER_HOURS_FORMAT).format(priceInHours(TIER_PRICES[tier])),
@@ -181,16 +183,19 @@ const INLINE: Partial<Record<string, (element: Element, context: Context) => str
 
     return href === undefined || text.length === 0 || context.heading === true ? text : `[${text}](${absoluteUrl(href, context)})`
   },
+
   b: emphasis("**"),
   br: () => LINE_SEPARATOR,
   code: (element) => inlineCode(textOf(element).replaceAll(WHITESPACE, " ")),
   em: emphasis("*"),
   i: emphasis("*"),
+
   img: (element, context) => {
     const source = attribute(element, "src")
 
     return source === undefined ? "" : `![${attribute(element, "alt") ?? ""}](${absoluteUrl(source, context)})`
   },
+
   input: (element) => (attribute(element, "checked") === undefined ? "[ ] " : "[x] "),
   strong: emphasis("**"),
 }
@@ -272,6 +277,7 @@ const blocksOf = (nodes: readonly Node[], context: Context): string[] => {
     if (text.length > 0) {
       blocks.push(text)
     }
+
     phrase = ""
   }
 
@@ -287,6 +293,7 @@ const blocksOf = (nodes: readonly Node[], context: Context): string[] => {
       phrase += inline(node, context)
     }
   }
+
   flush()
 
   return blocks

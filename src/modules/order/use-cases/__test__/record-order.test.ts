@@ -35,6 +35,7 @@ const REFUNDED_AT = "2026-11-17T09:00:00.000Z"
 const createAccount = async (): Promise<string> => {
   const id = crypto.randomUUID()
   await db.insert(user).values({ email: `${id}@example.test`, id, name: "Buyer" })
+
   return id
 }
 
@@ -46,6 +47,7 @@ const placedOrder = (externalId: string | null): models.Order => {
     product: PRODUCT,
     status: POLAR_ORDER_STATUS.PENDING,
   })
+
   return { ...placed, created_at: PLACED_AT }
 }
 
@@ -61,6 +63,7 @@ const refunded = (placed: models.Order): models.Order => ({
 
 const storedOrder = async (id: string) => {
   const [row] = await db.select().from(order).where(eq(order.id, id))
+
   return row
 }
 

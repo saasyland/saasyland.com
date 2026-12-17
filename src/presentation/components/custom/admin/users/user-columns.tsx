@@ -112,6 +112,7 @@ export const useUserColumns = (): DataGridColumn<AdminUser>[] => {
         header: t("table.headers.role"),
         meta: {
           export: ({ role }) => (isRole(role) ? t(`filters.role.options.${role}`) : role),
+
           filter: {
             kind: DATA_GRID_FILTER.MULTI_SELECT,
             options: ROLE_VALUES.map((value) => ({ label: t(`filters.role.options.${value}`), value })),
@@ -125,6 +126,7 @@ export const useUserColumns = (): DataGridColumn<AdminUser>[] => {
         id: "status",
         meta: {
           export: (row) => t(`filters.status.options.${getUserStatus(row)}`),
+
           filter: {
             kind: DATA_GRID_FILTER.MULTI_SELECT,
             options: USER_STATUSES.map((value) => ({ label: t(`filters.status.options.${value}`), value })),

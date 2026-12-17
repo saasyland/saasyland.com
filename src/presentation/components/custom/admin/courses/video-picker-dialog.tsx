@@ -59,6 +59,7 @@ const DeleteUnusedVideo = ({ video }: { readonly video: LibraryVideo }): JSX.Ele
   const remove = useMutation({
     ...deleteVideoMutation,
     onError: (error) => toast.error(errorMessage(error)),
+
     onSuccess: async () => {
       await invalidate()
       toast.success(t("deleted", { title: video.title }))
@@ -148,6 +149,7 @@ const VideoList = ({ lesson, onUsed }: { readonly lesson: Course["editorLesson"]
   const replace = useMutation({
     ...replaceLessonVideoMutation,
     onError: (error) => toast.error(errorMessage(error)),
+
     onSuccess: async () => {
       await invalidate()
       toast.success(t("used"))

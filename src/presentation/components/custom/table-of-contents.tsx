@@ -40,6 +40,7 @@ const measure = (list: HTMLElement, items: readonly TableOfContentsItem[]): Meas
   const sections = items.flatMap((_, link): Section[] => {
     const anchor = anchors.item(link)
     const id = decodeURIComponent(anchor.hash.slice(1))
+
     const heading = document.querySelector(`#${CSS.escape(id)}`)
     if (heading === null) {
       return []

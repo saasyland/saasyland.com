@@ -121,6 +121,7 @@ const dragWithKeyboard = async (
       expect(document.activeElement).toHaveAttribute("aria-label", target)
     })
   }
+
   await user.keyboard("{Enter}")
 }
 

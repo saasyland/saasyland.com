@@ -180,6 +180,7 @@ const exportedValuesOf = (file: string): ExportedValue[] =>
     if (statement.type !== "ExportNamedDeclaration" || statement.declaration === null) {
       return []
     }
+
     const { declaration } = statement
     if (declaration.type === "VariableDeclaration") {
       return declaration.declarations.flatMap((declarator) =>

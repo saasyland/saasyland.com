@@ -35,6 +35,7 @@ export const VITE_PLUGINS: readonly VitePlugins[] = [
         }),
       ]
     },
+
     vitest: false,
   },
   { load: fumadocsVitePlugins, vitest: false },
@@ -44,6 +45,7 @@ export const VITE_PLUGINS: readonly VitePlugins[] = [
 
       return [contentIndexes()]
     },
+
     vitest: true,
   },
   {
@@ -52,20 +54,25 @@ export const VITE_PLUGINS: readonly VitePlugins[] = [
 
       return [changelogPages()]
     },
+
     vitest: false,
   },
   {
     load: async () => {
       const { devWarmup } = await import("./src/platform/dev-warmup.vite.ts")
+
       return [devWarmup()]
     },
+
     vitest: false,
   },
   {
     load: async () => {
       const { devSiteIcons } = await import("./src/platform/dev-site-icons.vite.ts")
+
       return [devSiteIcons()]
     },
+
     vitest: false,
   },
   { load: tailwindcssVitePlugins, vitest: false },
@@ -83,6 +90,7 @@ export const VITE_PLUGINS: readonly VitePlugins[] = [
                 if (isWorkspaceRoute(routeId)) {
                   return [["loader", "component"], ["errorComponent"], ["notFoundComponent"]]
                 }
+
                 return [["component"], ["loader"], ["errorComponent"], ["notFoundComponent"]]
               },
             },
@@ -91,6 +99,7 @@ export const VITE_PLUGINS: readonly VitePlugins[] = [
         }),
       ]
     },
+
     vitest: false,
   },
   {
@@ -99,6 +108,7 @@ export const VITE_PLUGINS: readonly VitePlugins[] = [
 
       return [viteReact()]
     },
+
     vitest: true,
   },
   { load: zodVitePlugins, vitest: false },
@@ -109,6 +119,7 @@ export const VITE_PLUGINS: readonly VitePlugins[] = [
 
       return [deployedWorker()]
     },
+
     vitest: false,
   },
   { load: polarVitePlugins, vitest: false },
@@ -326,6 +337,7 @@ const lint = {
     "code-style/no-multiline-ternary": "error",
     "code-style/no-undefined-branch": "error",
     "code-style/no-undefined-fallback": "error",
+    "code-style/statement-spacing": "error",
     "code-style/zod-namespace-import": "error",
     "typescript/no-explicit-any": "error",
     ...lintExceptionsIn(LINT_SCOPE.ALL),

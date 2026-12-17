@@ -20,9 +20,11 @@ const CoursesPage = (): JSX.Element => {
 
   const move = useMutation({
     ...moveCourseMutation,
+
     onError: (error) => {
       toast.error(errorMessage(error))
     },
+
     onSettled: () => queryClient.invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL }),
     scope: COURSE_ORDER_SCOPE,
   })
@@ -65,6 +67,7 @@ const NAMESPACE = "pages.admin.courses"
 
 export const Route = createFileRoute("/admin/courses/")({
   component: CoursesPage,
+
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
     const [metadata] = await Promise.all([
@@ -72,8 +75,10 @@ export const Route = createFileRoute("/admin/courses/")({
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
       context.queryClient.query({ ...getCoursesQuery, staleTime: "static" }),
     ])
+
     return { locale, metadata }
   },
+
   head: pageHead(ROUTES.ADMIN.COURSES.INDEX),
   pendingComponent: AdminCoursesPending,
   staticData: { namespaces: [NAMESPACE] },
@@ -91,11 +96,14 @@ Uma página cujo título vem de um registro aguarda esse registro e monta o seu 
 ```tsx title="src/routes/admin.courses.$courseId.tsx"
 export const Route = createFileRoute("/admin/courses/$courseId")({
   component: CourseEditorPage,
+
   loader: async ({ context, params }) => {
     const locale = getCurrentLocale()
     const data = await context.queryClient.query(courseEditorQuery({ courseId: params.courseId })).catch(rethrowAsNotFound)
+
     return { locale, pathname: `${ROUTES.ADMIN.COURSES.INDEX}/${data.course.id}`, title: localize(data.course.title, locale) }
   },
+
   head: recordHead(ROUTES.ADMIN.COURSES.INDEX),
   pendingComponent: AdminCourseEditorPending,
 })
@@ -114,14 +122,17 @@ Uma página cujas seções secundárias esperam por dados mais lentos, como o ca
     for (const { prefetch } of [...DASHBOARD_STATS, ...DASHBOARD_CHARTS].filter(({ permission }) => permits(permission))) {
       void prefetch(context.queryClient, period).catch(noop)
     }
+
     for (const { prefetch } of DASHBOARD_PANELS.filter(({ permission }) => permits(permission))) {
       void prefetch(context.queryClient).catch(noop)
     }
+
     const [metadata] = await Promise.all([
       loadPageMetadata({ locale, namespace: NAMESPACE }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
       TimeSeriesBars.preload?.(),
     ])
+
     return { locale, metadata }
   },
 ```

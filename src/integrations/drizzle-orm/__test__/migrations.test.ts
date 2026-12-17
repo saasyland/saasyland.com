@@ -56,6 +56,7 @@ const databaseBefore = (migration: string): DatabaseSync => {
     .toSorted(codeUnitOrder)) {
     database.exec(migrationSql(file))
   }
+
   return database
 }
 
@@ -236,6 +237,7 @@ describe("the migration that adds the course content", () => {
         })),
       ])
     }
+
     expect(rowOf(database, "course", EXISTING_COURSE.id)).toStrictEqual({
       ...rowsBefore.course,
       icon: COURSE_ICON.BOOK_OPEN,

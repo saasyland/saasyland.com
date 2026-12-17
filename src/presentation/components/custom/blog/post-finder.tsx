@@ -359,6 +359,7 @@ const PostFinder = ({ locale, posts }: PostFinderProps): JSX.Element => {
   const searchFor = (value: string): void => {
     if (value.trim().length === 0) {
       finder.update({ q: undefined })
+
       return
     }
 

@@ -46,6 +46,7 @@ const DELETED = {
 
 const idsOf = async (input: AuditLog["getAuditLog"]): Promise<string[]> => {
   const { rows } = await executeQuery(getAuditLogPageQuery(input))
+
   return rows.map(({ id }) => id)
 }
 

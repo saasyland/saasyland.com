@@ -33,6 +33,7 @@ let nextFrame = 0
 const requestFrame = vi.fn((callback: FrameRequestCallback) => {
   nextFrame += 1
   frames.set(nextFrame, callback)
+
   return nextFrame
 })
 
@@ -69,6 +70,7 @@ const resize = (): void => {
   for (const callback of resizeCallbacks) {
     callback([], OBSERVER)
   }
+
   flushFrames()
 }
 
@@ -96,6 +98,7 @@ const list = (): HTMLElement => {
   if (scroller === null) {
     throw new Error("The table of contents has no scroll area")
   }
+
   return scroller
 }
 
@@ -116,11 +119,13 @@ const renderContents = () => {
     Object.defineProperties(link, { offsetHeight: { value: height }, offsetTop: { value: top } })
     top += height
   }
+
   Object.defineProperty(list(), "clientHeight", { configurable: true, value: LIST_HEIGHT })
   Object.defineProperty(list(), "scrollTo", { configurable: true, value: scrollList })
   for (const heading of HEADINGS) {
     placeHeading(heading)
   }
+
   return view
 }
 
@@ -147,6 +152,7 @@ beforeEach(() => {
       addEventListener: (_type: string, listener: () => void) => {
         motionListeners.push(listener)
       },
+
       get matches() {
         return motion.matches
       },
@@ -248,6 +254,7 @@ describe("TableOfContents", () => {
     for (const listener of motionListeners) {
       listener()
     }
+
     flushFrames()
 
     expect(current()).toBe("Start")

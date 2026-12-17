@@ -7,9 +7,11 @@ export const useTransientFlag = (milliseconds: number): readonly [boolean, () =>
     if (!raised) {
       return
     }
+
     const timeoutId = globalThis.setTimeout(() => {
       setRaised(false)
     }, milliseconds)
+
     return () => {
       globalThis.clearTimeout(timeoutId)
     }

@@ -75,6 +75,7 @@ const TestForm = ({ onValid, schema: formSchema }: { readonly onValid: () => voi
 const renderForm = (formSchema: typeof schema = schema) => {
   const onValid = vi.fn<() => void>()
   render(<TestForm onValid={onValid} schema={formSchema} />)
+
   return {
     email: screen.getByLabelText("email"),
     name: screen.getByLabelText("name"),

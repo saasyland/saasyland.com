@@ -22,6 +22,7 @@ export const DocsPageSource = ({ modified, path }: DocsPageSourceProps): JSX.Ele
         <span>
           {t.rich("page.updated", {
             date: format.dateTime(new Date(modified), "calendarDate", { month: "long" }),
+
             time: (chunks: ReactNode) => (
               <time className="tabular-nums" dateTime={modified}>
                 {chunks}

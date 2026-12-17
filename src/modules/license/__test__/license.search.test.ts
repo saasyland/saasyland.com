@@ -18,6 +18,7 @@ const KEY = "SAASY-CORE-7F3A-91B2-44C0"
 
 const found = async (search: string): Promise<string[]> => {
   const { rows } = await executeQuery(getUsersPageQuery({ search }))
+
   return rows.map(({ id }) => id)
 }
 

@@ -23,6 +23,7 @@ const DirectionProvider = ({
 
 const useDirection = () => {
   const { direction } = useLocale()
+
   return direction
 }
 

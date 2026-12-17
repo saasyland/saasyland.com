@@ -746,6 +746,7 @@ const SPARSE_JOBS = workflowPaths(".")
   .flatMap((file) =>
     Object.entries(workflowJobsOf(file).jobs).flatMap(([id, job]) => {
       const { steps } = stepsSchema.parse(job)
+
       const listed = sparseCheckoutOf(steps)
       if (listed.length === 0) {
         return []

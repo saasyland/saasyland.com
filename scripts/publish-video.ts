@@ -29,11 +29,14 @@ const environmentSchema = zod.enum([ENVIRONMENT.PREVIEW, ENVIRONMENT.PRODUCTION]
 
 const captionSchema = zod.string().transform((value, context) => {
   const separator = value.indexOf(LOCALE_SEPARATOR)
+
   const locale = localeField.safeParse(value.slice(0, Math.max(separator, 0)))
   if (!locale.success) {
     context.addIssue({ code: "custom", message: `Expected <locale>=<file.vtt>, got ${value}` })
+
     return zod.NEVER
   }
+
   return { file: value.slice(separator + SEPARATOR_LENGTH), locale: locale.data }
 })
 

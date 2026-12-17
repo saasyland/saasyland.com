@@ -61,6 +61,7 @@ export const whenPageStays = (run: () => void): (() => void) => {
 
   if (!isLeaving) {
     run()
+
     return stopWaiting
   }
 
@@ -94,6 +95,7 @@ export const claimReload = (destination: string): boolean => {
       }
 
       area.setItem(key, build)
+
       return true
     },
     false,

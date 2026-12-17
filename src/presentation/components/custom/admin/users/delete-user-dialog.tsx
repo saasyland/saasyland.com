@@ -38,13 +38,16 @@ export const DeleteUserDialog = ({ isOpen, onOpenChange, user }: DeleteUserDialo
 
   const deleteUser = useMutation({
     ...deleteUserMutation,
+
     onError: (error) => {
       toast.error(errorMessage(error))
     },
+
     onSuccess: async () => {
       if (matchRoute({ params: { userId: user.id }, to: "/admin/users/$userId" }) !== false) {
         await router.navigate({ replace: true, to: ROUTES.ADMIN.USERS.ALL })
       }
+
       await queryClient.invalidateQueries({ queryKey: USER_QUERY_KEYS.ALL })
       toast.success(t("feedback.deleteSuccess"))
     },

@@ -10,8 +10,10 @@ const whenIdle = (task: () => void, signal: AbortSignal): void => {
     signal.addEventListener("abort", () => {
       cancelIdleCallback(handle)
     })
+
     return
   }
+
   const timer = setTimeout(task, IDLE_FALLBACK_DELAY_MS)
   signal.addEventListener("abort", () => {
     clearTimeout(timer)
@@ -21,8 +23,10 @@ const whenIdle = (task: () => void, signal: AbortSignal): void => {
 const afterLoad = (task: () => void, signal: AbortSignal): void => {
   if (document.readyState === "complete") {
     task()
+
     return
   }
+
   globalThis.addEventListener("load", task, { once: true, signal })
 }
 
@@ -44,6 +48,7 @@ const schedule = (preload: () => void, signal: AbortSignal): void => {
   if (dataSaverSchema.safeParse(navigator).success) {
     return
   }
+
   afterInteraction(() => {
     afterLoad(() => {
       whenIdle(preload, signal)
@@ -54,6 +59,7 @@ const schedule = (preload: () => void, signal: AbortSignal): void => {
 export const preloadAfterInteraction = (preload: () => void): (() => void) => {
   const controller = new AbortController()
   schedule(preload, controller.signal)
+
   return () => {
     controller.abort()
   }

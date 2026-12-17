@@ -70,6 +70,7 @@ export const unusedPrimitivesPlugin = (): Plugin => {
     configResolved: ({ root: projectRoot }) => {
       root = projectRoot
     },
+
     enforce: "pre",
     name: "unused-primitives",
     transform: {

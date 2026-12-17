@@ -25,6 +25,7 @@ export const searchUsers = createServerFn({ method: "GET" })
       .where(or(containsText(user.name, data.text), containsText(user.email, data.text)))
       .orderBy(desc(user.createdAt), desc(user.id))
       .limit(SEARCH_HITS_LIMIT)
+
     return rows.map(({ email, id, name }) => ({ detail: email, id, title: name, to: `${ROUTES.ADMIN.USERS.INDEX}/${id}` }))
   })
 

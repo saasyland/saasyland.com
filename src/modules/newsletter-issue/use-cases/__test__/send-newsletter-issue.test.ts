@@ -75,6 +75,7 @@ const subscriber = (index: number, overrides: Partial<typeof newsletterSubscribe
 
 const readIssue = async () => {
   const [issue] = await db.select().from(newsletterIssue).where(eq(newsletterIssue.id, ISSUE_ID))
+
   return issue
 }
 
@@ -93,6 +94,7 @@ const sendToReaders = async () => {
       subscriber(6, { subscribedAt: confirmedLater }),
     ])
   await createIssue()
+
   return executeMutation(sendNewsletterIssueMutation, { issueId: ISSUE_ID })
 }
 

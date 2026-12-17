@@ -86,6 +86,7 @@ const readSignUpCallbackURL = async (request: Request | undefined): Promise<stri
   if (!request?.body) {
     return pageCallbackURL()
   }
+
   const isForm = request.headers.get("content-type")?.toLowerCase().includes(FORM_CONTENT_TYPE) === true
   const body: unknown = isForm ? Object.fromEntries(await request.formData()) : await request.json()
 
@@ -135,11 +136,13 @@ export const auth = betterAuth({
     enabled: true,
     maxPasswordLength: PASSWORD_MAX_LENGTH,
     minPasswordLength: PASSWORD_MIN_LENGTH,
+
     onExistingUserSignUp: async ({ user }, request) => {
       const callbackURL = await readSignUpCallbackURL(request)
 
       if (user.emailVerified) {
         await sendExistingAccountEmail({ callbackURL, user })
+
         return
       }
 
@@ -149,6 +152,7 @@ export const auth = betterAuth({
         user,
       })
     },
+
     onPasswordReset: ({ user }) => sendInBackground(sendPasswordChangedEmail({ callbackURL: pageCallbackURL(), user })),
     requireEmailVerification: true,
     resetPasswordTokenExpiresIn: EMAIL_LINK_LIFETIME_SECONDS,
@@ -180,6 +184,7 @@ export const auth = betterAuth({
         before: [
           {
             handler: requireStaffTwoFactor,
+
             matcher: ({ path }) =>
               path?.startsWith(ROUTES.API.AUTH.ADMIN_BASE) === true && path !== ROUTES.API.AUTH.ADMIN_STOP_IMPERSONATING,
           },
@@ -212,6 +217,7 @@ export const auth = betterAuth({
     },
     {
       id: "polar-customer-email",
+
       init: () => ({
         options: {
           databaseHooks: {
@@ -222,10 +228,12 @@ export const auth = betterAuth({
                     await context.context.runInBackgroundOrAwait(updatePolarCustomerEmail(updated))
                   }
                 },
+
                 before: (data, context) => {
                   if (context && typeof data.email === "string") {
                     emailChanges.add(context)
                   }
+
                   return Promise.resolve()
                 },
               },

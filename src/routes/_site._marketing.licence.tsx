@@ -60,14 +60,17 @@ const NAMESPACE = "pages.legal.licence"
 
 export const Route = createFileRoute("/_site/_marketing/licence")({
   component: LicencePage,
+
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
     const [metadata] = await Promise.all([
       loadPageMetadata({ locale, namespace: NAMESPACE }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
     ])
+
     return { locale, metadata }
   },
+
   head: pageHead(ROUTES.LICENCE),
   pendingComponent: LegalPending,
   staticData: { namespaces: [NAMESPACE] },

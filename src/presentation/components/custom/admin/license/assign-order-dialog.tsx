@@ -57,12 +57,15 @@ const AssignOrderForm = ({ onAssigned, order }: { readonly onAssigned: () => voi
 
   const assign = useMutation({
     ...assignUnlicensedOrderMutation,
+
     onError: (error) => {
       toast.error(errorMessage(error))
     },
+
     onSuccess: async (result) => {
       if ("refused" in result) {
         toast.error(t(`refused.${result.refused}`))
+
         return
       }
 
@@ -75,9 +78,11 @@ const AssignOrderForm = ({ onAssigned, order }: { readonly onAssigned: () => voi
   const form = useForm({
     defaultValues: { userId: "" },
     listeners: { onBlur: validateOnBlur },
+
     onSubmit: ({ value }) => {
       assign.mutate({ orderId: order.id, userId: value.userId })
     },
+
     validators: {
       onChange: ({ value }) => ({ fields: { userId: accountSchema.safeParse(value.userId).error?.issues[0]?.message } }),
     },

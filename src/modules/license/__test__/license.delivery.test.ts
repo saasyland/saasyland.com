@@ -18,6 +18,7 @@ const ARCHIVE = gzipSync(JSON.stringify({ schemaVersion: 1, version: VERSION }))
 
 const signedUrl = async (version = VERSION): Promise<string> => {
   const { url } = await signBundle({ host: HOST, now: Date.now(), secret: env.AUTH_SECRET, version })
+
   return url
 }
 

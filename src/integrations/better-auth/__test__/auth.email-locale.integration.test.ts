@@ -42,6 +42,7 @@ const createUser = async ({ emailVerified }: { emailVerified: boolean }): Promis
     providerId: AUTH_PROVIDER.CREDENTIAL,
     userId: created.id,
   })
+
   return email
 }
 

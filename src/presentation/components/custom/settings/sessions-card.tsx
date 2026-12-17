@@ -36,9 +36,11 @@ export const SessionsCard = (): JSX.Element => {
 
   const revokeOtherSessions = useMutation({
     ...revokeOtherSessionsMutation,
+
     onError: (error) => {
       toast.error(errorMessage(error))
     },
+
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: SESSION_QUERY_KEYS.ALL })
       toast.success(t("othersRevoked"))

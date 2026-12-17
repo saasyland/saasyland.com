@@ -8,5 +8,6 @@ export const Route = createFileRoute("/admin/users/")({
   beforeLoad: () => {
     throw redirect({ to: ROUTES.ADMIN.USERS.ALL })
   },
+
   pendingComponent: AdminUsersAllPending,
 })

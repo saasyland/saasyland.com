@@ -100,17 +100,20 @@ describe("CLI configurator", () => {
     for (const choice of STACK_CHOICES) {
       expect(within(question(choices[choice.id].label)).getAllByRole("radio")).toHaveLength(choice.options.length)
     }
+
     for (const { label, option } of INIT_YES_ANSWERS) {
       expect(answer(label, option)).toBeChecked()
       expect(answer(label, option)).toBeEnabled()
       expect(answer(label, option)).not.toHaveAccessibleDescription()
     }
+
     expect(within(question(choices.api.label)).queryByRole("radio", { checked: true })).not.toBeInTheDocument()
     expect(command()).toMatch(/--library react.+--framework tanstack/u)
     expect(command()).toContain("--billing polar")
     for (const { flag } of COMING_OPTIONS) {
       expect(command()).not.toContain(flag)
     }
+
     for (const { id } of STACK_EXTRAS) {
       expect(command()).not.toContain(stackArguments({ extras: [id] }).join(" "))
     }
@@ -125,12 +128,14 @@ describe("CLI configurator", () => {
       expect(option).toBeDisabled()
       expect(option).not.toBeChecked()
     }
+
     const comingExtras = screen.getAllByRole("button", { description: isComing })
     expect(comingExtras.map((option) => option.textContent)).toStrictEqual(COMING_EXTRAS)
     for (const option of comingExtras) {
       expect(option).toBeDisabled()
       expect(option).toHaveAttribute("aria-pressed", "false")
     }
+
     expect(extra(choices.extras.options["page-builder"])).toHaveAccessibleDescription(coming)
     expect(answer(choices.framework.label, choices.framework.options.next)).toHaveAccessibleDescription(coming)
     expect(screen.getByText(coming)).toBeVisible()
@@ -144,6 +149,7 @@ describe("CLI configurator", () => {
     for (const option of within(question(choices.api.label)).getAllByRole("radio")) {
       expect(option).toBeDisabled()
     }
+
     expect(answer(choices.api.label, choices.api.options.hono)).toHaveAccessibleDescription(choices.api.note)
     expect(answer(choices.api.label, choices.api.options.elysia)).toHaveAccessibleDescription(`${coming} ${choices.api.note}`)
     expect(screen.getByText(choices.api.note)).toBeVisible()
@@ -274,6 +280,7 @@ describe("CLI configurator UI library", () => {
       expect(answer(choices.library.label, library)).toBeDisabled()
       expect(answer(choices.library.label, library)).toHaveAccessibleDescription(coming)
     }
+
     expect(
       within(libraryGroup(choices.library.options.react))
         .getAllByRole("radio")

@@ -162,6 +162,7 @@ describe("docs index", () => {
       repository.writeFile(`${DOCS_DIRECTORY}/meta.${locale}.json`, JSON.stringify({ pages: ["index"], title: "Documentation" }))
       repository.writeFile(`${DOCS_DIRECTORY}/index.${locale}.mdx`, mdx({ title: "Docs" }, "Welcome.\n"))
     }
+
     repository.commit("docs: write the docs", WRITTEN)
     repository.writeFile(`${DOCS_DIRECTORY}/index.${POLISH}.mdx`, mdx({ title: "Dokumentacja" }, "Witamy.\n"))
     repository.commit("docs: translate the docs", TRANSLATED)

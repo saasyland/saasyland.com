@@ -63,12 +63,14 @@ const renderOffer = async () => {
     { router },
   )
   await act(() => router.load())
+
   return { router, user: userEvent.setup({ delay: null }) }
 }
 
 const pressBuy = async () => {
   const rendered = await renderOffer()
   await rendered.user.click(screen.getByRole("button", { name: BUY_STARTER }))
+
   return rendered
 }
 
@@ -136,6 +138,7 @@ describe("leaving Polar's checkout", () => {
     overlayMock.mockImplementation(({ onClose }) => {
       screen.getByRole("button", { name: BUY_TEAM }).focus()
       onClose()
+
       return Promise.resolve()
     })
 
@@ -151,6 +154,7 @@ describe("leaving Polar's checkout", () => {
   it("hands the paid checkout to the feature", async () => {
     overlayMock.mockImplementation(({ onPaid }) => {
       onPaid()
+
       return Promise.resolve()
     })
 
@@ -164,6 +168,7 @@ describe("leaving Polar's checkout", () => {
   it("goes to Polar's checkout page when the checkout cannot open over the page", async () => {
     overlayMock.mockImplementation(({ onUnavailable }) => {
       onUnavailable()
+
       return Promise.resolve()
     })
 

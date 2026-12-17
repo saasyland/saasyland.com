@@ -90,6 +90,7 @@ const renderPreview = async (role: Role = ROLE_CODES.ADMIN) => {
     </QueryClientProvider>,
   )
   await act(() => router.load())
+
   return router
 }
 

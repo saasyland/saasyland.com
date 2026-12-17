@@ -31,6 +31,7 @@ const triggerConfettiMock = vi.hoisted(() => vi.fn<() => void>())
 
 vi.mock(import("~/src/modules/license/use-cases/get-current-license"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return {
     ...actual,
     currentLicenseQuery: { ...actual.currentLicenseQuery, queryFn: currentLicenseMock },
@@ -39,6 +40,7 @@ vi.mock(import("~/src/modules/license/use-cases/get-current-license"), async (im
 })
 vi.mock(import("~/src/modules/license/use-cases/get-current-license-key"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return {
     ...actual,
     currentLicenseKeyQuery: { ...actual.currentLicenseKeyQuery, queryFn: licenseKeyMock },
@@ -47,6 +49,7 @@ vi.mock(import("~/src/modules/license/use-cases/get-current-license-key"), async
 })
 vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return { ...actual, getCurrentSessionQuery: { ...actual.getCurrentSessionQuery, queryFn: sessionRequest } }
 })
 vi.mock(import("~/src/lib/confetti"), () => ({ triggerConfetti: triggerConfettiMock }))

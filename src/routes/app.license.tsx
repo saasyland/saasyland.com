@@ -73,6 +73,7 @@ const NAMESPACE = "pages.license"
 export const Route = createFileRoute("/app/license")({
   validateSearch: licenseSearchSchema,
   component: LicensePage,
+
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
     void context.queryClient.query({ ...withdrawalContractQuery, staleTime: "static" }).catch(noop)
@@ -83,8 +84,10 @@ export const Route = createFileRoute("/app/license")({
       context.queryClient.query({ ...currentLicenseKeyQuery, staleTime: "static" }),
       context.queryClient.query(catalogueQuery({ locale })),
     ])
+
     return { locale, metadata }
   },
+
   head: pageHead(ROUTES.APP.LICENSE),
   pendingComponent: AppLicensePending,
   search: { middlewares: [onlyDeclaredSearch(licenseSearchSchema)] },

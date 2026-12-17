@@ -54,6 +54,7 @@ const renderRoot = async () => {
     </QueryClientProvider>,
   )
   await act(() => router.load())
+
   return router
 }
 

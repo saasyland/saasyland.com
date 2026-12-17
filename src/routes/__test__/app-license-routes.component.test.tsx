@@ -91,10 +91,12 @@ const withdrawalContractMock = vi.hoisted(() => vi.fn<() => ReturnType<typeof ge
 
 vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return { ...actual, getCurrentSessionQuery: { ...actual.getCurrentSessionQuery, queryFn: sessionRequest } }
 })
 vi.mock(import("~/src/modules/license/use-cases/get-current-license"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return {
     ...actual,
     currentLicenseQuery: { ...actual.currentLicenseQuery, queryFn: currentLicenseMock },
@@ -103,6 +105,7 @@ vi.mock(import("~/src/modules/license/use-cases/get-current-license"), async (im
 })
 vi.mock(import("~/src/modules/license/use-cases/get-current-license-key"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return {
     ...actual,
     currentLicenseKeyQuery: { ...actual.currentLicenseKeyQuery, queryFn: licenseKeyMock },
@@ -111,14 +114,17 @@ vi.mock(import("~/src/modules/license/use-cases/get-current-license-key"), async
 })
 vi.mock(import("~/src/modules/withdrawal/use-cases/get-withdrawal-contract"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return { ...actual, withdrawalContractQuery: { ...actual.withdrawalContractQuery, queryFn: withdrawalContractMock } }
 })
 vi.mock(import("~/src/modules/license/use-cases/get-current-license-activations"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return { ...actual, licenseActivationsQuery: (input) => ({ ...actual.licenseActivationsQuery(input), queryFn: activationsMock }) }
 })
 vi.mock(import("~/src/modules/course/use-cases/get-current-courses"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return {
     ...actual,
     currentCoursesQuery: (input) => ({ ...actual.currentCoursesQuery(input), queryFn: () => Promise.resolve({ courses: [] }) }),
@@ -126,6 +132,7 @@ vi.mock(import("~/src/modules/course/use-cases/get-current-courses"), async (imp
 })
 vi.mock(import("~/src/modules/order/use-cases/get-current-orders"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return {
     ...actual,
     currentOrdersQuery: { ...actual.currentOrdersQuery, queryFn: () => Promise.resolve({ orders: [] }) },
@@ -134,6 +141,7 @@ vi.mock(import("~/src/modules/order/use-cases/get-current-orders"), async (impor
 })
 vi.mock(import("~/src/modules/course/use-cases/get-catalogue"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return { ...actual, catalogueQuery: (input) => ({ ...actual.catalogueQuery(input), queryFn: catalogueMock }) }
 })
 vi.mock(import("~/src/presentation/components/custom/app/course-unlocks"), async (importOriginal) => ({
@@ -142,6 +150,7 @@ vi.mock(import("~/src/presentation/components/custom/app/course-unlocks"), async
 }))
 vi.mock(import("~/src/modules/license/use-cases/get-upgrade-price"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return { ...actual, upgradePriceQuery: (input) => ({ ...actual.upgradePriceQuery(input), queryFn: upgradePriceMock }) }
 })
 vi.mock(import("~/src/modules/license/use-cases/start-checkout"), () => ({
@@ -188,6 +197,7 @@ const renderApp = async (path: string, locale: SupportedLocale = "en-US") => {
     </QueryClientProvider>,
   )
   await act(() => router.load())
+
   return { queryClient, router, user: userEvent.setup({ delay: null }) }
 }
 
@@ -215,6 +225,7 @@ const startPolishCheckout = async () => {
   const region = await screen.findByRole("region", { name: plPagesLicenseMessages.buy.title })
 
   await user.click(within(region).getByRole("button", { name: plPricingMessages.tiers.agency.cta }))
+
   return { region, user }
 }
 
@@ -271,6 +282,7 @@ describe("buying a license", () => {
         expect(items).toContain(withFeatureValues(feature))
       }
     }
+
     expect(within(region).getAllByText(pricingMessages.status.available)).toHaveLength(Object.keys(pricingMessages.tiers).length)
     const arrivingTiers = Object.values(LICENSE_TIER).filter((tier) => tierFeatureStatuses(tier).includes(FEATURE_STATUS.ARRIVING))
     expect(within(region).getAllByText(pricingMessages.status.arriving)).toHaveLength(arrivingTiers.length)
@@ -692,6 +704,7 @@ describe("the licence key, its commands and its machines", () => {
     for (const { command } of CLI_SETUP_LINES) {
       expect(within(setup).getByRole("button", { name: copy.command.replace("{command}", command) })).toBeEnabled()
     }
+
     const references = CLI_KEY_LINES.filter(({ id }) => !CLI_SETUP_LINES.some((line) => line.id === id))
     const commands = within(
       screen.getByRole("heading", { name: pagesLicenseMessages.commandsTitle }).closest<HTMLElement>("[data-slot=card]") ?? document.body,
@@ -701,6 +714,7 @@ describe("the licence key, its commands and its machines", () => {
     for (const [index, { command }] of references.entries()) {
       expect(within(terms[index] ?? document.body).getByText(command)).toBeVisible()
     }
+
     expect(commands.getAllByRole("definition").map((definition) => definition.textContent)).toStrictEqual([
       pagesLicenseMessages.commands.whoami,
       pagesLicenseMessages.commands.deactivate,

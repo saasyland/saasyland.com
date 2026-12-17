@@ -60,6 +60,7 @@ vi.mock(import("~/src/presentation/components/custom/admin/blog/post-body-editor
 
 vi.mock(import("~/src/lib/post-editor"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return {
     ...actual,
     publishPostMutation: { ...actual.publishPostMutation, mutationFn: publish },
@@ -106,8 +107,10 @@ const renderEditor = (data: EditorData, status?: PublishStatus) => {
   if (status !== undefined) {
     queryClient.setQueryData(publishStatusQuery({ slug: SLUG }).queryKey, status)
   }
+
   const invalidate = vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
   renderAdmin(<PostEditor data={data} slug={SLUG} today={TODAY} />, { path: `/admin/blog/${SLUG}`, queryClient })
+
   return { invalidate, user: userEvent.setup() }
 }
 

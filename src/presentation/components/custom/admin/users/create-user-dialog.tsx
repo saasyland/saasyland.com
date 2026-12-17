@@ -44,9 +44,11 @@ export const CreateUserDialog = (): JSX.Element => {
 
   const create = useMutation({
     ...createUserMutation,
+
     onError: (error) => {
       toast.error(errorMessage(error))
     },
+
     onSuccess: async ({ user }) => {
       await queryClient.invalidateQueries({ queryKey: USER_QUERY_KEYS.ALL })
       toast.success(t("actions.feedback.createSuccess", { name: user.name }))
@@ -58,9 +60,11 @@ export const CreateUserDialog = (): JSX.Element => {
   const form = useForm({
     defaultValues: NEW_USER,
     listeners: { onBlur: validateOnBlur },
+
     onSubmit: ({ value }) => {
       create.mutate(value)
     },
+
     validators: { onChange: userZodSchemas.createUser },
   })
 

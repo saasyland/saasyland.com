@@ -53,13 +53,17 @@ export const LinkAttachmentDialog = ({ lessonId, link, isOpen, onOpenChange }: L
   const form = useForm({
     defaultValues: { title: link?.title ?? { [I18N.DEFAULT_LOCALE]: "" }, url: link?.url ?? "" },
     listeners: { onBlur: validateOnBlur },
+
     onSubmit: ({ value }) => {
       if (link === undefined) {
         create.mutate({ ...value, lessonId })
+
         return
       }
+
       update.mutate({ ...value, attachmentId: link.id })
     },
+
     validators: { onChange: linkSchema },
   })
 

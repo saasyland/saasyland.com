@@ -1,17 +1,13 @@
-import { type JSX, useState } from "react"
+import type { JSX } from "react"
 
 import { useForm } from "@tanstack/react-form"
-import { useMutation } from "@tanstack/react-query"
-import { Link, useRouter } from "@tanstack/react-router"
-import { createClientOnlyFn } from "@tanstack/react-start"
+import { Link } from "@tanstack/react-router"
 import { Loader2 } from "lucide-react"
-import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
-import { signIn } from "~/src/integrations/better-auth/auth.client"
 import { LOGIN_METHOD } from "~/src/integrations/better-auth/auth.constants"
 import { AUTH_VALIDATION_PARAMS } from "~/src/integrations/better-auth/auth.constraints"
-import { AUTH_ERRORS, type AuthErrorMessageKey, authErrorKey } from "~/src/integrations/better-auth/auth.errors"
+import { AUTH_ERRORS } from "~/src/integrations/better-auth/auth.errors"
 import { signInWithPasswordSchema } from "~/src/integrations/better-auth/auth.zod"
 import { fieldErrorMessage, isFieldInvalid, validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
@@ -19,6 +15,7 @@ import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
 import { useLastLoginMethod } from "~/src/hooks/use-last-login-method"
 import { usePrefilledEmail } from "~/src/hooks/use-prefilled-email"
+import { useSignInRequest } from "~/src/hooks/use-sign-in-request"
 
 import { AUTH_FIELD_CLASSES } from "~/src/presentation/theme/auth-forms"
 
@@ -35,8 +32,6 @@ import { PasswordInput } from "~/src/presentation/components/custom/auth/passwor
 import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
 
 import { ROUTES } from "~/src/routes"
-
-const signInEmail = createClientOnlyFn((data: Parameters<typeof signIn.email>[0]) => signIn.email(data))
 
 const forgotPasswordEmail = searchText()
 
@@ -61,46 +56,19 @@ const ForgotPasswordLink = ({ email, isEmphasized }: { readonly email: string; r
 
 export const SignInForm = (): JSX.Element => {
   const t = useTranslations()
-  const router = useRouter()
-  const { isLastUsed } = useLastLoginMethod()
   const prefilledEmail = usePrefilledEmail()
-  const [failure, setFailure] = useState<AuthErrorMessageKey>()
 
-  const { finishSignIn, redirect } = useAuthRedirect()
-
-  const signInRequest = useMutation({
-    mutationFn: signInEmail,
-    onError: () => {
-      setFailure(AUTH_ERRORS.UNKNOWN_ERROR)
-    },
-    onMutate: () => {
-      setFailure(undefined)
-    },
-    onSuccess: async ({ data, error }, { email }) => {
-      if (error) {
-        const reason = authErrorKey(error)
-        if (reason === AUTH_ERRORS.EMAIL_NOT_VERIFIED) {
-          await router.navigate({ search: { email, redirect, unverified: true }, to: ROUTES.AUTH.VERIFY_EMAIL })
-          return
-        }
-        setFailure(reason)
-        return
-      }
-      if ("twoFactorRedirect" in data && data.twoFactorRedirect === true) {
-        await router.navigate({ search: { redirect }, to: ROUTES.AUTH.TWO_FACTOR })
-        return
-      }
-      toast.success(t("pages.auth.sign-in.form.success"))
-      await finishSignIn()
-    },
-  })
+  const { isLastUsed } = useLastLoginMethod()
+  const { failure, request: signInRequest } = useSignInRequest()
 
   const form = useForm({
     defaultValues: { email: prefilledEmail, password: "" },
     listeners: { onBlur: validateOnBlur },
+
     onSubmit: ({ value }) => {
       signInRequest.mutate(value)
     },
+
     validators: { onChange: signInWithPasswordSchema },
   })
 

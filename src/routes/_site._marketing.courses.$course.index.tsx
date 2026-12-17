@@ -134,15 +134,18 @@ const NAMESPACE = "pages.courses"
 
 export const Route = createFileRoute("/_site/_marketing/courses/$course/")({
   component: CoursePage,
+
   loader: async ({ context, params }) => {
     if (!slugField.safeParse(params.course).success) {
       throw notFound()
     }
+
     const locale = getCurrentLocale()
     const [data] = await Promise.all([
       context.queryClient.query(courseQuery({ locale, slug: params.course })).catch(rethrowAsNotFound),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
     ])
+
     return {
       cover: data.course.cover,
       locale,
@@ -151,6 +154,7 @@ export const Route = createFileRoute("/_site/_marketing/courses/$course/")({
       title: data.course.title,
     }
   },
+
   head: ({ loaderData, match }) => {
     if (isNotFound(match.error)) {
       return notFoundHead(getCurrentLocale())
@@ -164,6 +168,7 @@ export const Route = createFileRoute("/_site/_marketing/courses/$course/")({
       title: loaderData?.title,
     })
   },
+
   pendingComponent: CoursePending,
   staticData: { namespaces: [NAMESPACE] },
 })

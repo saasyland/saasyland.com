@@ -69,6 +69,7 @@ const useLessonForm = (lesson: Course["editorLesson"]) => {
 
   const update = useMutation({
     ...updateLessonMutation,
+
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL })
       toast.success(t("saved"), { id: LESSON_SAVED_TOAST_ID })
@@ -78,9 +79,11 @@ const useLessonForm = (lesson: Course["editorLesson"]) => {
   const form = useForm({
     defaultValues: toValues(lesson),
     listeners: { onBlur: validateOnBlur },
+
     onSubmit: ({ formApi, value }) => {
       update.mutate({ ...value, lessonId: lesson.id }, { onError: refuseTakenSlug(formApi) })
     },
+
     validators: { onChange: lessonFormSchema },
   })
 

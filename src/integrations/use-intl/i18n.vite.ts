@@ -59,6 +59,7 @@ export const workerLocaleMessages = (): Plugin => ({
   enforce: "pre",
   load: {
     filter: { id: [exactRegex(MESSAGE_LOADERS_MODULE), prefixRegex(RESOLVED_LOCALE_MESSAGES)] },
+
     handler: (id) => {
       if (id === MESSAGE_LOADERS_MODULE) {
         return workerMessageLoaders()

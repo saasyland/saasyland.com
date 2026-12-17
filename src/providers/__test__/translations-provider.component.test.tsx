@@ -51,11 +51,13 @@ const renderDates = async () => {
 
 const Probe = () => {
   const t = useTranslations("errors.global")
+
   return <span>{t("title")}</span>
 }
 
 const LandingProbe = () => {
   const t = useTranslations("pages.landing")
+
   return <span>{t("metadata.title")}</span>
 }
 

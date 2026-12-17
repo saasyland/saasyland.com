@@ -17,6 +17,7 @@ interface EncodeRequest<Size extends ImageSize> {
 const encode = async (bitmap: ImageBitmap, request: Omit<EncodeRequest<ImageSize>, "file" | "sizes"> & ImageSize): Promise<Blob> => {
   const { fallbackType, height, preferredType, quality, width } = request
   const canvas = new OffscreenCanvas(width, height)
+
   const context = canvas.getContext(CANVAS_CONTEXT)
   if (context === null) {
     throw new Error("This browser cannot draw images.")

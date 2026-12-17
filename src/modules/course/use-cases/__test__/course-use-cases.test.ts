@@ -44,6 +44,7 @@ const signOut = (): void => {
 
 const lockedBySlug = async () => {
   const page = await executeQuery(courseQuery({ locale: "en-US", slug: "the-walkthrough" }))
+
   return Object.fromEntries(page.chapters.flatMap(({ lessons }) => lessons).map(({ locked, slug }) => [slug, locked]))
 }
 

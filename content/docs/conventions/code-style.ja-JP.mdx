@@ -28,6 +28,7 @@ oxlint は `correctness`、`nursery`、`pedantic`、`perf`、`style`、`suspicio
 | `code-style/no-undefined-branch`        | `error`                                                         | `undefined` や `null` の分岐を持つ三項演算子と `return undefined` を書かない |
 | `code-style/no-undefined-fallback`      | `error`                                                         | `?? undefined` を書かない                                                    |
 | `code-style/route-option-order`         | `src/routes` で `error`                                         | 型が通るルートオプションは TanStack Router の順に並べる                      |
+| `code-style/statement-spacing`          | `error`                                                         | 空行が関数の手順を区切る                                                     |
 | `code-style/zod-namespace-import`       | `error`                                                         | Zod は `zod` から `* as zod` としてインポートする                            |
 | `performance/no-inert`                  | `error`                                                         | ページを `inert` にしない                                                    |
 | `performance/starting-end-value`        | `error`                                                         | `starting:` の動きには終わりの値も設定する                                   |
@@ -156,15 +157,56 @@ export const COURSE_STATUS = {
 - 1 つのファイルだけで使う定数は、そのファイルのインポートの下に置きます。複数のファイルで使う定数は、そのモジュール、`src/data`（[ファイルと命名](/docs/conventions/files-and-naming)を参照）、または `src/modules/_core/constants` に置きます。1 つの定数のためだけにファイルを作ってはいけません。
 - `license_key_id` のような型付き API のフィールド名は値ではなくプロパティなので、プロパティアクセスのままにします。
 
+## 空行 [#blank-lines]
+
+空行は関数の手順を区切ります。`code-style/statement-spacing` は、複数行にまたがるブロックの後、ほかの文に続く `return` の前、直後の `if` が確認する宣言の前、そしてオブジェクトやクラスのメンバーのうち一方が複数行のメソッドまたは関数であるときのメンバー間に、空行を求めます。`vp lint --fix` が空行を追加します。`src/server.ts`:
+
+```ts title="src/server.ts"
+export default {
+  async fetch(request: Request, env: Cloudflare.Env): Promise<Response> {
+    const url = new URL(request.url)
+    const { pathname, protocol } = url
+
+    const handler = REQUEST_HANDLERS.find(({ pathPrefix }) => pathname.startsWith(pathPrefix))
+    if (handler) {
+      return withSecurityHeaders(await handler.fetch(request), { policy: BASE_CONTENT_SECURITY_POLICY, protocol })
+    }
+
+    if (isImmutableFile(pathname)) {
+      return withSecurityHeaders(await serveImmutableFile(request, env), { policy: BASE_CONTENT_SECURITY_POLICY, protocol })
+    }
+
+    const moved = findMovedPage(pathname)
+    if (moved) {
+      return withSecurityHeaders(redirectToMovedPage(url, moved), { policy: BASE_CONTENT_SECURITY_POLICY, protocol })
+    }
+
+    const { policy, response } = await appResponse(request, env)
+    if (isSelfFramed(pathname)) {
+      return withSelfFraming(response, { policy, protocol })
+    }
+
+    return withSecurityHeaders(response, { policy, protocol })
+  },
+
+  async scheduled(controller: ScheduledController): Promise<void> {
+    await Promise.all(SCHEDULED_TASKS.filter(({ schedule }) => schedule === controller.cron).map(({ run }) => run()))
+  },
+} satisfies ExportedHandler<Cloudflare.Env>
+```
+
+このルールが入れない区切りは、Hooks の間の空行だけです。次のセクションを参照してください。
+
 ## コンポーネント内のフック
 
 単一の値を返すフックの呼び出しを先に書き、空行を挟んでから、分割代入するフックの結果をそれぞれ書きます。こうすると、コンポーネントが分解して取り出す値が独立したグループとして読めます。`src/presentation/components/custom/auth/sign-in-form.tsx` の例です。
 
 ```tsx
 const t = useTranslations()
-const router = useRouter()
+const prefilledEmail = usePrefilledEmail()
 
-const { finishSignIn, redirect } = useAuthRedirect()
+const { isLastUsed } = useLastLoginMethod()
+const { failure, request: signInRequest } = useSignInRequest()
 ```
 
 コンポーネントは `useTranslations` を 1 回だけ呼び出し、その結果を `t` と名付けます。理由は[翻訳とコンテンツ](/docs/conventions/translations)を参照してください。

@@ -104,6 +104,7 @@ export const rateLimitBatch = (limits: readonly [RateLimitInput, ...RateLimitInp
 
       return { allowed: false, retryAfter: secondsUntil(refusal, now) }
     },
+
     statements,
   }
 }
@@ -119,6 +120,7 @@ export const consumeRateLimit = async (input: RateLimitInput): Promise<RateLimit
     return await countRequest(input)
   } catch (error) {
     console.error("Rate-limit storage unavailable", error)
+
     return { allowed: false, retryAfter: input.windowSeconds }
   }
 }
@@ -129,6 +131,7 @@ export const releaseRateLimit = async (key: string): Promise<void> => {
 
 export const withinRateLimit = async (input: RateLimitInput): Promise<boolean> => {
   const { allowed } = await consumeRateLimit(input)
+
   return allowed
 }
 

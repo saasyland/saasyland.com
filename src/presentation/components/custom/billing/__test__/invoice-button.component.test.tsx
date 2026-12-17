@@ -28,10 +28,12 @@ const requestMock = vi.hoisted(() => vi.fn<() => ReturnType<typeof requestCurren
 
 vi.mock(import("~/src/modules/order/use-cases/get-current-order-invoice"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return { ...actual, currentOrderInvoiceQuery: (input) => ({ ...actual.currentOrderInvoiceQuery(input), queryFn: invoiceMock }) }
 })
 vi.mock(import("~/src/modules/order/use-cases/request-current-order-invoice"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return { ...actual, requestCurrentOrderInvoiceMutation: { ...actual.requestCurrentOrderInvoiceMutation, mutationFn: requestMock } }
 })
 

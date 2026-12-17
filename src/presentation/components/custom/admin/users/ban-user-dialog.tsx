@@ -34,9 +34,11 @@ export const BanUserDialog = ({ isOpen, onOpenChange, user }: BanUserDialogProps
 
   const banUser = useMutation({
     ...banUserMutation,
+
     onError: (error) => {
       toast.error(errorMessage(error))
     },
+
     onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: USER_QUERY_KEYS.ALL }),

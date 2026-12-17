@@ -134,6 +134,7 @@ const useDetailsText = (): ((row: AuditLogRow) => readonly string[]) => {
 
         return [reason, t("audit-log.details.until", { value: banExpiresAt })]
       }
+
       if (role === null) {
         return []
       }
@@ -198,6 +199,7 @@ export const useAuditLogColumns = (): DataGridColumn<AuditLogRow>[] => {
           header: t("table.headers.action"),
           meta: {
             export: ({ action }) => t(`actions.${action}`),
+
             filter: {
               kind: DATA_GRID_FILTER.MULTI_SELECT,
               options: AUDIT_LOG_ACTIONS.map((value) => ({ label: t(`actions.${value}`), value })),

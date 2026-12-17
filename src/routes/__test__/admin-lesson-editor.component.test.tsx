@@ -197,6 +197,7 @@ const renderLessonEditor = async (data: Course["editor"] = editor(LESSON)) => {
     </QueryClientProvider>,
   )
   await act(() => router.load())
+
   return { invalidateQueries, user: userEvent.setup({ delay: null }) }
 }
 
@@ -216,6 +217,7 @@ const fillPolishInPanel = async (
     await user.click(within(panel).getByLabelText(locales["pl-PL"]))
     await user.paste(text)
   }
+
   await user.click(within(panel).getByRole("button", { name: adminLabels.components.formLanguages.panel.done }))
 }
 
@@ -224,6 +226,7 @@ const card = (title: string): HTMLElement => {
   if (!(element instanceof HTMLElement)) {
     throw new TypeError(`Missing card ${title}`)
   }
+
   return element
 }
 
@@ -254,6 +257,7 @@ const dragMaterial = async (
       expect(document.activeElement).toHaveAttribute("aria-label", target)
     })
   }
+
   await user.keyboard("{Enter}")
 }
 
@@ -274,6 +278,7 @@ afterEach(() => {
   for (const queryClient of queryClients) {
     queryClient.clear()
   }
+
   queryClients.length = 0
   vi.restoreAllMocks()
 })
@@ -426,6 +431,7 @@ describe("new lesson materials", () => {
     if (input === null) {
       throw new Error("Missing file input")
     }
+
     await user.upload(input, new File([new Uint8Array(1500)], "workbook.pdf", { type: "application/pdf" }))
     expect(dialog.getByText("workbook.pdf · 1.5 kB")).toBeVisible()
     await user.click(dialog.getByRole("button", { name: labels.materials.save }))
@@ -448,10 +454,12 @@ describe("new lesson materials", () => {
     await user.click(screen.getByRole("button", { name: labels.materials.uploadFile }))
     const dialog = within(await screen.findByRole("dialog"))
     await fill(user, dialog.getByLabelText(labels.materials.titleLabel), "Workbook")
+
     const input = screen.getByRole("dialog").querySelector<HTMLInputElement>("input[type=file]")
     if (input === null) {
       throw new Error("Missing file input")
     }
+
     await user.upload(input, new File(["%PDF"], "workbook.pdf", { type: "application/pdf" }))
     await fillPolishInPanel(user, [[labels.materials.titleLabel, "Zeszyt"]])
     await user.click(dialog.getByRole("button", { name: labels.materials.save }))
@@ -469,10 +477,12 @@ describe("new lesson materials", () => {
     await user.click(screen.getByRole("button", { name: labels.materials.uploadFile }))
     const dialog = within(await screen.findByRole("dialog"))
     await fill(user, dialog.getByLabelText(labels.materials.titleLabel), "Huge")
+
     const input = screen.getByRole("dialog").querySelector<HTMLInputElement>("input[type=file]")
     if (input === null) {
       throw new Error("Missing file input")
     }
+
     await user.upload(input, new File([new Uint8Array(LESSON_ATTACHMENT_MAX_BYTES + 1)], "huge.zip", { type: "application/zip" }))
     await user.click(dialog.getByRole("button", { name: labels.materials.save }))
 

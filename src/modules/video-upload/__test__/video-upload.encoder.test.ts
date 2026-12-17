@@ -44,11 +44,13 @@ const queue = (lessonId: string = LESSON_IDS.PAID) =>
 
 const statusOf = async (): Promise<string | undefined> => {
   const [row] = await encodingStatusQuery(db, UPLOAD_ID)
+
   return row?.status
 }
 
 const videoOf = async (lessonId: string) => {
   const [row] = await db.select({ videoId: lesson.videoId }).from(lesson).where(eq(lesson.id, lessonId))
+
   return row?.videoId
 }
 

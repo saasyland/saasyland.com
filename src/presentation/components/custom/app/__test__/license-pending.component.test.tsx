@@ -47,6 +47,7 @@ interface Cache {
 const renderAt = (ui: ReactElement, path: string, { owned }: Cache = {}) => {
   const queryClient = new QueryClient()
   queryClient.setQueryData(currentLicenseQuery.queryKey, { license: owned })
+
   return renderWithRouter(ui, { queryClient, router: createTestRouter(path, routeTree) }).container
 }
 

@@ -39,6 +39,7 @@ const PERMISSION: Permission = { newsletter: ["create"] }
 export const Route = createFileRoute("/admin/newsletter_/compose")({
   beforeLoad: requirePermission(PERMISSION),
   component: NewsletterComposePage,
+
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
     const [metadata] = await Promise.all([
@@ -46,8 +47,10 @@ export const Route = createFileRoute("/admin/newsletter_/compose")({
       preloadNamespaces({ locale, namespaces: NAMESPACES, queryClient: context.queryClient }),
       context.queryClient.query({ ...newsletterSubscribersQuery, staleTime: "static" }),
     ])
+
     return { locale, metadata }
   },
+
   head: pageHead(ROUTES.ADMIN.NEWSLETTER.COMPOSE),
   pendingComponent: AdminNewsletterComposePending,
   staticData: { namespaces: NAMESPACES, permission: PERMISSION },

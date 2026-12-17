@@ -39,6 +39,7 @@ export const AttachmentTitleDialog = ({ attachment, isOpen, onOpenChange }: Atta
   const update = useMutation({
     ...updateLessonAttachmentMutation,
     onError: (error) => toast.error(errorMessage(error)),
+
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL })
       toast.success(t("saved"))
@@ -49,9 +50,11 @@ export const AttachmentTitleDialog = ({ attachment, isOpen, onOpenChange }: Atta
   const form = useForm({
     defaultValues: { title: attachment.title },
     listeners: { onBlur: validateOnBlur },
+
     onSubmit: ({ value }) => {
       update.mutate({ attachmentId: attachment.id, title: value.title })
     },
+
     validators: { onChange: titleSchema },
   })
 

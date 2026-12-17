@@ -250,11 +250,14 @@ const render = async (request: Request, env: Cloudflare.Env): Promise<AppRespons
     if (isHtmlDocument(asset) && !isReadRequest(request)) {
       return { policy: BASE_CONTENT_SECURITY_POLICY, response: Response.redirect(request.url, HTTP_STATUS.SEE_OTHER) }
     }
+
     if (isHtmlDocument(asset)) {
       const nonce = createNonce()
+
       return { policy: documentPolicy(nonce, [polarCheckoutOrigin(env.POLAR_SERVER)]), response: withNonce(asset, nonce) }
     }
   }
+
   const { default: handler } = await import("@tanstack/react-start/server-entry")
   const nonce = createNonce()
   const response = await handler.fetch(request, { context: { nonce } })

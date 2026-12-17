@@ -44,6 +44,7 @@ export const serveAttachment = async (request: Request): Promise<Response> => {
   }
 
   const { attachmentId, expires, fileName, signature } = signed.data
+
   const contentType = attachmentContentType(fileName)
   if (contentType === undefined) {
     return emptyResponse(HTTP_STATUS.NOT_FOUND)

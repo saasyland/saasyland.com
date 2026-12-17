@@ -57,6 +57,7 @@ afterEach(() => {
   for (const link of document.head.querySelectorAll('link[rel="preload"][as="image"]')) {
     link.remove()
   }
+
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
 })

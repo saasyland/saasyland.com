@@ -46,6 +46,7 @@ describe("locale switcher", () => {
       expect(link).toHaveAttribute("hreflang", locale)
       expect(link).toHaveAttribute("lang", locale)
     }
+
     expect(within(menu).getByRole("link", { name: getLocaleName("en-US") })).toHaveAttribute("href", "/pricing")
     expect(within(menu).getByRole("link", { name: getLocaleName("pl-PL") })).toHaveAttribute("href", "/pl-PL/pricing")
     expect(within(menu).getByRole("link", { current: true })).toHaveAccessibleName(getLocaleName(I18N.DEFAULT_LOCALE))

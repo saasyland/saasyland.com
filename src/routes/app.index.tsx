@@ -57,18 +57,22 @@ const STREAMED_SECTIONS: readonly ((context: StreamedSectionContext) => void)[] 
 export const Route = createFileRoute("/app/")({
   validateSearch: overviewSearchSchema,
   component: OverviewPage,
+
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
     for (const load of STREAMED_SECTIONS) {
       load({ locale, queryClient: context.queryClient })
     }
+
     const [metadata] = await Promise.all([
       loadPageMetadata({ locale, namespace: NAMESPACE }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
       loadLicenseOverview({ queryClient: context.queryClient }),
     ])
+
     return { locale, metadata }
   },
+
   head: pageHead(ROUTES.APP.INDEX),
   pendingComponent: AppOverviewPending,
   search: { middlewares: [onlyDeclaredSearch(overviewSearchSchema)] },

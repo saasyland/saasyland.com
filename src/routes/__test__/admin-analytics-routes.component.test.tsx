@@ -58,6 +58,7 @@ const renderAnalytics = async () => {
     </QueryClientProvider>,
   )
   await act(() => router.load())
+
   return router
 }
 
@@ -72,6 +73,7 @@ describe("admin analytics", () => {
     for (const title of [labels.traffic.title, labels.funnel.title, labels.retention.title, labels.churn.title]) {
       expect(screen.getByRole("heading", { level: 2, name: title })).toBeVisible()
     }
+
     expect(screen.getByRole("radio", { name: rangeLabel(TIME_RANGE.LAST_30_DAYS) })).toBeChecked()
     expect(viewsShown()).toBe("1,234")
   })

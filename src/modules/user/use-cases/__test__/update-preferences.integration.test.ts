@@ -51,11 +51,13 @@ const signIn = async (): Promise<string> => {
       .join("; "),
     host: HOST,
   })
+
   return created.id
 }
 
 const storedTimezone = async (userId: string) => {
   const [row] = await db.select({ timezone: user.timezone }).from(user).where(eq(user.id, userId))
+
   return row?.timezone
 }
 

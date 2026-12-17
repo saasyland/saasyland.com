@@ -77,9 +77,11 @@ const waitUntilListening = async (container: string, deadline: number): Promise<
   if (docker(["logs", container]).includes(READY_LINE)) {
     return
   }
+
   if (Date.now() > deadline) {
     throw new Error(`The browser server in ${container} did not start within ${String(START_TIMEOUT_MS)} ms`)
   }
+
   await sleep(POLL_INTERVAL_MS)
   await waitUntilListening(container, deadline)
 }
@@ -123,6 +125,7 @@ if (import.meta.main) {
   })
   process.exitCode = await runVisualTests().catch((error: unknown) => {
     console.error(error)
+
     return FAILURE_EXIT_CODE
   })
 }

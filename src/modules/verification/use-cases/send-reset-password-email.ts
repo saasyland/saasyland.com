@@ -26,6 +26,7 @@ export const sendResetPasswordEmail = async ({
 }): Promise<void> => {
   if (!(await withinRecipientRateLimit({ kind: VERIFICATION_EMAIL_PURPOSE.RESET_PASSWORD, recipient: user.email }))) {
     console.warn("[email] password reset email not sent: the recipient reached the hourly limit")
+
     return
   }
 

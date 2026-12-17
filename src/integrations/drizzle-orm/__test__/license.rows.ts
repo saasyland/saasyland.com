@@ -14,6 +14,7 @@ export const LICENSE_ROWS = [
     insert: ({ userId }) => [
       db.insert(license).values({ id: "schema-license", polarCustomerId: "polar-customer", tier: LICENSE_TIER.CORE, userId }).returning(),
     ],
+
     owned: (userId) => db.select().from(license).where(eq(license.userId, userId)),
   },
   {
@@ -32,6 +33,7 @@ export const LICENSE_ROWS = [
         })
         .returning(),
     ],
+
     owned: (userId) => db.select().from(withdrawal).where(eq(withdrawal.userId, userId)),
   },
 ] as const satisfies readonly TableRows[]

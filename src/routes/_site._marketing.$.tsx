@@ -8,5 +8,6 @@ export const Route = createFileRoute("/_site/_marketing/$")({
   loader: () => {
     throw notFound()
   },
+
   head: () => notFoundHead(getCurrentLocale()),
 })

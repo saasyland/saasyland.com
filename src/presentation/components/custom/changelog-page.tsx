@@ -20,6 +20,7 @@ const loadPage = (path: string): Promise<ChangelogPageModule> => {
   if (started === undefined) {
     throw new Error(`No changelog page at ${path}`)
   }
+
   loading.set(path, started)
 
   return started
@@ -39,5 +40,6 @@ export const changelogPage = {
   preload: async (path: string): Promise<void> => {
     loaded.set(path, await loadPage(path))
   },
+
   useContent: (path: string, props: ChangelogPageProps): JSX.Element => <ChangelogPageContent path={path} {...props} />,
 }

@@ -121,9 +121,11 @@ export const WithdrawalForm = ({ defaultValues = EMPTY_STATEMENT, onSubmitted }:
 
   const submit = useMutation({
     ...submitWithdrawalMutation,
+
     onError: (error) => {
       toast.error(errorMessage(error))
     },
+
     onSuccess: async () => {
       await onSubmitted?.()
     },
@@ -132,9 +134,11 @@ export const WithdrawalForm = ({ defaultValues = EMPTY_STATEMENT, onSubmitted }:
   const form = useForm({
     defaultValues,
     listeners: { onBlur: validateOnBlur },
+
     onSubmit: ({ value }) => {
       submit.mutate({ ...value, locale: getCurrentLocale() })
     },
+
     validators: { onChange: statementSchema },
   })
 

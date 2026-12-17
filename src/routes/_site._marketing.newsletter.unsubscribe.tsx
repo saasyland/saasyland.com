@@ -55,6 +55,7 @@ const NewsletterUnsubscribePrompt = ({ token }: { readonly token: string }): JSX
   const navigate = Route.useNavigate()
   const unsubscribe = useMutation({
     ...unsubscribeFromNewsletterMutation,
+
     onSuccess: async () => {
       await navigate({ replace: true, search: { status: UNSUBSCRIBE_STATUS.SUCCESS } })
     },
@@ -101,6 +102,7 @@ const unsubscribeInOneClick = async ({ request }: { readonly request: Request })
   }
 
   await unsubscribeByToken(link.data.token)
+
   return Response.json({ unsubscribed: true })
 }
 
@@ -111,14 +113,17 @@ export const Route = createFileRoute("/_site/_marketing/newsletter/unsubscribe")
   }),
   component: NewsletterUnsubscribePage,
   errorComponent: () => <NewsletterUnsubscribeResult status={UNSUBSCRIBE_STATUS.ERROR} />,
+
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
     const [metadata] = await Promise.all([
       loadPageMetadata({ locale, namespace: NAMESPACE }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
     ])
+
     return { locale, metadata }
   },
+
   head: pageHead(ROUTES.NEWSLETTER.UNSUBSCRIBE),
   pendingComponent: NewsletterPending,
   search: { middlewares: [stripSearchParams(SEARCH_DEFAULTS)] },

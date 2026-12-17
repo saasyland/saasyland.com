@@ -50,11 +50,13 @@ const start = (overrides: { fileName?: string; lastModified?: number; lessonId?:
 
 const sendPart = (uploadId: string, partNumber: number, bytes: number) => {
   const part = new Blob([new Uint8Array(bytes).fill(partNumber)])
+
   return executeMutation(uploadVideoPartMutation, partFormData({ part, partNumber, uploadId }))
 }
 
 const uploadRow = async (uploadId: string) => {
   const [row] = await db.select().from(videoUpload).where(eq(videoUpload.id, uploadId))
+
   return row
 }
 
@@ -63,6 +65,7 @@ const uploadWhole = async (): Promise<string> => {
   await sendPart(uploadId, 1, VIDEO_UPLOAD_PART_BYTES)
   await sendPart(uploadId, 2, TAIL_BYTES)
   await executeMutation(completeVideoUploadMutation, { uploadId })
+
   return uploadId
 }
 

@@ -61,6 +61,7 @@ const NewsletterConfirmPrompt = ({ token }: { readonly token: string }): JSX.Ele
   const navigate = Route.useNavigate()
   const confirm = useMutation({
     ...confirmNewsletterSubscriptionMutation,
+
     onSuccess: async ({ confirmed }) => {
       await navigate({ replace: true, search: { status: confirmed ? CONFIRMATION_STATUS.CONFIRMED : CONFIRMATION_STATUS.EXPIRED } })
     },
@@ -106,14 +107,17 @@ export const Route = createFileRoute("/_site/_marketing/newsletter/confirm")({
   }),
   component: NewsletterConfirmPage,
   errorComponent: () => <NewsletterConfirmResult status={LOAD_ERROR} />,
+
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
     const [metadata] = await Promise.all([
       loadPageMetadata({ locale, namespace: NAMESPACE }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
     ])
+
     return { locale, metadata }
   },
+
   head: pageHead(ROUTES.NEWSLETTER.CONFIRM),
   pendingComponent: NewsletterPending,
   search: { middlewares: [stripSearchParams(SEARCH_DEFAULTS)] },

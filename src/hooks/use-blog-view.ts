@@ -41,6 +41,7 @@ const revealArchive = (): void => {
   }
 
   const { top } = archive.getBoundingClientRect()
+
   const resting = cssLength(archive, "scrollMarginTop") + cssLength(document.documentElement, "scrollPaddingTop")
   if (Math.round(top) < Math.round(resting) || top > window.innerHeight / READING_ZONE_RATIO) {
     archive.scrollIntoView({ block: "start" })
@@ -72,6 +73,7 @@ export const useBlogView = ({ locale, posts, query }: BlogViewOptions): BlogView
   const update = (next: Partial<BlogView>): void => {
     if (search === undefined) {
       void navigate({ hash: BLOG_ARCHIVE.SECTION_ID, search: { ...STATIC_VIEW, ...next }, to: ROUTES.BLOG.INDEX })
+
       return
     }
 
@@ -83,6 +85,7 @@ export const useBlogView = ({ locale, posts, query }: BlogViewOptions): BlogView
     clear: (): void => {
       update(CLEARED_VIEW)
     },
+
     isFiltered: text.trim().length > 0 || view.tag !== undefined,
     isIndex: search !== undefined,
     label,

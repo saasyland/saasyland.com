@@ -53,6 +53,7 @@ const PERMISSION: Permission = { order: ["read"] }
 export const Route = createFileRoute("/admin/orders/")({
   beforeLoad: requirePermission(PERMISSION),
   component: OrdersPage,
+
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
     const [metadata] = await Promise.all([
@@ -61,8 +62,10 @@ export const Route = createFileRoute("/admin/orders/")({
       context.queryClient.query({ ...getOrdersQuery, staleTime: "static" }),
       context.queryClient.query({ ...orderFiltersQuery, staleTime: "static" }),
     ])
+
     return { locale, metadata }
   },
+
   head: pageHead(ROUTES.ADMIN.ORDERS),
   pendingComponent: AdminOrdersPending,
   staticData: { namespaces: NAMESPACES, permission: PERMISSION },

@@ -20,6 +20,7 @@ describe(mapInSequence, () => {
     const results = await mapInSequence(LETTERS, async (letter) => {
       started.push(letter)
       await Promise.resolve()
+
       return `${letter}${String(started.length)}`
     })
 

@@ -66,6 +66,7 @@ const CURRENT_SESSION = activeSession({ id: CURRENT_SESSION_ID, userAgent: EDGE_
 const renderSessions = (sessions: readonly AuthActiveSession[], options: Parameters<typeof renderSettings>[1] = {}) =>
   renderSettings(<SessionsCard />, {
     ...options,
+
     seed: (queryClient) => {
       queryClient.setQueryData(getActiveSessionsQuery.queryKey, [...sessions], { updatedAt: SETTINGS_DATE.getTime() })
     },
@@ -74,10 +75,12 @@ const renderSessions = (sessions: readonly AuthActiveSession[], options: Paramet
 const rowOf = (device: string): HTMLElement => {
   const rows = screen.getAllByRole("listitem").filter((row) => within(row).queryByText(device) !== null)
   expect(rows).toHaveLength(1)
+
   const [row] = rows
   if (row === undefined) {
     throw new Error(`No session row shows ${device}`)
   }
+
   return row
 }
 
@@ -105,10 +108,12 @@ describe("the sessions list", () => {
       "Chrome on macOS",
       "Firefox on Linux",
     ])
+
     const [current] = rows
     if (current === undefined) {
       throw new Error("The list shows no session")
     }
+
     expect(within(current).getByText(labels.thisDevice)).toBeVisible()
     expect(within(current).getByText(new RegExp(labels.activeNow, "u"))).toBeVisible()
     expect(within(current).queryByRole("button")).not.toBeInTheDocument()

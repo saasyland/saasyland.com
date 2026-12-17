@@ -46,12 +46,14 @@ const recording = (): File => new File(["0123456789"], "take.mp4", { type: "vide
 const partNumbers = (): string[] =>
   server.part.mock.calls.map(([form]) => {
     const partNumber = form.get(PART_FIELDS.PART_NUMBER)
+
     return typeof partNumber === "string" ? partNumber : ""
   })
 
 const partSizes = (): number[] =>
   server.part.mock.calls.map(([form]) => {
     const part = form.get(PART_FIELDS.PART)
+
     return part instanceof File ? part.size : 0
   })
 
@@ -69,6 +71,7 @@ const renderUpload = (lessonId = LESSON_ID) => {
 const leaveEvent = (): Event => {
   const event = new Event("beforeunload", { cancelable: true })
   globalThis.dispatchEvent(event)
+
   return event
 }
 

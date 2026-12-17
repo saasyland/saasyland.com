@@ -41,6 +41,7 @@ const licenseOf = (tier: LicenseTier, status: License["select"]["status"] = LICE
 const renderPerks = (license: ReturnType<typeof licenseOf> | undefined) => {
   const queryClient = new QueryClient()
   queryClient.setQueryData(currentLicenseQuery.queryKey, { license })
+
   return renderWithRouter(
     <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")} timeZone={I18N.DEFAULT_TIMEZONE}>
       <SupportPerks />
@@ -54,10 +55,12 @@ describe("support perks", () => {
     renderPerks(licenseOf(LICENSE_TIER.COMPLETE))
 
     const heading = await screen.findByRole("heading", { name: supportPerks.title })
+
     const card = heading.closest("[data-slot=card]")
     if (!(card instanceof HTMLElement)) {
       throw new TypeError("The support card did not render")
     }
+
     expect(within(card).getByText(/within one business day\.$/u)).toBeVisible()
     expect(within(card).getByRole("link", { name: CONTACT_EMAIL })).toHaveAttribute("href", `mailto:${CONTACT_EMAIL}`)
     expect(within(card).getByRole("link", { name: supportPerks.priority.action })).toHaveAttribute(

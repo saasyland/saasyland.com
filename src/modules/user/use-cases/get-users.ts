@@ -83,6 +83,7 @@ export const getUsers = createServerFn({ method: "GET" })
         .from(user)
         .where(where),
     ])
+
     return {
       pendingVerification: totals.reduce((sum, row) => sum + row.pendingVerification, 0),
       rows,

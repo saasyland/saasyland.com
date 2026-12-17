@@ -27,6 +27,7 @@ import { user } from "~/src/modules/user/user.schema"
 
 const customerIdsOf = async (input: Order["getCustomers"]): Promise<string[]> => {
   const { rows } = await executeQuery(getCustomersPageQuery(input))
+
   return rows.map(({ id }) => id)
 }
 

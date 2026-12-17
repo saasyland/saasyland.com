@@ -309,6 +309,7 @@ describe("REPOSITORY_FACTS", () => {
     ]) {
       expect(existsSync(path)).toBe(true)
     }
+
     expect(commands).toContain(REPOSITORY_FACTS.coverageCommand)
     expect(commands).toContain(REPOSITORY_FACTS.i18nCheckCommand)
     expect(commands).toContain(REPOSITORY_FACTS.flowCheckCommand)

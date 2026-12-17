@@ -34,6 +34,7 @@ describe("time series chart", () => {
         />
       </IntlProvider>,
     )
+
     const surface = container.querySelector(".recharts-wrapper")
     if (!surface) {
       throw new Error("The chart rendered no surface")
@@ -64,6 +65,7 @@ describe("time series chart", () => {
         />
       </IntlProvider>,
     )
+
     const surface = container.querySelector(".recharts-wrapper")
     if (!surface) {
       throw new Error("The chart rendered no surface")

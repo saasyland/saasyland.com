@@ -26,12 +26,15 @@ export const nameOf = (node: ESTree.Node | null): string => {
   if (node?.type === "Identifier" || node?.type === "JSXIdentifier") {
     return node.name
   }
+
   if (node?.type === "Literal" && typeof node.value === "string") {
     return node.value
   }
+
   if (node?.type === "MemberExpression" && !node.computed) {
     return nameOf(node.property)
   }
+
   return ""
 }
 
@@ -42,16 +45,21 @@ const isDeferred = (fn: FunctionNode): boolean => {
   if (parent.type === "CallExpression") {
     return parent.arguments.some((argument) => argument === fn) && DEFERRED_CALLS.has(nameOf(parent.callee))
   }
+
   if (parent.type === "JSXExpressionContainer") {
     return parent.parent.type === "JSXAttribute" && isHandler(nameOf(parent.parent.name))
   }
+
   if (parent.type === "Property") {
     const name = nameOf(parent.key)
+
     return isHandler(name) || DEFERRED_PROPERTIES.has(name)
   }
+
   if (parent.type === "VariableDeclarator") {
     return isHandler(nameOf(parent.id))
   }
+
   return false
 }
 
@@ -61,6 +69,7 @@ const runsDuringRender = (node: ESTree.Node): boolean => {
       return false
     }
   }
+
   return true
 }
 
@@ -71,17 +80,20 @@ export const noClockOrLocaleInRender = defineRule({
         context.report({ messageId: "locale", node })
       }
     },
+
     MemberExpression: (node) => {
       if (nameOf(node.object) === "Date" && nameOf(node) === "now" && runsDuringRender(node)) {
         context.report({ messageId: "clock", node })
       }
     },
+
     NewExpression: (node) => {
       if (nameOf(node.callee) === "Date" && node.arguments.length === 0 && runsDuringRender(node)) {
         context.report({ messageId: "clock", node })
       }
     },
   }),
+
   meta: {
     docs: {
       description: "Rendering must not read the clock or format in the runtime's locale, which differ between the server and the browser.",

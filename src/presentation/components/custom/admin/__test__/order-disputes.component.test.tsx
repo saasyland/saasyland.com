@@ -39,15 +39,18 @@ const ORDER_ID = "ord_disputed"
 const renderDisputes = (disputes: Order["polarDetail"]["disputes"]) => {
   const queryClient = adminQueryClient()
   queryClient.setQueryData(orderPolarQuery({ orderId: ORDER_ID }).queryKey, { disputes, polar: { read: POLAR_READ.UNAVAILABLE } })
+
   return renderAdmin(<OrderDisputes orderId={ORDER_ID} />, { queryClient })
 }
 
 const card = async (): Promise<HTMLElement> => {
   const heading = await screen.findByRole("heading", { level: 2, name: labels.title })
+
   const container = heading.closest<HTMLElement>("[data-slot=card]")
   if (container === null) {
     throw new Error("The disputes heading is outside a card")
   }
+
   return container
 }
 
@@ -72,6 +75,7 @@ describe("payment disputes on the order page", () => {
     if (open === undefined || lost === undefined) {
       throw new Error("Both disputes must be listed")
     }
+
     expect(within(open).getByText(labels.status.needs_response)).toBeVisible()
     expect(within(open).getByText("dsp_open")).toBeVisible()
     expect(detailsOf(open)).toStrictEqual({

@@ -47,6 +47,7 @@ export const SignUpOrderSummary = ({ redirect }: Readonly<{ redirect: string | u
         <span>
           {t.rich("refund", {
             days: REFUND_TERMS.WITHDRAWAL_DAYS,
+
             refunds: (chunks: ReactNode) => (
               <Link className={REFUNDS_LINK_CLASS} to={ROUTES.REFUNDS}>
                 {chunks}

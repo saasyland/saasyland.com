@@ -34,14 +34,17 @@ const NAMESPACE = "pages.auth.two-factor"
 export const Route = createFileRoute("/auth/two-factor")({
   validateSearch: authSearchSchema,
   component: TwoFactorPage,
+
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
     const [metadata] = await Promise.all([
       loadPageMetadata({ locale, namespace: NAMESPACE }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
     ])
+
     return { locale, metadata }
   },
+
   head: pageHead(ROUTES.AUTH.TWO_FACTOR),
   pendingComponent: TwoFactorPending,
   staticData: { namespaces: [NAMESPACE] },

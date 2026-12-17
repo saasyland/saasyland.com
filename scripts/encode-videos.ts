@@ -54,6 +54,7 @@ const plannedEncoding = async (input: string): Promise<EncodingPlan> => {
 
 const isStillWanted = async (uploadId: string): Promise<boolean> => {
   const [rows = []] = await execute(encodingStatusQuery(sqlBuilder, uploadId))
+
   return statusSchema.safeParse(rows[0]).success
 }
 
@@ -76,6 +77,7 @@ const encode = async (upload: zod.output<typeof uploadSchema>): Promise<void> =>
     if (!(await isStillWanted(upload.id))) {
       console.log(`${upload.file_name} was cancelled or replaced while it was encoding; its files were removed`)
       await removeVideoFiles({ bucket, environment, files, videoId: upload.id })
+
       return
     }
 

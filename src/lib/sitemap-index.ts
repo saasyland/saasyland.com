@@ -34,6 +34,7 @@ const SITEMAPS: readonly IndexedSitemap[] = [
 
       return coursePagesModified()
     },
+
     path: ROUTES.SITEMAPS.COURSES,
   },
 ]

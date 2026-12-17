@@ -33,6 +33,7 @@ const serveImage = ({ contentType, key, method }: StoredImage): Promise<Response
 const serveCachedImage = async (image: StoredImage, url: URL): Promise<Response> => {
   const cache = await caches.open(image.cacheName)
   const cacheKey = new Request(url)
+
   const cached = await cache.match(cacheKey)
   if (cached !== undefined) {
     return cached
@@ -56,6 +57,7 @@ export const serveStoredImage = (
 
   const url = new URL(request.url)
   const key = url.pathname.slice(MEDIA_PATH_PREFIX.length + 1)
+
   const contentType = contentTypeOf(key)
   if (!pattern.test(url) || contentType === undefined) {
     return Promise.resolve(emptyResponse(HTTP_STATUS.NOT_FOUND))

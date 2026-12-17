@@ -24,6 +24,7 @@ const HERO_TAGS = {
       <Accent id="hero" text={chunks} />
     </span>
   ),
+
   billing: BILLING_GENERATION,
   strong: (chunks: ReactNode) => <strong className="font-medium text-foreground">{chunks}</strong>,
 }

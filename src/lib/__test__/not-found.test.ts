@@ -18,6 +18,7 @@ const thrown = (input: unknown): unknown => {
   } catch (error) {
     return error
   }
+
   throw new Error("rethrowAsNotFound returned")
 }
 

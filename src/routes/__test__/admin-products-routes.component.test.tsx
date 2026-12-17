@@ -109,6 +109,7 @@ const renderProducts = (catalogue: PolarCatalogue = LISTED) => {
   const queryClient = adminQueryClient()
   queryClient.setQueryData(polarProductsQuery.queryKey, catalogue)
   queryClient.setQueryData(productSalesQuery.queryKey, { products: SALES })
+
   return renderAdminPage(ProductsRoute.options.component, { path: "/admin/products", queryClient })
 }
 
@@ -117,6 +118,7 @@ const rowOf = (name: string): HTMLElement => {
   if (row === null) {
     throw new Error(`No row shows ${name}`)
   }
+
   return row
 }
 

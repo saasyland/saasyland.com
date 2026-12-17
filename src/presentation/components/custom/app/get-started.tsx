@@ -32,6 +32,7 @@ const STEP_NUMBER_BASE = 1
 
 const REFUND_TAGS = {
   days: REFUND_TERMS.WITHDRAWAL_DAYS,
+
   refunds: (chunks: ReactNode) => (
     <Link
       className="underline underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"

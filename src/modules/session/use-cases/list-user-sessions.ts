@@ -15,6 +15,7 @@ export const listUserSessions = createServerFn({ method: "GET" })
   .validator((input: Session["listUserSessions"]) => sessionZodSchemas.listUserSessions.parse(input))
   .handler(({ data: { userId } }) => {
     const now = new Date()
+
     return db
       .select({
         country: session.country,

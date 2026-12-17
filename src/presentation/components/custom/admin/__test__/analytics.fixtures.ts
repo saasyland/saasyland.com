@@ -74,5 +74,6 @@ export const seedAnalyticsQueries = (queryClient: QueryClient): void => {
     queryClient.setQueryData(salesFunnelQuery({ range }).queryKey, analyticsSalesFunnel())
     queryClient.setQueryData(churnQuery({ range }).queryKey, analyticsChurn())
   }
+
   queryClient.setQueryData(buyerRetentionQuery.queryKey, { rows: analyticsRetention() })
 }

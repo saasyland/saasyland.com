@@ -50,9 +50,11 @@ export const deployedWorker = (): Plugin => {
         rmSync(resolve(builder.config.root, ssr.config.build.outDir), { force: true, recursive: true })
         await builder.build(ssr)
       },
+
       order: "post",
     },
     enforce: "post",
+
     generateBundle(_options, bundle) {
       if (!isDeployedWorkerBuild()) {
         return
@@ -64,6 +66,7 @@ export const deployedWorker = (): Plugin => {
         }
       }
     },
+
     load: {
       filter: { id: [exactRegex(PRERENDERED_PAGE), exactRegex(PRERENDERED_DOCS_PAGES)] },
       handler: (id) => (id === PRERENDERED_DOCS_PAGES ? PRERENDERED_DOCS_PAGES_MODULE : PRERENDERED_PAGE_MODULE),
@@ -71,6 +74,7 @@ export const deployedWorker = (): Plugin => {
     name: "saasyland:deployed-worker",
     resolveId: {
       filter: { id: PRERENDERED_ONLY_MODULES.map(({ source }) => source) },
+
       handler(source, importer, options) {
         if (isDeployedWorkerBuild()) {
           return PRERENDERED_ONLY_MODULES.find((module) => module.source.test(source))?.replacement
@@ -78,6 +82,7 @@ export const deployedWorker = (): Plugin => {
 
         return this.resolve(source, importer, { ...options, skipSelf: true })
       },
+
       order: "pre",
     },
     transform: {

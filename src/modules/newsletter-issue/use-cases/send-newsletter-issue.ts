@@ -122,6 +122,7 @@ const sendBatches = async (issue: Issue, origin: string, batchesLeft: number): P
       .update(newsletterIssue)
       .set({ leaseExpiresAt: sql`null`, sentAt: new Date(), status: NEWSLETTER_ISSUE_STATUS.SENT })
       .where(eq(newsletterIssue.id, issue.id))
+
     return { ...sent, status: NEWSLETTER_ISSUE_STATUS.SENT }
   }
 
@@ -130,6 +131,7 @@ const sendBatches = async (issue: Issue, origin: string, batchesLeft: number): P
   }
 
   await releaseLease(issue.id)
+
   return sent
 }
 
@@ -151,6 +153,7 @@ export const sendNewsletterIssue = createServerFn({ method: "POST" })
       if (issue === undefined) {
         throw new AppError(ERROR_CODES.NOT_FOUND)
       }
+
       return progressOf(issue, false)
     }
 

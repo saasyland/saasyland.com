@@ -78,8 +78,10 @@ export const BlogPostActions = ({ row }: { readonly row: BlogPostRow }): JSX.Ele
       await navigator.clipboard.writeText(new URL(href, globalThis.location.origin).href)
     } catch {
       toast.error(t("copyFailed"))
+
       return
     }
+
     toast.success(t("copied"))
   }
 

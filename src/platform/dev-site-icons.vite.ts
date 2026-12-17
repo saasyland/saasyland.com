@@ -18,6 +18,7 @@ const DEV_ORIGIN = "http://localhost"
 
 export const devSiteIcons = (): Plugin => ({
   apply: "serve",
+
   configureServer: (server) => {
     const directory = resolve(server.config.root, DEV_SITE_ICONS.DIRECTORY)
     const { promise: written, resolve: markWritten } = Promise.withResolvers<void>()
@@ -31,6 +32,7 @@ export const devSiteIcons = (): Plugin => ({
 
       if (type === undefined) {
         next()
+
         return
       }
 
@@ -41,6 +43,7 @@ export const devSiteIcons = (): Plugin => ({
 
           if (!existsSync(file)) {
             next()
+
             return
           }
 
@@ -54,5 +57,6 @@ export const devSiteIcons = (): Plugin => ({
       void serve()
     })
   },
+
   name: "saasyland:dev-site-icons",
 })

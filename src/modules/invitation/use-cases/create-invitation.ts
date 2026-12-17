@@ -21,6 +21,7 @@ export const createInvitation = createServerFn({ method: "POST" })
   .validator((input: Invitation["createInvitation"]) => invitationZodSchemas.createInvitation.parse(input))
   .handler(async ({ context, data }) => {
     const email = data.email.toLowerCase()
+
     const accounts = await db.select({ id: user.id }).from(user).where(eq(user.email, email))
     if (accounts.length > 0) {
       throw new AppError(ERROR_CODES.CONFLICT)
@@ -29,6 +30,7 @@ export const createInvitation = createServerFn({ method: "POST" })
     const { token, tokenHash } = await issueInvitationToken()
     const sentAt = new Date()
     const id = v7()
+
     const created = await db
       .insert(invitation)
       .values({

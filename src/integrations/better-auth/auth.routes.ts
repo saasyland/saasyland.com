@@ -76,9 +76,11 @@ const readRouteSession = async (queryClient: QueryClient, read: SessionRead): Pr
   if (read === "fresh") {
     return queryClient.query({ ...getCurrentSessionQuery, staleTime: 0 })
   }
+
   if (read === "current" || queryClient.getQueryState(getCurrentSessionQuery.queryKey)?.isInvalidated === true) {
     return queryClient.query(getCurrentSessionQuery)
   }
+
   const cached = await queryClient.query({ ...getCurrentSessionQuery, staleTime: "static" })
   if (
     queryClient.getQueryCache().find({ exact: true, queryKey: getCurrentSessionQuery.queryKey })?.isStaleByTime(SESSION_STALE_TIME_MS) ===
@@ -87,15 +89,18 @@ const readRouteSession = async (queryClient: QueryClient, read: SessionRead): Pr
     revalidations.set(queryClient, cached)
     void queryClient.query(getCurrentSessionQuery).catch(noop)
   }
+
   return cached
 }
 
 export const rerouteRevalidatedSession = ({ queryClient, router }: SessionCacheEvent): void => {
   const admitted = revalidations.get(queryClient)
+
   const state = queryClient.getQueryState(getCurrentSessionQuery.queryKey)
   if (router.isServer || !revalidations.has(queryClient) || state?.fetchStatus !== "idle") {
     return
   }
+
   revalidations.delete(queryClient)
   if (state.status === "success" && !isSameSession(admitted, queryClient.getQueryData(getCurrentSessionQuery.queryKey))) {
     void queryClient
@@ -106,12 +111,14 @@ export const rerouteRevalidatedSession = ({ queryClient, router }: SessionCacheE
 
 const loadRouteSession = async ({ context: { queryClient } }: AuthRouteContext, read: SessionRead): Promise<RouteSession> => {
   const session = await readRouteSession(queryClient, read)
+
   const owner = ownerOf(session)
   if (userDataOwners.get(queryClient) !== owner) {
     removeUserData(queryClient)
     queryClient.setQueryData(getCurrentSessionQuery.queryKey, session)
     userDataOwners.set(queryClient, owner)
   }
+
   return session
 }
 
@@ -128,6 +135,7 @@ const goToRedirectOrWorkspace = (search: AuthSearch, role: string | null | undef
   if (search.redirect !== undefined) {
     throw redirect({ href: search.redirect, replace: true })
   }
+
   throw redirect({ replace: true, to: isAdmin(role) ? ROUTES.ADMIN.INDEX : ROUTES.APP.INDEX })
 }
 
@@ -138,10 +146,12 @@ const requireSession = async (
 ) => {
   const hadSession =
     admitted || context.context.queryClient.getQueryData(getCurrentSessionQuery.queryKey)?.user !== undefined || hasSessionCookie()
+
   const session = await loadRouteSession(context, read)
   if (!session) {
     return signInFirst(hadSession ? { ...search, error: SESSION_EXPIRED_CODE } : search)
   }
+
   return session
 }
 
@@ -172,9 +182,11 @@ export const requireAdmin = async (context: ProtectedRouteContext) => {
   if (!isAdmin(result.session.user.role)) {
     throw redirect({ replace: true, to: ROUTES.APP.INDEX })
   }
+
   if (lacksStaffTwoFactor(result.session.user)) {
     throw redirect({ replace: true, search: { redirect: context.location.publicHref }, to: ROUTES.AUTH.TWO_FACTOR_SETUP })
   }
+
   return result
 }
 
@@ -183,6 +195,7 @@ export const requireStaffTwoFactorSetup = async (context: StaffSetupContext) => 
   if (!lacksStaffTwoFactor(result.session.user)) {
     goToRedirectOrWorkspace(context.search, result.session.user.role)
   }
+
   return result
 }
 
@@ -196,6 +209,7 @@ export const requirePermission =
 
 export const redirectAfterAuth = async (context: AuthPageContext): Promise<never> => {
   const session = await requireSession(context, context.search, { admitted: false, read: "fresh" })
+
   return goToRedirectOrWorkspace(context.search, session.user.role)
 }
 
@@ -203,7 +217,9 @@ export const recheckRefusedSession = async ({ error, queryClient, router }: Refu
   if (router.isServer || !refusalSchema.safeParse(error).success) {
     return
   }
+
   const admitted = queryClient.getQueryData(getCurrentSessionQuery.queryKey)
+
   const current = await queryClient.query(recheckSessionQuery).catch(() => admitted)
   if (!isSameSession(admitted, current)) {
     await queryClient.invalidateQueries({ exact: true, queryKey: getCurrentSessionQuery.queryKey, refetchType: "none" })

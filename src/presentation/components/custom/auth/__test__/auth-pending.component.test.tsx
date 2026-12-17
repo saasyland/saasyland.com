@@ -42,6 +42,7 @@ const pageMarkupAt = (path: string, Page: () => JSX.Element): string => {
   const { container, unmount } = renderWithRouter(<Page />, { router: createTestRouter(path, routeTree) })
   const markup = container.innerHTML
   unmount()
+
   return markup
 }
 

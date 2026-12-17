@@ -44,6 +44,7 @@ const serve = async () => {
     finish: () => script.emit("close", 0),
     icons,
     request,
+
     write: (name: string) => {
       mkdirSync(icons, { recursive: true })
       writeFileSync(join(icons, name), ICON_BYTES)

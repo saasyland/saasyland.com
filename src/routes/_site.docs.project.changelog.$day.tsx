@@ -29,6 +29,7 @@ export const Route = createFileRoute("/_site/docs/project/changelog/$day")({
       to: "/docs/$",
     })
   },
+
   head: docsHead,
   notFoundComponent: DocsNotFound,
 })

@@ -10,6 +10,7 @@ const platform = await localPlatform(ENVIRONMENT.TEST)
 
 plugin({
   name: "cloudflare-workers",
+
   setup: (build) => {
     build.module("cloudflare:workers", () => ({ exports: { env: platform.env }, loader: "object" }))
   },

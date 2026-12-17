@@ -83,6 +83,7 @@ const confirmPassword = async (user: User, launcher: string, confirm: string): P
 
 const startSetup = async (user: User): Promise<HTMLElement> => {
   await confirmPassword(user, labels.enable, labels.confirm.enable)
+
   return screen.findByLabelText(CODE_LABEL)
 }
 
@@ -100,6 +101,7 @@ const expectLockedUntil = async (user: User, launchers: readonly string[], settl
     expect(button).toBeDisabled()
     fireEvent.click(button)
   }
+
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
   await act(settle)
   for (const launcher of launchers) {

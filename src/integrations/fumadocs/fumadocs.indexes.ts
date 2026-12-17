@@ -220,6 +220,7 @@ export const collectBreadcrumbs = (
   if (folder.type === "folder" && folder.index && !breadcrumbs.has(folder.index.url)) {
     breadcrumbs.set(folder.index.url, path)
   }
+
   let current = path
   for (const node of folder.children) {
     if (node.type === "separator") {

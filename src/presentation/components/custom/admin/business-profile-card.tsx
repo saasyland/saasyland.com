@@ -121,9 +121,11 @@ export const BusinessProfileCard = (): JSX.Element => {
 
   const update = useMutation({
     ...updateBusinessProfileMutation,
+
     onError: (error) => {
       toast.error(errorMessage(error))
     },
+
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: BUSINESS_PROFILE_QUERY_KEYS.ALL })
       toast.success(t("saved"))
@@ -133,9 +135,11 @@ export const BusinessProfileCard = (): JSX.Element => {
   const form = useForm({
     defaultValues: { address, name, supportEmail } satisfies BusinessProfile["updateBusinessProfile"],
     listeners: { onBlur: validateOnBlur },
+
     onSubmit: ({ value }) => {
       update.mutate(value)
     },
+
     validators: { onChange: businessProfileZodSchemas.updateBusinessProfile },
   })
 
@@ -216,6 +220,7 @@ const useLogoActions = () => {
   const form = useForm({
     defaultValues: NO_FILE,
     listeners: { onBlur: validateOnBlur },
+
     onSubmit: async ({ formApi, value }) => {
       const { file } = businessProfileZodSchemas.businessLogoSource.parse(value)
       setIsEncoding(true)
@@ -223,14 +228,17 @@ const useLogoActions = () => {
       setIsEncoding(false)
       if (!image) {
         toast.error(t("unreadable"))
+
         return
       }
+
       upload.mutate(logoFormData(image), {
         onSuccess: () => {
           formApi.reset()
         },
       })
     },
+
     validators: { onChange: businessProfileZodSchemas.businessLogoSource },
   })
 

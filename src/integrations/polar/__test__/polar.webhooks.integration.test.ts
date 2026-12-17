@@ -39,6 +39,7 @@ import { ROUTES } from "~/src/routes"
 
 vi.mock(import("~/src/modules/order/use-cases/record-order"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return { recordOrder: vi.fn(actual.recordOrder) }
 })
 
@@ -63,6 +64,7 @@ const CHANGE_DELAY_MS = 60_000
 const deliver = async (type: models.WebhookEventType, data: models.Order | models.Subscription): Promise<number> => {
   const { body, headers } = signedPolarWebhook({ data, secret: env.POLAR_WEBHOOK_SECRET, type })
   const response = await auth.handler(new Request(WEBHOOKS_URL, { body, headers, method: "POST" }))
+
   return response.status
 }
 
@@ -70,6 +72,7 @@ const changedLater = (createdAt: string): string => new Date(Date.parse(createdA
 
 const post = async ({ body, headers }: ReturnType<typeof signedPolarWebhook>): Promise<number> => {
   const response = await auth.handler(new Request(WEBHOOKS_URL, { body, headers, method: "POST" }))
+
   return response.status
 }
 
@@ -77,6 +80,7 @@ const paidLicenseOrder = async () => {
   const buyer = await signUpAndVerify()
   const paid = createPolarOrder({ externalCustomerId: buyer.userId, productId: POLAR_PRODUCT_IDS[LICENSE_TIER.COMPLETE] })
   const delivery = signedPolarWebhook({ data: paid, secret: env.POLAR_WEBHOOK_SECRET, type: LICENSE_WEBHOOK_EVENTS.onOrderPaid })
+
   return { buyer, delivery, paid }
 }
 
@@ -92,6 +96,7 @@ const confirmationsTo = (recipient: string) => emailsOf(LICENSE_EMAIL_PURPOSE.PU
 const unlicensedOrderIds = async (admin: { readonly headers: Headers }): Promise<string[]> => {
   vi.mocked(getRequest).mockReturnValue(new Request(`${TEST_APP_URL}/_serverFn/license`, { headers: admin.headers }))
   const { rows } = await executeQuery(unlicensedOrdersQuery)
+
   return rows.map(({ id }) => id)
 }
 

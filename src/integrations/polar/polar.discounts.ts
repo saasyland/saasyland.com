@@ -135,9 +135,11 @@ export const polarDiscountZodSchemas = {
       if (amountType === POLAR_DISCOUNT_TYPE.PERCENTAGE && !isPercent(amount)) {
         context.addIssue({ code: "custom", message: POLAR_DISCOUNT_VALIDATION.PERCENT_RANGE, path: ["amount"] })
       }
+
       if (amountType === POLAR_DISCOUNT_TYPE.FIXED && (Number.isNaN(amount) || amount < POLAR_DISCOUNT_MINIMUM_AMOUNT)) {
         context.addIssue({ code: "custom", message: POLAR_DISCOUNT_VALIDATION.AMOUNT_TOO_LOW, path: ["amount"] })
       }
+
       if (duration === POLAR_DISCOUNT_DURATION.REPEATING && months === undefined) {
         context.addIssue({ code: "custom", message: POLAR_DISCOUNT_VALIDATION.COUNT_INVALID, path: ["months"] })
       }

@@ -28,6 +28,7 @@ oxlint запускає категорії `correctness`, `nursery`, `pedantic`,
 | `code-style/no-undefined-branch`        | `error`                                                     | Жодного тернарного оператора з гілкою `undefined` чи `null` і жодного `return undefined` |
 | `code-style/no-undefined-fallback`      | `error`                                                     | Жодного `?? undefined`                                                                   |
 | `code-style/route-option-order`         | `error` у `src/routes`                                      | Опції маршруту, через які проходять типи, йдуть у порядку TanStack Router                |
+| `code-style/statement-spacing`          | `error`                                                     | Порожній рядок відокремлює кроки функції                                                 |
 | `code-style/zod-namespace-import`       | `error`                                                     | Zod імпортують як `* as zod` із `zod`                                                    |
 | `performance/no-inert`                  | `error`                                                     | Ніщо не робить сторінку `inert`                                                          |
 | `performance/starting-end-value`        | `error`                                                     | Рух `starting:` також задає значення, на якому закінчується                              |
@@ -156,15 +157,56 @@ export const COURSE_STATUS = {
 - Константа, яку використовує один файл, залишається в ньому, під імпортами. Константа, яку використовують кілька файлів, переходить до свого модуля, до `src/data` (див. [Файли та іменування](/docs/conventions/files-and-naming)) або до `src/modules/_core/constants`. Ніколи не виділяйте одній константі окремий файл.
 - Типізовані назви полів API, як-от `license_key_id`, — це властивості, а не значення, і до них звертаються як до властивостей.
 
+## Порожні рядки [#blank-lines]
+
+Порожній рядок відокремлює кроки функції. `code-style/statement-spacing` вимагає його після блоку на кілька рядків, перед `return`, якому передують інші інструкції, перед оголошенням, яке перевіряє `if` одразу за ним, і між членами об’єкта чи класу, коли один із них є багаторядковим методом або функцією. `vp lint --fix` додає їх сам. `src/server.ts`:
+
+```ts title="src/server.ts"
+export default {
+  async fetch(request: Request, env: Cloudflare.Env): Promise<Response> {
+    const url = new URL(request.url)
+    const { pathname, protocol } = url
+
+    const handler = REQUEST_HANDLERS.find(({ pathPrefix }) => pathname.startsWith(pathPrefix))
+    if (handler) {
+      return withSecurityHeaders(await handler.fetch(request), { policy: BASE_CONTENT_SECURITY_POLICY, protocol })
+    }
+
+    if (isImmutableFile(pathname)) {
+      return withSecurityHeaders(await serveImmutableFile(request, env), { policy: BASE_CONTENT_SECURITY_POLICY, protocol })
+    }
+
+    const moved = findMovedPage(pathname)
+    if (moved) {
+      return withSecurityHeaders(redirectToMovedPage(url, moved), { policy: BASE_CONTENT_SECURITY_POLICY, protocol })
+    }
+
+    const { policy, response } = await appResponse(request, env)
+    if (isSelfFramed(pathname)) {
+      return withSelfFraming(response, { policy, protocol })
+    }
+
+    return withSecurityHeaders(response, { policy, protocol })
+  },
+
+  async scheduled(controller: ScheduledController): Promise<void> {
+    await Promise.all(SCHEDULED_TASKS.filter(({ schedule }) => schedule === controller.cron).map(({ run }) => run()))
+  },
+} satisfies ExportedHandler<Cloudflare.Env>
+```
+
+Єдиний відступ, якого правило не ставить, це відступ між хуками; див. наступний розділ.
+
 ## Хуки в компонентах
 
 Спершу йдуть виклики хуків, що повертають одне значення, потім порожній рядок, потім кожен деструктурований результат хука, тож значення, які компонент розбирає на частини, читаються як окрема група. `src/presentation/components/custom/auth/sign-in-form.tsx`:
 
 ```tsx
 const t = useTranslations()
-const router = useRouter()
+const prefilledEmail = usePrefilledEmail()
 
-const { finishSignIn, redirect } = useAuthRedirect()
+const { isLastUsed } = useLastLoginMethod()
+const { failure, request: signInRequest } = useSignInRequest()
 ```
 
 Компонент викликає `useTranslations` один раз і називає результат `t`; чому саме так, пояснено на сторінці [Переклади та контент](/docs/conventions/translations).

@@ -29,6 +29,7 @@ export const invitationPlugin = () =>
         { body: invitationZodSchemas.acceptInvitation, metadata: { SERVER_ONLY: true }, method: HTTP_METHOD.POST },
         async (ctx) => {
           const tokenHash = await sha256Hex(ctx.body.token)
+
           const [pending] = await db
             .select({ email: invitation.email, role: invitation.role })
             .from(invitation)
@@ -36,6 +37,7 @@ export const invitationPlugin = () =>
           if (pending === undefined) {
             throw APIError.from("NOT_FOUND", INVITATION_NOT_OPEN)
           }
+
           if ((await ctx.context.internalAdapter.findUserByEmail(pending.email)) !== null) {
             throw APIError.from("BAD_REQUEST", ACCOUNT_EXISTS)
           }
@@ -52,6 +54,7 @@ export const invitationPlugin = () =>
             userId: created.id,
           })
           const acceptedAt = new Date()
+
           const claimed = await db
             .update(invitation)
             .set({ acceptedAt, acceptedBy: created.id })

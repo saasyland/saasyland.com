@@ -45,6 +45,7 @@ const renderCard = (courses: readonly Course["currentCourse"][] | undefined, ui 
   if (courses !== undefined) {
     queryClient.setQueryData(currentCoursesQuery({ locale: "en-US" }).queryKey, { courses: [...courses] })
   }
+
   return renderWithRouter(
     <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")} now={NOW} timeZone={I18N.DEFAULT_TIMEZONE}>
       {ui}

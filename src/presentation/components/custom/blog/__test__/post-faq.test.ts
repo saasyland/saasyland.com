@@ -71,6 +71,7 @@ describe("blog FAQs", () => {
       expect(formatted).not.toMatch(/[{}`<>]/u)
       expect(formatted).not.toBe("text")
     }
+
     for (const { answer } of faq) {
       const formatted = readableText(formatPostRichText({ locale, tags: PRICE_TAGS, text: answer }))
 
@@ -104,6 +105,7 @@ describe("blog FAQs", () => {
       for (const select of statusSelects(text, argument)) {
         expect(Object.keys(select.options).toSorted(codeUnitOrder), file).toStrictEqual([FEATURE_STATUS.AVAILABLE, OTHER_OPTION])
       }
+
       expect(available, file).not.toBe(arriving)
       expect(`${available}${arriving}`, file).not.toMatch(/[{}`]/u)
       expect(arriving, file).not.toContain(CLI_INIT_COMMAND)

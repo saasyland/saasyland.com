@@ -99,6 +99,7 @@ const NO_RECENT = "[]"
 
 const subscribeToStorage = (onChange: () => void): (() => void) => {
   globalThis.addEventListener("storage", onChange)
+
   return () => {
     globalThis.removeEventListener("storage", onChange)
   }
@@ -117,10 +118,12 @@ const rememberRecent = ({ detail, group, title, to }: AdminPaletteItem): boolean
   const kept = readRecent()
     .filter((item) => item.to !== to)
     .map((item) => ({ detail: item.detail, group: item.group, title: item.title, to: item.to }))
+
   return withWebStorage(
     WEB_STORAGE.LOCAL,
     (area) => {
       area.setItem(RECENT_STORAGE_KEY, JSON.stringify([{ detail, group, title, to }, ...kept].slice(0, RECENT_LIMIT)))
+
       return true
     },
     false,
@@ -134,6 +137,7 @@ const useDebounced = (value: string): string => {
     const timer = setTimeout(() => {
       setDebounced(value)
     }, COMMAND_SEARCH_DEBOUNCE_MS)
+
     return () => {
       clearTimeout(timer)
     }

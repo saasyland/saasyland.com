@@ -33,6 +33,7 @@ afterEach(() => {
 const answers = (pages: Readonly<Record<string, string>>) =>
   vi.fn((url: string) => {
     const body = pages[url]
+
     return Promise.resolve(body === undefined ? new Response("", { status: HTTP_STATUS.NOT_FOUND }) : new Response(body))
   })
 
@@ -77,8 +78,10 @@ const keyServed = (key: string, status: number = HTTP_STATUS.OK) =>
   vi.fn((url: string, init?: RequestInit) => {
     if (init === undefined) {
       expect(url).toBe(indexNowKeyLocation(HOST))
+
       return Promise.resolve(new Response(`${key}\n`))
     }
+
     return Promise.resolve(new Response("", { status }))
   })
 

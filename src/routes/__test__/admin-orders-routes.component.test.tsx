@@ -70,6 +70,7 @@ const cardOf = (title: string): HTMLElement => {
   if (card === null) {
     throw new Error(`${title} is outside a card`)
   }
+
   return card
 }
 
@@ -92,6 +93,7 @@ const renderOrders = (rows: readonly Order["listRow"][]) => {
     ],
     products: [{ id: "prod_agency", name: "Agency" }],
   })
+
   return renderAdminPage(OrdersRoute.options.component, { queryClient })
 }
 
@@ -393,6 +395,7 @@ const renderCustomers = (rows: Order["customerRow"][]) => {
   queryClient.setQueryData(getCustomersQuery.queryKey, { rows, total: rows.length })
   queryClient.setQueryData(getCustomersPageQuery({ pageSize: MAX_PAGE_SIZE }).queryKey, { rows, total: rows.length })
   renderAdminPage(CustomersRoute.options.component, { queryClient })
+
   return userEvent.setup()
 }
 

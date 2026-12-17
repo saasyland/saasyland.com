@@ -92,12 +92,14 @@ const regroup = (rows: readonly CurriculumRow[]): Chapter[] => {
 
 const blockOf = (rows: readonly CurriculumRow[], id: string): CurriculumRow[] => {
   const start = rows.findIndex((row) => row.id === id)
+
   const moved = rows[start]
   if (moved?.kind !== CURRICULUM_ROW.CHAPTER) {
     return rows.slice(start, start + 1)
   }
 
   const next = rows.findIndex((row, index) => index > start && isChapterRow(row))
+
   return rows.slice(start, next === NOT_FOUND ? rows.length : next)
 }
 

@@ -25,6 +25,7 @@ export const updatePolarCustomerEmail = async ({ email, id }: AccountEmail): Pro
     if (isPolarStatus(error, HTTP_STATUS.NOT_FOUND)) {
       return
     }
+
     console.error(`[polar] the customer record of account ${id} keeps its old email`, error)
   }
 }

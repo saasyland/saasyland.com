@@ -29,6 +29,7 @@ const PORTAL_TAGS = {
       {chunks}
     </a>
   ),
+
   portal: new URL(AFFILIATE_PORTAL_URL).host,
 }
 
@@ -79,14 +80,17 @@ const NAMESPACE = "pages.legal.affiliates"
 
 export const Route = createFileRoute("/_site/_marketing/affiliates")({
   component: AffiliatesPage,
+
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
     const [metadata] = await Promise.all([
       loadPageMetadata({ locale, namespace: NAMESPACE }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
     ])
+
     return { locale, metadata }
   },
+
   head: pageHead(ROUTES.AFFILIATES),
   pendingComponent: LegalPending,
   staticData: { namespaces: [NAMESPACE] },

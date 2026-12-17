@@ -113,6 +113,7 @@ const renderResetPasswordPage = async () => {
   await act(() => resetRouter.load())
   const navigate = vi.spyOn(resetRouter, "navigate").mockResolvedValue()
   await screen.findByTestId("reset-password-form-submit-button")
+
   return { navigate }
 }
 

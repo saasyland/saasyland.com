@@ -93,7 +93,9 @@ const parseFiles = (files: LocalizedText): readonly ParsedFile[] =>
     if (source === undefined) {
       return []
     }
+
     const { body, frontmatter } = splitPost(source)
+
     return [{ body, frontmatter: frontmatterSchema.safeParse(parse(frontmatter)).data ?? {}, locale }]
   })
 
@@ -132,6 +134,7 @@ const localeSource = async (locale: SupportedLocale, { baselines, edited, files,
   if (original === undefined && !isFilled(values.title, locale)) {
     return []
   }
+
   const parts = splitPost(original ?? "")
   const draft = values.body[locale] ?? ""
   const merged = mergeEditedBody({ edited: draft, normalized: baselines[locale] ?? parts.body, original: parts.body })
@@ -183,38 +186,50 @@ const usePostEditorForm = ({ data, slug, today }: PostEditorProps) => {
 
   const save = useMutation({
     ...savePostDraftMutation,
+
     onError: (error) => {
       toast.error(errorMessage(error))
     },
+
     onSuccess: async (result) => {
       if (result.outcome === POST_SAVE.SAVED) {
         toast.success(t("saved"))
         await refresh()
+
         return
       }
+
       if (result.outcome === POST_SAVE.INVALID) {
         toast.error(t("invalid", { languages: languageList(result.locales) }))
+
         return
       }
+
       toast.error(t(result.outcome === POST_SAVE.CONFLICT ? "conflict" : "unconfigured.title"))
     },
   })
 
   const publish = useMutation({
     ...publishPostMutation,
+
     onError: (error) => {
       toast.error(errorMessage(error))
     },
+
     onSuccess: async (result) => {
       if (result.outcome === POST_PUBLISH.PUBLISHED) {
         toast.success(t("published", { number: result.pullRequest.number }))
         await refresh()
+
         return
       }
+
       if (result.outcome === POST_PUBLISH.INCOMPLETE) {
         toast.error(t("incomplete", { languages: languageList(result.locales) }))
+
         return
       }
+
       toast.error(t(result.outcome === POST_PUBLISH.CONFLICT ? "conflict" : "unconfigured.title"))
     },
   })
@@ -222,14 +237,18 @@ const usePostEditorForm = ({ data, slug, today }: PostEditorProps) => {
   const form = useForm({
     defaultValues: toValues(data.files, today),
     listeners: { onBlur: validateOnBlur },
+
     onSubmit: async ({ value }) => {
       const files = await changedSources({ baselines: baselines.current, edited: edited.current, files: data.files, today, values: value })
       if (Object.keys(files).length === 0) {
         toast.info(t("unchanged"))
+
         return
       }
+
       save.mutate({ files, head: data.head, slug })
     },
+
     validators: { onChange: postFormSchema },
   })
 

@@ -191,6 +191,7 @@ const NAMESPACE = "pages.admin.courses"
 
 export const Route = createFileRoute("/admin/courses/")({
   component: CoursesPage,
+
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
     const [metadata] = await Promise.all([
@@ -198,6 +199,7 @@ export const Route = createFileRoute("/admin/courses/")({
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
       context.queryClient.query({ ...getCoursesQuery, staleTime: "static" }),
     ])
+
     return { locale, metadata }
   },
 ```

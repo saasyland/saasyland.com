@@ -48,27 +48,33 @@ const requestMock = vi.hoisted(() => vi.fn<() => ReturnType<typeof requestCurren
 const network = vi.hoisted(() => {
   const answer = vi.fn<typeof fetch>()
   vi.stubGlobal("fetch", answer)
+
   return answer
 })
 
 vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return { ...actual, getCurrentSessionQuery: { ...actual.getCurrentSessionQuery, queryFn: sessionRequest } }
 })
 vi.mock(import("~/src/modules/order/use-cases/get-current-orders"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return { ...actual, currentOrdersQuery: { ...actual.currentOrdersQuery, queryFn: ordersMock } }
 })
 vi.mock(import("~/src/modules/subscription/use-cases/get-current-subscriptions"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return { ...actual, currentSubscriptionsQuery: { ...actual.currentSubscriptionsQuery, queryFn: subscriptionsMock } }
 })
 vi.mock(import("~/src/modules/order/use-cases/get-current-order-invoice"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return { ...actual, currentOrderInvoiceQuery: (input) => ({ ...actual.currentOrderInvoiceQuery(input), queryFn: invoiceMock }) }
 })
 vi.mock(import("~/src/modules/order/use-cases/request-current-order-invoice"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return { ...actual, requestCurrentOrderInvoiceMutation: { ...actual.requestCurrentOrderInvoiceMutation, mutationFn: requestMock } }
 })
 
@@ -138,6 +144,7 @@ const renderBilling = async (path: string = ROUTES.APP.BILLING, locale: Supporte
     </QueryClientProvider>,
   )
   await act(() => router.load())
+
   return { queryClient, router, user: userEvent.setup({ delay: null }) }
 }
 
@@ -146,6 +153,7 @@ const itemOf = (name: string): HTMLElement => {
   if (item === null) {
     throw new Error(`No list item holds ${name}`)
   }
+
   return item
 }
 

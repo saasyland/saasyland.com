@@ -59,9 +59,11 @@ const listedSpecSchema = zod.object({ file: zod.string(), tests: zod.array(liste
 
 const listedSuiteSchema = zod.object({
   specs: zod.array(listedSpecSchema),
+
   get suites() {
     return zod.array(listedSuiteSchema).optional()
   },
+
   title: zod.string(),
 })
 
@@ -121,6 +123,7 @@ export const readBrowserTestList = (): Promise<string> => {
   })
   listing.on("error", finish)
   listing.on("close", finish)
+
   return promise
 }
 

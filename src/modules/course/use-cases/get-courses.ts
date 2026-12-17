@@ -82,6 +82,7 @@ export const getCourses = createServerFn({ method: "GET" })
         .offset(data.pageIndex * data.pageSize),
       db.select({ total: count() }).from(listed),
     ])
+
     return { rows, total: totals.reduce((sum, row) => sum + row.total, 0) }
   })
 

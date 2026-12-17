@@ -21,6 +21,7 @@ class FakeCheckout {
   emit(type: string): Event {
     const event = new CustomEvent(type, { cancelable: true, detail: { event: type } })
     this.events.dispatchEvent(event)
+
     return event
   }
 }
@@ -33,6 +34,7 @@ const appendFrame = (src: string): HTMLIFrameElement => {
   const frame = document.createElement("iframe")
   frame.src = src
   document.body.replaceChildren(...document.body.children, frame)
+
   return frame
 }
 
@@ -40,8 +42,10 @@ const polarOpens = () => {
   const loaded = Promise.withResolvers<FakeCheckout>()
   embed.create.mockImplementationOnce((url: string) => {
     appendFrame(`${url}?embed=true&embed_origin=${encodeURIComponent(globalThis.location.origin)}`)
+
     return loaded.promise
   })
+
   return { checkout: new FakeCheckout(), loaded }
 }
 
@@ -53,6 +57,7 @@ const page = (): HTMLElement => {
   const main = document.createElement("main")
   main.replaceChildren(Object.assign(document.createElement("button"), { textContent: "Get Core" }))
   document.body.replaceChildren(...document.body.children, main)
+
   return main
 }
 
@@ -65,6 +70,7 @@ const openOverlay = async () => {
   })
   loaded.resolve(checkout)
   await opening
+
   return { callbacks, checkout }
 }
 

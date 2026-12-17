@@ -47,6 +47,7 @@ const signedInAdmin = async () => {
   const admin = await signUpAndVerify()
   await promoteToAdmin(admin.userId)
   actAs(admin.headers)
+
   return admin
 }
 
@@ -57,11 +58,13 @@ const inviteToken = (email: string): string => emailToken(email, ROUTES.AUTH.INV
 
 const linkOf = async (token: string) => {
   const { invitation: link } = await executeQuery(invitationQuery({ token }))
+
   return link
 }
 
 const openInvitation = async (email: string) => {
   const rows = await executeQuery(listInvitationsQuery)
+
   return rows.find((row) => row.email === email)
 }
 
@@ -70,6 +73,7 @@ const openId = async (email: string): Promise<string> => {
   if (row === undefined) {
     throw new Error(`No open invitation for ${email}`)
   }
+
   return row.id
 }
 
@@ -152,6 +156,7 @@ describe("resending and revoking", () => {
     for (let sent = 1; sent < RECIPIENT_EMAILS_PER_HOUR; sent += 1) {
       await executeMutation(resendInvitationMutation, { id })
     }
+
     const last = inviteToken(email)
 
     await expect(executeMutation(resendInvitationMutation, { id })).rejects.toThrow(ERROR_CODES.TOO_MANY_REQUESTS)
@@ -242,6 +247,7 @@ describe("accepting an invitation", () => {
     const createUser = internalAdapter.createUser.bind(internalAdapter)
     vi.spyOn(internalAdapter, "createUser").mockImplementation(async (account, source) => {
       await db.update(invitation).set({ revokedAt: new Date() }).where(eq(invitation.email, email))
+
       return createUser(account, source)
     })
     actAs(browserHeaders())

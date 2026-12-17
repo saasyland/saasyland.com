@@ -170,6 +170,7 @@ describe("rate limiting middleware", () => {
     for (let count = 0; count < RATE_LIMITS.SENSITIVE.max; count++) {
       await action()
     }
+
     await expect(action()).rejects.toThrow(ERROR_CODES.TOO_MANY_REQUESTS)
   })
   it("counts every address in one IPv6 /64 against the same limit", async () => {
@@ -182,6 +183,7 @@ describe("rate limiting middleware", () => {
       )
       await action()
     }
+
     vi.mocked(getRequest).mockReturnValue(new Request("http://localhost/", { headers: { [IP_ADDRESS_HEADER]: "2001:db8:1:2:ffff::1" } }))
     await expect(action()).rejects.toThrow(ERROR_CODES.TOO_MANY_REQUESTS)
   })

@@ -33,6 +33,7 @@ export const resetProviderDoubles = (): void => {
   for (const { reset } of DOUBLES) {
     reset()
   }
+
   refusals.length = 0
 }
 
@@ -40,14 +41,18 @@ export const servesProvider = (request: Request): boolean => PROVIDER_DOUBLES.ha
 
 export const fetchFromProviders = async (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]): Promise<Response> => {
   const request = new Request(input, init)
+
   const provider = PROVIDER_DOUBLES.get(new URL(request.url).origin)
   if (provider === undefined) {
     throw new TypeError(`fetch failed: tests run offline and do not reach ${request.url}`)
   }
+
   const outcome = await provider(request)
   if (outcome instanceof Response) {
     return outcome
   }
+
   refusals.push(`${request.method} ${request.url}: ${outcome.reason}`)
+
   return outcome.response
 }

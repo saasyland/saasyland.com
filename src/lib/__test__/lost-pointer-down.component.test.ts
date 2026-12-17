@@ -13,12 +13,14 @@ const POSITION = { clientX: 120, clientY: 48 } as const
 const target = (): HTMLButtonElement => {
   const button = document.createElement("button")
   document.body.replaceChildren(button)
+
   return button
 }
 
 const pressesOf = (element: HTMLElement) => {
   const pressed = vi.fn<(event: PointerEvent) => void>()
   element.addEventListener("pointerdown", pressed)
+
   return pressed
 }
 

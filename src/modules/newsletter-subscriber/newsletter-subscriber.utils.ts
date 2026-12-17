@@ -21,6 +21,7 @@ interface NewsletterTokenUrlOptions {
 const newsletterTokenUrl = (pathname: string, { locale, origin, token }: NewsletterTokenUrlOptions): string => {
   const url = new URL(localizePathname({ locale, pathname }), origin)
   url.searchParams.set("token", token)
+
   return url.toString()
 }
 

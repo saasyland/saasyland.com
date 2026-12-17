@@ -84,6 +84,7 @@ export const Route = createFileRoute("/admin/analytics")({
   loaderDeps: ({ search: { range } }) => ({ range }),
   beforeLoad: requirePermission(PERMISSION),
   component: AnalyticsPage,
+
   loader: async ({ context, deps: { range } }) => {
     const locale = getCurrentLocale()
     void context.queryClient.query({ ...trafficQuery({ range }), staleTime: "static" }).catch(noop)
@@ -95,8 +96,10 @@ export const Route = createFileRoute("/admin/analytics")({
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
       TimeSeriesBars.preload?.(),
     ])
+
     return { locale, metadata }
   },
+
   head: pageHead(ROUTES.ADMIN.ANALYTICS),
   pendingComponent: AdminAnalyticsPending,
   search: { middlewares: [stripSearchParams(SEARCH_DEFAULTS)] },

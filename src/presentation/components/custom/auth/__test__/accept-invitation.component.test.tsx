@@ -52,6 +52,7 @@ const signInSocial = vi.hoisted(() => vi.fn<typeof AuthClient.authClient.signIn.
 
 vi.mock(import("~/src/modules/invitation/use-cases/get-invitation"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return {
     ...actual,
     invitationQuery: (data: Invitation["getInvitation"]) => ({ ...actual.invitationQuery(data), queryFn: invitationRequest }),
@@ -59,6 +60,7 @@ vi.mock(import("~/src/modules/invitation/use-cases/get-invitation"), async (impo
 })
 vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return { ...actual, getCurrentSessionQuery: { ...actual.getCurrentSessionQuery, queryFn: sessionRequest } }
 })
 vi.mock(import("~/src/modules/invitation/use-cases/accept-invitation"), () => ({
@@ -72,6 +74,7 @@ vi.mock(import("~/src/modules/account/use-cases/sign-out-user"), () => ({
 }))
 vi.mock(import("~/src/integrations/better-auth/auth.client"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return { ...actual, authClient: { ...actual.authClient, signIn: { ...actual.authClient.signIn, social: signInSocial } } }
 })
 
@@ -109,16 +112,19 @@ const renderInvite = ({ link = PENDING, search = { token: TOKEN }, session = nul
   sessionRequest.mockResolvedValue(session)
   const router = createTestRouter(INVITE_PAGE)
   const navigate = vi.spyOn(router, "navigate").mockResolvedValue()
+
   const Page = InviteRoute.options.component
   if (!Page) {
     throw new Error("The invite route must provide a page")
   }
+
   renderWithRouter(
     <IntlProvider locale="en-US" messages={messages} timeZone="UTC">
       <Page />
     </IntlProvider>,
     { queryClient, router },
   )
+
   return { navigate, user: userEvent.setup({ delay: null }) }
 }
 
@@ -127,6 +133,7 @@ const passwordInput = (): HTMLElement => {
   if (!input) {
     throw new Error("Missing password input")
   }
+
   return input
 }
 
@@ -135,6 +142,7 @@ const fillForm = async (user: User): Promise<HTMLElement> => {
   await user.paste(NAME)
   await user.click(passwordInput())
   await user.paste(PASSWORD)
+
   return screen.getByRole("button", { name: labels.form.submit })
 }
 

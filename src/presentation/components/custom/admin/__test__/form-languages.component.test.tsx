@@ -32,6 +32,7 @@ import labels from "~/messages/en-US/pages.admin.json"
 vi.mock("~/src/integrations/use-intl/i18n.config", async (importOriginal) => {
   const original = await importOriginal<{ I18N: typeof I18N }>()
   const catalogue = await import("~/src/modules/_core/constants/locale")
+
   return { I18N: { ...original.I18N, SUPPORTED_LOCALES: catalogue.LOCALES.map((locale) => locale.code) } }
 })
 
@@ -76,9 +77,11 @@ const LocalizedForm = ({ onSave }: { readonly onSave: (values: Values) => void }
   const form = useForm({
     defaultValues: DEFAULTS,
     listeners: { onBlur: validateOnBlur },
+
     onSubmit: ({ value }) => {
       onSave(value)
     },
+
     validators: { onChange: schema },
   })
   const languages = useFormLocale(form, ({ summary, title }) => ({ texts: { summary, title } }))
@@ -119,6 +122,7 @@ const LocalizedForm = ({ onSave }: { readonly onSave: (values: Values) => void }
 const renderForm = () => {
   const onSave = vi.fn<(values: Values) => void>()
   renderAdmin(<LocalizedForm onSave={onSave} />)
+
   return { onSave, user: userEvent.setup({ delay: null }) }
 }
 
@@ -207,6 +211,7 @@ describe("FormLanguages", () => {
 
 const openPanel = async (user: ReturnType<typeof userEvent.setup>): Promise<HTMLElement> => {
   await user.click(screen.getByRole("button", { name: copy.panel.open }))
+
   return screen.findByRole("dialog", { name: copy.panel.title })
 }
 

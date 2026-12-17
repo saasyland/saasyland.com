@@ -67,6 +67,7 @@ const adminAction = (
       targetId: targetSchema.parse(ctx.body).userId,
     })
   }),
+
   matcher: (context: HookEndpointContext): boolean => succeeded(context) && matches(context),
 })
 
@@ -81,6 +82,7 @@ const stopImpersonating = {
       targetId: user.id,
     })
   }),
+
   matcher: (context: HookEndpointContext): boolean => succeeded(context) && calls(ROUTES.API.AUTH.ADMIN_STOP_IMPERSONATING)(context),
 }
 
@@ -93,6 +95,7 @@ const selfDeletion = {
 
     await recordAuditEvent({ action: AUDIT_LOG_ACTION.DELETE, actorId: user.id, country: requestCountry(ctx.headers), targetId: user.id })
   }),
+
   matcher: ({ context, path }: HookEndpointContext): boolean => SELF_DELETION_PATHS.has(path) && context.session !== null,
 }
 

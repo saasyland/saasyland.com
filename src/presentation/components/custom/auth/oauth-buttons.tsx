@@ -42,6 +42,7 @@ const useSocialSignIn = (redirect?: string) => {
           onError: (context) => {
             toast.error(t(`errors.${authErrorKey(context.error)}`))
           },
+
           onSuccess: () => {
             toast.success(t("oauth.success"))
           },

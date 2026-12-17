@@ -27,9 +27,11 @@ interface StoredObject {
 export const serveObject = async ({ bucket, headers, key, method }: StoredObject): Promise<Response> => {
   if (method === HTTP_METHOD.HEAD) {
     const head = await bucket.head(key)
+
     return head === null ? emptyResponse(HTTP_STATUS.NOT_FOUND) : emptyResponse(HTTP_STATUS.OK, headers(head))
   }
 
   const object = await bucket.get(key)
+
   return object === null ? emptyResponse(HTTP_STATUS.NOT_FOUND) : new Response(object.body, { headers: headers(object) })
 }

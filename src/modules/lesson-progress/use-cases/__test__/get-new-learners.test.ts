@@ -43,6 +43,7 @@ beforeEach(async () => {
       .set({ createdAt: new Date(joined) })
       .where(eq(user.id, id))
   }
+
   await db
     .insert(lessonProgress)
     .values([

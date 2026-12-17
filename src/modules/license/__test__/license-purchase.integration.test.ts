@@ -13,11 +13,11 @@ import {
   createPolarOrder,
   grantPolarLicenseKey,
   payPolarCheckout,
-  polarCheckouts,
   polarLicenseKeyOf,
   refundPolarOrder,
   revokePolarLicenseKey,
 } from "~/src/platform/testing/mocks/polar"
+import { polarCheckouts } from "~/src/platform/testing/mocks/polar-checkouts"
 import { getSentEmails } from "~/src/platform/testing/mocks/resend"
 
 import { AFFONSO } from "~/src/integrations/affonso/affonso.constants"
@@ -579,6 +579,7 @@ describe("licence activations", () => {
 const priceOf = async (buyer: Buyer, tier: LicenseTier, browser: BrowserState = {}) => {
   actAs(buyer, browser)
   const { upgrade } = await executeQuery(upgradePriceQuery({ tier }))
+
   return upgrade
 }
 

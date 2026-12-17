@@ -16,6 +16,7 @@ export const REQUEST_HANDLERS: readonly RequestHandler[] = [
   {
     fetch: (request) =>
       import("~/src/modules/business-profile/business-profile.delivery").then(({ serveBusinessLogo }) => serveBusinessLogo(request)),
+
     pathPrefix: `${BUSINESS_LOGO_PATH_PREFIX}/`,
   },
   {
@@ -33,6 +34,7 @@ export const REQUEST_HANDLERS: readonly RequestHandler[] = [
   {
     fetch: (request) =>
       import("~/src/modules/lesson-attachment/lesson-attachment.delivery").then(({ serveAttachment }) => serveAttachment(request)),
+
     pathPrefix: `${LESSON_ATTACHMENT_PATH_PREFIX}/`,
   },
   {

@@ -22,6 +22,7 @@ const renderPage = (locale: (typeof I18N.SUPPORTED_LOCALES)[number]) => {
   if (Page === undefined) {
     throw new Error("The withdrawal route has no page component")
   }
+
   return renderWithRouter(
     <IntlProvider formats={I18N.FORMATS} locale={locale} messages={getTestMessages(locale)} timeZone={I18N.DEFAULT_TIMEZONE}>
       <Page />
@@ -38,10 +39,12 @@ describe("withdrawal page", () => {
     expect(refunds).toHaveAttribute("href", ROUTES.REFUNDS)
     expect(refunds.closest("p")?.textContent).toBe(t.markup("rights", { days: REFUND_TERMS.WITHDRAWAL_DAYS, refunds: (chunks) => chunks }))
     expect(screen.getByRole("link", { name: "licence page" })).toHaveAttribute("href", ROUTES.APP.LICENSE)
+
     const statement = screen.getByRole("heading", { level: 2, name: pageMessages.form.title }).closest<HTMLElement>("[data-slot=card]")
     if (statement === null) {
       throw new Error("The statement is outside a card")
     }
+
     expect(within(statement).getByRole("button", { name: pageMessages.form.confirm })).toBeInTheDocument()
   })
 

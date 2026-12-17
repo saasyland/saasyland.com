@@ -34,6 +34,7 @@ const NOW = new Date("2026-11-20T15:00:00.000Z")
 
 const idsOf = async (input: Order["getOrders"]): Promise<string[]> => {
   const { rows } = await executeQuery(getOrdersPageQuery(input))
+
   return rows.map(({ id }) => id)
 }
 

@@ -43,6 +43,7 @@ const LAST = -1
 
 const redirectError = (response: Response): { error: string | undefined; pathname: string } => {
   const location = new URL(response.headers.get("location") ?? "", TEST_APP_URL)
+
   return { error: searchText().parse(location.searchParams.get("error")), pathname: location.pathname }
 }
 
@@ -53,6 +54,7 @@ describe("Better Auth responses mapped to user-facing errors", () => {
     for (let attempt = 0; attempt <= SIGN_IN_ATTEMPTS_PER_WINDOW; attempt++) {
       responses.push(await signInWithUnknownAccount(ip))
     }
+
     const rejected = zod.instanceof(Response).parse(responses.at(0))
     const limited = zod.instanceof(Response).parse(responses.at(LAST))
 

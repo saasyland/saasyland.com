@@ -44,12 +44,15 @@ const pageLoad = vi.hoisted(() => ({ fails: false }))
 
 vi.mock(import("~/src/integrations/use-intl/i18n.messages"), async (importOriginal) => {
   const actual = await importOriginal()
+
   return {
     ...actual,
+
     loadPageMetadata: (options) => {
       if (pageLoad.fails) {
         return Promise.reject(new Error("The page messages could not be loaded"))
       }
+
       return actual.loadPageMetadata(options)
     },
   }
@@ -80,6 +83,7 @@ const createNewsletterRouter = (path: string) => {
   })
   const pages = marketing.addChildren([ConfirmRoute, UnsubscribeRoute])
   const queryClient = new QueryClient()
+
   return createRouter({
     Wrap: ({ children }) => <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>,
     context: { queryClient },
@@ -100,6 +104,7 @@ const renderNewsletter = async (path: string) => {
     </IntlProvider>,
   )
   await act(() => router.load())
+
   return { ...view, router }
 }
 
@@ -231,6 +236,7 @@ const pressTwiceWhilePending = async (path: string, action: string) => {
   const button = await screen.findByRole("button", { name: action })
   await userEvent.click(button)
   await userEvent.click(button)
+
   return button
 }
 

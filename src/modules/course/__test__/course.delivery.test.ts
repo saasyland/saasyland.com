@@ -203,6 +203,7 @@ describe("serveCourseSitemap", () => {
       expect(response.headers.get("content-type")).toBe("application/xml; charset=utf-8")
       expect(response.headers.get("cache-control")).toBe("public, max-age=3600")
     }
+
     expect(await head.text()).toBe("")
   })
 

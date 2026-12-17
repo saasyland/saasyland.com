@@ -17,6 +17,7 @@ const ORIGIN = "https://saasyland.test"
 
 const signedUrl = async (file: string, now = Date.now()): Promise<string> => {
   const { src } = await createPlayback({ now, secret: env.AUTH_SECRET, video: { captionLocales: [], id: VIDEO_ID } })
+
   return `${ORIGIN}${src.replace("master.m3u8", file)}`
 }
 

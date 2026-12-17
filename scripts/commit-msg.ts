@@ -35,6 +35,7 @@ const run = (): void => {
 
   if (problems.length > 0) {
     fail(problems)
+
     return
   }
 

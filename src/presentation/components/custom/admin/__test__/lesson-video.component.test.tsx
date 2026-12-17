@@ -136,7 +136,9 @@ const renderVideo = (lesson: Course["editorLesson"], library: Video["libraryVide
   if (library !== null) {
     queryClient.setQueryData(getVideosPageQuery({ pageSize: VIDEO_LIBRARY_PAGE_SIZE }).queryKey, { rows: library, total: library.length })
   }
+
   const invalidateQueries = vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
+
   return {
     ...renderAdmin(<LessonVideo lesson={lesson} />, { path: `/admin/courses/course/lessons/${LESSON_ID}`, queryClient }),
     invalidateQueries,
@@ -149,6 +151,7 @@ const fileInput = (): HTMLInputElement => {
   if (input === null) {
     throw new Error("Missing file input")
   }
+
   return input
 }
 

@@ -28,6 +28,7 @@ O oxlint executa as categorias `correctness`, `nursery`, `pedantic`, `perf`, `st
 | `code-style/no-undefined-branch`        | `error`                                                      | Nada de ternário com um ramo `undefined` ou `null` nem de `return undefined`    |
 | `code-style/no-undefined-fallback`      | `error`                                                      | Nada de `?? undefined`                                                          |
 | `code-style/route-option-order`         | `error` em `src/routes`                                      | As opções de rota pelas quais os tipos passam seguem a ordem do TanStack Router |
+| `code-style/statement-spacing`          | `error`                                                      | Uma linha em branco separa os passos de uma função                              |
 | `code-style/zod-namespace-import`       | `error`                                                      | Zod é importado como `* as zod` de `zod`                                        |
 | `performance/no-inert`                  | `error`                                                      | Nada deixa a página `inert`                                                     |
 | `performance/starting-end-value`        | `error`                                                      | Um movimento `starting:` também define o valor em que termina                   |
@@ -156,15 +157,56 @@ A tupla de que uma coluna ou um schema de enum precisa é montada a partir do ob
 - Uma constante usada por um único arquivo fica nesse arquivo, abaixo dos imports. Uma constante usada por vários arquivos vai para o seu módulo, para `src/data` (veja [Arquivos e nomenclatura](/docs/conventions/files-and-naming)) ou para `src/modules/_core/constants`. Nunca dê a uma constante um arquivo só para ela.
 - Nomes de campos de APIs tipadas, como `license_key_id`, são propriedades, não valores, e continuam como acesso a propriedade.
 
+## Linhas em branco [#blank-lines]
+
+Uma linha em branco separa os passos de uma função. `code-style/statement-spacing` a exige depois de um bloco que ocupa várias linhas, antes de um `return` precedido por outras instruções, antes de uma declaração que o `if` logo em seguida verifica e entre os membros de um objeto ou de uma classe quando um deles é um método ou uma função de várias linhas. `vp lint --fix` as adiciona. `src/server.ts`:
+
+```ts title="src/server.ts"
+export default {
+  async fetch(request: Request, env: Cloudflare.Env): Promise<Response> {
+    const url = new URL(request.url)
+    const { pathname, protocol } = url
+
+    const handler = REQUEST_HANDLERS.find(({ pathPrefix }) => pathname.startsWith(pathPrefix))
+    if (handler) {
+      return withSecurityHeaders(await handler.fetch(request), { policy: BASE_CONTENT_SECURITY_POLICY, protocol })
+    }
+
+    if (isImmutableFile(pathname)) {
+      return withSecurityHeaders(await serveImmutableFile(request, env), { policy: BASE_CONTENT_SECURITY_POLICY, protocol })
+    }
+
+    const moved = findMovedPage(pathname)
+    if (moved) {
+      return withSecurityHeaders(redirectToMovedPage(url, moved), { policy: BASE_CONTENT_SECURITY_POLICY, protocol })
+    }
+
+    const { policy, response } = await appResponse(request, env)
+    if (isSelfFramed(pathname)) {
+      return withSelfFraming(response, { policy, protocol })
+    }
+
+    return withSecurityHeaders(response, { policy, protocol })
+  },
+
+  async scheduled(controller: ScheduledController): Promise<void> {
+    await Promise.all(SCHEDULED_TASKS.filter(({ schedule }) => schedule === controller.cron).map(({ run }) => run()))
+  },
+} satisfies ExportedHandler<Cloudflare.Env>
+```
+
+A única separação que a regra não coloca é a que fica entre hooks; veja a próxima seção.
+
 ## Hooks em componentes
 
 As chamadas de hooks que retornam um único valor vêm primeiro, depois uma linha em branco e, em seguida, cada resultado de hook desestruturado, para que os valores que um componente desmembra sejam lidos como um grupo próprio. `src/presentation/components/custom/auth/sign-in-form.tsx`:
 
 ```tsx
 const t = useTranslations()
-const router = useRouter()
+const prefilledEmail = usePrefilledEmail()
 
-const { finishSignIn, redirect } = useAuthRedirect()
+const { isLastUsed } = useLastLoginMethod()
+const { failure, request: signInRequest } = useSignInRequest()
 ```
 
 Um componente chama `useTranslations` uma vez e dá ao resultado o nome `t`; veja [Traduções e conteúdo](/docs/conventions/translations) para entender o porquê.

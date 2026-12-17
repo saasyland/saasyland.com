@@ -59,6 +59,7 @@ const fileInput = (dialog: HTMLElement): HTMLInputElement => {
   if (input === null) {
     throw new Error("Missing file input")
   }
+
   return input
 }
 

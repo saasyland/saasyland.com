@@ -36,11 +36,14 @@ export const NewsletterForm = (): JSX.Element => {
 
   const subscribe = useMutation({
     ...subscribeToNewsletterMutation,
+
     onError: (error) => {
       toast.error(errorMessage(error))
     },
+
     onSuccess: ({ status }) => {
       toast.success(t(status))
+
       return queryClient.invalidateQueries({ queryKey: NEWSLETTER_SUBSCRIBER_QUERY_KEYS.ALL })
     },
   })
@@ -48,6 +51,7 @@ export const NewsletterForm = (): JSX.Element => {
   const form = useForm({
     defaultValues: { email: "" },
     listeners: { onBlur: validateOnBlur },
+
     onSubmit: ({ value, formApi }) => {
       subscribe.mutate(
         { email: value.email, locale: getCurrentLocale() },
@@ -58,6 +62,7 @@ export const NewsletterForm = (): JSX.Element => {
         },
       )
     },
+
     validators: { onChange: emailSchema },
   })
 

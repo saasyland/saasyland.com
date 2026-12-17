@@ -53,6 +53,7 @@ const PERMISSION: Permission = { auditLog: ["read"] }
 export const Route = createFileRoute("/admin/users/audit-log")({
   beforeLoad: requirePermission(PERMISSION),
   component: AuditLogPage,
+
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
     const [metadata] = await Promise.all([
@@ -60,8 +61,10 @@ export const Route = createFileRoute("/admin/users/audit-log")({
       preloadNamespaces({ locale, namespaces: NAMESPACES, queryClient: context.queryClient }),
       context.queryClient.query({ ...getAuditLogQuery, staleTime: "static" }),
     ])
+
     return { locale, metadata }
   },
+
   head: pageHead(ROUTES.ADMIN.USERS.AUDIT_LOG),
   pendingComponent: AdminUsersAuditLogPending,
   staticData: { namespaces: NAMESPACES, permission: PERMISSION },

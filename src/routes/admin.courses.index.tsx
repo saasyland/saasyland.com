@@ -42,9 +42,11 @@ const CoursesPage = (): JSX.Element => {
 
   const move = useMutation({
     ...moveCourseMutation,
+
     onError: (error) => {
       toast.error(errorMessage(error))
     },
+
     onSettled: () => queryClient.invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL }),
     scope: COURSE_ORDER_SCOPE,
   })
@@ -87,6 +89,7 @@ const NAMESPACE = "pages.admin.courses"
 
 export const Route = createFileRoute("/admin/courses/")({
   component: CoursesPage,
+
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
     const [metadata] = await Promise.all([
@@ -94,8 +97,10 @@ export const Route = createFileRoute("/admin/courses/")({
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
       context.queryClient.query({ ...getCoursesQuery, staleTime: "static" }),
     ])
+
     return { locale, metadata }
   },
+
   head: pageHead(ROUTES.ADMIN.COURSES.INDEX),
   pendingComponent: AdminCoursesPending,
   staticData: { namespaces: [NAMESPACE] },

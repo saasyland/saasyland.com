@@ -77,6 +77,7 @@ const linkCustomer = async ({ customer, customer_id: customerId }: models.Order,
 
   try {
     await polar.customers.update(customerId, { external_id: userId })
+
     return true
   } catch (error) {
     if (isPolarRefusal(error, HTTP_STATUS.UNPROCESSABLE_CONTENT)) {

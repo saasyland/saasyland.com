@@ -18,8 +18,10 @@ export const useSlugConflict = ({ controlId, message }: SlugControl) => {
     (error: Error): void => {
       if (error.message === ERROR_CODES.CONFLICT) {
         showFieldError(form, { controlId, field: "slug", message })
+
         return
       }
+
       toast.error(errorMessage(error))
     }
 }

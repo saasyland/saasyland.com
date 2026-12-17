@@ -16,6 +16,7 @@ export const found = <Value>(value: Value | null | undefined, kind: string, id: 
   if (value === undefined || value === null) {
     throw new Error(`The Polar test double has no ${kind} ${id}`)
   }
+
   return value
 }
 

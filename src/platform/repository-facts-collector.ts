@@ -268,9 +268,11 @@ const coveredBy = (rule: string, coverage: SonarCoverage): readonly string[] => 
   if (coverage.by === SONAR_COVERAGE.NATIVE) {
     return coverage.rules
   }
+
   if (coverage.by === SONAR_COVERAGE.TYPE_CHECK) {
     return coverage.codes
   }
+
   if (coverage.by === SONAR_COVERAGE.TEST_RUN) {
     return coverage.options
   }

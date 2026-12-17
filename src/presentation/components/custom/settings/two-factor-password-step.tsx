@@ -55,6 +55,7 @@ export const TwoFactorPasswordStep = ({ intent, onBackupCodes, onDisabled, onEna
   const form = useForm({
     defaultValues: { password: "" },
     listeners: { onBlur: validateOnBlur },
+
     onSubmit: ({ value }) => {
       if (intent === TWO_FACTOR_INTENT.DISABLE) {
         disableTwoFactor.mutate(value, {
@@ -63,8 +64,10 @@ export const TwoFactorPasswordStep = ({ intent, onBackupCodes, onDisabled, onEna
             onDisabled()
           },
         })
+
         return
       }
+
       if (intent === TWO_FACTOR_INTENT.REGENERATE) {
         generateBackupCodes.mutate(value, {
           onSuccess: ({ backupCodes }) => {
@@ -72,18 +75,23 @@ export const TwoFactorPasswordStep = ({ intent, onBackupCodes, onDisabled, onEna
             onBackupCodes(backupCodes)
           },
         })
+
         return
       }
+
       enableTwoFactor.mutate(value, {
         onSuccess: (result) => {
           if (result.method !== TWO_FACTOR_METHOD.TOTP) {
             toast.error(t("setupError"))
+
             return
           }
+
           onEnabled(result.totpURI, result.backupCodes)
         },
       })
     },
+
     validators: { onChange: passwordSchema },
   })
 

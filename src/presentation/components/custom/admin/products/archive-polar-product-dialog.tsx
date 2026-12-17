@@ -38,9 +38,11 @@ export const ArchivePolarProductDialog = ({ isOpen, onOpenChange, product }: Arc
 
   const archive = useMutation({
     ...archivePolarProductMutation,
+
     onError: (error) => {
       toast.error(errorMessage(error))
     },
+
     onSuccess: async (_, { archived }) => {
       await queryClient.invalidateQueries({ queryKey: POLAR_PRODUCTS_QUERY_KEY })
       toast.success(t(archived ? "archive.success" : "restore.success", { product: product.name }))

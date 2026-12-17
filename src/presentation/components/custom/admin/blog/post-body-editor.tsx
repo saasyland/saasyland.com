@@ -109,6 +109,7 @@ const JsxComponent = ({ mdastNode }: JsxEditorProps): JSX.Element => {
     if (attribute.type !== "mdxJsxAttribute") {
       return []
     }
+
     return [typeof attribute.value === "string" ? `${attribute.name}="${attribute.value}"` : attribute.name]
   })
 
@@ -151,8 +152,10 @@ export const PostBodyEditor = ({ diffMarkdown, label, lang, markdown, onChange, 
         onChange={(value, isNormalization) => {
           if (isNormalization) {
             onNormalize(value)
+
             return
           }
+
           onChange(value)
         }}
         plugins={[

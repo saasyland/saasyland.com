@@ -14,15 +14,20 @@ export const useNewsletterSending = () => {
 
   return useMutation({
     ...sendNewsletterIssueMutation,
+
     onError: (error) => {
       toast.error(errorMessage(error))
     },
+
     onSettled: () => queryClient.invalidateQueries({ queryKey: NEWSLETTER_ISSUE_QUERY_KEYS.ALL }),
+
     onSuccess: ({ sentCount, status }) => {
       if (status === NEWSLETTER_ISSUE_STATUS.SENT) {
         toast.success(t("feedback.sent", { count: sentCount }))
+
         return
       }
+
       toast.info(t("feedback.busy"))
     },
   })

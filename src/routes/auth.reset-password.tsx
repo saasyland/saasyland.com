@@ -56,14 +56,17 @@ export const Route = createFileRoute("/auth/reset-password")({
     token: searchText(),
   }),
   component: ResetPasswordPage,
+
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
     const [metadata] = await Promise.all([
       loadPageMetadata({ locale, namespace: NAMESPACE }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
     ])
+
     return { locale, metadata }
   },
+
   head: pageHead(ROUTES.AUTH.RESET_PASSWORD),
   pendingComponent: ResetPasswordPending,
   staticData: { namespaces: [NAMESPACE] },

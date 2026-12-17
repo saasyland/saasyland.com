@@ -40,6 +40,7 @@ const lacksAmounts = or(isNull(order.subtotalAmount), isNull(order.netAmount), i
 
 const execute = async (statements: readonly string[]): Promise<unknown[]> => {
   const results = await executeD1({ environment, statements })
+
   return results.flat()
 }
 
@@ -61,6 +62,7 @@ const readOrder = async (orderId: string): Promise<models.Order> => {
     const seconds = error.retryAfter ?? DEFAULT_RETRY_AFTER_SECONDS
     process.stdout.write(`Polar asks to wait ${String(seconds)} s before the next request\n`)
     await sleep(seconds * MILLISECONDS_PER_SECOND)
+
     return readOrder(orderId)
   }
 }
@@ -79,6 +81,7 @@ const amountsStatements = async (orderId: string): Promise<string[]> => {
     return [`${inline(update.toSQL())};`]
   } catch (error) {
     process.stdout.write(`Polar did not return order ${orderId}: ${String(error)}\n`)
+
     return []
   }
 }
@@ -118,6 +121,7 @@ const backfill = async (): Promise<void> => {
   const pending = await pendingOrders()
   if (pending.length === 0) {
     process.stdout.write("Nothing to copy: every order already has its amounts.\n")
+
     return
   }
 
@@ -125,6 +129,7 @@ const backfill = async (): Promise<void> => {
   const statements = statementsPerOrder.flat()
   if (!apply) {
     reportDryRun(pending, statements)
+
     return
   }
 

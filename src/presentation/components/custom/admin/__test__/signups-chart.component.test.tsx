@@ -33,6 +33,7 @@ const signups = (period: Period, perDay: number, before: number) => {
 const renderChart = (period: Period, perDay: number, before: number) => {
   const queryClient = adminQueryClient()
   queryClient.setQueryData(userSignupsQuery({ period }).queryKey, signups(period, perDay, before))
+
   return renderAdmin(<SignupsChart period={period} />, { queryClient })
 }
 

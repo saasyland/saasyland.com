@@ -40,5 +40,6 @@ export const fontPreloads = (locale: SupportedLocale) => {
   } else if (locale === "uk-UA") {
     fonts.push(GEIST_CYRILLIC)
   }
+
   return fonts
 }

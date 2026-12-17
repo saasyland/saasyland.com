@@ -20,11 +20,13 @@ const credentials = (): GitHubAppCredentials => {
   if (parsed === undefined) {
     throw new Error("The test environment has no GitHub App credentials")
   }
+
   return parsed
 }
 
 const decodedPayload = (jwt: string): unknown => {
   const [, payload = ""] = jwt.split(".")
+
   return JSON.parse(atob(payload.replaceAll("-", "+").replaceAll("_", "/")))
 }
 

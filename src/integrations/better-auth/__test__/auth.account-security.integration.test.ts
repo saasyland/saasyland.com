@@ -33,6 +33,7 @@ const countryOfSession = async (headers: Headers): Promise<string | null | undef
     .select({ country: session.country })
     .from(session)
     .where(eq(session.id, current?.session.id ?? ""))
+
   return row?.country
 }
 

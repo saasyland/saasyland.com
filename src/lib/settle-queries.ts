@@ -5,6 +5,7 @@ export const settleQueries = async (queryClient: QueryClient): Promise<void> => 
   if (fetching.length === 0) {
     return
   }
+
   await Promise.allSettled(
     fetching.map(async ({ promise }) => {
       await promise

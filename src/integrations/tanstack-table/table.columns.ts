@@ -112,11 +112,13 @@ export const reorderColumn = <TData extends RowData>(
   if (pinned === false) {
     const order = table.getAllLeafColumns().map(({ id }) => id)
     table.setColumnOrder(moveColumn(order, column.id, target.id))
+
     return directionOf(order, column.id, target.id)
   }
 
   const pinning = table.atoms.columnPinning.get()
   table.setColumnPinning({ ...pinning, [pinned]: moveColumn(pinning[pinned], column.id, target.id) })
+
   return directionOf(pinning[pinned], column.id, target.id)
 }
 

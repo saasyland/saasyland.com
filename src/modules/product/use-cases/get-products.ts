@@ -51,6 +51,7 @@ export const getProducts = createServerFn({ method: "GET" })
         .offset(data.pageIndex * data.pageSize),
       db.select({ total: count() }).from(product).where(filter),
     ])
+
     return {
       rows: rows.map((row) => Object.assign(row, { currency: currencyCodeField.parse(row.currency) })),
       total: totals.reduce((sum, row) => sum + row.total, 0),

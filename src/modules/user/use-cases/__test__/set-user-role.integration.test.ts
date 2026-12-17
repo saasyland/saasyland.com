@@ -24,6 +24,7 @@ const UPDATE_USER = `${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.ADMIN_UPDATE_USER}
 const signedInAdmin = async () => {
   const admin = await signUpAndVerify()
   await promoteToAdmin(admin.userId)
+
   return { ...admin, cookie: admin.headers.get("cookie") ?? "" }
 }
 
@@ -37,6 +38,7 @@ const SEVERAL_ROLES = [ROLE_CODES.ADMIN, ROLE_CODES.CUSTOMER]
 
 const admins = async (): Promise<string[]> => {
   const rows = await db.select({ id: user.id }).from(user).where(eq(user.role, ROLE_CODES.ADMIN))
+
   return rows.map(({ id }) => id)
 }
 
@@ -50,6 +52,7 @@ describe("an admin's own role", () => {
       expect(response.status, path).toBe(HTTP_STATUS.BAD_REQUEST)
       await expect(response.json()).resolves.toMatchObject({ code: OWN_ROLE_CHANGE.code })
     }
+
     await expect(findUser(admin.account.email)).resolves.toMatchObject({ role: ROLE_CODES.ADMIN })
   })
 
@@ -72,6 +75,7 @@ describe("an admin's own role", () => {
       const response = await auth.handler(postJson(path, body, { cookie: admin.cookie }))
       expect(response.status, path).toBe(HTTP_STATUS.BAD_REQUEST)
     }
+
     await expect(admins()).resolves.toStrictEqual([admin.userId])
   })
 

@@ -18,7 +18,7 @@ export const TEST_PURCHASE_CREATED_AT = "2025-01-01T09:00:00.000Z"
 const LICENSED_ORDER = { id: "ord_test-licensed", placedAt: TEST_PURCHASE_CREATED_AT } as const
 
 export const TEST_LICENSE = {
-  activation: { createdAt: "2025-01-01T12:00:00.000Z", id: "3f8e2a91-6c4d-4b7e-a2f5-9d1c8e7b6a40", label: "Development laptop" },
+  activation: { createdAt: "2025-01-01T12:00:00.000Z", id: "3f8e2a91-6c4d-4b7e-a2f5-9d1c8e7b6a40", label: "Development laptop", platform: PLATFORM.MACOS },
   id: "test-license",
   key: "SAASY-TEST-0000-0001",
   order: LICENSED_ORDER,

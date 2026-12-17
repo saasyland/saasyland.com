@@ -2,7 +2,7 @@ import { globSync, readFileSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 import { type ESTree, parseSync } from "vite/rolldown/utils"
 
-import { childNodes, nameOf, resolveSourceFile } from "~/scripts/module-bindings"
+import { childNodes, nameOf, resolveSourceFile } from "~/src/platform/features/module-bindings"
 
 interface Module {
   readonly file: string
